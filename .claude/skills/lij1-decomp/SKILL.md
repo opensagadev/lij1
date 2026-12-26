@@ -29,7 +29,8 @@ tools/matching/siblings.py          # pairs every stub with our own most similar
 The results are in `build/`, never committed. Run `siblings.py` again after a
 pull, `twinmap.py` when the `ref/saga-pc` pin moves.
 
-In a git worktree the exe, the toolchain and the submodules are missing.
+In a git worktree the exe, the toolchain and the submodules are missing. Run
+`git submodule update --init tools/decomp-tools` there too.
 `tools/func.py` finds the main checkout's by itself; for the other tools:
 
 ```

@@ -12,6 +12,7 @@ function that matches only with a banned form stays a stub.
 - Read [docs/source-rules.md](docs/source-rules.md) before you edit `src/`. It owns the source-form
   rules. [docs/README.md](docs/README.md) lists the other pages: open the one your task needs.
 - Merge the current `main` into your branch, and look at the open pull requests, so you do not redo work.
+  Then run `git submodule update --init tools/decomp-tools`: `make proof` and the matching tools need it.
 - Run a full `make match` once per clone. Before that, `make match FUNC=...` cannot check which global
   or callee you used.
 
