@@ -81,10 +81,10 @@ extern "C" { // GLOBAL: LEGOINDY 0x00a9031c
 // FUNCTION: LEGOINDY 0x005aeab0
 i32 Game_Exit(i32 last_area) {
     if (PcWindowQuit != 0) {
-        if (WorldInfo[0].loaded != 0) {
+        if (WorldInfo[0].initialized != 0) {
             WorldInfo_Dump(&WorldInfo[0]);
         }
-        if (WorldInfo[1].loaded != 0) {
+        if (WorldInfo[1].initialized != 0) {
             WorldInfo_Dump(&WorldInfo[1]);
         }
         DumpAreaData(1, last_area);

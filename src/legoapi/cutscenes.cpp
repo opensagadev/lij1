@@ -138,7 +138,7 @@ extern "C" {
         CS_CutInfo->flags |= CUTINFO_LEVEL_INTRO;
     }
 
-    CUT_DRAW_SETTINGS CutSceneDrawSettings = {-1, -1, -1, -1, 0};
+    CUT_DRAW_SETTINGS CutSceneDrawSettings = {0, 0, -1, -1, 0xff};
     // GLOBAL: LEGOINDY 0x00936d74
     CUT_DRAW_SETTINGS *CutSceneSys = &CutSceneDrawSettings;
 

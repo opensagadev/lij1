@@ -137,7 +137,9 @@ typedef struct minikit_s {          // size 0x18
 #define CAMERA_SPLINE_DOUBLE_SCORE_FIRST 19
 #define CAMERA_SPLINE_DOUBLE_SCORE_LAST 23
 
-typedef struct WORLDINFO_s { // size 0x51ac
+/* saga-pc's layout. LIJ1's is 0x184 bytes longer (WorldInfo[1] is at 0xab3598), and the extra fields are not all at the
+ * end: WorldInfo_Dump at 0x005b3910 has the cutscenes at 0x2ac0. */
+typedef struct WORLDINFO_s { // size 0x5330
     char name[0x80];         // 0x0000
     char config_file[0x80];  // 0x0080
     void *buffer_start;      // 0x0100
@@ -318,6 +320,7 @@ typedef struct WORLDINFO_s { // size 0x51ac
     struct carry_plug_sys_s *plug_sys;                           // 0x516c
     u32 belt_active;                                             // 0x5170
     char pad_15[56];                                             // 0x5174
+    u8 unknown_51ac[0x184];                                      // 0x51ac
 } WORLDINFO;
 
 typedef struct TORPEDO_MACHINE { // size 0x2c

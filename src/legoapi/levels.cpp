@@ -9,6 +9,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "nu2api/nucore/nucore_includes.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -178,7 +179,7 @@ extern "C" {
         i32 bytes_read;
 
         ConfigBuffer.bytes[0] = '\0';
-        sprintf(name, "%s.txt", world->config_file);
+        NuSPrintf(name, "%s.txt", world->config_file);
         world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3U;
         bytes_read = NuFileLoadBuffer(name, world->giz_buffer.void_ptr, 0x10000);
         world->config_count = bytes_read;

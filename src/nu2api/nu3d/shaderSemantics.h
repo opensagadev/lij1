@@ -7,7 +7,7 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern ShaderUniformRecord ShaderUniformRecords[100];
+    extern ShaderUniformRecord ShaderUniformRecords[119];
 #ifdef __cplusplus
 }
 #endif

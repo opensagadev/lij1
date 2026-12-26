@@ -64,7 +64,7 @@ extern "C" void NushaderobjectNuError(void) {
 void PCShaderProbeHLSLConstants(NuShaderObject *shader, ID3DXConstantTable *vertex_constants, ID3DXConstantTable *pixel_constants) {
     i32 i;
     shader->active_parameters = NULL;
-    for (i = 0; i < 100; ++i) {
+    for (i = 0; i < 119; ++i) {
         ShaderUniformRecord *uniform = &ShaderUniformRecords[i];
         ID3DXConstantTable *table = vertex_constants;
         const char *handle;

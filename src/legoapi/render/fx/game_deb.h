@@ -42,14 +42,16 @@ typedef struct BURN_PARAMETERS { // size 0x54
 extern "C" {
 #endif
 
-    typedef struct PC_GLOBAL_LIGHTING_STATE { // size 0x78
+    typedef struct PC_GLOBAL_LIGHTING_STATE { // size 0xc0
         NUVEC ambient;                        // 0x00
         NUVEC direction[3];                   // 0x0c
         NUVEC intensity[3];                   // 0x30
-        NUVEC specular_direction;             // 0x54
-        i32 specular_direction_missing;       // 0x60
-        NUVEC4 specular_intensity;            // 0x64
-        i32 specular_intensity_present;       // 0x74
+        /* set together by 0x0057ef80, as three directions and three intensities are above */
+        NUVEC unknown_54[6];            // 0x54
+        NUVEC specular_direction;       // 0x9c
+        i32 specular_direction_missing; // 0xa8
+        NUVEC4 specular_intensity;      // 0xac
+        i32 specular_intensity_present; // 0xbc
     } PC_GLOBAL_LIGHTING_STATE;
 
     void DebrisDraw(i32, i32);

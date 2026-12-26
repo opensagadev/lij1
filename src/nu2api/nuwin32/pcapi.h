@@ -9,41 +9,59 @@
 #define PC_ASPECT_16_10 2
 #define PC_ASPECT_AUTO 3 /* the display's (PCDeviceBackend.active_aspect) */
 
-typedef struct PC_WINDOW_OPTIONS { // size 0x460
-    i32 context;                   // 0x000
-    char file_name[1024];          // 0x004
-    i32 device_width;              // 0x404
-    i32 device_height;             // 0x408
-    i32 client_width;              // 0x40c
-    i32 client_height;             // 0x410
-    i32 window_x;                  // 0x414
-    i32 window_y;                  // 0x418
-    i32 refresh_rate;              // 0x41c
-    i32 multisample;               // 0x420
-    i32 aspect_mode;               // 0x424
-    i32 sfxvolume;                 // 0x428
-    i32 musicvolume;               // 0x42c
-    i32 mastervolume;              // 0x430
-    u8 musicenabled;               // 0x434
-    u8 unknown_435[3];             // 0x435
-    i32 mousesensitivity;          // 0x438
-    u8 inverty;                    // 0x43c
-    u8 vibration;                  // 0x43d
-    u8 unknown_43e[2];             // 0x43e
-    i32 bloommethod;               // 0x440
-    i32 desiredbloommethod;        // 0x444
-    u8 bloomenabled;               // 0x448
-    u8 unknown_449[3];             // 0x449
-    i32 shadowmethod;              // 0x44c
-    i32 desiredshadowmethod;       // 0x450
-    u8 shadowsenabled;             // 0x454
-    u8 speedblursupported;         // 0x455
-    u8 speedblurenabled;           // 0x456
-    u8 usehires;                   // 0x457
-    u8 usehirespending;            // 0x458
-    u8 option459;                  // 0x459
-    u8 unknown_45a[2];             // 0x45a
-    i32 forceshadermodel;          // 0x45c
+/* The layout is LIJ1's own: the table at 0x9201e0 pairs the name of each option in the settings file with the function
+ * that stores it. */
+typedef struct PC_WINDOW_OPTIONS {  // size 0x480
+    i32 file_version;               // 0x000
+    char file_name[1024];           // 0x004
+    u8 unknown_408;                 // 0x408
+    u8 unknown_409[3];              // 0x409
+    i32 device_width;               // 0x40c
+    i32 device_height;              // 0x410
+    i32 client_width;               // 0x414
+    i32 client_height;              // 0x418
+    i32 window_x;                   // 0x41c
+    i32 window_y;                   // 0x420
+    i32 refresh_rate;               // 0x424
+    u8 verticalsync;                // 0x428
+    u8 unknown_429[3];              // 0x429
+    i32 multisample;                // 0x42c
+    i32 aspect_mode;                // 0x430
+    i32 texturequality;             // 0x434
+    u8 forcemultithreadedd3d;       // 0x438
+    u8 ignorevendorpresets;         // 0x439
+    u8 unknown_43a[2];              // 0x43a
+    i32 sfxvolume;                  // 0x43c
+    i32 musicvolume;                // 0x440
+    i32 mastervolume;               // 0x444
+    u8 musicenabled;                // 0x448
+    u8 unknown_449[3];              // 0x449
+    i32 mousesensitivity;           // 0x44c
+    u8 inverty;                     // 0x450
+    u8 vibration;                   // 0x451
+    u8 unknown_452;                 // 0x452
+    u8 bloomenabled;                // 0x453
+    u8 unknown_454[2];              // 0x454
+    u8 dofenabled;                  // 0x456
+    u8 unknown_457;                 // 0x457
+    i32 shadowmethod;               // 0x458
+    i32 desiredshadowmethod;        // 0x45c
+    u8 shadowsenabled;              // 0x460
+    u8 unknown_461[3];              // 0x461
+    i32 dynamiclightquality;        // 0x464
+    i32 desireddynamiclightquality; // 0x468
+    u8 unknown_46c[2];              // 0x46c
+    u8 speedblurenabled;            // 0x46e
+    u8 unknown_46f;                 // 0x46f
+    u8 processcolourenabled;        // 0x470
+    u8 unknown_471;                 // 0x471
+    u8 edgeaaenabled;               // 0x472
+    u8 unknown_473;                 // 0x473
+    u8 allowvendorextensions;       // 0x474
+    u8 usehires;                    // 0x475
+    u8 usehirespending;             // 0x476
+    u8 unknown_477[5];              // 0x477
+    i32 forceshadermodel;           // 0x47c
 #ifdef __cplusplus
     PC_WINDOW_OPTIONS();
     void SetWidth(i32 value);
