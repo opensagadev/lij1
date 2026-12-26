@@ -63,6 +63,9 @@ SWITCH = None
 ALLOWED = {
     "src/lib/libvorbis/lib/os.h":  # libvorbis 1.2.0 vorbis_ftoi (x87 fistp)
         "888e895cc2475a8f5d73c089ed5a202c2eaab9617606315f78319980105fa8dd",
+    # the licenses of both libraries
+    "src/lib/libogg/COPYING": "d2ab5758336489da61c12cc5bb757da5339c4ae9001f9bb0562b4370249af814",
+    "src/lib/libvorbis/COPYING": "045268414de7e90eb43968f749e99b9d463d64a4c3b2029087043e2686eccec6",
 }
 # The game's own functions that were asm in its source. Each entry pins one
 # function, from its // FUNCTION: line to the closing brace, so asm can neither
