@@ -596,8 +596,8 @@ def fine(file):
 
 
 def score(addr):
-    """(idiomscan's line, the score in its second column; 0 if it gave none)."""
-    out = tool("idiomscan", f"{addr:#x}")
+    """(fuzzy.py's line, the score in its second column; 0 if it gave none)."""
+    out = tool("fuzzy", f"{addr:#x}")
     m = re.search(rf"^{addr:08x}\s+(\d+(?:\.\d+)?)\s", out, re.M)
     return out, float(m[1]) if m else 0.0
 
@@ -715,7 +715,7 @@ def full(register):
 
 def spots(addr):
     """What whyline.py found: its hints, the instruction counts, the stack slots and the spots, or why it failed."""
-    out = tool("whyline", f"{addr:#x}", keep=10**6)
+    out = tool("decomp", "whyline", f"{addr:#x}", keep=10**6)
     if errors := [l for l in out.splitlines() if re.search(r": (?:fatal )?error C\d+", l)]:  # not below pages of warnings
         return "\n".join(errors[:10])
     out = re.sub(r"\bdword ptr \[", "[", out)

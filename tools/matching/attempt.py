@@ -23,11 +23,11 @@ import sys
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "matching", "mapping")]
-import diffclass  # noqa: E402
+import decomp  # noqa: E402
 import fuzzy  # noqa: E402
 import manifest  # noqa: E402
 import match  # noqa: E402
-import whyline  # noqa: E402
+from vc8 import diffclass, whyline  # noqa: E402
 
 TU = match.BUILD / "loop" / "tu"
 WIBO = shutil.which("wibo")
@@ -95,9 +95,7 @@ def span(text, addr):
 
 def cl(src, copy, *args):
     """match.cl for a copy of `src` somewhere else: src's flags, src's directory searched for includes."""
-    cmd = ["wibo", str(match.VC8 / "Bin/cl.exe")] + match.cflags(src) + [
-        f"/IZ:{match.VC8 / 'INCLUDE'}", f"/IZ:{match.DXSDK / 'Include'}", f"/IZ:{match.WINSDK6 / 'Include'}",
-        f"/IZ:{src.parent}", *args, f"Z:{copy}"]
+    cmd = match.cl_command(src, f"/IZ:{src.parent}", *args)[:-1] + [f"Z:{copy}"]
     return subprocess.run(cmd, capture_output=True, text=True, env=bare_env(copy.parent))
 
 
@@ -136,14 +134,14 @@ class Judge:
     """Holds what every evaluation needs: the original and the manifest."""
 
     def __init__(self):
-        self.original = diffclass.Original()
+        self.original = decomp.Original()
         self.sig = set()
         self.ranked = {}
 
     @staticmethod
     def symbol(src, addr, name, obj):
         """The linker name of the function in an object evaluate() made."""
-        return whyline.linker_name(obj, match.find(match.functions_in_obj(obj), name, match.SIG.get((src, addr)))[1])
+        return decomp.linker_name(obj, match.find(match.functions_in_obj(obj), name, match.SIG.get((src, addr)))[1])
 
     def rank(self, addr, compiled, relocs):
         """evaluate()'s result for compiled code, without the report. Many sources compile to the
@@ -158,7 +156,7 @@ class Judge:
         o = self.original
         original, target = o.target(addr, o.size(addr, len(compiled)))
         insns = match.insns(compiled, addr, len(compiled), relocs=relocs)
-        ours, exact = diffclass.shown(insns, addr), o.exact(addr, compiled, relocs)
+        ours, exact = decomp.shown(insns, addr), o.exact(addr, compiled, relocs)
         entries = o.ends.get(addr)
         if exact and entries and manifest.check(entries, compiled, relocs):
             exact = False
@@ -196,7 +194,7 @@ class Judge:
         out, target, ours = self._rank(addr, compiled, relocs)
         if out["exact"]:
             return out
-        entries = whyline.parse_listing(listing.read_text(errors="replace"), whyline.linker_name(obj, key))
+        entries = whyline.parse_listing(listing.read_text(errors="replace"), decomp.linker_name(obj, key))
         lines = copy.read_text().splitlines()
 
         def source_line(file, line):

@@ -51,7 +51,7 @@ from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG, X86_REG_EBP, X86_RE
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "matching", "mapping")]
 import coff  # noqa: E402
-import diffclass  # noqa: E402
+import decomp  # noqa: E402
 import match  # noqa: E402
 import reloccheck  # noqa: E402
 
@@ -339,7 +339,7 @@ class Project:
         others = [reloccheck.TU(src, match.obj_path(src)) for src in reloccheck.sources()
                   if src not in self.tus and match.annotations(src) and match.obj_path(src).exists()]
         reloccheck.demangle_all(list(self.tus.values()))
-        self.exe, self.original = reloccheck.Exe(), diffclass.Original()
+        self.exe, self.original = reloccheck.Exe(), decomp.Original()
         self.symbols = Symbols(reloccheck.Checker([*self.tus.values(), *others], self.exe), self.exe)
 
     def function(self, src, addr, name):
@@ -354,7 +354,7 @@ class Project:
         fields = {r.address - symbol.value: r.symbol for r in section.relocations
                   if r.address >= symbol.value and r.type in (coff.DIR32, coff.REL32)}
         size = self.original.size(addr, len(code))
-        original = self.exe.read(addr, size).rstrip(diffclass.PAD)
+        original = self.exe.read(addr, size).rstrip(decomp.PAD)
         exact = self.original.exact(addr, code, fields)
 
         def theirs(i, at, value, n):
@@ -376,12 +376,12 @@ class Project:
 
 
 def committed(selector):
-    """Print `committed DISTANCE SCORE` (tools/matching/idiomscan.py's score) of the body HEAD has for a function,
+    """Print `committed DISTANCE SCORE` (tools/fuzzy.py's score) of the body HEAD has for a function,
     compiled in today's file; nothing when the function still reads the same, HEAD has no body of it, or
     that body no longer compiles here. tools/func.py holds each round against it."""
     import attempt
-    import idiomscan
-    (src, addr, name, _), = diffclass.targets([selector])
+    import fuzzy
+    (src, addr, name, _), = decomp.targets([selector])
     old = subprocess.run(["git", "show", f"HEAD:{src.relative_to(match.ROOT).as_posix()}"], cwd=match.ROOT,
                          capture_output=True)
     if old.returncode:
@@ -406,7 +406,7 @@ def committed(selector):
         reloccheck.demangle_all([project.tus[src]])
         retail, ours, exact, _ = project.function(src, addr, name)
         distance = 0 if exact else compare(retail, ours, project.symbols.show)[1]
-        score = idiomscan.analyse(project.original, {src: match.functions_in_obj(obj)}, src, addr, name)[0]
+        score = fuzzy.measure(project.original, match.functions_in_obj(obj), src, addr, name)[0]
         print(f"committed {distance} {score:.1f}")
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -416,7 +416,7 @@ def committed(selector):
 def main(argv):
     if argv[1:] == ["--committed"]:
         return committed(argv[0])
-    found = diffclass.targets(argv)
+    found = decomp.targets(argv)
     if not found:
         sys.exit("no annotated function matches " + " ".join(argv))
     project = Project(sorted({src for src, *_ in found}))

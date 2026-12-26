@@ -46,7 +46,7 @@ Which tool for which step: [`.claude/skills/lij1-decomp/SKILL.md`](../../.claude
   a C++ file references a mangled name while terrain.c defines C `_ShadNorm`: declare
   it `extern "C"`.
 - [confirmed] **Only registers, stack slots or operand order differ**:
-  `tools/matching/c2trace.py registers|slots|operands 0x...` traces c2.dll's own
+  `tools/decomp.py c2trace registers|slots|operands 0x...` traces c2.dll's own
   choices (gdb under wibo); `slots --retail` puts the original's frame next
   to ours (0x004ddc80), and `slots --swap A B` says which reference count
   changes would exchange two slots. `registers --brief NAME NAME@LINE` prints

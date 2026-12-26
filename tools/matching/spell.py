@@ -47,14 +47,12 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "matching", "mapping")]
 import attempt  # noqa: E402
-import diffclass  # noqa: E402
+import decomp  # noqa: E402
 import match  # noqa: E402
-import mutate  # noqa: E402
 import reduced  # noqa: E402
 import reloccheck  # noqa: E402
-import rewrite  # noqa: E402
 import targets  # noqa: E402
-import whyline  # noqa: E402
+from vc8 import diffclass, mutate, whyline  # noqa: E402
 
 LIMIT, TIES, SHOWN = 400, 40, 12
 SCREEN, BATCH, FINAL = 48, 4, 24  # spellings worth a reduced unit, per cl run, compiled again in the whole file
@@ -106,7 +104,7 @@ def measure(addr, name, sig, funcs, listings, copy, line=lambda n: n):
 def calls(code, addr, relocs):
     """Calls in our code. The compiler's own cookie check comes and goes with a stack buffer: not one of
     the function's."""
-    n = sum(i[1] == "call" for i in diffclass.instructions(code, addr, relocs=relocs))
+    n = sum(i[1] == "call" for i in decomp.instructions(code, addr, relocs=relocs))
     return n - sum("security_check_cookie" in t for t in relocs.values())
 
 
@@ -122,7 +120,7 @@ def towards(addr, code, relocs):
     addresses of the original's instructions that ours has)."""
     o = judge().original
     theirs = o.target(addr, o.size(addr))[1]
-    both = [[i[1:3] for i in side] for side in (theirs, diffclass.instructions(code, addr, relocs=relocs))]
+    both = [[i[1:3] for i in side] for side in (theirs, decomp.instructions(code, addr, relocs=relocs))]
     left, right = (diffclass.normalize(side, True, True) for side in both)
     blocks = difflib.SequenceMatcher(None, left, right, autojunk=False).get_matching_blocks()
     aside = round(200 * sum(b.size for b in blocks) / (len(left) + len(right)), 1)
@@ -179,7 +177,7 @@ def screen(src, addr, name, spellings, numbers, full, rank):
         work = WORK / f"unit{group}"
         try:
             symbol = judge().symbol(src, addr, name, results[first]["obj"])
-            parser = parser or mutate.Parser(src, rewrite.analysis_args(src))
+            parser = parser or mutate.Parser(src, decomp.GAME.analysis_args(src))
             unit = reduced.Unit(src, spellings[first], len(prefix), len(prefix) + len(code),
                                 parser.parse(spellings[first]), work,
                                 frozenset().union(*(reduced.names(c) for _, c in rest)))
@@ -392,7 +390,7 @@ def differing(addr, r):
     """(the original's instructions, ours, {the original's offset of a differing spot: our line or None})"""
     o = judge().original
     theirs, ours = whyline.without_tables(o.target(addr, o.size(addr, len(r["code"])))[1],
-                                          diffclass.instructions(r["code"], addr, relocs=r["relocs"]), addr, r["relocs"])
+                                          decomp.instructions(r["code"], addr, relocs=r["relocs"]), addr, r["relocs"])
     found = whyline.spots([i[1:3] for i in theirs], [i[1:3] for i in ours]) + whyline.jumps(theirs, ours, addr)
     out = {}
     for _, i, _, j, _ in sorted(found, key=lambda s: s[1]):
@@ -505,7 +503,7 @@ def main():
         if not r["exact"]:
             whyline.report(*differing(addr, r)[:2], r["entries"], lambda file, line: spelled[line - 1].strip()
                            if 0 < line <= len(spelled) and (not file or file.lower().endswith(src.name.lower()))
-                           else "(in a header)", context=1, addr=addr)
+                           else "(in a header)", context=1, address=addr)
     for number, ((exact, pct, aside, off, hit, wrong, calls, n_calls, _), same) in enumerate(rows, 1):
         if args.show or number > SHOWN and not falls((exact, pct, aside)):
             continue

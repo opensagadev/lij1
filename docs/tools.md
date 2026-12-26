@@ -31,21 +31,27 @@ docstring. Those marked *exe* read `orig/LEGOIndy.exe`.
   them. *exe*
 - `disasm.py`: disassembles functions, with the names of what they call and read. *exe*
 - `progress.py`: the numbers, the todo list, the README block.
-- `fuzzy.py`: how close each stub is, in percent. *exe*
+- `fuzzy.py`: how close each stub is, in percent, or one function with its class and idioms. *exe*
 - `linkstat.py`: how much of the whole executable `src/` produces. `make refresh`. *exe*
 - `coff.py`: reads object files (library).
 - `vc8.sh`, `dxsdk.sh`, `casefold.py`: fetch and prepare the toolchain.
 
-## tools/matching/: why a function differs
+## Why a function differs
 
-- `whyline.py`: each differing spot with the source lines behind it.
+These come from [decomp-tools](https://github.com/opensagadev/decomp-tools), which saga-pc uses too: the submodule
+`tools/decomp-tools`. Run them as `tools/decomp.py TOOL ARGUMENTS`; `decomp.py` tells them how this repository names
+and compiles its functions.
+
+- `whyline`: each differing spot with the source lines behind it.
+- `diffclass`: classifies why a function differs.
+- `idiomscan`: tags differing spots with the entries of the
+  [idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md).
+- `c2trace`: the compiler's own choices: registers, stack slots, operand order.
+
+These are in `tools/matching/`:
+
 - `fingerprint.py`: structural differences: calls, branches, reads and writes, frame.
 - `targets.py`: wrong call targets, globals and constants, which the score does not see.
-- `diffclass.py`: classifies why a function differs.
-- `idiomscan.py`: tags differing spots with the entries of saga-pc's
-  [idiom catalogue](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/idioms.md).
-- `c2trace.py`: the compiler's own choices: registers, stack slots, operand order (`c2trace_gdb.py` is
-  its debugger side).
 - `spell.py`: scores many spellings in one call.
 - `statics.py`: tries a file's globals as `static`.
 - `permute.py`: random source variations; writes a patch to `build/permute/` and leaves `src/` alone.
@@ -53,7 +59,7 @@ docstring. Those marked *exe* read `orig/LEGOIndy.exe`.
 - `siblings.py`: pairs every stub with our most similar matched function.
 - `twindiff.py`: where saga-pc's compiled twin differs from our original.
 - `short.py`: compact disassembly.
-- Libraries: `attempt.py`, `mutate.py`, `reduced.py`, `rewrite.py`.
+- Libraries: `attempt.py`, `reduced.py`, and `mutate` and `rewrite` of decomp-tools.
 
 ## tools/mapping/: what an address is
 

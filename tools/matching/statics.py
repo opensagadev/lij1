@@ -131,7 +131,7 @@ class File:
         self.copy.write_text(text)
         self.obj.unlink(missing_ok=True)
         cmd = ["nice", "wibo", str(match.VC8 / "Bin/cl.exe"), *match.cflags(self.src),
-               f"/IZ:{self.src.parent}", f"/IZ:{match.VC8 / 'INCLUDE'}", f"/IZ:{match.DXSDK / 'Include'}",
+               f"/IZ:{self.src.parent}", f"/IZ:{match.SRC}", f"/IZ:{match.VC8 / 'INCLUDE'}", f"/IZ:{match.DXSDK / 'Include'}",
                f"/IZ:{match.WINSDK6 / 'Include'}", f"/FoZ:{self.obj}", f"Z:{self.copy}"]
         subprocess.run(cmd, capture_output=True, env={**match.os.environ, "TMPDIR": str(self.work)})
         return self.obj.exists()

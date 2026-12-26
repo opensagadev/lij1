@@ -777,7 +777,7 @@ the diff shows. Right: what the source was. All seen on the address given.
     `test` + `setg` on a flag byte is `(x & 0x20) > 0` with `x` a signed char.
   - A body that becomes visible can also turn operands around in a matched function: it shifts the
     expression numbering. Redundant parentheses shift it back (three pairs in 0x004ceac0 and 0x004d1100);
-    `tools/matching/c2trace.py operands` says by how much, `tools/matching/permute.py --each entries` finds the places.
+    `tools/decomp.py c2trace operands` says by how much, `tools/matching/permute.py --each entries` finds the places.
   - To test it: put `__declspec(noinline) T callee(...) { ... }` with a dummy body above the stub. A jump
     of several points is a lead; under two points is usually chance.
 - [confirmed] **A register parameter narrowed into a bit-field**: `and eax,0xff; mov ebx,eax; shl ebx,4`

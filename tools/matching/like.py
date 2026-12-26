@@ -12,13 +12,12 @@ import bisect
 import pickle
 import re
 import sys
-import tempfile
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "matching", "mapping")]
-import diffclass  # noqa: E402
+import decomp  # noqa: E402
 import match  # noqa: E402
-import whyline  # noqa: E402
+from vc8 import whyline  # noqa: E402
 
 INDEX = match.BUILD / "like.pkl"
 REG = re.compile(r"\b(e?(?:ax|bx|cx|dx|si|di|bp)|[abcd][lh])\b")
@@ -56,7 +55,7 @@ def index(original):
     chars, out = {}, {}
     for addr, size in original.sizes.items():
         if size:
-            raw = original.pe.get_data(addr - original.base, size).rstrip(diffclass.PAD)
+            raw = original.pe.get_data(addr - original.base, size).rstrip(decomp.PAD)
             out[addr] = "".join(chr(chars.setdefault(shape(m, o), 0x100 + len(chars)) + (0x800 if len(chars) > 0xd000 else 0))
                                 for _, _, m, o in match.MD.disasm_lite(raw, addr))
     INDEX.write_bytes(pickle.dumps((chars, out)))
@@ -65,7 +64,7 @@ def index(original):
 
 class Search:
     def __init__(self, addr, src):
-        self.original, self.addr, self.src = diffclass.Original(), addr, src
+        self.original, self.addr, self.src = decomp.Original(), addr, src
         self.chars, self.code = index(self.original)
         self.where = {a: f for f in sorted(match.SRC.rglob("*")) if f.suffix in (".c", ".cpp")
                       for a in map(lambda m: int(m, 16), re.findall(r"^// FUNCTION: LEGOINDY 0x([0-9a-f]{8})",
@@ -118,12 +117,9 @@ class Search:
         """The source lines behind those instructions of a matched function."""
         src = self.where[addr]
         name = next(n for a, n in match.annotations(src) if a == addr)
-        (match.ROOT / "build/like").mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=match.ROOT / "build/like") as tmp:  # others look at this source too
-            whyline.OUT = Path(tmp)
-            obj, listing = whyline.compile_listing(src)
-            _, key = match.find(match.functions_in_obj(obj), name, match.SIG.get((src, addr)))
-            entries = whyline.parse_listing(listing.read_text(errors="replace"), whyline.linker_name(obj, key))
+        obj, listing = whyline.compile_listing(src)
+        _, key = match.find(match.functions_in_obj(obj), name, match.SIG.get((src, addr)))
+        entries = whyline.parse_listing(listing.read_text(errors="replace"), decomp.linker_name(obj, key))
         offsets = [i[0] for i in self.original.target(addr, self.original.size(addr))[1][first:last]]
         numbers = sorted({n for o in offsets for f, ns in [whyline.lines_at(entries, o)]
                           if f is None or f.replace("\\", "/").lower().endswith("/" + src.name.lower()) for n in ns})
@@ -136,7 +132,7 @@ def main():
     parser.add_argument("addr", type=lambda s: int(s, 16))
     parser.add_argument("--spots", type=int, default=4)
     args = parser.parse_args()
-    src, addr, name, _ = diffclass.targets([f"{args.addr:#010x}"])[0]
+    src, addr, name, _ = decomp.targets([f"{args.addr:#010x}"])[0]
     search = Search(addr, src)
     (code, relocs), _ = match.find(match.functions_in_obj(match.compile_tu(src)), name, match.SIG.get((src, addr)))
     target, base, exact = search.original.sides(addr, code, relocs)

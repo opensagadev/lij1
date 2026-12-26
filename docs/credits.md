@@ -21,7 +21,7 @@ checking the licence and the engine revision.
 - **saga-pc** - LEGO Star Wars: The Complete Saga (PC), matching decomp with
   our compiler, GPL-3.0. https://github.com/opensagadev/saga-pc . The
   `ref/saga-pc` submodule: bodies, names, VC8 compiler notes, and the
-  permuter and `whyline` ported into `tools/`.
+  permuter ported into `tools/`.
 - **lb1** - LEGO Batman: The Videogame (PC), matching decomp with our
   compiler, GPL-3.0. https://github.com/wasdhjklxyz/lb1 . This repository
   started as a copy of its tools, and the pages in `docs/compiler/` are mostly

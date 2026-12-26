@@ -26,7 +26,7 @@ writes to `orig/`.
 | p7zip, msitools, cabextract, unzip | any | unpack the compiler and SDK |
 | clang-format | 21 | `make fmt`; other versions format differently |
 | llvm-objdump, llvm-ar, llvm-undname, clangd | 17 or later | reading objects, the editor |
-| gdb | any | `tools/matching/c2trace.py` only |
+| gdb | any | `tools/decomp.py c2trace` only |
 | Ghidra and a JDK | 12.x, 25 | optional: the easiest way to read the original |
 
 ```sh
@@ -56,6 +56,12 @@ load under wibo.
 `CFLAGS` in `tools/match.py` is the one place: `/O2 /Oy /GS /EHsc /MT /Gd /Gy /Z7`. C files have no
 `/EHsc`, and most of libvorbis is built with `/GS-` ([DEPENDENCIES.md](../DEPENDENCIES.md)). Do not use
 `/Zi`: it needs a helper process wibo cannot run.
+
+## Shared tools
+
+`tools/decomp-tools` is a submodule with the tools and compiler notes that several of these decompilations use. It is
+pinned to a tag of [decomp-tools](https://github.com/opensagadev/decomp-tools); change a shared tool there, then move
+the pin here.
 
 ## Reference source
 

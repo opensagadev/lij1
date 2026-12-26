@@ -15,10 +15,10 @@ import tempfile
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "matching", "mapping")]
-import diffclass  # noqa: E402
+import decomp  # noqa: E402
 import match  # noqa: E402
 import sagapc_match  # noqa: E402
-import whyline  # noqa: E402
+from vc8 import whyline  # noqa: E402
 
 SAGA = sagapc_match.SAGA
 
@@ -78,8 +78,8 @@ def main(addr):
         if not obj.exists():
             sys.exit(f"{row[7]} does not compile here")
         code, relocs = match.functions_in_obj(obj)[name]
-        entries = whyline.parse_listing(cod.read_text(errors="replace"), whyline.linker_name(obj, name))
-    target, base, exact = diffclass.Original().sides(addr, code, relocs)
+        entries = whyline.parse_listing(cod.read_text(errors="replace"), decomp.linker_name(obj, name))
+    target, base, exact = decomp.Original().sides(addr, code, relocs)
     if exact:
         print("none: it compiles to the original's exact bytes")
         return

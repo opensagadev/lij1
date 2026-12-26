@@ -6,7 +6,7 @@
     tools/matching/permute.py 0x0040c450 --from-file f.cpp   start from the definition in f.cpp
     tools/matching/permute.py --each copy_tail,reload        every STUB, every site of those rules
 
-Candidates are random stacks of 1-3 mutations (tools/matching/mutate.py, saga-pc's rules;
+Candidates are random stacks of 1-3 mutations (tools/decomp-tools/vc8/mutate.py;
 only natural ones, no MATCH-EXCEPTION kind; some may change the meaning, so read a result that is only closer) applied to the
 current source of the function. They are compiled a few per cl run in a reduced
 unit (tools/matching/reduced.py), in parallel worker processes (`--workers`, default
@@ -69,7 +69,7 @@ given go first.
 its symbol number), rewriting the calls with them; the patch is build/permute/ADDR.patch.
 
 `--each entries [FUNC]` is for operands the compiler takes the other way round
-(`tools/matching/c2trace.py operands`): it tries the behaviour-preserving spellings that
+(`tools/decomp.py c2trace operands`): it tries the behaviour-preserving spellings that
 change how many expression entries or which symbol come first
 (mutate.ENTRY_KINDS), on the code up to the last differing line that has such a
 pair, also all sites of a kind at once (a large shift), and then two of them at a time.
@@ -102,15 +102,13 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "matching", "mapping")]
 import attempt  # noqa: E402
 import brief  # noqa: E402
-import c2trace  # noqa: E402
-import diffclass  # noqa: E402
+import decomp  # noqa: E402
 import fuzzy  # noqa: E402
 import match  # noqa: E402
 import clang.cindex as ci  # noqa: E402
-import mutate  # noqa: E402
 import reduced  # noqa: E402
-import rewrite  # noqa: E402
 import spell  # noqa: E402
+from vc8 import c2trace, mutate, project  # noqa: E402
 
 OUT = match.BUILD / "permute"
 WORK = OUT / ("work-" + os.environ.setdefault("LIJ1_PERMUTE_ID", str(os.getpid())))
@@ -333,7 +331,7 @@ def loses(judge, src, addr, before, after):
 
 def locate(sel):
     """(source, addr, name) of the FUNCTION or STUB that `sel` (address or name) selects."""
-    found = diffclass.targets([sel if isinstance(sel, str) else f"{sel:08x}"])
+    found = decomp.targets([sel if isinstance(sel, str) else f"{sel:08x}"])
     if not found:
         raise ValueError(f"no annotated function matches {sel}")
     if len({a for _, a, _, _ in found}) > 1:
@@ -395,7 +393,7 @@ def search(addr, minutes, seed=0, workers=None, start_code=None, neutral=0.15, l
         save(r)
         return r
     rng = random.Random(seed)
-    parser = mutate.Parser(src, rewrite.analysis_args(src))
+    parser = mutate.Parser(src, decomp.GAME.analysis_args(src))
     tu = parser.parse(base)
     symbol = judge.symbol(src, addr, name, obj)
     try:
@@ -614,9 +612,10 @@ PAIRS = 600  # two sites at once: the most variants tried in one round
 def shiftable(src, addr, name, symbol):
     """The last line that differs from the original and holds a pair c2 ordered by entry or symbol
     numbers, or 0: code after it cannot change those numbers."""
-    events, listing = c2trace.trace("operands", src, addr, symbol)
+    function = project.Function(src, addr, symbol, name)
+    events, listing = c2trace.trace("operands", function)
     base = c2trace.function_base(listing, symbol, name.split("::")[-1], src.read_text(errors="replace"))
-    lines, _ = c2trace.differing_lines(src, addr, name, listing, symbol)
+    lines, _ = c2trace.differing_lines(function, listing)
     lines |= {line + 1 for line in lines}
     near = c2trace.pairs_near(*c2trace.operand_pairs(events, base), lines)
     return max((max(at) for at in near.values()), default=0)
@@ -666,7 +665,7 @@ def each(job):
         prefix, suffix = text[:start], text[end:]
         shutil.rmtree(work, ignore_errors=True)
         judge = attempt.Judge()
-        parser = mutate.Parser(src, rewrite.analysis_args(src))
+        parser = mutate.Parser(src, decomp.GAME.analysis_args(src))
         code, path, symbol, first, best = text[start:end], [], None, None, None
         # both kinds renumber table entries: only the lines up to an operand sort, sites together
         entries, limit, tried = bool(kinds & {"entries", "parens"}), None, 0
@@ -849,7 +848,7 @@ def habits(addr):
         work.mkdir(parents=True)
         spell.WORK = work
         judge = spell.judge()
-        parser = mutate.Parser(src, rewrite.analysis_args(src))
+        parser = mutate.Parser(src, decomp.GAME.analysis_args(src))
         theirs = spell.original_calls(addr)
         batched = "::" not in name
         rank = lambda r: (r["exact"], r["score"], r["aside"])
@@ -1114,12 +1113,12 @@ def entry_shift(src, addr, name, text, n):
     """By how much N of `entries` moves the number of the first entry of the function's own lines."""
     obj = spell.WORK / "trace.obj"
     spell.score((src, addr, name, text, obj))
-    symbol = spell.judge().symbol(src, addr, name, obj)
+    function = project.Function(src, addr, spell.judge().symbol(src, addr, name, obj), name)
     first = []
     for count in (0, n):
         copy = spell.WORK / src.name
         copy.write_text(shifted(src, text, addr, "entries", count), encoding="latin-1")
-        where = c2trace.operand_pairs(c2trace.trace("operands", src, addr, symbol, copy=copy)[0])[1]
+        where = c2trace.operand_pairs(c2trace.trace("operands", function, copy=copy)[0])[1]
         first.append(min((number for number, line in where.items() if line >= 3), default=0))
     return first[1] - first[0]
 
@@ -1220,7 +1219,7 @@ def params(addr):
         text = src.read_bytes().decode("latin-1")
         data = src.read_bytes()
         judge = attempt.Judge()
-        tu = mutate.Parser(src, rewrite.analysis_args(src)).parse(text)
+        tu = mutate.Parser(src, decomp.GAME.analysis_args(src)).parse(text)
         func = mutate.Function(tu, text, src, name.split("::")[-1], offset=attempt.span(text, addr)[1])
         lists = param_slots(tu, func, src)
         if not lists:
@@ -1294,7 +1293,7 @@ def flag_inline(addr):
         src, addr, name = locate(addr)
         text = src.read_bytes().decode("latin-1")
         judge = attempt.Judge()
-        tu = mutate.Parser(src, rewrite.analysis_args(src)).parse(text)
+        tu = mutate.Parser(src, decomp.GAME.analysis_args(src)).parse(text)
         start, opened, _ = attempt.span(text, addr)
         func = mutate.Function(tu, text, src, name.split("::")[-1], offset=opened)
         tests = []
@@ -1362,7 +1361,7 @@ def callee_inline(addr):
         text = src.read_bytes().decode("latin-1")
         data = src.read_bytes()
         judge = attempt.Judge()
-        tu = mutate.Parser(src, rewrite.analysis_args(src)).parse(text)
+        tu = mutate.Parser(src, decomp.GAME.analysis_args(src)).parse(text)
         func = mutate.Function(tu, text, src, name.split("::")[-1], offset=attempt.span(text, addr)[1])
         add, remove = [], []  # (qualified name, edits)
         for callee, nodes in file_callees(tu, func).items():

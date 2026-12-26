@@ -41,7 +41,7 @@ K = ci.CursorKind
 FUNCTIONS = (K.FUNCTION_DECL, K.CXX_METHOD, K.CONSTRUCTOR, K.DESTRUCTOR, K.CONVERSION_FUNCTION)
 IDENT = re.compile(r"[A-Za-z_]\w*")
 MARK = re.compile(r"\bLIJ1MARK_([a-z]+)_(\d+)\b")
-EXTRA = {"i8", "u8", "i16", "u16", "i32", "u32"}  # type names tools/matching/mutate.py brings in
+EXTRA = {"i8", "u8", "i16", "u16", "i32", "u32"}  # type names tools/decomp-tools/vc8/mutate.py brings in
 BEFORE = (0, 10, 1 << 30)  # Unit.fit(): definitions kept in front of the target
 
 

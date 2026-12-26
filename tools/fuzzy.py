@@ -3,6 +3,7 @@
 original, as a percentage (config/fuzzy.tsv).
 
     tools/fuzzy.py [--force]     print "addr pct name" for every stub
+    tools/fuzzy.py ADDR          one FUNCTION or STUB: "addr pct class idioms name" (the tags of idiomscan)
 
 Each stub is compiled as in tools/match.py and both sides are disassembled
 with the same masking as `make match`'s display; the score is difflib's
@@ -76,7 +77,35 @@ def stub_scores(orig_size, force=False):
     return out
 
 
+def measure(original, funcs, src, addr, name):
+    """(score, class, idiom tags) of one function of a compiled file, funcs = match.functions_in_obj() of it;
+    LookupError when it is not there. original: decomp.Original()."""
+    from vc8 import diffclass, idiomscan
+    (code, relocs), _ = match.find(funcs, name, match.SIG.get((src, addr)))
+    target, base, exact = original.sides(addr, code, relocs)
+    if exact:
+        return 100.0, "exact", []
+    raw = original.pe.get_data(addr - original.base, original.size(addr, len(code))).rstrip(b"\xcc\x90")
+    return (score(code, relocs, raw, addr, original.names), diffclass.describe(target, base)["diff_class"],
+            idiomscan.signatures(diffclass.plain(target), diffclass.plain(base)))
+
+
+def one(selector):
+    import decomp
+    for src, addr, name, _ in decomp.targets([selector]) or sys.exit(f"no annotated function matches {selector}"):
+        try:
+            pct, kind, tags = measure(decomp.Original(), match.functions_in_obj(match.compile_tu(src)), src, addr, name)
+        except SystemExit:
+            print(f"{addr:08x}  {'-':>6}  {'not compiled':16} {name}: file does not compile")
+        except LookupError as e:
+            print(f"{addr:08x}  {'-':>6}  {'not compiled':16} {name}: {str(e).split(': ', 1)[-1]}")
+        else:
+            print(f"{addr:08x}  {pct:6.1f}  {kind:16} {' '.join(tags) or '-' if kind != 'exact' else ''}  {name}")
+
+
 def main(argv):
+    if argv and argv[0] != "--force":
+        return one(argv[0])
     sizes = match.orig_sizes()
     scores = stub_scores(sizes.get, force="--force" in argv)
     names = match.load_names()

@@ -17,7 +17,7 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "matching", "mapping")]
 import coff  # noqa: E402
-import diffclass  # noqa: E402
+import decomp  # noqa: E402
 import match  # noqa: E402
 import reloccheck  # noqa: E402
 
@@ -105,8 +105,8 @@ def checker(more=()):
 
 
 def main(argv):
-    found = diffclass.targets(argv)
-    (ck, tus), original, count = checker(f[0] for f in found), diffclass.Original(), 0
+    found = decomp.targets(argv)
+    (ck, tus), original, count = checker(f[0] for f in found), decomp.Original(), 0
     for src, addr, name, _ in found:
         try:
             out = wrong(ck, tus[src], addr, name, original)

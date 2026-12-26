@@ -10,16 +10,16 @@ the compiler does carries over; a layout or a name does not. Write `LIJ1 0x...` 
 
 [saga-pc](https://github.com/opensagadev/saga-pc) decompiles TCS PC with the
 same compiler and flags, and its
-[`docs/compiler/`](https://github.com/opensagadev/saga-pc/tree/main/docs/compiler)
+[`notes/`](https://github.com/opensagadev/decomp-tools/tree/main/notes)
 explains VC8 from the compiler's own internals (`c2.dll`). Those notes are
 deeper than these cards, so read them first; each card links its matching
 note. Keep the cards for what is not covered there.
 
 Open the one section (`##` heading) that fits your diff, not the whole card.
 
-`tools/matching/idiomscan.py 0x...` tags each differing spot with an entry of
-[`idioms.md`](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/idioms.md), saga-pc's
-catalogue of source spellings (local copy under `ref/saga-pc/docs/compiler/`): grep it for the tag, don't read it whole.
+`tools/decomp.py idiomscan 0x...` tags each differing spot with an entry of
+[`idioms.md`](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md), saga-pc's
+catalogue of source spellings (local copy under `tools/decomp-tools/notes/`): grep it for the tag, don't read it whole.
 
 | Your diff shows | Read |
 |---|---|

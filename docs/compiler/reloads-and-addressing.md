@@ -104,7 +104,7 @@ When VC8 reloads memory or keeps it in a register, how expression spelling chang
 - [confirmed] **`eax` and `ecx` swapped through a whole small `void` function**: it returns a value nobody
   uses. `return -1;` after storing -1 everywhere keeps the -1 in `eax` and moves the pointer to `ecx`; the
   path that returns nothing leaves no code (0x006115a0). Try it before any spelling of the stores.
-`tools/matching/c2trace.py registers 0x...` ends with each register that differs, who holds ours and retail's, and
+`tools/decomp.py c2trace registers 0x...` ends with each register that differs, who holds ours and retail's, and
 the priority gap. The rules are saga-pc's, traced in c2.dll
 ([Variables: priority, then a fixed register order](https://github.com/opensagadev/saga-pc/blob/main/docs/compiler/registers.md#variables-priority-then-a-fixed-register-order)):
 higher priority chooses first and takes the first free of EAX, ECX, EDX, ESI, EDI, EBX, EBP (across calls:

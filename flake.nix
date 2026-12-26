@@ -90,7 +90,7 @@
             ]
             ++ (with pkgs; [
               file
-              gdb # tools/matching/c2trace.py
+              gdb # tools/decomp.py c2trace
               binutils # objdump/strings on PE
               objdiff
             ]);
