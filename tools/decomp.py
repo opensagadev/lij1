@@ -14,6 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import match  # noqa: E402  (puts the shared tools on the path)
+import progress  # noqa: E402
 import annotated  # noqa: E402
 from annotated import game  # noqa: E402
 from vc8 import project  # noqa: E402
@@ -21,7 +22,7 @@ from vc8 import project  # noqa: E402
 
 class Lij1(game.Game):
     helpers = {0x712750: "__ftol2_sse", 0x712739: "@__security_check_cookie@4", 0x712940: "_memset", 0x7129c0: "__allshl"}
-    notes = match.ROOT / "docs/functions"
+    notes = progress.NOTES
     # ghidra's dump also names library code; without one, the committed game list
     listings = (match.ROOT / "ghidra/LEGOIndy.exe.stats.tsv", match.ROOT / "config/functions.tsv")
     function_tool = "tools/func.py"

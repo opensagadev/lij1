@@ -26,19 +26,25 @@ docstring. Those marked *exe* read `orig/LEGOIndy.exe`.
 - `manifest.py`: `verify` is `make check`; `generate` rebuilds the manifest (*exe*); `allow` rewrites
   `config/unchecked.tsv`.
 - `reloccheck.py`: checks what every relocation of a matched function points at. *exe*
-- `brief.py`: behind `make next` and `make brief`.
-- `new.py`: behind `make new`. *exe*
-- `tiny.py`: writes the unwritten functions whose whole code is one simple statement; `--list` counts
-  them. *exe*
 - `progress.py`: the numbers, the todo list, the README block.
-- `linkstat.py`: how much of the whole executable `src/` produces. `make refresh`. *exe*
-- `casefold.py`: lets the editor find the Windows headers in any spelling. `make vc8`.
+
+- `mapping/port.py`: ports a whole saga-pc source file: every function in it that compiles to LIJ1's bytes, with the
+  types, globals and headers they need; `--list` ranks the files. *exe*
+- `hooks/`: the git hooks `make hooks` turns on.
+
+The rest comes from [decomp-tools](https://github.com/opensagadev/decomp-tools), which saga-pc uses too: the submodule
+`tools/decomp-tools`. Run a tool as `tools/decomp.py TOOL ARGUMENTS`. `decomp.py` and `progress.py` tell the tools how
+this repository names and compiles its functions and where its files are. `func.py`, `match.py`, `manifest.py` and
+`reloccheck.py` are only this repository's settings for them.
+
+## Everyday work
+
+- `brief`: behind `make next` and `make brief`.
+- `new`: behind `make new`. *exe*
+- `tiny`: writes the unwritten functions whose whole code is one simple statement; `--list` counts them. *exe*
+- `linkstat`: how much of the whole executable `src/` produces. `make refresh`. *exe*
 
 ## Why a function differs
-
-These come from [decomp-tools](https://github.com/opensagadev/decomp-tools), which saga-pc uses too: the submodule
-`tools/decomp-tools`. Run them as `tools/decomp.py TOOL ARGUMENTS`; `decomp.py` tells them how this repository names
-and compiles its functions.
 
 - `disasm`, `short`: the original's code of a function, with the names of what it calls and reads; in full, or
   compact. *exe*
@@ -58,19 +64,17 @@ and compiles its functions.
 - `twindiff`: where saga-pc's compiled twin differs from our original. *exe*
 - `committed`: how close the committed text of a function comes. *exe*
 
-## tools/mapping/: what an address is
+## What an address is
 
-- `sagapc_match.py`: finds functions saga-pc already has, byte for byte; `--names` writes
+- `sagapc_match`: finds functions saga-pc already has, byte for byte; `--names` writes
   `config/sagapc-names.csv`. *exe*
-- `port.py`: ports a whole saga-pc source file: every function in it that compiles to LIJ1's bytes, with the
-  types, globals and headers they need; `--list` ranks the files. *exe*
-- `twinmap.py`: pairs every open function with the most similar one in saga-pc. *exe*
-- `saga.py`: prints saga-pc's or saga's body of a function.
-- `linkmap.py`: writes [mapping/linkmap.md](mapping/linkmap.md). *exe*
-- `namecheck.py`: names in `src/` that contradict `config/confirmed.txt`.
-- `protos.py`: functions declared with more than one prototype.
+- `twinmap`: pairs every open function with the most similar one in saga-pc. *exe*
+- `saga`: prints saga-pc's or saga's body of a function.
+- `linkmap`: writes [mapping/linkmap.md](mapping/linkmap.md). *exe*
+- `namecheck`: names in `src/` that contradict `config/confirmed.txt`.
+- `protos`: functions declared with more than one prototype.
 
-## tools/ghidra/, tools/ghidra-plugin/, tools/hooks/
+## Ghidra
 
-The scripts behind the `make ghidra-*` and `make fid*` targets, the plugin that colors what is matched,
-and the git hooks `make hooks` turns on.
+The scripts and the plugin behind the `make ghidra-*` and `make fid*` targets are in
+`tools/decomp-tools/annotated/ghidra/`; its `ghidra.mk` has the targets.

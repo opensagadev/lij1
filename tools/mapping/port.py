@@ -5,7 +5,7 @@
     tools/mapping/port.py --replace src/nu2api/PCInput.cpp      when src/ has the file already
     tools/mapping/port.py --list                                what each file would give
 
-Pairs the file's functions with LIJ1 addresses (tools/mapping/sagapc_match.py finds the
+Pairs the file's functions with LIJ1 addresses (`tools/decomp.py sagapc_match` finds the
 byte matches): unique matches first, then the ones that repeat, by their place between two
 paired neighbours, since the linker keeps a file's order. Then writes src/ with
 
@@ -29,8 +29,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "mapping")]
-import manifest, match, progress, sagapc_match  # noqa: E401,E402
-from annotated import matching  # noqa: E402
+import manifest, match, progress  # noqa: E401,E402
+from annotated import matching, sagapc_match  # noqa: E402
 
 ROOT, SAGA = match.ROOT, sagapc_match.SAGA
 HITS = match.BUILD / "sagapc-hits.tsv"
@@ -42,7 +42,7 @@ short = sagapc_match.short
 def hits():
     """{unit: {function: [(address, length, unique)]}}"""
     if not HITS.exists():
-        subprocess.run([sys.executable, str(Path(sagapc_match.__file__)), "-o", str(HITS)], check=True)
+        subprocess.run([sys.executable, str(ROOT / "tools/decomp.py"), "sagapc_match", "-o", str(HITS)], check=True)
     out = defaultdict(lambda: defaultdict(list))
     for line in open(HITS):
         if not line.startswith("#"):

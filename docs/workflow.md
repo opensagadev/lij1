@@ -12,7 +12,7 @@ already reproduce, and `tools/mapping/port.py FILE` ports one. The steps below a
    `tools/func.py row 0x...` adds the types in the file and the disassembly.
 3. **Write.** `make new FUNC=0x...` picks the file, inserts saga-pc's body if it has one (else saga's),
    compiles it and compares. Without a body it leaves a TODO with the name. Without `FUNC` it picks a
-   small one at random. Runs of one-line getters and setters are written by `tools/tiny.py`.
+   small one at random. Runs of one-line getters and setters are written by `tools/decomp.py tiny`.
 4. **Compare.** `make match FUNC=0x...` prints original and recompiled side by side, `!` on the lines
    that differ; `make match-v` does so for a match too. `tools/func.py why 0x...` gives the score, what
    to fix first, and the source lines behind each difference. The order of fixes is in

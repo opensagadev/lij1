@@ -12,7 +12,7 @@
   not counted.
 - 0 more are written but not exact (stubs), 2,413 are not written but have a name, and
   10,423 have no name yet.
-- Of the whole `LEGOIndy.exe`, 128,295 of 7,492,904 bytes (1.71%) come out of `src/`.
+- Of the whole `LEGOIndy.exe`, 128,303 of 7,492,904 bytes (1.71%) come out of `src/`.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 
 </details>

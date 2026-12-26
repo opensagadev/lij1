@@ -15,7 +15,7 @@ Same-TU inlining, header statics, what VC8 knows about the rest of the TU, and T
   loop; large ones need `__forceinline`.
 - [confirmed] **Inlined struct-copy helpers** (AIMoveInstruction) need `__forceinline`.
 - [confirmed] **Known TUs**: 0x6a19a0..0x6b3370 (aiscript + aistate + start of AIBugPit),
-  0x6ac0d0..0x6bbf62 (formation). `tools/brief.py ADDR` lists callers under "called by".
+  0x6ac0d0..0x6bbf62 (formation). `tools/decomp.py brief ADDR` lists callers under "called by".
 - [confirmed] **`x = p ? (p->Init(), p) : NULL`** gives the `xor esi, esi; mov [x], esi`
   null arm of an inlined constructor.
 - [confirmed] **A search loop whose miss gives 0** matches as an inline helper with

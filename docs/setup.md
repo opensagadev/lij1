@@ -61,7 +61,7 @@ the pin here.
 ## Reference source
 
 `ref/saga-pc` (TCS for PC) and `ref/saga` (TCS for Android) are submodules, both GPL-3.0, pinned to a
-commit. `make hooks` keeps them in step on every pull. `tools/mapping/saga.py NAME|0xADDR` prints a
+commit. `make hooks` keeps them in step on every pull. `tools/decomp.py saga NAME|0xADDR` prints a
 body, and `make new` inserts it. Copy, never include: our version has to follow LIJ1's layouts.
 
 `fatal: gitfile does not point to a valid repository: ref/...` after a pull means a submodule was set

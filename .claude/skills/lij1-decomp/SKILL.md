@@ -22,12 +22,12 @@ command per step, everything independent in one response, and long output cut wi
 
 ```
 make match                 # builds every object; without it call targets go unchecked
-tools/mapping/twinmap.py           # pairs every open function with its saga-pc twin (needs ref/saga-pc)
+tools/decomp.py twinmap           # pairs every open function with its saga-pc twin (needs ref/saga-pc)
 tools/decomp.py siblings          # pairs every stub with our own most similar matched function
 ```
 
 The results are in `build/`, never committed. Run `tools/decomp.py siblings` again after a
-pull, `twinmap.py` when the `ref/saga-pc` pin moves.
+pull, `twinmap` when the `ref/saga-pc` pin moves.
 
 In a git worktree the exe, the toolchain and the submodules are missing. Run
 `git submodule update --init tools/decomp-tools` there too.
@@ -133,7 +133,7 @@ is in another file:
   already tried, and those with a saga-pc twin at 0.85 or more (`build/sagapc-map.tsv`) pay most.
 - `tools/decomp.py fuzzy | sort -k2 -rn` lists every stub, closest first. Skip those whose
   `docs/functions/` note names a blocker.
-- Do not write one-line functions by hand. `tools/tiny.py` writes getters, setters and forwarding calls
+- Do not write one-line functions by hand. `tools/decomp.py tiny` writes getters, setters and forwarding calls
   from their bytes. If you see many small ones that look alike, add the shape to `SHAPES`.
 - A name from saga-pc is evidence, not proof. When the bytes contradict it, do not land the function
   under it: write the note and go on.

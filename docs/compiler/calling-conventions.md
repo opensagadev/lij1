@@ -11,7 +11,7 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   TU references them; match the caller and the static together.
 - [confirmed] **No `jmp` thunk for an address in 0x403000-0x51c580 means `static`
   in the original**: the incremental link gave every external function of those
-  objects a thunk (0x401005-0x402991). `tools/brief.py` prints the line.
+  objects a thunk (0x401005-0x402991). `tools/decomp.py brief` prints the line.
 - [confirmed] **A static with a register convention called from "another file" means our
   file boundary is wrong**, not LTCG (the Rich header rules `/GL` out; see
   recon). VC8 picks custom conventions for statics when it sees every caller

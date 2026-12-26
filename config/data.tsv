@@ -1,4 +1,4 @@
-# globals whose address in the original is known: from a matched function's operand, data that points at it, or a // GLOBAL (tools/linkstat.py, make refresh)
+# globals whose address in the original is known: from a matched function's operand, data that points at it, or a // GLOBAL (tools/decomp.py linkstat, make refresh)
 # addr	size (- unless src/ defines it)	name	section	source
 0081dfd0	-	_PCAtan2RadianScale	.rdata	-
 0081e318	-	_GameObjectNearFloorNoFloorHeight	.rdata	-
@@ -12,8 +12,7 @@
 0090428c	-	_PlayerDevicePorts	.data	-
 00905480	-	_CHARACTERBUFFERSIZE	.data	-
 0090d4ec	4	_AtOnce_attackersPerRow	.data	src/legogame/gameai.cpp
-009203bc	-	_PcWindowOptions	.data	-
-009203ce	-	_PcWindowOptions	.data	-
+009203b4	-	_PcWindowOptions	.data	-
 00922bc8	-	_nusound_fade_end	.data	-
 00922bcc	-	_nusound_fade_start	.data	-
 00931a30	-	_SfxMusicExtension	.data	-
@@ -109,7 +108,6 @@
 0093b8d8	1026	_ang	.data	src/nu2api/numath_includes.cpp
 0096c0b0	88	_ShaderCompilerTypeNames	.data	src/nu2api/shader_dictionary.cpp
 0096c3a0	-	_ShaderUniformRecords	.data	-
-0096ca74	-	_ShaderUniformRecords	.data	-
 0096f764	-	_default_path_heighttol	.data	-
 0096f864	16	_GameMenuLevel	.data	src/legoapi/menus.cpp
 0096f8a4	4	_MenuTextScale	.data	src/legoapi/text.cpp
@@ -155,7 +153,6 @@
 009cb780	-	_PCNativeWarningDebugState	.bss	-
 009cbc88	-	_nu_keyboard_owner	.bss	-
 009cbcd0	-	_PCDeviceBackend	.bss	-
-009cbcd8	-	_PCDeviceBackend	.bss	-
 009cc454	72	_PcFrameStats	.bss	src/nu2api/nuwin32/d3dApiCalls.cpp
 009cc49c	28	_StartupDatList	.bss	src/legoapi/startup_dats.c
 009cc4c4	-	_PCDeviceHardwareVertexProcessingPC	.bss	-
@@ -277,10 +274,7 @@
 00aae1f0	-	_Player	.bss	-
 00aae210	4	?player@@3PAUgameobject_s@@A	.bss	src/legoapi/players.cpp
 00aae214	4	?player2@@3PAUgameobject_s@@A	.bss	src/legoapi/players.cpp
-00aae268	41816	_WorldInfo	.bss	src/legoapi/worldinfo.cpp
-00aae26c	41816	_WorldInfo	.bss	src/legoapi/worldinfo.cpp
-00aae3ec	41816	_WorldInfo	.bss	src/legoapi/worldinfo.cpp
-00aae3f0	41816	_WorldInfo	.bss	src/legoapi/worldinfo.cpp
+00aae268	42592	_WorldInfo	.bss	src/legoapi/worldinfo.cpp
 00ac1508	48	_RenderBackdropSpecials	.bss	src/legoapi/screen.cpp
 00ac1538	4	_GameFogTime	.bss	src/legoapi/screen.cpp
 00ac153c	4	_GameFogSet	.bss	src/legoapi/screen.cpp
@@ -466,7 +460,6 @@
 00b05818	-	_bgproc_freeze	.bss	-
 00b0581c	-	_PcStartupCriticalSectionInitialized	.bss	-
 029f25c0	-	_PCGlobalLightingState	.bss	-
-029f2608	-	_PCGlobalLightingState	.bss	-
 029f27d4	-	?g_unk029f27d4@@3HA	.bss	-
 029f29ec	-	?g_unk029f29ec@@3HA	.bss	-
 029f3980	-	?g_unk029f3980@@3PAEA	.bss	-

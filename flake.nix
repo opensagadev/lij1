@@ -94,7 +94,7 @@
             env = {
               ANALYZE_HEADLESS = "ghidra-analyzeHeadless";
               GHIDRA_RUN = "ghidra";
-              # make ghidra compiles tools/ghidra-plugin against these jars
+              # make ghidra compiles tools/decomp-tools/annotated/ghidra/plugin against these jars
               GHIDRA_INSTALL_DIR = "${pkgs.ghidra}/lib/ghidra";
               JAVAC = "${pkgs.openjdk25}/bin/javac";
             };

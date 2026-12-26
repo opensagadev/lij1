@@ -44,8 +44,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import match  # noqa: E402,F401  (puts the shared tools on the path)
+import progress  # noqa: E402
 
-ILT_LO, ILT_HI = 0x401005, 0x402707  # the exe's 1178 incremental-link jmp thunks
+ILT_LO, ILT_HI = progress.THUNKS
 CRT = {}
 
 sys.modules.setdefault("reloccheck", sys.modules[__name__])  # one copy for both, also as a command

@@ -5,7 +5,7 @@ Parser keyword tables, condition tables, gizmo registration and how to name the 
 - [confirmed] **Keyword tables name parser callbacks exactly**: .data holds {string,
   code pointer} pairs (through the incremental-link `jmp` thunks).
 - [confirmed] **Callbacks that differ only by a field offset: the keyword names
-  them, not the saga-pc twin** (`tools/mapping/sagapc_match.py --names` can be wrong
+  them, not the saga-pc twin** (`tools/decomp.py sagapc_match --names` can be wrong
   there). When a struct block sits at another offset than in saga-pc, one game's
   callback is byte-identical to a different one of the other's. `make match` cannot
   see the mix-up.

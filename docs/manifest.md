@@ -88,7 +88,7 @@ stub counts nothing. **Functions matched** is the same by count.
 
 The share of the whole `LEGOIndy.exe` is the other view: bytes `src/` produces at the original's address,
 over the size of the file. Game code is current; data and the rest are as of the last `make refresh`
-(`config/link.tsv`; `tools/linkstat.py` says how each is counted).
+(`config/link.tsv`; `tools/decomp.py linkstat` says how each is counted).
 
 `make proof` writes the numbers into the README; `make progress` prints them.
 
@@ -112,10 +112,10 @@ input changed, read the diff, and commit it on its own.
 | `config/functions.tsv` | Ghidra's stats dump (skipped without the Ghidra project) | `tools/progress.py --functions` |
 | `config/manifest.tsv`, `consts.tsv` | exe, `functions.tsv`, `starts.txt` | `tools/manifest.py generate` |
 | `config/recorded.tsv` | exe, `src/` | `tools/manifest.py generate` |
-| `config/sagapc-names.csv` | the manifest, `ref/saga-pc`, `confirmed.txt`, `rejected.txt`, `src/` | `tools/mapping/sagapc_match.py --names` |
-| `docs/mapping/linkmap.md` | exe, Ghidra's stats dump | `tools/mapping/linkmap.py` |
+| `config/sagapc-names.csv` | the manifest, `ref/saga-pc`, `confirmed.txt`, `rejected.txt`, `src/` | `tools/decomp.py sagapc_match --names` |
+| `docs/mapping/linkmap.md` | exe, Ghidra's stats dump | `tools/decomp.py linkmap` |
 | `config/sizes.tsv`, `fuzzy.tsv` | exe, `src/` | `tools/progress.py --refresh` |
-| `config/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries | `tools/linkstat.py` |
+| `config/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries | `tools/decomp.py linkstat` |
 | the README numbers, `docs/badges/` | all of the above | `tools/progress.py --readme` (`make proof`) |
 
 `config/lb1-map.tsv` is not rebuilt here: it is the result of a one-time comparison

@@ -24,9 +24,9 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
   config/fuzzy.tsv          stub fuzzy %, keyed by source sha1
   config/confirmed.txt      names checked by hand
   config/sagapc-names.csv   names saga-pc's byte matches give the rest
-                            (tools/mapping/sagapc_match.py --names)
+                            (tools/decomp.py sagapc_match --names)
   config/link.tsv           how much of the whole exe src/ produces, per area
-                            (tools/linkstat.py)
+                            (tools/decomp.py linkstat)
   docs/mapping/linkmap.md   leaked source-file anchors
   src/**                    // FUNCTION: / // STUB: annotations
   ref/saga/src (optional)   marks todo items that already have a saga body
@@ -40,7 +40,8 @@ from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ANNOT = re.compile(r"//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOINDY\s+0x([0-9a-fA-F]+)")
+MODULE = "LEGOINDY"
+ANNOT = re.compile(r"//\s*(FUNCTION|STUB|SYNTHETIC):\s*" + MODULE + r"\s+0x([0-9a-fA-F]+)")
 # Game code in .text (docs/mapping/recon.md), measured from the first Ghidra pass:
 # game code up to 0x7126AA, then the CRT block (FID named 681 of its
 # functions; the ~166 unnamed ones are CRT helpers too), a padding gap, then
@@ -51,6 +52,7 @@ ANNOT = re.compile(r"//\s*(FUNCTION|STUB|SYNTHETIC):\s*LEGOINDY\s+0x([0-9a-fA-F]
 # annotation outside the bounds is not counted, and main() says so.
 GAME = ((0x00401000, 0x007126AA), (0x007518F2, 0x0081D000))
 FUNCS = ROOT / "config/functions.tsv"
+LINKMAP = ROOT / "docs/mapping/linkmap.md"
 EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOIndy.exe"))
 SIZES = ROOT / "config/sizes.tsv"
 FUZZY = ROOT / "config/fuzzy.tsv"
@@ -59,6 +61,18 @@ MATCHED, STUB, NAMED, UNKNOWN = "matched", "stub", "named", "unknown"
 METHOD = {}                   # addr -> where its name is from: confirmed, saga-pc, saga-pc-guess
 WEAK = ("saga-pc-guess",)
 SAGAPC_NAMES = ROOT / "config/sagapc-names.csv"
+
+# Only tools/decomp-tools reads these: its annotated/__init__.py says what they are.
+THUNKS = (0x401005, 0x402707)  # the exe's 1178 incremental-link jmp thunks
+DATA_LO = 0x81D000  # docs/mapping/recon.md
+BUILT_AT = "c:\\projects\\indy_branch\\"
+SYMBOLS = ROOT / "config"
+NOTES = ROOT / "docs/functions"
+COMPILER_NOTES = "docs/compiler"
+UNPROVEN = ""
+GAME_FOLDER = "legogame"
+AFTERWARDS = ""
+FOUND_BY = {"confirmed": "checked by hand", "saga-pc": "from saga-pc's byte match", "saga-pc-guess": "from saga-pc's byte match"}
 
 
 def in_game(a):
@@ -308,9 +322,8 @@ def saga_pc():
 
 def anchors():
     out = []
-    p = ROOT / "docs/mapping/linkmap.md"
-    if p.exists():
-        for m in re.finditer(r"^\| `([0-9a-f]{8})` \| `([^`]+)`", p.read_text(), re.M):
+    if LINKMAP.exists():
+        for m in re.finditer(r"^\| `([0-9a-f]{8})` \| `([^`]+)`", LINKMAP.read_text(), re.M):
             out.append((int(m.group(1), 16), m.group(2).split("/")[-1]))
     return sorted(out)
 

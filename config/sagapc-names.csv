@@ -1,4 +1,4 @@
-# written by tools/mapping/sagapc_match.py --names: saga-pc (also in ref/saga) or saga-pc-guess (a hint); a name in confirmed.txt wins
+# written by tools/decomp.py sagapc_match --names: saga-pc (also in ref/saga) or saga-pc-guess (a hint); a name in confirmed.txt wins
 pc_addr,name,method
 004040c0,PC_CONTROL_SCREEN::GetSavedPort,saga-pc-guess
 004040d0,PC_CONTROL_SCREEN::SetPlaySoundFn,saga-pc-guess
