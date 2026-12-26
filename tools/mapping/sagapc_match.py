@@ -29,7 +29,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "matching", "mapping")]
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "mapping")]
 import manifest, match, progress  # noqa: E401,E402
 
 ROOT = match.ROOT

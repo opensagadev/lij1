@@ -28,8 +28,9 @@ import argparse, bisect, json, os, re, shutil, subprocess, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "matching", "mapping")]
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "mapping")]
 import manifest, match, progress, sagapc_match  # noqa: E401,E402
+from annotated import matching  # noqa: E402
 
 ROOT, SAGA = match.ROOT, sagapc_match.SAGA
 HITS = match.BUILD / "sagapc-hits.tsv"
@@ -314,7 +315,7 @@ class Port:
         self.included(text, copy=True)
         self.out.parent.mkdir(parents=True, exist_ok=True)
         self.out.write_text(text)
-        match._names = None
+        matching._names = None
         obj, err = match.build(self.out)
         if err:
             return None, "\n".join(l for l in err.splitlines() if "error" in l)[:1500] or err[:1500]

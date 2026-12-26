@@ -4,7 +4,7 @@ function whose mnemonic sequence is most similar. Never committed.
 
     tools/mapping/twinmap.py [MIN_SIZE=40]     once per clone, and again when the saga-pc pin moves
 
-Finds twins that no name pairs. tools/func.py and tools/matching/twindiff.py read it. A ratio
+Finds twins that no name pairs. tools/func.py and tools/decomp.py twindiff read it. A ratio
 of 0.85 or more: port the twin's body. 0.7 to 0.85: only its structure.
 """
 import bisect, difflib, re, sys
@@ -13,7 +13,7 @@ from multiprocessing import get_context
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "matching", "mapping")]
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "mapping")]
 import match, progress, sagapc_match  # noqa: E402
 
 MIN = int(sys.argv[1]) if len(sys.argv) > 1 else 40

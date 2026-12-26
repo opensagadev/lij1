@@ -89,7 +89,7 @@ Custom register conventions of statics, ebx/esi/edi arguments, and stack vs regi
   stack**: it shifts the register allocation of the function itself. Try it on
   any near stub. If nothing in the file calls it, add `static` plus an
   unannotated `Unk_InlineUser_<addr>` caller; a caller without `static` changes
-  nothing. `tools/matching/permute.py` tries this first. Works above 0x51c580 too, even
+  nothing. `tools/decomp.py permute` tries this first. Works above 0x51c580 too, even
   for functions our source calls from two files (0x611850; cause unknown).
 - [confirmed] **A tiny accessor that takes its pointer in `eax`** (`mov eax,[eax+N];
   ret` or `add eax,8; ret`) with no caller in the source: `static

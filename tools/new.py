@@ -30,7 +30,7 @@ import re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "matching", "mapping")]
+sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "mapping")]
 import match     # noqa: E402  (VC8 paths and flags)
 import progress  # noqa: E402
 import saga      # noqa: E402
@@ -426,7 +426,7 @@ def main(argv):
                            f"// write it here, then put // FUNCTION: LEGOINDY 0x{addr:08x} above it")
         print("saga:  no body in saga-pc or saga; added a TODO with the name")
     print()
-    subprocess.run([sys.executable, str(ROOT / "tools/disasm.py"), f"0x{addr:08x}"])
+    subprocess.run([sys.executable, str(ROOT / "tools/decomp.py"), "disasm", f"0x{addr:08x}"])
     if matched:
         print(f"\nmatched straight from {tree}. next:  make fmt && git add {rel} && git commit")
     else:

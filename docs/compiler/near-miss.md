@@ -72,18 +72,18 @@ the diff shows. Right: what the source was. All seen on the address given.
 - [confirmed] **A constant or local in `ebx` where the original keeps another value, or the frame 4 too
   big, and an `i8`/`char` is tested against -1**: write one or two of those tests as `(u8)x != 0xff`
   (same bytes, one use less of the constant -1), not all: 0x0043b970 needed 2 of 5 (and clears with a
-  loop, not a `memset`), 0x0050cc30 the pair in the loop. `c2trace.py registers --scratch` shows the
+  loop, not a `memset`), 0x0050cc30 the pair in the loop. `tools/decomp.py c2trace registers --scratch` shows the
   `const -1` line beating or tying with the value that should win.
 - [confirmed] **A byte or word compared with `0xff` / `0xffff`, registers off by one**: the field is
   signed and compared with `-1`. The `cmp` bytes are the same, but -1 is then one constant with the
   function's other `!= -1` tests and can take a register, which moves the rest (0x0063a750: -1 in ebx,
   zero to ebp; 0x00420770, 94.1 to exact). Try all compares and stores of the field together, then mixes:
-  some functions want only some (above). `tools/matching/permute.py --each signs` does it; `(i8)x == -1` in a lead
+  some functions want only some (above). `tools/decomp.py permute --each signs` does it; `(i8)x == -1` in a lead
   is better written as the field's type once its other users are checked. The other way round too: an
   `i16` compared with -1 can be `u16` with `0xffff` (0x00440fd0, 70.9 to 74.2).
 - [confirmed] **Two bits of one word tested, registers off**: `f & 0xa00` and `(f & 0x200) || (f & 0x800)`
   give the same test and differ in the values they hold (0x0050bcc0, 55.0 to exact; 0x004cab90).
-  `tools/matching/permute.py --each flag_tests` tries both ways.
+  `tools/decomp.py permute --each flag_tests` tries both ways.
 - [confirmed] **Spellings the allocator does not see** (tried on every stub with a site, about 400): `!= 0`
   or nothing, `== 0` or `!x`, `0` or `0.0f` or `NULL` in a store, `~0` or `-1`, `x != 0` for a truth value.
   A `u` suffix or an integer compare of pointers changed three functions each.
@@ -109,7 +109,7 @@ the diff shows. Right: what the source was. All seen on the address given.
   local (0x005f2d70).
 - [confirmed] **Only a run of byte or global stores is out of order**: the emitted order is
   not the source's; try every permutation at once with
-  `tools/matching/spell.py` (0x005014a0).
+  `tools/decomp.py spell` (0x005014a0).
 - [confirmed] **A store hoisted between a compare and its jump**: the same statement written
   in both sub-branches (0x00659d40).
 - [confirmed] **Two callee-saved registers swapped, or one register off down a whole
@@ -118,7 +118,7 @@ the diff shows. Right: what the source was. All seen on the address given.
   count twice in the register priorities (0x0045fdf0, 0x005aa370, 0x00615490, 0x00637200, 0x0073b110,
   0x0073b270). Or one read of a local spelled as the load it came from, `t = a[15];
   if (a[15] != 0)` (0x0070b740). The same respelling can fix the operand order of an
-  x87 `fadd` (0x004883b0). `tools/matching/permute.py --each copy_tail,reload` tries every such
+  x87 `fadd` (0x004883b0). `tools/decomp.py permute --each copy_tail,reload` tries every such
   place on every stub.
 - [confirmed] **A dead `cmp byte [x], 0`**: `if (flag) f = v; else f = v;` (0x00707840).
 - [confirmed] **Two flag stores that merge**: signed `i32` 1-bit bitfields (0x0079d0b0).
@@ -283,7 +283,7 @@ the diff shows. Right: what the source was. All seen on the address given.
   (`f32 *p3 = planes[3];`), all declared before the stores (0x00736e20).
 - [confirmed] **A block both arms share is hoisted**: the separate global may really be a member of
   the neighbouring struct; use the member in both arms (0x00509a70).
-- [confirmed] **A swapped operand pair that needs more entries**: `permute.py --each entries`
+- [confirmed] **A swapped operand pair that needs more entries**: `tools/decomp.py permute --each entries`
   finds the local that adds them (`f32 right = hi.x; d.x = right - lo.x;`, 0x00515860).
 - [confirmed] **Two derived-pointer setup stores swapped before a loop**: they are set up in reverse
   order of first use in the body; move the `&tab[i]` declaration below or above the other
@@ -357,15 +357,15 @@ the diff shows. Right: what the source was. All seen on the address given.
   the whole call in each arm, not `?:` (0x00432480, 0x005a6750).
 - [confirmed] **The same statements at the end of every arm** (`if`/`else` or `switch`): write them
   once after it; VC8 copies them into the arms itself (0x0061e550).
-  `tools/matching/permute.py --each join_tail`, the other way round `copy_tail`.
+  `tools/decomp.py permute --each join_tail`, the other way round `copy_tail`.
 - [confirmed] **EAX/ECX/EDX one or two steps on from some point to the end**: the original writes a
   tail twice (an arm returns early with its own copy of the closing statements). VC8 merges the
   copies after register allocation, but the deleted one has used its turns (0x0073a5e0;
-  `c2trace.py registers --scratch` lists them). `tools/matching/permute.py --each early_return`.
+  `tools/decomp.py c2trace registers --scratch` lists them). `tools/decomp.py permute --each early_return`.
 - [confirmed] **ECX, EDX or an x87 value reloaded around a call to a function of the same file**: the
   original's callee is `inline` (or defined in its class). It is still emitted and called, but VC8
   then does not rely on which registers it leaves alone (0x006b8ed0, exact).
-  `tools/matching/permute.py --callee-inline`.
+  `tools/decomp.py permute --callee-inline`.
 - [confirmed] **One flag tested once, three paths**: `if (a && !b) {..; return;} if (!a) {..;
   return;}` (0x004cd5e0). Results cleared before `if (ptr)` and tested after it, no
   `goto` (0x0062ffc0).
@@ -699,7 +699,7 @@ the diff shows. Right: what the source was. All seen on the address given.
   expression count, two of them flipped the pair (0x006b7880).
 - [confirmed] **A short tail in several arms, `fldz` before `add esp`**: one statement pair after the
   whole `if/else`. A later test's load order: test the field just stored, not the local (0x004c7390).
-- [confirmed] **`spell.py` prints `STILL A CALL`**: plain `inline` was not enough, write the helper
+- [confirmed] **`tools/decomp.py spell` prints `STILL A CALL`**: plain `inline` was not enough, write the helper
   `__forceinline`, as its matched callers may already do (0x005354c0).
 - [confirmed] **`xor eax, eax; push eax; push eax` where ours has `push 0` twice**: `int a[2];
   memset(a, 0, sizeof a);`, then pass `a[0], a[1]` (0x00534ff0).
@@ -777,7 +777,7 @@ the diff shows. Right: what the source was. All seen on the address given.
     `test` + `setg` on a flag byte is `(x & 0x20) > 0` with `x` a signed char.
   - A body that becomes visible can also turn operands around in a matched function: it shifts the
     expression numbering. Redundant parentheses shift it back (three pairs in 0x004ceac0 and 0x004d1100);
-    `tools/decomp.py c2trace operands` says by how much, `tools/matching/permute.py --each entries` finds the places.
+    `tools/decomp.py c2trace operands` says by how much, `tools/decomp.py permute --each entries` finds the places.
   - To test it: put `__declspec(noinline) T callee(...) { ... }` with a dummy body above the stub. A jump
     of several points is a lead; under two points is usually chance.
 - [confirmed] **A register parameter narrowed into a bit-field**: `and eax,0xff; mov ebx,eax; shl ebx,4`

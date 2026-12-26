@@ -21,7 +21,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "matching", "mapping")]
+sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "mapping")]
 import brief  # noqa: E402
 import match  # noqa: E402
 import new  # noqa: E402

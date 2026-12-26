@@ -12,7 +12,7 @@
     tools/func.py end FILE...            manifest line, bad relocations, clang-format
 
 `row` shows saga-pc's most similar function once tools/mapping/twinmap.py has run, and
-our own once tools/matching/siblings.py has. How to work with it: .claude/skills/lij1-decomp/SKILL.md.
+our own once tools/decomp.py siblings has. How to work with it: .claude/skills/lij1-decomp/SKILL.md.
 """
 from concurrent.futures import ThreadPoolExecutor
 import contextlib
@@ -34,7 +34,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "matching", "mapping")]
+sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "mapping")]
 MAIN = Path(subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT,
                            capture_output=True, text=True).stdout.strip() or ROOT / ".git").parent
 SAGA_PC = next((p for p in (Path(os.environ.get("SAGA_PC", ROOT / "ref/saga-pc")), MAIN / "ref/saga-pc") if (p / "src").exists()),
@@ -76,7 +76,7 @@ def load(addrs):
     hexes = [f"{a:#x}" for a in addrs]
     for m in re.finditer(r"^([0-9a-f]{8})  .*(?:\n(?![0-9a-f]{8}  ).*)*", tool("brief", *hexes, keep=10**6), re.M):
         FACTS[int(m[1], 16)] = m[0].rstrip()
-    for m in re.finditer(r"^=== ([0-9a-f]{8}).*(?:\n(?!=== ).*)*", tool("short", *hexes, keep=10**6), re.M):
+    for m in re.finditer(r"^=== ([0-9a-f]{8}).*(?:\n(?!=== ).*)*", tool("decomp", "short", *hexes, keep=10**6), re.M):
         CODE[int(m[1], 16)] = m[0]
 
 
@@ -148,7 +148,7 @@ class Rounds:
     def committed(self):
         """(-distance, score) of HEAD's body once the function reads otherwise, else None."""
         if "committed" not in self.known:
-            out = tool("fingerprint", f"{self.addr:#x}", "--committed")
+            out = tool("decomp", "committed", f"{self.addr:#x}")
             if m := re.search(r"^committed (\d+) ([\d.]+)$", out, re.M):
                 self.known["committed"] = [int(m[1]), float(m[2])]
         if found := self.known.get("committed"):
@@ -419,7 +419,7 @@ def define(names):
 
 
 def siblings(addr):
-    """Our own matched function most like this one, from build/sib.json (tools/matching/siblings.py)."""
+    """Our own matched function most like this one, from build/sib.json (tools/decomp.py siblings)."""
     path = ROOT / "build/sib.json"
     if not path.exists():
         return ""
@@ -495,7 +495,7 @@ def row(addr):
     if late := [f"{name} (line {n})" for name, n in at if name in named and n > line]:
         print(f"\nNamed above but defined BELOW where this row goes (line {line}): {', '.join(late)}")
     if r.get("ratio", "-") not in ("-", "") and float(r["ratio"]) >= 0.75:
-        print("\n## where the twin's own code differs from the original\n" + tool("twindiff", f"{addr:#x}", keep=10**6))
+        print("\n## where the twin's own code differs from the original\n" + tool("decomp", "twindiff", f"{addr:#x}", keep=10**6))
     if near := siblings(addr):
         print("\n## matched functions of ours with nearly the same code\n" + near)
     print("\n## original\n" + CODE.get(addr, "no code found"))
@@ -518,7 +518,7 @@ def permuted(addr):
                 print(f"All of them together break {' '.join(h['lost'])}, which matched: find out which one does, and leave it out.")
     patch = ROOT / f"build/permute/{addr:08x}.patch"
     if patch.exists() and not subprocess.run(["git", "apply", "--check", "-C1", patch], cwd=ROOT, capture_output=True).returncode:
-        print(f"\n## tools/matching/permute.py's best edit: {patch}\n"
+        print(f"\n## tools/decomp.py permute's best edit: {patch}\n"
               "It may change what the code does (a condition that is never true, say). Then it is only a hint: work out what the "
               "original does there and write that.\n" + "\n".join(patch.read_text(errors="replace").splitlines()[2:])[:2500])
 
@@ -535,12 +535,12 @@ def puzzle(addr):
     for line in targets(addr):
         print(line)
     permuted(addr)
-    print("\n## matched functions with the original's instructions at those spots\n" + tool("like", f"{addr:#x}", keep=5000))
+    print("\n## matched functions with the original's instructions at those spots\n" + tool("decomp", "like", f"{addr:#x}", keep=5000))
     rounds = Rounds(addr)
     rounds.known["fine"] = fine(r.get("file", ""))
     rounds.known["scores"], rounds.known["distances"] = [], []
     rounds.known.pop("committed", None)
-    rounds.known["capped"] = False  # here the calls of spell.py count, not the rounds
+    rounds.known["capped"] = False  # here the calls of tools/decomp.py spell count, not the rounds
     rounds.save()
 
 
@@ -597,23 +597,23 @@ def fine(file):
 
 
 def score(addr):
-    """(fuzzy.py's line, the score in its second column; 0 if it gave none)."""
-    out = tool("fuzzy", f"{addr:#x}")
+    """(fuzzy's line, the score in its second column; 0 if it gave none)."""
+    out = tool("decomp", "fuzzy", f"{addr:#x}")
     m = re.search(rf"^{addr:08x}\s+(\d+(?:\.\d+)?)\s", out, re.M)
     return out, float(m[1]) if m else 0.0
 
 
 def structure(addr):
-    """(fingerprint.py's distance, None if it gave none; what it says to print of it).
+    """(tools/decomp.py fingerprint's distance, None if it gave none; what it says to print of it).
     Its lines come in the order to fix them; the mnemonic counts are left to the spots."""
-    out = tool("fingerprint", f"{addr:#x}", keep=40000).splitlines()
+    out = tool("decomp", "fingerprint", f"{addr:#x}", keep=40000).splitlines()
     for i, line in enumerate(out):
         if m := re.match(rf"{addr:08x}\s+group (\w)\s+distance\s+(\d+)", line):
             differ = [l[:200] for l in out[i + 1:] if l.startswith("  ") and not l.startswith("  mnemonics:")]
             if len(differ) > 14:
-                differ[14:] = [f"  ... {len(differ) - 14} more: `tools/matching/fingerprint.py {addr:#x}`"]
+                differ[14:] = [f"  ... {len(differ) - 14} more: `tools/decomp.py fingerprint {addr:#x}`"]
             return int(m[2]), "\n".join([f"structure: group {m[1]}, distance {m[2]}", *differ])
-    return None, "structure: fingerprint.py gave none: " + " ".join(out[-3:])[:300]
+    return None, "structure: tools/decomp.py fingerprint gave none: " + " ".join(out[-3:])[:300]
 
 
 def why(addr):
@@ -672,16 +672,16 @@ def why(addr):
 
 def targets(addr):
     """The lines that say which callees, globals and constants are wrong."""
-    bad = [l for l in tool("targets", f"{addr:#x}", keep=40000).splitlines() if l.startswith("WRONG")]
+    bad = [l for l in tool("decomp", "targets", f"{addr:#x}", keep=40000).splitlines() if l.startswith("WRONG")]
     if not bad:
         return []
     return ["no score shows these, and they must be right too (calls out of order often mean blocks out of order):",
-            *capped(bad, 6, f"(`tools/matching/targets.py {addr:#x}`)")]
+            *capped(bad, 6, f"(`tools/decomp.py targets {addr:#x}`)")]
 
 
 def asm(addr, start="0", stop="ffffffff"):
     start, stop = (int(x.lstrip("+"), 16) for x in (start, stop))
-    listing = tool("disasm", f"{addr:#x}", keep=10**6)
+    listing = tool("decomp", "disasm", f"{addr:#x}", keep=10**6)
     out, size, cut = [], 0, None
     for m in re.finditer(r"^([0-9a-f]{8})  [0-9a-f]+ +(\S.*)", listing, re.M):
         at = int(m[1], 16) - addr
@@ -697,7 +697,7 @@ def asm(addr, start="0", stop="ffffffff"):
     if cut is not None:
         print(f"[cut: +{cut:x} to +{last:x} left out: go on with `func.py asm {addr:#x} {cut:x}`]")
     if "Traceback" in listing:
-        print("[INCOMPLETE: tools/disasm.py died here]\n" + listing[listing.index("Traceback"):][-1500:])
+        print("[INCOMPLETE: tools/decomp.py disasm died here]\n" + listing[listing.index("Traceback"):][-1500:])
 
 
 MOST = 38  # lines of `why` without --all: agents read every one, every round

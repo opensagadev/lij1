@@ -19,8 +19,8 @@ function that matches only with a banned form stays a stub.
 ## Decide or ask
 
 - Decide matching questions yourself by the goal above, and say in the commit what you chose.
-- Ask the owner first for: a new exception in `tools/manifest.py` (`ASM`, `ALLOWED`, `LAYOUT_EXEMPT`), a
-  rewrite of someone else's branch, or deleting files that you did not create.
+- Ask the owner first for: a new exception in `tools/manifest.py` (`ASM`, `ALLOWED`, `LAYOUT_EXEMPT`) or
+  `config/unchecked.tsv`, a rewrite of someone else's branch, or deleting files that you did not create.
 
 ## Names and types
 

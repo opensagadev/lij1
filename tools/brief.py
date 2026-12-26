@@ -19,7 +19,7 @@ worked out yet; the notes in docs/ do.
 import bisect, re, sys
 from pathlib import Path
 
-sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "matching", "mapping")]
+sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "mapping")]
 import progress  # noqa: E402
 
 ROOT = progress.ROOT

@@ -25,7 +25,7 @@ Which tool for which step: [`.claude/skills/lij1-decomp/SKILL.md`](../../.claude
   lines.
 - [confirmed] `make match` reports `MISS` (fails) for an annotated function missing from
   the .obj, e.g. a static nothing references, instead of aborting the file;
-  `__declspec(...)` before a definition is skipped. `tools/disasm.py` now
+  `__declspec(...)` before a definition is skipped. `tools/decomp.py disasm` now
   disassembles to the first int3 or next known start, not ghidra's size.
 - [confirmed] `make new FUNC=0x... NAME=SagaName` uses that name when the address has no
   pairing yet.
@@ -51,4 +51,4 @@ Which tool for which step: [`.claude/skills/lij1-decomp/SKILL.md`](../../.claude
   to ours (0x004ddc80), and `slots --swap A B` says which reference count
   changes would exchange two slots. `registers --brief NAME NAME@LINE` prints
   only those variables; `--variants` (any view) reads spellings from stdin
-  like `tools/matching/spell.py` and prints what each one changes in the report.
+  like `tools/decomp.py spell` and prints what each one changes in the report.

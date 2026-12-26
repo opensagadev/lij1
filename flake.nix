@@ -46,7 +46,7 @@
               pefile
               lief
               capstone
-              libclang # tools/matching/permute.py
+              libclang # tools/decomp.py permute
             ]
           );
         in

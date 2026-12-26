@@ -23,17 +23,15 @@ docstring. Those marked *exe* read `orig/LEGOIndy.exe`.
 
 - `func.py`: one call per step of matching a function: `row`, `def`, `why`, `asm`, `puzzle`, `end`. *exe*
 - `match.py`: compiles annotated source and compares each function's bytes. `make match`. *exe*
-- `manifest.py`: `verify` is `make check`; `generate` rebuilds the manifest (*exe*).
+- `manifest.py`: `verify` is `make check`; `generate` rebuilds the manifest (*exe*); `allow` rewrites
+  `config/unchecked.tsv`.
 - `reloccheck.py`: checks what every relocation of a matched function points at. *exe*
 - `brief.py`: behind `make next` and `make brief`.
 - `new.py`: behind `make new`. *exe*
 - `tiny.py`: writes the unwritten functions whose whole code is one simple statement; `--list` counts
   them. *exe*
-- `disasm.py`: disassembles functions, with the names of what they call and read. *exe*
 - `progress.py`: the numbers, the todo list, the README block.
-- `fuzzy.py`: how close each stub is, in percent, or one function with its class and idioms. *exe*
 - `linkstat.py`: how much of the whole executable `src/` produces. `make refresh`. *exe*
-- `coff.py`: reads object files (library).
 - `casefold.py`: lets the editor find the Windows headers in any spelling. `make vc8`.
 
 ## Why a function differs
@@ -42,24 +40,23 @@ These come from [decomp-tools](https://github.com/opensagadev/decomp-tools), whi
 `tools/decomp-tools`. Run them as `tools/decomp.py TOOL ARGUMENTS`; `decomp.py` tells them how this repository names
 and compiles its functions.
 
-- `whyline`: each differing spot with the source lines behind it.
-- `diffclass`: classifies why a function differs.
+- `disasm`, `short`: the original's code of a function, with the names of what it calls and reads; in full, or
+  compact. *exe*
+- `fuzzy`: how close each stub is, in percent, or one function with its class and idioms. *exe*
+- `whyline`: each differing spot with the source lines behind it. *exe*
+- `diffclass`: classifies why a function differs. *exe*
 - `idiomscan`: tags differing spots with the entries of the
-  [idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md).
+  [idiom catalogue](https://github.com/opensagadev/decomp-tools/blob/main/notes/idioms.md). *exe*
+- `fingerprint`: structural differences: calls, branches, reads and writes, frame. *exe*
+- `targets`: wrong call targets, globals and constants, which the score does not see. *exe*
 - `c2trace`: the compiler's own choices: registers, stack slots, operand order.
-
-These are in `tools/matching/`:
-
-- `fingerprint.py`: structural differences: calls, branches, reads and writes, frame.
-- `targets.py`: wrong call targets, globals and constants, which the score does not see.
-- `spell.py`: scores many spellings in one call.
-- `statics.py`: tries a file's globals as `static`.
-- `permute.py`: random source variations; writes a patch to `build/permute/` and leaves `src/` alone.
-- `like.py`: matched functions that have the original's instructions at a differing spot.
-- `siblings.py`: pairs every stub with our most similar matched function.
-- `twindiff.py`: where saga-pc's compiled twin differs from our original.
-- `short.py`: compact disassembly.
-- Libraries: `attempt.py`, `reduced.py`, and `mutate` and `rewrite` of decomp-tools.
+- `spell`: scores many spellings in one call. *exe*
+- `statics`: tries a file's globals as `static`. *exe*
+- `permute`: random source variations; writes a patch to `build/permute/` and leaves `src/` alone. *exe*
+- `like`: matched functions that have the original's instructions at a differing spot. *exe*
+- `siblings`: pairs every stub with our most similar matched function. *exe*
+- `twindiff`: where saga-pc's compiled twin differs from our original. *exe*
+- `committed`: how close the committed text of a function comes. *exe*
 
 ## tools/mapping/: what an address is
 

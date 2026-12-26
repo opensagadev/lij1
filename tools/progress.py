@@ -148,7 +148,7 @@ def load(refresh=False):
     if refresh:
         import pefile
         from capstone import Cs, CS_ARCH_X86, CS_MODE_32
-        sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "matching", "mapping")]
+        sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "mapping")]
         import match
         exact = match.matched_sizes()
         md = Cs(CS_ARCH_X86, CS_MODE_32)
@@ -405,7 +405,7 @@ def write_todo(out, funcs, state, names, saga, by, pc):
     out.write_text("\n".join(lines))
 
 
-# --- fuzzy % for stubs (tools/fuzzy.py) ---------------------------------------
+# --- fuzzy % for stubs (annotated/fuzzy.py) ---------------------------------------
 # Computing them needs the exe and VC8, so make refresh records them in FUZZY
 # with the sha1 of the stub's source file; every other run only trusts a score
 # whose file is unchanged. FUZZY is merge=union like SIZES.
@@ -414,8 +414,9 @@ def stub_files():
 
 
 def refresh_fuzzy(funcs):
-    sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "matching", "mapping")]
-    from fuzzy import stub_scores
+    sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "mapping")]
+    import decomp  # noqa: F401  (puts the shared tools on the path)
+    from annotated.fuzzy import stub_scores
     scores = stub_scores(lambda a: funcs[a][0] if a in funcs else None)
     files, sha = stub_files(), {}
     rows = []

@@ -29,7 +29,7 @@ reads `src/`, so a change to the source cannot change what it is judged against.
 Identical bytes outside relocations, relocations exactly where the original's operands are, and a length
 the original's code allows. A wrong guess in the manifest can make a correct match fail, never a wrong one
 pass. If `make check` fails with `no manifest entry` or `the original's could be N B` where `make match`
-says MATCH, the manifest is wrong: fix `config/starts.txt`, or `starts()`/`ends()` in `tools/manifest.py`, and
+says MATCH, the manifest is wrong: fix `config/starts.txt`, or `starts()`/`ends()` in `tools/decomp-tools/annotated/hashes.py`, and
 run `make refresh`.
 
 ### Relocation targets
@@ -50,6 +50,11 @@ with neither) is counted as "unverified" and not checked: annotate it to get it
 checked. `tools/match.py` runs the same
 logic against the exe (pre-commit hook).
 
+`config/recorded.tsv` does the same for data: hashes of the variables that matched functions use, with the
+pointers in them, and the slots of vtables, the imports and the class names. So a wrong initial value or a
+wrong virtual function fails too. It has what was matched at the last `make refresh`. What is newer counts as
+"unverified" here, while `make match` checks it against the exe.
+
 ### Layout
 
 The linker lays one source file out contiguously, so the matched functions of one `.cpp` must sit in one
@@ -66,6 +71,13 @@ The exception is a function that was asm in the game's own source, listed in `AS
 - instructions or an order VC8 never generates from C, intrinsics included; a low score or many failed
   tries prove nothing
 - source for it that is not the disassembly typed over
+
+### Source nobody compares
+
+`make check` refuses what could hide code from it: a preprocessor branch our build never compiles, a token
+paste, a use of `__FILE__`, linker directives and all pragmas but a few. `config/unchecked.tsv` has a digest of each one
+that is allowed; most are in `src/lib/`. `tools/manifest.py allow` rewrites the file. A new line in it is an
+exception like one in `ASM`: ask the owner first.
 
 ## What is counted
 
@@ -99,6 +111,7 @@ input changed, read the diff, and commit it on its own.
 |---|---|---|
 | `config/functions.tsv` | Ghidra's stats dump (skipped without the Ghidra project) | `tools/progress.py --functions` |
 | `config/manifest.tsv`, `consts.tsv` | exe, `functions.tsv`, `starts.txt` | `tools/manifest.py generate` |
+| `config/recorded.tsv` | exe, `src/` | `tools/manifest.py generate` |
 | `config/sagapc-names.csv` | the manifest, `ref/saga-pc`, `confirmed.txt`, `rejected.txt`, `src/` | `tools/mapping/sagapc_match.py --names` |
 | `docs/mapping/linkmap.md` | exe, Ghidra's stats dump | `tools/mapping/linkmap.py` |
 | `config/sizes.tsv`, `fuzzy.tsv` | exe, `src/` | `tools/progress.py --refresh` |
@@ -119,5 +132,6 @@ match pass.
   gets that call graph from Ghidra.
 - Hashed: the rest. A hash can be brute-forced only when few bytes are unknown, which means thunks and
   functions of a few instructions.
-- Hashed, but guessable: the float constants and short strings of `consts.tsv`. They are values and
+- Hashed, but guessable: the float constants and short strings of `consts.tsv`, and small variables of
+  `recorded.tsv`. They are values and
   identifiers, not code.

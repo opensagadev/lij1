@@ -22,12 +22,12 @@ import bisect, re, struct, sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
-sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "matching", "mapping")]
-import coff  # noqa: E402
+sys.path[:0] = [str(Path(__file__).resolve().parent / d) for d in (".", "mapping")]
 import match  # noqa: E402
 import pefile  # noqa: E402
 import progress  # noqa: E402
 import reloccheck  # noqa: E402
+from vc8 import coff  # noqa: E402
 
 SYMBOLS = match.ROOT / "config"
 EXTERNAL = 2  # IMAGE_SYM_CLASS_EXTERNAL

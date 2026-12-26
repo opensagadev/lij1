@@ -23,10 +23,10 @@ command per step, everything independent in one response, and long output cut wi
 ```
 make match                 # builds every object; without it call targets go unchecked
 tools/mapping/twinmap.py           # pairs every open function with its saga-pc twin (needs ref/saga-pc)
-tools/matching/siblings.py          # pairs every stub with our own most similar matched function
+tools/decomp.py siblings          # pairs every stub with our own most similar matched function
 ```
 
-The results are in `build/`, never committed. Run `siblings.py` again after a
+The results are in `build/`, never committed. Run `tools/decomp.py siblings` again after a
 pull, `twinmap.py` when the `ref/saga-pc` pin moves.
 
 In a git worktree the exe, the toolchain and the submodules are missing. Run
@@ -83,7 +83,7 @@ Later differences follow from earlier ones, so go in this order:
 4. stack frame and saved registers
 5. register choice and instruction order
 
-Wrong targets come before all of it: `tools/matching/targets.py 0x...` finds the
+Wrong targets come before all of it: `tools/decomp.py targets 0x...` finds the
 `0.1` that should be `0.1f`, the swapped callee, the swapped global. The score
 does not see them.
 
@@ -93,18 +93,18 @@ For a stub above about 85%, where only registers, slots or order are left:
 
 - `tools/func.py puzzle 0x...`: our body, its spots, wrong targets, and matched
   functions that have the original's instructions at each spot, with the
-  source that made them (`tools/matching/like.py`). Copy that spelling. From an exact
+  source that made them (`tools/decomp.py like`). Copy that spelling. From an exact
   sibling, copy all its forms at once: forms that look like "no gain" on
   their own can close a function together.
-- `tools/matching/spell.py 0x... <<'E'`: scores many spellings in one call, and every
+- `tools/decomp.py spell 0x... <<'E'`: scores many spellings in one call, and every
   combination of them, mostly in one compile. Put ten ideas in one call, not
   one idea in ten. `--show N` prints row N's differing instructions. Five
   calls without a gain: stop.
-- `tools/matching/statics.py src/FILE`: tries the file's `extern` globals as defined
+- `tools/decomp.py statics src/FILE`: tries the file's `extern` globals as defined
   here or `static`. VC8 orders loads and stores by that. `EXACT` with nothing
   lost is a match.
-- `tools/matching/permute.py 0x...`: run it unattended, after you are done.
-  `tools/matching/permute.py --all` sweeps every stub with edits that have closed a
+- `tools/decomp.py permute 0x...`: run it unattended, after you are done.
+  `tools/decomp.py permute --all` sweeps every stub with edits that have closed a
   function before. Higher scores can change behaviour or store order: check
   every gain against the disassembly before believing it.
 
@@ -131,7 +131,7 @@ is in another file:
 
 - `make next`, or `make todo` for the whole list. Unwritten functions pay more than stubs that were
   already tried, and those with a saga-pc twin at 0.85 or more (`build/sagapc-map.tsv`) pay most.
-- `tools/fuzzy.py | sort -k2 -rn` lists every stub, closest first. Skip those whose
+- `tools/decomp.py fuzzy | sort -k2 -rn` lists every stub, closest first. Skip those whose
   `docs/functions/` note names a blocker.
 - Do not write one-line functions by hand. `tools/tiny.py` writes getters, setters and forwarding calls
   from their bytes. If you see many small ones that look alike, add the shape to `SHAPES`.
