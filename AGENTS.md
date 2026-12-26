@@ -47,7 +47,8 @@ function that matches only with a banned form stays a stub.
 - No test files, harnesses or CI steps: `make match` and `make check` are the tests.
 - No new documentation page, except a `docs/functions/<addr>.md` note. No session log, date, or count a
   command can print, in any document: they go stale at once. A new compiler finding goes into the
-  existing page, under the symptom it explains, with the function it was measured on.
+  shared notes (`notes/` of [decomp-tools](https://github.com/opensagadev/decomp-tools)), under the symptom it
+  explains, with the function it was measured on.
 - Never write to `orig/`. Nothing from `orig/`, `build/`, `toolchain/` or `ghidra/`, no third-party
   binaries and no disassembly in a commit.
 - Generated files in `config/` are written by `make refresh`, never by hand

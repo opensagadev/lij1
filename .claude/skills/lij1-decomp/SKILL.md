@@ -108,9 +108,10 @@ For a stub above about 85%, where only registers, slots or order are left:
   function before. Higher scores can change behaviour or store order: check
   every gain against the disassembly before believing it.
 
-Then the card in `docs/compiler/` for the kind of diff
-([index](../../../docs/compiler/README.md)), first [`near-miss.md`](../../../docs/compiler/near-miss.md).
-Cards are long: read its "start here" list, and `grep` for the rest.
+Then the page in `tools/decomp-tools/notes/` for the kind of diff
+([index](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md)), first
+[`near-miss.md`](https://github.com/opensagadev/decomp-tools/blob/main/notes/spots/near-miss.md).
+Pages are long: read its "start here" list, and `grep` for the rest.
 
 ## Register arguments
 
@@ -125,7 +126,7 @@ is in another file:
   unannotated `Unk_InlineUser_<addr8>` below it that calls it the way the real
   caller does. `grep -rn Unk_InlineUser src` has examples.
 
-[`calling-conventions.md`](../../../docs/compiler/calling-conventions.md) has the rest.
+[`calling-conventions.md`](https://github.com/opensagadev/decomp-tools/blob/main/notes/spots/calling-conventions.md) has the rest.
 
 ## Picking work
 
@@ -143,8 +144,9 @@ is in another file:
 1. Exact: `// FUNCTION:`. Not exact: `// STUB:` with a note. Tag each line of a note `[confirmed]`,
    `[likely]`, `[guess]` or `[open]`.
 2. `make proof`, and commit what it wrote with your change.
-3. A habit that closed functions in two places belongs in `docs/compiler/`, with an address that proves
-   it.
+3. A habit that closed functions in two places belongs in the shared notes, `notes/` of
+   [decomp-tools](https://github.com/opensagadev/decomp-tools), with an address that proves it. Open a pull
+   request there.
 
 ## Several agents at once
 

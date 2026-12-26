@@ -17,9 +17,10 @@ rules for how source is written.
 
 ## Compiler: why code matches or not
 
-[compiler/README.md](compiler/README.md) is the overview: look up what your diff shows, and open that
-one page. saga-pc's [compiler notes](https://github.com/opensagadev/saga-pc/tree/main/docs/compiler)
-explain the same compiler from the inside and are the first thing to read.
+The [compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md) are shared
+with the other games, here under `tools/decomp-tools/notes/`: look up what your diff shows, and open that one
+page. The addresses in them are the other games': what the compiler does carries over, a layout or a name does
+not.
 
 ## Mapping: what is where in the executable
 

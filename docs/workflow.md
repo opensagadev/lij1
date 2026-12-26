@@ -17,7 +17,7 @@ already reproduce, and `tools/mapping/port.py FILE` ports one. The steps below a
    that differ; `make match-v` does so for a match too. `tools/func.py why 0x...` gives the score, what
    to fix first, and the source lines behind each difference. The order of fixes is in
    [the matching skill](../.claude/skills/lij1-decomp/SKILL.md); the technique is in
-   [the compiler notes](compiler/README.md).
+   [the compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md).
 5. **Settle.** Exact: `// FUNCTION:`. Not exact: `// STUB:`, and a short `docs/functions/<addr>.md` with
    what you tried and what blocks it.
 6. **Prove.** Run `make proof` and commit what it wrote with your change.

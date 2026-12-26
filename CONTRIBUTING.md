@@ -54,5 +54,5 @@ leaked or confidential sources.
 ## Where to read next
 
 [docs/README.md](docs/README.md) lists every document by topic: [the compiler
-notes](docs/compiler/README.md) before matching work, and [the tools](docs/tools.md). AI agents start
+notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md) before matching work, and [the tools](docs/tools.md). AI agents start
 at [AGENTS.md](AGENTS.md).
