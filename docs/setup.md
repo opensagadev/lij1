@@ -19,10 +19,9 @@ writes to `orig/`.
 
 | tool | version | why |
 |---|---|---|
-| git, GNU make, curl, coreutils, binutils | any | the repository, `make`, downloads |
+| git, GNU make, coreutils, binutils | any | the repository, `make`, downloads |
 | Python and `tools/requirements.txt` | 3.10 or later | the tools and the git hooks |
 | [wibo](https://github.com/decompals/wibo/releases/tag/1.3.0) (`wibo-i686`, on `PATH` as `wibo`) | 1.3.0 | runs the Windows compiler |
-| p7zip, msitools, cabextract, unzip | any | unpack the compiler and SDK |
 | clang-format | 21 | `make fmt`; other versions format differently |
 | llvm-objdump, llvm-ar, llvm-undname, clangd | 17 or later | reading objects, the editor |
 | gdb | any | `tools/decomp.py c2trace` only |
@@ -38,17 +37,14 @@ Keep the environment active when you commit: the hooks run Python.
 
 Visual C++ 2005 SP1: `cl.exe` 14.00.50727.762, with a static CRT.
 
-- `make vc8` (`tools/vc8.sh`) downloads 1.2 GB from Microsoft: the *Windows SDK Update for Windows
-  Vista*, whose compilers are the SP1 ones. It extracts and verifies the compiler, CRT and Windows SDK.
-- `make dxsdk` (`tools/dxsdk.sh`) downloads 469 MB: the August 2007 DirectX SDK, the release of the
-  `d3dx9_35.dll` the game imports. Microsoft no longer hosts it, so it comes from the Internet Archive and is
-  refused unless its SHA-1 is the one Microsoft published.
+`make vc8` downloads into `toolchain/`: the compiler with its own headers and libraries
+(`msvc8/`), and the August 2007 DirectX SDK (`dxsdk/`), the release of the `d3dx9_35.dll` the game imports.
+The script is `vc8/setup.py` in `tools/decomp-tools`, and saga-pc gets the same compiler from it. It checks
+every file against `vc8/toolchain.json` there. Compilers are not redistributable, so the repository has
+hashes, never the files.
 
-They land in `toolchain/`; set `LIJ1_TOOLCHAIN` to keep them elsewhere. The tools read `VC8`, `WINSDK6`
-and `DXSDK`, which `nix develop` exports: set those too when you moved it. `tools/compiler.sha256` pins
-every binary that matters. Compilers are not redistributable, so the repository has hashes, never the
-files. The one file not from Microsoft is `msvcr80.dll`, Wine's build of it: Microsoft's own does not
-load under wibo.
+Set `LIJ1_TOOLCHAIN` to keep them elsewhere. The tools read `VC8`, `WINSDK6` and `DXSDK`, which `nix develop`
+exports: set those too when you moved it.
 
 ### Flags
 
@@ -74,7 +70,7 @@ update --init`.
 
 ## Editor
 
-`compile_flags.txt` makes clangd parse `src/` the way VC8 sees it. It needs `make vc8 dxsdk` first. On
+`compile_flags.txt` makes clangd parse `src/` the way VC8 sees it. It needs `make vc8` first. On
 nix, start the editor from `nix develop`: the usual wrapped clangd would find Linux's headers. clang is
 stricter than MSVC 2005, so a few red squiggles in code that matches are expected.
 

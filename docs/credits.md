@@ -53,4 +53,4 @@ checking the licence and the engine revision.
 
 - Ghidra (NSA), ReVa (cyberkaida), ghidra-delinker-extension (boricj),
   wibo (decompals), objdiff (encounter), reccmp (isledecomp; the annotation
-  grammar), encounter/winedll (Wine's msvcr80 build).
+  grammar).

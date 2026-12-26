@@ -54,9 +54,9 @@ def build():
         unit = src.relative_to(SAGA).as_posix()
         obj = OUT / (unit.replace("/", "__") + ".obj")
         if not obj.exists():
-            subprocess.run(["wibo", str(match.VC8 / "Bin/cl.exe"), *FLAGS, f"/IZ:{SAGA / 'src'}",
+            subprocess.run(["wibo", str(match.VC8 / "bin/cl.exe"), *FLAGS, f"/IZ:{SAGA / 'src'}",
                             f"/IZ:{ROOT / 'src/lib/libvorbis/include'}", f"/IZ:{ROOT / 'src/lib/libogg/include'}",
-                            f"/IZ:{match.VC8 / 'INCLUDE'}", f"/IZ:{match.WINSDK6 / 'Include'}",
+                            f"/IZ:{match.VC8 / 'include'}", f"/IZ:{match.WINSDK6 / 'Include'}",
                             f"/IZ:{match.DXSDK / 'Include'}", f"/FoZ:{obj}", f"Z:{src}"], capture_output=True)
         return unit, obj if obj.exists() else None
     with ThreadPoolExecutor(os.cpu_count()) as ex:

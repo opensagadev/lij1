@@ -47,7 +47,8 @@ def env():
     out = dict(os.environ, NO_COLOR="1", SAGA_PC=str(SAGA_PC))
     chain = MAIN / "toolchain"
     for name, own, there in (("EXE", "orig/LEGOIndy.exe", MAIN / "orig/LEGOIndy.exe"), ("LIJ1_TOOLCHAIN", "toolchain", chain),
-                             ("VC8", "toolchain/vc8", chain / "vc8"), ("WINSDK6", "toolchain/winsdk6", chain / "winsdk6"),
+                             ("VC8", "toolchain/msvc8", chain / "msvc8"),
+                             ("WINSDK6", "toolchain/msvc8/PlatformSDK", chain / "msvc8/PlatformSDK"),
                              ("DXSDK", "toolchain/dxsdk", chain / "dxsdk")):
         if not Path(out.get(name) or ROOT / own).exists() and there.exists():
             out[name] = str(there)

@@ -35,8 +35,8 @@ ROOT = Path(__file__).resolve().parent.parent
 EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOIndy.exe"))
 SRC = ROOT / "src"
 BUILD = ROOT / "build"
-VC8 = Path(os.environ.get("VC8", ROOT / "toolchain/vc8"))
-WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / "toolchain/winsdk6"))
+VC8 = Path(os.environ.get("VC8", ROOT / "toolchain/msvc8"))
+WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / "toolchain/msvc8/PlatformSDK"))
 DXSDK = Path(os.environ.get("DXSDK", ROOT / "toolchain/dxsdk"))
 MODULE = "LEGOINDY"
 
@@ -194,8 +194,8 @@ def cl(src, *args):
 
 def cl_command(src, *args, compiler=None):
     """The command line of cl(); compiler: a copy of VC8's Bin to run instead."""
-    return ["wibo", str((compiler or VC8 / "Bin") / "cl.exe")] + cflags(src) + [
-        f"/IZ:{SRC}", f"/IZ:{VC8 / 'INCLUDE'}", f"/IZ:{DXSDK / 'Include'}", f"/IZ:{WINSDK6 / 'Include'}",
+    return ["wibo", str((compiler or VC8 / "bin") / "cl.exe")] + cflags(src) + [
+        f"/IZ:{SRC}", f"/IZ:{VC8 / 'include'}", f"/IZ:{DXSDK / 'Include'}", f"/IZ:{WINSDK6 / 'Include'}",
         *args, f"Z:{src}"]
 
 _DISK = {}
@@ -245,7 +245,7 @@ def tu_key(src, deps):
     global _names
     if _names is None:
         _names = same_names()
-    pin = ROOT / "tools/compiler.sha256"
+    pin = ROOT / "tools/decomp-tools/vc8/toolchain.json"
     h = hashlib.sha1(repr((cflags(src), str(VC8), str(DXSDK), str(WINSDK6),
                            pin.read_text() if pin.exists() else "")).encode())
     for p in [str(src), *deps]:

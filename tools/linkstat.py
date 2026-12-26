@@ -322,7 +322,7 @@ def library_symbols():
     """Every symbol the toolchain's .lib files define: the first member of each
     archive is its index."""
     out = set()
-    dirs = (match.VC8 / "LIB", match.WINSDK6 / "Lib", match.DXSDK / "Lib")
+    dirs = (match.VC8 / "lib", match.WINSDK6 / "Lib", match.DXSDK / "Lib/x86")
     for lib in sorted(p for d in dirs for p in d.glob("*") if p.suffix.lower() == ".lib"):
         with open(lib, "rb") as f:
             head = f.read(68)

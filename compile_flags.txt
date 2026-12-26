@@ -6,11 +6,11 @@
 /X
 -Isrc
 -imsvc
-toolchain/vc8/INCLUDE
+toolchain/msvc8/include
 -imsvc
 toolchain/dxsdk/Include
 -imsvc
-toolchain/winsdk6/Include
+toolchain/msvc8/PlatformSDK/Include
 /D_WIN32
 /D_M_IX86=600
 /DWIN32

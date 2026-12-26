@@ -25,8 +25,8 @@ SAGA = sagapc_match.SAGA
 
 def compiled(src, tmp):
     obj, cod = tmp / "twin.obj", tmp / "twin.cod"
-    subprocess.run(["wibo", str(match.VC8 / "Bin/cl.exe"), *sagapc_match.FLAGS, f"/IZ:{SAGA / 'src'}",
-                    f"/IZ:{match.VC8 / 'INCLUDE'}", f"/IZ:{match.WINSDK6 / 'Include'}",
+    subprocess.run(["wibo", str(match.VC8 / "bin/cl.exe"), *sagapc_match.FLAGS, f"/IZ:{SAGA / 'src'}",
+                    f"/IZ:{match.VC8 / 'include'}", f"/IZ:{match.WINSDK6 / 'Include'}",
                     f"/IZ:{match.DXSDK / 'Include'}", "/FAsc", f"/FaZ:{cod}", f"/FoZ:{obj}", f"Z:{src}"],
                    capture_output=True, env={**os.environ, "TMPDIR": str(tmp)})
     return obj, cod

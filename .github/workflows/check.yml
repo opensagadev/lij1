@@ -19,8 +19,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # a cold cache downloads ~1.7 GB (archive.org is slow); warm runs take minutes
-    timeout-minutes: 75
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,21 +27,19 @@ jobs:
 
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
 
-      # VC8 + Windows SDK from Microsoft's ISO, DirectX SDK from the archive
-      # (both hash-checked by the scripts): 1.7 GB of downloads, 360 MB kept.
+      - name: shared tools
+        run: git submodule update --init tools/decomp-tools
+
       # Runs on main fill the cache; pull requests read it.
       - id: toolchain
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
-            toolchain/vc8
-            toolchain/winsdk6
-            toolchain/dxsdk
-          key: toolchain-${{ hashFiles('tools/vc8.sh', 'tools/dxsdk.sh', 'tools/compiler.sha256') }}
+          path: toolchain
+          key: toolchain-${{ hashFiles('tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
 
       - name: fetch the compiler
         if: steps.toolchain.outputs.cache-hit != 'true'
-        run: nix develop .#ci --command bash -c 'make vc8 dxsdk && rm -rf toolchain/dist'
+        run: nix develop .#ci --command make vc8
 
       - name: format
         run: nix develop .#ci --command make fmt-check
@@ -51,6 +48,4 @@ jobs:
         run: nix develop .#ci --command make check
 
       - name: README numbers
-        run: |
-          git submodule update --init tools/decomp-tools
-          python3 tools/progress.py --check
+        run: python3 tools/progress.py --check

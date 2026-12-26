@@ -16,7 +16,7 @@ docstring. Those marked *exe* read `orig/LEGOIndy.exe`.
 | `make proof` | all of the above in one verdict, and the README numbers |
 | `make progress` | print the numbers |
 | `make refresh` | rebuild the generated files in `config/` ([manifest.md](manifest.md#generated-and-committed)) |
-| `make verify`, `make vc8`, `make dxsdk`, `make hooks` | setup ([setup.md](setup.md)) |
+| `make verify`, `make vc8`, `make hooks` | setup ([setup.md](setup.md)) |
 | `make ghidra-import`, `make ghidra-sync`, `make ghidra`, `make fid` | the Ghidra project ([setup.md](setup.md#ghidra)) |
 
 ## tools/: build, checks and everyday work
@@ -34,7 +34,7 @@ docstring. Those marked *exe* read `orig/LEGOIndy.exe`.
 - `fuzzy.py`: how close each stub is, in percent, or one function with its class and idioms. *exe*
 - `linkstat.py`: how much of the whole executable `src/` produces. `make refresh`. *exe*
 - `coff.py`: reads object files (library).
-- `vc8.sh`, `dxsdk.sh`, `casefold.py`: fetch and prepare the toolchain.
+- `casefold.py`: lets the editor find the Windows headers in any spelling. `make vc8`.
 
 ## Why a function differs
 

@@ -222,7 +222,7 @@ class Unit:
             one.write_text(self.head + code + self.tail, encoding="latin-1")
             one.with_suffix(".obj").unlink(missing_ok=True)
             args.append(f"Z:{one}")
-        subprocess.run(["wibo", str(match.VC8 / "Bin/cl.exe"), *self.flags, f"/FoZ:{self.work}/", *args],
+        subprocess.run(["wibo", str(match.VC8 / "bin/cl.exe"), *self.flags, f"/FoZ:{self.work}/", *args],
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=attempt.bare_env(self.work))
         out = []
         for k in range(len(codes)):

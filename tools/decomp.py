@@ -29,6 +29,9 @@ import reloccheck  # noqa: E402
 import vc8  # noqa: E402
 from vc8 import diffclass, project  # noqa: E402
 
+# the environment variables that say where a part of the toolchain is, and its folder without them
+KITS = {"WINSDK6": "toolchain/msvc8/PlatformSDK", "VC8": "toolchain/msvc8", "DXSDK": "toolchain/dxsdk"}
+
 PAD = b"\xcc\x90"
 
 
@@ -169,9 +172,10 @@ class Lij1(project.Game):
         For the same reason clang is told to accept what VC8 accepts where a flag can do that."""
         out = []
         for f in (self.root / "compile_flags.txt").read_text().split():
-            if f.startswith("toolchain/"):
-                _, kit, rest = f.split("/", 2)
-                f = str(Path(os.environ.get(kit.upper(), self.root / "toolchain" / kit)) / rest)
+            for name, folder in KITS.items():
+                if f.startswith(folder + "/"):
+                    f = str(Path(os.environ.get(name, self.root / folder)) / f.removeprefix(folder + "/"))
+                    break
             if f != "/TP":
                 out.append(f)
         return out + [f"/I{self.root / 'src'}"]
@@ -195,7 +199,7 @@ class Lij1(project.Game):
         return out
 
     def compiler(self, unit):
-        return match.VC8 / "Bin"
+        return match.VC8 / "bin"
 
     def command(self, unit, *options, compiler=None):
         return match.cl_command(unit, *options, compiler=compiler)

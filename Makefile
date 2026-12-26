@@ -28,10 +28,10 @@ PLUGIN_THEME     := tools/ghidra-plugin/lij1.theme.properties
 PLUGIN_STAMP     := build/ghidra-plugin/inputs
 PLUGIN_INPUTS     = $(GHIDRA_INSTALL_DIR) $(JAVAC) $(PLUGIN_SRC)
 
-# --- compiler (tools/vc8.sh) -------------------------------------------------
+# --- compiler (make vc8) -----------------------------------------------------
 TOOLCHAIN ?= toolchain
-VC8       ?= $(TOOLCHAIN)/vc8
-WINSDK6   ?= $(TOOLCHAIN)/winsdk6
+VC8       ?= $(TOOLCHAIN)/msvc8
+WINSDK6   ?= $(TOOLCHAIN)/msvc8/PlatformSDK
 VC8_VER   := 8.0.50727.762
 
 # --- Function ID -------------------------------------------------------------
@@ -54,10 +54,6 @@ proof:
 # orig/LEGOIndy.exe is the build we match
 verify:
 	$(SHA1SUM) -c $(ORIG)/checksum.sha1
-
-# fetch + verify the August 2007 DirectX SDK (headers + x86 libs) into $(TOOLCHAIN)/dxsdk
-dxsdk:
-	LIJ1_TOOLCHAIN=$(abspath $(TOOLCHAIN)) tools/dxsdk.sh
 
 # compile every annotated function in src/ and diff it against orig/ (FUNC=0x... for one)
 match:
@@ -93,9 +89,10 @@ next:
 brief:
 	tools/brief.py $(FUNC)
 
-# fetch + verify the VC8 SP1 compiler into $(TOOLCHAIN)/ (override: LIJ1_TOOLCHAIN)
+# fetch + verify the VC8 SP1 compiler and the August 2007 DirectX SDK into $(TOOLCHAIN)/
 vc8:
-	LIJ1_TOOLCHAIN=$(abspath $(TOOLCHAIN)) tools/vc8.sh
+	python3 tools/decomp-tools/vc8/setup.py $(TOOLCHAIN) msvc8 dxsdk
+	LIJ1_TOOLCHAIN=$(abspath $(TOOLCHAIN)) tools/casefold.py
 
 # --- ghidra ------------------------------------------------------------------
 # build the project from scratch (read-only on the exe; GUI closed): import and
@@ -198,7 +195,7 @@ fid: fid-import fid-build fid-apply
 # 1. every .obj of the static CRT libs becomes a program under $(FID_DIR)
 fid-import: ghidra-check
 	$(ANALYZE_HEADLESS) $(GHIDRA_PROJ) $(GHIDRA_NAME)$(FID_DIR) \
-		-import $(VC8)/LIB/libcmt.lib $(VC8)/LIB/libcpmt.lib -recursive \
+		-import $(VC8)/lib/libcmt.lib $(VC8)/lib/libcpmt.lib -recursive \
 		-preScript FunctionIDHeadlessPrescript.java \
 		-postScript FunctionIDHeadlessPostscript.java
 
@@ -217,4 +214,4 @@ fid-apply: ghidra-check
 		-preScript ApplyFid.java $(FIDB) \
 		-postScript DumpStats.java $(STATS)
 
-.PHONY: all verify proof check progress todo refresh hooks new next brief dxsdk match match-v fmt fmt-check vc8 ghidra-import ghidra-sync ghidra ghidra-check ghidra-inputs fid fid-import fid-build fid-apply
+.PHONY: all verify proof check progress todo refresh hooks new next brief match match-v fmt fmt-check vc8 ghidra-import ghidra-sync ghidra ghidra-check ghidra-inputs fid fid-import fid-build fid-apply
