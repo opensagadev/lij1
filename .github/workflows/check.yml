@@ -51,4 +51,6 @@ jobs:
         run: nix develop .#ci --command make check
 
       - name: README numbers
-        run: python3 tools/progress.py --check
+        run: |
+          git submodule update --init tools/decomp-tools
+          python3 tools/progress.py --check

@@ -1,14 +1,12 @@
 # LIJ1
 
 <!-- progress -->
-<img src="docs/badges/code.svg" alt="game code matched: 4.02%" height="28">
-<img src="docs/badges/functions.svg" alt="functions matched: 1,164 / 14,000" height="28">
-<a href="../../actions/workflows/check.yml"><img src="../../actions/workflows/check.yml/badge.svg" alt="check" height="28"></a>
+<img src="docs/badges/exact.svg" alt="exact match: 4.018%" width="186" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 1,164 / 14,000" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/check.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/check.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
-- **Game code matched**: 119,821 of 2,981,817 bytes of game code sit in functions that compile to the
+- **Exact match**: 119,821 of 2,981,817 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
 - **Functions matched**: by count, 1,164 of 14,000 game functions. Statically linked libraries are
   not counted.

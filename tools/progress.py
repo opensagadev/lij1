@@ -34,7 +34,7 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
 
 Library functions (FID/EH-named by ghidra) are excluded from the denominator.
 """
-import bisect, colorsys, csv, hashlib, json, os, re, sys
+import bisect, csv, hashlib, json, os, re, sys
 from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
@@ -471,42 +471,23 @@ def exe_bytes(by):
 
 # --- the numbers in README.md ---------------------------------------------------
 README = ROOT / "README.md"
-BADGES = ROOT / "docs/badges"
-BLOCK = re.compile(r"(<!-- progress -->\n).*?(<!-- /progress -->)", re.S)
-
-
-def badge(label, message, share):
-    """A badge like shields.io's for-the-badge style, from red at 0 through
-    yellow to green at 1. Drawn here: this repo has no public URL to serve one."""
-    color = "#" + "".join(f"{round(255 * c):02x}" for c in colorsys.hls_to_rgb(share / 3, 0.4, 0.95))
-    label = label.upper()
-    left, right = 24 + 8 * len(label), 24 + 8 * len(message)
-    text = f"{label}: {message}"
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{left + right}" height="28" role="img" aria-label="{text}">'
-            f'<title>{text}</title><g shape-rendering="crispEdges"><rect width="{left}" height="28" fill="#555"/>'
-            f'<rect x="{left}" width="{right}" height="28" fill="{color}"/></g>'
-            '<g fill="#fff" text-anchor="middle" font-family="Verdana,Geneva,DejaVu Sans,sans-serif" '
-            'text-rendering="geometricPrecision" font-size="100">'
-            f'<text transform="scale(.1)" x="{5 * left}" y="175" textLength="{80 * len(label)}">{label}</text>'
-            f'<text transform="scale(.1)" x="{10 * left + 5 * right}" y="175" textLength="{80 * len(message)}" '
-            f'font-weight="bold">{message}</text></g></svg>\n')
+SHARED = ROOT / "tools/decomp-tools"  # its report/badges.py draws the badges
 
 
 def readme_files(funcs, lib, by, total, pct):
-    """{path: text} of everything that shows the numbers."""
+    """{path in the repository: text} of everything that shows the numbers."""
+    from report import badges
     functions = sum(1 for a in funcs if a not in lib)
     named = by[NAMED][0]
     done, size = exe_bytes(by)
-    code = f"{pct:.2f}%"
-    count = f"{by[MATCHED][0]:,} / {functions:,}"
-    block = f"""<img src="docs/badges/code.svg" alt="game code matched: {code}" height="28">
-<img src="docs/badges/functions.svg" alt="functions matched: {count}" height="28">
-<a href="../../actions/workflows/check.yml"><img src="../../actions/workflows/check.yml/badge.svg" alt="check" height="28"></a>
+    shown = [badges.percent("exact", "exact match", pct),
+             badges.count("functions", "functions matched", by[MATCHED][0], functions)]
+    block = f"""{badges.images(shown)} [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/check.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/check.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
-- **Game code matched**: {by[MATCHED][1]:,} of {total:,} bytes of game code sit in functions that compile to the
+- **Exact match**: {by[MATCHED][1]:,} of {total:,} bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
 - **Functions matched**: by count, {by[MATCHED][0]:,} of {functions:,} game functions. Statically linked libraries are
   not counted.
@@ -517,12 +498,7 @@ def readme_files(funcs, lib, by, total, pct):
 
 </details>
 """
-    text = README.read_text()
-    if not BLOCK.search(text):
-        sys.exit("progress: README.md has no <!-- progress --> block")
-    return {README: BLOCK.sub(lambda m: m[1] + block + m[2], text),
-            BADGES / "code.svg": badge("game code matched", code, pct / 100),
-            BADGES / "functions.svg": badge("functions matched", count, by[MATCHED][0] / functions)}
+    return {"README.md": badges.replace(README.read_text(), "progress", block), **badges.files(shown)}
 
 
 def main(argv):
@@ -556,17 +532,17 @@ def main(argv):
         write_todo(out, funcs, state, names, saga_bodies(), by, saga_pc())
         print(f"todo: {out.relative_to(ROOT)}")
     if "--readme" in argv or "--check" in argv:
+        if not (SHARED / "report").is_dir():
+            sys.exit("progress: tools/decomp-tools is empty: run git submodule update --init tools/decomp-tools")
+        sys.path.append(str(SHARED))
+        from report import badges
         files = readme_files(funcs, lib, by, total, pct)
-        stale = [p for p, text in files.items() if not p.exists() or p.read_text() != text]
         if "--check" in argv:
-            if stale:
-                sys.exit(f"progress: {', '.join(str(p.relative_to(ROOT)) for p in stale)} "
-                         "not up to date: run make proof and commit what it wrote")
+            if stale := badges.stale(ROOT, files):
+                sys.exit(f"progress: {', '.join(stale)} not up to date: run make proof and commit what it wrote")
             return
-        BADGES.mkdir(parents=True, exist_ok=True)
-        for p in stale:
-            p.write_text(files[p])
-            print(f"wrote {p.relative_to(ROOT)}")
+        for name in badges.write(ROOT, files):
+            print(f"wrote {name}")
 
 
 if __name__ == "__main__":

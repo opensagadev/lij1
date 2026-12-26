@@ -69,7 +69,7 @@ The exception is a function that was asm in the game's own source, listed in `AS
 
 ## What is counted
 
-**Game code matched** is matched bytes over bytes of game code: every function Ghidra found in the game's
+**Exact match** is matched bytes over bytes of game code: every function Ghidra found in the game's
 part of `.text` (`GAME` in `tools/progress.py`) that is not a named library function, corrected by
 `config/sizes.tsv` where Ghidra has a size wrong. A matched function counts the bytes it compiles to. A
 stub counts nothing. **Functions matched** is the same by count.
