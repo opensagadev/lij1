@@ -1,6 +1,6 @@
 # Contributing
 
-LIJ1 reconstructs the Steam executable of *LEGO Indiana Jones: The Original Adventures* with the
+LIJ1 reconstructs the GOG executable of *LEGO Indiana Jones: The Original Adventures* with the
 original compiler, MSVC 2005 SP1 (VC8), and compares each function against the retail binary. Much of
 the code is ported from [saga-pc](https://github.com/opensagadev/saga-pc).
 
@@ -14,7 +14,7 @@ cd lij1
 nix develop                      # pinned tools; or by hand, see docs/setup.md
 make hooks                       # once per clone
 make vc8 dxsdk                   # the compiler and DirectX SDK, from their original sources
-cp /path/to/LEGOIndy.exe orig/   # your copy, unpacked first: orig/README.md
+cp /path/to/LEGOIndy.exe orig/   # your copy, from the GOG release
 make verify                      # checks it is the right build
 make match                       # compare everything: should end with 0 differ
 ```

@@ -19,8 +19,6 @@ bytes	.idata	all	8229	0
 bytes	.idata	padding	4059	0
 bytes	.shr	all	260	0
 bytes	.shr	padding	3836	0
-bytes	.extra	all	8192	0
-bytes	.extra	padding	-2776	0
 bytes	.rsrc	RT_RCDATA	883746	0
 bytes	.rsrc	DATA	713287	0
 bytes	.rsrc	RT_ICON	45376	0
@@ -28,7 +26,7 @@ bytes	.rsrc	RT_VERSION	944	0
 bytes	.rsrc	RT_MANIFEST	554	0
 bytes	.rsrc	RT_GROUP_ICON	160	0
 bytes	.rsrc	directory	2525	0
-bytes	tail	padding	2776	0
+bytes	tail	signature	5416	0
 bytes	.bss	all	34111696	98866
 # sym	kind	status	count  (symbols our objects refer to)
 sym	data	library	22

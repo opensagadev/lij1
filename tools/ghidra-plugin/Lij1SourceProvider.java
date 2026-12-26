@@ -220,7 +220,7 @@ final class Lij1SourceProvider extends ComponentProviderAdapter {
 		}
 		Lij1Status status = Lij1Status.current;
 		if (!status.covers(program)) {
-			message("This view is for LEGOIndy.exe (Steam), not " + program.getName());
+			message("This view is for LEGOIndy.exe (GOG), not " + program.getName());
 			return;
 		}
 		if (!address.isMemoryAddress()) {

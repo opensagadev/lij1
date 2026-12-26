@@ -12,14 +12,14 @@
   not counted.
 - 0 more are written but not exact (stubs), 2,413 are not written but have a name, and
   10,423 have no name yet.
-- Of the whole `LEGOIndy.exe`, 128,295 of 7,495,680 bytes (1.71%) come out of `src/`.
+- Of the whole `LEGOIndy.exe`, 128,295 of 7,492,904 bytes (1.71%) come out of `src/`.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 
 </details>
 <!-- /progress -->
 
 **LIJ1** is a matching decompilation of the PC release of *LEGO Indiana Jones: The Original
-Adventures* (Steam, 2008): C/C++ source that compiles with the original compiler (MSVC 2005 SP1)
+Adventures* (GOG, 2008): C/C++ source that compiles with the original compiler (MSVC 2005 SP1)
 into the exact bytes of the retail executable. Much of the engine code is adapted from
 [saga-pc](https://github.com/opensagadev/saga-pc), the decompilation of *LEGO Star Wars: The
 Complete Saga*, which shares its engine and compiler.

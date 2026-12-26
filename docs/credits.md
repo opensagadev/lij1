@@ -53,5 +53,4 @@ checking the licence and the engine revision.
 
 - Ghidra (NSA), ReVa (cyberkaida), ghidra-delinker-extension (boricj),
   wibo (decompals), objdiff (encounter), reccmp (isledecomp; the annotation
-  grammar), Steamless (atom0s) - the unpacker that produced our target,
-  encounter/winedll (Wine's msvcr80 build).
+  grammar), encounter/winedll (Wine's msvcr80 build).

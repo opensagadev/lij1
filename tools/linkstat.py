@@ -109,10 +109,8 @@ def areas(img, game_bytes):
         if rsize > len(raw):
             out.append((name, "padding", rsize - len(raw), []))
 
-    # .idata, .shr and (on some exes) CONST and .extra: whole-section areas.
-    # Not every exe has all of them - LIJ1 has .extra (the DRM's inert
-    # signature blob, left by the unpacker) and no CONST.
-    for name in (".idata", ".shr", "CONST", ".extra"):
+    # .idata, .shr and (on some exes) CONST: whole-section areas. LIJ1 has no CONST.
+    for name in (".idata", ".shr", "CONST"):
         if name not in img.sections:
             continue
         start, size, rsize, _ = img.sections[name]
@@ -132,12 +130,11 @@ def areas(img, game_bytes):
         out.append((".rsrc", kind, n, spans[kind]))
     out.append((".rsrc", "directory", rsize - sum(kinds.values()), []))
 
-    # the file can end past the last section's raw data: alignment padding the
-    # unpacker left (LIJ1's has 0xAD8 bytes of it after .extra)
+    # the file ends past the last section's raw data: its Authenticode signature
     tail = len(pe.__data__) - (pe.OPTIONAL_HEADER.SizeOfHeaders
                                + sum(s.SizeOfRawData for s in pe.sections))
     if tail > 0:
-        out.append(("tail", "padding", tail, []))
+        out.append(("tail", "signature", tail, []))
 
     total = sum(n for _, _, n, _ in out)
     if total != len(pe.__data__):

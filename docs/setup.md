@@ -5,9 +5,8 @@ ignored directories (`toolchain/`, `ghidra/`, `build/`).
 
 ## The original executable
 
-You supply it: `LEGOIndy.exe` from the Steam release (app 32330). Steam ships it wrapped, so unpack it
-first and copy the result to `orig/` ([orig/README.md](../orig/README.md)). Nothing else from the
-install is needed. Other distributions are different builds and do not work.
+You supply it: `LEGOIndy.exe` from the GOG release. Copy it to `orig/`; nothing else from the install is
+needed. Other releases have a different file and do not pass `make verify`.
 
 `make verify` compares it with `orig/checksum.sha1`, the only definition of "the binary". No tool
 writes to `orig/`.
