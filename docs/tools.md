@@ -30,12 +30,12 @@ docstring. Those marked *exe* read `orig/LEGOIndy.exe`.
 
 - `mapping/port.py`: ports a whole saga-pc source file: every function in it that compiles to LIJ1's bytes, with the
   types, globals and headers they need; `--list` ranks the files. *exe*
-- `hooks/`: the git hooks `make hooks` turns on.
+- `hooks/`: the git hooks `make hooks` turns on; they run the shared ones.
 
 The rest comes from [decomp-tools](https://github.com/opensagadev/decomp-tools), which saga-pc uses too: the submodule
 `tools/decomp-tools`. Run a tool as `tools/decomp.py TOOL ARGUMENTS`. `decomp.py` and `progress.py` tell the tools how
 this repository names and compiles its functions and where its files are. `func.py`, `match.py`, `manifest.py` and
-`reloccheck.py` are only this repository's settings for them.
+`reloccheck.py` are only this repository's settings for them, and `progress.py` counts with the shared code.
 
 ## Everyday work
 
@@ -72,6 +72,8 @@ this repository names and compiles its functions and where its files are. `func.
 - `saga`: prints saga-pc's or saga's body of a function.
 - `linkmap`: writes [mapping/linkmap.md](mapping/linkmap.md). *exe*
 - `namecheck`: names in `src/` that contradict `config/confirmed.txt`.
+- `libmatch`: which function of the C runtime or the DirectX SDK stands at which address; `--rest` lists the code that
+  no library explains. *exe*
 - `protos`: functions declared with more than one prototype.
 
 ## Ghidra
