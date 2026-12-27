@@ -1,12 +1,11 @@
 # LIJ1: docs/workflow.md has the everyday targets, docs/setup.md the tools.
 
 # --- inputs ------------------------------------------------------------------
-ORIG        ?= orig
-EXE         ?= $(ORIG)/LEGOIndy.exe
+EXE         ?= res/orig/LEGOIndy.exe
 SHA1SUM     ?= sha1sum
 
 # --- compiler (make vc8) -----------------------------------------------------
-TOOLCHAIN ?= toolchain
+TOOLCHAIN ?= build/tools
 VC8       ?= $(TOOLCHAIN)/msvc8
 WINSDK6   ?= $(TOOLCHAIN)/msvc8/PlatformSDK
 
@@ -24,11 +23,11 @@ proof:
 	@tail -1 build/match.log
 	tools/progress.py --readme
 
-# orig/LEGOIndy.exe is the build we match
+# res/orig/LEGOIndy.exe is the build we match
 verify:
-	$(SHA1SUM) -c $(ORIG)/checksum.sha1
+	$(SHA1SUM) -c config/checksum.sha1
 
-# compile every function in src/ and diff it against orig/ (FUNC=0x... for one)
+# compile every function in src/ and diff it against the original (FUNC=0x... for one)
 match:
 	tools/match.py $(FUNC)
 
@@ -37,24 +36,29 @@ match:
 check:
 	tools/manifest.py verify -s
 
-# same, verbose: side-by-side disassembly even for matches
-match-v:
+# the whole listing of one function, side by side, also when it matches
+diff:
+	@test -n "$(FUNC)" || { echo 'Usage: make diff FUNC=0x0044bf40'; exit 2; }
 	tools/match.py -v $(FUNC)
 
 # clang-format every file under src/ (.clang-format pins the style)
 fmt:
-	find src \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) -exec clang-format -i {} +
+	find src -path src/lib -prune -o \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) -exec clang-format -i {} +
 
 # fail if anything under src/ is not formatted (CI runs this)
 fmt-check:
-	find src \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) -exec clang-format --dry-run -Werror {} +
+	find src -path src/lib -prune -o \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) -exec clang-format --dry-run -Werror {} +
 
-# fail on more of the forms docs/source-rules.md bans than config/oddscan-budget.json
-# allows, and on what clang-tidy finds (.clang-tidy). CI runs this one too
-check-source:
+# the checks of the source: format, clang-tidy (.clang-tidy), and no more of the forms
+# docs/source-rules.md bans than config/oddscan-budget.json allows. CI runs this one too
+check-source: lint check-scans
+
+lint: fmt-check
+	tools/decomp.py tidy
+
+check-scans:
 	tools/decomp.py oddscan --check
 	tools/decomp.py floatlit --check
-	tools/decomp.py tidy
 
 # start a function (FUNC=0x... or a random easy todo): pick its file, insert
 # saga's body (or a TODO), try to match
@@ -88,8 +92,8 @@ todo:
 # ghidra's dump or from src/ (docs/manifest.md has the list). No change
 # afterwards = nothing was stale; otherwise commit what changed
 refresh:
-	@[ "$$($(SHA1SUM) < "$(EXE)" | cut -d' ' -f1)" = "$$(awk '$$2 == "orig/LEGOIndy.exe" { print $$1 }' orig/checksum.sha1)" ] \
-	 || { echo "refresh: $(EXE) is not the exe orig/checksum.sha1 names"; exit 1; }
+	@[ "$$($(SHA1SUM) < "$(EXE)" | cut -d' ' -f1)" = "$$(cut -d' ' -f1 config/checksum.sha1)" ] \
+	 || { echo "refresh: $(EXE) is not the exe config/checksum.sha1 names"; exit 1; }
 	@mkdir -p build
 	@if [ -f "$(STATS)" ]; then tools/progress.py --functions "$(STATS)"; \
 	 else echo "refresh: no $(STATS) (make ghidra-import), config/functions.tsv left as it is"; fi
@@ -117,13 +121,17 @@ reference:
 	   echo "$$dir: $$(git -C $$dir log -1 --format='%h %s')" || exit 1; \
 	 done
 
+# the Ogg and Vorbis sources, into src/lib/ (the tools fetch them by themselves too)
+dependencies:
+	tools/dependencies.py
+
 # how clangd and other editors read src/, into build/compile_commands.json
 editor:
 	tools/decomp.py editor
 
 # once per clone: the hooks, the compiler, the SDK and wibo, and the Python packages of
 # tools/requirements.txt, into .venv/ unless a virtual environment is active
-setup: hooks vc8
+setup: hooks vc8 dependencies
 	[ -n "$$VIRTUAL_ENV" ] || python3 -m venv .venv
 	$${VIRTUAL_ENV:-.venv}/bin/python3 -m pip install -q -r tools/requirements.txt
 	$${VIRTUAL_ENV:-.venv}/bin/python3 tools/decomp.py editor
@@ -136,4 +144,4 @@ GAME_EXE    := LEGOIndy.exe
 GAME_VERIFY := verify
 -include tools/decomp-tools/annotated/ghidra/ghidra.mk
 
-.PHONY: all verify proof check progress todo refresh hooks new next brief match match-v fmt fmt-check check-source vc8 setup reference editor
+.PHONY: all verify proof check progress todo refresh hooks new next brief match diff fmt fmt-check check-source lint check-scans dependencies vc8 setup reference editor

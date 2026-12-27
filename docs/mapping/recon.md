@@ -6,7 +6,7 @@ Adventures (PC), gathered from the files with `pefile`, `objdump`,
 
 ## tl;dr
 
-- **Target: `orig/LEGOIndy.exe`** - the GOG release's exe as installed (sha1
+- **Target: `res/orig/LEGOIndy.exe`** - the GOG release's exe as installed (sha1
   `2c5352304cb9bb2106e1d622d2a8d81c84dfb3ec`, 7,492,904 B). It is signed by
   LucasFilm and unchanged since.
 - **Toolchain: Visual C++ 2005 SP1 (VC8), static CRT.** Every match in `src/`

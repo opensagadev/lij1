@@ -13,4 +13,4 @@ if not (HERE / "decomp-tools/annotated/func.py").is_file():
 from annotated import func  # noqa: E402
 
 if __name__ == "__main__":
-    func.run("orig/LEGOIndy.exe")
+    func.run("res/orig/LEGOIndy.exe")

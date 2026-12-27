@@ -93,5 +93,4 @@ have no evidence it is the original's, say so: `// Exact, but this spelling is a
 
 ## Spelling
 
-`make fmt` formats `src/` with [.clang-format](../.clang-format). Never write `// clang-format off`; only the
-third-party files in `src/lib/` have it.
+`make fmt` formats `src/` with [.clang-format](../.clang-format). Never write `// clang-format off`.

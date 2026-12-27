@@ -14,7 +14,7 @@ already reproduce, and `tools/mapping/port.py FILE` ports one. The steps below a
    compiles it and compares. Without a body it leaves a TODO with the name. Without `FUNC` it picks a
    small one at random. Runs of one-line getters and setters are written by `tools/decomp.py tiny`.
 4. **Compare.** `make match FUNC=0x...` prints original and recompiled side by side, `!` on the lines
-   that differ; `make match-v` does so for a match too. `tools/func.py why 0x...` gives the score, what
+   that differ; `make diff FUNC=0x...` does so for a match too. `tools/func.py why 0x...` gives the score, what
    to fix first, and the source lines behind each difference. The order of fixes is in
    [matching.md](matching.md#what-to-fix-first); the technique is in
    [the compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md).
@@ -107,7 +107,7 @@ matches only with a banned form stays inexact, and is recorded so. These rules a
   print, in any document: they go stale at once. A new compiler finding goes into the shared notes (`notes/` of
   [decomp-tools](https://github.com/opensagadev/decomp-tools)), under the symptom it explains, with the function it was
   measured on.
-- Never write to `orig/`. Nothing from `orig/`, `build/`, `toolchain/` or `ghidra/`, no game files, third-party
+- Never write to `res/`. Nothing from `res/`, `build/`, `src/lib/` or `ghidra/`, no game files, third-party
   binaries or disassembly, and nothing from leaked or confidential sources in a commit.
 - Generated files in `config/` are written by `make refresh`, never by hand
   ([manifest.md](manifest.md#generated-and-committed)).

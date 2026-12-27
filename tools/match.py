@@ -9,7 +9,7 @@ config/symbols.csv says which address each function in src/**/*.c, *.cpp has. Th
 matching.json calls `different` are left out. Each TU is compiled with the VC8 flag set (cflags() below) under wibo into
 build/, on all cores, and reused until something it was built from changes
 (compile_tu). The function is located in the .obj by its linker name, its bytes
-are compared against orig/LEGOIndy.exe at its address, with the 4
+are compared against res/orig/LEGOIndy.exe at its address, with the 4
 bytes at every relocation masked (the .obj does not know final addresses). What the
 mask hides is then checked for each function whose bytes match
 (tools/reloccheck.py): a wrong global or callee is a DIFF too. That needs the
@@ -26,17 +26,18 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE / d) for d in (".", "mapping", "decomp-tools")]
 if not (HERE / "decomp-tools/vc8/coff.py").is_file():
     sys.exit("tools/decomp-tools is empty or old: run git submodule update --init tools/decomp-tools")
-import progress  # noqa: E402,F401  (puts wibo on PATH)
+import dependencies  # noqa: E402
+import progress  # noqa: E402  (puts wibo on PATH)
 
 ROOT = HERE.parent
-EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOIndy.exe"))
+EXE = Path(os.environ.get("EXE", ROOT / "res/orig/LEGOIndy.exe"))
 SRC = ROOT / "src"
 BUILD = ROOT / "build"
-VC8 = Path(os.environ.get("VC8", ROOT / "toolchain/msvc8"))
-WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / "toolchain/msvc8/PlatformSDK"))
-DXSDK = Path(os.environ.get("DXSDK", ROOT / "toolchain/dxsdk"))
+VC8 = Path(os.environ.get("VC8", ROOT / progress.TOOLCHAIN / "msvc8"))
+WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / progress.TOOLCHAIN / "msvc8/PlatformSDK"))
+DXSDK = Path(os.environ.get("DXSDK", ROOT / progress.TOOLCHAIN / "dxsdk"))
 MODULE = "LEGOINDY"
-VERSION = "gog"  # the build orig/ holds
+VERSION = "gog"  # the build res/orig/ holds
 FUNCTIONS, ENDS = ROOT / "config/functions.tsv", ROOT / "config/manifest.tsv"
 COMPLETE = False  # most functions are not written yet
 LABEL = ""
@@ -49,6 +50,8 @@ CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", "/MT", "/Gd", "/Gy", "/
 # with /GS- (29 alloca/array functions match only that way); libvorbisfile
 # (vorbisfile.c, its own library upstream) and libogg use the game's flags.
 NO_GS = [("lib/libvorbis/lib", {"vorbisfile.c"})]
+LIBRARIES = SRC / "lib"  # what tools/dependencies.py fetches
+dependencies.ready()
 
 
 def vc8_bin(src):
@@ -62,7 +65,8 @@ def cflags(src):
     for d, keep in NO_GS:
         if (SRC / d).resolve() in src.parents and src.name not in keep:
             f = ["/GS-" if x == "/GS" else x for x in f]
-    return f + [f"/IZ:{d}" for d in (SRC, VC8 / "include", DXSDK / "Include", WINSDK6 / "Include")]
+    own = [LIBRARIES / "libogg/include", LIBRARIES / "libvorbis/include"] if LIBRARIES in src.parents else []
+    return f + [f"/IZ:{d}" for d in (*own, SRC, VC8 / "include", DXSDK / "Include", WINSDK6 / "Include")]
 
 
 def open_exe():
