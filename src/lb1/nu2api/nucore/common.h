@@ -4,7 +4,7 @@
 // custom-convention static in the TU. Proven by 25
 // stubs (CC_ParseLayer*, AIScriptCopyString, make_code, ...).
 #include <xmmintrin.h>
-// Basic typedefs after ref/saga/src/nu2api/nucore/common.h (VC8 has no
+// Basic typedefs after saga's src/nu2api/nucore/common.h (VC8 has no
 // stdint.h).
 
 typedef unsigned char u8;

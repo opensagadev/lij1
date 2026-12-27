@@ -66,7 +66,7 @@ struct NuWGrp {
     u8 pad38[0x14];
 };
 
-// ref/saga-pc nu2api/nu3d/nuhspecial.h: the 12-byte special handle.
+// saga-pc's src/nu2api/nu3d/nuhspecial.h: the 12-byte special handle.
 struct NuWSpecial {
     void *scene;           // 0x00
     void *special;         // 0x04

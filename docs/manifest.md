@@ -112,7 +112,7 @@ input changed, read the diff, and commit it on its own.
 | `config/functions.tsv` | Ghidra's stats dump (skipped without the Ghidra project) | `tools/progress.py --functions` |
 | `config/manifest.tsv`, `consts.tsv` | exe, `functions.tsv`, `starts.txt` | `tools/manifest.py generate` |
 | `config/recorded.tsv` | exe, `src/` | `tools/manifest.py generate` |
-| `config/sagapc-names.csv` | the manifest, `ref/saga-pc`, `confirmed.txt`, `rejected.txt`, `src/` | `tools/decomp.py sagapc_match --names` |
+| `config/sagapc-names.csv` | the manifest, saga-pc (`make reference`), `confirmed.txt`, `rejected.txt`, `src/` | `tools/decomp.py sagapc_match --names` |
 | `docs/mapping/linkmap.md` | exe, Ghidra's stats dump | `tools/decomp.py linkmap` |
 | `config/sizes.tsv` | exe, `src/` | `tools/progress.py --refresh` |
 | `config/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries | `tools/decomp.py linkstat` |

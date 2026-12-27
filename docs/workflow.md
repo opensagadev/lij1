@@ -16,7 +16,7 @@ already reproduce, and `tools/mapping/port.py FILE` ports one. The steps below a
 4. **Compare.** `make match FUNC=0x...` prints original and recompiled side by side, `!` on the lines
    that differ; `make match-v` does so for a match too. `tools/func.py why 0x...` gives the score, what
    to fix first, and the source lines behind each difference. The order of fixes is in
-   [the matching skill](../.claude/skills/lij1-decomp/SKILL.md); the technique is in
+   [matching.md](matching.md#what-to-fix-first); the technique is in
    [the compiler notes](https://github.com/opensagadev/decomp-tools/blob/main/notes/README.md).
 5. **Settle.** If it is not exact, leave it in `src/` and write a short `docs/functions/<addr>.md` with
    what you tried and what blocks it.
@@ -56,3 +56,64 @@ There is no third state between exact and not exact. A function that behaves cor
 | Ghidra missed a function | give it a row (`tools/decomp.py symbols --set`); if `make check` says `no manifest entry`, add it to `config/starts.txt`, then `make refresh` | `make check` fails until the manifest has it |
 | a function becomes exact | delete its note; `make proof` records the match | `LINT`, naming the note |
 | matched code outside the counted ranges | add the range to `GAME` in `tools/progress.py`, then `make refresh` | `make progress` prints `NOT COUNTED` |
+
+## Rules for a contribution
+
+Write source that plausibly is the original and compiles to identical code with VC8. No hacks: a function that
+matches only with a banned form stays inexact, and is recorded so. These rules are for people and AI agents.
+
+### Before you start
+
+- Read [source-rules.md](source-rules.md) before you edit `src/`. It owns the source-form rules.
+  [matching.md](matching.md) owns the matching loop, and [README.md](README.md) lists the other pages: open the one
+  your task needs.
+- Merge the current `main` into your branch, and look at the open pull requests, so you do not redo work. Then run
+  `git submodule update --init`: `make proof` and the matching tools need it.
+- Run a full `make match` once per clone. Before that, `make match FUNC=...` cannot check which global or callee you
+  used.
+- Work on a branch and open a pull request, ideally for one file or subsystem. Title it `area: what changed`, for
+  example `gizmo: match the position getters`. CI compiles `src/` and checks every match without the game;
+  [ci-checks.md](ci-checks.md) says what its messages mean.
+
+### Decide or ask
+
+- Decide matching questions yourself by the goal above, and say in the commit what you chose.
+- Ask the owner first for: a new exception in `tools/manifest.py` (`ASM`, `ALLOWED`, `LAYOUT_EXEMPT`) or
+  `config/unchecked.tsv`, a raised ceiling in `config/oddscan-budget.json`, a rewrite of someone else's branch, or
+  deleting files that you did not create.
+
+### Names and types
+
+- A name comes from evidence: saga-pc's byte match, a string, RTTI. Never invent a plausible one. A name the bytes
+  contradict is wrong, whatever its source: leave the function out and write down why in `docs/functions/<addr>.md`.
+- saga-pc being "exact" means it matches *its* game. Compare LIJ1's disassembly with the body before you trust it.
+- Declare only the struct fields you have evidence for. After a change to a shared header, run a full `make match`.
+
+### Before every commit
+
+- `make proof` must pass for a change to source, `config/` or the tools. For a change to `src/`, `make check-source`
+  must pass too: CI runs it. Commit `config/symbols.csv`, `matching.json`, the README numbers and `docs/badges/` as
+  `make proof` writes them.
+- Never lose a matched function silently, and never report a check as passed that you did not run.
+- Commit through the hooks, never with `--no-verify`.
+- A function that matches now must not keep a note that says it is stuck: delete the note, or keep what still holds
+  and add `- [confirmed] matched: <what did it>`.
+
+### Keep the repository small
+
+- No tool or script for a one-off job: keep those outside the repository.
+- No test files, harnesses or CI steps: `make match` and `make check` are the tests.
+- No new documentation page, except a `docs/functions/<addr>.md` note. No session log, date, or count a command can
+  print, in any document: they go stale at once. A new compiler finding goes into the shared notes (`notes/` of
+  [decomp-tools](https://github.com/opensagadev/decomp-tools)), under the symptom it explains, with the function it was
+  measured on.
+- Never write to `orig/`. Nothing from `orig/`, `build/`, `toolchain/` or `ghidra/`, no game files, third-party
+  binaries or disassembly, and nothing from leaked or confidential sources in a commit.
+- Generated files in `config/` are written by `make refresh`, never by hand
+  ([manifest.md](manifest.md#generated-and-committed)).
+- Do not reformat or rename outside your task. Delete what your change makes dead.
+
+### Commits
+
+An AI agent ends every commit message with one co-author trailer that names its model, for example
+`Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`. The human stays the commit author.

@@ -1,15 +1,16 @@
 # Documentation
 
-[CONTRIBUTING.md](../CONTRIBUTING.md) is the entry point; AI agents also follow
-[AGENTS.md](../AGENTS.md) and, for matching,
-[the matching skill](../.claude/skills/lij1-decomp/SKILL.md). [source-rules.md](source-rules.md) owns the
-rules for how source is written.
+Read the [rules for a contribution](workflow.md#rules-for-a-contribution) first, and
+[source-rules.md](source-rules.md), which owns the rules for how source is written, before you edit `src/`.
 
 ## Getting started
 
 - [setup.md](setup.md): system packages, the executable you supply, the pinned toolchain and its flags,
   the Ghidra project, and the repository layout.
-- [workflow.md](workflow.md): the steps for one function, and proving a change with `make proof`.
+- [workflow.md](workflow.md): the steps for one function, proving a change with `make proof`, and the rules for a
+  contribution.
+- [matching.md](matching.md): how to make a function match: the loop, what to fix first, and what to try when it is
+  almost there.
 - [ci-checks.md](ci-checks.md): what CI enforces, the message each check prints and what to do about it.
 - [tools.md](tools.md): the tools, what each does and when to use it.
 - [manifest.md](manifest.md): how matches are checked without the game, what the README numbers count,
@@ -33,5 +34,4 @@ not.
 `functions/<addr>.md` is a note on one function that is stuck or was hard: what was tried, and what
 blocks it. `make brief` prints it.
 
-[DEPENDENCIES.md](../DEPENDENCIES.md) describes the bundled Ogg/Vorbis sources, and
-[credits.md](credits.md) the projects and sources LIJ1 leans on.
+[credits.md](credits.md) lists the projects and sources LIJ1 leans on.

@@ -688,7 +688,7 @@ Unklb1x005c3d40Vec4 &Unklb1x005c3d40Vec4::operator=(const Unklb1x005c3d40Vec4 &v
     return *this;
 }
 
-// The NUVEC4 of ref/saga-pc's nuvec4.h, which has the operators.
+// The NUVEC4 of saga-pc's nuvec4.h, which has the operators.
 struct Unk0064f750Vec4 {
     f32 x, y, z, w;
 

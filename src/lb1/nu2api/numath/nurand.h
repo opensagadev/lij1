@@ -1,5 +1,5 @@
 #pragma once
-// After ref/saga/src/nu2api/numath/nurand.h.
+// After saga's src/nu2api/numath/nurand.h.
 
 #include "lb1/nu2api/nucore/common.h"
 

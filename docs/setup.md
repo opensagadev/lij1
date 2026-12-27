@@ -5,8 +5,8 @@ ignored directories (`toolchain/`, `ghidra/`, `build/`).
 
 ## The original executable
 
-You supply it: `LEGOIndy.exe` from the GOG release. Copy it to `orig/`; nothing else from the install is
-needed. Other releases have a different file and do not pass `make verify`.
+You supply it: `LEGOIndy.exe` from the GOG release. Copy it to `orig/` ([size and hash](../orig/README.md)); nothing
+else from the install is needed. Other releases have a different file and do not pass `make verify`.
 
 `make verify` compares it with `orig/checksum.sha1`, the only definition of "the binary". No tool
 writes to `orig/`.
@@ -51,7 +51,7 @@ exports: set those too when you moved it.
 ### Flags
 
 `CFLAGS` in `tools/match.py` is the one place: `/O2 /Oy /GS /EHsc /MT /Gd /Gy /Z7`. C files have no
-`/EHsc`, and most of libvorbis is built with `/GS-` ([DEPENDENCIES.md](../DEPENDENCIES.md)). Do not use
+`/EHsc`, and most of libvorbis is built with `/GS-` ([below](#ogg-and-vorbis)). Do not use
 `/Zi`: it needs a helper process wibo cannot run.
 
 ## Shared tools
@@ -62,13 +62,29 @@ the pin here.
 
 ## Reference source
 
-`ref/saga-pc` (TCS for PC) and `ref/saga` (TCS for Android) are submodules, both GPL-3.0, pinned to a
-commit. `make hooks` keeps them in step on every pull. `tools/decomp.py saga NAME|0xADDR` prints a
-body, and `make new` inserts it. Copy, never include: our version has to follow LIJ1's layouts.
+`make reference` fetches the newest [saga-pc](https://github.com/opensagadev/saga-pc) (TCS for PC) and
+[saga](https://github.com/opensagadev/saga) (TCS for Android), both GPL-3.0, into `build/reference/`. Run it again to
+update them. Set `SAGA_PC` or `SAGA` to use a checkout you already have. `tools/decomp.py saga NAME|0xADDR` prints a
+body, and `make new` inserts it; without them, both only know LIJ1. Copy, never include: our version has to
+follow LIJ1's layouts.
 
-`fatal: gitfile does not point to a valid repository: ref/...` after a pull means a submodule was set
-up halfway. For `ref/saga-pc`: `rm ref/saga-pc/.git && rm -r .git/modules/ref/saga-pc && git submodule
-update --init`.
+## Ogg and Vorbis
+
+The game links the Xiph Ogg and Vorbis libraries statically, so their code is part of what LIJ1 has to
+match. Their sources are in the tree, unlike the compiler and the SDK.
+
+| folder | release | archive sha256 |
+|---|---|---|
+| `src/lib/libogg/` | [libogg 1.1.3](https://downloads.xiph.org/releases/ogg/libogg-1.1.3.tar.gz) | `bae29e79fbc50bbedf1235852094b71c8c910a1ef0cd42fe4163b7b545630b65` |
+| `src/lib/libvorbis/` | [libvorbis 1.2.0](https://downloads.xiph.org/releases/vorbis/libvorbis-1.2.0.tar.gz) | `6eb7040048e35448fe224fa3fd993eb4e49a905c57893886082f1674d43b0e73` |
+
+Only the files the game needs are kept. They are the released files but for include paths and a header
+that says so, and they are exempt from `make fmt`. The exe names
+its version itself: `Xiph.Org libVorbis I 20070622` is 1.2.0. The licenses are in each folder's `COPYING`.
+
+The libvorbis core is compiled with `/GS-`; `vorbisfile.c` and libogg use the game's flags
+(`NO_GS` in `tools/match.py`). `lib/os.h` holds the one piece of inline assembly the checks allow,
+pinned by hash in `tools/manifest.py`.
 
 ## Editor
 
@@ -101,5 +117,4 @@ Never open the GUI while one of the other targets runs: headless Ghidra holds th
 | `tools/` | [the tools](tools.md) |
 | `docs/` | [the documentation](README.md) |
 | `orig/` | your copy of the executable (ignored) |
-| `ref/` | saga and saga-pc, for reference |
 | `toolchain/`, `ghidra/`, `build/` | fetched or generated, ignored. `rm -r build` is always safe |

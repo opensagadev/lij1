@@ -100,11 +100,21 @@ refresh:
 	tools/progress.py --readme
 	@git status --short -- config docs README.md
 
-# once per clone: pre-commit hook (format + match check) and submodules that
-# follow pull/checkout (ref/saga and ref/saga-pc stay on their pinned commits)
+# once per clone: pre-commit hook (format + match check) and a submodule that
+# follows pull/checkout
 hooks:
 	git config core.hooksPath tools/hooks
 	git config submodule.recurse true
+
+# saga-pc and saga, to port from: fetches their newest source, again on every run
+reference:
+	@for name in saga-pc saga; do \
+	   dir=build/reference/$$name; \
+	   [ -d $$dir/.git ] || git init -q $$dir || exit 1; \
+	   git -C $$dir fetch -q --depth 1 https://github.com/opensagadev/$$name HEAD && \
+	   git -C $$dir checkout -q --detach FETCH_HEAD && \
+	   echo "$$dir: $$(git -C $$dir log -1 --format='%h %s')" || exit 1; \
+	 done
 
 # once per clone: the hooks, the compiler and the SDK
 setup: hooks vc8
@@ -116,4 +126,4 @@ GAME_EXE    := LEGOIndy.exe
 GAME_VERIFY := verify
 -include tools/decomp-tools/annotated/ghidra/ghidra.mk
 
-.PHONY: all verify proof check progress todo refresh hooks new next brief match match-v fmt fmt-check check-source vc8 setup
+.PHONY: all verify proof check progress todo refresh hooks new next brief match match-v fmt fmt-check check-source vc8 setup reference

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One call per step of matching a function: tools/func.py STEP ARGUMENTS..., from any directory.
 
-The steps are in tools/decomp-tools/annotated/func.py; --help lists them. How to work with them: .claude/skills/lij1-decomp/SKILL.md.
+The steps are in tools/decomp-tools/annotated/func.py; --help lists them. How to work with them: docs/matching.md.
 """
 import sys
 from pathlib import Path

@@ -16,7 +16,7 @@ struct AILOCATOR_s;
 struct AILOCATORSET_s;
 struct AILOCALMESSAGE_s;
 
-// APIOBJECT_s in ref/saga/src/legoapi/items/base/apiobject.h: a GameObject_s*
+// APIOBJECT_s in saga's src/legoapi/items/base/apiobject.h: a GameObject_s*
 // first, position at +0x5c.
 struct AISCRIPTPROCESS_s;
 

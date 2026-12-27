@@ -1,6 +1,6 @@
 // nu2api/nu3d/nuhspecial.h: the 12-byte special handle alone, for headers
 // that embed one without needing the scene layouts (nuspecial.h has those).
-// After ref/saga/src/nu2api/nu3d/nuhspecial.h.
+// After saga's src/nu2api/nu3d/nuhspecial.h.
 
 #pragma once
 

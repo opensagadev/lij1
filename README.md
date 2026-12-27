@@ -24,11 +24,44 @@ into the exact bytes of the retail executable. Much of the engine code is adapte
 [saga-pc](https://github.com/opensagadev/saga-pc), the decompilation of *LEGO Star Wars: The
 Complete Saga*, which shares its engine and compiler.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and the workflow, and
-[docs/README.md](docs/README.md) for the documentation and the tools.
-
 The goal is 100% matched code. There is no playable build yet: `src/` compiles function by function
 and is compared with the original, and does not link into a game.
+
+## Quick start
+
+You need Linux (or WSL) and your own copy of the game.
+
+```sh
+git clone --recurse-submodules https://github.com/opensagadev/lij1
+cd lij1
+nix develop                      # pinned tools; or by hand, see docs/setup.md
+make setup                       # once per clone: the git hooks, the compiler and DirectX SDK
+make reference                   # saga-pc and saga, to port from
+cp /path/to/LEGOIndy.exe orig/   # your copy, from the GOG release (orig/README.md)
+make verify                      # checks it is the right build
+make match                       # compare everything: should end with 0 differ
+```
+
+Then, for one function:
+
+```sh
+make next                        # the functions most ready to match, and why
+make brief FUNC=0x0044bf40       # everything known about one
+make new FUNC=0x0044bf40         # put it in its file, with saga-pc's body if there is one
+make match FUNC=0x0044bf40       # until it says matched
+make proof                       # format, match, check, README numbers: one verdict
+```
+
+The details are in [setup](docs/setup.md) and [the workflow](docs/workflow.md).
+
+## Contributing
+
+Read the [rules for a contribution](docs/workflow.md#rules-for-a-contribution) and the
+[source rules](docs/source-rules.md) before your first change. They also apply to AI agents.
+All other pages are listed in [docs/README.md](docs/README.md).
+
+A function that is close but not exact is welcome too: `make proof` records it as such in
+`matching.json`, and someone can finish it.
 
 ## Credits
 
@@ -44,4 +77,4 @@ distribute the original game or its assets, which remain the property of their r
 is not affiliated with or endorsed by TT Games, Lucasfilm, or the LEGO Group.
 
 The game has the open-source Ogg/Vorbis audio decoder built into it. Those sources are in `src/lib/`,
-under their own license; see [dependency provenance](DEPENDENCIES.md).
+under their own license; see [where they come from](docs/setup.md#ogg-and-vorbis).

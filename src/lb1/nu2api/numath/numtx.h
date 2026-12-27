@@ -1,5 +1,5 @@
 #pragma once
-// Layout from ref/saga/src/nu2api/numath/numtx.h.
+// Layout from saga's src/nu2api/numath/numtx.h.
 
 #include "lb1/nu2api/numath/nuvec.h"
 

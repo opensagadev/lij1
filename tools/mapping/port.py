@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Port one saga-pc source file: every function in it that compiles to our original's bytes.
 
-    tools/mapping/port.py src/nu2api/numath_includes.cpp        the path below ref/saga-pc
+    tools/mapping/port.py src/nu2api/numath_includes.cpp        the path in saga-pc (make reference)
     tools/mapping/port.py --replace src/nu2api/PCInput.cpp      when src/ has the file already
     tools/mapping/port.py --list                                what each file would give
 

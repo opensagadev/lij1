@@ -1,6 +1,6 @@
 // nu2api/nu3d/nuspecial.h: the special handle (scene, legacy special, display
 // special) that the NuSpecial* API works on. Names and layouts follow
-// ref/saga/src/nu2api/nu3d/nuhspecial.h, nuspecial.h and nugscn.h; only
+// saga's src/nu2api/nu3d/nuhspecial.h, nuspecial.h and nugscn.h; only
 // evidenced fields declared.
 
 #pragma once

@@ -8,10 +8,8 @@ updates:
     groups:
       actions:
         patterns: ["*"]
-  # decomp-tools: .gitmodules names its branch latest, the newest tag. ref/ stays on its pinned commits.
+  # decomp-tools: .gitmodules names its branch latest, the newest tag.
   - package-ecosystem: gitsubmodule
     directory: /
     schedule:
       interval: daily
-    allow:
-      - dependency-name: tools/decomp-tools

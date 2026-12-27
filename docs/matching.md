@@ -1,18 +1,12 @@
----
-name: lij1-decomp
-description: "How to make a LIJ1 function match retail: pick a function, port or write it, find why its code differs, fix the source, prove it, record it. Use it for any matching work in this repository: a function that is not exact, a batch of functions, 'continue matching', the todo list, reading a func.py why, fingerprint or c2trace result, a make proof or make check failure, or briefing a matching worker."
----
-
 # Matching a LIJ1 function
 
 The goal is source that plausibly is the original and that VC8 compiles to identical code. An honest
 "not exact, and here is why" is a good result.
 
-[AGENTS.md](../../../AGENTS.md) (commits, proof, clutter) and
-[docs/source-rules.md](../../../docs/source-rules.md) (names, files, allowed and banned source) apply
-throughout. Read both first if they are not in your context. Run every command from the repository root.
+The [rules for a contribution](workflow.md#rules-for-a-contribution) and [source-rules.md](source-rules.md) (names,
+files, allowed and banned source) apply throughout. Run every command from the repository root.
 
-Matching needs `orig/LEGOIndy.exe` and the toolchain ([setup](../../../docs/setup.md)). If one is missing
+Matching needs `orig/LEGOIndy.exe` and the toolchain ([setup](setup.md)). If one is missing
 and you cannot supply it, say so and stop. Do not write "should match" changes that nobody measured.
 
 Time goes into turns: every look at one thing is a round trip that sends your whole context again. So: one
@@ -22,20 +16,21 @@ command per step, everything independent in one response, and long output cut wi
 
 ```
 make match                 # builds every object; without it call targets go unchecked
-tools/decomp.py twinmap           # pairs every open function with its saga-pc twin (needs ref/saga-pc)
+make reference             # fetches saga-pc and saga into build/reference/
+tools/decomp.py twinmap           # pairs every open function with its saga-pc twin
 tools/decomp.py siblings          # pairs every inexact function with our own most similar matched function
 ```
 
 The results are in `build/`, never committed. Run `tools/decomp.py siblings` again after a
-pull, `twinmap` when the `ref/saga-pc` pin moves.
+pull, `twinmap` after `make reference`.
 
-In a git worktree the exe, the toolchain and the submodules are missing. Run
-`git submodule update --init tools/decomp-tools` there too.
-`tools/func.py` finds the main checkout's by itself; for the other tools:
+In a git worktree the exe, the toolchain and the submodule are missing. Run
+`git submodule update --init` there too.
+`tools/func.py` finds the main checkout's exe and toolchain by itself; for the other tools:
 
 ```
 main=/path/to/the/main/checkout
-export EXE=$main/orig/LEGOIndy.exe LIJ1_TOOLCHAIN=$main/toolchain SAGA_PC=$main/ref/saga-pc
+export EXE=$main/orig/LEGOIndy.exe LIJ1_TOOLCHAIN=$main/toolchain
 nix develop
 ```
 
@@ -148,7 +143,7 @@ is in another file:
    [decomp-tools](https://github.com/opensagadev/decomp-tools), with an address that proves it. Open a pull
    request there.
 
-## Several agents at once
+## Several AI agents at once
 
 - One owner per source file: two agents in one file undo each other. A worktree for each.
 - Small functions in batches of up to eight; one agent per function above about 800 B. A fresh agent is

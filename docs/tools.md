@@ -67,6 +67,8 @@ this repository names and compiles its functions and where its files are. `func.
 
 ## What an address is
 
+The first three need `make reference`.
+
 - `sagapc_match`: finds functions saga-pc already has, byte for byte; `--names` writes
   `config/sagapc-names.csv`. *exe*
 - `twinmap`: pairs every open function with the most similar one in saga-pc. *exe*
