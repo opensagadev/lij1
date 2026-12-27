@@ -20,7 +20,7 @@ Inputs (all tracked, so this works on a fresh clone, without the exe):
   config/functions.tsv      every function ghidra found in game code (GAME)
   config/sizes.tsv          sizes of written functions where ghidra has none
                             or not the real one
-  config/manifest.tsv       the least length each function can have
+  config/retail-hashes.csv  the least length each function can have
   config/symbols.csv        the address of every function and variable in src/
   matching.json             which functions are written but not exact, and
                             how close they are (tools/decomp.py results)
@@ -62,7 +62,7 @@ FUNCS = ROOT / "config/functions.tsv"
 LINKMAP = ROOT / "docs/mapping/linkmap.md"
 EXE = Path(os.environ.get("EXE", ROOT / "res/orig/LEGOIndy.exe"))
 SIZES = ROOT / "config/sizes.tsv"
-MANIFEST = ROOT / "config/manifest.tsv"
+MANIFEST = ROOT / "config/retail-hashes.csv"
 SYMBOL_FILE = ROOT / "config/symbols.csv"
 LIBRARY = frozenset()  # all library code in GAME has a name from Ghidra
 

@@ -4,6 +4,9 @@
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/legogame/game_types.h"
 #include "lb1/legogame/worldinfo_unk.h"
+#include <string.h>
+#include "lb1/legogame/leveldata_unk.h"
+#include "lb1/nu2api/numath/nutrig_unk.h"
 
 struct V3 {
     int x, y, z;
@@ -27,6 +30,7 @@ struct Unk_LastAData {
 };
 
 extern f32 g_unk_00acc8c8;
+
 extern f32 g_unk_00acc8cc;
 
 void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
@@ -111,6 +115,7 @@ struct Unk4a6580Arcade {
     u32 f4;
     u32 f8;
 };
+
 struct Unk4a6580Coll;
 
 struct SCENESPECIALPROGRESS {
@@ -129,9 +134,13 @@ int NuSpecialGetFirst(nugscn_s *scene, nuhspecial_s *special, int flags);
 void NuSpecialGetNext(nuhspecial_s *special);
 
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
+
 extern nuhspecial_s g_unk009c33b8[];
+
 extern f32 g_unk009c3310;
+
 extern f32 g_unk009c3318;
+
 extern f32 FRAMETIME;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -139,6 +148,99 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 i32 GetMenuID();
 
 i32 NuSpecialExistsFn(nuhspecial_s *special);
+
+extern i32 Text_Language;
+
+extern Unk4a64e0Entry g_unk009c30f8[];
+
+extern i32 g_unk009c3d08;
+
+extern i16 g_unk00aadf90[];
+
+// from lb1 legogame/credits_unk.cpp
+static i32 Unk_AddCreditEntry(i32 id, u8 flag) {
+    i32 count;
+    i32 i;
+    if (id == -1) {
+    full:
+        return 0;
+    }
+    count = g_unk009c3d08;
+    if (count >= 0x30) {
+        goto full;
+    }
+    if (count < 2) {
+        g_unk00aadf90[count] = (i16)id;
+    }
+    for (i = 0; i < count; i++) {
+        if (g_unk009c30f8[i].id == id) {
+            return 0;
+        }
+    }
+    g_unk009c30f8[count].id = (i16)id;
+    g_unk009c30f8[count].b2 = 1;
+    g_unk009c30f8[count].b3 = flag;
+    count++;
+    g_unk009c3d08 = count;
+    g_unk009c30f8[count].id = -1;
+    return 1;
+}
+
+i32 Unk_InlineUser_004a7e90(i32 id, u8 flag) {
+    return Unk_AddCreditEntry(id, flag);
+}
+
+static void Titles_GetName(char *name, char *name2) {
+    switch (Text_Language) {
+        case 5:
+            NuStrCpy(name, "titles_french");
+            if (name2 != 0) {
+                NuStrCpy(name2, "titles2_french");
+            }
+            break;
+        case 4:
+            NuStrCpy(name, "titles_german");
+            if (name2 != 0) {
+                NuStrCpy(name2, "titles2_german");
+            }
+            break;
+        case 7:
+            NuStrCpy(name, "titles_italian");
+            if (name2 != 0) {
+                NuStrCpy(name2, "titles2_italian");
+            }
+            break;
+        case 6:
+            NuStrCpy(name, "titles_spanish");
+            if (name2 != 0) {
+                NuStrCpy(name2, "titles2_spanish");
+            }
+            break;
+        case 10:
+            NuStrCpy(name, "titles_danish");
+            if (name2 != 0) {
+                NuStrCpy(name2, "titles2_danish");
+            }
+            break;
+        default:
+            if (Text_Language == 3) {
+                NuStrCpy(name, "titles_us");
+                if (name2 != 0) {
+                    NuStrCpy(name2, "titles2_us");
+                }
+            } else {
+                NuStrCpy(name, "titles_uk");
+                if (name2 != 0) {
+                    NuStrCpy(name2, "titles2_uk");
+                }
+            }
+            break;
+    }
+}
+
+void Unk_InlineUser_004a87a0(char *name, char *name2) {
+    Titles_GetName(name, name2);
+}
 
 void Titles_Update(WORLDINFO_s *world) {
     if (NuSpecialExistsFn(&g_unk009c33b8[0]) != 0) {
@@ -159,8 +261,6 @@ struct UnkBitWorld {
     u8 pad0[0x2e7c];
     u32 bits[4]; // 0x2e7c
 };
-
-#include <string.h>
 
 struct Unklb1x_4a7_630Progress {
     u8 pad0[0x2dbc];
@@ -191,6 +291,7 @@ struct LEVEL_PROGRESS {
 #define WORLD_PROGRESS(world) (*(LEVEL_PROGRESS **)((u8 *)(world) + 0x134))
 
 struct LEVELDATA_s;
+
 struct GAMEANIMSYS_s;
 
 // from lb1 legogame/credits_unk.cpp
@@ -271,6 +372,7 @@ struct Unk4a8340Entry {
     i16 s94;
     char pad96[0xbc - 0x96];
 };
+
 struct Unklb1x_4a8_4c0Model;
 
 struct Unklb1x_4a8_4c0Mp4 {
@@ -314,8 +416,6 @@ struct Unk4a9310CharSys {
     Unk4a9310CharEntry *entries; // 0x18
     i16 *remap;                  // 0x1c
 };
-
-#include <string.h>
 
 struct SPROG_ENTRY {
     u32 frame : 11;
@@ -643,9 +743,11 @@ struct Unk00ad4a74 {
 };
 
 #define LEV(p) ((Unklb1x_4a8_340Level *)(p))
+
 #define AREA_HAS(bits) (g_unk00935f14 != -1 && (g_unklb1x00aca554_ad[g_unk00935f14].flags & (bits)) != 0)
 
 #undef AREA_HAS
+
 #undef LEV
 
 typedef struct WORLDINFO_s WORLDINFO;
@@ -654,12 +756,422 @@ struct MINIKIT {
     nugscn_s *gscn; // 0x00
     u8 pad4[0x18 - 4];
 };
+
 struct nugscn_s;
 
 #define WF(off, T) (*(T *)((char *)world + (off)))
+
 #define LEVF(off, T) (*(T *)((char *)world->current_level + (off)))
+
 #define AREAF(off, T) (*(T *)((char *)world->area + (off)))
 
 #undef WF
+
 #undef LEVF
+
 #undef AREAF
+
+typedef struct nufpar_s NUFPAR;
+
+i32 NuFParGetInt(NUFPAR *parser);
+
+f32 NuFParGetFloat(NUFPAR *parser);
+
+extern LEVELDATA *levelconfig_ldata;
+
+void LC_BL_max_tightropes(NUFPAR *parser) {
+    levelconfig_ldata->max_tightropes = NuFParGetInt(parser);
+}
+
+void LC_BL_max_signals(NUFPAR *parser) {
+    levelconfig_ldata->max_signals = NuFParGetInt(parser);
+}
+
+void LC_BL_max_levers(NUFPAR *parser) {
+    levelconfig_ldata->max_levers = NuFParGetInt(parser);
+}
+
+void LC_BL_max_technos(NUFPAR *parser) {
+    levelconfig_ldata->max_technos = NuFParGetInt(parser);
+}
+
+void LC_BL_max_zipups(NUFPAR *parser) {
+    levelconfig_ldata->max_zipups = NuFParGetInt(parser);
+}
+
+void LC_BL_max_grapples(NUFPAR *parser) {
+    levelconfig_ldata->max_grapples = NuFParGetInt(parser);
+}
+
+void LC_BL_max_obstacles(NUFPAR *parser) {
+    levelconfig_ldata->max_obstacles = NuFParGetInt(parser);
+}
+
+void LC_BL_max_obstacle_objects(NUFPAR *parser) {
+    levelconfig_ldata->max_obstacle_objects = NuFParGetInt(parser);
+}
+
+void LC_BL_maxdig(NUFPAR *parser) {
+    levelconfig_ldata->maxdig = NuFParGetInt(parser);
+}
+
+void LC_BL_maxdig_objects(NUFPAR *parser) {
+    levelconfig_ldata->maxdig_objects = NuFParGetInt(parser);
+}
+
+void LC_BL_max_turrets(NUFPAR *parser) {
+    levelconfig_ldata->max_turrets = NuFParGetInt(parser);
+}
+
+void LC_BL_max_buildits(NUFPAR *parser) {
+    levelconfig_ldata->max_buildits = NuFParGetInt(parser);
+}
+
+void LC_BL_max_buildit_objects(NUFPAR *parser) {
+    levelconfig_ldata->max_buildit_objects = NuFParGetInt(parser);
+}
+
+void LC_BL_max_spinneranim_objs(NUFPAR *parser) {
+    levelconfig_ldata->max_spinneranim_objs = NuFParGetInt(parser);
+}
+
+void LC_BL_max_climb_objects(NUFPAR *parser) {
+    levelconfig_ldata->max_climb_objects = NuFParGetInt(parser);
+}
+
+void LC_BL_max_shards(NUFPAR *parser) {
+    levelconfig_ldata->max_shards = NuFParGetInt(parser);
+}
+
+void LC_BL_max_minicuts(NUFPAR *parser) {
+    levelconfig_ldata->max_minicuts = NuFParGetInt(parser);
+}
+
+// keyword "max_minicut_stages"
+void LC_BL_max_minicutParts(NUFPAR *parser) {
+    levelconfig_ldata->max_minicutParts = NuFParGetInt(parser);
+}
+
+void LC_BL_max_attractos(NUFPAR *parser) {
+    levelconfig_ldata->max_attractos = NuFParGetInt(parser);
+}
+
+void LC_BL_max_whippers(NUFPAR *parser) {
+    levelconfig_ldata->max_whippers = NuFParGetInt(parser);
+}
+
+void LC_BL_max_timers(NUFPAR *parser) {
+    levelconfig_ldata->max_timers = NuFParGetInt(parser);
+}
+
+void LC_BL_max_ledges(NUFPAR *parser) {
+    levelconfig_ldata->max_ledges = NuFParGetInt(parser);
+}
+
+void LC_BL_max_securitydoors(NUFPAR *parser) {
+    levelconfig_ldata->max_securitydoors = NuFParGetInt(parser);
+}
+
+void LC_BL_max_tubes(NUFPAR *parser) {
+    levelconfig_ldata->max_tubes = NuFParGetInt(parser);
+}
+
+void LC_BL_max_pickups(NUFPAR *parser) {
+    levelconfig_ldata->max_pickups = NuFParGetInt(parser);
+}
+
+void LC_BL_max_gameantinodes(NUFPAR *parser) {
+    levelconfig_ldata->max_gameantinodes = NuFParGetInt(parser);
+}
+
+void LC_BL_max_gizpanels(NUFPAR *parser) {
+    levelconfig_ldata->max_gizpanels = NuFParGetInt(parser);
+}
+
+void LC_BL_max_force(NUFPAR *parser) {
+    levelconfig_ldata->max_force = NuFParGetInt(parser);
+}
+
+void LC_BL_max_force_objects(NUFPAR *parser) {
+    levelconfig_ldata->max_force_objects = NuFParGetInt(parser);
+}
+
+void LC_BL_max_bombgen_objects(NUFPAR *parser) {
+    levelconfig_ldata->max_bombgen_objects = NuFParGetInt(parser);
+}
+
+void LC_BL_max_bombgens(NUFPAR *parser) {
+    levelconfig_ldata->max_bombgens = NuFParGetInt(parser);
+}
+
+void LC_BL_max_gizspecials(NUFPAR *parser) {
+    levelconfig_ldata->max_gizspecials = NuFParGetInt(parser);
+}
+
+void LC_BL_max_doors(NUFPAR *parser) {
+    levelconfig_ldata->max_doors = NuFParGetInt(parser);
+}
+
+void LC_BL_max_teleports(NUFPAR *parser) {
+    levelconfig_ldata->max_teleports = NuFParGetInt(parser);
+}
+
+void LC_BL_max_puzzles(NUFPAR *parser) {
+    levelconfig_ldata->max_puzzles = NuFParGetInt(parser);
+}
+
+void LC_BL_max_gizrandoms(NUFPAR *parser) {
+    levelconfig_ldata->max_gizrandoms = NuFParGetInt(parser);
+}
+
+void LC_BL_max_torpmachines(NUFPAR *parser) {
+    levelconfig_ldata->max_torpmachines = NuFParGetInt(parser);
+}
+
+void LC_BL_max_plugs(NUFPAR *parser) {
+    levelconfig_ldata->max_plugs = NuFParGetInt(parser);
+}
+
+void LC_BL_max_railcreatures(NUFPAR *parser) {
+    levelconfig_ldata->max_railcreatures = NuFParGetInt(parser);
+}
+
+void LC_BL_max_flocks(NUFPAR *parser) {
+    levelconfig_ldata->max_flocks = NuFParGetInt(parser);
+}
+
+void LC_BL_max_flock_creatures(NUFPAR *parser) {
+    levelconfig_ldata->max_flock_creatures = NuFParGetInt(parser);
+}
+
+void LC_BL_max_flock_antinodes(NUFPAR *parser) {
+    levelconfig_ldata->max_flock_antinodes = NuFParGetInt(parser);
+}
+
+void LC_BL_max_dynamic_flocks(NUFPAR *parser) {
+    levelconfig_ldata->max_dynamic_flocks = NuFParGetInt(parser);
+}
+
+void LC_BL_max_dynamic_flock_creatures(NUFPAR *parser) {
+    levelconfig_ldata->max_dynamic_flock_creatures = NuFParGetInt(parser);
+}
+
+void LC_BL_max_dynamic_flock_antinodes(NUFPAR *parser) {
+    levelconfig_ldata->max_dynamic_flock_antinodes = NuFParGetInt(parser);
+}
+
+// keyword "windspeed"
+void LC_BL_wind_speed(NUFPAR *parser) {
+    levelconfig_ldata->wind_speed = NuFParGetFloat(parser);
+}
+
+// keyword "windsize"
+void LC_BL_wind_size(NUFPAR *parser) {
+    levelconfig_ldata->wind_size = NuFParGetFloat(parser);
+}
+
+void LC_BL_max_spinners(NUFPAR *parser) {
+    levelconfig_ldata->max_spinners = NuFParGetInt(parser);
+    if (levelconfig_ldata->max_spinners > 0x20) {
+        levelconfig_ldata->max_spinners = 0x20;
+    }
+}
+
+void LC_BL_max_pushblocks(NUFPAR *parser) {
+    levelconfig_ldata->max_pushblocks = NuFParGetInt(parser);
+    if (levelconfig_ldata->max_pushblocks > 16) {
+        levelconfig_ldata->max_pushblocks = 16;
+    }
+}
+
+void LC_BL_max_pushblock_endpos(NUFPAR *parser) {
+    levelconfig_ldata->max_pushblock_endpos = NuFParGetInt(parser);
+    if (levelconfig_ldata->max_pushblock_endpos > 0x40) {
+        levelconfig_ldata->max_pushblock_endpos = 0x40;
+    }
+}
+
+// Shares the field with max_dynamic_flock_antinodes in the shipped code.
+void LC_BL_flock_extras(NUFPAR *parser) {
+    levelconfig_ldata->max_dynamic_flock_antinodes = NuFParGetInt(parser);
+}
+
+void LC_BL_max_gizmoblowuptypes(NUFPAR *parser) {
+    levelconfig_ldata->max_gizmoblowuptypes = NuFParGetInt(parser);
+    if (levelconfig_ldata->max_gizmoblowuptypes > 0xff) {
+        levelconfig_ldata->max_gizmoblowuptypes = 0xff;
+    }
+}
+
+void LC_BL_max_gizmoblowups(NUFPAR *parser) {
+    levelconfig_ldata->max_gizmoblowups = NuFParGetInt(parser);
+    if (levelconfig_ldata->max_gizmoblowups > 0x200) {
+        levelconfig_ldata->max_gizmoblowups = 0x200;
+    }
+}
+
+extern i32 g_a90cb8;
+
+i32 NuStrCpy(char *dst, const char *src);
+
+void NuStrCat(char *str, const char *ext);
+
+char *Text_GetLanguagePath(i32 language);
+
+// from lb1 legogame/credits_unk.cpp
+static void DemoLevelPath(char *dst) {
+    i32 flag = 0;
+    if (g_a90cb8 == flag) {
+        flag = 1;
+    }
+    NuStrCpy(dst, "demo_");
+    if (flag) {
+        if (Text_Language == 5) {
+            NuStrCat(dst, "usfrench");
+        } else if (Text_Language == 6) {
+            NuStrCat(dst, "usspanish");
+        } else {
+            NuStrCat(dst, "us");
+        }
+    } else {
+        NuStrCat(dst, Text_GetLanguagePath(Text_Language));
+    }
+}
+
+void Unk_InlineUser_004ac8e0(char *dst) {
+    DemoLevelPath(dst);
+}
+
+#define WORLD_PROGRESS(world) (*(LEVEL_PROGRESS **)((u8 *)(world) + 0x134))
+
+#define GSCN(world) ((Unk4abd70Gscn *)(world)->scn140)
+
+void Credits_GetInfo(f32 *duration, i32 *flag, f32 *alpha);
+
+void Credits_Update_Game(void) {
+    i32 flag;
+
+    Credits_GetInfo(0, &flag, 0);
+    g_unk_00acc8cc = (flag == 0) ? 1.0f : 0.0f;
+    g_unk_00acc8c8 = SeekLinearF(g_unk_00acc8c8, g_unk_00acc8cc, FRAMETIME * 2.0f);
+}
+
+extern i32 GAMEDEMO;
+
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
+
+extern i32 g_unk00acc924;
+
+numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+
+void FUN_004acf90(void) {
+    f32 ft = FRAMETIME;
+    g_unk_00acc8c8 = g_unk_00acc8c8 + ft;
+    if (g_unk_00acc8c8 > 9.3f && GAMEDEMO == 1 && g_unk00acc924 == 0) {
+        g_unk_00acc8c8 = 9.3f;
+    }
+    if (NuSpecialExistsFn(g_unk009c33b8) != 0 && g_unk_00acc8c8 < 9.9f) {
+        numtx_s mtx = *NuSpecialGetDrawMtx(g_unk009c33b8);
+        f32 alpha;
+        if (g_unk_00acc8c8 <= 9.3f) {
+            alpha = 1.0f;
+        } else {
+            alpha = NuSinApprox(0x4000 - (i32)(((g_unk_00acc8c8 - (f64)9.3f) / (f64)0.6f) * -16384.0));
+        }
+        NuSpecialDrawAtAlpha(g_unk009c33b8, &mtx, alpha);
+    }
+}
+
+extern void *g_unk00acc92c;
+
+extern void *g_unk00acc940;
+
+void CreditsGetUnk004ad840(char *obj, i32 *out) {
+    void *v = *(void **)(obj + 0x12c);
+    if (v == g_unk00acc92c) {
+        *out = 0;
+        return;
+    }
+    if (v == g_unk00acc940) {
+        *out = 0x14;
+    }
+}
+
+void FUN_0061b610(CreditsObj_s *obj);
+
+void FUN_004ada60(CreditsObj_s *obj, void *p, i32 a);
+
+void FUN_005d1e90(CreditsObj_s *obj);
+
+void CreditsObjRelease(CreditsObj_s *obj) {
+    FUN_0061b610(obj);
+    if (obj != 0) {
+        FUN_004ada60(obj, obj->p134, 0);
+    }
+    FUN_005d1e90(obj);
+}
+
+#define WRLD ((char *)WORLD)
+
+#define LEV(p) ((Unklb1x_4a8_340Level *)(p))
+
+#define AREA_HAS(bits) (g_unk00935f14 != -1 && (g_unklb1x00aca554_ad[g_unk00935f14].flags & (bits)) != 0)
+
+#undef AREA_HAS
+
+#undef LEV
+
+#define WF(off, T) (*(T *)((char *)world + (off)))
+
+#define LEVF(off, T) (*(T *)((char *)world->current_level + (off)))
+
+#define AREAF(off, T) (*(T *)((char *)world->area + (off)))
+
+#undef WF
+
+#undef LEVF
+
+#undef AREAF
+
+i32 NuStrICmp(const char *a, const char *b);
+
+const char *HubAreaNames[10] = {"MAINROOM", "EPISODE1", "EPISODE2", "EPISODE3", "EPISODE4",
+                                "EPISODE5", "EPISODE6", "JUNKYARD", "BONUS",    "BOUNTY"};
+
+typedef struct AISCRIPT AISCRIPT;
+
+typedef struct AISYS AISYS;
+
+void *Condition_InHubAreaInit(AISYS *system, char *name, AISCRIPT *script) {
+    i32 index;
+    if (name != NULL) {
+        for (index = 0; index < 10; ++index) {
+            if (NuStrICmp(name, HubAreaNames[index]) == 0) {
+                return (void *)index;
+            }
+        }
+    }
+    return (void *)-1;
+}
+
+void UpdateDebrisRenderStackPriority(void);
+
+void SortDebrisRenderStack(void);
+
+extern i32 g_unk009c4170;
+
+void DebrisDraw(i32 unused, i32 pass);
+
+// from lb1 legogame/unk_004af510.cpp
+static void DrawSortedDebris(i32 paused) {
+    UpdateDebrisRenderStackPriority();
+    SortDebrisRenderStack();
+    DebrisDraw(paused ^ g_unk009c4170, 1);
+    DebrisDraw(paused ^ g_unk009c4170, 0);
+}
+
+void Unk_InlineUser_004af510(i32 paused) {
+    DrawSortedDebris(paused);
+    DrawSortedDebris(paused);
+    DrawSortedDebris(paused);
+}

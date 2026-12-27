@@ -109,7 +109,7 @@ Never open the GUI while one of the other targets runs: headless Ghidra holds th
 | path | contents |
 |---|---|
 | `src/` | the decompiled source ([which file](source-rules.md#which-file)) |
-| `config/` | the manifest, names and other data ([manifest.md](manifest.md#files)) |
+| `config/` | the hashes, names and other data ([manifest.md](manifest.md#files)) |
 | `tools/` | [the tools](tools.md) |
 | `docs/` | [the documentation](README.md) |
 | `res/orig/` | your copy of the executable (ignored) |

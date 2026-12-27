@@ -11,7 +11,7 @@ docstring. Those marked *exe* read `res/orig/LEGOIndy.exe`.
 | `make brief FUNC=0x...` | everything known about one function |
 | `make new [FUNC=0x...] [NAME=...]` | start a function in its file |
 | `make match [FUNC=0x...]`, `make match-v` | compare with the executable |
-| `make check` | compare with the manifest, as CI does |
+| `make check` | compare with the hashes of the original, as CI does |
 | `make fmt`, `make fmt-check` | format `src/` |
 | `make proof` | all of the above in one verdict, and the README numbers |
 | `make check-source` | banned forms and clang-tidy, as CI does |
@@ -24,7 +24,7 @@ docstring. Those marked *exe* read `res/orig/LEGOIndy.exe`.
 
 - `func.py`: one call per step of matching a function: `row`, `def`, `why`, `asm`, `puzzle`, `end`. *exe*
 - `match.py`: compiles `src/` and compares each function's bytes. `make match`. *exe*
-- `manifest.py`: `verify` is `make check`; `generate` rebuilds the manifest (*exe*); `allow` rewrites
+- `manifest.py`: `verify` is `make check`; `generate` is `tools/decomp.py retail` (*exe*); `allow` rewrites
   `config/unchecked.tsv`.
 - `reloccheck.py`: checks what every relocation of a matched function points at. *exe*
 - `progress.py`: the numbers, the todo list, the README block.

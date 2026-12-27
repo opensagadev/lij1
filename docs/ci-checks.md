@@ -7,7 +7,7 @@ request and every push to `main`:
 |---|---|---|
 | `format` | `src/` follows [.clang-format](../.clang-format) | `make fmt` fixes it, `make fmt-check` checks |
 | `source` | no more of the forms [source-rules.md](source-rules.md) bans than there are, float literals in their shortest form, and no clang-tidy finding | `make check-source` |
-| `matches` | every function that `matching.json` does not call `different` compiles to what [the manifest](manifest.md) recorded, and the rules below hold | `make check` |
+| `matches` | every function that `matching.json` does not call `different` has the hash of the original's code ([how](manifest.md)), every variable that of its value, and the rules below hold | `make check` |
 | `matching.json` | it fits `config/symbols.csv` | `make proof` writes it, `tools/decomp.py results --check` checks |
 | `link` | the files link into one program, with stand-ins for what is missing | `make link` |
 | `README numbers` | the README and `docs/badges/` show the current numbers | `make proof` writes them, `tools/progress.py --check` checks |
@@ -27,11 +27,12 @@ functions whose match changed, from `matching.json`.
 
 ## What `make check` prints
 
-- `DIFF <addr> <name>: ...`: the bytes or a relocation target disagree with the manifest. `make match
-  FUNC=0x<addr>` shows the difference; if a new function will not match, `make proof`
-  records it as `different`.
-- `DIFF ... no manifest entry`: the manifest does not know the function start. Add it to
-  `config/starts.txt` and run `make refresh`.
+- `DIFF <addr> <name>: not the original's bytes, ...`: `make match FUNC=0x<addr>` shows the difference; if a new
+  function will not match, `make proof` records it as `different`.
+- `DIFF ... no address for <name>`: `config/symbols.csv` has no row for something the function uses. `make proof` adds
+  it when the rest of the function matches.
+- `DIFF ... has no hash there`: nothing knows the function start. Add it to `config/starts.txt` and run `make proof`.
+- `DATA <addr> <name>: ...`: a variable in `src/` has another first value, size or address than in the original.
 - `LAYOUT ...`: the matched functions of two files interleave. `make brief FUNC=0x<addr>` names the file
   a function belongs in.
 - `DUP ...`: the function or address is already defined at the place named. Edit that one; never give one
