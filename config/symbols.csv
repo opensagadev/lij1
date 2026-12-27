@@ -9496,7 +9496,7 @@ address,symbol,size,ctype,unit
 0x006dccd0,?Init@Cam006dccd0_6ffd60@@QAEXXZ,,,
 0x006dcd60,?Unk_006dcd60@@YAPAUDynLight@@H@Z,28,,nu2api/nu3d/unk_006db8f0.cpp
 0x006dcd80,?Unk_006dcd80@@YAHXZ,6,,nu2api/nu3d/unk_006db8f0.cpp
-0x006dcd90,?TestBox@Frustum00709a20@?A0x81b0dbd0@@QAE_NPBUnuvec_s@@0H@Z,,,
+0x006dcd90,?TestBox@Frustum00709a20@?A0x@@QAE_NPBUnuvec_s@@0H@Z,,,
 0x006dcd90,?TestBox@PCFrustumClipSet@@QAE_NPBUnuvec_s@@0H@Z,647,,nu2api/nu3d/unk_006db8f0.cpp
 0x006dd020,?rawClip@@YAHPBUNUVEC4@@PAU1@H0@Z,608,,nu2api/nu3d/unk_006db8f0.cpp
 0x006dd540,?PostShadowComputeClippingPlanes@@YAXPBUnumtx_s@@_NPAUNUVEC4@@22222@Z,985,,nu2api/nu3d/unk_006db8f0.cpp
@@ -9614,7 +9614,7 @@ address,symbol,size,ctype,unit
 0x006e3280,?NuAnimPushSetUseQuatsFlag@@YAEE@Z,45,,nu2api/nu3d/nuanim_gen.cpp
 0x006e32b0,?NuAnimPopUseQuatsFlag@@YAEXZ,32,,nu2api/nu3d/nuanim_gen.cpp
 0x006e32d0,?_NuAnimGetAnimLOD@@YAPAXPAXH@Z,82,,nu2api/nu3d/nuanim_gen.cpp
-0x006e3330,?NuAnimNumNodes@?A0x684f7926@@YAHPAX@Z,,,
+0x006e3330,?NuAnimNumNodes@?A0x@@YAHPAX@Z,,,
 0x006e3330,?NuAnimNumNodes@@YAHPAX@Z,30,,nu2api/nu3d/nuanim_gen.cpp
 0x006e3350,_NuAnimEndFrame,58,,nu2api/nu3d/nuanim_gen.cpp
 0x006e3390,_NuAnimEndFrameOld,63,,nu2api/nu3d/nuanim_gen.cpp
@@ -9751,7 +9751,7 @@ address,symbol,size,ctype,unit
 0x006e7de0,?Unk_006e7de0@@YAHXZ,6,,nu2api/nu3d/nuspecial_unk.cpp
 0x006e7df0,?UnicodeToIndexFast@@YAGPAUvucharidx_s@@HG@Z,146,,nu2api/nu3d/nuspecial_unk.cpp
 0x006e7df0,nu2api/nu3d/unk_00704440.cpp:?UnicodeToIndexFast@@YAGPAUQfVucharidx@@HG@Z,,,
-0x006e7e90,?NuQFntEncodeUnicodeChar@?A0xa693f9bb@@YAGPAUvufnt_s@@G@Z,,,
+0x006e7e90,?NuQFntEncodeUnicodeChar@?A0x@@YAGPAUvufnt_s@@G@Z,,,
 0x006e7e90,?NuQFntEncodeUnicodeChar@@YAGPAUVUFNT@@G@Z,,,
 0x006e7e90,?NuQFntEncodeUnicodeChar@@YAGPAUvufnt_s@@G@Z,44,,nu2api/nu3d/nuspecial_unk.cpp
 0x006e7ec0,?NuQFntEncodeUnicodeString@@YAXPAUvufnt_s@@PAG@Z,78,,nu2api/nu3d/nuspecial_unk.cpp
@@ -11220,7 +11220,7 @@ address,symbol,size,ctype,unit
 0x00773720,?SerialiseObjectHeader@EdClass@@QAEHAAVEdStream@@PAX@Z,53,,gameapi/edtools/unk_00772e50.cpp
 0x00773760,?CopyObject@EdClass@@QAEXPAX0@Z,221,,gameapi/edtools/unk_00772e50.cpp
 0x00773840,?AddType@EdClass@@QAEXPAUEdRef@@@Z,130,,gameapi/edtools/unk_00772e50.cpp
-0x00773840,?AddType@EdClassAddStandIn@?A0xae327622@@QAEXPAUEdRef@@@Z,,,
+0x00773840,?AddType@EdClassAddStandIn@?A0x@@QAEXPAUEdRef@@@Z,,,
 0x00773840,?AddType@EdClassEntry@@QAEXPAUEdRef@@@Z,,,
 0x00773840,?FUN_00773840@Unk00773840Table@@QAEXPAUEdRef@@@Z,,,
 0x007738d0,?GetStreamClasses@EdClass@@QAEHAAVEdStream@@PAHAAHH@Z,165,,gameapi/edtools/unk_00772e50.cpp
