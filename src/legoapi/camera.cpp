@@ -358,6 +358,12 @@ i32 FUN_00597ba0(u8 *obj, SndBank *system, i32 level_index) {
     return 0;
 }
 
+void Unk_00597eb0(void) {
+}
+
+void Unk_00597ec0(void) {
+}
+
 static f32 LegoapiCameraFabs(f32 f) {
     f32 rv;
 

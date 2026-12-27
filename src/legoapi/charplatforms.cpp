@@ -18,6 +18,9 @@ GAMEOBJECT *CharPlatform_FindObjFromPlatID(CHARPLATFORMSYS_s *platforms, i32 id)
     return NULL;
 }
 
+void Unk_0060ea50(void) {
+}
+
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;

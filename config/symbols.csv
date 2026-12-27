@@ -3108,6 +3108,8 @@ address,symbol,size,ctype,unit
 0x00597d40,?GameCam_Blend@@YAXPAUGAMECAMERA_s@@MMH@Z,,,
 0x00597d40,_GameCam_Blend,298,,legoapi/camera.cpp
 0x00597e70,_GameCam_GetAdjustedYRot,60,,legoapi/camera.cpp
+0x00597eb0,?Unk_00597eb0@@YAXXZ,1,,legoapi/camera.cpp
+0x00597ec0,?Unk_00597ec0@@YAXXZ,1,,legoapi/camera.cpp
 0x00597ed0,legoapi/camera.cpp:?LegoapiCameraFabs@@YAMM@Z,18,,
 0x00597ef0,legoapi/camera.cpp:?NuSinApprox@@YAMH@Z,147,,
 0x00597f90,legoapi/camera.cpp:?NuCosApprox@@YAMH@Z,15,,
@@ -3177,6 +3179,7 @@ address,symbol,size,ctype,unit
 0x005a0050,?qrand@@YAHXZ,25,,legoapi/utilities.cpp
 0x005a0050,_FUN_005a0050,,,
 0x005a0050,_qrand,,,
+0x005a0070,?Unk_005a0070@@YAHXZ,6,,legoapi/utilities.cpp
 0x005a0080,_ResetSeeds,61,,legoapi/utilities.cpp
 0x005a00c0,?SeekLinearF@@YAMMMM@Z,104,,legoapi/utilities.cpp
 0x005a00c0,_SeekLinearF,,,
@@ -3257,6 +3260,8 @@ address,symbol,size,ctype,unit
 0x005a3cf0,?FloorTarget_Init@@YAXPADM0MM@Z,236,,legoapi/utilities.cpp
 0x005a4020,_FindReflectionNoPlatforms,106,,legoapi/utilities.cpp
 0x005a4090,_InitSplinePosition,156,,legoapi/utilities.cpp
+0x005a4130,?Unk_005a4130@@YAXXZ,1,,legoapi/utilities.cpp
+0x005a4140,?Unk_005a4140@@YAXXZ,1,,legoapi/utilities.cpp
 0x005a4150,legoapi/utilities.cpp:?UtilitiesFabs@@YAMM@Z,18,,
 0x005a4170,gameapi/unk_005a4410.cpp:?NuSinApprox@@YAMH@Z,147,,
 0x005a4410,gameapi/unk_005a4410.cpp:?SpinnerFindSpecial@@YAHPAUWORLDINFO_s@@PAUnuhspecial_s@@PAD@Z,67,,
@@ -3462,6 +3467,16 @@ address,symbol,size,ctype,unit
 0x005b6200,?StartBigJump@@YAHPAUGameObject_s@@PAUnuvec_s@@HMMHH@Z,,,
 0x005b64e0,?ObjLandReady@@YAHPAUGameObject_s@@@Z,,,
 0x005b9150,legoapi/screen.cpp:?NuSinApprox@@YAMH@Z,147,,
+0x005b9320,_Unk_005b9320,3,,legoapi/screen.cpp
+0x005b9370,_Unk_005b9370,6,,legoapi/screen.cpp
+0x005b93c0,_Unk_005b93c0,6,,legoapi/screen.cpp
+0x005b9410,_Unk_005b9410,6,,legoapi/screen.cpp
+0x005b9460,_Unk_005b9460,6,,legoapi/screen.cpp
+0x005b94b0,_Unk_005b94b0,6,,legoapi/screen.cpp
+0x005b9500,_Unk_005b9500,6,,legoapi/screen.cpp
+0x005b9530,?Get@Unk_005b9530_s@@QAEPAU1@XZ,3,,legoapi/screen.cpp
+0x005b9540,_Unk_005b9540,1,,legoapi/screen.cpp
+0x005b9550,_Unk_005b9550,1,,legoapi/screen.cpp
 0x005b9560,_FadeLoop_SetObj,44,,legoapi/screen.cpp
 0x005b9590,_FadeLoop_UsingObj,12,,legoapi/screen.cpp
 0x005b95a0,?FadeLoop_DrawObj@@YAXM@Z,,,
@@ -4213,6 +4228,7 @@ address,symbol,size,ctype,unit
 0x0060de50,?FUN_0060de50@@YAXPAUUnk0060de50Src@@PAUUnk0060de50Player@@@Z,282,,gameapi/unk_0060d480.cpp
 0x0060df70,?FUN_0060df70@@YAXHHH@Z,602,,gameapi/unk_0060d480.cpp
 0x0060ea00,?CharPlatform_FindObjFromPlatID@@YAPAUgameobject_s@@PAUCHARPLATFORMSYS_s@@H@Z,72,,legoapi/charplatforms.cpp
+0x0060ea50,?Unk_0060ea50@@YAXXZ,1,,legoapi/charplatforms.cpp
 0x0060eac0,legoapi/charplatforms.cpp:?NuSinApprox@@YAMH@Z,147,,
 0x0060ec30,gameapi/unk_0060ec30.cpp:?FUN_0060ec30@@YAMPAUnuvec_s@@@Z,,,
 0x0060ec30,legoapi/charplatforms.cpp:?FUN_0060ec30@@YAMPAUnuvec_s@@@Z,110,,

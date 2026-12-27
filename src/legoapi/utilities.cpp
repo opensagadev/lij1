@@ -52,6 +52,10 @@ NUVEC v001 = {0.0f, 0.0f, 1.0f};
 NURAND GAMERAND = {0x1f3ad27f};
 i32 qseed = 0x3039;
 
+i32 Unk_005a0070(void) {
+    return qseed;
+}
+
 void ResetSeeds(void) {
     // The PC runtime uses srand.
     srand(0);
@@ -1836,6 +1840,12 @@ void InitSplinePosition(SPLINEPOS *position, NUGSPLINE *spline, f32 distance, i3
         position->position = *first;
         position->along = 0.0f;
     }
+}
+
+void Unk_005a4130(void) {
+}
+
+void Unk_005a4140(void) {
 }
 
 static __inline f32 UtilitiesFabs(f32 value) {

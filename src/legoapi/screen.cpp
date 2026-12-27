@@ -34,6 +34,49 @@ extern "C" i32 ScreenStillHeight;
 extern "C" f32 ScreenPauseFadeSpeed;
 
 extern "C" {
+
+    i32 Unk_005b9320(void) {
+        return 0;
+    }
+
+    i32 Unk_005b9370(void) {
+        return 1;
+    }
+
+    i32 Unk_005b93c0(void) {
+        return 2;
+    }
+
+    i32 Unk_005b9410(void) {
+        return 5;
+    }
+
+    i32 Unk_005b9460(void) {
+        return 6;
+    }
+
+    i32 Unk_005b94b0(void) {
+        return 4;
+    }
+
+    i32 Unk_005b9500(void) {
+        return 3;
+    }
+
+    struct Unk_005b9530_s {
+        Unk_005b9530_s *Get();
+    };
+
+    Unk_005b9530_s *Unk_005b9530_s::Get() {
+        return this;
+    }
+
+    void Unk_005b9540(void) {
+    }
+
+    void Unk_005b9550(void) {
+    }
+
     void FadeLoop_SetObj(NUGSCN *scene, char *name) {
         FadeLoop_ObjScene = scene;
         if (scene != NULL && NuSpecialFind(scene, &FadeLoop_ObjHSpecial, name, 1) == 0) {
