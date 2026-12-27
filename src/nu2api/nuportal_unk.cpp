@@ -330,7 +330,7 @@ extern f32 zy;
 extern f32 g_unk029e7298;
 extern f32 g_unk029ef270;
 
-void VisibilityZeroMatrix(numtx_s *m);
+extern "C" void VisibilityZeroMatrix(numtx_s *m);
 
 void Unk_006ef460(void) {
 }
@@ -652,7 +652,7 @@ struct NUPORTALINFO {
 };
 
 // from saga-pc nu2api/nu3d_includes.cpp
-void NuPortalSetActive(NUGSCN *scene, i32 portal_id, i32 active) {
+extern "C" void NuPortalSetActive(NUGSCN *scene, i32 portal_id, i32 active) {
     NUPORTALINFO *info = (NUPORTALINFO *)&scene->max_portals;
     u32 index;
     for (index = 0; index < (u32)info->max_portals; ++index) {
@@ -803,7 +803,7 @@ static i16 PortalPointInRoom(NUGSCNROOM *room, NUVEC *position) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-i16 NuPortalWhichRoom(NUGSCN *scene, NUVEC *position) {
+extern "C" i16 NuPortalWhichRoom(NUGSCN *scene, NUVEC *position) {
     i16 candidates[2];
     i16 candidate_count = 0;
     i16 room_index;
@@ -1076,7 +1076,7 @@ struct NuPortalLocalViewPos {
 extern NuPortalLocalViewPos NuPortalLocalView;
 static NUCAMERA *NuPortalCamera = 0;
 
-void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
+extern "C" void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 static NUPORTAL_FRUSTUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id) {
@@ -1747,7 +1747,7 @@ i32 NuGScnNumSpecials(NUGSCN_6f15e0 *scene) {
     return scene->special_count;
 }
 
-void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx) {
+extern "C" void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx) {
     if (scene != NULL && out != NULL) {
         char *dl = (char *)scene->display_list;
         if (dl != NULL && idx < *(i32 *)(dl + 0x6c)) {
@@ -1870,7 +1870,7 @@ void Unk_006f18f0(i32 value) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-i32 NuHGobjGetLayerIndex(const char *name, NUHGOBJ_EVAL *object) {
+extern "C" i32 NuHGobjGetLayerIndex(const char *name, NUHGOBJ_EVAL *object) {
     i32 i;
     for (i = 0; i < object->render_count; ++i) {
         if (NuStrICmp(name, object->render_parts[i].name) == 0) {

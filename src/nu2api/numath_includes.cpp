@@ -919,7 +919,7 @@ extern "C" void nugraph_catmullrom(i32 segment_count, NUVEC *control_points, NUV
 
 extern "C" void nugraph_linear(i32 segment_count, NUVEC *control_points, NUVEC *output, i32 output_count);
 
-void *NuAlloc(i32 size, const char *file, i32 line);
+extern "C" void *NuAlloc(i32 size, const char *file, i32 line);
 
 i32 nugraphCalcCurve(nugraph_s *graph, i32 point_count) {
     i32 i;

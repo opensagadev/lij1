@@ -38,7 +38,7 @@ struct level_sfx_pulse_prefix_s {    // size 0x20
 // TCS layout, from saga-pc legoapi/items/fx/pulses.h
 typedef struct level_sfx_pulse_prefix_s LEVEL_SFX_PULSE;
 
-void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
+extern "C" void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 struct GIZMOSYS_s;
 
 struct WorldView2b0c {

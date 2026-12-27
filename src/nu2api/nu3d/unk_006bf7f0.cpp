@@ -112,7 +112,7 @@ struct PC_EFFECT_SURFACE {
     static void RestoreResources();
 };
 
-extern CD3DCoreGrabView PCDeviceBackend;
+extern "C" CD3DCoreGrabView PCDeviceBackend;
 struct Unklb1x_6e4_dd0Tex;
 
 extern void PCGraphicsResizeEffectTexture(Unklb1x_6e4_dd0Tex *texture, i32 width, i32 height, i32 levels);

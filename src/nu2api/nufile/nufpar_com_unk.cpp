@@ -31,7 +31,7 @@ void NuFParSetPos(NUFPAR *parser, NUFPARPOS *position) {
     }
 }
 
-i32 NuFParPushCom(NUFPAR *parser, void *commands) {
+extern "C" i32 NuFParPushCom(NUFPAR *parser, void *commands) {
     if (parser->command_pos >= 7) {
         return -1;
     }
@@ -41,7 +41,7 @@ i32 NuFParPushCom(NUFPAR *parser, void *commands) {
     return parser->command_pos;
 }
 
-i32 NuFParPushComCTX(NUFPAR *parser, void *commands) {
+extern "C" i32 NuFParPushComCTX(NUFPAR *parser, void *commands) {
     if (parser->command_pos >= 7) {
         return -1;
     }
@@ -51,7 +51,7 @@ i32 NuFParPushComCTX(NUFPAR *parser, void *commands) {
     return parser->command_pos;
 }
 
-i32 NuFParPushCom2(NUFPAR *parser, void *commands, void *commands2) {
+extern "C" i32 NuFParPushCom2(NUFPAR *parser, void *commands, void *commands2) {
     if (parser->command_pos >= 7) {
         return -1;
     }
@@ -71,7 +71,7 @@ i32 NuFParPushComCTX2(NUFPAR *parser, void *commands, void *commands2) {
     return parser->command_pos;
 }
 
-void NuFParPopCom(NUFPAR *parser) {
+extern "C" void NuFParPopCom(NUFPAR *parser) {
     if (parser->command_pos >= 0) {
         parser->command_pos--;
     }
@@ -86,9 +86,9 @@ void (*fnInterpreterError)(NUFPAR *parser) = 0;
 
 typedef void (*NUFPCOMFN)(struct nufpar_s *parser);
 
-NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler);
+extern "C" NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler);
 
-NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler) {
+extern "C" NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler) {
     NUFPCOMFN previous = fnInterpreterError;
 
     fnInterpreterError = handler;
@@ -129,6 +129,6 @@ static void NuFreeFPar(NUFPAR *parser) {
 }
 
 // from saga nu2api/nufile/nufpar.cpp
-void NuFParClose(NUFPAR *parser) {
+extern "C" void NuFParClose(NUFPAR *parser) {
     NuFreeFPar(parser);
 }

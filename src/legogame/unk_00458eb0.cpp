@@ -12,7 +12,7 @@
 
 // Most actions inline this; some (Action_AddPartDebris) call the out-of-line
 // GetNamedGameObject at 0x44c930 instead.
-GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
+extern "C" GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 
 static inline GameObject_s *GetNamedGameObjectInl(AISYS_s *sys, char *name) {
     Unk_AIPacketObj *api;
@@ -32,7 +32,7 @@ struct GIZAIMESSAGE_s {
     f32 value; // 0x28
 };
 
-extern GIZAIMESSAGESYS_s *gizaimessagesys;
+extern "C" GIZAIMESSAGESYS_s *gizaimessagesys;
 struct WORLDINFO_s;
 
 typedef i16 (*GlobalTypeFn_lb1x0045c1d0)(i16 id);

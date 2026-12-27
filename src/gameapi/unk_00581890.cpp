@@ -116,7 +116,7 @@ i32 Unklb1x005890d0::Unk_0057f2c0(i32 count) {
 
 #include "lb1/nu2api/numath/nuvec4.h"
 
-extern i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
+extern "C" i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 
 i32 NuRndrSetAmbientLightPS(NUVEC *colour);
 extern NUVEC g_unk029f265c;
@@ -1775,16 +1775,16 @@ void FUN_00581be0(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
 
 extern nuvec_s LightingUnitDirection;
 
-int NuFileOpen(char *path, int mode);
+extern "C" int NuFileOpen(char *path, int mode);
 
-int NuFileWrite(int file, void *data, int size);
+extern "C" int NuFileWrite(int file, void *data, int size);
 
-void NuFileClose(int file);
+extern "C" void NuFileClose(int file);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
 static i32 curr_version = 5;
-void NuFileLoadBuffer(char *, void *, u32);
+extern "C" void NuFileLoadBuffer(char *, void *, u32);
 static __inline void NuVecClear(NUVEC *);
 
 void rtlSwapSetEndianess(...) {
@@ -1794,7 +1794,7 @@ void rtlSwapSetEndianess(...) {
 }
 
 // from saga-pc gameapi/rtl.cpp
-RTL_SET *rtlLoadSet(char *path, VARIPTR *buffer, VARIPTR buffer_end) {
+extern "C" RTL_SET *rtlLoadSet(char *path, VARIPTR *buffer, VARIPTR buffer_end) {
     RTL_SET *set;
     i32 i;
     buffer->addr = (buffer->addr + 3) & ~3u;
@@ -2336,7 +2336,7 @@ struct RtlGridView {
 
 static RtlGridView *dbg_rtlindex = 0;
 
-void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
+extern "C" void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 static void FUN_00582d70(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *view, NUMTX *projection, i32 identity, i32 spots, i32 mode) {
@@ -2614,7 +2614,7 @@ static void FUN_00582d70(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *v
 
 extern f32 g_unk00a31ef4;
 
-f32 NuRandFloat(void);
+extern "C" f32 NuRandFloat(void);
 
 // from saga-pc gameapi/rtl.cpp (rtlCalcShadow)
 static void FUN_005839f0(RtlSrchView *data) {
@@ -3250,7 +3250,7 @@ i32 edrtlBurnoutLoadSet(char *filename, BURN_SET *set) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
-BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer, i32 unused_end) {
+extern "C" BURN_SET *edrtlBurnoutLoad(char *filename, VARIPTR *buffer, i32 unused_end) {
     BURN_SET *set;
     buffer->addr = (buffer->addr + 3) & ~3u;
     set = (BURN_SET *)buffer->addr;

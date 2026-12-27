@@ -5,7 +5,7 @@ struct nueffecttex_s;
 void PCGraphicsDestroyRenderTexture(nueffecttex_s *tex); // releases the effect texture
 struct nushaderprogram_s;
 
-void PCDeviceSetRenderState(i32 state, i32 value); // render state
+extern "C" void PCDeviceSetRenderState(i32 state, i32 value); // render state
 
 struct NuPostFilter {
     static void copy(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, nushaderprogram_s *program,
@@ -116,7 +116,7 @@ void NuDeferredFilterGen::template_blurLuminanceMap() {
     NuPostFilter::blur7x7(tex18, 0, tex18, 1, 2, program - 1, true, 1.0f, g_unk029f3aa4);
 }
 
-i32 NuFileWrite(i32 file, void *data, i32 size);
+extern "C" i32 NuFileWrite(i32 file, void *data, i32 size);
 
 i32 NuFileWriteInt(i32 file, i32 value);
 
@@ -289,7 +289,7 @@ void Unk_InlineUser_006e0880(i32 file, i32 *value) {
     Unk_006e0880(file, value);
 }
 
-int NuStrCpy(char *dst, const char *src);
+extern "C" int NuStrCpy(char *dst, const char *src);
 extern i32 g_unk009737d8;
 extern char g_unk009737e0[];
 extern i32 g_unk029f3afc;
@@ -315,9 +315,9 @@ extern "C" void *NuAlloc(i32 size, const char *file, i32 line);
 
 extern "C" void NuFree(void *ptr, const char *file, i32 line);
 
-i32 NuFileOpen(char *path, i32 mode);
+extern "C" i32 NuFileOpen(char *path, i32 mode);
 
-void NuFileClose(i32 file);
+extern "C" void NuFileClose(i32 file);
 
 extern "C" void NuFileGetAppDirectory(char *dest);
 

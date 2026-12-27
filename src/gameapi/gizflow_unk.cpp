@@ -5,14 +5,14 @@
 #include "lb1/gameapi/gizmo_unk.h"
 #include <stddef.h>
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 struct GIZMOSYS_s;
 
-i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name);
+extern "C" i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name);
 
 struct GIZFLOW_s {
     GIZMOSYS_s *gizmo_sys;
@@ -167,8 +167,8 @@ struct FLOWBOXGIZMODATA {
     FLOWBOXGIZMO **gizmos;
 };
 
-void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);
-extern i32 FreePlay;
+extern "C" void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);
+extern "C" i32 FreePlay;
 
 typedef struct FLOWBOX_CALLBACKS {
     void (*reset)(struct GIZFLOW *, FLOWBOX *);
@@ -230,7 +230,7 @@ void ResetGizmoFlowBox(GIZFLOW *system, FLOWBOX *box) {
     }
 }
 
-i32 GizmoGetOutput(GIZMOSYS_s *gizmo_sys, struct GIZMO_s *gizmo, i32 a, i32 b);
+extern "C" i32 GizmoGetOutput(GIZMOSYS_s *gizmo_sys, struct GIZMO_s *gizmo, i32 a, i32 b);
 
 // from saga-pc legoapi/gizflow.cpp
 i32 CheckOutputGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
@@ -617,13 +617,13 @@ void ProcessFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
     }
 }
 
-i32 NuFParGetLine(NUFPAR *parser);
+extern "C" i32 NuFParGetLine(NUFPAR *parser);
 
-i32 NuFParInterpretWord(NUFPAR *parser);
+extern "C" i32 NuFParInterpretWord(NUFPAR *parser);
 
-i32 NuFParPushCom(NUFPAR *parser, void *commands);
+extern "C" i32 NuFParPushCom(NUFPAR *parser, void *commands);
 
-void NuFParPopCom(NUFPAR *parser);
+extern "C" void NuFParPopCom(NUFPAR *parser);
 extern u8 cfgtab_collapse[];
 
 // from saga-pc legoapi/gizflow.cpp
@@ -693,7 +693,7 @@ static void remapChildren(i32 id) {
     }
 }
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *end, i32 size);
 static VARIPTR *load_buff;
 static VARIPTR *load_endbuff;
 static i32 load_nflowboxes = 0;
@@ -772,7 +772,7 @@ typedef struct GIZMO_s GIZMO;
 
 GIZMO *createGizTimer(void *unused, f32 time, i32 random_time, char *name);
 
-GIZMO *createGizRandom(void *unused, i32 output_count, i32 *output_weights, char *name);
+extern "C" GIZMO *createGizRandom(void *unused, i32 output_count, i32 *output_weights, char *name);
 
 GIZMO_s *createGizSpecial(void *unused, char *name);
 
@@ -781,8 +781,8 @@ GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 void Unk_00626210(void);
 
 int NuStrNCat(char *dst, const char *src, int n);
-extern i32 gizspecial_gizmotype_id;
-extern i32 gizrandom_gizmotype_id;
+extern "C" i32 gizspecial_gizmotype_id;
+extern "C" i32 gizrandom_gizmotype_id;
 extern i32 giztimer_gizmotype_id;
 extern u8 cfgtab_Gizmo[];
 
@@ -1116,15 +1116,15 @@ void SetGizActionDefs(GIZACTIONDEFN_s *defs) {
 
 typedef void nufpcomfn(NUFPAR *parser);
 
-nufpcomfn *NuFParSetInterpreterErrorHandler(nufpcomfn *fn);
+extern "C" nufpcomfn *NuFParSetInterpreterErrorHandler(nufpcomfn *fn);
 
-i32 NuFileOpen(char *path, i32 mode);
+extern "C" i32 NuFileOpen(char *path, i32 mode);
 
-void NuFileClose(i32 file);
+extern "C" void NuFileClose(i32 file);
 
-NUFPAR *NuFParOpen(i32 file_handle);
+extern "C" NUFPAR *NuFParOpen(i32 file_handle);
 
-void NuFParClose(NUFPAR *parser);
+extern "C" void NuFParClose(NUFPAR *parser);
 
 void Unk_00626200(char *path);
 extern u8 cfgtab_gitcount[];

@@ -98,9 +98,9 @@ typedef struct GIZTURRETPROGRESS_s {
     u8 shots[0x40]; // 0x30
 } GIZTURRETPROGRESS;
 
-void GameAnimSet_SetVisibility(void *parts, i32 visible);
+extern "C" void GameAnimSet_SetVisibility(void *parts, i32 visible);
 
-i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
+extern "C" i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
 
 extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
 struct GAMEANIMSET_s;
@@ -130,15 +130,15 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-void GizmoFileReadGameAnimSet(void *set, void *world, void (*fn)(TURRETANIMOBJ *, u8), u8 version, char *type_name, char *name);
+extern "C" void GizmoFileReadGameAnimSet(void *set, void *world, void (*fn)(TURRETANIMOBJ *, u8), u8 version, char *type_name, char *name);
 
-i32 GizmoBlowupGetNameTableId(char *name);
+extern "C" i32 GizmoBlowupGetNameTableId(char *name);
 
 i32 GizmoFileReadName(char *name);
 
-i32 BoltType_FindIDByName(char *name, void *world);
+extern "C" i32 BoltType_FindIDByName(char *name, void *world);
 
-void NuMtxSetRotationXYVU0(numtx_s *m, i32 *a);
+extern "C" void NuMtxSetRotationXYVU0(numtx_s *m, i32 *a);
 
 static void Unk_lb1x0065fa80(numtx_s *m, i32 x, i32 y) {
     i32 a[3];
@@ -295,7 +295,7 @@ void GizTurrets_PostLoad(void *world, void *sys_ptr) {
     }
 }
 
-void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
+extern "C" void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 
 void GizTurrets_AddLevelSfx(void *, void *system_ptr, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
     GIZTURRETSYS_s *system = static_cast<GIZTURRETSYS_s *>(system_ptr);
@@ -367,7 +367,8 @@ nuvec_s *GizTurret_GetPos(GIZMO *gizmo) {
 struct numtx_s;
 extern i32 g_unk00939f6c;
 
-void CalculateInterceptVector(nuvec_s *origin, nuvec_s *target, nuvec_s *velocity, f32 speed, nuvec_s *direction, nuvec_s *intercept);
+extern "C" void CalculateInterceptVector(nuvec_s *origin, nuvec_s *target, nuvec_s *velocity, f32 speed, nuvec_s *direction,
+                                         nuvec_s *intercept);
 
 static f32 NuSinApprox(i32 angle);
 extern char *g_unklb1x00ab364c;
@@ -425,21 +426,21 @@ struct TurretResetView {
     u16 flags13a; // 0x13a
 };
 
-i32 NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
-i32 NuSpecialGetInstanceix(nuhspecial_s *sp);
+extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *sp);
 
 extern "C" i32 FindPlatInst(i32 instance);
 struct NUGSCN_s;
 struct nuvec_s;
 
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
+extern "C" i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
 
 i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position, i32 a, i32 b, i32 c);
 
 void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
 
-numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
 static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
     TurretResetObj *object;
@@ -613,35 +614,35 @@ struct nuvec_s;
 
 bolt_s *Bolt_Add(BoltObj_s *owner, nuvec_s *position, numtx_s *matrix, i32 type_id, u32 hit_flags);
 
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-i32 NuSpecialGetOnScreenFn(nuhspecial_s *special);
+extern "C" i32 NuSpecialGetOnScreenFn(nuhspecial_s *special);
 
-void NuSpecialUpdate(nuhspecial_s *special);
+extern "C" void NuSpecialUpdate(nuhspecial_s *special);
 
-f32 NuRandFloat(void);
+extern "C" f32 NuRandFloat(void);
 
-f32 NuAtan2(f32 x, f32 y);
+extern "C" f32 NuAtan2(f32 x, f32 y);
 
-i32 NuAngAdd(i32 a, i32 b);
+extern "C" i32 NuAngAdd(i32 a, i32 b);
 
-i32 qrand(void);
+extern "C" i32 qrand(void);
 
-u16 SeekRot(u16 current, u16 target, f32 rate);
+extern "C" u16 SeekRot(u16 current, u16 target, f32 rate);
 
-void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
+extern "C" void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 
-i32 IsSfxLooping(i32 id);
+extern "C" i32 IsSfxLooping(i32 id);
 
-void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
-extern u32 GAMEPAD_ACTION;
+extern "C" void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
+extern "C" u32 GAMEPAD_ACTION;
 extern f32 g_unklb1x00967a20;
 extern u16 g_unklb1x00967ad0;
-extern i32 MiniCutCam;
+extern "C" i32 MiniCutCam;
 extern u16 temp_xrot;
-extern u16 temp_yrot;
-extern TurretCandidate *player;
-extern TurretCandidate *player2;
+extern "C" u16 temp_yrot;
+extern "C" TurretCandidate *player;
+extern "C" TurretCandidate *player2;
 extern i32 g_unklb1x00ac9ccc;
 
 void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {

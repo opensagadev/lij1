@@ -10,7 +10,7 @@
 #include "lb1/nu2api/nu3d/shader_alloc_unk.h"
 #include <string.h>
 
-float NuRandFloatSeeded(unsigned int *seed);
+extern "C" float NuRandFloatSeeded(unsigned int *seed);
 extern "C" NUCAMERA CameraMtx;
 
 struct ShaderParamTableView {

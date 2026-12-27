@@ -8,14 +8,14 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <string.h>
 
-extern f32 AreaPickupScale;
+extern "C" f32 AreaPickupScale;
 extern struct nuvec_s g_unk0099d6fc;
 
-i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+extern "C" i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 
-i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
-extern f32 FRAMETIME;
-extern i32 VehicleArea;
+extern "C" i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+extern "C" f32 FRAMETIME;
+extern "C" i32 VehicleArea;
 
 void FUN_00489870(char *world, nuvec_s *pos) {
     if (VehicleArea == 0) {
@@ -26,12 +26,12 @@ void FUN_00489870(char *world, nuvec_s *pos) {
 }
 
 #include "lb1/nu2api/numath/numtx_api.h"
-extern ADDGAMEMSG AddGameMsg_Default;
-extern f32 g_unklb1x00943814, STATSPOSY;
+extern "C" ADDGAMEMSG AddGameMsg_Default;
+extern "C" f32 g_unklb1x00943814, STATSPOSY;
 
 f32 FUN_004dcc60(i32 index);
 
-struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *m);
+extern "C" struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *m);
 
 // from saga-pc legogame/gizmopickup.cpp
 void Pup_UpdatePowerUp(char *world, char *pickup) {
@@ -81,10 +81,10 @@ extern i16 g_unklb1x009c8f2c[];
 
 u16 FUN_lb1x005a28f0(struct Unklb1x_5a2_8f0 *camera);
 
-i32 RotDiff(u16 current, u16 target);
+extern "C" i32 RotDiff(u16 current, u16 target);
 struct nupad_s;
 
-void NewRumble(nupad_s *pad, f32 strength, i32 frames);
+extern "C" void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 
 void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
 
@@ -143,11 +143,11 @@ struct Unk489f20Tbl {
 
 void NewBuzz(void *pad, f32 duration, i32 mode);
 
-GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude, u32 required_flags, f32 radius, f32 extra_radius,
-                                    i32 animation, i32 character_id, i32 player_index, f32 *distance_squared, i32 horizontal_only,
-                                    i32 (*filter)(GameObject_s *));
+extern "C" GameObject_s *FindNearestGameObject(nuvec_s *position, GameObject_s *exclude, u32 required_flags, f32 radius, f32 extra_radius,
+                                               i32 animation, i32 character_id, i32 player_index, f32 *distance_squared,
+                                               i32 horizontal_only, i32 (*filter)(GameObject_s *));
 
-f32 SeekValF(f32 current, f32 target, f32 rate);
+extern "C" f32 SeekValF(f32 current, f32 target, f32 rate);
 
 // from saga-pc legogame/gizmopickup.cpp (PartMove_VehiclePickup)
 typedef struct AREADATA_s {
@@ -171,7 +171,7 @@ typedef struct AREADATA_s {
 
 extern f32 g_unk00910d24;
 
-void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation);
+extern "C" void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation);
 
 // from lb1 legogame/powerup_unk.cpp
 static void FUN_00489f20(i32 index, nuvec_s *position) {

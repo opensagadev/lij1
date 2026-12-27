@@ -9,5 +9,5 @@
 void PCSoundAlreadyPlayingHook(void) {
 }
 
-void PCSoundFailure(void) {
+extern "C" void PCSoundFailure(void) {
 }

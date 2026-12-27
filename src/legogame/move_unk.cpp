@@ -468,7 +468,7 @@ struct TurnView;
 #define ACTION_FALL4 76
 #define ACTION_EXTRA_FALL 116
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 struct VehicleSplines {
     u8 pad0[0x40];
@@ -623,7 +623,7 @@ struct bolt_s;
 
 struct BoltObj_s;
 
-bolt_s *FindIncomingBolt(BoltObj_s *object, i32 check_owner, i32 mark_hit);
+extern "C" bolt_s *FindIncomingBolt(BoltObj_s *object, i32 check_owner, i32 mark_hit);
 
 // from lb1 legogame/move_unk.cpp
 static JBolt *BlockFindBolt(JObj *object) {

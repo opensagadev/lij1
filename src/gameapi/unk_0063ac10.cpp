@@ -98,9 +98,9 @@ typedef struct GIZTURRETPROGRESS_s {
     u8 shots[0x40]; // 0x30
 } GIZTURRETPROGRESS;
 
-void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+extern "C" void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern char GizTurret_OutputNameBuf[];

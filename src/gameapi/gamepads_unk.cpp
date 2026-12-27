@@ -1,10 +1,10 @@
 // gameapi/gamepads_unk.cpp: ported from lb1 (tools/mapping/port.py).
 #include "lb1/gameapi/timer_unk.h"
 #include <string.h>
-extern VARIPTR superbuffer_end;
-extern VARIPTR permbuffer_end;
-extern VARIPTR permbuffer_base;
-extern VARIPTR permbuffer_ptr;
+extern "C" VARIPTR superbuffer_end;
+extern "C" VARIPTR permbuffer_end;
+extern "C" VARIPTR permbuffer_base;
+extern "C" VARIPTR permbuffer_ptr;
 
 // from saga-pc legoapi/buffers.cpp
 void StartPerm(void) {

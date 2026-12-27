@@ -104,7 +104,7 @@ struct Unk637260Player {
     f32 y;
 };
 
-extern Unk637260Player *Player;
+extern "C" Unk637260Player *Player;
 
 struct Unk65dc50Box {
     char pad0[0x14c];

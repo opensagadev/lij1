@@ -17,7 +17,7 @@ struct ShaderMacroDefinition {
     const char *value;
 };
 
-int NuAToI(const char *s);
+extern "C" int NuAToI(const char *s);
 struct VirtualStackAllocator;
 
 struct NuPadUnk006ae2e0 {

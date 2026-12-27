@@ -10,7 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-void Player_ClearContext(GameObject_s *obj, i32 mode);
+extern "C" void Player_ClearContext(GameObject_s *obj, i32 mode);
 
 static inline GameObject_s *GetNamedGameObjectInl(AISYS_s *sys, char *name) {
     Unk_AIPacketObj *api;

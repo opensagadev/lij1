@@ -38,7 +38,7 @@ void Unk_0051e520_s::Set(u8 v) {
     value = v;
 }
 
-extern char PcFrameStats[0x48];
+extern "C" char PcFrameStats[0x48];
 
 extern "C" void PcFrameStatsReset(void) {
     memset(&PcFrameStats, 0, sizeof(PcFrameStats));
@@ -71,7 +71,7 @@ struct Unk525eb0Device {
     }
 };
 
-extern Unk525eb0Device PCDeviceBackend;
+extern "C" Unk525eb0Device PCDeviceBackend;
 extern u8 g_unklb1x009d10d0;
 extern i32 PCDeviceHardwareVertexProcessingPC;
 extern u8 g_unklb1x009d10c8;
@@ -83,7 +83,7 @@ class CNuConsole {
     void ExitNow(char *fmt, ...);
 };
 
-extern CNuConsole PCNativeWarningDebugState;
+extern "C" CNuConsole PCNativeWarningDebugState;
 
 // from saga-pc nu2api/input_runtime.cpp (PcConfigureInputGraphicsCaps)
 extern "C" i32 FUN_0051e550(void) {
@@ -205,7 +205,7 @@ extern "C" i32 PCDeviceShowCursor(i32 show);
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern void *g_hinst_00ad4ea0;
-extern void *PCInputInstance;
+extern "C" void *PCInputInstance;
 
 i32 NuKeyboardPlatformStartup(void) {
     FUN_0051e550();
@@ -221,7 +221,7 @@ extern "C" void NuIsRenderingPossible() {
 
 extern void *NuDatOpen(const char *filepath, void *buf, i32 *unused);
 
-extern void NuSound3SetDat(int value);
+extern "C" void NuSound3SetDat(int value);
 
 void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
     i32 index;
@@ -246,7 +246,7 @@ extern "C" void NuWin32SetDFS(i32 index) {
 typedef struct nudathdr_s NUDATHDR;
 extern NUDATHDR *StartupDatList[7];
 extern i32 StartupDatCount;
-extern PC_WINDOW_OPTIONS PcWindowOptions;
+extern "C" PC_WINDOW_OPTIONS PcWindowOptions;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/startup_dats.c

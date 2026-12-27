@@ -50,14 +50,14 @@ extern i32 g_unk009b5604; // saga: come_from_an_editor
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 struct GAMEANIMSET_s;
 
-void GameAnimSet_SetVisibility(struct GAMEANIMSET_s *set, i32 visible);
+extern "C" void GameAnimSet_SetVisibility(struct GAMEANIMSET_s *set, i32 visible);
 
 i32 GameAnimSet_ResetUnk005e3f70(struct GAMEANIMSET_s *set);
 
-i32 GameAnimSet_Play(struct GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
+extern "C" i32 GameAnimSet_Play(struct GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
 
 void GameAnimSet_EvalAnim(struct GAMEANIMSET_s *set);
 
@@ -73,11 +73,11 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-void *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 type, u16 count);
+extern "C" void *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 type, u16 count);
 
-GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *sys);
+extern "C" GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *sys);
 
 void GizmoFileReadGameAnimSet(void *anim_set, void *world, void (*read)(void *obj, u8 version), u8 version, char *type, char *name);
 
@@ -95,26 +95,7 @@ static void Gizbombgen_ReadAnimSetData(void *obj_ptr, u8 version) {
     }
 }
 
-i32 GizBombGens_Load(void *world_ptr, void *system_ptr) {
-    u8 version = EdFileReadChar();
-    GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
-    system->count = EdFileReadShort();
-    if (system->count != 0) {
-        GIZBOMBGEN *generator = system->bomb_generators;
-        for (i32 i = 0; i < system->count; i++, generator++) {
-            EdFileRead(generator->name, sizeof(generator->name));
-            EdFileReadNuVec(&generator->position);
-            generator->interval = EdFileReadInt();
-            if (version > 1) {
-                generator->f34 = EdFileReadFloat();
-            }
-            generator->active = 1;
-            generator->visible = 1;
-            GizmoFileReadGameAnimSet(generator->anim_set, world_ptr, Gizbombgen_ReadAnimSetData, version, "BombGenerator", generator->name);
-        }
-    }
-    return 1;
-}
+extern "C" i32 GizBombGens_Load(void *world_ptr, void *system_ptr);
 
 void *GizBombGens_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -131,20 +112,9 @@ void *GizBombGens_ReserveBufferSpace(void *world_ptr) {
     return system;
 }
 
-void GizmoBombGen_Activate(GIZMO *gizmo, i32 active) {
-    if (gizmo != NULL) {
-        GIZBOMBGEN *bomb_generator = (GIZBOMBGEN *)gizmo->object;
-        bomb_generator->active = active != 0;
-    }
-}
+extern "C" void GizmoBombGen_Activate(GIZMO *gizmo, i32 active);
 
-void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible) {
-    if (gizmo != NULL && gizmo->object != NULL) {
-        GIZBOMBGEN *bomb_generator = (GIZBOMBGEN *)gizmo->object;
-        GameAnimSet_SetVisibility((GAMEANIMSET_s *)bomb_generator->anim_set, visible);
-        bomb_generator->visible = visible != 0;
-    }
-}
+extern "C" void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible);
 
 static nuvec_s *GizmoBombGen_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL || gizmo->object == NULL) {
@@ -204,13 +174,13 @@ struct Unk485540CharSys {
     i16 *playermodelids; // 0x1c
 };
 
-extern Unk485540CharSys *apicharsys;
+extern "C" Unk485540CharSys *apicharsys;
 extern i16 id_DRAGBOMBGROUND;
 extern i16 id_DRAGBOMBAIR;
 extern i16 id_DRAGBOMBWATER;
 extern i16 id_DRAGBOMBLAND;
 extern i16 id_DRAGBOMBSPACE;
-extern GameObject_s *Player[8];
+extern "C" GameObject_s *Player[8];
 extern void *BombGenerator_PlayerBomb[2];
 struct DynPathInfo;
 struct DynGroup;
@@ -222,15 +192,15 @@ GameObject_s *FUN_lb1x00448f80(i32 model, NUVEC *position, i32 angle, char *scri
                                struct PLAYERITEMTYPE_s *item);
 
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx, u8 flags);
-extern i32 netclient;
-extern i32 PLAYERCOUNT;
+extern "C" i32 netclient;
+extern "C" i32 PLAYERCOUNT;
 struct CHEAT_s;
 extern CHEAT_s g_unklb1x00936f60;
 struct APIDEBRISSYS_s;
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
-i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+extern "C" i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 
@@ -382,25 +352,13 @@ static i32 GizBombGens_GetMaxGizmos(void *world_ptr) {
     return world != NULL ? world->current_level->max_bombgens : 0;
 }
 
-void GizBombGens_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world, void *system_ptr) {
-    GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
-    if (system == NULL) {
-        return;
-    }
-    for (i32 i = 0; i < system->count; i++) {
-        if (NuStrLen(system->bomb_generators[i].name) != 0) {
-            AddGizmo(gizmo_sys, type_id, NULL, &system->bomb_generators[i]);
-        }
-    }
-}
+extern "C" void GizBombGens_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world, void *system_ptr);
 
 static char *GizmoBombGen_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZBOMBGEN *)gizmo->object)->name : NULL;
 }
 
-i32 GizmoBombGen_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
-    return ((GIZBOMBGEN *)gizmo->object)->active;
-}
+extern "C" i32 GizmoBombGen_GetOutput(GIZMO *gizmo, i32 a, i32 b);
 
 char *GizmoBombGen_GetOutputName(GIZMO *gizmo, i32 output) {
     return "Active";

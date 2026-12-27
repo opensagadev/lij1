@@ -83,7 +83,7 @@ struct APICHARACTERSYS_s {
     void *set_creature_lights; // 0x34
 };
 
-extern APICHARACTERSYS_s *apicharsys;
+extern "C" APICHARACTERSYS_s *apicharsys;
 
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 
@@ -170,7 +170,7 @@ void FUN_0058bfd0(APIOBJECT *object, u8 index, i32 enable) {
     }
 }
 
-APIOBJECT *APIObjectCreate(APIOBJECTSYS_s *system) {
+extern "C" APIOBJECT *APIObjectCreate(APIOBJECTSYS_s *system) {
     i32 index;
     APIOBJECT *object;
     if (system != 0 && system->object_size != 0) {
@@ -212,17 +212,17 @@ void APIObjectDestroy(APIOBJECTSYS_s *system, APIOBJECT *object) {
     memset(object, 0, system->object_size);
 }
 
-void APIObjectDestroyAll(APIOBJECTSYS_s *system) {
+extern "C" void APIObjectDestroyAll(APIOBJECTSYS_s *system) {
     if (system != 0) {
         memset(system->objects, 0, system->object_size * 64);
     }
 }
 
-u32 NuRandInt(void);
+extern "C" u32 NuRandInt(void);
 
 #include "lb1/gameapi/gameobject_unk.h"
 
-i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags);
+extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags);
 
 static f32 NuFdiv(f32 a, f32 b);
 
@@ -841,7 +841,7 @@ void APIObjectCollisions(i32 count, APIOBJECT **objects, NUVEC *minimums, NUVEC 
     }
 }
 
-i32 ParticlesPerFrame(f32 particles_per_frame, f32 frame_time) {
+extern "C" i32 ParticlesPerFrame(f32 particles_per_frame, f32 frame_time) {
     i32 scaled_count = (i32)(frame_time * 60.0f * (particles_per_frame * 65536.0f));
     i32 count = 0;
     while (scaled_count >= 0x10000) {
@@ -854,7 +854,7 @@ i32 ParticlesPerFrame(f32 particles_per_frame, f32 frame_time) {
     return count;
 }
 
-i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time) {
+extern "C" i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time) {
     return ParticlesPerFrame(particles_per_second / 60.0f, frame_time);
 }
 
@@ -862,7 +862,7 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time) {
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name) {
+extern "C" i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name) {
     for (i32 index = debris_sys->named_count; index < debris_sys->capacity; ++index) {
         if (NuStrICmp(name, debris_sys->entries[index].name) == 0) {
             return index;
@@ -882,7 +882,7 @@ i32 LookupDebrisEffectPage(char *name, i32 page);
 
 extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 
-APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count, i32 flags, char **names, i32 page) {
+extern "C" APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count, i32 flags, char **names, i32 page) {
     APIDEBRISSYS_s *sys = (APIDEBRISSYS_s *)((cursor->addr + 0xf) & ~0xf);
     cursor->addr = (cursor->addr + 0xf) & ~0xf;
     cursor->addr += sizeof(*sys);
@@ -919,9 +919,9 @@ APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count, i32 
     return 0;
 }
 
-void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position, i32 count);
+extern "C" void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position, i32 count);
 
-i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position) {
+extern "C" i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position) {
     if (type >= 0 && type < system->capacity && system->entries[type].effect != -1) {
         i32 handle = -1;
         AddFiniteShotDebrisEffect(&handle, system->entries[type].effect, position, 1);
@@ -952,9 +952,9 @@ i32 AddGameDebrisXYZ(APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z) {
     return 0;
 }
 
-void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count, i16 z_rotation, i16 y_rotation);
+extern "C" void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count, i16 z_rotation, i16 y_rotation);
 
-i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 count, u16 z_rotation, u16 y_rotation) {
+extern "C" i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 count, u16 z_rotation, u16 y_rotation) {
     if (type >= 0 && type < system->capacity && system->entries[type].effect != -1 && count > 0) {
         AddVariableShotDebrisEffect(system->entries[type].effect, position, count, z_rotation, y_rotation);
         return 1;
@@ -963,7 +963,7 @@ i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 co
 }
 
 void AddVariableShotDebrisEffectMtx3(i32 effect, nuvec_s *position, nuvec_s *momentum, i32 count, numtx_s *orientation, numtx_s *matrix);
-extern nuvec_s APIObjectZeroMomentumPC;
+extern "C" nuvec_s APIObjectZeroMomentumPC;
 
 i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 count, numtx_s *matrix) {
     if (type >= 0 && type < system->capacity && system->entries[type].effect != -1 && count > 0) {
@@ -977,7 +977,7 @@ i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 co
     return 0;
 }
 
-i32 AddGameDebrisMom(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 count, nuvec_s *momentum) {
+extern "C" i32 AddGameDebrisMom(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 count, nuvec_s *momentum) {
     if (type >= 0 && type < system->capacity && system->entries[type].effect != -1 && count > 0) {
         nuvec_s zero = {0.0f, 0.0f, 0.0f};
         if (momentum == 0) {
@@ -1148,7 +1148,7 @@ static void *FUN_0058ec00(char *name, void *block, i32 flag, i32 tag, i32 which)
 
 void *FUN_0070d6b0(char *name, i32 *block, i32 tag);
 
-i32 NuFileExists(char *name);
+extern "C" i32 NuFileExists(char *name);
 
 static void *FUN_0058ecb0(char *name, i32 *block, i32 flag, i32 tag, i32 which) {
     char buf[0x40];
@@ -1298,9 +1298,9 @@ extern "C" int NuFileExtConvert(char *dest, char *path, i32 size);
 
 void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end, i32 alignment);
 
-i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
+extern "C" i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
 
-i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size);
+extern "C" i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size);
 
 i32 NuFilePakSetItemRequired(void *hdr_ptr, i32 item_handle, i32 required);
 
@@ -1644,7 +1644,7 @@ struct ANIMLOCATOR_s {
 
 f32 animduration_blendouttime;
 
-f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out) {
+extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out) {
     i16 model_id;
     APICHARACTERMODEL *model;
     ANIMLOCATOR_s *animation_info;
@@ -1848,7 +1848,7 @@ f32 BlendTimeBetweenAnims(CHARACTER_MODEL_LAYERS *model, i32 source_animation, i
     return time;
 }
 
-void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation) {
+extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation) {
     if (packet == 0) {
         return;
     }
@@ -1879,7 +1879,7 @@ void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation) {
     }
 }
 
-void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet) {
+extern "C" void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet) {
     if (model == 0 || packet == 0) {
         return;
     }
@@ -2429,9 +2429,9 @@ struct TransMtlView {
 extern TransMtlView *g_unk02a14a00;
 extern TransMtlView *g_unk02a14a04;
 
-numtl_s *NuMtlCreate3D(i32 count);
+extern "C" numtl_s *NuMtlCreate3D(i32 count);
 
-void NuMtlUpdate(numtl_s *mtl);
+extern "C" void NuMtlUpdate(numtl_s *mtl);
 
 void APITransparentInit(void) {
     g_unk02a14a00 = (TransMtlView *)NuMtlCreate3D(1);
@@ -2619,14 +2619,14 @@ struct NUFPAR {
 };
 struct nufpar_s;
 
-nufpar_s *NuFParCreate(char *filename);
+extern "C" nufpar_s *NuFParCreate(char *filename);
 struct nufpar_s;
 
-i32 NuFParGetLine(nufpar_s *parser);
+extern "C" i32 NuFParGetLine(nufpar_s *parser);
 
-i32 NuFParGetWord(nufpar_s *parser);
+extern "C" i32 NuFParGetWord(nufpar_s *parser);
 
-void NuFParDestroy(nufpar_s *parser);
+extern "C" void NuFParDestroy(nufpar_s *parser);
 
 CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start, VARIPTR *buffer_end, i32 maximum, i32 *count_out, i32 game_stride,
                                       void **game_data_out) {

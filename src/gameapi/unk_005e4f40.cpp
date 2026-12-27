@@ -52,15 +52,15 @@ typedef struct WHIPPERPROGRESS_s {
 extern WHIPPERSTATE *Whipper_State;
 extern char *Whipper_OutputNames[];
 extern i32 g_unklb1x00960534; // the whip special move
-extern GameObject_s *Player[8];
+extern "C" GameObject_s *Player[8];
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
-i16 NewPlatPickupInst(numtx_s *mtx, i32 sfx);
+extern "C" i16 NewPlatPickupInst(numtx_s *mtx, i32 sfx);
 
-void DeletePlatinst(i32 handle);
+extern "C" void DeletePlatinst(i32 handle);
 
 extern "C" i32 EdFileReadInt(void);
 
@@ -355,7 +355,7 @@ struct SmashTarget {
 extern i32 (*g_unk00acc3c4)(i32, i32);
 extern i32 g_unk0093698c;
 
-void Hint_SetComplete(i32 id);
+extern "C" void Hint_SetComplete(i32 id);
 
 struct PickSub00606430 {
     char pad0[0xc];
@@ -440,7 +440,7 @@ struct Unklb1x_606_640View {
     i16 s15b0;
 };
 
-int qrand(void);
+extern "C" int qrand(void);
 
 extern i16 *g_unk00935e40;
 

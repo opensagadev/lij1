@@ -18,13 +18,13 @@ typedef struct nusoundinfo_s {
     u32 pad14[(0x40 - 0x14) / 4];
 } NUSOUNDINFO;
 
-i32 NuStrNICmp(const char *a, const char *b, i32 n);
+extern "C" i32 NuStrNICmp(const char *a, const char *b, i32 n);
 extern i16 *g_soundMap;
-extern NUSOUNDINFO *g_soundInfo;
+extern "C" NUSOUNDINFO *g_soundInfo;
 
 // close: block layout only; orig puts the map/flag "return -1" inline and
 // does not align the loop head, this moves it to the end and pads the loop.
-i32 GetSfxId(const char *name) {
+extern "C" i32 GetSfxId(const char *name) {
     if (name == 0) {
         return -1;
     }
@@ -83,7 +83,7 @@ char *FUN_0054f320(i32 sfx_id) {
 
 extern f32 g_masterVolume;
 
-void SetSoundVolume(f32 v) {
+extern "C" void SetSoundVolume(f32 v) {
     g_masterVolume = v;
 }
 
@@ -101,7 +101,7 @@ f32 Unk_0054f370(void) {
     return g_audioFadeLevel;
 }
 
-i32 IsSfxLooping(i32 id) {
+extern "C" i32 IsSfxLooping(i32 id) {
     if (id == -1 || g_soundInfo == 0) {
         return -1;
     }
@@ -154,29 +154,29 @@ struct SfxListenerView {
 
 extern "C" i32 GroupBuffer_GetSample(i32 group_id, i32 sequential);
 
-void *NuSound3GetListener(void);
+extern "C" void *NuSound3GetListener(void);
 
 extern "C" f32 numusicGetDuckVolume();
 
-unsigned int NuRandIntSeeded(unsigned int *seed);
+extern "C" unsigned int NuRandIntSeeded(unsigned int *seed);
 
-float NuRandFloatSeeded(unsigned int *seed);
+extern "C" float NuRandFloatSeeded(unsigned int *seed);
 
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-void PCSoundPlayPositionedLoop(const float *pos, int chan, int vol, int p4, int p5, float p6, int p7, float p8, float p9);
+extern "C" void PCSoundPlayPositionedLoop(const float *pos, int chan, int vol, int p4, int p5, float p6, int p7, float p8, float p9);
 
-void PCSoundPlayPositioned(const float *pos, int chan, int vol, int p4, int p5, float p6, int p7, float p8, float p9, int p10);
+extern "C" void PCSoundPlayPositioned(const float *pos, int chan, int vol, int p4, int p5, float p6, int p7, float p8, float p9, int p10);
 
-void PCSoundPlayPositionedWrapper(int p1, int p2, int p3, int p4, int p5, float p6, int p7, float p8, float p9);
+extern "C" void PCSoundPlayPositionedWrapper(int p1, int p2, int p3, int p4, int p5, float p6, int p7, float p8, float p9);
 
-void PCSoundPlayUnpositioned(int chan, int vol, int p3, int p4, float p5, int p6, float p7, float p8, int p9);
+extern "C" void PCSoundPlayUnpositioned(int chan, int vol, int p3, int p4, float p5, int p6, float p7, float p8, int p9);
 
-void PCSoundPlayUnpositionedWrapper(int p1, int p2, int p3, int p4, float p5, int p6, float p7, float p8);
-extern f32 nusound_fade_start;
-extern f32 nusound_fade_end;
-extern u32 nusound_seed;
-extern f32 nusound_special_positions[];
+extern "C" void PCSoundPlayUnpositionedWrapper(int p1, int p2, int p3, int p4, float p5, int p6, float p7, float p8);
+extern "C" f32 nusound_fade_start;
+extern "C" f32 nusound_fade_end;
+extern "C" u32 nusound_seed;
+extern "C" f32 nusound_special_positions[];
 extern nuvec_s g_listenerLoopPosition;
 
 #define SFX_INFO(i) (((SfxPlayInfo *)g_soundInfo)[i])
@@ -317,24 +317,24 @@ void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
 }
 
 // from saga legoapi/audio/sfx.cpp
-void PlaySfxAndSetVolume(char *name, nuvec_s *position, f32 volume) {
+extern "C" void PlaySfxAndSetVolume(char *name, nuvec_s *position, f32 volume) {
     i32 id = GetSfxId(name);
     if (id != -1) {
         PlaySfxByIdEx(id, position, volume, 1.0f);
     }
 }
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
-i32 NuFParPushCom(NUFPAR *parser, void *commands);
+extern "C" i32 NuFParPushCom(NUFPAR *parser, void *commands);
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
-void *fun_00698b40(NUFPAR *parser, void *buffer, void *ptr);
+extern "C" void *fun_00698b40(NUFPAR *parser, void *buffer, void *ptr);
 
-void *fun_00698b10(void *buffer, void *ptr);
+extern "C" void *fun_00698b10(void *buffer, void *ptr);
 
 typedef struct SoundGroup {
     i16 first_sample;
@@ -437,7 +437,7 @@ void fnAudioAudio(NUFPAR *fpar) {
 }
 
 extern SFX_FILE_INFO *g_sfxFileInfo;
-extern i32 SfxFileCount;
+extern "C" i32 SfxFileCount;
 static i32 g_numSfxNames = 0;
 extern char g_sfxFilenameSlots[][64];
 static i32 g_sfxEntIdx = 0;
@@ -663,7 +663,7 @@ void *FUN_00550640(const char *name) {
     return 0;
 }
 
-void NuFParPopCom(NUFPAR *parser);
+extern "C" void NuFParPopCom(NUFPAR *parser);
 
 void Unk_00550690(NUFPAR *fpar) {
     NuFParPopCom(fpar);
@@ -723,15 +723,15 @@ extern MUSICPLAYBACK Music;
 
 i32 NuSound3PlayStereoV(i32 token, ...);
 
-void NuSound3Update(void);
+extern "C" void NuSound3Update(void);
 
-void NuSound3StopStereoStream(i32 index);
-extern i32 NOMUSIC;
-extern i32 NOSOUND;
+extern "C" void NuSound3StopStereoStream(i32 index);
+extern "C" i32 NOMUSIC;
+extern "C" i32 NOSOUND;
 
-void NuSound3SetSFXPitch(i32 pitch);
+extern "C" void NuSound3SetSFXPitch(i32 pitch);
 
-void NuSound3StopSFX(void);
+extern "C" void NuSound3StopSFX(void);
 
 typedef struct sfxent_s {
     i32 a, b, c, d, e, f, g;
@@ -741,20 +741,20 @@ extern char g_reverbBase[];
 extern char *g_reverbBufPtr;
 extern char g_audioCom2[];
 extern i32 g_sfxEntIdx;
-extern i32 NOSOUND;
+extern "C" i32 NOSOUND;
 extern char g_sfxClear[];
 
-NUFPAR *NuFParCreate(char *filename);
+extern "C" NUFPAR *NuFParCreate(char *filename);
 
-i32 NuFParGetLine(NUFPAR *parser);
+extern "C" i32 NuFParGetLine(NUFPAR *parser);
 
-i32 NuFParInterpretWord(NUFPAR *parser);
+extern "C" i32 NuFParInterpretWord(NUFPAR *parser);
 
-void NuFParDestroy(NUFPAR *parser);
+extern "C" void NuFParDestroy(NUFPAR *parser);
 
-void NuSound3SetSampleTable(SFX_FILE_INFO *e, i32 a, i32 b);
+extern "C" void NuSound3SetSampleTable(SFX_FILE_INFO *e, i32 a, i32 b);
 
-void NuSound3SetRequestTable(char *p, i32 n);
+extern "C" void NuSound3SetRequestTable(char *p, i32 n);
 
 void LoadAudioConfig(char *filename, i32 a, i32 b) {
     NUFPAR *fpar;
@@ -787,8 +787,8 @@ void LoadAudioConfig(char *filename, i32 a, i32 b) {
 
 extern SFX_FILE_INFO *SfxFileTable;
 extern char g_sfxConfigFilename[];
-extern u16 g_globalSfxBits[];
-extern u16 SfxBits[];
+extern "C" u16 g_globalSfxBits[];
+extern "C" u16 SfxBits[];
 
 void InitSfx(VARIPTR *cursor, VARIPTR end, const char *file) {
     i32 i;
@@ -849,7 +849,7 @@ void PauseGameAudio(i32 ignored) {
 #include <stddef.h>
 // TCS layout, from saga-pc legoapi/render/core/gameliball.h
 
-extern i32 SfxFileCount;
+extern "C" i32 SfxFileCount;
 extern SFX_FILE_INFO *SfxFileTable;
 
 void Unk_00550ac0(void) {
@@ -934,8 +934,8 @@ void Unk_00550c30(f32 value) {
 }
 
 extern f32 MusicVolume;
-extern i32 NOSOUND;
-extern i32 NOMUSIC;
+extern "C" i32 NOSOUND;
+extern "C" i32 NOMUSIC;
 
 void NuSoundUnk0052bb70(int which, int vol);
 
@@ -1090,9 +1090,9 @@ void SoundStopMusic(void) {
     }
 }
 
-i32 NuSoundGetStereoStreamStatus(i32 stream);
+extern "C" i32 NuSoundGetStereoStreamStatus(i32 stream);
 
-void NuSound3FlushLoops(void);
+extern "C" void NuSound3FlushLoops(void);
 
 void NuSoundMgrUnk0052c5e0(void);
 
@@ -1147,14 +1147,14 @@ void SetLinkedCutSceneMusic(void *context, i32 state) {
 
 #define MUSIC_PLAYBACK_SWAP_FADE 5
 
-void NuSound3ResumeStereoStream(i32 index);
+extern "C" void NuSound3ResumeStereoStream(i32 index);
 extern i32 PCStereoChannel1B;
 
-void NuSound3PauseStereoStream(i32 index);
+extern "C" void NuSound3PauseStereoStream(i32 index);
 
 int NuSoundUnk0052bb30(int which);
 
-void NuSound3CancelCheckStereo(void);
+extern "C" void NuSound3CancelCheckStereo(void);
 
 int NuSoundUnk0052bb50(int which);
 
@@ -1627,10 +1627,10 @@ struct CopyMtl {
 };
 struct numtl_s;
 
-numtl_s *NuMtlCreate3D(i32 count);
+extern "C" numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;
 
-void NuMtlUpdate(numtl_s *mtl);
+extern "C" void NuMtlUpdate(numtl_s *mtl);
 
 CopyMtl *CreateCopyMat(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode, i32 depth_mode, i32 filter_mode) {
     CopyMtl *material;
@@ -1677,7 +1677,7 @@ extern i32 freedebchkptr;
 extern i32 g_unk00a0a434;
 extern struct debris_part_header_s **DmaDebTypes;
 
-i32 NuTexRead(char *path, VARIPTR *buf, VARIPTR buf_end);
+extern "C" i32 NuTexRead(char *path, VARIPTR *buf, VARIPTR buf_end);
 
 extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
 
@@ -1841,7 +1841,7 @@ void RemoveChunkFromRenderStack(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK 
     chunk->next = NULL;
 }
 
-void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
+extern "C" void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 
 void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m);
 
@@ -1909,9 +1909,9 @@ DEBRISPARTICLE *GenDebIndex(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     return particle;
 }
 
-void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
+extern "C" void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
 
-void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
+extern "C" void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
 DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     if (key->particle_cursor >= key->particle_count) {
@@ -2374,7 +2374,7 @@ extern struct debris_info_s **debtab;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-void DebrisTypeStatusAlwaysOff(i32 type) {
+extern "C" void DebrisTypeStatusAlwaysOff(i32 type) {
     if (type != -1) {
         debtab[type]->status = 0;
     }
@@ -2382,7 +2382,7 @@ void DebrisTypeStatusAlwaysOff(i32 type) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-void DebrisTypeStatusAlwaysOn(i32 type) {
+extern "C" void DebrisTypeStatusAlwaysOn(i32 type) {
     if (type != -1) {
         debtab[type]->status = 2;
     }
@@ -2712,7 +2712,7 @@ void DebrisSetDrawFlag(i32 handle, i8 draw_flag) {
 }
 struct NUGSCN_s;
 
-i16 NuPortalWhichRoom(NUGSCN_s *scene, NUVEC *pos);
+extern "C" i16 NuPortalWhichRoom(NUGSCN_s *scene, NUVEC *pos);
 
 void DebrisSetRoomID(i32 handle, NUGSCN_s *scene) {
     if (scene != NULL) {
@@ -2789,12 +2789,12 @@ static __inline f32 DebrisFabs(f32 value) {
 #define DebrisMtxCopyPrivate(d, s) NuMtxCopyInline((f32 *)(d), (f32 *)(s))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+extern "C" void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+extern "C" void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 extern i32 g_unk00a23740;
 
-void DebrisSetRenderGroup(i32 v) {
+extern "C" void DebrisSetRenderGroup(i32 v) {
     g_unk00a23740 = v;
 }
 

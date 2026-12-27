@@ -81,7 +81,7 @@ struct Unklb1x_637_a70Info {
     u64 f8;
 };
 
-extern char *Player[];
+extern "C" char *Player[];
 
 void ClearTakeOverObjectSys(void) {
     memset(g_unk00ad0eb8, 0, 0x160);
@@ -190,9 +190,9 @@ void FUN_0060de50(Unk0060de50Src *s, Unk0060de50Player *p) {
     }
 }
 
-void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
-                                       NUMTX *particle_orientation);
-extern f32 FRAMETIME;
+extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
+                                                  NUMTX *particle_orientation);
+extern "C" f32 FRAMETIME;
 
 static inline void TagGetPoint(char *obj, NUVEC *out, f32 fraction) {
     out->x = *(f32 *)(obj + 0x80);

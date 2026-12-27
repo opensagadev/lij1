@@ -110,7 +110,7 @@ static i32 Unk_0060ce80(Unk0060ce80Obj *o) {
 extern u32 ClimbTypes[][7];
 extern i32 g_unk009369d4;
 
-void Hint_SetComplete(i32 id);
+extern "C" void Hint_SetComplete(i32 id);
 
 i32 Unk_0060cef0(f32 *pos, Unk0060ce80Obj *o) {
     i32 n = g_unk00ad0eb0;

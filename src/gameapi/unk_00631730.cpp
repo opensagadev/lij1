@@ -49,7 +49,7 @@ struct ShadowWorld_s {
 #undef SHADOW_WORLD
 #undef SHADOW_LIGHT
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 // Keeps Unk_00618d50 alive and static until its caller is in this file.
 // The carried object's view of the +0x9bc pointer.
@@ -91,7 +91,7 @@ struct Unk6318a0Obj {
     Unk6318a0P138 *p138;
 };
 
-extern Unk6425e0Cam *GameCam;
+extern "C" Unk6425e0Cam *GameCam;
 
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos, i32 count, f32 time, i32 a, i32 b, i32 c);
 

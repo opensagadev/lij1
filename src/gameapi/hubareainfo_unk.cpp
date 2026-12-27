@@ -38,10 +38,10 @@ typedef struct HUBEPISODEINFO_s {
 
 HUBEPISODEINFO *g_unk00ace870;
 
-i32 NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
-nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
-extern GameObject_s *Player[8];
+extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
+extern "C" GameObject_s *Player[8];
 
 // nearest episode special to the given players (mask)
 HUBEPISODEINFO *HubEpisodeInfo_FindNearestMapToPlayers(u32 players) {
@@ -89,7 +89,7 @@ i32 Hub_GetSelectAreaCamPos(nuvec_s *start, nuvec_s *next) {
     return 1;
 }
 
-void CutSceneConfigMissing(void) {
+extern "C" void CutSceneConfigMissing(void) {
 }
 
 #define CUTINFO_NO_FOG 0x4 /* no_fog */

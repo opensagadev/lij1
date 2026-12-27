@@ -113,21 +113,21 @@ typedef struct ZIPUPSTATE_s {
     i16 sfx; // 0x34
 } ZIPUPSTATE;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 i32 AvailableToPlayer(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
 
-i16 NewPlatPickupInst(numtx_s *mtx, i32 sfx);
+extern "C" i16 NewPlatPickupInst(numtx_s *mtx, i32 sfx);
 
-void DeletePlatinst(i32 handle);
+extern "C" void DeletePlatinst(i32 handle);
 
 extern "C" void NewTerrPlatformsOff(void);
 
-f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
+extern "C" f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
 
-void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+extern "C" void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 extern f32 g_unklb1x009ca98c;
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 extern ZIPUPSTATE *ZipUp_State;
@@ -721,12 +721,12 @@ struct Unk5e2ae0Mtl {
 extern Unk5e2ae0Mtl *g_unk00acc324;
 struct numtl_s;
 
-numtl_s *NuMtlCreate3D(i32 count);
+extern "C" numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;
 
-void NuMtlUpdate(numtl_s *mtl);
+extern "C" void NuMtlUpdate(numtl_s *mtl);
 
-i32 NuTexRead(char *path, VARIPTR *buffer, void *tex);
+extern "C" i32 NuTexRead(char *path, VARIPTR *buffer, void *tex);
 
 void FUN_005e2ae0(char *name, VARIPTR *buffer, void **tex) {
     char path[0x40] = "stuff\\";
@@ -763,7 +763,7 @@ extern f32 g_unk00935c84;
 extern u32 g_unk00935d40;
 extern f32 g_unk00acc3a4;
 
-i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix, void *material);
+extern "C" i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix, void *material);
 
 void FUN_005e2c10(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl, f32 t, f32 g, f32 spacing, f32 width) {
     f32 m[16];

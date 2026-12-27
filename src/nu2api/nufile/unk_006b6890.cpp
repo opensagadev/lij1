@@ -18,7 +18,7 @@ struct numemfile_s {
 
 extern numemfile_s memfiles[20];
 
-NUFPAR *NuFParOpen(NUFILE file_handle);
+extern "C" NUFPAR *NuFParOpen(NUFILE file_handle);
 
 static inline NUFILE NuMemFileOpen(void *buf, i32 buf_size, i32 mode) {
     i32 i;
@@ -55,7 +55,7 @@ typedef struct nufpcomjmp_noctx_s {
     nufpcomfn *fn;
 } NUFPCOMJMP;
 
-NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize) {
+extern "C" NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize) {
     if (bufferSize != 0 && buffer != 0) {
         NUFILE file_handle = NuMemFileOpen(buffer, bufferSize, 0);
         if (file_handle != 0) {

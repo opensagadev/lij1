@@ -47,14 +47,14 @@ struct TRAFFICANIMSYS_s {
 };
 struct nuhspecial_s;
 
-TrafficLink *NuLinkedListGetHead(NULISTHDR *list);
+extern "C" TrafficLink *NuLinkedListGetHead(NULISTHDR *list);
 
-TrafficLink *NuLinkedListGetNext(NULISTHDR *list, TrafficLink *node);
+extern "C" TrafficLink *NuLinkedListGetNext(NULISTHDR *list, TrafficLink *node);
 
-void NuLinkedListRemove(NULISTHDR *list, TrafficLink *node);
+extern "C" void NuLinkedListRemove(NULISTHDR *list, TrafficLink *node);
 
-void NuLinkedListAppend(NULISTHDR *list, TrafficLink *node);
-extern f32 FRAMETIME;
+extern "C" void NuLinkedListAppend(NULISTHDR *list, TrafficLink *node);
+extern "C" f32 FRAMETIME;
 
 static TrafficLink *TrafficAnimSys_Spawn(TRAFFICANIMSYS_s *system, TRAFFICANIM_s *animation, i32 vehicle_index, f32 frame) {
     TrafficLink *instance = NULL;

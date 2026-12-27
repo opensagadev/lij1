@@ -60,4 +60,4 @@ typedef struct nuapi_s {
     f32 unkf0;                  // 0xf0
 } NUAPI;
 
-extern NUAPI nuapi;
+extern "C" NUAPI nuapi;

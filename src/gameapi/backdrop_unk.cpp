@@ -8,15 +8,15 @@
 
 typedef struct nufpar_s NUFPAR;
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
-char *NuSpecialGetName(nuhspecial_s *sp);
+extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
 
 struct BDPIECE_s {
     nuhspecial_s special;        // 0x00
@@ -50,7 +50,7 @@ extern BACKDROP_s *g_unk0098e91c;
 static BDPIECE_s *g_unk0098e920;
 struct nugscn_s;
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
+extern "C" i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 
 struct BDSYS_s {
     u8 pad0[0xa00];
@@ -217,7 +217,7 @@ extern "C" i32 NuSpecialDrawAt(void *sp, void *mtx);
 
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, void *min, void *max);
 
-i32 qrand(void);
+extern "C" i32 qrand(void);
 
 // A live piece instance: list link, piece template, owner and draw matrix.
 struct BDNODE_s {
@@ -233,8 +233,8 @@ struct BDCam {
     f32 x, y, z; // 0x11c
 };
 
-extern BDCam *GameCam;
-extern f32 FRAMETIME;
+extern "C" BDCam *GameCam;
+extern "C" f32 FRAMETIME;
 
 // Scroll axis/direction of the system: 0/1 = +-x, 2/3 = +-y, 4/5 = +-z.
 static BDNODE_s *FUN_0040c470(BACKDROP_s *bd, BDSYS_s *sys) {
@@ -488,7 +488,7 @@ typedef struct TIMER_s {          // size 0x10
     u32 update_count;             // 0xc
 } TIMER;
 
-extern TIMER GameTimer;
+extern "C" TIMER GameTimer;
 
 typedef struct BATARANG_TARGET_s { // size 0x14
     void *object;                  // 0x00

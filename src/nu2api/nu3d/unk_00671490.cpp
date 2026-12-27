@@ -641,11 +641,11 @@ void Unk_00671e80(void) {
 
 extern "C" int sprintf(char *, const char *, ...);
 
-int NuFileOpen(char *path, int mode);
+extern "C" int NuFileOpen(char *path, int mode);
 
-int NuFileWrite(int file, void *data, int size);
+extern "C" int NuFileWrite(int file, void *data, int size);
 
-void NuFileClose(int file);
+extern "C" void NuFileClose(int file);
 
 class ShaderBuilderGen {
   public:

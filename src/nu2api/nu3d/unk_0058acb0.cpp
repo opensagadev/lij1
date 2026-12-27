@@ -1,9 +1,9 @@
 // nu2api/nu3d/unk_0058acb0.cpp: ported from lb1 (tools/mapping/port.py).
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-int NuStrCpy(char *dst, const char *src);
+extern "C" int NuStrCpy(char *dst, const char *src);
 
-int NuStrLen(const char *s);
+extern "C" int NuStrLen(const char *s);
 
 static __declspec(noinline) char *Unk_0058acb0(char **pos, const char *s) {
     int len = NuStrLen(s);
@@ -43,26 +43,26 @@ struct SubPos0058ace0 {
     i32 v[5];
 };
 
-SubParser0058ace0 *NuFParCreate(char *filename);
+extern "C" SubParser0058ace0 *NuFParCreate(char *filename);
 
 void NuFParGetPos(SubParser0058ace0 *p, SubPos0058ace0 *pos);
 
 void NuFParSetPos(SubParser0058ace0 *p, SubPos0058ace0 *pos);
 
-int NuFParGetLine(SubParser0058ace0 *p);
+extern "C" int NuFParGetLine(SubParser0058ace0 *p);
 
-int NuFParGetWord(SubParser0058ace0 *p);
+extern "C" int NuFParGetWord(SubParser0058ace0 *p);
 
-f32 NuFParGetFloatRDP(SubParser0058ace0 *p);
+extern "C" f32 NuFParGetFloatRDP(SubParser0058ace0 *p);
 struct nufpar_s;
 
-void NuFParDestroy(nufpar_s *p);
+extern "C" void NuFParDestroy(nufpar_s *p);
 
-int NuStrICmp(const char *a, const char *b);
+extern "C" int NuStrICmp(const char *a, const char *b);
 
-int NuStrLen(const char *s);
+extern "C" int NuStrLen(const char *s);
 
-int NuStrCpy(char *dst, const char *src);
+extern "C" int NuStrCpy(char *dst, const char *src);
 
 char *NuStringTableGetByName(char *name);
 

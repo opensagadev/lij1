@@ -20,11 +20,11 @@ extern i32 MenusUsed;
 extern i32 MenuLanguages;
 static u8 MENUHEADERR = 0;
 extern u8 MENUNORMALB;
-extern u8 MENUENTRYR;
+extern "C" u8 MENUENTRYR;
 extern u8 MENUWARNG;
 extern u8 MENUWARNB;
-extern u8 MENUFLASH0R;
-extern u8 MENUFLASH1G;
+extern "C" u8 MENUFLASH0R;
+extern "C" u8 MENUFLASH1G;
 static i32 header_r = 0;
 extern char MenuHeader[];
 static u8 MENUHEADERG = 0x7f;
@@ -36,9 +36,9 @@ extern i32 MenuFadeEnabled;
 extern i32 MenuDrawDropShadows;
 extern NUMTL *MenuFadeMtl;
 
-NUMTL *NuMtlCreate(i32 count);
+extern "C" NUMTL *NuMtlCreate(i32 count);
 
-void NuMtlUpdate(NUMTL *mtl);
+extern "C" void NuMtlUpdate(NUMTL *mtl);
 
 void Unk_00519930(i32 unk);
 extern i32 g_shadowMethod;
@@ -416,7 +416,7 @@ void MenuRegisterSoundFX(int a, int b, int c, int d) {
 // does not compile yet: C2039: 'memory_x' : is not a member of 'MENUFNINFO_s'
 
 // from saga-pc gameapi/gamemenuall.cpp
-void MenuRememberCursor(MENU *menu) {
+extern "C" void MenuRememberCursor(MENU *menu) {
     if (menu->menu == -1) {
         return;
     }
@@ -429,13 +429,13 @@ void MenuRememberCursor(MENU *menu) {
 }
 
 extern i32 MENUSFX_MENUBACK;
-extern i32 MenuA;
+extern "C" i32 MenuA;
 extern i32 MenuValidated;
 extern i32 CurrentMenuId;
 
 typedef void (*MENUEXITFN)(MENU *);
 
-MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused) {
+extern "C" MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused) {
     MENU *menu = 0;
     i32 index;
     i32 selected = -1;
@@ -521,7 +521,7 @@ MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused) {
     return menu;
 }
 
-void BackupMenu(void) {
+extern "C" void BackupMenu(void) {
     i32 level = GameMenuLevel;
     if (level != 0) {
         MENU *menu = (MENU *)&GameMenu[level];
@@ -615,7 +615,7 @@ void MenuRepeat(i32 *held, i32 *repeat, f32 *repeat_time, u8 *repeat_count, f32 
 
 extern i32 MenuResult;
 extern i32 menu_pulsate_angle;
-extern f32 menu_pulsate;
+extern "C" f32 menu_pulsate;
 extern f32 sfx_wait;
 extern f32 g_menuPromptAlphaMin;
 extern i32 MenuSuppressUpHeld;
@@ -627,7 +627,7 @@ extern i32 MENUSFX_MENUMOVE;
 typedef void (*MENUUPDATEFN)(MENU *menu);
 struct nuvec_s;
 
-void PlaySfxById(i32 sfx_id, nuvec_s *position);
+extern "C" void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
 i32 FUN_00696e30(u32 primary_held, u32 primary_pressed, u32 alternate_held, u32 alternate_pressed, f32 elapsed, u32 confirm_mask,
                  u32 cancel_mask, u32 start_mask, u32 select_mask) {
@@ -912,8 +912,8 @@ extern "C" void MenuRequestSave(void) {
 }
 
 extern i32 SAVESIZE;
-extern i32 SAVESIZE_ADDITIONAL;
-extern i32 saveload_freespace;
+extern "C" i32 SAVESIZE_ADDITIONAL;
+extern "C" i32 saveload_freespace;
 extern i32 saveload_cardtype;
 extern i32 saveload_cardformatted;
 extern i32 saveload_filecorrupt;
@@ -1002,8 +1002,8 @@ void MenuEnterAutoSaveCancel(MENU *menu) {
     }
 }
 
-extern i32 saveload_autosave;
-extern i32 MenuLoadOccurred;
+extern "C" i32 saveload_autosave;
+extern "C" i32 MenuLoadOccurred;
 extern i32 g_unk00ad8244;
 
 // from saga-pc gameapi/gamemenuall.cpp
@@ -1479,8 +1479,8 @@ void FUN_00698280(MENU *menu) {
     }
 }
 
-extern i32 memcard_autosaveinprogress;
-extern i32 memcard_autosaveneeded;
+extern "C" i32 memcard_autosaveinprogress;
+extern "C" i32 memcard_autosaveneeded;
 extern f32 memcard_saveresult_delay;
 extern f32 memcard_autosavepostdelay;
 extern i32 MenuValidated;
@@ -1565,7 +1565,7 @@ extern unsigned short *apitxt_PRESENT;
 extern unsigned short *apitxt_EMPTY;
 extern unsigned short *apitxt_NOSPACE;
 extern unsigned short *g_txt_GEN_CONTINUE;
-extern unsigned short *g_txt_GEN_SAVEGAME;
+extern char *apitxt_SAVEGAME;
 extern unsigned short *apitxt_LOADGAME;
 extern unsigned short *apitxt_DELETEGAME;
 extern unsigned short *apitxt_GAMESAVED;
@@ -1670,7 +1670,7 @@ void MenuLoadTechnicalStrings(char *filepath, char *language, VARIPTR *buffer, V
     apitxt_EMPTY = NuStringTableGetByName("GEN_EMPTY");
     apitxt_NOSPACE = NuStringTableGetByName("GEN_NOSPACE");
     g_txt_GEN_CONTINUE = NuStringTableGetByName("GEN_CONTINUE");
-    g_txt_GEN_SAVEGAME = NuStringTableGetByName("GEN_SAVEGAME");
+    apitxt_SAVEGAME = (char *)NuStringTableGetByName("GEN_SAVEGAME");
     apitxt_LOADGAME = NuStringTableGetByName("GEN_LOADGAME");
     apitxt_DELETEGAME = NuStringTableGetByName("GEN_DELETEGAME");
     apitxt_GAMESAVED = NuStringTableGetByName("GEN_GAMESAVED");

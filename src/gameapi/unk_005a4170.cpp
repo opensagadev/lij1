@@ -106,9 +106,9 @@ struct Unk5a4460Obj {
     f32 f2d8;
 };
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
-extern void *things_scene;
+extern "C" void *things_scene;
 
 // from lb1 gameapi/unk_005a4410.cpp
 static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special, char *name) {
@@ -126,7 +126,7 @@ void Unk_InlineUser_005a4410(WORLDINFO_s *world, nuhspecial_s *special, char *na
     out[2] = SpinnerFindSpecial(world, special + 2, name);
 }
 
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s *max);
 
@@ -134,7 +134,7 @@ extern nuhspecial_s g_unk00aaafd8;
 
 extern nuhspecial_s thingsSceneBase;
 
-i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
+extern "C" i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
 // from lb1 gameapi/unk_005a4410.cpp
 static void FUN_005a4460(Unk5a4460Obj *o) {

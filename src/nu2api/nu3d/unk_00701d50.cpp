@@ -210,7 +210,7 @@ struct Unklb1x_6f0_520Hdr {
 
 extern "C" void *NuAlloc(int size, const char *file, int line);
 
-extern i32 NuFileRead(i32 file, void *buf, i32 size);
+extern "C" i32 NuFileRead(i32 file, void *buf, i32 size);
 
 // Table counts and pointers of the scene being uploaded, cleared as one block.
 struct SceneVideoResources {
@@ -579,11 +579,11 @@ InstSurfEntry44 *FUN_006e1be0(void *key);
 
 extern "C" void NuFree(void *addr, const char *file, int line);
 
-void NuMtxSetIdentity(numtx_s *m);
+extern "C" void NuMtxSetIdentity(numtx_s *m);
 
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 
-void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
+extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
 
 void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node, char *curve_mask);
 extern i32 g_unk009738f8;

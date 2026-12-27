@@ -47,15 +47,15 @@ extern i32 g_nuScreenDumpUnk029d212c;
 
 void NudxFw_GrabThumbnailScreenshotAsBMP(i32 a, i32 b);
 
-void *NuFileOpen(char *name, i32 mode);
+extern "C" void *NuFileOpen(char *name, i32 mode);
 
-i32 PcApiGetCallBufferCount();
+extern "C" i32 PcApiGetCallBufferCount();
 
-i32 PcApiGetCallBuffer();
+extern "C" i32 PcApiGetCallBuffer();
 
-void NuFileWrite(void *file, i32 a, i32 b);
+extern "C" void NuFileWrite(void *file, i32 a, i32 b);
 
-void NuFileClose(void *file);
+extern "C" void NuFileClose(void *file);
 
 void NudxFw_ReleaseThumbnailScreenshotData();
 extern i32 PCDeviceHardwareVertexProcessingPC;
@@ -168,7 +168,7 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 pool, u32 fv
 extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, void **resource, struct HANDLE *shared_handle);
 struct Unk_VtObj;
 
-i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
+extern "C" i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
 struct Unk_VtObj2;
 
 void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
@@ -709,7 +709,7 @@ void NuMovieGrabDetachFrameBuffer(NUMOVIEGRABINFO *info) {
     }
 }
 
-extern CD3DCoreGrab PCDeviceBackend;
+extern "C" CD3DCoreGrab PCDeviceBackend;
 
 // Grabs the back buffer as a .bmp image and copies its pixels out.
 i32 NuMovieGrabGetFrame(NUMOVIEGRABINFO *info) {
@@ -834,7 +834,7 @@ void Unk_006c0ef0(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-void NuRndrShadowDirCol(const NUVEC *direction, u32 colour, f32 near_distance, f32 far_distance) {
+extern "C" void NuRndrShadowDirCol(const NUVEC *direction, u32 colour, f32 near_distance, f32 far_distance) {
     PCShadowState.direction = *direction;
     PCShadowNearValue = near_distance;
     PCShadowFarValue = far_distance;

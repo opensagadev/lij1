@@ -262,7 +262,7 @@ typedef Unk_AIPacketObj *AIGETNAMEDAPIOBJECT(AISYS_s *sys, char *name);
 
 extern AIGETNAMEDAPIOBJECT *GetNamedAPIObjectFn;
 
-f32 AIParamToFloat(AISCRIPTPROCESS_s *process, char *str);
-f32 AIParamToFloatEx(AIPACKET_s *packet, AISCRIPTPROCESS_s *process, char *str);
-i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *process, char *name);
+extern "C" f32 AIParamToFloat(AISCRIPTPROCESS_s *process, char *str);
+extern "C" f32 AIParamToFloatEx(AIPACKET_s *packet, AISCRIPTPROCESS_s *process, char *str);
+extern "C" i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *process, char *name);
 void AIScriptProcess(AISYS_s *sys, GameObject_s *obj, AISCRIPTPROCESS_s *packet, AISCRIPTPROCESS_s *process, f32 elapsed);

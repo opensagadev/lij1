@@ -19,7 +19,7 @@ void SetSaveFolderParam(i32 v) {
     g_unk00921b04 = v;
 }
 
-extern i32 g_unk009cc754;
+extern "C" void *NuHwParameter33;
 
 void PcRegisterSaveMetadata(void *src) {
     if (src) {
@@ -28,7 +28,7 @@ void PcRegisterSaveMetadata(void *src) {
 }
 
 void SetUnk009cc754(i32 v) {
-    g_unk009cc754 = v;
+    NuHwParameter33 = (void *)v;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -49,7 +49,7 @@ extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
     g_unk009cc738 = 1;
 }
 
-extern i32 SoundVoiceEnabledGate;
+extern "C" i32 SoundVoiceEnabledGate;
 extern void *g_unk009cc560;
 extern i32 g_unk009cc758;
 extern i32(__stdcall *g_unk02a17b84)(i32);

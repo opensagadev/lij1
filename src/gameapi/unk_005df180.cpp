@@ -10,7 +10,7 @@ extern char g_unk00935638[], g_unk009359b8[];
 static u8 *g_unk00acc31c = 0;
 static u8 *g_unk00acc320 = 0;
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 void Surface_Deflect(NUVEC *normal, NUVEC *movement, NUVEC *result, i32 mode) {
     f32 correction;

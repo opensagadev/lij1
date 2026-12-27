@@ -54,11 +54,11 @@ typedef struct SECURITYDOORPROGRESS_s {
 
 extern char *SecurityDoor_OutputName;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 
@@ -105,9 +105,9 @@ struct DrawMtxView {
     f32 pos[3];
 };
 
-i32 NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 static void SecurityDoor_GetCurrentPosAndYRot(PosRotView *o, f32 *pos, i16 *rot) {
     *(nuvec_s *)pos = *(nuvec_s *)o->pos;
@@ -119,7 +119,7 @@ static void SecurityDoor_GetCurrentPosAndYRot(PosRotView *o, f32 *pos, i16 *rot)
     }
 }
 
-void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
+extern "C" void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
 
 struct Unklb1x_629_950Type {
     char *name; // 0x00
@@ -310,7 +310,7 @@ void SecurityDoor_SetVisibility(GIZMO *gizmo, i32 visible) {
 }
 
 extern f32 g_unklb1x009ca98c;
-extern f32 ShadNorm[];
+extern "C" f32 ShadNorm[];
 extern char *g_unk00a8f1ac;
 extern char *g_unklb1x00acd774;
 extern i16 g_unklb1x00961ae4;
@@ -323,9 +323,9 @@ extern i16 g_unklb1x00961b08;
 
 extern "C" void NewTerrPlatformsOff(void);
 
-f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 a);
+extern "C" f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 a);
 
-void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+extern "C" void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 extern "C" void PlatInstRotate(i32 index, i32 rotate);
 struct MINIANIMPACKET_s;
@@ -434,11 +434,11 @@ struct Unk62a250Anim {
 };
 struct nuinstanim_s;
 
-nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
-f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
+extern "C" f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
 
-i32 GetSfxId(const char *name);
+extern "C" i32 GetSfxId(const char *name);
 
 #define ANIM_PTR(ix) (&((Unk62a250Anim *)world->anims)[ix])
 #define DT (((Unklb1x_629_950Type *)SecurityDoorTypes)[door->type])
@@ -593,25 +593,25 @@ struct MINIANIMPACKET_s;
 struct CHARACTERMODEL_s;
 struct ANIMPACKET_s;
 struct GameObject_s;
-extern f32 FRAMETIME;
-extern i32 editor_active;
+extern "C" f32 FRAMETIME;
+extern "C" i32 editor_active;
 extern i32 g_unklb1x0096059c;
 
-f32 SeekLinearF(f32 current, f32 target, f32 step);
+extern "C" f32 SeekLinearF(f32 current, f32 target, f32 step);
 
 void UpdateMiniAnimPacket(CHARACTERMODEL_s *model, MINIANIMPACKET_s *mini_packet, f32 frame_step, f32 movement_speed, f32 blend_step);
 
 void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini, ANIMPACKET_s *packet);
 
-f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
+extern "C" f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 
 void PlayGruntSfx(GameObject_s *object);
 
-void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 volume);
+extern "C" void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 volume);
 
 void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
 
-void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
+extern "C" void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 
 #define UNK62A600_TYPE(d) (&((Unk4e83e0Type *)SecurityDoorTypes)[(d)->type])
 
@@ -834,7 +834,7 @@ struct numtx_s;
 struct nuhspecial_s;
 struct APICHARACTERMODEL;
 struct SecCharSys_lb1x0062b540;
-extern SecCharSys_lb1x0062b540 *apicharsys;
+extern "C" SecCharSys_lb1x0062b540 *apicharsys;
 
 APICHARACTERMODEL *APICharacterLoaded(i32 character_id);
 
@@ -850,7 +850,7 @@ i32 GameDrawCharacterModel(char *model, void *animation, numtx_s *matrix, numtx_
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation, u16 z_rotation, f32 alpha, f32 scale, i32 object0,
                       i32 object1);
 
-int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 struct Unk62adf0AnimPacket {
     u32 data[0x12];
@@ -1146,7 +1146,7 @@ nuvec_s *SecurityDoor_GetPos(GIZMO *gizmo) {
     return &((SECURITYDOOR *)gizmo->object)->position;
 }
 
-void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
+extern "C" void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 
 void SecurityDoors_AddLevelSfx(void *world, void *sys_ptr, i32 *ids, i32 *count, i32 capacity) {
     SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;

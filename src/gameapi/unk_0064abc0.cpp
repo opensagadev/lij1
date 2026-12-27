@@ -124,9 +124,9 @@ void __stdcall Vec_SetRandomZ(NuVecAng_s *v) {
     v->x = 0.0f;
 }
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
-i32 RotDiff(u16 current, u16 target);
+extern "C" i32 RotDiff(u16 current, u16 target);
 
 struct CustomPieceAnim {
     f32 duration;      // 0x0
@@ -219,13 +219,13 @@ struct Unklb1x_672_310View {
     u32 Mask(u16 *idx, i32 sel, i32 unused, i32 mode);
 };
 
-extern i32 GAMEDEMO;
+extern "C" i32 GAMEDEMO;
 
-i32 Game_100PercentComplete();
+extern "C" i32 Game_100PercentComplete();
 
 i32 InCollectList_Index(i32 id, struct CollectEntry_s *list, i32 count);
 
-i32 Collection_Got(i32 id);
+extern "C" i32 Collection_Got(i32 id);
 
 i32 FUN_00615650(i32 a, u32 mask);
 

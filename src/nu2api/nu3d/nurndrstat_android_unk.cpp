@@ -16,7 +16,7 @@ void RndrStateSetReflection(i32 reflection) {
     g_rndr_state_reflection_state = NULL;
 }
 
-void NuRndrClear(i32 clear_flags, i32 bg_colour, f32 alpha);
+extern "C" void NuRndrClear(i32 clear_flags, i32 bg_colour, f32 alpha);
 extern f32 g_rndr_fog_far_b108d0;
 extern f32 g_rndr_fog_b108d4;
 extern f32 g_rndr_fog_b108d8;
@@ -342,7 +342,7 @@ struct RndrFaceMat {
 struct nuvec_s;
 struct nuvec4_s;
 
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
+extern "C" f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 struct Unklb1x_6ec_540Lights {
     f32 v[7][4];
@@ -455,7 +455,7 @@ struct RndrTexParamslb1x006eca90 {
 void Unk_006c33c0(void) {
 }
 
-int NuRndrSetFxMtx(void) {
+extern "C" int NuRndrSetFxMtx(void) {
     return 1;
 }
 
@@ -486,7 +486,7 @@ void NuRndrDwaInit(void) {
 }
 struct numtx_s;
 
-void NuMtxSetIdentity(numtx_s *m);
+extern "C" void NuMtxSetIdentity(numtx_s *m);
 
 void NuRndrInitGeneric(void);
 
@@ -813,7 +813,7 @@ i32 Unk_006c3ab0(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-void NuRndrGradClear(i32 clear_flags, i32 top_colour, i32 bottom_colour, f32 alpha) {
+extern "C" void NuRndrGradClear(i32 clear_flags, i32 top_colour, i32 bottom_colour, f32 alpha) {
     NuRndrClear(clear_flags, bottom_colour, alpha);
 }
 
@@ -1099,9 +1099,9 @@ extern f32 g_unk029941f0;
 extern i32 PS2_REZ_W;
 extern i32 PS2_REZ_H;
 
-void NudxFw_D3DBeginCriticalSection(void);
+extern "C" void NudxFw_D3DBeginCriticalSection(void);
 
-void NudxFw_D3DEndCriticalSection(void);
+extern "C" void NudxFw_D3DEndCriticalSection(void);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp (NuVpUpdate)
 void NuVpUpdate(void) {
@@ -1298,7 +1298,7 @@ void NuSpecialConstAlpha(int enabled, f32 alpha);
 
 i32 NuDisplayListRndrSpecial(nuhspecial_s *handle, numtx_s *matrix, i32 a, i32 b, i32 c);
 
-i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha) {
+extern "C" i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha) {
     i32 result;
     if (handle->scene == NULL) {
         return 0;
@@ -1368,13 +1368,13 @@ typedef numtx_s NUMTX;
 extern "C" NUMTX CameraMtx;
 extern NUMTX numtx_identity;
 
-void NuVecInvMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
+extern "C" void NuVecInvMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 
-void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t);
+extern "C" void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t);
 
-void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
+extern "C" void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 
-f32 NuVecDot(NUVEC *a, NUVEC *b);
+extern "C" f32 NuVecDot(NUVEC *a, NUVEC *b);
 #include "lb1/nu2api/numath/nuvec_api.h"
 
 void NuRndrStateSetSpecularLightEx(const NUVEC *direction, const NUMTX *m, const NUVEC *intensity);
@@ -1493,7 +1493,7 @@ void NuRndrReleaseTextures(void) {
 }
 struct Unk_VtObj;
 
-i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
+extern "C" i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
 extern i32 NuDebrisFrameVertexCount;
 
 void Unk_ResetRndrState(void) {
@@ -1679,7 +1679,7 @@ struct DebrisPlane {
 extern NUMTX NuRndr_DebrisMtx;
 extern DebrisPlane NuRndr_DebrisPlane;
 
-void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
+extern "C" void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp (NuRndrParticleDraw)
 void NuRndrParticleDraw(i32 unused0, PC_PARTICLE_SHAPE *shape, PC_PARTICLE_LAUNCH *launches, f32 time, NUMTX *matrix, i32 unused1,

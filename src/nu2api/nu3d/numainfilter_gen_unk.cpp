@@ -166,7 +166,7 @@ struct PcGlobalLightingState {
     NUVEC intensity[3];
 };
 
-extern PcGlobalLightingState PCGlobalLightingState;
+extern "C" PcGlobalLightingState PCGlobalLightingState;
 
 i32 NuRndrSetAmbientLightPS(const NUVEC *colour);
 
@@ -186,7 +186,7 @@ extern i32 g_unk029f2668;
 extern NUVEC4 g_unk029f266c;
 extern i32 g_unk029f267c;
 
-i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
+extern "C" i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 static void Unk_006d4b20(NUVEC *direction, NUVEC4 *intensity) {
@@ -850,7 +850,7 @@ u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
 
 void PCGraphicsBindEffectTexture(UnkGraphicsRenderTexture *texture, u32 stage);
-extern u32 PCDeviceSamplerInvalidation[][2];
+extern "C" u32 PCDeviceSamplerInvalidation[][2];
 
 // from saga-pc nu2api/nu3d_includes.cpp
 static void Nu3dIncludesBindEffectTexture(UnkGraphicsRenderTexture *texture, u32 stage) {
@@ -1127,8 +1127,8 @@ void Unk_InlineUser_006d5b40(i32 mode) {
     Unk_006d5b40(mode);
 }
 
-extern u8 PCDeviceStateCacheEnabled;
-extern i32 g_unk009d1f3c;
+extern "C" u8 PCDeviceStateCacheEnabled;
+extern "C" i32 g_unk009d1f3c;
 
 static void Unk_006d5bd0(i32 mode, u32 value) {
     if (PCDeviceStateCacheEnabled && g_unk009d1f3c == mode && mode != 0xa) {

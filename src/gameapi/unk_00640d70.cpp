@@ -41,8 +41,8 @@ typedef struct PUZZLESYS_s {
     nuhspecial_s pieces[9]; // 0x08
 } PUZZLESYS;
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
-extern nugscn_s *things_scene;
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" nugscn_s *things_scene;
 extern nuhspecial_s g_puzzleTarget;
 extern nuhspecial_s g_puzzleGlow;
 
@@ -329,7 +329,7 @@ static void Unk_StoreSlot(Unk641180Obj *o, u32 slot) {
     }
 }
 
-int qrand(void);
+extern "C" int qrand(void);
 
 // Random walk of the puzzle cursor: `count` steps, saving the first three
 // layouts after the cursor has moved.
@@ -350,7 +350,7 @@ static void Unk_PuzzleShuffle(Unk641020Obj *o, i32 count) {
 
 #define SF_AT(p, o, T) (*(T *)((char *)(p) + (o)))
 struct GameObject_s;
-extern nuvec_s v000;
+extern "C" nuvec_s v000;
 static f32 g_unklb1x00968a70 = 1.0f;
 static f32 g_unklb1x00968a74 = 0.2f;
 static u8 g_unk00ad32bc;
@@ -438,25 +438,25 @@ struct PuzzleSys {
     nuhspecial_s pieces[9]; // 0x08
 };
 
-extern nuvec_s v001;
+extern "C" nuvec_s v001;
 
-void NuMtxSetRotationX(numtx_s *m, i32 a);
+extern "C" void NuMtxSetRotationX(numtx_s *m, i32 a);
 
-void NuMtxRotateY(numtx_s *m, i32 a);
+extern "C" void NuMtxRotateY(numtx_s *m, i32 a);
 
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+extern "C" void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
-void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
+extern "C" void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
 
-void NuMtxPreScaleVU0(numtx_s *m, nuvec_s *s);
+extern "C" void NuMtxPreScaleVU0(numtx_s *m, nuvec_s *s);
 
-void NuMtxPreScaleU(numtx_s *m, f32 s);
+extern "C" void NuMtxPreScaleU(numtx_s *m, f32 s);
 
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s *max);
 
-int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
+extern "C" i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
 void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix, u32 colour);
 
@@ -704,9 +704,9 @@ typedef struct PUZZLEPROGRESS_s {
     u32 visible[1]; // 0x04
 } PUZZLEPROGRESS;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 static char *Puzzle_OutputName[1] = {"Solved"};
 
 void *Puzzle_AllocateProgress(VARIPTR *buf, VARIPTR *buf_end) {
@@ -763,11 +763,11 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 extern "C" nuvec_s ShadNorm;
 extern f32 g_unklb1x009ca98c;
 
-void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+extern "C" void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 extern "C" void NewTerrPlatformsOff(void);
 
-f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
+extern "C" f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
 
 struct PuzzleView {
     u8 pad0[0x34];

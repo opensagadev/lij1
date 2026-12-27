@@ -161,9 +161,9 @@ typedef union DWA_CURVE_CELL { // size 0x4
     void *encoded;
 } DWA_CURVE_CELL;
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-void NuMtxScaleVU0(NUMTX *, NUVEC *);
+extern "C" void NuMtxScaleVU0(NUMTX *, NUVEC *);
 
 struct GlobalBufView {
     char pad0[8];
@@ -280,7 +280,7 @@ static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
 
 typedef void (*Unk00703010RootFn)(NUMTX *matrix, void *data, NUVEC *values, NUVEC *out, NUVEC *translation, f32 blend);
 
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+extern "C" void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
 void Unk_006d46c0(void);
 
@@ -664,7 +664,7 @@ namespace {}
 // symbol and change the order of the float operands.
 struct vufnt_s : QfVufnt {};
 
-void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha) {
+extern "C" void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha) {
     g_unk029f27c0 = alpha;
     g_unk029f27b8 |= clear_flags;
     g_unk029f27bc = background_colour;
@@ -708,11 +708,11 @@ void NuLightSpeedBlur(i32 reuse_camera, f32 scale) {
     parameters->scale = scale;
 }
 
-f32 NuVecNorm(NUVEC *out, NUVEC *input);
+extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *input);
 
-void NuMtxGetTranslation(NUMTX *matrix, NUVEC *translation);
+extern "C" void NuMtxGetTranslation(NUMTX *matrix, NUVEC *translation);
 
-void NuVecCross(NUVEC *dst, const NUVEC *a, const NUVEC *b);
+extern "C" void NuVecCross(NUVEC *dst, const NUVEC *a, const NUVEC *b);
 extern "C" NUMTX CameraMtx;
 static Mtl6fdbf0 *g_unk029f3bf0 = 0;
 static Mtl6fdbf0 *g_unk029f3bf4 = 0;
@@ -782,11 +782,11 @@ extern i32 PS2_REZ_H;
 extern i32 PS2_VREZ_W;
 extern i32 PS2_VREZ_H;
 
-float NuFmod(float a, float b);
+extern "C" float NuFmod(float a, float b);
 
-__int64 NuFileSize(char *filepath);
+extern "C" __int64 NuFileSize(char *filepath);
 
-int NuFileWrite(int file, void *data, int size);
+extern "C" int NuFileWrite(int file, void *data, int size);
 
 __int64 NuFileSeek(int file, __int64 offset, int whence);
 
@@ -1198,11 +1198,11 @@ void Unk_006c4800(void);
 
 void NuVpUpdate(void);
 
-void NuMtxInvVU0(NUMTX *m, NUMTX *m0);
+extern "C" void NuMtxInvVU0(NUMTX *m, NUMTX *m0);
 
-void NuMtxInv(NUMTX *m, NUMTX *m0);
+extern "C" void NuMtxInv(NUMTX *m, NUMTX *m0);
 
-void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
+extern "C" void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
 
 void NuMtxSetPerspectiveUnk(f32 *m, f32 fov, f32 aspect, f32 n, f32 f);
 
@@ -1212,7 +1212,7 @@ void FUN_006ecca0();
 
 int Unk_ReturnZero_006c47f0(void);
 
-i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
+extern "C" i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 
 void FUN_006c1c10(void);
 extern NUMTX g_unk00978410;
@@ -1354,7 +1354,7 @@ void NuMtxCalcFaceY(NUMTX *m, NUVEC *v) {
     m->m32 = v->z;
 }
 
-f32 NuVecDot(NUVEC *a, NUVEC *b);
+extern "C" f32 NuVecDot(NUVEC *a, NUVEC *b);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 void NuMtxCalcFaceOn(NUMTX *m, NUVEC *v) {

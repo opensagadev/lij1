@@ -432,9 +432,9 @@ static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
     matrix->m32 = -matrix->m32;
 }
 
-void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
+extern "C" void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
 
-void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
+extern "C" void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -503,7 +503,7 @@ void NuAnimCurveSetApplyToMatrix(NUANIM_LEGACY_SET *set, NUANIM_TIME2 *time, NUM
     Nu3dIncludesMtxFlipZ(matrix);
 }
 
-f32 NuFloor(f32 x);
+extern "C" f32 NuFloor(f32 x);
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef union DWA_CURVE_CELL { // size 0x4
@@ -690,7 +690,7 @@ typedef struct NUANIM_LEGACY_HEADER {    // size 0x10
     struct NUANIM_LEGACY_CHUNK **chunks; // 0xc
 } NUANIM_LEGACY_HEADER;
 
-f32 NuFloor(f32 value);
+extern "C" f32 NuFloor(f32 value);
 
 struct HdrView {
     u32 magic;

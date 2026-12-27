@@ -4,7 +4,7 @@
 
 #ifdef __cplusplus
 extern "C" f32 NuFsqrt(f32 f);
-float NuFmod(float a, float b);
+extern "C" float NuFmod(float a, float b);
 #else
 f32 NuFsqrt(f32 f);
 #endif

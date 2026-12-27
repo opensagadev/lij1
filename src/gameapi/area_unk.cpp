@@ -155,7 +155,7 @@ struct Unklb1x_5f6_eb0Obj {
 
 typedef struct bolt_s BOLT;
 
-i32 qrand(void);
+extern "C" i32 qrand(void);
 
 struct ExplOwner5db710 {
     char pad0[0x1fc];
@@ -167,7 +167,7 @@ struct ExplOwner5db710 {
 // TCS layout, from saga-pc legoapi/items/objects/objectsall.h
 
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
-extern i32 part_debris_count;
+extern "C" i32 part_debris_count;
 
 struct Unklb1x005f7b30View {
     char pad0[0x2ae0];
@@ -188,7 +188,7 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
     AddFiniteShotPART(effect, position, 1);
 }
 
-void PartStop_Flickerer(PART_s *part) {
+extern "C" void PartStop_Flickerer(PART_s *part) {
     part->f100 = 5.0f;
     if ((part->b21a & 1) != 0) {
         part->f100 = 2.5f;
@@ -198,7 +198,7 @@ void PartStop_Flickerer(PART_s *part) {
 }
 struct nuhspecial_s;
 
-i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
+extern "C" i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 extern i32 MAXPARTS;
 
 struct Part8380 {
@@ -216,10 +216,10 @@ struct Part8380 {
     char special150[0x250 - 0x150];
 };
 
-extern Part8380 *Part;
+extern "C" Part8380 *Part;
 extern u32 PickupFlickerFrame;
 
-i32 PartDraw_Flickerer(PART_s *part) {
+extern "C" i32 PartDraw_Flickerer(PART_s *part) {
     i32 result = 1;
     if (part->f100 > 0.0f && PickupFlickerFrame % 6 >= 3) {
         u8 b = part->b21a;
@@ -242,9 +242,9 @@ i32 PartDraw_Flickerer(PART_s *part) {
     return result;
 }
 
-i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center, f32 radius_squared, f32 *distance_squared);
+extern "C" i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center, f32 radius_squared, f32 *distance_squared);
 
-Part8380 *FUN_005dbd90(void *owner, nuvec_s *position, f32 radius, u32 flags, f32 range) {
+extern "C" Part8380 *FUN_005dbd90(void *owner, nuvec_s *position, f32 radius, u32 flags, f32 range) {
     f32 radius_squared = radius * radius;
     Part8380 *nearest = 0;
     Part8380 *part = Part;
@@ -282,14 +282,14 @@ Part8380 *FUN_005dbd90(void *owner, nuvec_s *position, f32 radius, u32 flags, f3
     return nearest;
 }
 
-extern nuvec_s v010;
+extern "C" nuvec_s v010;
 static i32 g_unk009353e0 = 30;
 extern i16 temp_zrot;
 extern i16 temp_xrot;
-extern f32 AreaPickupScale;
+extern "C" f32 AreaPickupScale;
 extern f32 AreaPickupGravity;
 
-void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+extern "C" void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 void MakePartVector(nuvec_s *out, nuvec_s *normal, f32 scale) {
     if (normal != 0) {

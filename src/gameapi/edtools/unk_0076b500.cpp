@@ -1196,9 +1196,9 @@ i32 Unk76c390(NUVEC *p) {
 // from saga-pc nu3d/numtl.h (attribs word at 0x40)
 #include "lb1/nu2api/nu3d/numtl.h"
 
-NUMTL *NuMtlCreate3D(i32 count);
+extern "C" NUMTL *NuMtlCreate3D(i32 count);
 
-void NuMtlUpdate(NUMTL *mtl);
+extern "C" void NuMtlUpdate(NUMTL *mtl);
 extern NUMTL *EdDrawMtl[2];
 
 void Unk76c430(void) {
@@ -1262,13 +1262,13 @@ void Unk0076c520(NUMTX *matrix) {
 
 void FUN_006cc6a0(i32 type, i32 format, NUMTL *mtl, NUMTX *mtx);
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
-void NuMtxTranslate(NUMTX *m, nuvec_s *v);
+extern "C" void NuMtxTranslate(NUMTX *m, nuvec_s *v);
 
-void NuMtxTranslateNeg(NUMTX *m, nuvec_s *v);
+extern "C" void NuMtxTranslateNeg(NUMTX *m, nuvec_s *v);
 
-void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);
+extern "C" void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);
 
 void Unk0076d5f0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius, i32 segments, i32 colour, i32 cap_bottom, i32 cap_top);
 
@@ -1816,9 +1816,9 @@ void FUN_0076ec80(EdStream &stream, void *data, i32) {
     stream.SerialiseBuffer(data, 4, 16);
 }
 
-void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 
-void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
 
 // EdDrawLineSegment
 void Unk0076c680(NUVEC *a, NUVEC *b, i32 colour);

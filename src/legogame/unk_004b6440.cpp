@@ -9,7 +9,7 @@ struct MISSIONSYS {
     u8 count; // 0x1c
 };
 
-f32 SeekValF(f32 current, f32 target, f32 rate);
+extern "C" f32 SeekValF(f32 current, f32 target, f32 rate);
 extern f32 MissionIconGap;
 extern f32 MissionIconStep;
 static i32 MissionMenuSelection;
@@ -27,12 +27,12 @@ extern GAMEMENU_e0 GameMenu[];
 extern TIMER JoinInTimer;
 struct menu_s;
 
-void MenuRememberCursor(menu_s *menu);
+extern "C" void MenuRememberCursor(menu_s *menu);
 
 void MenuReset(void);
 struct TIMER_s;
 
-void ResetTimer(TIMER_s *timer, f32 reset_time);
+extern "C" void ResetTimer(TIMER_s *timer, f32 reset_time);
 
 __declspec(noinline) void EndMissionsMenu() {
     LevLock[3] = 1;
@@ -87,13 +87,13 @@ struct MS_SYS {
     u8 state;
 };
 
-extern MS_SYS *MissionSys;
-extern i32 menu_flash;
+extern "C" MS_SYS *MissionSys;
+extern "C" i32 menu_flash;
 extern f32 g_unk00a90c18;
-extern char **TTab;
+extern "C" char **TTab;
 extern i16 g_unk009c50cc;
 
-void Text_MakeTime(float time, i32 show_hours, i32 show_minutes, i32 show_centiseconds, char *text);
+extern "C" void Text_MakeTime(float time, i32 show_hours, i32 show_minutes, i32 show_centiseconds, char *text);
 
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue);
 
@@ -150,10 +150,10 @@ struct MENU {
 };
 struct WORLDINFO_s;
 
-void CompleteLevel(WORLDINFO_s *world);
+extern "C" void CompleteLevel(WORLDINFO_s *world);
 
-void PlaySfx(char *name, nuvec_s *position);
-extern WORLDINFO_s *WORLD;
+extern "C" void PlaySfx(char *name, nuvec_s *position);
+extern "C" WORLDINFO_s *WORLD;
 
 void MenuUpdateEndMission(MENU *menu) {
     if (menu->menu_time >= 5.0f) {

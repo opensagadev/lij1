@@ -173,23 +173,9 @@ extern "C" int sprintf(char *, const char *, ...);
 
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 
-void NuTexDestroy(int);
+extern "C" void NuTexDestroy(int);
 
-inline void NuQFntMove2d(QFNTFILE *font, f32 x, f32 y, f32 z) {
-    if (NuQFntModeStackIndex < 16) {
-        g_unk029ee5f8[NuQFntModeStackIndex++] = g_unk029f3b94;
-    }
-    g_unk029f3b94 = 2;
-    if (font == NULL) {
-        font = g_unk029f3b8c;
-    }
-    if (font != NULL) {
-        NuQFntMoveRS(0, font, x, y, z);
-    }
-    if (NuQFntModeStackIndex > 0) {
-        g_unk029f3b94 = g_unk029ee5f8[--NuQFntModeStackIndex];
-    }
-}
+void NuQFntMove2d(QFNTFILE *font, f32 x, f32 y, f32 z);
 
 struct Unk0072e970Buf {
     i32 joint_count;
@@ -245,7 +231,7 @@ void NuAnimBuffDestroyScratch(nuanimbuff_s *buffer);
 struct numtx_s;
 union DWA_CURVE_CELL;
 
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+extern "C" void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
 struct Unk00704b60Obj {
     char pad0[0x168];
@@ -283,42 +269,8 @@ void FUN_00703540(Unk0072e970Buf *buf, Unk0072ee60Anim *anim, f32 t, i32 a, f32 
 
 void FUN_006e5300(Unk0072ee60Anim *anim, f32 t, Unk0072e970Buf *buf, f32 w, i32 a, i32 b, f32 *out, Unk00704980Obj *obj);
 
-inline void FUN_00704e70(Unk00704980Obj *obj, Unk0072ee60Anim *a1, f32 t1, Unk0072ee60Anim *a2, f32 t2, f32 w, void *a4, void *a5, void *a6,
-                         void *a7, void *a8) {
-    Unk0072e970Buf buf;
-    NUVEC root;
-    __declspec(align(16)) f32 blend[12];
-    buf.max_joints = globalbuffer->count;
-    buf.joint_count = 0;
-    void *p = NuScratchAlloc32((buf.max_joints + 1) * 0x30);
-    buf.joints = (void *)(((u32)p + 0xf) & ~0xf);
-    buf.joint_flags = (u8 *)NuScratchAlloc32(buf.max_joints);
-    root.x = root.y = root.z = 0.0f;
-    unsigned char prev = ForceEulerToQuat;
-    unsigned char nv = (a1->flag | a2->flag) & 1 | prev;
-    if (NumQuatPushes < 4) {
-        QuatPushes[NumQuatPushes++] = ForceEulerToQuat;
-        ForceEulerToQuat = nv;
-    } else {
-        AnimationDiagnosticNoOp();
-    }
-    i32 first_joint = 0;
-    FUN_00703540(&buf, a1, t1, 1, 0.0f, first_joint, obj, blend);
-    buf.joint_count = a2->count;
-    i32 joints = JointRangeCount(obj, first_joint);
-    FUN_006e5300(a2, t2 - 1.0f, &buf, w, joints, first_joint, blend, obj);
-    if (a4 != NULL && JointProcAnimFn != NULL) {
-        JointProcAnimFn(&buf, obj, a4, a5);
-    }
-    FUN_00703010(&buf, obj, a6, a7, &root.x, a8);
-    NuScratchRelease();
-    NuScratchRelease();
-    if (NumQuatPushes != 0) {
-        ForceEulerToQuat = QuatPushes[--NumQuatPushes];
-    } else {
-        Unk_006d46c0();
-    }
-}
+void FUN_00704e70(Unk00704980Obj *obj, Unk0072ee60Anim *a1, f32 t1, Unk0072ee60Anim *a2, f32 t2, f32 w, void *a4, void *a5, void *a6,
+                  void *a7, void *a8);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -383,11 +335,11 @@ typedef struct NUGSCNROOM_s { // size 0x18
     u8 unknown_15[3];         // 0x15
 } NUGSCNROOM;
 
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
+extern "C" void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 
-f32 NuPlnLine3(NUPLANE *plane, NUVEC *pnt, NUVEC *v, NUVEC *out);
+extern "C" f32 NuPlnLine3(NUPLANE *plane, NUVEC *pnt, NUVEC *v, NUVEC *out);
 
-f32 NuVecNorm(NUVEC *out, NUVEC *v);
+extern "C" f32 NuVecNorm(NUVEC *out, NUVEC *v);
 extern i32 NuPortalDebugEnabled;
 
 static void drawFullPortal(NUPORTAL *portal, NUGSCNROOM *room) {
@@ -477,12 +429,12 @@ typedef struct PortalScene {
 
 void NuRndrSphere(nuvec_s *center, f32 radius, i32 colour, f32 a);
 
-void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
+extern "C" void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 
-void NuVecScale(NUVEC *out, NUVEC *v, float s);
+extern "C" void NuVecScale(NUVEC *out, NUVEC *v, float s);
 
-void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
-extern NUCAMERA global_camera;
+extern "C" void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
+extern "C" NUCAMERA global_camera;
 
 struct Unk00706b50Vert {
     f32 x, y, z, w;
@@ -648,7 +600,7 @@ NUPORTAL_FRUSTUM *allocateFrustrum(i32 plane_count);
 
 void transposeClipPlanes(NUPORTAL_FRUSTUM *frustum);
 
-void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
+extern "C" void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
 extern NUMTX NuPortalLocalView;
 
 static i32 intersectPortalExtents(NUVEC *minimum, NUVEC *maximum, NUVEC *first_minimum, NUVEC *first_maximum, NUVEC *second_minimum,
@@ -870,7 +822,7 @@ void SetAllInstancesHidden(SAIV_SCN *scene);
 struct NUGSCN_s;
 struct nuvec_s;
 
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
+extern "C" i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
 
 i32 NuPortalVisibility(PortalScene *scene) {
     NUVEC *camera_position;
@@ -1921,7 +1873,7 @@ static inline NuTexDim70aa00 *Unk_TexDim(i32 id) {
 }
 
 // The original passes end too; the callee reads only two arguments.
-i32 NuTexRead(char *path, u32 *cursor, i32 end);
+extern "C" i32 NuTexRead(char *path, u32 *cursor, i32 end);
 
 u32 NuTexUnk006bd3c0(u32 *offset, i32 unused, i32 tex_id, i32 w, i32 h, i32 mode);
 
@@ -3111,11 +3063,11 @@ extern "C" void RenderPostClearScreen(void);
 
 extern "C" u8 NuPrim2DAddCLR(i32 minimum_unused, i32 maximum_unused, f32 value);
 
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
+extern "C" void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
-float NuVecDot(nuvec_s *a, nuvec_s *b);
+extern "C" float NuVecDot(nuvec_s *a, nuvec_s *b);
 
-f32 NuPowFast(f32 x, f32 y);
+extern "C" f32 NuPowFast(f32 x, f32 y);
 
 void NuPrimSetCoordinateSystem(i32 mode);
 
@@ -3720,9 +3672,9 @@ extern f32 g_unk00978cf8[3];
 extern i32 g_unk00ae0668;
 extern i32 g_unk00ae066c;
 
-void NuMtxTranspose(numtx_s *m, numtx_s *m0);
+extern "C" void NuMtxTranspose(numtx_s *m, numtx_s *m0);
 
-void NuMtxInv(numtx_s *m, numtx_s *m0);
+extern "C" void NuMtxInv(numtx_s *m, numtx_s *m0);
 
 void NuMtxLookAtD3D(void *m, f32 *from, f32 *to, f32 *up);
 
@@ -4029,7 +3981,7 @@ struct Src00737320 {
 
 void FUN_00701180(Out0070d150 *out, Src00737320 *src, Item0070d150 *in);
 
-void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
+extern "C" void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
 extern NUMTX g_unklb1x00897df0;
 
 struct Unk6df570Mtx {
@@ -4320,7 +4272,7 @@ void *FUN_0070d5b0(i32 a, i32 b, i32 c, i32 *out) {
     return 0;
 }
 
-void NuAnimData2CalcMatrix(i32 a, i32 b, f32 c, i32 d) {
+extern "C" void NuAnimData2CalcMatrix(i32 a, i32 b, f32 c, i32 d) {
     FUN_00703650(a, b, c, d);
 }
 
@@ -4423,7 +4375,7 @@ typedef struct ANI3_HEADER {  // size 0x3c
 
 void NuHGobjEvalAnim2Root(NUHGOBJ_EVAL *, ANI3_HEADER *, f32, i32, NUHGOBJ_JOINT_OVERRIDE *, struct numtx_s *, ANI3_ROOT_CALLBACK, void *);
 
-void NuQFntPrintV(VUFNT *font, const char *fmt, va_list args) {
+extern "C" void NuQFntPrintV(VUFNT *font, const char *fmt, va_list args) {
     char buf[0x400];
     vsprintf(buf, fmt, args);
     NuQFntPrintU(font, buf);
@@ -4433,7 +4385,7 @@ void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z);
 
 f32 NuQFntStringWidthUTF8Unk(VUFNT *font, char *text);
 
-void NuQFntPrintEx(VUFNT *font, i32 x, i32 y, i32 alignment, const char *format, ...) {
+extern "C" void NuQFntPrintEx(VUFNT *font, i32 x, i32 y, i32 alignment, const char *format, ...) {
     char text[1024];
     va_list arguments;
     i32 width;
@@ -4542,7 +4494,7 @@ struct Unk70e4f0 {
 
 extern void FUN_00713cb5(void *p);
 
-extern void NuRndrEndScene(void);
+extern "C" void NuRndrEndScene(void);
 
 void FUN_0070db90(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h, i32 i) {
     if ((*b & 0xffffff00) == 0x414e4900) {
@@ -4696,7 +4648,7 @@ struct numtx_s;
 
 void FUN_00703650(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix);
 
-f32 NuFloor(f32 x);
+extern "C" f32 NuFloor(f32 x);
 
 static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
     dst[0] = src[0];
@@ -4774,7 +4726,7 @@ struct Gscn70df90 {
 };
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuGScnUpdate)
-void NuGScnUpdate(void *scene, f32 delta) {
+extern "C" void NuGScnUpdate(void *scene, f32 delta) {
     Gscn70df90 *gscn = (Gscn70df90 *)scene;
     u8 *matrix = gscn->matrices;
     f32 frame = 0.0f;
@@ -5126,13 +5078,13 @@ extern i32 NuRndrDoingScreenGrab;
 extern i32 NuQFntCSModeStack[16];
 extern i32 NuQFntCSModeStackIndex;
 
-void NuQFntPushPrintMode(u32 mode);
+extern "C" void NuQFntPushPrintMode(u32 mode);
 
 i32 NuQFntSetCoordinateSystem(i32 mode);
 
-void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale);
+extern "C" void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale);
 
-void NuQFntSetPointSize(VUFNT *fontp, f32 width, f32 height);
+extern "C" void NuQFntSetPointSize(VUFNT *fontp, f32 width, f32 height);
 
 void NuQFntSetColour2d(VUFNT *font, u32 colour);
 
@@ -5304,14 +5256,14 @@ class PCFrustumClipSet {
 
 void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up);
 
-void NuMtxSetOrthoD3D(void *m, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
+extern "C" void NuMtxSetOrthoD3D(void *m, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 
 extern f32 g_unk009737b8;
 extern f32 g_unk009737bc;
 
-void NuVec4MtxTransform(nuvec4_s *out, const nuvec_s *v, const numtx_s *m);
+extern "C" void NuVec4MtxTransform(nuvec4_s *out, const nuvec_s *v, const numtx_s *m);
 
-void NuVec4MtxTransformH(nuvec4_s *out, const nuvec4_s *v, const numtx_s *m);
+extern "C" void NuVec4MtxTransformH(nuvec4_s *out, const nuvec4_s *v, const numtx_s *m);
 
 void FUN_00660050(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f);
 
@@ -5940,7 +5892,7 @@ static __declspec(noinline) void FUN_006df010(Unk707840Dest *dest, Unk6df010Ligh
 
 extern "C++" int NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
 
-void NuMtxGetPerspectiveD3D(numtx_s *m, f32 *fovy, f32 *aspect, f32 *zn, f32 *zf);
+extern "C" void NuMtxGetPerspectiveD3D(numtx_s *m, f32 *fovy, f32 *aspect, f32 *zn, f32 *zf);
 
 static inline void SetCorner70ee00(nuvec_s *v, f32 x, f32 y, f32 z) {
     v->x = x;
@@ -6627,8 +6579,8 @@ typedef struct font_stream_anchor_s { // size 0x5
 typedef struct vufntrndr_s VUFNTRNDR;
 
 // from saga-pc nu2api/nu3d_includes.cpp
-f32 NuQFntPrintJustifiedW(VUFNTRNDR *font, u16 *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 width, f32 line_spacing, u32 colour,
-                          NUMTX *matrix) {
+extern "C" f32 NuQFntPrintJustifiedW(VUFNTRNDR *font, u16 *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 width, f32 line_spacing,
+                                     u32 colour, NUMTX *matrix) {
     if (font == NULL) {
         font = (VUFNTRNDR *)system_qfont;
     }
@@ -6745,7 +6697,7 @@ void WindShear(NUMTX *output, NUMTX *input, i32 wind_scale, i32 wind_speed);
 
 Unk6fe0e0Obj *FUN_006fe0e0(Unk6fe0e0Obj *a, void *b);
 
-float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+extern "C" float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 extern int nuspecial_clip_state;
 extern u8 g_unk00b10650[];
@@ -7214,7 +7166,7 @@ struct Unklb1x0073a920 {
     int Run(int a, int b);
 };
 
-int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx) {
+extern "C" int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx) {
     if (sp && sp->scene && sp->display_special) {
         return NuDisplayListRndrSpecial(sp, mtx, 0, 0, 0);
     }
@@ -7247,7 +7199,7 @@ i32 NuSpecialDrawSmoothSkinDwa(nuhspecial_s *special, numtx_s *skin_matrices, nu
 
 void NuDisplaySceneRndr(struct nudisplay_list_s *);
 
-void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
+extern "C" void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
 
 int NuRndrGobj(void *object, numtx_s *matrix);
 
@@ -7292,7 +7244,7 @@ struct NUHGOBJ_EVAL;
 
 i32 FUN_006f1700(NUHGOBJ_EVAL *object, NUMTX *mtx, NUMTX *mtxs);
 
-void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count);
+extern "C" void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count);
 
 i32 Unk_006c98b0(Unk006c98b0Obj *obj);
 

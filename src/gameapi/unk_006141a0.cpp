@@ -144,21 +144,21 @@ extern "C" f32 NuCameraFOVToFocalLen(f32 x);
 
 extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
 
-numtx_s *NuCameraGetMtx(void);
+extern "C" numtx_s *NuCameraGetMtx(void);
 
-void NuVecInvMtxTransformVU0(nuvec_s *out, nuvec_s *v, numtx_s *m);
+extern "C" void NuVecInvMtxTransformVU0(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 void Unk_006ec390(Unk63f0f0Block *src);
-extern i32 CutStopInfo;
+extern "C" i32 CutStopInfo;
 extern u32 g_unk009385c8;
-extern u8 CutSceneCameraCTRL;
+extern "C" u8 CutSceneCameraCTRL;
 extern u8 g_unk00ad84a6;
 extern i32 g_unk00ad84a8;
-extern i32 editor_active;
+extern "C" i32 editor_active;
 extern i32 g_unk00ad1730;
 extern f32 g_unk00ad173c;
 extern f32 g_unk00ac1580;
-extern i32 MiniCutCam;
+extern "C" i32 MiniCutCam;
 extern f32 g_unk029f39c0;
 extern f32 g_unk009385c4;
 extern f32 g_unk009385c0;
@@ -279,9 +279,9 @@ struct ShadowWorld_s {
 #undef SHADOW_WORLD
 #undef SHADOW_LIGHT
 
-extern void *Player[];
+extern "C" void *Player[];
 
-extern nuvec_s APIObjectZeroMomentumPC;
+extern "C" nuvec_s APIObjectZeroMomentumPC;
 
 // from lb1 gameapi/lighting_unk.cpp
 static i32 FUN_00614530(nuvec_s *out, f32 *min_val) {
@@ -335,9 +335,9 @@ void NuSpecialClearShadowLights(void);
 
 void NuSpecialClearShadowClipTestResults(void);
 
-i32 NuRndrBeginScene(i32 flags);
+extern "C" i32 NuRndrBeginScene(i32 flags);
 
-void NuRndrEndScene(void);
+extern "C" void NuRndrEndScene(void);
 
 void FUN_00614630(i32 unused) {
     if (g_shadowsEnabled != 0 && g_shadowMethod == 2 && PCShadowCurrentLight != NULL &&
@@ -358,14 +358,14 @@ void FUN_00614630(i32 unused) {
 }
 
 // from saga legoapi/render/light/lighting.cpp
-void EnableShadowMapRendering(i32) {
+extern "C" void EnableShadowMapRendering(i32) {
     if (g_shadowsEnabled != 0 && g_shadowMethod == 2) {
         NuSpecialAddShadowLight(PCShadowCurrentLight);
     }
 }
 
 // from saga-pc legoapi/lighting.cpp
-void ResetShadowMapRendering(void) {
+extern "C" void ResetShadowMapRendering(void) {
     NuSpecialClearShadowLights();
 }
 

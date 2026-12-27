@@ -67,7 +67,7 @@ void ResetSeeds(void) {
     NuPartSetSeed(0);
 }
 
-f32 SeekLinearF(f32 current, f32 target, f32 step) {
+extern "C" f32 SeekLinearF(f32 current, f32 target, f32 step) {
     if (current > target) {
         current -= step;
         if (current < target) {
@@ -82,7 +82,7 @@ f32 SeekLinearF(f32 current, f32 target, f32 step) {
     return current;
 }
 
-f32 SeekValF(f32 current, f32 target, f32 rate) {
+extern "C" f32 SeekValF(f32 current, f32 target, f32 rate) {
     f32 blend;
 
     blend = rate * FRAMETIME;
@@ -92,7 +92,7 @@ f32 SeekValF(f32 current, f32 target, f32 rate) {
     return current + (target - current) * blend;
 }
 
-void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
+extern "C" void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate) {
     f32 blend;
 
     blend = rate * FRAMETIME;
@@ -223,7 +223,7 @@ i32 RotDiff(u16 current, u16 target) {
     return difference;
 }
 
-u16 SeekRot(u16 current, u16 target, f32 rate) {
+extern "C" u16 SeekRot(u16 current, u16 target, f32 rate) {
     f32 blend;
     i32 difference;
     i32 angle;
@@ -974,7 +974,7 @@ void Unk_InlineUser_0059fff0(f32 *dst, f32 *src) {
 }
 
 // from saga legoapi/core/input/qrand.cpp
-i32 qrand(void) {
+extern "C" i32 qrand(void) {
     qseed = qseed * 0x24cd + 1 & 0xffff;
 
     return qseed;
@@ -1284,7 +1284,7 @@ void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis) {
     vector->z = result.z;
 }
 
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size) {
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size) {
     void *ptr = 0;
     if (buf != 0 && buf_end != 0 && buf->addr + size < buf_end->addr) {
         ptr = (void *)((buf->addr + 15) & ~15);
@@ -1358,7 +1358,7 @@ nuinstanim_s_5a2d70 *NuSpecialGetInstAnim(nuhspecial_s_5a2d70 *sp);
 void NuAnimData2CalcMatrix(void *animation, i32 unused, f32 frame, numtx_s *matrix);
 
 // from lb1 gameapi/utilities_unk.cpp
-void EvalAnim(nuhspecial_s_5a2d70 *special, float frame, numtx_s *matrix, i32 include_instance_translation) {
+extern "C" void EvalAnim(nuhspecial_s_5a2d70 *special, float frame, numtx_s *matrix, i32 include_instance_translation) {
     if (special == NULL) {
         return;
     }
@@ -1781,7 +1781,7 @@ typedef struct FLOORTARGET_s {
 
 extern FLOORTARGET FloorTarget;
 
-extern nugscn_s *things_scene;
+extern "C" nugscn_s *things_scene;
 
 // from lb1 gameapi/utilities_unk.cpp
 void FloorTarget_Init(char *name, f32 period, char *name2, f32 period2, f32 cycle) {

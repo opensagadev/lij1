@@ -80,7 +80,7 @@ struct nuvec4_s;
 struct nuvec_s;
 struct numtx_s;
 
-void NuVec4MtxTransform(nuvec4_s *out, const nuvec_s *v, const numtx_s *m);
+extern "C" void NuVec4MtxTransform(nuvec4_s *out, const nuvec_s *v, const numtx_s *m);
 
 struct NuPostFilterGen {
     NuPostFilterGen() : enabled(false) {
@@ -1195,9 +1195,9 @@ void FUN_006c0e20(char flag);
 void FUN_006befd0(char flag);
 
 void FUN_006beff0(f32 *p, f32 x, f32 y, f32 z, f32 w, i32 b);
-extern char PCDeviceStateCacheEnabled;
-extern i32 g_unk009d1f3c;
-extern i32 PCDeviceSamplerInvalidation[][2];
+extern "C" char PCDeviceStateCacheEnabled;
+extern "C" i32 g_unk009d1f3c;
+extern "C" i32 PCDeviceSamplerInvalidation[][2];
 extern PCEffectTexView *g_unk029ddcfc;
 extern Unk006d5db0Shaders *g_unk029f3aac;
 extern Unk006d5db0Shaders *g_unk029f3aec;
@@ -1385,7 +1385,7 @@ class CD3DCore {
     void FUN_00523ee0(char a, char b, i32 mode);
 };
 
-extern CD3DCore PCDeviceBackend;
+extern "C" CD3DCore PCDeviceBackend;
 extern i32 g_unk009737c8;
 extern i32 g_unk00920814;
 extern u32 g_unk009cbd68;
@@ -2309,7 +2309,7 @@ void NuPrimFlushCount(void);
 
 void NuPrim3DEnd(void);
 
-u32 NuRandInt(void);
+extern "C" u32 NuRandInt(void);
 
 static void NuPrim2DAddCLR(u32 c) {
     if (g_unk029ddd03) {
@@ -2646,7 +2646,7 @@ struct Vec4Copy006fe830 {
 
 void FUN_006fe830(Vec4Copy006fe830 *dst, Vec4Copy006fe830 *src, i32 n);
 
-void NuMtxSetFrustumBlend(NUMTX *m, f32 left, f32 right, f32 bottom, f32 top, f32 znear, f32 zfar);
+extern "C" void NuMtxSetFrustumBlend(NUMTX *m, f32 left, f32 right, f32 bottom, f32 top, f32 znear, f32 zfar);
 
 // Copied float by float, unlike NUVEC4.
 struct __declspec(align(16)) ShadowVec4 {

@@ -114,7 +114,7 @@ struct GFPProc {
 
 i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
 
-void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 speed);
+extern "C" void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 speed);
 
 i32 Action_CameraShake(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (flags != 0) {

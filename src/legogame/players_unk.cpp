@@ -742,7 +742,7 @@ i32 DefaultGizmo_GetNumOutputs(GIZMO_s *gizmo) {
 }
 
 // from saga legoapi/gizmo/base/gizmo.cpp
-void *GizmoBufferAlloc(variptr_u *buffer, variptr_u *buffer_end, i32 size) {
+extern "C" void *GizmoBufferAlloc(variptr_u *buffer, variptr_u *buffer_end, i32 size) {
     void *ptr = NULL;
     if (buffer != NULL && buffer_end != NULL) {
         if (buffer->addr + size < buffer_end->addr) {
@@ -1018,7 +1018,7 @@ void GizmoSysPanelDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
     }
 }
 
-i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name) {
+extern "C" i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name) {
     if (gizmotypes != 0 && gizmo_sys != 0 && name != 0) {
         for (i32 i = 0; i < gizmotypes->count; i++) {
             if (NuStrCmp(gizmotypes->types[i].name, name) == 0) {
@@ -1044,7 +1044,7 @@ i32 ResetGizmoType(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name) {
     return 0;
 }
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object) {
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object) {
     if (gizmotypes == NULL || gizmo_sys == NULL) {
         return NULL;
     }
@@ -1155,7 +1155,7 @@ i32 GizmoGetNumOutputs(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
     return gizmotypes->types[gizmo->type_id].fns.get_num_outputs_fn(gizmo);
 }
 
-i32 GizmoGetOutput(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 a, i32 b) {
+extern "C" i32 GizmoGetOutput(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 a, i32 b) {
     if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL) {
         return 0;
     }
@@ -1175,7 +1175,7 @@ char *GizmoGetOutputName(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 output) {
     return gizmotypes->types[gizmo->type_id].fns.get_output_name_fn(gizmo, output);
 }
 
-void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 active, i32 b) {
+extern "C" void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 active, i32 b) {
     if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL || gizmo->type_id >= gizmotypes->count) {
         return;
     }
@@ -1200,7 +1200,7 @@ void GizmoSetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 visible, i32 b)
     gizmotypes->types[gizmo->type_id].fns.set_visibility_fn(gizmo, visible);
 }
 
-i32 GizmoGetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
+extern "C" i32 GizmoGetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
     if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL || gizmo->type_id >= gizmotypes->count ||
         gizmotypes->types[gizmo->type_id].fns.get_visibility_fn == NULL) {
         return 0;
@@ -1208,7 +1208,7 @@ i32 GizmoGetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
     return gizmotypes->types[gizmo->type_id].fns.get_visibility_fn(gizmo);
 }
 
-void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
+extern "C" void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
     if (gizmotypes != NULL && gizmo != NULL) {
         GIZMOGETPOSFN get_pos = gizmotypes->types[gizmo->type_id].fns.get_pos_fn;
         if (get_pos != NULL) {
@@ -1256,7 +1256,7 @@ extern "C" void EdFileWriteChar(char value);
 
 extern "C" i32 EdFileClose(void);
 
-i32 NuFileExists(char *name);
+extern "C" i32 NuFileExists(char *name);
 
 i32 NuFileCopy(char *dst, char *src);
 struct RiaScene;
@@ -1269,9 +1269,9 @@ struct PortalRefOut {
 
 i32 NuGScnNumSpecials(RiaScene *scene);
 
-void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
+extern "C" void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
 
-char *NuSpecialGetName(nuhspecial_s *sp);
+extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
 
 struct GIZACTIONDEFN_s {
     char *name; // 0x00
@@ -1280,7 +1280,7 @@ struct GIZACTIONDEFN_s {
 
 extern "C" GIZACTIONDEFN_s *gizactiondefs;
 extern i32 GizmoInfoVersion;
-extern i32 gizspecial_gizmotype_id;
+extern "C" i32 gizspecial_gizmotype_id;
 
 // from saga-pc legoapi/gizmo.cpp
 i32 GizmoSysWriteInfo(GIZMOSYS_s *gizmo_sys, char *path, nugscn_s *scene) {
@@ -1628,7 +1628,7 @@ i32 GizmoTypeGetProgress(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index,
 }
 
 // from saga legoapi/gizmo/base/gizflow.cpp
-void GizmoTypeStoreProgress(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index, i32 type_id, char *name) {
+extern "C" void GizmoTypeStoreProgress(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index, i32 type_id, char *name) {
     if (type_id == -1 && name != NULL) {
         type_id = GizmoGetTypeIDByName(gizmo_sys, name);
     }

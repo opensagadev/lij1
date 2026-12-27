@@ -49,7 +49,7 @@ typedef struct ATTRACTOPROGRESS_s {
 
 typedef struct GIZMOSYS_s GIZMOSYS;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 extern "C" i32 EdFileReadInt(void);
 
@@ -63,32 +63,7 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-i32 Attractos_Load(void *context, void *unused) {
-    WORLDINFO_s *world = (WORLDINFO_s *)context;
-    if (world->attracto_count == 0) {
-        i32 version = EdFileReadInt();
-        world->attracto_count = EdFileReadInt();
-        ATTRACTO *attracto = world->attractos;
-        for (i32 i = 0; i < world->attracto_count; i++, attracto++) {
-            EdFileRead(attracto->name, 0x10);
-            EdFileReadNuVec(&attracto->pos);
-            attracto->angle = EdFileReadShort();
-            attracto->capacity = EdFileReadUnsignedChar();
-            if (attracto->capacity < 1) {
-                attracto->capacity = 1;
-            } else if (attracto->capacity >= 255) {
-                attracto->capacity = 255;
-            }
-            if (version == 2) {
-                char legacy_name[0x10];
-                i32 length = EdFileReadChar();
-                EdFileRead(legacy_name, length);
-            }
-        }
-        return 1;
-    }
-    return 0;
-}
+extern "C" i32 Attractos_Load(void *context, void *unused);
 
 extern "C" i16 NewPlatPickupInst(numtx_s *m, i32 type);
 
@@ -104,15 +79,10 @@ void *Attractos_ReserveBufferSpace(void *context) {
     return world->attractos;
 }
 
-void Attracto_Activate(GIZMO *gizmo, i32 active) {
-    if (gizmo != NULL) {
-        ATTRACTO *attracto = (ATTRACTO *)gizmo->object;
-        attracto->active = active != 0;
-    }
-}
+extern "C" void Attracto_Activate(GIZMO *gizmo, i32 active);
 struct nuhspecial_s;
 
-i32 NuSpecialGetInstanceix(nuhspecial_s *special);
+extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 
 extern "C" i32 FindPlatInst(i32 instance);
 
@@ -171,28 +141,7 @@ static void ResetAttractoUnklb1x0040acb0(ATTRACTO *attracto) {
     NuMtxTranslate(&attracto->transform, &attracto->pos);
 }
 
-void Attractos_Reset(void *context, void *unused, void *data) {
-    WORLDINFO_s *world = (WORLDINFO_s *)context;
-    ATTRACTOPROGRESS *progress = (ATTRACTOPROGRESS *)data;
-    if (world == NULL) {
-        return;
-    }
-    ATTRACTO *attracto = world->attractos;
-    if (attracto == NULL) {
-        return;
-    }
-    for (i32 i = 0; i < world->attracto_count; i++, attracto++) {
-        ResetAttractoUnklb1x0040acb0(attracto);
-        if (progress != NULL && i < 32) {
-            attracto->collected_count = progress->counts[i];
-            i32 word = i / 32;
-            u32 mask = 1 << (i & 31);
-            attracto->visible = (progress->visible[word] & mask) != 0;
-            attracto->active = (progress->active[word] & mask) != 0;
-            attracto->filled = (progress->filled[word] & mask) != 0;
-        }
-    }
-}
+extern "C" void Attractos_Reset(void *context, void *unused, void *data);
 
 extern f32 FRAMETIME;
 extern i32 editor_active;
@@ -203,58 +152,15 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 void NuVecMtxTranslate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
-void Attractos_Update(void *context, void *unused, f32 dt) {
-    WORLDINFO_s *world = (WORLDINFO_s *)context;
-    if (world == NULL) {
-        return;
-    }
-    ATTRACTO *attracto = world->attractos;
-    if (attracto == NULL) {
-        return;
-    }
-    for (i32 i = 0; i < world->attracto_count; i++, attracto++) {
-        if (attracto->filled) {
-            if (attracto->collected_count != 0) {
-                if (attracto->timer < 0.1f) {
-                    attracto->timer += FRAMETIME * 3.0f;
-                } else {
-                    f32 t = attracto->collected_count * 2.25f + GameTimer.time_elapsed;
-                    nuvec_s pos;
-                    pos.x = NuSinApprox((u16)(NuFmod(t, 2.0f) * 0.5f * 65536.0f)) * 0.14f *
-                            (1.0f - NuSinApprox((u16)(NuFmod(t, 5.0f) / 5.0f * 65536.0f)) * 0.75f);
-                    pos.y = NuSinApprox((u16)(NuFmod(t, 5.0f) / 5.0f * 65536.0f)) * 0.25f + 0.38f;
-                    pos.z = NuCosApprox((u16)(NuFmod(t, 2.0f) * 0.5f * 65536.0f)) * 0.14f *
-                            (1.0f - NuSinApprox((u16)(NuFmod(t, 5.0f) / 5.0f * 65536.0f)) * 0.75f);
-                    NuVecMtxTranslate(&pos, &pos, &attracto->transform);
-                    AddGameDebris((APIDEBRISSYS_s *)world->p138, g_unk009383bc[qrand() / (0xffff / g_unk009383b8 + 1)], &pos);
-                    attracto->collected_count--;
-                    attracto->timer = 0.0f;
-                }
-            }
-        } else if (attracto->timer > 0.0f) {
-            attracto->timer -= FRAMETIME;
-        }
-        f32 target;
-        if (editor_active != 0) {
-            target = 1.0f;
-        } else if (attracto->active && attracto->visible && !attracto->filled) {
-            target = 1.0f;
-        } else {
-            target = 0.0f;
-        }
-        if (attracto->scale != target) {
-            attracto->scale = SeekLinearF(attracto->scale, target, FRAMETIME * 4.0f);
-        }
-    }
-}
+extern "C" void Attractos_Update(void *context, void *unused, f32 dt);
 
 extern f32 g_unklb1x00a96078;
 
-i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *mtx);
+extern "C" i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *mtx);
 
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 angle_z, u16 angle_x, f32 scale, f32 alpha, i32 a, i32 b);
 
-void MatrixText(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e, i32 f, u32 colour, numtx_s *mtx, i32 g);
+extern "C" void MatrixText(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e, i32 f, u32 colour, numtx_s *mtx, i32 g);
 
 void Attractos_Draw(void *context, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)context;
@@ -345,48 +251,19 @@ void Attractos_AddGizmos(GIZMOSYS *gizmo_sys, i32 type, void *context, void *unu
 
 char *Attracto_GetGizmoName(GIZMO *gizmo);
 
-i32 Attracto_GetOutput(GIZMO *gizmo, i32 a, i32 b);
+extern "C" i32 Attracto_GetOutput(GIZMO *gizmo, i32 a, i32 b);
 
 char *Attracto_GetOutputName(GIZMO *gizmo, i32 output);
 
 i32 Attracto_GetNumOutputs(GIZMO *gizmo);
 
-void *Attractos_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end);
+extern "C" void *Attractos_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end);
 
-void Attractos_ClearProgress(void *world, void *data);
+extern "C" void Attractos_ClearProgress(void *world, void *data);
 
-void Attractos_StoreProgress(void *context, void *unused, void *data) {
-    WORLDINFO_s *world = (WORLDINFO_s *)context;
-    ATTRACTOPROGRESS *progress = (ATTRACTOPROGRESS *)data;
-    if (progress == NULL) {
-        return;
-    }
-    memset(progress->counts, 0, sizeof(progress->counts));
-    memset(progress->visible, 0xff, 8);
-    progress->filled[0] = 0;
-    if (world != NULL && world->attractos != NULL) {
-        ATTRACTO *attracto = world->attractos;
-        for (i32 i = 0; i < world->attracto_count; i++, attracto++) {
-            if (i >= 32) {
-                break;
-            }
-            progress->counts[i] = attracto->collected_count;
-            i32 word = i / 32;
-            u32 mask = 1 << (i & 31);
-            if (!attracto->visible) {
-                progress->visible[word] &= ~mask;
-            }
-            if (!attracto->active) {
-                progress->active[word] &= ~mask;
-            }
-            if (attracto->filled) {
-                progress->filled[word] |= mask;
-            }
-        }
-    }
-}
+extern "C" void Attractos_StoreProgress(void *context, void *unused, void *data);
 
-nuvec_s *Attracto_GetPos(GIZMO *gizmo);
+extern "C" nuvec_s *Attracto_GetPos(GIZMO *gizmo);
 
 ADDGIZMOTYPE *Attractos_RegisterGizmo(i32 type_id) {
     static char *name = "Attracto";

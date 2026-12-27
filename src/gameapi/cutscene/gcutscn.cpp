@@ -100,16 +100,16 @@ void Unk_006a00c0(Unk006c9ca0Alloc *alloc) {
     g_unk00ad84d4_6c9ca0 = alloc;
 }
 
-extern i32 g_unk00ad8470;
-extern i32 g_unk00ad8454;
-extern i32 g_unk00ad845c;
-extern i32 g_unk00ad844c;
+extern i32 (*LookupLocatorVfxFn)(char *);
+extern i32 (*TriggerLocatorVfxFn)(i32, NUMTX *);
+extern void (*ReleaseLocatorVfxFn)(i32);
+extern void (*UpdateLocatorVfxFn)(i32, NUMTX *);
 
 void Unk_006a00d0(i32 a, i32 b, i32 c, i32 d) {
-    g_unk00ad8470 = a;
-    g_unk00ad8454 = b;
-    g_unk00ad845c = c;
-    g_unk00ad844c = d;
+    LookupLocatorVfxFn = (i32(*)(char *))a;
+    TriggerLocatorVfxFn = (i32(*)(i32, NUMTX *))b;
+    ReleaseLocatorVfxFn = (void (*)(i32))c;
+    UpdateLocatorVfxFn = (void (*)(i32, NUMTX *))d;
 }
 
 extern i32 g_unk00ad8490;
@@ -1959,7 +1959,7 @@ struct CutAngVec3 {
 
 f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *curve_mask);
 
-void NuMtxSetRotateXYZ(numtx_s *m, CutAngVec3 *a);
+extern "C" void NuMtxSetRotateXYZ(numtx_s *m, CutAngVec3 *a);
 
 f32 *PCCutLocatorAni3(CutLocAni3Ref *locator, numtx_s *matrix, f32 frame) {
     f32 *values = NuAnimCurveExtractAllNodeCurves_3(locator->animation, 0, frame, 0);
@@ -2454,7 +2454,7 @@ struct HgObjView {
     HgJointView *joints;
 };
 
-void NuMtxTransposeR(numtx_s *m, numtx_s *m0);
+extern "C" void NuMtxTransposeR(numtx_s *m, numtx_s *m0);
 
 void CutGetJointOverrideMatrix(HgObjView *hierarchy, i32 index, NUMTX *matrix) {
     HgJointView *joint = &hierarchy->joints[index];
@@ -3292,7 +3292,7 @@ i32 PCCutAni3CurveInteger(Ani3CurveView *animation, f32 *values, i32 index) {
     return raw;
 }
 
-void NuMtxPreScaleVU0(numtx_s *m, nuvec_s *s);
+extern "C" void NuMtxPreScaleVU0(numtx_s *m, nuvec_s *s);
 
 void PCCutCharacterAni3(CUT_CHARACTER_ANIMATION *character, f32 frame, NUMTX *matrix, i32 *visible, u32 *animation_index,
                         f32 *animation_rate, f32 *blend_time, f32 *start_frame, i32 *layer_mask) {
@@ -3484,10 +3484,10 @@ void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame, NUMTX *matr
     }
 }
 
-extern i32 g_unk00ad84d8;
+extern LkHier *(*NuCutSceneGetHGObj)(LkInstance *, i32);
 
 void Unk_006a3640(i32 value) {
-    g_unk00ad84d8 = value;
+    NuCutSceneGetHGObj = (LkHier * (*)(LkInstance *, i32)) value;
 }
 
 extern i32 g_unk00ad84dc;
@@ -3504,10 +3504,10 @@ void GCutsceneSetCallback_ad84e8(GCutsceneCallback fn) {
     g_cutsceneCallback_ad84e8 = fn;
 }
 
-extern i32 g_unk00ad84e4;
+extern void (*NuCutSceneCharacterRelease)(void *, void *);
 
 void Unk_006a3680(i32 value) {
-    g_unk00ad84e4 = value;
+    NuCutSceneCharacterRelease = (void (*)(void *, void *))value;
 }
 
 void GCutsceneSetCallback_ad84ec(GCutsceneCallback fn) {
@@ -3526,10 +3526,10 @@ void GCutsceneSetCallback_ad84f8(GCutsceneCallback fn) {
     g_cutsceneCallback_ad84f8 = fn;
 }
 
-extern i32 g_unk00ad84fc;
+extern void (*NuCutSceneCharacterDestroyData)(void *character, void *state);
 
 void Unk_006a36d0(i32 value) {
-    g_unk00ad84fc = value;
+    NuCutSceneCharacterDestroyData = (void (*)(void *character, void *state))value;
 }
 
 extern i32 g_unk00ad8500;
@@ -3538,10 +3538,10 @@ void Unk_006a36e0(i32 value) {
     g_unk00ad8500 = value;
 }
 
-extern i32 g_unk00ad8508;
+extern u16 (*NuCutSceneRequestSFX)(char *);
 
 void Unk_006a36f0(i32 value) {
-    g_unk00ad8508 = value;
+    NuCutSceneRequestSFX = (u16(*)(char *))value;
 }
 
 extern void (*NuCutSceneSFXUpdate)(CUT_LOAD_LOCATOR_SYSTEM *system, CUT_LOAD_LOCATOR_INSTANCE *instance, CUT_LOAD_LOCATOR *locator,
@@ -3728,9 +3728,9 @@ static void CutTriggerSysStart(TfInstance *instance) {
     }
 }
 
-nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
+extern "C" nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // from saga-pc nu2api/cutscene_include.cpp
 void instNuGCutSceneCalculateAverageCentre(INSTNUGCUTSCENE *instance, NUMTX *matrix, NUVEC *out) {
@@ -3977,13 +3977,13 @@ union CutVariPtr {
     void *void_ptr;
 };
 
-i32 NuFParGetLine(NUFPAR *parser);
+extern "C" i32 NuFParGetLine(NUFPAR *parser);
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
-int sprintf(char *, const char *, ...);
+extern "C" int sprintf(char *, const char *, ...);
 
 static CUT_SCRIPT_NODE *CutScriptNodeAlloc(i32 type, CutVariPtr *buffer, CUT_SCRIPT_NODE *prev, CUT_SCRIPT_NODE **head) {
     CUT_SCRIPT_NODE *node = NULL;
@@ -4248,9 +4248,9 @@ static CUT_SCRIPT *CutScriptRead(NUFPAR *fp, CutVariPtr *buffer, i32 unused) {
     return script;
 }
 
-NUFPAR *NuFParCreate(char *filename);
+extern "C" NUFPAR *NuFParCreate(char *filename);
 
-void NuFParDestroy(NUFPAR *parser);
+extern "C" void NuFParDestroy(NUFPAR *parser);
 
 CUT_SCRIPT *NuScriptSetLoadBuff(char *file, CutVariPtr *buffer, i32 unused) {
     CUT_SCRIPT *head = NULL;
@@ -4942,7 +4942,7 @@ unsigned char *ResetUnk006ce710Entry(Unk006a5750 *o, const char *key) {
     }
 }
 
-extern unsigned char CutSceneCameraCTRL;
+extern "C" unsigned char CutSceneCameraCTRL;
 
 #pragma warning(suppress : 4100)
 
@@ -5482,11 +5482,11 @@ namespace CutGlobal {
     extern "C" f32 NuFsign(f32 value);
 }
 
-void NuMtxToQuat(NUMTX *m, NUQUAT *out);
+extern "C" void NuMtxToQuat(NUMTX *m, NUQUAT *out);
 
-void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
+extern "C" void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
 
-void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
+extern "C" void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
 
 int NuAnimNumNodes(void *animation);
 struct Unk0072d640Anim;
@@ -5682,9 +5682,9 @@ struct NUHGOBJ_EVAL {
 void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time, i32 override_count, NUHGOBJ_JOINT_OVERRIDE *overrides,
                       NUMTX *matrices);
 
-void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix);
+extern "C" void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix);
 
-void NuMtlUpdate(numtl_s *mtl);
+extern "C" void NuMtlUpdate(numtl_s *mtl);
 
 static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance, CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *parent,
                                         INSTNUGCUTSCENE *owner) {
@@ -6009,7 +6009,7 @@ void CutScriptExecute(CsNode *node, void *scene, CsSet *set) {
     }
 }
 
-int NuStrNICmp(const char *a, const char *b, int n);
+extern "C" int NuStrNICmp(const char *a, const char *b, int n);
 
 i32 CutScriptRun(CUT_SCRIPT *scripts, char *name, NUGSCN *scene, CUT_TRIGGER_SET *set) {
     CsAppCommand *command = g_unk00ad852c;

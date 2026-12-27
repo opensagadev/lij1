@@ -100,9 +100,9 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 i32 Player_HasFastBuild(GameObject_s *player);
 
-void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+extern "C" void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 
-void GameAnimSet_SetVisibility(void *parts, i32 visible);
+extern "C" void GameAnimSet_SetVisibility(void *parts, i32 visible);
 struct GAMEANIMOBJPOOL_s;
 union variptr_u;
 
@@ -119,7 +119,7 @@ struct Byte71View {
     char v;
 };
 
-extern GameObject_s *Player[8];
+extern "C" GameObject_s *Player[8];
 
 struct Unklb1x005cab70Table {
     char *entries;
@@ -157,7 +157,7 @@ extern "C" {
     void NuSpecialSetDrawMtx(void *special, NUMTX *mtx);
 }
 extern i32 (*GizBuildit_AutoBuildPosFn)(void *context, nuvec_s *position, nuvec_s *result, u16 *angle);
-extern nuvec_s v010;
+extern "C" nuvec_s v010;
 
 static f32 FUN_0060ec30(nuvec_s *axis) {
     nuvec_s normal;
@@ -291,54 +291,15 @@ void ReleaseBuildIt(GameObject_s *player, i32 blend) {
     }
 }
 
-void GizBuildIts_PostLoad(void *world, void *sys_ptr) {
-    GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
-    if (sys == NULL) {
-        return;
-    }
-    GIZBUILDIT *buildit = sys->buildits;
-    for (i32 i = 0; i < sys->count; i++, buildit++) {
-        if (buildit->b7) {
-            buildit->s7c = GizmoBlowupGetTypeFromNameTableId((WORLDINFO_s *)world, buildit->s7c);
-            buildit->b7 = 0;
-        }
-    }
-}
+extern "C" void GizBuildIts_PostLoad(void *world, void *sys_ptr);
 
-void *GizBuildIts_ReserveBufferSpace(void *world_ptr) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    GIZBUILDITSYS *sys = (GIZBUILDITSYS *)GameBufferAlloc(&world->buf104, &world->bufEnd108, sizeof(GIZBUILDITSYS));
-    sys->max = world->current_level->max_buildits;
-    sys->max_parts = world->current_level->max_buildit_objects;
-    sys->buildits = (GIZBUILDIT *)GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max * sizeof(GIZBUILDIT));
-    sys->p0c = GameAnimSet_CreateObjectPool(&world->buf104, &world->bufEnd108, 200, sys->max_parts);
-    sys->p10 = GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max_parts * 4);
-    for (i32 i = 0; i < sys->max; i++) {
-        sys->buildits[i].parts = GameAnimSet_Create(&world->buf104, &world->bufEnd108, (GAMEANIMOBJPOOL_s *)sys->p0c, world->game_anim_sys);
-    }
-    world->giz_buildit_sys = sys;
-    return sys;
-}
+extern "C" void *GizBuildIts_ReserveBufferSpace(void *world_ptr);
 
-void GizBuildit_SetVisibility(GIZBUILDIT *buildit, i32 visible) {
-    if (buildit != NULL) {
-        GameAnimSet_SetVisibility(buildit->parts, visible);
-        buildit->visible = visible != 0;
-    }
-}
+extern "C" void GizBuildit_SetVisibility(GIZBUILDIT *buildit, i32 visible);
 
-void GizmoBuildit_SetVisibility(GIZMO *gizmo, i32 visible) {
-    if (gizmo != NULL) {
-        GizBuildit_SetVisibility((GIZBUILDIT *)gizmo->object, visible);
-    }
-}
+extern "C" void GizmoBuildit_SetVisibility(GIZMO *gizmo, i32 visible);
 
-nuvec_s *GizmoBuildit_GetPos(GIZMO *gizmo) {
-    if (gizmo != NULL && gizmo->object != NULL) {
-        return &((GIZBUILDIT *)gizmo->object)->position;
-    }
-    return NULL;
-}
+extern "C" nuvec_s *GizmoBuildit_GetPos(GIZMO *gizmo);
 
 typedef struct BUILDITANIMOBJ_s {
     struct BUILDITANIMOBJ_s *next; // 0x00
@@ -357,11 +318,11 @@ typedef struct BUILDITANIMSET_s {
     BUILDITANIMOBJ *objects; // 0x24
 } BUILDITANIMSET;
 
-void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
+extern "C" void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
 struct NUGSCN_s;
 struct nuvec_s;
 
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
+extern "C" i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
 
 void GizBuildit_Reset(GIZBUILDIT *buildit, WORLDINFO_s *world) {
     buildit->active = 1;
@@ -479,37 +440,11 @@ void GizBuildit_Reset(GIZBUILDIT *buildit, WORLDINFO_s *world) {
     }
 }
 
-void GizBuildIts_Reset(void *world, void *sys_ptr, void *progress_ptr) {
-    GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
-    GIZBUILDITPROGRESS *progress = (GIZBUILDITPROGRESS *)progress_ptr;
-    GIZBUILDIT *buildit = sys->buildits;
-    for (i32 i = 0; i < sys->count; i++, buildit++) {
-        GizBuildit_Reset(buildit, (WORLDINFO_s *)world);
-        if (progress != NULL && i < 64) {
-            i32 word = i / 32;
-            u32 bit = 1 << (i & 31);
-            buildit->build_state = (progress->complete[word] & bit) ? 2 : 0;
-            buildit->visible = (progress->visible[word] & bit) != 0;
-            buildit->active = (progress->active[word] & bit) != 0;
-            buildit->b9 = (progress->b9[word] & bit) != 0;
-            buildit->built_object_count = progress->built[i];
-        }
-    }
-}
+extern "C" void GizBuildIts_Reset(void *world, void *sys_ptr, void *progress_ptr);
 
-void GizBuildIts_EarlyUpdate(void *world, void *sys_ptr, f32 dt) {
-    GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
-    if (sys == NULL) {
-        return;
-    }
-    GIZBUILDIT *buildit = sys->buildits;
-    for (i32 i = 0; i < sys->count; i++, buildit++) {
-        buildit->b2 = 0;
-        buildit->b72 = 0;
-    }
-}
+extern "C" void GizBuildIts_EarlyUpdate(void *world, void *sys_ptr, f32 dt);
 
-void GizBuildIts_Draw(void *world, void *sys, f32 dt);
+extern "C" void GizBuildIts_Draw(void *world, void *sys, f32 dt);
 
 struct Unk6108a0Obj {
     char pad0[0x16];
@@ -565,113 +500,29 @@ struct KPPart {
     f32 time_remaining;
 };
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
-i32 GizBuildIts_GetMaxGizmos(void *world_ptr) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    if (world != NULL) {
-        return world->current_level->max_buildits;
-    }
-    return 0;
-}
+extern "C" i32 GizBuildIts_GetMaxGizmos(void *world_ptr);
 
-void GizBuildIts_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *sys_ptr) {
-    GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
-    if (sys == NULL) {
-        return;
-    }
-    for (i32 i = 0; i < sys->count; i++) {
-        if (NuStrLen(sys->buildits[i].name) != 0) {
-            AddGizmo(gizmo_sys, type_id, NULL, &sys->buildits[i]);
-        }
-    }
-}
+extern "C" void GizBuildIts_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *sys_ptr);
 
-char *GizmoBuildit_GetGizmoName(GIZMO *gizmo) {
-    return gizmo != NULL ? ((GIZBUILDIT *)gizmo->object)->name : NULL;
-}
+extern "C" char *GizmoBuildit_GetGizmoName(GIZMO *gizmo);
 
-i32 GizmoBuildit_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
-    GIZBUILDIT *buildit = (GIZBUILDIT *)gizmo->object;
-    if (((buildit->visible && buildit->active) || b != 0) && buildit->build_state == 2) {
-        return 1;
-    }
-    return 0;
-}
+extern "C" i32 GizmoBuildit_GetOutput(GIZMO *gizmo, i32 a, i32 b);
 
-char *GizmoBuildit_GetOutputName(GIZMO *gizmo, i32 output) {
-    return "Finished";
-}
+extern "C" char *GizmoBuildit_GetOutputName(GIZMO *gizmo, i32 output);
 
-i32 GizmoBuildit_GetNumOutputs(GIZMO *gizmo) {
-    return 1;
-}
+extern "C" i32 GizmoBuildit_GetNumOutputs(GIZMO *gizmo);
 
-void *GizBuildIts_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-    return GizmoBufferAlloc(buf, buf_end, sizeof(GIZBUILDITPROGRESS));
-}
+extern "C" void *GizBuildIts_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end);
 
-void GizBuildIts_ClearProgress(void *world, void *progress_ptr) {
-    GIZBUILDITPROGRESS *progress = (GIZBUILDITPROGRESS *)progress_ptr;
-    if (progress != NULL) {
-        memset(progress->complete, 0, sizeof(progress->complete));
-        memset(progress->active, 0xff, sizeof(progress->active));
-        memset(progress->visible, 0xff, sizeof(progress->visible));
-        memset(progress->b9, 0, sizeof(progress->b9));
-        memset(progress->built, 0, sizeof(progress->built));
-    }
-}
+extern "C" void GizBuildIts_ClearProgress(void *world, void *progress_ptr);
 
-void GizBuildIts_StoreProgress(void *world, void *sys_ptr, void *progress_ptr) {
-    GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
-    GIZBUILDITPROGRESS *progress = (GIZBUILDITPROGRESS *)progress_ptr;
-    if (progress == NULL) {
-        return;
-    }
-    GizBuildIts_ClearProgress(NULL, progress);
-    GIZBUILDIT *buildit = sys->buildits;
-    for (i32 i = 0; i < sys->count; i++, buildit++) {
-        if (i >= 64) {
-            break;
-        }
-        i32 word = i / 32;
-        u32 bit = 1 << (i & 31);
-        if (buildit->build_state != 0) {
-            progress->complete[word] |= bit;
-        }
-        if (!buildit->visible) {
-            progress->visible[word] &= ~bit;
-        }
-        if (!buildit->active) {
-            progress->active[word] &= ~bit;
-        }
-        if (buildit->b9) {
-            progress->b9[word] |= bit;
-        }
-        progress->built[i] = buildit->built_object_count;
-    }
-}
+extern "C" void GizBuildIts_StoreProgress(void *world, void *sys_ptr, void *progress_ptr);
 
-void GizBuildIt_Finish(GIZBUILDIT *buildit) {
-    buildit->build_state = 2;
-    if (buildit->turn_off_when_complete) {
-        if (buildit->p18 == NULL) {
-            GameAnimSet_SetVisibility(buildit->parts, 0);
-        }
-        buildit->visible = 0;
-    }
-    if (GizBuildIt_FinishFn != NULL) {
-        GizBuildIt_FinishFn(buildit);
-    }
-}
+extern "C" void GizBuildIt_Finish(GIZBUILDIT *buildit);
 
-void GizBuildIt_SetStepTime(GIZBUILDIT *buildit, GameObject_s *player) {
-    buildit->step_duration = 0.3f;
-    if (player != NULL) {
-        buildit->step_duration /= GizBuildItMul(player);
-    }
-    buildit->step_timer = buildit->step_duration;
-}
+extern "C" void GizBuildIt_SetStepTime(GIZBUILDIT *buildit, GameObject_s *player);
 
 extern "C" char EdFileReadChar(void);
 
@@ -728,109 +579,14 @@ struct Unklb1x_5cc_ee0Obj {
     u16 flags;
 };
 
-i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+extern "C" i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
-i32 GizBuildIts_Load(void *world_ptr, void *sys_ptr) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
-    char name[0x10];
-    char blowup_name[32];
-    i32 total = 0;
-    u8 version = EdFileReadChar();
-    sys->count = EdFileReadShort();
-    if (sys->count != 0) {
-        GIZBUILDIT *b = sys->buildits;
-        for (i32 i = 0; i < sys->count; i++, b++) {
-            EdFileRead(b->name, 0x10);
-            EdFileReadNuVec(&b->v1c);
-            GizmoFileReadGameAnimSet(b->parts, world, NULL, version, "GizBuildit", b->name);
-            b->f4c = EdFileReadFloat();
-            if (version <= 6) {
-                EdFileReadFloat();
-            }
-            b->completion_score = EdFileReadShort();
-            b->s58 = EdFileReadShort();
-            b->b74 = EdFileReadChar();
-            b->b75 = EdFileReadChar();
-            if (version > 9) {
-                b->f54 = EdFileReadFloat();
-            } else {
-                b->f54 = 1.0f;
-            }
-            if (version >= 6) {
-                b->f50 = EdFileReadFloat();
-            }
-            b->s7c = -1;
-            if (version >= 7) {
-                if (version >= 8) {
-                    i32 len = EdFileReadChar();
-                    if (len != 0) {
-                        EdFileRead(blowup_name, len);
-                        b->s7c = GizmoBlowupGetNameTableId(blowup_name);
-                        if (b->s7c != -1) {
-                            b->b7 = 1;
-                        }
-                    }
-                } else {
-                    b->s7c = EdFileReadShort();
-                }
-                b->s5c = EdFileReadShort();
-                b->s5e = EdFileReadShort();
-                EdFileReadNuVec(&b->v60);
-            }
-            if (version >= 9) {
-                b->f6c = EdFileReadFloat();
-            } else if (world->area != NULL && (world->area->flags & 1)) {
-                b->f6c = 12.0f;
-            } else {
-                b->f6c = 1.75f;
-            }
-            if (version < 4) {
-                b->flags76 = EdFileReadChar();
-                if (version >= 2) {
-                    if (EdFileReadChar()) {
-                        b->flags76 |= 0x40;
-                    }
-                    if (version >= 3 && EdFileReadChar()) {
-                        b->flags76 |= 0x80;
-                    }
-                }
-            } else {
-                b->flags76 = EdFileReadShort();
-            }
-            if (version > 4) {
-                b->s78 = EdFileReadShort();
-                if (EdFileReadChar()) {
-                    EdFileRead(name, 0x10);
-                    for (i32 j = 0; j < sys->count; j++) {
-                        if (!NuStrICmp(sys->buildits[j].name, name)) {
-                            b->p18 = &sys->buildits[j];
-                            b->active = 1;
-                            b->visible = 1;
-                            break;
-                        }
-                    }
-                }
-            }
-            b->anim_object_count = 0;
-            b->p14 = &((void **)sys->p10)[total];
-            for (BUILDITANIMOBJ *obj = ((BUILDITANIMSET *)b->parts)->objects; obj != NULL; obj = obj->next) {
-                if ((obj->p14 != NULL && obj->p10 != NULL) || (b->flags76 & 0x40)) {
-                    ((void **)b->p14)[b->anim_object_count] = obj;
-                    b->anim_object_count++;
-                    total++;
-                }
-            }
-            GizBuildit_Reset(b, world);
-        }
-    }
-    return 1;
-}
+extern "C" i32 GizBuildIts_Load(void *world_ptr, void *sys_ptr);
 struct SetPosSpecial;
 
 void NuSpecialSetDrawPos(SetPosSpecial *special, f32 *position);
 
-i32 GameAnimSet_JumpToStart(struct GAMEANIMSET_s *set);
+extern "C" i32 GameAnimSet_JumpToStart(struct GAMEANIMSET_s *set);
 
 void GizmoBuildit_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo == NULL) {
@@ -884,17 +640,17 @@ extern "C" {
 }
 void EvalAnim2(nuhspecial_s *special, f32 frame);
 
-void Hint_SetComplete(i32 id);
+extern "C" void Hint_SetComplete(i32 id);
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32);
+extern "C" void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32);
 
-void NewBuzz(nupad_s *pad, f32 duration, i32);
+extern "C" void NewBuzz(nupad_s *pad, f32 duration, i32);
 
-void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
+extern "C" void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 
-void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, nuvec_s *source);
+extern "C" void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, nuvec_s *source);
 
 i32 ReleaseHearts(void); // Mac: ReleaseHearts
 
@@ -904,8 +660,8 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *pos
 void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index, nuvec_s *position);
 
 i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
-extern i32 g_unklb1x00960da4; // the build-it hint
-extern u32 GAMEPAD_SPECIAL;   // special button
+extern i32 g_unklb1x00960da4;   // the build-it hint
+extern "C" u32 GAMEPAD_SPECIAL; // special button
 extern f32 GIZBUILDITWOBBLEJUMPHEIGHT;
 extern f32 BuilditHopSfxWait;
 extern void (*g_unklb1x00abe20c)(GIZBUILDIT *buildit);

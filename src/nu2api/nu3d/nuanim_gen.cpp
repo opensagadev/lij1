@@ -35,7 +35,7 @@ struct nuanimcurveset_s {
     unsigned char pad0d[3];
 };
 
-int NuFileRead(int file, void *dst, int size);
+extern "C" int NuFileRead(int file, void *dst, int size);
 
 int NuAnimDataFindVersion(char *path) {
     unsigned int header[3] = {0};
@@ -588,29 +588,29 @@ static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
     matrix->m32 = -matrix->m32;
 }
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+extern "C" void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
-void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
+extern "C" void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
 
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+extern "C" void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
-void NuMtxScaleVU0(NUMTX *, NUVEC *);
+extern "C" void NuMtxScaleVU0(NUMTX *, NUVEC *);
 
-void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
+extern "C" void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
 
 static void Nu3dIncludesVecZero(NUVEC *v) {
     v->x = v->y = v->z = 0.0f;
 }
 
-void NuMtxMulRVU0(NUMTX *, NUMTX *, NUMTX *);
+extern "C" void NuMtxMulRVU0(NUMTX *, NUMTX *, NUMTX *);
 
-void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
+extern "C" void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
 
 f32 NuAnimCurve2CalcValEx(DWA_CURVE_CELL *, NUANIM_TIME2 *, u32);
 
-void NuMtxSetIdentity(numtx_s *m);
+extern "C" void NuMtxSetIdentity(numtx_s *m);
 
 struct GlobalBufView {
     char pad0[8];
@@ -1054,9 +1054,9 @@ i32 FUN_006e4260(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, i32 join
 
 extern "C" f32 NuFsqrt(f32 f);
 
-void NuQuatHarmonize(NUQUAT *a, NUQUAT *b);
+extern "C" void NuQuatHarmonize(NUQUAT *a, NUQUAT *b);
 
-void VuQuatSlerpFast(NUQUAT *out, NUQUAT *a, NUQUAT *b, f32 blend);
+extern "C" void VuQuatSlerpFast(NUQUAT *out, NUQUAT *a, NUQUAT *b, f32 blend);
 
 // Blend variant of the Quat3 player (saga-pc
 // ANI_SimpleAni3PlayerV4Joint_Blend_Quat3): the quaternion w comes from

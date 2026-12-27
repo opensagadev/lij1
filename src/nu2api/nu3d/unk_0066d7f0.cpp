@@ -325,7 +325,7 @@ struct CharClassBits {
     u8 rest : 6;
 };
 
-extern CharClassBits ShaderLexicalClasses[];
+extern "C" CharClassBits ShaderLexicalClasses[];
 
 static inline bool IsDigitChar(char c) {
     return (((char *)ShaderLexicalClasses)[(u8)c] & 2) != 0;

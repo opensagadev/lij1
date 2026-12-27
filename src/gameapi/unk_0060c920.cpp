@@ -21,11 +21,11 @@ typedef struct shove_system_s { // size 0x184
     i32 count;                  // 0x180
 } SHOVE_SYSTEM;
 
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius);
+extern "C" void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 static SHOVE_SYSTEM ShoveSystem = {0};
 
 // from saga-pc legoapi/shovesys.cpp

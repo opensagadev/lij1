@@ -24,7 +24,7 @@ typedef struct CHEATSYSTEM_s {
 extern CHEATSYSTEM_s *CheatSystem;
 extern i32 ONEPLAYERPOWERUPS;
 static f32 Cheat_PowerUpTime;
-extern i32 VehicleArea;
+extern "C" i32 VehicleArea;
 
 void Cheats_SetFlags(void) {
     CheatSystem->flags = 0;
@@ -38,7 +38,7 @@ void Cheats_SetFlags(void) {
 }
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 void ConstantRumble(GameObject_s *object, f32 a, f32 b);
 

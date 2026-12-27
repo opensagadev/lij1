@@ -45,8 +45,8 @@ typedef struct MINICUT_s {
 
 void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world);
 
-extern i32 MiniCutCam;
-extern i32 editor_active;
+extern "C" i32 MiniCutCam;
+extern "C" i32 editor_active;
 
 void GameCameraMakeMiniCut3(i32 flags, f32 f30, i32 s34, i32 s36, i32 s38, nuvec_s *position, i32 zero, nuvec_s *offset, f32 f1c, f32 f24,
                             f32 f20, f32 f28, f32 f3c, f32 f40, f32 f2c, i32 a, i32 b, i8 c, i8 d);
@@ -87,7 +87,7 @@ static void GizMiniCut_Play(MINICUT *cut) {
     }
 }
 
-extern i32 editor_active;
+extern "C" i32 editor_active;
 
 typedef struct nugspline_s { // size 0xc
     i16 length;              // 0x0

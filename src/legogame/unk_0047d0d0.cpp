@@ -7,7 +7,7 @@ struct UnkBitWorld;
 
 i32 Unk_SetWorldFlagBit(UnkBitWorld *world, u32 index, i32 clear);
 
-char *WorldInfo_CurrentlyActive(void);
+extern "C" char *WorldInfo_CurrentlyActive(void);
 extern u8 debris_object_switches[0x80];
 
 void GizAction_ActivateEffect(void *flow, void *box, char **params, i32 count) {

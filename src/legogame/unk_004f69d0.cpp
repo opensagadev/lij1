@@ -52,7 +52,7 @@ typedef struct SIGNALPROGRESS_s {
     u32 visible_mask;      // 0x24
 } SIGNALPROGRESS;
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 struct PickupHolder_s {
     char pad0[0x51d4];

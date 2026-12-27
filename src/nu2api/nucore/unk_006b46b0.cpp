@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-void NuFileClose(int);
+extern "C" void NuFileClose(int);
 
 struct NuPad {
     unsigned char connected;
@@ -191,7 +191,7 @@ static void NuFileUpCase(NUFILEDEVICE *device, char *filepath);
 
 __int64 NuFilePos(int file);
 
-int NuFileWrite(int file, void *data, int size);
+extern "C" int NuFileWrite(int file, void *data, int size);
 
 // Same range tests as NuToUpper above (ASCII plus the Latin-1 letters).
 #define NU_IS_LOWER(c) ((unsigned char)((c) - 'a') <= 'z' - 'a' || (unsigned char)(c) >= 0xe0)
@@ -275,15 +275,7 @@ struct NUDATOPENFILEINFO {
     __int64 pos;  // 0x8
 };
 
-inline int NuMemFileWrite(int file, void *data, int size) {
-    file -= 0x400;
-    size = memfiles[file].end - memfiles[file].i8 + 1 < size ? memfiles[file].end - memfiles[file].i8 + 1 : size;
-    if (size != 0) {
-        memcpy((void *)memfiles[file].i8, data, size);
-        memfiles[file].i8 += size;
-    }
-    return size;
-}
+int NuMemFileWrite(int file, void *data, int size);
 
 inline int NuFileWrite(int file, void *data, int size) {
     if (file >= 0x1000) {
@@ -324,7 +316,7 @@ int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
 
 // Opens through the current data file system (the global swapped by
 // NuWin32SetDFS).
-int NuFileOpen(char *path, int mode) {
+extern "C" int NuFileOpen(char *path, int mode) {
     return NuFileOpenDF(path, mode, curr_dat, 0);
 }
 
@@ -592,7 +584,7 @@ int NuFileExistQuiet(char *filepath) {
 
 // The base/index order of the file_info load comes from curr_dat being a
 // file static (Mac: local bss), as in saga; an extern swaps it.
-__int64 NuFileSize(char *filepath) {
+extern "C" __int64 NuFileSize(char *filepath) {
     int file;
     __int64 pos;
     int buffering;

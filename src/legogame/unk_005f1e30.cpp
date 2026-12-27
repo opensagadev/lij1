@@ -12,7 +12,7 @@ struct Unklb1x00503f10View {
     f32 value;
 };
 struct GameObject_s;
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 struct Unk004fdce0Bolt {
     u8 pad0[0x100];
@@ -69,7 +69,7 @@ struct AILOCATORSET_s {
     u8 *locator_entries;
 };
 
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 struct GAMEANIMSET_s;
 
 typedef struct GAMEANIMSET_s GAMEANIMSET;
@@ -213,19 +213,7 @@ extern i32 g_unklb1x00a97d5c;
 
 LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest);
 
-void CompleteLevel(WORLDINFO_s *world) {
-    LEVELDATA *level;
-
-    level = NewLData;
-    g_unklb1x00a97d5c = 1;
-    if (level == NULL || ((level->flags & 0xe0) != 0 && FreePlay != 0)) {
-        level = Area_FindStatusLevel(world->area, NULL);
-        NewLData = level;
-    }
-    if (g_unklb1x00ab39dc != -1) {
-        g_unklb1x00ab39e0 = 1;
-    }
-}
+extern "C" void CompleteLevel(WORLDINFO_s *world);
 
 struct Unk5dd1d0;
 
@@ -240,7 +228,7 @@ struct Unklb1x_60f_100Mission {
 
 i32 Players_AveragePos(struct nuvec_s *position, struct SOCKPOSITION_s *socket_position);
 
-extern u8 *Door_FindByIndex(WORLDINFO_s *world, i32 a, i32 b, nuvec_s *pos);
+extern "C" u8 *Door_FindByIndex(WORLDINFO_s *world, i32 a, i32 b, nuvec_s *pos);
 
 void LevelStreaming_DoorOverride(WORLDINFO_s *world, LEVELDATA_s *level, f32 radius, f32 *distance) {
     nuvec_s position;

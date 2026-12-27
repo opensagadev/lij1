@@ -503,7 +503,7 @@ extern u16 script_mask;
 static u16 nta_script_mask = 0;
 static i32 nta_iframetime = 0;
 
-NuTexAnmProg *NuTexAnimProgReadScript(char *path, VARIPTR *buffer, VARIPTR end, i32 fps) {
+extern "C" NuTexAnmProg *NuTexAnimProgReadScript(char *path, VARIPTR *buffer, VARIPTR end, i32 fps) {
     NuTexAnmProg *program = 0;
     int file = NuFileOpen(path, 0);
     if (file != 0) {
@@ -567,7 +567,7 @@ void TexAnmResetByID_6e9fd0(i32 id, TexAnmObj6e9fd0 *skip) {
 }
 struct NURAND;
 
-i32 NuRand(NURAND *rand);
+extern "C" i32 NuRand(NURAND *rand);
 extern NURAND texanim_rand;
 
 struct Unk006ea070Material {
@@ -761,7 +761,7 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-void NuTexAnimSetSignals(u32 signals) {
+extern "C" void NuTexAnimSetSignals(u32 signals) {
     u32 changed = nta_sig_old ^ signals;
     nta_sig_on = changed & signals;
     nta_sig_off = changed & ~signals;
@@ -961,7 +961,7 @@ void NuTexAnimProcessMask(f32 frame_time, u16 mask) {
     NuThreadCriticalSectionEnd(nutexanm_critical_section);
 }
 
-void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);
+extern "C" void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);
 extern NUANGVEC g_unk029f3b48;
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuHGobjEval)
@@ -1048,7 +1048,7 @@ extern void *NuRndrCreateBlendShapeDeformerWeightsArray(i32 count);
 
 extern void **NuRndrCreateBlendShapeDWAPointers(i32 count);
 
-f32 NuFloor(f32 value);
+extern "C" f32 NuFloor(f32 value);
 
 static void NuAnimDataCalcTime(NUANIM_LEGACY_HEADER *animation, f32 frame, NUANIM_TIME2 *time) {
     i32 chunk_frame;
@@ -1448,7 +1448,7 @@ extern "C" void NuRndrEndReflectionRender(void) {
 
 extern f32 g_unk00ae05e4;
 
-float NuRandFloatSeeded(unsigned int *seed);
+extern "C" float NuRandFloatSeeded(unsigned int *seed);
 
 extern "C" int NuWindRand(void);
 
@@ -2090,7 +2090,7 @@ i32 FUN_006eb3c0(void) {
     return 1;
 }
 
-i32 NuRndrBeginScene(i32) {
+extern "C" i32 NuRndrBeginScene(i32) {
     return FUN_006eb3c0();
 }
 

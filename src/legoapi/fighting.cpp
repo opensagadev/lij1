@@ -76,7 +76,7 @@ i32 CanStepBack(GAMEOBJECT *object) {
 
 i32 (*CanStartHoldFn)(GAMEOBJECT *) = 0;
 
-void StartHold(GAMEOBJECT *object) {
+extern "C" void StartHold(GAMEOBJECT *object) {
     if (CanStartHoldFn == NULL) {
         return;
     }

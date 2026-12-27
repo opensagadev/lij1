@@ -9,27 +9,27 @@
 
 #include "lb1/gameapi/fade_unk.h"
 
-i32 NuRndrBeginScene(i32 flags);
+extern "C" i32 NuRndrBeginScene(i32 flags);
 
-void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
+extern "C" void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 
-void NuRndrEndScene();
+extern "C" void NuRndrEndScene();
 
 #include "lb1/nu2api/nu3d/nuspecial.h"
 #include "lb1/nu2api/numath/numtx_api.h"
 
-i32 NuSpecialDrawAtAlpha(nuhspecial_s *, NUMTX *, f32);
+extern "C" i32 NuSpecialDrawAtAlpha(nuhspecial_s *, NUMTX *, f32);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
-extern nuhspecial_s FadeLoop_ObjHSpecial;
-extern struct NUGSCN_s *FadeLoop_ObjScene;
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" nuhspecial_s FadeLoop_ObjHSpecial;
+extern "C" struct NUGSCN_s *FadeLoop_ObjScene;
 
 struct Unk_lb1x005a3e80_s {
     Unk_lb1x005a3e80_s *Get();
 };
 
 // from saga-pc legoapi/screen.cpp
-void FadeLoop_DrawObj(float alpha) {
+static void FadeLoop_DrawObj(float alpha) {
     if (FadeLoop_ObjScene != NULL && NuSpecialExistsFn(&FadeLoop_ObjHSpecial)) {
         NUVEC scale = {0.125f, 0.125f, 0.125f};
         NUMTX matrix;
@@ -56,9 +56,9 @@ struct FADEMTL_s {
     u16 sort_priority;
 };
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
-f32 SeekLinearF(f32 current, f32 target, f32 step);
+extern "C" f32 SeekLinearF(f32 current, f32 target, f32 step);
 #define RenderBackdropBlack g_unk00ac1658
 #define RenderBackdropTopR g_unk00ac1640
 #define RenderBackdropTopG g_unk00ac1644
@@ -73,11 +73,11 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 #define RenderBackdropTargetBottomR g_backdropColourTarget3
 #define RenderBackdropTargetBottomG g_backdropColourTarget4
 #define RenderBackdropTargetBottomB g_backdropColourBlend
-extern nuhspecial_s RenderBackdropSpecials[4];
-extern i32 backdrop_scene;
+extern "C" nuhspecial_s RenderBackdropSpecials[4];
+extern "C" i32 backdrop_scene;
 extern void (*g_unk00ac1678)(f32 *);
 
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 static void BackDrop_Draw(f32 alpha, i32 flag) {
     if (backdrop_scene != 0) {
@@ -122,7 +122,7 @@ struct Unklb1x005a4620Obj {
     char *specials;
 };
 
-extern struct nucamera_s *pNuCam;
+extern "C" struct nucamera_s *pNuCam;
 
 struct GameFog_unk {
     f32 colour_channels[4]; // 0x00
@@ -238,7 +238,7 @@ struct PauseFadeView {
 
 #include "lb1/nu2api/nu3d/nucamera.h"
 
-extern u8 FadeSys;
+extern "C" u8 FadeSys;
 extern i32 g_unklb1x00a97d9c; // FadeSys.pending_type
 extern i32 g_unklb1x00a97d3c;
 
@@ -246,7 +246,7 @@ void NuFrameBegin(void);
 
 f32 NuFrameEnd(void);
 
-void NuCameraSet(i32 a);
+extern "C" void NuCameraSet(i32 a);
 
 struct FadeSystem {
     void Draw();
@@ -289,7 +289,7 @@ void FinishLoop(i32 frames) {
 
 extern f32 g_unk00a90c2c; // DEFAULTFRAMETIME
 
-void SetQFont2D();
+extern "C" void SetQFont2D();
 
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue);
 

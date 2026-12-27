@@ -16,7 +16,7 @@ extern f32 DrawRedBrickTime;
 extern f32 redbrickslidetime;
 extern f32 BuildUpScale;
 extern f32 builduptime;
-extern f32 DrawBuildUpTime;
+extern "C" f32 DrawBuildUpTime;
 extern f32 MiniKitScale;
 extern f32 DrawMiniKitTime;
 extern f32 statstime;
@@ -37,7 +37,7 @@ f32 FUN_004dcc60(i32 index) {
            (g_unk00918a1c - g_unk00918a18) * (1.0f - (NuSinApprox(0x4000 - (i32)(g_unk009c1f34[index] * -32768.0)) + 1.0f) * 0.5);
 }
 
-extern char **TTab;
+extern "C" char **TTab;
 
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 
@@ -49,7 +49,7 @@ void Unk_004dccf0(void) {
     g_unk009c4728 = 1;
 }
 
-extern i32 menu_flash;
+extern "C" i32 menu_flash;
 struct NUGSPLINE;
 
 struct WorldViewlb1x_04d_e700 {
@@ -77,7 +77,7 @@ struct WorldViewlb1x_04d_e700 {
     } *splines;
 };
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
+extern "C" WORLDINFO_s *WORLD;
 
 extern i32 g_unk00918aa0;
 
@@ -112,14 +112,14 @@ void PanelAddWobble(f32 *value) {
 struct NUGSPLINE;
 struct nuvec_s;
 
-extern i32 Arcade;
+extern "C" i32 Arcade;
 extern i8 g_unk00913968;
 extern i32 g_unk00911484[];
 extern i32 g_unk00ad1d40[];
 
 extern f32 CoinTotalTargetOffsetY;
 
-void Text_MakeTime(f32 time, i32 show_hours, i32 show_minutes, i32 show_centiseconds, char *text);
+extern "C" void Text_MakeTime(f32 time, i32 show_hours, i32 show_minutes, i32 show_centiseconds, char *text);
 
 void DrawSuperStoryTime(f32 y, f32 timer, f32 target, i32 target_above, i32 show_hours) {
     char text[256];
@@ -202,7 +202,7 @@ struct GameObject_s;
 extern GameObject_s *g_unk009c473c;
 
 // from saga-pc legogame/panel.cpp
-void DrawBossHitPoints(GameObject_s *object) {
+extern "C" void DrawBossHitPoints(GameObject_s *object) {
     g_unk009c473c = object;
 }
 

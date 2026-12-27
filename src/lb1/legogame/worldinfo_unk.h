@@ -204,15 +204,15 @@ struct WORLDINFO_s {
     u8 pad53b4[0x53c8 - 0x53b4]; // TCS's layout; LIJ1's WorldInfo[] stride is 0x5330
 };
 
-extern WORLDINFO_s *WORLD;
+extern "C" WORLDINFO_s *WORLD;
 extern GAMECAMERA_s *g_unk00933024;
-extern i32 Text_Language; // language
+extern "C" i32 Text_Language; // language
 extern i32 g_unk00a90cb8;
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
-nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
-GIZMO_s *GizmoFindByName(GIZMOSYS_s *sys, i32 type_id, char *name);
+extern "C" i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
+extern "C" nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
+extern "C" GIZMO_s *GizmoFindByName(GIZMOSYS_s *sys, i32 type_id, char *name);
 GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *wi, char *name);
-GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name, GIZAIMESSAGE_s *out);
-AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
-WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+extern "C" GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name, GIZAIMESSAGE_s *out);
+extern "C" AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
+extern "C" WORLDINFO_s *WorldInfo_CurrentlyActive(void);

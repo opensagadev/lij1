@@ -2,9 +2,9 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
+extern "C" WORLDINFO_s *WORLD;
 
-i32 GetMenuID();
+extern "C" i32 GetMenuID();
 
 struct Unk60f560Entry {
     i32 *key;
@@ -19,8 +19,8 @@ struct Unk5f21c0Obj {
 };
 
 extern Unk60f560Entry *g_unk00acc98c;
-extern i8 *GameCam;
-extern char **TTab;
+extern "C" i8 *GameCam;
+extern "C" char **TTab;
 extern u16 *g_unk00a9028c;
 
 static __forceinline char *Unk60f560Find(Unk5f21c0Obj *obj) {
@@ -59,8 +59,8 @@ char *FUN_005f21c0(Unk5f21c0Obj *obj) {
 }
 
 extern f32 g_unk00acc918;
-extern char *TITLES_LDATA;
-extern char *CREDITS_LDATA;
+extern "C" char *TITLES_LDATA;
+extern "C" char *CREDITS_LDATA;
 extern f32 g_unk00ac16a0;
 extern f32 g_unk00936460;
 extern f32 g_unk00936464;

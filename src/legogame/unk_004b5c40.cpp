@@ -20,8 +20,8 @@ struct Unk_lb1x004b19f0_s {
     void Set(u8 v);
 };
 
-extern char **TTab;
-extern i32 menu_flash;
+extern "C" char **TTab;
+extern "C" i32 menu_flash;
 
 // The original passes the colours as bytes (no zero extension).
 typedef void (*Unk004b21f0TextFn)(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);

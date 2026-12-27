@@ -15,9 +15,9 @@ struct AISYS_s {
     AICREATURE_s *creatures; // 0x224
 };
 
-nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
+extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 
-i32 NuSpecialExistsFn(nuhspecial_s *special);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *special);
 
 typedef i16 (*GlobalTypeFn_lb1x0045c1d0)(i16 id);
 
@@ -118,7 +118,7 @@ struct GFPProc {
 
 i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
 
-void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
+extern "C" void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
 
 i32 Action_SetVisibility(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     i32 visible = 1;

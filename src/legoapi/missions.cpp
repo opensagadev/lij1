@@ -113,7 +113,7 @@ i32 Missions_PickupsOff(MISSIONSYS *system) {
     return 1;
 }
 
-void Cheats_TurnOff(i32 cheat);
+extern "C" void Cheats_TurnOff(i32 cheat);
 
 void InitMission(MISSIONSYS *system, i32 index) {
     system->active_mission = &system->missions[index];

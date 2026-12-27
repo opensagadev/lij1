@@ -17,11 +17,11 @@ struct nuhspecial_s;
 
 i32 ActionFromName(const char *name);
 
-int NuStrCmp(const char *a, const char *b);
+extern "C" int NuStrCmp(const char *a, const char *b);
 
-char *NuSpecialGetName(nuhspecial_s *sp);
+extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 extern const char g_str0081e3b1[];
 
 struct Unk663930Elem {
@@ -245,9 +245,9 @@ struct Unk63d4c0Obj {
     unsigned int flags;
 };
 
-extern int MiniCutCam;
+extern "C" int MiniCutCam;
 
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 struct Entlb1x00663ec0 {
     void *key;

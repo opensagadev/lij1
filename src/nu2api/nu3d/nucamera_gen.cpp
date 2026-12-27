@@ -63,7 +63,7 @@ typedef struct nuvisiboxtree_s { // size 0x1c
 
 i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 
-f32 NuAtan2DAF(f32 dx, f32 dy);
+extern "C" f32 NuAtan2DAF(f32 dx, f32 dy);
 
 #include <float.h>
 #include <stddef.h>
@@ -108,7 +108,7 @@ extern "C" void *memset(void *p, int v, u32 n);
 #include "lb1/nu2api/numath/nutrig_unk.h"
 extern NUMTX g_unk02a107b0;
 
-void NuMtxInvVU0(NUMTX *m, NUMTX *m0);
+extern "C" void NuMtxInvVU0(NUMTX *m, NUMTX *m0);
 
 void FUN_006ecb90(CamProjView *c, CamSrcView *src, int skip) {
     if (!skip || !(c->flags & 1)) {
@@ -412,7 +412,7 @@ NUCAMERA *NuCameraGetAxes(void) {
     return &CameraMtx;
 }
 
-NUMTX *NuCameraGetMtx(void) {
+extern "C" NUMTX *NuCameraGetMtx(void) {
     return &CameraMtx.mtx;
 }
 
@@ -623,9 +623,9 @@ extern "C" void NuCameraTransformScreenVU0(NUVEC4 *screen, NUVEC4 *world, i32 co
     }
 }
 
-void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
+extern "C" void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
 
-i32 NuCameraClipTestSphere(NUVEC *v, f32 r, NUMTX *m) {
+extern "C" i32 NuCameraClipTestSphere(NUVEC *v, f32 r, NUMTX *m) {
     NUVEC a;
     NUVEC4 b;
     NuVecMtxTransform(&a, v, m);
@@ -645,7 +645,7 @@ extern f32 g_unk029f39d0;
 extern f32 zx;
 extern f32 zy;
 
-i32 NuVecClipTestPointVU0(NUVEC *point, NUMTX *matrix);
+extern "C" i32 NuVecClipTestPointVU0(NUVEC *point, NUMTX *matrix);
 
 int FUN_006ee2c0(NUVEC *pts, int count, NUMTX *m) {
     NUMTX mtx;
@@ -796,14 +796,14 @@ i32 NuCameraClipTestExtentsAxisAligned(nuvec_s *center, nuvec_s *extent, f32 far
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-f32 NuCameraFocalLenToFOV(f32 focal_length) {
+extern "C" f32 NuCameraFocalLenToFOV(f32 focal_length) {
     // 17.5 here; TCS (saga-pc) has 18.0
     f32 ratio = (f32)(17.5 / focal_length);
     f32 result = (f32)(NuAtan2DAF(ratio, 1.0f) * 9.58738019107841e-5 * 2.0);
     return result;
 }
 
-f32 NuCameraFOVToFocalLen(f32 fov) {
+extern "C" f32 NuCameraFOVToFocalLen(f32 fov) {
     fov = (f32)(fov * 0.5);
     f32 s = NuSinApprox((i32)(fov * 10430.3779296875));
     return (f32)(17.5 / (s / NuSinApprox(0x4000 - (i32)(fov * -10430.3779296875))));

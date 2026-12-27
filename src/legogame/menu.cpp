@@ -262,9 +262,9 @@ void FUN_004b3950(MENU *menu) {
     }
 }
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
-extern struct FRAME_PAD **Game_NuPad;
+extern "C" struct FRAME_PAD **Game_NuPad;
 
 // name is a pairing hint (saga-pc-guess): verify
 void MenuUpdateControlSetup(MENU *) {
@@ -286,7 +286,7 @@ void MenuUpdateControlSetup(MENU *) {
 
 MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused);
 
-extern struct FRAME_PAD **Game_NuPad;
+extern "C" struct FRAME_PAD **Game_NuPad;
 
 void MenuUpdateSelectControls(MENU *unused0) {
     i32 result = PcControlUpdate(Game_NuPad[0], Game_NuPad[1], FRAMETIME);
@@ -331,9 +331,9 @@ void MenuDrawPauseRestart(MENU *menu) {
     GameDrawMenuEntry(menu, TTab[g_unk009c5258]);
 }
 
-extern i32 GAMEPAD_JUMP;
-extern i32 GAMEPAD_ACTION;
-extern i32 GAMEPAD_SPECIAL;
+extern "C" i32 GAMEPAD_JUMP;
+extern "C" i32 GAMEPAD_ACTION;
+extern "C" i32 GAMEPAD_SPECIAL;
 extern i32 g_unk00933134;
 // The pad buttons of a cheat sequence; nothing reads it.
 u32 g_unk009c43e8[15] = {

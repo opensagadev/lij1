@@ -128,11 +128,11 @@ extern f32 lightning_sizewab[2];
 extern f32 lightning_endw[2];
 extern i32 lightning_col[2];
 
-void ForceLightning_Origin(GameObject_s *obj, nuvec_s *primary, nuvec_s *secondary);
+extern "C" void ForceLightning_Origin(GameObject_s *obj, nuvec_s *primary, nuvec_s *secondary);
 
-void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos, nuvec_s *dir, i32 col, f32 endw, f32 len);
+extern "C" void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos, nuvec_s *dir, i32 col, f32 endw, f32 len);
 
-void PlaySfx(char *name, nuvec_s *pos);
+extern "C" void PlaySfx(char *name, nuvec_s *pos);
 
 i32 Action_ForceLightning(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
                           f32 dt) {

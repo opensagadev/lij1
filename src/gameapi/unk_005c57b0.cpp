@@ -64,7 +64,7 @@ struct Unk5e2130Buf {
     void *data;
 };
 
-extern void (*AIPathCnxHelperSysInitFn)(void *);
+extern "C" void (*AIPathCnxHelperSysInitFn)(void *);
 struct WORLDINFO_s;
 
 void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, Unk5e2130Buf *b) {

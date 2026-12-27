@@ -39,7 +39,7 @@ struct EpLevelEntry {
     char pad1c[0x20 - 0x1c];
 };
 
-extern EpLevelEntry *EDataList;
+extern "C" EpLevelEntry *EDataList;
 
 i32 Episode_ContainsArea(i32 level, i32 *level_index_out) {
     for (i32 i = 0; i < EPISODECOUNT; i++) {
@@ -105,22 +105,22 @@ struct Unk00620160World {
     i32 area;  // 0x124
 };
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
+extern "C" WORLDINFO_s *WORLD;
 
 typedef struct MISSIONSYS_s MISSIONSYS;
 struct MISSIONDATA_s;
 
-MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
+extern "C" MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 
-void Mission_Clear(MISSIONSYS *ms);
-extern u8 *MissionSys;
+extern "C" void Mission_Clear(MISSIONSYS *ms);
+extern "C" u8 *MissionSys;
 extern i32 g_unk00935f14;
 extern i32 g_unk009360ec;
 struct menu_s;
 
-menu_s *NewMenu(i32 menu_id, i32 menu_y, i32 unused);
+extern "C" menu_s *NewMenu(i32 menu_id, i32 menu_y, i32 unused);
 
-void BackupMenu(void);
+extern "C" void BackupMenu(void);
 
 struct Unklb1x006496c0Level {
     char pad0[0x40];

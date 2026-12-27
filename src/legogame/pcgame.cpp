@@ -217,7 +217,7 @@ void PC_CONTROL_SCREEN::BeginFadeOut(i32) {
 
 extern "C" void PcInputResetMouseMotion();
 
-i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value, i32 skip_active);
+extern "C" i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value, i32 skip_active);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
@@ -268,7 +268,7 @@ i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index, i32 dev
 struct VUFNT;
 
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
-extern VUFNT *system_qfont;
+extern "C" VUFNT *system_qfont;
 
 struct PcFontGlyph {
     u32 a;
@@ -494,7 +494,7 @@ i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
 extern PC_CONTROL_ITEM *PcControlRows[];
 extern const char *PcControlText[];
 extern i16 *PcControlTextIds[];
-extern char **TTab;
+extern "C" char **TTab;
 extern PC_CONTROL_SCREEN PcControlScreen;
 
 void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer, VARIPTR *end) {
@@ -534,13 +534,13 @@ struct FRAME_PAD {
 
 extern "C" i32 PcInputCapturedPort(void);
 
-extern void NuQFntSetPointSize(vufnt_s *font, f32 w, f32 h);
+extern "C" void NuQFntSetPointSize(vufnt_s *font, f32 w, f32 h);
 
-extern f32 NuQFntHeight(vufnt_s *font);
+extern "C" f32 NuQFntHeight(vufnt_s *font);
 
-extern void NuQFntSet(vufnt_s *font);
+extern "C" void NuQFntSet(vufnt_s *font);
 
-extern void NuQFntSetScale(vufnt_s *font, f32 x, f32 y);
+extern "C" void NuQFntSetScale(vufnt_s *font, f32 x, f32 y);
 
 extern void NuQFntSetScale2d(vufnt_s *font, f32 x, f32 y);
 
@@ -625,13 +625,13 @@ void PC_CONTROL_SCREEN::DrawQueuedText(f32 delta) {
     }
 }
 
-extern void NuQFntPushPrintMode(u32 mode);
+extern "C" void NuQFntPushPrintMode(u32 mode);
 
-extern void NuQFntPopPrintMode(void);
+extern "C" void NuQFntPopPrintMode(void);
 
-extern void NuQFntPushCoordinateSystem(i32 mode);
+extern "C" void NuQFntPushCoordinateSystem(i32 mode);
 
-extern void NuQFntPopCoordinateSystem(void);
+extern "C" void NuQFntPopCoordinateSystem(void);
 
 void SetUnklb1x00ad7470(i32 v);
 extern f32 TextScaleX;
@@ -926,11 +926,11 @@ void PC_CONTROL_SCREEN::Draw(void) {
     TextScaleY = old_y;
 }
 
-i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second, f32 elapsed) {
+extern "C" i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second, f32 elapsed) {
     return PcControlScreen.Update(first, second, elapsed);
 }
 
-void PcControlDraw(void) {
+extern "C" void PcControlDraw(void) {
     PcControlScreen.Draw();
 }
 

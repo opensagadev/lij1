@@ -544,7 +544,7 @@ struct JHeld {
     u32 flags_14; // 0x14
 };
 
-void PlaySfx(char *name, struct nuvec_s *position);
+extern "C" void PlaySfx(char *name, struct nuvec_s *position);
 
 struct Unk4c0de0Add {
     numtx_s *matrix; // 0x00
@@ -1181,7 +1181,7 @@ struct BoltTypeKw_s;
 #include <stddef.h>
 #include <stdlib.h>
 
-void PartStop_Flickerer(PART_s *part);
+extern "C" void PartStop_Flickerer(PART_s *part);
 
 struct NUGSCN_s;
 struct nudisplay_special_s;

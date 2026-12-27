@@ -88,19 +88,19 @@ typedef struct SPINNERPROGRESS_s {
 
 extern char Spinner_OutputNameBuf[];
 
-char *NuIToA(i32 value, char *buffer, i32 radix);
+extern "C" char *NuIToA(i32 value, char *buffer, i32 radix);
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 struct GAMEANIMOBJPOOL_s;
 union variptr_u;
 
-GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
+extern "C" GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
 
-GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *anim_sys);
+extern "C" GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *anim_sys);
 extern nuhspecial_s thingsSceneBase;
 
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
@@ -173,17 +173,7 @@ static i32 GizSpinner_GetMaxGizmos(void *world_ptr) {
     return ((WORLDINFO_s *)world_ptr)->current_level->max_spinners;
 }
 
-void GizSpinner_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    if (world->spinners == NULL) {
-        return;
-    }
-    for (i32 i = 0; i < world->current_level->max_spinners; i++) {
-        if (world->spinners[i].add_gizmo && NuStrLen(world->spinners[i].name) != 0) {
-            AddGizmo(gizmo_sys, type_id, NULL, &world->spinners[i]);
-        }
-    }
-}
+extern "C" void GizSpinner_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused);
 
 static char *GizSpinner_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((SPINNER *)gizmo->object)->name : NULL;
@@ -323,7 +313,7 @@ static void GizSpinner_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *parts);
+extern "C" i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *parts);
 
 i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
 
@@ -393,12 +383,7 @@ void GizSpinner_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-nuvec_s *GizSpinner_GetPos(GIZMO *gizmo) {
-    if (gizmo == NULL || gizmo->object == NULL) {
-        return NULL;
-    }
-    return &((SPINNER *)gizmo->object)->position;
-}
+extern "C" nuvec_s *GizSpinner_GetPos(GIZMO *gizmo);
 
 extern "C" i32 DeletePlatinst(i32 index);
 
@@ -462,45 +447,9 @@ static void SpinnerSetVisibilityUnk005a61d0(SPINNER *spinner, i32 visible) {
     }
 }
 
-void GizSpinner_SetVisibility(GIZMO *gizmo, i32 visible) {
-    if (gizmo != NULL) {
-        SpinnerSetVisibilityUnk005a61d0((SPINNER *)gizmo->object, visible);
-    }
-}
+void GizSpinner_SetVisibility(GIZMO *gizmo, i32 visible);
 
-i32 GizSpinner_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    i32 type_id = -1;
-    i32 count = 0;
-    nuhspecial_s special;
-    if (out == NULL || world == NULL || world->spinners == NULL) {
-        return 0;
-    }
-    NuSpecialFind(world->scn140, &special, name, 0);
-    if (NuSpecialExistsFn(&special) == 0) {
-        return 0;
-    }
-    SPINNER *spinner = world->spinners;
-    for (i32 i = 0; i < world->current_level->max_spinners; i++, spinner++) {
-        if (count >= max) {
-            break;
-        }
-        if (world->spinners[i].add_gizmo) {
-            i32 searching = 1;
-            for (GAMEANIMOBJ *node = ((GAMEANIMSET_s *)spinner->parts)->objects; node != NULL && searching; node = node->next) {
-                if (NuSpecialCompare(&special, &node->special) != 0) {
-                    GIZMO *gizmo = GizmoFindByName(world->gizmoSys2b0c, type_id, name);
-                    if (gizmo != NULL) {
-                        type_id = gizmo->type_id;
-                        out[count++] = gizmo;
-                        searching = 0;
-                    }
-                }
-            }
-        }
-    }
-    return count;
-}
+extern "C" i32 GizSpinner_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name);
 
 // The bolt-type fields the spinners' bolt hit and auto-aim read.
 struct BoltTypeKw_s {
@@ -531,17 +480,11 @@ struct BOLT_s {
 struct nuvec_s;
 extern i32 spinner_gizmotype_id;
 
-i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
-    SPINNER *spinner = (SPINNER *)gizmo->object;
-    if (spinner != NULL) {
-        return GizSpinner_WithinOutput(spinner) == output;
-    }
-    return 0;
-}
+extern "C" i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b);
 
 i32 GizSpinner_Load(void *world, void *unused);
 
-void GizSpinners_Update(void *world, void *unused, f32 dt);
+extern "C" void GizSpinners_Update(void *world, void *unused, f32 dt);
 
 void GizSpinner_Draw(void *world, void *unused, f32 dt);
 
@@ -563,19 +506,7 @@ struct SpinnerDebrisSys {
     SpinnerDebris *entries;
 };
 
-void GizSpinner_ResetAll(void *world_ptr, void *unused, void *progress_ptr) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    SPINNERSAVE *save = (SPINNERSAVE *)progress_ptr;
-    if (world == NULL || world->spinners == NULL || save == NULL) {
-        return;
-    }
-    for (i32 i = 0; i < world->current_level->max_spinners; i++) {
-        if (world->spinners[i].add_gizmo) {
-            GizSpinner_ResetUnklb1x005b4c50(&world->spinners[i], &save[i]);
-        }
-    }
-    GizSpinners_Update(world, NULL, FRAMETIME);
-}
+extern "C" void GizSpinner_ResetAll(void *world_ptr, void *unused, void *progress_ptr);
 
 i32 GizSpinner_HasBoltHit(void *world, void *a, void *b, nuvec_s *position, i32 c, f32 d, nuvec_s *e, nuvec_s *f, BOLT_s *bolt, u32 g,
                           u8 *h) {

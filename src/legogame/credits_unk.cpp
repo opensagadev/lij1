@@ -12,7 +12,7 @@ extern f32 LevTime;
 
 extern f32 g_unk_00acc8cc;
 
-void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
+extern "C" void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
 
 struct Unk4a64e0Entry {
     i16 id;
@@ -43,7 +43,7 @@ int NuSpecialGetFirst(nugscn_s *scene, nuhspecial_s *special, int flags);
 
 void NuSpecialGetNext(nuhspecial_s *special);
 
-i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
+extern "C" i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
 extern nuhspecial_s g_unk009c33b8[];
 
@@ -51,15 +51,15 @@ extern f32 g_unk009c3310;
 
 extern f32 g_unk009c3318;
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
-f32 SeekLinearF(f32 current, f32 target, f32 step);
+extern "C" f32 SeekLinearF(f32 current, f32 target, f32 step);
 
-i32 GetMenuID();
+extern "C" i32 GetMenuID();
 
-i32 NuSpecialExistsFn(nuhspecial_s *special);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *special);
 
-extern i32 Text_Language;
+extern "C" i32 Text_Language;
 
 extern Unk4a64e0Entry FreePlayModelList[];
 
@@ -288,9 +288,9 @@ struct SPROG_ANIM {
     u16 animation_index;
 };
 
-int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+extern "C" int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
-nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
 void StoreSceneProgress(SPROG_SCN *scene, SPROG *progress, i32 copy_tfactor) {
     nuhspecial_s special;
@@ -361,11 +361,11 @@ struct RS_PROG {
 
 extern "C" void NuAnimData2CalcMatrix(void *data, int a, f32 t, void *mtx);
 
-numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
-void NuSpecialSetDrawMtx(nuhspecial_s *sp, numtx_s *m);
+extern "C" void NuSpecialSetDrawMtx(nuhspecial_s *sp, numtx_s *m);
 
-void NuSpecialUpdate(nuhspecial_s *sp);
+extern "C" void NuSpecialUpdate(nuhspecial_s *sp);
 
 void ResetScene(RS_SCN *scene, RS_PROG *progress) {
     i32 count;
@@ -444,7 +444,7 @@ extern "C" SCENESPECIALPROGRESS *FindSceneStateObj(nugscn_s *scene, SCENEPROGRES
     return 0;
 }
 
-extern nuvec_s v000;
+extern "C" nuvec_s v000;
 
 // Views of the portal fields of nugscn_s and its display list.
 struct Unk4abd70Vec4 {
@@ -558,11 +558,11 @@ struct nugscn_s;
 
 typedef struct nufpar_s NUFPAR;
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
-extern LEVELDATA *levelconfig_ldata;
+extern "C" LEVELDATA *levelconfig_ldata;
 
 void LC_BL_max_tightropes(NUFPAR *parser) {
     levelconfig_ldata->max_tightropes = NuFParGetInt(parser);
@@ -801,7 +801,7 @@ i32 NuStrCpy(char *dst, const char *src);
 
 void NuStrCat(char *str, const char *ext);
 
-char *Text_GetLanguagePath(i32 language);
+extern "C" char *Text_GetLanguagePath(i32 language);
 
 // from lb1 legogame/credits_unk.cpp
 static void DemoLevelPath(char *dst) {
@@ -841,13 +841,13 @@ void Credits_Update_Game(void) {
     LevTime = SeekLinearF(LevTime, g_unk_00acc8cc, FRAMETIME * 2.0f);
 }
 
-extern i32 GAMEDEMO;
+extern "C" i32 GAMEDEMO;
 
-i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
+extern "C" i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
-extern i32 NewLData;
+extern "C" i32 NewLData;
 
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 void FUN_004acf90(void) {
     f32 ft = FRAMETIME;
@@ -867,9 +867,9 @@ void FUN_004acf90(void) {
     }
 }
 
-extern void *TITLES_LDATA;
+extern "C" void *TITLES_LDATA;
 
-extern void *CREDITS_LDATA;
+extern "C" void *CREDITS_LDATA;
 
 void CreditsGetUnk004ad840(char *obj, i32 *out) {
     void *v = *(void **)(obj + 0x12c);

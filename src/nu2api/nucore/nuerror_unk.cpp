@@ -3,7 +3,7 @@
 #include "lb1/nu2api/nucore/nustring.h"
 #include <stdarg.h>
 #include <stdio.h>
-extern CNuConsole PCNativeWarningDebugState;
+extern "C" CNuConsole PCNativeWarningDebugState;
 
 typedef void (*NuErrorFunctionPtr)(char *, ...);
 

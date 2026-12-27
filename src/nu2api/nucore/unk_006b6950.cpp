@@ -31,7 +31,7 @@ void NuLanguageSetPS(void);
 
 void NuRegionSetPS(void);
 
-void NuFileClose(int);
+extern "C" void NuFileClose(int);
 
 struct NuPad {
     unsigned char connected;
@@ -320,7 +320,7 @@ extern NUFILEDEVICE *g_unk00970768;
 extern NUFILEDEVICE devices[];
 extern int numdevices;
 
-int NuStrNICmp(const char *a, const char *b, int n);
+extern "C" int NuStrNICmp(const char *a, const char *b, int n);
 
 static NUFILEDEVICE *NuFileGetDeviceFromPath(char *path) {
     NUFILEDEVICE *device;
@@ -620,17 +620,9 @@ struct NUDATOPENFILEINFO {
     __int64 pos;  // 0x8
 };
 
-int NuFileRead(int file, void *buf, int size);
+extern "C" int NuFileRead(int file, void *buf, int size);
 
-inline int NuMemFileWrite(int file, void *data, int size) {
-    file -= 0x400;
-    size = memfiles[file].end - memfiles[file].i8 + 1 < size ? memfiles[file].end - memfiles[file].i8 + 1 : size;
-    if (size != 0) {
-        memcpy((void *)memfiles[file].i8, data, size);
-        memfiles[file].i8 += size;
-    }
-    return size;
-}
+int NuMemFileWrite(int file, void *data, int size);
 
 static int NuFileWrite(int file, void *data, int size) {
     if (file >= 0x1000) {
@@ -792,7 +784,7 @@ int NuFileSmallFileOpen(char *path);
 
 int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode);
 
-void Unk_006a9510(...);
+extern "C" void Unk_006a9510(...);
 
 static int NuFileStatus(int file) {
     int _unused = 0;
@@ -887,7 +879,7 @@ inline int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet) {
 
 extern int nufile_lsn_allowed;
 
-int NuFileRead(int file, void *dst, int size);
+extern "C" int NuFileRead(int file, void *dst, int size);
 
 static inline int NuFileReadInt(int file) {
     int v;
@@ -936,13 +928,13 @@ static __forceinline __int64 NuFileSeekStart(int file, __int64 offset) {
 // NuRndrFrameLights::Reset).
 extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 
-i32 NuRndrBeginScene(i32);
+extern "C" i32 NuRndrBeginScene(i32);
 
 char *GetPCStartupMessage(void);
 
 void PrintStartupString(int colour, char *fmt, ...);
 
-void NuRndrEndScene(void);
+extern "C" void NuRndrEndScene(void);
 
 void NuMtlAnimate(f32 frame_time);
 
@@ -962,13 +954,13 @@ void NuPCShowWinCursor(int show);
 
 extern "C" i32 NudxInput_SetMouseExclusive(i32 value);
 
-void NuSound3SuspendForFocus(void);
+extern "C" void NuSound3SuspendForFocus(void);
 
-void NuSound3ResumeAfterFocus(void);
+extern "C" void NuSound3ResumeAfterFocus(void);
 
 extern "C" void NuIsRenderingPossible();
 
-void NuTimeBarSetRender(int);
+extern "C" void NuTimeBarSetRender(int);
 
 extern "C" i32 NuRndrSwapScreenEx(i32 mode, void (*callback)(void));
 
@@ -994,7 +986,7 @@ class NuRndrFrameLightsUnk {
 extern NuRndrFrameLightsUnk nuspecial_shadow_manager;
 static f32 g_configMsgTime = 6.0f;
 extern int g_nuStartupStringY;
-extern i32 SoundVoiceEnabledGate; // app active
+extern "C" i32 SoundVoiceEnabledGate; // app active
 extern i32 g_unk009cc724;
 extern void (*nuapi_endframe_callbackfn)(void);
 extern int nuapi_min_delay;
@@ -1338,13 +1330,13 @@ static void NuPadRecordPlay(NUGENERICPAD *pad) {
     }
 }
 
-int NuPad_Interface_GetMaxDevices(void);
+extern "C" int NuPad_Interface_GetMaxDevices(void);
 
 int GetUnk009cbcd0(void);
 
-unsigned char NuPadReadOutputs(int port, unsigned char *lx, unsigned char *ly, unsigned char *rx, unsigned char *ry, unsigned char *l1,
-                               unsigned char *l2, unsigned char *r1, unsigned char *r2, unsigned int *buttons, unsigned char *analog_pad,
-                               int *analog_button_flags);
+extern "C" unsigned char NuPadReadOutputs(int port, unsigned char *lx, unsigned char *ly, unsigned char *rx, unsigned char *ry,
+                                          unsigned char *l1, unsigned char *l2, unsigned char *r1, unsigned char *r2, unsigned int *buttons,
+                                          unsigned char *analog_pad, int *analog_button_flags);
 
 int Unk00519790(int port);
 
@@ -2246,7 +2238,7 @@ struct NuFileWriteBlock {
 
 static NuFileWriteBlock nufile_wblkinfo[1024];
 
-int NuFileExists(char *name);
+extern "C" int NuFileExists(char *name);
 
 // --- nufilepak (saga nufilepak.cpp) -----------------------------------------
 

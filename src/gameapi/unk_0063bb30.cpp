@@ -19,20 +19,20 @@ typedef struct GIZSPECIAL_s {
     u8 pad25[3];
 } GIZSPECIAL;
 
-i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *anim_set);
+extern "C" i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *anim_set);
 
-i32 GameAnimSet_Play(GAMEANIMSET_s *anim_set, f32 speed, i32 a);
+extern "C" i32 GameAnimSet_Play(GAMEANIMSET_s *anim_set, f32 speed, i32 a);
 
 i32 GameAnimSet_Stop(GAMEANIMSET_s *anim_set);
 
-void GameAnimSet_SetVisibility(GAMEANIMSET_s *anim_set, i32 visible);
+extern "C" void GameAnimSet_SetVisibility(GAMEANIMSET_s *anim_set, i32 visible);
 
 i32 GizSpecial_GetMaxGizmos(void *special) {
     WORLDINFO_s *world = (WORLDINFO_s *)special;
     return world->current_level->max_gizspecials;
 }
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
 char *GizSpecial_GetName(GIZSPECIAL *special) {
     return special->name;
@@ -130,7 +130,7 @@ void GizSpecial_SetVisibility(GIZMO *gizmo, i32 visibility) {
     }
 }
 
-nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
+extern "C" nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
 nuvec_s *GizSpecial_GetPos(GIZMO *gizmo) {
     if (gizmo != NULL) {

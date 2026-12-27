@@ -42,7 +42,7 @@ extern void *g_nutex_029ddcc8;
 extern void *g_nutex_029ddccc;
 extern UnkGraphicsRenderTexture *g_unk009cc3bc;
 extern i32 g_unk029ddd10;
-extern i32 PCDeviceSamplerInvalidation[][2];
+extern "C" i32 PCDeviceSamplerInvalidation[][2];
 
 static void Nu3dSetShaders(Unk006d5db0Shaders *shaders) {
     if (shaders != 0) {
@@ -112,7 +112,7 @@ NuProcessColourFilterGen::NuProcessColourFilterGen() {
 
 extern "C" void *NuAlloc(int size, const char *file, int line);
 
-f32 NuFloor(f32 f);
+extern "C" f32 NuFloor(f32 f);
 
 u8 *__stdcall NuProcessColourBuildGradient(i32 width, i32 height) {
     u8 *buf = (u8 *)NuAlloc(width * height * 4, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuprocesscolourfilter_gen.cpp", 0x23);

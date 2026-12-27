@@ -100,7 +100,7 @@ struct CUTINFO_s {
 };
 
 static i32 g_unklb1x00acb75c;
-extern void *CutStopInfo;
+extern "C" void *CutStopInfo;
 struct LEVELDATA_s;
 
 #include "lb1/legogame/leveldata_unk.h"
@@ -262,7 +262,7 @@ static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
 
 extern void *g_unk00ace8a0[];
 extern i32 g_unk00ace914;
-extern u32 texanimbits;
+extern "C" u32 texanimbits;
 
 static void CutSceneResetTextureAnimationsPrivate(CUTINFO *cut) {
     for (i32 i = 0; i < 4; ++i) {
@@ -323,7 +323,7 @@ extern i32 g_unklb1x00acb728;
 extern f32 g_unklb1x00aca83c;
 extern f32 g_unk00acc918;
 
-void DebrisSetRenderGroup(i32 v);
+extern "C" void DebrisSetRenderGroup(i32 v);
 
 void PcSetFlag009d0cd0(u8 v);
 
@@ -363,7 +363,7 @@ typedef struct CUT_PLAYER_ACTIVE {  // size 0x28
     i16 *text24;                    // 0x24
 } CUT_PLAYER_ACTIVE;
 extern struct CUT_PLAYER_ACTIVE *CutScenePlayer;
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 struct AnimHdrView;
 
 typedef struct cut_load_locator_s CUT_LOAD_LOCATOR;
@@ -524,9 +524,9 @@ typedef struct CUT_PLAYER_INST_ANIM {
     u32 flags;
 } CUT_PLAYER_INST_ANIM;
 
-nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
-f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
+extern "C" f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
 
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 
@@ -570,7 +570,7 @@ void PauseGameAudio(i32 ignored);
 
 void SetLinkedCutSceneMusic(void *context, i32 state);
 
-void GameFog_Reset(void);
+extern "C" void GameFog_Reset(void);
 
 void Unk_006a6100(struct instnugcutscene_s *p);
 

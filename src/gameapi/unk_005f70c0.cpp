@@ -79,34 +79,7 @@ extern PLAYERSTARTENTRY PlayerStart[8];
 
 #include "lb1/legogame/leveldata_unk.h"
 
-i32 StartDoorPositions(void) {
-    Door_Start = 0;
-    if (DoorExitName[0] != '\0') {
-        DOOR_s *door = WORLD->doors;
-        if (door != 0) {
-            for (i32 i = 0; i < WORLD->door_count; i++, door++) {
-                if (door->spline != 0 && NuStrICmp(door->name, DoorExitName) == 0) {
-                    for (i32 i = 0; i < 8; i++) {
-                        i32 k = i * 2 + 4;
-                        if (door->spline->length > k + 1) {
-                            nuvec_s tmp;
-                            PlayerStart[i].pos = &door->spline->pts[k];
-                            NuVecSub(&tmp, &door->spline->pts[k + 1], PlayerStart[i].pos);
-                            PlayerStart[i].angle = NuAtan2D(tmp.x, tmp.z);
-                        } else {
-                            PlayerStart[i].pos = PlayerStart[i - 1].pos;
-                            PlayerStart[i].angle = PlayerStart[i - 1].angle;
-                        }
-                    }
-                    Door_Start = 1;
-                    return 1;
-                }
-            }
-        }
-        DoorExitName[0] = '\0';
-    }
-    return 0;
-}
+extern "C" i32 StartDoorPositions(void);
 
 // Partial view of a player/NPC object; only the fields this file touches.
 struct GameObject_s {

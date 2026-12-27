@@ -22,7 +22,7 @@ typedef struct PC_GLOBAL_LIGHTING_STATE { // size 0x78
 i32 NuRndrSetDirectionalLightsPS(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
 
 i32 NuRndrSetAmbientLightPS(const NUVEC *colour);
-extern PC_GLOBAL_LIGHTING_STATE PCGlobalLightingState;
+extern "C" PC_GLOBAL_LIGHTING_STATE PCGlobalLightingState;
 
 static i32 LightingSetAmbientLight(NUVEC *ambient) {
     PCGlobalLightingState.ambient = *ambient;
@@ -179,7 +179,7 @@ void SetLights(NUVEC *colour0, NUVEC *direction0, NUVEC *colour1, NUVEC *directi
     LightingSetAmbientLight(ambient);
 }
 
-extern NUVEC APIObjectZeroMomentumPC;
+extern "C" NUVEC APIObjectZeroMomentumPC;
 extern NUVEC LightingUnitDirection;
 
 extern void rtlResetEx(void *a, i32 b);
@@ -245,7 +245,7 @@ extern i32 g_unk029f2668;
 extern NUVEC4 g_unk029f266c;
 extern i32 g_unk029f267c;
 
-i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
+extern "C" i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 
 static __forceinline i32 LightingSetSpecularLight(NUVEC *direction, NUVEC4 *intensity) {
     if (direction != NULL) {

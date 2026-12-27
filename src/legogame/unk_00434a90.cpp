@@ -114,7 +114,7 @@ typedef struct gamecamera_s { // size 0x230
 } GAMECAMERA;
 
 void NuLightSpeedBlurOldCameraPos(struct numtx_s *camera);
-extern GAMECAMERA *GameCam;
+extern "C" GAMECAMERA *GameCam;
 
 #include <stddef.h>
 
@@ -133,7 +133,7 @@ struct EPISODESAVE_s {           // size 0xc
     }; // 0x8
 };
 
-void ReCalculateCompletionPoints(void);
+extern "C" void ReCalculateCompletionPoints(void);
 extern struct EPISODESAVE_s *EpisodeSave;
 
 // from saga-pc legogame/game.cpp
@@ -287,9 +287,9 @@ struct CHEATSYSTEM_s {
 
 // from saga-pc legogame/game_deb.cpp (exact there, same size)
 extern i16 temp_xrot;
-extern i16 temp_yrot;
+extern "C" i16 temp_yrot;
 
-void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
+extern "C" void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 
 struct SplashPadView {
     void *pad;
@@ -450,13 +450,13 @@ struct MtlView435260 {
 
 numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
 
-void NuMtlUpdate(numtl_s *mtl);
+extern "C" void NuMtlUpdate(numtl_s *mtl);
 
-void NuMtlDestroy(MtlView435260 *mtl);
+extern "C" void NuMtlDestroy(MtlView435260 *mtl);
 
-i32 NuTexRead(char *path, i32 *cursor, void *tex);
+extern "C" i32 NuTexRead(char *path, i32 *cursor, void *tex);
 
-void InitRippleMtl(char *name, MtlView435260 **out, i32 *cursor, void **tex) {
+extern "C" void InitRippleMtl(char *name, MtlView435260 **out, i32 *cursor, void **tex) {
     char path[0x40] = "stuff\\";
     if (name != NULL) {
         *out = (MtlView435260 *)NuMtlCreateEx3D(1, 1);

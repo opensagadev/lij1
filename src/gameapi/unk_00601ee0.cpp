@@ -173,9 +173,9 @@ typedef struct CHARCONFIG_RUNTIME_s {
 
 i32 NuFParGetWord(NUFPAR *parser);
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
 #include <stdlib.h>
 struct CCEntry00602ff0;
@@ -207,7 +207,7 @@ struct CCList00602ff0 {
     u16 count;
 };
 struct CCCharacter_s;
-extern CCCharacter_s *charconfig;
+extern "C" CCCharacter_s *charconfig;
 
 #define CCL ((CCList00602ff0 *)charconfig)
 
@@ -240,7 +240,7 @@ struct CCCharacter_s {
 };
 
 // saga's charconfig.character; charconfig.runtime follows it.
-extern CCCharacter_s *charconfig;
+extern "C" CCCharacter_s *charconfig;
 
 #include <stddef.h>
 

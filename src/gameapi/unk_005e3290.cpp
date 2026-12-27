@@ -36,7 +36,7 @@ typedef struct GAMEANIMSYSPROGRESS_s {
 GAMEANIMSYSPROGRESS gameanimsysprogress;
 i32 g_unk00acc3b4;
 
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
 
@@ -44,29 +44,29 @@ extern "C" void NuLinkedListRemove(NULISTHDR *list, NULISTLNK *node);
 
 void NuSpecialSetNoVisiTest(nuhspecial_s *special, i32 enabled);
 
-i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 
-struct numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
+extern "C" struct numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
-void NuSpecialSetDrawMtx(nuhspecial_s *sp, struct numtx_s *mtx);
+extern "C" void NuSpecialSetDrawMtx(nuhspecial_s *sp, struct numtx_s *mtx);
 
-f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
+extern "C" f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
 
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
-i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-i32 MatrixReflection(numtx_s *mtx, i32 axis, f32 plane, f32 y, numtx_s *out);
+extern "C" i32 MatrixReflection(numtx_s *mtx, i32 axis, f32 plane, f32 y, numtx_s *out);
 
 extern "C" void NuRndrStartReflectionRender(i32 a);
 
 extern "C" void NuRndrEndReflectionRender(void);
 
-void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flag);
+extern "C" void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flag);
 extern f32 g_unklb1x009ca98c;
 
 void EvalAnim2(nuhspecial_s *special, f32 frame);
@@ -128,7 +128,7 @@ GAMEANIMSYS *GameAnimSys_Create(variptr_u *buf, variptr_u *buf_end) {
     return system;
 }
 
-GAMEANIMSET *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJPOOL *object_pool, GAMEANIMSYS *system) {
+extern "C" GAMEANIMSET *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJPOOL *object_pool, GAMEANIMSYS *system) {
     GAMEANIMSET *set = NULL;
     if (object_pool != NULL) {
         set = (GAMEANIMSET *)GameBufferAlloc(buf, buf_end, sizeof(GAMEANIMSET));
@@ -227,7 +227,7 @@ void GameAnimSet_RemoveFromSystemListUnk005e35f0(GAMEANIMSET *set) {
 }
 
 // from saga-pc legoapi/gameanim.c
-GAMEANIMOBJPOOL *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *end, i32 object_data_size, i32 capacity) {
+extern "C" GAMEANIMOBJPOOL *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *end, i32 object_data_size, i32 capacity) {
     GAMEANIMOBJPOOL *pool = NULL;
     i32 i;
 
@@ -274,15 +274,15 @@ void GameAnimSet_GetFrameRangeUnk005e36e0(GAMEANIMSET *set) {
     }
 }
 
-i32 NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
-nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
 i32 NuSpecialGetNoVisiTestFn(nuhspecial_s *sp);
 
-f32 NuSpecialGetAnimEndFrame(nuhspecial_s *sp);
+extern "C" f32 NuSpecialGetAnimEndFrame(nuhspecial_s *sp);
 
-char *NuSpecialGetName(nuhspecial_s *sp);
+extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
 
 void Unk_005e3260(char *name);
 
@@ -485,7 +485,7 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET *set, nuvec_s *position, i32 frame_sel
     return 1;
 }
 
-void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius);
+extern "C" void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius);
 
 extern "C" f32 NuFsqrt(f32 f);
 
@@ -607,7 +607,7 @@ i32 GameAnimSet_ResetUnk005e3f70(GAMEANIMSET *set) {
     return 1;
 }
 
-i32 GameAnimSet_Play(GAMEANIMSET *set, f32 speed, i32 evaluate_state) {
+extern "C" i32 GameAnimSet_Play(GAMEANIMSET *set, f32 speed, i32 evaluate_state) {
     GAMEANIMOBJ *obj;
 
     if (set == NULL) {
@@ -731,7 +731,7 @@ i32 GameAnimSet_SetRepeating(GAMEANIMSET *set, i32 repeating) {
     return 1;
 }
 
-i32 GameAnimSet_JumpToEnd(GAMEANIMSET *set) {
+extern "C" i32 GameAnimSet_JumpToEnd(GAMEANIMSET *set) {
     GAMEANIMOBJ *obj;
 
     if (set != NULL) {
@@ -746,7 +746,7 @@ i32 GameAnimSet_JumpToEnd(GAMEANIMSET *set) {
     return 1;
 }
 
-i32 GameAnimSet_JumpToStart(GAMEANIMSET *set) {
+extern "C" i32 GameAnimSet_JumpToStart(GAMEANIMSET *set) {
     GAMEANIMOBJ *obj;
 
     if (set != NULL) {
@@ -854,7 +854,7 @@ i32 GameAnimSet_GetVisibility(GAMEANIMSET *set) {
     return 0;
 }
 
-void GameAnimSet_SetVisibility(GAMEANIMSET *set, i32 visibility) {
+extern "C" void GameAnimSet_SetVisibility(GAMEANIMSET *set, i32 visibility) {
     GAMEANIMOBJ *obj;
 
     if (set != NULL) {
@@ -947,7 +947,7 @@ f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET *set) {
     return ratio;
 }
 
-void GameAnimSet_DrawReflection(GAMEANIMSET *set, i32 axis, f32 offset, numtx_s *matrix) {
+extern "C" void GameAnimSet_DrawReflection(GAMEANIMSET *set, i32 axis, f32 offset, numtx_s *matrix) {
     GAMEANIMOBJ *obj;
     numtx_s reflection;
 
@@ -1109,7 +1109,7 @@ void *FUN_005e4da0(void *set, void *scene, char *name, f32 a, f32 b, i32 c, void
     return 0;
 }
 
-int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
+extern "C" int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
 void GameAnimSet_RemoveSpecial(GAMEANIMSET *set, nuhspecial_s *special) {
     if (set == NULL || special == NULL) {
@@ -1156,9 +1156,9 @@ typedef struct WHIPPERSTATE_s {
 
 extern WHIPPERSTATE *Whipper_State;
 
-i16 NewPlatPickupInst(numtx_s *mtx, i32 sfx);
+extern "C" i16 NewPlatPickupInst(numtx_s *mtx, i32 sfx);
 
-void DeletePlatinst(i32 handle);
+extern "C" void DeletePlatinst(i32 handle);
 
 // from lb1 gameapi/unk_005e4f40.cpp
 static void Whipper_RestartSfx(WHIPPER *whipper) {

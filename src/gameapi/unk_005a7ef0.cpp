@@ -58,7 +58,7 @@ void GizObstacle_Stop(GIZOBSTACLE *obstacle) {
     }
 }
 
-void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 unk);
+extern "C" void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 unk);
 
 void Unk_005a9350(void) {
 }

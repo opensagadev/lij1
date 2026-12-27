@@ -10,7 +10,7 @@
 
 struct nuvec_s;
 
-void PlaySfx(char *name, nuvec_s *position);
+extern "C" void PlaySfx(char *name, nuvec_s *position);
 
 extern "C" void Hub_ClearStats(void);
 
@@ -19,21 +19,21 @@ void Text_FillInExtendedSaveInfo();
 extern i32 TriggerAutoSave(void);
 struct menu_s;
 
-extern menu_s *NewMenu(i32 a, i32 b, i32 c);
+extern "C" menu_s *NewMenu(i32 a, i32 b, i32 c);
 struct TIMER_s;
 
 extern "C" void MenuRememberCursor(GAMEMENU_s *menu);
 
 void MenuReset(void);
 
-void ResetTimer(TIMER_s *timer, float time);
+extern "C" void ResetTimer(TIMER_s *timer, float time);
 extern GAMEMENU_s GameMenu[10];
 extern i32 GameMenuLevel;
 extern TIMER_s JoinInTimer; // customiser timer
 extern u8 g_unk00acc8b8;
 extern f32 g_unk00acc8d8;
 extern i32 g_unk009366a4;
-extern i32 GAMEDEMO;
+extern "C" i32 GAMEDEMO;
 extern i32 g_unk00936690;
 struct WORLDINFO_s;
 
@@ -130,7 +130,7 @@ void Customiser::MenuEnd() {
     g_unk009366a4 = 0;
 }
 
-extern f32 g_unk0093b7d0[16];
+extern "C" f32 g_unk0093b7d0[16];
 
 struct __declspec(align(16)) Vec4_5f28e0 {
     f32 x, y, z, w;

@@ -8,7 +8,7 @@
 #include <shellapi.h>
 extern i32 g_nuWin32Unk009cc73c; // launched from Media Center
 extern HWND g_nuPCWindow;
-extern HWND PCInputInstance;
+extern "C" HWND PCInputInstance;
 
 int NuPCCreateWindowFromHWnd(HWND hwnd, int show) {
     HANDLE mutex = CreateMutexA(NULL, TRUE, "TTales-{BB049982-BDFA-42a0-8584-3917255CBA0E} ");
@@ -56,9 +56,9 @@ void NuWindowsSetConfigValue(i32 index, i32 value) {
     NuWindowsConfigValues[index] = value;
 }
 
-extern void NudxFw_D3DBeginCriticalSection(void);
+extern "C" void NudxFw_D3DBeginCriticalSection(void);
 
-extern void NudxFw_D3DEndCriticalSection(void);
+extern "C" void NudxFw_D3DEndCriticalSection(void);
 extern MSG g_pcWindowMessage;
 
 i32 NuWindowsGetConfigValue(i32 index) {

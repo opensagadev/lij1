@@ -229,10 +229,10 @@ struct Ai2DObj {
     Ai2DObj *collision_link; // 0x264
 };
 
-i32 NuAngSub(i32 a, i32 b);
+extern "C" i32 NuAngSub(i32 a, i32 b);
 
-i32 NuAngAdd(i32 a, i32 b);
-extern f32 ai_moveradius;
+extern "C" i32 NuAngAdd(i32 a, i32 b);
+extern "C" f32 ai_moveradius;
 
 static void CreatureInteractionOrbit(Ai2DObj *object, nuvec_s *difference, Ai2DObj *centre, f32 radius) {
     f32 fraction;
@@ -451,7 +451,7 @@ struct CharSysNameView {
     CharNameView *chars;   // 0x20
 };
 
-extern CharSysNameView *apicharsys;
+extern "C" CharSysNameView *apicharsys;
 
 char FindStoryCharByName(char *name) {
     if (NuStrICmp(name, "Everyone") == 0) {

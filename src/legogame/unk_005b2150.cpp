@@ -17,7 +17,7 @@ struct BOLT_s;
 #include <stdlib.h>
 struct GAMECAMERA_s;
 
-extern GameObject_s *Player[8];
+extern "C" GameObject_s *Player[8];
 struct GAMEMESSAGE_s;
 // UpdateGameObjects: the game object and character config as this function
 // reads them.
@@ -312,7 +312,7 @@ typedef ADDGIZMOTYPE *(*REGISTERGIZMOTYPEFN)(i32 type_id);
 struct BOLT_s;
 struct nuhspecial_s;
 
-extern PLAYERSTARTENTRY PlayerStart[8];
+extern "C" PLAYERSTARTENTRY PlayerStart[8];
 
 nuvec_s *Player_StartPos(GameObject_s *obj) {
     i32 index;
@@ -333,7 +333,7 @@ struct CHARACTERDATA_s {
     u8 pad18[0x48 - 0x18];
 };
 
-extern CHARACTERDATA_s *CDataList;
+extern "C" CHARACTERDATA_s *CDataList;
 
 struct Unk00a94740Entry {
     u8 pad0[0xc];
@@ -348,14 +348,14 @@ struct Unk00a8f1ac {
     i16 *character_entry;      // 0x1c, -1 = none
 };
 
-extern Unk00a8f1ac *apicharsys;
+extern "C" Unk00a8f1ac *apicharsys;
 extern i16 g_unk00934b34;
 
-extern GameObject_s *player;
-extern GameObject_s *player2;
+extern "C" GameObject_s *player;
+extern "C" GameObject_s *player2;
 
 // from saga-pc legoapi/players.cpp
-void SetPlayer(void) {
+extern "C" void SetPlayer(void) {
     if (Player[0] != NULL && (Player[0]->flags1fc & 0x80) != 0) {
         player = Player[0];
         if (Player[1] != NULL && (Player[1]->flags1fc & 0x80) != 0) {

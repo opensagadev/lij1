@@ -3,6 +3,6 @@
 
 #include "lb1/nu2api/nucore/common.h"
 
-int qrand(void);
+extern "C" int qrand(void);
 
-float NuRandFloat(void);
+extern "C" float NuRandFloat(void);

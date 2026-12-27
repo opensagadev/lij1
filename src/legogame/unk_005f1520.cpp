@@ -205,15 +205,15 @@ typedef struct LEVELOBJECT {
     char *name;
 } LEVELOBJECT;
 
-extern i32 LEVELOBJECTCOUNT;
+extern "C" i32 LEVELOBJECTCOUNT;
 static i32 LEVELOBJECTMAX;
 extern char *ExtraLevelObject_NameTable;
 extern i32 ExtraLevelObject_NameTableSize;
-extern LEVELOBJECT *ObjTabList;
+extern "C" LEVELOBJECT *ObjTabList;
 struct Unklb1x_60f_100Mission;
-extern i32 LEVOBJREF_FIRSTOBJ;
-extern i32 LEVOBJREF_LASTOBJ;
-extern i32 LEVOBJREF_FIRSTREFOBJ;
+extern "C" i32 LEVOBJREF_FIRSTOBJ;
+extern "C" i32 LEVOBJREF_LASTOBJ;
+extern "C" i32 LEVOBJREF_FIRSTREFOBJ;
 extern i32 LEVOBJREF_LASTREFOBJ;
 
 void Unk_005efcc0(i32 size);

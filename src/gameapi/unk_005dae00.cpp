@@ -168,11 +168,11 @@ struct Unklb1x_5f6_eb0Obj {
     u32 flags;
 };
 
-void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
+extern "C" void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 
-void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
+extern "C" void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 
-void GameCam_HitJudder(void);
+extern "C" void GameCam_HitJudder(void);
 
 static void FUN_lb1x005f6eb0(Unklb1x_5f6_eb0Obj *o) {
     if (o->flags & 0x40) {
@@ -183,36 +183,37 @@ static void FUN_lb1x005f6eb0(Unklb1x_5f6_eb0Obj *o) {
     }
 }
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 extern CHARCONTEXTINFO_s *CInfo;
 extern i32 g_unklb1x00ab3648;
 extern GameObject_s *g_unklb1x00ab364c;
-extern GameObject_s *Player[8];
-extern i32 Arcade;
+extern "C" GameObject_s *Player[8];
+extern "C" i32 Arcade;
 static f32 g_unklb1x00962244 = 2.0f;
 struct APIDEBRISSYS_s;
 struct BoltTypeKw_s;
 struct BTWorld_s;
 
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
-extern WORLDINFO_s *WORLD;
+extern "C" WORLDINFO_s *WORLD;
 struct BoltObj_s;
 struct BOLT_s;
 
 typedef struct bolt_s BOLT;
 struct BoltPart_s;
 
-i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+extern "C" i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 
-i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 count, u16 z_rotation, u16 y_rotation);
+extern "C" i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 count, u16 z_rotation, u16 y_rotation);
 
-void NewRumble(nupad_s *pad, float strength, i32);
+extern "C" void NewRumble(nupad_s *pad, float strength, i32);
 
-i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a, float y_radius_a, nuvec_s *position_b, float radius_b, float y_radius_b);
+extern "C" i32 SphereSphereOverlapScaleY(nuvec_s *position_a, float radius_a, float y_radius_a, nuvec_s *position_b, float radius_b,
+                                         float y_radius_b);
 
 extern "C" f32 NuFsqrt(f32 f);
 
-i32 qrand(void);
+extern "C" i32 qrand(void);
 
 i32 Arcade_GetMode(u32 *flags);
 

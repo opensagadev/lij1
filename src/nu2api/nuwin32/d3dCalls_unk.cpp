@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <windows.h>
 extern void *g_unk009cbcd8;
-extern i32 PCDeviceLastResult;
+extern "C" i32 PCDeviceLastResult;
 
 extern "C" i32 __stdcall D3DXCreateTextureFromFileInMemoryEx(void *device, const void *data, u32 size, u32 width, u32 height, u32 levels,
                                                              u32 usage, i32 format, i32 pool, u32 filter, u32 mip_filter, u32 colour_key,
@@ -19,9 +19,9 @@ extern "C" void *NuFileLoad(char *filepath);
 
 extern "C" void NuFree(void *p, const char *file, i32 line);
 
-extern void NudxFw_D3DBeginCriticalSection(void);
+extern "C" void NudxFw_D3DBeginCriticalSection(void);
 
-extern void NudxFw_D3DEndCriticalSection(void);
+extern "C" void NudxFw_D3DEndCriticalSection(void);
 
 extern "C" void PCDeviceLoadFileLockedUnk(char *path, u32 c) {
     NudxFw_D3DBeginCriticalSection();
@@ -115,7 +115,7 @@ extern "C" void PCDeviceReleaseResource(IDirect3DResource9 *resource) {
     PCDeviceLastResult = resource->Release();
 }
 
-extern u8 PCDeviceStateCacheEnabled;
+extern "C" u8 PCDeviceStateCacheEnabled;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCalls.cpp
@@ -131,7 +131,7 @@ struct Unk_Vt2 {
     i32(__stdcall *fn)(void *, i32, i32, i32, i32);
 };
 
-extern i32 PCDeviceLastResult;
+extern "C" i32 PCDeviceLastResult;
 
 struct Unk_VtObj2 {
     struct Unk_Vt2 *vt;
@@ -203,7 +203,7 @@ extern "C" void PCDeviceToggleStateCache(void) {
 
 extern "C" const char *WINAPI DXGetErrorString9A(HRESULT hr);
 
-int NuFileWrite(int file, void *data, int size);
+extern "C" int NuFileWrite(int file, void *data, int size);
 
 extern "C" void NuPCSaveSurfaceToFile(const char *prefix, IDirect3DSurface9 *surface) {
     IDirect3DSurface9 *copy;

@@ -162,11 +162,11 @@ void MiniCam_ChangeMode(i32 mode) {
     }
 }
 
-float SeekLinearF(float current, float target, float step);
+extern "C" float SeekLinearF(float current, float target, float step);
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
-u16 SeekRot(u16 current, u16 target, f32 rate);
+extern "C" u16 SeekRot(u16 current, u16 target, f32 rate);
 
 static f32 NuSinApprox(i32 angle) {
     f32 x;

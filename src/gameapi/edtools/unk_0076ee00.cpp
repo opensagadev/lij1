@@ -16,7 +16,7 @@
 
 struct EdClass;
 struct numtx_s;
-extern f32 g_unk0093b7d0[16];
+extern "C" f32 g_unk0093b7d0[16];
 
 class EdClassInterface {
   public:
@@ -131,9 +131,9 @@ void Unk_0076ecc0(EdStream &stream, void *data, i32) {
     stream.SerialiseBuffer(data, 4, 3);
 }
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
+extern "C" i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 
-char *NuSpecialGetName(nuhspecial_s *sp);
+extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
 
 struct Unk_0076ece0_SceneSlot {
     nugscn_s *scene; // 0x00
@@ -626,23 +626,23 @@ extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, i32 index);
 
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 
-numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
 void NuSpecialSetMtx(nuhspecial_s *sp, numtx_s *matrix);
 
-void NuSpecialSetDrawMtx(nuhspecial_s *sp, numtx_s *matrix);
+extern "C" void NuSpecialSetDrawMtx(nuhspecial_s *sp, numtx_s *matrix);
 
 void NuSpecialSetDrawPos(nuhspecial_s *sp, nuvec_s *position);
 
-nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
+extern "C" nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
-nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
-i32 NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 i32 NuSpecialNumMtls(nuhspecial_s *special);
 
-i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 i32 SpecialObject::Exists() {
     return NuSpecialExistsFn(&special);
@@ -668,15 +668,15 @@ void SpecialObject::SetVisibility(i32 visible) {
     NuSpecialSetVisibility(&special, visible);
 }
 
-void NuSpecialGetRadius(nuhspecial_s *sp, NUVEC *centre, f32 *radius);
+extern "C" void NuSpecialGetRadius(nuhspecial_s *sp, NUVEC *centre, f32 *radius);
 
 i32 NuSpecialGetCollision(nuhspecial_s *sp);
 
 void NuSpecialSetCollision(nuhspecial_s *sp, i32 on);
 
-i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *matrix);
+extern "C" i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *matrix);
 
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 i32 SpecialObject::GetCollision() const {
     return NuSpecialGetCollision(const_cast<nuhspecial_s *>(&special)) != 0;
@@ -1208,9 +1208,9 @@ i32 EdOutputStream::SerialiseString(char **text, i32) {
 
 i64 NuFileSeek(i32 file, i64 offset, i32 whence);
 
-i32 NuFileRead(i32 file, void *buffer, i32 size);
+extern "C" i32 NuFileRead(i32 file, void *buffer, i32 size);
 
-i32 NuFileWrite(i32 file, void *data, i32 size);
+extern "C" i32 NuFileWrite(i32 file, void *data, i32 size);
 
 extern "C" void EdFileSwapEndianess16(void *value);
 

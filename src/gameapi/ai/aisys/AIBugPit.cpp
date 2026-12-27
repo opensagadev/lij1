@@ -392,9 +392,9 @@ static char *AIScriptCopyString(char *str, VARIPTR *buf, VARIPTR *buf_end) {
     return dst;
 }
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
 struct AISCRIPTCONST_s {
     char name[0x20]; // 0x00
@@ -404,7 +404,7 @@ struct AISCRIPTCONST_s {
 extern AISCRIPTCONST_s aiscript_const[];
 extern i32 aiscript_const_curr;
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 static VARIPTR *load_buff = 0;
 static VARIPTR *load_endbuff = 0;
 extern AISCRIPT *load_aiscript;
@@ -656,18 +656,18 @@ static void FUN_006792f0(NUFPAR *parser_, i32 *complex_idx) {
     }
 }
 
-i32 NuFilePakGetItem(void *pak, char *name);
+extern "C" i32 NuFilePakGetItem(void *pak, char *name);
 
-i32 NuFilePakGetItemInfo(void *pak, i32 item, void **addr, i32 *size);
+extern "C" i32 NuFilePakGetItemInfo(void *pak, i32 item, void **addr, i32 *size);
 
-i32 NuMemFileOpen(void *buf, i32 size, i32 mode);
+extern "C" i32 NuMemFileOpen(void *buf, i32 size, i32 mode);
 
-NUFPAR *NuFParOpen(i32 file);
+extern "C" NUFPAR *NuFParOpen(i32 file);
 
-NUFPAR *NuFParCreate(char *filename);
+extern "C" NUFPAR *NuFParCreate(char *filename);
 extern i32 ai_onlyusepackfile;
 
-void NuFParPopCom(NUFPAR *parser);
+extern "C" void NuFParPopCom(NUFPAR *parser);
 
 void xEndState(NUFPAR *parser) {
     NuFParPopCom(parser);
@@ -717,18 +717,18 @@ static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path, VARIPTR
     return parser;
 }
 
-i32 NuFParPushCom(NUFPAR *parser, void *commands);
+extern "C" i32 NuFParPushCom(NUFPAR *parser, void *commands);
 
-i32 NuFParInterpretWord(NUFPAR *parser);
+extern "C" i32 NuFParInterpretWord(NUFPAR *parser);
 
-i32 NuFParGetLine(NUFPAR *parser);
+extern "C" i32 NuFParGetLine(NUFPAR *parser);
 
 extern "C" void NuListInsert(NULISTHDR *list, NULISTLNK *node);
 
 extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
 extern char g_unk0096f1a8[];
 extern NULISTHDR *g_unk00ad61e8;
-extern NULISTHDR *g_unk00ad61f0;
+extern void *load_actionshdr;
 
 void xState(NUFPAR *parser) {
     VARIPTR *buf;
@@ -761,14 +761,14 @@ void xState(NUFPAR *parser) {
     while (NuFParGetLine(parser) != 0) {
         NuFParGetWord(parser);
         load_conditionshdr = &g_unk00ad61dc->conditions;
-        g_unk00ad61f0 = &g_unk00ad61dc->actions;
+        load_actionshdr = (void *)&g_unk00ad61dc->actions;
         NuFParInterpretWord(parser);
     }
     NuFParPopCom(parser);
     g_unk00ad61e8 = NULL;
     g_unk00ad61dc = NULL;
     load_conditionshdr = NULL;
-    g_unk00ad61f0 = NULL;
+    load_actionshdr = (void *)NULL;
 }
 
 void xParam(NUFPAR *parser) {
@@ -1337,7 +1337,7 @@ struct APICHARSYS_s {
     u16 model_id_capacity; // 0x08
 };
 
-extern APICHARSYS_s *apicharsys;
+extern "C" APICHARSYS_s *apicharsys;
 
 struct OverrideAnimPacket_s {
     u8 pad0[0x126];
@@ -1393,9 +1393,9 @@ struct Unk67ad90Obj {
 
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
-f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
+extern "C" f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
-float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+extern "C" float NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 f32 AIUnk_DistToObjPos(Unk67ad90Sys *sys, void *unused, Unk67ad90Obj *obj) {
     f32 best = FLT_MAX;
@@ -1647,7 +1647,7 @@ static i32 AiAngDiff(i32 a, i32 b) {
     return difference;
 }
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
@@ -2102,7 +2102,7 @@ f32 Condition_NearestOpponentRange(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIP
     return FLT_MAX;
 }
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 f32 Condition_YawToOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     if (packet != NULL && packet->pe4 != NULL) {
@@ -2407,7 +2407,7 @@ i32 Action_FacePlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *pa
     return 0;
 }
 
-extern i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
+extern "C" i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
 
 i32 Action_FaceOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
                         f32 elapsed) {
@@ -2795,11 +2795,11 @@ void FUN_0067d2a0(void) {
     }
 }
 
-int NuFileOpen(char *path, int mode);
+extern "C" int NuFileOpen(char *path, int mode);
 
-void NuFParClose(NUFPAR *parser);
+extern "C" void NuFParClose(NUFPAR *parser);
 
-void NuFileClose(int file);
+extern "C" void NuFileClose(int file);
 
 void Unk_006785c0(...); // empty; called here with the message buffer
 
@@ -2922,10 +2922,10 @@ void FUN_0067d5b0(void *v) {
     LevelCharacterGlobalIDFn = v;
 }
 
-static void *g_lb1x_ad6_900;
+i32 (*g_unk00ad785c)(char *name);
 
 void FUN_0067d5c0(void *v) {
-    g_lb1x_ad6_900 = v;
+    g_unk00ad785c = (i32(*)(char *name))v;
 }
 
 static void *g_lb1x_ad6_904;
@@ -2980,55 +2980,55 @@ void Unk_0067d650(i32 value) {
     g_unk00ad7884 = value;
 }
 
-static void *g_ad7870;
+void (*ScriptProcessFirstTimeActionFn)(AISYS_s *, AIPACKET_s *, AISCRIPTPROCESS_s *);
 
 void FUN_0067d660(void *v) {
-    g_ad7870 = v;
+    ScriptProcessFirstTimeActionFn = (void (*)(AISYS_s *, AIPACKET_s *, AISCRIPTPROCESS_s *))v;
 }
 
-static void *g_ad7874;
+i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
 
 void FUN_0067d670(void *v) {
-    g_ad7874 = v;
+    AIActionParseSpeedFn = (i32(*)(char *str, u8 *out))v;
 }
 
-static void *g_ad7878;
+i32 (*AIRespawnOnPathFn)(APIOBJECT *);
 
 void FUN_0067d680(void *v) {
-    g_ad7878 = v;
+    AIRespawnOnPathFn = (i32(*)(APIOBJECT *))v;
 }
 
-static void *g_ad787c;
+i32 (*AIBigJumpToDestinationFn)(APIOBJECT *, nuvec_s *);
 
 void FUN_0067d690(void *v) {
-    g_ad787c = v;
+    AIBigJumpToDestinationFn = (i32(*)(APIOBJECT *, nuvec_s *))v;
 }
 
-static void *g_ad788c;
+f32 (*GetViewRangeFn)(i32 model_id);
 
 void FUN_0067d6a0(void *v) {
-    g_ad788c = v;
+    GetViewRangeFn = (f32(*)(i32 model_id))v;
 }
 
-static void *g_ad7890;
+f32 (*GetHearDistanceFn)(i32 model_id);
 
 void FUN_0067d6b0(void *v) {
-    g_ad7890 = v;
+    GetHearDistanceFn = (f32(*)(i32 model_id))v;
 }
 
-static void *g_ad7894;
+f32 (*GetMaxViewHeightFn)(i32 model_id);
 
 void FUN_0067d6c0(void *v) {
-    g_ad7894 = v;
+    GetMaxViewHeightFn = (f32(*)(i32 model_id))v;
 }
 
-static void *g_ad7898;
+f32 (*GetMinViewHeightFn)(i32 model_id);
 
 void FUN_0067d6d0(void *v) {
-    g_ad7898 = v;
+    GetMinViewHeightFn = (f32(*)(i32 model_id))v;
 }
 
-extern f32 default_path_heighttol;
+extern "C" f32 default_path_heighttol;
 
 void Unk_0067d6e0(f32 value) {
     default_path_heighttol = value;
@@ -3346,7 +3346,7 @@ typedef struct AIGROUP {
 
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
+extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
 
 struct Unk67d7e0List {
     u8 count;
@@ -3370,7 +3370,7 @@ void AIScriptClearInterrupt(AISCRIPTPROCESS *processor, char *state_name) {
     }
 }
 
-void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, i32 size) {
+extern "C" void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, i32 size) {
     void *result = NULL;
 
     if (cursor != NULL && end != NULL) {
@@ -3387,7 +3387,7 @@ void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, i32 size) {
     return result;
 }
 
-i32 AISysSetLevelPath(Unk67d7e0Obj *obj, const char *name) {
+extern "C" i32 AISysSetLevelPath(Unk67d7e0Obj *obj, const char *name) {
     char *found;
     i32 i;
     if (obj != NULL && obj->list != NULL) {
@@ -3495,7 +3495,7 @@ extern "C" {
 }
 struct nugscn_s;
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
+extern "C" i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 extern u8 (*Unk_ad784c)(char *name);
 
 static AIPATHSYSW *AISysLoadPaths(VARIPTR *cursor, i32 version, nugscn_s *scene, VARIPTR *end) {
@@ -3824,15 +3824,15 @@ void AiClear144(void *p) {
 #define AIGROUP_IN_USE 0x1
 #define AIGROUP_ALL_DEAD 0x2
 
-int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+extern "C" int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+extern "C" void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
-f32 NuAtan2(f32 x, f32 y);
+extern "C" f32 NuAtan2(f32 x, f32 y);
 
-i32 NuAngAdd(i32 a, i32 b);
+extern "C" i32 NuAngAdd(i32 a, i32 b);
 
 struct AILOCATORV {
     char name[0x10];       // 0x00
@@ -3856,10 +3856,10 @@ struct AISYSV {
     APIOBJECT *player_2; // 0x169c
 };
 
-extern i32 g_unk0096f77c;
+extern char *AiLevelPathName;
 
 void Unk_0067e870(i32 value) {
-    g_unk0096f77c = value;
+    AiLevelPathName = (char *)value;
 }
 
 void FUN_0067e880(AISYSV *system, APIOBJECT *player_1, APIOBJECT *player_2) {
@@ -4020,7 +4020,7 @@ AIANTINODE *AIAntinodeCreate(NUVEC *position, f32 radius) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
-AIANTINODE *AIAntinodeCreateSingleFrame(NUVEC *position, f32 radius) {
+extern "C" AIANTINODE *AIAntinodeCreateSingleFrame(NUVEC *position, f32 radius) {
     i32 index;
     for (index = 0; index < 64; ++index) {
         AIANTINODE *antinode = &dynamic_antinodes[index];
@@ -4069,9 +4069,9 @@ void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius, f32 below
     }
 }
 
-i32 NuAngSub(i32 a, i32 b);
+extern "C" i32 NuAngSub(i32 a, i32 b);
 extern f32 g_unk0096f780;
-extern f32 ai_moveradius;
+extern "C" f32 ai_moveradius;
 
 #pragma intrinsic(abs)
 
@@ -4085,9 +4085,9 @@ struct UnkPosRot67f960 {
     i32 rot;
 };
 
-void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
+extern "C" void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 
-void NuMtxPreRotateY(numtx_s *m, i32 a);
+extern "C" void NuMtxPreRotateY(numtx_s *m, i32 a);
 
 void Unk_0067f950(void) {
 }
@@ -4103,7 +4103,7 @@ extern CHECK_ANTINODE_FN checkantinodefns[3];
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
+extern "C" int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
 void FUN_0067f990(AISYSV *system, i32 object_count, APIOBJECT **objects, i32 *unused) {
     AIANTINODE *active[192];
@@ -4533,7 +4533,7 @@ f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node, i32 destination_n
     return distance;
 }
 
-AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name) {
+extern "C" AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name) {
     if (sys != NULL) {
         for (i32 i = 0; i < sys->locator_count; ++i) {
             if (NuStrICmp(sys->locators[i].name, name) == 0) {
@@ -4555,7 +4555,7 @@ AILOCATORSET_s *AIPathFindLocatorSet(AISYS_s *system, char *name) {
     return NULL;
 }
 
-AIAREA_s *AISysFindArea(AISYS_s *sys, char *name) {
+extern "C" AIAREA_s *AISysFindArea(AISYS_s *sys, char *name) {
     if (sys != NULL) {
         for (i32 i = 0; i < sys->area_count; ++i) {
             AIAREA_s *area = &sys->areas[i];
@@ -4567,7 +4567,7 @@ AIAREA_s *AISysFindArea(AISYS_s *sys, char *name) {
     return NULL;
 }
 
-AIPATH_s *AISysFindPath(AISYS_s *sys, char *name) {
+extern "C" AIPATH_s *AISysFindPath(AISYS_s *sys, char *name) {
     if (sys != NULL && sys->path_sys != NULL) {
         for (i32 i = 0; i < sys->path_sys->path_count; ++i) {
             if (NuStrICmp(sys->path_sys->paths[i]->name, name) == 0) {
@@ -4626,11 +4626,11 @@ extern "C" void SetScriptErrorLevel(u32 level) {
 
 extern f32 AIPathConnectionMargin;
 
-i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s, f32 *t);
+extern "C" i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s, f32 *t);
 
 #define PCPathArcSine(x) ((i16)NuASin(x))
 
-void *AIPAthFindPathCnx(AISYS_s *system, AIPATH_s *path, char *from_name, char *to_name, i32 *direction) {
+extern "C" void *AIPAthFindPathCnx(AISYS_s *system, AIPATH_s *path, char *from_name, char *to_name, i32 *direction) {
     AIPATHNODE_s *from;
     AIPATHNODE_s *to;
     i32 to_index;
@@ -4744,7 +4744,7 @@ void AIPathNodeBeenMoved(void *context, AIPATH *path, AIPATHNODE *node) {
     node->runtime_flags &= ~0x02;
 }
 
-nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
 // from saga-pc gameapi/aisysall.c
 void AIPathNodeUpdatePos(void *context, AIPATH *path, AIPATHNODE *node) {
@@ -5116,7 +5116,7 @@ void AISysCharacterSetPathCnx(AIPACKET *packet, NUVEC *position, AIPATHCNX *conn
     }
 }
 
-f32 NuLineToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point, NUVEC *closest);
+extern "C" f32 NuLineToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point, NUVEC *closest);
 
 void AISysGetPathPosEx(AISYS_s *system, NUVEC *position, AIPathInfoW *info, AIPATH *path, i32 checks, i32 search_all_paths,
                        f32 *nearest_distance_squared) {
@@ -5462,7 +5462,7 @@ u32 CalculateIntersection(void *system, AIPACKET *packet, APIOBJECT *object, AIP
     return ((packet->flags & AIPACKET_RIGHT_DIVERSION) != 0) | ((packet->flags & AIPACKET_LEFT_DIVERSION) != 0);
 }
 
-f32 NuInfiniteLineToPointDistSqr(NUVEC *start, NUVEC *end, NUVEC *point);
+extern "C" f32 NuInfiniteLineToPointDistSqr(NUVEC *start, NUVEC *end, NUVEC *point);
 
 u32 NuRandInt(void);
 
@@ -5948,11 +5948,11 @@ extern i32 (*AIRespawnOnPathFn)(APIOBJECT *);
 extern i32 new_retreat;
 extern i32 AIPathDefaultChecks;
 
-f32 NuVecDot(nuvec_s *a, nuvec_s *b);
+extern "C" f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 
 void NuSpecialClear(nuhspecial_s *special);
 
-void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet, i32 checks, i32 ground);
+extern "C" void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet, i32 checks, i32 ground);
 
 void FUN_00690e00(AISYS *system, APIOBJECT *object, AIPACKET *packet, AISCRIPTPROCESS_s *processor, f32 elapsed);
 
@@ -7509,7 +7509,7 @@ NULISTLNK *FUN_006863f0(AIMessageSys_006863b0 *sys, NULISTLNK *message) {
     return NuLinkedListGetNext(&sys->list, message);
 }
 
-int NuStrNICmp(const char *a, const char *b, int n);
+extern "C" int NuStrNICmp(const char *a, const char *b, int n);
 
 void FUN_00686420(AIMessageSys_006863b0 *sys, char *name, NULISTLNK *message) {
     if (sys != NULL) {
@@ -7556,8 +7556,8 @@ extern "C" i32 NewShadowOnPlatform(void);
 extern i32 geom;
 extern i32 g_unk00ad78b0;
 extern i32 g_unk00ad78b4;
-extern i32 GetNamedGameObjectCallback;
-extern i32 g_unk00ad78bc;
+extern "C" i32 GetNamedGameObjectCallback;
+extern nuvec_s *(*GetAICreatureOriginFn)(AISYS_s *sys, AIPACKET_s *packet);
 
 struct Unk686600Inner {
     char pad0[0xa8];
@@ -7836,7 +7836,7 @@ void SetUnk00ad78b8(i32 v) {
 }
 
 void SetUnk00ad78bc(i32 v) {
-    g_unk00ad78bc = v;
+    GetAICreatureOriginFn = (nuvec_s * (*)(AISYS_s * sys, AIPACKET_s * packet)) v;
 }
 
 struct BugPitPos {
@@ -7870,7 +7870,7 @@ i32 BugPitPosInCylinder(BugPitPos *pos, BugPitCyl *cyl) {
 void Unk_00686c60(void) {
 }
 
-f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
+extern "C" f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
 extern i32 geom;
 
 f32 FUN_00686c70(NUVEC *position, f32 height_above, f32 height_below, i32 terrain_mask) {
@@ -8209,7 +8209,7 @@ void FUN_00687910(BugPitLerpVec *out, BugPitLerpVec *arr, f32 t, int n, int c) {
     FUN_00687650(out, (BugPitPoly4 *)arr + i - 1, t, c);
 }
 
-void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
+extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
 
 struct BugPitFrame {
     nuvec_s tangent;
@@ -8299,7 +8299,7 @@ void GenSplineGetPoint(BugPitPointList *list, i32 unused, i32 index, BugPitVec4 
 }
 struct nuvec4_s;
 
-f32 NuPlnDist(nuvec4_s *p, nuvec4_s *v);
+extern "C" f32 NuPlnDist(nuvec4_s *p, nuvec4_s *v);
 
 struct Unk6884a0 {
     BugPitVec4 planes[5];
@@ -8428,7 +8428,7 @@ void Unk_00688070(void) {
 void Unk_00688080(void) {
 }
 
-f32 NuPow(f32 base, f32 exponent);
+extern "C" f32 NuPow(f32 base, f32 exponent);
 
 f32 FUN_00688090(f32 period, f32 time) {
     time /= period;
@@ -8954,7 +8954,7 @@ struct BugPitCamData {
     f32 far_dist;
 };
 
-void NuPlnEqn(nuplane_s *out, nuvec_s *pnt0, nuvec_s *pnt1, nuvec_s *pnt2);
+extern "C" void NuPlnEqn(nuplane_s *out, nuvec_s *pnt0, nuvec_s *pnt1, nuvec_s *pnt2);
 
 struct BugPitViewCell {
     f32 x, y, z;
@@ -9216,7 +9216,7 @@ void AIBugPitBufferB::Free() {
 struct AISYS_s;
 extern i32 ai_usepackfile;
 
-i64 NuFileSize(char *filepath);
+extern "C" i64 NuFileSize(char *filepath);
 
 void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end, i32 alignment);
 
@@ -9678,7 +9678,7 @@ void xRefScript(struct nufpar_s *parser) {
 
 void *AIStateFind(char *name, void *script);
 
-void NuFParDestroy(struct nufpar_s *parser);
+extern "C" void NuFParDestroy(struct nufpar_s *parser);
 
 void AIScriptOpenPakFileParse(AISCRIPT_s **script_ref, void *pak, char *filename, char *path, VARIPTR *buffer, VARIPTR *end) {
     struct nufpar_s *parser = (struct nufpar_s *)AIScriptOpenParser(pak, filename, path, buffer, end);
@@ -9864,7 +9864,7 @@ void AIScriptLoadAll(char *path, VARIPTR *buf, VARIPTR *buf_end, AISYS_s *sys) {
     AIScriptLoadAllPakFile(pak, path, buf, &pak_start, sys);
 }
 
-i32 NuRand(struct NURAND *rand);
+extern "C" i32 NuRand(struct NURAND *rand);
 
 #define RESPAWN_LOCATOR(packet) (*(void **)((u8 *)(packet) + 0x1b4))
 
@@ -10945,7 +10945,7 @@ static u32 CharacterTestPathCnx(AIPACKET *packet, AISYS *system, APIOBJECT *obje
 
 void AISysCharacterSetPath(AIPACKET_s *packet, AIPATH *path);
 
-void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet, i32 checks, i32 ground) {
+extern "C" void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet, i32 checks, i32 ground) {
     f32 nearest_distance_squared;
     u16 previous_flags;
     AIPATH *path;
@@ -11614,7 +11614,7 @@ void AIBugPitBufferB::Release() {
     }
 }
 
-void FollowAPIObject(Unk_AIPacketObj *api, void *target, u8 flags, f32 param);
+extern "C" void FollowAPIObject(Unk_AIPacketObj *api, void *target, u8 flags, f32 param);
 
 struct FaiRoute {
     u8 pad[0x84];
@@ -11985,7 +11985,7 @@ void FUN_00690e00(AISYS *system_, APIOBJECT *object, AIPACKET *packet_, AISCRIPT
     }
 }
 
-void FollowAPIObject(Unk_AIPacketObj *api, void *target_, u8 flags, f32 movement_parameter) {
+extern "C" void FollowAPIObject(Unk_AIPacketObj *api, void *target_, u8 flags, f32 movement_parameter) {
     FaiObj *object = (FaiObj *)api;
     FaiObj *target = (FaiObj *)target_;
     i32 movement_mode;
@@ -13849,9 +13849,9 @@ struct BugPitDrawOwner {
     Unk006907e0Grid *grid;
 };
 
-void NuMtxSetRotationY(numtx_s *m, i32 a);
+extern "C" void NuMtxSetRotationY(numtx_s *m, i32 a);
 
-i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 struct Unk6bd510Blk {
     i32 f0;
@@ -15319,7 +15319,7 @@ struct Unk00695400Proc {
     i32 active_ref_count;
 };
 
-void AIScriptProcessorInit(void *, void *, void *, void *, void *, void *, i32, void *, void *);
+extern "C" void AIScriptProcessorInit(void *, void *, void *, void *, void *, void *, i32, void *, void *);
 
 void FUN_00690a40(Unk00695400Proc *self, void *state);
 

@@ -68,12 +68,12 @@ struct NuFileDevice_s {
 NuFileDevice_s *NuFileGetDeviceFromPath(char const *name);
 extern NuFileDevice_s *g_unk00970768; // default file device
 
-void NuMtlUpdate(numtl_s *mtl);
+extern "C" void NuMtlUpdate(numtl_s *mtl);
 struct nunativetex_s;
 
 i32 NuTexRegisterDimensions(nunativetex_s *tex); // texture -> tid
 
-i32 NuFmvGetSoundFactory(void); // the DirectSound object
+extern "C" i32 NuFmvGetSoundFactory(void); // the DirectSound object
 #ifndef MIN
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #endif
@@ -86,35 +86,36 @@ extern "C" {
 
     __declspec(dllimport) void __stdcall BinkSetSoundTrack(u32 total, u32 *tracks);
 }
-void NudxFw_D3DBeginCriticalSection(); // render lock
+extern "C" void NudxFw_D3DBeginCriticalSection(); // render lock
 
-void NudxFw_D3DEndCriticalSection(); // render unlock
+extern "C" void NudxFw_D3DEndCriticalSection(); // render unlock
 
 void FUN_0058b440(void *device, void *textures, bool all); // Free_Bink_textures
 
-void PCDeviceReleaseTexture(IDirect3DTexture9 **tex);
+extern "C" void PCDeviceReleaseTexture(IDirect3DTexture9 **tex);
 
 i32 FUN_0058b590(void *device, void *textures,
                  bool all); // Create_Bink_textures
 
-void PCDeviceCreateTexture(u32 width, u32 height, i32 levels, i32 usage, i32 format, i32 pool, IDirect3DTexture9 **out); // d3dCreateTexture
+extern "C" void PCDeviceCreateTexture(u32 width, u32 height, i32 levels, i32 usage, i32 format, i32 pool,
+                                      IDirect3DTexture9 **out); // d3dCreateTexture
 
 i32 NuProcessSystemEvents(void);
 
 extern "C" void NuIsRenderingPossible();
 
-void PCPresentationPlatformLeaf();
+extern "C" void PCPresentationPlatformLeaf();
 
 void NuShaderManagerBindShader(void *shader);
 
 void FUN_0058b830(void *textures); // Lock_Bink_textures
 
 void FUN_0058b940(void *device, void *textures,
-                  FMVBINK_s *bink); // Unlock_Bink_textures
-extern i32 SoundVoiceEnabledGate;   // app active
+                  FMVBINK_s *bink);   // Unlock_Bink_textures
+extern "C" i32 SoundVoiceEnabledGate; // app active
 extern void *g_nutex_029ddcc8;
 extern void *g_nutex_029ddccc;
-extern CNuConsole PCNativeWarningDebugState;
+extern "C" CNuConsole PCNativeWarningDebugState;
 extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
 extern void *g_unk009cbcd8;                    // the D3D device
 

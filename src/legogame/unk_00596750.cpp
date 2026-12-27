@@ -185,14 +185,14 @@ f32 Unk_InlineUser_00596750(i32 angle) {
     return NuSinApprox(angle);
 }
 
-void ResetTimer(TIMER *timer, f32 reset_time) {
+extern "C" void ResetTimer(TIMER *timer, f32 reset_time) {
     timer->last_time_elapsed = reset_time;
     timer->time_elapsed = reset_time;
     timer->time_elapsed_mod_seconds = NuFmod(reset_time, 1.0f);
     timer->update_count = 0;
 }
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 // from saga-pc legoapi/timing.cpp
 void UpdateTimer(TIMER *timer) {

@@ -258,7 +258,7 @@ struct MISSIONSYS;
 typedef struct MISSIONDATA_s MISSIONDATA;
 struct StatusWorld64;
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
+extern "C" WORLDINFO_s *WORLD;
 struct StatusArea64;
 
 #define STATUS_AREA(i) (((StatusAreaData64d2c0 *)g_unklb1x00aca554)[i])
@@ -266,7 +266,7 @@ struct StatusArea64;
 #define STATUS_SAVE ((StatusAreaSave64d2c0 *)g_unklb1x00aca594)
 #define STATUS_WORLD ((StatusWorld64d2c0 *)WORLD)
 #define STATUS_PLAYER(i) ((StatusInitObjectlb1x_64d_2c0 *)Player[i])
-extern void *PCInputInstance;
+extern "C" void *PCInputInstance;
 extern i32(__stdcall *g_unk02a17b60)(void *, i32, i32, i32);
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -276,7 +276,7 @@ void fun_lb1x00485010(void) {
 
 extern f32 g_unk00918a64;
 
-f32 StatusIconsOnOff(f32 blend) {
+extern "C" f32 StatusIconsOnOff(f32 blend) {
     i32 angle = (i32)((f64)blend * 16384.0);
     f32 position = (STATSPOSY - g_unk00918a64) * NuSinApprox(angle) + g_unk00918a64;
     return position;

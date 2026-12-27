@@ -15,26 +15,26 @@ struct GIZFLOW_s {
     GIZMOSYS_s *gizmo_sys; // 0x00
 };
 
-extern nuvec_s v000;
+extern "C" nuvec_s v000;
 struct GAMEANIMSET_s;
 
-i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
+extern "C" i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
 
-i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
+extern "C" i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
 
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 a);
 
 i32 GameAnimSet_SetRepeating(GAMEANIMSET_s *set, i32 repeating);
-extern i32 force_gizmotype_id;
+extern "C" i32 force_gizmotype_id;
 
 #include "lb1/nu2api/nufile/nufpar.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stddef.h>
 struct Unklb1x00487280Player;
-extern Unklb1x00487280Player *Player[];
+extern "C" Unklb1x00487280Player *Player[];
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
 struct GameAnimObjectData {
     u16 flags;       // 0x00
@@ -152,17 +152,17 @@ typedef struct GIZFORCEPROGRESS_s {
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 void GameAnimSet_SetVisibility(void *parts, i32 visible);
 struct GAMEANIMOBJPOOL_s;
 union variptr_u;
 
-GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
+extern "C" GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
 
-GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *anim_sys);
+extern "C" GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *anim_sys);
 
 i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
 
@@ -315,13 +315,13 @@ struct GizForceAnimData {
     i16 platform_id; // 0x02
 };
 
-i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
+extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 
 extern "C" i32 FindPlatInst(i32 instance);
 struct NUGSCN_s;
 struct nuvec_s;
 
-i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
+extern "C" i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
 
 void GameAnimSet_SetOffset(GAMEANIMSET_s *set, nuvec_s *offset);
 
@@ -354,7 +354,7 @@ static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
 
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 
-f32 SeekValF(f32 current, f32 target, f32 rate);
+extern "C" f32 SeekValF(f32 current, f32 target, f32 rate);
 extern f32 g_unklb1x0093e24c;
 
 static f32 ForceUpdateSpeed(GIZFORCE_s *force, GameObject_s *object) {
@@ -396,9 +396,9 @@ static void GizForce_PlayBackwardsFn(GIZFORCE_s *force) {
     }
 }
 
-void GizForce_PlayForwards(GIZFORCE_s *force);
+extern "C" void GizForce_PlayForwards(GIZFORCE_s *force);
 
-void GizForce_PlayBackwards(GIZFORCE_s *force);
+extern "C" void GizForce_PlayBackwards(GIZFORCE_s *force);
 
 static f32 GizForce_GetHeight(Unk00485020Obj *o) {
     if (o != 0 && o->inner != 0) {
@@ -466,7 +466,7 @@ void EnableShadowMapRendering(i32);
 
 void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, f32 offset, struct numtx_s *matrix);
 
-struct numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" struct numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 int NuSpecialDrawAt(nuhspecial_s *sp, struct numtx_s *mtx);
 
@@ -476,50 +476,7 @@ extern "C" void NuRndrStartReflectionRender(i32 value);
 
 extern "C" void NuRndrEndReflectionRender(void);
 
-void GizForces_Draw(void *world_ptr, void *system_ptr, f32 dt) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    GIZFORCESYS_s *system = (GIZFORCESYS_s *)system_ptr;
-    GIZFORCE_s *force;
-    GAMEANIMOBJ_s *object;
-    numtx_s *draw_matrix;
-    numtx_s reflection;
-    f32 reflection_height;
-    i32 index;
-    if (system == NULL) {
-        return;
-    }
-    force = system->forces;
-    for (index = 0; index < system->count; ++index, ++force) {
-        if (!(force->flags & 2) || !(force->flags & 0x80) || (force->room_id >= 0 && world->p2ad8[force->room_id] == 0)) {
-            continue;
-        }
-        ResetShadowMapRendering();
-        if (force->flags74 & 4) {
-            GameAnimSet_DrawReflection(force->anim_set, 2, force->f6c, NULL);
-        }
-        if (!(force->flags74 & 0x1000)) {
-            EnableShadowMapRendering(0);
-        }
-        if (!(force->flags74 & 0x40) || !(force->flags & 0x800)) {
-            continue;
-        }
-        object = force->anim_set->objects;
-        if (object == NULL) {
-            continue;
-        }
-        draw_matrix = NuSpecialGetDrawMtx(&object->special);
-        NuSpecialDrawAt((nuhspecial_s *)force->special2c, draw_matrix);
-        if (force->flags74 & 4) {
-            reflection_height = force->f6c + draw_matrix->m31;
-            if (MatrixReflection(draw_matrix, 2, reflection_height, WORLD->current_level->reflect_y, &reflection)) {
-                NuRndrStartReflectionRender(0);
-                NuSpecialDrawAt((nuhspecial_s *)force->special2c, &reflection);
-                NuRndrEndReflectionRender();
-            }
-        }
-    }
-    ResetShadowMapRendering();
-}
+extern "C" void GizForces_Draw(void *world_ptr, void *system_ptr, f32 dt);
 
 i32 GizForce_AnimComplete(char *o);
 
@@ -541,7 +498,7 @@ struct Giz00485520 {
 
 i32 GizForce_Complete(Giz00485520 *g);
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 
@@ -549,17 +506,7 @@ void GameAnimSet_SetVisibility(GAMEANIMSET_s *set, i32 visibility);
 
 i32 GizForces_GetMaxGizmos(void *world_ptr);
 
-void GizForces_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *sys_ptr) {
-    GIZFORCESYS_s *sys = (GIZFORCESYS_s *)sys_ptr;
-    if (sys == NULL) {
-        return;
-    }
-    for (i32 i = 0; i < sys->count; i++) {
-        if (NuStrLen(sys->forces[i].name) != 0) {
-            AddGizmo(gizmo_sys, type_id, NULL, &sys->forces[i]);
-        }
-    }
-}
+extern "C" void GizForces_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *sys_ptr);
 
 char *GizmoForce_GetGizmoName(GIZMO_s *gizmo) {
     return gizmo != NULL ? ((GIZFORCE_s *)gizmo->object)->name : NULL;
@@ -711,7 +658,7 @@ void GizForces_StoreProgress(void *world, void *sys_ptr, void *progress_ptr) {
     }
 }
 
-extern i32 force_gizmotype_id;
+extern "C" i32 force_gizmotype_id;
 
 struct Unklb1x_487_ca0Pad {
     nupad_s *pad;
@@ -724,11 +671,11 @@ struct Unklb1x_487_ca0Player {
     Unklb1x_487_ca0Pad *pads;
 };
 
-void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
+extern "C" void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
 
 void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type, nuvec_s *pos);
 
-nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
+extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 
 static i32 GizUnklb1x00487ca0(GIZFORCE_s *force, WORLDINFO_s *world, i32 player_index) {
     u32 flags = force->flags;
@@ -847,7 +794,7 @@ struct GizForceSetRef {
     GizForceHitSys *sys; // 0x10
 };
 
-extern nuvec_s v001;
+extern "C" nuvec_s v001;
 
 static i32 GizForces_BoltHitPlatAll(WORLDINFO_s *world, GizForceHitSys *sys, GizForceBolt *bolt, u8 *hit_flags) {
     if (sys != NULL) {
@@ -1082,15 +1029,15 @@ struct GizForceDebrisSys {
     } *entries; // 0x08
 };
 
-extern nuvec_s v010;
+extern "C" nuvec_s v010;
 
-i32 qrand(void);
+extern "C" i32 qrand(void);
 
-i32 NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
+extern "C" i32 NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
 
 f32 GameAnimSet_GetCurrentFrame(GAMEANIMSET_s *set);
 
-i32 IsSfxLooping(i32 id);
+extern "C" i32 IsSfxLooping(i32 id);
 
 void AddShoveObject(nuhspecial_s *special, i16 platform_id);
 
@@ -1099,12 +1046,12 @@ i32 ReleaseHearts(void);
 void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *position, nuvec_s *direction, f32 unused, i32 player_id,
                 f32 speed, f32 lifetime, GameObject_s *owner, i32 random_types, i32 panel);
 
-void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
+extern "C" void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 
 void FUN_00669ec0(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
-void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
-                                       numtx_s *particle_orientation);
+extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
+                                                  numtx_s *particle_orientation);
 
 // from saga-pc legogame/gizforce.cpp
 static void GizForces_Update(void *world_pointer, void *system_pointer, f32 unused_time) {

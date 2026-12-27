@@ -128,7 +128,7 @@ char *ParseArgumentToken(char *p, char delim, char **out) {
 extern const GUID PcPlatformPolicyClassId;
 extern const GUID PcPlatformPolicyInterfaceId;
 extern char PcExecutableFilename[];
-extern HWND PCInputInstance;
+extern "C" HWND PCInputInstance;
 
 extern "C" BOOL PcIsWindowsVistaOrLater(void) {
     OSVERSIONINFOEXA info;

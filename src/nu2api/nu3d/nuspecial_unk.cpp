@@ -46,7 +46,7 @@ static i32 NuSpecialFindDisplay(nugscn_s *scene, nuhspecial_s *handle, char *nam
     return 0;
 }
 
-int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused) {
+extern "C" int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused) {
     int i;
     nuspecial_s *sp;
     if (!scene || !name) {
@@ -215,7 +215,7 @@ i32 NuSpecialTestAnim(nuhspecial_s *special) {
     return 0;
 }
 
-nuvec_s *NuSpecialGetPos(nuhspecial_s *sp) {
+extern "C" nuvec_s *NuSpecialGetPos(nuhspecial_s *sp) {
     if (sp->display_special) {
         return (nuvec_s *)&sp->display_special->instance_mtx.m30;
     }
@@ -225,7 +225,7 @@ nuvec_s *NuSpecialGetPos(nuhspecial_s *sp) {
     return 0;
 }
 
-nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp) {
+extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp) {
     nuinstance_s *info;
     nuinstanim_s *anim;
     if (sp->display_special) {
@@ -245,7 +245,7 @@ nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp) {
     return 0;
 }
 
-numtx_s *NuSpecialGetMtx(nuhspecial_s *sp) {
+extern "C" numtx_s *NuSpecialGetMtx(nuhspecial_s *sp) {
     if (sp->display_special != 0) {
         return (numtx_s *)sp->display_special;
     }
@@ -275,7 +275,7 @@ void NuSpecialSetAppData(nuhspecial_s *sp, void *data) {
     }
 }
 
-char *NuSpecialGetName(nuhspecial_s *sp) {
+extern "C" char *NuSpecialGetName(nuhspecial_s *sp) {
     if (sp == 0) {
         return 0;
     }
@@ -303,7 +303,7 @@ void NuSpecialVertexOffsets(int count, unsigned int offsets) {
     nuspecial_vertex_noffsets = count;
 }
 
-int NuSpecialExistsFn(nuhspecial_s *sp) {
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp) {
     if (sp && (sp->special || sp->display_special)) {
         return 1;
     }
@@ -446,7 +446,7 @@ int NuSpecialGetCollision(nuhspecial_s *sp) {
     return 0;
 }
 
-int NuSpecialGetVisibilityFn(nuhspecial_s *sp) {
+extern "C" int NuSpecialGetVisibilityFn(nuhspecial_s *sp) {
     if (sp->scene) {
         if (sp->special) {
             return sp->special->instance->flags & 1;
@@ -505,7 +505,7 @@ void NuSpecialSetOnScreen(nuhspecial_s *special, int enabled) {
     }
 }
 
-int NuSpecialGetOnScreenFn(nuhspecial_s *special) {
+extern "C" int NuSpecialGetOnScreenFn(nuhspecial_s *special) {
     if (special->scene) {
         if (special->special) {
             return special->special->instance->on_screen;
@@ -560,7 +560,7 @@ void NuSpecialGetNext(nuhspecial_s *special) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-i32 NuSpecialGetInstanceix(nuhspecial_s *handle) {
+extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *handle) {
     i32 i;
     if (handle->special != NULL) {
         for (i = 0; i < handle->scene->instance_count; ++i) {
@@ -659,7 +659,7 @@ extern "C" void NuSpecialSetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s 
     }
 }
 
-void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius) {
+extern "C" void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius) {
     nuvec_s *c;
     if (sp->special) {
         *radius = sp->scene->objects[sp->special->instance->object_index]->radius;
@@ -672,14 +672,14 @@ void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius) {
     }
 }
 
-float NuSpecialGetOriginRadius(nuhspecial_s *sp) {
+extern "C" float NuSpecialGetOriginRadius(nuhspecial_s *sp) {
     if (sp->special) {
         return sp->scene->objects[sp->special->instance->object_index]->origin_radius;
     }
     return NuVecMag(&sp->display_special->center) + sp->display_special->radius;
 }
 
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp) {
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp) {
     nuinstanim_s *anim;
     if (sp->special) {
         anim = sp->special->instance->animation;
@@ -698,7 +698,7 @@ numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp) {
     return 0;
 }
 
-numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special) {
+extern "C" numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special) {
     if (special->special != 0) {
         return (numtx_s *)special->special->instance;
     }
@@ -725,7 +725,7 @@ i32 NuSpecialClipTestExtents(nuhspecial_s *special, numtx_s *matrix) {
     return NuCameraClipTestExtents(&special->display_special->min, &special->display_special->max, matrix, 0.0f, 0);
 }
 
-nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp) {
+extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp) {
     nuinstanim_s *anim;
     if (sp->special) {
         return sp->special->instance->animation;
@@ -739,7 +739,7 @@ nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp) {
     return 0;
 }
 
-int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b) {
+extern "C" int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b) {
     if (a->special && a->special == b->special) {
         return 1;
     }
@@ -899,7 +899,7 @@ void NuSplineList(nugscn_s *scene) {
     }
 }
 
-nugspline_s *NuSplineFind(nugscn_s *scene, char *name) {
+extern "C" nugspline_s *NuSplineFind(nugscn_s *scene, char *name) {
     int i;
     nugspline_s *s;
     if (scene) {
@@ -913,7 +913,7 @@ nugspline_s *NuSplineFind(nugscn_s *scene, char *name) {
     return 0;
 }
 
-int NuStrNICmp(const char *a, const char *b, int n);
+extern "C" int NuStrNICmp(const char *a, const char *b, int n);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 i32 NuSplineFindAllSub(nugscn_s *scene, char *name, nugspline_s **results, i32 capacity) {
@@ -936,7 +936,7 @@ i32 NuSplineFindAllSub(nugscn_s *scene, char *name, nugspline_s **results, i32 c
     return count;
 }
 
-int NuSplineFindAllBeg(nugscn_s *scene, char *name, nugspline_s **results, int capacity) {
+extern "C" int NuSplineFindAllBeg(nugscn_s *scene, char *name, nugspline_s **results, int capacity) {
     if (capacity <= 0 || scene == 0) {
         return 0;
     }
@@ -988,7 +988,7 @@ void Unk_006e7bc0(i32 value) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-void NuQFntPushPrintMode(u32 mode) {
+extern "C" void NuQFntPushPrintMode(u32 mode) {
     if (NuQFntModeStackIndex < 16) {
         NuQFntModeStack[NuQFntModeStackIndex++] = NuQFntMode;
     }
@@ -996,7 +996,7 @@ void NuQFntPushPrintMode(u32 mode) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-void NuQFntPopPrintMode(void) {
+extern "C" void NuQFntPopPrintMode(void) {
     if (NuQFntModeStackIndex > 0) {
         NuQFntMode = NuQFntModeStack[--NuQFntModeStackIndex];
     }
@@ -1011,11 +1011,11 @@ i32 Unk_006e7c30(void) {
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-int NuFileWrite(int file, void *data, int size);
+extern "C" int NuFileWrite(int file, void *data, int size);
 
-__int64 NuFileOpenSize(int id);
+extern "C" __int64 NuFileOpenSize(int id);
 
-int NuFileRead(int file, void *buf, int size);
+extern "C" int NuFileRead(int file, void *buf, int size);
 
 struct vufnt_s {                                // size 0x4c
     u8 unknown_0000[6];                         // 0x00
@@ -1055,7 +1055,7 @@ void NuQFntSetICGap(VUFNT *font, f32 ic_gap) {
 extern f32 nuqfnt_space_width;
 
 // from saga-pc nu2api/nu3d_includes.cpp
-void NuQFntSetSpaceWidth(VUFNT *font, f32 width) {
+extern "C" void NuQFntSetSpaceWidth(VUFNT *font, f32 width) {
     nuqfnt_space_width = width;
 }
 
@@ -1076,11 +1076,11 @@ extern i32 nuqfnt_cs_mode;
 extern float qfnt_len_scale;
 extern float qfnt_height_scale;
 
-float NuQFntGetLengthScale(void) {
+extern "C" float NuQFntGetLengthScale(void) {
     return qfnt_len_scale;
 }
 
-float NuQFntGetHeightScale(void) {
+extern "C" float NuQFntGetHeightScale(void) {
     return qfnt_height_scale;
 }
 
@@ -1130,7 +1130,7 @@ extern i32 NuQFntCSModeStackIndex;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-void NuQFntPushCoordinateSystem(i32 mode) {
+extern "C" void NuQFntPushCoordinateSystem(i32 mode) {
     if (NuQFntCSModeStackIndex < 16) {
         NuQFntCSModeStack[NuQFntCSModeStackIndex++] = nuqfnt_cs_mode;
     }
@@ -1139,7 +1139,7 @@ void NuQFntPushCoordinateSystem(i32 mode) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-void NuQFntPopCoordinateSystem(void) {
+extern "C" void NuQFntPopCoordinateSystem(void) {
     if (NuQFntCSModeStackIndex > 0) {
         NuQFntSetCoordinateSystem(NuQFntCSModeStack[--NuQFntCSModeStackIndex]);
     }
@@ -1374,7 +1374,7 @@ f32 NuQFntStringWidthUTF8Unk(QFntUtf8Unk *font, char *str) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-f32 NuQFntHeight(VUFNT *font) {
+extern "C" f32 NuQFntHeight(VUFNT *font) {
     if (font == NULL) {
         font = system_qfont;
     }
@@ -1399,7 +1399,7 @@ extern f32 qfnt_justify_stretch;
 extern f32 qfnt_justify_squash;
 
 // from saga-pc nu2api/nu3d_includes.cpp
-void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch) {
+extern "C" void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch) {
     qfnt_justify_squash = 1.0f > squash ? 1.0f : squash;
     qfnt_justify_stretch = 1.0f > stretch ? 1.0f : stretch;
 }
@@ -1441,7 +1441,7 @@ void NuQFntSetColourRS(void *stream, VUFNT *font, u32 colour) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-void NuQFntSet(VUFNT *font) {
+extern "C" void NuQFntSet(VUFNT *font) {
     if (font == NULL) {
         font = system_qfont;
     }
@@ -1452,7 +1452,7 @@ void NuQFntSet(VUFNT *font) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale) {
+extern "C" void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale) {
     if (font == NULL) {
         font = system_qfont;
     }
@@ -1481,7 +1481,7 @@ void NuQFntSetMtx(VUFNT *font, NUMTX *mtx) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-void NuQFntSetColour(VUFNT *font, u32 colour) {
+extern "C" void NuQFntSetColour(VUFNT *font, u32 colour) {
     if (font == NULL) {
         font = system_qfont;
     }
@@ -1490,7 +1490,7 @@ void NuQFntSetColour(VUFNT *font, u32 colour) {
     }
 }
 
-f32 NuQFntPrintLenV(vufnt_s *font_, const char *fmt, va_list args) {
+extern "C" f32 NuQFntPrintLenV(vufnt_s *font_, const char *fmt, va_list args) {
     QFntUtf8Unk *font = (QFntUtf8Unk *)font_;
     char buf[1024];
     vsprintf(buf, fmt, args);

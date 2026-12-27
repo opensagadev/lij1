@@ -179,7 +179,7 @@ typedef struct CHARCONFIG_s {
     u32 flags10; // 0x10, 8/0x10: turn rate 1/2 set
 } CHARCONFIG_s;
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 extern CHARCONFIG_s charconfig;
 
 #include <stdlib.h>
@@ -233,7 +233,7 @@ void Unk_InlineUser_006020b0(NUFPAR *parser, i32 *out) {
     out[2] = CC_ReadOnOff(parser);
 }
 
-i32 LayerFromName(CHARCONFIG_RUNTIME_s *character, char *name);
+extern "C" i32 LayerFromName(CHARCONFIG_RUNTIME_s *character, char *name);
 
 // from lb1 gameapi/charconfig_unk.cpp
 

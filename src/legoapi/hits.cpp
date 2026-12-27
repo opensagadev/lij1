@@ -7,7 +7,7 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-i32 CannotKill(GAMEOBJECT *object) {
+extern "C" i32 CannotKill(GAMEOBJECT *object) {
     if ((CInfo[object->player.character_context].flags & 0x02000000) != 0) {
         return 1;
     }

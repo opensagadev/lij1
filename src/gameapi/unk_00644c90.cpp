@@ -51,9 +51,9 @@ typedef struct TELEPORTPROGRESS_s {
     u32 visible[1]; // 0x04
 } TELEPORTPROGRESS;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 static char *Teleport_Prefix = "TLT_";
 static char *Teleport_OutputNames[2] = {"Occupied", "Not Occupied"};
 i32 teleport_gizmotype_id = -1;

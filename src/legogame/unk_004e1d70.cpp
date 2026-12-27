@@ -38,9 +38,9 @@ struct WorldViewlb1x_04d_e700 {
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
-f32 SeekLinearF(f32 current, f32 target, f32 step);
+extern "C" f32 SeekLinearF(f32 current, f32 target, f32 step);
 struct NUGSPLINE;
 struct nuvec_s;
 struct WORLDINFO_s;
@@ -52,8 +52,8 @@ extern f32 g_unk009189d4;
 extern f32 g_unk009189d8;
 extern f32 g_unk00918b20;
 extern f32 g_unk00918b24;
-extern f32 PANEL3DMULX;
-extern f32 PANEL3DMULY;
+extern "C" f32 PANEL3DMULX;
+extern "C" f32 PANEL3DMULY;
 
 extern f32 g_unk00918b14;
 extern f32 g_unk00918b18;

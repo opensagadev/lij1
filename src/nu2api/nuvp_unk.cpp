@@ -175,7 +175,7 @@ void FUN_006f2080(NUMTX *out) {
     }
 }
 
-char *NuVpGetCurrentViewport(void) {
+extern "C" char *NuVpGetCurrentViewport(void) {
     return (char *)&vpCurrent_29e4bc0;
 }
 
@@ -395,7 +395,7 @@ extern "C" void NuRndrRect2d(f32 x, f32 y, f32 z, f32 width, f32 height, u32 col
     NuPrimFlushCount();
 }
 
-void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material) {
+extern "C" void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material) {
     f32 fx = (f32)(x * 0.0625);
     f32 fy = (f32)(y * 0.0625);
     FUN_006cc500(16, 7, material);
@@ -438,7 +438,7 @@ struct RndrVtx3d_s {
     f32 u, v;
 };
 
-void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, void *material) {
+extern "C" void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, void *material) {
     f32 fx = (f32)(x * 0.0625);
     f32 fy = (f32)(y * 0.0625);
     FUN_006cc500(16, 7, material);
@@ -537,7 +537,7 @@ void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *material)
     NuPrimFlushCount();
 }
 
-i32 NuRndrLine3d(RndrVtx3d_s *vertices, void *material, void *matrix) {
+extern "C" i32 NuRndrLine3d(RndrVtx3d_s *vertices, void *material, void *matrix) {
     FUN_006cc6a0(14, 7, material, matrix);
     FUN_006d52d0(vertices[0].colour);
     {
@@ -599,7 +599,7 @@ void FUN_006f2f30(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, u32 colour) {
     NuPrim3DEnd();
 }
 
-void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32 colour) {
+extern "C" void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32 colour) {
     FUN_006cc6a0(14, 5, NULL, &numtx_identity.m00);
     FUN_006d52d0(colour);
     NuPrimStreamBufferPointer->vertex_ptr->x = x0;
@@ -676,7 +676,7 @@ void Unk_006f32d0(void) {
     AnimationDiagnosticNoOp();
 }
 
-void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 *colours, numtl_s *material) {
+extern "C" void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 *colours, numtl_s *material) {
     f64 k = 0.0625;
     f32 fx = (f32)(x * k);
     f32 fy = (f32)(y * k);
@@ -1183,7 +1183,7 @@ i32 FUN_006f4ff0(RndrStripVtx_s *vertices, void *material, void *matrix, i32 cou
     return 1;
 }
 
-i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix, void *material) {
+extern "C" i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix, void *material) {
     return FUN_006f4ff0((RndrStripVtx_s *)vertices, material, matrix, count);
 }
 
@@ -1421,7 +1421,7 @@ void FUN_006f57e0(i32 material) {
 }
 struct NuAngVecUnk;
 
-void NuMtxSetRotateXYZ(numtx_s *m, NuAngVecUnk *a);
+extern "C" void NuMtxSetRotateXYZ(numtx_s *m, NuAngVecUnk *a);
 
 extern "C" void NuRndrSphereTRS(nuvec_s *translation, NuAngVecUnk *rotation, nuvec_s *scale, u32 colour, i32 segments, void *material) {
     numtx_s matrix;

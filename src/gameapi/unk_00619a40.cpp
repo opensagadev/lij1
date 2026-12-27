@@ -62,7 +62,7 @@ Unk00ad1c60 *SuperCarry_FindCoopCarryByObj(void *key) {
 }
 struct GameObject_s;
 
-i32 ObjLandReady(GameObject_s *obj);
+extern "C" i32 ObjLandReady(GameObject_s *obj);
 extern i32 (*g_unk00ad1c80)(char *);
 
 struct Unk00619af0Slot {
@@ -88,9 +88,9 @@ extern "C" i32 ShadowInfo(void);
 
 extern "C" i32 EShadowInfo(void);
 
-f32 GameShadow(struct GameObject_s *object, struct nuvec_s *position, f32 probe_height, i32 terrain_mask);
+extern "C" f32 GameShadow(struct GameObject_s *object, struct nuvec_s *position, f32 probe_height, i32 terrain_mask);
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
+extern "C" WORLDINFO_s *WORLD;
 extern i32 g_unklb1x00960e14;
 
 struct Unk619dc0Mtx {
@@ -101,13 +101,13 @@ extern Unk619dc0Mtx g_unk0093b890;
 
 char *Plug_FindNearest(void *list, nuvec_s *pos, f32 *out_dist, i32 filter, u32 mask, void *only);
 
-void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
+extern "C" void AddVariableShotDebrisEffect(i32 effect, nuvec_s *pos, i32 a, i16 b, i16 c);
 
 void Plug_MakeDrawMtx(void *plug, void *matrix);
 
 i32 Plug_Plug(void *p, i32 a, i32 b);
 
-void Hint_SetComplete(i32 id);
+extern "C" void Hint_SetComplete(i32 id);
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct GIZMOBLOWUP_s;
@@ -173,9 +173,9 @@ static i32 FUN_00619dc0(f32 *from, char *inner, char *pos, u16 rot, char flag) {
 struct nuhspecial_s;
 struct numtx_s;
 
-int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b, i32 c);
+extern "C" i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b, i32 c);
 
 void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position);
 struct GIZMOBLOWUP_s;
@@ -315,10 +315,10 @@ i32 FUN_0061b520(char *obj, i32 flag) {
     return 0;
 }
 
-extern ADDGAMEMSG AddGameMsg_Default;
+extern "C" ADDGAMEMSG AddGameMsg_Default;
 extern char *g_unk00a90270;
 
-struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
+extern "C" struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
 void *AddPulseGameMsg(void *position, f32 intensity) {
     ADDGAMEMSG msg;

@@ -9,4 +9,8 @@ typedef struct nuvec_s {
     f32 z;
 } NUVEC;
 
-f32 NuVecMag(NUVEC *v);
+#ifdef __cplusplus
+extern "C"
+#endif
+    f32
+    NuVecMag(NUVEC *v);

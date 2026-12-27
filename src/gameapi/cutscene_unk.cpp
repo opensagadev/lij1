@@ -14,9 +14,9 @@
 
 typedef struct nufpar_s NUFPAR;
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
 struct CUTSCENEPLAYEROBJ_s {
     nuhspecial_s special; // 0x00
@@ -107,7 +107,7 @@ struct CUTINFO_s {
 
 static CUTINFO_s *CS_CutInfo;
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 extern void *g_unk00ace880;
 
 void CS_playonce(NUFPAR *parser) {
@@ -127,7 +127,7 @@ struct CS_WORLDINFO_s {
 
 static CS_WORLDINFO_s *CS_worldinfo;
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
+extern "C" i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
 extern VARIPTR *CS_buffptr;
 
 void CS_map_overlay(NUFPAR *fp) {
@@ -291,9 +291,9 @@ struct CutWorld2 {
     i32 char_count;      // 0x539c
 };
 
-extern CutCharList *apicharsys;
-extern CutCharData *CDataList;
-extern CutPlayerObj *Player[8];
+extern "C" CutCharList *apicharsys;
+extern "C" CutCharData *CDataList;
+extern "C" CutPlayerObj *Player[8];
 
 static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
     CutWorld2 *world = (CutWorld2 *)CS_worldinfo;
@@ -526,7 +526,7 @@ static void CutScene_CreateCharacterInstance(CUT_LOAD_CHARACTER *character, CutE
     }
 }
 
-void *NewCutScene(void *info, CUTSYS *system, char *name) {
+extern "C" void *NewCutScene(void *info, CUTSYS *system, char *name) {
     if (info == NULL) {
         if (system == NULL || name == NULL) {
             return NULL;
@@ -725,7 +725,7 @@ struct GCutscene;
 typedef void (*GCutsceneCallback)(void *);
 
 typedef void (*GCutsceneItemCallback)(int index, GCutscene *cs, float t, void *user);
-extern i32 g_unk00936d74;
+extern DcoCutScene *CutSceneSys;
 extern i32 g_unk00936f18;
 
 void Unk_006a0090(i32 v);
@@ -848,7 +848,7 @@ struct GCutscene {
 struct numtx_s;
 
 void CutScenes_InitSystem(i32 system) {
-    g_unk00936d74 = system;
+    CutSceneSys = (DcoCutScene *)system;
     Unk_006a0090((i32)&g_unk00936f18);
     GCutsceneSetCallback_ad84e0((GCutsceneItemCallback)CutScene_Cb_005fdb00);
     GCutsceneSetCallback_ad84ec((GCutsceneCallback)CutScene_FindCharacters);

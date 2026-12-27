@@ -34,22 +34,22 @@ void NuFrameSetMinDelay(int delay) {
 }
 
 // --- PrintStartupString: one line of the startup log on screen ------------
-void NuQFntPushPrintMode(u32 mode);
+extern "C" void NuQFntPushPrintMode(u32 mode);
 
-void NuQFntPushCoordinateSystem(int mode);
+extern "C" void NuQFntPushCoordinateSystem(int mode);
 
-void NuQFntSet(void *font);
+extern "C" void NuQFntSet(void *font);
 
-void NuQFntSetColour(void *font, int colour);
+extern "C" void NuQFntSetColour(void *font, int colour);
 
-void NuQFntSetScale(void *font, float sx, float sy);
+extern "C" void NuQFntSetScale(void *font, float sx, float sy);
 
-void NuQFntPrintEx(void *font, int x, int y, int size, char *text);
+extern "C" void NuQFntPrintEx(void *font, int x, int y, int size, char *text);
 
-void NuQFntPopPrintMode(void);
+extern "C" void NuQFntPopPrintMode(void);
 
-void NuQFntPopCoordinateSystem(void);
-extern void *system_qfont;
+extern "C" void NuQFntPopCoordinateSystem(void);
+extern "C" void *system_qfont;
 int g_nuStartupStringY;
 
 void PrintStartupString(int colour, char *fmt, ...) {

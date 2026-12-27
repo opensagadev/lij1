@@ -42,9 +42,9 @@ typedef struct PLUGPROGRESS_s {
     i32 b48[0x20];    // 0x48
 } PLUGPROGRESS;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 i32 plug_gizmotype_id = -1;
 static char *Plug_OutputNames[7] = {"Plugged", "ID1", "ID2", "ID3", "ID4", "ID5", "NotPlugged"};
 static char *Plug_Name = "Plug";

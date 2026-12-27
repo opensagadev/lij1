@@ -77,7 +77,7 @@ void NuMotionAccumFilterGen::destroyTextureResources() {
     PCGraphicsDestroyRenderTexture(accumulation_texture);
 }
 
-f32 NuPow(f32 x, f32 y);
+extern "C" f32 NuPow(f32 x, f32 y);
 struct IDirect3DVertexShader9;
 struct IDirect3DPixelShader9;
 
@@ -111,7 +111,7 @@ void FUN_006cb4b0(Unk006cb4b0Tex *color, Unk006cb4b0Tex *depth, u32 level);
 void FUN_006befb0();
 extern PCEffectTexView *g_unk009cc3bc;
 extern i32 g_unk029ddd10;
-extern u32 PCDeviceSamplerInvalidation[][2];
+extern "C" u32 PCDeviceSamplerInvalidation[][2];
 extern void *g_nutex_029ddcc8;
 extern void *g_nutex_029ddccc;
 

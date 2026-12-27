@@ -37,7 +37,7 @@ extern "C" f32 PcInputMouseX(void);
 
 extern "C" f32 PcInputMouseY(void);
 
-f32 PcInputAspectRatio(void);
+extern "C" f32 PcInputAspectRatio(void);
 
 void NuPrimSetCoordinateSystem(i32 cs);
 
@@ -66,8 +66,8 @@ struct PcSettingsSaveView {
     void FUN_0051ca30();
 };
 
-extern PcSettingsSaveView PcWindowOptions;
-extern void *PCInputInstance;
+extern "C" PcSettingsSaveView PcWindowOptions;
+extern "C" void *PCInputInstance;
 extern u32 g_pcScreenSaverEnabled;
 
 struct PC_STICKYKEYS_V {
@@ -100,7 +100,7 @@ void NudxFw_ReleaseThumbnailScreenshotData();
 
 void NuRndrShutdown_00521400(void);
 
-void PcDestroyPlatform(void);
+extern "C" void PcDestroyPlatform(void);
 
 void RelaunchMediaCenterIfNecessary();
 
@@ -177,8 +177,8 @@ struct Unk00518bf0 {
 
 extern PcWindowCallback g_pcWindowCallbacks[];
 extern i32 g_pcWindowCallbackCount;
-extern i32 PcWindowQuit;
-extern i32 SoundVoiceEnabledGate;
+extern "C" i32 PcWindowQuit;
+extern "C" i32 SoundVoiceEnabledGate;
 extern i32 g_pcClientX;
 extern i32 g_pcClientY;
 extern u32 g_unk00921b20;
@@ -189,7 +189,7 @@ extern f32 g_pcMouseX;
 extern f32 g_pcMouseY;
 extern i32 g_unk009cc758;
 extern void *g_unk009cc560;
-extern Unk00518bf0 nu_keyboard_owner;
+extern "C" Unk00518bf0 nu_keyboard_owner;
 
 __declspec(dllimport) void __stdcall PostQuitMessage(i32 code);
 

@@ -24,7 +24,7 @@ typedef struct GIZMOPICKUPPROGRESS_s {
 
 extern char *GizmoPickup_OutputName;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 struct GIZMOPICKUPSYS_s;
@@ -117,90 +117,23 @@ void GizmoPickups_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
     }
 }
 
-char *GizmoPickup_GetGizmoName(GIZMO *gizmo) {
-    return gizmo != NULL ? ((Unk_WorldInfo5220Entry *)gizmo->object)->name : NULL;
-}
+char *GizmoPickup_GetGizmoName(GIZMO *gizmo);
 
-i32 GizmoPickup_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
-    return ((Unk_WorldInfo5220Entry *)gizmo->object)->collected;
-}
+extern "C" i32 GizmoPickup_GetOutput(GIZMO *gizmo, i32 a, i32 b);
 
-char *GizmoPickup_GetOutputName(GIZMO *gizmo, i32 output) {
-    return GizmoPickup_OutputName;
-}
+extern "C" char *GizmoPickup_GetOutputName(GIZMO *gizmo, i32 output);
 
-i32 GizmoPickup_GetNumOutputs(GIZMO *gizmo) {
-    return 1;
-}
+extern "C" i32 GizmoPickup_GetNumOutputs(GIZMO *gizmo);
 
 void SuperCounter_ActivateGizmoPickup(GIZMO *gizmo, Unk_WorldInfo5220Entry *pickup);
 
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
-void GizmoPickup_Activate(GIZMO *gizmo, i32 active) {
-    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
-    if (gizmo == NULL) {
-        return;
-    }
-    Unk_WorldInfo5220Entry *pickup = (Unk_WorldInfo5220Entry *)gizmo->object;
-    pickup->enabled = active != 0;
-    if (active) {
-        SuperCounter_ActivateGizmoPickup(gizmo, pickup);
-        if (pickup->state & 2) {
-            pickup->state |= 0x80;
-            GIZMOPICKUPSYS_s *sys = GizmoPickupSys;
-            i32 type;
-            if ((pickup->state & 0x40) && sys->type_c != -1) {
-                type = sys->type_c;
-            } else if ((pickup->state & 0x100) && sys->type_e != -1) {
-                type = sys->type_e;
-            } else {
-                type = pickup->type_index;
-            }
-            GIZMOPICKUPTYPE_s *t = &sys->types[type];
-            if (ChallengeMode) {
-                if (!(t->flags & 0x20)) {
-                    goto done;
-                }
-            } else if (t->flags & 0x20) {
-                goto done;
-            }
-            if (Mission_Active(NULL) == NULL) {
-                if (t->sfx != NULL) {
-                    PlaySfx(t->sfx, &pickup->position);
-                }
-                if (t->debris != -1) {
-                    AddGameDebris((APIDEBRISSYS_s *)world->p138, t->debris, &pickup->position);
-                }
-            }
-        done:;
-        }
-    }
-    if (pickup->b17 != 0) {
-        Unk_WorldInfo5220Entry *other = world->p5220->list;
-        for (i32 i = 0; i < world->p5220->count; i++, other++) {
-            if (other->b17 == pickup->b17) {
-                u32 on = active & 1;
-                other->enabled = on;
-                other->visible = on;
-            }
-        }
-    }
-}
+extern "C" void GizmoPickup_Activate(GIZMO *gizmo, i32 active);
 
-void *GizmoPickups_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-    return GizmoBufferAlloc(buf, buf_end, sizeof(GIZMOPICKUPPROGRESS));
-}
+extern "C" void *GizmoPickups_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end);
 
-void GizmoPickups_ClearProgress(void *world, void *progress_ptr) {
-    GIZMOPICKUPPROGRESS *progress = (GIZMOPICKUPPROGRESS *)progress_ptr;
-    if (progress != NULL) {
-        memset(progress->visible, -1, sizeof(progress->visible));
-        memset(progress->enabled, -1, sizeof(progress->enabled));
-        memset(progress->collected, 0, sizeof(progress->collected));
-        memset(progress->activated, 0, sizeof(progress->activated));
-    }
-}
+extern "C" void GizmoPickups_ClearProgress(void *world, void *progress_ptr);
 
 void GizmoPickups_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -241,7 +174,7 @@ void GizmoPickups_StoreProgress(void *world_ptr, void *unused, void *progress_pt
 
 void GizmoPickups_Draw(void *world, void *unused, f32 dt);
 
-void GizmoPickups_Update(void *world, void *unused, f32 dt);
+extern "C" void GizmoPickups_Update(void *world, void *unused, f32 dt);
 extern AREADATA *ADataList;
 extern i32 AREACOUNT;
 extern LEVELDATA_s *LDataList;
@@ -290,57 +223,9 @@ static void GizmoPickupsFixDrawDistanceUnklb1x00634880(i32 version, i32 area, f3
     }
 }
 
-void *GizmoPickups_ReserveBufferSpace(void *world_ptr) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->p5220 = (Unk_WorldInfo5220 *)world->buf104.addr;
-    world->buf104.addr += sizeof(Unk_WorldInfo5220);
-    memset(world->p5220, 0, sizeof(Unk_WorldInfo5220));
-    world->p5220->draw_distance = world->area != NULL && (world->area->flags & 1) ? 100.0f : 10.0f;
-    f32 scale;
-    if (world->i124 >= 0 && world->i124 < AREACOUNT) {
-        u32 flags = ADataList[world->i124].flags;
-        if (flags & 0x200) {
-            scale = 6.0f;
-        } else if (flags & 1) {
-            scale = BonusArea != 0 ? 3.0f : 5.0f;
-        } else {
-            scale = 1.0f;
-        }
-    } else {
-        scale = 1.0f;
-    }
-    world->p5220->pickup_scale = scale;
-    f32 gravity;
-    if (world->i124 >= 0 && world->i124 < AREACOUNT) {
-        u32 flags = ADataList[world->i124].flags;
-        if ((flags & 0x200) && !(LDataList[world->level_idx].flags & 0x400000)) {
-            gravity = 0.0f;
-        } else if (flags & 1) {
-            gravity = -20.0f;
-        } else {
-            gravity = -6.0f;
-        }
-    } else {
-        gravity = -6.0f;
-    }
-    world->p5220->gravity = gravity;
-    if ((u16)world->current_level->max_pickups > 0) {
-        world->buf104.addr = (world->buf104.addr + 3) & ~3;
-        world->p5220->list = (Unk_WorldInfo5220Entry *)world->buf104.addr;
-        world->buf104.addr += (u16)world->current_level->max_pickups * sizeof(Unk_WorldInfo5220Entry);
-    }
-    world->buf104.addr = (world->buf104.addr + 3) & ~3;
-    world->p5220->temp_list = (Unk_WorldInfo5220Entry *)world->buf104.addr;
-    world->buf104.addr += 0x40 * sizeof(Unk_WorldInfo5220Entry);
-    return world->p5220;
-}
+extern "C" void *GizmoPickups_ReserveBufferSpace(void *world_ptr);
 
-void GizmoPickup_SetVisibility(GIZMO *gizmo, i32 visible) {
-    if (gizmo != NULL) {
-        ((Unk_WorldInfo5220Entry *)gizmo->object)->visible = visible != 0;
-    }
-}
+extern "C" void GizmoPickup_SetVisibility(GIZMO *gizmo, i32 visible);
 
 struct PICKUPLEVELLIST_s {
     char names[10][8]; // 0x00
@@ -402,73 +287,11 @@ static void GizmoPickup_Init(WORLDINFO_s *world, Unk_WorldInfo5220Entry *pickup)
 }
 
 // 2 instructions: type_index/type_d compare loads get edx/ecx swapped.
-void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
-    for (i32 i = 0; i < GizmoPickupSys->count; i++) {
-        GizmoPickupSys->types[i].f34 = GizmoPickupSys->types[i].f1c * GizmoPickupSys->types[i].f14;
-        GizmoPickupSys->types[i].f38 = GizmoPickupSys->types[i].f1c * GizmoPickupSys->types[i].f18;
-    }
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    if (world == NULL) {
-        return;
-    }
-    Unk_WorldInfo5220Entry *pickup = world->p5220->list;
-    if (pickup != NULL) {
-        GIZMOPICKUPPROGRESS *progress = (GIZMOPICKUPPROGRESS *)progress_ptr;
-        for (i32 i = 0; i < world->p5220->count; i++, pickup++) {
-            i8 value27;
-            GizmoPickup_Init(world, pickup);
-            if (progress != NULL && i < 0x200) {
-                i32 word = i / 32;
-                u32 bit = 1 << (i & 31);
-                pickup->visible = (progress->visible[word] & bit) != 0;
-                pickup->enabled = (progress->enabled[word] & bit) != 0;
-                pickup->collected = (progress->collected[word] & bit) != 0;
-                pickup->activated = (progress->activated[word] & bit) != 0;
-                if ((pickup->b15 & 1) && !pickup->activated) {
-                    pickup->state &= ~6;
-                }
-            } else if (pickup->b15 & 1) {
-                pickup->state &= ~6;
-            }
-            value27 = GizmoPickupSys->type_b;
-            if (value27 != -1 && pickup->type_index == value27) {
-                if (SuperStory != 0) {
-                    pickup->state |= 0x40;
-                } else if (g_unklb1x00aca8fc != NULL) {
-                    for (i32 j = 0; j < g_unklb1x00aca8fc[world->level_idx].count; j++) {
-                        if (NuStrICmp(pickup->name, g_unklb1x00aca8fc[world->level_idx].names[j]) == 0) {
-                            pickup->state |= 0x40;
-                            break;
-                        }
-                    }
-                }
-                if (!(pickup->state & 0x40)) {
-                    void *counter = SuperCounter_FindFromNameAndLevel(pickup->name, world, NULL);
-                    if (counter != NULL && SuperCounter_AnyCollected(counter, world)) {
-                        pickup->state |= 0x40;
-                    }
-                }
-            }
-            if (GizmoPickupSys->type_d != -1 && pickup->type_index == GizmoPickupSys->type_d) {
-                if (SuperStory != 0 || (g_unklb1x00aca594 != NULL && (g_unklb1x00aca594[world->i124 * 12 + 7] & 1))) {
-                    pickup->state |= 0x100;
-                }
-            }
-        }
-    }
-    if (world->p5220->temp_list != NULL) {
-        memset(world->p5220->temp_list, 0, 0xb00);
-    }
-}
+void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr);
 
-nuvec_s *GizmoPickup_GetPos(GIZMO *gizmo) {
-    if (gizmo == NULL) {
-        return NULL;
-    }
-    return &((Unk_WorldInfo5220Entry *)gizmo->object)->position;
-}
+extern "C" nuvec_s *GizmoPickup_GetPos(GIZMO *gizmo);
 
-void GizmoPickups_PostLoad(void *a, void *b);
+extern "C" void GizmoPickups_PostLoad(void *a, void *b);
 i32 gizmopickup_typeid = -1;
 
 extern "C" i32 EdFileReadInt(void);
@@ -481,41 +304,7 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-i32 GizmoPickups_Load(void *world_ptr, void *unused) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    if (world->p5220->count == 0) {
-        i32 version = EdFileReadInt();
-        world->p5220->count = EdFileReadInt();
-        if (version >= 3) {
-            world->p5220->f10 = EdFileReadInt();
-        }
-        if (version >= 5) {
-            world->p5220->draw_distance = EdFileReadFloat();
-            world->p5220->pickup_scale = EdFileReadFloat();
-            if (version == 5) {
-                world->p5220->pickup_scale = GizmoPickupsAreaScaleUnklb1x006347e0(world->i124);
-            }
-        } else {
-            world->p5220->pickup_scale = 1.0f;
-        }
-        GizmoPickupsFixDrawDistanceUnklb1x00634880(version, world->i124, &world->p5220->draw_distance);
-        world->p5220->gravity = GizmoPickupsAreaGravityUnklb1x00634830(world->i124, world->level_idx);
-        Unk_WorldInfo5220Entry *pickup = world->p5220->list;
-        for (i32 i = 0; i < world->p5220->count; i++, pickup++) {
-            EdFileRead(pickup->name, 8);
-            EdFileReadNuVec(&pickup->position);
-            pickup->type_code = EdFileReadChar();
-            if (version >= 2) {
-                pickup->b15 = EdFileReadChar();
-            }
-            if (version >= 4) {
-                pickup->b17 = EdFileReadChar();
-            }
-        }
-        return 1;
-    }
-    return 0;
-}
+extern "C" i32 GizmoPickups_Load(void *world_ptr, void *unused);
 
 ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id) {
     static char *name = "GizmoPickup";

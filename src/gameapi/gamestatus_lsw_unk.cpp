@@ -8,35 +8,35 @@
 struct numtx_s;
 struct VUFNT;
 
-void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch);
+extern "C" void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch);
 
-numtx_s *NuCameraGetMtx(void);
+extern "C" numtx_s *NuCameraGetMtx(void);
 
-void NuQFntSet(VUFNT *font);
+extern "C" void NuQFntSet(VUFNT *font);
 
 void NuQFntSetMtx(VUFNT *font, struct numtx_s *mtx);
 
-void NuQFntPushPrintMode(u32 mode);
+extern "C" void NuQFntPushPrintMode(u32 mode);
 
 i32 NuQFntSetCoordinateSystem(i32 mode);
 
-void NuQFntPopPrintMode(void);
+extern "C" void NuQFntPopPrintMode(void);
 
-void NuQFntSetColour(VUFNT *font, u32 colour);
+extern "C" void NuQFntSetColour(VUFNT *font, u32 colour);
 
-void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale);
+extern "C" void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale);
 
-f32 NuQFntHeight(VUFNT *font);
+extern "C" f32 NuQFntHeight(VUFNT *font);
 
 f32 NuQFntPrintLenW(VUFNT *font, u16 *text);
 
-void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
+extern "C" void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 
 void NuQFntPrintW(VUFNT *font, u16 *text);
 
-void Text3DStringEncode(void *text, u16 *out);
+extern "C" void Text3DStringEncode(void *text, u16 *out);
 extern VUFNT *g_unk00ad8398;
-extern char *Game_OptionsSave;
+extern "C" char *Game_OptionsSave;
 
 extern f32 DrawStatusScaleX;
 extern f32 DrawStatusScaleY;
@@ -171,7 +171,7 @@ struct STATUS_STAGE_s {                                                         
     f32 step_duration; // 0x1c
 };
 
-extern struct STATUS_STAGE_s *StatusStages;
+extern "C" struct STATUS_STAGE_s *StatusStages;
 
 struct STATUS_STAGE_s *StatusStages = 0;
 
@@ -276,7 +276,7 @@ struct StatusPacket64 {
 
 #include "lb1/gameapi/gamepads_unk.h"
 
-void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet);
+extern "C" void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet);
 
 void NuPadSetMotors(void *pad, i32 a, i32 b);
 

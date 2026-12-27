@@ -39,10 +39,10 @@ typedef struct GCDATA_s {
     u8 pad23d[0x240 - 0x23d];
 } GCDATA;
 
-extern i32 CHARCOUNT;
-extern CHARACTERDATA *CDataList;
+extern "C" i32 CHARCOUNT;
+extern "C" CHARACTERDATA *CDataList;
 
-i32 CharIDFromName(char *name) {
+extern "C" i32 CharIDFromName(char *name) {
     for (i32 i = 0; i < CHARCOUNT; i++) {
         if (NuStrICmp(CDataList[i].file, name) == 0) {
             return i;

@@ -6,9 +6,9 @@
 #include <stdio.h>
 #include <string.h>
 
-extern ADDGAMEMSG AddGameMsg_Default;
+extern "C" ADDGAMEMSG AddGameMsg_Default;
 
-struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
+extern "C" struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
 struct Unk5b4d80Slot {
     u8 active;
@@ -17,7 +17,7 @@ struct Unk5b4d80Slot {
 
 extern Unk5b4d80Slot g_unk00ab89d4[128];
 
-void ResetGameMessages(void) {
+extern "C" void ResetGameMessages(void) {
     Unk5b4d80Slot *p;
     for (p = g_unk00ab89d4; (i32)p < (i32)(g_unk00ab89d4 + 128); p++) {
         p->active = 0;
@@ -64,9 +64,9 @@ extern GAMEMESSAGE_s GameMsgs[];
 extern i32 GameMessageIndex;
 struct nuhspecial_s;
 
-i32 NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
-struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message) {
+extern "C" struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message) {
     AGMSlot *slot;
     AGMSlot fallback;
     i32 temporary = 0;
@@ -202,8 +202,8 @@ found:
     return (GAMEMESSAGE_s *)slot;
 }
 
-void *AddGameMessage(char *text, nuvec_s *position, float scale, nuvec_s *target_position, float target_scale, unsigned char red,
-                     unsigned char green, unsigned char blue, u32 flags, float duration) {
+extern "C" void *AddGameMessage(char *text, nuvec_s *position, float scale, nuvec_s *target_position, float target_scale, unsigned char red,
+                                unsigned char green, unsigned char blue, u32 flags, float duration) {
     ADDGAMEMSG message = AddGameMsg_Default;
     message.text = text;
     message.position = position;
@@ -218,7 +218,7 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale, nuvec_s *target
     return AddGameMsg(&message);
 }
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 void UpdateGameMessages(void) {
     AGMSlot *message = (AGMSlot *)GameMsgs;
@@ -348,7 +348,7 @@ typedef struct DETONATORSYS_s {
     void (*callback)(DETONATOR_s *, float &); // 0xd0
 } DETONATORSYS_s;
 
-extern nuvec_s v001;
+extern "C" nuvec_s v001;
 
 // 0x118 bytes per message; only the fields FindGameMsgs reads are declared.
 typedef struct GAMEMESSAGE_s {
@@ -523,8 +523,8 @@ void DrawGameMessages(void) {
     }
 }
 
-void AddGameMsgCount(nuvec_s *position, i32 count, i32 total, unsigned char red, unsigned char green, unsigned char blue,
-                     float field_0xd4) {
+extern "C" void AddGameMsgCount(nuvec_s *position, i32 count, i32 total, unsigned char red, unsigned char green, unsigned char blue,
+                                float field_0xd4) {
     char text[32];
     sprintf(text, "%i/%i", count, total);
 

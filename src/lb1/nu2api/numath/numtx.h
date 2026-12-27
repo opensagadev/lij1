@@ -26,4 +26,4 @@ extern numtx_s numtx_identity;
 
 // 0x692930: forwards its three stack args to the D3DXMatrixMultiply import
 // thunk (0x76a176) and returns its result: dst = a * b.
-NUMTX *NuMtxMulH(NUMTX *dst, const NUMTX *a, const NUMTX *b);
+extern "C" NUMTX *NuMtxMulH(NUMTX *dst, const NUMTX *a, const NUMTX *b);

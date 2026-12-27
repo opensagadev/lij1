@@ -8,7 +8,7 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-i32 GetAnimDirection(NUINSTANIM *animation) {
+extern "C" i32 GetAnimDirection(NUINSTANIM *animation) {
     f32 tfactor;
     if (animation == NULL) {
         return -1;

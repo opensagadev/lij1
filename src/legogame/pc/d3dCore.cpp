@@ -14,7 +14,7 @@
 #include <d3d9.h>
 
 extern "C" void NuFree(void *ptr, const char *file, int line);
-extern CD3DCoreGrabView PCDeviceBackend;
+extern "C" CD3DCoreGrabView PCDeviceBackend;
 extern i32 g_unk009207e0;
 
 void NudxFw_GrabThumbnailScreenshotAsBMP(int width, int height) {
@@ -157,7 +157,7 @@ class CD3DCore {
     IDirect3DSurface9 *depth_surface_740; // 0x740
 };
 
-extern CNuConsole PCNativeWarningDebugState;
+extern "C" CNuConsole PCNativeWarningDebugState;
 
 struct NUVEC4 {
     f32 x, y, z, w;
@@ -536,7 +536,7 @@ struct PCSettingsView3 {
     void FUN_0051ca30();
 };
 
-extern PCSettingsView3 PcWindowOptions;
+extern "C" PCSettingsView3 PcWindowOptions;
 extern i32 g_unk00ae05a8;
 
 void CD3DCore::ApplyAspectMode(i32 mode) {
@@ -1210,7 +1210,7 @@ struct Unk_VtObj2;
 void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 struct Unk_VtObj;
 
-i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
+extern "C" i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
 
 void CD3DCore::FUN_00523860(f32 *mtx, f32 fov, f32 width, f32 depth, f32 farDepth, char flag) {
     f32 *lock;
@@ -1810,10 +1810,10 @@ struct Unk_lb1x0052e4d0_s {
     Unk_lb1x0052e4d0_s(f32 x_, f32 y_, f32 z_, f32 w_);
 };
 
-void PCNativeErrorHook(char *unused) {
+extern "C" void PCNativeErrorHook(char *unused) {
 }
 
-void NuFileClose(int file);
+extern "C" void NuFileClose(int file);
 
 void CNuConsole::CloseOutputUnk005265f0() {
     if (active) {

@@ -29,15 +29,15 @@ extern "C" {
     extern u8 PcMouseAxisModes[8];
 }
 
-extern void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 player_index);
+extern "C" void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 player_index);
 
-void GameCam_Judder(GAMECAMERA *camera, f32 amount, i32 axis, NUVEC *position);
+extern "C" void GameCam_Judder(GAMECAMERA *camera, f32 amount, i32 axis, NUVEC *position);
 
-extern GAMECAMERA *GameCam;
+extern "C" GAMECAMERA *GameCam;
 
-i32 qrand(void);
+extern "C" i32 qrand(void);
 
-void TorpedoHitTarget(BOLT *bolt);
+extern "C" void TorpedoHitTarget(BOLT *bolt);
 
 void Torpedo_EndBolt(BOLT *bolt) {
     f32 judder;

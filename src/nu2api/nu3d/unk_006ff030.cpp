@@ -51,7 +51,7 @@ i32 Unk_006bc9f0();
 
 void Unk_006bcb00();
 
-f32 NuPow(f32 x, f32 y);
+extern "C" f32 NuPow(f32 x, f32 y);
 
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
 extern void *g_nutex_029ddcc8;
@@ -60,7 +60,7 @@ extern f32 g_unk00973760;
 extern UnkGraphicsRenderTexture *g_unk009cc3bc;
 extern UnkGraphicsRenderTexture *g_unk009cc3c8;
 extern UnkGraphicsRenderTexture *g_unk009cc3f8;
-extern i32 PCDeviceSamplerInvalidation[][2];
+extern "C" i32 PCDeviceSamplerInvalidation[][2];
 extern i32 g_unk029ddd10;
 extern nushaderprogram_s *g_unk029f3a88;
 

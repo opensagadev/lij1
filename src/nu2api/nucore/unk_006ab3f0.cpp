@@ -922,7 +922,7 @@ extern "C" i32 NuQTCreate(i32 entry_capacity, i32 data_capacity, i32 element_siz
     return 0;
 }
 
-i64 PCThreadMilliseconds(void);
+extern "C" i64 PCThreadMilliseconds(void);
 
 u32 NuTimeStartMilliseconds = 0;
 

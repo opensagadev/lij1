@@ -73,11 +73,11 @@ struct GIZDIGSYS_s {
     void *p18;      // 0x18
 };
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
-char *NuSpecialGetName(nuhspecial_s *sp);
+extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
 
-i32 GetSfxId(char *name);
+extern "C" i32 GetSfxId(char *name);
 extern i32 GizDigSFX_load_version;
 extern GIZDIG_s *GizDigSFX_dig;
 
@@ -108,27 +108,27 @@ typedef struct GIZDIGPROGRESS_s {
     u32 a40[4];     // 0x40, flags bit 15
 } GIZDIGPROGRESS;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
-void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
+extern "C" void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 
-void GameAnimSet_SetVisibility(GAMEANIMSET_s *parts, i32 visible);
+extern "C" void GameAnimSet_SetVisibility(GAMEANIMSET_s *parts, i32 visible);
 
-i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *parts);
+extern "C" i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *parts);
 
 void GameAnimSet_EvaluateState(GAMEANIMSET_s *parts);
 struct GAMEANIMOBJPOOL_s;
 union variptr_u;
 
-GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
+extern "C" GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
 
-GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *anim_sys);
+extern "C" GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *anim_sys);
 
-i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
+extern "C" i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
 
 extern "C" i32 EdFileReadInt(void);
 
@@ -142,9 +142,10 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-void GizmoFileReadGameAnimSet(GAMEANIMSET_s *set, void *world, void (*fn)(GAMEANIMOBJ_s *, u8), u8 version, char *type_name, char *name);
+extern "C" void GizmoFileReadGameAnimSet(GAMEANIMSET_s *set, void *world, void (*fn)(GAMEANIMOBJ_s *, u8), u8 version, char *type_name,
+                                         char *name);
 
-i32 GizmoBlowupGetNameTableId(char *name);
+extern "C" i32 GizmoBlowupGetNameTableId(char *name);
 
 i32 GizmoFileReadName(char *name);
 
@@ -347,7 +348,7 @@ nuvec_s *GizmoDig_GetPos(GIZMO *gizmo) {
     return NULL;
 }
 
-void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *m, i32 flag);
+extern "C" void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *m, i32 flag);
 
 void FUN_004815b0(u8 *obj) {
     struct {
@@ -880,15 +881,15 @@ struct Unklb1x0063d1f0Target {
     i32 index;           // 0x0c
 };
 struct AREADATA_s;
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 extern nuvec_s g_unk00910a00;
 
 struct APIDEBRISSYS_s;
 
-i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+extern "C" i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 struct partdebrissys_s;
 

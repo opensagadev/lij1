@@ -10,7 +10,7 @@ struct PLAYERITEMTYPE_s;
 struct WORLDINFO_s;
 struct Unklb1x_639_100Obj;
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 struct MkdCam;
 struct WORLDINFO_s;
 struct Unk_WorldInfo5220Entry;
@@ -218,11 +218,11 @@ void ResetCoinPacket(COINPACKET_s *packet) {
 }
 
 #include "lb1/legogame/leveldata_unk.h"
-extern i32 SuperStory;
+extern "C" i32 SuperStory;
 
-extern i32 DoubleScore;
+extern "C" i32 DoubleScore;
 
-f32 SeekLinearF(f32, f32, f32);
+extern "C" f32 SeekLinearF(f32, f32, f32);
 
 typedef struct player_coin_packet_s { // size 0x10
     u32 coins;                        // 0x0
@@ -274,7 +274,7 @@ void UpdateCoinPacket(PLAYER_COIN_PACKET *packet, i32 active, i32 player_index) 
     }
 }
 
-i32 CoinsGoToMainTotal() {
+extern "C" i32 CoinsGoToMainTotal() {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
     if (world->area != 0 && (world->area->flags & 0x40) != 0) {
         return 1;

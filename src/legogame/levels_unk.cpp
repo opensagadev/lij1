@@ -185,13 +185,13 @@ struct SCMTL_s {
     u16 tid_b8; // 0xb8
 };
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
-i32 NuFParGetLine(NUFPAR *parser);
+extern "C" i32 NuFParGetLine(NUFPAR *parser);
 
-i32 NuFParInterpretWord(NUFPAR *parser);
+extern "C" i32 NuFParInterpretWord(NUFPAR *parser);
 
-void NuFParDestroy(NUFPAR *parser);
+extern "C" void NuFParDestroy(NUFPAR *parser);
 
 struct __declspec(align(16)) Unklb1x_517_d90Vec {
     f32 x, y, z, w;
@@ -209,11 +209,11 @@ typedef struct nufpcomjmp_s {
     void (*fn)(NUFPAR *parser);
 } nufpcomjmp_s;
 
-NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
+extern "C" NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
 
-i32 NuFParPushCom2(nufpar_s *parser, void *a, void *b);
+extern "C" i32 NuFParPushCom2(nufpar_s *parser, void *a, void *b);
 
-extern LEVELDATA *levelconfig_ldata;
+extern "C" LEVELDATA *levelconfig_ldata;
 extern nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[];
 
 typedef void (*LEVELFIXUPFN)(void);
@@ -234,7 +234,7 @@ void LevelConfig_BeforeLoad(LEVELDATA *level, char *buffer, nufpcomjmp_s *keywor
     NuFParDestroy(parser);
 }
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
 // from lb1 legogame/levels_unk.cpp
 static void LC_AL_SetFlags(NUFPAR *parser, u32 flag) {
@@ -260,7 +260,7 @@ void LC_AL_conveyor(NUFPAR *fp) {
 }
 struct Unklb1x_60f_100Mission;
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
 void LC_BL_mipmapmode(NUFPAR *parser) {
     levelconfig_ldata->mipmapmode = NuFParGetInt(parser);
@@ -483,7 +483,7 @@ void LC_AL_flat_terrain(NUFPAR *parser) {
     }
 }
 
-i32 GetSfxId(char *name);
+extern "C" i32 GetSfxId(char *name);
 
 void LC_AL_farclip_hack(NUFPAR *parser) {
     f32 v = NuFParGetFloat(parser);

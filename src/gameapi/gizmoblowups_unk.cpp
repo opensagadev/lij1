@@ -72,16 +72,16 @@ UNK005d2350 *Unk005d2350(i32 id);
 
 void Blowup_Reset(GIZMOBLOWUP_s *blowup);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
 extern i32 g_unk0093994c; // default explosion debris type, -1 = none
 struct APIDEBRISSYS_s;
 struct nuvec_s;
 
-i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+extern "C" i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 extern f32 g_unklb1x009ca98c;
 
-f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
+extern "C" f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
 
 f32 GizmoBlowup_SetAutoSetReflectY(GIZMOBLOWUP_s *blowup, nuvec_s *position) {
     if (blowup == NULL) {
@@ -116,14 +116,14 @@ void Blowup_ResetAtMtx(GIZMOBLOWUP_s *blowup, numtx_s *mtx) {
     }
 }
 
-extern nuvec_s v000;
+extern "C" nuvec_s v000;
 
-f32 SeekLinearF(f32 current, f32 target, f32 step);
+extern "C" f32 SeekLinearF(f32 current, f32 target, f32 step);
 
 #define CABLE_P4(p) (*(u8 **)((u8 *)(p)->cable157c + 4))
 #define CABLE_FLAGS(c) ((*(u8 **)(*(u8 **)((c) + 0x54) + 0x24))[0x144])
 
-void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
+extern "C" void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
 
 void PlayAnim(NUINSTANIM_UNK *animation, f32 *playback, f32 speed, i32 backwards) {
     animation->playing = 1;
@@ -158,12 +158,12 @@ void GizBlowup_DeleteSingleTerrain(GIZMOBLOWUP_s *blowup) {
     }
 }
 
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 extern nuvec_s g_unk009334c8;
 
 // the third angle goes through NuMtxPreRotateY here and in the decal/shadow
 // matrices (0x686180 in all three)
-void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup) {
+extern "C" void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup) {
     if (blowup == NULL || blowup->type == NULL || !NuSpecialExistsFn(&blowup->type->animated_special)) {
         return;
     }

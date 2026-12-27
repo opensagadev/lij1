@@ -6,15 +6,15 @@ extern i32 DefinedLocatorCount;
 
 #include "lb1/nu2api/nufile/nufpar.h"
 
-NUFPAR *NuFParOpen(int file_handle);
+extern "C" NUFPAR *NuFParOpen(int file_handle);
 
-i32 NuFParGetLine(NUFPAR *parser);
+extern "C" i32 NuFParGetLine(NUFPAR *parser);
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
-void NuFParClose(NUFPAR *parser);
+extern "C" void NuFParClose(NUFPAR *parser);
 
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 void FUN_00601bf0(char *path, void *buf, void *buf_end) {
     i32 count = 0;
@@ -66,13 +66,13 @@ i16 DefinedLocators_FindIX(char *name) {
     return -1;
 }
 
-NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+extern "C" NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
 
-void NuFParDestroy(NUFPAR *parser);
+extern "C" void NuFParDestroy(NUFPAR *parser);
 
-i32 Text_StripComments(char *text, char *destination, i32 separators);
+extern "C" i32 Text_StripComments(char *text, char *destination, i32 separators);
 
-i32 CharIDFromName(char *name);
+extern "C" i32 CharIDFromName(char *name);
 
 char *DefinedLocator_GetName(i16 i) {
     if (DefinedLocatorNames && i >= 0 && i < DefinedLocatorCount) {

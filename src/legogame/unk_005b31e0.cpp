@@ -17,7 +17,7 @@ struct BOLT_s;
 #include <stdlib.h>
 struct GAMECAMERA_s;
 
-extern GameObject_s *Player[8];
+extern "C" GameObject_s *Player[8];
 struct GAMEMESSAGE_s;
 // UpdateGameObjects: the game object and character config as this function
 // reads them.

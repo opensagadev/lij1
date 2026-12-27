@@ -57,7 +57,7 @@ void Arcade_ResetPanel() {
     Arcade_NeedTwoPlayers_Scale = 1.0f;
 }
 
-extern char **TTab;
+extern "C" char **TTab;
 extern i16 *g_unk00ad1d54;
 
 // alpha as i32 here: with u32 VC8 folds the cast into a float-to-unsigned.

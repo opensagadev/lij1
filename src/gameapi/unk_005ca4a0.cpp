@@ -68,30 +68,30 @@ typedef struct LEDGEPROGRESS_s {
 
 extern LEDGETYPE LedgeTypes[8];
 extern i32 g_unklb1x0096048c;
-extern GameObject_s *Player[8];
+extern "C" GameObject_s *Player[8];
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
-int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-i32 RotDiff(u16 current, u16 target);
+extern "C" i32 RotDiff(u16 current, u16 target);
 
 struct Unk_GameObject1144 {
     u8 pad0[0x14];
     u8 flags14; // 0x14
 };
 
-extern nuvec_s v001;
+extern "C" nuvec_s v001;
 extern nugscn_s *area_scene;
-extern nugscn_s *things_scene;
+extern "C" nugscn_s *things_scene;
 static char *Ledge_OutputNames[2] = {"CanUse", "Occupied"};
 
 extern "C" i32 EdFileReadInt(void);
@@ -644,7 +644,7 @@ struct Unklb1x_5e1_490Obj {
 
 #undef OB
 
-extern Unk5e0970Cam *GameCam;
+extern "C" Unk5e0970Cam *GameCam;
 
 extern f32 g_unk00934e50;
 
@@ -816,7 +816,7 @@ void Unk_InlineUser_005cc8b0(BOLT *bolt, NUVEC *points) {
 
 struct BoltTypeKw_s;
 struct BoltObj_s;
-void FindAnglesXY(NUVEC *, u16 *, u16 *);
+extern "C" void FindAnglesXY(NUVEC *, u16 *, u16 *);
 
 // from lb1 gameapi/bolts_unk.cpp
 static void Bolt_OrientationPrivate(BOLT *bolt) {

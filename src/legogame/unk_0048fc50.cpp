@@ -45,7 +45,7 @@ typedef struct GIZPANELSYS_s {
     GIZPANEL *panels; // 0x04
 } GIZPANELSYS;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 extern "C" i32 EdFileReadInt(void);
 
@@ -59,67 +59,9 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-i32 GizPanel_Load(void *world_pointer, void *unused) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;
-    GIZPANELSYS *system;
-    i32 version;
-    i32 index;
-    i32 length;
-    u8 value;
-    if (world == NULL || world->gizpanel_sys == NULL) {
-        return 0;
-    }
-    system = world->gizpanel_sys;
-    if (world->gizpanel_sys->count == 0) {
-        version = EdFileReadInt();
-        system->count = EdFileReadInt();
-        for (index = 0; index < system->count; ++index) {
-            length = EdFileReadInt();
-            EdFileRead(system->panels[index].name, length);
-            EdFileReadNuVec(&system->panels[index].position);
-            system->panels[index].y_rotation = EdFileReadUnsignedShort();
-            value = (u8)EdFileReadChar();
-            system->panels[index].model_variant = value;
-            if (version >= 3) {
-                value = (u8)EdFileReadChar();
-                system->panels[index].hide_base = value & 1;
-            }
-            if (version >= 4) {
-                EdFileReadNuVec(&system->panels[index].target_offset);
-                system->panels[index].target_scale = EdFileReadFloat();
-            } else {
-                system->panels[index].target_offset.y = 0.0f;
-                system->panels[index].target_offset.x = 0.0f;
-                system->panels[index].target_offset.z = -0.4f;
-                system->panels[index].target_scale = 1.0f;
-            }
-            if (version >= 5) {
-                value = (u8)EdFileReadChar();
-                system->panels[index].hide_target = value & 1;
-            }
-            if (version >= 6) {
-                value = (u8)EdFileReadChar();
-                system->panels[index].baddie = value & 1;
-                value = (u8)EdFileReadChar();
-                system->panels[index].alt_model = value & 1;
-            }
-            if (version >= 7) {
-                value = (u8)EdFileReadChar();
-                system->panels[index].no_shadow_reset = value & 1;
-            }
-            if (version >= 8) {
-                value = (u8)EdFileReadChar();
-                system->panels[index].legacy = value != 0;
-            } else {
-                system->panels[index].legacy = 0;
-            }
-        }
-        return 1;
-    }
-    return 0;
-}
+extern "C" i32 GizPanel_Load(void *world_pointer, void *unused);
 
-void GizPanel_SetVisibility(GIZMO *gizmo, i32 visible);
+extern "C" void GizPanel_SetVisibility(GIZMO *gizmo, i32 visible);
 
 extern char *g_unklb1x0093e74c;
 
@@ -141,15 +83,15 @@ char *GizPanel_GetGizmoName(GIZMO *gizmo);
 
 #define PANEL_IN_USE 0x1 /* a character works the panel */
 
-i32 GizPanel_GetOutput(GIZMO *gizmo, i32 a, i32 b);
+extern "C" i32 GizPanel_GetOutput(GIZMO *gizmo, i32 a, i32 b);
 
-char *GizPanel_GetOutputName(GIZMO *gizmo, i32 output_index);
+extern "C" char *GizPanel_GetOutputName(GIZMO *gizmo, i32 output_index);
 
 i32 GizPanel_GetNumOutputs(GIZMO *gizmo);
 
-void *GizPanels_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end);
+extern "C" void *GizPanels_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end);
 
-void GizPanels_ClearProgress(void *world, void *progress_ptr);
+extern "C" void GizPanels_ClearProgress(void *world, void *progress_ptr);
 
 void GizPanel_Update(void *world, void *unused, f32 dt);
 
@@ -158,39 +100,11 @@ void GizPanels_Draw(void *world, void *unused, f32 dt);
 void *GizPanels_ReserveBufferSpace(void *world);
 i32 panel_gizmotype_id = -1;
 
-void GizPanels_StoreProgress(void *world_ptr, void *unused, void *data) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    u32 *progress = (u32 *)data;
-    if (progress == NULL) {
-        return;
-    }
-    progress[0] = 0;
-    memset(&progress[1], 0xff, 8);
-    if (world == NULL || world->gizpanel_sys == NULL || world->gizpanel_sys->panels == NULL) {
-        return;
-    }
-    for (i32 i = 0; i < world->gizpanel_sys->count; i++) {
-        if (i >= 32) {
-            break;
-        }
-        GIZPANEL *panel = &world->gizpanel_sys->panels[i];
-        i32 word = i / 32;
-        u32 bit = 1 << (i % 32);
-        if (panel->output) {
-            progress[word] |= bit;
-        }
-        if (!panel->b62_2) {
-            progress[word + 2] &= ~bit;
-        }
-        if (!panel->b62_3) {
-            progress[word + 1] &= ~bit;
-        }
-    }
-}
+extern "C" void GizPanels_StoreProgress(void *world_ptr, void *unused, void *data);
 
 extern char *g_unklb1x0093e748;
 
-void AddLevelSfxFromName(char *sfx_name, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx_count);
+extern "C" void AddLevelSfxFromName(char *sfx_name, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx_count);
 
 void GizPanels_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -205,34 +119,11 @@ void GizPanels_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids, i32 *sfx
     }
 }
 
-void GizPanel_Reset(GIZPANEL_s *panel);
+extern "C" void GizPanel_Reset(GIZPANEL_s *panel);
 
-void GizPanel_Reset(GIZPANEL_s *o_);
+extern "C" void GizPanel_Reset(GIZPANEL_s *o_);
 
-void GizPanels_Reset(void *world_ptr, void *unused, void *data) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    u32 *progress = (u32 *)data;
-    if (world == NULL) {
-        return;
-    }
-    GIZPANELSYS *sys = world->gizpanel_sys;
-    if (sys == NULL || sys->panels == NULL) {
-        return;
-    }
-    for (i32 i = 0; i < sys->count; i++) {
-        GIZPANEL *panel = &sys->panels[i];
-        GizPanel_Reset(panel);
-        if (progress != NULL && i < 32) {
-            i32 word = i / 32;
-            u32 bit = 1 << (i % 32);
-            if (progress[word] & bit) {
-                panel->output = 1;
-            }
-            panel->b62_2 = (progress[word + 2] & bit) != 0;
-            panel->b62_3 = (progress[word + 1] & bit) != 0;
-        }
-    }
-}
+extern "C" void GizPanels_Reset(void *world_ptr, void *unused, void *data);
 
 void GizPanel_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL && gizmo->object != NULL) {

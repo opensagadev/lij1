@@ -106,24 +106,6 @@ static void NuVec4SseNormalise(NuVec4Sse *out, NuVec4Sse *src) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right) {
-    f32 y;
-    f32 z;
-
-    y = (left->z * right->x) - (left->x * right->z);
-    z = left->x * right->y - left->y * right->x;
-    out->x = left->y * right->z - left->z * right->y;
-    out->y = y;
-    out->z = z;
-}
-
-float NuVecDot(nuvec_s *a, nuvec_s *b) {
-    return a->x * b->x + a->y * b->y + a->z * b->z;
-}
-
-float NuVecMagSqr(nuvec_s *v) {
-    return v->x * v->x + v->y * v->y + v->z * v->z;
-}
 
 #include "lb1/nu2api/numath/nuvec4.h"
 

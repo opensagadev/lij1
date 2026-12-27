@@ -1,7 +1,7 @@
 // nu2api/nu3d/nuscratch_android_unk.cpp: ported from lb1 (tools/mapping/port.py).
 #include "lb1/nu2api/nu3d/nu3d_types.h"
 #include <stddef.h>
-u8 PS2_SCRATCH_BASE[0x8000];
+u8 PS2_SCRATCH_BASE[0x4000];
 static u8 *ps2_scratch_free = PS2_SCRATCH_BASE;
 
 struct BGPROC_HANDLER {
@@ -115,7 +115,7 @@ extern "C" void NuScratchRelease(void) {
 
 // TCS layout, from saga-pc gameapi/edtools/edui.h
 
-i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);
+extern "C" i32 GamePadReadBackend(struct FRAME_PAD *pad, i32 ignored);
 
 void Unk_00520eb0(void) {
 }

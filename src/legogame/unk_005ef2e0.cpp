@@ -107,7 +107,7 @@ typedef struct PUSHBLOCKPROGRESS_s {
     nuvec_s pos[3][16]; // 0x1c, block then its parts
 } PUSHBLOCKPROGRESS;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 void PushBlock_ActivateUnk005eba40(WORLDINFO_s *world, PUSHBLOCK *block, i32 index);
 
@@ -126,9 +126,9 @@ extern "C" i32 FindPlatInst(i32 instance);
 
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
-numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
+extern "C" numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 
 void PushBlock_ActivateUnk005eba40(WORLDINFO_s *world, PUSHBLOCK *block, i32 index);
 
@@ -144,82 +144,7 @@ static __inline f32 PushblocksFabs(f32 value) {
 
 extern f32 g_unklb1x00aca790;
 
-PUSHBLOCK *BlockInBlock(void *world_ptr, void *block_ptr, i32 excluded, PUSHBLOCK **support) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    PUSHBLOCK *block = (PUSHBLOCK *)block_ptr;
-    nuvec_s *position = block->position;
-    i32 i;
-    if (support != NULL) {
-        *support = NULL;
-    }
-    for (i = 0; i < world->pushblock_count; ++i) {
-        PUSHBLOCK *other;
-        i32 overlap_x;
-        i32 overlap_y;
-        i32 overlap_z;
-        if (i == excluded) {
-            continue;
-        }
-        other = &world->pushblocks[i];
-        if ((other->flags & 0x2000000u) != 0) {
-            continue;
-        }
-        if (NuSpecialGetVisibilityFn(&other->special) == 0) {
-            continue;
-        }
-        nuvec_s *other_position = other->position;
-        nuvec_s offset = *position;
-        offset.x -= other_position->x;
-        offset.y -= other_position->y;
-        offset.z -= other_position->z;
-        nuvec_s minimum = other->bounds.min;
-        nuvec_s maximum = other->bounds.max;
-        minimum.x -= block->bounds.max.x;
-        minimum.y -= block->bounds.max.y;
-        minimum.z -= block->bounds.max.z;
-        maximum.x -= block->bounds.min.x;
-        maximum.y -= block->bounds.min.y;
-        maximum.z -= block->bounds.min.z;
-        if (g_unklb1x00aca790 > 0.0f) {
-            minimum.x += g_unklb1x00aca790;
-            minimum.y += g_unklb1x00aca790;
-            minimum.z += g_unklb1x00aca790;
-            maximum.x -= g_unklb1x00aca790;
-            maximum.y -= g_unklb1x00aca790;
-            maximum.z -= g_unklb1x00aca790;
-        }
-        overlap_x = offset.x > minimum.x + PushBlockGapEpsilon && offset.x < maximum.x - PushBlockGapEpsilon;
-        overlap_y = offset.y > minimum.y && offset.y < maximum.y;
-        overlap_z = offset.z > minimum.z + PushBlockGapEpsilon && offset.z < maximum.z - PushBlockGapEpsilon;
-        if (support != NULL && overlap_x && overlap_z) {
-            f32 gap = offset.y - maximum.y;
-            if (gap > 0.0f) {
-                if (*support != NULL) {
-                    PUSHBLOCK *previous = *support;
-                    f32 previous_gap;
-                    offset = *position;
-                    offset.y -= previous->position->y;
-                    maximum = previous->bounds.max;
-                    maximum.y -= block->bounds.min.y;
-                    if (g_unklb1x00aca790 > 0.0f) {
-                        maximum.y -= g_unklb1x00aca790;
-                    }
-                    previous_gap = offset.y - maximum.y;
-                    if (previous_gap > gap) {
-                        other->supporting_block = previous;
-                        *support = other;
-                    }
-                } else {
-                    *support = other;
-                }
-            }
-        }
-        if (overlap_x && overlap_y && overlap_z) {
-            return other;
-        }
-    }
-    return NULL;
-}
+extern "C" PUSHBLOCK *BlockInBlock(void *world_ptr, void *block_ptr, i32 excluded, PUSHBLOCK **support);
 
 void *PushBlocks_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -281,7 +206,7 @@ void *PushBlocks_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end);
 
 void Push_ClearProgress(void *world, void *progress_ptr);
 
-extern nuvec_s v000;
+extern "C" nuvec_s v000;
 
 void Push_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -339,7 +264,7 @@ extern "C" f32 EdFileReadFloat(void);
 
 extern "C" void EdFileRead(void *buf, i32 len);
 
-char *NuSpecialGetName(nuhspecial_s *sp);
+extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
 
 i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name, i32 flags, GIZMOSYS_s *gizmo_sys, char *prefix, char *suffix);
 
@@ -476,42 +401,7 @@ struct PushBlockPickView {
     i16 platinst;
 };
 
-i32 Pushblocks_BoltHitPlat(void *world_ptr, void *blocks_ptr, PushBlockPickView *ctx) {
-    char *world = (char *)world_ptr;
-    char *blk = (char *)blocks_ptr;
-    if (blk != NULL) {
-        for (i32 i = 0; i < *(i32 *)(world + 0x47d4); i++, blk += 0xf4) {
-            u32 fl = *(u32 *)(blk + 0xe4);
-            if ((fl & 0x40000) && (fl & 0x1000000) && !(fl & 0x2000000)) {
-                i32 pi = FindPlatInst(NuSpecialGetInstanceix((nuhspecial_s *)(blk + 0x24)));
-                if (pi != -1 && pi == ctx->platinst) {
-                    if (ctx->p4 != NULL) {
-                        nuvec_s v;
-                        NuVecSub(&v, (nuvec_s *)(ctx->p4 + 0x80), *(nuvec_s **)(blk + 0x58));
-                        if (v.x == v.z) {
-                            if (v.x < 0.0f) {
-                                v.x = -(qrand() * (f64)1.52590219e-05f);
-                                v.z = -(qrand() * (f64)1.52590219e-05f);
-                            } else {
-                                v.x = qrand() * (f64)1.52590219e-05f;
-                                v.z = qrand() * (f64)1.52590219e-05f;
-                            }
-                        }
-                        if (PushblocksFabs(v.x) > PushblocksFabs(v.z)) {
-                            v.z = 0.0f;
-                        } else {
-                            v.x = 0.0f;
-                        }
-                        NuVecNorm(&v, &v);
-                        KnockPushBlock((PushBlockDirView *)blk, &v);
-                    }
-                    return 1;
-                }
-            }
-        }
-    }
-    return 0;
-}
+i32 Pushblocks_BoltHitPlat(void *world_ptr, void *blocks_ptr, PushBlockPickView *ctx);
 
 ADDGIZMOTYPE *PushBlocks_RegisterGizmo(i32 type_id) {
     static char *name = "PushBlocks";

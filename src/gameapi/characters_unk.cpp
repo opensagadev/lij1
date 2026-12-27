@@ -173,9 +173,9 @@ struct HOSEMTL_s {
 extern HOSEMTL_s *g_hoseMtl;
 extern HOSEMTL_s *g_hoseMtlTextured;
 
-void NuMtlUpdate(numtl_s *mtl);
+extern "C" void NuMtlUpdate(numtl_s *mtl);
 
-numtl_s *NuMtlCreate(i32 count);
+extern "C" numtl_s *NuMtlCreate(i32 count);
 
 // same as the Mac's initHose
 void initHose() {

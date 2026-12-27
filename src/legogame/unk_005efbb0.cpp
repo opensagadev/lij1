@@ -566,11 +566,11 @@ typedef struct MENU_s {
     f32 draw_x; // 0x94
 } MENU;
 
-extern i32 Paused;
+extern "C" i32 Paused;
 extern i32 PauseMenus_Align;
-extern f32 PauseMenus_X;
-extern i32 dme_align;
-extern u8 MenuA;
+extern "C" f32 PauseMenus_X;
+extern "C" i32 dme_align;
+extern "C" u8 MenuA;
 
 void DrawMenuEntryEx(MENU *menu, char *text, i32 alpha);
 
@@ -815,7 +815,7 @@ extern i32 GameMenuLevel;
 extern Unk00ad793c g_unk00ad793c[];
 extern Unk0096f9c0 MenuInfo[];
 
-i32 GetMenuID() {
+extern "C" i32 GetMenuID() {
     i16 menu = g_unk00ad793c[GameMenuLevel].menu;
     if (menu == -1) {
         return -1;
@@ -823,7 +823,7 @@ i32 GetMenuID() {
     return MenuInfo[menu].id;
 }
 
-i32 GetParentMenuID() {
+extern "C" i32 GetParentMenuID() {
     i32 i = GameMenuLevel;
     if (i <= 1) {
         return -1;

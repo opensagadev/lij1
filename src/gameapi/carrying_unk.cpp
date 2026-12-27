@@ -60,14 +60,14 @@ struct MiniKitCharData_s {
     u8 pad10[0x48 - 0x10];
 };
 
-extern MiniKitCharData_s *CDataList;
+extern "C" MiniKitCharData_s *CDataList;
 extern char *minikit_direction_names[6];
 
-int sprintf(char *buf, const char *fmt, ...);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
+extern "C" i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 
-numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
+extern "C" numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 extern MINIKIT **Char_MiniKit;
 
 static void NuVec4Set_61e010(f32 *v, f32 x, f32 y, f32 z, f32 w) {
@@ -127,9 +127,9 @@ struct Unk00ad1c60 {
     nuvec_s v14;
 };
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
+extern "C" WORLDINFO_s *WORLD;
 
-int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 #define OF(o, T, off) (*(T *)((char *)(o) + (off)))
 
@@ -137,7 +137,7 @@ struct Unk619dc0Mtx {
     u32 w[16];
 };
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 #define HAS_ANIM(object, action) (((void **)(object)->p50->p0c)[action] != 0)
 
@@ -210,9 +210,9 @@ extern "C" void NuRndrEndReflectionRender(void);
 
 extern "C" void NuRndrStartReflectionRender(i32 value);
 
-i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane, numtx_s *result);
+extern "C" i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane, numtx_s *result);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // from saga-pc legoapi/minikits.cpp
 void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis, f32 reflection_plane, f32 reflection_height) {

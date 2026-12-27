@@ -126,15 +126,15 @@ i32 StateAnimEvaluate(void *animation, u8 *index, u8 *out, f32 frame);
 
 extern "C" void NuSpecialSetVisibility(void *special, int visible);
 
-int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+extern "C" int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 void NuGCutRigidCalcMtx(CutRigid_s *rigid, f32 frame, numtx_s *matrix);
 
-void NuSpecialSetDrawMtx(nuhspecial_s *special, numtx_s *matrix);
+extern "C" void NuSpecialSetDrawMtx(nuhspecial_s *special, numtx_s *matrix);
 
-int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
+extern "C" i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 extern void (*g_unk00ad8504)(CutRigid_s *rigid, nuhspecial_s *special, numtx_s *matrix);
 extern void (*g_unk00ad8500)(CutRigid_s *rigid, numtx_s *matrix);
 
@@ -705,7 +705,7 @@ struct HoldInst {
     void Hold();
 };
 
-numtx_s *NuCameraGetMtx(void);
+extern "C" numtx_s *NuCameraGetMtx(void);
 
 void instNuGCutSceneStart(instnugcutscene_s *instance);
 

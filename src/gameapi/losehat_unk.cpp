@@ -3,7 +3,7 @@
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/nu2api/numath/nurand.h"
 
-i32 NuAngSub(i32 a, i32 b);
+extern "C" i32 NuAngSub(i32 a, i32 b);
 
 void PartRandomizeSeedsUnk(char *p);
 

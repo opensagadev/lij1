@@ -84,56 +84,7 @@ static i32 NuSysDirClose(i32 dir) {
     return 0;
 }
 
-inline i32 NuSysDirRead(i32 dir, NUSYSDIRENTRY_s *entry) {
-    FILETIME local;
-    SYSTEMTIME st;
-    WIN32_FIND_DATAA *data = &nusysdir_finddata[dir];
-    u32 mode = 0x100;
-    if (data->dwFileAttributes & FILE_ATTRIBUTE_READONLY) {
-        mode = 0x180;
-    }
-    if (data->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
-        mode += 0x2000;
-    }
-    entry->mode = mode;
-    entry->size = nusysdir_finddata[dir].nFileSizeLow;
-    entry->u24 = 0;
-    strcpy(entry->name, nusysdir_finddata[dir].cFileName);
-    FileTimeToLocalFileTime(&nusysdir_finddata[dir].ftCreationTime, &local);
-    FileTimeToSystemTime(&local, &st);
-    entry->created.second = (u8)st.wSecond;
-    entry->created.minute = (u8)st.wMinute;
-    entry->created.hour = (u8)st.wHour;
-    entry->created.day = (u8)st.wDay;
-    entry->created.month = (u8)st.wMonth;
-    entry->created.year = (u8)st.wYear;
-    entry->created.zero = 0;
-    FileTimeToLocalFileTime(&nusysdir_finddata[dir].ftLastWriteTime, &local);
-    FileTimeToSystemTime(&local, &st);
-    entry->written.second = (u8)st.wSecond;
-    entry->written.minute = (u8)st.wMinute;
-    entry->written.hour = (u8)st.wHour;
-    entry->written.day = (u8)st.wDay;
-    entry->written.month = (u8)st.wMonth;
-    entry->written.year = (u8)st.wYear;
-    entry->written.zero = 0;
-    FileTimeToLocalFileTime(&nusysdir_finddata[dir].ftLastAccessTime, &local);
-    FileTimeToSystemTime(&local, &st);
-    entry->accessed.second = (u8)st.wSecond;
-    entry->accessed.minute = (u8)st.wMinute;
-    entry->accessed.hour = (u8)st.wHour;
-    entry->accessed.day = (u8)st.wDay;
-    entry->accessed.month = (u8)st.wMonth;
-    entry->accessed.year = (u8)st.wYear;
-    entry->accessed.zero = 0;
-    if (data->dwFileAttributes == 0xffffffff) {
-        return 0;
-    }
-    if (FindNextFileA(nusysdir_handles[dir], data) != 1) {
-        data->dwFileAttributes = 0xffffffff;
-    }
-    return strlen(entry->name);
-}
+i32 NuSysDirRead(i32 dir, NUSYSDIRENTRY_s *entry);
 
 // --- NuFile directory API over NuSysDir
 // ---------------------------------------

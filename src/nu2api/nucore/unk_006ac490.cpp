@@ -47,7 +47,7 @@ NUAPI nuapi;
 
 extern "C" void *NuAlloc(int size, const char *file, int line);
 
-void NuPadOpenPS(NUPAD *pad);
+extern "C" void NuPadOpenPS(NUPAD *pad);
 
 NUPAD *NuPadOpen(int port, int slot) {
     NUPAD *pad;
@@ -88,7 +88,7 @@ void NuPadUnk006acb80(int value) {
     g_nuPadUnk9707bc = value;
 }
 
-int NuPadGetPort(int i) {
+extern "C" int NuPadGetPort(int i) {
     if (g_nuPadUnkaedab0[i].valid) {
         return g_nuPadUnkaedab0[i].value;
     }
@@ -114,7 +114,7 @@ int NuVideoGetSwapMode(void) {
 void NuVideoRollingFrameRateReset(void) {
 }
 
-void NuVideoSetBrightness(float value) {
+extern "C" void NuVideoSetBrightness(float value) {
     nuapi.video_brightness = value;
     NuVideoSetBrightnessPS();
 }
@@ -399,7 +399,7 @@ struct NUDATHDR {
 // NuPadInit, NuPadSetDirectMappingState, ..., NuPadRecordStart,
 // NuPadRecordSetPlayEndButtons, NuPadRecordSetRecordEndButtons) -------------
 
-void NuPadClosePS(NUPAD *pad);
+extern "C" void NuPadClosePS(NUPAD *pad);
 
 void NuPadClose(NUPAD *pad) {
     NuPadClosePS(pad);
@@ -632,7 +632,7 @@ void NuPadProcessReadData(NUGENERICPAD *pad) {
     }
 }
 
-int NuPadRead(NUPAD *pad) {
+extern "C" int NuPadRead(NUPAD *pad) {
     int port;
 
     if (g_nuPadUnkaedab0[pad->port].value != -1 || (g_nuPadUnkb0383c && ((NUGENERICPAD *)g_nuPads)[pad->port].is_valid)) {
@@ -708,7 +708,7 @@ void Unk0051a2f0(void);
 void PcInput_EnableKeyboards(const i16 *data, i32 size);
 short PlayerLastPort[4] = {-1, -1, -1, -1};
 
-void NuPadMapPlayerToPort(int player, int port) {
+extern "C" void NuPadMapPlayerToPort(int player, int port) {
     if (port >= 0) {
         Unk0051a2f0();
         NuPadSetStatus(player, 0);
@@ -825,7 +825,7 @@ void Unk_006ad350(void) {
 
 // --- nuptrblock.cpp ---------------------------------------------------------
 
-void *NuPtrBlockFix(void *block) {
+extern "C" void *NuPtrBlockFix(void *block) {
     unsigned int buf;
     unsigned int ptr;
     void *start;

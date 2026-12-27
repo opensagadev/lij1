@@ -588,7 +588,7 @@ struct Unk6db740Obj {
 
 extern Unk6db740Obj *g_ae0660;
 extern f32 g_ae0650, g_ae0654, g_ae0658;
-extern nuvec_s PCGlobalLightingState;
+extern "C" nuvec_s PCGlobalLightingState;
 
 i32 FUN_006db550(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
 extern nuvec_s g_unk029f25cc[6];

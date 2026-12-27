@@ -51,7 +51,7 @@ void FindSlamOrigin(GAMEOBJECT *object, NUVEC *start, NUVEC *end) {
     }
 }
 
-i32 ObjLandReady(GAMEOBJECT *object) {
+extern "C" i32 ObjLandReady(GAMEOBJECT *object) {
     i32 context = object->player.character_context;
     if ((CInfo[context].flags & 0x1004) != 0 &&
         (ZipUpLandCombatRollContext == -1 || context != ZipUpLandCombatRollContext || object->player.context_phase >= 1)) {

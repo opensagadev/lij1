@@ -21,20 +21,20 @@ typedef struct climb_system_s {   // size 0x8
     u16 capacity;                 // 0x6
 } CLIMB_SYSTEM;
 
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-extern nuvec_s ShadNorm;
+extern "C" nuvec_s ShadNorm;
 
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
+extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern f32 g_unk00ac9444;
 
 extern u32 g_unk00935634;
 
-i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
 
 extern "C" i32 NewRayCastGetImpactTerrainType(void);
 
@@ -52,7 +52,7 @@ void Unk_AdjustVec_005c6550(char *obj, nuvec_s *vec) {
     NuVecSub(vec, vec, (nuvec_s *)(obj + 0x5c));
 }
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 i32 ClimbType_Allowed(void *obj, u32 type);
 

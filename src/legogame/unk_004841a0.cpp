@@ -98,7 +98,7 @@ struct GfGroup {
 
 extern GIZFORCE_s *GizForceSFX_force;
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
 #include <string.h>
 

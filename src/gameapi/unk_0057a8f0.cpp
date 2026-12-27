@@ -218,7 +218,7 @@ struct PcGlobalLightingState {
     NUVEC intensity[3];
 };
 
-extern PcGlobalLightingState PCGlobalLightingState;
+extern "C" PcGlobalLightingState PCGlobalLightingState;
 
 void NuRndrSetAmbientLightPS(NUVEC *colour);
 
@@ -380,7 +380,7 @@ void FUN_0057a060(i32 v) {
 
 extern u32 partseed;
 
-void NuPartSetSeed(u32 seed) {
+extern "C" void NuPartSetSeed(u32 seed) {
     partseed = seed;
 }
 
@@ -394,7 +394,7 @@ void FUN_0057a090(void) {
     partglobaltime = 0.0f;
 }
 
-extern PART_s *Part;
+extern "C" PART_s *Part;
 extern i32 MAXPARTS;
 extern i32 g_unk0093226c;
 
@@ -458,9 +458,9 @@ void InitParts(i32 count, PartVariPtr *buffer, PartVariPtr end) {
     g_unk00a30ce8 = 0;
 }
 
-u32 NuRandIntSeeded(u32 *seed);
+extern "C" u32 NuRandIntSeeded(u32 *seed);
 
-f32 NuRandFloatSeeded(u32 *seed);
+extern "C" f32 NuRandFloatSeeded(u32 *seed);
 
 void PartRandomizeSeedsUnk(char *p) {
     for (i32 i = 0; i < 2; i++) {
@@ -536,7 +536,7 @@ PART_s *HitParts(GameObject_s *excluded_owner, NUVEC *points, i32 point_count, f
     return NULL;
 }
 
-void KillPart(PART_s *part, i32 reason) {
+extern "C" void KillPart(PART_s *part, i32 reason) {
     if ((part->flags148 & 1) == 0) {
         return;
     }
@@ -590,7 +590,7 @@ PART_s *FindPart(nuvec_s *position, i32 player, void *owner) {
     return result;
 }
 
-i32 NuStrNICmp(const char *a, const char *b, i32 n);
+extern "C" i32 NuStrNICmp(const char *a, const char *b, i32 n);
 void *PartRTL;
 
 void SetPartRTLSet(u32 rtl_set) {
@@ -896,11 +896,11 @@ typedef struct NUGSCN_s {                                      // size 0x20c
     u32 unknown_01f8[5];                           // 0x1f8
 } NUGSCN;
 
-char *NuSpecialGetName(nuhspecial_s *sp);
+extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
-void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
+extern "C" void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
 
 i32 NuGScnNumSpecials(NUGSCN *);
 extern char PartNullInstanceName[14];
@@ -946,7 +946,7 @@ i32 LookupDebrisEffectOnLoadPage(char *name) {
     return LookupDebrisEffectPageOnly(name, edpart_load_particle_page);
 }
 
-void edpartSetParticlePage(i32 page) {
+extern "C" void edpartSetParticlePage(i32 page) {
     edpart_load_particle_page = page;
 }
 
@@ -1352,7 +1352,7 @@ i32 edpartLoadPageEx(char *path, i8 mode, struct NUGSCN_s **scenes, i32 scene_co
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/objectsall.cpp
-i32 edpartLoadPage(char *path, i8 mode, NUGSCN *scene) {
+extern "C" i32 edpartLoadPage(char *path, i8 mode, NUGSCN *scene) {
     return edpartLoadPageEx(path, mode, &scene, 1);
 }
 
@@ -1434,7 +1434,7 @@ void AddDebrisEffect(i32 *key, i32 effect, f32 x, f32 y, f32 z);
 void FUN_00573f80(i32 handle, f32 value);
 
 i32 rtlDynamicAllocTemplate(void *set, i32 user_id);
-extern f32 g_unk0093b7d0[16];
+extern "C" f32 g_unk0093b7d0[16];
 
 static __declspec(noinline) void FUN_0057c100(f32 *dst) {
     NuMtxCopyInline(dst, g_unk0093b7d0);
@@ -1446,7 +1446,7 @@ void Unk_InlineUser_0057c100(f32 *dst) {
 }
 
 // from saga-pc gameapi/objectsall.cpp
-PART_s *AddPart(AddPartParams *parameters) {
+extern "C" PART_s *AddPart(AddPartParams *parameters) {
     NUVEC forward = {0.0f, 0.0f, -1.0f};
     PartX *part;
     i32 scanned;
@@ -1656,12 +1656,12 @@ void FUN_0057c910(void) {
     }
 }
 
-i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
-extern AddPartParams Default_ADDPART;
+extern "C" i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
+extern "C" AddPartParams Default_ADDPART;
 
 void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m);
 
-void PlaySfxById(i32 sfx_id, NUVEC *position);
+extern "C" void PlaySfxById(i32 sfx_id, NUVEC *position);
 
 extern "C" void SetSfxBitOnByIndex(i32 index);
 
@@ -2060,7 +2060,7 @@ i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f
 
 i32 rtlDynamicSetPos(i32 id, NUVEC *position);
 
-void NuMtxLookAtY(NUMTX *m, NUVEC *v);
+extern "C" void NuMtxLookAtY(NUMTX *m, NUVEC *v);
 extern i16 g_unk00a31e70[4]; // PartPlatformImpactList
 extern f32 g_unk00932270;    // PartCollisionInterval
 extern f32 g_unk00932274;    // PartStopSpeedSquared

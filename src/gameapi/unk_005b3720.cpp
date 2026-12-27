@@ -100,11 +100,11 @@ struct WorldScene_s {
     u8 *rooms;     // 0x78, 0x18 bytes per room, byte 0x10 bit 2 = visible
 };
 
-extern WORLDINFO WorldInfo[]; // 0xa660 bytes in all
+extern "C" WORLDINFO WorldInfo[]; // 0xa660 bytes in all
 WORLDINFO *WORLD = &WorldInfo[0];
 
 // from saga legoapi/world/world.cpp
-WORLDINFO *WorldInfo_CurrentlyActive(void) {
+extern "C" WORLDINFO *WorldInfo_CurrentlyActive(void) {
     return WORLD;
 }
 

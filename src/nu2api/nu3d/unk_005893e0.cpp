@@ -52,7 +52,7 @@ numtl_s *NuMtlCreateEx(i32 count, u32 plane);
 Unk5934Mtl *NuMtlCreateEx3D(i32 count, u32 plane);
 struct numtl_s;
 
-void NuMtlUpdate(numtl_s *mtl);
+extern "C" void NuMtlUpdate(numtl_s *mtl);
 
 void FUN_005893e0(void) {
     g_unk00a8ea74[0].open = 0;
@@ -79,7 +79,7 @@ void FUN_005893e0(void) {
     }
 }
 
-i32 NuFileExists(char *name);
+extern "C" i32 NuFileExists(char *name);
 
 static __declspec(noinline) bool Unk_00589480(char *name) {
     return NuFileExists(name) ? true : false;
@@ -123,15 +123,15 @@ struct FmvSlot18;
 
 bool NuFmvAllocSlots(i32 unused, NuFmvStreamPCBink **stream, FmvSlot18 **slot);
 
-void NuFmvStopSound(i32 wait);
+extern "C" void NuFmvStopSound(i32 wait);
 
-char *NuStrIStr(char *text, char *substring);
+extern "C" char *NuStrIStr(char *text, char *substring);
 
-i32 NuStrCpy(char *dst, const char *src);
+extern "C" i32 NuStrCpy(char *dst, const char *src);
 
 char *NuStrRChr(char *s, char c);
 
-i32 NuStrICmp(const char *a, const char *b);
+extern "C" i32 NuStrICmp(const char *a, const char *b);
 
 extern "C" i32 NuFileExtConvert(char *dest, char *path, i32 size);
 
@@ -139,11 +139,11 @@ i32 NuVideoGetAspect(void);
 
 i32 NuVideoSetSwapMode(i32 mode);
 
-i32 NuRndrBeginScene(i32 flags);
+extern "C" i32 NuRndrBeginScene(i32 flags);
 
-void NuRndrEndScene(void);
+extern "C" void NuRndrEndScene(void);
 
-void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
+extern "C" void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 
 i32 NuRndrSwapScreen(i32 mode);
 

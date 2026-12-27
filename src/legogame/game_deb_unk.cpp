@@ -48,9 +48,9 @@ extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page) {
 
 // TCS layout, from saga-pc gameapi/edtools/edanim_internal.h
 
-nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
+extern "C" nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
-void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
+extern "C" void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
 extern NUGSCN *edanim_page_scene[8];
 
 NUVEC *edmainQueryLocVec(void);
@@ -63,10 +63,10 @@ i32 LookupDebrisEffect(char *name) {
     return LookupDebrisEffectPage(name, 0);
 }
 
-extern i32 g_unk_00a2370c;
+extern nuvec_s *g_cameraEmitterPos;
 
 void Unk_SetGlobal_005561a0(i32 v) {
-    g_unk_00a2370c = v;
+    g_cameraEmitterPos = (nuvec_s *)v;
 }
 
 f32 CameraEmitterDistance(nuvec_s *pos) {
@@ -416,9 +416,9 @@ static DebrisGlassMtl *DebrisGlassCopyMaterial = 0;
 static i32 DebrisGlassInitialized = 0;
 struct MtlFlags;
 
-void NuMtlDestroy(MtlFlags *material);
+extern "C" void NuMtlDestroy(MtlFlags *material);
 
-void NuTexDestroy(i32 tex_id);
+extern "C" void NuTexDestroy(i32 tex_id);
 extern i32 debris_rt;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -475,11 +475,11 @@ extern i32 PS2_REZ_H;
 extern f32 DebrisGlassU1;
 extern f32 DebrisGlassV1;
 
-i32 NuPower2(i32 value);
+extern "C" i32 NuPower2(i32 value);
 
 numtl_s *NuMtlCreateEx(i32 count, u32 plane);
 
-void NuMtlUpdate(numtl_s *mtl);
+extern "C" void NuMtlUpdate(numtl_s *mtl);
 
 void DebrisGlassInit(void) {
     DebrisGlassMtl *material;
@@ -513,7 +513,7 @@ void DebrisGlassInit(void) {
     DebrisGlassInitialized = 1;
 }
 
-void DebrisSetSeed(i32 v) {
+extern "C" void DebrisSetSeed(i32 v) {
     debrisseed = v;
 }
 
@@ -556,9 +556,9 @@ void Unk_SetGlobal_00556ee0(i32 v) {
 void Unk_00556ef0(void) {
 }
 
-char *NuSpecialGetName(nuhspecial_s *sp);
+extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
 
-int NuStrNICmp(const char *a, const char *b, int n);
+extern "C" int NuStrNICmp(const char *a, const char *b, int n);
 
 i32 NuGScnNumSpecials(NUGSCN *);
 

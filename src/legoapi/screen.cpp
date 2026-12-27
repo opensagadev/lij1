@@ -810,7 +810,7 @@ extern "C" void PauseStateClear() {
 
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 
-extern void *SolidMtl;
+extern "C" void *SolidMtl;
 
 void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *mtl);
 

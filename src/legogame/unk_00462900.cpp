@@ -9,7 +9,7 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stdlib.h>
 #include <string.h>
-extern i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
+extern "C" i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
 
 extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination, f32 stopping_distance, AIPATHINFO *path_info, i32 mode,
                                   f32 movement_parameter);
@@ -19,10 +19,10 @@ struct AISYS_s {
     AICREATURE_s *creatures; // 0x224
 };
 
-i32 NuRand(void *seed);
-extern GameObject_s *player;
+extern "C" i32 NuRand(void *seed);
+extern "C" GameObject_s *player;
 
-i32 NuAngAdd(i32 a, i32 b);
+extern "C" i32 NuAngAdd(i32 a, i32 b);
 
 typedef i16 (*GlobalTypeFn_lb1x0045c1d0)(i16 id);
 

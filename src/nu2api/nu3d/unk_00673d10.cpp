@@ -455,13 +455,13 @@ extern "C" struct NUDATHDR *NuDatGet(void);
 
 extern "C" void *NuDatSet(void *header);
 
-int NuFileOpen(char *path, int mode);
+extern "C" int NuFileOpen(char *path, int mode);
 
-__int64 NuFileOpenSize(int id);
+extern "C" __int64 NuFileOpenSize(int id);
 
-int NuFileRead(int file, void *buf, int size);
+extern "C" int NuFileRead(int file, void *buf, int size);
 
-void NuFileClose(int file);
+extern "C" void NuFileClose(int file);
 
 bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
 

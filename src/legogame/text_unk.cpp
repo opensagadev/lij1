@@ -3,14 +3,14 @@
 #include "lb1/legogame/game_types.h"
 #include <stdio.h>
 #include <string.h>
-extern char **TTab;
+extern "C" char **TTab;
 
-char *TextButtonString(i32 button, char *a, char *b);
+extern "C" char *TextButtonString(i32 button, char *a, char *b);
 
 void Unk_00408350(void) {
 }
 
-i32 Text_ExpandButtonString(char *input, char *output) {
+extern "C" i32 Text_ExpandButtonString(char *input, char *output) {
     if (NuStrICmp(input, "[TAG]") == 0 || NuStrICmp(input, "[TRIANGLE]") == 0 || NuStrICmp(input, "[T]") == 0) {
         NuStrCpy(output, TextButtonString(0xc, TTab[0x330], TTab[0x331]));
         return 1;
@@ -41,9 +41,9 @@ i32 Text_ExpandButtonString(char *input, char *output) {
 void TextNoOp(void) {
 }
 
-extern i32 GAMEPAD_JUMP;
-extern i32 GAMEPAD_ACTION;
-extern i32 GAMEPAD_SPECIAL;
+extern "C" i32 GAMEPAD_JUMP;
+extern "C" i32 GAMEPAD_ACTION;
+extern "C" i32 GAMEPAD_SPECIAL;
 extern i32 g_unk00933134;
 extern i32 g_unk00933178;
 extern i32 g_unk0093317c;

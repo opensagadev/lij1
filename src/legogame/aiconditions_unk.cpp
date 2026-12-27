@@ -117,7 +117,7 @@ struct AiAlertObj {
 };
 
 // The name the helpers below are recorded with; elsewhere it is WORLD.
-extern WORLDINFO_s *WORLD;
+extern "C" WORLDINFO_s *WORLD;
 
 struct AiSelectWorld {
     char pad0[0x29d0];
@@ -133,9 +133,9 @@ struct AiSelectWorld {
 };
 
 #define AI_SELECT_WORLD ((AiSelectWorld *)WORLD)
-extern GameObject_s *player;
-extern GameObject_s *player2;
-extern GameObject_s *Player[8];
+extern "C" GameObject_s *player;
+extern "C" GameObject_s *player2;
+extern "C" GameObject_s *Player[8];
 
 struct Ai445230Data {
     u32 f0;
@@ -494,7 +494,7 @@ struct GameAIWorld {
 
 #define TELEPORT_AT(type, base, off) (*(type *)((char *)(base) + (off)))
 
-i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
+extern "C" i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
 
 static GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name) {
     Unk_AIPacketObj *api;
@@ -862,7 +862,7 @@ struct GIZFORCE_s {
     u32 runtime_flags; // 0xa0
 };
 
-i32 GizForce_GameObjUsingForce(GameObject_s *object, GIZFORCE_s *force);
+extern "C" i32 GizForce_GameObjUsingForce(GameObject_s *object, GIZFORCE_s *force);
 
 f32 Condition_UsingForce(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     if (GizForce_GameObjUsingForce(packet->pd0->obj, (GIZFORCE_s *)argument) != 0) {
@@ -1172,7 +1172,7 @@ struct CDATA48_s {
     u8 pad10[0x48 - 0x10];
 };
 
-extern CDATA48_s *CDataList;
+extern "C" CDATA48_s *CDataList;
 
 i32 GizForce_Complete(GIZFORCE_s *force);
 
@@ -1344,7 +1344,7 @@ void *Batman_Condition_LocatorRangeInit(AISYS_s *sys, char *arg, AISCRIPT_s *scr
 
 extern "C" void *CurrentTerrain;
 
-i32 NuSpecialGetInstanceix(nuhspecial_s *special);
+extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 
 extern "C" i32 FindPlatInst(i32 instance);
 

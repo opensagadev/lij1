@@ -733,7 +733,7 @@ struct GameObject_s {
 
 void FUN_005f7430(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object, i32 mode);
 
-DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name);
+extern "C" DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name);
 
 struct FLOWBOX_s;
 
@@ -1011,7 +1011,7 @@ typedef struct GIZOBSTACLE_s_47ead0 {
     };
 } GIZOBSTACLE_47ead0;
 
-extern i32 obstacle_gizmotype_id;
+extern "C" i32 obstacle_gizmotype_id;
 
 void GizObstacle_StopLooping(GIZOBSTACLE_s_47ead0 *obstacle, i32 looping);
 

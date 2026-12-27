@@ -476,15 +476,15 @@ struct gameobject_s;
 struct GIZFORCEANIMDATA_s;
 struct GIZBUILDITANIMDATA_s;
 struct nuinstanim_s;
-void EdFileRead(void *buffer, i32 length);
+extern "C" void EdFileRead(void *buffer, i32 length);
 
-i32 EdFileReadInt(void);
+extern "C" i32 EdFileReadInt(void);
 
-i16 EdFileReadShort(void);
+extern "C" i16 EdFileReadShort(void);
 
-void EdFileReadNuVec(NUVEC *out);
+extern "C" void EdFileReadNuVec(NUVEC *out);
 
-char EdFileReadChar(void);
+extern "C" char EdFileReadChar(void);
 
 struct nuhspecial_s_47fe00 {                     // size 0xc
     struct NUGSCN_s *scene;                      // 0x0
@@ -565,7 +565,7 @@ struct gameanimsys_s {         // size 0x10
     GAMEANIMSET_47fe00 **sets; // 0xc
 };
 
-i32 GizmoFileReadGameAnimSet(GAMEANIMSET_47fe00 *, void *, void (*)(GAMEANIMOBJ_47fe00 *, u8), u8, char *, char *);
+extern "C" i32 GizmoFileReadGameAnimSet(GAMEANIMSET_47fe00 *, void *, void (*)(GAMEANIMOBJ_47fe00 *, u8), u8, char *, char *);
 
 struct GIZBOMBGENSYS_s {                  // size 0x14
     struct GIZBOMBGEN_s *bomb_generators; // 0x00

@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
-void NuFileClose(int);
+extern "C" void NuFileClose(int);
 
 struct NuPad {
     unsigned char connected;
@@ -228,7 +228,7 @@ struct NUDATOPENFILEINFO {
     __int64 pos;  // 0x8
 };
 
-int NuFileRead(int file, void *buf, int size);
+extern "C" int NuFileRead(int file, void *buf, int size);
 
 struct NuFileAddress {
     void *address;
@@ -520,7 +520,7 @@ int NuFParGetLineW(NUFPAR *parser) {
     } while (1);
 }
 
-int NuFParGetLine(NUFPAR *parser) {
+extern "C" int NuFParGetLine(NUFPAR *parser) {
     char c;
     int len;
     int at_end_of_line;
@@ -610,9 +610,9 @@ NUFPAR *NuAllocFPar(void);
 
 unsigned char NuFileReadUnsignedChar(int file);
 
-int NuFileExists(char *name);
+extern "C" int NuFileExists(char *name);
 
-NUFPAR *NuFParOpen(int file_handle) {
+extern "C" NUFPAR *NuFParOpen(int file_handle) {
     NUFPAR *parser = NuAllocFPar();
     if (parser != 0) {
         parser->file_handle = file_handle;
@@ -655,7 +655,7 @@ NUFPAR *NuFParOpen(int file_handle) {
     return parser;
 }
 
-NUFPAR *NuFParCreate(char *filename) {
+extern "C" NUFPAR *NuFParCreate(char *filename) {
     int file_handle;
 
     if (NuFileExists(filename)) {

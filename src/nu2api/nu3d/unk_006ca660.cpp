@@ -599,8 +599,8 @@ extern i32 NuLgtArcLaserFrame;
 #define NU_LGT_RAND() ((i32)(NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff))
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-void NuLgtLaser(i32 type, f32 width, f32 segment_length, f32 width_wobble, NUVEC_6c6aa0 *start, NUVEC_6c6aa0 *delta, u32 colour,
-                f32 end_width, f32 length) {
+extern "C" void NuLgtLaser(i32 type, f32 width, f32 segment_length, f32 width_wobble, NUVEC_6c6aa0 *start, NUVEC_6c6aa0 *delta, u32 colour,
+                           f32 end_width, f32 length) {
     i32 i;
     if (NuLgtLaserCnt >= 64) {
         return;
@@ -670,8 +670,8 @@ struct StartupMtl {
     u16 sort_priority;
 };
 
-NUMTL *NuMtlCreate(i32 count);
-void NuMtlUpdate(NUMTL *mtl);
+extern "C" NUMTL *NuMtlCreate(i32 count);
+extern "C" void NuMtlUpdate(NUMTL *mtl);
 extern StartupMtl *PCStartupMaterial1;
 extern StartupMtl *PCStartupMaterial2;
 
@@ -717,7 +717,7 @@ void NuLgtSetArcMatEx(i32 type, NUMTL *material, f32 u0, f32 v0, f32 u1, f32 v1)
     NuLgtArcMtl[type].v1 = v1;
 }
 
-i32 Unk_006c6fc0(void) {
+extern "C" i32 Unk_006c6fc0(void) {
     return 0;
 }
 
@@ -861,9 +861,9 @@ extern u16 g_unkb10d30;
 extern void **g_unkb10d34;
 struct Unk6f0f50Arg;
 
-extern void NudxFw_D3DBeginCriticalSection(void);
+extern "C" void NudxFw_D3DBeginCriticalSection(void);
 
-extern void NudxFw_D3DEndCriticalSection(void);
+extern "C" void NudxFw_D3DEndCriticalSection(void);
 
 extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, void **resource);
 extern Unk6f0f50Arg *g_unk029dded0[100];
@@ -1027,9 +1027,9 @@ void PCRebaseNativeScene(NUGSCN *scene, u32 delta) {
     }
 }
 
-f32 NuPowFast(f32, f32);
+extern "C" f32 NuPowFast(f32, f32);
 
-void PCDeviceSetGammaRamp(const void *ramp);
+extern "C" void PCDeviceSetGammaRamp(const void *ramp);
 struct Unk006c7bd0Vtbl;
 
 struct Unk006f10f0Buf {
@@ -1064,7 +1064,7 @@ struct Unk006c7bd0Scene {
     Unk006c7bd0Native *native_scene;
 };
 
-void NuGScnReleaseDynamicBuffers(void) {
+extern "C" void NuGScnReleaseDynamicBuffers(void) {
     i32 i;
     u32 j;
     for (i = 0; i != 100; ++i) {
@@ -1083,7 +1083,7 @@ void NuGScnReleaseDynamicBuffers(void) {
     }
 }
 
-void NuGScnRestoreDynamicBuffers(void) {
+extern "C" void NuGScnRestoreDynamicBuffers(void) {
     i32 i;
     u32 j;
     for (i = 0; i != 100; ++i) {
@@ -1221,13 +1221,13 @@ typedef struct D3DXVECTOR3 D3DXVECTOR3;
 // TCS layout, from saga-pc externals.h
 typedef struct D3DXMATRIX D3DXMATRIX;
 
-void NuMtxInv(numtx_s *m, numtx_s *m0);
+extern "C" void NuMtxInv(numtx_s *m, numtx_s *m0);
 
 D3DXMATRIX *__stdcall D3DXMatrixLookAtLH(D3DXMATRIX *, const D3DXVECTOR3 *, const D3DXVECTOR3 *, const D3DXVECTOR3 *);
 
 void NuMtxSetTranslation(numtx_s *m, nuvec_s *v);
 
-void NuMtxGetTranslation(numtx_s *m, nuvec_s *t);
+extern "C" void NuMtxGetTranslation(numtx_s *m, nuvec_s *t);
 
 extern void (**CurrentItemTable)(void *);
 
@@ -1241,7 +1241,7 @@ void FUN_00709d80(void);
 
 void FUN_006f9020(void);
 
-i32 NuThreadCreateCriticalSection(void);
+extern "C" i32 NuThreadCreateCriticalSection(void);
 extern int g_unk029f3c70;
 extern int g_unk029f4118;
 extern int g_unk029f4184;
@@ -1328,21 +1328,21 @@ i32 _DisplayListDebugPS(Unk006f1520Cmd *cmd, char *out) {
     return 0;
 }
 
-void NuDisplayListAddCmd87(void *state) {
+extern "C" void NuDisplayListAddCmd87(void *state) {
     u8 *ptr = (u8 *)state;
     ptr[0] = 0x87;
     *(u32 *)(ptr + 4) = 0;
     ptr[1] = 0;
 }
 
-void NuDisplayListAddCmd87b(void *state) {
+extern "C" void NuDisplayListAddCmd87b(void *state) {
     u8 *ptr = (u8 *)state;
     ptr[0] = 0x87;
     *(u32 *)(ptr + 4) = 0;
     ptr[1] = 0;
 }
 
-void NuDisplayListAddMaterialState(void *state, u32 value) {
+extern "C" void NuDisplayListAddMaterialState(void *state, u32 value) {
     u8 *ptr = (u8 *)state;
     ptr[0] = 0x80;
     *(u32 *)(ptr + 4) = value;
@@ -1383,14 +1383,14 @@ struct Unk006c8130List {
     u8 *dynamic_geometry;     // 0x18
 };
 
-void NuDisplayListAddCmd87c(void *state) {
+extern "C" void NuDisplayListAddCmd87c(void *state) {
     u8 *ptr = (u8 *)state;
     ptr[0] = 0x87;
     *(u32 *)(ptr + 4) = 0;
     ptr[1] = 0;
 }
 
-void NuDisplayListAddCmd87d(void *state) {
+extern "C" void NuDisplayListAddCmd87d(void *state) {
     u8 *ptr = (u8 *)state;
     ptr[0] = 0x87;
     *(u32 *)(ptr + 4) = 0;
@@ -1449,7 +1449,7 @@ NUMTX *NuCameraGetScissorMtx(void);
 
 DLMtx *NuCameraGetViewportMtx(void);
 
-void NuMtxSetScale(numtx_s *m, nuvec_s *s);
+extern "C" void NuMtxSetScale(numtx_s *m, nuvec_s *s);
 
 void NuMtxSetTranslation(DLMtx *m, DLVec *v);
 
@@ -1535,9 +1535,9 @@ struct Unk_VtObj2;
 void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 struct Unk_VtObj;
 
-i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
+extern "C" i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
 
-void PCByteCopy(void *destination, const void *source, u32 count);
+extern "C" void PCByteCopy(void *destination, const void *source, u32 count);
 
 void *FUN_006c83a0(SkinCursor *buffer, NUMTX *skin, SkinWeights *weights, SkinGeometry *geometry_in, void **render_geometry, void *unused) {
     i32 *matrix_count;
@@ -1593,9 +1593,9 @@ void *FUN_006c83a0(SkinCursor *buffer, NUMTX *skin, SkinWeights *weights, SkinGe
     return matrix_count;
 }
 
-f32 NuVecMagSqr(DLVec *v);
+extern "C" f32 NuVecMagSqr(DLVec *v);
 
-void NuMtxTranspose(DLMtx *m, DLMtx *m0);
+extern "C" void NuMtxTranspose(DLMtx *m, DLMtx *m0);
 
 void FUN_00706740(f32 *m, DLVec *dir);
 
@@ -1888,7 +1888,7 @@ extern "C" void NuCameraLookAt(NUMTX *camera, NUVEC *target) {
 
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 #include "lb1/nu2api/nu3d/nucamera.h"
-extern NUCAMERA global_camera;
+extern "C" NUCAMERA global_camera;
 
 struct Unk6c8960Vp {
     char pad[0x80];
@@ -1995,8 +1995,8 @@ NUMTX *NuCameraGetClippingMtx(void);
 
 i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 
-void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
-extern NUMTX NuMtxSetIdentityTemplate;
+extern "C" void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
+extern "C" NUMTX NuMtxSetIdentityTemplate;
 
 struct NUVEC4BLOCK {
     f32 x[4];
@@ -2181,7 +2181,7 @@ extern NUMTX g_unk00978510;
 extern NUMTX g_unk00978550;
 extern NUMTX g_unk00978590;
 
-i32 NuAtan2D(f32 dx, f32 dy);
+extern "C" i32 NuAtan2D(f32 dx, f32 dy);
 
 void FUN_006c95f0(i32 handle) {
     i32 index = handle - 1;
@@ -2286,7 +2286,7 @@ NUHGOBJ_EVAL *fun_005e43c0(VARIPTR *buffer, char *name) {
 
 #define NUHGOBJ_POI_NO_JOINT 0xff
 
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+extern "C" void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -2903,7 +2903,7 @@ extern i32 PCRndrAmbientFlag;
 extern f32 PCRndrAmbientR;
 extern f32 PCRndrAmbientG;
 extern f32 PCRndrAmbientB;
-extern NUVEC PCGlobalLightingState;
+extern "C" NUVEC PCGlobalLightingState;
 
 static inline void SetAmbientIntensity_006ca150(const NUVEC *colour) {
     PCRndrAmbientR = colour->x;
@@ -2932,7 +2932,7 @@ struct Unk006ca1b0 {
     void Reset();
 };
 
-extern f32 g_unk0093b7d0[16];
+extern "C" f32 g_unk0093b7d0[16];
 
 void Unk006ca1b0::Reset() {
     NuMtxCopyInline(m, g_unk0093b7d0);
@@ -3088,7 +3088,7 @@ struct StageTexView {
     u32 flags;
 };
 
-extern i32 PCDeviceSamplerInvalidation[16][2];
+extern "C" i32 PCDeviceSamplerInvalidation[16][2];
 
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture);
 
@@ -3407,7 +3407,7 @@ struct NuSSAOFilter : NuSSAOFilterGen {
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern i32 PCFogEnabled;
 extern f32 g_rndr_global_specular;
-extern NUVEC PCGlobalLightingState;
+extern "C" NUVEC PCGlobalLightingState;
 
 struct VtxElem {
     unsigned short stream;
@@ -3436,7 +3436,7 @@ class CD3DCore {
     void DrawGrid();
 };
 
-extern CD3DCore PCDeviceBackend;
+extern "C" CD3DCore PCDeviceBackend;
 extern i32 g_unk029ddd10;
 
 void Unk_006c0e40(i32 *width, i32 *height);
@@ -3707,11 +3707,11 @@ struct Unk006caa10Job {
 
 extern Unk006caa10Out *g_unk029f3b28;
 
-void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
+extern "C" void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 
-void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
+extern "C" void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 
-void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
+extern "C" void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 
 static inline NUMTX *Unk006f3fe0Bone(NUMTX *palette, NUMTX *identity, u8 bone) {
     return bone < 0xff ? &palette[bone] : identity;

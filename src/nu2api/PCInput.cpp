@@ -82,11 +82,11 @@ extern u32 areaSuitBits;
 struct GIZAIMESSAGE_s;
 struct GIZAIMESSAGESYS_s;
 
-extern GIZAIMESSAGESYS_s *gizaimessagesys;
+extern "C" GIZAIMESSAGESYS_s *gizaimessagesys;
 
-GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char *name, i32 a);
+extern "C" GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char *name, i32 a);
 
-extern GIZAIMESSAGE_s *LevAIMessage;
+extern "C" GIZAIMESSAGE_s *LevAIMessage;
 
 void FUN_0050ba10(void *world) {
     LevAIMessage = CheckGizAIMessage(gizaimessagesys, "FoundArk", 0);
@@ -879,7 +879,7 @@ extern "C" i32 NuKeyboard(i32 key) {
     return (i8)g_nuKeyboardPages[g_nuKeyboardPageIndex * 0x100 + key];
 }
 
-i32 NuKeyboard_db(i32 key) {
+extern "C" i32 NuKeyboard_db(i32 key) {
     i32 page = g_nuKeyboardPageIndex;
     u8 current = g_nuKeyboardPages[(page << 8) + key];
     if (current != 0 && (current ^ g_nuKeyboardPages[((page ^ 1) << 8) + key]) != 0) {

@@ -23,21 +23,21 @@ typedef struct RADIO_s {
 } RADIO;
 
 extern RADIO radios[8];
-extern i32 radios_playing;
+extern "C" i32 radios_playing;
 
-numtx_s *NuSpecialGetMtx(NUHSPECIAL *sp);
+extern "C" numtx_s *NuSpecialGetMtx(NUHSPECIAL *sp);
 
-void NuSpecialUpdate(NUHSPECIAL *sp);
+extern "C" void NuSpecialUpdate(NUHSPECIAL *sp);
 struct GIZMOBLOWUP_s;
 
-void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
-extern f32 FRAMETIME;
+extern "C" void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
+extern "C" f32 FRAMETIME;
 extern f32 g_unk00918ea8; // radio pulse period
 extern f32 g_unk00918eac; // radio pulse scale
 
-numtx_s *NuSpecialGetDrawMtx(NUHSPECIAL *sp);
+extern "C" numtx_s *NuSpecialGetDrawMtx(NUHSPECIAL *sp);
 
-i32 NuSpecialExistsFn(NUHSPECIAL *sp);
+extern "C" i32 NuSpecialExistsFn(NUHSPECIAL *sp);
 
 // TCS layout, from saga-pc legoapi/audio/radio.h
 typedef struct RADIO_ENTRY {    // size 0x14
@@ -46,7 +46,7 @@ typedef struct RADIO_ENTRY {    // size 0x14
     f32 time;                   // 0x10
 } RADIO_ENTRY;
 
-extern RADIO_ENTRY RadioEntries[8];
+extern "C" RADIO_ENTRY RadioEntries[8];
 
 // from saga-pc legogame/radio.cpp
 void ResetRadios(void) {

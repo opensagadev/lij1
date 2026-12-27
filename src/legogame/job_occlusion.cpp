@@ -60,10 +60,10 @@ int JobOccGet2Bits(const unsigned char *bits, unsigned int index) {
 }
 struct nuvec_s;
 
-void NuVecMax(nuvec_s *, nuvec_s *, nuvec_s *);
+extern "C" void NuVecMax(nuvec_s *, nuvec_s *, nuvec_s *);
 struct nuvec_s;
 
-void NuVecMin(nuvec_s *, nuvec_s *, nuvec_s *);
+extern "C" void NuVecMin(nuvec_s *, nuvec_s *, nuvec_s *);
 
 void JobOccUnk00711b10(float *a, float *b, float *c) {
     NuVecMin((nuvec_s *)a, (nuvec_s *)b, (nuvec_s *)c);
@@ -191,7 +191,7 @@ unsigned char JobOccPointInQuad(const float *p, JobOccVecB *quad) {
     return (unsigned char)count;
 }
 
-void NuFree(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 
 struct JobOccSrc {
     const JobOccVec *verts; // 0x0, 4 clip-space points per item

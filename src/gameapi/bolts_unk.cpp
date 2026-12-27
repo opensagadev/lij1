@@ -266,7 +266,7 @@ extern "C" void EdFileSwapEndianess16(void *data);
 
 // PCByteCopy is known not to throw here: the original keeps the write offset in
 // registers across the copies.
-void PCByteCopy(void *destination, const void *source, u32 count) throw();
+extern "C" void PCByteCopy(void *destination, const void *source, u32 count) throw();
 
 extern "C" void EdFileSwapEndianess32(void *data);
 

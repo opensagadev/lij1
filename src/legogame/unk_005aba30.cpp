@@ -71,9 +71,9 @@ typedef struct LEVERPROGRESS_s {
 
 extern char *Lever_OutputName;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 extern i32 g_unklb1x00963200[9]; // lever colour ids: y o r b g p w u l
@@ -114,7 +114,7 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
 i32 Levers_Load(void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -208,7 +208,7 @@ void Lever_SetVisibility(GIZMO *gizmo, i32 visible) {
 
 i32 Lever_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
 
-void Lever_GetAbsTargetPos(LEVER *lever, nuvec_s *out);
+extern "C" void Lever_GetAbsTargetPos(LEVER *lever, nuvec_s *out);
 
 extern i32 g_unklb1x009631f4; // lever animated special ids
 extern i32 g_unklb1x009631f8;
@@ -217,30 +217,30 @@ extern i32 g_unklb1x00963224; // ready
 extern i32 g_unklb1x00963228; // complete
 extern i32 g_unklb1x0096322c; // incomplete
 extern i32 g_unklb1x0096661c; // debris type
-extern f32 FRAMETIME;
-extern i32 editor_active;
+extern "C" f32 FRAMETIME;
+extern "C" i32 editor_active;
 
-void EnableShadowMapRendering(i32 enable);
+extern "C" void EnableShadowMapRendering(i32 enable);
 
-void ResetShadowMapRendering(void);
+extern "C" void ResetShadowMapRendering(void);
 
-nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
 f32 Unk_AnimEndFrame0070b990(void *anim);
 
-void EvalAnim(nuhspecial_s *sp, f32 frame, numtx_s *m, i32 a);
+extern "C" void EvalAnim(nuhspecial_s *sp, f32 frame, numtx_s *m, i32 a);
 
-i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-i32 NuSpecialDrawAtAlpha(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
+extern "C" i32 NuSpecialDrawAtAlpha(nuhspecial_s *sp, numtx_s *mtx, f32 alpha);
 
-i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
-i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+extern "C" i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 struct APIDEBRISSYS_s;
 struct nuvec_s;
 
-i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+extern "C" i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 rx, u16 rz, f32 scale, f32 alpha, i32 a, i32 b);
 
@@ -471,9 +471,9 @@ void Levers_ClearProgress(void *world, void *progress_ptr) {
 
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
-f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
+extern "C" f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
 
-void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+extern "C" void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
 static inline void Lever_AbsTargetPosInline(LEVER *lever, nuvec_s *out) {
     nuvec_s t = lever->v40;
@@ -555,11 +555,11 @@ void Levers_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-f32 SeekLinearF(f32 current, f32 target, f32 step);
+extern "C" f32 SeekLinearF(f32 current, f32 target, f32 step);
 
 void Levers_Update(void *world_ptr, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;

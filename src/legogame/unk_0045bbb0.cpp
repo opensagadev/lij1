@@ -126,9 +126,9 @@ u32 AIPathParseStarWarsFlag(char *name);
 
 u32 AIPathParseBatmanFlag(char *name);
 
-extern i32 StartupGameFlag0;
+extern "C" i32 StartupGameFlag0;
 
-extern i32 StartupGameFlag1;
+extern "C" i32 StartupGameFlag1;
 
 extern "C" u32 LEGO_AIPATHCNX_BIGJUMP;
 

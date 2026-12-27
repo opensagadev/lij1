@@ -5,10 +5,10 @@
 #include <stddef.h>
 #include <string.h>
 
-void Cheats_TurnOff(i32 cheat);
+extern "C" void Cheats_TurnOff(i32 cheat);
 #include "lb1/gameapi/timer_unk.h"
 
-void ResetTimer(TIMER *timer, f32 reset_time);
+extern "C" void ResetTimer(TIMER *timer, f32 reset_time);
 struct nuvec_s;
 
 typedef struct OPTIONSSAVE_s {
@@ -19,15 +19,15 @@ typedef struct OPTIONSSAVE_s {
 typedef struct MISSIONSYS_s MISSIONSYS;
 
 typedef struct MISSIONDATA_s MISSIONDATA;
-extern i32 ChallengeMode;
+extern "C" i32 ChallengeMode;
 struct GAMECAMERA_s;
 
-void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-extern i32 BonusWinner;
-extern GAMECAMERA_s *GameCam;
+extern "C" void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+extern "C" i32 BonusWinner;
+extern "C" GAMECAMERA_s *GameCam;
 extern i32 LookAtBoth;
 
-void SetBonusWinner(i32 player) {
+extern "C" void SetBonusWinner(i32 player) {
     BonusWinner = player;
     GameCam_Blend(GameCam, 1.5f, 0.0f, 1);
     LookAtBoth = 1;
@@ -43,15 +43,15 @@ void InitChallenge(i32 area) {
     g_unk00acc674 = 0;
 }
 
-extern i32 BonusWinFlag;
+extern "C" i32 BonusWinFlag;
 
 typedef struct MENU_s {
     f32 menu_time; // 0x00
 } MENU_s;
 
-void CompleteLevel(WORLDINFO_s *world);
+extern "C" void CompleteLevel(WORLDINFO_s *world);
 
-void PlaySfx(char *name, nuvec_s *position);
+extern "C" void PlaySfx(char *name, nuvec_s *position);
 
 // from saga legoapi/menus/screens/gamemenuall.cpp
 void MenuUpdateEndChallenge(MENU_s *menu) {
@@ -63,11 +63,11 @@ void MenuUpdateEndChallenge(MENU_s *menu) {
     }
 }
 
-NUFPAR *NuFParCreate(char *filename);
+extern "C" NUFPAR *NuFParCreate(char *filename);
 
-i32 NuFParGetLine(NUFPAR *parser);
+extern "C" i32 NuFParGetLine(NUFPAR *parser);
 
-void NuFParDestroy(NUFPAR *parser);
+extern "C" void NuFParDestroy(NUFPAR *parser);
 extern char VersionName[64];
 
 void LoadVersionName(char *file) {

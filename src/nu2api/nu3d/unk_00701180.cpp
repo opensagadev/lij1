@@ -670,7 +670,7 @@ struct Vec4Copy006fe830 {
 
 void FUN_006fe830(Vec4Copy006fe830 *dst, Vec4Copy006fe830 *src, i32 n);
 
-void NuMtxSetFrustumBlend(NUMTX *m, f32 left, f32 right, f32 bottom, f32 top, f32 znear, f32 zfar);
+extern "C" void NuMtxSetFrustumBlend(NUMTX *m, f32 left, f32 right, f32 bottom, f32 top, f32 znear, f32 zfar);
 
 // Copied float by float, unlike NUVEC4.
 struct __declspec(align(16)) ShadowVec4 {

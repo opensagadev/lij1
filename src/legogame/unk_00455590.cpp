@@ -162,7 +162,7 @@ i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
 
 void EatVictim(GameObject_s *object);
 
-void ReleaseEat(GameObject_s *object);
+extern "C" void ReleaseEat(GameObject_s *object);
 
 i32 Action_EatVictim(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (packet != 0 && packet->pd0 != 0 && packet->pd0->obj != 0) {

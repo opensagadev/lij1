@@ -16,8 +16,8 @@ struct AISYS_s {
     AICREATURE_s *creatures; // 0x224
 };
 
-extern GameObject_s *player;
-extern GameObject_s *player2;
+extern "C" GameObject_s *player;
+extern "C" GameObject_s *player2;
 
 typedef i16 (*GlobalTypeFn_lb1x0045c1d0)(i16 id);
 
@@ -186,10 +186,10 @@ i32 Action_FormationMove(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *p
     return 1;
 }
 
-extern PART_s *Part;
+extern "C" PART_s *Part;
 extern i32 MAXPARTS;
 
-void KillPart(PART_s *part, i32 reason);
+extern "C" void KillPart(PART_s *part, i32 reason);
 
 void PartKill_ForceThrow(PART_s *part, i32 reason);
 

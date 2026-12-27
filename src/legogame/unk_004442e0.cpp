@@ -134,7 +134,7 @@ struct AiSelectWorld {
 };
 
 #define AI_SELECT_WORLD ((AiSelectWorld *)WORLD)
-extern GameObject_s *Player[8];
+extern "C" GameObject_s *Player[8];
 
 struct Ai445230Data {
     u32 f0;
@@ -474,7 +474,7 @@ struct PathPosPacket {
     u8 pad180[0x2a0 - 0x180];
 };
 
-void AISysGetPathPos2(struct AISYS *system, nuvec_s *position, void *path_info, nuvec_s *path_position, struct AIPATH *path) {
+extern "C" void AISysGetPathPos2(struct AISYS *system, nuvec_s *position, void *path_info, nuvec_s *path_position, struct AIPATH *path) {
     if (system != NULL && position != NULL && path_info != NULL) {
         PathPosPacket packet;
         PathPosObject object;
@@ -829,7 +829,7 @@ GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name) {
 }
 
 // from lb1 legogame/aiconditions_unk.cpp
-i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center, f32 radius_squared, f32 *distance_squared);
+extern "C" i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center, f32 radius_squared, f32 *distance_squared);
 
 // from lb1 legogame/aiconditions_unk.cpp
 static i32 PartyMemberInWay(GameObject_s *object, GameObject_s *opponent) {
@@ -889,6 +889,6 @@ f32 Unk_InlineUser_0044d5f0(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s
 
 #include "lb1/legogame/leveldata_unk.h"
 
-nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
+extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 
 i32 GizForce_Complete(GIZFORCE_s *force);

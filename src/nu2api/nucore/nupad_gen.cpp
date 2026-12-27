@@ -80,9 +80,9 @@ typedef u16 NUWCHAR;
 
 typedef u16 NUWCHAR16;
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
-f32 NuFParGetFloat(NUFPAR *parser) {
+extern "C" f32 NuFParGetFloat(NUFPAR *parser) {
     char buf[64];
 
     NuFParGetWord(parser);
@@ -401,19 +401,7 @@ i32 Unk_006b3960(void) {
     return 0;
 }
 
-inline char *NuStrRChr(char *s, char c) {
-    char *p = s;
-    while (*p) {
-        p++;
-    }
-    while (p >= s) {
-        if (*p == c) {
-            return p;
-        }
-        p--;
-    }
-    return 0;
-}
+char *NuStrRChr(char *s, char c);
 
 int NuAsciiToUnicode(unsigned short *dst, const char *src);
 
@@ -433,21 +421,7 @@ int NuSPrintfW(NUWCHAR *dest, NUWCHAR *format, ...) {
 #pragma auto_inline(off)
 #pragma auto_inline(on)
 
-inline char *NuStrStr(char *haystack, const char *needle) {
-    while (*haystack) {
-        char *h = haystack;
-        const char *n = needle;
-        while (*n && *h && *h == *n) {
-            h++;
-            n++;
-        }
-        if (!*n) {
-            return haystack;
-        }
-        haystack++;
-    }
-    return 0;
-}
+char *NuStrStr(char *haystack, const char *needle);
 // --- probably nufile: handle tables by id range -----------------------------
 
 // ids 1..0x3ff: saga's FILEINFO (file_info[id - 1])
@@ -577,7 +551,7 @@ extern NUFILEDEVICE *g_unk00970768;
 extern NUFILEDEVICE devices[];
 extern int numdevices;
 
-int NuStrNICmp(const char *a, const char *b, int n);
+extern "C" int NuStrNICmp(const char *a, const char *b, int n);
 
 NUFILEDEVICE *NuFileGetDeviceFromPath(char *path) {
     NUFILEDEVICE *device;
@@ -1007,7 +981,7 @@ int NuStrICmp(const char *a, const char *b) {
     return 0;
 }
 
-int NuStrNICmp(const char *a, const char *b, int n) {
+extern "C" int NuStrNICmp(const char *a, const char *b, int n) {
     if (!a) {
         return -1;
     }
@@ -1388,7 +1362,7 @@ static volatile NuFileUnkae4ed0 *unpack_file_info;
 static volatile NUDATOPENFILEINFO *unpack_file_odi;
 static volatile __int64 unpack_file_pos;
 static int decode_buffer_left;
-static char read_buffer[0xc000];
+static char read_buffer[0x8000];
 static volatile int read_buffer_size;
 static volatile int read_buffer_decoded_size;
 
@@ -1405,7 +1379,7 @@ static void NuDatFileDecodeNewFile(NuFileUnkae4ed0 *file, NUDATOPENFILEINFO *ope
     decode_buffer_left = 0;
 }
 
-int NuFileRead(int file, void *buf, int size);
+extern "C" int NuFileRead(int file, void *buf, int size);
 
 int ExplodeBufferSize(char *buf);
 
@@ -1570,7 +1544,7 @@ int NuFParGetWordW(NUFPAR *parser) {
 #define CLAMP_LINE(pos) pos &(parser->line_buf_size - 1)
 #define CLAMP_WORD(pos) pos &(parser->word_buf_size - 1)
 
-int NuFParGetWord(NUFPAR *parser) {
+extern "C" int NuFParGetWord(NUFPAR *parser) {
     int len;
     int in_quoted_text;
     int found_quotes = 0;
@@ -1731,7 +1705,7 @@ int NuStrFixExt(char *dst, char *src, char *ext, int dst_size) {
 
 int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode);
 
-void Unk_006a9510(...);
+extern "C" void Unk_006a9510(...);
 
 static unsigned int NameToHash(char *name) {
     unsigned int hash = 0x811c9dc5;
@@ -1837,15 +1811,7 @@ int NuDatFileFindTree(NUDATHDR *header, char *name) {
 
 extern int datsys_offset;
 
-inline __int64 NuDatCalcPos(NUDATHDR *header, int index) {
-    __int64 pos = index;
-
-    if (header->version <= -2) {
-        pos <<= 8;
-    }
-    pos += datsys_offset;
-    return pos;
-}
+__int64 NuDatCalcPos(NUDATHDR *header, int index);
 
 static int NuDatFileGetFreeInfo(void) {
     int found;
@@ -1864,22 +1830,7 @@ static int NuDatFileGetFreeInfo(void) {
     return found;
 }
 
-inline int NuDatFileGetFreeHandleIX(NUDATHDR *hdr, int info_idx) {
-    int file_idx;
-    int i;
-
-    file_idx = -1;
-    NuThreadCriticalSectionBegin(file_criticalsection);
-    for (i = 0; i < 8; i++) {
-        if (hdr->open_files[i].info_idx == -1) {
-            hdr->open_files[i].info_idx = info_idx;
-            file_idx = i;
-            break;
-        }
-    }
-    NuThreadCriticalSectionEnd(file_criticalsection);
-    return file_idx;
-}
+int NuDatFileGetFreeHandleIX(NUDATHDR *hdr, int info_idx);
 
 static int OpenDatFileBase(NUDATHDR *hdr, int file_idx) {
     NUDATOPENFILEINFO *open_file;
@@ -2983,7 +2934,7 @@ unsigned int ImplodeDecodeC(void) {
 
 #undef SELECT
 
-i32 NuFParGetInt(NUFPAR *parser) {
+extern "C" i32 NuFParGetInt(NUFPAR *parser) {
     char buf[64];
 
     NuFParGetWord(parser);
@@ -3028,7 +2979,7 @@ int NuFParGetIntRDP(NUFPAR *parser) {
     return 0;
 }
 
-float NuFParGetFloatRDP(NUFPAR *parser) {
+extern "C" float NuFParGetFloatRDP(NUFPAR *parser) {
     char buf[64];
 
     NuFParGetWord(parser);
@@ -3142,34 +3093,7 @@ static NUFILEPAKITEM *GetItems(NUFILEPAKHDR *hdr) {
     }
 }
 
-inline i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf) {
-    NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
-    NUFILEPAKITEM *items;
-    u32 i;
-
-    if (hdr->item_count == 0) {
-        return 0;
-    }
-    items = GetItems(hdr);
-    fpk_err = 0;
-    for (i = 0; i < hdr->item_count; i++) {
-        if (!items[i].attr.removed) {
-            if (items[i].attr.required) {
-                if (items[i].alignment != 0) {
-                    buf->addr = (buf->addr + items[i].alignment - 1) & ~(items[i].alignment - 1);
-                }
-                if (buf->addr != (u32)items[i].data_offset) {
-                    PCByteCopy(buf->u8_ptr, (unsigned char *)hdr + items[i].data_offset, items[i].size);
-                    items[i].data_offset = buf->addr - (u32)hdr;
-                }
-                buf->addr += items[i].size;
-            } else {
-                items[i].attr.removed = 1;
-            }
-        }
-    }
-    return 1;
-}
+i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf);
 
 i32 NuFilePakCondense(void *hdr_ptr) {
     NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
@@ -3188,7 +3112,7 @@ i32 NuFilePakCondense(void *hdr_ptr) {
     return removed;
 }
 
-i32 NuFilePakGetItem(void *hdr_ptr, char *item_name) {
+extern "C" i32 NuFilePakGetItem(void *hdr_ptr, char *item_name) {
     char buf[256];
     NUFILEPAKITEM *items;
     NUFILEPAKHDR *hdr;

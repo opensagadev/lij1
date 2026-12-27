@@ -77,7 +77,7 @@ static __forceinline i32 NuStrCpyInline(char *dst, const char *src) {
 
 extern nufpcomfn *fnInterpreterError;
 
-i32 NuFParInterpretWord(NUFPAR *parser) {
+extern "C" i32 NuFParInterpretWord(NUFPAR *parser) {
     char buffer[64];
     i32 index;
     NUFPCOMJMP *commands;
@@ -119,7 +119,7 @@ i32 NuFParInterpretWord(NUFPAR *parser) {
     return 0;
 }
 
-i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx) {
+extern "C" i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx) {
     char buffer[64];
     i32 index;
     NUFPCOMJUMP *commands;
@@ -161,7 +161,7 @@ i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx) {
     return 0;
 }
 
-void NuFileClose(int);
+extern "C" void NuFileClose(int);
 
 struct NuPadUnk006b4360 {
     int a;
@@ -188,7 +188,7 @@ void NuFParSuspend(NUFPAR *parser) {
     parser->file_handle = 0;
 }
 
-void NuFParDestroy(nufpar_s *p_) {
+extern "C" void NuFParDestroy(nufpar_s *p_) {
     NuPadUnk006b4360 *p = (NuPadUnk006b4360 *)p_;
     p->a = 0;
     NuFileClose(p->b);

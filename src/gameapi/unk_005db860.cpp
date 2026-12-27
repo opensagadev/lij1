@@ -8,7 +8,7 @@
 
 #include <stddef.h>
 extern char **PDebNameList;
-extern i32 part_debris_count;
+extern "C" i32 part_debris_count;
 
 // from saga-pc legoapi/parts.c
 void InitPartTable(char **names) {
@@ -34,7 +34,7 @@ extern Unk005db8a0PartType_s part_types[128];
 
 i32 PARTLookupTypePageOnly(char *name, i32 page);
 
-PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity, i32 named_count, char **names, i32 page) {
+extern "C" PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity, i32 named_count, char **names, i32 page) {
     PARTDEBRISSYS *system;
     i32 i;
     i32 type;
@@ -74,7 +74,7 @@ PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity, i32 
 }
 
 // from saga-pc legoapi/parts.c
-i32 FindPartDebris(PARTDEBRISSYS *system, char *name) {
+extern "C" i32 FindPartDebris(PARTDEBRISSYS *system, char *name) {
     i32 index;
     if (system != NULL) {
         for (index = system->named_count; index < system->capacity; ++index) {

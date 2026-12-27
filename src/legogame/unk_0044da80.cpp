@@ -133,9 +133,9 @@ struct AiSelectWorld {
 };
 
 #define AI_SELECT_WORLD ((AiSelectWorld *)WORLD)
-extern GameObject_s *player;
-extern GameObject_s *player2;
-extern GameObject_s *Player[8];
+extern "C" GameObject_s *player;
+extern "C" GameObject_s *player2;
+extern "C" GameObject_s *Player[8];
 
 struct Ai445230Data {
     u32 f0;
@@ -489,7 +489,7 @@ struct GIZFORCE_s {
 
 #define GIZBUILDIT_BUILD_BUILT 2
 
-extern i32 radios_playing;
+extern "C" i32 radios_playing;
 
 f32 Condition_CanHearRadio(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
     if (radios_playing != 0) {
@@ -498,7 +498,7 @@ f32 Condition_CanHearRadio(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s 
     return 0.0f;
 }
 
-void *CharIDFromName(char *name);
+extern "C" void *CharIDFromName(char *name);
 
 extern u8 g_unk009a5692;
 

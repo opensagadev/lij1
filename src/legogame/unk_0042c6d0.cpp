@@ -45,18 +45,19 @@ struct Unk42d2e0World {
     AISYS_s *aiSys;
 };
 
-int sprintf(char *buf, const char *fmt, ...);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
 struct AISCRIPT_s;
 
 AISCRIPT_s *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default, i32 a, i32 b);
 struct MISSIONDATA_s;
 struct MISSIONSYS_s;
 
-MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
+extern "C" MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 
-void AIScriptProcessorInit(AISYS_s *sys, void *ai, void *process, void *a, char *name, void *c, i32 d, void *script, void *state);
-extern WORLDINFO_s *WORLD;
-extern i32 FreePlay;
+extern "C" void AIScriptProcessorInit(AISYS_s *sys, void *ai, void *process, void *a, char *name, void *c, i32 d, void *script,
+                                      void *state);
+extern "C" WORLDINFO_s *WORLD;
+extern "C" i32 FreePlay;
 
 void InitPartyCharacterScript(Unk42d2e0Obj *obj, i32 flag) {
     char buf[32];

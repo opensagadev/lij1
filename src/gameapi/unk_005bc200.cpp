@@ -49,9 +49,9 @@ typedef struct SHARDPROGRESS_s {
 extern SHARDSYS *ShardSys;
 extern char *Shard_OutputName;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 extern "C" i32 EdFileReadInt(void);
 
@@ -61,33 +61,14 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 
-void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
-extern nuvec_s v010;
+extern "C" void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
+extern "C" nuvec_s v010;
 
-i32 Shards_Load(void *world_ptr, void *unused) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    if (world->shard_count == 0) {
-        i32 version = EdFileReadInt();
-        world->shard_count = EdFileReadInt();
-        for (i32 i = 0; i < world->shard_count; i++) {
-            EdFileRead(world->shards[i].name, 0x10);
-            EdFileReadNuVec(&world->shards[i].position);
-            if (version >= 2) {
-                world->shards[i].rot36 = EdFileReadShort();
-                world->shards[i].rot38 = EdFileReadShort();
-            } else {
-                world->shards[i].rot36 = 0;
-                world->shards[i].rot38 = 0;
-            }
-        }
-        return 1;
-    }
-    return 0;
-}
+extern "C" i32 Shards_Load(void *world_ptr, void *unused);
 
 void *Shards_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -124,38 +105,13 @@ static void Shard_Reset(SHARD *shard, WORLDINFO_s *world) {
     shard->collector = NULL;
 }
 
-void Shards_Reset(void *world_ptr, void *unused, void *progress_ptr) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    SHARDPROGRESS *progress = (SHARDPROGRESS *)progress_ptr;
-    if (world == NULL) {
-        return;
-    }
-    SHARD *shard = world->shards;
-    if (shard == NULL) {
-        return;
-    }
-    for (i32 i = 0; i < world->shard_count; i++, shard++) {
-        Shard_Reset(&world->shards[i], world);
-        if (progress != NULL && i < 128) {
-            i32 word = i / 32;
-            u32 bit = 1 << (i & 31);
-            shard->collected = (progress->collected[word] & bit) != 0;
-            shard->visible = (progress->visible[word] & bit) != 0;
-            shard->active = (progress->active[word] & bit) != 0;
-        }
-    }
-}
+extern "C" void Shards_Reset(void *world_ptr, void *unused, void *progress_ptr);
 
-void Shard_Activate(GIZMO *gizmo, i32 active);
+extern "C" void Shard_Activate(GIZMO *gizmo, i32 active);
 
-void Shard_SetVisibility(GIZMO *gizmo, i32 visible);
+extern "C" void Shard_SetVisibility(GIZMO *gizmo, i32 visible);
 
-void Shards_UpdateBeforeCharacters(void *world_ptr, void *unused, f32 dt) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    for (i32 i = 0; i < world->shard_count; i++) {
-        world->shards[i].touched = 0;
-    }
-}
+extern "C" void Shards_UpdateBeforeCharacters(void *world_ptr, void *unused, f32 dt);
 
 // The part of GameObject_s counted here.
 typedef struct SHARDCOLLECTOR_s {
@@ -174,26 +130,26 @@ typedef struct SHARDEFFECTS_s {
 } SHARDEFFECTS;
 
 typedef void (*SHARDSUCKPOSFN)(GameObject_s *obj, nuvec_s *out);
-extern f32 FRAMETIME;
-extern GameObject_s *player;
-extern GameObject_s *player2;
+extern "C" f32 FRAMETIME;
+extern "C" GameObject_s *player;
+extern "C" GameObject_s *player2;
 extern i32 g_unklb1x009605b4;
 extern i32 g_unklb1x00966654[];
-extern ADDGAMEMSG AddGameMsg_Default;
+extern "C" ADDGAMEMSG AddGameMsg_Default;
 extern char *g_unk00a90270;
 
 void NuCameraTransformScreenClip(nuvec_s *screen, nuvec_s *world, i32 count, numtx_s *matrix);
 
-f32 SeekValF(f32 current, f32 target, f32 rate);
+extern "C" f32 SeekValF(f32 current, f32 target, f32 rate);
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, nuvec_s *position, nuvec_s *emitter_momentum, nuvec_s *particle_momentum,
                                 i32 count);
 
-i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+extern "C" i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 
-struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
+extern "C" struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
 // Where the collector sucks shards to (the Mac's Attracto_GetSuctionPos).
 static inline void ShardGetSuckPos(GameObject_s *obj, nuvec_s *out) {

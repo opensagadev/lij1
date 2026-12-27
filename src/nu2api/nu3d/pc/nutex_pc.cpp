@@ -790,7 +790,7 @@ struct Unk6e4eb0Backend {
     }
 };
 
-extern Unk6e4eb0Backend PCDeviceBackend;
+extern "C" Unk6e4eb0Backend PCDeviceBackend;
 
 extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format, i32 multisample, u32 quality, BOOL discard, void **surface,
                                            HANDLE *shared_handle);
@@ -1495,8 +1495,8 @@ void Unk_InlineUser_006bc640(u32 attribs) {
     SetDepthMode((attribs >> 14) & 3);
 }
 
-extern u8 PCDeviceStateCacheEnabled;
-extern i32 g_unk009d1f3c;
+extern "C" u8 PCDeviceStateCacheEnabled;
+extern "C" i32 g_unk009d1f3c;
 
 static void FUN_006bc6d0(i32 mode, u32 arg) {
     if (PCDeviceStateCacheEnabled != 0 && g_unk009d1f3c == mode && mode != 10) {
@@ -1689,9 +1689,9 @@ extern "C" void *NuAlloc(int size, const char *file, int line);
 
 extern "C" void NuFree(void *ptr, const char *file, int line);
 
-extern i64 NuFileOpenSize(i32 id);
+extern "C" i64 NuFileOpenSize(i32 id);
 
-extern i32 NuFileRead(i32 file, void *buf, i32 size);
+extern "C" i32 NuFileRead(i32 file, void *buf, i32 size);
 
 void Unk_006babc0(void);
 struct nunativetex_s;
@@ -1740,7 +1740,7 @@ void Unk_006bcb80(void) {
 void Unk_006bcb90(void) {
 }
 
-int NuTexRead(char *path, Unk6bcba0Tex **cursor) {
+extern "C" int NuTexRead(char *path, Unk6bcba0Tex **cursor) {
     char buf[0x400];
     if (*path == 0) {
         return 0;
@@ -1824,7 +1824,7 @@ i32 Unk_006bcdc0(void) {
     return 0;
 }
 
-void NuTexInitExPS() {
+extern "C" void NuTexInitExPS() {
     PCDeviceLoadFileUnk("pc\\stuff\\LegoCubeMap.dds", &g_LegoEnvTexture);
     PCDeviceLoadFileUnk("pc\\stuff\\PhongMap.dds", &g_PhongEnvTexture);
     PCDeviceLoadFileLockedUnk("c:\\cutviewer\\permTexture2d.dds", &g_permTexture2d);
@@ -2208,7 +2208,7 @@ void NuTexUnk006bd6e0() {
     g_nutex_029ddcb8 = 0;
 }
 
-float NuRandFloatSeeded(unsigned int *seed);
+extern "C" float NuRandFloatSeeded(unsigned int *seed);
 
 // The fields of NUMTL the water table update reads.
 struct WaterMaterial {
@@ -2313,7 +2313,7 @@ struct Unk_VtObj;
 
 void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 
-i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
+extern "C" i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
 
 extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, void **resource);
 
@@ -2488,7 +2488,7 @@ void Unk_InlineUser_2_nutex_pc(f32 *v, f32 a, i32 i) {
     NuMtxCopyInline(v + 32, v + 16);
 }
 
-extern i32 PCDeviceSamplerInvalidation[16][2];
+extern "C" i32 PCDeviceSamplerInvalidation[16][2];
 
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
 
@@ -2937,7 +2937,7 @@ struct nuqfnt_render_data_s { // size 0x58
 
 struct numtl_s *NuMtlCreateEx(i32 count, u32 plane);
 
-void NuMtlUpdate(struct numtl_s *mtl);
+extern "C" void NuMtlUpdate(struct numtl_s *mtl);
 
 i32 NuTexGetWidth(i32 tex_id);
 
@@ -3012,7 +3012,7 @@ int NuQFntMapCompare(const void *a, const void *b) {
     return left != right;
 }
 
-int NuStrLenW(const unsigned short *s);
+extern "C" int NuStrLenW(const unsigned short *s);
 
 unsigned char NuToUpper(unsigned char c);
 

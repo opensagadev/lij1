@@ -154,7 +154,7 @@ typedef struct gizmosys_s_4806a0 {
     u16 padding;
 } GIZMOSYS_4806a0;
 
-GIZMO_4806a0 *AddGizmo(void *system, i32 type_id, char *name, void *object);
+extern "C" GIZMO_4806a0 *AddGizmo(void *system, i32 type_id, char *name, void *object);
 
 struct GIZBOMBGEN_s_4806a0 {             // size 0x2c
     char name[16];                       // 0x00
@@ -199,7 +199,7 @@ struct LEDGE_s;
 
 struct zipup_s;
 
-i32 NuStrLen(const char *text);
+extern "C" i32 NuStrLen(const char *text);
 
 // from saga-pc legogame/gizbombgen.cpp
 extern "C" void GizBombGens_AddGizmos(GIZMOSYS_4806a0 *giz, i32 type, void *world, void *data) {

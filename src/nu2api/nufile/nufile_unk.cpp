@@ -6,7 +6,7 @@
 
 #include "lb1/nu2api/nucore/common.h"
 
-int NuFileRead(int file, void *dst, int size);
+extern "C" int NuFileRead(int file, void *dst, int size);
 
 f32 NuFileReadFloat(int file) {
     f32 value;

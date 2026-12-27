@@ -77,7 +77,7 @@ i32 Lever_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
     return 1;
 }
 
-void Lever_GetAbsTargetPos(LEVER *lever, nuvec_s *out) {
+extern "C" void Lever_GetAbsTargetPos(LEVER *lever, nuvec_s *out) {
     if (lever != NULL && out != NULL) {
         nuvec_s t = lever->v40;
         t.y += 0.005f;

@@ -7,7 +7,7 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 static f32 Cheat_PowerUpTime = 0;
 i32 ONEPLAYERPOWERUPS = 1;
 
-i32 Cheat_PowerUpActive(i32 index) {
+extern "C" i32 Cheat_PowerUpActive(i32 index) {
     i32 player;
     if (ONEPLAYERPOWERUPS != 0) {
         if (index != 0 && index != 1) {

@@ -1079,7 +1079,7 @@ i32 NuTimeBarSlotEnd(i32 timer, i32 colour);
 
 i32 NuTimeBarCreateSet(i32 *colours);
 
-void NuTimeBarSetRender(i32 set);
+extern "C" void NuTimeBarSetRender(i32 set);
 ThingManager *theThingManager;
 
 struct Flag254View {
@@ -1151,19 +1151,19 @@ class VtblZero4 {
     int a, b, c;
 };
 
-void NuQFntPushPrintMode(u32 mode);
+extern "C" void NuQFntPushPrintMode(u32 mode);
 
-void NuQFntPopPrintMode(void);
+extern "C" void NuQFntPopPrintMode(void);
 
-void NuQFntPushCoordinateSystem(i32 mode);
+extern "C" void NuQFntPushCoordinateSystem(i32 mode);
 
-void NuQFntPopCoordinateSystem(void);
+extern "C" void NuQFntPopCoordinateSystem(void);
 
-void NuQFntSet(vufnt_s *font);
+extern "C" void NuQFntSet(vufnt_s *font);
 
-void NuQFntSetScale(vufnt_s *font, f32 x_scale, f32 y_scale);
+extern "C" void NuQFntSetScale(vufnt_s *font, f32 x_scale, f32 y_scale);
 
-void NuQFntSetPointSize(vufnt_s *fontp, f32 width, f32 height);
+extern "C" void NuQFntSetPointSize(vufnt_s *fontp, f32 width, f32 height);
 struct QFntFile_s;
 
 void NuQFntMove2d(QFntFile_s *font, f32 x, f32 y, f32 z);
@@ -1172,9 +1172,9 @@ void NuQFntSetColour2d(vufnt_s *font, u32 colour);
 
 void NuQFntPrint2dU(vufnt_s *font, char *text);
 
-float NuQFntGetLengthScale(void);
+extern "C" float NuQFntGetLengthScale(void);
 
-float NuQFntGetHeightScale(void);
+extern "C" float NuQFntGetHeightScale(void);
 
 struct FreeNode00590df0 {
     FreeNode00590df0 *next;
@@ -2980,9 +2980,9 @@ void Unk005890d0Obj::Fn(i32 a, i32 b, i32 c) {
     }
 }
 
-int NuFileOpen(char *path, int mode);
+extern "C" int NuFileOpen(char *path, int mode);
 
-void NuFileClose(int file);
+extern "C" void NuFileClose(int file);
 
 struct Unk005891b0Str : Unk00587b90Obj {
     Unk005891b0Str(const char *s) {

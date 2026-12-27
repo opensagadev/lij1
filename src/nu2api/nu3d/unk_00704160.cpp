@@ -140,13 +140,13 @@ struct QFntLoadResult *FUN_00703b60(char *name, u32 *cursor, u32 limit);
 
 i32 NuTexRead(char *path, u32 *cursor, u32 limit);
 
-void NuTexDestroy(int);
+extern "C" void NuTexDestroy(int);
 
 void Unk_HookUser_006d46c0_704160(void *p) {
     AnimationDiagnosticNoOp(p);
 }
 
-void PCByteCopy(unsigned char *destination, unsigned char *source, i32 size);
+extern "C" void PCByteCopy(unsigned char *destination, unsigned char *source, i32 size);
 
 static inline NUMTL *NuMtlCreate3D(i32 count) {
     return (NUMTL *)FUN_006fdbf0(1, count, numtl_renderplane);

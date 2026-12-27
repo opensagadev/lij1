@@ -13,7 +13,7 @@ void NuFileInitEarly(void) {
 
 int NuFileExistQuiet(char *name);
 
-int NuFileExists(char *name) {
+extern "C" int NuFileExists(char *name) {
     return NuFileExistQuiet(name);
 }
 
@@ -31,7 +31,7 @@ struct nudev_s {
 
 char *NuStrStr(char *haystack, const char *needle);
 
-int NuStrNICmp(const char *a, const char *b, int n);
+extern "C" int NuStrNICmp(const char *a, const char *b, int n);
 
 void NuFileUpCase(nudev_s *device, char *filepath);
 
@@ -108,13 +108,13 @@ i32 NuPSFileClose(i32 fh) {
     return ok == FALSE;
 }
 
-i32 NuPSFileRead(i32 fh, void *buf, i32 size) {
+extern "C" i32 NuPSFileRead(i32 fh, void *buf, i32 size) {
     DWORD read = 0;
     ReadFile(g_nuPSFileHandles[fh], buf, size, &read, NULL);
     return read;
 }
 
-i32 NuPSFileWrite(i32 fh, void *buf, i32 size) {
+extern "C" i32 NuPSFileWrite(i32 fh, void *buf, i32 size) {
     DWORD written = 0;
     if (WriteFile(g_nuPSFileHandles[fh], buf, size, &written, NULL)) {
         return written;
@@ -122,7 +122,7 @@ i32 NuPSFileWrite(i32 fh, void *buf, i32 size) {
     return 0;
 }
 
-__int64 NuPSFileLSeek(i32 fh, __int64 offset, i32 whence) {
+extern "C" __int64 NuPSFileLSeek(i32 fh, __int64 offset, i32 whence) {
     LARGE_INTEGER dist;
     LARGE_INTEGER pos;
     DWORD method;

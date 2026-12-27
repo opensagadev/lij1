@@ -268,7 +268,7 @@ extern i32 g_unk00931fe8;
 
 void DebReAlloc(debris_key_s *key, i32 particle_count);
 
-void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
+extern "C" void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
 
 extern f32 g_unklb1x008513fc;
 extern f32 debris_time_increment;
@@ -420,7 +420,7 @@ struct SOUNDINFO_0054ea20 {
     char pad1[0x38];
 };
 
-f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
+extern "C" f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
 
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 
@@ -496,15 +496,15 @@ i32 NuPortalClipTest(struct NUGSCN_s *, NUVEC *, f32, i16);
 
 i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
 
-void NuMtxTranslate(NUMTX *matrix, NUVEC *translation);
+extern "C" void NuMtxTranslate(NUMTX *matrix, NUVEC *translation);
 
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+extern "C" void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
-NUMTX *NuCameraGetMtx(void);
+extern "C" NUMTX *NuCameraGetMtx(void);
 
 void Unk_SetGlobal_006c4d60(NUMTX *);
 
-void NuMtxPreScaleX(NUMTX *matrix, f32 scale_x);
+extern "C" void NuMtxPreScaleX(NUMTX *matrix, f32 scale_x);
 
 void FUN_006d2ad0(void *, void *, DdMaterial *, f32, NUMTX *, i32, f32, f32, f32, f32);
 
@@ -653,8 +653,8 @@ void DebrisDraw(i32 unused, i32 pass) {
 }
 
 extern u8 debris_object_switches[128];
-extern u16 SfxBits[100];
-extern SOUNDINFO_0054ea20 *g_soundInfo;
+extern "C" u16 SfxBits[100];
+extern "C" SOUNDINFO_0054ea20 *g_soundInfo;
 
 void SetSfxBitOnByIndex(i32 index) {
     i32 sfx_id;
@@ -940,7 +940,7 @@ i32 FUN_006eb450(i32 a, i32 b, i32 c);
 
 void Unk_00655280(int a);
 
-void NuRndrEndScene(void);
+extern "C" void NuRndrEndScene(void);
 
 void FUN_00575550(i32 flicker) {
     if (DebrisGlassInitialized != 0) {
@@ -1000,12 +1000,12 @@ struct LpTerrain {
     char pad6c[0xa48c - 0x6c];
     i32 max_platforms; // 0xa48c
 };
-extern struct TERRAIN_SET *CurrentTerrain;
+extern "C" struct TERRAIN_SET *CurrentTerrain;
 #define CurrentTerrain_x ((LpTerrain *)CurrentTerrain)
 
-void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
+extern "C" void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
 
-i32 NuSpecialGetInstanceix(nuhspecial_s *special);
+extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 
 i32 NuGScnFindSpecialByName(char *name, struct NUGSCN_s *scene);
 extern i32 edanim_params_used;
@@ -1109,7 +1109,7 @@ numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
-void NuMtxInvRSS(numtx_s *inverse, numtx_s *matrix);
+extern "C" void NuMtxInvRSS(numtx_s *inverse, numtx_s *matrix);
 
 // from saga-pc gameapi/gameliball.cpp
 i32 edanimParamCreate(i32 instance_id) {
@@ -1174,7 +1174,7 @@ void edgraStartPage(i8 page);
 extern i32 edgra_page_vectors_valid[8];
 extern i32 edgra_page_calculate_done[8];
 
-void NuFadeObjInit(void);
+extern "C" void NuFadeObjInit(void);
 
 void NuWindInit(void);
 extern i32 edgra_units_used;
@@ -1223,7 +1223,8 @@ struct NuWSrc;
 struct NuWMtx;
 struct NuWNewGrp;
 
-FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, FadeMtx *matrices, i16 count, f32 near_distance, f32 far_distance, i32 flags);
+extern "C" FadeGrpFull *NuFadeObjCreateMtx(FadeSource *source, FadeMtx *matrices, i16 count, f32 near_distance, f32 far_distance,
+                                           i32 flags);
 
 NuWNewGrp *NuWindCreateMtx(NuWSrc *source, NuWMtx *matrices, i16 count, f32 value20, f32 value24, i32 flags, f32 near_distance,
                            f32 far_distance);
@@ -1578,7 +1579,7 @@ i32 edgraLoadPage(char *path, struct nugscn_s *scene, void *terrain, VARIPTR *bu
     return -1;
 }
 
-extern const f64 ActionSnapWeightedRandomZero;
+extern "C" const f64 ActionSnapWeightedRandomZero;
 
 // from saga-pc gameapi/gameliball.cpp
 static void UpdateTotalPtls(DEBRIS_INFO *effect) {
@@ -1633,7 +1634,7 @@ extern i32 edpp_num_orphans;
 extern i32 EdppTypesError;
 extern DEBRIS_INFO *effecttypes;
 
-i32 edppLoadPage(char *path, i8 flag, struct NUGSCN_s *scene) {
+extern "C" i32 edppLoadPage(char *path, i8 flag, struct NUGSCN_s *scene) {
     i32 page;
     i32 n;
     i32 version;
@@ -1967,7 +1968,7 @@ void FUN_005778d0(i32 count) {
     }
 }
 
-void edppStartPage(i32 page) {
+extern "C" void edppStartPage(i32 page) {
     for (i32 i = 0; i < 512; i++) {
         if (edpp_ptls[i].instance_id != -1 && edpp_ptls[i].page == (i8)page) {
             edpp_ptls[i].effect_index = LookupDebrisEffectPageIgnore(edpp_ptls[i].name, page, 0);
@@ -2012,7 +2013,7 @@ struct Unk5819e0Eff {
     i8 page;
 };
 
-void edppStopPage(i8 page) {
+extern "C" void edppStopPage(i8 page) {
     g_unk00a0a48c[page] = 0;
     g_unk009e3944[page] = 0;
     g_unk009e3998 = 0;
@@ -2073,7 +2074,7 @@ extern i32 freeDmaDebType;
 extern i32 *DmaDebTypes;
 
 // from saga-pc gameapi/gameliball.cpp
-void edppClearPage(i8 page) {
+extern "C" void edppClearPage(i8 page) {
     i32 index;
     i32 key;
     i32 handle;
@@ -2308,7 +2309,7 @@ static i32 TerrPolyObj;
 static SyShape *TerrPoly;
 static u8 TerrWallInfo;
 static i32 PlatCrush;
-extern i32 terrhitflags;
+extern "C" i32 terrhitflags;
 static i16 castnum;
 static SyImpactRecord *TerImpactData;
 static i32 *TerImpactDataCount;
@@ -2329,7 +2330,7 @@ extern "C" void *NuScratchAlloc32(i32 size);
 
 extern "C" void NuScratchRelease(void);
 
-void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags);
+extern "C" void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags);
 
 i32 PlatformChecks(i32 count, NUVEC *movement);
 
@@ -2360,7 +2361,7 @@ __declspec(noinline) static void NewTerrStoreAnyInfo(void) {
     }
 }
 
-i32 TerrainPlatformEmbedded(NUVEC *movement);
+extern "C" i32 TerrainPlatformEmbedded(NUVEC *movement);
 
 extern "C" i32 TerrShapeSideStep(NUVEC *position, NUVEC *movement, u8 *hit_flags);
 static f32 TerrWallDeflectYScale;
@@ -3253,7 +3254,7 @@ extern "C" void NewTerrainScaleY(NUVEC *position, NUVEC *movement, u8 *hit_flags
                          0);
 }
 
-i32 NewRayCastScaleYMask(NUVEC *, NUVEC *, f32, f32, i32, u32);
+extern "C" i32 NewRayCastScaleYMask(NUVEC *, NUVEC *, f32, f32, i32, u32);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -3362,7 +3363,7 @@ void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position, NUVEC 
     }
 }
 
-void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, NUVEC *position, i32 count) {
+extern "C" void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, NUVEC *position, i32 count) {
     AddFiniteShotDebrisEffect2(handle, effect, position, NULL, NULL, count);
 }
 

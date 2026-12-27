@@ -1835,7 +1835,7 @@ struct SC_PICKUP {
     Unklb1x_636_930Gizmo *position_gizmo;
 };
 struct nuvec_s;
-extern nuvec_s v010;
+extern "C" nuvec_s v010;
 
 int ReleaseHearts(void);
 

@@ -71,7 +71,7 @@ typedef struct WORLDINFO_s {
 #define DOOR_FLAG_USE_AS_START 0x8
 struct GameObject_s;
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 static WORLDINFO_s *D_worldinfo;
 static DOOR_s *D_door;
 
@@ -129,14 +129,14 @@ typedef void (*DoorCallback)(WORLDINFO_s *world, DOOR_s *door);
 
 typedef i32 (*DoorCheckCallback)(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object);
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
-LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
+extern "C" LEVELDATA *Level_FindByName(char *name, i32 *idx_out);
 struct nugspline_s;
 
-nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
+extern "C" nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 
 void D_level(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {

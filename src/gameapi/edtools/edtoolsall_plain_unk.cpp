@@ -34,13 +34,13 @@ struct SpecialBuf {
 };
 struct nuhspecial_s;
 
-char *NuSpecialGetName(nuhspecial_s *sp);
+extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
 
-int NuStrNICmp(const char *a, const char *b, int n);
+extern "C" int NuStrNICmp(const char *a, const char *b, int n);
 
 i32 NuGScnNumSpecials(struct nugscn_s *scene);
 
-void NuGScnGetSpecial(SpecialBuf *out, struct nugscn_s *scene, i32 idx);
+extern "C" void NuGScnGetSpecial(SpecialBuf *out, struct nugscn_s *scene, i32 idx);
 
 void fun_0065b5e0(void) {
 }
@@ -161,7 +161,7 @@ extern PC_EDGRACLUMP *GrassClumps;
 
 void NuWindSetup(u8 **mem, i32 unused, i32 arg, i32 count);
 
-void NuFadeObjSetup(VARIPTR *buffer, VARIPTR *buffer_end, i32 max_data, i32 max_groups);
+extern "C" void NuFadeObjSetup(VARIPTR *buffer, VARIPTR *buffer_end, i32 max_data, i32 max_groups);
 
 void edgraSetup(VARIPTR *buffer, VARIPTR *end, i32 clumps, i32 individual_clumps, i32 units_per_clump) {
     EdgraMaxClumps = clumps;
@@ -194,11 +194,11 @@ extern NUMTX *edgra_page_matrix_stack[8];
 
 extern "C" f32 NuFsqrt(f32 f);
 
-u32 NuRandIntSeeded(u32 *seed);
+extern "C" u32 NuRandIntSeeded(u32 *seed);
 
-f32 NuRandFloatSeeded(u32 *seed);
+extern "C" f32 NuRandFloatSeeded(u32 *seed);
 
-f32 *FUN_00652f00(f32 *out, void *pos);
+extern "C" f32 *FUN_00652f00(f32 *out, void *pos);
 
 // from saga-pc gameapi/gameliball.cpp (edgraCalculatePage)
 void edgraCalculatePage(i8 page, i32 calculate_vectors) {

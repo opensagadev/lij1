@@ -30,7 +30,7 @@ HINT *Hint_FindHint(i32 id) {
 }
 
 extern HINT *g_unk00acce9c;
-extern char **TTab;
+extern "C" char **TTab;
 
 i32 Hint_isAvailable(i32 id) {
     HINT *h;
@@ -86,7 +86,7 @@ void RegisterWithHintSys(void (*draw_fn)(HINT *, i32), HINT *hints, u32 *save_bi
     hintsys.active_hint = NULL;
 }
 
-void Hint_CancelCurrent(void) {
+extern "C" void Hint_CancelCurrent(void) {
     HINT *hint = hintsys.active_hint;
     if (hint != NULL) {
         if (hint->display_duration != 0.0f && (f64)hint->display_duration - 0.5 > hintsys.display_elapsed) {
@@ -285,7 +285,7 @@ void Hint_SetHint(Unk5f82b0Hint *h, i32 force, i32 arg3) {
 }
 
 // from saga-pc legoapi/hint.cpp
-void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {
+extern "C" void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {
     HINT *hint;
     if (hintsys.active_hint != NULL && hintsys.active_hint->id == hint_id) {
         return;
@@ -306,7 +306,7 @@ struct Unk005f8400View {
     u8 f16;
 };
 
-void Hint_SetComplete(i32 id) {
+extern "C" void Hint_SetComplete(i32 id) {
     if (id != -1) {
         Unk005f8400View *h = (Unk005f8400View *)Hint_FindHint(id);
         if (h != NULL && h->f16 == 0 && h->f14 != 0) {

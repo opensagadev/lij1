@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-void NuFileClose(int);
+extern "C" void NuFileClose(int);
 
 struct NuPad {
     unsigned char connected;
@@ -264,13 +264,13 @@ static volatile NuFileUnkae4ed0 *unpack_file_info;
 static volatile NUDATOPENFILEINFO *unpack_file_odi;
 static int decode_buffer_left;
 // Buffer sizes unknown (saga's 0x40000 would overlap neighbouring globals).
-static char decode_buffer[0x10000];
+static char decode_buffer[0x8000];
 static int decode_buffer_pos;
-static char read_buffer[0xc000];
+static char read_buffer[0x8000];
 static volatile int read_buffer_size;
 static volatile int read_buffer_decoded_size;
 
-int NuFileRead(int file, void *buf, int size);
+extern "C" int NuFileRead(int file, void *buf, int size);
 
 int ExplodeBufferSize(char *buf);
 
@@ -428,7 +428,7 @@ struct NUDATHDR {
     char *name;                      // 0xbc
 };
 
-void Unk_006a9510(...);
+extern "C" void Unk_006a9510(...);
 
 void NuPadUpdatePads(void);
 
@@ -557,60 +557,15 @@ static int NuPadGetMaxGamePads(void) {
     return g_nuPadUnk9707bc;
 }
 
-inline void NuPadRecordPlay(NUGENERICPAD *pad) {
-    VARIPTR *record_ptr;
+void NuPadRecordPlay(NUGENERICPAD *pad);
 
-    if (pad->is_valid && nuapi.pad_record.mode == 2 && (pad->digital_buttons & nuapi.pad_record.end_play_buttons) != 0) {
-        nuapi.pad_record.mode = 0;
-    }
-
-    if (pad->is_valid && nuapi.pad_record.mode == 1 && (pad->digital_buttons & nuapi.pad_record.end_record_buttons) != 0) {
-        nuapi.pad_record.should_end = 1;
-    }
-
-    record_ptr = (VARIPTR *)&nuapi.pad_record.record.f32_ptr;
-
-    switch (nuapi.pad_record.mode) {
-        case 1:
-            *record_ptr->u32_ptr++ = pad->is_valid;
-            if (pad->is_valid) {
-                *record_ptr->u8_ptr++ = pad->analog_left_x;
-                *record_ptr->u8_ptr++ = pad->analog_left_y;
-                *record_ptr->u8_ptr++ = pad->analog_right_x;
-                *record_ptr->u8_ptr++ = pad->analog_right_y;
-                *record_ptr->u8_ptr++ = pad->analog_l1;
-                *record_ptr->u8_ptr++ = pad->analog_l2;
-                *record_ptr->u8_ptr++ = pad->analog_r1;
-                *record_ptr->u8_ptr++ = pad->analog_r2;
-                *record_ptr->u32_ptr++ = pad->digital_buttons;
-            }
-            break;
-        case 2:
-            pad->is_valid = *record_ptr->u32_ptr++;
-            if (pad->is_valid) {
-                pad->analog_left_x = *record_ptr->u8_ptr++;
-                pad->analog_left_y = *record_ptr->u8_ptr++;
-                pad->analog_right_x = *record_ptr->u8_ptr++;
-                pad->analog_right_y = *record_ptr->u8_ptr++;
-                pad->analog_l1 = *record_ptr->u8_ptr++;
-                pad->analog_l2 = *record_ptr->u8_ptr++;
-                pad->analog_r1 = *record_ptr->u8_ptr++;
-                pad->analog_r2 = *record_ptr->u8_ptr++;
-                pad->digital_buttons = *record_ptr->u32_ptr++;
-            }
-            break;
-        default:
-            break;
-    }
-}
-
-int NuPad_Interface_GetMaxDevices(void);
+extern "C" int NuPad_Interface_GetMaxDevices(void);
 
 int GetUnk009cbcd0(void);
 
-unsigned char NuPadReadOutputs(int port, unsigned char *lx, unsigned char *ly, unsigned char *rx, unsigned char *ry, unsigned char *l1,
-                               unsigned char *l2, unsigned char *r1, unsigned char *r2, unsigned int *buttons, unsigned char *analog_pad,
-                               int *analog_button_flags);
+extern "C" unsigned char NuPadReadOutputs(int port, unsigned char *lx, unsigned char *ly, unsigned char *rx, unsigned char *ry,
+                                          unsigned char *l1, unsigned char *l2, unsigned char *r1, unsigned char *r2, unsigned int *buttons,
+                                          unsigned char *analog_pad, int *analog_button_flags);
 
 int Unk00519790(int port);
 

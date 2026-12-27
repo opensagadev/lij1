@@ -45,7 +45,7 @@ struct QFntMtlFlags1f0 {
 };
 
 void NuQFntMoveRS(void *stream, QFNTFILE *font, f32 x, f32 y, f32 z);
-extern QFNTFILE *system_qfont;
+extern "C" QFNTFILE *system_qfont;
 extern i32 g_unk029f3b94;
 
 // The platform data NuQFntLoadPtr appends to a font.
@@ -205,7 +205,7 @@ void PCBuildLegacySkeletalJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_fla
                                 NUVEC *scale, NUVEC *parent_scale, NUMTX *matrix, NUHGOBJ_JOINT_OVERRIDE *override, NUVEC *root_translation,
                                 NUVEC *locator_translation);
 
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+extern "C" void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 extern i32 ddmaxjoints;
 
 struct Unk00704b60Obj {

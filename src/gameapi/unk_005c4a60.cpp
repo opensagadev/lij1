@@ -57,9 +57,9 @@ typedef struct NUINSTANIM_UNK_s {
     u16 anim_ix; // 0x5c
 } NUINSTANIM_UNK;
 
-nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
-void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 a, i32 b);
+extern "C" void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 a, i32 b);
 
 typedef struct UNK005d2350_s {
     u8 pad0[0x30];

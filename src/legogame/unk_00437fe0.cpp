@@ -155,7 +155,7 @@ struct Unk4380d0Obj {
     u16 f140;
 };
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos, i32 count, f32 time, i32 a, i32 b, i32 c);
 

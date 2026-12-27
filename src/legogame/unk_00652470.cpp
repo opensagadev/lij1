@@ -7,7 +7,7 @@
 #include <stdio.h>
 
 extern char *fullslotname(i32);
-extern i32 saveload_slotcode[6];
+extern "C" i32 saveload_slotcode[6];
 // Defined here: PCSaveSlot only matches when the array is not extern.
 i32 saveload_slotused[6] = {0};
 
@@ -249,7 +249,7 @@ void Unk_00652ca0(void) {
 }
 
 extern "C++" void Unk_00718b70(char *s);
-extern i32 saveload_autosave;
+extern "C" i32 saveload_autosave;
 
 void SaveGame_SetSlotName(i32 slot) {
     sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, (const char *)PcProductName);

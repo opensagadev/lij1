@@ -22,7 +22,7 @@ extern f32 memcard_savemessage_delay;
 extern f32 memcard_saveresult_delay;
 extern f32 memcard_autosavepredelay;
 extern f32 memcard_autosavepostdelay;
-extern i32 memcard_autosaveinprogress;
+extern "C" i32 memcard_autosaveinprogress;
 extern f32 memcard_formatresult_delay;
 extern f32 memcard_createmessage_delay;
 extern f32 memcard_createresult_delay;
@@ -33,7 +33,7 @@ extern i32 saveload_cardtype;
 extern i32 memcard_justformatted;
 extern i32 saveload_autosavedisabled;
 extern i32 memcard_autosavestarted;
-extern i32 memcard_autosaveneeded;
+extern "C" i32 memcard_autosaveneeded;
 extern i32 memcard_autosavedisabled;
 extern i32 memcard_loadneeded;
 extern i32 saveload_cardformatted;
@@ -42,31 +42,31 @@ extern i32 memcard_loadcorrupt;
 extern i32 memcard_loadstarted;
 extern i32 memcard_loadfailed;
 extern i32 saveload_error;
-extern i32 saveload_autosave;
-extern i32 MenuLoadOccurred;
+extern "C" i32 saveload_autosave;
+extern "C" i32 MenuLoadOccurred;
 extern i32 memcard_deletestarted;
 extern i32 MenuSaveOccurred;
 extern SAVE_VOID_FN savesuccessfn;
-extern i32 menu_flash;
-extern u8 MENUFLASH0R;
-extern u8 MENUFLASH0G;
-extern u8 MENUFLASH0B;
-extern u8 MENUFLASH1R;
-extern u8 MENUFLASH1G;
-extern u8 MENUFLASH1B;
-extern f32 menu_pulsate;
-extern u8 MENUENTRYR;
-extern u8 MENUENTRYG;
-extern u8 MENUENTRYB;
-extern i32 MenuA;
-extern f32 MenuTextScale;
+extern "C" i32 menu_flash;
+extern "C" u8 MENUFLASH0R;
+extern "C" u8 MENUFLASH0G;
+extern "C" u8 MENUFLASH0B;
+extern "C" u8 MENUFLASH1R;
+extern "C" u8 MENUFLASH1G;
+extern "C" u8 MENUFLASH1B;
+extern "C" f32 menu_pulsate;
+extern "C" u8 MENUENTRYR;
+extern "C" u8 MENUENTRYG;
+extern "C" u8 MENUENTRYB;
+extern "C" i32 MenuA;
+extern "C" f32 MenuTextScale;
 extern u8 MENUNORMALB;
 extern u8 MENUNORMALR;
 extern u8 MENUNORMALG;
 extern char *apitxt_SLOT;
 extern char *apitxt_PRESENT;
-extern i32 saveload_freespace;
-extern i32 SAVESIZE_ADDITIONAL;
+extern "C" i32 saveload_freespace;
+extern "C" i32 SAVESIZE_ADDITIONAL;
 extern char *apitxt_EMPTY;
 extern char *apitxt_NOSPACE;
 extern u8 MENUWARNB;
@@ -145,7 +145,7 @@ i32 memcard_autosave = 0;
 i32 memcard_autosaveenabled = 0;
 extern i32 memcard_autosave_blocked;
 
-f32 NuTimeGetFrameTime(void);
+extern "C" f32 NuTimeGetFrameTime(void);
 
 void saveloadASLoad(i32 slot, void *buffer, i32 size);
 
@@ -358,10 +358,10 @@ i32 TriggerAutoSave(void) {
 
 extern void (*buttonmapfn)(char *, char *);
 
-int PcInput_GetCtrlStringPlayer();
+extern "C" int PcInput_GetCtrlStringPlayer();
 
 extern "C" i32 PcInput_GetCtrlInputString(int pad, int ctrl, char *out);
-extern i32 g_unklb1x00ad746c;
+extern void (*buttonmapfn)(char *, char *);
 
 typedef struct vufnt_s VUFNT;
 
@@ -407,7 +407,7 @@ void Text3DStringEncodeFont(unsigned char *source, u16 *destination, void *font)
 extern VUFNT *SmartTextFont;
 extern void *g_unk00ad8388;
 
-void Text3DStringEncode(char *source, u16 *destination) {
+extern "C" void Text3DStringEncode(char *source, u16 *destination) {
     void *font = SmartTextFont;
     if (font == 0) {
         font = g_unk00ad8388;
@@ -417,7 +417,7 @@ void Text3DStringEncode(char *source, u16 *destination) {
 
 void TextRegisterButtonMapFn(i32 v) {
     if (v) {
-        g_unklb1x00ad746c = v;
+        buttonmapfn = (void (*)(char *, char *))v;
     }
 }
 
@@ -516,13 +516,13 @@ struct Fnt006996b0 {
     f32 f14;
 };
 
-void NuQFntSet(VUFNT *font);
+extern "C" void NuQFntSet(VUFNT *font);
 
-void NuQFntSetScale(VUFNT *font, f32 x, f32 y);
+extern "C" void NuQFntSetScale(VUFNT *font, f32 x, f32 y);
 
-void NuQFntSetColour(VUFNT *font, u32 colour);
+extern "C" void NuQFntSetColour(VUFNT *font, u32 colour);
 
-void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
+extern "C" void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 
 void NuQFntPrintW(VUFNT *font, u16 *text);
 
@@ -613,11 +613,11 @@ f32 FUN_006996b0(void *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, u32 colour, i3
 
 extern i32 TextPrintMode;
 
-void NuQFntPushPrintMode(u32 mode);
+extern "C" void NuQFntPushPrintMode(u32 mode);
 
-void NuQFntPopPrintMode(void);
+extern "C" void NuQFntPopPrintMode(void);
 
-f32 NuQFntHeight(VUFNT *font);
+extern "C" f32 NuQFntHeight(VUFNT *font);
 
 #define IS_BUTTON(d, i) (((d)[i] == 0xd4 && (d)[(i) + 1] >= 0xb1 && (d)[(i) + 1] <= 0xbf) || ((d)[i] == 0xd5 && (d)[(i) + 1] == 0x80))
 
@@ -649,9 +649,9 @@ struct MSGMTL_s {
     u32 b18 : 1;
 };
 
-numtl_s *NuMtlCreate(i32 count);
+extern "C" numtl_s *NuMtlCreate(i32 count);
 
-void NuMtlUpdate(struct numtl_s *mtl);
+extern "C" void NuMtlUpdate(struct numtl_s *mtl);
 extern MSGMTL_s *MessageMtl;
 extern i32 MessageMtlInit;
 
@@ -818,13 +818,13 @@ void MessageBoxInitMtl(void) {
 
 extern const f64 g_unk0081e050;
 
-i32 NuRndrBeginScene(i32 flags);
+extern "C" i32 NuRndrBeginScene(i32 flags);
 
-void NuRndrEndScene(void);
+extern "C" void NuRndrEndScene(void);
 
-void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
+extern "C" void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 
-void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 *colours, void *material);
+extern "C" void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 *colours, void *material);
 
 #define DRAW_MESSAGE_EDGE(x, y, w, h, u0, v0, u1, v1, c0, c1, c2, c3)                                                                      \
     do {                                                                                                                                   \
@@ -903,7 +903,7 @@ i32 create_qfont3dz = 0;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-VUFNT *LoadGameFont(char *path, char *texture_path, VARIPTR *buffer, VARIPTR *end, i32 plane) {
+extern "C" VUFNT *LoadGameFont(char *path, char *texture_path, VARIPTR *buffer, VARIPTR *end, i32 plane) {
     QFont2D = NuQFntLoadPtr(path, texture_path, 4, plane, buffer, end);
     if (QFont2D != NULL) {
         if (create_qfont2dlower != 0) {
@@ -946,9 +946,9 @@ void UnloadGameFont(i32 unused) {
 
 i32 NuQFntSetCoordinateSystem(i32 mode);
 
-void NuQFntSetSpaceWidth(VUFNT *font, f32 width);
+extern "C" void NuQFntSetSpaceWidth(VUFNT *font, f32 width);
 
-void SetQFont2D() {
+extern "C" void SetQFont2D() {
     NuQFntSetCoordinateSystem(3);
     NuQFntSet(QFont2D);
     NuQFntSetSpaceWidth(QFont2D, 12.0f);
@@ -1118,15 +1118,15 @@ struct Fnt0069bd40 {
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/gameapi/menu_unk.h"
 
-void NuQFntPushCoordinateSystem(i32 mode);
+extern "C" void NuQFntPushCoordinateSystem(i32 mode);
 
-void NuQFntPopCoordinateSystem(void);
+extern "C" void NuQFntPopCoordinateSystem(void);
 
 void NuQFntSetMtx(VUFNT *font, struct numtx_s *mtx);
 
 void NuQFntSetICGap(VUFNT *font, f32 gap);
 
-numtx_s *NuCameraGetMtx(void);
+extern "C" numtx_s *NuCameraGetMtx(void);
 extern f32 g_unk009704d8;
 
 extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, u32 alignment, u32 colour,
@@ -1209,11 +1209,11 @@ extern i32 MenuDrawDropShadows;
 extern i32 MenuSFX;
 extern i32 MENUSFX_MENUBACK;
 
-void BackupMenu(void);
+extern "C" void BackupMenu(void);
 
 extern "C" void PcQuitToWindows(void);
 
-MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused);
+extern "C" MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused);
 extern i32 MenuVideoConfirmWait;
 extern f32 MenuVideoConfirmDuration;
 extern u8 g_unk00920825;
@@ -1238,7 +1238,7 @@ struct PC_DEVICE_BACKEND : CD3DCoreRes {
     bool SupportsMultisample(i32 type);
 };
 
-extern PC_DEVICE_BACKEND PCDeviceBackend;
+extern "C" PC_DEVICE_BACKEND PCDeviceBackend;
 
 // The video options being edited by the menu.
 struct Unk696310 {
@@ -1259,7 +1259,7 @@ struct PcCfgDefaultsView {
     void FUN_0051c830();
 };
 
-extern PcCfgDefaultsView PcWindowOptions;
+extern "C" PcCfgDefaultsView PcWindowOptions;
 extern i32 g_unk0092082c;
 extern i32 g_unk009207bc;
 extern i32 g_unk009207c0;
@@ -1274,7 +1274,7 @@ extern "C" char HubButtonStringBuffer[];
  * for nonzero rather than string contents. */
 extern "C" char *TextInputActionLabel(i32 device, i32 action, i32, i32);
 
-i32 NuPadGetPort(i32 player);
+extern "C" i32 NuPadGetPort(i32 player);
 
 extern "C" char *TextButtonString(i32 action, const char *player0, const char *player1) {
     char first[32] = "";
@@ -1464,10 +1464,10 @@ void MenuText3DShadow(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u
     Text3DExLimit(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha, -1, 0);
 }
 
-extern f32 MENUDY;
-extern f32 MenuTextScale;
+extern "C" f32 MENUDY;
+extern "C" f32 MenuTextScale;
 
-extern i32 saveload_slotused[];
+extern "C" i32 saveload_slotused[];
 
 struct MenuInfoView {
     u32 pad0[2];
@@ -1665,11 +1665,11 @@ void loadsaveCallEachFrame(void) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue) {
+extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue) {
     Text3DEx(text, x, y, z, x_scale, y_scale, z_scale, alignment, red, green, blue, 128);
 }
 
-void *LoadButtonFont(void *a1, void *a2, void *a3, void *a4, void *a5) {
+extern "C" void *LoadButtonFont(void *a1, void *a2, void *a3, void *a4, void *a5) {
     g_unk0097050c = 1.0f;
     void *r = g_unk00ad83a0;
     if (r == NULL) {
@@ -1697,13 +1697,13 @@ void Unk_0069c930(char *text, i32 red, i32 green, i32 blue) {
     MenuSmartTextEx(text, 0.0f, -0.3f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, red, green, blue, 1.7f, 4, NULL, 0, MenuA);
 }
 
-extern f32 dme_sx;
-extern f32 dme_sy;
+extern "C" f32 dme_sx;
+extern "C" f32 dme_sy;
 extern f32 g_unk0096f8c4;
-extern f32 menu_pulsate;
-extern i32 dme_align;
-extern i32 menu_flash;
-extern i32 dme_rgb;
+extern "C" f32 menu_pulsate;
+extern "C" i32 dme_align;
+extern "C" i32 menu_flash;
+extern "C" i32 dme_rgb;
 extern u8 MENUFLASH0R, MENUFLASH0G, MENUFLASH0B, MENUFLASH1R, MENUFLASH1G, MENUFLASH1B, dme_b, dme_r, dme_g, MENUENTRYR, MENUENTRYG,
     MENUENTRYB;
 
@@ -2139,7 +2139,7 @@ extern char *apitxt_CANCEL;
 
 void DrawMenuEntryEx(MENU *, char *, u8);
 extern char *apitxt_RETRY;
-extern f32 MENUDY;
+extern "C" f32 MENUDY;
 extern f32 MENUBOTY;
 
 // name is a pairing hint (saga-pc-guess): verify

@@ -16,9 +16,9 @@ typedef struct WORLDINFO_s {
     struct PUZZLE_s *puzzle; // 0x52fc
 } WORLDINFO;
 
-i32 NuFileExists(char *name);
+extern "C" i32 NuFileExists(char *name);
 
-void SpecialSfxLoad(char *path, WORLDINFO *world);
+extern "C" void SpecialSfxLoad(char *path, WORLDINFO *world);
 
 struct SpVec3 {
     f32 x, y, z;

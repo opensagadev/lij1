@@ -37,7 +37,7 @@ struct CDATA48_s {
     u8 pad8[0x48 - 8];
 };
 
-extern CDATA48_s *CDataList;
+extern "C" CDATA48_s *CDataList;
 
 // from saga-pc legoapi/collection.cpp
 void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y) {
@@ -63,7 +63,7 @@ static inline i32 Unk_InList(i32 id) {
     return GCDataList[id].s1c8;
 }
 
-i32 Collection_Got(i32 id) {
+extern "C" i32 Collection_Got(i32 id) {
     i32 result;
     i32 area;
     if ((CDataList[id].model_flags & 0x4000000) && (area = AreaFromMiniKitID(id)) != -1) {
@@ -83,7 +83,7 @@ i32 Collection_Got(i32 id) {
     return result;
 }
 
-i32 AddToCollection(i32);
+extern "C" i32 AddToCollection(i32);
 
 // from saga-pc legoapi/collection.cpp
 extern "C" void CollectAllCharacters(i32 only_story) {

@@ -2,7 +2,7 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/nu3d/nucamera.h"
 
-void NuHeapDestroy(void *heap);
+extern "C" void NuHeapDestroy(void *heap);
 
 extern "C" void *NuAllocManagerAllocateAligned(void *heap, u32 size, u32 alignment);
 
@@ -90,11 +90,11 @@ extern nucamera_s *NuCameraCreate(void);
 
 void NuCameraDestroy(NUCAMERA *camera);
 
-i32 NuRndrBeginScene(i32 flags);
+extern "C" i32 NuRndrBeginScene(i32 flags);
 
-void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
+extern "C" void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 
-void NuCameraSet(NUCAMERA *cam);
+extern "C" void NuCameraSet(NUCAMERA *cam);
 
 void NuSpecialConstAlpha(i32 enabled, f32 alpha);
 
@@ -106,7 +106,7 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
 void NuPrimFlushCount(void);
 
-void NuRndrEndScene(void);
+extern "C" void NuRndrEndScene(void);
 extern NUCAMERA g_unk00a8f128;
 extern u8 g_unk00a8f194;
 

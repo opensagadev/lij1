@@ -37,7 +37,7 @@ extern "C" void InitTorpedoPackets(void) {
 }
 
 // from saga-pc legogame/torpedo.cpp
-TORPEDOPACKET *GetTorpedoPacket(void) {
+extern "C" TORPEDOPACKET *GetTorpedoPacket(void) {
     i32 index;
     for (index = 0; index < 16; ++index) {
         if ((TorpedoPackets[index].flags & 1) == 0) {
@@ -51,7 +51,7 @@ TORPEDOPACKET *GetTorpedoPacket(void) {
 #include <string.h>
 
 // from saga-pc legogame/torpedo.cpp
-void FreeTorpedoPacket(TORPEDOPACKET **packet) {
+extern "C" void FreeTorpedoPacket(TORPEDOPACKET **packet) {
     i32 index;
     if (packet == NULL || *packet == NULL) {
         return;
@@ -67,7 +67,7 @@ void FreeTorpedoPacket(TORPEDOPACKET **packet) {
 
 void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *position, nuvec_s *direction, f32 unused, i32 player_id,
                 f32 speed, f32 lifetime, GameObject_s *owner, i32 random_types, i32 panel);
-extern NUVEC v010;
+extern "C" NUVEC v010;
 
 // from saga-pc legogame/torpedo.cpp
 void DropTorpedoPickups(TORPEDOPACKET *packet, i32 count) {
@@ -138,9 +138,9 @@ struct GIZMOBLOWUP_s;
 struct GIZTURRET_s;
 struct GIZOBSTACLE_s;
 
-i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage, GameObject_s *obj, i32 c);
+extern "C" i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage, GameObject_s *obj, i32 c);
 
-i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position, i32 player, i32 damage);
+extern "C" i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position, i32 player, i32 damage);
 
 i32 GizObstacles_Hit(void *world, GIZOBSTACLE_s *obstacle, nuvec_s *hit_position, i32 player, i32 damage);
 

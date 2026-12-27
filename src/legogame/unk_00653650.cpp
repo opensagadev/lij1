@@ -80,7 +80,7 @@ extern f32 g_nuWindCamZ;
 struct nuhspecial_s;
 struct numtx_s;
 
-extern i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 struct NuWSrc {
     void *scene;

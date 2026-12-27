@@ -5,7 +5,7 @@
 
 #include "lb1/nu2api/nu3d/nucamera.h"
 extern "C" NUCAMERA CameraMtx;
-extern i32 VehicleArea;
+extern "C" i32 VehicleArea;
 extern f32 DrawGameObjectsVehicleFarClip;
 extern f32 DrawGameObjectsFarClip;
 
@@ -61,7 +61,7 @@ struct CharSysSpawnView {
     CharSysModelData *char_data;
 };
 
-extern CharSysSpawnView *apicharsys;
+extern "C" CharSysSpawnView *apicharsys;
 
 GameObject_s *AddGameObject();
 

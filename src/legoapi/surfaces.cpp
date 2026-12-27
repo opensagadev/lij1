@@ -6,7 +6,7 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-i32 SetObjOnSurface(GAMEOBJECT *object, i32 mode) {
+extern "C" i32 SetObjOnSurface(GAMEOBJECT *object, i32 mode) {
     f32 y;
     i32 placed;
 

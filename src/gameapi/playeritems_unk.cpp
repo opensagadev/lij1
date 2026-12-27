@@ -593,7 +593,7 @@ struct ItemTypeDefs {
     i32 count;
 };
 
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 void PlayerItemTypeSys_LoadGlobal(char *file, nugscn_s *scene, variptr_u *buffer, variptr_u *buffer_end) {
     if (PlayerItemTypeSys != 0) {
@@ -621,7 +621,7 @@ void PlayerItem_ReleaseBlowup(u32 *id, u32 flag) {
     }
 }
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 extern f32 g_unk00acc0a0;
 extern i32 g_unk00acc0a4;
 
@@ -669,7 +669,7 @@ struct Unklb1x_5f0_4d0Obj {
 
 extern i32 (*g_unk00acc0ac)(Unklb1x_5f0_4d0Obj *, i32);
 
-extern void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 b);
+extern "C" void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 b);
 
 struct Unk5f0650Data {
     char pad0[0x3c];
@@ -825,7 +825,7 @@ void FUN_005d47c0(Unk5d47c0 *o, f32 dt) {
     o->vel.y += dt * o->f_e8;
 }
 
-i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage, GameObject_s *obj, i32 c);
+extern "C" i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage, GameObject_s *obj, i32 c);
 
 i32 Plug_Plug(void *p, i32 a, i32 b);
 extern f32 g_unk00935194;
@@ -958,16 +958,16 @@ struct MkdCam;
 extern void (*g_unklb1x00ac9ffc)(i32, void *, void *, f32);
 extern i32 g_unklb1x009631cc;
 extern f32 g_unklb1x00966734[];
-extern MkdCam *GameCam;
-extern u8 *Part;
+extern "C" MkdCam *GameCam;
+extern "C" u8 *Part;
 
-i32 PartDraw_Flickerer(PART_s *p);
+extern "C" i32 PartDraw_Flickerer(PART_s *p);
 
 void SetLevelLights(void *set, f32 scale);
 
-i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-f32 NuFmod(f32 a, f32 b);
+extern "C" f32 NuFmod(f32 a, f32 b);
 
 struct Unklb1x_5f0_c80Type {
     char pad0[0x30];
@@ -1416,7 +1416,7 @@ struct Unklb1x0063a2f0Slot {
     u64 flags;
 };
 
-i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b, i32 c, u32 mask);
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b, i32 c, u32 mask);
 
 struct Unk5f1850Best {
     u8 *found;
@@ -1627,11 +1627,11 @@ void Unk_lb1x005f2880(Unklb1x_5f2_880Set *set, f32 *pos, f32 r, u32 color) {
 }
 
 extern f32 g_unklb1x0096217c[];
-extern char GAMERAND[];
+extern "C" char GAMERAND[];
 
-f32 NuFloatRand(void *rand);
+extern "C" f32 NuFloatRand(void *rand);
 
-f32 SeekLinearF(f32 current, f32 target, f32 step);
+extern "C" f32 SeekLinearF(f32 current, f32 target, f32 step);
 
 void FUN_005d6a60(f32 step) {
     for (i32 i = 0; i < 4; i++) {
@@ -1968,15 +1968,15 @@ struct Unklb1x_5f2_d70Part {
     f32 f248;
 };
 
-extern Unk5f2d70Add Default_ADDPART;
+extern "C" Unk5f2d70Add Default_ADDPART;
 struct PART_s;
 struct AddPartParams;
 
-PART_s *AddPart(AddPartParams *params);
+extern "C" PART_s *AddPart(AddPartParams *params);
 
 i32 ObjHitObj_Flags(GameObject_s *object);
 
-void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
+extern "C" void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 
 Unklb1x_5f3_520Res *FUN_lb1x005f2d70(i32 a, void *b, nuvec_s *c, void *d, void *e, i32 f, i32 g, void *h, f32 i) {
     Unk5f2d70Add p = Default_ADDPART;
@@ -2262,7 +2262,7 @@ struct PlayerItemOwnerView {
     PlayerItemCountView *item;
 };
 
-void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 
 static i32 FUN_lb1x005f3b10(u8 *obj, u8 *item, i32 a) {
     if (g_playeritem_935188 > 0.0f && ((*(u64 *)(*(u8 **)(item + 8) + 0x30)) & 1) != 0 && (item[0x25] & 1) == 0 && item[0x24] == 0) {
@@ -2331,7 +2331,7 @@ void FUN_lb1x005f3bf0(u8 *obj) {
     }
 }
 
-f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
+extern "C" f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 extern u8 g_unklb1x00960550;
 extern i16 g_unklb1x00961aa4;
 extern i16 g_unklb1x00961aa8;

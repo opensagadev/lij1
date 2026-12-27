@@ -10,11 +10,11 @@ struct NUANGVEC {
     i32 z;
 };
 
-void PlaySfx(char *name, nuvec_s *pos);
+extern "C" void PlaySfx(char *name, nuvec_s *pos);
 
-void GameCam_HitJudder(void);
+extern "C" void GameCam_HitJudder(void);
 
-void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flag);
+extern "C" void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flag);
 
 struct ShopArg {
     char pad0[0x53b0];
@@ -59,9 +59,9 @@ struct ShopObj {
     ShopDst *dst;
 };
 
-i32 NuAtan2D(f32 dx, f32 dy);
+extern "C" i32 NuAtan2D(f32 dx, f32 dy);
 
-struct nugspline_s *NuSplineFind(struct nugscn_s *scene, char *name);
+extern "C" struct nugspline_s *NuSplineFind(struct nugscn_s *scene, char *name);
 
 struct Unklb1x_4e5_b70Spline {
     i16 count;
@@ -341,13 +341,13 @@ void (*ShopDrawPanelFn)(void) = 0;
 
 i32 SHOPACTIVE = 0;
 
-void NuMtxSetRotateXYZVU0(numtx_s *matrix, NUANGVEC *angles);
+extern "C" void NuMtxSetRotateXYZVU0(numtx_s *matrix, NUANGVEC *angles);
 
-void NuMtxScaleVU0(numtx_s *matrix, nuvec_s *scale);
+extern "C" void NuMtxScaleVU0(numtx_s *matrix, nuvec_s *scale);
 
-i32 NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
-i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 extern "C" i32 NuSpecialDrawAtAlpha(void *sp, void *m, f32 alpha);
 

@@ -206,10 +206,10 @@ i32 FUN_00527f90() {
     return g_unk009cbcd8 == 0;
 }
 
-extern CD3DCoreGrab PCDeviceBackend;
+extern "C" CD3DCoreGrab PCDeviceBackend;
 extern PC_DEVICE_STATE_CACHE g_unk009d1d50_cache;
 
-void PCDeviceBeginScene() {
+extern "C" void PCDeviceBeginScene() {
     g_unk009d1d50_cache.Invalidate();
     PCDeviceBackend.FUN_00526530();
 }
@@ -789,9 +789,9 @@ extern "C" void PCDeviceSetTexture(u32 stage, void *texture) {
     PCDeviceLastResult = device->SetTexture(stage, (IDirect3DBaseTexture9 *)texture);
 }
 
-extern void NudxFw_D3DBeginCriticalSection(void);
+extern "C" void NudxFw_D3DBeginCriticalSection(void);
 
-extern void NudxFw_D3DEndCriticalSection(void);
+extern "C" void NudxFw_D3DEndCriticalSection(void);
 
 extern "C" void NuVpSubmit(const void *viewport) {
     if (viewport != NULL) {

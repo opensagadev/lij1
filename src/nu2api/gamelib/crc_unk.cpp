@@ -3,7 +3,7 @@
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 #include <string.h>
 
-u32 NuRandIntSeeded(u32 *seed);
+extern "C" u32 NuRandIntSeeded(u32 *seed);
 
 #define CRC32_POLY 0x04c11db7
 

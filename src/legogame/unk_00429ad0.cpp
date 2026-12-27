@@ -113,7 +113,7 @@ struct Unklb1x_42d_220Obj {
 
 extern "C" void *memset(void *dst, int c, unsigned int n);
 struct Unk429e20;
-extern Unk429e20 *Player[8];
+extern "C" Unk429e20 *Player[8];
 #define PLAYER(i) (((Unklb1x_42d_220Obj **)Player)[i])
 
 struct Unk42de40Flags {
@@ -238,9 +238,9 @@ struct CHEAT_s;
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
-extern i32 GAMEDEMO;
+extern "C" i32 GAMEDEMO;
 
-extern i32 BonusArea;
+extern "C" i32 BonusArea;
 
 struct CHEAT_s;
 

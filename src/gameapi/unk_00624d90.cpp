@@ -8,8 +8,8 @@
 
 #include <stddef.h>
 #include <stdio.h>
-extern f32 CreditsAlpha;
-extern i32 CreditsFlag;
+extern "C" f32 CreditsAlpha;
+extern "C" i32 CreditsFlag;
 static f32 Credits_Duration = 120.0f;
 static i32 CreditsThreeColumns = 1;
 
@@ -40,10 +40,10 @@ CreditsType *CreditsFindType(const char *name) {
 
 extern f32 CreditsTime;
 extern f32 CreditsFinishedTime;
-extern void *LastLData;
+extern "C" void *LastLData;
 extern void *STATUS_LDATA;
 
-void BackDrop_ResetColours(void);
+extern "C" void BackDrop_ResetColours(void);
 
 struct CreditsEntry {
     char *name;
@@ -53,17 +53,17 @@ struct CreditsEntry {
     u16 flags;
 };
 
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-NUFPAR *NuFParCreate(char *filename);
+extern "C" NUFPAR *NuFParCreate(char *filename);
 
-i32 NuFParGetLine(NUFPAR *parser);
+extern "C" i32 NuFParGetLine(NUFPAR *parser);
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
-void NuFParDestroy(NUFPAR *parser);
+extern "C" void NuFParDestroy(NUFPAR *parser);
 
 static void FUN_00624de0(NUFPAR *parser, u8 *out, i32 value) {
     if (NuFParGetWord(parser) != 0) {
@@ -119,10 +119,10 @@ static void FUN_00624ed0(CreditsEntry *e, const char *name, f32 x, f32 y, f32 z,
 }
 struct WORLDINFO_s;
 
-char *Text_GetLanguagePath(i32 language);
+extern "C" char *Text_GetLanguagePath(i32 language);
 
 void Unk_lb1x006511f0(char *line);
-extern i32 Text_Language;           // language
+extern "C" i32 Text_Language;       // language
 extern CreditsEntry *g_unk00ad2598; // CreditList
 extern i32 g_unklb1x00ad1a5c;       // CreditCount
 extern f32 CreditsSize;
@@ -332,9 +332,9 @@ void TextResetState_00594b60(TextResetView *view);
 
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                             u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
-extern WORLDINFO_s *WORLD;
-extern void *CustomiserCompletionSave;
-extern i32 HubCompletionPoints;
+extern "C" WORLDINFO_s *WORLD;
+extern "C" void *CustomiserCompletionSave;
+extern "C" i32 HubCompletionPoints;
 
 static void FUN_00625750(CreditsEntry *credit, f32 time) {
     char percentage[32];

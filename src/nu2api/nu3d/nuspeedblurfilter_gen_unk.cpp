@@ -2,7 +2,7 @@
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/nu2api/numath/nuvec4.h"
 
-void NuVec4Scale(NUVEC4 *out, NUVEC4 *input, f32 scale);
+extern "C" void NuVec4Scale(NUVEC4 *out, NUVEC4 *input, f32 scale);
 struct nueffecttex_s;
 
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels, i32 format, i32 usage);
@@ -74,7 +74,7 @@ struct NuSpeedBlurCam {
     f32 scale;
 };
 
-void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
+extern "C" void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
 NUVEC4 NuSpeedBlurFilterGen::computeBlurVec() {
     NUMTX previous_inverse;

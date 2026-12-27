@@ -5,7 +5,7 @@
 struct nueffecttex_s;
 struct nushaderprogram_s;
 
-void PCDeviceSetRenderState(i32 state, i32 value); // render state
+extern "C" void PCDeviceSetRenderState(i32 state, i32 value); // render state
 
 struct NuPostFilter {
     static void blurSM1(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
@@ -186,9 +186,9 @@ struct Unk0070dbf0Scene {
 
 extern VARIPTR *NuDisplayListStreamCursor;
 
-void NudxFw_D3DBeginCriticalSection(void);
+extern "C" void NudxFw_D3DBeginCriticalSection(void);
 
-void NudxFw_D3DEndCriticalSection(void);
+extern "C" void NudxFw_D3DEndCriticalSection(void);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 extern "C" i32 NuRndrSwapScreenEx(i32 mode, void (*callback)(void)) {
@@ -201,7 +201,7 @@ struct numtl_s;
 
 typedef struct numtl_s NUMTL;
 
-void NuMtlUpdate(NUMTL *mtl);
+extern "C" void NuMtlUpdate(NUMTL *mtl);
 
 void NuMtxCalcDebrisFaceOn(NUMTX *m);
 

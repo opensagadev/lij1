@@ -121,41 +121,10 @@ struct NearBoxWorld {
     i32 count;
 };
 
-NearBoxEnt *NearestPushBlock(NearBoxWorld *world, nuvec_s *position, f32 range) {
-    if (world == NULL || position == NULL) {
-        return NULL;
-    }
-    nuvec_s maximum;
-    nuvec_s minimum;
-    minimum.x = position->x - range;
-    minimum.y = position->y - range;
-    minimum.z = position->z - range;
-    maximum.x = position->x + range;
-    maximum.y = position->y + range;
-    maximum.z = position->z + range;
-    NearBoxEnt *nearest = NULL;
-    f32 nearest_distance = 1e9f;
-    NearBoxEnt *block = world->ents;
-    for (i32 index = 0; index < world->count; ++index, ++block) {
-        if ((block->flagse4 & 0x40000) == 0 || (block->flagse4 & 0x1000000) == 0 || (block->flagse4 & 0x100) != 0) {
-            continue;
-        }
-        nuvec_s *candidate = (nuvec_s *)block->p58;
-        if (candidate->x < minimum.x || candidate->x > maximum.x || candidate->z < minimum.z || candidate->z > maximum.z ||
-            candidate->y < minimum.y || candidate->y > maximum.y) {
-            continue;
-        }
-        f32 distance = NuVecDistSqr(position, candidate, NULL);
-        if (distance < nearest_distance) {
-            nearest_distance = distance;
-            nearest = block;
-        }
-    }
-    return nearest;
-}
+extern "C" NearBoxEnt *NearestPushBlock(NearBoxWorld *world, nuvec_s *position, f32 range);
 
 extern i16 g_unk00934a20;
-extern GameObject_s *Player[8];
+extern "C" GameObject_s *Player[8];
 
 i32 FUN_005ee700(void) {
     if (WORLD->area != NULL && (WORLD->area->flags & 0x40)) {

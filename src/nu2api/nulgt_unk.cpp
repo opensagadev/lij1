@@ -138,7 +138,7 @@ typedef struct nudisplay_scene_view_s {
     void *local_state; // 0x80
 } NUDISPLAY_LIST_VIEW;
 
-f32 NuFloor(f32 x);
+extern "C" f32 NuFloor(f32 x);
 extern f64 g_unk0081e050;
 extern f64 g_unk0081e0c0;
 extern f64 g_unk00829d10;
@@ -1113,7 +1113,7 @@ struct Unk6f8890Special {
     Unk720f40Disp *disp;
 };
 
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
+extern "C" void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 void FUN_006c86a0(Unk6f8890Special *special, NUMTX *m);
 
@@ -1124,9 +1124,9 @@ static __declspec(noinline) void NuVec4AbsPrivate(NUVEC4 *destination, NUVEC4 *s
     NU_FABS_STORE(destination->w, source->w);
 }
 
-void NuVecMin(nuvec_s *dst, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecMin(nuvec_s *dst, nuvec_s *a, nuvec_s *b);
 
-void NuVecMax(nuvec_s *dst, nuvec_s *a, nuvec_s *b);
+extern "C" void NuVecMax(nuvec_s *dst, nuvec_s *a, nuvec_s *b);
 
 // from saga nu2api/nu3d_includes.cpp
 void xxxNuDisplayListUpdateSpecial(Unk6f8890Special *special) {
@@ -2232,9 +2232,9 @@ struct NU_POST_BLOOM_PARAMETERS { // size 0x54
 
 extern "C" NUCAMERA CameraMtx;
 
-f32 NuVecDot(nuvec_s *a, nuvec_s *b);
+extern "C" f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 
-f32 NuPowFast(f32 x, f32 y);
+extern "C" f32 NuPowFast(f32 x, f32 y);
 
 i16 NuASin(f32 sin);
 
@@ -2738,7 +2738,7 @@ void FUN_006fcc10(NUVEC *axes, NUMTX *matrix, NUVEC *offset, f32 near_value, f32
     }
 }
 
-void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
+extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
 
 struct Unk7258f0Cyl {
     f32 centre[3];
@@ -3066,7 +3066,7 @@ struct Unk7272d0Face {
     i32 count; // vertices in the face
 };
 
-void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix);
+extern "C" void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix);
 
 void FUN_006fd360(NUMTX *matrix, Unk7272d0Face *face, NUVEC4 *verts, NUVEC *light) {
     u32 buf[0x100];

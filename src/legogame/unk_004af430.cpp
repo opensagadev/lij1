@@ -155,7 +155,7 @@ void UpdateDebrisRenderStackPriority(void);
 
 void SortDebrisRenderStack(void);
 
-extern i32 editor_active;
+extern "C" i32 editor_active;
 
 void DebrisDraw(i32 unused, i32 pass);
 

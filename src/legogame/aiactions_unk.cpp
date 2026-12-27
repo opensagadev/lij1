@@ -12,18 +12,18 @@
 
 i32 StunGameObject(GameObject_s *target, GameObject_s *by, f32 time, i32 flags);
 
-extern i32 (*LevelCharacterGlobalIDFn)(i32 id);
+extern "C" i32 (*LevelCharacterGlobalIDFn)(i32 id);
 
 struct AISYS_s {
     u8 pad0[0x224];
     AICREATURE_s *creatures; // 0x224
 };
 
-extern GameObject_s *Player[8];
+extern "C" GameObject_s *Player[8];
 
 i32 SuperCarry_Carrying(GameObject_s *object);
 
-i32 NuSpecialExistsFn(nuhspecial_s *special);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *special);
 struct WORLDINFO_s;
 
 typedef i16 (*GlobalTypeFn_lb1x0045c1d0)(i16 id);
@@ -102,7 +102,7 @@ struct zipup_s {   // size 0x7c
     }; // 0x6c
 };
 
-struct AIPATH_s *AISysFindPath(AISYS_s *sys, char *name);
+extern "C" struct AIPATH_s *AISysFindPath(AISYS_s *sys, char *name);
 
 struct AILOCATOR_s {
     char name[0x10];  // 0x00
@@ -161,9 +161,9 @@ struct Unk00469060Node {
     NULISTHDR inner;
 };
 
-void AddLevSfx(WORLDINFO_s *a, nuvec_s *b, char *s, i32 c);
+extern "C" void AddLevSfx(WORLDINFO_s *a, nuvec_s *b, char *s, i32 c);
 
-i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
+extern "C" i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
 
 void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list) {
     if (list == NULL) {
@@ -399,7 +399,7 @@ i32 Action_MoveNode(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet
     return 1;
 }
 
-numtx_s *NuSpecialGetMtx(nuhspecial_s *special);
+extern "C" numtx_s *NuSpecialGetMtx(nuhspecial_s *special);
 
 i32 Action_AttachNodeToPlatform(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     char *node_name = 0;
@@ -440,4 +440,4 @@ i32 Action_AttachNodeToPlatform(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACK
     return 1;
 }
 
-i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
+extern "C" i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);

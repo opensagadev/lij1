@@ -128,7 +128,7 @@ struct Unk4f4ea0Cam {
 };
 struct nugscn_s;
 
-extern void NuGScnRemove(nugscn_s *);
+extern "C" void NuGScnRemove(nugscn_s *);
 
 void FUN_004fa3a0() {
     if (g_unklb1x009ccedc != 0) {
@@ -244,7 +244,7 @@ struct Camlb1x_4f5_ae0 {
     f32 f4c, f50;
 };
 
-void NuRndrRect2di(i32 a, i32 b, i32 c, i32 d, u32 e, i32 f);
+extern "C" void NuRndrRect2di(i32 a, i32 b, i32 c, i32 d, u32 e, i32 f);
 
 struct F90View {
     char pad[0x90];
@@ -259,8 +259,8 @@ struct F8View {
 struct nugscn_s;
 
 nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
-extern variptr_u permbuffer_ptr;
-extern variptr_u permbuffer_end;
+extern "C" variptr_u permbuffer_ptr;
+extern "C" variptr_u permbuffer_end;
 
 typedef union variptr_u VARIPTR;
 
@@ -276,15 +276,15 @@ struct UnkMtllb1x_4f6_230 {
     i16 texture_id;
 };
 
-i32 NuStrCpy(char *dst, const char *src);
+extern "C" i32 NuStrCpy(char *dst, const char *src);
 
-void NuStrCat(char *str, const char *ext);
+extern "C" void NuStrCat(char *str, const char *ext);
 
-extern i32 Text_Language;
+extern "C" i32 Text_Language;
 
 extern i32 g_unk00a90cb8;
 
-char *Text_GetLanguagePath(i32 language);
+extern "C" char *Text_GetLanguagePath(i32 language);
 
 // from lb1 legogame/unk_004f9b60.cpp
 static void Legal_GetName(char *buf) {
@@ -329,13 +329,13 @@ __declspec(noinline) void Unk_004fa860() {
 void Unk_004fa890(void) {
 }
 
-extern nugscn_s *save_icon_scene;
+extern "C" nugscn_s *save_icon_scene;
 extern char *g_unk00915ea8;
 extern char *g_unk0090a92c;
 
-extern i32 StartupGameFlag0;
+extern "C" i32 StartupGameFlag0;
 
-void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end);
+extern "C" void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end);
 
 // from saga-pc legogame/startup.cpp
 void LoadPermLoadFonts(void) {
@@ -361,7 +361,7 @@ void LoadPermLoadSaveIconScene(void) {
     }
 }
 
-extern i32 FadeMtl;
+extern "C" i32 FadeMtl;
 
 void FUN_004fb660(i32 unused, i32 unused2, f32 v) {
     u32 c = ((u32)(i32)(v * 100.0) << 24) | 0xffffff;
@@ -521,7 +521,7 @@ typedef struct nusound_filename_info_s nusound_filename_info_s;
 #define THINGS_BUF (&permbuffer_ptr)
 #define THINGS_END (&permbuffer_end)
 struct vufnt_s;
-i32 NuStrICmp(const char *a, const char *b);
+extern "C" i32 NuStrICmp(const char *a, const char *b);
 
 u32 AIPathParseStarWarsFlag(char *name) {
     if (NuStrICmp(name, "DBLJUMP") == 0) {

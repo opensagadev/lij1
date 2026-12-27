@@ -287,7 +287,7 @@ void Text_MakeScore(u32 score, char *text) {
     Text_InsertCommasIntoNumber(first, text, end - first);
 }
 
-i32 Text_StripComments(char *text, char *dest, i32 separators) {
+extern "C" i32 Text_StripComments(char *text, char *dest, i32 separators) {
     i32 count = 0;
     char *end = text + NuStrLen(text);
 

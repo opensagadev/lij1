@@ -31,28 +31,28 @@ struct FDWORLD_s {
     FDAREA_s *area; // 0x12c
 };
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
+extern "C" WORLDINFO_s *WORLD;
 extern i32 g_unklb1x00acb070;
-extern i32 CUTSTOPGAME;
-extern FDAREA_s *TITLES_LDATA;
+extern "C" i32 CUTSTOPGAME;
+extern "C" FDAREA_s *TITLES_LDATA;
 extern i32 g_unk00ad4a70;
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-void NeedScreenGrab(i32 a);
+extern "C" void NeedScreenGrab(i32 a);
 
 void DrawSpinScreen(i32 a, f32 t);
 
 extern "C" void DrawFadeScreenWipe(void);
 
-void DrawStillScreen(i32 a);
+extern "C" void DrawStillScreen(i32 a);
 
 extern "C" void DrawPauseScreenWipe(void);
 struct numtl_s;
 
-void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *mtl);
+extern "C" void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *mtl);
 
-void NuRndrRect(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, numtl_s *mtl);
+extern "C" void NuRndrRect(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, numtl_s *mtl);
 
 // numtl_s view: the alpha the cross fade writes.
 struct FDMTL_s {
@@ -62,15 +62,15 @@ struct FDMTL_s {
 
 numtl_s *GetPauseRndrMtl(void); // returns the pause/still-screen material
 
-i32 NuRndrBeginScene(i32 flags);
+extern "C" i32 NuRndrBeginScene(i32 flags);
 
-void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
+extern "C" void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 
-void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u1, f32 v1, i32 *colours, FDMTL_s *material);
+extern "C" void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u1, f32 v1, i32 *colours, FDMTL_s *material);
 
-void NuRndrEndScene();
-extern i32 g_unk0093ac68[4];   // cross fade rect: x, y, width, height
-extern numtl_s *ScreenFadeMtl; // fade material
+extern "C" void NuRndrEndScene();
+extern i32 g_unk0093ac68[4];       // cross fade rect: x, y, width, height
+extern "C" numtl_s *ScreenFadeMtl; // fade material
 
 extern i32 wait_till_next_frame;
 extern i32 g_unk00ac1664;
@@ -144,7 +144,7 @@ void FadeSystem::Init() {
     current = -1;
 }
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 void FadeSystem::Update() {
     f32 old_fade = fade;

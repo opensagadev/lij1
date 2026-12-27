@@ -14,10 +14,10 @@ struct RIPPLEEFFECT_s {
     void *material;          // 0x24
 };
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 extern RIPPLEEFFECT_s *RippleEffectsCurrent;
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
 void RE_texture_name(NUFPAR *parser) {
     if (NuFParGetWord(parser) && NuStrLen(parser->word_buf) < 16) {
@@ -96,7 +96,7 @@ struct NURND_VERTEX3D {
     f32 u, v;
 };
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
 void RE_life(NUFPAR *parser) {
     RippleEffectsCurrent->lifetime = NuFParGetFloat(parser);

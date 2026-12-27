@@ -23,11 +23,11 @@ void NuSpecialSetAppData(nuhspecial_s *sp, void *data);
 
 i32 NuSpecialGetCollision(nuhspecial_s *sp);
 
-i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+extern "C" i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 void NuSpecialSetCollision(nuhspecial_s *sp, i32 on);
 
-void NuSpecialSetVisibility(nuhspecial_s *sp, i32 on);
+extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 on);
 
 // saga EdRef::EdRef (0x79d330, defined in unk_0076ee00.cpp); allocated from the
 // "EdRef" pool.
@@ -539,7 +539,7 @@ struct RiaScene;
 
 i32 NuGScnNumSpecials(RiaScene *scene);
 
-void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
+extern "C" void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
 
 struct SceneSlotEntry {
     RiaScene *scene; // 0x00
@@ -1073,13 +1073,13 @@ class EdFileInputStream : public EdInputStream {
 
 i32 NuFilePos(i32 file);
 
-i32 NuFileOpen(char *path, i32 mode);
+extern "C" i32 NuFileOpen(char *path, i32 mode);
 
-void NuFileClose(i32 file);
+extern "C" void NuFileClose(i32 file);
 
-i32 NuFileWrite(i32 file, void *data, i32 size);
+extern "C" i32 NuFileWrite(i32 file, void *data, i32 size);
 
-i32 NuMemFileOpen(void *buf, i32 size, i32 mode);
+extern "C" i32 NuMemFileOpen(void *buf, i32 size, i32 mode);
 
 i32 NuFileExtractPath(char *dest, char *path);
 
@@ -1087,7 +1087,7 @@ i32 NuFileExtractFile(char *dest, char *path);
 
 extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 
-int sprintf(char *buf, const char *fmt, ...);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
 
 struct ClassEditorView {
     void Serialise(EdStream &stream);

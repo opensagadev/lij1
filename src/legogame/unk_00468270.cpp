@@ -9,7 +9,7 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stdlib.h>
 #include <string.h>
-extern i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
+extern "C" i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
 
 extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination, f32 stopping_distance, AIPATHINFO *path_info, i32 mode,
                                   f32 movement_parameter);
@@ -163,7 +163,7 @@ i32 Action_CircleLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *p
 }
 struct Unk_WorldInfo5220Entry;
 
-Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
+extern "C" Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
 
 void GizmoPickup_TurnOnPickup(Unk_WorldInfo5220Entry *pickup, i32 on);
 

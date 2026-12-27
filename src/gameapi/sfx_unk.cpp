@@ -95,11 +95,11 @@ struct SpEff {
     f32 trail_time;
 };
 
-float NuRandFloatSeeded(unsigned int *seed);
+extern "C" float NuRandFloatSeeded(unsigned int *seed);
 
-void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
+extern "C" void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
 
-void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
+extern "C" void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
 void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m);
 
@@ -198,9 +198,9 @@ extern DEBRIS_CHUNK_CONTROL *g_unk009f2320[2];
 extern i32 g_unk00931fe4;
 extern i32 g_unk00931fe8;
 
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
+extern "C" void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 
-void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
+extern "C" void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 
 void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CONTROL **stack);
 
@@ -799,7 +799,7 @@ void DebrisKeyFree(DEBRISKEY *key) {
     DebFree(&handle);
 }
 
-void DebFreeAllCreatedEffects(void) {
+extern "C" void DebFreeAllCreatedEffects(void) {
     i32 i;
     for (i = 0; i < maxdebkeys; ++i) {
         SfxMtxEntry *key = &g_unk00a23730[i];
@@ -1053,7 +1053,7 @@ void AddVariableShotDebrisEffectMtx4(i32 effect, NUVEC *position, NUVEC *momentu
                                       particle_orientation, priority, flags);
 }
 
-void AddVariableShotDebrisEffectTimed1(i32, NUVEC *, i32, f32, i16, i16, NUMTX *);
+extern "C" void AddVariableShotDebrisEffectTimed1(i32, NUVEC *, i32, f32, i16, i16, NUMTX *);
 
 struct DebrisTabEntry {
     char pad0[0x2e];
@@ -1110,11 +1110,11 @@ void AddVariableShotDebrisEffectMtx3(i32 effect, NUVEC *position, NUVEC *momentu
                                       particle_orientation, priority, 0);
 }
 
-extern nuvec_s APIObjectZeroMomentumPC;
+extern "C" nuvec_s APIObjectZeroMomentumPC;
 
 // from saga-pc gameapi/gameliball.cpp
-void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
-                                       NUMTX *particle_orientation) {
+extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
+                                                  NUMTX *particle_orientation) {
     f32 m[16];
     NuMtxCopyInline(m, (f32 *)&vumtx_identity);
     NuMtxRotateZInline(m, z_rotation);
@@ -1131,7 +1131,7 @@ void AddVariableShotDebrisEffectRot(i32 effect, NUVEC *position, i32 count, i16 
 }
 
 // from saga-pc gameapi/gameliball.cpp
-void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation) {
+extern "C" void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation) {
     f32 m[16];
     NuMtxCopyInline(m, (f32 *)&vumtx_identity);
     NuMtxRotateZInline(m, z_rotation);
@@ -1215,7 +1215,7 @@ struct Unklb1x_675_ab0Obj {
 void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch);
 
 // from saga legoapi/audio/sfx.cpp
-void PlaySfxById(i32 sfx_id, nuvec_s *position) {
+extern "C" void PlaySfxById(i32 sfx_id, nuvec_s *position) {
     PlaySfxByIdEx(sfx_id, position, 1.0f, 1.0f);
 }
 
@@ -1234,7 +1234,7 @@ void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, nuvec_s *position, f32 volume, 
 }
 
 // from saga legoapi/audio/sfx.cpp
-void PlaySfx(char *name, struct nuvec_s *position) {
+extern "C" void PlaySfx(char *name, struct nuvec_s *position) {
     i32 sfx_id = GetSfxId(name);
     if (sfx_id != -1) {
         PlaySfxById(sfx_id, position);

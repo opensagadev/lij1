@@ -468,7 +468,7 @@ struct TurnView;
 #define ACTION_FALL4 76
 #define ACTION_EXTRA_FALL 116
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 struct VehicleSplines {
     u8 pad0[0x40];
@@ -605,7 +605,7 @@ struct Unk4befc0World {
     LEVEL_OBJECT_RUNTIME_s *lev_objs;
 };
 struct AddPartParams;
-extern AddPartParams Default_ADDPART;
+extern "C" AddPartParams Default_ADDPART;
 
 extern "C" void NuSpecialGetRadius(void *sp, nuvec_s *center, f32 *radius);
 
@@ -614,9 +614,9 @@ Unk4befc0Part *AddPart(Unk4c0de0Add *part);
 u32 ObjHitObj_Flags(void *obj);
 struct PART_s;
 
-void PartCollide_3D(PART_s *part);
+extern "C" void PartCollide_3D(PART_s *part);
 
-void LetGoOfBalloon(Unk4befc0Obj *o) {
+extern "C" void LetGoOfBalloon(Unk4befc0Obj *o) {
     if (o->b9db != 0x5d) {
         return;
     }

@@ -38,7 +38,7 @@ struct nuanimcurveset_s {
     unsigned char pad0d[3];
 };
 
-int NuFileRead(int file, void *dst, int size);
+extern "C" int NuFileRead(int file, void *dst, int size);
 
 typedef struct nuanimdata_s {
     unsigned int pad00[2];
@@ -54,25 +54,7 @@ static void NuAnimCurveDestroy(NUANIMCURVE *curve) {
     NuFree(curve, ORIGINAL_FILE, 0x578);
 }
 
-inline void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
-    if (set == 0) {
-        return;
-    }
-    if (set->curves != 0) {
-        if (destroy_curves != 0) {
-            for (int i = 0; i < set->count; i++) {
-                if (set->curves[i] != 0) {
-                    NuAnimCurveDestroy(set->curves[i]);
-                }
-            }
-        }
-        NuFree(set->curves, ORIGINAL_FILE, 0x58d);
-    }
-    if (set->curve_flags != 0) {
-        NuFree(set->curve_flags, ORIGINAL_FILE, 0x591);
-    }
-    NuFree(set, ORIGINAL_FILE, 0x593);
-}
+void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves);
 
 typedef struct nuanimbuff_s {
     int joint_count;  // 0x00
@@ -184,18 +166,7 @@ struct InstAnimEndFrameView {
 };
 
 // from saga-pc nu2api/nu3d_includes.cpp
-inline i32 findrange(NUHGOBJ_EVAL *object, i32 first_joint) {
-    i32 joint_count = object->joint_count;
-    NUHGOBJ_EVAL_JOINT *joints = object->joints;
-    i32 parent_index = joints[first_joint].parent_index;
-    i32 end_joint;
-    for (end_joint = first_joint + 1; end_joint < joint_count; ++end_joint) {
-        if (joints[end_joint].parent_index == parent_index) {
-            return end_joint - 1;
-        }
-    }
-    return end_joint - 1;
-}
+i32 findrange(NUHGOBJ_EVAL *object, i32 first_joint);
 
 #define NUANIM_1648_LAST_KEY(keys) ((u16)(((keys)[2] & 0xf000) >> 8 | ((keys)[3] & 0xf000) >> 4 | (keys)[1] >> 12))
 
@@ -283,23 +254,23 @@ static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
     matrix->m32 = -matrix->m32;
 }
 
-void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+extern "C" void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
-void NuMtxScaleVU0(NUMTX *, NUVEC *);
+extern "C" void NuMtxScaleVU0(NUMTX *, NUVEC *);
 
-void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
+extern "C" void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
 
 static void Nu3dIncludesVecZero(NUVEC *v) {
     v->x = v->y = v->z = 0.0f;
 }
 
-void NuMtxMulRVU0(NUMTX *, NUMTX *, NUMTX *);
+extern "C" void NuMtxMulRVU0(NUMTX *, NUMTX *, NUMTX *);
 
-void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
+extern "C" void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
 
 f32 NuAnimCurve2CalcValEx(DWA_CURVE_CELL *, NUANIM_TIME2 *, u32);
 
-void NuMtxSetIdentity(numtx_s *m);
+extern "C" void NuMtxSetIdentity(numtx_s *m);
 
 struct GlobalBufView {
     char pad0[8];
@@ -543,115 +514,7 @@ static i32 FUN_006e3c40(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, i
     return 0;
 }
 
-inline i32 FUN_006e4260(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, i32 joint_count, i32 first_joint, void *object) {
-    i32 whole;
-    i32 quarter;
-    f32 fraction;
-    f32 *out;
-    u16 *curve_types;
-    u8 *keys;
-    u16 *constants;
-    ANI3_SCALEMIN *scale_min;
-    i32 stride;
-    i32 count;
-    i32 group;
-    i32 i;
-    u8 *node_flags;
-    u8 *end_flags;
-    u8 *joint_flags;
-    u16 type;
-
-    if (ForceEulerToQuat != 0) {
-        return FUN_006e3c40(anim, frame, buffer, joint_count, first_joint, object);
-    }
-    buffer->use_quaternions = 0;
-    node_flags = anim->node_flags;
-    if (anim->key_count == 1) {
-        frame = 0.0f;
-    } else {
-        f32 last_key;
-        frame -= (f32)(i32)anim->first_frame;
-        last_key = (f32)(anim->key_count - 1);
-        frame *= last_key;
-        frame /= anim->frame_count - 1;
-        frame = NuFmax(frame, 0.0f);
-        last_key = (f32)(anim->key_count - 1);
-        if (frame >= last_key) {
-            frame = last_key;
-        }
-    }
-    out = buffer->animation_values;
-    whole = (i32)frame;
-    curve_types = anim->curve_types;
-    scale_min = anim->scale_min;
-    fraction = frame - whole;
-    quarter = whole & 3;
-    stride = anim->key_stride;
-    constants = (u16 *)anim->constants - 16;
-    keys = anim->keys + whole / 4 * stride;
-    count = joint_count;
-    if (anim->node_count < count) {
-        count = anim->node_count;
-    }
-    end_flags = node_flags + first_joint;
-    joint_flags = buffer->joint_flags + first_joint;
-    for (; node_flags < end_flags; ++node_flags) {
-        u8 flags = *node_flags;
-        for (group = 0; group < 3; ++group) {
-            if ((flags & CurveGroupMasks[group]) == 0) {
-                out += 4;
-                curve_types += 3;
-            } else {
-                for (i = 0; i < 3; ++i) {
-                    type = *curve_types++;
-                    if (type < 16) {
-                        keys += 4;
-                        ++scale_min;
-                    }
-                }
-                out += 4;
-            }
-        }
-    }
-    end_flags += count;
-    for (; node_flags < end_flags; ++node_flags) {
-        u8 flags = *node_flags;
-        *joint_flags++ = flags;
-        for (group = 0; group < 3; ++group) {
-            if ((flags & CurveGroupMasks[group]) == 0) {
-                if (group != 2) {
-                    out[0] = out[1] = out[2] = 0.0f;
-                } else {
-                    out[0] = out[1] = out[2] = 1.0f;
-                }
-                out += 4;
-                curve_types += 3;
-            } else {
-                for (i = 3; i != 0; --i) {
-                    type = *curve_types++;
-                    switch (type) {
-                        case 6:
-                            *out = FUN_006e3970((char *)keys, quarter, stride, fraction, scale_min);
-                            keys += 4;
-                            ++scale_min;
-                            break;
-                        case 7:
-                            *out = CalcValue1648((char *)keys, quarter, stride, fraction, scale_min);
-                            keys += 8;
-                            ++scale_min;
-                            break;
-                        default:
-                            *out = (f32)constants[type] * anim->scale + anim->minimum;
-                            break;
-                    }
-                    ++out;
-                }
-                ++out;
-            }
-        }
-    }
-    return 0;
-}
+i32 FUN_006e4260(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, i32 joint_count, i32 first_joint, void *object);
 
 extern "C" f32 NuFsqrt(f32 f);
 
@@ -860,138 +723,8 @@ static i32 FUN_006e4be0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f
     return 0;
 }
 
-inline i32 FUN_006e5300(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f32 blend, i32 joint_count, i32 first_joint, f32 *root,
-                        void *object) {
-    f32 inverse_blend = 1.0f - blend;
-    f32 *root_start = root;
-    i32 whole;
-    i32 quarter;
-    f32 fraction;
-    f32 *out;
-    u16 *curve_types;
-    u8 *keys;
-    u16 *constants;
-    ANI3_SCALEMIN *scale_min;
-    i32 stride;
-    i32 count;
-    i32 group;
-    i32 i;
-    u8 *node_flags;
-    u8 *end_flags;
-    u8 *joint_flags;
-
-    if (buffer->use_quaternions != 0) {
-        return FUN_006e4be0(anim, frame, buffer, blend, joint_count, first_joint, root, object);
-    }
-    node_flags = anim->node_flags;
-    frame -= (f32)(i32)anim->first_frame;
-    frame *= (f32)(anim->key_count - 1);
-    frame /= (f32)(anim->frame_count - 1);
-    frame = NuFmax(frame, 0.0f);
-    if (frame >= anim->key_count) {
-        frame = (f32)(anim->key_count - 1);
-    }
-    out = buffer->animation_values;
-    whole = (i32)frame;
-    scale_min = anim->scale_min;
-    quarter = whole & 3;
-    fraction = frame - whole;
-    stride = anim->key_stride;
-    curve_types = anim->curve_types;
-    constants = (u16 *)anim->constants - 16;
-    keys = anim->keys + whole / 4 * stride;
-    count = joint_count;
-    if (anim->node_count < count) {
-        count = anim->node_count;
-    }
-    end_flags = node_flags + first_joint;
-    joint_flags = buffer->joint_flags + first_joint;
-    if (first_joint != 0) {
-        root = 0;
-    } else if (root != 0) {
-        root[0] = root[1] = root[2] = 0.0f;
-        root[4] = root[5] = root[6] = 0.0f;
-        root[8] = root[9] = root[10] = 1.0f;
-    }
-    for (; node_flags < end_flags; ++node_flags) {
-        u8 flags = *node_flags;
-        for (group = 0; group < 3; ++group) {
-            if ((flags & CurveGroupMasks[group]) == 0) {
-                out += 4;
-                curve_types += 3;
-            } else {
-                for (i = 0; i < 3; ++i) {
-                    u32 type = *curve_types++;
-                    if (type < 16) {
-                        keys += KeyStructSizes[type];
-                        ++scale_min;
-                    }
-                }
-                out += 4;
-            }
-        }
-    }
-    end_flags += count;
-    for (; node_flags < end_flags; ++node_flags) {
-        u8 flags = *node_flags;
-        *joint_flags++ |= flags;
-        for (group = 0; group < 3; ++group) {
-            if ((flags & CurveGroupMasks[group]) == 0) {
-                if (group != 2) {
-                    out[0] *= inverse_blend;
-                    out[1] *= inverse_blend;
-                    out[2] *= inverse_blend;
-                } else {
-                    out[0] = out[0] * inverse_blend + blend;
-                    out[1] = out[1] * inverse_blend + blend;
-                    out[2] = out[2] * inverse_blend + blend;
-                }
-                out += 4;
-                curve_types += 3;
-            } else {
-                for (i = 0; i < 3; ++i) {
-                    f32 value;
-                    f32 delta;
-                    u32 type = *curve_types++;
-                    switch (type) {
-                        case 6:
-                            value = FUN_006e3970((char *)keys, quarter, stride, fraction, scale_min);
-                            keys += 4;
-                            ++scale_min;
-                            break;
-                        case 7:
-                            value = CalcValue1648((char *)keys, quarter, stride, fraction, scale_min);
-                            keys += 8;
-                            ++scale_min;
-                            break;
-                        default:
-                            value = (f32)constants[type] * anim->scale + anim->minimum;
-                            break;
-                    }
-                    if (root != 0) {
-                        root[group * 4 + i] = value;
-                    }
-                    delta = value - *out;
-                    if (group == 1 && (delta > 3.1415927410125732 || delta < -3.1415927410125732)) {
-                        i32 angle = (i32)(delta * 65536.0 / 6.2831854820251465) & 0xffff;
-                        if (angle >= 0x8000) {
-                            angle -= 0x10000;
-                        }
-                        delta = (f32)(angle * 9.58738019107841e-05);
-                    }
-                    *out = delta * blend + *out;
-                    ++out;
-                }
-                ++out;
-            }
-        }
-        root = 0;
-    }
-    if (root_start != 0) {
-        root_start[2] = -root_start[2];
-    }
-    return 0;
-}
+i32 FUN_006e5300(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f32 blend, i32 joint_count, i32 first_joint, f32 *root,
+                 void *object);
 
 struct Unk006e6720Special { // size 0x50
     char pad0[0x44];
@@ -1077,7 +810,7 @@ struct SpecialEndView {
     SpecialEndDisplay *display_special;
 };
 
-f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special_) {
+extern "C" f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special_) {
     SpecialEndView *special = (SpecialEndView *)special_;
     SpecialEndLegacy *legacy;
     SpecialEndDisplay *display;
@@ -1143,21 +876,21 @@ static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
 typedef void (*Unk00703010RootFn)(NUMTX *matrix, void *data, NUVEC *values, NUVEC *out, NUVEC *translation, f32 blend);
 extern NUVEC g_unk02a108b0[256];
 
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
+extern "C" void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
 void *NuScratchAlloc128(i32 size);
 
-void NuMtxPreScale(NUMTX *m, NUVEC *s);
+extern "C" void NuMtxPreScale(NUMTX *m, NUVEC *s);
 
 void Unk_006d46c0(void);
 
-NUVEC NuMtxGetScale(NUMTX *m);
+extern "C" NUVEC NuMtxGetScale(NUMTX *m);
 
-void NuMtxToQuat(NUMTX *m, NUQUAT *out);
+extern "C" void NuMtxToQuat(NUMTX *m, NUQUAT *out);
 
-void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
+extern "C" void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
 
-void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
+extern "C" void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 
 static void NuQuatMulAligned(f32 *out, const f32 *parent, const f32 *rotation) {
     __m128 q = _mm_load_ps(rotation);
@@ -1574,7 +1307,7 @@ struct Unk0072d640Ang {
     i32 x, y, z;
 };
 
-void NuMtxSetRotateXYZ(numtx_s *m, Unk0072d640Ang *a);
+extern "C" void NuMtxSetRotateXYZ(numtx_s *m, Unk0072d640Ang *a);
 
 void FUN_00703650(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix) {
     Unk0072d640Ang angles;
@@ -1745,7 +1478,7 @@ struct SetMtxSpecial {
     SetMtxDisplay *display_special;
 };
 
-void NuSpecialSetDrawMtx(SetMtxSpecial *special, SetMtxM *matrix) {
+extern "C" void NuSpecialSetDrawMtx(SetMtxSpecial *special, SetMtxM *matrix) {
     SetMtxLegacy *legacy;
     SetMtxDisplay *display;
     SetMtxList *display_list;
@@ -1824,7 +1557,7 @@ void NuSpecialSetDrawPos(SetPosSpecial *special, nuvec_s *position_) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-void NuSpecialUpdate(nuhspecial_s *special) {
+extern "C" void NuSpecialUpdate(nuhspecial_s *special) {
     if (special == NULL || special->display_special == NULL || special->scene == NULL) {
         return;
     }
@@ -1880,9 +1613,9 @@ struct QFntDestroyView {
     char *material;
 };
 
-void NuMtlDestroy(void *material);
+extern "C" void NuMtlDestroy(void *material);
 
-void NuTexDestroy(int);
+extern "C" void NuTexDestroy(int);
 
 void NuQFntDestroy(VUFNT *fontp) {
     QFntDestroyView *font = (QFntDestroyView *)fontp;
@@ -1904,7 +1637,7 @@ extern char g_unk00973910[];
 
 QFntLoadResult *FUN_00703b10(const char **path, i32 a, i32 b);
 
-extern void *NuPtrBlockFix(void *block);
+extern "C" void *NuPtrBlockFix(void *block);
 struct nunativetex_s;
 
 i32 NuTexCreateNative(nunativetex_s *tex);
@@ -2066,7 +1799,7 @@ __declspec(noinline) QFntLoadResult *FUN_00703b10(const char **path, i32 a, i32 
     return font;
 }
 
-extern i64 NuFileOpenSize(i32 id);
+extern "C" i64 NuFileOpenSize(i32 id);
 
 static void FUN_006d46d0(...) {
 }
@@ -2111,7 +1844,7 @@ void FUN_00703c90(i32 a, i32 b) {
     }
 }
 
-void NuQFntSetPointSize(VUFNT *fontp, f32 width, f32 height) {
+extern "C" void NuQFntSetPointSize(VUFNT *fontp, f32 width, f32 height) {
     u16 glyph_index;
     f32 x_scale;
     f32 y_scale;
@@ -2139,7 +1872,7 @@ void NuQFntSetPointSize(VUFNT *fontp, f32 width, f32 height) {
     NuQFntSetScale2d((VUFNT *)font, x_scale, y_scale);
 }
 
-void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z) {
+extern "C" void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z) {
     void *stream;
     if (font == NULL) {
         font = system_qfont;

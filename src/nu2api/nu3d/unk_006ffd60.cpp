@@ -74,7 +74,7 @@ struct nuvec4_s;
 struct nuvec_s;
 struct numtx_s;
 
-void NuVec4MtxTransform(nuvec4_s *out, const nuvec_s *v, const numtx_s *m);
+extern "C" void NuVec4MtxTransform(nuvec4_s *out, const nuvec_s *v, const numtx_s *m);
 
 struct NuPostFilterGen {
     NuPostFilterGen() : enabled(false) {
@@ -1057,7 +1057,7 @@ struct NuAngVecUnk {
     i32 x, y, z;
 };
 
-void NuMtxSetRotateXYZ(numtx_s *m, NuAngVecUnk *a);
+extern "C" void NuMtxSetRotateXYZ(numtx_s *m, NuAngVecUnk *a);
 
 static __forceinline i32 Unk_006ffd60_Ang(f32 turns) {
     return (i32)(turns * 10430.378f);

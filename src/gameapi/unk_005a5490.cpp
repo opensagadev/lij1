@@ -86,7 +86,7 @@ typedef struct SPINNER_s {
 
 extern char Spinner_OutputNameBuf[];
 
-char *NuIToA(i32 value, char *buffer, i32 radix);
+extern "C" char *NuIToA(i32 value, char *buffer, i32 radix);
 
 char *GizSpinner_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((SPINNER *)gizmo->object)->name : NULL;
@@ -117,9 +117,9 @@ i32 GizSpinner_GetNumOutputs(GIZMO *gizmo) {
 }
 
 i32 GameAnimSet_IsAnimationReset(struct GAMEANIMSET_s *set);
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
-i32 RotDiff(u16 current, u16 target);
+extern "C" i32 RotDiff(u16 current, u16 target);
 
 i32 GizSpinner_GetState(SPINNER *spinner) {
     if (GameAnimSet_IsAnimationReset((struct GAMEANIMSET_s *)spinner->parts)) {
@@ -128,7 +128,7 @@ i32 GizSpinner_GetState(SPINNER *spinner) {
     return (((struct GAMEANIMSET_s *)spinner->parts)->state == 2) + 1;
 }
 
-i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
+extern "C" i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
 
 i32 FUN_005a5a50(SPINNER *spinner, i32 context) {
     f32 frame_time = FRAMETIME;
@@ -321,7 +321,7 @@ i32 FUN_005a5c20(SpinnerAnimObj5a5c20 *p, i32 dir) {
     return 3;
 }
 
-i32 GizSpinner_GetTargetPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_) {
+extern "C" i32 GizSpinner_GetTargetPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_) {
     char *obj = (char *)obj_;
     f32 *out = (f32 *)out_;
     f32 *out2 = (f32 *)out2_;

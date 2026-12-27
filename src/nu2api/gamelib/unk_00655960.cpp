@@ -145,21 +145,21 @@ typedef struct SOCKSYS_s {
 
 typedef struct nugscn_s NUGSCN;
 
-NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
+extern "C" NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
 
-i32 NuFParPushComCTX(NUFPAR *parser, void *commands);
+extern "C" i32 NuFParPushComCTX(NUFPAR *parser, void *commands);
 
-i32 NuFParGetLine(NUFPAR *parser);
+extern "C" i32 NuFParGetLine(NUFPAR *parser);
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
-i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
+extern "C" i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
 
-void NuFParDestroy(NUFPAR *parser);
+extern "C" void NuFParDestroy(NUFPAR *parser);
 extern NUGSCN *sockpar_scene;
 static VARIPTR *sockpar_buffer_ptr = 0;
 static VARIPTR *sockpar_buffer_end = 0;
@@ -277,7 +277,7 @@ static const char *tSockLATERAL = "sock_lateral_";
 static const char *tSockTRACKIN = "sock_trackin_";
 static const char *tSockLIMIT = "sock_limit_";
 
-NUGSPLINE *NuSplineFind(NUGSCN *scene, char *name);
+extern "C" NUGSPLINE *NuSplineFind(NUGSCN *scene, char *name);
 
 void Unk_00655840(void);
 #define SOCK_FLAG_NO_CD 1
@@ -745,7 +745,7 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
     }
 }
 
-void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance, SOCKPOSITION *result) {
+extern "C" void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance, SOCKPOSITION *result) {
     i32 direction;
     i32 length;
     NUVEC *from;
@@ -849,7 +849,7 @@ extern SOCKPOSITION TempSPosList[4];
 extern i32 TempSPosCount;
 extern NUVEC temp_pos;
 
-void ComplexSockAngles(SOCKROT *angles) {
+extern "C" void ComplexSockAngles(SOCKROT *angles) {
     SOCKPOSITION *positions;
     i32 count;
 
@@ -921,7 +921,7 @@ void ComplexSockAngles(SOCKROT *angles) {
     }
 }
 
-void SetSockPostion(SOCKSYS *system, SOCKPOSITION *position, u32 index, i32 segment, f32 fraction) {
+extern "C" void SetSockPostion(SOCKSYS *system, SOCKPOSITION *position, u32 index, i32 segment, f32 fraction) {
     SOCK *sock;
     i32 length;
 
@@ -988,7 +988,7 @@ f32 MidDistanceFromSockStart(SOCKSYS *system, SOCKPOSITION *position) {
     return 0.0f;
 }
 
-SOCK *FindSock(SOCKSYS *sys, char *name) {
+extern "C" SOCK *FindSock(SOCKSYS *sys, char *name) {
     if (sys != NULL) {
         SOCK *sock = sys->socks;
         i32 index;
@@ -1291,7 +1291,7 @@ i32 SockParseName(NUFPAR *parser, void *) {
     }
 }
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
+extern "C" i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 
 // from saga-pc nu2api/socksysall.c
 void SockParObj(NUFPAR *parser, void *) {
@@ -1418,7 +1418,7 @@ struct SockParContext {
     SOCK *sock;        // 0x0c
 };
 
-void NuFParPopCom(NUFPAR *parser);
+extern "C" void NuFParPopCom(NUFPAR *parser);
 
 // Empty (folded) in this build; the call still passes the file name.
 void Unk_00655830(void);
@@ -1592,7 +1592,7 @@ f32 CalculateDistanceToNearestSide(NUVEC *position, SOCKPOSITION *resolved, i32 
     return distance > 0.0f ? NuFsqrt(distance) : 0.0f;
 }
 
-f32 NuVecMagVU0(NUVEC *v);
+extern "C" f32 NuVecMagVU0(NUVEC *v);
 
 f32 CalculateDistanceToNearestEnd(NUVEC *position, SOCKPOSITION *resolved, i32 unused, SOCKSYS *system) {
     NUVEC flat = *position;
@@ -1718,17 +1718,17 @@ void FUN_00658a90(Unk659280Sock **socks) {
     }
 }
 
-void NuMtxToQuat(NUMTX *m, NUQUAT *out);
+extern "C" void NuMtxToQuat(NUMTX *m, NUQUAT *out);
 
-void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
+extern "C" void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
 
-void NuQuatLerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
+extern "C" void NuQuatLerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
 
-void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
+extern "C" void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
 
-void NuQuatCubicInt(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, NUQUAT *q2, NUQUAT *q3, f32 t);
+extern "C" void NuQuatCubicInt(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, NUQUAT *q2, NUQUAT *q3, f32 t);
 
-void NuQuatHermiteInt(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, NUQUAT *q2, NUQUAT *q3, f32 t);
+extern "C" void NuQuatHermiteInt(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, NUQUAT *q2, NUQUAT *q3, f32 t);
 
 #define SOCK_FLAG_SCALE_LATERAL_OFFSET 0x200
 
@@ -1891,13 +1891,13 @@ void SockRotationMatrix(SOCKSYS *system, SOCKPOSITION *position, NUMTX *out, i32
 
 #define SOCK_FLAG_TURN_OFF 0x100
 
-void SockOn(SOCKSYS *sys, i32 index) {
+extern "C" void SockOn(SOCKSYS *sys, i32 index) {
     if (sys != NULL && (u32)index <= 31 && (sys->socks[index].flags & SOCK_FLAG_TURN_OFF) != 0) {
         sys->socks[index].flags &= ~SOCK_FLAG_TURN_OFF;
     }
 }
 
-void SockOff(SOCKSYS *sys, i32 index) {
+extern "C" void SockOff(SOCKSYS *sys, i32 index) {
     if (sys != NULL && (u32)index <= 31 && (sys->socks[index].flags & SOCK_FLAG_TURN_OFF) == 0) {
         sys->socks[index].flags |= SOCK_FLAG_TURN_OFF;
     }
@@ -2087,7 +2087,7 @@ void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
 
 static i32 complexsockposition_forcesock = -1;
 
-void ComplexSockPosition(SOCKSYS *sock_sys, NUVEC *position, i32 prior_sock, i32 prior_segment, SOCKPOSITION *result) {
+extern "C" void ComplexSockPosition(SOCKSYS *sock_sys, NUVEC *position, i32 prior_sock, i32 prior_segment, SOCKPOSITION *result) {
     f32 best_distance;
     SOCKPOSITION *best;
     i32 checked;

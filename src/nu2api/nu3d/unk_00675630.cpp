@@ -1057,7 +1057,7 @@ struct CharClassBits {
     u8 rest : 6;
 };
 
-extern CharClassBits ShaderLexicalClasses[];
+extern "C" CharClassBits ShaderLexicalClasses[];
 
 struct ShaderConditionNode { // size 0xc
     ShaderConditionNode *left;
@@ -2074,13 +2074,13 @@ void PtrVecPushBack::push_back(int *const &val) {
     }
 }
 
-extern i64 NuFileOpenSize(i32 id);
+extern "C" i64 NuFileOpenSize(i32 id);
 
-int NuFileOpen(char *path, int mode);
+extern "C" int NuFileOpen(char *path, int mode);
 
-int NuFileRead(int file, void *buf, int size);
+extern "C" int NuFileRead(int file, void *buf, int size);
 
-void NuFileClose(int file);
+extern "C" void NuFileClose(int file);
 
 // The original sees this body here: `cursor`'s slot is free after the calls.
 inline bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *cursor, char *directory) {

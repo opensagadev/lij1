@@ -50,7 +50,7 @@ struct Unklb1x_5a7_d80Obj {
 };
 struct WORLDINFO_s;
 
-WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+extern "C" WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct nuhspecial_s;
 
 struct TechnoWorldView {
@@ -155,13 +155,13 @@ struct GRAPPLEMTL_s {
 
 extern GRAPPLEMTL_s *GrappleMtls[4];
 
-numtl_s *NuMtlCreate(i32 count);
+extern "C" numtl_s *NuMtlCreate(i32 count);
 
-void NuMtlUpdate(numtl_s *mtl);
+extern "C" void NuMtlUpdate(numtl_s *mtl);
 
-void NuMtlDestroy(GRAPPLEMTL_s *mtl);
+extern "C" void NuMtlDestroy(GRAPPLEMTL_s *mtl);
 
-i32 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
+extern "C" i32 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
 
 struct Unk59be40Inner {
     char pad0[0xa0];
@@ -325,7 +325,7 @@ struct Unklb1x_5a9_860Tech {
 extern GRAPPLE DynamicGrapple[4];
 static GRAPPLEMTL_s *g_unk00a92eec;
 
-struct numtl_s *NuMtlCreate3D(i32 count);
+extern "C" struct numtl_s *NuMtlCreate3D(i32 count);
 
 void InitGrappleMtl(char *name, variptr_u *buffer, variptr_u *buffer_end) {
     g_unk00a92eec = 0;
@@ -389,9 +389,9 @@ typedef struct GRAPPLEPROGRESS_s {
     u32 visible[1]; // 0x04
 } GRAPPLEPROGRESS;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 i32 FindGameObjectByOwner(GRAPPLE *grapple, i32 a, i32 b);
 
@@ -401,7 +401,7 @@ void Grapples_Draw(void *world, void *unused, f32 dt);
 
 extern "C" i32 EdFileReadInt(void);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
 extern "C" u16 EdFileReadUnsignedShort(void);
 
@@ -512,9 +512,9 @@ static void Grapple_ResetRopePoints(GRAPPLE *grapple) {
 
 extern "C" void NewTerrPlatformsOff(void);
 
-f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
+extern "C" f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
 
-void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+extern "C" void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
 static void Grapple_ResetShadow(GRAPPLE *grapple, nuvec_s *offset, nuvec_s *position, i32 has_terrain_platform) {
@@ -608,7 +608,7 @@ GRAPPLE *DynamicGrapple_FindByName(char *name) {
 }
 
 extern i32 g_unklb1x009631ec;
-extern i32 editor_active;
+extern "C" i32 editor_active;
 extern u32 g_unk009359cc[][7];
 extern "C" f32 EShadY;
 
@@ -628,7 +628,7 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation, u16
 
 void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused, numtl_s *material, f32 a, f32 b, u8 shade);
 
-i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern "C" i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // Draws every dynamic grapple (register convention: world in edi, count in
 // eax, first grapple in ecx).
@@ -682,9 +682,9 @@ static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
     }
 }
 
-void EnableShadowMapRendering(i32 enable);
+extern "C" void EnableShadowMapRendering(i32 enable);
 
-void ResetShadowMapRendering();
+extern "C" void ResetShadowMapRendering();
 
 void Grapples_Draw(void *world, void *unused, f32 dt) {
     NuFmod(GameTimer.time_elapsed, 5.0f);
@@ -1358,7 +1358,7 @@ struct Unklb1x005ade70 {
 };
 
 // from lb1 gameapi/utilities_unk.cpp
-i32 RotDiff(u16 current, u16 target);
+extern "C" i32 RotDiff(u16 current, u16 target);
 
 // from lb1 gameapi/techno_unk.cpp
 static u16 Grapple_QuantizeAngle(GrappleAngleObj *obj, u16 angle) {

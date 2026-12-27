@@ -324,9 +324,9 @@ struct Unklb1x_6f0_520Hdr {
     u32 size; // 0x14
 };
 
-extern void NudxFw_D3DBeginCriticalSection(void);
+extern "C" void NudxFw_D3DBeginCriticalSection(void);
 
-extern void NudxFw_D3DEndCriticalSection(void);
+extern "C" void NudxFw_D3DEndCriticalSection(void);
 
 extern "C" void PCDeviceUnk005294a0(u32 a, u32 b, u32 c);
 
@@ -660,7 +660,7 @@ NUMTL *NuMtlCreateEx(i32 count, u32 plane) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-NUMTL *NuMtlCreate3D(i32 count) {
+extern "C" NUMTL *NuMtlCreate3D(i32 count) {
     return (NUMTL *)FUN_006fdbf0(1, count, numtl_renderplane);
 }
 
@@ -849,7 +849,7 @@ Unk6fe0e0Obj *FUN_006fe0e0(Unk6fe0e0Obj *a, void *b) {
     }
 }
 
-void NuMtlDestroy(MtlFlags *material) {
+extern "C" void NuMtlDestroy(MtlFlags *material) {
     material->in_use = 0;
     NuDisplayListDestroyMtl((Unk6f77e0Obj *)material);
     MtlVarRec *entry = (MtlVarRec *)NuLstGetNext(g_unk029f429c, 0);
@@ -1013,7 +1013,7 @@ int FUN_006fe3d0(Unk00707770Scene *scene, int id) {
 
 void NuTexDestroyPS(NUNATIVETEX *tex);
 
-void NuTexDestroy(i32 tex_id) {
+extern "C" void NuTexDestroy(i32 tex_id) {
     i32 index = tex_id - 1;
     if (NuTexGetRefCount(tex_id) <= 0) {
         NuTexDestroyPS(g_unk029f2308[index]);
@@ -1037,7 +1037,7 @@ extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
 
 extern i32 FUN_006d1f80(nueffecttex_s *src);
 
-void FUN_006fe540(i32 a, i32 b) {
+extern "C" void FUN_006fe540(i32 a, i32 b) {
     Unk_006bb340(a, b);
     i32 w = g_unk009cbe10;
     i32 h = g_unk009cbe14;

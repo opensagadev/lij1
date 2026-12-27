@@ -100,7 +100,7 @@ struct WorldScene_s {
     u8 *rooms;     // 0x78, 0x18 bytes per room, byte 0x10 bit 2 = visible
 };
 
-extern WORLDINFO WorldInfo[]; // 0xa660 bytes in all
+extern "C" WORLDINFO WorldInfo[]; // 0xa660 bytes in all
 
 #include "lb1/nu2api/numath/nuvec_api.h"
 
@@ -127,7 +127,7 @@ void LoadTerrainFile(WORLDINFO *world) {
 void ResetLevSfx(WORLDINFO_s *world);
 extern LEVELPROGRESS *g_unklb1x009ca958;
 extern char *ADataList;
-extern int TITLES_LDATA;
+extern "C" int TITLES_LDATA;
 extern int g_unk009c43a0;
 extern int g_unk00915eb0;
 extern char g_unk00ab3598[];
@@ -187,7 +187,7 @@ i32 FUN_005b41d0(WORLDINFO *world, i32 level_index) {
     return 1;
 }
 
-extern int LastLData;
+extern "C" int LastLData;
 extern int g_unk00935f14;
 extern int g_unk00acc650;
 extern int g_unk00933ea8;

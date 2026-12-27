@@ -14,7 +14,7 @@ i32 FUN_00447e80(GameObject_s *object, TeleportNodeView *node, i32 tightrope, i3
 
 i32 StartBigJump(GameObject_s *, nuvec_s *, i32, f32, f32, i32, i32);
 
-void SetSpecialMove(UnkAIResetView *o, u32 a, u32 b, u8 c);
+extern "C" void SetSpecialMove(UnkAIResetView *o, u32 a, u32 b, u8 c);
 
 #define TAIL_lb1x_411_890(tpv)                                                                                                             \
     {                                                                                                                                      \

@@ -19,4 +19,4 @@ struct TIMER_s { // size 0x10
 };
 typedef struct TIMER_s TIMER;
 
-extern TIMER_s GameTimer;
+extern "C" TIMER_s GameTimer;

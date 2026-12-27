@@ -24,7 +24,7 @@ typedef struct GIZTIMER_s {
     char name[0x10]; // 0x0c
 } GIZTIMER;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 extern "C" i32 EdFileReadInt(void);
 
@@ -49,25 +49,17 @@ void GizTimer_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info, vo
     }
 }
 
-void GizTimer_Update(void *world_info, void *unused, f32 delta_time) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_info;
-    for (i32 i = 0; i < world->giz_timer_count; i++) {
-        GIZTIMER *timer = &world->giz_timers[i];
-        if (timer->time_remaining >= 0.0f) {
-            timer->time_remaining -= delta_time;
-        }
-    }
-}
+extern "C" void GizTimer_Update(void *world_info, void *unused, f32 delta_time);
 
-char *GizTimer_GetGizmoName(GIZMO *gizmo);
+extern "C" char *GizTimer_GetGizmoName(GIZMO *gizmo);
 
-i32 GizTimer_GetOutput(GIZMO *gizmo, i32 a, i32 b);
+extern "C" i32 GizTimer_GetOutput(GIZMO *gizmo, i32 a, i32 b);
 
-char *GizTimer_GetOutputName(GIZMO *gizmo, i32 output_index);
+extern "C" char *GizTimer_GetOutputName(GIZMO *gizmo, i32 output_index);
 
-i32 GizTimer_GetNumOutputs(GIZMO *gizmo);
+extern "C" i32 GizTimer_GetNumOutputs(GIZMO *gizmo);
 
-void GizTimer_Activate(GIZMO *gizmo, i32 active);
+extern "C" void GizTimer_Activate(GIZMO *gizmo, i32 active);
 
 void *GizTimer_ReserveBufferSpace(void *world_info) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_info;
@@ -81,24 +73,7 @@ void *GizTimer_ReserveBufferSpace(void *world_info) {
     return world->giz_timers;
 }
 
-i32 GizTimer_Load(void *world_info, void *unused) {
-    nuvec_s vec;
-    char buffer[16];
-    WORLDINFO_s *world = (WORLDINFO_s *)world_info;
-    if (world->giz_timer_count == 0) {
-        EdFileReadInt();
-        i32 count = EdFileReadInt();
-        for (i32 i = 0; i < count; i++) {
-            i32 length = EdFileReadInt();
-            EdFileRead(buffer, length);
-            EdFileReadFloat();
-            EdFileReadUnsignedShort();
-            EdFileReadNuVec(&vec);
-        }
-        return 1;
-    }
-    return 0;
-}
+extern "C" i32 GizTimer_Load(void *world_info, void *unused);
 
 ADDGIZMOTYPE *GizTimer_RegisterGizmo(i32 type_id) {
     static ADDGIZMOTYPE addtype;

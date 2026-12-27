@@ -255,7 +255,7 @@ extern NUFILEDEVICE *g_unk00970768;
 extern NUFILEDEVICE devices[];
 extern int numdevices;
 
-int NuStrNICmp(const char *a, const char *b, int n);
+extern "C" int NuStrNICmp(const char *a, const char *b, int n);
 
 static NUFILEDEVICE *NuFileGetDeviceFromPath(char *path) {
     NUFILEDEVICE *device;
@@ -374,7 +374,7 @@ int NuMcFileOpenSize(int file) {
 
 void NuFileUpCase(NUFILEDEVICE *device, char *filepath);
 
-int NuFileWrite(int file, void *data, int size);
+extern "C" int NuFileWrite(int file, void *data, int size);
 
 // Same range tests as NuToUpper above (ASCII plus the Latin-1 letters).
 #define NU_IS_LOWER(c) ((unsigned char)((c) - 'a') <= 'z' - 'a' || (unsigned char)(c) >= 0xe0)
@@ -496,7 +496,7 @@ static void NuDatFileDecodeNewFile(NuFileUnkae4ed0 *file, NUDATOPENFILEINFO *ope
     decode_buffer_left = 0;
 }
 
-int NuMemFileOpen(void *buf, int buf_size, int mode) {
+extern "C" int NuMemFileOpen(void *buf, int buf_size, int mode) {
     int i;
 
     if (buf_size > 0 && (mode == 0 || mode == 1)) {
@@ -528,7 +528,7 @@ int NuMemFileWrite(int file, void *data, int size) {
     return size;
 }
 
-int NuFileWrite(int file, void *data, int size) {
+extern "C" int NuFileWrite(int file, void *data, int size) {
     if (file >= 0x1000) {
         return 0;
     }
@@ -539,7 +539,7 @@ int NuFileWrite(int file, void *data, int size) {
     return NuPSFileWrite(file, data, size);
 }
 
-int NuFileWriteString(int file, char *str) {
+extern "C" int NuFileWriteString(int file, char *str) {
     return NuFileWrite(file, str, strlen(str));
 }
 
@@ -907,7 +907,7 @@ int NuFileSmallFileOpen(char *path);
 
 static int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode);
 
-void Unk_006a9510(...);
+extern "C" void Unk_006a9510(...);
 
 int NuFileStatus(int file) {
     int _unused = 0;
@@ -1498,7 +1498,7 @@ i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf) {
     return 1;
 }
 
-i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size) {
+extern "C" i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size) {
     NUFILEPAKHDR *hdr;
     NUFILEPAKITEM *item;
 

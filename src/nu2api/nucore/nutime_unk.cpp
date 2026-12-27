@@ -15,7 +15,7 @@ extern "C" u32 NuTimeGetSinceStartFrame(void) {
     return PCThreadMilliseconds() - NuTimeStartMilliseconds;
 }
 
-f32 NuTimeGetFrameTime(void) {
+extern "C" f32 NuTimeGetFrameTime(void) {
     return nuapi.frametime;
 }
 

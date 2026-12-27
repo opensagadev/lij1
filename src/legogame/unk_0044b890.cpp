@@ -118,7 +118,7 @@ struct AiAlertObj {
 
 extern i32 party_under_cover;
 // The name the helpers below are recorded with; elsewhere it is WORLD.
-extern WORLDINFO_s *WORLD;
+extern "C" WORLDINFO_s *WORLD;
 
 struct AiSelectWorld {
     char pad0[0x29d0];
@@ -134,9 +134,9 @@ struct AiSelectWorld {
 };
 
 #define AI_SELECT_WORLD ((AiSelectWorld *)WORLD)
-extern GameObject_s *player;
-extern GameObject_s *player2;
-extern GameObject_s *Player[8];
+extern "C" GameObject_s *player;
+extern "C" GameObject_s *player2;
+extern "C" GameObject_s *Player[8];
 extern i32 nbaddies_can_see_players;
 
 struct Ai445230Data {
@@ -144,7 +144,7 @@ struct Ai445230Data {
     u32 f4;
 };
 
-i32 NuAngSub(i32 a, i32 b);
+extern "C" i32 NuAngSub(i32 a, i32 b);
 struct Unk445de0Obj;
 struct WORLDINFO_s;
 struct GameObject_s;
@@ -174,7 +174,7 @@ struct Unk443e30View {
     NULISTHDR active;           // 0x10
 };
 
-extern i32 StartupGameFlag0;
+extern "C" i32 StartupGameFlag0;
 
 void AIPathCnxControlSysReset(Unk443e30View *system);
 
@@ -570,7 +570,7 @@ struct GIZFORCE_s {
 void *AIPathFindLocatorSet(AISYS_s *sys, char *name);
 
 // from saga-pc legogame/gameaiscript.cpp
-extern i32 FreePlay;
+extern "C" i32 FreePlay;
 
 extern "C" f32 Condition_Freeplay(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     return (f32)FreePlay;
@@ -580,9 +580,9 @@ extern "C" f32 Condition_Indy(AISYS *system, AISCRIPTPROCESS *process, AIPACKET 
     return (f32)StartupGameFlag0;
 }
 
-extern struct nugspline_s *ObstacleCamSpl;
+extern "C" struct nugspline_s *ObstacleCamSpl;
 
-extern i32 MiniCutCam;
+extern "C" i32 MiniCutCam;
 
 extern "C" f32 Condition_InMiniCut(AISYS *system, AISCRIPTPROCESS *process, AIPACKET *packet, char *name, void *argument) {
     if (MiniCutCam != 0 || (name != NULL && ObstacleCamSpl != NULL)) {
@@ -591,7 +591,7 @@ extern "C" f32 Condition_InMiniCut(AISYS *system, AISCRIPTPROCESS *process, AIPA
     return 0.0f;
 }
 
-struct GIZSPINNER_s *GizSpinner_FindBySpecialName(struct WORLDINFO_s *world_ptr, char *name);
+extern "C" struct GIZSPINNER_s *GizSpinner_FindBySpecialName(struct WORLDINFO_s *world_ptr, char *name);
 
 extern "C" void *Condition_EitherPlayerPushingSpinnerInit(AISYS *system, char *name, AISCRIPT *script) {
     return GizSpinner_FindBySpecialName(WORLD, name);
@@ -636,7 +636,7 @@ f32 Condition_OpponentRangeY(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_
     return 1.0e9f;
 }
 
-AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
+extern "C" AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 
 #include "lb1/legogame/leveldata_unk.h"
 
@@ -660,7 +660,7 @@ f32 Condition_ScriptParam(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *
     return 0.0f;
 }
 
-nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
+extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 
 void *Condition_AnimationFinishedInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
     nuhspecial_s special;
@@ -790,7 +790,7 @@ f32 Condition_HintComplete(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s 
 struct MISSIONDATA_s;
 struct MISSIONSYS_s;
 
-MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
+extern "C" MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 
 f32 Condition_MissionMode(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
     if (Mission_Active(NULL) != NULL) {
@@ -799,7 +799,7 @@ f32 Condition_MissionMode(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *
     return 0.0f;
 }
 
-extern u8 *MissionSys;
+extern "C" u8 *MissionSys;
 
 f32 Condition_MissionWon(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
     if (MissionSys != NULL && MissionSys[0x1d] == 2) {
@@ -808,7 +808,7 @@ f32 Condition_MissionWon(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *p
     return 0.0f;
 }
 
-extern i32 ChallengeMode;
+extern "C" i32 ChallengeMode;
 
 f32 Condition_ChallengeMode(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
     if (ChallengeMode != 0) {
@@ -914,7 +914,7 @@ struct CDATA48_s {
     u8 pad10[0x48 - 0x10];
 };
 
-extern CDATA48_s *CDataList;
+extern "C" CDATA48_s *CDataList;
 
 void *Condition_CharacterTypeExistsInit(AISYS_s *system, char *name, AISCRIPT_s *script) {
     if (name != NULL && system != NULL) {
@@ -929,7 +929,7 @@ void *Condition_CharacterTypeExistsInit(AISYS_s *system, char *name, AISCRIPT_s 
 
 i32 GizForce_Complete(GIZFORCE_s *force);
 
-i32 GetMenuID();
+extern "C" i32 GetMenuID();
 
 f32 Condition_ShopActive(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     if (GetMenuID() == 0xd) {

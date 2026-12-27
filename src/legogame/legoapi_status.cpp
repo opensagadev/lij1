@@ -85,6 +85,3 @@ extern "C" {
         ++packet->stage_count;
     }
 }
-extern "C" {
-    struct STATUS_STAGE_s *StatusStages = 0;
-}

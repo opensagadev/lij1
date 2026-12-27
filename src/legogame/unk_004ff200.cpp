@@ -1,8 +1,8 @@
 // legogame/unk_004ff200.cpp: ported from lb1 (tools/mapping/port.py).
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-extern f32 INTROTEXT_Y;
-extern f32 INTROTEXT_SCALE;
+extern "C" f32 INTROTEXT_Y;
+extern "C" f32 INTROTEXT_SCALE;
 
 void Text_SetLanguage_Game(i32 language) {
     switch (language) {
@@ -33,7 +33,7 @@ void Text_SetLanguage_Game(i32 language) {
     }
 }
 
-extern char **TTab;
+extern "C" char **TTab;
 extern i16 tNULL;
 extern i16 tUNKNOWN;
 extern i16 g_unk009c5090;
@@ -64,9 +64,9 @@ void Text_InitDefaultStrings(void) {
     TTab[g_unk009c50a4] = g_unk0096f8dc;
 }
 
-i32 NuStrCpy(char *dst, const char *src);
+extern "C" i32 NuStrCpy(char *dst, const char *src);
 
-i32 NuStrICmp(const char *a, const char *b);
+extern "C" i32 NuStrICmp(const char *a, const char *b);
 
 void Text_DecodeButtons(char *in, char *out) {
     if (!NuStrICmp(in, "wibble")) {

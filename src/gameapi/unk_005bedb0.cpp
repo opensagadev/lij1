@@ -9,7 +9,7 @@
 #include "lb1/gameapi/gizmoblowup_unk.h"
 #include <string.h>
 
-void *GizmoBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 extern "C" void PlatOnOff(i32 id, i32 on);
 extern u32 flagremaptab[32][2];
@@ -142,7 +142,7 @@ typedef struct NUINSTANIM_UNK_s {
     u16 anim_ix; // 0x5c
 } NUINSTANIM_UNK;
 
-nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
 typedef struct UNK005d2350_s {
     u8 pad0[0x30];
@@ -155,14 +155,14 @@ UNK005d2350 *Unk005d2350(i32 id);
 
 void Blowup_Reset(GIZMOBLOWUP_s *blowup);
 
-extern i32 BonusArea;
-extern i32 VehicleArea;
+extern "C" i32 BonusArea;
+extern "C" i32 VehicleArea;
 
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
-void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position, i32 count);
+extern "C" void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position, i32 count);
 
 void GizBlowup_Respawn(GIZMOBLOWUP_s *blowup) {
     if (blowup == NULL) {

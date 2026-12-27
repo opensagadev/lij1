@@ -196,7 +196,7 @@ struct NUANGVEC {
     i32 z;
 };
 
-void NuMtxSetRotateXYZVU0(numtx_s *matrix, NUANGVEC *angles);
+extern "C" void NuMtxSetRotateXYZVU0(numtx_s *matrix, NUANGVEC *angles);
 
 // from lb1 legogame/shop_unk.cpp
 static void FUN_004eb6d0(i32 matrix, i32 x, i32 y, i32 z) {

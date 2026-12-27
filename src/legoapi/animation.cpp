@@ -15,7 +15,7 @@ static f32 CloakMovementRecoverRate = 2.0f;
 static f32 CloakMovementFallRate = 2.0f;
 static f32 HairMovementRecoverRate = 2.0f;
 
-void SetHeadTarget(GAMEOBJECT *object, NUVEC *position, i8 priority, f32 time, f32 minimum_delay, f32 maximum_delay) {
+extern "C" void SetHeadTarget(GAMEOBJECT *object, NUVEC *position, i8 priority, f32 time, f32 minimum_delay, f32 maximum_delay) {
     i32 random;
     f32 fraction;
     f32 delay;

@@ -179,7 +179,7 @@ typedef struct CHARCONFIG_s {
     u32 flags10; // 0x10, 8/0x10: turn rate 1/2 set
 } CHARCONFIG_s;
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 extern CHARCONFIG_s charconfig;
 
 struct FlagTarget {
@@ -187,7 +187,7 @@ struct FlagTarget {
     u32 flags;
 };
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
 #include <stdlib.h>
 struct CCEntry00602ff0;
@@ -424,9 +424,9 @@ struct CCCharacter_s {
 extern CCCharacter_s *g_unk00ace9b8;
 extern i32 g_unk00ace9b4;
 
-i32 LevelObject_FindIndexFromName(char *name);
+extern "C" i32 LevelObject_FindIndexFromName(char *name);
 
-i32 LevelObject_AddExtra(char *name, i32 kind);
+extern "C" i32 LevelObject_AddExtra(char *name, i32 kind);
 
 void CC_icon(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {

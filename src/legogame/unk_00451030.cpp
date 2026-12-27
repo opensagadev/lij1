@@ -15,9 +15,9 @@ struct AISYS_s {
     AICREATURE_s *creatures; // 0x224
 };
 
-int sprintf(char *buf, const char *fmt, ...);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
 
-i32 NuRand(void *seed);
+extern "C" i32 NuRand(void *seed);
 
 i32 Batman_Action_SetLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
                              f32 dt) {

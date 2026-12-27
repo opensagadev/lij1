@@ -397,10 +397,10 @@ struct SnakeObject_s {
     SnakeBody_s *snake_body; // 0x15f0
 };
 
-extern SnakeBody_s snakebodies[4];
+extern "C" SnakeBody_s snakebodies[4];
 static f32 SnakeBodyDefaultScale = 1.0f;
 
-void NuMtxSetRotationXYVU0(NUMTX *m, i32 *a);
+extern "C" void NuMtxSetRotationXYVU0(NUMTX *m, i32 *a);
 
 // Keeps Unk_00618d50 alive and static until its caller is in this file.
 // from lb1 gameapi/lighting_unk.cpp

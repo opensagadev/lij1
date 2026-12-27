@@ -10,7 +10,7 @@ struct PLAYERITEMTYPE_s;
 struct WORLDINFO_s;
 struct Unklb1x_639_100Obj;
 struct MkdCam;
-extern MkdCam *GameCam;
+extern "C" MkdCam *GameCam;
 struct WORLDINFO_s;
 struct Unk_WorldInfo5220Entry;
 

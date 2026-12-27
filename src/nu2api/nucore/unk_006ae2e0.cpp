@@ -149,7 +149,7 @@ void NuStrUprW(NUWCHAR *dst, const NUWCHAR *src) {
 }
 
 // from saga nu2api/nucore/nustring_c.cpp
-f32 NuAToF(char *string) {
+extern "C" f32 NuAToF(char *string) {
     f32 dividend = 0.0f;
     f32 divisor = 1.0f;
 
@@ -188,7 +188,7 @@ f32 NuAToF(char *string) {
     return dividend / divisor;
 }
 
-void NuStrCat(char *dst, const char *src) {
+extern "C" void NuStrCat(char *dst, const char *src) {
     while (*dst) {
         dst++;
     }
@@ -200,7 +200,7 @@ void NuStrCat(char *dst, const char *src) {
     }
 }
 
-int NuStrCpy(char *dst, const char *src) {
+extern "C" int NuStrCpy(char *dst, const char *src) {
     char *start = dst;
     if (src) {
         while (*src) {
@@ -220,7 +220,7 @@ char *NuStrChr(char *s, char c) {
     return 0;
 }
 
-int NuStrLen(const char *s) {
+extern "C" int NuStrLen(const char *s) {
     int n = 0;
     while (*s) {
         s++;
@@ -229,7 +229,7 @@ int NuStrLen(const char *s) {
     return n;
 }
 
-int NuStrCmp(const char *a, const char *b) {
+extern "C" int NuStrCmp(const char *a, const char *b) {
     if (!a) {
         return -1;
     }
@@ -299,7 +299,7 @@ int NuStrCpyW(unsigned short *dst, const unsigned short *src) {
     return count;
 }
 
-int NuStrLenW(const unsigned short *s) {
+extern "C" int NuStrLenW(const unsigned short *s) {
     int n = 0;
     while (*s) {
         s++;
@@ -308,7 +308,7 @@ int NuStrLenW(const unsigned short *s) {
     return n;
 }
 
-int NuAToI(const char *s) {
+extern "C" int NuAToI(const char *s) {
     int value = 0;
     int sign = 0;
     char c = *s++;
@@ -412,7 +412,7 @@ char *NuStrStr(char *haystack, const char *needle) {
     return 0;
 }
 
-unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short c) {
+extern "C" unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short c) {
     if (c < 0x80) {
         *dst++ = (unsigned char)c;
     } else if (c < 0x800) {
@@ -529,7 +529,7 @@ int NuStrNCat(char *dst, const char *src, int n) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-int NuStrNCpy(char *dst, const char *src, int n) {
+extern "C" int NuStrNCpy(char *dst, const char *src, int n) {
     int count = 0;
 
     if (src == NULL) {
@@ -1113,7 +1113,7 @@ int NuIsAl(char c) {
     }
 }
 
-char *NuIToA(i32 value, char *buffer, i32 radix) {
+extern "C" char *NuIToA(i32 value, char *buffer, i32 radix) {
     char reversed[33];
     char *digit = reversed;
     char *out = buffer;

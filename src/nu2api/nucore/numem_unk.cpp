@@ -3,7 +3,7 @@
 #include <string.h>
 
 // from saga-pc nu2api/nucore_includes.c (PCByteCopy there)
-void PCByteCopy(void *destination, const void *source, u32 count) {
+extern "C" void PCByteCopy(void *destination, const void *source, u32 count) {
     u8 *dst = (u8 *)destination;
     const u8 *src = (const u8 *)source;
 

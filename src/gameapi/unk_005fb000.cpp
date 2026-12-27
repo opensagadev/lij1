@@ -14,9 +14,9 @@
 
 typedef struct nufpar_s NUFPAR;
 
-i32 NuFParGetInt(NUFPAR *parser);
+extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
-f32 NuFParGetFloat(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
 struct CUTSCENEPLAYEROBJ_s {
     nuhspecial_s special; // 0x00
@@ -107,7 +107,7 @@ struct CUTINFO_s {
 
 static CUTINFO_s *CS_CutInfo;
 
-i32 NuFParGetWord(NUFPAR *parser);
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
 
 void CS_in_game(NUFPAR *parser) {
     CS_CutInfo->flags = (CS_CutInfo->flags & ~3) | 0x800;

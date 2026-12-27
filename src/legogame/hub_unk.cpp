@@ -184,10 +184,10 @@ bool Hub_HasUnk009c2134() {
 }
 
 extern void *g_unklb1x009c971c;
-extern i32 FreePlay;
+extern "C" i32 FreePlay;
 extern char *LDataList;
 extern char *ADataList;
-extern char *EDataList;
+extern "C" char *EDataList;
 extern char *CurLevelData;
 extern char *PrevLevelData;
 
@@ -203,9 +203,9 @@ extern i32 g_unklb1x009c9f68;
 extern i32 g_unklb1x009ca990;
 extern f32 g_unk00ac16a4;
 
-void *NewCutScene(void *info, void *system, char *name, i32 extra);
+extern "C" void *NewCutScene(void *info, void *system, char *name, i32 extra);
 
-void BackupMenu(void);
+extern "C" void BackupMenu(void);
 
 enum HubFadeType { HUBFADE_3 = 3, HUBFADE_6 = 6 };
 
@@ -214,7 +214,7 @@ struct HubFadeSystem {
     void SetStage(char stage);
 };
 
-extern HubFadeSystem FadeSys;
+extern "C" HubFadeSystem FadeSys;
 
 void Hub_StartLevelEntry(char *level) {
     i32 flag = 0;
@@ -246,19 +246,19 @@ void Hub_StartLevelEntry(char *level) {
 void Arcade_AIKilled(i32);
 
 void Arcade_PlayerKilled(i32 player_index, i32 extra);
-extern i32 Arcade;
+extern "C" i32 Arcade;
 
 #include <stddef.h>
 
-void ResetForceBack(void);
+extern "C" void ResetForceBack(void);
 
-void SetForceBack(GameObject_s *object, NUVEC *position, f32 radius, i32 type);
+extern "C" void SetForceBack(GameObject_s *object, NUVEC *position, f32 radius, i32 type);
 extern f32 HubForceBackRadius;
 extern NUVEC HubForceBackPosition;
 
 i32 Arcade_BothPlayersActive(void);
 
-i32 GetMenuID();
+extern "C" i32 GetMenuID();
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legogame/hub.cpp
@@ -277,13 +277,13 @@ struct HubAreaHdr {
     char pad38[8];
 };
 
-extern char *CDataList;
+extern "C" char *CDataList;
 
 extern "C" i32 Collection_Got(i32 id);
 struct TIMER;
 extern TIMER JoinInTimer;
 extern const char *g_unk00accd88;
-extern char DoorExitName[];
+extern "C" char DoorExitName[];
 extern f32 g_unk00ac16a0;
 extern i32 bonusmodearcade;
 extern i32 g_unklb1x009cac58;
@@ -293,9 +293,9 @@ struct TIMER_s;
 
 void ResetTimer(TIMER_s *timer, f32 reset_time);
 
-i32 StartDoorPositions(void);
+extern "C" i32 StartDoorPositions(void);
 
-void NewGameMode();
+extern "C" void NewGameMode();
 
 struct HubSpecialView {
     char pad0[0x14];
@@ -443,7 +443,7 @@ typedef struct GIZBUILDIT {              // size 0x7c
     }; // 0x7a
 } GIZBUILDIT;
 
-void NuSpecialSetVisibility(nuhspecial_s_491c50 *, i32);
+extern "C" void NuSpecialSetVisibility(nuhspecial_s_491c50 *, i32);
 
 // from saga-pc legogame/hub.cpp
 static void HubSetBuildItPiecesVisible(GIZBUILDIT *buildit, i32 count) {
@@ -559,7 +559,7 @@ typedef struct menu_s_491e00 { // size 0xe0
     i32 state;                 // 0xdc
 } MENU_491e00;
 
-MENU_491e00 *NewMenu(i32 menu_id, i32 remember, i32 argument);
+extern "C" MENU_491e00 *NewMenu(i32 menu_id, i32 remember, i32 argument);
 
 typedef union nuplane_s { // size 0x10
 
@@ -582,7 +582,7 @@ extern i32 bonusmodearcade;
 
 extern i32 HubMainRenderTimeHack;
 
-extern char DoorExitName[64];
+extern "C" char DoorExitName[64];
 
 struct DOOR_s {                        // size 0x128
     char name[64];                     // 0x000
@@ -656,13 +656,13 @@ void Arcade_Kill(i32 player_index, i32 killed_player) {
 
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                             u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
-extern i32 menu_flash;
-extern i16 g_unk009c5140;
-extern char **TTab;
+extern "C" i32 menu_flash;
+extern "C" i16 g_unk009c5140;
+extern "C" char **TTab;
 
 // from saga-pc legogame/hub.cpp
-void PlaySfx(char *name, struct nuvec_s *position);
-extern char *NewLData;
+extern "C" void PlaySfx(char *name, struct nuvec_s *position);
+extern "C" char *NewLData;
 
 void Unk_00492b20(MENU *menu) {
     if (menu->menu_time >= 5.0f) {
@@ -693,7 +693,7 @@ extern APICHARACTERMODELLIST NetFreePlayModelList[];
 extern APICHARACTERMODELLIST FreePlayModelList[];
 extern APICHARACTERMODELLIST fplist[];
 static i32 fpcount;
-extern i32 NextArea_FreePlay;
+extern "C" i32 NextArea_FreePlay;
 
 // from saga-pc legogame/hub.cpp
 i32 HubCopyNetworkFreePlayList(void) {
@@ -814,7 +814,7 @@ struct Customiser {
     static void Draw3D();
 };
 
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 extern u16 HubIconWibbleAngle[4];
 extern f32 HubIconWibbleTime[4];
 extern i32 HubIconWibbleRate[4];
@@ -858,7 +858,7 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 void InitChallenge(i32 area);
 
-float SeekLinearF(float current, float target, float step);
+extern "C" float SeekLinearF(float current, float target, float step);
 
 extern i32 g_unklb1x009c96b0;
 extern i32 g_unk009c2128;
@@ -1347,15 +1347,15 @@ struct Hub4988f0Obj {
     Hub4988f0Inner *inner; // 0x18
 };
 
-extern LEVELDATA_s *HUB_LDATA;
+extern "C" LEVELDATA_s *HUB_LDATA;
 
 struct STATUSCOLLECT_s {
     u16 completion_points; // 0x00
 };
 
-extern STATUSCOLLECT_s *CustomiserCompletionSave;
-extern i32 HubCompletionPoints;
-extern GameObject_s *Player[8];
+extern "C" STATUSCOLLECT_s *CustomiserCompletionSave;
+extern "C" i32 HubCompletionPoints;
+extern "C" GameObject_s *Player[8];
 extern nuvec_s g_unk009139e8;
 
 // from saga-pc legogame/hub.cpp
@@ -1779,7 +1779,7 @@ struct HubPlayerPad {
 #define HUB_IS_PLAYER(object) ((object) != 0 && ((object)->flags1fc & 0x80))
 struct LEVELDATA;
 
-void ReleaseTakeOver(GameObject_s *object, i32 a);
+extern "C" void ReleaseTakeOver(GameObject_s *object, i32 a);
 
 // from saga-pc legogame/legoapi_tag.cpp
 void ReleaseAllTakeOvers(void) {

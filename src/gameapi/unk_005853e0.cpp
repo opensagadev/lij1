@@ -34,7 +34,7 @@ struct Unk585280IV3 {
     i32 a, b, c;
 };
 
-extern Unk585280IV3 APIObjectZeroMomentumPC;
+extern "C" Unk585280IV3 APIObjectZeroMomentumPC;
 extern Unk585280IV3 g_unk0093b7b0;
 extern i32 g_unk00a31ed4;
 #include "lb1/nu2api/numath/nuvec_api.h"

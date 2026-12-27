@@ -9,7 +9,7 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stdlib.h>
 #include <string.h>
-extern i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
+extern "C" i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
 
 extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination, f32 stopping_distance, AIPATHINFO *path_info, i32 mode,
                                   f32 movement_parameter);
@@ -99,7 +99,7 @@ struct SetPathAIPath_s {
     char name[1];
 };
 
-void AISysCharacterSetPath(void *ai, SetPathAIPath_s *path);
+extern "C" void AISysCharacterSetPath(void *ai, SetPathAIPath_s *path);
 
 struct GFPPacket {
     u8 pad0[0xd0];

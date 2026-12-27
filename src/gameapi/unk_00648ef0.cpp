@@ -28,15 +28,15 @@ typedef struct GIZPORTALPROGRESS_s {
 
 extern char *g_unk0093a614; // "portal_"
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 void NuPortalSetActiveDirect(NUPORTAL *portal, i32 active);
 
-void PortalDoors_Reset(WORLDINFO_s *world);
+extern "C" void PortalDoors_Reset(WORLDINFO_s *world);
 
-int sprintf(char *buf, const char *fmt, ...);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
 i32 portal_gizmotype_id;
 
 i32 Portal_GetMaxGizmos(void *world_info) {

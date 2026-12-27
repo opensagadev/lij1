@@ -34,9 +34,9 @@ typedef struct TUBEPROGRESS_s {
     u32 active[1];  // 0x04
 } TUBEPROGRESS;
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 static char *Tube_OutputName = "Active";
 
 void *Tubes_ReserveBufferSpace(void *world_ptr) {
@@ -57,23 +57,7 @@ void Tube_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-i32 Tube_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
-    if (gizmo == NULL || gizmo->object == NULL) {
-        return 0;
-    }
-    TUBE *tube = (TUBE *)gizmo->object;
-    if (query & 1) {
-        return value != tube->reversed;
-    }
-    if (value) {
-        tube->active = 0;
-        tube->reversed = 1;
-        return 1;
-    }
-    tube->reversed = 0;
-    tube->active = 1;
-    return 1;
-}
+i32 Tube_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
 
 void Tube_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {

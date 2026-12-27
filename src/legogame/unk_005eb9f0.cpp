@@ -108,7 +108,7 @@ struct PushBlockDirView {
     u32 flags;
 };
 
-void KnockPushBlock(PushBlockDirView *block, nuvec_s *v) {
+extern "C" void KnockPushBlock(PushBlockDirView *block, nuvec_s *v) {
     if (block != NULL) {
         block->dir.x = -v->x;
         block->dir.y = -v->y;
@@ -141,15 +141,15 @@ struct Unk5eba40View {
 
 extern "C" i32 FindPlatInst(i32 instance);
 
-i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
+extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
 
 void SetAnimFrame(nuhspecial_s *sp, f32 f);
 
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s *max);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
-numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
+extern "C" numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 extern Unk5eba40Vec g_unk00acc800;
 extern i32 g_unk00acc80c;
 

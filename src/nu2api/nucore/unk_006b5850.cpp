@@ -165,7 +165,7 @@ struct NUDATOPENFILEINFO {
     __int64 pos;  // 0x8
 };
 
-int NuFileRead(int file, void *buf, int size);
+extern "C" int NuFileRead(int file, void *buf, int size);
 
 struct NuFileAddress {
     void *address;

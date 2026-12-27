@@ -97,7 +97,7 @@ extern i32 PCFrameCriticalSectionIndex;
 
 extern char g_unk_009207e8;
 
-void FUN_005213c0(i32 a, i32 b) {
+extern "C" void FUN_005213c0(i32 a, i32 b) {
     if (g_unk_009207e8 == 0) {
         PCFrameCriticalSectionIndex = NuThreadCreateCriticalSection();
     }

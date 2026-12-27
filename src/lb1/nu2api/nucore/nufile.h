@@ -3,5 +3,5 @@
 
 #include "lb1/nu2api/nucore/common.h"
 
-void NuFileClose(int file);
-int NuFileOpen(char *path, int mode);
+extern "C" void NuFileClose(int file);
+extern "C" int NuFileOpen(char *path, int mode);

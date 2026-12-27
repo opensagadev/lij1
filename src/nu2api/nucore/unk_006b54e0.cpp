@@ -88,19 +88,7 @@ static void ImplodeInitGetBits(void) {
 static int gExplodeInitialised = 1;
 
 // from saga nu2api/nucore/implode.cpp
-inline int ExplodeBufferSize(char *buf) {
-    char magic[] = "LZ2K";
-
-    for (int i = 0; i < 4; i++) {
-        int does_not_match;
-        if ((does_not_match = *(buf++) != magic[i])) {
-            return 0;
-        }
-    }
-
-    int size = ImplodeGetI(buf, sizeof(int));
-    return size;
-}
+int ExplodeBufferSize(char *buf);
 
 static unsigned short offset_table[0x100];
 static unsigned char offset_len[0x13];
@@ -402,29 +390,7 @@ static void decode(unsigned int size, unsigned char *buf) {
 
 static unsigned char buffer[0x2000];
 
-inline int ExplodeBufferNoHeader(char *in_buf, char *out_buf, int compressed_size, int orig_size) {
-    int total_read;
-    unsigned int read_size;
-
-    if (gExplodeInitialised == 0) {
-        return 0;
-    }
-    implode_inbuffer = (unsigned char *)in_buf;
-    implode_outbuffer = (unsigned char *)out_buf;
-    implode_origsize = orig_size;
-    implode_compsize = compressed_size;
-    decode_start();
-    total_read = 0;
-    while (implode_origsize != 0) {
-        read_size = implode_origsize > 0x2000 ? 0x2000 : implode_origsize;
-        decode(read_size, buffer);
-        memcpy(implode_outbuffer, buffer, read_size);
-        implode_outbuffer += read_size;
-        implode_origsize -= read_size;
-        total_read += read_size;
-    }
-    return total_read;
-}
+int ExplodeBufferNoHeader(char *in_buf, char *out_buf, int compressed_size, int orig_size);
 
 extern "C" int ExplodeBuffer(char *in_buf, char *out_buf) {
     if (gExplodeInitialised == 0) {
