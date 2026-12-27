@@ -143,6 +143,28 @@ extern "C" {
 
 extern "C" {}
 
+typedef struct STATUSCOLLECT_s_5aec80 {
+    u16 completion_points; // 0x00
+    u8 gold_bricks;        // 0x02
+    u8 flags;              // 0x03, 1: 100%, 2: all gold bricks
+} STATUSCOLLECT_s_5aec80;
+
+// from lb1 legogame/unk_005ae9d0.cpp
+// FUNCTION: LEGOINDY 0x005aec80
+void AddToGoldBricks() {
+    if (GOLDBRICKPOINTS > 0 && (*(STATUSCOLLECT_s **)&Game_CompletionSave) != NULL &&
+        (*(STATUSCOLLECT_s **)&Game_CompletionSave)->gold_bricks < GOLDBRICKPOINTS) {
+        (*(STATUSCOLLECT_s **)&Game_CompletionSave)->gold_bricks++;
+        if ((*(STATUSCOLLECT_s **)&Game_CompletionSave)->gold_bricks == GOLDBRICKPOINTS &&
+            ((*(STATUSCOLLECT_s **)&Game_CompletionSave)->flags & 2) == 0) {
+            if (Game_AllGoldBricksFn != NULL) {
+                Game_AllGoldBricksFn();
+            }
+            (*(STATUSCOLLECT_s **)&Game_CompletionSave)->flags |= 2;
+        }
+    }
+}
+
 // FUNCTION: LEGOINDY 0x005aecd0
 extern "C" i32 Game_AllGoldBricksComplete() {
     if (CustomiserCompletionSave != NULL && (CustomiserCompletionSave->flags & SAVE_REWARD_ALL_GOLD_BRICKS) != 0) {

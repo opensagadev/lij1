@@ -318,6 +318,259 @@ extern "C" {
     }
 }
 
+void FUN_00408c20(void);
+
+extern f32 g_unk00ac15e8;
+
+extern f32 g_unk00ac15ec;
+
+// FUNCTION: LEGOINDY 0x005b9150
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+extern nuhspecial_s g_unk00ac1508[4];
+
+extern void (*g_unk00ac1678)(f32 *);
+
+extern i32 g_unk00ac1628;
+
+// FUNCTION: LEGOINDY 0x005b9b90
+void ScreenSpecialsDrawJitter(f32 alpha, i32 flag) {
+    if (g_unk00ac1628 != 0) {
+        if (flag == 0 && g_unk00ac1678 != NULL) {
+            g_unk00ac1678(&alpha);
+        }
+        if (alpha > 0.0f) {
+            nuhspecial_s *sp;
+            for (sp = g_unk00ac1508; (i32)sp < (i32)&g_unk00ac1508[4]; sp++) {
+                if (NuSpecialExistsFn(sp)) {
+                    NUMTX mtx = *NuSpecialGetDrawMtx(sp);
+                    NuSpecialDrawAtAlpha(sp, &mtx, alpha);
+                    NUVEC p = *(NUVEC *)&mtx.m30;
+                    u16 ang = (u16)qrand();
+                    for (i32 i = 3; i != 0; i--) {
+                        mtx.m30 = NuSinApprox((u16)ang) * (f64)0.01f + p.x;
+                        mtx.m31 = NuSinApprox((u16)ang + 0x4000) * (f64)0.01f + p.y;
+                        mtx.m32 = p.z;
+                        NuSpecialDrawAtAlpha(sp, &mtx, alpha);
+                        ang += 0x5555;
+                    }
+                }
+            }
+        }
+    }
+}
+
+// FUNCTION: LEGOINDY 0x005b9cd0
+void FUN_005b9cd0(nuhspecial_s *sp) {
+    numtx_s mtx;
+    nuvec_s scale;
+    scale.x = scale.y = scale.z = (f32)(((f32 *)pNuCam)[0x50 / 4] * (f64)0.1f * 0.5);
+    NuMtxSetScale(&mtx, &scale);
+    f32 *c = (f32 *)pNuCam;
+    mtx.m30 = c[0x30 / 4];
+    mtx.m31 = c[0x34 / 4];
+    mtx.m32 = c[0x38 / 4];
+    f32 sv8 = g_unk00ac15ec;
+    f32 svc = g_unk00ac15e8;
+    g_unk00ac15ec = 0.0f;
+    FUN_00408c20();
+    NuSpecialDrawAt(sp, &mtx);
+    g_unk00ac15ec = sv8;
+    g_unk00ac15e8 = svc;
+    FUN_00408c20();
+}
+
+void SetUnk009704cc(f32 a, f32 b);
+
+extern f32 g_unk00ad84ac;
+
+extern u8 g_unk00ad84a5;
+
+#define CAMF(o) (((f32 *)pNuCam)[(o) / 4])
+
+extern f32 g_unk009cc300;
+
+extern u32 g_unk009207e0;
+
+struct Level_5ba300 {
+    char pad0[0x64];
+    u32 flags;
+};
+extern struct CutStopInfo_unk *g_unk00ace880;
+
+struct CutStopInfo_unk {
+    u8 pad0[0x70];
+    f32 camera_near_clip; // 0x70
+    u8 pad74[0xec - 0x74];
+    u16 camera_far_clip; // 0xec
+};
+
+struct LEVEL_DISPLAY_unk {
+    u8 pad0[4];
+    f32 near_clip; // 0x04
+    u16 far_clip;  // 0x08
+    u8 bg_red_top;
+    u8 bg_red_bottom;
+    u8 bg_green_top;
+    u8 bg_green_bottom;
+    u8 bg_blue_top;
+    u8 bg_blue_bottom;
+};
+
+struct WorldArea_unk {
+    u8 pad0[0x7c];
+    u8 flags; // 0x7c
+    u8 pad7d[0xbc - 0x7d];
+};
+
+struct WorldLevel_unk {
+    u8 pad0[0x124];
+    i32 area_index; // 0x124
+    u8 pad128[4];
+    Level_5ba300 *current_level; // 0x12c
+    WorldArea_unk *area;         // 0x130
+};
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
+extern int g_unk00acc92c; // TITLES_LDATA
+extern Level_5ba300 *g_unk00acc93c;
+extern Level_5ba300 *g_unk00acc940;
+
+// from lb1 gameapi/screen_unk.cpp
+// FUNCTION: LEGOINDY 0x005ba300
+void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
+    CutStopInfo_unk *cut = (CutStopInfo_unk *)g_unk00ace880;
+    if (cut != NULL && cut->camera_near_clip != 0.0f) {
+        ((f32 *)pNuCam)[0x4c / 4] = cut->camera_near_clip;
+    } else {
+        ((f32 *)pNuCam)[0x4c / 4] = display->near_clip;
+    }
+    cut = (CutStopInfo_unk *)g_unk00ace880;
+    if (cut != NULL && cut->camera_far_clip != 0) {
+        ((f32 *)pNuCam)[0x50 / 4] = (f32)cut->camera_far_clip;
+    } else {
+        ((f32 *)pNuCam)[0x50 / 4] = (f32)display->far_clip;
+    }
+    if ((i32)((WorldLevel_unk *)WORLD)->current_level != g_unk00acc92c && (((WorldLevel_unk *)WORLD)->current_level->flags & 0x400) == 0 &&
+        ((WorldLevel_unk *)WORLD)->current_level != g_unk00acc93c && ((WorldLevel_unk *)WORLD)->current_level != g_unk00acc940 &&
+        !(MainRenderTime < 1.0f)) {
+        colours[0] = (((0xffff8000 | display->bg_blue_top) << 8 | display->bg_green_top) << 8) | display->bg_red_top;
+        colours[1] = (((0xffff8000 | display->bg_blue_bottom) << 8 | display->bg_green_bottom) << 8) | display->bg_red_bottom;
+        return;
+    }
+    BackDrop_UpdateColours(0);
+    // One array per channel, top then bottom.
+    i32 r[2], g[2], b[2];
+    r[0] = (i32)RenderBackdropTopR;
+    g[0] = (i32)RenderBackdropTopG;
+    b[0] = (i32)RenderBackdropTopB;
+    r[1] = (i32)RenderBackdropBottomR;
+    g[1] = (i32)RenderBackdropBottomG;
+    b[1] = (i32)RenderBackdropBottomB;
+    f32 alpha = 1.0f;
+    if (g_unk00ac1678 != NULL) {
+        g_unk00ac1678(&alpha);
+        if (alpha != 1.0f) {
+            r[0] = (i32)(r[0] * alpha);
+            g[0] = (i32)(g[0] * alpha);
+            b[0] = (i32)(b[0] * alpha);
+            r[1] = (i32)(r[1] * alpha);
+            g[1] = (i32)(g[1] * alpha);
+            b[1] = (i32)(b[1] * alpha);
+        }
+    }
+    colours[0] = (((0xffff8000 | (b[0] & 0xff)) << 8 | (g[0] & 0xff)) << 8) | (r[0] & 0xff);
+    colours[1] = (((0xffff8000 | (b[1] & 0xff)) << 8 | (g[1] & 0xff)) << 8) | (r[1] & 0xff);
+}
+
+// FUNCTION: LEGOINDY 0x005ba540
+void FUN_005ba540(i32 widescreen) {
+    if (widescreen != 0) {
+        f32 ratio = 1.3333334f;
+        f32 aspect;
+        switch (g_unk009207e0) {
+            case 1:
+                ratio = 1.7777778f;
+                break;
+            case 2:
+                ratio = 1.6f;
+                break;
+            case 3:
+                ratio = g_unk009cc300;
+                break;
+            case 0:
+                ratio = 1.3333334f;
+                break;
+            default:
+                ratio = 1.3333334f;
+                break;
+        }
+        aspect = 1.0f / ratio;
+        CAMF(0x48) = aspect;
+        if (!g_unk00ad84a5) {
+            CAMF(0x40) = (f32)((aspect + 0.75) * 0.5);
+        } else if (g_unk00ad84ac == 0.0f) {
+            CAMF(0x40) = aspect;
+        } else {
+            CAMF(0x40) = (f32)(NuCameraFocalLenToFOV(g_unk00ad84ac) * (aspect / 0.75));
+        }
+        ratio = 1.3333334f;
+        switch (g_unk009207e0) {
+            case 1:
+                ratio = 1.7777778f;
+                break;
+            case 2:
+                ratio = 1.6f;
+                break;
+            case 3:
+                ratio = g_unk009cc300;
+                break;
+            case 0:
+                ratio = 1.3333334f;
+                break;
+            default:
+                ratio = 1.3333334f;
+                break;
+        }
+        SetUnk009704cc((f32)((f64)1.3333334f / ratio), 1.0f);
+    } else {
+        f32 a;
+        CAMF(0x48) = a = 0.75f;
+        if (!g_unk00ad84a5) {
+            CAMF(0x40) = a;
+        } else if (g_unk00ad84ac <= 0.0f) {
+            CAMF(0x40) = a;
+        } else {
+            CAMF(0x40) = NuCameraFocalLenToFOV(g_unk00ad84ac);
+        }
+        SetUnk009704cc(1.0f, 1.0f);
+    }
+}
+
 // FUNCTION: LEGOINDY 0x005ba7a0
 extern "C" void UpdateCutBorders(void) {
     f32 target_scale;
@@ -328,6 +581,137 @@ extern "C" void UpdateCutBorders(void) {
         target_scale = 0.0f;
     }
     CutBorderScale = SeekLinearF(CutBorderScale, target_scale, FRAMETIME + FRAMETIME);
+}
+
+struct nudisplaylist_s;
+
+struct FADEMTL_s_5ba970 {
+    u8 pad0[0x40];
+    u32 b0 : 4;
+    u32 b4 : 2;
+    u32 b6 : 2;
+    u32 b8 : 2;
+    u32 b10 : 2;
+    u32 b12 : 2;
+    u32 b14 : 2;
+    u32 b16 : 2;
+    u32 b18 : 1;
+    u8 pad1[0x70 - 0x44];
+    f32 opacity;
+    u16 texture_id;
+    u16 sort_priority;
+};
+
+// Bit names from saga-pc nu2api/nu3d/numtl.h.
+typedef struct numtlattrib_s_5ba970 {
+    union {
+        struct {
+            u32 alpha_mode : 4; // bit 0
+            u32 filter_mode : 2;
+            u32 mip_mode : 2;
+            u32 u_address : 2;
+            u32 v_address : 2;
+            u32 cull_mode : 2;
+            u32 z_mode : 2; // bit 14
+            u32 lighting : 2;
+            u32 vertex_colour : 1;
+            u32 attrib19 : 13;
+        };
+
+        u32 word;
+    };
+
+    u32 word2;
+} NUMTLATTRIB_5ba970;
+
+typedef struct numtluvanim_s_5ba970 { // size 0x14
+    u8 u_mode;
+    u8 v_mode;
+    u8 pad2[2];
+    f32 u_amplitude;
+    f32 v_amplitude;
+    f32 u_frequency;
+    f32 v_frequency;
+} NUMTLUVANIM_5ba970;
+
+typedef struct numtlshader_s { // size 0x140, at material 0xb4
+    i32 flags;                 // 0x00
+    u32 tids[3];               // 0x04
+    u8 pad10[0x14 - 0x10];
+    u32 diffuse_colours[1]; // 0x14
+    u8 pad18[0xa8 - 0x18];
+    u8 texture_unit_count; // 0xa8
+    u8 pada9[0x10c - 0xa9];
+    i32 animation_ids[4];        // 0x10c
+    f32 animation_offsets[4][2]; // 0x11c
+    u32 vertex_format;           // 0x13c
+} NUMTLSHADER;
+
+typedef struct numtl_s_5ba970 { // size 0x2c4
+
+    union {
+        u16 flags;
+
+        struct {
+            i16 in_use : 1;
+            i16 flag_02 : 1;
+            i16 flag_04 : 1;
+            i16 flag_08 : 1;
+            i16 sort_layer : 8; // major display sort key
+        };
+    }; // 0x000
+
+    u8 pad2[0x3c - 2];
+    struct nudisplaylist_s *display_list; // 0x3c
+    NUMTLATTRIB_5ba970 attribs;           // 0x40
+    u8 pad48[0x54 - 0x48];
+    f32 diffuse_r; // 0x54
+    f32 diffuse_g; // 0x58
+    f32 diffuse_b; // 0x5c
+    u8 pad60[0x70 - 0x60];
+    f32 opacity;       // 0x70
+    i16 tex_id;        // 0x74
+    i16 sort_priority; // 0x76
+    u8 pad78[0x7b - 0x78];
+    u8 disable_u; // 0x7b
+    u8 disable_v; // 0x7c
+    u8 pad7d[0x99 - 0x7d];
+    u8 unk99; // 0x99
+    u8 pad9a[0xb4 - 0x9a];
+    NUMTLSHADER shader; // 0xb4
+    u8 pad1f4[0x1f8 - 0x1f4];
+    NUMTLUVANIM_5ba970 uv_animations[4]; // 0x1f8
+    u8 pad248[0x2c0 - 0x248];
+    u16 version; // 0x2c0, bumped by NuMtlUpdate
+    u16 pad2c2;
+} NUMTL_5ba970;
+
+extern "C" i32 FUN_006fe540(i32 a, i32 b);
+
+extern i32 g_unk00ac1688;
+
+extern i32 g_unk00ac1664;
+
+// from lb1 gameapi/screen_unk.cpp
+// FUNCTION: LEGOINDY 0x005ba970
+void FUN_005ba970(i32 a, i32 b) {
+    g_unk00ac1688 = FUN_006fe540(a, b);
+    i32 plane = NuMtlSetCurrentRenderPlane(0x14);
+    numtl_s_5ba970 *material = ((numtl_s_5ba970 * (*)(i32 count)) NuMtlCreate3D)(1);
+    material->tex_id = (i16)g_unk00ac1688;
+    material->opacity = 1.0f;
+    u32 attributes = (material->attribs.word & 0xfffee5d1u) | 0x6e511u;
+    u32 vertex_format = (material->shader.vertex_format & 0xffffcfff) | 0x40800;
+    pause_rndr_mtl = (NUMTL *)material;
+    material->sort_priority = 0x7fff;
+    material->attribs.word = attributes;
+    material->shader.flags = 0x1000;
+    material->shader.diffuse_colours[0] = 0xffffffff;
+    material->shader.texture_unit_count = 1;
+    material->shader.vertex_format = vertex_format;
+    ((void (*)(void *))NuMtlUpdate)(material);
+    NuMtlSetCurrentRenderPlane(plane);
+    g_unk00ac1664 = 0;
 }
 
 // FUNCTION: LEGOINDY 0x005baa10
@@ -432,6 +816,11 @@ extern "C" void DrawStillScreen(i32 clear) {
     NuRndrEndScene();
 }
 
+// FUNCTION: LEGOINDY 0x005baf90
+numtl_s *GetPauseRndrMtl(void) {
+    return pause_rndr_mtl;
+}
+
 // FUNCTION: LEGOINDY 0x005bafa0
 extern "C" void DrawPauseFade(void) {
     if (editor_active != 0 || screendump != 0) {
@@ -451,6 +840,148 @@ extern "C" void PauseStateClear() {
 }
 
 extern "C" {}
+
+void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
+
+extern void *SolidMtl;
+
+void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *mtl);
+
+struct FADEMTL_s {
+    u8 pad0[0x40];
+    u32 b0 : 4;
+    u32 b4 : 2;
+    u32 b6 : 2;
+    u32 b8 : 2;
+    u32 b10 : 2;
+    u32 b12 : 2;
+    u32 b14 : 2;
+    u32 b16 : 2;
+    u32 b18 : 1;
+    u8 pad1[0x70 - 0x44];
+    f32 opacity;
+    u16 texture_id;
+    u16 sort_priority;
+};
+
+extern FADEMTL_s *g_unk00ac161c;
+
+extern f32 g_unk00ac16a4;
+
+extern u8 g_unk00ac169c;
+
+extern f32 g_unk00ac16a0;
+
+// FUNCTION: LEGOINDY 0x005bb2a0
+extern "C" void DrawFadeScreenWipe(void) {
+    i32 x = 0;
+    i32 y = 0;
+    i32 width;
+    i32 height;
+    i32 gradient_position;
+    i32 skip_solid;
+    f32 value;
+    // Writing through a reference keeps the value in memory, as the original
+    // does.
+    f32 &edge = value;
+    u32 colours[4];
+
+    NuRndrBeginScene(1);
+    skip_solid = g_unk00ac16a0 < 0.0f;
+    width = 0x280;
+    height = 0xe0;
+    if ((g_unk00ac169c & 3) != 0) {
+        if ((g_unk00ac169c & 1) != 0) {
+            if (g_unk00ac16a4 > 0.0f) {
+                edge = g_unk00ac16a0;
+                colours[0] = 0x80000000u;
+                colours[1] = 0;
+                colours[2] = 0x80000000u;
+                colours[3] = 0;
+                x = 0;
+                width = (i32)(edge * 640.0);
+                gradient_position = width;
+            } else {
+                edge = 1.0f - g_unk00ac16a0;
+                colours[0] = 0;
+                colours[1] = 0x80000000u;
+                colours[2] = 0;
+                colours[3] = 0x80000000u;
+                x = (i32)(edge * 640.0);
+                width -= x;
+                gradient_position = (i32)(edge * 640.0 - 64.0);
+            }
+        } else {
+            if (g_unk00ac16a4 > 0.0f) {
+                edge = 1.0f - g_unk00ac16a0;
+                colours[0] = 0;
+                colours[1] = 0x80000000u;
+                colours[2] = 0;
+                colours[3] = 0x80000000u;
+                x = (i32)(edge * 640.0);
+                width -= x;
+                gradient_position = (i32)(edge * 640.0 - 64.0);
+            } else {
+                edge = g_unk00ac16a0;
+                colours[0] = 0x80000000u;
+                colours[1] = 0;
+                colours[2] = 0x80000000u;
+                colours[3] = 0;
+                x = 0;
+                width = (i32)(edge * 640.0);
+                gradient_position = width;
+            }
+        }
+        NuRndrGradRect2di(gradient_position - 0x10, -0x10, 0x50, 0xf0, colours, g_unk00ac161c);
+    } else if ((g_unk00ac169c & 0xc) != 0) {
+        if ((g_unk00ac169c & 4) != 0) {
+            if (g_unk00ac16a4 > 0.0f) {
+                edge = g_unk00ac16a0;
+                colours[0] = 0x80000000u;
+                colours[1] = 0x80000000u;
+                colours[2] = 0;
+                colours[3] = 0;
+                y = 0;
+                height = (i32)(edge * 224.0);
+                gradient_position = height;
+            } else {
+                edge = 1.0f - g_unk00ac16a0;
+                colours[0] = 0;
+                colours[1] = 0;
+                colours[2] = 0x80000000u;
+                colours[3] = 0x80000000u;
+                y = (i32)(edge * 224.0);
+                height -= y;
+                gradient_position = (i32)(edge * 224.0 - 22.0);
+            }
+        } else {
+            if (g_unk00ac16a4 > 0.0f) {
+                edge = 1.0f - g_unk00ac16a0;
+                colours[0] = 0;
+                colours[1] = 0;
+                colours[2] = 0x80000000u;
+                colours[3] = 0x80000000u;
+                y = (i32)(edge * 224.0);
+                height -= y;
+                gradient_position = (i32)(edge * 224.0 - 22.0);
+            } else {
+                edge = g_unk00ac16a0;
+                colours[0] = 0x80000000u;
+                colours[1] = 0x80000000u;
+                colours[2] = 0;
+                colours[3] = 0;
+                y = 0;
+                height = (i32)(edge * 224.0);
+                gradient_position = height;
+            }
+        }
+        NuRndrGradRect2di(-0x10, gradient_position - 0x10, 0x290, 0x26, colours, g_unk00ac161c);
+    }
+    if (skip_solid == 0) {
+        NuRndrRect2di(x - 0x10, y - 0x10, width + 0x10, height + 0x10, 0, SolidMtl);
+    }
+    NuRndrEndScene();
+}
 
 // FUNCTION: LEGOINDY 0x005bb490
 extern "C" void NoRender(void) {

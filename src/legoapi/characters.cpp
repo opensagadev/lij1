@@ -47,6 +47,59 @@ extern "C" void CharScenes_Init(VARIPTR *buffer, VARIPTR *end) {
 
 extern "C" {}
 
+struct nugscn_s;
+struct nuspecial_s;
+struct NUDISPLAYSPECIAL;
+extern "C" i32 NuSPrintf(char *dest, const char *format, ...);
+
+typedef struct CHARACTERDATA_s_6006c0 {
+    u32 pad0;
+    u32 model_flags; // 0x04
+    char *dir;       // 0x08
+    char *file;      // 0x0c
+    u16 pad10[3];
+    i16 level_index;  // 0x16
+    void *move_fn;    // 0x18
+    void *animate_fn; // 0x1c
+    void *draw_fn;    // 0x20
+    u32 pad24[(0x48 - 0x24) / 4];
+} CHARACTERDATA_6006c0;
+
+typedef struct nugscn_s NUGSCN_6006c0;
+
+struct nuhspecial_s_6006c0 {
+    nugscn_s *scene;
+    nuspecial_s *special;
+    NUDISPLAYSPECIAL *display_special;
+};
+
+typedef struct nuhspecial_s_6006c0 NUHSPECIAL;
+
+typedef struct CHARSCENE_s {
+    NUGSCN_6006c0 *scene; // 0x00
+    NUHSPECIAL special;   // 0x04
+} CHARSCENE;
+
+i32 NuSpecialFind(NUGSCN_6006c0 *scene, NUHSPECIAL *out, char *name, i32 flags);
+
+// from lb1 gameapi/characters_unk.cpp
+// FUNCTION: LEGOINDY 0x006006c0
+static void CharScene_Load(i32 id, CHARSCENE *scene, VARIPTR *buf, VARIPTR buf_end) {
+    char path[128];
+    NUGSCN_6006c0 *gscn;
+
+    NuSPrintf(path, "chars\\%s\\%s.gsc", (*(CHARACTERDATA_6006c0 **)&CDataList)[id].dir, (*(CHARACTERDATA_6006c0 **)&CDataList)[id].file);
+    gscn = ((NUGSCN_6006c0 * (*)(void *, VARIPTR buf_end, void *)) NuGScnRead)(buf, buf_end, path);
+    scene->scene = gscn;
+    if (gscn != NULL) {
+        NuSpecialFind(gscn, &scene->special, (*(CHARACTERDATA_6006c0 **)&CDataList)[id].file, 1);
+    }
+}
+
+void Unk_InlineUser_006006c0(i32 id, CHARSCENE *scene, VARIPTR *buf, VARIPTR buf_end) {
+    CharScene_Load(id, scene, buf, buf_end);
+}
+
 // FUNCTION: LEGOINDY 0x00600930
 void CharScene_Draw(WORLDINFO *world, i32 character_id, NUMTX *matrix, NUMTX *reflection_matrix) {
     nuhspecial_s *special = CharScene_FindHSpecial(world, character_id);
@@ -127,4 +180,19 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ace96c
         }
         return -1;
     }
+}
+
+// from lb1 gameapi/characters_unk.cpp
+// FUNCTION: LEGOINDY 0x006012b0
+static i32 IdInList(i32 id, i16 *list, i32 count) {
+    for (i32 i = 0; i < count; i++) {
+        if (list[i] == id) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+i32 Unk_InlineUser_006012b0(i32 id, i16 *list, i32 count) {
+    return IdInList(id, list, count);
 }

@@ -67,39 +67,7 @@ struct ShaderParserEmit : ShaderParserNode { // size 0xc
     ShaderParserEmit(u32 flags);
 };
 
-inline ShaderParserNode::ShaderParserNode(i32 kind) : kind(kind), next(NULL) {
-}
-
-inline ShaderParserBranchNode::ShaderParserBranchNode(ShaderConditionNode *condition)
-    : ShaderParserNode(0), if_true(NULL), if_false(NULL), condition(condition) {
-}
-
-inline ShaderParserMacroNode::ShaderParserMacroNode(char *name, char *value) : ShaderParserNode(1), name(name), value(value) {
-}
-
-inline ShaderParserUndefNode::ShaderParserUndefNode(char *name) : ShaderParserNode(2), name(name) {
-}
-
-inline ShaderParserDeclaration::ShaderParserDeclaration(u32 flags, i32 type, i32 array_count, char *name, i32 semantic,
-                                                        char *custom_semantic, i32 vertex_register, i32 pixel_register)
-    : ShaderParserNode(3), flags(flags), type(type), array_count(array_count), name(name), semantic(semantic),
-      custom_semantic(custom_semantic), vertex_register(vertex_register), pixel_register(pixel_register) {
-}
-
-inline ShaderParserReference::ShaderParserReference(u32 flags, i32 alias_depth, char *name)
-    : ShaderParserNode(4), flags(flags), alias_depth(alias_depth), name(name) {
-}
-
-inline ShaderParserEmit::ShaderParserEmit(u32 flags) : ShaderParserNode(6), flags(flags) {
-}
-
-inline ShaderParserToggle::ShaderParserToggle(u8 enabled) : ShaderParserNode(5), enabled(enabled) {
-}
-
-inline ShaderParserTextNode::ShaderParserTextNode(char *bytes, i32 count) : ShaderParserNode(7), bytes(bytes), count(count) {
-}
 class ShaderCompilerParser;
-#ifdef SAGA_SHADER_PARSER_TYPES
 #include <vector>
 
 template <class T> inline void SafeDeleteArray(T *&pointer) {
@@ -116,8 +84,7 @@ struct ShaderParserInclude {              // size 0x14
   private:
     friend class ShaderCompilerParser;
 
-    ShaderParserInclude(const char *name, i32 size) : name(name), buffer(size, true) {
-    }
+    ShaderParserInclude(const char *name, i32 size);
 
     ~ShaderParserInclude() {
         SafeDeleteArray(name);
@@ -271,5 +238,4 @@ inline bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *c
     return true;
 }
 
-#endif
 #endif

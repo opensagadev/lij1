@@ -1,0 +1,1177 @@
+// legogame/pcgame.cpp: ported from lb1 (tools/mapping/port.py).
+#include "lb1/nu2api/nucore/nustring.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
+
+// FUNCTION: LEGOINDY 0x00403fd0
+static void NuPrim2DAddCLR(u32 c);
+
+// FUNCTION: LEGOINDY 0x00404060
+static void NuPrimPushCoordSystemInline(i32 cs);
+
+// FUNCTION: LEGOINDY 0x00404080
+static void NuPrimPopCoordSystemInline(void);
+
+struct Unk00403f00 {
+    float f0;
+    float f4;
+    float f8;
+    float fc;
+
+    Unk00403f00 *Set(float a, float b, float c, float d);
+};
+
+// `return this` is what produces the `mov eax, ecx` before the stores.
+// FUNCTION: LEGOINDY 0x00403f00
+Unk00403f00 *Unk00403f00::Set(float a, float b, float c, float d) {
+    f0 = a;
+    f4 = b;
+    f8 = c;
+    fc = d;
+    return this;
+}
+
+struct Unk00403f30 {
+    float f0;
+    float f4;
+    float f8;
+    float fc;
+    float f10;
+    float f14;
+    float f18;
+    float f1c;
+    float f20;
+    float f24;
+    float f28;
+    float f2c;
+    float f30;
+    float f34;
+    float f38;
+    float f3c;
+
+    Unk00403f30 *Set(float a, float b, float c, float d, float e, float f, float g, float h, float i, float j, float k, float l, float m,
+                     float n, float o, float p);
+};
+
+// FUNCTION: LEGOINDY 0x00403f30
+Unk00403f30 *Unk00403f30::Set(float a, float b, float c, float d, float e, float f, float g, float h, float i, float j, float k, float l,
+                              float m, float n, float o, float p) {
+    f0 = a;
+    f4 = b;
+    f8 = c;
+    fc = d;
+    f10 = e;
+    f14 = f;
+    f18 = g;
+    f1c = h;
+    f20 = i;
+    f24 = j;
+    f28 = k;
+    f2c = l;
+    f30 = m;
+    f34 = n;
+    f38 = o;
+    f3c = p;
+    return this;
+}
+
+// TCS layout, from saga-pc gameapi/apitext.h
+struct PC_CONTROL_ITEM { // size 0x8
+    u8 kind;             // 0x0
+    u8 command;          // 0x1
+    u8 label;            // 0x2
+
+    union { // size 0x1
+        u8 flags;
+
+        struct {                     // size 0x1
+            u8 port_mode : 3;        // 0x3:0
+            u8 flag_08 : 1;          // 0x3:3
+            u8 flag_10 : 1;          // 0x3:4
+            u8 unbound_player1 : 1;  // 0x3:5
+            u8 unbound_player2 : 1;  // 0x3:6
+            u8 unbound_selected : 1; // 0x3:7
+        };
+    }; // 0x3
+
+    f32 pulse; // 0x4
+};
+
+// TCS layout, from saga-pc gameapi/apitext.h
+struct PC_CONTROL_CONFIG {                  // size 0x14
+    struct vufnt_s *font;                   // 0x00
+    void (*draw_background)(f32, f32, f32); // 0x04
+    PC_CONTROL_ITEM **rows;                 // 0x08
+    void (*play_sound)(i32);                // 0x0c
+    const char *blocked_keys;               // 0x10
+};
+
+// TCS layout, from saga-pc gameapi/apitext.h
+struct PC_CONTROL_TEXT { // size 0x128
+
+    PC_CONTROL_TEXT() {
+    }
+
+    char text[0x100];  // 0x000
+    f32 fade;          // 0x100
+    f32 x;             // 0x104
+    f32 y;             // 0x108
+    f32 z;             // 0x10c
+    f32 x_scale;       // 0x110
+    f32 y_scale;       // 0x114
+    f32 wrap_width;    // 0x118
+    u32 colour;        // 0x11c
+    u32 key;           // 0x120
+    i8 alignment;      // 0x124
+    u8 refreshed;      // 0x125
+    u8 unknown_126[2]; // 0x126
+};
+
+// TCS layout, from saga-pc gameapi/apitext.h
+struct PC_CONTROL_ROW {     // size 0xc
+    i32 count;              // 0x0
+    i32 selected;           // 0x4
+    PC_CONTROL_ITEM *items; // 0x8
+};
+
+// TCS layout, from saga-pc gameapi/apitext.h
+struct PC_CONTROL_SCREEN {                  // size 0xec4
+    i32 result;                             // 0x000
+    i32 player_count;                       // 0x004
+    u8 drop_in;                             // 0x008
+    u8 active;                              // 0x009
+    u8 initialized;                         // 0x00a
+    u8 unknown_0b;                          // 0x00b
+    f32 opacity;                            // 0x00c
+    f32 pulse_level;                        // 0x010
+    f32 fade;                               // 0x014
+    i32 phase;                              // 0x018
+    i32 row_count;                          // 0x01c
+    i32 selected_row;                       // 0x020
+    i32 capture_state;                      // 0x024
+    i32 release_frames;                     // 0x028
+    i32 release_reset;                      // 0x02c
+    f32 x_scale;                            // 0x030
+    f32 y_scale;                            // 0x034
+    i32 selected_player;                    // 0x038
+    i32 ports[4];                           // 0x03c
+    i32 original_ports[4];                  // 0x04c
+    i32 saved_ports[4];                     // 0x05c
+    u32 config_hash;                        // 0x06c
+    u8 missing_binding;                     // 0x070
+    u8 unknown_71[3];                       // 0x071
+    void (*draw_background)(f32, f32, f32); // 0x074
+    f32 deadzone[4];                        // 0x078
+    f32 saved_deadzone[4];                  // 0x088
+    f32 keyboard_deadzone;                  // 0x098
+    f32 saved_keyboard_deadzone;            // 0x09c
+    struct vufnt_s *font;                   // 0x0a0
+    PC_CONTROL_ROW rows[4];                 // 0x0a4
+    u8 unknown_d4[4];                       // 0x0d4
+    PC_CONTROL_TEXT text[12];               // 0x0d8
+    f32 elapsed;                            // 0xeb8
+    struct numtl_s *material;               // 0xebc
+    void (*play_sound)(i32);                // 0xec0
+    i32 ItemAllowsBinding(PC_CONTROL_ROW *, i32, i32);
+    void AdvanceSelection(PC_CONTROL_ROW *);
+    i32 CountPlayerRows(PC_CONTROL_ROW *);
+    u32 ScaleAlpha(f32, u32);
+    u32 ScaleColour(f32, f32, u32);
+    u32 HashString(const char *);
+    u8 PortAllowed(i32, i32, i32);
+    u8 HasMissingBindings(void);
+    void RefreshItems(void);
+    void Register(PC_CONTROL_CONFIG *, VARIPTR *, VARIPTR *);
+    void Initialize(i32, i32, i32, u8);
+    i32 HashConfiguration(void);
+    void SaveConfiguration(void);
+    i32 WaitForRelease(void);
+    i32 Update(struct FRAME_PAD *, struct FRAME_PAD *, f32);
+    void DrawDeadzone(f32, f32, f32, f32, f32, f32, f32, f32);
+    void QueueText(char *, f32, f32, f32, i32, f32, f32, u32, f32, f32, u32);
+    f32 DrawText(char *, f32, f32, f32, i32, f32, f32, u32, i32, f32);
+    void DrawQueuedText(f32);
+    i32 IsScreenActive(void);
+    i32 GetSavedPort(i32);
+    void SetPlaySoundFn(void (*)(i32));
+    PC_CONTROL_SCREEN();
+    void BeginFadeOut(i32);
+    void PlaySoundCallback(i32);
+    void ResetReleaseFrames(void);
+    void DrawBarMeter(f32, f32, f32, f32, f32, f32, f32, f32);
+    void ClearTextKeys(void);
+
+    void Draw(void);
+};
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOINDY 0x004040c0
+i32 PC_CONTROL_SCREEN::GetSavedPort(i32 player) {
+    return saved_ports[player];
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOINDY 0x004040d0
+void PC_CONTROL_SCREEN::SetPlaySoundFn(void (*callback)(i32)) {
+    play_sound = callback;
+}
+
+#define PC_CONTROL_FADE_OUT 3
+
+// FUNCTION: LEGOINDY 0x00404170
+void Unk_00404170(void) {
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOINDY 0x004042b0
+void PC_CONTROL_SCREEN::BeginFadeOut(i32) {
+    phase = PC_CONTROL_FADE_OUT;
+}
+
+extern "C" void PcInputResetMouseMotion();
+
+i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value, i32 skip_active);
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOINDY 0x00404380
+i32 PC_CONTROL_SCREEN::WaitForRelease(void) {
+    if (release_frames == 0) {
+        return 1;
+    }
+    PcInputResetMouseMotion();
+    i32 kind;
+    i32 value;
+    if (PcInput_ScanForAnyInput(0, 0x1a, &kind, &value, 0) < 0) {
+        release_frames -= 1;
+    } else {
+        release_frames = release_reset;
+    }
+    return release_frames == 0;
+}
+
+// FUNCTION: LEGOINDY 0x004043f0
+void PC_CONTROL_SCREEN::PlaySoundCallback(i32 sound_id) {
+    if (play_sound != 0) {
+        play_sound(sound_id);
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOINDY 0x00404410
+void PC_CONTROL_SCREEN::ResetReleaseFrames(void) {
+    release_frames = release_reset = 3;
+    PcInputResetMouseMotion();
+}
+
+extern "C" i32 PcInput_PortIsKeyboard(i32 port);
+
+extern "C" i32 PcInputBindingPresent(i32 port, i32 action, i32 auxiliary, i32 bank);
+
+// FUNCTION: LEGOINDY 0x00404810
+i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index, i32 device) {
+    PC_CONTROL_ITEM *item = &row->items[index];
+    i32 kind = item->kind;
+    u8 flags = item->flags;
+    if (!(flags & 0x10) && (kind == 0 || kind == 2)) {
+        if ((device == 0 && (flags & 0x20)) || (device == 1 && (flags & 0x40))) {
+            return 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+struct VUFNT;
+
+u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
+// GLOBAL: LEGOINDY 0x029f3b8c
+extern VUFNT *g_unk029f3b8c;
+
+struct PcFontGlyph {
+    u32 a;
+    u32 b;
+    f32 width;
+};
+
+struct PcFontView {
+    char pad0[0x14];
+    f32 height;
+    char pad1[0x1c];
+    PcFontGlyph *glyphs;
+};
+
+// FUNCTION: LEGOINDY 0x004048e0
+extern "C" void PcControlFontScale(VUFNT *fontp, f32 width, f32 height, f32 *sx, f32 *sy) {
+    if (!fontp) {
+        fontp = g_unk029f3b8c;
+    }
+    if (!fontp) {
+        return;
+    }
+    PcFontView *font = (PcFontView *)fontp;
+    u16 glyph = NuQFntEncodeUnicodeChar(fontp, 'M');
+    if (glyph != 0xffff) {
+        *sx = (f32)(width * 7.0 / font->glyphs[glyph].width);
+        *sy = (f32)(height * 18.0 / font->height);
+    } else {
+        f32 scale = (f32)(height * 18.0 / font->height);
+        *sy = scale;
+        *sx = scale / height;
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOINDY 0x00404980
+u32 PC_CONTROL_SCREEN::ScaleColour(f32 brightness, f32 alpha, u32 colour) {
+    f32 a = (colour >> 24) * alpha;
+    if (a > 255.0) {
+        a = 255.0f;
+    }
+    f32 r = (colour & 0xff) * brightness;
+    if (r > 255.0) {
+        r = 255.0f;
+    }
+    f32 g = ((colour >> 8) & 0xff) * brightness;
+    if (g > 255.0) {
+        g = 255.0f;
+    }
+    f32 b = ((colour >> 16) & 0xff) * brightness;
+    if (b > 255.0) {
+        b = 255.0f;
+    }
+    return (((i32)b & 0xff) << 16) | ((i32)a << 24) | (((i32)g & 0xff) << 8) | ((i32)r & 0xff);
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOINDY 0x00404ae0
+u32 PC_CONTROL_SCREEN::ScaleAlpha(f32 alpha, u32 colour) {
+    f32 scaled = (colour >> 24) * alpha;
+    if (scaled > 255.0) {
+        scaled = 255.0f;
+    }
+    return ((u32)scaled << 24) | (colour & 0xffffff);
+}
+
+void FUN_006cc500(i32 a, i32 b, void *c);
+
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
+
+void NuPrimFlushCount(void);
+
+// FUNCTION: LEGOINDY 0x00404b80
+void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height, f32 brightness, f32 alpha, f32 deadzone_value) {
+    u32 colour = ScaleAlpha(alpha * opacity, 0x40c88080);
+    FUN_006cc500(13, 5, material);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x - width, y - height, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x - width, y + height, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x + width, y - height, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x + width, y + height, z);
+    NuPrimFlushCount();
+    f32 step = (f32)(width / 20.0);
+    f32 half_height = (f32)(height * 0.5);
+    f32 offset = 0.0f;
+    i32 a = (i32)(alpha * 96.0);
+    FUN_006cc500(14, 5, material);
+    colour = ScaleAlpha(opacity, (a << 24) | 0xc8c8c8);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x - width, y, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x + width, y, z);
+    u32 major = ScaleAlpha(opacity, (a << 24) | 0xffc864);
+    u32 minor = ScaleAlpha(opacity, (a << 24) | 0xff9678);
+    height = (f32)(height * 0.800000011920929);
+    for (i32 i = 0; i < 20; ++i) {
+        f32 tick = height;
+        colour = major;
+        if (i & 3) {
+            tick = half_height;
+            colour = minor;
+        }
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(x + offset, y + tick, z);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(x + offset, y - tick, z);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(x - offset, y + tick, z);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(x - offset, y - tick, z);
+        offset += step;
+    }
+    NuPrimFlushCount();
+    offset = (f32)(width * deadzone_value / 100.0);
+    colour = ScaleColour(brightness, opacity, 0x400000c8);
+    FUN_006cc500(13, 5, material);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x - offset, y - half_height, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x - offset, y + half_height, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x + offset, y - half_height, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x + offset, y + half_height, z);
+    NuPrimFlushCount();
+}
+
+void FUN_006cc500(i32 a, i32 b, void *c);
+
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
+
+void NuPrimFlushCount(void);
+
+// FUNCTION: LEGOINDY 0x00405080
+void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height, f32 brightness, f32 bars, f32 level) {
+    f32 base = height * 0.5f;
+    u32 colour = ScaleAlpha(opacity * brightness, 0x40c88080);
+    FUN_006cc500(13, 5, material);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x - width, y - base, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x - width, y + base, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x + width, y - height, z);
+    NuPrim2DAddCLR(colour);
+    NuPrim2DAddXYZ(x + width, y + height, z);
+    NuPrimFlushCount();
+    f32 step = (width + width) / bars;
+    i32 i = 0;
+    f32 rise = (f32)(height - base) / bars;
+    f32 left = x - width;
+    step += 0.20000000298023224 * step / bars;
+    i32 count = level;
+    for (; i < count; ++i) {
+        colour = ScaleColour((i * 0.05000000074505806 + brightness), opacity, 0x804040c8);
+        FUN_006cc500(13, 5, material);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(left, y - base, z);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(left, y + base, z);
+        NuPrim2DAddCLR(colour);
+        f32 right = left + step * 0.800000011920929;
+        f32 top = base + rise * 0.800000011920929;
+        NuPrim2DAddXYZ(right, y - top, z);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(right, y + top, z);
+        NuPrimFlushCount();
+        base += rise;
+        left += step;
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOINDY 0x00405410
+void PC_CONTROL_SCREEN::ClearTextKeys(void) {
+    for (i32 i = 0; i < 12; ++i) {
+        text[i].key = 0;
+    }
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOINDY 0x00405440
+u32 PC_CONTROL_SCREEN::HashString(const char *string) {
+    i32 count = NuStrLen(string);
+    if (!count) {
+        return 0;
+    }
+    i32 prefix = (u32)string & 3;
+    if (prefix > count) {
+        prefix = count;
+    }
+    u32 hash = 0;
+    for (i32 i = 0; i < prefix; ++i) {
+        hash = (hash << 8) | (i8)*string++;
+    }
+    count -= prefix;
+    i32 tail = count & 3;
+    count -= tail;
+    for (i32 i = 0; i < count; i += 4) {
+        hash = (hash & 0x80000000) ? (hash << 1) | 1 : hash << 1;
+        hash ^= *(const u32 *)string;
+        string += 4;
+    }
+    if (tail) {
+        u32 value = 0;
+        for (i32 i = 0; i < tail; ++i) {
+            value = (value << 8) | (i8)*string++;
+        }
+        hash = ((hash & 0x80000000) ? (hash << 1) | 1 : hash << 1) ^ value;
+    }
+    return hash;
+}
+
+// FUNCTION: LEGOINDY 0x00405770
+i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
+    i32 count = 0;
+    PC_CONTROL_ITEM *item = row->items;
+    i32 n = row->count;
+    for (i32 i = 0; i < n; i++, item++) {
+        if (item->kind == 2 || item->kind == 0) {
+            u8 flags = item->flags;
+            if (!(flags & 0x20) || !(flags & 0x40)) {
+                count++;
+            }
+        }
+    }
+    return count;
+}
+
+// GLOBAL: LEGOINDY 0x00904180
+extern PC_CONTROL_ITEM *PcControlRows[];
+// GLOBAL: LEGOINDY 0x0098dc80
+extern const char *PcControlText[];
+// GLOBAL: LEGOINDY 0x00904000
+extern i16 *PcControlTextIds[];
+// GLOBAL: LEGOINDY 0x00a90268
+extern char **TTab;
+// GLOBAL: LEGOINDY 0x00904230
+extern PC_CONTROL_SCREEN PcControlScreen;
+
+// FUNCTION: LEGOINDY 0x004057c0
+void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer, VARIPTR *end) {
+    if (!config->rows) {
+        config->rows = PcControlRows;
+    }
+    for (i32 i = 0; i < 45; ++i) {
+        PcControlText[i] = TTab[*PcControlTextIds[i]];
+        if (!PcControlText[i]) {
+            PcControlText[i] = "????";
+        }
+    }
+    PcControlScreen.Register(config, buffer, end);
+}
+
+// GLOBAL: LEGOINDY 0x00904238
+extern u8 g_unk00904238;
+
+// FUNCTION: LEGOINDY 0x004058d0
+i32 FUN_004058d0(void) {
+    return g_unk00904238;
+}
+
+// FUNCTION: LEGOINDY 0x004058e0
+i32 PC_CtrlConfigGetPlayerPort(i32 player) {
+    if (player < 0) {
+        return -1;
+    }
+    extern i32 pc_ctrl_port[];
+    return pc_ctrl_port[player];
+}
+
+struct FRAME_PAD {
+    char pad0[0x70];
+    u32 digital_buttons; // 0x70
+    char pad74[0x92 - 0x74];
+    u8 analog_left_x; // 0x92
+    u8 analog_left_y; // 0x93
+};
+
+extern "C" {}
+extern "C" i32 PcInputCapturedPort(void);
+
+extern "C" void PcInputResetMouseMotion(void);
+
+extern void NuQFntSetPointSize(vufnt_s *font, f32 w, f32 h);
+
+extern f32 NuQFntHeight(vufnt_s *font);
+
+extern void NuQFntSet(vufnt_s *font);
+
+extern void NuQFntSetScale(vufnt_s *font, f32 x, f32 y);
+
+extern void NuQFntSetScale2d(vufnt_s *font, f32 x, f32 y);
+
+extern f32 NuQFntBaseline(vufnt_s *font);
+
+f32 NuQFntStringWidthUTF8Unk(struct vufnt_s *font, char *string);
+
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+
+extern "C" i32 PcControlWrapText(char *string, f32 max_width);
+
+// FUNCTION: LEGOINDY 0x00406c00
+f32 PC_CONTROL_SCREEN::DrawText(char *string, f32 x, f32 y, f32 z, i32 alignment, f32 sx, f32 sy, u32 colour, i32 mode, f32 wrap) {
+    f32 scale_x;
+    f32 scale_y;
+    NuQFntSet(font);
+    PcControlFontScale((VUFNT *)font, x_scale * sx, y_scale * sy, &scale_x, &scale_y);
+    NuQFntSetScale(font, scale_x, scale_y);
+    NuQFntSetScale2d(font, scale_x, scale_y);
+    f32 height = NuQFntHeight(font);
+    f32 baseline = NuQFntBaseline(font);
+    y += baseline;
+    if (wrap != 0.0f) {
+        f32 length = NuQFntStringWidthUTF8Unk(font, string);
+        if (length > wrap) {
+            scale_x = wrap * scale_x / length;
+        }
+    }
+    colour = ScaleAlpha(opacity, colour);
+    Text3DEx(string, x, y, z, scale_x, scale_y, 1.0f, alignment, colour, colour >> 8, colour >> 16, colour >> 24);
+    return height;
+}
+
+// from saga-pc legoapi/control_setup.cpp
+// FUNCTION: LEGOINDY 0x00406dd0
+void PC_CONTROL_SCREEN::DrawQueuedText(f32 delta) {
+    delta += delta;
+    PC_CONTROL_TEXT *entry = text;
+    for (i32 i = 0; i < 12; ++i, ++entry) {
+        if (!entry->key) {
+            continue;
+        }
+        f32 x = entry->x;
+        f32 y = entry->y;
+        u32 colour = entry->colour;
+        f32 sx = entry->x_scale;
+        f32 sy = entry->y_scale;
+        i32 alignment = entry->alignment;
+        if (!entry->refreshed) {
+            entry->fade -= delta;
+            if (entry->fade < 0.0f) {
+                entry->key = 0;
+                continue;
+            }
+        } else {
+            entry->refreshed = 0;
+            entry->fade += delta;
+            if (entry->fade > 1.0f) {
+                entry->fade = 1.0f;
+            }
+        }
+        colour = ScaleAlpha(entry->fade, colour);
+        if (entry->wrap_width > 0.0f) {
+            NuQFntSetPointSize(font, x_scale * sx, y_scale * sy);
+            f32 spacing = (f32)(NuQFntHeight(font) * 0.800000011920929);
+            i32 lines = PcControlWrapText(entry->text, entry->wrap_width);
+            f32 line_y = (f32)(y - lines * spacing * 0.5);
+            char *line = entry->text;
+            for (i32 j = 0; j < lines; ++j) {
+                char *end = NuStrChr(line, '\n');
+                if (end) {
+                    *end = 0;
+                }
+                DrawText(line, x, line_y, 0.0f, alignment, sx, sy, colour, 1, 0.0f);
+                if (end) {
+                    *end = ' ';
+                    line_y += spacing;
+                    line = end + 1;
+                }
+            }
+        } else {
+            DrawText(entry->text, x, y, 0.0f, alignment, sx, sy, colour, 1, 0.0f);
+        }
+    }
+}
+
+extern void NuQFntPushPrintMode(u32 mode);
+
+extern void NuQFntPopPrintMode(void);
+
+extern void NuQFntPushCoordinateSystem(i32 mode);
+
+extern void NuQFntPopCoordinateSystem(void);
+
+void SetUnklb1x00ad7470(i32 v);
+extern f32 TextScaleX;
+extern f32 TextScaleY;
+
+extern "C" char *PcInputDeviceName(i32 port);
+
+extern "C" void PcInputSetMouseField(i32 value);
+
+extern "C" i32 PcInputCapturedPort(void);
+
+i32 PcInputForward5219d0(i32 a, i32 b, char *c, i32 d, i32 e, i32 f, i32 g, char *h);
+
+// from saga-pc legoapi/control_setup.cpp
+// Not paired with a LIJ1 address: the functions here need it.
+void PC_CONTROL_SCREEN::Draw(void) {
+    u32 missing_colour = 0;
+    if (!active) {
+        return;
+    }
+    f32 left = 0.0f;
+    f32 right = 0.0f;
+    f32 old_x = TextScaleX;
+    f32 old_y = TextScaleY;
+    TextScaleX = TextScaleY = 1.0f;
+    SetUnklb1x00ad7470(2);
+    if (draw_background) {
+        draw_background(0.0f, 0.0f, fade);
+    }
+    f32 label_x = 0.0f;
+    f32 brightness = 1.0f;
+    if (player_count > 1) {
+        left = (f32)(label_x - 0.6499999761581421);
+        right = (f32)(label_x + 0.6499999761581421);
+    }
+    f32 primary;
+    f32 secondary;
+    if (selected_player == 0) {
+        primary = -0.65f;
+        secondary = 0.65f;
+    } else {
+        primary = 0.65f;
+        secondary = -0.65f;
+    }
+    NuQFntPushPrintMode(2);
+    NuQFntPushCoordinateSystem(3);
+    NuPrimPushCoordSystemInline(1);
+    i32 port0 = ports[0];
+    i32 port1 = ports[1];
+    if (player_count == 1) {
+        label_x = 0.3f;
+    }
+    DrawText((char *)PcControlText[2], 0.0f, 0.97f, 0.0f, 0x40, 2.0f, 2.0f, 0x80ff2080, 2, 0.0f);
+    f32 pulse_alpha = (f32)(pulse_level * 0.5 + 0.5);
+    f32 pulse = (f32)(pulse_level * 0.5 + 0.5);
+    if (missing_binding) {
+        missing_colour = ScaleColour(pulse, pulse_alpha, 0x800000ff);
+    }
+    u32 selected_colour = ScaleColour(pulse, pulse_alpha, 0x80c0c0c0);
+    u32 capture_colour = ScaleColour(pulse, pulse_alpha, 0x80c0c000);
+    for (i32 r = 0; r < row_count; ++r) {
+        PC_CONTROL_ROW *row = &rows[r];
+        PC_CONTROL_ITEM *item = row->items;
+        i32 previous_kind = -1;
+        u32 player0_colour;
+        u32 player1_colour;
+        if (selected_player == 0) {
+            player0_colour = 0x80a0a0a0;
+            player1_colour = 0x80303030;
+        } else {
+            player1_colour = 0x80a0a0a0;
+            player0_colour = 0x80303030;
+        }
+        if (drop_in) {
+            player1_colour = player0_colour = 0x80a0a0a0;
+        }
+        if (capture_state == 2) {
+            if (selected_player == 0) {
+                player0_colour = capture_colour;
+            } else {
+                player1_colour = capture_colour;
+            }
+        }
+        u32 heading0 = 0x80808020;
+        u32 heading1 = 0x80808020;
+        if (!drop_in) {
+            if (selected_player == 0) {
+                heading0 = ScaleColour(pulse, pulse_alpha, heading0);
+            } else {
+                heading1 = ScaleColour(pulse, pulse_alpha, heading1);
+            }
+        }
+        f32 sx;
+        f32 sy;
+        PcControlFontScale((VUFNT *)font, x_scale, y_scale, &sx, &sy);
+        NuQFntSetScale((struct vufnt_s *)font, sx, sy);
+        NuQFntSetScale2d((struct vufnt_s *)font, sx, sy);
+        f32 line_height = NuQFntHeight((struct vufnt_s *)font);
+        f32 y = (f32)(0.10000000149011612 - CountPlayerRows(row) * line_height * 0.5);
+        f32 device_y = (f32)(y - line_height * 0.699999988079071);
+        if (port0 >= 0 || port1 >= 0) {
+            if (port0 >= 0) {
+                QueueText(PcInputDeviceName(port0), left, device_y, 0.0f, 0x40, 1.4f, 0.8f, 0x80208020, 1.0f, 0.6f, 0);
+            }
+            if (port1 >= 0 && player_count > 1) {
+                QueueText(PcInputDeviceName(port1), label_x + 0.65f, device_y, 0.0f, 0x40, 1.4f, 0.8f, 0x80208020, 1.0f, 0.6f, 0);
+            }
+            device_y -= line_height * 2.299999952316284;
+        }
+        if (player_count > 1) {
+            DrawText((char *)PcControlText[23], left, device_y, 0.0f, 0x40, 2.0f, 1.5f, heading0, 2, 0.0f);
+            DrawText((char *)PcControlText[24], label_x + 0.65f, device_y, 0.0f, 0x40, 2.0f, 1.5f, heading1, 2, 0.0f);
+        }
+        PcInputSetMouseField(1);
+        i32 show_empty0 = 1;
+        i32 show_empty1 = 1;
+        for (i32 index = 0; index < row->count; ++index, ++item) {
+            if ((((item->flags >> 6) & 1) & ((item->flags >> 5) & 1)) != 0) {
+                continue;
+            }
+            u32 label_colour = item->kind == 4 ? 0x80408040 : 0x80408080;
+            i32 capturing = 0;
+            u32 binding0 = player0_colour;
+            u32 binding1 = player1_colour;
+            if (capture_state != 2) {
+                brightness = (f32)(1.0 + item->pulse * 0.5);
+                if (r == selected_row && index == row->selected) {
+                    if (selected_player == 0) {
+                        binding0 = selected_colour;
+                    } else {
+                        binding1 = selected_colour;
+                    }
+                    label_colour = selected_colour;
+                    if (capture_state == 1) {
+                        if (selected_player == 0) {
+                            binding0 = capture_colour;
+                            binding1 = player1_colour;
+                        } else {
+                            binding1 = capture_colour;
+                            binding0 = player0_colour;
+                        }
+                        capturing = 1;
+                        label_colour = capture_colour;
+                    }
+                }
+            }
+            if (item->kind == 2) {
+                if (capture_state == 3 || capture_state == 4) {
+                    label_colour = capture_colour;
+                }
+                for (i32 p = 0; p < player_count; ++p) {
+                    i32 excluded = (item->flags >> 5) & 1;
+                    if (p != 0) {
+                        excluded = (item->flags >> 6) & 1;
+                    }
+                    if (ports[p] < 0 || excluded) {
+                        continue;
+                    }
+                    f32 intensity = 1.0f;
+                    if (selected_player == p && r == selected_row && index == row->selected) {
+                        intensity = pulse;
+                    }
+                    if ((item->flags & 0x80) || p != selected_player) {
+                        intensity = (f32)(intensity * 0.4000000059604645);
+                    }
+                    f32 x = player_count == 2 ? (p == 0 ? left : right) : (f32)(label_x - 0.6499999761581421);
+                    if (!PcInput_PortIsKeyboard(ports[p])) {
+                        DrawDeadzone(x, (f32)(y + line_height * 0.699999988079071 * brightness), 0.0f, 0.25f,
+                                     (f32)(brightness * 0.019999999552965164), intensity, intensity, deadzone[p]);
+                    }
+                }
+            }
+            if (item->kind == 0) {
+                if (missing_binding && !capturing) {
+                    if (!PcInputBindingPresent(0, item->command, 1, 0)) {
+                        binding0 = missing_colour;
+                    }
+                    if (!PcInputBindingPresent(0, item->command, 1, 1)) {
+                        binding1 = missing_colour;
+                    }
+                }
+                char button[0x40];
+                if (port0 >= 0) {
+                    if (!(item->flags & 0x20)) {
+                        PcInputForward5219d0(port0, item->command, button, 1, 0, 1, 0, 0);
+                        DrawText(button, (f32)(label_x - 0.6499999761581421), y, 0.0f, 0x40, 2.5f, brightness, binding0, 1, 0.45f);
+                    }
+                } else if (show_empty0) {
+                    show_empty0 = 0;
+                    DrawText((char *)PcControlText[6], (f32)(label_x - 0.6499999761581421), 0.0f, 0.0f, 0x40, 2.5f, 1.0f, player0_colour, 1,
+                             0.45f);
+                }
+                if (player_count == 2) {
+                    if (port1 >= 0) {
+                        if (!(item->flags & 0x40)) {
+                            PcInputForward5219d0(port1, item->command, button, 1, 1, 1, 0, 0);
+                            DrawText(button, (f32)(label_x + 0.6499999761581421), y, 0.0f, 0x40, 2.5f, brightness, binding1, 1, 0.45f);
+                        }
+                    } else if (show_empty1) {
+                        show_empty1 = 0;
+                        DrawText((char *)PcControlText[6], (f32)(label_x + 0.6499999761581421), 0.0f, 0.0f, 0x40, 2.5f, 1.0f,
+                                 player1_colour, 1, 0.45f);
+                    }
+                }
+            }
+            if (previous_kind != 4 && item->kind == 4) {
+                label_x = 0.0f;
+                y = -0.65f;
+            }
+            char formatted[0x80];
+            if (item->label == 43) {
+                i32 player = PcInputCapturedPort();
+                char *who = (char *)PcControlText[44];
+                if (player == 0) {
+                    who = (char *)PcControlText[23];
+                } else if (player == 1) {
+                    who = (char *)PcControlText[24];
+                }
+                NuSPrintf(formatted, "%s (%s)", (char *)PcControlText[item->label], who);
+                if (item->flags & 0x80) {
+                    label_colour = ScaleAlpha(0.4f, label_colour);
+                }
+                y += DrawText(formatted, label_x, y, 0.0f, 0x40, 2.5f, brightness, label_colour, 1, 0.6f);
+            } else {
+                if (item->flags & 0x80) {
+                    label_colour = ScaleAlpha(0.4f, label_colour);
+                }
+                y += DrawText((char *)PcControlText[item->label], label_x, y, 0.0f, 0x40, 2.5f, brightness, label_colour, 1, 0.7f);
+            }
+            previous_kind = item->kind;
+        }
+        PcInputSetMouseField(0);
+        char *prompt_left = 0;
+        char *prompt_right = 0;
+        char *prompt_back = 0;
+        i32 capturing_prompt = 0;
+        switch (capture_state) {
+            case 0:
+                if (!drop_in) {
+                    prompt_back = (char *)PcControlText[33];
+                }
+                if (ports[selected_player] >= 0) {
+                    if (row->items[row->selected].kind == 0) {
+                        if (ItemAllowsBinding(row, row->selected, selected_player)) {
+                            prompt_left = (char *)PcControlText[25];
+                        }
+                    } else if (row->items[row->selected].kind == 2) {
+                        prompt_left = (char *)PcControlText[32];
+                    } else {
+                        prompt_left = (char *)PcControlText[26];
+                    }
+                }
+                break;
+            case 1:
+                prompt_left = (char *)PcControlText[4];
+                capturing_prompt = 1;
+                break;
+            case 2:
+                prompt_left = (char *)PcControlText[5];
+                capturing_prompt = 1;
+                break;
+            case 3:
+                prompt_left = (char *)PcControlText[28];
+                prompt_right = (char *)PcControlText[29];
+                capturing_prompt = 1;
+                break;
+            case 4:
+                prompt_left = (char *)PcControlText[30];
+                prompt_right = (char *)PcControlText[31];
+                capturing_prompt = 1;
+                break;
+        }
+        if (capturing_prompt) {
+            if (prompt_left) {
+                QueueText(prompt_left, primary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.6f, 0);
+            }
+            if (prompt_right) {
+                QueueText(prompt_right, secondary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.6f, 0);
+            }
+        } else {
+            if (prompt_left) {
+                QueueText(prompt_left, primary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.6f, 0);
+            }
+            if (prompt_back) {
+                QueueText(prompt_back, secondary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.6f, 0);
+            }
+        }
+    }
+    DrawQueuedText(elapsed);
+    SetUnklb1x00ad7470(0);
+    NuPrimPopCoordSystemInline();
+    NuQFntPopCoordinateSystem();
+    NuQFntPopPrintMode();
+    TextScaleX = old_x;
+    TextScaleY = old_y;
+}
+
+// GLOBAL: LEGOINDY 0x00904230
+extern PC_CONTROL_SCREEN PcControlScreen;
+
+// FUNCTION: LEGOINDY 0x00408040
+i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second, f32 elapsed) {
+    return PcControlScreen.Update(first, second, elapsed);
+}
+
+// FUNCTION: LEGOINDY 0x00408070
+void PcControlDraw(void) {
+    PcControlScreen.Draw();
+}
+
+extern "C" void PcInputResetMouseMotion(void);
+
+// FUNCTION: LEGOINDY 0x00408220
+void Unk_00408220(void) {
+}
+
+extern u32 g_unk009207e0;
+
+struct PC_DEVICE_BACKEND {
+    u8 unk_00[0x62c];
+    u32 aspect_mode; // 0x62c
+    u32 GetAspectMode();
+};
+
+typedef struct PC_WINDOW_OPTIONS {  // size 0x480
+    i32 file_version;               // 0x000
+    char file_name[1024];           // 0x004
+    u8 unknown_404[4];              // 0x404
+    u8 unknown_408;                 // 0x408
+    u8 unknown_409[3];              // 0x409
+    i32 device_width;               // 0x40c
+    i32 device_height;              // 0x410
+    i32 client_width;               // 0x414
+    i32 client_height;              // 0x418
+    i32 window_x;                   // 0x41c
+    i32 window_y;                   // 0x420
+    i32 refresh_rate;               // 0x424
+    u8 verticalsync;                // 0x428
+    u8 unknown_429[3];              // 0x429
+    i32 multisample;                // 0x42c
+    i32 aspect_mode;                // 0x430
+    i32 texturequality;             // 0x434
+    u8 forcemultithreadedd3d;       // 0x438
+    u8 ignorevendorpresets;         // 0x439
+    u8 unknown_43a[2];              // 0x43a
+    i32 sfxvolume;                  // 0x43c
+    i32 musicvolume;                // 0x440
+    i32 mastervolume;               // 0x444
+    u8 musicenabled;                // 0x448
+    u8 unknown_449[3];              // 0x449
+    i32 mousesensitivity;           // 0x44c
+    u8 inverty;                     // 0x450
+    u8 vibration;                   // 0x451
+    u8 unknown_452;                 // 0x452
+    u8 bloomenabled;                // 0x453
+    u8 unknown_454[2];              // 0x454
+    u8 dofenabled;                  // 0x456
+    u8 unknown_457;                 // 0x457
+    i32 shadowmethod;               // 0x458
+    i32 desiredshadowmethod;        // 0x45c
+    u8 shadowsenabled;              // 0x460
+    u8 unknown_461[3];              // 0x461
+    i32 dynamiclightquality;        // 0x464
+    i32 desireddynamiclightquality; // 0x468
+    u8 unknown_46c[2];              // 0x46c
+    u8 speedblurenabled;            // 0x46e
+    u8 unknown_46f;                 // 0x46f
+    u8 processcolourenabled;        // 0x470
+    u8 unknown_471;                 // 0x471
+    u8 edgeaaenabled;               // 0x472
+    u8 unknown_473;                 // 0x473
+    u8 allowvendorextensions;       // 0x474
+    u8 usehires;                    // 0x475
+    u8 usehirespending;             // 0x476
+    u8 unknown_477[5];              // 0x477
+    i32 forceshadermodel;           // 0x47c
+#ifdef __cplusplus
+    PC_WINDOW_OPTIONS();
+    void SetWidth(i32 value);
+    void SetHeight(i32 value);
+    void SetDeviceWidth(i32 value);
+    void SetDeviceHeight(i32 value);
+    void SetRefresh(i32 value);
+    void SetMultisample(i32 value);
+    void SetSfxVolume(i32 value);
+    void SetMusicVolume(i32 value);
+    void SetMasterVolume(i32 value);
+
+    i32 GetSfxVolume();
+
+    i32 GetMusicVolume();
+
+    i32 GetMasterVolume();
+
+    i32 GetAspectMode();
+
+    void SetMusicEnabled(u8 value);
+    void SetBloomMethod(i32 value);
+    void SetShadowMethod(i32 value);
+
+    i32 GetShadowMethod() {
+        return shadowmethod;
+    }
+
+    i32 GetForceShaderModel() {
+        return forceshadermodel;
+    }
+
+    void SetSpeedBlurSupported(u8 value);
+    void Save();
+    void Defaults();
+    void Validate();
+    void InitializePath();
+    void Load();
+    void SetDesiredBloomMethod(i32 value);
+    void SetDesiredShadowMethod(i32 value);
+    void SetSpeedBlurEnabled(u8 value);
+    void SetUseHires(u8 value);
+    void SetOption459(u8 value);
+    void SetWindowX(i32 value);
+    void SetWindowY(i32 value);
+    i32 GetDeviceWidth();
+    i32 GetDeviceHeight();
+    i32 GetRefresh();
+    i32 GetMultisample();
+    i32 GetBloomMethod();
+    i32 GetDesiredBloomMethod();
+    i32 GetDesiredShadowMethod();
+    u8 GetSpeedBlurSupported();
+    i32 GetClientWidth();
+    i32 GetClientHeight();
+    i32 GetWindowX();
+    i32 GetWindowY();
+    void SetMouseSensitivity(i32 value);
+    void SetInvertY(u8 value);
+    void SetVibration(u8 value);
+    void SetForceShaderModel(i32 value);
+
+    void SetAspectMode(i32);
+    void SetShadowsEnabled(u8);
+    void SetBloomEnabled(u8);
+    void SetUseHiresPending(u8);
+    u8 IsMusicEnabled();
+    u8 IsBloomEnabled();
+    u8 AreShadowsEnabled();
+    u8 IsSpeedBlurEnabled();
+    u8 IsHiresEnabled();
+    u8 IsHiresPending();
+    u8 fun_00509080();
+#endif
+} PC_WINDOW_OPTIONS;
+
+// FUNCTION: LEGOINDY 0x00408260
+i32 PC_WINDOW_OPTIONS::GetAspectMode() {
+    return aspect_mode;
+}
+
+// FUNCTION: LEGOINDY 0x00408270
+i32 PC_WINDOW_OPTIONS::GetSfxVolume() {
+    return sfxvolume;
+}
+
+// FUNCTION: LEGOINDY 0x00408280
+i32 PC_WINDOW_OPTIONS::GetMusicVolume() {
+    return musicvolume;
+}
+
+// FUNCTION: LEGOINDY 0x00408290
+i32 PC_WINDOW_OPTIONS::GetMasterVolume() {
+    return mastervolume;
+}
+
+// FUNCTION: LEGOINDY 0x004082a0
+u8 PC_WINDOW_OPTIONS::IsMusicEnabled() {
+    return musicenabled;
+}
+
+// FUNCTION: LEGOINDY 0x004082b0
+u32 PC_DEVICE_BACKEND::GetAspectMode() {
+    u32 mode = g_unk009207e0;
+    if (mode == 3) {
+        mode = aspect_mode;
+    }
+    return mode;
+}
+
+struct Unk004082d0 {
+    Unk004082d0();
+    i32 value;
+};
+
+// SYNTHETIC: LEGOINDY 0x004082d0 `vector ctor iterator'
+Unk004082d0 *Unk_VectorUser_004082d0(i32 count) {
+    return new Unk004082d0[count];
+}

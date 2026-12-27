@@ -41,14 +41,202 @@ void Text_InitLanguageList(LANGUAGEDATA *language_list) {
     }
 }
 
+i32 NuLanguageGet(void);
+
+// FUNCTION: LEGOINDY 0x00593310
+void Text_SetLanguage(void) {
+    Text_Language = NuLanguageGet();
+    if (Text_GameSetLanguageFn != NULL) {
+        Text_GameSetLanguageFn(Text_Language);
+    }
+}
+
+extern char *txtpath_ENGLISH;
+
+extern char *txtpath_eb88;
+
+extern char *txtpath_eb84;
+
+extern char *txtpath_eb80;
+
+extern char *txtpath_eb7c;
+
+extern char *txtpath_eb78;
+
+extern char *txtpath_eb74;
+
+// FUNCTION: LEGOINDY 0x00593330
+// saga legoapi/menus/core/text.cpp; case order from the jump targets
+char *Text_GetLanguagePath(i32 language) {
+    switch (language) {
+        case 5:
+            return txtpath_eb74;
+        case 4:
+            return txtpath_eb78;
+        case 7:
+            return txtpath_eb7c;
+        case 6:
+            return txtpath_eb80;
+        case 10:
+            return txtpath_eb84;
+        case 0:
+            return txtpath_eb88;
+        default:
+            return txtpath_ENGLISH;
+    }
+}
+
+extern VUFNT *app_fnt;
+
+// FUNCTION: LEGOINDY 0x005933a0
+void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end) {
+    create_qfont3dz = 1;
+    app_fnt = LoadGameFont(path, path, buf, buf_end, 1);
+    LoadButtonFont("stuff\\text\\buttons_PC", 0, buf, buf_end, 0);
+}
+
 // FUNCTION: LEGOINDY 0x005933e0
 void *Text_IsFontLoaded(void) {
     return Text_AppFont;
 }
 
+extern char *Text_ErrString;
+
+// GLOBAL: LEGOINDY 0x00a90264
+static char **TTab_Original = NULL;
+
+// FUNCTION: LEGOINDY 0x005933f0
+void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
+    buf->addr = (buf->addr + 3) & ~3U;
+    u32 table_size = (count + 1) * sizeof(char *);
+    TTab_Original = (char **)buf->void_ptr;
+    buf->addr = (buf->addr + table_size + 3) & ~3U;
+    char **table = TTab_Original;
+    memset(table, 0, table_size);
+    table[0] = Text_ErrString;
+    TTab = table + 1;
+    Text_MaxStrings_Overall = count;
+    Text_StringBits = (u32 *)buf->void_ptr;
+    memset(Text_StringBits, 0, ((count + 31) / 32) * sizeof(u32));
+    buf->addr += ((count + 31) / 32) * sizeof(u32);
+}
+
 // FUNCTION: LEGOINDY 0x00593470
 i32 Text_GetMaxOverallStrings(void) {
     return Text_MaxStrings_Overall;
+}
+
+struct TextParser_593560 {
+    char pad0[0x910];
+    char *word_buf;
+    char pad914[0x978 - 0x914];
+    char is_utf16;
+    char is_utf8;
+};
+
+i32 NuFParGetLineW(NUFPAR *parser);
+i32 NuFParGetWordW(NUFPAR *parser);
+
+// from lb1 legogame/textload_unk.cpp
+// FUNCTION: LEGOINDY 0x00593480
+static i32 Text_PlatformSpecificIgnore(NUFPAR *parser) {
+    if (NuStrICmp(((TextParser_593560 *)parser)->word_buf, "360") == 0) {
+        return 1;
+    }
+    if (NuStrICmp(((TextParser_593560 *)parser)->word_buf, "gc") == 0) {
+        return 1;
+    }
+    if (NuStrICmp(((TextParser_593560 *)parser)->word_buf, "ps2") == 0) {
+        return 1;
+    }
+    if (NuStrICmp(((TextParser_593560 *)parser)->word_buf, "ps3") == 0) {
+        return 1;
+    }
+    if (NuStrICmp(((TextParser_593560 *)parser)->word_buf, "psp") == 0) {
+        return 1;
+    }
+    if (NuStrICmp(((TextParser_593560 *)parser)->word_buf, "pc") == 0) {
+        NuFParGetWord(parser);
+    } else if (NuStrICmp(((TextParser_593560 *)parser)->word_buf, "wii") == 0) {
+        return 1;
+    } else if (NuStrICmp(((TextParser_593560 *)parser)->word_buf, "xbox") == 0) {
+        return 1;
+    }
+    return 0;
+}
+
+// from lb1 legogame/textload_unk.cpp
+// FUNCTION: LEGOINDY 0x00593560
+void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer, char **table, i32 count) {
+    unsigned char *out = *buffer;
+    NUFPAR *parser = NuFParCreate((char *)filename);
+    i32 index;
+    i32 length;
+
+    if (parser != 0) {
+        if (((TextParser_593560 *)parser)->is_utf16 != 0) {
+            while (NuFParGetLineW(parser) != 0) {
+                index = NuFParGetInt(parser);
+                if (index > 0 && index < count) {
+                    unsigned short *word;
+                    NuFParGetWordW(parser);
+                    word = (unsigned short *)((TextParser_593560 *)parser)->word_buf;
+                    length = NuStrLenW(word);
+                    if (length > 0) {
+                        table[index] = (char *)out;
+                        do {
+                            out = NuUTF8CharFromUnicode(out, *word);
+                            word++;
+                            length--;
+                        } while (length > 0);
+                        *out++ = '\0';
+                    }
+                }
+            }
+        } else if (((TextParser_593560 *)parser)->is_utf8 != 0) {
+            while (NuFParGetLine(parser) != 0) {
+                NuFParGetWord(parser);
+                if (((TextParser_593560 *)parser)->word_buf[0] != '\0') {
+                    index = NuAToI(((TextParser_593560 *)parser)->word_buf);
+                    if (index > 0 && index < count) {
+                        NuFParGetWord(parser);
+                        if (Text_PlatformSpecificIgnore(parser) == 0) {
+                            length = NuStrLen(((TextParser_593560 *)parser)->word_buf);
+                            table[index] = (char *)out;
+                            NuStrCpy((char *)out, ((TextParser_593560 *)parser)->word_buf);
+                            out += length + 1;
+                        }
+                    }
+                }
+            }
+        } else {
+            while (NuFParGetLine(parser) != 0) {
+                index = NuFParGetInt(parser);
+                if (index > 0 && index < count) {
+                    NuFParGetWord(parser);
+                    if (Text_PlatformSpecificIgnore(parser) == 0) {
+                        u8 *word = (u8 *)((TextParser_593560 *)parser)->word_buf;
+                        length = NuStrLen((char *)word);
+                        if (length > 0) {
+                            table[index] = (char *)out;
+                            do {
+                                if (*word < 0x80) {
+                                    *out++ = *word;
+                                } else {
+                                    unsigned short c = *word;
+                                    out = NuUTF8CharFromUnicode(out, c);
+                                }
+                                ++word;
+                            } while (--length > 0);
+                            *out++ = '\0';
+                        }
+                    }
+                }
+            }
+        }
+        NuFParDestroy(parser);
+    }
+    *buffer = out;
 }
 
 // FUNCTION: LEGOINDY 0x00593780
@@ -82,6 +270,26 @@ void Text_InitTable(TEXTENTRY *entry, i32 first, i32 last) {
             ++index;
         }
     } while (entry->text_id != NULL);
+}
+
+// FUNCTION: LEGOINDY 0x00593830
+void Text_InsertCommasIntoNumber(char *number, char *text, i32 length) {
+    char separator = ',';
+    if (Text_Language == 5 || (Text_Language != 2 && Text_Language != 3)) {
+        separator = '.';
+    }
+
+    i32 count = length < 0 ? NuStrLen(number) : length;
+
+    i32 output = 0;
+    for (i32 digit = 0; digit < count; ++digit) {
+        text[output++] = number[digit];
+        const i32 remaining = count - digit - 1;
+        if (remaining != 0 && remaining % 3 == 0) {
+            text[output++] = separator;
+        }
+    }
+    text[output] = '\0';
 }
 
 // FUNCTION: LEGOINDY 0x005938e0

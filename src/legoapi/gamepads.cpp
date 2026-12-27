@@ -134,6 +134,22 @@ extern "C" i32 GamePad_InputAllowed(i32 index, i32 require_ready) {
 // GLOBAL: LEGOINDY 0x00a927d8
 i32 readpads_always = 0;
 
+// FUNCTION: LEGOINDY 0x005987d0
+void Unk_005987d0(void) {
+}
+
+// FUNCTION: LEGOINDY 0x005987e0
+void FUN_005987e0(f32 *v) {
+    v[0] = 0.0f;
+    v[1] = 0.0f;
+    v[2] = 0.0f;
+}
+
+// FUNCTION: LEGOINDY 0x005987f0
+i32 Unk_005987f0(void) {
+    return 0;
+}
+
 // FUNCTION: LEGOINDY 0x00598a50
 void ReadPads(void) {
     i32 port;

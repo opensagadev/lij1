@@ -24,7 +24,7 @@ file that sits in another file of src/ moves here. --without ADDR,ADDR leaves pa
 turned out wrong. Run make match and make check afterwards: they also check what every
 relocation points at.
 """
-import argparse, bisect, json, os, re, shutil, subprocess, sys
+import argparse, bisect, json, os, re, shutil, subprocess, sys, time
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -33,7 +33,8 @@ import manifest, match, progress  # noqa: E401,E402
 from annotated import matching, sagapc_match  # noqa: E402
 
 ROOT, SAGA = match.ROOT, sagapc_match.SAGA
-HITS = match.BUILD / "sagapc-hits.tsv"
+HITS = Path(os.environ.get("HITS", match.BUILD / "sagapc-hits.tsv"))
+DONOR = os.environ.get("DONOR", "saga-pc")  # with SAGA_PC and HITS: another project laid out like it
 QUOTED = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
 UNPAIRED = "// Not paired with a LIJ1 address: the functions here need it.\n"
 short = sagapc_match.short
@@ -110,6 +111,11 @@ def pair(found, taken, known={}):
         done = new
 
 
+# PAIRS names a JSON file with a pairing decided beforehand: {"units": {file: {address: function}}},
+# and in "from" the donor's file for each file that is only a part of one.
+PAIRS = json.loads(Path(os.environ["PAIRS"]).read_text()) if os.environ.get("PAIRS") else {}
+SPLIT = PAIRS.get("from", {})
+
 # --- the source file, in top-level pieces -----------------------------------------
 COMMENTS = re.compile(r'("(?:\\.|[^"\\\n])*")|//[^\n]*|/\*.*?\*/', re.S)
 LEAD = re.compile(r"\A(?:\s|//[^\n]*\n|/\*.*?\*/)*", re.S)  # what stands above a declaration
@@ -127,21 +133,25 @@ class Piece:
         self.kind, self.name = "other", None
         c = match.DECLSPEC.sub(" ", self.code)
         head = re.split(r"[{=;]", c, maxsplit=1)[0]
+        pointer = re.match(r"[^()]*\(\s*(?:__\w+\s*)?\*\s*(?:const\s+|volatile\s+)?(\w+)\s*(?:\[[^\]]*\]\s*)*\)\s*\(", head)
         if self.code.startswith("#"):
             self.kind = "cpp"
-        elif re.match(r"(typedef|struct|union|enum|class|namespace)\b[^()=;]*\{", c) or c.startswith("typedef"):
+        elif re.match(r"(typedef|struct|union|enum|class|namespace(?=\s+\w))\b[^()=;]*\{", c) or c.startswith("typedef"):
             self.kind = "type"
             m = re.search(r"(\w+)\s*(?:\[[^\]]*\])*\s*;\s*$", c) if c.startswith("typedef") else re.match(r"\w+\s+(\w+)", c)
             self.name = m and m[1]
-            self.names = set(re.findall(r"\w+", head)) | {self.name}
+            # an enum is needed for its constants as well
+            self.names = set(re.findall(r"\w+", c if re.match(r"(?:typedef\s+)?enum\b", c) else head)) | {self.name}
         elif c.endswith("}") and "(" in head:
             m = match.IDENT.search(head)
             self.kind, self.name = "function", m and re.sub(r"\s+", "", m[1])
+        elif pointer and c.endswith(";"):
+            self.kind, self.name = "variable", pointer[1]
         elif c.endswith(";") and "(" in head and "=" not in c:
             m = match.IDENT.search(head)
             self.kind, self.name = "prototype", m and m[1]
         elif c.endswith(";"):
-            m = re.search(r"([\w:]+)\s*(?:\[[^\]]*\]\s*)*$", head.strip())
+            m = re.search(r"([\w:]+)\s*(?:\[[^\]]*\]\s*)*$", head.strip()) or re.search(r"\(\s*\*\s*(\w+)", head)
             self.kind, self.name = "variable", m and m[1]
         self.static = bool(re.match(r"(?:static|inline|__inline|__forceinline|template)\b", c))
         self.words = set(re.findall(r"[A-Za-z_]\w*", re.sub(r'"(?:\\.|[^"\\])*"', '""', self.code)))
@@ -177,7 +187,7 @@ def pieces(text):
             out.append(Piece(text[start:end + 1]))
             start = i = end + 1
             continue
-        if depth == 0 and (c == "}" or c == "{" and re.fullmatch(r'extern\s*"C"', bare(text[start:i]))):
+        if depth == 0 and (c == "}" or c == "{" and re.fullmatch(r'extern\s*"C"|namespace', bare(text[start:i]))):
             out.append(Piece(text[start:i + 1]))  # extern "C" { and its }: what is between them is cut up too
             start = i = i + 1
             fresh = True
@@ -192,7 +202,9 @@ def pieces(text):
             done = True  # a macro call with no semicolon
         if depth == 0 and c == "}" and not done:  # `} Name;` ends a type; `}` + a new line ends a function
             code = bare(text[start:i])
-            if "(" in re.split(r"[{=]", match.DECLSPEC.sub(" ", code), maxsplit=1)[0] and not code.startswith("typedef"):
+            head = re.split(r"[{=]", match.DECLSPEC.sub(" ", re.sub(r"operator\s*\W+?\s*\(", "operator(", code)), maxsplit=1)
+            table = len(head) > 1 and re.search(r"\(\s*\*\s*\w+\s*\[[^\]]*\]\s*\)", head[0])  # of function pointers
+            if "(" in head[0] and not table and not code.startswith("typedef"):
                 done = True
         if not c.isspace():
             fresh = False
@@ -213,27 +225,33 @@ def pieces(text):
 class Port:
     def __init__(self, unit, pairs):
         self.unit, self.pairs = unit, pairs
+        self.around = set()  # kept though nothing here calls it: surround()
         self.out = ROOT / unit
-        self.parts = pieces((SAGA / unit).read_text())
+        self.parts = pieces((SAGA / SPLIT.get(unit, unit)).read_text())
         self.funcs = defaultdict(list)
-        for p in self.parts:
-            if p.kind == "function":
-                self.funcs[p.name].append(p)
+        for kind in ("function", "prototype"):  # a prototype: this file's copy of a static in a header
+            for p in self.parts:
+                if p.kind == kind and p.name and (kind == "function" or p.static and not self.funcs[p.name]):
+                    self.funcs[p.name].append(p)
         self.addr = {}  # piece -> address
         for symbol, a in pairs.items():
-            here = self.funcs.get(short(symbol), [])
+            plain = re.match(r"[^(]*?(\w+)\(", symbol)  # short() drops a leading _, which may be part of the name
+            here = self.funcs.get(short(symbol), []) or self.funcs.get(plain and plain[1], [])
             if len(here) > 1:  # overloads
                 sig = match.params_of(symbol[symbol.index("("):]) if "(" in symbol else None
                 here = [p for p in here if sig is not None
                         and [n for _, n in match.params_of(p.code[p.code.index("("):])] == [n for _, n in sig]
                         and len(match.params_of(p.code[p.code.index("("):])) == len(sig)]
-            if len(here) == 1:
+            if len(here) == 1 and "__asm" in here[0].words:
+                print(f"  {a:08x} {symbol}: inline assembly, left out")
+            elif len(here) == 1:
                 self.addr[here[0]] = a
             else:
                 print(f"  {a:08x} {symbol}: {len(here)} definitions in the file, left out")
         self.symbol = {short(s): s for s in pairs}
         self.man = manifest.load()
         self.dropped_includes = set()
+        self.missing = set()  # names the compiler asked for: used through a header only
         self.globals = {}
         self.open = set()  # names of functions written without their `static`
 
@@ -242,12 +260,25 @@ class Port:
         keep = set(self.addr)
         defs = defaultdict(list)
         for p in self.parts:
-            if p.kind in ("function", "variable", "prototype") and p.name:
+            if p.kind == "cpp":
+                macro = re.match(r"#\s*define\s+(\w+)", p.code)
+                if macro:
+                    # A used macro can call a helper absent from the caller's text.
+                    defs[macro[1]].append(p)
+            elif p.kind in ("function", "variable", "prototype") and p.name:
                 defs[p.name.split("::")[-1]].append(p)
             elif p.kind == "type":
                 for n in p.names:
                     defs[n].append(p)
-        todo = list(keep)
+        todo = list(keep) + [p for p in self.parts if p.kind == "other"]  # those are always written
+        ops = [p for p in self.parts if p.kind in ("function", "prototype") and "operator" in p.words
+               and p not in keep and p not in without]  # no call names them
+        ops += [p for p in self.around if p not in keep and p not in without]
+        todo += ops
+        keep.update(ops)
+        for w in self.missing:
+            todo += [d for d in defs.get(w, ()) if d not in keep]
+            keep.update(defs.get(w, ()))
         while todo:
             p = todo.pop()
             for w in p.words:
@@ -258,7 +289,7 @@ class Port:
         return keep
 
     def text(self, keep):
-        out = [f"// {self.unit[4:]}: from saga-pc's file of that name (tools/mapping/port.py).\n"]
+        out = [f"// {self.unit[4:]}: ported from {DONOR} (tools/mapping/port.py).\n"]
         for p in self.parts:
             if p.kind == "cpp":
                 m = QUOTED.search(p.text)
@@ -274,6 +305,10 @@ class Port:
                 gap = "\n" if p.kind != "variable" or p.text.startswith("\n\n") else ""
                 at = LEAD.match(body).end()
                 note = ""
+                if p.kind == "function" and p not in self.addr and "__asm" in p.words:
+                    body = re.sub(r"\s*\{.*", ";\n", body[at:], flags=re.S)  # no asm in src/: only say that it exists
+                    out.append(gap + re.sub(r"\Astatic\s+", "", body))
+                    continue
                 if p in self.addr:
                     note = f"// FUNCTION: {match.MODULE} 0x{self.addr[p]:08x}\n"
                 elif p.kind == "function":
@@ -327,7 +362,7 @@ class Port:
                 (code, relocs), _ = match.find(funcs, p.name, match.params_of(p.code[p.code.index("("):]))
             except LookupError:
                 bad.append(p)
-                if re.match(r"static\s", p.code) and p.name not in self.open:
+                if p.kind == "function" and re.match(r"static\s", p.code) and p.name not in self.open:
                     unseen.add(p.name)
                 continue
             if manifest.check(self.man[a], code, relocs) is not None:
@@ -346,14 +381,17 @@ class Port:
         return bad, None
 
     def drop(self, items, gone, keep):
-        """Add to `gone` every item the file is exact without: all at once, else half by half."""
-        if not items:
+        """Add to `gone` every item the file is exact without: all at once, else half by half,
+        until the time in self.until: what is left then stays."""
+        if not items or time.time() > self.until:
             return
         gone.update(items)
+        was = set(self.open)
         bad, err = self.measure(keep())
         if not bad and not err:
             return
         gone.difference_update(items)
+        self.open = was  # a trial that failed may have opened statics
         if len(items) > 1:
             self.drop(items[:len(items) // 2], gone, keep)
             self.drop(items[len(items) // 2:], gone, keep)
@@ -401,14 +439,47 @@ class Port:
         self.out.write_text(before)
         return False
 
+    def surround(self, bad):
+        """What VC8 makes of a function can depend on others in the file it does not even call.
+        Try with the whole file; keep of the rest what the bytes need. The functions still not exact."""
+        core, was = self.need(), set(self.open)
+        self.around = {p for p in self.parts if p.kind in ("function", "prototype", "variable", "type")
+                       and p not in core and "__asm" not in p.words}
+        self.open = set()  # with its callers here a static is compiled, and VC8 may pass it arguments in registers
+        worse, err = self.measure(self.need())
+        if err or len(worse) >= len(bad):
+            self.around, self.open = set(), was
+            return bad
+        held = {p: self.addr.pop(p) for p in worse}
+        gone = set()
+        self.until = time.time() + 240
+        self.drop([p for p in self.parts if p in self.around], gone, lambda: self.need(gone))
+        self.around -= gone
+        won = sum(max(self.man[self.addr[p]]) for p in bad if p in self.addr)
+        self.addr.update(held)
+        if sum(len(p.text) for p in self.need() - core) > 40 * won:  # not worth that much copied text
+            self.around, self.open = set(), was
+            return bad
+        return worse
+
     def run(self):
         self.new = []
+        looked = False
         while True:
             keep = self.need()
             bad, err = self.measure(keep)
             if err:
+                asked = set(re.findall(r"error C(?:2027|2065|2061|3861|2079|2146)[^']*'(\w+)'", err)) - self.missing
+                self.missing |= asked
+                if self.need() != keep:
+                    continue
                 print(err)
                 sys.exit(f"port: {self.unit} does not compile; it is left as written, fix it by hand")
+            if bad and not looked:
+                looked = True
+                bad = self.surround(bad)
+                if not bad:
+                    continue
             if not bad:
                 break
             for p in bad:
@@ -416,12 +487,20 @@ class Port:
         # helpers other files can own only stay when the bytes need them here
         self.without = set()
         extra = [p for p in self.parts if p in keep and p.kind == "function" and p not in self.addr and not p.static]
+        was = set(self.open)
+        self.until = time.time() + 180
         self.drop(extra, self.without, lambda: self.need(self.without))
-        self.drop(QUOTED.findall("".join(p.text for p in self.parts if p.kind == "cpp")), self.dropped_includes,
-                  lambda: self.need(self.without))
+        self.until = time.time() + 60
+        self.drop(list(dict.fromkeys(QUOTED.findall("".join(p.text for p in self.parts if p.kind == "cpp")))),
+                  self.dropped_includes, lambda: self.need(self.without))
         keep = self.need(self.without)
         bad, err = self.measure(keep)
-        assert not bad and not err
+        if bad or err:
+            print("  trimming was not stable: every helper and include kept", (err or "")[:300])
+            self.without, self.dropped_includes, self.open = set(), set(), was
+            keep = self.need()
+            bad, err = self.measure(keep)
+        assert not bad and not err, err or [p.name for p in bad]
         for p in keep:
             at = self.seen.get(p.name, ()) if p.kind == "variable" else ()
             if len(at) == 1:
@@ -469,19 +548,26 @@ def main():
     units = defaultdict(set)
     for f in json.loads((SAGA / "matching.json").read_text())["functions"]:
         units[f["name"]].update(f["units"])
-    away = {}
-    for f in manifest.reloccheck.sources():
+    away, there = {}, {}
+    for f in () if PAIRS else manifest.reloccheck.sources():
         if f not in old and "lib" not in f.parts:
             for a, name in match.annotations(f):
                 if units.get(name) == {args.unit} and name not in known:
                     away[name] = (a, f)
+                elif DONOR != "saga-pc":
+                    there[a] = f
     for f in old:
         keep = match.BUILD / "port" / f.relative_to(match.SRC)
         keep.parent.mkdir(parents=True, exist_ok=True)
         shutil.move(f, keep)
+        if PAIRS:
+            known, away = {}, {}
         print(f"old file: {keep.relative_to(ROOT)}")
     sure = {**{n: a for n, (a, _) in away.items()}, **known}
-    pairs = pair(found[args.unit], taken - set(sure.values()), sure)
+    pairs = pair(found[SPLIT.get(args.unit, args.unit)], taken - set(sure.values()) - set(there), sure)
+    if PAIRS:  # decided already
+        fixed = PAIRS["units"].get(args.unit, {})
+        pairs, there = {n: int(a, 16) for a, n in fixed.items()}, {}
     wrong = {int(x, 16) for x in args.without.split(",") if x}
     port = Port(args.unit, {n: a for n, a in pairs.items() if a not in wrong})
     port.run()
@@ -497,6 +583,10 @@ def main():
         if a in ours:
             leave(f, a)
             print(f"  moved {a:08x} {name} from {f.relative_to(ROOT)}")
+    for a, f in there.items():
+        if a in ours:
+            leave(f, a)
+            print(f"  replaced {a:08x} in {f.relative_to(ROOT)}")
 
 
 def leave(f, a):

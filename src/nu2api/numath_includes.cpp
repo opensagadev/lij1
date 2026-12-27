@@ -91,6 +91,15 @@ void NuVecMtxTransform(NUVEC *out, const NUVEC *v, const NUMTX *m) {
     out->z = z;
 }
 
+// FUNCTION: LEGOINDY 0x0065bad0
+void FUN_0065bad0(nuvec_s *out, nuvec_s *v, numtx_s *m) {
+    f32 y = v->x * m->m01 + v->y * m->m11 - v->z * m->m21 + m->m31;
+    f32 z = (v->z * m->m22) + (-(v->x * m->m02) - v->y * m->m12) - m->m32;
+    out->x = v->x * m->m00 + v->y * m->m10 - v->z * m->m20 + m->m30;
+    out->y = y;
+    out->z = z;
+}
+
 // FUNCTION: LEGOINDY 0x0065bb40
 f32 NuVecMtxTransformH(NUVEC *out, NUVEC *v, NUMTX *m) {
     f32 reciprocal_w = NumathIncludesFdiv(1.0f, v->x * m->m03 + v->y * m->m13 + v->z * m->m23 + m->m33);
@@ -213,6 +222,78 @@ void NuVecInvMtxScale(NUVEC *out, NUVEC *v, NUMTX *matrix) {
     out->z = v->z / matrix->m22;
 }
 
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+// FUNCTION: LEGOINDY 0x0065bfd0
+void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a) {
+    f32 c = NuSinApprox(a + 0x4000);
+    nuvec_s *src = v0;
+    f32 s = NuSinApprox(a);
+    f32 y = src->y;
+    v->x = src->x;
+    v->y = y * c - src->z * s;
+    v->z = y * s + src->z * c;
+}
+
+// FUNCTION: LEGOINDY 0x0065c040
+void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a) {
+    f32 c = NuSinApprox(a + 0x4000);
+    f32 s = NuSinApprox(a);
+    f32 x = v0->x;
+    v->x = x * c + v0->z * s;
+    v->y = v0->y;
+    v->z = v0->z * c - x * s;
+}
+
+// FUNCTION: LEGOINDY 0x0065c0b0
+void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 angle) {
+    f32 c = NuSinApprox(angle + 0x4000);
+    NUVEC *src = v;
+    f32 s = NuSinApprox(angle);
+    f32 x = src->x;
+    out->x = x * c - src->y * s;
+    out->y = x * s + src->y * c;
+    out->z = src->z;
+}
+
+// FUNCTION: LEGOINDY 0x0065c120
+void NuVecSinCosScale(f32 *out, f32 scale, i32 angle) {
+    out[0] = NuSinApprox(angle) * scale;
+    out[1] = 0.0f;
+    out[2] = NuSinApprox(angle + 0x4000) * scale;
+}
+
+// FUNCTION: LEGOINDY 0x0065c160
+void FUN_0065c160(f32 *out, f32 scale, i32 angle) {
+    out[0] = NuSinApprox(angle + 0x4000) * scale;
+    out[1] = 0.0f;
+    out[2] = NuSinApprox(angle) * -scale;
+}
+
 // FUNCTION: LEGOINDY 0x0065c1a0
 void NuVecNeg(NUVEC *out, NUVEC *vector) {
     out->x = -vector->x;
@@ -301,6 +382,790 @@ f32 NuVecDot(NUVEC *left, NUVEC *right) {
 }
 
 /* Smallest power of two that is at least value (1 for value <= 1). */
+// FUNCTION: LEGOINDY 0x0065c430
+void NuVecMax(nuvec_s *v, nuvec_s *v0, nuvec_s *v1) {
+    v->x = (v0->x > v1->x) ? v0->x : v1->x;
+    v->y = (v0->y > v1->y) ? v0->y : v1->y;
+    v->z = (v0->z > v1->z) ? v0->z : v1->z;
+}
+
+// FUNCTION: LEGOINDY 0x0065c4b0
+void NuVecMin(nuvec_s *v, nuvec_s *v0, nuvec_s *v1) {
+    v->x = (v0->x < v1->x) ? v0->x : v1->x;
+    v->y = (v0->y < v1->y) ? v0->y : v1->y;
+    v->z = (v0->z < v1->z) ? v0->z : v1->z;
+}
+
+// FUNCTION: LEGOINDY 0x0065c8c0
+void NuVec4ScaleAdd(NUVEC4 *out, NUVEC4 *a, NUVEC4 *v, f32 scale) {
+    out->x = v->x * scale + a->x;
+    out->y = v->y * scale + a->y;
+    out->z = v->z * scale + a->z;
+    out->w = v->w * scale + a->w;
+}
+
+// FUNCTION: LEGOINDY 0x0065cd60
+void NuMtxSetRotationX(numtx_s *m, i32 a) {
+    m->m11 = m->m22 = NuSinApprox(a + 0x4000);
+    m->m12 = NuSinApprox(a);
+    m->m21 = -m->m12;
+    m->m00 = 1.0f;
+    m->m01 = m->m02 = m->m03 = m->m23 = m->m10 = m->m20 = m->m13 = m->m30 = m->m31 = m->m32 = 0.0f;
+    m->m33 = 1.0f;
+}
+
+// FUNCTION: LEGOINDY 0x0065cdd0
+void NuMtxSetRotationY(numtx_s *m, i32 a) {
+    m->m00 = m->m22 = NuSinApprox(a + 0x4000);
+    m->m20 = NuSinApprox(a);
+    m->m02 = -m->m20;
+    m->m11 = 1.0f;
+    m->m01 = m->m10 = m->m03 = m->m23 = m->m12 = m->m21 = m->m13 = m->m30 = m->m31 = m->m32 = 0.0f;
+    m->m33 = 1.0f;
+}
+
+// FUNCTION: LEGOINDY 0x0065ce40
+void NuMtxSetRotationZ(numtx_s *m, i32 a) {
+    m->m00 = m->m11 = NuSinApprox(a + 0x4000);
+    m->m01 = NuSinApprox(a);
+    m->m10 = -m->m01;
+    m->m22 = 1.0;
+    m->m02 = m->m12 = m->m03 = m->m23 = m->m20 = m->m21 = m->m13 = m->m30 = m->m31 = m->m32 = 0.0f;
+    m->m33 = 1.0;
+}
+
+// FUNCTION: LEGOINDY 0x0065ceb0
+void FUN_0065ceb0(numtx_s *m, i32 angle, nuvec_s *axis) {
+    i32 half = angle >> 1;
+    f32 s = NuSinApprox(half);
+    f32 w = NuSinApprox(half + 0x4000);
+    f32 x = axis->x * s;
+    f32 x2 = x + x;
+    f32 y = axis->y * s;
+    f32 y2 = y + y;
+    f32 z = axis->z * s;
+    f32 z2 = z + z;
+    f32 wx = x2 * w;
+    f32 xx = x2 * x;
+    f32 wy = y2 * w;
+    f32 xy = y2 * x;
+    f32 yy = y2 * y;
+    f32 wz = z2 * w;
+    f32 xz = z2 * x;
+    f32 yz = z2 * y;
+    f32 zz = z2 * z;
+    m->m00 = 1.0f - (yy + zz);
+    m->m11 = 1.0f - (xx + zz);
+    m->m22 = 1.0f - (xx + yy);
+    m->m33 = 1.0f;
+    m->m01 = xy + wz;
+    m->m02 = xz - wy;
+    m->m03 = 0.0f;
+    m->m10 = xy - wz;
+    m->m12 = yz + wx;
+    m->m13 = 0.0f;
+    m->m20 = xz + wy;
+    m->m21 = yz - wx;
+    m->m30 = m->m31 = m->m32 = m->m23 = 0.0f;
+}
+
+// FUNCTION: LEGOINDY 0x0065d420
+// saga body; the first row written as -(m02 * sin) + m01 * cos (x87 order).
+void NuMtxRotateX(numtx_s *m, i32 a) {
+    f32 cosx = NuSinApprox(a + 0x4000);
+    f32 sinx = NuSinApprox(a);
+    f32 m01 = m->m01;
+    f32 m11 = m->m11;
+    f32 m21 = m->m21;
+    f32 m31 = m->m31;
+
+    m->m01 = -(m->m02 * sinx) + m01 * cosx;
+    m->m02 = m01 * sinx + m->m02 * cosx;
+    m->m11 = m11 * cosx - m->m12 * sinx;
+    m->m12 = m11 * sinx + m->m12 * cosx;
+    m->m21 = m21 * cosx - m->m22 * sinx;
+    m->m22 = m21 * sinx + m->m22 * cosx;
+    m->m31 = m31 * cosx - m->m32 * sinx;
+    m->m32 = m31 * sinx + m->m32 * cosx;
+}
+
+// FUNCTION: LEGOINDY 0x0065d500
+void NuMtxPreRotateX(numtx_s *m, i32 a) {
+    f32 cosx = NuSinApprox(a + 0x4000);
+    f32 sinx = NuSinApprox(a);
+    f32 m10 = m->m10;
+    f32 m11 = m->m11;
+    f32 m12 = m->m12;
+
+    m->m10 = cosx * m10 + m->m20 * sinx;
+    m->m11 = cosx * m11 + m->m21 * sinx;
+    m->m12 = cosx * m12 + m->m22 * sinx;
+    m->m20 = m->m20 * cosx - sinx * m10;
+    m->m21 = m->m21 * cosx - sinx * m11;
+    m->m22 = m->m22 * cosx - sinx * m12;
+}
+
+// FUNCTION: LEGOINDY 0x0065d5b0
+// saga body; the m10 row written as -(m20 * sin) + cos * m10 (x87 order).
+void NuMtxPreRotateY180X(numtx_s *m, i32 a) {
+    f32 cosx = NuSinApprox(a + 0x4000);
+    f32 sinx = NuSinApprox(a);
+    f32 m10 = m->m10;
+    f32 m11 = m->m11;
+    f32 m12 = m->m12;
+
+    m->m00 = -m->m00;
+    m->m01 = -m->m01;
+    m->m02 = -m->m02;
+    m->m10 = -(m->m20 * sinx) + cosx * m10;
+    m->m11 = cosx * m11 - m->m21 * sinx;
+    m->m12 = cosx * m12 - m->m22 * sinx;
+    m->m20 = -(m->m20 * cosx) - sinx * m10;
+    m->m21 = -(m->m21 * cosx) - sinx * m11;
+    m->m22 = -(m->m22 * cosx) - sinx * m12;
+}
+
+// FUNCTION: LEGOINDY 0x0065d680
+void NuMtxRotateY(numtx_s *m, i32 a) {
+    f32 cosx = NuSinApprox(a + 0x4000);
+    f32 sinx = NuSinApprox(a);
+    f32 m00 = m->m00;
+    f32 m10 = m->m10;
+    f32 m20 = m->m20;
+    f32 m30 = m->m30;
+
+    m->m00 = m00 * cosx + m->m02 * sinx;
+    m->m02 = m->m02 * cosx - m00 * sinx;
+    m->m10 = m10 * cosx + m->m12 * sinx;
+    m->m12 = m->m12 * cosx - m10 * sinx;
+    m->m20 = m20 * cosx + m->m22 * sinx;
+    m->m22 = m->m22 * cosx - m20 * sinx;
+    m->m30 = m30 * cosx + m->m32 * sinx;
+    m->m32 = m->m32 * cosx - m30 * sinx;
+}
+
+// FUNCTION: LEGOINDY 0x0065d760
+// saga body; the m00 row written as -(m20 * sin) + cos * m00 (x87 order).
+void NuMtxPreRotateY(numtx_s *m, i32 a) {
+    f32 cosx = NuSinApprox(a + 0x4000);
+    f32 sinx = NuSinApprox(a);
+    f32 m00 = m->m00;
+    f32 m01 = m->m01;
+    f32 m02 = m->m02;
+
+    m->m00 = -(m->m20 * sinx) + cosx * m00;
+    m->m01 = cosx * m01 - m->m21 * sinx;
+    m->m02 = cosx * m02 - m->m22 * sinx;
+    m->m20 = sinx * m00 + m->m20 * cosx;
+    m->m21 = sinx * m01 + m->m21 * cosx;
+    m->m22 = sinx * m02 + m->m22 * cosx;
+}
+
+// FUNCTION: LEGOINDY 0x0065d850
+// saga body; the first row written as -(m01 * sin) + m00 * cos (x87 order).
+void NuMtxRotateZ(numtx_s *m, i32 a) {
+    f32 cosx = NuSinApprox(a + 0x4000);
+    f32 sinx = NuSinApprox(a);
+    f32 m00 = m->m00;
+    f32 m10 = m->m10;
+    f32 m20 = m->m20;
+    f32 m30 = m->m30;
+
+    m->m00 = -(m->m01 * sinx) + m00 * cosx;
+    m->m01 = m00 * sinx + m->m01 * cosx;
+    m->m10 = m10 * cosx - m->m11 * sinx;
+    m->m11 = m10 * sinx + m->m11 * cosx;
+    m->m20 = m20 * cosx - m->m21 * sinx;
+    m->m21 = m20 * sinx + m->m21 * cosx;
+    m->m30 = m30 * cosx - m->m31 * sinx;
+    m->m31 = m30 * sinx + m->m31 * cosx;
+}
+
+// FUNCTION: LEGOINDY 0x0065d920
+// saga body.
+void NuMtxPreRotateZ(numtx_s *m, i32 a) {
+    f32 cosx = NuSinApprox(a + 0x4000);
+    f32 sinx = NuSinApprox(a);
+    f32 m00 = m->m00;
+    f32 m01 = m->m01;
+    f32 m02 = m->m02;
+
+    m->m00 = (m->m10 * sinx) + (cosx * m00);
+    m->m01 = cosx * m01 + m->m11 * sinx;
+    m->m02 = cosx * m02 + m->m12 * sinx;
+    m->m10 = m->m10 * cosx - sinx * m00;
+    m->m11 = m->m11 * cosx - sinx * m01;
+    m->m12 = m->m12 * cosx - sinx * m02;
+}
+
+struct NuAngVecUnk {
+    i32 x, y, z;
+};
+
+// FUNCTION: LEGOINDY 0x0065d9d0
+void NuMtxSetRotateXYZUnk(numtx_s *m, NuAngVecUnk *a) {
+    f32 cosx = NuSinApprox(a->x + 0x4000);
+    f32 sinx = NuSinApprox(a->x);
+    f32 cosy = NuSinApprox(a->y + 0x4000);
+    f32 siny = NuSinApprox(a->y);
+    f32 cosz = NuSinApprox(a->z + 0x4000);
+    f32 sinz = NuSinApprox(a->z);
+
+    m->m00 = cosy * cosz;
+    m->m01 = cosy * sinz;
+    m->m02 = -siny;
+    m->m03 = 0.0f;
+    m->m10 = sinx * siny * cosz - cosx * sinz;
+    m->m11 = sinx * siny * sinz + cosx * cosz;
+    m->m12 = sinx * cosy;
+    m->m13 = 0.0f;
+    m->m20 = cosx * siny * cosz + sinx * sinz;
+    m->m21 = cosx * siny * sinz - sinx * cosz;
+    m->m22 = cosx * cosy;
+    m->m23 = 0.0f;
+    m->m30 = 0.0f;
+    m->m31 = 0.0f;
+    m->m32 = 0.0f;
+    m->m33 = 1.0f;
+}
+
+// FUNCTION: LEGOINDY 0x0065dae0
+void NuMtxSetRotateXYZUnk2(numtx_s *m, NuAngVecUnk *a) {
+    f32 cosx = NuSinApprox(a->x + 0x4000);
+    f32 sinx = NuSinApprox(a->x);
+    f32 cosy = NuSinApprox(a->y + 0x4000);
+    f32 siny = NuSinApprox(a->y);
+    f32 cosz = NuSinApprox(a->z + 0x4000);
+    f32 sinz = NuSinApprox(a->z);
+
+    m->m00 = cosy * cosz - sinx * siny * sinz;
+    m->m01 = cosy * sinz + sinx * siny * cosz;
+    m->m02 = -cosx * siny;
+    m->m03 = 0.0f;
+    m->m10 = -cosx * sinz;
+    m->m11 = cosz * cosx;
+    m->m12 = sinx;
+    m->m13 = 0.0f;
+    m->m20 = cosz * siny + sinx * cosy * sinz;
+    m->m21 = siny * sinz - sinx * cosy * cosz;
+    m->m22 = cosy * cosx;
+    m->m23 = 0.0f;
+    m->m30 = 0.0f;
+    m->m31 = 0.0f;
+    m->m32 = 0.0f;
+    m->m33 = 1.0f;
+}
+
+// FUNCTION: LEGOINDY 0x0065e4c0
+void FUN_0065e4c0(numtx_s *inverse, numtx_s *matrix) {
+    numtx_s result;
+    f32 determinant;
+    f32 inverse_determinant;
+
+    determinant = (matrix->m00 * (matrix->m11 * matrix->m22 - matrix->m12 * matrix->m21)) -
+                  (matrix->m01 * (matrix->m10 * matrix->m22 - matrix->m12 * matrix->m20)) +
+                  (matrix->m02 * (matrix->m10 * matrix->m21 - matrix->m11 * matrix->m20));
+    inverse_determinant = determinant != 0.0f ? 1.0f / determinant : 0.0f;
+
+    result.m00 = (matrix->m11 * matrix->m22 - matrix->m12 * matrix->m21) * inverse_determinant;
+    result.m01 = (matrix->m10 * matrix->m22 - matrix->m12 * matrix->m20) * -inverse_determinant;
+    result.m02 = (matrix->m10 * matrix->m21 - matrix->m11 * matrix->m20) * inverse_determinant;
+    result.m10 = (matrix->m01 * matrix->m22 - matrix->m02 * matrix->m21) * -inverse_determinant;
+    result.m11 = (matrix->m00 * matrix->m22 - matrix->m02 * matrix->m20) * inverse_determinant;
+    result.m12 = (matrix->m00 * matrix->m21 - matrix->m01 * matrix->m20) * -inverse_determinant;
+    result.m20 = (matrix->m01 * matrix->m12 - matrix->m02 * matrix->m11) * inverse_determinant;
+    result.m21 = (matrix->m00 * matrix->m12 - matrix->m02 * matrix->m10) * -inverse_determinant;
+    result.m22 = (matrix->m00 * matrix->m11 - matrix->m01 * matrix->m10) * inverse_determinant;
+    result.m03 = 0.0f;
+    result.m13 = 0.0f;
+    result.m23 = 0.0f;
+    result.m33 = 1.0f;
+    result.m30 = 0.0f;
+    result.m31 = 0.0f;
+    result.m32 = 0.0f;
+    *inverse = result;
+}
+
+// FUNCTION: LEGOINDY 0x0065f810
+void FUN_0065f810(i32 angle, f32 x, f32 z, f32 *rx, f32 *rz) {
+    f32 sine = NuSinApprox(angle);
+    f32 cosine = NuSinApprox(angle + 0x4000);
+    *rx = x * cosine - z * sine;
+    *rz = x * sine + z * cosine;
+}
+
+// FUNCTION: LEGOINDY 0x0065ff90
+void FUN_0065ff90(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar) {
+    fovy = fovy * 0.5;
+    f32 s = NuSinApprox((i32)(fovy * (f64)182.04445f));
+    f32 t = s / NuSinApprox(0x4000 - (i32)(fovy * (f64)-182.04445f));
+    mtx->m00 = 1.0f / (t * aspect);
+    mtx->m01 = 0.0f;
+    mtx->m02 = 0.0f;
+    mtx->m03 = 0.0f;
+    mtx->m10 = 0.0f;
+    mtx->m11 = 1.0f / t;
+    mtx->m12 = 0.0f;
+    mtx->m13 = 0.0f;
+    mtx->m20 = 0.0f;
+    mtx->m21 = 0.0f;
+    mtx->m22 = zFar / (zFar - zNear);
+    mtx->m23 = 1.0f;
+    mtx->m30 = 0.0f;
+    mtx->m31 = 0.0f;
+    mtx->m32 = -zFar * zNear / (zFar - zNear);
+    mtx->m33 = 0.0f;
+}
+
+// FUNCTION: LEGOINDY 0x00660050
+void FUN_00660050(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f) {
+    mtx->m00 = n * 2.0f / w;
+    mtx->m01 = 0.0f;
+    mtx->m02 = 0.0f;
+    mtx->m03 = 0.0f;
+    mtx->m10 = 0.0f;
+    mtx->m11 = n * 2.0f / h;
+    mtx->m12 = 0.0f;
+    mtx->m13 = 0.0f;
+    mtx->m20 = 0.0f;
+    mtx->m21 = 0.0f;
+    mtx->m22 = f / (f - n);
+    mtx->m23 = 1.0f;
+    mtx->m30 = 0.0f;
+    mtx->m31 = 0.0f;
+    mtx->m32 = -f * n / (f - n);
+    mtx->m33 = 0.0f;
+}
+
+// FUNCTION: LEGOINDY 0x006600c0
+void FUN_006600c0(NUMTX *mtx, f32 fovy, f32 aspect, f32 zNear, f32 zFar) {
+    fovy = fovy * 0.5;
+    f32 s = NuSinApprox((i32)(fovy * (f64)182.04445f));
+    f32 t = s / NuSinApprox(0x4000 - (i32)(fovy * (f64)-182.04445f));
+    mtx->m00 = 1.0f / (t * aspect);
+    mtx->m01 = 0.0f;
+    mtx->m02 = 0.0f;
+    mtx->m03 = 0.0f;
+    mtx->m10 = 0.0f;
+    mtx->m11 = 1.0f / t;
+    mtx->m12 = 0.0f;
+    mtx->m13 = 0.0f;
+    mtx->m20 = 0.0f;
+    mtx->m21 = 0.0f;
+    mtx->m22 = (zFar + zNear) / (zFar - zNear);
+    mtx->m23 = 1.0f;
+    mtx->m30 = 0.0f;
+    mtx->m31 = 0.0f;
+    mtx->m32 = zFar * -2.0 * zNear / (zFar - zNear);
+    mtx->m33 = 0.0f;
+}
+
+// FUNCTION: LEGOINDY 0x006602d0
+extern "C" void NuMtxSetOrthoD3D(NUMTX *mtx, f32 l, f32 r, f32 b, f32 t, f32 n, f32 f) {
+    mtx->m00 = 2.0f / (r - l);
+    mtx->m01 = 0.0f;
+    mtx->m02 = 0.0f;
+    mtx->m03 = 0.0f;
+    mtx->m10 = 0.0f;
+    mtx->m11 = 2.0f / (t - b);
+    mtx->m12 = 0.0f;
+    mtx->m13 = 0.0f;
+    mtx->m20 = 0.0f;
+    mtx->m21 = 0.0f;
+    mtx->m22 = 1.0f / (f - n);
+    mtx->m23 = 0.0f;
+    mtx->m30 = (r + l) / (l - r);
+    mtx->m31 = (t + b) / (b - t);
+    mtx->m32 = -n / (f - n);
+    mtx->m33 = 1.0f;
+}
+
+// FUNCTION: LEGOINDY 0x00660640
+f32 NuFloorF(f32 x) {
+    f32 t = (f32)(int)x;
+    return (f32)(t > x ? t - 1.0 : t);
+}
+
+// FUNCTION: LEGOINDY 0x00660680
+f32 FUN_00660680(f32 value) {
+    f32 lower = NuFloorF(value);
+    return lower == value ? lower : lower + 1.0f;
+}
+
+// FUNCTION: LEGOINDY 0x00660710
+i32 FUN_00660710(f32 f) {
+    union {
+        f32 v;
+        i32 i;
+    } u;
+
+    u.v = f;
+    i32 bits = u.i;
+    i32 sign = (u32)bits >> 31;
+    i32 mant = bits & 0x7fffff;
+    i32 exp = (i32)(((u32)bits >> 23) & 0xff) - 0x70;
+    if (exp < 0) {
+        exp = 0;
+    } else if (exp > 0x1f) {
+        exp = 0x1f;
+    }
+    return ((((sign << 5) | (exp & 0x1f)) << 10) | (mant >> 13));
+}
+
+// FUNCTION: LEGOINDY 0x00660770
+// name is a pairing hint (saga-pc-guess): verify
+f32 NuHalfToFloat(i16 value) {
+    u16 bits = (u16)value;
+
+    union {
+        u32 bits;
+        f32 value;
+    } packed;
+
+    if (bits == 0) {
+        return 0.0f;
+    }
+    packed.bits = ((u32)(bits >> 15) << 31) | ((u32)(((bits >> 10) & 31) + 112) << 23) | ((u32)(bits & 0x3ff) << 13);
+    return packed.value;
+}
+
+f32 FUN_0065b820(f32 x);
+
+// FUNCTION: LEGOINDY 0x006607c0
+void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az) {
+    i32 hx = ax / 2;
+    i32 hy = ay / 2;
+    i32 hz = az / 2;
+    f32 cx, sx, sy, cy, cz, sz;
+    cx = NuSinApprox(hx + 0x4000);
+    sx = NuSinApprox(hx);
+    sy = NuSinApprox(hy);
+    cy = NuSinApprox(hy + 0x4000);
+    cz = NuSinApprox(hz + 0x4000);
+    sz = NuSinApprox(hz);
+    f32 a = cy * cz;
+    f32 b = sy * sz;
+    q->w = cx * a + sx * b;
+    q->x = sx * a - cx * b;
+    f32 c = sy * cz;
+    f32 d = sz * cy;
+    q->y = cx * c + sx * d;
+    q->z = cx * d - sx * c;
+}
+
+// FUNCTION: LEGOINDY 0x006608d0
+void FUN_006608d0(NUQUAT *q, f32 ax, f32 ay, f32 az) {
+    ax *= 0.5;
+    ay *= 0.5;
+    az *= 0.5;
+    f32 cx = FUN_0065b820((f32)(ax + 1.5707963705062866));
+    f32 sx = FUN_0065b820(ax);
+    f32 sy = FUN_0065b820(ay);
+    f32 cy = FUN_0065b820((f32)(ay + 1.5707963705062866));
+    f32 cz = FUN_0065b820((f32)(az + 1.5707963705062866));
+    f32 sz = FUN_0065b820(az);
+    f32 a = cy * cz;
+    f32 b = sy * sz;
+    q->w = cx * a + sx * b;
+    q->x = sx * a - cx * b;
+    f32 c = sy * cz;
+    f32 d = sz * cy;
+    q->y = cx * c + sx * d;
+    q->z = cx * d - sx * c;
+}
+
+// FUNCTION: LEGOINDY 0x00660bc0
+void NuMtxToQuatRaw(f32 *m, f32 *q) {
+    i32 nxt[3] = {1, 2, 0};
+    i32 i, j, k;
+    f32 qa[4];
+    f32 s;
+    f32 trace = m[0] + m[5] + m[10];
+    if (trace > 0.0f) {
+        s = NuFsqrt(trace + 1.0);
+        q[3] = s * 0.5;
+        s = 0.5 / s;
+        q[0] = (m[9] - m[6]) * s;
+        q[1] = (m[2] - m[8]) * s;
+        q[2] = (m[1] - m[4]) * s;
+    } else {
+        i = 0;
+        if (m[5] > m[0]) {
+            i = 1;
+        }
+        if (m[10] > m[i * 5]) {
+            i = 2;
+        }
+        j = nxt[i];
+        k = nxt[j];
+        s = NuFsqrt((m[i * 5] - (m[j * 5] + m[k * 5])) + 1.0);
+        qa[i] = s * 0.5;
+        if (s != 0.0f) {
+            s = 0.5 / s;
+        }
+        if (i == 2) {
+            qa[3] = (m[k + j * 4] - m[j + k * 4]) * s;
+        } else {
+            qa[3] = (m[j + k * 4] - m[k + j * 4]) * s;
+        }
+        qa[j] = (m[i + j * 4] + m[j + i * 4]) * s;
+        qa[k] = (m[i + k * 4] + m[k + i * 4]) * s;
+        q[0] = qa[0];
+        q[1] = qa[1];
+        q[2] = qa[2];
+        q[3] = qa[3];
+    }
+}
+
+extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+
+static f32 NuFdiv(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+// FUNCTION: LEGOINDY 0x006614d0
+void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
+    NUQUAT to_prime;
+    f32 scale;
+    f32 omega;
+    f32 sin_omega;
+    f32 from_factor;
+    f32 to_factor;
+
+    scale = from->x * to->x + from->y * to->y + from->z * to->z + from->w * to->w;
+
+    if (scale < 0.0f) {
+        scale = -scale;
+        to_prime.x = -to->x;
+        to_prime.y = -to->y;
+        to_prime.z = -to->z;
+        to_prime.w = -to->w;
+    } else {
+        to_prime.x = to->x;
+        to_prime.y = to->y;
+        to_prime.z = to->z;
+        to_prime.w = to->w;
+    }
+
+    if (1.0f - scale > (f64)1e-05f) {
+        omega = (f32)(i16)(0x4000 - NuASin(scale));
+        sin_omega = NuSinApprox((i32)omega);
+        from_factor = NuFdiv(NuSinApprox((i32)((1.0f - t) * omega)), sin_omega);
+        to_factor = NuFdiv(NuSinApprox((i32)(t * omega)), sin_omega);
+    } else {
+        from_factor = 1.0f - t;
+        to_factor = t;
+    }
+
+    out->x = from->x * from_factor + to_prime.x * to_factor;
+    out->y = from->y * from_factor + to_prime.y * to_factor;
+    out->z = from->z * from_factor + to_prime.z * to_factor;
+    out->w = from->w * from_factor + to_prime.w * to_factor;
+}
+
+// FUNCTION: LEGOINDY 0x00665c40
+// from saga legoapi/render/core/nugraph.cpp
+extern "C" void nugraphFreeTempCurveData(void) {
+    if (curve != NULL) {
+        NuMemFreeFn(curve, "c:\\projects\\indy_branch\\nu2api\\numath\\nugraph_gen.cpp", 0x1f7);
+    }
+    curve = NULL;
+    if (control != NULL) {
+        NuMemFreeFn(control, "c:\\projects\\indy_branch\\nu2api\\numath\\nugraph_gen.cpp", 0x1f9);
+    }
+    control = NULL;
+}
+
+extern "C" void nugraph_bspline(i32 segment_count, i32 degree, NUVEC *control_points, NUVEC *output, i32 output_count);
+
+extern "C" void nugraph_catmullrom(i32 segment_count, NUVEC *control_points, NUVEC *output, i32 output_count);
+
+extern "C" void nugraph_linear(i32 segment_count, NUVEC *control_points, NUVEC *output, i32 output_count);
+
+void *NuAlloc(i32 size, const char *file, i32 line);
+
+// FUNCTION: LEGOINDY 0x00665c90
+i32 nugraphCalcCurve(nugraph_s *graph, i32 point_count) {
+    i32 i;
+    if (graph == NULL) {
+        return 0;
+    }
+    nugraphFreeTempCurveData();
+    if (curve == NULL) {
+        curve = static_cast<NUVEC *>(NuAlloc(100 * sizeof(NUVEC), "c:\\projects\\indy_branch\\nu2api\\numath\\nugraph_gen.cpp", 518));
+    }
+    if (control == NULL) {
+        control = static_cast<NUVEC *>(NuAlloc(8 * sizeof(NUVEC), "c:\\projects\\indy_branch\\nu2api\\numath\\nugraph_gen.cpp", 523));
+    }
+    if (curve == NULL || control == NULL) {
+        return 0;
+    }
+    if (point_count > 100) {
+        point_count = 100;
+    }
+    curve_points = point_count;
+    for (i = 0; i < graph->point_count; ++i) {
+        control[i].x = graph->x[i];
+        control[i].y = graph->y[i];
+        control[i].z = 0.0f;
+    }
+    switch (graph->interpolation) {
+        case 0:
+            nugraph_linear(graph->point_count - 1, control, curve, curve_points);
+            break;
+        case 1:
+            nugraph_catmullrom(graph->point_count - 1, control, curve, curve_points);
+            break;
+        case 2:
+            nugraph_bspline(graph->point_count - 1, 3, control, curve, curve_points);
+            break;
+    }
+    return 1;
+}
+
+extern int NuPowHead;
+
+extern f32 NuPowVal[];
+
+extern f32 NuPowKeyY[];
+
+extern f32 NuPowKeyX[];
+
+// FUNCTION: LEGOINDY 0x00667340
+f32 NuPowCached(f32 base, f32 exponent) {
+    i32 i;
+    f32 result;
+    if (base == 0.0f) {
+        return 0.0f;
+    }
+    if (NuPowFirstTime != 0) {
+        NuPowFirstTime = 0;
+        for (i = 0; i < 32; ++i) {
+            NuPowKeyX[i] = FLT_MAX;
+        }
+    }
+    for (i = 0; i < 32; ++i) {
+        if (NuPowKeyX[i] == base && NuPowKeyY[i] == exponent) {
+            return NuPowVal[i];
+        }
+    }
+    result = expf(exponent * logf(base));
+    NuPowKeyX[NuPowHead] = base;
+    NuPowKeyY[NuPowHead] = exponent;
+    NuPowVal[NuPowHead] = result;
+    NuPowHead = (NuPowHead + 1) & 31;
+    return result;
+}
+
+extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+
+// GLOBAL: LEGOINDY 0x00ad58c0
+static f32 *NuLog10Table;
+
+// GLOBAL: LEGOINDY 0x0093bd84
+static int NuLog10FirstTime = 1;
+
+// FUNCTION: LEGOINDY 0x006674b0
+f32 NuLog10(f32 value) {
+    f32 exponent;
+    f32 counter;
+    f32 position;
+    f32 fraction;
+    i32 index;
+    if (NuLog10FirstTime) {
+        NuLog10Table = static_cast<f32 *>(NuMemAllocFn(36000, "c:\\projects\\indy_branch\\nu2api\\numath\\nutrig_gen.cpp", 810));
+        if (NuLog10Table == 0) {
+            return 0.0f;
+        }
+        for (counter = 1000.0f; counter <= 9999.0f; counter += 1.0f) {
+            f32 arg = (f32)(counter / 1000.0);
+            NuLog10Table[(i32)counter - 1000] = (f32)log10((double)arg);
+        }
+        NuLog10FirstTime = 0;
+    }
+    if (value <= 0.0f) {
+        return FLT_MAX;
+    }
+    exponent = 3.0f;
+    if (value >= 10000.0f) {
+        while (value > 10000.0f) {
+            value *= 0.1f;
+            exponent += 1.0f;
+        }
+    } else if (value < 1000.0f) {
+        while (value < 1000.0f) {
+            value *= 10.0f;
+            exponent -= 1.0f;
+        }
+    }
+    position = value - 1000.0f;
+    index = (i32)position;
+    fraction = position - index;
+    if (index < 8999) {
+        return NuLog10Table[index + 1] * fraction + NuLog10Table[index] * (1.0f - fraction) + exponent;
+    }
+    return NuLog10Table[index] + exponent;
+}
+
+// GLOBAL: LEGOINDY 0x00ad58c4
+static f32 *NuExp10Table;
+
+// GLOBAL: LEGOINDY 0x0093bd88
+static int NuExp10FirstTime = 1;
+
+// FUNCTION: LEGOINDY 0x006676a0
+f32 NuExp10(f32 value) {
+    f32 result;
+    f32 counter;
+    f32 position;
+    f32 fraction;
+    i32 exponent;
+    i32 index;
+    if (NuExp10FirstTime) {
+        NuExp10Table = static_cast<f32 *>(NuMemAllocFn(40000, "c:\\projects\\indy_branch\\nu2api\\numath\\nutrig_gen.cpp", 871));
+        if (NuExp10Table == 0) {
+            return 0.0f;
+        }
+        for (counter = 0.0f; counter <= 9999.0f; counter += 1.0f) {
+            f32 arg = (f32)(counter / 10000.0);
+            NuExp10Table[(i32)counter] = (f32)pow(10.0, (double)arg);
+        }
+        NuExp10FirstTime = 0;
+    }
+    if (value == FLT_MAX) {
+        return FLT_MAX;
+    }
+    exponent = (i32)value;
+    value -= exponent;
+    if (value < 0.0f) {
+        --exponent;
+        value += 1.0f;
+    }
+    position = (f32)(value * 10000.0);
+    index = (i32)position;
+    fraction = position - index;
+    if (index < 9999) {
+        result = NuExp10Table[index + 1] * fraction + NuExp10Table[index] * (1.0f - fraction);
+    } else {
+        result = NuExp10Table[index];
+    }
+    if (exponent > 0) {
+        while (exponent > 0) {
+            result *= 10.0f;
+            --exponent;
+        }
+    } else if (exponent < 0) {
+        while (exponent < 0) {
+            result *= 0.1f;
+            ++exponent;
+        }
+    }
+    return result;
+}
+
 // FUNCTION: LEGOINDY 0x00667930
 i32 NuMiscNextPow2(i32 value) {
     i32 shift;
@@ -1491,6 +2356,48 @@ void NuMtxGetTranslation(NUMTX *m, NUVEC *translation) {
     translation->z = m->m32;
 }
 
+// FUNCTION: LEGOINDY 0x00668220
+void NuVec4ToNuHalfVec4(NUVEC4 *v, NUHALFVEC4 *out) {
+    out->x = FUN_00660710(v->x);
+    out->y = FUN_00660710(v->y);
+    out->z = FUN_00660710(v->z);
+    out->w = FUN_00660710(v->w);
+}
+
+// FUNCTION: LEGOINDY 0x00668270
+void NuHalfVec4ToNuVec4(NUHALFVEC4 *v, NUVEC4 *out) {
+    out->x = NuHalfToFloat(v->x);
+    out->y = NuHalfToFloat(v->y);
+    out->z = NuHalfToFloat(v->z);
+    out->w = NuHalfToFloat(v->w);
+}
+
+i32 NuAtan2D(f32 dx, f32 dy);
+
+f32 NuSinApprox(i32 angle);
+
+static __inline void NuMtxRotateAng_6683a0(NUANG angle, f32 x, f32 z, f32 *rx, f32 *rz) {
+    f32 sine = NuSinApprox(angle);
+    f32 cosine = NuSinApprox(angle + 0x4000);
+    *rx = x * cosine - z * sine;
+    *rz = x * sine + z * cosine;
+}
+
+// from lb1 nu2api/numath/numaths_unk.cpp
+// FUNCTION: LEGOINDY 0x006683a0
+void NuMtxVecToEulerXYZ(NUVEC *XVec, NUVEC *ZVec, NUANG *x, NUANG *y, NUANG *z) {
+    NUVEC XVec2;
+    NUVEC ZVec2;
+    *z = NuAtan2D(XVec->y, XVec->x);
+    NuMtxRotateAng_6683a0(-*z, XVec->x, XVec->y, &XVec2.x, &XVec2.y);
+    XVec2.z = XVec->z;
+    NuMtxRotateAng_6683a0(-*z, ZVec->x, ZVec->y, &ZVec2.x, &ZVec2.y);
+    ZVec2.z = ZVec->z;
+    *y = -NuAtan2D(XVec2.z, XVec2.x);
+    NuMtxRotateAng_6683a0(*y, ZVec2.x, ZVec2.z, &ZVec2.x, &ZVec2.z);
+    *x = -NuAtan2D(ZVec2.y, ZVec2.z);
+}
+
 // FUNCTION: LEGOINDY 0x006684c0
 void NuMtxGetEulerXYZ(NUMTX *matrix, NUANG *x, NUANG *y, NUANG *z) {
     NUVEC x_vector;
@@ -2200,6 +3107,92 @@ extern "C" void NuQuatNeg2(NUQUAT *out, NUQUAT *in) {
 
 extern "C" {}
 
+// from lb1 nu2api/numath/nuvec_unk.cpp
+extern NUMTX vumtx_identity;
+
+struct NuVec4Sse {
+    __m128 v;
+};
+
+static void NuVec4SseNegate(NuVec4Sse *out, NuVec4Sse *src) {
+    out->v = _mm_sub_ps(_mm_setzero_ps(), src->v);
+}
+
+static f32 NuVec4SseDot(NuVec4Sse *o, NuVec4Sse *self) {
+    __m128 m = _mm_mul_ps(o->v, self->v);
+    __m128 s = _mm_add_ps(_mm_shuffle_ps(m, m, 0x4e), m);
+    s = _mm_add_ss(_mm_shuffle_ps(s, s, 0xb1), s);
+    return s.m128_f32[0];
+}
+
+static NUQUAT Unk_0065b9a0(const __m128 *left, const __m128 *right, f32 left_scale, f32 right_scale) {
+    __declspec(align(16)) NUQUAT result;
+    _mm_store_ps(&result.x, _mm_add_ps(_mm_mul_ps(_mm_load1_ps(&left_scale), *left), _mm_mul_ps(_mm_load1_ps(&right_scale), *right)));
+    return result;
+}
+
+static void NuVec4SseNormalise(NuVec4Sse *out, NuVec4Sse *src) {
+    __m128 a = src->v;
+    __m128 sq = _mm_mul_ps(a, a);
+    __m128 s = _mm_add_ps(sq, _mm_shuffle_ps(sq, sq, 0x4e));
+    s = _mm_add_ps(s, _mm_shuffle_ps(s, s, 0xb1));
+    __m128 r = _mm_div_ss(*(__m128 *)&vumtx_identity, _mm_sqrt_ss(s));
+    out->v = _mm_mul_ps(_mm_shuffle_ps(r, r, 0), a);
+}
+
+static inline void NuVec4SseLerpTo(NuVec4Sse *out, const __m128 *left, const __m128 *right, f32 factor) {
+    out->v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*right, *left), _mm_set1_ps(factor)), *left);
+}
+
+// FUNCTION: LEGOINDY 0x00661a10
+void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
+    __m128 source = _mm_load_ps(&from->x);
+    __m128 target = _mm_load_ps(&to->x);
+    __m128 end;
+    f32 dot = NuVec4SseDot((NuVec4Sse *)&target, (NuVec4Sse *)&source);
+
+    if (dot < 0.0f) {
+        dot = -dot;
+        NuVec4SseNegate((NuVec4Sse *)&end, (NuVec4Sse *)&target);
+    } else {
+        end = target;
+    }
+
+    if (dot > 0.85f) {
+        NuVec4SseLerpTo((NuVec4Sse *)out, &source, &end, t);
+        NuVec4SseNormalise((NuVec4Sse *)out, (NuVec4Sse *)out);
+    } else {
+        f32 a;
+        f32 b;
+        f32 angle;
+        f32 inverse_sine;
+        f32 u;
+        f32 v;
+        f32 sin_u;
+        f32 sin_v;
+        f32 from_factor;
+        f32 to_factor;
+
+        dot = dot < 0.995f ? dot : 0.995f;
+        a = 2.2184808254241943 + (dot * 0.223403662443161) * dot;
+        b = dot * 2.4418842792510986;
+        angle = 1.5707963705062866 + (NuFsqrt(a - b) - NuFsqrt(a + b)) + dot * 0.6391287446022034;
+        inverse_sine = 1.0f / NuFsqrt(1.0f - dot * dot);
+        u = (1.0f - t) * angle - 1.5707963705062866;
+        u = u * u;
+        v = t * angle - 1.5707963705062866;
+        v = v * v;
+        sin_u = 0.9999999403953552 +
+                (((u * 2.3154014343163e-05 - 0.0013853708514943719) * u + 0.04166358336806297) * u - 0.4999990463256836) * u;
+        sin_v = 0.9999999403953552 +
+                (((v * 2.3154014343163e-05 - 0.0013853708514943719) * v + 0.04166358336806297) * v - 0.4999990463256836) * v;
+        from_factor = sin_u * inverse_sine;
+        to_factor = sin_v * inverse_sine;
+        __declspec(align(16)) NUQUAT result = Unk_0065b9a0((const __m128 *)from, &end, from_factor, to_factor);
+        _mm_store_ps(&out->x, _mm_load_ps(&result.x));
+    }
+}
+
 // FUNCTION: LEGOINDY 0x00661c80
 void NuPlnEqn(NUPLANE *out, NUVEC *pnt0, NUVEC *pnt1, NUVEC *pnt2) {
     NUVEC *pln;
@@ -2469,6 +3462,63 @@ i32 NuPlnPlnIntersect(NUPLANE *first, NUPLANE *second, NUVEC *point, NUVEC *dire
         return 0;
     }
     return 0;
+}
+
+static inline void NuVecAddInline(NUVEC *out, NUVEC *a, NUVEC *b) {
+    out->x = a->x + b->x;
+    out->y = a->y + b->y;
+    out->z = a->z + b->z;
+}
+
+static inline f32 NuVecDotInline(NUVEC *a, NUVEC *b) {
+    return a->x * b->x + a->y * b->y + a->z * b->z;
+}
+
+static inline f32 NuFdivInline(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+static inline void NuVecScaleInline(NUVEC *out, NUVEC *v, f32 s) {
+    out->x = v->x * s;
+    out->y = v->y * s;
+    out->z = v->z * s;
+}
+
+// FUNCTION: LEGOINDY 0x006687f0
+f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point, NUVEC *closest) {
+    NUVEC s_to_e;
+    f32 len;
+    NUVEC pnt_to_s;
+    f32 dot;
+    f32 dist;
+
+    NuVecSub(&s_to_e, end, start);
+    len = NuVecMag(&s_to_e);
+
+    NuVecScaleInline(&s_to_e, &s_to_e, NuFdivInline(1.0f, len));
+
+    NuVecSub(&pnt_to_s, point, start);
+    dot = NuVecDotInline(&s_to_e, &pnt_to_s);
+
+    if (dot <= 0.0f) {
+        s_to_e = *start;
+    } else if (dot >= len) {
+        s_to_e = *end;
+    } else {
+        NuVecScaleInline(&s_to_e, &s_to_e, dot);
+        NuVecAddInline(&s_to_e, &s_to_e, start);
+    }
+
+    dist = NuVecDistSqr(&s_to_e, point, &pnt_to_s);
+
+    if (closest != NULL) {
+        *closest = s_to_e;
+    }
+
+    return dist;
 }
 
 // FUNCTION: LEGOINDY 0x006689b0

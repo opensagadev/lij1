@@ -1,0 +1,15 @@
+#pragma once
+
+#include "nu2api/nucore/common.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+    extern i32 PCOptionsFileVersion;
+#ifdef __cplusplus
+}
+#endif
+#ifdef __cplusplus
+extern i32 PcUsePersonalFolder;
+extern char PcUserFolder[260];
+#endif

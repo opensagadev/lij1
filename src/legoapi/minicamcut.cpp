@@ -14,6 +14,10 @@ MINICAM MiniCam = {0};
 // GLOBAL: LEGOINDY 0x00aaaf9c
 NUVEC v000 = {0};
 
+// FUNCTION: LEGOINDY 0x005f8760
+// 15 bytes, angle in eax (saga: NuCosApprox2).
+static f32 NuCosApprox(i32 angle);
+
 // FUNCTION: LEGOINDY 0x005f87b0
 void Minicam_AddCommand(i32 type, f32 duration, i32 argument, void *target, NUVEC position) {
     if (type == MINICAM_COMMAND_MODE || type == MINICAM_COMMAND_EASING) {
@@ -160,6 +164,107 @@ void MiniCam_ChangeMode(i32 mode) {
         MiniCam.mode = MINICAM_MODE_STATIC;
     } else if (mode == MINICAM_MODE_SPLINE) {
         MiniCam.mode = MINICAM_MODE_SPLINE;
+    }
+}
+
+float SeekLinearF(float current, float target, float step);
+
+extern f32 FRAMETIME;
+
+u16 SeekRot(u16 current, u16 target, f32 rate);
+
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+// 15 bytes, angle in eax (saga: NuCosApprox2).
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+static f32 NuFdiv(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+// FUNCTION: LEGOINDY 0x005f8c30
+void Minicam_AddDeltas(float duration) {
+    f32 fraction = NuFdiv(MiniCam.delta_time, duration);
+    if (fraction < 0.0f) {
+        fraction = 0.0f;
+    } else if (fraction > 1.0f) {
+        fraction = 1.0f;
+    }
+    switch (MiniCam.easing) {
+        case 1:
+            fraction = NuCosApprox((i32)(fraction * 16384.0f + 32768.0f)) + 1.0f;
+            break;
+        case 2:
+            fraction = 1.0f - (NuSinApprox(0x4000 - (i32)(fraction * -32768.0f)) + 1.0f) * 0.5f;
+            break;
+        case 3:
+            fraction = NuCosApprox((i32)(fraction * 16384.0f + 49152.0f));
+            break;
+        case 4:
+            if (fraction < 0.5f) {
+                fraction = fraction + fraction;
+                fraction = NuSinApprox((i32)(fraction * 16384.0f)) * 0.5f;
+            } else if (fraction > 0.5f) {
+                fraction = (fraction - 0.5f) * 2.0f;
+                fraction = (1.0f - NuSinApprox((i32)(fraction * 16384.0f + 16384.0f))) * 0.5f + 0.5f;
+            } else {
+                fraction = 0.5f;
+            }
+            break;
+    }
+    if (MiniCam.mode == MINICAM_MODE_FOLLOW) {
+        i32 pitch_delta = RotDiff(MiniCam.start_pitch, MiniCam.target_pitch);
+        i32 yaw_delta = RotDiff(MiniCam.start_yaw, MiniCam.target_yaw);
+        i32 roll_delta = RotDiff(MiniCam.start_roll, MiniCam.target_roll);
+        MiniCam.pitch = SeekRot(MiniCam.pitch, (u16)(i32)(MiniCam.start_pitch + pitch_delta * fraction), 10.0f);
+        MiniCam.yaw = SeekRot(MiniCam.yaw, (u16)(i32)(MiniCam.start_yaw + yaw_delta * fraction), 10.0f);
+        MiniCam.roll = SeekRot(MiniCam.roll, (u16)(i32)(MiniCam.start_roll + roll_delta * fraction), 10.0f);
+        MiniCam.distance = (MiniCam.target_distance - MiniCam.start_distance) * fraction + MiniCam.start_distance;
+    } else if (MiniCam.mode == MINICAM_MODE_STATIC) {
+        MiniCam.position.x += MiniCam.position_velocity.x * FRAMETIME;
+        MiniCam.position.y += MiniCam.position_velocity.y * FRAMETIME;
+        MiniCam.position.z += MiniCam.position_velocity.z * FRAMETIME;
+    } else if (MiniCam.mode == MINICAM_MODE_SPLINE) {
+        PointAlongSpline(MiniCam.position_spline, fraction, &MiniCam.position, NULL, NULL, 0);
+    }
+    MiniCam.focus_offset.x -= MiniCam.focus_velocity.x * FRAMETIME;
+    MiniCam.focus_offset.y -= MiniCam.focus_velocity.y * FRAMETIME;
+    MiniCam.focus_offset.z -= MiniCam.focus_velocity.z * FRAMETIME;
+    if (MiniCam.focus != NULL) {
+        NUVEC target;
+        NuVecAdd(&target, MiniCam.focus, &MiniCam.focus_offset);
+        MiniCam.target.x = SeekLinearF(MiniCam.target.x, target.x, 10.0f);
+        MiniCam.target.y = SeekLinearF(MiniCam.target.y, target.y, 10.0f);
+        MiniCam.target.z = SeekLinearF(MiniCam.target.z, target.z, 10.0f);
     }
 }
 

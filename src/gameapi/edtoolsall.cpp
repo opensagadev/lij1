@@ -572,3 +572,42 @@ extern "C" {}
 extern "C" {}
 extern "C" {}
 extern "C" {}
+
+// FUNCTION: LEGOINDY 0x00592dd0
+extern "C" void EdFileRead(void *buf, i32 len) {
+    i32 to_read;
+
+    while (len > 0) {
+        to_read = 0x1000 - edfile_buffer_pointer;
+        if (len < to_read) {
+            to_read = len;
+        }
+        if (to_read <= 0) {
+            return;
+        }
+        memcpy(buf, edfile_buffer + edfile_buffer_pointer, to_read);
+        edfile_buffer_pointer += to_read;
+        len -= to_read;
+        buf = (char *)buf + to_read;
+        if (edfile_buffer_pointer == 0x1000) {
+            EdFileFillBuffer();
+        }
+    }
+}
+
+// FUNCTION: LEGOINDY 0x00592e80
+extern "C" void EdFileMovePointer(i32 len) {
+    i32 to_move;
+
+    while (len > 0) {
+        to_move = 0x1000 - edfile_buffer_pointer;
+        if (len < to_move) {
+            to_move = len;
+        }
+        edfile_buffer_pointer += to_move;
+        len -= to_move;
+        if (edfile_buffer_pointer == 0x1000) {
+            EdFileFillBuffer();
+        }
+    }
+}

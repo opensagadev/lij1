@@ -6,7 +6,7 @@
 #include "nu2api/huffdecode.h"
 #include "nu2api/nucore/nutime.h"
 
-typedef struct nuapi_s {   // size 0x90
+typedef struct nuapi_s {   // size 0x94
     i32 language;          // 0x00
     i32 region;            // 0x04
     i32 video_mode;        // 0x08
@@ -23,29 +23,30 @@ typedef struct nuapi_s {   // size 0x90
     char field15_0x27;     // 0x2b
     NuTime time;           // 0x2c
     NuTime time2;          // 0x34
-    f32 frame_time;        // 0x3c
-    i32 frame_count;       // 0x40
-    f32 forced_frame_time; // 0x44
+    i32 unknown_003c;      // 0x3c
+    f32 frame_time;        // 0x40
+    i32 frame_count;       // 0x44
+    f32 forced_frame_time; // 0x48
 
     union { // size 0x30
 
         struct {                   // size 0x30
-            i32 max_fps;           // 0x48
-            u8 unknown_004c[0x2c]; // 0x4c
+            i32 max_fps;           // 0x4c
+            u8 unknown_004c[0x2c]; // 0x50
         };
 
         struct {                               // size 0x30
-            FRAME_PAD_RECORD frame_pad_record; // 0x48
-            u8 reserved_pad_record_0070[8];    // 0x70
+            FRAME_PAD_RECORD frame_pad_record; // 0x4c
+            u8 reserved_pad_record_0070[8];    // 0x74
         };
-    }; // 0x48
+    }; // 0x4c
 
-    struct nuwind_s *wind;           // 0x78
-    i32 reversible_characters;       // 0x7c
-    i32 loading_hgobj;               // 0x80
-    i32 force_shadows_on_characters; // 0x84
-    i32 frame_end_state;             // 0x88
-    f32 video_brightness;            // 0x8c
+    struct nuwind_s *wind;           // 0x7c
+    i32 reversible_characters;       // 0x80
+    i32 loading_hgobj;               // 0x84
+    i32 force_shadows_on_characters; // 0x88
+    i32 frame_end_state;             // 0x8c
+    f32 video_brightness;            // 0x90
 } NUAPI;
 
 #ifdef __cplusplus

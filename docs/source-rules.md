@@ -21,7 +21,8 @@ i32 AI_GetMaxGizmos(void *world_ptr) {
 - `// FUNCTION:` compiles to the original's bytes. `// STUB:` does not yet.
 - `// GLOBAL: LEGOINDY 0x...` goes above a global.
 - `// SYNTHETIC: LEGOINDY 0x... Name` is for code the compiler generates, such as
-  ``FadeBase::`scalar deleting destructor'``.
+  ``FadeBase::`scalar deleting destructor'``. When a file holds several versions of it, add the template
+  arguments or the parameter list, as the demangler prints them: `std::_Allocate<char>`.
 - A body ported from another project says so above the annotation: `// from saga-pc legogame/hub.cpp`.
 - The annotation is the function's identity. Search `src/` for the address before you write it.
 
@@ -29,6 +30,7 @@ i32 AI_GetMaxGizmos(void *world_ptr) {
 
 The tree under `src/` follows saga-pc's: `nu2api/` is the engine, `gameapi/` the shared game layer,
 `legoapi/` and `legogame/` the game, `editor/` the built-in editor and `lib/` third-party code.
+Files ported from lb1 keep its paths, with its `batman/` under `legogame/`; their headers are in `lb1/`.
 
 The linker lays one source file out in one address range, so the functions of a file must not
 interleave with another file's; `make check` fails with `LAYOUT` when they do. `make new` picks the
@@ -45,12 +47,16 @@ Functions stay in address order within a file.
   (`SetUnk0095e230`, `struct Unk0051e910`). Unknown globals are `g_unk<address>`, unknown functions
   `FUN_<address>`. Never invent a plausible name; that is how wrong names become permanent.
 - The checks read the address out of such names, so it has to be right.
+- `lb1x<address>` in a name is an address in *LEGO Batman*, for something ported from lb1 whose place in
+  LIJ1 is not known. Once it is, rename it to the LIJ1 address or, with evidence, to a real name.
+- Code ported from lb1 can carry that game's names (`Batman_...`). They say where the body is from,
+  not what LIJ1 called it.
 
 ## Types
 
 - Declare only the fields you have evidence for and pad the rest (`unsigned char pad_04[0x24]`), with
   the offset in a comment.
-- Headers copied whole from saga-pc carry its layouts. In those, only a member that a matched function uses
+- Headers copied whole from saga-pc or lb1 carry their layouts. In those, only a member that a matched function uses
   is proven for LIJ1; correct the header when LIJ1's code disagrees, and run a full `make match`.
 - Access fields by name, never through a byte-offset cast, once the struct is known.
 - Declare a function everywhere the way it is defined.

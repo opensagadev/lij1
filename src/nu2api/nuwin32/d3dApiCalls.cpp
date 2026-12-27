@@ -60,6 +60,128 @@ extern "C" { // GLOBAL: LEGOINDY 0x009cc454
     /* set by the main thread, polled by the loader thread */
 }
 
+struct Unk_005213b0_s {
+    u8 unk_00[0x140];
+    i32 value; // 0x140
+    i32 *Get();
+};
+
+// FUNCTION: LEGOINDY 0x005213b0
+i32 *Unk_005213b0_s::Get() {
+    return &value;
+}
+
+struct Unk00528e60Console {
+    void Initialize();
+};
+
+extern Unk00528e60Console g_nuConsole;
+
+void FUN_006c5cb0(void);
+
+struct Unk005213c0Obj {
+    void FUN_0051c5c0(i32 a, i32 b);
+};
+
+extern Unk005213c0Obj g_unk_009cbc88;
+
+struct Unk00528e60Core {
+    void FUN_00526340();
+    void FUN_005232c0();
+    void FUN_00525220();
+    void FUN_005261f0();
+};
+
+extern Unk00528e60Core g_d3dCoreGrab;
+
+extern "C" i32 NuThreadCreateCriticalSection(void);
+
+extern i32 g_unk_009d0ccc;
+
+extern char g_unk_009207e8;
+
+// FUNCTION: LEGOINDY 0x005213c0
+void FUN_005213c0(i32 a, i32 b) {
+    if (g_unk_009207e8 == 0) {
+        g_unk_009d0ccc = NuThreadCreateCriticalSection();
+    }
+    g_d3dCoreGrab.FUN_00526340();
+    g_unk_009cbc88.FUN_0051c5c0(a, b);
+    FUN_006c5cb0();
+    g_nuConsole.Initialize();
+}
+
+void NuRndrReleaseTextures(void);
+
+void NuRndrReleaseVertexBuffer(void);
+
+void Unk_006c3520(void);
+
+// FUNCTION: LEGOINDY 0x00521400
+void NuRndrShutdown_00521400(void) {
+    Unk_006c3520();
+    NuRndrReleaseVertexBuffer();
+    NuRndrReleaseTextures();
+}
+
+void Unk_006bce60(void);
+
+void NuTexUnk006bd8c0();
+
+void Unk_00556d50(void);
+
+void FUN_006c1410();
+
+i32 ReturnZero_00408c70(void);
+
+void FUN_006bbe20(void);
+
+void PCFMVReleaseVideoResources();
+
+struct Unk00521410Vt {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void v3();
+    virtual void v4();
+};
+
+extern Unk00521410Vt *g_unk029f3a78;
+
+void FUN_006c0eb0(void);
+
+i32 FUN_00527f90();
+
+// FUNCTION: LEGOINDY 0x00521410
+void FUN_00521410(void) {
+    if (!FUN_00527f90()) {
+        PCDeviceSetTexture(0, 0);
+        PCDeviceSetTexture(1, 0);
+        PCDeviceSetTexture(2, 0);
+        PCDeviceSetTexture(3, 0);
+        PCDeviceSetStreamSource(0, 0, 0, 0);
+        PCDeviceSetStreamSource(1, 0, 0, 0);
+        PCDeviceSetStreamSource(2, 0, 0, 0);
+        PCDeviceSetStreamSource(3, 0, 0, 0);
+    }
+    FUN_006c0eb0();
+    if (g_unk029f3a78) {
+        g_unk029f3a78->v4();
+    }
+    g_d3dCoreGrab.FUN_005232c0();
+    PCFMVReleaseVideoResources();
+    PC_EFFECT_SURFACE::ReleaseResources();
+    FUN_006bbe20();
+    ReturnZero_00408c70();
+    NuRndrReleaseVertexBuffer();
+    FUN_006c1410();
+    Unk_00556d50();
+    NuRndrReleaseTextures();
+    NuTexUnk006bd8c0();
+    NuGScnReleaseDynamicBuffers();
+    Unk_006bce60();
+}
+
 // FUNCTION: LEGOINDY 0x005214d0
 extern "C" void PCDeviceSetMode(u32 width, u32 height, u32 refresh, i32 windowed, i32 reposition_window) {
     PCDeviceBackend.RequestDisplayMode(width, height, refresh);
@@ -100,6 +222,14 @@ extern "C" i32 fun_006df240(void) {
 // FUNCTION: LEGOINDY 0x00521580
 extern "C" i32 PCDeviceIsFullscreen(void) {
     return PCDeviceBackend.parameters.windowed == 0;
+}
+
+extern i32 g_unk009cbe10;
+
+// from lb1 nu2api/nu3d/unk_005213a0.cpp
+// FUNCTION: LEGOINDY 0x00521590
+i32 Unk_00521590(void) {
+    return g_unk009cbe10;
 }
 
 // FUNCTION: LEGOINDY 0x005215a0
@@ -246,6 +376,27 @@ extern "C" {
     }
 }
 
+bool NuIsCriticalSectionLocked(i32 cs);
+
+extern i32 g_unk009d0ccc;
+
+// FUNCTION: LEGOINDY 0x00521640
+u8 NudxFw_IsD3DCriticalSectionLocked(void) {
+    return NuIsCriticalSectionLocked(g_unk009d0ccc);
+}
+
+extern u8 pc_flag_009d0cd0;
+
+// FUNCTION: LEGOINDY 0x00521650
+void PcSetFlag009d0cd0(u8 v) {
+    pc_flag_009d0cd0 = v;
+}
+
+// FUNCTION: LEGOINDY 0x00521660
+u8 PcGetFlag009d0cd0(void) {
+    return pc_flag_009d0cd0;
+}
+
 // FUNCTION: LEGOINDY 0x00521be0
 extern "C" void PCDeviceSetWorldIdentity(void) {
     static D3DXMATRIX identity(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
@@ -253,6 +404,30 @@ extern "C" void PCDeviceSetWorldIdentity(void) {
 }
 
 extern "C" {}
+
+// FUNCTION: LEGOINDY 0x00521c70
+void PCDeviceSetDefaultRenderStates(void) {
+    PCDeviceSetRenderState(0x89, 0);
+    PCDeviceSetRenderState(7, 1);
+    PCDeviceSetRenderState(0xe, 1);
+    PCDeviceSetRenderState(0xf, 0);
+    PCDeviceSetRenderState(0x13, 2);
+    PCDeviceSetRenderState(0x14, 1);
+    PCDeviceSetRenderState(0x18, 0);
+    PCDeviceSetRenderState(0x19, 8);
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(0x34, 0);
+    for (i32 stage = 0; stage < 8; stage++) {
+        PCDeviceSetSamplerState(stage, 5, 2);
+        PCDeviceSetSamplerState(stage, 6, 2);
+        PCDeviceSetSamplerState(stage, 7, 2);
+    }
+    PCDeviceSetTexture(0, 0);
+    PCDeviceSetTexture(1, 0);
+    PCDeviceSetRenderState(0x16, 1);
+    PCDeviceSetTextureStageState(1, 1, 1);
+    PCDeviceSetTextureStageState(1, 4, 1);
+}
 
 // FUNCTION: LEGOINDY 0x00521d40
 extern "C" void PCDeviceResetSamplerDefaults(void) {
@@ -307,6 +482,31 @@ extern "C" void PcSetGammaContrast(f32 gamma) {
     PCDeviceSetGammaRamp(ramp);
 }
 
+struct GammaRampView {
+    unsigned short red[256];
+    unsigned short green[256];
+    unsigned short blue[256];
+};
+
+// FUNCTION: LEGOINDY 0x00521f10
+void SetGamma_00521f10(f32 gamma) {
+    GammaRampView ramp;
+    for (i32 i = 0; i != 256; i++) {
+        f32 x = (f32)i / 255.0;
+        f32 x2 = x * x;
+        f32 y = x2 + (x - x2) * gamma;
+        i32 v = (i32)(y * 65535.0);
+        if (v >= 0xffff) {
+            v = 0xffff;
+        }
+        v &= (v <= 0) - 1;
+        ramp.blue[i] = ramp.green[i] = ramp.red[i] = (unsigned short)v;
+    }
+    NuThreadCriticalSectionBegin(g_unk009d0ccc);
+    PCDeviceSetGammaRamp(&ramp);
+    NuThreadCriticalSectionEnd(g_unk009d0ccc);
+}
+
 // FUNCTION: LEGOINDY 0x00521ff0
 extern "C" void PCTextureLock(PC_TEXTURE_RESOURCE *texture, u32 level, const void *rect, u32 flags, PC_LOCKED_RECT *locked) {
     if (texture != NULL) {
@@ -351,6 +551,18 @@ extern "C" PC_TEXTURE_LEVEL_DESC *PCTextureGetLevelDesc(PC_TEXTURE_RESOURCE *tex
     return NULL;
 }
 
+struct KbOwnerView {
+    i32 SetMouseCooperative(i32 value);
+    void FUN_00518e20();
+};
+
+extern KbOwnerView g_unk009cbc88;
+
+// FUNCTION: LEGOINDY 0x005220f0
+void FUN_005220f0(void) {
+    g_unk009cbc88.FUN_00518e20();
+}
+
 // FUNCTION: LEGOINDY 0x00522100
 extern "C" void fun_006dfd20(void) {
 }
@@ -363,6 +575,24 @@ extern "C" i32 PCFrameBeginScene(i32 begin) {
 
 extern "C" { // GLOBAL: LEGOINDY 0x009d0cd8
     i32 PcApiCallBufferCount = 0;
+}
+
+// FUNCTION: LEGOINDY 0x00522120
+extern "C" i32 NudxInput_SetMouseExclusive(i32 value) {
+    return g_unk009cbc88.SetMouseCooperative(value);
+}
+
+void NudxInput_Clearflags(void);
+
+struct CD3DCorePresent {
+    void FUN_00526200(const struct tagRECT *a, const struct tagRECT *b, struct HWND__ *c, const struct _RGNDATA *d);
+};
+
+// FUNCTION: LEGOINDY 0x00522130
+i32 Unk_00522130(void) {
+    ((CD3DCorePresent *)&g_d3dCoreGrab)->FUN_00526200(0, 0, 0, 0);
+    NudxInput_Clearflags();
+    return 0;
 }
 
 // FUNCTION: LEGOINDY 0x00522170
@@ -379,12 +609,93 @@ extern "C" void *PcApiGetCallBuffer(void) {
     return PcApiCallBuffer;
 }
 
+extern int g_unk009d0cd8;
+
+extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+
+extern void *g_unk009d0cd4;
+
+// FUNCTION: LEGOINDY 0x00522190
+void NudxFw_ReleaseThumbnailScreenshotData() {
+    if (g_unk009d0cd4 != 0) {
+        NuMemFreeFn(g_unk009d0cd4, ".\\d3dApiCalls.cpp", 0x339);
+    }
+    g_unk009d0cd4 = 0;
+    g_unk009d0cd8 = 0;
+}
+
 // FUNCTION: LEGOINDY 0x005221c0
 extern "C" void PcDestroyPlatform(void) {
     PCNativeWarningDebugState.Shutdown();
     nu_keyboard_owner.Shutdown();
     PcRendererShutdown(0);
     PCDeviceBackend.Shutdown();
+}
+
+class CD3DCore {
+  public:
+    void FUN_00524360();
+    void FUN_00525210();
+};
+
+struct Unk5221f0Obj {
+    virtual void v0();
+    virtual void v1();
+    virtual void v2();
+    virtual void m3(int a, int b);
+};
+
+struct PC_EFFECT_SURFACE_5221f0 {
+    static void RestoreResources();
+};
+
+extern int g_unk029f3bd0;
+
+extern int g_unk029f3bd4;
+
+void FUN_006d71f0();
+
+void FUN_006bbef0(int a);
+
+void Unk_006c0ed0(void);
+
+void PCFMVRestoreVideoResources();
+
+void MovieReleaseTextureAndFinish();
+
+void FUN_006c4b70(void);
+
+void Unk_00556d60(void);
+
+i32 ReturnZero_00408c60(void);
+
+void NuTexUnk006bce70();
+
+void FUN_006ceba0();
+
+// from lb1 legogame/unk_00522190.cpp
+// FUNCTION: LEGOINDY 0x005221f0
+void FUN_005221f0(int mode) {
+    (*(CD3DCore *)&g_d3dCoreGrab).FUN_00525210();
+    if (mode != 0) {
+        FUN_006d71f0();
+    }
+    FUN_006bbef0(mode == 1);
+    PC_EFFECT_SURFACE_5221f0::RestoreResources();
+    Unk_006c0ed0();
+    if ((*(Unk5221f0Obj **)&g_unk029f3a78)) {
+        (*(Unk5221f0Obj **)&g_unk029f3a78)->m3(g_unk029f3bd0, g_unk029f3bd4);
+    }
+    PCFMVRestoreVideoResources();
+    FUN_006c5cb0();
+    MovieReleaseTextureAndFinish();
+    FUN_006c4b70();
+    Unk_00556d60();
+    ReturnZero_00408c60();
+    NuTexUnk006bce70();
+    NuGScnRestoreDynamicBuffers();
+    PCDeviceSetDefaultRenderStates();
+    FUN_006ceba0();
 }
 
 // FUNCTION: LEGOINDY 0x00522280

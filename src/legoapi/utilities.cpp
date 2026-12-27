@@ -261,6 +261,73 @@ u16 SeekRot(u16 current, u16 target, f32 rate) {
     return (u16)angle;
 }
 
+// FUNCTION: LEGOINDY 0x005a06f0
+u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference) {
+    if (target == current) {
+        return target;
+    }
+    i32 step = (i32)(rate * FRAMETIME);
+    if (step == 0) {
+        return current;
+    }
+    i32 diff = RotDiff(current, target);
+    if (difference != NULL) {
+        *difference = diff;
+    }
+    if (diff > 0) {
+        if (diff <= step) {
+            return target;
+        }
+        return current + step;
+    }
+    if (diff >= -step) {
+        return target;
+    }
+    return current - step;
+}
+
+// FUNCTION: LEGOINDY 0x005a0770
+u16 TurnRotClockwise(u16 current, u16 target, i32 rate) {
+    if (target == current) {
+        return target;
+    }
+    rate = abs(rate);
+    i32 step = (i32)(rate * FRAMETIME);
+    if (step == 0) {
+        return current;
+    }
+    i32 from = current;
+    i32 to = target;
+    if (to < from) {
+        to += 0x10000;
+    }
+    if (to - from > step) {
+        return from + step;
+    }
+    return to;
+}
+
+// FUNCTION: LEGOINDY 0x005a07d0
+u16 TurnRotAntiClockwise(u16 current, u16 target, i32 rate) {
+    if (target == current) {
+        return target;
+    }
+    rate = abs(rate);
+    i32 step = (i32)(rate * FRAMETIME);
+    if (step == 0) {
+        return current;
+    }
+    i32 from = current;
+    i32 to = target;
+    if (from < to) {
+        to -= 0x10000;
+    }
+    if (abs(to - from) <= step) {
+        return to;
+    }
+    return from - step;
+}
+
 // FUNCTION: LEGOINDY 0x005a0840
 f32 PushingTowardsAngle(u16 input_angle, u16 direction) {
     NUVEC input;
@@ -588,20 +655,45 @@ extern "C" i32 LineCrossedXZ(f32 ax, f32 az, f32 bx, f32 bz, f32 cx, f32 cz, f32
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
-extern "C" f32 DistanceToLineXZ(NUVEC *position, NUVEC *first, NUVEC *second) {
-    u16 angle;
+extern "C" f32 DistanceToLineXZ(NUVEC *position, NUVEC *first, NUVEC *second);
 
-    union {
-        f32 value;
-        u32 bits;
-    } result, absolute;
+i32 NuAtan2D(f32 dx, f32 dy);
 
-    angle = (u16)-NuAtan2D(second->x - first->x, second->z - first->z);
-    result.value =
-        NuTrigTable[((angle + 0x4000) >> 1) & 0x7fff] * (position->x - first->x) + NuTrigTable[angle >> 1] * (position->z - first->z);
-    absolute.bits = result.bits & 0x7fffffffu;
-    return absolute.value;
+f32 NuSinApprox(i32 angle);
+
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+// from lb1 gameapi/utilities_unk.cpp
+// FUNCTION: LEGOINDY 0x005a14e0
+f32 RatioAlongLineXZ(nuvec_s *point, nuvec_s *start, nuvec_s *end) {
+    f32 dx = end->x - start->x;
+    f32 dz = end->z - start->z;
+    u16 angle = -NuAtan2D(dx, dz);
+    f32 sine = NuSinApprox(angle);
+    f32 cosine = NuCosApprox(angle);
+    f32 along = (point->z - start->z) * cosine - (point->x - start->x) * sine;
+    if (along <= 0.0f) {
+        return 0.0f;
+    }
+    f32 length = dz * cosine - dx * sine;
+    if (along >= length) {
+        return 1.0f;
+    }
+    return along / length;
+}
+
+static f32 NuFabs(f32 f) {
+    u32 bits = *(u32 *)&f & 0x7fffffff;
+    return *(f32 *)&bits;
+}
+
+// from lb1 gameapi/utilities_unk.cpp
+// FUNCTION: LEGOINDY 0x005a15c0
+f32 DistanceToLineXZ(NUVEC *position, NUVEC *first, NUVEC *second) {
+    u16 angle = -NuAtan2D(second->x - first->x, second->z - first->z);
+    return NuFabs((position->x - first->x) * NuCosApprox(angle) + (position->z - first->z) * NuSinApprox(angle));
 }
 
 // FUNCTION: LEGOINDY 0x005a1650
@@ -898,6 +990,103 @@ void MoveSplinePosition(SPLINEPOS *position, f32 distance) {
     position->along = (fraction + position->segment) / (points - 1);
 }
 
+// FUNCTION: LEGOINDY 0x0059fee0
+static f32 NuFdiv(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+// from lb1 gameapi/utilities_unk.cpp
+// FUNCTION: LEGOINDY 0x0059fff0
+static void NuMtxCopyInline(f32 *dst, f32 *src) {
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    dst[4] = src[4];
+    dst[5] = src[5];
+    dst[6] = src[6];
+    dst[7] = src[7];
+    dst[8] = src[8];
+    dst[9] = src[9];
+    dst[10] = src[10];
+    dst[11] = src[11];
+    dst[12] = src[12];
+    dst[13] = src[13];
+    dst[14] = src[14];
+    dst[15] = src[15];
+}
+
+void Unk_InlineUser_0059fff0(f32 *dst, f32 *src) {
+    NuMtxCopyInline(dst, src);
+}
+
+// from saga legoapi/core/input/qrand.cpp
+// FUNCTION: LEGOINDY 0x005a0050
+i32 qrand(void) {
+    qseed = qseed * 0x24cd + 1 & 0xffff;
+
+    return qseed;
+}
+
+// FUNCTION: LEGOINDY 0x005a22f0
+// Nearest control point of a spline to a position.
+void Unk005a22f0(nuvec_s *origin, SPLINEPOS_s *result, nugspline_s *spline, i32 looping, i16 first_point, i16 last_point) {
+    f32 nearest = 1e9f;
+    i32 logical_count;
+    i32 index;
+    i32 stride;
+    NUVEC *point;
+    NUVEC *current;
+    NUVEC *next;
+    NUVEC offset;
+
+    if (result == NULL) {
+        return;
+    }
+    memset(result, 0, sizeof(*result));
+    if (origin == NULL || spline == NULL || spline->length <= 1) {
+        return;
+    }
+    result->spline = spline;
+    result->looping = (u8)looping;
+    logical_count = result->looping ? spline->length + 1 : spline->length;
+    if (first_point >= 0) {
+        index = first_point;
+        if (index >= logical_count) {
+            return;
+        }
+    } else {
+        index = 0;
+    }
+    if (last_point < 0) {
+        last_point = spline->length;
+    } else if (last_point > spline->length) {
+        last_point = spline->length;
+    }
+    point = (NUVEC *)((u8 *)spline->pts + index * spline->pt_size);
+    do {
+        f32 distance = NuVecDistSqr(origin, point, &offset);
+        if (distance < nearest) {
+            nearest = distance;
+            result->segment = (i16)index;
+        }
+        point = (NUVEC *)((u8 *)point + result->spline->pt_size);
+        index++;
+    } while (index < last_point);
+
+    spline = result->spline;
+    stride = spline->pt_size;
+    current = (NUVEC *)((u8 *)spline->pts + result->segment * stride);
+    next = (NUVEC *)((u8 *)spline->pts + ((result->segment + 1) % spline->length) * stride);
+    result->distance = 0.0f;
+    result->segment_length = NuVecDist(next, current, &offset);
+    result->position = *current;
+    result->along = (NuFdiv(result->distance, result->segment_length) + result->segment) / (logical_count - 1);
+}
+
 // FUNCTION: LEGOINDY 0x005a2470
 extern "C" void EvaluateSplineXZIntersection(NUGSPLINE *first, i32 first_looping, SPLINEPOS *first_position, NUGSPLINE *second,
                                              i32 second_looping, SPLINEPOS *second_position) {
@@ -1078,6 +1267,189 @@ i32 OutSideSplineArea(NUVEC *position, NUGSPLINE *spline, NUVEC *edge_end, NUVEC
     return 1;
 }
 
+// FUNCTION: LEGOINDY 0x0059ff20
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+// FUNCTION: LEGOINDY 0x005a2be0
+void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis) {
+    f32 cosine;
+    f32 sine;
+    nuvec_s result;
+    f64 complement;
+    f64 tx;
+    f64 ty;
+    f64 tz;
+    f64 xy;
+    f64 xz;
+    f64 yz;
+    f64 sx;
+    f64 sy;
+    f64 sz;
+    NuVecNorm(axis, axis);
+    cosine = NuSinApprox(angle + 0x4000);
+    sine = NuSinApprox(angle);
+    f64 c = cosine;
+    complement = 1.0 - c;
+    tx = axis->x * complement;
+    xy = axis->y * tx;
+    sz = axis->z * sine;
+    xz = axis->z * tx;
+    sy = sine * axis->y;
+    result.x = 0.0;
+    result.x += (axis->x * tx + cosine) * vector->x;
+    result.x += (xy - sz) * vector->y;
+    result.x += (sy + xz) * vector->z;
+    ty = axis->y * complement;
+    yz = axis->z * ty;
+    sx = axis->x * sine;
+    result.y = 0.0;
+    result.y += (xy + sz) * vector->x;
+    result.y += (axis->y * ty + cosine) * vector->y;
+    result.y += (yz - sx) * vector->z;
+    tz = axis->z * complement;
+    result.z = 0.0;
+    result.z += (xz - sy) * vector->x;
+    result.z += (sx + yz) * vector->y;
+    result.z += (axis->z * tz + cosine) * vector->z;
+    vector->x = result.x;
+    vector->y = result.y;
+    vector->z = result.z;
+}
+
+// FUNCTION: LEGOINDY 0x005a2d20
+void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size) {
+    void *ptr = 0;
+    if (buf != 0 && buf_end != 0 && buf->addr + size < buf_end->addr) {
+        ptr = (void *)((buf->addr + 15) & ~15);
+        buf->addr = ((buf->addr + 15) & ~15) + size;
+        if (ptr != 0) {
+            memset(ptr, 0, size);
+        }
+    }
+    return ptr;
+}
+
+struct nuinstance_s;
+struct nugobject_s;
+struct nugspline_s;
+struct NUDISPLAYSPECIAL;
+struct nudisplaylist_s;
+struct nuspecial_s_5a2d70;
+struct nugscn_s_5a2d70;
+
+struct nuhspecial_s_5a2d70 {
+    nugscn_s_5a2d70 *scene;
+    nuspecial_s_5a2d70 *special;
+    NUDISPLAYSPECIAL *display_special;
+};
+
+struct nuinstanim_s_5a2d70 {
+    numtx_s mtx;   // 0x00, matrix-first record
+    float tfactor; // 0x40, saved to 0x54 by SaveSceneObjectAnimTFactors
+    unsigned char pad0[0x4c - 0x44];
+    float ltime;           // 0x4c
+    unsigned char flags50; // 0x50, bit 0: playing
+    unsigned char pad1[0x54 - 0x51];
+    float saved_tfactor;    // 0x54
+    float prev_eval_time;   // 0x58 (EvalAnim2)
+    unsigned short anim_ix; // 0x5c, index into nugscn_s_5a2d70::instance_animation_data
+};
+
+// Legacy scene special, 0x50 bytes (saga NuSpecialLegacyLayout).
+struct nuspecial_s_5a2d70 {
+    unsigned char pad0[0x30];
+    nuvec_s pos; // 0x30
+    unsigned char pad1[0x40 - 0x3c];
+    nuinstance_s *instance; // 0x40
+    char *name;             // 0x44
+    unsigned int flags;     // 0x48, 0x200 = collision
+    void *app_data;         // 0x4c
+};
+
+struct nugscn_s_5a2d70 {
+    unsigned char pad0[0x18];
+    nugobject_s **objects;        // 0x18, indexed by nuinstance_s::object_index
+    int instance_count;           // 0x1c
+    nuinstance_s *instances;      // 0x20
+    int numspecial;               // 0x24
+    nuspecial_s_5a2d70 *specials; // 0x28
+    unsigned char pad2[0x30 - 0x2c];
+    int numsplines;       // 0x30
+    nugspline_s *splines; // 0x34
+    unsigned char pad3[0x4c - 0x38];
+    nuinstanim_s_5a2d70 *instance_animations; // 0x4c, 0x60 bytes each (EvalAnim2)
+    numtx_s *instance_animation_matrices;     // 0x50, parallel to 0x4c
+    void **instance_animation_data;           // 0x54
+    unsigned char pad4[0x110 - 0x58];
+    struct nudisplaylist_s *display_list; // 0x110, non-zero once specials became display specials
+};
+
+void NuMtxSetIdentity(numtx_s *m);
+
+numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s_5a2d70 *special);
+
+nuinstanim_s_5a2d70 *NuSpecialGetInstAnim(nuhspecial_s_5a2d70 *sp);
+
+void NuAnimData2CalcMatrix(void *animation, i32 unused, f32 frame, numtx_s *matrix);
+
+// from lb1 gameapi/utilities_unk.cpp
+// FUNCTION: LEGOINDY 0x005a2d70
+void EvalAnim(nuhspecial_s_5a2d70 *special, float frame, numtx_s *matrix, i32 include_instance_translation) {
+    if (special == NULL) {
+        return;
+    }
+    if (matrix == NULL) {
+        return;
+    }
+    nuinstanim_s_5a2d70 *instance_animation = NuSpecialGetInstAnim(special);
+    if (instance_animation != NULL) {
+        void *animation = special->scene->instance_animation_data[instance_animation->anim_ix];
+        if (animation != NULL) {
+            NuAnimData2CalcMatrix(animation, 0, frame, matrix);
+            if (include_instance_translation != 0) {
+                numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
+                if (instance_matrix != NULL) {
+                    matrix->m30 += instance_matrix->m30;
+                    matrix->m31 += instance_matrix->m31;
+                    matrix->m32 += instance_matrix->m32;
+                }
+            }
+            return;
+        }
+    } else if (include_instance_translation != 0) {
+        numtx_s *instance_matrix = NuSpecialGetInstanceMtx(special);
+        if (instance_matrix != NULL) {
+            *matrix = *instance_matrix;
+            return;
+        }
+    }
+    NuMtxSetIdentity(matrix);
+}
+
 // FUNCTION: LEGOINDY 0x005a2e20
 void EvalAnim2(nuhspecial_s *special, f32 frame) {
     NUINSTANIM *instance_animation;
@@ -1104,6 +1476,110 @@ void EvalAnim2(nuhspecial_s *special, f32 frame) {
     instance_animation->matrix.m31 += instance_matrix->m31;
     instance_animation->matrix.m32 += instance_matrix->m32;
     NuSpecialUpdate(special);
+}
+
+struct nuinstance_s;
+struct nugobject_s;
+struct nugspline_s;
+struct NUDISPLAYSPECIAL;
+struct nudisplaylist_s;
+struct nuspecial_s_5a2ee0;
+struct nugscn_s_5a2ee0;
+
+struct nuhspecial_s_5a2ee0 {
+    nugscn_s_5a2ee0 *scene;
+    nuspecial_s_5a2ee0 *special;
+    NUDISPLAYSPECIAL *display_special;
+};
+
+struct nuinstanim_s_5a2ee0 {
+    numtx_s mtx;   // 0x00, matrix-first record
+    float tfactor; // 0x40, saved to 0x54 by SaveSceneObjectAnimTFactors
+    unsigned char pad0[0x4c - 0x44];
+    float ltime;           // 0x4c
+    unsigned char flags50; // 0x50, bit 0: playing
+    unsigned char pad1[0x54 - 0x51];
+    float saved_tfactor;    // 0x54
+    float prev_eval_time;   // 0x58 (EvalAnim2)
+    unsigned short anim_ix; // 0x5c, index into nugscn_s_5a2ee0::instance_animation_data
+};
+
+// Legacy scene special, 0x50 bytes (saga NuSpecialLegacyLayout).
+struct nuspecial_s_5a2ee0 {
+    unsigned char pad0[0x30];
+    nuvec_s pos; // 0x30
+    unsigned char pad1[0x40 - 0x3c];
+    nuinstance_s *instance; // 0x40
+    char *name;             // 0x44
+    unsigned int flags;     // 0x48, 0x200 = collision
+    void *app_data;         // 0x4c
+};
+
+struct nugscn_s_5a2ee0 {
+    unsigned char pad0[0x18];
+    nugobject_s **objects;        // 0x18, indexed by nuinstance_s::object_index
+    int instance_count;           // 0x1c
+    nuinstance_s *instances;      // 0x20
+    int numspecial;               // 0x24
+    nuspecial_s_5a2ee0 *specials; // 0x28
+    unsigned char pad2[0x30 - 0x2c];
+    int numsplines;       // 0x30
+    nugspline_s *splines; // 0x34
+    unsigned char pad3[0x4c - 0x38];
+    nuinstanim_s_5a2ee0 *instance_animations; // 0x4c, 0x60 bytes each (EvalAnim2)
+    numtx_s *instance_animation_matrices;     // 0x50, parallel to 0x4c
+    void **instance_animation_data;           // 0x54
+    unsigned char pad4[0x110 - 0x58];
+    struct nudisplaylist_s *display_list; // 0x110, non-zero once specials became display specials
+};
+
+void NuMtxSetIdentity(numtx_s *m);
+
+numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s_5a2ee0 *special);
+
+nuinstanim_s_5a2ee0 *NuSpecialGetInstAnim(nuhspecial_s_5a2ee0 *sp);
+
+void NuAnimData2CalcMatrix(void *animation, i32 unused, f32 frame, numtx_s *matrix);
+
+int NuSpecialExistsFn(nuhspecial_s_5a2ee0 *sp);
+
+// from lb1 gameapi/utilities_unk.cpp
+// FUNCTION: LEGOINDY 0x005a2ee0
+void SetAnimFrame(nuhspecial_s_5a2ee0 *special, f32 frame) {
+    numtx_s matrix;
+    nuinstanim_s_5a2ee0 *instance_animation;
+    f32 **animation;
+    numtx_s *instance_matrix;
+    f32 end_frame;
+    if (NuSpecialExistsFn(special) == 0) {
+        return;
+    }
+    NuMtxSetIdentity(&matrix);
+    instance_animation = NuSpecialGetInstAnim(special);
+    if (instance_animation == NULL) {
+        return;
+    }
+    if (special->scene->instance_animation_data[instance_animation->anim_ix] == NULL) {
+        return;
+    }
+    animation = (f32 **)&special->scene->instance_animation_data[instance_animation->anim_ix];
+
+    end_frame = **animation;
+    if ((f64)frame == 1000000000.0) {
+        frame = end_frame;
+    }
+    if (!(frame >= 1.0f && frame <= end_frame)) {
+        return;
+    }
+    if (*animation != NULL) {
+        NuAnimData2CalcMatrix(*animation, 0, frame, &matrix);
+    }
+    instance_animation->mtx = matrix;
+    instance_matrix = NuSpecialGetInstanceMtx(special);
+    instance_animation->mtx.m30 = instance_matrix->m30;
+    instance_animation->mtx.m31 = instance_matrix->m31;
+    instance_animation->mtx.m32 = instance_matrix->m32;
+    instance_animation->ltime = frame;
 }
 
 // FUNCTION: LEGOINDY 0x005a2fd0
@@ -1234,6 +1710,37 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y, f32 
     return 0;
 }
 
+// FUNCTION: LEGOINDY 0x005a35e0
+i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *matrix, float alpha) {
+    if (alpha <= 0.0f) {
+        return 0;
+    }
+    numtx_s aligned;
+    if ((u32)matrix & 0xf) {
+        aligned = *matrix;
+        matrix = &aligned;
+    }
+    if (special != NULL && NuSpecialExistsFn(special) != 0) {
+        NuMtxMulVU0(matrix, matrix, NuCameraGetMtx());
+        NuSpecialDrawAtAlpha(special, matrix, alpha);
+    }
+    return 0;
+}
+
+// FUNCTION: LEGOINDY 0x005a3650
+i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix) {
+    numtx_s aligned;
+    if ((u32)matrix & 0xf) {
+        aligned = *matrix;
+        matrix = &aligned;
+    }
+    if (special == NULL || NuSpecialExistsFn(special) == 0) {
+        return 0;
+    }
+    NuMtxMulVU0(matrix, matrix, NuCameraGetMtx());
+    return NuSpecialDrawAt(special, matrix);
+}
+
 // FUNCTION: LEGOINDY 0x005a3b80
 void CreateUsefulMaterials(void) {
     SolidMtl = NuMtlCreate(1);
@@ -1276,6 +1783,121 @@ void IncreaseScore(u32 *total, u64 amount, i32 apply_multiplier) {
     *total = (u32)score;
 }
 
+struct TERRSURFACE_s {
+    f32 f0;
+    u32 flags; // 0x04
+    u32 pad8[5];
+};
+
+extern TERRSURFACE_s TerSurface[32];
+
+extern "C" i32 ShadowInfo(void);
+
+extern "C" f32 NewShadowEx(nuvec_s *position, f32 unk, f32 height_above, f32 height_below, i32 terrain_mask);
+
+extern f32 g_unklb1x009ca98c;
+
+extern "C" void NewTerrPlatformsOff(void);
+
+struct nuinstanim_s;
+struct nuinstance_s;
+struct nugobject_s;
+struct nugspline_s;
+struct NUDISPLAYSPECIAL;
+struct nudisplaylist_s;
+struct nuspecial_s;
+struct nugscn_s;
+
+struct nuhspecial_s_5a3cf0 {
+    nugscn_s *scene;
+    nuspecial_s *special;
+    NUDISPLAYSPECIAL *display_special;
+};
+
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s_5a3cf0 *dest, char *name, i32 flags);
+
+// Legacy scene special, 0x50 bytes (saga NuSpecialLegacyLayout).
+struct nuspecial_s {
+    unsigned char pad0[0x30];
+    nuvec_s pos; // 0x30
+    unsigned char pad1[0x40 - 0x3c];
+    nuinstance_s *instance; // 0x40
+    char *name;             // 0x44
+    unsigned int flags;     // 0x48, 0x200 = collision
+    void *app_data;         // 0x4c
+};
+
+struct nugscn_s {
+    unsigned char pad0[0x18];
+    nugobject_s **objects;   // 0x18, indexed by nuinstance_s::object_index
+    int instance_count;      // 0x1c
+    nuinstance_s *instances; // 0x20
+    int numspecial;          // 0x24
+    nuspecial_s *specials;   // 0x28
+    unsigned char pad2[0x30 - 0x2c];
+    int numsplines;       // 0x30
+    nugspline_s *splines; // 0x34
+    unsigned char pad3[0x4c - 0x38];
+    nuinstanim_s *instance_animations;    // 0x4c, 0x60 bytes each (EvalAnim2)
+    numtx_s *instance_animation_matrices; // 0x50, parallel to 0x4c
+    void **instance_animation_data;       // 0x54
+    unsigned char pad4[0x110 - 0x58];
+    struct nudisplaylist_s *display_list; // 0x110, non-zero once specials became display specials
+};
+
+typedef struct FLOORTARGETOBJ_s {
+    nuhspecial_s_5a3cf0 special; // 0x00
+    f32 period;                  // 0x0c
+    u16 angle;                   // 0x10
+    u16 pad12;
+} FLOORTARGETOBJ;
+
+typedef struct FLOORTARGET_s {
+    FLOORTARGETOBJ obj[2]; // 0x00
+    f32 cycle;             // 0x28
+    f32 timer;             // 0x2c
+} FLOORTARGET;
+
+extern FLOORTARGET FloorTarget;
+
+extern nugscn_s *things_scene;
+
+// from lb1 gameapi/utilities_unk.cpp
+// FUNCTION: LEGOINDY 0x005a3cf0
+void FloorTarget_Init(char *name, f32 period, char *name2, f32 period2, f32 cycle) {
+    if (name != NULL) {
+        NuSpecialFind(things_scene, &FloorTarget.obj[0].special, name, 1);
+        FloorTarget.obj[0].period = period;
+        FloorTarget.obj[0].angle = qrand();
+    } else {
+        memset(&FloorTarget.obj[0], 0, sizeof(FLOORTARGETOBJ));
+    }
+    if (name2 != NULL) {
+        NuSpecialFind(things_scene, &FloorTarget.obj[1].special, name2, 1);
+        FloorTarget.obj[1].period = period2;
+        FloorTarget.obj[1].angle = qrand();
+    } else {
+        memset(&FloorTarget.obj[1], 0, sizeof(FLOORTARGETOBJ));
+    }
+    if (cycle > 0.0f) {
+        FloorTarget.cycle = cycle;
+    }
+    FloorTarget.timer = 0.0f;
+}
+
+// FUNCTION: LEGOINDY 0x005a4020
+f32 FindReflectionNoPlatforms(nuvec_s *position) {
+    NewTerrPlatformsOff();
+    f32 height = NewShadowEx(position, 0.0f, g_unklb1x009ca98c, g_unklb1x009ca98c, -1);
+    if (height != 2000000.0f) {
+        u32 surface = ShadowInfo();
+        if (surface <= 31 && (TerSurface[surface].flags & 2) != 0) {
+            return height;
+        }
+    }
+    return 2000000.0f;
+}
+
 // FUNCTION: LEGOINDY 0x005a4090
 void InitSplinePosition(SPLINEPOS *position, NUGSPLINE *spline, f32 distance, i32 looping) {
     NUVEC offset;
@@ -1302,7 +1924,7 @@ void InitSplinePosition(SPLINEPOS *position, NUGSPLINE *spline, f32 distance, i3
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
+// FUNCTION: LEGOINDY 0x005a4150
 static __inline f32 UtilitiesFabs(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffff;
     return *(f32 *)&bits;

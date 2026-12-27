@@ -1,0 +1,515 @@
+// gameapi/unk_005eb0c0.cpp: ported from lb1 (tools/mapping/port.py).
+
+#include "lb1/gameapi/area_unk.h"
+#include "lb1/gameapi/gameapi_types.h"
+#include <stdio.h>
+
+typedef struct nugscn_s NUGSCN;
+
+#include "lb1/legogame/leveldata_unk.h"
+
+struct PART_s {
+    u32 pad0[0x100 / 4];
+    f32 f100; // 0x100
+    u8 pad104[0x21a - 0x104];
+    u8 b21a; // 0x21a
+    u8 pad21b[0x22c - 0x21b];
+    f32 f22c;
+};
+struct nupad_s;
+
+struct AreaCharInfoView {
+    u8 pad000[0x13c];
+    u32 flags13c; // 0x13c
+    u8 pad140[0x236 - 0x140];
+    i8 b236; // 0x236
+};
+
+struct AreaCharDataView {
+    u8 pad00[4];
+    u32 model_flags; // 0x04
+    u8 pad08[0x24 - 8];
+    AreaCharInfoView *p24; // 0x24
+};
+
+struct AreaPadView {
+    nupad_s *pad0;
+};
+
+struct AreaDeflectView {
+    u8 pad00[0x14];
+    u8 b14; // 0x14
+};
+
+struct GameObject_s { // size 0x1648
+    u8 pad000[0x54];
+    AreaCharDataView *p54; // 0x54
+    u8 pad058[0x80 - 0x58];
+    nuvec_s v80; // 0x80
+    u8 pad08c[0x178 - 0x8c];
+    nuvec_s collision_min; // 0x178
+    nuvec_s collision_max; // 0x184
+    u8 pad190[0x1dc - 0x190];
+    f32 radius; // 0x1dc
+    f32 height; // 0x1e0
+    u8 pad1e4[4];
+    unsigned __int64 collide_mask; // 0x1e8
+    u8 pad1f0[8];
+    u32 flags1f8; // 0x1f8
+
+    union {
+        u32 flags1fc; // 0x1fc
+        u8 b1fc;
+    };
+
+    f32 f200; // 0x200
+    u8 pad204[4];
+    f32 f208; // 0x208
+    u8 pad20c[0x24c - 0x20c];
+    char b24c; // 0x24c
+    u8 pad24d[0x257 - 0x24d];
+    u8 b257; // 0x257
+    u8 pad258[0x9db - 0x258];
+    i8 b9db; // 0x9db
+    u8 pad9dc[0x112c - 0x9dc];
+    AreaPadView *p112c; // 0x112c
+    u8 pad1130[0x1144 - 0x1130];
+    AreaDeflectView *p1144; // 0x1144
+    u8 pad1148[0x11cc - 0x1148];
+    f32 f11cc; // 0x11cc
+    u8 plb1x_ad1_1d0[0x1321 - 0x11d0];
+    u8 shield_hitpoints; // 0x1321
+    u8 pad1322[0x140c - 0x1322];
+    u32 flags140c; // 0x140c
+    u32 flags1410; // 0x1410
+    u8 pad1414[0x142c - 0x1414];
+    u32 invulnerable_except; // 0x142c
+    u8 pad1430[0x1534 - 0x1430];
+    f32 f1534; // 0x1534
+    u8 pad1538[0x154c - 0x1538];
+    f32 flicker_time; // 0x154c
+    u8 pad1550[0x15c7 - 0x1550];
+    i8 current_hp; // 0x15c7
+    u8 pad15c8[0x1648 - 0x15c8];
+};
+
+struct EXPLOSION {
+    union {
+        struct {
+            i32 field_0x00;
+            i32 field_0x04;
+        };
+
+        unsigned __int64 hit_mask; // collide_mask bits already hit
+    };
+
+    GameObject_s *object;
+    nuvec_s position;
+    f32 field_0x18;
+    f32 field_0x1c;
+    f32 field_0x20;
+    i32 field_0x24;
+    i32 field_0x28;
+    u16 field_0x2c;
+    u16 field_0x2e;
+    u16 field_0x30;
+    u8 field_0x32;
+    u8 field_0x33;
+    u8 field_0x34;
+    u8 pad35[3];
+};
+
+#include <string.h>
+
+struct WORLDINFO_s {
+    u8 pad0[0x80];
+    char config_file[0x84]; // 0x80
+    variptr_u giz_buffer;   // 0x104
+    variptr_u giz_end;      // 0x108
+    u8 pad10c[0x12c - 0x10c];
+    LEVELDATA *current_level; // 0x12c
+    u8 pad130[0x13c - 0x130];
+    void *part_debris_sys; // 0x13c
+    void *current_gscn;    // 0x140
+    u8 pad144[0x2adc - 0x144];
+    i32 page_pp;   // 0x2adc
+    i32 page_part; // 0x2ae0
+};
+
+struct Unklb1x_5f6_eb0Player {
+    void *pad;
+};
+
+struct Unklb1x_5f6_eb0Inner {
+    char pad0[0x112c];
+    Unklb1x_5f6_eb0Player *player;
+};
+
+struct Unklb1x_5f6_eb0Obj {
+    char pad0[8];
+    Unklb1x_5f6_eb0Inner *inner;
+    char pad0c[0x24 - 0xc];
+    u32 flags;
+};
+
+typedef struct bolt_s BOLT;
+
+struct ExplOwner5db710 {
+    char pad0[0x1fc];
+    u32 flags_1fc;
+};
+
+struct Unklb1x005f7b30View {
+    char pad0[0x2ae0];
+    i32 page;
+};
+
+struct Part8380 {
+    char pad0[0x30];
+    nuvec_s position; // 0x30
+    char pad3c[0x80 - 0x3c];
+    nuvec_s velocity; // 0x80
+    char pad8c[0xd4 - 0x8c];
+    void *owner; // 0xd4
+    char padd8[0x10c - 0xd8];
+    u32 flags10c; // 0x10c
+    char pad110[0x148 - 0x110];
+    u8 flags148;
+    char pad149[7];
+    char special150[0x250 - 0x150];
+};
+
+struct BoltTypeTargetView {
+    u8 pad0[0x58];
+    u64 flags58; // 0x58
+    u8 pad60[4];
+    f32 near_dist;  // 0x64
+    f32 mid_dist;   // 0x68
+    u16 near_angle; // 0x6c
+    u16 mid_angle;  // 0x6e
+    u16 far_angle;  // 0x70
+};
+
+struct TargeterView {
+    u8 pad0[0x1150];
+    Part8380 *collision_target; // 0x1150
+};
+
+struct KpMtx {
+    f32 m[16];
+};
+
+struct KpPartParams {
+    KpMtx *matrix;            // 0x00
+    u32 pad04;                // 0x04
+    nuvec_s *velocity;        // 0x08
+    u32 pad0c[2];             // 0x0c
+    f32 f14;                  // 0x14
+    f32 f18;                  // 0x18
+    f32 gravity;              // 0x1c
+    u32 pad20;                // 0x20
+    void *special;            // 0x24
+    u32 pad28;                // 0x28
+    u32 flags;                // 0x2c
+    u32 pad30[3];             // 0x30
+    void (*impact)(PART_s *); // 0x3c
+    u32 pad40[4];             // 0x40
+    void (*stop)(PART_s *);   // 0x50
+    u32 pad54;                // 0x54
+    i32 (*draw)(PART_s *);    // 0x58
+    u32 pad5c[(0x9c - 0x5c) / 4];
+    f32 time_step;  // 0x9c
+    u32 pada0;      // 0xa0
+    void *lighting; // 0xa4
+    u32 pada8[(0xd4 - 0xa8) / 4];
+    u8 bd4; // 0xd4
+    u8 padd5;
+    u16 padd6;
+};
+
+struct KpGameChar {
+    void *make_layer_list; // 0x00
+    u32 pad04[(0xbc - 4) / 4];
+    f32 fbc; // 0xbc
+    u32 pad0c0[(0x144 - 0xc0) / 4];
+    u32 flags144; // 0x144
+    u32 pad148;
+    u32 flags14c; // 0x14c
+    u32 pad150[(0x164 - 0x150) / 4];
+    i32 layer_mask_dead; // 0x164
+};
+
+struct KpCharData {
+    u32 pad0;
+    u32 model_flags; // 0x04
+    u32 pad08[(0x24 - 8) / 4];
+    KpGameChar *gc; // 0x24
+};
+
+struct KpRenderPart {
+    u32 pad0;
+    void **specials; // 0x04
+    u32 pad8[3];
+};
+
+struct KpHierarchy {
+    u32 pad0[0x168 / 4];
+    i32 joint_count; // 0x168
+    u32 pad16c[(0x194 - 0x16c) / 4];
+    KpRenderPart *render_parts; // 0x194
+};
+
+struct KpModel {
+    u32 pad0;
+    KpHierarchy *hier; // 0x04
+};
+
+struct KpObj {
+    u32 pad0[2];
+    u32 packet[(0x50 - 8) / 4]; // 0x08
+    KpModel *model;             // 0x50
+    KpCharData *cd;             // 0x54
+    u32 pad58[(0x68 - 0x58) / 4];
+    f32 vx, vy, vz; // 0x68
+    u32 pad74[(0xb8 - 0x74) / 4];
+    KpMtx world; // 0xb8
+    u32 pad0f8[(0x530 - 0xf8) / 4];
+    u32 light_data[1]; // 0x530
+    u32 pad534[(0x9d8 - 0x534) / 4];
+    u16 pad9d8;
+    u8 pad9da;
+    i8 b9db; // 0x9db
+    u32 pad9dc[(0x128c - 0x9dc) / 4];
+    f32 rvx, rvy, rvz; // 0x128c
+    u32 pad1298[(0x1584 - 0x1298) / 4];
+    u32 layers1584; // 0x1584
+};
+
+extern "C" {}
+
+typedef struct AREAFIXUP {
+    char *name;
+    AREADATA **area;
+} AREAFIXUP;
+
+struct AreaExtraModel {
+    i16 *model_list; // 0x0
+    i32 type;        // 0x4
+    i16 *extra_id;   // 0x8
+};
+
+struct AreaGCDataView {
+    char pad0[0x22b];
+    i8 movement_type; // 0x22b
+    char pad22c[0x240 - 0x22c];
+};
+
+typedef struct AreaModelEntry {
+    i16 id;
+    u8 flag;
+    u8 attr;
+} AreaModelEntry;
+
+typedef struct SUPERCOUNTER {
+    u8 data[0x51c];
+} SUPERCOUNTER;
+
+struct AreaConfigView {
+    char dir[0x40];           // 0x00
+    char file[0x20];          // 0x40
+    i16 levels[0xe];          // 0x60
+    u32 flags;                // 0x7c
+    f32 object_scale;         // 0x80
+    u8 index;                 // 0x84
+    u8 level_count;           // 0x85
+    u8 pad86;                 // 0x86
+    u8 super_counter_count;   // 0x87
+    void *super_counters;     // 0x88
+    u16 challenge_trial_time; // 0x8c
+    u8 pad8e[2];
+    i16 area_music; // 0x90
+    u8 pad92[0x98 - 0x92];
+    i32 story_coins;    // 0x98
+    i32 freeplay_coins; // 0x9c
+    u8 pada0[3];
+    u8 alternative_count; // 0xa3
+    void *alternatives;   // 0xa4
+    u8 pada8[0xb8 - 0xa8];
+    f32 icon_scale; // 0xb8
+};
+
+#define AreaList ((AreaConfigView *)ADataList)
+
+struct AreaLevelLoad {
+    i16 level;  // 0x0
+    i16 first;  // 0x2
+    i16 second; // 0x4
+    u8 story : 1;
+    u8 freeplay : 1;
+};
+
+struct AreaAlternative {
+    i16 character;
+    i16 alternative;
+};
+
+struct AreaMissionData {
+    i16 find_character;
+};
+
+struct AreaMissionSys {
+    u32 pad0;
+    AreaMissionData *mission; // 0x4
+    u8 pad8[0x1f - 8];
+    u8 party_count; // 0x1f
+    i16 party[1];   // 0x20
+};
+
+struct GIZAIMESSAGE_s {
+    u8 pad0[0x2c];
+    i8 output_values[8]; // 0x2c
+    i8 output_count;     // 0x34
+    u8 pad35;
+    u16 flags; // 0x36
+};
+
+struct AreaBuildUpSave {
+    u8 true_hero_complete[2]; // 0x0
+    u8 pad2[0xc - 2];
+};
+
+// TCS layout, from saga-pc legoapi/characters/core/characters.h
+typedef struct apicharactermodellist_s { // size 0x4
+    i16 model_id;                        // 0x0
+    i16 count;                           // 0x2
+} APICHARACTERMODELLIST;
+// GLOBAL: LEGOINDY 0x00acc7bc
+extern struct apicharactermodellist_s *CurrentStoryCList;
+// GLOBAL: LEGOINDY 0x00acc7b8
+extern struct apicharactermodellist_s *CurrentCList;
+
+// from saga-pc legoapi/areas.cpp
+// FUNCTION: LEGOINDY 0x005eb0c0
+extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
+    i32 index;
+    if (CurrentCList != NULL) {
+        for (index = 0; CurrentStoryCList[index].model_id != -1; ++index) {
+            if (index >= 64) {
+                break;
+            }
+            if (CurrentStoryCList[index].model_id == character_id) {
+                return (i8)index;
+            }
+        }
+    }
+    return -1;
+}
+
+// GLOBAL: LEGOINDY 0x00acc7c0
+extern i16 *g_AreaIdList_acc7c0;
+// GLOBAL: LEGOINDY 0x00acc7c4
+extern i32 g_AreaIdCount_acc7c4;
+
+// FUNCTION: LEGOINDY 0x005eb190
+i32 Area_FindIdInList(i32 id) {
+    if (g_AreaIdList_acc7c0 == NULL) {
+        return -1;
+    }
+    for (i32 i = 0; i < g_AreaIdCount_acc7c4; i++) {
+        if (g_AreaIdList_acc7c0[i] == id) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+struct AreaViewlb1x_5fc_bd0 {
+    char pad0[0x7a];
+    u8 req7a;
+    char pad7b[0xbc - 0x7b];
+};
+
+struct AreaSaveViewlb1x_5fc_bd0 {
+    char pad0[2];
+    u8 f2;
+    char pad3[9];
+};
+
+struct AreaPosViewlb1x_5fc_4d0 {
+    char pad0[8];
+    i16 s8;
+    i16 sa;
+    i16 sc;
+    i16 se;
+    i16 s10;
+    i16 s12;
+    char pad14[0xdc - 0x14];
+    i32 fdc;
+};
+
+struct AreaEntViewlb1x_5fc_4d0 {
+    char pad0[0x60];
+    i16 s60[1];
+    char pad62[0x85 - 0x62];
+    u8 b85;
+    char pad86[0xbc - 0x86];
+};
+
+struct AreaWorldInnerlb1x_5fc_4d0 {
+    char pad0[0xab];
+    i8 bab;
+};
+
+struct AreaWorld5fc4d0 {
+    char pad0[0x120];
+    i32 f120;
+    char pad124[8];
+    AreaWorldInnerlb1x_5fc_4d0 *p12c;
+};
+
+struct AreaMenuViewlb1x_5fc_600 {
+    char pad0[8];
+    i16 s8;
+    i16 sa;
+    u16 sc;
+    u16 se;
+    char pad10[0x34 - 0x10];
+    i32 f34;
+    i32 f38;
+    char pad3c[0x64 - 0x3c];
+    i32 f64;
+    i32 f68;
+};
+
+struct MENU_s {
+    char pad0[8];
+    i16 selected_column; // 0x08
+    i16 selected_row;    // 0x0a
+    i16 first_column;    // 0x0c
+    i16 first_row;       // 0x0e
+    i16 last_column;     // 0x10
+    char pad12[0x90 - 0x12];
+    f32 f90;
+    f32 x; // 0x94
+    f32 y; // 0x98
+    f32 f9c;
+    f32 col_step; // 0xa0
+    f32 row_step; // 0xa4
+};
+
+struct AreaDrawlb1x_5fc_730 {
+    char pad0[0x40];
+    char file[0x20]; // 0x40
+    i16 levels[0xe]; // 0x60
+    u32 flags;       // 0x7c
+    char pad80[4];
+    u8 index;       // 0x84
+    u8 level_count; // 0x85
+    char pad86[9];
+    i8 area_no; // 0x8f
+};
+
+struct AreaMarklb1x_5fc_730 {
+    u8 b0, b1, b2, b3;
+    u32 pad4[2];
+};

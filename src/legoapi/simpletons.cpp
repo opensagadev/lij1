@@ -1,0 +1,660 @@
+// legoapi/simpletons.cpp: ported from saga-pc (tools/mapping/port.py).
+#include <new>
+#include "legoapi/characters/core/players.h"
+#include "legoapi/characters/motion.h"
+#include "legoapi/core/input/qrand.h"
+#include "legoapi/items/collect/bolts.h"
+#include "legoapi/misc/gamemain.h"
+#include "legoapi/misc/utilities.h"
+#include "legoapi/render/fx.h"
+#include "legoapi/world/levels/episodeV.h"
+#include "legoapi/world/levels/levels.h"
+#include "legoapi/world/world.h"
+#include "legogame/game.h"
+#include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/nu3d/nuhspecial.h"
+#include "nu2api/nu3d/nuspline.h"
+#include "nu2api/numath/numath_includes.h"
+#include "nu2api/numath/numtx.h"
+#include "nu2api/numath/nutrig.h"
+#include "nu2api/numath/nuvec.h"
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" { // GLOBAL: LEGOINDY 0x00ad2a40
+    i32 droid_hack = 0;
+    nuhspecial_s *hothtroopers = 0;
+    static i32 trooperteamcount = 0;
+    static f32 teamswitchtimer = 0.0f;
+    // Both PC indices are masked to two bits.
+    static i32 TrooperStepFrames[4] = {1, 2, 1, 0};
+    // GLOBAL: LEGOINDY 0x00939c64
+    static f32 trooperspeedtab[4] = {0.3f, 0.4f, 0.5f, 0.6f};
+    i32 TrooperGameDebris[4] = {-1, -1, -1, -1};
+    f32 MiniTrooperTurnRate = 3.0f;
+    f32 MiniTrooperHopHeight = 0.04f;
+    i32 MiniTrooperGroundRefreshMask = 15;
+
+    /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
+    // Not paired with a LIJ1 address: the functions here need it.
+    static f32 SimpletonsFabs(f32 f) {
+        f32 rv;
+
+        *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
+        return rv;
+    }
+
+    // Not paired with a LIJ1 address: the functions here need it.
+    static void SimpletonsVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
+        destination->x = source->x;
+        destination->y = source->y;
+        destination->z = source->z;
+        destination->w = source->w;
+    }
+
+    // Not paired with a LIJ1 address: the functions here need it.
+    static void MiniTrooperPitchMatrix(NUMTX *matrix, i32 angle) {
+        const f32 cosine = NU_COS_LUT(angle);
+        const f32 sine = NU_SIN_LUT(angle);
+        SimpletonsVuVecCopy(&matrix->rows[0], &ANI3_EVAL_IDENTITY_MATRIX.rows[0]);
+        matrix->m10 = 0.0f;
+        matrix->m11 = cosine;
+        matrix->m12 = sine;
+        matrix->m13 = 0.0f;
+        matrix->m20 = 0.0f;
+        matrix->m21 = -sine;
+        matrix->m22 = cosine;
+        matrix->m23 = 0.0f;
+        SimpletonsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
+    }
+
+    // Not paired with a LIJ1 address: the functions here need it.
+    static void MiniTrooperYawMatrix(NUMTX *matrix, i32 angle) {
+        const f32 cosine = NU_COS_LUT(angle);
+        const f32 sine = NU_SIN_LUT(angle);
+        matrix->m00 = cosine;
+        matrix->m01 = 0.0f;
+        matrix->m02 = -sine;
+        matrix->m03 = 0.0f;
+        SimpletonsVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
+        matrix->m20 = sine;
+        matrix->m21 = 0.0f;
+        matrix->m22 = cosine;
+        matrix->m23 = 0.0f;
+        SimpletonsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
+    }
+
+    // Not paired with a LIJ1 address: the functions here need it.
+    static void MiniTrooperRotateYaw(NUMTX *matrix, i32 angle) {
+        f32 cosine = NU_COS_LUT(angle);
+        f32 sine = NU_SIN_LUT(angle);
+        f32 x0 = matrix->m00;
+        f32 x1 = matrix->m10;
+        f32 x2 = matrix->m20;
+        f32 x3 = matrix->m30;
+        matrix->m00 = x0 * cosine + sine * matrix->m02;
+        matrix->m02 = cosine * matrix->m02 - x0 * sine;
+        matrix->m10 = x1 * cosine + sine * matrix->m12;
+        matrix->m12 = cosine * matrix->m12 - x1 * sine;
+        matrix->m20 = x2 * cosine + sine * matrix->m22;
+        matrix->m22 = cosine * matrix->m22 - x2 * sine;
+        matrix->m30 = x3 * cosine + sine * matrix->m32;
+        matrix->m32 = cosine * matrix->m32 - x3 * sine;
+    }
+
+    // Not paired with a LIJ1 address: the functions here need it.
+    static minitrooperteam_s *MiniTrooperFindTargetTeam(WORLDINFO *world, minitrooperteam_s *team, i32 team_index, f32 *distance) {
+        f32 nearest = 1.0e9f;
+        minitrooperteam_s *result = NULL;
+        *distance = 0.0f;
+        i32 count = trooperteamcount;
+        for (i32 i = 0; i < count; ++i) {
+            if (i != team_index) {
+                minitrooperteam_s *candidate = &world->mini_trooper_teams[i];
+                if ((candidate->state_flags & 1) != 0 && (team->team_side != 0 || candidate->team_side != 0) &&
+                    (team->team_side != 1 || candidate->team_side == 0)) {
+                    NUVEC delta;
+                    delta.x = candidate->position.x - team->position.x;
+                    delta.z = candidate->position.z - team->position.z;
+                    f32 squared = delta.z * delta.z + delta.x * delta.x;
+                    if (squared < nearest) {
+                        nearest = squared;
+                        result = candidate;
+                        team->target_index = i;
+                    }
+                }
+            }
+        }
+        *distance = nearest;
+        return result;
+    }
+
+    // FUNCTION: LEGOINDY 0x00634250
+    static void GenerateTrooperTeamShape(minitrooperteam_s *team, i32 initialize_rotation) {
+        NUVEC width;
+        NUVEC depth;
+        NUVEC position;
+        minisnowtrooper_s *trooper;
+        const i32 row_count = team->trooper_count >> 2;
+
+        switch (team->formation_shape) {
+            case 0: {
+                width.x = team->formation_width;
+                width.z = 0.0f;
+                NuVecRotateY(&width, &width, team->facing_angle);
+                depth.x = 0.0f;
+                depth.z = team->formation_depth;
+                NuVecRotateY(&depth, &depth, team->facing_angle);
+
+                trooper = team->troopers;
+                for (i32 i = 0; i < team->trooper_count; ++i, ++trooper) {
+                    trooper->formation_x = width.x * (static_cast<f32>(qrand()) * (2.0f / 65535.0f) - 1.0f) +
+                                           depth.x * (static_cast<f32>(qrand()) * (2.0f / 65535.0f) - 1.0f);
+                    trooper->formation_z = width.z * (static_cast<f32>(qrand()) * (2.0f / 65535.0f) - 1.0f) +
+                                           depth.z * (static_cast<f32>(qrand()) * (2.0f / 65535.0f) - 1.0f);
+                }
+                break;
+            }
+            case 4: {
+                const u16 angle = static_cast<u16>(team->facing_angle + 0x8000);
+                NUVEC formation;
+                NUVEC rotated;
+                formation.y = 0.0f;
+                trooper = team->troopers;
+                for (i32 i = 0; i < team->trooper_count; ++i, ++trooper) {
+                    formation.x = trooper->formation_x;
+                    formation.z = trooper->formation_z;
+                    NuVecRotateY(&rotated, &formation, angle);
+                    trooper->formation_x = formation.x;
+                    trooper->formation_z = formation.z;
+                }
+                break;
+            }
+            default:
+                trooper = team->troopers;
+                for (i32 i = 0; i < team->trooper_count; ++i, ++trooper) {
+                    width.x = 0.0f;
+                    width.z = static_cast<f32>(qrand()) * (1.0f / 65535.0f) * team->formation_width;
+                    NuVecRotateY(&width, &width, qrand());
+                    trooper->formation_x = width.x;
+                    trooper->formation_z = width.z;
+                }
+                break;
+            case 1: {
+                const f32 rows = static_cast<f32>(row_count);
+                width.x = team->formation_width / rows;
+                width.z = 0.0f;
+                depth.x = 0.0f;
+                depth.z = team->formation_depth * 0.25f;
+                position.x = -(rows * 0.5f * width.x);
+                position.z = -(depth.z + depth.z);
+                NuVecRotateY(&width, &width, team->facing_angle + 0x8000);
+                NuVecRotateY(&depth, &depth, team->facing_angle + 0x8000);
+                NuVecRotateY(&position, &position, team->facing_angle + 0x8000);
+
+                trooper = team->troopers;
+                for (i32 column = 0; column < 4; ++column) {
+                    if (droid_hack != 0 && column != 0 && column % 2 == 0) {
+                        position.x += depth.x;
+                        position.z += depth.z;
+                    }
+
+                    NUVEC row_position = position;
+                    for (i32 row = 0; row < row_count; ++row, ++trooper) {
+                        trooper->formation_x = row_position.x;
+                        trooper->formation_z = row_position.z;
+                        row_position.x += width.x;
+                        row_position.z += width.z;
+                        if (initialize_rotation != 0) {
+                            trooper->rotation = team->facing_angle;
+                            trooper->target_rotation = team->facing_angle;
+                        } else {
+                            trooper->target_rotation = team->facing_angle;
+                        }
+                    }
+
+                    position.x += depth.x;
+                    position.z += depth.z;
+                }
+                break;
+            }
+        }
+    }
+
+    // FUNCTION: LEGOINDY 0x00634fd0
+    static i32 MiniTrooperCheckFormation(minitrooperteam_s *team, minisnowtrooper_s *trooper) {
+        NUVEC delta;
+        delta.x = trooper->shot_position.x - (team->origin_x + team->troopers[trooper->formation_index].formation_x);
+        delta.z = trooper->shot_position.z - (team->origin_z + team->troopers[trooper->formation_index].formation_z);
+        if ((f64)(delta.x * delta.x + delta.z * delta.z) <= (f64)(0.2f * 0.2f)) {
+            trooper->stopped = 1;
+            return 1;
+        }
+        return 0;
+    }
+
+    // FUNCTION: LEGOINDY 0x00635030
+    static void MiniTrooperMove(minisnowtrooper_s *trooper) {
+        if (trooper->stopped == 0) {
+            NUVEC movement = v001;
+            movement.z = trooperspeedtab[trooper->slot] * (movement.z * FRAMETIME);
+            NuVecRotateY(&movement, &movement, trooper->rotation);
+            trooper->shot_position.x += movement.x;
+            trooper->shot_position.z += movement.z;
+        }
+    }
+
+    // FUNCTION: LEGOINDY 0x006350a0
+    static void MiniTrooperStep(minisnowtrooper_s *trooper) {
+        f32 step_time = 1.0f / (f32)(i32)trooper->speed_divisor;
+        if (trooper->timer >= step_time) {
+            trooper->step_frame = trooper->step_frame + 1;
+            if (trooper->step_frame > 3) {
+                trooper->step_frame = 0;
+            }
+            trooper->timer = 0.0f;
+        }
+        trooper->timer += FRAMETIME;
+    }
+
+    // Not paired with a LIJ1 address: the functions here need it.
+    static void MiniTrooperDebris(WORLDINFO *world, minitrooperteam_s *team, i32 trooper_index) {
+        if (team->state_flags & 1) {
+            NUVEC position = {team->troopers[trooper_index].shot_position.x, team->height, team->troopers[trooper_index].shot_position.z};
+            i32 effect_index = TrooperGameDebris[0];
+            if (effect_index >= 0 && effect_index < world->game_debris_sys->capacity &&
+                world->game_debris_sys->entries[effect_index].effect != -1) {
+                AddVariableShotDebrisEffect(world->game_debris_sys->entries[effect_index].effect, &position, 80, 0, 0);
+            }
+            AddGameDebris(world->game_debris_sys, TrooperGameDebris[1], &position);
+            AddGameDebris(world->game_debris_sys, TrooperGameDebris[2], &position);
+            AddGameDebris(world->game_debris_sys, TrooperGameDebris[3], &position);
+        }
+        team->debris_timer = (f32)qrand() * (4.0f / 65535.0f) + 2.0f;
+    }
+
+    // FUNCTION: LEGOINDY 0x00635100
+    static void TrooperTeamSetStateCode(minitrooperteam_s *team) {
+        team->route_index = team->waypoint_index;
+        team->waypoint_index = qrand() / (0xffff / team->waypoint_count + 1);
+
+        team->route_point = &team->path->pts[team->route_index];
+        team->formation_mode = qrand() / 0x4000;
+        team->state_timer = static_cast<f32>(qrand()) * (4.0f / 65535.0f) + 1.0f;
+
+        NUVEC delta;
+        delta.x = team->path->pts[team->waypoint_index].x - team->path->pts[team->route_index].x;
+        delta.z = team->path->pts[team->waypoint_index].z - team->path->pts[team->route_index].z;
+        team->facing_angle = NuAtan2D(delta.x, delta.z);
+
+        if (droid_hack == 0) {
+            if (team->formation_mode != 1) {
+                team->formation_shape = qrand() / (0xffff / 3 + 1);
+            } else {
+                team->formation_shape = 1;
+            }
+        } else {
+            team->formation_shape = 4;
+        }
+
+        GenerateTrooperTeamShape(team, 0);
+        minisnowtrooper_s *trooper = team->troopers;
+        for (i32 i = 0; i < team->trooper_count; ++i, ++trooper) {
+            trooper->stopped = 0;
+            if (droid_hack == 0) {
+                trooper->slot = qrand() / (0xffff / 3 + 1) + 1;
+            } else {
+                trooper->slot = 2;
+            }
+            trooper->formation_index = static_cast<u8>(i);
+        }
+        team->mode_changed = 1;
+    }
+
+    // FUNCTION: LEGOINDY 0x00635390
+    static GAMEOBJECT *MiniTrooperNearestPlayer(minitrooperteam_s *team) {
+        if (player != NULL) {
+            NUVEC second;
+            NUVEC first;
+            first.x = player->collision_position.x - team->position.x;
+            first.z = player->collision_position.z - team->position.z;
+            if (player2 != NULL) {
+                second.x = player2->collision_position.x - team->position.x;
+                second.z = player2->collision_position.z - team->position.z;
+                if (first.x < second.x && first.z < second.z) {
+                    return player2;
+                }
+            }
+            return player;
+        }
+        return NULL;
+    }
+
+    // Not paired with a LIJ1 address: the functions here need it.
+    i32 TrooperShoot(WORLDINFO *world, minitrooperteam_s *team, minisnowtrooper_s *trooper, u16 *shot_angle, i32 team_index) {
+        f32 nearest_distance_squared = 1.0e9f;
+        NUVEC shot_position;
+        shot_position.x = trooper->shot_position.x;
+        shot_position.y = trooper->shot_position.y;
+        shot_position.z = trooper->shot_position.z;
+        NUVEC direction;
+
+        if (droid_hack == 0) {
+            minitrooperteam_s *target = MiniTrooperFindTargetTeam(world, team, team_index, &nearest_distance_squared);
+            if (!(nearest_distance_squared < (f64)1.0e9f) || target == NULL || nearest_distance_squared == (f64)1.0e9f) {
+                goto fail;
+            }
+            NuVecSub(&direction, &target->position, &shot_position);
+        } else {
+            f32 second_distance;
+            f32 first_distance;
+            first_distance = 9999.0f;
+            second_distance = 9999.0f;
+            if (Player[0]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) {
+                first_distance = NuVecDist(&Player[0]->position, &shot_position, NULL);
+            }
+            if (Player[1]->flags_1fc_word & APIOBJECT_FLAG_PLAYER_ACTIVE) {
+                second_distance = NuVecDist(&Player[1]->position, &shot_position, NULL);
+            }
+
+            if (first_distance < second_distance && first_distance < 60.0) {
+                NuVecSub(&direction, &Player[0]->position, &shot_position);
+            } else if (60.0 > second_distance) {
+                NuVecSub(&direction, &Player[1]->position, &shot_position);
+            } else {
+                goto fail;
+            }
+        }
+
+        *shot_angle = static_cast<u16>(NuAtan2D(direction.x, direction.z) + qrand() / 37 - 0x38e);
+        u16 pitch;
+        FindAnglesXY(&direction, &pitch, shot_angle);
+
+        NUMTX matrix;
+        MiniTrooperPitchMatrix(&matrix, pitch);
+        MiniTrooperRotateYaw(&matrix, *shot_angle);
+
+        BOLT *bolt = Bolt_Add(NULL, &shot_position, &matrix, team->bolt_type, 0);
+        if (bolt != NULL) {
+            Bolt[bolt->index].flags &= ~BOLT_NO_TERRAIN;
+        }
+        return 1;
+    fail:
+        return 0;
+    }
+
+    // Not paired with a LIJ1 address: the functions here need it.
+    void UpdateMiniSnowTroopers(WORLDINFO *world) {
+        if (hothtroopers == NULL) {
+            return;
+        }
+
+        NUVEC camera_dir = GameCam->dir;
+        NUVEC camera_position = GameCam->position;
+        for (i32 team_index = 0; team_index < trooperteamcount; ++team_index) {
+            minitrooperteam_s *teams = world->mini_trooper_teams;
+            minitrooperteam_s *team = &teams[team_index];
+            u32 flags = team->state_flags;
+            if ((flags & 4) == 0) {
+                continue;
+            }
+
+            i32 shot = 0;
+            NUVEC total = v000;
+            team->fire_timer -= FRAMETIME;
+            i32 shoot_due = 0;
+            if ((team->fire_timer <= 0.0f)) {
+                if (flags & 1) {
+                    shoot_due = 1;
+                }
+                if (team->team_side == 0) {
+                    team->fire_timer = 1.0f;
+                } else {
+                    team->fire_timer = 0.5f;
+                }
+            }
+
+            u8 stopped_count = 0;
+            u8 aligned_count = 0;
+            team->origin_x = team->route_point->x;
+            team->origin_z = team->route_point->z;
+
+            NUVEC delta;
+            delta.x = team->position.x - camera_position.x;
+            delta.z = team->position.z - camera_position.z;
+            f32 camera_dot = delta.z * camera_dir.z + delta.x * camera_dir.x;
+            if (camera_dot <= (f64)0.1f) {
+                flags &= ~1;
+            } else {
+                flags |= 1;
+            }
+            team->state_flags = flags;
+
+            if (team->previous_mode != team->formation_mode) {
+                team->mode_changed = 1;
+            } else {
+                team->mode_changed = 0;
+            }
+            if (droid_hack != 0) {
+                if (team->formation_mode == 3 || team->formation_mode == 2) {
+                    team->formation_mode = 1;
+                }
+                GAMEOBJECT *nearest = MiniTrooperNearestPlayer(team);
+                if (nearest != NULL && NuVecDist(team->route_point, &nearest->collision_position, NULL) < 40.0f) {
+                    team->formation_mode = 0;
+                }
+            }
+
+            minisnowtrooper_s *trooper = team->troopers;
+            u16 shot_angle;
+            i32 i;
+            i32 selected;
+            switch (team->formation_mode) {
+                case 0: {
+                    selected = qrand() / (0xffff / team->trooper_count + 1);
+                    for (i = 0; i < team->trooper_count; ++i, ++trooper) {
+                        if (i == selected && shoot_due != 0) {
+                            shot = TrooperShoot(world, team, trooper, &shot_angle, team_index);
+                        }
+
+                        trooper->step_frame = 1;
+                        trooper->rotation =
+                            SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
+                        if (trooper->rotation - trooper->target_rotation <= 0x16c) {
+                            if (shot != 0) {
+                                trooper->target_rotation = (u16)(qrand() / 73 + shot_angle);
+                            } else {
+                                trooper->target_rotation = (u16)qrand();
+                            }
+                        }
+
+                        total.x += trooper->shot_position.x;
+                        total.z += trooper->shot_position.z;
+                    }
+                    team->state_timer -= FRAMETIME;
+                    if (team->state_timer <= 0.0f) {
+                        TrooperTeamSetStateCode(team);
+                    }
+                    break;
+                }
+                case 1: {
+                    selected = qrand() / (0xffff / team->trooper_count + 1);
+                    if (team->mode_changed) {
+                        team->mode_changed = 0;
+                        if (team->path != NULL) {
+                            team->waypoint_current = team->waypoint_index;
+                            const NUVEC &point = team->path->pts[team->waypoint_current];
+                            delta.x = point.x - team->origin_x;
+                            delta.z = point.z - team->origin_z;
+                            team->facing_angle = NuAtan2D(delta.x, delta.z);
+                            if (droid_hack == 0) {
+                                team->formation_shape = 1;
+                            } else {
+                                team->formation_shape = 4;
+                            }
+                            GenerateTrooperTeamShape(team, 0);
+                            trooper = team->troopers;
+                            for (i = 0; i < team->trooper_count; ++i, ++trooper) {
+                                trooper->formation_index = static_cast<u8>(i);
+                            }
+                        }
+                    }
+
+                    for (i = 0; i < team->trooper_count; ++i, ++trooper) {
+                        if (i == selected && shoot_due != 0) {
+                            shot = TrooperShoot(world, team, trooper, &shot_angle, team_index);
+                        }
+
+                        if (trooper->stopped == 0) {
+                            if (MiniTrooperCheckFormation(team, trooper)) {
+                                ++stopped_count;
+                            }
+                        } else {
+                            ++stopped_count;
+                            trooper->rotation =
+                                SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
+                            if (trooper->rotation - trooper->target_rotation <= 0x16c) {
+                                if (shot != 0) {
+                                    trooper->target_rotation = (u16)(qrand() / 73 + shot_angle);
+                                } else {
+                                    trooper->target_rotation = (u16)qrand();
+                                }
+                            }
+                        }
+
+                        if (trooper->stopped == 0) {
+                            delta.x = (team->origin_x + team->troopers[trooper->formation_index].formation_x) - trooper->shot_position.x;
+                            delta.z = (team->origin_z + team->troopers[trooper->formation_index].formation_z) - trooper->shot_position.z;
+                            trooper->target_rotation = NuAtan2D(delta.x, delta.z);
+                            trooper->rotation =
+                                SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
+                        }
+
+                        if (trooper->aligned != 0) {
+                            ++aligned_count;
+                        } else if (trooper->stopped != 0) {
+                            if (abs(static_cast<i16>(trooper->rotation - team->facing_angle)) <= 0x16c) {
+                                trooper->aligned = 1;
+                                ++aligned_count;
+                            }
+                        }
+
+                        if (trooper->stopped == 0) {
+                            MiniTrooperMove(trooper);
+                            MiniTrooperStep(trooper);
+                        }
+                        total.x += trooper->shot_position.x;
+                        total.z += trooper->shot_position.z;
+                    }
+                    if (aligned_count == team->trooper_count && stopped_count == team->trooper_count) {
+                        TrooperTeamSetStateCode(team);
+                    }
+                    break;
+                }
+                case 2: {
+                    selected = qrand() / (0xffff / team->trooper_count + 1);
+                    for (i = 0; i < team->trooper_count; ++i, ++trooper) {
+                        if (i == selected && shoot_due != 0) {
+                            shot = TrooperShoot(world, team, trooper, &shot_angle, team_index);
+                        }
+
+                        if (trooper->stopped == 0) {
+                            if (MiniTrooperCheckFormation(team, trooper)) {
+                                ++stopped_count;
+                            }
+                        } else {
+                            ++stopped_count;
+                            trooper->rotation =
+                                SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
+                            if (trooper->rotation - trooper->target_rotation <= 0x16c) {
+                                if (shot != 0) {
+                                    trooper->target_rotation = (u16)(qrand() / 73 + shot_angle);
+                                } else {
+                                    trooper->target_rotation = (u16)qrand();
+                                }
+                            }
+                        }
+                        if (trooper->stopped == 0) {
+                            delta.x = (team->origin_x + team->troopers[trooper->formation_index].formation_x) - trooper->shot_position.x;
+                            delta.z = (team->origin_z + team->troopers[trooper->formation_index].formation_z) - trooper->shot_position.z;
+                            trooper->target_rotation = NuAtan2D(delta.x, delta.z);
+                            trooper->rotation =
+                                SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
+                            if (trooper->stopped == 0) {
+                                MiniTrooperMove(trooper);
+                                MiniTrooperStep(trooper);
+                            }
+                        }
+                        total.x += trooper->shot_position.x;
+                        total.z += trooper->shot_position.z;
+                    }
+                    if (stopped_count == team->trooper_count) {
+                        TrooperTeamSetStateCode(team);
+                    }
+                    break;
+                }
+                default: {
+                    selected = qrand() / (0xffff / team->trooper_count + 1);
+                    for (i = 0; i < team->trooper_count; ++i, ++trooper) {
+                        if (i == selected && shoot_due != 0) {
+                            shot = TrooperShoot(world, team, trooper, &shot_angle, team_index);
+                        }
+
+                        delta.x = trooper->shot_position.x - (team->origin_x + team->troopers[trooper->formation_index].formation_x);
+                        delta.z = trooper->shot_position.z - (team->origin_z + team->troopers[trooper->formation_index].formation_z);
+                        if (delta.x * delta.x + delta.z * delta.z <= 0.2f * 0.2f) {
+                            trooper->formation_index = static_cast<u8>((qrand() / (0xffff / team->trooper_count + 1)));
+                            trooper->slot = qrand() / (0xffff / 3 + 1) + 1;
+                        }
+
+                        delta.x = (team->origin_x + team->troopers[trooper->formation_index].formation_x) - trooper->shot_position.x;
+                        delta.z = (team->origin_z + team->troopers[trooper->formation_index].formation_z) - trooper->shot_position.z;
+                        trooper->target_rotation = NuAtan2D(delta.x, delta.z);
+                        trooper->rotation =
+                            SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
+                        if (trooper->stopped == 0) {
+                            MiniTrooperMove(trooper);
+                            MiniTrooperStep(trooper);
+                        } else {
+                            trooper->rotation =
+                                SeekRot(trooper->rotation, trooper->target_rotation, ((f32)qrand() * (MiniTrooperTurnRate / 65535.0f)));
+                            if (trooper->rotation - trooper->target_rotation <= 0x16c) {
+                                if (shot != 0) {
+                                    trooper->target_rotation = (u16)(qrand() / 73 + shot_angle);
+                                } else {
+                                    trooper->target_rotation = (u16)qrand();
+                                }
+                            }
+                        }
+
+                        total.x += trooper->shot_position.x;
+                        total.z += trooper->shot_position.z;
+                    }
+                    team->state_timer -= FRAMETIME;
+                    if (team->state_timer <= 0.0f) {
+                        TrooperTeamSetStateCode(team);
+                    }
+                    break;
+                }
+            }
+
+            total.x /= static_cast<f32>(static_cast<i32>(team->trooper_count));
+            total.z /= static_cast<f32>(static_cast<i32>(team->trooper_count));
+            team->position = total;
+
+            if (team->debris_timer > 0.0f && droid_hack == 0) {
+                team->debris_timer -= FRAMETIME;
+                if (team->debris_timer <= 0.0f) {
+                    const i32 debris_trooper = qrand() / (0xffff / team->trooper_count + 1);
+                    MiniTrooperDebris(world, team, debris_trooper);
+                }
+            }
+
+            team->previous_mode = team->formation_mode;
+        }
+    }
+}

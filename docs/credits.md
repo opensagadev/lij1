@@ -25,7 +25,8 @@ checking the licence and the engine revision.
 - **lb1** - LEGO Batman: The Videogame (PC), matching decomp with our
   compiler, GPL-3.0. https://github.com/wasdhjklxyz/lb1 . This repository
   started as a copy of its tools, and the compiler notes in `tools/decomp-tools` are
-  to a large part its findings. Its matched source is a second twin to port from.
+  to a large part its findings. Most of `src/` is ported from its matched source (at
+  `25b38f3`), and `src/lb1/` holds its headers.
 - **matohero** - BIONICLE Heroes (PC 2006, MSVC 7.1).
   https://github.com/ChristopherJMiller/matohero . Closest workflow analogue:
   pairs PC functions with PS2-prototype symbols by strings, call order, link

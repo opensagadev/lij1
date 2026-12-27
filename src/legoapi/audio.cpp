@@ -136,6 +136,200 @@ extern "C" { // GLOBAL: LEGOINDY 0x00a909f8
 } // GLOBAL: LEGOINDY 0x00a90a08
 NuMusic music_man;
 
+// FUNCTION: LEGOINDY 0x00595e20
+void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
+    if (sfx_id != -1 && sfx_ids != 0 && sfx_count != 0 && *sfx_count < max_sfx) {
+        for (i32 index = 0; index < *sfx_count; ++index) {
+            if (sfx_ids[index] == sfx_id) {
+                return;
+            }
+        }
+        sfx_ids[*sfx_count] = sfx_id;
+        ++*sfx_count;
+    }
+}
+
+struct GameObject_s;
+struct TECHNO_s;
+struct GAMEAUDIO_595e70;
+extern GAMEAUDIO_595e70 *GameAudio;
+
+void PlaySfxById(i32 sfx_id, nuvec_s *position);
+
+struct GAMEAUDIO_595e70 {
+    i32 (*override_footstep_fn)(GameObject_s *, i32);
+    i32 (*check_reverb_fn)(void);
+    i16 sfx_ids[201];
+};
+
+static void GameAudio_PlaySfxById_595e70(i32 sfx_id, nuvec_s *position, i32 flags, i32) {
+    if (flags != 0) {
+        if (flags == 1 || flags == 3) {
+            ((nuvec_s *)nusound_special_positions)[1] = *position;
+            PlaySfxById(sfx_id, &((nuvec_s *)nusound_special_positions)[1]);
+        }
+        if (flags == 2 || flags == 3) {
+            ((nuvec_s *)nusound_special_positions)[2] = *position;
+            PlaySfxById(sfx_id, &((nuvec_s *)nusound_special_positions)[2]);
+        }
+    } else {
+        PlaySfxById(sfx_id, position);
+    }
+}
+
+struct LEVELSFXENTRY_s {
+    nuvec_s position; // 0x00
+    i16 id;           // 0x0c
+    u8 references;    // 0x0e
+    u8 pad0f;
+};
+
+typedef struct LEVELDATA_s {
+    char dir[0x40];                  // 0x00
+    char name[0x20];                 // 0x40
+    i16 name_id;                     // 0x60
+    i16 index;                       // 0x62
+    u32 flags;                       // 0x64
+    void (*fns[10])(void);           // 0x68; per-level callbacks set by Levels_FixUp
+    f32 farclip_hack;                // 0x90
+    f32 nearclip;                    // 0x94
+    i16 farclip;                     // 0x98
+    u8 backr_top;                    // 0x9a
+    u8 backr_bottom;                 // 0x9b
+    u8 backg_top;                    // 0x9c
+    u8 backg_bottom;                 // 0x9d
+    u8 backb_top;                    // 0x9e
+    u8 backb_bottom;                 // 0x9f
+    i16 sfx_ambient;                 // 0xa0
+    u16 max_ter_platforms;           // 0xa2
+    u16 max_ter_groups;              // 0xa4
+    i16 music_other_index;           // 0xa6
+    u8 mipmapmode;                   // 0xa8
+    u8 blobshadow_alpha;             // 0xa9
+    char dfs_mode;                   // 0xaa
+    i8 area_index;                   // 0xab
+    f32 cam_tilt;                    // 0xac
+    f32 hover_height;                // 0xb0
+    u8 waterripple_startcol_r;       // 0xb4
+    u8 waterripple_startcol_g;       // 0xb5
+    u8 waterripple_startcol_b;       // 0xb6
+    u8 waterripple_startcol_a;       // 0xb7
+    u8 waterripple_endcol_r;         // 0xb8
+    u8 waterripple_endcol_g;         // 0xb9
+    u8 waterripple_endcol_b;         // 0xba
+    u8 waterripple_endcol_a;         // 0xbb
+    f32 waterripple_life;            // 0xbc
+    f32 cam_pullback_dist;           // 0xc0
+    f32 cam_lateral_dist;            // 0xc4
+    f32 cam_look_rot_mul_x;          // 0xc8
+    f32 cam_look_rot_mul_y;          // 0xcc
+    f32 reflect_y;                   // 0xd0
+    i32 shadowtype;                  // 0xd4
+    i8 area_level_index;             // 0xd8
+    u8 blob_shadow_fade_near;        // 0xd9
+    u8 blob_shadow_fade_far;         // 0xda
+    u8 campos_seek;                  // 0xdb
+    u8 camang_seek;                  // 0xdc
+    u8 reflect_range;                // 0xdd
+    u8 raycaststep;                  // 0xde
+    u8 plat_scan_dist;               // 0xdf
+    f32 conveyor_x_speed;            // 0xe0
+    f32 conveyor_z_speed;            // 0xe4
+    f32 char_clip_dist;              // 0xe8
+    i16 max_gameantinodes;           // 0xec
+    u16 max_gizmoblowups;            // 0xee
+    u16 max_gizmoblowuptypes;        // 0xf0
+    i16 max_pickups;                 // 0xf2
+    i16 max_obstacle_objects;        // 0xf4
+    i16 max_buildit_objects;         // 0xf6
+    i16 max_force_objects;           // 0xf8
+    i16 max_bombgen_objects;         // 0xfa
+    u8 max_tightropes;               // 0xfc
+    u8 max_timers;                   // 0xfd
+    u8 max_signals;                  // 0xfe
+    u8 max_levers;                   // 0xff
+    u8 max_technos;                  // 0x100
+    u8 max_zipups;                   // 0x101
+    u8 max_grapples;                 // 0x102
+    u8 max_obstacles;                // 0x103
+    u8 max_buildits;                 // 0x104
+    u8 max_shards;                   // 0x105
+    u8 max_spinners;                 // 0x106
+    u8 max_minicuts;                 // 0x107
+    u8 max_minicutParts;             // 0x108
+    u8 max_gizspecials;              // 0x109
+    u8 max_attractos;                // 0x10a
+    u8 max_climb_objects;            // 0x10b
+    u8 max_ledges;                   // 0x10c
+    u8 max_securitydoors;            // 0x10d
+    u8 max_tubes;                    // 0x10e
+    u8 max_gizpanels;                // 0x10f
+    u8 max_force;                    // 0x110
+    u8 max_pushblocks;               // 0x111
+    u8 max_pushblock_endpos;         // 0x112
+    u8 max_doors;                    // 0x113
+    u8 max_teleports;                // 0x114
+    u8 max_gizrandoms;               // 0x115
+    u8 max_torpmachines;             // 0x116
+    u8 max_spinneranim_objs;         // 0x117
+    u8 max_turrets;                  // 0x118
+    u8 max_bombgens;                 // 0x119
+    u8 max_plugs;                    // 0x11a
+    u8 max_railcreatures;            // 0x11b
+    i16 max_flock_creatures;         // 0x11c
+    u8 max_flocks;                   // 0x11e
+    u8 max_flock_antinodes;          // 0x11f
+    i16 max_dynamic_flock_creatures; // 0x120
+    u8 max_dynamic_flocks;           // 0x122
+    u8 max_dynamic_flock_antinodes;  // 0x123
+    u8 max_whippers;                 // 0x124
+    u8 maxdig_objects;               // 0x125
+    u8 maxdig;                       // 0x126
+    u8 max_puzzles;                  // 0x127
+    f32 wind_speed;                  // 0x128
+    f32 wind_size;                   // 0x12c
+    i32 music_tracks[3][2];          // 0x130
+    f32 slide_speed;                 // 0x148
+    f32 lateral_slide_speed;         // 0x14c
+} LEVELDATA;
+
+typedef struct WORLDINFO_s_595e70 {
+    u8 pad0[0x12c];
+    LEVELDATA_s *current_level; // 0x12c
+    u8 pad130[0x29cc - 0x130];
+    struct SOCKSYS *sock_sys; // 0x29cc
+    u8 pad29d0[0x4824 - 0x29d0];
+    LEVELSFXENTRY_s level_sfx[64]; // 0x4824
+    i32 level_sfx_count;           // 0x4c24
+    u8 pad4c28[0x51ec - 0x4c28];
+    struct TECHNO_s *technos; // 0x51ec
+    i32 ntechnos;             // 0x51f0
+} WORLDINFO_595e70;
+
+void SfxBitsRestore(void *tab);
+
+i32 NuSound3SetReverb(i32 on);
+
+extern u8 CurrentSFXTAB[];
+
+// from lb1 gameapi/gamepads_unk.cpp
+// FUNCTION: LEGOINDY 0x00595e70
+void UpdateLevelSfx(WORLDINFO_s_595e70 *world, i32 paused) {
+    i32 (*check_reverb)(void);
+    SfxBitsRestore(CurrentSFXTAB);
+    if (paused == 0 && (check_reverb = GameAudio->check_reverb_fn) != 0 && check_reverb() != 0) {
+        NuSound3SetReverb(1);
+    } else {
+        NuSound3SetReverb(0);
+        if (paused != 0) {
+            return;
+        }
+    }
+    if (CUTSTOPGAME == 0 && world->current_level->sfx_ambient != -1) {
+        GameAudio_PlaySfxById_595e70(world->current_level->sfx_ambient, 0, 0, 0);
+    }
+}
+
 // FUNCTION: LEGOINDY 0x00595f40
 static void RepeatSfxClear(REPEAT_SFX_ENTRY *entry) {
     memset(entry, 0, sizeof(REPEAT_SFX_ENTRY));

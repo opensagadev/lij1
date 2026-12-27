@@ -14,6 +14,7 @@
 typedef struct PC_WINDOW_OPTIONS {  // size 0x480
     i32 file_version;               // 0x000
     char file_name[1024];           // 0x004
+    u8 unknown_404[4];              // 0x404
     u8 unknown_408;                 // 0x408
     u8 unknown_409[3];              // 0x409
     i32 device_width;               // 0x40c
@@ -41,7 +42,8 @@ typedef struct PC_WINDOW_OPTIONS {  // size 0x480
     u8 vibration;                   // 0x451
     u8 unknown_452;                 // 0x452
     u8 bloomenabled;                // 0x453
-    u8 unknown_454[2];              // 0x454
+    u8 unknown_454;                 // 0x454
+    u8 unknown_455;                 // 0x455
     u8 dofenabled;                  // 0x456
     u8 unknown_457;                 // 0x457
     i32 shadowmethod;               // 0x458
@@ -113,6 +115,8 @@ typedef struct PC_WINDOW_OPTIONS {  // size 0x480
     void SetSpeedBlurEnabled(u8 value);
     void SetUseHires(u8 value);
     void SetOption459(u8 value);
+    void SetClientWidth(i32 value);
+    void SetClientHeight(i32 value);
     void SetWindowX(i32 value);
     void SetWindowY(i32 value);
     i32 GetDeviceWidth();
@@ -123,6 +127,8 @@ typedef struct PC_WINDOW_OPTIONS {  // size 0x480
     i32 GetDesiredBloomMethod();
     i32 GetDesiredShadowMethod();
     u8 GetSpeedBlurSupported();
+    u8 GetUnknown455();
+    void SetDofEnabled(u8 value);
     i32 GetClientWidth();
     i32 GetClientHeight();
     i32 GetWindowX();

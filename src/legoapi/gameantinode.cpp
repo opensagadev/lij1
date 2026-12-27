@@ -50,7 +50,7 @@ typedef struct antinode_data_s { // size 0x24
 } ANTINODE_DATA;
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-// Not paired with a LIJ1 address: the functions here need it.
+// FUNCTION: LEGOINDY 0x00636eb0
 static f32 GameantinodeFabs(f32 f) {
     f32 rv;
 
@@ -110,6 +110,111 @@ void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node) {
         }
     }
     --system->count;
+}
+
+extern "C" void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32 colour);
+
+struct Unk637260Player {
+    char pad0[0x84];
+    f32 y;
+};
+
+extern Unk637260Player *Player;
+
+struct Unk65dc50Box {
+    char pad0[0x14c];
+    f32 x0;
+    char pad150[4];
+    f32 z0;
+    f32 x1;
+    char pad15c[4];
+    f32 z1;
+};
+
+// FUNCTION: LEGOINDY 0x00636ed0
+static f32 NuFdiv(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+struct AntWorld {
+    char pad0[0x14c];
+    NUVEC level_min; // 0x14c
+    NUVEC level_max; // 0x158
+};
+
+// FUNCTION: LEGOINDY 0x00637030
+void GameAntinode_FindGridPosition(void *opaque_world, NUVEC *position, f32 radius_x, f32 radius_z, u8 *min_x, u8 *min_z, u8 *max_x,
+                                   u8 *max_z) {
+    AntWorld *world = (AntWorld *)opaque_world;
+    f32 cell_x = (world->level_max.x - world->level_min.x) * (1.0 / 64.0);
+    f32 cell_z = (world->level_max.z - world->level_min.z) * (1.0 / 64.0);
+    f32 offset;
+    if (min_x != NULL) {
+        offset = position->x - radius_x - world->level_min.x;
+        offset = NuFdiv(offset, cell_x);
+        *min_x = (u8)offset;
+        if (*min_x > 63) {
+            *min_x = 63;
+        }
+    }
+    if (max_x != NULL) {
+        offset = position->x + radius_x - world->level_min.x;
+        offset = NuFdiv(offset, cell_x);
+        *max_x = (u8)offset;
+        if (*max_x > 63) {
+            *max_x = 63;
+        }
+    }
+    if (min_z != NULL) {
+        offset = position->z - radius_z - world->level_min.z;
+        offset = NuFdiv(offset, cell_z);
+        *min_z = (u8)offset;
+        if (*min_z > 63) {
+            *min_z = 63;
+        }
+    }
+    if (max_z != NULL) {
+        offset = position->z + radius_z - world->level_min.z;
+        offset = NuFdiv(offset, cell_z);
+        *max_z = (u8)offset;
+        if (*max_z > 63) {
+            *max_z = 63;
+        }
+    }
+}
+
+// FUNCTION: LEGOINDY 0x00637260
+void FUN_00637260(Unk65dc50Box *b) {
+    f32 cell_x = (b->x1 - b->x0) * (1.0 / 64.0);
+    f32 cell_z = (b->z1 - b->z0) * (1.0 / 64.0);
+    f32 i;
+    f64 x;
+    f64 z;
+    nuvec_s start;
+    nuvec_s end;
+    for (i = 0.0f; i < 64.0f; i++) {
+        x = i * cell_x + b->x0;
+        start.x = x;
+        start.y = Player->y;
+        start.z = b->z0;
+        end.x = x;
+        end.y = Player->y;
+        end.z = b->z1;
+        NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff0000ff);
+    }
+    for (i = 0.0f; i < 64.0f; i++) {
+        start.x = b->x0;
+        start.y = Player->y;
+        z = i * cell_z + b->z0;
+        start.z = z;
+        end.x = b->x1;
+        end.y = Player->y;
+        end.z = z;
+        NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff00ff00);
+    }
 }
 
 // FUNCTION: LEGOINDY 0x00637720

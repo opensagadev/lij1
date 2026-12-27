@@ -119,3 +119,13 @@ i32 Missions_PickupsOff(MISSIONSYS *system) {
     }
     return 1;
 }
+
+void Cheats_TurnOff(i32 cheat);
+
+// FUNCTION: LEGOINDY 0x0060b080
+void InitMission(MISSIONSYS *system, i32 index) {
+    system->active_mission = &system->missions[index];
+    system->state = 1; /* MISSION_STATE_ACTIVE */
+    ResetTimer(&system->timer, 0.0f);
+    Cheats_TurnOff(0);
+}

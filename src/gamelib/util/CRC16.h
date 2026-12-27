@@ -57,23 +57,10 @@ struct ShaderConditionNode {    // size 0xc
     ShaderConditionNode *right; // 0x4
     const char *token;          // 0x8
 
-    ShaderConditionNode(const char *token, ShaderConditionNode *left, ShaderConditionNode *right) : left(left), right(right), token(token) {
-    }
+    ShaderConditionNode(const char *token, ShaderConditionNode *left, ShaderConditionNode *right);
 
     ShaderConditionNode *AppendOperand(ShaderConditionNode *operand);
 };
-
-inline ShaderConditionNode *ShaderConditionNode::AppendOperand(ShaderConditionNode *operand) {
-    if (left != NULL) {
-        if (right != NULL) {
-            return NULL;
-        }
-        right = operand;
-        return operand;
-    }
-    left = operand;
-    return operand;
-}
 
 struct ShaderSourceNode {        // size 0x24
     u32 flags;                   // 0x00
