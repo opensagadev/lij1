@@ -26,6 +26,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE / d) for d in (".", "mapping", "decomp-tools")]
 if not (HERE / "decomp-tools/vc8/coff.py").is_file():
     sys.exit("tools/decomp-tools is empty or old: run git submodule update --init tools/decomp-tools")
+import progress  # noqa: E402,F401  (puts wibo on PATH)
 
 ROOT = HERE.parent
 EXE = Path(os.environ.get("EXE", ROOT / "orig/LEGOIndy.exe"))
