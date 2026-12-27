@@ -8,9 +8,6 @@
 // Header inlines (<string>); their out-of-line copies are kept alive by
 // Unk_CharTraitsUser_unk_lb1x0069d2f0 below.
 
-#pragma inline_depth(0)
-#pragma inline_depth()
-
 // Constructor of an unidentified class: clears its only dword.
 struct Unk006748c0 {
     u32 unknown_00;
@@ -19,9 +16,6 @@ struct Unk006748c0 {
 
 // Header inline (<new>); its out-of-line copy is kept alive by
 // Unk_BadAllocUser_unk_lb1x0069d2f0 below.
-
-#pragma inline_depth(0)
-#pragma inline_depth()
 
 #define SHADER_CHAR_OPERATOR 0x4 /* | & ( > < = ! - + and 0x80 */
 
@@ -32,9 +26,6 @@ struct ShaderLexicalTokenPredicate {
 
 // Header inline (nu3d_types.h); its out-of-line copy is kept alive by
 // Unk_SliceUser_006749f0 below.
-
-#pragma inline_depth(0)
-#pragma inline_depth()
 
 // name is a pairing hint (saga-pc-guess): verify
 struct ShaderConditionNode {

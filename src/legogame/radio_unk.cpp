@@ -8,10 +8,6 @@
 
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 
-typedef struct GIZMOSYS_s GIZMOSYS;
-
-typedef struct nugscn_s NUGSCN;
-
 typedef struct RADIOBLOWUP_s {
     numtx_s transform; // 0x00
     u8 pad40[0xa0 - 0x40];
@@ -25,13 +21,6 @@ typedef struct RADIO_s {
     NUHSPECIAL special;  // 0x04
     f32 time;            // 0x10
 } RADIO;
-
-typedef struct RADIOWORLD_s {
-    u8 pad0[0x140];
-    NUGSCN *current_gscn; // 0x140
-    u8 pad144[0x2b0c - 0x144];
-    GIZMOSYS *gizmo_sys; // 0x2b0c
-} RADIOWORLD;
 
 extern RADIO radios[8];
 extern i32 radios_playing;
@@ -116,5 +105,5 @@ struct Unk004e6920 {
     Unk004e6920();
 };
 
-Unk004e6920::Unk004e6920() {
+inline Unk004e6920::Unk004e6920() {
 }

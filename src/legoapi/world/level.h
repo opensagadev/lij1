@@ -16,7 +16,7 @@ struct gameobject_s;
 struct nufpcomjmp_s;
 struct numtx_s;
 
-typedef struct level_progress_s { // size 0x2e28
+typedef struct level_progress_s { // size 0x2e40
     SCENEPROGRESS scene_progress; // 0x0000
 
     /* bit 0 the level is complete */
@@ -31,11 +31,13 @@ typedef struct level_progress_s { // size 0x2e28
     /* Grabber_StoreProgress; y 2000000 when none is stored */
     NUVEC grabber_position;            // 0x2810
     u32 destroyed_trooper_cannon_mask; // 0x281c
-    u32 progress_state;                // 0x2820
-    LEVEL_SCRIPT_PROGRESS scripts[32]; // 0x2824
-    GIZFLOWPROGRESS giz_flow_progress; // 0x2c24
+    u8 unknown_2820[0x4];              // 0x2820
+    u32 progress_state;                // 0x2824
+    LEVEL_SCRIPT_PROGRESS scripts[32]; // 0x2828
+    GIZFLOWPROGRESS giz_flow_progress; // 0x2c28
 
-    char disabled_effect_names[12][16]; // 0x2d68
+    char disabled_effect_names[12][16]; // 0x2d6c
+    u8 unknown_2e2c[0x14];              // 0x2e2c
 } LEVEL_PROGRESS;
 
 #ifdef __cplusplus
@@ -108,110 +110,111 @@ typedef struct level_display_s { // size 0x10
     u8 bg_blue_bottom;           // 0xf
 } LEVEL_DISPLAY;
 
-typedef struct level_data_s { // size 0x130
+typedef struct level_data_s { // size 0x148
     char dir[0x40];           // 0x000
     char name[0x20];          // 0x040
 
     i16 title_text_id; // 0x060
 
-    i16 index; // 0x062
-    u32 flags; // 0x064
+    i16 index;            // 0x062
+    u32 flags;            // 0x064
+    u8 unknown_0068[0x4]; // 0x0068
 
     union { // size 0x1c
         void *callbacks[7];
 
         struct {                                                                      // size 0x1c
-            void (*load)(struct WORLDINFO_s *, union variptr_u *, union variptr_u *); // 0x068
-            void (*init)(struct WORLDINFO_s *);                                       // 0x06c
-            void (*reset)(struct WORLDINFO_s *);                                      // 0x070
-            void (*update)(struct WORLDINFO_s *);                                     // 0x074
-            void (*always_update)(struct WORLDINFO_s *);                              // 0x078
-            void (*draw)(struct WORLDINFO_s *);                                       // 0x07c
-            void (*draw_panel)(struct WORLDINFO_s *);                                 // 0x080
+            void (*load)(struct WORLDINFO_s *, union variptr_u *, union variptr_u *); // 0x06c
+            void (*init)(struct WORLDINFO_s *);                                       // 0x070
+            void (*reset)(struct WORLDINFO_s *);                                      // 0x074
+            void (*update)(struct WORLDINFO_s *);                                     // 0x078
+            void (*always_update)(struct WORLDINFO_s *);                              // 0x07c
+            void (*draw)(struct WORLDINFO_s *);                                       // 0x080
+            void (*draw_panel)(struct WORLDINFO_s *);                                 // 0x084
         };
-    }; // 0x068
+    }; // 0x06c
 
-    LEVEL_DISPLAY display; // 0x084
-    i16 music_index;       // 0x094
-    i16 sfx_ambient;       // 0x096
-    i16 max_ter_platforms; // 0x098
-    i16 max_ter_groups;    // 0x09a
-    i16 music_other_index; // 0x09c
-    i16 secondary_index;   // 0x09e
-    u8 mipmap_mode;        // 0x0a0
-    u8 blob_shadow_alpha;  // 0x0a1
+    LEVEL_DISPLAY display; // 0x088
+    i16 music_index;       // 0x098
+    i16 sfx_ambient;       // 0x09a
+    i16 max_ter_platforms; // 0x09c
+    i16 max_ter_groups;    // 0x09e
+    i16 music_other_index; // 0x0a0
+    i16 secondary_index;   // 0x0a2
+    f32 cam_tilt;          // 0x0a4
+    u8 mipmap_mode;        // 0x0a8
+    u8 blob_shadow_alpha;  // 0x0a9
 
     union { // size 0x1
         i8 dfs_mode;
         i8 episode;
-    }; // 0x0a2
+    }; // 0x0aa
 
-    i8 area_index;                 // 0x0a3
-    f32 cam_tilt;                  // 0x0a4
-    f32 hover_height;              // 0x0a8
-    u8 water_ripple_start_rgba[4]; // 0x0ac
-    u8 water_ripple_end_rgba[4];   // 0x0b0
-    f32 water_ripple_life;         // 0x0b4
-    f32 cam_pullback_dist;         // 0x0b8
-    f32 cam_lateral_dist;          // 0x0bc
-    f32 reflection_y;              // 0x0c0
-    i32 shadow_type;               // 0x0c4
-    i8 area_level_index;           // 0x0c8
-    u8 blob_shadow_fade_near;      // 0x0c9
-    u8 blob_shadow_fade_far;       // 0x0ca
-    u8 cam_pos_seek;               // 0x0cb
-    u8 cam_angle_seek;             // 0x0cc
-    u8 reflection_range;           // 0x0cd
-    u8 raycast_step;               // 0x0ce
-    u8 platform_scan_distance;     // 0x0cf
-    f32 conveyor_x_speed;          // 0x0d0
-    f32 conveyor_z_speed;          // 0x0d4
-    i16 max_gameantinodes;         // 0x0d8
-    u16 max_gizmoblowups;          // 0x0da
-    u16 max_gizmoblowuptypes;      // 0x0dc
-    u16 max_pickups;               // 0x0de
-    i16 max_obstacle_objects;      // 0x0e0
-    i16 max_buildit_objects;       // 0x0e2
-    i16 max_force_objects;         // 0x0e4
-    i16 max_bombgen_objects;       // 0x0e6
-    u8 max_tightropes;             // 0x0e8
-    u8 max_timers;                 // 0x0e9
-    u8 max_signals;                // 0x0ea
-    u8 max_levers;                 // 0x0eb
-    u8 max_technos;                // 0x0ec
-    u8 max_zipups;                 // 0x0ed
-    u8 max_grapples;               // 0x0ee
-    u8 max_obstacles;              // 0x0ef
-    u8 max_buildits;               // 0x0f0
-    u8 max_shards;                 // 0x0f1
-    u8 max_spinners;               // 0x0f2
-    u8 max_minicuts;               // 0x0f3
-    u8 max_minicut_stages;         // 0x0f4
-    u8 max_gizspecials;            // 0x0f5
-    u8 max_attractos;              // 0x0f6
-    u8 max_climb_objects;          // 0x0f7
+    i8 area_index;                 // 0x0ab
+    u8 unknown_00ac[0x4];          // 0x00ac
+    f32 hover_height;              // 0x0b0
+    u8 water_ripple_start_rgba[4]; // 0x0b4
+    u8 water_ripple_end_rgba[4];   // 0x0b8
+    f32 water_ripple_life;         // 0x0bc
+    f32 cam_pullback_dist;         // 0x0c0
+    f32 cam_lateral_dist;          // 0x0c4
+    u8 unknown_00c8[0x8];          // 0x00c8
+    f32 reflection_y;              // 0x0d0
+    i32 shadow_type;               // 0x0d4
+    i8 area_level_index;           // 0x0d8
+    u8 blob_shadow_fade_near;      // 0x0d9
+    u8 blob_shadow_fade_far;       // 0x0da
+    u8 cam_pos_seek;               // 0x0db
+    u8 cam_angle_seek;             // 0x0dc
+    u8 reflection_range;           // 0x0dd
+    u8 raycast_step;               // 0x0de
+    u8 platform_scan_distance;     // 0x0df
+    f32 conveyor_x_speed;          // 0x0e0
+    f32 conveyor_z_speed;          // 0x0e4
+    i16 max_gameantinodes;         // 0x0e8
+    u8 unknown_00ea[0x4];          // 0x00ea
+    u16 max_gizmoblowups;          // 0x0ee
+    u16 max_gizmoblowuptypes;      // 0x0f0
+    u16 max_pickups;               // 0x0f2
+    i16 max_obstacle_objects;      // 0x0f4
+    i16 max_buildit_objects;       // 0x0f6
     u8 max_guidelines;             // 0x0f8
-    u8 max_ledges;                 // 0x0f9
-    u8 max_securitydoors;          // 0x0fa
+    u8 unknown_00f9[0x2];          // 0x00f9
     u8 max_tubes;                  // 0x0fb
     u8 max_gizpanels;              // 0x0fc
-    u8 max_hatmachines;            // 0x0fd
-    u8 max_force;                  // 0x0fe
-    u8 max_pushblocks;             // 0x0ff
-    u8 max_pushblock_endpos;       // 0x100
+    u8 max_ledges;                 // 0x0fd
+    u8 max_signals;                // 0x0fe
+    u8 max_levers;                 // 0x0ff
+    u8 max_technos;                // 0x100
     u8 max_doors;                  // 0x101
     u8 max_teleports;              // 0x102
-    u8 max_gizrandoms;             // 0x103
-    u8 max_torpmachines;           // 0x104
+    u8 max_obstacles;              // 0x103
+    u8 max_buildits;               // 0x104
     u8 max_spinneranim_objs;       // 0x105
-    u8 max_turrets;                // 0x106
-    u8 max_bombgens;               // 0x107
-    u8 max_bridges;                // 0x108
+    u8 max_spinners;               // 0x106
+    u8 max_minicuts;               // 0x107
+    u8 max_minicut_stages;         // 0x108
     u8 max_plugs;                  // 0x109
-    u8 unknown_010a[6];            // 0x10a
-    f32 wind_speed;                // 0x110
-    f32 wind_size;                 // 0x114
-    i32 music_tracks[3][2];        // 0x118
+    u8 max_attractos;              // 0x10a
+    u8 max_climb_objects;          // 0x10b
+    u8 unknown_010c[0x3];          // 0x010c
+    u8 max_hatmachines;            // 0x10f
+    u8 max_force;                  // 0x110
+    u8 max_pushblocks;             // 0x111
+    u8 max_pushblock_endpos;       // 0x112
+    u8 unknown_0113[0x2];          // 0x0113
+    u8 max_gizrandoms;             // 0x115
+    u8 max_torpmachines;           // 0x116
+    u8 unknown_0117[0x1];          // 0x0117
+    u8 max_turrets;                // 0x118
+    u8 max_bombgens;               // 0x119
+    u8 max_bridges;                // 0x11a
+    u8 unknown_011b[0x9];          // 0x011b
+    u8 max_securitydoors;          // 0x124
+    u8 unknown_0125[0x3];          // 0x0125
+    f32 wind_speed;                // 0x128
+    f32 wind_size;                 // 0x12c
+    i32 music_tracks[3][2];        // 0x130
 } LEVELDATA;
 
 typedef struct level_fixup_s { // size 0x24

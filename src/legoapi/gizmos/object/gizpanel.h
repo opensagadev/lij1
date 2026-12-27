@@ -29,12 +29,12 @@
 #define PANEL_NO_VOICE_IN_STORY 0x4 /* draw_flags, an editor option (file version 8): no droid interface line in story mode */
 
 /* A wall panel that a character of the right kind uses (protocol droid, bounty hunter, storm trooper). */
-typedef struct panel_movement_s { // size 0x90
+typedef struct panel_movement_s { // size 0x94
     NUMTX matrix;                 // 0x00
     char name[16];                // 0x40
     NUVEC position;               // 0x50
     u16 y_rotation;               // 0x5c
-    u8 unknown_5e[3];             // 0x5e
+    u8 unknown_005e[0x3];         // 0x005e
     u8 model_variant;             // 0x61
 
     union { // size 0x1
@@ -73,6 +73,7 @@ typedef struct panel_movement_s { // size 0x90
     i16 platform_id;      // 0x86
     f32 activation_time;  // 0x88
     f32 target_scale;     // 0x8c
+    u8 unknown_0090[0x4]; // 0x0090
 } PANEL_MOVEMENT;
 
 typedef struct panel_load_system_s { // size 0x8

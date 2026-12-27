@@ -45,7 +45,8 @@ extern "C" {
 
 #pragma pack(pop)
 
-    typedef struct player_batarang_slot_s { // size 0xb4
+    typedef struct player_batarang_slot_s { // size 0x11c
+        u8 unknown_0000[0x100];             // 0x0000
 
         union { // size 0xb4
             u8 unknown_00[0xb4];
@@ -56,36 +57,36 @@ extern "C" {
                     u8 targeting_reserved_00[0x7c];
 
                     struct {                          // size 0x7c
-                        BATARANG_TARGET_s targets[5]; // 0x00
-                        NUVEC position;               // 0x64
-                        NUVEC velocity;               // 0x70
+                        BATARANG_TARGET_s targets[5]; // 0x100
+                        NUVEC position;               // 0x164
+                        NUVEC velocity;               // 0x170
                     };
-                }; // 0x00
+                }; // 0x100
 
-                u8 active; // 0x7c
+                u8 active; // 0x17c
 
                 union { // size 0x7
                     u8 targeting_reserved_7d[7];
                     BATARANG_FLIGHT_STATE flight_state;
-                }; // 0x7d
+                }; // 0x17d
 
-                struct gameobject_s *owner; // 0x84
-                NUVEC sight_position;       // 0x88
-                NUVEC sight_velocity;       // 0x94
+                struct gameobject_s *owner; // 0x184
+                NUVEC sight_position;       // 0x188
+                NUVEC sight_velocity;       // 0x194
 
                 union { // size 0xc
                     u8 targeting_reserved_a0[12];
                     NUVEC ricochet_normal;
-                }; // 0xa0
+                }; // 0x1a0
 
-                i16 cooldown; // 0xac
+                i16 cooldown; // 0x1ac
 
                 union { // size 0x6
                     u8 targeting_reserved_ae[6];
                     BATARANG_RICOCHET_STATE ricochet_state;
-                }; // 0xae
+                }; // 0x1ae
             };
-        }; // 0x00
+        }; // 0x100
     } PLAYER_BATARANG_SLOT;
 
     extern PLAYER_BATARANG_SLOT BatarangPackets[8];

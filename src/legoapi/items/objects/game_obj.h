@@ -121,7 +121,7 @@ typedef void (*PART_KILL)(struct PART *, i32);
 #define PART_FLAG_DEBRIS_STOPS_WITH_PART 0x200000  /* "Debris stops when Part stops" */
 #define PART_FLAG_TRIGGER_INSIDE_CUTOFF 0x400000   /* "Trigger effect inside cutoff" */
 
-typedef struct PART { // size 0x220
+typedef struct PART { // size 0x250
 
     union { // size 0x40
         NUMTX transform;
@@ -154,104 +154,109 @@ typedef struct PART { // size 0x220
     f32 scale_time;                 // 0x0fc
     f32 time_remaining;             // 0x100
     f32 initial_time;               // 0x104
+    u8 unknown_0108[0x4];           // 0x0108
 
     union { // size 0x4
         u32 flags;
 
         struct {                       // size 0x4
-            u32 : 3;                   // 0x108:0
-            u32 damage_characters : 1; // 0x108:3 (PART_FLAG_DAMAGE_CHARACTERS)
-            u32 : 28;                  // 0x108:4
+            u32 : 3;                   // 0x10c:0
+            u32 damage_characters : 1; // 0x10c:3 (PART_FLAG_DAMAGE_CHARACTERS)
+            u32 : 28;                  // 0x10c:4
         };
-    }; // 0x108
+    }; // 0x10c
 
     union { // size 0x18
         u32 pickup_data[6];
         i32 rotation_parameters[6];
-    }; // 0x10c
+    }; // 0x110
 
     /* rotation speeds (x, y, z) and the random spin of the part */
-    i32 spin_rates[5];   // 0x124
-    u16 rotation_x;      // 0x138
-    u16 rotation_y;      // 0x13a
-    u16 rotation_z;      // 0x13c
-    i16 part_id;         // 0x13e
-    u16 unknown_140;     // 0x140
-    u8 rotation_axes[2]; // 0x142
+    i32 spin_rates[5];   // 0x128
+    u16 rotation_x;      // 0x13c
+    u16 rotation_y;      // 0x13e
+    u16 rotation_z;      // 0x140
+    i16 part_id;         // 0x142
+    u16 unknown_140;     // 0x144
+    u8 rotation_axes[2]; // 0x146
 
     union { // size 0x4
         u32 active;
 
         struct {                        // size 0x4
-            u32 : 1;                    // 0x144:0
-            u32 stopped : 1;            // 0x144:1 it has stopped moving
-            u32 impact_pending : 1;     // 0x144:2 CastPart found an impact within this step
-            u32 : 1;                    // 0x144:3
-            u32 impact_on_platform : 1; // 0x144:4 the pending impact is on a platform (platform_id)
-            u32 scale_state : 2;        // 0x144:5 1: growing, 2: shrinking
-            u32 : 1;                    // 0x144:7
-            u32 below_cutoff : 1;       // 0x144:8 fell below its cutoff height
-            u32 : 23;                   // 0x144:9
+            u32 : 1;                    // 0x148:0
+            u32 stopped : 1;            // 0x148:1 it has stopped moving
+            u32 impact_pending : 1;     // 0x148:2 CastPart found an impact within this step
+            u32 : 1;                    // 0x148:3
+            u32 impact_on_platform : 1; // 0x148:4 the pending impact is on a platform (platform_id)
+            u32 scale_state : 2;        // 0x148:5 1: growing, 2: shrinking
+            u32 : 1;                    // 0x148:7
+            u32 below_cutoff : 1;       // 0x148:8 fell below its cutoff height
+            u32 : 23;                   // 0x148:9
         };
-    }; // 0x144
+    }; // 0x148
 
-    nuhspecial_s special;         // 0x148
-    nuhspecial_s *source_special; // 0x154
-    NUVEC lighting[7];            // 0x158
-    PART_ACTION callback_1ac;     // 0x1ac
-    PART_MOVE move_fn;            // 0x1b0
-    PART_ACTION deflect_fn;       // 0x1b4
-    PART_ACTION impact_fn;        // 0x1b8
-    PART_ACTION collision_fn;     // 0x1bc
-    PART_KILL kill_fn;            // 0x1c0
-    PART_ACTION update_fn;        // 0x1c4
-    PART_ACTION stop_fn;          // 0x1c8
-    PART_ACTION destroy_fn;       // 0x1cc
-    PART_DRAW draw_fn;            // 0x1d0
-    i32 inline_debris_handle;     // 0x1d4
-    i32 *debris_handle;           // 0x1d8
-    i32 *lighting_handle;         // 0x1dc
-    i32 effect_id_1e0;            // 0x1e0
-    i32 effect_id_1e4;            // 0x1e4
-    f32 trail_rate_a;             // 0x1e8
-    f32 trail_rate_b;             // 0x1ec
-    i32 effect_id_1f0;            // 0x1f0
-    i32 effect_id_1f4;            // 0x1f4
-    i32 effect_id_1f8;            // 0x1f8
-    f32 effect_scale;             // 0x1fc
-    u32 platform_id;              // 0x200
-    u16 damage;                   // 0x204
-    i8 player_mask;               // 0x206
-    u8 hostility_group;           // 0x207
-    u8 first_frame;               // 0x208
-    i8 surface_type;              // 0x209
-    u8 flicker_flags;             // 0x20a
-    i8 effect_slot;               // 0x20b
+    nuhspecial_s *source_special; // 0x14c
+
+    nuhspecial_s special;     // 0x150
+    NUVEC lighting[7];        // 0x15c
+    PART_ACTION callback_1ac; // 0x1b0
+    PART_MOVE move_fn;        // 0x1b4
+    PART_ACTION deflect_fn;   // 0x1b8
+    PART_ACTION impact_fn;    // 0x1bc
+    PART_ACTION collision_fn; // 0x1c0
+    PART_KILL kill_fn;        // 0x1c4
+    PART_ACTION update_fn;    // 0x1c8
+    PART_ACTION stop_fn;      // 0x1cc
+    PART_ACTION destroy_fn;   // 0x1d0
+    PART_DRAW draw_fn;        // 0x1d4
+    i32 inline_debris_handle; // 0x1d8
+    i32 *debris_handle;       // 0x1dc
+    i32 *lighting_handle;     // 0x1e0
+    i32 effect_id_1e0;        // 0x1e4
+    i32 effect_id_1e4;        // 0x1e8
+    f32 trail_rate_a;         // 0x1ec
+    f32 trail_rate_b;         // 0x1f0
+    i32 effect_id_1f0;        // 0x1f4
+    i32 effect_id_1f4;        // 0x1f8
+    i32 effect_id_1f8;        // 0x1fc
+    f32 effect_scale;         // 0x200
+    u32 platform_id;          // 0x204
+    u16 damage;               // 0x208
+    u8 unknown_020a[0xc];     // 0x020a
+    i8 player_mask;           // 0x216
+    u8 hostility_group;       // 0x217
+    u8 first_frame;           // 0x218
+    i8 surface_type;          // 0x219
+    u8 flicker_flags;         // 0x21a
+    i8 effect_slot;           // 0x21b
 
     union { // size 0x4
         f32 crate_spawn_delay;
         f32 speeder_index; /* the speeder chase bike parts: the KillPartsBikes slot, -1 for none */
-    }; // 0x20c
+    }; // 0x21c
 
     union { // size 0x4
         u32 user_word;
         struct GIZMOBLOWUP *carried_blowup; /* the blowup the grabber drops (Grabber_Drop) */
-    }; // 0x210
+    }; // 0x220
 
-    f32 particle_scale; // 0x214
+    f32 particle_scale; // 0x224
 
     union { // size 0x4
         u32 force_flags;
         struct GIZMOBLOWUP *supercarry_blowup; /* the carried blowup a thrown part stands for (SuperCarry_Throw) */
-    }; // 0x218
+    }; // 0x228
 
     union { // size 0x4
         u32 trail_state;
         f32 reflection_height;
-    }; // 0x21c
+    }; // 0x22c
+
+    u8 unknown_0230[0x20]; // 0x0230
 } PART;
 
-typedef struct ADDPART {            // size 0xc8
+typedef struct ADDPART {            // size 0xd8
     struct numtx_s *matrix;         // 0x00
     NUVEC *position;                // 0x04
     NUVEC *velocity;                // 0x08
@@ -297,6 +302,7 @@ typedef struct ADDPART {            // size 0xc8
     u32 rotation_parameters[6];     // 0xa8
     f32 model_scale;                // 0xc0
     u8 flicker_flags;               // 0xc4
+    u8 unknown_00c5[0x13];          // 0x00c5
 } ADDPART;
 
 typedef struct KILLPARTS_BIKE { // size 0x34

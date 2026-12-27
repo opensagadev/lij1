@@ -1,10 +1,71 @@
 // legogame/attracto.cpp: ported from saga-pc (tools/mapping/port.py).
 #include <new>
+#include "gameapi/edtools/edfile.h"
+#include "legoapi/actions/character/suit.h"
+#include "legoapi/characters/core/character.h"
+#include "legoapi/characters/motion.h"
+#include "legoapi/core/input/gamepads.h"
+#include "legoapi/core/input/qrand.h"
+#include "legoapi/gizmo/object/gizmopickup.h"
 #include "legoapi/gizmos/traps/attracto.h"
+#include "legoapi/gizmos/traps/shards.h"
+#include "legoapi/menus/core/gamemessage.h"
+#include "legoapi/misc/gamemain.h"
+#include "legoapi/misc/utilities.h"
+#include "legoapi/render/core/terrain.h"
+#include "legoapi/render/fx.h"
+#include "legoapi/world/level.h"
+#include "legoapi/world/world.h"
+#include "legoapi/world/world_shared.h"
+#include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/nuanimation_gen.h"
+#include "nu2api/nucore/NuMotionAccumFilter.h"
+#include "nu2api/nucore/nustring.h"
+#include "nu2api/numath/nufloat.h"
+#include "nu2api/numath/numtx.h"
+#include "nu2api/numath/nutrig.h"
+#include "nu2api/numath/nuvec.h"
 #include <stdio.h>
+#include "legoapi/items/collect/batarang.h"
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+typedef struct attracto_progress_recovered_s { // size 0x2c
+    u8 counts[32];                             // 0x00
+    u32 visible[1];                            // 0x20
+    u32 active[1];                             // 0x24
+    u32 filled[1];                             // 0x28
+} ATTRACTO_PROGRESS;
+
+extern "C" i32 Attractos_Load(WORLDINFO *world, void *unused) {
+    ATTRACTO *attracto;
+    i32 version;
+    i32 index;
+    char legacy_name[16];
+    if (world->attracto_count == 0) {
+        version = EdFileReadInt();
+        world->attracto_count = EdFileReadInt();
+        attracto = world->attractos;
+        for (index = 0; index < world->attracto_count; ++index, ++attracto) {
+            EdFileRead(attracto->name, 16);
+            EdFileReadNuVec(&attracto->position);
+            attracto->angle = EdFileReadShort();
+            attracto->capacity = EdFileReadUnsignedChar();
+            if (attracto->capacity < 1) {
+                attracto->capacity = 1;
+            } else if (attracto->capacity >= 255) {
+                attracto->capacity = 255;
+            }
+            if (version == 2) {
+                i32 length = EdFileReadChar();
+                EdFileRead(legacy_name, length);
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
 
 extern "C" void Attracto_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
@@ -12,40 +73,7 @@ extern "C" void Attracto_Activate(GIZMO *gizmo, i32 active) {
         attracto->active = active != 0;
     }
 }
-struct PART;
-struct DETONATOR_s;
-struct SUIT_INITIALIZER_RECORD;
-struct SIGNAL_s;
-struct AIPATHCNX;
-struct AIAREA;
-struct AIPATHNODE;
-struct AIPATH;
-struct AILOCATORSET;
-struct AIGROUP;
-struct player_coin_packet_s;
-struct player_force_los_slot_s;
-struct AITRIGGERSET_s;
-struct gameanimobj_s;
-struct gizobstacle_s;
-struct gizforce_s;
-struct CABLE_s;
-struct GIZSPINNER_s;
-struct player_batarang_slot_s;
-struct GAMEPAD;
-struct characterdata_s;
-struct GIZMOBLOWUP;
-struct nugspline_s;
-struct GIZBUILDIT;
 
-f32 GameShadow(GAMEOBJECT *object, NUVEC *position, f32 probe, i32 mask);
-
-void FindAnglesZX(NUVEC *, u16 *, u16 *);
-
-void NewTerrPlatformsOff(void);
-
-extern NUVEC ShadNorm;
-
-// from saga-pc legogame/attracto.cpp
 static void AttractoInitRecord(ATTRACTO *attracto) {
     f32 height;
     attracto->active_position.y = 0.0f;
@@ -68,6 +96,161 @@ static void AttractoInitRecord(ATTRACTO *attracto) {
     NuMtxTranslate(&attracto->transform, &attracto->position);
 }
 
-void Unk_InlineUser_0040a740(ATTRACTO *attracto) {
-    AttractoInitRecord(attracto);
+extern "C" void Attractos_Reset(WORLDINFO *world, void *unused, ATTRACTO_PROGRESS *progress) {
+    ATTRACTO *attracto;
+    i32 index;
+    if (world == NULL || (attracto = world->attractos) == NULL) {
+        return;
+    }
+    for (index = 0; index < world->attracto_count; ++index, ++attracto) {
+        AttractoInitRecord(attracto);
+        if (progress != NULL && index < 32) {
+            attracto->collected_count = progress->counts[index];
+            attracto->visible = (progress->visible[index / 32] & (1 << (index & 31))) != 0;
+            attracto->active = (progress->active[index / 32] & (1 << (index & 31))) != 0;
+            attracto->filled = (progress->filled[index / 32] & (1 << (index & 31))) != 0;
+        }
+    }
+}
+
+extern "C" void Attractos_Update(WORLDINFO *world, void *unused, f32 delta_time) {
+    ATTRACTO *attracto;
+    i32 index;
+    i32 alpha;
+    char text[32];
+    if (world == NULL || world->attractos == NULL) {
+        return;
+    }
+    alpha = (i32)(((f64)game_pulse * (f64)0.2f + (f64)0.6f) * 128.0);
+    attracto = world->attractos;
+    for (index = 0; index < world->attracto_count; ++index, ++attracto) {
+        NUVEC position;
+        GAME_MESSAGE *message;
+        if (!attracto->visible || !attracto->active || attracto->filled) {
+            continue;
+        }
+        sprintf(text, "%i/%i", attracto->collected_count, attracto->capacity);
+        position.x = attracto->position.x;
+        position.y = (f64)attracto->position.y + (f64)0.7f;
+        position.z = attracto->position.z;
+        message = AddGameMessage(text, &position, 2.3f, NULL, 0.0f, 255, 255, 255,
+                                 GAMEMSG_WORLD_POSITION | GAMEMSG_FOLLOW | GAMEMSG_WORLD_SCALE | GAMEMSG_ONE_FRAME | GAMEMSG_KEEP, 0.0f);
+        if (message != NULL) {
+            message->alpha = (u8)alpha;
+        }
+    }
+}
+
+ATTRACTO *Attracto_FindNearest(WORLDINFO *world, NUVEC *position, GAMEOBJECT *object, f32 *distance) {
+    ATTRACTO *attracto = world->attractos;
+    ATTRACTO *nearest = NULL;
+    f32 best = 1.0e9f;
+    i32 index;
+    for (index = 0; index < world->attracto_count; ++index, ++attracto) {
+        f32 candidate;
+        if (object != NULL) {
+            if (!attracto->visible || !attracto->active || attracto->filled) {
+                continue;
+            }
+            candidate = NuVecDistSqr(position, &attracto->active_position, NULL);
+        } else {
+            candidate = NuVecDistSqr(position, &attracto->position, NULL);
+        }
+        if (candidate < best) {
+            best = candidate;
+            nearest = attracto;
+        }
+    }
+    if (distance != NULL) {
+        *distance = best;
+    }
+    return nearest;
+}
+
+i32 Attractos_GetMaxGizmos(void *context) {
+    WORLDINFO_s *world = (WORLDINFO_s *)context;
+    return world != NULL ? world->current_level->max_attractos : 0;
+}
+
+// LIJ1 keeps the name and the position in front of the matrix.
+typedef struct ATTRACTO_40aeb0 {
+    char name[16]; // 0x00
+    nuvec_s pos;   // 0x10
+    u8 pad1c[0x62 - 0x1c];
+    u8 active : 1;  // 0x62
+    u8 visible : 1; // 0x62 bit 1
+    u8 filled : 1;  // 0x62 bit 2
+} ATTRACTO_40aeb0;
+
+char *Attracto_GetGizmoName(GIZMO *gizmo) {
+    return gizmo != NULL ? ((ATTRACTO_40aeb0 *)gizmo->object)->name : NULL;
+}
+
+extern "C" i32 Attracto_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
+    return gizmo->attracto->filled;
+}
+
+extern "C" char *Attracto_OutputName = "Filled";
+
+char *Attracto_GetOutputName(GIZMO *gizmo, i32 output) {
+    return Attracto_OutputName;
+}
+
+i32 Attracto_GetNumOutputs(GIZMO *gizmo) {
+    return 1;
+}
+
+extern "C" void *Attractos_AllocateProgressData(VARIPTR *start, VARIPTR *end) {
+    return GizmoBufferAlloc(start, end, sizeof(ATTRACTO_PROGRESS));
+}
+
+extern "C" void Attractos_ClearProgress(void *world, ATTRACTO_PROGRESS *progress) {
+    if (progress != NULL) {
+        memset(progress->counts, 0, sizeof(progress->counts));
+        memset(progress->visible, 0xff, sizeof(progress->visible));
+        memset(progress->active, 0xff, sizeof(progress->active));
+        memset(progress->filled, 0, sizeof(progress->filled));
+    }
+}
+
+extern "C" void Attractos_StoreProgress(WORLDINFO *world, void *unused, ATTRACTO_PROGRESS *progress) {
+    ATTRACTO *attracto;
+    i32 index;
+    if (progress == NULL) {
+        return;
+    }
+    Attractos_ClearProgress(NULL, progress);
+    if (world != NULL && world->attractos != NULL) {
+        attracto = world->attractos;
+        for (index = 0; index < world->attracto_count && index < 32; ++index, ++attracto) {
+            i32 word;
+            u32 mask;
+            progress->counts[index] = attracto->collected_count;
+            word = index / 32;
+            mask = 1 << (index & 31);
+            if (!attracto->visible) {
+                progress->visible[word] &= ~mask;
+            }
+            if (!attracto->active) {
+                progress->active[word] &= ~mask;
+            }
+            if (attracto->filled) {
+                progress->filled[word] |= mask;
+            }
+        }
+    }
+}
+
+extern "C" NUVEC *Attracto_GetPos(GIZMO *gizmo) {
+    if (gizmo == NULL) {
+        return NULL;
+    }
+    return &gizmo->attracto->position;
+}
+
+void Attracto_GetPos_Top(ATTRACTO *attracto, NUVEC *position) {
+    if (attracto != NULL && position != NULL) {
+        *position = attracto->position;
+        position->y = position->y + 1.0;
+    }
 }

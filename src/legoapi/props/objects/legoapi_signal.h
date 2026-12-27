@@ -38,7 +38,7 @@ struct SIGNALPROGRESS_s {  // size 0x28
 
 typedef struct SIGNAL_s SIGNAL_s;
 
-struct SIGNAL_s {          // size 0x94
+struct SIGNAL_s {          // size 0x3d0
     char name[16];         // 0x00
     NUMTX matrix;          // 0x10
     NUVEC position;        // 0x50
@@ -50,26 +50,29 @@ struct SIGNAL_s {          // size 0x94
     i16 animation_2;       // 0x66
     char character_letter; // 0x68
     char suit_letter;      // 0x69
+    u8 unknown_006a[0xd];  // 0x006a
 
     union { // size 0x1
         u8 flags;
 
         struct {                   // size 0x1
-            u8 visible : 1;        // 0x6a:0
-            u8 active : 1;         // 0x6a:1
-            u8 in_use : 1;         // 0x6a:2
-            u8 reserved_flags : 5; // 0x6a:3
+            u8 visible : 1;        // 0x77:0
+            u8 active : 1;         // 0x77:1
+            u8 in_use : 1;         // 0x77:2
+            u8 reserved_flags : 5; // 0x77:3
         };
-    }; // 0x6a
+    }; // 0x77
 
-    u8 pad_6b;                            // 0x6b
-    f32 radius;                           // 0x6c
-    f32 scale;                            // 0x70
-    NUVEC normal;                         // 0x74
-    struct SUIT_INITIALIZER_RECORD *suit; // 0x80
-    NUVEC target_position;                // 0x84
-    i16 platform_id;                      // 0x90
-    u16 pad_92;                           // 0x92
+    u8 pad_6b;                            // 0x78
+    f32 radius;                           // 0x79
+    f32 scale;                            // 0x7d
+    u8 unknown_0081[0xb];                 // 0x0081
+    struct SUIT_INITIALIZER_RECORD *suit; // 0x8c
+    NUVEC target_position;                // 0x90
+    u8 unknown_009c[0xc];                 // 0x009c
+    i16 platform_id;                      // 0xa8
+    u16 pad_92;                           // 0xaa
+    u8 unknown_00ac[0x324];               // 0x00ac
 };
 
 /* SIGNAL_s.flags, the bitfields */

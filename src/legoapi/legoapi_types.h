@@ -200,40 +200,44 @@ typedef struct CUT_LOAD_SUBTITLE { // size 0x28
     f32 fade_time;                 // 0x24
 } CUT_LOAD_SUBTITLE;
 
-typedef struct cutinfo_s {                  // size 0x190
+typedef struct cutinfo_s {                  // size 0x198
     void *scene;                            // 0x000
     struct instnugcutscene_s *instance;     // 0x004
     char name[64];                          // 0x008
     CUT_PLAYER_STATE *player_states;        // 0x048
     u8 player_state_count;                  // 0x04c
-    u8 unknown_4d[3];                       // 0x04d
+    u8 subtitle_shown;                      // 0x04d
+    u8 unknown_004e[0x1];                   // 0x004e
+    u8 end_flags;                           // 0x04f
     u32 flags;                              // 0x050
     f32 previous_frame;                     // 0x054
-    f32 current_frame;                      // 0x058
-    f32 frames_per_second;                  // 0x05c
-    f32 burnout_threshold;                  // 0x060
-    f32 burnout_intensity;                  // 0x064
-    f32 burnout_flare;                      // 0x068
-    f32 camera_near_clip;                   // 0x06c
-    CUT_LOAD_SFX sfx[6];                    // 0x070
-    u16 camera_far_clip;                    // 0x0e8
-    i16 legacy_music_index;                 // 0x0ea
-    i16 skip_level;                         // 0x0ec
-    u8 linked_audio;                        // 0x0ee
-    u8 blob_shadow_alpha;                   // 0x0ef
-    u8 blob_shadow_fade_near;               // 0x0f0
-    u8 blob_shadow_fade_far;                // 0x0f1
-    u8 reflection_range;                    // 0x0f2
-    i8 debris_render_group;                 // 0x0f3
-    char door_name[16];                     // 0x0f4
-    char next_cutscene[64];                 // 0x104
-    CUT_LOAD_TEXANIM texture_animations[4]; // 0x144
-    CUT_LOAD_FADE_FOG fade_fog[2];          // 0x164
-    CUT_LOAD_SUBTITLE *subtitle_data;       // 0x184
-    u16 subtitle_count;                     // 0x188
-    u8 end_flags;                           // 0x18a
-    u8 subtitle_shown;                      // 0x18b
-    i32 music_handle;                       // 0x18c
+    u8 unknown_0058[0x4];                   // 0x0058
+    f32 current_frame;                      // 0x05c
+    f32 frames_per_second;                  // 0x060
+    f32 burnout_threshold;                  // 0x064
+    f32 burnout_intensity;                  // 0x068
+    f32 burnout_flare;                      // 0x06c
+    f32 camera_near_clip;                   // 0x070
+    CUT_LOAD_SFX sfx[6];                    // 0x074
+    u8 reflection_range;                    // 0x0ec
+    i8 debris_render_group;                 // 0x0ed
+    u8 unknown_00ee[0x2];                   // 0x00ee
+    u16 camera_far_clip;                    // 0x0f0
+    i16 legacy_music_index;                 // 0x0f2
+    i16 skip_level;                         // 0x0f4
+    u8 linked_audio;                        // 0x0f6
+    u8 blob_shadow_alpha;                   // 0x0f7
+    u8 blob_shadow_fade_near;               // 0x0f8
+    u8 blob_shadow_fade_far;                // 0x0f9
+    u8 unknown_00fa[0x2];                   // 0x00fa
+    char door_name[16];                     // 0x0fc
+    char next_cutscene[64];                 // 0x10c
+    CUT_LOAD_TEXANIM texture_animations[4]; // 0x14c
+    CUT_LOAD_FADE_FOG fade_fog[2];          // 0x16c
+    u8 unknown_018c[0x2];                   // 0x018c
+    u16 subtitle_count;                     // 0x18e
+    CUT_LOAD_SUBTITLE *subtitle_data;       // 0x190
+    i32 music_handle;                       // 0x194
 } CUTINFO;
 
 typedef struct gameanimset_s GAMEANIMSET;
@@ -380,23 +384,14 @@ typedef struct minitrooperteam_s minitrooperteam_s;
 typedef struct nugraph_s nugraph_s;
 typedef struct shopitem_s shopitem_s;
 
-struct AREASAVE_s {           // size 0xc
+struct AREASAVE_s {           // size 0x10
+    u8 true_hero_complete[2]; // 0x-2
     u8 complete;              // 0x0
     u8 area_complete;         // 0x1
-    u8 true_hero_complete[2]; // 0x2
-    u8 minikit_complete;      // 0x4
+    u8 unknown_0002[0x2];     // 0x0002
 
-    union { // size 0x3
-        u8 unknown_5[3];
-
-        struct {                    // size 0x3
-            u8 minikit_count;       // 0x5
-            u8 red_brick_collected; // 0x6
-            u8 reserved_0x7;        // 0x7
-        };
-    }; // 0x5
-
-    f32 challenge_trial_time; // 0x8
+    f32 challenge_trial_time; // 0x4
+    u8 unknown_0008[0x8];     // 0x0008
 };
 
 struct STATUSPACKET_LSW_s { // size 0x4
@@ -544,8 +539,8 @@ enum { EDCAM_FREEDOM_YAW = 16 };
 #define GAMEANIMSET_STATE_AT_START 0
 #define GAMEANIMSET_STATE_FORWARD 1 /* playing, all forward */
 #define GAMEANIMSET_STATE_AT_END 2
-#define GAMEANIMSET_STATE_BACKWARD 3 /* playing, some backward */
-#define GAMEANIMSET_STATE_PART_WAY 4 /* stopped between start and end */
+#define GAMEANIMSET_STATE_BACKWARD 0x4 /* playing, some backward */
+#define GAMEANIMSET_STATE_PART_WAY 4   /* stopped between start and end */
 
 enum { GAMEANIMSET_VISIBILITY_ALL = 2 };
 
@@ -904,7 +899,7 @@ extern "C" {
 #endif
 #endif
 
-struct AITRIGGERSET_s { // size 0x214
+struct AITRIGGERSET_s { // size 0x254
 
     union { // size 0x204
         u8 pad_000[516];
@@ -930,30 +925,31 @@ struct AITRIGGERSET_s { // size 0x214
 
     i8 trigger_indices[8]; // 0x204
 
-    u8 trigger_count; // 0x20c
-    u8 unknown_20d;   // 0x20d
+    u8 trigger_count;      // 0x20c
+    u8 unknown_20d;        // 0x20d
+    u8 unknown_020e[0x40]; // 0x020e
     /* one bit per trigger a player holds */
-    u16 occupied; // 0x20e
+    u16 occupied; // 0x24e
 
     union { // size 0x2
         u16 flags_word;
 
         struct {             // size 0x2
-            u8 flags;        // 0x210
-            u8 reserved_211; // 0x211
+            u8 flags;        // 0x250
+            u8 reserved_211; // 0x251
         };
-    }; // 0x210
+    }; // 0x250
 
-    u8 reserved_212[2]; // 0x212
+    u8 unknown_0252[0x2]; // 0x0252
 };
 
-struct AITRIGGERSETSYS_s {          // size 0x4304
+struct AITRIGGERSETSYS_s {          // size 0x4b04
     struct AITRIGGERSET_s sets[32]; // 0x0000
     /* per object id, the set it helps with */
-    i8 assigned_set[64]; // 0x4280
+    i8 assigned_set[64]; // 0x4a80
     /* per object id, the trigger in that set */
-    i8 assigned_trigger[64]; // 0x42c0
-    i32 unknown_4300;        // 0x4300
+    i8 assigned_trigger[64]; // 0x4ac0
+    i32 unknown_4300;        // 0x4b00
 };
 
 struct shopitem_s {              // size 0x74
@@ -972,12 +968,12 @@ struct shopitem_s {              // size 0x74
 #define AIPATHCNX_TARGET_CUTSCENE 1
 #define AIPATHCNX_TARGET_BUILDIT 2
 #define AIPATHCNX_TARGET_GIZMO 3
-#define AIPATHCNX_TARGET_BLOWUP 4
+#define AIPATHCNX_TARGET_BLOWUP 0x7
 #define AIPATHCNX_TARGET_FAKE_ANIMATION 5 /* no target object, fake_animation_id */
-#define AIPATHCNX_TARGET_FLOW 6
-#define AIPATHCNX_TARGET_FORCE 7
-#define AIPATHCNX_TARGET_OBSTACLE 8
-#define AIPATHCNX_TARGET_ZIPUP 9
+#define AIPATHCNX_TARGET_FLOW 0x4
+#define AIPATHCNX_TARGET_FORCE 0x8
+#define AIPATHCNX_TARGET_OBSTACLE 0x9
+#define AIPATHCNX_TARGET_ZIPUP 0xa
 
 struct AIPATHCNXCONTROLLER_s {    // size 0xa8
     NULISTLNK links;              // 0x00
@@ -1366,7 +1362,7 @@ struct gameanimobjpool_s {     // size 0x14
     void *object_data;         // 0x10
 };
 
-struct gameanimset_s {        // size 0x1c
+struct gameanimset_s {        // size 0x28
     NULISTLNK links;          // 0x00
     u8 object_count;          // 0x08
     u8 animated_object_count; // 0x09
@@ -1382,10 +1378,12 @@ struct gameanimset_s {        // size 0x1c
         };
     }; // 0x0a
 
-    i32 state;                    // 0x0c
-    GAMEANIMOBJPOOL *object_pool; // 0x10
-    GAMEANIMSYS *system;          // 0x14
-    GAMEANIMOBJ *objects;         // 0x18
+    u8 unknown_000c[0xc]; // 0x000c
+
+    i32 state;                    // 0x18
+    GAMEANIMOBJPOOL *object_pool; // 0x1c
+    GAMEANIMSYS *system;          // 0x20
+    GAMEANIMOBJ *objects;         // 0x24
 };
 
 /* gameanimset_s.flags, from gameanim.c. */
@@ -1399,7 +1397,7 @@ struct gameanimsys_s {     // size 0x10
     GAMEANIMSET **sets;    // 0xc
 };
 
-typedef struct gizobstacle_s {              // size 0xa0
+typedef struct gizobstacle_s {              // size 0xc8
     char name[16];                          // 0x00
     NUVEC position;                         // 0x10
     NUVEC secondary_position;               // 0x1c
@@ -1408,73 +1406,66 @@ typedef struct gizobstacle_s {              // size 0xa0
     struct gameobject_s *triggering_object; // 0x38
     f32 auto_return_delay;                  // 0x3c
     f32 auto_return_timer;                  // 0x40
-    f32 trigger_radius;                     // 0x44
-    f32 animation_speed;                    // 0x48
-    f32 forward_speed_factor;               // 0x4c
-    f32 backward_speed_factor;              // 0x50
-    f32 reflection_alpha;                   // 0x54
-    f32 evaluated_radius;                   // 0x58
-    NUVEC trigger_box_half_extents;         // 0x5c
-    u32 config_flags;                       // 0x68
-    u32 exclude_flags;                      // 0x6c
-    NUVEC pickup_offset;                    // 0x70
-    f32 pickup_scatter_height;              // 0x7c
-    i16 pickup_direction_x;                 // 0x80
-    i16 pickup_direction_y;                 // 0x82
-    i16 trigger_box_yaw;                    // 0x84
-    i16 room_id;                            // 0x86
-    i16 blowup_type;                        // 0x88
+    u8 unknown_0044[0x14];                  // 0x0044
+    f32 trigger_radius;                     // 0x58
+    f32 animation_speed;                    // 0x5c
+    f32 forward_speed_factor;               // 0x60
+    f32 backward_speed_factor;              // 0x64
+    f32 reflection_alpha;                   // 0x68
+    f32 evaluated_radius;                   // 0x6c
+    u8 unknown_0070[0x10];                  // 0x0070
+    NUVEC trigger_box_half_extents;         // 0x80
+    u32 config_flags;                       // 0x8c
+    u32 exclude_flags;                      // 0x90
+    NUVEC pickup_offset;                    // 0x94
+    f32 pickup_scatter_height;              // 0xa0
+    i16 pickup_direction_x;                 // 0xa4
+    i16 pickup_direction_y;                 // 0xa6
+    u8 unknown_00a8[0xc];                   // 0x00a8
+    i16 trigger_box_yaw;                    // 0xb4
+    i16 room_id;                            // 0xb6
+    i16 blowup_type;                        // 0xb8
 
     union { // size 0x2
         i16 pickup_count;
         u16 completion_score;
-    }; // 0x8a
+    }; // 0xba
 
-    i16 start_sfx_id;  // 0x8c
-    i16 stop_sfx_id;   // 0x8e
-    u8 playback_state; // 0x90
-    u8 mode;           // 0x91
-    u8 trigger_mode;   // 0x92
-    u8 unknown_093;    // 0x93
-
-    union { // size 0x4
-        u32 progress_flags;
-
-        struct {              // size 0x4
-            u32 active : 1;   // 0x94:0
-            u32 visible : 1;  // 0x94:1
-            u32 unknown : 30; // 0x94:2
-        } progress_bits;
-    }; // 0x94
-
-    i32 proximity_output; // 0x98
+    i16 start_sfx_id;  // 0xbc
+    i16 stop_sfx_id;   // 0xbe
+    u8 playback_state; // 0xc0
+    u8 mode;           // 0xc1
+    u8 trigger_mode;   // 0xc2
+    u8 unknown_093;    // 0xc3
 
     union { // size 0x4
         u32 runtime_flags;
 
         struct {                         // size 0x4
-            u32 pickups_spawned : 1;     // 0x9c:0
-            u32 pending_blowup_type : 1; // 0x9c:1
-            u32 ai_active : 1;           // 0x9c:2
-            u32 blocked : 1;             // 0x9c:3
-            u32 has_platform : 1;        // 0x9c:4
-            u32 anim_object_bit_1 : 1;   // 0x9c:5
-            u32 trigger_latched : 1;     // 0x9c:6
-            u32 destroyed : 1;           // 0x9c:7
-            u32 unknown : 24;            // 0x9c:8
+            u32 pickups_spawned : 1;     // 0xc4:0
+            u32 pending_blowup_type : 1; // 0xc4:1
+            u32 ai_active : 1;           // 0xc4:2
+            u32 blocked : 1;             // 0xc4:3
+            u32 has_platform : 1;        // 0xc4:4
+            u32 anim_object_bit_1 : 1;   // 0xc4:5
+            u32 trigger_latched : 1;     // 0xc4:6
+            u32 destroyed : 1;           // 0xc4:7
+            u32 unknown : 24;            // 0xc4:8
         } runtime_bits;
-    }; // 0x9c
+    }; // 0xc4
+
+    i32 proximity_output; // 0xc8
 } GIZOBSTACLE;
 
 /* gizobstacle_s.runtime_flags: the bits gizobstacle.c saves in the level progress, and the AI script's
  * locks (AlwaysTriggerObstacle and ObstacleLockedOpen, CanTriggerObstacle and ObstacleLockedShut). */
-#define GIZOBSTACLE_PICKUPS_SPAWNED 0x1 /* the reward has been released */
-#define GIZOBSTACLE_BLOWUP_NAME 0x2     /* blowup_type holds a name table id until the post-load */
-#define GIZOBSTACLE_LOCKED_OPEN 0x4
-#define GIZOBSTACLE_LOCKED_SHUT 0x8
-#define GIZOBSTACLE_ON_PLATFORM 0x10 /* an animated object has a terrain platform */
-#define GIZOBSTACLE_TRIGGER_LATCHED 0x40
-#define GIZOBSTACLE_DESTROYED 0x80
+#define GIZOBSTACLE_PICKUPS_SPAWNED 0x800 /* the reward has been released */
+#define GIZOBSTACLE_BLOWUP_NAME 0x1000    /* blowup_type holds a name table id until the post-load */
+#define GIZOBSTACLE_LOCKED_OPEN 0x2000
+#define GIZOBSTACLE_LOCKED_SHUT 0x4000
+#define GIZOBSTACLE_ON_PLATFORM 0x8000 /* an animated object has a terrain platform */
+#define GIZOBSTACLE_TRIGGER_LATCHED 0x20000
+#define GIZOBSTACLE_DESTROYED 0x40000
 
 /* gizobstacle_s.config_flags: the level file's options for the proximity trigger (GizObstacleUpdate_Proximity and
  * GizObstacle_SatisfyingTerrainChecks); 0x40, 0x80, 0x100, 0x200, 0x800 and 0x1000 are not named yet. */
@@ -1489,7 +1480,7 @@ typedef struct gizobstacle_s {              // size 0xa0
 #define GIZOBSTACLE_CONFIG_BADDIES_ONLY 0x4000
 
 /* gizobstacle_s.progress_flags, from gizobstacle.c. */
-#define OBSTACLE_ACTIVE 0x1            /* GizmoObstacle_Activate (saved in the progress) */
+#define OBSTACLE_ACTIVE 0x100001       /* GizmoObstacle_Activate (saved in the progress) */
 #define OBSTACLE_VISIBLE 0x2           /* saved in the progress */
 #define OBSTACLE_TECHNO_CONTROLLED 0x4 /* GizObstacle_SetTechnoControlled */
 #define OBSTACLE_PUSH_CONTROLLED 0x8   /* GizObstacle_SetPushControlled */
@@ -1513,7 +1504,7 @@ typedef struct gizobstacle_s {              // size 0xa0
 
 typedef void (*PICKUP_COLLECT_FN)(struct WORLDINFO_s *, struct GIZMOPICKUP *, i32, struct gameobject_s *, i32);
 
-typedef struct GIZMO_PICKUP_TYPE { // size 0x38
+typedef struct GIZMO_PICKUP_TYPE { // size 0x3c
     char *name;                    // 0x00
     char *activation_sfx_name;     // 0x04
     char *collection_sfx_name;     // 0x08
@@ -1532,8 +1523,9 @@ typedef struct GIZMO_PICKUP_TYPE { // size 0x38
     PICKUP_COLLECT_FN collect_fn; // 0x28
     i16 debris_id;                // 0x2c
     i16 overlay_model_id;         // 0x2e
-    f32 shadow_extent_x;          // 0x30
-    f32 shadow_extent_z;          // 0x34
+    u8 unknown_0030[0x4];         // 0x0030
+    f32 shadow_extent_x;          // 0x34
+    f32 shadow_extent_z;          // 0x38
 } GIZMO_PICKUP_TYPE;
 
 struct gizforce_s {                    // size 0xa4
@@ -1672,7 +1664,7 @@ extern "C" {
 }
 #endif
 
-struct CABLE_s {                 // size 0x1ec
+struct CABLE_s {                 // size 0x1f0
     struct gameobject_s *source; // 0x000
     struct gameobject_s *target; // 0x004
     NUVEC points[16];            // 0x008
@@ -1680,15 +1672,15 @@ struct CABLE_s {                 // size 0x1ec
     f32 segment_lengths[15];     // 0x188
     f32 max_length;              // 0x1c4
     f32 total_length;            // 0x1c8
-    u8 unknown_1cc[4];           // 0x1cc
+    u8 unknown_01cc[0x4];        // 0x01cc
     f32 slack;                   // 0x1d0
     f32 pull_time;               // 0x1d4
     u8 wrap_indices[15];         // 0x1d8
-    u8 point_count;              // 0x1e7
-    u8 wrap_count;               // 0x1e8
-    u16 active : 1;              // 0x1ea:0
-    u16 can_detach : 1;          // 0x1ea:1 the special button of the source releases the cable
-    u16 released : 1;            // 0x1ea:2 let go: it falls to the ground and is destroyed there
+    u8 unknown_01e7[0x4];        // 0x01e7
+    u8 point_count;              // 0x1eb
+    u8 wrap_count;               // 0x1ec
+    u8 unknown_01ed[0x1];        // 0x01ed
+    u16 active : 1;              // 0x1ee:0
 };
 
 /* STATUS_STAGE_s.step: StatusStage_Reset sets STATUS_STEP_WAITING until the status background starts the stage
@@ -1775,62 +1767,60 @@ typedef struct RUMBLE_PACKET_RESOURCE { // size 0x14
     u8 active;    // 0x10
 } RUMBLE_PACKET_RESOURCE;
 
-struct STATUSPACKET_s {                                                                      // size 0x14c
+struct STATUSPACKET_s {                                                                      // size 0x158
     struct STATUSPACKET_LSW_s *lsw_packet;                                                   // 0x000
     i32 (*init_callback)(struct WORLDINFO_s *arg0, struct STATUSPACKET_s *arg1);             // 0x004
     i32 (*finish_callback)(struct WORLDINFO_s *arg0, struct STATUSPACKET_s *arg1, i32 arg2); // 0x008
     void (*reset_callback)(struct STATUSPACKET_s *arg0);                                     // 0x00c
     void (*draw_background_callback)(struct STATUSPACKET_s *arg0);                           // 0x010
-    struct area_data_s *area;                                                                // 0x014
-    struct episode_data_s *episode;                                                          // 0x018
-    u32 *score;                                                                              // 0x01c
-    struct mission_data_s *mission;                                                          // 0x020
-    RUMBLE_PACKET_RESOURCE rumble[2];                                                        // 0x024
-    f32 area_time;                                                                           // 0x04c
-    f32 collected_score;                                                                     // 0x050
-    f32 true_hero_target;                                                                    // 0x054
-    f32 true_hero_percent;                                                                   // 0x058
-    f32 previous_best_time;                                                                  // 0x05c
-    f32 new_best_time;                                                                       // 0x060
-    f32 elapsed_time;                                                                        // 0x064
-    f32 stage_delay;                                                                         // 0x068
-    u32 previous_best_score;                                                                 // 0x06c
-    u32 new_best_score;                                                                      // 0x070
-    u32 original_score;                                                                      // 0x074
-    u32 reward_score;                                                                        // 0x078
-    u32 time_reward_score;                                                                   // 0x07c
-    u32 final_reward_score;                                                                  // 0x080
-    u32 coins_remaining[2];                                                                  // 0x084
-    u32 coins_collected[2];                                                                  // 0x08c
-    i32 new_minikits;                                                                        // 0x094
-    u32 unknown_98;                                                                          // 0x098
+    u8 unknown_0014[0x8];                                                                    // 0x0014
+    struct area_data_s *area;                                                                // 0x01c
+    struct episode_data_s *episode;                                                          // 0x020
+    u32 *score;                                                                              // 0x024
+    struct mission_data_s *mission;                                                          // 0x028
+    RUMBLE_PACKET_RESOURCE rumble[2];                                                        // 0x02c
+    f32 area_time;                                                                           // 0x054
+    f32 collected_score;                                                                     // 0x058
+    f32 true_hero_target;                                                                    // 0x05c
+    f32 true_hero_percent;                                                                   // 0x060
+    f32 previous_best_time;                                                                  // 0x064
+    f32 new_best_time;                                                                       // 0x068
+    f32 elapsed_time;                                                                        // 0x06c
+    f32 stage_delay;                                                                         // 0x070
+    u32 previous_best_score;                                                                 // 0x074
+    u32 new_best_score;                                                                      // 0x078
+    u32 original_score;                                                                      // 0x07c
+    u32 reward_score;                                                                        // 0x080
+    u32 time_reward_score;                                                                   // 0x084
+    u32 final_reward_score;                                                                  // 0x088
+    u32 coins_remaining[2];                                                                  // 0x08c
+    u32 coins_collected[2];                                                                  // 0x094
+    i32 new_minikits;                                                                        // 0x09c
+    u32 unknown_98;                                                                          // 0x0a0
+    u8 unknown_00a4[0x4];                                                                    // 0x00a4
 
     union { // size 0x4
         i16 player_models[2];
 
         struct {               // size 0x4
-            i16 player0_model; // 0x09c
-            i16 player1_model; // 0x09e
+            i16 player0_model; // 0x0a8
+            i16 player1_model; // 0x0aa
         };
-    }; // 0x09c
-
-    i16 area_id;   // 0x0a0
-    i8 episode_id; // 0x0a2
-    u8 unknown_a3; // 0x0a3
+    }; // 0x0a8
 
     union { // size 0x2
         u8 player_active[2];
 
         struct {               // size 0x2
-            u8 player0_active; // 0x0a4
-            u8 player1_active; // 0x0a5
+            u8 player0_active; // 0x0ac
+            u8 player1_active; // 0x0ad
         };
-    }; // 0x0a4
+    }; // 0x0ac
 
-    u8 challenge_state;   // 0x0a6
-    u8 mission_state;     // 0x0a7
-    f32 superstory_time;  // 0x0a8
-    u32 superstory_score; // 0x0ac
+    u8 challenge_state;   // 0x0ae
+    u8 mission_state;     // 0x0af
+    f32 superstory_time;  // 0x0b0
+    u32 superstory_score; // 0x0b4
 
     union { // size 0x4
         u32 flags_word;
@@ -1841,57 +1831,60 @@ struct STATUSPACKET_s {                                                         
                 u8 result_flags;
 
                 struct {                         // size 0x1
-                    u8 : 2;                      // 0x0b0:0
-                    u8 true_hero_complete : 1;   // 0x0b0:2
-                    u8 next_area_unlocked : 1;   // 0x0b0:3
-                    u8 new_minikit_complete : 1; // 0x0b0:4
-                    u8 bonus_winner : 1;         // 0x0b0:5
-                    u8 free_play : 1;            // 0x0b0:6
-                    u8 vehicle_area : 1;         // 0x0b0:7
+                    u8 : 2;                      // 0x0b8:0
+                    u8 true_hero_complete : 1;   // 0x0b8:2
+                    u8 next_area_unlocked : 1;   // 0x0b8:3
+                    u8 new_minikit_complete : 1; // 0x0b8:4
+                    u8 bonus_winner : 1;         // 0x0b8:5
+                    u8 free_play : 1;            // 0x0b8:6
+                    u8 vehicle_area : 1;         // 0x0b8:7
                 };
-            }; // 0x0b0
+            }; // 0x0b8
 
             union { // size 0x1
                 u8 mode_flags;
 
                 struct {                     // size 0x1
-                    u8 bonus_mode : 1;       // 0x0b1:0
-                    u8 super_bonus_mode : 1; // 0x0b1:1
-                    u8 super_story_mode : 1; // 0x0b1:2
-                    u8 saved_and_exited : 1; // 0x0b1:3
-                    u8 continue_story : 1;   // 0x0b1:4
-                    u8 : 3;                  // 0x0b1:5
+                    u8 bonus_mode : 1;       // 0x0b9:0
+                    u8 super_bonus_mode : 1; // 0x0b9:1
+                    u8 super_story_mode : 1; // 0x0b9:2
+                    u8 saved_and_exited : 1; // 0x0b9:3
+                    u8 continue_story : 1;   // 0x0b9:4
+                    u8 : 3;                  // 0x0b9:5
                 };
-            }; // 0x0b1
+            }; // 0x0b9
 
-            u8 reserved_flags_b2[2]; // 0x0b2
+            u8 reserved_flags_b2[2]; // 0x0ba
         };
-    }; // 0x0b0
+    }; // 0x0b8
 
-    u8 status_flags;                         // 0x0b4
-    u8 minikit_count;                        // 0x0b5
-    u8 minikit_max;                          // 0x0b6
-    u8 stage_count;                          // 0x0b7
-    i8 current_gold_brick;                   // 0x0b8
-    u8 save_state;                           // 0x0b9
-    u8 prompt_choice;                        // 0x0ba
-    u8 newly_completed;                      // 0x0bb
-    u8 previous_completion;                  // 0x0bc
-    u8 previous_gold_bricks;                 // 0x0bd
-    u8 displayed_gold_bricks;                // 0x0be
-    u8 completion_shown;                     // 0x0bf
-    i8 pending_area;                         // 0x0c0
-    u8 field_0xbf[7];                        // 0x0c1
-    i8 stage_types[40];                      // 0x0c8
-    u8 gold_brick_enabled[40];               // 0x0f0
-    i16 next_area;                           // 0x118
-    i8 chapter;                              // 0x11a
-    u8 unknown_119[1];                       // 0x11b
-    struct STATUS_STAGE_s *previous_stage_2; // 0x11c
-    struct STATUS_STAGE_s *previous_stage;   // 0x120
-    struct STATUS_STAGE_s *stage;            // 0x124
-    struct STATUS_STAGE_s *next_stage;       // 0x128
-    i16 gold_brick_messages[16];             // 0x12c
+    u8 status_flags;           // 0x0bc
+    u8 minikit_count;          // 0x0bd
+    u8 minikit_max;            // 0x0be
+    u8 stage_count;            // 0x0bf
+    i8 current_gold_brick;     // 0x0c0
+    u8 save_state;             // 0x0c1
+    u8 prompt_choice;          // 0x0c2
+    u8 newly_completed;        // 0x0c3
+    u8 previous_completion;    // 0x0c4
+    u8 previous_gold_bricks;   // 0x0c5
+    u8 displayed_gold_bricks;  // 0x0c6
+    u8 completion_shown;       // 0x0c7
+    i8 pending_area;           // 0x0c8
+    u8 field_0xbf[7];          // 0x0c9
+    i8 stage_types[40];        // 0x0d0
+    u8 gold_brick_enabled[40]; // 0x0f8
+    u8 unknown_0120[0x2];      // 0x0120
+
+    i16 area_id;                             // 0x122
+    i16 next_area;                           // 0x124
+    i8 chapter;                              // 0x126
+    u8 unknown_0127[0x1];                    // 0x0127
+    struct STATUS_STAGE_s *previous_stage_2; // 0x128
+    struct STATUS_STAGE_s *previous_stage;   // 0x12c
+    struct STATUS_STAGE_s *stage;            // 0x130
+    struct STATUS_STAGE_s *next_stage;       // 0x134
+    i16 gold_brick_messages[16];             // 0x138
 };
 
 /* STATUSPACKET_s.flags_word: the bits of the bit-fields above, set from the area flags and the game globals
@@ -2144,7 +2137,7 @@ typedef struct PUSH_BOUNDS { // size 0x18
     NUVEC max;               // 0x0c
 } PUSH_BOUNDS;
 
-struct pushblock_s { // size 0xd4
+struct pushblock_s { // size 0xf0
 
     union { // size 0x4
         f32 ground_offset;
@@ -2182,52 +2175,56 @@ struct pushblock_s { // size 0xd4
     struct nuvec_s *position;                      // 0x58
     nuhspecial_s end_position_specials[2];         // 0x5c
     NUVEC end_position_origins[2];                 // 0x74
-    NUVEC velocity;                                // 0x8c
-    NUVEC target_velocity;                         // 0x98
-    NUVEC snap_origin;                             // 0xa4
+    u8 unknown_008c[0x18];                         // 0x008c
+    NUVEC velocity;                                // 0xa4
+    NUVEC target_velocity;                         // 0xb0
+    NUVEC snap_origin;                             // 0xbc
 
     union { // size 0x18
 
         struct {              // size 0x18
-            NUVEC bounds_min; // 0xb0
-            NUVEC bounds_max; // 0xbc
+            NUVEC bounds_min; // 0xc8
+            NUVEC bounds_max; // 0xd4
         };
 
         PUSH_BOUNDS bounds; /* both corners, copied as one (MoveBlocksOverBlock) */
-    }; // 0xb0
+    }; // 0xc8
+
+    u8 unknown_00e0[0x4]; // 0x00e0
 
     union { // size 0x4
         u32 packed_state_flags;
 
         struct {               // size 0x4
-            u8 state_flags[4]; // 0xc8
+            u8 state_flags[4]; // 0xe4
         };
 
         struct {                           // size 0x4
-            u32 flag_000 : 1;              // 0xc8:0
-            u32 flag_001 : 1;              // 0xc8:1
-            u32 flag_002 : 1;              // 0xc8:2
-            u32 : 2;                       // 0xc8:3
-            u32 flag_005 : 1;              // 0xc8:5
-            u32 flag_006 : 1;              // 0xc8:6
-            u32 flag_007 : 1;              // 0xc8:7
-            u32 snapped : 1;               // 0xc8:8
-            u32 snapping : 1;              // 0xc8:9
-            u32 blocked : 1;               // 0xc8:10
-            u32 landed : 1;                // 0xc8:11
-            u32 animation_positions : 3;   // 0xc8:12
-            u32 snap_index : 3;            // 0xc8:15
-            u32 push_visible : 1;          // 0xc8:18
-            u32 unknown_flags_019_023 : 5; // 0xc8:19
-            u32 push_active : 1;           // 0xc8:24
-            u32 progress_state : 1;        // 0xc8:25
+            u32 flag_000 : 1;              // 0xe4:0
+            u32 flag_001 : 1;              // 0xe4:1
+            u32 flag_002 : 1;              // 0xe4:2
+            u32 : 2;                       // 0xe4:3
+            u32 flag_005 : 1;              // 0xe4:5
+            u32 flag_006 : 1;              // 0xe4:6
+            u32 flag_007 : 1;              // 0xe4:7
+            u32 snapped : 1;               // 0xe4:8
+            u32 snapping : 1;              // 0xe4:9
+            u32 blocked : 1;               // 0xe4:10
+            u32 landed : 1;                // 0xe4:11
+            u32 animation_positions : 3;   // 0xe4:12
+            u32 snap_index : 3;            // 0xe4:15
+            u32 push_visible : 1;          // 0xe4:18
+            u32 unknown_flags_019_023 : 5; // 0xe4:19
+            u32 push_active : 1;           // 0xe4:24
+            u32 progress_state : 1;        // 0xe4:25
         };
-    }; // 0xc8
+    }; // 0xe4
 
-    u8 unknown_0cc[4];           // 0xcc
-    u8 completed_snap_positions; // 0xd0
-    u8 end_position_count;       // 0xd1
-    u8 output_count;             // 0xd2
+    u8 unknown_00e8[0x4];        // 0x00e8
+    u8 completed_snap_positions; // 0xec
+    u8 end_position_count;       // 0xed
+    u8 output_count;             // 0xee
+    u8 unknown_00ef[0x1];        // 0x00ef
 };
 
 struct GIZTURRETSYS_s {                  // size 0x10
@@ -2259,7 +2256,7 @@ struct GIZTURRETSYS_s {                  // size 0x10
 
 typedef struct GIZSPINNER_s GIZSPINNER_s;
 
-struct GIZSPINNER_s {                       // size 0x304
+struct GIZSPINNER_s {                       // size 0x30c
     NUMTX matrix;                           // 0x000
     char name[16];                          // 0x040
     struct nuhspecial_s special;            // 0x050
@@ -2288,28 +2285,30 @@ struct GIZSPINNER_s {                       // size 0x304
     u8 state;                       // 0x08a
     u8 type;                        // 0x08b
     u16 angle_offset;               // 0x08c
-    u8 unknown_08e[2];              // 0x08e
+    u8 unknown_008e[0x2];           // 0x008e
     f32 spin_timer;                 // 0x090
     f32 radius;                     // 0x094
     f32 height_offset;              // 0x098
     f32 half_extent;                // 0x09c
     f32 ground_height;              // 0x0a0
-    u8 output_count;                // 0x0a4
-    u8 unknown_0a5[7];              // 0x0a5
-    i8 flags;                       // 0x0ac
-    u8 unknown_0ad;                 // 0x0ad
-    i16 platform_id;                // 0x0ae
-    u8 unknown_0b0[4];              // 0x0b0
-    struct GIZSPINNERARM_s arms[8]; // 0x0b4
+    u8 unknown_00a4[0x4];           // 0x00a4
+    u8 output_count;                // 0x0a8
+    u8 unknown_00a9[0x1];           // 0x00a9
+    i8 flags;                       // 0x0aa
+    u8 unknown_0ad;                 // 0x0ab
+    i16 platform_id;                // 0x0ac
+    u8 unknown_00ae[0x2];           // 0x00ae
+    struct GIZSPINNERARM_s arms[8]; // 0x0b0
 
     union { // size 0x4
         u8 unknown_2d4[4];
         f32 output_pause_time;
-    }; // 0x2d4
+    }; // 0x2d0
 
-    f32 output_pause_duration;        // 0x2d8
-    f32 animation_points[9];          // 0x2dc
-    struct GAMEANTINODE_s *anti_node; // 0x300
+    f32 output_pause_duration;        // 0x2d4
+    f32 animation_points[9];          // 0x2d8
+    struct GAMEANTINODE_s *anti_node; // 0x2fc
+    u8 unknown_0300[0xc];             // 0x0300
 };
 
 struct GAMEANTINODE_s {          // size 0x38

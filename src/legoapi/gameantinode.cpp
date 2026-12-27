@@ -1,7 +1,10 @@
-// legoapi/gameantinode.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/gameantinode.cpp: ported from saga-pc (tools/mapping/port.py).
 #include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/ai/game/gameantinode.h"
+#include "legoapi/characters/core/players.h"
+#include "legoapi/characters/motion.h"
+#include "legoapi/misc/gamemain.h"
 #include "nu2api/nuanimation_gen.h"
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/nucore/nuvuvec.h"
@@ -57,76 +60,8 @@ static f32 GameantinodeFabs(f32 f) {
     return rv;
 }
 
-void *GameAntnode_CreateSys(WORLDINFO *world, VARIPTR *buffer, VARIPTR *end, i32 count) {
-    u32 node_bytes = (u32)count * sizeof(ANTINODE);
-    u32 total_bytes = node_bytes + sizeof(ANTINODE_SYS);
-    ANTINODE_SYS *system;
-    ANTINODE *node;
-    i32 i;
-    buffer->addr = (buffer->addr + 15) & ~15u;
-    if (count == 0 || buffer->addr + total_bytes > end->addr) {
-        return NULL;
-    }
-    memset(buffer->void_ptr, 0, total_bytes);
-    system = (ANTINODE_SYS *)buffer->void_ptr;
-    buffer->addr += sizeof(ANTINODE_SYS);
-    system->nodes = (ANTINODE *)buffer->void_ptr;
-    system->capacity = count;
-    system->world = world;
-    system->free = system->nodes;
-    node = system->nodes;
-    for (i = 1; i < system->capacity - 1; ++i) {
-        node->next = &system->nodes[i];
-        node = node->next;
-    }
-    buffer->addr += node_bytes;
-    return system;
-}
-
-void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node) {
-    ANTINODE_SYS *system = (ANTINODE_SYS *)opaque_system;
-    ANTINODE *node = (ANTINODE *)opaque_node;
-    ANTINODE *previous;
-    if (!system || !system->active || !node) {
-        return;
-    }
-    previous = system->active;
-    if (previous == node) {
-        system->active = previous->next;
-        node->next = system->free;
-        system->free = node;
-    } else {
-        while (previous->next) {
-            if (previous->next == node) {
-                previous->next = node->next;
-                node->next = system->free;
-                system->free = node;
-                break;
-            }
-            previous = previous->next;
-        }
-    }
-    --system->count;
-}
-
-extern "C" void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32 colour);
-
-struct Unk637260Player {
-    char pad0[0x84];
-    f32 y;
-};
-
-extern Unk637260Player *Player;
-
-struct Unk65dc50Box {
-    char pad0[0x14c];
-    f32 x0;
-    char pad150[4];
-    f32 z0;
-    f32 x1;
-    char pad15c[4];
-    f32 z1;
-};
+void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node);
+u64 GameAntinodeGrid[64] = {0};
 
 static f32 NuFdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
@@ -142,72 +77,82 @@ struct AntWorld {
 };
 
 void GameAntinode_FindGridPosition(void *opaque_world, NUVEC *position, f32 radius_x, f32 radius_z, u8 *min_x, u8 *min_z, u8 *max_x,
-                                   u8 *max_z) {
-    AntWorld *world = (AntWorld *)opaque_world;
-    f32 cell_x = (world->level_max.x - world->level_min.x) * (1.0 / 64.0);
-    f32 cell_z = (world->level_max.z - world->level_min.z) * (1.0 / 64.0);
-    f32 offset;
-    if (min_x != NULL) {
-        offset = position->x - radius_x - world->level_min.x;
-        offset = NuFdiv(offset, cell_x);
-        *min_x = (u8)offset;
-        if (*min_x > 63) {
-            *min_x = 63;
-        }
-    }
-    if (max_x != NULL) {
-        offset = position->x + radius_x - world->level_min.x;
-        offset = NuFdiv(offset, cell_x);
-        *max_x = (u8)offset;
-        if (*max_x > 63) {
-            *max_x = 63;
-        }
-    }
-    if (min_z != NULL) {
-        offset = position->z - radius_z - world->level_min.z;
-        offset = NuFdiv(offset, cell_z);
-        *min_z = (u8)offset;
-        if (*min_z > 63) {
-            *min_z = 63;
-        }
-    }
-    if (max_z != NULL) {
-        offset = position->z + radius_z - world->level_min.z;
-        offset = NuFdiv(offset, cell_z);
-        *max_z = (u8)offset;
-        if (*max_z > 63) {
-            *max_z = 63;
-        }
-    }
-}
+                                   u8 *max_z);
 
-void FUN_00637260(Unk65dc50Box *b) {
-    f32 cell_x = (b->x1 - b->x0) * (1.0 / 64.0);
-    f32 cell_z = (b->z1 - b->z0) * (1.0 / 64.0);
-    f32 i;
-    f64 x;
-    f64 z;
-    nuvec_s start;
-    nuvec_s end;
-    for (i = 0.0f; i < 64.0f; i++) {
-        x = i * cell_x + b->x0;
-        start.x = x;
-        start.y = Player->y;
-        start.z = b->z0;
-        end.x = x;
-        end.y = Player->y;
-        end.z = b->z1;
-        NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff0000ff);
+void GameAntinode_Update(void *opaque_system) {
+    ANTINODE_SYS *system = (ANTINODE_SYS *)opaque_system;
+    ANTINODE *node;
+    ANTINODE *next;
+    u8 min_x;
+    u8 min_z;
+    u8 max_x;
+    u8 max_z;
+    i32 i;
+    i32 x;
+    i32 z;
+    i32 found;
+    i32 object_count;
+    GAMEOBJECT *object;
+    AIANTINODE *active;
+    f32 remaining;
+    if (!system) {
+        return;
     }
-    for (i = 0.0f; i < 64.0f; i++) {
-        start.x = b->x0;
-        start.y = Player->y;
-        z = i * cell_z + b->z0;
-        start.z = z;
-        end.x = b->x1;
-        end.y = Player->y;
-        end.z = z;
-        NuRndrLine3dDbg(start.x, start.y, start.z, end.x, end.y, end.z, 0xff00ff00);
+    memset(GameAntinodeGrid, 0, 64 * sizeof(u64));
+    object_count = HIGHGAMEOBJECT;
+    object = Obj;
+    for (i = 0; i < object_count; ++i, ++object) {
+        if (!(object->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) || object->dead) {
+            continue;
+        }
+        GameAntinode_FindGridPosition(system->world, &object->collision_position, object->collision_radius_unscaled,
+                                      object->collision_radius_unscaled, &min_x, &min_z, &max_x, &max_z);
+        for (x = 0; x < max_x - min_x + 1; ++x) {
+            for (z = 0; z < max_z - min_z + 1; ++z) {
+                GameAntinodeGrid[min_x + x] |= (u64)1 << (min_z + z);
+            }
+        }
+    }
+    if (ViewCamGetMode() != 0) {
+        NUVEC *target = ViewCamGetTgt();
+        GameAntinode_FindGridPosition(system->world, target, .1f, .1f, &min_x, &min_z, &max_x, &max_z);
+        for (x = 0; x < max_x - min_x + 1; ++x) {
+            for (z = 0; z < max_z - min_z + 1; ++z) {
+                GameAntinodeGrid[min_x + x] |= (u64)1 << (min_z + z);
+            }
+        }
+    }
+    for (node = system->active; node; node = next) {
+        next = node->next;
+        if (node->remaining_time > 0.0f) {
+            remaining = node->remaining_time - FRAMETIME;
+            node->remaining_time = remaining;
+            if (remaining <= 0.0f) {
+                GameAntinode_UnregisterAntiNode(system, node);
+                continue;
+            }
+        }
+        found = 0;
+        for (x = 0; x < node->grid_max_x - node->grid_min_x + 1 && !found; ++x) {
+            for (z = 0; z < node->grid_max_z - node->grid_min_z + 1 && !found; ++z) {
+                if (GameAntinodeGrid[node->grid_min_x + x] & ((u64)1 << (node->grid_min_z + z))) {
+                    found = 1;
+                }
+            }
+        }
+        if (found) {
+            active = AIAntinodeCreateSingleFrame(&node->position, node->radius);
+            if (active) {
+                active->base_radius = node->extent_x;
+                active->base_height = node->extent_z;
+                active->type = node->shape;
+                active->min_y = node->min_y;
+                active->max_y = node->max_y;
+                active->rotation = node->angle;
+                active->excluded_character_types[0] = node->user_data[1];
+                active->excluded_character_types[1] = node->user_data[2];
+            }
+        }
     }
 }
 

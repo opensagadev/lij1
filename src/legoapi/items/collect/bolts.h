@@ -40,6 +40,7 @@ extern "C" {
 #define BOLT_NO_COLLIDE 0x10000        /* no_collide */
 #define BOLT_TROOPER_BOLT 0x80000      /* trooper_bolt */
 #define BOLT_SINGLE_DEBRIS 0x40000000  /* single_debris */
+#define BOLT_WATER 0x400000000ULL      /* bolt_water */
 
 /* bolt_s.flags set when a bolt is shot or deflected (Bolt_Add, Bolt_HitGameObjects). */
 #define BOLT_PLAYER_1 0x1                 /* shot by the first player; hits obstructions */
@@ -51,7 +52,7 @@ extern "C" {
 #define BOLT_OWNER_RIDDEN 0x40000         /* the owner had a rider when it shot */
 #define BOLT_DEFLECTED 0x10000000         /* deflected back: no double bolt damage */
 
-typedef struct bolt_s {         // size 0x138
+typedef struct bolt_s {         // size 0x140
     struct BOLTTYPE_s *type;    // 0x000
     struct gameobject_s *owner; // 0x004
     NUMTX orientation;          // 0x008
@@ -84,27 +85,31 @@ typedef struct bolt_s {         // size 0x138
         };
     }; // 0x0f0
 
-    u16 surface_x_rotation; // 0x0f4
-    u16 surface_z_rotation; // 0x0f6
-    u16 hit_flags;          // 0x0f8
+    u8 unknown_00f4[0x4]; // 0x00f4
+    u16 hit_flags;        // 0x0f8
+    u8 unknown_00fa[0x2]; // 0x00fa
+
+    u16 surface_x_rotation; // 0x0fc
+    u16 surface_z_rotation; // 0x0fe
 
     union { // size 0x2
         i16 hit_platform;
         u16 hit_platform_id;
-    }; // 0x0fa
+    }; // 0x100
 
-    i16 hit_debris;              // 0x0fc
-    i16 hit_part_debris;         // 0x0fe
-    u8 active;                   // 0x100
-    u8 type_id;                  // 0x101
-    u8 drawn;                    // 0x102
-    u8 index;                    // 0x103
-    i8 impact_surface;           // 0x104
-    i8 owner_surface;            // 0x105
-    NUVEC bounds_min;            // 0x108
-    NUVEC bounds_max;            // 0x114
-    NUVEC hit_normal;            // 0x120
-    NUVEC dogfight_hit_position; // 0x12c
+    i16 hit_debris;              // 0x102
+    i16 hit_part_debris;         // 0x104
+    u8 active;                   // 0x106
+    u8 type_id;                  // 0x107
+    u8 drawn;                    // 0x108
+    u8 index;                    // 0x109
+    i8 impact_surface;           // 0x10a
+    i8 owner_surface;            // 0x10b
+    NUVEC bounds_min;            // 0x10c
+    NUVEC bounds_max;            // 0x118
+    NUVEC hit_normal;            // 0x124
+    NUVEC dogfight_hit_position; // 0x130
+    u8 unknown_013c[0x4];        // 0x013c
 } BOLT;
 
 #ifdef __cplusplus

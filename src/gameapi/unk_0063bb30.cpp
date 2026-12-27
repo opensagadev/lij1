@@ -19,19 +19,6 @@ typedef struct GIZSPECIAL_s {
     u8 pad25[3];
 } GIZSPECIAL;
 
-typedef struct GIZSPECIALSYS_s {
-    GIZSPECIAL *specials; // 0x00
-    i32 count;            // 0x04
-    void *pool;           // 0x08
-} GIZSPECIALSYS;
-
-typedef struct GIZSPECIALPROGRESS_s {
-    u32 active[8];   // 0x00
-    u32 reversed[8]; // 0x20
-} GIZSPECIALPROGRESS;
-
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-
 i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *anim_set);
 
 i32 GameAnimSet_Play(GAMEANIMSET_s *anim_set, f32 speed, i32 a);
@@ -155,16 +142,4 @@ nuvec_s *GizSpecial_GetPos(GIZMO *gizmo) {
         return NULL;
     }
     return NULL;
-}
-
-void *GizSpecial_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-    return GizmoBufferAlloc(buf, buf_end, sizeof(GIZSPECIALPROGRESS));
-}
-
-void GizSpecial_ClearProgress(void *world, void *progress_ptr) {
-    GIZSPECIALPROGRESS *progress = (GIZSPECIALPROGRESS *)progress_ptr;
-    if (progress != NULL) {
-        memset(progress->active, 0xff, sizeof(progress->active));
-        memset(progress->reversed, 0, sizeof(progress->reversed));
-    }
 }

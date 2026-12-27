@@ -30,48 +30,45 @@ struct nuhspecial_s;
 #define TECHNO_MOVE_VERTICAL 0x4
 #define TECHNO_MOVE_HORIZONTAL 0x8
 
-typedef struct techno_s {  // size 0x70
+typedef struct techno_s {  // size 0xc4
     char name[16];         // 0x00
-    NUVEC position;        // 0x10
-    NUVEC ground_position; // 0x1c
-    f32 ground_offset;     // 0x28
-    f32 scale;             // 0x2c
-    u16 y_rotation;        // 0x30
-    u16 ground_x_rotation; // 0x32
-    u16 ground_z_rotation; // 0x34
-    u8 movement;           // 0x36
-    u8 target_mode;        // 0x37
-    i32 output;            // 0x38
+    u8 unknown_0010[0x40]; // 0x0010
+    NUVEC position;        // 0x50
+    NUVEC ground_position; // 0x5c
+    f32 ground_offset;     // 0x68
+    f32 scale;             // 0x6c
+    u16 y_rotation;        // 0x70
+    u16 ground_x_rotation; // 0x72
+    u16 ground_z_rotation; // 0x74
+    u8 unknown_0076[0x8];  // 0x0076
+    u8 movement;           // 0x7e
+    u8 target_mode;        // 0x7f
+    i32 output;            // 0x80
+    u8 unknown_0084[0x3];  // 0x0084
 
     union { // size 0x1
         u8 flags;
 
         struct {                    // size 0x1
-            u8 active : 1;          // 0x3c:0
-            u8 visible : 1;         // 0x3c:1
-            u8 used_this_frame : 1; // 0x3c:2
-            u8 complete : 1;        // 0x3c:3
-            u8 reserved_flags : 4;  // 0x3c:4
+            u8 active : 1;          // 0x87:0
+            u8 visible : 1;         // 0x87:1
+            u8 used_this_frame : 1; // 0x87:2
+            u8 complete : 1;        // 0x87:3
+            u8 reserved_flags : 4;  // 0x87:4
         };
-    }; // 0x3c
+    }; // 0x87
 
-    char target_name[16]; // 0x3d
-
-    union { // size 0x1f
-        char target_object_name[31];
-
-        struct {                           // size 0x1f
-            u8 target_special_padding[19]; // 0x4d
-            u8 target_special_storage[12]; // 0x60
-        };
-    }; // 0x4d
+    char target_name[16];  // 0x88
+    u8 unknown_0098[0x1c]; // 0x0098
 
     union { // size 0x4
         void *controlled_object;
         struct gameobject_s *controlled_player;
         struct nuhspecial_s *controlled_special;
         struct gizmo_s *controlled_gizmo;
-    }; // 0x6c
+    }; // 0xb4
+
+    u8 unknown_00b8[0xc]; // 0x00b8
 } TECHNO;
 
 typedef struct techno_config_s { // size 0x4c

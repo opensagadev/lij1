@@ -43,9 +43,6 @@ static void ZeroLightSetupPrivate(NUVEC *direction0, NUVEC *colour0, NUVEC *dire
 static i32 LightingSetAmbientLight(NUVEC *ambient);
 
 // Keeps that copy alive until a real caller keeps the call.
-#pragma inline_depth(0)
-#pragma inline_depth()
-
 struct Unk_00612d70Obj {
     char pad0[6];
     char on;
@@ -406,9 +403,6 @@ static f32 SnakeBodyDefaultScale = 1.0f;
 void FUN_006697e0(NUMTX *m, i32 *a);
 
 // Keeps Unk_00618d50 alive and static until its caller is in this file.
-#pragma inline_depth(0)
-#pragma inline_depth()
-
 // from lb1 gameapi/lighting_unk.cpp
 static void Unk_00618d50(NUMTX *m, i32 x, i32 y) {
     i32 angles[3];

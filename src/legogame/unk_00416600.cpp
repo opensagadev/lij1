@@ -25,33 +25,15 @@ struct Unk_lb1x00418ed0_s {
     f32 Get();
 };
 
-void ViewCamSetActive(void *cam, i32 flag) {
-    if (g_unk00aae210 == 0) {
-        return;
-    }
-    g_unk009084bc = cam;
-    if (cam != 0) {
-        g_unk009084e0 = flag;
-        g_unk009084c0 = g_unk00aae210->pos;
-    } else {
-        g_unk009084e0 = 0;
-    }
-}
+void ViewCamSetActive(void *cam, i32 flag);
 
-void *GetUnk009084bc() {
-    return g_unk009084bc;
-}
+void *GetUnk009084bc();
 
-i32 GetUnk009084e0() {
-    return g_unk009084e0;
-}
+i32 GetUnk009084e0();
 
-nuvec_s *GetUnk009084c0Ptr() {
-    return &g_unk009084c0;
-}
+nuvec_s *GetUnk009084c0Ptr();
 
-void Unk004166a0(void) {
-}
+void Unk004166a0(void);
 
 #include <stdlib.h>
 
@@ -609,10 +591,7 @@ static void FUN_004166b0(i32 arg, nuvec_s *out) {
     }
 }
 
-void Unk_InlineUser_004166b0(i32 a, nuvec_s *out) {
-    FUN_004166b0(a, out);
-    FUN_004166b0(a + 1, out + 1);
-}
+void Unk_InlineUser_004166b0(i32 a, nuvec_s *out);
 
 // from lb1 legogame/unk_00421f90.cpp
 static void NuMtxCopyInline(f32 *dst, f32 *src) {
@@ -634,6 +613,4 @@ static void NuMtxCopyInline(f32 *dst, f32 *src) {
     dst[15] = src[15];
 }
 
-void Unk_InlineUser_0041a3c0(f32 *dst, f32 *src) {
-    NuMtxCopyInline(dst, src);
-}
+void Unk_InlineUser_0041a3c0(f32 *dst, f32 *src);

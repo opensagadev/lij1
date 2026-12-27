@@ -13,48 +13,13 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-/* C view of PC_INPUT_RUNTIME (a C++ class): devices[].action_keys_active and captured_port. */
-typedef struct NuKeyboardActionRecord { // size 0x17c
-    u8 unknown_00_to_27[0x28];          // 0x000
-    u8 active;                          // 0x028
-    u8 unknown_29_to_17b[0x17c - 0x29]; // 0x029
-} NuKeyboardActionRecord;
-
-typedef struct NuKeyboardActionState {        // size 0x660c
-    u8 unknown_0000_to_4e33[0x4e34];          // 0x0000
-    NuKeyboardActionRecord records[14];       // 0x4e34
-    u8 unknown_62fc_to_6607[0x6608 - 0x62fc]; // 0x62fc
-    i32 fallback_action;                      // 0x6608
-} NuKeyboardActionState;
-
 /*2975970..29759ef*/
 extern const GUID PcWbemClassId = {0x4590f811, 0x1d3a, 0x11d0, {0x89, 0x1f, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24}};
 extern const GUID PcWbemInterfaceId = {0xdc12a687, 0x737f, 0x11cf, {0x88, 0x4d, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24}};
-extern "C" {}
-
-struct PC_DI_JOYSTICK_STATE { // size 0x110
-    i32 axes[8];              // 0x000
-    i32 pov[4];               // 0x020
-    u8 buttons[128];          // 0x030
-    i32 extended_axes[24];    // 0x0b0
-};
-
 // Uncompiled PC control-flow reconstruction. All indexed records require native initialized domains.
 extern u8 PcMouseAxisModes[8];
 extern "C" const char *PcKeyboardLayoutNames[256];
 extern "C" char PcKeyboardLayoutText[512];
-
-// Append to input_runtime.cpp. Extend config unknown_44 with metadata named in B-layout.txt.
-struct PC_INPUT_EXPORT_METADATA { // size 0xc
-    i16 button_count;             // 0x0
-    i16 pov_count;                // 0x2
-    i16 axis_count;               // 0x4
-    u16 deadzone_word;            // 0x6
-    u16 alternate_deadzone_word;  // 0x8
-    i16 key;                      // 0xa
-};
-
-extern "C" {}
 
 /* DIJOYSTATE2 (dinput.h): the joystick state whose axes ConfigureJoystickRanges gives a range, by offset. */
 struct PC_DI_JOYSTATE2 {          // size 0x110
@@ -101,11 +66,6 @@ struct PC_DI_DEVICE_INTERFACE {
     virtual HRESULT __stdcall SetProperty(REFGUID, const PC_DI_PROPERTY_HEADER *) = 0;
 };
 
-extern "C" {}
-extern "C" {}
-
-extern "C" {}
-
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 static f32 PCInputFabs(f32 f) {
     f32 rv;
@@ -117,25 +77,6 @@ static f32 PCInputFabs(f32 f) {
 extern "C" {
     u8 PcMouseAxisModes[8] = {0};
 }
-
-extern void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 player_index);
-
-void GameCam_Judder(GAMECAMERA *camera, f32 amount, i32 axis, NUVEC *position);
-
-extern GAMECAMERA *GameCam;
-
-i32 qrand(void);
-
-void TorpedoHitTarget(BOLT *bolt);
-
-void Torpedo_EndBolt(BOLT *bolt) {
-    f32 judder;
-    TorpedoHitTarget(bolt);
-    judder = qrand() < 0x8000 ? 0.4f : -0.4f;
-    GameCam_Judder(GameCam, judder, 2, NULL);
-    NewRumbleAllPlayers(0.7f, 0.0f, 0, 0);
-}
-
 extern u32 areaSuitBits;
 
 struct GIZAIMESSAGE_s;
@@ -431,9 +372,6 @@ void PC_INPUT_RUNTIME::BuildKeyboardLayoutNames(u32 layout_id) {
     }
 }
 
-extern "C" {}
-extern "C" {}
-
 extern "C" void fun_006d3b20(void) {
 }
 
@@ -662,8 +600,6 @@ extern "C" void ConfigureJoystickRanges(NuKeyboardDevice *device) {
     input->SetProperty(*(const GUID *)4, &range.header);
 }
 
-extern "C" {}
-
 NuKeyboardOwner::~NuKeyboardOwner() {
     rescan_interval = 0.0f;
     rescan_count = 0;
@@ -791,8 +727,6 @@ i32 NuKeyboardOwner::HasMouse() {
 i32 NuKeyboardOwner::HasDevice() {
     return device != NULL;
 }
-
-extern "C" {}
 
 void NuKeyboardOwner::fun_006d5940() {
 }
@@ -1042,7 +976,6 @@ extern "C" void NuKeyboardDisableDevices(void) {
     nu_keyboard_device_flags = 0;
 }
 
-extern "C" {}
 extern "C" {
     i8 TextInputLastDeviceIndex = 0;
 
@@ -1106,9 +1039,6 @@ void PcMouseUpdateInterpolation(void) {
     PcMouseInterpolation = 1.0f - 1.0f / NuPow(2.0f, (f32)(elapsed * 4.0));
 }
 
-extern "C" {}
-extern "C" {}
-extern "C" {}
 extern "C" {
     volatile u8 PcKeyQueueHead = 0;
     volatile u8 PcKeyQueueTail = 0;
@@ -1135,11 +1065,6 @@ extern "C" i32 NuKeyGet(u32 *modifiers) {
 extern "C" void NuKeyFlush(void) {
     PcKeyQueueHead = PcKeyQueueTail;
 }
-
-extern "C" {}
-extern "C" {}
-extern "C" {}
-extern "C" {}
 
 void PC_INPUT_RUNTIME::WriteConfigText(const char *directory, PC_INPUT_CONFIG *config) {
     char name[64];
@@ -1184,9 +1109,6 @@ void PC_INPUT_RUNTIME::InstallConfigFor(u8 mask, i32 port, i32 key, i32 auxiliar
 i32 PC_INPUT_RUNTIME::SelectConfigurationKey(i32 key, i32 port) {
     return SelectConfiguration(port, key, key);
 }
-
-extern "C" {}
-extern "C" {}
 
 extern char g_pcInputName[];
 
@@ -1253,8 +1175,6 @@ extern "C" void PcInputSavePlayerConfig(i32 player) {
     state->PromoteConfig(state->primary, 64, &config);
     state->SaveConfiguration();
 }
-
-extern "C" {}
 
 extern "C" i32 NuPadReadOutputs(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l1, u8 *l2, u8 *r1, u8 *r2, u32 *buttons, u8 *unknown,
                                 i32 *flags) {

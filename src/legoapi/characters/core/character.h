@@ -52,7 +52,7 @@ struct numtx_s;
 #define CHARACTER_MODEL_BEAST 0x40000000                       /* beast */
 #define CHARACTER_MODEL_PREFERS_BRAWLING 0x80000000            /* prefers_brawling */
 
-typedef struct characterdata_s {                    // size 0x4c
+typedef struct characterdata_s {                    // size 0x58
     i32 name_id;                                    // 0x00
     u32 model_flags;                                // 0x04
     char *dir;                                      // 0x08
@@ -71,13 +71,14 @@ typedef struct characterdata_s {                    // size 0x4c
     f32 bottom;                                     // 0x34
     f32 top;                                        // 0x38
     f32 model_scale;                                // 0x3c
-    u8 flags;                                       // 0x40
-    u8 unknown_0041;                                // 0x41
-    i16 icon_model;                                 // 0x42
+    u8 unknown_0040[0xb8];                          // 0x0040
+    u8 flags;                                       // 0xf8
+    u8 unknown_0041;                                // 0xf9
+    i16 icon_model;                                 // 0xfa
     /* APICHARACTERDATA.ai_path_capabilities */
-    u32 ai_path_capabilities; // 0x44
+    u32 ai_path_capabilities; // 0xfc
     /* cleared by ConfigureCharacterList, otherwise unused */
-    u32 extra_flags; // 0x48
+    u32 extra_flags; // 0x100
 } CHARACTERDATA;
 
 /* Character action ids (gameobject_s.player.context_animation, the ANIMPACKET animations, the index into a model's
@@ -404,7 +405,7 @@ extern "C" {
     extern AI_CHARACTER_GOAL_SPEED GetCharacterGoalSpeedFn;
     void InitFn_GetCharacterGoalSpeedFn(AI_CHARACTER_GOAL_SPEED);
 
-    extern CHARACTER_CONTEXT_INFO PCContextInfoTable[101];
+    extern CHARACTER_CONTEXT_INFO PCContextInfoTable[117];
     extern i16 GameObjectRotationAtstId;
     extern i16 id_SEBULBASPOD;
 

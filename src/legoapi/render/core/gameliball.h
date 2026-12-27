@@ -749,18 +749,18 @@ extern "C" {
         SPECIAL_RESOURCE_EVENT *events;     // 0x10
     } SPECIAL_RESOURCE_ENTRY;
 
-    typedef struct SPECIAL_RESOURCE_WORLD { // size 0x46dc
-        u8 unknown_000[0x80];               // 0x0000
+    typedef struct SPECIAL_RESOURCE_WORLD { // size 0x47bc
+        u8 unknown_0000[0x80];              // 0x0000
         char config_file[0x80];             // 0x0080
-        u8 unknown_100[4];                  // 0x0100
+        u8 unknown_0100[0x4];               // 0x0100
         VARIPTR buffer;                     // 0x0104
-        u8 unknown_108[0x13c - 0x108];      // 0x0108
+        u8 unknown_0108[0x34];              // 0x0108
         struct NUGSCN_s *scene;             // 0x013c
-        u8 unknown_140[0x46cc - 0x140];     // 0x0140
-        i32 entry_count;                    // 0x46cc
-        SPECIAL_RESOURCE_ENTRY *entries;    // 0x46d0
-        i32 event_count;                    // 0x46d4
-        SPECIAL_RESOURCE_EVENT *events;     // 0x46d8
+        u8 unknown_0140[0x466c];            // 0x0140
+        i32 entry_count;                    // 0x47ac
+        SPECIAL_RESOURCE_ENTRY *entries;    // 0x47b0
+        i32 event_count;                    // 0x47b4
+        SPECIAL_RESOURCE_EVENT *events;     // 0x47b8
     } SPECIAL_RESOURCE_WORLD;
 
 #ifdef __cplusplus

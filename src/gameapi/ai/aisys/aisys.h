@@ -68,7 +68,7 @@ typedef struct AIPATHROUTE AIPATHROUTE;
 #define INDY_AIPATHCNX_FORGOODIES 0x100
 #define INDY_AIPATHCNX_FORBADDIES 0x200
 
-typedef struct AIPATHCNX {           // size 0x24
+typedef struct AIPATHCNX {           // size 0x2c
     u32 traversal_flags[2];          // 0x00
     u32 original_traversal_flags[2]; // 0x08
     u8 node_indices[2];              // 0x10
@@ -79,6 +79,7 @@ typedef struct AIPATHCNX {           // size 0x24
     f32 distance;                    // 0x18
     f32 horizontal_distance;         // 0x1c
     f32 max_horizontal_distance;     // 0x20
+    u8 unknown_0024[0x8];            // 0x0024
 } AIPATHCNX;
 
 struct AIPATHROUTE {     // size 0x28
@@ -118,41 +119,41 @@ typedef struct AIAREA { // size 0x40
     u8 unknown_3c[4];   // 0x3c
 } AIAREA;
 
-typedef struct AIROW {          // size 0x34
+typedef struct AIROW {          // size 0x38
     AIPATHINFO path_info;       // 0x00
     NUVEC position;             // 0x18
     i32 rotation;               // 0x24
-    AIPATHCNX *next_connection; // 0x28
-    u8 next_direction;          // 0x2c
-    u8 is_alive;                // 0x2d
-    u8 unknown_2e[2];           // 0x2e
+    u8 unknown_0028[0x4];       // 0x0028
+    AIPATHCNX *next_connection; // 0x2c
+    u8 next_direction;          // 0x30
+    u8 is_alive;                // 0x31
+    u8 unknown_0032[0x2];       // 0x0032
 
     union { // size 0x4
         u32 flags;
 
         struct {                      // size 0x4
-            u32 is_clockwise : 1;     // 0x30:0
-            u32 is_turning : 1;       // 0x30:1
-            u32 flags_bits_2_31 : 30; // 0x30:2
+            u32 is_clockwise : 1;     // 0x34:0
+            u32 is_turning : 1;       // 0x34:1
+            u32 flags_bits_2_31 : 30; // 0x34:2
         };
-    }; // 0x30
+    }; // 0x34
 } AIROW;
 
-typedef struct AICREATURE {   // size 0xa4
+typedef struct AICREATURE {   // size 0xa8
     char name[16];            // 0x00
     char script_name[16];     // 0x10
     NUVEC position;           // 0x20
     i32 y_rotation;           // 0x2c
     AIPATHINFO path_info;     // 0x30
-    i32 flags;                // 0x48
-    u8 set;                   // 0x4c
-    u8 unknown_4d[0x1];       // 0x4d
-    i16 type;                 // 0x4e
-    u8 count;                 // 0x50
-    u8 count_across;          // 0x51
-    u8 unknown_52[0x6];       // 0x52
-    u32 active_mask;          // 0x58
-    f32 x_spacing;            // 0x5c
+    u8 unknown_0048[0x4];     // 0x0048
+    i32 flags;                // 0x4c
+    i16 type;                 // 0x50
+    u8 unknown_0052[0x2];     // 0x0052
+    u8 count;                 // 0x54
+    u8 count_across;          // 0x55
+    u8 unknown_0056[0x6];     // 0x0056
+    u32 active_mask;          // 0x5c
     f32 z_spacing;            // 0x60
     f32 script_params[4];     // 0x64
     AIAREA *activate_area;    // 0x74
@@ -170,6 +171,7 @@ typedef struct AICREATURE {   // size 0xa4
     f32 hear_distance;        // 0x98
     f32 max_view_height;      // 0x9c
     f32 min_view_height;      // 0xa0
+    u8 unknown_00a4[0x4];     // 0x00a4
 } AICREATURE;
 #ifdef __cplusplus
 extern "C" {
@@ -414,35 +416,36 @@ typedef struct AIGROUP {           // size 0x134
     f32 max_speed; // 0x130
 } AIGROUP;
 
-struct AISYS {              // size 0x1398
+struct AISYS {              // size 0x16a4
     VARIPTR storage;        // 0x0000
     VARIPTR storage_end;    // 0x0004
     VARIPTR storage_cursor; // 0x0008
     i32 storage_size;       // 0x000c
-    AIPATHSYS *path_sys;    // 0x0010
+    u8 unknown_0010[0x20c]; // 0x0010
+    AIPATHSYS *path_sys;    // 0x021c
 
-    i32 creature_count; // 0x0014
+    i32 creature_count; // 0x0220
 
-    AICREATURE *creatures;      // 0x0018
-    NULISTHDR scripts;          // 0x001c
-    i32 locator_count;          // 0x0024
-    AILOCATOR *locators;        // 0x0028
-    i32 locator_set_count;      // 0x002c
-    AILOCATORSET *locator_sets; // 0x0030
-    i32 area_count;             // 0x0034
-    AIAREA *areas;              // 0x0038
-    AIGROUP groups[16];         // 0x003c
-    i32 antinode_count;         // 0x137c
-    AIANTINODE *antinodes;      // 0x1380
-    u8 next_area_check;         // 0x1384
-    u8 goody_idx;               // 0x1385
+    AICREATURE *creatures;      // 0x0224
+    NULISTHDR scripts;          // 0x0228
+    i32 locator_count;          // 0x0230
+    AILOCATOR *locators;        // 0x0234
+    i32 locator_set_count;      // 0x0238
+    AILOCATORSET *locator_sets; // 0x023c
+    i32 area_count;             // 0x0240
+    AIAREA *areas;              // 0x0244
+    AIGROUP groups[16];         // 0x0248
+    i32 antinode_count;         // 0x1688
+    AIANTINODE *antinodes;      // 0x168c
+    u8 next_area_check;         // 0x1690
+    u8 goody_idx;               // 0x1691
 
-    i16 reset_flags; // 0x1386
+    i16 reset_flags; // 0x1692
 
-    void *game_sys;             // 0x1388
-    struct APIOBJECT *player_1; // 0x138c
-    struct APIOBJECT *player_2; // 0x1390
-    struct NUGSCN_s *scene;     // 0x1394
+    void *game_sys;             // 0x1694
+    struct APIOBJECT *player_1; // 0x1698
+    struct APIOBJECT *player_2; // 0x169c
+    struct NUGSCN_s *scene;     // 0x16a0
 };
 
 typedef void (*AI_SCRIPT_FIRST_ACTION)(AISYS *, struct AIPACKET *, struct AISCRIPTPROCESS *);

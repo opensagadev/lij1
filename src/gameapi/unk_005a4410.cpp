@@ -137,11 +137,7 @@ static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special, char *n
     return NuSpecialExistsFn(special) != 0;
 }
 
-void Unk_InlineUser_005a4410(WORLDINFO_s *world, nuhspecial_s *special, char *name, i32 *out) {
-    out[0] = SpinnerFindSpecial(world, special, name);
-    out[1] = SpinnerFindSpecial(world, special + 1, name);
-    out[2] = SpinnerFindSpecial(world, special + 2, name);
-}
+void Unk_InlineUser_005a4410(WORLDINFO_s *world, nuhspecial_s *special, char *name, i32 *out);
 
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
@@ -186,56 +182,25 @@ static void FUN_005a4460(Unk5a4460Obj *o) {
     o->f98 = 0.0f;
 }
 
-void Unk_InlineUser_005a4460(Unk5a4460Obj *o) {
-    FUN_005a4460(o);
-}
+void Unk_InlineUser_005a4460(Unk5a4460Obj *o);
 
 void GizSpinner_PanelDraw(void *world, void *unused, f32 dt) {
 }
 
-i32 GizSpinner_GetMaxGizmos(void *world_ptr) {
-    return ((WORLDINFO_s *)world_ptr)->current_level->max_spinners;
-}
+i32 GizSpinner_GetMaxGizmos(void *world_ptr);
 
-char *GizSpinner_GetGizmoName(GIZMO *gizmo) {
-    return gizmo != NULL ? ((SPINNER *)gizmo->object)->name : NULL;
-}
+char *GizSpinner_GetGizmoName(GIZMO *gizmo);
 
-char *GizSpinner_GetOutputName(GIZMO *gizmo, i32 output) {
-    SPINNER *spinner = (SPINNER *)gizmo->object;
-    if (output < 0 || output > spinner->num_outputs) {
-        return NULL;
-    }
-    if (spinner->num_outputs >= 2) {
-        f32 pct = (f32)output / (spinner->num_outputs - 1);
-        pct *= 100.0f;
-        NuIToA((i32)pct, Spinner_OutputNameBuf, 10);
-        NuStrCat(Spinner_OutputNameBuf, "%% Complete");
-        return Spinner_OutputNameBuf;
-    }
-    if (spinner->num_outputs != 0) {
-        NuStrCpy(Spinner_OutputNameBuf, "100%% Complete");
-        return Spinner_OutputNameBuf;
-    }
-    NuStrCpy(Spinner_OutputNameBuf, "");
-    return Spinner_OutputNameBuf;
-}
+char *GizSpinner_GetOutputName(GIZMO *gizmo, i32 output);
 
-i32 GizSpinner_GetNumOutputs(GIZMO *gizmo) {
-    return ((SPINNER *)gizmo->object)->num_outputs;
-}
+i32 GizSpinner_GetNumOutputs(GIZMO *gizmo);
 
 i32 GameAnimSet_IsAnimationReset(struct GAMEANIMSET_s *set);
 extern f32 FRAMETIME;
 
 i32 RotDiff(u16 current, u16 target);
 
-i32 GizSpinner_GetState(SPINNER *spinner) {
-    if (GameAnimSet_IsAnimationReset((struct GAMEANIMSET_s *)spinner->parts)) {
-        return 0;
-    }
-    return (((struct GAMEANIMSET_s *)spinner->parts)->state == 2) + 1;
-}
+i32 GizSpinner_GetState(SPINNER *spinner);
 
 typedef struct SPINNERSAVE_s {
     f32 anim_pos;  // 0x00
@@ -249,110 +214,7 @@ typedef struct SPINNERSAVE_s {
 
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
 
-i32 FUN_005a5a50(SPINNER *spinner, i32 context) {
-    f32 frame_time = FRAMETIME;
-    i32 rotation_step = (i32)((f64)frame_time * 5461.0);
-    i32 result = 0;
-    if ((spinner->flags84 & 8) == 0) {
-        return 0;
-    }
-    spinner->flags84 &= ~(0x100 | 0x200);
-
-    if ((spinner->flags84 & 0x20) != 0) {
-        spinner->flags84 &= ~0x20;
-    } else {
-        i32 at_start = GameAnimSet_IsAnimationReset((struct GAMEANIMSET_s *)spinner->parts);
-        i32 at_end = ((GAMEANIMSET_s *)spinner->parts)->state == 2;
-        u32 flags = spinner->flags84;
-        i32 clear_context = 0;
-        i32 stop = 0;
-        i32 at_limit = 0;
-        u32 end_flag = flags & 0x400;
-
-        if (context == 0x1e) {
-            if ((flags & 4) != 0) {
-                if (at_start != 0) {
-                    at_limit = 1;
-                } else if (at_end && end_flag != 0) {
-                    clear_context = 1;
-                    stop = 1;
-                }
-            } else if (at_end) {
-                at_limit = 1;
-            }
-            if (at_limit && ((GAMEANIMSET_s *)spinner->parts)->object_count != 0) {
-                stop = 1;
-            }
-            if (!stop) {
-                if ((flags & 2) != 0) {
-                    spinner->s7c += rotation_step;
-                } else {
-                    spinner->s7c -= rotation_step;
-                }
-                spinner->flags84 = flags | 0x40;
-                result = 1;
-            } else {
-                flags &= ~0x40;
-                spinner->flags84 = flags;
-                if ((flags & 2) != 0) {
-                    flags |= 0x100;
-                } else {
-                    flags |= 0x200;
-                }
-                spinner->flags84 = flags;
-                if (clear_context != 0) {
-                    context = -1;
-                }
-            }
-        } else {
-            if ((flags & 4) != 0) {
-                if (at_end) {
-                    at_limit = 1;
-                }
-            } else if (at_start != 0) {
-                at_limit = 1;
-            } else if (at_end && end_flag != 0) {
-                clear_context = 1;
-                stop = 1;
-            }
-            if (at_limit && ((GAMEANIMSET_s *)spinner->parts)->object_count != 0) {
-                stop = 1;
-            }
-            if (!stop) {
-                if ((flags & 2) != 0) {
-                    spinner->s7c -= rotation_step;
-                } else {
-                    spinner->s7c += rotation_step;
-                }
-                spinner->flags84 = flags | 0x40;
-                result = 1;
-            } else {
-                flags &= ~0x40;
-                spinner->flags84 = flags;
-                if ((flags & 2) != 0) {
-                    flags |= 0x200;
-                } else {
-                    flags |= 0x100;
-                }
-                spinner->flags84 = flags;
-                if (clear_context != 0) {
-                    context = -1;
-                }
-            }
-        }
-    }
-
-    if (RotDiff(spinner->s7c, spinner->s80) >= 0) {
-        spinner->flags84 &= ~1;
-    } else {
-        spinner->flags84 |= 1;
-    }
-    spinner->s7e = spinner->s7c;
-    spinner->f90 = 0.0f;
-    spinner->s80 = spinner->s7c;
-    spinner->b89 = context;
-    return result;
-}
+i32 FUN_005a5a50(SPINNER *spinner, i32 context);
 
 struct SpinnerAnimObj5a5c20 {
     char pad0[0x68];
@@ -375,112 +237,11 @@ struct SpinnerAnimObj5a5c20 {
 
 i32 GameAnimSet_GetVisibility(GAMEANIMSET_s *set);
 
-i32 FUN_005a5c20(SpinnerAnimObj5a5c20 *p, i32 dir) {
-    if ((p->flags & 0x4000) != 0 && dir != 0x1e) {
-        return 2;
-    }
-    if ((p->flags & 0x8000) != 0 && dir != 0x1f) {
-        return 2;
-    }
-    if (p->s7c != p->s7e || p->f90 > 0.0f || p->set == 0 || p->b89 != 0xff) {
-        return 0;
-    }
-    if (GameAnimSet_GetVisibility(p->set) != 2) {
-        return 1;
-    }
+i32 FUN_005a5c20(SpinnerAnimObj5a5c20 *p, i32 dir);
 
-    f32 speed;
-    if ((dir == 0x1e && (p->flags & 4) == 0) || (dir != 0x1e && (p->flags & 4) != 0)) {
-        if (p->set->state == 2) {
-            return 2;
-        }
-        speed = p->f78;
-        if (dir == 0x1e) {
-            if ((p->flags & 2) != 0) {
-                p->flags |= 1;
-            } else {
-                p->flags &= ~1;
-            }
-        } else {
-            if ((p->flags & 2) == 0) {
-                p->flags |= 1;
-            } else {
-                p->flags &= ~1;
-            }
-        }
-    } else {
-        if (GameAnimSet_IsAnimationReset(p->set) != 0) {
-            return 2;
-        }
-        speed = -p->f78;
-        if (dir == 0x1f) {
-            if ((p->flags & 2) == 0) {
-                p->flags |= 1;
-            } else {
-                p->flags &= ~1;
-            }
-        } else {
-            if ((p->flags & 2) != 0) {
-                p->flags |= 1;
-            } else {
-                p->flags &= ~1;
-            }
-        }
-    }
+i32 GizSpinner_FillRingPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_);
 
-    i32 step = 0x10000 / p->b8b;
-    if (p->flags & 1) {
-        p->s7e = p->s7c + step;
-    } else {
-        p->s7e = p->s7c - step;
-    }
-    GameAnimSet_Play(p->set, speed, 1);
-    p->f90 = 0.25f;
-    p->s80 = p->s7c;
-    return 3;
-}
-
-i32 GizSpinner_FillRingPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_) {
-    char *obj = (char *)obj_;
-    f32 *out = (f32 *)out_;
-    f32 *out2 = (f32 *)out2_;
-    if (obj == NULL) {
-        return 0;
-    }
-    i32 mode = *(u32 *)(obj + 0x84) & 6;
-    if (*(u8 *)(obj + 0x8b) == 0) {
-        return 0;
-    }
-    f32 h = *(f32 *)(obj + 0x98) + *(f32 *)(obj + 0x60);
-    i32 step = 0x10000 / *(u8 *)(obj + 0x8b);
-    u16 a = *(u16 *)(obj + 0x8c) + *(u16 *)(obj + 0x82) + *(u16 *)(obj + 0x7c) + 0x8000;
-    i32 ang = a;
-    i32 ang2;
-    if (mode != 0 && mode != 6) {
-        ang2 = (u16)(ang - 0x4000);
-    } else {
-        ang2 = (u16)(ang + 0x4000);
-    }
-    i32 i;
-    for (i = 0; i < *(u8 *)(obj + 0x8b); i++, ang += step) {
-        if (out2 != NULL) {
-            out2[i * 3] = NuSinApprox((u16)ang2);
-            out2[i * 3 + 1] = 0.0f;
-            out2[i * 3 + 2] = NuSinApprox((u16)ang2 + 0x4000);
-        }
-        if (out != NULL) {
-            out[i * 3] = NuSinApprox((u16)ang) * *(f32 *)(obj + 0x94) + *(f32 *)(obj + 0x5c);
-            out[i * 3 + 1] = h;
-            out[i * 3 + 2] = NuSinApprox((u16)ang + 0x4000) * *(f32 *)(obj + 0x94) + *(f32 *)(obj + 0x64);
-        }
-        ang2 += step;
-    }
-    return i;
-}
-
-void *GizSpinner_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-    return GizmoBufferAlloc(buf, buf_end, sizeof(SPINNERPROGRESS));
-}
+void *GizSpinner_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end);
 
 void GizSpinner_ClearProgress(void *world, void *progress_ptr) {
     SPINNERPROGRESS *progress = (SPINNERPROGRESS *)progress_ptr;

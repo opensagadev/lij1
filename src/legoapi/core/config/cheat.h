@@ -27,17 +27,17 @@
 #define CHEAT_DEFLECT_BOLTS 0x80000      /* Player_HasDeflectBolts */
 #define CHEAT_POWERUP 0x200000           /* turned off by Cheats_TurnOff(only_powerups) */
 
-typedef struct cheat_s { // size 0x20
-    char *name;          // 0x00
-    i16 *text_id;        // 0x04
-    u8 enabled;          // 0x08
-    u8 unknown_0009[2];  // 0x09
-    i8 area_index;       // 0x0b
-    i32 unknown_0c;      // 0x0c
-    char *code;          // 0x10
-    i32 extra_price;     // 0x14
-    char *extra_name;    // 0x18
-    u32 flags;           // 0x1c
+typedef struct cheat_s {  // size 0x18
+    char *name;           // 0x00
+    i16 *text_id;         // 0x04
+    u8 enabled;           // 0x08
+    u8 unknown_0009[0x2]; // 0x0009
+    i8 area_index;        // 0x0b
+    i32 unknown_0c;       // 0x0c
+    char *code;           // 0x10
+    i32 extra_price;      // 0x14
+    char *extra_name;     // 0x18
+    u32 flags;            // 0x1c
 } CHEAT;
 
 #ifdef __cplusplus

@@ -75,7 +75,7 @@ extern "C" {
 #define SOCK_FLAG_CAMERA_DISTANCE_XZ 0x2000             /* cam_dist_to_target_xz */
 #define SOCK_FLAG_TWO_PLAYER_VERTICAL_SEPARATION 0x4000 /* cam_pullback_yref */
 
-typedef struct sock_s {          // size 0x13c
+typedef struct sock_s {          // size 0x184
     struct nugspline_s *cam;     // 0x000
     struct nugspline_s *a;       // 0x004
     struct nugspline_s *b;       // 0x008
@@ -203,6 +203,8 @@ typedef struct sock_s {          // size 0x13c
             i32 terrain_camera_inactive;     // 0x138
         };
     }; // 0x114
+
+    u8 unknown_013c[0x48]; // 0x013c
 } SOCK;
 
 typedef struct socksys_s { // size 0x8

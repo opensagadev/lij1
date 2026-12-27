@@ -19,21 +19,23 @@
 
 /* A teleport: a spline a character crawls or flies along, with two flaps at its ends. WORLDINFO.teleports holds
  * them; the teleport gizmos point at them. */
-typedef struct TELEPORT_CONFIG {   // size 0xfc
+typedef struct TELEPORT_CONFIG {   // size 0x178
     char name[0x40];               // 0x00
     NUGSPLINE *path;               // 0x40
     f32 duration;                  // 0x44
     f32 range_squared;             // 0x48
-    u16 flags;                     // 0x4c
-    u8 enabled;                    // 0x4e
-    u8 active;                     // 0x4f
-    nuhspecial_s blocking_special; // 0x50
-    nuhspecial_s flap1_special;    // 0x5c
-    nuhspecial_s flap2_special;    // 0x68
-    u16 flap_angle[2];             // 0x74
-    u16 flap_target[2];            // 0x78
-    NUMTX flap1_matrix;            // 0x7c
-    NUMTX flap2_matrix;            // 0xbc
+    u8 unknown_004c[0x62];         // 0x004c
+    u16 flags;                     // 0xae
+    u8 enabled;                    // 0xb0
+    u8 active;                     // 0xb1
+    nuhspecial_s blocking_special; // 0xb2
+    nuhspecial_s flap1_special;    // 0xbe
+    nuhspecial_s flap2_special;    // 0xca
+    u16 flap_angle[2];             // 0xd6
+    u16 flap_target[2];            // 0xda
+    NUMTX flap1_matrix;            // 0xde
+    NUMTX flap2_matrix;            // 0x11e
+    u8 unknown_015e[0x1a];         // 0x015e
 } TELEPORT_CONFIG;
 
 #ifdef __cplusplus

@@ -13,15 +13,17 @@ struct WORLDINFO_s;
 
 typedef struct area_supercounter_s AREA_SUPERCOUNTER;
 
-typedef struct area_supercounter_pickup_s { // size 0x30
+typedef struct area_supercounter_pickup_s { // size 0x34
     void *gizmo;                            // 0x00
     void *position_gizmo;                   // 0x04
     nuhspecial_s position_special;          // 0x08
     char name[8];                           // 0x14
     char position_name[16];                 // 0x1c
     i16 level_index;                        // 0x2c
-    u8 use_special;                         // 0x2e
-    u8 unknown_002f;                        // 0x2f
+    u8 unknown_002e[0x2];                   // 0x002e
+    u8 use_special;                         // 0x30
+    u8 unknown_002f;                        // 0x31
+    u8 unknown_0032[0x2];                   // 0x0032
 } AREA_SUPERCOUNTER_PICKUP;
 
 #ifdef __cplusplus
@@ -101,14 +103,14 @@ extern "C" {
 }
 #endif
 
-struct area_supercounter_s {              // size 0x1e8
+struct area_supercounter_s {              // size 0x210
     AREA_SUPERCOUNTER_PICKUP pickups[10]; // 0x000
-    u16 pickup_count;                     // 0x1e0
-    u16 collected_count;                  // 0x1e2
-    u8 red;                               // 0x1e4
-    u8 green;                             // 0x1e5
-    u8 blue;                              // 0x1e6
-    u8 processed_flags;                   // 0x1e7
+    u16 pickup_count;                     // 0x208
+    u16 collected_count;                  // 0x20a
+    u8 red;                               // 0x20c
+    u8 green;                             // 0x20d
+    u8 blue;                              // 0x20e
+    u8 processed_flags;                   // 0x20f
 };
 
 #ifdef __cplusplus

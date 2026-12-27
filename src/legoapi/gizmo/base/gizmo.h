@@ -94,11 +94,12 @@ typedef struct gizmofns_s {                                                     
     void (*add_level_sfx_fn)(void *world, void *data, i32 *ids, i32 *count, i32 capacity); // 0x6c
 } GIZMOFNS;
 
-typedef struct gizmotype_s { // size 0x9c
+typedef struct gizmotype_s { // size 0xa0
     char name[32];           // 0x00
     char prefix[8];          // 0x20
     GIZMOFNS fns;            // 0x28
     void **progress;         // 0x98
+    u8 unknown_009c[0x4];    // 0x009c
 } GIZMOTYPE;
 
 typedef struct gizmotypes_s { // size 0xc

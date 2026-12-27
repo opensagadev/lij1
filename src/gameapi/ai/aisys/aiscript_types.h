@@ -56,23 +56,23 @@ struct AISCRIPTPROCESS {                 // size 0xc8
     f32 action_data_5;                // 0x74
     NUVEC action_pos;                 // 0x78
     AIPATHINFO path_info;             // 0x84
-    f32 action_timer;                 // 0x9c
-    struct AIAREA *trigger_area;      // 0xa0
-    struct AILOCATOR *locator;        // 0xa4
-    struct AILOCATORSET *locator_set; // 0xa8
+    u8 unknown_009c[0x4];             // 0x009c
+    f32 action_timer;                 // 0xa0
+    struct AIAREA *trigger_area;      // 0xa4
+    struct AILOCATOR *locator;        // 0xa8
+    struct AILOCATORSET *locator_set; // 0xac
 
-    struct nugspline_s *myspline; // 0xac
+    struct nugspline_s *myspline; // 0xb0
 
-    u8 creature_set;           // 0xb0
-    u8 unknown_b1;             // 0xb1
-    u16 blocked_message_count; // 0xb2
-    u8 interrupt_priority;     // 0xb4
-    u8 interrupt_id;           // 0xb5
-    u16 action_data_7;         // 0xb6
-    f32 interrupt_timer;       // 0xb8
-    AISTATE *interrupt_state;  // 0xbc
-    AISTATE *return_to_state;  // 0xc0
-    void *local_messages;      // 0xc4
+    u8 creature_set;           // 0xb4
+    u8 unknown_b1;             // 0xb5
+    u16 blocked_message_count; // 0xb6
+    u8 interrupt_priority;     // 0xb8
+    u8 interrupt_id;           // 0xb9
+    u16 action_data_7;         // 0xba
+    f32 interrupt_timer;       // 0xbc
+    AISTATE *interrupt_state;  // 0xc0
+    AISTATE *return_to_state;  // 0xc4
 };
 
 /* AISCRIPTPROCESS.action_data_1 holds each action's own options; the bits below are set by the keyword in
@@ -94,7 +94,7 @@ struct AISCRIPTPROCESS {                 // size 0xc8
 #define AIGOTO_IGNORE_PATH 0x8             /* ignore_path */
 #define AIGOTO_MUST_REACH_DESTINATION 0x10 /* must_reach_destination: jump when the path is blocked */
 /* AttackOpponent, EngageOpponent and ShootAtOpponent. */
-#define AIENGAGE_OFFSCREEN 0x1          /* offscreen: also fire while not drawn */
+#define AIENGAGE_OFFSCREEN 0x80         /* offscreen: also fire while not drawn */
 #define AIENGAGE_KEEP_RANGE 0x2         /* minrange=, or held back by the one-at-once rule: keep the goal range */
 #define AIENGAGE_NO_FIRE_IN_MINICUT 0x4 /* no_fire_in_minicut */
 #define AIENGAGE_CIRCLE 0x8             /* circle: circle the opponent inside the goal range */

@@ -13,7 +13,7 @@ struct WORLDINFO_s;
 struct bolt_s;
 struct nugspline_s;
 
-typedef struct playerprogress_s { // size 0x10
+typedef struct playerprogress_s { // size 0x14
     u32 coins;                    // 0x0
     u16 attract_count;            // 0x4
     u8 active;                    // 0x6
@@ -23,6 +23,7 @@ typedef struct playerprogress_s { // size 0x10
     u8 helmet;                    // 0xa
     u8 jump_variant;              // 0xb
     f32 powerup_time;             // 0xc
+    u8 unknown_0010[0x4];         // 0x0010
 } PLAYERPROGRESS;
 
 typedef struct BLADE { // size 0x10

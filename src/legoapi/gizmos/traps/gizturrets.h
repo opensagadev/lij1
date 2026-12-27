@@ -1,0 +1,20 @@
+#pragma once
+
+#include "nu2api/nucore/common.h"
+
+#include "legoapi/world/world.h"
+#include "nu2api/numath/nuvec.h"
+
+struct GIZTURRET_s;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+    i32 GizTurrets_Hit(WORLDINFO *, struct GIZTURRET_s *, NUVEC *, i32, i32);
+    struct gameobject_s *GizTurret_GetTgt(struct GIZTURRET_s *turret, struct numtx_s *matrix);
+    void GizTurret_CalculateInterceptVector(struct nuvec_s *origin, struct numtx_s *matrix, struct nuvec_s *target,
+                                            struct nuvec_s *velocity, f32 speed, struct nuvec_s *intercept,
+                                            struct nuvec_s *intercept_velocity, u32 fallback);
+#ifdef __cplusplus
+}
+#endif
