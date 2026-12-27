@@ -16,7 +16,7 @@ docstring. Those marked *exe* read `orig/LEGOIndy.exe`.
 | `make proof` | all of the above in one verdict, and the README numbers |
 | `make progress` | print the numbers |
 | `make refresh` | rebuild the generated files in `config/` ([manifest.md](manifest.md#generated-and-committed)) |
-| `make verify`, `make vc8`, `make hooks` | setup ([setup.md](setup.md)) |
+| `make setup` (`make hooks` and `make vc8`), `make verify` | setup ([setup.md](setup.md)) |
 | `make ghidra-import`, `make ghidra-sync`, `make ghidra`, `make fid` | the Ghidra project ([setup.md](setup.md#ghidra)) |
 
 ## tools/: build, checks and everyday work
@@ -71,6 +71,10 @@ this repository names and compiles its functions and where its files are. `func.
 - `twinmap`: pairs every open function with the most similar one in saga-pc. *exe*
 - `saga`: prints saga-pc's or saga's body of a function.
 - `linkmap`: writes [mapping/linkmap.md](mapping/linkmap.md). *exe*
+- `units`: where each original source file starts in the code; `--across` lists our files that hold functions of more
+  than one. *exe*
+- `symbols`: writes `build/symbols.csv`, every name and address that the comments in `src/` give; `--check`,
+  `--problems`. With `SYMBOLS=build/symbols.csv`, `make match` and `make check` read that file instead.
 - `namecheck`: names in `src/` that contradict `config/confirmed.txt`.
 - `libmatch`: which function of the C runtime or the DirectX SDK stands at which address; `--rest` lists the code that
   no library explains. *exe*

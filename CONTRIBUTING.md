@@ -12,8 +12,7 @@ You need Linux (or WSL) and your own copy of the game.
 git clone --recurse-submodules https://github.com/opensagadev/lij1
 cd lij1
 nix develop                      # pinned tools; or by hand, see docs/setup.md
-make hooks                       # once per clone
-make vc8                         # the compiler and DirectX SDK
+make setup                       # once per clone: the git hooks, the compiler and DirectX SDK
 cp /path/to/LEGOIndy.exe orig/   # your copy, from the GOG release
 make verify                      # checks it is the right build
 make match                       # compare everything: should end with 0 differ
