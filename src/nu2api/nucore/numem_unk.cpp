@@ -3,7 +3,6 @@
 #include <string.h>
 
 // from saga-pc nu2api/nucore_includes.c (PCByteCopy there)
-// FUNCTION: LEGOINDY 0x006b8fb0
 void NuMemCpy(void *destination, const void *source, u32 count) {
     u8 *dst = (u8 *)destination;
     const u8 *src = (const u8 *)source;
@@ -41,9 +40,7 @@ struct NUMEMEXTERNAL {
     variptr_u end;     // 0x04
 };
 
-// GLOBAL: LEGOINDY 0x00b0389c
 static NUMEMDISCARDABLE *discardbuff;
-// GLOBAL: LEGOINDY 0x00b038a4
 static NUMEMEXTERNAL *memexternal;
 
 // --- NuMemAllocFn (matohero numem.c shape plus LB debug hooks) --------------
@@ -75,27 +72,22 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
-// FUNCTION: LEGOINDY 0x006b9010
 int numeminit(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b9020
 NUMEMEXTERNAL *NuMemGetExternal(void) {
     return memexternal;
 }
 
-// FUNCTION: LEGOINDY 0x006b9030
 void NuMemSet128(void *dst, u8 value, i32 count) {
     memset(dst, value, count << 4);
 }
 
-// FUNCTION: LEGOINDY 0x006b9050
 void NuMemCopy128(void *dst, void *src, i32 count) {
     NuMemCpy((unsigned char *)dst, (unsigned char *)src, count << 4);
 }
 
-// FUNCTION: LEGOINDY 0x006b9070
 NUMEMDISCARDABLE *NuMemCreateDiscardable(i32 size) {
     NUMEMDISCARDABLE *previous = NuMemSetDiscardable(0);
     NUMEMDISCARDABLE *pool = (NUMEMDISCARDABLE *)NuMemAllocFn(size + sizeof(NUMEMDISCARDABLE), ".\\numem_gen.cpp", 0x7b);
@@ -110,11 +102,9 @@ NUMEMDISCARDABLE *NuMemCreateDiscardable(i32 size) {
     return pool;
 }
 
-// FUNCTION: LEGOINDY 0x006b90c0
 void NuMemDestroyDiscardable(NUMEMDISCARDABLE *buffer) {
     NuMemFreeFn(buffer, ".\\numem_gen.cpp", 0x8a);
 }
 
-// FUNCTION: LEGOINDY 0x006b90f0
 void Unk_006b90f0(i32 unused) {
 }

@@ -39,16 +39,11 @@ struct NUSYSDIRENTRY_s {
     char name[MAX_PATH]; // 0x40
 };
 
-// GLOBAL: LEGOINDY 0x00b05820
 i32 nusysdir_count;
-// GLOBAL: LEGOINDY 0x00b05828
 char *nusysdir_names[16];
-// GLOBAL: LEGOINDY 0x00b038b8
 HANDLE nusysdir_handles[16];
-// GLOBAL: LEGOINDY 0x00b03bb8
 WIN32_FIND_DATAA nusysdir_finddata[16];
 
-// FUNCTION: LEGOINDY 0x006b9f70
 i32 NuSysDirOpen(char *path) {
     char buf[200];
     i32 i;
@@ -81,7 +76,6 @@ i32 NuSysDirOpen(char *path) {
     return i;
 }
 
-// FUNCTION: LEGOINDY 0x006ba150
 i32 NuSysDirClose(i32 dir) {
     NuMemFreeFn(nusysdir_names[dir], ORIGINAL_FILE, 0x23e);
     nusysdir_names[dir - 1] = NULL; // sic
@@ -90,7 +84,6 @@ i32 NuSysDirClose(i32 dir) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006ba1a0
 i32 NuSysDirRead(i32 dir, NUSYSDIRENTRY_s *entry) {
     FILETIME local;
     SYSTEMTIME st;
@@ -172,7 +165,6 @@ struct NUFILEDIRENTRY_s {
     char name[MAX_PATH];     // 0x18
 };
 
-// FUNCTION: LEGOINDY 0x006ba360
 i32 NuFileCreateDir(char *path) {
     SECURITY_ATTRIBUTES sa;
 
@@ -182,7 +174,6 @@ i32 NuFileCreateDir(char *path) {
     return CreateDirectoryA(path, &sa);
 }
 
-// FUNCTION: LEGOINDY 0x006ba390
 i32 NuFileCreatePath(char *path) {
     return 0;
 }
@@ -205,7 +196,6 @@ struct NuFileInfo {
     char name[1];
 };
 
-// FUNCTION: LEGOINDY 0x006ba3a0
 i32 NuFileGetInfo(char *path, NuFileInfo *info) {
     WIN32_FILE_ATTRIBUTE_DATA attributes;
     SYSTEMTIME time;
@@ -237,23 +227,18 @@ i32 NuFileGetInfo(char *path, NuFileInfo *info) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006ba480
 i32 NuFileDelete(char *path) {
     return DeleteFileA(path);
 }
 
 // --- NuThread ---------------------------------------------------------------
 
-// GLOBAL: LEGOINDY 0x00b05824
 volatile i32 g_nuCritSecCount;
 // volatile like the count: other threads change LockCount between two reads.
-// GLOBAL: LEGOINDY 0x00b038e8
 volatile CRITICAL_SECTION g_nuCritSecs[13];
 // LockCount of a freshly initialised section.
-// GLOBAL: LEGOINDY 0x00970c54
 extern LONG g_nuCritSecUnlocked;
 
-// FUNCTION: LEGOINDY 0x006ba490
 i32 NuThreadCreateCriticalSection(void) {
     if (g_nuCritSecCount <= 12) {
         g_nuCritSecCount++;
@@ -264,25 +249,21 @@ i32 NuThreadCreateCriticalSection(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006ba4e0
 void NuThreadDestroyCriticalSection(i32 cs) {
 }
 
-// FUNCTION: LEGOINDY 0x006ba4f0
 void NuThreadCriticalSectionBegin(i32 cs) {
     if (cs >= 1 && cs <= 12) {
         EnterCriticalSection((CRITICAL_SECTION *)&g_nuCritSecs[cs]);
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ba510
 void NuThreadCriticalSectionEnd(i32 cs) {
     if (cs >= 1 && cs <= 12) {
         LeaveCriticalSection((CRITICAL_SECTION *)&g_nuCritSecs[cs]);
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ba530
 bool NuIsCriticalSectionLocked(i32 cs) {
     if (cs >= 1 && cs <= 12) {
         return g_nuCritSecs[cs].LockCount != g_nuCritSecUnlocked;
@@ -295,9 +276,7 @@ struct nuthread_s {
     HANDLE signal;
 };
 
-// GLOBAL: LEGOINDY 0x00b03b28
 extern nuthread_s g_nuThreads[];
-// GLOBAL: LEGOINDY 0x00b05868
 extern u8 g_nuThreadUsed[16];
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -312,7 +291,6 @@ static inline i32 NuThreadFindFree(void) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006ba560
 i32 NuThreadCreate(LPTHREAD_START_ROUTINE func, void *param, i32 priority) {
     i32 i = NuThreadFindFree();
     if (i == -1) {
@@ -343,17 +321,14 @@ i32 NuThreadCreate(LPTHREAD_START_ROUTINE func, void *param, i32 priority) {
     return i;
 }
 
-// FUNCTION: LEGOINDY 0x006ba610
 void NuThreadSignalSend(i32 thread) {
     ReleaseSemaphore(g_nuThreads[thread].signal, 1, NULL);
 }
 
-// FUNCTION: LEGOINDY 0x006ba630
 void NuThreadSignalRecieve(i32 thread) {
     WaitForSingleObject(g_nuThreads[thread].signal, INFINITE);
 }
 
-// FUNCTION: LEGOINDY 0x006ba650
 void NuThreadSignalRecieveTimeout(i32 thread, i32 timeout) {
     WaitForSingleObject(g_nuThreads[thread].signal, timeout);
 }

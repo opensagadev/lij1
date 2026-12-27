@@ -13,7 +13,6 @@ struct CC_Part_s {
     u32 f228;
 };
 
-// FUNCTION: LEGOINDY 0x00435ea0
 void FUN_00435ea0(CC_Part_s *part, f32 elapsed) {
     part->f21c -= elapsed;
     if (part->f21c <= 0.0f) {
@@ -22,7 +21,6 @@ void FUN_00435ea0(CC_Part_s *part, f32 elapsed) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00435ef0
 i32 FUN_00435ef0(CC_Part_s *part) {
     if (part->f21c > 0.0f) {
         return 0;

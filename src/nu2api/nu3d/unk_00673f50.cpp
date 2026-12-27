@@ -30,7 +30,6 @@ typedef struct shader_uniform_record_s { // size 0x5c
 
 extern ShaderUniformRecord ShaderUniformRecords[119];
 
-// FUNCTION: LEGOINDY 0x00673f50
 static f32 NuSinApprox(i32 angle);
 
 static f32 NuCosApprox(i32 angle);

@@ -16,7 +16,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void (*ExtraDieSfxFn)(GAMEOBJECT *);
 extern "C" {
-    // FUNCTION: LEGOINDY 0x00594e70
     void GameAudio_PlaySfxById(i32 sfx_id, NUVEC *position, i32 flags, i32 volume) {
         if (flags != 0) {
             if (flags == 1 || flags == 3) {
@@ -32,33 +31,27 @@ extern "C" {
         }
     }
 
-    // GLOBAL: LEGOINDY 0x00932e94
     f32 ActionMusicStickyTimeout[2] = {1.0f, 6.0f};
 
-    // FUNCTION: LEGOINDY 0x00595000
     void GameAudio_SetActionMusicTimes(f32 initial_delay, f32 hold_time) {
         ActionMusicStickyTimeout[0] = initial_delay;
         ActionMusicStickyTimeout[1] = hold_time;
     }
 }
 
-// FUNCTION: LEGOINDY 0x00595020
 void legoSetMusicVolume(f32 volume) {
     music_man.SetClassVolume(0x23, volume);
 }
 
-// FUNCTION: LEGOINDY 0x00595040
 void legoSetCutVolume(f32 volume) {
     music_man.SetClassVolume(0x10, volume);
 }
 
-// FUNCTION: LEGOINDY 0x00595060
 f32 GameGetMusicVolume(OPTIONSSAVE *options) {
     f32 volume = (f32)options->music_volume / 10.0;
     return (f32)(volume * ((f64)options->master_volume / 10.0));
 }
 
-// FUNCTION: LEGOINDY 0x00595110
 f32 GameSetSoundVolume(OPTIONSSAVE *options) {
     f32 volume = (f32)options->sound_volume / 10.0;
     f32 cut_volume;
@@ -70,7 +63,6 @@ f32 GameSetSoundVolume(OPTIONSSAVE *options) {
 }
 
 extern "C" {
-    // FUNCTION: LEGOINDY 0x00595360
     void LevChatterSfx(char *name, NUVEC *position) {
         if (TerrainChatterWait <= 0.0f && qrand() < 0x400) {
             PlaySfx(name, position);
@@ -80,7 +72,6 @@ extern "C" {
 }
 extern "C" {}
 extern "C" {
-    // FUNCTION: LEGOINDY 0x00595dd0
     void AddLevelSfxFromName(char *name, i32 *ids, i32 *count, i32 capacity) {
         i32 id;
         i32 i;
@@ -100,43 +91,28 @@ extern "C" {
         ++*count;
     }
 }
-extern "C" { // GLOBAL: LEGOINDY 0x00a90350
+extern "C" {
     static i32 MusicPlrsUnderAttack = 0;
-    // GLOBAL: LEGOINDY 0x00a90354
     i32 PlayersUnderAttack = 0;
-    // GLOBAL: LEGOINDY 0x00a90358
     static PC_MUSIC_ACTION_PAIR *ActionPairTab = 0;
-    // GLOBAL: LEGOINDY 0x00a9035c
     static f32 MusicSwapDelay = 0;
-    // GLOBAL: LEGOINDY 0x00a90360
     static i32 MusicPlrsHoldAttack = 0;
-    // GLOBAL: LEGOINDY 0x00a9036c
     static i32 MusicRestoreTrack = 0;
-    // GLOBAL: LEGOINDY 0x00a906ec
     i32 RepeatSfxQueueHead = 0;
-    // GLOBAL: LEGOINDY 0x00a906f0
     static i32 MusicFindCut = 0;
-    // GLOBAL: LEGOINDY 0x00a906f8
     static i32 MusicSeekIndex = 0;
-    // GLOBAL: LEGOINDY 0x00a906fc
     static i32 MusicActiveReset = 0;
-    // GLOBAL: LEGOINDY 0x00a90700
     REPEAT_SFX_ENTRY RepeatSfxQueue[32] = {0};
-    // GLOBAL: LEGOINDY 0x00a909cc
     static i16 *AmbientPairTab = 0;
-    // GLOBAL: LEGOINDY 0x00a909e0
     static f32 sticky_attack_time = 0;
-    // GLOBAL: LEGOINDY 0x00a909e8
     f32 TerrainChatterWait = 0;
 }
-extern "C" { // GLOBAL: LEGOINDY 0x00a909f8
+extern "C" {
     i32 BeenAttacked = 0;
-    // GLOBAL: LEGOINDY 0x00a909fc
     static i32 MusicInside = 0;
-} // GLOBAL: LEGOINDY 0x00a90a08
+}
 NuMusic music_man;
 
-// FUNCTION: LEGOINDY 0x00595e20
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
     if (sfx_id != -1 && sfx_ids != 0 && sfx_count != 0 && *sfx_count < max_sfx) {
         for (i32 index = 0; index < *sfx_count; ++index) {
@@ -313,7 +289,6 @@ i32 NuSound3SetReverb(i32 on);
 extern u8 CurrentSFXTAB[];
 
 // from lb1 gameapi/gamepads_unk.cpp
-// FUNCTION: LEGOINDY 0x00595e70
 void UpdateLevelSfx(WORLDINFO_s_595e70 *world, i32 paused) {
     i32 (*check_reverb)(void);
     SfxBitsRestore(CurrentSFXTAB);
@@ -330,13 +305,11 @@ void UpdateLevelSfx(WORLDINFO_s_595e70 *world, i32 paused) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00595f40
 static void RepeatSfxClear(REPEAT_SFX_ENTRY *entry) {
     memset(entry, 0, sizeof(REPEAT_SFX_ENTRY));
     entry->state = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00595f60
 extern "C" void ResetRepeatSfx(void) {
     i32 i;
     memset(RepeatSfxQueue, 0, sizeof(RepeatSfxQueue));
@@ -346,7 +319,6 @@ extern "C" void ResetRepeatSfx(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00595fa0
 void PlayRepeatSfx(char *name, i32 sfx_id, f32 start_delay, char play_count, f32 repeat_delay, NUVEC *position) {
     if (play_count == 1 && start_delay == 0.0f) {
         if (sfx_id != -1) {
@@ -374,7 +346,6 @@ void PlayRepeatSfx(char *name, i32 sfx_id, f32 start_delay, char play_count, f32
     RepeatSfxQueueHead = (RepeatSfxQueueHead + 1) & 0x1f;
 }
 
-// FUNCTION: LEGOINDY 0x00596080
 void UpdateRepeatSfx(void) {
     REPEAT_SFX_ENTRY *entry = RepeatSfxQueue;
     i32 index;
@@ -408,7 +379,6 @@ void UpdateRepeatSfx(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00596110
 extern "C" void SetSoundFadeDist(WORLDINFO *world, OPTIONSSAVE *options) {
     options->sound_volume = 8;
     options->music_volume = 6;
@@ -426,12 +396,10 @@ extern "C" void SetSoundFadeDist(WORLDINFO *world, OPTIONSSAVE *options) {
 }
 
 extern "C" {
-    // FUNCTION: LEGOINDY 0x00596180
     void NewAreaMusicChanges(void) {
         BeenAttacked = 0;
     }
 
-    // FUNCTION: LEGOINDY 0x00596190
     i32 ActionFromQuiet(i32 quiet_index) {
         i32 index;
         if (quiet_index == -1) {
@@ -445,7 +413,6 @@ extern "C" {
         return -1;
     }
 
-    // FUNCTION: LEGOINDY 0x005961f0
     i32 AmbientFromQuiet(i32 quiet_index) {
         i32 pair_index;
 
@@ -462,7 +429,6 @@ extern "C" {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00596240
 extern "C" nusound_filename_info_s *ConfigureMusic(char *ignored_file, VARIPTR *cursor, VARIPTR *end) {
     nusound_filename_info_s *files;
     VARIPTR buffer;
@@ -482,22 +448,19 @@ extern "C" nusound_filename_info_s *ConfigureMusic(char *ignored_file, VARIPTR *
     return files;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00932ebc
+extern "C" {
     static i32 CurrentMusicPair_Quiet = -1;
 }
 
-// FUNCTION: LEGOINDY 0x00596400
 extern "C" i32 fun_00548c30() {
     return 0;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00932eb4
+extern "C" {
     static i32 MusicActive = -1;
-    // GLOBAL: LEGOINDY 0x00932eb8
     static i32 MusicOnFlag = 1;
 }
 
-// FUNCTION: LEGOINDY 0x00596660
 extern "C" void MusicClearAll() {
     MusicPlrsUnderAttack = 0;
     MusicActiveReset = 0;

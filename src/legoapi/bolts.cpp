@@ -30,7 +30,6 @@ extern "C" {}
 extern "C" {}
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x005cca70
 extern "C" void Bolt_Reflect(NUVEC *normal, NUVEC *incoming, NUVEC *out) {
     f32 twice_dot = (normal->x * incoming->x + normal->y * incoming->y + normal->z * incoming->z) * 2.0f;
     out->x = incoming->x - normal->x * twice_dot;
@@ -40,45 +39,37 @@ extern "C" void Bolt_Reflect(NUVEC *normal, NUVEC *incoming, NUVEC *out) {
 
 extern "C" {}
 extern "C" {}
-extern "C" { // GLOBAL: LEGOINDY 0x00ac9558
+extern "C" {
     static BOLTTYPE *BT_bolttype = 0;
 
-    // FUNCTION: LEGOINDY 0x005cd040
     void BT_speed(NUFPAR *parser) {
         BT_bolttype->speed = NuFParGetFloat(parser);
     }
 
-    // FUNCTION: LEGOINDY 0x005cd060
     void BT_duration(NUFPAR *parser) {
         BT_bolttype->lifetime = NuFParGetFloat(parser);
     }
 
-    // FUNCTION: LEGOINDY 0x005cd080
     void BT_radius(NUFPAR *parser) {
         BT_bolttype->radius = NuFParGetFloat(parser);
     }
 
-    // FUNCTION: LEGOINDY 0x005cd0a0
     void BT_scale(NUFPAR *parser) {
         BT_bolttype->scale = NuFParGetFloat(parser);
     }
 
-    // FUNCTION: LEGOINDY 0x005cd0c0
     void BT_rand_angle(NUFPAR *parser) {
         BT_bolttype->spread = (i32)((f64)NuFParGetFloat(parser) * (f64)(65536.0f / 360.0f));
     }
 
-    // FUNCTION: LEGOINDY 0x005cd4b0
     void BT_damage(NUFPAR *parser) {
         BT_bolttype->damage = (u8)(NuFParGetInt(parser));
     }
 
-    // FUNCTION: LEGOINDY 0x005cd830
     void Bolt_GetShootOrigin_Default(GAMEOBJECT *object, NUVEC *position) {
         *position = object->collision_position;
     }
 
-    // FUNCTION: LEGOINDY 0x005cd8b0
     f32 Bolt_ObjTargetPosYAdjust(GAMEOBJECT *object) {
         f32 height = object->collision_half_height;
         f64 random = qrand();
@@ -135,7 +126,6 @@ struct BTObject_s {
     f32 collision_height; // 0xb0
 };
 
-// FUNCTION: LEGOINDY 0x005cd860
 u16 Bolt_GetShootDirection_Default(BTObject_s *object, nuvec_s *direction, BOLTTYPE_s *type) {
     if (direction != NULL) {
         direction->x = NuSinApprox(object->facing_angle);

@@ -19,31 +19,23 @@ typedef struct OPTIONSSAVE_s {
 typedef struct MISSIONSYS_s MISSIONSYS;
 
 typedef struct MISSIONDATA_s MISSIONDATA;
-// GLOBAL: LEGOINDY 0x00aab224
 extern i32 ChallengeMode;
 struct GAMECAMERA_s;
 
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-// GLOBAL: LEGOINDY 0x00933a94
 extern i32 BonusWinner;
-// GLOBAL: LEGOINDY 0x00933024
 extern GAMECAMERA_s *GameCam;
-// GLOBAL: LEGOINDY 0x00a90fa0
 extern i32 LookAtBoth;
 
-// FUNCTION: LEGOINDY 0x005aed10
 void SetBonusWinner(i32 player) {
     BonusWinner = player;
     GameCam_Blend(GameCam, 1.5f, 0.0f, 1);
     LookAtBoth = 1;
 }
 
-// GLOBAL: LEGOINDY 0x00aab234
 extern TIMER ChallengeTimer;
-// GLOBAL: LEGOINDY 0x00acc674
 extern i32 g_unk00acc674;
 
-// FUNCTION: LEGOINDY 0x005aed50
 void InitChallenge(i32 area) {
     ChallengeMode = 1;
     ResetTimer(&ChallengeTimer, 0.0f);
@@ -51,7 +43,6 @@ void InitChallenge(i32 area) {
     g_unk00acc674 = 0;
 }
 
-// GLOBAL: LEGOINDY 0x00aab264
 extern i32 BonusWinFlag;
 
 typedef struct MENU_s {
@@ -63,7 +54,6 @@ void CompleteLevel(WORLDINFO_s *world);
 void PlaySfx(char *name, nuvec_s *position);
 
 // from saga legoapi/menus/screens/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x005aee50
 void MenuUpdateEndChallenge(MENU_s *menu) {
     if (menu->menu_time >= 5.0f) {
         CompleteLevel(WORLD);
@@ -78,10 +68,8 @@ NUFPAR *NuFParCreate(char *filename);
 i32 NuFParGetLine(NUFPAR *parser);
 
 void NuFParDestroy(NUFPAR *parser);
-// GLOBAL: LEGOINDY 0x00aab338
 extern char VersionName[64];
 
-// FUNCTION: LEGOINDY 0x005af050
 void LoadVersionName(char *file) {
     NUFPAR *parser = NuFParCreate(file);
     if (parser != NULL) {

@@ -22,7 +22,7 @@ docstring. Those marked *exe* read `orig/LEGOIndy.exe`.
 ## tools/: build, checks and everyday work
 
 - `func.py`: one call per step of matching a function: `row`, `def`, `why`, `asm`, `puzzle`, `end`. *exe*
-- `match.py`: compiles annotated source and compares each function's bytes. `make match`. *exe*
+- `match.py`: compiles `src/` and compares each function's bytes. `make match`. *exe*
 - `manifest.py`: `verify` is `make check`; `generate` rebuilds the manifest (*exe*); `allow` rewrites
   `config/unchecked.tsv`.
 - `reloccheck.py`: checks what every relocation of a matched function points at. *exe*
@@ -48,7 +48,7 @@ this repository names and compiles its functions and where its files are. `func.
 
 - `disasm`, `short`: the original's code of a function, with the names of what it calls and reads; in full, or
   compact. *exe*
-- `fuzzy`: how close each stub is, in percent, or one function with its class and idioms. *exe*
+- `fuzzy`: how close each function is that is not exact, in percent, or one function with its class and idioms. *exe*
 - `whyline`: each differing spot with the source lines behind it. *exe*
 - `diffclass`: classifies why a function differs. *exe*
 - `idiomscan`: tags differing spots with the entries of the
@@ -60,7 +60,7 @@ this repository names and compiles its functions and where its files are. `func.
 - `statics`: tries a file's globals as `static`. *exe*
 - `permute`: random source variations; writes a patch to `build/permute/` and leaves `src/` alone. *exe*
 - `like`: matched functions that have the original's instructions at a differing spot. *exe*
-- `siblings`: pairs every stub with our most similar matched function. *exe*
+- `siblings`: pairs every function that is not exact with our most similar matched function. *exe*
 - `twindiff`: where saga-pc's compiled twin differs from our original. *exe*
 - `committed`: how close the committed text of a function comes. *exe*
 

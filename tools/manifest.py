@@ -2,9 +2,9 @@
 """Match manifest: check matches without the exe (CI, or anyone without one).
 
     tools/manifest.py generate              write the data below (needs orig/ and VC8)
-    tools/manifest.py verify [-s] [file...] compile src/ and check every // FUNCTION:
+    tools/manifest.py verify [-s] [file...] compile src/ and check every function
                                             against the manifest (needs VC8, not the
-                                            exe); -s also reports // STUB:s.
+                                            exe); -s also reports the inexact ones.
                                             Exit code = number of problems.
     tools/manifest.py allow                 rewrite config/unchecked.tsv: a
                                             maintainer's word for what src/ compiles
@@ -38,7 +38,7 @@ A full verify also resolves each relocation's target without the exe and
 compares it with the recorded operand (reloccheck.Checker, fed by Recorded;
 floats and strings by the hashes in config/consts.tsv; variables, vtable
 slots, imports and class names by config/recorded.tsv, as far as it has them),
-that no address is annotated twice (duplicate_addresses), that no two files'
+that no address has two functions (duplicate_addresses), that no two files'
 matched address ranges interleave (verify_layout), and that src/ compiles
 nothing that escapes all of this (tools/decomp-tools/annotated/surface.py).
 """
@@ -68,8 +68,8 @@ ALLOWED = {
     "src/lib/libvorbis/COPYING": "045268414de7e90eb43968f749e99b9d463d64a4c3b2029087043e2686eccec6",
 }
 # The game's own functions that were asm in its source. Each entry pins one
-# function, from its // FUNCTION: line to the closing brace, so asm can neither
-# grow nor sit in a stub, and adding one needs the maintainer. What an entry needs: docs/manifest.md, "Asm".
+# function, from its first line to the closing brace, so asm can neither
+# grow nor sit in an inexact function, and adding one needs the maintainer. What an entry needs: docs/manifest.md, "Asm".
 # LIJ1 has no pinned asm function yet; each one it finds gets an entry here
 # (address: the digest of its pinned text).
 ASM = {}

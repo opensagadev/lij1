@@ -4,49 +4,32 @@
 #include "lb1/legogame/game_types.h"
 #include "lb1/legogame/windowoptions_unk.h"
 
-// FUNCTION: LEGOINDY 0x004b1dc0
 static f32 NuSinApprox(i32 angle);
 
 // from saga-pc nu2api/pc_options.cpp
-// FUNCTION: LEGOINDY 0x004b1ec0
 void PC_WINDOW_OPTIONS::SetMusicVolume(i32 value) {
     musicvolume = value;
 }
 
 // from saga-pc nu2api/pc_options.cpp
-// FUNCTION: LEGOINDY 0x004b1ed0
 void PC_WINDOW_OPTIONS::SetMasterVolume(i32 value) {
     mastervolume = value;
 }
 
 #include "lb1/nu2api/numath/nufloat.h"
-// GLOBAL: LEGOINDY 0x00a90c40
 extern f32 g_unk00a90c40;
-// GLOBAL: LEGOINDY 0x0091600a
 extern u8 g_unk0091600a;
-// GLOBAL: LEGOINDY 0x0091600b
 extern u8 g_unk0091600b;
-// GLOBAL: LEGOINDY 0x0091600c
 extern u8 g_unk0091600c;
-// GLOBAL: LEGOINDY 0x0091600d
 extern u8 g_unk0091600d;
-// GLOBAL: LEGOINDY 0x0091600e
 extern u8 g_unk0091600e;
-// GLOBAL: LEGOINDY 0x0091600f
 extern u8 g_unk0091600f;
-// GLOBAL: LEGOINDY 0x009c43ad
 extern u8 g_unk009c43ad;
-// GLOBAL: LEGOINDY 0x009c43ae
 extern u8 g_unk009c43ae;
-// GLOBAL: LEGOINDY 0x00ad8258
 extern i32 g_unk00ad8258;
-// GLOBAL: LEGOINDY 0x00acc8a4
 extern u32 g_unk00acc8a4;
-// GLOBAL: LEGOINDY 0x00acc8a8
 extern f32 g_unk00acc8a8;
-// GLOBAL: LEGOINDY 0x0096f8a4
 extern f32 g_unk0096f8a4;
-// GLOBAL: LEGOINDY 0x0096f8ac
 extern f32 g_unk0096f8ac;
 
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
@@ -70,7 +53,6 @@ struct Unk_lb1x004b19f0_s {
 };
 
 // Draws pulsing menu text (colour and alpha lerp between two palettes).
-// FUNCTION: LEGOINDY 0x004b1ee0
 void PC_WINDOW_OPTIONS::SetMusicEnabled(u8 value) {
     musicenabled = value;
 }
@@ -82,7 +64,6 @@ void _PCInitStrings(void);
 extern const char *g_pcStringTable[40];
 
 // from lb1 legogame/unk_004b1dc0.cpp
-// FUNCTION: LEGOINDY 0x004b1ef0
 static __declspec(noinline) const char *Unk_004b1ef0(i32 index) {
     if (g_unk009d0cc8 == 0) {
         _PCInitStrings();
@@ -98,7 +79,6 @@ const char *Unk_InlineUser_004b1ef0(i32 *indices) {
     return s;
 }
 
-// FUNCTION: LEGOINDY 0x004b1f10
 void FUN_004b1f10(char *text, Unk004b1f10Obj *obj, f32 y_offset, i32 big) {
     f32 t;
     i32 red;

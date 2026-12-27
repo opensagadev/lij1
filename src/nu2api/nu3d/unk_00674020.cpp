@@ -11,7 +11,6 @@
 #include <string.h>
 
 float NuRandFloatSeeded(unsigned int *seed);
-// GLOBAL: LEGOINDY 0x029f3980
 extern "C" NUCAMERA CameraMtx;
 
 struct ShaderParamTableView {
@@ -36,20 +35,14 @@ struct Unk00674020Water {
     }
 };
 
-// GLOBAL: LEGOINDY 0x0096efc0
 extern f32 g_unk0096efc0;
-// GLOBAL: LEGOINDY 0x0096efc4
 extern f32 g_unk0096efc4;
-// GLOBAL: LEGOINDY 0x0096efc8
 extern i32 g_unk0096efc8;
-// GLOBAL: LEGOINDY 0x0096ef10
 extern f32 g_unk0096ef10;
-// GLOBAL: LEGOINDY 0x00ad5f20
 extern Unk00674020Material *g_unk00ad5f20;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nushaderobjectbase.cpp
-// FUNCTION: LEGOINDY 0x00674020
 void FUN_00674020(ShaderParamTableView *shader, Unk00674020Material *material) {
     if (shader->water_register < 0) {
         return;
@@ -96,7 +89,6 @@ struct CharClassBits {
     u8 rest : 6;
 };
 
-// GLOBAL: LEGOINDY 0x00ad5f28
 extern CharClassBits g_charClassTable[];
 
 struct ShaderLexicalReader {
@@ -104,12 +96,10 @@ struct ShaderLexicalReader {
     i32 IsTokenChar(u8 c);
 };
 
-// FUNCTION: LEGOINDY 0x00674270
 i32 ShaderLexicalReader::IsWordChar(u8 c) {
     return ((u8 *)g_charClassTable)[c] & 1;
 }
 
-// FUNCTION: LEGOINDY 0x00674290
 i32 ShaderLexicalReader::IsTokenChar(u8 c) {
     return (((u8 *)g_charClassTable)[c] & 3) != 0;
 }
@@ -119,19 +109,16 @@ struct Unk_006742b0_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006742b0
 i32 Unk_006742b0_s::Get() {
     return value;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp
-// FUNCTION: LEGOINDY 0x006742c0
 const char *ShaderLexicalSlice::At(i32 offset) {
     return begin + offset;
 }
 
-// FUNCTION: LEGOINDY 0x006742d0
 bool ShaderLexicalSlice::Equals(const char *text) {
     const char *source = begin;
     i32 i;
@@ -147,7 +134,6 @@ bool ShaderLexicalSlice::Equals(const char *text) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp
-// FUNCTION: LEGOINDY 0x00674310
 bool ShaderLexicalSlice::StartsWith(const char *text) {
     const char *source = begin;
     while (*text != 0) {
@@ -158,7 +144,6 @@ bool ShaderLexicalSlice::StartsWith(const char *text) {
     return true;
 }
 
-// FUNCTION: LEGOINDY 0x00674340
 char *ShaderLexicalSlice::HeapCopy() {
     char *copy = new char[length + 1];
     memcpy(copy, begin, length);
@@ -166,7 +151,6 @@ char *ShaderLexicalSlice::HeapCopy() {
     return copy;
 }
 
-// FUNCTION: LEGOINDY 0x00674370
 char *ShaderLexicalSlice::ArenaCopy(VirtualStackAllocator *arena) {
     i32 size = length + 1;
     i32 align = size;
@@ -182,7 +166,6 @@ char *ShaderLexicalSlice::ArenaCopy(VirtualStackAllocator *arena) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp
-// FUNCTION: LEGOINDY 0x006743c0
 i32 ShaderLexicalSlice::AsInteger(i32 skipped_prefix) {
     i32 result = 0;
     const char *p = begin + length - 1;
@@ -203,7 +186,6 @@ i32 ShaderLexicalSlice::AsInteger(i32 skipped_prefix) {
 #define SHADER_CHAR_DIGIT 0x2
 
 #define SHADER_CHAR_IDENTIFIER 0x1 /* letters and '_' */
-// GLOBAL: LEGOINDY 0x00ad5f28
 static char ShaderLexicalClasses[256] = {0};
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -211,7 +193,6 @@ static inline bool IsDigitChar(char c) {
     return (ShaderLexicalClasses[(u8)c] & SHADER_CHAR_DIGIT) != 0;
 }
 
-// FUNCTION: LEGOINDY 0x00674400
 bool __stdcall ShaderLexicalReaderNext(ShaderCompilerBufferAllocator *input, i32 *cursor, ShaderLexicalSlice *slice) {
     const char *p = input->data + *cursor;
     while (*cursor < input->length && ShaderLexicalClasses[(u8)*p] == SHADER_CHAR_BLANK) {
@@ -327,7 +308,6 @@ bool __stdcall ShaderLexicalReaderNext(ShaderCompilerBufferAllocator *input, i32
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp
-// FUNCTION: LEGOINDY 0x00674670
 extern "C" void ShaderLexicalClassesInit(void) {
     if (ShaderLexicalClasses['A'] != 0) {
         return;

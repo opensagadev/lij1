@@ -218,7 +218,6 @@ struct PcGlobalLightingState {
     NUVEC intensity[3];
 };
 
-// GLOBAL: LEGOINDY 0x029f25c0
 extern PcGlobalLightingState PCGlobalLightingState;
 
 void NuRndrSetAmbientLightPS(NUVEC *colour);
@@ -226,7 +225,6 @@ void NuRndrSetAmbientLightPS(NUVEC *colour);
 i32 NuRndrSetDirectionalLightsPS(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
 
 // from saga gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x00579970
 static void PartRuntimeDirectionalLightsPrivate(NUVEC *direction0, NUVEC *colour0, NUVEC *direction1, NUVEC *colour1, NUVEC *direction2,
                                                 NUVEC *colour2) {
     PCGlobalLightingState.direction[0] = *direction0;
@@ -238,7 +236,6 @@ static void PartRuntimeDirectionalLightsPrivate(NUVEC *direction0, NUVEC *colour
     NuRndrSetDirectionalLightsPS(direction0, colour0, direction1, colour1, direction2, colour2);
 }
 
-// FUNCTION: LEGOINDY 0x00579a80
 static void NuMtxCopyInline(f32 *dst, f32 *src);
 
 static f32 NuFdiv(f32 a, f32 b);
@@ -252,10 +249,8 @@ extern "C" void rtlDynamicFree(i32 handle);
 extern "C" i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags);
 
 extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
-// GLOBAL: LEGOINDY 0x00a30c24
 extern NUVEC PartImpactNormalPrivate;
 
-// FUNCTION: LEGOINDY 0x00579af0
 i32 PartRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 flags) {
     i32 hit = NewRayCast(position, movement, radius, flags);
     NewRayCastGetImpactNormal(&PartImpactNormalPrivate);
@@ -272,16 +267,13 @@ extern "C" f32 NewRayCastGetEmbedDist(void);
 
 extern "C" i32 TerrainPlatId(void);
 
-// FUNCTION: LEGOINDY 0x00579b20
 i32 PartRayCastPlatId(void) {
     return TerrainPlatId();
 }
 
-// GLOBAL: LEGOINDY 0x00932278
 extern f32 PARTSCALEUPTIME;
 
 // from saga gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x00579b30
 void CastPart(PartX *part, f32 time) {
     i32 hit;
     f32 distance;
@@ -384,43 +376,32 @@ void CastPart(PartX *part, f32 time) {
     part->impact_normal = PartImpactNormalPrivate;
 }
 
-// GLOBAL: LEGOINDY 0x00932280
 extern i32 g_unk00932280;
 
-// FUNCTION: LEGOINDY 0x0057a060
 void FUN_0057a060(i32 v) {
     g_unk00932280 = v;
 }
 
-// GLOBAL: LEGOINDY 0x0093227c
 extern u32 partseed;
 
-// FUNCTION: LEGOINDY 0x0057a070
 void NuPartSetSeed(u32 seed) {
     partseed = seed;
 }
 
-// FUNCTION: LEGOINDY 0x0057a080
 u32 FUN_0057a080(void) {
     return partseed;
 }
 
-// GLOBAL: LEGOINDY 0x00a31e7c
 extern f32 partglobaltime;
 
-// FUNCTION: LEGOINDY 0x0057a090
 void FUN_0057a090(void) {
     partglobaltime = 0.0f;
 }
 
-// GLOBAL: LEGOINDY 0x00a30c20
 extern PART_s *Part;
-// GLOBAL: LEGOINDY 0x00932268
 extern i32 MAXPARTS;
-// GLOBAL: LEGOINDY 0x0093226c
 extern i32 g_unk0093226c;
 
-// FUNCTION: LEGOINDY 0x0057a0a0
 void PartsClear(void) {
     if (Part != NULL) {
         memset(Part, 0, MAXPARTS * 0x250);
@@ -433,27 +414,17 @@ union PartVariPtr {
     void *void_ptr;
 };
 
-// GLOBAL: LEGOINDY 0x00a24020
 extern PARTTYPE_s part_types[128];
-// GLOBAL: LEGOINDY 0x00a30cf0
 extern PART_EMIT part_emits[40];
-// GLOBAL: LEGOINDY 0x00a31e80
-extern i32 g_unk00a31e80; // part_types_used
-// GLOBAL: LEGOINDY 0x00a31e84
-extern i32 g_unk00a31e84; // part_emits_used
-// GLOBAL: LEGOINDY 0x00a31dd0
-extern i32 g_unk00a31dd0[8]; // part_page_used
-// GLOBAL: LEGOINDY 0x00a24000
-extern i32 g_unk00a24000[8]; // part_page_on
-// GLOBAL: LEGOINDY 0x00a30c30
+extern i32 g_unk00a31e80;     // part_types_used
+extern i32 g_unk00a31e84;     // part_emits_used
+extern i32 g_unk00a31dd0[8];  // part_page_used
+extern i32 g_unk00a24000[8];  // part_page_on
 extern i32 g_unk00a30c30[32]; // part_scene_pageid
-// GLOBAL: LEGOINDY 0x00a31df0
 extern i32 g_unk00a31df0[32]; // part_scene
-// GLOBAL: LEGOINDY 0x00a30ce8
-extern i32 g_unk00a30ce8; // part_platimpactcnt
+extern i32 g_unk00a30ce8;     // part_platimpactcnt
 
 // from saga gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057a0d0
 void InitParts(i32 count, PartVariPtr *buffer, PartVariPtr end) {
     i32 i;
     i32 j;
@@ -495,7 +466,6 @@ u32 NuRandIntSeeded(u32 *seed);
 
 f32 NuRandFloatSeeded(u32 *seed);
 
-// FUNCTION: LEGOINDY 0x0057a360
 void PartRandomizeSeedsUnk(char *p) {
     for (i32 i = 0; i < 2; i++) {
         do {
@@ -505,7 +475,6 @@ void PartRandomizeSeedsUnk(char *p) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0057a3e0
 void FUN_0057a3e0(char *p) {
     *(i32 *)(p + 0x128) = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * *(i32 *)(p + 0x11c)) + *(i32 *)(p + 0x110);
     *(i32 *)(p + 0x12c) = (i32)((NuRandFloatSeeded(&partseed) * 2.0 - 1.0) * *(i32 *)(p + 0x120)) + *(i32 *)(p + 0x114);
@@ -513,7 +482,6 @@ void FUN_0057a3e0(char *p) {
 }
 
 // from saga gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057a470
 void PartTimeSlip(void) {
     i32 i;
     PARTTYPE_s *types = part_types;
@@ -532,7 +500,6 @@ void PartTimeSlip(void) {
     partglobaltime -= 800.0f;
 }
 
-// FUNCTION: LEGOINDY 0x0057a730
 void PartsRunCallback_0057a730(f32 unused) {
     PART_s *part = Part;
     for (i32 i = 0; i < MAXPARTS; i++, part++) {
@@ -546,7 +513,6 @@ void PartsRunCallback_0057a730(f32 unused) {
 }
 
 // from saga gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057a770
 PART_s *HitParts(GameObject_s *excluded_owner, NUVEC *points, i32 point_count, f32 radius, NUVEC *minimum, NUVEC *maximum, u32 flags) {
     PartX *part = (PartX *)Part;
     i32 index;
@@ -574,7 +540,6 @@ PART_s *HitParts(GameObject_s *excluded_owner, NUVEC *points, i32 point_count, f
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0057a8f0
 void KillPart(PART_s *part, i32 reason) {
     if ((part->flags148 & 1) == 0) {
         return;
@@ -596,14 +561,10 @@ void KillPart(PART_s *part, i32 reason) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00a24020
 extern PARTTYPE_s part_types[128];
-// GLOBAL: LEGOINDY 0x00a30c20
 extern PART_s *Part;
-// GLOBAL: LEGOINDY 0x00932268
 extern i32 MAXPARTS;
 
-// FUNCTION: LEGOINDY 0x0057a9a0
 void KillAllParts(void) {
     PART_s *part = Part;
     if (part != NULL) {
@@ -615,7 +576,6 @@ void KillAllParts(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0057a9e0
 PART_s *FindPart(nuvec_s *position, i32 player, void *owner) {
     if (Part == NULL) {
         return NULL;
@@ -639,24 +599,18 @@ PART_s *FindPart(nuvec_s *position, i32 player, void *owner) {
 }
 
 i32 NuStrNICmp(const char *a, const char *b, i32 n);
-// GLOBAL: LEGOINDY 0x00a31e78
 void *PartRTL;
 
-// FUNCTION: LEGOINDY 0x0057aaa0
 void SetPartRTLSet(u32 rtl_set) {
     PartRTL = (void *)rtl_set;
 }
 
-// GLOBAL: LEGOINDY 0x00a31e84
 extern i32 g_unk00a31e84;
-// GLOBAL: LEGOINDY 0x00a30cf0
 extern PART_EMIT part_emits[40];
-// GLOBAL: LEGOINDY 0x0093227c
 extern u32 partseed;
 
 f32 NuRandFloatSeeded(u32 *seed);
 
-// FUNCTION: LEGOINDY 0x0057aab0
 void PARTStartOffset(i32 index, f32 offset) {
     if (index == -1) {
         return;
@@ -693,7 +647,6 @@ void PARTStartOffset(i32 index, f32 offset) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0057ac30
 i32 PARTLookupType(char *name) {
     if (name == NULL || name[0] == 0) {
         return -1;
@@ -721,12 +674,10 @@ struct PARTEMIT_s {
     u8 pad38[0x6c - 0x38];
 };
 
-// GLOBAL: LEGOINDY 0x00a30cfc
 extern PARTEMIT_s part_slots[40];
 
 i32 NuStrNCmp(const char *a, const char *b, i32 n);
 
-// FUNCTION: LEGOINDY 0x0057ac80
 i32 PARTLookupTypePageOnly(char *name, i32 page) {
     if (name == NULL || name[0] == 0) {
         return -1;
@@ -746,7 +697,6 @@ i32 PARTLookupTypePageOnly(char *name, i32 page) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x0057ad30
 i32 GetPartCount(void) {
     i32 count = 0;
     for (i32 i = 0; i < 40; ++i) {
@@ -757,12 +707,10 @@ i32 GetPartCount(void) {
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x0057ad80
 i32 GetMaxPartTypes(void) {
     return 0x80;
 }
 
-// FUNCTION: LEGOINDY 0x0057ad90
 char *GetPartName(i32 index) {
     if (part_types[index].name[0] == 0) {
         return NULL;
@@ -770,11 +718,9 @@ char *GetPartName(i32 index) {
     return part_types[index].name;
 }
 
-// FUNCTION: LEGOINDY 0x0057adb0
 void FUN_0057adb0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0057adc0
 f32 PARTGetTotalOnTime(i32 index) {
     if (index >= 0) {
         return part_types[index].emission_period + part_types[index].emission_period_random;
@@ -782,7 +728,6 @@ f32 PARTGetTotalOnTime(i32 index) {
     return 0.0f;
 }
 
-// FUNCTION: LEGOINDY 0x0057adf0
 f32 PARTGetTotalOffTime(i32 index) {
     if (index >= 0) {
         return part_types[index].emission_pause + part_types[index].emission_pause_random;
@@ -790,7 +735,6 @@ f32 PARTGetTotalOffTime(i32 index) {
     return 0.0f;
 }
 
-// GLOBAL: LEGOINDY 0x0093227c
 extern u32 partseed;
 
 i32 AddPARTEffect(i32 effect, nuvec_s *position);
@@ -799,7 +743,6 @@ f32 NuRandFloatSeeded(u32 *seed);
 
 void PARTStartOffset(i32 index, f32 offset);
 
-// FUNCTION: LEGOINDY 0x0057ae20
 i32 AddPARTEffect(i32 effect, nuvec_s *position) {
     if (g_unk00a31e84 >= 40) {
         return -1;
@@ -830,7 +773,6 @@ i32 AddPARTEffect(i32 effect, nuvec_s *position) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x0057af20
 void RemovePARTEffect(i32 index) {
     if (index != -1 && index < 40 && part_emits[index].effect_id != -1) {
         --g_unk00a31e84;
@@ -838,7 +780,6 @@ void RemovePARTEffect(i32 index) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0057af50
 void PARTEmitterPos(i32 index, f32 x, f32 y, f32 z) {
     if (index != -1 && index < 40 && part_emits[index].effect_id != -1) {
         part_emits[index].position.x = x;
@@ -847,7 +788,6 @@ void PARTEmitterPos(i32 index, f32 x, f32 y, f32 z) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0057af90
 void PARTEmitterOrientation(i32 index, i16 emitrotz, i16 emitroty, i16 emitrotx) {
     if (index != -1 && index < 40 && part_emits[index].effect_id != -1) {
         part_emits[index].rotation_30 = emitrotx;
@@ -857,7 +797,6 @@ void PARTEmitterOrientation(i32 index, i16 emitrotz, i16 emitroty, i16 emitrotx)
 }
 
 // from saga legoapi/render/fx/parts.cpp
-// FUNCTION: LEGOINDY 0x0057afd0
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count) {
     if (effect == -1) {
         return effect;
@@ -877,7 +816,6 @@ i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count) {
 }
 
 // from saga gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057b070
 void KillPartsByScene(void *scene) {
     PartX *part = (PartX *)Part;
     i32 index;
@@ -890,7 +828,6 @@ void KillPartsByScene(void *scene) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00932284
 extern i32 edpart_load_particle_page;
 
 // TCS layout, from saga-pc nu2api/nu3d/nugscn.h
@@ -986,11 +923,9 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
 
 i32 NuGScnNumSpecials(NUGSCN *);
-// GLOBAL: LEGOINDY 0x00932288
 extern char PartNullInstanceName[14];
 
 // from saga-pc gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057b0d0
 i32 edpartLookupObjectInScene(char *name, NUGSCN *scene) {
     nuhspecial_s special;
     i32 count;
@@ -1024,7 +959,6 @@ i32 LookupDebrisEffect(char *);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057b190
 i32 LookupDebrisEffectOnLoadPage(char *name) {
     if (edpart_load_particle_page == -1) {
         return LookupDebrisEffect(name);
@@ -1032,16 +966,13 @@ i32 LookupDebrisEffectOnLoadPage(char *name) {
     return LookupDebrisEffectPageOnly(name, edpart_load_particle_page);
 }
 
-// FUNCTION: LEGOINDY 0x0057b1b0
 void edpartSetParticlePage(i32 page) {
     edpart_load_particle_page = page;
 }
 
-// GLOBAL: LEGOINDY 0x00a23770
 extern void *unk_00a23770;
 
 // from saga-pc gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057b1c0
 i32 edpartLookupObject(char *name) {
     if (((NUGSCN *)unk_00a23770) == NULL) {
         return -1;
@@ -1076,7 +1007,6 @@ i32 FindSfxByName(const char *name, i32 n);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057b1e0
 void edpartLoadSingleType(PARTTYPE_s *type, i32 version, i32 page) {
     char name[16];
     i32 i;
@@ -1316,12 +1246,10 @@ void edpartLoadSingleType(PARTTYPE_s *type, i32 version, i32 page) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00a31e84
 extern i32 part_emits_used;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057bb80
 i32 edpartLoadPageEx(char *path, i8 mode, struct NUGSCN_s **scenes, i32 scene_count) {
     i32 page;
     i32 scene_slot;
@@ -1444,12 +1372,10 @@ i32 edpartLoadPageEx(char *path, i8 mode, struct NUGSCN_s **scenes, i32 scene_co
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057bf10
 i32 edpartLoadPage(char *path, i8 mode, NUGSCN *scene) {
     return edpartLoadPageEx(path, mode, &scene, 1);
 }
 
-// FUNCTION: LEGOINDY 0x0057bf30
 void edpartStartPage(char page) {
     extern i32 edpart_page_stop[];
     for (i32 i = 0; i < 40; i++) {
@@ -1460,28 +1386,20 @@ void edpartStartPage(char page) {
     edpart_page_stop[page] = 1;
 }
 
-// FUNCTION: LEGOINDY 0x0057bf70
 void edpartStopPage(char page) {
     extern i32 edpart_page_stop[];
     edpart_page_stop[page] = 0;
 }
 
-// GLOBAL: LEGOINDY 0x00a24000
 extern i32 g_unk00a24000[];
-// GLOBAL: LEGOINDY 0x00a31e80
 extern i32 g_unk00a31e80;
-// GLOBAL: LEGOINDY 0x00a31e84
 extern i32 g_unk00a31e84;
-// GLOBAL: LEGOINDY 0x00a31dd0
 extern i32 g_unk00a31dd0[];
-// GLOBAL: LEGOINDY 0x00a30c30
 extern i32 g_unk00a30c30[];
-// GLOBAL: LEGOINDY 0x00a31df0
 extern i32 g_unk00a31df0[];
 
 void KillPartsByScene(i32 a);
 
-// FUNCTION: LEGOINDY 0x0057bf90
 void FUN_0057bf90(char page) {
     i32 pg = page;
     if (g_unk00a24000[pg] != 0) {
@@ -1514,7 +1432,6 @@ void FUN_0057bf90(char page) {
     g_unk00a31dd0[pg] = 0;
 }
 
-// FUNCTION: LEGOINDY 0x0057c050
 void FUN_0057c050(i32 index, f32 scale) {
     char *p = (char *)&part_types[index];
     *(f32 *)(p + 0xb4) *= scale;
@@ -1544,12 +1461,9 @@ void AddDebrisEffect(i32 *key, i32 effect, f32 x, f32 y, f32 z);
 void FUN_00573f80(i32 handle, f32 value);
 
 i32 rtlDynamicAllocTemplate(void *set, i32 user_id);
-// GLOBAL: LEGOINDY 0x00932278
 extern f32 PARTSCALEUPTIME;
-// GLOBAL: LEGOINDY 0x0093b7d0
 extern f32 g_unk0093b7d0[16];
 
-// FUNCTION: LEGOINDY 0x0057c100
 static __declspec(noinline) void FUN_0057c100(f32 *dst) {
     NuMtxCopyInline(dst, g_unk0093b7d0);
 }
@@ -1561,7 +1475,6 @@ void Unk_InlineUser_0057c100(f32 *dst) {
 }
 
 // from saga-pc gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057c110
 PART_s *AddPart(AddPartParams *parameters) {
     NUVEC forward = {0.0f, 0.0f, -1.0f};
     PartX *part;
@@ -1726,7 +1639,6 @@ PART_s *AddPart(AddPartParams *parameters) {
 }
 
 // from saga-pc gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057c8e0
 void edpartDestroy(i32 index) {
     if (part_slots[index].effect_id != -1) {
         --part_emits_used;
@@ -1737,12 +1649,9 @@ void edpartDestroy(i32 index) {
 void AddVariableShotPARTEffect(i32, NUVEC *, f32, f32, NUMTX *);
 
 i32 CreateScaledPARTEffect(i32, f32);
-// GLOBAL: LEGOINDY 0x00a31e88
 extern i32 g_unk00a31e88;
-// GLOBAL: LEGOINDY 0x00a31e8c
 extern i32 g_unk00a31e8c;
 
-// FUNCTION: LEGOINDY 0x0057c910
 void FUN_0057c910(void) {
     g_unk00a31e8c++;
     if (g_unk00a31e8c > 5) {
@@ -1777,7 +1686,6 @@ void FUN_0057c910(void) {
 }
 
 i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
-// GLOBAL: LEGOINDY 0x00932190
 extern AddPartParams Default_ADDPART;
 
 void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m);
@@ -1787,13 +1695,10 @@ void PlaySfxById(i32 sfx_id, NUVEC *position);
 extern "C" void SetSfxBitOnByIndex(i32 index);
 
 f32 CameraEmitterDistance(NUVEC *pos);
-// GLOBAL: LEGOINDY 0x0093b890
 extern NUMTX numtx_identity;
-// GLOBAL: LEGOINDY 0x009f2298
 extern u8 g_unk009f2298[0x80]; // debris_object_switches
 
 // from saga-pc gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057c9e0
 void UpdatePartEmits(f32 time) {
     i32 switch_changes[32][2];
     i32 i;
@@ -2044,7 +1949,6 @@ void UpdatePartEmits(f32 time) {
 }
 
 // from saga-pc gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057d510
 void AddVariableShotPARTEffect(i32 effect_index, NUVEC *position, f32 rate, f32 duration, NUMTX *orientation) {
     PARTTYPE_s *type = &part_types[effect_index];
     f32 interval;
@@ -2188,17 +2092,12 @@ i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f
 i32 rtlDynamicSetPos(i32 id, NUVEC *position);
 
 void NuMtxLookAtY(NUMTX *m, NUVEC *v);
-// GLOBAL: LEGOINDY 0x00a31e70
 extern i16 g_unk00a31e70[4]; // PartPlatformImpactList
-// GLOBAL: LEGOINDY 0x00932270
-extern f32 g_unk00932270; // PartCollisionInterval
-// GLOBAL: LEGOINDY 0x00932274
-extern f32 g_unk00932274; // PartStopSpeedSquared
-// GLOBAL: LEGOINDY 0x00932280
-extern i32 g_unk00932280; // PartRaycastsEnabledPrivate
+extern f32 g_unk00932270;    // PartCollisionInterval
+extern f32 g_unk00932274;    // PartStopSpeedSquared
+extern i32 g_unk00932280;    // PartRaycastsEnabledPrivate
 
 // from saga gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057dac0
 void UpdateParts(f32 time) {
     i32 i;
     i32 axis;
@@ -2476,7 +2375,6 @@ void UpdateParts(f32 time) {
 }
 
 // from saga gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057e810
 void DrawParts(i32 keep_offscreen) {
     PartX *part = (PartX *)Part;
     i32 i;
@@ -2518,7 +2416,6 @@ void DrawParts(i32 keep_offscreen) {
 }
 
 // from saga gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057e9c0
 i32 CreateScaledPARTEffect(i32 effect_index, f32 requested_scale) {
     i32 closest_index;
     i32 i;
@@ -2602,7 +2499,6 @@ i32 CreateScaledPARTEffect(i32 effect_index, f32 requested_scale) {
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x0057ed60
 i32 AddScaledFiniteShotPART(i32 effect, nuvec_s *position, i32 count, f32 scale) {
     i32 scaled = CreateScaledPARTEffect(effect, scale);
     if (scaled != -1) {
@@ -2613,7 +2509,6 @@ i32 AddScaledFiniteShotPART(i32 effect, nuvec_s *position, i32 count, f32 scale)
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/objectsall.cpp
-// FUNCTION: LEGOINDY 0x0057eda0
 void AddScaledVariableShotPARTEffect(i32 effect, NUVEC *position, f32 rate, f32 time, NUMTX *orientation, f32 scale) {
     i32 scaled = CreateScaledPARTEffect(effect, scale);
     if (scaled != -1) {

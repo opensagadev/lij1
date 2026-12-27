@@ -9,7 +9,6 @@
 #include <string.h>
 
 // from saga nu2api/nucore/implode.cpp
-// FUNCTION: LEGOINDY 0x006ad7f0
 void ImplodeError(char *msg, ...) {
     va_list args;
     va_start(args, msg);
@@ -21,15 +20,11 @@ void ImplodeError(char *msg, ...) {
     exit(1);
 }
 
-// GLOBAL: LEGOINDY 0x009707d0
 static unsigned int getmasktbl[5] = {0, 0xff, 0xffff, 0xffffff, 0xffffffff};
-// GLOBAL: LEGOINDY 0x00ae0688
 unsigned char *implode_inbuffer;
-// GLOBAL: LEGOINDY 0x00ae068c
 unsigned char *implode_outbuffer;
 
 // from saga nu2api/nucore/implode.cpp
-// FUNCTION: LEGOINDY 0x006ad840
 int ImplodeGetI(void *buf, int size) {
     unsigned char *char_ptr;
     unsigned int buf_reversed;
@@ -40,7 +35,6 @@ int ImplodeGetI(void *buf, int size) {
     return buf_reversed & getmasktbl[size];
 }
 
-// FUNCTION: LEGOINDY 0x006ad870
 void *ImplodePutI(void *buf, unsigned int value, int size) {
     unsigned char *p = (unsigned char *)buf;
     for (; size != 0; size--) {
@@ -50,27 +44,20 @@ void *ImplodePutI(void *buf, unsigned int value, int size) {
     return buf;
 }
 
-// FUNCTION: LEGOINDY 0x006ad8a0
 unsigned char ImplodeGetByteFromMem(void) {
     return *implode_inbuffer++;
 }
 
-// FUNCTION: LEGOINDY 0x006ad8c0
 void ImplodePutByteToMem(unsigned char c) {
     *implode_outbuffer++ = c;
 }
 
-// GLOBAL: LEGOINDY 0x00ae5294
 unsigned int implode_bitbuf;
-// GLOBAL: LEGOINDY 0x00ae529c
 static unsigned int subbitbuf;
-// GLOBAL: LEGOINDY 0x00aed6a4
 static unsigned int bitcount;
-// GLOBAL: LEGOINDY 0x00af9ffc
 unsigned int implode_compsize;
 
 // from saga nu2api/nucore/implode.cpp
-// FUNCTION: LEGOINDY 0x006ad8e0
 void ImplodeFillBuf(int count) {
     implode_bitbuf <<= count;
 
@@ -91,7 +78,6 @@ void ImplodeFillBuf(int count) {
     implode_bitbuf |= subbitbuf >> (bitcount -= count);
 }
 
-// FUNCTION: LEGOINDY 0x006ad960
 unsigned int ImplodeGetBits(int count) {
     unsigned int value;
 
@@ -106,13 +92,10 @@ unsigned int ImplodeGetBits(int count) {
     return value;
 }
 
-// GLOBAL: LEGOINDY 0x00af5100
 static int g_implodeUnk00af5100; // bytes left in implode_inbuffer
-// GLOBAL: LEGOINDY 0x00b017a4
 extern unsigned int implode_origsize;
 
 // Reads up to size bytes from implode_inbuffer.
-// FUNCTION: LEGOINDY 0x006ad990
 int ImplodeFReadMem(void *buf, int size) {
     int n = size;
     if (n >= g_implodeUnk00af5100) {
@@ -125,7 +108,6 @@ int ImplodeFReadMem(void *buf, int size) {
     return n;
 }
 
-// FUNCTION: LEGOINDY 0x006ad9d0
 void ImplodeInitGetBits(void) {
     implode_bitbuf = 0;
     subbitbuf = 0;
@@ -134,10 +116,8 @@ void ImplodeInitGetBits(void) {
     ImplodeFillBuf(0x20);
 }
 
-// GLOBAL: LEGOINDY 0x009707e4
 static int gExplodeInitialised = 1;
 
-// FUNCTION: LEGOINDY 0x006ad9f0
 void ExplodeExit(void) {
     if (gExplodeInitialised != 0) {
         gExplodeInitialised = 0;
@@ -145,7 +125,6 @@ void ExplodeExit(void) {
 }
 
 // from saga nu2api/nucore/implode.cpp
-// FUNCTION: LEGOINDY 0x006ada10
 int ExplodeBufferSize(char *buf) {
     char magic[] = "LZ2K";
 
@@ -161,7 +140,6 @@ int ExplodeBufferSize(char *buf) {
 }
 
 // from saga nu2api/nucore/implode.cpp
-// FUNCTION: LEGOINDY 0x006ada90
 int ExplodeCompressedSize(char *buf) {
     char magic[] = "LZ2K";
 
@@ -181,17 +159,12 @@ int ExplodeCompressedSize(char *buf) {
     return size;
 }
 
-// GLOBAL: LEGOINDY 0x00ae52a0
 static unsigned short offset_table[0x100];
-// GLOBAL: LEGOINDY 0x00b017ac
 static unsigned char offset_len[0x13];
-// GLOBAL: LEGOINDY 0x00afa000
 unsigned short implode_left[0x3fb];
-// GLOBAL: LEGOINDY 0x00afa7f8
 unsigned short implode_right[0x3fb];
 
 // from saga nu2api/nucore/implode.cpp
-// FUNCTION: LEGOINDY 0x006adb10
 unsigned int ImplodeDecodeOffset(void) {
     unsigned int offset;
 
@@ -217,10 +190,8 @@ unsigned int ImplodeDecodeOffset(void) {
     return offset;
 }
 
-// GLOBAL: LEGOINDY 0x00af40dc
 static unsigned int blocksize;
 
-// FUNCTION: LEGOINDY 0x006adbb0
 void ImplodeHufDecodeStart(void) {
     ImplodeInitGetBits();
 
@@ -228,7 +199,6 @@ void ImplodeHufDecodeStart(void) {
 }
 
 // from saga nu2api/nucore/implode.cpp
-// FUNCTION: LEGOINDY 0x006adbe0
 void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short *table) {
     unsigned short symbol_count[17];
     unsigned short masks[17];
@@ -325,22 +295,14 @@ void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short 
 // The encoder's Huffman tree builder: ar002's maketree.c (Okumura), with the
 // make_len overflow message compiled out.
 
-// GLOBAL: LEGOINDY 0x00aee0d4
 static int n;
-// GLOBAL: LEGOINDY 0x00aed6a0
 static int heapsize;
-// GLOBAL: LEGOINDY 0x00aed6a8
 static short heap[0x1fe + 1];
-// GLOBAL: LEGOINDY 0x00af7448
 static unsigned short *freq;
-// GLOBAL: LEGOINDY 0x00aedaa8
 static unsigned short *sortptr;
-// GLOBAL: LEGOINDY 0x00af9790
 static unsigned short len_cnt[17];
-// GLOBAL: LEGOINDY 0x00af5104
 static unsigned char *len;
 
-// FUNCTION: LEGOINDY 0x006ade70
 static void count_len(int i) {
     static int depth = 0;
 
@@ -354,7 +316,6 @@ static void count_len(int i) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006aded0
 static void make_len(int root) {
     int i, k;
     unsigned int cum;
@@ -386,7 +347,6 @@ static void make_len(int root) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ae010
 static void downheap(int i) {
     int j, k;
 
@@ -404,7 +364,6 @@ static void downheap(int i) {
     heap[i] = k;
 }
 
-// FUNCTION: LEGOINDY 0x006ae090
 static void make_code(int n, unsigned char len[], unsigned short code[]) {
     int i;
     unsigned short start[18];
@@ -418,7 +377,6 @@ static void make_code(int n, unsigned char len[], unsigned short code[]) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ae150
 int ImplodeMakeTree(int nparm, unsigned short freqparm[], unsigned char lenparm[], unsigned short codeparm[]) {
     int i, j, k, avail;
 
@@ -484,5 +442,4 @@ int ImplodeMakeTree(int nparm, unsigned short freqparm[], unsigned char lenparm[
         }                                                                                                                                  \
         ImplodeFillBuf((len)[(dst)]);                                                                                                      \
     }
-// GLOBAL: LEGOINDY 0x00b017a4
 unsigned int implode_origsize;

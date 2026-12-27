@@ -45,11 +45,8 @@ typedef struct PLUGPROGRESS_s {
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-// GLOBAL: LEGOINDY 0x00939ac4
 i32 plug_gizmotype_id = -1;
-// GLOBAL: LEGOINDY 0x00939ac8
 static char *Plug_OutputNames[7] = {"Plugged", "ID1", "ID2", "ID3", "ID4", "ID5", "NotPlugged"};
-// GLOBAL: LEGOINDY 0x00939b90
 static char *Plug_Name = "Plug";
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -70,7 +67,6 @@ static void *Plugs_ReserveBufferSpace(void *world_ptr) {
     return world->plug_sys;
 }
 
-// FUNCTION: LEGOINDY 0x00632d40
 void Plug_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo == NULL) {
         return;
@@ -82,7 +78,6 @@ void Plug_Activate(GIZMO *gizmo, i32 active) {
     plug->active = active != 0;
 }
 
-// FUNCTION: LEGOINDY 0x00632d70
 void Plug_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo == NULL) {
         return;
@@ -91,7 +86,6 @@ void Plug_SetVisibility(GIZMO *gizmo, i32 visible) {
     plug->visible = visible != 0;
 }
 
-// FUNCTION: LEGOINDY 0x00632d90
 i32 Plug_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
     if (gizmo != NULL) {
         PLUG *plug = (PLUG *)gizmo->object;
@@ -145,7 +139,6 @@ struct Unklb1x_66e_8b0List {
     i32 count;
 };
 
-// FUNCTION: LEGOINDY 0x00632dd0
 static void Unk_00632dd0(Unk66e8b0Ent *e) {
     e->f3c = 0.0f;
     e->f2c = 0;
@@ -161,7 +154,6 @@ void Unk_InlineUser_00632dd0(Unk66e8b0Ent *e) {
 }
 
 // from saga-pc legoapi/plugs.cpp
-// FUNCTION: LEGOINDY 0x00632ec0
 void Plug_MakeDrawMtx(CARRY_PLUG *plug, NUMTX *matrix) {
     NuMtxSetRotationY(matrix, plug->rotation_y);
     NuMtxRotateZ(matrix, plug->rotation_z);
@@ -210,7 +202,6 @@ struct Unk633130 {
 
 extern void (*lbl_00ad29b8)(Unk633130 *, i32, i32);
 
-// FUNCTION: LEGOINDY 0x00633130
 i32 Plug_Plug(Unk633130 *p, i32 a, i32 b) {
     if (p != 0) {
         p->f2c |= p->f22 & b;
@@ -222,11 +213,9 @@ i32 Plug_Plug(Unk633130 *p, i32 a, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00633170
 void Plugs_Draw(void *world, void *unused, f32 dt) {
 }
 
-// FUNCTION: LEGOINDY 0x00633180
 i32 Plugs_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     return world != NULL ? world->current_level->max_plugs : 0;
@@ -245,17 +234,14 @@ void Plugs_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *
     }
 }
 
-// FUNCTION: LEGOINDY 0x00633210
 char *Plug_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((PLUG *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00633220
 i32 Plug_GetNumOutputs(GIZMO *gizmo) {
     return 7;
 }
 
-// FUNCTION: LEGOINDY 0x00633230
 char *Plug_GetOutputName(GIZMO *gizmo, i32 output_index) {
     if ((u32)output_index <= 6) {
         return Plug_OutputNames[output_index];
@@ -263,7 +249,6 @@ char *Plug_GetOutputName(GIZMO *gizmo, i32 output_index) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00633250
 i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
     PLUG *plug = (PLUG *)gizmo->object;
     switch (output_index) {
@@ -306,12 +291,10 @@ i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006332e0
 void *Plugs_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(PLUGPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x00633300
 void Plugs_ClearProgress(void *world, void *progress_ptr) {
     PLUGPROGRESS *progress = (PLUGPROGRESS *)progress_ptr;
     if (progress == NULL) {
@@ -323,7 +306,6 @@ void Plugs_ClearProgress(void *world, void *progress_ptr) {
     memset(progress->b08, 0, sizeof(progress->b08));
 }
 
-// FUNCTION: LEGOINDY 0x00633420
 nuvec_s *Plug_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL) {
         return NULL;
@@ -341,7 +323,6 @@ void Plugs_StoreProgress(void *world, void *unused, void *progress);
 
 void Plugs_Reset(void *world, void *unused, void *progress);
 
-// FUNCTION: LEGOINDY 0x00633550
 ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id) {
     static ADDGIZMOTYPE addtype;
 

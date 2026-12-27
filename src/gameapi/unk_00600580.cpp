@@ -39,12 +39,9 @@ typedef struct GCDATA_s {
     u8 pad23d[0x240 - 0x23d];
 } GCDATA;
 
-// GLOBAL: LEGOINDY 0x00ace97c
 extern i32 CHARCOUNT;
-// GLOBAL: LEGOINDY 0x00ace978
 extern CHARACTERDATA *CDataList;
 
-// FUNCTION: LEGOINDY 0x00600580
 i32 CharIDFromName(char *name) {
     for (i32 i = 0; i < CHARCOUNT; i++) {
         if (NuStrICmp(CDataList[i].file, name) == 0) {
@@ -56,7 +53,6 @@ i32 CharIDFromName(char *name) {
 }
 
 // from saga legoapi/characters/core/characters.cpp
-// FUNCTION: LEGOINDY 0x006005d0
 CHARACTERDATA *CDataFromName(char *name) {
     for (i32 i = 0; i < CHARCOUNT; i++) {
         if (NuStrICmp(CDataList[i].file, name) == 0) {

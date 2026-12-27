@@ -32,7 +32,6 @@ struct NuPadCurvePoint {
     float y;
 };
 
-// GLOBAL: LEGOINDY 0x00ae0598
 extern NUAPI nuapi;
 
 struct NuPadUnk006ae2e0 {
@@ -334,14 +333,12 @@ struct nufile_info_s {
 #define CLAMP_LINE(pos) pos &(parser->line_buf_size - 1)
 #define CLAMP_WORD(pos) pos &(parser->word_buf_size - 1)
 struct NUDATHDR;
-// GLOBAL: LEGOINDY 0x00b037d0
 static NUDATHDR *curr_dat;
 
 int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
 
 // Opens through the current data file system (the global swapped by
 // NuWin32SetDFS).
-// FUNCTION: LEGOINDY 0x006b46b0
 int NuFileOpen(char *path, int mode) {
     return NuFileOpenDF(path, mode, curr_dat, 0);
 }
@@ -379,7 +376,6 @@ struct NUDATHDR {
     char *name;                      // 0xbc
 };
 
-// GLOBAL: LEGOINDY 0x00b037d8
 extern int nufile_buffering_enabled;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -546,7 +542,6 @@ inline int NuDatFileFindTree(NUDATHDR *header, char *name) {
     return -1;
 }
 
-// GLOBAL: LEGOINDY 0x00b037e4
 extern int datsys_offset;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -560,10 +555,8 @@ static __int64 NuDatCalcPos(NUDATHDR *header, int index) {
     return pos;
 }
 
-// GLOBAL: LEGOINDY 0x00970764
 int nufile_lsn_allowed = 1;
 
-// FUNCTION: LEGOINDY 0x006b4800
 int NuDatGetFileInfo(NUDATHDR *header, char *name, __int64 *position, int *length) {
     if (header == NULL) {
         return -1;
@@ -594,7 +587,6 @@ int NuDatGetFileInfo(NUDATHDR *header, char *name, __int64 *position, int *lengt
 
 __int64 NuFileSeek(int file, __int64 offset, int whence);
 
-// FUNCTION: LEGOINDY 0x006b46d0
 int NuFileExistQuiet(char *filepath) {
     int file;
     int buffering;
@@ -623,7 +615,6 @@ int NuFileExistQuiet(char *filepath) {
 
 // The base/index order of the file_info load comes from curr_dat being a
 // file static (Mac: local bss), as in saga; an extern swaps it.
-// FUNCTION: LEGOINDY 0x006b4750
 __int64 NuFileSize(char *filepath) {
     int file;
     __int64 pos;
@@ -708,7 +699,6 @@ void Unk_InlineUser_6b48d0(char *p) {
 }
 
 // from lb1 nu2api/nucore/nupad_gen.cpp
-// FUNCTION: LEGOINDY 0x006b48d0
 void NuFParResume(NUFPAR *parser) {
     if (parser->file_handle >= 0x400 && parser->file_handle < 0x800) {
         return;
@@ -725,7 +715,6 @@ void NuFParResume(NUFPAR *parser) {
 }
 
 // Saves a finished pad recording (size, data, 0xe0f trailer) to filepath.
-// FUNCTION: LEGOINDY 0x006b49e0
 void NuPadRecordSave(char *filepath) {
     if (nuapi.pad_record.mode == 1 && nuapi.pad_record.record.u8_ptr != nuapi.pad_record.buf_start) {
         if (filepath != 0) {
@@ -745,7 +734,6 @@ void NuPadRecordSave(char *filepath) {
 }
 
 // Ends recording (saving it) or playback.
-// FUNCTION: LEGOINDY 0x006b4a70
 void NuPadRecordEnd(void) {
     switch (nuapi.pad_record.mode) {
         case 1:
@@ -970,7 +958,6 @@ static void NuQTFixAddress(nuqthdr_s *header) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b4940
 extern "C" i32 NuQTWrite(char *path, nuqthdr_s *header) {
     int file = NuFileOpen(path, 1);
     if (file != 0) {

@@ -17,7 +17,6 @@ struct Unk00609630 {
     f32 f24;
 };
 
-// FUNCTION: LEGOINDY 0x00609630
 void Unk00609630_Init(Unk00609630 *p) {
     p->f14 = 0.0f;
     p->f18 = 0.0f;
@@ -390,7 +389,6 @@ typedef struct CHARACTER_SHADOW_PACKET {    // size 0x64
 // from saga-pc legoapi/charshadows.cpp
 
 // from lb1 gameapi/unk_00609630.cpp
-// FUNCTION: LEGOINDY 0x0060a4f0
 static __declspec(noinline) void Unk_0060a4f0(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[0] = x;
     v[1] = y;
@@ -402,7 +400,6 @@ void Unk_InlineUser_0060a4f0(f32 *v, f32 a) {
     Unk_0060a4f0(v, a, a, a, a);
 }
 
-// FUNCTION: LEGOINDY 0x0060a510
 void CharShadows_Reset(CHARACTER_SHADOW_PACKET *packet) {
     packet->shadows[0].position.y = 2000000.0f;
     packet->shadows[1].position.y = 2000000.0f;
@@ -486,7 +483,6 @@ struct Unklb1x0062d160Obj {
     u8 pad15c2[0x1648 - 0x15c2];
 };
 
-// FUNCTION: LEGOINDY 0x0060aab0
 void Unk_0060aab0(char *unused) {
 }
 

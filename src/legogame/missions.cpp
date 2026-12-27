@@ -25,7 +25,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-// FUNCTION: LEGOINDY 0x004b7270
 void EndMission(MISSIONSYS *system, i32 state, i32 show_message) {
     if (netclient == 0 || show_message == 0) {
         system->state = (u8)state;

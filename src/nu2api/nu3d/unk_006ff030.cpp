@@ -56,18 +56,12 @@ f32 NuPowCached(f32 x, f32 y);
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
 extern void *g_nutex_029ddcc8;
 extern void *g_nutex_029ddccc;
-// GLOBAL: LEGOINDY 0x00973760
 extern f32 g_unk00973760;
-// GLOBAL: LEGOINDY 0x009cc3bc
 extern UnkGraphicsRenderTexture *g_unk009cc3bc;
-// GLOBAL: LEGOINDY 0x009cc3c8
 extern UnkGraphicsRenderTexture *g_unk009cc3c8;
-// GLOBAL: LEGOINDY 0x009cc3f8
 extern UnkGraphicsRenderTexture *g_unk009cc3f8;
 extern i32 g_unk00b09748[][2];
-// GLOBAL: LEGOINDY 0x029ddd10
 extern i32 g_unk029ddd10;
-// GLOBAL: LEGOINDY 0x029f3a88
 extern nushaderprogram_s *g_unk029f3a88;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -159,7 +153,6 @@ struct NuProxyAttachment {
     bool resolved;                     // 0x09
 };
 
-// GLOBAL: LEGOINDY 0x00978c20
 extern f32 g_unk00978c20;
 
 struct NuPostFilterGen {
@@ -249,7 +242,6 @@ struct NuMainFilterGen : NuPostFilterGen {
     f32 f120; // 0x120
 };
 
-// FUNCTION: LEGOINDY 0x006fe980
 NuMainFilterGen::NuMainFilterGen() {
     f80 = 1.0f;
     f84 = 1.0f;
@@ -266,20 +258,15 @@ NuMainFilterGen::NuMainFilterGen() {
     f120 = 1.0f;
 }
 
-// SYNTHETIC: LEGOINDY 0x006fe9f0 NuMainFilterGen::`scalar deleting dtor'
-
-// FUNCTION: LEGOINDY 0x006fea10
 void NuMainFilterGen::initResources() {
     u54 = 0;
     motion_blur_enabled = false;
     active_filter_count = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006fea20
 void NuMainFilterGen::destroyResources() {
 }
 
-// FUNCTION: LEGOINDY 0x006ff030
 void NuMotionFilterGen::destroyResources() {
     out_framebuffer.unregister();
     color_buffer.unregister();
@@ -288,7 +275,6 @@ void NuMotionFilterGen::destroyResources() {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuMotionFilterGen::render)
-// FUNCTION: LEGOINDY 0x006ff080
 void NuMotionFilterGen::render() {
     NuFramebuffer *output = (NuFramebuffer *)out_framebuffer.manager->ports[out_framebuffer.index].u00;
     NuProxyAttachment *color = (NuProxyAttachment *)color_buffer.manager->ports[color_buffer.index].u00;
@@ -413,7 +399,6 @@ bool TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 group_index);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006ff300
 bool PCFrustumClipSet::TestCenterExtent(const NUVEC *center, const NUVEC *extent, i32 group_index) {
     __declspec(align(16)) NUVEC maximum;
     __declspec(align(16)) NUVEC minimum;
@@ -426,16 +411,13 @@ bool PCFrustumClipSet::TestCenterExtent(const NUVEC *center, const NUVEC *extent
     return TestBox(&minimum, &maximum, group_index);
 }
 
-// FUNCTION: LEGOINDY 0x006ff360
 bool PCFrustumClipSet::Unk_006ff360(const NUVEC *center, const NUVEC *extent) {
     return TestCenterExtent(center, extent, *(i32 *)((u8 *)this + 0x12e8));
 }
 
-// FUNCTION: LEGOINDY 0x006ff380
 NuMotionAccumFilter::NuMotionAccumFilter() {
 }
 
-// FUNCTION: LEGOINDY 0x006ff3b0
 NuMotionAccumFilter::~NuMotionAccumFilter() {
 }
 
@@ -466,11 +448,9 @@ struct NuSpeedBlurFilter : NuSpeedBlurFilterGen {
     virtual void render();
 };
 
-// FUNCTION: LEGOINDY 0x006ff3c0
 NuSpeedBlurFilter::NuSpeedBlurFilter() {
 }
 
-// FUNCTION: LEGOINDY 0x006ff3d0
 NuSpeedBlurFilter::~NuSpeedBlurFilter() {
 }
 
@@ -524,7 +504,6 @@ struct __declspec(novtable) Unk6ff440 : Unk7293f0Base {
     PC_EFFECT_SURFACE surface;
 };
 
-// FUNCTION: LEGOINDY 0x006ff440
 Unk6ff440::~Unk6ff440() {
 }
 
@@ -545,15 +524,11 @@ struct Unk6ff3e0 : Unk729390Base {
     PC_EFFECT_SURFACE surface;
 };
 
-// FUNCTION: LEGOINDY 0x006ff3e0
 Unk6ff3e0::Unk6ff3e0() {
 }
 
-// FUNCTION: LEGOINDY 0x006ff490
 NuDeferredFilter::NuDeferredFilter() {
 }
-
-// SYNTHETIC: LEGOINDY 0x006ff4b0 NuDeferredFilter::~NuDeferredFilter
 
 class Unk6ff500Gen {
   public:
@@ -561,11 +536,6 @@ class Unk6ff500Gen {
     Unk6ff500Gen *ScalarDelete(u32 flags);
 };
 
-// SYNTHETIC: LEGOINDY 0x006ff4c0 NuMotionAccumFilter::`scalar deleting dtor'
-
-// SYNTHETIC: LEGOINDY 0x006ff4e0 NuSpeedBlurFilter::`scalar deleting dtor'
-
-// FUNCTION: LEGOINDY 0x006ff500
 Unk6ff500Gen *Unk6ff500Gen::ScalarDelete(u32 flags) {
     this->~Unk6ff500Gen();
     if (flags & 1) {
@@ -585,19 +555,13 @@ struct Unk897c70Filter : NuPostFilterGen {
         ShutdownPostFilter(filter);                                                                                                        \
         filter = 0;                                                                                                                        \
     }
-// GLOBAL: LEGOINDY 0x029f3a70
 extern NuMotionAccumFilterGen *motionAccumFilter;
-// GLOBAL: LEGOINDY 0x029f3bb8
 extern i32 motionBlurAccumActiveThisFrame;
 
-// SYNTHETIC: LEGOINDY 0x006ff520 NuDeferredFilter::`scalar deleting dtor'
-
-// SYNTHETIC: LEGOINDY 0x006ff540 Unk897c70Filter::`scalar deleting dtor'
 NuPostFilterGen *Unk_InlineUser_006ff540() {
     return new Unk897c70Filter;
 }
 
-// FUNCTION: LEGOINDY 0x006ff690
 i32 NuMotionAccum_Process() {
     if (motionAccumFilter != 0 && motionBlurAccumActiveThisFrame != 0) {
         return motionAccumFilter->FUN_006d9040();
@@ -605,12 +569,9 @@ i32 NuMotionAccum_Process() {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x029f3a70
 extern NuMotionAccumFilterGen *motionAccumFilter;
-// GLOBAL: LEGOINDY 0x029f3bb8
 extern i32 motionBlurAccumActiveThisFrame;
 
-// FUNCTION: LEGOINDY 0x006ff6b0
 f32 NuPostEffectTiming(i32 *last_frame) {
     if (motionAccumFilter != 0 && motionBlurAccumActiveThisFrame != 0) {
         motionBlurAccumActiveThisFrame = 0;
@@ -636,7 +597,6 @@ struct __declspec(align(16)) NuSpeedBlurConstants {
 };
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuSpeedBlurFilterGen::render)
-// FUNCTION: LEGOINDY 0x006ff900
 void NuSpeedBlurFilterGen::render() {
     i32 mode = g_unk029ddd10;
     UnkGraphicsRenderTexture *color = g_unk009cc3bc;
@@ -679,10 +639,6 @@ struct NuPadUnk006ae2e0 {
     ~NuPadUnk006ae2e0();
 };
 
-// GLOBAL: LEGOINDY 0x029eea70
 char NuPostFilterMemory[0x800];
 // from saga-pc nu2api/nu3d_includes.cpp
-// GLOBAL: LEGOINDY 0x029f42a0
 NuPadUnk006ae2e0 NuPostFilterAllocator((int)NuPostFilterMemory, sizeof(NuPostFilterMemory));
-
-// SYNTHETIC: LEGOINDY 0x008194d0 `dynamic initializer for 'NuPostFilterAllocator''

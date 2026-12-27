@@ -383,13 +383,10 @@ typedef struct apicharactermodellist_s { // size 0x4
     i16 model_id;                        // 0x0
     i16 count;                           // 0x2
 } APICHARACTERMODELLIST;
-// GLOBAL: LEGOINDY 0x00acc7bc
 extern struct apicharactermodellist_s *CurrentStoryCList;
-// GLOBAL: LEGOINDY 0x00acc7b8
 extern struct apicharactermodellist_s *CurrentCList;
 
 // from saga-pc legoapi/areas.cpp
-// FUNCTION: LEGOINDY 0x005eb0c0
 extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
     i32 index;
     if (CurrentCList != NULL) {
@@ -405,12 +402,9 @@ extern "C" i8 Area_CharIDInCurrentList(i32 character_id) {
     return -1;
 }
 
-// GLOBAL: LEGOINDY 0x00acc7c0
 extern i16 *g_AreaIdList_acc7c0;
-// GLOBAL: LEGOINDY 0x00acc7c4
 extern i32 g_AreaIdCount_acc7c4;
 
-// FUNCTION: LEGOINDY 0x005eb190
 i32 Area_FindIdInList(i32 id) {
     if (g_AreaIdList_acc7c0 == NULL) {
         return -1;

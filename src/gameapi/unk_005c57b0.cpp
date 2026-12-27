@@ -42,7 +42,6 @@ struct Unk5e20e0Buf {
     void *data;
 };
 
-// FUNCTION: LEGOINDY 0x005c57b0
 Unk5e20e0Buf *FUN_005c57b0(void *cursor, void *end, i32 n) {
     Unk5e20e0Buf *b = 0;
     if (n != 0) {
@@ -68,7 +67,6 @@ struct Unk5e2130Buf {
 extern void (*g_unk00ac9434)(void *);
 struct WORLDINFO_s;
 
-// FUNCTION: LEGOINDY 0x005c5800
 void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, Unk5e2130Buf *b) {
     if (b != 0) {
         if (b->count != 0) {
@@ -81,7 +79,6 @@ void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, Unk5e2130Buf *b) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005c5850
 Unk5e2220Entry *FUN_005c5850(Unk5c58f0Table *t, i32 id, u8 b, i32 c, u8 d) {
     Unk5e2220Entry *helper = NULL;
     if (t != NULL) {
@@ -107,7 +104,6 @@ Unk5e2220Entry *FUN_005c5850(Unk5c58f0Table *t, i32 id, u8 b, i32 c, u8 d) {
     return helper;
 }
 
-// FUNCTION: LEGOINDY 0x005c58f0
 Unk5e2220Entry *FUN_005c58f0(Unk5c58f0Table *t, Unklb1x_5e2_2c0 *p, i32 id, u8 a, u8 b, Unk5e2220Cb cb) {
     if (id == 0 && p != 0) {
         id = p->f3ec;

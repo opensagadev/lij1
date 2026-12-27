@@ -336,7 +336,6 @@ struct Unklb1x_5f0_ec0Obj {
 };
 struct nuhspecial_s;
 struct MkdCam;
-// GLOBAL: LEGOINDY 0x00933024
 extern MkdCam *GameCam;
 
 struct Unklb1x_5f0_c80Type {
@@ -706,9 +705,7 @@ struct Unklb1x005f25e0Msg {
     u8 r, g, b, a; // 0xf4
 };
 
-// GLOBAL: LEGOINDY 0x00a9026c
 extern const char *g_unk00a9026c;
-// GLOBAL: LEGOINDY 0x00a90270
 extern const char *g_unk00a90270;
 
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
@@ -1619,7 +1616,6 @@ struct PIObj {
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct GameObject_s;
 
-// FUNCTION: LEGOINDY 0x00617270
 void GizmoPickups_PostLoad(void *a, void *b) {
 }
 
@@ -1711,18 +1707,14 @@ struct MkdCam {
     nuvec_s position;
 };
 
-// GLOBAL: LEGOINDY 0x00a9026c
 extern const char *g_unk00a9026c;
-// GLOBAL: LEGOINDY 0x00a90270
 extern const char *g_unk00a90270;
-// GLOBAL: LEGOINDY 0x00933024
 extern MkdCam *GameCam;
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 
-// FUNCTION: LEGOINDY 0x00617800
 void GameMsg_Draw_MiniKitDetector(MiniKitMsg *message, nuvec_s *position, f32 scale) {
     f32 excess = 1e9f;
     nuvec_s screen = *position;

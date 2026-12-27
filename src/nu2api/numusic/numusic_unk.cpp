@@ -20,13 +20,11 @@ typedef void (*NUFPCOMFN)(NUFPAR *parser);
 
 // Empty in this build: the error hook (a table is full, a second Initialise,
 // a parse error).
-// FUNCTION: LEGOINDY 0x0052c6f0
 void Unk0052c6f0(...) {
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // Empty in this build; called with the name when a track lookup fails.
-// FUNCTION: LEGOINDY 0x0052c700
 extern "C" void PCMusicTrackNotFound(...) {
 }
 

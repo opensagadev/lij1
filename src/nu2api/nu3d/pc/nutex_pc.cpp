@@ -14,10 +14,8 @@
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp"
 
-// FUNCTION: LEGOINDY 0x006bad90
 static void NuMtxCopyInline(f32 *dst, f32 *src);
 
-// FUNCTION: LEGOINDY 0x006bac00
 static f32 NuSinApprox(i32 angle);
 
 extern "C" void NudxFw_D3DBeginCriticalSection();
@@ -45,17 +43,11 @@ struct NuTex {
     IDirect3DTexture9 *d3dtex;
 };
 
-// GLOBAL: LEGOINDY 0x029ddcb0
 int g_nutex_029ddcb0;
-// GLOBAL: LEGOINDY 0x029ddcb8
 int g_nutex_029ddcb8;
-// GLOBAL: LEGOINDY 0x029ddcc4
 IUnknown *g_nutex_029ddcc4;
-// GLOBAL: LEGOINDY 0x029ddcc8
 void *g_nutex_029ddcc8;
-// GLOBAL: LEGOINDY 0x029ddccc
 void *g_nutex_029ddccc;
-// GLOBAL: LEGOINDY 0x00b0b9d4
 D3DVIEWPORT9 g_nutex_viewport;
 
 // NuPostFilterGen's inline members (saga NuPostFilterGen.h), emitted in this
@@ -82,7 +74,6 @@ struct NuPostFilterGen {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006bae00
 static void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
     f32 saved;
     out->m00 = matrix->m00;
@@ -118,10 +109,8 @@ void Unk_InlineUser_006bae00(NUMTX *out, NUMTX *matrix) {
     PCSpecialTransposeMatrix(out, matrix);
 }
 
-// GLOBAL: LEGOINDY 0x009cc418
 extern i32 g_unk009cc418;
 
-// FUNCTION: LEGOINDY 0x006bae90
 static void FUN_006bae90(NUVEC *out, const NUVEC *in, const NUMTX *matrix) {
     f32 x = in->x * matrix->m00 + in->y * matrix->m10 + in->z * matrix->m20;
     f32 y = in->x * matrix->m01 + in->y * matrix->m11 + in->z * matrix->m21;
@@ -187,12 +176,10 @@ static void fun_005f74c0(PC_GEOMETRY_BASIS_VECTOR &output, f32 x, f32 y, f32 z, 
 }
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006baef0
 PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR(const NUVEC4_6baef0 &vector) {
     fun_005f74c0(*this, vector.x, vector.y, vector.z, vector.w);
 }
 
-// FUNCTION: LEGOINDY 0x006baf30
 Unk_006baf30_s *Unk_006baf30_s::Get() {
     return this;
 }
@@ -219,14 +206,12 @@ struct PrimVertex_6bafb0 {
 };
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006bafb0
 void NuPrimSetVertexUV(f32 u, f32 v) {
     PrimVertex_6bafb0 *vertex = *(PrimVertex_6bafb0 **)g_unk029dde20;
     vertex->u = u;
     vertex->v = v;
 }
 
-// FUNCTION: LEGOINDY 0x006baff0
 i32 Unk_006baff0_s::Get() {
     return value;
 }
@@ -243,7 +228,6 @@ struct PC_DEVICE_BACKEND { // size 0x700
     void Unk_006bb0a0();
 };
 
-// FUNCTION: LEGOINDY 0x006bb000
 i32 PC_DEVICE_BACKEND::GetMultisampleQuality() {
     return multisample_quality[multisample_index];
 }
@@ -254,7 +238,6 @@ struct Unk_006bb010_s {
     i32 Get(u16 index);
 };
 
-// FUNCTION: LEGOINDY 0x006bb010
 i32 Unk_006bb010_s::Get(u16 index) {
     return value[index];
 }
@@ -265,7 +248,6 @@ struct Unk_006bb020_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006bb020
 i32 Unk_006bb020_s::Get() {
     return value;
 }
@@ -276,7 +258,6 @@ struct Unk_006bb030_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006bb030
 i32 Unk_006bb030_s::Get() {
     if ((flags & 2) || (flags & 0x100)) {
         return 0;
@@ -290,7 +271,6 @@ struct Unk_006bb050_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006bb050
 i32 Unk_006bb050_s::Get() {
     return value;
 }
@@ -301,7 +281,6 @@ struct Unk_006bb060_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006bb060
 i32 Unk_006bb060_s::Get() {
     return value;
 }
@@ -312,7 +291,6 @@ struct Unk_006bb070_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006bb070
 i32 Unk_006bb070_s::Get() {
     return value;
 }
@@ -323,7 +301,6 @@ struct Unk_006bb080_s {
     u8 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006bb080
 u8 Unk_006bb080_s::Get() {
     return value;
 }
@@ -334,14 +311,12 @@ struct Unk_006bb090_s {
     u8 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006bb090
 u8 Unk_006bb090_s::Get() {
     return value;
 }
 
 extern "C" void PCDeviceSetVertexDeclaration(IDirect3DVertexDeclaration9 *decl);
 
-// FUNCTION: LEGOINDY 0x006bb0a0
 void PC_DEVICE_BACKEND::Unk_006bb0a0() {
     PCDeviceSetVertexDeclaration(decl);
 }
@@ -351,10 +326,8 @@ struct Unk_006bb0b0_s {
     i32 value;
 };
 
-// GLOBAL: LEGOINDY 0x012449d0
 extern char g_unk012449d0[];
 
-// FUNCTION: LEGOINDY 0x006bb0b0
 static __declspec(noinline) void FUN_006bb0b0(Unk_006bb0b0_s *tuple) {
     tuple->value = 0;
     tuple->name = g_unk012449d0;
@@ -371,7 +344,6 @@ struct Unk_006bb0c0_s {
     i32 b;
 };
 
-// FUNCTION: LEGOINDY 0x006bb0c0
 static __declspec(noinline) i32 Unk_006bb0c0(Unk_006bb0c0_s *lhs, Unk_006bb0c0_s *rhs) {
     if (lhs->a == rhs->a && lhs->b == rhs->b) {
         return 1;
@@ -385,7 +357,6 @@ i32 Unk_InlineUser_006bb0c0(Unk_006bb0c0_s *lhs, Unk_006bb0c0_s *rhs) {
     return Unk_006bb0c0(lhs, rhs);
 }
 
-// FUNCTION: LEGOINDY 0x006bb0e0
 static i32 PCGraphicsFilterMode(i32 mode) {
     switch (mode) {
         case 0:
@@ -401,7 +372,6 @@ static i32 PCGraphicsFilterMode(i32 mode) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bb120
 static i32 PCGraphicsAddressMode(i32 mode) {
     switch (mode) {
         case 0:
@@ -417,7 +387,6 @@ static i32 PCGraphicsAddressMode(i32 mode) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bb160
 static i32 PCGraphicsFormatToD3d(i32 format) {
     switch (format) {
         case 2:
@@ -439,7 +408,6 @@ static i32 PCGraphicsFormatToD3d(i32 format) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bb1e0
 static __declspec(noinline) i32 Unk_006bb1e0(i32 format) {
     if (format == g_unk009cc414) {
         return 13;
@@ -464,7 +432,6 @@ i32 Unk_InlineUser_006bb1e0(i32 format) {
     return Unk_006bb1e0(format);
 }
 
-// FUNCTION: LEGOINDY 0x006bb220
 static u32 PCGraphicsUsageToD3d(i32 format, i32 usage) {
     u32 d3d_usage = 0;
     if (usage == 1) {
@@ -473,34 +440,25 @@ static u32 PCGraphicsUsageToD3d(i32 format, i32 usage) {
     return d3d_usage;
 }
 
-// FUNCTION: LEGOINDY 0x006bb260
 NuPostFilterGen::~NuPostFilterGen() {
 }
 
-// FUNCTION: LEGOINDY 0x006bb270
 void NuPostFilterGen::initTextureResources(int width, int height) {
 }
 
-// FUNCTION: LEGOINDY 0x006bb280
 void NuPostFilterGen::destroyTextureResources() {
 }
 
-// FUNCTION: LEGOINDY 0x006bb290
 void NuPostFilterGen::render() {
 }
 
-// SYNTHETIC: LEGOINDY 0x006bb2a0 NuPostFilterGen::`scalar deleting dtor'
-
-// FUNCTION: LEGOINDY 0x006bb2c0
 void NuPostFilterGen::reset() {
     enabled = false;
 }
 
-// FUNCTION: LEGOINDY 0x006bb2d0
 void NuPostFilterGen::resetAll() {
 }
 
-// FUNCTION: LEGOINDY 0x006bb2e0
 bool NuPostFilterGen::isEnabled() {
     return enabled;
 }
@@ -518,45 +476,34 @@ struct UnkGraphicsRenderTexture {
     u32 sampler_extra; // 0x24
 };
 
-// GLOBAL: LEGOINDY 0x029ddd10
 extern i32 g_unk029ddd10;
 
-// FUNCTION: LEGOINDY 0x006bb2f0
 i32 Unk_006bb2f0(void) {
     return g_unk029ddd10;
 }
 
-// GLOBAL: LEGOINDY 0x009cc3bc
 extern i32 g_unk009cc3bc;
 
-// FUNCTION: LEGOINDY 0x006bb300
 i32 Unk_006bb300(void) {
     return g_unk009cc3bc;
 }
 
-// GLOBAL: LEGOINDY 0x009cc3c0
 extern i32 g_unk009cc3c0;
 
-// FUNCTION: LEGOINDY 0x006bb310
 i32 Unk_006bb310(void) {
     return g_unk009cc3c0;
 }
 
-// GLOBAL: LEGOINDY 0x009cc3c4
 extern i32 g_unk009cc3c4;
 
-// FUNCTION: LEGOINDY 0x006bb320
 i32 Unk_006bb320(void) {
     return g_unk009cc3c4;
 }
 struct UnkRenderTexFilter;
 struct Unk6ca7b0Tex;
-// GLOBAL: LEGOINDY 0x009cc3c8
 extern UnkRenderTexFilter *g_unk009cc3c8;
-// GLOBAL: LEGOINDY 0x009cc3f8
 extern Unk6ca7b0Tex *g_unk009cc3f8;
 
-// FUNCTION: LEGOINDY 0x006bb330
 void *Unk_006bb330(void) {
     if (g_unk009cc3f8) {
         return g_unk009cc3f8;
@@ -564,11 +511,9 @@ void *Unk_006bb330(void) {
     return g_unk009cc3c8;
 }
 
-// FUNCTION: LEGOINDY 0x006bb340
 void Unk_006bb340(i32 unused0, i32 unused1) {
 }
 
-// FUNCTION: LEGOINDY 0x006bb350
 i32 Unk_006bb350(void) {
     return 0;
 }
@@ -586,25 +531,20 @@ struct Unk6bb3a0Tex {
 };
 
 extern Unk6bb3a0Tex g_unklb1x00b10ad8_v[32];
-// GLOBAL: LEGOINDY 0x029ddc94
 extern i32 g_unk029ddc94;
 
-// FUNCTION: LEGOINDY 0x006bb360
 i32 Unk_006bb360(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bb370
 i32 Unk_006bb370(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bb380
 i32 Unk_006bb380(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bb390
 i32 Unk_006bb390(void) {
     return 0;
 }
@@ -700,7 +640,6 @@ struct GRAPHICS_RENDER_TEXTURE {   // size 0x30
 
 extern GRAPHICS_RENDER_TEXTURE PCGraphicsRenderTextures[32];
 
-// FUNCTION: LEGOINDY 0x006bb3a0
 void PCGraphicsDestroyRenderTexture(GRAPHICS_RENDER_TEXTURE *texture) {
     i32 i;
     i32 memory_delta;
@@ -730,19 +669,16 @@ void PCGraphicsDestroyRenderTexture(GRAPHICS_RENDER_TEXTURE *texture) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bb4a0
 i32 PCGraphicsEffectTextureWidth(GRAPHICS_RENDER_TEXTURE *texture_) {
     UnkGraphicsRenderTexture *texture = (UnkGraphicsRenderTexture *)texture_;
     return texture->width;
 }
 
-// FUNCTION: LEGOINDY 0x006bb4b0
 i32 PCGraphicsEffectTextureHeight(GRAPHICS_RENDER_TEXTURE *texture_) {
     UnkGraphicsRenderTexture *texture = (UnkGraphicsRenderTexture *)texture_;
     return texture->height;
 }
 
-// FUNCTION: LEGOINDY 0x006bb4f0
 i32 NuEffectTexGetLevels(nueffecttex_s *texture_) {
     UnkGraphicsRenderTexture *texture = (UnkGraphicsRenderTexture *)texture_;
     return texture->mip_count;
@@ -753,7 +689,6 @@ typedef struct Unk_006bb500_s {
     i32 value; // 0x10
 } Unk_006bb500_t;
 
-// FUNCTION: LEGOINDY 0x006bb500
 i32 Unk_006bb500(Unk_006bb500_t *p) {
     return p->value;
 }
@@ -763,18 +698,15 @@ typedef struct Unk_006bb510_s {
     i32 value; // 0x14
 } Unk_006bb510_t;
 
-// FUNCTION: LEGOINDY 0x006bb510
 i32 Unk_006bb510(Unk_006bb510_t *p) {
     return p->value;
 }
 
-// FUNCTION: LEGOINDY 0x006bb520
 void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture, u32 low, u32 high) {
     texture->flags = (texture->flags & 0xffffff00) | ((high & 0xf) << 4) | (low & 0xf);
 }
 
 // from saga-pc nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006bb550
 void PCGraphicsEffectTextureSetSamplerExtra(UnkGraphicsRenderTexture *texture, i32 value) {
     texture->sampler_extra = (u32)value;
 }
@@ -787,7 +719,6 @@ struct UnkRenderTexFilter {
     u32 mip_filter : 3;
 };
 
-// FUNCTION: LEGOINDY 0x006bb560
 void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture, i32 first, i32 second, i32 third) {
     texture->min_filter = PCGraphicsFilterMode(first);
     texture->mag_filter = PCGraphicsFilterMode(second);
@@ -802,12 +733,10 @@ struct UnkRenderTexWrap {
     u32 address_w : 3;
 };
 
-// FUNCTION: LEGOINDY 0x006bb690
 void PCGraphicsTextureSetAddressU(UnkRenderTexWrap *texture, i32 mode) {
     texture->address_u = PCGraphicsAddressMode(mode);
 }
 
-// FUNCTION: LEGOINDY 0x006bb730
 void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first, i32 second) {
     texture->address_u = PCGraphicsAddressMode(first);
     texture->address_v = PCGraphicsAddressMode(second);
@@ -833,9 +762,7 @@ struct Unklb1x_6e4_dd0Tex {
     i32 f34;
 };
 
-// GLOBAL: LEGOINDY 0x012449d0
 extern char g_unk012449d0[];
-// GLOBAL: LEGOINDY 0x029ddc94
 extern i32 g_unk029ddc94;
 
 struct Unklb1x_6e5_060Out {
@@ -895,7 +822,6 @@ static void PCGraphicsSamplerTupleReset(u32 *tuple) {
     tuple[0] = (u32)g_unk012449d0;
 }
 
-// FUNCTION: LEGOINDY 0x006bb970
 void PCGraphicsResetRenderTexture(GRAPHICS_RENDER_TEXTURE *texture) {
     i32 memory_delta;
     f32 multiplier;
@@ -924,7 +850,6 @@ void PCGraphicsResetRenderTexture(GRAPHICS_RENDER_TEXTURE *texture) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bba40
 void Unk_006bba40(void) {
 }
 
@@ -963,11 +888,9 @@ void FUN_006bba50(Unklb1x_6e4_dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage, i3
     g_unk029ddc94 += (u32)(memory_delta * multiplier);
 }
 
-// FUNCTION: LEGOINDY 0x006bbbd0
 void Unk_006bbbd0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bbbe0
 void Unk_006bbbe0(void) {
 }
 
@@ -976,12 +899,10 @@ typedef struct Unk_006bbcd0_s {
     i32 value; // 0x2c
 } Unk_006bbcd0_t;
 
-// FUNCTION: LEGOINDY 0x006bbcd0
 i32 Unk_006bbcd0(Unk_006bbcd0_t *p) {
     return p->value;
 }
 
-// FUNCTION: LEGOINDY 0x006bbce0
 u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture) {
     return &texture->flags;
 }
@@ -1009,7 +930,6 @@ typedef struct Unk_lb1x006e5180_s {
     i32 value; // 0x34
 } Unk_lb1x006e5180_t;
 
-// FUNCTION: LEGOINDY 0x006bbcf0
 void PCGraphicsResizeEffectTexture(Unklb1x_6e4_dd0Tex *texture, i32 width, i32 height, i32 levels) {
     if (texture == NULL) {
         return;
@@ -1029,7 +949,6 @@ void PCGraphicsResizeEffectTexture(Unklb1x_6e4_dd0Tex *texture, i32 width, i32 h
                  texture->f1c, texture->f14);
 }
 
-// FUNCTION: LEGOINDY 0x006bbdd0
 void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage) {
     if (texture != NULL) {
         PCDeviceSetTexture(stage, texture->resource);
@@ -1049,34 +968,21 @@ struct PCTexEffect {
     PCTexEffectVt *vt;
 };
 
-// FUNCTION: LEGOINDY 0x006bbe00
 void PCGraphicsEffectSetTexture(PCEffectTexView *texture, PCTexEffect *effect, const char *parameter) {
     effect->vt->SetTexture(effect, parameter, texture->resource);
 }
 
-// GLOBAL: LEGOINDY 0x00b10dc8
 extern i32 dat_00b10dc8;
-// GLOBAL: LEGOINDY 0x00b10dcc
 extern i32 dat_00b10dcc;
-// GLOBAL: LEGOINDY 0x00b10dd0
 extern i32 dat_00b10dd0;
-// GLOBAL: LEGOINDY 0x00b10dd4
 extern i32 dat_00b10dd4;
-// GLOBAL: LEGOINDY 0x00b10dd8
 extern i32 dat_00b10dd8;
-// GLOBAL: LEGOINDY 0x00b10ddc
 extern i32 dat_00b10ddc;
-// GLOBAL: LEGOINDY 0x00b10de0
 extern i32 dat_00b10de0;
-// GLOBAL: LEGOINDY 0x00b10de4
 extern i32 dat_00b10de4;
-// GLOBAL: LEGOINDY 0x00b10de8
 extern i32 dat_00b10de8;
-// GLOBAL: LEGOINDY 0x00b10dec
 extern i32 dat_00b10dec;
-// GLOBAL: LEGOINDY 0x00b10df0
 extern i32 dat_00b10df0;
-// GLOBAL: LEGOINDY 0x00b10df4
 extern i32 dat_00b10df4;
 
 struct Unk6e5300Entry {
@@ -1091,10 +997,8 @@ struct Unk6e5300Entry {
     char pad30[0x38 - 0x30];
 };
 
-// GLOBAL: LEGOINDY 0x029ddc94
 extern i32 g_unk029ddc94;
 
-// FUNCTION: LEGOINDY 0x006bbe20
 void PCGraphicsReleaseEffectTextures(void) {
     for (i32 index = 0; index != 32; ++index) {
         if (PCGraphicsRenderTextureActive[index] && PCGraphicsRenderTextures[index].external_id == -1) {
@@ -1115,7 +1019,6 @@ void PCGraphicsReleaseEffectTextures(void) {
 
 void PCGraphicsInitRenderTexture(GRAPHICS_RENDER_TEXTURE *texture, i32 width, i32 height, i32 levels, i32 usage, i32 pool, i32 format);
 
-// FUNCTION: LEGOINDY 0x006bbef0
 void PCGraphicsRestoreEffectTextures(i32 unused) {
     for (i32 index = 0; index != 32; ++index) {
         GRAPHICS_RENDER_TEXTURE *texture = &PCGraphicsRenderTextures[index];
@@ -1132,7 +1035,6 @@ void PCGraphicsRestoreEffectTextures(i32 unused) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bbf60
 static __declspec(noinline) void FUN_006bbf60(i32 *value) {
     value[1]--;
 }
@@ -1143,7 +1045,6 @@ void Unk_InlineUser_006bbf60(i32 *value) {
     FUN_006bbf60(value);
 }
 
-// FUNCTION: LEGOINDY 0x006bbf70
 static __declspec(noinline) i32 FUN_006bbf70(i32 *value) {
     return *value;
 }
@@ -1154,7 +1055,6 @@ i32 Unk_InlineUser_006bbf70(i32 *value) {
     return FUN_006bbf70(value);
 }
 
-// FUNCTION: LEGOINDY 0x006bbf80
 static __declspec(noinline) i32 FUN_006bbf80(i32 *value) {
     return *value;
 }
@@ -1165,7 +1065,6 @@ i32 Unk_InlineUser_006bbf80(i32 *value) {
     return FUN_006bbf80(value);
 }
 
-// FUNCTION: LEGOINDY 0x006bbf90
 static __declspec(noinline) void FUN_006bbf90(i32 *value) {
     value[1]--;
 }
@@ -1179,7 +1078,6 @@ struct Unklb1x006f6410Obj;
 
 void FUN_0066da50(char *, Unklb1x006f6410Obj *);
 
-// FUNCTION: LEGOINDY 0x006bbfa0
 static __declspec(noinline) void FUN_006bbfa0(char *p, Unklb1x006f6410Obj *o) {
     FUN_0066da50(p, o);
 }
@@ -1190,7 +1088,6 @@ void Unk_InlineUser_006bbfa0(char *p, Unklb1x006f6410Obj *o) {
     FUN_006bbfa0(p, o);
 }
 
-// FUNCTION: LEGOINDY 0x006bbfb0
 static __declspec(noinline) i32 FUN_006bbfb0(i32 *value) {
     return *value;
 }
@@ -1201,7 +1098,6 @@ i32 Unk_InlineUser_006bbfb0(i32 *value) {
     return FUN_006bbfb0(value);
 }
 
-// FUNCTION: LEGOINDY 0x006bbfc0
 static __declspec(noinline) void FUN_006bbfc0(i32 *value) {
     value[1]--;
 }
@@ -1212,15 +1108,12 @@ void Unk_InlineUser_006bbfc0(i32 *value) {
     FUN_006bbfc0(value);
 }
 
-// GLOBAL: LEGOINDY 0x009cc4c4
 extern i32 g_unk009cc4c4;
 
-// FUNCTION: LEGOINDY 0x006bbfd0
 i32 Unk_006bbfd0(void) {
     return g_unk009cc4c4;
 }
 
-// FUNCTION: LEGOINDY 0x006bbfe0
 static __declspec(noinline) void FUN_006bbfe0(i32 value) {
     FUN_0066a310(0x11, (void *)value);
 }
@@ -1233,7 +1126,6 @@ void Unk_InlineUser_006bbfe0(i32 value) {
 
 void FUN_0066a370(i32 a, i32 b, i32 c, i32 d);
 
-// FUNCTION: LEGOINDY 0x006bbff0
 static __declspec(noinline) void FUN_006bbff0(i32 value) {
     FUN_0066a370(0x11, 0, 1, value);
 }
@@ -1244,39 +1136,30 @@ void Unk_InlineUser_006bbff0(i32 value) {
     FUN_006bbff0(value);
 }
 
-// GLOBAL: LEGOINDY 0x00b10dc8
 extern u8 g_unk00b10dc8[];
 
-// FUNCTION: LEGOINDY 0x006bc000
 u8 *Unk_006bc000(void) {
     return g_unk00b10dc8;
 }
 
-// GLOBAL: LEGOINDY 0x00b10d98
 extern char g_unk00b10d98[];
 
-// FUNCTION: LEGOINDY 0x006bc010
 char *Unk_006bc010(void) {
     return g_unk00b10d98;
 }
 
-// GLOBAL: LEGOINDY 0x00b10e28
 extern u8 g_unk00b10e28[];
 
-// FUNCTION: LEGOINDY 0x006bc020
 u8 *Unk_006bc020(void) {
     return g_unk00b10e28;
 }
 
-// GLOBAL: LEGOINDY 0x00b10df8
 extern u8 g_unk00b10df8[];
 
-// FUNCTION: LEGOINDY 0x006bc030
 u8 *Unk_006bc030(void) {
     return g_unk00b10df8;
 }
 
-// FUNCTION: LEGOINDY 0x006bc040
 static void FUN_006bc040(i32 *s) {
     dat_00b10dc8 = s[0];
     dat_00b10dcc = s[1];
@@ -1292,32 +1175,19 @@ static void FUN_006bc040(i32 *s) {
     dat_00b10df4 = s[11];
 }
 
-// GLOBAL: LEGOINDY 0x00b10d98
 extern i32 dat_00b10d98;
-// GLOBAL: LEGOINDY 0x00b10d9c
 extern i32 dat_00b10d9c;
-// GLOBAL: LEGOINDY 0x00b10da0
 extern i32 dat_00b10da0;
-// GLOBAL: LEGOINDY 0x00b10da4
 extern i32 dat_00b10da4;
-// GLOBAL: LEGOINDY 0x00b10da8
 extern i32 dat_00b10da8;
-// GLOBAL: LEGOINDY 0x00b10dac
 extern i32 dat_00b10dac;
-// GLOBAL: LEGOINDY 0x00b10db0
 extern i32 dat_00b10db0;
-// GLOBAL: LEGOINDY 0x00b10db4
 extern i32 dat_00b10db4;
-// GLOBAL: LEGOINDY 0x00b10db8
 extern i32 dat_00b10db8;
-// GLOBAL: LEGOINDY 0x00b10dbc
 extern i32 dat_00b10dbc;
-// GLOBAL: LEGOINDY 0x00b10dc0
 extern i32 dat_00b10dc0;
-// GLOBAL: LEGOINDY 0x00b10dc4
 extern i32 dat_00b10dc4;
 
-// FUNCTION: LEGOINDY 0x006bc0b0
 static void FUN_006bc0b0(i32 *s) {
     dat_00b10d98 = s[0];
     dat_00b10d9c = s[1];
@@ -1333,32 +1203,19 @@ static void FUN_006bc0b0(i32 *s) {
     dat_00b10dc4 = s[11];
 }
 
-// GLOBAL: LEGOINDY 0x00b10e28
 extern i32 dat_00b10e28;
-// GLOBAL: LEGOINDY 0x00b10e2c
 extern i32 dat_00b10e2c;
-// GLOBAL: LEGOINDY 0x00b10e30
 extern i32 dat_00b10e30;
-// GLOBAL: LEGOINDY 0x00b10e34
 extern i32 dat_00b10e34;
-// GLOBAL: LEGOINDY 0x00b10e38
 extern i32 dat_00b10e38;
-// GLOBAL: LEGOINDY 0x00b10e3c
 extern i32 dat_00b10e3c;
-// GLOBAL: LEGOINDY 0x00b10e40
 extern i32 dat_00b10e40;
-// GLOBAL: LEGOINDY 0x00b10e44
 extern i32 dat_00b10e44;
-// GLOBAL: LEGOINDY 0x00b10e48
 extern i32 dat_00b10e48;
-// GLOBAL: LEGOINDY 0x00b10e4c
 extern i32 dat_00b10e4c;
-// GLOBAL: LEGOINDY 0x00b10e50
 extern i32 dat_00b10e50;
-// GLOBAL: LEGOINDY 0x00b10e54
 extern i32 dat_00b10e54;
 
-// FUNCTION: LEGOINDY 0x006bc120
 static void FUN_006bc120(i32 *s) {
     dat_00b10e28 = s[0];
     dat_00b10e2c = s[1];
@@ -1374,32 +1231,19 @@ static void FUN_006bc120(i32 *s) {
     dat_00b10e54 = s[11];
 }
 
-// GLOBAL: LEGOINDY 0x00b10df8
 extern i32 dat_00b10df8;
-// GLOBAL: LEGOINDY 0x00b10dfc
 extern i32 dat_00b10dfc;
-// GLOBAL: LEGOINDY 0x00b10e00
 extern i32 dat_00b10e00;
-// GLOBAL: LEGOINDY 0x00b10e04
 extern i32 dat_00b10e04;
-// GLOBAL: LEGOINDY 0x00b10e08
 extern i32 dat_00b10e08;
-// GLOBAL: LEGOINDY 0x00b10e0c
 extern i32 dat_00b10e0c;
-// GLOBAL: LEGOINDY 0x00b10e10
 extern i32 dat_00b10e10;
-// GLOBAL: LEGOINDY 0x00b10e14
 extern i32 dat_00b10e14;
-// GLOBAL: LEGOINDY 0x00b10e18
 extern i32 dat_00b10e18;
-// GLOBAL: LEGOINDY 0x00b10e1c
 extern i32 dat_00b10e1c;
-// GLOBAL: LEGOINDY 0x00b10e20
 extern i32 dat_00b10e20;
-// GLOBAL: LEGOINDY 0x00b10e24
 extern i32 dat_00b10e24;
 
-// FUNCTION: LEGOINDY 0x006bc190
 static void FUN_006bc190(i32 *s) {
     dat_00b10df8 = s[0];
     dat_00b10dfc = s[1];
@@ -1427,39 +1271,29 @@ struct NuTexMat16 {
     u32 d[16];
 };
 
-// GLOBAL: LEGOINDY 0x00b10d50
 extern NuTexMat16 g_unk00b10d50;
-// GLOBAL: LEGOINDY 0x02996888
 extern NuTexMat16 g_unklb1x029965b0;
-// GLOBAL: LEGOINDY 0x00b07fc0
 extern NuTexMat16 g_unk00b07fc0;
-// GLOBAL: LEGOINDY 0x02996870
 extern u32 g_unk02996870;
 
-// FUNCTION: LEGOINDY 0x006bc200
 NuTexMat16 *Unk_006bc200(void) {
     return &g_unk00b10d50;
 }
 
-// FUNCTION: LEGOINDY 0x006bc210
 NuTexMat16 *Unk_006bc210(void) {
     return &g_unklb1x029965b0;
 }
 
-// FUNCTION: LEGOINDY 0x006bc220
 NuTexMat16 *Unk_006bc220(void) {
     return &g_unk00b07fc0;
 }
 
-// FUNCTION: LEGOINDY 0x006bc230
 u32 *Unk_006bc230(void) {
     return &g_unk02996870;
 }
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-// GLOBAL: LEGOINDY 0x00973300
 extern i32 g_rndr_973300;
-// GLOBAL: LEGOINDY 0x00b10d40
 extern u8 g_unk00b10d40[];
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -1491,7 +1325,6 @@ void NuShaderManagerSetfv(i32 semantic, const f32 *values);
 extern NUVEC4_6bc240 NuDisplayHandlerTint;
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006bc240
 static void PcDisplaySetTint(const NUVEC4_6bc240 *tint) {
     NuDisplayHandlerTint = *tint;
     NuShaderManagerSetfv(SHADER_UNIFORM_K_TINT, &tint->x);
@@ -1501,15 +1334,12 @@ void Unk_InlineUser_006bc240(const NUVEC4_6bc240 *tint) {
     PcDisplaySetTint(tint);
 }
 
-// FUNCTION: LEGOINDY 0x006bc270
 u8 *Unk_006bc270(void) {
     return g_unk00b10d40;
 }
 
-// GLOBAL: LEGOINDY 0x029ddcd0
 extern i32 g_unk029ddcd0;
 
-// FUNCTION: LEGOINDY 0x006bc280
 static void FUN_006bc280(i32 mode) {
     switch (mode) {
         case 0:
@@ -1552,7 +1382,6 @@ void Unk_InlineUser_006bc280(i32 mode) {
     FUN_006bc280(mode + 1);
 }
 
-// FUNCTION: LEGOINDY 0x006bc380
 static void FUN_006bc380(u32 mode) {
     switch (mode) {
         case 0:
@@ -1656,7 +1485,6 @@ void Unk_InlineUser_006bc380(u32 mode) {
     FUN_006bc380(mode + 1);
 }
 
-// FUNCTION: LEGOINDY 0x006bc620
 static __declspec(noinline) void PcDisplaySetHandlerMaterial(i32 material) {
     g_unk029ddcd0 = material;
 }
@@ -1668,12 +1496,10 @@ void Unk_InlineUser_006bc620(i32 material) {
     PcDisplaySetHandlerMaterial(material);
 }
 
-// FUNCTION: LEGOINDY 0x006bc630
 i32 Unk_006bc630(void) {
     return g_unk029ddcd0;
 }
 
-// FUNCTION: LEGOINDY 0x006bc640
 static void SetDepthMode(i32 mode) {
     g_rndr_973300 = mode;
     switch (mode) {
@@ -1703,12 +1529,9 @@ void Unk_InlineUser_006bc640(u32 attribs) {
     SetDepthMode((attribs >> 14) & 3);
 }
 
-// GLOBAL: LEGOINDY 0x00922a14
 extern u8 g_unk00922a14;
-// GLOBAL: LEGOINDY 0x009d1f3c
 extern i32 g_unk009d1f3c;
 
-// FUNCTION: LEGOINDY 0x006bc6d0
 static void FUN_006bc6d0(i32 mode, u32 arg) {
     if (g_unk00922a14 != 0 && g_unk009d1f3c == mode && mode != 10) {
         return;
@@ -1753,11 +1576,9 @@ struct Unk6bc810 {
     f32 f8, fc, f10, f14;
 };
 
-// FUNCTION: LEGOINDY 0x006bc7f0
 void Unk_006bc7f0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bc800
 void Unk_006bc800(void) {
 }
 
@@ -1789,9 +1610,7 @@ struct Unklb1x006e5de0State {
     i32 f18;
 };
 
-// GLOBAL: LEGOINDY 0x00972da8
 extern i32 g_unk00972da8;
-// GLOBAL: LEGOINDY 0x029ddcd4
 extern Unklb1x006e5de0State g_unk029ddcd4;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -1802,7 +1621,6 @@ static __declspec(noinline) void Unk_lb1x006e5de0(const Unklb1x006e5de0State *sr
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bc950
 static __declspec(noinline) void Unk_006bc950(i32 value) {
     if (g_unk00972da8 != value) {
         g_unk00972da8 = value;
@@ -1816,117 +1634,91 @@ void Unk_InlineUser_006bc950(i32 value) {
     Unk_006bc950(value);
 }
 
-// FUNCTION: LEGOINDY 0x006bc970
 void Unk_006bc970(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bc980
 void Unk_006bc980(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bc990
 i32 Unk_006bc990(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bc9a0
 void Unk_006bc9a0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bc9b0
 i32 Unk_006bc9b0(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bc9c0
 i32 Unk_006bc9c0(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bc9d0
 i32 Unk_006bc9d0(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bc9e0
 i32 Unk_006bc9e0(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bc9f0
 i32 Unk_006bc9f0(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bca00
 i32 Unk_006bca00(void *unused) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bca10
 i32 Unk_006bca10(void *unused) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bca20
 i32 Unk_006bca20(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bca30
 void Unk_006bca30(void *unused0, i32 unused1, i32 *unused2) {
 }
 
-// FUNCTION: LEGOINDY 0x006bca40
 void Unk_006bca40(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bca50
 void Unk_006bca50(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bca60
 void Unk_006bca60(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bca70
 void Unk_006bca70(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bca80
 void Unk_006bca80(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bca90
 void Unk_006bca90(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcaa0
 void Unk_006bcaa0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcab0
 void Unk_006bcab0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcac0
 void Unk_006bcac0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcad0
 i32 Unk_006bcad0(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006bcae0
 void Unk_006bcae0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcaf0
 void Unk_006bcaf0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcb00
 void Unk_006bcb00(void) {
 }
 
@@ -1950,11 +1742,9 @@ struct Unk6bcba0Tex {
     u8 pad7c[4];
 };
 
-// FUNCTION: LEGOINDY 0x006bcb10
 void Unk_006bcb10(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcb20
 void Unk_006bcb20(void) {
 }
 
@@ -1968,32 +1758,25 @@ struct Unk_006bcb30_Frame {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006bcb30
 Unk_006bcb30_Target *PCGraphicsFramebufferTarget(Unk_006bcb30_Frame *frame, i32 index) {
     return &frame->targets[index];
 }
 
-// FUNCTION: LEGOINDY 0x006bcb50
 void Unk_006bcb50(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcb60
 void Unk_006bcb60(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcb70
 void Unk_006bcb70(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcb80
 void Unk_006bcb80(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcb90
 void Unk_006bcb90(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcba0
 int NuTexRead(char *path, Unk6bcba0Tex **cursor) {
     char buf[0x400];
     if (*path == 0) {
@@ -2021,7 +1804,6 @@ int NuTexRead(char *path, Unk6bcba0Tex **cursor) {
     return id;
 }
 
-// FUNCTION: LEGOINDY 0x006bccb0
 void NuTexCreatePS(NuTex *tex) {
     D3DSURFACE_DESC desc;
     if (tex && tex->unk74 && tex->unk78) {
@@ -2034,11 +1816,9 @@ void NuTexCreatePS(NuTex *tex) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bcd10
 void Unk_006bcd10(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcd20
 void NuTexDestroyPS(NuTex *tex) {
     if (tex && tex->unk74 && tex->unk78) {
         NudxFw_D3DBeginCriticalSection();
@@ -2047,52 +1827,40 @@ void NuTexDestroyPS(NuTex *tex) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bcd50
 i32 Unk_006bcd50(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bcd60
 int NuTexUnk006bcd60(i32 unused0, i32 unused1) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bcd70
 int NuTexUnk006bcd70(i32 unused) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006bcd80
 void NuTexUnk006bcd80(i32 unused) {
 }
 
 extern "C" void D3DUnk005294c0(const char *path, IDirect3DBaseTexture9 **out);
 
 extern "C" void D3DUnk005292e0(const char *path, IDirect3DTexture9 **out);
-// GLOBAL: LEGOINDY 0x029ddc98
 extern IDirect3DBaseTexture9 *g_LegoEnvTexture;
-// GLOBAL: LEGOINDY 0x029ddc9c
 extern IDirect3DBaseTexture9 *g_PhongEnvTexture;
-// GLOBAL: LEGOINDY 0x00b0b9d0
 extern IDirect3DTexture9 *g_permTexture2d;
-// GLOBAL: LEGOINDY 0x0299643c
 extern IDirect3DTexture9 *g_permGradTexture;
 
-// FUNCTION: LEGOINDY 0x006bcd90
 void Unk_006bcd90(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bcda0
 void _NuTexSetTextureWithStagePS(NuTex *tex, u32 stage) {
     PCDeviceSetTexture(stage, tex->d3dtex);
 }
 
-// FUNCTION: LEGOINDY 0x006bcdc0
 i32 Unk_006bcdc0(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bcdd0
 void NuTexInitExPS() {
     D3DUnk005294c0("pc\\stuff\\LegoCubeMap.dds", &g_LegoEnvTexture);
     D3DUnk005294c0("pc\\stuff\\PhongMap.dds", &g_PhongEnvTexture);
@@ -2106,27 +1874,21 @@ void NuTexInitExPS() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bce50
 void NuTexUnk006bce50(void *unused0, void *unused1, f32 unused2, f32 unused3, f32 unused4, f32 unused5, f32 unused6) {
 }
 
-// FUNCTION: LEGOINDY 0x006bce60
 void Unk_006bce60(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bce70
 void NuTexUnk006bce70() {
 }
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 int NuTexCreate(NuTex *tex);
-// GLOBAL: LEGOINDY 0x00973650
 extern int g_nutex_unresolved_tid; // initialised to -1
-// GLOBAL: LEGOINDY 0x00970d10
 extern unsigned char g_nutex_unresolved_bits[];
 
-// FUNCTION: LEGOINDY 0x006bce80
 int NuTexGetUnresolvedTextureTIDPS() {
     if (g_nutex_unresolved_tid == -1) {
         NuTex *tex = (NuTex *)NuMemAllocFn(0x80, ORIGINAL_FILE, 0x107);
@@ -2140,7 +1902,6 @@ int NuTexGetUnresolvedTextureTIDPS() {
 
 // Bits per pixel by texture format; case bodies are in source order, the
 // jump table is by case value.
-// FUNCTION: LEGOINDY 0x006bced0
 int NuTexFormatBpp(int format) {
     switch (format) {
         case 0:
@@ -2164,14 +1925,12 @@ i32 NuTexPixelBits(i32 type);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006bcf40
 i32 NuTexImageSize(i32 type, i32 width, i32 height) {
     return NuTexPixelBits(type) * width * height / 8;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006bcf70
 i32 NuTexImageSizeMips(i32 type, i32 width, i32 height, i32 mips) {
     i32 bits = NuTexPixelBits(type);
     i32 size = (bits * width * height) >> 3;
@@ -2227,12 +1986,9 @@ struct NuTexBmp { // 0x24
     i32 unk18[3];
 };
 
-// GLOBAL: LEGOINDY 0x029deed8
 extern char g_unk029deed8[];
-// GLOBAL: LEGOINDY 0x029def58
 extern NuTexBmpColour g_unk029def58[256];
 
-// FUNCTION: LEGOINDY 0x006bcfd0
 i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
     i32 file;
     NuTexBmpFileHeader file_header;
@@ -2340,7 +2096,6 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bd370
 NuTexBmp *FUN_006bd370(char *path) {
     NuTexBmp *bitmap = (NuTexBmp *)NuMemAllocFn(sizeof(NuTexBmp), "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x20f);
     if (!_NuTexReadBitmapMM2(path, 0, bitmap)) {
@@ -2364,7 +2119,6 @@ static inline void *Alloc(u32 *p, i32 size) {
     return r;
 }
 
-// FUNCTION: LEGOINDY 0x006bd3c0
 u32 NuTexUnk006bd3c0(u32 *offset, i32 unused, i32 tex_id, i32 w, i32 h, i32 mode) {
     u32 ret = 0;
     IDirect3DTexture9 *tex = NuTextureGetDimensions(tex_id)->d3dtex;
@@ -2412,14 +2166,12 @@ void NudxFw_D3DEndCriticalSection(void);
 u8 PcGetFlag009d0cd0(void);
 
 int bgProcIsBgThread(void);
-// GLOBAL: LEGOINDY 0x009207e4
 extern i32 g_unk009207e4;
 
 extern "C" void PCDeviceCreateTextureFromMemoryEx(const void *data, u32 size, u32 width, u32 height, u32 levels, u32 usage, i32 format,
                                                   i32 pool, u32 filter, u32 mip_filter, u32 colour_key, void *information, void *palette,
                                                   void **resource);
 
-// FUNCTION: LEGOINDY 0x006bd460
 void FUN_006bd460(Unk6bd460Info *info, Unk6bd460Tex *tex, u32 size, IDirect3DTexture9 **out) {
     *out = 0;
     i32 format = 0;
@@ -2490,16 +2242,13 @@ void FUN_006bd460(Unk6bd460Info *info, Unk6bd460Tex *tex, u32 size, IDirect3DTex
     }
 }
 
-// GLOBAL: LEGOINDY 0x029ddcb4
 extern i32 g_unk029ddcb4;
 
-// FUNCTION: LEGOINDY 0x006bd6d0
 void Unk_006bd6d0(void) {
     g_unk029ddcb4 = 0;
     g_nutex_029ddcb8 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bd6e0
 void NuTexUnk006bd6e0() {
     g_nutex_029ddcb0 = 1;
     g_nutex_029ddcb8 = 0;
@@ -2515,22 +2264,14 @@ struct WaterMaterial {
     f32 amplitude; // 0x6c
 };
 
-// GLOBAL: LEGOINDY 0x029ddcbc
 extern WaterMaterial *g_nutex_029ddcbc;
-// GLOBAL: LEGOINDY 0x029ddcc0
 extern i32 g_nutex_029ddcc0;
-// GLOBAL: LEGOINDY 0x00ad4e98
 extern i32 g_unk00ad4e98;
-// GLOBAL: LEGOINDY 0x00972d9c
 extern f32 g_unk00972d9c;
-// GLOBAL: LEGOINDY 0x00972da0
 extern f32 g_unk00972da0;
-// GLOBAL: LEGOINDY 0x029be910
 extern NUVEC4 g_unk029be910[32];
-// GLOBAL: LEGOINDY 0x029f3980
 extern "C" NUMTX CameraMtx;
 
-// FUNCTION: LEGOINDY 0x006bd700
 void FUN_006bd700(f32 time, i32 unused, WaterMaterial *material) {
     NUMTX matrix;
     NUVEC scale;
@@ -2575,7 +2316,6 @@ void FUN_006bd700(f32 time, i32 unused, WaterMaterial *material) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bd8c0
 void NuTexUnk006bd8c0() {
     if (g_nutex_029ddcc4) {
         g_nutex_029ddcc4->Release();
@@ -2629,7 +2369,6 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_forma
 
 extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset, u32 stride);
 
-// FUNCTION: LEGOINDY 0x006bd8e0
 void _NuWaterPrepareVertexData(i32 unused, WaterGeom *geom, WaterEffect *effect) {
     u32 seed;
     WaterVertex *vertices;
@@ -2665,26 +2404,21 @@ void _NuWaterPrepareVertexData(i32 unused, WaterGeom *geom, WaterEffect *effect)
     NudxFw_D3DEndCriticalSection();
 }
 
-// FUNCTION: LEGOINDY 0x006bdad0
 void Unk_006bdad0(void) {
     Unk_006babc0();
 }
 
-// FUNCTION: LEGOINDY 0x006bdae0
 void NuTexUnk006bdae0(float f) {
     NuUnk00673f30(f);
 }
 
-// FUNCTION: LEGOINDY 0x006bdaf0
 void Unk_006bdaf0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006bdb00
 void FUN_006bdb00(void) {
     Unk_006babc0();
 }
 
-// FUNCTION: LEGOINDY 0x006bdb10
 void Unk_006bdb10(void) {
     Unk_006babc0();
 }
@@ -2693,7 +2427,6 @@ extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 
 
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
 
-// FUNCTION: LEGOINDY 0x006bdb20
 static __declspec(noinline) void Unk_006bdb20(u32 reg, i32 floats, const f32 *data) {
     PCDeviceSetVertexShaderConstantsF(reg, data, (floats + 3) / 4);
 }
@@ -2704,7 +2437,6 @@ void Unk_InlineUser_006bdb20(u32 reg, i32 floats, const f32 *data) {
     Unk_006bdb20(reg, floats, data);
 }
 
-// FUNCTION: LEGOINDY 0x006bdb40
 static __declspec(noinline) void Unk_006bdb40(u32 reg, i32 floats, const f32 *data) {
     PCDeviceSetPixelShaderConstantsF(reg, data, (floats + 3) / 4);
 }
@@ -2715,7 +2447,6 @@ void Unk_InlineUser_006bdb40(u32 reg, i32 floats, const f32 *data) {
     Unk_006bdb40(reg, floats, data);
 }
 
-// FUNCTION: LEGOINDY 0x006bdb60
 static void FUN_006bdb60(void **pair) {
     if (pair) {
         if (g_nutex_029ddcc8 != pair[0]) {
@@ -2734,25 +2465,15 @@ static void FUN_006bdb60(void **pair) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x029968c8
 extern NuTexMat16 g_unk029968c8;
-// GLOBAL: LEGOINDY 0x029963e8
 extern NuTexMat16 g_unk029963e8;
-// GLOBAL: LEGOINDY 0x00ad5860
 extern u32 g_unk00ad5860;
-// GLOBAL: LEGOINDY 0x00ad5864
 extern u32 g_unk00ad5864;
-// GLOBAL: LEGOINDY 0x00ad5868
 extern u32 g_unk00ad5868;
-// GLOBAL: LEGOINDY 0x00ad586c
 extern u32 g_unk00ad586c;
-// GLOBAL: LEGOINDY 0x02996870
 extern u32 g_unk02996870;
-// GLOBAL: LEGOINDY 0x02996874
 extern u32 g_unk02996874;
-// GLOBAL: LEGOINDY 0x02996878
 extern u32 g_unk02996878;
-// GLOBAL: LEGOINDY 0x0299687c
 extern u32 g_unk0299687c;
 
 extern struct {
@@ -2760,31 +2481,24 @@ extern struct {
     i32 v;
 } g_unk00b09748[16];
 
-// GLOBAL: LEGOINDY 0x00b10d98
 extern char g_unk00b10d98[];
-// GLOBAL: LEGOINDY 0x02994248
 extern u8 g_unk02994248;
-// GLOBAL: LEGOINDY 0x012449d0
 extern char g_unk012449d0[];
 
-// FUNCTION: LEGOINDY 0x006bdbd0
 void Unk_006bdbd0(void) {
     g_nutex_029ddcc8 = 0;
     g_nutex_029ddccc = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bdc10
 void Unk_006bdc10(void **pair) {
     FUN_006bdb60(pair);
 }
 
-// FUNCTION: LEGOINDY 0x006bdc20
 void Unk_006bdc20(void) {
     g_nutex_029ddcc8 = 0;
     g_nutex_029ddccc = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bdc30
 void NuTexResetState(void) {
     g_unk00b10d50 = *(NuTexMat16 *)&numtx_identity;
     g_unklb1x029965b0 = *(NuTexMat16 *)&numtx_identity;
@@ -2804,7 +2518,6 @@ void NuTexResetState(void) {
     g_unk02994248 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006bdd10
 void NuTexSetViewport(int x, int y, int w, int h) {
     g_nutex_viewport.X = x;
     g_nutex_viewport.Y = y;
@@ -2815,7 +2528,6 @@ void NuTexSetViewport(int x, int y, int w, int h) {
     D3DUnk005291c0(&g_nutex_viewport);
 }
 
-// FUNCTION: LEGOINDY 0x006bdd60
 void FUN_006bdd60(i32 *x, i32 *y, i32 *width, i32 *height) {
     *x = g_nutex_viewport.X;
     *y = g_nutex_viewport.Y;
@@ -2859,7 +2571,6 @@ NUMTX PcGeometryInverseViewProjectionMatrix = {0};
 
 __declspec(align(16)) NUMTX PcGeometryViewProjectionMatrix = {0};
 
-// GLOBAL: LEGOINDY 0x02996870
 extern "C" NUVEC4 PcGeometryDistanceOrigin;
 
 NUMTX PcGeometryProjectionMatrix = {0};
@@ -2898,7 +2609,6 @@ typedef struct render_post_viewport_prefix_s {      // size 0x40
 RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix = {
     0.0f, 0.0f, 640.0f, 224.0f, 0.0f, 0.0f, 640.0f, 224.0f, 1.0f, 1.0f, 0.0f, 0.0f, {1.0f, 1.0f, 0.0f, 0.0f}};
 
-// FUNCTION: LEGOINDY 0x006bdd90
 void PcUpdateGeometryCameraOrigin(NUMTX *view, NUMTX *projection) {
     NUVEC scale;
     NUVEC translation;
@@ -2941,14 +2651,12 @@ void PcUpdateGeometryCameraOrigin(NUMTX *view, NUMTX *projection) {
     NuShaderManagerSetfv(SHADER_UNIFORM_FRUSTUM_PARAMS, &frustum.x);
 }
 
-// FUNCTION: LEGOINDY 0x006bdf90
 i32 Unk_006bdf90(i32 a) {
     return a;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006bdfa0
 void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple) {
     union {
         f32 value;
@@ -3012,7 +2720,6 @@ static void PCDisplayHandlerSetZMode(i32 mode) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006be080
 extern "C" void PCDisplayHandlerSetZModeHook(i32 mode) {
     PCDisplayHandlerSetZMode(mode);
 }
@@ -3028,9 +2735,7 @@ typedef struct nutexbmp_s { // size 0x24
     u32 unknown_18[3];      // 0x18
 } NUTEXBMP;
 
-// GLOBAL: LEGOINDY 0x00b1bcfc
 extern i32 NuQFntScanY;
-// GLOBAL: LEGOINDY 0x029d2148
 extern i32 NuQFntScanX;
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
@@ -3063,12 +2768,10 @@ struct vufnt_s {                                // size 0x4c
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 typedef struct vufnt_s VUFNT;
 
-// FUNCTION: LEGOINDY 0x006be090
 void Unk_006be090(i32 mode, u32 arg) {
     FUN_006bc6d0(mode, arg);
 }
 
-// FUNCTION: LEGOINDY 0x006be0b0
 void Unk_006be0b0(void) {
     Unk_006babb0();
 }
@@ -3077,7 +2780,6 @@ u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006be0c0
 void NuQFntAsciiToQCode(VUFNT *font, u16 *encoded, const char *text) {
     while (*text != '\0') {
         *encoded = UnicodeToIndexFast(font->unicode_map, font->unicode_count, (u16)(i16)*text);
@@ -3087,7 +2789,6 @@ void NuQFntAsciiToQCode(VUFNT *font, u16 *encoded, const char *text) {
     *encoded = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006be110
 static i32 NuQFntColumnDiffers8(NUTEXBMP *bitmap, i32 x, i32 y, i32 count, i32 value) {
     i32 width = bitmap->width;
     u8 *texel = bitmap->data + width * y + x;
@@ -3102,7 +2803,6 @@ static i32 NuQFntColumnDiffers8(NUTEXBMP *bitmap, i32 x, i32 y, i32 count, i32 v
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006be150
 static i32 NuQFntColumnOpaque32(NUTEXBMP *bitmap, i32 x, i32 y, i32 count) {
     i32 width = bitmap->width;
     u8 *alpha = bitmap->data + (width * y + x) * 4 + 3;
@@ -3117,7 +2817,6 @@ static i32 NuQFntColumnOpaque32(NUTEXBMP *bitmap, i32 x, i32 y, i32 count) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006be210
 static i32 NuQFntFindGlyphEnd8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y, i32 value) {
     while (1) {
         if (!NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
@@ -3134,7 +2833,6 @@ static i32 NuQFntFindGlyphEnd8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y, i32 
     }
 }
 
-// FUNCTION: LEGOINDY 0x006be1a0
 static i32 NuQFntFindGlyphStart8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y, i32 value) {
     while (1) {
         if (NuQFntColumnDiffers8(bitmap, *x, *y, count, value)) {
@@ -3161,12 +2859,9 @@ static i32 NuQFntFindGlyphStart8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y, i3
 
 // does not compile yet: C3861: 'NuQFntColumnOpaque32': identifier not found
 
-// GLOBAL: LEGOINDY 0x00b1bcfc
 extern i32 g_unk00b1bcfc;
-// GLOBAL: LEGOINDY 0x029d2148
 extern i32 g_unk029d2148;
 
-// FUNCTION: LEGOINDY 0x006be390
 void Unk_006be390(void) {
     g_unk00b1bcfc = 0;
     g_unk029d2148 = 0;
@@ -3174,7 +2869,6 @@ void Unk_006be390(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006be3a0
 i32 NuQFntNextGlyph8(NUTEXBMP *bitmap, i32 count, i32 value, f32 *x, f32 *y, f32 *width) {
     i32 exhausted = 0;
     i32 start;
@@ -3196,7 +2890,6 @@ i32 NuQFntNextGlyph8(NUTEXBMP *bitmap, i32 count, i32 value, f32 *x, f32 *y, f32
     return exhausted;
 }
 
-// FUNCTION: LEGOINDY 0x006be300
 static i32 NuQFntFindGlyphEnd32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {
     while (1) {
         if (!NuQFntColumnOpaque32(bitmap, *x, *y, count)) {
@@ -3213,7 +2906,6 @@ static i32 NuQFntFindGlyphEnd32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006be280
 static i32 NuQFntFindGlyphStart32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {
     while (1) {
         if (NuQFntColumnOpaque32(bitmap, *x, *y, count)) {
@@ -3232,7 +2924,6 @@ static i32 NuQFntFindGlyphStart32(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006be460
 i32 NuQFntNextGlyph32(NUTEXBMP *bitmap, i32 count, f32 *x, f32 *y, f32 *width) {
     i32 exhausted = 0;
     i32 start;
@@ -3278,7 +2969,6 @@ static __forceinline u16 NuQFntMapFind(VUCHARIDX *map, i32 count, u16 unicode) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006be510
 static __declspec(noinline) u16 NuQFntMapLookup(VUCHARIDX *map, i32 count, u16 unicode) {
     for (u16 i = 0; i < count; i++) {
         if (map[i].unicode == unicode) {
@@ -3296,7 +2986,6 @@ u16 Unk_InlineUser_006be510(VUCHARIDX *map, i32 count, u16 unicode) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006be540
 static i32 NuQFntMapAdd(VUCHARIDX *map, i32 slot, u16 unicode, u16 index) {
     if (slot > 808 || slot < 0) {
         PCGraphicsError();
@@ -3325,7 +3014,6 @@ i32 NuTexGetWidth(i32 tex_id);
 i32 NuTexGetHeight(i32 tex_id);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006be570
 static i32 NuQFntAtlasReadPS(VUFNT *font, i32 texture_id, i32 flags, i32 plane, VARIPTR *buffer, VARIPTR end) {
     struct nuqfnt_render_data_s *platform;
     struct numtl_s *material;
@@ -3384,7 +3072,6 @@ static i32 NuQFntAtlasReadPS(VUFNT *font, i32 texture_id, i32 flags, i32 plane, 
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006be6d0
 int NuQFntMapCompare(const void *a, const void *b) {
     u16 left = ((const VUCHARIDX *)a)->unicode;
     u16 right = ((const VUCHARIDX *)b)->unicode;
@@ -3417,7 +3104,6 @@ static inline void NuQFntScanReset(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006be700
 VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline, i32 key_colour, u16 *text, i32 flags, i32 plane, VARIPTR *buffer,
                           VARIPTR end) {
     f32 width;
@@ -3644,7 +3330,6 @@ struct PcEffectTextureInfo {
     u16 height; // 0x6
 };
 
-// FUNCTION: LEGOINDY 0x006bb4c0
 extern "C" void PCGraphicsEffectTextureDimensions(PcEffectTextureInfo *info, u16 shift, i32 *width, i32 *height) {
     *width = (info->width >> shift) & ~1;
     *height = (info->height >> shift) & ~1;

@@ -82,12 +82,10 @@ struct Unk0066b210View : PC_SHADER_MATERIAL_FILTER {
     i32 FUN_0066b240();
 };
 
-// FUNCTION: LEGOINDY 0x0066b210
 i32 Unk0066b210View::FUN_0066b210() {
     return LayerBit(20) && desc->lightmap_tid0 > parameter;
 }
 
-// FUNCTION: LEGOINDY 0x0066b240
 i32 Unk0066b210View::FUN_0066b240() {
     return LayerBit(20) && desc->lightmap_tid0 <= parameter;
 }
@@ -232,7 +230,6 @@ struct Unk693340Filter {
     void Init(nushadermtldesc_s const *desc, numtl_s const *mtl, i32 flags, i32 variant);
 };
 
-// FUNCTION: LEGOINDY 0x0066b670
 void FUN_0066b670(u32 *key, nushadermtldesc_s const *desc, numtl_s const *material, i32 flags, i32 variant, i32 pixel_stage) {
     Unk693340Filter filter;
     filter.Init(desc, material, flags, variant);
@@ -241,7 +238,6 @@ void FUN_0066b670(u32 *key, nushadermtldesc_s const *desc, numtl_s const *materi
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nushaderobjectbase.cpp
-// FUNCTION: LEGOINDY 0x0066b6b0
 i32 PC_SHADER_PARAMETER_LOCAL::IsBound() {
     return register_index >= 0;
 }
@@ -250,7 +246,6 @@ extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 
 
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
 
-// FUNCTION: LEGOINDY 0x0066b6c0
 void PC_SHADER_PARAMETER_LOCAL::SetValues(i32 first_element, i32 count, const f32 *values) {
     if ((metadata & 0xf0000000u) == 0x10000000u) {
         PCDeviceSetVertexShaderConstantsF(register_index + first_element, values, count);
@@ -259,7 +254,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetValues(i32 first_element, i32 count, const f3
     }
 }
 
-// FUNCTION: LEGOINDY 0x0066b700
 void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count, const f32 *values) {
     if ((metadata & 0xf0000000u) == 0x10000000u) {
         PCDeviceSetVertexShaderConstantsF(register_index + first_element, values, count);
@@ -270,7 +264,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetClassValues(i32 first_element, i32 count, con
 
 #include "lb1/nu2api/numath/numtx_api.h"
 
-// FUNCTION: LEGOINDY 0x0066b740
 void PC_SHADER_PARAMETER_LOCAL::SetMatrixValues(i32 first_element, i32 count, const f32 *values) {
     numtx_s transposed[32];
     for (i32 i = 0; i < count; i++) {
@@ -285,7 +278,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetMatrixValues(i32 first_element, i32 count, co
 }
 
 // from saga-pc nu2api/nushaderobjectbase.cpp
-// FUNCTION: LEGOINDY 0x0066b800
 void PC_SHADER_PARAMETER_LOCAL::SetTransposedMatrixValues(i32 first_element, i32 count, const f32 *values) {
     i32 vector_count = (i8)register_count - first_element * 4;
     if (count * 4 < vector_count) {
@@ -301,12 +293,10 @@ class NuShaderObject;
 
 void NuShaderObjectDestroy(NuShaderObject *shader);
 
-// FUNCTION: LEGOINDY 0x0066b890
 void FUN_0066b890(void *shader) {
     NuShaderObjectDestroy((NuShaderObject *)shader);
 }
 
-// FUNCTION: LEGOINDY 0x0066b8a0
 extern "C" PC_SHADER_PARAMETER_LOCAL *PCShaderAllocateParameter(PC_SHADER_PARAMETER_LOCAL *base, i32 index) {
     return (PC_SHADER_PARAMETER_LOCAL *)((u8 *)base + index * 0xc + 0x1c);
 }

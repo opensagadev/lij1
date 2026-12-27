@@ -14,7 +14,6 @@ extern "C" f32 NuFsqrt(f32 f);
 extern u16 PostShadowCubeFaceIndices[6][4];
 extern u16 cubeEdgeIndices[12][2];
 extern i32 cubeEdgeTopologies[12][2];
-// GLOBAL: LEGOINDY 0x00978b48
 extern f32 PostShadowPlaneExtrusion;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -129,7 +128,6 @@ struct Unk_006db980_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006db980
 i32 Unk_006db980_s::Get() {
     return value;
 }
@@ -140,7 +138,6 @@ struct Unk_006db990_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006db990
 i32 Unk_006db990_s::Get() {
     return value;
 }
@@ -151,7 +148,6 @@ struct Unk_006db9a0_s {
     u8 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006db9a0
 u8 Unk_006db9a0_s::Get() {
     return value;
 }
@@ -161,7 +157,6 @@ struct Unk_006db9b0_s {
     u8 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006db9b0
 u8 Unk_006db9b0_s::Get() {
     return value;
 }
@@ -172,20 +167,16 @@ struct Unk_006dba10_s {
     void Set(u8 v);
 };
 
-// FUNCTION: LEGOINDY 0x006dba10
 void Unk_006dba10_s::Set(u8 v) {
     value = v;
 }
 
-// FUNCTION: LEGOINDY 0x006dba20
 void Unk_006dba20(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006dba30
 Zero5_006dba30::Zero5_006dba30() : a(0), b(0), c(0), d(0), e(0) {
 }
 
-// FUNCTION: LEGOINDY 0x006dba50
 void Unk_006dba50(void) {
 }
 
@@ -240,7 +231,6 @@ static inline void OccluderVertexSet(NUVEC4 *v, f32 x, f32 y, f32 z, f32 w) {
     v->w = w;
 }
 
-// FUNCTION: LEGOINDY 0x006dba60
 void OccluderSet::Clear() {
     count = 0;
     valid_count = 0;
@@ -248,7 +238,6 @@ void OccluderSet::Clear() {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006dba70
 void OccluderSet::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *c, const NUVEC *d) {
     if (count < capacity) {
         queries_prepared = false;
@@ -260,23 +249,18 @@ void OccluderSet::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *c, co
     }
 }
 
-// GLOBAL: LEGOINDY 0x00978908
 extern f32 g_unk00978908;
 
-// FUNCTION: LEGOINDY 0x006dc7a0
 void Unk_006dc7a0(f32 value) {
     g_unk00978908 = value;
 }
 
-// GLOBAL: LEGOINDY 0x0097890c
 extern f32 g_unk0097890c;
 
-// FUNCTION: LEGOINDY 0x006dc7b0
 void Unk_006dc7b0(f32 value) {
     g_unk0097890c = value;
 }
 
-// FUNCTION: LEGOINDY 0x006dc7c0
 extern "C" void NuOcclusionManagerEndFrame() {
 }
 
@@ -300,26 +284,20 @@ struct PcShadowLight006dcbe0 {
     void SetParameterf(i32 parameter, f32 value);
 };
 
-// GLOBAL: LEGOINDY 0x029f4128
 extern u8 g_unk029f4128[];
 
-// FUNCTION: LEGOINDY 0x006dc7d0
 u8 *Unk_006dc7d0(void) {
     return g_unk029f4128;
 }
 
-// GLOBAL: LEGOINDY 0x029f2300
 extern i32 g_unk029f2300;
-// GLOBAL: LEGOINDY 0x029f3978
 extern u32 *g_unk029f3978;
 
-// FUNCTION: LEGOINDY 0x006dc7e0
 u32 *Unk_006dc7e0(void) {
     *g_unk029f3978 = (*g_unk029f3978 + 15) & ~15u;
     return g_unk029f3978;
 }
 
-// FUNCTION: LEGOINDY 0x006dc800
 i32 Unk_006dc800(void) {
     return g_unk029f2300;
 }
@@ -334,7 +312,6 @@ struct DlItem {
     void *next;   // 0x4
 };
 
-// FUNCTION: LEGOINDY 0x006dc810
 static __declspec(noinline) void Nu3dIncludesItemSetNext(DlItem *item, void *next) {
     item->next = next;
 }
@@ -344,7 +321,6 @@ void Unk_InlineUser_006dc810(DlItem *item, void *next) {
     Nu3dIncludesItemSetNext(item, next);
 }
 
-// FUNCTION: LEGOINDY 0x006dc820
 static __declspec(noinline) void *Unk_006dc820(DlItem *item) {
     return item->next;
 }
@@ -354,7 +330,6 @@ void *Unk_InlineUser_006dc820(DlItem *item) {
     return Unk_006dc820(item);
 }
 
-// FUNCTION: LEGOINDY 0x006dc830
 static __declspec(noinline) void Unk_006dc830(DlItem *item) {
     item->id = 3;
 }
@@ -364,7 +339,6 @@ void Unk_InlineUser_006dc830(DlItem *item) {
     Unk_006dc830(item);
 }
 
-// FUNCTION: LEGOINDY 0x006dc840
 static __declspec(noinline) void Unk_006dc840(DlItem *item) {
     item->id = 0;
 }
@@ -374,7 +348,6 @@ void Unk_InlineUser_006dc840(DlItem *item) {
     Unk_006dc840(item);
 }
 
-// FUNCTION: LEGOINDY 0x006dc850
 static __declspec(noinline) void Unk_006dc850(DlItem *item) {
     item->id = 1;
 }
@@ -384,7 +357,6 @@ void Unk_InlineUser_006dc850(DlItem *item) {
     Unk_006dc850(item);
 }
 
-// FUNCTION: LEGOINDY 0x006dc860
 static __declspec(noinline) void Unk_006dc860(DlItem *item) {
     item->id = 4;
 }
@@ -394,7 +366,6 @@ void Unk_InlineUser_006dc860(DlItem *item) {
     Unk_006dc860(item);
 }
 
-// FUNCTION: LEGOINDY 0x006dc870
 static __declspec(noinline) void Unk_006dc870(DlItem *item, u8 mode) {
     switch (mode) {
         case 3:
@@ -422,7 +393,6 @@ struct DlCursor_006dc8b0 {
     char *current; // 0x24
 };
 
-// FUNCTION: LEGOINDY 0x006dc8b0
 static __declspec(noinline) DlItem *Unk_006dc8b0(DlCursor_006dc8b0 *list, u8 type, void *next) {
     ((DlItem *)list->current)->type = type;
     ((DlItem *)list->current)->id = 3;
@@ -436,7 +406,6 @@ DlItem *Unk_InlineUser_006dc8b0(DlCursor_006dc8b0 *list, u8 type, void *next) {
     return Unk_006dc8b0(list, type, next);
 }
 
-// FUNCTION: LEGOINDY 0x006dc8e0
 static __declspec(noinline) void Unk_006dc8e0(DlItem *item, u8 type, u8 mode, void *next) {
     item->type = type;
     item->next = next;
@@ -463,7 +432,6 @@ void Unk_InlineUser_006dc8e0(DlItem *item, u8 type, u8 mode, void *next) {
 
 __declspec(noinline) static void Nu3dIncludesAddMaterialState(DlItem *item, void *material);
 
-// FUNCTION: LEGOINDY 0x006dc930
 static __declspec(noinline) void Unk_006dc930(DlItem *item) {
     item->type = 0x87;
     item->next = 0;
@@ -475,7 +443,6 @@ void Unk_InlineUser_006dc930(DlItem *item) {
     Unk_006dc930(item);
 }
 
-// FUNCTION: LEGOINDY 0x006dc940
 static __declspec(noinline) void Unk_006dc940(DlItem *item) {
     item->type = 0x87;
     item->next = 0;
@@ -487,7 +454,6 @@ void Unk_InlineUser_006dc940(DlItem *item) {
     Unk_006dc940(item);
 }
 
-// FUNCTION: LEGOINDY 0x006dc950
 static void Nu3dIncludesAddMaterialState(DlItem *item, void *material) {
     item->type = 0x80;
     item->next = material;
@@ -499,7 +465,6 @@ void Unk_InlineUser_006dc950(DlItem *item, void *material) {
     Nu3dIncludesAddMaterialState(item, material);
 }
 
-// FUNCTION: LEGOINDY 0x006dc960
 static __declspec(noinline) void Unk_006dc960(DlItem *item) {
     item->type = 0x87;
     item->next = 0;
@@ -511,7 +476,6 @@ void Unk_InlineUser_006dc960(DlItem *item) {
     Unk_006dc960(item);
 }
 
-// FUNCTION: LEGOINDY 0x006dc970
 static __declspec(noinline) void Unk_006dc970(DlItem *item) {
     item->type = 0x87;
     item->next = 0;
@@ -523,7 +487,6 @@ void Unk_InlineUser_006dc970(DlItem *item) {
     Unk_006dc970(item);
 }
 
-// FUNCTION: LEGOINDY 0x006dc980
 void Unk_006dc980(void) {
 }
 
@@ -534,7 +497,6 @@ static inline f32 PlnDot(const NUVEC *left, const NUVEC *right) {
     return left->x * right->x + left->y * right->y + left->z * right->z;
 }
 
-// FUNCTION: LEGOINDY 0x006dc990
 f32 Unk_006dc990(NUPLANE *plane, NUVEC *point) {
     f32 distance = PlnDot(point, (const NUVEC *)plane) + plane->d;
     return distance;
@@ -545,12 +507,10 @@ struct Unk_006dcb30_s {
     u8 value; // 0x4
 };
 
-// FUNCTION: LEGOINDY 0x006dcb30
 i32 Unk_006dcb30(Unk_006dcb30_s *p) {
     return p->value;
 }
 
-// FUNCTION: LEGOINDY 0x006dcb40
 void Unk_006dcb40(Unk_006dcb30_s *p, i32 value) {
     p->value = value == 1;
 }
@@ -560,12 +520,10 @@ typedef struct Unk_006dcb50_s {
     i32 value; // 0x1260
 } Unk_006dcb50_t;
 
-// FUNCTION: LEGOINDY 0x006dcb50
 i32 Unk_006dcb50(Unk_006dcb50_t *p) {
     return p->value;
 }
 
-// FUNCTION: LEGOINDY 0x006dcb60
 void Unk_006dcb60(void) {
 }
 
@@ -573,7 +531,6 @@ struct Light612b70 {
     void SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up);
 };
 
-// FUNCTION: LEGOINDY 0x006dcb70
 void Unk_006dcb70(Light612b70 *light, NUVEC *eye, NUVEC *target, NUVEC *up) {
     light->SetLookAt(eye, target, up);
 }
@@ -594,7 +551,6 @@ struct Unk_006dcb90_owner {
     Unk_006dcb90_entry entries[1]; // 0x404
 };
 
-// FUNCTION: LEGOINDY 0x006dcb90
 i32 FUN_006dcb90(Unk_006dcb90_owner *owner, i32 index, Unk_006dcb90_s *p) {
     if (p->flags > 0) {
         return owner->entries[index].value_408;
@@ -602,12 +558,10 @@ i32 FUN_006dcb90(Unk_006dcb90_owner *owner, i32 index, Unk_006dcb90_s *p) {
     return owner->entries[index].value_404;
 }
 
-// FUNCTION: LEGOINDY 0x006dcbd0
 u8 *Unk_006dcbd0(u8 *p) {
     return p + 0xe0;
 }
 
-// FUNCTION: LEGOINDY 0x006dcbe0
 extern "C" void NuDynamicLightSetParameterf(PcShadowLight006dcbe0 *light, i32 parameter, f32 value) {
     light->SetParameterf(parameter, value);
 }
@@ -616,12 +570,10 @@ struct NuPostFilterParams_fee10 {
     f32 Get(i32 which);
 };
 
-// FUNCTION: LEGOINDY 0x006dcc00
 f32 Unk_006dcc00(NuPostFilterParams_fee10 *p, i32 which) {
     return p->Get(which);
 }
 
-// FUNCTION: LEGOINDY 0x006dcc10
 void Unk_006dcc10(i32 *out, i32 which, i32 value) {
     switch (which) {
         case 4:
@@ -632,7 +584,6 @@ void Unk_006dcc10(i32 *out, i32 which, i32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006dcc30
 i32 Unk_006dcc30(i32 *p, i32 which) {
     switch (which) {
         case 4:
@@ -648,12 +599,10 @@ typedef struct Unk_006dcc80_s {
     i32 value; // 0x12e0
 } Unk_006dcc80_t;
 
-// FUNCTION: LEGOINDY 0x006dcc80
 i32 Unk_006dcc80(Unk_006dcc80_t *p) {
     return p->value;
 }
 
-// FUNCTION: LEGOINDY 0x006dcc90
 void Unk_006dcc90(Unk_006dcc80_t *p, i32 value) {
     p->value = value;
 }
@@ -669,18 +618,15 @@ struct Unk_006dccc0_s {
 Unk006dcca0::~Unk006dcca0() {
 }
 
-// SYNTHETIC: LEGOINDY 0x006dcca0 Unk006dcca0::`scalar deleting dtor'
 // The explicit destructor call leaves the deleting destructor behind.
 void Unk_InlineUser_006dcca0(Unk006dcca0 *p) {
     p->~Unk006dcca0();
 }
 
-// FUNCTION: LEGOINDY 0x006dccc0
 Unk_006dccc0_s *Unk_006dccc0_s::Get() {
     return this;
 }
 
-// FUNCTION: LEGOINDY 0x006dccd0
 void Cam006dccd0::Init() {
     f30 = 1.0f;
     f0 = 0;
@@ -733,12 +679,9 @@ struct DynLight : Cam006dccd0 {
     char padx[0x12f0 - sizeof(Cam006dccd0)];
 };
 
-// GLOBAL: LEGOINDY 0x029e0a50
 extern unsigned char g_dynamicLightUsed[20];
-// GLOBAL: LEGOINDY 0x029f8b40
 extern DynLight g_dynamicLights[];
 
-// FUNCTION: LEGOINDY 0x006dcd60
 DynLight *Unk_006dcd60(i32 index) {
     if (g_dynamicLightUsed[index]) {
         return &g_dynamicLights[index];
@@ -746,12 +689,10 @@ DynLight *Unk_006dcd60(i32 index) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006dcd80
 i32 Unk_006dcd80(void) {
     return 20;
 }
 
-// FUNCTION: LEGOINDY 0x006dcd90
 bool PCFrustumClipSet::TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 group_index) {
     PcFrustumGroup6dcd90 *group = &first_group + group_index;
     NUVEC4 corners[8];
@@ -796,7 +737,6 @@ bool PCFrustumClipSet::TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 g
     return true;
 }
 
-// FUNCTION: LEGOINDY 0x006dd020
 i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *plane) {
     i32 count = 0;
     NUVEC4 *dst;
@@ -869,9 +809,7 @@ i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *plane) {
     return count;
 }
 
-// GLOBAL: LEGOINDY 0x00978920
 extern NUVEC4 PostShadowSymmetricCorners[8];
-// GLOBAL: LEGOINDY 0x009789a0
 extern NUVEC4 PostShadowPositiveCorners[8];
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -882,7 +820,6 @@ static inline void PostShadowDivide(NUVEC4 &v, f32 d) {
     v.z *= inverse;
 }
 
-// FUNCTION: LEGOINDY 0x006dd540
 void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near, NUVEC4 *left, NUVEC4 *right, NUVEC4 *bottom, NUVEC4 *top,
                                      NUVEC4 *near_plane, NUVEC4 *far_plane) {
     const NUVEC4 *source = zero_near ? PostShadowPositiveCorners : PostShadowSymmetricCorners;
@@ -946,7 +883,6 @@ void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near, NUVEC4
     near_plane->w = -dot;
 }
 
-// FUNCTION: LEGOINDY 0x006dd920
 static void PostShadowMakePlanePrivate(const NUVEC4 *origin, const NUVEC4 *point_a, const NUVEC4 *point_b, NUVEC4 *plane) {
     __declspec(align(16)) NUVEC a = {point_a->x - origin->x, point_a->y - origin->y, point_a->z - origin->z};
     __declspec(align(16)) NUVEC b = {point_b->x - origin->x, point_b->y - origin->y, point_b->z - origin->z};
@@ -990,7 +926,6 @@ static inline NUVEC4 operator*(f32 scale, const NUVEC4 &v) {
 }
 
 // The parentheses around the fov product order the operands of a later one.
-// FUNCTION: LEGOINDY 0x006dd9b0
 void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *corners, NUVEC4 *plane) {
     f32 half_fov = (camera->fov * 0.5f);
     i32 angle = (i32)(half_fov * 10430.3779296875);
@@ -1022,7 +957,6 @@ static inline f32 NuGeometryVecDot(const NUVEC *a, const NUVEC *b) {
     return a->y * b->y + a->x * b->x + a->z * b->z;
 }
 
-// FUNCTION: LEGOINDY 0x006ddbe0
 static void PostShadowMakePlaneFromNormal(const NUVEC4 *origin, const NUVEC *normal, NUVEC4 *plane) {
     OccluderVertexSet(plane, normal->x, normal->y, normal->z, 0.0f);
     NuVecNorm((NUVEC *)plane, (NUVEC *)plane);
@@ -1030,7 +964,6 @@ static void PostShadowMakePlaneFromNormal(const NUVEC4 *origin, const NUVEC *nor
     plane->w = -NuGeometryVecDot((const NUVEC *)origin, (const NUVEC *)plane);
 }
 
-// FUNCTION: LEGOINDY 0x006ddc40
 i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners, NUVEC4 *planes) {
     f32 extrusion = -PostShadowPlaneExtrusion;
     u8 positive[6];
@@ -1111,7 +1044,6 @@ static inline void SscSub(nuvec_s &o, const nuvec_s &a, const nuvec_s &b) {
     o.z = a.z - b.z;
 }
 
-// FUNCTION: LEGOINDY 0x006dded0
 void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *corners, NUVEC4 *center, NUVEC4 *endpoint, f32 *radius) {
     center->x = corners[0].x;
     center->y = corners[0].y;
@@ -1138,7 +1070,6 @@ void PostShadowComputeCapsule(const NUVEC4 *direction, const NUVEC4 *corners, NU
     OccluderVertexSet(endpoint, delta.x, delta.y, delta.z, delta.w);
 }
 
-// FUNCTION: LEGOINDY 0x006de1a0
 static i32 ShadowSegmentClip(const nuvec_s *start, const nuvec_s *end, const nuvec_s *point, f32 radius0, f32 radius1) {
     __declspec(align(16)) nuvec_s segment;
     nuvec_s delta;
@@ -1177,7 +1108,6 @@ class Unk006de350Light {
     i32 TestSphere(const nuvec_s *center, f32 radius, i32 set);
 };
 
-// FUNCTION: LEGOINDY 0x006de350
 i32 Unk006de350Light::TestSphere(const nuvec_s *center, f32 radius, i32 set) {
     return ShadowSegmentClip(&sets[set].endpoint0, &sets[set].endpoint1, center, sets[set].shadow_radius, radius);
 }
@@ -1196,26 +1126,22 @@ struct Unk6de460 {
     Unk6de460Light lights[8];
 };
 
-// FUNCTION: LEGOINDY 0x006de390
 i32 Unk_006de390(i32 size, i32 *offset, i32 unused, i32 align) {
     i32 start = (*offset + align - 1) & ~(align - 1);
     *offset = start + size;
     return start;
 }
 
-// FUNCTION: LEGOINDY 0x006de3b0
 i32 Unk_006de3b0(i32 size, i32 *offset, i32 unused, i32 align) {
     i32 start = (*offset + align - 1) & ~(align - 1);
     *offset = start + size;
     return start;
 }
 
-// FUNCTION: LEGOINDY 0x006de3d0
 i32 Unk_006de3d0(i32 a) {
     return a;
 }
 
-// FUNCTION: LEGOINDY 0x006de3e0
 void FUN_006de3e0(f32 *m, f32 m00, f32 m01, f32 m02, f32 m03, f32 m10, f32 m11, f32 m12, f32 m13, f32 m20, f32 m21, f32 m22, f32 m23,
                   f32 m30, f32 m31, f32 m32, f32 m33) {
     m[0] = m00;
@@ -1236,7 +1162,6 @@ void FUN_006de3e0(f32 *m, f32 m00, f32 m01, f32 m02, f32 m03, f32 m10, f32 m11, 
     m[15] = m33;
 }
 
-// FUNCTION: LEGOINDY 0x006de460
 void FUN_006de460(char *p) {
     PCDeviceSetPixelShaderConstantsF(0x85, (f32 *)(p + 0x12c), 1);
     PCDeviceSetPixelShaderConstantsF(0x86, (f32 *)(p + 0x13c), 1);
@@ -1261,9 +1186,7 @@ struct Unk006d5db0Shaders {
 extern "C" void PCDeviceSetVertexShader(IDirect3DVertexShader9 *shader);
 
 extern "C" void PCDeviceSetPixelShader(IDirect3DPixelShader9 *shader);
-// GLOBAL: LEGOINDY 0x029ddcc8
 extern IDirect3DVertexShader9 *g_nutex_029ddcc8;
-// GLOBAL: LEGOINDY 0x029ddccc
 extern IDirect3DPixelShader9 *g_nutex_029ddccc;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -1300,18 +1223,12 @@ void FUN_006c0e20(char flag);
 void FUN_006befd0(char flag);
 
 void FUN_006beff0(f32 *p, f32 x, f32 y, f32 z, f32 w, i32 b);
-// GLOBAL: LEGOINDY 0x00922a14
 extern char g_unk00922a14;
-// GLOBAL: LEGOINDY 0x009d1f3c
 extern i32 g_unk009d1f3c;
 extern i32 g_unk00b09748[][2];
-// GLOBAL: LEGOINDY 0x029ddcfc
 extern PCEffectTexView *g_unk029ddcfc;
-// GLOBAL: LEGOINDY 0x029f3aac
 extern Unk006d5db0Shaders *g_unk029f3aac;
-// GLOBAL: LEGOINDY 0x029f3aec
 extern Unk006d5db0Shaders *g_unk029f3aec;
-// GLOBAL: LEGOINDY 0x029f3af0
 extern Unk006d5db0Shaders *g_unk029f3af0;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -1337,7 +1254,6 @@ struct Unk6de510Light {
     f32 fb4;
 };
 
-// FUNCTION: LEGOINDY 0x006de510
 void FUN_006de510(Unk6de510Light *light, PCEffectTexView *tex6, PCEffectTexView *tex2, PCEffectTexView *tex0) {
     numtx_s m;
     if (light->type == 1) {
@@ -1510,17 +1426,11 @@ class CD3DCore {
     void FUN_00523ee0(char a, char b, i32 mode);
 };
 
-// GLOBAL: LEGOINDY 0x009cbcd0
 extern CD3DCore g_unk009cbcd0;
-// GLOBAL: LEGOINDY 0x009737c8
 extern i32 g_unk009737c8;
-// GLOBAL: LEGOINDY 0x00920814
 extern i32 g_unk00920814;
-// GLOBAL: LEGOINDY 0x009cbd68
 extern u32 g_unk009cbd68;
-// GLOBAL: LEGOINDY 0x009cc4c4
 extern i32 g_unk009cc4c4;
-// GLOBAL: LEGOINDY 0x00b07fc0
 extern Unk6df570Mtx g_unkb07fc0;
 
 struct Unk7150Shaders {
@@ -1561,7 +1471,6 @@ static void Unk7150BindShaders(Unk7150Shaders *s) {
 
 // Draws the stacked shadow/light slices; the original takes the context and a
 // level (stack args).
-// FUNCTION: LEGOINDY 0x006de920
 void FUN_006de920(Unk7150Ctl *p, i32 level) {
     i32 count = (i32)((p->f44 - p->f40) / 0.10000000149011612);
     i32 n = count < g_unk009737c8 ? count : g_unk009737c8;
@@ -1741,7 +1650,6 @@ void FUN_006de920(Unk7150Ctl *p, i32 level) {
     PCDeviceSetRenderState(0x34, 0);
 }
 
-// FUNCTION: LEGOINDY 0x006df010
 static void FUN_006df010(Unk707840Dest *dest, Unk6df010Light *light, i32 face) {
     Unk6df570Mtx inv;
     Unk6df570Mtx tmp;
@@ -1842,7 +1750,6 @@ struct VuVec00707bc0 {
     }
 };
 
-// FUNCTION: LEGOINDY 0x006df2f0
 static __declspec(noinline) NUMTX *Unk_006df2f0(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
     NuMtxMulH(dst, a, b);
     return dst;
@@ -1853,7 +1760,6 @@ NUMTX *Unk_InlineUser_006df2f0(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
     return Unk_006df2f0(dst, a, b);
 }
 
-// FUNCTION: LEGOINDY 0x006df300
 static __declspec(noinline) NUVEC *Unk_006df300(NUVEC *out, NUVEC *v, NUMTX *m) {
     NuVecMtxTransformH(out, v, m);
     return out;
@@ -1864,7 +1770,6 @@ NUVEC *Unk_InlineUser_006df300(NUVEC *out, NUVEC *v, NUMTX *m) {
     return Unk_006df300(out, v, m);
 }
 
-// FUNCTION: LEGOINDY 0x006df310
 static __declspec(noinline) Unk6df570Mtx *Unk_006df310(Unk6df570Mtx *mi, Unk6df570Mtx *m0) {
     NuMtxInvH((numtx_s *)mi, (const numtx_s *)m0);
     return mi;
@@ -1875,7 +1780,6 @@ Unk6df570Mtx *Unk_InlineUser_006df310(Unk6df570Mtx *mi, Unk6df570Mtx *m0) {
     return Unk_006df310(mi, m0);
 }
 
-// FUNCTION: LEGOINDY 0x006df320
 static __declspec(noinline) Unk6df570Mtx *Unk_006df320(Unk6df570Mtx *m, Unk6df570Mtx *m0) {
     NuMtxInv((numtx_s *)m, (numtx_s *)m0);
     return m;
@@ -1886,11 +1790,9 @@ Unk6df570Mtx *Unk_InlineUser_006df320(Unk6df570Mtx *m, Unk6df570Mtx *m0) {
     return Unk_006df320(m, m0);
 }
 
-// FUNCTION: LEGOINDY 0x006df330
 void Unk_006df330(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006df340
 static __declspec(noinline) NUVEC *Unk_006df340(NUVEC *out, NUVEC *v) {
     NuVecNeg(out, v);
     return out;
@@ -1901,7 +1803,6 @@ NUVEC *Unk_InlineUser_006df340(NUVEC *out, NUVEC *v) {
     return Unk_006df340(out, v);
 }
 
-// FUNCTION: LEGOINDY 0x006df350
 static __declspec(noinline) NUVEC *Unk_006df350(NUVEC *out, NUVEC *v) {
     NuVecNorm(out, v);
     return out;
@@ -1912,7 +1813,6 @@ NUVEC *Unk_InlineUser_006df350(NUVEC *out, NUVEC *v) {
     return Unk_006df350(out, v);
 }
 
-// FUNCTION: LEGOINDY 0x006df360
 static __declspec(noinline) NUVEC *Unk_006df360(NUVEC *out, const NUVEC *l, const NUVEC *r) {
     NuVecCross(out, l, r);
     return out;
@@ -1923,7 +1823,6 @@ NUVEC *Unk_InlineUser_006df360(NUVEC *out, const NUVEC *l, const NUVEC *r) {
     return Unk_006df360(out, l, r);
 }
 
-// FUNCTION: LEGOINDY 0x006df370
 static __declspec(noinline) float Unk_006df370(nuvec_s *a, nuvec_s *b) {
     return NuVecDot(a, b);
 }
@@ -1933,7 +1832,6 @@ float Unk_InlineUser_006df370(nuvec_s *a, nuvec_s *b) {
     return Unk_006df370(a, b);
 }
 
-// FUNCTION: LEGOINDY 0x006df380
 static __declspec(noinline) NUVEC *Unk_006df380(NUVEC *out, NUVEC *a, NUVEC *b) {
     NuVecAdd(out, a, b);
     return out;
@@ -1944,12 +1842,10 @@ NUVEC *Unk_InlineUser_006df380(NUVEC *out, NUVEC *a, NUVEC *b) {
     return Unk_006df380(out, a, b);
 }
 
-// FUNCTION: LEGOINDY 0x006df390
 static VuVec00707bc0 FUN_006df390(const VuVec00707bc0 &a, const VuVec00707bc0 &b) {
     return VuVec00707bc0(a.x < b.x ? a.x : b.x, a.y < b.y ? a.y : b.y, a.z < b.z ? a.z : b.z, 1.0f);
 }
 
-// FUNCTION: LEGOINDY 0x006df400
 static VuVec00707bc0 FUN_006df400(const VuVec00707bc0 &a, const VuVec00707bc0 &b) {
     return VuVec00707bc0(a.x > b.x ? a.x : b.x, a.y > b.y ? a.y : b.y, a.z > b.z ? a.z : b.z, 1.0f);
 }
@@ -1964,11 +1860,9 @@ void Unk_InlineUser_006df390(VuVec00707bc0 *out, const VuVec00707bc0 *a, const V
     out[3] = FUN_006df400(a[1], b[1]);
 }
 
-// FUNCTION: LEGOINDY 0x006df470
 void Unk_006df470(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006df480
 static void BuildLookMtx_006df480(Unk6df570Mtx *m, NUVEC *a, NUVEC *b, Unk6df570Mtx *out) {
     Unk6df570Mtx inv;
     NuMtxSetIdentity((numtx_s *)m);
@@ -1999,7 +1893,6 @@ static void BuildLookMtx_006df480(Unk6df570Mtx *m, NUVEC *a, NUVEC *b, Unk6df570
     *out = inv;
 }
 
-// FUNCTION: LEGOINDY 0x006df570
 static void FUN_006df570(Unk6df570Mtx *in, char *out) {
     Unk6df570Mtx m;
     Unk6df570Mtx a;
@@ -2027,7 +1920,6 @@ static void FUN_006df570(Unk6df570Mtx *in, char *out) {
     *(Unk6df570Mtx *)(out + 0x10) = c;
 }
 
-// FUNCTION: LEGOINDY 0x006df630
 static void FUN_006df630(Unk6df570Mtx *in, char *out) {
     Unk6df570Mtx m;
     Unk6df570Mtx a;
@@ -2062,10 +1954,8 @@ void Unk_006df570_Caller(Unk6df570Mtx *in, char *out) {
     FUN_006df630(in, out);
 }
 
-// GLOBAL: LEGOINDY 0x00869850
 extern NUMTX g_unklb1x00897df0;
 
-// FUNCTION: LEGOINDY 0x006df6f0
 static void FUN_006df6f0(char *light, char *out) {
     NUMTX inv;
     NUMTX copy1;
@@ -2085,7 +1975,6 @@ void Unk_006df6f0_Caller(char *light, char *out) {
     FUN_006df6f0(light, out);
 }
 
-// FUNCTION: LEGOINDY 0x006df780
 static void PostShadowProjectBounds(const NUVEC4 *vertices, i32 count, NUVEC *offset, f32 scale, f32 *xmin_out, f32 *xmax_out,
                                     f32 *ymin_out, f32 *ymax_out) {
     f32 xmin = 3.402823466e38f;
@@ -2125,7 +2014,6 @@ struct Unk_006df880_s {
     i32 count; // 0x8
 };
 
-// FUNCTION: LEGOINDY 0x006df880
 static bool FUN_006df880(Unk_006df880_s *p) {
     if (p->count > 0) {
         return false;
@@ -2176,7 +2064,6 @@ struct Unk_006db8f0_params {
     f32 *stiffness; // 0x4
 };
 
-// FUNCTION: LEGOINDY 0x006db8f0
 Unk_006db8f0_buf *FUN_006db8f0(Unk_006db8f0_src *src, VARIPTR *buf) {
     if (!src) {
         return 0;
@@ -2235,28 +2122,24 @@ struct OcclusionManager { // size 0x170
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006db9c0
 bool OcclusionManager::IsActive() {
     return initialized && enabled;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006db9e0
 void OcclusionManager::SetOccluderDotThreshold(f32 threshold) {
     occluder_dot_threshold = threshold;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006db9f0
 void OcclusionManager::SetOccluderScreenThreshold(f32 threshold) {
     occluder_screen_threshold = threshold;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006dba00
 OccluderSet *OcclusionManager::GetCurrentSet() {
     return current_set;
 }
@@ -2270,7 +2153,6 @@ static inline void OccluderCross(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
     NuVecCross(dst, (const NUVEC *)&a, (const NUVEC *)&b);
 }
 
-// FUNCTION: LEGOINDY 0x006dbb60
 i32 OccluderSet::SortByDepth(const void *left, const void *right) {
     i32 a = *static_cast<const i32 *>(left);
     i32 b = *static_cast<const i32 *>(right);
@@ -2304,7 +2186,6 @@ inline void NUVEC4::Cross(const NUVEC4 &a, const NUVEC4 &b) {
     OccluderCross(&xyz, a, b);
 }
 
-// FUNCTION: LEGOINDY 0x006dbbb0
 bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
     if (!queries_prepared || valid_count == 0) {
         return false;
@@ -2362,7 +2243,6 @@ bool OccluderSet::IsOccludedSphere(const NUVEC *center, f32 radius) {
     return false;
 }
 
-// FUNCTION: LEGOINDY 0x006dbea0
 bool OccluderSet::IsOccludedOBB(const NUVEC *minimum, const NUVEC *maximum, const NUMTX *matrix) {
     f32 min_x = 1000000.0f;
     f32 min_y = 1000000.0f;
@@ -2469,21 +2349,13 @@ struct Unk029dde20V {
 };
 
 extern u8 g_unk029ddd03;
-// GLOBAL: LEGOINDY 0x029dde20
 extern struct Unk029dde20V **g_unk029dde20;
-// GLOBAL: LEGOINDY 0x029dde24
 extern i32 g_unk029dde24;
-// GLOBAL: LEGOINDY 0x029dde2c
 extern i32 g_unk029dde2c;
-// GLOBAL: LEGOINDY 0x00b0b9f8
 extern i32 g_unk00b0b9f8[];
-// GLOBAL: LEGOINDY 0x029f3abc
 extern struct numtl_s *g_unk029f3abc;
-// GLOBAL: LEGOINDY 0x029f3ac0
 extern struct numtl_s *g_unk029f3ac0;
-// GLOBAL: LEGOINDY 0x029f3ac4
 extern struct numtl_s *g_unk029f3ac4;
-// GLOBAL: LEGOINDY 0x029f3ac8
 extern struct numtl_s *g_unk029f3ac8;
 
 void FUN_006c5bf0(i32 cs);
@@ -2518,7 +2390,6 @@ static void NuPrim3DAddXYZInline(f32 x, f32 y, f32 z) {
     g_unk029dde24++;
 }
 
-// FUNCTION: LEGOINDY 0x006dc390
 void OccluderSet::RenderOccluders(bool depth_only) const {
     struct numtl_s *material;
     if (depth_only) {
@@ -2578,31 +2449,25 @@ void OccluderSet::RenderOccluders(bool depth_only) const {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006dc740
 void OccluderSet::ResetQueries() {
     queries_prepared = false;
 }
 
-// GLOBAL: LEGOINDY 0x009787b0
 extern OcclusionManager g_OcclusionManager;
 
-// FUNCTION: LEGOINDY 0x006dc750
 extern "C" i32 NuOcclusionManagerIsInitialized(void) {
     return g_OcclusionManager.initialized != 0;
 }
 
-// FUNCTION: LEGOINDY 0x006dc760
 extern "C" i32 NuOcclusionManagerIsEnabled(void) {
     // The int ternary narrowed to bool gives `mov eax, 1` / `test al, al`.
     return (bool)(g_OcclusionManager.initialized && g_OcclusionManager.enabled ? 1 : 0) != 0;
 }
 
-// FUNCTION: LEGOINDY 0x006dc790
 extern "C" void NuOcclusionManagerSetEnabled(i32 value) {
     g_OcclusionManager.enabled = value != 0;
 }
 
-// FUNCTION: LEGOINDY 0x006dc9c0
 static NUVEC4 *NuVec4Min(NUVEC4 *out, const NUVEC4 *a, const NUVEC4 *b) {
     struct {
         f32 x, y, z, w;
@@ -2619,7 +2484,6 @@ static NUVEC4 *NuVec4Min(NUVEC4 *out, const NUVEC4 *a, const NUVEC4 *b) {
     return out;
 }
 
-// FUNCTION: LEGOINDY 0x006dca50
 static NUVEC4 *NuVec4Max(NUVEC4 *out, const NUVEC4 *a, const NUVEC4 *b) {
     struct {
         f32 x, y, z, w;
@@ -2642,7 +2506,6 @@ struct PcShadowLight006dcae0 {
     NUMTX projection; // 0x120
 };
 
-// FUNCTION: LEGOINDY 0x006dcae0
 extern "C" void NuDynamicLightSetDirectional(PcShadowLight006dcae0 *light, f32 left, f32 right, f32 bottom, f32 top, f32 near_plane,
                                              f32 far_plane) {
     light->parameter_4 = 0;
@@ -2724,13 +2587,9 @@ static __declspec(noinline) NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 pla
     NuMtlCreatePS(m, is_3d);
     return m;
 }
-// GLOBAL: LEGOINDY 0x029f3abc
 extern struct numtl_s *g_unk029f3abc;
-// GLOBAL: LEGOINDY 0x029f3ac0
 extern struct numtl_s *g_unk029f3ac0;
-// GLOBAL: LEGOINDY 0x029f3ac4
 extern struct numtl_s *g_unk029f3ac4;
-// GLOBAL: LEGOINDY 0x029f3ac8
 extern struct numtl_s *g_unk029f3ac8;
 
 struct MtlShaderDescBlob {
@@ -3146,8 +3005,7 @@ struct NuDeferredFilterGen : NuPostFilterGen {
     virtual bool isEnabled();
 };
 
-// SYNTHETIC: LEGOINDY 0x006df8f0 NuDeferredFilterGen::`scalar deleting dtor'
-// Constructing it emits the vtable, and with it the destructor above.
+// Constructing it emits the vtable, and with it the deleting destructor.
 NuPostFilterGen *Unk_InlineUser_006df8f0() {
     return new NuDeferredFilterGen;
 }

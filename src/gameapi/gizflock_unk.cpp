@@ -9,7 +9,6 @@
 #include <stddef.h>
 #include <string.h>
 
-// FUNCTION: LEGOINDY 0x0063db00
 void GizFlock_ActivateAntinode(char *p, int on) {
     if (p) {
         if (on) {

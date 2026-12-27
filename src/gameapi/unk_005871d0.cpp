@@ -9,7 +9,6 @@
 
 #pragma optimize("", off)
 #pragma optimize("", on)
-// GLOBAL: LEGOINDY 0x00a31e90
 extern char *g_unk00a31e90;
 
 void FUN_00581b30(char *light);
@@ -62,7 +61,6 @@ static __forceinline RtlFoglb1x0058f540 *fogAlloc0058f540() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00585560
 void __stdcall FUN_00585560(char *light, int unused) {
     char *p = g_unk009324bc[light[0x38]];
     g_unk00a31e90 = p;
@@ -73,7 +71,6 @@ void __stdcall FUN_00585560(char *light, int unused) {
 
 #pragma optimize("", off)
 
-// FUNCTION: LEGOINDY 0x00585590
 u32 HashStringFNV(const char *s) {
     u32 h = 0x811c9dc5;
     const u32 prime = 0x199933;
@@ -92,7 +89,6 @@ struct Unk0058f760Entry {
     i32 b;
 };
 
-// GLOBAL: LEGOINDY 0x00a31fc0
 extern Unk0058f760Entry g_unk00a31fc0[];
 
 #pragma optimize("", off)
@@ -101,22 +97,17 @@ i32 Unk_00585e80(void);
 
 i32 NuStreamProcessManager_Initialize(u32 a);
 
-// FUNCTION: LEGOINDY 0x005855e0
 void StreamProcessInit(u32 a) {
     NuStreamProcessManager_Initialize(a);
 }
 
-// FUNCTION: LEGOINDY 0x00585600
 i32 CallUnk_00585e80(void) {
     return Unk_00585e80();
 }
 
-// GLOBAL: LEGOINDY 0x00a31f10
 extern u32 g_unk00a31f10;
-// GLOBAL: LEGOINDY 0x00a32044
 extern u32 g_unk00a32044;
 
-// FUNCTION: LEGOINDY 0x00585610
 Unk0058f760Entry *Unk_00585610(i32 key) {
     for (u32 i = 0; i < g_unk00a32044; i++) {
         u32 idx = (g_unk00a31f10 + i) % g_unk00a32044;
@@ -128,7 +119,6 @@ Unk0058f760Entry *Unk_00585610(i32 key) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00585680
 Unk0058f760Entry *Unk_00585680(i32 index) {
     do {
     } while (0);
@@ -153,12 +143,9 @@ struct Unk005856a0Obj {
     Unk005856a0Obj *next;
 };
 struct Unk00586570Obj;
-// GLOBAL: LEGOINDY 0x00a8e858
 extern Unk00586570Obj *g_unk00a8e858;
-// GLOBAL: LEGOINDY 0x00a8e85c
 extern Unk005856a0Obj *g_unk00a8e85c;
 
-// FUNCTION: LEGOINDY 0x005856a0
 void Unk_005856a0(Unk005856a0Obj *obj) {
     if (g_unk00a8e858 == 0) {
         g_unk00a8e85c = obj;
@@ -171,18 +158,15 @@ void Unk_005856a0(Unk005856a0Obj *obj) {
     obj->next = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00585700
 void Unk00585720Obj::SetB4(i32 v) {
     *(i32 *)GetB4Addr() = v;
 }
 
-// FUNCTION: LEGOINDY 0x00585720
 char *Unk00585720Obj::GetB4Addr() {
     return &fb4;
 }
 
 #pragma optimize("", on)
-// GLOBAL: LEGOINDY 0x00a8e850
 extern i32 g_unk00a8e850;
 
 #pragma optimize("", off)
@@ -196,12 +180,10 @@ struct Unk005859d0Obj {
 i32 Unk_005858c0(void);
 
 i32 *Unk_005858d0(void);
-// GLOBAL: LEGOINDY 0x00a8e860
 extern unsigned __int64 g_unk00a8e860;
 
 extern "C" int printf(const char *fmt, ...);
 
-// FUNCTION: LEGOINDY 0x005857c0
 void DebugPrintJobStatuses(void) {
     // /Od assigns stack slots by name: keep these names.
     i32 a, n, active, b, idle;
@@ -223,18 +205,15 @@ void DebugPrintJobStatuses(void) {
            Unk_005858c0(), a, b, active, idle, n, (i32)g_unk00a8e860);
 }
 
-// FUNCTION: LEGOINDY 0x005858c0
 i32 Unk_005858c0(void) {
     return g_unk00a8e850;
 }
 
 #pragma optimize("", on)
-// GLOBAL: LEGOINDY 0x00a32048
 extern i32 g_unk00a32048;
 
 #pragma optimize("", off)
 
-// FUNCTION: LEGOINDY 0x005858d0
 i32 *Unk_005858d0(void) {
     return &g_unk00a32048;
 }
@@ -259,7 +238,6 @@ struct Unk00585990Obj {
     void Set(i32 a, Unk005868b0Obj *b);
 };
 
-// FUNCTION: LEGOINDY 0x005858e0
 i32 Unk_005858e0(i32 value, u8 invert) {
     i32 sum = 0;
     for (u32 i = 0; i < 0x100; i++) {
@@ -286,14 +264,12 @@ struct Unk005865d0Obj {
     void SelectFirst();
 };
 
-// FUNCTION: LEGOINDY 0x00585970
 Unk00586570Obj *Unk00585970(i32 key) {
     Unk00586570Obj *o = Unk00585930();
     ((Unk005865d0Obj *)o)->Select(key);
     return o;
 }
 
-// FUNCTION: LEGOINDY 0x00585990
 void Unk00585990Obj::Set(i32 a, Unk005868b0Obj *b) {
     if (p) {
         p->Call();
@@ -302,7 +278,6 @@ void Unk00585990Obj::Set(i32 a, Unk005868b0Obj *b) {
     p = b;
 }
 
-// FUNCTION: LEGOINDY 0x005859d0
 i32 Unk005859d0Obj::Compare(i32 value, u8 invert) {
     i32 result = 0;
     if (obj == 0) {
@@ -316,14 +291,12 @@ i32 Unk005859d0Obj::Compare(i32 value, u8 invert) {
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x00585a30
 i32 Unk00585720Obj::DerefB4() {
     return *(i32 *)GetB4Addr();
 }
 
 void Unk00585ae0(Unk00585720Obj *obj);
 
-// FUNCTION: LEGOINDY 0x00585a50
 void Unk_00585a50(i32 id) {
     Unk00585720Obj *obj = 0;
     for (u32 i = 0; i < 0x100; i++) {
@@ -337,7 +310,6 @@ void Unk_00585a50(i32 id) {
     Unk00585ae0(obj);
 }
 
-// FUNCTION: LEGOINDY 0x00585ac0
 i32 Unk00585ac0Obj::GetF4() {
     return f4;
 }
@@ -353,10 +325,8 @@ struct Unk00585c00Obj {
 #pragma optimize("", off)
 
 void Unk_00586220(i32 a);
-// GLOBAL: LEGOINDY 0x00a8e860
 extern unsigned __int64 g_unk00a8e860;
 
-// FUNCTION: LEGOINDY 0x00585ae0
 void Unk00585ae0(Unk00585720Obj *obj) {
     while (obj && obj->IsB4NotThree()) {
         Unk_00586220(1);
@@ -364,12 +334,10 @@ void Unk00585ae0(Unk00585720Obj *obj) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00585b20
 i32 Unk00585720Obj::IsB4NotThree() {
     return DerefB4() != 3;
 }
 
-// FUNCTION: LEGOINDY 0x00585b40
 void Unk_00585b40(void) {
     Unk00585720Obj *obj;
     Unk00585ac0Obj *entry;
@@ -381,7 +349,6 @@ void Unk_00585b40(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00585b90
 void Unk_00585b90(i32 id) {
     Unk00585720Obj *obj;
     Unk00585ac0Obj *entry;
@@ -395,18 +362,15 @@ void Unk_00585b90(i32 id) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00585c00
 i32 Unk00585c00Obj::GetF5b8() {
     return f5b8;
 }
 
 #pragma optimize("", on)
-// GLOBAL: LEGOINDY 0x00a32040
 extern u8 g_unk00a32040;
 
 #pragma optimize("", off)
 
-// FUNCTION: LEGOINDY 0x00585c20
 void Unk_00585c20(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[0] = x;
     v[1] = y;
@@ -414,7 +378,6 @@ void Unk_00585c20(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[3] = w;
 }
 
-// FUNCTION: LEGOINDY 0x00585cc0
 u32 Unk_00585cc0(void) {
     return g_unk00a32040;
 }
@@ -423,7 +386,6 @@ u32 Unk_00585cc0(void) {
 
 #pragma optimize("", off)
 
-// FUNCTION: LEGOINDY 0x00585cd0
 i32 Unk_00585cd0(const char *name, i32 value) {
     do {
     } while (0);
@@ -473,13 +435,9 @@ struct Unk00585740Obj {
     void Init();
 };
 
-// GLOBAL: LEGOINDY 0x00a32048
 extern i32 g_unk00a32048;
-// GLOBAL: LEGOINDY 0x00a8e878
 extern u32 g_unk00a8e878;
-// GLOBAL: LEGOINDY 0x00a8e86c
 extern u32 g_unk00a8e86c[];
-// GLOBAL: LEGOINDY 0x00a8e87c
 extern u32 g_unk00a8e87c;
 extern u32(__stdcall *g_unk02a17950)(void *, i32, i32, void *);
 
@@ -487,7 +445,6 @@ void Unk_00585c50(i32 *arg);
 
 i32 NuThreadCreate(void *func, void *param, i32 priority);
 
-// FUNCTION: LEGOINDY 0x00585d20
 i32 NuStreamProcessManager_Initialize(u32 count) {
     do {
     } while (0);
@@ -508,7 +465,6 @@ i32 NuStreamProcessManager_Initialize(u32 count) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00585dd0
 i32 Unk00585dd0Obj::Init() {
     cs = NuThreadCreateCriticalSection();
     f804 = 0;
@@ -523,7 +479,6 @@ i32 Unk00585dd0Obj::Init() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00585e80
 i32 Unk_00585e80(void) {
     g_unk00a32040 = 0;
     return 0;
@@ -547,7 +502,6 @@ struct Unk00585e90Obj {
     i32 Step();
 };
 
-// FUNCTION: LEGOINDY 0x00585e90
 void Unk00585e90Obj::Drain() {
     for (u32 i = f804; i != f5c820; i = (i + 1) % 0x100) {
         Unk00585ac0Obj *e = &((Unk00585ac0Obj *)((char *)Unk_005858d0() + 4))[i];
@@ -556,7 +510,6 @@ void Unk00585e90Obj::Drain() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00585f00
 i32 Unk00585e90Obj::Step() {
     Unk00585fb0Obj *e = (Unk00585fb0Obj *)((char *)this + f5c820 * 8 + 4);
     switch (e->GetFirst()) {
@@ -576,21 +529,17 @@ i32 Unk00585e90Obj::Step() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00585fb0
 i32 Unk00585fb0Obj::GetFirst() {
     return first;
 }
 
 #pragma optimize("", on)
-// GLOBAL: LEGOINDY 0x00a8e87c
 extern u32 g_unk00a8e87c;
 extern void(__stdcall *g_unk02a17954)(u32, i32, i32);
 
 #pragma optimize("", off)
-// GLOBAL: LEGOINDY 0x00a8e868
 extern i32 g_unk00a8e868;
 
-// FUNCTION: LEGOINDY 0x00585fc0
 i32 Unk_00585fc0(i32 *out) {
     i32 claimed = 0;
     *out = 0;
@@ -618,7 +567,6 @@ struct Unk00586060Obj {
     i32 Fn(i32 a, Unk005868b0Obj *b);
 };
 
-// FUNCTION: LEGOINDY 0x00586060
 i32 Unk00586060Obj::Fn(i32 a, Unk005868b0Obj *b) {
     u32 idx;
     idx = f804;
@@ -640,7 +588,6 @@ i32 Unk00586060Obj::Fn(i32 a, Unk005868b0Obj *b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00586180
 i32 Unk_00586180(Unk00585720Obj *p) {
     *(i32 *)p = *(i32 *)((char *)Unk_005858d0() + 0x5c808);
     p->SetB4(1);
@@ -649,12 +596,10 @@ i32 Unk_00586180(Unk00585720Obj *p) {
     return *(i32 *)p;
 }
 
-// FUNCTION: LEGOINDY 0x005861e0
 i32 Unk_005861e0(void) {
     return ((Unk00586060Obj *)Unk_005858d0())->Fn(3, 0);
 }
 
-// FUNCTION: LEGOINDY 0x00586200
 void Unk_00586200(void) {
     g_unk02a17954(g_unk00a8e87c, 1, 0);
 }
@@ -664,7 +609,6 @@ extern void(__stdcall *g_unk02a17918)(u32, i32);
 
 #pragma optimize("", off)
 
-// FUNCTION: LEGOINDY 0x00586220
 void Unk_00586220(i32 a) {
     g_unk02a17918(g_unk00a8e87c, a);
 }
@@ -684,7 +628,6 @@ struct Unk00590320Block {
 
 #pragma optimize("", off)
 
-// FUNCTION: LEGOINDY 0x00586240
 void NuStreamProcessManager_DebugPrintCommandList(void) {
     // /Od assigns stack slots by name: keep these names.
     u32 headId;
@@ -727,7 +670,6 @@ void NuStreamProcessManager_DebugPrintCommandList(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00586470
 void Unk_00586470(char *) {
 }
 
@@ -749,7 +691,6 @@ struct Unk5864b0 {
 
 #pragma optimize("", off)
 
-// FUNCTION: LEGOINDY 0x00586480
 void Unk_00586480(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[0] = x;
     v[1] = y;
@@ -760,7 +701,6 @@ void Unk_00586480(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 // Built without inlining: the arrays go through the compiler's helper.
 #pragma inline_depth(0)
 
-// FUNCTION: LEGOINDY 0x005864b0
 Unk5864b0::Unk5864b0() {
 }
 
@@ -776,13 +716,11 @@ struct Unk00586710Obj {
 
 #pragma optimize("", off)
 
-// FUNCTION: LEGOINDY 0x00586500
 Unk00586500Obj::Unk00586500Obj() {
     f0 = 1;
     f4 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00586530
 void Unk00586570Obj::Init() {
     Reset();
     f5b8 = 0;
@@ -790,7 +728,6 @@ void Unk00586570Obj::Init() {
     f8 = (char *)this + 0x134;
 }
 
-// FUNCTION: LEGOINDY 0x00585740
 void Unk00585740Obj::Init() {
     f5c810 = 0;
     f5c814 = 0;
@@ -800,12 +737,9 @@ void Unk00585740Obj::Init() {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00a32048
 extern i32 g_unk00a32048;
-// GLOBAL: LEGOINDY 0x00a8e858
 extern Unk00586570Obj *g_unk00a8e858;
 
-// FUNCTION: LEGOINDY 0x00585930
 Unk00586570Obj *Unk00585930(void) {
     Unk00586570Obj *o = 0;
     NuThreadCriticalSectionBegin(g_unk00a32048);
@@ -815,7 +749,6 @@ Unk00586570Obj *Unk00585930(void) {
     return o;
 }
 
-// FUNCTION: LEGOINDY 0x00586570
 void Unk00586570Obj::Reset() {
     f9c = 0;
     f4 = 0;
@@ -841,13 +774,11 @@ struct Unk00590750Ent {
     Unk00586670W f18;
 };
 
-// FUNCTION: LEGOINDY 0x005865a0
 void Unk005865d0Obj::SelectFirst() {
     f9c = 1;
     Select(*(i32 *)Unk_00585680(0));
 }
 
-// FUNCTION: LEGOINDY 0x005865d0
 void Unk005865d0Obj::Select(i32 key) {
     f5bc = (f5b8 && f5b8->a == key) ? 1 : 0;
     if (!f5bc) {
@@ -860,7 +791,6 @@ void Unk005865d0Obj::Select(i32 key) {
     fa4 = 0x40000;
 }
 
-// FUNCTION: LEGOINDY 0x00586670
 u32 Unk00586670(Unk00590750Ent ***dst, Unk00586730Obj *obj) {
     *dst = (Unk00590750Ent **)((Unk00586710Obj *)obj)->GetF8Addr();
     u32 n = obj->GetF5();
@@ -873,7 +803,6 @@ u32 Unk00586670(Unk00590750Ent ***dst, Unk00586730Obj *obj) {
     return n;
 }
 
-// FUNCTION: LEGOINDY 0x00586710
 i32 *Unk00586710Obj::GetF8Addr() {
     return &f8;
 }
@@ -882,7 +811,6 @@ i32 *Unk00586710Obj::GetF8Addr() {
 
 #pragma optimize("", off)
 
-// FUNCTION: LEGOINDY 0x00586730
 u32 Unk00586730Obj::GetF5() {
     return f5;
 }
@@ -910,7 +838,6 @@ struct Unk586750Obj : Unk00586730Obj {
     void RunInit(i32 flag);
 };
 
-// FUNCTION: LEGOINDY 0x00586750
 void Unk586750Obj::InitItems() {
     i32 unused = 0;
     for (u32 i = 0; i < GetF5(); i++) {
@@ -922,7 +849,6 @@ void Unk586750Obj::InitItems() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005867c0
 void Unk586750Obj::RunInit(i32 flag) {
     Unk00590750Ent **p[1];
     if (!*((u8 *)this + 0x9c)) {
@@ -941,7 +867,6 @@ void Unk586750Obj::RunInit(i32 flag) {
 
 void NuThreadSignalRecieveTimeout(i32 thread, i32 timeout);
 
-// FUNCTION: LEGOINDY 0x00585c50
 void Unk_00585c50(i32 *arg) {
     i32 thread = *arg;
     Unk586750Obj *job = 0;
@@ -957,7 +882,6 @@ void Unk_00585c50(i32 *arg) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00586840
 void Unk_00586840(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[0] = x;
     v[1] = y;
@@ -969,17 +893,14 @@ void Unk_00586840(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 
 #pragma optimize("", off)
 
-// FUNCTION: LEGOINDY 0x00586870
 Unk00586570Obj::Unk00586570Obj() {
     Reset();
 }
 
-// FUNCTION: LEGOINDY 0x00586890
 Unk00586570Obj *Unk_00586890(i32 key) {
     return Unk00585970(key);
 }
 
-// FUNCTION: LEGOINDY 0x005868b0
 void Unk005868b0Obj::Call() {
     Unk_005856a0((Unk005856a0Obj *)this);
 }
@@ -992,7 +913,6 @@ struct Unk005868d0Obj {
 
 void Unk_00586180(Unk005868d0Obj *p);
 
-// FUNCTION: LEGOINDY 0x005868d0
 void Unk005868d0Obj::Fn() {
     if (flag) {
         Unk_005861e0();
@@ -1042,7 +962,6 @@ struct Unk00586900Obj {
     void Add(i32 a, u32 b, u32 c, void *src, i32 size, u8 f, u8 g);
 };
 
-// FUNCTION: LEGOINDY 0x00586900
 void Unk00586900Obj::Add(i32 a, u32 b, u32 c, void *src, i32 size, u8 f, u8 g) {
     Unk005909e0Block *block;
     i32 ident;
@@ -1080,12 +999,10 @@ void Unk00586900Obj::Add(i32 a, u32 b, u32 c, void *src, i32 size, u8 f, u8 g) {
 
 template <typename N> N AtlAlignUp(N n, u32 nAlign);
 
-// FUNCTION: LEGOINDY 0x00586a90
 template <> i32 AtlAlignUp<i32>(i32 n, u32 nAlign) {
     return (i32)((n + (nAlign - 1)) & ~(i32)(nAlign - 1));
 }
 
-// FUNCTION: LEGOINDY 0x00586ab0
 void Unk_00586ab0(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[0] = x;
     v[1] = y;
@@ -1095,15 +1012,12 @@ void Unk_00586ab0(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 
 #pragma optimize("", on)
 
-// FUNCTION: LEGOINDY 0x00586ae0
 void Unk_00586ae0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00586af0
 void Unk_00586af0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00586b00
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 struct ThingRemoveData;
 struct ThingLevelData;
@@ -1172,7 +1086,6 @@ i32 NuTimeBarSlotEnd(i32 timer, i32 colour);
 i32 NuTimeBarCreateSet(i32 *colours);
 
 void NuTimeBarSetRender(i32 set);
-// GLOBAL: LEGOINDY 0x00a8ea6c
 ThingManager *theThingManager;
 
 struct Flag254View {
@@ -1189,12 +1102,10 @@ struct Unk_00586b40_s {
 };
 
 // A set flag bit switches the action off.
-// FUNCTION: LEGOINDY 0x00586b20
 i32 BaseThing::IsActionEnabled(i32 action) {
     return (flags & (1 << action)) == 0;
 }
 
-// FUNCTION: LEGOINDY 0x00586b40
 i32 Unk_00586b40_s::Get() {
     return value;
 }
@@ -1214,7 +1125,6 @@ struct Unk00586b50Obj {
     i32 FreeBytes();
 };
 
-// FUNCTION: LEGOINDY 0x00586b50
 i32 Unk00586b50Obj::FreeBytes() {
     i32 total = extra;
     i32 size = 0x20;
@@ -1229,16 +1139,13 @@ i32 Unk00586b50Obj::FreeBytes() {
     return total;
 }
 
-// FUNCTION: LEGOINDY 0x00586b90
 void __stdcall Unk_00586b90(i32 a) {
 }
 
-// FUNCTION: LEGOINDY 0x00586ba0
 int Flag254View::GetBit() {
     return flag ? 0x10 : 0;
 }
 
-// FUNCTION: LEGOINDY 0x00586bb0
 int Flag254View::GetBit2() {
     return flag ? 0x10 : 0;
 }
@@ -1280,7 +1187,6 @@ struct FreeNode00590df0 {
     u32 size;
 };
 
-// GLOBAL: LEGOINDY 0x00833f88
 extern char g_unk00833f88[];
 
 struct Alloc00590df0 {
@@ -1308,7 +1214,6 @@ struct Alloc00590df0 {
     i32 Free(char *ptr, i32 n);
 };
 
-// FUNCTION: LEGOINDY 0x00586bc0
 i32 Alloc00590df0::Free(char *ptr, i32 n) {
     FreeNode00590df0 *cur = head;
     i32 m = n - 1 > 0 ? n - 1 : 0;
@@ -1375,7 +1280,6 @@ i32 Alloc00590df0::Free(char *ptr, i32 n) {
     return size - Bit() * 2 - Bit2();
 }
 
-// FUNCTION: LEGOINDY 0x00586d10
 char *Alloc00590df0::Alloc(i32 n) {
     i32 m = n - 1 > 0 ? n - 1 : 0;
     i32 b1 = Bit();
@@ -1443,7 +1347,6 @@ struct MemoryManager {
     void DrawText(f32 x, f32 y, char *text, f32 scale, u32 colour);
 };
 
-// FUNCTION: LEGOINDY 0x00586e40
 void MemoryManager::DrawText(f32 x, f32 y, char *text, f32 scale, u32 colour) {
     if (text) {
         x = x * 640.0 * 16.0 / 640.0;
@@ -1467,7 +1370,6 @@ void MemoryManager::DrawText(f32 x, f32 y, char *text, f32 scale, u32 colour) {
     return;
 }
 
-// FUNCTION: LEGOINDY 0x00586f60
 void MemoryManager::RenderTypes() {
     if (showTypes) {
         i32 unknownCount = 0;
@@ -1513,52 +1415,40 @@ void MemoryManager::RenderTypes() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005871b0
 VtblZero4::VtblZero4() : a(0), b(0), c(0) {
 }
 
-// FUNCTION: LEGOINDY 0x005871d0
 i32 BaseThing::RemoveDependancies(ThingRemoveData *data) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x005871e0
 void BaseThing::EnterLevel(ThingLevelData *data) {
 }
 
-// FUNCTION: LEGOINDY 0x005871f0
 void BaseThing::ExitLevel(ThingLevelData *data) {
 }
 
-// FUNCTION: LEGOINDY 0x00587200
 void BaseThing::Reset(ThingResetData *data) {
 }
 
-// FUNCTION: LEGOINDY 0x00587210
 void BaseThing::Process(ThingProcessData *data) {
 }
 
-// FUNCTION: LEGOINDY 0x00587220
 void BaseThing::ProcessEvenWhenPaused(ThingProcessData *data) {
 }
 
-// FUNCTION: LEGOINDY 0x00587230
 void BaseThing::ProcessOnlyWhenPaused(ThingProcessData *data) {
 }
 
-// FUNCTION: LEGOINDY 0x00587240
 void BaseThing::Render(ThingRenderData *data) {
 }
 
-// FUNCTION: LEGOINDY 0x00587250
 void BaseThing::Display(ThingRenderData *data) {
 }
 
-// FUNCTION: LEGOINDY 0x00587260
 void BaseThing::Effects(ThingRenderData *data) {
 }
 
-// FUNCTION: LEGOINDY 0x00587270
 BaseThing::~BaseThing() {
 }
 struct UnkListObj;
@@ -1621,9 +1511,6 @@ struct Unk_00587950_s {
     i32 Get();
 };
 
-// SYNTHETIC: LEGOINDY 0x005872d0 ThingManager::`scalar deleting dtor'
-
-// FUNCTION: LEGOINDY 0x00587950
 i32 Unk_00587950_s::Get() {
     return value;
 }
@@ -1633,12 +1520,10 @@ struct Unk_00587960_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x00587960
 i32 Unk_00587960_s::Get() {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x00587970
 void Unk00587970Obj::Fn(const char *s) {
     memset(data, 0, cap);
     len = NuStrLen(s);
@@ -1646,23 +1531,19 @@ void Unk00587970Obj::Fn(const char *s) {
 }
 
 // from lb1 gameapi/unk_005871d0.cpp
-// FUNCTION: LEGOINDY 0x005879b0
 i32 Unk00587970Obj::Equals(const char *s) {
     return NuStrCmp(data, s) == 0;
 }
 
 // from lb1 gameapi/unk_005871d0.cpp
-// FUNCTION: LEGOINDY 0x005879d0
 i32 Unk00587970Obj::Equals(const Unk00587970Obj &other) {
     return NuStrCmp(data, other.data) == 0;
 }
 
-// FUNCTION: LEGOINDY 0x005879f0
 u8 Unk00587970Obj::Differs(const char *s) {
     return NuStrCmp(data, s) != 0;
 }
 
-// FUNCTION: LEGOINDY 0x00587a10
 void Unk00587970Obj::Append(char c) {
     if (len + 1 < cap) {
         data[len] = c;
@@ -1671,7 +1552,6 @@ void Unk00587970Obj::Append(char c) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00587a40
 void Unk00591b20Buf::Append(const char *s) {
     while (len + 1 < cap) {
         char c = *s;
@@ -1685,7 +1565,6 @@ void Unk00591b20Buf::Append(const char *s) {
     buf[len] = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00587a80
 void Unk00587970Obj::Set(const Unk00587970Obj *src) {
     Fn(src->data);
 }
@@ -1704,7 +1583,6 @@ struct Unk_00587ac0_s {
     i32 *Get();
 };
 
-// FUNCTION: LEGOINDY 0x00587ac0
 i32 *Unk_00587ac0_s::Get() {
     return &value;
 }
@@ -1715,12 +1593,10 @@ struct Unk_00587ad0_s {
     void Set(i32 v);
 };
 
-// FUNCTION: LEGOINDY 0x00587ad0
 void Unk_00587ad0_s::Set(i32 v) {
     value = v;
 }
 
-// FUNCTION: LEGOINDY 0x00587ae0
 Unk00587ae0Obj *Unk00587ae0Obj::Copy(Unk00587ae0Obj *src) {
     char *s = src->data;
     memset(data, 0, cap);
@@ -1758,25 +1634,20 @@ struct Unk_00587b40_s {
     u8 *Unk_00587b80();
 };
 
-// FUNCTION: LEGOINDY 0x00587b40
 i32 Unk_00587b40_s::Get() {
     return value == 0;
 }
 
-// GLOBAL: LEGOINDY 0x00a8ea60
 extern char g_Unk00a8ea60;
 
-// FUNCTION: LEGOINDY 0x00587b50
 char Unk_00587b50() {
     return g_Unk00a8ea60;
 }
 
-// FUNCTION: LEGOINDY 0x00587b60
 void Unk00587b90Obj::Read(Unk00587b60Reader *reader) {
     reader->Field("name", tail);
 }
 
-// FUNCTION: LEGOINDY 0x00587b80
 u8 *Unk_00587b40_s::Unk_00587b80() {
     if (value == 0) {
         return &unk_00[0xc];
@@ -1784,7 +1655,6 @@ u8 *Unk_00587b40_s::Unk_00587b80() {
     return (u8 *)value + 0x38;
 }
 
-// FUNCTION: LEGOINDY 0x00587b90
 Unk00587b90Obj *Unk00587b90Obj::Copy(Unk00587b90Obj *src) {
     char *s = src->data;
     memset(data, 0, cap);
@@ -1809,13 +1679,11 @@ struct Unk_00587c10_s {
 
 unsigned char NuFileReadUnsignedChar(int file);
 
-// FUNCTION: LEGOINDY 0x00587bf0
 i32 Unk_00587c10_s::ReadChar() {
     field_224++;
     return (char)NuFileReadUnsignedChar(file);
 }
 
-// FUNCTION: LEGOINDY 0x00587c10
 i32 Unk_00587c10_s::Unk_00587c10() {
     return field_224 - field_22c;
 }
@@ -1827,7 +1695,6 @@ struct Unk_00587c20_s {
     Unk_00587c20_s();
 };
 
-// FUNCTION: LEGOINDY 0x00587c20
 Unk_00587c20_s::Unk_00587c20_s() {
     field_00 = 0;
     field_04 = 0;
@@ -1839,12 +1706,10 @@ struct Unk_00587c30_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x00587c30
 i32 Unk_00587c30_s::Get() {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x00587c40
 void UnkList00587c40::Clear() {
     if (head) {
         for (UnkLink *l = head; l;) {
@@ -1863,12 +1728,10 @@ struct Unk_00587c90_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x00587c90
 i32 Unk_00587c90_s::Get() {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x00587ca0
 void UnkList00587c40::InsertAfter(UnkListObj *entry, UnkListObj *position) {
     if (position) {
         entry->prev = position;
@@ -1894,7 +1757,6 @@ void UnkList00587c40::InsertAfter(UnkListObj *entry, UnkListObj *position) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00587d10
 void UnkList00587d10::Clear() {
     if (head) {
         for (UnkLink *l = head; l;) {
@@ -1923,7 +1785,6 @@ struct Unk_00587d60_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x00587d60
 i32 Unk_00587d60_s::Get() {
     return value;
 }
@@ -1947,12 +1808,10 @@ struct Unk_00587d70_s {
     Unk_00587d70_s();
 };
 
-// FUNCTION: LEGOINDY 0x00587d70
 Unk_00587d70_s::Unk_00587d70_s() {
     new (node) Unk_00587d70Node;
 }
 
-// FUNCTION: LEGOINDY 0x00587d90
 i32 Unk_00587d90_s::Get() {
     return value;
 }
@@ -1967,13 +1826,11 @@ struct Unk_00587dc0_s {
     bool IsEmpty();
 };
 
-// FUNCTION: LEGOINDY 0x00587da0
 Unk_00587dc0_s::Unk_00587dc0_s() {
     next = 0;
     unk400 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00587dc0
 void Unk_00587dc0_s::Add(i32 item) {
     items[next] = item;
     next++;
@@ -1982,7 +1839,6 @@ void Unk_00587dc0_s::Add(i32 item) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00587df0
 i32 Unk_00587dc0_s::Remove() {
     i32 item = items[unk400];
     unk400++;
@@ -1992,12 +1848,10 @@ i32 Unk_00587dc0_s::Remove() {
     return item;
 }
 
-// FUNCTION: LEGOINDY 0x00587e20
 bool Unk_00587dc0_s::IsEmpty() {
     return unk400 == next;
 }
 
-// FUNCTION: LEGOINDY 0x00587e40
 void UnkList00587d10::InsertAfter(UnkListObj *entry, UnkListObj *position) {
     if (position) {
         entry->prev = position;
@@ -2023,7 +1877,6 @@ void UnkList00587d10::InsertAfter(UnkListObj *entry, UnkListObj *position) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00587eb0
 void UnkPool00587eb0::Free(int n) {
     int i = 0;
     for (int k = 0; k < 139; k++) {
@@ -2068,7 +1921,6 @@ struct Unk00587f10Obj {
     void CheckGuards(Unk00591ff0Block *block);
 };
 
-// FUNCTION: LEGOINDY 0x00587f10
 void Unk00587f10Obj::CheckGuards(Unk00591ff0Block *block) {
     char *data = (char *)block + (HeadGuardSize() + TailGuardSize());
     char *end = data + block->size;
@@ -2078,7 +1930,6 @@ void Unk00587f10Obj::CheckGuards(Unk00591ff0Block *block) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00587fa0
 void MemoryManager::RenderMemory() {
     char text[100];
     i32 initSize = initialSize + remaining;
@@ -2132,16 +1983,12 @@ void MemoryManager::RenderMemory() {
     RenderTypes();
 }
 
-// SYNTHETIC: LEGOINDY 0x005882c0 BaseThing::`scalar deleting dtor'
-
-// FUNCTION: LEGOINDY 0x005882e0
 Unk00587970Obj::Unk00587970Obj(i32 size, char *mem) {
     cap = size;
     data = mem;
     Fn("");
 }
 
-// FUNCTION: LEGOINDY 0x00587280
 ThingManager::ThingManager() {
     timer = NuTimeBarCreateSet(0);
     show_timing = 0;
@@ -2151,11 +1998,9 @@ ThingManager::ThingManager() {
     pending = 0;
 }
 
-// FUNCTION: LEGOINDY 0x005872c0
 ThingManager::~ThingManager() {
 }
 
-// FUNCTION: LEGOINDY 0x005872f0
 BaseThing *ThingManager::AddThing(BaseThing *thing) {
     if (thing != 0 && count < 0x40) {
         things[count] = thing;
@@ -2166,7 +2011,6 @@ BaseThing *ThingManager::AddThing(BaseThing *thing) {
     return thing;
 }
 
-// FUNCTION: LEGOINDY 0x00587330
 BaseThing *ThingManager::AddThingAfterThis(BaseThing *thing) {
     if (thing != 0) {
         pending++;
@@ -2179,7 +2023,6 @@ BaseThing *ThingManager::AddThingAfterThis(BaseThing *thing) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00587360
 void ThingManager::EnableActions(u32 id, u32 flags, i32 clear) {
     for (i32 i = 0; i < count; i++) {
         if (things[i] != NULL && things[i]->u04 == id) {
@@ -2193,14 +2036,12 @@ void ThingManager::EnableActions(u32 id, u32 flags, i32 clear) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005873c0
 void ThingManager::RenderTimingBars() const {
     if (show_timing) {
         NuTimeBarSetRender(timer);
     }
 }
 
-// FUNCTION: LEGOINDY 0x005873e0
 void ThingManager::RemoveTemporaryThings() {
     for (i32 i = count - 1; i >= permanent; i--) {
         delete things[i];
@@ -2209,7 +2050,6 @@ void ThingManager::RemoveTemporaryThings() {
     count = permanent;
 }
 
-// FUNCTION: LEGOINDY 0x00587450
 i32 ThingManager::RemoveDependanciesThings(ThingRemoveData *data) {
     i32 ok = 1;
     for (i32 i = 0; i < count; i++) {
@@ -2220,7 +2060,6 @@ i32 ThingManager::RemoveDependanciesThings(ThingRemoveData *data) {
     return ok;
 }
 
-// FUNCTION: LEGOINDY 0x005874a0
 void ThingManager::ResetThings(ThingResetData *data) {
     for (i32 i = 0; i < count; i++) {
         if (things[i] != 0 && (~(things[i]->flags >> 3) & 1)) {
@@ -2235,7 +2074,6 @@ void ThingManager::ResetThings(ThingResetData *data) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00587520
 void ThingManager::EnterLevelThings(ThingLevelData *data) {
     for (i32 i = 0; i < count; i++) {
         if (things[i] != 0 && (~(things[i]->flags >> 1) & 1)) {
@@ -2244,7 +2082,6 @@ void ThingManager::EnterLevelThings(ThingLevelData *data) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00587570
 void ThingManager::ExitLevelThings(ThingLevelData *data) {
     for (i32 i = 0; i < count; i++) {
         if (things[i] != 0 && (~(things[i]->flags >> 2) & 1)) {
@@ -2253,7 +2090,6 @@ void ThingManager::ExitLevelThings(ThingLevelData *data) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005875c0
 void ThingManager::ProcessThings(ThingProcessData *data) {
     i32 i;
     for (i = 0; i < count; i++) {
@@ -2294,7 +2130,6 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00587730
 void ThingManager::RenderThings(ThingRenderData *data) {
     for (i32 i = 0; i < count; i++) {
         if (things[i] != 0 && (~(things[i]->flags >> 7) & 1)) {
@@ -2309,7 +2144,6 @@ void ThingManager::RenderThings(ThingRenderData *data) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005877b0
 void ThingManager::DisplayThings(ThingRenderData *data) {
     for (i32 i = 0; i < count; i++) {
         if (things[i] != 0 && (~(things[i]->flags >> 8) & 1)) {
@@ -2331,7 +2165,6 @@ struct Unk005878b0Image {
 };
 
 // Mirrors each 8-bit image left to right, in place.
-// FUNCTION: LEGOINDY 0x005878b0
 void Unk_005878b0(u8 *base, Unk005878b0Image *images, i32 count) {
     for (i32 i = 0; i < count; i++) {
         u32 width = images[i].width;
@@ -2346,7 +2179,6 @@ void Unk_005878b0(u8 *base, Unk005878b0Image *images, i32 count) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00587830
 void ThingManager::EffectsThings(ThingRenderData *data) {
     for (i32 i = 0; i < count; i++) {
         if (things[i] != 0 && (~(things[i]->flags >> 9) & 1)) {
@@ -2385,7 +2217,6 @@ struct ChainOwner {
     void Unlink(char *arg, i32 unused);
 };
 
-// GLOBAL: LEGOINDY 0x00a8ea68
 extern i32 g_unk00a8ea68;
 
 struct Unk005884c0Str {
@@ -2431,28 +2262,24 @@ struct Unk_005883c0_s {
 // from lb1 gameapi/unk_005871d0.cpp
 
 // from lb1 gameapi/unk_005871d0.cpp
-// FUNCTION: LEGOINDY 0x00588330
 Unk00587970Obj::Unk00587970Obj(i32 size, char *mem, const char *s) {
     cap = size;
     data = mem;
     Fn(s);
 }
 
-// FUNCTION: LEGOINDY 0x00588370
 Unk00587970Obj::Unk00587970Obj(i32 size, char *mem, const Unk00587970Obj &src) {
     cap = size;
     data = mem;
     Fn(src.data);
 }
 
-// FUNCTION: LEGOINDY 0x005883c0
 Unk_005883c0_s::Unk_005883c0_s() {
     field_00 = 0;
     field_04 = 0;
     field_08 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x005883d0
 Unk5883d0Node *Unk5883d0Node::Find(Unk005884c0Str key) {
     Unk5883d0Queue q;
     q.head = 0;
@@ -2479,12 +2306,10 @@ Unk5883d0Node *Unk5883d0Node::Find(Unk005884c0Str key) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005884b0
 void UnkList00587d10::FUN_005884b0(UnkListObj *entry, UnkListObj *position) {
     InsertAfter(entry, position);
 }
 
-// FUNCTION: LEGOINDY 0x005884c0
 Unk005884c0Str::Unk005884c0Str() {
     cap = 0x20;
     data = (char *)buf;
@@ -2505,7 +2330,6 @@ struct Unk005885c0Str {
 // from lb1 gameapi/unk_005871d0.cpp
 
 // from lb1 gameapi/unk_005871d0.cpp
-// FUNCTION: LEGOINDY 0x00588510
 Unk005884c0Str::Unk005884c0Str(const char *s) {
     cap = 0x20;
     data = (char *)buf;
@@ -2514,7 +2338,6 @@ Unk005884c0Str::Unk005884c0Str(const char *s) {
     NuStrNCpy(data, s, len + 1);
 }
 
-// FUNCTION: LEGOINDY 0x00588560
 Unk005884c0Str::Unk005884c0Str(const Unk005884c0Str &o) {
     cap = 0x20;
     data = (char *)buf;
@@ -2525,7 +2348,6 @@ Unk005884c0Str::Unk005884c0Str(const Unk005884c0Str &o) {
 }
 
 // from lb1 gameapi/unk_005871d0.cpp
-// FUNCTION: LEGOINDY 0x00588610
 Unk005885c0Str::Unk005885c0Str(const Unk005885c0Str &o) {
     cap = 0x100;
     data = buf;
@@ -2535,7 +2357,6 @@ Unk005885c0Str::Unk005885c0Str(const Unk005885c0Str &o) {
     NuStrNCpy(data, s, len + 1);
 }
 
-// FUNCTION: LEGOINDY 0x00588660
 void ChainOwner::WalkChain() {
     if (enabled && g_unk00a8ea68) {
         ChainNode *node = head;
@@ -2584,7 +2405,6 @@ struct Unk005886b0 : Unk005886b0Link {
     Unk005886b0(const char *s);
 };
 
-// FUNCTION: LEGOINDY 0x005886b0
 Unk005886b0::Unk005886b0(const char *s) {
     f3c = 0;
     f40 = 0;
@@ -2594,7 +2414,6 @@ Unk005886b0::Unk005886b0(const char *s) {
     f38 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00588750
 Unk00588760::~Unk00588760() {
     list.Clear();
 }
@@ -2630,9 +2449,6 @@ struct Unk005888e0List {
     Unk005888e0Node *AddNode(void *a);
 };
 
-// SYNTHETIC: LEGOINDY 0x00588760 Unk00588760::`scalar deleting dtor'
-
-// FUNCTION: LEGOINDY 0x00588850
 Unk005888e0Node *Unk005888e0List::AddNode(void *a) {
     Unk005888e0Node *n = new Unk005888e0Node(a);
     n->owner = this;
@@ -2663,10 +2479,8 @@ struct Unk00588790Obj : Unk005886b0Link {
     Unk00588790Obj(Unk00588790Obj *p);
 };
 
-// GLOBAL: LEGOINDY 0x0081e3b1
 extern const char g_Unk0081e3b1[];
 
-// FUNCTION: LEGOINDY 0x00588790
 Unk00588790Obj::Unk00588790Obj(Unk00588790Obj *p) {
     f3c = 0;
     f40 = 0;
@@ -2679,7 +2493,6 @@ Unk00588790Obj::Unk00588790Obj(Unk00588790Obj *p) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005888e0
 Unk005888e0Node *Unk005888e0List::Add(void *a) {
     Unk005888e0Node *n = (Unk005888e0Node *)operator new(0x4c);
     if (n) {
@@ -2794,7 +2607,6 @@ struct Unk00588930Key {
 };
 
 // from lb1 gameapi/unk_005871d0.cpp
-// FUNCTION: LEGOINDY 0x00588930
 void Unk5883d0Node::Attach(const char *name, UnkList00587d10 *list) {
     if (g_Unk00a8ea60) {
         Unk00588930Key key(name);
@@ -2814,7 +2626,6 @@ void Unk5883d0Node::Attach(const char *name, UnkList00587d10 *list) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00588a20
 void Unk00588d10Obj::FUN_00588a20(Unk00587b90Obj *out) {
     bool done;
     i32 c;
@@ -2870,12 +2681,10 @@ void Unk00588d10Obj::FUN_00588a20(Unk00587b90Obj *out) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00588c10
 f32 Unk00588d10Obj::ReadFloat() {
     return NuAToF(ReadWord());
 }
 
-// FUNCTION: LEGOINDY 0x00588c30
 i32 Unk00588d10Obj::ReadInt() {
     return NuAToI(ReadWord());
 }
@@ -2917,7 +2726,6 @@ struct Unk00588c50Obj {
     Unk00588c50Node *Get(Unk00588c50Key *k, Unk005888e0List *list);
 };
 
-// FUNCTION: LEGOINDY 0x00588c50
 Unk00588c50Node *Unk00588c50Obj::Get(Unk00588c50Key *k, Unk005888e0List *list) {
     Unk00588c50Node *n;
     void *r = Lookup(k, 0);
@@ -2940,18 +2748,15 @@ done:
     return n;
 }
 
-// FUNCTION: LEGOINDY 0x00588cc0
 void Unk00588d10Obj::ReadFloat2(f32 *out) {
     out[0] = ReadFloat();
     out[1] = ReadFloat();
 }
 
-// FUNCTION: LEGOINDY 0x00588d00
 void Unk00588d10Obj::FUN_00588d00(Unk00587b90Obj *out) {
     FUN_00588a20(out);
 }
 
-// FUNCTION: LEGOINDY 0x00588d10
 void Unk00588d10Obj::Find(i32 *out, char **list) {
     FUN_00588a20(0);
     for (i32 i = 0; *list[i]; i++) {
@@ -2963,12 +2768,10 @@ void Unk00588d10Obj::Find(i32 *out, char **list) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00588d70
 void Unk00588d10Obj::ParseInt(i32 *out) {
     *out = NuAToI(ReadWord());
 }
 
-// FUNCTION: LEGOINDY 0x00588da0
 void Unk00588d10Obj::ParseFloat(f32 *out) {
     *out = NuAToF(ReadWord());
 }
@@ -2992,7 +2795,6 @@ void Unk_00586ae0(i32 a, i32 b, i32 c, const char *d, const char *e);
 
 int NuAToI(const char *s);
 
-// FUNCTION: LEGOINDY 0x00588dd0
 void Unk00588e70Obj::Pack(u32 *out) {
     FUN_00588a20(0);
     const char *t = name;
@@ -3009,7 +2811,6 @@ void Unk00588e70Obj::Pack(u32 *out) {
     *out = (((((a << 8) | (d & 0xff)) << 8) | (c & 0xff)) << 8) | (b & 0xff);
 }
 
-// FUNCTION: LEGOINDY 0x00588e70
 void Unk00588e70Obj::Set(const char *s) {
     FUN_00588a20(0);
     if (NuStrCmp(name, s) != 0) {
@@ -3017,7 +2818,6 @@ void Unk00588e70Obj::Set(const char *s) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00588ed0
 void ChainOwner2::Link(char *arg, u32 mask, i32 val, i32 set) {
     if (enabled) {
         ChainNodeW *node = (ChainNodeW *)(arg - 0x20);
@@ -3038,7 +2838,6 @@ void ChainOwner2::Link(char *arg, u32 mask, i32 val, i32 set) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00588f40
 void ChainOwner::Unlink(char *arg, i32 unused) {
     if (enabled) {
         ChainNode *next = *(ChainNode **)(arg - 0x18);
@@ -3098,7 +2897,6 @@ struct Unk00588fa0Obj {
     void Fn(void *list);
 };
 
-// FUNCTION: LEGOINDY 0x00588fa0
 void Unk00588fa0Obj::Fn(void *list) {
     FUN_00588a20(0);
     Unk00588fa0Node *node = (Unk00588fa0Node *)((Unk00588c50Obj *)this)->Get((Unk00588c50Key *)listarea, (Unk005888e0List *)list);
@@ -3112,7 +2910,6 @@ void Unk00588fa0Obj::Fn(void *list) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00589040
 void Unk00589040Obj::Fn(i32 a, f32 *out) {
     if (Slot1()) {
         FUN_00588e70(a);
@@ -3125,7 +2922,6 @@ void Unk00589040Obj::Fn(i32 a, f32 *out) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005890a0
 void Unk005890a0Obj::Fn(i32 a, i32 b) {
     if (Slot1()) {
         FUN_00588e70(a);
@@ -3153,7 +2949,6 @@ struct Unk00589100Obj {
 
 int NuAToI(const char *s);
 
-// FUNCTION: LEGOINDY 0x00589100
 void Unk00589100Obj::Fn(i32 a, i32 *out) {
     if (Slot1()) {
         FUN_00588e70(a);
@@ -3175,7 +2970,6 @@ struct Unk00589140Obj {
 
 f32 NuAToF(char *string);
 
-// FUNCTION: LEGOINDY 0x00589140
 void Unk00589140Obj::Fn(i32 a, f32 *out) {
     if (Slot1()) {
         FUN_00588e70(a);
@@ -3185,7 +2979,6 @@ void Unk00589140Obj::Fn(i32 a, f32 *out) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00589180
 void Unk00589180Obj::Fn(i32 a, i32 b) {
     if (Slot1()) {
         FUN_00588e70(a);
@@ -3201,7 +2994,6 @@ struct Unk005890d0Obj {
     void Fn(i32 a, i32 b, i32 c);
 };
 
-// FUNCTION: LEGOINDY 0x005890d0
 void Unk005890d0Obj::Fn(i32 a, i32 b, i32 c) {
     if (Slot1()) {
         FUN_00588e70(a);
@@ -3214,7 +3006,6 @@ int NuFileOpen(char *path, int mode);
 void NuFileClose(int file);
 
 struct Unk005891b0Str : Unk00587b90Obj {
-    // FUNCTION: LEGOINDY 0x005885c0
     Unk005891b0Str(const char *s) {
         cap = 0x100;
         data = tail;
@@ -3224,7 +3015,6 @@ struct Unk005891b0Str : Unk00587b90Obj {
     }
 };
 
-// FUNCTION: LEGOINDY 0x005891b0
 i32 Unk00588d10Obj::Load(char *path) {
     ((UnkList00587c40 *)((char *)this + 0x374))->Clear();
     file = NuFileOpen(path, 0);

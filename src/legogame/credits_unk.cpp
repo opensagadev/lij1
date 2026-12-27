@@ -26,9 +26,7 @@ struct Unk_LastAData {
     char b8e; // 0x8e
 };
 
-// GLOBAL: LEGOINDY 0x00acc8c8
 extern f32 g_unk_00acc8c8;
-// GLOBAL: LEGOINDY 0x00acc8cc
 extern f32 g_unk_00acc8cc;
 
 void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
@@ -131,13 +129,9 @@ int NuSpecialGetFirst(nugscn_s *scene, nuhspecial_s *special, int flags);
 void NuSpecialGetNext(nuhspecial_s *special);
 
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
-// GLOBAL: LEGOINDY 0x009c33b8
 extern nuhspecial_s g_unk009c33b8[];
-// GLOBAL: LEGOINDY 0x009c3310
 extern f32 g_unk009c3310;
-// GLOBAL: LEGOINDY 0x009c3318
 extern f32 g_unk009c3318;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -146,7 +140,6 @@ i32 GetMenuID();
 
 i32 NuSpecialExistsFn(nuhspecial_s *special);
 
-// FUNCTION: LEGOINDY 0x004a8b20
 void Titles_Update(WORLDINFO_s *world) {
     if (NuSpecialExistsFn(&g_unk009c33b8[0]) != 0) {
         i32 menu = GetMenuID();
@@ -201,7 +194,6 @@ struct LEVELDATA_s;
 extern struct GAMEANIMSYS_s;
 
 // from lb1 legogame/credits_unk.cpp
-// FUNCTION: LEGOINDY 0x004a9390
 static void FUN_004a9390(WORLDINFO_s *world, LEVELSCRIPTPROCESS_s *processor, LEVEL_PROGRESS *progress) {
     i32 index;
     i32 parameter;
@@ -229,7 +221,6 @@ void Unk_InlineUser_004a9390(WORLDINFO_s *world, LEVELSCRIPTPROCESS_s *processor
     FUN_004a9390(world, processor, progress);
 }
 
-// FUNCTION: LEGOINDY 0x004a9470
 void LevelScriptReStoreProgress(WORLDINFO_s *world, LEVELSCRIPTPROCESS_s *process) {
     i32 index;
     i32 parameter;
@@ -362,7 +353,6 @@ int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
 
-// FUNCTION: LEGOINDY 0x004ab8d0
 void StoreSceneProgress(SPROG_SCN *scene, SPROG *progress, i32 copy_tfactor) {
     nuhspecial_s special;
     SPROG_ANIM *animation;
@@ -438,7 +428,6 @@ void NuSpecialSetDrawMtx(nuhspecial_s *sp, numtx_s *m);
 
 void NuSpecialUpdate(nuhspecial_s *sp);
 
-// FUNCTION: LEGOINDY 0x004abab0
 void ResetScene(RS_SCN *scene, RS_PROG *progress) {
     i32 count;
     i32 i;
@@ -493,7 +482,6 @@ void ResetScene(RS_SCN *scene, RS_PROG *progress) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004abcc0
 extern "C" SCENESPECIALPROGRESS *FindSceneStateObj(nugscn_s *scene, SCENEPROGRESS *progress, nuhspecial_s *target) {
     i32 count;
     i32 i;
@@ -517,7 +505,6 @@ extern "C" SCENESPECIALPROGRESS *FindSceneStateObj(nugscn_s *scene, SCENEPROGRES
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x00aaaf9c
 extern nuvec_s v000;
 
 // Views of the portal fields of nugscn_s and its display list.
@@ -549,7 +536,6 @@ struct Unk4abd70Gscn {
 
 #define GSCN(world) ((Unk4abd70Gscn *)(world)->scn140)
 
-// FUNCTION: LEGOINDY 0x004abd70
 void FUN_004abd70(WORLDINFO_s *world) {
     nuvec_s minimum = v000;
     nuvec_s maximum = v000;
@@ -601,9 +587,7 @@ void FUN_004abd70(WORLDINFO_s *world) {
 }
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct CreditsObj_s {

@@ -92,7 +92,6 @@ struct WMCOLOUR_s {
     f32 r, g, b;
 };
 
-// FUNCTION: LEGOINDY 0x00645200
 void VuVec::SetOrigin() {
     x = 0.0f;
     y = 0.0f;
@@ -106,12 +105,10 @@ struct VecMinView {
     void Max(VecMinView *o);
 };
 
-// FUNCTION: LEGOINDY 0x00645210
 void VecMinView::Min(VecMinView *o) {
     NuVecMin((struct nuvec_s *)this, (struct nuvec_s *)this, (struct nuvec_s *)o);
 }
 
-// FUNCTION: LEGOINDY 0x00645230
 void VecMinView::Max(VecMinView *o) {
     NuVecMax((struct nuvec_s *)this, (struct nuvec_s *)this, (struct nuvec_s *)o);
 }
@@ -189,13 +186,11 @@ struct NuVec {
     f32 LengthSquared() const;
 };
 
-// FUNCTION: LEGOINDY 0x00645250
 // name is a pairing hint (saga-pc-guess): verify
 f32 NuVec::LengthSquared() const {
     return x * x + y * y + z * z;
 }
 
-// FUNCTION: LEGOINDY 0x006453d0
 i32 *Unk_006453d0_s::Get() {
     return &value;
 }
@@ -365,7 +360,6 @@ class WorldMapBase {
     } v95c; // 0x95c
 };
 
-// FUNCTION: LEGOINDY 0x00646cd0
 void WorldMapBase::FUN_00646cd0() {
     UpdateLocationNodesScale(0.0f, 1);
 }

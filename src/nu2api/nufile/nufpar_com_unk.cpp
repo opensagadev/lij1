@@ -15,7 +15,6 @@ typedef struct nufparpos_s {
     i32 buf_end;   // 0x10
 } NUFPARPOS;
 
-// FUNCTION: LEGOINDY 0x006aad20
 void NuFParGetPos(NUFPAR *parser, NUFPARPOS *position) {
     position->line_num = parser->line_num;
     position->line_pos = parser->line_pos;
@@ -24,7 +23,6 @@ void NuFParGetPos(NUFPAR *parser, NUFPARPOS *position) {
     position->buf_end = parser->buf_end;
 }
 
-// FUNCTION: LEGOINDY 0x006aad60
 void NuFParSetPos(NUFPAR *parser, NUFPARPOS *position) {
     parser->char_pos = position->char_pos;
     parser->line_pos = position->line_pos;
@@ -33,7 +31,6 @@ void NuFParSetPos(NUFPAR *parser, NUFPARPOS *position) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006aada0
 i32 NuFParPushCom(NUFPAR *parser, void *commands) {
     if (parser->command_pos >= 7) {
         return -1;
@@ -44,7 +41,6 @@ i32 NuFParPushCom(NUFPAR *parser, void *commands) {
     return parser->command_pos;
 }
 
-// FUNCTION: LEGOINDY 0x006aade0
 i32 NuFParPushComCTX(NUFPAR *parser, void *commands) {
     if (parser->command_pos >= 7) {
         return -1;
@@ -55,7 +51,6 @@ i32 NuFParPushComCTX(NUFPAR *parser, void *commands) {
     return parser->command_pos;
 }
 
-// FUNCTION: LEGOINDY 0x006aae20
 i32 NuFParPushCom2(NUFPAR *parser, void *commands, void *commands2) {
     if (parser->command_pos >= 7) {
         return -1;
@@ -66,7 +61,6 @@ i32 NuFParPushCom2(NUFPAR *parser, void *commands, void *commands2) {
     return parser->command_pos;
 }
 
-// FUNCTION: LEGOINDY 0x006aae60
 i32 NuFParPushComCTX2(NUFPAR *parser, void *commands, void *commands2) {
     if (parser->command_pos >= 7) {
         return -1;
@@ -77,20 +71,15 @@ i32 NuFParPushComCTX2(NUFPAR *parser, void *commands, void *commands2) {
     return parser->command_pos;
 }
 
-// FUNCTION: LEGOINDY 0x006aaea0
 void NuFParPopCom(NUFPAR *parser) {
     if (parser->command_pos >= 0) {
         parser->command_pos--;
     }
 }
 
-// GLOBAL: LEGOINDY 0x00afb188
 extern NUFPAR _fpars[4];
-// GLOBAL: LEGOINDY 0x00ae0690
 extern char _fparbuffers[4 * 0x1000];
-// GLOBAL: LEGOINDY 0x00b03800
 extern NUFPAR *fpars;
-// GLOBAL: LEGOINDY 0x00b03804
 extern char *fparbuffers;
 
 void (*fnInterpreterError)(NUFPAR *parser) = 0;
@@ -101,7 +90,6 @@ NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler);
 
 NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler);
 
-// FUNCTION: LEGOINDY 0x006aaec0
 NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler) {
     NUFPCOMFN previous = fnInterpreterError;
 
@@ -109,7 +97,6 @@ NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler) {
     return previous;
 }
 
-// FUNCTION: LEGOINDY 0x006aaed0
 void NuFParInit(i32 max_count, i32 buffer_size) {
     fpars = _fpars;
     memset(fpars, 0, sizeof(_fpars));
@@ -118,7 +105,6 @@ void NuFParInit(i32 max_count, i32 buffer_size) {
 
 // saga nu2api/nufile/nufpar.cpp with NuFParInit written in; not static here
 // (NuFParCreate in the next TU calls it).
-// FUNCTION: LEGOINDY 0x006aaf00
 NUFPAR *NuAllocFPar() {
     NUFPAR *list = fpars;
     if (list == NULL) {
@@ -144,10 +130,8 @@ static void NuFreeFPar(NUFPAR *parser) {
     parser->file_buf = NULL;
 }
 
-// FUNCTION: LEGOINDY 0x006aaf90
 static void NuFreeFPar(NUFPAR *parser);
 
-// FUNCTION: LEGOINDY 0x006aafa0
 // from saga nu2api/nufile/nufpar.cpp
 void NuFParClose(NUFPAR *parser) {
     NuFreeFPar(parser);

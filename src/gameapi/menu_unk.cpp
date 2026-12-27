@@ -23,44 +23,25 @@ typedef struct MENUFNINFO_s {
 
 #include "lb1/nu2api/nu3d/numtl.h"
 #include "lb1/gameapi/menu_unk.h"
-// GLOBAL: LEGOINDY 0x0096f9c0
 extern MENUFNINFO MenuInfo[0x64]; // first 0x1f reserved
-// GLOBAL: LEGOINDY 0x0096f86c
 extern i32 MenusUsed;
-// GLOBAL: LEGOINDY 0x0096f868
 extern i32 MenuLanguages;
-// GLOBAL: LEGOINDY 0x00ad82a6
 static u8 g_unk00ad82a6 = 0;
-// GLOBAL: LEGOINDY 0x00ad82a4
 extern u8 MENUNORMALB;
-// GLOBAL: LEGOINDY 0x00ad82a5
 extern u8 MENUENTRYR;
-// GLOBAL: LEGOINDY 0x00ad82a7
 extern u8 MENUWARNG;
-// GLOBAL: LEGOINDY 0x00ad82a8
 extern u8 MENUWARNB;
-// GLOBAL: LEGOINDY 0x00ad82a9
 extern u8 MENUFLASH0R;
-// GLOBAL: LEGOINDY 0x00ad82aa
 extern u8 MENUFLASH1G;
-// GLOBAL: LEGOINDY 0x00ad7924
 static i32 g_unk00ad7924 = 0;
-// GLOBAL: LEGOINDY 0x00ad78e0
 extern char MenuHeader[];
-// GLOBAL: LEGOINDY 0x0096f8b4
 static u8 MENUHEADERR = 0x7f;
-// GLOBAL: LEGOINDY 0x0096f8b5
 static u8 MENUHEADERG = 0xff;
-// GLOBAL: LEGOINDY 0x00ad78d0
 static i32 header_r = 0;
-// GLOBAL: LEGOINDY 0x00ad78dc
 static i32 header_g = 0;
 extern void (*drawslotinfofn)(f32, f32, i32, i32);
-// GLOBAL: LEGOINDY 0x00ad825c
 extern i32 MenuFadeEnabled;
-// GLOBAL: LEGOINDY 0x00ad8270
 extern i32 MenuDrawDropShadows;
-// GLOBAL: LEGOINDY 0x00ad8284
 extern NUMTL *MenuFadeMtl;
 
 NUMTL *NuMtlCreate(i32 count);
@@ -68,15 +49,10 @@ NUMTL *NuMtlCreate(i32 count);
 void NuMtlUpdate(NUMTL *mtl);
 
 void Unk_00519930(i32 unk);
-// GLOBAL: LEGOINDY 0x00920808
 extern i32 g_shadowMethod;
-// GLOBAL: LEGOINDY 0x009cc340
 extern i32 g_menuShadowsLocked;
-// GLOBAL: LEGOINDY 0x009cc308
 extern i32 g_menuMultisampleMode;
-// GLOBAL: LEGOINDY 0x009cc30c
 extern u8 g_menuMultisampleAvailable;
-// GLOBAL: LEGOINDY 0x009cc310
 extern i32 g_menuMultisampleLevels[5];
 
 struct MenuFlagsView {
@@ -144,10 +120,7 @@ struct PC_DEVICE_BACKEND {
 };
 
 // name is a pairing hint (saga-pc-guess): verify
-// SYNTHETIC: LEGOINDY 0x00695f50 NuSinApprox
-// SYNTHETIC: LEGOINDY 0x00696010 NuPrim2DAddCLR
 
-// FUNCTION: LEGOINDY 0x00696120
 int MenuFlagsView::Check() {
     return b && a;
 }
@@ -158,7 +131,6 @@ struct Unk_00696160_s {
     void Set(i32 v);
 };
 
-// FUNCTION: LEGOINDY 0x00696160
 void Unk_00696160_s::Set(i32 v) {
     value = v;
 }
@@ -169,12 +141,10 @@ struct Unk_00696180_s {
     void Set(u8 v);
 };
 
-// FUNCTION: LEGOINDY 0x00696180
 void Unk_00696180_s::Set(u8 v) {
     value = v;
 }
 
-// FUNCTION: LEGOINDY 0x006961a0
 PC_DISPLAY_MODE *PC_DEVICE_BACKEND::GetDisplayMode(i32 index) {
     return &display_modes[index];
 }
@@ -185,13 +155,11 @@ struct Unk_006961b0_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006961b0
 i32 Unk_006961b0_s::Get() {
     return value;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x006961c0
 u8 PC_DEVICE_BACKEND::SupportsAnyMultisample() {
     for (i32 index = 0; index != 5; index++) {
         if (index != 0 && SupportsMultisample(index)) {
@@ -207,7 +175,6 @@ struct Unk_006961f0_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006961f0
 i32 Unk_006961f0_s::Get() {
     return value;
 }
@@ -218,7 +185,6 @@ struct Unk_00696200_s {
     u8 Get();
 };
 
-// FUNCTION: LEGOINDY 0x00696200
 u8 Unk_00696200_s::Get() {
     return value;
 }
@@ -229,7 +195,6 @@ struct Unk_00696210_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x00696210
 i32 Unk_00696210_s::Get() {
     return value;
 }
@@ -239,19 +204,15 @@ struct Unk6963e0Settings {
     void FUN_0051ca30();
 };
 
-// GLOBAL: LEGOINDY 0x00ad81ec
 extern Unk696310 g_unk00ad81ec;
 
-// FUNCTION: LEGOINDY 0x00696480
 void Unk_00696480(void) {
     g_unk00ad81ec.Fill();
 }
 
-// FUNCTION: LEGOINDY 0x00696490
 void Unk_00696490(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006964a0
 i32 MenuCanChangeMultisample(void) {
     i32 i;
     for (i = 0; i != 5; i++) {
@@ -265,72 +226,56 @@ i32 MenuCanChangeMultisample(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006964e0
 i32 MenuCanChangeShadows(void) {
     return g_menuShadowsLocked == 0 || g_shadowMethod == 1;
 }
 
-// FUNCTION: LEGOINDY 0x00696500
 void Unk_00696500(void) {
     g_unk00ad81ec.Fill();
 }
 
-// FUNCTION: LEGOINDY 0x00696510
 void Unk_00696510(void) {
 }
 
-// GLOBAL: LEGOINDY 0x00ad8210
 extern f32 MenuVideoConfirmDuration;
-// GLOBAL: LEGOINDY 0x00ad8214
 extern i32 MenuVideoConfirmWait;
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x00696520
 void MenuEnterVideoConfirm(MENU *menu) {
     MenuVideoConfirmDuration = 15.0f;
     MenuVideoConfirmWait = 3;
     menu->selected_row = 1;
 }
 
-// FUNCTION: LEGOINDY 0x00696550
 void Unk_00696550(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00696560
 void Unk_00696560(i16 *menu) {
     menu[5] = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00696570
 void Unk_00696570(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00696580
 void Unk_00696580(i16 *menu) {
     menu[5] = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00696590
 void Unk_00696590(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006965a0
 void Unk_006965a0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006965b0
 void Unk_006965b0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006965c0
 void Unk_006965c0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006965d0
 void Unk_006965d0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006965e0
 void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count, void (*draw_save_slots_info_fn)(f32, f32, i32, i32),
                       i32 is_fade_enabled, i32 is_shadow_enabled) {
     char menus_used_str[64];
@@ -370,17 +315,13 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_cou
     Unk_00519930(-1);
 }
 
-// GLOBAL: LEGOINDY 0x00ad7928
 extern GAMEMENU_s GameMenu[10];
-// GLOBAL: LEGOINDY 0x0096f860
 extern i32 MenuSFX;
-// GLOBAL: LEGOINDY 0x0096f864
 extern i32 GameMenuLevel;
 // from saga-pc gameapi/gamemenuall.cpp
 struct menu_s;
 extern void (*drawslotsfn)(struct menu_s *, f32);
 
-// FUNCTION: LEGOINDY 0x00696750
 void MenuInitialise(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count, void (*draw_save_slots_fn)(struct menu_s *, f32),
                     i32 is_fade_enabled, i32 is_shadow_enabled) {
     MenuInitialiseEx(menu_info, menu_id_count, language_count, NULL, is_fade_enabled, is_shadow_enabled);
@@ -389,40 +330,24 @@ void MenuInitialise(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_count
     }
 }
 
-// GLOBAL: LEGOINDY 0x0096f8b0
 u8 MENUNORMALR = 255;
-// GLOBAL: LEGOINDY 0x0096f8b1
 u8 MENUNORMALG = 127;
-// GLOBAL: LEGOINDY 0x00ad82a4
 u8 MENUNORMALB = 0;
-// GLOBAL: LEGOINDY 0x00ad82a5
 u8 MENUENTRYR = 0;
-// GLOBAL: LEGOINDY 0x0096f8b2
 u8 MENUENTRYG = 127;
-// GLOBAL: LEGOINDY 0x0096f8b3
 u8 MENUENTRYB = 255;
-// GLOBAL: LEGOINDY 0x0096f8b6
 static u8 MENUHEADERB = 0xff;
-// GLOBAL: LEGOINDY 0x00ad82a7
 u8 MENUWARNG = 0;
-// GLOBAL: LEGOINDY 0x00ad82a8
 u8 MENUWARNB = 0;
-// GLOBAL: LEGOINDY 0x00ad82a9
 u8 MENUFLASH0R = 0;
-// GLOBAL: LEGOINDY 0x0096f8b7
 u8 MENUFLASH0G = 255;
-// GLOBAL: LEGOINDY 0x0096f8b8
 u8 MENUFLASH0B = 255;
-// GLOBAL: LEGOINDY 0x0096f8b9
 u8 MENUFLASH1R = 127;
-// GLOBAL: LEGOINDY 0x00ad82aa
 u8 MENUFLASH1G = 0;
-// GLOBAL: LEGOINDY 0x0096f8ba
 u8 MENUFLASH1B = 255;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00696790
 void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r, u8 entry_g, u8 entry_b, u8 header_r, u8 header_g, u8 header_b,
                     u8 warn_r, u8 warn_g, u8 warn_b, u8 flash0_r, u8 flash0_g, u8 flash0_b, u8 flash1_r, u8 flash1_g, u8 flash1_b) {
     MENUNORMALR = normal_r;
@@ -445,20 +370,15 @@ void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r, u8 entry_
     MENUFLASH1B = flash1_b;
 }
 
-// GLOBAL: LEGOINDY 0x00ad8264
 extern f32 menu_pulsate_speed;
 
-// FUNCTION: LEGOINDY 0x00696840
 void MenuSetPulsateSpeed(f32 speed) {
     menu_pulsate_speed = speed;
 }
 
-// GLOBAL: LEGOINDY 0x0096f894
 extern f32 g_unk0096f894;
-// GLOBAL: LEGOINDY 0x0096f898
 extern f32 MENUBOTY;
 
-// FUNCTION: LEGOINDY 0x00696850
 void _MenuSetTopBottom(f32 top, f32 bottom) {
     g_unk0096f894 = top;
     MENUBOTY = bottom;
@@ -467,18 +387,15 @@ struct menu_s;
 extern void (*predrawfn)(menu_s *menu);
 extern void (*headerdrawfn)(void);
 
-// FUNCTION: LEGOINDY 0x00696870
 void MenuSetPreDrawFn(void (*fn)(menu_s *menu)) {
     predrawfn = fn;
 }
 
-// FUNCTION: LEGOINDY 0x00696880
 void MenuSetHeaderDrawFn(void (*fn)(void)) {
     headerdrawfn = fn;
 }
 
 // from saga legoapi/menus/screens/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00696890
 void MenuReset(void) {
     memset(GameMenu, 0, sizeof(GameMenu));
     GameMenu[0].menu = -1;
@@ -487,26 +404,16 @@ void MenuReset(void) {
     Unk_00519930(-1);
 }
 
-// GLOBAL: LEGOINDY 0x00ad50d0
 extern "C" i32 saveload_slotused[];
-// GLOBAL: LEGOINDY 0x00ad82bc
 extern i32 memcard_slot;
-// GLOBAL: LEGOINDY 0x0096f87c
 extern i32 MENUSFX_MENUNOENTRY;
-// GLOBAL: LEGOINDY 0x009704b0
 extern i32 SAVESLOTS;
-// GLOBAL: LEGOINDY 0x00ad824c
 extern i32 Menu_InHeaderSave;
-// GLOBAL: LEGOINDY 0x0096f870
 extern int g_Unk0096f870;
-// GLOBAL: LEGOINDY 0x0096f874
 extern int g_Unk0096f874;
-// GLOBAL: LEGOINDY 0x0096f878
 extern int g_Unk0096f878;
-// GLOBAL: LEGOINDY 0x0096f87c
 extern int g_Unk0096f87c;
 
-// FUNCTION: LEGOINDY 0x006968d0
 void MenuRegisterSoundFX(int a, int b, int c, int d) {
     g_Unk0096f870 = a;
     g_Unk0096f874 = b;
@@ -517,7 +424,6 @@ void MenuRegisterSoundFX(int a, int b, int c, int d) {
 // does not compile yet: C2039: 'memory_x' : is not a member of 'MENUFNINFO_s'
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00696900
 void MenuRememberCursor(MENU *menu) {
     if (menu->menu == -1) {
         return;
@@ -530,22 +436,15 @@ void MenuRememberCursor(MENU *menu) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x0096f878
 extern i32 g_menuback_sfx;
-// GLOBAL: LEGOINDY 0x00ad8258
 extern i32 MenuA;
-// GLOBAL: LEGOINDY 0x00ad823c
 extern i32 MenuValidated;
-// GLOBAL: LEGOINDY 0x00ad821c
 extern i32 MenuStopDraw;
-// GLOBAL: LEGOINDY 0x00ad8254
 extern f32 MenuAlpha;
-// GLOBAL: LEGOINDY 0x00ad828c
 extern i32 CurrentMenuId;
 
 typedef void (*MENUEXITFN)(MENU *);
 
-// FUNCTION: LEGOINDY 0x00696960
 MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused) {
     MENU *menu = 0;
     i32 index;
@@ -632,7 +531,6 @@ MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused) {
     return menu;
 }
 
-// FUNCTION: LEGOINDY 0x00696be0
 void BackupMenu(void) {
     i32 level = GameMenuLevel;
     if (level != 0) {
@@ -672,7 +570,6 @@ void BackupMenu(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00696cf0
 void BackupMenuNoFn(void) {
     i32 level = GameMenuLevel;
     if (level != 0) {
@@ -710,7 +607,6 @@ void BackupMenuNoFn(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00696dd0
 void MenuRepeat(i32 *held, i32 *repeat, f32 *repeat_time, u8 *repeat_count, f32 interval, f32 elapsed) {
     if (*held != 0) {
         if (*repeat_time > 0.0f) {
@@ -727,25 +623,15 @@ void MenuRepeat(i32 *held, i32 *repeat, f32 *repeat_time, u8 *repeat_count, f32 
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ad822c
 extern i32 MenuResult;
-// GLOBAL: LEGOINDY 0x00ad8260
 extern i32 menu_pulsate_angle;
-// GLOBAL: LEGOINDY 0x00ad8268
 extern f32 menu_pulsate;
-// GLOBAL: LEGOINDY 0x00ad82a0
 extern f32 sfx_wait;
-// GLOBAL: LEGOINDY 0x0096f884
 extern f32 g_menuPromptAlphaMin;
-// GLOBAL: LEGOINDY 0x00ad8290
 extern i32 MenuSuppressUpHeld;
-// GLOBAL: LEGOINDY 0x00ad8294
 extern i32 MenuSuppressDownHeld;
-// GLOBAL: LEGOINDY 0x00ad8298
 extern i32 MenuSuppressLeftHeld;
-// GLOBAL: LEGOINDY 0x00ad829c
 extern i32 MenuSuppressRightHeld;
-// GLOBAL: LEGOINDY 0x0096f870
 extern i32 MENUSFX_MENUMOVE;
 
 typedef void (*MENUUPDATEFN)(MENU *menu);
@@ -753,7 +639,6 @@ struct nuvec_s;
 
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
-// FUNCTION: LEGOINDY 0x00696e30
 i32 FUN_00696e30(u32 primary_held, u32 primary_pressed, u32 alternate_held, u32 alternate_pressed, f32 elapsed, u32 confirm_mask,
                  u32 cancel_mask, u32 start_mask, u32 select_mask) {
     i32 previous_item = 0;
@@ -1008,25 +893,18 @@ i32 FUN_00696e30(u32 primary_held, u32 primary_pressed, u32 alternate_held, u32 
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697510
 extern "C" i32 GameMenuIsOpen(void) {
     return GameMenu[GameMenuLevel].menu != -1;
 }
 
-// GLOBAL: LEGOINDY 0x00ad82d4
 extern i32 memcard_loadcorrupt;
-// GLOBAL: LEGOINDY 0x00ad82d0
 extern i32 memcard_loadfailed;
-// GLOBAL: LEGOINDY 0x00ad82cc
 extern i32 memcard_loadstarted;
-// GLOBAL: LEGOINDY 0x00ad82c8
 extern i32 memcard_loadneeded;
-// GLOBAL: LEGOINDY 0x00ad8224
 extern i32 MenuLoadStarted;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697530
 extern "C" void MenuRequestLoad(void) {
     MenuLoadStarted = 1;
     memcard_loadneeded = 1;
@@ -1037,49 +915,30 @@ extern "C" void MenuRequestLoad(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697560
 extern "C" void MenuRequestSave(void) {
     memcard_saveneeded = 1;
     memcard_savestarted = 0;
     memcard_savefailed = 0;
 }
 
-// GLOBAL: LEGOINDY 0x009704b8
 extern i32 SAVESIZE;
-// GLOBAL: LEGOINDY 0x009704bc
 extern i32 SAVESIZE_ADDITIONAL;
-// GLOBAL: LEGOINDY 0x0093b1b4
 extern i32 saveload_freespace;
-// GLOBAL: LEGOINDY 0x0093b1b0
 extern i32 saveload_cardtype;
-// GLOBAL: LEGOINDY 0x0093b1b8
 extern i32 saveload_cardformatted;
-// GLOBAL: LEGOINDY 0x00ad5120
 extern i32 saveload_filecorrupt;
-// GLOBAL: LEGOINDY 0x00ad510c
 extern i32 saveload_savepresent;
-// GLOBAL: LEGOINDY 0x00ad8380
 extern i32 memcard_slotsused;
-// GLOBAL: LEGOINDY 0x00ad8228
 extern i32 MenuSaveOccurred;
-// GLOBAL: LEGOINDY 0x00ad8358
 extern i32 memcard_cardchanged;
-// GLOBAL: LEGOINDY 0x00ad8274
 extern i32 Menu_DisableCancel;
-// GLOBAL: LEGOINDY 0x00ad8240
 extern i32 Menu_InSaveFlow;
-// GLOBAL: LEGOINDY 0x00ad8250
 extern i32 Menu_LastFlow;
-// GLOBAL: LEGOINDY 0x00ad8278
 extern i32 lastslot;
-// GLOBAL: LEGOINDY 0x00ad827c
 extern i32 slideright;
-// GLOBAL: LEGOINDY 0x00ad8280
 extern i32 slideleft;
-// GLOBAL: LEGOINDY 0x0096f90c
 extern char *apitxt_SAVEGAME;
 
-// FUNCTION: LEGOINDY 0x00697580
 void MenuEnterSave(MENU *menu) {
     MenuSaveOccurred = 0;
     memcard_cardchanged = 0;
@@ -1125,36 +984,28 @@ void MenuEnterSave(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00697730
 void Unk_00697730(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00697740
 void Unk_00697740(void) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697750
 void MenuEnterSaveConfirm(MENU *menu) {
     i32 slot = Menu_InHeaderSave != 0 ? SAVESLOTS : memcard_slot;
     Menu_Overwriteflag = saveload_slotused[slot] != 0;
 }
 
-// GLOBAL: LEGOINDY 0x00ad82f8
 extern i32 memcard_autosavedisabled;
-// GLOBAL: LEGOINDY 0x00ad8354
 extern i32 memcard_autosaveenabled;
-// GLOBAL: LEGOINDY 0x00ad8238
 extern i32 MenuASCancelFinished;
 
-// FUNCTION: LEGOINDY 0x00697780
 void Unk_00697780(void) {
     memcard_autosaveenabled = 1;
     memcard_autosavedisabled = 0;
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x006977a0
 void MenuEnterAutoSaveCancel(MENU *menu) {
     if (MenuASCancelFinished == 0) {
         memcard_autosaveenabled = 0;
@@ -1163,15 +1014,11 @@ void MenuEnterAutoSaveCancel(MENU *menu) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x0093b1bc
 extern i32 g_saveSlotPrev;
-// GLOBAL: LEGOINDY 0x00ad8220
 extern i32 MenuLoadOccurred;
-// GLOBAL: LEGOINDY 0x00ad8244
 extern i32 g_unk00ad8244;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x006977c0
 void FUN_006977c0(MENU *menu) {
     memcard_cardchanged = 0;
     memcard_autosaveenabled = 0;
@@ -1197,31 +1044,25 @@ void FUN_006977c0(MENU *menu) {
 
 void BackupMenu(void);
 
-// FUNCTION: LEGOINDY 0x00697890
 void Unk_00697890(void) {
     memcard_cardchanged = 0;
 }
 
-// GLOBAL: LEGOINDY 0x00ad8234
 extern i32 g_unk00ad8234;
 
-// FUNCTION: LEGOINDY 0x006978a0
 void Unk_006978a0(void) {
     g_unk00ad8234 = 0;
     memcard_cardchanged = 0;
 }
 
-// GLOBAL: LEGOINDY 0x00ad824c
 extern i32 g_unk00ad824c;
 
-// FUNCTION: LEGOINDY 0x006978b0
 void MenuEnterHeaderSave(void) {
     g_unk00ad824c = 1;
     BackupMenuNoFn();
     NewMenuBatte(0x3e8, -1, -1);
 }
 
-// FUNCTION: LEGOINDY 0x006978e0
 void Unk_006978e0(void) {
     memcard_autosaveenabled = 0;
     memcard_autosavedisabled = 0;
@@ -1229,53 +1070,41 @@ void Unk_006978e0(void) {
     BackupMenu();
 }
 
-// FUNCTION: LEGOINDY 0x00697900
 void Unk_00697900(void) {
     Menu_InSaveFlow = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00697910
 void Unk_00697910(void) {
     g_unk00ad8244 = 0;
 }
 
-// GLOBAL: LEGOINDY 0x00ad8248
 extern i32 g_unk00ad8248;
 
-// FUNCTION: LEGOINDY 0x00697920
 void Unk_00697920(void) {
     g_unk00ad8248 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00697930
 void Unk_00697930(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00697940
 void Unk_00697940(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00697950
 void Unk_00697950(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00697960
 void Unk_00697960(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00697970
 void Unk_00697970(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00697980
 void Unk_00697980(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00697990
 void Unk_00697990(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006979a0
 void Unk_006979a0(MENU *menu) {
     if (memcard_cardchanged != 0 || saveload_cardtype != 2) {
         MenuEnterSave(menu);
@@ -1297,17 +1126,14 @@ void Unk_006979a0(MENU *menu) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697a50
 extern "C" void MenuUpdateDoNotRemoveCard(MENU *menu) {
     if (menu->menu_time > 2.0f && saveload_status == 1) {
         BackupMenu();
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ad8340
 extern f32 memcard_formatresult_delay;
 
-// FUNCTION: LEGOINDY 0x00697a80
 void MenuUpdateNotEnoughSpace(MENU *menu) {
     if (menu->confirm_pressed != 0 && menu->selected_row == menu->last_row) {
         MenuSFX = g_Unk0096f874;
@@ -1317,7 +1143,6 @@ void MenuUpdateNotEnoughSpace(MENU *menu) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697ac0
 void MenuUpdateNoMemoryCard(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         MenuSFX = g_Unk0096f874;
@@ -1335,14 +1160,11 @@ void MenuUpdateNoMemoryCard(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00697b30
 void Unk_00697b30(void) {
 }
 
-// GLOBAL: LEGOINDY 0x0096f874
 extern i32 g_unk0096f874;
 
-// FUNCTION: LEGOINDY 0x00697b40
 void Unk_00697b40(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         MenuSFX = g_unk0096f874;
@@ -1351,7 +1173,6 @@ void Unk_00697b40(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00697b70
 void Unk_00697b70(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         MenuSFX = g_Unk0096f874;
@@ -1359,7 +1180,6 @@ void Unk_00697b70(MENU *menu) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697b90
 void FUN_00697b90(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         MenuSFX = g_Unk0096f874;
@@ -1378,7 +1198,6 @@ void FUN_00697b90(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00697c30
 void MenuUpdateFormatting(MENU *menu) {
     if (memcard_formatme != 0) {
         memcard_formatmessage_delay = 1.5f;
@@ -1395,11 +1214,9 @@ void MenuUpdateFormatting(MENU *menu) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ad8300
 extern i32 memcard_deletestarted;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697ca0
 void MenuUpdateDeleteConfirm(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         MenuSFX = g_Unk0096f874;
@@ -1419,11 +1236,9 @@ void MenuUpdateDeleteConfirm(MENU *menu) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ad8348
 extern f32 memcard_deleteresult_delay;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697d20
 void MenuUpdateDeleting(MENU *menu) {
     if (memcard_deleteneeded != 0 || memcard_deletemessage_delay > 0.0f) {
         memcard_deleteresult_delay = 1.5f;
@@ -1438,7 +1253,6 @@ void MenuUpdateDeleting(MENU *menu) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697d80
 void MenuUpdateSaveConfirm(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         MenuSFX = g_Unk0096f874;
@@ -1457,17 +1271,12 @@ void MenuUpdateSaveConfirm(MENU *menu) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ad82dc
 extern i32 memcard_savestarted;
-// GLOBAL: LEGOINDY 0x00ad8328
 extern f32 memcard_savemessage_delay;
-// GLOBAL: LEGOINDY 0x00ad833c
 extern f32 memcard_saveresult_delay;
-// GLOBAL: LEGOINDY 0x00ad8368
 extern i32 memcard_autosave;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697df0
 void MenuUpdateSaving(MENU *menu) {
     if (memcard_saveneeded != 0) {
         memcard_savemessage_delay = 1.5f;
@@ -1493,7 +1302,6 @@ void MenuUpdateSaving(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00697eb0
 void FUN_00697eb0(MENU *menu) {
     if (memcard_cardchanged != 0 || saveload_cardtype != 2) {
         BackupMenuNoFn();
@@ -1505,7 +1313,6 @@ void FUN_00697eb0(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00697f00
 void FUN_00697f00(MENU *menu) {
     if (MenuASCancelFinished != 0) {
         MenuResult = 1;
@@ -1523,13 +1330,10 @@ void FUN_00697f00(MENU *menu) {
 }
 
 void FUN_006977c0(MENU *menu);
-// GLOBAL: LEGOINDY 0x00ad50d0
 extern i32 saveload_slotused[];
-// GLOBAL: LEGOINDY 0x00ad82bc
 extern i32 g_unk00ad82bc;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697f60
 void FUN_00697f60(MENU *menu) {
     if (memcard_cardchanged != 0 || saveload_cardtype != 2) {
         FUN_006977c0(menu);
@@ -1551,7 +1355,6 @@ void FUN_00697f60(MENU *menu) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00697ff0
 void MenuUpdateLoadConfirm(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         MenuSFX = g_Unk0096f874;
@@ -1572,13 +1375,10 @@ void MenuUpdateLoadConfirm(MENU *menu) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ad8324
 extern f32 memcard_loadmessage_delay;
-// GLOBAL: LEGOINDY 0x00ad8338
 extern f32 memcard_loadresult_delay;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00698070
 void MenuUpdateLoading(MENU *menu) {
     if (memcard_loadneeded != 0) {
         memcard_loadmessage_delay = 1.5f;
@@ -1604,7 +1404,6 @@ void MenuUpdateLoading(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00698130
 void Unk_00698130(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         if (menu->selected_row == 0) {
@@ -1621,7 +1420,6 @@ void Unk_00698130(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00698180
 void Unk_00698180(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         if (menu->selected_row == 0) {
@@ -1639,7 +1437,6 @@ void Unk_00698180(MENU *menu) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x006981d0
 void MenuUpdateFormatCancel(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         if (menu->selected_row == 0) {
@@ -1665,10 +1462,8 @@ void MenuUpdateFormatCancel(MENU *menu) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ad50fc
 extern i32 g_unk00ad50fc;
 
-// FUNCTION: LEGOINDY 0x00698280
 void FUN_00698280(MENU *menu) {
     g_unk00ad8234 = 3;
     menu->previous_item = g_unk00ad8234;
@@ -1701,15 +1496,10 @@ void FUN_00698280(MENU *menu) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ad82f4
 extern i32 memcard_autosaveinprogress;
-// GLOBAL: LEGOINDY 0x00ad82e4
 extern i32 memcard_autosaveneeded;
-// GLOBAL: LEGOINDY 0x00ad833c
 extern f32 g_unk00ad833c;
-// GLOBAL: LEGOINDY 0x00ad82f0
 extern f32 g_unk00ad82f0;
-// GLOBAL: LEGOINDY 0x00ad823c
 extern i32 g_unk00ad823c;
 
 struct MenuIdxA {
@@ -1722,19 +1512,14 @@ struct MenuIdB {
     char pad[0x18];
 };
 
-// GLOBAL: LEGOINDY 0x00ad793c
 extern MenuIdxA g_unk00ad793c[];
-// GLOBAL: LEGOINDY 0x0096f9c0
 extern MenuIdB g_unk0096f9c0[];
-// GLOBAL: LEGOINDY 0x00ad82bc
 extern i32 g_unk00ad82bc;
 
-// FUNCTION: LEGOINDY 0x00698300
 i32 Unk_00698300(void) {
     return g_unk00ad82bc;
 }
 
-// FUNCTION: LEGOINDY 0x00698310
 i32 MenuAutosaveBusyCheck(void) {
     i32 i = g_unk0096f864;
     if (i == -1) {
@@ -1757,7 +1542,6 @@ i32 MenuAutosaveBusyCheck(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00698390
 i32 FUN_00698390(void) {
     if (memcard_autosaveinprogress == 0 && memcard_autosaveneeded == 0) {
         if (!(g_unk00ad833c > 0.0f) && !(g_unk00ad82f0 > 0.0f)) {
@@ -1786,119 +1570,62 @@ extern void NuStringTableSetFormat(int value);
 extern int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *label, char *language);
 
 extern unsigned short *NuStringTableGetByName(char *name);
-// GLOBAL: LEGOINDY 0x0097077c
 extern unsigned short *g_txt_GAMENAME;
-// GLOBAL: LEGOINDY 0x00970780
 extern unsigned short *g_txt_GAMETITLE;
-// GLOBAL: LEGOINDY 0x00970784
 extern unsigned short *g_txt_GAMESUBTITLE;
-// GLOBAL: LEGOINDY 0x0096f8e4
 extern unsigned short *g_txt_GEN_YES;
-// GLOBAL: LEGOINDY 0x0096f8e8
 extern unsigned short *g_txt_GEN_NO;
-// GLOBAL: LEGOINDY 0x0096f8ec
 extern unsigned short *g_txt_GEN_OK;
-// GLOBAL: LEGOINDY 0x0096f8f0
 extern unsigned short *g_txt_GEN_CANCEL;
-// GLOBAL: LEGOINDY 0x0096f8f4
 extern unsigned short *g_txt_GEN_RETRY;
-// GLOBAL: LEGOINDY 0x0096f8f8
 extern unsigned short *g_txt_GEN_SLOT;
-// GLOBAL: LEGOINDY 0x0096f8fc
 extern unsigned short *g_txt_GEN_PRESENT;
-// GLOBAL: LEGOINDY 0x0096f900
 extern unsigned short *g_txt_GEN_EMPTY;
-// GLOBAL: LEGOINDY 0x0096f904
 extern unsigned short *g_txt_GEN_NOSPACE;
-// GLOBAL: LEGOINDY 0x0096f908
 extern unsigned short *g_txt_GEN_CONTINUE;
-// GLOBAL: LEGOINDY 0x0096f90c
 extern unsigned short *g_txt_GEN_SAVEGAME;
-// GLOBAL: LEGOINDY 0x0096f910
 extern unsigned short *g_txt_GEN_LOADGAME;
-// GLOBAL: LEGOINDY 0x0096f914
 extern unsigned short *g_txt_GEN_DELETEGAME;
-// GLOBAL: LEGOINDY 0x0096f918
 extern unsigned short *g_txt_GEN_GAMESAVED;
-// GLOBAL: LEGOINDY 0x0096f91c
 extern unsigned short *g_txt_GEN_GAMEOVERWRITTEN;
-// GLOBAL: LEGOINDY 0x0096f920
 extern unsigned short *g_txt_GEN_GAMELOADED;
-// GLOBAL: LEGOINDY 0x0096f924
 extern unsigned short *g_txt_GEN_DELETING;
-// GLOBAL: LEGOINDY 0x0096f928
 extern unsigned short *g_txt_GEN_FORMATTING;
-// GLOBAL: LEGOINDY 0x0096f930
 extern unsigned short *g_txt_GEN_CORRUPTLOAD;
-// GLOBAL: LEGOINDY 0x0096f934
 extern unsigned short *g_txt_GEN_CONFIRMLOAD;
-// GLOBAL: LEGOINDY 0x0096f938
 extern unsigned short *g_txt_GEN_CONFIRMSAVE;
-// GLOBAL: LEGOINDY 0x0096f93c
 extern unsigned short *g_txt_GEN_CONFIRMOVERWRITE;
-// GLOBAL: LEGOINDY 0x0096f940
 extern unsigned short *g_txt_GEN_DOYOUWANTTOSTART;
-// GLOBAL: LEGOINDY 0x0096f944
 extern unsigned short *g_txt_GEN_DOYOUWANTTOABORT;
-// GLOBAL: LEGOINDY 0x0096f948
 extern unsigned short *g_txt_GEN_DOYOUWANTTOABORTLOAD;
-// GLOBAL: LEGOINDY 0x0096f94c
 extern unsigned short *g_txt_GEN_DOYOUWANTTOABORTFORMAT;
-// GLOBAL: LEGOINDY 0x0096f950
 extern unsigned short *g_txt_GEN_CONTINUEWITHOUTSAVING;
-// GLOBAL: LEGOINDY 0x0096f92c
 extern unsigned short *g_txt_GEN_GAMEOVERWRITING;
-// GLOBAL: LEGOINDY 0x0096f954
 extern unsigned short *g_txt_GEN_NEWSAVE;
-// GLOBAL: LEGOINDY 0x0096f958
 extern unsigned short *g_txt_GEN_CONTINUEWITHOUTLOADING;
-// GLOBAL: LEGOINDY 0x0096f95c
 extern unsigned short *g_txt_GEN_COMPLETED;
-// GLOBAL: LEGOINDY 0x0096f960
 extern unsigned short *g_txt_GEN_SELECT;
-// GLOBAL: LEGOINDY 0x0096f964
 extern unsigned short *g_txt_GEN_BACK;
-// GLOBAL: LEGOINDY 0x0096f968
 extern unsigned short *g_txt_GEN_VIBRATION;
-// GLOBAL: LEGOINDY 0x0096f96c
 extern unsigned short *g_txt_GEN_CONFIRMDELETE;
-// GLOBAL: LEGOINDY 0x0096f970
 extern unsigned short *g_txt_GEN_PROGRESS;
-// GLOBAL: LEGOINDY 0x0096f974
 extern unsigned short *g_txt_GEN_TIMEPLAYED;
-// GLOBAL: LEGOINDY 0x0096f97c
 extern unsigned short *g_txt_GEN_PCPRESSSTART;
-// GLOBAL: LEGOINDY 0x0096f988
 extern unsigned short *g_txt_GEN_PCPRESSSTARTFE;
-// GLOBAL: LEGOINDY 0x0096f98c
 extern unsigned short *g_txt_GEN_PCPRESSSTARTP1;
-// GLOBAL: LEGOINDY 0x0096f990
 extern unsigned short *g_txt_GEN_PCPRESSSTARTP2;
-// GLOBAL: LEGOINDY 0x0096f980
 extern unsigned short *g_txt_GEN_OVERWRITEWARNING;
-// GLOBAL: LEGOINDY 0x0096f984
 extern unsigned short *g_txt_GEN_CONFIRMDISABLESAVE;
-// GLOBAL: LEGOINDY 0x0096f994
 extern unsigned short *g_txt_PC_GAMESAVING;
-// GLOBAL: LEGOINDY 0x0096f998
 extern unsigned short *g_txt_PC_GAMELOADING;
-// GLOBAL: LEGOINDY 0x0096f99c
 extern unsigned short *g_txt_PC_FAILEDTOLOAD;
-// GLOBAL: LEGOINDY 0x0096f9a0
 extern unsigned short *g_txt_PC_FAILEDTOSAVE;
-// GLOBAL: LEGOINDY 0x0096f9a4
 extern unsigned short *g_txt_PC_FAILEDTOOVERWRITE;
-// GLOBAL: LEGOINDY 0x0096f9a8
 extern unsigned short *g_txt_PC_NODATAAVAILABLE;
-// GLOBAL: LEGOINDY 0x0096f9ac
 extern unsigned short *g_txt_PC_AUTOSAVE_ENABLED;
-// GLOBAL: LEGOINDY 0x0096f9b0
 extern unsigned short *g_txt_PC_FORMATTINGCOMPLETE;
-// GLOBAL: LEGOINDY 0x0096f9b4
 extern unsigned short *g_txt_PC_DELETECOMPLETE;
-// GLOBAL: LEGOINDY 0x0096f9b8
 extern unsigned short *g_txt_PC_NOTENOUGHSPACE;
-// GLOBAL: LEGOINDY 0x0096f978
 extern unsigned short *g_txt_PC_CONTROLLERREMOVED;
 struct PrimMtl;
 
@@ -1908,27 +1635,22 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
 void NuPrimFlushCount(void);
 
-// FUNCTION: LEGOINDY 0x00698430
 i32 Unk_00698430(void) {
     return MenuValidated != 0 ? g_unk00ad8244 : 0;
 }
 
-// FUNCTION: LEGOINDY 0x00698440
 i32 Unk_00698440(void) {
     return MenuValidated != 0 ? g_unk00ad8248 : 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x00698450
 i32 Menu_CurrentId(void) {
     return MenuInfo[g_unk00ad793c[g_unk0096f864].menu].data[0];
 }
 
-// GLOBAL: LEGOINDY 0x00ad83c8
 extern i32 MenuMemCardFade;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00698480
 void MenuDrawMemCardFade(void) {
     if (FUN_00698390()) {
         if (MenuMemCardFade < 0x80) {
@@ -1949,7 +1671,6 @@ void MenuDrawMemCardFade(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00698540
 void MenuLoadTechnicalStrings(char *filepath, char *language, VARIPTR *buffer, VARIPTR buffer_end) {
     NuStringTableSetBank(2);
     NuStringTableSetFormat(0);

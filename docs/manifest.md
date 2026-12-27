@@ -37,16 +37,15 @@ run `make refresh`.
 On a whole-tree `make check` (not when you name files), every relocation of our object is resolved to a game address without the exe
 and compared with what the manifest recorded for that operand: target +
 addend must equal it, after following the exe's incremental-link thunks.
-Resolved by `// GLOBAL:` (the same file's annotation wins), the exact mangled
-name of an annotated function (a `// STUB:` by unique name), a label in the
+Resolved by the linker name's row in `config/symbols.csv` (a file-local name by its own file's row), a label in the
 function's own section (jump tables), `__real@` float constants and string
 literals (our bytes hashed and compared with `consts.tsv`; `__FILE__` strings
-are skipped). A global with no `// GLOBAL:` is taken to be at the address in its
+are skipped). A global with no row is taken to be at the address in its
 name (`g_unk029f18a0`, `DAT_00850fac`, `g_9ceff8`, `g_str0086fb14`), and so is
-a function nobody annotated (`FUN_006fda90`). So loading the wrong global,
+a function without a row (`FUN_006fda90`). So loading the wrong global,
 calling the wrong function or a wrong struct offset in an addend fails with
 `DIFF ... relocation at +0x..`. A target nothing names (a global or a function
-with neither) is counted as "unverified" and not checked: annotate it to get it
+with neither) is counted as "unverified" and not checked: give it a row to get it
 checked. `tools/match.py` runs the same
 logic against the exe (pre-commit hook).
 
@@ -64,7 +63,7 @@ interleaves is an error.
 
 ### Asm
 
-"The compiler won't give me these bytes" is not a reason for asm: that function stays a `// STUB:` in C.
+"The compiler won't give me these bytes" is not a reason for asm: that function stays inexact in C.
 The exception is a function that was asm in the game's own source, listed in `ASM` in
 `tools/manifest.py`. An entry pins one function by hash, and needs both of these:
 
@@ -84,7 +83,7 @@ exception like one in `ASM`: ask the owner first.
 **Exact match** is matched bytes over bytes of game code: every function Ghidra found in the game's
 part of `.text` (`GAME` in `tools/progress.py`) that is not a named library function, corrected by
 `config/sizes.tsv` where Ghidra has a size wrong. A matched function counts the bytes it compiles to. A
-stub counts nothing. **Functions matched** is the same by count.
+function that is not exact counts nothing. **Functions matched** is the same by count.
 
 The share of the whole `LEGOIndy.exe` is the other view: bytes `src/` produces at the original's address,
 over the size of the file. Game code is current; data and the rest are as of the last `make refresh`
@@ -99,6 +98,7 @@ over the size of the file. Game code is current; data and the rest are as of the
 | file in `config/` | what |
 |---|---|
 | `confirmed.txt`, `rejected.txt` | names checked by hand, and saga-pc pairings proven wrong |
+| `symbols.csv` | the address of every function and variable, under its linker name ([rules](source-rules.md#names-and-addresses)); `tools/decomp.py symbols` keeps it up to date |
 | `starts.txt` | function starts the manifest generator cannot find by itself |
 | `skip.txt` | addresses `make new` should not offer at random |
 
@@ -114,8 +114,9 @@ input changed, read the diff, and commit it on its own.
 | `config/recorded.tsv` | exe, `src/` | `tools/manifest.py generate` |
 | `config/sagapc-names.csv` | the manifest, `ref/saga-pc`, `confirmed.txt`, `rejected.txt`, `src/` | `tools/decomp.py sagapc_match --names` |
 | `docs/mapping/linkmap.md` | exe, Ghidra's stats dump | `tools/decomp.py linkmap` |
-| `config/sizes.tsv`, `fuzzy.tsv` | exe, `src/` | `tools/progress.py --refresh` |
+| `config/sizes.tsv` | exe, `src/` | `tools/progress.py --refresh` |
 | `config/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries | `tools/decomp.py linkstat` |
+| `matching.json` | the manifest, `config/symbols.csv`, `src/` | `tools/decomp.py results` (`make proof`) |
 | the README numbers, `docs/badges/` | all of the above | `tools/progress.py --readme` (`make proof`) |
 
 `config/lb1-map.tsv` is not rebuilt here: it is the result of a one-time comparison
@@ -123,7 +124,7 @@ input changed, read the diff, and commit it on its own.
 
 `make ghidra-import` seeds Ghidra with the starts and sizes in `src/`, so `functions.tsv` and the manifest
 follow matched code between two refreshes. That is why their diffs are read before they are committed.
-`sizes.tsv`, `fuzzy.tsv` and `sagapc-names.csv` fall behind as `src/` moves; none of them can make a wrong
+`sizes.tsv` and `sagapc-names.csv` fall behind as `src/` moves; none of them can make a wrong
 match pass.
 
 ## What it publishes

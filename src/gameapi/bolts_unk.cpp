@@ -173,7 +173,6 @@ struct Unk5cd8f0Obj {
     Unk5cd8f0Inner *inner;
 };
 
-// FUNCTION: LEGOINDY 0x005cd8f0
 i32 Unk_005cd8f0(Unk5cd8f0Obj *o) {
     Unk5cd8f0Inner *p = o->inner;
     if (p) {
@@ -314,7 +313,6 @@ struct NETMESSAGE {
     void Read(void *dst, i32 size, i32 count);
 };
 
-// FUNCTION: LEGOINDY 0x005cdc70
 u8 *NETMESSAGE_DATA::GetBytes() {
     return bytes;
 }
@@ -451,12 +449,10 @@ struct Unk_005cdc80_s {
     Unk_005cdc80_s *Get();
 };
 
-// FUNCTION: LEGOINDY 0x005cdc80
 Unk_005cdc80_s *Unk_005cdc80_s::Get() {
     return this;
 }
 
-// FUNCTION: LEGOINDY 0x005cdc90
 void NETMESSAGE::Write16(const u16 &value) {
     if (data != 0) {
         NuMemCpy(data->GetBytes() + write, &value, 2);
@@ -465,7 +461,6 @@ void NETMESSAGE::Write16(const u16 &value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005cdcd0
 void NETMESSAGE::Write32(const i32 &value) {
     if (data != 0) {
         NuMemCpy(data->GetBytes() + write, &value, 4);
@@ -474,7 +469,6 @@ void NETMESSAGE::Write32(const i32 &value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005cdd10
 void NETMESSAGE::Read16(u16 &value) {
     if (data != 0) {
         NuMemCpy(&value, data->GetBytes() + read, 2);
@@ -483,7 +477,6 @@ void NETMESSAGE::Read16(u16 &value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005cdd40
 void NETMESSAGE::Read32(i32 &value) {
     if (data != 0) {
         NuMemCpy(&value, data->GetBytes() + read, 4);
@@ -492,7 +485,6 @@ void NETMESSAGE::Read32(i32 &value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005cdd70
 void NETMESSAGE::ReadS16(i16 &value) {
     if (data != 0) {
         NuMemCpy(&value, data->GetBytes() + read, 2);
@@ -501,16 +493,13 @@ void NETMESSAGE::ReadS16(i16 &value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005cddc0
 i32 NETMESSAGE_DATA::IsReferenced() const {
     return references > 0;
 }
 
-// FUNCTION: LEGOINDY 0x005cdde0
 NETMESSAGE_DATA::~NETMESSAGE_DATA() {
 }
 
-// FUNCTION: LEGOINDY 0x005cddf0
 void NETMESSAGE::Write(const void *src, i32 size, i32 count) {
     if (data == 0) {
         return;
@@ -534,7 +523,6 @@ void NETMESSAGE::Write(const void *src, i32 size, i32 count) {
     write += total;
 }
 
-// FUNCTION: LEGOINDY 0x005cde80
 void NETMESSAGE::Read(void *dst, i32 size, i32 count) {
     if (data == 0) {
         return;
@@ -558,18 +546,15 @@ void NETMESSAGE::Read(void *dst, i32 size, i32 count) {
     read += total;
 }
 
-// FUNCTION: LEGOINDY 0x005cf060
 NETMESSAGE_DATA *NETMESSAGE_DATA::AcquireFirstReference() {
     references = 1;
     return this;
 }
 
-// SYNTHETIC: LEGOINDY 0x005cf070 NETMESSAGE_DATA::`scalar deleting dtor'
 void Unk_InlineUser_005cf070(NETMESSAGE_DATA *p) {
     p->~NETMESSAGE_DATA();
 }
 
-// FUNCTION: LEGOINDY 0x005cf090
 NETMESSAGE_DATA *NETMESSAGE_POOL::Allocate() {
     for (NETMESSAGE_DATA *p = items; p != items + 4; p++) {
         if (!(p->references > 0u)) {
@@ -579,19 +564,16 @@ NETMESSAGE_DATA *NETMESSAGE_POOL::Allocate() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005cf0c0
 void NETMESSAGE_DATA::ResetReferences() {
     references = 0;
 }
 
-// FUNCTION: LEGOINDY 0x005cf0d0
 NETMESSAGE::NETMESSAGE(u32 offset) {
     data = g_unk00acd560.Allocate();
     read = offset;
     write = offset;
 }
 
-// FUNCTION: LEGOINDY 0x005cf120
 void NETMESSAGE_DATA::DropReference() {
     if (references > 1) {
         references = references - 1;
@@ -600,7 +582,6 @@ void NETMESSAGE_DATA::DropReference() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005cf140
 NETMESSAGE::~NETMESSAGE() {
     if (data != 0) {
         data->DropReference();

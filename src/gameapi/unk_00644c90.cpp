@@ -54,11 +54,8 @@ typedef struct TELEPORTPROGRESS_s {
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-// GLOBAL: LEGOINDY 0x0093a324
 static char *Teleport_Prefix = "TLT_";
-// GLOBAL: LEGOINDY 0x0093a32c
 static char *Teleport_OutputNames[2] = {"Occupied", "Not Occupied"};
-// GLOBAL: LEGOINDY 0x0093a334
 i32 teleport_gizmotype_id = -1;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -74,12 +71,10 @@ void *Teleports_ReserveBufferSpace(void *world_ptr) {
     return world->teleports;
 }
 
-// FUNCTION: LEGOINDY 0x00643850
 void *Teleports_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(TELEPORTPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x00643870
 void Teleports_ClearProgress(void *world, void *progress_ptr) {
     TELEPORTPROGRESS *progress = (TELEPORTPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -189,7 +184,6 @@ struct Unklb1x0066da00Obj {
     u8 flags1310; // 0x1310
 };
 
-// FUNCTION: LEGOINDY 0x00644c90
 i32 Teleport_ActivateRev(GIZMO *gizmo, i32 activate, i32 flags) {
     if (gizmo == NULL) {
         return 0;
@@ -209,7 +203,6 @@ i32 Teleport_ActivateRev(GIZMO *gizmo, i32 activate, i32 flags) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00644cf0
 void Teleport_Activate(GIZMO *gizmo, i32 activate) {
     TELEPORT *teleport = (TELEPORT *)gizmo->object;
     if (activate != 0) {
@@ -220,7 +213,6 @@ void Teleport_Activate(GIZMO *gizmo, i32 activate) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00644d20
 i32 Teleport_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     return world != NULL ? world->current_level->max_teleports : 0;
@@ -236,7 +228,6 @@ void Teleport_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, voi
     }
 }
 
-// FUNCTION: LEGOINDY 0x00644da0
 char *Teleport_GetGizmoName(GIZMO *gizmo) {
     if (gizmo != NULL && gizmo->object != NULL) {
         return (char *)gizmo->object;
@@ -244,7 +235,6 @@ char *Teleport_GetGizmoName(GIZMO *gizmo) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00644dc0
 i32 Teleport_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
     if (gizmo != NULL && gizmo->object != NULL) {
         TELEPORT *teleport = (TELEPORT *)gizmo->object;
@@ -264,7 +254,6 @@ i32 Teleport_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00644e00
 char *Teleport_GetOutputName(GIZMO *gizmo, i32 output_index) {
     if ((u32)output_index <= 1) {
         return Teleport_OutputNames[output_index];
@@ -272,17 +261,14 @@ char *Teleport_GetOutputName(GIZMO *gizmo, i32 output_index) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00644e20
 i32 Teleport_GetNumOutputs(GIZMO *gizmo) {
     return 2;
 }
 
-// FUNCTION: LEGOINDY 0x00644e30
 void Teleport_SetVisibility(GIZMO *gizmo, i32 visible) {
     ((TELEPORT *)gizmo->object)->visible = visible;
 }
 
-// FUNCTION: LEGOINDY 0x00644e50
 i32 Teleport_GetVisibility(GIZMO *gizmo) {
     if (gizmo != NULL && ((TELEPORT *)gizmo->object)->visible) {
         return 1;
@@ -296,7 +282,6 @@ void Teleports_Reset(void *world, void *unused, void *progress);
 
 i32 Teleports_Load(void *world, void *unused);
 
-// FUNCTION: LEGOINDY 0x00644e70
 ADDGIZMOTYPE *Teleport_RegisterGizmo(i32 type_id) {
     static ADDGIZMOTYPE addtype;
 

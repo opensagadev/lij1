@@ -20,29 +20,22 @@ struct Unk005853e0Set {
     RTL_SET *GetIndexedSet(u32 index);
 };
 
-// GLOBAL: LEGOINDY 0x00a31e90
 extern RTL_LIGHT *g_Unk00a31e90;
 
 struct Unk58f350ChainOwner {
     char *Alloc(i32 size, i32 clear, i32 a3, i32 a4);
 };
 
-// GLOBAL: LEGOINDY 0x02a1220c
 extern Unk58f350ChainOwner *g_unk02a1220c;
-// GLOBAL: LEGOINDY 0x02a121ff
 extern signed char Placeable_CurrentLedFile;
-// GLOBAL: LEGOINDY 0x00932348
 extern f32 g_unk00932348;
 
 struct Unk585280IV3 {
     i32 a, b, c;
 };
 
-// GLOBAL: LEGOINDY 0x00ad5840
 extern Unk585280IV3 nuvec_zero;
-// GLOBAL: LEGOINDY 0x0093b7b0
 extern Unk585280IV3 g_unk0093b7b0;
-// GLOBAL: LEGOINDY 0x00a31ed4
 extern i32 g_unk00a31ed4;
 #include "lb1/nu2api/numath/nuvec_api.h"
 
@@ -89,7 +82,6 @@ static inline Unk585280Light *rtlAlloc(void) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00585280
 Unk585280Light *Unk005853e0Set::Create(i32 a, i32 b, i32 c) {
     i32 slot = Placeable_CurrentLedFile;
     if (slots[slot] == 0) {
@@ -133,7 +125,6 @@ Unk585280Light *Unk005853e0Set::Create(i32 a, i32 b, i32 c) {
     return light;
 }
 
-// FUNCTION: LEGOINDY 0x005853e0
 void Unk005853e0Set::Release(char *light, int unused) {
     char c = light[0x80];
     g_Unk00a31e90 = slots[c];
@@ -142,7 +133,6 @@ void Unk005853e0Set::Release(char *light, int unused) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00585410
 RTL_SET *Unk005853e0Set::GetIndexedSet(u32 i) {
     if (i <= 31 && slots[i] != 0) {
         g_Unk00a31e90 = slots[i];

@@ -8,9 +8,7 @@
 
 static f32 NuFdiv(f32 a, f32 b);
 
-// FUNCTION: LEGOINDY 0x005b4cb0
 static f32 NuSinApprox(i32 angle);
-// GLOBAL: LEGOINDY 0x00933f78
 extern ADDGAMEMSG AddGameMsg_Default;
 
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
@@ -20,10 +18,8 @@ struct Unk5b4d80Slot {
     char pad1[0x117];
 };
 
-// GLOBAL: LEGOINDY 0x00ab89d4
 extern Unk5b4d80Slot g_unk00ab89d4[128];
 
-// FUNCTION: LEGOINDY 0x005b4d80
 void ResetGameMessages(void) {
     Unk5b4d80Slot *p;
     for (p = g_unk00ab89d4; (i32)p < (i32)(g_unk00ab89d4 + 128); p++) {
@@ -67,15 +63,12 @@ typedef struct AGMSlot {
     void (*end_fn)(void *);
 } AGMSlot;
 struct GAMEMESSAGE_s;
-// GLOBAL: LEGOINDY 0x00ab88d8
 extern GAMEMESSAGE_s GameMsgs[];
-// GLOBAL: LEGOINDY 0x00ac14d8
 extern i32 GameMessageIndex;
 struct nuhspecial_s;
 
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
-// FUNCTION: LEGOINDY 0x005b4da0
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message) {
     AGMSlot *slot;
     AGMSlot fallback;
@@ -212,7 +205,6 @@ found:
     return (GAMEMESSAGE_s *)slot;
 }
 
-// FUNCTION: LEGOINDY 0x005b51d0
 void *AddGameMessage(char *text, nuvec_s *position, float scale, nuvec_s *target_position, float target_scale, unsigned char red,
                      unsigned char green, unsigned char blue, u32 flags, float duration) {
     ADDGAMEMSG message = AddGameMsg_Default;
@@ -229,10 +221,8 @@ void *AddGameMessage(char *text, nuvec_s *position, float scale, nuvec_s *target
     return AddGameMsg(&message);
 }
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOINDY 0x005b5250
 void UpdateGameMessages(void) {
     AGMSlot *message = (AGMSlot *)GameMsgs;
     void (*callback)(void *);
@@ -361,7 +351,6 @@ typedef struct DETONATORSYS_s {
     void (*callback)(DETONATOR_s *, float &); // 0xd0
 } DETONATORSYS_s;
 
-// GLOBAL: LEGOINDY 0x009334bc
 extern nuvec_s v001;
 
 // 0x118 bytes per message; only the fields FindGameMsgs reads are declared.
@@ -376,12 +365,10 @@ typedef struct GAMEMESSAGE_s {
     u8 pad103[0x118 - 0x103];
 } GAMEMESSAGE_s;
 
-// GLOBAL: LEGOINDY 0x00ab88d8
 extern GAMEMESSAGE_s GameMsgs[128];
 
 void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count, NUMTX *matrix);
 
-// FUNCTION: LEGOINDY 0x005b4c50
 static f32 GameMessagesFabs(f32 f) {
     f32 rv;
 
@@ -389,7 +376,6 @@ static f32 GameMessagesFabs(f32 f) {
     return rv;
 }
 
-// FUNCTION: LEGOINDY 0x005b5530
 void FUN_005b5530(nuvec_s *camera_position, nuvec_s *camera_right, nuvec_s *camera_direction) {
     AGMSlot *message = (AGMSlot *)GameMsgs;
     AGMSlot *end = message + 128;
@@ -437,7 +423,6 @@ i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y, f32 
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 extern nuhspecial_s *(*g_unk00ac14dc)(void *message);
 
-// FUNCTION: LEGOINDY 0x005b5640
 void DrawGameMessages(void) {
     AGMSlot *message = (AGMSlot *)GameMsgs;
     i32 index;
@@ -541,7 +526,6 @@ void DrawGameMessages(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005b5b60
 void AddGameMsgCount(nuvec_s *position, i32 count, i32 total, unsigned char red, unsigned char green, unsigned char blue,
                      float field_0xd4) {
     char text[32];
@@ -558,7 +542,6 @@ void AddGameMsgCount(nuvec_s *position, i32 count, i32 total, unsigned char red,
 void AddFancyMessageRGB(char *arg0, f32 arg1, f32 arg2, f32 arg3, f32 arg4, i32 arg5, u8 arg6, u8 arg7, u8 arg8);
 
 // from saga-pc legoapi/gamemessages.cpp
-// FUNCTION: LEGOINDY 0x005b5d50
 void AddFancyMessage(char *text, float x, float y, float scale, float duration, i32 message_id, i32 colour_type) {
     u8 red;
     u8 green;
@@ -741,7 +724,6 @@ struct Unklb1x_5d5_f70Obj {
 };
 
 void NuCameraTransformScreenClip(f32 *screen, f32 *world, i32 count, f32 *mtx);
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unklb1x_5de_c50Hit {

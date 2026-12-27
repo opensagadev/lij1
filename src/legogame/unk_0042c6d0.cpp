@@ -130,10 +130,8 @@ struct Unklb1x_432_2d0Obj {
     Unklb1x_432_2d0Ride *p1144;
 };
 
-// GLOBAL: LEGOINDY 0x00917ec0
 extern char g_unk00917ec0[];
 
-// FUNCTION: LEGOINDY 0x0042d190
 i32 FUN_0042d190(i32 a, char **name) {
     if (name != 0) {
         *name = g_unk00917ec0;
@@ -183,7 +181,6 @@ struct MISSIONSYS_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 
 void AIScriptProcessorInit(AISYS_s *sys, void *ai, void *process, void *a, char *name, void *c, i32 d, void *script, void *state);
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 extern i32 FreePlay;
 
@@ -251,7 +248,6 @@ init:
     }
 }
 
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 struct Unklb1x00432860Obj {
@@ -287,12 +283,10 @@ struct Unklb1x_432_eb0World {
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
-// FUNCTION: LEGOINDY 0x0042d5e0
 void FUN_0042d5e0(Unk42d2e0Obj *obj) {
     InitPartyCharacterScript(obj, 1);
 }
 
-// FUNCTION: LEGOINDY 0x0042d600
 i32 GizBuildit_AutoBuildPos_Game(void *context, nuvec_s *position, nuvec_s *result, u16 *angle) {
     WORLDINFO_s *world = (WORLDINFO_s *)context;
     ATTRACTO_s *attracto;
@@ -360,14 +354,10 @@ struct Unk4329d0Big {
     u32 w[0x27];
 };
 
-// GLOBAL: LEGOINDY 0x009c3c04
 extern i32 g_unk009c3c04;
-// GLOBAL: LEGOINDY 0x00922bc8
 extern f32 g_unk00922bc8;
-// GLOBAL: LEGOINDY 0x00922bcc
 extern f32 g_unk00922bcc;
 
-// FUNCTION: LEGOINDY 0x0042dc00
 i32 Unk_0042dc00(void) {
     if ((i32)((Unk42d2e0World *)WORLD)->area == g_unk009c3c04) {
         g_unk00922bcc = 400.0f;
@@ -379,7 +369,6 @@ i32 Unk_0042dc00(void) {
 
 extern "C" void Hub_ResetPanel(void);
 
-// FUNCTION: LEGOINDY 0x0042dc50
 void FUN_0042dc50(void) {
     Hub_ResetPanel();
 }
@@ -399,21 +388,17 @@ struct LevelData004afd60;
 
 i32 GetMenuID();
 
-// FUNCTION: LEGOINDY 0x0042dcd0
 i32 Unk_0042dcd0(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0042dfb0
 void LEGO_AllGoldBricksFn(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0042dfc0
 int ReturnZero_0042dfc0(i32 unused) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0042e1e0
 i32 Unk_0042e1e0(void) {
     GetMenuID();
     return 0;
@@ -451,12 +436,10 @@ struct CharDataBlock {
     char pad4[0x240 - 0x238];
 };
 
-// FUNCTION: LEGOINDY 0x0042e1f0
 i32 Unk_0042e1f0(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0042e250
 i32 Unk_0042e250(void) {
     return 0;
 }
@@ -470,14 +453,10 @@ struct Unklb1x_433_310Obj {
     u8 b15c3;
 };
 
-// GLOBAL: LEGOINDY 0x00ad1cbc
 extern f32 minikittime;
-// GLOBAL: LEGOINDY 0x00aab224
 extern i32 ChallengeMode;
-// GLOBAL: LEGOINDY 0x00acc918
 extern f32 g_unk00acc918;
 
-// FUNCTION: LEGOINDY 0x0042e360
 f32 Unk_0042e360(void) {
     if ((minikittime > 0.0f && ChallengeMode == 0) || g_unk00acc918 > 0.0f) {
         return 0.0f;
@@ -485,18 +464,12 @@ f32 Unk_0042e360(void) {
     return 1.0f;
 }
 
-// GLOBAL: LEGOINDY 0x009c2128
 extern i32 g_unk009c2128;
-// GLOBAL: LEGOINDY 0x009c2120
 extern i32 g_unk009c2120[2];
-// GLOBAL: LEGOINDY 0x00acc89c
 extern i16 HubFreePlayModel[2];
-// GLOBAL: LEGOINDY 0x00acc8a0
 extern u8 HubMissionActive0;
-// GLOBAL: LEGOINDY 0x00acc8a1
 extern u8 HubMissionActive1;
 
-// FUNCTION: LEGOINDY 0x0042e3f0
 void FUN_0042e3f0(i16 *ids) {
     i32 count;
     if (((Unk42d2e0World *)WORLD)->area == 0 || (((u8 *)((Unk42d2e0World *)WORLD)->area)[0x7c] & 0x40) == 0 || GetMenuID() != 0x13 ||
@@ -821,7 +794,6 @@ struct Objectlb1x00435140 {
 #define WORLD00435140 ((World00435140 *)WORLD)
 #define WORLDINFOlb1x00435140 ((WORLDINFO_s *)WORLD)
 #define PLAYERSlb1x00435140 ((Objectlb1x00435140 **)Player)
-// GLOBAL: LEGOINDY 0x00acc918
 extern f32 g_unk00acc918;
 struct nuhspecial_s;
 struct PART_s;
@@ -994,7 +966,6 @@ struct Pickuplb1x00436170 {
 
 extern i32 newgamecam;
 
-// FUNCTION: LEGOINDY 0x0042fd40
 i32 Game_IgnoreInput(void) {
     return newgamecam != 0;
 }

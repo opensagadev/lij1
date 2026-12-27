@@ -4,10 +4,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-// GLOBAL: LEGOINDY 0x00ad2a3c
 static CHARPIVOT *CharPivot = 0;
 
-// FUNCTION: LEGOINDY 0x006336a0
 void CharPivot_Init(CHARPIVOT *table) {
     CharPivot = table;
     if (table != NULL) {

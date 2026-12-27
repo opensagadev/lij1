@@ -12,14 +12,12 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-// GLOBAL: LEGOINDY 0x009e2f84
 static NuMusic *the_music_player = 0;
 
 // name is a pairing hint (saga-pc-guess): verify
 // Empty in this build; called with the name when a track lookup fails.
 static void PCMusicTrackNotFound(...);
 
-// FUNCTION: LEGOINDY 0x0052c980
 void NuMusic::Voice::SetStatusFn(i32 new_status, i32 tag) {
     if (new_status != status) {
         PCMusicTrackNotFound(tag, stream_index, NuMusicVoiceStatusText[status], NuMusicVoiceStatusText[new_status]);
@@ -28,7 +26,6 @@ void NuMusic::Voice::SetStatusFn(i32 new_status, i32 tag) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052d950
 void NuMusic::SetFader(f32 target, f32 fade_seconds) {
     if (this == NULL || the_music_player == NULL) {
         return;
@@ -45,7 +42,6 @@ void NuMusic::SetFader(f32 target, f32 fade_seconds) {
     fader_rate = 0.0f;
 }
 
-// FUNCTION: LEGOINDY 0x0052d8c0
 void NuMusic::SetMasterVolume(f32 volume) {
     if (this == NULL || the_music_player == NULL) {
         return;
@@ -54,7 +50,6 @@ void NuMusic::SetMasterVolume(f32 volume) {
     master_volume = MAX(0.0f, MIN(1.0f, volume));
 }
 
-// FUNCTION: LEGOINDY 0x0052d780
 i32 NuMusic::GetAlbumHandle(const char *name) {
     i32 i;
 
@@ -72,7 +67,6 @@ i32 NuMusic::GetAlbumHandle(const char *name) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052d7e0
 i32 NuMusic::SetAlbum(i32 handle) {
     if (this != NULL && the_music_player != NULL && handle >= 0x12345678) {
         i32 index = handle - 0x12345678;
@@ -84,7 +78,6 @@ i32 NuMusic::SetAlbum(i32 handle) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052d9b0
 void NuMusic::SetClassVolume(u32 class_mask, f32 volume) {
     if (this == NULL || the_music_player == NULL) {
         return;
@@ -112,7 +105,6 @@ void NuMusic::SetClassVolume(u32 class_mask, f32 volume) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052dd70
 void NuMusic::GetSoundFiles(nusound_filename_info_s **files, i32 *count) {
     if (this != NULL) {
         if (files != NULL) {
@@ -131,7 +123,6 @@ void NuMusic::GetSoundFiles(nusound_filename_info_s **files, i32 *count) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052ddc0
 extern "C" f32 numusicGetDuckVolume(void) {
     f32 volume;
 
@@ -143,7 +134,6 @@ extern "C" f32 numusicGetDuckVolume(void) {
     return volume;
 }
 
-// FUNCTION: LEGOINDY 0x0052ca00
 i32 NuMusic::ClassToIX(u32 class_mask) {
     for (i32 index = 0; index < 6; index++) {
         if (class_mask == (1u << index)) {
@@ -153,17 +143,14 @@ i32 NuMusic::ClassToIX(u32 class_mask) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x0052cb70
 const char *NuMusic::ClassToName(u32 class_mask) {
     return "UNKNOWN";
 }
 
-// FUNCTION: LEGOINDY 0x0052c9f0
 void NuMusic::Track::SetEntryTime(f32 time) {
     start_offset = time;
 }
 
-// FUNCTION: LEGOINDY 0x0052ca30
 NuMusic::Track *NuMusic::Album::GetTrack(u32 class_mask) {
     i32 index = ClassToIX(class_mask);
     if (index != -1) {
@@ -172,7 +159,6 @@ NuMusic::Track *NuMusic::Album::GetTrack(u32 class_mask) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0052c9c0
 void NuMusic::Track::ManageEntryTime(void) {
     if (entry_count != 0) {
         entry_index = (entry_index + 1) % entry_count;
@@ -182,7 +168,6 @@ void NuMusic::Track::ManageEntryTime(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052c820
 NuMusic::Voice *NuMusic::FindVoiceByTrack(Track *track) {
     i32 index;
 
@@ -196,7 +181,6 @@ NuMusic::Voice *NuMusic::FindVoiceByTrack(Track *track) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0052c870
 NuMusic::Voice *NuMusic::FindVoiceByClass(u32 class_mask) {
     i32 index;
 
@@ -209,7 +193,6 @@ NuMusic::Voice *NuMusic::FindVoiceByClass(u32 class_mask) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0052c8c0
 NuMusic::Voice *NuMusic::FindVoiceByClassAndStatus(u32 class_mask, u32 status) {
     i32 index;
 
@@ -222,7 +205,6 @@ NuMusic::Voice *NuMusic::FindVoiceByClassAndStatus(u32 class_mask, u32 status) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0052c930
 NuMusic::Voice *NuMusic::FindIdleVoice(void) {
     i32 index;
 
@@ -239,7 +221,6 @@ NuMusic::Voice *NuMusic::FindIdleVoice(void) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0052ca70
 i32 NuMusic::Album::GetTracks(u32 class_mask, Track **out_tracks) {
     i32 count = 0;
     i32 index;
@@ -255,7 +236,6 @@ i32 NuMusic::Album::GetTracks(u32 class_mask, Track **out_tracks) {
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x0052cb00
 void NuMusic::Album::Initialise(void) {
     i32 class_index;
 
@@ -272,7 +252,6 @@ void NuMusic::Album::Initialise(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052cd00
 i32 NuMusic::PauseTrack(u32 class_mask) {
     i32 changed = 0;
     Track *tracks_to_pause[6];
@@ -304,7 +283,6 @@ i32 NuMusic::PauseTrack(u32 class_mask) {
     return changed;
 }
 
-// FUNCTION: LEGOINDY 0x0052cda0
 i32 NuMusic::ResumeTrack(u32 class_mask) {
     i32 changed = 0;
     Track *tracks_to_resume[6];
@@ -336,7 +314,6 @@ i32 NuMusic::ResumeTrack(u32 class_mask) {
     return changed;
 }
 
-// FUNCTION: LEGOINDY 0x0052ecb0
 i32 NuMusic::PlayTrackI(u32 class_mask, u32 prepare_only) {
     if (this == NULL) {
         return -1;
@@ -385,7 +362,6 @@ i32 NuMusic::PlayTrackI(u32 class_mask, u32 prepare_only) {
     return voice->Play();
 }
 
-// FUNCTION: LEGOINDY 0x0052edd0
 i32 NuMusic::SelectTrack(u32 class_mask, const char *name) {
     if (this == NULL) {
         return 0;
@@ -396,7 +372,6 @@ i32 NuMusic::SelectTrack(u32 class_mask, const char *name) {
     return SelectTrackByHandle(class_mask, GetTrackHandle(class_mask, name));
 }
 
-// FUNCTION: LEGOINDY 0x0052ce40
 i32 NuMusic::SelectTrackByHandle(u32 class_mask, i32 handle) {
     if (this != NULL && the_music_player != NULL && album != NULL) {
         i32 class_index = ClassToIX(class_mask);
@@ -429,7 +404,6 @@ i32 NuMusic::SelectTrackByHandle(u32 class_mask, i32 handle) {
 static void PCMusicTrackNotFound(...) {
 }
 
-// FUNCTION: LEGOINDY 0x0052c730
 f32 NuMusic::GetDuck() {
     if (this != NULL) {
         return duck_current;
@@ -437,12 +411,10 @@ f32 NuMusic::GetDuck() {
     return 1.0f;
 }
 
-// FUNCTION: LEGOINDY 0x0052c740
 NuMusic *NuMusic::GetPlayer() {
     return the_music_player;
 }
 
-// FUNCTION: LEGOINDY 0x0052c750
 NuMusic::NuMusic() {
     albums = NULL;
     album_count = 0;
@@ -454,18 +426,15 @@ NuMusic::NuMusic() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052c7a0
 NuMusic::~NuMusic() {
 }
 
-// FUNCTION: LEGOINDY 0x0052c7b0
 void NuMusic::NoMusic(i32 no_music) {
     if (this != NULL && the_music_player != NULL) {
         track_index = no_music != 0;
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052cf20
 i32 NuMusic::GetTrackHandle(u32 class_mask, const char *name) {
     i32 index;
 
@@ -506,7 +475,6 @@ i32 NuMusic::GetTrackHandle(u32 class_mask, const char *name) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x0052d090
 i32 NuMusic::GetStatus(u32 class_mask, i32 *per_class_status) {
     i32 result;
     i32 voice_status;
@@ -559,14 +527,12 @@ i32 NuMusic::GetStatus(u32 class_mask, i32 *per_class_status) {
     return result;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00922cb4
+extern "C" {
     const char *NuMusicVoiceStatusText[8] = {"IDLE_PENDING",    "IDLE",    "PAUSED_PENDING", "PAUSED",
                                              "SEEKING_PENDING", "SEEKING", "PLAYPENDING",    "PLAYING"};
-    // GLOBAL: LEGOINDY 0x00922cd4
     u32 NuMusicDebugColour = 0x80ffffff;
 }
 
-// FUNCTION: LEGOINDY 0x0052da70
 void NuMusic::Debug(i32 unused, i32 y) {
     const char *class_names[] = {"INVALID", "QUIET", "ACTION", "SIGNATURE", "OVERLAY", "CUTSCENE", "NOMUSIC"};
 
@@ -616,7 +582,6 @@ extern "C" void PCStereoUnknownToken(...) {
 
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x0052c7d0
 void NuMusic::InitVoiceManager(void) {
     Voice *voice;
     i32 i;
@@ -633,7 +598,6 @@ void NuMusic::InitVoiceManager(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052d820
 i32 NuMusic::Initialise(const char *file, char *language_, VARIPTR *cursor, VARIPTR end) {
     if (the_music_player != NULL) {
         PCStereoUnknownToken();
@@ -657,7 +621,6 @@ i32 NuMusic::Initialise(const char *file, char *language_, VARIPTR *cursor, VARI
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0052d220
 char *NuMusic::RemovePath(char *str) {
     char *last = NULL;
     for (char *p = str; *p != 0; ++p) {
@@ -668,7 +631,6 @@ char *NuMusic::RemovePath(char *str) {
     return last == NULL ? str : last + 1;
 }
 
-// FUNCTION: LEGOINDY 0x0052d2b0
 char *NuMusic::FindString(const char *str) {
     for (char *p = string_pool_start; p < string_pool_end; p += NuStrLen(p) + 1) {
         if (NuStrICmp(p, str) == 0) {
@@ -678,7 +640,6 @@ char *NuMusic::FindString(const char *str) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0052d300
 char *NuMusic::AllocString(const char *str) {
     char *p = FindString(str);
     if (p == NULL) {
@@ -689,7 +650,6 @@ char *NuMusic::AllocString(const char *str) {
     return p;
 }
 
-// FUNCTION: LEGOINDY 0x0052d340
 void NuMusic::SubstituteString(char *dst, char *src, char *find, char *subst) {
     char *hit;
     while ((hit = NuStrIStr(src, find)) != NULL) {
@@ -702,7 +662,6 @@ void NuMusic::SubstituteString(char *dst, char *src, char *find, char *subst) {
     NuStrCpy(dst, src);
 }
 
-// FUNCTION: LEGOINDY 0x0052d3c0
 i32 NuMusic::FindOrCreateSoundFile(nusound_filename_info_s *files, i32 *count, const char *name, i32 streaming, i32 pitch_) {
     if (name == NULL) {
         return -1;
@@ -722,7 +681,6 @@ i32 NuMusic::FindOrCreateSoundFile(nusound_filename_info_s *files, i32 *count, c
     return index;
 }
 
-// FUNCTION: LEGOINDY 0x0052d440
 void NuMusic::BuildSoundTable(VARIPTR *cursor, VARIPTR end) {
     i32 count;
     i32 i;
@@ -752,25 +710,21 @@ struct ParserView_52d530 {
 };
 
 // from lb1 nu2api/numusic/numusic_unk.cpp
-// FUNCTION: LEGOINDY 0x0052d170
 void NuMusic::GlobalParseErrorFn(NUFPAR *parser) {
     PCStereoUnknownToken(((ParserView_52d530 *)parser)->word_buffer_ptr, ((ParserView_52d530 *)parser)->line_number, parser->file_name);
 }
 
 // from lb1 nu2api/numusic/numusic_unk.cpp
-// FUNCTION: LEGOINDY 0x0052d190
 void NuMusic::TrackParseErrorFn(NUFPAR *parser) {
     PCStereoUnknownToken(((ParserView_52d530 *)parser)->word_buffer_ptr, ((ParserView_52d530 *)parser)->line_number, parser->file_name);
 }
 
 // from lb1 nu2api/numusic/numusic_unk.cpp
-// FUNCTION: LEGOINDY 0x0052d260
 void NuMusic::xPath(NUFPAR *parser) {
     NuFParGetWord(parser);
     NuStrCpy(current_path, ((ParserView_52d530 *)parser)->word_buffer_ptr);
 }
 
-// FUNCTION: LEGOINDY 0x0052d530
 void NuMusic::InitData(const char *file, VARIPTR *cursor, VARIPTR end) {
     VARIPTR original = *cursor;
     string_pool_start = string_pool_end = (char *)cursor->void_ptr;
@@ -847,14 +801,12 @@ void NuMusic::InitData(const char *file, VARIPTR *cursor, VARIPTR end) {
 }
 
 // from lb1 nu2api/numusic/numusic_unk.cpp
-// FUNCTION: LEGOINDY 0x0052ee80
 void NuMusic::xIdent(NUFPAR *parser) {
     NuFParGetWord(parser);
     current_track->ident = AllocString(((ParserView_52d530 *)parser)->word_buffer_ptr);
 }
 
 // from lb1 nu2api/numusic/numusic_unk.cpp
-// FUNCTION: LEGOINDY 0x0052eee0
 void NuMusic::xNoMusic(NUFPAR *parser) {
     NuFParGetWord(parser);
     char buf[256];
@@ -864,12 +816,10 @@ void NuMusic::xNoMusic(NUFPAR *parser) {
 
 // from lb1 nu2api/numusic/numusic_unk.cpp
 // from lb1 nu2api/numusic/numusic_unk.cpp
-// FUNCTION: LEGOINDY 0x0052f340
 void NuMusic::xsPath(NUFPAR *parser, void *thisptr) {
     ((NuMusic *)thisptr)->xPath(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0052f390
 void NuMusic::xAlbum(NUFPAR *parser) {
     if (album_count > 0x200) {
         PCStereoUnknownToken();
@@ -881,7 +831,6 @@ void NuMusic::xAlbum(NUFPAR *parser) {
     current_album->name = AllocString(((ParserView_52d530 *)parser)->word_buffer_ptr);
 }
 
-// FUNCTION: LEGOINDY 0x0052f130
 void NuMusic::ParseTrack(u32 category, NUFPAR *parser) {
     NUFPCOMFN old_handler = NULL;
     char substituted[256];
@@ -926,7 +875,6 @@ void NuMusic::ParseTrack(u32 category, NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052d1b0
 void NuMusic::xIndex(NUFPAR *parser) {
     if (index_count >= 2048) {
         PCStereoUnknownToken();
@@ -936,59 +884,48 @@ void NuMusic::xIndex(NUFPAR *parser) {
     index_count++;
 }
 
-// FUNCTION: LEGOINDY 0x0052d1f0
 void NuMusic::xNoDuck(NUFPAR *parser) {
     current_track->flags |= 1;
 }
 
-// FUNCTION: LEGOINDY 0x0052d200
 void NuMusic::xLooping(NUFPAR *parser) {
     current_track->flags |= 2;
 }
 
-// FUNCTION: LEGOINDY 0x0052d210
 void NuMusic::xNonLooping(NUFPAR *parser) {
     current_track->flags &= ~2u;
 }
 
-// FUNCTION: LEGOINDY 0x0052d290
 void NuMusic::xStrict(NUFPAR *parser) {
     strict_mode = 1;
     NuFParSetInterpreterErrorHandler(GlobalParseErrorFn);
 }
 
-// FUNCTION: LEGOINDY 0x0052f430
 void NuMusic::xAction(NUFPAR *parser) {
     ParseTrack(2, parser);
 }
 
-// FUNCTION: LEGOINDY 0x0052f440
 void NuMusic::xQuiet(NUFPAR *parser) {
     ParseTrack(1, parser);
 }
 
-// FUNCTION: LEGOINDY 0x0052f450
 void NuMusic::xOverlay(NUFPAR *parser) {
     ParseTrack(8, parser);
 }
 
-// FUNCTION: LEGOINDY 0x0052f460
 void NuMusic::xSignature(NUFPAR *parser) {
     ParseTrack(4, parser);
 }
 
-// FUNCTION: LEGOINDY 0x0052f470
 void NuMusic::xCutscene(NUFPAR *parser) {
     ParseTrack(16, parser);
 }
 
-// FUNCTION: LEGOINDY 0x0052f480
 void NuMusic::xNoMusicC(NUFPAR *parser) {
     ParseTrack(32, parser);
 }
 
 /* Converts a decibel attenuation to a linear gain: -100 dB and below is silence. */
-// FUNCTION: LEGOINDY 0x0052e1a0
 static inline f32 NuMusicDecibelsToGain(f32 decibels) {
     if (decibels <= -100.0) {
         return 0.0f;
@@ -999,7 +936,6 @@ static inline f32 NuMusicDecibelsToGain(f32 decibels) {
     return NuExp10((f32)(decibels / 20.0));
 }
 
-// FUNCTION: LEGOINDY 0x0052ef90
 void NuMusic::xDuck(NUFPAR *parser) {
     current_track->duck_volume = NuFParGetFloatRDP(parser);
     if (current_track->duck_volume < 0.0f) {
@@ -1008,7 +944,6 @@ void NuMusic::xDuck(NUFPAR *parser) {
     current_track->duck_fade = NuFParGetFloatRDP(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0052f080
 void NuMusic::xAttenuation(NUFPAR *parser) {
     current_track->attenuation = NuFParGetFloatRDP(parser);
     if (current_track->attenuation < 0.0f) {
@@ -1016,7 +951,6 @@ void NuMusic::xAttenuation(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052f490
 void NuMusic::xGlobalAttenuation(NUFPAR *parser) {
     global_attenuation = NuFParGetFloatRDP(parser);
     if (global_attenuation < 0.0f) {
@@ -1024,7 +958,6 @@ void NuMusic::xGlobalAttenuation(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052f520
 i32 NuMusic::SetAlbum(const char *name) {
     i32 handle;
     if (this == NULL) {
@@ -1040,87 +973,70 @@ i32 NuMusic::SetAlbum(const char *name) {
     return handle;
 }
 
-// FUNCTION: LEGOINDY 0x0052f5b0
 void NuMusic::xsAlbum(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xAlbum(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052f5c0
 void NuMusic::xsAction(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xAction(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052f5e0
 void NuMusic::xsQuiet(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xQuiet(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052f600
 void NuMusic::xsOverlay(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xOverlay(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052f620
 void NuMusic::xsSignature(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xSignature(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052f640
 void NuMusic::xsCutscene(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xCutscene(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052f660
 void NuMusic::xsNoMusicC(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xNoMusicC(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052f680
 void NuMusic::xsGlobalAttenuation(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xGlobalAttenuation(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052f370
 void NuMusic::xsStrict(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xStrict(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052f570
 void NuMusic::xsIdent(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xIdent(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052ee10
 void NuMusic::xsIndex(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xIndex(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052f580
 void NuMusic::xsNoMusic(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xNoMusic(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052ee50
 void NuMusic::xsNoDuck(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xNoDuck(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052f590
 void NuMusic::xsDuck(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xDuck(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052ee60
 void NuMusic::xsLooping(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xLooping(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052ee70
 void NuMusic::xsNonLooping(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xNonLooping(p);
 }
 
-// FUNCTION: LEGOINDY 0x0052f5a0
 void NuMusic::xsAttenuation(NUFPAR *p, void *ctx) {
     ((NuMusic *)ctx)->xAttenuation(p);
 }
@@ -1152,7 +1068,6 @@ NUFPCOMJMPCTX NuMusic::track_jmp_tab[15] = {{"IDENT", xsIdent},
                                             {"ATTENUATION", xsAttenuation},
                                             {NULL, NULL}};
 
-// FUNCTION: LEGOINDY 0x0052ebd0
 i32 NuMusic::CueTrack(u32 class_mask) {
     Track *track;
     i32 selected_subtrack;
@@ -1196,21 +1111,18 @@ i32 NuMusic::CueTrack(u32 class_mask) {
     return -3;
 }
 
-// FUNCTION: LEGOINDY 0x0052f560
 i32 NuMusic::PlayTrack(u32 class_mask, u32 prepare_only) {
     return PlayTrackI(class_mask, prepare_only);
 }
 
-// FUNCTION: LEGOINDY 0x0052f690
 i32 NuMusic::PlayTrack(u32 class_mask) {
     return PlayTrack(class_mask, 0);
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x009e2f48
+extern "C" {
     NUVEC nusound_special_positions[5] = {0};
 }
 
-// FUNCTION: LEGOINDY 0x0052ddf0
 extern "C" i32 NuSound3InitV(VARIPTR *cursor, VARIPTR end, i32 device_parameter, i32 token, ...) {
     PC_SOUND_INIT_CONFIG config;
     va_list args;
@@ -1267,21 +1179,18 @@ extern "C" i32 NuSound3InitV(VARIPTR *cursor, VARIPTR end, i32 device_parameter,
 }
 
 /* Both wrappers are uncalled. */
-// FUNCTION: LEGOINDY 0x0052df60
 extern "C" i32 NuSound3InitTable(SFX_FILE_INFO *samples, i32 sample_count, i32 device_parameter) {
     VARIPTR end;
     end.void_ptr = NULL;
     return NuSound3InitV(NULL, end, device_parameter, 1, samples, 2, sample_count, 0);
 }
 
-// FUNCTION: LEGOINDY 0x0052df90
 extern "C" i32 NuSound3InitDefault(SFX_FILE_INFO *samples) {
     VARIPTR end;
     end.void_ptr = NULL;
     return NuSound3InitV(NULL, end, 3, 1, samples, 2, 400, 0);
 }
 
-// FUNCTION: LEGOINDY 0x0052eb60
 i32 NuMusic::SetTrackEntryTimeByClass(u32 class_mask, f32 time) {
     Album *selected_album;
     i32 index;

@@ -167,7 +167,6 @@ struct ExplOwner5db710 {
 // TCS layout, from saga-pc legoapi/items/objects/objectsall.h
 
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
-// GLOBAL: LEGOINDY 0x00acc294
 extern i32 part_debris_count;
 
 struct Unklb1x005f7b30View {
@@ -176,7 +175,6 @@ struct Unklb1x005f7b30View {
 };
 
 // from saga-pc legoapi/parts.c
-// FUNCTION: LEGOINDY 0x005dbb70
 void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
     i32 effect;
 
@@ -190,7 +188,6 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
     AddFiniteShotPART(effect, position, 1);
 }
 
-// FUNCTION: LEGOINDY 0x005dbcc0
 void PartStop_Flickerer(PART_s *part) {
     part->f100 = 5.0f;
     if ((part->b21a & 1) != 0) {
@@ -202,7 +199,6 @@ void PartStop_Flickerer(PART_s *part) {
 struct nuhspecial_s;
 
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
-// GLOBAL: LEGOINDY 0x00932268
 extern i32 MAXPARTS;
 
 struct Part8380 {
@@ -220,12 +216,9 @@ struct Part8380 {
     char special150[0x250 - 0x150];
 };
 
-// GLOBAL: LEGOINDY 0x00a30c20
 extern Part8380 *Part;
-// GLOBAL: LEGOINDY 0x00a90c74
 extern u32 PickupFlickerFrame;
 
-// FUNCTION: LEGOINDY 0x005dbd00
 i32 PartDraw_Flickerer(PART_s *part) {
     i32 result = 1;
     if (part->f100 > 0.0f && PickupFlickerFrame % 6 >= 3) {
@@ -251,7 +244,6 @@ i32 PartDraw_Flickerer(PART_s *part) {
 
 i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center, f32 radius_squared, f32 *distance_squared);
 
-// FUNCTION: LEGOINDY 0x005dbd90
 Part8380 *FUN_005dbd90(void *owner, nuvec_s *position, f32 radius, u32 flags, f32 range) {
     f32 radius_squared = radius * radius;
     Part8380 *nearest = 0;
@@ -290,22 +282,15 @@ Part8380 *FUN_005dbd90(void *owner, nuvec_s *position, f32 radius, u32 flags, f3
     return nearest;
 }
 
-// GLOBAL: LEGOINDY 0x009334b0
 extern nuvec_s g_unk009334b0;
-// GLOBAL: LEGOINDY 0x009353e0
 static i32 g_unk009353e0 = 30;
-// GLOBAL: LEGOINDY 0x00a9af90
 extern i16 temp_zrot;
-// GLOBAL: LEGOINDY 0x00a9af94
 extern i16 temp_xrot;
-// GLOBAL: LEGOINDY 0x00ad1758
 extern f32 AreaPickupScale;
-// GLOBAL: LEGOINDY 0x00ad1754
 extern f32 AreaPickupGravity;
 
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
-// FUNCTION: LEGOINDY 0x005dbf40
 void MakePartVector(nuvec_s *out, nuvec_s *normal, f32 scale) {
     if (normal != 0) {
         i32 spread;
@@ -349,7 +334,6 @@ struct TargeterView {
     Part8380 *collision_target; // 0x1150
 };
 
-// FUNCTION: LEGOINDY 0x005dc380
 Part8380 *FindPartBySpecial(nuhspecial_s *special) {
     if (special == 0) {
         return 0;

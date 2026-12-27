@@ -7,24 +7,26 @@ This page owns the rules for how source is written. Other documents link here an
 Source that plausibly is the original and compiles to identical code. When a function differs, find out
 why and what the original most likely looked like. Do not coax the compiler.
 
-## Annotations
+## Names and addresses
 
-One per function, directly above the definition:
+`config/symbols.csv` says which address of the original each function and variable has. `src/` has no addresses above
+its functions. One row per name:
 
-```cpp
-// FUNCTION: LEGOINDY 0x00445a10
-i32 AI_GetMaxGizmos(void *world_ptr) {
-  return 32;
-}
+```
+address,symbol,size,ctype,unit
+0x00445a10,_AI_GetMaxGizmos,6,,gameapi/ai_unk.cpp
 ```
 
-- `// FUNCTION:` compiles to the original's bytes. `// STUB:` does not yet.
-- `// GLOBAL: LEGOINDY 0x...` goes above a global.
-- `// SYNTHETIC: LEGOINDY 0x... Name` is for code the compiler generates, such as
-  ``FadeBase::`scalar deleting destructor'``. When a file holds several versions of it, add the template
-  arguments or the parameter list, as the demangler prints them: `std::_Allocate<char>`.
-- A body ported from another project says so above the annotation: `// from saga-pc legogame/hub.cpp`.
-- The annotation is the function's identity. Search `src/` for the address before you write it.
+- `symbol` is the linker's name, `file.cpp:name` for a file-local one, so the row also covers code the compiler
+  generates, such as ``FadeBase::`scalar deleting destructor'``. A function that `src/` has carries its `size`.
+- `make new` and `tools/decomp.py tiny` add the rows of what they write. For a function you wrote by hand:
+  `tools/decomp.py symbols --set 0x00445a10 _AI_GetMaxGizmos`.
+- After a rename, a changed signature or a move to another file, run `tools/decomp.py symbols`: it updates the rows.
+- Search the file for the address before you write a function.
+- `matching.json` says which functions are exact. `make proof` writes it; never edit it by hand.
+- A body that does not compile yet stays in `#if 0` below `// TODO LEGOINDY 0x...`. It has no linker name, so it gets
+  no row.
+- A body ported from another project says so above it: `// from saga-pc legogame/hub.cpp`.
 
 ## Which file
 
@@ -71,7 +73,7 @@ Functions stay in address order within a file.
 - `volatile` on data that really is shared between threads or that the sibling source declares so.
   Name the evidence in a comment.
 - `goto` for a shared cleanup or exit path.
-- An `__declspec(noinline)` or an unannotated caller on a *stand-in* for code that is not written yet, when a
+- An `__declspec(noinline)` or a caller with no row in `config/symbols.csv` on a *stand-in* for code that is not written yet, when a
   static needs its real callers to compile the same. It goes when the real code arrives.
 
 ## Banned, also when it would make a function exact
@@ -85,7 +87,7 @@ Functions stay in address order within a file.
 - `__forceinline` or `noinline` on a real function to force an inlining decision.
 - A stand-in that does something the real code does not.
 
-A function that matches only with one of these stays a stub. When a spelling is ordinary C but you
+A function that matches only with one of these stays inexact. When a spelling is ordinary C but you
 have no evidence it is the original's, say so: `// Exact, but this spelling is a guess: ...`.
 
 ## Spelling

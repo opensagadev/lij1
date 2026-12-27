@@ -198,7 +198,6 @@ typedef struct ani3_playheader_s { // size 0x3c
 // The fifth 12-bit sample of a type 5 key, spread over the high nibbles of
 // the other three.
 #define ANI3_1648_LAST_KEY(keys) ((((keys)[2] & 0xf000) >> 8) | (((keys)[3] & 0xf000) >> 4) | ((keys)[1] >> 12))
-// GLOBAL: LEGOINDY 0x0093b7d0
 extern struct numtx_s vumtx_identity;
 
 extern "C" f32 NuFsqrt(f32 f);
@@ -571,31 +570,18 @@ struct QBuffer {
 };
 
 void NuVpGetPosition2(f32 *x, f32 *y);
-// GLOBAL: LEGOINDY 0x029f27b8
 extern u32 g_unk029f27b8;
-// GLOBAL: LEGOINDY 0x029f27bc
 extern i32 g_unk029f27bc;
-// GLOBAL: LEGOINDY 0x029f27c0
 extern f32 g_unk029f27c0;
-// GLOBAL: LEGOINDY 0x029f27c4
 extern f32 g_unk029f27c4;
-// GLOBAL: LEGOINDY 0x029f27c8
 extern f32 g_unk029f27c8;
-// GLOBAL: LEGOINDY 0x029f27cc
 extern f32 g_unk029f27cc;
-// GLOBAL: LEGOINDY 0x029f27d0
 extern f32 g_unk029f27d0;
-// GLOBAL: LEGOINDY 0x029e4bc8
 extern i32 g_unk029e4bc8;
-// GLOBAL: LEGOINDY 0x029e4bcc
 extern i32 g_unk029e4bcc;
-// GLOBAL: LEGOINDY 0x029f3bd0
 extern i32 g_unk029f3bd0;
-// GLOBAL: LEGOINDY 0x029f3bd4
 extern i32 g_unk029f3bd4;
-// GLOBAL: LEGOINDY 0x00973304
 extern i32 g_unk00973304;
-// GLOBAL: LEGOINDY 0x00973308
 extern i32 g_unk00973308;
 
 struct QfMtl {
@@ -684,7 +670,6 @@ namespace {}
 // symbol and change the order of the float operands.
 struct vufnt_s : QfVufnt {};
 
-// FUNCTION: LEGOINDY 0x00705050
 void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha) {
     g_unk029f27c0 = alpha;
     g_unk029f27b8 |= clear_flags;
@@ -702,23 +687,15 @@ struct Unk029f2cbcBlur {
     f32 scale;
 };
 
-// GLOBAL: LEGOINDY 0x029f293c
 extern Unk029f2cbcBlur g_unk029f293c;
-// GLOBAL: LEGOINDY 0x00978328
 extern i32 g_unk00978328;
-// GLOBAL: LEGOINDY 0x02a114b0
 extern NUMTX g_unk02a114b0;
-// GLOBAL: LEGOINDY 0x02a114f0
 extern NUMTX g_unk02a114f0;
-// GLOBAL: LEGOINDY 0x00978350
 extern NUMTX vmtx;
-// GLOBAL: LEGOINDY 0x00978390
 extern NUMTX g_unk00978390;
-// GLOBAL: LEGOINDY 0x00ae05d8
 extern f32 g_unk00ae05d8;
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x007050c0
 void NuLightSpeedBlur(i32 reuse_camera, f32 scale) {
     Unk029f2cbcBlur *parameters = &g_unk029f293c;
     f32 frame_time;
@@ -742,16 +719,12 @@ f32 NuVecNorm(NUVEC *out, NUVEC *input);
 void NuMtxGetTranslation(NUMTX *matrix, NUVEC *translation);
 
 void NuVecCross(NUVEC *dst, const NUVEC *a, const NUVEC *b);
-// GLOBAL: LEGOINDY 0x029f3980
 extern "C" NUMTX CameraMtx;
-// GLOBAL: LEGOINDY 0x029f3bf0
 static Mtl6fdbf0 *g_unk029f3bf0 = 0;
-// GLOBAL: LEGOINDY 0x029f3bf4
 static Mtl6fdbf0 *g_unk029f3bf4 = 0;
 
 void RenderPostViewportReset(void);
 
-// FUNCTION: LEGOINDY 0x00705150
 void NuRndrInitGeneric(void) {
     i32 saved_plane = (i32)numtl_renderplane;
     numtl_renderplane = 22;
@@ -808,17 +781,11 @@ struct ScreenGrabBmpInfoHeader {
     u32 biClrImportant;
 };
 
-// GLOBAL: LEGOINDY 0x00978330
 static i32 dump_state = -1;
-// GLOBAL: LEGOINDY 0x029f3bf8
 extern i32 NuRndrDoingScreenGrab;
-// GLOBAL: LEGOINDY 0x029f3bd0
 extern i32 PS2_REZ_W;
-// GLOBAL: LEGOINDY 0x029f3bd4
 extern i32 PS2_REZ_H;
-// GLOBAL: LEGOINDY 0x00973304
 extern i32 PS2_VREZ_W;
-// GLOBAL: LEGOINDY 0x00973308
 extern i32 PS2_VREZ_H;
 
 float NuFmod(float a, float b);
@@ -840,7 +807,6 @@ void Unk_006c3eb0(i32 *out);
 void NuVpSetRegions(f32 source_x, f32 source_y, f32 source_right, f32 source_bottom, f32 dest_x, f32 dest_y, f32 dest_right,
                     f32 dest_bottom);
 
-// FUNCTION: LEGOINDY 0x00705200
 i32 NuRndrHighResScreenGrab(char *prefix, f32 scale, f32 a, f32 b, f32 c, i32 number) {
     static f32 yTiles;
     static f32 xTiles;
@@ -1060,7 +1026,6 @@ struct OCTREE_STACK_ENTRY {
     i32 next_child;
 };
 
-// GLOBAL: LEGOINDY 0x00978334
 extern i32 OctreeDrawBounds;
 
 i32 FUN_006ed570(NUVEC *, NUVEC *, NUMTX *, f32, i32, f32 *);
@@ -1076,7 +1041,6 @@ static void OctreeSetClipResults(u8 *results, i32 *instances, i32 clip, i32 coun
 
 void NuRndrBoundingBox(NUVEC *, NUVEC *, NUMTX *, u32);
 
-// FUNCTION: LEGOINDY 0x00705c50
 void OctreeRndr(u8 *results, NUVISIOCTREENODE *root, i32 instance_count) {
     OCTREE_STACK_ENTRY stack[128];
     i32 depth;
@@ -1130,11 +1094,9 @@ struct Unk00705d60Result {
     u32 flags; // 0x28
 };
 
-// GLOBAL: LEGOINDY 0x029f3c04
 extern i32 do_octree;
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x00705d60
 void NuVisiOctree(Unk00705d60Result *result) {
     if (result->octree != NULL && do_octree != 0) {
         OctreeRndr(result->clip_results, result->octree->root, result->instance_count);
@@ -1145,13 +1107,9 @@ void NuVisiOctree(Unk00705d60Result *result) {
 }
 
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
-// GLOBAL: LEGOINDY 0x0097834c
 extern f32 g_unk0097834c;
-// GLOBAL: LEGOINDY 0x029e4bf0
 extern f32 g_unk029e4bf0;
-// GLOBAL: LEGOINDY 0x029e4bf4
 extern f32 g_unk029e4bf4;
-// GLOBAL: LEGOINDY 0x00978510
 static NUMTX g_unk00978510 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
 struct Unk0072fd90Cam {
@@ -1167,7 +1125,6 @@ struct Unk0072fd90Cam {
     NUVEC scale;
 };
 
-// FUNCTION: LEGOINDY 0x00705da0
 void FUN_00705da0(NUMTX *out, NUMTX *in, Unk0072fd90Cam *cam, i32 flag) {
     if (flag == 0) {
         f32 far_clip;
@@ -1201,15 +1158,11 @@ void FUN_00705da0(NUMTX *out, NUMTX *in, Unk0072fd90Cam *cam, i32 flag) {
     NuMtxMulVU0(out, in, &g_unk00978510);
 }
 
-// GLOBAL: LEGOINDY 0x029e4bf8
 extern f32 g_unk029e4bf8;
-// GLOBAL: LEGOINDY 0x029e4bfc
 extern f32 g_unk029e4bfc;
-// GLOBAL: LEGOINDY 0x02a11558
 extern f32 g_unk02a11558[16];
 
 // Scissor clip matrix: rebuilds the cached projection unless `fast` is set.
-// FUNCTION: LEGOINDY 0x00705ec0
 void FUN_00705ec0(NUMTX *out, NUMTX *view, Unk0072fd90Cam *cam, i32 fast) {
     if (fast == 0) {
         f32 far_clip;
@@ -1272,59 +1225,33 @@ int Unk_ReturnZero_006c47f0(void);
 i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 
 void FUN_006c1c10(void);
-// GLOBAL: LEGOINDY 0x00978350
 extern NUMTX vmtx;
-// GLOBAL: LEGOINDY 0x00978390
 extern NUMTX g_unk00978390;
-// GLOBAL: LEGOINDY 0x00978410
 extern NUMTX g_unk00978410;
-// GLOBAL: LEGOINDY 0x00978450
 extern NUMTX g_unk00978450;
-// GLOBAL: LEGOINDY 0x00978490
 extern NUMTX g_unk00978490;
-// GLOBAL: LEGOINDY 0x009784d0
 extern NUMTX g_unk009784d0;
-// GLOBAL: LEGOINDY 0x00978550
 extern NUMTX g_unk00978550;
-// GLOBAL: LEGOINDY 0x00978590
 extern NUMTX g_unk00978590;
-// GLOBAL: LEGOINDY 0x009785d0
 extern NUMTX g_unk009785d0;
-// GLOBAL: LEGOINDY 0x029f2468
 extern NUMTX g_unk029f2468;
-// GLOBAL: LEGOINDY 0x029f2ff4
 extern NUMTX g_unk029f2ff4;
-// GLOBAL: LEGOINDY 0x029f3c0c
 extern i32 g_unk029f3c0c;
-// GLOBAL: LEGOINDY 0x029f3c18
 extern i32 g_unk029f3c18;
-// GLOBAL: LEGOINDY 0x029f3c1c
 extern i32 g_unk029f3c1c;
-// GLOBAL: LEGOINDY 0x029f3074
 extern f32 zy;
-// GLOBAL: LEGOINDY 0x029e729c
 extern f32 zx;
-// GLOBAL: LEGOINDY 0x029e7298
 extern f32 g_unk029e7298;
-// GLOBAL: LEGOINDY 0x029ef270
 extern f32 g_unk029ef270;
-// GLOBAL: LEGOINDY 0x0097330c
 extern i32 g_unk0097330c;
-// GLOBAL: LEGOINDY 0x00973310
 extern i32 g_unk00973310;
-// GLOBAL: LEGOINDY 0x029f3bd0
 extern i32 g_unk029f3bd0;
-// GLOBAL: LEGOINDY 0x029f3bd4
 extern i32 g_unk029f3bd4;
-// GLOBAL: LEGOINDY 0x029f2668
 extern i32 g_unk029f2668;
-// GLOBAL: LEGOINDY 0x029f267c
 extern i32 g_unk029f267c;
-// GLOBAL: LEGOINDY 0x009787b0
 extern Unk00705fd0Occlusion g_unk009787b0;
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuCameraSetEx)
-// FUNCTION: LEGOINDY 0x00705fd0
 void FUN_00705fd0(Unk0072fd90Cam *camera, i32 fast) {
     Unk0072fd90Cam *global_camera = (Unk0072fd90Cam *)&CameraMtx;
     *global_camera = *camera;
@@ -1412,7 +1339,6 @@ void FUN_00705fd0(Unk0072fd90Cam *camera, i32 fast) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x007063d0
 void NuMtxCalcFaceY(NUMTX *m, NUVEC *v) {
     NUVEC world_up = {0.0f, 1.0f, 0.0f};
     NUVEC right;
@@ -1448,7 +1374,6 @@ void NuMtxCalcFaceY(NUMTX *m, NUVEC *v) {
 f32 NuVecDot(NUVEC *a, NUVEC *b);
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x007064c0
 void NuMtxCalcFaceOn(NUMTX *m, NUVEC *v) {
     NUVEC world_up = {0.0f, 1.0f, 0.0f};
     NUVEC right;
@@ -1487,7 +1412,6 @@ void NuMtxCalcFaceOn(NUMTX *m, NUVEC *v) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x007065e0
 void NuMtxCalcCheapFaceOn(NUMTX *m, NUVEC *position) {
     NUMTX *view = &vmtx;
 
@@ -1508,7 +1432,6 @@ void NuMtxCalcCheapFaceOn(NUMTX *m, NUVEC *position) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x00706670
 extern "C" void NuMtxCalcCheapFaceY(NUMTX *m, NUVEC *position) {
     NUMTX *view = &g_unk00978350;
     NUVEC right;
@@ -1541,10 +1464,8 @@ extern "C" void NuMtxCalcCheapFaceY(NUMTX *m, NUVEC *position) {
 }
 
 void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
-// GLOBAL: LEGOINDY 0x029f39a0
 extern NUVEC g_unk029f39a0;
 
-// FUNCTION: LEGOINDY 0x00706740
 void FUN_00706740(f32 *m, NUVEC *dir) {
     NUVEC *row0 = (NUVEC *)m;
     NUVEC *row1 = (NUVEC *)(m + 4);
@@ -1562,7 +1483,6 @@ void FUN_00706740(f32 *m, NUVEC *dir) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x007067a0
 void NuMtxCalcDebrisFaceOn(NUMTX *m) {
     NUMTX *view = &g_unk00978350;
 
@@ -1579,11 +1499,8 @@ void NuMtxCalcDebrisFaceOn(NUMTX *m) {
     m->m33 = 1.0f;
 }
 
-// GLOBAL: LEGOINDY 0x029f24f0
 extern char g_unk029f24f0[0x40];
-// GLOBAL: LEGOINDY 0x029f3c28
 extern i32 g_nuTimeBarEnabled;
-// GLOBAL: LEGOINDY 0x029f3c38
 static Mtl6fdbf0 *g_unk029f3c38 = 0;
 
 struct TbView {
@@ -1670,7 +1587,6 @@ found:
     return set;
 }
 
-// FUNCTION: LEGOINDY 0x00706820
 void NuTimeBarInitEx(i32 a, i32 b) {
     memset(g_unk029f24f0, 0, 0x40);
     CreateTimeBar((VARIPTR *)a, *(VARIPTR *)&b, NULL, 10);

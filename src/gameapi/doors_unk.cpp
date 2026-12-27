@@ -69,7 +69,6 @@ typedef struct WORLDINFO_s {
 } WORLDINFO_s;
 
 #define DOOR_FLAG_USE_AS_START 0x8
-// GLOBAL: LEGOINDY 0x00acce10
 DOOR_s *setlastdoor_last;
 
 // Partial view of a menu; only the fields this file touches.
@@ -91,50 +90,33 @@ struct MENU_s {
     f32 row_step; // 0xa4
 };
 struct GameObject_s;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOINDY 0x00accd90
 char Door_ExitName[64];
-// GLOBAL: LEGOINDY 0x00accdf0
 i32 Door_Start;
-// GLOBAL: LEGOINDY 0x009367e4
 i32 Door_NextSock = -1;
 
 i32 NuFParGetWord(NUFPAR *parser);
-// GLOBAL: LEGOINDY 0x00accd8c
 static WORLDINFO_s *D_worldinfo;
-// GLOBAL: LEGOINDY 0x00accd70
 static DOOR_s *D_door;
 
 // name is a Mac pairing hint (order): verify
 // from saga legoapi/props/doors/doors.cpp
-// FUNCTION: LEGOINDY 0x005f6a60
 void Door_Reset() {
     Door_ExitName[0] = '\0';
     Door_Start = 0;
     Door_NextSock = -1;
 }
 
-// GLOBAL: LEGOINDY 0x00accdf8
 extern i32 Door_UseCutCam;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOINDY 0x00accdd0
 extern char Door_ExitCameraSplineName[];
-// GLOBAL: LEGOINDY 0x00accd64
 extern nuvec_s Door_CutCamPos0;
-// GLOBAL: LEGOINDY 0x00accd78
 extern nuvec_s Door_CutCamPos1;
-// GLOBAL: LEGOINDY 0x00accd58
 extern f32 Door_CutCamWaitTime;
-// GLOBAL: LEGOINDY 0x00accd74
 extern f32 Door_CutCamWait;
-// GLOBAL: LEGOINDY 0x00accd84
 extern f32 Door_CutCamBlendTime;
-// GLOBAL: LEGOINDY 0x00accdfc
 extern i32 Door_CutLookAtPlayers;
 
-// FUNCTION: LEGOINDY 0x005f6d20
 void Door_SetCutCam(DOOR_s *door) {
     Door_UseCutCam = 0;
     if (door->camera_spline != 0) {
@@ -257,7 +239,6 @@ struct Unk3661Entry {
 struct AISYS_s;
 
 typedef void (*DoorCallback)(WORLDINFO_s *world, DOOR_s *door);
-// GLOBAL: LEGOINDY 0x00accd88
 extern DOOR_s *g_unk00accd88;
 
 typedef struct MISSIONSYS_s MISSIONSYS;
@@ -271,7 +252,6 @@ i32 FUN_005fd4f0(i32 *key);
 extern i32 g_unk00accd5c;
 
 // from lb1 gameapi/doors_unk.cpp
-// FUNCTION: LEGOINDY 0x005f6e00
 static void *Door_UnplayedCutScene(DOOR_s *door) {
     if (door->cutscene != NULL && FUN_005fd4f0((i32 *)door->cutscene) == 0) {
         return door->cutscene;
@@ -288,7 +268,6 @@ void *Unk_InlineUser_005f6e00(DOOR_s *a, DOOR_s *b) {
     return Door_UnplayedCutScene(b);
 }
 
-// FUNCTION: LEGOINDY 0x005f77f0
 void Doors_SetLastDoor(DOOR_s *door) {
     if (door != NULL && door != setlastdoor_last) {
         NuStrCpy(Door_ExitName, door->name);
@@ -307,7 +286,6 @@ struct nugspline_s;
 
 nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
 
-// FUNCTION: LEGOINDY 0x005f6450
 void D_level(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         i32 index;
@@ -318,7 +296,6 @@ void D_level(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f6490
 void D_level_again(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         i32 index;
@@ -329,7 +306,6 @@ void D_level_again(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f6730
 static i32 D_ParseGround(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "air") == 0) {
         return 0;
@@ -337,7 +313,6 @@ static i32 D_ParseGround(NUFPAR *parser) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x005f6760
 void D_teleport_player(NUFPAR *parser) {
     D_door->flags |= 0x20;
     D_door->teleport_in = 1;
@@ -351,7 +326,6 @@ void D_teleport_player(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f6530
 void D_cam_spline(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 32) {
         NuStrCpy(D_door->camera_spline_name, parser->word_buf);
@@ -363,37 +337,30 @@ void D_cam_spline(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f65c0
 void D_cam_wait(NUFPAR *parser) {
     D_door->camera_wait = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f65e0
 void D_cam_blend_time(NUFPAR *parser) {
     D_door->camera_blend_time = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f6600
 void D_cam_lookatplayers(NUFPAR *parser) {
     D_door->flags |= 2;
 }
 
-// FUNCTION: LEGOINDY 0x005f6610
 void D_one_way(NUFPAR *parser) {
     D_door->flags |= 1;
 }
 
-// FUNCTION: LEGOINDY 0x005f6620
 void D_two_player_only(NUFPAR *parser) {
     D_door->flags |= 0x10;
 }
 
-// FUNCTION: LEGOINDY 0x005f6630
 void D_do_not_use(NUFPAR *parser) {
     D_door->flags |= 4;
 }
 
-// FUNCTION: LEGOINDY 0x005f6640
 void D_next_sock(NUFPAR *parser) {
     i32 next_sock = NuFParGetInt(parser);
     if ((u32)next_sock <= 31) {
@@ -401,7 +368,6 @@ void D_next_sock(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f66e0
 void D_use_as_start(NUFPAR *parser) {
     D_door->flags |= 8;
 }
@@ -440,13 +406,11 @@ struct MINICAM_s {
     f32 time; // 0x1b4
 };
 
-// FUNCTION: LEGOINDY 0x005f70c0
 i32 Door_GetMaxGizmos(void *door) {
     WORLDINFO_s *world = (WORLDINFO_s *)door;
     return world != NULL ? world->current_level->max_doors : 0;
 }
 
-// FUNCTION: LEGOINDY 0x005f7160
 char *Door_GetGizmoName(GIZMO *gizmo) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return NULL;
@@ -455,7 +419,6 @@ char *Door_GetGizmoName(GIZMO *gizmo) {
     return &door->name[0x40];
 }
 
-// FUNCTION: LEGOINDY 0x005f7180
 i32 Door_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return 0;
@@ -464,17 +427,14 @@ i32 Door_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return door->active == 0;
 }
 
-// FUNCTION: LEGOINDY 0x005f71a0
 i32 Door_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x005f71b0
 char *Door_GetOutputName(GIZMO *gizmo, i32 output) {
     return "Active";
 }
 
-// FUNCTION: LEGOINDY 0x005f71c0
 void Door_Activate(GIZMO *gizmo, i32 value) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return;

@@ -37,7 +37,6 @@ extern WORLDINFO_s *WORLD;
 extern i32 g_unklb1x00acb070;
 extern i32 g_unk00ace878;
 extern FDAREA_s *g_unk00acc92c;
-// GLOBAL: LEGOINDY 0x00ad4a70
 extern i32 g_unk00ad4a70;
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -72,30 +71,18 @@ void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u1, f32 v1, i32 *colours, FDMTL_s *material);
 
 void NuRndrEndScene();
-// GLOBAL: LEGOINDY 0x0093ac68
-extern i32 g_unk0093ac68[4]; // cross fade rect: x, y, width, height
-// GLOBAL: LEGOINDY 0x00ac1620
+extern i32 g_unk0093ac68[4];   // cross fade rect: x, y, width, height
 extern numtl_s *g_unk00ac1620; // fade material
 
-// FUNCTION: LEGOINDY 0x0064d1a0
 static f32 NuSinApprox(i32 angle);
-// GLOBAL: LEGOINDY 0x00ad4a6c
 extern i32 wait_till_next_frame;
-// GLOBAL: LEGOINDY 0x00ac1664
 extern i32 g_unk00ac1664;
-// GLOBAL: LEGOINDY 0x00ac16d0
 extern i32 g_unk00ac16d0;
-// GLOBAL: LEGOINDY 0x0093ab94
 extern i32 FRAMES_TO_WAIT;
-// GLOBAL: LEGOINDY 0x0093aba8
 extern f32 SPINFADETIME;
-// GLOBAL: LEGOINDY 0x0093ab98
 extern i32 g_unk0093ab98; // spin wipe mode
-// GLOBAL: LEGOINDY 0x0093ab9c
 extern i32 g_unk0093ab9c; // spin wipe copy count
-// GLOBAL: LEGOINDY 0x0093aba0
 extern f32 g_unk0093aba0; // spin wipe delay between copies
-// GLOBAL: LEGOINDY 0x0093aba4
 extern f32 g_unk0093aba4; // spin wipe angle in degrees
 
 void FUN_006f3210(i32 *pos, f32 *uv, i32 count, u32 colour, void *material);
@@ -127,7 +114,6 @@ void FadeSystem_PlayWipeSfx() {
     GameAudio_PlaySfx(0x40, 0, 0, 0);
 }
 
-// FUNCTION: LEGOINDY 0x0064d2e0
 void DrawStillScreenWithAlpha(i32 clear, f32 alpha) {
     FDMTL_s *mtl = (FDMTL_s *)GetPauseRndrMtl();
     mtl->alpha = alpha;
@@ -141,7 +127,6 @@ void DrawStillScreenWithAlpha(i32 clear, f32 alpha) {
     NuRndrEndScene();
 }
 
-// FUNCTION: LEGOINDY 0x0064d390
 void DrawCurrentScreenWithAlpha(i32 clear, f32 alpha) {
     NuRndrBeginScene(1);
     if (clear != 0) {
@@ -151,7 +136,6 @@ void DrawCurrentScreenWithAlpha(i32 clear, f32 alpha) {
     NuRndrEndScene();
 }
 
-// FUNCTION: LEGOINDY 0x0064d450
 void FadeSystem::Init() {
     fades[0] = 0;
     fades[1] = 0;
@@ -164,10 +148,8 @@ void FadeSystem::Init() {
     current = -1;
 }
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOINDY 0x0064d480
 void FadeSystem::Update() {
     f32 old_fade = fade;
     i32 type = current;
@@ -199,14 +181,12 @@ void FadeSystem::Update() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064d560
 void FadeSystem::Draw() {
     if (current != -1 && g_unk00ad4a70 == 0 && fades[current] != 0) {
         fades[current]->DrawFade();
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064d590
 void FadeSystem::SetStage(char stage) {
     flags = stage;
     busy = 0;
@@ -215,7 +195,6 @@ void FadeSystem::SetStage(char stage) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064d5c0
 i32 FadeSystem::AddFade(FadeBase *fade) {
     if (fade == 0) {
         return 0;
@@ -226,12 +205,10 @@ i32 FadeSystem::AddFade(FadeBase *fade) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0064d660
 void Fade::Init(FADEINFO_s *info) {
     this->info = info;
 }
 
-// FUNCTION: LEGOINDY 0x0064d670
 void Fade::InitFade() {
     if (info->flags & 1) {
         info->fade = 1.0f;
@@ -242,11 +219,9 @@ void Fade::InitFade() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064d6a0
 void Fade::UpdateFade() {
 }
 
-// FUNCTION: LEGOINDY 0x0064d6b0
 void Fade::DrawFade() {
     if (info->fade > 0.0f && g_unk00ac1620 != 0) {
         NuRndrRect2di(0, 0, 0x2800, 0xe00, (u32)(NuSinApprox((i32)((info->fade - 0.0f) * 16384.0f + 49152.0f) + 0x4000) * 128.0f) << 24,
@@ -254,12 +229,10 @@ void Fade::DrawFade() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064d740
 void BlackWipe::Init(FADEINFO_s *info) {
     this->info = info;
 }
 
-// FUNCTION: LEGOINDY 0x0064d750
 void BlackWipe::InitFade() {
     i32 old = info->mask;
     if (info->flags & 1) {
@@ -274,21 +247,17 @@ void BlackWipe::InitFade() {
     } while (info->mask == old);
 }
 
-// FUNCTION: LEGOINDY 0x0064d7b0
 void BlackWipe::UpdateFade() {
 }
 
-// FUNCTION: LEGOINDY 0x0064d7c0
 void BlackWipe::DrawFade() {
     DrawFadeScreenWipe();
 }
 
-// FUNCTION: LEGOINDY 0x0064d7d0
 void StillScreenWipe::Init(FADEINFO_s *info) {
     this->info = info;
 }
 
-// FUNCTION: LEGOINDY 0x0064d7e0
 void StillScreenWipe::InitFade() {
     i32 old = info->mask;
     if (info->flags & 1) {
@@ -311,7 +280,6 @@ void StillScreenWipe::InitFade() {
     } while (info->mask == old);
 }
 
-// FUNCTION: LEGOINDY 0x0064d880
 void StillScreenWipe::UpdateFade() {
     if (wait_till_next_frame > 0) {
         wait_till_next_frame--;
@@ -321,7 +289,6 @@ void StillScreenWipe::UpdateFade() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064d8b0
 void StillScreenWipe::DrawFade() {
     if (wait_till_next_frame == 0) {
         if (info->flags & 2) {
@@ -332,12 +299,10 @@ void StillScreenWipe::DrawFade() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064d8e0
 void CrossFade::Init(FADEINFO_s *info) {
     this->info = info;
 }
 
-// FUNCTION: LEGOINDY 0x0064d8f0
 void CrossFade::InitFade() {
     i32 old = info->mask;
     if (info->flags & 1) {
@@ -360,7 +325,6 @@ void CrossFade::InitFade() {
     } while (info->mask == old);
 }
 
-// FUNCTION: LEGOINDY 0x0064d990
 void CrossFade::UpdateFade() {
     if (wait_till_next_frame > 0) {
         wait_till_next_frame--;
@@ -370,7 +334,6 @@ void CrossFade::UpdateFade() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064d9c0
 void CrossFade::DrawFade() {
     if (wait_till_next_frame == 0) {
         if (info->flags & 2) {
@@ -383,12 +346,10 @@ void CrossFade::DrawFade() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064da30
 void BlackCrossFade::Init(FADEINFO_s *info) {
     this->info = info;
 }
 
-// FUNCTION: LEGOINDY 0x0064da40
 void BlackCrossFade::InitFade() {
     if (info->flags & 1) {
         info->fade = 1.0f;
@@ -407,7 +368,6 @@ void BlackCrossFade::InitFade() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064daf0
 void BlackCrossFade::DrawFade() {
     if (wait_till_next_frame == 0) {
         if (info->flags & 2) {
@@ -422,7 +382,6 @@ void BlackCrossFade::DrawFade() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064dac0
 void BlackCrossFade::UpdateFade() {
     if (wait_till_next_frame > 0) {
         wait_till_next_frame--;
@@ -432,12 +391,10 @@ void BlackCrossFade::UpdateFade() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064db90
 void StillScreen::Init(FADEINFO_s *info) {
     this->info = info;
 }
 
-// FUNCTION: LEGOINDY 0x0064dba0
 void StillScreen::InitFade() {
     i32 old = info->mask;
     if (info->flags & 1) {
@@ -454,14 +411,12 @@ void StillScreen::InitFade() {
     } while (info->mask == old);
 }
 
-// FUNCTION: LEGOINDY 0x0064dc10
 void StillScreen::UpdateFade() {
     if (info->flags & 2) {
         g_unk00ac1664 = 1;
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064dc30
 void StillScreen::DrawFade() {
     if (wait_till_next_frame == 0) {
         if (info->flags & 2) {
@@ -474,7 +429,6 @@ void StillScreen::DrawFade() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064dc60
 void DrawSpinScreen(i32 clear, f32 t) {
     FDMTL_s *mtl = (FDMTL_s *)GetPauseRndrMtl();
     NuRndrBeginScene(1);
@@ -520,12 +474,10 @@ void DrawSpinScreen(i32 clear, f32 t) {
     NuRndrEndScene();
 }
 
-// FUNCTION: LEGOINDY 0x0064dfa0
 void SpinWipe::Init(FADEINFO_s *info) {
     this->info = info;
 }
 
-// FUNCTION: LEGOINDY 0x0064dfb0
 void SpinWipe::InitFade() {
     i32 old = info->mask;
     if (info->flags & 1) {
@@ -548,7 +500,6 @@ void SpinWipe::InitFade() {
     } while (info->mask == old);
 }
 
-// FUNCTION: LEGOINDY 0x0064e060
 void SpinWipe::UpdateFade() {
     if (wait_till_next_frame > 0) {
         wait_till_next_frame--;
@@ -558,7 +509,6 @@ void SpinWipe::UpdateFade() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064e090
 void SpinWipe::DrawFade() {
     if (wait_till_next_frame == 0) {
         if (info->flags & 2) {

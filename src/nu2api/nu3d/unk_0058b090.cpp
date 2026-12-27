@@ -2,7 +2,6 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/nu3d/nucamera.h"
 
-// FUNCTION: LEGOINDY 0x0058afc0
 static void NuPrim2DAddCLR(u32 c);
 
 static void NuPrim2DAddUVInline(f32 u, f32 v);
@@ -46,11 +45,9 @@ struct Unk58b050 {
     bool Init(Unk58b050Varip *buf, char *end, i32 unused);
 };
 
-// FUNCTION: LEGOINDY 0x0058b030
 // 22 bytes: the current 2D prim vertex's uv. Name unproven.
 static void NuPrim2DAddUVInline(f32 u, f32 v);
 
-// FUNCTION: LEGOINDY 0x0058b050
 bool Unk58b050::Init(Unk58b050Varip *buf, char *end, i32 unused) {
     f14 = 0;
     start = buf->ptr;
@@ -63,25 +60,21 @@ bool Unk58b050::Init(Unk58b050Varip *buf, char *end, i32 unused) {
     return true;
 }
 
-// FUNCTION: LEGOINDY 0x0058b090
 void NuFmvBuffer::Unlock() {
     NuHeapDestroy(heap);
 }
 
-// FUNCTION: LEGOINDY 0x0058b0a0
 void *NuFmvBuffer::Alloc(i32 size, i32 align) {
     void *ptr = NuHeapAllocAligned(heap, size, align);
     count++;
     return ptr;
 }
 
-// FUNCTION: LEGOINDY 0x0058b0d0
 void NuFmvBuffer::Free(void *ptr) {
     count--;
     NuHeapFree(heap, ptr);
 }
 
-// FUNCTION: LEGOINDY 0x0058b0f0
 bool NuFmvStream::ReOpen(char const *name) {
     return false;
 }
@@ -118,12 +111,9 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 
 void NuRndrEndScene(void);
-// GLOBAL: LEGOINDY 0x00a8f128
 extern NUCAMERA g_unk00a8f128;
-// GLOBAL: LEGOINDY 0x00a8f194
 extern u8 g_unk00a8f194;
 
-// FUNCTION: LEGOINDY 0x0058b100
 i32 Unk0058b100Obj::DrawWipe(void *material, f32 x_scale, f32 y_scale, f32 alpha) {
     if (!g_unk00a8f194) {
         NUCAMERA *cam = NuCameraCreate();

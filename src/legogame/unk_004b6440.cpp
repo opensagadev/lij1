@@ -10,29 +10,20 @@ struct MISSIONSYS {
 };
 
 f32 SeekValF(f32 current, f32 target, f32 rate);
-// GLOBAL: LEGOINDY 0x0091655c
 extern f32 MissionIconGap;
-// GLOBAL: LEGOINDY 0x00916560
 extern f32 MissionIconStep;
-// GLOBAL: LEGOINDY 0x009c458c
 static i32 MissionMenuSelection;
-// GLOBAL: LEGOINDY 0x009c4538
 static f32 MissionIconTargetX[20];
-// GLOBAL: LEGOINDY 0x009c44e8
 static f32 MissionIconX[20];
 struct MENU;
-// GLOBAL: LEGOINDY 0x00acc8b4
 extern u8 LevLock[];
-// GLOBAL: LEGOINDY 0x00acc8c8
 extern f32 LevTime[];
 
 struct GAMEMENU_e0 {
     char pad[0xe0];
 };
 
-// GLOBAL: LEGOINDY 0x00ad7928
 extern GAMEMENU_e0 GameMenu[];
-// GLOBAL: LEGOINDY 0x00a90c54
 extern TIMER JoinInTimer;
 struct menu_s;
 
@@ -43,7 +34,6 @@ struct TIMER_s;
 
 void ResetTimer(TIMER_s *timer, f32 reset_time);
 
-// FUNCTION: LEGOINDY 0x004b6440
 __declspec(noinline) void EndMissionsMenu() {
     LevLock[3] = 1;
     LevTime[3] = 0.6f;
@@ -53,7 +43,6 @@ __declspec(noinline) void EndMissionsMenu() {
 }
 
 // from saga-pc legogame/missions.cpp
-// FUNCTION: LEGOINDY 0x004b64a0
 static void UpdateMissionIconX(MISSIONSYS *system, i32 initialize) {
     i32 index;
     f32 x;
@@ -98,15 +87,10 @@ struct MS_SYS {
     u8 state;
 };
 
-// GLOBAL: LEGOINDY 0x00ad08cc
 extern MS_SYS *MissionSys;
-// GLOBAL: LEGOINDY 0x00ad78cc
 extern i32 menu_flash;
-// GLOBAL: LEGOINDY 0x00a90c18
 extern f32 g_unk00a90c18;
-// GLOBAL: LEGOINDY 0x00a90268
 extern char **TTab;
-// GLOBAL: LEGOINDY 0x009c50cc
 extern i16 g_unk009c50cc;
 
 void Text_MakeTime(float time, i32 show_hours, i32 show_minutes, i32 show_centiseconds, char *text);
@@ -122,13 +106,10 @@ struct MS_LDATA {
 
 #define MissionActivePlayer MissionPacket
 #define MissionSelected(i) MissionPacket[(i) + 2]
-// GLOBAL: LEGOINDY 0x009c4588
 static f32 MissionsAlpha;
-// GLOBAL: LEGOINDY 0x009c4498
 static f32 MissionIconScale[20];
 
 // from saga-pc legogame/missions.cpp
-// FUNCTION: LEGOINDY 0x004b65b0
 void MenuInitMissions(MENU *menu) {
     MISSIONSYS *system = (MISSIONSYS *)MissionSys;
     i32 index;
@@ -172,12 +153,9 @@ struct WORLDINFO_s;
 void CompleteLevel(WORLDINFO_s *world);
 
 void PlaySfx(char *name, nuvec_s *position);
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOINDY 0x00aab264
 extern i32 BonusWinFlag;
 
-// FUNCTION: LEGOINDY 0x004b7020
 void MenuUpdateEndMission(MENU *menu) {
     if (menu->menu_time >= 5.0f) {
         CompleteLevel(WORLD);
@@ -187,7 +165,6 @@ void MenuUpdateEndMission(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004b7090
 void MenuDrawEndMission(MENU *menu) {
     char text[32];
     i32 index;

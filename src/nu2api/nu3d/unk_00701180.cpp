@@ -677,13 +677,9 @@ struct ShadowSlotView {
     int value;
 };
 
-// GLOBAL: LEGOINDY 0x00ae0668
 extern i32 g_unk00ae0668;
-// GLOBAL: LEGOINDY 0x00978cac
 extern f32 g_unk00978cac;
-// GLOBAL: LEGOINDY 0x00978ca8
 extern f32 g_unk00978ca8;
-// GLOBAL: LEGOINDY 0x00869d90
 extern NUMTX g_unk00869d98;
 
 struct Vec4Copy006fe830 {
@@ -838,7 +834,6 @@ static inline ShadowVec4 ShadowVecScale(const NUVEC &v, f64 s) {
 // Fits the shadow projection of one item to the light: a basis along the light
 // that faces the camera, the bounds of the item's corners in it, and with
 // g_unk00ae0668 set the bounds of the scene box as well.
-// FUNCTION: LEGOINDY 0x00701180
 void FUN_00701180(Out0070d150 *out_, Src00737320 *light_, Item0070d150 *set_) {
     ShadowOutView *out = (ShadowOutView *)out_;
     ShadowLightView *light = (ShadowLightView *)light_;

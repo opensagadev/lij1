@@ -35,7 +35,6 @@ struct GIZFORCEV {
 struct GIZACTIONDEFN_s;
 
 void SetGizActionDefs(GIZACTIONDEFN_s *defs);
-// GLOBAL: LEGOINDY 0x00910648
 extern GIZACTIONDEFN_s g_gizActionDefs;
 struct Unklb1x00487280Player;
 
@@ -50,7 +49,6 @@ struct GRABBERSYS_s {
     u8 visible; // 0x693
 };
 
-// FUNCTION: LEGOINDY 0x0047fd00
 void GizActions_PlaySfx(GIZFLOW_s *flow, FLOWBOX_s *box, char **params, i32 count) {
     char *name = 0;
     WorldInfo_CurrentlyActive();
@@ -68,7 +66,6 @@ void GizActions_PlaySfx(GIZFLOW_s *flow, FLOWBOX_s *box, char **params, i32 coun
     }
 }
 
-// FUNCTION: LEGOINDY 0x0047fdb0
 void SetGizActionDefsDefault(void) {
     SetGizActionDefs(&g_gizActionDefs);
 }
@@ -595,7 +592,6 @@ enum { GIZBOMBGEN_FLAG_ACTIVE = 1 };
 enum { GIZBOMBGEN_FLAG_VISIBLE = 2 };
 
 // from saga-pc legogame/gizbombgen.cpp
-// FUNCTION: LEGOINDY 0x0047fe00
 extern "C" i32 GizBombGens_Load(void *world_ptr, void *system_ptr) {
     const u8 version = (u8)(EdFileReadChar());
     GIZBOMBGENSYS_s *system = (GIZBOMBGENSYS_s *)system_ptr;
@@ -614,7 +610,6 @@ extern "C" i32 GizBombGens_Load(void *world_ptr, void *system_ptr) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0047ffb0
 extern "C" void GizmoBombGen_Activate(GIZMO *gizmo, i32 active) {
     GIZBOMBGEN_s *generator;
     if (gizmo != NULL) {

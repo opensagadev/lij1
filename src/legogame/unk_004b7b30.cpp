@@ -467,7 +467,6 @@ struct ThisRet {
     void *Self();
 };
 
-// FUNCTION: LEGOINDY 0x004b8020
 f32 InverseLerpFactor(f32 a, f32 b, f32 c) {
     if (b != c) {
         return (a - b) / (c - b);
@@ -3512,7 +3511,6 @@ struct Unklb1x_4d9_290 {
 #undef SHOOT_CONFIG
 
 // from lb1 legogame/move_unk.cpp
-// FUNCTION: LEGOINDY 0x004b82c0
 static i32 IsAFallAnim(i32 animation) {
     if (animation == ACTION_FALL) {
         return 1;

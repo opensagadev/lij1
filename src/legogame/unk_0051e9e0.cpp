@@ -7,14 +7,12 @@
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
-// FUNCTION: LEGOINDY 0x0051e9e0
 void PC_WINDOW_OPTIONS::SetClientWidth(i32 value) {
     client_width = value;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/pc_options.cpp
-// FUNCTION: LEGOINDY 0x0051e9f0
 void PC_WINDOW_OPTIONS::SetClientHeight(i32 value) {
     client_height = value;
 }
@@ -34,11 +32,8 @@ struct PC_FILTERKEYS { // size 0x18
 };
 
 __declspec(dllimport) i32 __stdcall SystemParametersInfoA(u32 action, u32 param, void *data, u32 flags);
-// GLOBAL: LEGOINDY 0x00921b2c
 PC_STICKYKEYS PcStickyKeys = {sizeof(PC_STICKYKEYS)};
-// GLOBAL: LEGOINDY 0x00921b34
 PC_STICKYKEYS PcToggleKeys = {sizeof(PC_STICKYKEYS)};
-// GLOBAL: LEGOINDY 0x00921b3c
 PC_FILTERKEYS PcFilterKeys = {sizeof(PC_FILTERKEYS)};
 
 struct Unk_lb1x00526370_s {
@@ -53,24 +48,20 @@ struct Unk_0051ea10_s {
     i32 IsOne() const;
 };
 
-// FUNCTION: LEGOINDY 0x0051ea10
 i32 Unk_0051ea10_s::IsOne() const {
     return value == 1;
 }
 
 typedef i32(__cdecl *PcWindowCallback)(void *hwnd, u32 msg, u32 wparam, u32 lparam, i32 *handled);
 extern PcWindowCallback g_pcWindowCallbacks[];
-// GLOBAL: LEGOINDY 0x009cc760
 extern i32 g_pcWindowCallbackCount;
 
 // from saga-pc nu2api/pc_window.cpp
-// FUNCTION: LEGOINDY 0x0051ea20
 extern "C" void RegisterWindowCallback(PcWindowCallback callback) {
     g_pcWindowCallbacks[g_pcWindowCallbackCount++] = callback;
 }
 
 // from saga-pc nu2api/pc_window.cpp
-// FUNCTION: LEGOINDY 0x0051ea40
 extern "C" void PCUnmaskFloatExceptions(u32 mask) {
     u32 control = _controlfp(0, 0);
     control &= ~mask;
@@ -78,7 +69,6 @@ extern "C" void PCUnmaskFloatExceptions(u32 mask) {
 }
 
 // from saga-pc nu2api/pc_window.cpp
-// FUNCTION: LEGOINDY 0x0051ea60
 extern "C" void SetAccessibility(u8 restore) {
     if (restore) {
         SystemParametersInfoA(0x3b, sizeof(PcStickyKeys), &PcStickyKeys, 0);
@@ -105,7 +95,6 @@ extern "C" void SetAccessibility(u8 restore) {
 
 int NuLanguageGet(void);
 
-// FUNCTION: LEGOINDY 0x0051f0f0
 const char *SkipArgumentSpaces(const char *p) {
     while (*p == ' ') {
         p++;
@@ -113,7 +102,6 @@ const char *SkipArgumentSpaces(const char *p) {
     return p;
 }
 
-// FUNCTION: LEGOINDY 0x0051f110
 char *ParseArgumentToken(char *p, char delim, char **out) {
     int n = 0;
     if (*p == delim) {
@@ -138,18 +126,13 @@ char *ParseArgumentToken(char *p, char delim, char **out) {
 }
 
 #include <errno.h>
-// GLOBAL: LEGOINDY 0x008320e0
 extern const GUID PcPlatformPolicyClassId;
-// GLOBAL: LEGOINDY 0x008320f0
 extern const GUID PcPlatformPolicyInterfaceId;
-// GLOBAL: LEGOINDY 0x00ad4a98
 extern char PcExecutableFilename[];
-// GLOBAL: LEGOINDY 0x00ad4ea4
 extern HWND g_hwnd_ad4ea4;
 
 int NuLanguageGet(void);
 
-// FUNCTION: LEGOINDY 0x0051f3b0
 extern "C" BOOL PcIsWindowsVistaOrLater(void) {
     OSVERSIONINFOEXA info;
     DWORDLONG condition;
@@ -177,7 +160,6 @@ struct PC_PLATFORM_POLICY {
     PC_PLATFORM_POLICY_METHODS *methods;
 };
 
-// FUNCTION: LEGOINDY 0x0051f430
 extern "C" i32 PcPlatformPolicy(u8 report_error) {
     BOOL allowed = TRUE;
     PC_PLATFORM_POLICY *policy = NULL;

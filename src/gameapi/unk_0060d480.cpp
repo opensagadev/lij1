@@ -8,7 +8,6 @@
 #include "lb1/gameapi/gameapi_types.h"
 #include <stddef.h>
 
-// FUNCTION: LEGOINDY 0x0060d3b0
 static f32 NuSinApprox(i32 angle);
 
 #include "lb1/gameapi/gameobject_unk.h"
@@ -21,18 +20,13 @@ typedef struct tag_transfer_s { // size 0x38
     f32 elapsed;                // 0x34
 } TAG_TRANSFER;
 
-// GLOBAL: LEGOINDY 0x00ad1018
 static TAG_TRANSFER Tag_Transfer[2];
 
 #define Tag_TransferResetTimer 0.5f
-// GLOBAL: LEGOINDY 0x00ad1090
 extern i32 g_unk00ad1090;
-// GLOBAL: LEGOINDY 0x00938244
 extern i32 g_unk00938244;
-// GLOBAL: LEGOINDY 0x00ad108c
 extern f32 g_unk00ad108c;
 
-// FUNCTION: LEGOINDY 0x0060d480
 void Tag_SetMode(i32 mode, f32 a, i32 b) {
     g_unk00938244 = mode;
     if (mode == 2) {
@@ -43,12 +37,10 @@ void Tag_SetMode(i32 mode, f32 a, i32 b) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0060d4b0
 i32 GetUnk00ad1090() {
     return g_unk00ad1090;
 }
 
-// FUNCTION: LEGOINDY 0x0060d4c0
 void Tag_SetDone(char *obj) {
     if (*(u32 *)(obj + 0x1fc) & 0x80) {
         if (g_unk009c3080 == 0) {
@@ -83,9 +75,7 @@ struct TagWorld00637c00 {
     TagWorldInner0060d9b0 *p12c;
 };
 
-// GLOBAL: LEGOINDY 0x00ad0eb8
 extern TagEntry0060d9b0 g_unk00ad0eb8[8];
-// GLOBAL: LEGOINDY 0x00ad1088
 extern i32 g_unk00ad1088;
 
 struct Unklb1x_637_a70Info {
@@ -93,12 +83,9 @@ struct Unklb1x_637_a70Info {
     u64 f8;
 };
 
-// GLOBAL: LEGOINDY 0x00938244
 extern i32 g_unk00938244;
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern char *Player[];
 
-// FUNCTION: LEGOINDY 0x0060d990
 void ClearTakeOverObjectSys(void) {
     memset(g_unk00ad0eb8, 0, 0x160);
     g_unk00ad1088 = 0;
@@ -128,7 +115,6 @@ struct TakeOverlb1x00637e50 {
 struct GameObject_s;
 struct nuvec_s;
 
-// FUNCTION: LEGOINDY 0x0060ddf0
 static void TagGetPoint(GameObject_s *object, nuvec_s *point, f32 height) {
     f32 lower;
     point->x = object->v80.x;
@@ -138,7 +124,6 @@ static void TagGetPoint(GameObject_s *object, nuvec_s *point, f32 height) {
 }
 
 // from saga-pc legoapi/tagging.cpp
-// FUNCTION: LEGOINDY 0x0060de30
 void Tag_ResetTransfers(void) {
     Tag_Transfer[0].elapsed = Tag_TransferResetTimer;
     Tag_Transfer[1].elapsed = Tag_TransferResetTimer;
@@ -172,7 +157,6 @@ struct Unk006380a0Entry {
     f32 f34;
 };
 
-// GLOBAL: LEGOINDY 0x00ad1018
 extern Unk006380a0Entry g_unk00ad1018[2];
 
 struct Unk0060de50Src {
@@ -191,7 +175,6 @@ struct Unk0060de50Player {
     i8 b24c;
 };
 
-// FUNCTION: LEGOINDY 0x0060de50
 void FUN_0060de50(Unk0060de50Src *s, Unk0060de50Player *p) {
     if (g_unk00ad1090 & 2) {
         if (p->b24c == 0 || p->b24c == 1) {
@@ -212,7 +195,6 @@ void FUN_0060de50(Unk0060de50Src *s, Unk0060de50Player *p) {
 
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *particle_orientation);
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -224,7 +206,6 @@ static inline void TagGetPoint(char *obj, NUVEC *out, f32 fraction) {
 }
 
 // from saga-pc legoapi/tagging.cpp Tag_UpdateTransfers
-// FUNCTION: LEGOINDY 0x0060df70
 void FUN_0060df70(i32 effect0, i32 effect1, i32 count) {
     f32 phase;
     TAG_TRANSFER *transfer = Tag_Transfer;
@@ -276,9 +257,7 @@ struct Unklb1x00638420Inner {
     f32 fc8;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern char *Player[];
 
 struct Unk638900Ent {

@@ -124,9 +124,7 @@ struct NuFileUnklb1x_0b0_0878 {
     int ic;
 };
 
-// GLOBAL: LEGOINDY 0x00ae4690
 extern FILEINFO file_info[0x21];
-// GLOBAL: LEGOINDY 0x00afaff0
 extern NuFileUnkafaff0 g_nuFileUnkafaff0[20];
 
 struct NUFILEDEVICE {
@@ -186,7 +184,6 @@ struct nufile_info_s {
 
 int NuDatFileRead(int file, void *buf, int size);
 
-// FUNCTION: LEGOINDY 0x006b5540
 int NuMemFileRead(int file, void *buf, int size) {
     if (file >= 0x800) {
         return NuDatFileRead(file, buf, size);
@@ -242,7 +239,6 @@ struct NUDATHDR {
     char *name;                      // 0xbc
 };
 
-// GLOBAL: LEGOINDY 0x00970764
 extern int nufile_lsn_allowed;
 
 __int64 NuFileSeek(int file, __int64 offset, int whence);
@@ -430,7 +426,6 @@ struct nuqthdr_s {
 
 // Reads size bytes at offset; returns 0 without reading for an LSN-mode file
 // when both are sector (0x800) aligned.
-// FUNCTION: LEGOINDY 0x006b5710
 int Unk006b5710(int file, void *buf, int size, int offset) {
     int read = 0;
     if (nufile_lsn_allowed && file_info[file - 1].unused && !(size & 0x7ff) && !(offset & 0x7ff)) {

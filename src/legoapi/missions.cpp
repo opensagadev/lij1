@@ -7,7 +7,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-// FUNCTION: LEGOINDY 0x0060ae70
 void Mission_Clear(MISSIONSYS *ms) {
     if (ms == NULL) {
         ms = MissionSys;
@@ -20,7 +19,6 @@ void Mission_Clear(MISSIONSYS *ms) {
     ResetTimer(&ms->timer, 0.0f);
 }
 
-// FUNCTION: LEGOINDY 0x0060aea0
 MISSIONDATA *Mission_Active(MISSIONSYS *system) {
     if (system == NULL) {
         system = MissionSys;
@@ -34,7 +32,6 @@ MISSIONDATA *Mission_Active(MISSIONSYS *system) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0060aed0
 i32 Mission_CurrentState(MISSIONSYS *system) {
     if (system == NULL) {
         system = MissionSys;
@@ -48,7 +45,6 @@ i32 Mission_CurrentState(MISSIONSYS *system) {
     return MISSION_STATE_NONE;
 }
 
-// FUNCTION: LEGOINDY 0x0060af00
 i32 Missions_PartyAvailable(MISSIONSYS *system) {
     i32 index;
     if (system == NULL) {
@@ -64,7 +60,6 @@ i32 Missions_PartyAvailable(MISSIONSYS *system) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0060af50
 i32 Missions_NumCompleted(MISSIONSYS *system, MISSION_SAVE_READER *save, i32 complete) {
     i32 index;
     i32 total = 0;
@@ -87,7 +82,6 @@ i32 Missions_NumCompleted(MISSIONSYS *system, MISSION_SAVE_READER *save, i32 com
     return total;
 }
 
-// FUNCTION: LEGOINDY 0x0060afe0
 GAMEOBJECT *Mission_FindTarget(MISSIONSYS *system, u64 *identity) {
     GAMEOBJECT *target;
     if (system == NULL) {
@@ -106,7 +100,6 @@ GAMEOBJECT *Mission_FindTarget(MISSIONSYS *system, u64 *identity) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0060b050
 i32 Missions_PickupsOff(MISSIONSYS *system) {
     if (system == NULL) {
         system = MissionSys;
@@ -122,7 +115,6 @@ i32 Missions_PickupsOff(MISSIONSYS *system) {
 
 void Cheats_TurnOff(i32 cheat);
 
-// FUNCTION: LEGOINDY 0x0060b080
 void InitMission(MISSIONSYS *system, i32 index) {
     system->active_mission = &system->missions[index];
     system->state = 1; /* MISSION_STATE_ACTIVE */

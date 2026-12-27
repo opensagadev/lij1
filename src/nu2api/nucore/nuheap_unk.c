@@ -28,15 +28,12 @@ void NuThreadCriticalSectionBegin(i32 cs);
 
 void NuThreadCriticalSectionEnd(i32 cs);
 
-// FUNCTION: LEGOINDY 0x006a9500
 void InitPadPlayRecord(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006a9510
 void Unk_006a9510(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006a9600
 static void NuHeapBlock_SetInUse(NUHEAPBLOCK *block, u32 in_use) {
     if (in_use) {
         block->size_and_flags |= NUHEAPBLOCK_IN_USE;
@@ -45,48 +42,39 @@ static void NuHeapBlock_SetInUse(NUHEAPBLOCK *block, u32 in_use) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006a9620
 static u32 NuHeapBlock_GetInUse(NUHEAPBLOCK *block) {
     return block->size_and_flags >> 31;
 }
 
-// FUNCTION: LEGOINDY 0x006a9630
 static void NuHeapBlock_SetSize(NUHEAPBLOCK *block, u32 size) {
     block->size_and_flags &= NUHEAPBLOCK_IN_USE;
     block->size_and_flags |= size;
 }
 
-// FUNCTION: LEGOINDY 0x006a9640
 static u32 NuHeapBlock_GetSize(NUHEAPBLOCK *block) {
     return block->size_and_flags & NUHEAPBLOCK_SIZE_MASK;
 }
 
-// FUNCTION: LEGOINDY 0x006a9650
 static void NuHeapBlock_SetNextFree(NUHEAPBLOCK *block, NUHEAPBLOCK *next) {
     block->next_free = next;
 }
 
-// FUNCTION: LEGOINDY 0x006a9660
 static NUHEAPBLOCK *NuHeapBlock_GetNextFree(NUHEAPBLOCK *block) {
     return block->next_free;
 }
 
-// FUNCTION: LEGOINDY 0x006a9670
 static void NuHeapBlock_SetPrevFree(NUHEAPBLOCK *block, NUHEAPBLOCK *previous) {
     block->previous_free = previous;
 }
 
-// FUNCTION: LEGOINDY 0x006a9680
 static void *NuHeapBlock_GetUsableMemory(NUHEAPBLOCK *block) {
     return block + 1;
 }
 
-// FUNCTION: LEGOINDY 0x006a9690
 static void NuHeapBlock_WriteFooter(NUHEAPBLOCK *block) {
     *(NUHEAPBLOCK **)((u8 *)block + sizeof(NUHEAPBLOCK) + NuHeapBlock_GetSize(block)) = block;
 }
 
-// FUNCTION: LEGOINDY 0x006a96a0
 static void NuHeapBlock_RemoveFromFreeList(NUHEAPBLOCK *block) {
     if (block->previous_free != NULL) {
         block->previous_free->next_free = block->next_free;
@@ -96,7 +84,6 @@ static void NuHeapBlock_RemoveFromFreeList(NUHEAPBLOCK *block) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006a96c0
 static void NuHeapBlock_SplitFreeBlock(NUHEAPBLOCK *block, u32 *size, NUHEAPBLOCK **allocated, NUHEAPBLOCK **remainder, u32 alignment) {
     u32 remaining_size;
     u8 *base = (u8 *)block;
@@ -126,21 +113,18 @@ static void NuHeapBlock_SplitFreeBlock(NUHEAPBLOCK *block, u32 *size, NUHEAPBLOC
     NuHeapBlock_WriteFooter(*remainder);
 }
 
-// FUNCTION: LEGOINDY 0x006a9780
 static NUHEAPBLOCK *NuHeapBlock_GetNext(NUHEAPBLOCK *block) {
     u8 *next = (u8 *)block;
     next += NuHeapBlock_GetSize(block) + sizeof(NUHEAPBLOCK) + sizeof(NUHEAPBLOCK *);
     return (NUHEAPBLOCK *)next;
 }
 
-// FUNCTION: LEGOINDY 0x006a9790
 static NUHEAPBLOCK *NuHeapBlock_GetPrev(NUHEAPBLOCK *block) {
     u8 *footer = (u8 *)block;
     footer -= sizeof(NUHEAPBLOCK *);
     return *(NUHEAPBLOCK **)footer;
 }
 
-// FUNCTION: LEGOINDY 0x006a97a0
 void *NuHeapCreate(VARIPTR *buffer, void *buffer_end, u32 size) {
     u8 *base;
     NUHEAP *control;
@@ -192,12 +176,10 @@ void *NuHeapCreate(VARIPTR *buffer, void *buffer_end, u32 size) {
     return control;
 }
 
-// FUNCTION: LEGOINDY 0x006a9840
 void NuHeapDestroy(NUHEAP *heap) {
     NuThreadDestroyCriticalSection(heap->cs);
 }
 
-// FUNCTION: LEGOINDY 0x006a9850
 void *NuHeapAllocAlignedNamed(void *heap, u32 size, u32 alignment, char *name) {
     NUHEAPBLOCK *block;
     NUHEAP *control = (NUHEAP *)heap;
@@ -239,7 +221,6 @@ void *NuHeapAllocAlignedNamed(void *heap, u32 size, u32 alignment, char *name) {
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x006a9930
 void NuHeapFree(void *heap, void *ptr) {
     NUHEAP *control = (NUHEAP *)heap;
     NUHEAPBLOCK *free_head;
@@ -288,13 +269,11 @@ void NuHeapFree(void *heap, void *ptr) {
     NuThreadCriticalSectionEnd(control->cs);
 }
 
-// FUNCTION: LEGOINDY 0x006a9a40
 u32 NuHeapGetAllocatedBlockCount(void *heap) {
     NUHEAP *control = (NUHEAP *)heap;
     return control->allocated_blocks;
 }
 
-// FUNCTION: LEGOINDY 0x006a9a50
 u32 NuHeapGetFreeBlockCount(void *heap) {
     NUHEAPBLOCK *block;
     u32 count;
@@ -310,13 +289,11 @@ u32 NuHeapGetFreeBlockCount(void *heap) {
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x006a9a90
 u32 NuHeapGetTotalAllocated(void *heap) {
     NUHEAP *control = (NUHEAP *)heap;
     return control->allocated_bytes;
 }
 
-// FUNCTION: LEGOINDY 0x006a9aa0
 u32 NuHeapGetTotalFree(void *heap) {
     NUHEAPBLOCK *block;
     u32 size;

@@ -124,7 +124,6 @@ extern "C" {}
 extern "C" {}
 extern "C" {}
 extern "C" {
-    // FUNCTION: LEGOINDY 0x00592860
     void EdFileSwapEndianess16(void *value) {
         u8 *bytes = (u8 *)value;
         u8 temp = bytes[0];
@@ -132,7 +131,6 @@ extern "C" {
         bytes[1] = temp;
     }
 
-    // FUNCTION: LEGOINDY 0x00592870
     void EdFileSwapEndianess32(void *value) {
         u8 *bytes = (u8 *)value;
         u8 temp = bytes[0];
@@ -143,34 +141,25 @@ extern "C" {
         bytes[2] = temp;
     }
 
-    // FUNCTION: LEGOINDY 0x00592890
     void EdFileSetReadWrongEndianess(i32 value) {
     }
 
-    // GLOBAL: LEGOINDY 0x00a9020c
     static i32 edfile_media = 0;
 
-    // FUNCTION: LEGOINDY 0x005928a0
     void EdFileSetMedia(i32 media) {
         edfile_media = media;
     }
 
-    // GLOBAL: LEGOINDY 0x00a90210
     static void *edfile_pakfile = 0;
 
-    // FUNCTION: LEGOINDY 0x005928b0
     void EdFileSetPakFile(void *pak) {
         edfile_pakfile = pak;
     }
 
-    // GLOBAL: LEGOINDY 0x00a8f208
     char edfile_buffer[0x1000] = {0};
-    // GLOBAL: LEGOINDY 0x00a8f1f8
     i32 edfile_buffer_pointer = 0;
-    // GLOBAL: LEGOINDY 0x00a8f200
     i32 edfile_lock[2] = {0};
 
-    // FUNCTION: LEGOINDY 0x005928c0
     void EdFileResetBuffers(void) {
         memset(edfile_buffer, 0, sizeof(edfile_buffer));
         edfile_buffer_pointer = 0;
@@ -178,10 +167,8 @@ extern "C" {
         edfile_lock[0] = 0;
     }
 
-    // GLOBAL: LEGOINDY 0x00932bd0
     i32 edfile_handle = -1;
 
-    // FUNCTION: LEGOINDY 0x00592900
     void EdFileFillBuffer(void) {
         if (edfile_handle != -1) {
             memset(edfile_buffer, 0, sizeof(edfile_buffer));
@@ -196,10 +183,8 @@ extern "C" {
         }
     }
 
-    // GLOBAL: LEGOINDY 0x00a90214
     i32 edfile_write_flag = 0;
 
-    // FUNCTION: LEGOINDY 0x00592950
     i32 EdFileOpen(char *filepath, i32 mode) {
         i32 item_handle;
         void *item;
@@ -250,7 +235,6 @@ extern "C" {
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x00592a80
     void EdFileFlushBuffer(void) {
         if (edfile_handle != -1 && edfile_buffer_pointer != 0) {
             switch (edfile_media) {
@@ -264,7 +248,6 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x00592ac0
     i32 EdFileClose(void) {
         edfile_pakfile = NULL;
         if (edfile_handle == -1) {
@@ -285,7 +268,6 @@ extern "C" {
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x00592b20
     void EdFileWrite(void *data, i32 len) {
         i32 to_write;
 
@@ -304,10 +286,8 @@ extern "C" {
         }
     }
 
-    // GLOBAL: LEGOINDY 0x00a90218
     i32 edfile_readwrongendianess = 0;
 
-    // FUNCTION: LEGOINDY 0x00592bb0
     void EdFileWriteFloat(f32 value) {
         f32 data = value;
         if (edfile_readwrongendianess) {
@@ -316,7 +296,6 @@ extern "C" {
         EdFileWrite(&data, 4);
     }
 
-    // FUNCTION: LEGOINDY 0x00592c00
     void EdFileWriteInt(i32 value) {
         i32 data = value;
         if (edfile_readwrongendianess) {
@@ -325,7 +304,6 @@ extern "C" {
         EdFileWrite(&data, 4);
     }
 
-    // FUNCTION: LEGOINDY 0x00592c40
     void EdFileWriteUnsignedInt(u32 value) {
         u32 data = value;
         if (edfile_readwrongendianess) {
@@ -334,7 +312,6 @@ extern "C" {
         EdFileWrite(&data, 4);
     }
 
-    // FUNCTION: LEGOINDY 0x00592c80
     void EdFileWriteShort(i16 value) {
         i16 data = value;
         if (edfile_readwrongendianess) {
@@ -343,7 +320,6 @@ extern "C" {
         EdFileWrite(&data, 2);
     }
 
-    // FUNCTION: LEGOINDY 0x00592cb0
     void EdFileWriteUnsignedShort(u16 value) {
         u16 data = value;
         if (edfile_readwrongendianess) {
@@ -352,24 +328,20 @@ extern "C" {
         EdFileWrite(&data, 2);
     }
 
-    // FUNCTION: LEGOINDY 0x00592ce0
     void EdFileWriteChar(char value) {
         EdFileWrite(&value, 1);
     }
 
-    // FUNCTION: LEGOINDY 0x00592cf0
     void EdFileWriteUnsignedChar(u8 value) {
         EdFileWrite(&value, 1);
     }
 
-    // FUNCTION: LEGOINDY 0x00592d00
     void EdFileWriteNuVec(NUVEC *value) {
         EdFileWriteFloat(value->x);
         EdFileWriteFloat(value->y);
         EdFileWriteFloat(value->z);
     }
 
-    // FUNCTION: LEGOINDY 0x00592f00
     f32 EdFileReadFloat(void) {
         union {
             f32 value;
@@ -395,7 +367,6 @@ extern "C" {
         return data.value;
     }
 
-    // FUNCTION: LEGOINDY 0x00592f40
     i32 EdFileReadInt(void) {
         union {
             i32 value;
@@ -421,7 +392,6 @@ extern "C" {
         return data.value;
     }
 
-    // FUNCTION: LEGOINDY 0x00592f80
     u32 EdFileReadUnsignedInt(void) {
         union {
             u32 value;
@@ -447,7 +417,6 @@ extern "C" {
         return data.value;
     }
 
-    // FUNCTION: LEGOINDY 0x00592fc0
     i16 EdFileReadShort(void) {
         union {
             i16 value;
@@ -468,7 +437,6 @@ extern "C" {
         return data.value;
     }
 
-    // FUNCTION: LEGOINDY 0x00592ff0
     u16 EdFileReadUnsignedShort(void) {
         union {
             u16 value;
@@ -489,28 +457,24 @@ extern "C" {
         return data.value;
     }
 
-    // FUNCTION: LEGOINDY 0x00593020
     char EdFileReadChar(void) {
         char character;
         EdFileRead(&character, sizeof(character));
         return character;
     }
 
-    // FUNCTION: LEGOINDY 0x00593040
     u8 EdFileReadUnsignedChar(void) {
         u8 character;
         EdFileRead(&character, sizeof(character));
         return character;
     }
 
-    // FUNCTION: LEGOINDY 0x00593060
     void EdFileReadNuVec(NUVEC *out) {
         out->x = EdFileReadFloat();
         out->y = EdFileReadFloat();
         out->z = EdFileReadFloat();
     }
 
-    // FUNCTION: LEGOINDY 0x00593130
     i32 EdFileWriteMemCard(char *filename, i32 size, void *data) {
         EdFileSetMedia(2);
         if (EdFileOpen(filename, 1)) {
@@ -520,7 +484,6 @@ extern "C" {
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x00593180
     i32 EdFileReadMemCard(char *filename, i32 size, void *data) {
         EdFileSetMedia(2);
         if (!EdFileOpen(filename, 0)) {
@@ -530,7 +493,6 @@ extern "C" {
         return EdFileClose();
     }
 
-    // FUNCTION: LEGOINDY 0x005931c0
     i32 EdFileBackup(char *source, char *destination) {
         i64 remaining = NuFileSize(source);
         if (remaining <= 0) {
@@ -573,7 +535,6 @@ extern "C" {}
 extern "C" {}
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x00592dd0
 extern "C" void EdFileRead(void *buf, i32 len) {
     i32 to_read;
 
@@ -595,7 +556,6 @@ extern "C" void EdFileRead(void *buf, i32 len) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00592e80
 extern "C" void EdFileMovePointer(i32 len) {
     i32 to_move;
 

@@ -445,9 +445,7 @@ typedef struct ANI3_JOINT { // size 0x30
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
-// GLOBAL: LEGOINDY 0x029f3b54
 extern ANI3_BUFFER *globalbuffer;
-// GLOBAL: LEGOINDY 0x029f3b44
 extern i32 MaxAnimJoints;
 
 void buildBitCountTable(void);
@@ -483,13 +481,9 @@ struct Unk005868d0Obj {
 };
 
 Unk00586900Obj *Unk_00586890(i32 key);
-// GLOBAL: LEGOINDY 0x029f3af4
 extern i32 g_unk029f3af4;
-// GLOBAL: LEGOINDY 0x029f51d4
 extern i32 g_unk029f51d4;
-// GLOBAL: LEGOINDY 0x029f7f00
 extern f32 g_unk029f7f00[16];
-// GLOBAL: LEGOINDY 0x00869690
 extern i32 g_unk00869690;
 
 struct Unk00701d50Obj {
@@ -511,7 +505,6 @@ struct Unk00701d50Src {
     void *f12c;
 };
 
-// FUNCTION: LEGOINDY 0x00701d50
 void FUN_00701d50(Unk00701d50Obj *obj) {
     __declspec(align(16)) f32 m[16];
     i32 n;
@@ -593,9 +586,7 @@ f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
 
 void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node, char *curve_mask);
-// GLOBAL: LEGOINDY 0x009738f8
 extern i32 g_unk009738f8;
-// GLOBAL: LEGOINDY 0x00ae05dc
 extern u32 g_unk00ae05dc;
 struct IsgKey;
 
@@ -607,28 +598,23 @@ i32 FUN_006e1c20(IsgKey *format, void *palette, void *morph);
 
 InstSurfEntry44 *FUN_006e1de0(void *key);
 
-// FUNCTION: LEGOINDY 0x00701f40
 i32 Unk_00701f40(IsgKey *format) {
     return NuInstSurfGeom_Add(format);
 }
 
-// FUNCTION: LEGOINDY 0x00701f50
 i32 Unk_00701f50(void *key) {
     return Unk_006e1aa0(key);
 }
 
-// FUNCTION: LEGOINDY 0x00701f60
 i32 Unk_00701f60(IsgKey *format, void *palette, void *morph) {
     return FUN_006e1c20(format, palette, morph);
 }
 
-// FUNCTION: LEGOINDY 0x00701f70
 InstSurfEntry44 *Unk_00701f70(void *key) {
     return FUN_006e1de0(key);
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuInstSurfGeom::EvalAnim)
-// FUNCTION: LEGOINDY 0x00701f80
 i32 FUN_00701f80(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
     if (format == NULL) {
         return 0;
@@ -689,7 +675,6 @@ i32 FUN_00701f80(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x007021d0
 void NuAnimInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
     ANI3_BUFFER *header;
     buildBitCountTable();
@@ -707,7 +692,6 @@ void NuAnimInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
 }
 
 #include <stddef.h>
-// GLOBAL: LEGOINDY 0x029f3b3c
 extern i32 g_unk029f3b3c;
 
 void FUN_006e3140(void *a, u32 base, u32 extra);
@@ -753,7 +737,6 @@ struct Fix0072c220A {
     u32 *tab;
 };
 
-// FUNCTION: LEGOINDY 0x00702230
 Fix0072c220A *FUN_00702230(Fix0072c220A *a, u32 base) {
     if (g_unk029f3b3c == 0) {
         buildBitCountTable();
@@ -799,7 +782,6 @@ Fix0072c220A *FUN_00702230(Fix0072c220A *a, u32 base) {
     return a;
 }
 
-// FUNCTION: LEGOINDY 0x007023a0
 AnimFixHdr007023a0 *FUN_007023a0(AnimFixHdr007023a0 *data, u32 delta, i32 external_delta, u32 flags) {
     AnimFixHdr007023a0 *anim;
     AnimFixKeys007023a0 **slot;
@@ -905,7 +887,6 @@ static inline AnimData0072c4a0 *AnimDataCreate0072c4a0(int chunk_count) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x007024b0
 void *_NuAnimDataRead(int file) {
     char *name;
     i32 name_size;

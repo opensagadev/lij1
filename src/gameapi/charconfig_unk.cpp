@@ -180,7 +180,6 @@ typedef struct CHARCONFIG_s {
 } CHARCONFIG_s;
 
 i32 NuFParGetWord(NUFPAR *parser);
-// GLOBAL: LEGOINDY 0x00ace9bc
 extern CHARCONFIG_s charconfig;
 
 i32 NuFParGetInt(NUFPAR *parser);
@@ -254,7 +253,6 @@ struct CCTab00621e10 {
 
 extern CCTab00621e10 *g_unklb1x00942cb0;
 struct CCCharacter_s;
-// GLOBAL: LEGOINDY 0x00ace9b8
 extern CCCharacter_s *g_unk00ace9b8;
 extern CCEntry00602ff0 *g_unklb1x00acb870;
 extern u32 g_unk00ace9cc;
@@ -326,15 +324,11 @@ struct AnimIncEntry {
     i32 count;
 };
 
-// GLOBAL: LEGOINDY 0x00ace9b0
 static i32 g_unk00ace9b0;
-// GLOBAL: LEGOINDY 0x00ace9de
 extern i16 g_unk00ace9de;
-// GLOBAL: LEGOINDY 0x00ad08b8
 static void *g_unk00ad08b8;
 
 // from lb1 gameapi/charconfig_unk.cpp
-// FUNCTION: LEGOINDY 0x006020b0
 static i32 CC_ReadOnOff(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
         return 0;
@@ -353,7 +347,6 @@ i32 LayerFromName(CHARCONFIG_RUNTIME_s *character, char *name);
 // from lb1 gameapi/charconfig_unk.cpp
 
 // from lb1 gameapi/charconfig_unk.cpp
-// FUNCTION: LEGOINDY 0x006022d0
 static i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser) {
     i32 count = 0;
     *mask = 0;
@@ -371,7 +364,6 @@ i32 Unk_InlineUser_006022d0(u32 *mask, NUFPAR *parser) {
     return CC_ParseLayerNumbers(mask, parser);
 }
 
-// FUNCTION: LEGOINDY 0x00602330
 static i32 CC_ParseLayerNames(u32 *mask, NUFPAR *parser) {
     i32 count = 0;
     *mask = 0;
@@ -397,7 +389,6 @@ i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser);
 i32 CC_ParseLayerNames(u32 *mask, NUFPAR *parser);
 
 // from lb1 gameapi/charconfig_unk.cpp
-// FUNCTION: LEGOINDY 0x00602390
 static i32 CC_ParseLayers(u32 *mask, NUFPAR *parser) {
     return charconfig.named_layers == 0 ? CC_ParseLayerNumbers(mask, parser) : CC_ParseLayerNames(mask, parser);
 }
@@ -406,7 +397,6 @@ i32 Unk_InlineUser_00602390(u32 *mask, NUFPAR *parser) {
     return CC_ParseLayers(mask, parser);
 }
 
-// FUNCTION: LEGOINDY 0x00602610
 static void ParseFlagOnOff(FlagTarget *t, u32 mask, NUFPAR *parser) {
     t->flags |= mask;
     if (NuFParGetWord(parser)) {
@@ -420,7 +410,6 @@ void Unk_InlineUser_00602610(FlagTarget *t, u32 mask, NUFPAR *parser) {
     ParseFlagOnOff(t, mask, parser);
 }
 
-// FUNCTION: LEGOINDY 0x00603170
 static f32 CC_get_abs_byte_float(NUFPAR *parser) {
     f32 f = NuFParGetFloat(parser);
     f32 v;
@@ -435,7 +424,6 @@ f32 Unk_InlineUser_00603170(NUFPAR *parser) {
     return CC_get_abs_byte_float(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00604020
 void FUN_00604020(NUFPAR *parser) {
     if (g_unk00ace9de == -1 && g_unk00ad08b8 != 0 && NuFParGetWord(parser) != 0) {
         AnimIncEntry *set = 0;
@@ -476,7 +464,6 @@ struct CCBits {
 f32 NuFParGetFloat(NUFPAR *parser);
 
 // from lb1 gameapi/charconfig_unk.cpp
-// FUNCTION: LEGOINDY 0x006040d0
 static void CC_set_locator(NUFPAR *parser, i8 *locator) {
     if (NuFParGetWord(parser) != 0) {
         i32 value = NuAToI(parser->word_buf);
@@ -491,7 +478,6 @@ void Unk_InlineUser_006040d0(NUFPAR *parser, i8 *locator) {
 }
 
 // from lb1 gameapi/charconfig_unk.cpp
-// FUNCTION: LEGOINDY 0x00604ba0
 static void CC_set_joint(NUFPAR *parser, i8 *joint) {
     if (NuFParGetWord(parser) != 0) {
         i32 value = NuAToI(parser->word_buf);
@@ -508,7 +494,6 @@ void Unk_InlineUser_00604ba0(NUFPAR *parser, i8 *joint) {
 extern "C" i32 GetSfxId(const char *name);
 
 // from lb1 gameapi/charconfig_unk.cpp
-// FUNCTION: LEGOINDY 0x00604c90
 static void CC_set_sfx(NUFPAR *parser, i16 *sfx) {
     if (NuFParGetWord(parser) != 0) {
         *sfx = (i16)GetSfxId(parser->word_buf);
@@ -519,7 +504,6 @@ void Unk_InlineUser_00604c90(NUFPAR *parser, i16 *sfx) {
     CC_set_sfx(parser, sfx);
 }
 
-// FUNCTION: LEGOINDY 0x00605230
 void CC_loop_height(NUFPAR *parser) {
     charconfig.runtime->loop_height = NuFParGetFloat(parser);
 }
@@ -538,16 +522,13 @@ struct CCCharacter_s {
 };
 
 // saga's charconfig.character; charconfig.runtime follows it.
-// GLOBAL: LEGOINDY 0x00ace9b8
 extern CCCharacter_s *g_unk00ace9b8;
-// GLOBAL: LEGOINDY 0x00ace9b4
 extern i32 g_unk00ace9b4;
 
 i32 LevelObject_FindIndexFromName(char *name);
 
 i32 LevelObject_AddExtra(char *name, i32 kind);
 
-// FUNCTION: LEGOINDY 0x00605940
 void CC_icon(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         g_unk00ace9b8->icon = LevelObject_FindIndexFromName(parser->word_buf);
@@ -567,18 +548,15 @@ struct CharacterRuntime_605bc0 {
 };
 
 // from saga-pc legoapi/charconfig.cpp
-// FUNCTION: LEGOINDY 0x00605bc0
 void CC_heardistance(NUFPAR *parser) {
     ((CharacterRuntime_605bc0 *)charconfig.runtime)->heardistance = NuFParGetFloat(parser);
 }
 
 // from saga-pc legoapi/charconfig.cpp
-// FUNCTION: LEGOINDY 0x00605c00
 void CC_slow_down_time(NUFPAR *parser) {
     ((CharacterRuntime_605bc0 *)charconfig.runtime)->slow_down_time = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00605cf0
 static void CC_SetCDataFlagsj(NUFPAR *parser, u32 flags) {
     g_unk00ace9b8->model_flags |= flags;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
@@ -586,142 +564,114 @@ static void CC_SetCDataFlagsj(NUFPAR *parser, u32 flags) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00605d30
 void CC_baddie(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x4);
 }
 
-// FUNCTION: LEGOINDY 0x00605d70
 void CC_jedi(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x8);
 }
 
-// FUNCTION: LEGOINDY 0x00605db0
 void CC_droid(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x10);
 }
 
-// FUNCTION: LEGOINDY 0x00605df0
 void CC_protocol(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x30);
 }
 
-// FUNCTION: LEGOINDY 0x00605e30
 void CC_astromech(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x50);
 }
 
-// FUNCTION: LEGOINDY 0x00605ec0
 void CC_bounty_hunter(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x1000000);
 }
 
-// FUNCTION: LEGOINDY 0x00605f10
 void CC_blaster(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x10000080);
 }
 
-// FUNCTION: LEGOINDY 0x00605f60
 void CC_teleport(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x40000);
 }
 
-// FUNCTION: LEGOINDY 0x00605fb0
 void CC_zipup(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x100000);
 }
 
-// FUNCTION: LEGOINDY 0x00606000
 void CC_untargetable(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x80000);
 }
 
-// FUNCTION: LEGOINDY 0x00606050
 void CC_orientate(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x100);
 }
 
-// FUNCTION: LEGOINDY 0x006060a0
 void CC_neutral(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x200);
 }
 
-// FUNCTION: LEGOINDY 0x006060f0
 void CC_complex_shadow(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x10000);
 }
 
-// FUNCTION: LEGOINDY 0x00606190
 void CC_can_open_doors(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x400);
 }
 
-// FUNCTION: LEGOINDY 0x006061e0
 void CC_non_stick(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x800);
 }
 
-// FUNCTION: LEGOINDY 0x00606230
 void CC_can_shoot_offscreen(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x1000);
 }
 
-// FUNCTION: LEGOINDY 0x00606280
 void CC_can_fire(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x10000000);
 }
 
-// FUNCTION: LEGOINDY 0x006062e0
 void CC_minikit(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x4000000);
 }
 
-// FUNCTION: LEGOINDY 0x00606f80
 void CC_respawn(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x8000000);
 }
 
-// FUNCTION: LEGOINDY 0x00607030
 void CC_only_active_when_taken_over(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x20000000);
 }
 
-// FUNCTION: LEGOINDY 0x00607080
 void CC_beast(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x40000000);
 }
 
-// FUNCTION: LEGOINDY 0x006070d0
 void CC_prefers_brawling(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x80000000);
 }
 
-// FUNCTION: LEGOINDY 0x00607120
 void CC_dontpush(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x4000);
 }
 
-// FUNCTION: LEGOINDY 0x00607210
 void CC_jetpack(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x8000);
 }
 
-// FUNCTION: LEGOINDY 0x00607260
 void CC_oldheadmovement(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x20000);
 }
 
-// FUNCTION: LEGOINDY 0x006072c0
 void CC_cannotbigjump(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x200000);
 }
 
-// FUNCTION: LEGOINDY 0x00607310
 void CC_no_offpath_teleport(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x400000);
 }
 
-// FUNCTION: LEGOINDY 0x00607360
 void CC_no_kill_parts(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x2000000);
 }
@@ -747,22 +697,18 @@ static void CC_set_timebaseupdatei(NUFPAR *parser, i32 index) {
 }
 
 // All four pass slot 0 in the shipped code.
-// FUNCTION: LEGOINDY 0x00607bb0
 void CC_set_timebaseupdate1(NUFPAR *parser) {
     CC_set_timebaseupdatei(parser, 0);
 }
 
-// FUNCTION: LEGOINDY 0x00607bc0
 void CC_set_timebaseupdate2(NUFPAR *parser) {
     CC_set_timebaseupdatei(parser, 0);
 }
 
-// FUNCTION: LEGOINDY 0x00607bd0
 void CC_set_timebaseupdate3(NUFPAR *parser) {
     CC_set_timebaseupdatei(parser, 0);
 }
 
-// FUNCTION: LEGOINDY 0x00607be0
 void CC_set_timebaseupdate4(NUFPAR *parser) {
     CC_set_timebaseupdatei(parser, 0);
 }
@@ -785,7 +731,6 @@ static f32 CharConfigFdiv(f32 a, f32 b) {
 }
 
 // from saga-pc legoapi/charconfig.cpp
-// FUNCTION: LEGOINDY 0x006087d0
 void CharConfig_CalculateJumpStats(float jump_speed, float gravity, float *duration, float *height) {
     f32 ascent_time = CharConfigFdiv(0.0f - jump_speed, gravity);
     if (duration != NULL) {
@@ -865,37 +810,30 @@ struct CharData00629270;
 #undef CCDATA
 #undef CCS
 
-// FUNCTION: LEGOINDY 0x00601ee0
 void CC_name_id(NUFPAR *parser) {
     g_unk00ace9b8->name_id = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00601f00
 void CC_mass(NUFPAR *parser) {
     g_unk00ace9b8->mass = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00601f20
 void CC_radius(NUFPAR *parser) {
     g_unk00ace9b8->radius = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00601f40
 void CC_miny(NUFPAR *parser) {
     g_unk00ace9b8->miny = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00601f60
 void CC_maxy(NUFPAR *parser) {
     g_unk00ace9b8->maxy = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00601f80
 void CC_scale(NUFPAR *parser) {
     g_unk00ace9b8->scale = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x006025b0
 void CC_bsa_default(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, "on") == 0) {

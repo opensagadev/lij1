@@ -83,11 +83,9 @@ struct MENU_s {
 };
 struct GameObject_s;
 
-// FUNCTION: LEGOINDY 0x005f8660
 void Unk_005f8660(void) {
 }
 
-// FUNCTION: LEGOINDY 0x005f8670
 void Unk_005f8670(void) {
 }
 
@@ -325,7 +323,6 @@ struct DoorCamState {
     i32 v;
 };
 
-// FUNCTION: LEGOINDY 0x005f8680
 static f32 NuFdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
         return 0.0f;
@@ -337,7 +334,6 @@ f32 Unk_InlineUser_005f8680(f32 a, f32 b) {
     return NuFdiv(a, b);
 }
 
-// FUNCTION: LEGOINDY 0x005f86c0
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;

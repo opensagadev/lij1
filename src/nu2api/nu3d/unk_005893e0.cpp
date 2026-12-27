@@ -6,7 +6,6 @@ struct Unk_lb1x005934a0_s {
     void Clear();
 };
 
-// GLOBAL: LEGOINDY 0x00932730
 static i32 g_unk00932730[3] = {-1};
 
 struct Unk5934Mtl {
@@ -44,9 +43,7 @@ struct Unk589f10 {
     Unk5936Stream *stream; // 0xc
 };
 
-// GLOBAL: LEGOINDY 0x00a8ea70
 extern Unk5934Mtl *g_unk00a8ea70;
-// GLOBAL: LEGOINDY 0x00a8ea74
 extern Unk589f10 g_unk00a8ea74[2];
 struct numtl_s;
 
@@ -57,7 +54,6 @@ struct numtl_s;
 
 void NuMtlUpdate(numtl_s *mtl);
 
-// FUNCTION: LEGOINDY 0x005893e0
 void FUN_005893e0(void) {
     g_unk00a8ea74[0].open = 0;
     g_unk00a8ea74[1].open = 0;
@@ -85,7 +81,6 @@ void FUN_005893e0(void) {
 
 i32 NuFileExists(char *name);
 
-// FUNCTION: LEGOINDY 0x00589480
 static __declspec(noinline) bool Unk_00589480(char *name) {
     return NuFileExists(name) ? true : false;
 }
@@ -96,7 +91,6 @@ bool Unk_InlineUser_00589480(char *name) {
     return Unk_00589480(name);
 }
 
-// FUNCTION: LEGOINDY 0x00589490
 void NuFmvLock(i32 index, i32 lock) {
     if (g_unk00932730[0] == -1) {
         for (i32 i = 0; i < 3; i++) {
@@ -169,7 +163,6 @@ void NuPadUpdatePads(void);
 void FUN_0058ae70(f32 dt);
 
 void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end, u32 arg);
-// GLOBAL: LEGOINDY 0x00ae064c
 extern i32 g_unk00ae064c;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -186,7 +179,6 @@ static __forceinline void Unk_FmvClearScreen(void) {
     NuVideoSetSwapMode(old);
 }
 
-// FUNCTION: LEGOINDY 0x00589520
 i32 NuFmvPlayV(i32 option, ...) {
     va_list ap;
     char path[0x200];
@@ -412,7 +404,6 @@ i32 NuFmvPlayV(i32 option, ...) {
 
 extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 
-// FUNCTION: LEGOINDY 0x00589cc0
 Unk589f10 *Unk_00589cc0(char *name, void *start, i32 end) {
     char path[0x200];
     if (name == 0) {
@@ -448,7 +439,6 @@ Unk589f10 *Unk_00589cc0(char *name, void *start, i32 end) {
     return movie;
 }
 
-// FUNCTION: LEGOINDY 0x00589e10
 void Unk_00589e10(Unk589f10 *movie, char *name) {
     char path[0x200];
     if (NuStrIStr(name, ".bik") != 0 && NuFileExists(name)) {
@@ -471,7 +461,6 @@ void Unk_00589e10(Unk589f10 *movie, char *name) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00589f10
 void Unk_00589f10(Unk589f10 *movie) {
     movie->stream->Stop();
     while (movie->stream->GetState() != 3) {
@@ -484,11 +473,9 @@ void Unk_00589f10(Unk589f10 *movie) {
     movie->open = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00589f80
 void Unk_00589f80(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00589f90
 i32 Unk_00589f90(Unk589f10 *movie) {
     i32 state = movie->stream->GetState();
     if (state == 3) {

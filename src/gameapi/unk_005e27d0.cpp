@@ -8,12 +8,9 @@
 #include "lb1/gameapi/gizmo_unk.h"
 #include <stdlib.h>
 
-// FUNCTION: LEGOINDY 0x005e0240
 static f32 NuSinApprox(i32 angle);
-// GLOBAL: LEGOINDY 0x0093b7f0
 extern f32 g_unk0093b7f0[8];
 
-// FUNCTION: LEGOINDY 0x005e0330
 static void NuMtxSetRotationZInline(f32 *m, i32 a) {
     f32 cosx = NuSinApprox(a + 0x4000);
     f32 sinx = NuSinApprox(a);
@@ -35,7 +32,6 @@ static void NuMtxSetRotationZInline(f32 *m, i32 a) {
     m[15] = g_unk0093b7f0[7];
 }
 
-// FUNCTION: LEGOINDY 0x005e03c0
 static void NuMtxRotateXInline(f32 *m, i32 a);
 
 // The rest of this TU is the Mac's ZipUp file (saga
@@ -138,7 +134,6 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 extern f32 g_unklb1x009ca98c;
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 extern ZIPUPSTATE *ZipUp_State;
-// GLOBAL: LEGOINDY 0x00935c88
 static char *ZipUp_OutputNames[2] = {"Active", "InUse"};
 
 i32 ZipUp_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
@@ -534,7 +529,6 @@ typedef struct ZIPUP_5e0540 {
     u16 flags; // 0x68, 0x40 = active
 } ZIPUP_5e0540;
 
-// FUNCTION: LEGOINDY 0x005e0540
 i32 ZipUp_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
     if (gizmo == NULL) {
         return 0;
@@ -557,7 +551,6 @@ i32 ZipUp_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
 }
 
 // from saga-pc legogame/zipup.cpp
-// FUNCTION: LEGOINDY 0x005e0cc0
 static i32 ZipUpFree(ZIPUP_5e0cc0 *zipup) {
     if (zipup == NULL) {
         return 0;
@@ -575,7 +568,6 @@ i32 Unk_InlineUser_005e0cc0(ZIPUP_5e0cc0 *zipup) {
     return ZipUpFree(zipup);
 }
 
-// FUNCTION: LEGOINDY 0x005e26c0
 void ZipUp_Activate(GIZMO *gizmo, i32 active) {
     ZIPUP_5e0540 *zipup = (ZIPUP_5e0540 *)gizmo->object;
     if (active) {
@@ -586,7 +578,6 @@ void ZipUp_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005e27b0
 void ZipUp_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         ZIPUP *zipup = (ZIPUP *)gizmo->object;
@@ -596,7 +587,6 @@ void ZipUp_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005e27d0
 i32 ZipUps_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -620,12 +610,10 @@ char *ZipUp_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((ZIPUP *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005e2870
 void *ZipUps_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(ZIPUPPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x005e2890
 void ZipUps_ClearProgress(void *world, void *progress_ptr) {
     ZIPUPPROGRESS *progress = (ZIPUPPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -660,7 +648,6 @@ void ZipUps_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005e2940
 char *ZipUp_GetOutputName(GIZMO *gizmo, i32 output) {
     if ((u32)output <= 1) {
         return ZipUp_OutputNames[output];
@@ -668,7 +655,6 @@ char *ZipUp_GetOutputName(GIZMO *gizmo, i32 output) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005e2960
 i32 ZipUp_GetNumOutputs(GIZMO *gizmo) {
     return 2;
 }
@@ -694,10 +680,8 @@ i32 ZipUp_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
 }
 
 i32 ZipUps_Load(void *world, void *unused);
-// GLOBAL: LEGOINDY 0x00935c80
 i32 zipup_gizmotype_id = -1;
 
-// FUNCTION: LEGOINDY 0x005e29b0
 ADDGIZMOTYPE *ZipUps_RegisterGizmo(i32 type_id) {
     static char *name = "ZipUp";
     static ADDGIZMOTYPE addtype;
@@ -746,7 +730,6 @@ struct Unk5e2ae0Mtl {
     i16 s74;
 };
 
-// GLOBAL: LEGOINDY 0x00acc324
 extern Unk5e2ae0Mtl *g_unk00acc324;
 struct numtl_s;
 
@@ -757,7 +740,6 @@ void NuMtlUpdate(numtl_s *mtl);
 
 i32 NuTexRead(char *path, VARIPTR *buffer, void *tex);
 
-// FUNCTION: LEGOINDY 0x005e2ae0
 void FUN_005e2ae0(char *name, VARIPTR *buffer, void **tex) {
     char path[0x40] = "stuff\\";
     g_unk00acc324 = 0;
@@ -789,16 +771,12 @@ struct Unk5e2c10Vtx {
     f32 u, v;
 };
 
-// GLOBAL: LEGOINDY 0x00935c84
 extern f32 g_unk00935c84;
-// GLOBAL: LEGOINDY 0x00935d40
 extern u32 g_unk00935d40;
-// GLOBAL: LEGOINDY 0x00acc3a4
 extern f32 g_unk00acc3a4;
 
 i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix, void *material);
 
-// FUNCTION: LEGOINDY 0x005e2c10
 void FUN_005e2c10(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl, f32 t, f32 g, f32 spacing, f32 width) {
     f32 m[16];
     nuvec_s d;

@@ -46,7 +46,6 @@ struct INSTNUGCUTSCENE_V {
     CutLocStates_s *locator_instance;
 };
 
-// GLOBAL: LEGOINDY 0x00ad8484
 extern INSTNUGCUTSCENE *g_unk00ad8484;
 
 void FUN_006a7be0(void *inst, void *sys, void *state, void *loc, f32 frame, void *matrix, i32 paused);
@@ -139,7 +138,6 @@ i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 extern void (*g_unk00ad8504)(CutRigid_s *rigid, nuhspecial_s *special, numtx_s *matrix);
 extern void (*g_unk00ad8500)(CutRigid_s *rigid, numtx_s *matrix);
 
-// FUNCTION: LEGOINDY 0x006a7d20
 void FUN_006a7d20(void *inst_p, f32 frame, i32 paused) {
     CutRigidInst_s *inst = (CutRigidInst_s *)inst_p;
     CutRigidScene_s *scene = inst->scene;
@@ -184,7 +182,6 @@ void FUN_006a7d20(void *inst_p, f32 frame, i32 paused) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006a7ed0
 static __declspec(noinline) void FUN_006a7ed0(void *inst, f32 frame) {
     FUN_006a7d20(inst, frame, 0);
 }
@@ -195,7 +192,6 @@ void Unk_InlineUser_006a7ed0(void *inst, f32 frame) {
     FUN_006a7ed0(inst, frame);
 }
 
-// FUNCTION: LEGOINDY 0x006a7ef0
 void FUN_006a7ef0(void *inst_p, f32 frame, i32 paused) {
     CutRigidInst_s *inst = (CutRigidInst_s *)inst_p;
     CutRigidScene_s *scene = inst->scene;
@@ -270,7 +266,6 @@ struct CutEndInst_s {
 void FUN_006a7d20(void *inst, f32 t, i32 a);
 
 void CutSceneEndCharactersPC(void *inst, f32 frame);
-// GLOBAL: LEGOINDY 0x029f3a61
 extern u8 g_unk029f3a61;
 
 void instNuGCutSceneEndButNotSystems(void *cs);
@@ -377,11 +372,8 @@ static void FUN_006a18d0(StEndStates_s *instance, StEndSys_s *system) {
 struct instnugcutscene_s;
 struct GCutscene;
 struct CutUpdateInst_s;
-// GLOBAL: LEGOINDY 0x00970658
 extern i32 g_unk00970658;
-// GLOBAL: LEGOINDY 0x0097065c
 extern i32 g_unk0097065c;
-// GLOBAL: LEGOINDY 0x00970660
 extern i32 g_unk00970660;
 
 void FUN_006a6860(instnugcutscene_s *instance, f32 frame);
@@ -411,7 +403,6 @@ struct CutDrawInst_s {
     void *trigger_instance;   // 0xac
 };
 
-// FUNCTION: LEGOINDY 0x006a80c0
 void FUN_006a80c0(CutDrawInst_s *instance) {
     instance->render_frame = instance->current_frame;
     CutDrawScene_s *scene = instance->scene;
@@ -444,7 +435,6 @@ void FUN_006a80c0(CutDrawInst_s *instance) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006a8240
 void FUN_006a8240(CutEndInst_s *inst) {
     CutEndScene_s *scene = inst->scene;
     instNuGCutSceneEndButNotSystems(inst);
@@ -480,7 +470,6 @@ void FUN_006a8240(CutEndInst_s *inst) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006a8340
 void FUN_006a8340(CutEndInst_s *inst) {
     inst->f90 = 1.0f;
     inst->flags_88 &= 0xffffeffd;
@@ -511,7 +500,6 @@ void FUN_006a8340(CutEndInst_s *inst) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006a8430
 static void FUN_006a8430(CutEndInst_s *inst, u16 flag) {
     u32 flags = (inst->flags_88 & 0xfffffffd) | ((flag & 1) << 1) | 0x1000 | 1;
     CutEndScene_s *scene = inst->scene;
@@ -539,13 +527,11 @@ static void FUN_006a8430(CutEndInst_s *inst, u16 flag) {
 }
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x006a8500
 void instNuGCutSceneJumpToEnd(CutEndInst_s *inst) {
     FUN_006a8430(inst, 0);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x006a8510
 void instNuGCutSceneJumpToEndFlagged(CutEndInst_s *inst) {
     FUN_006a8430(inst, 1);
 }
@@ -702,32 +688,19 @@ struct CutUpdateInst_s {
     CutUpdateInst_s *queued_stream_instance; // 0xf4
 };
 
-// GLOBAL: LEGOINDY 0x00ad8484
 extern CutUpdateInst_s *g_cutNodeList_ad8484;
-// GLOBAL: LEGOINDY 0x00ad849c
 static i32 g_cutCounter_ad849c = 0;
-// GLOBAL: LEGOINDY 0x00ad8490
 extern i32 g_cutAnyFlagged_ad8490;
-// GLOBAL: LEGOINDY 0x00ad84bc
 extern i32 g_cut_ad84bc;
-// GLOBAL: LEGOINDY 0x00ad84c0
 extern i32 g_cut_ad84c0;
-// GLOBAL: LEGOINDY 0x00ad84c4
 extern i32 g_cut_ad84c4;
-// GLOBAL: LEGOINDY 0x00ad84cc
 extern i32 g_cut_ad84cc;
-// GLOBAL: LEGOINDY 0x00ad84d0
 extern i32 g_unk00ad84d0;
 extern void (*g_unk00ad8510)(CutUpdateInst_s *instance);
-// GLOBAL: LEGOINDY 0x00ad84c8
 extern CutUpdateInst_s *g_cutSceneLoadingInstance_ad84c8;
-// GLOBAL: LEGOINDY 0x00970654
 extern i32 g_unk00970654;
-// GLOBAL: LEGOINDY 0x00970658
 extern i32 g_unk00970658;
-// GLOBAL: LEGOINDY 0x0097065c
 extern i32 g_unk0097065c;
-// GLOBAL: LEGOINDY 0x00970660
 extern i32 g_unk00970660;
 struct SwInstance;
 struct CUT_SCENE_LOAD;
@@ -889,7 +862,6 @@ static inline i32 CutSceneSwapStreamBuffers(CutUpdateInst_s *instance, i32 force
 }
 
 // Per-frame update of one cutscene instance.
-// FUNCTION: LEGOINDY 0x006a8520
 void FUN_006a8520(CutUpdateInst_s *instance, i32 paused, i32 skip, f32 elapsed) {
     f32 overflow;
     f64 end_frame;
@@ -1121,7 +1093,6 @@ void FUN_006a8520(CutUpdateInst_s *instance, i32 paused, i32 skip, f32 elapsed) 
     }
 }
 
-// FUNCTION: LEGOINDY 0x006a8e00
 void CutSceneLocatorSysUpdate(INSTNUGCUTSCENE_V *instance, f32 frame, i32 paused) {
     CutLocSys_s *system = instance->scene->locator_system;
     CutLocStates_s *states = instance->locator_instance;
@@ -1140,7 +1111,6 @@ void CutSceneLocatorSysUpdate(INSTNUGCUTSCENE_V *instance, f32 frame, i32 paused
 
 i32 AnyNodeFlagged(void);
 
-// FUNCTION: LEGOINDY 0x006a8e80
 void FUN_006a8e80(i32 a, i32 b, f32 f) {
     CutUpdateInst_s *n = g_cutNodeList_ad8484;
     g_cutCounter_ad849c = g_cutCounter_ad849c + 1;
@@ -1198,7 +1168,6 @@ struct CutDtorOwner_s {
     void Release(CutDtorNodeB_s *node, i32 size, char keep);
 };
 
-// GLOBAL: LEGOINDY 0x00ad84d4
 extern CutDtorOwner_s *g_unk00ad84d4;
 
 struct CutDestroyChar_s {
@@ -1241,7 +1210,6 @@ static void CutSceneDestroyCharactersPC(CutDestroyInst_s *instance) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006a8f20
 void instNuGCutSceneDestroy(CutDtorInst_s *inst) {
     inst->sub58 = inst->sub5c;
     if (inst->flags88 & 2) {
@@ -1302,11 +1270,8 @@ struct CutRenderInst_s {
     i32 ia8;
 };
 
-// GLOBAL: LEGOINDY 0x0097065c
 extern i32 g_unk0097065c;
-// GLOBAL: LEGOINDY 0x00970660
 extern i32 g_unk00970660;
-// GLOBAL: LEGOINDY 0x00970664
 extern i32 g_unk00970664;
 
 void FUN_006a7ef0(void *inst, f32 frame, i32 paused);
@@ -1315,7 +1280,6 @@ void GCutsceneFireItemCallback(void *inst, f32 frame, i32 paused);
 
 // Static so NuGCutSceneSysRender (its only caller) gets the register convention
 // (inst in esi, paused in edi).
-// FUNCTION: LEGOINDY 0x006a90e0
 static void FUN_006a90e0(CutRenderInst_s *inst, i32 paused) {
     u32 f = inst->flags_88;
     if ((f & 0x800) == 0 && (f & 2) != 0 && (f & 0x400) != 0 && (inst->flags_8c & 0x2000) == 0) {
@@ -1373,19 +1337,14 @@ struct CutCleanupInst_s {
     f32 accumulated_duration; // 0xe0
 };
 
-// GLOBAL: LEGOINDY 0x00ad8420
 extern INSTNUGCUTSCENE *g_unk00ad8420;
 extern CutCleanupInst_s *(*g_Defrag_ad8448)(i32 handle, CutCleanupScene_s *scene, u32 *cursor);
-// GLOBAL: LEGOINDY 0x00ad8450
 extern CUT_CLEANUP_ENTRY *g_Defrag_ad8450;
-// GLOBAL: LEGOINDY 0x00ad8478
 extern void *g_Defrag_ad8478;
-// GLOBAL: LEGOINDY 0x00ad847c
 extern void *g_Defrag_ad847c;
 extern INSTNUGCUTSCENE *(*g_Defrag_ad8480)(void *);
 extern void (*g_Defrag_ad848c)(i32 handle);
 extern void (*g_cutsceneCallback_ad84f0)(void *);
-// GLOBAL: LEGOINDY 0x00ad8528
 extern i32 g_Defrag_ad8528;
 
 struct CutSceneFixView {
@@ -1483,7 +1442,6 @@ static __forceinline CutCleanupScene_s *CutSceneRelocate(CutCleanupScene_s *sour
     return relocated;
 }
 
-// FUNCTION: LEGOINDY 0x006a92b0
 u32 FUN_006a92b0(void) {
     u32 cursor;
     CUT_CLEANUP_ENTRY *entry;
@@ -1562,7 +1520,6 @@ u32 FUN_006a92b0(void) {
     return cursor;
 }
 
-// FUNCTION: LEGOINDY 0x006a94c0
 void NuGCutSceneSysRender(i32 paused) {
     INSTNUGCUTSCENE *owner;
     for (owner = g_unk00ad8484; owner != NULL; owner = owner->next) {
@@ -1570,6 +1527,5 @@ void NuGCutSceneSysRender(i32 paused) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006a94f0
 void InitPadPlayRecord(void) {
 }

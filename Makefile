@@ -13,20 +13,22 @@ WINSDK6   ?= $(TOOLCHAIN)/msvc8/PlatformSDK
 # =============================================================================
 all: verify
 
-# before every commit: format, compare with the exe, check against the manifest
-# as CI does, and write the numbers into README.md and docs/badges/
+# before every commit: format, update config/symbols.csv, check against the manifest
+# as CI does (matching.json), compare with the exe, and write the numbers into
+# README.md and docs/badges/
 proof:
 	@$(MAKE) --no-print-directory fmt
+	tools/decomp.py symbols
+	tools/decomp.py results
 	tools/match.py > build/match.log 2>&1 || { grep -E "^(DIFF|MISS|  wrong)" build/match.log || tail -20 build/match.log; exit 1; }
 	@tail -1 build/match.log
-	tools/manifest.py verify -s
 	tools/progress.py --readme
 
 # orig/LEGOIndy.exe is the build we match
 verify:
 	$(SHA1SUM) -c $(ORIG)/checksum.sha1
 
-# compile every annotated function in src/ and diff it against orig/ (FUNC=0x... for one)
+# compile every function in src/ and diff it against orig/ (FUNC=0x... for one)
 match:
 	tools/match.py $(FUNC)
 

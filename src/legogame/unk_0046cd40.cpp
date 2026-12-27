@@ -9,7 +9,6 @@
 // TCS layout, from saga-pc legoapi/menus/core/hint.h
 
 // from saga-pc legogame/gamehint.cpp
-// FUNCTION: LEGOINDY 0x0046cd40
 f32 CurrentHintAlpha(void) {
     f32 alpha;
     f32 fade_start;
@@ -52,7 +51,6 @@ typedef struct STATUSPACKET_s STATUSPACKET_s;
 
 typedef struct STATUS_STAGE_s STATUS_STAGE_s;
 
-// FUNCTION: LEGOINDY 0x00479660
 void CollectCharcters_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     if (stage->step == 0) {
         stage->step = 1;
@@ -65,7 +63,6 @@ void CollectCharcters_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     NextStatusStage(packet);
 }
 
-// FUNCTION: LEGOINDY 0x00479d20
 void CollectCharactersOff_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
 }
 
@@ -73,7 +70,6 @@ void CollectCharactersOff_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
 
 #define STATUS_STEP_START 0
 
-// FUNCTION: LEGOINDY 0x00479d30
 void CollectCharactersOff_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     switch (stage->step) {
         case STATUS_STEP_START:
@@ -93,10 +89,6 @@ void CollectCharactersOff_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, 
     }
 }
 
-// GLOBAL: LEGOINDY 0x0090fa88
 extern f32 g_unk0090fa88;
 // from saga-pc legoapi/status_alternate.cpp
-// GLOBAL: LEGOINDY 0x009bc5b4
 f32 StatusAltTextScale = g_unk0090fa88;
-
-// SYNTHETIC: LEGOINDY 0x00818820 `dynamic initializer for 'StatusAltTextScale''

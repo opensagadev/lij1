@@ -57,7 +57,6 @@ struct Unk0066a610Shader {
 
 extern "C" NUMTX *__stdcall Unk_0073fa9c(NUMTX *, const NUMTX *, const NUMTX *);
 
-// FUNCTION: LEGOINDY 0x00669ec0
 void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m) {
     f32 y = m->m01 * v->x + m->m11 * v->y + m->m21 * v->z + m->m31;
     f32 z = m->m02 * v->x + m->m12 * v->y + m->m22 * v->z + m->m32;
@@ -66,12 +65,10 @@ void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m) {
     out->z = z;
 }
 
-// FUNCTION: LEGOINDY 0x00669f30
 NUMTX *NuMtxMulH(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
     return Unk_0073fa9c(dst, a, b);
 }
 
-// FUNCTION: LEGOINDY 0x00669f50
 void FUN_00669f50(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
     NuVec4MtxTransformVU0(out, in, m);
 }
@@ -81,11 +78,9 @@ struct Unk692960Filter : ShaderMtlDescFilter {
     Unk692960Filter(nushadermtldesc_s const *desc, numtl_s const *mtl, i32 a, i32 b);
 };
 
-// FUNCTION: LEGOINDY 0x00669f60
 Unk692960Filter::Unk692960Filter(nushadermtldesc_s const *desc, numtl_s const *mtl, i32 a, i32 b) : ShaderMtlDescFilter(desc, mtl, a, b) {
 }
 
-// FUNCTION: LEGOINDY 0x00669f90
 static __declspec(noinline) void Unk_00669f90(i32 *p) {
     *p = 0;
 }
@@ -96,7 +91,6 @@ void Unk_InlineUser_00669f90(i32 *p) {
     Unk_00669f90(p);
 }
 
-// FUNCTION: LEGOINDY 0x00669fa0
 static __declspec(noinline) i32 Unk_00669fa0(i32 *a, i32 *b) {
     return *a == *b;
 }
@@ -117,13 +111,11 @@ class ShaderObjectKey {
     bool operator==(const ShaderObjectKey &other) const;
 };
 
-// FUNCTION: LEGOINDY 0x00669fb0
 ShaderObjectKey::ShaderObjectKey(ShaderMtlDescFilter *filter, bool flag) {
     key = 0;
     FUN_0066b270(&key, filter, flag != 0);
 }
 
-// FUNCTION: LEGOINDY 0x00669fe0
 bool ShaderObjectKey::operator==(const ShaderObjectKey &other) const {
     return key == other.key;
 }
@@ -138,7 +130,6 @@ struct VirtualStackAllocator {
     i32 Alloc(i32 size, i32 align);
 };
 
-// FUNCTION: LEGOINDY 0x0066a000
 i32 VirtualStackAllocator::Alloc(i32 size, i32 align) {
     if (align <= 0) {
         align = size;
@@ -151,7 +142,6 @@ i32 VirtualStackAllocator::Alloc(i32 size, i32 align) {
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x0066a040
 i32 VirtualStackAllocator::GetUsed2() const {
     return current - start;
 }
@@ -174,7 +164,6 @@ struct Unk_0066a0a0_s {
     i32 Get();
 };
 
-// SYNTHETIC: LEGOINDY 0x0066a050 operator new(unsigned int, struct VirtualStackAllocator &, int)
 void *operator new(size_t size, VirtualStackAllocator &allocator, i32 align) throw() {
     if (align <= 0) {
         align = (i32)size < 0x10 ? (i32)size : 0x10;
@@ -185,11 +174,9 @@ void *operator new(size_t size, VirtualStackAllocator &allocator, i32 align) thr
     return (void *)result;
 }
 
-// FUNCTION: LEGOINDY 0x0066a090
 void Unk_0066a090(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0066a0a0
 i32 Unk_0066a0a0_s::Get() {
     return value >= 0;
 }
@@ -202,22 +189,18 @@ struct Unk_0066a0d0_s {
     u8 data[4];    // 0x8
 };
 
-// FUNCTION: LEGOINDY 0x0066a0b0
 static __declspec(noinline) void Unk_0066a0b0(Unk_0066a0d0_s *p) {
     p->ref_count++;
 }
 
-// FUNCTION: LEGOINDY 0x0066a0c0
 static __declspec(noinline) void Unk_0066a0c0(Unk_0066a0d0_s *p) {
     p->ref_count--;
 }
 
-// FUNCTION: LEGOINDY 0x0066a0d0
 static __declspec(noinline) i32 Unk_0066a0d0(Unk_0066a0d0_s *p) {
     return p->ref_count;
 }
 
-// FUNCTION: LEGOINDY 0x0066a0e0
 static __declspec(noinline) u8 *Unk_0066a0e0(Unk_0066a0d0_s *p) {
     return p->data;
 }
@@ -227,35 +210,28 @@ struct Unk_0066a0f0_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066a0f0
 i32 Unk_0066a0f0_s::Get() {
     return value >= 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066a100
 void Unk_0066a100(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0066a110
 void Unk_0066a110(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0066a120
 static __declspec(noinline) void Unk_0066a120(Unk_0066a0d0_s *p) {
     p->ref_count++;
 }
 
-// FUNCTION: LEGOINDY 0x0066a130
 static __declspec(noinline) void Unk_0066a130(Unk_0066a0d0_s *p) {
     p->ref_count--;
 }
 
-// FUNCTION: LEGOINDY 0x0066a140
 static __declspec(noinline) i32 Unk_0066a140(Unk_0066a0d0_s *p) {
     return p->ref_count;
 }
 
-// FUNCTION: LEGOINDY 0x0066a150
 static __declspec(noinline) u8 *Unk_0066a150(Unk_0066a0d0_s *p) {
     return p->data;
 }
@@ -265,7 +241,6 @@ struct Unk_0066a160_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066a160
 i32 Unk_0066a160_s::Get() {
     return value >= 0;
 }
@@ -276,26 +251,21 @@ static __declspec(noinline) void Unk_lb1x00692b70(Unklb1x00692c00Obj *s) {
     PCDeviceSetPixelShader(s->pixel_shader);
 }
 
-// FUNCTION: LEGOINDY 0x0066a190
 void Unk_0066a190(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0066a1a0
 static __declspec(noinline) void Unk_0066a1a0(Unk_0066a0d0_s *p) {
     p->ref_count++;
 }
 
-// FUNCTION: LEGOINDY 0x0066a1b0
 static __declspec(noinline) void Unk_0066a1b0(Unk_0066a0d0_s *p) {
     p->ref_count--;
 }
 
-// FUNCTION: LEGOINDY 0x0066a1c0
 static __declspec(noinline) u8 *Unk_0066a1c0(Unk_0066a0d0_s *p) {
     return p->data;
 }
 
-// FUNCTION: LEGOINDY 0x0066a1d0
 static __declspec(noinline) i32 Unk_0066a1d0(Unk_0066a0d0_s *p) {
     return p->ref_count;
 }
@@ -308,12 +278,10 @@ struct Obj0066bc60;
 
 void FUN_0066bc60(Obj0066bc60 *o);
 
-// FUNCTION: LEGOINDY 0x0066a1e0
 void __fastcall Unk_0066a1e0(Obj0066bc60 *o) {
     FUN_0066bc60(o);
 }
 
-// FUNCTION: LEGOINDY 0x0066a1f0
 i32 Unk_0066a1f0_s::Get() {
     return value >= 0;
 }
@@ -391,10 +359,8 @@ struct ShaderManagerHLSL {
     u8 data[0x1637b0];
 };
 
-// GLOBAL: LEGOINDY 0x00ad58fc
 extern ShaderManagerHLSL *g_unk00ad58fc_sm;
 
-// FUNCTION: LEGOINDY 0x0066a220
 void Unk_0066a220(void) {
 }
 
@@ -411,17 +377,14 @@ struct NuShaderObject {
     void DecRefCount();
 };
 
-// FUNCTION: LEGOINDY 0x0066a230
 void NuShaderObject::IncRefCount() {
     ref_count++;
 }
 
-// FUNCTION: LEGOINDY 0x0066a240
 void NuShaderObject::DecRefCount() {
     ref_count--;
 }
 
-// FUNCTION: LEGOINDY 0x0066a250
 i32 Unk_0066a250_s::Get() {
     return value;
 }
@@ -432,31 +395,25 @@ struct Unk_0066a260_s {
     i32 *Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066a260
 i32 *Unk_0066a260_s::Get() {
     return &value;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x0066a2e0
 extern "C" void NuShaderManagerBuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length,
                                                       const char *pixel_text, i32 pixel_length) {
     g_unk00ad58fc_sm->BuildPrecompiledShader(layers, vertex_text, vertex_length, pixel_text, pixel_length);
 }
 
-// GLOBAL: LEGOINDY 0x0093bf00
 extern char g_unk0093bf00[];
 
-// FUNCTION: LEGOINDY 0x0066a3a0
 void Unk_0066a3a0(const char *src) {
     strcpy(g_unk0093bf00, src);
 }
 
-// FUNCTION: LEGOINDY 0x0066a3c0
 void __stdcall Unk_0066a3c0(i32 a, i32 b, i32 c) {
 }
 
-// FUNCTION: LEGOINDY 0x0066a3d0
 void __stdcall ReleaseShader(Unk0066a610Shader *shader) {
     --shader->ref_count;
 }
@@ -473,20 +430,16 @@ struct Unk_lb1x00692e50_s {
     i32 Get();
 };
 
-// GLOBAL: LEGOINDY 0x0093c0a0
 extern f32 g_unk0093c0a0;
 
-// FUNCTION: LEGOINDY 0x0066a4c0
 void Unk_0066a4c0(f32 value) {
     g_unk0093c0a0 = value;
 }
 
-// FUNCTION: LEGOINDY 0x0066a4d0
 f32 Unk_0066a4d0(void) {
     return g_unk0093c0a0;
 }
 
-// FUNCTION: LEGOINDY 0x0066a5a0
 static __declspec(noinline) void Unk_0066a5a0(NUVEC4 *out, f32 x, f32 y, f32 z, f32 w) {
     out->x = x;
     out->y = y;
@@ -501,27 +454,21 @@ void Unk_InlineUser_0066a5a0(NUVEC4 *out, f32 *v) {
     Unk_0066a5a0(out + 1, v[4], v[5], v[6], v[7]);
 }
 
-// FUNCTION: LEGOINDY 0x0066a600
 void Unk_0066a600(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0066a610
 void NuShaderManagerReleaseShader(Unk0066a610Shader *shader) {
     --shader->ref_count;
 }
 
-// GLOBAL: LEGOINDY 0x00ad58fc
 extern char *g_unk00ad58fc;
-// GLOBAL: LEGOINDY 0x0093c0a0
 extern f32 g_nuvec4Unk0093c0a0;
-// GLOBAL: LEGOINDY 0x00ad58fc
 extern char *g_unk00ad58fc;
 
 struct Unk0066cae0Obj {
     void FUN_0066cae0(i32 a, i32 b);
 };
 
-// FUNCTION: LEGOINDY 0x0066a310
 void FUN_0066a310(i32 id, void *data) {
     ((Unk0066cae0Obj *)g_unk00ad58fc)->FUN_0066cae0(id, (i32)data);
 }
@@ -530,7 +477,6 @@ struct Unk0066cc10Obj {
     void FUN_0066cc10(i32 a, i32 b, i32 c);
 };
 
-// FUNCTION: LEGOINDY 0x0066a330
 void FUN_0066a330(i32 a, i32 b, i32 c) {
     ((Unk0066cc10Obj *)g_unk00ad58fc)->FUN_0066cc10(a, b, c);
 }
@@ -539,7 +485,6 @@ struct Unk0066cd60Obj {
     void FUN_0066cd60(i32 a, i32 b, i32 c, i32 d);
 };
 
-// FUNCTION: LEGOINDY 0x0066a350
 void FUN_0066a350(i32 a, i32 b, i32 c, i32 d) {
     ((Unk0066cd60Obj *)g_unk00ad58fc)->FUN_0066cd60(a, b, c, d);
 }
@@ -548,12 +493,10 @@ struct Unk0066cf20Obj {
     void FUN_0066cf20(i32 a, i32 b, i32 c, i32 d);
 };
 
-// FUNCTION: LEGOINDY 0x0066a370
 void FUN_0066a370(i32 a, i32 b, i32 c, i32 d) {
     ((Unk0066cf20Obj *)g_unk00ad58fc)->FUN_0066cf20(a, b, c, d);
 }
 
-// FUNCTION: LEGOINDY 0x0066a390
 char *FUN_0066a390(void) {
     return g_unk00ad58fc;
 }
@@ -573,12 +516,10 @@ extern "C" void PCDeviceSetVertexShader(void *shader);
 
 extern "C" void PCDeviceSetPixelShader(void *shader);
 
-// FUNCTION: LEGOINDY 0x0066a710
 void Unk_0066a710(f32 value) {
     g_unk0093c0a0 = value;
 }
 
-// FUNCTION: LEGOINDY 0x0066a720
 f32 NuVec4Unk0093c0a0(void) {
     return g_nuvec4Unk0093c0a0;
 }
@@ -587,7 +528,6 @@ struct PcShaderSlotsView {
     void *Retrieve(const void *desc, const void *mtl, i32 a, i32 b, bool c);
 };
 
-// GLOBAL: LEGOINDY 0x00ad58fc
 extern PcShaderSlotsView *PCShaderSlots;
 struct nushadermtldesc_s;
 struct numtl_s;
@@ -611,12 +551,10 @@ class ShaderSlotsRetr {
 
 void FUN_0066b270(u32 *key, ShaderMtlDescFilter *filter, i32 c);
 
-// FUNCTION: LEGOINDY 0x0066a800
 extern "C" void *NuShaderManagerRetrieveShader(const void *desc, const void *material) {
     return PCShaderSlots->Retrieve(desc, material, 0, 0, false);
 }
 
-// FUNCTION: LEGOINDY 0x0066a820
 extern "C" void *NuShaderManagerRetrieveShaderVariant(const void *desc, const void *material, i32 variant) {
     return PCShaderSlots->Retrieve(desc, material, variant, 0, false);
 }

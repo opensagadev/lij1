@@ -15,7 +15,6 @@ i32 GameAnimSet_Stop(GAMEANIMSET_s *parts);
 
 extern "C" i16 EdFileReadShort(void);
 
-// FUNCTION: LEGOINDY 0x005a7ef0
 void Gizobstacle_ReadAnimSetData(GAMEANIMOBJ *object, u8 version) {
     if (object == NULL) {
         return;
@@ -33,7 +32,6 @@ void Gizobstacle_ReadAnimSetData(GAMEANIMOBJ *object, u8 version) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005a84e0
 nuvec_s *GizmoObstacle_GetPos(GIZMO *gizmo) {
     if (gizmo != NULL && gizmo->object != NULL) {
         return &((GIZOBSTACLE *)gizmo->object)->position;
@@ -44,7 +42,6 @@ nuvec_s *GizmoObstacle_GetPos(GIZMO *gizmo) {
 i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *pos, f32 *radius, f32 *a, i32 b, i32 c, i32 d);
 
 // from lb1 gameapi/unk_005a7ef0.cpp
-// FUNCTION: LEGOINDY 0x005a8500
 static void GizObstacle_Unk005a8500(GIZOBSTACLE *obstacle, i32 mode) {
     obstacle->v28 = obstacle->position;
     obstacle->f6c = 1.0f;
@@ -55,7 +52,6 @@ void Unk_InlineUser_005a8500(GIZOBSTACLE *obstacle, i32 mode) {
     GizObstacle_Unk005a8500(obstacle, mode);
 }
 
-// FUNCTION: LEGOINDY 0x005a8800
 void GizObstacle_Stop(GIZOBSTACLE *obstacle) {
     if (obstacle != NULL) {
         GameAnimSet_Stop(obstacle->parts);
@@ -64,20 +60,16 @@ void GizObstacle_Stop(GIZOBSTACLE *obstacle) {
 
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 unk);
 
-// FUNCTION: LEGOINDY 0x005a9350
 void Unk_005a9350(void) {
 }
 
-// FUNCTION: LEGOINDY 0x005a9360
 void Unk_005a9360(void) {
 }
 
-// FUNCTION: LEGOINDY 0x005a9370
 void GizObstacle_ShakeUnk005a9370(void) {
     GameCam_NewShake(g_unk00933024, 1.0f, 1.0f, 1.0f);
 }
 
-// FUNCTION: LEGOINDY 0x005a9ab0
 i32 GizObstacles_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -86,12 +78,10 @@ i32 GizObstacles_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005a9b30
 char *GizmoObstacle_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZOBSTACLE *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005a9c80
 char *GizmoObstacle_GetOutputName(GIZMO *gizmo, i32 output) {
     switch (output) {
         case 0:

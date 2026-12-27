@@ -16,7 +16,6 @@ struct numemfile_s {
     i32 used;
 };
 
-// GLOBAL: LEGOINDY 0x00afaff0
 extern numemfile_s memfiles[20];
 
 NUFPAR *NuFParOpen(NUFILE file_handle);
@@ -57,7 +56,6 @@ typedef struct nufpcomjmp_noctx_s {
     nufpcomfn *fn;
 } NUFPCOMJMP;
 
-// FUNCTION: LEGOINDY 0x006b6890
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize) {
     if (bufferSize != 0 && buffer != 0) {
         NUFILE file_handle = NuMemFileOpen(buffer, bufferSize, 0);

@@ -170,9 +170,7 @@ struct HOSEMTL_s {
     u16 tid;   // 0x74
 };
 
-// GLOBAL: LEGOINDY 0x00ace970
 extern HOSEMTL_s *g_hoseMtl;
-// GLOBAL: LEGOINDY 0x00ace974
 extern HOSEMTL_s *g_hoseMtlTextured;
 
 void NuMtlUpdate(numtl_s *mtl);
@@ -180,7 +178,6 @@ void NuMtlUpdate(numtl_s *mtl);
 numtl_s *NuMtlCreate(i32 count);
 
 // same as the Mac's initHose
-// FUNCTION: LEGOINDY 0x00601400
 void initHose() {
     g_hoseMtl = (HOSEMTL_s *)NuMtlCreate(1);
     g_hoseMtl->r = 1.0f;

@@ -3,16 +3,13 @@
 #include "lb1/legogame/game_types.h"
 #include "lb1/legogame/worldinfo_unk.h"
 #include <string.h>
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern char *Player[2];
 
 void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *pos, i32 type, i32 variant, GameObject_s *object, i32 flags);
 
 extern "C" void FUN_0048be00(i32 a, void *out);
 
-// FUNCTION: LEGOINDY 0x0048c490
 void FUN_0048c490(char *obj) {
     char buf[0x2c];
     if (netclient == 0 && (*(u32 *)(obj + 0x148) & 0x200)) {

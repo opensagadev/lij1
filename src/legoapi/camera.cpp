@@ -38,7 +38,6 @@ struct NARROWSOCKEXCEPTION_597b20 {
 extern NARROWSOCKEXCEPTION_597b20 *NarrowSockException_597b20;
 
 // from lb1 nu2api/nusound/nusound3_include_unk.cpp
-// FUNCTION: LEGOINDY 0x00597b20
 static i32 NarrowSockPositionAllowed(SndBank *system, SndInst *position, i32 level_index) {
     NARROWSOCKEXCEPTION_597b20 *exception;
     NARROWSOCKEXCEPTION_597b20 *list;
@@ -334,7 +333,6 @@ struct NarrowSockObj {
 };
 
 // from lb1 nu2api/nusound/nusound3_include_unk.cpp
-// FUNCTION: LEGOINDY 0x00597ba0
 i32 FUN_00597ba0(u8 *obj, SndBank *system, i32 level_index) {
     NarrowSockObj *object = (NarrowSockObj *)obj;
     NarrowSockObj *other = 0;
@@ -362,7 +360,6 @@ i32 FUN_00597ba0(u8 *obj, SndBank *system, i32 level_index) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00597ed0
 static f32 LegoapiCameraFabs(f32 f) {
     f32 rv;
 
@@ -412,13 +409,11 @@ void GameCam_Judder(GAMECAMERA *camera, f32 amount, i32 axis, NUVEC *source) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00596e00
 f32 NuFabs(f32 f) {
     u32 bits = *(u32 *)&f & 0x7fffffff;
     return *(f32 *)&bits;
 }
 
-// FUNCTION: LEGOINDY 0x00597d40
 void GameCam_Blend(GAMECAMERA *camera, f32 duration, f32 curve, i32 mode) {
     if (camera == NULL) {
         camera = GameCam;
@@ -441,7 +436,6 @@ void GameCam_Blend(GAMECAMERA *camera, f32 duration, f32 curve, i32 mode) {
     camera->blend_end_target = camera->target;
 }
 
-// FUNCTION: LEGOINDY 0x00597e70
 u16 GameCam_GetAdjustedYRot(GAMECAMERA *camera) {
     if (camera == NULL) {
         camera = GameCam;
@@ -449,16 +443,13 @@ u16 GameCam_GetAdjustedYRot(GAMECAMERA *camera) {
     return (u16)(camera->input_yaw + (u16)camera->adjusted_yaw_offset);
 }
 
-// FUNCTION: LEGOINDY 0x00597930
 void GameCam_HitRoll(void) {
     f32 amount = qrand() < 0x8000 ? -0.25f : 0.25f;
     GameCam_Judder(GameCam, amount, 2, NULL);
 }
 
-// GLOBAL: LEGOINDY 0x00a90fa8
 static NARROWSOCKEXCEPTION *NarrowSockException = 0;
 
-// FUNCTION: LEGOINDY 0x00597ae0
 void NarrowSockExceptions_Init(NARROWSOCKEXCEPTION *exceptions) {
     i32 level_index;
     if (exceptions == NULL) {
@@ -471,7 +462,6 @@ void NarrowSockExceptions_Init(NARROWSOCKEXCEPTION *exceptions) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00597870
 void GameCam_HitJudder(void) {
     f32 amount = VehicleArea != 0 ? -0.3f : -0.2f;
     if (qrand() < 0x8000) {
@@ -480,20 +470,13 @@ void GameCam_HitJudder(void) {
     GameCam_Judder(GameCam, amount, qrand() / 0x5556, NULL);
 }
 
-// GLOBAL: LEGOINDY 0x00933038
 extern "C" NUVEC PlayPlaneCorners[4] = {{-0.85f, 0.85f, 1.0f}, {0.85f, 0.85f, 1.0f}, {-0.85f, -0.85f, 1.0f}, {0.85f, -0.85f, 1.0f}};
-// GLOBAL: LEGOINDY 0x00933068
 extern "C" f32 PP_dist = 5.0f;
-// GLOBAL: LEGOINDY 0x0093306c
 extern "C" f32 GameCamShakeRadius = 0.1f;
-// GLOBAL: LEGOINDY 0x00933070
 extern "C" f32 GameCamShakeRetarget = 0.025f;
-// GLOBAL: LEGOINDY 0x00933074
 extern "C" f32 GameCamShakeDirSeek = 10.0f;
-// GLOBAL: LEGOINDY 0x00933078
 extern "C" f32 GameCamShakeOffsetSeek = 2.0f;
 
-// FUNCTION: LEGOINDY 0x00596ed0
 void GameCam_ResetLookRot(GAMECAMERA *camera) {
     if (camera == NULL) {
         camera = GameCam;
@@ -511,7 +494,6 @@ typedef struct PLAY_CORNER {
     NUVEC far_point;
 } PLAY_CORNER;
 
-// FUNCTION: LEGOINDY 0x00597310
 static void MakePlayPlane(KEEP_SCREEN_PLANE *plane, NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d) {
     NUVEC first_edge;
     NUVEC second_edge;
@@ -524,10 +506,8 @@ static void MakePlayPlane(KEEP_SCREEN_PLANE *plane, NUVEC *a, NUVEC *b, NUVEC *c
     NuVecNorm(&plane->normal, &plane->normal);
 }
 
-// GLOBAL: LEGOINDY 0x00a90fa4
 i32 PlayPlanesUseRenderMtx = 0;
 
-// FUNCTION: LEGOINDY 0x00597390
 void MakePlayPlanes(GAMECAMERA *camera) {
     NUVEC ray;
     PLAY_CORNER corners[4];
@@ -552,7 +532,6 @@ void MakePlayPlanes(GAMECAMERA *camera) {
     MakePlayPlane(&PlayPlane[5], &corners[0].far_point, &corners[1].far_point, &corners[3].far_point, &corners[2].far_point);
 }
 
-// FUNCTION: LEGOINDY 0x00597510
 extern "C" void GameCam_NewShake(GAMECAMERA *camera, f32 intensity, f32 decay, f32 freq) {
     if (camera == NULL) {
         camera = GameCam;
@@ -562,7 +541,6 @@ extern "C" void GameCam_NewShake(GAMECAMERA *camera, f32 intensity, f32 decay, f
     camera->shake_freq = freq;
 }
 
-// FUNCTION: LEGOINDY 0x00597540
 void GameCam_UpdateShake(GAMECAMERA *camera, f32 ambient_amount) {
     NUVEC offset;
     f32 amount;
@@ -601,7 +579,6 @@ void GameCam_UpdateShake(GAMECAMERA *camera, f32 ambient_amount) {
     NuMtxPreRotateY(&camera->render_mtx, (i32)(offset.x / GameCamShakeRadius * (camera->shake_amplitude * 910.0f)));
 }
 
-// FUNCTION: LEGOINDY 0x00597a60
 void CentreTwoPlayerCamera(NUVEC *center, NUVEC *player_a, NUVEC *player_b, NUVEC *reference) {
     f32 distances[2];
     f32 blend;
@@ -613,7 +590,6 @@ void CentreTwoPlayerCamera(NUVEC *center, NUVEC *player_a, NUVEC *player_b, NUVE
     center->z = (player_b->z - player_a->z) * blend + player_a->z;
 }
 
-// FUNCTION: LEGOINDY 0x005979c0
 static void SetCameraEffectMatrix(void) {
     NUMTX effect_matrix;
     NUVEC scale;
@@ -633,7 +609,6 @@ static void SetCameraEffectMatrix(void) {
 }
 
 /* The specular light both in the PC lighting state and in the pixel shader constants; NULL turns a part off. */
-// FUNCTION: LEGOINDY 0x00596e20
 static void CameraSetSpecularLight(NUVEC *direction, NUVEC4 *intensity) {
     if (direction != NULL) {
         PCGlobalLightingState.specular_direction = *direction;
@@ -650,13 +625,11 @@ static void CameraSetSpecularLight(NUVEC *direction, NUVEC4 *intensity) {
     NuRndrSetSpecularLightPS(direction, intensity);
 }
 
-// FUNCTION: LEGOINDY 0x00597a30
 void SetCameraMatrices(void) {
     CameraSetSpecularLight(NULL, NULL);
     SetCameraEffectMatrix();
 }
 
-// FUNCTION: LEGOINDY 0x00597ef0
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;
@@ -698,7 +671,6 @@ static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 f32 NuCosApprox(i32 angle);
 
 // from lb1 gameapi/gamepads_unk.cpp
-// FUNCTION: LEGOINDY 0x00597f90
 static f32 NuCosApprox(i32 angle) {
     return NuSinApprox(angle + 0x4000);
 }

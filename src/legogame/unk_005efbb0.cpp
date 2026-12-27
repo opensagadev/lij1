@@ -566,15 +566,10 @@ typedef struct MENU_s {
     f32 draw_x; // 0x94
 } MENU;
 
-// GLOBAL: LEGOINDY 0x00aab308
 extern i32 Paused;
-// GLOBAL: LEGOINDY 0x00acc8a4
 extern i32 PauseMenus_Align;
-// GLOBAL: LEGOINDY 0x00acc8a8
 extern f32 PauseMenus_X;
-// GLOBAL: LEGOINDY 0x00ad82b0
 extern i32 dme_align;
-// GLOBAL: LEGOINDY 0x00ad8258
 extern u8 MenuA;
 
 void DrawMenuEntryEx(MENU *menu, char *text, i32 alpha);
@@ -797,7 +792,6 @@ struct Unklb1x_517_d90 {
     void FUN_lb1x00517d40();
 };
 
-// FUNCTION: LEGOINDY 0x005efbb0
 __declspec(noinline) void GameDrawMenuEntry(MENU_s *menu, char *text) {
     if (Paused != 0) {
         dme_align = PauseMenus_Align;
@@ -817,14 +811,10 @@ struct Unk0096f9c0 {
     u32 pad4[(0x1c - 4) / 4];
 };
 
-// GLOBAL: LEGOINDY 0x0096f864
 extern i32 g_unk0096f864;
-// GLOBAL: LEGOINDY 0x00ad793c
 extern Unk00ad793c g_unk00ad793c[];
-// GLOBAL: LEGOINDY 0x0096f9c0
 extern Unk0096f9c0 g_unk0096f9c0[];
 
-// FUNCTION: LEGOINDY 0x005efbf0
 i32 GetMenuID() {
     i16 menu = g_unk00ad793c[g_unk0096f864].menu;
     if (menu == -1) {
@@ -833,7 +823,6 @@ i32 GetMenuID() {
     return g_unk0096f9c0[menu].id;
 }
 
-// FUNCTION: LEGOINDY 0x005efc20
 i32 GetParentMenuID() {
     i32 i = g_unk0096f864;
     if (i <= 1) {
@@ -854,11 +843,9 @@ struct PlayerView_lb1x0060cfb0 {
     u16 w;
 };
 
-// FUNCTION: LEGOINDY 0x005efcc0
 void Unk_005efcc0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x005efcd0
 void Unk_005efcd0(void) {
 }
 

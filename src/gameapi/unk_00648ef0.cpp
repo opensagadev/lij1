@@ -26,7 +26,6 @@ typedef struct GIZPORTALPROGRESS_s {
     u32 progress_mask[1];
 } GIZPORTALPROGRESS;
 
-// GLOBAL: LEGOINDY 0x0093a614
 extern char *g_unk0093a614; // "portal_"
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
@@ -38,10 +37,8 @@ void NuPortalSetActiveDirect(NUPORTAL *portal, i32 active);
 void PortalDoors_Reset(WORLDINFO_s *world);
 
 int sprintf(char *buf, const char *fmt, ...);
-// GLOBAL: LEGOINDY 0x00ad4750
 i32 portal_gizmotype_id;
 
-// FUNCTION: LEGOINDY 0x00648ef0
 i32 Portal_GetMaxGizmos(void *world_info) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_info;
     if (world == NULL || world->scn140 == NULL) {
@@ -50,7 +47,6 @@ i32 Portal_GetMaxGizmos(void *world_info) {
     return world->scn140->max_portals;
 }
 
-// FUNCTION: LEGOINDY 0x00648f10
 void Portal_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_info;
     if (world == NULL || world->scn140 == NULL) {
@@ -64,7 +60,6 @@ void Portal_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info, void
     }
 }
 
-// FUNCTION: LEGOINDY 0x00648f70
 char *Portal_GetGizmoName(GIZMO *gizmo) {
     static char name[16];
     if (gizmo == NULL || gizmo->object == NULL) {
@@ -75,7 +70,6 @@ char *Portal_GetGizmoName(GIZMO *gizmo) {
     return name;
 }
 
-// FUNCTION: LEGOINDY 0x00648fb0
 i32 Portal_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     if (gizmo != NULL && gizmo->object != NULL && (((NUPORTAL *)gizmo->object)->is_active & 1)) {
         return 1;
@@ -83,18 +77,15 @@ i32 Portal_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00648fd0
 i32 Portal_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00648fe0
 char *Portal_GetOutputName(GIZMO *gizmo, i32 output_index) {
     static char name[64] = "Active";
     return name;
 }
 
-// FUNCTION: LEGOINDY 0x00648ff0
 void Portal_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return;
@@ -102,7 +93,6 @@ void Portal_Activate(GIZMO *gizmo, i32 active) {
     NuPortalSetActiveDirect((NUPORTAL *)gizmo->object, active);
 }
 
-// FUNCTION: LEGOINDY 0x00649010
 i32 Portal_ActivateRev(GIZMO *gizmo, i32 is_inactive, i32 query) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return 0;
@@ -118,7 +108,6 @@ i32 Portal_ActivateRev(GIZMO *gizmo, i32 is_inactive, i32 query) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00649060
 void Portals_Reset(void *world_info, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_info;
     GIZPORTALPROGRESS *progress = (GIZPORTALPROGRESS *)progress_ptr;
@@ -143,12 +132,10 @@ void Portals_Reset(void *world_info, void *unused, void *progress_ptr) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00649110
 void *Portals_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(GIZPORTALPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x00649130
 void Portals_ClearProgress(void *world, void *progress_ptr) {
     GIZPORTALPROGRESS *progress = (GIZPORTALPROGRESS *)progress_ptr;
     if (progress == NULL) {
@@ -157,7 +144,6 @@ void Portals_ClearProgress(void *world, void *progress_ptr) {
     progress->progress_mask[0] = ~0u;
 }
 
-// FUNCTION: LEGOINDY 0x00649140
 void Portals_StoreProgress(void *world_info, void *unused, void *progress_ptr) {
     GIZPORTALPROGRESS *progress = (GIZPORTALPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -180,7 +166,6 @@ void Portals_StoreProgress(void *world_info, void *unused, void *progress_ptr) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006491d0
 ADDGIZMOTYPE *Portal_RegisterGizmo(i32 type_id) {
     static ADDGIZMOTYPE addtype;
 

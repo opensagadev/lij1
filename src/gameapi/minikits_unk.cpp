@@ -63,19 +63,15 @@ struct GAMEMESSAGE_s {
 };
 
 extern nuvec_s v000;
-// GLOBAL: LEGOINDY 0x00933f78
 ADDGAMEMSG AddGameMsg_Default = {NULL, &v000, &v000, 1.0f, 1.0f, 0xff, 0xff, 0xff, 0x80, 0,    1.0f, 0.0f, 0,
                                  -1,   NULL,  0,     0.0f, 0.0f, NULL, NULL, NULL, NULL, NULL, -1,   0,    0xff};
-// GLOBAL: LEGOINDY 0x00a9027c
 char *LEGOASCII_BIGARROW = NULL;
-// GLOBAL: LEGOINDY 0x00932c8c
 char *txt_UNKNOWN = "?";
 
 void GameMsg_Draw_MiniKitDetector(struct MiniKitMsg *message, struct nuvec_s *position, f32 scale);
 
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
-// FUNCTION: LEGOINDY 0x00617b50
 void MiniKitDetector(nuvec_s *position) {
     ADDGAMEMSG message = AddGameMsg_Default;
     message.text = LEGOASCII_BIGARROW != NULL ? LEGOASCII_BIGARROW : txt_UNKNOWN;

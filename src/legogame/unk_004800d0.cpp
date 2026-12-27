@@ -425,22 +425,18 @@ i32 GizmoBombGen_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return ((GIZBOMBGEN *)gizmo->object)->active;
 }
 
-// FUNCTION: LEGOINDY 0x00480750
 char *GizmoBombGen_GetOutputName(GIZMO *gizmo, i32 output) {
     return "Active";
 }
 
-// FUNCTION: LEGOINDY 0x00480760
 i32 GizmoBombGen_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00480770
 void *GizBombGens_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(GIZBOMBGENPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x00480790
 void GizBombGens_ClearProgress(void *world, void *progress_ptr) {
     GIZBOMBGENPROGRESS *progress = (GIZBOMBGENPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -451,7 +447,6 @@ void GizBombGens_ClearProgress(void *world, void *progress_ptr) {
 
 void GizBombGens_StoreProgress(void *world, void *system_ptr, void *progress_ptr);
 
-// GLOBAL: LEGOINDY 0x009108e4
 i32 bombgen_gizmotype_id = -1;
 
 struct gameobject_s;
@@ -497,7 +492,6 @@ struct GIZBOMBGENSYS_s_4807c0 {                  // size 0x14
 };
 
 // from saga-pc legogame/gizbombgen.cpp
-// FUNCTION: LEGOINDY 0x004807c0
 extern "C" GIZBOMBGEN_s_4807c0 *GizBombGen_FindByName(GIZBOMBGENSYS_s_4807c0 *system, char *name) {
     GIZBOMBGEN_s_4807c0 *generator = NULL;
     i32 index;
@@ -530,7 +524,6 @@ typedef struct {                   // size 0x8
 } BOMB_PROGRESS_SYSTEM;
 
 // from saga-pc legogame/gizbombgen.cpp
-// FUNCTION: LEGOINDY 0x00480820
 void GizBombGens_StoreProgress(void *world_ptr, void *data, void *progress_ptr) {
     BOMB_PROGRESS *progress = (BOMB_PROGRESS *)progress_ptr;
     BOMB_PROGRESS_SYSTEM *system = (BOMB_PROGRESS_SYSTEM *)data;
@@ -560,7 +553,6 @@ void GizBombGens_StoreProgress(void *world_ptr, void *data, void *progress_ptr) 
     }
 }
 
-// FUNCTION: LEGOINDY 0x004808c0
 ADDGIZMOTYPE *GizBombGen_RegisterGizmo(i32 type_id) {
     static char *name = "BombGenerator";
     static ADDGIZMOTYPE addtype;

@@ -40,7 +40,6 @@ i32 GameAnimSet_Stop(GAMEANIMSET_s *anim_set);
 
 void GameAnimSet_SetVisibility(GAMEANIMSET_s *anim_set, i32 visible);
 
-// FUNCTION: LEGOINDY 0x0063bb30
 i32 GizSpecial_GetMaxGizmos(void *special) {
     WORLDINFO_s *world = (WORLDINFO_s *)special;
     return world->current_level->max_gizspecials;
@@ -48,12 +47,10 @@ i32 GizSpecial_GetMaxGizmos(void *special) {
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-// FUNCTION: LEGOINDY 0x0063bd20
 char *GizSpecial_GetName(GIZSPECIAL *special) {
     return special->name;
 }
 
-// FUNCTION: LEGOINDY 0x0063bd90
 char *GizSpecial_GetGizmoName(GIZMO *gizmo) {
     if (gizmo != NULL) {
         return GizSpecial_GetName((GIZSPECIAL *)gizmo->object);
@@ -65,7 +62,6 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 
 void GameAnimSet_EvaluateState(GAMEANIMSET *set);
 
-// FUNCTION: LEGOINDY 0x0063bda0
 i32 GizSpecial_GetOutput(GIZMO *gizmo, i32 output, i32 query) {
     if (gizmo != NULL) {
         GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
@@ -87,7 +83,6 @@ i32 GizSpecial_GetOutput(GIZMO *gizmo, i32 output, i32 query) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0063be20
 char *GizSpecial_GetOutputName(GIZMO *gizmo, i32 output_index) {
     switch (output_index) {
         case 0:
@@ -98,12 +93,10 @@ char *GizSpecial_GetOutputName(GIZMO *gizmo, i32 output_index) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0063be40
 i32 GizSpecial_GetNumOutputs(GIZMO *gizmo) {
     return 2;
 }
 
-// FUNCTION: LEGOINDY 0x0063be50
 void GizSpecial_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo == NULL) {
         return;
@@ -122,7 +115,6 @@ void GizSpecial_Activate(GIZMO *gizmo, i32 active) {
     special->is_active = 0;
 }
 
-// FUNCTION: LEGOINDY 0x0063bea0
 i32 GizSpecial_ActivateRev(GIZMO *gizmo, i32 reversed, i32 test_only) {
     if (gizmo == NULL) {
         return 0;
@@ -144,7 +136,6 @@ i32 GizSpecial_ActivateRev(GIZMO *gizmo, i32 reversed, i32 test_only) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0063bf20
 void GizSpecial_SetVisibility(GIZMO *gizmo, i32 visibility) {
     if (gizmo != NULL) {
         GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
@@ -156,7 +147,6 @@ void GizSpecial_SetVisibility(GIZMO *gizmo, i32 visibility) {
 
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
 
-// FUNCTION: LEGOINDY 0x0063bf40
 nuvec_s *GizSpecial_GetPos(GIZMO *gizmo) {
     if (gizmo != NULL) {
         GIZSPECIAL *special = (GIZSPECIAL *)gizmo->object;
@@ -169,12 +159,10 @@ nuvec_s *GizSpecial_GetPos(GIZMO *gizmo) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0063c0c0
 void *GizSpecial_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(GIZSPECIALPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x0063c0e0
 void GizSpecial_ClearProgress(void *world, void *progress_ptr) {
     GIZSPECIALPROGRESS *progress = (GIZSPECIALPROGRESS *)progress_ptr;
     if (progress != NULL) {

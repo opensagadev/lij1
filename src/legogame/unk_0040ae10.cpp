@@ -55,7 +55,6 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 typedef struct GIZMOSYS_s GIZMOSYS;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
-// GLOBAL: LEGOINDY 0x00905740
 static char *Attracto_OutputName = "Filled";
 
 extern "C" i32 EdFileReadInt(void);
@@ -359,7 +358,6 @@ void Attractos_Draw(void *context, void *unused, f32 dt) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0040ae10
 i32 Attractos_GetMaxGizmos(void *context) {
     WORLDINFO_s *world = (WORLDINFO_s *)context;
     return world != NULL ? world->current_level->max_attractos : 0;
@@ -385,32 +383,26 @@ typedef struct ATTRACTO_40aeb0 {
     u8 filled : 1;  // 0x62 bit 2
 } ATTRACTO_40aeb0;
 
-// FUNCTION: LEGOINDY 0x0040aeb0
 char *Attracto_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((ATTRACTO_40aeb0 *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0040aed0
 i32 Attracto_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return ((ATTRACTO_40aeb0 *)gizmo->object)->filled;
 }
 
-// FUNCTION: LEGOINDY 0x0040aef0
 char *Attracto_GetOutputName(GIZMO *gizmo, i32 output) {
     return Attracto_OutputName;
 }
 
-// FUNCTION: LEGOINDY 0x0040af00
 i32 Attracto_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0040af10
 void *Attractos_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(ATTRACTOPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x0040af30
 void Attractos_ClearProgress(void *world, void *data) {
     if (data != NULL) {
         ATTRACTOPROGRESS *progress = (ATTRACTOPROGRESS *)data;
@@ -480,7 +472,6 @@ typedef struct attracto_s_40b070 { // size 0x74
     u16 ground_angle_x;    // 0x72
 } ATTRACTO_40b070;
 
-// FUNCTION: LEGOINDY 0x0040b050
 nuvec_s *Attracto_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL) {
         return NULL;
@@ -489,7 +480,6 @@ nuvec_s *Attracto_GetPos(GIZMO *gizmo) {
 }
 
 // from saga-pc legogame/attracto.cpp
-// FUNCTION: LEGOINDY 0x0040b070
 void Attracto_GetPos_Top(ATTRACTO_40b070 *attracto, NUVEC *position) {
     if (attracto != NULL && position != NULL) {
         *position = attracto->position;
@@ -497,7 +487,6 @@ void Attracto_GetPos_Top(ATTRACTO_40b070 *attracto, NUVEC *position) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0040b0b0
 ADDGIZMOTYPE *Attractos_RegisterGizmo(i32 type_id) {
     static char *name = "Attracto";
     static ADDGIZMOTYPE addtype;

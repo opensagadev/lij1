@@ -6,48 +6,28 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include <string.h>
 
-// FUNCTION: LEGOINDY 0x004dca30
 static f32 NuSinApprox(i32 angle);
 
 void Arcade_ResetPanel();
-// GLOBAL: LEGOINDY 0x009c4720
 extern f32 goldbricktime;
-// GLOBAL: LEGOINDY 0x009c46d0
 extern f32 CoinTotalScale;
-// GLOBAL: LEGOINDY 0x009c4700
 extern f32 cointotaltime;
-// GLOBAL: LEGOINDY 0x009c46d4
 extern f32 DrawCoinTotalTime;
-// GLOBAL: LEGOINDY 0x009c46dc
 extern f32 RedBrickScale;
-// GLOBAL: LEGOINDY 0x009c46d8
 extern f32 DrawRedBrickTime;
-// GLOBAL: LEGOINDY 0x009c4704
 extern f32 redbrickslidetime;
-// GLOBAL: LEGOINDY 0x00aab24c
 extern f32 BuildUpScale;
-// GLOBAL: LEGOINDY 0x00aab228
 extern f32 builduptime;
-// GLOBAL: LEGOINDY 0x00aab220
 extern f32 DrawBuildUpTime;
-// GLOBAL: LEGOINDY 0x00ad1ca8
 extern f32 MiniKitScale;
-// GLOBAL: LEGOINDY 0x00ad1cb8
 extern f32 DrawMiniKitTime;
-// GLOBAL: LEGOINDY 0x009c46c4
 extern f32 statstime;
-// GLOBAL: LEGOINDY 0x00acc984
 extern i32 dat_00acc984;
-// GLOBAL: LEGOINDY 0x00acc918
 extern f32 dat_00acc918;
-// GLOBAL: LEGOINDY 0x00918a18
 extern f32 g_unk00918a18;
-// GLOBAL: LEGOINDY 0x00918a1c
 extern f32 g_unk00918a1c;
-// GLOBAL: LEGOINDY 0x009c1f34
 extern f32 g_unk009c1f34[];
 
-// FUNCTION: LEGOINDY 0x004dcc60
 f32 FUN_004dcc60(i32 index) {
     if (index == -1) {
         return g_unk00918a18;
@@ -59,24 +39,19 @@ f32 FUN_004dcc60(i32 index) {
            (g_unk00918a1c - g_unk00918a18) * (1.0f - (NuSinApprox(0x4000 - (i32)(g_unk009c1f34[index] * -32768.0)) + 1.0f) * 0.5);
 }
 
-// GLOBAL: LEGOINDY 0x00ac16a0
 extern f32 g_unk00ac16a0;
-// GLOBAL: LEGOINDY 0x00a90268
 extern char **TTab;
 
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                             u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
-// GLOBAL: LEGOINDY 0x009c4728
 extern i32 g_unk009c4728;
 
-// FUNCTION: LEGOINDY 0x004dccf0
 void Unk_004dccf0(void) {
     g_unk009c4728 = 1;
 }
 
-// GLOBAL: LEGOINDY 0x00ad78cc
 extern i32 g_unk00ad78cc;
 struct NUGSPLINE;
 
@@ -105,7 +80,6 @@ struct WorldViewlb1x_04d_e700 {
     } *splines;
 };
 struct WORLDINFO_s;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 struct Unk4dbe70Coins {
@@ -119,11 +93,8 @@ struct Unklb1x_4db_e70Pl {
     f32 hud_icon_timer;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x00ac16a0
 extern f32 g_unk00ac16a0;
-// GLOBAL: LEGOINDY 0x00a90268
 extern char **TTab;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -152,7 +123,6 @@ extern i32 g_unk00918aa8;
 extern i32 g_unk00918a9c;
 
 // from lb1 legogame/unk_004dca30.cpp
-// FUNCTION: LEGOINDY 0x004dd690
 static void GetHubPromptColour(i32 *red, i32 *green, i32 *blue) {
     *red = g_unk00ad78cc != 0 ? g_unk00918aa0 : g_unk00918a94;
     *green = g_unk00ad78cc != 0 ? g_unk00918aa4 : g_unk00918a98;
@@ -165,7 +135,6 @@ void Unk_InlineUser_004dd690(i32 *a, i32 *b, i32 *c) {
     GetHubPromptColour(c, a, b);
 }
 
-// FUNCTION: LEGOINDY 0x004de5b0
 void PanelAddWobble(f32 *value) {
     if (dat_00acc984 != 0) {
         *value += NuSinApprox((i32)(dat_00acc918 * 16384.0)) * 0.1f;
@@ -175,17 +144,11 @@ struct NUGSPLINE;
 struct nuvec_s;
 
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
-// GLOBAL: LEGOINDY 0x00ac16a0
 extern f32 g_unk00ac16a0;
-// GLOBAL: LEGOINDY 0x00ad1d50
 extern i32 Arcade;
-// GLOBAL: LEGOINDY 0x00913968
 extern i8 g_unk00913968;
-// GLOBAL: LEGOINDY 0x00911484
 extern i32 g_unk00911484[];
-// GLOBAL: LEGOINDY 0x00ad1d40
 extern i32 g_unk00ad1d40[];
-// GLOBAL: LEGOINDY 0x00ad78cc
 extern i32 g_unk00ad78cc;
 
 struct PanelObjView_lb1x004dfc30 {
@@ -232,7 +195,6 @@ extern f32 CoinTotalTargetOffsetY;
 
 void Text_MakeTime(f32 time, i32 show_hours, i32 show_minutes, i32 show_centiseconds, char *text);
 
-// FUNCTION: LEGOINDY 0x004de5f0
 void DrawSuperStoryTime(f32 y, f32 timer, f32 target, i32 target_above, i32 show_hours) {
     char text[256];
     char auxiliary[256];
@@ -255,7 +217,6 @@ void DrawSuperStoryTime(f32 y, f32 timer, f32 target, i32 target_above, i32 show
     }
 }
 
-// FUNCTION: LEGOINDY 0x004df250
 void FUN_004df250(f32 y, i32 active0, i32 active1, f32 alpha, i32 *scores) {
     i32 in_arcade =
         Arcade != 0 && (((WorldViewlb1x_04d_e700 *)WORLD)->f130 == 0 || (((WorldViewlb1x_04d_e700 *)WORLD)->f130->flags & 0x40) == 0);
@@ -278,20 +239,15 @@ void FUN_004df250(f32 y, i32 active0, i32 active1, f32 alpha, i32 *scores) {
 
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                             u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
-// GLOBAL: LEGOINDY 0x00918a10
 extern f32 g_unk00918a0c, g_unk00918a10;
-// GLOBAL: LEGOINDY 0x00a90268
 extern char **TTab;
-// GLOBAL: LEGOINDY 0x009c537c
 extern i16 g_unk009c537c;
 
-// FUNCTION: LEGOINDY 0x004df680
 f32 FUN_004df680(void) {
     i32 angle = (i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0);
     return (f32)(NuSinApprox(angle) * (f64)0.2f + 0.5);
 }
 
-// FUNCTION: LEGOINDY 0x004df6e0
 void FUN_004df6e0(f32 a) {
     i32 angle = (i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0);
     f32 s = (f32)(NuSinApprox(angle) * (f64)0.2f + 0.5);
@@ -314,7 +270,6 @@ struct IconDrawName;
 struct WORLDINFO_s;
 
 // from saga-pc legogame/panel.cpp
-// FUNCTION: LEGOINDY 0x004e0c60
 void Panel_Clear() {
     statstime = 0.0f;
     DrawMiniKitTime = 0.0f;
@@ -332,53 +287,35 @@ void Panel_Clear() {
     Arcade_ResetPanel();
 }
 
-// GLOBAL: LEGOINDY 0x00918af8
 extern f32 g_unk00918af8;
-// GLOBAL: LEGOINDY 0x00ac16a0
 extern f32 g_unk00ac16a0;
-// GLOBAL: LEGOINDY 0x009207e0
 extern i32 g_unk009207e0;
-// GLOBAL: LEGOINDY 0x009cc2fc
 extern i32 g_unk009cc2fc;
-// GLOBAL: LEGOINDY 0x009189d4
 extern f32 g_unk009189d4;
-// GLOBAL: LEGOINDY 0x009189d8
 extern f32 g_unk009189d8;
-// GLOBAL: LEGOINDY 0x00918b20
 extern f32 g_unk00918b20;
-// GLOBAL: LEGOINDY 0x00918b24
 extern f32 g_unk00918b24;
-// GLOBAL: LEGOINDY 0x009c46cc
 extern f32 PANEL3DMULX;
-// GLOBAL: LEGOINDY 0x009c471c
 extern f32 PANEL3DMULY;
 
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x00918b14
 extern f32 g_unk00918b14;
-// GLOBAL: LEGOINDY 0x00918b18
 extern f32 g_unk00918b18;
-// GLOBAL: LEGOINDY 0x00918b1c
 extern f32 g_unk00918b1c;
-// GLOBAL: LEGOINDY 0x00918af8
 extern f32 g_unk00918af8;
-// GLOBAL: LEGOINDY 0x00ac16a0
 extern f32 g_unk00ac16a0;
 
 struct GameObject_s;
 extern GameObject_s *g_unk009c473c;
 
 // from saga-pc legogame/panel.cpp
-// FUNCTION: LEGOINDY 0x004e0de0
 void DrawBossHitPoints(GameObject_s *object) {
     g_unk009c473c = object;
 }
 
-// FUNCTION: LEGOINDY 0x004e1d70
 void DrawTimer(i32 value, i32 flag, i32 reset) {
     char buf[16];
     if (reset != 0) {
@@ -403,7 +340,6 @@ void DrawTimer(i32 value, i32 flag, i32 reset) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004e1f40
 void InitPanel(i32 flag) {
     f32 w;
     f32 h;
@@ -446,7 +382,6 @@ struct Unk4e2520Disp {
     virtual void v10(i32 a);
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unklb1x004e0d90Player {
@@ -510,7 +445,6 @@ struct Unk004e0d90CharData { // size 0x48
     char pad10[0x38];
 };
 
-// GLOBAL: LEGOINDY 0x00ad1d50
 extern i32 Arcade;
 
 #define PLAYER(object) ((Unklb1x004e0d90Player *)(object))

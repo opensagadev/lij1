@@ -79,7 +79,6 @@ static __forceinline i32 NuStrCpyInline(char *dst, const char *src) {
 
 extern nufpcomfn *fnInterpreterError;
 
-// FUNCTION: LEGOINDY 0x006b4080
 i32 NuFParInterpretWord(NUFPAR *parser) {
     char buffer[64];
     i32 index;
@@ -122,7 +121,6 @@ i32 NuFParInterpretWord(NUFPAR *parser) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b41e0
 i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx) {
     char buffer[64];
     i32 index;
@@ -183,7 +181,6 @@ void Unk_InlineUser_6b4320(char *p) {
 void NuFileClose(int file);
 
 // from lb1 nu2api/nucore/nupad_gen.cpp
-// FUNCTION: LEGOINDY 0x006b4320
 void NuFParSuspend(NUFPAR *parser) {
     if (parser->file_handle >= 0x400 && parser->file_handle < 0x800) {
         return;
@@ -195,7 +192,6 @@ void NuFParSuspend(NUFPAR *parser) {
     parser->file_handle = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b4360
 void NuFParDestroy(nufpar_s *p_) {
     NuPadUnk006b4360 *p = (NuPadUnk006b4360 *)p_;
     p->a = 0;

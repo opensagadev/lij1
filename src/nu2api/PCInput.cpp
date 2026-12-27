@@ -28,9 +28,7 @@ typedef struct NuKeyboardActionState {        // size 0x660c
 } NuKeyboardActionState;
 
 /*2975970..29759ef*/
-// GLOBAL: LEGOINDY 0x008314b8
 extern const GUID PcWbemClassId = {0x4590f811, 0x1d3a, 0x11d0, {0x89, 0x1f, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24}};
-// GLOBAL: LEGOINDY 0x008314c8
 extern const GUID PcWbemInterfaceId = {0xdc12a687, 0x737f, 0x11cf, {0x88, 0x4d, 0x00, 0xaa, 0x00, 0x4b, 0x2e, 0x24}};
 extern "C" {}
 
@@ -42,11 +40,8 @@ struct PC_DI_JOYSTICK_STATE { // size 0x110
 };
 
 // Uncompiled PC control-flow reconstruction. All indexed records require native initialized domains.
-// GLOBAL: LEGOINDY 0x009caee8
 extern u8 PcMouseAxisModes[8];
-// GLOBAL: LEGOINDY 0x009caae8
 extern "C" const char *PcKeyboardLayoutNames[256];
-// GLOBAL: LEGOINDY 0x009cb150
 extern "C" char PcKeyboardLayoutText[512];
 
 // Append to input_runtime.cpp. Extend config unknown_44 with metadata named in B-layout.txt.
@@ -120,7 +115,7 @@ static f32 PCInputFabs(f32 f) {
     return rv;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x009caee8
+extern "C" {
     u8 PcMouseAxisModes[8] = {0};
 }
 
@@ -134,7 +129,6 @@ i32 qrand(void);
 
 void TorpedoHitTarget(BOLT *bolt);
 
-// FUNCTION: LEGOINDY 0x00502720
 void Torpedo_EndBolt(BOLT *bolt) {
     f32 judder;
     TorpedoHitTarget(bolt);
@@ -154,15 +148,12 @@ GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char *name, i32 a);
 
 extern GIZAIMESSAGE_s *g_unk009c331c;
 
-// FUNCTION: LEGOINDY 0x0050ba10
 void FUN_0050ba10(void *world) {
     g_unk009c331c = CheckGizAIMessage(gizaimessagesys, "FoundArk", 0);
 }
 
-// GLOBAL: LEGOINDY 0x009c8750
 extern "C" u32 g_unk009c8750;
 
-// FUNCTION: LEGOINDY 0x0050c270
 extern "C" void fun_004cca40(void) {
     g_unk009c8750 = 0xffffffff;
     areaSuitBits = 0xffffffff;
@@ -173,7 +164,6 @@ extern char g_unk009c8bac[];
 extern char g_unk009c8bbc;
 
 // from lb1 legogame/unk_0050d740.cpp
-// FUNCTION: LEGOINDY 0x0050d740
 static i32 PickNextDiscoTile(i32 value, i32 exclude) {
     i32 list[16];
     i32 count = 0;
@@ -193,7 +183,6 @@ i32 Unk_InlineUser_0050d740(i32 value, i32 exclude) {
     return PickNextDiscoTile(value, exclude);
 }
 
-// FUNCTION: LEGOINDY 0x00515750
 void PC_INPUT_RUNTIME::SetMouseAxisModes(u8 x_mode, u8 y_mode, u8 wheel_mode) {
     memset(PcMouseAxisModes, 0, sizeof(PcMouseAxisModes));
     PcMouseAxisModes[0] = x_mode;
@@ -201,16 +190,14 @@ void PC_INPUT_RUNTIME::SetMouseAxisModes(u8 x_mode, u8 y_mode, u8 wheel_mode) {
     PcMouseAxisModes[2] = wheel_mode;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x009caef0
+extern "C" {
     static PC_INPUT_RUNTIME *nu_input_state = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00515780
 extern "C" PC_INPUT_RUNTIME *PcInputGetRuntime(void) {
     return nu_input_state;
 }
 
-// FUNCTION: LEGOINDY 0x00515810
 i32 PC_INPUT_RUNTIME::FindConfigRecord(PC_INPUT_CONFIG *records, i32 count, PC_INPUT_CONFIG *config) {
     for (i32 index = 0; index < count; ++index) {
         if (config->product_id == records[index].product_id && config->key == records[index].key) {
@@ -220,7 +207,6 @@ i32 PC_INPUT_RUNTIME::FindConfigRecord(PC_INPUT_CONFIG *records, i32 count, PC_I
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x00515860
 i32 PC_INPUT_RUNTIME::ConfigChecksumStep(i32 previous, i32 value) {
     if (previous & 0x80000000) {
         return (previous * 2 + 1) ^ value ^ 0x12345678;
@@ -228,7 +214,6 @@ i32 PC_INPUT_RUNTIME::ConfigChecksumStep(i32 previous, i32 value) {
     return (previous * 2) ^ value ^ 0x12345678;
 }
 
-// FUNCTION: LEGOINDY 0x005159a0
 i32 PC_INPUT_RUNTIME::FindPrimaryConfig(PC_INPUT_CONFIG *config) {
     for (i32 index = 0; index < 64; ++index) {
         if (config->product_id == primary[index].product_id && config->key == primary[index].key) {
@@ -238,7 +223,6 @@ i32 PC_INPUT_RUNTIME::FindPrimaryConfig(PC_INPUT_CONFIG *config) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x005159e0
 void PC_INPUT_RUNTIME::PromoteConfig(PC_INPUT_CONFIG *records, i32 count, PC_INPUT_CONFIG *config) {
     i32 index = 0;
     for (; index < count; ++index) {
@@ -255,16 +239,13 @@ void PC_INPUT_RUNTIME::PromoteConfig(PC_INPUT_CONFIG *records, i32 count, PC_INP
     PCByteCopy(records, config, sizeof(*records));
 }
 
-// FUNCTION: LEGOINDY 0x00515a60
 void PC_INPUT_RUNTIME::PromotePrimaryConfig(PC_INPUT_CONFIG *config) {
     PromoteConfig(primary, 64, config);
 }
 
-// FUNCTION: LEGOINDY 0x00515a70
 void PC_INPUT_RUNTIME::fun_006d3980(i32) {
 }
 
-// FUNCTION: LEGOINDY 0x00515ba0
 void PC_INPUT_RUNTIME::InitConfiguration() {
     char directory[1024];
     /* Retail passes only the folder; the two missing %s read the company and product arguments that
@@ -274,11 +255,9 @@ void PC_INPUT_RUNTIME::InitConfiguration() {
     ReadConfiguration(primary, directory);
 }
 
-// FUNCTION: LEGOINDY 0x00515c10
 void PC_INPUT_RUNTIME::fun_006d3b10(i32) {
 }
 
-// FUNCTION: LEGOINDY 0x00515c30
 void PC_INPUT_RUNTIME::SanitizeConfigName(const char *name, char *destination) {
     PCByteCopy(destination, name, 63);
     destination[63] = 0;
@@ -292,12 +271,10 @@ void PC_INPUT_RUNTIME::SanitizeConfigName(const char *name, char *destination) {
     *out = 0;
 }
 
-// GLOBAL: LEGOINDY 0x00920180
 const char *PcInputBindingKindNames[14] = {"NOTSET",          "PADDIGITAL",      "PADANALOGUEPOS", "PADANALOGUENEG", "MOUSEDIGITAL",
                                            "MOUSEMOVEPOS",    "MOUSEMOVENEG",    "KEYDIGITAL",     "KEYDIGITALPOS",  "KEYDIGITALNEG",
                                            "KEYANALOGUEPAIR", "PADANALOGUEPAIR", "FORCEDMOUSEX",   "FORCEDMOUSEY"};
 
-// FUNCTION: LEGOINDY 0x00515d30
 void PC_INPUT_RUNTIME::FormatConfigText(char *destination, PC_INPUT_CONFIG *config) {
     char text[256];
     char part[256];
@@ -369,12 +346,10 @@ void PC_INPUT_RUNTIME::FormatConfigText(char *destination, PC_INPUT_CONFIG *conf
     NuStrCat(destination, text);
 }
 
-// FUNCTION: LEGOINDY 0x00516cd0
 i32 PC_INPUT_RUNTIME::fun_006d4790(i32) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00516ce0
 void PC_INPUT_RUNTIME::InitXInputCaps(const PC_XINPUT_CAPABILITIES *caps, PC_INPUT_DEVICE *record) {
     record->pov_count = 0;
     record->button_count = 0;
@@ -400,7 +375,6 @@ void PC_INPUT_RUNTIME::InitXInputCaps(const PC_XINPUT_CAPABILITIES *caps, PC_INP
 }
 
 // Native input_runtime.cpp member.
-// FUNCTION: LEGOINDY 0x00516dc0
 void PC_INPUT_RUNTIME::NormalizeAxisPair(i16 *x, i16 *y) {
     f32 vx = (f32)*x;
     f32 vy = (f32)*y;
@@ -436,13 +410,11 @@ void PC_INPUT_RUNTIME::NormalizeAxisPair(i16 *x, i16 *y) {
     *y = (i16)(i32)vy;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x009caae8
+extern "C" {
     const char *PcKeyboardLayoutNames[256] = {0};
-    // GLOBAL: LEGOINDY 0x009cb150
     char PcKeyboardLayoutText[512] = {0};
 }
 
-// FUNCTION: LEGOINDY 0x00517a00
 void PC_INPUT_RUNTIME::BuildKeyboardLayoutNames(u32 layout_id) {
     char *text = PcKeyboardLayoutText;
     char name[16];
@@ -463,24 +435,20 @@ void PC_INPUT_RUNTIME::BuildKeyboardLayoutNames(u32 layout_id) {
 extern "C" {}
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x00515c20
 extern "C" void fun_006d3b20(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00517ac0
 extern "C" void fun_006d4d60(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00517b30
 extern "C" void PcInput_SetStringUCGfxRemapFn(void (*callback)(i32, char *)) {
     TextInputNameCallback = callback;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x009caef4
+extern "C" {
     i8 PcInputActionOrder[20] = {0};
 }
 
-// FUNCTION: LEGOINDY 0x00518530
 extern "C" void PcInputSetActionOrder(const i8 *order) {
     i8 *destination;
     i32 value;
@@ -495,7 +463,6 @@ extern "C" void PcInputSetActionOrder(const i8 *order) {
 }
 
 // The DirectX SDK "XInput and DirectInput" IsXInputDevice sample.
-// FUNCTION: LEGOINDY 0x00518560
 extern "C" BOOL IsXInputProduct(const GUID *product) {
     IWbemLocator *locator = NULL;
     IEnumWbemClassObject *enumerator = NULL;
@@ -618,7 +585,6 @@ cleanup:
     return is_xinput;
 }
 
-// FUNCTION: LEGOINDY 0x00518870
 extern "C" void ConfigureJoystickRanges(NuKeyboardDevice *device) {
     if (device == NULL) {
         return;
@@ -699,7 +665,6 @@ extern "C" void ConfigureJoystickRanges(NuKeyboardDevice *device) {
 
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x00518bf0
 NuKeyboardOwner::~NuKeyboardOwner() {
     rescan_interval = 0.0f;
     rescan_count = 0;
@@ -707,7 +672,6 @@ NuKeyboardOwner::~NuKeyboardOwner() {
     device_count = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00518c00
 i32 NuKeyboardOwner::GetMouseCaps(i32 *axes, i32 *buttons) {
     if (mouse_axes != 0 && mouse_buttons != 0) {
         *axes = mouse_axes;
@@ -720,7 +684,6 @@ i32 NuKeyboardOwner::GetMouseCaps(i32 *axes, i32 *buttons) {
 }
 
 // Native NuKeyboardOwner cohort, append to pc_input.cpp.
-// FUNCTION: LEGOINDY 0x00518c40
 i32 NuKeyboardOwner::SetMouseCooperative(i32 value) {
     i32 previous = mouse_cooperative;
     if (previous == value) {
@@ -739,20 +702,16 @@ i32 NuKeyboardOwner::SetMouseCooperative(i32 value) {
     return previous;
 }
 
-// FUNCTION: LEGOINDY 0x00518ca0
 void NuKeyboardOwner::SetMouseEnabled(u8 enabled) {
     mouse_enabled = enabled;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x009caf20
+extern "C" {
     PC_DI_MOUSE_STATE PcMouseSamples[2] = {0};
-    // GLOBAL: LEGOINDY 0x009cb358
     static i32 nu_keyboard_device_flags = 0;
-    // GLOBAL: LEGOINDY 0x009cb353
     i8 PcMouseSampleIndex = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00518cb0
 const PC_DI_MOUSE_STATE *NuKeyboardOwner::PollMouse() {
     if ((nu_keyboard_device_flags & 1) || mouse == NULL || !mouse_enabled) {
         return NULL;
@@ -769,50 +728,41 @@ const PC_DI_MOUSE_STATE *NuKeyboardOwner::PollMouse() {
     return &PcMouseSamples[PcMouseSampleIndex];
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x009200d4
+extern "C" {
     i32 dat_00824fb8 = 20;
 }
 
-// FUNCTION: LEGOINDY 0x00518d40
 extern "C" void fun_006d5860(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00518d50
 extern "C" i32 fun_006d5870(void) {
     return dat_00824fb8;
 }
 
-// FUNCTION: LEGOINDY 0x00518d60
 extern "C" i32 fun_006d5880(void) {
     return dat_00824fb8;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x009caf1c
+extern "C" {
     static u32 mbuttons = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00518d70
 extern "C" void fun_006d5890(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00518d80
 void NuMouseRead(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00518d90
 u32 NuMouseReadButtons(void) {
     return mbuttons;
 }
 
-// GLOBAL: LEGOINDY 0x009cb148
 static u32 PcMousePressedMask = 0;
 
-// FUNCTION: LEGOINDY 0x00518da0
 extern "C" u32 PcMouseGetPressedMask(void) {
     return PcMousePressedMask;
 }
 
-// FUNCTION: LEGOINDY 0x00518db0
 extern "C" u32 NuMouseButtonDown(i32 button) {
     if (button >= 0 && button < 4u) {
         return (1 << button) & mbuttons;
@@ -820,7 +770,6 @@ extern "C" u32 NuMouseButtonDown(i32 button) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00518dd0
 extern "C" u32 PcMouseButtonPressed(i32 button) {
     if (button >= 0 && button < 4u) {
         return (1 << button) & PcMousePressedMask;
@@ -830,30 +779,25 @@ extern "C" u32 PcMouseButtonPressed(i32 button) {
 
 /* Add out-of-line definitions to existing pc_input.cpp. The actual global
    nu_keyboard_owner in data.cpp then uses genuine VC8 CRT construction/destruction. */
-// FUNCTION: LEGOINDY 0x00518e30
 void NuKeyboardOwner::ScheduleRescan(f32 interval, i32 repetitions) {
     rescan_interval = interval;
     rescan_count = repetitions;
     rescan_timer = interval;
 }
 
-// FUNCTION: LEGOINDY 0x00518e50
 i32 NuKeyboardOwner::HasMouse() {
     return mouse != NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00518e60
 i32 NuKeyboardOwner::HasDevice() {
     return device != NULL;
 }
 
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x00518e20
 void NuKeyboardOwner::fun_006d5940() {
 }
 
-// FUNCTION: LEGOINDY 0x00519020
 extern "C" f32 PcMouseGetAccumulatedX(void) {
     PC_INPUT_RUNTIME *runtime = nu_input_state;
     return runtime->mouse.accumulated[0];
@@ -872,32 +816,26 @@ extern "C" f32 NuMouseSmoothAxis(i32 axis) {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x005190b0
 extern "C" f32 NuMouseReadXRel(void) {
     return NuMouseSmoothAxis(0);
 }
 
-// FUNCTION: LEGOINDY 0x005190c0
 extern "C" f32 NuMouseReadYRel(void) {
     return NuMouseSmoothAxis(1);
 }
 
-// FUNCTION: LEGOINDY 0x00519170
 extern "C" void PcInputSetThresholds(f32 threshold, i32 motion, f32 ramp) {
     nu_input_state->SetThresholds(threshold, motion, ramp);
 }
 
-// FUNCTION: LEGOINDY 0x005193f0
 extern "C" i32 PcInputHasBinding(i32 port, i32 kind, i32 value) {
     return nu_input_state->HasBinding(port, kind, value);
 }
 
-// FUNCTION: LEGOINDY 0x00519440
 extern "C" void PcInputCopyBindings(i32 port, i32 to_auxiliary, i32 bank) {
     nu_input_state->CopyBindings(port, to_auxiliary, bank);
 }
 
-// FUNCTION: LEGOINDY 0x00519480
 extern "C" i32 PcInputPlayerOnKeyboardMouse(i32 player) {
     i32 port = NuPadGetPort(player);
     if (port == 10 || port == 12) {
@@ -906,7 +844,6 @@ extern "C" i32 PcInputPlayerOnKeyboardMouse(i32 player) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005194a0
 extern "C" i32 PcInputPlayerOnKeyboardMouse2(i32 player) {
     i32 port = NuPadGetPort(player);
     if (port == 10 || port == 12) {
@@ -915,85 +852,68 @@ extern "C" i32 PcInputPlayerOnKeyboardMouse2(i32 player) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005194c0
 extern "C" i32 PcInputPlayerOnKeyboardPort(i32 player) {
     i32 port = NuPadGetPort(player);
     return port >= 10 && port <= 13;
 }
 
-// FUNCTION: LEGOINDY 0x005194e0
 extern "C" void PcInputSetStateInitializedCallback(void (*callback)(PC_INPUT_RUNTIME *)) {
     PcInputStateInitializedCallback = callback;
 }
 
-// FUNCTION: LEGOINDY 0x005196d0
 extern "C" i32 GamePadReadBackend(FRAME_PAD *pad, i32 ignored) {
     return NuPadRead(pad);
 }
 
-// FUNCTION: LEGOINDY 0x005196e0
 extern "C" void fun_006d6030(void) {
 }
 
-// FUNCTION: LEGOINDY 0x005196f0
 extern "C" i32 fun_006d6040(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00519700
 extern "C" i32 fun_006d6050(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00519710
 extern "C" PC_DI_MOUSE_STATE *PcMouseCurrentSample(void) {
     return &PcMouseSamples[PcMouseSampleIndex];
 }
 
-// FUNCTION: LEGOINDY 0x00519730
 extern "C" PC_DI_MOUSE_STATE *PcMousePreviousSample(void) {
     return &PcMouseSamples[PcMouseSampleIndex ^ 1];
 }
 
-// FUNCTION: LEGOINDY 0x00519750
 extern "C" i32 NuPad_Interface_GetMaxDevices(void) {
     return 14;
 }
 
-// FUNCTION: LEGOINDY 0x00519760
 extern "C" void NuPadOpenPS(FRAME_PAD *pad) {
     pad->flags |= 4;
 }
 
-// FUNCTION: LEGOINDY 0x00519770
 extern "C" void fun_006d60c0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00519780
 extern "C" void NuPadClosePS(FRAME_PAD *pad) {
     pad->flags &= ~4;
 }
 
-// FUNCTION: LEGOINDY 0x00519850
 void Unk_00519850(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00519930
 void Unk_00519930(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00519960
 void Unk_00519960(void) {
 }
 
-// GLOBAL: LEGOINDY 0x009cb38c
 extern i32 g_unk009cb38c;
 
 extern f32 FmvOverlayTimer;
 
 extern i32 nu_keyboard_no_key_state;
 
-// FUNCTION: LEGOINDY 0x00519970
 extern "C" i32 PcKeyboardKeyAutoRepeat(i32 key) {
     if (nu_keyboard_key_index == 0 || key != nu_keyboard_key_index) {
         return 0;
@@ -1014,18 +934,14 @@ extern "C" i32 PcKeyboardKeyAutoRepeat(i32 key) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x009cb352
 static i8 g_nuKeyboardPageIndex = 0;
 
-// GLOBAL: LEGOINDY 0x009caf48
 static u8 g_nuKeyboardPages[0x200] = {0};
 
-// FUNCTION: LEGOINDY 0x00519a20
 extern "C" i32 NuKeyboard(i32 key) {
     return (i8)g_nuKeyboardPages[g_nuKeyboardPageIndex * 0x100 + key];
 }
 
-// FUNCTION: LEGOINDY 0x00519a40
 i32 NuKeyboard_db(i32 key) {
     i32 page = g_nuKeyboardPageIndex;
     u8 current = g_nuKeyboardPages[(page << 8) + key];
@@ -1035,20 +951,16 @@ i32 NuKeyboard_db(i32 key) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00519a80
 i32 Unk_00519a80(void) {
     return g_unk009cb38c;
 }
 
-// GLOBAL: LEGOINDY 0x009cb35c
 extern i32 g_unk009cb35c;
 
-// FUNCTION: LEGOINDY 0x00519a90
 i32 Unk_00519a90(void) {
     return g_unk009cb35c;
 }
 
-// GLOBAL: LEGOINDY 0x009cb6c4
 static i32 PcKeyboardPressedKey = 0;
 
 struct RsKeyboardVt {
@@ -1074,13 +986,10 @@ struct Unk009cbc88Obj {
 
 extern Unk009cbc88Obj g_unk009cbc88;
 
-// GLOBAL: LEGOINDY 0x009cb6cc
 static i32 PcKeyboardHeldKey = 0;
 
-// GLOBAL: LEGOINDY 0x009cb6c8
 static i32 PcKeyboardPreviousKey = 0;
 
-// FUNCTION: LEGOINDY 0x00519aa0
 void PcKeyboardReadKey(i32 *key, i32 *pressed, i32 *shift, i32 *repeat) {
     i8 page = g_nuKeyboardPageIndex;
     i32 i;
@@ -1107,7 +1016,6 @@ void PcKeyboardReadKey(i32 *key, i32 *pressed, i32 *shift, i32 *repeat) {
     *repeat = PcKeyboardKeyAutoRepeat(PcKeyboardHeldKey) ? PcKeyboardHeldKey : 0;
 }
 
-// FUNCTION: LEGOINDY 0x00519b70
 // name is a pairing hint (saga-pc-guess): verify
 extern "C" i32 QueueKeyPress(i32 scan_code, i32 modifiers) {
     if ((u8)(PcKeyQueueTail + 1) != PcKeyQueueHead) {
@@ -1119,43 +1027,36 @@ extern "C" i32 QueueKeyPress(i32 scan_code, i32 modifiers) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00519bd0
 //  from saga-pc nu2api/PCInput.cpp
 extern "C" void PcKeyUp(i32 scan_code) {
     PcPressedScanCodes[scan_code] = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00519be0
 extern "C" void NuKeyboardEnableAllDevices(void) {
     nu_keyboard_device_flags = 7;
 }
 
-// FUNCTION: LEGOINDY 0x00519bf0
 extern "C" void NuKeyboardEnableKeyboardMouse(void) {
     nu_keyboard_device_flags = 3;
 }
 
-// FUNCTION: LEGOINDY 0x00519c00
 extern "C" void NuKeyboardDisableDevices(void) {
     nu_keyboard_device_flags = 0;
 }
 
 extern "C" {}
-extern "C" { // GLOBAL: LEGOINDY 0x009cb39a
+extern "C" {
     i8 TextInputLastDeviceIndex = 0;
 
-    // FUNCTION: LEGOINDY 0x00519ea0
     void PcInput_SetCtrlStringPlayer(i32 device) {
         TextInputLastDeviceIndex = (i8)device;
     }
 
-    // FUNCTION: LEGOINDY 0x00519eb0
     i32 PcInput_GetCtrlStringPlayer(void) {
         return TextInputLastDeviceIndex;
     }
 }
 
-// FUNCTION: LEGOINDY 0x00519c10
 extern "C" void PcKeyDown(i32 scan_code) {
     PcPressedScanCodes[scan_code] = 1;
     i32 modifiers = 0;
@@ -1180,13 +1081,11 @@ extern "C" void PcKeyDown(i32 scan_code) {
     QueueKeyPress(scan_code, modifiers);
 }
 
-// FUNCTION: LEGOINDY 0x00519ec0
 extern "C" f32 PcInputRampCurve(f32 period, f32 time) {
     time /= period;
     return 1.0f - 1.0f / NuPow(2.0f, time);
 }
 
-// FUNCTION: LEGOINDY 0x00519f00
 extern "C" void PcInputSeekInt(i32 *value, i32 target, f32 rate) {
     i32 current = *value;
     f32 step = (target - current) * rate;
@@ -1194,18 +1093,16 @@ extern "C" void PcInputSeekInt(i32 *value, i32 target, f32 rate) {
     *value = step;
 }
 
-// FUNCTION: LEGOINDY 0x00519f40
 extern "C" void PcInputSeekFloat(f32 *value, f32 target, f32 rate) {
     target -= *value;
     target *= rate;
     *value += target;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x009cb6a0
+extern "C" {
     f32 PcMouseInterpolation = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00519f70
 void PcMouseUpdateInterpolation(void) {
     f32 elapsed = NuTimeGetFrameTime();
     PcMouseInterpolation = 1.0f - 1.0f / NuPow(2.0f, (f32)(elapsed * 4.0));
@@ -1214,21 +1111,16 @@ void PcMouseUpdateInterpolation(void) {
 extern "C" {}
 extern "C" {}
 extern "C" {}
-extern "C" { // GLOBAL: LEGOINDY 0x009cb398
+extern "C" {
     volatile u8 PcKeyQueueHead = 0;
-    // GLOBAL: LEGOINDY 0x009cb399
     volatile u8 PcKeyQueueTail = 0;
-    // GLOBAL: LEGOINDY 0x009cb3a0
     volatile u8 PcKeyQueueScanCodes[256] = {0};
-    // GLOBAL: LEGOINDY 0x009cb4a0
     volatile u8 PcKeyQueueModifiers[256] = {0};
 }
 
-// FUNCTION: LEGOINDY 0x0051a220
 void Unk_0051a220(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0051a3c0
 extern "C" i32 NuKeyGet(u32 *modifiers) {
     i32 scan_code;
     if (PcKeyQueueTail != PcKeyQueueHead) {
@@ -1242,7 +1134,6 @@ extern "C" i32 NuKeyGet(u32 *modifiers) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x0051a420
 extern "C" void NuKeyFlush(void) {
     PcKeyQueueHead = PcKeyQueueTail;
 }
@@ -1252,7 +1143,6 @@ extern "C" {}
 extern "C" {}
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x0051a430
 void PC_INPUT_RUNTIME::WriteConfigText(const char *directory, PC_INPUT_CONFIG *config) {
     char name[64];
     char path[1024];
@@ -1271,17 +1161,14 @@ void PC_INPUT_RUNTIME::WriteConfigText(const char *directory, PC_INPUT_CONFIG *c
     }
 }
 
-// FUNCTION: LEGOINDY 0x0051a500
 void PC_INPUT_RUNTIME::ExportPortConfig(i32 port, PC_INPUT_CONFIG *config) {
     ExportConfig(port, config, 0, 0, 0);
 }
 
-// FUNCTION: LEGOINDY 0x0051a520
 PC_INPUT_CONFIG *PC_INPUT_RUNTIME::FindPortConfig(u8 mask, i32 port) {
     return FindConfig(mask, port, 0);
 }
 
-// FUNCTION: LEGOINDY 0x0051a540
 void PC_INPUT_RUNTIME::InstallConfigFor(u8 mask, i32 port, i32 key, i32 auxiliary, i32 auxiliary_port, i32 fallback) {
     PC_INPUT_CONFIG *config = FindConfig(mask, port, key);
     if (config == NULL) {
@@ -1296,7 +1183,6 @@ void PC_INPUT_RUNTIME::InstallConfigFor(u8 mask, i32 port, i32 key, i32 auxiliar
     InstallConfig(config, port, config->key, auxiliary, auxiliary_port);
 }
 
-// FUNCTION: LEGOINDY 0x0051a700
 i32 PC_INPUT_RUNTIME::SelectConfigurationKey(i32 key, i32 port) {
     return SelectConfiguration(port, key, key);
 }
@@ -1324,17 +1210,14 @@ class InputRemapClass {
 
 extern class InputRemapClass;
 
-// GLOBAL: LEGOINDY 0x009caef0
 // static in saga-pc too; also used by the PCSettingsManager code further down
 static InputRemapClass *g_inputRemap = 0;
 
-// FUNCTION: LEGOINDY 0x0051b1c0
 extern "C" char *PcInput_GetInputName(int pad, int ctrl, int a3, int a4) {
     g_inputRemap->MakeCtrlStringEx(pad, ctrl, g_pcInputName, a3, a4, 1, 1, "()");
     return g_pcInputName;
 }
 
-// FUNCTION: LEGOINDY 0x0051b230
 extern "C" i32 PcInput_GetCtrlInputString(int pad, int ctrl, char *out) {
     InputRemapClass *remap = g_inputRemap;
     if (pad < 0) {
@@ -1348,17 +1231,14 @@ extern "C" i32 PcInput_GetCtrlInputString(int pad, int ctrl, char *out) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0051b280
 extern "C" u8 PcInput_SafeGetMapping(i32 port, i32 key, i32 auxiliary_index) {
     return nu_input_state->SelectConfiguration(port, key, auxiliary_index);
 }
 
-// FUNCTION: LEGOINDY 0x0051b5f0
 i32 PC_INPUT_RUNTIME::HasConfig(i32 port, u8 mask) {
     return FindConfig(mask, port, 0) != NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0051b750
 void PC_INPUT_RUNTIME::SaveConfiguration() {
     char directory[1024];
     /* Retail passes only the folder; the two missing %s read the company and product arguments that
@@ -1367,7 +1247,6 @@ void PC_INPUT_RUNTIME::SaveConfiguration() {
     WriteConfiguration(primary, 64, directory);
 }
 
-// FUNCTION: LEGOINDY 0x0051bf20
 extern "C" void PcInputSavePlayerConfig(i32 player) {
     PC_INPUT_RUNTIME *state = nu_input_state;
     PC_INPUT_CONFIG config;
@@ -1379,7 +1258,6 @@ extern "C" void PcInputSavePlayerConfig(i32 player) {
 
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x0051c790
 extern "C" i32 NuPadReadOutputs(i32 port, u8 *lx, u8 *ly, u8 *rx, u8 *ry, u8 *l1, u8 *l2, u8 *r1, u8 *r2, u32 *buttons, u8 *unknown,
                                 i32 *flags) {
     if (nu_input_state != NULL) {

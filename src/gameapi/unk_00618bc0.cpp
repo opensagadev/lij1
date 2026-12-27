@@ -412,13 +412,10 @@ extern f32 FRAMETIME;
 
 void FUN_00584610(struct RtlUpdView *view, f32 v);
 
-// FUNCTION: LEGOINDY 0x00618bc0
 static f32 NuFabs(f32 f);
 
-// FUNCTION: LEGOINDY 0x00618be0
 static f32 NuFsign(f32 f);
 
-// FUNCTION: LEGOINDY 0x00618c10
 static i16 NuASin(f32 sin);
 
 extern "C" void rtlDynamicFree(i32 id);
@@ -430,7 +427,6 @@ void *rtlLoadSet(char *file, variptr_u *buffer, variptr_u buffer_end);
 i32 rtlDynamicAlloc(void);
 
 i32 rtlDynamicSetType(i32 id, i32 type);
-// GLOBAL: LEGOINDY 0x00ad17f8
 extern nuhspecial_s snake_hspecials[3];
 
 struct SnakeSegment_s {
@@ -459,7 +455,6 @@ struct SnakeObject_s {
     SnakeBody_s *snake_body; // 0x15f0
 };
 
-// GLOBAL: LEGOINDY 0x00ad1820
 extern SnakeBody_s snakebodies[4];
 static f32 SnakeBodyDefaultScale = 1.0f;
 
@@ -470,7 +465,6 @@ void FUN_006697e0(NUMTX *m, i32 *a);
 #pragma inline_depth()
 
 // from lb1 gameapi/lighting_unk.cpp
-// FUNCTION: LEGOINDY 0x00618d50
 static void Unk_00618d50(NUMTX *m, i32 x, i32 y) {
     i32 angles[3];
     angles[0] = x;
@@ -482,7 +476,6 @@ void Unk_InlineUser_00618d50(NUMTX *m, i32 *a) {
     Unk_00618d50(m, a[0], a[1]);
 }
 
-// FUNCTION: LEGOINDY 0x00618d90
 void InitSnakes(WORLDINFO_s *world) {
     memset(snakebodies, 0, sizeof(snakebodies));
     NuSpecialFind(world->scn140, &snake_hspecials[0], "Snake_bit_1", 1);

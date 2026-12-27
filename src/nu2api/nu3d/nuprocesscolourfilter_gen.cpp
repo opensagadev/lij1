@@ -40,9 +40,7 @@ void FUN_006cb410(i32 mode);
 void FUN_006befb0();
 extern void *g_nutex_029ddcc8;
 extern void *g_nutex_029ddccc;
-// GLOBAL: LEGOINDY 0x009cc3bc
 extern UnkGraphicsRenderTexture *g_unk009cc3bc;
-// GLOBAL: LEGOINDY 0x029ddd10
 extern i32 g_unk029ddd10;
 extern i32 g_unk00b09748[][2];
 
@@ -109,7 +107,6 @@ struct NuProcessColourFilterGen : NuPostFilterGen {
     bool b14;                          // 0x14
 };
 
-// FUNCTION: LEGOINDY 0x006d9670
 NuProcessColourFilterGen::NuProcessColourFilterGen() {
     b14 = false;
     texture = 0;
@@ -119,7 +116,6 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 f32 NuFloorF(f32 f);
 
-// FUNCTION: LEGOINDY 0x006d96b0
 u8 *__stdcall NuProcessColourBuildGradient(i32 width, i32 height) {
     u8 *buf = (u8 *)NuMemAllocFn(width * height * 4, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuprocesscolourfilter_gen.cpp", 0x23);
     u8 *p = buf;
@@ -141,23 +137,18 @@ u8 *__stdcall NuProcessColourBuildGradient(i32 width, i32 height) {
     return buf;
 }
 
-// FUNCTION: LEGOINDY 0x006d9690
 void NuProcessColourFilterGen::initResources() {
 }
 
-// FUNCTION: LEGOINDY 0x006d96a0
 void NuProcessColourFilterGen::destroyResources() {
 }
 
-// FUNCTION: LEGOINDY 0x006d9810
 void NuProcessColourFilterGen::initTextureResources(i32 width, i32 height) {
 }
 
-// FUNCTION: LEGOINDY 0x006d9820
 void NuProcessColourFilterGen::destroyTextureResources() {
 }
 
-// FUNCTION: LEGOINDY 0x006d9830
 void NuProcessColourFilterGen::render() {
     UnkGraphicsRenderTexture *scene = g_unk009cc3bc;
     i32 mode = g_unk029ddd10;

@@ -54,7 +54,6 @@ struct LedgeObj_s {
     u8 contact_count; // 0x15c0
 };
 
-// GLOBAL: LEGOINDY 0x009f24b4
 extern nuvec_s ShadNorm;
 
 struct Unklb1x_5e2_5e0Pad {
@@ -136,7 +135,6 @@ void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-// GLOBAL: LEGOINDY 0x00ac9444
 extern f32 g_unk00ac9444;
 
 struct RotSeekView {
@@ -178,7 +176,6 @@ struct Unk5e2de0B {
     f32 pos[20][16];
 };
 
-// GLOBAL: LEGOINDY 0x00935634
 extern u32 g_unk00935634;
 
 i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
@@ -227,17 +224,14 @@ struct Unklb1x_5e3_0f0World {
     i32 tblcount;      // 0x53a8
 };
 
-// FUNCTION: LEGOINDY 0x005c6510
 void Unk_AdjustVec_005c6510(char *obj, nuvec_s *vec) {
     NuVecScale(vec, (nuvec_s *)(obj + 0x94c), g_unk00ac9444);
     NuVecAdd(vec, vec, (nuvec_s *)(obj + 0x958));
     NuVecSub(vec, vec, (nuvec_s *)(obj + 0x5c));
 }
 
-// GLOBAL: LEGOINDY 0x00ac9440
 extern f32 g_unk00ac9440;
 
-// FUNCTION: LEGOINDY 0x005c6550
 void Unk_AdjustVec_005c6550(char *obj, nuvec_s *vec) {
     NuVecScale(vec, (nuvec_s *)(obj + 0x94c), g_unk00ac9440);
     NuVecAdd(vec, vec, (nuvec_s *)(obj + 0x958));
@@ -451,7 +445,6 @@ struct Unklb1x_5e4_500Obj {
 };
 
 // from saga-pc legoapi/climbing.cpp
-// FUNCTION: LEGOINDY 0x005c7350
 void *CreateClimbObjectSys(VARIPTR *buffer, VARIPTR *end, i32 count) {
     CLIMB_SYSTEM *system = NULL;
     if (count != 0) {
@@ -487,14 +480,10 @@ struct ClimbType_s {
     u8 pad4[0x1c - 4];
 };
 
-// GLOBAL: LEGOINDY 0x0093564c
 extern ClimbType_s ClimbTypes[32];
-// GLOBAL: LEGOINDY 0x0093482c
 extern i32 g_unk0093482c;
-// GLOBAL: LEGOINDY 0x009f24b4
 extern nuvec_s ShadNorm;
 
-// FUNCTION: LEGOINDY 0x005c73a0
 void ClimbObject_FindNormal(char *p) {
     u8 *info = *(u8 **)(p + 0x14);
     char *tab = *(char **)(*(char **)(p + 0x18) + 0x7c);
@@ -561,7 +550,6 @@ struct Unklb1x_5e4_b30World {
 };
 
 // from saga-pc legoapi/climbing.cpp
-// FUNCTION: LEGOINDY 0x005c7720
 CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX *connection) {
     i32 index;
     CLIMB_SLOT *object;
@@ -589,7 +577,6 @@ CLIMB_SLOT *FindClimbObject(CLIMB_SYSTEM *system, AIPATHCNX *connection) {
 
 extern i32 (*ClimbCheckFn)(void *obj);
 
-// FUNCTION: LEGOINDY 0x005c63b0
 i32 ClimbType_Allowed(void *obj, u32 type) {
     if (type <= 0x1f && (ClimbTypes[type].flags & 0x10000)) {
         if (type == 5) {

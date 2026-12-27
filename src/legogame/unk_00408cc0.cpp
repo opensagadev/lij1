@@ -26,7 +26,6 @@ struct AITriggerSetSys00408cc0 { // size 0x4b04
     u8 pad4b00[4];
 };
 
-// FUNCTION: LEGOINDY 0x00408cc0
 void FUN_00408cc0(char *p) {
     AITriggerSetSys00408cc0 *system = (AITriggerSetSys00408cc0 *)p;
     i32 index;
@@ -300,7 +299,6 @@ struct World0040a6b0 {
 };
 
 // from lb1 legogame/unk_00408cc0.cpp
-// FUNCTION: LEGOINDY 0x00408d30
 static AITriggerSetView00408cc0 *FUN_00408d30(AITriggerSetSys00408cc0 *system, i32 index, i32 owner) {
     if (system != 0 && (u32)index <= 31) {
         AITriggerSetView00408cc0 *set = &system->sets[index];
@@ -317,7 +315,6 @@ i32 Unk_InlineUser_00408d30(AITriggerSetSys00408cc0 *system, i32 *index, i32 *ow
     return FUN_00408d30(system, index[0], owner[0])->owner + FUN_00408d30(system, index[1], owner[1])->owner;
 }
 
-// FUNCTION: LEGOINDY 0x0040a2c0
 void *FUN_0040a2c0(void *a, void *b) {
     void *p = AISysBufferAlloc((VARIPTR *)a, (VARIPTR *)b, 0x4b04);
     FUN_lb1x004016d1(p);

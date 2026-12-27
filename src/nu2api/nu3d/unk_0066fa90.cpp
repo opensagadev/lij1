@@ -27,11 +27,8 @@ struct NuPadUnk006ae2e0 {
 };
 
 extern "C" void ShaderLexicalClassesInit(void) throw(...);
-// GLOBAL: LEGOINDY 0x0083a150
 extern const char g_str0083a150[];
-// GLOBAL: LEGOINDY 0x0083a0c8
 extern const char g_str0083a0c8[];
-// GLOBAL: LEGOINDY 0x0083a148
 extern const char g_str0083a148[];
 
 struct PreInterpretorEntry {
@@ -74,7 +71,6 @@ class PreInterpretor {
     i32 fa8c;
 };
 
-// FUNCTION: LEGOINDY 0x0066fa90
 PreInterpretor::PreInterpretor(VirtualStackAllocator &alloc, i32 lang)
     : pool_a((int *)&alloc, 0x4000), pool_b((int *)&alloc, 0x4800), buf(alloc, 0x100) {
     fa8c = 0;
@@ -108,7 +104,6 @@ PreInterpretor::PreInterpretor(VirtualStackAllocator &alloc, i32 lang)
     }
 }
 
-// FUNCTION: LEGOINDY 0x0066fc40
 bool ShaderCompilerDictionary::EvaluateCondition(ShaderConditionNode *node, i32 *result) {
     for (;;) {
         if (strcmp(node->token, "defined") == 0) {
@@ -219,7 +214,6 @@ struct Unk670c80Out {
 };
 
 const char *ShaderRegisterComponents(i32 first, i32 count);
-// GLOBAL: LEGOINDY 0x00839f90
 extern i32 g_unk00839f90[];
 
 struct Unk670c80Var {
@@ -338,11 +332,8 @@ struct Unk670ef0Node {
     };
 };
 
-// GLOBAL: LEGOINDY 0x0083a188
 extern const char g_strlb1x0086fbc8[];
-// GLOBAL: LEGOINDY 0x0096c0b0
 extern const char *g_unk0096c0b0[];
-// GLOBAL: LEGOINDY 0x0082c43c
 extern const char g_strlb1x0085cd2c[];
 
 struct Named698350 {
@@ -393,14 +384,12 @@ static __forceinline void AddSymbol670050(Table698350 *t, const char *name, cons
     t->count++;
 }
 
-// FUNCTION: LEGOINDY 0x00670050
 void Unk670c80Interp::addSymbol(const char *name, const char *value, bool constant) {
     AddSymbol670050((Table698350 *)this, name, value, constant);
 }
 
 #include <stdio.h>
 
-// FUNCTION: LEGOINDY 0x00670170
 void Unk670c80Interp::printUniforms(Unk670c80Out *out) {
     for (i32 i = 0; i < count; i++) {
         Unk670c80Var *v = vars[i];
@@ -469,7 +458,6 @@ void Unk670c80Interp::printUniforms(Unk670c80Out *out) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00670490
 void Unk670c80Interp::printAttributes(Unk670c80Out *out) {
     out->FUN_00671460("struct VertexInput { \r\n");
     for (i32 i = 0; i < count; i++) {
@@ -500,7 +488,6 @@ void Unk670c80Interp::printAttributes(Unk670c80Out *out) {
     out->FUN_00671460("};\r\n");
 }
 
-// FUNCTION: LEGOINDY 0x006705f0
 void Unk670c80Interp::printVaryings(Unk670c80Out *out) {
     i32 i;
     i32 colors;
@@ -663,7 +650,6 @@ void Unk670c80Interp::printVaryings(Unk670c80Out *out) {
     out->FUN_00671460("};\r\n");
 }
 
-// FUNCTION: LEGOINDY 0x00670c80
 void Unk670c80Interp::Emit(Unk670c80Out *out) {
     for (i32 i = 0; i < count; i++) {
         Unk670c80Var *v = vars[i];
@@ -681,7 +667,6 @@ void Unk670c80Interp::Emit(Unk670c80Out *out) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00670d60
 void Unk670c80Interp::EmitDefines(Unk670c80Out *out) {
     char buf[0x40];
     for (i32 i = 0; i < count; i++) {
@@ -717,7 +702,6 @@ struct ShaderCompilerDictionaryValue : ShaderCompilerDictionary {
     i32 EvaluateValue(ShaderConditionNode *node);
 };
 
-// FUNCTION: LEGOINDY 0x00670ed0
 i32 ShaderCompilerDictionaryValue::EvaluateValue(ShaderConditionNode *node) {
     i32 value;
     return EvaluateCondition(node, &value) ? value : 0;
@@ -725,7 +709,6 @@ i32 ShaderCompilerDictionaryValue::EvaluateValue(ShaderConditionNode *node) {
 
 #include <new>
 
-// FUNCTION: LEGOINDY 0x00670ef0
 void Unk670c80Interp::Expand(Unk670ef0Node *node, Unk670c80Out *out) {
     Unk670c80Out *saved_output = active_output;
     active_output = out;
@@ -827,7 +810,6 @@ void Unk670c80Interp::Expand(Unk670ef0Node *node, Unk670c80Out *out) {
 }
 
 // from lb1 nu2api/nu3d/unk_0066fa90.cpp
-// FUNCTION: LEGOINDY 0x00671200
 __declspec(noinline) ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(VirtualStackAllocator &memory, i32 size) {
     i32 s = size;
     i32 align = (s < 0x10) ? s : 0x10;
@@ -839,7 +821,6 @@ __declspec(noinline) ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocato
     owns_memory = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671240
 ShaderCompilerBufferAllocator::~ShaderCompilerBufferAllocator() {
     if (data != NULL && owns_memory) {
         ::operator delete(data);
@@ -847,7 +828,6 @@ ShaderCompilerBufferAllocator::~ShaderCompilerBufferAllocator() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006711d0
 ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(i32 size, bool owns) {
     data = (char *)::operator new(size);
     capacity = size;
@@ -855,7 +835,6 @@ ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(i32 size, bool owns
     length = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671260
 char *ShaderCompilerBufferAllocator::CopyTerminated() {
     char *copy = (char *)::operator new(length + 1);
     memcpy(copy, data, length);
@@ -863,7 +842,6 @@ char *ShaderCompilerBufferAllocator::CopyTerminated() {
     return copy;
 }
 
-// FUNCTION: LEGOINDY 0x00671290
 void ShaderCompilerBufferAllocator::Resize(i32 size) {
     char *memory = (char *)::operator new(size);
     i32 copied = length < size ? length : size;
@@ -876,7 +854,6 @@ void ShaderCompilerBufferAllocator::Resize(i32 size) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006712e0
 void ShaderCompilerBufferAllocator::AppendBytes(const char *source, i32 count) {
     if (length + count > capacity) {
         Resize((3 * (length + count)) / 2);
@@ -885,7 +862,6 @@ void ShaderCompilerBufferAllocator::AppendBytes(const char *source, i32 count) {
     length += count;
 }
 
-// FUNCTION: LEGOINDY 0x00671360
 i32 ShaderCompilerBufferAllocator::Find(const char *text, i32 start) {
     const char *match = text;
     char *cursor = data + start;
@@ -904,7 +880,6 @@ i32 ShaderCompilerBufferAllocator::Find(const char *text, i32 start) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006713b0
 bool ShaderCompilerBufferAllocator::MatchesAt(i32 start, const char *text) {
     char *cursor = data + start;
     for (; start < length && *text != 0; ++start, ++cursor, ++text) {
@@ -915,7 +890,6 @@ bool ShaderCompilerBufferAllocator::MatchesAt(i32 start, const char *text) {
     return true;
 }
 
-// FUNCTION: LEGOINDY 0x006713f0
 void ShaderCompilerBufferAllocator::OverwriteText(i32 start, const char *text) {
     char *cursor = data + start;
     for (; start < length && *text != 0; ++start, ++cursor, ++text) {
@@ -923,7 +897,6 @@ void ShaderCompilerBufferAllocator::OverwriteText(i32 start, const char *text) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00671420
 void ShaderCompilerBufferAllocator::WriteBytes(i32 offset, const void *source, i32 count) {
     memcpy(data + offset, source, count);
 }

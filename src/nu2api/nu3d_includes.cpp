@@ -834,7 +834,6 @@ extern "C" {}
 extern "C" {}
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x00711960
 extern "C" void PCSpecialShadowLightRenderScene(PC_SPECIAL_SHADOW_LIGHT *light, NUGSCN *scene) {
     light->RenderSceneShadow(scene);
 }

@@ -6,14 +6,10 @@
 #include <windows.h>
 #include "nu2api/nuwin32/pcapi.h"
 #include <shellapi.h>
-// GLOBAL: LEGOINDY 0x009cc73c
 extern i32 g_nuWin32Unk009cc73c; // launched from Media Center
-// GLOBAL: LEGOINDY 0x02a1a000
 extern HWND g_nuPCWindow;
-// GLOBAL: LEGOINDY 0x00ad4ea4
 extern HWND g_hwnd_ad4ea4;
 
-// FUNCTION: LEGOINDY 0x0051f580
 int NuPCCreateWindowFromHWnd(HWND hwnd, int show) {
     HANDLE mutex = CreateMutexA(NULL, TRUE, "TTales-{BB049982-BDFA-42a0-8584-3917255CBA0E} ");
     bool already_running = GetLastError() == ERROR_ALREADY_EXISTS;
@@ -38,7 +34,6 @@ int NuPCCreateWindowFromHWnd(HWND hwnd, int show) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0051f610
 void RelaunchMediaCenterIfNecessary() {
     char path[MAX_PATH];
     if (GetSystemMetrics(SM_MEDIACENTER) && g_nuWin32Unk009cc73c &&
@@ -48,19 +43,15 @@ void RelaunchMediaCenterIfNecessary() {
     }
 }
 
-// GLOBAL: LEGOINDY 0x009cc4f8
 static i32 NuWindowsConfigValues[19] = {0};
-// GLOBAL: LEGOINDY 0x009cc4f8
 extern u8 g_unk009cc4f8[];
 
-// FUNCTION: LEGOINDY 0x0051f690
 u8 *Unk_0051f690(void) {
     return g_unk009cc4f8;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin.c
-// FUNCTION: LEGOINDY 0x0051f6a0
 void NuWindowsSetConfigValue(i32 index, i32 value) {
     NuWindowsConfigValues[index] = value;
 }
@@ -68,15 +59,12 @@ void NuWindowsSetConfigValue(i32 index, i32 value) {
 extern void NudxFw_D3DBeginCriticalSection(void);
 
 extern void NudxFw_D3DEndCriticalSection(void);
-// GLOBAL: LEGOINDY 0x009cc574
 extern MSG g_unk009cc574;
 
-// FUNCTION: LEGOINDY 0x0051f6b0
 i32 NuWindowsGetConfigValue(i32 index) {
     return NuWindowsConfigValues[index];
 }
 
-// FUNCTION: LEGOINDY 0x0051f6c0
 i32 NuProcessSystemEvents(void) {
     NudxFw_D3DBeginCriticalSection();
     while (PeekMessageA(&g_unk009cc574, NULL, 0, 0, PM_REMOVE)) {

@@ -85,7 +85,6 @@ typedef u16 NUWCHAR16;
 
 i32 NuFParGetWord(NUFPAR *parser);
 
-// FUNCTION: LEGOINDY 0x006b1880
 f32 NuFParGetFloat(NUFPAR *parser) {
     char buf[64];
 
@@ -110,11 +109,9 @@ f32 NuFParGetFloat(NUFPAR *parser) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ae5290
 // Annotated (static) in nucore/nupad_gen.cpp, the real TU of this file.
 extern i32 old_line_pos;
 
-// FUNCTION: LEGOINDY 0x006b1920
 void NuFParGetOptionalFloat(NUFPAR *parser, f32 *value) {
     char buf[64];
 
@@ -139,7 +136,6 @@ void NuFParGetOptionalFloat(NUFPAR *parser, f32 *value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b19e0
 void NuFParGetOptionalFloat2(NUFPAR *parser, f32 *value) {
     NuFParGetWord(parser);
     if (value != 0 && parser->word_buf[0] >= '0' && parser->word_buf[0] <= '9') {
@@ -149,7 +145,6 @@ void NuFParGetOptionalFloat2(NUFPAR *parser, f32 *value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b1a30
 void NuFParGetOptionalInt(NUFPAR *parser, i32 *value) {
     char buf[64];
 
@@ -193,7 +188,6 @@ static i32 NuMemBlkSize(i32 element_size, i32 count, i32 alignment_mask) {
 }
 
 // from lb1 nu2api/nucore/numemblk_gen.cpp
-// FUNCTION: LEGOINDY 0x006b1ae0
 NUMEMBLK *NuMemBlkCreateVari(i32 element_size, i32 count, u32 alignment_mask, VARIPTR *buffer) {
     NUMEMBLK *pool;
 
@@ -230,7 +224,6 @@ static void ImplodeHufDecodeStart(void) {
 extern int bytes_to_copy;
 
 // from lb1 nu2api/nucore/implode_unk.cpp
-// FUNCTION: LEGOINDY 0x006b2be0
 static void decode_start(void) {
     ImplodeHufDecodeStart();
     bytes_to_copy = 0;
@@ -240,7 +233,6 @@ void Unk_InlineUser_006b2be0(void) {
     decode_start();
 }
 
-// FUNCTION: LEGOINDY 0x006b2fc0
 NuPadUnk006ae2e0::NuPadUnk006ae2e0(int start, int length) {
     i4 = start;
     ic = start;
@@ -249,7 +241,6 @@ NuPadUnk006ae2e0::NuPadUnk006ae2e0(int start, int length) {
 }
 
 // pool[1] is the caller's allocation cursor (pool[0] unknown).
-// FUNCTION: LEGOINDY 0x006b2f60
 void NuPadUnk006ae2e0::SetPool(int *pool, int size) {
     int align = size < 0x10 ? size : 0x10;
     int start = (pool[1] + align - 1) & ~(align - 1);
@@ -257,7 +248,6 @@ void NuPadUnk006ae2e0::SetPool(int *pool, int size) {
     setExternalMemoryPool((void *)start, size);
 }
 
-// FUNCTION: LEGOINDY 0x006b2fe0
 NuPadUnk006ae2e0::NuPadUnk006ae2e0(int *pool, int size) {
     b0 = 0;
     i4 = 0;
@@ -380,12 +370,9 @@ typedef struct nustringbank_s {
     int max_strings;
 } NUSTRINGBANK;
 
-// GLOBAL: LEGOINDY 0x00b03848
 extern NUSTRINGBANK StringBank[3];
-// GLOBAL: LEGOINDY 0x009707ec
 extern NUWCHAR *NuBlankString;
 
-// FUNCTION: LEGOINDY 0x006b34f0
 int NuStringTableGetIdByName(char *name) {
     int j;
     int i;
@@ -403,7 +390,6 @@ int NuStringTableGetIdByName(char *name) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006b3560
 NUWCHAR *NuStringTableGetByName(char *name) {
     int j;
     int i;
@@ -421,7 +407,6 @@ NUWCHAR *NuStringTableGetByName(char *name) {
     return NuBlankString;
 }
 
-// FUNCTION: LEGOINDY 0x006b3960
 i32 Unk_006b3960(void) {
     return 0;
 }
@@ -445,7 +430,6 @@ int NuAsciiToUnicode(unsigned short *dst, const char *src);
 
 int NuStrLenW(const unsigned short *s);
 
-// FUNCTION: LEGOINDY 0x006b33e0
 int NuSPrintfW(NUWCHAR *dest, NUWCHAR *format, ...) {
     int length = 0;
     va_list args;
@@ -535,9 +519,7 @@ struct NuFileUnklb1x_0b0_0878 {
 };
 
 extern FILEINFO file_info[0x21];
-// GLOBAL: LEGOINDY 0x00afaff0
 NuFileUnkafaff0 g_nuFileUnkafaff0[20];
-// GLOBAL: LEGOINDY 0x00ae4ed0
 NuFileUnkae4ed0 g_nuFileUnkae4ed0[20];
 
 int Unklb1x006d3060(int file);
@@ -565,7 +547,6 @@ inline __int64 NuFileOpenSize(int id) {
     return file_info[id - 1].file_len;
 }
 
-// FUNCTION: LEGOINDY 0x006b0310
 __int64 NuMemFilePos(int id) {
     if (id >= 0x800) {
         NuFileUnkae4ed0 *e = &g_nuFileUnkae4ed0[id - 0x800];
@@ -575,7 +556,6 @@ __int64 NuMemFilePos(int id) {
     return g_nuFileUnkafaff0[id].i8 - g_nuFileUnkafaff0[id].start;
 }
 
-// FUNCTION: LEGOINDY 0x006b02c0
 void NuFileUnk006b02c0(int id) {
     if (id >= 0x800) {
         NuFileUnkae4ed0 *e = &g_nuFileUnkae4ed0[id - 0x800];
@@ -608,16 +588,12 @@ struct NUFILEDEVICE {
     int (*interrogate_fn)(NUFILEDEVICE *device); // 0x230
 };
 
-// GLOBAL: LEGOINDY 0x00970768
 extern NUFILEDEVICE *g_unk00970768;
-// GLOBAL: LEGOINDY 0x00af7450
 extern NUFILEDEVICE devices[];
-// GLOBAL: LEGOINDY 0x00af40d8
 extern int numdevices;
 
 int NuStrNICmp(const char *a, const char *b, int n);
 
-// FUNCTION: LEGOINDY 0x006b37d0
 NUFILEDEVICE *NuFileGetDeviceFromPath(char *path) {
     NUFILEDEVICE *device;
     int i;
@@ -640,12 +616,10 @@ NUFILEDEVICE *NuFileGetDeviceFromPath(char *path) {
     return device;
 }
 
-// GLOBAL: LEGOINDY 0x00970760
 extern char *iop_image_name;
 
 void NuFileUpCase(NUFILEDEVICE *device, char *filepath);
 
-// FUNCTION: LEGOINDY 0x006b00b0
 void NuFileSetCurrentSysDirectory(char *path) {
     char *source;
     char *dest;
@@ -668,14 +642,12 @@ void NuFileSetCurrentSysDirectory(char *path) {
     NuFileUpCase(g_unk00970768, g_unk00970768->sys_dir);
 }
 
-// FUNCTION: LEGOINDY 0x006b0170
 void NuFileGetCurrentDllPath(char *dest) {
     NuStrCpy(dest, g_unk00970768->root);
     NuStrCat(dest, g_unk00970768->dll_dir);
     NuFileUpCase(g_unk00970768, dest + NuStrLen_nupad(g_unk00970768->root));
 }
 
-// FUNCTION: LEGOINDY 0x006b0200
 void NuFileSetCurrentDllDirectory(char *path) {
     char *separator = "\\";
     if (*path != '\0') {
@@ -686,7 +658,6 @@ void NuFileSetCurrentDllDirectory(char *path) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b0760
 int NuFileAppendPath(char *dest, char *path, char *name) {
     NuStrCpy(dest, path);
     int length = strlen(dest);
@@ -699,7 +670,6 @@ int NuFileAppendPath(char *dest, char *path, char *name) {
     return NuStrLen_nupad(dest);
 }
 
-// FUNCTION: LEGOINDY 0x006b0800
 int NuFileExtractFilename(char *dest, char *path) {
     char *start = strrchr(path, '\\');
     char *slash = strrchr(path, '/');
@@ -715,7 +685,6 @@ int NuFileExtractFilename(char *dest, char *path) {
     return NuStrLen_nupad(dest);
 }
 
-// FUNCTION: LEGOINDY 0x006b0870
 int NuFileExtractExt(char *dest, char *path) {
     char *start = strrchr(path, '.');
     if (start != NULL) {
@@ -729,7 +698,6 @@ int NuFileExtractExt(char *dest, char *path) {
 
 __int64 NuFilePos(int file);
 
-// FUNCTION: LEGOINDY 0x006b0480
 int NuFileEOF(int file) {
     __int64 position = NuFilePos(file);
     __int64 size = NuFileOpenSize(file);
@@ -738,7 +706,6 @@ int NuFileEOF(int file) {
 
 static int NuFileWrite(int file, void *data, int size);
 
-// FUNCTION: LEGOINDY 0x006b0c60
 int NuFileAlign(int file, int mask) {
     char pad = (char)0xfe;
     int count = 0;
@@ -752,7 +719,6 @@ int NuFileAlign(int file, int mask) {
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x006afe70
 void FixFilenamePath(char *path) {
     char *p;
     char *q;
@@ -780,7 +746,6 @@ void FixFilenamePath(char *path) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006aff40
 NUFILEDEVICE *AddDevice(NUFILEDEVICE *device) {
     devices[numdevices] = *device;
     NuStrCpy(devices[numdevices].app_dir, g_unk00970768->app_dir);
@@ -790,12 +755,10 @@ NUFILEDEVICE *AddDevice(NUFILEDEVICE *device) {
     return &devices[numdevices - 1];
 }
 
-// FUNCTION: LEGOINDY 0x006b0010
 extern "C" void NuFileGetAppDirectory(char *dest) {
     NuStrCpy(dest, g_unk00970768->app_dir);
 }
 
-// FUNCTION: LEGOINDY 0x006b0040
 extern "C" void NuFileSetAppDirectory(char *path) {
     int length;
     char separator[2] = "\\";
@@ -912,7 +875,6 @@ int NuIsAlNum_nupad(char c) {
 #define NU_IS_LOWER(c) ((unsigned char)((c) - 'a') <= 'z' - 'a' || (unsigned char)(c) >= 0xe0)
 #define NU_IS_UPPER(c) ((unsigned char)((c) - 'A') <= 'Z' - 'A' || (unsigned char)((c) + 0x40) <= 0x1f)
 
-// FUNCTION: LEGOINDY 0x006b3010
 int NuStrICmpWC(char *pattern, char *text, char *wildcard) {
     int index;
     char a, b;
@@ -979,7 +941,6 @@ int NuStrICmpWC(char *pattern, char *text, char *wildcard) {
 }
 
 // from saga-pc src/nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006b3140
 char *NuStrIStr(char *text, char *substring) {
     char *start;
     char *candidate;
@@ -1021,18 +982,15 @@ char *NuStrIStr(char *text, char *substring) {
     return NULL;
 }
 
-// GLOBAL: LEGOINDY 0x00b03844
 int g_nuStrUnkb03844;
 
 // Debug counter of exact string matches (name unknown, no callers).
-// FUNCTION: LEGOINDY 0x006b31c0
 void NuStrUnk006b31c0(const char *a, const char *b) {
     if (NuStrCmp(a, b) == 0) {
         g_nuStrUnkb03844++;
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b31e0
 int NuStrICmp(const char *a, const char *b) {
     if (!a) {
         return -1;
@@ -1063,7 +1021,6 @@ int NuStrICmp(const char *a, const char *b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b3250
 int NuStrNICmp(const char *a, const char *b, int n) {
     if (!a) {
         return -1;
@@ -1102,7 +1059,6 @@ int NuStrNICmp(const char *a, const char *b, int n) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b32f0
 void NuStrUpr(char *dst, const char *src) {
     char c;
     while ((c = *src) != 0) {
@@ -1115,7 +1071,6 @@ void NuStrUpr(char *dst, const char *src) {
     *dst = *src;
 }
 
-// FUNCTION: LEGOINDY 0x006b3380
 int NuHexStringToI(char *string) {
     int value = 0;
     for (; *string != 0; string++) {
@@ -1136,7 +1091,6 @@ int NuHexStringToI(char *string) {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x006b3470
 int NuStringTok(char *str, ...) {
     char *token;
     int value;
@@ -1155,7 +1109,6 @@ int NuStringTok(char *str, ...) {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x006b34b0
 void NuStrToLower(char *str) {
     char *cursor = str;
     while (*cursor != 0) {
@@ -1164,7 +1117,6 @@ void NuStrToLower(char *str) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b3330
 void NuStrLwr(char *dst, const char *src) {
     char c;
     while ((c = *src) != 0) {
@@ -1185,16 +1137,12 @@ typedef struct fileextinfo_s {
     char len;
 } FILEEXTINFO;
 
-// GLOBAL: LEGOINDY 0x00aedad0
 static FILEEXTINFO extensions[0x60];
-// GLOBAL: LEGOINDY 0x00ad8580
 static int num_extensions;
-// GLOBAL: LEGOINDY 0x00970750
 extern int g_unk00970750;
 
 int IsUnk00920825Set(void);
 
-// FUNCTION: LEGOINDY 0x006b0e20
 static int MatchExtension(char *extension, char *path_end, int path_len) {
     while (*extension != '\0') {
         --path_end;
@@ -1214,7 +1162,6 @@ static int MatchExtension(char *extension, char *path_end, int path_len) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006b0e80
 static void AddExtension(char *extension, int type, int platform) {
     FILEEXTINFO *next = &extensions[num_extensions];
     int len = NuStrLen_nupad(extension);
@@ -1231,7 +1178,6 @@ static void AddExtension(char *extension, int type, int platform) {
     num_extensions++;
 }
 
-// FUNCTION: LEGOINDY 0x006b0ed0
 extern "C" void NuFileExtInitEx(int flags) {
     memset(extensions, 0, sizeof(extensions));
     num_extensions = 0;
@@ -1327,12 +1273,10 @@ extern "C" void NuFileExtInitEx(int flags) {
     AddExtension(".ran", 0, -1);
 }
 
-// FUNCTION: LEGOINDY 0x006b1340
 extern "C" void NuFileExtInit(void) {
     NuFileExtInitEx(IsUnk00920825Set() == 0);
 }
 
-// FUNCTION: LEGOINDY 0x006b1360
 static FILEEXTINFO *NuFileExtGetInfo(char *path, int path_len) {
     if (path_len == 0) {
         path_len = NuStrLen_nupad(path);
@@ -1348,7 +1292,6 @@ static FILEEXTINFO *NuFileExtGetInfo(char *path, int path_len) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b13c0
 extern "C" int NuFileExtGetType(char *path, int path_len) {
     FILEEXTINFO *info = NuFileExtGetInfo(path, path_len);
     if (info != 0) {
@@ -1357,7 +1300,6 @@ extern "C" int NuFileExtGetType(char *path, int path_len) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006b13e0
 extern "C" int NuFileExtConvert(char *dest, char *path) {
     int path_len = NuStrCpy(dest, path);
     FILEEXTINFO *source = NuFileExtGetInfo(path, path_len);
@@ -1383,7 +1325,6 @@ extern "C" int NuFileExtConvert(char *dest, char *path) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b1490
 extern "C" int NuFileExtRemove(char *dest, char *path) {
     int length = NuStrCpy(dest, path);
     FILEEXTINFO *info = NuFileExtGetInfo(path, length);
@@ -1398,7 +1339,6 @@ __int64 NuMemFileSeek(int file, __int64 offset, int whence);
 
 __int64 NuDatFileSeek(int file, __int64 offset, int whence);
 
-// FUNCTION: LEGOINDY 0x006b0360
 __int64 NuMemFileSeek(int file, __int64 offset, int whence) {
     if (file >= 0x800) {
         return NuDatFileSeek(file, offset, whence);
@@ -1458,21 +1398,13 @@ struct NUDATOPENFILEINFO {
 };
 
 void NuPSFileInitDevices(int device_id, int reboot_iop, int eject);
-// GLOBAL: LEGOINDY 0x00ad8590
 int file_criticalsection;
-// GLOBAL: LEGOINDY 0x00b017a0
 static volatile NuFileUnkae4ed0 *unpack_file_info;
-// GLOBAL: LEGOINDY 0x00afb180
 static volatile NUDATOPENFILEINFO *unpack_file_odi;
-// GLOBAL: LEGOINDY 0x00ad8588
 static volatile __int64 unpack_file_pos;
-// GLOBAL: LEGOINDY 0x00aee0d0
 static int decode_buffer_left;
-// GLOBAL: LEGOINDY 0x00ad8598
 static char read_buffer[0xc000];
-// GLOBAL: LEGOINDY 0x00af9ff8
 static volatile int read_buffer_size;
-// GLOBAL: LEGOINDY 0x00b01798
 static volatile int read_buffer_decoded_size;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -1496,7 +1428,6 @@ int ExplodeBufferSize(char *buf);
 
 int ExplodeCompressedSize(char *buf);
 
-// FUNCTION: LEGOINDY 0x006afdb0
 void NuDatFileDecodeNext(void) {
     char char_buf[12];
 
@@ -1508,7 +1439,6 @@ void NuDatFileDecodeNext(void) {
     unpack_file_odi->pos = unpack_file_info->i10;
 }
 
-// FUNCTION: LEGOINDY 0x006b3850
 int NuFileInitEx(int device_id, int reboot_iop, int eject) {
     NuPSFileInitDevices(device_id, reboot_iop, eject);
     memset(g_nuFileUnkafaff0, 0, 0x190);
@@ -1519,7 +1449,6 @@ int NuFileInitEx(int device_id, int reboot_iop, int eject) {
     return device_id;
 }
 
-// FUNCTION: LEGOINDY 0x006b38d0
 void NuFileInit(int device_id) {
     NuFileInitEx(device_id, 1, 0);
 }
@@ -1554,20 +1483,15 @@ struct NuFileAddress {
     __int64 position;
 };
 
-// GLOBAL: LEGOINDY 0x00b037f4
 static NuFileAddress *addr_ref;
-// GLOBAL: LEGOINDY 0x00b037f8
 static NuFileAddress *addr_pos;
-// GLOBAL: LEGOINDY 0x00b017a8
 static int pos_count;
-// GLOBAL: LEGOINDY 0x00b017c4
 static int ref_count;
 
 __int64 NuFilePos(int file);
 
 int NuFileWrite(int file, void *data, int size);
 
-// FUNCTION: LEGOINDY 0x006b08d0
 void NuFileWriteAddress(int file, void *address) {
     static int pad;
     if (address != NULL) {
@@ -1578,7 +1502,6 @@ void NuFileWriteAddress(int file, void *address) {
     NuFileWrite(file, &pad, 4);
 }
 
-// FUNCTION: LEGOINDY 0x006b0950
 void NuFileSetAddress(int file, void *address) {
     int index;
     if (address != NULL) {
@@ -1606,13 +1529,11 @@ struct nufile_info_s {
     short year; // 0x16
 };
 
-// GLOBAL: LEGOINDY 0x00ae5290
 static int old_line_pos;
 
 #define CLAMP_WIDE_LINE(pos) pos &((parser->line_buf_size >> 1) - 1)
 #define CLAMP_WIDE_WORD(pos) pos &((parser->word_buf_size >> 1) - 1)
 
-// FUNCTION: LEGOINDY 0x006b1550
 int NuFParGetWordW(NUFPAR *parser) {
     unsigned short *line = (unsigned short *)parser->line_buf;
     unsigned short *word = (unsigned short *)parser->word_buf;
@@ -1674,7 +1595,6 @@ int NuFParGetWordW(NUFPAR *parser) {
 #define CLAMP_LINE(pos) pos &(parser->line_buf_size - 1)
 #define CLAMP_WORD(pos) pos &(parser->word_buf_size - 1)
 
-// FUNCTION: LEGOINDY 0x006b1710
 int NuFParGetWord(NUFPAR *parser) {
     int len;
     int in_quoted_text;
@@ -1775,7 +1695,6 @@ struct NUDATHDR {
     char *name;                      // 0xbc
 };
 
-// FUNCTION: LEGOINDY 0x006b35e0
 int NuStrFixExtPlatform(char *dst, char *src, char *ext, int dst_size, char *platform_string) {
     char platform_ext[64];
     char *end;
@@ -1831,7 +1750,6 @@ int NuStrFixExtPlatform(char *dst, char *src, char *ext, int dst_size, char *pla
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006b37b0
 int NuStrFixExt(char *dst, char *src, char *ext, int dst_size) {
     return NuStrFixExtPlatform(dst, src, ext, dst_size, NULL);
 }
@@ -1875,7 +1793,6 @@ static __forceinline int NuStrCmpInline(const char *a, const char *b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b0d40
 int NuDatFileFindHash(NUDATHDR *header, char *name) {
     unsigned int hash = NameToHash(name);
     int i;
@@ -1905,7 +1822,6 @@ int NuDatFileFindHash(NUDATHDR *header, char *name) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006b3970
 int NuDatFileFindTree(NUDATHDR *header, char *name) {
     char buf[256];
     char *backslash;
@@ -2007,7 +1923,6 @@ static int OpenDatFileBase(NUDATHDR *hdr, int file_idx) {
     return open_file->dat_file;
 }
 
-// FUNCTION: LEGOINDY 0x006b3aa0
 int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode) {
     int node_idx;
     int info_idx;
@@ -2160,7 +2075,6 @@ typedef struct rdpfctxt_s {
 
 // Multi-character token list (double-NUL terminated), set by
 // NuRDPSetMultiCharTokens.
-// GLOBAL: LEGOINDY 0x00970770
 extern char *rdp_multichar_tokens;
 
 static int GetMultiCharToken(char *s);
@@ -2173,7 +2087,6 @@ static int isnumordot(char c) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b1ba0
 static void get_tok_rdpf(RDPFCTXT *ctx) {
     char var_name_buf[256];
     float multiplier;
@@ -2349,7 +2262,6 @@ typedef union REG {
 } REG;
 
 // Length of the multi-character token that s starts with, or 0.
-// FUNCTION: LEGOINDY 0x006b1b30
 static int GetMultiCharToken(char *s) {
     char *tok = rdp_multichar_tokens;
 
@@ -2365,7 +2277,6 @@ static int GetMultiCharToken(char *s) {
 
 static float f_expr(RDPFCTXT *ctx);
 
-// FUNCTION: LEGOINDY 0x006b1f60
 static float prim_rdpf(RDPFCTXT *ctx) {
     float expr;
 
@@ -2394,7 +2305,6 @@ static float prim_rdpf(RDPFCTXT *ctx) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b2000
 static float term_rdpf(RDPFCTXT *ctx) {
     float term = prim_rdpf(ctx);
 
@@ -2414,7 +2324,6 @@ static float term_rdpf(RDPFCTXT *ctx) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b2050
 static float f_expr(RDPFCTXT *ctx) {
     float expr = term_rdpf(ctx);
 
@@ -2434,7 +2343,6 @@ static float f_expr(RDPFCTXT *ctx) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b20b0
 float NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn) {
     RDPFCTXT ctx;
 
@@ -2445,14 +2353,12 @@ float NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn) {
     return f_expr(&ctx);
 }
 
-// FUNCTION: LEGOINDY 0x006b20e0
 float NuRDPF(char *input) {
     return NuRDPFVar(input, NULL);
 }
 
 // Relocates a memory file's self-relative pointer table in place and returns
 // its data (Mac name unknown).
-// FUNCTION: LEGOINDY 0x006b2110
 void *NuMemFileUnk006b2110(int file) {
     char *p;
     void *data;
@@ -2593,7 +2499,6 @@ static inline void NuTimeSubInl(NUTIME *t, NUTIME *a, NUTIME *b) {
 extern i32 g_unk00b03880;
 extern volatile i32 g_unk009d0c24;
 
-// FUNCTION: LEGOINDY 0x006b2150
 void NuFrameLimitUnk006b2150(void) {
     i32 frames;
     NUTIME cur;
@@ -2638,7 +2543,6 @@ void NuFrameLimitUnk006b2150(void) {
     nuapi.unk50 = g_unk009d0c24;
 }
 
-// FUNCTION: LEGOINDY 0x006b2350
 static void get_tok_rdpi(RDPICTXT *ctx) {
     char variable[256];
     int length;
@@ -2843,7 +2747,6 @@ static void get_tok_rdpi(RDPICTXT *ctx) {
 
 static int i_expr(RDPICTXT *ctx);
 
-// FUNCTION: LEGOINDY 0x006b2850
 static int prim(RDPICTXT *ctx) {
     int expr;
 
@@ -2876,7 +2779,6 @@ static int prim(RDPICTXT *ctx) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b2920
 static int term(RDPICTXT *ctx) {
     int term = prim(ctx);
 
@@ -2924,7 +2826,6 @@ static int term(RDPICTXT *ctx) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b2a80
 static int i_expr(RDPICTXT *ctx) {
     int rhs;
     int expr = term(ctx);
@@ -2967,7 +2868,6 @@ static int i_expr(RDPICTXT *ctx) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b2b70
 int NuRDPIVar(char *input, nurdpgetvarfn *get_var_fn) {
     RDPICTXT ctx;
 
@@ -2978,7 +2878,6 @@ int NuRDPIVar(char *input, nurdpgetvarfn *get_var_fn) {
     return i_expr(&ctx);
 }
 
-// FUNCTION: LEGOINDY 0x006b2bb0
 int NuRDPI(char *input) {
     RDPICTXT ctx;
 
@@ -3031,7 +2930,6 @@ static inline unsigned int ImplodeGetBits(int count) {
 static unsigned short literal_table[0x1000];
 static unsigned char literal_len[0x1fe];
 
-// FUNCTION: LEGOINDY 0x006b2c10
 void read_offset_len(int table_size, int bit_count, int zero_value) {
     int n;
     int i;
@@ -3073,7 +2971,6 @@ void read_offset_len(int table_size, int bit_count, int zero_value) {
     ImplodeMakeTable(table_size, offset_len, 8, offset_table);
 }
 
-// FUNCTION: LEGOINDY 0x006b2d50
 void read_literal_len(void) {
     int n;
     int i;
@@ -3117,7 +3014,6 @@ void read_literal_len(void) {
     ImplodeMakeTable(sizeof(literal_len), literal_len, 0xc, literal_table);
 }
 
-// FUNCTION: LEGOINDY 0x006b2ec0
 unsigned int ImplodeDecodeC(void) {
     unsigned int value;
 
@@ -3134,7 +3030,6 @@ unsigned int ImplodeDecodeC(void) {
 
 #undef SELECT
 
-// FUNCTION: LEGOINDY 0x006b3e10
 i32 NuFParGetInt(NUFPAR *parser) {
     char buf[64];
 
@@ -3165,7 +3060,6 @@ i32 NuFParGetInt(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b3f00
 int NuFParGetIntRDP(NUFPAR *parser) {
     char buf[64];
 
@@ -3181,7 +3075,6 @@ int NuFParGetIntRDP(NUFPAR *parser) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b3fc0
 float NuFParGetFloatRDP(NUFPAR *parser) {
     char buf[64];
 
@@ -3203,14 +3096,11 @@ struct NuFileReadBlock {
     __int64 position;
 };
 
-// GLOBAL: LEGOINDY 0x00aee0d8
 static NuFileReadBlock nufile_blkinfo[1024];
-// GLOBAL: LEGOINDY 0x00970754
 static int blkcnt = 1;
 
 __int64 NuFilePos(int file);
 
-// FUNCTION: LEGOINDY 0x006b0580
 void NuFileEndBlkRead(int file) {
     int index = --blkcnt;
     __int64 position = NuFilePos(file);
@@ -3225,14 +3115,10 @@ struct NuFileWriteBlock {
     __int64 position;
 };
 
-// GLOBAL: LEGOINDY 0x00afd798
 static NuFileWriteBlock nufile_wblkinfo[1024];
-// GLOBAL: LEGOINDY 0x00970758
 static int wblkcnt = 1;
-// GLOBAL: LEGOINDY 0x0097075c
 static int iff_padsize = 16;
 
-// FUNCTION: LEGOINDY 0x006b05e0
 void NuFileBeginBlkWrite(int file, int tag, int negative_size) {
     int index = wblkcnt++;
     nufile_wblkinfo[index].position = NuFilePos(file);
@@ -3242,7 +3128,6 @@ void NuFileBeginBlkWrite(int file, int tag, int negative_size) {
     NuFileWriteInt(file, tag);
 }
 
-// FUNCTION: LEGOINDY 0x006b0640
 void NuFileEndBlkWrite(int file) {
     __int64 position;
     int index;
@@ -3293,7 +3178,6 @@ typedef struct nufilepakitem_s {
     void *post_move_fn;
 } NUFILEPAKITEM;
 
-// GLOBAL: LEGOINDY 0x00b037fc
 static i32 fpk_err;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -3338,7 +3222,6 @@ inline i32 NuFilePakCondenseTo(void *hdr_ptr, VARIPTR *buf) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006b14f0
 i32 NuFilePakCondense(void *hdr_ptr) {
     NUFILEPAKHDR *hdr = (NUFILEPAKHDR *)hdr_ptr;
     VARIPTR buf;
@@ -3356,7 +3239,6 @@ i32 NuFilePakCondense(void *hdr_ptr) {
     return removed;
 }
 
-// FUNCTION: LEGOINDY 0x006b3cc0
 i32 NuFilePakGetItem(void *hdr_ptr, char *item_name) {
     char buf[256];
     NUFILEPAKITEM *items;

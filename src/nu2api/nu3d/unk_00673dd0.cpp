@@ -26,7 +26,6 @@ extern ShaderUniformRecord ShaderUniformRecords[119];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shaderSemantics.cpp
-// FUNCTION: LEGOINDY 0x00673dd0
 ShaderUniformRecord *NuShaderUniformGetByString(const char *name) {
     i32 i;
     for (i = 0; i < 119; ++i) {

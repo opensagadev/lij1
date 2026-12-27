@@ -6,12 +6,10 @@ struct Unk663db0Entry {
     char pad[0x34];
 };
 
-// GLOBAL: LEGOINDY 0x00ad2da8
 extern Unk663db0Entry lbl_00ad2da8[4];
 
 #include <string.h>
 
-// FUNCTION: LEGOINDY 0x0063c4b0
 void FUN_0063c4b0(void) {
     memset(lbl_00ad2da8, 0, 0xe0);
 }
@@ -24,7 +22,6 @@ int NuStrCmp(const char *a, const char *b);
 char *NuSpecialGetName(nuhspecial_s *sp);
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
-// GLOBAL: LEGOINDY 0x0081e3b1
 extern const char g_str0081e3b1[];
 
 struct Unk663930Elem {
@@ -67,7 +64,6 @@ struct Unk663930Entry {
     Unk63c4d0Vec off; // 0x2c
 };
 
-// FUNCTION: LEGOINDY 0x0063c4d0
 void Unk_0063c4d0(Unk63c4d0Ref *key, Unk63c4d0Ref *other, const char *name, const char *a0, const char *a1, const char *a2,
                   Unk63c4d0Vec *off, u16 w, f32 range, u8 b) {
 #define T ((Unk663930Entry *)lbl_00ad2da8)
@@ -140,7 +136,6 @@ struct Unk663d70Entry {
     char pad25[0x38 - 0x25];
 };
 
-// FUNCTION: LEGOINDY 0x0063c950
 Unk663db0Entry *FUN_0063c950(void *key) {
     i32 i;
     if (key != 0) {
@@ -160,7 +155,6 @@ struct Unk663df0Entry {
 };
 struct GameObject_s;
 
-// FUNCTION: LEGOINDY 0x0063c990
 Unk663db0Entry *RideObject_FindByObj(GameObject_s *key) {
     i32 i;
     if (key != 0) {
@@ -209,7 +203,6 @@ struct Unk63c9d0Obj {
     unsigned short id;
 };
 
-// FUNCTION: LEGOINDY 0x0063c9d0
 Unk663db0Entry *RideObject_FindAvailable(Unk63c9d0Obj *obj, int flag) {
     int i;
     for (i = 0; i < 4; i++) {
@@ -252,7 +245,6 @@ struct Unk63d4c0Obj {
     unsigned int flags;
 };
 
-// GLOBAL: LEGOINDY 0x009955f8
 extern int MiniCutCam;
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
@@ -379,7 +371,6 @@ struct Unklb1x_663_fb0World {
 };
 struct GameObject_s;
 
-// FUNCTION: LEGOINDY 0x0063d4c0
 int FUN_0063d4c0(void *unused, Unk63c9d0Obj *o) {
     Unk63d4c0Obj *obj = (Unk63d4c0Obj *)o;
     f32 d;

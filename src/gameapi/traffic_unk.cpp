@@ -59,16 +59,11 @@ struct TRAFFICWORLD_s {
     nugscn_s *current_gscn; // 0x140
 };
 
-// GLOBAL: LEGOINDY 0x00ad27d0
 static TRAFFICANIMSYS_s *parse_trafficanimsys;
-// GLOBAL: LEGOINDY 0x00ad27d4
 static TRAFFICANIM_s *parse_trafficanim;
-// GLOBAL: LEGOINDY 0x00ad27d8
 static TRAFFICANIM_s reference_trafficanim;
-// GLOBAL: LEGOINDY 0x00ad2918
 extern TRAFFICWORLD_s *parse_worldinfo;
 
-// FUNCTION: LEGOINDY 0x0062cf10
 void TrafficAnim_yoffset(NUFPAR *parser) {
     if (parse_trafficanim != 0) {
         parse_trafficanim->y_offset = NuFParGetFloat(parser);
@@ -96,12 +91,10 @@ i32 NuFParPushCom(NUFPAR *parser, void *commands);
 i32 NuFParInterpretWord(NUFPAR *parser);
 
 void NuFParPopCom(NUFPAR *parser);
-// GLOBAL: LEGOINDY 0x009395e8
 extern u8 TrafficAnim_ConfigKeywords[];
 
 // The parse globals are file statics (Mac: local bss); as externs the count
 // byte was compared in memory and reloaded.
-// FUNCTION: LEGOINDY 0x0062cf30
 void Traffic_animobj(NUFPAR *parser) {
     if (NuFParGetWord(parser) == 0) {
         return;
@@ -126,22 +119,18 @@ void Traffic_animobj(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0062d040
 void Traffic_frame_interval(NUFPAR *parser) {
     reference_trafficanim.frame_interval = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0062d060
 void Traffic_rand_interval(NUFPAR *parser) {
     reference_trafficanim.rand_interval = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0062d080
 void Traffic_tfactor(NUFPAR *parser) {
     reference_trafficanim.tfactor = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0062d0a0
 i32 TrafficFindVehicleUnk0062d0a0(char *name) {
     i32 i;
     if (name != 0 && parse_worldinfo != 0 && parse_trafficanimsys != 0) {
@@ -162,7 +151,6 @@ i32 TrafficFindVehicleUnk0062d0a0(char *name) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x0062d170
 void Traffic_vehicle(NUFPAR *parser) {
     if (NuFParGetWord(parser) && parse_trafficanimsys != 0 && reference_trafficanim.vehicle_count < 0x10) {
         i32 index = TrafficFindVehicleUnk0062d0a0(parser->word_buf);
@@ -193,10 +181,8 @@ TrafficLink *NuListGetNext(NULISTHDR *list, TrafficLink *node);
 void NuListRemove(NULISTHDR *list, TrafficLink *node);
 
 void NuListAppend(NULISTHDR *list, TrafficLink *node);
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOINDY 0x0062d450
 static TrafficLink *TrafficAnimSys_Spawn(TRAFFICANIMSYS_s *system, TRAFFICANIM_s *animation, i32 vehicle_index, f32 frame) {
     TrafficLink *instance = NULL;
     if (system != NULL && animation != NULL && animation->vehicle_count != 0) {
@@ -215,7 +201,6 @@ static TrafficLink *TrafficAnimSys_Spawn(TRAFFICANIMSYS_s *system, TRAFFICANIM_s
     return instance;
 }
 
-// FUNCTION: LEGOINDY 0x0062d530
 void TrafficAnimSys_Reset(char *sys) {
     i32 i;
     TRAFFICANIM_s *animation;
@@ -250,7 +235,6 @@ void TrafficAnimSys_Reset(char *sys) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0062d4f0
 static TrafficLink *TrafficAnimSys_Free(TRAFFICANIMSYS_s *system, TrafficLink *instance) {
     if (system != NULL && instance != NULL) {
         NuListRemove(&system->active_instances, instance);
@@ -260,7 +244,6 @@ static TrafficLink *TrafficAnimSys_Free(TRAFFICANIMSYS_s *system, TrafficLink *i
     return instance;
 }
 
-// FUNCTION: LEGOINDY 0x0062d6a0
 void TrafficAnimSys_Update(TRAFFICANIMSYS_s *system) {
     TrafficLink *instance;
     TRAFFICANIM_s *animation;

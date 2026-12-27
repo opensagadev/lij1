@@ -86,7 +86,6 @@ struct EpSaveEntrylb1x00648f60 {
     char pad9[3];
 };
 struct MENU_s;
-// GLOBAL: LEGOINDY 0x00ad1da4
 static i32 g_unk00ad1da4; // episode picked in the goto menu
 
 struct MENU_s {
@@ -107,7 +106,6 @@ struct Unk00620160World {
     i32 area;  // 0x124
 };
 struct WORLDINFO_s;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 typedef struct MISSIONSYS_s MISSIONSYS;
@@ -116,11 +114,8 @@ struct MISSIONDATA_s;
 MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 
 void Mission_Clear(MISSIONSYS *ms);
-// GLOBAL: LEGOINDY 0x00ad08cc
 extern u8 *MissionSys;
-// GLOBAL: LEGOINDY 0x00935f14
 extern i32 g_unk00935f14;
-// GLOBAL: LEGOINDY 0x009360ec
 extern i32 g_unk009360ec;
 struct menu_s;
 
@@ -138,7 +133,6 @@ struct LEVELDATA_s;
 
 typedef struct LEVELDATA_s LEVELDATA;
 
-// FUNCTION: LEGOINDY 0x00620160
 void Unk_00620160(MENU_s *menu) {
     if (menu->confirm != 0) {
         if (Mission_Active((MISSIONSYS *)MissionSys) != 0) {

@@ -3,7 +3,6 @@
 
 static f32 NuSinApprox(i32 angle);
 struct WORLDINFO_s;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 i32 GetMenuID();
@@ -20,13 +19,9 @@ struct Unk5f21c0Obj {
     char *f130;
 };
 
-// GLOBAL: LEGOINDY 0x00acc98c
 extern Unk60f560Entry *g_unk00acc98c;
-// GLOBAL: LEGOINDY 0x00933024
 extern i8 *GameCam;
-// GLOBAL: LEGOINDY 0x00a90268
 extern char **TTab;
-// GLOBAL: LEGOINDY 0x00a9028c
 extern u16 *g_unk00a9028c;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -46,7 +41,6 @@ static __forceinline char *Unk60f560Find(Unk5f21c0Obj *obj) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005f21c0
 char *FUN_005f21c0(Unk5f21c0Obj *obj) {
     char *r = Unk60f560Find(obj);
     if (r) {
@@ -66,27 +60,18 @@ char *FUN_005f21c0(Unk5f21c0Obj *obj) {
     return TTab[(i16)i];
 }
 
-// GLOBAL: LEGOINDY 0x00acc918
 extern f32 g_unk00acc918;
-// GLOBAL: LEGOINDY 0x00acc92c
 extern char *g_unk00acc92c;
-// GLOBAL: LEGOINDY 0x00acc940
 extern char *g_unk00acc940;
-// GLOBAL: LEGOINDY 0x00ac16a0
 extern f32 g_unk00ac16a0;
-// GLOBAL: LEGOINDY 0x00936460
 extern f32 g_unk00936460;
-// GLOBAL: LEGOINDY 0x00936464
 extern f32 g_unk00936464;
-// GLOBAL: LEGOINDY 0x00936468
 extern f32 g_unk00936468;
-// GLOBAL: LEGOINDY 0x0093646c
 extern f32 g_unk0093646c;
 
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                             u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
 
-// FUNCTION: LEGOINDY 0x005f22a0
 void FUN_005f22a0(void) {
     GetMenuID();
     if (g_unk00acc918 > 0.0f) {

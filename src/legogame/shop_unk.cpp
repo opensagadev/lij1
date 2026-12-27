@@ -33,7 +33,6 @@ struct Unk004e59a0Ent {
     u32 f8;
 };
 
-// FUNCTION: LEGOINDY 0x004ebb50
 void Shop_BuyCheatFx() {
     PlaySfx("Shop_BuyCheat", 0);
     GameCam_HitJudder();
@@ -124,7 +123,6 @@ struct ShopListItem {
 };
 
 // from lb1 legogame/shop_unk.cpp
-// FUNCTION: LEGOINDY 0x004ec060
 static void FUN_004ec060(struct nugscn_s *scene, char *name, i32 count, struct nugspline_s **out, u16 *angle) {
     *out = NuSplineFind(scene, name);
     if (*out != 0) {
@@ -142,7 +140,6 @@ void Unk_InlineUser_004ec060(struct nugscn_s *scene, char *name, i32 count, stru
     FUN_004ec060(scene, name, count, out + 1, angle + 1);
 }
 
-// FUNCTION: LEGOINDY 0x004ec7f0
 void FUN_004ec7f0(char *obj) {
     char *sp = obj + 0x104;
     void *spline;
@@ -177,7 +174,6 @@ void FUN_004ec7f0(char *obj) {
     *(void **)(obj + 0x100) = NuSplineFind(world->scn140, "codes_cam");
 }
 
-// FUNCTION: LEGOINDY 0x004ec9e0
 void FUN_004ec9e0(char *obj) {
     char *sp = obj + 0x84;
     for (char c = '0'; c <= '9'; c++, sp += 0xc) {
@@ -276,9 +272,7 @@ struct Unklb1x_4e8_3f0Obj {
 };
 
 typedef int (*Unk4ecaa0Fn)(int);
-// GLOBAL: LEGOINDY 0x0091a584
 extern i32 g_unk0091a584;
-// GLOBAL: LEGOINDY 0x009c49a0
 static i32 g_unk009c49a0 = 0;
 
 struct Unklb1x004e8b70Item {
@@ -300,7 +294,6 @@ struct Unklb1x004e8b70Shop {
 };
 
 typedef int (*Unk4ecaa0Fn)(int);
-// GLOBAL: LEGOINDY 0x009c49a4
 static i32 g_unk009c49a4 = 0, g_unk009c49a8 = 0, g_unk009c49ac = 0;
 
 struct Unklb1x004e8d90Item {
@@ -369,7 +362,6 @@ extern "C" i32 NuSpecialDrawAtAlpha(void *sp, void *m, f32 alpha);
 // from lb1 legogame/shop_unk.cpp
 
 // from lb1 legogame/shop_unk.cpp
-// FUNCTION: LEGOINDY 0x004ecf20
 static void FUN_004ecf20(void *sp, f32 *pos, f32 scale, f32 ypush, u16 xrot, u16 yrot, u16 zrot, f32 extra) {
     f32 s[3];
     i32 r[3];
@@ -394,7 +386,6 @@ void Unk_InlineUser_004ecf20(void *sp, f32 *pos, f32 scale, f32 ypush, u16 xrot,
     FUN_004ecf20(sp, pos, scale, ypush, xrot, yrot, zrot, extra);
 }
 
-// FUNCTION: LEGOINDY 0x004ed010
 static void Shop_DrawItem(char *item, f32 *pos, f32 scale, f32 alpha, i32 opaque, f32 ypush, u16 xrot, u16 yrot, u16 zrot) {
     f32 s[3];
     i32 r[3];
@@ -420,14 +411,12 @@ void Unk_InlineUser_004ed010(char *item, f32 *pos, f32 scale, f32 alpha, i32 opa
     Shop_DrawItem(item, pos, scale, alpha, opaque, ypush, xrot, yrot, zrot);
 }
 
-// FUNCTION: LEGOINDY 0x004f5a90
 void DrawShopPanel(void) {
     if (SHOPACTIVE != 0 && ShopDrawPanelFn != NULL) {
         ShopDrawPanelFn();
     }
 }
 
-// FUNCTION: LEGOINDY 0x004f61a0
 void Unk004f61a0() {
     g_unk009c49a0 = 0;
     g_unk009c49a4 = 0;

@@ -294,7 +294,6 @@ struct Unklb1x_63f_d30Owner {
     char *data;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 i32 NuFileExists(char *name);
@@ -384,11 +383,9 @@ struct SUPERCARRYOBJ_s {
 void edppClearPage(i8);
 
 void edppStopPage(i8);
-// GLOBAL: LEGOINDY 0x0093991c
 extern i32 DEBPAGE_AREA;
 
 // from saga-pc legoapi/particles.cpp
-// FUNCTION: LEGOINDY 0x00631730
 void Particles_LoadAreaPage(char *path) {
     DEBPAGE_AREA = -1;
     if (NuFileExists(path) != 0) {
@@ -397,7 +394,6 @@ void Particles_LoadAreaPage(char *path) {
 }
 
 // from saga-pc legoapi/particles.cpp
-// FUNCTION: LEGOINDY 0x00631760
 void Particles_DumpAreaPage() {
     if (DEBPAGE_AREA != -1) {
         edppStopPage((i8)(DEBPAGE_AREA));
@@ -448,12 +444,10 @@ struct Unk6318a0Obj {
     Unk6318a0P138 *p138;
 };
 
-// GLOBAL: LEGOINDY 0x00933024
 extern Unk6425e0Cam *GameCam;
 
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos, i32 count, f32 time, i32 a, i32 b, i32 c);
 
-// FUNCTION: LEGOINDY 0x006318a0
 void FUN_006318a0(Unk6318a0Obj *o, i32 i) {
     if (o->p12c->flags & 0x4000) {
         f32 t[3];

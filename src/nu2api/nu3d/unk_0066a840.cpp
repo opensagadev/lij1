@@ -42,39 +42,32 @@ struct Unk693340Filter {
     i32 b; // 0x1c
 };
 
-// FUNCTION: LEGOINDY 0x0066a840
 bool PC_SHADER_MATERIAL_FILTER::HasVertexRaw() {
     return (desc->flags >> 18) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x0066a850
 bool PC_SHADER_MATERIAL_FILTER::HasVertexSkin() {
     u32 f = desc->flags;
     return (f & 0x30000) != 0 && (f & 0x400000) == 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066a870
 bool PC_SHADER_MATERIAL_FILTER::HasVertexSkinAlt() {
     u32 f = desc->flags;
     return (f & 0x30000) != 0 && (f & 0x400000) != 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066a890
 bool PC_SHADER_MATERIAL_FILTER::HasVertexGroup() {
     return (desc->flags >> 19) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x0066a8a0
 bool PC_SHADER_MATERIAL_FILTER::HasWaterCoefAmplitude() {
     return (desc->flags >> 24) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x0066a8b0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066a8b0() {
     return (desc->byte1b4 & 0xf) != 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066a8d0
 i32 PC_SHADER_MATERIAL_FILTER::HasShadowSetLayer(i32 layer) {
     if (layer == 0) {
         return desc->byte1b4 & 1;
@@ -88,12 +81,10 @@ struct Unk0066a8f0Obj {
     i32 Unk0066a8f0() const;
 };
 
-// FUNCTION: LEGOINDY 0x0066a8f0
 i32 Unk0066a8f0Obj::Unk0066a8f0() const {
     return byte10 == 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066a900
 bool PC_SHADER_MATERIAL_FILTER::HasVertexPlant() {
     return (desc->flags >> 25) & 1;
 }
@@ -107,7 +98,6 @@ struct Unk0066a910Obj {
     i32 Unk0066a910() const;
 };
 
-// FUNCTION: LEGOINDY 0x0066a910
 i32 Unk0066a910Obj::Unk0066a910() const {
     if (byte10 == 0 && byte16 == 0) {
         return desc->layer_flags >> 31;
@@ -115,10 +105,8 @@ i32 Unk0066a910Obj::Unk0066a910() const {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x009cc4c4
 extern i32 g_unk009cc4c4;
 
-// FUNCTION: LEGOINDY 0x0066a930
 i32 FUN_0066a930(void) {
     return g_unk009cc4c4;
 }
@@ -140,7 +128,6 @@ struct Unk66a940Mtl {
     u8 f26e;
 };
 
-// FUNCTION: LEGOINDY 0x0066a940
 void ShaderMtlDescFilter::Init(nushadermtldesc_s const *desc_, numtl_s const *mtl_, i32 a, i32 b) {
     Unk693340Filter *f = (Unk693340Filter *)this;
     Unk693340Desc *desc = (Unk693340Desc *)desc_;
@@ -209,7 +196,6 @@ void ShaderMtlDescFilter::Init(nushadermtldesc_s const *desc_, numtl_s const *mt
 }
 
 // from saga-pc nu2api/nushadermanager_gen.cpp
-// FUNCTION: LEGOINDY 0x0066aaa0
 bool PC_SHADER_MATERIAL_FILTER::UnfilteredHasLayer(i32 layer) {
     switch (layer) {
         case 0:
@@ -248,7 +234,6 @@ struct LayerCheck {
     bool Check(i32 idx);
 };
 
-// FUNCTION: LEGOINDY 0x0066ab20
 bool LayerCheck::Check(i32 idx) {
     if (idx == 0 || f8 > 1) {
         if (b10 == 0 || (owner->flags1b4 & 0xf) != 0) {

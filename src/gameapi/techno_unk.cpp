@@ -153,7 +153,6 @@ struct GRAPPLEMTL_s {
     u16 tid; // 0x74
 };
 
-// GLOBAL: LEGOINDY 0x00a92ef0
 extern GRAPPLEMTL_s *GrappleMtls[4];
 
 numtl_s *NuMtlCreate(i32 count);
@@ -201,7 +200,6 @@ char *FindGameObjectByOwner(i32 a, char *skip, i32 c) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0059be40
 static __declspec(noinline) Unk59be40Inner *Unk59be40(Unk59be40Obj *o) {
     if (o->pp != 0) {
         Unk59be40Inner *i = *o->pp;
@@ -325,14 +323,11 @@ struct Unklb1x_5a9_860Tech {
     };
 };
 
-// GLOBAL: LEGOINDY 0x00a92878
 extern GRAPPLE DynamicGrapple[4];
-// GLOBAL: LEGOINDY 0x00a92eec
 static GRAPPLEMTL_s *g_unk00a92eec;
 
 struct numtl_s *NuMtlCreate3D(i32 count);
 
-// FUNCTION: LEGOINDY 0x0059c800
 void InitGrappleMtl(char *name, variptr_u *buffer, variptr_u *buffer_end) {
     g_unk00a92eec = 0;
     if (name != 0) {
@@ -357,7 +352,6 @@ void InitGrappleMtl(char *name, variptr_u *buffer, variptr_u *buffer_end) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0059c880
 void InitGrappleMtls(variptr_u *buffer, variptr_u *buffer_end) {
     char name[0x20];
     if (GrappleMtls[0] != 0) {
@@ -510,7 +504,6 @@ void *Grapples_ReserveBufferSpace(void *world_ptr) {
     return world->grapples;
 }
 
-// FUNCTION: LEGOINDY 0x0059b7d0
 static void Grapple_ResetRopePoints(GRAPPLE *grapple) {
     f32 segment_length = grapple->rope_length / 6.0f;
     for (i32 i = 0; i < 6; i++) {
@@ -525,10 +518,8 @@ extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
 
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-// GLOBAL: LEGOINDY 0x009f24b4
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
-// FUNCTION: LEGOINDY 0x0059b8d0
 static void Grapple_ResetShadow(GRAPPLE *grapple, nuvec_s *offset, nuvec_s *position, i32 has_terrain_platform) {
     if (offset != NULL) {
         NuVecRotateX(&grapple->hook_position, offset, grapple->x_rotation);
@@ -586,10 +577,8 @@ static void Grapple_Reset(GRAPPLE *grapple, nuvec_s *offset) {
 }
 
 extern nuvec_s GrapplePointOffset;
-// GLOBAL: LEGOINDY 0x00a92878
 extern GRAPPLE DynamicGrapple[4];
 
-// FUNCTION: LEGOINDY 0x0059c2d0
 GRAPPLE *DynamicGrapple_FindNearest(i32 unused, nuvec_s *pos) {
     f32 best = 1e9f;
     GRAPPLE *result = 0;
@@ -610,7 +599,6 @@ GRAPPLE *DynamicGrapple_FindNearest(i32 unused, nuvec_s *pos) {
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x0059c340
 GRAPPLE *DynamicGrapple_FindByName(char *name) {
     if (name == NULL) {
         return NULL;
@@ -750,7 +738,6 @@ void Grapples_Reset(void *world_ptr, void *unused, void *progress_ptr) {
 
 numtx_s *NuCameraGetViewportMtx(void);
 
-// FUNCTION: LEGOINDY 0x0059c940
 void MtxCalcCheapFaceY(f32 *m, f32 *pos) {
     f32 *vp = (f32 *)NuCameraGetViewportMtx();
     nuvec_s v;
@@ -831,7 +818,6 @@ struct __declspec(align(16)) VuVec {
     }
 };
 
-// FUNCTION: LEGOINDY 0x0059d030
 void Grapple_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         GRAPPLE *grapple = (GRAPPLE *)gizmo->object;
@@ -842,14 +828,12 @@ void Grapple_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0059d060
 void Grapple_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         ((GRAPPLE *)gizmo->object)->visible = visible != 0;
     }
 }
 
-// FUNCTION: LEGOINDY 0x0059d080
 i32 Grapples_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -868,12 +852,10 @@ void Grapples_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, voi
     }
 }
 
-// FUNCTION: LEGOINDY 0x0059d110
 char *Grapple_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GRAPPLE *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0059d120
 i32 Grapple_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
     GRAPPLE *grapple = (GRAPPLE *)gizmo->object;
     if (!grapple->visible || !grapple->active) {
@@ -896,7 +878,6 @@ i32 Grapple_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0059d170
 char *Grapple_GetOutputName(GIZMO *gizmo, i32 output) {
     switch (output) {
         case 1:
@@ -907,17 +888,14 @@ char *Grapple_GetOutputName(GIZMO *gizmo, i32 output) {
     return "Active";
 }
 
-// FUNCTION: LEGOINDY 0x0059d190
 i32 Grapple_GetNumOutputs(GIZMO *gizmo) {
     return 3;
 }
 
-// FUNCTION: LEGOINDY 0x0059d1a0
 void *Grapples_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(GRAPPLEPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x0059d1c0
 void Grapples_ClearProgress(void *world, void *progress_ptr) {
     GRAPPLEPROGRESS *progress = (GRAPPLEPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -952,7 +930,6 @@ void Grapples_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x009333c4
 i32 grapple_gizmotype_id = -1;
 
 struct Unklb1x_5aa_e80Plr {
@@ -965,7 +942,6 @@ struct Unklb1x_5aa_e80Plr {
 
 f32 NuFmod(f32 a, f32 b);
 
-// FUNCTION: LEGOINDY 0x0059db00
 ADDGIZMOTYPE *Grapples_RegisterGizmo(i32 type_id) {
     static char *name = "Grapple";
     static ADDGIZMOTYPE addtype;
@@ -1011,7 +987,6 @@ struct GrappleAngleObj {
     u16 angle; // 0x20
 };
 
-// FUNCTION: LEGOINDY 0x0059dc20
 GRAPPLE *DynamicGrapple_Attach(void *object, u8 value) {
     for (i32 i = 0; i < 4; i++) {
         if (DynamicGrapple[i].attached_object == object) {
@@ -1030,7 +1005,6 @@ GRAPPLE *DynamicGrapple_Attach(void *object, u8 value) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0059dca0
 GRAPPLE *DynamicGrapple_Detach(void *object) {
     for (i32 i = 0; i < 4; i++) {
         if (DynamicGrapple[i].attached_object == object) {
@@ -1406,7 +1380,6 @@ struct Unklb1x005ade70 {
 i32 RotDiff(u16 current, u16 target);
 
 // from lb1 gameapi/techno_unk.cpp
-// FUNCTION: LEGOINDY 0x0059ddb0
 static u16 Grapple_QuantizeAngle(GrappleAngleObj *obj, u16 angle) {
     if (abs(RotDiff(angle, (u16)(obj->angle + 0x4000))) <= 0x4000) {
         return obj->angle + 0x4000;

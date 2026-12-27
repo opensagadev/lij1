@@ -7,30 +7,24 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-extern "C" { // GLOBAL: LEGOINDY 0x00ac1758
+extern "C" {
     STREAK_NODE StreakNodes[128] = {0};
-    // GLOBAL: LEGOINDY 0x00ac8b58
     NUMTL *streakmtl_ref = 0;
-    // GLOBAL: LEGOINDY 0x00ac8b5c
     STREAK_NODE *StreakNodesUsed = 0;
-} // GLOBAL: LEGOINDY 0x00ac8b60
+}
 static STREAK_NODE *streaks_free = 0;
-// GLOBAL: LEGOINDY 0x00ac8b64
 static STREAK_HEADER *streakhdrs_free = 0;
-// GLOBAL: LEGOINDY 0x00ac8b68
 static STREAK_HEADER *streakhdrs_used = 0;
-extern "C" { // GLOBAL: LEGOINDY 0x00ac8b6c
+extern "C" {
     NUMTL *streakmtl = 0;
-    // GLOBAL: LEGOINDY 0x00ac8b70
     STREAK_HEADER StreakHeaders[32] = {0};
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x009344e4
+extern "C" {
     f32 StreakAlphaScale = 2.0f;
 }
 
 /* Unlinks a header from the used list onto the free list. */
-// FUNCTION: LEGOINDY 0x005bdec0
 static void StreakHeaderFree(STREAK_HEADER *header) {
     if (header->prev != NULL) {
         header->prev->next = header->next;
@@ -45,7 +39,6 @@ static void StreakHeaderFree(STREAK_HEADER *header) {
 }
 
 /* Moves a header from the free list to the front of the used list. */
-// FUNCTION: LEGOINDY 0x005bdf00
 extern "C" STREAK_HEADER *StreakHeaderAlloc(void) {
     STREAK_HEADER *header = streakhdrs_free;
     if (header != NULL) {
@@ -62,7 +55,6 @@ extern "C" STREAK_HEADER *StreakHeaderAlloc(void) {
 }
 
 /* Takes a node from the free list onto the front of the header's nodes. */
-// FUNCTION: LEGOINDY 0x005bde90
 static STREAK_NODE *StreakNodeAlloc(STREAK_HEADER *header) {
     STREAK_NODE *node = streaks_free;
     if (node != NULL) {
@@ -80,7 +72,6 @@ static STREAK_NODE *StreakNodeAlloc(STREAK_HEADER *header) {
 }
 
 /* Unlinks a node from its header and returns it to the free list. */
-// FUNCTION: LEGOINDY 0x005bde50
 static void StreakNodeFree(STREAK_NODE *node, STREAK_HEADER *header) {
     if (node->prev != NULL) {
         node->prev->next = node->next;
@@ -97,7 +88,6 @@ static void StreakNodeFree(STREAK_NODE *node, STREAK_HEADER *header) {
 // Takes the endpoint pointers in EDI/ESI and six stack arguments; the helper
 // stays beside its sole caller for VC8's internal ABI.
 extern "C" {
-    // FUNCTION: LEGOINDY 0x005bdf30
     static void StreakBezierPointPrivate(NUVEC *result, NUVEC *start, NUVEC *end, NUVEC *start_tangent, NUVEC *end_tangent,
                                          i32 negate_start, i32 negate_end, f32 amount) {
         NUVEC negative_start;
@@ -126,7 +116,6 @@ extern "C" {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005be070
 extern "C" void AddStreakPoints(NUVEC *points, f32 duration, u32 colour, void **handle, i32 mode, GAMEOBJECT *owner) {
     NUVEC incoming;
     NUVEC outgoing;
@@ -212,7 +201,6 @@ extern "C" void AddStreakPoints(NUVEC *points, f32 duration, u32 colour, void **
     }
 }
 
-// FUNCTION: LEGOINDY 0x005be510
 extern "C" void UpdateStreaks(f32 elapsed) {
     if (elapsed == 0.0f) {
         return;
@@ -253,10 +241,8 @@ extern "C" void UpdateStreaks(f32 elapsed) {
     streakhdrs_free = free_headers;
 }
 
-// GLOBAL: LEGOINDY 0x009344e4
 extern "C" f32 StreakAlphaScale;
 
-// FUNCTION: LEGOINDY 0x005be600
 extern "C" void DrawStreaks(void) {
     NURND_VERTEX3D vertices[256];
     for (STREAK_HEADER *header = streakhdrs_used; header != NULL; header = header->next) {
@@ -304,7 +290,6 @@ extern "C" void DrawStreaks(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005bea10
 extern "C" void ResetStreaks(void) {
     while (streakhdrs_used != NULL) {
         while (streakhdrs_used->nodes != NULL) {
@@ -314,7 +299,6 @@ extern "C" void ResetStreaks(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005beaa0
 extern "C" void InitStreaks(VARIPTR *buffer, VARIPTR end, char *name) {
     i32 i;
     for (i = 0; i < 32; ++i) {

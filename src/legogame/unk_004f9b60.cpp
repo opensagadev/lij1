@@ -7,9 +7,7 @@ struct SpecialSlot {
     u32 v[3];
 };
 
-// GLOBAL: LEGOINDY 0x009c4ac8
 extern void *g_unklb1x009ccedc;
-// GLOBAL: LEGOINDY 0x009c4acc
 extern SpecialSlot g_unk009c4acc[2];
 extern char g_unk0091a8f8[2][0x20];
 
@@ -43,7 +41,6 @@ struct ClearView2 {
     void Clear();
 };
 
-// FUNCTION: LEGOINDY 0x004f9b60
 void ClearView2::Clear() {
     memset(b, 0, 0x22c);
     i0 = 0;
@@ -79,7 +76,6 @@ struct Unk_lb1x004f44f0_s {
     Unk_lb1x004f44f0_s();
 };
 
-// FUNCTION: LEGOINDY 0x004f9bb0
 void ClearSpecialSlots(void) {
     g_unk009c4acc[0].v[0] = 0;
     g_unk009c4acc[0].v[1] = 0;
@@ -89,12 +85,10 @@ void ClearSpecialSlots(void) {
     g_unk009c4acc[1].v[2] = 0;
 }
 
-// GLOBAL: LEGOINDY 0x0091a8b8
 extern char g_unk0091a8b8[];
 
 extern "C" void *_NuGScnRead(u32 *p, i32 a, char *name);
 
-// FUNCTION: LEGOINDY 0x004f9be0
 i32 FUN_004f9be0(u32 *p, i32 a) {
     *p = (*p + 3) & ~3;
     void *s = _NuGScnRead(p, a, g_unk0091a8b8);
@@ -102,7 +96,6 @@ i32 FUN_004f9be0(u32 *p, i32 a) {
     return s != 0;
 }
 
-// FUNCTION: LEGOINDY 0x004f9c20
 void FindSpecialSlots(void) {
     SpecialSlot *out = g_unk009c4acc;
     i32 name = (i32)g_unk0091a8f8;
@@ -122,7 +115,6 @@ struct SpecialMtx {
     u32 v[16];
 };
 
-// GLOBAL: LEGOINDY 0x009c4aec
 extern void *g_unk009c4aec;
 
 struct Unklb1x_4f4_ea0Game {
@@ -138,7 +130,6 @@ struct nugscn_s;
 
 extern void NuGScnRemove(nugscn_s *);
 
-// FUNCTION: LEGOINDY 0x004fa3a0
 void FUN_004fa3a0() {
     if (g_unklb1x009ccedc != 0) {
         NuGScnRemove((nugscn_s *)g_unklb1x009ccedc);
@@ -265,14 +256,11 @@ struct F8View {
     f32 f8;
 };
 
-// GLOBAL: LEGOINDY 0x009c4aec
 extern void *g_unk009c4aec;
 struct nugscn_s;
 
 nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
-// GLOBAL: LEGOINDY 0x00a9030c
 extern variptr_u things_buffer;
-// GLOBAL: LEGOINDY 0x00a90310
 extern variptr_u things_buffer_end;
 
 typedef union variptr_u VARIPTR;
@@ -300,7 +288,6 @@ extern i32 g_unk00a90cb8;
 char *Text_GetLanguagePath(i32 language);
 
 // from lb1 legogame/unk_004f9b60.cpp
-// FUNCTION: LEGOINDY 0x004fa3d0
 static void Legal_GetName(char *buf) {
     i32 flag = g_unk00a90cb8;
     NuStrCpy(buf, "legal");
@@ -322,7 +309,6 @@ void Unk_InlineUser_004fa3d0(char *buf) {
 
 extern void *g_unk009c4ae4;
 
-// FUNCTION: LEGOINDY 0x004fa790
 void FUN_004fa790(void) {
     if (g_unk009c4ae4 != NULL) {
         NuGScnRemove((nugscn_s *)g_unk009c4ae4);
@@ -334,7 +320,6 @@ void FUN_004fa790(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004fa860
 __declspec(noinline) void Unk_004fa860() {
     if (g_unk009c4aec != 0) {
         NuGScnRemove((nugscn_s *)g_unk009c4aec);
@@ -342,15 +327,11 @@ __declspec(noinline) void Unk_004fa860() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004fa890
 void Unk_004fa890(void) {
 }
 
-// GLOBAL: LEGOINDY 0x00a9031c
 extern nugscn_s *g_unk00a9031c;
-// GLOBAL: LEGOINDY 0x00915ea8
 extern char *g_unk00915ea8;
-// GLOBAL: LEGOINDY 0x0090a92c
 extern char *g_unk0090a92c;
 
 extern i32 g_unk00909924;
@@ -362,7 +343,6 @@ extern i32 Text_Language;
 void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end);
 
 // from saga-pc legogame/startup.cpp
-// FUNCTION: LEGOINDY 0x004fb510
 void LoadPermLoadFonts(void) {
     if (g_unk00909924 != 0) {
         Text_LoadFont("stuff\\text\\font", &things_buffer, &things_buffer_end);
@@ -377,7 +357,6 @@ void LoadPermLoadFonts(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004fb590
 void LoadPermLoadSaveIconScene(void) {
     if (g_unk009b559c != 0) {
         g_unk0090a92c = g_unk00915ea8;
@@ -387,12 +366,10 @@ void LoadPermLoadSaveIconScene(void) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ac1618
 extern i32 g_unk00ac1618;
 
 void NuRndrRect2di(i32 a, i32 b, i32 c, i32 d, u32 e, i32 f);
 
-// FUNCTION: LEGOINDY 0x004fb660
 void FUN_004fb660(i32 unused, i32 unused2, f32 v) {
     u32 c = ((u32)(i32)(v * 100.0) << 24) | 0xffffff;
     NuRndrRect2di(0, 0, 0x2800, 0xe20, c, g_unk00ac1618);
@@ -410,7 +387,6 @@ struct Unk4fb7a0 {
     Unk4fb7a0 *FUN_004fb7a0();
 };
 
-// FUNCTION: LEGOINDY 0x004fb7a0
 Unk4fb7a0 *Unk4fb7a0::FUN_004fb7a0() {
     f240 = 0;
     f244 = 0;
@@ -437,7 +413,6 @@ struct Unk4fb820 {
     void FUN_004fb820(int *cursor, int unused, int size);
 };
 
-// FUNCTION: LEGOINDY 0x004fb820
 void Unk4fb820::FUN_004fb820(int *cursor, int unused, int size) {
     *cursor = (*cursor + 0xf) & ~0xf;
     f238 = *cursor;
@@ -558,7 +533,6 @@ void FUN_004fb660(i32 unused, i32 unused2, f32 v);
 struct vufnt_s;
 i32 NuStrICmp(const char *a, const char *b);
 
-// FUNCTION: LEGOINDY 0x004fe620
 u32 AIPathParseStarWarsFlag(char *name) {
     if (NuStrICmp(name, "DBLJUMP") == 0) {
         return 2;

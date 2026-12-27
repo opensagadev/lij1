@@ -35,10 +35,8 @@ typedef struct GIZBOMBGENPROGRESS_s {
 } GIZBOMBGENPROGRESS;
 
 typedef struct GIZMOSYS_s GIZMOSYS;
-// GLOBAL: LEGOINDY 0x009b5604
 extern i32 g_unk009b5604; // saga: come_from_an_editor
 
-// FUNCTION: LEGOINDY 0x00480060
 nuvec_s *GizmoBombGen_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return NULL;
@@ -52,7 +50,6 @@ struct Unk4800d0World {
     u32 reset_words[2]; // 0x118
 };
 
-// FUNCTION: LEGOINDY 0x004800d0
 void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr, void *progress_ptr) {
     Unk4800d0World *world = (Unk4800d0World *)world_ptr;
     GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
@@ -78,7 +75,6 @@ struct Unk485540CharSys {
     i16 *playermodelids; // 0x1c
 };
 
-// FUNCTION: LEGOINDY 0x00480680
 i32 GizBombGens_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     return world != NULL ? world->current_level->max_bombgens : 0;
@@ -206,7 +202,6 @@ extern struct zipup_s;
 i32 NuStrLen(const char *text);
 
 // from saga-pc legogame/gizbombgen.cpp
-// FUNCTION: LEGOINDY 0x004806a0
 extern "C" void GizBombGens_AddGizmos(GIZMOSYS_4806a0 *giz, i32 type, void *world, void *data) {
     GIZBOMBGENSYS_s_4806a0 *s = (GIZBOMBGENSYS_s_4806a0 *)data;
     i32 i;
@@ -220,7 +215,6 @@ extern "C" void GizBombGens_AddGizmos(GIZMOSYS_4806a0 *giz, i32 type, void *worl
     }
 }
 
-// FUNCTION: LEGOINDY 0x00480710
 char *GizmoBombGen_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZBOMBGEN *)gizmo->object)->name : NULL;
 }

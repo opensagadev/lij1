@@ -33,15 +33,12 @@ struct NuPadCurvePoint {
     float y;
 };
 
-// GLOBAL: LEGOINDY 0x00ae0598
 extern NUAPI nuapi;
 
-// FUNCTION: LEGOINDY 0x006ad710
 int NuLanguageGet(void) {
     return nuapi.language;
 }
 
-// FUNCTION: LEGOINDY 0x006ad720
 void NuLanguageSet(int value) {
     nuapi.language = value;
     NuLanguageSetPS();
@@ -51,7 +48,6 @@ void NuLanguageInitPS(void);
 
 int NuLanguageConsoleSelectable(int *available);
 
-// FUNCTION: LEGOINDY 0x006ad750
 void NuLanguageInitFromConsole(int *available) {
     int i;
 
@@ -81,12 +77,10 @@ void NuLanguageInitFromConsole(int *available) {
     NuLanguageConsoleSelectable(available);
 }
 
-// FUNCTION: LEGOINDY 0x006ad730
 int NuRegionGet(void) {
     return nuapi.unk04;
 }
 
-// FUNCTION: LEGOINDY 0x006ad740
 void NuRegionSet(int value) {
     nuapi.unk04 = value;
     NuRegionSetPS();
@@ -343,7 +337,6 @@ typedef struct _nugenericpad_s {
 
 void NuLanguageInitPS(void);
 
-// FUNCTION: LEGOINDY 0x006ad6f0
 void NuLanguageInit(void) {
     nuapi.language = 2;
     nuapi.unk04 = 0;

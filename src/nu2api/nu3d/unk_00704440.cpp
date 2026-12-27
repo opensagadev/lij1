@@ -534,7 +534,6 @@ struct QfVufnt {
     QfRender *platform_data;
 };
 
-// GLOBAL: LEGOINDY 0x029f2308
 extern QfDim **g_unk029f2308;
 
 #include "lb1/nu2api/numath/nuinline_unk.h"
@@ -542,7 +541,6 @@ extern QfDim **g_unk029f2308;
 // The original calls this header static at every site in this TU.
 static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
 struct PrimMtl;
-// GLOBAL: LEGOINDY 0x029f3b88
 extern f32 g_unk029f3b88;
 
 void FUN_006c5bf0(i32 mode);
@@ -617,7 +615,6 @@ void NuPrimFlushCount2(void);
 // symbol and change the order of the float operands.
 struct vufnt_s : QfVufnt {};
 
-// FUNCTION: LEGOINDY 0x00704440
 void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags) {
     QfRender *render_data = font->platform_data;
     f32 x = render_data->x;

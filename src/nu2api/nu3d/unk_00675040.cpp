@@ -138,7 +138,6 @@ struct GraphBuilder {
 };
 
 // from saga-pc nu2api/shader_parser.cpp
-// FUNCTION: LEGOINDY 0x00675040
 void ShaderCompilerParser::AppendNodeHook(ShaderParserNode *node) {
     if (tail == NULL) {
         head = node;
@@ -149,7 +148,6 @@ void ShaderCompilerParser::AppendNodeHook(ShaderParserNode *node) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00675080
 bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *cursor, char *directory) {
     if (*cursor >= (i32)strlen(paths)) {
         return false;

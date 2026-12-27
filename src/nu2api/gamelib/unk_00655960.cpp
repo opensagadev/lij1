@@ -13,7 +13,6 @@ static f32 NuFabs(f32 f);
 
 static f32 NuFdiv(f32 a, f32 b);
 
-// FUNCTION: LEGOINDY 0x006558b0
 static f32 NuSinApprox(i32 angle);
 #include "lb1/nu2api/nufile/nufpar.h"
 #include "lb1/nu2api/numath/numath_types.h"
@@ -166,15 +165,10 @@ f32 NuFParGetFloat(NUFPAR *parser);
 i32 NuFParInterpretWordCTX(NUFPAR *parser, void *ctx);
 
 void NuFParDestroy(NUFPAR *parser);
-// GLOBAL: LEGOINDY 0x02a14a0c
 extern NUGSCN *sockpar_scene;
-// GLOBAL: LEGOINDY 0x00ad5698
 static VARIPTR *sockpar_buffer_ptr = 0;
-// GLOBAL: LEGOINDY 0x00ad56ac
 static VARIPTR *sockpar_buffer_end = 0;
-// GLOBAL: LEGOINDY 0x02a14a6c
 extern SOCK *sockpar_sock;
-// GLOBAL: LEGOINDY 0x0093b598
 extern u8 SockSys_ConfigKeywords[];
 
 #include "lb1/nu2api/nu3d/nuhspecial.h"
@@ -191,11 +185,9 @@ static i32 SockAngleDifference(u16 from, u16 to) {
     return difference;
 }
 
-// FUNCTION: LEGOINDY 0x00655960
 /* The signed difference of two 16-bit angles, in -0x8000..0x8000. */
 static i32 SockAngleDifference(u16 from, u16 to);
 
-// FUNCTION: LEGOINDY 0x00655990
 static void AdjustMinMaxBox(NUVEC *pnt, NUVEC *min, NUVEC *max) {
     if (pnt->x < min->x) {
         min->x = pnt->x;
@@ -219,7 +211,6 @@ static void AdjustMinMaxBox(NUVEC *pnt, NUVEC *min, NUVEC *max) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00655a10
 f32 SockSplineLength(NUGSPLINE *spline, i32 closed) {
     i32 segment_count;
     i32 segment;
@@ -253,24 +244,20 @@ f32 SockSplineLength(NUGSPLINE *spline, i32 closed) {
     return length;
 }
 
-// FUNCTION: LEGOINDY 0x00655aa0
 static i32 SockOnOrOutsidePlane(NUVEC *point, NUVEC *plane_point, NUVEC *normal) {
     return normal->x * (point->x - plane_point->x) + normal->y * (point->y - plane_point->y) + normal->z * (point->z - plane_point->z) >=
            0.0f;
 }
 
-// FUNCTION: LEGOINDY 0x00655ae0
 int TriangleWindingTest(f32 ax, f32 ay, f32 bx, f32 by, f32 cx, f32 cy) {
     return ((ax - bx) * (cy - by) + (ay - by) * (bx - cx)) >= 0.0;
 }
 
-// FUNCTION: LEGOINDY 0x00655b30
 static f32 DistanceToPlane(NUVEC *point, NUVEC *plane_point, NUVEC *normal) {
     return normal->x * (point->x - plane_point->x) + normal->y * (point->y - plane_point->y) + normal->z * (point->z - plane_point->z);
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00655b60
 f32 RatioBetweenPlanes(NUVEC *point, NUVEC *point_a, NUVEC *normal_a, NUVEC *point_b, NUVEC *normal_b) {
     f32 distance_a;
     f32 distance_b;
@@ -283,29 +270,17 @@ f32 RatioBetweenPlanes(NUVEC *point, NUVEC *point_a, NUVEC *normal_a, NUVEC *poi
 typedef i32 NUANG;
 
 extern "C" int sprintf(char *, const char *, ...);
-// GLOBAL: LEGOINDY 0x0093b560
 static const char *tSockCAM = "sock_cam_";
-// GLOBAL: LEGOINDY 0x0093b564
 static const char *tSockA = "sock_a_";
-// GLOBAL: LEGOINDY 0x0093b568
 static const char *tSockB = "sock_b_";
-// GLOBAL: LEGOINDY 0x0093b56c
 static const char *tSockC = "sock_c_";
-// GLOBAL: LEGOINDY 0x0093b570
 static const char *tSockD = "sock_d_";
-// GLOBAL: LEGOINDY 0x0093b574
 static const char *tSockMID = "sock_mid_";
-// GLOBAL: LEGOINDY 0x0093b578
 static const char *tSockLEFT = "sock_left_";
-// GLOBAL: LEGOINDY 0x0093b57c
 static const char *tSockRIGHT = "sock_right_";
-// GLOBAL: LEGOINDY 0x0093b580
 static const char *tSockLOOK = "sock_look_";
-// GLOBAL: LEGOINDY 0x0093b584
 static const char *tSockLATERAL = "sock_lateral_";
-// GLOBAL: LEGOINDY 0x0093b588
 static const char *tSockTRACKIN = "sock_trackin_";
-// GLOBAL: LEGOINDY 0x0093b58c
 static const char *tSockLIMIT = "sock_limit_";
 
 NUGSPLINE *NuSplineFind(NUGSCN *scene, char *name);
@@ -313,14 +288,12 @@ NUGSPLINE *NuSplineFind(NUGSCN *scene, char *name);
 void Unk_00655840(void);
 #define SOCK_FLAG_NO_CD 1
 
-// FUNCTION: LEGOINDY 0x00655bd0
 f32 FUN_00655bd0(NUVEC *a, NUVEC *b, NUVEC *c) {
     u16 ang = (u16)-NuAtan2D(c->x - b->x, c->z - b->z);
     f32 r = (a->x - b->x) * NuSinApprox(ang + 0x4000) + (a->z - b->z) * NuSinApprox(ang);
     return NuFabs(r);
 }
 
-// FUNCTION: LEGOINDY 0x00655c60
 f32 SockRatioBetweenEdgesXZ(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *e) {
     f32 da = FUN_00655bd0(a, b, c);
     f32 db = FUN_00655bd0(a, d, e);
@@ -328,7 +301,6 @@ f32 SockRatioBetweenEdgesXZ(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *e) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00655cb0
 void SockSysFindInScene(SOCKSYS *sock_sys, NUGSCN *gscn) {
     i32 i;
     i32 j;
@@ -456,7 +428,6 @@ struct SockSysBlock {
     i32 f4;
 };
 
-// FUNCTION: LEGOINDY 0x00656140
 SockSysBlock *SockSysInit(u8 **cursor, u8 *end, void *scene) {
     SockSysBlock *blk = (SockSysBlock *)(((u32)*cursor + 3) & ~3);
     *cursor = (u8 *)blk;
@@ -473,7 +444,6 @@ SockSysBlock *SockSysInit(u8 **cursor, u8 *end, void *scene) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x006561a0
 static void SockEdgeAnglesXY(NUVEC *from, NUVEC *to, u16 *x, u16 *y) {
     f32 dx;
     f32 dz;
@@ -485,7 +455,6 @@ static void SockEdgeAnglesXY(NUVEC *from, NUVEC *to, u16 *x, u16 *y) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00656220
 SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations) {
     i32 point;
     i32 length;
@@ -567,13 +536,11 @@ SOCKROT *SockRailAngles(SOCK *sock, NUGSPLINE *spline, SOCKROT *rotations) {
     return rotations;
 }
 
-// FUNCTION: LEGOINDY 0x00656590
 void SockDataError(void) {
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x006565a0
 void SockSysPointAlongSpline(NUVEC *result, NUGSPLINE *spline, i32 segment, i32 next_segment, f32 ratio) {
     NUVEC *from;
     NUVEC *to;
@@ -585,7 +552,6 @@ void SockSysPointAlongSpline(NUVEC *result, NUGSPLINE *spline, i32 segment, i32 
     result->z = from->z + (to->z - from->z) * ratio;
 }
 
-// FUNCTION: LEGOINDY 0x00656600
 i32 SockSysTrackInSplineInfo(SOCKSYS *system, SOCKPOSITION *position, NUVEC *point, f32 *distance) {
     if (position != NULL && position->sock_index != -1 && system != NULL && system->socks[position->sock_index].valid != 0 &&
         system->socks[position->sock_index].trackin != NULL) {
@@ -604,12 +570,9 @@ i32 SockSysTrackInSplineInfo(SOCKSYS *system, SOCKPOSITION *position, NUVEC *poi
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x00ad56a0
 extern NUVEC temp_sockmidpos;
-// GLOBAL: LEGOINDY 0x00ad56b0
 extern NUVEC temp_sockcampos;
 
-// FUNCTION: LEGOINDY 0x00656690
 static void FillSockPosition(SOCKSYS *sock_sys, SOCKPOSITION *position) {
     SOCK *sock;
     i32 segment;
@@ -638,7 +601,6 @@ static void FillSockPosition(SOCKSYS *sock_sys, SOCKPOSITION *position) {
     position->normalized_distance = position->distance / (f32)(sock->looped != 0 ? sock->length + 1 : sock->length);
 }
 
-// FUNCTION: LEGOINDY 0x00656910
 static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position, NUVEC *result) {
     NUVEC *from;
     NUVEC *to;
@@ -661,10 +623,8 @@ static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position, NUVEC *resu
 i32 TriangleWindingTest(f32 ax, f32 ay, f32 bx, f32 by, f32 cx, f32 cy);
 
 f32 SockRatioBetweenEdgesXZ(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *e);
-// GLOBAL: LEGOINDY 0x02a14ba0
 extern u32 TempSLoc[2];
 
-// FUNCTION: LEGOINDY 0x00656980
 static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *result, i32 sock_index, i32 prior_segment) {
     NUVEC *a0 = NULL;
     NUVEC *b0 = NULL;
@@ -794,7 +754,6 @@ static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *resul
     }
 }
 
-// FUNCTION: LEGOINDY 0x00656e70
 void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance, SOCKPOSITION *result) {
     i32 direction;
     i32 length;
@@ -894,16 +853,11 @@ void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 distance, SOCKP
     result->camera_position = temp_sockcampos;
 }
 
-// GLOBAL: LEGOINDY 0x02a14b98
 extern SOCKPOSITION *TempBestSPos;
-// GLOBAL: LEGOINDY 0x02a14a80
 extern SOCKPOSITION TempSPosList[4];
-// GLOBAL: LEGOINDY 0x02a14a58
 extern i32 TempSPosCount;
-// GLOBAL: LEGOINDY 0x02a14a60
 extern NUVEC temp_pos;
 
-// FUNCTION: LEGOINDY 0x00657110
 void ComplexSockAngles(SOCKROT *angles) {
     SOCKPOSITION *positions;
     i32 count;
@@ -976,7 +930,6 @@ void ComplexSockAngles(SOCKROT *angles) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006573d0
 void SetSockPostion(SOCKSYS *system, SOCKPOSITION *position, u32 index, i32 segment, f32 fraction) {
     SOCK *sock;
     i32 length;
@@ -1023,12 +976,10 @@ void SetSockPostion(SOCKSYS *system, SOCKPOSITION *position, u32 index, i32 segm
     SockSysPointAlongMID(sock, position, &position->midpoint);
 }
 
-// FUNCTION: LEGOINDY 0x006574d0
 void SetSockBit(SOCK *sock, i32 index) {
     sock->overlap_exclusion_mask[index / 32] |= 1 << (index & 31);
 }
 
-// FUNCTION: LEGOINDY 0x00657500
 i32 SockBitSet(SOCK *sock, i32 index) {
     if (sock->overlap_exclusion_mask[index / 32] & (1 << (index & 31))) {
         return 1;
@@ -1036,7 +987,6 @@ i32 SockBitSet(SOCK *sock, i32 index) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00657530
 f32 MidDistanceFromSockStart(SOCKSYS *system, SOCKPOSITION *position) {
     if (system != NULL && position->sock_index != -1) {
         SOCKSEGMENT *segment;
@@ -1047,7 +997,6 @@ f32 MidDistanceFromSockStart(SOCKSYS *system, SOCKPOSITION *position) {
     return 0.0f;
 }
 
-// FUNCTION: LEGOINDY 0x00657570
 SOCK *FindSock(SOCKSYS *sys, char *name) {
     if (sys != NULL) {
         SOCK *sock = sys->socks;
@@ -1061,7 +1010,6 @@ SOCK *FindSock(SOCKSYS *sys, char *name) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x006575c0
 i32 SockSegmentsAhead(SOCK *sock, i32 segment, i32 *from_segment, i32 *to_segment) {
     i32 advanced = 0;
     i32 segments_ahead;
@@ -1092,7 +1040,6 @@ i32 SockSegmentsAhead(SOCK *sock, i32 segment, i32 *from_segment, i32 *to_segmen
     return advanced;
 }
 
-// FUNCTION: LEGOINDY 0x00657670
 f32 EnforceSockYLimits(f32 y, SOCKPOSITION *position, SOCKSYS *sock_sys) {
     if (sock_sys != NULL) {
         if (y < position->camera_position.y) {
@@ -1105,29 +1052,24 @@ f32 EnforceSockYLimits(f32 y, SOCKPOSITION *position, SOCKSYS *sock_sys) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x006576d0
 void SockParCircuit(NUFPAR *, void *) {
     sockpar_sock->looping = 1;
 }
 
-// FUNCTION: LEGOINDY 0x006576e0
 void SockParCurSpeed(NUFPAR *parser, void *) {
     *(f32 *)sockpar_sock->pad70 = NuFParGetFloat(parser);
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657700
 void SockParMidRangeInner(NUFPAR *parser, void *) {
     sockpar_sock->mid_force_inner_radius = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00657760
 void SockParMidforceYscale(NUFPAR *parser, void *) {
     sockpar_sock->look_scale = NuFParGetFloat(parser);
 }
 
 // from saga-pc nu2api/socksysall.c (exact there, same size)
-// FUNCTION: LEGOINDY 0x00657720
 void SockParMidRangeOuter(NUFPAR *parser, void *) {
     const f32 radius = NuFParGetFloat(parser);
     if (radius >= 0.0f && radius > sockpar_sock->mid_force_inner_radius) {
@@ -1137,7 +1079,6 @@ void SockParMidRangeOuter(NUFPAR *parser, void *) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00657780
 void SockParMidforce(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, "y") == 0) {
@@ -1152,18 +1093,15 @@ void SockParMidforce(NUFPAR *parser) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657810
 void SockParMidForceDown(NUFPAR *, void *) {
     sockpar_sock->flags |= 8;
 }
 
-// FUNCTION: LEGOINDY 0x00657820
 void SockParMidForceYScale(NUFPAR *parser, void *) {
     sockpar_sock->look_scale = NuFParGetFloat(parser);
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657840
 void SockParCamScaleLateral(NUFPAR *, void *) {
     sockpar_sock->flags |= 0x200;
 }
@@ -1171,7 +1109,6 @@ void SockParCamScaleLateral(NUFPAR *, void *) {
 // does not compile yet: C2039: 'look_width' : is not a member of 'SOCK_s'
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657850
 void SockParCamLookRatio(NUFPAR *parser, void *context) {
     f32 ratio = NuFParGetFloat(parser);
     if (ratio < 0.0f) {
@@ -1183,7 +1120,6 @@ void SockParCamLookRatio(NUFPAR *parser, void *context) {
     sockpar_sock->look_ratio_y = ratio;
 }
 
-// FUNCTION: LEGOINDY 0x006578b0
 void SockParCamLockRatioY(NUFPAR *parser, void *) {
     f32 ratio = NuFParGetFloat(parser);
     if (ratio < 0.0f) {
@@ -1194,71 +1130,59 @@ void SockParCamLockRatioY(NUFPAR *parser, void *) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657900
 void SockParCamPosSeek(NUFPAR *parser, void *) {
     sockpar_sock->camera_position_seek = NuFabs(NuFParGetFloat(parser));
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657940
 void SockParCamAngSeek(NUFPAR *parser, void *) {
     sockpar_sock->camera_angle_seek = NuFabs(NuFParGetFloat(parser));
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657980
 void SockParCamSegAhead(NUFPAR *parser, void *) {
     sockpar_sock->look_ahead_segments = (u8)NuFParGetInt(parser);
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x006579a0
 void SockParCamLateralRatio(NUFPAR *parser, void *) {
     const f32 ratio = NuFParGetFloat(parser);
     sockpar_sock->camera_local_x_ratio = ratio;
     sockpar_sock->camera_lateral_ratio = ratio;
 }
 
-// FUNCTION: LEGOINDY 0x006579d0
 void SockParCamVerticalRatio(NUFPAR *parser, void *) {
     sockpar_sock->camera_vertical_ratio = NuFParGetFloat(parser);
 }
 
 // from saga-pc nu2api/socksysall.c (exact there, same size)
-// FUNCTION: LEGOINDY 0x006579f0
 void SockParCamOffset(NUFPAR *parser, void *) {
     sockpar_sock->camera_arena_offset.x = NuFParGetFloat(parser);
     sockpar_sock->camera_arena_offset.y = NuFParGetFloat(parser);
     sockpar_sock->camera_arena_offset.z = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00657a30
 void SockParCamXOffset(NUFPAR *parser, void *) {
     sockpar_sock->camera_arena_offset.x = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00657a50
 void SockParCamYOffset(NUFPAR *parser, void *) {
     sockpar_sock->camera_arena_offset.y = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00657a70
 void SockParCamZOffset(NUFPAR *parser, void *) {
     sockpar_sock->camera_arena_offset.z = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00657a90
 void SockParCamRailOffset(NUFPAR *parser, void *) {
     sockpar_sock->camera_rail_offset = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00657ab0
 void SockParCamArenaOffset(NUFPAR *parser, void *) {
     sockpar_sock->camera_rail_offset = NuFParGetFloat(parser);
 }
 
 // from saga-pc nu2api/socksysall.c (exact there, same size)
-// FUNCTION: LEGOINDY 0x00657ad0
 void SockParOffsetBlendRatio(NUFPAR *parser, void *) {
     const f32 ratio = NuFParGetFloat(parser);
     sockpar_sock->camera_arena_blend.z = ratio;
@@ -1266,53 +1190,44 @@ void SockParOffsetBlendRatio(NUFPAR *parser, void *) {
     sockpar_sock->camera_arena_blend.x = ratio;
 }
 
-// FUNCTION: LEGOINDY 0x00657b10
 void SockParOffsetBlendXRatio(NUFPAR *parser, void *) {
     sockpar_sock->camera_arena_blend.x = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00657b30
 void SockParOffsetBlendYRatio(NUFPAR *parser, void *) {
     sockpar_sock->camera_arena_blend.y = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00657b50
 void SockParOffsetBlendZRatio(NUFPAR *parser, void *) {
     sockpar_sock->camera_arena_blend.z = NuFParGetFloat(parser);
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657b70
 void SockParCamDistToTargetXZ(NUFPAR *parser, void *) {
     sockpar_sock->camera_distance_to_target = NuFParGetFloat(parser);
     sockpar_sock->flags |= 0x2000;
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657ba0
 void SockParCamPullBackYRef(NUFPAR *, void *) {
     sockpar_sock->flags |= 0x4000;
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657bb0
 void SockParCamDistToTarget(NUFPAR *parser, void *) {
     sockpar_sock->camera_distance_to_target = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00657bd0
 void SockParCamDistRatio(NUFPAR *parser, void *) {
     sockpar_sock->camera_pullback_ratio = NuFParGetFloat(parser);
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657bf0
 void SockParYLimits(NUFPAR *, void *) {
     sockpar_sock->flags |= 0x20;
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657c00
 void SockParMoveAngle(NUFPAR *parser, void *) {
     i32 angle;
 
@@ -1322,7 +1237,6 @@ void SockParMoveAngle(NUFPAR *parser, void *) {
     sockpar_sock->input_yaw = (u16)(angle / 360);
 }
 
-// FUNCTION: LEGOINDY 0x00657c50
 void SockParCamBehind(NUFPAR *parser, void *) {
     const f32 ratio = NuFParGetFloat(parser);
     *(u16 *)((u8 *)sockpar_sock + 0x68) |= 0x80;
@@ -1331,17 +1245,14 @@ void SockParCamBehind(NUFPAR *parser, void *) {
     sockpar_sock->camera_lateral_ratio = ratio;
 }
 
-// FUNCTION: LEGOINDY 0x00657ca0
 void Unk_00657ca0(NUFPAR *parser, void *) {
     sockpar_sock->overlap_blend_ratio = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00657cc0
 void SockParCam1Zoom(NUFPAR *parser, void *) {
     sockpar_sock->single_player_pullback = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00657ce0
 void SockParPullbackRatio(NUFPAR *parser, void *) {
     sockpar_sock->two_player_pullback = NuFParGetFloat(parser);
 }
@@ -1349,36 +1260,30 @@ void SockParPullbackRatio(NUFPAR *parser, void *) {
 int NuAToI(const char *s);
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657d00
 void SockParPullbackRatioXZ(NUFPAR *parser, void *) {
     sockpar_sock->two_player_pullback = NuFParGetFloat(parser);
     sockpar_sock->flags |= 0x400;
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657d30
 void SockParCamHeightAboveTerrain(NUFPAR *parser, void *) {
     sockpar_sock->camera_height_above_ground = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00657d50
 void SockParCamShake(NUFPAR *parser, void *) {
     sockpar_sock->camera_shake = NuFParGetFloat(parser);
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657d70
 void SockParMisc1(NUFPAR *, void *) {
     sockpar_sock->flags |= 0x800;
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657d80
 void SockParMisc2(NUFPAR *, void *) {
     sockpar_sock->flags |= 0x1000;
 }
 
-// FUNCTION: LEGOINDY 0x00657d90
 void FUN_00657d90(NUFPAR *parser, void *) {
     while (NuFParGetWord(parser) != 0) {
         int n = NuAToI(parser->word_buf);
@@ -1387,12 +1292,10 @@ void FUN_00657d90(NUFPAR *parser, void *) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657df0
 void SockParTurnOff(NUFPAR *, void *) {
     sockpar_sock->flags |= 0x100;
 }
 
-// FUNCTION: LEGOINDY 0x00657e00
 i32 SockParseName(NUFPAR *parser, void *) {
     if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 0x10) {
         return NuStrCpy((char *)sockpar_sock + 0xe0, parser->word_buf);
@@ -1402,7 +1305,6 @@ i32 SockParseName(NUFPAR *parser, void *) {
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657e50
 void SockParObj(NUFPAR *parser, void *) {
     if (sockpar_buffer_ptr == NULL) {
         return;
@@ -1429,7 +1331,6 @@ void SockParObj(NUFPAR *parser, void *) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657f30
 i32 GetSockEdgeEnum(char *name) {
     if (NuStrICmp(name, "SIDE") == 0) {
         return 0;
@@ -1441,7 +1342,6 @@ i32 GetSockEdgeEnum(char *name) {
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00657f70
 void SockParBlend(NUFPAR *parser, void *) {
     i32 value = NuFParGetInt(parser);
     i32 edge;
@@ -1451,32 +1351,26 @@ void SockParBlend(NUFPAR *parser, void *) {
     sockpar_sock->blend_entries[sockpar_sock->blend_count++].value = (u8)value;
 }
 
-// FUNCTION: LEGOINDY 0x00657ff0
 void Unk_00657ff0(NUFPAR *parser, void *) {
     sockpar_sock->f108 = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00658010
 void Unk_00658010(NUFPAR *parser, void *) {
     sockpar_sock->f10c = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00658030
 void Unk_00658030(NUFPAR *parser, void *) {
     sockpar_sock->f110 = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00658050
 void SockCamATSTLIFT(NUFPAR *parser, void *) {
     sockpar_sock->f114 = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00658070
 void SockCamATSTDIST(NUFPAR *parser, void *) {
     sockpar_sock->f118 = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00658090
 void SockCamATSTCAMRANGE(NUFPAR *parser, void *) {
     sockpar_sock->f11c = NuFParGetFloat(parser);
 }
@@ -1492,33 +1386,27 @@ struct SockEdgeView {
 };
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x006580b0
 void SockCamATSTTILT(NUFPAR *parser, void *) {
     sockpar_sock->camera_tilt_angle_change = NuFParGetFloat(parser);
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x006580d0
 void SockCamATSTTILTRATE(NUFPAR *parser, void *) {
     sockpar_sock->camera_tilt_angle_rate = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x006580f0
 void SockCamCAMERARAYTILTDIST(NUFPAR *parser, void *) {
     sockpar_sock->f128 = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00658110
 void Unk_00658110(NUFPAR *, void *) {
     sockpar_sock->f12c = 1;
 }
 
-// FUNCTION: LEGOINDY 0x00658120
 void SockManCam_MAX_X(NUFPAR *parser, void *) {
     sockpar_sock->f130 = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00658140
 i32 SockParCamCutPlayerReset(NUFPAR *parser, void *) {
     SockEdgeView *v = (SockEdgeView *)sockpar_sock;
     v = (SockEdgeView *)sockpar_sock;
@@ -1529,7 +1417,6 @@ i32 SockParCamCutPlayerReset(NUFPAR *parser, void *) {
 
 extern void (*g_unk00ad56bc)(NUFPAR *parser, SOCK *sock);
 
-// FUNCTION: LEGOINDY 0x006581a0
 void Unk_006581a0(NUFPAR *parser, void *) {
     if (g_unk00ad56bc) {
         g_unk00ad56bc(parser, sockpar_sock);
@@ -1548,7 +1435,6 @@ void NuFParPopCom(NUFPAR *parser);
 void Unk_00655830(void);
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x006581c0
 void SockSysConfigureNuFPar(NUFPAR *parser, void *data) {
     SockParContext *context = (SockParContext *)data;
     i32 sock_index;
@@ -1598,7 +1484,6 @@ void SockSysConfigureNuFPar(NUFPAR *parser, void *data) {
 }
 
 // from saga legoapi/props/system/socksysall.cpp (32 socks here, not 64)
-// FUNCTION: LEGOINDY 0x00658340
 extern "C" void SockSys_Configure(SOCKSYS *sock_sys, char *config, i32 unused, VARIPTR *buf, VARIPTR *buf_end, NUGSCN *gscn) {
     NUFPAR *parser;
     i32 inside_sock;
@@ -1652,7 +1537,6 @@ struct Unk659280Sys {
     Unk659280Sock *socks;
 };
 
-// FUNCTION: LEGOINDY 0x00658440
 void PerspectMidPoint(NUVEC *result, NUVEC *first, NUVEC *second, NUVEC *camera_position) {
     f32 distance[2];
     f32 ratio;
@@ -1665,10 +1549,8 @@ void PerspectMidPoint(NUVEC *result, NUVEC *first, NUVEC *second, NUVEC *camera_
     result->z = (second->z - first->z) * ratio + first->z;
 }
 
-// GLOBAL: LEGOINDY 0x00ad569c
 extern u32 g_unk00ad569c[];
 
-// FUNCTION: LEGOINDY 0x006584c0
 f32 CalculateDistanceToNearestSide(NUVEC *position, SOCKPOSITION *resolved, i32 unused, SOCKSYS *system) {
     SOCK *sock;
     f32 distance;
@@ -1723,7 +1605,6 @@ f32 CalculateDistanceToNearestSide(NUVEC *position, SOCKPOSITION *resolved, i32 
 
 f32 NuVecMagVU0(NUVEC *v);
 
-// FUNCTION: LEGOINDY 0x00658620
 f32 CalculateDistanceToNearestEnd(NUVEC *position, SOCKPOSITION *resolved, i32 unused, SOCKSYS *system) {
     NUVEC flat = *position;
     SOCK *sock = &system->socks[resolved->sock_index];
@@ -1797,7 +1678,6 @@ f32 CalculateDistanceToNearestEnd(NUVEC *position, SOCKPOSITION *resolved, i32 u
 }
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x00658910
 f32 CalculateDistanceToSpecificSideOrEnd(i32 side, NUVEC *position, SOCKPOSITION *resolved, i32 unused, SOCKSYS *system) {
     switch (side) {
         case 0:
@@ -1809,7 +1689,6 @@ f32 CalculateDistanceToSpecificSideOrEnd(i32 side, NUVEC *position, SOCKPOSITION
     }
 }
 
-// FUNCTION: LEGOINDY 0x00658960
 void Unk_00658960(Unk659280Sock **socks, u32 index) {
     g_unk00ad569c[0] = 0;
     for (i32 i = 0; i < 0x20; i += 4) {
@@ -1833,7 +1712,6 @@ void Unk_00658960(Unk659280Sock **socks, u32 index) {
     (*socks)[index].flags &= ~0x100;
 }
 
-// FUNCTION: LEGOINDY 0x00658a90
 void FUN_00658a90(Unk659280Sock **socks) {
     for (i32 i = 0; i < 0x20; i += 4) {
         if (g_unk00ad569c[(u32)i >> 5] & (1 << (i & 0x1f))) {
@@ -1865,7 +1743,6 @@ void NuQuatHermiteInterpolation(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, NUQUAT *q2,
 
 #define SOCK_FLAG_SCALE_LATERAL_OFFSET 0x200
 
-// FUNCTION: LEGOINDY 0x00658b70
 void SockRotationMatrix(SOCKSYS *system, SOCKPOSITION *position, NUMTX *out, i32 stride, i32 mode) {
     i32 first;
     i32 last;
@@ -2025,14 +1902,12 @@ void SockRotationMatrix(SOCKSYS *system, SOCKPOSITION *position, NUMTX *out, i32
 
 #define SOCK_FLAG_TURN_OFF 0x100
 
-// FUNCTION: LEGOINDY 0x00659280
 void SockOn(SOCKSYS *sys, i32 index) {
     if (sys != NULL && (u32)index <= 31 && (sys->socks[index].flags & SOCK_FLAG_TURN_OFF) != 0) {
         sys->socks[index].flags &= ~SOCK_FLAG_TURN_OFF;
     }
 }
 
-// FUNCTION: LEGOINDY 0x006592b0
 void SockOff(SOCKSYS *sys, i32 index) {
     if (sys != NULL && (u32)index <= 31 && (sys->socks[index].flags & SOCK_FLAG_TURN_OFF) == 0) {
         sys->socks[index].flags |= SOCK_FLAG_TURN_OFF;
@@ -2042,7 +1917,6 @@ void SockOff(SOCKSYS *sys, i32 index) {
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x006592e0
 void SockSysSetObjectVisibility(SOCKSYS *system, i32 index, i32 visible) {
     if (system != NULL) {
         SOCK *sock = &system->socks[index];
@@ -2056,7 +1930,6 @@ void SockSysSetObjectVisibility(SOCKSYS *system, i32 index, i32 visible) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00659340
 void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
     SOCK *sock;
     i32 sock_index;
@@ -2223,10 +2096,8 @@ void SockSys_GenerateData(SOCKSYS *sock_sys, VARIPTR *buf, VARIPTR buf_end) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x0093b590
 static i32 complexsockposition_forcesock = -1;
 
-// FUNCTION: LEGOINDY 0x00659a10
 void ComplexSockPosition(SOCKSYS *sock_sys, NUVEC *position, i32 prior_sock, i32 prior_segment, SOCKPOSITION *result) {
     f32 best_distance;
     SOCKPOSITION *best;
@@ -2336,7 +2207,6 @@ static f32 SockFabs(f32 f) {
     return rv;
 }
 
-// FUNCTION: LEGOINDY 0x00659cb0
 i32 SockSysCamera(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, i32 socket_changed, NUVEC *player_camera_positions,
                   NUVEC *player_positions, i32 player_count, SOCKPOSITION *camera_socket_position, NUVEC *camera_position,
                   NUVEC *camera_target, f32 *overlap_blend, f32 *position_seek, f32 *angle_seek, f32 *camera_shake, f32 *separation_scale) {
@@ -2751,11 +2621,9 @@ struct SockCameraResult { // size 0x64
     f32 separation;       // 0x60
 };
 
-// GLOBAL: LEGOINDY 0x0093b594
 extern i32 LastSingleSockWeWereIn;
 
 // from saga-pc nu2api/socksysall.c
-// FUNCTION: LEGOINDY 0x0065afb0
 i32 SockSysCameraWithOverlapBlend(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, i32 socket_changed, NUVEC *player_camera_positions,
                                   NUVEC *player_positions, i32 player_count, SOCKPOSITION *camera_socket_position, NUVEC *camera_position,
                                   NUVEC *camera_target, f32 *overlap_blend, f32 *position_seek, f32 *angle_seek, f32 *camera_shake,

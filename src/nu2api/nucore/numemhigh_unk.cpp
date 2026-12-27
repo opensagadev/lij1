@@ -8,10 +8,8 @@ struct NUMEMHIGHBLOCK {
     u8 reserved[8];
 };
 
-// GLOBAL: LEGOINDY 0x00b0380c
 static NUMEMHIGHBLOCK *freep;
 
-// FUNCTION: LEGOINDY 0x006ab2f0
 void NuAllocHighInit(u32 buffer, u32 size) {
     // The masks are the original's (it never rounded correctly).
     if (buffer & 15) {
@@ -27,7 +25,6 @@ void NuAllocHighInit(u32 buffer, u32 size) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006ab320
 void *NuAllocHigh(u32 size) {
     NUMEMHIGHBLOCK *block;
     NUMEMHIGHBLOCK *previous;
@@ -53,7 +50,6 @@ void *NuAllocHigh(u32 size) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ab380
 void NuFreeHigh(void *ptr) {
     NUMEMHIGHBLOCK *previous;
     NUMEMHIGHBLOCK *block = (NUMEMHIGHBLOCK *)ptr - 1;

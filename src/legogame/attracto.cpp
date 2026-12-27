@@ -6,7 +6,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-// FUNCTION: LEGOINDY 0x0040a5f0
 extern "C" void Attracto_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         ATTRACTO *attracto = (ATTRACTO *)gizmo->object;
@@ -47,7 +46,6 @@ void NewTerrPlatformsOff(void);
 extern NUVEC ShadNorm;
 
 // from saga-pc legogame/attracto.cpp
-// FUNCTION: LEGOINDY 0x0040a740
 static void AttractoInitRecord(ATTRACTO *attracto) {
     f32 height;
     attracto->active_position.y = 0.0f;

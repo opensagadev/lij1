@@ -74,7 +74,6 @@ struct Unk_lb1x00492c90_s {
     void Set(u8 v);
 };
 
-// GLOBAL: LEGOINDY 0x009c2134
 static i32 g_unk009c2134;
 
 struct Unklb1x00492d90 {
@@ -169,17 +168,14 @@ struct Unk_00491980_s {
     Unk_00491980_s *Get();
 };
 
-// FUNCTION: LEGOINDY 0x00491980
 Unk_00491980_s *Unk_00491980_s::Get() {
     return this;
 }
 
-// FUNCTION: LEGOINDY 0x00491990
 i32 Unk_00491990(i32 i) {
     return Customiser_GetSlotState_005f2af0(i) == 2;
 }
 
-// FUNCTION: LEGOINDY 0x004919b0
 i32 Hub_AnyCustomiserSlotState2() {
     return Customiser_GetSlotState_005f2af0(0) == 2 || Customiser_GetSlotState_005f2af0(1) == 2;
 }
@@ -190,13 +186,11 @@ struct Unk_lb1x00492f80_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x00491b70
 bool Hub_HasUnk009c2134() {
     return g_unk009c2134 != 0;
 }
 
 extern void *g_unklb1x009c971c;
-// GLOBAL: LEGOINDY 0x00aab26c
 extern i32 FreePlay;
 extern char *LDataList;
 extern char *ADataList;
@@ -261,7 +255,6 @@ void Hub_StartLevelEntry(char *level) {
 void Arcade_AIKilled(i32);
 
 void Arcade_PlayerKilled(i32 player_index, i32 extra);
-// GLOBAL: LEGOINDY 0x00ad1d50
 extern i32 Arcade;
 
 #include <stddef.h>
@@ -269,9 +262,7 @@ extern i32 Arcade;
 void ResetForceBack(void);
 
 void SetForceBack(GameObject_s *object, NUVEC *position, f32 radius, i32 type);
-// GLOBAL: LEGOINDY 0x009136ac
 extern f32 HubForceBackRadius;
-// GLOBAL: LEGOINDY 0x009123bc
 extern NUVEC HubForceBackPosition;
 
 i32 Arcade_BothPlayersActive(void);
@@ -302,9 +293,7 @@ struct TIMER;
 extern TIMER JoinInTimer;
 extern const char *g_unk00accd88;
 extern char Door_ExitName[];
-// GLOBAL: LEGOINDY 0x00ac16a0
 extern f32 g_unk00ac16a0;
-// GLOBAL: LEGOINDY 0x009c20ac
 extern i32 g_unk009c20ac;
 extern i32 g_unklb1x009cac58;
 
@@ -469,7 +458,6 @@ typedef struct GIZBUILDIT {              // size 0x7c
 void NuSpecialSetVisibility(nuhspecial_s_491c50 *, i32);
 
 // from saga-pc legogame/hub.cpp
-// FUNCTION: LEGOINDY 0x00491c50
 static void HubSetBuildItPiecesVisible(GIZBUILDIT *buildit, i32 count) {
     if (buildit->linked_buildit != NULL) {
         buildit = buildit->linked_buildit;
@@ -648,7 +636,6 @@ struct DOOR_s {                        // size 0x128
 extern struct DOOR_s *Door_Last;
 
 // from saga-pc legogame/hub.cpp
-// FUNCTION: LEGOINDY 0x00491e00
 extern "C" void WipeBackToHub(void) {
     NewMenu(-1, -1, -1);
     ResetTimer(&(*(TIMER_491e00 *)&JoinInTimer), 0);
@@ -659,7 +646,6 @@ extern "C" void WipeBackToHub(void) {
     HubMainRenderTimeHack = 1;
 }
 
-// FUNCTION: LEGOINDY 0x00492a80
 void fun_lb1x00476210() {
     if (GetMenuID() == -1 && Arcade_BothPlayersActive() == 0) {
         SetForceBack(NULL, &HubForceBackPosition, HubForceBackRadius, 4);
@@ -669,7 +655,6 @@ void fun_lb1x00476210() {
 }
 
 // from saga-pc legogame/hub.cpp
-// FUNCTION: LEGOINDY 0x00492ac0
 void Arcade_Kill(i32 player_index, i32 killed_player) {
     if (Arcade != 0 && (player_index == 0 || player_index == 1)) {
         if ((killed_player == 0 || killed_player == 1)) {
@@ -685,19 +670,14 @@ void Arcade_Kill(i32 player_index, i32 killed_player) {
 
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                             u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
-// GLOBAL: LEGOINDY 0x00ad78cc
 extern i32 menu_flash;
-// GLOBAL: LEGOINDY 0x009c5140
 extern i16 g_unk009c5140;
-// GLOBAL: LEGOINDY 0x00a90268
 extern char **TTab;
 
 // from saga-pc legogame/hub.cpp
 void PlaySfx(char *name, struct nuvec_s *position);
-// GLOBAL: LEGOINDY 0x00acc924
 extern char *g_unk00acc924;
 
-// FUNCTION: LEGOINDY 0x00492b20
 void Unk_00492b20(MENU *menu) {
     if (menu->menu_time >= 5.0f) {
         g_unk00acc924 = (char *)WORLD->current_level;
@@ -707,10 +687,8 @@ void Unk_00492b20(MENU *menu) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x009c2144
 extern i32 g_unk009c2144;
 
-// FUNCTION: LEGOINDY 0x00492b90
 extern "C" void Arcade_DrawEndMenu(MENU *menu) {
     if (MenuStopDraw != 0) {
         return;
@@ -724,25 +702,16 @@ struct APICHARACTERMODELLIST { // size 0x4
 };
 
 extern "C" i32 Collection_Got(i32 id);
-// GLOBAL: LEGOINDY 0x00acd554
 extern u8 net_recievedFreePlayList;
-// GLOBAL: LEGOINDY 0x00acd555
 extern i8 net_FreePlayModelCount;
-// GLOBAL: LEGOINDY 0x00acd310
 extern APICHARACTERMODELLIST NetFreePlayModelList[];
-// GLOBAL: LEGOINDY 0x009c30f8
 extern APICHARACTERMODELLIST FreePlayModelList[];
-// GLOBAL: LEGOINDY 0x009c2160
 extern APICHARACTERMODELLIST fplist[];
-// GLOBAL: LEGOINDY 0x009c2154
 static i32 fpcount;
-// GLOBAL: LEGOINDY 0x00aab25c
 extern i32 NextArea_FreePlay;
-// GLOBAL: LEGOINDY 0x00aab26c
 extern i32 FreePlay;
 
 // from saga-pc legogame/hub.cpp
-// FUNCTION: LEGOINDY 0x004934d0
 i32 HubCopyNetworkFreePlayList(void) {
     if (net_recievedFreePlayList == 0) {
         return 0;
@@ -862,17 +831,12 @@ struct Customiser {
     static void Draw3D();
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x009c2720
 extern u16 HubIconWibbleAngle[4];
-// GLOBAL: LEGOINDY 0x009c2728
 extern f32 HubIconWibbleTime[4];
-// GLOBAL: LEGOINDY 0x009c2094
 extern i32 HubIconWibbleRate[4];
 
 // from saga-pc legogame/hub.cpp
-// FUNCTION: LEGOINDY 0x00493670
 void HubUpdateIconWibble(void) {
     for (i32 i = 0; i < 4; ++i) {
         const f32 remaining = HubIconWibbleTime[i] - FRAMETIME;
@@ -948,16 +912,11 @@ extern i32 netclient;
 extern i32 g_unk009c2154;
 extern i32 g_unklb1x009c96ac;
 extern i32 g_unklb1x009c90b8;
-// GLOBAL: LEGOINDY 0x009c20ac
 extern i32 g_unk009c20ac;
-// GLOBAL: LEGOINDY 0x00acc924
 extern char *g_unk00acc924;
 extern i32 g_unklb1x009c5974;
-// GLOBAL: LEGOINDY 0x00aab25c
 extern i32 NextArea_FreePlay;
-// GLOBAL: LEGOINDY 0x00aab26c
 extern i32 FreePlay;
-// GLOBAL: LEGOINDY 0x00ad1d50
 extern i32 Arcade;
 extern i32 g_unk00ad1d40[2];
 
@@ -1206,7 +1165,6 @@ void Unk_00493790(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00494630
 void FUN_00494630(WORLDINFO_s *wi, i32 unused) {
     Customiser::LoadAll(wi);
 }
@@ -1290,7 +1248,6 @@ struct HubCursorCollection {
 };
 
 extern i16 HubFreePlayModel[2];
-// GLOBAL: LEGOINDY 0x009c2720
 extern u16 HubIconWibbleAngle[4];
 extern u8 g_unk00acc8a0[];
 extern i32 g_unk009c2120[2];
@@ -1329,12 +1286,10 @@ struct HubMiniKit {
     f32 glow;       // 0x7c
 };
 
-// FUNCTION: LEGOINDY 0x00494cb0
 void Unk_00494cb0(void) {
 }
 struct nuhspecial_s;
 
-// FUNCTION: LEGOINDY 0x00494cc0
 i32 Unk_00494cc0(void) {
     return GetMenuID();
 }
@@ -1347,40 +1302,23 @@ struct InteractiveDisplayManager {
 };
 
 extern char *ADataList;
-// GLOBAL: LEGOINDY 0x009113f4
 extern f32 HubEpisodeTitleY;
-// GLOBAL: LEGOINDY 0x009113f8
 extern f32 HubEpisodeTitleSize;
-// GLOBAL: LEGOINDY 0x009113fc
 extern f32 HubEpisodeSubtitleY;
-// GLOBAL: LEGOINDY 0x00911400
 extern f32 HubEpisodeSubtitleSize;
-// GLOBAL: LEGOINDY 0x00911404
 extern u8 HubEpisodeRed;
-// GLOBAL: LEGOINDY 0x00911408
 extern u8 HubEpisodeGreen;
-// GLOBAL: LEGOINDY 0x009c26d4
 extern u8 HubEpisodeBlue;
-// GLOBAL: LEGOINDY 0x009113f4
 extern f32 HubEpisodeTitleY;
-// GLOBAL: LEGOINDY 0x009113f8
 extern f32 HubEpisodeTitleSize;
-// GLOBAL: LEGOINDY 0x009113fc
 extern f32 HubEpisodeSubtitleY;
-// GLOBAL: LEGOINDY 0x00911400
 extern f32 HubEpisodeSubtitleSize;
-// GLOBAL: LEGOINDY 0x00911404
 extern u8 HubEpisodeRed;
-// GLOBAL: LEGOINDY 0x00911408
 extern u8 HubEpisodeGreen;
-// GLOBAL: LEGOINDY 0x009c26d4
 extern u8 HubEpisodeBlue;
 extern u32 g_unk0093317c;
-// GLOBAL: LEGOINDY 0x009c4720
 extern f32 goldbricktime;
-// GLOBAL: LEGOINDY 0x009c4700
 extern f32 cointotaltime;
-// GLOBAL: LEGOINDY 0x009c46c4
 extern f32 statstime;
 
 struct HubResetAreaData {
@@ -1429,28 +1367,19 @@ struct HubResetLight {
 };
 
 // from saga-pc legogame/hub.cpp
-// FUNCTION: LEGOINDY 0x00496230
 extern "C" void Hub_ClearStats(void) {
     statstime = 0.0f;
     cointotaltime = 0.0f;
     goldbricktime = 0.0f;
 }
 
-// GLOBAL: LEGOINDY 0x009c2114
 extern i32 HubMiniKitArea;
-// GLOBAL: LEGOINDY 0x009c20b8
 extern f32 HubMiniKitPanelTime;
-// GLOBAL: LEGOINDY 0x009c211c
 extern i32 HubEpisode;
-// GLOBAL: LEGOINDY 0x009c2150
 extern f32 HubStatsTime;
-// GLOBAL: LEGOINDY 0x00ace844
 extern i32 HubLastArea;
-// GLOBAL: LEGOINDY 0x00ace834
 extern f32 HubEpisodeTime;
-// GLOBAL: LEGOINDY 0x00ace838
 extern i32 HubArea;
-// GLOBAL: LEGOINDY 0x00ace840
 extern f32 HubAreaTime;
 
 struct Hub4988f0Inner {
@@ -1468,24 +1397,18 @@ struct Hub4988f0Obj {
     Hub4988f0Inner *inner; // 0x18
 };
 
-// GLOBAL: LEGOINDY 0x00acc938
 extern LEVELDATA_s *g_unk00acc938;
 
 struct STATUSCOLLECT_s {
     u16 completion_points; // 0x00
 };
 
-// GLOBAL: LEGOINDY 0x00aab280
 extern STATUSCOLLECT_s *Game_CompletionSave;
-// GLOBAL: LEGOINDY 0x00aab2d8
 extern i32 COMPLETIONPOINTS;
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOINDY 0x009139e8
 extern nuvec_s g_unk009139e8;
 
 // from saga-pc legogame/hub.cpp
-// FUNCTION: LEGOINDY 0x00496250
 i32 Percent_UpdateHint(HINT *hint) {
     if (hint->unknown_15[1] == 0 && WORLD->current_level == g_unk00acc938 && g_unk00ac16a0 == 0.0f && Game_CompletionSave != NULL &&
         Game_CompletionSave->completion_points >= COMPLETIONPOINTS) {
@@ -1516,7 +1439,6 @@ struct EDATA_s {
     u8 pad4[0x20 - 0x4];
 };
 
-// FUNCTION: LEGOINDY 0x00496bd0
 i32 Unk_00496bd0() {
     i32 id = GetMenuID();
     if (id == 13 || id == 12 || id == 14 || id == 15 || id == 17 || id == 18 || id == 19 || id == 16 || id == 8) {
@@ -1526,7 +1448,6 @@ i32 Unk_00496bd0() {
 }
 
 // from saga-pc legogame/hub.cpp
-// FUNCTION: LEGOINDY 0x00496c20
 extern "C" void Hub_ResetPanel(void) {
     HubAreaTime = 0.0f;
     HubArea = -1;
@@ -1552,19 +1473,14 @@ struct HubWmDisp {
     HubWmArea *sel; // 0x954
 };
 
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOINDY 0x00acc8a0
 extern u8 HubMissionActive0;
-// GLOBAL: LEGOINDY 0x00acc8a1
 extern u8 HubMissionActive1;
-// GLOBAL: LEGOINDY 0x00918a60
 extern f32 STATSPOSY;
 
 void HubInitSelectMode(void);
 
 // from saga-pc legogame/hub.cpp
-// FUNCTION: LEGOINDY 0x004972f0
 extern "C" void MenuInitSelectMode(MENU *) {
     HubInitSelectMode();
 }
@@ -1572,16 +1488,13 @@ extern "C" void MenuInitSelectMode(MENU *) {
 void HubInitBonusMode(void);
 
 // from saga-pc legogame/hub.cpp
-// FUNCTION: LEGOINDY 0x00497300
 extern "C" void MenuInitBonusMode(MENU *) {
     HubInitBonusMode();
 }
 
-// FUNCTION: LEGOINDY 0x00497310
 void Unk_00497310(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00497320
 void Unk_00497320(void) {
     Unk_00493790();
 }
@@ -1598,7 +1511,6 @@ struct HubObjView {
 };
 
 // from saga-pc legogame/hub.cpp
-// FUNCTION: LEGOINDY 0x00497480
 extern "C" i32 Hub_PanelBusy(void) {
     return HubArea != -1 || HubLastArea != -1 || HubMiniKitArea != -1 || HubEpisode != -1;
 }
@@ -1631,12 +1543,9 @@ inline f32 PC_DEVICE_BACKEND::GetActiveAspect() {
     }
 }
 
-// GLOBAL: LEGOINDY 0x009c2720
 extern u16 g_unk009c2720[4];
-// GLOBAL: LEGOINDY 0x009c2728
 extern f32 g_unk009c2728[4];
 
-// FUNCTION: LEGOINDY 0x00493630
 void fun_lb1x00476b70() {
     for (i32 i = 0; i < 4; i++) {
         g_unk009c2720[i] = qrand();
@@ -1667,7 +1576,6 @@ struct World00499f20 {
     Area00499f20 *area;
 };
 
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 struct HubMenuLevel { // size 0x150
@@ -1705,50 +1613,30 @@ struct HubArcadeMode {
     u32 unk8;
 };
 
-// GLOBAL: LEGOINDY 0x009138cc
 extern char **HubArcadeLevels[];
-// GLOBAL: LEGOINDY 0x009c2144
 extern i32 g_unk009c2144;
-// GLOBAL: LEGOINDY 0x00ad1d48
 extern i32 HubArcadeScore[2];
 
 void *FUN_0061f110(i32 *out, char ***tbl);
-// GLOBAL: LEGOINDY 0x009113f4
 extern f32 HubEpisodeTitleY;
-// GLOBAL: LEGOINDY 0x009113f8
 extern f32 HubEpisodeTitleSize;
-// GLOBAL: LEGOINDY 0x009113fc
 extern f32 HubEpisodeSubtitleY;
-// GLOBAL: LEGOINDY 0x00911400
 extern f32 HubEpisodeSubtitleSize;
-// GLOBAL: LEGOINDY 0x00911404
 extern u8 HubEpisodeRed;
-// GLOBAL: LEGOINDY 0x00911408
 extern u8 HubEpisodeGreen;
-// GLOBAL: LEGOINDY 0x009c26d4
 extern u8 HubEpisodeBlue;
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern GameObject_s *Player[8];
-// GLOBAL: LEGOINDY 0x00acc8a0
 extern u8 HubMissionActive0;
-// GLOBAL: LEGOINDY 0x00acc8a1
 extern u8 HubMissionActive1;
-// GLOBAL: LEGOINDY 0x00918a60
 extern f32 STATSPOSY;
-// GLOBAL: LEGOINDY 0x009c20ac
 extern i32 g_unk009c20ac;
-// GLOBAL: LEGOINDY 0x009c519c
 extern i16 g_unk009c519c;
-// GLOBAL: LEGOINDY 0x009c51a8
 extern i16 g_unk009c51a8;
-// GLOBAL: LEGOINDY 0x00ad1d54
 extern i16 *g_unk00ad1d54;
-// GLOBAL: LEGOINDY 0x00a90c40
 extern f32 g_unk00a90c40;
 
 void FUN_004df250(f32 y, i32 active0, i32 active1, f32 alpha, i32 *scores);
 
-// FUNCTION: LEGOINDY 0x004927b0
 void HubDrawArcadeStats(f32 alpha) {
     const i32 menu = GetMenuID();
     const f64 alpha_scaled = alpha * 128.0;
@@ -1837,7 +1725,6 @@ enum HubFreePlayMenuMode {
     FREEPLAY_MENU_STARTING
 };
 
-// GLOBAL: LEGOINDY 0x00ac16a0
 extern f32 g_unk00ac16a0;
 
 struct HubMkPiece {
@@ -1861,9 +1748,7 @@ struct Unklb1x009c96b4 {
     f32 f28;
 };
 
-// GLOBAL: LEGOINDY 0x00acc8a0
 extern u8 HubMissionActive0;
-// GLOBAL: LEGOINDY 0x00acc8a1
 extern u8 HubMissionActive1;
 
 struct HubLightState {
@@ -1877,7 +1762,6 @@ struct HubTerSurface {
 };
 
 extern u8 g_unk00acc8a0[2];
-// GLOBAL: LEGOINDY 0x00ac16a0
 extern f32 g_unk00ac16a0;
 extern u32 g_unklb1x0095f740;
 extern u32 g_unklb1x0095f744;
@@ -1887,7 +1771,6 @@ extern u32 g_unk00933178;
 extern u32 g_unk0093317c;
 extern i32 g_unklb1x009c96ac;
 extern i32 g_unklb1x0095f834;
-// GLOBAL: LEGOINDY 0x00acc924
 extern char *g_unk00acc924;
 extern i32 g_unklb1x009ca990;
 extern i32 g_unklb1x009c5974;
@@ -1911,17 +1794,11 @@ struct Unklb1x_49e_860Vec4 {
     }
 };
 struct HubUpdateView9114;
-// GLOBAL: LEGOINDY 0x00ace838
 extern i32 HubArea;
-// GLOBAL: LEGOINDY 0x00ace840
 extern f32 HubAreaTime;
-// GLOBAL: LEGOINDY 0x00ace844
 extern i32 HubLastArea;
-// GLOBAL: LEGOINDY 0x00ace834
 extern f32 HubEpisodeTime;
-// GLOBAL: LEGOINDY 0x009c211c
 extern i32 HubEpisode;
-// GLOBAL: LEGOINDY 0x009c2150
 extern f32 HubStatsTime;
 
 struct HubPanelArea {
@@ -2006,7 +1883,6 @@ struct HubPlayerPad {
     f32 stick; // 0x28
 };
 
-// GLOBAL: LEGOINDY 0x00aab2d8
 extern i32 COMPLETIONPOINTS;
 
 #define HUB_SAVE_AREA(area, field) (*(u8 *)(g_unklb1x009c59cc + (area) * 12 + 0x77d8 + (field)))
@@ -2020,7 +1896,6 @@ void ReleaseTakeOver(GameObject_s *object, i32 a);
 extern GameObject_s *Player[8];
 
 // from saga-pc legogame/legoapi_tag.cpp
-// FUNCTION: LEGOINDY 0x004a6330
 void ReleaseAllTakeOvers(void) {
     i32 index;
     for (index = 0; index < 8; ++index) {
@@ -2035,7 +1910,6 @@ void TakeOverGameObject2(GameObject_s *rider, GameObject_s *vehicle, i32 blend_c
 void TakeOver2GetIn(GameObject_s *rider, GameObject_s *vehicle);
 
 // from saga-pc legogame/legoapi_tag.cpp
-// FUNCTION: LEGOINDY 0x004a67a0
 void TakeOverGameObject(GameObject_s *rider, GameObject_s *vehicle, i32 blend_camera, i32 immediate) {
     if (immediate != 0) {
         TakeOverGameObject2(rider, vehicle, blend_camera);
@@ -2044,7 +1918,6 @@ void TakeOverGameObject(GameObject_s *rider, GameObject_s *vehicle, i32 blend_ca
     }
 }
 
-// FUNCTION: LEGOINDY 0x004a7ce0
 static f32 NuSinApprox(i32 angle);
 extern i32 Text_Language;
 
@@ -2062,7 +1935,6 @@ extern i32 g_unk009c3d08;
 extern i16 g_unk00aadf90[];
 
 // from lb1 legogame/credits_unk.cpp
-// FUNCTION: LEGOINDY 0x004a7e90
 static i32 Unk_AddCreditEntry(i32 id, u8 flag) {
     i32 count;
     i32 i;
@@ -2095,7 +1967,6 @@ i32 Unk_InlineUser_004a7e90(i32 id, u8 flag) {
     return Unk_AddCreditEntry(id, flag);
 }
 
-// FUNCTION: LEGOINDY 0x004a87a0
 static void Titles_GetName(char *name, char *name2) {
     switch (Text_Language) {
         case 5:

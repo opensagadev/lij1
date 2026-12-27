@@ -227,7 +227,6 @@ struct NUDATHDR {
 
 __int64 NuFileSeek(int file, __int64 offset, int whence);
 
-// FUNCTION: LEGOINDY 0x006b5850
 u16 NuFileReadWChar(int file) {
     i16 value = 0;
     NuFileRead(file, &value, sizeof(u16));
@@ -376,7 +375,6 @@ typedef i32 NUFILE;
 /* Release remainder of a debug print: callers pass nothing, a name or a format with values. */
 NUREPORT NuFileError();
 
-// FUNCTION: LEGOINDY 0x006b58c0
 i32 NuFileBeginBlkRead(NUFILE file, i32 expected_tag) {
     i32 index = nufile_blkcnt++;
     i64 position = NuFilePos(file);
@@ -396,7 +394,6 @@ i32 NuFileBeginBlkRead(NUFILE file, i32 expected_tag) {
     return nufile_blkinfo[index].tag;
 }
 
-// FUNCTION: LEGOINDY 0x006b5970
 int NuFileAlignRead(int file, int mask) {
     int count = 0;
     __int64 position = NuFilePos(file);
@@ -408,7 +405,6 @@ int NuFileAlignRead(int file, int mask) {
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x006b5880
 char NuFilePeekCharUnk006b5880(int file) {
     char c = 0;
 
@@ -495,7 +491,6 @@ struct nuqthdr_s {
 
 NUDATHDR *NuDatOpenEx(const char *filepath, VARIPTR *arena, i32 *size_out, i16 mode);
 
-// FUNCTION: LEGOINDY 0x006b6240
 NUDATHDR *NuDatOpen(const char *filepath, VARIPTR *buf, i32 *unused) {
     return NuDatOpenEx(filepath, buf, unused, 0);
 }

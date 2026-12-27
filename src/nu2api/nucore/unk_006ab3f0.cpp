@@ -296,9 +296,7 @@ typedef struct rdpfctxt_s {
 
 // Multi-character token list (double-NUL terminated), set by
 // NuRDPSetMultiCharTokens.
-// GLOBAL: LEGOINDY 0x00970770
 extern char *rdp_multichar_tokens;
-// GLOBAL: LEGOINDY 0x00b03810
 extern char rdp_default_multichar_tokens[];
 
 struct nuqtentry_s_6aba50 {
@@ -333,7 +331,6 @@ struct nuqthdr_s_6aba50 {
 };
 
 // from lb1 nu2api/nucore/nupad_gen.cpp
-// FUNCTION: LEGOINDY 0x006aba50
 static void NuQTUnfixAddress(nuqthdr_s_6aba50 *header) {
     unsigned int base = -(unsigned int)header;
     for (i32 index = 0; index < header->entry_count; ++index) {
@@ -381,7 +378,6 @@ struct nuqthdr_s_6aba90 {
 };
 
 // from lb1 nu2api/nucore/nupad_gen.cpp
-// FUNCTION: LEGOINDY 0x006aba90
 static void NuQTFixAddress(nuqthdr_s_6aba90 *header) {
     unsigned int base = (unsigned int)header;
     header->entries = (nuqtentry_s_6aba90 *)((u8 *)header->entries + base);
@@ -398,7 +394,6 @@ void Unk_InlineUser_006aba90(nuqthdr_s_6aba90 *header) {
 }
 
 // from lb1 nu2api/nucore/nupad_gen.cpp
-// FUNCTION: LEGOINDY 0x006abac0
 static int isnumordot(char c) {
     if ((c >= '0' && c <= '9') || c == '.') {
         return 1;
@@ -410,7 +405,6 @@ int Unk_InlineUser_006abac0(char c) {
     return isnumordot(c);
 }
 
-// FUNCTION: LEGOINDY 0x006abae0
 void NuRDPSetMultiCharTokens(char *tokens) {
     rdp_multichar_tokens = rdp_default_multichar_tokens;
     if (tokens != NULL) {
@@ -450,7 +444,6 @@ static void NuPPGetBit(REG *bits, REG *bit, REG *src) {
 
 // RNC method 2 decoder; the header is skipped since NuPPLoadBuffer already
 // knows the sizes.
-// FUNCTION: LEGOINDY 0x006abb00
 extern "C" void NuPPUnpack(void *source, void *destination) {
     REG temp;
     REG bit;
@@ -753,7 +746,6 @@ struct nuqthdr_s {
     i32 field_34;
 };
 
-// FUNCTION: LEGOINDY 0x006ab3f0
 static int ElOverlaps(nuqtdim_s *a, nuqtdim_s *b) {
     if (b->x0 < a->x1 && b->x1 > a->x0 && b->y1 < a->y0 && b->y0 > a->y1) {
         return 1;
@@ -761,7 +753,6 @@ static int ElOverlaps(nuqtdim_s *a, nuqtdim_s *b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006ab440
 static i32 InsertData(nuqthdr_s *header, i32 index, void *item) {
     u8 *destination = header->entries[index].data;
     if (destination == NULL) {
@@ -792,7 +783,6 @@ static i32 InsertData(nuqthdr_s *header, i32 index, void *item) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006ab500
 static void RemoveData(nuqthdr_s *header, char *data, i32 count) {
     char *source;
     char *destination;
@@ -807,7 +797,6 @@ static void RemoveData(nuqthdr_s *header, char *data, i32 count) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ab530
 static i32 AddNode(nuqthdr_s *header, i32 child) {
     i32 index = 0;
     if (header->entry_count < header->entry_capacity) {
@@ -820,7 +809,6 @@ static i32 AddNode(nuqthdr_s *header, i32 child) {
     return index;
 }
 
-// FUNCTION: LEGOINDY 0x006ab580
 static i32 AddElementR(nuqthdr_s *header, i32 index, nuqtdim_s *bounds, nuqtdim_s *item_bounds, void *item, i32 depth) {
     i32 result = 0;
     --depth;
@@ -894,7 +882,6 @@ static i32 AddElementR(nuqthdr_s *header, i32 index, nuqtdim_s *bounds, nuqtdim_
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x006ab950
 extern "C" void NuQTAddElement(nuqthdr_s *header, void *item, f32 x0, f32 x1, f32 y0, f32 y1) {
     u16 root = 0;
     nuqtdim_s bounds;
@@ -910,7 +897,6 @@ extern "C" void NuQTAddElement(nuqthdr_s *header, void *item, f32 x0, f32 x1, f3
     AddElementR(header, root, &bounds, &item_bounds, item, header->field_34);
 }
 
-// FUNCTION: LEGOINDY 0x006ab9c0
 extern "C" i32 NuQTCreate(i32 entry_capacity, i32 data_capacity, i32 element_size, i32 field_34, i32 field_30, f32 field_04, f32 field_0c,
                           f32 field_08, f32 field_10, u8 **cursor, u8 **end) {
     *cursor = reinterpret_cast<u8 *>((reinterpret_cast<unsigned int>(*cursor) + 15) & ~unsigned int(15));
@@ -943,12 +929,10 @@ i64 PCThreadMilliseconds(void);
 
 u32 NuTimeStartMilliseconds = 0;
 
-// FUNCTION: LEGOINDY 0x006abec0
 void NuTimeStartFrame(void) {
     NuTimeStartMilliseconds = PCThreadMilliseconds();
 }
 
-// FUNCTION: LEGOINDY 0x006abed0
 u32 NuTimeGetStartFrame(void) {
     return NuTimeStartMilliseconds;
 }

@@ -26,9 +26,7 @@ struct Unk_LastAData {
     char b8e; // 0x8e
 };
 
-// GLOBAL: LEGOINDY 0x00acc8c8
 extern f32 g_unk_00acc8c8;
-// GLOBAL: LEGOINDY 0x00acc8cc
 extern f32 g_unk_00acc8cc;
 
 struct Unk4a64e0Entry {
@@ -122,9 +120,7 @@ struct SCENEPROGRESS {
     SCENESPECIALPROGRESS specials[1];
 };
 
-// GLOBAL: LEGOINDY 0x009c33b8
 extern nuhspecial_s g_unk009c33b8[];
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -338,10 +334,8 @@ struct Unk4abd70Gscn {
 void Credits_GetInfo(f32 *duration, i32 *flag, f32 *alpha);
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOINDY 0x004acba0
 void Credits_Update_Game(void) {
     i32 flag;
 
@@ -350,22 +344,17 @@ void Credits_Update_Game(void) {
     g_unk_00acc8c8 = SeekLinearF(g_unk_00acc8c8, g_unk_00acc8cc, FRAMETIME * 2.0f);
 }
 
-// GLOBAL: LEGOINDY 0x00aab318
 extern i32 GAMEDEMO;
 
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x00aab318
 extern i32 GAMEDEMO;
-// GLOBAL: LEGOINDY 0x00acc924
 extern i32 g_unk00acc924;
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
-// FUNCTION: LEGOINDY 0x004acf90
 void FUN_004acf90(void) {
     f32 ft = FRAMETIME;
     g_unk_00acc8c8 = g_unk_00acc8c8 + ft;
@@ -384,12 +373,9 @@ void FUN_004acf90(void) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00acc92c
 extern void *g_unk00acc92c;
-// GLOBAL: LEGOINDY 0x00acc940
 extern void *g_unk00acc940;
 
-// FUNCTION: LEGOINDY 0x004ad840
 void CreditsGetUnk004ad840(char *obj, i32 *out) {
     void *v = *(void **)(obj + 0x12c);
     if (v == g_unk00acc92c) {
@@ -424,7 +410,6 @@ struct Unk12 {
     i32 a, b, c;
 };
 
-// FUNCTION: LEGOINDY 0x004adbc0
 void CreditsObjRelease(CreditsObj_s *obj) {
     FUN_0061b610(obj);
     if (obj != 0) {
@@ -504,7 +489,6 @@ typedef struct AISCRIPT AISCRIPT;
 
 typedef struct AISYS AISYS;
 
-// FUNCTION: LEGOINDY 0x004af430
 void *Condition_InHubAreaInit(AISYS *system, char *name, AISCRIPT *script) {
     i32 index;
     if (name != NULL) {
@@ -526,7 +510,6 @@ extern i32 g_unk009c4170;
 void DebrisDraw(i32 unused, i32 pass);
 
 // from lb1 legogame/unk_004af510.cpp
-// FUNCTION: LEGOINDY 0x004af510
 static void DrawSortedDebris(i32 paused) {
     UpdateDebrisRenderStackPriority();
     SortDebrisRenderStack();

@@ -2,13 +2,10 @@
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 
-// FUNCTION: LEGOINDY 0x00403fd0
 static void NuPrim2DAddCLR(u32 c);
 
-// FUNCTION: LEGOINDY 0x00404060
 static void NuPrimPushCoordSystemInline(i32 cs);
 
-// FUNCTION: LEGOINDY 0x00404080
 static void NuPrimPopCoordSystemInline(void);
 
 struct Unk00403f00 {
@@ -21,7 +18,6 @@ struct Unk00403f00 {
 };
 
 // `return this` is what produces the `mov eax, ecx` before the stores.
-// FUNCTION: LEGOINDY 0x00403f00
 Unk00403f00 *Unk00403f00::Set(float a, float b, float c, float d) {
     f0 = a;
     f4 = b;
@@ -52,7 +48,6 @@ struct Unk00403f30 {
                      float n, float o, float p);
 };
 
-// FUNCTION: LEGOINDY 0x00403f30
 Unk00403f30 *Unk00403f30::Set(float a, float b, float c, float d, float e, float f, float g, float h, float i, float j, float k, float l,
                               float m, float n, float o, float p) {
     f0 = a;
@@ -205,27 +200,23 @@ struct PC_CONTROL_SCREEN {                  // size 0xec4
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOINDY 0x004040c0
 i32 PC_CONTROL_SCREEN::GetSavedPort(i32 player) {
     return saved_ports[player];
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOINDY 0x004040d0
 void PC_CONTROL_SCREEN::SetPlaySoundFn(void (*callback)(i32)) {
     play_sound = callback;
 }
 
 #define PC_CONTROL_FADE_OUT 3
 
-// FUNCTION: LEGOINDY 0x00404170
 void Unk_00404170(void) {
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOINDY 0x004042b0
 void PC_CONTROL_SCREEN::BeginFadeOut(i32) {
     phase = PC_CONTROL_FADE_OUT;
 }
@@ -236,7 +227,6 @@ i32 PcInput_ScanForAnyInput(u32 excluded, u8 kinds, i32 *kind, i32 *value, i32 s
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOINDY 0x00404380
 i32 PC_CONTROL_SCREEN::WaitForRelease(void) {
     if (release_frames == 0) {
         return 1;
@@ -252,7 +242,6 @@ i32 PC_CONTROL_SCREEN::WaitForRelease(void) {
     return release_frames == 0;
 }
 
-// FUNCTION: LEGOINDY 0x004043f0
 void PC_CONTROL_SCREEN::PlaySoundCallback(i32 sound_id) {
     if (play_sound != 0) {
         play_sound(sound_id);
@@ -261,7 +250,6 @@ void PC_CONTROL_SCREEN::PlaySoundCallback(i32 sound_id) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOINDY 0x00404410
 void PC_CONTROL_SCREEN::ResetReleaseFrames(void) {
     release_frames = release_reset = 3;
     PcInputResetMouseMotion();
@@ -271,7 +259,6 @@ extern "C" i32 PcInput_PortIsKeyboard(i32 port);
 
 extern "C" i32 PcInputBindingPresent(i32 port, i32 action, i32 auxiliary, i32 bank);
 
-// FUNCTION: LEGOINDY 0x00404810
 i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index, i32 device) {
     PC_CONTROL_ITEM *item = &row->items[index];
     i32 kind = item->kind;
@@ -287,7 +274,6 @@ i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index, i32 dev
 struct VUFNT;
 
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
-// GLOBAL: LEGOINDY 0x029f3b8c
 extern VUFNT *g_unk029f3b8c;
 
 struct PcFontGlyph {
@@ -303,7 +289,6 @@ struct PcFontView {
     PcFontGlyph *glyphs;
 };
 
-// FUNCTION: LEGOINDY 0x004048e0
 extern "C" void PcControlFontScale(VUFNT *fontp, f32 width, f32 height, f32 *sx, f32 *sy) {
     if (!fontp) {
         fontp = g_unk029f3b8c;
@@ -325,7 +310,6 @@ extern "C" void PcControlFontScale(VUFNT *fontp, f32 width, f32 height, f32 *sx,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOINDY 0x00404980
 u32 PC_CONTROL_SCREEN::ScaleColour(f32 brightness, f32 alpha, u32 colour) {
     f32 a = (colour >> 24) * alpha;
     if (a > 255.0) {
@@ -348,7 +332,6 @@ u32 PC_CONTROL_SCREEN::ScaleColour(f32 brightness, f32 alpha, u32 colour) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOINDY 0x00404ae0
 u32 PC_CONTROL_SCREEN::ScaleAlpha(f32 alpha, u32 colour) {
     f32 scaled = (colour >> 24) * alpha;
     if (scaled > 255.0) {
@@ -363,7 +346,6 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
 void NuPrimFlushCount(void);
 
-// FUNCTION: LEGOINDY 0x00404b80
 void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height, f32 brightness, f32 alpha, f32 deadzone_value) {
     u32 colour = ScaleAlpha(alpha * opacity, 0x40c88080);
     FUN_006cc500(13, 5, material);
@@ -427,7 +409,6 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
 void NuPrimFlushCount(void);
 
-// FUNCTION: LEGOINDY 0x00405080
 void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height, f32 brightness, f32 bars, f32 level) {
     f32 base = height * 0.5f;
     u32 colour = ScaleAlpha(opacity * brightness, 0x40c88080);
@@ -468,7 +449,6 @@ void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOINDY 0x00405410
 void PC_CONTROL_SCREEN::ClearTextKeys(void) {
     for (i32 i = 0; i < 12; ++i) {
         text[i].key = 0;
@@ -477,7 +457,6 @@ void PC_CONTROL_SCREEN::ClearTextKeys(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOINDY 0x00405440
 u32 PC_CONTROL_SCREEN::HashString(const char *string) {
     i32 count = NuStrLen(string);
     if (!count) {
@@ -509,7 +488,6 @@ u32 PC_CONTROL_SCREEN::HashString(const char *string) {
     return hash;
 }
 
-// FUNCTION: LEGOINDY 0x00405770
 i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
     i32 count = 0;
     PC_CONTROL_ITEM *item = row->items;
@@ -525,18 +503,12 @@ i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
     return count;
 }
 
-// GLOBAL: LEGOINDY 0x00904180
 extern PC_CONTROL_ITEM *PcControlRows[];
-// GLOBAL: LEGOINDY 0x0098dc80
 extern const char *PcControlText[];
-// GLOBAL: LEGOINDY 0x00904000
 extern i16 *PcControlTextIds[];
-// GLOBAL: LEGOINDY 0x00a90268
 extern char **TTab;
-// GLOBAL: LEGOINDY 0x00904230
 extern PC_CONTROL_SCREEN PcControlScreen;
 
-// FUNCTION: LEGOINDY 0x004057c0
 void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer, VARIPTR *end) {
     if (!config->rows) {
         config->rows = PcControlRows;
@@ -550,15 +522,12 @@ void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer, VARIPTR *end)
     PcControlScreen.Register(config, buffer, end);
 }
 
-// GLOBAL: LEGOINDY 0x00904238
 extern u8 g_unk00904238;
 
-// FUNCTION: LEGOINDY 0x004058d0
 i32 FUN_004058d0(void) {
     return g_unk00904238;
 }
 
-// FUNCTION: LEGOINDY 0x004058e0
 i32 PC_CtrlConfigGetPlayerPort(i32 player) {
     if (player < 0) {
         return -1;
@@ -598,7 +567,6 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 align
 
 extern "C" i32 PcControlWrapText(char *string, f32 max_width);
 
-// FUNCTION: LEGOINDY 0x00406c00
 f32 PC_CONTROL_SCREEN::DrawText(char *string, f32 x, f32 y, f32 z, i32 alignment, f32 sx, f32 sy, u32 colour, i32 mode, f32 wrap) {
     f32 scale_x;
     f32 scale_y;
@@ -621,7 +589,6 @@ f32 PC_CONTROL_SCREEN::DrawText(char *string, f32 x, f32 y, f32 z, i32 alignment
 }
 
 // from saga-pc legoapi/control_setup.cpp
-// FUNCTION: LEGOINDY 0x00406dd0
 void PC_CONTROL_SCREEN::DrawQueuedText(f32 delta) {
     delta += delta;
     PC_CONTROL_TEXT *entry = text;
@@ -977,22 +944,18 @@ void PC_CONTROL_SCREEN::Draw(void) {
     TextScaleY = old_y;
 }
 
-// GLOBAL: LEGOINDY 0x00904230
 extern PC_CONTROL_SCREEN PcControlScreen;
 
-// FUNCTION: LEGOINDY 0x00408040
 i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second, f32 elapsed) {
     return PcControlScreen.Update(first, second, elapsed);
 }
 
-// FUNCTION: LEGOINDY 0x00408070
 void PcControlDraw(void) {
     PcControlScreen.Draw();
 }
 
 extern "C" void PcInputResetMouseMotion(void);
 
-// FUNCTION: LEGOINDY 0x00408220
 void Unk_00408220(void) {
 }
 
@@ -1132,32 +1095,26 @@ typedef struct PC_WINDOW_OPTIONS {  // size 0x480
 #endif
 } PC_WINDOW_OPTIONS;
 
-// FUNCTION: LEGOINDY 0x00408260
 i32 PC_WINDOW_OPTIONS::GetAspectMode() {
     return aspect_mode;
 }
 
-// FUNCTION: LEGOINDY 0x00408270
 i32 PC_WINDOW_OPTIONS::GetSfxVolume() {
     return sfxvolume;
 }
 
-// FUNCTION: LEGOINDY 0x00408280
 i32 PC_WINDOW_OPTIONS::GetMusicVolume() {
     return musicvolume;
 }
 
-// FUNCTION: LEGOINDY 0x00408290
 i32 PC_WINDOW_OPTIONS::GetMasterVolume() {
     return mastervolume;
 }
 
-// FUNCTION: LEGOINDY 0x004082a0
 u8 PC_WINDOW_OPTIONS::IsMusicEnabled() {
     return musicenabled;
 }
 
-// FUNCTION: LEGOINDY 0x004082b0
 u32 PC_DEVICE_BACKEND::GetAspectMode() {
     u32 mode = g_unk009207e0;
     if (mode == 3) {
@@ -1171,7 +1128,6 @@ struct Unk004082d0 {
     i32 value;
 };
 
-// SYNTHETIC: LEGOINDY 0x004082d0 `vector ctor iterator'
 Unk004082d0 *Unk_VectorUser_004082d0(i32 count) {
     return new Unk004082d0[count];
 }

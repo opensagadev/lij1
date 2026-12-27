@@ -31,9 +31,7 @@ struct NuPadCurvePoint {
     float y;
 };
 
-// GLOBAL: LEGOINDY 0x009707e8
 int g_nuPadUnk9707e8 = 1;
-// GLOBAL: LEGOINDY 0x00b0386c
 short g_nuPadUnkb0386c; // CurrentStringBank
 
 struct NuPadUnk006ae2e0 {
@@ -52,7 +50,6 @@ struct NuPadUnk006ae2e0 {
     void SetPool(int *pool, int size);
 };
 
-// FUNCTION: LEGOINDY 0x006ae2e0
 NuPadUnk006ae2e0 *NuPadUnk006ae2e0::Clear() {
     b0 = 0;
     i4 = 0;
@@ -61,7 +58,6 @@ NuPadUnk006ae2e0 *NuPadUnk006ae2e0::Clear() {
     return this;
 }
 
-// FUNCTION: LEGOINDY 0x006ae2f0
 NuPadUnk006ae2e0::NuPadUnk006ae2e0(int size) {
     b0 = 0;
     ic = i4 = (int)new char[size];
@@ -69,14 +65,12 @@ NuPadUnk006ae2e0::NuPadUnk006ae2e0(int size) {
 }
 
 // Mac VirtualStackAllocator::~VirtualStackAllocator.
-// FUNCTION: LEGOINDY 0x006ae320
 NuPadUnk006ae2e0::~NuPadUnk006ae2e0() {
     if (b0 && ic) {
         delete (char *)ic;
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ae340
 void NuPadUnk006ae2e0::setExternalMemoryPool(void *pool, unsigned long size) {
     if (b0 && ic) {
         delete (char *)ic;
@@ -88,7 +82,6 @@ void NuPadUnk006ae2e0::setExternalMemoryPool(void *pool, unsigned long size) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006ae380
 i32 NuStrCpyWC(char *dst, const char *src, const char *replacement) {
     i32 copied = 0;
     if (src == NULL) {
@@ -119,7 +112,6 @@ i32 NuStrCpyWC(char *dst, const char *src, const char *replacement) {
 typedef u16 NUWCHAR;
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006ae810
 i32 NuStrNCpyW(NUWCHAR *dst, const NUWCHAR *src, i32 n) {
     i32 count = 0;
 
@@ -147,7 +139,6 @@ i32 NuStrNCpyW(NUWCHAR *dst, const NUWCHAR *src, i32 n) {
 NUWCHAR NuToUpperW(NUWCHAR c);
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006aebf0
 void NuStrUprW(NUWCHAR *dst, const NUWCHAR *src) {
     while (*src != 0) {
         *dst = NuToUpperW(*src);
@@ -158,7 +149,6 @@ void NuStrUprW(NUWCHAR *dst, const NUWCHAR *src) {
 }
 
 // from saga nu2api/nucore/nustring_c.cpp
-// FUNCTION: LEGOINDY 0x006aee40
 f32 NuAToF(char *string) {
     f32 dividend = 0.0f;
     f32 divisor = 1.0f;
@@ -198,7 +188,6 @@ f32 NuAToF(char *string) {
     return dividend / divisor;
 }
 
-// FUNCTION: LEGOINDY 0x006ae3e0
 void NuStrCat(char *dst, const char *src) {
     while (*dst) {
         dst++;
@@ -211,7 +200,6 @@ void NuStrCat(char *dst, const char *src) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ae470
 int NuStrCpy(char *dst, const char *src) {
     char *start = dst;
     if (src) {
@@ -223,7 +211,6 @@ int NuStrCpy(char *dst, const char *src) {
     return dst - start;
 }
 
-// FUNCTION: LEGOINDY 0x006ae4f0
 char *NuStrChr(char *s, char c) {
     for (; *s; s++) {
         if (*s == c) {
@@ -233,7 +220,6 @@ char *NuStrChr(char *s, char c) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006ae550
 int NuStrLen(const char *s) {
     int n = 0;
     while (*s) {
@@ -243,7 +229,6 @@ int NuStrLen(const char *s) {
     return n;
 }
 
-// FUNCTION: LEGOINDY 0x006ae650
 int NuStrCmp(const char *a, const char *b) {
     if (!a) {
         return -1;
@@ -268,7 +253,6 @@ int NuStrCmp(const char *a, const char *b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006ae690
 int NuStrNCmp(const char *a, const char *b, int n) {
     if (!a) {
         return -1;
@@ -302,7 +286,6 @@ int NuStrNCmp(const char *a, const char *b, int n) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006ae7e0
 int NuStrCpyW(unsigned short *dst, const unsigned short *src) {
     int count = 0;
     if (src == NULL) {
@@ -316,7 +299,6 @@ int NuStrCpyW(unsigned short *dst, const unsigned short *src) {
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x006ae8d0
 int NuStrLenW(const unsigned short *s) {
     int n = 0;
     while (*s) {
@@ -326,7 +308,6 @@ int NuStrLenW(const unsigned short *s) {
     return n;
 }
 
-// FUNCTION: LEGOINDY 0x006aef00
 int NuAToI(const char *s) {
     int value = 0;
     int sign = 0;
@@ -346,7 +327,6 @@ int NuAToI(const char *s) {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x006af2e0
 unsigned char NuToUpper(unsigned char c) {
     if ((unsigned char)(c - 'a') <= 'z' - 'a' || c >= 0xe0) {
         c -= 0x20;
@@ -354,12 +334,10 @@ unsigned char NuToUpper(unsigned char c) {
     return c;
 }
 
-// FUNCTION: LEGOINDY 0x006af630
 void NuStringTableSetFormat(int value) {
     g_nuPadUnk9707e8 = value;
 }
 
-// FUNCTION: LEGOINDY 0x006af650
 void NuStringTableSetBank(unsigned int value) {
     if (value <= 2) {
         g_nuPadUnkb0386c = (short)value;
@@ -384,10 +362,8 @@ typedef struct nustringbank_s {
     int max_strings;
 } NUSTRINGBANK;
 
-// GLOBAL: LEGOINDY 0x00b03848
 extern NUSTRINGBANK StringBank[3];
 
-// FUNCTION: LEGOINDY 0x006ae520
 char *NuStrRChr(char *s, char c) {
     char *p = s;
     while (*p) {
@@ -408,7 +384,6 @@ int NuStrLenW(const unsigned short *s);
 
 #pragma auto_inline(off)
 
-// FUNCTION: LEGOINDY 0x006af440
 int NuAsciiToUnicode(unsigned short *dst, const char *src) {
     int n = 0;
     *dst = 0;
@@ -423,7 +398,6 @@ int NuAsciiToUnicode(unsigned short *dst, const char *src) {
 
 #pragma auto_inline(on)
 
-// FUNCTION: LEGOINDY 0x006ae600
 char *NuStrStr(char *haystack, const char *needle) {
     while (*haystack) {
         char *h = haystack;
@@ -440,7 +414,6 @@ char *NuStrStr(char *haystack, const char *needle) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006af5d0
 unsigned char *NuUTF8CharFromUnicode(unsigned char *dst, unsigned short c) {
     if (c < 0x80) {
         *dst++ = (unsigned char)c;
@@ -535,7 +508,6 @@ struct NUFILEDEVICE {
 // ------------------------------------------------------
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006ae420
 int NuStrNCat(char *dst, const char *src, int n) {
     int count;
 
@@ -559,7 +531,6 @@ int NuStrNCat(char *dst, const char *src, int n) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006ae4a0
 int NuStrNCpy(char *dst, const char *src, int n) {
     int count = 0;
 
@@ -585,7 +556,6 @@ int NuStrNCpy(char *dst, const char *src, int n) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006ae570
 int NuStrLenU(u8 *str) {
     int offset = 0;
     int characters = 0;
@@ -601,7 +571,6 @@ int NuStrLenU(u8 *str) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006ae5b0
 int NuStrFindPosU(u8 *text, int character_index) {
     int index = 0;
     int count = 0;
@@ -621,7 +590,6 @@ int NuStrFindPosU(u8 *text, int character_index) {
     return index;
 }
 
-// FUNCTION: LEGOINDY 0x006aec40
 void NuPadWStrCpyLower(unsigned short *dst, const unsigned short *src) {
     while (*src) {
         unsigned short c = *src;
@@ -634,12 +602,10 @@ void NuPadWStrCpyLower(unsigned short *dst, const unsigned short *src) {
     *dst = *src;
 }
 
-// FUNCTION: LEGOINDY 0x006aec90
 int NuVSPrintf(char *buf, const char *fmt, va_list args) {
     return vsprintf(buf, fmt, args);
 }
 
-// FUNCTION: LEGOINDY 0x006aeca0
 extern "C" int NuSPrintf(char *buf, const char *fmt, ...) {
     va_list args;
     va_start(args, fmt);
@@ -647,7 +613,6 @@ extern "C" int NuSPrintf(char *buf, const char *fmt, ...) {
     return NuStrLen(buf);
 }
 
-// FUNCTION: LEGOINDY 0x006aecd0
 int NuIsAlNum(char c) {
     switch (c) {
         case '0':
@@ -719,7 +684,6 @@ int NuIsAlNum(char c) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006af3c0
 void NuUnicodeToUTF8(unsigned char *dst, const unsigned short *src) {
     if (!src) {
         return;
@@ -744,7 +708,6 @@ void NuUnicodeToUTF8(unsigned char *dst, const unsigned short *src) {
     *dst = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006af480
 void NuUTF8ToUnicode(unsigned short *dst, unsigned char *src) {
     if (src == NULL) {
         return;
@@ -778,7 +741,6 @@ void NuUTF8ToUnicode(unsigned short *dst, unsigned char *src) {
     *dst = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006af530
 unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src) {
     unsigned short c[3];
 
@@ -797,7 +759,6 @@ unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006af320
 void NuUnicodeToAscii(char *dst, const unsigned short *src) {
     i32 index = 0;
 
@@ -972,7 +933,6 @@ typedef struct _nugenericpad_s {
 
 typedef unsigned short NUWCHAR;
 
-// FUNCTION: LEGOINDY 0x006ae700
 NUWCHAR NuToUpperW(NUWCHAR c) {
     if (c >= 0x61 && c <= 0x7a) {
         c -= 0x20;
@@ -983,7 +943,6 @@ NUWCHAR NuToUpperW(NUWCHAR c) {
     return c;
 }
 
-// FUNCTION: LEGOINDY 0x006ae720
 NUWCHAR NuToLowerW(NUWCHAR c) {
     if (c >= 0x41 && c <= 0x5a) {
         c += 0x20;
@@ -994,7 +953,6 @@ NUWCHAR NuToLowerW(NUWCHAR c) {
     return c;
 }
 
-// FUNCTION: LEGOINDY 0x006ae740
 void NuStrCatW(NUWCHAR *str, const NUWCHAR *ext) {
     while (*str != 0) {
         ++str;
@@ -1007,7 +965,6 @@ void NuStrCatW(NUWCHAR *str, const NUWCHAR *ext) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ae780
 int NuStrNCatW(NUWCHAR *str, const NUWCHAR *ext, int n) {
     while (*str != 0) {
         ++str;
@@ -1027,7 +984,6 @@ int NuStrNCatW(NUWCHAR *str, const NUWCHAR *ext, int n) {
     return copied;
 }
 
-// FUNCTION: LEGOINDY 0x006ae860
 NUWCHAR *NuStrChrW(NUWCHAR *str, NUWCHAR c) {
     while (*str != 0) {
         if (*str == c) {
@@ -1038,7 +994,6 @@ NUWCHAR *NuStrChrW(NUWCHAR *str, NUWCHAR c) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006ae890
 NUWCHAR *NuStrRChrW(NUWCHAR *str, NUWCHAR c) {
     NUWCHAR *cursor = str;
     while (*cursor != 0) {
@@ -1053,7 +1008,6 @@ NUWCHAR *NuStrRChrW(NUWCHAR *str, NUWCHAR c) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006ae8f0
 NUWCHAR *NuStrStrW(NUWCHAR *str, const NUWCHAR *sub) {
     while (*str != 0) {
         NUWCHAR *cursor = str;
@@ -1076,7 +1030,6 @@ NUWCHAR *NuStrStrW(NUWCHAR *str, const NUWCHAR *sub) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006ae9f0
 int NuStrCmpW(const NUWCHAR *a, const NUWCHAR *b) {
     NUWCHAR ca;
     NUWCHAR cb;
@@ -1101,7 +1054,6 @@ int NuStrCmpW(const NUWCHAR *a, const NUWCHAR *b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006aed50
 int NuIsAl(char c) {
     switch (c) {
         case 'A':
@@ -1163,7 +1115,6 @@ int NuIsAl(char c) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006aedc0
 char *NuIToA(i32 value, char *buffer, i32 radix) {
     char reversed[33];
     char *digit = reversed;
@@ -1183,7 +1134,6 @@ char *NuIToA(i32 value, char *buffer, i32 radix) {
     return buffer;
 }
 
-// FUNCTION: LEGOINDY 0x006aef50
 i32 NuStrToL(char *str, char **end, i32 radix) {
     i32 value = 0;
     i32 sign = 0;
@@ -1231,7 +1181,6 @@ i32 NuStrToL(char *str, char **end, i32 radix) {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x006af010
 int NuIsAlW(NUWCHAR c) {
     switch (c) {
         case 'A':
@@ -1293,7 +1242,6 @@ int NuIsAlW(NUWCHAR c) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006af080
 NUWCHAR *NuIToAW(i32 value, NUWCHAR *buffer, i32 radix) {
     NUWCHAR reversed[33];
     NUWCHAR *digit = reversed;
@@ -1313,7 +1261,6 @@ NUWCHAR *NuIToAW(i32 value, NUWCHAR *buffer, i32 radix) {
     return buffer;
 }
 
-// FUNCTION: LEGOINDY 0x006af100
 f32 NuAToFW(const NUWCHAR *str) {
     f32 value = 0.0f;
     f32 divisor = 1.0f;
@@ -1339,7 +1286,6 @@ f32 NuAToFW(const NUWCHAR *str) {
     return value / divisor;
 }
 
-// FUNCTION: LEGOINDY 0x006af1d0
 i32 NuAToIW(const NUWCHAR *str) {
     i32 value = 0;
     i32 sign = 0;
@@ -1359,7 +1305,6 @@ i32 NuAToIW(const NUWCHAR *str) {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x006af220
 i32 NuStrToLW(NUWCHAR *str, NUWCHAR **end, i32 radix) {
     i32 value = 0;
     i32 sign = 0;
@@ -1407,7 +1352,6 @@ i32 NuStrToLW(NUWCHAR *str, NUWCHAR **end, i32 radix) {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x006aea40
 i32 NuStrICmpW(NUWCHAR *a, NUWCHAR *b) {
     NUWCHAR a_cursor;
     NUWCHAR b_cursor;
@@ -1439,7 +1383,6 @@ i32 NuStrICmpW(NUWCHAR *a, NUWCHAR *b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006aead0
 i32 NuStrNCmpW(const NUWCHAR *a, const NUWCHAR *b, i32 n) {
     NUWCHAR ca, cb;
     if (a == 0) {
@@ -1472,7 +1415,6 @@ i32 NuStrNCmpW(const NUWCHAR *a, const NUWCHAR *b, i32 n) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006aeb40
 i32 NuStrNICmpW(const NUWCHAR *a, const NUWCHAR *b, i32 n) {
     NUWCHAR ca, cb;
     if (a == 0) {
@@ -1509,19 +1451,16 @@ i32 NuStrNICmpW(const NUWCHAR *a, const NUWCHAR *b, i32 n) {
 // NuStringTableGetFormat, NuStringTableSetBank, NuStringTableUnload,
 // NuStringTableGetById) -------------------------------------------------------
 
-// FUNCTION: LEGOINDY 0x006af640
 int NuStringTableGetFormat(void) {
     return g_nuPadUnk9707e8;
 }
 
-// FUNCTION: LEGOINDY 0x006af660
 void NuStringTableUnload(void) {
     StringBank[g_nuPadUnkb0386c].strings = 0;
     StringBank[g_nuPadUnkb0386c].max_strings = 0;
     StringBank[g_nuPadUnkb0386c].string_count = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006af690
 NUWCHAR *NuStringTableGetById(int id) {
     unsigned int bank = 0;
 
@@ -1541,7 +1480,6 @@ NUWCHAR *NuStringTableGetById(int id) {
     return StringBank[bank].strings[id].str_utf16;
 }
 
-// FUNCTION: LEGOINDY 0x006af6e0
 void NuStrGetFilenameNoExt(char *dst, char *src, int size) {
     char *extension;
     char *separator;
@@ -1569,7 +1507,6 @@ void NuStrGetFilenameNoExt(char *dst, char *src, int size) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006af7c0
 void NuStrGetPath(char *dst, char *src) {
     char *separator = NuStrRChr(src, '/');
     char *backslash = NuStrRChr(src, '\\');
@@ -1584,7 +1521,6 @@ void NuStrGetPath(char *dst, char *src) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006af840
 void NuStrGetExt(char *dst, char *src) {
     char *separator;
     char *extension = NuStrRChr(src, '.');
@@ -1606,7 +1542,6 @@ void NuStrGetExt(char *dst, char *src) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006af910
 void NuStrSubstituteString(char *dst, char *src, char *search, char *replacement) {
     int matched = 0;
     while (*src != 0) {
@@ -1639,14 +1574,10 @@ void NuStrSubstituteString(char *dst, char *src, char *search, char *replacement
 
 // --- bad word filter (saga nustring_c.cpp) ----------------------------------
 
-// GLOBAL: LEGOINDY 0x009707f0
 static unsigned short bad_equiv[][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i', '1'}, {'l', '1'}, {'o', '0'}, {'t', '7'}, {0, 0}};
-// GLOBAL: LEGOINDY 0x00970810
 unsigned short *bad_fluff = (unsigned short *)L"!$%^&*()_+-={}[]@~#?<>,. ";
-// GLOBAL: LEGOINDY 0x00b03870
 static NUWCHAR **BadWords;
 
-// FUNCTION: LEGOINDY 0x006af9f0
 static int NuStringCharEquiv(unsigned short a, unsigned short b) {
     int i = 0;
     if (a == b) {
@@ -1665,7 +1596,6 @@ static int NuStringCharEquiv(unsigned short a, unsigned short b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006afa50
 static int NuStringIsFluff(unsigned short character) {
     int i = 0;
     while (bad_fluff[i] != 0) {
@@ -1677,7 +1607,6 @@ static int NuStringIsFluff(unsigned short character) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006afa80
 static unsigned short *NuStringBadSubString(const unsigned short *text, const unsigned short *word, int *length, int whole_word) {
     const unsigned short *cursor;
     const unsigned short *match;
@@ -1719,7 +1648,6 @@ static unsigned short *NuStringBadSubString(const unsigned short *text, const un
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x006afbe0
 int NuStringFilterBadWordsW(NUWCHAR *dest, NUWCHAR *source, NUWCHAR *replacement) {
     int i = 0;
     int changed = 0;
@@ -1750,7 +1678,6 @@ int NuStringFilterBadWordsW(NUWCHAR *dest, NUWCHAR *source, NUWCHAR *replacement
     return changed;
 }
 
-// FUNCTION: LEGOINDY 0x006afcc0
 int NuStringFilterBadWords(unsigned char *dest, unsigned char *source, unsigned char *replacement) {
     int changed;
     NUWCHAR text[128];
@@ -1762,7 +1689,6 @@ int NuStringFilterBadWords(unsigned char *dest, unsigned char *source, unsigned 
     return changed;
 }
 
-// FUNCTION: LEGOINDY 0x006ae950
 NUWCHAR *NuStrIStrW(NUWCHAR *str, const NUWCHAR *sub) {
     while (*str != 0) {
         NUWCHAR *cursor = str;
@@ -1785,7 +1711,6 @@ NUWCHAR *NuStrIStrW(NUWCHAR *str, const NUWCHAR *sub) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006af300
 u8 NuToLower(u8 c) {
     if (c >= 'A' && c <= 'Z') {
         c += 0x20;

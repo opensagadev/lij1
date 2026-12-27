@@ -8,7 +8,6 @@
 #include "lb1/gameapi/gameapi_types.h"
 #include <stdlib.h>
 
-// FUNCTION: LEGOINDY 0x006198d0
 static f32 NuSinApprox(i32 angle);
 
 struct Slot00ad1c60 {
@@ -18,10 +17,8 @@ struct Slot00ad1c60 {
     char pad14[0xc];
 };
 
-// GLOBAL: LEGOINDY 0x00ad1c60
 extern Slot00ad1c60 g_unk00ad1c60[1];
 
-// FUNCTION: LEGOINDY 0x00619a40
 Slot00ad1c60 *Unk_00619a40(void *p) {
     if (!p) {
         return 0;
@@ -34,7 +31,6 @@ Slot00ad1c60 *Unk_00619a40(void *p) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00619ac0
 Slot00ad1c60 *Unk_00619ac0() {
     for (i32 i = 0; i < 1; i++) {
         if (!g_unk00ad1c60[i].active) {
@@ -51,7 +47,6 @@ struct Unk00ad1c60 {
     char pad2[16];
 };
 
-// FUNCTION: LEGOINDY 0x00619a80
 Unk00ad1c60 *SuperCarry_FindCoopCarryByObj(void *key) {
     if (!key) {
         return 0;
@@ -82,9 +77,7 @@ struct Unk00619af0Slot {
 #define g_slots ((Unk00619af0Slot *)g_unk00ad1c60)
 
 extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
-// GLOBAL: LEGOINDY 0x0081dfe4
 extern f32 g_unklb1x009ca98c;
-// GLOBAL: LEGOINDY 0x00ad1c84
 extern i32 g_unk00ad1c84;
 extern u32 ClimbTypes[][7];
 
@@ -196,7 +189,6 @@ void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count,
 // matrix origin.
 
 // from lb1 gameapi/unk_00619a40.cpp
-// FUNCTION: LEGOINDY 0x00619af0
 static i32 FUN_00619af0(void *key) {
     i32 i;
     i32 which;
@@ -228,7 +220,6 @@ i32 Unk_InlineUser_00619af0(void *key) {
     return FUN_00619af0(key);
 }
 
-// FUNCTION: LEGOINDY 0x0061a3b0
 i32 FUN_0061a3b0(char *obj) {
     f32 m[16];
     nuvec_s mn;
@@ -246,7 +237,6 @@ i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b, i
 
 void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position);
 
-// FUNCTION: LEGOINDY 0x0061a420
 void FUN_0061a420(char *obj) {
     char *inner = *(char **)(obj + 0x228);
     i32 layer = -1;
@@ -304,7 +294,6 @@ void FUN_0061ace0(char *obj, f32 *out, f32 offset) {
 }
 struct nuvec_s;
 
-// FUNCTION: LEGOINDY 0x0061adf0
 void FUN_0061adf0(char *obj, f32 *out, f32 *add) {
     f32 v[3];
     ((u32 *)out)[0] = *(u32 *)(obj + 0x80);
@@ -328,7 +317,6 @@ struct ADDPART_s {
 
 i32 FUN_0061a3b0(char *obj);
 
-// FUNCTION: LEGOINDY 0x0061b520
 i32 FUN_0061b520(char *obj, i32 flag) {
     if (g_unk00ad1c80 != 0 && g_unk00ad1c80(obj) != 0 && (*(u8 *)(obj + 0x1fc + 0) & 0x80)) {
         if (flag == 0 || (*(u8 *)(obj + 0x24d) != 0 && ObjLandReady((GameObject_s *)obj) != 0)) {

@@ -9,7 +9,6 @@ i32 NuAngSub(i32 a, i32 b);
 
 void PartRandomizeSeedsUnk(char *p);
 
-// FUNCTION: LEGOINDY 0x00490920
 void FUN_00490920(char *p) {
     *(u32 *)(p + 0x10c) |= 0x80;
     PartRandomizeSeedsUnk(p);
@@ -23,7 +22,6 @@ void FUN_00490920(char *p) {
     *(f32 *)(p + 0x84) = NuFabs(*(f32 *)(p + 0x84));
 }
 
-// FUNCTION: LEGOINDY 0x00491370
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;
@@ -65,7 +63,6 @@ struct PC_DEVICE_BACKEND { // size 0x700
     f32 GetActiveAspect();
 };
 
-// FUNCTION: LEGOINDY 0x00491920
 // 0: 4:3, 1: 16:9, 2: 16:10, 3: custom.
 f32 PC_DEVICE_BACKEND::GetActiveAspect() {
     switch (g_unk009207e0) {

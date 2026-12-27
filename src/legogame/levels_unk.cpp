@@ -28,7 +28,6 @@ struct Unk503870Entry {
     u8 pad[7];
 };
 struct GameObject_s;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unk004fdce0Bolt {
@@ -63,9 +62,7 @@ struct FactoryObs {
     u32 flags;
 };
 struct nuvec_s;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 struct Unklb1x_503_ad0Mtx {
@@ -274,10 +271,8 @@ struct Unk50a3e0Dims {
     i8 locator;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 struct PART_s;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 struct Unklb1x00492cb0 {
@@ -512,7 +507,6 @@ struct Unklb1x0050bc50Obj {
     f32 f30; // 0x30
 };
 
-// GLOBAL: LEGOINDY 0x00933ea0
 extern i32 g_unk00933ea0;
 extern i32 FreePlay;
 
@@ -655,7 +649,6 @@ struct Unklb1x00513130 {
     void Update(f32 x);
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unk_lb1x00512e90_s {
@@ -853,9 +846,7 @@ i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 
 void NuFParDestroy(NUFPAR *parser);
-// GLOBAL: LEGOINDY 0x00acc8b0
 extern LEVELDATA *levelconfig_ldata;
-// GLOBAL: LEGOINDY 0x00936268
 extern nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[];
 
 typedef void (*LEVELFIXUPFN)(void);
@@ -866,7 +857,6 @@ typedef struct LEVELFIXUP {
     LEVELFIXUPFN fns[10]; // 0x08
 } LEVELFIXUP;
 
-// FUNCTION: LEGOINDY 0x005f05c0
 void LevelConfig_BeforeLoad(LEVELDATA *level, char *buffer, nufpcomjmp_s *keywords) {
     NUFPAR *parser = NuFParCreateMem("levelbeforeload", buffer, 0xffff);
     if (parser == 0) {
@@ -886,7 +876,6 @@ void LevelConfig_BeforeLoad(LEVELDATA *level, char *buffer, nufpcomjmp_s *keywor
 f32 NuFParGetFloat(NUFPAR *parser);
 
 // from lb1 legogame/levels_unk.cpp
-// FUNCTION: LEGOINDY 0x005f0980
 static void LC_AL_SetFlags(NUFPAR *parser, u32 flag) {
     levelconfig_ldata->flags |= flag;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
@@ -899,7 +888,6 @@ void Unk_InlineUser_005f0980(NUFPAR *parser, u32 a, u32 b) {
     LC_AL_SetFlags(parser, b);
 }
 
-// FUNCTION: LEGOINDY 0x005f1150
 void LC_AL_conveyor(NUFPAR *fp) {
     while (NuFParGetWord(fp) != 0) {
         if (NuStrICmp(fp->word_buf, "xspeed") == 0) {
@@ -910,10 +898,8 @@ void LC_AL_conveyor(NUFPAR *fp) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00936290
 extern nufpcomjmp_s LevelConfig_AfterLoad_GenericKeywords[];
 
-// FUNCTION: LEGOINDY 0x005f11f0
 void LevelConfig_AfterLoad(LEVELDATA *level, char *buffer, nufpcomjmp_s *keywords) {
     NUFPAR *parser = NuFParCreateMem("levelafterload", buffer, 0xffff);
     if (parser == 0) {
@@ -942,19 +928,12 @@ typedef struct LEVELOBJECT {
     char *name;
 } LEVELOBJECT;
 
-// GLOBAL: LEGOINDY 0x00acc960
 extern i32 LEVELOBJECTCOUNT;
-// GLOBAL: LEGOINDY 0x00acc964
 static i32 LEVELOBJECTMAX;
-// GLOBAL: LEGOINDY 0x00acc96c
 extern char *ExtraLevelObject_NameTable;
-// GLOBAL: LEGOINDY 0x00acc974
 extern i32 ExtraLevelObject_NameTableIndex;
-// GLOBAL: LEGOINDY 0x00acc970
 extern i32 ExtraLevelObject_NameTableSize;
-// GLOBAL: LEGOINDY 0x00acc95c
 extern LEVELOBJECT *ObjTabList;
-// GLOBAL: LEGOINDY 0x00acc968
 extern i32 EXTRALEVELOBJECTCOUNT;
 
 struct LEVELSPLINE {
@@ -966,16 +945,11 @@ struct LEVELSPLINE {
     i16 area;
 };
 
-// GLOBAL: LEGOINDY 0x00acc954
 extern LEVELSPLINE *LevSplList;
-// GLOBAL: LEGOINDY 0x00acc958
 extern i32 LEVELSPLINECOUNT;
-// GLOBAL: LEGOINDY 0x009361c8
 extern i32 levspl_i_start;
-// GLOBAL: LEGOINDY 0x009361cc
 extern i32 levspl_i_startcam;
 
-// FUNCTION: LEGOINDY 0x005f1280
 void LevelSplines_InitForGame(LEVELSPLINE *splines) {
     LevSplList = splines;
     LEVELSPLINECOUNT = 0;
@@ -994,13 +968,9 @@ void LevelSplines_InitForGame(LEVELSPLINE *splines) {
     }
 }
 struct Unklb1x_60f_100Mission;
-// GLOBAL: LEGOINDY 0x009361d8
 extern i32 LEVOBJREF_FIRSTOBJ;
-// GLOBAL: LEGOINDY 0x009361dc
 extern i32 LEVOBJREF_LASTOBJ;
-// GLOBAL: LEGOINDY 0x009361e0
 extern i32 LEVOBJREF_FIRSTREFOBJ;
-// GLOBAL: LEGOINDY 0x009361e4
 extern i32 LEVOBJREF_LASTREFOBJ;
 
 void Unk_005efcc0(i32 size);
@@ -1008,7 +978,6 @@ void Unk_005efcc0(i32 size);
 // from saga legoapi/world/levelobjects.cpp
 // LEVELOBJECTMAX is a file static (Mac: local bss); as an extern its store
 // was scheduled the same wherever it stood.
-// FUNCTION: LEGOINDY 0x005f1520
 void LevelObjects_InitForGame(LEVELOBJECT *tab, VARIPTR *buf, VARIPTR *buf_end, i32 max, i32 name_table_size) {
     LEVOBJREF_FIRSTOBJ = -1;
     LEVOBJREF_LASTOBJ = -1;
@@ -1055,7 +1024,6 @@ void LevelObjects_InitForGame(LEVELOBJECT *tab, VARIPTR *buf, VARIPTR *buf_end, 
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f1600
 i32 LevelObject_AddExtra(char *name, i32 kind) {
     if (LEVELOBJECTCOUNT >= LEVELOBJECTMAX) {
         return 0;
@@ -1078,7 +1046,6 @@ i32 LevelObject_AddExtra(char *name, i32 kind) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x005f18f0
 i32 LevelObject_FindIndexFromName(char *name) {
     if (ObjTabList == 0) {
         return -1;
@@ -1091,7 +1058,6 @@ i32 LevelObject_FindIndexFromName(char *name) {
     return -1;
 }
 
-// GLOBAL: LEGOINDY 0x00a9af98
 extern char ConfigBuffer[];
 
 extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
@@ -1099,7 +1065,6 @@ extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 i32 Text_StripComments(char *in, char *out, i32 flag);
 
 // from saga-pc legoapi/levels.cpp
-// FUNCTION: LEGOINDY 0x005f1a10
 char *LevelObject_FindNameFromIndex(i32 index) {
     char *name = "";
     if (ObjTabList == NULL || index < 0 || index >= LEVELOBJECTCOUNT) {
@@ -1110,7 +1075,6 @@ char *LevelObject_FindNameFromIndex(i32 index) {
 }
 
 // from saga-pc legoapi/levels.cpp
-// FUNCTION: LEGOINDY 0x005f1a40
 i32 LevelObject_GetReflection(i32 index) {
     if (index != -1 && index >= LEVOBJREF_FIRSTOBJ && index <= LEVOBJREF_LASTOBJ) {
         return LEVOBJREF_FIRSTREFOBJ - LEVOBJREF_FIRSTOBJ + index;
@@ -1119,7 +1083,6 @@ i32 LevelObject_GetReflection(i32 index) {
 }
 
 // from saga-pc legoapi/levels.cpp
-// FUNCTION: LEGOINDY 0x005f1a70
 i32 LevelObject_FindIndexFromName_RefOnly(char *name) {
     i32 end;
     i32 i;
@@ -1138,7 +1101,6 @@ i32 LevelObject_FindIndexFromName_RefOnly(char *name) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x005f1ad0
 void Level_LoadConfigFile(WORLDINFO_s *world) {
     char name[128];
 
@@ -1157,195 +1119,157 @@ void Level_LoadConfigFile(WORLDINFO_s *world) {
 
 i32 NuFParGetInt(NUFPAR *parser);
 
-// FUNCTION: LEGOINDY 0x005f0550
 void LC_BL_mipmapmode(NUFPAR *parser) {
     levelconfig_ldata->mipmapmode = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0580
 void LC_BL_max_ter_groups(NUFPAR *parser) {
     levelconfig_ldata->max_ter_groups = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f05a0
 void LC_BL_max_ter_platforms(NUFPAR *parser) {
     levelconfig_ldata->max_ter_platforms = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f06d0
 void LC_AL_backr_top(NUFPAR *parser) {
     levelconfig_ldata->backr_top = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f06f0
 void LC_AL_backg_top(NUFPAR *parser) {
     levelconfig_ldata->backg_top = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0710
 void LC_AL_backb_top(NUFPAR *parser) {
     levelconfig_ldata->backb_top = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0730
 void LC_AL_backr_bottom(NUFPAR *parser) {
     levelconfig_ldata->backr_bottom = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0750
 void LC_AL_backg_bottom(NUFPAR *parser) {
     levelconfig_ldata->backg_bottom = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0770
 void LC_AL_backb_bottom(NUFPAR *parser) {
     levelconfig_ldata->backb_bottom = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f08c0
 void LC_AL_hover_height(NUFPAR *parser) {
     levelconfig_ldata->hover_height = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f08e0
 void LC_AL_blobshadow_alpha(NUFPAR *parser) {
     levelconfig_ldata->blobshadow_alpha = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0900
 void LC_AL_blobshadow_fadenear(NUFPAR *parser) {
     levelconfig_ldata->blob_shadow_fade_near = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0920
 void LC_AL_blobshadow_fadefar(NUFPAR *parser) {
     levelconfig_ldata->blob_shadow_fade_far = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0940
 void LC_AL_reflect_range(NUFPAR *parser) {
     levelconfig_ldata->reflect_range = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0960
 void LC_AL_reflect_y(NUFPAR *parser) {
     levelconfig_ldata->reflect_y = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0d30
 void LC_AL_cam_tilt(NUFPAR *parser) {
     levelconfig_ldata->cam_tilt = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0d50
 void LC_AL_raycaststep(NUFPAR *parser) {
     levelconfig_ldata->raycaststep = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0d70
 void LC_AL_plat_scan_dist(NUFPAR *parser) {
     levelconfig_ldata->plat_scan_dist = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0d90
 void LC_AL_waterripple_startcol_r(NUFPAR *parser) {
     levelconfig_ldata->waterripple_startcol_r = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0db0
 void LC_AL_waterripple_startcol_g(NUFPAR *parser) {
     levelconfig_ldata->waterripple_startcol_g = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0dd0
 void LC_AL_waterripple_startcol_b(NUFPAR *parser) {
     levelconfig_ldata->waterripple_startcol_b = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0df0
 void LC_AL_waterripple_startcol_a(NUFPAR *parser) {
     levelconfig_ldata->waterripple_startcol_a = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0e10
 void LC_AL_waterripple_endcol_r(NUFPAR *parser) {
     levelconfig_ldata->waterripple_endcol_r = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0e30
 void LC_AL_waterripple_endcol_g(NUFPAR *parser) {
     levelconfig_ldata->waterripple_endcol_g = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0e50
 void LC_AL_waterripple_endcol_b(NUFPAR *parser) {
     levelconfig_ldata->waterripple_endcol_b = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0e70
 void LC_AL_waterripple_endcol_a(NUFPAR *parser) {
     levelconfig_ldata->waterripple_endcol_a = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0e90
 void LC_AL_waterripple_life(NUFPAR *parser) {
     levelconfig_ldata->waterripple_life = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0f80
 void LC_AL_cam_look_rot_mul_x(NUFPAR *parser) {
     levelconfig_ldata->cam_look_rot_mul_x = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0fa0
 void LC_AL_cam_look_rot_mul_y(NUFPAR *parser) {
     levelconfig_ldata->cam_look_rot_mul_y = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0fc0
 void LC_AL_campos_seek(NUFPAR *parser) {
     levelconfig_ldata->campos_seek = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0fe0
 void LC_AL_camang_seek(NUFPAR *parser) {
     levelconfig_ldata->camang_seek = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f1000
 void LC_AL_shadowtype(NUFPAR *parser) {
     levelconfig_ldata->shadowtype = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f11d0
 void LC_AL_char_clip_dist(NUFPAR *parser) {
     levelconfig_ldata->char_clip_dist = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005f0640
 void LC_AL_backr(NUFPAR *parser) {
     levelconfig_ldata->backr_bottom = NuFParGetInt(parser);
     levelconfig_ldata->backr_top = levelconfig_ldata->backr_bottom;
 }
 
-// FUNCTION: LEGOINDY 0x005f0670
 void LC_AL_backg(NUFPAR *parser) {
     levelconfig_ldata->backg_bottom = NuFParGetInt(parser);
     levelconfig_ldata->backg_top = levelconfig_ldata->backg_bottom;
 }
 
-// FUNCTION: LEGOINDY 0x005f06a0
 void LC_AL_backb(NUFPAR *parser) {
     levelconfig_ldata->backb_bottom = NuFParGetInt(parser);
     levelconfig_ldata->backb_top = levelconfig_ldata->backb_bottom;
 }
 
-// FUNCTION: LEGOINDY 0x005f0570
 void LC_BL_fix_strobing_anims(NUFPAR *parser) {
     levelconfig_ldata->flags |= 0x100;
 }
 
-// FUNCTION: LEGOINDY 0x005f09c0
 void LC_AL_metal(NUFPAR *parser) {
     levelconfig_ldata->flags |= 0x1000;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
@@ -1353,7 +1277,6 @@ void LC_AL_metal(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f0a10
 void LC_AL_in_space(NUFPAR *parser) {
     levelconfig_ldata->flags |= 0x40000;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
@@ -1361,7 +1284,6 @@ void LC_AL_in_space(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f0a60
 void LC_AL_override_nopickupgravity(NUFPAR *parser) {
     levelconfig_ldata->flags |= 0x400000;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
@@ -1369,7 +1291,6 @@ void LC_AL_override_nopickupgravity(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f0b10
 void LC_AL_pickups_to_panel(NUFPAR *parser) {
     levelconfig_ldata->flags |= 0x80000;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
@@ -1377,7 +1298,6 @@ void LC_AL_pickups_to_panel(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f0b60
 void LC_AL_forget_takeovers(NUFPAR *parser) {
     levelconfig_ldata->flags |= 0x100000;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
@@ -1385,7 +1305,6 @@ void LC_AL_forget_takeovers(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f0bb0
 void LC_AL_narrow_socks(NUFPAR *parser) {
     levelconfig_ldata->flags |= 0x200000;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
@@ -1393,7 +1312,6 @@ void LC_AL_narrow_socks(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f0c00
 void LC_AL_camera_rain(NUFPAR *parser) {
     levelconfig_ldata->flags |= 0x4000;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
@@ -1401,7 +1319,6 @@ void LC_AL_camera_rain(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f0c50
 void LC_AL_terrain_rain(NUFPAR *parser) {
     levelconfig_ldata->flags |= 0x8000;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
@@ -1409,7 +1326,6 @@ void LC_AL_terrain_rain(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f0ca0
 void LC_AL_double_score(NUFPAR *parser) {
     levelconfig_ldata->flags |= 0x800;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
@@ -1417,7 +1333,6 @@ void LC_AL_double_score(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f0cf0
 void LC_AL_flat_terrain(NUFPAR *parser) {
     levelconfig_ldata->flags |= 0x10;
     if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
@@ -1427,7 +1342,6 @@ void LC_AL_flat_terrain(NUFPAR *parser) {
 
 i32 GetSfxId(char *name);
 
-// FUNCTION: LEGOINDY 0x005f0790
 void LC_AL_farclip_hack(NUFPAR *parser) {
     f32 v = NuFParGetFloat(parser);
     if (v < 0.1f) {
@@ -1438,7 +1352,6 @@ void LC_AL_farclip_hack(NUFPAR *parser) {
     levelconfig_ldata->farclip_hack = v;
 }
 
-// FUNCTION: LEGOINDY 0x005f0810
 void LC_AL_farclip(NUFPAR *parser) {
     i32 v = NuFParGetInt(parser);
     if (v < 10) {
@@ -1449,7 +1362,6 @@ void LC_AL_farclip(NUFPAR *parser) {
     levelconfig_ldata->farclip = v;
 }
 
-// FUNCTION: LEGOINDY 0x005f0850
 void LC_AL_nearclip(NUFPAR *parser) {
     f32 v = NuFParGetFloat(parser);
     if (v < 0.001f) {
@@ -1460,7 +1372,6 @@ void LC_AL_nearclip(NUFPAR *parser) {
     levelconfig_ldata->nearclip = v;
 }
 
-// FUNCTION: LEGOINDY 0x005f0ab0
 void LC_AL_hidden_icons(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, "on") == 0) {
@@ -1473,7 +1384,6 @@ void LC_AL_hidden_icons(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f0eb0
 void LC_AL_cam_pullback_dist(NUFPAR *parser) {
     f32 v = NuFParGetFloat(parser);
     if (v < 0.0f) {
@@ -1482,7 +1392,6 @@ void LC_AL_cam_pullback_dist(NUFPAR *parser) {
     levelconfig_ldata->cam_pullback_dist = v;
 }
 
-// FUNCTION: LEGOINDY 0x005f0f00
 void LC_AL_cam_lateral_dist(NUFPAR *parser) {
     f32 v = NuFParGetFloat(parser);
     if (v < 0.0f) {
@@ -1491,14 +1400,12 @@ void LC_AL_cam_lateral_dist(NUFPAR *parser) {
     levelconfig_ldata->cam_lateral_dist = v;
 }
 
-// FUNCTION: LEGOINDY 0x005f0f50
 void LC_AL_cam_look_rot_mul(NUFPAR *parser) {
     f32 v = NuFParGetFloat(parser);
     levelconfig_ldata->cam_look_rot_mul_y = v;
     levelconfig_ldata->cam_look_rot_mul_x = v;
 }
 
-// FUNCTION: LEGOINDY 0x005f1020
 void LC_AL_music(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         levelconfig_ldata->music_tracks[0][0] = music_man.GetTrackHandle(1, parser->word_buf);
@@ -1507,7 +1414,6 @@ void LC_AL_music(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f10a0
 void LC_AL_music_other(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         levelconfig_ldata->music_tracks[0][1] = music_man.GetTrackHandle(1, parser->word_buf);
@@ -1516,7 +1422,6 @@ void LC_AL_music_other(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f1120
 void LC_AL_sfx_ambient(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         levelconfig_ldata->sfx_ambient = GetSfxId(parser->word_buf);
@@ -1543,7 +1448,6 @@ struct Unklb1x0060ef10Obj {
     Unklb1x0060ef10Vt *vt;
 };
 
-// FUNCTION: LEGOINDY 0x005f1c10
 void FUN_005f1c10(Unk005f1c10Obj *obj) {
     void (*cb)(void *) = obj->vt->callback;
     if (cb != NULL) {
@@ -1575,16 +1479,12 @@ void CompleteLevel(WORLDINFO_s *world) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 struct Unk5dd1d0;
 
 Unk5dd1d0 *FUN_005dd1d0(i32 id);
-// GLOBAL: LEGOINDY 0x00acc908
 extern u8 g_unk00acc908[];
-// GLOBAL: LEGOINDY 0x00acc8c8
 extern f32 g_unk_00acc8c8;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unklb1x_60f_100Mission {
@@ -1592,7 +1492,6 @@ struct Unklb1x_60f_100Mission {
     i8 v;
 };
 
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 i32 Players_AveragePos(struct nuvec_s *position, struct SOCKPOSITION_s *socket_position);
@@ -1600,10 +1499,8 @@ i32 Players_AveragePos(struct nuvec_s *position, struct SOCKPOSITION_s *socket_p
 f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 extern u8 *FindDoorEntry_005f6fd0(WORLDINFO_s *world, i32 a, i32 b, nuvec_s *pos);
-// GLOBAL: LEGOINDY 0x00933ea0
 extern i32 g_unk00933ea0;
 
-// FUNCTION: LEGOINDY 0x005f1e30
 void LevelStreaming_DoorOverride(WORLDINFO_s *world, LEVELDATA_s *level, f32 radius, f32 *distance) {
     nuvec_s position;
     if (level != NULL && Players_AveragePos(&position, NULL) != 0) {
@@ -1645,7 +1542,6 @@ struct Unklb1x0060f330Menu {
     f32 fa4; // 0xa4
 };
 
-// FUNCTION: LEGOINDY 0x005f2080
 static i32 FUN_005f2080(i32 id, f32 t, i32 idx) {
     switch (g_unk00acc908[idx]) {
         case 1: {
@@ -1670,7 +1566,6 @@ static i32 FUN_005f2080(i32 id, f32 t, i32 idx) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005f20f0
 void FUN_005f20f0(i32 id, i32 idx, f32 t) {
     if (FUN_005f2080(id, t, idx)) {
         CompleteLevel(WORLD);

@@ -10,7 +10,6 @@
 
 static f32 NuFabs(f32 f);
 
-// FUNCTION: LEGOINDY 0x006548d0
 static f32 NuSinApprox(i32 angle);
 
 static f32 NuCosApprox(i32 angle);
@@ -30,37 +29,22 @@ extern "C" int NuWindRand(void);
 void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
-// GLOBAL: LEGOINDY 0x00931fe0
 extern f32 debris_time_increment;
-// GLOBAL: LEGOINDY 0x0093b3b0
 extern i32 NuRainKey;
-// GLOBAL: LEGOINDY 0x0093b3b4
 extern i32 testrain;
-// GLOBAL: LEGOINDY 0x0093b3b8
 extern NUMTX NuRainOldCameraMtx;
-// GLOBAL: LEGOINDY 0x00a23728
 extern DEBRIS_INFO **debtab;
-// GLOBAL: LEGOINDY 0x00a23730
 extern DEBRISKEY *debkeydata;
-// GLOBAL: LEGOINDY 0x00ad5678
 extern i32 NuRainTwist;
-// GLOBAL: LEGOINDY 0x00ad567c
 extern i32 NuRainYaw;
-// GLOBAL: LEGOINDY 0x00ad5680
 extern i32 NuRainTilt;
-// GLOBAL: LEGOINDY 0x00ad5684
 extern i32 NuRainPitch;
-// GLOBAL: LEGOINDY 0x00ad5688
 extern i32 NuRainInactive;
-// GLOBAL: LEGOINDY 0x00ad568c
 extern i32 NuRainWob;
-// GLOBAL: LEGOINDY 0x00ad5690
 extern f32 NuRainFall;
-// GLOBAL: LEGOINDY 0x029f3980
 extern "C" NUCAMERA CameraMtx;
 
 // from saga-pc nu2api/nurain.c
-// FUNCTION: LEGOINDY 0x006549a0
 void NuRainProcess(i32 paused) {
     NuTimeBarSlotBegin(0, 3, (i32) "cre");
     if (NuRainOldCameraMtx.m00 == 123456.0) {
@@ -179,12 +163,10 @@ done:
     NuTimeBarSlotEnd(0, 3);
 }
 
-// GLOBAL: LEGOINDY 0x0093b3f8
 extern f32 NuRainUVs[8];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nurain.c
-// FUNCTION: LEGOINDY 0x006551d0
 void NuRainSetTexture(f32 u0, f32 v0, f32 u1, f32 v1) {
     f32 left = u0 * 0.00390625;
     f32 right;
@@ -201,21 +183,17 @@ void NuRainSetTexture(f32 u0, f32 v0, f32 u1, f32 v1) {
     NuRainUVs[7] = (v1 - v0) * 0.00048828125;
 }
 
-// FUNCTION: LEGOINDY 0x00655260
 void Unk_00655260(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00655270
 void Unk_00655270(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00655280
 void Unk_00655280(i32 unused) {
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nurain.c
-// FUNCTION: LEGOINDY 0x00655290
 void NuRainSetFall(f32 fall) {
     if (fall < 0.0f) {
         NuRainFall = 0.0f;

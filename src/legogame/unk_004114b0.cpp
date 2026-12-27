@@ -118,7 +118,6 @@ struct Objectlb1x00412f80 {
 };
 
 // from saga-pc legogame/hub.cpp (Indy_PrepareBigJump)
-// FUNCTION: LEGOINDY 0x004114b0
 i32 FUN_004114b0(Packetlb1x00411d90 *packet, Objectlb1x00412f80 *object) {
     char *owner = (char *)object->owner;
     PathNode00411d90 *destination = &packet->path->nodes[packet->connection->node_indices[packet->direction == 0]];

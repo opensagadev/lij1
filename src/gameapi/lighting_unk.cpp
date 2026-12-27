@@ -22,16 +22,13 @@ typedef struct PC_GLOBAL_LIGHTING_STATE { // size 0x78
 i32 NuRndrSetDirectionalLightsPS(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
 
 i32 NuRndrSetAmbientLightPS(const NUVEC *colour);
-// GLOBAL: LEGOINDY 0x029f25c0
 extern PC_GLOBAL_LIGHTING_STATE PCGlobalLightingState;
 
-// FUNCTION: LEGOINDY 0x00612a30
 static i32 LightingSetAmbientLight(NUVEC *ambient) {
     PCGlobalLightingState.ambient = *ambient;
     return NuRndrSetAmbientLightPS(ambient);
 }
 
-// FUNCTION: LEGOINDY 0x00612970
 static void ZeroLightSetupPrivate(NUVEC *direction0, NUVEC *colour0, NUVEC *direction1, NUVEC *colour1, NUVEC *direction2, NUVEC *colour2) {
     PCGlobalLightingState.direction[0] = *direction0;
     PCGlobalLightingState.direction[1] = *direction1;
@@ -48,7 +45,6 @@ static i32 LightingSetAmbientLight(NUVEC *ambient);
 // Keeps that copy alive until a real caller keeps the call.
 #pragma inline_depth(0)
 #pragma inline_depth()
-// GLOBAL: LEGOINDY 0x029e72a0
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
 
 struct Unk_00612d70Obj {
@@ -80,25 +76,21 @@ struct Light612b70 {
     void SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up);
 };
 
-// FUNCTION: LEGOINDY 0x006128a0
 static void LightingLookAtD3D(NUMTX *view, NUVEC *eye, NUVEC *target, NUVEC *up) {
     NuMtxLookAtD3D(view, eye, target, up);
 }
 
-// FUNCTION: LEGOINDY 0x00612b10
 static void NormaliseLightVec4(LightVec4 &destination, LightVec4 &source) {
     NuVecNorm((nuvec_s *)&destination, (nuvec_s *)&source);
     destination.w = 1.0f;
 }
 
 // from saga-pc legoapi/lighting.cpp
-// FUNCTION: LEGOINDY 0x00612b30
 void LightVec4::NormaliseXYZ() {
     NuVecNorm((nuvec_s *)this, (nuvec_s *)this);
     w = 1.0f;
 }
 
-// FUNCTION: LEGOINDY 0x00612b70
 void Light612b70::SetLookAt(NUVEC *eye, NUVEC *target, NUVEC *up) {
     light_direction4.SetXYZW(target->x - eye->x, target->y - eye->y, target->z - eye->z, 0.0f);
     NormaliseLightVec4(light_direction4, light_direction4);
@@ -114,7 +106,6 @@ struct Unk00612c10Light {
     void SetOrthoProjection(f32 left, f32 right, f32 bottom, f32 top, f32 near_plane, f32 far_plane);
 };
 
-// FUNCTION: LEGOINDY 0x00612c10
 void Unk00612c10Light::SetOrthoProjection(f32 left, f32 right, f32 bottom, f32 top, f32 near_plane, f32 far_plane) {
     parameter_4 = 0;
     NuMtxSetOrthoBlend((numtx_s *)projection, left, right, bottom, top, near_plane, far_plane);
@@ -124,7 +115,6 @@ struct Unk612c60Obj {
     void SetParam(i32 id, f32 v);
 };
 
-// FUNCTION: LEGOINDY 0x00612c60
 void Unk612c60Obj::SetParam(i32 id, f32 v) {
     char *p = (char *)this;
     switch (id) {
@@ -174,7 +164,6 @@ void Unk612c60Obj::SetParam(i32 id, f32 v) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00612d70
 void Unk_00612d70Obj::Activate(i32 value) {
     if (on) {
         nuspecial_shadow_manager.AddUnk006e1e20(this);
@@ -183,20 +172,16 @@ void Unk_00612d70Obj::Activate(i32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00612da0
 void Unk_00612da0(void) {
 }
 
 // from saga-pc legoapi/lighting.cpp
-// FUNCTION: LEGOINDY 0x00612db0
 void SetLights(NUVEC *colour0, NUVEC *direction0, NUVEC *colour1, NUVEC *direction1, NUVEC *colour2, NUVEC *direction2, NUVEC *ambient) {
     ZeroLightSetupPrivate(direction0, colour0, direction1, colour1, direction2, colour2);
     LightingSetAmbientLight(ambient);
 }
 
-// GLOBAL: LEGOINDY 0x00ad5840
 extern NUVEC APIObjectZeroMomentumPC;
-// GLOBAL: LEGOINDY 0x0093b798
 extern NUVEC LightingUnitDirection;
 
 extern void rtlResetEx(void *a, i32 b);
@@ -217,7 +202,6 @@ struct Unk63de30Buf {
 
 extern void FUN_005825b0(void *a);
 
-// FUNCTION: LEGOINDY 0x00612e00
 void FUN_00612e00(void *a, f32 b) {
     Unk63de30Buf local = *(Unk63de30Buf *)a;
     f32 *p = (f32 *)&local;
@@ -238,7 +222,6 @@ void FUN_00612e00(void *a, f32 b) {
 
 extern void FUN_00582620(void *a);
 
-// FUNCTION: LEGOINDY 0x00612f00
 void SetLights_Specular_RTLDATA(void *a, f32 b) {
     Unk63de30Buf local = *(Unk63de30Buf *)a;
     f32 *p = (f32 *)&local;
@@ -257,29 +240,19 @@ void SetLights_Specular_RTLDATA(void *a, f32 b) {
     FUN_00582620(&local);
 }
 
-// GLOBAL: LEGOINDY 0x00938498
 extern NUVEC PanelLightingColours[3];
-// GLOBAL: LEGOINDY 0x009384bc
 extern NUVEC g_unk009384bc;
-// GLOBAL: LEGOINDY 0x009384c8
 extern NUVEC g_unk009384c8;
-// GLOBAL: LEGOINDY 0x009384d4
 extern NUVEC g_unk009384d4;
-// GLOBAL: LEGOINDY 0x009384e0
 extern NUVEC PanelLightingAmbient;
-// GLOBAL: LEGOINDY 0x009384fc
 extern NUVEC g_unk009384fc;
-// GLOBAL: LEGOINDY 0x029f265c
 extern NUVEC g_unk029f265c;
-// GLOBAL: LEGOINDY 0x029f2668
 extern i32 g_unk029f2668;
 extern NUVEC4 g_unk029f266c;
-// GLOBAL: LEGOINDY 0x029f267c
 extern i32 g_unk029f267c;
 
 i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 
-// FUNCTION: LEGOINDY 0x00612a60
 static __forceinline i32 LightingSetSpecularLight(NUVEC *direction, NUVEC4 *intensity) {
     if (direction != NULL) {
         g_unk029f265c = *direction;
@@ -304,7 +277,6 @@ static __forceinline void PanelLightScale(NUVEC *out, const NUVEC *in, f32 s) {
 }
 
 // from saga-pc legoapi/lighting.cpp SetPanelLights
-// FUNCTION: LEGOINDY 0x00613100
 void FUN_00613100(f32 intensity) {
     NUVEC colours[3];
     NUVEC ambient;
@@ -329,7 +301,6 @@ void FUN_00613100(f32 intensity) {
     LightingSetSpecularLight(&g_unk009384fc, NULL);
 }
 
-// FUNCTION: LEGOINDY 0x00613220
 void FUN_00613220(void *c, void *b, void *a) {
     rtlResetEx(b, 1);
     if (c != NULL) {
@@ -337,21 +308,17 @@ void FUN_00613220(void *c, void *b, void *a) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x0081e3b1
 extern const char g_str0081e3b1[];
 
-// FUNCTION: LEGOINDY 0x00613260
 const char *rtlGetEnvPath(void) {
     return g_str0081e3b1;
 }
 
-// FUNCTION: LEGOINDY 0x00613270
 char *rtlGetEnvSceneName(void) {
     return WORLD->config_file;
 }
 
 // from saga-pc legoapi/lighting.cpp
-// FUNCTION: LEGOINDY 0x00613290
 void SetZeroLights(void) {
     NUVEC black = {0, 0, 0};
     ZeroLightSetupPrivate(&LightingUnitDirection, &black, &LightingUnitDirection, &black, &LightingUnitDirection, &black);
@@ -359,12 +326,9 @@ void SetZeroLights(void) {
 }
 
 void NuLightSpotFadeSet(u32 fade);
-// GLOBAL: LEGOINDY 0x00920808
 extern i32 g_shadowMethod;
-// GLOBAL: LEGOINDY 0x00920810
 extern u8 g_shadowsEnabled;
 struct nulight_s;
-// GLOBAL: LEGOINDY 0x00ad1734
 static nulight_s *PCShadowCurrentLight = 0;
 
 void NuSpecialAddShadowLight(nulight_s *light);
@@ -400,7 +364,6 @@ struct Unk2ec {
     int d[0xbb];
 };
 
-// FUNCTION: LEGOINDY 0x006132f0
 void FUN_006132f0(void *c, f32 f, void *a, void *buf) {
     Unk2ec local;
     if (buf == NULL) {
@@ -456,7 +419,6 @@ struct LgoObj {
     u32 flags;
 };
 struct WORLDINFO_s;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 struct Unklb1x_63e_9b0GameChar {
@@ -525,46 +487,26 @@ numtx_s *NuCameraGetAxes2(void);
 void NuVecInvMtxRotateTranslate_00669a00(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 void Unk_006ec390(Unk63f0f0Block *src);
-// GLOBAL: LEGOINDY 0x00ace880
 extern i32 g_unk00ace880;
-// GLOBAL: LEGOINDY 0x009385c8
 extern u32 g_unk009385c8;
-// GLOBAL: LEGOINDY 0x00ad84a5
 extern u8 g_unk00ad84a5;
-// GLOBAL: LEGOINDY 0x00ad84a6
 extern u8 g_unk00ad84a6;
-// GLOBAL: LEGOINDY 0x00ad84a8
 extern i32 g_unk00ad84a8;
-// GLOBAL: LEGOINDY 0x009c4170
 extern i32 g_unk009c4170;
-// GLOBAL: LEGOINDY 0x00ad1730
 extern i32 g_unk00ad1730;
-// GLOBAL: LEGOINDY 0x00ad173c
 extern f32 g_unk00ad173c;
-// GLOBAL: LEGOINDY 0x00ac1580
 extern f32 g_unk00ac1580;
-// GLOBAL: LEGOINDY 0x009955f8
 extern i32 g_unk009955f8;
-// GLOBAL: LEGOINDY 0x029f39c0
 extern f32 g_unk029f39c0;
-// GLOBAL: LEGOINDY 0x009385c4
 extern f32 g_unk009385c4;
-// GLOBAL: LEGOINDY 0x009385c0
 extern f32 g_unk009385c0;
-// GLOBAL: LEGOINDY 0x00ad84b8
 extern f32 g_unk00ad84b8;
-// GLOBAL: LEGOINDY 0x00ad84ac
 extern f32 g_unk00ad84ac;
-// GLOBAL: LEGOINDY 0x00ad84b0
 extern f32 g_unk00ad84b0;
-// GLOBAL: LEGOINDY 0x00ad8460
 extern nuvec_s g_unk00ad8460;
-// GLOBAL: LEGOINDY 0x00838750
 static const f32 g_unklb1x0086e14c = 22.0f;
-// GLOBAL: LEGOINDY 0x0082c1e8
 extern f32 g_unklb1x008515b0;
 
-// FUNCTION: LEGOINDY 0x006141a0
 void FUN_006141a0(void) {
     Unk63f0f0Block blk;
     nuvec_s pos;
@@ -618,7 +560,6 @@ void FUN_006141a0(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006143f0
 void FUN_006143f0(void) {
     PcShadowLightView *l = FUN_0070af70();
     *(PcShadowLightView **)&PCShadowCurrentLight = l;
@@ -685,7 +626,6 @@ extern void *Player[];
 extern nuvec_s nuvec_zero;
 
 // from lb1 gameapi/lighting_unk.cpp
-// FUNCTION: LEGOINDY 0x00614530
 static i32 FUN_00614530(nuvec_s *out, f32 *min_val) {
     *out = nuvec_zero;
     *min_val = -1.0f;
@@ -708,7 +648,6 @@ i32 Unk_InlineUser_00614530(nuvec_s *out, f32 *min_val) {
     return FUN_00614530(out, min_val);
 }
 
-// FUNCTION: LEGOINDY 0x006145f0
 void ShadowLightSetFlag(ShadowObjView *obj) {
     switch (obj->info->mode) {
         case 0: {
@@ -742,7 +681,6 @@ i32 NuRndrBeginScene(i32 flags);
 
 void NuRndrEndScene(void);
 
-// FUNCTION: LEGOINDY 0x00614630
 void FUN_00614630(i32 unused) {
     if (g_shadowsEnabled != 0 && g_shadowMethod == 2 && PCShadowCurrentLight != NULL &&
         ((ShadowLightView *)PCShadowCurrentLight)->flag != 0) {
@@ -762,7 +700,6 @@ void FUN_00614630(i32 unused) {
 }
 
 // from saga legoapi/render/light/lighting.cpp
-// FUNCTION: LEGOINDY 0x006146d0
 void EnableShadowMapRendering(i32) {
     if (g_shadowsEnabled != 0 && g_shadowMethod == 2) {
         NuSpecialAddShadowLight(PCShadowCurrentLight);
@@ -770,23 +707,19 @@ void EnableShadowMapRendering(i32) {
 }
 
 // from saga-pc legoapi/lighting.cpp
-// FUNCTION: LEGOINDY 0x00614700
 void ResetShadowMapRendering(void) {
     NuSpecialClearShadowLights();
 }
 
 // from saga-pc legoapi/lighting.cpp
-// FUNCTION: LEGOINDY 0x00614710
 extern "C" void SetSpotLightMode(void) {
     NuLightSpotFadeSet(0x80808080);
 }
 
-// FUNCTION: LEGOINDY 0x00614720
 void ResetShadowMapRenderingFn(void) {
     NuSpecialClearShadowLights();
 }
 
-// FUNCTION: LEGOINDY 0x00614730
 void EnableShadowMapRenderingFn(void) {
     if (g_shadowsEnabled != 0 && g_shadowMethod == 2) {
         NuSpecialAddShadowLight(PCShadowCurrentLight);
@@ -998,7 +931,6 @@ struct SCSlot {
 
 #define OF(o, T, off) (*(T *)((char *)(o) + (off)))
 
-// FUNCTION: LEGOINDY 0x00614750
 extern "C" f32 LightLerp(f32 *from, f32 *to, f32 *t) {
     return (*to - *from) * *t + *from;
 }

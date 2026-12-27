@@ -2,7 +2,6 @@
 #pragma optimize("", off)
 #pragma inline_depth(0)
 
-// FUNCTION: LEGOINDY 0x00711ae0
 void JobOccVec4Set(float *v, float x, float y, float z, float w) {
     v[0] = x;
     v[1] = y;
@@ -10,7 +9,6 @@ void JobOccVec4Set(float *v, float x, float y, float z, float w) {
     v[3] = w;
 }
 
-// FUNCTION: LEGOINDY 0x00711b50
 void JobOccVec4Mul(float *d, const float *a, const float *b) {
     d[0] = a[0] * b[0];
     d[1] = a[1] * b[1];
@@ -18,7 +16,6 @@ void JobOccVec4Mul(float *d, const float *a, const float *b) {
     d[3] = a[3] * b[3];
 }
 
-// FUNCTION: LEGOINDY 0x00711ba0
 void JobOccVec4Copy(float *d, const float *s) {
     d[0] = s[0];
     d[1] = s[1];
@@ -26,14 +23,12 @@ void JobOccVec4Copy(float *d, const float *s) {
     d[3] = s[3];
 }
 
-// FUNCTION: LEGOINDY 0x00711be0
 void JobOccVec3Add(float *d, const float *a, const float *b) {
     d[0] = a[0] + b[0];
     d[1] = a[1] + b[1];
     d[2] = a[2] + b[2];
 }
 
-// FUNCTION: LEGOINDY 0x00711c20
 void JobOccVec3Transform(float *d, const float *v, const float *m) {
     d[0] = v[0] * m[0] + v[1] * m[4] + v[2] * m[8] + m[12];
     d[1] = v[0] * m[1] + v[1] * m[5] + v[2] * m[9] + m[13];
@@ -41,21 +36,18 @@ void JobOccVec3Transform(float *d, const float *v, const float *m) {
     d[3] = v[0] * m[3] + v[1] * m[7] + v[2] * m[11] + m[15];
 }
 
-// FUNCTION: LEGOINDY 0x00711cf0
 void JobOccVec3Scale(float *d, const float *a, float s) {
     d[0] = a[0] * s;
     d[1] = a[1] * s;
     d[2] = a[2] * s;
 }
 
-// FUNCTION: LEGOINDY 0x00711d20
 void JobOccVec3Sub(float *d, const float *a, const float *b) {
     d[0] = a[0] - b[0];
     d[1] = a[1] - b[1];
     d[2] = a[2] - b[2];
 }
 
-// FUNCTION: LEGOINDY 0x00711ec0
 bool JobOccGetBit(unsigned int index, const unsigned char *bits) {
     unsigned int byteIndex = index >> 3;
     unsigned int bitIndex = index - (byteIndex << 3);
@@ -63,7 +55,6 @@ bool JobOccGetBit(unsigned int index, const unsigned char *bits) {
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x00711f80
 int JobOccGet2Bits(const unsigned char *bits, unsigned int index) {
     return (bits[index >> 2] >> ((index & 3) << 1)) & 3;
 }
@@ -74,12 +65,10 @@ struct nuvec_s;
 
 void NuVecMin(nuvec_s *, nuvec_s *, nuvec_s *);
 
-// FUNCTION: LEGOINDY 0x00711b10
 void JobOccUnk00711b10(float *a, float *b, float *c) {
     NuVecMin((nuvec_s *)a, (nuvec_s *)b, (nuvec_s *)c);
 }
 
-// FUNCTION: LEGOINDY 0x00711b30
 void JobOccUnk00711b30(float *a, float *b, float *c) {
     NuVecMax((nuvec_s *)a, (nuvec_s *)b, (nuvec_s *)c);
 }
@@ -94,7 +83,6 @@ void JobOccVec3TransformMtx(float *d, const float *v, const float *m) {
 
 // `mask` must be block-scoped: /Od places inner-block locals below the
 // function-scope ones.
-// FUNCTION: LEGOINDY 0x00711f00
 void JobOccSet2Bits(unsigned char *bits, unsigned int index, unsigned char value) {
     unsigned int byteIndex = index >> 2;
     unsigned int shift = (index & 3) << 1;
@@ -107,7 +95,6 @@ void JobOccSet2Bits(unsigned char *bits, unsigned int index, unsigned char value
 }
 
 // True when the box [min, max] (xy in clip space, z >= 0) is not fully inside.
-// FUNCTION: LEGOINDY 0x007122c0
 bool JobOccBoxOutsideClip(const float *max, const float *min) {
     bool result;
     if (!(min[0] < -1.0) && !(min[1] < -1.0) && !(min[2] < 0.0) && !(max[0] > 1.0) && !(max[1] > 1.0)) {
@@ -118,7 +105,6 @@ bool JobOccBoxOutsideClip(const float *max, const float *min) {
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x00712340
 bool JobOccUnk00712340(const float *a, const float *b, const float *c, const float *d) {
     bool result;
     if (a[2] > d[2] && a[0] > c[0] && a[1] > c[0] && b[0] < d[0] && b[1] < d[1]) {
@@ -142,14 +128,12 @@ struct JobOccVecHolder {
     JobOccVec Mul(const float *other);
 };
 
-// FUNCTION: LEGOINDY 0x00712260
 JobOccVec JobOccVecHolder::Mul(const float *other) {
     JobOccVec result;
     JobOccVec4Mul(result.v, v, other);
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x007123c0
 void JobOccProject(JobOccVec *vec, const float *m) {
     JobOccVec t;
     JobOccVec3TransformMtx(t.v, vec->v, m);
@@ -163,12 +147,9 @@ struct JobOccVecSet {
     void Unk005224e0(float x, float y, float z, float w);
 };
 
-// GLOBAL: LEGOINDY 0x02a115b0
 int g_jobOccCubeInitialised;
-// GLOBAL: LEGOINDY 0x02a11650
 JobOccVecSet g_jobOccCube[8];
 
-// FUNCTION: LEGOINDY 0x00711d60
 void JobOccInitCube() {
     if (g_jobOccCubeInitialised == 0) {
         g_jobOccCube[0].Unk005224e0(1.0f, 1.0f, 1.0f, 1.0f);
@@ -191,7 +172,6 @@ struct __declspec(align(16)) JobOccVecB {
 
 // Counts edges of a 4-vertex polygon crossed by the horizontal ray from p;
 // 0 as soon as two are hit.
-// FUNCTION: LEGOINDY 0x00712430
 unsigned char JobOccPointInQuad(const float *p, JobOccVecB *quad) {
     unsigned int count = 0;
     unsigned int i;
@@ -269,7 +249,6 @@ int JobOccUnk00712520(JobOccVec **out, JobOccSrc *src, const float *m) {
 // Tests the 8 corners of a box (item origin + cube corners * item extent)
 // projected with m against the clip box and the per-entry rectangles in buf
 // (0x60 each).
-// FUNCTION: LEGOINDY 0x00711fa0
 unsigned char JobOccUnk00711fa0(const float *item, const float *m, void *buf, unsigned int count) {
     const float *a = item;
     const float *b = item + 4;
@@ -336,7 +315,6 @@ struct JobOccItem {
 
 // The local names and their declaration order are chosen for their stack
 // slots: /Od orders the slots by name hash, then by declaration.
-// FUNCTION: LEGOINDY 0x00711970
 void JobOccRun(JobOccJob *job) {
     unsigned int j;
     unsigned int numEntries;
@@ -388,10 +366,8 @@ void JobOccRun(JobOccJob *job) {
 #pragma inline_depth()
 #pragma optimize("", on)
 
-// FUNCTION: LEGOINDY 0x0076b1e0
 void Unk_0076b1e0() {
 }
 
-// FUNCTION: LEGOINDY 0x0076b1f0
 void Unk_0076b1f0() {
 }

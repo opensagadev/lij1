@@ -1,18 +1,18 @@
 # LIJ1
 
 <!-- progress -->
-<img src="docs/badges/exact.svg" alt="exact match: 41.442%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 8,865 / 14,217" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/check.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/check.yml)
+<img src="docs/badges/exact.svg" alt="exact match: 42.371%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 8,955 / 14,217" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/check.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/check.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
-- **Exact match**: 1,240,449 of 2,993,222 bytes of game code sit in functions that compile to the
+- **Exact match**: 1,268,269 of 2,993,222 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 8,865 of 14,217 game functions. Statically linked libraries are
+- **Functions matched**: by count, 8,955 of 14,217 game functions. Statically linked libraries are
   not counted.
-- 0 more are written but not exact (stubs), 27 are not written but have a name, and
-  5,325 have no name yet.
-- Of the whole `LEGOIndy.exe`, 1,267,333 of 7,492,904 bytes (16.91%) come out of `src/`.
+- 0 more are written but not exact, 27 are not written but have a name, and
+  5,235 have no name yet.
+- Of the whole `LEGOIndy.exe`, 1,295,153 of 7,492,904 bytes (17.29%) come out of `src/`.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 
 </details>

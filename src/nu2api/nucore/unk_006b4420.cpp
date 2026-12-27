@@ -338,7 +338,6 @@ static void make_code(int n, unsigned char len[], unsigned short code[]) {
     }
 static unsigned short literal_table[0x1000];
 static unsigned char literal_len[0x1fe];
-// GLOBAL: LEGOINDY 0x00ad8584
 static int bytes_to_copy;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -448,7 +447,6 @@ static unsigned int ImplodeDecodeC(void) {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x006b4420
 static void decode(unsigned int size, unsigned char *buf) {
     static unsigned int i;
     unsigned int n;

@@ -110,7 +110,6 @@ extern "C" int sprintf(char *buf, const char *fmt, ...);
 
 extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
 struct GAMEANIMSET_s;
-// GLOBAL: LEGOINDY 0x00ad2c84
 extern char GizTurret_OutputNameBuf[];
 
 typedef struct TURRETANIMOBJ_s {
@@ -124,7 +123,6 @@ typedef struct TURRETANIMSET_s {
     TURRETANIMOBJ *objects; // 0x24
 } TURRETANIMSET;
 
-// GLOBAL: LEGOINDY 0x00939f68
 extern u8 g_unk00939f68; // turret file version
 
 extern "C" i32 EdFileReadInt(void);
@@ -149,7 +147,6 @@ i32 BoltType_FindIDByName(char *name, void *world);
 
 void FUN_006697e0(numtx_s *m, i32 *a);
 
-// FUNCTION: LEGOINDY 0x00638c40
 static void Unk_lb1x0065fa80(numtx_s *m, i32 x, i32 y) {
     i32 a[3];
     a[0] = x;
@@ -157,7 +154,6 @@ static void Unk_lb1x0065fa80(numtx_s *m, i32 x, i32 y) {
     FUN_006697e0(m, a);
 }
 
-// FUNCTION: LEGOINDY 0x00638c80
 static void GizTurret_ClearUnk00638c80(GIZTURRET_s *turret) {
     if (turret == NULL) {
         return;
@@ -186,7 +182,6 @@ static void GizTurret_ClearUnk00638c80(GIZTURRET_s *turret) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00638d40
 static void GizTurret_ReadAnimSetData(TURRETANIMOBJ *object, u8 version) {
     if (object == NULL || version <= 2) {
         return;
@@ -204,7 +199,6 @@ static void GizTurret_ReadAnimSetData(TURRETANIMOBJ *object, u8 version) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00638d80
 i32 GizTurrets_Load(void *world_ptr, void *sys_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZTURRETSYS_s *sys = (GIZTURRETSYS_s *)sys_ptr;
@@ -294,7 +288,6 @@ i32 GizTurrets_Load(void *world_ptr, void *sys_ptr) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006390e0
 void GizTurrets_PostLoad(void *world, void *sys_ptr) {
     GIZTURRETSYS_s *sys = (GIZTURRETSYS_s *)sys_ptr;
     if (sys == NULL) {
@@ -311,7 +304,6 @@ void GizTurrets_PostLoad(void *world, void *sys_ptr) {
 
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 
-// FUNCTION: LEGOINDY 0x00639140
 void GizTurrets_AddLevelSfx(void *, void *system_ptr, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
     GIZTURRETSYS_s *system = static_cast<GIZTURRETSYS_s *>(system_ptr);
     if (system != NULL) {
@@ -345,7 +337,6 @@ void GizTurret_Activate(GIZMO *gizmo, i32 active) {
 }
 
 // from saga-pc legoapi/gizturret.cpp
-// FUNCTION: LEGOINDY 0x006392b0
 void GizmoTurret_Activate(GIZMO *gizmo, i32 active) {
     GIZTURRET_s *turret;
     if (gizmo != NULL) {
@@ -359,7 +350,6 @@ void GizmoTurret_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00639300
 i32 GizTurret_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
     if (gizmo != NULL && gizmo->object != NULL) {
         GIZTURRET_s *turret = (GIZTURRET_s *)gizmo->object;
@@ -376,7 +366,6 @@ i32 GizTurret_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00639370
 static void GizTurret_SetVisible(GIZTURRET_s *turret, i32 visible) {
     if (turret != NULL) {
         GameAnimSet_SetVisibility(turret->parts, visible);
@@ -384,14 +373,12 @@ static void GizTurret_SetVisible(GIZTURRET_s *turret, i32 visible) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006393a0
 void GizTurret_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         GizTurret_SetVisible((GIZTURRET_s *)gizmo->object, visible);
     }
 }
 
-// FUNCTION: LEGOINDY 0x006393e0
 nuvec_s *GizTurret_GetPos(GIZMO *gizmo) {
     if (gizmo != NULL && gizmo->object != NULL) {
         return &((GIZTURRET_s *)gizmo->object)->position;
@@ -399,12 +386,10 @@ nuvec_s *GizTurret_GetPos(GIZMO *gizmo) {
     return NULL;
 }
 struct numtx_s;
-// GLOBAL: LEGOINDY 0x00939f6c
 extern i32 g_unk00939f6c;
 
 void CalculateInterceptVector(nuvec_s *origin, nuvec_s *target, nuvec_s *velocity, f32 speed, nuvec_s *direction, nuvec_s *intercept);
 
-// FUNCTION: LEGOINDY 0x00638b90
 static f32 NuSinApprox(i32 angle);
 extern i32 HIGHGAMEOBJECT;
 extern char *g_unklb1x00ab364c;
@@ -478,7 +463,6 @@ void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
 
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
-// FUNCTION: LEGOINDY 0x00639400
 static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
     TurretResetObj *object;
     TurretResetObjData *data;
@@ -527,7 +511,6 @@ static void GizTurret_ResetState(TurretResetView *t, TurretResetWorld *world) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006395b0
 void GizTurrets_ResetAll(TurretResetWorld *world, GIZTURRETSYS_s *system, void *progress_pointer) {
     GIZTURRETPROGRESS *progress = (GIZTURRETPROGRESS *)progress_pointer;
     GIZTURRET_s *turret = system->turrets;
@@ -598,7 +581,6 @@ char *GizTurret_FindTargetObject(void *unused, char *turret) {
 extern i32 g_unk00acc6cc;
 extern void *GameCam;
 
-// FUNCTION: LEGOINDY 0x006398c0
 void GizTurret_CalculateInterceptVector(nuvec_s *origin, numtx_s *matrix, nuvec_s *target, nuvec_s *velocity, f32 speed,
                                         nuvec_s *intercept_out, nuvec_s *velocity_out, u32 fallback) {
     nuvec_s forward = {0.0f, 0.0f, -1.0f};
@@ -1061,7 +1043,6 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0063a850
 static i32 GizTurretPointWithinBounds(GIZTURRET_s *turret, nuvec_s *position) {
     nuvec_s local;
     if (turret->flags108 & 1) {
@@ -1185,7 +1166,6 @@ void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count, Turre
     }
 }
 
-// FUNCTION: LEGOINDY 0x0063aae0
 GIZTURRET_s *GizTurret_FindNearest(GIZTURRETSYS_s *system, nuvec_s *position, GameObject_s *, f32 *distance, i32) {
     if (system != NULL) {
         GIZTURRET_s *nearest = NULL;
@@ -1237,7 +1217,6 @@ struct Unk0063ab90World {
     char *flags;
 };
 
-// FUNCTION: LEGOINDY 0x0063ac10
 i32 GizTurrets_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -1246,7 +1225,6 @@ i32 GizTurrets_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0063ac30
 void GizTurrets_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *sys_ptr) {
     GIZTURRETSYS_s *sys = (GIZTURRETSYS_s *)sys_ptr;
     if (sys == NULL) {
@@ -1259,12 +1237,10 @@ void GizTurrets_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void 
     }
 }
 
-// FUNCTION: LEGOINDY 0x0063ac90
 char *GizTurret_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZTURRET_s *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0063acb0
 i32 GizTurret_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     GIZTURRET_s *turret = (GIZTURRET_s *)gizmo->object;
     switch (output) {
@@ -1287,7 +1263,6 @@ i32 GizTurret_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0063ad00
 char *GizTurret_GetOutputName(GIZMO *gizmo, i32 output) {
     switch (output) {
         case 0:
@@ -1304,17 +1279,14 @@ char *GizTurret_GetOutputName(GIZMO *gizmo, i32 output) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0063ad50
 i32 GizTurret_GetNumOutputs(GIZMO *gizmo) {
     return 3;
 }
 
-// FUNCTION: LEGOINDY 0x0063ad60
 void *GizTurrets_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(GIZTURRETPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x0063ad80
 void GizTurrets_ClearProgress(void *world, void *progress_ptr) {
     GIZTURRETPROGRESS *progress = (GIZTURRETPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -1328,7 +1300,6 @@ void GizTurrets_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0063add0
 GIZTURRET_s *GizTurret_FindByName(GIZTURRETSYS_s *system, char *name) {
     GIZTURRET_s *turret = 0;
     if (system != 0 && name != 0) {
@@ -1412,7 +1383,6 @@ struct TurretProgressView {
     u8 timers[64];
 };
 
-// FUNCTION: LEGOINDY 0x0063ae20
 void GizTurrets_StoreProgress(void *world_ptr, void *data, void *progress_ptr) {
     TurretProgressView *progress = (TurretProgressView *)progress_ptr;
     TurretSysView *system = (TurretSysView *)data;
@@ -1921,10 +1891,8 @@ void *GizTurrets_ReserveBufferSpace(void *world);
 i32 GizTurrets_Load(void *world, void *sys);
 
 void GizTurrets_AddLevelSfx(void *world, void *sys, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
-// GLOBAL: LEGOINDY 0x00939f64
 i32 turret_gizmotype_id = -1;
 
-// FUNCTION: LEGOINDY 0x0063b9b0
 ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
     static char *name = "GizTurret";
     static ADDGIZMOTYPE addtype;

@@ -8,7 +8,6 @@
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x0051d6e0
 void PC_WINDOW_OPTIONS::SetDofEnabled(u8 value) {
     dofenabled = value;
 }

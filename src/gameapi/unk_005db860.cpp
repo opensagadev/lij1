@@ -7,13 +7,10 @@
 #include "lb1/gameapi/gameapi_types.h"
 
 #include <stddef.h>
-// GLOBAL: LEGOINDY 0x00acc298
 extern char **PDebNameList;
-// GLOBAL: LEGOINDY 0x00acc294
 extern i32 part_debris_count;
 
 // from saga-pc legoapi/parts.c
-// FUNCTION: LEGOINDY 0x005db860
 void InitPartTable(char **names) {
     i32 count = 0;
     part_debris_count = count;
@@ -33,12 +30,10 @@ struct Unk005db8a0PartType_s {
     u8 pad[0x198 - 0xb1];
 };
 
-// GLOBAL: LEGOINDY 0x00a24020
 extern Unk005db8a0PartType_s part_types[128];
 
 i32 PARTLookupTypePageOnly(char *name, i32 page);
 
-// FUNCTION: LEGOINDY 0x005db8a0
 PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity, i32 named_count, char **names, i32 page) {
     PARTDEBRISSYS *system;
     i32 i;
@@ -79,7 +74,6 @@ PARTDEBRISSYS *InitPartDebris(variptr_u *buf, variptr_u *end, i32 capacity, i32 
 }
 
 // from saga-pc legoapi/parts.c
-// FUNCTION: LEGOINDY 0x005dba00
 i32 FindPartDebris(PARTDEBRISSYS *system, char *name) {
     i32 index;
     if (system != NULL) {

@@ -14,9 +14,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-// GLOBAL: LEGOINDY 0x009e2174
 static i32 PCSoundLoopVoiceCount = 0;
-// GLOBAL: LEGOINDY 0x009e2178
 static i32 PCSoundOneShotVoiceCount = 0;
 extern "C" {
     /* The sound error report; callers pass a path, an index, an HRESULT or nothing. Its print is compiled out of the shipped build; what is
@@ -28,49 +26,35 @@ extern "C" {
         *out = 0;
     }
 
-    // GLOBAL: LEGOINDY 0x009e217c
     HANDLE PCSoundMixEvent = 0;
-    // GLOBAL: LEGOINDY 0x009e2180
     HANDLE PCSoundSampleWorkerHandle = 0;
-    // GLOBAL: LEGOINDY 0x009e2184
     volatile u8 PCSoundSampleWorkerStop = 0;
-    // GLOBAL: LEGOINDY 0x009e2188
     NUDATHDR *NuSoundDat = 0;
-    // GLOBAL: LEGOINDY 0x009e218c
     PC_SOUND_COMMIT *PCSoundCommitTarget = 0;
-    // GLOBAL: LEGOINDY 0x009e2190
     NUMTX *NuSound3Listener = 0;
-    // GLOBAL: LEGOINDY 0x009e2198
     i32 NuSound3SfxLoading = 0;
-} // GLOBAL: LEGOINDY 0x009e2170
+}
 static i32 PCSoundUpdateClock = 0;
-extern "C" { // GLOBAL: LEGOINDY 0x009e2108
+extern "C" {
     CRITICAL_SECTION SoundSampleCriticalSection = {0};
-} // GLOBAL: LEGOINDY 0x009e2120
+}
 static SFX_FILE_INFO *PCStereoSampleMetadata = 0;
-extern "C" { // GLOBAL: LEGOINDY 0x009e2124
+extern "C" {
     CRITICAL_SECTION SoundVoiceCriticalSection = {0};
-} // GLOBAL: LEGOINDY 0x009e213c
+}
 static i32 SoundSampleCount = 0;
-extern "C" { // GLOBAL: LEGOINDY 0x009e2140
+extern "C" {
     void *PCSoundMixSource = 0;
-    // GLOBAL: LEGOINDY 0x009e2148
     i32 PCSoundMixSampleCount = 0;
-    // GLOBAL: LEGOINDY 0x009e214c
     void *PCSoundMixDestination = 0;
-    // GLOBAL: LEGOINDY 0x009e2150
     i32 PCStereoChannel0A = 0;
-    // GLOBAL: LEGOINDY 0x009e2154
     i32 PCSoundSampleLimit = 0;
-} // GLOBAL: LEGOINDY 0x009e2158
+}
 SoundQueue *NuSound3StereoStreams[2] = {0};
-extern "C" { // GLOBAL: LEGOINDY 0x009e2160
+extern "C" {
     i32 PCSoundStorageLockReady = 0;
-    // GLOBAL: LEGOINDY 0x009e2164
     i32 PCSoundStartedOneShotCount = 0;
-    // GLOBAL: LEGOINDY 0x009e2168
     i32 PCSoundStartedLoopCount = 0;
-    // GLOBAL: LEGOINDY 0x009e216c
     i32 PCSoundUpdatedLoopCount = 0;
 }
 
@@ -79,7 +63,6 @@ struct Unk52ffb0Shut {
     void *dtor(unsigned flags);
 };
 
-// FUNCTION: LEGOINDY 0x0052a250
 void *Unk52ffb0Shut::dtor(unsigned flags) {
     Shutdown();
     if (flags & 1) {
@@ -88,87 +71,70 @@ void *Unk52ffb0Shut::dtor(unsigned flags) {
     return this;
 }
 
-// FUNCTION: LEGOINDY 0x0052bea0
 extern "C" void NuSound3FlushLoops(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bed0
 extern "C" void fun_006987d0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bee0
 extern "C" void fun_006987e0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bf00
 extern "C" void fun_00698800(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bf10
 extern "C" void fun_00698810(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bf20
 extern "C" void NuSound3SetDPL(i32 mode, i32 unused) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bf50
 extern "C" void fun_00698850(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bf60
 extern "C" void fun_00698860(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bf70
 extern "C" void fun_00698870(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bf80
 extern "C" void fun_00698880(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bf90
 extern "C" void fun_00698890(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bfa0
 extern "C" void fun_006988a0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bfb0
 extern "C" void fun_006988b0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bff0
 extern "C" void fun_006988f0(void) {
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00922c04
+extern "C" {
     static i32 PCSoundVolumeMultiplier = 0x4000;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00876e04
+extern "C" {
     extern const GUID SoundVoice3DBufferIID = {
         0x279afa86,
         0x4981,
         0x11ce,
         {0xa5, 0x21, 0x00, 0x20, 0xaf, 0x0b, 0xe5, 0x60},
     };
-} // GLOBAL: LEGOINDY 0x009e2154
+}
 extern "C" i32 PCSoundSampleLimit;
-// GLOBAL: LEGOINDY 0x00922bc4
 extern "C" char *PCSampleFilenameExtension;
-extern "C" {} // GLOBAL: LEGOINDY 0x009d2108
+extern "C" {}
 extern "C" f32 NuSound3VolumeTable[0x4000];
-// GLOBAL: LEGOINDY 0x00922bec
 extern "C" i32 NuSound3VolumeOffset;
 
-extern "C" { // GLOBAL: LEGOINDY 0x009d2104
+extern "C" {
     i32 NuSound3Initialized = 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052a160
 extern "C" void NuSound3ResumeAfterFocus(void) {
     if (NuSound3Initialized != 0) {
         NuSound3StereoStreams[0]->CancelPause();
@@ -176,10 +142,9 @@ extern "C" void NuSound3ResumeAfterFocus(void) {
     }
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x009d2108
+extern "C" {
     f32 NuSound3VolumeTable[0x4000] = {0};
 
-    // FUNCTION: LEGOINDY 0x0052a180
     f32 PCSoundVolumeLookup(i32 index) {
         /* Checks only the upper bound; keeps its negative-index behavior. */
         if (index > 0x3fff) {
@@ -189,10 +154,8 @@ extern "C" { // GLOBAL: LEGOINDY 0x009d2108
         return NuSound3VolumeTable[index];
     }
 
-    // GLOBAL: LEGOINDY 0x00922bf0
     i32 SoundVoiceVolumeOffset = -300;
 
-    // FUNCTION: LEGOINDY 0x0052a1a0
     HRESULT PCSoundSetRawVolume(IDirectSoundBuffer *buffer, i32 volume) {
         volume += SoundVoiceVolumeOffset;
         volume = volume > 0 ? 0 : volume;
@@ -203,7 +166,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x009d2108
         return buffer->SetVolume(volume);
     }
 
-    // FUNCTION: LEGOINDY 0x0052a1d0
     HRESULT PCSoundSetLinearVolume(IDirectSoundBuffer *buffer, f32 volume) {
         i32 raw_volume = (i32)volume + SoundVoiceVolumeOffset;
 
@@ -216,37 +178,31 @@ extern "C" { // GLOBAL: LEGOINDY 0x009d2108
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052a210
 void SoundVoiceManagerPC::SetOptionD14(u8 mode) {
     option_d14 = mode;
 }
 
-// FUNCTION: LEGOINDY 0x0052a220
 IDirectSound8 *SoundVoiceManagerPC::GetFactory(void) {
     return factory;
 }
 
-// FUNCTION: LEGOINDY 0x0052a230
 extern "C" void NuSound3SetListener(NUMTX *listener) {
     NuSound3Listener = listener;
 }
 
-// FUNCTION: LEGOINDY 0x0052a240
 extern "C" NUMTX *NuSound3GetListener(void) {
     return NuSound3Listener != NULL ? NuSound3Listener : &global_camera.mtx;
 }
 
 /* A voice's playback frequency: the pitch parameter is 4.12 fixed point, scaled from the sample rate to 48 kHz. */
-// FUNCTION: LEGOINDY 0x0052a270
 static i32 PCSoundVoiceFrequency(i32 parameter, i32 sample_frequency) {
     return abs(parameter) * sample_frequency / 4096 * 48 / (sample_frequency / 1000);
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x009d20e8
+extern "C" {
     CRITICAL_SECTION PCSoundStorageLock = {0};
 }
 
-// FUNCTION: LEGOINDY 0x0052a2b0
 SoundVoiceManagerPC::SoundVoiceManagerPC() {
     memset(this, 0, sizeof(*this));
     if (PCSoundStorageLockReady == 0) {
@@ -255,7 +211,6 @@ SoundVoiceManagerPC::SoundVoiceManagerPC() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052a2f0
 void SoundVoiceManagerPC::UnloadSample(i32 index) {
     EnterCriticalSection(&SoundVoiceCriticalSection);
     if (samples[index].buffer != NULL) {
@@ -268,10 +223,9 @@ void SoundVoiceManagerPC::UnloadSample(i32 index) {
 }
 
 // Plain .bss: VC8 drops the constructor's memset only for an object it knows is zero-filled.
-// GLOBAL: LEGOINDY 0x009e21a0
 SoundVoiceManagerPC SoundVoiceManager;
 
-extern "C" { // GLOBAL: LEGOINDY 0x00922bc0
+extern "C" {
     const char *PCSoundOggExtension = ".ogg";
 }
 
@@ -301,7 +255,6 @@ extern "C" int __stdcall DirectSoundCreate(void *, IDirectSound8 **, void *);
 extern HWND g_hwnd_ad4ea4;
 extern GUID g_unk00876e14;
 
-// FUNCTION: LEGOINDY 0x0052a360
 void SoundVoiceManagerPC::Init(i32 a, u8 b, u8 c) {
     option5 = b;
     option6 = c;
@@ -344,7 +297,6 @@ void SoundVoiceManagerPC::Init(i32 a, u8 b, u8 c) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052a5a0
 void SoundVoiceManagerPC::SetSampleName(const char *name, i32 sample_index) {
     i32 name_length;
 
@@ -360,7 +312,7 @@ void SoundVoiceManagerPC::SetSampleName(const char *name, i32 sample_index) {
 }
 
 extern "C" {}
-extern "C" { // GLOBAL: LEGOINDY 0x00922bc4
+extern "C" {
     char *PCSampleFilenameExtension = ".wav";
 }
 
@@ -393,7 +345,6 @@ void Unk_0052a110(void);
 static void FUN_0052a0f0(...) {
 }
 
-// FUNCTION: LEGOINDY 0x0052a630
 i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
     WavReader reader;
     WAVEFORMATEX format;
@@ -461,7 +412,6 @@ i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052a9c0
 void SoundVoiceManagerPC::LoadSample(const char *name, i32 index) {
     if (NuStrICmp(".wav", PCSampleFilenameExtension) == 0) {
         LoadWavSample(name, index);
@@ -471,7 +421,6 @@ void SoundVoiceManagerPC::LoadSample(const char *name, i32 index) {
 }
 
 /* Uncalled: starts a loaded sample's own buffer, looping or once. */
-// FUNCTION: LEGOINDY 0x0052aa10
 void SoundVoiceManagerPC::PlaySample(i32 sample_index, u8 loop) {
     u32 flags = 0;
     if (loop) {
@@ -480,7 +429,6 @@ void SoundVoiceManagerPC::PlaySample(i32 sample_index, u8 loop) {
     samples[sample_index].buffer->Play(0, 0, flags);
 }
 
-// FUNCTION: LEGOINDY 0x0052aa50
 u8 SoundVoiceManagerPC::IsSampleValid(i32 sample_index) {
     if (samples != NULL) {
         return samples[sample_index].valid_byte;
@@ -488,7 +436,6 @@ u8 SoundVoiceManagerPC::IsSampleValid(i32 sample_index) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052aa80
 u8 SoundVoiceManagerPC::IsSampleFailed(i32 sample_index) {
     if (samples != NULL) {
         return samples[sample_index].failed_byte;
@@ -496,7 +443,6 @@ u8 SoundVoiceManagerPC::IsSampleFailed(i32 sample_index) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052aab0
 void SoundVoiceManagerPC::ClearSamples(void) {
     i32 i;
     EnterCriticalSection(&SoundSampleCriticalSection);
@@ -519,7 +465,6 @@ void SoundVoiceManagerPC::ClearSamples(void) {
     LeaveCriticalSection(&SoundSampleCriticalSection);
 }
 
-// FUNCTION: LEGOINDY 0x0052ab60
 i32 SoundVoiceManagerPC::AllocateVoice(i32 sample_id, i32 bank) {
     i32 first_voice;
     i32 last_voice;
@@ -565,7 +510,6 @@ i32 SoundVoiceManagerPC::AllocateVoice(i32 sample_id, i32 bank) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x0052ac70
 void SoundVoiceManagerPC::SetVoice(i32 voice_id, bool spatial, f32 volume, i32 parameter) {
     IDirectSoundBuffer *voice = voices[voice_id].voice;
     i32 volume_level;
@@ -607,7 +551,6 @@ void SoundVoiceManagerPC::SetVoice(i32 voice_id, bool spatial, f32 volume, i32 p
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052ad80
 void SoundVoiceManagerPC::StopVoice(i32 voice_id) {
     if (voices[voice_id].voice != NULL) {
         if (voices[voice_id].aux != NULL) {
@@ -623,11 +566,9 @@ void SoundVoiceManagerPC::StopVoice(i32 voice_id) {
 }
 
 extern "C" { // PC NuSound3 state and loop-hold conversion constants.
-    // GLOBAL: LEGOINDY 0x00922bf8
     static i32 NuSound3LoopHoldTime = 133;
 }
 
-// FUNCTION: LEGOINDY 0x0052adf0
 void SoundVoiceManagerPC::StartFade(i32 voice_id, i32 sound_key, i32, f32 unknown_1c, f32 unknown_20, i32 volume_index) {
     voices[voice_id].fade_start = unknown_1c;
     voices[voice_id].fade_end = unknown_20;
@@ -638,7 +579,6 @@ void SoundVoiceManagerPC::StartFade(i32 voice_id, i32 sound_key, i32, f32 unknow
     voices[voice_id].hold_time = NuSound3LoopHoldTime;
 }
 
-// FUNCTION: LEGOINDY 0x0052ae30
 bool SoundVoiceManagerPC::FindLoopVoice(NUVEC *position, i32 sample_id, i32 *voice_id) {
     i32 index;
 
@@ -656,12 +596,10 @@ bool SoundVoiceManagerPC::FindLoopVoice(NUVEC *position, i32 sample_id, i32 *voi
     return false;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00922bc8
+extern "C" {
     f32 nusound_fade_end = 15.0f;
-    // GLOBAL: LEGOINDY 0x00922bcc
     f32 nusound_fade_start = 2.0f;
 
-    // FUNCTION: LEGOINDY 0x0052aea0
     static i32 PCSoundPositionVolume(NUVEC *relative, NUVEC *position, i32 volume) {
         f32 distance_squared;
         f32 distance;
@@ -688,7 +626,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00922bc8
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052af70
 void SoundVoiceManagerPC::Setup3DVoice(i32 voice_id, const NUVEC *position, i32 update_mode) {
     SoundVoiceSlotPC *slot = &voices[voice_id];
     DWORD update_flag = update_mode == 0;
@@ -707,7 +644,6 @@ void SoundVoiceManagerPC::Setup3DVoice(i32 voice_id, const NUVEC *position, i32 
     slot->aux->SetPosition(position->x, position->y, position->z, update_flag);
 }
 
-// FUNCTION: LEGOINDY 0x0052b010
 void SoundVoiceManagerPC::SetVolumeTableIndex(i32 voice_id, i32 volume_index) {
     IDirectSoundBuffer *voice = voices[voice_id].voice;
     i32 table_index;
@@ -734,7 +670,6 @@ void SoundVoiceManagerPC::SetVolumeTableIndex(i32 voice_id, i32 volume_index) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052b080
 void SoundVoiceManagerPC::SetFrequencyParameter(i32 voice_id, i32 parameter) {
     i32 sample_frequency;
     i32 frequency;
@@ -756,13 +691,11 @@ void SoundVoiceManagerPC::SetFrequencyParameter(i32 voice_id, i32 parameter) {
     voices[voice_id].voice->SetFrequency((DWORD)frequency);
 }
 
-// FUNCTION: LEGOINDY 0x0052b110
 extern "C" IDirectSound8 *NuFmvGetSoundFactory(void) {
     return SoundVoiceManager.factory;
 }
 
 extern "C" {
-    // FUNCTION: LEGOINDY 0x0052b120
     i32 NuSound3SetReverb(i32 enable) {
         i32 previous = SoundVoiceManager.option_d14;
         SoundVoiceManager.option_d14 = enable != 0;
@@ -770,7 +703,6 @@ extern "C" {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052b140
 void NuSound3SetSampleTable(SFX_FILE_INFO *info, VARIPTR *cursor, VARIPTR end) {
     char directory[0x800];
     char filename[0x800];
@@ -809,7 +741,6 @@ void NuSound3SetSampleTable(SFX_FILE_INFO *info, VARIPTR *cursor, VARIPTR end) {
 
 extern "C" {
     // from lb1 legogame/pc/nusound.cpp
-    // FUNCTION: LEGOINDY 0x0052b2b0
     static DWORD WINAPI PCSoundSampleWorker(void *unused) {
         char directory[0x104];
         char filename[0x104];
@@ -860,7 +791,6 @@ extern "C" {
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x0052b4a0
     i32 PCSoundInitialize(PC_SOUND_INIT_CONFIG *config) {
         VARIPTR zero;
         SoundVoiceManager.samples = (SoundSamplePC *)((config->cursor->addr + 3) & ~3u);
@@ -895,7 +825,6 @@ extern "C" {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052b5c0
 extern "C" void NuSound3ShutdownStreams(void) {
     if (NuSound3Initialized) {
         if (NuSound3StereoStreams[1] != NULL) {
@@ -925,14 +854,12 @@ extern "C" void NuSound3ShutdownStreams(void) {
 }
 
 /* Uncalled: the sound master volume, 0 to 1, as the 1.15 fixed-point multiplier of every voice volume. */
-// FUNCTION: LEGOINDY 0x0052b690
 extern "C" void PCSoundSetMasterVolume(f32 volume) {
     volume = MAX(0.0f, MIN(1.0f, volume));
     PCSoundVolumeMultiplier = volume * 16384.0;
 }
 
 /* Scales a left and right volume (either may be absent) by the master volume multiplier. */
-// FUNCTION: LEGOINDY 0x0052b720
 static void PCSoundScaleVolumes(i32 *left, i32 *right) {
     i32 multiplier = PCSoundVolumeMultiplier;
     if (multiplier != 0x4000) {
@@ -945,7 +872,6 @@ static void PCSoundScaleVolumes(i32 *left, i32 *right) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052b750
 extern "C" void PCSoundPlayUnpositioned(i32 sample_id, i32 volume_index, i32 arg3, i32 arg4, f32 arg5, i32 arg6, f32 arg7, f32 arg8,
                                         i32 arg9) {
     i32 scaled_volume;
@@ -972,12 +898,10 @@ extern "C" void PCSoundPlayUnpositioned(i32 sample_id, i32 volume_index, i32 arg
     SoundVoiceManager.SetVoice(voice_id, false, NuSound3VolumeTable[table_index], 0);
 }
 
-// FUNCTION: LEGOINDY 0x0052b7d0
 extern "C" void PCSoundPlayUnpositionedWrapper(i32 arg1, i32 arg2, i32 arg3, i32 arg4, f32 arg5, i32 arg6, f32 arg7, f32 arg8) {
     PCSoundPlayUnpositioned(arg1, arg2, arg3, arg4, arg5, arg6, arg7, arg8, 0);
 }
 
-// FUNCTION: LEGOINDY 0x0052b810
 extern "C" void PCSoundPlayPositioned(NUVEC *position, i32 sample_id, i32 volume_left, i32 volume_right, i32 pitch, f32 buzz_timer,
                                       i32 rumble_strength, f32 rumble_sustain, f32 rumble_release, i32 priority) {
     NUVEC relative;
@@ -1016,14 +940,12 @@ extern "C" void PCSoundPlayPositioned(NUVEC *position, i32 sample_id, i32 volume
     ++PCSoundStartedOneShotCount;
 }
 
-// FUNCTION: LEGOINDY 0x0052b920
 extern "C" void PCSoundPlayPositionedWrapper(NUVEC *position, i32 sample_id, i32 volume_left, i32 volume_right, i32 pitch, f32 buzz_timer,
                                              i32 rumble_strength, f32 rumble_sustain, f32 rumble_release) {
     PCSoundPlayPositioned(position, sample_id, volume_left, volume_right, pitch, buzz_timer, rumble_strength, rumble_sustain,
                           rumble_release, 0);
 }
 
-// FUNCTION: LEGOINDY 0x0052b970
 extern "C" void PCSoundPlayPositionedLoop(NUVEC *position, i32 sample_id, i32 volume_left, i32 volume_right, i32 pitch, f32 buzz_timer,
                                           i32 rumble_strength, f32 rumble_sustain, f32 rumble_release) {
     NUVEC relative;
@@ -1071,7 +993,6 @@ extern "C" void PCSoundPlayPositionedLoop(NUVEC *position, i32 sample_id, i32 vo
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052bb10
 extern "C" void NuSound3StopStereoStream(i32 index) {
     if (index != 0) {
         index = 1;
@@ -1079,7 +1000,6 @@ extern "C" void NuSound3StopStereoStream(i32 index) {
     NuSound3StereoStreams[index]->Stop();
 }
 
-// FUNCTION: LEGOINDY 0x0052bb30
 extern "C" void NuSound3ResumeStereoStream(i32 index) {
     if (index != 0) {
         index = 1;
@@ -1087,7 +1007,6 @@ extern "C" void NuSound3ResumeStereoStream(i32 index) {
     NuSound3StereoStreams[index]->Resume();
 }
 
-// FUNCTION: LEGOINDY 0x0052bb50
 extern "C" void NuSound3PauseStereoStream(i32 index) {
     if (index != 0) {
         index = 1;
@@ -1095,11 +1014,10 @@ extern "C" void NuSound3PauseStereoStream(i32 index) {
     NuSound3StereoStreams[index]->Pause();
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00922bec
+extern "C" {
     i32 NuSound3VolumeOffset = -300;
 }
 
-// FUNCTION: LEGOINDY 0x0052bb70
 extern "C" i32 NuSound3SetStreamVolume(i32 index, i32 volume) {
     if (index != 0) {
         index = 1;
@@ -1114,11 +1032,9 @@ extern "C" i32 NuSound3SetStreamVolume(i32 index, i32 volume) {
     return NuSound3StereoStreams[index]->SetVolume(level);
 }
 
-// FUNCTION: LEGOINDY 0x0052bbc0
 extern "C" void fun_006984b0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bbd0
 extern "C" i32 NuSound3GetStereoStreamStatus(i32 index) {
     if (index != 0) {
         index = 1;
@@ -1126,11 +1042,10 @@ extern "C" i32 NuSound3GetStereoStreamStatus(i32 index) {
     return NuSound3StereoStreams[index]->GetStatus();
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00922bdc
+extern "C" {
     i32 PCStereoChannel1A = 2;
 }
 
-// FUNCTION: LEGOINDY 0x0052bbf0
 extern "C" i32 NuSoundGetStereoStreamStatus(i32 stream) {
     if (stream == 0) {
         return NuSound3GetStereoStreamStatus(PCStereoChannel0A);
@@ -1140,90 +1055,73 @@ extern "C" i32 NuSoundGetStereoStreamStatus(i32 stream) {
 
 extern "C" {}
 extern "C" {
-    // FUNCTION: LEGOINDY 0x0052bce0
     void fun_006985e0(void) {
         PCSoundAlreadyPlayingHook();
     }
 
-    // FUNCTION: LEGOINDY 0x0052bcf0
     void fun_006985f0(void) {
         PCSoundAlreadyPlayingHook();
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052bd00
 extern "C" i32 fun_00698600(void) {
     return 1;
 }
 
 extern "C" {
-    // FUNCTION: LEGOINDY 0x0052bd10
     i32 fun_00698610(void) {
         PCSoundAlreadyPlayingHook();
         return 0;
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052bd30
 extern "C" i32 fun_00698630(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052bd40
 extern "C" i32 fun_00698640(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052bd50
 extern "C" i32 fun_00698650(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052bd60
 extern "C" i32 fun_00698660(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0052bd70
 extern "C" i32 fun_00698670(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0052bda0
 extern "C" i32 fun_006986a0(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0052bdb0
 extern "C" i32 fun_006986b0(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0052bdc0
 extern "C" i32 fun_006986c0(void) {
     return 1;
 }
 
 extern "C" {
-    // FUNCTION: LEGOINDY 0x0052bdd0
     void NuSound3SetDat(NUDATHDR *header) {
         NuSoundDat = header;
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052bde0
 extern "C" void fun_006986e0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bdf0
 extern "C" void fun_006986f0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052be00
 extern "C" void fun_00698700(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052be10
 void NuSound3SetRequestTable(u16 *request_bits, i32 short_count) {
     SAGA_SOUND_SETTER_BEGIN();
     if (PCSoundMixSampleCount != short_count) {
@@ -1239,90 +1137,72 @@ void NuSound3SetRequestTable(u16 *request_bits, i32 short_count) {
 }
 
 extern "C" {
-    // FUNCTION: LEGOINDY 0x0052beb0
     void fun_006987b0(void) {
         PCSoundAlreadyPlayingHook();
     }
 
-    // FUNCTION: LEGOINDY 0x0052bec0
     void fun_006987c0(void) {
         PCSoundAlreadyPlayingHook();
     }
 
-    // FUNCTION: LEGOINDY 0x0052bef0
     void fun_006987f0(void) {
         PCSoundAlreadyPlayingHook();
     }
 
-    // FUNCTION: LEGOINDY 0x0052bf30
     void fun_00698830(void) {
         PCSoundAlreadyPlayingHook();
     }
 
-    // FUNCTION: LEGOINDY 0x0052bf40
     void fun_00698840(void) {
         PCSoundAlreadyPlayingHook();
     }
 
-    // FUNCTION: LEGOINDY 0x0052bfc0
     void fun_006988c0(void) {
         PCSoundAlreadyPlayingHook();
     }
 
-    // FUNCTION: LEGOINDY 0x0052bfd0
     i32 fun_006988d0(void) {
         PCSoundAlreadyPlayingHook();
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x0052bfe0
     i32 fun_006988e0(void) {
         PCSoundAlreadyPlayingHook();
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x0052c000
     void NuSound3AddRumble(void *pad, f32 strength, i32 duration, f32 priority, f32 buzz) {
     }
 
-    // FUNCTION: LEGOINDY 0x0052c010
     void NuSound3StopRumble(void) {
     }
 
-    // FUNCTION: LEGOINDY 0x0052c020
     void NuSound3UpdateRumble(f32 frame_time) {
     }
 
-    // FUNCTION: LEGOINDY 0x0052c030
     void NuSound3SetRumblePads(void *pad_0, void *pad1) {
     }
 
-    // FUNCTION: LEGOINDY 0x0052c040
     i32 fun_00698940(void) {
         return 1;
     }
 
-    // FUNCTION: LEGOINDY 0x0052c050
     i32 fun_00698950(void) {
         return 1;
     }
 
-    // FUNCTION: LEGOINDY 0x0052c060
     i32 fun_00698960(void) {
         return 1;
     }
 
-    // FUNCTION: LEGOINDY 0x0052c070
     i32 fun_00698970(void) {
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x0052c080
     i32 fun_00698980(void) {
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x0052c090
     i32 NuSound3LoadingSfx(void) {
         return NuSound3SfxLoading != 0;
     }
@@ -1340,7 +1220,6 @@ extern "C" void PCSoundStopStereoChannel(i32 channel) {
 }
 
 extern "C" {
-    // FUNCTION: LEGOINDY 0x0052c110
     void NuSound3SetLoopHoldTime(f32 time) {
         NuSound3LoopHoldTime = (i32)(time * 1000.0);
     }
@@ -1362,7 +1241,6 @@ extern int g_nuSoundUnk009e2150;
 
 void Unk_0052a110(void);
 
-// FUNCTION: LEGOINDY 0x0052c0b0
 extern "C" void NuSoundStopStereo(int id) {
     char text[0x40];
     sprintf(text, ">>> NuSoundStopStereo %d", id);
@@ -1370,19 +1248,15 @@ extern "C" void NuSoundStopStereo(int id) {
     (id == g_nuSoundUnk009e2150 ? g_nuSoundObjs[0] : g_nuSoundObjs[1])->Unk0052fd70();
 }
 
-// FUNCTION: LEGOINDY 0x0052c130
 extern "C" void NuSound3ClearLoopHold(NUVEC *position, i32 mode) {
 }
 
-// FUNCTION: LEGOINDY 0x0052c140
 extern "C" void fun_00698a30(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052c150
 extern "C" void NuSound3GetStreamInfo(i32 stream_index, void *info) {
 }
 
-// FUNCTION: LEGOINDY 0x0052c160
 extern "C" i32 NuStreamGetStatusText(i32 stream, i32 alternate, char *text, i32 size) {
     i32 status;
     if (alternate) {
@@ -1408,43 +1282,35 @@ extern "C" i32 NuStreamGetStatusText(i32 stream, i32 alternate, char *text, i32 
     return 2;
 }
 
-// FUNCTION: LEGOINDY 0x0052c210
 extern "C" i32 fun_00698b00(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052c220
 extern "C" i32 fun_00698b10(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052c230
 extern "C" i32 fun_00698b20(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052c240
 extern "C" i32 fun_00698b30(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052c250
 extern "C" i32 fun_00698b40(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052c260
 extern "C" i32 fun_00698b50(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0052c270
 extern "C" void NuSound3DestroyStereoStreams(void) {
     NuSound3StereoStreams[0]->~SoundQueue();
     NuSound3StereoStreams[1]->~SoundQueue();
 }
 
-// FUNCTION: LEGOINDY 0x0052c290
 void SoundVoiceManagerPC::Release(void) {
     i32 i;
     NuSound3ShutdownStreams();
@@ -1474,7 +1340,6 @@ void SoundVoiceManagerPC::Release(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052c360
 void SoundVoiceManagerPC::StopAllVoices(void) {
     SoundVoiceSlotPC *slot = voices;
     i32 count = 64;
@@ -1496,7 +1361,6 @@ void SoundVoiceManagerPC::StopAllVoices(void) {
     } while (count != 0);
 }
 
-// FUNCTION: LEGOINDY 0x0052c3d0
 void SoundVoiceManagerPC::UpdateVoices(void) {
     i32 voice_id;
     DWORD status;
@@ -1545,7 +1409,6 @@ void SoundVoiceManagerPC::UpdateVoices(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052c520
 extern "C" void PCSoundMixCopy(i32 signal) {
     if (PCSoundMixDestination != NULL) {
         if (PCSoundMixSource != NULL && PCSoundMixSampleCount != 0) {
@@ -1561,7 +1424,6 @@ extern "C" void PCSoundMixCopy(i32 signal) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052c580
 extern "C" void NuSound3Update(void) {
     SAGA_SOUND_CHECK("NuSound3Update before request copy");
     if (PCSoundMixDestination != NULL) {
@@ -1590,19 +1452,16 @@ struct UnkNuSoundMgr3 {
     void Unk0052c360();
 };
 
-// FUNCTION: LEGOINDY 0x0052c5e0
 void NuSoundMgrUnk0052c5e0() {
     g_nuSoundObjs[0]->Unk0052fd70();
     g_nuSoundObjs[1]->Unk0052fd70();
     ((UnkNuSoundMgr3 *)&g_nuSoundMgr)->Unk0052c360();
 }
 
-// FUNCTION: LEGOINDY 0x0052c620
 extern "C" void NuSound3StopSFX(void) {
     SoundVoiceManager.StopAllVoices();
 }
 
-// FUNCTION: LEGOINDY 0x0052c630
 extern "C" void NuFmvStopSound(i32 wait) {
     SoundVoiceManager.StopAllVoices();
     if (wait != 0) {
@@ -1614,7 +1473,6 @@ extern "C" void NuFmvStopSound(i32 wait) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052c6b0
 extern "C" void NuSound3SuspendForFocus(void) {
     if (NuSound3Initialized != 0) {
         SoundVoiceManager.StopAllVoices();
@@ -1623,28 +1481,20 @@ extern "C" void NuSound3SuspendForFocus(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052bd20
 extern "C" void fun_00698620(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bd80
 extern "C" void fun_00698680(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052bd90
 extern "C" void fun_00698690(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052be80
 extern "C" void fun_00698780(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0052be90
 extern "C" void NuSound3SetSFXPitch(i32 pitch) {
 }
 
-// FUNCTION: LEGOINDY 0x0052c0a0
 extern "C" void NuSound3CancelCheckStereo(void) {
 }
-
-// SYNTHETIC: LEGOINDY 0x00818ac0 `dynamic initializer for 'SoundVoiceManager''

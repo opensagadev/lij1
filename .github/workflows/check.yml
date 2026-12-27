@@ -47,5 +47,8 @@ jobs:
       - name: matches
         run: nix develop .#ci --command make check
 
+      - name: matching.json
+        run: nix develop .#ci --command tools/decomp.py results --check
+
       - name: README numbers
         run: python3 tools/progress.py --check

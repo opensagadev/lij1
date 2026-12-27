@@ -61,7 +61,6 @@ static void UpdateZamArrow(WORLDINFO *world) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004e5e30
 extern "C" void BountyHunterPursuitB_Update(WORLDINFO *world) {
     if (LevAIMessage[0] != NULL && LevAIMessage[0]->value == 1.0f) {
         UpdateZamArrow(world);

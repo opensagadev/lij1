@@ -554,7 +554,6 @@ struct BOLT_s {
     nuvec_s normal; // 0x120
 };
 struct nuvec_s;
-// GLOBAL: LEGOINDY 0x009335f4
 extern i32 spinner_gizmotype_id;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -606,16 +605,13 @@ void GizSpinner_ResetAll(void *world_ptr, void *unused, void *progress_ptr) {
     GizSpinners_Update(world, NULL, FRAMETIME);
 }
 
-// FUNCTION: LEGOINDY 0x005a7cc0
 i32 GizSpinner_HasBoltHit(void *world, void *a, void *b, nuvec_s *position, i32 c, f32 d, nuvec_s *e, nuvec_s *f, BOLT_s *bolt, u32 g,
                           u8 *h) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x009335f4
 i32 spinner_gizmotype_id = -1;
 
-// FUNCTION: LEGOINDY 0x005a7cd0
 ADDGIZMOTYPE *Spinner_RegisterGizmo(i32 type_id) {
     static ADDGIZMOTYPE addtype;
 

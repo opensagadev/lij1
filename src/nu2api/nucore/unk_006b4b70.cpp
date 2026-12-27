@@ -19,7 +19,6 @@ struct NuPad {
     unsigned char pad3[0x84 - 0x20];
 };
 
-// GLOBAL: LEGOINDY 0x00af97b8
 extern NuPad g_nuPads[16];
 
 // Player -> pad mapping (saga g_nupadMapping): 3 entries of 12 bytes.
@@ -29,7 +28,6 @@ struct NuPadUnkaedab0 {
     int valid; // is_active
 };
 
-// GLOBAL: LEGOINDY 0x00aedaac
 extern NuPadUnkaedab0 g_nuPadUnkaedab0[3];
 
 // Analogue response curve: (x, y) pairs, descending x.
@@ -38,11 +36,8 @@ struct NuPadCurvePoint {
     float y;
 };
 
-// GLOBAL: LEGOINDY 0x009707bc
 extern int g_nuPadUnk9707bc;
-// GLOBAL: LEGOINDY 0x00ae0598
 extern NUAPI nuapi;
-// GLOBAL: LEGOINDY 0x00b0386c
 extern short g_nuPadUnkb0386c; // CurrentStringBank
 
 struct NuPadUnk006ae2e0 {
@@ -114,7 +109,6 @@ typedef struct nustringbank_s {
     int max_strings;
 } NUSTRINGBANK;
 
-// GLOBAL: LEGOINDY 0x00b03848
 extern NUSTRINGBANK StringBank[3];
 
 int NuStrLenW(const unsigned short *s);
@@ -137,7 +131,6 @@ static __forceinline int NuAsciiToUnicodeInl(unsigned short *dst, const char *sr
     return n;
 }
 
-// GLOBAL: LEGOINDY 0x00b03840
 extern int g_nuPadUnkb03840;
 // --- probably nufile: handle tables by id range -----------------------------
 
@@ -196,9 +189,7 @@ struct NuFileUnklb1x_0b0_0878 {
 };
 
 extern FILEINFO file_info[0x21];
-// GLOBAL: LEGOINDY 0x00afaff0
 extern NuFileUnkafaff0 g_nuFileUnkafaff0[20];
-// GLOBAL: LEGOINDY 0x00ae4ed0
 extern NuFileUnkae4ed0 g_nuFileUnkae4ed0[20];
 
 int Unklb1x006d2fe0(int file, int offset, int whence);
@@ -279,18 +270,12 @@ struct NUDATOPENFILEINFO {
 
 static volatile NuFileUnkae4ed0 *unpack_file_info;
 static volatile NUDATOPENFILEINFO *unpack_file_odi;
-// GLOBAL: LEGOINDY 0x00aee0d0
 static int decode_buffer_left;
 // Buffer sizes unknown (saga's 0x40000 would overlap neighbouring globals).
-// GLOBAL: LEGOINDY 0x00ae54a0
 static char decode_buffer[0x10000];
-// GLOBAL: LEGOINDY 0x00ae5298
 static int decode_buffer_pos;
-// GLOBAL: LEGOINDY 0x00ad8598
 static char read_buffer[0xc000];
-// GLOBAL: LEGOINDY 0x00af9ff8
 static volatile int read_buffer_size;
-// GLOBAL: LEGOINDY 0x00b01798
 static volatile int read_buffer_decoded_size;
 
 int NuFileRead(int file, void *buf, int size);
@@ -313,7 +298,6 @@ static void NuDatFileDecodeNext(void) {
     unpack_file_odi->pos = unpack_file_info->i10;
 }
 
-// FUNCTION: LEGOINDY 0x006b4fb0
 int NuDatFileRead(int file, void *buf, int size) {
     NuFileUnkae4ed0 *info;
     NUDATOPENFILEINFO *open_file;
@@ -418,7 +402,6 @@ int NuDatFileRead(int file, void *buf, int size);
 #define CLAMP_LINE(pos) pos &(parser->line_buf_size - 1)
 #define CLAMP_WORD(pos) pos &(parser->word_buf_size - 1)
 struct NUDATHDR;
-// GLOBAL: LEGOINDY 0x00b037d0
 static NUDATHDR *curr_dat;
 
 int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
@@ -473,7 +456,6 @@ int NuFileWrite(int file, void *data, int size);
 
 int NuFileWrite(int file, void *data, int size);
 
-// FUNCTION: LEGOINDY 0x006b4b70
 void NuStringTableSaveCharacterList(char *filepath, char *scratch, int report_missing) {
     int i;
     int j;
@@ -600,7 +582,6 @@ static int NuPadGetMaxGamePads(void) {
     return g_nuPadUnk9707bc;
 }
 
-// GLOBAL: LEGOINDY 0x00b03840
 extern int g_nuPadUnkb03840;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -664,12 +645,10 @@ int Unk00519790(int port);
 void NuPadRecordSave(char *filepath);
 
 void NuPadProcessReadData(NUGENERICPAD *pad);
-// GLOBAL: LEGOINDY 0x00b03888
 int g_nuPadUnkb03888;
 
 #define SCANNED ((NUGENERICPAD *)g_nuPads)
 
-// FUNCTION: LEGOINDY 0x006b5180
 void NuPadUpdatePads(void) {
     int max_interface_devices;
     int max_game_pads;

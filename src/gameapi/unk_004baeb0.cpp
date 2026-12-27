@@ -105,7 +105,6 @@ struct Listlb1x00632480 {
     i16 count;
 };
 
-// FUNCTION: LEGOINDY 0x004baeb0
 void Rail_ClearRailSpecials(EntryList004baf10 *list, i32 index) {
     if (list && index > 0 && index < list->count) {
         memset(&list->entries[index].prev, 0, sizeof(V3_004baf10));
@@ -113,7 +112,6 @@ void Rail_ClearRailSpecials(EntryList004baf10 *list, i32 index) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004baf10
 void Rail_SetRailSpecial(EntryList004baf10 *list, i32 index, u32 *pos) {
     if (list && index >= 0 && index <= list->count) {
         if (NuSpecialExistsFn((nuhspecial_s *)pos)) {
@@ -123,7 +121,6 @@ void Rail_SetRailSpecial(EntryList004baf10 *list, i32 index, u32 *pos) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004baf90
 void Rail_SetJump(List004baf90 *list, i32 index, i32 on) {
     if (list && index >= 0 && index <= list->count) {
         ((ListEntry004baf90 *)(list->entries + index * 0xa84))->bit1 = (on != 0);
@@ -155,7 +152,6 @@ struct List004bb050 {
     i16 count;
 };
 
-// FUNCTION: LEGOINDY 0x004bb050
 i32 Rail_GetObjectId(List004bb050 *list, i32 index, i32 side) {
     if (list && index >= 0 && index < list->count) {
         return list->entries[index].object[side != 0];
@@ -163,7 +159,6 @@ i32 Rail_GetObjectId(List004bb050 *list, i32 index, i32 side) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x004bb0a0
 char *Rail_GetMiniAnim(List004bb050 *list, i32 index, i32 side) {
     if (list && index >= 0 && index < list->count) {
         return list->entries[index].anim[side != 0];
@@ -171,7 +166,6 @@ char *Rail_GetMiniAnim(List004bb050 *list, i32 index, i32 side) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x004bb0f0
 char *Rail_GetPoiMtx(List004bb050 *list, i32 index, i32 side) {
     if (list && index >= 0 && index < list->count) {
         return list->entries[index].poi[side != 0];

@@ -20,7 +20,6 @@ typedef struct WORLDINFO_s {
 #include "lb1/nu2api/numath/nuinline_unk.h"
 
 void AddVariableShotDebrisEffectTimed5(i32, NUVEC *, NUVEC *, NUVEC *, i32, f32, NUMTX *, NUMTX *, u16, i8);
-// GLOBAL: LEGOINDY 0x00931fe0
 extern f32 debris_time_increment;
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 
@@ -38,7 +37,6 @@ struct SfxMtxEntry {
     char pad304[0x330 - 0x304];
 };
 
-// GLOBAL: LEGOINDY 0x00a23730
 extern SfxMtxEntry *g_unk00a23730;
 
 void DebFreeInstantly_sfx(i32 *handle);
@@ -106,13 +104,11 @@ void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m);
 
 void FUN_006c5280(SpEff *);
-// GLOBAL: LEGOINDY 0x00931ffc
 extern i32 g_unk_00931ffc;
 
 #include "lb1/nu2api/numusic/debris_types.h"
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x0056fbc0
 SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
     i32 trail;
     SpPart *particle;
@@ -195,17 +191,11 @@ SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
 }
 
 void FUN_00551fe0();
-// GLOBAL: LEGOINDY 0x00a236e4
 static volatile i32 g_unk00a236e4 = 0;
-// GLOBAL: LEGOINDY 0x00a0a250
 extern i32 freechunkcontrolsptr;
-// GLOBAL: LEGOINDY 0x009e5918
 extern DEBRIS_CHUNK_CONTROL **freechunkcontrols;
-// GLOBAL: LEGOINDY 0x009f2320
 extern DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2];
-// GLOBAL: LEGOINDY 0x00931fe4
 extern i32 debrischunks;
-// GLOBAL: LEGOINDY 0x00931fe8
 extern i32 debrischunksglass;
 
 void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
@@ -243,7 +233,6 @@ inline i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second) {
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-// FUNCTION: LEGOINDY 0x0056fee0
 DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
@@ -316,7 +305,6 @@ DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect, float ti
     return particle;
 }
 
-// FUNCTION: LEGOINDY 0x005702f0
 DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     NUVEC normal = {1.0f, 0.0f, 0.0f};
     DEBRIS_INFO *effect_local = effect;
@@ -454,58 +442,38 @@ struct DebCollEntry {
     i32 flags;
 };
 
-// GLOBAL: LEGOINDY 0x00a23720
 extern i32 maxdebkeys;
-// GLOBAL: LEGOINDY 0x00a23724
 extern i32 debinf_count_a23724;
-// GLOBAL: LEGOINDY 0x00a23730
 extern DEBRISKEY *debkeydata;
 extern i16 *freedebkeys;
-// GLOBAL: LEGOINDY 0x00a23728
 extern DEBRIS_INFO **debtab;
 struct DebScale;
-// GLOBAL: LEGOINDY 0x00a23738
 extern DebScale *debscale;
-// GLOBAL: LEGOINDY 0x00931ff4
 extern i32 EDPP_SCALE_TYPES;
-// GLOBAL: LEGOINDY 0x00a23fc4
 extern i32 edpp_types_used;
-// GLOBAL: LEGOINDY 0x00a23584
 extern DEBRIS_RENDER_CHUNK *ParticleChunkToRender;
-// GLOBAL: LEGOINDY 0x009e39a0
 extern debris_particle_chunk_s **freedebchunksglass;
-// GLOBAL: LEGOINDY 0x009e39a4
 extern debris_particle_chunk_s **freedebchunks;
-// GLOBAL: LEGOINDY 0x00a0a444
 extern i32 freedebchkptr;
-// GLOBAL: LEGOINDY 0x00a0a434
 extern i32 freedebchkptrg;
-// GLOBAL: LEGOINDY 0x009f2414
 extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005711d0
 void DebrisSetup(VARIPTR *buffer, VARIPTR buffer_end, char *texture_name, i32 chunk_count, i32 key_count, i32 effect_count) {
     DebrisSetup2(buffer, buffer_end, buffer, buffer_end, texture_name, chunk_count, 0x20, key_count, effect_count);
 }
 
-// GLOBAL: LEGOINDY 0x009f2414
 extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
-// GLOBAL: LEGOINDY 0x00a0a434
 extern i32 freedebchkptrg;
-// GLOBAL: LEGOINDY 0x00a0a444
 extern i32 freedebchkptr;
-// GLOBAL: LEGOINDY 0x00a236e8
 extern f32 globaltime;
-// GLOBAL: LEGOINDY 0x00a236ec
 extern f32 panelglobaltime;
 
 void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK **stack);
 
 void LinkDmaParticalSets(debris_particle_chunk_s **chunks, i32 count);
 
-// FUNCTION: LEGOINDY 0x00571200
 void DebReAlloc2(DEBRISKEY *key) {
     DEBRIS_INFO *effect = debtab[key->effect_index];
     i32 extra = key->previous_allocated_chunk_count - key->allocated_chunk_count;
@@ -653,7 +621,6 @@ void DebReAlloc2(DEBRISKEY *key) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00571b20
 void DebReAlloc(DEBRISKEY *key, i32 particle_count) {
     DEBRIS_INFO *effect = debtab[key->effect_index];
     key->previous_particle_count = (i16)particle_count;
@@ -808,7 +775,6 @@ void RemoveDebrisEffectFromStack(DEBRISKEY *key);
 
 void DebFreeChunksInstantly(i32 *handle);
 
-// FUNCTION: LEGOINDY 0x005720c0
 void DebFreeInstantly_sfx(i32 *handle) {
     DEBRIS_INFO *effect;
     i32 i;
@@ -850,13 +816,11 @@ void DebFreeInstantly_sfx(i32 *handle) {
     *handle = -1;
 }
 
-// FUNCTION: LEGOINDY 0x00572220
 void DebrisKeyFree(DEBRISKEY *key) {
     i32 handle = key->allocation_index;
     DebFree(&handle);
 }
 
-// FUNCTION: LEGOINDY 0x00572240
 void DebFreeAllCreatedEffects(void) {
     i32 i;
     for (i = 0; i < g_unk00a23720; ++i) {
@@ -869,7 +833,6 @@ void DebFreeAllCreatedEffects(void) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005722a0
 void DebFreeAllPanelEffects(void) {
     i32 j;
     for (j = 0; j < maxdebkeys; ++j) {
@@ -880,7 +843,6 @@ void DebFreeAllPanelEffects(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00572300
 void SfxResetEntryMtx(i32 index, i16 rot_z, i16 rot_y) {
     if (index != -1) {
         NuMtxCopyInline(g_unk00a23730[index].mtx, (f32 *)&vumtx_identity);
@@ -890,7 +852,6 @@ void SfxResetEntryMtx(i32 index, i16 rot_z, i16 rot_y) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00572360
 void SfxResetEntryMtx3(i32 index, i16 rot_z, i16 rot_y, i16 rot_x) {
     if (index != -1) {
         NuMtxCopyInline((f32 *)((u8 *)&g_unk00a23730[index] + 0x80), (f32 *)&vumtx_identity);
@@ -901,7 +862,6 @@ void SfxResetEntryMtx3(i32 index, i16 rot_z, i16 rot_y, i16 rot_x) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005723e0
 void SfxSetEntryMtx(i32 index, u8 val, i16 rot_x, i16 rot_y) {
     if (index != -1) {
         *((u8 *)&g_unk00a23730[index] + 0x2fa) = val;
@@ -911,9 +871,7 @@ void SfxSetEntryMtx(i32 index, u8 val, i16 rot_x, i16 rot_y) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00a23724
 extern i32 debinf_count_a23724;
-// GLOBAL: LEGOINDY 0x00a2372c
 extern DEBRIS_INFO *g_debrisInfo_a2372c;
 
 typedef struct DebScale {
@@ -922,18 +880,14 @@ typedef struct DebScale {
     f32 scale;               // 0x8
 } DebScale;
 
-// GLOBAL: LEGOINDY 0x00a23738
 extern DebScale *debscale;
-// GLOBAL: LEGOINDY 0x00931ff4
 extern i32 EDPP_SCALE_TYPES;
-// GLOBAL: LEGOINDY 0x00a23fc4
 extern i32 edpp_types_used;
 
 extern "C" void Unk_0054e1a0(const char *fmt, ...);
 
 void DebrisReScale(i32 effect_index, f32 scale);
 
-// FUNCTION: LEGOINDY 0x00572450
 i32 CreateScaledEffect(i32 effect_index, f32 requested_scale) {
     i32 i;
     i32 result;
@@ -1050,7 +1004,6 @@ i32 CreateScaledEffect(i32 effect_index, f32 requested_scale) {
 
 void DebrisReColour(i32 index, i32 r, i32 g, i32 b);
 
-// FUNCTION: LEGOINDY 0x005728f0
 i32 FUN_005728f0(i32 effect_index, i32 r, i32 g, i32 b) {
     i32 result;
     i32 i;
@@ -1114,7 +1067,6 @@ i32 FUN_005728f0(i32 effect_index, i32 r, i32 g, i32 b) {
 }
 
 extern i32 freedebkeyptr;
-// GLOBAL: LEGOINDY 0x00a23720
 extern i32 maxdebkeys;
 
 #define DEB5_RETURN()                                                                                                                      \
@@ -1125,7 +1077,6 @@ extern i32 maxdebkeys;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005736c0
 void AddVariableShotDebrisEffectMtx4(i32 effect, NUVEC *position, NUVEC *momentum, i32 count, NUMTX *emitter_orientation,
                                      NUMTX *particle_orientation, u16 priority, i8 flags) {
     AddVariableShotDebrisEffectTimed5(effect, position, momentum, NULL, count * 30, debris_time_increment, emitter_orientation,
@@ -1141,10 +1092,8 @@ struct DebrisTabEntry {
     i8 particle_type;
 };
 
-// GLOBAL: LEGOINDY 0x00a23728
 extern DebrisTabEntry **g_unk00a23728;
 
-// FUNCTION: LEGOINDY 0x00573710
 void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position, NUVEC *momentum, i32 count, f32 time, NUMTX *emitter_orientation,
                                        NUMTX *particle_orientation) {
     u16 priority;
@@ -1169,7 +1118,6 @@ void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position, NUVEC *momen
                                       0);
 }
 
-// FUNCTION: LEGOINDY 0x00573790
 void AddVariableShotDebrisEffectMtx3(i32 effect, NUVEC *position, NUVEC *momentum, i32 count, NUMTX *emitter_orientation,
                                      NUMTX *particle_orientation) {
     u16 priority;
@@ -1194,11 +1142,9 @@ void AddVariableShotDebrisEffectMtx3(i32 effect, NUVEC *position, NUVEC *momentu
                                       particle_orientation, priority, 0);
 }
 
-// GLOBAL: LEGOINDY 0x00ad5840
 extern nuvec_s nuvec_zero;
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00573810
 void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
                                        NUMTX *particle_orientation) {
     f32 m[16];
@@ -1208,7 +1154,6 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f
     AddVariableShotDebrisEffectTimed3(effect, position, (NUVEC *)&nuvec_zero, count, time, (NUMTX *)m, particle_orientation);
 }
 
-// FUNCTION: LEGOINDY 0x00573870
 void AddVariableShotDebrisEffectRot(i32 effect, NUVEC *position, i32 count, i16 rot_z, i16 rot_y, NUMTX *particle_orientation) {
     f32 m[16];
     NuMtxCopyInline(m, (f32 *)&vumtx_identity);
@@ -1218,7 +1163,6 @@ void AddVariableShotDebrisEffectRot(i32 effect, NUVEC *position, i32 count, i16 
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005738d0
 void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation) {
     f32 m[16];
     NuMtxCopyInline(m, (f32 *)&vumtx_identity);
@@ -1229,7 +1173,6 @@ void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_r
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00573920
 i32 AddScaledVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation, f32 scale) {
     i32 scaled = CreateScaledEffect(effect, scale);
     if (scaled != -1) {
@@ -1242,7 +1185,6 @@ void AddVariableShotDebrisEffectTimed3(i32, NUVEC *, NUVEC *, i32, f32, NUMTX *,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00573970
 i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation, NUMTX *orientation,
                                        f32 scale) {
     i32 scaled = CreateScaledEffect(effect, scale);
@@ -1252,10 +1194,8 @@ i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f
     return scaled;
 }
 
-// GLOBAL: LEGOINDY 0x00ad5840
 extern nuvec_s nuvec_zero;
 
-// FUNCTION: LEGOINDY 0x005739c0
 i32 AddScaledVariableShotDebrisEffect2(i32 effect, NUVEC *position, i32 count, f32 time, NUMTX *emitter, NUMTX *particle, f32 scale) {
     i32 scaled = CreateScaledEffect(effect, scale);
     if (scaled != -1) {
@@ -1266,7 +1206,6 @@ i32 AddScaledVariableShotDebrisEffect2(i32 effect, NUVEC *position, i32 count, f
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00573a10
 i32 AddScaledVariableShotDebrisEffect3(i32 effect, NUVEC *position, NUVEC *momentum, i32 count, f32 time, NUMTX *emitter_orientation,
                                        NUMTX *particle_orientation, f32 scale) {
     i32 scaled = CreateScaledEffect(effect, scale);
@@ -1276,7 +1215,6 @@ i32 AddScaledVariableShotDebrisEffect3(i32 effect, NUVEC *position, NUVEC *momen
     return scaled;
 }
 
-// FUNCTION: LEGOINDY 0x00573a60
 i32 AddScaledVariableShotDebrisEffect4(i32 effect, NUVEC *position, NUVEC *momentum, i32 count, f32 time, NUMTX *emitter_orientation,
                                        NUMTX *particle_orientation, u16 priority, i8 flags, f32 scale) {
     i32 scaled = CreateScaledEffect(effect, scale);
@@ -1289,7 +1227,6 @@ i32 AddScaledVariableShotDebrisEffect4(i32 effect, NUVEC *position, NUVEC *momen
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00573ac0
 i32 AddScaledVariableShotDebrisEffect5(i32 effect, NUVEC *position, NUVEC *momentum, NUVEC *position_delta, i32 count, f32 time,
                                        NUMTX *emitter_orientation, NUMTX *particle_orientation, u16 priority, i8 flags, f32 scale) {
     i32 scaled = CreateScaledEffect(effect, scale);
@@ -1322,30 +1259,25 @@ void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch);
 
 // from saga legoapi/audio/sfx.cpp
-// FUNCTION: LEGOINDY 0x0056fae0
 void PlaySfxById(i32 sfx_id, nuvec_s *position) {
     PlaySfxByIdEx(sfx_id, position, 1.0f, 1.0f);
 }
 
 // PlaySfxByIdEx with pitch 1 (Mac PlaySfxByIdAndSetVolume)
-// FUNCTION: LEGOINDY 0x0056fb00
 void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume) {
     PlaySfxByIdEx(sfx_id, position, volume, 1.0f);
 }
 
 // PlaySfxByIdEx with volume 1 (Mac PlaySfxByIdAndSetPitch)
-// FUNCTION: LEGOINDY 0x0056fb30
 void PlaySfxByIdAndSetPitch(i32 sfx_id, nuvec_s *position, f32 pitch) {
     PlaySfxByIdEx(sfx_id, position, 1.0f, pitch);
 }
 
-// FUNCTION: LEGOINDY 0x0056fb60
 void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
     PlaySfxByIdEx(sfx_id, position, volume, pitch);
 }
 
 // from saga legoapi/audio/sfx.cpp
-// FUNCTION: LEGOINDY 0x0056fb90
 void PlaySfx(char *name, struct nuvec_s *position) {
     i32 sfx_id = GetSfxId(name);
     if (sfx_id != -1) {

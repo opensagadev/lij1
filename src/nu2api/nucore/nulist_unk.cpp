@@ -5,7 +5,6 @@
 #include <stddef.h>
 
 extern "C" {
-    // FUNCTION: LEGOINDY 0x006aafb0
     int NuListCheck(NULISTHDR *list) {
         int count = 0;
         for (NULISTLNK *node = list->head; node != NULL; node = node->next) {
@@ -14,7 +13,6 @@ extern "C" {
         return count;
     }
 
-    // FUNCTION: LEGOINDY 0x006aafd0
     void NuListAppend(NULISTHDR *list, NULISTLNK *node) {
         node->next = NULL;
         node->prev = list->tail;
@@ -27,7 +25,6 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x006ab000
     void NuListInsert(NULISTHDR *list, NULISTLNK *node) {
         node->next = list->head;
         node->prev = NULL;
@@ -40,7 +37,6 @@ extern "C" {
         list->head = node;
     }
 
-    // FUNCTION: LEGOINDY 0x006ab030
     void NuListInsertBefore(NULISTHDR *list, NULISTLNK *position, NULISTLNK *node) {
         if (position != NULL) {
             node->next = position;
@@ -56,7 +52,6 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x006ab080
     void NuListInsertAfter(NULISTHDR *list, NULISTLNK *position, NULISTLNK *node) {
         if (position != NULL) {
             node->prev = position;
@@ -72,7 +67,6 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x006ab0d0
     void NuListRemove(NULISTHDR *list, NULISTLNK *node) {
         if (node->next != NULL) {
             node->next->prev = node->prev;
@@ -87,17 +81,14 @@ extern "C" {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ab100
 NULISTLNK *NuListGetHead(NULISTHDR *list) {
     return list->head;
 }
 
-// FUNCTION: LEGOINDY 0x006ab110
 NULISTLNK *NuListGetTail(NULISTHDR *list) {
     return list->tail;
 }
 
-// FUNCTION: LEGOINDY 0x006ab120
 NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node) {
     if (node) {
         return node->next;
@@ -105,7 +96,6 @@ NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node) {
     return list->head;
 }
 
-// FUNCTION: LEGOINDY 0x006ab130
 extern "C" NULISTLNK *NuListGetPrev(NULISTHDR *list, NULISTLNK *node) {
     if (node) {
         return node->prev;

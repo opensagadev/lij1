@@ -2,17 +2,13 @@
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/gameapi/gameapi_types.h"
 struct nugscn_s;
-// GLOBAL: LEGOINDY 0x00a23770
 void *unk_00a23770;
-// GLOBAL: LEGOINDY 0x00a23778
 void *unk_00a23778;
 
-// FUNCTION: LEGOINDY 0x00557870
 extern "C" void SetUnk00a23770(void *value) {
     unk_00a23770 = value;
 }
 
-// FUNCTION: LEGOINDY 0x00557890
 extern "C" void SetUnk00a23778(void *value) {
     unk_00a23778 = value;
 }
@@ -28,13 +24,9 @@ typedef struct PC_EDGRAINDIVIDUAL { // size 0x20
     u8 unknown_14[0xc];             // 0x14
 } PC_EDGRAINDIVIDUAL;
 
-// GLOBAL: LEGOINDY 0x00a23f90
 extern i32 EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
-// GLOBAL: LEGOINDY 0x00a23f98
 extern PC_EDGRAINDIVIDUAL *IndGrassClumps;
-// GLOBAL: LEGOINDY 0x009e393e
 extern i8 edbits_what_game;
-// GLOBAL: LEGOINDY 0x00a23788
 extern char edbits_level_filename[256];
 
 struct SpecialBuf {
@@ -50,11 +42,9 @@ i32 NuGScnNumSpecials(struct nugscn_s *scene);
 
 void NuGScnGetSpecial(SpecialBuf *out, struct nugscn_s *scene, i32 idx);
 
-// FUNCTION: LEGOINDY 0x005578c0
 void fun_0065b5e0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x005578e0
 i32 edbitsFindSpecialByName(char *name, struct nugscn_s *scene) {
     if (scene != 0) {
         for (i32 i = 0; i < NuGScnNumSpecials(scene); i++) {
@@ -70,7 +60,6 @@ i32 edbitsFindSpecialByName(char *name, struct nugscn_s *scene) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00557950
 void edbitsRegisterLevel(char *filename, i8 game) {
     if (filename) {
         NuStrCpy(edbits_level_filename, filename);
@@ -80,22 +69,15 @@ void edbitsRegisterLevel(char *filename, i8 game) {
     edbits_what_game = game;
 }
 
-// GLOBAL: LEGOINDY 0x00a23d88
 extern char edbits_level_save_extension[256];
-// GLOBAL: LEGOINDY 0x00a23c88
 extern char edbits_level_save_name[256];
-// GLOBAL: LEGOINDY 0x00a23b88
 extern char edbits_level_save_directory[256];
-// GLOBAL: LEGOINDY 0x00a23a88
 extern char edbits_general_save_extension[256];
-// GLOBAL: LEGOINDY 0x00a23988
 extern char edbits_general_save_name[256];
-// GLOBAL: LEGOINDY 0x00a23888
 extern char edbits_general_save_directory[256];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00557990
 void edbitsRegisterSaveFormat(char *general_save_directory, char *general_save_name, char *general_save_extension,
                               char *level_save_directory, char *level_save_name, char *level_save_extension) {
     if (general_save_directory) {
@@ -130,12 +112,10 @@ void edbitsRegisterSaveFormat(char *general_save_directory, char *general_save_n
     }
 }
 
-// GLOBAL: LEGOINDY 0x00a23e88
 extern char edbits_datapath[256];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00557a50
 void edbitsRegisterDataPath(char *path) {
     if (path) {
         NuStrCpy(edbits_datapath, path);
@@ -145,7 +125,6 @@ void edbitsRegisterDataPath(char *path) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00557a70
 PC_EDGRAINDIVIDUAL *GetIndGrassClump(i32 clump, i32 element) {
     return &IndGrassClumps[clump * EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP + element];
 }
@@ -177,16 +156,13 @@ struct PC_EDGRACLUMP { // size 0x50
     NUVEC *vector_buffer; // 0x4c
 };
 
-// GLOBAL: LEGOINDY 0x00a23f8c
 extern i32 EdgraMaxIndividualClumps;
-// GLOBAL: LEGOINDY 0x00a23f94
 extern PC_EDGRACLUMP *GrassClumps;
 
 void NuWindSetup(u8 **mem, i32 unused, i32 arg, i32 count);
 
 void NuFadeObjSetup(VARIPTR *buffer, VARIPTR *buffer_end, i32 max_data, i32 max_groups);
 
-// FUNCTION: LEGOINDY 0x00557a90
 void edgraSetup(VARIPTR *buffer, VARIPTR *end, i32 clumps, i32 individual_clumps, i32 units_per_clump) {
     EdgraMaxClumps = clumps;
     EdgraMaxIndividualClumps = individual_clumps;
@@ -212,7 +188,6 @@ struct EdgraSample {
     f32 w;
 };
 
-// GLOBAL: LEGOINDY 0x009f23cc
 extern NUMTX *edgra_page_matrix_stack[8];
 
 #include "lb1/nu2api/numath/nutrig_unk.h"
@@ -226,7 +201,6 @@ f32 NuRandFloatSeeded(u32 *seed);
 f32 *FUN_00652f00(f32 *out, void *pos);
 
 // from saga-pc gameapi/gameliball.cpp (edgraCalculatePage)
-// FUNCTION: LEGOINDY 0x00557b30
 void edgraCalculatePage(i8 page, i32 calculate_vectors) {
     EdgraSample samples[256];
     NUVEC offset;
@@ -442,7 +416,6 @@ void edgraCalculatePage(i8 page, i32 calculate_vectors) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005583f0
 void edgraClumpsReset(void) {
     i32 i;
     for (i = 0; i < EdgraMaxClumps; ++i) {
@@ -476,32 +449,25 @@ extern "C" u8 EdFileReadUnsignedChar(void);
 
 i32 FindSfxByName(const char *name, i32 n);
 
-// FUNCTION: LEGOINDY 0x005584c0
 void Unk_005584c0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x005584d0
 void Unk_005584d0(void) {
 }
 
-// GLOBAL: LEGOINDY 0x00a23fcc
 extern i32 g_unk00a23fcc;
 
-// FUNCTION: LEGOINDY 0x005584e0
 void Unk_005584e0(i32 value) {
     g_unk00a23fcc = value;
 }
 
-// GLOBAL: LEGOINDY 0x00a23fc8
 extern i32 g_unk00a23fc8;
 
-// FUNCTION: LEGOINDY 0x005584f0
 void Unk_005584f0(i32 value) {
     g_unk00a23fc8 = value;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x00558500
 void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version, i8 category) {
     DEBRIS_INFO *effect = destination;
     i32 i;
@@ -835,12 +801,9 @@ struct Unk00562be0Entry {
     char pad[0x54];
 };
 
-// GLOBAL: LEGOINDY 0x009e5998
 extern Unk00562be0Entry g_unk009e5998[512];
-// GLOBAL: LEGOINDY 0x009e5954
 extern i32 edpp_page_used[8];
 
-// FUNCTION: LEGOINDY 0x00558ed0
 void FUN_00558ed0(void) {
     i32 i;
     for (i = 0; i < 512; ++i) {

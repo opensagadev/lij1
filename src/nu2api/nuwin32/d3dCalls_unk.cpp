@@ -4,9 +4,7 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <windows.h>
-// GLOBAL: LEGOINDY 0x009cbcd8
 extern void *g_unk009cbcd8;
-// GLOBAL: LEGOINDY 0x009d1d48
 extern i32 PCDeviceLastResult;
 
 extern "C" i32 __stdcall D3DXCreateTextureFromFileInMemoryEx(void *device, const void *data, u32 size, u32 width, u32 height, u32 levels,
@@ -25,7 +23,6 @@ extern void NudxFw_D3DBeginCriticalSection(void);
 
 extern void NudxFw_D3DEndCriticalSection(void);
 
-// FUNCTION: LEGOINDY 0x005292e0
 extern "C" void PCDeviceLoadFileLockedUnk(char *path, u32 c) {
     NudxFw_D3DBeginCriticalSection();
     u32 size = (u32)NuFileSize(path);
@@ -50,7 +47,6 @@ extern "C" i32 __stdcall D3DXCreateEffectFromFileA(void *device, const char *pat
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCalls.cpp
-// FUNCTION: LEGOINDY 0x00529340
 extern "C" void PCDeviceCreateRenderToSurface(u32 width, u32 height, i32 format, i32 depth_stencil, i32 depth_stencil_format,
                                               void **render) {
     PCDeviceLastResult = D3DXCreateRenderToSurface(g_unk009cbcd8, width, height, format, depth_stencil, depth_stencil_format, render);
@@ -58,7 +54,6 @@ extern "C" void PCDeviceCreateRenderToSurface(u32 width, u32 height, i32 format,
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCalls.cpp
-// FUNCTION: LEGOINDY 0x00529370
 extern "C" void PCDeviceCreateFont(i32 height, u32 width, u32 weight, u32 mip_levels, i32 italic, u32 char_set, u32 output_precision,
                                    u32 quality, u32 pitch_and_family, const char *face_name, void **font) {
     PCDeviceLastResult = D3DXCreateFontA(g_unk009cbcd8, height, width, weight, mip_levels, italic, char_set, output_precision, quality,
@@ -67,23 +62,19 @@ extern "C" void PCDeviceCreateFont(i32 height, u32 width, u32 weight, u32 mip_le
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCalls.cpp
-// FUNCTION: LEGOINDY 0x005293c0
 extern "C" void PCDeviceCreateEffectFromFile(const char *path, const void *defines, void *include, u32 flags, void *pool, void **effect,
                                              void **errors) {
     PCDeviceLastResult = D3DXCreateEffectFromFileA(g_unk009cbcd8, path, defines, include, flags, pool, effect, errors);
 }
 
-// FUNCTION: LEGOINDY 0x00529400
 extern "C" void d3dxCreateTextureFromFileInMemory(u32 a, u32 b, u32 c) {
     PCDeviceLastResult = Unk_0073fa6c(g_unk009cbcd8, a, b, c);
 }
 
-// FUNCTION: LEGOINDY 0x00529420
 extern "C" void PCDeviceUnk00529420(u32 a, u32 b, u32 c) {
     PCDeviceLastResult = Unk_0073fa6c(g_unk009cbcd8, a, b, c);
 }
 
-// FUNCTION: LEGOINDY 0x00529440
 extern "C" void PCDeviceCreateTextureFromMemoryEx(const void *data, u32 size, u32 width, u32 height, u32 levels, u32 usage, i32 format,
                                                   i32 pool, u32 filter, u32 mip_filter, u32 colour_key, void *information, void *palette,
                                                   void **resource) {
@@ -93,7 +84,6 @@ extern "C" void PCDeviceCreateTextureFromMemoryEx(const void *data, u32 size, u3
 
 extern "C" i32 __stdcall Unk_0073fa8a(void *device, u32 a, u32 b, u32 c);
 
-// FUNCTION: LEGOINDY 0x005294a0
 extern "C" void PCDeviceUnk005294a0(u32 a, u32 b, u32 c) {
     PCDeviceLastResult = Unk_0073fa8a(g_unk009cbcd8, a, b, c);
 }
@@ -104,7 +94,6 @@ extern "C" void *NuFileLoad(char *filepath);
 
 extern "C" void NuMemFreeFn(void *p, const char *file, i32 line);
 
-// FUNCTION: LEGOINDY 0x005294c0
 extern "C" void PCDeviceLoadFileUnk(char *path, u32 c) {
     u32 size = (u32)NuFileSize(path);
     if (size > 0) {
@@ -121,7 +110,6 @@ extern "C" i32 __stdcall D3DXCreateEffect(void *device, const void *data, u32 si
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCalls.cpp
-// FUNCTION: LEGOINDY 0x00529520
 extern "C" void PCDeviceCreateEffect(const void *data, u32 size, const void *defines, void *include, u32 flags, void *pool, void **effect,
                                      void **errors) {
     PCDeviceLastResult = D3DXCreateEffect(g_unk009cbcd8, data, size, defines, include, flags, pool, effect, errors);
@@ -129,17 +117,14 @@ extern "C" void PCDeviceCreateEffect(const void *data, u32 size, const void *def
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCalls.cpp
-// FUNCTION: LEGOINDY 0x00529560
 extern "C" void PCDeviceReleaseResource(IDirect3DResource9 *resource) {
     PCDeviceLastResult = resource->Release();
 }
 
-// GLOBAL: LEGOINDY 0x00922a14
 extern u8 PCDeviceStateCacheEnabled;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCalls.cpp
-// FUNCTION: LEGOINDY 0x00529580
 extern "C" void PCDeviceReleaseTexture(IDirect3DBaseTexture9 **texture) {
     if (*texture != NULL) {
         (*texture)->Release();
@@ -158,7 +143,6 @@ struct Unk_VtObj2 {
     struct Unk_Vt2 *vt;
 };
 
-// FUNCTION: LEGOINDY 0x005295a0
 void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o) {
     g_unk9d1d48 = o->vt->fn(o, a, b, c, d);
 }
@@ -183,33 +167,27 @@ struct PC_BUFFER_RESOURCE {
 
 typedef struct PC_BUFFER_RESOURCE PC_BUFFER_RESOURCE;
 
-// FUNCTION: LEGOINDY 0x005295d0
 extern "C" HRESULT PCDeviceUnlockVertexBuffer(PC_BUFFER_RESOURCE *resource) {
     return resource->Unlock();
 }
 
-// FUNCTION: LEGOINDY 0x005295e0
 void Unk_005295e0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o) {
     g_unk9d1d48 = o->vt->fn(o, a, b, c, d);
 }
 
-// FUNCTION: LEGOINDY 0x00529610
 extern "C" HRESULT PCDeviceUnlockIndexBuffer(PC_BUFFER_RESOURCE *resource) {
     return resource->Unlock();
 }
 
-// FUNCTION: LEGOINDY 0x00529620
 void Unk_00529620(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00529630
 extern "C" void PCDeviceSetVertexShaderMatrix(u32 start, const f32 *matrix) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->SetVertexShaderConstantF(start, matrix, 4);
 }
 
-// FUNCTION: LEGOINDY 0x00529660
 extern "C" void PCDeviceSetVertexShaderRows(u32 start, const f32 *rows) {
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetVertexShaderConstantF(start, rows, 1);
@@ -217,19 +195,16 @@ extern "C" void PCDeviceSetVertexShaderRows(u32 start, const f32 *rows) {
     g_unk009d1d48 = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetVertexShaderConstantF(start + 2, rows + 6, 1);
 }
 
-// FUNCTION: LEGOINDY 0x005296d0
 extern "C" void PCDeviceSetGammaRamp(const D3DGAMMARAMP *ramp) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     device->SetGammaRamp(0, D3DSGR_CALIBRATE, ramp);
 }
 
-// FUNCTION: LEGOINDY 0x005296f0
 extern "C" void PCDeviceGetGammaRamp(D3DGAMMARAMP *ramp) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     device->GetGammaRamp(0, ramp);
 }
 
-// FUNCTION: LEGOINDY 0x00529710
 extern "C" void PCDeviceToggleStateCache(void) {
     PCDeviceStateCacheEnabled = PCDeviceStateCacheEnabled == 0;
 }
@@ -238,7 +213,6 @@ extern "C" const char *WINAPI DXGetErrorString9A(HRESULT hr);
 
 int NuFileWrite(int file, void *data, int size);
 
-// FUNCTION: LEGOINDY 0x00529720
 extern "C" void NuPCSaveSurfaceToFile(const char *prefix, IDirect3DSurface9 *surface) {
     IDirect3DSurface9 *copy;
     IDirect3DTexture9 *texture;
@@ -314,7 +288,6 @@ struct PC_DEVICE_STATE_CACHE {
     void Invalidate();
 };
 
-// FUNCTION: LEGOINDY 0x00529960
 PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() {
     Invalidate();
 }

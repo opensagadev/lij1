@@ -359,156 +359,81 @@ void SkinPlatform(TERRAIN_GROUP *group, TERRAIN_SKIN_STREAM *output, PLATSKININF
 void TerrainSkinPrepareGroup(i32 group_index, TERRAIN_SKIN_STREAM *output, PLATSKININFO *info);
 
 f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range);
-// GLOBAL: LEGOINDY 0x009f2364
 TERRSET *CurTerr;
-// GLOBAL: LEGOINDY 0x009e3ff4
 static TerrainQuery_s *TerI;
-// GLOBAL: LEGOINDY 0x009e39b4
 i32 terrhitflags;
-// GLOBAL: LEGOINDY 0x009e5924
 NUVEC TerrWallNorm;
-// GLOBAL: LEGOINDY 0x009e5938
 static TERRPICKUPSET *PickupTerr;
-// GLOBAL: LEGOINDY 0x00a0a438
 static TERRAIN_SHAPE *TerrPoly;
-// GLOBAL: LEGOINDY 0x009e393f
 static u8 TerrWallInfo;
-// GLOBAL: LEGOINDY 0x009e5978
 static u8 TerrWallTab[4];
-// GLOBAL: LEGOINDY 0x009f2318
 static TERRAIN_SHAPE *ShadPoly;
-// GLOBAL: LEGOINDY 0x009f2428
 static TERRAIN_SHAPE *EShadPoly;
-// GLOBAL: LEGOINDY 0x009e3fc4
 static TERRAIN_SHAPE *ShadRoofPoly;
-// GLOBAL: LEGOINDY 0x009e3500
 static TERRAIN_SHAPE *EShadRoofPoly;
-// GLOBAL: LEGOINDY 0x009f098c
 static i16 NuTerrPlatsOff;
-// GLOBAL: LEGOINDY 0x00a23578
 static i16 castnum;
-// GLOBAL: LEGOINDY 0x009f24c4
 static i32 TerrPolyObj;
-// GLOBAL: LEGOINDY 0x009f2360
 static i32 curSphereter;
-// GLOBAL: LEGOINDY 0x009e3df8
 static TERRAIN_SPHERE SphereData[16];
-// GLOBAL: LEGOINDY 0x00a0a258
 static TERRAIN_SHAPE TerrPolyInfo;
-// GLOBAL: LEGOINDY 0x009e3968
 static void *crashdata;
-// GLOBAL: LEGOINDY 0x00a23520
 static i32 PlatImpactId;
-// GLOBAL: LEGOINDY 0x009f2368
 static TERRAIN_SHAPE PlatImpactTer;
-// GLOBAL: LEGOINDY 0x00a23548
 static NUVEC PlatImpactNorm;
-// GLOBAL: LEGOINDY 0x009e3fc8
 static i32 PlatCrush;
-// GLOBAL: LEGOINDY 0x00a0a35c
 static void *TempScanStack;
-// GLOBAL: LEGOINDY 0x00a0a4b4
 static void *TempStackPtr;
-// GLOBAL: LEGOINDY 0x00932090
 static i32 TerrPlatDis = -1;
-// GLOBAL: LEGOINDY 0x009e5954
-static i32 g_unk_009e5954[8]; // edpp page in use
-// GLOBAL: LEGOINDY 0x00a0a2bc
+static i32 g_unk_009e5954[8];   // edpp page in use
 static void *g_unk_00a0a2bc[8]; // edpp page argument
-// GLOBAL: LEGOINDY 0x0093206c
 i32 g_unk_0093206c = 2;
-// GLOBAL: LEGOINDY 0x00a23fe4
 static TERRAIN_IMPACT_RECORD *TerImpactData;
-// GLOBAL: LEGOINDY 0x00a0a4b0
 static i32 *TerImpactDataCount;
-// GLOBAL: LEGOINDY 0x00a0a4ac
 static i32 TerImpactDataMax;
-// GLOBAL: LEGOINDY 0x00932094
 static f32 TerConTol = 0.1f;
-// GLOBAL: LEGOINDY 0x00a0a2e0
 static f32 TerrWallDeflectYScale;
-// GLOBAL: LEGOINDY 0x00a0a330
 static i32 TerrShapeAdjCnt;
-// GLOBAL: LEGOINDY 0x009e3ff8
 static i32 PlatSkinMax;
-// GLOBAL: LEGOINDY 0x00a0a334
 static PLATSKININFO *PlatSkinInfo;
-// GLOBAL: LEGOINDY 0x009e5984
 static u8 *PlatSkinMem;
-// GLOBAL: LEGOINDY 0x00a0a23c
 static u8 *PlatSkinMemEnd;
-// GLOBAL: LEGOINDY 0x009f232c
 static i32 PlatSkinMaxSize;
-// GLOBAL: LEGOINDY 0x00a0a2dc
 static i32 PlatSkinCnt;
-// GLOBAL: LEGOINDY 0x0093208c
 static i32 PlatSkinResetTotal = -1;
-// GLOBAL: LEGOINDY 0x009e5980
 static i32 PlatSkinMaxStore;
-// GLOBAL: LEGOINDY 0x00a23594
 static SKINMEMINFO *SkinMemInfo;
-// GLOBAL: LEGOINDY 0x009f2328
 static i32 TerrainUpadteCnt;
-// GLOBAL: LEGOINDY 0x009e5974
 static TERRAIN_SHAPE *ScaleTerrain;
-// GLOBAL: LEGOINDY 0x00a23fdc
 static void *ScaleTerrainT1;
-// GLOBAL: LEGOINDY 0x00a23fe0
 static void *ScaleTerrainT2;
-// GLOBAL: LEGOINDY 0x009f0988
 static TERRAIN_WALL_POINT *WallSplList;
-// GLOBAL: LEGOINDY 0x009e5930
 static i32 WallSplCount;
-// GLOBAL: LEGOINDY 0x00a23fd8
 i32 WallSplinesOnly;
-// GLOBAL: LEGOINDY 0x00a23fd4
 i32 IgnoreWallSplines;
-// GLOBAL: LEGOINDY 0x00a2357c
 static i32 terraincnt;
-// GLOBAL: LEGOINDY 0x009e3970
 static i32 platinrange;
-// GLOBAL: LEGOINDY 0x00932098
 f32 TerrPlatScanDist = 10.0f;
-// GLOBAL: LEGOINDY 0x00a0a42c
 static i32 PlatCodeCallback;
-// GLOBAL: LEGOINDY 0x009e39b8
 static PLATCALLBACK PlatCallback[8];
-// GLOBAL: LEGOINDY 0x00a0a4b8
 static TERRAIN_SHAPE **TerrOverRideScan;
-// GLOBAL: LEGOINDY 0x009f24b4
 NUVEC ShadNorm;
-// GLOBAL: LEGOINDY 0x00a23588
 NUVEC EShadNorm;
-// GLOBAL: LEGOINDY 0x009e3534
 f32 EShadY;
-// GLOBAL: LEGOINDY 0x009e3ff0
 f32 ShadRoofY;
-// GLOBAL: LEGOINDY 0x009e594c
 f32 EShadRoofY;
-// GLOBAL: LEGOINDY 0x009f231c
 static i16 ecastnum;
-// GLOBAL: LEGOINDY 0x00a0a43c
 static u16 shadhit;
-// GLOBAL: LEGOINDY 0x009f2508
 static u16 eshadhit;
-// GLOBAL: LEGOINDY 0x00a0a2e4
 static f32 wallover;
-// GLOBAL: LEGOINDY 0x009f2290
 static i32 plathitid;
-// GLOBAL: LEGOINDY 0x00a0a4bc
 static i32 curPickInst;
-// GLOBAL: LEGOINDY 0x00a0a338
 static TERRAIN_TRACK_SLOT *CurTrackInfo;
-// GLOBAL: LEGOINDY 0x009e3fcc
 static TERRAIN_AXIS_FREEDOM_SHAPE *TerrShape;
-// GLOBAL: LEGOINDY 0x009f24c8
 static NUMTX tertempmat;
-// GLOBAL: LEGOINDY 0x009e3ffc
 static NUVEC4 tertempvec4;
-// GLOBAL: LEGOINDY 0x009320bc
 static char *errstr[] = {"ERR_UNKNOWN", "ERR_NOTERR", "ERR_MAXTERLIST", "ERR_MAXTERR", "ERR_INOUT", "ERR_PLATSKINMAX", "ERR_NOINSTANCE"};
 
-// FUNCTION: LEGOINDY 0x00558f80
 i32 edppGetNewPage(void *arg) {
     i32 i;
     i32 page = -1;
@@ -526,7 +451,6 @@ i32 edppGetNewPage(void *arg) {
     return page;
 }
 
-// FUNCTION: LEGOINDY 0x00558fd0
 void TerrainSetImpactData(void *impact_data, i32 *impact_count, i32 maximum_impacts) {
     TerImpactData = impact_data;
     TerImpactDataCount = impact_count;
@@ -534,12 +458,10 @@ void TerrainSetImpactData(void *impact_data, i32 *impact_count, i32 maximum_impa
     TerImpactDataMax = maximum_impacts;
 }
 
-// FUNCTION: LEGOINDY 0x00559000
 void TerrainSetPlatConnectTol(f32 tolerance) {
     TerConTol = tolerance;
 }
 
-// FUNCTION: LEGOINDY 0x00559010
 void TerrainSetWallDeflectYScale(f32 scale) {
     TerrWallDeflectYScale = scale;
 }
@@ -558,7 +480,6 @@ void TerrFlush(void) {
     TerrShapeAdjCnt = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00559510
 void TerrTempMemory(u8 **buffer) {
     if (ScaleTerrainT1 == NULL) {
         ScaleTerrainT1 = *buffer;
@@ -580,7 +501,6 @@ void TerrTempMemory(u8 **buffer) {
 
 #define IS_SNAN(x) (*(u32 *)&(x) == 0xffc00000)
 
-// FUNCTION: LEGOINDY 0x00559580
 void NuVecCheckForSNANs(NUVEC *v) {
     if (IS_SNAN(v->x) || IS_SNAN(v->y) || IS_SNAN(v->z)) {
         v->x = 0.0f;
@@ -626,12 +546,10 @@ typedef struct TERRAIN_GSCENE {
     TERRAIN_DISPLAY_SCENE *display_scene; // 0x110
 } TERRAIN_GSCENE;
 
-// GLOBAL: LEGOINDY 0x009f235c
 u16 g_unk009f235c;
 
 #define IS_SNAN(x) (*(u32 *)&(x) == 0xffc00000)
 
-// FUNCTION: LEGOINDY 0x005595b0
 void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options, char *path, void *gscn, i32 scene_id, u32 max_group_indices,
                     u32 max_groups, u32 max_platforms) {
     TERRAIN_GSCENE *scene;
@@ -1110,7 +1028,6 @@ i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 
 void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
-// FUNCTION: LEGOINDY 0x0055a360
 i32 ReadTerrainPickup(char *base_path, i16 **buffer, TERRPICKUPSET *terrain) {
     char path[100];
     TERRAIN_FILE_CHUNK *chunks;
@@ -1159,7 +1076,6 @@ i32 ReadTerrainPickup(char *base_path, i16 **buffer, TERRPICKUPSET *terrain) {
 
 // one scheduling swap left: orig computes the final loop's `add ecx, 0x30`
 // before `lea edx, [ebp+0x14c]`, ours the other way round.
-// FUNCTION: LEGOINDY 0x0055a500
 void terrainpickupinit(char *path, void **buffer) {
     TERRPICKUPSET *terrain;
     TERRAIN_GROUP *group;
@@ -1280,7 +1196,6 @@ void terrainpickupinit(char *path, void **buffer) {
     PickupTerr = terrain;
 }
 
-// FUNCTION: LEGOINDY 0x0055a860
 void noterraininit(void) {
     terraincnt = 0;
     curSphereter = 0;
@@ -1292,17 +1207,14 @@ void noterraininit(void) {
     TerrFlush();
 }
 
-// FUNCTION: LEGOINDY 0x0055a8a0
 void TerrainSetCur(void *terrain) {
     CurTerr = terrain;
 }
 
-// FUNCTION: LEGOINDY 0x0055a8b0
 TERRSET *TerrainGetCur(void) {
     return CurTerr;
 }
 
-// FUNCTION: LEGOINDY 0x0055a8c0
 void PlatformUpdateCallback(void (*function)(void *), void *argument) {
     if (PlatCodeCallback < 8) {
         PlatCallback[PlatCodeCallback].function = function;
@@ -1311,7 +1223,6 @@ void PlatformUpdateCallback(void (*function)(void *), void *argument) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0055a8f0
 void PlatformRemoveCallback(void (*function)(void *)) {
     i32 i;
     for (i = 0; i < PlatCodeCallback; i++) {
@@ -1324,14 +1235,11 @@ void PlatformRemoveCallback(void (*function)(void *)) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0055a940
 void TerrSetPlatScanDist(f32 dist) {
     TerrPlatScanDist = dist;
 }
 
-// GLOBAL: LEGOINDY 0x009e3940
 i32 cntrots;
-// GLOBAL: LEGOINDY 0x029f3980
 NUMTX CameraMtx;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -1341,7 +1249,6 @@ static f32 NuFabsX(f32 f) {
     return rv;
 }
 
-// FUNCTION: LEGOINDY 0x0055a950
 void TerrainPlatformNewUpdate(void) {
     i32 i;
     f32 x;
@@ -1494,7 +1401,6 @@ void TerrainPlatformNewUpdate(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0055b050
 NUVEC TerCrossProduct(NUVEC *a, NUVEC *b) {
     NUVEC result;
     result.x = a->y * b->z - a->z * b->y;
@@ -1505,7 +1411,6 @@ NUVEC TerCrossProduct(NUVEC *a, NUVEC *b) {
 
 void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32 colour);
 
-// FUNCTION: LEGOINDY 0x0055b090
 void TerrDraw(TERRAIN_SHAPE *terrain, i16 index) {
     i32 i;
     f32 t;
@@ -1551,7 +1456,6 @@ void TerrDraw(TERRAIN_SHAPE *terrain, i16 index) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0055b410
 void TerrDrawSitu(TERRAIN_SHAPE *terrain, NUVEC *situation) {
     i32 i;
     f32 t;
@@ -1604,7 +1508,6 @@ void SphereDrawEx(NUVEC *centre, f32 radius, f32 vertical_scale, i32 colour);
 
 void NuVec4MtxTransformVU0(struct nuvec4_s *out, struct nuvec4_s *in, struct numtx_s *m);
 
-// FUNCTION: LEGOINDY 0x0055b780
 void TerrDrawPlat(TERRAIN_SHAPE *terrain, i16 index) {
     TERRAIN_PLATFORM *platform;
     i32 i;
@@ -1692,7 +1595,6 @@ void TerrDrawPlat(TERRAIN_SHAPE *terrain, i16 index) {
                     (green << 8) + blue);
 }
 
-// FUNCTION: LEGOINDY 0x0055bdf0
 void TerrDrawPlatCol(TERRAIN_SHAPE *terrain, i16 index, i32 colour) {
     NUVEC4 points[6];
     i32 i;
@@ -1787,7 +1689,6 @@ void TerrDrawPlatCol(TERRAIN_SHAPE *terrain, i16 index, i32 colour) {
                     0xff);
 }
 
-// FUNCTION: LEGOINDY 0x0055c5e0
 void TerrDrawImpactPol(void) {
     TERRAIN_SHAPE *surface;
     if (TerI == NULL || TerI->surface == NULL) {
@@ -1800,7 +1701,6 @@ void TerrDrawImpactPol(void) {
     TerrDraw(surface, TerI->terrain_group_index);
 }
 
-// FUNCTION: LEGOINDY 0x0055c620
 void DrawPlatform(i32 index) {
     TERRAIN_GROUP *group;
     TERRAIN_SHAPE_BATCH *batch;
@@ -1822,7 +1722,6 @@ void DrawPlatform(i32 index) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0055c6a0
 void DrawMSitu(i32 index) {
     TERRAIN_GROUP *group = &CurTerr->groups[index];
     TERRAIN_SHAPE_BATCH *batch;
@@ -1840,7 +1739,6 @@ void DrawMSitu(i32 index) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0055c700
 void SphereDrawEx(NUVEC *centre, f32 radius, f32 vertical_scale, i32 colour) {
     f64 radius_squared = radius * radius;
     f64 radius_scaled = radius * vertical_scale;
@@ -1881,12 +1779,10 @@ void SphereDrawEx(NUVEC *centre, f32 radius, f32 vertical_scale, i32 colour) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0055c980
 void SphereDraw(NUVEC *centre, f32 radius, f32 vertical_scale) {
     SphereDrawEx(centre, radius, vertical_scale, 0x00400000);
 }
 
-// FUNCTION: LEGOINDY 0x0055c9b0
 void DrawWallSpline(f32 height) {
     i32 i;
     NUVEC start;
@@ -1910,7 +1806,6 @@ void DrawWallSpline(f32 height) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0055ca60
 NUVEC *TerrainSkin(NUVEC *result, PLATSKININFO *info, NUVEC *position, f32 weight, i32 mode) {
     NUVEC4 points[2];
     NUMTX matrix;
@@ -2001,10 +1896,8 @@ NUVEC *TerrainSkin(NUVEC *result, PLATSKININFO *info, NUVEC *position, f32 weigh
     return result;
 }
 
-// GLOBAL: LEGOINDY 0x0093209c
 extern i32 SkinFlipTab[8];
 
-// FUNCTION: LEGOINDY 0x0055ce50
 void SkinPlatform(TERRAIN_GROUP *group, TERRAIN_SKIN_STREAM *output, PLATSKININFO *info) {
     TERRAIN_SKIN_STREAM *input;
     TERRAIN_SKIN_STREAM *cursor;
@@ -2139,7 +2032,6 @@ void SkinPlatform(TERRAIN_GROUP *group, TERRAIN_SKIN_STREAM *output, PLATSKININF
     group->data = output;
 }
 
-// FUNCTION: LEGOINDY 0x0055d420
 NUVEC TerrainStaticMtx(PLATSKININFO *info, NUVEC *position) {
     NUVEC4 point;
     NUVEC result;
@@ -2154,7 +2046,6 @@ NUVEC TerrainStaticMtx(PLATSKININFO *info, NUVEC *position) {
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x0055d470
 void TerrainSkinAllocate(TERRAIN_GROUP *group) {
     i32 selected;
     i32 candidate;
@@ -2202,7 +2093,6 @@ void TerrainSkinAllocate(TERRAIN_GROUP *group) {
     SkinMemInfo[selected].last_use = TerrainUpadteCnt;
 }
 
-// FUNCTION: LEGOINDY 0x0055d5d0
 void DerotateMovementVector(void) {
     TerI->movement_yaw = (f32)NuAtan2DA(TerI->movement.x, TerI->movement.z);
     TerI->movement_pitch =
@@ -2211,7 +2101,6 @@ void DerotateMovementVector(void) {
         NuFsqrt(TerI->movement.x * TerI->movement.x + TerI->movement.y * TerI->movement.y + TerI->movement.z * TerI->movement.z);
 }
 
-// FUNCTION: LEGOINDY 0x0055d680
 void RotateVec(NUVEC *source, NUVEC *destination) {
     TerrainQuery_s *query = TerI;
     i32 pitch = (i32)query->movement_pitch;
@@ -2221,7 +2110,6 @@ void RotateVec(NUVEC *source, NUVEC *destination) {
     destination->x = source->x * NuCosApprox((i32)query->movement_yaw) + rotated_z * NuSinApprox((i32)query->movement_yaw);
 }
 
-// FUNCTION: LEGOINDY 0x0055d750
 void RotateTerrain(TERRAIN_SHAPE *surface) {
     TerrainQuery_s *query = TerI;
     i32 pitch = (i32)query->movement_pitch;
@@ -2251,7 +2139,6 @@ void RotateTerrain(TERRAIN_SHAPE *surface) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0055d910
 void DeRotateTerrain(TERRAIN_SHAPE *surface) {
     TerrainQuery_s *query = TerI;
     f32 sin_pitch = NuSinApprox((i32)-query->movement_pitch);
@@ -2276,7 +2163,6 @@ void DeRotateTerrain(TERRAIN_SHAPE *surface) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0055db20
 void DeRotatePoint(NUVEC *point) {
     TerrainQuery_s *query = TerI;
     f32 sin_pitch = NuSinApprox((i32)-query->movement_pitch);
@@ -2289,7 +2175,6 @@ void DeRotatePoint(NUVEC *point) {
     point->y = (TerI->collision_radius + point->y - query->position.y) * cos_pitch - rotated_z * sin_pitch;
 }
 
-// FUNCTION: LEGOINDY 0x0055dc00
 i16 InsideLineF(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {
     if ((px - ax) * (bz - az) + (pz - az) * (ax - bx) < 0.0f) {
         return 0;
@@ -2299,7 +2184,6 @@ i16 InsideLineF(f32 px, f32 pz, f32 ax, f32 az, f32 bx, f32 bz) {
 
 // Projects onto the plane across the normal's largest component; the call
 // order keeps the polygon's winding in that projection.
-// FUNCTION: LEGOINDY 0x0055dc50
 i16 InsidePolLines(f32 px, f32 py, f32 pz, f32 ax, f32 ay, f32 az, f32 bx, f32 by, f32 bz, NUVEC *normal) {
     if (NuFabs(normal->y) >= NuFabs(normal->x) && NuFabs(normal->y) >= NuFabs(normal->z)) {
         if (normal->y < 0.0f) {
@@ -2341,7 +2225,6 @@ i16 InsidePolLines(f32 px, f32 py, f32 pz, f32 ax, f32 ay, f32 az, f32 bx, f32 b
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0055e180
 TERRAIN_TRACK_SLOT *ScanTerrId(void *id) {
     i32 i;
     if (CurTerr == NULL) {
@@ -2355,7 +2238,6 @@ TERRAIN_TRACK_SLOT *ScanTerrId(void *id) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0055e1c0
 void ScanTerrIDRemovePlat(i32 platform_index) {
     i32 i;
     for (i = 0; i < 64; i++) {
@@ -2365,7 +2247,6 @@ void ScanTerrIDRemovePlat(i32 platform_index) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0055e200
 TERRAIN_TRACK_SLOT *AllocTerrId(void) {
     TERRSET *terrain = CurTerr;
     i32 i;
@@ -2380,7 +2261,6 @@ TERRAIN_TRACK_SLOT *AllocTerrId(void) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0055e230
 i32 TerrainFreeId(void *id) {
     TERRSET *terrain = CurTerr;
     i32 i;
@@ -2398,7 +2278,6 @@ i32 TerrainFreeId(void *id) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0055e270
 void TerrainTrackFlush(void) {
     i32 i;
     if (CurTerr != NULL) {
@@ -2408,7 +2287,6 @@ void TerrainTrackFlush(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0055e2a0
 void NewScan(NUVEC *position, i32 terrain_mask, i32 scan_platforms) {
     NUVEC saved_position = *position;
     i32 hit_index = -1;
@@ -2689,20 +2567,13 @@ void NewScan(NUVEC *position, i32 terrain_mask, i32 scan_platforms) {
     group_header->header.terrain_group = 0;
 }
 
-// GLOBAL: LEGOINDY 0x009e393c
 static u16 EShadRoofValid;
-// GLOBAL: LEGOINDY 0x00a0a2ec
 static i16 EShadRoofGroup;
-// GLOBAL: LEGOINDY 0x009e39a8
 static NUVEC EShadRoofNorm;
-// GLOBAL: LEGOINDY 0x009e5950
 static u16 ShadRoofValid;
-// GLOBAL: LEGOINDY 0x009e591c
 static i16 ShadRoofGroup;
-// GLOBAL: LEGOINDY 0x009f2350
 static NUVEC ShadRoofNorm;
 
-// FUNCTION: LEGOINDY 0x0055f3b0
 void NewScanRot(NUVEC *position, i32 terrain_mask) {
     TERRAIN_GROUP *group;
     TERRAIN_SHAPE *shape;
@@ -3194,7 +3065,6 @@ static __inline i32 IsAbove(f32 y, f32 height) {
     return y > height;
 }
 
-// FUNCTION: LEGOINDY 0x00560640
 f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
     TERRAIN_SCAN_WORD *scan;
     i16 roof_group;
@@ -3483,7 +3353,6 @@ f32 NewCast(NUVEC *position, f32 height_above, f32 roof_range) {
     return 0.0f;
 }
 
-// FUNCTION: LEGOINDY 0x00561390
 f32 NewShadowEx(NUVEC *position, f32 a, f32 height_above, f32 height_below, i32 terrain_mask) {
     NUVEC local;
     EShadRoofY = 2000000.0f;
@@ -3513,12 +3382,10 @@ f32 NewShadowEx(NUVEC *position, f32 a, f32 height_above, f32 height_below, i32 
     return local.y;
 }
 
-// FUNCTION: LEGOINDY 0x00561480
 f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask) {
     return NewShadowEx(position, a, height, height, terrain_mask);
 }
 
-// FUNCTION: LEGOINDY 0x005614b0
 i32 CheckCylinder(i32 first_vertex, i32 second_vertex, i32 *vertex_mask, i32 remaining_vertex_mask) {
     // a and b are scratch values that the stages below reuse in turn.
     f32 a;
@@ -3702,7 +3569,6 @@ i32 CheckCylinder(i32 first_vertex, i32 second_vertex, i32 *vertex_mask, i32 rem
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00561d20
 i32 CheckSphere(i32 vertex_index) {
     f32 distance_sq;
     f32 radial_extent;
@@ -3757,7 +3623,6 @@ i32 CheckSphere(i32 vertex_index) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00561f50
 i32 CheckSphereTer(NUVEC *position, f32 radius) {
     f32 distance_sq;
     f32 combined_radius_sq;
@@ -3799,7 +3664,6 @@ i32 CheckSphereTer(NUVEC *position, f32 radius) {
 
 i32 HitWallSpline(void);
 
-// FUNCTION: LEGOINDY 0x005620f0
 i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start, f32 secondary_end, TERRAIN_SHAPE *surface) {
     i32 collision_found = 0;
     i32 test_face;
@@ -3970,7 +3834,6 @@ i32 HitPoly(f32 primary_start, f32 primary_end, f32 secondary_start, f32 seconda
 // The absolute value of value through its bit pattern; temp and out are floats.
 #define NU_FABS_COPY(value, temp, out) ((temp) = (value), *(i32 *)&(out) = *(i32 *)&(temp) & 0x7fffffff, (out))
 
-// FUNCTION: LEGOINDY 0x00562790
 i32 HitWallSpline() {
     i32 i;
     f32 time;
@@ -4161,7 +4024,6 @@ i32 HitWallSpline() {
     return hit;
 }
 
-// FUNCTION: LEGOINDY 0x00562ea0
 i32 HitTerrain(void) {
     f32 primary_start = 0.0f;
     f32 secondary_start = 0.0f;
@@ -4262,7 +4124,6 @@ i32 HitTerrain(void) {
     return collision_found;
 }
 
-// FUNCTION: LEGOINDY 0x00563270
 i32 HitTerrPoly(TERRAIN_SHAPE *surface, i32 group_index) {
     f32 primary_start = 0.0f;
     f32 secondary_start = 0.0f;
@@ -4371,7 +4232,6 @@ void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags);
         ++scaled_shape_count;                                                                                                              \
     }
 
-// FUNCTION: LEGOINDY 0x005634a0
 void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
     i16 *terminator;
     f32 min_x;
@@ -4486,7 +4346,6 @@ void ScanWallSplineTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
 // Fills TerI's scan list with the shapes near the query's sweep: static
 // cells, pickup instances, then platforms (rotating ones transformed into
 // ScaleTerrain), and finally the wall splines.
-// FUNCTION: LEGOINDY 0x00563bc0
 void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
     TERRAIN_GROUP *terrain_groups;
     f32 min_x;
@@ -4987,7 +4846,6 @@ void ScanTerrain(i32 scan_type, i32 terrain_mask, i32 scan_flags) {
 
 // Stores each run's x/z bounds in the y of its first four points. `first`
 // never advances, so with 3+ points this never returns (as in the exe).
-// FUNCTION: LEGOINDY 0x00565900
 void TerrainScanWallSpline(TERRAIN_SPATIAL_NODE *node) {
     u32 first = 0;
     while ((node->point_count - 3) >= (i32)first) {
@@ -5024,13 +4882,11 @@ void TerrainScanWallSpline(TERRAIN_SPATIAL_NODE *node) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00565bb0
 void TerrainAddWallSpline(void *node, TERRSET *terrain) {
     ((void **)node)[-1] = terrain->spatial_nodes;
     terrain->spatial_nodes = node;
 }
 
-// FUNCTION: LEGOINDY 0x00565bd0
 void TerrainRemoveWallSpline(void *node, TERRSET *terrain) {
     void *previous;
     void *next;
@@ -5056,7 +4912,6 @@ void TerrainRemoveWallSpline(void *node, TERRSET *terrain) {
     } while (next != NULL);
 }
 
-// FUNCTION: LEGOINDY 0x00565c10
 void FullDeflect(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) + (-movement->z * normal->z) + 0.0003f;
     result->x = normal->x * deflection + movement->x;
@@ -5064,7 +4919,6 @@ void FullDeflect(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     result->z = normal->z * deflection + movement->z;
 }
 
-// FUNCTION: LEGOINDY 0x00565c70
 void FullDeflectSmallY(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) + (-movement->z * normal->z) + 0.0003f;
     result->x = normal->x * deflection + movement->x;
@@ -5072,7 +4926,6 @@ void FullDeflectSmallY(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     result->z = normal->z * deflection + movement->z;
 }
 
-// FUNCTION: LEGOINDY 0x00565cd0
 i32 FullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) + (-movement->z * normal->z) + 0.0003f;
     result->x = normal->x * deflection + movement->x;
@@ -5082,7 +4935,6 @@ i32 FullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00565d40
 void FullDeflectSize(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     const f32 reverse_x = -movement->x;
     const f32 reverse_y = -movement->y;
@@ -5103,7 +4955,6 @@ void FullDeflectSize(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00565e40
 void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     f32 reflection = (-movement->y * normal->y) + (-movement->x * normal->x) + (-movement->z * normal->z);
     result->x = normal->x * reflection * 2.0f + movement->x;
@@ -5112,7 +4963,6 @@ void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00565ea0
 void FullReflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     const f32 reverse_x = -movement->x;
     const f32 reverse_y = -movement->y;
@@ -5133,7 +4983,6 @@ void FullReflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00565fa0
 void NewTerrStoreAnyInfo(void) {
     TerrainQuery_s *query = TerI;
     if (query->surface == NULL || query->terrain_group_index == -1) {
@@ -5153,7 +5002,6 @@ void NewTerrStoreAnyInfo(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00566000
 void TerrainMoveImpactData(void) {
     TerrainQuery_s *query = TerI;
     switch (query->hit_type) {
@@ -5174,7 +5022,6 @@ void TerrainMoveImpactData(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00566070
 void TerrainImpactNorm(void) {
     TerrainQuery_s *query;
     f32 normal_length;
@@ -5220,7 +5067,6 @@ void TerrainImpactNorm(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005661e0
 void RayImpact(NUVEC *movement) {
     TerrainMoveImpactData();
     switch (TerI->hit_type) {
@@ -5249,7 +5095,6 @@ void RayImpact(NUVEC *movement) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005662a0
 void PlatformConnect(char *track_id, NUVEC *position_delta, NUVEC *movement_delta, i32 platform_index) {
     if (CurTrackInfo != NULL) {
         CurTrackInfo->flags |= 1;
@@ -5269,13 +5114,11 @@ void PlatformConnect(char *track_id, NUVEC *position_delta, NUVEC *movement_delt
     castnum = CurTerr->platforms[platform_index].terrain_group_index;
 }
 
-// FUNCTION: LEGOINDY 0x00566340
 void TerrainWallAng(f32 value) {
     wallover = value;
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00566350
 void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
     f32 walkable_normal_y = 0.0f;
     TERRAIN_TRACK_SLOT *track;
@@ -5484,7 +5327,6 @@ void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00566bc0
 i32 TerrainImpactPlatform(unsigned char *hit_flags) {
     TerrainMoveImpactData();
 
@@ -5526,7 +5368,6 @@ i32 TerrainImpactPlatform(unsigned char *hit_flags) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00566ce0
 i32 TerrainPlatformMoveCheck(NUVEC *position, NUVEC *normal, i32 platform_index, i32 resolve_impact, i32 keep_embedded_disabled) {
     i32 group_index = CurTerr->platforms[platform_index].terrain_group_index;
     i16 *entry = ((i16 *)(TerI->scan_list));
@@ -5617,7 +5458,6 @@ void NuMtxInvRSS(NUMTX *inverse, NUMTX *matrix);
 // Pushes TerI out of a platform that moved into it: sweeps the query back
 // along the platform's motion against that platform's shapes only. Returns 1
 // when the platform did not move or the impact was fatal.
-// FUNCTION: LEGOINDY 0x00566f70
 i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
     TerrainQuery_s *old_query;
     i32 saved_sphere;
@@ -5977,7 +5817,6 @@ i32 TerrainPlatformEmbedded(NUVEC *movement_delta) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00568010
 void StorePlatImpact(void) {
     u8 hit_type = TerI->hit_type;
     TERRAIN_GROUP *group;
@@ -6023,7 +5862,6 @@ void StorePlatImpact(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005681d0
 i32 TerrainIntensityInfo(void) {
     if (TerrPoly != NULL) {
         return (i32)TerrPoly->normal_flags - 8;
@@ -6034,7 +5872,6 @@ i32 TerrainIntensityInfo(void) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x00568200
 i32 TerrainInfo(void) {
     if (TerrPoly != NULL) {
         return TerrPoly->material[0];
@@ -6045,7 +5882,6 @@ i32 TerrainInfo(void) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x00568230
 i32 TerrainInfoExtra(void) {
     if (TerrPoly != NULL) {
         return TerrPoly->material[1];
@@ -6056,17 +5892,14 @@ i32 TerrainInfoExtra(void) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x00568260
 i32 ShadowInfo(void) {
     return ShadPoly != NULL ? ShadPoly->material[0] : -1;
 }
 
-// FUNCTION: LEGOINDY 0x00568280
 i32 ShadowIntensityInfo(void) {
     return ShadPoly ? (i32)ShadPoly->normal_flags - 8 : -1;
 }
 
-// FUNCTION: LEGOINDY 0x005682a0
 void ShadowDir(NUVEC *direction) {
     if (ShadPoly != NULL) {
         direction->x = ShadPoly->vectors[1].x - ShadPoly->vectors[0].x;
@@ -6075,27 +5908,22 @@ void ShadowDir(NUVEC *direction) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005682d0
 i32 EShadowInfo(void) {
     return EShadPoly != NULL ? EShadPoly->material[1] : -1;
 }
 
-// FUNCTION: LEGOINDY 0x005682f0
 i32 ShadowRoofInfo(void) {
     return ShadRoofPoly != NULL ? ShadRoofPoly->material[0] : -1;
 }
 
-// FUNCTION: LEGOINDY 0x00568310
 i32 EShadowRoofInfo(void) {
     return EShadRoofPoly != NULL ? EShadRoofPoly->material[1] : -1;
 }
 
-// FUNCTION: LEGOINDY 0x00568330
 void NewTerrPlatformsOff(void) {
     NuTerrPlatsOff = 1;
 }
 
-// FUNCTION: LEGOINDY 0x00568340
 i32 NewShadowOnPlatform(void) {
     TERRAIN_GROUP *group;
     if (CurTerr == NULL || castnum == -1) {
@@ -6108,7 +5936,6 @@ i32 NewShadowOnPlatform(void) {
     return group->scene_index;
 }
 
-// FUNCTION: LEGOINDY 0x00568380
 i32 NewShadowOnMSitu(void) {
     if (castnum != -1) {
         return castnum;
@@ -6119,7 +5946,6 @@ i32 NewShadowOnMSitu(void) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x005683a0
 void AddCollisionSphere(NUVEC *position, f32 radius) {
     if (curSphereter < 16) {
         SphereData[curSphereter].position = *position;
@@ -6128,7 +5954,6 @@ void AddCollisionSphere(NUVEC *position, f32 radius) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005683f0
 void AddPickupTerr(i32 type, NUVEC *position) {
     i16 source;
     TERRAIN_GROUP *group;
@@ -6144,7 +5969,6 @@ void AddPickupTerr(i32 type, NUVEC *position) {
     curPickInst++;
 }
 
-// FUNCTION: LEGOINDY 0x00568490
 i32 AddPickupTerrRot(i32 type, NUMTX *matrix, NUMTX *previous, i32 rotating) {
     TERRAIN_GROUP *group;
     i16 source;
@@ -6231,7 +6055,6 @@ i32 AddPickupTerrRot(i32 type, NUMTX *matrix, NUMTX *previous, i32 rotating) {
     return index;
 }
 
-// FUNCTION: LEGOINDY 0x00568780
 void NewTerrHitInfo(u8 *info) {
     info[0] = TerrPolyInfo.material[0];
     info[1] = TerrPolyInfo.material[1];
@@ -6240,7 +6063,6 @@ void NewTerrHitInfo(u8 *info) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005687b0
 void TerrainSideClamp(NUVEC *axis, NUVEC *position) {
     f32 forward = axis->x * TerrShape->offset.x + TerrShape->offset.z * axis->z;
     f32 side = axis->z * TerrShape->offset.x - axis->x * TerrShape->offset.z;
@@ -6267,7 +6089,6 @@ void TerrainSideClamp(NUVEC *axis, NUVEC *position) {
     shape->offset.z = forward * axis->z - side * axis->x;
 }
 
-// FUNCTION: LEGOINDY 0x005688a0
 i32 TerrShapeSideStep(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
     i32 push;
     i32 angle;
@@ -6356,7 +6177,6 @@ i32 TerrShapeSideStep(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00568b50
 void CubeImpact(NUMTX *current, NUMTX *previous, NUVEC *normal, f32 scale, NUVEC *impact) {
     NUVEC corners[8] = {
         {-1.0f, -1.0f, -1.0f}, {1.0f, -1.0f, -1.0f}, {1.0f, 1.0f, -1.0f}, {-1.0f, 1.0f, -1.0f},
@@ -6387,7 +6207,6 @@ void CubeImpact(NUMTX *current, NUMTX *previous, NUVEC *normal, f32 scale, NUVEC
     impact->z = scale * transformed[selected].z + current->m32;
 }
 
-// FUNCTION: LEGOINDY 0x00568cf0
 void TerrainWallSideSlide(NUVEC *movement, void *id, f32 speed, f32 upward_scale, i32 angle) {
     if (CurTerr == NULL) {
         return;
@@ -6410,7 +6229,6 @@ void TerrainWallSideSlide(NUVEC *movement, void *id, f32 speed, f32 upward_scale
     }
 }
 
-// FUNCTION: LEGOINDY 0x00568e00
 i32 NewTerrainOnAPlatform(void *id) {
     if (CurTerr == NULL) {
         return 0;
@@ -6422,36 +6240,30 @@ i32 NewTerrainOnAPlatform(void *id) {
     return CurTrackInfo->platform_contact_state;
 }
 
-// FUNCTION: LEGOINDY 0x00568e50
 f32 NewRayCastGetTOFI(void) {
     return TerI->hit_time;
 }
 
-// FUNCTION: LEGOINDY 0x00568e60
 i32 NewRayCastGetImpactTerrainType(void) {
     return TerI->surface != NULL ? TerI->surface->material[0] : 0;
 }
 
-// FUNCTION: LEGOINDY 0x00568e80
 void NewRayCastGetImpactNormal(NUVEC *normal) {
     if (TerI != NULL) {
         *normal = TerI->movement_normal;
     }
 }
 
-// FUNCTION: LEGOINDY 0x00568eb0
 f32 NewRayCastGetEmbedDist(void) {
     return TerI->unclamped_hit_time;
 }
 
-// FUNCTION: LEGOINDY 0x00568ec0
 i32 NewRayCastHitWallSpline(void) {
     return TerI->shape_adjusted;
 }
 
 i32 HitTerrain(void);
 
-// FUNCTION: LEGOINDY 0x00568ed0
 i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
     plathitid = -1;
     TerrPolyObj = -1;
@@ -6501,12 +6313,10 @@ i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
     return TerI->hit_type;
 }
 
-// FUNCTION: LEGOINDY 0x00569060
 i32 NewRayCastEx(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
     return NewRayCast(position, movement, radius, scan_flags);
 }
 
-// FUNCTION: LEGOINDY 0x00569080
 i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask) {
     f32 movement_y;
     plathitid = -1;
@@ -6561,7 +6371,6 @@ i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius, f32 scale
     return TerI->hit_type;
 }
 
-// FUNCTION: LEGOINDY 0x00569790
 i32 NewRayCastSet(NUVEC *position, NUVEC *movement, f32 radius, f32 separation_epsilon, f32 compare_epsilon, i32 scan_type,
                   i32 scan_flags) {
     plathitid = -1;
@@ -6612,7 +6421,6 @@ i32 NewRayCastSet(NUVEC *position, NUVEC *movement, f32 radius, f32 separation_e
     return TerI->hit_type;
 }
 
-// FUNCTION: LEGOINDY 0x00569920
 i32 NewRayCastSetMask(NUVEC *position, NUVEC *movement, f32 radius, f32 separation_epsilon, f32 compare_epsilon, i32 scan_type,
                       i32 terrain_mask, i32 scan_flags) {
     plathitid = -1;
@@ -6662,7 +6470,6 @@ i32 NewRayCastSetMask(NUVEC *position, NUVEC *movement, f32 radius, f32 separati
     return TerI->hit_type;
 }
 
-// FUNCTION: LEGOINDY 0x00569ab0
 void NewTerrAxisFreedom(TERRAIN_AXIS_FREEDOM_SHAPE *shape, NUVEC *position) {
     NUVEC axis;
     TerrShape = shape;
@@ -6673,19 +6480,16 @@ void NewTerrAxisFreedom(TERRAIN_AXIS_FREEDOM_SHAPE *shape, NUVEC *position) {
     TerrainSideClamp(&axis, position);
 }
 
-// FUNCTION: LEGOINDY 0x00569b10
 void NewShapeInit(NUVEC *offset) {
     offset->x = 0.0f;
     offset->y = 0.0f;
     offset->z = 0.0f;
 }
 
-// FUNCTION: LEGOINDY 0x00569b20
 void *CrashDataPtr(void) {
     return crashdata;
 }
 
-// FUNCTION: LEGOINDY 0x00569b30
 i32 CheckForPlatInst(i32 instance) {
     i32 i;
     i32 found = -1;
@@ -6702,7 +6506,6 @@ i32 CheckForPlatInst(i32 instance) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00569b80
 i32 NewPlatInst(void *object, i32 instance) {
     i32 i;
     i32 index;
@@ -6759,7 +6562,6 @@ i32 NewPlatInst(void *object, i32 instance) {
     return index;
 }
 
-// FUNCTION: LEGOINDY 0x00569d90
 i32 NewPlatInstMSitu(void *object, i32 source) {
     i32 i;
     i32 index;
@@ -6808,7 +6610,6 @@ i32 NewPlatInstMSitu(void *object, i32 source) {
     return index;
 }
 
-// FUNCTION: LEGOINDY 0x00569f50
 i32 NewMSituTerrEx(NUVEC *position, void *data, NUVEC *minimum, NUVEC *maximum, f32 radius) {
     if (CurTerr == NULL) {
         return -1;
@@ -6835,7 +6636,6 @@ i32 NewMSituTerrEx(NUVEC *position, void *data, NUVEC *minimum, NUVEC *maximum, 
     return CurTerr->group_count - 1;
 }
 
-// FUNCTION: LEGOINDY 0x0056a120
 i32 NewPlatPickupInst(void *object, i32 type) {
     TERRSET *terrain = CurTerr;
     i16 source;
@@ -6890,7 +6690,6 @@ i32 NewPlatPickupInst(void *object, i32 type) {
     return index;
 }
 
-// FUNCTION: LEGOINDY 0x0056a300
 void ReassignPickupInst(i32 index, i32 type) {
     i16 source_index;
     TERRAIN_GROUP *source;
@@ -6910,7 +6709,6 @@ void ReassignPickupInst(i32 index, i32 type) {
     group->radius = source->radius;
 }
 
-// FUNCTION: LEGOINDY 0x0056a390
 i32 FindPlatInst(i32 instance) {
     i32 i;
     i32 found = -1;
@@ -6926,14 +6724,12 @@ i32 FindPlatInst(i32 instance) {
     return found;
 }
 
-// FUNCTION: LEGOINDY 0x0056a3e0
 void PlatInstRotate(i32 index, i32 rotate) {
     if (index >= 0 && index < CurTerr->max_platforms) {
         CurTerr->platforms[index].rotating = rotate;
     }
 }
 
-// FUNCTION: LEGOINDY 0x0056a410
 void PlatInstBounce(i32 index, f32 impulse, f32 spring, f32 damping) {
     if (index >= 0 && index < CurTerr->max_platforms) {
         if (CurTerr->platforms[index].bounce_impulse == 0.0f) {
@@ -6946,7 +6742,6 @@ void PlatInstBounce(i32 index, f32 impulse, f32 spring, f32 damping) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0056a490
 i32 PlatInstGetHit(i32 index) {
     if (CurTerr != NULL && index >= 0 && index < CurTerr->max_platforms) {
         return CurTerr->platforms[index].hit;
@@ -6954,14 +6749,12 @@ i32 PlatInstGetHit(i32 index) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0056a4c0
 void PlatInstCenter(i32 index, NUVEC *position) {
     if (CurTerr != NULL && index >= 0 && index < CurTerr->max_platforms) {
         *position = CurTerr->groups[CurTerr->platforms[index].terrain_group_index].origin;
     }
 }
 
-// FUNCTION: LEGOINDY 0x0056a510
 void PlatOnOff(i32 index, i32 enabled) {
     if (CurTerr != NULL && index >= 0 && index < CurTerr->max_platforms) {
         i32 group = CurTerr->platforms[index].terrain_group_index;
@@ -6973,7 +6766,6 @@ void PlatOnOff(i32 index, i32 enabled) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0056a560
 i32 DeletePlatinst(i32 index) {
     i32 i;
     i32 j;
@@ -7001,19 +6793,16 @@ i32 DeletePlatinst(i32 index) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0056a6b0
 void UpdatePlatinst(i32 index, void *object) {
     if (index >= 0 && index < CurTerr->max_platforms) {
         CurTerr->platforms[index].scene_object = object;
     }
 }
 
-// FUNCTION: LEGOINDY 0x0056a6e0
 void OffPlat(void) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x0056a6f0
 i32 PlatImpactInfo(NUVEC *normal, i32 *material0, i32 *material1) {
     i32 id;
     if (PlatImpactId != -1) {
@@ -7026,12 +6815,10 @@ i32 PlatImpactInfo(NUVEC *normal, i32 *material0, i32 *material1) {
     return id;
 }
 
-// FUNCTION: LEGOINDY 0x0056a740
 i32 PlatformCrush(void) {
     return PlatCrush;
 }
 
-// FUNCTION: LEGOINDY 0x0056a750
 void NewScanInit(void) {
     TempStackPtr = TempScanStack;
     TerrPlatDis = -1;
@@ -7041,7 +6828,6 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
 
 i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radius, i32 terrain_mask);
 
-// FUNCTION: LEGOINDY 0x0056a770
 i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_type, i32 terrain_mask) {
     f32 extent_sq;
     i32 cell_index;
@@ -7418,7 +7204,6 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
     return (i16 *)(result);
 }
 
-// FUNCTION: LEGOINDY 0x0056b8d0
 i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radius, i32 terrain_mask) {
     TERRAIN_SCAN_WORD *group_header;
     TERRAIN_SCAN_WORD *cursor;
@@ -7622,11 +7407,9 @@ i16 *NewScanHandelSubset(i16 *subset, NUVEC *position, NUVEC *movement, f32 radi
     return (i16 *)(result);
 }
 
-// FUNCTION: LEGOINDY 0x0056c5b0
 void Unk_0056c5b0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0056c5c0
 i16 *NewScanHandel(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_type, i16 *subset) {
     i16 *handle;
     if (CurTerr == NULL) {
@@ -7658,12 +7441,10 @@ i16 *NewScanHandel(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_type, 
     return handle;
 }
 
-// FUNCTION: LEGOINDY 0x0056c6e0
 void NewRaySetDisablePalt(i32 disabled) {
     TerrPlatDis = disabled;
 }
 
-// FUNCTION: LEGOINDY 0x0056c6f0
 void ScanTerrainHandel(i32 terrain_mask, i16 *handle) {
     TERRAIN_SCAN_WORD *group_header;
     TERRAIN_SCAN_WORD *cursor;
@@ -7870,7 +7651,6 @@ void ScanTerrainHandel(i32 terrain_mask, i16 *handle) {
     TerrPlatDis = -1;
 }
 
-// FUNCTION: LEGOINDY 0x0056d460
 i32 NewRayCastSetHandel(NUVEC *position, NUVEC *movement, f32 radius, f32 separation_epsilon, f32 compare_epsilon, i16 *handle,
                         i32 scan_type) {
     plathitid = -1;
@@ -7920,7 +7700,6 @@ i32 NewRayCastSetHandel(NUVEC *position, NUVEC *movement, f32 radius, f32 separa
     return TerI->hit_type;
 }
 
-// FUNCTION: LEGOINDY 0x0056d610
 f32 NewShadowHandelEx(NUVEC *position, f32 a, f32 height_above, f32 height_below, i32 terrain_mask, i16 *handle) {
     if (CurTerr == NULL) {
         return 2000000.0f;
@@ -7968,12 +7747,10 @@ f32 NewShadowHandelEx(NUVEC *position, f32 a, f32 height_above, f32 height_below
     }
 }
 
-// FUNCTION: LEGOINDY 0x0056d770
 i32 TerrainPlatId(void) {
     return plathitid;
 }
 
-// FUNCTION: LEGOINDY 0x0056d780
 void TerrainPlatGetMtx(i32 index, f32 **previous, void **current) {
     if (index > -1) {
         *previous = &CurTerr->platforms[index].previous_matrix.m00;
@@ -7981,7 +7758,6 @@ void TerrainPlatGetMtx(i32 index, f32 **previous, void **current) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0056d7c0
 i32 TerrainTrackBack(NUVEC *position, NUVEC *direction, f32 radius, f32 backoff, NUVEC *result) {
     TerrainQuery_s *query;
     f32 inverse_radius;
@@ -8050,7 +7826,6 @@ i32 TerrainTrackBack(NUVEC *position, NUVEC *direction, f32 radius, f32 backoff,
     return TerI->hit_type;
 }
 
-// FUNCTION: LEGOINDY 0x0056d970
 void ScanTerrainPlatform(i32 group_index, i32 terrain_mask) {
     TERRAIN_SCAN_WORD *group_header;
     TERRAIN_SCAN_WORD *cursor;
@@ -8363,7 +8138,6 @@ void ScanTerrainPlatform(i32 group_index, i32 terrain_mask) {
     group_header->header.terrain_group = 0;
 }
 
-// FUNCTION: LEGOINDY 0x0056e770
 i32 NewRayCastPlatForm(NUVEC *position, NUVEC *movement, f32 radius, f32 separation_epsilon, i32 platform_index, i32 terrain_mask) {
     plathitid = -1;
     TerrPolyObj = -1;
@@ -8408,7 +8182,6 @@ i32 NewRayCastPlatForm(NUVEC *position, NUVEC *movement, f32 radius, f32 separat
     return TerI->hit_type;
 }
 
-// FUNCTION: LEGOINDY 0x0056e910
 void TerrShowCamTerr(void) {
     TerrainQuery_s *query;
     plathitid = -1;
@@ -8442,7 +8215,6 @@ void TerrShowCamTerr(void) {
     NuScratchRelease();
 }
 
-// FUNCTION: LEGOINDY 0x0056ea10
 void DrawHitTerrain(void) {
     i16 *scan;
     if (CurTerr == NULL) {
@@ -8475,7 +8247,6 @@ void DrawHitTerrain(void) {
     NuScratchRelease();
 }
 
-// FUNCTION: LEGOINDY 0x0056eac0
 void TerrainSkinPrepareGroup(i32 group_index, TERRAIN_SKIN_STREAM *output, PLATSKININFO *info) {
     TERRAIN_GROUP *group;
     TERRAIN_SKIN_STREAM *input;
@@ -8609,7 +8380,6 @@ void TerrainSkinPrepareGroup(i32 group_index, TERRAIN_SKIN_STREAM *output, PLATS
 }
 
 // from saga-pc gameapi/gameliball.cpp (TerrainSkinInitArena there)
-// FUNCTION: LEGOINDY 0x0056f010
 void PlatSkinMemRigister(void *start, void *end, i32 maximum) {
     PlatSkinInfo = start;
     PlatSkinMem = (u8 *)(PlatSkinInfo + maximum);
@@ -8620,7 +8390,6 @@ void PlatSkinMemRigister(void *start, void *end, i32 maximum) {
     PlatSkinResetTotal = CurTerr->group_count;
 }
 
-// FUNCTION: LEGOINDY 0x0056f060
 void PlatSkinMemReset(void) {
     i32 i;
     if (PlatSkinResetTotal >= 0) {
@@ -8631,7 +8400,6 @@ void PlatSkinMemReset(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0056f0a0
 i32 TerrainSkinCreateInfo(NUMTX *matrix, void *blend, void *sample_rows, f32 scale, i32 source_scene_index, i16 mode,
                           TERRSET *source_terrain) {
     i32 count;
@@ -8683,13 +8451,11 @@ i32 TerrainSkinCreateInfo(NUMTX *matrix, void *blend, void *sample_rows, f32 sca
     return CurTerr->group_count - 1;
 }
 
-// FUNCTION: LEGOINDY 0x0056f2d0
 i32 TerrainSkinCreateInfoCurrent(NUMTX *matrix, void *blend, void *sample_rows, f32 scale, i32 source_scene_index, i16 mode) {
     return TerrainSkinCreateInfo(matrix, blend, sample_rows, scale, source_scene_index, mode, CurTerr);
 }
 
 // from saga-pc gameapi/gameliball.cpp _TerrainSkinRebuildIndex
-// FUNCTION: LEGOINDY 0x0056f300
 u8 *TerrainSkinRebuildIndex(i32 pool_slots) {
     TERRSET *terrain = CurTerr;
     TERRAIN_GROUP *group;
@@ -8858,7 +8624,6 @@ u8 *TerrainSkinRebuildIndex(i32 pool_slots) {
     return (u8 *)(use + pool_slots);
 }
 
-// FUNCTION: LEGOINDY 0x0056f8f0
 TERRAIN_GROUP *TerrainGetModelByInst(i32 instance) {
     i32 i;
     i32 found = -1;
@@ -8878,7 +8643,6 @@ TERRAIN_GROUP *TerrainGetModelByInst(i32 instance) {
     return &CurTerr->groups[CurTerr->platforms[found].terrain_group_index];
 }
 
-// FUNCTION: LEGOINDY 0x0056f960
 char *TerrErrorString(i32 error) {
     i32 index = -error;
     if (index >= 7) {
@@ -8893,10 +8657,8 @@ typedef struct SOUND_REGISTRY {
 } SOUND_REGISTRY;
 
 i32 GetSfxId(const char *name);
-// GLOBAL: LEGOINDY 0x0093b7d0
 extern f32 g_unk0093b7d0[16];
 
-// FUNCTION: LEGOINDY 0x0056f980
 static void Unk_0056f980(f32 *dst) {
     NuMtxCopyInline(dst, g_unk0093b7d0);
 }
@@ -8907,7 +8669,6 @@ void Unk_InlineUser_0056f980(f32 *dst) {
     Unk_0056f980(dst);
 }
 
-// FUNCTION: LEGOINDY 0x0056f990
 void RegisterSounds(SOUND_REGISTRY *registry) {
     char **name = registry->names;
     memset(registry->bits, 0, sizeof(registry->bits));
@@ -8930,14 +8691,10 @@ typedef struct TerrSndGroup8 {
     i32 pad4;
 } TerrSndGroup8;
 
-// GLOBAL: LEGOINDY 0x00a0a254
 extern TerrSndInfo40 *g_soundInfo;
-// GLOBAL: LEGOINDY 0x009e3538
 extern TerrSndGroup8 g_groups[];
-// GLOBAL: LEGOINDY 0x009e39f8
 extern i16 g_groupBuffer[];
 
-// FUNCTION: LEGOINDY 0x0056f9e0
 void TerrainForEachSoundId(i32 *list, void (*cb)(i32)) {
     i32 id;
     i32 g;
@@ -8966,7 +8723,6 @@ void TerrainForEachSoundId(i32 *list, void (*cb)(i32)) {
     } while (id != -1);
 }
 
-// FUNCTION: LEGOINDY 0x0056fa70
 void TerrainForSoundId(i32 id, void (*cb)(i32)) {
     i32 g;
     i32 i;

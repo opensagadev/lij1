@@ -8,7 +8,6 @@
 #include "lb1/gameapi/gameapi_types.h"
 
 // 23 bytes, m in ecx, v in eax.
-// FUNCTION: LEGOINDY 0x0064abc0
 static void NuMtxSetDiagInline(f32 *m, f32 *v) {
     m[0] = v[0];
     m[5] = v[1];
@@ -38,10 +37,8 @@ struct Mtxlb1x00671fe0 {
     Mtxlb1x00671fe0 *FUN_lb1x00671fe0(f32 *src);
 };
 
-// GLOBAL: LEGOINDY 0x008394e8
 extern char g_unk008394e8[];
 
-// FUNCTION: LEGOINDY 0x0064aae0
 static void MtxCopy_0064aae0(f32 *dst, f32 *src) {
     dst[0] = src[0];
     dst[1] = src[1];
@@ -62,7 +59,6 @@ static void MtxCopy_0064aae0(f32 *dst, f32 *src) {
 }
 
 // from lb1 gameapi/unk_0064abc0.cpp
-// FUNCTION: LEGOINDY 0x0064abe0
 static void MtxMul_0064abe0(f32 *dst, f32 *a, f32 *b) {
     __declspec(align(16)) f32 t[16];
     t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
@@ -96,14 +92,12 @@ struct __declspec(align(16)) VuVec_64ada0 {
 extern "C" void NuVecCross(struct nuvec_s *out, struct nuvec_s *a, struct nuvec_s *b);
 
 // The cross product (Mac: VuVec::operator^).
-// FUNCTION: LEGOINDY 0x0064ada0
 VuVec_64ada0 VuVec_64ada0::operator^(const VuVec_64ada0 &v) const {
     VuVec_64ada0 r;
     NuVecCross((struct nuvec_s *)&r, (struct nuvec_s *)this, (struct nuvec_s *)&v);
     return r;
 }
 
-// FUNCTION: LEGOINDY 0x0064ae00
 static i32 Customise_FindLetter(char character) {
     i32 letter;
     for (letter = 0; letter < 38; ++letter) {
@@ -125,7 +119,6 @@ void Unk_InlineUser_0064ae00(char *s, i32 *out) {
     out[1] = Customise_FindLetter(s[1]);
 }
 
-// FUNCTION: LEGOINDY 0x0064ae30
 void __stdcall Vec_SetRandomZ(NuVecAng_s *v) {
     v->az = 0;
     v->z = qrand() * 1.5259021893143654e-05 * 0.5 * 0.5;
@@ -135,7 +128,6 @@ void __stdcall Vec_SetRandomZ(NuVecAng_s *v) {
     v->x = 0.0f;
 }
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 i32 RotDiff(u16 current, u16 target);
@@ -149,7 +141,6 @@ struct CustomPieceAnim {
     u16 current_angle; // 0x10
 };
 
-// FUNCTION: LEGOINDY 0x0064ae80
 void __stdcall UpdateCustomPieceAnim(CustomPieceAnim *anim, u16 minimum, u16 maximum) {
     if (anim->elapsed < anim->duration) {
         anim->elapsed += FRAMETIME;
@@ -178,7 +169,6 @@ struct NameFlag0064b030 {
     u32 b;
 };
 
-// GLOBAL: LEGOINDY 0x0093aa10
 extern NameFlag0064b030 g_nameFlags0064b030[];
 
 struct Obj0064b030 {
@@ -192,7 +182,6 @@ struct Out0064b030 {
     u32 b;
 };
 
-// FUNCTION: LEGOINDY 0x0064b030
 void __stdcall Obj_ApplyNameFlags(Out0064b030 *out, Obj0064b030 *obj) {
     NameFlag0064b030 *e = g_nameFlags0064b030;
     if (e->name != 0) {
@@ -234,7 +223,6 @@ struct Unklb1x_672_310View {
     u32 Mask(u16 *idx, i32 sel, i32 unused, i32 mode);
 };
 
-// GLOBAL: LEGOINDY 0x00aab318
 extern i32 GAMEDEMO;
 
 i32 Game_100PercentComplete();
@@ -279,7 +267,6 @@ struct Clslb1x00672d90 {
     i32 Available(Entry64b080 *e);
 };
 
-// FUNCTION: LEGOINDY 0x0064b080
 i32 Clslb1x00672d90::Available(Entry64b080 *e) {
     if (GAMEDEMO) {
         if (!(e->f12 & 0x10)) {
@@ -341,7 +328,6 @@ struct Unklb1x_672_490View {
     void Fn(i32 a, i32 b);
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Acc00672540 {
@@ -393,9 +379,7 @@ struct CustomiserInternal {
     i32 FindSetFromName(char *name);
 };
 
-// GLOBAL: LEGOINDY 0x00acc8a0
 extern char g_flag_00acc8a0;
-// GLOBAL: LEGOINDY 0x00acc8a1
 extern char g_flag_00acc8a1;
 
 struct Unklb1x_672_870Vec {
@@ -411,7 +395,6 @@ struct Obj0064ba80 {
     void GetModes(i32 *a, i32 *b);
 };
 
-// FUNCTION: LEGOINDY 0x0064ba80
 void Obj0064ba80::GetModes(i32 *a, i32 *b) {
     if (g_flag_00acc8a0) {
         if (!g_flag_00acc8a1) {
@@ -430,7 +413,6 @@ void Obj0064ba80::GetModes(i32 *a, i32 *b) {
 
 i32 Customiser_GetSlotState_005f2af0(i32 i);
 
-// FUNCTION: LEGOINDY 0x0064bae0
 i32 __stdcall Unk_NextSlotState_0064bae0(i32 i) {
     return (Customiser_GetSlotState_005f2af0(i) + 1) % 3;
 }
@@ -711,7 +693,6 @@ struct Clslb1x00674010 {
     }
 };
 
-// GLOBAL: LEGOINDY 0x008394e8
 extern char g_unk008394e8[];
 
 struct Clslb1x00674230 {

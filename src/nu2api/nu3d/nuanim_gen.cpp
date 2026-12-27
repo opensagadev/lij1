@@ -37,7 +37,6 @@ struct nuanimcurveset_s {
 
 int NuFileRead(int file, void *dst, int size);
 
-// FUNCTION: LEGOINDY 0x006e2b90
 int NuAnimDataFindVersion(char *path) {
     unsigned int header[3] = {0};
     int file = NuFileOpen(path, 0);
@@ -49,7 +48,6 @@ int NuAnimDataFindVersion(char *path) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006e2bf0
 NUANIMDATACHUNK *NuAnimDataChunkCreate(int curve_set_count) {
     NUANIMDATACHUNK *chunk = (NUANIMDATACHUNK *)NuMemAllocFn(sizeof(NUANIMDATACHUNK), ORIGINAL_FILE, 0x51d);
     memset(chunk, 0, sizeof(NUANIMDATACHUNK));
@@ -66,7 +64,6 @@ typedef struct nuanimdata_s {
     NUANIMDATACHUNK *chunk_data[1]; // 0x10
 } NUANIMDATA;
 
-// FUNCTION: LEGOINDY 0x006e2c50
 NUANIMDATA *NuAnimDataCreate(int chunk_count) {
     unsigned int size = chunk_count * sizeof(void *) + 0x10;
     NUANIMDATA *animation = (NUANIMDATA *)NuMemAllocFn(size, ORIGINAL_FILE, 0x530);
@@ -76,7 +73,6 @@ NUANIMDATA *NuAnimDataCreate(int chunk_count) {
     return animation;
 }
 
-// FUNCTION: LEGOINDY 0x006e2c90
 NUANIMCURVESET *NuAnimCurveSetCreate(int curve_count) {
     NUANIMCURVESET *set = 0;
     if (curve_count != 0) {
@@ -91,7 +87,6 @@ NUANIMCURVESET *NuAnimCurveSetCreate(int curve_count) {
     return set;
 }
 
-// FUNCTION: LEGOINDY 0x006e2d10
 void NuAnimCurveDestroy(NUANIMCURVE *curve) {
     if (curve->data != 0) {
         NuMemFreeFn(curve->data, ORIGINAL_FILE, 0x577);
@@ -99,7 +94,6 @@ void NuAnimCurveDestroy(NUANIMCURVE *curve) {
     NuMemFreeFn(curve, ORIGINAL_FILE, 0x578);
 }
 
-// FUNCTION: LEGOINDY 0x006e2d50
 void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
     if (set == 0) {
         return;
@@ -120,15 +114,12 @@ void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
     NuMemFreeFn(set, ORIGINAL_FILE, 0x593);
 }
 
-// GLOBAL: LEGOINDY 0x029f3b58
 void *JointProcAnimFn;
 
-// FUNCTION: LEGOINDY 0x006e2e00
 i32 Unk_006e2e00(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e2e10
 void SetProceduralAnimationFn(void *function) {
     JointProcAnimFn = function;
 }
@@ -141,7 +132,6 @@ typedef struct nuanimbuff_s {
     unsigned char *joint_flags; // 0x0c
 } NUANIMBUFF;
 
-// GLOBAL: LEGOINDY 0x029f3b54
 extern NUANIMBUFF *globalbuffer;
 
 extern "C" void *NuScratchAlloc32(int size);
@@ -159,7 +149,6 @@ typedef struct ANI3_JOINT { // size 0x30
 
 // TCS layout, from saga-pc nu2api/numath/nuang.h
 typedef i32 NUANG;
-// GLOBAL: LEGOINDY 0x029f3b44
 extern i32 MaxAnimJoints;
 
 #include "lb1/nu2api/nu3d/nuhgobj_unk.h"
@@ -182,7 +171,6 @@ struct AnimBuffAngles {
     } while (0)
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e2e20
 void NuAnimBuffProceduralAnimation(ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object, i32 override_count, NUHGOBJ_JOINT_OVERRIDE *overrides) {
     i32 i;
     ANI3_BUFFER *target = buffer != NULL ? buffer : (ANI3_BUFFER *)globalbuffer;
@@ -236,7 +224,6 @@ void NuAnimBuffProceduralAnimation(ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object, i3
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e3010
 ANI3_BUFFER *NuAnimBuffCreate(i32 max_joints, VARIPTR *buffer, VARIPTR) {
     ANI3_BUFFER *anim_buffer = (ANI3_BUFFER *)((buffer->addr + 15) & ~15u);
     buffer->addr = ((buffer->addr + 15) & ~15u) + sizeof(ANI3_BUFFER);
@@ -250,13 +237,11 @@ ANI3_BUFFER *NuAnimBuffCreate(i32 max_joints, VARIPTR *buffer, VARIPTR) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e3060
 void NuAnimBuffInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
     MaxAnimJoints = max_joints;
     globalbuffer = (NUANIMBUFF *)NuAnimBuffCreate(max_joints, buffer, end);
 }
 
-// FUNCTION: LEGOINDY 0x006e30c0
 void NuAnimBuffCreateScratch(NUANIMBUFF *buffer) {
     if (buffer == 0) {
         return;
@@ -268,7 +253,6 @@ void NuAnimBuffCreateScratch(NUANIMBUFF *buffer) {
     buffer->joint_flags = (unsigned char *)NuScratchAlloc32(buffer->max_joints);
 }
 
-// FUNCTION: LEGOINDY 0x006e3110
 void NuAnimBuffDestroyScratch(NUANIMBUFF *buffer) {
     if (buffer == 0) {
         return;
@@ -280,14 +264,10 @@ void NuAnimBuffDestroyScratch(NUANIMBUFF *buffer) {
     buffer->joint_flags = 0;
 }
 
-// GLOBAL: LEGOINDY 0x029f3a62
 extern unsigned char ForceEulerToQuat;
-// GLOBAL: LEGOINDY 0x029f3b5c
 extern int NumQuatPushes;
-// GLOBAL: LEGOINDY 0x029ef274
 extern unsigned char QuatPushes[4];
 
-// FUNCTION: LEGOINDY 0x006e3140
 void FUN_006e3140(u32 *a, u32 param, u32 unused) {
     u32 ver = *a;
     if ((ver & 0xffffff00) != 0x414e4900 || (ver & 1) != 0) {
@@ -357,31 +337,25 @@ void FUN_006e3140(u32 *a, u32 param, u32 unused) {
 
 typedef void (*Unk00703010JointFn)(NUMTX *matrix, void *data, void *extra);
 extern Unk00703010JointFn g_unk029f3b48;
-// GLOBAL: LEGOINDY 0x029f3b4c
 extern void **g_unk029f3b4c;
-// GLOBAL: LEGOINDY 0x029f3b50
 extern i32 *g_unk029f3b50;
 
-// FUNCTION: LEGOINDY 0x006e3240
 void NuAnimBuffEvaluateCallback(Unk00703010JointFn callback, void **data, i32 *joints) {
     g_unk029f3b48 = callback;
     g_unk029f3b4c = data;
     g_unk029f3b50 = joints;
 }
 
-// FUNCTION: LEGOINDY 0x006e3260
 unsigned char NuAnimSetUseQuatsFlag(unsigned char enabled) {
     unsigned char previous = ForceEulerToQuat;
     ForceEulerToQuat = enabled;
     return previous;
 }
 
-// FUNCTION: LEGOINDY 0x006e3270
 unsigned char NuAnimGetUseQuatsFlag(void) {
     return ForceEulerToQuat;
 }
 
-// FUNCTION: LEGOINDY 0x006e3280
 unsigned char NuAnimPushSetUseQuatsFlag(unsigned char enabled) {
     unsigned char previous = ForceEulerToQuat;
     if (NumQuatPushes < 4) {
@@ -392,7 +366,6 @@ unsigned char NuAnimPushSetUseQuatsFlag(unsigned char enabled) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e32b0
 unsigned char NuAnimPopUseQuatsFlag(void) {
     if (NumQuatPushes != 0) {
         ForceEulerToQuat = QuatPushes[--NumQuatPushes];
@@ -417,7 +390,6 @@ struct AnimLODTable {
     void **lods;
 };
 
-// FUNCTION: LEGOINDY 0x006e32d0
 void *_NuAnimGetAnimLOD(void *animation, i32 lod) {
     if (lod > 0 && animation != NULL) {
         u32 magic = *(u32 *)animation;
@@ -441,7 +413,6 @@ void *_NuAnimGetAnimLOD(void *animation, i32 lod) {
     return animation;
 }
 
-// FUNCTION: LEGOINDY 0x006e3330
 int NuAnimNumNodes(void *animation) {
     ANI3_ANIMHEADER *header = (ANI3_ANIMHEADER *)animation;
     if ((header->magic & 0xffffff00) == 0x414e4900) {
@@ -450,7 +421,6 @@ int NuAnimNumNodes(void *animation) {
     return *(short *)((unsigned char *)animation + 4);
 }
 
-// FUNCTION: LEGOINDY 0x006e3350
 extern "C" float NuAnimEndFrame(void *animation_data) {
     ANI3_ANIMHEADER *animation = (ANI3_ANIMHEADER *)animation_data;
     if ((animation->magic & 0xffffff00) == 0x414e4900) {
@@ -469,7 +439,6 @@ extern "C" float NuAnimEndFrame(void *animation_data) {
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
-// FUNCTION: LEGOINDY 0x006e3390
 extern "C" float NuAnimEndFrameOld(void *animation_data) {
     ANI3_ANIMHEADER *animation = (ANI3_ANIMHEADER *)animation_data;
     if ((animation->magic & 0xffffff00) == 0x414e4900) {
@@ -502,7 +471,6 @@ struct InstAnimEndFrameView {
     u16 animation_index;
 };
 
-// FUNCTION: LEGOINDY 0x006e33d0
 f32 NuGScnInstanceAnimEndFrame(nugscn_s *scene_, nuinstanim_s *animation_instance_) {
     GScnEndFrameView *scene = (GScnEndFrameView *)scene_;
     InstAnimEndFrameView *animation_instance = (InstAnimEndFrameView *)animation_instance_;
@@ -521,7 +489,6 @@ f32 NuGScnInstanceAnimEndFrame(nugscn_s *scene_, nuinstanim_s *animation_instanc
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e3420
 i32 findrange(NUHGOBJ_EVAL *object, i32 first_joint) {
     i32 joint_count = object->joint_count;
     NUHGOBJ_EVAL_JOINT *joints = object->joints;
@@ -541,7 +508,6 @@ i32 findrange(NUHGOBJ_EVAL *object, i32 first_joint) {
     (((f32)((i32)(end) - (i32)(start)) * (fraction) / 4095.0 + (start)) * (scale_min)->scale + (scale_min)->minimum)
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e3470
 void CalcValue1648Get2Values(char *data, i32 quarter, i32 stride, ANI3_SCALEMIN *scale_min, f32 *first, f32 *second) {
     u16 *keys = (u16 *)data;
     u16 *next = (u16 *)(data + stride);
@@ -686,7 +652,6 @@ f32 FUN_006e3970(char *data, i32 quarter, i32 stride, f32 fraction, ANI3_SCALEMI
 
 void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node, char *curve_mask);
 
-// FUNCTION: LEGOINDY 0x006e3940
 static inline f32 Ani3GetBlend6(u32 bits, i32 sub_key) {
     return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;
 }
@@ -741,7 +706,6 @@ f32 CalcValue1648(char *data, i32 quarter, i32 stride, f32 fraction, ANI3_SCALEM
 
 // A type 6 key (4 bytes: an 8-bit value plus four 6-bit blend weights) mixed
 // with the next key `stride` bytes on, at `quarter`/4 of the way.
-// FUNCTION: LEGOINDY 0x006e3970
 f32 FUN_006e3970(char *data, i32 quarter, i32 stride, f32 fraction, ANI3_SCALEMIN *scale_min) {
     u32 word = *(u32 *)data;
     u32 blend_bits = word >> 8;
@@ -765,7 +729,6 @@ f32 FUN_006e3970(char *data, i32 quarter, i32 stride, f32 fraction, ANI3_SCALEMI
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e3b10
 void FUN_006e3b10(unsigned char *data, int quarter, int stride, float *scale, float *out0, float *out1) {
     unsigned int word, bits, w2, ulo, uhi;
     word = *(unsigned int *)data;
@@ -790,25 +753,19 @@ void FUN_006e3b10(unsigned char *data, int quarter, int stride, float *scale, fl
     }
 }
 
-// GLOBAL: LEGOINDY 0x029f3a61
 extern u8 ForcePlayEndFrame;
-// GLOBAL: LEGOINDY 0x029f3a62
 extern u8 ForceEulerToQuat;
-// GLOBAL: LEGOINDY 0x00869694
 extern u8 CurveGroupMasks[];
-// GLOBAL: LEGOINDY 0x00869698
 extern u8 KeyStructSizes[];
 
 void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az);
 
 void FUN_006e3b10(unsigned char *data, int quarter, int stride, float *scale, float *out0, float *out1);
-// GLOBAL: LEGOINDY 0x0093b7d0
 extern struct numtx_s vumtx_identity;
 
 // Quaternion joint player (saga-pc ANI_SimpleAni3PlayerV4Joint_EulerQuat with
 // the original's 6th argument, the object whose int at +0x168 is the joint
 // capacity; joints past the clip up to that capacity are reset).
-// FUNCTION: LEGOINDY 0x006e3c40
 i32 FUN_006e3c40(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, i32 joint_count, i32 first_joint, void *object) {
     u8 *node_flags = anim->node_flags;
     i32 whole;
@@ -986,7 +943,6 @@ i32 FUN_006e3c40(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, i32 join
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e4260
 i32 FUN_006e4260(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, i32 joint_count, i32 first_joint, void *object) {
     i32 whole;
     i32 quarter;
@@ -1106,7 +1062,6 @@ void VuQuatSlerpFast(NUQUAT *out, NUQUAT *a, NUQUAT *b, f32 blend);
 // Blend variant of the Quat3 player (saga-pc
 // ANI_SimpleAni3PlayerV4Joint_Blend_Quat3): the quaternion w comes from
 // sqrt(1 - x*x - y*y - z*z); sampled rotations are slerped onto the buffer.
-// FUNCTION: LEGOINDY 0x006e45b0
 i32 FUN_006e45b0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f32 blend, i32 joint_count, i32 first_joint, f32 *root) {
     f32 inverse_blend = 1.0f - blend;
     u8 *node_flags = anim->node_flags;
@@ -1285,7 +1240,6 @@ i32 FUN_006e45b0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f32 blen
 // ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat) with the original's extra
 // arguments: `root` is a whole joint (0x30 B) that receives the first joint's
 // sampled pose, and `object` holds the joint capacity at +0x168.
-// FUNCTION: LEGOINDY 0x006e4be0
 i32 FUN_006e4be0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f32 blend, i32 joint_count, i32 first_joint, f32 *root,
                  void *object) {
     f32 inverse_blend = 1.0f - blend;
@@ -1485,7 +1439,6 @@ i32 FUN_006e4be0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f32 blen
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e5300
 i32 FUN_006e5300(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f32 blend, i32 joint_count, i32 first_joint, f32 *root,
                  void *object) {
     f32 inverse_blend = 1.0f - blend;
@@ -1619,7 +1572,6 @@ i32 FUN_006e5300(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f32 blen
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e5740
 void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node, char *curve_mask) {
     i32 curve_count;
     i32 n;
@@ -1731,7 +1683,6 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e5a60
 f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *curve_mask) {
     f32 *values = ((GlobalBufView *)globalbuffer)->animation_values;
     ANI_Ani3ExtractAllNodeCurves((ANI3_PLAYHEADER *)anim, frame - 1.0, values, node, curve_mask);
@@ -1792,7 +1743,6 @@ f32 (*Unk_CurveEvalUser_006e5aa0(void))(NUANIM_LEGACY_CURVE *, NUANIM_TIME2 *) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e5aa0
 void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *first, NUANIM_TIME2 *first_time, NUANIM_LEGACY_SET *second,
                                       NUANIM_TIME2 *second_time, f32 blend, NUHGOBJ_EVAL_JOINT *joint, NUVEC *scale, NUVEC *parent_scale,
                                       NUMTX *matrix, NUHGOBJ_JOINT_OVERRIDE *override_anim) {
@@ -1933,7 +1883,6 @@ void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *first, NUANIM_TIME2 *fi
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e6160
 void PCBuildLegacySkeletalJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_flags, NUANIM_TIME2 *time, NUHGOBJ_EVAL_JOINT *joint,
                                 NUVEC *scale, NUVEC *parent_scale, NUMTX *matrix, NUHGOBJ_JOINT_OVERRIDE *override, NUVEC *root_translation,
                                 NUVEC *locator_translation) {
@@ -2059,13 +2008,11 @@ void PCBuildLegacySkeletalJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_fla
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e66e0
 void NuAnimCurve2SetApplyToJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_flags, NUANIM_TIME2 *time, NUHGOBJ_EVAL_JOINT *joint,
                                  NUVEC *scale, NUVEC *parent_scale, NUMTX *matrix, NUHGOBJ_JOINT_OVERRIDE *joint_override) {
     PCBuildLegacySkeletalJoint(curves, formats, node_flags, time, joint, scale, parent_scale, matrix, joint_override, NULL, NULL);
 }
 
-// GLOBAL: LEGOINDY 0x029f3b60
 extern i32 special_debug;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -2099,7 +2046,6 @@ struct Unk006e6720Scene {
 };
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuSpecialList)
-// FUNCTION: LEGOINDY 0x006e6720
 void FUN_006e6720(Unk006e6720Scene *scene) {
     Unk006e6720Special *special;
     Unk0070ed20Display *display_special;

@@ -5,7 +5,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-// FUNCTION: LEGOINDY 0x0060ea00
 GAMEOBJECT *CharPlatform_FindObjFromPlatID(CHARPLATFORMSYS_s *platforms, i32 id) {
     i32 i;
     if (platforms == NULL) {
@@ -19,7 +18,6 @@ GAMEOBJECT *CharPlatform_FindObjFromPlatID(CHARPLATFORMSYS_s *platforms, i32 id)
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0060eac0
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;
@@ -58,7 +56,6 @@ float NuVecDot(nuvec_s *a, nuvec_s *b);
 extern nuvec_s g_unk009334b0;
 
 // from lb1 gameapi/unk_0060ec30.cpp
-// FUNCTION: LEGOINDY 0x0060ec30
 static f32 FUN_0060ec30(nuvec_s *axis) {
     nuvec_s normal;
     f32 vertical;

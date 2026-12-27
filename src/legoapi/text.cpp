@@ -13,24 +13,15 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-// GLOBAL: LEGOINDY 0x00a90268
 char **TTab = 0;
-// GLOBAL: LEGOINDY 0x00932cb0
 LANGUAGEDATA *Text_LanguageList = Text_LanguageList_Default;
-// GLOBAL: LEGOINDY 0x00932cb4
 i32 LANGUAGECOUNT = 6;
-// GLOBAL: LEGOINDY 0x00932cb8
 i32 INTROTEXT_ID = -1;
-// GLOBAL: LEGOINDY 0x00932cbc
 f32 INTROTEXT_SCALE = 0.79f;
-// GLOBAL: LEGOINDY 0x00932cc0
 f32 INTROTEXT_Y = 0.175f;
-// GLOBAL: LEGOINDY 0x00a90280
 static i32 Text_MaxStrings_Overall = 0;
-// GLOBAL: LEGOINDY 0x00a90284
 static u32 *Text_StringBits = 0;
 
-// FUNCTION: LEGOINDY 0x005932d0
 void Text_InitLanguageList(LANGUAGEDATA *language_list) {
     if (language_list != NULL) {
         Text_LanguageList = language_list;
@@ -43,7 +34,6 @@ void Text_InitLanguageList(LANGUAGEDATA *language_list) {
 
 i32 NuLanguageGet(void);
 
-// FUNCTION: LEGOINDY 0x00593310
 void Text_SetLanguage(void) {
     Text_Language = NuLanguageGet();
     if (Text_GameSetLanguageFn != NULL) {
@@ -65,7 +55,6 @@ extern char *txtpath_eb78;
 
 extern char *txtpath_eb74;
 
-// FUNCTION: LEGOINDY 0x00593330
 // saga legoapi/menus/core/text.cpp; case order from the jump targets
 char *Text_GetLanguagePath(i32 language) {
     switch (language) {
@@ -88,24 +77,20 @@ char *Text_GetLanguagePath(i32 language) {
 
 extern VUFNT *app_fnt;
 
-// FUNCTION: LEGOINDY 0x005933a0
 void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end) {
     create_qfont3dz = 1;
     app_fnt = LoadGameFont(path, path, buf, buf_end, 1);
     LoadButtonFont("stuff\\text\\buttons_PC", 0, buf, buf_end, 0);
 }
 
-// FUNCTION: LEGOINDY 0x005933e0
 void *Text_IsFontLoaded(void) {
     return Text_AppFont;
 }
 
 extern char *Text_ErrString;
 
-// GLOBAL: LEGOINDY 0x00a90264
 static char **TTab_Original = NULL;
 
-// FUNCTION: LEGOINDY 0x005933f0
 void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
     buf->addr = (buf->addr + 3) & ~3U;
     u32 table_size = (count + 1) * sizeof(char *);
@@ -121,7 +106,6 @@ void Text_InitStringTable(i32 count, variptr_u *buf, variptr_u *) {
     buf->addr += ((count + 31) / 32) * sizeof(u32);
 }
 
-// FUNCTION: LEGOINDY 0x00593470
 i32 Text_GetMaxOverallStrings(void) {
     return Text_MaxStrings_Overall;
 }
@@ -138,7 +122,6 @@ i32 NuFParGetLineW(NUFPAR *parser);
 i32 NuFParGetWordW(NUFPAR *parser);
 
 // from lb1 legogame/textload_unk.cpp
-// FUNCTION: LEGOINDY 0x00593480
 static i32 Text_PlatformSpecificIgnore(NUFPAR *parser) {
     if (NuStrICmp(((TextParser_593560 *)parser)->word_buf, "360") == 0) {
         return 1;
@@ -166,7 +149,6 @@ static i32 Text_PlatformSpecificIgnore(NUFPAR *parser) {
 }
 
 // from lb1 legogame/textload_unk.cpp
-// FUNCTION: LEGOINDY 0x00593560
 void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer, char **table, i32 count) {
     unsigned char *out = *buffer;
     NUFPAR *parser = NuFParCreate((char *)filename);
@@ -239,7 +221,6 @@ void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer, c
     *buffer = out;
 }
 
-// FUNCTION: LEGOINDY 0x00593780
 void Text_InitTable(TEXTENTRY *entry, i32 first, i32 last) {
     i32 index = 0;
     u32 *bits;
@@ -272,7 +253,6 @@ void Text_InitTable(TEXTENTRY *entry, i32 first, i32 last) {
     } while (entry->text_id != NULL);
 }
 
-// FUNCTION: LEGOINDY 0x00593830
 void Text_InsertCommasIntoNumber(char *number, char *text, i32 length) {
     char separator = ',';
     if (Text_Language == 5 || (Text_Language != 2 && Text_Language != 3)) {
@@ -292,7 +272,6 @@ void Text_InsertCommasIntoNumber(char *number, char *text, i32 length) {
     text[output] = '\0';
 }
 
-// FUNCTION: LEGOINDY 0x005938e0
 void Text_MakeScore(u32 score, char *text) {
     char digits[64];
     char *end = &digits[63];
@@ -308,7 +287,6 @@ void Text_MakeScore(u32 score, char *text) {
     Text_InsertCommasIntoNumber(first, text, end - first);
 }
 
-// FUNCTION: LEGOINDY 0x00593c20
 i32 Text_StripComments(char *text, char *dest, i32 separators) {
     i32 count = 0;
     char *end = text + NuStrLen(text);
@@ -332,14 +310,12 @@ i32 Text_StripComments(char *text, char *dest, i32 separators) {
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x00593cb0
 void IntroText_SetTextID(i32 id) {
     if (id > 0 && TTab[id] != NULL) {
         INTROTEXT_ID = id;
     }
 }
 
-// FUNCTION: LEGOINDY 0x00593970
 void Text_MakeTime(f32 time, i32 show_hours, i32 show_minutes, i32 show_centiseconds, char *text) {
     i32 hours;
     i32 minutes;
@@ -383,7 +359,6 @@ void Text_MakeTime(f32 time, i32 show_hours, i32 show_minutes, i32 show_centisec
     }
 }
 
-// FUNCTION: LEGOINDY 0x00593b00
 void Text_ExpandAllButtonStrings(char *input, char *output) {
     char token[256];
     char expanded[64];
@@ -429,7 +404,6 @@ void Text_ExpandAllButtonStrings(char *input, char *output) {
     *output = '\0';
 }
 
-// FUNCTION: LEGOINDY 0x00593cd0
 void IntroText_Draw(f32 alpha) {
     u16 encoded[128];
     u32 colour;
@@ -444,22 +418,14 @@ void IntroText_Draw(f32 alpha) {
     NuQFntPrintJustifiedW(QFont2D, encoded, -0.85f, INTROTEXT_Y, 1.0f, INTROTEXT_SCALE, INTROTEXT_SCALE, 1.7f, 1.0f, colour, NULL);
 }
 
-// GLOBAL: LEGOINDY 0x00a902f0
 static TEXTCRAWL *TextCrawlCurrent = 0;
-// GLOBAL: LEGOINDY 0x00a902f4
 u16 TextCrawlRotateY = 0;
-// GLOBAL: LEGOINDY 0x00a902f8
 u16 TextCrawlRotateZ = 0;
-// GLOBAL: LEGOINDY 0x00a90220
 static NUMTX TextCrawlMatrix = {0};
-// GLOBAL: LEGOINDY 0x00a90260
 void *Text_AppFont = 0;
-// GLOBAL: LEGOINDY 0x00932cd4
 static NUVEC TextCrawlOffset = {0.0f, -1.0f, 10.0f};
-// GLOBAL: LEGOINDY 0x00932ce8
 u16 TextCrawlRotateX = 13107;
 
-// FUNCTION: LEGOINDY 0x00593de0
 void TextCrawl_Init(TEXTCRAWL *crawl, i32 id, i32 reset) {
     if (crawl == NULL || QFont3DZ == NULL) {
         return;
@@ -475,12 +441,9 @@ void TextCrawl_Init(TEXTCRAWL *crawl, i32 id, i32 reset) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x0096f8a4
 f32 MenuTextScale = 0.5f;
-// GLOBAL: LEGOINDY 0x0096f8ac
 f32 MENUDY = -0.10664f;
 
-// FUNCTION: LEGOINDY 0x00594740
 extern "C" void MenuDrawViewTextStrings(MENU *menu) {
     char text[2048];
     i32 i;

@@ -58,7 +58,6 @@ extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
 
 // from saga-pc nu2api/nushaderobject.cpp
-// FUNCTION: LEGOINDY 0x0066d810
 void PC_SHADER_PARAMETER_LOCAL::SetScalar(f32 value) {
     if ((metadata & 0xf0000000U) == 0x10000000U) {
         PCDeviceSetVertexShaderConstantsF(register_index, &value, 1);
@@ -67,7 +66,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetScalar(f32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0066d840
 void PC_SHADER_PARAMETER_LOCAL::SetVector(const f32 *values) {
     if ((metadata & 0xf0000000U) == 0x10000000U) {
         PCDeviceSetVertexShaderConstantsF(register_index, values, 1);
@@ -77,7 +75,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetVector(const f32 *values) {
 }
 
 // from saga-pc nu2api/nushaderobject.cpp
-// FUNCTION: LEGOINDY 0x0066d870
 void PC_SHADER_PARAMETER_LOCAL::SetVectorElement(i32 index, const f32 *values) {
     if ((metadata & 0xf0000000U) == 0x10000000U) {
         PCDeviceSetVertexShaderConstantsF(register_index + index, values, 1);
@@ -86,14 +83,12 @@ void PC_SHADER_PARAMETER_LOCAL::SetVectorElement(i32 index, const f32 *values) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0066d8b0
 void PC_SHADER_PARAMETER_LOCAL::SetFirstMatrix(const f32 *values) {
     SetMatrixValues(0, 1, values);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nushaderobject.cpp
-// FUNCTION: LEGOINDY 0x0066d8d0
 void PC_SHADER_PARAMETER_LOCAL::SetMatrixValue(i32 first_element, const f32 *values) {
     SetMatrixValues(first_element, 1, values);
 }
@@ -126,7 +121,6 @@ extern i32 g_unk00ae0640;
 extern i32 g_unk009cbd4c;
 
 // from lb1 nu2api/nu3d/unk_0066d7f0.cpp
-// FUNCTION: LEGOINDY 0x0066d8f0
 static void SetSamplerAnisotropy(i32 index, i32 **textures, i16 *stage, f32 bias) {
     i32 *tex = textures[index];
     i32 value;
@@ -153,7 +147,6 @@ void Unk_InlineUser_0066d8f0(i32 index, i32 **textures, i16 *stage, f32 bias) {
     SetSamplerAnisotropy(index, textures, stage, bias);
 }
 
-// FUNCTION: LEGOINDY 0x0066d970
 void NuShaderObjectDestroy(NuShaderObject *shader) {
     NuShaderObjectBaseUnInit(shader);
     NuShaderObjectBaseDestroy(shader);
@@ -161,7 +154,6 @@ void NuShaderObjectDestroy(NuShaderObject *shader) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nushaderobject.cpp
-// FUNCTION: LEGOINDY 0x0066d990
 void PC_SHADER_PARAMETER_LOCAL::SetElementValues(i32 index, const f32 *values) {
     switch ((i32)(metadata << 4) >> 28) {
         case 1:
@@ -184,7 +176,6 @@ struct ShaderLexicalClassesHolder {
     ShaderLexicalClassesHolder();
 };
 
-// FUNCTION: LEGOINDY 0x0066d9f0
 void PC_SHADER_PARAMETER_LOCAL::SetFloat2(const f32 *values) {
     if ((metadata & 0xf0000000U) == 0x10000000U) {
         PCDeviceSetVertexShaderConstantsF(register_index, values, 1);
@@ -193,7 +184,6 @@ void PC_SHADER_PARAMETER_LOCAL::SetFloat2(const f32 *values) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0066da20
 void PC_SHADER_PARAMETER_LOCAL::SetFloat3(const f32 *values) {
     if ((metadata & 0xf0000000U) == 0x10000000U) {
         PCDeviceSetVertexShaderConstantsF(register_index, values, 1);
@@ -327,7 +317,6 @@ struct Unk00697a90Buffer {
     u32 cursor;
 };
 
-// FUNCTION: LEGOINDY 0x0066f010
 ShaderLexicalClassesHolder::ShaderLexicalClassesHolder() {
     ShaderLexicalClassesInit();
 }
@@ -338,7 +327,6 @@ struct CharClassBits {
     u8 rest : 6;
 };
 
-// GLOBAL: LEGOINDY 0x00ad5f28
 extern CharClassBits g_charClassTable[];
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -346,42 +334,36 @@ static inline bool IsDigitChar(char c) {
     return (((char *)g_charClassTable)[(u8)c] & 2) != 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066f020
 bool __stdcall Unk_IsClassDigit(char c) {
     return IsDigitChar(c);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_dictionary.cpp
-// FUNCTION: LEGOINDY 0x0066f110
 extern "C" i32 fun_lb1x00746520(u32 flags) {
     return (flags >> 5) & 1;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_dictionary.cpp
-// FUNCTION: LEGOINDY 0x0066f120
 extern "C" bool fun_lb1x00746530(u32 flags) {
     return (flags & 0x4020) == 0x4020;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_dictionary.cpp
-// FUNCTION: LEGOINDY 0x0066f140
 extern "C" i32 fun_lb1x00746550(u32 flags) {
     return (flags >> 13) & 1;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_dictionary.cpp
-// FUNCTION: LEGOINDY 0x0066f150
 extern "C" i32 fun_lb1x00746560(u32 flags) {
     return (flags >> 12) & 1;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_dictionary.cpp
-// FUNCTION: LEGOINDY 0x0066f160
 char *ShaderCloneArenaString(const char *source, VirtualStackAllocator *arena) {
     i32 length = (i32)strlen(source);
     char *result = reinterpret_cast<char *>(arena->cursor);
@@ -414,7 +396,6 @@ struct ShaderMacroDefinition { // size 0xc
     ShaderMacroDefinition(const char *, const char *, u8);
 };
 
-// FUNCTION: LEGOINDY 0x0066f1a0
 ShaderMacroDefinition::ShaderMacroDefinition(const char *input_name, const char *input_value, u8 input_emit) {
     name = input_name;
     value = input_value;
@@ -423,7 +404,6 @@ ShaderMacroDefinition::ShaderMacroDefinition(const char *input_name, const char 
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_dictionary.cpp
-// FUNCTION: LEGOINDY 0x0066f1c0
 ShaderSourceNode::ShaderSourceNode(u32 input_flags, i32 input_type, i32 input_array_count, const char *input_name, i32 input_semantic,
                                    const char *input_custom_semantic, i32 input_vertex_register, i32 input_pixel_register) {
     flags = input_flags;
@@ -454,7 +434,6 @@ struct ShaderCompilerState {
     void SetTypeArgs(i32 new_type, i32 a, i32 b);
 };
 
-// FUNCTION: LEGOINDY 0x0066f040
 void ShaderCompilerBufferAllocator::AppendChar(char value) {
     if (length + 1 > capacity) {
         Resize((3 * (length + 1)) / 2);
@@ -463,7 +442,6 @@ void ShaderCompilerBufferAllocator::AppendChar(char value) {
     ++length;
 }
 
-// FUNCTION: LEGOINDY 0x0066f080
 char *ShaderCompilerBufferAllocator::TerminatedText() {
     if (length > 0 && data[length - 1] != 0) {
         AppendChar(0);
@@ -471,7 +449,6 @@ char *ShaderCompilerBufferAllocator::TerminatedText() {
     return data;
 }
 
-// FUNCTION: LEGOINDY 0x0066f0d0
 ShaderCompilerBufferAllocator &ShaderCompilerBufferAllocator::AppendStr(const char *str) {
     Append(str);
     return *this;
@@ -482,7 +459,6 @@ struct Unk_00671490 {
     Unk_00671490 &FUN_0066f0f0(i32 v);
 };
 
-// FUNCTION: LEGOINDY 0x0066f0f0
 Unk_00671490 &Unk_00671490::FUN_0066f0f0(i32 v) {
     FUN_00671490(v);
     return *this;
@@ -504,22 +480,17 @@ class PreInterpretor {
     const char *getDefineMarker(const Variable &v);
 };
 
-// GLOBAL: LEGOINDY 0x00839f90
-extern i32 g_unk00839f90[]; // component count per type
-// GLOBAL: LEGOINDY 0x0096c0b0
+extern i32 g_unk00839f90[];         // component count per type
 extern const char *g_unk0096c0b0[]; // name per type
 
-// FUNCTION: LEGOINDY 0x0066f210
 i32 ShaderSourceNode::GetComponentCount() {
     return g_unk00839f90[type];
 }
 
-// FUNCTION: LEGOINDY 0x0066f220
 const char *ShaderSourceNode::GetTypeName() {
     return g_unk0096c0b0[type];
 }
 
-// FUNCTION: LEGOINDY 0x0066f230
 const char *PreInterpretor::Variable::getSemanticString() const {
     switch (semantic) {
         case 0:
@@ -594,23 +565,19 @@ struct ShaderRegisterBlock {
     void SetRegisterBlock(const char *block_name, i32 count);
 };
 
-// FUNCTION: LEGOINDY 0x0066f340
 ShaderRegisterBlock::ShaderRegisterBlock() {
     name[0] = 0;
     register_count = 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066f350
 void ShaderRegisterBlock::SetRegisterBlock(const char *block_name, i32 count) {
     NuMemCpy(name, block_name, NuStrLen(block_name) + 1);
     register_count = count;
 }
 
-// FUNCTION: LEGOINDY 0x0066f380
 ShaderCompilerOwner_97e40::~ShaderCompilerOwner_97e40() {
 }
 
-// FUNCTION: LEGOINDY 0x0066f3f0
 void ShaderCompilerState::SetTypeArgs(i32 new_type, i32 a, i32 b) {
     type = new_type;
     arg_a70 = a;
@@ -632,7 +599,6 @@ struct UnkNameList {
     i32 FUN_0066f480(const char *name);
 };
 
-// FUNCTION: LEGOINDY 0x0066f440
 void UnkNameList::FUN_0066f440(const char *name, i32 value) {
     char *e = entries + count * 20;
     count++;
@@ -640,7 +606,6 @@ void UnkNameList::FUN_0066f440(const char *name, i32 value) {
     *(i32 *)(e + 0x10) = value;
 }
 
-// FUNCTION: LEGOINDY 0x0066f480
 i32 UnkNameList::FUN_0066f480(const char *name) {
     char *e = entries;
     char *end = entries + count * 20;
@@ -664,7 +629,6 @@ struct Unk0066f4f0List {
     void FUN_0066f4f0(Unk_00671460 *out);
 };
 
-// FUNCTION: LEGOINDY 0x0066f4f0
 void Unk0066f4f0List::FUN_0066f4f0(Unk_00671460 *out) {
     Unk00697fb0Entry **cursor = items;
     Unk00697fb0Entry **end = items + count;
@@ -682,7 +646,6 @@ void Unk0066f4f0List::FUN_0066f4f0(Unk_00671460 *out) {
 }
 
 // from saga-pc nu2api/shader_dictionary.cpp
-// FUNCTION: LEGOINDY 0x0066f570
 void ShaderCompilerDictionary::AppendConditionText(ShaderConditionNode *node, char *buffer) {
     while (true) {
         if (node->first != NULL) {
@@ -696,7 +659,6 @@ void ShaderCompilerDictionary::AppendConditionText(ShaderConditionNode *node, ch
     }
 }
 
-// FUNCTION: LEGOINDY 0x0066f5e0
 bool __stdcall Unk_IsAllClassChars(const char *text) {
     if (!IsDigitChar(*text)) {
         return false;
@@ -711,7 +673,6 @@ bool __stdcall Unk_IsAllClassChars(const char *text) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_dictionary.cpp
-// FUNCTION: LEGOINDY 0x0066f630
 const char *ShaderRegisterComponents(i32 first, i32 count) {
     switch (first) {
         case 0:
@@ -768,7 +729,6 @@ struct Table698350 {
     void Remove(const char *name);
 };
 
-// FUNCTION: LEGOINDY 0x0066f6e0
 const char *PreInterpretor::getDefineMarker(const Variable &v) {
     a7c.length = 0;
     switch (v.type) {
@@ -801,7 +761,6 @@ const char *PreInterpretor::getDefineMarker(const Variable &v) {
     return a7c.TerminatedText();
 }
 
-// FUNCTION: LEGOINDY 0x0066f820
 void Table698350::Remove(const char *name) {
     i32 i;
     for (i = 0; i < count; ++i) {
@@ -815,7 +774,6 @@ void Table698350::Remove(const char *name) {
     count--;
 }
 
-// FUNCTION: LEGOINDY 0x0066f890
 Named698350 *Table698350::Find(const char *name) {
     for (i32 i = 0; i < count; i++) {
         if (strcmp(items[i]->name, name) == 0) {
@@ -845,7 +803,6 @@ struct Unk006983c0Entry {
     i32 key;
 };
 
-// FUNCTION: LEGOINDY 0x0066f900
 void Unk0066f990Table::InsertSorted(Unk00698450Entry *entry) {
     i32 i;
     i32 j;
@@ -863,7 +820,6 @@ void Unk0066f990Table::InsertSorted(Unk00698450Entry *entry) {
     count++;
 }
 
-// FUNCTION: LEGOINDY 0x0066f990
 Unk00698450Entry *Unk0066f990Table::Find(const char *name, i32 key) {
     for (i32 i = 0; i < count; i++) {
         Unk00698450Entry *e = entries[i];
@@ -874,7 +830,6 @@ Unk00698450Entry *Unk0066f990Table::Find(const char *name, i32 key) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066fa00
 Unk00698450Entry *Unk0066f990Table::FindFlagged(const char *name) {
     for (i32 i = 0; i < count; i++) {
         Unk00698450Entry *e = entries[i];

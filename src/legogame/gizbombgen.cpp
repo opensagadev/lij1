@@ -20,7 +20,6 @@ struct GIZMO {
 #define GIZBOMBGEN_FLAG_ACTIVE 1
 
 // from saga-pc legogame/gizbombgen.cpp
-// FUNCTION: LEGOINDY 0x00480730
 extern "C" i32 GizmoBombGen_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
     return gizmo->bomb_generator->flags & GIZBOMBGEN_FLAG_ACTIVE;
 }

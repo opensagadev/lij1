@@ -17,9 +17,7 @@ static void ImplodeError(char *msg, ...) {
     exit(1);
 }
 
-// GLOBAL: LEGOINDY 0x00ae0688
 extern unsigned char *implode_inbuffer;
-// GLOBAL: LEGOINDY 0x00ae068c
 extern unsigned char *implode_outbuffer;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -27,13 +25,9 @@ static unsigned char ImplodeGetByteFromMem(void) {
     return *implode_inbuffer++;
 }
 
-// GLOBAL: LEGOINDY 0x00ae5294
 extern unsigned int implode_bitbuf;
-// GLOBAL: LEGOINDY 0x00ae529c
 static unsigned int subbitbuf;
-// GLOBAL: LEGOINDY 0x00aed6a4
 static unsigned int bitcount;
-// GLOBAL: LEGOINDY 0x00af9ffc
 extern unsigned int implode_compsize;
 
 // from saga nu2api/nucore/implode.cpp
@@ -73,7 +67,6 @@ static unsigned int ImplodeGetBits(int count) {
     return value;
 }
 
-// GLOBAL: LEGOINDY 0x00b017a4
 extern unsigned int implode_origsize;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -85,7 +78,6 @@ static void ImplodeInitGetBits(void) {
     ImplodeFillBuf(0x20);
 }
 
-// GLOBAL: LEGOINDY 0x009707e4
 static int gExplodeInitialised = 1;
 static unsigned short offset_table[0x100];
 static unsigned char offset_len[0x13];
@@ -119,7 +111,6 @@ static unsigned int ImplodeDecodeOffset(void) {
     return offset;
 }
 
-// GLOBAL: LEGOINDY 0x00af40dc
 static unsigned int blocksize;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -250,7 +241,6 @@ static unsigned char *len;
     }
 static unsigned short literal_table[0x1000];
 static unsigned char literal_len[0x1fe];
-// GLOBAL: LEGOINDY 0x00ad8584
 static int bytes_to_copy;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -395,12 +385,9 @@ static void decode(unsigned int size, unsigned char *buf) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00b017c8
 static unsigned char buffer[0x2000];
-// GLOBAL: LEGOINDY 0x00b017a4
 extern unsigned int implode_origsize;
 
-// FUNCTION: LEGOINDY 0x006b4ab0
 int ExplodeBufferNoHeader(char *in_buf, char *out_buf, int compressed_size, int orig_size) {
     int total_read;
     unsigned int read_size;

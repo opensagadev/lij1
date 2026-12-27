@@ -16,7 +16,6 @@ class FadeSystem {
     f32 fade; // 0x04
 };
 
-// FUNCTION: LEGOINDY 0x00491970
 void FadeSystem::SetFade(f32 value) {
     fade = value;
 }

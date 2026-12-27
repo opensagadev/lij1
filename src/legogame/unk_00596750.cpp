@@ -155,7 +155,6 @@ struct TEXTENTRY {
 };
 
 // from saga legoapi/core/input/timer.cpp
-// FUNCTION: LEGOINDY 0x00596750
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;
@@ -186,7 +185,6 @@ f32 Unk_InlineUser_00596750(i32 angle) {
     return NuSinApprox(angle);
 }
 
-// FUNCTION: LEGOINDY 0x00596810
 void ResetTimer(TIMER *timer, f32 reset_time) {
     timer->last_time_elapsed = reset_time;
     timer->time_elapsed = reset_time;
@@ -194,11 +192,9 @@ void ResetTimer(TIMER *timer, f32 reset_time) {
     timer->update_count = 0;
 }
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 // from saga-pc legoapi/timing.cpp
-// FUNCTION: LEGOINDY 0x00596840
 void UpdateTimer(TIMER *timer) {
     timer->last_time_elapsed = timer->time_elapsed;
     timer->time_elapsed += FRAMETIME;
@@ -258,11 +254,9 @@ typedef struct main_frame_counters_s { // size 0x5
     i8 fourth_frame;                   // 0x4
 } MAINFRAMECOUNTERS;
 
-// GLOBAL: LEGOINDY 0x00a90c48
 extern MAINFRAMECOUNTERS MainFrameCounters;
 
 // from saga-pc legoapi/timing.cpp
-// FUNCTION: LEGOINDY 0x00596d60
 void ResetFrameCounters(void) {
     MainFrameCounters.warmup_frame = 0;
     MainFrameCounters.every_frame = -1;
@@ -271,11 +265,9 @@ void ResetFrameCounters(void) {
     MainFrameCounters.fourth_frame = -1;
 }
 
-// GLOBAL: LEGOINDY 0x00a90cd0
 extern i32 do_multiframe_update;
 
 // from saga-pc legoapi/timing.cpp
-// FUNCTION: LEGOINDY 0x00596d80
 void UpdateFrameCounters(void) {
     if (do_multiframe_update != 0) {
         if (MainFrameCounters.warmup_frame > 0) {

@@ -50,7 +50,6 @@ typedef struct antinode_data_s { // size 0x24
 } ANTINODE_DATA;
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-// FUNCTION: LEGOINDY 0x00636eb0
 static f32 GameantinodeFabs(f32 f) {
     f32 rv;
 
@@ -58,7 +57,6 @@ static f32 GameantinodeFabs(f32 f) {
     return rv;
 }
 
-// FUNCTION: LEGOINDY 0x00636f30
 void *GameAntnode_CreateSys(WORLDINFO *world, VARIPTR *buffer, VARIPTR *end, i32 count) {
     u32 node_bytes = (u32)count * sizeof(ANTINODE);
     u32 total_bytes = node_bytes + sizeof(ANTINODE_SYS);
@@ -85,7 +83,6 @@ void *GameAntnode_CreateSys(WORLDINFO *world, VARIPTR *buffer, VARIPTR *end, i32
     return system;
 }
 
-// FUNCTION: LEGOINDY 0x00636fc0
 void GameAntinode_UnregisterAntiNode(void *opaque_system, void *opaque_node) {
     ANTINODE_SYS *system = (ANTINODE_SYS *)opaque_system;
     ANTINODE *node = (ANTINODE *)opaque_node;
@@ -131,7 +128,6 @@ struct Unk65dc50Box {
     f32 z1;
 };
 
-// FUNCTION: LEGOINDY 0x00636ed0
 static f32 NuFdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
         return 0.0f;
@@ -145,7 +141,6 @@ struct AntWorld {
     NUVEC level_max; // 0x158
 };
 
-// FUNCTION: LEGOINDY 0x00637030
 void GameAntinode_FindGridPosition(void *opaque_world, NUVEC *position, f32 radius_x, f32 radius_z, u8 *min_x, u8 *min_z, u8 *max_x,
                                    u8 *max_z) {
     AntWorld *world = (AntWorld *)opaque_world;
@@ -186,7 +181,6 @@ void GameAntinode_FindGridPosition(void *opaque_world, NUVEC *position, f32 radi
     }
 }
 
-// FUNCTION: LEGOINDY 0x00637260
 void FUN_00637260(Unk65dc50Box *b) {
     f32 cell_x = (b->x1 - b->x0) * (1.0 / 64.0);
     f32 cell_z = (b->z1 - b->z0) * (1.0 / 64.0);
@@ -217,7 +211,6 @@ void FUN_00637260(Unk65dc50Box *b) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00637720
 void GameAntiNodeData_Init(void *opaque_data, nuhspecial_s *special) {
     GAME_ANTI_NODE_DATA *data = (GAME_ANTI_NODE_DATA *)opaque_data;
     NUVEC minimum;
@@ -258,7 +251,6 @@ void GameAntiNodeData_Init(void *opaque_data, nuhspecial_s *special) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00637870
 void GameAntiNodeData_Read(void *opaque_data) {
     GAME_ANTI_NODE_DATA *data = (GAME_ANTI_NODE_DATA *)opaque_data;
     if ((u8)EdFileReadChar() <= 0) {
@@ -275,7 +267,6 @@ void GameAntiNodeData_Read(void *opaque_data) {
     data->mode = (u8)EdFileReadChar();
 }
 
-// FUNCTION: LEGOINDY 0x006378d0
 void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position, f32 radius, f32 extent_x, f32 extent_z, u16 angle, i32 shape,
                                     f32 duration) {
     ANTINODE_SYS *system = (ANTINODE_SYS *)opaque_system;
@@ -319,7 +310,6 @@ void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position, f32 ra
     return node;
 }
 
-// FUNCTION: LEGOINDY 0x006379f0
 void *GameAntinode_RegisterAntiNodeUsingData(void *system, NUVEC *position, u16 angle, void *opaque_data, f32 duration, i32 disabled) {
     ANTINODE_DATA *data = (ANTINODE_DATA *)opaque_data;
     ANTINODE *node = NULL;
@@ -341,7 +331,6 @@ void *GameAntinode_RegisterAntiNodeUsingData(void *system, NUVEC *position, u16 
     return node;
 }
 
-// FUNCTION: LEGOINDY 0x00637ad0
 void *GameAntinode_UpdateAntiNodeUsingData(void *opaque_system, ANTINODE *node, NUVEC *position, u16 angle, void *opaque_data, f32 duration,
                                            i32 disabled) {
     ANTINODE_SYS *system = (ANTINODE_SYS *)opaque_system;

@@ -16,13 +16,9 @@ struct EdType {
 
 typedef void (*EdTypeSerialiseFn)(EdStream &stream, void *data, i32 size, i32 count);
 // theRegistry's type table.
-// GLOBAL: LEGOINDY 0x0097a788
 extern EdType *g_unk0097a788;
-// GLOBAL: LEGOINDY 0x0097a7a8
 extern i32 g_unk0097a7a8;
-// GLOBAL: LEGOINDY 0x02a1223c
 extern i32 g_unk02a1223c; // a type id accepted for g_unk02a12240 (saga: VuVec)
-// GLOBAL: LEGOINDY 0x02a12240
 extern i32 g_unk02a12240; // saga: EdType_NuVec
 
 i32 Unk_0076b1e0(char *a, ...); // empty in the release build
@@ -35,7 +31,6 @@ static inline EdType *GetType(i32 id) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00772e50
 void EdRef::CheckType(i32 requested_type) {
     if (requested_type == type_id || (type_id == g_unk02a12240 && requested_type == g_unk02a1223c)) {
         return;
@@ -45,7 +40,6 @@ void EdRef::CheckType(i32 requested_type) {
     Unk_0076b1e0(requested->name, own->name);
 }
 
-// FUNCTION: LEGOINDY 0x00772ec0
 i32 EdRef::GetTypeSize(i32 requested_type, i32 data_size) {
     CheckType(requested_type);
     i32 type_size = size;
@@ -58,7 +52,6 @@ i32 EdRef::GetTypeSize(i32 requested_type, i32 data_size) {
     return type_size;
 }
 
-// FUNCTION: LEGOINDY 0x00772f40
 void EdRef::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) {
     void *member = (u8 *)object + member_offset;
     i32 type_size = GetTypeSize(requested_type, data_size);
@@ -70,7 +63,6 @@ void EdRef::GetMemberData(void *object, i32 requested_type, void *data, i32 data
     }
 }
 
-// FUNCTION: LEGOINDY 0x00772f80
 void EdRef::SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *changed) {
     void *member = (u8 *)object + member_offset;
     i32 type_size = GetTypeSize(requested_type, data_size);
@@ -88,7 +80,6 @@ struct EdRefConverted : EdRef {
     void GetConvertedData(void *object, i32 requested_type, void *data, i32 data_size);
 };
 
-// FUNCTION: LEGOINDY 0x00772fc0
 void EdRefConverted::GetConvertedData(void *object, i32 requested_type, void *data, i32 data_size) {
     if (type_id == requested_type) {
         GetMemberData(object, requested_type, data, data_size);
@@ -189,25 +180,15 @@ void FUN_0076ec40();
 void FUN_0076ec60();
 
 void FUN_0076ec80();
-// GLOBAL: LEGOINDY 0x02a12218
 extern i32 g_unk02a12218;
-// GLOBAL: LEGOINDY 0x02a1221c
 extern i32 g_unk02a1221c;
-// GLOBAL: LEGOINDY 0x02a12220
 extern i32 g_unk02a12220;
-// GLOBAL: LEGOINDY 0x02a12224
 extern i32 g_unk02a12224;
-// GLOBAL: LEGOINDY 0x02a12228
 extern i32 g_unk02a12228;
-// GLOBAL: LEGOINDY 0x02a1222c
 extern i32 g_unk02a1222c;
-// GLOBAL: LEGOINDY 0x02a12230
 extern i32 g_unk02a12230;
-// GLOBAL: LEGOINDY 0x02a12234
 extern i32 g_unk02a12234;
-// GLOBAL: LEGOINDY 0x02a12238
 extern i32 g_unk02a12238;
-// GLOBAL: LEGOINDY 0x02a12244
 extern i32 g_unk02a12244;
 
 struct Unk_007730b0_s {
@@ -217,14 +198,12 @@ struct Unk_007730b0_s {
     Unk_007730b0_s();
 };
 
-// FUNCTION: LEGOINDY 0x007730b0
 Unk_007730b0_s::Unk_007730b0_s() {
     field_00 = 0;
     field_04 = 0;
     field_08 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x007730c0
 void EdRegistry::RegisterBaseTypes() {
     g_unk02a12218 = RegisterType("Char", 1, SerialiseChar, 0);
     g_unk02a1221c = RegisterType("Short", 2, SerialiseShort, FUN_0076eb70);
@@ -246,10 +225,8 @@ void EdRegistry::RegisterBaseTypes() {
 
 #include <stddef.h>
 #include <string.h>
-// GLOBAL: LEGOINDY 0x0097a770
 extern EdRegistry theRegistry;
 // theLevelEditor's "destroying objects" flag.
-// GLOBAL: LEGOINDY 0x02a1230d
 extern u8 g_unk02a1230d;
 
 struct EdClassInterface {
@@ -393,7 +370,6 @@ static inline i32 EdStreamIncludesMember(EdStream &stream, EdRef *member) {
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x00773360
 void *EdRegistry::CreateObject(EdClassInterface *object_interface, void *source, i32 index, i32 guid, i32 flags) {
     if (guid == 0 && create_object_guid != NULL && object_interface->object_class != NULL &&
         (object_interface->object_class->flags & 0x100000)) {
@@ -412,7 +388,6 @@ void *EdRegistry::CreateObject(EdClassInterface *object_interface, void *source,
     return object;
 }
 
-// FUNCTION: LEGOINDY 0x00773400
 void EdRegistry::DestroyObject(EdClassInterface *object_interface, void *object, i32 index, i32 flags) {
     g_unk02a1230d = 1;
     if (object != NULL) {
@@ -429,7 +404,6 @@ struct Unk00773450_s {
     i32 i4;
 };
 
-// FUNCTION: LEGOINDY 0x00773450
 Unk00773450_s *__fastcall FUN_00773450(Unk00773450_s *p) {
     if (p != NULL) {
         p->i0 = 0;
@@ -438,7 +412,6 @@ Unk00773450_s *__fastcall FUN_00773450(Unk00773450_s *p) {
     return p;
 }
 
-// FUNCTION: LEGOINDY 0x00773470
 void EdDefunctList::ReviveAll(i32 flags) {
     for (EdDefunctListEntry *entry = first; entry != NULL; entry = first) {
         entry->object_class->object_interface->ReviveObject(entry->object);
@@ -451,7 +424,6 @@ void EdDefunctList::ReviveAll(i32 flags) {
 }
 
 // from saga-pc editor/edlevelall.cpp
-// FUNCTION: LEGOINDY 0x00773540
 void EdType::Serialise(EdStream &stream) {
     if (stream.BeginBlock("Type")) {
         stream.SerialiseString(&name);
@@ -460,7 +432,6 @@ void EdType::Serialise(EdStream &stream) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00773590
 void EdClass::SerialiseObject(EdStream &stream, void *object) {
     if (stream.BeginBlock("Object") == NULL) {
         return;
@@ -494,7 +465,6 @@ void EdClass::SerialiseObject(EdStream &stream, void *object) {
 }
 
 // from saga-pc editor/edlevelall.cpp
-// FUNCTION: LEGOINDY 0x00773720
 i32 EdClass::SerialiseObjectHeader(EdStream &stream, void *object) {
     u8 present = 0;
     if (stream.mode == 2 && object != NULL) {
@@ -504,7 +474,6 @@ i32 EdClass::SerialiseObjectHeader(EdStream &stream, void *object) {
     return present;
 }
 
-// FUNCTION: LEGOINDY 0x00773760
 void EdClass::CopyObject(void *destination, void *source) {
     for (EdRef *member = members.first; member != NULL; member = member->next) {
         if (member->attributes & 0x1800000) {
@@ -523,7 +492,6 @@ void EdClass::CopyObject(void *destination, void *source) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00773840
 void EdClass::AddType(EdRef *member) {
     members.Append(member);
     flags |= member->attributes & 0x17a;
@@ -532,7 +500,6 @@ void EdClass::AddType(EdRef *member) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x007738d0
 i32 EdClass::GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count, i32 capacity) {
     i32 result = 0;
     if (count < capacity) {
@@ -552,7 +519,6 @@ i32 EdClass::GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count,
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x00773980
 EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
     for (EdRef *member = members.first; member != NULL; member = member->next) {
         if (member->attributes & EDREF_ATTR_CLASS) {
@@ -571,7 +537,6 @@ EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00773a00
 EdRef *EdClass::FindTypeRef(i32 attributes, i32 recursive) {
     for (EdRef *member = members.first; member != NULL; member = member->next) {
         if (member->attributes & EDREF_ATTR_CLASS) {
@@ -605,7 +570,6 @@ struct Unk_00773a70_s {
     Unk_00773a70_Entry *Unk_00773a70(const char *name);
 };
 
-// FUNCTION: LEGOINDY 0x00773a70
 Unk_00773a70_Entry *Unk_00773a70_s::Unk_00773a70(const char *name) {
     Unk_00773a70_Entry *entry;
     for (entry = first; entry != NULL; entry = entry->next) {
@@ -616,7 +580,6 @@ Unk_00773a70_Entry *Unk_00773a70_s::Unk_00773a70(const char *name) {
     return entry;
 }
 
-// FUNCTION: LEGOINDY 0x00773ab0
 i32 EdClass::FindMember(EdMember *result, void *object, i32 attributes, i32 recursive) {
     for (EdRef *member = members.first; member != NULL; member = member->next) {
         if (member->attributes & EDREF_ATTR_CLASS) {
@@ -648,7 +611,6 @@ class EditorSettings { // size 0xc
 };
 
 // from saga-pc editor/edlevelall.cpp
-// FUNCTION: LEGOINDY 0x00773b40
 void EditorSettings::Serialise(EdStream &stream) {
     stream.SerialiseBuffer(&cursor_radius, sizeof(cursor_radius), 1);
     stream.SerialiseBuffer(&snap_terrain, sizeof(snap_terrain), 1);
@@ -675,7 +637,6 @@ class SpecialObject : public Placeable { // size 0x24
     virtual void Render(const struct VuMtx *matrix) const;
 };
 
-// FUNCTION: LEGOINDY 0x00773b70
 SpecialObject::SpecialObject() {
     NuSpecialClear(&special);
 }
@@ -704,12 +665,10 @@ struct Unk_00773bb0_s {
     i32 *Get();
 };
 
-// FUNCTION: LEGOINDY 0x00773bb0
 i32 *Unk_00773bb0_s::Get() {
     return &value;
 }
 
-// FUNCTION: LEGOINDY 0x00773bd0
 EdRefSpecialObject::EdRefSpecialObject(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes,
                                        EdControl *member_control)
     : EdRefConstruct(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {

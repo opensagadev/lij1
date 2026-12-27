@@ -15,7 +15,6 @@ extern "C" {}
 extern "C" {}
 
 // Character subsystem callback.
-// FUNCTION: LEGOINDY 0x00600620
 i32 RedirectAnim(char *directory, void *list, CHARACTERANIM_CONFIG *animation, char *output_path) {
     const ANIM_REDIRECT *redirect;
     const char *name;
@@ -33,10 +32,8 @@ i32 RedirectAnim(char *directory, void *list, CHARACTERANIM_CONFIG *animation, c
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x00ace980
 static KILLPARTS_CHARSCENE *KillPartsCharSceneArea = 0;
 
-// FUNCTION: LEGOINDY 0x00600690
 extern "C" void CharScenes_Init(VARIPTR *buffer, VARIPTR *end) {
     u32 size = CHARCOUNT * sizeof(*KillPartsCharSceneArea);
     KILLPARTS_CHARSCENE *scenes = (KILLPARTS_CHARSCENE *)((buffer->addr + 3) & ~3u);
@@ -83,7 +80,6 @@ typedef struct CHARSCENE_s {
 i32 NuSpecialFind(NUGSCN_6006c0 *scene, NUHSPECIAL *out, char *name, i32 flags);
 
 // from lb1 gameapi/characters_unk.cpp
-// FUNCTION: LEGOINDY 0x006006c0
 static void CharScene_Load(i32 id, CHARSCENE *scene, VARIPTR *buf, VARIPTR buf_end) {
     char path[128];
     NUGSCN_6006c0 *gscn;
@@ -100,7 +96,6 @@ void Unk_InlineUser_006006c0(i32 id, CHARSCENE *scene, VARIPTR *buf, VARIPTR buf
     CharScene_Load(id, scene, buf, buf_end);
 }
 
-// FUNCTION: LEGOINDY 0x00600930
 void CharScene_Draw(WORLDINFO *world, i32 character_id, NUMTX *matrix, NUMTX *reflection_matrix) {
     nuhspecial_s *special = CharScene_FindHSpecial(world, character_id);
     if (special != NULL) {
@@ -115,7 +110,6 @@ void CharScene_Draw(WORLDINFO *world, i32 character_id, NUMTX *matrix, NUMTX *re
 
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x006009d0
 extern "C" void CharScenes_AreaDump() {
     if (KillPartsCharSceneArea == NULL) {
         return;
@@ -128,14 +122,11 @@ extern "C" void CharScenes_AreaDump() {
     }
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00ace96c
+extern "C" {
     static NUGSCN **IconScene = 0;
-    // GLOBAL: LEGOINDY 0x00ace97c
     i32 CHARCOUNT = 0;
-    // GLOBAL: LEGOINDY 0x00937008
     static char AreaIconPathPrivate[0x40] = "stuff\\icons\\";
 
-    // FUNCTION: LEGOINDY 0x00600a20
     void IconScenes_Init(char *path, VARIPTR *buffer, VARIPTR *end) {
         u32 table_size = (u32)CHARCOUNT * sizeof(*IconScene);
         u32 addr = (buffer->addr + 3) & ~3u;
@@ -147,7 +138,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ace96c
         }
     }
 
-    // FUNCTION: LEGOINDY 0x00600a80
     NUGSCN *IconScene_FindById(i32 id) {
         if (id < 0 || id >= CHARCOUNT) {
             return NULL;
@@ -155,12 +145,9 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ace96c
         return IconScene[id];
     }
 
-    // GLOBAL: LEGOINDY 0x00ace9a0
     static char **CharVariant = 0;
-    // GLOBAL: LEGOINDY 0x00ace9a4
     static i32 CHARVARIANTCOUNT = 0;
 
-    // FUNCTION: LEGOINDY 0x00601240
     void CharVariants_Init(char **variants, i32 count) {
         if (variants != NULL && count > 0) {
             CharVariant = variants;
@@ -168,7 +155,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ace96c
         }
     }
 
-    // FUNCTION: LEGOINDY 0x00601260
     i32 CharVariant_Find(char *name) {
         i32 index;
         if (CharVariant != NULL) {
@@ -183,7 +169,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ace96c
 }
 
 // from lb1 gameapi/characters_unk.cpp
-// FUNCTION: LEGOINDY 0x006012b0
 static i32 IdInList(i32 id, i16 *list, i32 count) {
     for (i32 i = 0; i < count; i++) {
         if (list[i] == id) {

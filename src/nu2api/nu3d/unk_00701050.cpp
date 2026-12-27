@@ -245,9 +245,7 @@ struct Unk_006fdba0_Mtl {
     f32 opacity; // 0x70
 };
 
-// GLOBAL: LEGOINDY 0x029f8b40
 extern NuDynamicLight g_dynamicLights[20];
-// GLOBAL: LEGOINDY 0x029e0a50
 extern unsigned char g_dynamicLightUsed[20];
 
 // The word at NUMTL_PS +0x1f0.
@@ -435,7 +433,6 @@ struct Unk_006fe910_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x00701050
 void NuDynamicLight::destroy(NuDynamicLight *light) {
     for (int i = 0; i < 20; i++) {
         if (&g_dynamicLights[i] == light) {
@@ -477,11 +474,9 @@ struct Unk701090 {
     void Init(u32 *mem, u32 end);
 };
 
-// FUNCTION: LEGOINDY 0x00701080
 void Unk_00701080(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00701090
 void Unk701090::Init(u32 *mem, u32 end) {
     f2cc = 0;
     u8 *hdr = (u8 *)((*mem + 0xf) & 0xfffffff0);

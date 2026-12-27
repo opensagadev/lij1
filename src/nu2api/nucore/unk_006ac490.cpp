@@ -24,7 +24,6 @@ struct NuPad {
     unsigned char pad3[0x84 - 0x20];
 };
 
-// GLOBAL: LEGOINDY 0x00af97b8
 NuPad g_nuPads[16];
 
 // Player -> pad mapping (saga g_nupadMapping): 3 entries of 12 bytes.
@@ -34,7 +33,6 @@ struct NuPadUnkaedab0 {
     int valid; // is_active
 };
 
-// GLOBAL: LEGOINDY 0x00aedaac
 NuPadUnkaedab0 g_nuPadUnkaedab0[3];
 
 // Analogue response curve: (x, y) pairs, descending x.
@@ -43,18 +41,14 @@ struct NuPadCurvePoint {
     float y;
 };
 
-// GLOBAL: LEGOINDY 0x00970790
 NuPadCurvePoint g_nuPadCurve[1];
-// GLOBAL: LEGOINDY 0x009707bc
 int g_nuPadUnk9707bc = 2;
-// GLOBAL: LEGOINDY 0x00ae0598
 NUAPI nuapi;
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 void NuPadOpenPS(NUPAD *pad);
 
-// FUNCTION: LEGOINDY 0x006ac5e0
 NUPAD *NuPadOpen(int port, int slot) {
     NUPAD *pad;
 
@@ -75,7 +69,6 @@ NUPAD *NuPadOpen(int port, int slot) {
     return pad;
 }
 
-// FUNCTION: LEGOINDY 0x006ac670
 float NuPadApplyCurve(float x) {
     if (!(x < 1.0f)) {
         x = 1.0f;
@@ -87,17 +80,14 @@ float NuPadApplyCurve(float x) {
     return g_nuPadCurve[i].y;
 }
 
-// FUNCTION: LEGOINDY 0x006ac730
 void NuPadSetConnected(int pad, char connected) {
     g_nuPads[pad].connected = connected;
 }
 
-// FUNCTION: LEGOINDY 0x006acb80
 void NuPadUnk006acb80(int value) {
     g_nuPadUnk9707bc = value;
 }
 
-// FUNCTION: LEGOINDY 0x006accd0
 int NuPadGetPort(int i) {
     if (g_nuPadUnkaedab0[i].valid) {
         return g_nuPadUnkaedab0[i].value;
@@ -105,7 +95,6 @@ int NuPadGetPort(int i) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006accf0
 int NuPadGetPlayer(int pad) {
     int result = -1;
     if (g_nuPads[pad].connected) {
@@ -114,21 +103,17 @@ int NuPadGetPlayer(int pad) {
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x006ad3e0
 int NuVideoGetAspect(void) {
     return nuapi.video_aspect;
 }
 
-// FUNCTION: LEGOINDY 0x006ad4b0
 int NuVideoGetSwapMode(void) {
     return nuapi.video_swap_mode;
 }
 
-// FUNCTION: LEGOINDY 0x006ad4c0
 void NuVideoRollingFrameRateReset(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006ad4d0
 void NuVideoSetBrightness(float value) {
     nuapi.video_brightness = value;
     NuVideoSetBrightnessPS();
@@ -177,14 +162,10 @@ typedef struct nustringbank_s {
 // --- probably nupad proper ---------------------------------------------------
 
 void Unk00519860(int);
-// GLOBAL: LEGOINDY 0x009707b8
 int g_nuPadUnk9707b8 = -1;
-// GLOBAL: LEGOINDY 0x00b0383c
 int g_nuPadUnkb0383c;
-// GLOBAL: LEGOINDY 0x00b03840
 int g_nuPadUnkb03840;
 
-// FUNCTION: LEGOINDY 0x006ac6c0
 void NuPadSetStatus(int slot, int state) {
     int pad = g_nuPadUnkaedab0[slot].value;
     if (pad >= 0) {
@@ -203,7 +184,6 @@ void NuPadSetStatus(int slot, int state) {
     g_nuPadUnkaedab0[slot].valid = state;
 }
 
-// FUNCTION: LEGOINDY 0x006acfe0
 void NuPadSetMotors(int *slot) {
     if (g_nuPadUnkb0383c) {
         int pad = *slot;
@@ -218,7 +198,6 @@ void NuPadSetMotors(int *slot) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ad030
 void NuPadResetState(int keep) {
     g_nuPadUnkb03840 = 0;
     g_nuPadUnk9707b8 = -1;
@@ -240,7 +219,6 @@ void NuPadResetState(int keep) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ad0a0
 void NuPadRecordEndFrame(void) {
     if (nuapi.pad_record.is_recording) {
         nuapi.pad_record.is_recording = 0;
@@ -429,13 +407,11 @@ extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
 void NuPadClosePS(NUPAD *pad);
 
-// FUNCTION: LEGOINDY 0x006ac650
 void NuPadClose(NUPAD *pad) {
     NuPadClosePS(pad);
     NuMemFreeFn(pad, ORIGINAL_FILE, 0xcc);
 }
 
-// FUNCTION: LEGOINDY 0x006ac750
 int NuPadGetFirstActivePad(void) {
     return g_nuPadUnk9707b8;
 }
@@ -494,12 +470,9 @@ typedef struct _nugenericpad_s {
 #define ANALOG_CENTER 0x80
 #define NUPAD_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define NUPAD_MAX(a, b) ((a) > (b) ? (a) : (b))
-// GLOBAL: LEGOINDY 0x00b03811
 extern char UseCorrectDeadZoning;
-// GLOBAL: LEGOINDY 0x0097078c
 float ramp_rate = 0.1f;
 
-// FUNCTION: LEGOINDY 0x006ac490
 static void DeadZoneValueXYProper(int *x_value, int *y_value, int deadzone) {
     int inverse;
     int cur_value;
@@ -527,7 +500,6 @@ static void DeadZoneValueXYProper(int *x_value, int *y_value, int deadzone) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ac500
 static void DeadZoneValueXY(int *x_value, int *y_value, int deadzone) {
     float x_normal;
     float y_normal;
@@ -565,7 +537,6 @@ static void DeadZoneValueXY(int *x_value, int *y_value, int deadzone) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006ac760
 void NuPadProcessReadData(NUGENERICPAD *pad) {
     float ramp_rate_normal;
 
@@ -667,7 +638,6 @@ void NuPadProcessReadData(NUGENERICPAD *pad) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006acdd0
 int NuPadRead(NUPAD *pad) {
     int port;
 
@@ -726,12 +696,10 @@ int NuPadRead(NUPAD *pad) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006acb70
 int NuPadGetMaxGamePads(void) {
     return g_nuPadUnk9707bc;
 }
 
-// FUNCTION: LEGOINDY 0x006acb90
 void NuPadMapPortToPS2Port(int pad, int port) {
     if (g_nuPadUnkaedab0[pad].value >= 0) {
         g_nuPads[g_nuPadUnkaedab0[pad].value].i4 = -1;
@@ -744,10 +712,8 @@ void NuPadMapPortToPS2Port(int pad, int port) {
 void Unk0051a2f0(void);
 
 void PcInput_EnableKeyboards(const i16 *data, i32 size);
-// GLOBAL: LEGOINDY 0x009707c0
 short PlayerLastPort[4] = {-1, -1, -1, -1};
 
-// FUNCTION: LEGOINDY 0x006acbe0
 void NuPadMapPlayerToPort(int player, int port) {
     if (port >= 0) {
         Unk0051a2f0();
@@ -761,7 +727,6 @@ void NuPadMapPlayerToPort(int player, int port) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006acd10
 int NuPadPortUsedByPlayer(int port) {
     int i;
     for (i = 0; i < 3; i++) {
@@ -773,10 +738,8 @@ int NuPadPortUsedByPlayer(int port) {
 }
 
 void NuPadInitPS(NuPad *pad);
-// GLOBAL: LEGOINDY 0x00b03840
 extern int g_nuPadUnkb03840;
 
-// FUNCTION: LEGOINDY 0x006acd40
 void NuPadInit(void) {
     int i;
 
@@ -793,17 +756,14 @@ void NuPadInit(void) {
     g_nuPadUnkb03840 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006acdc0
 void NuPadSetDirectMappingState(int state) {
     g_nuPadUnkb0383c = state;
 }
 
-// FUNCTION: LEGOINDY 0x006ad090
 void NuPadRecordStart(void) {
     nuapi.pad_record.is_recording = 1;
 }
 
-// FUNCTION: LEGOINDY 0x006ad110
 void NuPadRecordPlay(NUGENERICPAD *pad) {
     VARIPTR *record_ptr;
 
@@ -855,31 +815,25 @@ void NuPadProcessReadData(NUGENERICPAD *pad);
 
 #define SCANNED ((NUGENERICPAD *)g_nuPads)
 
-// FUNCTION: LEGOINDY 0x006ad310
 void NuPadRecordSetPlayEndButtons(int buttons) {
     nuapi.pad_record.end_play_buttons = buttons;
 }
 
-// FUNCTION: LEGOINDY 0x006ad320
 void NuPadRecordSetRecordEndButtons(int buttons) {
     nuapi.pad_record.end_record_buttons = buttons;
 }
 
-// FUNCTION: LEGOINDY 0x006ad330
 void SavePadRecord(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006ad340
 void SetPadRecPtr(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006ad350
 void Unk_006ad350(void) {
 }
 
 // --- nuptrblock.cpp ---------------------------------------------------------
 
-// FUNCTION: LEGOINDY 0x006ad360
 void *NuPtrBlockFix(void *block) {
     unsigned int buf;
     unsigned int ptr;
@@ -903,7 +857,6 @@ void *NuPtrBlockFix(void *block) {
     return start;
 }
 
-// FUNCTION: LEGOINDY 0x006ad3a0
 void NuPtrBlockRelocate(void *block, unsigned int base) {
     unsigned int buf;
     unsigned int ptr;
@@ -929,7 +882,6 @@ float NuVideoGetRetraceRatePS(void);
 
 void NuVideoSetSwapModePS(int mode);
 
-// FUNCTION: LEGOINDY 0x006ad430
 int NuVideoSetSwapMode(int video_swap_mode) {
     int swap_mode = nuapi.video_swap_mode;
     nuapi.video_swap_mode = video_swap_mode;
@@ -961,23 +913,19 @@ int NuVideoSetSwapMode(int video_swap_mode) {
     return swap_mode;
 }
 
-// FUNCTION: LEGOINDY 0x006ad3f0
 int NuVideoGetMode(void) {
     return nuapi.video_mode;
 }
 
-// FUNCTION: LEGOINDY 0x006ad400
 void NuVideoSetMode(int mode) {
     nuapi.video_mode = mode;
 }
 
-// FUNCTION: LEGOINDY 0x006ad410
 void NuVideoSetResolution(int width, int height) {
     nuapi.screen_width = width;
     nuapi.screen_height = height;
 }
 
-// FUNCTION: LEGOINDY 0x006ad4e0
 int NuVideoGetNativeFPS(void) {
     return (int)nuapi.fps;
 }

@@ -15,19 +15,16 @@ struct RIPPLEEFFECT_s {
 };
 
 i32 NuFParGetWord(NUFPAR *parser);
-// GLOBAL: LEGOINDY 0x00ad27c0
 extern RIPPLEEFFECT_s *RE_rippleeffect;
 
 i32 NuFParGetInt(NUFPAR *parser);
 
-// FUNCTION: LEGOINDY 0x0062b900
 void RE_texture_name(NUFPAR *parser) {
     if (NuFParGetWord(parser) && NuStrLen(parser->word_buf) < 16) {
         NuStrCpy(RE_rippleeffect->texture_name, parser->word_buf);
     }
 }
 
-// FUNCTION: LEGOINDY 0x0062b950
 void RE_start_colour(NUFPAR *parser) {
     RE_rippleeffect->start_color[0] = NuFParGetInt(parser);
     RE_rippleeffect->start_color[1] = NuFParGetInt(parser);
@@ -35,7 +32,6 @@ void RE_start_colour(NUFPAR *parser) {
     RE_rippleeffect->start_color[3] = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0062b9a0
 void RE_end_colour(NUFPAR *parser) {
     RE_rippleeffect->end_color[0] = NuFParGetInt(parser);
     RE_rippleeffect->end_color[1] = NuFParGetInt(parser);
@@ -105,17 +101,14 @@ struct NURND_VERTEX3D {
 
 f32 NuFParGetFloat(NUFPAR *parser);
 
-// FUNCTION: LEGOINDY 0x0062b9f0
 void RE_life(NUFPAR *parser) {
     RE_rippleeffect->lifetime = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0062ba10
 void RE_start_radius(NUFPAR *parser) {
     RE_rippleeffect->initial_size = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0062ba30
 void RE_end_radius(NUFPAR *parser) {
     RE_rippleeffect->end_size = NuFParGetFloat(parser);
 }

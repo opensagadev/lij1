@@ -66,7 +66,6 @@ struct NuFileDevice_s {
 };
 
 NuFileDevice_s *NuFileGetDeviceFromPath(char const *name);
-// GLOBAL: LEGOINDY 0x00970768
 extern NuFileDevice_s *g_unk00970768; // default file device
 
 void NuMtlUpdate(numtl_s *mtl);
@@ -112,17 +111,11 @@ void FUN_0058b830(void *textures); // Lock_Bink_textures
 
 void FUN_0058b940(void *device, void *textures,
                   FMVBINK_s *bink); // Unlock_Bink_textures
-// GLOBAL: LEGOINDY 0x00921b00
-extern i32 g_unk00921b00; // app active
-// GLOBAL: LEGOINDY 0x029ddcc8
+extern i32 g_unk00921b00;           // app active
 extern void *g_nutex_029ddcc8;
-// GLOBAL: LEGOINDY 0x029ddccc
 extern void *g_nutex_029ddccc;
-// GLOBAL: LEGOINDY 0x009cb780
 extern CNuConsole g_nuConsole;
-// GLOBAL: LEGOINDY 0x009cc4c4
-extern i32 g_unk009cc4c4; // pixel shader model
-// GLOBAL: LEGOINDY 0x009cbcd8
+extern i32 g_unk009cc4c4;   // pixel shader model
 extern void *g_unk009cbcd8; // the D3D device
 
 // Bink's BINKTEXTURESET (0xd8 bytes).
@@ -170,7 +163,6 @@ struct NuTex {
 // 4; NuFmvRefCountedObject is the only candidate. Non-polymorphic, so MSVC
 // runs its constructor before the vfptr store.
 struct NuFmvRefCountedObject {
-    // FUNCTION: LEGOINDY 0x0058a010
     NuFmvRefCountedObject() {
         open = 0;
     }
@@ -235,15 +227,10 @@ class NuFmvStreamPCBink : public NuFmvStream {
     u8 pad31d[0x320 - 0x31d];
 };
 
-// GLOBAL: LEGOINDY 0x00a8ea98
-extern u8 g_unk00a8ea98; // video resources released
-// GLOBAL: LEGOINDY 0x00a8ea99
-extern u8 g_unk00a8ea99; // video resources restored
-// GLOBAL: LEGOINDY 0x00a8ea9a
-static u8 g_unk00a8ea9a; // paused while inactive
-// GLOBAL: LEGOINDY 0x00a8eaa0
+extern u8 g_unk00a8ea98;                   // video resources released
+extern u8 g_unk00a8ea99;                   // video resources restored
+static u8 g_unk00a8ea9a;                   // paused while inactive
 extern NuFmvStreamPCBink g_unk00a8eaa0[2]; // the PC FMV streams
-// GLOBAL: LEGOINDY 0x009327e0
 i32 NuFmvStreamPCBink::ms_OpenCriticalSection = -1;
 
 struct FmvSlot18 {
@@ -252,7 +239,6 @@ struct FmvSlot18 {
     u8 pad[0x18 - 5];
 };
 
-// GLOBAL: LEGOINDY 0x00a8f0e0
 extern FmvSlot18 g_unk00a8f0e0[2];
 
 struct Unk_0058a030_s {
@@ -262,7 +248,6 @@ struct Unk_0058a030_s {
     u8 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0058a020
 bool Unk_0058a030_s::Acquire() {
     if (value == 1) {
         return false;
@@ -271,16 +256,13 @@ bool Unk_0058a030_s::Acquire() {
     return true;
 }
 
-// FUNCTION: LEGOINDY 0x0058a030
 u8 Unk_0058a030_s::Get() {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x0058a040
 NuFmvBuffer::NuFmvBuffer() {
 }
 
-// FUNCTION: LEGOINDY 0x0058a050
 bool NuFmvAllocSlots(i32 unused, NuFmvStreamPCBink **stream, FmvSlot18 **slot) {
     if (stream) {
         *stream = 0;
@@ -313,21 +295,17 @@ bool NuFmvAllocSlots(i32 unused, NuFmvStreamPCBink **stream, FmvSlot18 **slot) {
     return true;
 }
 
-// FUNCTION: LEGOINDY 0x0058a0d0
 NuFmvStream::NuFmvStream() {
 }
 
-// FUNCTION: LEGOINDY 0x0058a0e0
 void NuFmvStreamPCBink::Start() {
     b32 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x0058a0f0
 void NuFmvStreamPCBink::Stop() {
     b31 = 1;
 }
 
-// FUNCTION: LEGOINDY 0x0058a100
 void NuFmvStreamPCBink::SetVolume(f32 volume) {
     if (bink != 0) {
         i32 v = (i32)(volume * 0.75f * 32768.0f);
@@ -337,7 +315,6 @@ void NuFmvStreamPCBink::SetVolume(f32 volume) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058a150
 bool NuFmvStreamPCBink::TrackExists(u32 track) {
     FMVBINK_s *b = bink;
     u32 n = b->num_tracks;
@@ -349,7 +326,6 @@ bool NuFmvStreamPCBink::TrackExists(u32 track) {
     return false;
 }
 
-// FUNCTION: LEGOINDY 0x0058a190
 void NuFmvStreamPCBink::ReleaseTextures(bool all) {
     NudxFw_D3DBeginCriticalSection();
     if (g_unk009cc4c4 >= 4) {
@@ -360,7 +336,6 @@ void NuFmvStreamPCBink::ReleaseTextures(bool all) {
     NudxFw_D3DEndCriticalSection();
 }
 
-// FUNCTION: LEGOINDY 0x0058a1e0
 void NuFmvStreamPCBink::MapBinkTexturesToTIDs() {
     tex[0].b2c = 0;
     tex[0].u18 = 0;
@@ -401,7 +376,6 @@ void NuFmvStreamPCBink::MapBinkTexturesToTIDs() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058a320
 void NuFmvStreamPCBink::ReleaseVideoResources() {
     if (bink != 0) {
         ReleaseTextures(true);
@@ -409,7 +383,6 @@ void NuFmvStreamPCBink::ReleaseVideoResources() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058a340
 void NuFmvStreamPCBink::BlitSM1Texture() {
     if (bink != 0) {
         u32 n = BinkGetRects(bink, 0);
@@ -448,7 +421,6 @@ void NuFmvStreamPCBink::BlitSM1Texture() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058a4c0
 void PCFMVReleaseVideoResources() {
     for (i32 i = 0; i != 2; i++) {
         if (g_unk00a8eaa0[i].open && g_unk00a8eaa0[i].bink != 0) {
@@ -457,7 +429,6 @@ void PCFMVReleaseVideoResources() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058a520
 NuFmvStreamPCBink::NuFmvStreamPCBink() {
     bink = 0;
     b30 = 0;
@@ -473,7 +444,6 @@ NuFmvStreamPCBink::NuFmvStreamPCBink() {
     memset(&sm1, 0, sizeof(NuTex));
 }
 
-// FUNCTION: LEGOINDY 0x0058a5b0
 void NuFmvStreamPCBink::Close() {
     if (bink != 0) {
         ReleaseTextures(false);
@@ -483,7 +453,6 @@ void NuFmvStreamPCBink::Close() {
     mtl = NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0058a5e0
 i32 NuFmvStreamPCBink::GetNextFrame() {
     if (b31) {
         return 3;
@@ -546,7 +515,6 @@ i32 NuFmvStreamPCBink::GetNextFrame() {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0058a7c0
 bool NuFmvStreamPCBink::CreateTextures(bool all) {
     NudxFw_D3DBeginCriticalSection();
     if (g_unk009cc4c4 >= 4) {
@@ -570,7 +538,6 @@ bool NuFmvStreamPCBink::CreateTextures(bool all) {
     return true;
 }
 
-// FUNCTION: LEGOINDY 0x0058a8d0
 void NuFmvStreamPCBink::RestoreVideoResources() {
     if (bink != 0) {
         CreateTextures(true);
@@ -578,7 +545,6 @@ void NuFmvStreamPCBink::RestoreVideoResources() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058a8f0
 void PCFMVRestoreVideoResources() {
     for (i32 i = 0; i != 2; i++) {
         if (g_unk00a8eaa0[i].open && g_unk00a8eaa0[i].bink != 0) {
@@ -587,7 +553,6 @@ void PCFMVRestoreVideoResources() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058a930
 bool NuFmvStreamPCBink::Open(char const *name, i32 language, NuFmvBuffer *buffer, numtl_s *mtl, u32 flags) {
     static const i32 maxAudioTracks = 1;
     char path[260];

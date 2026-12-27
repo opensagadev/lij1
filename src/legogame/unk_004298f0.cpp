@@ -4,20 +4,15 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
 #include "lb1/nu2api/nu3d/nucamera.h"
-// GLOBAL: LEGOINDY 0x029f3980
 extern "C" NUCAMERA CameraMtx;
-// GLOBAL: LEGOINDY 0x00acc6cc
 extern i32 VehicleArea;
-// GLOBAL: LEGOINDY 0x009086e8
 extern f32 DrawGameObjectsVehicleFarClip;
-// GLOBAL: LEGOINDY 0x009086e4
 extern f32 DrawGameObjectsFarClip;
 
 extern "C" void NuCameraSet(void *cam);
 
 extern "C" void DrawGameObjectsDraw(i32 a);
 
-// FUNCTION: LEGOINDY 0x00428b70
 void DrawGameObjects() {
     const f32 saved_far_clip = CameraMtx.far_clip_override;
     CameraMtx.far_clip_override = VehicleArea != 0 ? DrawGameObjectsVehicleFarClip : DrawGameObjectsFarClip;
@@ -261,7 +256,6 @@ struct Unklb1x_42d_220Story {
 extern "C" void *memset(void *dst, int c, unsigned int n);
 extern i32 netclient;
 struct Unk429e20;
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern Unk429e20 *Player[8];
 #define PLAYER(i) (((Unklb1x_42d_220Obj **)Player)[i])
 extern Unklb1x_42d_220Progress PlayerProgress[];
@@ -342,7 +336,6 @@ struct CharSys_428e90 {
 };
 
 // from saga-pc legogame/creature.cpp
-// FUNCTION: LEGOINDY 0x00428e90
 GameObject_s *AddCreature(i32 id, void *parameter) {
     GameObject_s *object;
     if ((u32)id > 0x153 || ((CharSys_428e90 *)apicharsys)->model_ids[id] == -1) {
@@ -356,13 +349,10 @@ GameObject_s *AddCreature(i32 id, void *parameter) {
     return object;
 }
 
-// FUNCTION: LEGOINDY 0x004298f0
 static f32 NuSinApprox(i32 angle);
 
-// FUNCTION: LEGOINDY 0x004299b0
 static f32 NuCosApprox(i32 angle);
 
-// FUNCTION: LEGOINDY 0x004299d0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Keeps the header-static copies above alive until their real callers are
@@ -397,7 +387,6 @@ struct Unk429e20 {
 };
 
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern Unk429e20 *Player[8];
 extern Unk429e20 *g_unk00aae1f4;
 
@@ -496,7 +485,6 @@ struct Unk42def0C {
 };
 
 // from saga-pc legogame/dropinout.cpp
-// FUNCTION: LEGOINDY 0x00429ad0
 i32 GetNumLocalPlayers(void) {
     i32 count = 0;
     if (Player[0] != 0 && (((Unk42def0A *)Player[0])->f1fc & 0x80)) {
@@ -609,7 +597,6 @@ struct ADAPTIVEDIFFICULTY {
 
 extern ADAPTIVEDIFFICULTY adaptivedifficulty;
 
-// FUNCTION: LEGOINDY 0x0042c6d0
 void AdaptiveDifficultyReset(void) {
     memset(&adaptivedifficulty, 0, sizeof(adaptivedifficulty));
     adaptivedifficulty.level = 0;
@@ -635,7 +622,6 @@ struct Unk431ac0Ctr {
     f32 g;
 };
 
-// FUNCTION: LEGOINDY 0x0042c710
 f32 FUN_0042c710(Unk431ac0Ctr *c, f32 delta) {
     if (c) {
         if (Cheat_IsOn(&g_unk00909c28) && BonusArea == 0 && GAMEDEMO == 0) {

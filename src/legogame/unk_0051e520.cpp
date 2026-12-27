@@ -7,9 +7,7 @@
 #include <shellapi.h>
 
 extern "C" void *NuDatSet(void *value);
-// GLOBAL: LEGOINDY 0x009cc4cc
 extern i32 g_nuWin32Unk009cc4cc;
-// GLOBAL: LEGOINDY 0x009cc49c
 extern void *g_nuWin32Unk009cc49c[];
 
 struct Unk_lb1x00525e50_s {
@@ -36,15 +34,12 @@ struct Unk_0051e520_s {
     void Set(u8 v);
 };
 
-// FUNCTION: LEGOINDY 0x0051e520
 void Unk_0051e520_s::Set(u8 v) {
     value = v;
 }
 
-// GLOBAL: LEGOINDY 0x009cc454
 extern char PcFrameStats[0x48];
 
-// FUNCTION: LEGOINDY 0x0051e530
 extern "C" void PcFrameStatsReset(void) {
     memset(&PcFrameStats, 0, sizeof(PcFrameStats));
 }
@@ -210,12 +205,9 @@ extern "C" void FUN_005213c0(void *a, void *b);
 extern "C" i32 PCDeviceShowCursor(i32 show);
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-// GLOBAL: LEGOINDY 0x00ad4ea0
 extern void *g_in_ad4ea0;
-// GLOBAL: LEGOINDY 0x00ad4ea4
 extern void *g_in_ad4ea4;
 
-// FUNCTION: LEGOINDY 0x0051e7f0
 i32 NuKeyboardPlatformStartup(void) {
     FUN_0051e550();
     FUN_005213c0(g_in_ad4ea4, g_in_ad4ea0);
@@ -225,7 +217,6 @@ i32 NuKeyboardPlatformStartup(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0051e830
 extern "C" void NuIsRenderingPossible() {
 }
 
@@ -233,7 +224,6 @@ extern void *NuDatOpen(const char *filepath, void *buf, i32 *unused);
 
 extern void NuSoundSetUnk009e2188(int value);
 
-// FUNCTION: LEGOINDY 0x0051e840
 void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
     i32 index;
 
@@ -247,7 +237,6 @@ void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0051e8c0
 extern "C" void NuWin32SetDFS(i32 index) {
     if (g_nuWin32Unk009cc4cc > 0 && g_nuWin32Unk009cc49c[0] != NULL) {
         NuDatSet(g_nuWin32Unk009cc49c[index]);
@@ -256,16 +245,12 @@ extern "C" void NuWin32SetDFS(i32 index) {
 
 // TCS layout, from saga-pc nu2api/nufile/nufile.h
 typedef struct nudathdr_s NUDATHDR;
-// GLOBAL: LEGOINDY 0x009cc49c
 extern NUDATHDR *StartupDatList[7];
-// GLOBAL: LEGOINDY 0x009cc4cc
 extern i32 StartupDatCount;
-// GLOBAL: LEGOINDY 0x009203b0
 extern PC_WINDOW_OPTIONS PcWindowOptions;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/startup_dats.c
-// FUNCTION: LEGOINDY 0x0051e8f0
 void StartupDats_SelectFirst(void) {
     if (PcWindowOptions.usehires != 0 && StartupDatCount > 0 && StartupDatList[0] != NULL) {
         NuDatSet(StartupDatList[0]);
@@ -274,7 +259,6 @@ void StartupDats_SelectFirst(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/startup_dats.c
-// FUNCTION: LEGOINDY 0x0051e920
 void StartupDats_SelectSecond(void) {
     if (PcWindowOptions.usehires != 0 && StartupDatCount > 0 && StartupDatList[0] != NULL) {
         NuDatSet(StartupDatList[1]);
@@ -283,12 +267,10 @@ void StartupDats_SelectSecond(void) {
 
 extern "C" i32 PCDeviceShowCursor(i32 show);
 
-// FUNCTION: LEGOINDY 0x0051e9c0
 i32 PC_WINDOW_OPTIONS::GetWindowX() {
     return window_x;
 }
 
-// FUNCTION: LEGOINDY 0x0051e9d0
 i32 PC_WINDOW_OPTIONS::GetWindowY() {
     return window_y;
 }

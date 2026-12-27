@@ -6,7 +6,6 @@
 #include "lb1/nu2api/numath/nuplane.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-// FUNCTION: LEGOINDY 0x0065b570
 f32 FUN_0065b570(f32 a, f32 b, f32 c) {
     if (a > 0.0f) {
         a = b;
@@ -16,26 +15,20 @@ f32 FUN_0065b570(f32 a, f32 b, f32 c) {
     return a;
 }
 
-// FUNCTION: LEGOINDY 0x0065b5a0
 static f32 NuFdiv(f32 a, f32 b);
 
 static f32 NuFabs(f32 f);
 
-// FUNCTION: LEGOINDY 0x0065b5e0
 static f32 NuFsign(f32 f);
 
-// FUNCTION: LEGOINDY 0x0065b610
 static i16 NuASin(f32 sin);
 
-// FUNCTION: LEGOINDY 0x0065b810
 static f32 NuCosApprox(i32 angle);
 
-// FUNCTION: LEGOINDY 0x0065b750
 u16 FUN_0065b750(f32 sin) {
     return (u16)(0x4000 - NuASin(sin));
 }
 
-// FUNCTION: LEGOINDY 0x0065b820
 f32 FUN_0065b820(f32 x) {
     f32 s = x + 1.5707963705062866;
     x = NuFabs(s);
@@ -59,13 +52,11 @@ f32 FUN_0065b820(f32 x) {
     return y + term3 + term5 + term7 + term9;
 }
 
-// FUNCTION: LEGOINDY 0x0065b8f0
 f32 FUN_0065b8f0(f32 x) {
     f32 s = (f32)(x + (f64)1.5707964f);
     return FUN_0065b820(s);
 }
 
-// FUNCTION: LEGOINDY 0x0065b910
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -75,14 +66,12 @@ static f32 NumathIncludesFdiv(f32 a, f32 b) {
     }
     return a / b;
 }
-// GLOBAL: LEGOINDY 0x0093b7d0
 extern struct numtx_s vumtx_identity;
 
 struct NuVec4Sse {
     __m128 v;
 };
 
-// FUNCTION: LEGOINDY 0x0065b930
 static void NuVec4SseCopy(NuVec4Sse *out, NuVec4Sse *src) {
     out->v = src->v;
 }
@@ -93,12 +82,10 @@ void Unk_InlineUser_0065b930(NuVec4Sse *out, NuVec4Sse *src) {
     NuVec4SseCopy(out, src);
 }
 
-// FUNCTION: LEGOINDY 0x0065b940
 static void NuVec4SseNegate(NuVec4Sse *out, NuVec4Sse *src) {
     out->v = _mm_sub_ps(_mm_setzero_ps(), src->v);
 }
 
-// FUNCTION: LEGOINDY 0x0065b960
 static f32 NuVec4SseDot(NuVec4Sse *o, NuVec4Sse *self) {
     __m128 m = _mm_mul_ps(o->v, self->v);
     __m128 s = _mm_add_ps(_mm_shuffle_ps(m, m, 0x4e), m);
@@ -106,14 +93,12 @@ static f32 NuVec4SseDot(NuVec4Sse *o, NuVec4Sse *self) {
     return s.m128_f32[0];
 }
 
-// FUNCTION: LEGOINDY 0x0065b9a0
 static NUQUAT Unk_0065b9a0(const __m128 *left, const __m128 *right, f32 left_scale, f32 right_scale) {
     __declspec(align(16)) NUQUAT result;
     _mm_store_ps(&result.x, _mm_add_ps(_mm_mul_ps(_mm_load1_ps(&left_scale), *left), _mm_mul_ps(_mm_load1_ps(&right_scale), *right)));
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x0065b9e0
 static NuVec4Sse NuVec4SseLerp(const __m128 *left, const __m128 *right, f32 factor) {
     NuVec4Sse result;
     result.v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*right, *left), _mm_set1_ps(factor)), *left);
@@ -126,7 +111,6 @@ void Unk_InlineUser_0065b9e0(NuVec4Sse *out, const __m128 *a, const __m128 *b, f
     *out = NuVec4SseLerp(a, b, t);
 }
 
-// FUNCTION: LEGOINDY 0x0065ba10
 static void NuVec4SseNormalise(NuVec4Sse *out, NuVec4Sse *src) {
     __m128 a = src->v;
     __m128 sq = _mm_mul_ps(a, a);
@@ -296,7 +280,6 @@ typedef struct NURAND {
     int value;
 } NURAND;
 
-// FUNCTION: LEGOINDY 0x0065b770
 static f32 NuSinApprox(i32 angle);
 
 // Keeps the header-static copies above alive until their real callers are

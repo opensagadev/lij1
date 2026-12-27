@@ -25,7 +25,6 @@ typedef struct buildit_reset_progress_s { // size 0x60
 extern "C" {}
 extern "C" {}
 extern "C" {
-    // FUNCTION: LEGOINDY 0x0060ef00
     i32 GizBuildIt_AtStart(GIZBUILDIT *buildit) {
         if (buildit != NULL && buildit->built_object_count == 0 && buildit->builders_active == 0) {
             return 1;
@@ -33,7 +32,6 @@ extern "C" {
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x0060ef20
     i32 GizBuildIt_AtEnd(void *buildit_pointer) {
         GIZBUILDIT *buildit = (GIZBUILDIT *)buildit_pointer;
         if (buildit != NULL && buildit->build_state == GIZBUILDIT_BUILD_BUILT) {
@@ -42,7 +40,6 @@ extern "C" {
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x0060ef40
     void GizBuildIt_TurnOff(GIZBUILDIT *buildit) {
         if (buildit != NULL) {
             if (buildit->linked_buildit == NULL) {
@@ -53,7 +50,6 @@ extern "C" {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0060ef70
 extern "C" void GizBuildIt_SetHeadTarget(GIZBUILDIT *buildit, GAMEOBJECT *player) {
     if (buildit->anim_object_count != 0) {
         i32 index = buildit->built_object_count;
@@ -66,7 +62,6 @@ extern "C" void GizBuildIt_SetHeadTarget(GIZBUILDIT *buildit, GAMEOBJECT *player
 }
 
 extern "C" {
-    // FUNCTION: LEGOINDY 0x0060f630
     void GizBuildItPushAwayFromStart(GAMEOBJECT *player, GIZBUILDIT *buildit) {
         GIZBUILDITANIMDATA_s *data;
         GAMEANIMOBJ *object;
@@ -140,7 +135,6 @@ extern "C" {
         PushAway(&centre, radius, &minimum, &maximum, player, NULL, 1.0f, 0);
     }
 
-    // FUNCTION: LEGOINDY 0x006101b0
     void GizBuildIts_PostLoad(WORLDINFO *world, void *pointer) {
         GIZBUILDITSYS_s *system = (GIZBUILDITSYS_s *)pointer;
         GIZBUILDIT *buildit;
@@ -158,7 +152,6 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x006102e0
     void GizBuildit_SetVisibility(GIZBUILDIT *buildit, i32 visible) {
         if (buildit != NULL) {
             GameAnimSet_SetVisibility(buildit->anim_set, visible);
@@ -166,7 +159,6 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x00610320
     void GizmoBuildit_SetVisibility(GIZMO *gizmo, i32 visible) {
         GIZBUILDIT *buildit;
         if (gizmo == NULL) {
@@ -180,7 +172,6 @@ extern "C" {
         buildit->availability.visible = visible != 0;
     }
 
-    // FUNCTION: LEGOINDY 0x00610360
     NUVEC *GizmoBuildit_GetPos(GIZMO *gizmo) {
         if (gizmo == NULL || gizmo->object == NULL) {
             return NULL;
@@ -313,7 +304,6 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x00610780
     void GizBuildIts_Reset(WORLDINFO *world, void *system_pointer, void *progress_pointer) {
         GIZBUILDITSYS_s *system = (GIZBUILDITSYS_s *)system_pointer;
         BUILDIT_RESET_PROGRESS *progress = (BUILDIT_RESET_PROGRESS *)progress_pointer;
@@ -333,7 +323,6 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x00610860
     void GizBuildIts_EarlyUpdate(void *world, void *pointer, f32 delta_time) {
         GIZBUILDITSYS_s *system = (GIZBUILDITSYS_s *)pointer;
         GIZBUILDIT *buildit;
@@ -832,7 +821,6 @@ extern "C" {
     };
 
     // from lb1 gameapi/unk_0060ec30.cpp
-    // FUNCTION: LEGOINDY 0x006108a0
     i32 FUN_006108a0(Unk6108a0Obj *obj) {
         if (obj->b16 != 0) {
             return 0;
@@ -1007,7 +995,6 @@ extern "C" {
     extern "C" void PartImpact_Brick(void);
 
     // from lb1 gameapi/unk_0060ec30.cpp
-    // FUNCTION: LEGOINDY 0x006108e0
     void GizBuildIt_KillParts(GIZBUILDIT *buildit_) {
         GIZBUILDIT_6108e0 *buildit = (GIZBUILDIT_6108e0 *)buildit_;
         nuvec_s velocity;
@@ -1046,7 +1033,6 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x00610bb0
     i32 GizBuildIts_GetMaxGizmos(void *world_ptr) {
         WORLDINFO_s_610bb0 *world = (WORLDINFO_s_610bb0 *)world_ptr;
         if (world != NULL) {
@@ -1055,7 +1041,6 @@ extern "C" {
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x00610bd0
     void GizBuildIts_AddGizmos(GIZMOSYS *giz, i32 type, void *world, void *data) {
         GIZBUILDITSYS_s *s = (GIZBUILDITSYS_s *)data;
         i32 i;
@@ -1069,12 +1054,10 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x00610c30
     char *GizmoBuildit_GetGizmoName(GIZMO *gizmo) {
         return gizmo != NULL ? (char *)gizmo->object : NULL;
     }
 
-    // FUNCTION: LEGOINDY 0x00610c40
     i32 GizmoBuildit_GetOutput(GIZMO *gizmo, i32 output_index, i32 force_read) {
         GIZBUILDIT *buildit = gizmo->buildit;
         if (((buildit->availability.visible && buildit->availability.active) || force_read != 0) &&
@@ -1084,22 +1067,18 @@ extern "C" {
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x00610c70
     char *GizmoBuildit_GetOutputName(GIZMO *gizmo, i32 output) {
         return "Finished";
     }
 
-    // FUNCTION: LEGOINDY 0x00610c80
     i32 GizmoBuildit_GetNumOutputs(GIZMO *gizmo) {
         return 1;
     }
 
-    // FUNCTION: LEGOINDY 0x00610c90
     void *GizBuildIts_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
         return GizmoBufferAlloc(buffer, end, 0x60);
     }
 
-    // FUNCTION: LEGOINDY 0x00610cb0
     void GizBuildIts_ClearProgress(void *owner, void *progress_ptr) {
         BUILD_PROGRESS *progress = (BUILD_PROGRESS *)progress_ptr;
         if (progress == NULL) {
@@ -1112,7 +1091,6 @@ extern "C" {
         memset(progress->object_count, 0, sizeof(progress->object_count));
     }
 
-    // FUNCTION: LEGOINDY 0x00610cf0
     void GizBuildIts_StoreProgress(void *world_ptr, void *data, void *progress_ptr) {
         BUILD_PROGRESS *progress = (BUILD_PROGRESS *)progress_ptr;
         BUILD_PROGRESS_SYSTEM *system = (BUILD_PROGRESS_SYSTEM *)data;
@@ -1152,7 +1130,6 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x00610df0
     void GizBuildIt_Finish(GIZBUILDIT *buildit) {
         buildit->build_state = GIZBUILDIT_BUILD_BUILT;
         if ((buildit->state_flags & 2) != 0) {
@@ -1166,7 +1143,6 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x00610e30
     void GizBuildIt_SetStepTime(GIZBUILDIT *buildit, GAMEOBJECT *player) {
         buildit->step_duration = 0.3f;
         if (player != NULL) {
@@ -1176,7 +1152,6 @@ extern "C" {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00611030
 extern "C" void GizBuildIt_SetToEnd(GIZBUILDIT *buildit) {
     if (buildit == NULL) {
         return;

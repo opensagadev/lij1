@@ -14,7 +14,6 @@ void *GizmoBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 id, i32 on);
 extern u32 flagremaptab[32][2];
 
-// FUNCTION: LEGOINDY 0x005bedb0
 u32 RemapTypeFlagToBlowupFlag(u32 flag) {
     i32 i;
     for (i = 0; i < 32; ++i) {
@@ -25,7 +24,6 @@ u32 RemapTypeFlagToBlowupFlag(u32 flag) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005bede0
 u32 RemapAllTypeFlagsToBlowupFlags(u32 flags) {
     u32 result = 0;
     i32 bit;
@@ -61,31 +59,25 @@ struct Unklb1x_5d8_7d0Type {
     char pad107[0x10c - 0x107];
 };
 
-// FUNCTION: LEGOINDY 0x005bf180
 i32 Blowup_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     return world != NULL ? world->current_level->max_gizmoblowups : 0;
 }
 
-// FUNCTION: LEGOINDY 0x005bf210
 char *Blowup_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZMOBLOWUP_s *)gizmo->object)->name : NULL;
 }
 
-// GLOBAL: LEGOINDY 0x009346a0
 extern char *Blowup_OutputName[4];
 
-// FUNCTION: LEGOINDY 0x005bf2a0
 char *Blowup_GetOutputName(GIZMO *gizmo, i32 output_index) {
     return output_index >= 0 && output_index < 4 ? Blowup_OutputName[output_index] : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005bf2c0
 i32 Blowup_GetNumOutputs(GIZMO *gizmo) {
     return 4;
 }
 
-// FUNCTION: LEGOINDY 0x005bf3a0
 i32 Blowup_GetVisibility(GIZMO *gizmo) {
     if (gizmo != NULL && ((GIZMOBLOWUP_s *)gizmo->object)->visible) {
         return 1;
@@ -93,7 +85,6 @@ i32 Blowup_GetVisibility(GIZMO *gizmo) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005bf3c0
 nuvec_s *GizmoBlowup_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL) {
         return NULL;
@@ -101,7 +92,6 @@ nuvec_s *GizmoBlowup_GetPos(GIZMO *gizmo) {
     return &((GIZMOBLOWUP_s *)gizmo->object)->position;
 }
 
-// FUNCTION: LEGOINDY 0x005bf3d0
 void *Blowup_AllocateProgressData(variptr_u *buffer, variptr_u *buffer_end) {
     return GizmoBufferAlloc(buffer, buffer_end, 0x180);
 }
@@ -115,7 +105,6 @@ typedef struct BLOWUPPROGRESS_s {
     u32 f140[16];      // 0x140
 } BLOWUPPROGRESS;
 
-// FUNCTION: LEGOINDY 0x005bf3f0
 void Blowup_ClearProgress(void *world, void *progress_ptr) {
     BLOWUPPROGRESS *progress = (BLOWUPPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -228,9 +217,7 @@ void Blowup_Reset(GIZMOBLOWUP_s *blowup) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00acc584
 extern i32 BonusArea;
-// GLOBAL: LEGOINDY 0x00acc6cc
 extern i32 VehicleArea;
 
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
@@ -239,7 +226,6 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 
 void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position, i32 count);
 
-// FUNCTION: LEGOINDY 0x005bf650
 void GizBlowup_Respawn(GIZMOBLOWUP_s *blowup) {
     if (blowup == NULL) {
         return;
@@ -280,18 +266,15 @@ void GizBlowup_Respawn(GIZMOBLOWUP_s *blowup) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x0093994c
 extern i32 g_unk0093994c; // default explosion debris type, -1 = none
 struct APIDEBRISSYS_s;
 struct nuvec_s;
 
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
-// GLOBAL: LEGOINDY 0x0081dfe4
 extern f32 g_unklb1x009ca98c;
 
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
 
-// FUNCTION: LEGOINDY 0x005bfb70
 f32 GizmoBlowup_SetAutoSetReflectY(GIZMOBLOWUP_s *blowup, nuvec_s *position) {
     if (blowup == NULL) {
         return 0.0f;
@@ -336,18 +319,15 @@ struct Unk5d95e0Elem {
     char pad2[0x12c - 0xb4];
 };
 
-// FUNCTION: LEGOINDY 0x005bfdd0
 void BlowupObjEmit_Stop(void *part) {
 }
 
-// FUNCTION: LEGOINDY 0x005bfe70
 void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position) {
     if (g_unk0093994c != -1) {
         AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, g_unk0093994c, position);
     }
 }
 
-// FUNCTION: LEGOINDY 0x005c0470
 void Blowup_ResetAtMtx(GIZMOBLOWUP_s *blowup, numtx_s *mtx) {
     if (blowup != NULL && mtx != NULL) {
         Blowup_Reset(blowup);
@@ -366,7 +346,6 @@ typedef struct BLOWUPPLUGSYS_s {
     i32 count;         // 0x04
 } BLOWUPPLUGSYS;
 
-// GLOBAL: LEGOINDY 0x00aaaf9c
 extern nuvec_s v000;
 
 typedef struct BLOWUPHITOBJ_s {
@@ -450,7 +429,6 @@ struct BoltTypeKw_s {
     u16 far_angle;  // 0x70
 };
 
-// FUNCTION: LEGOINDY 0x005c1460
 void PlayAnim(NUINSTANIM_UNK *animation, f32 *playback, f32 speed, i32 backwards) {
     animation->playing = 1;
     if (speed >= 0.0f) {
@@ -459,7 +437,6 @@ void PlayAnim(NUINSTANIM_UNK *animation, f32 *playback, f32 speed, i32 backwards
     animation->tfactor = *playback * animation->fparam1;
 }
 
-// FUNCTION: LEGOINDY 0x005c1ac0
 i32 GizmoBlowupTypeNameBlank(char *name) {
     for (i32 i = 0; i < 8; i++) {
         if (((i32 *)name)[i] != 0) {
@@ -476,7 +453,6 @@ typedef struct UNKlb1x005EE030_s {
     i16 pickup_type; // 0xf8
 } UNKlb1x005EE030;
 
-// FUNCTION: LEGOINDY 0x005c1cc0
 void GizBlowup_DeleteSingleTerrain(GIZMOBLOWUP_s *blowup) {
     if (blowup == NULL) {
         return;
@@ -492,12 +468,10 @@ void GizBlowup_DeleteSingleTerrain(GIZMOBLOWUP_s *blowup) {
 }
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
-// GLOBAL: LEGOINDY 0x009334c8
 extern nuvec_s g_unk009334c8;
 
 // the third angle goes through NuMtxPreRotateY here and in the decal/shadow
 // matrices (0x686180 in all three)
-// FUNCTION: LEGOINDY 0x005c1da0
 void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup) {
     if (blowup == NULL || blowup->type == NULL || !NuSpecialExistsFn(&blowup->type->animated_special)) {
         return;
@@ -511,7 +485,6 @@ void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup) {
     NuMtxTranslate((numtx_s *)blowup, &position);
 }
 
-// FUNCTION: LEGOINDY 0x005c1e60
 void GizmoBlowupGenDecalMatrix(GIZMOBLOWUP_s *blowup, numtx_s *m, i32 alternate) {
     if (blowup == NULL) {
         return;
@@ -533,7 +506,6 @@ void GizmoBlowupGenDecalMatrix(GIZMOBLOWUP_s *blowup, numtx_s *m, i32 alternate)
     NuMtxTranslate(m, &v);
 }
 
-// FUNCTION: LEGOINDY 0x005c1f30
 void GizmoBlowupGenShadowMatrix(GIZMOBLOWUP_s *blowup, numtx_s *m) {
     if (blowup == NULL) {
         return;
@@ -561,22 +533,16 @@ typedef struct TORPEDO_TYPE_s {
     u8 *id;     // 0x04
 } TORPEDO_TYPE_s;
 
-// GLOBAL: LEGOINDY 0x00ac93b0
 TRANSFORM_TYPE_s *TransformTypes;
-// GLOBAL: LEGOINDY 0x00ac93b4
 i32 NumTransformTypes;
-// GLOBAL: LEGOINDY 0x00ac8f70
 static i32 gizmoblowupnametable_numids;
-// GLOBAL: LEGOINDY 0x00ac8f80
 static char gizmoblowupnametable[32][32];
 
-// FUNCTION: LEGOINDY 0x005c4610
 void GizmoBlowupResetNameTable() {
     memset(gizmoblowupnametable, 0, sizeof(gizmoblowupnametable));
     gizmoblowupnametable_numids = 0;
 }
 
-// FUNCTION: LEGOINDY 0x005c4630
 i32 GizmoBlowupGetNameTableId(char *name) {
     for (i32 id = 0; id < gizmoblowupnametable_numids; id++) {
         if (NuStrICmp(gizmoblowupnametable[id], name) == 0) {
@@ -610,7 +576,6 @@ struct Unklb1x_5de_c50World {
     Unklb1x_5de_c50Obj *objs;
 };
 
-// FUNCTION: LEGOINDY 0x005c4a60
 void RegisterTransformTypes(TRANSFORM_TYPE_s *types, i32 count) {
     NumTransformTypes = 0;
     if (types != NULL && count >= 1 && count <= 3) {
@@ -652,7 +617,6 @@ void Blowup_Activate(GIZMO *gizmo, i32 enabled) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005c4b80
 i32 Blowup_ActivateRev(GIZMO *gizmo, i32 active, i32 flags) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return 1;

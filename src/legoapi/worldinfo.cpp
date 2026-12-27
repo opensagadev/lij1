@@ -12,11 +12,10 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
    (gizmopickups.c) after it. The PortalDoors functions stay in gizportal.c, which relies on C
    conversions. */
 
-extern "C" { // GLOBAL: LEGOINDY 0x00933e98
+extern "C" {
     static WORLDINFO *LWORLD = &WorldInfo[0];
     WORLDINFO WorldInfo[2] = {0};
 
-    // FUNCTION: LEGOINDY 0x005b4c30
     void WorldInfo_Activate(void) {
         LOG_INFO("World activate begin: previous=%p next=%p", WORLD, LWORLD);
         WORLD = LWORLD;

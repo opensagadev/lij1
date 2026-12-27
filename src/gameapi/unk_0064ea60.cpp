@@ -1,16 +1,12 @@
 // gameapi/unk_0064ea60.cpp: ported from lb1 (tools/mapping/port.py).
 #include "lb1/gameapi/gameapi_types.h"
 // The movie player's state (set here, read by the per-frame callback).
-// GLOBAL: LEGOINDY 0x00ad4a78
 extern f32 g_unk00ad4a78;
-// GLOBAL: LEGOINDY 0x00ad4a7c
 extern i32 g_unk00ad4a7c;
 extern i32 (*g_unk00ad4a80)(void);
-// GLOBAL: LEGOINDY 0x00ad4a88
 extern f32 g_unk00ad4a88;
 
 #include "lb1/gameapi/gamepads_unk.h"
-// GLOBAL: LEGOINDY 0x00aab308
 extern i32 Paused;
 
 struct MovieFrameData {
@@ -32,10 +28,8 @@ struct GameThingslb1x004afd60 {
     virtual void ProcessThings(void *p);
 };
 
-// GLOBAL: LEGOINDY 0x00ad4a74
 extern GameThingslb1x004afd60 *g_unk00ad4a74;
 
-// FUNCTION: LEGOINDY 0x0064ea60
 i32 FUN_0064ea60(void) {
     char *pads[2];
     i32 skipped = 0;
@@ -69,7 +63,6 @@ struct Unk0064f750Vec4 {
     Unk0064f750Vec4 &operator/=(f32 s);
 };
 
-// FUNCTION: LEGOINDY 0x0064f750
 Unk0064f750Vec4 &Unk0064f750Vec4::operator/=(f32 s) {
     return *this *= 1.0f / s;
 }

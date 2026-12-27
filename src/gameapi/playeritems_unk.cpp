@@ -17,7 +17,6 @@ struct PLAYERITEMTYPESYS_s {
     i32 count; // 0x04
 };
 
-// GLOBAL: LEGOINDY 0x00acc0a8
 static PLAYERITEMTYPESYS_s *PlayerItemTypeSys = 0;
 
 void EdFileSwapEndianess32(void *);
@@ -339,12 +338,10 @@ struct NETMESSAGE { // size 0x10
     i32 FreeSpace();
 };
 
-// FUNCTION: LEGOINDY 0x005d1a60
 static void Unk005d1a60(...) {
 }
 
 PLAYERITEMTYPESYS_s *PlayerItemTypeSys_Load(char *file, nugscn_s *scene, variptr_u *buffer, variptr_u *buffer_end);
-// GLOBAL: LEGOINDY 0x00acc978
 extern i32 g_unk00acc978;
 
 struct Unk5d1cf0Type {
@@ -363,7 +360,6 @@ struct Unk5d1cf0Item {
 extern f32 g_playeritem_935188;
 
 // from lb1 gameapi/playeritems_unk.cpp
-// FUNCTION: LEGOINDY 0x005d1cb0
 static i32 Unk_005d1cb0(Unk5d1cf0Item *item) {
     if (g_playeritem_935188 > 0.0f && (item->type->flags & 1) != 0 && (item->f25 & 1) == 0 && item->f24 == 0) {
         return 1;
@@ -376,7 +372,6 @@ void Unk_InlineUser_005d1cb0(Unk5d1cf0Item **items, i32 *out) {
     out[1] = Unk_005d1cb0(items[1]);
 }
 
-// FUNCTION: LEGOINDY 0x005d1cf0
 static __declspec(noinline) i32 Unk_005d1cf0(Unk5d1cf0Item *item) {
     if (g_unk00acc978 != 0 && ((item->f25 & 1) != 0 || (item->type->flags & 0x2020001) != 0)) {
         return 1;
@@ -410,7 +405,6 @@ struct UnkItemSlot {
     i32 f0, f4, f8, fc, f10, flags;
 };
 
-// GLOBAL: LEGOINDY 0x00acbda0
 extern UnkItemSlot g_unk00acbda0[32];
 
 struct Unklb1x_5ed_c20World {
@@ -470,16 +464,13 @@ char *FUN_lb1x005edc20(Unklb1x_5ed_c20World *world, u32 *id) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x00acc0c0
 extern i32 g_unk00acc0c0;
 
-// FUNCTION: LEGOINDY 0x005d1e30
 void FUN_005d1e30() {
     memset(g_unk00acbda0, 0, 0x300);
     g_unk00acc0c0 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x005d1e50
 UnkItemSlot *FUN_005d1e50(void) {
     UnkItemSlot *s = g_unk00acbda0;
     i32 i = 0;
@@ -509,7 +500,6 @@ struct UnkDstView {
     u16 f14;
 };
 struct Unklb1x_639_100Obj;
-// GLOBAL: LEGOINDY 0x00acc0c0
 extern i32 g_unk00acc0c0;
 
 extern "C" i32 DeletePlatinst(i32 index);
@@ -524,7 +514,6 @@ struct Unk005edce0Ent {
     u16 flags;
 };
 
-// FUNCTION: LEGOINDY 0x005d2070
 void FUN_005d2070(UnkSrcView *src) {
     if (src && (src->a & 0x100000)) {
         UnkDstView *d = (UnkDstView *)FUN_005d1e50();
@@ -611,7 +600,6 @@ struct ItemTypeDefs {
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-// FUNCTION: LEGOINDY 0x005d4260
 void PlayerItemTypeSys_LoadGlobal(char *file, nugscn_s *scene, variptr_u *buffer, variptr_u *buffer_end) {
     if (PlayerItemTypeSys != 0) {
         Unk005d1a60(file);
@@ -639,16 +627,11 @@ void PlayerItem_ReleaseBlowup(u32 *id, u32 flag) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x00acc978
 extern i32 g_unk00acc978;
-// GLOBAL: LEGOINDY 0x00acc0a0
 extern f32 g_unk00acc0a0;
-// GLOBAL: LEGOINDY 0x00acc0a4
 extern i32 g_unk00acc0a4;
 
-// FUNCTION: LEGOINDY 0x005d4430
 void FUN_005d4430(void) {
     g_unk00acc0a4 = 0;
     if (g_unk00acc978 != 0) {
@@ -715,7 +698,6 @@ struct Unk5d46c0Obj {
     Unk5f0650Data *f244;
 };
 
-// FUNCTION: LEGOINDY 0x005d46c0
 void FUN_005d46c0(Unk5d46c0Obj *obj) {
     Unk5f0650Data *d = obj->f244;
     if (d != 0) {
@@ -735,7 +717,6 @@ void FUN_005d46c0(Unk5d46c0Obj *obj) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005d4710
 __declspec(noinline) void SetUnk5f06a0Field238(Unk5d4710View *p, i32 v) {
     if (p != 0) {
         p->field238 = v;
@@ -807,7 +788,6 @@ struct Unklb1x_5f0_f60Item {
     Unk5f0f60Cnt *p8;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unk5d47c0 {
@@ -823,7 +803,6 @@ struct Unk5d47c0 {
     u8 flag;
 };
 
-// FUNCTION: LEGOINDY 0x005d47c0
 void FUN_005d47c0(Unk5d47c0 *o, f32 dt) {
     nuvec_s p;
     p.x = o->pos.x;
@@ -858,13 +837,9 @@ void FUN_005d47c0(Unk5d47c0 *o, f32 dt) {
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage, GameObject_s *obj, i32 c);
 
 i32 Plug_Plug(void *p, i32 a, i32 b);
-// GLOBAL: LEGOINDY 0x00935194
 extern f32 g_unk00935194;
-// GLOBAL: LEGOINDY 0x00935198
 extern f32 g_unk00935198;
-// GLOBAL: LEGOINDY 0x0093519c
 extern f32 g_unk0093519c;
-// GLOBAL: LEGOINDY 0x009351a0
 extern u32 g_unk009351a0;
 
 struct Unk5d4940Type {
@@ -902,7 +877,6 @@ struct Unk5d4940Obj {
     Unk5d4940Type *type;
 };
 
-// FUNCTION: LEGOINDY 0x005d1aa0
 static __inline f32 PlayerItems_Fdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
         return 0.0f;
@@ -910,10 +884,8 @@ static __inline f32 PlayerItems_Fdiv(f32 a, f32 b) {
     return a / b;
 }
 
-// FUNCTION: LEGOINDY 0x005d1ae0
 static f32 NuSinApprox(i32 angle);
 
-// FUNCTION: LEGOINDY 0x005d4940
 void FUN_005d4940(Unk5d4940Obj *o) {
     nuvec_s d;
     nuvec_s w;
@@ -996,7 +968,6 @@ extern void (*g_unklb1x00ac9ffc)(i32, void *, void *, f32);
 extern i32 g_unklb1x009631cc;
 extern f32 g_unklb1x00966734[];
 extern MkdCam *GameCam;
-// GLOBAL: LEGOINDY 0x00a30c20
 extern u8 *Part;
 
 i32 PartDraw_Flickerer(PART_s *p);
@@ -1257,7 +1228,6 @@ struct Unklb1x_5f1_3d0Obj {
 
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
-// FUNCTION: LEGOINDY 0x005d5410
 void FUN_005d5410(char *o) {
     if (o != 0) {
         memset(o, 0, 0x138);
@@ -1296,7 +1266,6 @@ void FUN_lb1x005f13d0(Unklb1x_5f1_3d0Obj *o) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005d5550
 i32 FUN_005d5550(nuvec_s *a, nuvec_s *b, nuvec_s *out) {
     if (a == NULL || b == NULL || out == NULL) {
         return 0;
@@ -1385,12 +1354,9 @@ struct V5f1620b {
     u16 f5a;
 };
 
-// GLOBAL: LEGOINDY 0x00a30c20
 extern u8 *Part;
-// GLOBAL: LEGOINDY 0x00932268
 extern i32 MAXPARTS;
 
-// FUNCTION: LEGOINDY 0x005d56b0
 V5d56b0 *FUN_005d56b0(V5d56b0 *ref, f32 range, f32 extra, V5d56b0 *only) {
     f32 t;
     f32 d;
@@ -1560,9 +1526,7 @@ struct Unk5f1Tgt {
 };
 
 static f32 NuSinApprox(i32 angle);
-// GLOBAL: LEGOINDY 0x00932268
 extern i32 MAXPARTS;
-// GLOBAL: LEGOINDY 0x00a30c20
 extern u8 *Part;
 
 i32 PlayerItems_DontPickUpItemType(void *obj, void *type);
@@ -1580,7 +1544,6 @@ struct Unklb1x005f25e0Msg {
 };
 
 // from lb1 gameapi/playeritems_unk.cpp
-// FUNCTION: LEGOINDY 0x005d5fb0
 static __declspec(noinline) i32 Unk5d5fb0(Unk5d5fb0View *p) {
     if (p != NULL && !(p->flags & 1) && (p->flags & 0x800000) && (p->flags & 0x4000) && !(p->flags & 0x20000000)) {
         return 1;
@@ -1592,7 +1555,6 @@ __declspec(noinline) i32 Unk_InlineUser_005d5fb0(Unk5d5fb0View *p) {
     return Unk5d5fb0(p);
 }
 
-// FUNCTION: LEGOINDY 0x005d6820
 char *FUN_005d6820(variptr_u *buf, variptr_u *buf_end, i32 count) {
     if (buf == 0 || buf_end == 0 || count == 0) {
         return 0;
@@ -1609,7 +1571,6 @@ char *FUN_005d6820(variptr_u *buf, variptr_u *buf_end, i32 count) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005d6880
 void LightList_DestroyAll(LightList005d6880 *list) {
     i32 i = 0;
     if (list != 0) {
@@ -1685,16 +1646,13 @@ void Unk_lb1x005f2880(Unklb1x_5f2_880Set *set, f32 *pos, f32 r, u32 color) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x009351b8
 extern f32 g_unklb1x0096217c[];
-// GLOBAL: LEGOINDY 0x009334e8
 extern char GAMERAND[];
 
 f32 NuFloatRand(void *rand);
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
-// FUNCTION: LEGOINDY 0x005d6a60
 void FUN_005d6a60(f32 step) {
     for (i32 i = 0; i < 4; i++) {
         if (g_unklb1x0096217c[i * 2] == g_unklb1x0096217c[i * 2 + 1]) {
@@ -1706,7 +1664,6 @@ void FUN_005d6a60(f32 step) {
 
 extern float DAT_009351bc[][2];
 
-// FUNCTION: LEGOINDY 0x005d6ac0
 u32 FUN_005d6ac0(int idx) {
     int i = idx % 4;
     i32 g = (i32)(DAT_009351bc[i][0] * -140.0);
@@ -2143,7 +2100,6 @@ Unklb1x_5f3_520Res *FUN_lb1x005f2d70(i32 a, void *b, nuvec_s *c, void *d, void *
     return (Unklb1x_5f3_520Res *)part;
 }
 
-// FUNCTION: LEGOINDY 0x005d7480
 void FUN_005d7480(u8 *obj, u8 *p, u8 v) {
     if (obj != 0 && p != 0) {
         p[0x26] = v;
@@ -2211,7 +2167,6 @@ struct Unk5d7690Set {
     u8 f6;
 };
 
-// FUNCTION: LEGOINDY 0x005d7690
 void Unk_005d7690(Unk5d7690Set *set) {
     FUN_005d6a60(FRAMETIME);
     if (set != 0) {
@@ -3049,7 +3004,6 @@ struct Unklb1x_5f5_350Obj {
     i16 f15b0;
 };
 
-// FUNCTION: LEGOINDY 0x005d96c0
 void FUN_005d96c0(GameObject_s *obj) {
     if (*((u8 *)obj + 0x24c) == 0xff) {
         PlayerItems_DropItems(obj, (unsigned __int64)-1, 0x20000000, 1, 1);
@@ -3527,7 +3481,6 @@ void FUN_lb1x005f13d0(GameObject_s *obj);
 extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unk0063a2f0Def {

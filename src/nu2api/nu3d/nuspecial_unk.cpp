@@ -12,7 +12,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-// GLOBAL: LEGOINDY 0x029f3b60
 extern int special_debug;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -24,7 +23,6 @@ static void NuDebugUnk006d46e0(...) {
 // The guard's empty debug hook is the static NuDebugUnk006d46e0 above: VC8
 // keeps the call and knows it clobbers nothing, so it holds the zero in eax
 // across it -- matching the original's register allocation byte for byte.
-// FUNCTION: LEGOINDY 0x006e67a0
 static i32 NuSpecialFindDisplay(nugscn_s *scene, nuhspecial_s *handle, char *name, i32 report_missing) {
     NUDISPLAYSPECIAL *special;
     i32 index;
@@ -49,7 +47,6 @@ static i32 NuSpecialFindDisplay(nugscn_s *scene, nuhspecial_s *handle, char *nam
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e6840
 int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused) {
     int i;
     nuspecial_s *sp;
@@ -77,14 +74,12 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x029f3b60
 extern int special_debug;
 
 void FUN_006d46e0(...);
 
 extern i32 NuStrICmpWC(char *pattern, char *name, char *wildcards);
 
-// FUNCTION: LEGOINDY 0x006e68e0
 static int NuSpecialFindMultiWC(nuhspecial_s *dest, nugscn_s *scene, char (*wildcards)[20], char *pattern, int capacity, int flags) {
     int count = 0;
     int index = 0;
@@ -117,7 +112,6 @@ static int NuSpecialFindMultiWC(nuhspecial_s *dest, nugscn_s *scene, char (*wild
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x006e69a0
 int NuSpecialFindWildcards(nugscn_s *scene, nuhspecial_s *dest, char (*wildcards)[20], char *pattern, int capacity, int flags) {
     int count;
     NUDISPLAYSPECIAL *display_special = NULL;
@@ -160,7 +154,6 @@ int NuSpecialFindWildcards(nugscn_s *scene, nuhspecial_s *dest, char (*wildcards
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e6aa0
 static int NuSpecialFindMulti(nuhspecial_s *dest, nugscn_s *scene, char *pattern, int capacity, int flags) {
     int count = 0;
     int index = 0;
@@ -183,7 +176,6 @@ static int NuSpecialFindMulti(nuhspecial_s *dest, nugscn_s *scene, char *pattern
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x006e6b30
 int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern, int capacity, int flags) {
     int count;
     NUDISPLAYSPECIAL *display_special = NULL;
@@ -215,7 +207,6 @@ int NuSpecialFindSubstr(nugscn_s *scene, nuhspecial_s *dest, char *pattern, int 
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e6c10
 i32 NuSpecialTestAnim(nuhspecial_s *special) {
     if (special->display_special != NULL) {
         if (special->display_special->instance_animation != (nuinstanim_s *)-1 && special->display_special->instance_animation != NULL) {
@@ -227,7 +218,6 @@ i32 NuSpecialTestAnim(nuhspecial_s *special) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e6c50
 nuvec_s *NuSpecialGetPos(nuhspecial_s *sp) {
     if (sp->display_special) {
         return (nuvec_s *)&sp->display_special->instance_mtx.m30;
@@ -238,7 +228,6 @@ nuvec_s *NuSpecialGetPos(nuhspecial_s *sp) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e6c70
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp) {
     nuinstance_s *info;
     nuinstanim_s *anim;
@@ -259,7 +248,6 @@ nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e6cb0
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp) {
     if (sp->display_special != 0) {
         return (numtx_s *)sp->display_special;
@@ -267,7 +255,6 @@ numtx_s *NuSpecialGetMtx(nuhspecial_s *sp) {
     return (numtx_s *)sp->special;
 }
 
-// FUNCTION: LEGOINDY 0x006e6cc0
 void NuSpecialSetMtx(nuhspecial_s *sp, numtx_s *matrix) {
     if (sp->display_special != 0) {
         sp->display_special->instance_mtx = *matrix;
@@ -276,7 +263,6 @@ void NuSpecialSetMtx(nuhspecial_s *sp, numtx_s *matrix) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e6ce0
 void *NuSpecialGetAppData(nuhspecial_s *sp) {
     if (sp->display_special != 0) {
         return sp->display_special->app_data;
@@ -284,7 +270,6 @@ void *NuSpecialGetAppData(nuhspecial_s *sp) {
     return sp->special->app_data;
 }
 
-// FUNCTION: LEGOINDY 0x006e6d00
 void NuSpecialSetAppData(nuhspecial_s *sp, void *data) {
     if (sp->display_special != 0) {
         sp->display_special->app_data = data;
@@ -293,7 +278,6 @@ void NuSpecialSetAppData(nuhspecial_s *sp, void *data) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e6d30
 char *NuSpecialGetName(nuhspecial_s *sp) {
     if (sp == 0) {
         return 0;
@@ -304,32 +288,24 @@ char *NuSpecialGetName(nuhspecial_s *sp) {
     return sp->special != 0 ? sp->special->name : 0;
 }
 
-// GLOBAL: LEGOINDY 0x029f3b78
 void *nuspecial_vertex_states;
-// GLOBAL: LEGOINDY 0x00b1065c
 extern int nurender_global_id;
-// GLOBAL: LEGOINDY 0x00b1066c
 extern unsigned short nurender_vertex_groups_id;
 
-// FUNCTION: LEGOINDY 0x006e6d60
 void NuSpecialVertexStates(void *states) {
     nuspecial_vertex_states = states;
     ++nurender_global_id;
     ++nurender_vertex_groups_id;
 }
 
-// GLOBAL: LEGOINDY 0x029f3b74
 unsigned int nuspecial_vertex_offsets;
-// GLOBAL: LEGOINDY 0x029f3b70
 int nuspecial_vertex_noffsets;
 
-// FUNCTION: LEGOINDY 0x006e6d80
 void NuSpecialVertexOffsets(int count, unsigned int offsets) {
     nuspecial_vertex_offsets = offsets;
     nuspecial_vertex_noffsets = count;
 }
 
-// FUNCTION: LEGOINDY 0x006e6da0
 int NuSpecialExistsFn(nuhspecial_s *sp) {
     if (sp && (sp->special || sp->display_special)) {
         return 1;
@@ -337,14 +313,10 @@ int NuSpecialExistsFn(nuhspecial_s *sp) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x029f3b6c
 extern unsigned int nuspecial_draw_state;
-// GLOBAL: LEGOINDY 0x029f3bc4
 extern void **nurndr_forced_mtl_table;
-// GLOBAL: LEGOINDY 0x029f3bc8
 extern int nurndr_nforced_mtls;
 
-// FUNCTION: LEGOINDY 0x006e6dc0
 void NuSpecialMtlMap(int count, void **materials) {
     if (count == 0) {
         nurndr_forced_mtl_table = 0;
@@ -356,10 +328,8 @@ void NuSpecialMtlMap(int count, void **materials) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x029f3bc0
 void *nurndr_forced_mtl;
 
-// FUNCTION: LEGOINDY 0x006e6df0
 void NuSpecialForceMtl(void *material) {
     if (material != 0) {
         nuspecial_draw_state |= 8;
@@ -370,23 +340,17 @@ void NuSpecialForceMtl(void *material) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e6e20
 void NuSpecialMtl(void *material) {
     nurndr_forced_mtl = material;
 }
 
-// GLOBAL: LEGOINDY 0x009738fc
 extern float nuspecial_const_alpha;
-// GLOBAL: LEGOINDY 0x00973900
 extern nuvec_s nuspecial_const_tint;
-// GLOBAL: LEGOINDY 0x029f3b64
 int nuspecial_const_alpha_enabled;
-// GLOBAL: LEGOINDY 0x029f3b68
 int nuspecial_const_tint_enabled;
 
 void RndrStateSetConstAlphaTint(int alpha_enabled, int tint_enabled, float alpha, nuvec_s *tint);
 
-// FUNCTION: LEGOINDY 0x006e6e30
 void NuSpecialConstAlpha(int enabled, float alpha) {
     if (enabled != 0) {
         nuspecial_const_alpha = alpha;
@@ -400,7 +364,6 @@ void NuSpecialConstAlpha(int enabled, float alpha) {
 }
 
 // one swap: orig zeroes ecx before the draw_state &= ~2, ours after.
-// FUNCTION: LEGOINDY 0x006e6e80
 void NuSpecialConstTint(int enabled, nuvec_s *tint) {
     if (enabled != 0) {
         nuspecial_const_tint_enabled = enabled;
@@ -414,17 +377,14 @@ void NuSpecialConstTint(int enabled, nuvec_s *tint) {
 }
 
 void RndrStateSetReflection(i32 reflection);
-// GLOBAL: LEGOINDY 0x029f3b7c
 extern i32 g_unk029f3b7c;
 
-// FUNCTION: LEGOINDY 0x006e6ef0
 extern "C" void NuSpecialReflection(i32 reflection) {
     g_unk029f3b7c = reflection;
     RndrStateSetReflection(reflection);
 }
 
 // from saga nu2api/nu3d/nuspecial.cpp
-// FUNCTION: LEGOINDY 0x006e6f10
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible) {
     nuhspecial_s *special = (nuhspecial_s *)special_ptr;
     if (special == NULL || special->scene == NULL) {
@@ -459,7 +419,6 @@ extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e6fd0
 void NuSpecialSetCollision(nuhspecial_s *sp, int on) {
     if (sp && sp->scene) {
         if (sp->special) {
@@ -478,7 +437,6 @@ void NuSpecialSetCollision(nuhspecial_s *sp, int on) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e7030
 int NuSpecialGetCollision(nuhspecial_s *sp) {
     if (sp && sp->scene) {
         if (sp->special) {
@@ -491,7 +449,6 @@ int NuSpecialGetCollision(nuhspecial_s *sp) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e7070
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp) {
     if (sp->scene) {
         if (sp->special) {
@@ -504,7 +461,6 @@ int NuSpecialGetVisibilityFn(nuhspecial_s *sp) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e70a0
 void NuSpecialSetNoVisiTest(nuhspecial_s *special, int enabled) {
     if (special->scene == 0) {
         return;
@@ -523,7 +479,6 @@ void NuSpecialSetNoVisiTest(nuhspecial_s *special, int enabled) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e70f0
 int NuSpecialGetNoVisiTestFn(nuhspecial_s *special) {
     if (special->scene == 0) {
         return 0;
@@ -535,7 +490,6 @@ int NuSpecialGetNoVisiTestFn(nuhspecial_s *special) {
     return display != 0 ? display->flags & 0x80 : 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e7130
 void NuSpecialSetOnScreen(nuhspecial_s *special, int enabled) {
     if (special->scene == 0) {
         return;
@@ -554,7 +508,6 @@ void NuSpecialSetOnScreen(nuhspecial_s *special, int enabled) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e7180
 int NuSpecialGetOnScreenFn(nuhspecial_s *special) {
     if (special->scene) {
         if (special->special) {
@@ -567,7 +520,6 @@ int NuSpecialGetOnScreenFn(nuhspecial_s *special) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006e71b0
 int NuSpecialGetNumSpecials(nugscn_s *scene) {
     if (scene->numspecial != 0) {
         return scene->numspecial;
@@ -580,7 +532,6 @@ int NuSpecialGetNumSpecials(nugscn_s *scene) {
 
 void NuErrorUnk006d46e0(void);
 
-// FUNCTION: LEGOINDY 0x006e71d0
 int NuSpecialGetFirst(nugscn_s *scene, nuhspecial_s *special, int flags) {
     if (scene->specials != 0) {
         special->scene = scene;
@@ -603,7 +554,6 @@ int NuSpecialGetFirst(nugscn_s *scene, nuhspecial_s *special, int flags) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e7230
 void NuSpecialGetNext(nuhspecial_s *special) {
     if (special->special != 0) {
         special->special++;
@@ -613,7 +563,6 @@ void NuSpecialGetNext(nuhspecial_s *special) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7260
 i32 NuSpecialGetInstanceix(nuhspecial_s *handle) {
     i32 i;
     if (handle->special != NULL) {
@@ -630,7 +579,6 @@ i32 NuSpecialGetInstanceix(nuhspecial_s *handle) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006e72b0
 int NuSpecialNumMtls(nuhspecial_s *special) {
     int count = 0;
     nuspecial_s *legacy = special->special;
@@ -655,7 +603,6 @@ int NuSpecialNumMtls(nuhspecial_s *special) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e7330
 extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index) {
     nuspecial_s *legacy = special->special;
     if (legacy != 0) {
@@ -683,7 +630,6 @@ extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, int index) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e73e0
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s *max) {
     if (special->special != 0) {
         nugobject_s *object = special->scene->objects[special->special->instance->object_index];
@@ -703,7 +649,6 @@ extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s 
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7490
 extern "C" void NuSpecialSetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s *max) {
     if (special->special != 0) {
         nugobject_s *object;
@@ -717,7 +662,6 @@ extern "C" void NuSpecialSetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s 
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e7520
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius) {
     nuvec_s *c;
     if (sp->special) {
@@ -731,7 +675,6 @@ void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e75a0
 float NuSpecialGetOriginRadius(nuhspecial_s *sp) {
     if (sp->special) {
         return sp->scene->objects[sp->special->instance->object_index]->origin_radius;
@@ -739,7 +682,6 @@ float NuSpecialGetOriginRadius(nuhspecial_s *sp) {
     return NuVecMag(&sp->display_special->center) + sp->display_special->radius;
 }
 
-// FUNCTION: LEGOINDY 0x006e75f0
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp) {
     nuinstanim_s *anim;
     if (sp->special) {
@@ -759,7 +701,6 @@ numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e7630
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special) {
     if (special->special != 0) {
         return (numtx_s *)special->special->instance;
@@ -770,7 +711,6 @@ numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e7650
 void NuSpecialSetInstanceMtx(nuhspecial_s *special, numtx_s *matrix) {
     if (special != 0 && special->scene != 0 && special->special != 0) {
         *(numtx_s *)special->special->instance = *matrix;
@@ -780,7 +720,6 @@ void NuSpecialSetInstanceMtx(nuhspecial_s *special, numtx_s *matrix) {
 i32 NuCameraClipTestExtents(nuvec_s *min, nuvec_s *max, numtx_s *world, f32 far_clip, i32 clip_screen);
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7680
 i32 NuSpecialClipTestExtents(nuhspecial_s *special, numtx_s *matrix) {
     if (special->special != NULL) {
         return NuCameraClipTestExtents(&special->scene->objects[special->special->instance->object_index]->min,
@@ -789,7 +728,6 @@ i32 NuSpecialClipTestExtents(nuhspecial_s *special, numtx_s *matrix) {
     return NuCameraClipTestExtents(&special->display_special->min, &special->display_special->max, matrix, 0.0f, 0);
 }
 
-// FUNCTION: LEGOINDY 0x006e76e0
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp) {
     nuinstanim_s *anim;
     if (sp->special) {
@@ -804,7 +742,6 @@ nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e7710
 int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b) {
     if (a->special && a->special == b->special) {
         return 1;
@@ -815,14 +752,12 @@ int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e7740
 void NuSpecialClear(nuhspecial_s *special) {
     special->scene = 0;
     special->special = 0;
     special->display_special = 0;
 }
 
-// GLOBAL: LEGOINDY 0x0097390c
 extern int nuspecial_clip_state;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
@@ -836,7 +771,6 @@ typedef struct nuprim_vertex_group_source_s { // size 0x8
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7750
 NUPRIM_VERTEX_GROUP_SOURCE *NuVertexStatesCreate(VARIPTR *buffer, i32 count) {
     NUPRIM_VERTEX_GROUP_SOURCE *states;
     i32 blocks;
@@ -862,12 +796,10 @@ NUPRIM_VERTEX_GROUP_SOURCE *NuVertexStatesCreate(VARIPTR *buffer, i32 count) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e77d0
 void NuVertexStatesSetGroupState(NUPRIM_VERTEX_GROUP_SOURCE *states, i32 group, i32 value) {
     states->values[group] = (i8)value;
 }
 
-// FUNCTION: LEGOINDY 0x006e77f0
 int NuSpecialSetClipping(int enabled, int state) {
     int previous = nuspecial_clip_state;
     if (enabled == 0) {
@@ -887,18 +819,12 @@ struct nulight_s {
     int shadow_active; // 0x12e0
 };
 
-// GLOBAL: LEGOINDY 0x029e72a0
 extern NuShadowLightManagerUnk nuspecial_shadow_manager;
-// GLOBAL: LEGOINDY 0x029e742c
 extern int nuspecial_nshadowlights;
-// GLOBAL: LEGOINDY 0x029ee75c
 extern nulight_s *nuspecial_shadowlights[4];
-// GLOBAL: LEGOINDY 0x029f23e8
 extern int nuspecial_shadowLightHaveClipOverrides;
-// GLOBAL: LEGOINDY 0x029ef2d4
 extern int nuspecial_shadowLightClipOverrides[4];
 
-// FUNCTION: LEGOINDY 0x006e7820
 void NuSpecialAddShadowLight(nulight_s *light) {
     if (nuspecial_nshadowlights < 4 && light->enabled != 0 && light->shadow_active == 0 && light->casts_shadow != 0) {
         light->shadow_active = 1;
@@ -908,9 +834,7 @@ void NuSpecialAddShadowLight(nulight_s *light) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x029e0a50
 extern unsigned char g_dynamicLightUsed[20];
-// GLOBAL: LEGOINDY 0x029f8b40
 extern NuDynamicLight g_dynamicLights[20];
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -918,7 +842,6 @@ static inline nulight_s *Unk_GetDynamicLight(int i) {
     return g_dynamicLightUsed[i] ? (nulight_s *)&g_dynamicLights[i] : 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e7880
 void Unk_006e7880(void) {
     for (int i = 0; i != 20; i++) {
         nulight_s *light = Unk_GetDynamicLight(i);
@@ -928,7 +851,6 @@ void Unk_006e7880(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e78d0
 void NuSpecialClearShadowLights(void) {
     for (int i = 0; i != nuspecial_nshadowlights; i++) {
         nuspecial_shadowlights[i]->shadow_active = 0;
@@ -937,27 +859,22 @@ void NuSpecialClearShadowLights(void) {
     nuspecial_nshadowlights = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e7910
 int NuSpecialGetActiveShadowLights(void) {
     return nuspecial_nshadowlights;
 }
 
-// FUNCTION: LEGOINDY 0x006e7920
 int NuSpecialHasActiveShadowLights(void) {
     return nuspecial_nshadowlights > 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e7930
 nulight_s *NuSpecialGetShadowLight(int index) {
     return nuspecial_shadowlights[index];
 }
 
-// FUNCTION: LEGOINDY 0x006e7940
 int NuSpecialHaveShadowClipTestResults(void) {
     return nuspecial_shadowLightHaveClipOverrides;
 }
 
-// FUNCTION: LEGOINDY 0x006e7950
 int NuSpecialGetShadowClipTestResult(int index) {
     if (nuspecial_shadowLightHaveClipOverrides == 0) {
         return -1;
@@ -965,12 +882,10 @@ int NuSpecialGetShadowClipTestResult(int index) {
     return nuspecial_shadowLightClipOverrides[index];
 }
 
-// FUNCTION: LEGOINDY 0x006e7970
 void NuSpecialClearShadowClipTestResults(void) {
     nuspecial_shadowLightHaveClipOverrides = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e7980
 void NuSpecialSetShadowClipTestResultsOff(void) {
     nuspecial_shadowLightHaveClipOverrides = 1;
     nuspecial_shadowLightClipOverrides[0] = 0;
@@ -979,7 +894,6 @@ void NuSpecialSetShadowClipTestResultsOff(void) {
     nuspecial_shadowLightClipOverrides[3] = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e79b0
 void NuSplineList(nugscn_s *scene) {
     if (scene != 0) {
         nugspline_s *spline = scene->splines;
@@ -989,7 +903,6 @@ void NuSplineList(nugscn_s *scene) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e79e0
 nugspline_s *NuSplineFind(nugscn_s *scene, char *name) {
     int i;
     nugspline_s *s;
@@ -1007,7 +920,6 @@ nugspline_s *NuSplineFind(nugscn_s *scene, char *name) {
 int NuStrNICmp(const char *a, const char *b, int n);
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7a30
 i32 NuSplineFindAllSub(nugscn_s *scene, char *name, nugspline_s **results, i32 capacity) {
     i32 count;
     nugspline_s *spline;
@@ -1028,7 +940,6 @@ i32 NuSplineFindAllSub(nugscn_s *scene, char *name, nugspline_s **results, i32 c
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x006e7a90
 int NuSplineFindAllBeg(nugscn_s *scene, char *name, nugspline_s **results, int capacity) {
     if (capacity <= 0 || scene == 0) {
         return 0;
@@ -1046,7 +957,6 @@ int NuSplineFindAllBeg(nugscn_s *scene, char *name, nugspline_s **results, int c
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x006e7af0
 nugspline_s *NuSplineFindNextBeg(nugscn_s *scene, char *name, nugspline_s *previous) {
     if (scene == 0) {
         return 0;
@@ -1065,7 +975,6 @@ nugspline_s *NuSplineFindNextBeg(nugscn_s *scene, char *name, nugspline_s *previ
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7b50
 void NuSplineGetRandomPoint(nugspline_s *spline, nuvec_s *point) {
     i32 index = rand() % spline->length;
     i32 next_index = (index + 1) % spline->length;
@@ -1074,20 +983,15 @@ void NuSplineGetRandomPoint(nugspline_s *spline, nuvec_s *point) {
     NuVecLerp(point, start, end, (f32)((rand() & 0x7fff) * (1.0 / 32768.0)));
 }
 
-// GLOBAL: LEGOINDY 0x029ee5f8
 extern u32 NuQFntModeStack[16];
-// GLOBAL: LEGOINDY 0x029f3b9c
 extern i32 NuQFntModeStackIndex;
-// GLOBAL: LEGOINDY 0x029f3b94
 extern i32 g_unk029f3b94;
 
-// FUNCTION: LEGOINDY 0x006e7bc0
 void Unk_006e7bc0(i32 value) {
     g_unk029f3b94 = value;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7bd0
 void NuQFntPushPrintMode(u32 mode) {
     if (NuQFntModeStackIndex < 16) {
         NuQFntModeStack[NuQFntModeStackIndex++] = NuQFntMode;
@@ -1096,14 +1000,12 @@ void NuQFntPushPrintMode(u32 mode) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7c10
 void NuQFntPopPrintMode(void) {
     if (NuQFntModeStackIndex > 0) {
         NuQFntMode = NuQFntModeStack[--NuQFntModeStackIndex];
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e7c30
 i32 Unk_006e7c30(void) {
     return g_unk029f3b94;
 }
@@ -1145,7 +1047,6 @@ struct vufnt_s {                                // size 0x4c
 typedef struct vufnt_s VUFNT;
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7c40
 void NuQFntSetICGap(VUFNT *font, f32 ic_gap) {
     if (font == NULL) {
         font = system_qfont;
@@ -1155,11 +1056,9 @@ void NuQFntSetICGap(VUFNT *font, f32 ic_gap) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x029f3b88
 extern f32 nuqfnt_space_width;
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7c60
 void NuQFntSetSpaceWidth(VUFNT *font, f32 width) {
     nuqfnt_space_width = width;
 }
@@ -1171,37 +1070,25 @@ void NuQFntSetSpaceWidth(VUFNT *font, f32 width) {
        */
 
 #define NUQFNT_CS_HALF_HEIGHT 2 /* unit width, half height */
-// GLOBAL: LEGOINDY 0x0097824c
 extern f32 qfnt_height_scale;
-// GLOBAL: LEGOINDY 0x00978248
 extern f32 qfnt_len_scale;
-// GLOBAL: LEGOINDY 0x029f3b84
 extern f32 qfnt_offscale_y;
-// GLOBAL: LEGOINDY 0x029f3b80
 extern f32 qfnt_offscale_x;
-// GLOBAL: LEGOINDY 0x00978244
 extern f32 qfnt_rezscale_h;
-// GLOBAL: LEGOINDY 0x00978240
 extern f32 qfnt_rezscale_w;
-// GLOBAL: LEGOINDY 0x029f3b90
 extern i32 nuqfnt_cs_mode;
-// GLOBAL: LEGOINDY 0x00978248
 extern float g_NuSpecialF_00978248;
-// GLOBAL: LEGOINDY 0x0097824c
 extern float g_NuSpecialF_0097824c;
 
-// FUNCTION: LEGOINDY 0x006e7c70
 float NuQFntGetLengthScale(void) {
     return g_NuSpecialF_00978248;
 }
 
-// FUNCTION: LEGOINDY 0x006e7c80
 float NuQFntGetHeightScale(void) {
     return g_NuSpecialF_0097824c;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7c90
 i32 NuQFntSetCoordinateSystem(i32 mode) {
     i32 previous = nuqfnt_cs_mode;
     nuqfnt_cs_mode = mode;
@@ -1242,14 +1129,11 @@ i32 NuQFntSetCoordinateSystem(i32 mode) {
     return previous;
 }
 
-// GLOBAL: LEGOINDY 0x029e4b70
 extern i32 NuQFntCSModeStack[16];
-// GLOBAL: LEGOINDY 0x029f3b98
 extern i32 NuQFntCSModeStackIndex;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7d90
 void NuQFntPushCoordinateSystem(i32 mode) {
     if (NuQFntCSModeStackIndex < 16) {
         NuQFntCSModeStack[NuQFntCSModeStackIndex++] = nuqfnt_cs_mode;
@@ -1259,23 +1143,19 @@ void NuQFntPushCoordinateSystem(i32 mode) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7dc0
 void NuQFntPopCoordinateSystem(void) {
     if (NuQFntCSModeStackIndex > 0) {
         NuQFntSetCoordinateSystem(NuQFntCSModeStack[--NuQFntCSModeStackIndex]);
     }
 }
 
-// GLOBAL: LEGOINDY 0x029f3b90
 extern i32 g_unk029f3b90;
 
-// FUNCTION: LEGOINDY 0x006e7de0
 i32 Unk_006e7de0(void) {
     return g_unk029f3b90;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7df0
 u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode) {
     i32 middle = count / 2;
     i32 low;
@@ -1309,7 +1189,6 @@ u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7e90
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character) {
     if (font == NULL) {
         font = system_qfont;
@@ -1324,7 +1203,6 @@ unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7ec0
 void NuQFntEncodeUnicodeString(VUFNT *font, u16 *text) {
     if (font == NULL) {
         font = system_qfont;
@@ -1341,7 +1219,6 @@ void NuQFntEncodeUnicodeString(VUFNT *font, u16 *text) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e7f10
 void NuQFntUTF8toQCode(VUFNT *font, char *text, u16 *encoded) {
     if (font == NULL) {
         font = system_qfont;
@@ -1375,16 +1252,12 @@ struct QFntViewUnk {
     QFntGlyphUnk *glyphs;
 };
 
-// GLOBAL: LEGOINDY 0x029f3b8c
 extern QFntViewUnk *g_unk029f3b8c;
-// GLOBAL: LEGOINDY 0x029f3b88
 extern f32 g_unk029f3b88;
-// GLOBAL: LEGOINDY 0x00978248
 extern f32 g_NuSpecialF_00978248;
 
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
-// FUNCTION: LEGOINDY 0x006e7fa0
 f32 NuQFntPrintLenW(vufnt_s *font_, u16 *str) {
     QFntViewUnk *font = (QFntViewUnk *)font_;
     VUFNT *vufnt;
@@ -1451,7 +1324,6 @@ struct QFntUtf8Unk {
     VUCHARIDX *unicode_map; // 0x38
 };
 
-// FUNCTION: LEGOINDY 0x006e80b0
 f32 NuQFntStringWidthUTF8Unk(QFntUtf8Unk *font, char *str) {
     VUFNT *vufnt;
     f32 length;
@@ -1509,7 +1381,6 @@ f32 NuQFntStringWidthUTF8Unk(QFntUtf8Unk *font, char *str) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e81d0
 f32 NuQFntHeight(VUFNT *font) {
     if (font == NULL) {
         font = system_qfont;
@@ -1521,7 +1392,6 @@ f32 NuQFntHeight(VUFNT *font) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8200
 f32 NuQFntBaseline(VUFNT *font) {
     if (font == NULL) {
         font = system_qfont;
@@ -1532,13 +1402,10 @@ f32 NuQFntBaseline(VUFNT *font) {
     return *font->y_scale * font->baseline * qfnt_height_scale;
 }
 
-// GLOBAL: LEGOINDY 0x00978254
 extern f32 qfnt_justify_stretch;
-// GLOBAL: LEGOINDY 0x00978250
 extern f32 qfnt_justify_squash;
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8230
 void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch) {
     qfnt_justify_squash = 1.0f > squash ? 1.0f : squash;
     qfnt_justify_stretch = 1.0f > stretch ? 1.0f : stretch;
@@ -1556,19 +1423,16 @@ typedef struct nuqfnt_render_data_s { // size 0x58
 } NUQFNT_RENDER_DATA;
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8280
 void NuQFntSetRS(void *stream, VUFNT *font) {
     font->mode = 1;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8290
 void NuQFntSetMtxRS(void *stream, VUFNT *font, NUMTX *matrix) {
     font->platform_data->matrix = *matrix;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e82b0
 void NuQFntSetScaleRS(void *stream, VUFNT *font, f32 x_scale, f32 y_scale) {
     *font->x_scale = x_scale;
     if ((NuQFntMode & 4) != 0) {
@@ -1579,13 +1443,11 @@ void NuQFntSetScaleRS(void *stream, VUFNT *font, f32 x_scale, f32 y_scale) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e82f0
 void NuQFntSetColourRS(void *stream, VUFNT *font, u32 colour) {
     font->platform_data->colour = colour;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8300
 void NuQFntSet(VUFNT *font) {
     if (font == NULL) {
         font = system_qfont;
@@ -1597,7 +1459,6 @@ void NuQFntSet(VUFNT *font) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8330
 void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale) {
     if (font == NULL) {
         font = system_qfont;
@@ -1619,7 +1480,6 @@ typedef struct rndrstream_s RNDRSTREAM;
 void NuQFntSetMtxRS(RNDRSTREAM *stream, NUQFNT *font, NUMTX *mtx);
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8380
 void NuQFntSetMtx(VUFNT *font, NUMTX *mtx) {
     if (font == NULL) {
         font = system_qfont;
@@ -1630,7 +1490,6 @@ void NuQFntSetMtx(VUFNT *font, NUMTX *mtx) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e83b0
 void NuQFntSetColour(VUFNT *font, u32 colour) {
     if (font == NULL) {
         font = system_qfont;
@@ -1640,7 +1499,6 @@ void NuQFntSetColour(VUFNT *font, u32 colour) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e83d0
 f32 NuQFntPrintLenV(vufnt_s *font_, const char *fmt, va_list args) {
     QFntUtf8Unk *font = (QFntUtf8Unk *)font_;
     char buf[1024];
@@ -1649,7 +1507,6 @@ f32 NuQFntPrintLenV(vufnt_s *font_, const char *fmt, va_list args) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8430
 void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z) {
     if (nuqfnt_cs_mode != 4) {
         x = x * qfnt_rezscale_w + qfnt_offscale_x;
@@ -1682,13 +1539,11 @@ struct TEXTURE_ANIM_PROGRAM {       // size 0x1bc
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8490
 void NuAccumulateDifference(i32 a, i32 b, i32 *total) {
     *total += a - b;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e84a0
 void NuQFntWrite(char *path, VUFNT *font) {
     char text[256];
     i32 i;
@@ -1732,7 +1587,6 @@ void NuQFntWrite(char *path, VUFNT *font) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8720
 void NuQFntWriteUniversalFont(char *path, VUFNT *font, char *texture_path) {
     char filename[256];
     char buffer[1024];
@@ -1764,7 +1618,6 @@ void NuQFntWriteUniversalFont(char *path, VUFNT *font, char *texture_path) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8810
 void NuQFntSet2d(VUFNT *font) {
     NuQFntPushPrintMode(NUQFNT_MODE_2D);
     NuQFntSet(font);
@@ -1773,7 +1626,6 @@ void NuQFntSet2d(VUFNT *font) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8880
 void NuQFntSetScale2d(VUFNT *font, f32 x_scale, f32 y_scale) {
     NuQFntPushPrintMode(NUQFNT_MODE_2D);
     NuQFntSetScale(font, x_scale, y_scale);
@@ -1782,7 +1634,6 @@ void NuQFntSetScale2d(VUFNT *font, f32 x_scale, f32 y_scale) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8910
 void NuQFntSetColour2d(VUFNT *font, u32 colour) {
     NuQFntPushPrintMode(NUQFNT_MODE_2D);
     NuQFntSetColour(font, colour);
@@ -1794,7 +1645,6 @@ void NuQFntSetColour2d(VUFNT *font, u32 colour) {
 void NuQFntSetMtx(VUFNT *font, NUMTX *mtx);
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8980
 void NuQFntSetMtx2d(VUFNT *font, NUMTX *matrix) {
     NuQFntPushPrintMode(NUQFNT_MODE_2D);
     NuQFntSetMtx(font, matrix);
@@ -1806,159 +1656,120 @@ typedef struct nunrand_s { // size 0x4
     i32 value;             // 0x0
 } NURAND;
 
-// GLOBAL: LEGOINDY 0x029ef2f8
 extern NURAND texanim_rand;
-// GLOBAL: LEGOINDY 0x029ee700
 static u32 nta_sig_on = 0;
-// GLOBAL: LEGOINDY 0x029ef2d0
 static u32 nta_sig_off = 0;
-// GLOBAL: LEGOINDY 0x029e0a6c
 static u32 nta_sig_old = 0;
-// GLOBAL: LEGOINDY 0x029e4bb8
 static i32 xdeflabtabcnt = 0;
-// GLOBAL: LEGOINDY 0x029f3bac
 static PC_TEXTURE_ANIM_LIST *ntal_free = 0;
-// GLOBAL: LEGOINDY 0x029ee770
 static PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64] = {0};
-// GLOBAL: LEGOINDY 0x029f3ba4
 static void *GHGTextureProgramsPC = 0;
 
-// FUNCTION: LEGOINDY 0x006e89f0
 void Unk_006e89f0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8a00
 void Unk_006e8a00(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8a10
 u8 Unk_006e8a10(void) {
     return 32;
 }
 
-// FUNCTION: LEGOINDY 0x006e8a20
 u8 Unk_006e8a20(void) {
     return 32;
 }
 
-// FUNCTION: LEGOINDY 0x006e8a30
 void Unk_006e8a30(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8a40
 void Unk_006e8a40(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8a50
 void Unk_006e8a50(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8a60
 i32 Unk_006e8a60(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006e8a70
 i32 Unk_006e8a70(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006e8a80
 i32 Unk_006e8a80(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006e8a90
 void Unk_006e8a90(i32 unused) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8aa0
 void Unk_006e8aa0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8ab0
 i32 Unk_006e8ab0(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006e8ac0
 void Unk_006e8ac0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8ad0
 void Unk_006e8ad0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8ae0
 void Unk_006e8ae0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8af0
 void Unk_006e8af0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8b00
 i32 Unk_006e8b00(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006e8b10
 i32 Unk_006e8b10(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006e8b20
 i32 Unk_006e8b20(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006e8b30
 i32 Unk_006e8b30(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006e8b40
 i32 Unk_006e8b40(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006e8b50
 void Unk_006e8b50(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8b60
 void Unk_006e8b60(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8b70
 i32 Unk_006e8b70(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e8b80
 void Unk_006e8b80(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8b90
 void Unk_006e8b90(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006e8ba0
 i32 Unk_006e8ba0(void) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x0097825c
 extern i32 g_unk0097825c;
 
-// FUNCTION: LEGOINDY 0x006e8bb0
 void Unk_006e8bb0(void) {
     g_unk0097825c = NuThreadCreateCriticalSection();
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8bc0
 void NuTexAnimProgSysInit(void) {
     i32 i;
     GHGTextureProgramsPC = NULL;
@@ -1975,14 +1786,12 @@ void NuTexAnimProgSysInit(void) {
     texanim_rand.value = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e8c20
 void Unk_006e8c20(void) {
     GHGTextureProgramsPC = 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8c30
 TEXTURE_ANIM_PROGRAM *NuTexAnimProgFind(const char *name) {
     TEXTURE_ANIM_PROGRAM *program;
     for (program = (TEXTURE_ANIM_PROGRAM *)GHGTextureProgramsPC; program != NULL; program = program->next) {
@@ -1995,7 +1804,6 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgFind(const char *name) {
 
 extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
 
-// FUNCTION: LEGOINDY 0x006e8c60
 void _NuTexAnimProgDestroy(TEXTURE_ANIM_PROGRAM *program) {
     if (program->previous != NULL) {
         program->previous->next = program->next;
@@ -2011,7 +1819,6 @@ void _NuTexAnimProgDestroy(TEXTURE_ANIM_PROGRAM *program) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8cb0
 void NuTexAnimProgInit(TEXTURE_ANIM_PROGRAM *program) {
     i32 i;
     if (program == NULL) {
@@ -2059,7 +1866,6 @@ void NuTexAnimProgInit(TEXTURE_ANIM_PROGRAM *program) {
 #define TEXANIM_OP_TEXR 1
 
 #define TEXANIM_OP_TEX 0
-// GLOBAL: LEGOINDY 0x029e4c00
 static i32 TextureAnimationLabelOffsetsPrivate[64] = {0};
 
 // TCS layout, from saga-pc nu2api/nufile/nufile.h
@@ -2068,7 +1874,6 @@ typedef i32 NUFILE;
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8d20
 TEXTURE_ANIM_PROGRAM *NuTexAnimProgCreate(VARIPTR *buffer, i32 extra_bytes, const char *name) {
     TEXTURE_ANIM_PROGRAM *program;
     if (buffer != NULL) {
@@ -2092,7 +1897,6 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgCreate(VARIPTR *buffer, i32 extra_bytes, cons
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8d90
 void NuTexAnimProgWrite(char *path, TEXTURE_ANIM_PROGRAM *program) {
     NUFILE file = NuFileOpen(path, 1);
     if (file != 0) {
@@ -2102,7 +1906,6 @@ void NuTexAnimProgWrite(char *path, TEXTURE_ANIM_PROGRAM *program) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8dd0
 TEXTURE_ANIM_PROGRAM *NuTexAnimProgRead(VARIPTR *buffer, char *path) {
     TEXTURE_ANIM_PROGRAM *program = NULL;
     TEXTURE_ANIM_PROGRAM *head;
@@ -2136,7 +1939,6 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgRead(VARIPTR *buffer, char *path) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e8e80
 void NuTexAnimProgAssembleEnd(TEXTURE_ANIM_PROGRAM *program) {
     i16 index = 0;
     while (index < program->instruction_count) {
@@ -2199,7 +2001,6 @@ struct PC_TEXTURE_ANIM_ENV {
     u8 flags;
 };
 
-// FUNCTION: LEGOINDY 0x006e8f50
 void _NuTexAnimEnvDestroy(PC_TEXTURE_ANIM_ENV *environment) {
     if ((environment->flags & 1) != 0) {
         NuMemFreeFn(environment, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 536);

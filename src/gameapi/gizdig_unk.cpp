@@ -8,7 +8,6 @@
 #include "lb1/gameapi/gameanim_unk.h"
 #include "lb1/gameapi/gizmo_unk.h"
 
-// FUNCTION: LEGOINDY 0x00480a60
 static f32 NuSinApprox(i32 angle);
 
 extern "C" void *memset(void *dst, int value, unsigned int size);
@@ -81,23 +80,18 @@ i32 NuFParGetWord(NUFPAR *parser);
 char *NuSpecialGetName(nuhspecial_s *sp);
 
 i32 GetSfxId(char *name);
-// GLOBAL: LEGOINDY 0x009109d0
 extern i32 GizDigSFX_load_version;
-// GLOBAL: LEGOINDY 0x009bd2f8
 extern GIZDIG_s *GizDigSFX_dig;
 
-// FUNCTION: LEGOINDY 0x00480c80
 void GizDigSFX_processsfx(NUFPAR *parser) {
     if (GizDigSFX_dig != 0 && NuFParGetWord(parser) && GizDigSFX_dig->sfx_process == -1) {
         GizDigSFX_dig->sfx_process = GetSfxId(parser->word_buf);
     }
 }
 
-// FUNCTION: LEGOINDY 0x00480ce0
 void GizDigSFX_completesfx(NUFPAR *parser) {
 }
 
-// FUNCTION: LEGOINDY 0x00480cf0
 void GizDigSFX_returnsfx(NUFPAR *parser) {
 }
 
@@ -158,7 +152,6 @@ i32 GizmoFileReadName(char *name);
 
 void GizDigUnk00480ea0(GIZDIG_s *dig);
 
-// FUNCTION: LEGOINDY 0x00480e50
 static char *CopyUntilUnderscore(char *dst, const char *src, i32 max) {
     char *ret = dst;
     i32 i = 0;
@@ -182,7 +175,6 @@ static char *CopyUntilUnderscore(char *dst, const char *src, i32 max) {
     return ret;
 }
 
-// FUNCTION: LEGOINDY 0x00480ea0
 void GizDigUnk00480ea0(GIZDIG_s *dig) {
     char buf[0x40];
     if (dig != NULL && (*(u8 *)((char *)dig + 0x58) & 0x40)) {
@@ -199,7 +191,6 @@ void GizDigUnk00480ea0(GIZDIG_s *dig) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00480f50
 static void edgizdig_ReadAnimSetData(GAMEANIMOBJ_s *object, u8 version) {
     if (object == NULL) {
         return;
@@ -212,7 +203,6 @@ static void edgizdig_ReadAnimSetData(GAMEANIMOBJ_s *object, u8 version) {
     data[0] = EdFileReadShort();
 }
 
-// FUNCTION: LEGOINDY 0x00480f90
 i32 GizDigs_Load(void *world_ptr, void *sys_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZDIGSYS_s *sys = (GIZDIGSYS_s *)sys_ptr;
@@ -275,7 +265,6 @@ i32 GizDigs_Load(void *world_ptr, void *sys_ptr) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00481230
 void GizDigs_PostLoad(void *world, void *sys_ptr) {
     GIZDIGSYS_s *sys = (GIZDIGSYS_s *)sys_ptr;
     if (sys == NULL) {
@@ -290,7 +279,6 @@ void GizDigs_PostLoad(void *world, void *sys_ptr) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004812a0
 void GizDigs_AddLevelSfx(void *world, void *sys_ptr, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
     GIZDIGSYS_s *sys = (GIZDIGSYS_s *)sys_ptr;
     if (sys == NULL) {
@@ -322,7 +310,6 @@ void *GizDigs_ReserveBufferSpace(void *world_ptr) {
     return sys;
 }
 
-// FUNCTION: LEGOINDY 0x00481430
 void GizmoDig_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo == NULL) {
         return;
@@ -344,7 +331,6 @@ void GizmoDig_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004814f0
 void GizDig_SetVisibility(GIZDIG_s *dig, i32 visible) {
     if (dig != NULL) {
         GameAnimSet_SetVisibility(dig->anim_set, visible);
@@ -352,14 +338,12 @@ void GizDig_SetVisibility(GIZDIG_s *dig, i32 visible) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00481540
 void GizmoDig_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         GizDig_SetVisibility((GIZDIG_s *)gizmo->object, visible);
     }
 }
 
-// FUNCTION: LEGOINDY 0x00481590
 nuvec_s *GizmoDig_GetPos(GIZMO *gizmo) {
     if (gizmo != NULL && gizmo->object != NULL) {
         return &((GIZDIG_s *)gizmo->object)->position;
@@ -369,7 +353,6 @@ nuvec_s *GizmoDig_GetPos(GIZMO *gizmo) {
 
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *m, i32 flag);
 
-// FUNCTION: LEGOINDY 0x004815b0
 void FUN_004815b0(u8 *obj) {
     struct {
         f32 m[16];
@@ -411,7 +394,6 @@ struct FUN_00481690_hdr {
     u16 count;
 };
 
-// FUNCTION: LEGOINDY 0x00481690
 void GizDigs_Reset(void *unused, FUN_00481690_hdr *hdr, u32 *bits) {
     if (hdr == NULL) {
         return;
@@ -508,7 +490,6 @@ struct DigDebrisSys {
     DigDebrisEntry *entries; // 0x08
 };
 
-// GLOBAL: LEGOINDY 0x009109c8
 extern i32 dig_gizmotype_id;
 
 struct HINT_s {
@@ -545,12 +526,10 @@ struct Unk0063c2e0B {
     u16 id;
 };
 
-// FUNCTION: LEGOINDY 0x004823b0
 i32 GizDigs_AngleTodig(nuvec_s *pos, GIZDIG_s *dig) {
     return NuAtan2D(dig->position.x - pos->x, dig->position.z - pos->z);
 }
 
-// FUNCTION: LEGOINDY 0x00482400
 i32 GizDig_AnimComplete(GIZDIG_s *dig) {
     if (dig != NULL && dig->anim_set != NULL) {
         if (dig->flags & 0x80) {
@@ -578,7 +557,6 @@ struct DigUserView_s {
     u32 flags9c; // 0x9c
 };
 
-// FUNCTION: LEGOINDY 0x00482440
 i32 GizDig_ObjAnimComplete(DigUserView_s *obj) {
     if (obj->flags58 & 2) {
         return 0;
@@ -600,7 +578,6 @@ i32 GizDig_ObjAnimComplete(DigUserView_s *obj) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x004824e0
 i32 GizDigs_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -609,7 +586,6 @@ i32 GizDigs_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00482500
 void GizDigs_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *sys_ptr) {
     GIZDIGSYS_s *sys = (GIZDIGSYS_s *)sys_ptr;
     if (sys == NULL) {
@@ -622,12 +598,10 @@ void GizDigs_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *sy
     }
 }
 
-// FUNCTION: LEGOINDY 0x00482580
 char *GizmoDig_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZDIG_s *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x004825a0
 i32 GizmoDig_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     GIZDIG_s *dig = (GIZDIG_s *)gizmo->object;
     if (((dig->visible || dig->s7c != -1) && dig->active) || b != 0) {
@@ -652,7 +626,6 @@ i32 GizmoDig_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00482630
 char *GizmoDig_GetOutputName(GIZMO *gizmo, i32 output) {
     switch (output) {
         case 0:
@@ -665,17 +638,14 @@ char *GizmoDig_GetOutputName(GIZMO *gizmo, i32 output) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00482670
 i32 GizmoDig_GetNumOutputs(GIZMO *gizmo) {
     return 3;
 }
 
-// FUNCTION: LEGOINDY 0x00482680
 void *GizDigs_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(GIZDIGPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x004826a0
 void GizDigs_ClearProgress(void *world, void *progress_ptr) {
     GIZDIGPROGRESS *progress = (GIZDIGPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -687,7 +657,6 @@ void GizDigs_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00482700
 void GizDigs_StoreProgress(void *world, void *sys_ptr, void *progress_ptr) {
     GIZDIGSYS_s *sys = (GIZDIGSYS_s *)sys_ptr;
     GIZDIGPROGRESS *progress = (GIZDIGPROGRESS *)progress_ptr;
@@ -731,10 +700,8 @@ void GizDigs_Reset(void *world, void *sys, void *progress);
 void GizDigs_LateUpdate(void *world, void *sys, f32 dt);
 
 void GizDigs_Draw(void *world, void *sys, f32 dt);
-// GLOBAL: LEGOINDY 0x009109c8
 i32 dig_gizmotype_id = -1;
 
-// FUNCTION: LEGOINDY 0x004828d0
 ADDGIZMOTYPE *GizDig_RegisterGizmo(i32 type_id) {
     static char *name = "GizDig";
     static ADDGIZMOTYPE addtype;
@@ -935,7 +902,6 @@ extern struct partdebrissys_s;
 void AddPartDebris(partdebrissys_s *sys, i32 index, nuvec_s *position);
 
 // from lb1 gameapi/gizdig_unk.cpp
-// FUNCTION: LEGOINDY 0x00482bb0
 static void FUN_00482bb0(Unklb1x_63c_a10Obj *o, i32 debris, i32 part) {
     nuvec_s v;
     NuVecRotateY(&v, &g_unk00910a00, o->angle);

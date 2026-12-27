@@ -45,7 +45,6 @@ typedef struct TECHNOPROGRESS_s {
     u32 done[1];    // 0x08
 } TECHNOPROGRESS;
 
-// GLOBAL: LEGOINDY 0x009332d8
 static char *Techno_OutputNames[3] = {"Active", "Special Button Down", "Got Handle"};
 
 typedef struct TECHNOTYPE_s {
@@ -227,7 +226,6 @@ struct Unklb1x_5a7_210Obj {
     char pad141c[0x1648 - 0x141c];
 };
 
-// FUNCTION: LEGOINDY 0x00599fe0
 i32 Technos_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -236,17 +234,14 @@ i32 Technos_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0059a070
 char *Techno_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((TECHNO *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0059a090
 i32 Techno_GetNumOutputs(GIZMO *gizmo) {
     return 3;
 }
 
-// FUNCTION: LEGOINDY 0x0059a0a0
 char *Techno_GetOutputName(GIZMO *gizmo, i32 output_index) {
     if ((u32)output_index <= 2) {
         return Techno_OutputNames[output_index];

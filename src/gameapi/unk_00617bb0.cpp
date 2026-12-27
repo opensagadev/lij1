@@ -163,7 +163,6 @@ struct Unk5d4710View {
     i32 field238;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unklb1x_5f0_4d0Inner {
@@ -277,7 +276,6 @@ struct Unklb1x_5f0_f60Item {
     Unk5f0f60Cnt *p8;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unk5d47c0 {
@@ -1706,7 +1704,6 @@ struct MkdCam {
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
-// FUNCTION: LEGOINDY 0x00617bb0
 void ResetCoinPacket(COINPACKET_s *packet) {
     if (packet != 0) {
         packet->scale = 1.0f;
@@ -1716,7 +1713,6 @@ void ResetCoinPacket(COINPACKET_s *packet) {
 }
 
 #include "lb1/legogame/leveldata_unk.h"
-// GLOBAL: LEGOINDY 0x00aab270
 extern i32 SuperStory;
 
 extern i32 DoubleScore;
@@ -1732,7 +1728,6 @@ typedef struct player_coin_packet_s { // size 0x10
     f32 multiplier_time;              // 0xc
 } PLAYER_COIN_PACKET;
 
-// FUNCTION: LEGOINDY 0x00617bd0
 void UpdateCoinPacket(PLAYER_COIN_PACKET *packet, i32 active, i32 player_index) {
     u32 decrement;
     if (packet == NULL) {
@@ -1774,7 +1769,6 @@ void UpdateCoinPacket(PLAYER_COIN_PACKET *packet, i32 active, i32 player_index) 
     }
 }
 
-// FUNCTION: LEGOINDY 0x00617d00
 i32 CoinsGoToMainTotal() {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
     if (world->area != 0 && (world->area->flags & 0x40) != 0) {
@@ -1827,7 +1821,6 @@ struct Unklb1x00636060Msg {
     i8 index; // 0x101
 };
 
-// FUNCTION: LEGOINDY 0x00617d50
 void PartUpdate_Heart(Unk00617d50Obj *o) {
     nuvec_s pos = o->pos;
     o->s13e = (u16)(i32)((f64)o->s13e + FRAMETIME * 16384.0);
@@ -2006,7 +1999,6 @@ struct Unklb1x_639_1b0Obj {
     char pad15be[0x1648 - 0x15be];
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unk0063a2f0Def {

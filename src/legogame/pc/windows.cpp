@@ -31,7 +31,6 @@ struct CURSORMTL_s {
     u16 tid; // 0x74
 };
 
-// GLOBAL: LEGOINDY 0x009cc750
 extern CURSORMTL_s *g_mouseCursorMtl;
 
 extern "C" f32 PcInputMouseX(void);
@@ -43,12 +42,9 @@ f32 PcInputAspectRatio(void);
 void FUN_006c5bf0(i32 cs);
 
 void NuRndrRectUV2dNoScale(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 col, void *mtl);
-// GLOBAL: LEGOINDY 0x029dde2c
 extern i32 NuPrimCSPos;
-// GLOBAL: LEGOINDY 0x00b0b9f8
 extern i32 NuPrimCoordSystemStack[];
 
-// FUNCTION: LEGOINDY 0x005203a0
 extern "C" void PCRenderMouseCursor(f32 size) {
     f32 x = PcInputMouseX();
     f32 y = PcInputMouseY();
@@ -62,7 +58,6 @@ extern "C" void PCRenderMouseCursor(f32 size) {
 }
 
 // from saga-pc nu2api/pc_window.cpp
-// FUNCTION: LEGOINDY 0x00520450
 const char *GetPCStartupMessage(void) {
     return NULL;
 }
@@ -71,11 +66,8 @@ struct PcSettingsSaveView {
     void FUN_0051ca30();
 };
 
-// GLOBAL: LEGOINDY 0x009203b0
 extern PcSettingsSaveView g_PCSettings;
-// GLOBAL: LEGOINDY 0x00ad4ea4
 extern void *g_hwnd_ad4ea4;
-// GLOBAL: LEGOINDY 0x009cc764
 extern u32 g_pcScreenSaverEnabled;
 
 struct PC_STICKYKEYS_V {
@@ -92,11 +84,8 @@ struct PC_FILTERKEYS_V {
     u32 iBounceMSec;
 };
 
-// GLOBAL: LEGOINDY 0x00921b2c
 extern PC_STICKYKEYS_V PcStickyKeys;
-// GLOBAL: LEGOINDY 0x00921b34
 extern PC_STICKYKEYS_V PcToggleKeys;
-// GLOBAL: LEGOINDY 0x00921b3c
 extern PC_FILTERKEYS_V PcFilterKeys;
 
 __declspec(dllimport) i32 __stdcall DestroyWindow(void *hwnd);
@@ -115,7 +104,6 @@ void PcDestroyPlatform(void);
 
 void RelaunchMediaCenterIfNecessary();
 
-// FUNCTION: LEGOINDY 0x00520460
 extern "C" __declspec(noinline) void FUN_00520460(void) {
     g_PCSettings.FUN_0051ca30();
     DestroyWindow(g_hwnd_ad4ea4);
@@ -131,13 +119,9 @@ extern "C" __declspec(noinline) void FUN_00520460(void) {
     SetThreadExecutionState(0x80000000);
 }
 
-// GLOBAL: LEGOINDY 0x00ad4ea0
 extern void *g_hinst_00ad4ea0;
-// GLOBAL: LEGOINDY 0x00ad4ea8
 extern i32 g_ncmdshow_00ad4ea8;
-// GLOBAL: LEGOINDY 0x00921b54
 extern void *g_00921b54;
-// GLOBAL: LEGOINDY 0x009cc590
 extern char g_009cc590[];
 
 extern "C" void SetAccessibility(u8 restore);
@@ -155,7 +139,6 @@ extern void *(__stdcall *g_fn_lb1x02a17908)(i32);
 extern void(__stdcall *g_fn_02a178f4)(void *);
 extern void(__stdcall *g_fn_02a17d60)(i32, i32);
 
-// FUNCTION: LEGOINDY 0x005204e0
 extern "C" i32 __stdcall FUN_005204e0(void *hinst, void *prev, char *cmdline, i32 ncmdshow) {
     g_hinst_00ad4ea0 = hinst;
     g_ncmdshow_00ad4ea8 = ncmdshow;
@@ -183,7 +166,6 @@ extern "C" void FUN_00520460(void);
 extern "C" __declspec(noreturn) void exit(int);
 
 // from saga-pc nu2api/pc_window.cpp
-// FUNCTION: LEGOINDY 0x005205b0
 extern "C" void PcQuitToWindows(void) {
     FUN_00520460();
     exit(0);
@@ -196,33 +178,19 @@ struct Unk00518bf0 {
 };
 
 extern PcWindowCallback g_pcWindowCallbacks[];
-// GLOBAL: LEGOINDY 0x009cc760
 extern i32 g_pcWindowCallbackCount;
-// GLOBAL: LEGOINDY 0x00ad4e9c
 extern i32 g_unk00ad4e9c;
-// GLOBAL: LEGOINDY 0x00921b00
 extern i32 g_unk00921b00;
-// GLOBAL: LEGOINDY 0x009cc748
 extern i32 g_pcClientX;
-// GLOBAL: LEGOINDY 0x009cc74c
 extern i32 g_pcClientY;
-// GLOBAL: LEGOINDY 0x00921b20
 extern u32 g_unk00921b20;
-// GLOBAL: LEGOINDY 0x00921b24
 extern u32 g_unk00921b24;
-// GLOBAL: LEGOINDY 0x009207c4
 extern i32 g_unk009207c4;
-// GLOBAL: LEGOINDY 0x009207c8
 extern i32 g_unk009207c8;
-// GLOBAL: LEGOINDY 0x009cc740
 extern f32 g_pcMouseX;
-// GLOBAL: LEGOINDY 0x009cc744
 extern f32 g_pcMouseY;
-// GLOBAL: LEGOINDY 0x009cc758
 extern i32 g_unk009cc758;
-// GLOBAL: LEGOINDY 0x009cc560
 extern void *g_unk009cc560;
-// GLOBAL: LEGOINDY 0x009cbc88
 extern Unk00518bf0 nu_keyboard_owner;
 
 __declspec(dllimport) void __stdcall PostQuitMessage(i32 code);
@@ -241,7 +209,6 @@ extern "C" void PcKeyUp(i32 scan_code);
 
 extern "C" void PcKeyDown(i32 scan_code);
 
-// FUNCTION: LEGOINDY 0x005205c0
 i32 __stdcall FUN_005205c0(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
     for (i32 i = 0; i < g_pcWindowCallbackCount; i++) {
         i32 handled = 0;
@@ -387,25 +354,16 @@ __declspec(dllimport) i32 __stdcall SendMessageA(HWND__ *hwnd, u32 msg, u32 wpar
 extern "C" void *memset(void *dst, int value, unsigned int size);
 
 i32 NuPCCreateWindowFromHWnd(HWND__ *hwnd, i32 show);
-// GLOBAL: LEGOINDY 0x009cc544
 extern PC_WNDCLASSEXA g_pcWindowClass;
-// GLOBAL: LEGOINDY 0x009cc574
 extern PC_MSG g_pcWindowMessage;
-// GLOBAL: LEGOINDY 0x009cbe30
 extern i32 g_unk009cbe30;
-// GLOBAL: LEGOINDY 0x009cc2d8
 extern i32 g_unk009cc2d8;
-// GLOBAL: LEGOINDY 0x009cc2dc
 extern i32 g_unk009cc2dc;
-// GLOBAL: LEGOINDY 0x009207cc
 extern i32 g_unk009207cc;
-// GLOBAL: LEGOINDY 0x009207d0
 extern i32 g_unk009207d0;
-// GLOBAL: LEGOINDY 0x00921b04
 extern i32 g_unk00921b04;
 
 // from saga-pc nu2api/pc_window.cpp (CreateGameWindow)
-// FUNCTION: LEGOINDY 0x005209c0
 i32 NuPCCreateWindow(HINSTANCE__ *instance, i32 show, i32 icon_resource) {
     void *icon = LoadIconA(instance, (const char *)(u32)(u16)icon_resource);
     memset(&g_pcWindowMessage, 0, sizeof(g_pcWindowMessage));

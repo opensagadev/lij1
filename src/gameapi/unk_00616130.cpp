@@ -491,7 +491,6 @@ nuvec_s *GizmoPickup_GetPos(GIZMO *gizmo) {
 }
 
 void GizmoPickups_PostLoad(void *a, void *b);
-// GLOBAL: LEGOINDY 0x009386c4
 i32 pickup_gizmotype_id = -1;
 
 extern "C" i32 EdFileReadInt(void);
@@ -541,7 +540,6 @@ i32 GizmoPickups_Load(void *world_ptr, void *unused) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00618870
 ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id) {
     static char *name = "GizmoPickup";
     static ADDGIZMOTYPE addtype;

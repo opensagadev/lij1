@@ -32,7 +32,6 @@ static i32 GizSpinner_WithinOutput(GIZSPINNER_s *spinner) {
 
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x005a61b0
 extern "C" NUVEC *GizSpinner_GetPos(GIZMO *gizmo_pointer) {
     GIZMO *gizmo = gizmo_pointer;
     if (gizmo == NULL || gizmo->object == NULL) {
@@ -128,14 +127,12 @@ typedef struct SPINNER_s {
 void SpinnerSetVisibilityUnk005a61d0(SPINNER *spinner, i32 visible);
 
 // from lb1 gameapi/unk_005a4410.cpp
-// FUNCTION: LEGOINDY 0x005a6430
 void GizSpinner_SetVisibility(GIZMO_5a6430 *gizmo, i32 visible) {
     if (gizmo != NULL) {
         SpinnerSetVisibilityUnk005a61d0((SPINNER *)gizmo->object, visible);
     }
 }
 
-// FUNCTION: LEGOINDY 0x005a6450
 extern "C" void GizSpinner_GetSpinnerPos(GIZSPINNER_s *spinner, NUVEC *position) {
     if (position != NULL && spinner != NULL) {
         *position = spinner->position;
@@ -144,7 +141,6 @@ extern "C" void GizSpinner_GetSpinnerPos(GIZSPINNER_s *spinner, NUVEC *position)
 
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x005a6e40
 extern "C" i32 GizSpinner_GetOutput(GIZMO *gizmo_pointer, i32 output_index, i32 unused) {
     GIZSPINNER_s *spinner = gizmo_pointer->spinner;
     if (spinner != NULL) {
@@ -153,7 +149,6 @@ extern "C" i32 GizSpinner_GetOutput(GIZMO *gizmo_pointer, i32 output_index, i32 
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005a79d0
 extern "C" f32 GizSpinner_GetNearestTargetPoint(GIZSPINNER_s *spinner, NUVEC *origin, NUVEC *position, NUVEC *direction,
                                                 i32 check_direction) {
     NUVEC positions[8];

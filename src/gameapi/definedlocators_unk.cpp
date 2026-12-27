@@ -1,9 +1,7 @@
 // gameapi/definedlocators_unk.cpp: ported from lb1 (tools/mapping/port.py).
 #include "lb1/nu2api/nucore/nufile.h"
 #include "lb1/nu2api/nucore/nustring.h"
-// GLOBAL: LEGOINDY 0x00ad08c0
 extern char **DefinedLocatorNames;
-// GLOBAL: LEGOINDY 0x00ad08c4
 extern i32 DefinedLocatorCount;
 
 #include "lb1/nu2api/nufile/nufpar.h"
@@ -18,7 +16,6 @@ void NuFParClose(NUFPAR *parser);
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-// FUNCTION: LEGOINDY 0x00601bf0
 void FUN_00601bf0(char *path, void *buf, void *buf_end) {
     i32 count = 0;
     if (path == 0) {
@@ -57,7 +54,6 @@ void FUN_00601bf0(char *path, void *buf, void *buf_end) {
     NuFileClose(file);
 }
 
-// FUNCTION: LEGOINDY 0x00601d40
 i16 DefinedLocators_FindIX(char *name) {
     if (DefinedLocatorNames != 0) {
         for (i32 i = 0; i < DefinedLocatorCount; i++) {
@@ -78,7 +74,6 @@ i32 Text_StripComments(char *text, char *destination, i32 separators);
 
 i32 CharIDFromName(char *name);
 
-// FUNCTION: LEGOINDY 0x00601da0
 char *DefinedLocator_GetName(i16 i) {
     if (DefinedLocatorNames && i >= 0 && i < DefinedLocatorCount) {
         return DefinedLocatorNames[i];
@@ -87,7 +82,6 @@ char *DefinedLocator_GetName(i16 i) {
 }
 
 // from saga legoapi/characters/core/charconfig.cpp
-// FUNCTION: LEGOINDY 0x00601dd0
 static i32 RedirectTextFile(char *text, char *filename, i32 name_size, i32 *char_id) {
     i32 result = 0;
     NUFPAR *parser = NuFParCreateMem("redirect", text, 0xffff);

@@ -75,7 +75,6 @@ struct Unklb1x_41e_b50Plane {
     nuvec_s normal;
 };
 
-// GLOBAL: LEGOINDY 0x00acc6cc
 extern i32 VehicleArea;
 
 // MovePlayerSpline
@@ -666,9 +665,7 @@ struct Unklb1x_424_bf0Noise {
 };
 
 void ResetPlayer(struct gameobject_s *arg0, i32 arg1, struct nuvec_s *arg2, i32 arg3);
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern struct gameobject_s *Player[8];
-// GLOBAL: LEGOINDY 0x00aae218
 extern i32 PLAYERCOUNT;
 
 struct UnkShadowObj {
@@ -678,14 +675,11 @@ struct UnkShadowObj {
     f32 floor_height;
 };
 
-// GLOBAL: LEGOINDY 0x00909300
 extern f32 ComplexShadowBase;
-// GLOBAL: LEGOINDY 0x00acc6cc
 extern i32 VehicleArea;
 
 void NuRndrShadowDirCol(const NUVEC *direction, u32 colour, f32 near_distance, f32 far_distance);
 
-// FUNCTION: LEGOINDY 0x00421f90
 void ConfigureComplexShadow(UnkShadowObj *object) {
     NUVEC direction;
     f32 distance;
@@ -759,7 +753,6 @@ struct GCDataView2 {
     char pad23d[3];
 };
 
-// FUNCTION: LEGOINDY 0x00422760
 struct gameobject_s *GetOtherActivePlayer(struct gameobject_s *object) {
     struct gameobject_s *other = 0;
     if (object == Player[0]) {
@@ -852,7 +845,6 @@ static void NuMtxCopyInline_422bf0(f32 *dst, f32 *src) {
     dst[15] = src[15];
 }
 
-// FUNCTION: LEGOINDY 0x00422bf0
 static void Unk_00422bf0(f32 *dst) {
     NuMtxCopyInline_422bf0(dst, (f32 *)&vumtx_identity);
 }
@@ -862,7 +854,6 @@ void Unk_InlineUser_00422bf0(f32 *dst) {
 }
 
 // from saga-pc legogame/creature.cpp
-// FUNCTION: LEGOINDY 0x004239a0
 extern "C" void SetPlayerGroupPosition(f32 x, f32 y, f32 z) {
     i32 i;
     NUVEC offset = {0.0f, 0.0f, 0.2f};

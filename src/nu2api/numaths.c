@@ -9,7 +9,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// FUNCTION: LEGOINDY 0x00669330
 void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
     while (count-- != 0) {
         D3DXMatrixMultiply(((D3DXMATRIX *)(out)), ((D3DXMATRIX *)(left)), ((D3DXMATRIX *)(right)));
@@ -19,22 +18,18 @@ void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00669370
 void NuMtxMulRVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
     NuMtxMulR(result, left, right);
 }
 
-// FUNCTION: LEGOINDY 0x00669380
 void NuVec4ScaleXYZVU0(NUVEC4 *out, NUVEC4 *input, f32 scale) {
     NuVec4Scale(out, input, scale);
 }
 
-// FUNCTION: LEGOINDY 0x006693a0
 void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale) {
     NuMtxPreScale(matrix, scale);
 }
 
-// FUNCTION: LEGOINDY 0x006693b0
 void NuVec4MtxTransformVU0(NUVEC4 *out, NUVEC4 *v, NUMTX *m) {
     f32 y = v->x * m->m01 + v->y * m->m11 + v->z * m->m21 + v->w * m->m31;
     f32 z = v->x * m->m02 + v->y * m->m12 + v->z * m->m22 + v->w * m->m32;
@@ -45,7 +40,6 @@ void NuVec4MtxTransformVU0(NUVEC4 *out, NUVEC4 *v, NUMTX *m) {
     out->w = w;
 }
 
-// FUNCTION: LEGOINDY 0x00669460
 void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix) {
     f32 y = matrix->m01 * input->x + matrix->m11 * input->y + matrix->m21 * input->z;
     f32 z = matrix->m02 * input->x + matrix->m12 * input->y + matrix->m22 * input->z;
@@ -55,12 +49,10 @@ void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix) {
     out->w = input->w;
 }
 
-// FUNCTION: LEGOINDY 0x006694d0
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right) {
     D3DXMatrixMultiply((D3DXMATRIX *)result, (D3DXMATRIX *)left, (D3DXMATRIX *)right);
 }
 
-// FUNCTION: LEGOINDY 0x006694f0
 void NuMtxMulnVU0(NUMTX *out, NUMTX *left, ...) {
     va_list args;
     NUMTX **right;
@@ -70,7 +62,6 @@ void NuMtxMulnVU0(NUMTX *out, NUMTX *left, ...) {
     va_end(args);
 }
 
-// FUNCTION: LEGOINDY 0x00669510
 void NuVec4MtxTransformVU0x2(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
     i32 i;
     for (i = 0; i < 2; ++i) {
@@ -87,7 +78,6 @@ void NuVec4MtxTransformVU0x2(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006695e0
 void NuVec4MtxTransformVU0x3(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
     i32 i;
     for (i = 0; i < 3; ++i) {
@@ -104,7 +94,6 @@ void NuVec4MtxTransformVU0x3(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006696b0
 void NuVec4MtxTransformVU0x4(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
     i32 i;
     for (i = 0; i < 4; ++i) {
@@ -121,7 +110,6 @@ void NuVec4MtxTransformVU0x4(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00669780
 void NuMtxPreScaleUVU0(NUMTX *matrix, f32 scale) {
     matrix->m00 *= scale;
     matrix->m01 *= scale;
@@ -163,7 +151,6 @@ static f32 NuSinApprox_6697e0(i32 angle) {
 f32 NuSinApprox_6697e0(i32 angle);
 
 // from lb1 nu2api/numath/nuvec4_unk.cpp
-// FUNCTION: LEGOINDY 0x006697e0
 void FUN_006697e0(NUMTX *m, i32 *a) {
     f32 cosx = NuSinApprox_6697e0(a[0] + 0x4000);
     f32 sinx = NuSinApprox_6697e0(a[0]);
@@ -190,7 +177,6 @@ void FUN_006697e0(NUMTX *m, i32 *a) {
     m->m33 = 1.0f;
 }
 
-// FUNCTION: LEGOINDY 0x006698f0
 void NuMtxInvVU0(NUMTX *m, NUMTX *source) {
     f32 tx = -source->m30;
     f32 ty = -source->m31;
@@ -218,17 +204,14 @@ void NuMtxInvVU0(NUMTX *m, NUMTX *source) {
     m->m33 = 1.0f;
 }
 
-// FUNCTION: LEGOINDY 0x006699d0
 f32 randyfloat(void) {
     return rand() / 32767.0;
 }
 
-// FUNCTION: LEGOINDY 0x006699f0
 i32 fun_005c0a40(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00669a00
 void NuVecInvMtxTransformVU0(NUVEC *out, NUVEC *v, NUMTX *m) {
     f32 x = v->x - m->m30;
     f32 y = v->y - m->m31;
@@ -238,10 +221,8 @@ void NuVecInvMtxTransformVU0(NUVEC *out, NUVEC *v, NUMTX *m) {
     out->z = m->m20 * x + m->m21 * y + m->m22 * z;
 }
 
-// GLOBAL: LEGOINDY 0x00ad58e0
 static NUVEC tempvec = {0};
 
-// FUNCTION: LEGOINDY 0x00669a80
 NUVEC *makenuvec(f32 x, f32 y, f32 z) {
     tempvec.x = x;
     tempvec.y = y;
@@ -249,10 +230,8 @@ NUVEC *makenuvec(f32 x, f32 y, f32 z) {
     return &tempvec;
 }
 
-// GLOBAL: LEGOINDY 0x00ad58ec
 static NUVEC4 tempvec4 = {0};
 
-// FUNCTION: LEGOINDY 0x00669ab0
 NUVEC4 *makenuvec4(f32 x, f32 y, f32 z, f32 w) {
     tempvec4.x = x;
     tempvec4.y = y;
@@ -261,7 +240,6 @@ NUVEC4 *makenuvec4(f32 x, f32 y, f32 z, f32 w) {
     return &tempvec4;
 }
 
-// FUNCTION: LEGOINDY 0x00669ae0
 u32 NuVecToRGBA(NUVEC *v, f32 alpha) {
     u32 red = (v->x + 1.0f) * 127.5f;
     u32 green = (v->y + 1.0f) * 127.5f;
@@ -275,7 +253,6 @@ static f32 NuFsqrt_669bb0(f32 x) {
 }
 
 // from lb1 nu2api/numath/nuvec4_unk.cpp
-// FUNCTION: LEGOINDY 0x00669bb0
 f32 NuVecNormVU0(NUVEC *out, NUVEC *v) {
     f32 magnitude = NuFsqrt_669bb0(v->x * v->x + v->y * v->y + v->z * v->z);
     NUVEC normalized;
@@ -294,14 +271,12 @@ f32 NuVecNormVU0(NUVEC *out, NUVEC *v) {
     return magnitude;
 }
 
-// FUNCTION: LEGOINDY 0x00669c50
 void NuVec4MtxInvTransformVU0(NUVEC4 *out, NUVEC4 *v, NUMTX *matrix) {
     NUMTX inverse;
     NuMtxInv(&inverse, matrix);
     NuVec4MtxTransformVU0(out, v, &inverse);
 }
 
-// FUNCTION: LEGOINDY 0x00669c80
 void NuVec4MtxInvRotVU0(NUVEC4 *out, NUVEC4 *v, NUMTX *m) {
     f32 y = v->x * m->m10 + v->y * m->m11 + v->z * m->m12;
     f32 z = v->x * m->m20 + v->y * m->m21 + v->z * m->m22;
@@ -312,7 +287,6 @@ void NuVec4MtxInvRotVU0(NUVEC4 *out, NUVEC4 *v, NUMTX *m) {
     out->w = w;
 }
 
-// FUNCTION: LEGOINDY 0x00669d10
 f32 NuVecDiffVU0(NUVEC *a, NUVEC *b) {
     f32 x = a->x - b->x;
     f32 y = a->y - b->y;
@@ -336,12 +310,10 @@ static __forceinline f32 VecMagInl(NUVEC *v) {
 }
 
 // from lb1 nu2api/numath/nuvec4_unk.cpp
-// FUNCTION: LEGOINDY 0x00669d70
 f32 NuVecMagVU0(NUVEC *v) {
     return VecMagInl(v);
 }
 
-// FUNCTION: LEGOINDY 0x00669db0
 f32 NuVecDiffSqrVU0(NUVEC *a, NUVEC *b) {
     f32 x = a->x - b->x;
     f32 y = a->y - b->y;
@@ -350,7 +322,6 @@ f32 NuVecDiffSqrVU0(NUVEC *a, NUVEC *b) {
     return squared;
 }
 
-// FUNCTION: LEGOINDY 0x00669e00
 void NuQuatLerp2(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
     f32 dot = to->x * from->x + to->y * from->y + to->z * from->z + to->w * from->w;
     if (dot < 0.0f) {

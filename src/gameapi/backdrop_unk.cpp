@@ -45,10 +45,8 @@ struct BACKDROP_s {
 };
 
 // The backdrop piece being configured.
-// GLOBAL: LEGOINDY 0x0098e91c
 extern BACKDROP_s *g_unk0098e91c;
 // The piece being configured.
-// GLOBAL: LEGOINDY 0x0098e920
 static BDPIECE_s *g_unk0098e920;
 struct nugscn_s;
 
@@ -71,11 +69,9 @@ struct BDWORLD_s {
     BDSYS_s *backdrop_sys; // 0x52f4
 };
 
-// GLOBAL: LEGOINDY 0x0098e924
 extern BDWORLD_s *g_unk0098e924;
 
 // only the g_unk0098e920 store is scheduled earlier than the original
-// FUNCTION: LEGOINDY 0x0040bcd0
 void Backdrop_piece(NUFPAR *parser) {
     if (NuFParGetWord(parser) && g_unk0098e91c != 0) {
         BDPIECE_s *piece = &g_unk0098e91c->pieces[g_unk0098e91c->piece_count++];
@@ -86,7 +82,6 @@ void Backdrop_piece(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0040bd50
 void Backdrop_piece2(NUFPAR *parser) {
     if (NuFParGetWord(parser) && g_unk0098e91c != 0) {
         g_unk0098e920 = 0;
@@ -100,7 +95,6 @@ void Backdrop_piece2(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0040be00
 void Backdrop_followed_by(NUFPAR *parser) {
     if (NuFParGetWord(parser) && g_unk0098e91c != 0 && g_unk0098e920 != 0 && g_unk0098e920->followed_count < 10) {
         for (i32 i = 0; i < g_unk0098e91c->piece_count; i++) {
@@ -115,7 +109,6 @@ void Backdrop_followed_by(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0040bec0
 void Backdrop_preceeded_by(NUFPAR *parser) {
     if (NuFParGetWord(parser) && g_unk0098e91c != 0 && g_unk0098e920 != 0 && g_unk0098e920->preceeded_count < 10) {
         for (i32 i = 0; i < g_unk0098e91c->piece_count; i++) {
@@ -130,62 +123,50 @@ void Backdrop_preceeded_by(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0040bfe0
 void Backdrop_posx(NUFPAR *parser) {
     g_unk0098e91c->posx = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0040c000
 void Backdrop_posy(NUFPAR *parser) {
     g_unk0098e91c->posy = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0040c020
 void Backdrop_posz(NUFPAR *parser) {
     g_unk0098e91c->posz = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0040bf80
 void Backdrop_velx(NUFPAR *parser) {
     g_unk0098e91c->velx = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0040bfa0
 void Backdrop_vely(NUFPAR *parser) {
     g_unk0098e91c->vely = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0040bfc0
 void Backdrop_velz(NUFPAR *parser) {
     g_unk0098e91c->velz = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0040c040
 void Backdrop_sizex(NUFPAR *parser) {
     g_unk0098e91c->sizex = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0040c060
 void Backdrop_sizey(NUFPAR *parser) {
     g_unk0098e91c->sizey = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0040c080
 void Backdrop_sizez(NUFPAR *parser) {
     g_unk0098e91c->sizez = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0040c0a0
 void Backdrop_useBB(NUFPAR *parser) {
     g_unk0098e91c->use_bb = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0040c0c0
 void Backdrop_deletedist(NUFPAR *parser) {
     g_unk0098e91c->delete_dist = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x0040c0e0
 i32 BackdropIsCurrentPlatform(NUFPAR *parser) {
     i32 n = 0;
     while (NuFParGetWord(parser) != 0) {
@@ -204,7 +185,6 @@ extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 extern "C" void *memset(void *dest, int c, unsigned int n);
 #pragma intrinsic(memset)
 
-// FUNCTION: LEGOINDY 0x0040c400
 void Backdrop_initLists(u8 *obj) {
     if (obj != 0) {
         NULISTHDR *list = (NULISTHDR *)(obj + 0x3160);
@@ -254,13 +234,10 @@ struct BDCam {
     f32 x, y, z; // 0x11c
 };
 
-// GLOBAL: LEGOINDY 0x00933024
 extern BDCam *g_unk00933024;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 // Scroll axis/direction of the system: 0/1 = +-x, 2/3 = +-y, 4/5 = +-z.
-// FUNCTION: LEGOINDY 0x0040c470
 static BDNODE_s *FUN_0040c470(BACKDROP_s *bd, BDSYS_s *sys) {
     BDPIECE_s *next = 0;
     if (bd->piece_count == 0) {
@@ -372,7 +349,6 @@ static BDNODE_s *FUN_0040c470(BACKDROP_s *bd, BDSYS_s *sys) {
     return node;
 }
 
-// FUNCTION: LEGOINDY 0x0040c9f0
 static void FUN_0040c9f0(BDSYS_s *sys, BDNODE_s *node) {
     if (sys != 0 && node != 0) {
         NuListRemove((NULISTHDR *)((u8 *)node->backdrop + 0x4b0), (NULISTLNK *)node);
@@ -388,7 +364,6 @@ struct BDSCROLL_s {
     f32 posx, posy, posz;
 };
 
-// FUNCTION: LEGOINDY 0x0040ca30
 void FUN_0040ca30(BDSYS_s *sys) {
     if (sys == 0) {
         return;
@@ -494,7 +469,6 @@ void FUN_0040ca30(BDSYS_s *sys) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0040cf70
 void Unk0040cf70(u8 *obj) {
     if (obj) {
         for (i32 i = 0; i < *(i32 *)(obj + 0x3168); i++) {
@@ -587,7 +561,6 @@ typedef struct player_batarang_slot_s { // size 0xb4
 typedef PLAYER_BATARANG_SLOT BATARANG_NATIVE;
 
 // from saga-pc legogame/batarang.cpp
-// FUNCTION: LEGOINDY 0x0040d3f0
 static i32 BatarangAppendTarget(BATARANG_NATIVE *batarang, void *selected, i32 type) {
     if (selected == NULL) {
         return 0;

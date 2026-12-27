@@ -232,7 +232,6 @@ class WorldMap : public InteractiveDisplay {
     void *icons[8];       // 0x9c4
 };
 
-// FUNCTION: LEGOINDY 0x0064f780
 VuVec VuVec::DividedBy(f32 s) const {
     VuVec r;
     f32 inv = 1.0f / s;
@@ -372,7 +371,6 @@ static __forceinline u32 Unk_Pack(i32 r, i32 g, i32 b, i32 a) {
     return ((((a & 0xff) << 8 | (b & 0xff)) << 8 | (g & 0xff)) << 8) | (r & 0xff);
 }
 
-// FUNCTION: LEGOINDY 0x0064f970
 u32 __stdcall Unk_0064f970(f32 r, f32 g, f32 b, u8 a) {
     return Unk_Pack((i32)(r * 255.0), (i32)(g * 255.0), (i32)(b * 255.0), a);
 }

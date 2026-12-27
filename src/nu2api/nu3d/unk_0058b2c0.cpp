@@ -13,14 +13,10 @@ struct Unk595Obj {
     Unk595Vtbl *vtbl;
 };
 
-// GLOBAL: LEGOINDY 0x00a8f198
 extern Unk595Obj *g_unk00a8f198;
-// GLOBAL: LEGOINDY 0x00a8f19c
 extern Unk595Obj *g_unk00a8f19c;
-// GLOBAL: LEGOINDY 0x00a8f1a0
 extern Unk595Obj *g_unk00a8f1a0;
 
-// FUNCTION: LEGOINDY 0x0058b2c0
 void Free_Bink_shaders(void) {
     if (g_unk00a8f1a0 != 0) {
         g_unk00a8f1a0->vtbl->Release(g_unk00a8f1a0);
@@ -45,9 +41,7 @@ struct Unk595Buffer {
 
 extern "C" long __stdcall D3DXCompileShader(const char *source, u32 length, const void *defines, void *include, const char *function_name,
                                             const char *profile, u32 flags, Unk595Buffer **shader, Unk595Buffer **errors, void **constants);
-// GLOBAL: LEGOINDY 0x00932aa0
 extern D3DVERTEXELEMENT9 g_unk00932aa0[];
-// GLOBAL: LEGOINDY 0x008346c0
 static const char g_binkPixelShader[] = " sampler tex0   : register( s0 );       "
                                         "sampler tex1   : register( s1 );       "
                                         "sampler tex2   : register( s2 );       "
@@ -75,7 +69,6 @@ static const char g_binkPixelShader[] = " sampler tex0   : register( s0 );      
                                         "p.w = consts.w;                        "
                                         "return p;                            "
                                         "}                                     ";
-// GLOBAL: LEGOINDY 0x00834ae0
 static const char g_binkPixelShaderAlpha[] = " sampler tex0   : register( s0 );       "
                                              "sampler tex1   : register( s1 );       "
                                              "sampler tex2   : register( s2 );       "
@@ -106,7 +99,6 @@ static const char g_binkPixelShaderAlpha[] = " sampler tex0   : register( s0 ); 
                                              "return p;                            "
                                              "}                                     ";
 
-// FUNCTION: LEGOINDY 0x0058b320
 i32 Create_Bink_shaders(IDirect3DDevice9 *device) {
     Unk595Buffer *code = 0;
     if (g_unk00a8f1a0 == 0) {
@@ -152,7 +144,6 @@ struct Unk58b440Slot {
     Unk58b440If *obj[4];
 };
 
-// FUNCTION: LEGOINDY 0x0058b440
 void FUN_0058b440(int a, char *p, unsigned char flag) {
     char *arr[3];
     unsigned int i;
@@ -232,7 +223,6 @@ struct Unk5955b0Com {
     virtual i32 __stdcall CreateTexture(i32 w, i32 h, i32 levels, i32 usage, i32 fmt, i32 pool, void **out, void *shared);
 };
 
-// FUNCTION: LEGOINDY 0x0058b4d0
 static i32 FUN_0058b4d0(Unk595670Dev *dev, i32 w, i32 h, i32 usage, i32 fmt, i32 pool, i32 c, Unk58b4d0Tex **out, void **p1, i32 *p2,
                         i32 *src) {
     Unk58b4d0Tex *tex = 0;
@@ -299,7 +289,6 @@ static __forceinline i32 Unk_CreateTex(Unk595670Dev *dev, i32 w, i32 h, Unk58b59
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0058b590
 i32 FUN_0058b590(Unk595670Dev *dev, char *obj, u8 flag) {
     Unk58b590Obj *o = (Unk58b590Obj *)obj;
     if (flag == 0) {
@@ -365,7 +354,6 @@ struct Unk58b830Pair {
     u32 hi;
 };
 
-// FUNCTION: LEGOINDY 0x0058b830
 void FUN_0058b830(char *obj) {
     i32 flag = *(i32 *)(obj + 0x54);
     i32 i = 0;
@@ -416,7 +404,6 @@ struct Unk58b940Obj {
 extern i32(__stdcall *g_unk02a17c70)(void *, i32);
 struct FMVBINK_s;
 
-// FUNCTION: LEGOINDY 0x0058b940
 void FUN_0058b940(void *a1, char *obj, FMVBINK_s *rects_) {
     char *rects = (char *)rects_;
     i32 i;
@@ -473,16 +460,13 @@ void FUN_0058b940(void *a1, char *obj, FMVBINK_s *rects_) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00932a9c
 extern f32 g_unk00932a9c;
-// GLOBAL: LEGOINDY 0x00932a60
 extern u8 g_unk00932a60[];
 
 struct Unk58bac0Vtx {
     f32 x, y, z, w, u, v;
 };
 
-// FUNCTION: LEGOINDY 0x0058bac0
 void FUN_0058bac0(IDirect3DDevice9 *d, char *obj, i32 a, i32 b, f32 x, f32 y, f32 sx, f32 sy, f32 level) {
     void **slot = (void **)(obj + *(i32 *)(obj + 0x54) * 0x20);
     i32 i;
@@ -539,6 +523,5 @@ void FUN_0058bac0(IDirect3DDevice9 *d, char *obj, i32 a, i32 b, f32 x, f32 y, f3
     d->SetTexture(3, 0);
 }
 
-// FUNCTION: LEGOINDY 0x0058bda0
 void Unk_0058bda0(void) {
 }

@@ -8,11 +8,10 @@ extern "C" {}
 extern "C" {}
 extern "C" {}
 extern "C" {}
-extern "C" { // GLOBAL: LEGOINDY 0x0090870c
+extern "C" {
     i16 ID_DEFAULTCHARACTER_B = -1;
 }
 
-// FUNCTION: LEGOINDY 0x0040e890
 extern "C" void Batarang_GetSightInfo(i32 character, i32 *red, i32 *green, i32 *blue, char *text) {
     if (character == ID_DEFAULTCHARACTER_B) {
         *red = 255;

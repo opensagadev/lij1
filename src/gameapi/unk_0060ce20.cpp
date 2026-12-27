@@ -22,9 +22,7 @@ struct Unk00637020Entry {
     i32 extra;
 };
 
-// GLOBAL: LEGOINDY 0x00ad0bb0
 extern Unk00637020Entry g_unk00ad0bb0[32];
-// GLOBAL: LEGOINDY 0x00ad0eb4
 extern i32 g_unk00ad0eb4;
 
 struct Unk006370f0Ent {
@@ -54,12 +52,9 @@ struct Unklb1x_636_f40World {
     Unk636f40Aux *aux;
 };
 
-// GLOBAL: LEGOINDY 0x00ad0eb0
 extern i32 g_unk00ad0eb0;
-// GLOBAL: LEGOINDY 0x00ad0a70
 extern Unk006370f0Ent g_unk00ad0a70[];
 
-// FUNCTION: LEGOINDY 0x0060ce20
 void FUN_0060ce20(f32 *pos, f32 r, i32 extra) {
     if (pos != 0 && g_unk00ad0eb4 < 32) {
         *(NUVEC *)&g_unk00ad0bb0[g_unk00ad0eb4].x = *(NUVEC *)pos;
@@ -114,12 +109,10 @@ static i32 Unk_0060ce80(Unk0060ce80Obj *o) {
 }
 
 extern u32 g_unk0093564c[][7];
-// GLOBAL: LEGOINDY 0x009369d4
 extern i32 g_unk009369d4;
 
 void Hint_SetComplete(i32 id);
 
-// FUNCTION: LEGOINDY 0x0060cef0
 i32 Unk_0060cef0(f32 *pos, Unk0060ce80Obj *o) {
     i32 n = g_unk00ad0eb0;
     if (n != 0) {
@@ -214,7 +207,5 @@ struct Unklb1x006374f0Obj {
     char pad15b2[0x1648 - 0x15b2];
 };
 
-// GLOBAL: LEGOINDY 0x00ad0eb0
 extern i32 g_unk00ad0eb0;
-// GLOBAL: LEGOINDY 0x00ad0eb4
 extern i32 g_unk00ad0eb4;

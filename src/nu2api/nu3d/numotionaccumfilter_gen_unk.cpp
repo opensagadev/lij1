@@ -52,7 +52,6 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
     f32 *FUN_006d9040();
 };
 
-// FUNCTION: LEGOINDY 0x006d8b30
 NuMotionAccumFilterGen::NuMotionAccumFilterGen() {
     f10 = 0;
     blend = 1.0f;
@@ -64,22 +63,16 @@ NuMotionAccumFilterGen::NuMotionAccumFilterGen() {
     b29 = false;
 }
 
-// SYNTHETIC: LEGOINDY 0x006d8b60 NuMotionAccumFilterGen::`scalar deleting dtor'
-
-// FUNCTION: LEGOINDY 0x006d8b80
 void NuMotionAccumFilterGen::initResources() {
 }
 
-// FUNCTION: LEGOINDY 0x006d8b90
 void NuMotionAccumFilterGen::destroyResources() {
 }
 
-// FUNCTION: LEGOINDY 0x006d8ba0
 void NuMotionAccumFilterGen::initTextureResources(i32 width, i32 height) {
     accumulation_texture = NuEffectTexCreate2D(width, height, 1, 0x21, 2);
 }
 
-// FUNCTION: LEGOINDY 0x006d8bd0
 void NuMotionAccumFilterGen::destroyTextureResources() {
     NuEffectTexDestroy(accumulation_texture);
 }
@@ -116,14 +109,10 @@ void FUN_006cb410(i32 mode);
 void FUN_006cb4b0(Unk006cb4b0Tex *color, Unk006cb4b0Tex *depth, u32 level);
 
 void FUN_006befb0();
-// GLOBAL: LEGOINDY 0x009cc3bc
 extern PCEffectTexView *g_unk009cc3bc;
-// GLOBAL: LEGOINDY 0x029ddd10
 extern i32 g_unk029ddd10;
 extern u32 g_unk00b09748[][2];
-// GLOBAL: LEGOINDY 0x029ddcc8
 extern void *g_nutex_029ddcc8;
-// GLOBAL: LEGOINDY 0x029ddccc
 extern void *g_nutex_029ddccc;
 
 struct MotionAccumShaders {
@@ -169,7 +158,6 @@ template <class T> static inline void MotionAccumSetSampling(T *const &texture) 
 }
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x006d8be0
 void NuMotionAccumFilterGen::render() {
     i32 saved = g_unk029ddd10;
     PCEffectTexView *color = g_unk009cc3bc;
@@ -231,10 +219,8 @@ void NuMotionAccumFilterGen::render() {
     FUN_006befb0();
 }
 
-// GLOBAL: LEGOINDY 0x00ae05e0
 extern f32 g_unk00ae05e0;
 
-// FUNCTION: LEGOINDY 0x006d8fd0
 f32 NuMotionAccumFilterGen::FUN_006d8fd0(i32 *out) {
     i32 n = f10;
     if (n == 0 || g_unk00ae05e0 == 0.0f) {
@@ -253,12 +239,9 @@ f32 NuMotionAccumFilterGen::FUN_006d8fd0(i32 *out) {
 }
 
 void Unk_006c0e40(i32 *width, i32 *height);
-// GLOBAL: LEGOINDY 0x00978b00
 static f32 g_unk00978b00 = 0.5f;
-// GLOBAL: LEGOINDY 0x02a10630
 extern f32 g_unk02a10630[16];
 
-// FUNCTION: LEGOINDY 0x006d9040
 f32 *NuMotionAccumFilterGen::FUN_006d9040() {
     if (frames <= 1) {
         return 0;

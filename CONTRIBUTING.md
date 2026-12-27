@@ -33,14 +33,15 @@ The system packages and the details are in [setup](docs/setup.md).
 ## How work lands
 
 - Work on a branch and open a pull request. One file or subsystem at a time is ideal.
-- Commit the README numbers and `docs/badges/` that `make proof` wrote.
+- Commit what `make proof` wrote: `config/symbols.csv`, `matching.json`, the README numbers and `docs/badges/`.
 - Title it `area: what changed`, for example `gizmo: match the position getters`.
 - CI compiles `src/` and checks every match without the game.
 
 The steps for one function and proving a change are in [the workflow](docs/workflow.md); what CI
 checks, and what its messages mean, is in [CI checks](docs/ci-checks.md).
 
-A function that is close but not exact is welcome too: mark it `// STUB:` and someone can finish it.
+A function that is close but not exact is welcome too: `make proof` records it as such in
+`matching.json`, and someone can finish it.
 
 ## Rules
 

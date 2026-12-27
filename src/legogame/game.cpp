@@ -8,12 +8,10 @@
 // Game global, and whether this game's global at this address is that is
 // open - the bytes prove only a u16 here. The name is the pairing's; the
 // global takes the repo's unknown-name form.
-// GLOBAL: LEGOINDY 0x009ad3c4
 static u16 g_unk009ad3c4 = 0;
 
 // from saga-pc legogame/game.cpp; not static, as there nothing references
 // it here and a static would never be emitted
-// FUNCTION: LEGOINDY 0x0042c950
 i32 MakeSaveHash(void) {
     return g_unk009ad3c4;
 }

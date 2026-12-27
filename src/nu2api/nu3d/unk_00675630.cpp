@@ -22,18 +22,10 @@ struct Unk_00675160_s {
     Unk_00675160_s *Get();
 };
 
-// SYNTHETIC: LEGOINDY 0x006750e0 std::_Vector_const_iterator::operator<
-
-// SYNTHETIC: LEGOINDY 0x00675120 std::vector::capacity
-
-// SYNTHETIC: LEGOINDY 0x00675140 std::vector::size
-
-// FUNCTION: LEGOINDY 0x00675160
 Unk_00675160_s *Unk_00675160_s::Get() {
     return this;
 }
 
-// FUNCTION: LEGOINDY 0x00675170
 void **ShaderIterDeref::Deref() {
     if (container == 0) {
         _invalid_parameter_noinfo();
@@ -56,7 +48,6 @@ struct Unk_006751a0_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x006751a0
 i32 Unk_006751a0_s::Get() {
     return value;
 }
@@ -75,7 +66,6 @@ struct Unk_006751b0_s {
     char *Myptr();
 };
 
-// FUNCTION: LEGOINDY 0x006751b0
 char *Unk_006751b0_s::Myptr() {
     return cap >= 16 ? u.ptr : u.buf;
 }
@@ -84,7 +74,6 @@ struct Unk_006751c0_s {
     Unk_006751c0_s *Get(i32 a);
 };
 
-// FUNCTION: LEGOINDY 0x006751c0
 Unk_006751c0_s *Unk_006751c0_s::Get(i32 a) {
     return this;
 }
@@ -94,7 +83,6 @@ struct Unk_006751d0_s {
     void Deallocate(void *p, u32 n);
 };
 
-// FUNCTION: LEGOINDY 0x006751d0
 void Unk_006751d0_s::Deallocate(void *p, u32 n) {
     operator delete(p);
 }
@@ -103,7 +91,6 @@ struct Unk_006751e0_s {
     Unk_006751e0_s *Get(i32 a);
 };
 
-// FUNCTION: LEGOINDY 0x006751e0
 Unk_006751e0_s *Unk_006751e0_s::Get(i32 a) {
     return this;
 }
@@ -112,17 +99,14 @@ struct Unk_006751f0_s {
     void Deallocate(void *p, u32 n);
 };
 
-// FUNCTION: LEGOINDY 0x006751f0
 void Unk_006751f0_s::Deallocate(void *p, u32 n) {
     operator delete(p);
 }
 
-// FUNCTION: LEGOINDY 0x00675240
 i32 Unk_00675240(void) {
     return 0x3fffffff;
 }
 
-// FUNCTION: LEGOINDY 0x00675250
 i32 ShaderIterDiff::Diff(const ShaderIterDiff &other) const {
     if (container == 0 || container != other.container) {
         _invalid_parameter_noinfo();
@@ -136,7 +120,6 @@ struct ShaderIterEq {
     bool Equal(const ShaderIterEq &other) const;
 };
 
-// FUNCTION: LEGOINDY 0x00675280
 bool ShaderIterEq::Equal(const ShaderIterEq &other) const {
     if (container == 0 || container != other.container) {
         _invalid_parameter_noinfo();
@@ -148,7 +131,6 @@ struct Unk_006752b0_s {
     Unk_006752b0_s *Get(i32 a);
 };
 
-// FUNCTION: LEGOINDY 0x006752b0
 Unk_006752b0_s *Unk_006752b0_s::Get(i32 a) {
     return this;
 }
@@ -168,17 +150,14 @@ struct Unk_006752c0_s {
     Unk_006752c0_s *Get();
 };
 
-// FUNCTION: LEGOINDY 0x006752c0
 Unk_006752c0_s *Unk_006752c0_s::Get() {
     return this;
 }
 
-// FUNCTION: LEGOINDY 0x006752d0
 i32 Unk_006752d0(void) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006752e0
 ShaderIterAdd &ShaderIterAdd::Add(i32 n) {
     if (container == 0) {
         _invalid_parameter_noinfo();
@@ -206,34 +185,14 @@ template <class T> void SafeDeleteArray(T *&p) {
     }
 }
 
-// SYNTHETIC: LEGOINDY 0x00675360 SafeDeleteArray<char const>
 template void SafeDeleteArray<char const>(char const *&);
 
-// SYNTHETIC: LEGOINDY 0x00675380 std::_Allocate<struct ShaderParserInclude *>
-
-// SYNTHETIC: LEGOINDY 0x006753e0 std::_Allocate<char>
-
-// SYNTHETIC: LEGOINDY 0x00675460 std::_Ptr_cat<char *, char *>
 template std::_Scalar_ptr_iterator_tag std::_Ptr_cat<char *, char *>(char *&, char *&);
 
-// SYNTHETIC: LEGOINDY 0x00675440 std::bad_alloc::bad_alloc(class std::bad_alloc const &)
-
-// SYNTHETIC: LEGOINDY 0x00675470 std::_Traits_helper::copy_s<struct std::char_traits<char>>(char *, unsigned int, char const *, unsigned int)
-
-// SYNTHETIC: LEGOINDY 0x00675320 std::basic_string::_Inside
-
-// FUNCTION: LEGOINDY 0x006754a0
 i32 Unk_006754a0(i32 a) {
     return a;
 }
 
-// SYNTHETIC: LEGOINDY 0x006754b0 std::_Ptr_cat<struct ShaderParserInclude **, struct ShaderParserInclude **>
-
-// SYNTHETIC: LEGOINDY 0x00675500 std::_Traits_helper::move_s<struct std::char_traits<char>>(char *, unsigned int, char const *, unsigned int)
-
-// SYNTHETIC: LEGOINDY 0x006754c0 std::_Copy_opt
-
-// FUNCTION: LEGOINDY 0x00675530
 void Unk_00675530(void) {
 }
 
@@ -241,7 +200,6 @@ typedef struct Unk_00675570_s {
     i32 value; // 0x0
 } Unk_00675570_t;
 
-// FUNCTION: LEGOINDY 0x00675540
 void Unk_00675540(u32 *first, u32 *last, const u32 *value) {
     while (first != last) {
         *first = *value;
@@ -249,14 +207,10 @@ void Unk_00675540(u32 *first, u32 *last, const u32 *value) {
     }
 }
 
-// SYNTHETIC: LEGOINDY 0x00675560 std::_Move_cat
-
-// FUNCTION: LEGOINDY 0x00675570
 i32 Unk_00675570(Unk_00675570_t *p) {
     return p->value;
 }
 
-// FUNCTION: LEGOINDY 0x00675580
 int *Unk_00675580(int *first, int *last, int *dest_end) {
     int count = last - first;
     int *dest = dest_end - count;
@@ -266,20 +220,13 @@ int *Unk_00675580(int *first, int *last, int *dest_end) {
     return dest;
 }
 
-// FUNCTION: LEGOINDY 0x006755b0
 i32 Unk_006755b0(i32 a) {
     return a;
 }
 
-// SYNTHETIC: LEGOINDY 0x006755c0 std::_Fill_n<struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *>(struct ShaderParserInclude **, unsigned int, struct ShaderParserInclude *const &, struct std::_Range_checked_iterator_tag)
-
-// SYNTHETIC: LEGOINDY 0x006755f0 std::_Uninit_copy
-
-// FUNCTION: LEGOINDY 0x00675620
 void ShaderParserNuError(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00675630
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // Keeps the header-static copies above alive until their real callers are
@@ -293,7 +240,6 @@ i32 ShaderConditionPrecedence(const char *token);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_lexical.cpp
-// FUNCTION: LEGOINDY 0x00675890
 extern "C" bool ShaderConditionHigherPrecedence(const char *left, const char *right) {
     return ShaderConditionPrecedence(left) > ShaderConditionPrecedence(right);
 }
@@ -356,7 +302,6 @@ struct ShaderIterIncB {
 
 extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
-// FUNCTION: LEGOINDY 0x00675950
 ShaderIterIncB &ShaderIterIncB::Inc() {
     if (container == 0) {
         _invalid_parameter_noinfo();
@@ -378,7 +323,6 @@ struct ShaderIterDerefB {
     void **Deref();
 };
 
-// FUNCTION: LEGOINDY 0x00675900
 void **ShaderIterDerefB::Deref() {
     if (container == 0) {
         _invalid_parameter_noinfo();
@@ -393,7 +337,6 @@ struct Unk_00675930_s {
     Unk_00675930_s *Get(i32 a);
 };
 
-// FUNCTION: LEGOINDY 0x00675930
 Unk_00675930_s *Unk_00675930_s::Get(i32 a) {
     return this;
 }
@@ -402,7 +345,6 @@ struct Unk_00675940_s {
     Unk_00675940_s *Get(i32 a);
 };
 
-// FUNCTION: LEGOINDY 0x00675940
 Unk_00675940_s *Unk_00675940_s::Get(i32 a) {
     return this;
 }
@@ -413,9 +355,6 @@ struct ShaderIterDiffB {
     i32 Diff(const ShaderIterDiffB &other) const;
 };
 
-// SYNTHETIC: LEGOINDY 0x00675980 std::basic_string::_Eos
-
-// FUNCTION: LEGOINDY 0x006759a0
 i32 Unk_006759a0(void) {
     return 0x3fffffff;
 }
@@ -426,12 +365,10 @@ struct ShaderParserIncludeAllocView {
     ShaderParserInclude **Allocate(u32 count);
 };
 
-// FUNCTION: LEGOINDY 0x006759b0
 ShaderParserInclude **ShaderParserIncludeAllocView::Allocate(u32 count) {
     return std::_Allocate<ShaderParserInclude *>(count, (ShaderParserInclude **)0);
 }
 
-// FUNCTION: LEGOINDY 0x006759d0
 i32 ShaderIterDiffB::Diff(const ShaderIterDiffB &other) const {
     if (container == 0 || container != other.container) {
         _invalid_parameter_noinfo();
@@ -445,9 +382,6 @@ struct ShaderIterNe {
     bool NotEqual(const ShaderIterNe &other) const;
 };
 
-// SYNTHETIC: LEGOINDY 0x00675a00 std::_Vector_const_iterator::_Vector_const_iterator
-
-// FUNCTION: LEGOINDY 0x00675a40
 bool ShaderIterNe::NotEqual(const ShaderIterNe &other) const {
     if (container == 0 || container != other.container) {
         _invalid_parameter_noinfo();
@@ -491,16 +425,10 @@ struct ShaderParseStack {
     void PushNode2(u32 arg);
 };
 
-// FUNCTION: LEGOINDY 0x00675a70
 i32 Unk_00675a70(void) {
     return -2;
 }
 
-// SYNTHETIC: LEGOINDY 0x00675b10 std::_Traits_helper::move_s<struct std::char_traits<char>>(char *, unsigned int, char const *, unsigned int, struct std::_Secure_char_traits_tag)
-
-// SYNTHETIC: LEGOINDY 0x00675ae0 std::_Traits_helper::copy_s<struct std::char_traits<char>>(char *, unsigned int, char const *, unsigned int, struct std::_Secure_char_traits_tag)
-
-// FUNCTION: LEGOINDY 0x00675b40
 void Unk_00675b40(void) {
 }
 
@@ -508,12 +436,10 @@ typedef struct Unk_00675b50_s {
     i32 value; // 0x0
 } Unk_00675b50_t;
 
-// FUNCTION: LEGOINDY 0x00675b50
 i32 Unk_00675b50(Unk_00675b50_t *p) {
     return p->value;
 }
 
-// FUNCTION: LEGOINDY 0x00675b60
 int *Unk_00675b60(int *first, int *last, int *dest_end) {
     int count = last - first;
     int *dest = dest_end - count;
@@ -523,7 +449,6 @@ int *Unk_00675b60(int *first, int *last, int *dest_end) {
     return dest;
 }
 
-// FUNCTION: LEGOINDY 0x00675b90
 void Unk_00675b90(u32 *first, u32 count, const u32 *value) {
     u32 n = count;
     u32 *ptr = first;
@@ -532,9 +457,6 @@ void Unk_00675b90(u32 *first, u32 count, const u32 *value) {
     }
 }
 
-// SYNTHETIC: LEGOINDY 0x00675bc0 stdext::unchecked_uninitialized_copy
-
-// FUNCTION: LEGOINDY 0x00675e40
 void ShaderParseStack::PushNode(u32 arg) {
     FlushText();
     link = (u32 *)((char *)stack[depth - 1] + 0xc);
@@ -564,7 +486,6 @@ void ShaderParseStack::PushNode(u32 arg) {
     link = (u32 *)((char *)n + 8);
 }
 
-// FUNCTION: LEGOINDY 0x00675d80
 void ShaderParseStack::PushNode2(u32 arg) {
     FlushText();
     ShaderParsePool *p = pool;
@@ -613,7 +534,6 @@ struct ShaderParseStrOwner {
     void PushStr(const char *s1, const char *s2);
 };
 
-// FUNCTION: LEGOINDY 0x00675c60
 void ShaderParseStrOwner::PushStr(const char *s1, const char *s2) {
     FlushText();
     char *a = ShaderCloneArenaString(s1, (VirtualStackAllocator *)pool);
@@ -662,7 +582,6 @@ struct ShaderParseBigOwner {
     void PushBig(u32 a1, u32 a2, u32 a3, const char *s1, u32 a5, const char *s2, u32 a7, u32 a8);
 };
 
-// FUNCTION: LEGOINDY 0x00676060
 void ShaderParseBigOwner::PushBig(u32 a1, u32 a2, u32 a3, const char *s1, u32 a5, const char *s2, u32 a7, u32 a8) {
     FlushText();
     char *a;
@@ -701,7 +620,6 @@ void ShaderParseBigOwner::PushBig(u32 a1, u32 a2, u32 a3, const char *s1, u32 a5
     }
 }
 
-// FUNCTION: LEGOINDY 0x00676480
 ShaderIterPostInc ShaderIterPostInc::PostInc(int) {
     ShaderIterPostInc tmp = *this;
     if (container == 0) {
@@ -728,7 +646,6 @@ struct ShaderIterAdd2 {
     ShaderIterAdd2 &Add(i32 n);
 };
 
-// FUNCTION: LEGOINDY 0x00675a80
 ShaderIterAdd2 &ShaderIterAdd2::Add(i32 n) {
     if (container == 0) {
         _invalid_parameter_noinfo();
@@ -746,7 +663,6 @@ struct CharAllocView {
     char *Allocate(u32 count);
 };
 
-// FUNCTION: LEGOINDY 0x00675ac0
 char *CharAllocView::Allocate(u32 count) {
     return std::_Allocate<char>(count, (char *)0);
 }
@@ -773,11 +689,6 @@ struct Unk00676550String {
     Unk00676550String &erase(u32 pos, u32 n);
 };
 
-// SYNTHETIC: LEGOINDY 0x006764c0 std::basic_string::_Tidy
-
-// SYNTHETIC: LEGOINDY 0x00676510 std::_Vector_iterator::_Vector_iterator
-
-// FUNCTION: LEGOINDY 0x00676550
 Unk00676550String &Unk00676550String::erase(u32 pos, u32 n) {
     if (size < pos) {
         Unk0073f9b7_Xran();
@@ -795,7 +706,6 @@ Unk00676550String &Unk00676550String::erase(u32 pos, u32 n) {
     return *this;
 }
 
-// FUNCTION: LEGOINDY 0x006765e0
 void __stdcall Unk_006765e0(i32 a, i32 b) {
 }
 
@@ -803,11 +713,6 @@ typedef std::vector<ShaderParserInclude *>::iterator ShaderIncludeIt;
 
 template ShaderIncludeIt std::_Vector_iterator<ShaderParserInclude *, std::allocator<ShaderParserInclude *>>::operator+(int) const;
 
-// SYNTHETIC: LEGOINDY 0x00676780 stdext::unchecked_copy
-
-// SYNTHETIC: LEGOINDY 0x006765f0 std::_Vector_iterator::operator+
-
-// FUNCTION: LEGOINDY 0x006767c0
 void FUN_006767c0(u32 *first, u32 *last, const u32 *value) {
     while (first != last) {
         *first = *value;
@@ -817,7 +722,6 @@ void FUN_006767c0(u32 *first, u32 *last, const u32 *value) {
 
 extern "C" int __cdecl memmove_s(void *, unsigned int, const void *, unsigned int);
 
-// FUNCTION: LEGOINDY 0x006767e0
 int *CopyBackwardInts(int *first, int *last, int *dest_end) {
     int count = last - first;
     int *dest = dest_end - count;
@@ -828,7 +732,6 @@ int *CopyBackwardInts(int *first, int *last, int *dest_end) {
 }
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x00676810
 void Unk_00676810(u32 *first, u32 count, const u32 *value) {
     u32 n = count;
     u32 *ptr = first;
@@ -837,9 +740,6 @@ void Unk_00676810(u32 *first, u32 count, const u32 *value) {
     }
 }
 
-// SYNTHETIC: LEGOINDY 0x00676840 std::_Uninit_move
-
-// FUNCTION: LEGOINDY 0x00677350
 StdString::~StdString() {
     if (cap >= 16) {
         operator delete(u.ptr);
@@ -861,7 +761,6 @@ struct ShaderVecBegin {
     ShaderVecIter Begin();
 };
 
-// FUNCTION: LEGOINDY 0x00677380
 ShaderVecIter ShaderVecBegin::Begin() {
     ShaderVecIter it;
     void *p = first;
@@ -881,7 +780,6 @@ struct ShaderVecEnd {
     ShaderVecIter End();
 };
 
-// FUNCTION: LEGOINDY 0x006773b0
 ShaderVecIter ShaderVecEnd::End() {
     ShaderVecIter it;
     void *p = last;
@@ -908,7 +806,6 @@ struct ShaderVecErase {
     ShaderVecIter erase(ShaderVecIter first, ShaderVecIter last);
 };
 
-// FUNCTION: LEGOINDY 0x006773e0
 ShaderVecIter ShaderVecErase::erase(ShaderVecIter first, ShaderVecIter last) {
     if (first.container == 0 || first.container != last.container) {
         _invalid_parameter_noinfo();
@@ -929,7 +826,6 @@ ShaderVecIter ShaderVecErase::erase(ShaderVecIter first, ShaderVecIter last) {
     return it;
 }
 
-// FUNCTION: LEGOINDY 0x00677440
 void ShaderVecFree::Clear() {
     if (first) {
         operator delete(first);
@@ -973,9 +869,6 @@ struct LogicError070 : ExcBase070 {
     ~LogicError070();
 };
 
-// SYNTHETIC: LEGOINDY 0x00677470 std::basic_string::_Grow
-
-// FUNCTION: LEGOINDY 0x00677530
 void Unk_00677530(u32 *first, u32 count, const u32 *value) {
     u32 n = count;
     u32 *ptr = first;
@@ -984,9 +877,6 @@ void Unk_00677530(u32 *first, u32 count, const u32 *value) {
     }
 }
 
-// SYNTHETIC: LEGOINDY 0x00677560 stdext::_Unchecked_uninitialized_move
-
-// FUNCTION: LEGOINDY 0x00677590
 LogicError070::~LogicError070() {
 }
 
@@ -1003,7 +893,6 @@ struct Unk_006775d0_s {
     char *Myptr();
 };
 
-// FUNCTION: LEGOINDY 0x006775d0
 char *Unk_006775d0_s::Myptr() {
     return cap >= 16 ? u.ptr : u.buf;
 }
@@ -1042,7 +931,6 @@ struct ShaderLexicalReader {
     i32 IsSpecialToken(const char *token);
 };
 
-// FUNCTION: LEGOINDY 0x00675650
 ShaderParserInclude::~ShaderParserInclude() {
     if (name != 0) {
         delete[] name;
@@ -1050,7 +938,6 @@ ShaderParserInclude::~ShaderParserInclude() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006758c0
 ShaderParserInclude *ShaderParserInclude::Destroy(u32 flags) {
     this->~ShaderParserInclude();
     if (flags & 1) {
@@ -1115,13 +1002,11 @@ class ShaderCompilerParser { // size 0x45c
     ShaderParserNode *Parse(ShaderCompilerBufferAllocator *input, i32 offset, u8 emit, VirtualStackAllocator *memory);
 };
 
-// FUNCTION: LEGOINDY 0x00675e20
 void ShaderCompilerParser::BeginElse() {
     FlushText();
     *(char **)((char *)this + 0x118) = ((char **)((char *)this + 0x130))[*(i32 *)((char *)this + 0x2c4)] + 0xc;
 }
 
-// FUNCTION: LEGOINDY 0x00675ee0
 void ShaderCompilerParser::EndIf() {
     FlushText();
     while (branches[branch_count - 1] != scopes[scope_count - 1]) {
@@ -1138,7 +1023,6 @@ struct ShaderParserTextNode {
     u8 flag;
 };
 
-// FUNCTION: LEGOINDY 0x00675f60
 void ShaderCompilerParser::AddFlagNode(u8 flag) {
     FlushText();
     VirtualStackAllocator *a = arena;
@@ -1167,7 +1051,6 @@ struct ShaderParserValueNode {
     int value;
 };
 
-// FUNCTION: LEGOINDY 0x00676130
 void ShaderCompilerParser::AddValueNode(int value) {
     FlushText();
     VirtualStackAllocator *a = arena;
@@ -1196,7 +1079,6 @@ struct CharClassBits {
     u8 rest : 6;
 };
 
-// GLOBAL: LEGOINDY 0x00ad5f28
 extern CharClassBits g_charClassTable[];
 
 struct ShaderConditionNode { // size 0xc
@@ -1226,7 +1108,6 @@ inline i32 ShaderLexicalReader::IsSpecialToken(const char *token) {
 }
 
 // from saga-pc nu2api/shader_lexical.cpp
-// FUNCTION: LEGOINDY 0x006761a0
 u32 ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *input, i32 *cursor) {
     ShaderConditionNode *stack[100];
     i32 count = 0;
@@ -1302,7 +1183,6 @@ struct ShaderParserStrNode {
     char *text;
 };
 
-// FUNCTION: LEGOINDY 0x00675d00
 void ShaderCompilerParser::AddTextNode(const char *text) {
     FlushText();
     char *s = ShaderCloneArenaString(text, arena);
@@ -1334,7 +1214,6 @@ struct ShaderParserCmdNode {
     char *text;
 };
 
-// FUNCTION: LEGOINDY 0x00675fd0
 void ShaderCompilerParser::AddCmdNode(int a, int b, const char *text) {
     FlushText();
     char *s = ShaderCloneArenaString(text, arena);
@@ -1376,7 +1255,6 @@ static inline bool ShaderFlagsUniform(u32 flags) {
 }
 
 // from saga-pc nu2api/shader_parser.cpp
-// FUNCTION: LEGOINDY 0x00676870
 void ShaderCompilerParser::ParseDeclaration(ShaderCompilerBufferAllocator *input, i32 *cursor) {
     char temporary[200];
     VirtualStackAllocator memory(temporary, sizeof(temporary));
@@ -1716,7 +1594,6 @@ static bool ShaderLineIsDirective(ShaderCompilerBufferAllocator *line, i32 *posi
 }
 
 // from lb1 nu2api/nu3d/unk_00675630.cpp
-// FUNCTION: LEGOINDY 0x00675680
 void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input, i32 offset) {
     char line_memory[0x220];
     VirtualStackAllocator memory(line_memory, sizeof(line_memory));
@@ -1733,7 +1610,6 @@ void ShaderCompilerParser::LoadSourceLines(ShaderCompilerBufferAllocator *input,
     }
 }
 
-// FUNCTION: LEGOINDY 0x00675800
 void ShaderCompilerParser::FlushText() {
     int n = *(int *)((char *)this + 0x128);
     if (n > 0) {
@@ -1764,7 +1640,6 @@ void ShaderCompilerParser::FlushText() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00675bf0
 ShaderParserNode *ShaderCompilerParser::Parse(ShaderCompilerBufferAllocator *input, i32 offset, u8 emit, VirtualStackAllocator *memory) {
     arena = memory;
     emit_text = emit;
@@ -1788,11 +1663,6 @@ struct ShaderVecFree2 {
     void Clear();
 };
 
-// SYNTHETIC: LEGOINDY 0x006775e0 std::logic_error::what
-
-// SYNTHETIC: LEGOINDY 0x006775f0 LogicErrorLike::`scalar deleting dtor'
-
-// FUNCTION: LEGOINDY 0x00677640
 void ShaderVecFree2::Clear() {
     if (first) {
         operator delete(first);
@@ -1806,7 +1676,6 @@ struct ShaderVecClear : ShaderVecErase {
     void clear();
 };
 
-// FUNCTION: LEGOINDY 0x00677670
 void ShaderVecClear::clear() {
     int *b = (int *)*(void **)((char *)this + 8);
     if (*(void **)((char *)this + 4) > (void *)b) {
@@ -1828,7 +1697,6 @@ extern "C" int memcpy_s(void *, u32, const void *, u32);
 
 void __cdecl FUN_0073f978(void);
 
-// FUNCTION: LEGOINDY 0x006776b0
 StdString &StdString::FUN_006776b0(const StdString &s, u32 off, u32 n) {
     if (s.size < off) {
         Unk0073f9b7_Xran();
@@ -1860,7 +1728,6 @@ StdString &StdString::FUN_006776b0(const StdString &s, u32 off, u32 n) {
     return *this;
 }
 
-// FUNCTION: LEGOINDY 0x00677790
 StdString &StdString::assign(const char *s, u32 n) {
     if (!(s < (cap >= 16 ? u.ptr : u.buf)) && (cap >= 16 ? u.ptr : u.buf) + size > s) {
         char *p = cap >= 16 ? u.ptr : u.buf;
@@ -1884,7 +1751,6 @@ StdString &StdString::assign(const char *s, u32 n) {
     return *this;
 }
 
-// FUNCTION: LEGOINDY 0x00677860
 void Unk_00677860(u32 *first, u32 count, const u32 *value) {
     u32 n = count;
     u32 *ptr = first;
@@ -1894,7 +1760,6 @@ void Unk_00677860(u32 *first, u32 count, const u32 *value) {
 }
 
 // from saga-pc nu2api/shader_parser.cpp
-// FUNCTION: LEGOINDY 0x006778c0
 void ShaderCompilerParser::ClearIncludes() {
     for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); ++i) {
         delete *i;
@@ -1903,13 +1768,11 @@ void ShaderCompilerParser::ClearIncludes() {
 }
 
 // from lb1 nu2api/nu3d/unk_00675630.cpp
-// FUNCTION: LEGOINDY 0x00677990
 StdString::StdString(const StdString &s) {
     Tidy(false);
     FUN_006776b0(s, 0, (u32)-1);
 }
 
-// FUNCTION: LEGOINDY 0x006779c0
 ShaderParserInclude **ShaderParserIncludeVector::Ufill(ShaderParserInclude **first, u32 count, ShaderParserInclude *const *value) {
     u32 n = count;
     ShaderParserInclude **ptr = first;
@@ -1919,12 +1782,10 @@ ShaderParserInclude **ShaderParserIncludeVector::Ufill(ShaderParserInclude **fir
     return first + count;
 }
 
-// FUNCTION: LEGOINDY 0x006779f0
 StdString &StdString::assign(const char *s) {
     return assign(s, strlen(s));
 }
 
-// FUNCTION: LEGOINDY 0x00677890
 ShaderParserInclude **ShaderParserIncludeVector::Ucopy(ShaderParserInclude *const *first, ShaderParserInclude *const *last,
                                                        ShaderParserInclude **dest) {
     i32 count = last - first;
@@ -1947,7 +1808,6 @@ struct ShaderParserIncludeConstIterator {
     bool operator<(const ShaderParserIncludeConstIterator &other) const;
 };
 
-// FUNCTION: LEGOINDY 0x00675110
 char *StdString::FUN_00675110() {
     return Myptr();
 }
@@ -1967,7 +1827,6 @@ struct ShaderParserIncludeIterInc {
     ShaderParserIncludeIterInc &Inc();
 };
 
-// FUNCTION: LEGOINDY 0x00675200
 ShaderParserIncludeIterInc &ShaderParserIncludeIterInc::Inc() {
     if (container == 0) {
         _invalid_parameter_noinfo();
@@ -1984,7 +1843,6 @@ struct Unk_00675230_s {
     Unk_00675230_s();
 };
 
-// FUNCTION: LEGOINDY 0x00675230
 Unk_00675230_s::Unk_00675230_s() {
     value = 0;
 }
@@ -2003,7 +1861,6 @@ struct LogicErrorLike : ExcBase070 {
 };
 
 struct LengthErrorLike : LogicErrorLike {
-    // FUNCTION: LEGOINDY 0x00677a90
     LengthErrorLike(const void *what) : LogicErrorLike(what) {
     }
 
@@ -2012,15 +1869,12 @@ struct LengthErrorLike : LogicErrorLike {
 };
 
 // std::logic_error: `what` is the std::string it copies.
-// FUNCTION: LEGOINDY 0x00677a20
 LogicErrorLike::LogicErrorLike(const void *what) : msg(*(const std::string *)what) {
 }
 
-// FUNCTION: LEGOINDY 0x00677ab0
 LogicErrorLike::~LogicErrorLike() {
 }
 
-// FUNCTION: LEGOINDY 0x00677af0
 LogicErrorLike *LogicErrorLike::Destroy(i32 flags) {
     this->LogicErrorLike::~LogicErrorLike();
     if (flags & 1) {
@@ -2029,7 +1883,6 @@ LogicErrorLike *LogicErrorLike::Destroy(i32 flags) {
     return this;
 }
 
-// FUNCTION: LEGOINDY 0x00677b40
 ShaderCompilerParser::~ShaderCompilerParser() {
     ClearIncludes();
 }
@@ -2088,22 +1941,18 @@ struct StrTmpView {
 };
 
 // from lb1 nu2api/nu3d/unk_00675630.cpp
-// FUNCTION: LEGOINDY 0x00677bc0
 StdString::StdString(const char *s) {
     Tidy(false);
     assign(s);
 }
 
-// FUNCTION: LEGOINDY 0x00677c00
 void ThrowVectorTooLong() {
     throw LengthErrorLike(StrTmpView("vector<T> too long", 0x12).self());
 }
 
-// FUNCTION: LEGOINDY 0x00677c80
 LogicErrorLike::LogicErrorLike(const LogicErrorLike &o) : ExcBase070(o), msg(o.msg) {
 }
 
-// FUNCTION: LEGOINDY 0x00677d00
 LengthErrorLike::LengthErrorLike(const LengthErrorLike &o) : LogicErrorLike(o) {
 }
 struct PtrVecInsert;
@@ -2167,9 +2016,6 @@ inline PtrVecIt &PtrVecIt::operator+=(i32 off) {
     return *this;
 }
 
-// SYNTHETIC: LEGOINDY 0x00677d20 std::vector::_Buy
-
-// FUNCTION: LEGOINDY 0x00677d70
 void PtrVecInsert::InsertN(PtrVecIt where, u32 count, int *const &val) {
     ShaderParserIncludeVector *self = (ShaderParserIncludeVector *)this;
     ShaderParserInclude *tmp = (ShaderParserInclude *)val;
@@ -2226,21 +2072,18 @@ struct Unk_00677f30_s {
     Unk_00677f30_s();
 };
 
-// FUNCTION: LEGOINDY 0x00677f30
 Unk_00677f30_s::Unk_00677f30_s() {
     field_04 = 0;
     field_08 = 0;
     field_0c = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00677f40
 PtrVecIt PtrVecInsert::insert(PtrVecIt where, int *const &val) {
     u32 off = size() == 0 ? 0 : where - begin();
     InsertN(where, (u32)1, val);
     return (begin() + off);
 }
 
-// FUNCTION: LEGOINDY 0x00677fd0
 ShaderCompilerParser::ShaderCompilerParser() : alloc124((ShaderLexicalClassesInit(), 0x1000), true) {
     include_directories[0] = 0;
     head = 0;
@@ -2253,7 +2096,6 @@ ShaderCompilerParser::ShaderCompilerParser() : alloc124((ShaderLexicalClassesIni
     scope_count = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00678090
 void PtrVecPushBack::push_back(int *const &val) {
     if (Size() < Capacity()) {
         int **p = last;
@@ -2291,7 +2133,6 @@ inline bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *c
 }
 
 // from saga-pc nu2api/shader_parser.cpp
-// FUNCTION: LEGOINDY 0x00678100
 ShaderCompilerBufferAllocator *ShaderCompilerParser::LoadInclude(const char *name) {
     for (std::vector<ShaderParserInclude *>::iterator i = includes.begin(); i < includes.end(); i++) {
         ShaderParserInclude *include = *i;
@@ -2324,7 +2165,6 @@ ShaderCompilerBufferAllocator *ShaderCompilerParser::LoadInclude(const char *nam
 }
 
 // from saga-pc nu2api/shader_parser.cpp
-// FUNCTION: LEGOINDY 0x00678300
 void ShaderCompilerParser::ProcessDirective(ShaderCompilerBufferAllocator *input, i32 *cursor) {
     __declspec(align(8)) char temporary[200];
     VirtualStackAllocator memory(temporary, sizeof(temporary));
@@ -2392,14 +2232,11 @@ void ShaderCompilerParser::ProcessDirective(ShaderCompilerBufferAllocator *input
     }
 }
 
-// FUNCTION: LEGOINDY 0x006785c0
 void Unk_006785c0(...) {
 }
 
-// FUNCTION: LEGOINDY 0x006785d0
 void Unk_006785d0(...) {
 }
 
-// FUNCTION: LEGOINDY 0x006785e0
 void Unk_006785e0(void) {
 }

@@ -254,7 +254,6 @@ struct nufile_info_s {
 #define CLAMP_LINE(pos) pos &(parser->line_buf_size - 1)
 #define CLAMP_WORD(pos) pos &(parser->word_buf_size - 1)
 struct NUDATHDR;
-// GLOBAL: LEGOINDY 0x00b037d0
 static NUDATHDR *curr_dat;
 
 int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
@@ -431,7 +430,6 @@ inline char NuGetChar(NUFPAR *parser) {
     return c;
 }
 
-// FUNCTION: LEGOINDY 0x006b62f0
 unsigned short NuGetWChar(NUFPAR *parser) {
     unsigned char lo;
     unsigned char hi;
@@ -443,7 +441,6 @@ unsigned short NuGetWChar(NUFPAR *parser) {
     return c;
 }
 
-// FUNCTION: LEGOINDY 0x006b6320
 int NuFParGetLineW(NUFPAR *parser) {
     unsigned short c;
     int len;
@@ -529,7 +526,6 @@ int NuFParGetLineW(NUFPAR *parser) {
     } while (1);
 }
 
-// FUNCTION: LEGOINDY 0x006b6540
 int NuFParGetLine(NUFPAR *parser) {
     char c;
     int len;
@@ -622,7 +618,6 @@ unsigned char NuFileReadUnsignedChar(int file);
 
 int NuFileExists(char *name);
 
-// FUNCTION: LEGOINDY 0x006b66e0
 NUFPAR *NuFParOpen(int file_handle) {
     NUFPAR *parser = NuAllocFPar();
     if (parser != 0) {
@@ -666,7 +661,6 @@ NUFPAR *NuFParOpen(int file_handle) {
     return parser;
 }
 
-// FUNCTION: LEGOINDY 0x006b67f0
 NUFPAR *NuFParCreate(char *filename) {
     int file_handle;
 
@@ -684,7 +678,6 @@ NUFPAR *NuFParCreate(char *filename) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b6850
 NUFPAR *NuFParCreateGivenFH(char *filename, int file_handle) {
     if (file_handle != 0) {
         NUFPAR *parser = NuFParOpen(file_handle);

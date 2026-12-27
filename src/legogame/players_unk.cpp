@@ -635,7 +635,6 @@ typedef struct MISSIONDATA_s MISSIONDATA;
 
 #define UGO_GAME(object) ((GameObject_s *)(object))
 
-// FUNCTION: LEGOINDY 0x005acc90
 i32 Unk_005acc90(void) {
     return 0;
 }
@@ -740,7 +739,6 @@ static void NuDebugMsgUnk005ac7f0(...) {
 }
 
 // from saga legoapi/gizmo/base/gizmo.cpp
-// FUNCTION: LEGOINDY 0x005ac820
 i32 GizmoFileReadName(char *name) {
     i32 name_length = EdFileReadChar();
     if (name_length != 0) {
@@ -751,18 +749,15 @@ i32 GizmoFileReadName(char *name) {
 }
 struct GIZMO_s;
 
-// FUNCTION: LEGOINDY 0x005ac860
 char *DefaultGizmo_GetOutputName(GIZMO_s *gizmo, i32 output) {
     return "default";
 }
 
-// FUNCTION: LEGOINDY 0x005ac870
 i32 DefaultGizmo_GetNumOutputs(GIZMO_s *gizmo) {
     return 1;
 }
 
 // from saga legoapi/gizmo/base/gizmo.cpp
-// FUNCTION: LEGOINDY 0x005ac880
 void *GizmoBufferAlloc(variptr_u *buffer, variptr_u *buffer_end, i32 size) {
     void *ptr = NULL;
     if (buffer != NULL && buffer_end != NULL) {
@@ -779,13 +774,11 @@ void *GizmoBufferAlloc(variptr_u *buffer, variptr_u *buffer_end, i32 size) {
     return ptr;
 }
 
-// GLOBAL: LEGOINDY 0x00aab1cc
 extern GIZMOTYPES *gizmotypes;
 
 typedef ADDGIZMOTYPE *(*REGISTERGIZMOTYPEFN)(i32 type_id);
 
 // from saga legoapi/gizmo/base/gizmo.cpp
-// FUNCTION: LEGOINDY 0x005ac8d0
 void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end, REGISTERGIZMOTYPEFN *register_gizmo_type_fns, i32 unknown) {
     i32 ntypes = 0;
     if (gizmotypes != NULL) {
@@ -864,11 +857,9 @@ void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end, REGISTERGIZMOT
     }
 }
 
-// GLOBAL: LEGOINDY 0x00933894
 extern i32 gizmoerrorlogsize;
 
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
-// FUNCTION: LEGOINDY 0x005acb60
 GIZMOSYS_s *CreateGizmoSys(void *world, variptr_u *buf, variptr_u *buf_end) {
     GIZMOSYS_s *gizmo_sys = NULL;
     if (gizmotypes != NULL) {
@@ -900,7 +891,6 @@ GIZMOSYS_s *CreateGizmoSys(void *world, variptr_u *buf, variptr_u *buf_end) {
 }
 
 // Register-convention statics (sys in edx), only called by LoadGizmoSys.
-// FUNCTION: LEGOINDY 0x005acca0
 static void GizmoSysUnk005acca0(GIZMOSYS_s *gizmo_sys, void *world) {
     if (gizmotypes == NULL || gizmo_sys == NULL) {
         return;
@@ -914,7 +904,6 @@ static void GizmoSysUnk005acca0(GIZMOSYS_s *gizmo_sys, void *world) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005acd00
 static void GizmoSysPostLoadUnk005acd00(GIZMOSYS_s *gizmo_sys, void *world) {
     if (gizmotypes == NULL || gizmo_sys == NULL) {
         return;
@@ -929,7 +918,6 @@ static void GizmoSysPostLoadUnk005acd00(GIZMOSYS_s *gizmo_sys, void *world) {
 }
 
 // from saga legoapi/audio/sfx.cpp
-// FUNCTION: LEGOINDY 0x005acd60
 void AddLevelSfxGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx_count) {
     if (gizmotypes == NULL || gizmo_sys == NULL) {
         return;
@@ -943,7 +931,6 @@ void AddLevelSfxGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, i32 *sfx_ids, i32 *
     }
 }
 
-// FUNCTION: LEGOINDY 0x005acdd0
 void GizmoSysClearLevelProgress(void *world, i32 progress_index) {
     if (gizmotypes == NULL) {
         return;
@@ -959,7 +946,6 @@ void GizmoSysClearLevelProgress(void *world, i32 progress_index) {
 }
 
 // from saga legoapi/gizmo/base/gizflow.cpp
-// FUNCTION: LEGOINDY 0x005ace30
 void GizmoSysStoreProgress(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index) {
     GizmoSysClearLevelProgress(world, progress_index);
     if (gizmotypes == NULL || gizmo_sys == NULL) {
@@ -978,7 +964,6 @@ void GizmoSysStoreProgress(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_inde
     }
 }
 
-// FUNCTION: LEGOINDY 0x005acec0
 void GizmoSysReset(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index) {
     if (gizmotypes == NULL || gizmo_sys == NULL) {
         return;
@@ -997,7 +982,6 @@ void GizmoSysReset(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index) {
 }
 
 // from saga legoapi/gizmo/base/gizmo.cpp
-// FUNCTION: LEGOINDY 0x005acf40
 void GizmoSysEarlyUpdate(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
     if (gizmotypes == NULL || gizmo_sys == NULL) {
         return;
@@ -1011,7 +995,6 @@ void GizmoSysEarlyUpdate(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005acfb0
 void GizmoSysLateUpdate(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
     if (gizmotypes == NULL || gizmo_sys == NULL) {
         return;
@@ -1025,7 +1008,6 @@ void GizmoSysLateUpdate(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005ad020
 void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
     if (gizmotypes == NULL || gizmo_sys == NULL) {
         return;
@@ -1039,7 +1021,6 @@ void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005ad090
 void GizmoSysPanelDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
     if (gizmotypes == NULL || gizmo_sys == NULL) {
         return;
@@ -1053,7 +1034,6 @@ void GizmoSysPanelDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005ad100
 i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name) {
     if (gizmotypes != 0 && gizmo_sys != 0 && name != 0) {
         for (i32 i = 0; i < gizmotypes->count; i++) {
@@ -1067,7 +1047,6 @@ i32 GizmoGetTypeIDByName(GIZMOSYS_s *gizmo_sys, char *name) {
 }
 
 // from saga legoapi/gizmo/base/gizmo.cpp
-// FUNCTION: LEGOINDY 0x005ad160
 i32 ResetGizmoType(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name) {
     if (type_id == -1 && name != NULL) {
         type_id = GizmoGetTypeIDByName(gizmo_sys, name);
@@ -1081,7 +1060,6 @@ i32 ResetGizmoType(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005ad1c0
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object) {
     if (gizmotypes == NULL || gizmo_sys == NULL) {
         return NULL;
@@ -1107,7 +1085,6 @@ GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005ad230
 GIZMO *GizmoFindByData(GIZMOSYS_s *gizmo_sys, i32 type_id, void *data) {
     if (gizmotypes != NULL && gizmo_sys != NULL && data != NULL) {
         if (type_id >= 0 && type_id <= gizmotypes->count) {
@@ -1140,7 +1117,6 @@ GIZMO *GizmoFindByData(GIZMOSYS_s *gizmo_sys, i32 type_id, void *data) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005ad300
 GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name) {
     if (gizmotypes != 0 && gizmo_sys != 0 && name != 0) {
         if (type_id >= 0 && type_id <= gizmotypes->count) {
@@ -1174,7 +1150,6 @@ GIZMO *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005ad400
 char *GizmoGetName(GIZMO *gizmo) {
     GIZMOTYPES *types = gizmotypes;
     if (types != NULL && gizmo != NULL && gizmo->type_id < types->count) {
@@ -1186,7 +1161,6 @@ char *GizmoGetName(GIZMO *gizmo) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005ad440
 i32 GizmoGetNumOutputs(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
     if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL) {
         return 0;
@@ -1197,7 +1171,6 @@ i32 GizmoGetNumOutputs(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
     return gizmotypes->types[gizmo->type_id].fns.get_num_outputs_fn(gizmo);
 }
 
-// FUNCTION: LEGOINDY 0x005ad490
 i32 GizmoGetOutput(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 a, i32 b) {
     if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL) {
         return 0;
@@ -1208,7 +1181,6 @@ i32 GizmoGetOutput(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 a, i32 b) {
     return gizmotypes->types[gizmo->type_id].fns.get_output_fn(gizmo, a, b);
 }
 
-// FUNCTION: LEGOINDY 0x005ad4e0
 char *GizmoGetOutputName(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 output) {
     if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL) {
         return NULL;
@@ -1219,7 +1191,6 @@ char *GizmoGetOutputName(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 output) {
     return gizmotypes->types[gizmo->type_id].fns.get_output_name_fn(gizmo, output);
 }
 
-// FUNCTION: LEGOINDY 0x005ad530
 void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 active, i32 b) {
     if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL || gizmo->type_id >= gizmotypes->count) {
         return;
@@ -1234,7 +1205,6 @@ void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 active, i32 b) {
     type->fns.activate_fn(gizmo, active);
 }
 
-// FUNCTION: LEGOINDY 0x005ad590
 void GizmoSetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 visible, i32 b) {
     if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL || gizmo->type_id >= gizmotypes->count ||
         gizmotypes->types[gizmo->type_id].fns.set_visibility_fn == NULL) {
@@ -1246,7 +1216,6 @@ void GizmoSetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 visible, i32 b)
     gizmotypes->types[gizmo->type_id].fns.set_visibility_fn(gizmo, visible);
 }
 
-// FUNCTION: LEGOINDY 0x005ad600
 i32 GizmoGetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
     if (gizmotypes == NULL || gizmo_sys == NULL || gizmo == NULL || gizmo->type_id >= gizmotypes->count ||
         gizmotypes->types[gizmo->type_id].fns.get_visibility_fn == NULL) {
@@ -1255,7 +1224,6 @@ i32 GizmoGetVisibility(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
     return gizmotypes->types[gizmo->type_id].fns.get_visibility_fn(gizmo);
 }
 
-// FUNCTION: LEGOINDY 0x005ad640
 void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
     if (gizmotypes != NULL && gizmo != NULL) {
         GIZMOGETPOSFN get_pos = gizmotypes->types[gizmo->type_id].fns.get_pos_fn;
@@ -1266,7 +1234,6 @@ void *GizmoGetPos(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005ad680
 i32 GizmoGetGizmosUsingSpecial(GIZMOSYS_s *gizmo_sys, void *world, GIZMO **result, i32 capacity, char *name) {
     i32 count = 0;
     if (gizmo_sys != NULL && gizmotypes != NULL && result != NULL) {
@@ -1289,7 +1256,6 @@ i32 GizmoGetGizmosUsingSpecial(GIZMOSYS_s *gizmo_sys, void *world, GIZMO **resul
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x005ad710
 i32 GizmoGetGuid(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo) {
     return -1;
 }
@@ -1328,15 +1294,11 @@ struct GIZACTIONDEFN_s {
     u8 pad4[8];
 };
 
-// GLOBAL: LEGOINDY 0x00ad2794
 extern "C" GIZACTIONDEFN_s *gizactiondefs;
-// GLOBAL: LEGOINDY 0x009339c0
 extern i32 GizmoInfoVersion;
-// GLOBAL: LEGOINDY 0x0093a03c
 extern i32 gizspecial_gizmotype_id;
 
 // from saga-pc legoapi/gizmo.cpp
-// FUNCTION: LEGOINDY 0x005ad720
 i32 GizmoSysWriteInfo(GIZMOSYS_s *gizmo_sys, char *path, nugscn_s *scene) {
     nuhspecial_s special;
     char backup[256];
@@ -1456,7 +1418,6 @@ i32 GizmoSysWriteInfo(GIZMOSYS_s *gizmo_sys, char *path, nugscn_s *scene) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005adc60
 i32 GizmoIsNameUnique(GIZMOSYS_s *gizmo_sys, char *name) {
     if (gizmo_sys != NULL && name != NULL) {
         GIZMOTYPE *type = gizmotypes->types;
@@ -1478,7 +1439,6 @@ i32 GizmoIsNameUnique(GIZMOSYS_s *gizmo_sys, char *name) {
 
 unsigned char NuToUpper(unsigned char c);
 
-// FUNCTION: LEGOINDY 0x005adcf0
 i32 GizmoNameUsesPrefix(char *name, char *prefix) {
     if (name == NULL || prefix == NULL) {
         return 0;
@@ -1494,7 +1454,6 @@ i32 GizmoNameUsesPrefix(char *name, char *prefix) {
 }
 
 // from saga legoapi/gizmo/base/gizmo.cpp
-// FUNCTION: LEGOINDY 0x005add50
 i32 GizmoGetUniqueName(GIZMOSYS_s *gizmo_sys, char *prefix, char *name, char *result, i32 result_size) {
     i32 suffix_number = 1;
     if (gizmo_sys != NULL && name != NULL && result != NULL) {
@@ -1528,7 +1487,6 @@ i32 GizmoGetUniqueName(GIZMOSYS_s *gizmo_sys, char *prefix, char *name, char *re
 }
 struct BOLT_s;
 
-// FUNCTION: LEGOINDY 0x005adec0
 i32 GizmoSys_BoltHitPlat(GIZMOSYS_s *gizmo_sys, void *world, BOLT_s *bolt, unsigned char *hit) {
     if (gizmotypes != NULL && gizmo_sys != NULL && bolt != NULL) {
         GIZMOTYPE *type = gizmotypes->types;
@@ -1543,7 +1501,6 @@ i32 GizmoSys_BoltHitPlat(GIZMOSYS_s *gizmo_sys, void *world, BOLT_s *bolt, unsig
 }
 
 // Register-convention static (sys in esi), inlined into LoadGizmoSys.
-// FUNCTION: LEGOINDY 0x005adf40
 static void GizmoSysUnk005adf40(GIZMOSYS_s *gizmo_sys) {
     if (gizmo_sys != NULL && gizmo_sys->error_log != NULL) {
         memset(gizmo_sys->error_log, 0, gizmoerrorlogsize);
@@ -1556,7 +1513,6 @@ int NuStrNCat(char *dst, const char *src, int n);
 // Register-convention static: text in edi, gizmo_sys on the stack (ebx is
 // never a parameter register, see common.h). The two length locals put
 // gizmo_sys in ebx instead of esi.
-// FUNCTION: LEGOINDY 0x005adf70
 static void GizmoSys_WriteToErrorLog(GIZMOSYS_s *gizmo_sys, char *text) {
     if (gizmo_sys == NULL || gizmo_sys->error_log == NULL || text == NULL) {
         return;
@@ -1575,7 +1531,6 @@ struct nuhspecial_s;
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
 
 // from saga legoapi/gizmo/base/gizmo.cpp
-// FUNCTION: LEGOINDY 0x005adfc0
 i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name, i32 flags, GIZMOSYS_s *gizmo_sys, char *prefix, char *suffix) {
     if (NuSpecialFind(scene, special, name, flags) != 0) {
         return 1;
@@ -1605,7 +1560,6 @@ extern "C" i32 EdFileReadInt(void);
 extern "C" i32 EdFileClose(void);
 
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
-// FUNCTION: LEGOINDY 0x005ae060
 void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file) {
     char gizmo_name[32];
     char path[256];
@@ -1660,7 +1614,6 @@ struct GIZFLOW_s {
 void ResetGizFlowPointers(GIZFLOW_s *giz_flow);
 
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
-// FUNCTION: LEGOINDY 0x005ae210
 void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW_s *giz_flow, WORLDINFO_s *world) {
     if (gizmotypes != NULL && gizmo_sys != NULL) {
         GIZMOTYPE *type = gizmotypes->types;
@@ -1678,7 +1631,6 @@ void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, GIZFLOW_s *giz_flow, WORLDINFO_s *
 }
 
 // from saga legoapi/gizmo/base/gizflow.cpp
-// FUNCTION: LEGOINDY 0x005ae2c0
 i32 GizmoTypeGetProgress(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index, i32 type_id, char *name, void **result) {
     if (type_id == -1 && name != NULL) {
         type_id = GizmoGetTypeIDByName(gizmo_sys, name);
@@ -1700,7 +1652,6 @@ i32 GizmoTypeGetProgress(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index,
 }
 
 // from saga legoapi/gizmo/base/gizflow.cpp
-// FUNCTION: LEGOINDY 0x005ae340
 void GizmoTypeStoreProgress(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index, i32 type_id, char *name) {
     if (type_id == -1 && name != NULL) {
         type_id = GizmoGetTypeIDByName(gizmo_sys, name);
@@ -1725,7 +1676,6 @@ void GizmoTypeStoreProgress(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_ind
 }
 
 // from saga legoapi/gizmo/base/gizmo.cpp
-// FUNCTION: LEGOINDY 0x005ae3d0
 void GizmoActivateReverse(GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 reverse, i32 visibility, i32 c) {
     i32 command = 2;
     if (visibility != 0) {

@@ -26,11 +26,9 @@ numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, float *radius);
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
-// GLOBAL: LEGOINDY 0x00ad08e8
 static SHOVE_SYSTEM ShoveSystem = {0};
 
 // from saga-pc legoapi/shovesys.cpp
-// FUNCTION: LEGOINDY 0x0060c920
 void AddShoveObject(nuhspecial_s *special, i16 platform_id) {
     NUMTX *matrix;
     if (NuSpecialExistsFn(special) && ShoveSystem.count < 16) {

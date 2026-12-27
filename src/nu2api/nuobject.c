@@ -5,34 +5,25 @@
 static void (*NuFadeObjGlobalSetLightsFn)(void);
 
 static void (*NuFadeObjSetLightsFn)(void);
-// GLOBAL: LEGOINDY 0x00ad5648
 static i32 NuFadeMaxDataPC;
-// GLOBAL: LEGOINDY 0x00ad564c
 static i32 NuFadeMaxGroupsPC;
-// GLOBAL: LEGOINDY 0x00ad5650
 i16 *NuFadeData = 0;
-// GLOBAL: LEGOINDY 0x00ad5654
 PC_NUFADEGROUP *NuFadeObjGroup = 0;
-// GLOBAL: LEGOINDY 0x00ad5658
 PC_NUFADEGROUP *NuFadeObjCurGrp = 0;
 
 extern f32 NuFsqrt(f32 f);
 
 i32 NuAtan2D(f32 dx, f32 dy);
 
-// GLOBAL: LEGOINDY 0x009f24b4
 extern f32 ShadNorm;
 
-// GLOBAL: LEGOINDY 0x009f24b8
 extern f32 g_unk009f24b8;
 
-// GLOBAL: LEGOINDY 0x009f24bc
 extern f32 g_unk009f24bc;
 
 f32 NewShadow(void *position, f32 a, f32 height, i32 terrain_mask);
 
 // from lb1 legogame/unk_00652d80.cpp
-// FUNCTION: LEGOINDY 0x00652f00
 f32 *FUN_00652f00(f32 *out, void *pos) {
     out[1] = NewShadow(pos, 0.0f, 5.0f, 0);
     out[0] = (f32)NuAtan2D(g_unk009f24bc, g_unk009f24b8);
@@ -45,7 +36,6 @@ void NuMtxRotateX(struct numtx_s *m, i32 a);
 void NuMtxRotateZ(struct numtx_s *m, i32 a);
 
 // from lb1 legogame/unk_00652d80.cpp
-// FUNCTION: LEGOINDY 0x00652fa0
 void FUN_00652fa0(f32 *m) {
     f32 *pos = m + 12;
     f32 rot[4];
@@ -66,7 +56,6 @@ void FUN_00652fa0(f32 *m) {
     m[14] = saved[2];
 }
 
-// FUNCTION: LEGOINDY 0x006535f0
 void NuFadeObjSetup(VARIPTR *buffer, VARIPTR end, i32 matrix_count, i32 group_count) {
     NuFadeMaxDataPC = matrix_count;
     NuFadeMaxGroupsPC = group_count;
@@ -78,16 +67,11 @@ void NuFadeObjSetup(VARIPTR *buffer, VARIPTR end, i32 matrix_count, i32 group_co
     buffer->addr += matrix_count * sizeof(i16);
 }
 
-// GLOBAL: LEGOINDY 0x00ad5630
 i32 NuFadeObjWave = 0;
-// GLOBAL: LEGOINDY 0x00ad5634
 i32 NuFadeObjDataIndex = 0;
-// GLOBAL: LEGOINDY 0x00ad5638
 i32 NuFadeObjDir = 0;
-// GLOBAL: LEGOINDY 0x00ad563c
 i32 NuFadeObjDir2 = 0;
 
-// FUNCTION: LEGOINDY 0x00652d80
 void NuFadeObjInit(void) {
     i32 group;
     i32 i;
@@ -113,13 +97,11 @@ void NuFadeObjInit(void) {
     TerrainSetCur(terrain);
 }
 
-// FUNCTION: LEGOINDY 0x00652e40
 void NuFadeObjSet_SetLightsFn(void (*global_lights)(void), void (*object_lights)(void)) {
     NuFadeObjGlobalSetLightsFn = global_lights;
     NuFadeObjSetLightsFn = object_lights;
 }
 
-// FUNCTION: LEGOINDY 0x00652e60
 PC_NUFADEGROUP *NuFadeObjAllocateGrp(void) {
     i32 index;
     for (index = 0; index < NuFadeMaxGroupsPC; ++index) {
@@ -131,12 +113,10 @@ PC_NUFADEGROUP *NuFadeObjAllocateGrp(void) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00652ea0
 void NuFadeObjFreeGrp(PC_NUFADEGROUP *group) {
     group->active = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00652eb0
 i16 *NuFadeObjAllocData(i32 count) {
     if (NuFadeObjDataIndex + count < NuFadeMaxDataPC) {
         NuFadeObjDataIndex += count;
@@ -145,7 +125,6 @@ i16 *NuFadeObjAllocData(i32 count) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00652ee0
 i32 NuFadeSetFxCodeMtls(NUGEOM *geometry, u8 *codes) {
     i32 count = 1;
     while (geometry != NULL) {
@@ -155,7 +134,6 @@ i32 NuFadeSetFxCodeMtls(NUGEOM *geometry, u8 *codes) {
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x006530a0
 PC_NUFADEGROUP *NuFadeObjCreateMtx(nuhspecial_s *source, NUMTX *matrices, i16 count, f32 near_distance, f32 far_distance, i32 flags) {
     PC_NUFADEGROUP *group;
     NUMTX *matrix = matrices;
@@ -222,10 +200,8 @@ PC_NUFADEGROUP *NuFadeObjCreateMtx(nuhspecial_s *source, NUMTX *matrices, i16 co
     return NULL;
 }
 
-// GLOBAL: LEGOINDY 0x0093b260
 i32 NuFadeObjEnabled = 1;
 
-// FUNCTION: LEGOINDY 0x006532c0
 void NuFadeObjUpdateArray(NUVEC **positions) {
     i32 i;
     i32 g;
@@ -285,7 +261,6 @@ void NuFadeObjUpdateArray(NUVEC **positions) {
     TerrainSetCur(terrain);
 }
 
-// FUNCTION: LEGOINDY 0x00653470
 void NuFadeObjUpdate(NUVEC *position) {
     i32 i;
     NUVEC *positions[8];
@@ -296,11 +271,9 @@ void NuFadeObjUpdate(NUVEC *position) {
     NuFadeObjUpdateArray(positions);
 }
 
-// FUNCTION: LEGOINDY 0x006534b0
 void fun_00545c70(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006534c0
 void NuFadeObjDraw(void) {
     i32 i;
     i32 g;

@@ -401,7 +401,6 @@ struct Unklb1x_440_fd0Obj {
     u8 pad15c2[0x1648 - 0x15c2];
 };
 
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern GameObject_s *Player[8];
 struct GAMEMESSAGE_s;
 // UpdateGameObjects: the game object and character config as this function
@@ -628,7 +627,6 @@ struct UgoObj {
 };
 
 extern i8 (*g_unklb1x00936e68)[4];
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern GameObject_s *Player[8];
 struct GAMECAMERA_s;
 
@@ -719,7 +717,6 @@ Unk0064f750Vec4 &Unk0064f750Vec4::operator/=(f32 s) {
     return *this *= 1.0f / s;
 }
 
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern GameObject_s *Player[8];
 
 typedef struct MISSIONSYS_s MISSIONSYS;
@@ -748,10 +745,8 @@ struct GIZFLOW_s {
     u8 pointers_need_reset; // 0x0d
 };
 
-// GLOBAL: LEGOINDY 0x00aadfb0
 extern PLAYERSTARTENTRY PlayerStart[8];
 
-// FUNCTION: LEGOINDY 0x005b2150
 nuvec_s *Player_StartPos(GameObject_s *obj) {
     i32 index;
     if (obj->b24c >= 0 && obj->b24c < 8) {
@@ -771,7 +766,6 @@ struct CHARACTERDATA_s {
     u8 pad18[0x48 - 0x18];
 };
 
-// GLOBAL: LEGOINDY 0x00ace978
 extern CHARACTERDATA_s *CDataList;
 
 struct Unk00a94740Entry {
@@ -787,9 +781,7 @@ struct Unk00a8f1ac {
     i16 *character_entry;      // 0x1c, -1 = none
 };
 
-// GLOBAL: LEGOINDY 0x00a8f1ac
 extern Unk00a8f1ac *g_unk00a8f1ac;
-// GLOBAL: LEGOINDY 0x00934b34
 extern i16 g_unk00934b34;
 
 extern GameObject_s *player;
@@ -797,7 +789,6 @@ extern GameObject_s *player2;
 extern GameObject_s *Player[8];
 
 // from saga-pc legoapi/players.cpp
-// FUNCTION: LEGOINDY 0x005b2260
 void SetPlayer(void) {
     if (Player[0] != NULL && (Player[0]->flags1fc & 0x80) != 0) {
         player = Player[0];
@@ -814,7 +805,6 @@ void SetPlayer(void) {
     player2 = NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005b22c0
 i32 CanPullLevers(i32 character_id) {
     u32 flags = CDataList[character_id].model_flags;
     if ((flags & 0x01000010) == 0x01000010) {
@@ -925,7 +915,6 @@ struct HINT_s {
     u8 b16; // 0x16, PlayerToggle_UpdateHint: nonzero = no toggle hint
 };
 
-// FUNCTION: LEGOINDY 0x005b31e0
 i32 Players_BothActive() {
     if (Player[0] != 0 && (Player[0]->flags1fc & 0x80) && Player[1] != 0 && (Player[1]->flags1fc & 0x80)) {
         return 1;
@@ -943,7 +932,6 @@ typedef struct BOLT_s {
     unsigned __int64 flags; // 0xf0
 } BOLT_s;
 
-// FUNCTION: LEGOINDY 0x005b3440
 i32 ActivePlayerInRange(nuvec_s *position, float range_squared, float *distance_squared) {
     f32 distance;
     i32 i;

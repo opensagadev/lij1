@@ -9,20 +9,15 @@
 #include <string.h>
 
 static f32 NuFdiv(f32 a, f32 b);
-// GLOBAL: LEGOINDY 0x00ad1758
 extern f32 AreaPickupScale;
-// GLOBAL: LEGOINDY 0x0099d6fc
 extern struct nuvec_s g_unk0099d6fc;
 
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x00acc6cc
 extern i32 VehicleArea;
 
-// FUNCTION: LEGOINDY 0x00489870
 void FUN_00489870(char *world, nuvec_s *pos) {
     if (VehicleArea == 0) {
         if (ParticlesPerSecond(10.0f, FRAMETIME) > 0) {
@@ -34,7 +29,6 @@ void FUN_00489870(char *world, nuvec_s *pos) {
 extern WORLDINFO_s *WORLD;
 #include "lb1/nu2api/numath/numtx_api.h"
 extern ADDGAMEMSG AddGameMsg_Default;
-// GLOBAL: LEGOINDY 0x00918a60
 extern f32 g_unklb1x00943814, STATSPOSY;
 
 f32 FUN_004dcc60(i32 index);
@@ -42,14 +36,12 @@ f32 FUN_004dcc60(i32 index);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *m);
 
 // from saga-pc legogame/gizmopickup.cpp
-// FUNCTION: LEGOINDY 0x00489900
 void Pup_UpdatePowerUp(char *world, char *pickup) {
     FUN_00489870(world, (nuvec_s *)(pickup + 8));
     PlaySfx("Grv_GuardWeaponLp", (nuvec_s *)(pickup + 8));
 }
 
 // from saga-pc legogame/gizmopickup.cpp (PowerUp_UpdateMsg)
-// FUNCTION: LEGOINDY 0x00489930
 static void FUN_00489930(void *message) {
     *(u16 *)((char *)message + 0xe2) = (u16)(i32)(*(u16 *)((char *)message + 0xe2) + 16384.0 * FRAMETIME);
     if (*(i8 *)((char *)message + 0x101) == 0 || *(i8 *)((char *)message + 0x101) == 1) {
@@ -147,7 +139,6 @@ void FUN_00489ae0(char *object, nuvec_s *position, u16 rotation, i32 flags) {
 }
 
 // from saga-pc legogame/gizmopickup.cpp
-// FUNCTION: LEGOINDY 0x00489ce0
 void Pup_CollectPowerUp(void *world, char *pickup, i32 type, char *object, i32 flags) {
     FUN_00489ae0(object, (nuvec_s *)(pickup + 8), *(u16 *)(pickup + 0x26), flags);
 }
@@ -267,7 +258,6 @@ extern f32 g_unk00910d24;
 void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation);
 
 // from lb1 legogame/powerup_unk.cpp
-// FUNCTION: LEGOINDY 0x00489f20
 static void FUN_00489f20(i32 index, nuvec_s *position) {
     i32 effect = ((Unk489f20Tbl *)WORLD->p138)->ids[index * 5];
     i32 count;
@@ -292,7 +282,6 @@ struct GizmoPickup_489fd0 {
 };
 
 // from saga-pc legogame/gizmopickup.cpp
-// FUNCTION: LEGOINDY 0x00489fd0
 void Pup_UpdateBlueCoin(WORLDINFO_s *world, GizmoPickup_489fd0 *pickup) {
     if ((pickup->flags & 0x10) != 0 && (pickup->flags & 0x20) != 0) {
         FUN_00489f20(56, &pickup->position);
@@ -300,14 +289,12 @@ void Pup_UpdateBlueCoin(WORLDINFO_s *world, GizmoPickup_489fd0 *pickup) {
 }
 
 // from saga-pc legogame/gizmopickup.cpp
-// FUNCTION: LEGOINDY 0x0048a000
 void Pup_UpdatePurpleCoin(WORLDINFO_s *world, GizmoPickup_489fd0 *pickup) {
     if ((pickup->flags & 0x10) != 0 && (pickup->flags & 0x20) != 0) {
         FUN_00489f20(57, &pickup->position);
     }
 }
 
-// FUNCTION: LEGOINDY 0x0048af20
 void FUN_0048af20(PART_s *part, f32 timestep) {
     f32 gain;
     if (*(f32 *)((char *)part + 0x104) == 0.0f) {
@@ -365,7 +352,6 @@ struct Unk48d2c0Add {
 };
 struct PART_s;
 
-// FUNCTION: LEGOINDY 0x0048b4f0
 void AddOffsetToVec80(char *obj) {
     struct nuvec_s *v = (struct nuvec_s *)(obj + 0x80);
     NuVecAdd(v, &g_unk0099d6fc, v);
@@ -375,7 +361,6 @@ struct PART_s;
 
 // The early returns are written as !(mag >= lo) / !(vol > 0.0f): the
 // NaN-aware `test ah, 0x41/5; jp` forms.
-// FUNCTION: LEGOINDY 0x0048b6c0
 void PowerUp_ImpactPart(PART_s *part) {
     f32 lo = AreaPickupScale * 0.1f;
     f32 hi = AreaPickupScale * 2.5f;
@@ -395,7 +380,6 @@ void PowerUp_ImpactPart(PART_s *part) {
     PlaySfxAndSetVolume("Gungan_BlueOrbBounce", &part->pos, vol);
 }
 
-// GLOBAL: LEGOINDY 0x00910f80
 extern u8 CoinTab[4];
 
 struct Unk0048be00Obj {
@@ -412,7 +396,6 @@ struct Unk0048b790Obj {
     u16 f13e;
 };
 
-// FUNCTION: LEGOINDY 0x0048b790
 void FUN_0048b790(Unk0048b790Obj *o) {
     nuvec_s pos = o->pos;
     o->f13e = (u16)(i32)(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
@@ -436,7 +419,6 @@ i32 GizTurrets_TotalScore(void *world);
 
 i32 FUN_00445de0(void);
 
-// FUNCTION: LEGOINDY 0x0048ba90
 i32 FUN_0048ba90(char *world, i32 *o1, i32 *o2, i32 *o3, i32 *o4, i32 *o5, i32 *o6, i32 *o7) {
     i32 total = GizmoPickups_TotalScore(world);
     if (o1) {
@@ -528,13 +510,11 @@ struct HeartPartView {
 };
 
 // from saga-pc legogame/gizmopickup.cpp
-// FUNCTION: LEGOINDY 0x0048bea0
 i32 GetRandomCoinType() {
     return CoinTab[qrand() / 16384];
 }
 
 // from saga-pc legogame/gizmopickup.cpp
-// FUNCTION: LEGOINDY 0x0048bec0
 extern "C" i32 IsACoinType(i32 type) {
     i32 i;
     for (i = 0; i < 4; ++i) {
@@ -582,13 +562,11 @@ struct PupPickupView {
 
 void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *pos, i32 type, i32 variant, GameObject_s *object, i32 flags);
 
-// FUNCTION: LEGOINDY 0x0048c380
 void Pup_CollectCoin(void *world, PupPickupView *pickup, int type, void *object, int flags) {
     GizmoPickup_CollectCoin((WORLDINFO_s *)world, (nuvec_s *)&pickup->position, type, pickup->model_variant, (GameObject_s *)object, flags);
 }
 
 // from saga-pc legogame/gizmopickup.cpp
-// FUNCTION: LEGOINDY 0x0048c460
 void Pup_CollectHeart(void *world, PupPickupView *pickup, int type, void *object, int flags) {
     ((void (*)(PowerObjView *, nuvec_s *, i32))FUN_0048bb70)((PowerObjView *)object, (nuvec_s *)&pickup->position, flags);
 }

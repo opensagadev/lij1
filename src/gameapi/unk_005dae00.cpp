@@ -123,17 +123,14 @@ struct EXPLOSION {
     u8 pad35[3];
 };
 
-// GLOBAL: LEGOINDY 0x00acc290
 extern i32 i_explosion;
 
 i32 ObjHitObj_Flags(GameObject_s *object);
 
 #include <string.h>
-// GLOBAL: LEGOINDY 0x00acc0d0
 extern EXPLOSION Explosions[8];
 
 // from saga-pc legoapi/explosions.cpp
-// FUNCTION: LEGOINDY 0x005dae00
 void ResetExplosions(void) {
     memset(Explosions, 0, sizeof(Explosions));
     i_explosion = 0;
@@ -154,7 +151,6 @@ struct WORLDINFO_s {
     i32 page_part; // 0x2ae0
 };
 
-// FUNCTION: LEGOINDY 0x005daed0
 void DrawExplosions(void) {
 }
 
@@ -190,7 +186,6 @@ static void FUN_lb1x005f6eb0(Unklb1x_5f6_eb0Obj *o) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 extern CHARCONTEXTINFO_s *CInfo;
 extern i32 g_unklb1x00ab3648;
@@ -443,7 +438,6 @@ struct ExplOwner5db710 {
     u32 flags_1fc;
 };
 
-// FUNCTION: LEGOINDY 0x005db710
 void UpdateExplosions(void) {
     i32 i;
     EXPLOSION *explosion = Explosions;

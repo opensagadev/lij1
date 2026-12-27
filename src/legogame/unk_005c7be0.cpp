@@ -37,7 +37,6 @@ typedef struct TUBEPROGRESS_s {
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-// GLOBAL: LEGOINDY 0x009348d4
 static char *Tube_OutputName = "Active";
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -128,7 +127,6 @@ void Tubes_Reset(void *world_ptr, void *unused, void *progress_ptr) {
 void Tubes_Draw(void *world, void *unused, f32 dt) {
 }
 
-// FUNCTION: LEGOINDY 0x005c7be0
 i32 Tubes_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -147,7 +145,6 @@ void Tubes_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *
     }
 }
 
-// FUNCTION: LEGOINDY 0x005c7c70
 char *Tube_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((TUBE *)gizmo->object)->name : NULL;
 }
@@ -161,22 +158,18 @@ i32 Tube_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005c7ca0
 char *Tube_GetOutputName(GIZMO *gizmo, i32 output) {
     return Tube_OutputName;
 }
 
-// FUNCTION: LEGOINDY 0x005c7cb0
 i32 Tube_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x005c7cc0
 void *Tubes_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(TUBEPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x005c7ce0
 void Tubes_ClearProgress(void *world, void *progress_ptr) {
     TUBEPROGRESS *progress = (TUBEPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -211,7 +204,6 @@ void Tubes_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005c7d80
 nuvec_s *Tube_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL) {
         return NULL;
@@ -369,7 +361,6 @@ struct GAMECHARACTERDATA_s {
     u8 pad148[0x240 - 0x148];
 };
 
-// FUNCTION: LEGOINDY 0x005c8590
 ADDGIZMOTYPE *Tubes_RegisterGizmo(i32 type_id) {
     static char *name = "Tube";
     static ADDGIZMOTYPE addtype;
@@ -499,7 +490,6 @@ void PlayFootStepSfx(GameObject_s *object);
 void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // from lb1 legogame/unk_005c7be0.cpp
-// FUNCTION: LEGOINDY 0x005c86b0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[0] = x;
     v[1] = y;
@@ -511,7 +501,6 @@ void Unk_InlineUser_005c86b0(f32 *v, f32 a) {
     NuVec4Set(v, a, a, a, a);
 }
 
-// FUNCTION: LEGOINDY 0x005c86d0
 void AddFootSteps(HeadObj *object) {
     HeadAnimCfg *config;
     i32 valid_interval;
@@ -620,7 +609,6 @@ struct Unk5e6220B {
     Unklb1x_5e6_220Inner *p54;
 };
 
-// FUNCTION: LEGOINDY 0x005c9e20
 i32 CollectMatching(Unk5c9e20Obj *obj, Unk5e7600Ent *ents, i32 n, u32 mask, i16 *out, i32 max) {
     i32 found = 0;
     for (i32 i = 0; i < n; i++) {
@@ -634,7 +622,6 @@ i32 CollectMatching(Unk5c9e20Obj *obj, Unk5e7600Ent *ents, i32 n, u32 mask, i16 
     return found;
 }
 
-// FUNCTION: LEGOINDY 0x005c9e80
 i32 PickRandomExcluding_005c9e80(i16 *list, i32 count, i32 exclude) {
     i32 v;
     if (list == 0 || count < 1) {

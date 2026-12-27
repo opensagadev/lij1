@@ -11,7 +11,6 @@
 #include <string.h>
 #include <windows.h>
 extern HWND g_hwnd_ad4ea4;
-// GLOBAL: LEGOINDY 0x009cbcd8
 extern void *g_unk009cbcd8;
 static char g_error_msg[0x800];
 static char g_error_text[0x800];
@@ -116,7 +115,6 @@ struct PC_DEVICE_STATE_CACHE {
     void Invalidate();
 };
 
-// FUNCTION: LEGOINDY 0x00527e70
 void PC_DEVICE_STATE_CACHE::Invalidate() {
     vertex_declaration = (void *)-1;
     index_buffer = (void *)-1;
@@ -145,7 +143,6 @@ void PC_DEVICE_STATE_CACHE::Invalidate() {
     render_states[11] = -1;
 }
 
-// FUNCTION: LEGOINDY 0x00527ef0
 static __declspec(noinline) void Unk_00527ef0(f32 *out, f32 x, f32 y, f32 z, f32 w) {
     out[0] = x;
     out[1] = y;
@@ -159,7 +156,6 @@ void Unk_InlineUser_00527ef0(f32 *out, f32 x, f32 y, f32 z, f32 w) {
     Unk_00527ef0(out, x, y, z, w);
 }
 
-// GLOBAL: LEGOINDY 0x009cbcd0
 extern i32 g_unk009cbcd0;
 
 struct Unk_00527f10_s {
@@ -167,7 +163,6 @@ struct Unk_00527f10_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x00527f10
 i32 Unk_00527f10_s::Get() {
     return value;
 }
@@ -178,7 +173,6 @@ struct Unk_00527f20_s {
     i32 *Get();
 };
 
-// FUNCTION: LEGOINDY 0x00527f20
 i32 *Unk_00527f20_s::Get() {
     return &value;
 }
@@ -189,83 +183,66 @@ struct Unk_00527f30_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x00527f30
 i32 Unk_00527f30_s::Get() {
     return value;
 }
 
-// GLOBAL: LEGOINDY 0x009cc4c4
 extern i32 g_unk009cc4c4;
 
-// FUNCTION: LEGOINDY 0x00527f40
 i32 Unk_00527f40(void) {
     return g_unk009cc4c4;
 }
 
-// FUNCTION: LEGOINDY 0x00527f50
 void *Unk_00527f50(void) {
     return g_unk009cbcd8;
 }
 
-// GLOBAL: LEGOINDY 0x009cbcd4
 extern i32 g_unk009cbcd4;
 
-// FUNCTION: LEGOINDY 0x00527f60
 i32 Unk_00527f60(void) {
     return g_unk009cbcd4;
 }
 
-// FUNCTION: LEGOINDY 0x00527f70
 i32 GetUnk009cbcd0() {
     return g_unk009cbcd0;
 }
 
-// FUNCTION: LEGOINDY 0x00527f80
 void Unk_00527f80(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00527f90
 i32 FUN_00527f90() {
     return g_unk009cbcd8 == 0;
 }
 
-// GLOBAL: LEGOINDY 0x009cbcd0
 extern CD3DCoreGrab g_d3dCoreGrab;
-// GLOBAL: LEGOINDY 0x009d1d50
 extern PC_DEVICE_STATE_CACHE g_unk009d1d50_cache;
 
-// FUNCTION: LEGOINDY 0x00527fa0
 void FUN_00527fa0() {
     g_unk009d1d50_cache.Invalidate();
     g_d3dCoreGrab.FUN_00526530();
 }
 
-// FUNCTION: LEGOINDY 0x00527fc0
 void Unk_00527fc0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00527fd0
 extern "C" void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags, u32 colour, f32 depth, u32 stencil) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->Clear(count, (const D3DRECT *)rectangles, flags, colour, depth, stencil);
 }
 
-// FUNCTION: LEGOINDY 0x00528010
 extern "C" void PCDeviceColorFill(IDirect3DSurface9 *surface, const RECT *rect, u32 colour) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->ColorFill(surface, rect, colour);
 }
 
-// FUNCTION: LEGOINDY 0x00528040
 extern "C" void PCDeviceCreateAdditionalSwapChain(D3DPRESENT_PARAMETERS *parameters, IDirect3DSwapChain9 **swap_chain) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->CreateAdditionalSwapChain(parameters, swap_chain);
 }
 
-// FUNCTION: LEGOINDY 0x00528060
 extern "C" void PCDeviceCreateCubeTexture(u32 edge_length, u32 levels, u32 usage, i32 format, i32 pool, void **texture, HANDLE *shared) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
@@ -274,7 +251,6 @@ extern "C" void PCDeviceCreateCubeTexture(u32 edge_length, u32 levels, u32 usage
 }
 
 // does not compile yet: C2061: syntax error : identifier 'PC_TEXTURE_RESOURCE'
-// FUNCTION: LEGOINDY 0x005280a0
 extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format, i32 multisample, u32 quality, BOOL discard, void **surface,
                                            HANDLE *shared_handle) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
@@ -283,7 +259,6 @@ extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format, i3
                                                       (IDirect3DSurface9 **)surface, shared_handle);
 }
 
-// FUNCTION: LEGOINDY 0x005280e0
 extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, void **resource, HANDLE *shared_handle) {
     extern i32 g_unk009cc4c4;
     extern i32 g_unk009d1d48;
@@ -295,7 +270,6 @@ extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 p
         device->CreateIndexBuffer(size, usage, (D3DFORMAT)format, (D3DPOOL)pool, (IDirect3DIndexBuffer9 **)resource, shared_handle);
 }
 
-// FUNCTION: LEGOINDY 0x00528120
 extern "C" void PCDeviceCreateOffscreenPlainSurface(u32 width, u32 height, i32 format, i32 pool, void **surface, HANDLE *shared) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
@@ -303,7 +277,6 @@ extern "C" void PCDeviceCreateOffscreenPlainSurface(u32 width, u32 height, i32 f
         device->CreateOffscreenPlainSurface(width, height, (D3DFORMAT)format, (D3DPOOL)pool, (IDirect3DSurface9 **)surface, shared);
 }
 
-// FUNCTION: LEGOINDY 0x005281c0
 extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels, u32 usage, i32 format, i32 pool, void **texture) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
@@ -311,7 +284,6 @@ extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels, u32 usa
         device->CreateTexture(width, height, levels, usage, (D3DFORMAT)format, (D3DPOOL)pool, (IDirect3DTexture9 **)texture, NULL);
 }
 
-// FUNCTION: LEGOINDY 0x00528200
 extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, void **resource) {
     extern i32 g_unk009cc4c4;
     extern i32 g_unk009d1d48;
@@ -322,11 +294,9 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_forma
     g_unk009d1d48 = device->CreateVertexBuffer(size, usage, vertex_format, (D3DPOOL)pool, (IDirect3DVertexBuffer9 **)resource, NULL);
 }
 
-// FUNCTION: LEGOINDY 0x005282c0
 void Unk_005282c0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x005282d0
 extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex, u32 minimum_vertex, u32 vertex_count, u32 start_index,
                                              u32 primitive_count) {
     IDirect3DDevice9 *device;
@@ -338,7 +308,6 @@ extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex, u32 mini
         device->DrawIndexedPrimitive((D3DPRIMITIVETYPE)type, base_vertex, minimum_vertex, vertex_count, start_index, primitive_count);
 }
 
-// FUNCTION: LEGOINDY 0x00528310
 extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(i32 type, u32 minimum_vertex, u32 vertex_count, u32 primitive_count, const void *indices,
                                                  i32 index_format, const void *vertices, u32 stride) {
     extern i32 g_unk009cc488;
@@ -353,7 +322,6 @@ extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(i32 type, u32 minimum_vertex, u
                                                    (D3DFORMAT)index_format, vertices, stride);
 }
 
-// FUNCTION: LEGOINDY 0x005283a0
 extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count, const void *vertices, u32 stride) {
     extern i32 g_unk009cc484;
     extern void *g_unk009d1d54;
@@ -366,34 +334,28 @@ extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count, const void *verti
     g_unk009d1d48 = device->DrawPrimitiveUP((D3DPRIMITIVETYPE)type, count, vertices, stride);
 }
 
-// FUNCTION: LEGOINDY 0x005283e0
 void Unk_005283e0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x005283f0
 void Unk_005283f0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00528400
 void FUN_00528400() {
     g_d3dCoreGrab.FUN_00523480();
 }
 
-// FUNCTION: LEGOINDY 0x00528410
 extern "C" void PCDeviceEndStateBlock(IDirect3DStateBlock9 **block) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->EndStateBlock(block);
 }
 
-// FUNCTION: LEGOINDY 0x00528430
 extern "C" void PCDeviceEvictManagedResources() {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->EvictManagedResources();
 }
 
-// FUNCTION: LEGOINDY 0x00528450
 extern "C" i32 PCDeviceGetAvailableTextureMem() {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
@@ -401,42 +363,36 @@ extern "C" i32 PCDeviceGetAvailableTextureMem() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00528470
 extern "C" void PCDeviceGetClipPlane(u32 index, f32 *plane) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetClipPlane(index, plane);
 }
 
-// FUNCTION: LEGOINDY 0x00528490
 extern "C" void PCDeviceGetClipStatus(D3DCLIPSTATUS9 *status) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetClipStatus(status);
 }
 
-// FUNCTION: LEGOINDY 0x005284b0
 extern "C" void PCDeviceGetCreationParameters(D3DDEVICE_CREATION_PARAMETERS *parameters) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetCreationParameters(parameters);
 }
 
-// FUNCTION: LEGOINDY 0x005284d0
 extern "C" void PCDeviceGetCurrentTexturePalette(u32 *palette) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetCurrentTexturePalette((UINT *)palette);
 }
 
-// FUNCTION: LEGOINDY 0x005284f0
 extern "C" void PCDeviceGetDepthStencilSurface(IDirect3DSurface9 **surface) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetDepthStencilSurface(surface);
 }
 
-// FUNCTION: LEGOINDY 0x00528510
 extern "C" HRESULT PCDeviceCheckFormat(i32 format, i32 resource_type, u32 usage) {
     D3DCAPS9 caps;
     D3DDISPLAYMODE mode;
@@ -446,61 +402,52 @@ extern "C" HRESULT PCDeviceCheckFormat(i32 format, i32 resource_type, u32 usage)
         ->CheckDeviceFormat(caps.AdapterOrdinal, caps.DeviceType, mode.Format, usage, (D3DRESOURCETYPE)resource_type, (D3DFORMAT)format);
 }
 
-// FUNCTION: LEGOINDY 0x00528580
 extern "C" void PCDeviceGetDisplayMode(u32 swap_chain, D3DDISPLAYMODE *mode) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetDisplayMode(swap_chain, mode);
 }
 
-// FUNCTION: LEGOINDY 0x005285a0
 extern "C" void PCDeviceGetFrontBufferData(u32 swap_chain, IDirect3DSurface9 *surface) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetFrontBufferData(swap_chain, surface);
 }
 
-// FUNCTION: LEGOINDY 0x005285c0
 extern "C" void PCDeviceGetFVFPc(u32 *fvf) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetFVF((DWORD *)fvf);
 }
 
-// FUNCTION: LEGOINDY 0x005285e0
 extern "C" void PCDeviceGetIndices(IDirect3DIndexBuffer9 **indices) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetIndices(indices);
 }
 
-// FUNCTION: LEGOINDY 0x00528600
 extern "C" void PCDeviceGetLight(u32 index, D3DLIGHT9 *light) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetLight(index, light);
 }
 
-// FUNCTION: LEGOINDY 0x00528620
 extern "C" void PCDeviceGetLightEnable(u32 index, BOOL *enable) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetLightEnable(index, enable);
 }
 
-// FUNCTION: LEGOINDY 0x00528640
 extern "C" void PCDeviceGetMaterial(D3DMATERIAL9 *material) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetMaterial(material);
 }
 
-// FUNCTION: LEGOINDY 0x00528660
 f32 FUN_00528660(void) {
     return 0.0f;
 }
 
-// FUNCTION: LEGOINDY 0x00528670
 extern "C" i32 PCDeviceGetNumberOfSwapChains() {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
@@ -508,84 +455,72 @@ extern "C" i32 PCDeviceGetNumberOfSwapChains() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00528690
 extern "C" void PCDeviceGetPaletteEntries(u32 palette, PALETTEENTRY *entries) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetPaletteEntries(palette, entries);
 }
 
-// FUNCTION: LEGOINDY 0x005286b0
 extern "C" void PCDeviceGetPixelShader(IDirect3DPixelShader9 **shader) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetPixelShader(shader);
 }
 
-// FUNCTION: LEGOINDY 0x005286d0
 extern "C" void PCDeviceGetPixelShaderConstantBPc(u32 start, BOOL *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetPixelShaderConstantB(start, data, count);
 }
 
-// FUNCTION: LEGOINDY 0x00528700
 extern "C" void PCDeviceGetPixelShaderConstantFPc(u32 start, f32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetPixelShaderConstantF(start, data, count);
 }
 
-// FUNCTION: LEGOINDY 0x00528730
 extern "C" void PCDeviceGetPixelShaderConstantIPc(u32 start, i32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetPixelShaderConstantI(start, (int *)data, count);
 }
 
-// FUNCTION: LEGOINDY 0x00528760
 extern "C" void PCDeviceGetRasterStatus(u32 swap_chain, D3DRASTER_STATUS *status) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetRasterStatus(swap_chain, status);
 }
 
-// FUNCTION: LEGOINDY 0x00528780
 extern "C" void PCDeviceGetRenderState(u32 state, u32 *value) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetRenderState((D3DRENDERSTATETYPE)state, (DWORD *)value);
 }
 
-// FUNCTION: LEGOINDY 0x005287a0
 extern "C" void PCDeviceGetRenderTarget(u32 index, IDirect3DSurface9 **surface) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetRenderTarget(index, surface);
 }
 
-// FUNCTION: LEGOINDY 0x005287c0
 extern "C" void PCDeviceGetRenderTargetData(IDirect3DSurface9 *target, IDirect3DSurface9 *dest) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetRenderTargetData(target, dest);
 }
 
-// FUNCTION: LEGOINDY 0x005287e0
 extern "C" void PCDeviceGetSamplerState(u32 stage, i32 state, u32 *value) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetSamplerState(stage, (D3DSAMPLERSTATETYPE)state, (DWORD *)value);
 }
 
-// FUNCTION: LEGOINDY 0x00528810
 extern "C" void PCDeviceGetScissorRect(RECT *rect) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetScissorRect(rect);
 }
 
-// FUNCTION: LEGOINDY 0x00528830
 extern "C" i32 PCDeviceGetSoftwareVertexProcessing() {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
@@ -593,87 +528,74 @@ extern "C" i32 PCDeviceGetSoftwareVertexProcessing() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00528850
 extern "C" void PCDeviceGetStreamSource(u32 stream, void **buffer, u32 *offset, u32 *stride) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetStreamSource(stream, (IDirect3DVertexBuffer9 **)buffer, offset, stride);
 }
 
-// FUNCTION: LEGOINDY 0x00528880
 extern "C" void PCDeviceGetStreamSourceFreq(u32 stream, u32 *setting) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetStreamSourceFreq(stream, (UINT *)setting);
 }
 
-// FUNCTION: LEGOINDY 0x005288a0
 extern "C" void PCDeviceGetSwapChain(u32 index, IDirect3DSwapChain9 **swap_chain) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetSwapChain(index, swap_chain);
 }
 
-// FUNCTION: LEGOINDY 0x005288c0
 extern "C" void PCDeviceGetTexture(u32 stage, IDirect3DBaseTexture9 **texture) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetTexture(stage, texture);
 }
 
-// FUNCTION: LEGOINDY 0x005288e0
 extern "C" void PCDeviceGetTextureStageState(u32 stage, i32 state, u32 *value) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE)state, (DWORD *)value);
 }
 
-// FUNCTION: LEGOINDY 0x00528910
 extern "C" void PCDeviceGetTransform(D3DTRANSFORMSTATETYPE state, D3DMATRIX *matrix) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetTransform(state, matrix);
 }
 
-// FUNCTION: LEGOINDY 0x00528930
 extern "C" void PCDeviceGetVertexDeclaration(IDirect3DVertexDeclaration9 **declaration) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetVertexDeclaration(declaration);
 }
 
-// FUNCTION: LEGOINDY 0x00528950
 extern "C" void PCDeviceGetVertexShader(IDirect3DVertexShader9 **shader) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetVertexShader(shader);
 }
 
-// FUNCTION: LEGOINDY 0x00528970
 extern "C" void PCDeviceGetVertexShaderConstantBPc(u32 start, BOOL *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetVertexShaderConstantB(start, data, count);
 }
 
-// FUNCTION: LEGOINDY 0x005289a0
 extern "C" void PCDeviceGetVertexShaderConstantFPc(u32 start, f32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetVertexShaderConstantF(start, data, count);
 }
 
-// FUNCTION: LEGOINDY 0x005289d0
 extern "C" void PCDeviceGetVertexShaderConstantIPc(u32 start, i32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->GetVertexShaderConstantI(start, (int *)data, count);
 }
 
-// GLOBAL: LEGOINDY 0x009cbe48
 extern PC_VIEWPORT g_unk009cbe48;
 
-// FUNCTION: LEGOINDY 0x00528a00
 extern "C" void NuPs2GetViewport(PC_VIEWPORT *viewport) {
     if (viewport != NULL) {
         viewport->x = g_unk009cbe48.x;
@@ -685,21 +607,18 @@ extern "C" void NuPs2GetViewport(PC_VIEWPORT *viewport) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00528a40
 extern "C" void PCDeviceLightEnable(u32 index, i32 enable) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->LightEnable(index, enable);
 }
 
-// FUNCTION: LEGOINDY 0x00528a60
 extern "C" void PCDeviceMultiplyTransform(D3DTRANSFORMSTATETYPE state, const D3DMATRIX *matrix) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->MultiplyTransform(state, matrix);
 }
 
-// FUNCTION: LEGOINDY 0x00528a80
 extern "C" void PCDeviceProcessVertices(u32 source_start, u32 destination_index, u32 vertex_count, void *destination, void *declaration,
                                         u32 flags) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
@@ -708,62 +627,53 @@ extern "C" void PCDeviceProcessVertices(u32 source_start, u32 destination_index,
                                             (IDirect3DVertexDeclaration9 *)declaration, flags);
 }
 
-// FUNCTION: LEGOINDY 0x00528ac0
 extern "C" void PCDeviceSetClipPlane(u32 index, const f32 *plane) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->SetClipPlane(index, plane);
 }
 
-// FUNCTION: LEGOINDY 0x00528ae0
 extern "C" void PCDeviceSetClipStatus(const D3DCLIPSTATUS9 *status) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->SetClipStatus(status);
 }
 
-// FUNCTION: LEGOINDY 0x00528b00
 extern "C" void PCDeviceSetCurrentTexturePalette(u32 palette) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->SetCurrentTexturePalette(palette);
 }
 
-// FUNCTION: LEGOINDY 0x00528b20
 extern "C" void PCDeviceSetCursorPositionEx(i32 x, i32 y, u32 flags) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     device->SetCursorPosition(x, y, flags);
 }
 
-// FUNCTION: LEGOINDY 0x00528b40
 extern "C" void PCDeviceSetCursorProperties(u32 x_hot_spot, u32 y_hot_spot, IDirect3DSurface9 *bitmap) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->SetCursorProperties(x_hot_spot, y_hot_spot, bitmap);
 }
 
-// FUNCTION: LEGOINDY 0x00528b70
 extern "C" void PCDeviceSetDepthStencilSurface(IDirect3DSurface9 *surface) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->SetDepthStencilSurface(surface);
 }
 
-// FUNCTION: LEGOINDY 0x00528b90
 extern "C" void PCDeviceSetDialogBoxMode(i32 enable) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->SetDialogBoxMode(enable);
 }
 
-// FUNCTION: LEGOINDY 0x00528c20
 extern "C" void PCDeviceSetLight(u32 index, const D3DLIGHT9 *light) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->SetLight(index, light);
 }
 
-// FUNCTION: LEGOINDY 0x00528c40
 extern "C" void PCDeviceSetMaterial(const D3DMATERIAL9 *material) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
@@ -772,7 +682,6 @@ extern "C" void PCDeviceSetMaterial(const D3DMATERIAL9 *material) {
 
 // does not compile yet: C2065: 'PCDeviceStateCacheEnabled' : undeclared
 // identifier
-// FUNCTION: LEGOINDY 0x00528d50
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value) {
     extern u8 g_unk00922a14;
     extern i32 g_unk009d1f3c;
@@ -834,7 +743,6 @@ submit:
 
 // does not compile yet: C2065: 'PCDeviceSamplerInvalidation' : undeclared
 // identifier
-// FUNCTION: LEGOINDY 0x00528ef0
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value) {
     extern i32 g_unk00b09748[][2];
     extern u8 g_unk00922a14;
@@ -851,7 +759,6 @@ extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value) {
     g_unk009d1d48 = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetSamplerState(stage, (D3DSAMPLERSTATETYPE)state, value);
 }
 
-// FUNCTION: LEGOINDY 0x00528f60
 extern "C" void PCDeviceSetScissorRect(const RECT *rect) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
@@ -859,7 +766,6 @@ extern "C" void PCDeviceSetScissorRect(const RECT *rect) {
 }
 
 // does not compile yet: C2061: syntax error : identifier 'PC_BUFFER_RESOURCE'
-// FUNCTION: LEGOINDY 0x00528fa0
 extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset, u32 stride) {
     extern u8 g_unk00922a14;
     extern void *g_unk009d1d58;
@@ -879,7 +785,6 @@ extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset, u3
     g_unk009d1d48 = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetStreamSource(stream, (IDirect3DVertexBuffer9 *)buffer, offset, stride);
 }
 
-// FUNCTION: LEGOINDY 0x00529040
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture) {
     extern u8 g_unk00922a14;
     extern void *g_unk009d1d68[];
@@ -898,14 +803,12 @@ extern void NudxFw_D3DBeginCriticalSection(void);
 
 extern void NudxFw_D3DEndCriticalSection(void);
 
-// FUNCTION: LEGOINDY 0x005291c0
 extern "C" void NuVpSubmit(const void *viewport) {
     if (viewport != NULL) {
         g_d3dCoreGrab.FUN_00523b40(viewport);
     }
 }
 
-// FUNCTION: LEGOINDY 0x005291e0
 extern "C" i32 PCDeviceShowCursor(i32 show) {
     extern i32 g_unk009d1d48;
     if (g_unk009cbcd8 != NULL) {
@@ -917,27 +820,23 @@ extern "C" i32 PCDeviceShowCursor(i32 show) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00529260
 extern "C" i32 PCDeviceTestCooperativeLevel() {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     return device->TestCooperativeLevel();
 }
 
-// FUNCTION: LEGOINDY 0x00529270
 extern "C" void PCDeviceUpdateSurface(IDirect3DSurface9 *src, const RECT *src_rect, IDirect3DSurface9 *dst, const POINT *dst_point) {
     extern i32 g_unk009d1d48;
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->UpdateSurface(src, src_rect, dst, dst_point);
 }
 
-// FUNCTION: LEGOINDY 0x005292a0
 extern "C" void PCDeviceUpdateTexture(IDirect3DBaseTexture9 *src, IDirect3DBaseTexture9 *dst) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
     g_unk009d1d48 = device->UpdateTexture(src, dst);
 }
 
-// FUNCTION: LEGOINDY 0x005292c0
 extern "C" void PCDeviceValidateDevice(DWORD *passes) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
@@ -963,168 +862,138 @@ struct Unk_VtObj2 {
 };
 
 extern i32 g_unk9d1d48;
-// GLOBAL: LEGOINDY 0x009d1d48
 extern i32 g_unk009d1d48;
-// GLOBAL: LEGOINDY 0x009d1d50
 extern i32 g_unk009d1d50;
-// GLOBAL: LEGOINDY 0x009d1d54
 extern i32 g_unk009d1d54;
-// GLOBAL: LEGOINDY 0x009cc47c
 extern i32 g_unk009cc47c;
-// GLOBAL: LEGOINDY 0x00922a14
 extern u8 g_unk00922a14;
 
-// FUNCTION: LEGOINDY 0x00528c60
 extern "C" void PCDeviceSetNPatchMode(f32 segments) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetNPatchMode(segments);
 }
 
-// FUNCTION: LEGOINDY 0x00528c80
 extern "C" void PCDeviceSetPaletteEntries(u32 palette, const PALETTEENTRY *entries) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetPaletteEntries(palette, entries);
 }
 
-// FUNCTION: LEGOINDY 0x00528ca0
 extern "C" void PCDeviceSetPixelShader(IDirect3DPixelShader9 *shader) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetPixelShader(shader);
 }
 
-// FUNCTION: LEGOINDY 0x00528cc0
 extern "C" void PCDeviceSetPixelShaderConstantBPc(u32 start, const BOOL *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetPixelShaderConstantB(start, data, count);
 }
 
-// FUNCTION: LEGOINDY 0x00528f80
 extern "C" void PCDeviceSetSoftwareVertexProcessing(BOOL software) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetSoftwareVertexProcessing(software);
 }
 
-// FUNCTION: LEGOINDY 0x00529110
 extern "C" void PCDeviceSetVertexShader(IDirect3DVertexShader9 *shader) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetVertexShader(shader);
 }
 
-// FUNCTION: LEGOINDY 0x00529130
 extern "C" void PCDeviceSetVertexShaderConstantBPc(u32 start, const BOOL *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetVertexShaderConstantB(start, data, count);
 }
 
-// FUNCTION: LEGOINDY 0x00529210
 extern "C" i32 PCDeviceSetCursorPosition(i32 x, i32 y) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     device->SetCursorPosition(x, y, 0);
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00528160
 extern "C" void PCDeviceCreatePixelShader(const DWORD *function, IDirect3DPixelShader9 **shader) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->CreatePixelShader(function, shader);
 }
 
-// FUNCTION: LEGOINDY 0x00528180
 extern "C" void PCDeviceCreateQuery(D3DQUERYTYPE type, IDirect3DQuery9 **query) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->CreateQuery(type, query);
 }
 
-// FUNCTION: LEGOINDY 0x005281a0
 extern "C" void PCDeviceCreateStateBlock(D3DSTATEBLOCKTYPE type, IDirect3DStateBlock9 **block) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->CreateStateBlock(type, block);
 }
 
-// FUNCTION: LEGOINDY 0x00528240
 extern "C" void PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements, IDirect3DVertexDeclaration9 **decl) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->CreateVertexDeclaration(elements, decl);
 }
 
-// FUNCTION: LEGOINDY 0x00528260
 extern "C" void PCDeviceCreateVertexShader(const DWORD *function, IDirect3DVertexShader9 **shader) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->CreateVertexShader(function, shader);
 }
 
-// FUNCTION: LEGOINDY 0x00528280
 extern "C" void PCDeviceCreateVolumeTexture(u32 width, u32 height, u32 depth, u32 levels, u32 usage, i32 format, i32 pool, void **texture) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->CreateVolumeTexture(width, height, depth, levels, usage, (D3DFORMAT)format, (D3DPOOL)pool,
                                                 (IDirect3DVolumeTexture9 **)texture, NULL);
 }
 
-// FUNCTION: LEGOINDY 0x00529020
 extern "C" void PCDeviceSetStreamSourceFreq(u32 stream, u32 setting) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetStreamSourceFreq(stream, setting);
 }
 
-// FUNCTION: LEGOINDY 0x005290b0
 extern "C" void PCDeviceSetTransform(D3DTRANSFORMSTATETYPE state, const D3DMATRIX *matrix) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetTransform(state, matrix);
 }
 
-// FUNCTION: LEGOINDY 0x00528bb0
 extern "C" void PCDeviceSetFVFPc(DWORD fvf) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d50 = 0;
     g_unk009d1d48 = device->SetFVF(fvf);
 }
 
-// FUNCTION: LEGOINDY 0x00528cf0
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetPixelShaderConstantF(reg, data, count);
 }
 
-// FUNCTION: LEGOINDY 0x00528d20
 extern "C" void PCDeviceSetPixelShaderConstantIPc(u32 start, const i32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetPixelShaderConstantI(start, (const int *)data, count);
 }
 
-// FUNCTION: LEGOINDY 0x00529080
 extern "C" void PCDeviceSetTextureStageState(DWORD stage, D3DTEXTURESTAGESTATETYPE type, DWORD value) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetTextureStageState(stage, type, value);
 }
 
-// FUNCTION: LEGOINDY 0x00529160
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetVertexShaderConstantF(reg, data, count);
 }
 
-// FUNCTION: LEGOINDY 0x00529190
 extern "C" void PCDeviceSetVertexShaderConstantI(u32 reg, const i32 *data, u32 count) {
     extern i32 g_unk009d1d48;
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetVertexShaderConstantI(reg, data, count);
 }
 
-// FUNCTION: LEGOINDY 0x00528370
 extern "C" void PCDeviceDrawPrimitive(D3DPRIMITIVETYPE type, u32 start, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009cc47c++;
     g_unk009d1d48 = device->DrawPrimitive(type, start, count);
 }
 
-// FUNCTION: LEGOINDY 0x00529230
 extern "C" void PCDeviceStretchRect(IDirect3DSurface9 *src, const RECT *src_rect, IDirect3DSurface9 *dst, const RECT *dst_rect,
                                     D3DTEXTUREFILTERTYPE filter) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->StretchRect(src, src_rect, dst, dst_rect, filter);
 }
 
-// FUNCTION: LEGOINDY 0x00528be0
 extern "C" void PCDeviceSetIndices(IDirect3DIndexBuffer9 *indices) {
     if (g_unk00922a14) {
         if ((IDirect3DIndexBuffer9 *)g_unk009d1d54 == indices) {
@@ -1136,7 +1005,6 @@ extern "C" void PCDeviceSetIndices(IDirect3DIndexBuffer9 *indices) {
     g_unk009d1d48 = device->SetIndices(indices);
 }
 
-// FUNCTION: LEGOINDY 0x005290d0
 extern "C" void PCDeviceSetVertexDeclaration(IDirect3DVertexDeclaration9 *decl) {
     if (g_unk00922a14) {
         if ((IDirect3DVertexDeclaration9 *)g_unk009d1d50 == decl) {

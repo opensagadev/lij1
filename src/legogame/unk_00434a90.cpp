@@ -114,7 +114,6 @@ typedef struct gamecamera_s { // size 0x230
 } GAMECAMERA;
 
 void NuLightSpeedBlurOldCameraPos(struct numtx_s *camera);
-// GLOBAL: LEGOINDY 0x00933024
 extern GAMECAMERA *GameCam;
 
 #include <stddef.h>
@@ -135,11 +134,9 @@ struct EPISODESAVE_s {           // size 0xc
 };
 
 void ReCalculateCompletionPoints(void);
-// GLOBAL: LEGOINDY 0x00ad1da0
 extern struct EPISODESAVE_s *EpisodeSave;
 
 // from saga-pc legogame/game.cpp
-// FUNCTION: LEGOINDY 0x00431af0
 void Episodes_CompleteAllSuperStories(void) {
     i32 i;
 
@@ -157,7 +154,6 @@ void Episodes_CompleteAllSuperStories(void) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x009b5608
 extern i32 g_unklb1x009c5a64;
 struct SplashWorldView;
 
@@ -178,29 +174,24 @@ struct BLOWUPOBJ_s {
 };
 struct GameObject_s;
 
-// FUNCTION: LEGOINDY 0x00431fc0
 void FUN_00431fc0() {
     g_unklb1x009c5a64 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00431fd0
 i32 Unk_00431fd0(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00431fe0
 i32 Unk_00431fe0(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00431ff0
 i32 Unk_00431ff0(void) {
     return 0;
 }
 struct nuvec_s;
 
 // from saga-pc legogame/game.cpp
-// FUNCTION: LEGOINDY 0x004323e0
 void SpeedBlur_Update(void) {
     static NUMTX cameraMtxs[2];
     static i32 lastCameraMtx = -1;
@@ -213,14 +204,11 @@ void SpeedBlur_Update(void) {
     cameraMtxs[lastCameraMtx] = GameCam->render_mtx;
 }
 
-// FUNCTION: LEGOINDY 0x00432480
 void Unk00432480(void) {
 }
 
-// GLOBAL: LEGOINDY 0x00936660
 extern i32 g_unk00936660;
 
-// FUNCTION: LEGOINDY 0x00432490
 i32 Unk_00432490(void) {
     return g_unk00936660;
 }
@@ -246,7 +234,6 @@ void ReCalculateCompletionPoints();
 
 void FUN_005f4a20();
 
-// FUNCTION: LEGOINDY 0x00432570
 void FUN_00432570() {
     if (g_unk00936660 != 0) {
         FUN_005f4a20();
@@ -301,9 +288,7 @@ struct CHEATSYSTEM_s {
 };
 
 // from saga-pc legogame/game_deb.cpp (exact there, same size)
-// GLOBAL: LEGOINDY 0x00a9af94
 extern i16 temp_xrot;
-// GLOBAL: LEGOINDY 0x00aaaf98
 extern i16 temp_yrot;
 
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
@@ -369,7 +354,6 @@ struct Unk_00434ba0_s {
     u8 Get();
 };
 
-// FUNCTION: LEGOINDY 0x00434a90
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;
@@ -426,7 +410,6 @@ static f32 NuSinApprox_434b70(i32 angle) {
     return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
 }
 
-// FUNCTION: LEGOINDY 0x00434b50
 static f32 NuCosApprox(i32 angle) {
     return NuSinApprox_434b70(angle + 0x4000);
 }
@@ -434,7 +417,6 @@ static f32 NuCosApprox(i32 angle) {
 void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // from lb1 legogame/unk_00434a90.cpp
-// FUNCTION: LEGOINDY 0x00434b70
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[0] = x;
     v[1] = y;
@@ -448,7 +430,6 @@ void Unk_InlineUser_00434b70(f32 *v, f32 a, i32 i) {
     NuVec4Set(v, a, a, a, a);
 }
 
-// FUNCTION: LEGOINDY 0x00434ba0
 u8 Unk_00434ba0_s::Get() {
     return value;
 }
@@ -457,7 +438,6 @@ struct CHEAT_s;
 
 void PlayFootStepSfx(GameObject_s *object_);
 
-// FUNCTION: LEGOINDY 0x00435240
 void FUN_00435240(i32 unused, GameObject_s **object) {
     PlayFootStepSfx(*object);
 }
@@ -478,7 +458,6 @@ void NuMtlDestroy(MtlView435260 *mtl);
 
 i32 NuTexRead(char *path, i32 *cursor, void *tex);
 
-// FUNCTION: LEGOINDY 0x00435260
 void MaterialCreateFromName(char *name, MtlView435260 **out, i32 *cursor, void **tex) {
     char path[0x40] = "stuff\\";
     if (name != NULL) {
@@ -504,7 +483,6 @@ void MaterialCreateFromName(char *name, MtlView435260 **out, i32 *cursor, void *
     *out = NULL;
 }
 
-// FUNCTION: LEGOINDY 0x004353e0
 void BuildRippleMtx(numtx_s *matrix, nuvec_s *normal, nuvec_s *position, u16, u16) {
     FindAnglesXY(normal, NULL, NULL);
     NuMtxSetRotationX(matrix, (u16)temp_xrot);

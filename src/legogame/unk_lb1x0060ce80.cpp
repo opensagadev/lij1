@@ -5,7 +5,6 @@
 
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
-// FUNCTION: LEGOINDY 0x005efce0
 static f32 NuSinApprox(i32 angle);
 
 // Keeps the header-static copies above alive until their real callers are

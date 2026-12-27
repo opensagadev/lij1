@@ -4,17 +4,11 @@
 #include "nu2api/nucore/numem.h"
 #include <stdlib.h>
 #include <string.h>
-// GLOBAL: LEGOINDY 0x00b038b0
 static void *NuAllocPeakEnd1 = 0;
-// GLOBAL: LEGOINDY 0x00b0389c
 NUALLOC_POOL *NuAllocPool = 0;
-// GLOBAL: LEGOINDY 0x00b038a0
 static u32 NuAllocRecordSerial = 0;
-// GLOBAL: LEGOINDY 0x00b038a4
 NUALLOC_ARENA *NuAllocArena = 0;
-// GLOBAL: LEGOINDY 0x00b038a8
 void *NuAllocManager = 0;
-// GLOBAL: LEGOINDY 0x00b038ac
 void *NuAllocPeakEnd0 = 0;
 
 struct nualloc_record_s {              // size 0x20
@@ -43,24 +37,18 @@ struct nualloc_pool_s { // size 0x10
 };
 
 /* Allocator state. */
-// GLOBAL: LEGOINDY 0x00b03894
 extern NUALLOC_RECORD *NuAllocRecordHead;
 /* The PC copies these three dwords before the returned storage and after it. */
-// GLOBAL: LEGOINDY 0x009708c0
 extern u32 NuAllocHeaderMetadata[3];
 /* Diagnostic hooks compiled out to a bare return; defined in nudebug.c. */
 
 /* PC manager prefix and block header touched by the allocator. */
 
-// GLOBAL: LEGOINDY 0x00b0388c
 static NUALLOC_ARENA NuAllocArenaStorage;
-// GLOBAL: LEGOINDY 0x00b03894
 NUALLOC_RECORD *NuAllocRecordHead = 0;
-// GLOBAL: LEGOINDY 0x00b03898
 static u32 NuAllocTrackedBytes = 0;
 
 /* Resets a pool so its storage starts right after the header. */
-// FUNCTION: LEGOINDY 0x006b8740
 void NuAllocPoolReset(NUALLOC_POOL *pool) {
     if (pool != NULL) {
         pool->cursor = (u32)(pool + 1);
@@ -69,7 +57,6 @@ void NuAllocPoolReset(NUALLOC_POOL *pool) {
 }
 
 /* Routes allocations through a caller-owned cursor until it is cleared with NULL. */
-// FUNCTION: LEGOINDY 0x006b8760
 void NuAllocSetArena(u32 *cursor, u32 *end) {
     if (cursor != NULL) {
         NuAllocArenaStorage.cursor = cursor;
@@ -82,13 +69,11 @@ void NuAllocSetArena(u32 *cursor, u32 *end) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b87a0
 void *NuAllocGetPeakEnd(void) {
     return NuAllocPeakEnd1;
 }
 
 /* Allocates zeroed storage without a tracking record. */
-// FUNCTION: LEGOINDY 0x006b87b0
 void *NuAllocUntracked(u32 size) {
     void *user_data;
     void *allocation_end;
@@ -133,7 +118,6 @@ void *NuAllocUntracked(u32 size) {
     return user_data;
 }
 
-// FUNCTION: LEGOINDY 0x006b8870
 void NuFreeUntracked(void *memory) {
     if (NuAllocManager != NULL) {
         NuAllocManagerFree(NuAllocManager, memory);
@@ -142,12 +126,9 @@ void NuFreeUntracked(void *memory) {
     free(memory);
 }
 
-// GLOBAL: LEGOINDY 0x009708c0
 u32 NuAllocHeaderMetadata[3] = {0x424d454d, 0x45484b4c, 0x52454441};
-// GLOBAL: LEGOINDY 0x009708d0
 u32 NuAllocTailMetadata[3] = {0x424d454d, 0x41544b4c, 0x31304c49};
 
-// FUNCTION: LEGOINDY 0x006b8890
 void *NuAlloc(i32 size, const char *file, i32 line) {
     NUALLOC_ARENA *arena;
     NUALLOC_POOL *pool;
@@ -232,7 +213,6 @@ void *NuAlloc(i32 size, const char *file, i32 line) {
     return record;
 }
 
-// FUNCTION: LEGOINDY 0x006b8bd0
 void NuFree(void *user_data, const char *file, i32 line) {
     NUALLOC_RECORD *record;
     NUALLOC_TAIL *tail;
@@ -285,7 +265,6 @@ void NuFree(void *user_data, const char *file, i32 line) {
 }
 
 /* Resizes a tracked allocation in place through the CRT, re-linking its record at the list head. */
-// FUNCTION: LEGOINDY 0x006b8a70
 void *NuReAlloc(void *user_data, u32 size, const char *file, i32 line) {
     NUALLOC_RECORD *record;
     NUALLOC_RECORD *old_head;
@@ -361,7 +340,6 @@ void *NuReAlloc(void *user_data, u32 size, const char *file, i32 line) {
 }
 
 /* Walks every tracked allocation and returns the first guard block that no longer matches. */
-// FUNCTION: LEGOINDY 0x006b8da0
 void *NuAllocCheckRecords(void) {
     NUALLOC_RECORD *record;
     NUALLOC_TAIL *tail;
@@ -390,7 +368,6 @@ void *NuAllocCheckRecords(void) {
 }
 
 /* Lists every tracked allocation of at least min_size bytes, then the running total. */
-// FUNCTION: LEGOINDY 0x006b8f10
 void NuAllocDumpRecords(i32 min_size) {
     NUALLOC_RECORD *record = NuAllocRecordHead;
     NUALLOC_RECORD *next;
@@ -413,7 +390,6 @@ void NuAllocDumpRecords(i32 min_size) {
 }
 
 /* Releases every tracked record straight to the CRT. */
-// FUNCTION: LEGOINDY 0x006b8f80
 void NuAllocFreeRecords(void) {
     NUALLOC_RECORD *record = NuAllocRecordHead;
     NUALLOC_RECORD *next;

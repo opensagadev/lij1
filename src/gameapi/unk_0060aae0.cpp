@@ -58,7 +58,6 @@ LEVELDATA_s *Level_FindByName(char *name, i32 *idx_out);
 
 void Unk_0060aab0(char *file);
 
-// FUNCTION: LEGOINDY 0x0060aae0
 MISSIONSYS *Missions_Configure(char *file, VARIPTR *buffer_start, VARIPTR *buffer_end, MISSIONSAVE *save) {
     NUFPAR *parser;
     MISSIONSYS temporary;

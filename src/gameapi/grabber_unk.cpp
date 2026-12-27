@@ -13,6 +13,5 @@
         grabber->slot = NULL;                                                                                                              \
     }
 
-// FUNCTION: LEGOINDY 0x005e3260
 void Unk_005e3260(char *unused) {
 }

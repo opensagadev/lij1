@@ -46,9 +46,7 @@ struct QFntMtlFlags1f0 {
 };
 
 void NuQFntMoveRS(void *stream, QFNTFILE *font, f32 x, f32 y, f32 z);
-// GLOBAL: LEGOINDY 0x029f3b8c
 extern QFNTFILE *g_unk029f3b8c;
-// GLOBAL: LEGOINDY 0x029f3b94
 extern i32 g_unk029f3b94;
 
 // The platform data NuQFntLoadPtr appends to a font.
@@ -71,7 +69,6 @@ struct QFntLoadView {
     QFntRenderData *platform_data;
 };
 
-// FUNCTION: LEGOINDY 0x00704900
 void NuQFntMove2d(QFNTFILE *font, f32 x, f32 y, f32 z) {
     if (g_unk029f3b9c < 16) {
         g_unk029ee5f8[g_unk029f3b9c++] = g_unk029f3b94;
@@ -110,7 +107,6 @@ struct Unk00704980Glob {
     i16 count;
 };
 
-// GLOBAL: LEGOINDY 0x029f3b54
 extern Unk00704980Glob *globalbuffer;
 extern void (*JointProcAnimFn)(Unk0072e970Buf *, Unk00704980Obj *, void *, void *);
 
@@ -139,7 +135,6 @@ static __forceinline i32 JointRangeCount(Unk00704980Obj *obj, i32 first_joint) {
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x00704980
 void FUN_00704980(Unk00704980Obj *obj, Unk0072e970Anim *anim, f32 time, void *a4, void *a5, void *a6, void *a7, void *a8) {
     Unk0072e970Buf buffer;
     NUVEC root_translation;
@@ -170,7 +165,6 @@ struct numtx_s;
 
 void NuHGobjEval(NUHGOBJ_EVAL *object, i32 override_count, void *override_data, numtx_s *matrices);
 
-// FUNCTION: LEGOINDY 0x00704a70
 i32 FUN_00704a70(Unk00704980Obj *obj, Unk0072e970Anim *anim, f32 time, void *matrices, i32 count) {
     i32 joint_count = obj->f168;
     if (joint_count < count) {
@@ -214,9 +208,7 @@ void PCBuildLegacySkeletalJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_fla
                                 NUVEC *locator_translation);
 
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
-// GLOBAL: LEGOINDY 0x029f3bb4
 extern i32 ddmaxjoints;
-// GLOBAL: LEGOINDY 0x0093b890
 extern NUMTX numtx_identity;
 
 struct Unk00704b60Obj {
@@ -240,7 +232,6 @@ struct Unk0072eb50Anim {
 
 typedef void (*Unk00704b60RootFn)(NUMTX *, void *, NUVEC *, void *, NUVEC *, f32);
 
-// FUNCTION: LEGOINDY 0x00704b60
 void NuHGobjEvalAnim2Root(Unk00704b60Obj *object, Unk0072eb50Anim *animation, f32 time, i32 override_count,
                           NUHGOBJ_JOINT_OVERRIDE *overrides, NUMTX *matrices, Unk00704b60RootFn root_fn, void *root_data) {
     NUVEC scales[256];
@@ -327,7 +318,6 @@ void FUN_00703540(Unk0072e970Buf *buf, Unk0072ee60Anim *anim, f32 t, i32 a, f32 
 
 void FUN_006e5300(Unk0072ee60Anim *anim, f32 t, Unk0072e970Buf *buf, f32 w, i32 a, i32 b, f32 *out, Unk00704980Obj *obj);
 
-// FUNCTION: LEGOINDY 0x00704e70
 void FUN_00704e70(Unk00704980Obj *obj, Unk0072ee60Anim *a1, f32 t1, Unk0072ee60Anim *a2, f32 t2, f32 w, void *a4, void *a5, void *a6,
                   void *a7, void *a8) {
     Unk0072e970Buf buf;
@@ -365,7 +355,6 @@ void FUN_00704e70(Unk00704980Obj *obj, Unk0072ee60Anim *a1, f32 t1, Unk0072ee60A
     }
 }
 
-// FUNCTION: LEGOINDY 0x00704ff0
 void Unk_00704ff0(Unk00704980Obj *obj, Unk0072ee60Anim *a1, f32 t1, Unk0072ee60Anim *a2, f32 t2, f32 w, void *a4, void *a5, void *a6,
                   void *a7, void *a8) {
     if ((*(u32 *)a1 & 0xffffff00) == 0x414e4900) {
@@ -1308,7 +1297,6 @@ typedef struct ANI3_HEADER {  // size 0x3c
 } ANI3_HEADER;
 
 void NuHGobjEvalAnim2Root(NUHGOBJ_EVAL *, ANI3_HEADER *, f32, i32, NUHGOBJ_JOINT_OVERRIDE *, struct numtx_s *, ANI3_ROOT_CALLBACK, void *);
-// GLOBAL: LEGOINDY 0x029f3b94
 extern i32 g_unk029f3b94;
 
 void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z);

@@ -10,7 +10,6 @@ class CRC16 {
     static u32 hashInverse(const unsigned char *, i32);
 };
 
-// GLOBAL: LEGOINDY 0x00ad5910
 extern u32 CRC16TablePC[256];
 
 class ShaderBuilderGen {
@@ -130,7 +129,6 @@ struct ShaderBuildView {
     bool compileInto(void *a, void *b);
 };
 
-// GLOBAL: LEGOINDY 0x009cc4c4
 extern i32 g_unk009cc4c4;
 
 class Unklb1x00695120Table {
@@ -218,7 +216,6 @@ struct Unk6954e0Ent {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderManagerHLSL.cpp
-// FUNCTION: LEGOINDY 0x0066d090
 CRC16::CRC16() {
     for (i32 i = 0; i < 256; ++i) {
         i32 value = 0;
@@ -237,7 +234,6 @@ CRC16::CRC16() {
 }
 
 // from saga-pc nu2api/CRC16.cpp
-// FUNCTION: LEGOINDY 0x0066d190
 u32 CRC16::hash(const unsigned char *data, i32 length) {
     i32 crc = 0xffff;
     for (i32 i = 0; i < length; ++i) {
@@ -247,7 +243,6 @@ u32 CRC16::hash(const unsigned char *data, i32 length) {
 }
 
 // from saga-pc nu2api/CRC16.cpp
-// FUNCTION: LEGOINDY 0x0066d1d0
 u32 CRC16::hashInverse(const unsigned char *data, i32 length) {
     data += length;
     i32 crc = 0xffff;
@@ -302,7 +297,6 @@ struct Unk_0066d230_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066d210
 static void NuVec4Set66d210(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[0] = x;
     v[1] = y;
@@ -316,7 +310,6 @@ void Unk_InlineUser_0066d210(f32 *v, f32 a) {
     NuVec4Set66d210(v, a, a, a, a);
 }
 
-// FUNCTION: LEGOINDY 0x0066d230
 i32 Unk_0066d230_s::Get() {
     return value >= 0;
 }
@@ -336,7 +329,6 @@ struct Unk0066d240Obj {
     i32 tex[1]; // 0xb8
 };
 
-// FUNCTION: LEGOINDY 0x0066d240
 i32 __fastcall FUN_0066d240(Unk0066d240Obj *obj, u8 layer) {
     NUNATIVETEX *tex;
     if (layer == 0 && obj->tex74 != 0) {
@@ -352,7 +344,6 @@ i32 __fastcall FUN_0066d240(Unk0066d240Obj *obj, u8 layer) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nushaderobject.cpp
-// FUNCTION: LEGOINDY 0x0066d270
 i32 PC_SHADER_PARAMETER_LOCAL::GetRegisterIndex() {
     return register_index;
 }
@@ -428,7 +419,6 @@ struct Unk_0066d280_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066d280
 i32 Unk_0066d280_s::Get() {
     return value;
 }
@@ -439,7 +429,6 @@ struct Unk_0066d290_s {
     void Set(i32 v);
 };
 
-// FUNCTION: LEGOINDY 0x0066d290
 void Unk_0066d290_s::Set(i32 v) {
     value = v;
 }
@@ -448,33 +437,26 @@ struct Unk_0066d2a0_s {
     Unk_0066d2a0_s *Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066d2a0
 Unk_0066d2a0_s *Unk_0066d2a0_s::Get() {
     return this;
 }
 
-// FUNCTION: LEGOINDY 0x0066d2b0
 i32 Unk_0066d2b0(void) {
     return g_unk009cc4c4;
 }
 
-// GLOBAL: LEGOINDY 0x00b10d50
 extern u8 g_unk00b10d50[];
 
-// FUNCTION: LEGOINDY 0x0066d2c0
 u8 *Unk_0066d2c0(void) {
     return g_unk00b10d50;
 }
 
-// GLOBAL: LEGOINDY 0x029ddcf8
 extern i32 g_unk029ddcf8;
 
-// FUNCTION: LEGOINDY 0x0066d2d0
 i32 Unk_0066d2d0(void) {
     return g_unk029ddcf8;
 }
 
-// FUNCTION: LEGOINDY 0x0066d2e0
 static f32 *NuColourUnpackToFloats4(u32 colour, f32 *out) {
     out[0] = (f32)(colour & 0xff) / 255.0;
     out[1] = (f32)((colour >> 8) & 0xff) / 255.0;
@@ -509,9 +491,7 @@ struct Unklb1x00695d50Src {
     f32 a[4];
 };
 
-// GLOBAL: LEGOINDY 0x00839ec4
 extern f32 g_clampMax_839ec4;
-// GLOBAL: LEGOINDY 0x00839ec8
 extern f64 g_clampLimit_839ec8;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -519,19 +499,16 @@ static inline f32 ClampF32(f32 x) {
     return x < 0.0f ? 0.0f : (x > g_clampLimit_839ec8 ? g_clampMax_839ec4 : x);
 }
 
-// FUNCTION: LEGOINDY 0x0066d340
 i32 Unk_0066d340(i32 a) {
     return a;
 }
 
-// FUNCTION: LEGOINDY 0x0066d350
 i32 ClampPositiveF32(f32 x) {
     f32 r = ClampF32(x);
     return *(i32 *)&r;
 }
 
 // from saga-pc nu2api/nushaderobject.cpp
-// FUNCTION: LEGOINDY 0x0066d390
 static void PCShaderSamplerWrap(i32 u_mode, u32 stage, i32 v_mode) {
     switch (u_mode) {
         case 1:
@@ -571,7 +548,6 @@ void Unk_InlineUser_0066d390(i32 u_mode, u32 stage, i32 v_mode) {
 }
 
 // from saga-pc nu2api/nushaderobject.cpp
-// FUNCTION: LEGOINDY 0x0066d410
 static const char *PCShaderFindConstant(ShaderUniformRecord *uniform, ID3DXConstantTable *table, const char *name, i32 stage) {
     const char *handle;
     if (name != NULL && table != NULL) {
@@ -585,11 +561,9 @@ static const char *PCShaderFindConstant(ShaderUniformRecord *uniform, ID3DXConst
     return handle;
 }
 
-// FUNCTION: LEGOINDY 0x0066d440
 extern "C" void NushaderobjectNuError(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0066d450
 void PCShaderProbeHLSLConstants(NUSHADEROBJECT *shader, ID3DXConstantTable *vertex_constants, ID3DXConstantTable *pixel_constants) {
     i32 i;
     shader->active_parameters = NULL;
@@ -653,7 +627,6 @@ void PCShaderProbeHLSLConstants(NUSHADEROBJECT *shader, ID3DXConstantTable *vert
 }
 
 // from saga-pc nu2api/nushaderobject.cpp
-// FUNCTION: LEGOINDY 0x0066d690
 void NuShaderObjectCreate(NUSHADEROBJECT *shader) {
     NuShaderObjectBaseCreate((NUSHADEROBJECTBASE *)shader);
     shader->active_parameters = 0;
@@ -661,7 +634,6 @@ void NuShaderObjectCreate(NUSHADEROBJECT *shader) {
 }
 
 // from saga-pc nu2api/nushaderobject.cpp
-// FUNCTION: LEGOINDY 0x0066d6b0
 void NuShaderObjectInit(NUSHADEROBJECT *shader, const u32 *key, i32 index, const char *vertex_source, i32 vertex_length,
                         const char *pixel_source, i32 pixel_length, i32 version) {
     NuShaderObjectBaseInit((NUSHADEROBJECTBASE *)shader, key, index);
@@ -671,26 +643,21 @@ struct ShaderObjView00673f10;
 
 void NuShaderObjectBaseReset(ShaderObjView00673f10 *shader);
 
-// FUNCTION: LEGOINDY 0x0066d6e0
 void FUN_0066d6e0(void *shader) {
     NuShaderObjectBaseReset((ShaderObjView00673f10 *)shader);
 }
 
-// GLOBAL: LEGOINDY 0x009cbd20
 extern u32 g_unk009cbd20;
 
-// FUNCTION: LEGOINDY 0x0066d6f0
 u32 Unk_0066d6f0(void) {
     return (g_unk009cbd20 & 0x400) != 0 ? 3 : 2;
 }
 
-// FUNCTION: LEGOINDY 0x0066d710
 u32 Unk_0066d710(void) {
     return (g_unk009cbd20 & 0x4000000) != 0 ? 3 : 2;
 }
 
 // from lb1 nu2api/nu3d/unk_0066d7f0.cpp
-// FUNCTION: LEGOINDY 0x0066d7f0
 static i32 Unk_0066d7f0(i32 value, i32 lo, i32 hi) {
     return value < lo ? lo : value > hi ? hi : value;
 }

@@ -21,12 +21,10 @@ struct Unk52f700 {
     i32 Differs(const Unk539260Format *format);
 };
 
-// FUNCTION: LEGOINDY 0x0052f6b0
 // Empty in this build; called with the name when a track lookup fails.
 void Unk_0052f6b0(...) {
 }
 
-// FUNCTION: LEGOINDY 0x0052f700
 i32 Unk52f700::Differs(const Unk539260Format *format) {
     if (v20 != format->v04) {
         return 1;
@@ -181,10 +179,8 @@ struct Unk52f840 {
     i32 Push(i32 a, i32 b);
 };
 
-// GLOBAL: LEGOINDY 0x00876e34
 extern char g_unk00876e34[];
 
-// FUNCTION: LEGOINDY 0x0052f840
 i32 Unk52f840::Push(i32 a, i32 b) {
     i32 r = 0;
     g_unk02a17914(cs);
@@ -202,7 +198,6 @@ i32 Unk52f840::Push(i32 a, i32 b) {
     return r;
 }
 
-// FUNCTION: LEGOINDY 0x0052f8c0
 i32 Unk52f8c0::Pop(i32 *out) {
     i32 r = 0;
     g_unk02a17914(cs);
@@ -218,7 +213,6 @@ i32 Unk52f8c0::Pop(i32 *out) {
     return r;
 }
 
-// FUNCTION: LEGOINDY 0x0052f920
 bool Unk52f920::Contains(i32 v) {
     bool found = false;
     g_unk02a17914(cs);
@@ -337,12 +331,9 @@ struct SoundQueue {
     i32 CreateBuffer(const SqFormat *format);
 };
 
-// GLOBAL: LEGOINDY 0x009e2f8c
 extern i32 g_unk009e2f8c;
-// GLOBAL: LEGOINDY 0x009e2f90
 extern i32 g_unk009e2f90;
 
-// FUNCTION: LEGOINDY 0x0052f730
 i32 SoundQueue::CreateBuffer(const SqFormat *format) {
     if (volume_sink != NULL) {
         EnterCriticalSection((CRITICAL_SECTION *)volume_lock);
@@ -377,7 +368,6 @@ i32 SoundQueue::CreateBuffer(const SqFormat *format) {
 
 // The compiled-out sprintf leaves only its buffer's security cookie (that there
 // was a message is a guess: only the cookie is evidenced).
-// FUNCTION: LEGOINDY 0x0052f980
 i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
     u32 read_count;
     if (stream_state != 1 && stream_state != 2) {
@@ -506,7 +496,6 @@ struct Unk52fd00 : Unk52f840 {
     i32 Fn(const char *s, f32 v);
 };
 
-// FUNCTION: LEGOINDY 0x0052fd00
 i32 Unk52fd00::Fn(const char *s, f32 v) {
     if (this == 0) {
         return 0;
@@ -519,7 +508,6 @@ i32 Unk52fd00::Fn(const char *s, f32 v) {
     return Push(1, 0);
 }
 
-// FUNCTION: LEGOINDY 0x0052fd70
 i32 Unk52fd70::Fn() {
     if (this == 0) {
         return 0;
@@ -534,7 +522,6 @@ struct Unk52fd90 : Unk52f840 {
     i32 Fn();
 };
 
-// FUNCTION: LEGOINDY 0x0052fd90
 i32 Unk52fd90::Fn() {
     if (this == 0) {
         return 0;
@@ -549,7 +536,6 @@ struct Unk52fdb0 : Unk52f840 {
     i32 Fn();
 };
 
-// FUNCTION: LEGOINDY 0x0052fdb0
 i32 Unk52fdb0::Fn() {
     if (this == 0) {
         return 0;
@@ -564,7 +550,6 @@ struct Unk52fd50 : Unk52f840 {
     i32 Fn(i32 b);
 };
 
-// FUNCTION: LEGOINDY 0x0052fd50
 i32 Unk52fd50::Fn(i32 b) {
     if (this == 0) {
         return 0;
@@ -575,7 +560,6 @@ i32 Unk52fd50::Fn(i32 b) {
     return Push(2, b);
 }
 
-// FUNCTION: LEGOINDY 0x0052fdd0
 int Unk52fdd0::SetValue(i32 v) {
     if (this == NULL) {
         return 0;
@@ -592,7 +576,6 @@ int Unk52fdd0::SetValue(i32 v) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0052fe30
 int Unk52fe30::Check() {
     if (this == NULL) {
         return 1;
@@ -616,7 +599,6 @@ struct Unk52fe60 {
     int Calc();
 };
 
-// FUNCTION: LEGOINDY 0x0052fe60
 int Unk52fe60::Calc() {
     if (this == NULL) {
         return 0;
@@ -631,7 +613,6 @@ int Unk52fe60::Calc() {
     return ((Unk52fe30 *)this)->Check() ? 0 : 2;
 }
 
-// FUNCTION: LEGOINDY 0x0052feb0
 void Unk52feb0::Unlock() {
     if (this != NULL) {
         EnterCriticalSection((CRITICAL_SECTION *)lock88);
@@ -654,7 +635,6 @@ struct Unk52ff60 {
     void Create();
 };
 
-// FUNCTION: LEGOINDY 0x0052ff00
 void Unk52feb0::Release() {
     if (this != NULL && flag3f4 != 0) {
         EnterCriticalSection((CRITICAL_SECTION *)locka0);
@@ -667,7 +647,6 @@ void Unk52feb0::Release() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0052ff60
 void Unk52ff60::Create() {
     if (p) {
         g_unk02a17bdc(p);
@@ -675,7 +654,6 @@ void Unk52ff60::Create() {
     p = g_unk02a17be0(0x1f4, 0x64, f5c, 0, 0x21);
 }
 
-// FUNCTION: LEGOINDY 0x0052ff90
 void Ptr64Holder::Release() {
     if (p) {
         g_unk02a17bdc(p);
@@ -721,7 +699,6 @@ struct Unk52ffb0 {
     void Shutdown();
 };
 
-// FUNCTION: LEGOINDY 0x0052ffb0
 void Unk52ffb0::Shutdown() {
     if (this != NULL) {
         if (state != 0) {
@@ -775,7 +752,6 @@ void Unk52ffb0::Shutdown() {
 extern u32(__stdcall *g_unk02a1793c)(i32, void *, i32, i32);
 extern void(__stdcall *g_unk02a17938)(i32);
 
-// FUNCTION: LEGOINDY 0x005300a0
 u32 SoundQueue::Run() {
     i32 quitting = 0;
     i32 command_arg;
@@ -964,12 +940,10 @@ u32 SoundQueue::Run() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00530600
 static u32 __stdcall SoundQueueThread(void *context) {
     return ((SoundQueue *)context)->Run();
 }
 
-// GLOBAL: LEGOINDY 0x009e2f88
 static i32 g_unk009e2f88;
 
 // Concrete decoder: only its constructor and size matter here.
@@ -979,7 +953,6 @@ class OggReader : public WavReader {
     u32 pad040[(0x338 - 0x40) / 4];
 };
 
-// FUNCTION: LEGOINDY 0x00530610
 SoundQueue::SoundQueue(SqSound *factory_value, i32 mode) {
     i32 counter = g_unk009e2f88;
     serial = counter;
@@ -1093,31 +1066,25 @@ SoundQueue::SoundQueue(SqSound *factory_value, i32 mode) {
 }
 
 // Debug report, compiled out.
-// FUNCTION: LEGOINDY 0x00530920
 static void WavDebugUnk00530920(...) {
 }
 
-// FUNCTION: LEGOINDY 0x00530950
 WavReader::WavReader() {
     file = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00530960
 HRESULT WavReader::Open(char *name, WAVEFORMATEX *wfx) {
     return E_FAIL;
 }
 
-// FUNCTION: LEGOINDY 0x00530970
 WRFORMAT_s *WavReader::GetFormat() {
     return &format;
 }
 
-// FUNCTION: LEGOINDY 0x00530980
 u32 WavReader::MakeFourCC(char *s) {
     return ((((s[3] << 8) | s[2]) << 8 | s[1]) << 8) | s[0];
 }
 
-// FUNCTION: LEGOINDY 0x005309b0
 u32 WavReader::GetSize() {
     if (file != 0) {
         return (data_end - data_start) * format.block_align;
@@ -1125,7 +1092,6 @@ u32 WavReader::GetSize() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005309d0
 HRESULT WavReader::ResetFile() {
     if (file != 0) {
         position = data_start;
@@ -1134,7 +1100,6 @@ HRESULT WavReader::ResetFile() {
     return E_FAIL;
 }
 
-// FUNCTION: LEGOINDY 0x005309f0
 HRESULT WavReader::Close() {
     if (file != 0) {
         CloseHandle(file);
@@ -1144,7 +1109,6 @@ HRESULT WavReader::Close() {
     return E_FAIL;
 }
 
-// FUNCTION: LEGOINDY 0x00530a20
 i32 WavReader::SetOffset(f32 offset) {
     u32 align = format.block_align;
     position = (i32)((f32)(format.avg_bytes_per_sec / align) * offset);
@@ -1152,7 +1116,6 @@ i32 WavReader::SetOffset(f32 offset) {
     return format.block_align * position;
 }
 
-// FUNCTION: LEGOINDY 0x00530a90
 BOOL WavReader::SetFilePointer64(HANDLE file, LONGLONG distance, LONGLONG *new_pos, DWORD method) {
     LARGE_INTEGER dist;
     LARGE_INTEGER pos;
@@ -1164,7 +1127,6 @@ BOOL WavReader::SetFilePointer64(HANDLE file, LONGLONG distance, LONGLONG *new_p
     return ok;
 }
 
-// FUNCTION: LEGOINDY 0x00530ad0
 WavReader::~WavReader() {
     if (file != 0) {
         CloseHandle(file);
@@ -1172,7 +1134,6 @@ WavReader::~WavReader() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00530af0
 BOOL WavReader::FindChunk(HANDLE file, char *id, CHUNKINFO *ck) {
     u32 fourcc = MakeFourCC(id);
     DWORD read;
@@ -1193,7 +1154,6 @@ BOOL WavReader::FindChunk(HANDLE file, char *id, CHUNKINFO *ck) {
     return FALSE;
 }
 
-// FUNCTION: LEGOINDY 0x00530bb0
 BOOL WavReader::LeaveChunk(HANDLE file, CHUNKINFO *ck) {
     LARGE_INTEGER pos;
     LARGE_INTEGER dist;
@@ -1201,7 +1161,6 @@ BOOL WavReader::LeaveChunk(HANDLE file, CHUNKINFO *ck) {
     return SetFilePointerEx(file, dist, &pos, FILE_BEGIN) != -1;
 }
 
-// FUNCTION: LEGOINDY 0x00530c00
 HRESULT WavReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
     struct {
         u32 riff;
@@ -1261,7 +1220,6 @@ HRESULT WavReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
     return E_FAIL;
 }
 
-// FUNCTION: LEGOINDY 0x00530e30
 HRESULT WavReader::Read(u8 *buf, u32 size, u32 *read) {
     if (file != 0) {
         i32 blocks = size / format.block_align;
@@ -1299,5 +1257,3 @@ HRESULT WavReader::Read(u8 *buf, u32 size, u32 *read) {
     }
     return E_FAIL;
 }
-
-// SYNTHETIC: LEGOINDY 0x00530f60 WavReader::`scalar deleting dtor'

@@ -23,7 +23,6 @@ typedef struct CHEATSYSTEM_s {
 
 extern CHEATSYSTEM_s *CheatSystem;
 extern i32 ONEPLAYERPOWERUPS;
-// GLOBAL: LEGOINDY 0x00acc2b0
 static f32 Cheat_PowerUpTime;
 extern i32 VehicleArea;
 
@@ -59,29 +58,24 @@ void Cheats_UpdatePowerUp005dc950(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005dc9e0
 void Cheats_Reset(void) {
     Cheat_PowerUpTime = 0.0f;
     Cheats_SetFlags();
 }
 
-// FUNCTION: LEGOINDY 0x005dc9f0
 void Cheats_Update(void) {
     Cheats_UpdatePowerUp005dc950();
     Cheats_SetFlags();
 }
 
-// GLOBAL: LEGOINDY 0x00acc2b8
 extern u32 *g_unk00acc2b8;
 
-// FUNCTION: LEGOINDY 0x005dca50
 void UnlockCheat(i32 cheat) {
     if (g_unk00acc2b8 != 0) {
         g_unk00acc2b8[cheat / 32] |= 1 << (cheat & 31);
     }
 }
 
-// FUNCTION: LEGOINDY 0x005dca80
 i32 CheatUnlocked(i32 cheat) {
     if (g_unk00acc2b8 != 0) {
         return g_unk00acc2b8[cheat / 32] & (1 << (cheat & 31));
@@ -100,12 +94,10 @@ typedef struct CHEATMENU_s {
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
-// FUNCTION: LEGOINDY 0x005dec60
 void SurfaceMaskOn(u32 *surface_mask) {
     *surface_mask = 0x20;
 }
 
-// FUNCTION: LEGOINDY 0x005dec70
 void SurfaceMaskOff(u32 *surface_mask) {
     *surface_mask = 0;
 }

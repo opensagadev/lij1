@@ -20,16 +20,12 @@ struct Unk_lb1x004b19f0_s {
     void Set(u8 v);
 };
 
-// GLOBAL: LEGOINDY 0x00a90268
 extern char **TTab;
-// GLOBAL: LEGOINDY 0x00ad78cc
 extern i32 menu_flash;
 
 // The original passes the colours as bytes (no zero extension).
 typedef void (*Unk004b21f0TextFn)(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);
-// GLOBAL: LEGOINDY 0x00a90268
 extern char **TTab;
-// GLOBAL: LEGOINDY 0x00ad78cc
 extern i32 menu_flash;
 
 struct OPTIONSSAVE_s {
@@ -120,7 +116,6 @@ struct Unk00aca554Area {
     char pad7a[0xbc - 0x7a];
 };
 
-// GLOBAL: LEGOINDY 0x00ad78cc
 extern i32 menu_flash;
 
 struct Unklb1x004b3560Player {
@@ -161,13 +156,10 @@ typedef void (*LoadLevelFnlb1x004b4480)(LEVELDATA_s *, i32, i32, i32);
 
 extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, i32 align, i32 red, i32 green, i32 blue, f32 max_width,
                           i32 center);
-// GLOBAL: LEGOINDY 0x009c596c
 extern i16 g_unk009c596c;
-// GLOBAL: LEGOINDY 0x00a90268
 extern char **TTab;
 
 // from saga-pc legogame/menu.cpp
-// FUNCTION: LEGOINDY 0x004b5c40
 void MenuDrawBonusComplete(MENU *menu) {
     i32 red;
     i32 green;

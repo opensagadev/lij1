@@ -14,7 +14,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-// FUNCTION: LEGOINDY 0x0047e080
 extern "C" void GizAction_SetAIMessage(GIZFLOW *unused0, FLOWBOX *unused1, char **params, int count) {
     i32 index;
     struct gizaimessage_s *message;
@@ -779,7 +778,6 @@ struct GIZFLOW_s {
     GIZMOSYS_s *gizmo_sys; // 0x00
 };
 
-// FUNCTION: LEGOINDY 0x0047e830
 void GizActions_GoThroughDoor(GIZFLOW_s *unused0, FLOWBOX_s *unused1, char **params, int param_count) {
     i32 param_index;
     char *door_name = NULL;
@@ -1063,7 +1061,6 @@ extern i32 obstacle_gizmotype_id;
 void GizObstacle_StopLooping(GIZOBSTACLE_s_47ead0 *obstacle, i32 looping);
 
 // from lb1 legogame/gizactions_unk.cpp
-// FUNCTION: LEGOINDY 0x0047ead0
 void GizActions_SetObstacleLooping(GIZFLOW_s *flow, FLOWBOX_s *box, char **params, int count) {
     i32 looping = 1;
     char *name = 0;
@@ -1086,7 +1083,6 @@ void GizActions_SetObstacleLooping(GIZFLOW_s *flow, FLOWBOX_s *box, char **param
     }
 }
 
-// FUNCTION: LEGOINDY 0x0047ebd0
 void GizActions_PlayOverlay(GIZFLOW_s *flow, FLOWBOX_s *box, char **params, i32 count) {
     char *name = 0;
     for (i32 i = 0; i < count; i++) {
@@ -1104,7 +1100,6 @@ void GizActions_PlayOverlay(GIZFLOW_s *flow, FLOWBOX_s *box, char **params, i32 
     }
 }
 
-// FUNCTION: LEGOINDY 0x0047ec70
 extern "C" void GizActions_PlaySpecial(GIZFLOW *flow, FLOWBOX *unused, char **params, i32 count) {
     i32 i;
     char *name = NULL;
@@ -1143,7 +1138,6 @@ extern "C" void GizActions_PlaySpecial(GIZFLOW *flow, FLOWBOX *unused, char **pa
     }
 }
 
-// FUNCTION: LEGOINDY 0x0047ee20
 extern "C" void GizActions_PlayForce(GIZFLOW *flow, FLOWBOX *unused, char **params, i32 count) {
     i32 i;
     char *name = NULL;
@@ -1184,7 +1178,6 @@ extern "C" void GizActions_PlayForce(GIZFLOW *flow, FLOWBOX *unused, char **para
     }
 }
 
-// FUNCTION: LEGOINDY 0x0047efb0
 extern "C" void GizActions_PlayRadio(GIZFLOW *unused0, FLOWBOX *unused1, char **params, int count) {
     char *special_name;
     char *blowup_name;

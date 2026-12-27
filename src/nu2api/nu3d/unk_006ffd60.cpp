@@ -327,9 +327,7 @@ struct DynLight : Cam006dccd0_6ffd60 {
     char padx[0x12f0 - sizeof(Cam006dccd0_6ffd60)];
 };
 
-// GLOBAL: LEGOINDY 0x029e0a50
 extern unsigned char g_dynamicLightUsed[20];
-// GLOBAL: LEGOINDY 0x029f8b40
 extern DynLight g_dynamicLights[];
 
 // Leaves w unwritten, and the copy below takes that word too.
@@ -574,7 +572,6 @@ static inline void OccluderCross(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
     NuVecCross(dst, (const NUVEC *)&a, (const NUVEC *)&b);
 }
 
-// FUNCTION: LEGOINDY 0x00700c00
 void OccluderSet::PrepareForQueries(const NUMTX *query, const NUMTX *projection) {
     projection_matrix = *projection;
     query_matrix = *query;
@@ -649,15 +646,10 @@ struct Unk029dde20V {
     u32 colour;
     f32 u, v;
 };
-// GLOBAL: LEGOINDY 0x029f3abc
 extern struct numtl_s *g_unk029f3abc;
-// GLOBAL: LEGOINDY 0x029f3ac0
 extern struct numtl_s *g_unk029f3ac0;
-// GLOBAL: LEGOINDY 0x029f3ac4
 extern struct numtl_s *g_unk029f3ac4;
-// GLOBAL: LEGOINDY 0x029f3ac8
 extern struct numtl_s *g_unk029f3ac8;
-// GLOBAL: LEGOINDY 0x009787b0
 extern OcclusionManager g_OcclusionManager;
 
 struct PcShadowLight006dcae0 {
@@ -666,11 +658,9 @@ struct PcShadowLight006dcae0 {
     NUMTX projection; // 0x120
 };
 
-// FUNCTION: LEGOINDY 0x007001d0
 OcclusionManager::~OcclusionManager() {
 }
 
-// FUNCTION: LEGOINDY 0x007001f0
 void OcclusionManager::BeginFrame() {
     if (initialized && enabled) {
         OccluderSet *previous = building_set;
@@ -682,14 +672,12 @@ void OcclusionManager::BeginFrame() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00700230
 void OcclusionManager::FUN_00700230() {
     if (initialized && enabled) {
         current_set->queries_prepared = false;
     }
 }
 
-// FUNCTION: LEGOINDY 0x00700250
 void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *c, const NUVEC *d) {
     if (!initialized || !enabled || building_set->count >= building_set->capacity) {
         return;
@@ -746,7 +734,6 @@ void OcclusionManager::AddOccluder(const NUVEC *a, const NUVEC *b, const NUVEC *
     building_set->AddOccluder(a, b, c, d);
 }
 
-// FUNCTION: LEGOINDY 0x007004e0
 void OcclusionManager::AddOccluder(const NUVEC *center, f32 radius) {
     if (initialized && enabled) {
         __declspec(align(16)) OccCorner v[4];
@@ -812,7 +799,6 @@ void OcclusionManager::AddOccluder(const NUVEC *center, f32 radius) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x007007a0
 void OcclusionManager::AddOccluder(const NUVEC *min, const NUVEC *max, const NUMTX *mtx) {
     OccCorner la, lb;
     if (initialized && enabled) {
@@ -870,7 +856,6 @@ void OcclusionManager::AddOccluder(const NUVEC *min, const NUVEC *max, const NUM
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x00700930
 void OcclusionManager::RenderZPass() const {
     if (initialized && enabled) {
         current_set->RenderOccluders(true);
@@ -884,7 +869,6 @@ extern i32 g_unk029f4104;
 extern NUMTL_PS **g_unk029f4108;
 extern u8 *g_unk029ef2e8;
 extern i32 g_unk029f2320;
-// GLOBAL: LEGOINDY 0x029f4298
 extern i32 numtl_renderplane;
 
 struct MtlPSFlags1f0 {
@@ -947,13 +931,9 @@ static __declspec(noinline) NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 pla
     NuMtlCreatePS(m, is_3d);
     return m;
 }
-// GLOBAL: LEGOINDY 0x029f3abc
 extern struct numtl_s *g_unk029f3abc;
-// GLOBAL: LEGOINDY 0x029f3ac0
 extern struct numtl_s *g_unk029f3ac0;
-// GLOBAL: LEGOINDY 0x029f3ac4
 extern struct numtl_s *g_unk029f3ac4;
-// GLOBAL: LEGOINDY 0x029f3ac8
 extern struct numtl_s *g_unk029f3ac8;
 
 struct MtlShaderDescBlob {
@@ -998,7 +978,6 @@ static inline void OccluderMtlUpdate(struct numtl_s *material) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x00700950
 void OccluderSet::Init(u32 max_occluders, VARIPTR *buffer, VARIPTR buffer_end) {
     capacity = max_occluders;
     count = 0;
@@ -1047,7 +1026,6 @@ void OccluderSet::Init(u32 max_occluders, VARIPTR *buffer, VARIPTR buffer_end) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00700ed0
 void NuOcclusionManagerBeginFrame(void) {
     if (g_OcclusionManager.initialized && g_OcclusionManager.enabled) {
         OccluderSet *old_building = g_OcclusionManager.building_set;
@@ -1062,14 +1040,12 @@ void NuOcclusionManagerBeginFrame(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00700f10
 void Unk_00700f10(void) {
     if (g_OcclusionManager.initialized && g_OcclusionManager.enabled) {
         g_OcclusionManager.current_set->queries_prepared = false;
     }
 }
 
-// FUNCTION: LEGOINDY 0x00700f30
 void Unk_00700f30(const NUVEC *a, const NUVEC *b, const NUVEC *c, const NUVEC *d) {
     g_OcclusionManager.AddOccluder(a, b, c, d);
 }
@@ -1083,7 +1059,6 @@ struct Unk_006ffd60_wind {
     f32 weight;  // 0x74
 };
 struct nuwind_s;
-// GLOBAL: LEGOINDY 0x00ae061c
 extern nuwind_s *g_unk00ae061c;
 struct Unk6f6d40View;
 
@@ -1102,7 +1077,6 @@ static __forceinline i32 Unk_006ffd60_Ang(f32 turns) {
     return (i32)(turns * 10430.378f);
 }
 
-// FUNCTION: LEGOINDY 0x006ffd60
 void FUN_006ffd60(Unk_006db8f0_buf *buf, NUMTX *out, f32 dt) {
     Unk_006ffd60_wind *wind = (Unk_006ffd60_wind *)g_unk00ae061c;
     f32 speed = !wind ? 0.0f : wind->speed;
@@ -1180,7 +1154,6 @@ void FUN_006ffd60(Unk_006db8f0_buf *buf, NUMTX *out, f32 dt) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00700170
 OcclusionManager::OcclusionManager() : initialized(false), enabled(true) {
     occluder_dot_threshold = 0.3f;
     building_set = 0;
@@ -1190,16 +1163,13 @@ OcclusionManager::OcclusionManager() : initialized(false), enabled(true) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x00700f50
 void NuOcclusionManagerAddOccluderSphere(const NUVEC *center, f32 radius) {
     g_OcclusionManager.AddOccluder(center, radius);
 }
 // Lives in nuanim_gen.cpp under another type.
 struct Unk00705fd0Occlusion;
-// GLOBAL: LEGOINDY 0x009787b0
 extern Unk00705fd0Occlusion g_unk009787b0;
 
-// FUNCTION: LEGOINDY 0x00700f70
 void FUN_00700f70(const NUVEC *min, const NUVEC *max, const NUMTX *mtx) {
     ((OcclusionManager *)&g_unk009787b0)->AddOccluder(min, max, mtx);
 }
@@ -1212,19 +1182,15 @@ struct ShadowSlotView {
     int value;
 };
 
-// GLOBAL: LEGOINDY 0x029e72a0
 extern InstSurfSlots nuspecial_shadow_manager;
-// GLOBAL: LEGOINDY 0x029f27e8
 extern int g_ShadowDirty;
 
-// FUNCTION: LEGOINDY 0x00700f90
 void NuOcclusionManagerRenderZPass(void) {
     if (g_OcclusionManager.initialized && g_OcclusionManager.enabled) {
         g_OcclusionManager.current_set->RenderOccluders(true);
     }
 }
 
-// FUNCTION: LEGOINDY 0x00700fb0
 void NuShadowSlotAdd(ShadowSlotView *slot, int value) {
     if (slot->flag) {
         nuspecial_shadow_manager.Add((InstSurfSlot *)slot);
@@ -1233,12 +1199,10 @@ void NuShadowSlotAdd(ShadowSlotView *slot, int value) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x02a108ac
 extern unsigned char g_dynamicLightsInit;
 
 extern void Unk_006d46c0(void);
 
-// FUNCTION: LEGOINDY 0x00700fe0
 Cam006dccd0_6ffd60 *NuDynamicLightAlloc(void) {
     if (!g_dynamicLightsInit) {
         memset(g_dynamicLightUsed, 0, 20);

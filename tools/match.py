@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
-"""Compile annotated source and compare each function's bytes with the original.
+"""Compile src/ and compare each function's bytes with the original.
 
     tools/match.py [-v] [ADDR|NAME ...] [src/path/file.cpp ...]
     (a diff's listing cuts long runs of identical instructions; -v prints all)
     (ADDR with or without 0x; NAME = function name. Colour unless piped or NO_COLOR.)
 
-Scans src/**/*.c, *.cpp for reccmp-style annotations:
-
-    // FUNCTION: LEGOINDY 0x0058b6d0
-    int SetValue(int v) { ... }
-
-Each TU is compiled with the VC8 flag set (cflags() below) under wibo into
+config/symbols.csv says which address each function in src/**/*.c, *.cpp has. The ones that
+matching.json calls `different` are left out. Each TU is compiled with the VC8 flag set (cflags() below) under wibo into
 build/, on all cores, and reused until something it was built from changes
-(compile_tu). The function is located in the .obj by demangled name, its bytes
-are compared against orig/LEGOIndy.exe at the annotated address, with the 4
+(compile_tu). The function is located in the .obj by its linker name, its bytes
+are compared against orig/LEGOIndy.exe at its address, with the 4
 bytes at every relocation masked (the .obj does not know final addresses). What the
 mask hides is then checked for each function whose bytes match
 (tools/reloccheck.py): a wrong global or callee is a DIFF too. That needs the

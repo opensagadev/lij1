@@ -107,7 +107,6 @@ typedef struct PUSHBLOCKPROGRESS_s {
     nuvec_s pos[3][16]; // 0x1c, block then its parts
 } PUSHBLOCKPROGRESS;
 
-// GLOBAL: LEGOINDY 0x00935fd8
 extern char PushBlock_OutputNameBuf[];
 
 char *NuIToA(i32 value, char *buffer, i32 radix);
@@ -131,7 +130,6 @@ struct PushBlockDirView {
     u32 flags;
 };
 
-// FUNCTION: LEGOINDY 0x005eb9f0
 void PushBlock_SetDirection(PushBlockDirView *block, nuvec_s *v) {
     if (block != NULL) {
         block->dir.x = -v->x;
@@ -188,12 +186,9 @@ extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
-// GLOBAL: LEGOINDY 0x00acc800
 extern Unk5eba40Vec g_unk00acc800;
-// GLOBAL: LEGOINDY 0x00acc80c
 extern i32 g_unk00acc80c;
 
-// FUNCTION: LEGOINDY 0x005eba40
 void PushBlock_ActivateUnk005eba40(WORLDINFO_s *world, PUSHBLOCK *block, i32 index) {
     Unk5eba40View *b = (Unk5eba40View *)block;
     b->i34 = FindPlatInst(NuSpecialGetInstanceix(&b->special));
@@ -242,7 +237,6 @@ struct Unklb1x_608_fc0Obj {
     char context; // 0x9db
 };
 
-// GLOBAL: LEGOINDY 0x00935fc4
 static f32 g_unk00935fc4 = 0.01f;
 
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
@@ -437,14 +431,10 @@ NearBoxEnt *FUN_005ee5a0(NearBoxWorld *world, nuvec_s *position, f32 range) {
     return nearest;
 }
 
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOINDY 0x00934a20
 extern i16 g_unk00934a20;
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern GameObject_s *Player[8];
 
-// FUNCTION: LEGOINDY 0x005ee700
 i32 FUN_005ee700(void) {
     if (WORLD->area != NULL && (WORLD->area->flags & 0x40)) {
         return 0;
@@ -474,7 +464,6 @@ void *PushBlocks_ReserveBufferSpace(void *world_ptr) {
     return world->pushblocks;
 }
 
-// FUNCTION: LEGOINDY 0x005ee7e0
 void PushBlocks_Reset(void *world, void *unused, void *progress) {
     PushBlocks_ResetUnk005ebb30(world, progress);
 }
@@ -501,7 +490,6 @@ void PushBlock_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005ee880
 void PushBlock_SetVisibility(GIZMO *gizmo, i32 visible) {
     PUSHBLOCK *block = (PUSHBLOCK *)gizmo->object;
     block->visible = visible != 0;
@@ -511,7 +499,6 @@ void PushBlock_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005ee8f0
 i32 PushBlocks_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -530,12 +517,10 @@ void PushBlocks_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, v
     }
 }
 
-// FUNCTION: LEGOINDY 0x005ee980
 char *PushBlock_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((PUSHBLOCK *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005ee9a0
 i32 PushBlock_IsCompleteUnk005ee9a0(PUSHBLOCK *block, i32 target) {
     if (block != NULL) {
         if (target == 0) {
@@ -552,7 +537,6 @@ i32 PushBlock_IsCompleteUnk005ee9a0(PUSHBLOCK *block, i32 target) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x005ee9e0
 i32 PushBlock_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     PUSHBLOCK *block = (PUSHBLOCK *)gizmo->object;
     if (block != NULL) {
@@ -564,7 +548,6 @@ i32 PushBlock_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005eea20
 char *PushBlock_GetOutputName(GIZMO *gizmo, i32 output) {
     if (output < 0 || output > ((PUSHBLOCK *)gizmo->object)->num_outputs) {
         return NULL;
@@ -577,17 +560,14 @@ char *PushBlock_GetOutputName(GIZMO *gizmo, i32 output) {
     return PushBlock_OutputNameBuf;
 }
 
-// FUNCTION: LEGOINDY 0x005eea70
 i32 PushBlock_GetNumOutputs(GIZMO *gizmo) {
     return ((PUSHBLOCK *)gizmo->object)->num_outputs;
 }
 
-// FUNCTION: LEGOINDY 0x005eea80
 void *PushBlocks_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(PUSHBLOCKPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x005eeaa0
 void Push_ClearProgress(void *world, void *progress_ptr) {
     PUSHBLOCKPROGRESS *progress = (PUSHBLOCKPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -808,7 +788,6 @@ struct PushBlockHatView {
     i32 slot_count;          // 0x4820
 };
 
-// GLOBAL: LEGOINDY 0x00acc7e4
 i32 pushblock_gizmotype_id;
 
 struct PushBlockPickView {
@@ -856,7 +835,6 @@ i32 PushBlock_BoltHitPlat(void *world_ptr, void *blocks_ptr, PushBlockPickView *
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005ef2e0
 ADDGIZMOTYPE *PushBlocks_RegisterGizmo(i32 type_id) {
     static char *name = "PushBlocks";
     static ADDGIZMOTYPE addtype;
@@ -914,7 +892,6 @@ struct Unk5ef400Obj {
     f32 fd8;
 };
 
-// FUNCTION: LEGOINDY 0x005ef400
 void FUN_005ef400(void *a, Unk5ef400Obj *o, void *c) {
     FUN_005ec4c0(a, (PUSHBLOCK *)o, (i32)c, (PUSHBLOCK **)&o->p1c);
     f64 k = g_unk00935fc4;
@@ -963,5 +940,4 @@ struct Unklb1x_60c_770World {
     i32 position_count; // 0x47dc
 };
 
-// GLOBAL: LEGOINDY 0x00acc80c
 extern i32 g_unk00acc80c;

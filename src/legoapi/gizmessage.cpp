@@ -8,7 +8,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-// FUNCTION: LEGOINDY 0x00625cc0
 void ResetGizAIMessageSys(GIZAIMESSAGESYS *sys) {
     i32 i;
     if (sys == NULL) {
@@ -22,7 +21,6 @@ void ResetGizAIMessageSys(GIZAIMESSAGESYS *sys) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00625d30
 void ClearGizAIMessageSys(GIZAIMESSAGESYS *sys) {
     NULISTLNK *node;
     if (sys == NULL) {
@@ -33,10 +31,8 @@ void ClearGizAIMessageSys(GIZAIMESSAGESYS *sys) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00938f38
 static char gizaimessage_prefix[5] = "msg_";
 
-// FUNCTION: LEGOINDY 0x00625d70
 GIZAIMESSAGE *CheckGizAIMessage(GIZAIMESSAGESYS *sys, const char *name, GIZAIMESSAGE *message) {
     char local[32];
     NULISTLNK *node = NULL;
@@ -72,7 +68,6 @@ GIZAIMESSAGE *CheckGizAIMessage(GIZAIMESSAGESYS *sys, const char *name, GIZAIMES
     return (GIZAIMESSAGE *)node;
 }
 
-// FUNCTION: LEGOINDY 0x00625ec0
 GIZAIMESSAGE *QueryGizAIMessage(GIZAIMESSAGESYS *sys, GIZAIMESSAGE *message) {
     if (message == NULL) {
         return (GIZAIMESSAGE *)NuLinkedListGetHead(&sys->active_list);
@@ -80,17 +75,13 @@ GIZAIMESSAGE *QueryGizAIMessage(GIZAIMESSAGESYS *sys, GIZAIMESSAGE *message) {
     return (GIZAIMESSAGE *)NuLinkedListGetNext(&sys->active_list, &message->links);
 }
 
-// FUNCTION: LEGOINDY 0x00625ef0
 i32 GizAIMessage_GetMaxGizmos(void *unused0) {
     return 0x40;
 }
 
-// GLOBAL: LEGOINDY 0x00ad25b4
 GIZAIMESSAGESYS *gizaimessagesys = 0;
-// GLOBAL: LEGOINDY 0x00938f34
 i32 gizaimessage_gizmotype_id = -1;
 
-// FUNCTION: LEGOINDY 0x00625f00
 void GizAIMessage_AddGizmos(GIZMOSYS *giz, i32 type, void *world, void *data) {
     GIZAIMESSAGE *message;
     if (gizaimessagesys == NULL) {
@@ -106,12 +97,10 @@ void GizAIMessage_AddGizmos(GIZMOSYS *giz, i32 type, void *world, void *data) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00625f60
 char *GizAIMessage_GetName(GIZAIMESSAGE *message) {
     return message != NULL ? message->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00625f70
 char *GizAIMessage_GetGizmoName(GIZMO *gizmo) {
     if (gizmo == NULL) {
         return NULL;
@@ -119,7 +108,6 @@ char *GizAIMessage_GetGizmoName(GIZMO *gizmo) {
     return GizAIMessage_GetName((GIZAIMESSAGE *)gizmo->object);
 }
 
-// FUNCTION: LEGOINDY 0x00625f90
 i32 GizAIMessage_GetOutput(GIZMO *gizmo, i32 output_index, i32 unused2) {
     struct gizaimessage_s *message;
     if ((gizmo == NULL) || (gizmo->object == NULL) || ((u32)output_index > 7)) {
@@ -130,7 +118,6 @@ i32 GizAIMessage_GetOutput(GIZMO *gizmo, i32 output_index, i32 unused2) {
     return message->value == (f32)message->output_values[output_index];
 }
 
-// FUNCTION: LEGOINDY 0x00625fd0
 char *GizAIMessage_GetOutputName(GIZMO *gizmo, i32 output_index) {
     struct gizaimessage_s *message;
     static char returnstr[4] = {0};
@@ -144,7 +131,6 @@ char *GizAIMessage_GetOutputName(GIZMO *gizmo, i32 output_index) {
     return returnstr;
 }
 
-// FUNCTION: LEGOINDY 0x00626010
 i32 GizAIMessage_GetNumOutputs(GIZMO *gizmo) {
     if ((gizmo == NULL) || (gizmo->object == NULL)) {
         return 0;
@@ -152,7 +138,6 @@ i32 GizAIMessage_GetNumOutputs(GIZMO *gizmo) {
     return gizmo->message->output_count;
 }
 
-// FUNCTION: LEGOINDY 0x00626120
 GIZAIMESSAGESYS *CreateGizAIMessageSys(VARIPTR *buffer, VARIPTR *buffer_end, i32 count) {
     GIZAIMESSAGESYS *sys = (GIZAIMESSAGESYS *)AISysBufferAlloc(buffer, buffer_end, sizeof(GIZAIMESSAGESYS));
     if (sys != NULL) {
@@ -166,14 +151,11 @@ GIZAIMESSAGESYS *CreateGizAIMessageSys(VARIPTR *buffer, VARIPTR *buffer_end, i32
     return sys;
 }
 
-// FUNCTION: LEGOINDY 0x006261f0
 void Unk_006261f0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00626200
 void Unk_00626200(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00626210
 void Unk_00626210(void) {
 }

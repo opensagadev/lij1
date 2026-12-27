@@ -14,9 +14,7 @@ struct NuPostFilter {
                         nushaderprogram_s *program);
 };
 
-// GLOBAL: LEGOINDY 0x029f3a88
 extern nushaderprogram_s *g_unk029f3a88; // copy program
-// GLOBAL: LEGOINDY 0x029f3aa4
 extern nushaderprogram_s *g_unk029f3aa4; // blur program
 
 struct NuPostFilterGen {
@@ -70,12 +68,10 @@ struct NuDeferredFilterGen : NuPostFilterGen {
     i32 deferred_geometry_count; // 0x50
 };
 
-// FUNCTION: LEGOINDY 0x006df910
 void NuDeferredFilterGen::initResources() {
     resetAll();
 }
 
-// FUNCTION: LEGOINDY 0x006dfa60
 void NuDeferredFilterGen::destroyTextureResources() {
     for (i32 i = 0; i < 2; i++) {
         if (tex28[i] != 0) {
@@ -110,7 +106,6 @@ struct DeferredLightlb1x_708_2f0 {
     u8 b98;      // 0x98
 };
 
-// FUNCTION: LEGOINDY 0x006e01f0
 void NuDeferredFilterGen::template_blurLuminanceMap() {
     Unk00528d50(0x16, 1);
     Unk00528d50(0xf, 0);
@@ -126,9 +121,7 @@ i32 NuFileWrite(i32 file, void *data, i32 size);
 i32 NuFileWriteInt(i32 file, i32 value);
 
 __int64 NuFilePos(i32 file);
-// GLOBAL: LEGOINDY 0x029e7430
 extern i32 g_unk029e7430;
-// GLOBAL: LEGOINDY 0x029f2328
 extern i32 g_unk029f2328[];
 
 struct DeferredItem {
@@ -157,7 +150,6 @@ struct DeferredFilterView {
     f32 f44; // 0x44
 };
 
-// FUNCTION: LEGOINDY 0x006e0550
 static __declspec(noinline) u32 Unk_006e0550(u32 value, u32 align) {
     return (value + align - 1) & ~(align - 1);
 }
@@ -169,15 +161,12 @@ u32 Unk_InlineUser_006e0550(u32 value, u32 align) {
 }
 
 void Unk_00585b90(i32 id);
-// GLOBAL: LEGOINDY 0x029f51d4
 extern i32 g_unk029f51d4;
 
-// FUNCTION: LEGOINDY 0x006e0560
 void FUN_006e0560(void) {
     Unk_00585b90(g_unk029f51d4);
 }
 
-// FUNCTION: LEGOINDY 0x006e0570
 static i32 NuFileWriteBlockHeader(i32 file, void *data, void *data2) {
     NuFileWrite(file, data, 4);
     g_unk029f2328[g_unk029e7430] = NuFilePos(file);
@@ -191,7 +180,6 @@ static i32 NuFileWriteBlockHeader(i32 file, void *data, void *data2) {
 
 u32 NuFileWriteUnsignedInt(i32 file, u32 value);
 
-// FUNCTION: LEGOINDY 0x006e05c0
 static i32 FUN_006e05c0(i32 file, const char *tag, u32 size, u32 *extra) {
     char buf[12];
     *(u32 *)buf = *(const u32 *)tag;
@@ -209,7 +197,6 @@ static i32 FUN_006e05c0(i32 file, const char *tag, u32 size, u32 *extra) {
 
 __int64 NuFileSeek(i32 file, __int64 offset, i32 whence);
 
-// FUNCTION: LEGOINDY 0x006e0630
 static void NuFileEndBlock(i32 file) {
     g_unk029e7430--;
     i32 start = g_unk029f2328[g_unk029e7430];
@@ -229,7 +216,6 @@ struct Unk708e10Data {
     u32 f, g, h, i, j, k;
 };
 
-// FUNCTION: LEGOINDY 0x006e0680
 static void Unk_WriteHeader(i32 file, Unk708e10Data *s) {
     NuFileWriteUnsignedInt(file, s->a);
     NuFileWriteUnsignedInt(file, s->b);
@@ -244,7 +230,6 @@ static void Unk_WriteHeader(i32 file, Unk708e10Data *s) {
     NuFileWriteUnsignedInt(file, s->k);
 }
 
-// FUNCTION: LEGOINDY 0x006e0700
 static void FUN_006e0700(i32 file, u32 *values) {
     NuFileWriteInt(file, values[0]);
     NuFileWriteInt(file, values[1]);
@@ -252,7 +237,6 @@ static void FUN_006e0700(i32 file, u32 *values) {
     NuFileWriteInt(file, values[3]);
 }
 
-// FUNCTION: LEGOINDY 0x006e0730
 static void FUN_006e0730(i32 file, u32 *header) {
     NuFileWriteInt(file, header[0]);
     NuFileWriteInt(file, header[1]);
@@ -277,7 +261,6 @@ struct Unk708f60Data {
     u16 left, top, right, bottom;
 };
 
-// FUNCTION: LEGOINDY 0x006e07d0
 static void Unk_WriteBody(i32 file, Unk708f60Data *d) {
     NuFileWriteInt(file, d->i[0]);
     NuFileWriteInt(file, d->i[1]);
@@ -297,12 +280,9 @@ static void Unk_WriteBody(i32 file, Unk708f60Data *d) {
     NuFileWriteShort(file, d->bottom);
 }
 
-// GLOBAL: LEGOINDY 0x029f3b04
 extern i32 g_unk029f3b04;
-// GLOBAL: LEGOINDY 0x029f3b08
 extern i32 g_unk029f3b08;
 
-// FUNCTION: LEGOINDY 0x006e0880
 static __declspec(noinline) void Unk_006e0880(i32 file, i32 *value) {
     NuFileWriteInt(file, *value);
 }
@@ -314,18 +294,12 @@ void Unk_InlineUser_006e0880(i32 file, i32 *value) {
 }
 
 int NuStrCpy(char *dst, const char *src);
-// GLOBAL: LEGOINDY 0x009737d8
 extern i32 g_unk009737d8;
-// GLOBAL: LEGOINDY 0x009737e0
 extern char g_unk009737e0[];
-// GLOBAL: LEGOINDY 0x029f3afc
 extern i32 g_unk029f3afc;
-// GLOBAL: LEGOINDY 0x029f3b00
 extern i32 g_unk029f3b00;
-// GLOBAL: LEGOINDY 0x029f3b0c
 extern i32 g_unk029f3b0c;
 
-// FUNCTION: LEGOINDY 0x006e0890
 void Unk_006e0890(const char *name, i32 a, i32 unused1, i32 unused2, i32 b, i32 c, i32 d) {
     NuStrCpy(g_unk009737e0, name);
     g_unk009737d8 = a;
@@ -334,7 +308,6 @@ void Unk_006e0890(const char *name, i32 a, i32 unused1, i32 unused2, i32 b, i32 
     g_unk029f3b00 = d;
 }
 
-// FUNCTION: LEGOINDY 0x006e08d0
 void Unk_006e08d0(i32 width, i32 height) {
     g_unk029f3b04 = width;
     g_unk029f3b08 = height;
@@ -372,9 +345,7 @@ void NuMovieGrabDetachFrameBuffer(numoviegrabinfo_s *info);
 i32 NuMovieGrabGetFrame(numoviegrabinfo_s *info);
 extern numoviegrabinfo_s g_unklb1x029f1940;
 static i32 g_unklb1x029f1898 = 0;
-// GLOBAL: LEGOINDY 0x029f3b10
 extern i32 g_unk029f3b10;
-// GLOBAL: LEGOINDY 0x029f3b14
 extern i32 g_unk029f3b14;
 extern i32 g_unklb1x029f3e9c;
 extern i32 g_unklb1x009a2350;
@@ -664,12 +635,10 @@ extern "C" i32 NuMovieGrabFrame(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e1730
 void Unk_006e1730(i32 value) {
     g_unk029f3b10 = value;
 }
 
-// FUNCTION: LEGOINDY 0x006e1740
 void Unk_006e1740(i32 value) {
     g_unk029f3b10 = value;
     if (value != 0) {
@@ -677,23 +646,16 @@ void Unk_006e1740(i32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006e1760
 void Unk_006e1760(Unk6d08f0Obj *obj) {
     FUN_006d08f0(obj);
 }
 
-// GLOBAL: LEGOINDY 0x009738ec
 extern i32 g_unk009738ec;
-// GLOBAL: LEGOINDY 0x009738f0
 extern i32 g_unk009738f0;
-// GLOBAL: LEGOINDY 0x009738f4
 extern i32 g_unk009738f4;
-// GLOBAL: LEGOINDY 0x009738f8
 extern i32 g_unk009738f8;
-// GLOBAL: LEGOINDY 0x009738e0
 extern i32 g_unk009738e0;
 
-// FUNCTION: LEGOINDY 0x006e1770
 void Unk_006e1770(i32 value) {
     g_unk009738e0 = value;
     g_unk009738ec = 1;
@@ -701,5 +663,4 @@ void Unk_006e1770(i32 value) {
     g_unk009738f8 = g_unk009738f4 = value != 0;
 }
 
-// GLOBAL: LEGOINDY 0x009738e0
 extern i32 g_unk009738e0;

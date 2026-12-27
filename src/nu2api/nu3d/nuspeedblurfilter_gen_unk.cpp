@@ -49,27 +49,21 @@ struct NuSpeedBlurFilterGen : NuPostFilterGen {
     NUVEC4 computeBlurVec();
 };
 
-// FUNCTION: LEGOINDY 0x006d9450
 void NuSpeedBlurFilterGen::initResources() {
 }
 
-// FUNCTION: LEGOINDY 0x006d9470
 void NuSpeedBlurFilterGen::initTextureResources(i32 width, i32 height) {
     texture = NuEffectTexCreate2D(width / 2, height / 2, 1, 0x21, 2);
     PCGraphicsEffectTextureSetFilterFields(texture, 2, 2, 0);
     PCGraphicsEffectTextureSetWrapFields(texture, 2, 2);
 }
 
-// FUNCTION: LEGOINDY 0x006d94c0
 void NuSpeedBlurFilterGen::destroyTextureResources() {
     NuEffectTexDestroy(texture);
 }
 
-// GLOBAL: LEGOINDY 0x00973768
 static f32 motionFactorPanClamp = 0.02f;
-// GLOBAL: LEGOINDY 0x0097376c
 static f32 motionFactorPull = -0.024f;
-// GLOBAL: LEGOINDY 0x00973764
 static f32 motionFactorPan = 0.01f;
 
 struct NuSpeedBlurCam {
@@ -82,7 +76,6 @@ struct NuSpeedBlurCam {
 
 void NuVec4Mtx4Transform(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
-// FUNCTION: LEGOINDY 0x006d94d0
 NUVEC4 NuSpeedBlurFilterGen::computeBlurVec() {
     NUMTX previous_inverse;
     NUMTX current_inverse;
@@ -112,7 +105,6 @@ NUVEC4 NuSpeedBlurFilterGen::computeBlurVec() {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006d9650
 void NuSpeedBlurSetMotionFactors(f32 pan, f32 pull, f32 clamp) {
     motionFactorPan = pan;
     motionFactorPull = pull;

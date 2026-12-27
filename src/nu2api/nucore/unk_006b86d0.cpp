@@ -3,15 +3,12 @@
 #include <string.h>
 
 // Empty debug hooks (allocation failure / bad size reports).
-// FUNCTION: LEGOINDY 0x006b86d0
 void NuMemDebugUnk006b86d0(...) {
 }
 
-// FUNCTION: LEGOINDY 0x006b86e0
 void Unk_006b86e0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006b86f0
 void NuMemDebugUnk006b86f0(...) {
 }
 
@@ -29,9 +26,7 @@ struct NUMEMEXTERNAL {
     variptr_u end;     // 0x04
 };
 
-// GLOBAL: LEGOINDY 0x00b038a8
 void *NuMem_Heap;
-// GLOBAL: LEGOINDY 0x00b0389c
 static NUMEMDISCARDABLE *discardbuff;
 
 // --- NuMemAllocFn (matohero numem.c shape plus LB debug hooks) --------------
@@ -52,7 +47,6 @@ struct MEMBLK_TAIL {
 void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // from lb1 nu2api/nucore/numem_unk.cpp
-// FUNCTION: LEGOINDY 0x006b8700
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[0] = x;
     v[1] = y;
@@ -64,14 +58,12 @@ void Unk_InlineUser_006b8700(f32 *v, f32 a, i32 i) {
     NuVec4Set(v, a, a, a, a);
 }
 
-// FUNCTION: LEGOINDY 0x006b8720
 void *NuMemSetHeap(void *heap) {
     void *previous = NuMem_Heap;
     NuMem_Heap = heap;
     return previous;
 }
 
-// FUNCTION: LEGOINDY 0x006b8730
 NUMEMDISCARDABLE *NuMemSetDiscardable(NUMEMDISCARDABLE *buffer) {
     NUMEMDISCARDABLE *previous = discardbuff;
     discardbuff = buffer;

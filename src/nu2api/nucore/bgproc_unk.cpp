@@ -3,12 +3,9 @@ struct nulst_s;
 struct nulstnode_s;
 
 nulstnode_s *NuLstGetNext(nulst_s *list, nulstnode_s *node);
-// GLOBAL: LEGOINDY 0x00b03bb0
 nulst_s *bgProcList;
-// GLOBAL: LEGOINDY 0x00b05808
 static nulstnode_s *bgProcActive = 0;
 
-// FUNCTION: LEGOINDY 0x006b9630
 nulstnode_s *bgGetProcActive(void) {
     if (bgProcActive) {
         return bgProcActive;
@@ -22,17 +19,11 @@ nulstnode_s *bgGetProcActive(void) {
 nulst_s *NuLstCreate(int element_count, int element_size);
 
 static DWORD WINAPI bgThreadMain(LPVOID param);
-// GLOBAL: LEGOINDY 0x00b05878
 extern int bgProcInitialised;
-// GLOBAL: LEGOINDY 0x00b057e8
 extern CRITICAL_SECTION g_bgCritSec;
-// GLOBAL: LEGOINDY 0x00b03b20
 extern HANDLE g_bgWorkToDoEvent;
-// GLOBAL: LEGOINDY 0x00b03b24
 extern HANDLE g_bgFreezeEvent;
-// GLOBAL: LEGOINDY 0x00b0580c
 extern HANDLE g_bgProcThread;
-// GLOBAL: LEGOINDY 0x00b05810
 extern DWORD g_bgProcThreadId;
 
 struct BGPROCREQ {
@@ -62,7 +53,6 @@ struct bgvar_s {
 
 nulstnode_s *NuLstAllocTail(nulst_s *list);
 
-// FUNCTION: LEGOINDY 0x006b9650
 BGPROCREQ *bgPostRequestV(void *fn, void *param, int first_type, ...) {
     BGPROCREQ *req;
 
@@ -120,7 +110,6 @@ BGPROCREQ *bgPostRequestV(void *fn, void *param, int first_type, ...) {
     return req;
 }
 
-// FUNCTION: LEGOINDY 0x006b9770
 BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size) {
     BGPROCREQ *req;
 
@@ -152,10 +141,8 @@ void NuFmvCriticalSection(int unk, int enter);
 #define BGACTIVE ((volatile BGPROCREQ *)bgProcActive)
 
 typedef void bgprocfn(volatile BGPROCREQ *req);
-// GLOBAL: LEGOINDY 0x00b05814
 extern volatile int g_bgFrozen;
 
-// FUNCTION: LEGOINDY 0x006b9800
 static DWORD WINAPI bgThreadMain(LPVOID param) {
     WaitForSingleObject(g_bgWorkToDoEvent, INFINITE);
     EnterCriticalSection(&g_bgCritSec);
@@ -198,7 +185,6 @@ static DWORD WINAPI bgThreadMain(LPVOID param) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b9980
 void bgProcInit(void) {
     if (!bgProcInitialised) {
         bgProcInitialised = 1;
@@ -213,12 +199,9 @@ void bgProcInit(void) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00b05814
 volatile int g_bgFrozen;
-// GLOBAL: LEGOINDY 0x00b05818
 volatile int g_bgFreezing;
 
-// FUNCTION: LEGOINDY 0x006b9a30
 void bgProcCancelPending(void) {
     BGPROCREQ *info = (BGPROCREQ *)NuLstGetNext(bgProcList, bgProcActive);
     do {
@@ -241,25 +224,21 @@ void bgProcCancelPending(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b9ab0
 void bgprocFreeze(void) {
     g_bgFreezing = 1;
     ResetEvent(g_bgFreezeEvent);
     SetEvent(g_bgWorkToDoEvent);
 }
 
-// FUNCTION: LEGOINDY 0x006b9ae0
 void bgprocUnFreeze(void) {
     g_bgFreezing = 0;
     SetEvent(g_bgFreezeEvent);
 }
 
-// FUNCTION: LEGOINDY 0x006b9b00
 int bgprocIsFrozen(void) {
     return g_bgFrozen != 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b9b10
 int bgprocIsFreezing(void) {
     if (g_bgFrozen || g_bgFreezing) {
         return 1;
@@ -267,7 +246,6 @@ int bgprocIsFreezing(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b9b30
 int bgProcIsBgThread(void) {
     int result = 0;
     if (GetCurrentThreadId() == g_bgProcThreadId) {
@@ -276,13 +254,11 @@ int bgProcIsBgThread(void) {
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x006b9b50
 void bgSuspendMain(i32 unused) {
     if (bgProcList && (bgProcActive || NuLstGetNext(bgProcList, 0))) {
         Sleep(1);
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b9b80
 void fun_004ff0f0(void) {
 }

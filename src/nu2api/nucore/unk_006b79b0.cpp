@@ -63,9 +63,7 @@ struct NuPadCurvePoint {
 
 extern NuPadCurvePoint g_nuPadCurve[1];
 extern int g_nuPadUnk9707bc;
-// GLOBAL: LEGOINDY 0x009707e8
 extern int g_nuPadUnk9707e8;
-// GLOBAL: LEGOINDY 0x00b0386c
 extern short g_nuPadUnkb0386c; // CurrentStringBank
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
@@ -203,7 +201,6 @@ typedef struct nustringbank_s {
     int max_strings;
 } NUSTRINGBANK;
 
-// GLOBAL: LEGOINDY 0x00b03848
 extern NUSTRINGBANK StringBank[3];
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -306,7 +303,6 @@ struct NuFileUnklb1x_0b0_0878 {
 };
 
 extern FILEINFO file_info[0x21];
-// GLOBAL: LEGOINDY 0x00afaff0
 extern NuFileUnkafaff0 g_nuFileUnkafaff0[20];
 extern NuFileUnkae4ed0 g_nuFileUnkae4ed0[20];
 extern NuFileUnklb1x_0b0_0878 g_nuFileUnklb1x_0b0_0878[1];
@@ -1139,7 +1135,6 @@ inline i32 NuStrICmpW(NUWCHAR *a, NUWCHAR *b) {
 
 static unsigned short bad_equiv[][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i', '1'}, {'l', '1'}, {'o', '0'}, {'t', '7'}, {0, 0}};
 extern unsigned short *bad_fluff;
-// GLOBAL: LEGOINDY 0x00b03870
 static NUWCHAR **BadWords;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -2496,7 +2491,6 @@ static void NuQTFixAddress(nuqthdr_s *header) {
 
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 
-// FUNCTION: LEGOINDY 0x006b79b0
 extern "C" nuqthdr_s *NuQTRead(char *path, u8 **cursor, u8 **end) {
     nuqthdr_s *header = (nuqthdr_s *)(((unsigned int)*cursor + 15) & ~15u);
     *cursor = (u8 *)header;
@@ -2513,7 +2507,6 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *la
 
 int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end);
 
-// FUNCTION: LEGOINDY 0x006b7a20
 int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *label, char *language) {
     int parse_buf_size;
     NUSTRINGBANK *bank;
@@ -2689,7 +2682,6 @@ int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *la
     return bank->string_count;
 }
 
-// FUNCTION: LEGOINDY 0x006b8020
 int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
     int i;
     int max_strings;
@@ -2785,7 +2777,6 @@ int NuStringTableLoadTXT(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
     return bank->string_count;
 }
 
-// FUNCTION: LEGOINDY 0x006b83b0
 int NuStringTableLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
     int is_csv = 0;
     char *extension;
@@ -2802,10 +2793,8 @@ int NuStringTableLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end) {
 }
 
 void NuPadWStrCpyLower(unsigned short *dst, const unsigned short *src);
-// GLOBAL: LEGOINDY 0x00b03874
 static int NumBadWords;
 
-// FUNCTION: LEGOINDY 0x006b8430
 void NuStringFilterLoad(char *path, VARIPTR *buf, VARIPTR buf_end) {
     int count;
     int i;

@@ -86,7 +86,6 @@ typedef struct nuanimbuff_s {
     unsigned char *joint_flags; // 0x0c
 } NUANIMBUFF;
 
-// GLOBAL: LEGOINDY 0x029f3b54
 extern NUANIMBUFF *globalbuffer;
 
 extern "C" void *NuScratchAlloc32(int size);
@@ -130,9 +129,7 @@ extern unsigned char QuatPushes[4];
 
 typedef void (*Unk00703010JointFn)(NUMTX *matrix, void *data, void *extra);
 extern Unk00703010JointFn g_unk029f3b48;
-// GLOBAL: LEGOINDY 0x029f3b4c
 extern void **g_unk029f3b4c;
-// GLOBAL: LEGOINDY 0x029f3b50
 extern i32 *g_unk029f3b50;
 
 typedef struct ani3_animheader_s {
@@ -385,7 +382,6 @@ extern u8 KeyStructSizes[];
 void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az);
 
 void FUN_006e3b10(unsigned char *data, int quarter, int stride, float *scale, float *out0, float *out1);
-// GLOBAL: LEGOINDY 0x0093b7d0
 extern struct numtx_s vumtx_identity;
 
 // Quaternion joint player (saga-pc ANI_SimpleAni3PlayerV4Joint_EulerQuat with
@@ -1052,7 +1048,6 @@ struct Unk006e6720Scene {
     Unk006e6720List *display_list;
 };
 
-// FUNCTION: LEGOINDY 0x00702760
 void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
     int destroy_curves = chunk->shared_data == 0;
 
@@ -1111,7 +1106,6 @@ struct SpecialEndView {
     SpecialEndDisplay *display_special;
 };
 
-// FUNCTION: LEGOINDY 0x00702800
 f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special_) {
     SpecialEndView *special = (SpecialEndView *)special_;
     SpecialEndLegacy *legacy;
@@ -1177,7 +1171,6 @@ static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
 }
 
 typedef void (*Unk00703010RootFn)(NUMTX *matrix, void *data, NUVEC *values, NUVEC *out, NUVEC *translation, f32 blend);
-// GLOBAL: LEGOINDY 0x02a108b0
 extern NUVEC g_unk02a108b0[256];
 
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
@@ -1242,7 +1235,6 @@ static __forceinline void NuMtxMirrorZ(NUMTX *matrix) {
 // The two equal arms after the failed allocation are a guess: they leave no
 // code, but without the second read of `scales` the callback loop swaps ebx and
 // esi. They may have been two error messages that this build drops.
-// FUNCTION: LEGOINDY 0x00702880
 void FUN_00702880(NUMTX *base, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object, NUMTX *matrices, Unk00703010RootFn root_fn,
                   NUVEC *root_translation, void *root_data) {
     void *callback_data[256];
@@ -1417,7 +1409,6 @@ void FUN_00702880(NUMTX *base, ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object, NUMTX 
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuAnimBuffEvaluate_3)
-// FUNCTION: LEGOINDY 0x00703010
 void FUN_00703010(ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object, NUMTX *matrices, Unk00703010RootFn root_fn, NUVEC *root_translation,
                   void *root_data) {
     void *callback_data[256];
@@ -1568,7 +1559,6 @@ void FUN_00703010(ANI3_BUFFER *buffer, NUHGOBJ_EVAL *object, NUMTX *matrices, Un
     g_unk029f3b50 = NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00703540
 void FUN_00703540(ANI3_BUFFER *buffer, ANI3_PLAYHEADER *anim, f32 frame, i32 blend_anim, f32 blend, i32 first_joint, void *object,
                   ANI3_JOINT *out) {
     i32 count;
@@ -1620,7 +1610,6 @@ void NuMtxSetRotateXYZUnk(numtx_s *m, Unk0072d640Ang *a);
 
 void NuMtxPreScale(numtx_s *m, nuvec_s *s);
 
-// FUNCTION: LEGOINDY 0x00703650
 void FUN_00703650(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix) {
     Unk0072d640Ang angles;
     u32 flags = anim->node_flags[node];
@@ -1712,7 +1701,6 @@ struct Unk00703740Handle {
 };
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x00703740
 i32 NuSpecialSetAlphaBlend(Unk00703740Handle *special) {
     i32 found = 0;
     if (special->scene == NULL) {
@@ -1737,7 +1725,6 @@ i32 NuSpecialSetAlphaBlend(Unk00703740Handle *special) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x007037d0
 void NuSpecialBurstDrawAt(nuhspecial_s *special, u32 count, NUMTX *matrices, i32 clip) {
     NUSPECIAL_LEGACY *runtime;
     nuhspecial_s *handle = special;
@@ -1793,7 +1780,6 @@ struct SetMtxSpecial {
     SetMtxDisplay *display_special;
 };
 
-// FUNCTION: LEGOINDY 0x00703830
 void NuSpecialSetDrawMtx(SetMtxSpecial *special, SetMtxM *matrix) {
     SetMtxLegacy *legacy;
     SetMtxDisplay *display;
@@ -1849,7 +1835,6 @@ struct SetPosSpecial {
     SetPosDisplay *display_special;
 };
 
-// FUNCTION: LEGOINDY 0x00703890
 void NuSpecialSetDrawPos(SetPosSpecial *special, nuvec_s *position_) {
     f32 *position = (f32 *)position_;
     SetPosList *display_list;
@@ -1874,7 +1859,6 @@ void NuSpecialSetDrawPos(SetPosSpecial *special, nuvec_s *position_) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x00703920
 void NuSpecialUpdate(nuhspecial_s *special) {
     if (special == NULL || special->display_special == NULL || special->scene == NULL) {
         return;
@@ -1911,9 +1895,7 @@ struct QFntView {
 u16 UnicodeToIndexFast(vucharidx_s *map, i32 count, u16 unicode);
 
 void NuQFntSetScale2d(VUFNT *font, f32 x_scale, f32 y_scale);
-// GLOBAL: LEGOINDY 0x029f3b94
 extern u32 g_unk029f3b94;
-// GLOBAL: LEGOINDY 0x029f3b8c
 extern QFntView *g_unk029f3b8c;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -1938,7 +1920,6 @@ void NuMtlDestroy(void *material);
 
 void NuTexDestroy(int);
 
-// FUNCTION: LEGOINDY 0x00703960
 void NuQFntDestroy(VUFNT *fontp) {
     QFntDestroyView *font = (QFntDestroyView *)fontp;
     if (font != NULL) {
@@ -1955,7 +1936,6 @@ struct QFntLoadResult {
     f32 scale;
 };
 
-// GLOBAL: LEGOINDY 0x00973910
 extern char g_unk00973910[];
 
 QFntLoadResult *FUN_00703b10(const char **path, i32 a, i32 b);
@@ -2072,7 +2052,6 @@ struct MtlShaderDescBlob;
 
 void NuMtlSetShaderDesc(MtlColourView *mtl, MtlShaderDescBlob *src);
 
-// FUNCTION: LEGOINDY 0x00703990
 QFntLoadResult *NuQFntReadPS(void *font, i32 texture_id, i32 flags, i32 plane, void *buffer_in, i32 end) {
     QDesc description;
     QFntW *reader = (QFntW *)font;
@@ -2110,7 +2089,6 @@ QFntLoadResult *NuQFntReadPS(void *font, i32 texture_id, i32 flags, i32 plane, v
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00703b10
 __declspec(noinline) QFntLoadResult *FUN_00703b10(const char **path, i32 a, i32 b) {
     if (*path == NULL) {
         return NULL;
@@ -2139,7 +2117,6 @@ void Unk_HookUser_006d46d0_702760(void *p) {
     Unk_006d46d0(p);
 }
 
-// FUNCTION: LEGOINDY 0x00703b60
 QFntLoadResult *FUN_00703b60(char *name, u32 *cursor, u32 limit) {
     char path[0x404];
     if (!NuStrFixExtPlatform(path, name, "fnt", 0x400, "pc")) {
@@ -2167,7 +2144,6 @@ QFntLoadResult *FUN_00703b60(char *name, u32 *cursor, u32 limit) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00703c90
 void FUN_00703c90(i32 a, i32 b) {
     const char *path = g_unk00973910;
     QFntLoadResult *font = FUN_00703b10(&path, a, b);
@@ -2177,7 +2153,6 @@ void FUN_00703c90(i32 a, i32 b) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00703cc0
 void NuQFntSetPointSize(VUFNT *fontp, f32 width, f32 height) {
     u16 glyph_index;
     f32 x_scale;
@@ -2206,7 +2181,6 @@ void NuQFntSetPointSize(VUFNT *fontp, f32 width, f32 height) {
     NuQFntSetScale2d((VUFNT *)font, x_scale, y_scale);
 }
 
-// FUNCTION: LEGOINDY 0x00703da0
 void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z) {
     void *stream;
     if (font == NULL) {
@@ -2310,7 +2284,6 @@ struct QfVufnt {
     QfRender *platform_data;
 };
 
-// GLOBAL: LEGOINDY 0x029f2308
 extern QfDim **g_unk029f2308;
 
 void Unk_006c69c0(QfMtl *mtl, i32 plane);
@@ -2319,7 +2292,6 @@ void _NuMtlUpdatePS(QfMtl *mtl);
 
 extern "C" void *FUN_00712940(void *p, int v, u32 n);
 
-// FUNCTION: LEGOINDY 0x00703df0
 QfVufnt *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer, VARIPTR *end) {
     i32 sort_priority = options >> 16;
     options &= 0xffff;

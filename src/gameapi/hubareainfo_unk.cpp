@@ -60,17 +60,14 @@ typedef struct HUBEPISODEINFO_s {
     nugspline_s *spline_ptr; // 0x38
 } HUBEPISODEINFO;
 
-// GLOBAL: LEGOINDY 0x00ace870
 HUBEPISODEINFO *g_unk00ace870;
 
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern GameObject_s *Player[8];
 
 // nearest episode special to the given players (mask)
-// FUNCTION: LEGOINDY 0x005fa7c0
 HUBEPISODEINFO *HubEpisodeInfo_FindNearestMapToPlayers(u32 players) {
     HUBEPISODEINFO *best = NULL;
     HUBEPISODEINFO *info = g_unk00ace870;
@@ -115,10 +112,8 @@ struct HIDOORLEVEL_s {
     i8 area_index; // 0xab
 };
 
-// GLOBAL: LEGOINDY 0x00ace858
 extern HUBEPISODEINFO *g_unk00ace858;
 
-// FUNCTION: LEGOINDY 0x005faa70
 i32 Hub_GetSelectAreaCamPos(nuvec_s *start, nuvec_s *next) {
     if (g_unk00ace858 != NULL && g_unk00ace858->spline_ptr != NULL) {
         if (start != NULL) {
@@ -131,7 +126,6 @@ i32 Hub_GetSelectAreaCamPos(nuvec_s *start, nuvec_s *next) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x005faae0
 void Unk_005faae0(void) {
 }
 
@@ -229,7 +223,6 @@ typedef struct cutinfo_s {                  // size 0x190
     i32 music_handle;                       // 0x18c
 } CUTINFO;
 
-// GLOBAL: LEGOINDY 0x00ace8e0
 static CUTINFO *CS_CutInfo = 0;
 
 typedef i32 NUFILE;
@@ -274,7 +267,6 @@ typedef struct nufpar_s {    // size 0x584
     char *separator_tokens; // 0x580
 } NUFPAR;
 
-// FUNCTION: LEGOINDY 0x005faff0
 void CS_no_fog(NUFPAR *) {
     CS_CutInfo->flags |= CUTINFO_NO_FOG;
 }

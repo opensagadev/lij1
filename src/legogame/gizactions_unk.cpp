@@ -15,7 +15,6 @@ struct GIZFLOW_s {
     GIZMOSYS_s *gizmo_sys; // 0x00
 };
 
-// GLOBAL: LEGOINDY 0x00aaaf9c
 extern nuvec_s v000;
 extern WORLDINFO_s *WORLD;
 
@@ -37,7 +36,6 @@ i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 a);
 
 i32 GameAnimSet_SetRepeating(GAMEANIMSET_s *set, i32 repeating);
-// GLOBAL: LEGOINDY 0x00910b24
 extern i32 force_gizmotype_id;
 
 struct GIZFORCEV {
@@ -169,9 +167,7 @@ typedef struct nufpcomjmp_s {
     void (*fn)(NUFPAR *parser);
 } NUFPCOMJMP;
 
-// GLOBAL: LEGOINDY 0x00910b28
 extern i32 GizForceSFX_load_version;
-// GLOBAL: LEGOINDY 0x009bff48
 extern GIZFORCE_s *GizForceSFX_force;
 
 i32 NuFParGetWord(NUFPAR *parser);
@@ -185,21 +181,18 @@ struct Unklb1x_486_120View {
     void *buf;
 };
 
-// FUNCTION: LEGOINDY 0x004841a0
 void GizForceSFX_processsfx(NUFPAR *parser) {
     if (GizForceSFX_force != 0 && NuFParGetWord(parser) && GizForceSFX_force->sfx_process == -1) {
         GizForceSFX_force->sfx_process = GetSfxId(parser->word_buf);
     }
 }
 
-// FUNCTION: LEGOINDY 0x00484200
 void GizForceSFX_completesfx(NUFPAR *parser) {
     if (GizForceSFX_force != 0 && NuFParGetWord(parser) && GizForceSFX_force->sfx_complete == -1) {
         GizForceSFX_force->sfx_complete = GetSfxId(parser->word_buf);
     }
 }
 
-// FUNCTION: LEGOINDY 0x00484260
 void GizForceSFX_returnsfx(NUFPAR *parser) {
     if (GizForceSFX_force != 0 && NuFParGetWord(parser) && GizForceSFX_force->sfx_return == -1) {
         GizForceSFX_force->sfx_return = GetSfxId(parser->word_buf);
@@ -270,7 +263,6 @@ struct SOCKSYS_s {
 
 // No Mac symbol; strncpy order (dst, src, size) is the one whose caller
 // matches (src before dst loads the argument registers the other way round).
-// FUNCTION: LEGOINDY 0x00484410
 static char *GizForceUnk00484410(char *dst, char *src, i32 size) {
     i32 i = 0;
     char *ret = dst;
@@ -291,7 +283,6 @@ static char *GizForceUnk00484410(char *dst, char *src, i32 size) {
     return ret;
 }
 
-// FUNCTION: LEGOINDY 0x00484460
 static void GizForceUnk00484460(GIZFORCE_s *force) {
     char name[0x40];
     if (force == NULL) {
@@ -315,7 +306,6 @@ static void GizForceUnk00484460(GIZFORCE_s *force) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00484540
 static void edgizforce_ReadAnimSetData(GAMEANIMOBJ_s *object, u8 version) {
     if (object == NULL) {
         return;
@@ -330,7 +320,6 @@ static void edgizforce_ReadAnimSetData(GAMEANIMOBJ_s *object, u8 version) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00484580
 i32 GizForces_Load(void *world_ptr, void *sys_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZFORCESYS_s *sys = (GIZFORCESYS_s *)sys_ptr;
@@ -440,7 +429,6 @@ i32 GizForces_Load(void *world_ptr, void *sys_ptr) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00484960
 void GizForces_PostLoad(void *world, void *sys_ptr) {
     GIZFORCESYS_s *sys = (GIZFORCESYS_s *)sys_ptr;
     if (sys == NULL) {
@@ -457,7 +445,6 @@ void GizForces_PostLoad(void *world, void *sys_ptr) {
 
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 
-// FUNCTION: LEGOINDY 0x004849d0
 void GizForces_AddLevelSfx(void *, void *data, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
     GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
     if (force_sys == NULL) {
@@ -494,7 +481,6 @@ void *GizForces_ReserveBufferSpace(void *world_ptr) {
     return sys;
 }
 
-// FUNCTION: LEGOINDY 0x00484bd0
 void GizForce_SetVisibility(GIZFORCE_s *force, i32 visible) {
     if (force != NULL) {
         GameAnimSet_SetVisibility(force->anim_set, visible);
@@ -502,14 +488,12 @@ void GizForce_SetVisibility(GIZFORCE_s *force, i32 visible) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00484c20
 void GizmoForce_SetVisibility(GIZMO_s *gizmo, i32 visible) {
     if (gizmo != NULL) {
         GizForce_SetVisibility((GIZFORCE_s *)gizmo->object, visible);
     }
 }
 
-// FUNCTION: LEGOINDY 0x00484c70
 nuvec_s *GizmoForce_GetPos(GIZMO_s *gizmo) {
     if (gizmo != NULL && gizmo->object != NULL) {
         return &((GIZFORCE_s *)gizmo->object)->position;
@@ -587,7 +571,6 @@ extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
 
 void GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *centre, f32 *radius, i32 a, i32 frames, i32 b, i32 c);
 
-// FUNCTION: LEGOINDY 0x00484c90
 static void FUN_00484c90(GIZFORCE_s *force, i32 frames) {
     force->position = force->v10;
     force->f68 = 1.0f;
@@ -614,7 +597,6 @@ void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-// FUNCTION: LEGOINDY 0x00484cd0
 static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
     force->flags = (force->flags & 0xffe2049f) | 3;
     force->animation_speed = 1.0f;
@@ -657,7 +639,6 @@ static f32 ForceUpdateSpeed(GIZFORCE_s *force, GameObject_s *object) {
     return SeekValF(force->animation_speed, target, g_unklb1x0093e24c);
 }
 
-// FUNCTION: LEGOINDY 0x00484eb0
 static void GizForce_PlayForwardsFn(GIZFORCE_s *force) {
     f32 speed;
     if (force != NULL) {
@@ -672,7 +653,6 @@ static void GizForce_PlayForwardsFn(GIZFORCE_s *force) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00484f30
 static void GizForce_PlayBackwardsFn(GIZFORCE_s *force) {
     f32 speed;
     if (force != NULL) {
@@ -687,7 +667,6 @@ static void GizForce_PlayBackwardsFn(GIZFORCE_s *force) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00484fc0
 void GizForce_PlayForwards(GIZFORCE_s *force) {
     if (force != 0) {
         if (force->flags & 0x40) {
@@ -699,7 +678,6 @@ void GizForce_PlayForwards(GIZFORCE_s *force) {
 }
 
 // Saga's GizForce_PlayBackwards; named FUN_ for the same reason as 0x487050.
-// FUNCTION: LEGOINDY 0x00484ff0
 void GizForce_PlayBackwards(GIZFORCE_s *force) {
     if (force != 0) {
         if (force->flags & 0x40) {
@@ -710,7 +688,6 @@ void GizForce_PlayBackwards(GIZFORCE_s *force) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00485020
 static f32 GizForce_GetHeight(Unk00485020Obj *o) {
     if (o != 0 && o->inner != 0) {
         f32 lo = 1e9f;
@@ -739,7 +716,6 @@ struct GfForce {
     u32 flags; // 0xa0
 };
 
-// FUNCTION: LEGOINDY 0x004850f0
 static void GizForce_AddToStack(GfForce *force) {
     if ((force->flags & 0x20) == 0 && force->group != 0 && force->group->count < 8) {
         if (force->group->count != 0) {
@@ -756,7 +732,6 @@ static void GizForce_AddToStack(GfForce *force) {
 // aliases the forces array (slot 8 is combined_height).
 void GameAnimSet_SetOffset(GAMEANIMSET_s *set, nuvec_s *offset);
 
-// FUNCTION: LEGOINDY 0x00485150
 static void ForceGroupPop(GfForce *force) {
     if ((force->flags & 0x20) != 0 && force->group != NULL && force->group->count != 0 &&
         force->group->forces[force->group->count - 1] == force) {
@@ -835,7 +810,6 @@ void GizForces_Draw(void *world_ptr, void *system_ptr, f32 dt) {
 }
 
 // from saga legoapi/gizmos/traps/gizforce.cpp
-// FUNCTION: LEGOINDY 0x00485490
 u16 GizForces_AngleToForce(nuvec_s *position, GIZFORCE_s *force) {
     return NuAtan2D(force->position.x - position->x, force->position.z - position->z);
 }
@@ -847,7 +821,6 @@ struct Unk4855a0View {
     void *f1618;
 };
 
-// FUNCTION: LEGOINDY 0x004854e0
 i32 GizForce_AnimComplete(char *o) {
     if (o && *(char **)(o + 0x28)) {
         char *p = *(char **)(o + 0x28);
@@ -878,7 +851,6 @@ struct Giz00485520 {
     u32 fa0;
 };
 
-// FUNCTION: LEGOINDY 0x00485520
 i32 GizForce_Complete(Giz00485520 *g) {
     if (g->f74 & 2) {
         return 0;
@@ -910,7 +882,6 @@ void PlaySfx(char *name, nuvec_s *position);
 
 void GameAnimSet_SetVisibility(GAMEANIMSET_s *set, i32 visibility);
 
-// FUNCTION: LEGOINDY 0x00485780
 i32 GizForces_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -919,7 +890,6 @@ i32 GizForces_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x004857a0
 void GizForces_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *sys_ptr) {
     GIZFORCESYS_s *sys = (GIZFORCESYS_s *)sys_ptr;
     if (sys == NULL) {
@@ -932,12 +902,10 @@ void GizForces_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *
     }
 }
 
-// FUNCTION: LEGOINDY 0x00485820
 char *GizmoForce_GetGizmoName(GIZMO_s *gizmo) {
     return gizmo != NULL ? ((GIZFORCE_s *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00485840
 i32 GizmoForce_GetOutput(GIZMO_s *gizmo, i32 output, i32 force_read) {
     GIZFORCE_s *force = (GIZFORCE_s *)gizmo->object;
     if (((!(force->flags & 2) && force->s88 == -1) || !(force->flags & 1)) && force_read == 0) {
@@ -985,7 +953,6 @@ i32 GizmoForce_GetOutput(GIZMO_s *gizmo, i32 output, i32 force_read) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00485960
 char *GizmoForce_GetOutputName(GIZMO_s *gizmo, i32 output) {
     switch (output) {
         case 0:
@@ -1008,17 +975,14 @@ char *GizmoForce_GetOutputName(GIZMO_s *gizmo, i32 output) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x004859e0
 i32 GizmoForce_GetNumOutputs(GIZMO_s *gizmo) {
     return 8;
 }
 
-// FUNCTION: LEGOINDY 0x004859f0
 void *GizForces_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(GIZFORCEPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x00485a10
 void GizForces_ClearProgress(void *world, void *progress_ptr) {
     GIZFORCEPROGRESS *progress = (GIZFORCEPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -1033,7 +997,6 @@ void GizForces_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00485aa0
 void GizForces_StoreProgress(void *world, void *sys_ptr, void *progress_ptr) {
     GIZFORCEPROGRESS *progress = (GIZFORCEPROGRESS *)progress_ptr;
     GIZFORCESYS_s *sys = (GIZFORCESYS_s *)sys_ptr;
@@ -1089,7 +1052,6 @@ void GizForces_StoreProgress(void *world, void *sys_ptr, void *progress_ptr) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00910b24
 i32 force_gizmotype_id = -1;
 
 struct Unklb1x_487_ca0Pad {
@@ -1417,7 +1379,6 @@ f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET_s *set);
 i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *centre, f32 *radius, f32 *radius_xz, i32 frame_selection,
                                    i32 include_animated, i32 include_static);
 
-// FUNCTION: LEGOINDY 0x00486790
 static void GizmoForce_Activate(GIZMO_s *gizmo, i32 active) {
     if (gizmo == NULL) {
         return;
@@ -1442,7 +1403,6 @@ static void GizmoForce_Activate(GIZMO_s *gizmo, i32 active) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00486880
 static i32 GizmoForce_ActivateRev(GIZMO_s *gizmo, i32 reverse, i32 mode) {
     if (gizmo == NULL) {
         return 0;
@@ -1464,7 +1424,6 @@ static i32 GizmoForce_ActivateRev(GIZMO_s *gizmo, i32 reverse, i32 mode) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00486920
 void GizForces_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZFORCESYS_s *sys = (GIZFORCESYS_s *)sys_ptr;
@@ -1908,7 +1867,6 @@ struct Unklb1x_489_c60Pool {
     GAMEANIMOBJ_s *objects; // 0x08
 };
 
-// FUNCTION: LEGOINDY 0x00488610
 ADDGIZMOTYPE *GizForce_RegisterGizmo(i32 type_id) {
     static char *name = "GizForce";
     static ADDGIZMOTYPE addtype;

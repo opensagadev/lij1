@@ -53,7 +53,6 @@ extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
-// FUNCTION: LEGOINDY 0x0048d5d0
 static void GizPanel_CreateTerrain(GIZPANEL *panel) {
     if (panel == NULL) {
         return;
@@ -151,7 +150,6 @@ i32 GizPanels_Load(void *world_pointer, void *unused) {
 }
 
 // from lb1 legogame/unk_0048d5d0.cpp
-// FUNCTION: LEGOINDY 0x0048d700
 static __declspec(noinline) void Unk_0048d700(Unk0048d700Obj *obj, nuvec_s *out) {
     *out = obj->pos;
 }
@@ -160,7 +158,6 @@ void Unk_InlineUser_0048d700(nuvec_s *out, Unk0048d700Obj *obj) {
     Unk_0048d700(obj, out);
 }
 
-// FUNCTION: LEGOINDY 0x0048da10
 void GizPanel_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return;
@@ -215,7 +212,6 @@ struct HATMACHINE {         // size 0xa0
 };
 
 // from saga-pc legogame/hatmachine.cpp
-// FUNCTION: LEGOINDY 0x0048da90
 extern "C" void Hat_GetAbsTargetPos(HATMACHINE *machine, NUVEC *position) {
     if (machine != NULL && position != NULL) {
         NUVEC offset = machine->target_offset;
@@ -320,7 +316,6 @@ struct GizPanelDrawInfo {
     u8 pad34[0x3c - 0x34];
 };
 
-// FUNCTION: LEGOINDY 0x0048eee0
 i32 GizPanels_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -342,7 +337,6 @@ void GizPanels_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, vo
     }
 }
 
-// FUNCTION: LEGOINDY 0x0048ef90
 char *GizPanel_GetGizmoName(GIZMO *gizmo) {
     GIZPANEL *panel;
     if (gizmo != NULL && (panel = (GIZPANEL *)gizmo->object) != NULL) {
@@ -401,12 +395,10 @@ typedef struct panel_movement_s { // size 0x90
 } PANEL_MOVEMENT;
 
 // from saga-pc legogame/gizpanel.cpp
-// FUNCTION: LEGOINDY 0x0048efb0
 extern "C" i32 GizPanel_BeingUsed(PANEL_MOVEMENT *panel) {
     return panel->flags & PANEL_IN_USE;
 }
 
-// FUNCTION: LEGOINDY 0x0048efc0
 i32 GizPanel_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     GIZPANEL *panel = (GIZPANEL *)gizmo->object;
     if (panel->b62_3 && panel->b62_2) {
@@ -415,24 +407,20 @@ i32 GizPanel_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0048eff0
 char *GizPanel_GetOutputName(GIZMO *gizmo, i32 output_index) {
     return output_index == 0 ? "Finished" : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x0048f010
 i32 GizPanel_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
-// FUNCTION: LEGOINDY 0x0048f020
 void *GizPanels_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, 0xc);
 }
 
-// FUNCTION: LEGOINDY 0x0048f040
 void GizPanels_ClearProgress(void *world, void *progress_ptr) {
     i32 *progress = (i32 *)progress_ptr;
     if (progress != NULL) {
@@ -447,7 +435,6 @@ void GizPanel_Update(void *world, void *unused, f32 dt);
 void GizPanels_Draw(void *world, void *unused, f32 dt);
 
 void *GizPanels_ReserveBufferSpace(void *world);
-// GLOBAL: LEGOINDY 0x00911110
 i32 panel_gizmotype_id = -1;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -502,11 +489,9 @@ void GizPanels_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids, i32 *sfx
 void GizPanel_Reset(GIZPANEL_s *panel);
 
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
-// GLOBAL: LEGOINDY 0x009e2f48
 extern NUVEC nusound_special_positions[5];
 
 // from saga-pc legogame/gizpanel.cpp
-// FUNCTION: LEGOINDY 0x0048f1a0
 extern "C" void GizPanel_PlaySfx(char *name, NUVEC *position, i32 player_bits) {
     i16 sfx_id;
     if (name == NULL || position == NULL) {
@@ -601,16 +586,13 @@ struct GizPanelMoveObject {
     i16 character_id; // 0x15b0
 };
 
-// GLOBAL: LEGOINDY 0x0091110c
 extern const f32 g_unk0091110c;
-// GLOBAL: LEGOINDY 0x009f24b4
 extern "C" nuvec_s ShadNorm;
 
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
 
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
-// FUNCTION: LEGOINDY 0x0048f950
 void GizPanel_Reset(GIZPANEL_s *o_) {
     char *o = (char *)o_;
     nuvec_s *v64 = (nuvec_s *)(o + 0x64);
@@ -669,7 +651,6 @@ void GizPanels_Reset(void *world_ptr, void *unused, void *data) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0048fc50
 void GizPanel_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL && gizmo->object != NULL) {
         GIZPANEL *panel = (GIZPANEL *)gizmo->object;
@@ -680,7 +661,6 @@ void GizPanel_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0048fc90
 ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id) {
     static ADDGIZMOTYPE addtype;
 
@@ -739,7 +719,6 @@ typedef struct TORPEDO_MACHINE { // size 0x2c
     }; // 0x2b
 } TORPEDO_MACHINE;
 
-// FUNCTION: LEGOINDY 0x004900e0
 void GizTorp_SetVisibility(void *input, i32 visible) {
     GIZMO *gizmo = (GIZMO *)input;
     TORPEDO_MACHINE *machine;
@@ -749,7 +728,6 @@ void GizTorp_SetVisibility(void *input, i32 visible) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00490110
 void GizTorp_Activate(void *input, i32 active) {
     GIZMO *gizmo = (GIZMO *)input;
     TORPEDO_MACHINE *machine;
@@ -760,7 +738,6 @@ void GizTorp_Activate(void *input, i32 active) {
 }
 
 // from saga-pc legogame/giztorpedo.cpp
-// FUNCTION: LEGOINDY 0x00490140
 static void GizTorpReset(TORPEDO_MACHINE *torp) {
     torp->flags |= 3;
 }

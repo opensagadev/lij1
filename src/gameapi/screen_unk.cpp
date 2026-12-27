@@ -23,9 +23,7 @@ void NuRndrEndScene();
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *, NUMTX *, f32);
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
-// GLOBAL: LEGOINDY 0x00ac1588
 extern nuhspecial_s FadeLoop_ObjHSpecial;
-// GLOBAL: LEGOINDY 0x00ac1624
 extern struct NUGSCN_s *FadeLoop_ObjScene;
 
 struct Unk_lb1x005a3e80_s {
@@ -61,7 +59,6 @@ struct FADEMTL_s {
     u16 sort_priority;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -244,7 +241,6 @@ struct PauseFadeView {
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 #include "lb1/nu2api/nu3d/nucamera.h"
@@ -303,7 +299,6 @@ void FinishLoop(i32 frames) {
     } while (--frames > 0);
 }
 
-// GLOBAL: LEGOINDY 0x00a90c2c
 extern f32 g_unk00a90c2c; // DEFAULTFRAMETIME
 
 void SetQFont2D();
@@ -313,7 +308,6 @@ extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale
 float SeekLinearF(float current, float target, float step);
 
 // from saga-pc legoapi/screen.cpp (FadeLoop)
-// FUNCTION: LEGOINDY 0x005bb740
 void FadeLoop(char *text, i32 direction, f32 duration, void (*draw)(f32)) {
     f32 alpha;
     f32 target;

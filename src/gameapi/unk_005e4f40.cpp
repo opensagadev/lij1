@@ -49,9 +49,7 @@ typedef struct WHIPPERPROGRESS_s {
     u32 whipped[1]; // 0x08
 } WHIPPERPROGRESS;
 
-// GLOBAL: LEGOINDY 0x00935e34
 extern WHIPPERSTATE *Whipper_State;
-// GLOBAL: LEGOINDY 0x00935e38
 extern char *Whipper_OutputNames[];
 extern i32 g_unklb1x00960534; // the whip special move
 extern GameObject_s *g_unk00aae1f0[8];
@@ -130,14 +128,12 @@ void *Whippers_ReserveBufferSpace(void *world_ptr) {
 
 void Whippers_Reset(void *world, void *unused, void *progress);
 
-// FUNCTION: LEGOINDY 0x005e5350
 void Whipper_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         ((WHIPPER *)gizmo->object)->active = active != 0;
     }
 }
 
-// FUNCTION: LEGOINDY 0x005e5370
 i32 Whipper_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
     if (gizmo != NULL && gizmo->object != NULL) {
         WHIPPER *whipper = (WHIPPER *)gizmo->object;
@@ -152,7 +148,6 @@ i32 Whipper_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x005e53b0
 static void Whipper_SetVisible(WHIPPER *whipper, i32 visible) {
     whipper->visible = visible != 0;
     if (whipper->visible) {
@@ -165,7 +160,6 @@ static void Whipper_SetVisible(WHIPPER *whipper, i32 visible) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005e5420
 void Whipper_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         WHIPPER *whipper = (WHIPPER *)gizmo->object;
@@ -217,7 +211,6 @@ struct WhipperAttached {
     u8 bc4;
 };
 
-// FUNCTION: LEGOINDY 0x005e5890
 i32 Whippers_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -236,32 +229,26 @@ void Whippers_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, voi
     }
 }
 
-// FUNCTION: LEGOINDY 0x005e5920
 char *Whipper_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((WHIPPER *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005e5930
 i32 Whipper_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return ((WHIPPER *)gizmo->object)->whipped;
 }
 
-// FUNCTION: LEGOINDY 0x005e5950
 char *Whipper_GetOutputName(GIZMO *gizmo, i32 output) {
     return Whipper_OutputNames[output];
 }
 
-// FUNCTION: LEGOINDY 0x005e5960
 i32 Whipper_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x005e5970
 void *Whippers_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(WHIPPERPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x005e5990
 void Whippers_ClearProgress(void *world, void *progress_ptr) {
     WHIPPERPROGRESS *progress = (WHIPPERPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -300,10 +287,8 @@ void Whippers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00acc3b8
 i32 whipper_gizmotype_id;
 
-// FUNCTION: LEGOINDY 0x005e5a70
 ADDGIZMOTYPE *Whippers_RegisterGizmo(i32 type_id) {
     static char *name = "Whipper";
     static ADDGIZMOTYPE addtype;
@@ -373,7 +358,6 @@ struct SmashTarget {
 };
 
 extern i32 (*g_unk00acc3c4)(i32, i32);
-// GLOBAL: LEGOINDY 0x0093698c
 extern i32 g_unk0093698c;
 
 void Hint_SetComplete(i32 id);
@@ -476,7 +460,6 @@ extern i16 *g_unk00935e50;
 extern i16 *g_unk00935e54;
 
 // from lb1 gameapi/unk_005e4f40.cpp
-// FUNCTION: LEGOINDY 0x005e5c60
 static i32 FUN_005e5c60(PickView005e5c60 *v, i32 dflt) {
     i32 cand[3];
     i32 n = 0;
@@ -503,7 +486,6 @@ i32 Unk_InlineUser_005e5c60(PickView005e5c60 *v, i32 a, i32 b) {
     return FUN_005e5c60(v, a) + FUN_005e5c60(v, b);
 }
 
-// FUNCTION: LEGOINDY 0x005e6470
 void __fastcall FUN_005e6470(i32 a, i32 b) {
     if (g_unk00acc3c4 == NULL || g_unk00acc3c4(b, a) != 0) {
         Hint_SetComplete(g_unk0093698c);
@@ -593,12 +575,9 @@ struct WhipPlayerObj {
     u32 f1418; // 0x1418
 };
 
-// GLOBAL: LEGOINDY 0x00acc3bc
 extern i32 g_unk00acc3bc;
-// GLOBAL: LEGOINDY 0x00acc3c0
 extern i32 g_unk00acc3c0;
 
-// FUNCTION: LEGOINDY 0x005e6890
 i32 FUN_005e6890(void) {
     return g_unk00acc3bc != 0 && (g_unk00acc3c4 == NULL || g_unk00acc3c4(g_unk00acc3bc, g_unk00acc3c0) != 0);
 }

@@ -2,24 +2,16 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-// FUNCTION: LEGOINDY 0x00653650
 static f32 NuSinApprox(i32 angle);
 
 static f32 NuCosApprox(i32 angle);
-// GLOBAL: LEGOINDY 0x00ad5668
 extern i32 g_nuWindArg;
-// GLOBAL: LEGOINDY 0x00ad566c
 extern i32 g_nuWindCount;
-// GLOBAL: LEGOINDY 0x00ad5670
 extern u8 *g_nuWindBuf;
-// GLOBAL: LEGOINDY 0x00ad565c
 extern i32 g_nuWindState0;
-// GLOBAL: LEGOINDY 0x00ad5660
 extern i32 g_nuWindState1;
-// GLOBAL: LEGOINDY 0x00ad5664
 extern i32 g_nuWindState2;
 
-// FUNCTION: LEGOINDY 0x00653720
 void NuWindInit(void) {
     i32 n = g_nuWindCount;
     i32 i;
@@ -37,7 +29,6 @@ struct NUWINDGROUP_s {
 };
 
 // from saga-pc nu2api/nuwind.c
-// FUNCTION: LEGOINDY 0x00653760
 u8 *NuWindAllocateGrp(void) {
     i32 index;
     for (index = 0; index < g_nuWindCount; ++index) {
@@ -85,13 +76,9 @@ struct NuWSpecial {
     void *display_special; // 0x08
 };
 
-// GLOBAL: LEGOINDY 0x00ad5674
 extern NuWGrp *g_nuWindCur;
-// GLOBAL: LEGOINDY 0x029f39b0
 extern f32 g_nuWindCamX;
-// GLOBAL: LEGOINDY 0x029f39b4
 extern f32 g_nuWindCamY;
-// GLOBAL: LEGOINDY 0x029f39b8
 extern f32 g_nuWindCamZ;
 struct nuhspecial_s;
 struct numtx_s;
@@ -132,14 +119,12 @@ struct NuWNewGrp {
 };
 
 // from saga-pc nu2api/nuwind.c
-// FUNCTION: LEGOINDY 0x006537a0
 void NuWindFreeGrp(NUWINDGROUP_s *group) {
     if (group != 0) {
         group->in_use = 0;
     }
 }
 
-// FUNCTION: LEGOINDY 0x006537b0
 NuWNewGrp *NuWindCreateMtx(NuWSrc *source, NuWMtx *matrices, i16 count, f32 value20, f32 value24, i32 flags, f32 near_distance,
                            f32 far_distance) {
     NuWNewGrp *group = (NuWNewGrp *)NuWindAllocateGrp();
@@ -209,7 +194,6 @@ struct NuWVec {
 };
 
 // from saga-pc nu2api/nuwind.c
-// FUNCTION: LEGOINDY 0x00653c90
 void NuWindUpdateArray(NuWVec **positions) {
     i32 instance;
     i32 index;
@@ -389,14 +373,12 @@ struct Unk67d130Args {
     int v[8];
 };
 
-// FUNCTION: LEGOINDY 0x00654710
 void NuWindUpdate(int a) {
     Unk67d130Args s = {0};
     s.v[0] = a;
     NuWindUpdateArray((NuWVec **)s.v);
 }
 
-// FUNCTION: LEGOINDY 0x00654750
 void NuWindDraw(void) {
     i32 instance;
     i32 index;
@@ -443,7 +425,6 @@ void NuWindDraw(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00654880
 void NuWindSetup(u8 **mem, i32 unused, i32 arg, i32 count) {
     g_nuWindCount = count;
     g_nuWindArg = arg;

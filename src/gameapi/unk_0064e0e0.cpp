@@ -172,35 +172,26 @@ class SfxThingManager : public ThingManager {
     virtual ~SfxThingManager();
 };
 
-// GLOBAL: LEGOINDY 0x00ad4a74
 extern SfxThingManager *g_sfxThingManager;
 
-// FUNCTION: LEGOINDY 0x0064e0e0
 SfxThingManager::SfxThingManager() {
     g_sfxThingManager = this;
 }
 
-// FUNCTION: LEGOINDY 0x0064e100
 SfxThingManager::~SfxThingManager() {
     g_sfxThingManager = 0;
 }
 
-// FUNCTION: LEGOINDY 0x0064e120
 void Unk_0064e120(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0064e130
 void Unk_0064e130(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0064e140
 void SfxThingManager_Create(void) {
     g_sfxThingManager = new SfxThingManager();
 }
 
-// SYNTHETIC: LEGOINDY 0x0064e1c0 SfxThingManager::`scalar deleting dtor'
-
-// FUNCTION: LEGOINDY 0x0064e2a0
 void Unk_0064e2a0(void) {
 }
 
@@ -215,7 +206,6 @@ struct Unklb1x_675_ab0Obj {
     Unk675ab0B *p54;
 };
 
-// FUNCTION: LEGOINDY 0x0064e8d0
 void LoadSpecialSfxFile(WORLDINFO *world) {
     char path[256];
     sprintf(path, "%s.sfx", world->config_file);

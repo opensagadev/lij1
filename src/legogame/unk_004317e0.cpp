@@ -323,12 +323,10 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x004317e0
     void PartCollide_2D(PART *part) {
         PartCollidePC(part, 0);
     }
 
-    // FUNCTION: LEGOINDY 0x00431800
     void PartCollide_3D(PART *part) {
         PartCollidePC(part, 1);
     }

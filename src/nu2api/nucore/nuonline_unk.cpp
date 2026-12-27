@@ -12,7 +12,6 @@ int NuOnlineAchievementAchievedPS(int achievement, void *callback);
 
 int NuOnlineAchievementAchievedExPS(int player, int achievement, void *callback);
 
-// FUNCTION: LEGOINDY 0x006ad5f0
 static i32 isnum(char c) {
     switch (c) {
         case '0':
@@ -46,7 +45,6 @@ i32 Unk_InlineUser_006ad5f0(const char *s) {
 // from lb1 nu2api/nucore/nupad_gen.cpp
 
 // from lb1 nu2api/nucore/nupad_gen.cpp
-// FUNCTION: LEGOINDY 0x006ad610
 static int ishexnum(char c) {
     switch (c) {
         case '0':
@@ -81,7 +79,6 @@ int Unk_InlineUser_006ad610(char c) {
     return ishexnum(c);
 }
 
-// FUNCTION: LEGOINDY 0x006ad680
 static int hexcodetoint(char c) {
     switch (c) {
         case '0':

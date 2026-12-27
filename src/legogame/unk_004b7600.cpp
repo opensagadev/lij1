@@ -41,7 +41,6 @@ class HiresTextureManager {
     HiresTexture *textures[0x10]; // 0x00
 };
 
-// FUNCTION: LEGOINDY 0x004b7600
 i32 DynamicMaterialManager::IsDynamicMaterial(numtl_s *mtl) {
     if (mtl != 0) {
         for (i32 i = 0; i < 2; i++) {
@@ -53,7 +52,6 @@ i32 DynamicMaterialManager::IsDynamicMaterial(numtl_s *mtl) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x004b7b30
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;

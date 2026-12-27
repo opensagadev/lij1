@@ -33,11 +33,8 @@ struct WorldOffsetView {
     i32 enabled;
 };
 
-// GLOBAL: LEGOINDY 0x009334d4
 extern u32 LAYER_HOVERIGNORE;
-// GLOBAL: LEGOINDY 0x00acc30c
 extern u32 g_unkacc30c;
-// GLOBAL: LEGOINDY 0x00acc310
 extern u32 g_unkacc310;
 
 struct Ent005dec80 {
@@ -45,10 +42,8 @@ struct Ent005dec80 {
     char pad[0x1b];
 };
 
-// GLOBAL: LEGOINDY 0x0093564c
 extern Ent005dec80 g_unk0093564c[];
 
-// FUNCTION: LEGOINDY 0x005dec80
 void FUN_005dec80() {
     u32 i;
     LAYER_HOVERIGNORE = 0x10;
@@ -123,11 +118,8 @@ struct Unklb1x_5f8_e80View {
     f32 f1524;
 };
 
-// GLOBAL: LEGOINDY 0x009359b8
 extern char g_unk00935638[], g_unk009359b8[];
-// GLOBAL: LEGOINDY 0x00acc31c
 static u8 *g_unk00acc31c = 0;
-// GLOBAL: LEGOINDY 0x00acc320
 static u8 *g_unk00acc320 = 0;
 
 struct Unklb1x_5f9_060View {
@@ -167,7 +159,6 @@ struct Unklb1x_5f9_090View {
 
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOINDY 0x005df180
 void Surface_Deflect(NUVEC *normal, NUVEC *movement, NUVEC *result, i32 mode) {
     f32 correction;
     correction = (-movement->x * normal->x) + (-movement->y * normal->y) + (-movement->z * normal->z);
@@ -181,7 +172,6 @@ void Surface_Deflect(NUVEC *normal, NUVEC *movement, NUVEC *result, i32 mode) {
     result->z = movement->z + normal->z * correction;
 }
 
-// FUNCTION: LEGOINDY 0x005df210
 i32 FindNameInTable(const char *name) {
     for (i32 i = 0; i < 32; i++) {
         if (NuStrICmp(g_unk00935638 + i * 0x1c, name) == 0) {
@@ -191,7 +181,6 @@ i32 FindNameInTable(const char *name) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x005df250
 i32 FindNameInTable2(const char *name) {
     for (i32 i = 0; i < 17; i++) {
         if (NuStrICmp(g_unk009359b8 + i * 0x1c, name) == 0) {
@@ -201,7 +190,6 @@ i32 FindNameInTable2(const char *name) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x005df5c0
 void CopyTables_005df5c0(u8 **cursor) {
     u8 *p = (u8 *)(((u32)*cursor + 3) & ~3);
     *cursor = p;
@@ -251,7 +239,6 @@ extern u32 g_climbTypes_93564c[][7];
 extern i32 (*g_climbCallback_ac943c)(void *obj);
 
 // from lb1 gameapi/unk_005dec80.cpp
-// FUNCTION: LEGOINDY 0x005df990
 static i32 ClimbTypeAllowed(u32 type, void *obj) {
     if (type <= 0x1f && (g_climbTypes_93564c[type][0] & 0x400)) {
         if (type == 5 && g_climbCallback_ac943c != 0 && g_climbCallback_ac943c(obj) != 0) {

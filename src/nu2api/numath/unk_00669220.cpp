@@ -5,7 +5,6 @@
 #include "lb1/nu2api/numath/numath.h"
 #include "lb1/nu2api/numath/nuvec4.h"
 
-// FUNCTION: LEGOINDY 0x00669220
 static f32 NuSinApprox(i32 angle);
 
 // TCS layout, from saga-pc externals.h
@@ -15,7 +14,6 @@ typedef struct nuplane_s NUPLANE;
 struct NUANGVEC;
 struct NuAngVecUnk;
 
-// FUNCTION: LEGOINDY 0x00669300
 i32 Unk_00669300(void) {
     return 0;
 }
@@ -24,12 +22,10 @@ void NuMtxSetRotateXYZUnk(NUMTX *m, NuAngVecUnk *a);
 
 void NuMtxScale(NUMTX *m, NUVEC *s);
 
-// FUNCTION: LEGOINDY 0x00669310
 void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *a) {
     NuMtxSetRotateXYZUnk(m, (NuAngVecUnk *)a);
 }
 
-// FUNCTION: LEGOINDY 0x00669320
 void NuMtxScaleVU0(NUMTX *m, NUVEC *s) {
     NuMtxScale(m, s);
 }

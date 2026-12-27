@@ -17,37 +17,24 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-// GLOBAL: LEGOINDY 0x00ac157c
 static NUMTL *pause_rndr_mtl = 0;
 extern "C" {}
-extern "C" { // GLOBAL: LEGOINDY 0x00ac1690
+extern "C" {
     f32 pause_fade = 0;
 }
-// GLOBAL: LEGOINDY 0x00ac1618
 extern "C" NUMTL *FadeMtl;
-// GLOBAL: LEGOINDY 0x00ac161c
 extern "C" NUMTL *FadeMtl2;
-// GLOBAL: LEGOINDY 0x00ac1620
 extern "C" NUMTL *ScreenFadeMtl;
-// GLOBAL: LEGOINDY 0x00ac1618
 extern "C" NUMTL *FadeMtl;
-// GLOBAL: LEGOINDY 0x00ac165c
 extern "C" u8 ScreenGrabNeeded;
-// GLOBAL: LEGOINDY 0x00ac1690
 extern "C" f32 pause_fade;
-// GLOBAL: LEGOINDY 0x00934330
 extern "C" i32 ScreenStillX;
-// GLOBAL: LEGOINDY 0x00934334
 extern "C" i32 ScreenStillY;
-// GLOBAL: LEGOINDY 0x00934338
 extern "C" i32 ScreenStillWidth;
-// GLOBAL: LEGOINDY 0x0093433c
 extern "C" i32 ScreenStillHeight;
-// GLOBAL: LEGOINDY 0x00934164
 extern "C" f32 ScreenPauseFadeSpeed;
 
 extern "C" {
-    // FUNCTION: LEGOINDY 0x005b9560
     void FadeLoop_SetObj(NUGSCN *scene, char *name) {
         FadeLoop_ObjScene = scene;
         if (scene != NULL && NuSpecialFind(scene, &FadeLoop_ObjHSpecial, name, 1) == 0) {
@@ -55,12 +42,10 @@ extern "C" {
         }
     }
 
-    // FUNCTION: LEGOINDY 0x005b9590
     i32 FadeLoop_UsingObj() {
         return FadeLoop_ObjScene != NULL;
     }
 
-    // FUNCTION: LEGOINDY 0x005b95a0
     void FadeLoop_DrawObj(float alpha) {
         if (FadeLoop_ObjScene != NULL && NuSpecialExistsFn(&FadeLoop_ObjHSpecial)) {
             NUVEC scale = {0.125f, 0.125f, 0.125f};
@@ -72,7 +57,6 @@ extern "C" {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005b9610
 extern "C" void CreateFadeMaterials(void) {
     FadeMtl = NuMtlCreate(1);
     FadeMtl->attribs.z_mode = NUMTL_ZMODE_OFF;
@@ -108,36 +92,22 @@ extern "C" void CreateFadeMaterials(void) {
     NuMtlUpdate(ScreenFadeMtl);
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00ac162c
+extern "C" {
     static f32 RenderBackdropTargetTopR = 0.0f;
-    // GLOBAL: LEGOINDY 0x00ac1630
     static f32 RenderBackdropTargetTopG = 0.0f;
-    // GLOBAL: LEGOINDY 0x00ac1634
     static f32 RenderBackdropTargetTopB = 0.0f;
-    // GLOBAL: LEGOINDY 0x00ac1638
     static f32 RenderBackdropTargetBottomR = 0.0f;
-    // GLOBAL: LEGOINDY 0x00ac163c
     static f32 RenderBackdropTargetBottomG = 0.0f;
-    // GLOBAL: LEGOINDY 0x00933028
     i32 LEGOCAMMODE_DOORCUT = -1;
-    // GLOBAL: LEGOINDY 0x0093302c
     i32 LEGOCAMMODE_OBSTACLE = -1;
-    // GLOBAL: LEGOINDY 0x00ac1640
     f32 RenderBackdropTopR = 0.0f;
-    // GLOBAL: LEGOINDY 0x00ac1644
     f32 RenderBackdropTopG = 0.0f;
-    // GLOBAL: LEGOINDY 0x00ac1648
     f32 RenderBackdropTopB = 0.0f;
-    // GLOBAL: LEGOINDY 0x00ac164c
     f32 RenderBackdropBottomR = 0.0f;
-    // GLOBAL: LEGOINDY 0x00ac1650
     f32 RenderBackdropBottomG = 0.0f;
-    // GLOBAL: LEGOINDY 0x00934158
     static f32 RenderBackdropTargetBottomB = 24.0f;
-    // GLOBAL: LEGOINDY 0x0093415c
     f32 RenderBackdropBottomB = 24.0f;
 
-    // FUNCTION: LEGOINDY 0x005b97f0
     void BackDrop_ClearColourTargets(void) {
         RenderBackdropTargetTopR = 0.0f;
         RenderBackdropTargetTopG = 0.0f;
@@ -147,20 +117,13 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ac162c
         RenderBackdropTargetBottomB = 0.0f;
     }
 
-    // GLOBAL: LEGOINDY 0x00ac1654
     static f32 RenderBackdropWait = 0.0f;
-    // GLOBAL: LEGOINDY 0x00ac1658
     i32 RenderBackdropBlack = 0;
-    // GLOBAL: LEGOINDY 0x00ac165c
     static u8 ScreenGrabNeeded = 0;
-    // GLOBAL: LEGOINDY 0x00ac1660
     i32 screendump = 0;
-    // GLOBAL: LEGOINDY 0x00ac167c
     f32 CutBorderScale = 0;
-    // GLOBAL: LEGOINDY 0x00ac1684
     static i32 old_pause_state = 0;
 
-    // FUNCTION: LEGOINDY 0x005b9820
     void BackDrop_ResetColours(void) {
         RenderBackdropTopR = 0.0f;
         RenderBackdropTopG = 0.0f;
@@ -172,7 +135,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ac162c
         BackDrop_ClearColourTargets();
     }
 
-    // FUNCTION: LEGOINDY 0x005b9880
     void BackDrop_UpdateColours(i32 instant) {
         if (RenderBackdropBlack) {
             RenderBackdropTopR = 0.0f;
@@ -217,7 +179,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ac162c
         }
     }
 
-    // FUNCTION: LEGOINDY 0x005b9ac0
     void BackDrop_Init(char *path, VARIPTR *buffer, VARIPTR *end) {
         NUGSCN *scene = backdrop_scene;
         if (scene == NULL) {
@@ -234,38 +195,27 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ac162c
         NuSpecialFind(backdrop_scene, &RenderBackdropSpecials[3], "ball4", 1);
     }
 
-    // FUNCTION: LEGOINDY 0x005b9b60
     void BackDrop_Update(f32 dt) {
         if (backdrop_scene != NULL) {
             NuGScnUpdate(backdrop_scene, (f32)(dt * 60.0));
         }
     }
 
-    // FUNCTION: LEGOINDY 0x005b9cb0
     void BackDrop_Dump(void) {
         if (backdrop_scene != NULL) {
             NuGScnRemove(backdrop_scene);
         }
     }
 
-    // GLOBAL: LEGOINDY 0x00a90d6c
     NUCAMERA *pNuCam = 0;
-    // GLOBAL: LEGOINDY 0x00ac1540
     static f32 GameFogDuration = 0;
-    // GLOBAL: LEGOINDY 0x00ac153c
     static void *GameFogSet = 0;
-    // GLOBAL: LEGOINDY 0x00ac1584
     static i32 GameFogSnap = 0;
-    // GLOBAL: LEGOINDY 0x00ac1508
     nuhspecial_s RenderBackdropSpecials[4] = {0};
-    // GLOBAL: LEGOINDY 0x00ac1588
     nuhspecial_s FadeLoop_ObjHSpecial = {0};
-    // GLOBAL: LEGOINDY 0x00ac1594
     f32 MainRenderTime = 0;
-    // GLOBAL: LEGOINDY 0x00ac1538
     static f32 GameFogTime = 0;
 
-    // FUNCTION: LEGOINDY 0x005b9d70
     void GameFog_Reset() {
         GameFogSnap = 1;
         GameFogDuration = 0.0f;
@@ -273,25 +223,16 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ac162c
         GameFogTime = 0.0f;
     }
 
-    // GLOBAL: LEGOINDY 0x00934164
     f32 ScreenPauseFadeSpeed = 2.0f;
-    // GLOBAL: LEGOINDY 0x00934330
     i32 ScreenStillX = -32;
-    // GLOBAL: LEGOINDY 0x00934334
     i32 ScreenStillY = -12;
-    // GLOBAL: LEGOINDY 0x00934338
     i32 ScreenStillWidth = 10260;
-    // GLOBAL: LEGOINDY 0x0093433c
     i32 ScreenStillHeight = 3592;
-    // GLOBAL: LEGOINDY 0x00ac160c
     i32 back_rgba[2] = {0};
-    // GLOBAL: LEGOINDY 0x00ac1624
     struct NUGSCN_s *FadeLoop_ObjScene = 0;
-    // GLOBAL: LEGOINDY 0x00ac1628
     NUGSCN *backdrop_scene = 0;
 }
 extern "C" {
-    // FUNCTION: LEGOINDY 0x005ba700
     void KeepPointOnScreen(NUVEC *position, NUVEC *velocity) {
         if ((f64)position->x < (f64)-0.85f) {
             position->x = -0.85f;
@@ -324,7 +265,6 @@ extern f32 g_unk00ac15e8;
 
 extern f32 g_unk00ac15ec;
 
-// FUNCTION: LEGOINDY 0x005b9150
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;
@@ -357,7 +297,6 @@ extern void (*g_unk00ac1678)(f32 *);
 
 extern i32 g_unk00ac1628;
 
-// FUNCTION: LEGOINDY 0x005b9b90
 void ScreenSpecialsDrawJitter(f32 alpha, i32 flag) {
     if (g_unk00ac1628 != 0) {
         if (flag == 0 && g_unk00ac1678 != NULL) {
@@ -384,7 +323,6 @@ void ScreenSpecialsDrawJitter(f32 alpha, i32 flag) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005b9cd0
 void FUN_005b9cd0(nuhspecial_s *sp) {
     numtx_s mtx;
     nuvec_s scale;
@@ -461,7 +399,6 @@ extern Level_5ba300 *g_unk00acc93c;
 extern Level_5ba300 *g_unk00acc940;
 
 // from lb1 gameapi/screen_unk.cpp
-// FUNCTION: LEGOINDY 0x005ba300
 void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
     CutStopInfo_unk *cut = (CutStopInfo_unk *)g_unk00ace880;
     if (cut != NULL && cut->camera_near_clip != 0.0f) {
@@ -507,7 +444,6 @@ void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
     colours[1] = (((0xffff8000 | (b[1] & 0xff)) << 8 | (g[1] & 0xff)) << 8) | (r[1] & 0xff);
 }
 
-// FUNCTION: LEGOINDY 0x005ba540
 void FUN_005ba540(i32 widescreen) {
     if (widescreen != 0) {
         f32 ratio = 1.3333334f;
@@ -571,7 +507,6 @@ void FUN_005ba540(i32 widescreen) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005ba7a0
 extern "C" void UpdateCutBorders(void) {
     f32 target_scale;
     if (CUTSTOPGAME != 0 || (LEGOCAMMODE_DOORCUT != -1 && GameCam->mode == LEGOCAMMODE_DOORCUT) ||
@@ -693,7 +628,6 @@ extern i32 g_unk00ac1688;
 extern i32 g_unk00ac1664;
 
 // from lb1 gameapi/screen_unk.cpp
-// FUNCTION: LEGOINDY 0x005ba970
 void FUN_005ba970(i32 a, i32 b) {
     g_unk00ac1688 = FUN_006fe540(a, b);
     i32 plane = NuMtlSetCurrentRenderPlane(0x14);
@@ -714,7 +648,6 @@ void FUN_005ba970(i32 a, i32 b) {
     g_unk00ac1664 = 0;
 }
 
-// FUNCTION: LEGOINDY 0x005baa10
 extern "C" void DrawPauseScreenWipe(void) {
     i32 x;
     i32 y;
@@ -783,21 +716,17 @@ extern "C" void DrawPauseScreenWipe(void) {
     NuRndrEndScene();
 }
 
-// FUNCTION: LEGOINDY 0x005bacc0
 extern "C" void StillMemRestore() {
 }
 
-// FUNCTION: LEGOINDY 0x005bae70
 extern "C" void NeedScreenGrab(i32 needed) {
     ScreenGrabNeeded = needed != 0;
 }
 
-// FUNCTION: LEGOINDY 0x005bae80
 extern "C" u8 IsGrabbingScreen(void) {
     return ScreenGrabNeeded;
 }
 
-// FUNCTION: LEGOINDY 0x005bae90
 extern "C" void DrawStillScreen(i32 clear) {
     NuRndrBeginScene(1);
     NuVpGetCurrentViewport();
@@ -816,12 +745,10 @@ extern "C" void DrawStillScreen(i32 clear) {
     NuRndrEndScene();
 }
 
-// FUNCTION: LEGOINDY 0x005baf90
 numtl_s *GetPauseRndrMtl(void) {
     return pause_rndr_mtl;
 }
 
-// FUNCTION: LEGOINDY 0x005bafa0
 extern "C" void DrawPauseFade(void) {
     if (editor_active != 0 || screendump != 0) {
         return;
@@ -833,7 +760,6 @@ extern "C" void DrawPauseFade(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005bb020
 extern "C" void PauseStateClear() {
     Paused = 0;
     old_pause_state = 0;
@@ -872,7 +798,6 @@ extern u8 g_unk00ac169c;
 
 extern f32 g_unk00ac16a0;
 
-// FUNCTION: LEGOINDY 0x005bb2a0
 extern "C" void DrawFadeScreenWipe(void) {
     i32 x = 0;
     i32 y = 0;
@@ -983,7 +908,6 @@ extern "C" void DrawFadeScreenWipe(void) {
     NuRndrEndScene();
 }
 
-// FUNCTION: LEGOINDY 0x005bb490
 extern "C" void NoRender(void) {
     pNuCam->mtx = NuMtxSetIdentityTemplate;
     NuCameraSet(pNuCam);

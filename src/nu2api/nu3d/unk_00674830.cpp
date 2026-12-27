@@ -5,12 +5,10 @@
 #include <string.h>
 #include <string>
 
-// FUNCTION: LEGOINDY 0x00674830
 void Unk_00674830(char *dst, const char *src) {
     *dst = *src;
 }
 
-// FUNCTION: LEGOINDY 0x00674840
 i32 Unk_00674840(const char *text) {
     return (i32)strlen(text);
 }
@@ -27,7 +25,6 @@ struct Unk006748c0 {
     Unk006748c0();
 };
 
-// SYNTHETIC: LEGOINDY 0x00674860 std::char_traits<char>::_Copy_s
 #pragma inline_depth(0)
 
 void Unk_CharTraitsUser_00674860(char *dst, size_t size, const char *src, size_t count) {
@@ -37,9 +34,6 @@ void Unk_CharTraitsUser_00674860(char *dst, size_t size, const char *src, size_t
 
 #pragma inline_depth()
 
-// SYNTHETIC: LEGOINDY 0x00674890 std::char_traits<char>::_Move_s
-
-// FUNCTION: LEGOINDY 0x006748c0
 Unk006748c0::Unk006748c0() : unknown_00(0) {
 }
 
@@ -163,7 +157,6 @@ struct GraphBuilder {
     static i32 convertToSemantic(Tokenizer::Token const &token);
 };
 
-// SYNTHETIC: LEGOINDY 0x006748d0 std::bad_alloc::bad_alloc(char const *)
 #pragma inline_depth(0)
 
 void Unk_BadAllocUser_006748d0(const char *message) {
@@ -172,7 +165,3 @@ void Unk_BadAllocUser_006748d0(const char *message) {
 }
 
 #pragma inline_depth()
-
-// SYNTHETIC: LEGOINDY 0x006748f0 std::bad_alloc::~bad_alloc
-
-// SYNTHETIC: LEGOINDY 0x00674900 std::bad_alloc::`scalar deleting dtor'

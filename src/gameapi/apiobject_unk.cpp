@@ -83,12 +83,10 @@ struct APICHARACTERSYS_s {
     void *set_creature_lights; // 0x34
 };
 
-// GLOBAL: LEGOINDY 0x00a8f1ac
 extern APICHARACTERSYS_s *apicharsys;
 
 extern "C" f32 NuAnimEndFrame(void *animation_data);
 
-// FUNCTION: LEGOINDY 0x0058bed0
 f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation) {
     if (model != 0 && animation >= 0 && animation < apicharsys->model_id_capacity && model->model_data_b[animation] != 0) {
         return NuAnimEndFrame(model->model_data_b[animation]);
@@ -96,7 +94,6 @@ f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation) {
     return 0.0f;
 }
 
-// FUNCTION: LEGOINDY 0x0058bf10
 u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation) {
     if (animation != -1 && model->model_data_b[animation] != 0) {
         return ((CHARACTERANIM_s *)model->model_data_a[animation])->flags;
@@ -104,15 +101,12 @@ u32 AnimFlags(CHARACTERMODEL_s *model, i32 animation) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x00932b7c
 static i32 AnimBlendMode = 1;
 
-// FUNCTION: LEGOINDY 0x0058bf40
 void SetAnimBlendMode(i32 mode) {
     AnimBlendMode = mode;
 }
 
-// FUNCTION: LEGOINDY 0x0058bf50
 i32 GetAnimBlendMode(void) {
     return AnimBlendMode;
 }
@@ -152,7 +146,6 @@ struct APIOBJECTSYS_s {
     u32 pad214;
 };
 
-// FUNCTION: LEGOINDY 0x0058bf60
 APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end) {
     APIOBJECTSYS_s *system = (APIOBJECTSYS_s *)AISysBufferAlloc(buf, buf_end, sizeof(APIOBJECTSYS_s));
     if (system != 0) {
@@ -168,7 +161,6 @@ APIOBJECTSYS_s *APIObjectSysInit(i32 size, variptr_u *buf, variptr_u *buf_end) {
     return system;
 }
 
-// FUNCTION: LEGOINDY 0x0058bfd0
 void FUN_0058bfd0(APIOBJECT *object, u8 index, i32 enable) {
     if (enable != 0) {
         object->flags |= 1;
@@ -178,7 +170,6 @@ void FUN_0058bfd0(APIOBJECT *object, u8 index, i32 enable) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058c000
 APIOBJECT *APIObjectCreate(APIOBJECTSYS_s *system) {
     i32 index;
     APIOBJECT *object;
@@ -196,7 +187,6 @@ APIOBJECT *APIObjectCreate(APIOBJECTSYS_s *system) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0058c050
 void APIObjectRemoveFromLOSTable(APIOBJECTSYS_s *system, APIOBJECT *source, APIOBJECT *target) {
     if (source != 0) {
         system->line_of_sight[source->index] &= ~((unsigned __int64)1 << target->index);
@@ -205,7 +195,6 @@ void APIObjectRemoveFromLOSTable(APIOBJECTSYS_s *system, APIOBJECT *source, APIO
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058c0a0
 void APIObjectDestroy(APIOBJECTSYS_s *system, APIOBJECT *object) {
     if (system == 0 || object == 0 || system->object_size == 0) {
         return;
@@ -223,7 +212,6 @@ void APIObjectDestroy(APIOBJECTSYS_s *system, APIOBJECT *object) {
     memset(object, 0, system->object_size);
 }
 
-// FUNCTION: LEGOINDY 0x0058c110
 void APIObjectDestroyAll(APIOBJECTSYS_s *system) {
     if (system != 0) {
         memset(system->objects, 0, system->object_size * 64);
@@ -240,7 +228,6 @@ f32 APIObjectSafeDivide(f32 a, f32 b);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/apiobject.c
-// FUNCTION: LEGOINDY 0x0058c130
 i32 QuickNewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags, f32 max_distance, f32 step) {
     f32 distance;
     i32 hit;
@@ -283,7 +270,6 @@ i32 QuickNewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags
 }
 
 // from saga-pc gameapi/apiobject.c
-// FUNCTION: LEGOINDY 0x0058c320
 void APIObjectLOSChecks(APIOBJECTSYS_s *system, i32 checks, i32 source_count, APIOBJECT **sources, i32 target_count, APIOBJECT **targets,
                         f32 ray_step) {
     i32 source_visible;
@@ -407,7 +393,6 @@ done:;
 }
 
 // from saga-pc gameapi/apiobject.c
-// FUNCTION: LEGOINDY 0x0058c7d0
 void APIObjectVelocities(GameObject_s *object) {
     f32 horizontal_squared;
     f32 absolute_velocity;
@@ -430,13 +415,10 @@ void APIObjectVelocities(GameObject_s *object) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00932b60
 extern f32 MINFORCEAPART;
-// GLOBAL: LEGOINDY 0x00932b64
 extern f32 MAXFORCEAPART;
 #define U64_PAIR(x) (x)
 
-// FUNCTION: LEGOINDY 0x0058c880
 i32 APIObjectCollision(GameObject_s *first, GameObject_s *second) {
     f32 force;
     NUVEC normal;
@@ -567,7 +549,6 @@ i32 APIObjectCollision(GameObject_s *first, GameObject_s *second) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0058be20
 static f32 NuSinApprox(i32 angle);
 
 struct Unk58ce30Obj {
@@ -583,7 +564,6 @@ struct Unk58ce30Obj {
     f32 f208;
 };
 
-// FUNCTION: LEGOINDY 0x0058ce30
 static void FUN_0058ce30(Unk58ce30Obj *a, Unk58ce30Obj *b) {
     // The equal-speed case uses the pair the other way round (stack slots).
     f32 u, v;
@@ -803,7 +783,6 @@ i32 FUN_lb1x00597080(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0058d7d0
 void APIObjectCollisions(i32 count, APIOBJECT **objects, NUVEC *minimums, NUVEC *maximums, i32 (*collide)(APIOBJECT *, APIOBJECT *)) {
     i32 outer;
     i32 inner;
@@ -862,7 +841,6 @@ void APIObjectCollisions(i32 count, APIOBJECT **objects, NUVEC *minimums, NUVEC 
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058daa0
 i32 ParticlesPerFrame(f32 particles_per_frame, f32 frame_time) {
     i32 scaled_count = (i32)(frame_time * 60.0f * (particles_per_frame * 65536.0f));
     i32 count = 0;
@@ -876,7 +854,6 @@ i32 ParticlesPerFrame(f32 particles_per_frame, f32 frame_time) {
     return count;
 }
 
-// FUNCTION: LEGOINDY 0x0058daf0
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time) {
     return ParticlesPerFrame(particles_per_second / 60.0f, frame_time);
 }
@@ -887,12 +864,10 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time) {
 
 static f32 NuFabs(f32 f);
 
-// FUNCTION: LEGOINDY 0x0058bde0
 static f32 NuFdiv(f32 a, f32 b);
 
 static f32 NuSinApprox(i32 angle);
 
-// FUNCTION: LEGOINDY 0x0058db50
 i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name) {
     for (i32 index = debris_sys->named_count; index < debris_sys->capacity; ++index) {
         if (NuStrICmp(name, debris_sys->entries[index].name) == 0) {
@@ -906,16 +881,13 @@ struct DEBRISTYPE_s {
     char name[16]; // 0x00
 };
 
-// GLOBAL: LEGOINDY 0x00a23724
 extern i32 EDPP_MAX_TYPES;
-// GLOBAL: LEGOINDY 0x00a23728
 extern DEBRISTYPE_s **debtab;
 
 i32 LookupDebrisEffectPage(char *name, i32 page);
 
 extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 
-// FUNCTION: LEGOINDY 0x0058dba0
 APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count, i32 flags, char **names, i32 page) {
     APIDEBRISSYS_s *sys = (APIDEBRISSYS_s *)((cursor->addr + 0xf) & ~0xf);
     cursor->addr = (cursor->addr + 0xf) & ~0xf;
@@ -955,7 +927,6 @@ APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count, i32 
 
 void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position, i32 count);
 
-// FUNCTION: LEGOINDY 0x0058dd00
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position) {
     if (type >= 0 && type < system->capacity && system->entries[type].effect != -1) {
         i32 handle = -1;
@@ -968,7 +939,6 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position) {
 void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, nuvec_s *position, nuvec_s *emitter_momentum, nuvec_s *particle_momentum,
                                 i32 count);
 
-// FUNCTION: LEGOINDY 0x0058dd50
 i32 AddGameDebrisMomentum(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, nuvec_s *emitter_momentum, nuvec_s *particle_momentum) {
     if (type >= 0 && type < system->capacity && system->entries[type].effect != -1) {
         i32 handle = -1;
@@ -978,7 +948,6 @@ i32 AddGameDebrisMomentum(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, n
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0058ddb0
 i32 AddGameDebrisXYZ(APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z) {
     if (type >= 0 && type < system->capacity && system->entries[type].effect != -1) {
         i32 handle = -1;
@@ -991,7 +960,6 @@ i32 AddGameDebrisXYZ(APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z) {
 
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count, i16 z_rotation, i16 y_rotation);
 
-// FUNCTION: LEGOINDY 0x0058de20
 i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 count, u16 z_rotation, u16 y_rotation) {
     if (type >= 0 && type < system->capacity && system->entries[type].effect != -1 && count > 0) {
         AddVariableShotDebrisEffect(system->entries[type].effect, position, count, z_rotation, y_rotation);
@@ -1001,10 +969,8 @@ i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 co
 }
 
 void AddVariableShotDebrisEffectMtx3(i32 effect, nuvec_s *position, nuvec_s *momentum, i32 count, numtx_s *orientation, numtx_s *matrix);
-// GLOBAL: LEGOINDY 0x00ad5840
 extern nuvec_s nuvec_zero;
 
-// FUNCTION: LEGOINDY 0x0058de70
 i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 count, numtx_s *matrix) {
     if (type >= 0 && type < system->capacity && system->entries[type].effect != -1 && count > 0) {
         numtx_s orientation;
@@ -1016,7 +982,6 @@ i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 co
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0058df00
 i32 AddGameDebrisMom(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 count, nuvec_s *momentum) {
     if (type >= 0 && type < system->capacity && system->entries[type].effect != -1 && count > 0) {
         nuvec_s zero = {0.0f, 0.0f, 0.0f};
@@ -1031,7 +996,6 @@ i32 AddGameDebrisMom(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 co
 
 void (*APIObjPlaySfxByIdFn)(i32, nuvec_s *);
 
-// FUNCTION: LEGOINDY 0x0058df70
 void SetAPIObjPlaySfxByIdFn(void (*play_sfx)(i32, nuvec_s *)) {
     APIObjPlaySfxByIdFn = play_sfx;
 }
@@ -1087,7 +1051,6 @@ struct Unklb1x_598_240Object {
 
 void Unk_00520f70(void);
 
-// FUNCTION: LEGOINDY 0x0058ead0
 void APICharacterModelReset(APICHARACTERMODEL *model) {
     model->flags &= 0xfe;
     model->model_id = 0;
@@ -1113,11 +1076,8 @@ struct Unk58eb50Sys {
     i32 count;
 };
 
-// GLOBAL: LEGOINDY 0x00a8f1ac
 extern Unk58eb50Sys *g_unk00a8f1ac;
-// GLOBAL: LEGOINDY 0x00a8f1b0
 extern i32 g_unk00a8f1b0;
-// GLOBAL: LEGOINDY 0x00a8f1b4
 extern i32 g_unk00a8f1b4;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -1131,7 +1091,6 @@ static inline i32 CopyLen58eb50(char *dst, const char *src) {
     return n;
 }
 
-// FUNCTION: LEGOINDY 0x0058eb50
 static i32 FUN_0058eb50(char *name, char *buf, i32 flag) {
     if (name[0] == 'c' && name[1] == 'h' && name[2] == 'a' && name[3] == 'r' && name[4] == 's' && name[5] == '\\') {
         name += 6;
@@ -1168,7 +1127,6 @@ struct Unk58ec00Sys {
 void *FUN_0070f660(void *block, int tag);
 #define SYS598EB0 ((Unk58ec00Sys *)g_unk00a8f1ac)
 
-// FUNCTION: LEGOINDY 0x0058ec00
 static void *FUN_0058ec00(char *name, void *block, i32 flag, i32 tag, i32 which) {
     char buf[0x40];
     i32 found = FUN_0058eb50(name, buf, which);
@@ -1198,7 +1156,6 @@ void *FUN_0070d6b0(char *name, i32 *block, i32 tag);
 
 i32 NuFileExists(char *name);
 
-// FUNCTION: LEGOINDY 0x0058ecb0
 static void *FUN_0058ecb0(char *name, i32 *block, i32 flag, i32 tag, i32 which) {
     char buf[0x40];
     i32 found = FUN_0058eb50(name, buf, which);
@@ -1229,12 +1186,9 @@ static void *FUN_0058ecb0(char *name, i32 *block, i32 flag, i32 tag, i32 which) 
 }
 
 extern i32 (*RedirectAnimFn)(char *dir, void *list, CHARACTERANIM_s *animation, char *path);
-// GLOBAL: LEGOINDY 0x00a8f1c4
 extern void *RedirectAnimList;
-// GLOBAL: LEGOINDY 0x00932b80
 extern char RedirectAnimDir[];
 
-// FUNCTION: LEGOINDY 0x0058ed80
 void APIObjectRegisterAnimRedirect(i32 (*callback)(char *dir, void *list, CHARACTERANIM_s *animation, char *path), void *list,
                                    char *directory) {
     i32 length = NuStrLen(directory);
@@ -1248,7 +1202,6 @@ void APIObjectRegisterAnimRedirect(i32 (*callback)(char *dir, void *list, CHARAC
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058ede0
 void APIResetCharacterRemap(void) {
     for (i32 i = 0; i < apicharsys->character_count; ++i) {
         if ((apicharsys->char_data[i].model_flags & 2) == 0) {
@@ -1277,12 +1230,9 @@ struct Unk58ee20Tab {
     void **c;
 };
 
-// GLOBAL: LEGOINDY 0x00a8f1c8
 extern i32 DAT_00a8f1c8;
-// GLOBAL: LEGOINDY 0x00834f78
 extern char DAT_lb1x00869030[];
 
-// FUNCTION: LEGOINDY 0x0058ee20
 static void FUN_0058ee20(i32 *block, char *str, Unk58ee20Tab *tab, Unk5990d0Entry *e, i32 flag, i32 tag, char *str2) {
     char buf[0x60];
     if (DAT_00a8f1c8 == 0) {
@@ -1324,7 +1274,6 @@ go:
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058efb0
 static void FUN_0058efb0(char *sys, char *name, char *h, u16 tag, Unk58efb0Idx *idx, i32 flag) {
     char buf[0x40];
     char *hp = h;
@@ -1658,7 +1607,6 @@ void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append, VARIPTR *
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058fda0
 APICHARACTERMODEL *APICharacterLoaded(i32 character_id) {
     if (character_id != -1) {
         i16 model_index = apicharsys->playermodelids[character_id];
@@ -1671,7 +1619,6 @@ APICHARACTERMODEL *APICharacterLoaded(i32 character_id) {
 
 void NuHGobjDestroy(void *hierarchy);
 
-// FUNCTION: LEGOINDY 0x0058fdd0
 void APIDumpCharacterModels(i32 mode) {
     for (i32 i = mode != 0 ? 0 : apicharsys->permanent_model_count; i < apicharsys->loaded_model_count; i++) {
         if (apicharsys->models[i].hierarchy != 0) {
@@ -1680,7 +1627,6 @@ void APIDumpCharacterModels(i32 mode) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058fe20
 i16 FindAnimIX(CHARACTERDATA *character, char *name) {
     if (character != 0) {
         CHARACTERANIM_s *animation = character->animations;
@@ -1703,10 +1649,8 @@ struct ANIMLOCATOR_s {
     f32 blend_out_time; // 0x14
 };
 
-// GLOBAL: LEGOINDY 0x02a149f0
 f32 animduration_blendouttime;
 
-// FUNCTION: LEGOINDY 0x0058fe60
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out) {
     i16 model_id;
     APICHARACTERMODEL *model;
@@ -1752,7 +1696,6 @@ struct NUHGOBJ {
     i32 render_count; // 0x190
 };
 
-// FUNCTION: LEGOINDY 0x0058ffc0
 i32 MakeLayerList_Index(CHARACTERMODEL_s *model, i16 *layers, u32 mask) {
     if (model == 0) {
         return 0;
@@ -1817,7 +1760,6 @@ struct PoiLayersAt590010 {
     void *poi[20];
 };
 
-// FUNCTION: LEGOINDY 0x00590010
 void StoreLocatorCoordinates(PoiLayersAt590010 *layers, NUMTX *world, NUMTX *joints, nuvec_s *vecs, NUMTX *mtxs) {
     NUMTX tmp;
     nuvec_s *vec;
@@ -1858,7 +1800,6 @@ void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time, i3
 #define ANIB(i) ((ANI3_HEADER *)model->model_data_b[i])
 #define MODOK(i, arr) ((i) >= 0 && (i) < apicharsys->model_id_capacity && model->arr[i] != NULL)
 
-// FUNCTION: LEGOINDY 0x005900c0
 void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet, NUMTX *world_matrix, NUMTX *joint_matrices, void ***dwa_output,
                    nuvec_s *locator_positions, NUMTX *locator_matrices, u32 layer_mask) {
     i16 render_indices[32];
@@ -1899,7 +1840,6 @@ void EvalModelAnim(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet, NUMTX *w
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/apiobject.c
-// FUNCTION: LEGOINDY 0x00590420
 f32 BlendTimeBetweenAnims(CHARACTER_MODEL_LAYERS *model, i32 source_animation, i32 target_animation) {
     f32 time;
     if (model->animation_configs[source_animation] == NULL) {
@@ -1915,7 +1855,6 @@ f32 BlendTimeBetweenAnims(CHARACTER_MODEL_LAYERS *model, i32 source_animation, i
     return time;
 }
 
-// FUNCTION: LEGOINDY 0x00590480
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation) {
     if (packet == 0) {
         return;
@@ -1934,7 +1873,6 @@ void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation) {
     packet->blend_target_reversed = 0;
 }
 
-// FUNCTION: LEGOINDY 0x005904c0
 void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation) {
     if (packet != 0) {
         packet->requested_animation_id = animation;
@@ -1948,7 +1886,6 @@ void ResetMiniAnimPacket(MINIANIMPACKET_s *packet, i32 animation) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005904f0
 void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet) {
     if (model == 0 || packet == 0) {
         return;
@@ -1958,7 +1895,6 @@ void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00590540
 f32 GetAnimTimeRandom(CHARACTERMODEL_s *model, i32 animation) {
     if (model == 0 || model->model_data_b[animation] == 0) {
         return 0.0f;
@@ -1966,7 +1902,6 @@ f32 GetAnimTimeRandom(CHARACTERMODEL_s *model, i32 animation) {
     return NuRandFloat() * (NuAnimEndFrame(model->model_data_b[animation]) - 1.0f) + 1.0f;
 }
 
-// FUNCTION: LEGOINDY 0x00590590
 static f32 UpdateAnimTimer(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet, i16 animation, f32 time, f32 frame_step, f32 movement_speed,
                            i32 report_events, u8 *reversed, i32 backwards, f32 backwards_multiplier) {
     i32 looped = 0;
@@ -2051,7 +1986,6 @@ static f32 UpdateAnimTimer(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet, 
     return time;
 }
 
-// FUNCTION: LEGOINDY 0x00590800
 void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet, f32 frame_step, f32 movement_speed, f32 blend_step,
                       f32 backwards_multiplier) {
     i32 backwards = 0;
@@ -2261,7 +2195,6 @@ void UpdateAnimPacket(CHARACTER_MODEL_LAYERS *model, ANIMPACKET_s *packet, f32 f
     }
 }
 
-// FUNCTION: LEGOINDY 0x00590f20
 void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet, ANIMPACKET_s *packet) {
     packet->current_time = mini_packet->current_time;
     packet->previous_time = mini_packet->previous_time;
@@ -2282,7 +2215,6 @@ void AnimPacket_MiniToFull(MINIANIMPACKET_s *mini_packet, ANIMPACKET_s *packet) 
     packet->overlay_animation = -1;
 }
 
-// FUNCTION: LEGOINDY 0x00590fa0
 void AnimPacket_FullToMini(ANIMPACKET_s *packet, MINIANIMPACKET_s *mini_packet) {
     mini_packet->current_time = packet->current_time;
     mini_packet->previous_time = packet->previous_time;
@@ -2299,7 +2231,6 @@ void AnimPacket_FullToMini(ANIMPACKET_s *packet, MINIANIMPACKET_s *mini_packet) 
     mini_packet->requested_animation_id = packet->requested_animation;
 }
 
-// FUNCTION: LEGOINDY 0x00591010
 void UpdateMiniAnimPacket(CHARACTER_MODEL_LAYERS *model, MINIANIMPACKET_s *mini_packet, f32 frame_step, f32 movement_speed,
                           f32 blend_step) {
     ANIMPACKET_s packet;
@@ -2308,7 +2239,6 @@ void UpdateMiniAnimPacket(CHARACTER_MODEL_LAYERS *model, MINIANIMPACKET_s *mini_
     AnimPacket_FullToMini(&packet, mini_packet);
 }
 
-// FUNCTION: LEGOINDY 0x00591070
 i32 AnimBlendingFromTo(CHARACTERMODEL_s *model, ANIMPACKET_s *packet, i32 source_animation, i32 target_animation) {
     if (packet->blending != 0 && source_animation != -1 && packet->blend_animation_a == source_animation && target_animation != -1 &&
         packet->blend_animation_b == target_animation) {
@@ -2325,7 +2255,6 @@ i32 AnimBlendingFromTo(CHARACTERMODEL_s *model, ANIMPACKET_s *packet, i32 source
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005910c0
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source) {
     if (animation == -1) {
         return 0;
@@ -2350,10 +2279,8 @@ struct ACTIONINFO_s {
     u32 flags;  // 0x04
 };
 
-// GLOBAL: LEGOINDY 0x00a8f1ec
 ACTIONINFO_s *APIActionInfo;
 
-// FUNCTION: LEGOINDY 0x00591110
 f32 *AnimPlayingHasFlags(ANIMPACKET_s *packet, u32 flags, i32 target, i32 source) {
     if (APIActionInfo == 0) {
         return 0;
@@ -2374,7 +2301,6 @@ f32 *AnimPlayingHasFlags(ANIMPACKET_s *packet, u32 flags, i32 target, i32 source
 }
 
 // from saga legoapi/items/base/apiobject.cpp
-// FUNCTION: LEGOINDY 0x00591180
 i32 CurrentAnim(ANIMPACKET_s *packet) {
     if (packet->blending != 0) {
         return packet->blend_animation_b;
@@ -2382,7 +2308,6 @@ i32 CurrentAnim(ANIMPACKET_s *packet) {
     return packet->animation_index;
 }
 
-// FUNCTION: LEGOINDY 0x005911a0
 i32 AnimSpeedXZ(CHARACTERMODEL_s *model, i32 animation, f32 *x, f32 *z) {
     if (animation != -1 && model->model_data_b[animation] != 0) {
         CHARACTERANIM_s *info = (CHARACTERANIM_s *)model->model_data_a[animation];
@@ -2405,7 +2330,6 @@ i32 AnimSpeedXZ(CHARACTERMODEL_s *model, i32 animation, f32 *x, f32 *z) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00591210
 f32 AnimSpeedX(CHARACTERMODEL_s *model, i32 animation) {
     if (animation != -1 && model->model_data_b[animation] != 0) {
         return ((CHARACTERANIM_s *)model->model_data_a[animation])->speed_x;
@@ -2413,7 +2337,6 @@ f32 AnimSpeedX(CHARACTERMODEL_s *model, i32 animation) {
     return 0.0f;
 }
 
-// FUNCTION: LEGOINDY 0x00591240
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation) {
     if (animation != -1 && model->model_data_b[animation] != 0) {
         return ((CHARACTERANIM_s *)model->model_data_a[animation])->action_speed;
@@ -2421,7 +2344,6 @@ f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation) {
     return 0.0f;
 }
 
-// FUNCTION: LEGOINDY 0x00591270
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame) {
     if (animation == -1 || model->model_data_b[animation] == 0 || frame < 0 || frame > 3) {
         return 0.0f;
@@ -2430,7 +2352,6 @@ f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame) {
     return info->event_frames[frame];
 }
 
-// FUNCTION: LEGOINDY 0x005912b0
 f32 AnimStopFrame(CHARACTERMODEL_s *model, i32 animation) {
     if (animation != -1 && model->model_data_b[animation] != 0) {
         return ((CHARACTERANIM_s *)model->model_data_a[animation])->stop_frame;
@@ -2438,7 +2359,6 @@ f32 AnimStopFrame(CHARACTERMODEL_s *model, i32 animation) {
     return 0.0f;
 }
 
-// FUNCTION: LEGOINDY 0x005912e0
 void AnimListFrameArray(CHARACTERMODEL_s *model, i32 animation, f32 *frames) {
     if (animation != -1 && model->model_data_b[animation] != 0) {
         CHARACTERANIM_s *info = (CHARACTERANIM_s *)model->model_data_a[animation];
@@ -2457,7 +2377,6 @@ struct Unk591340Info {
     u16 f36;
 };
 
-// FUNCTION: LEGOINDY 0x00591340
 i32 Unk591340(Unk591340Info *info, i32 a, i32 b) {
     if (a != -1) {
         i16 *ids = apicharsys->playermodelids;
@@ -2514,16 +2433,13 @@ struct TransMtlView {
     u16 sort_priority;
 };
 
-// GLOBAL: LEGOINDY 0x02a14a00
 extern TransMtlView *g_unk02a14a00;
-// GLOBAL: LEGOINDY 0x02a14a04
 extern TransMtlView *g_unk02a14a04;
 
 numtl_s *NuMtlCreate3D(i32 count);
 
 void NuMtlUpdate(numtl_s *mtl);
 
-// FUNCTION: LEGOINDY 0x00591410
 void APITransparentInit(void) {
     g_unk02a14a00 = (TransMtlView *)NuMtlCreate3D(1);
     g_unk02a14a00->u_addr = 1;
@@ -2552,9 +2468,7 @@ void APITransparentInit(void) {
     NuMtlUpdate((numtl_s *)g_unk02a14a04);
 }
 
-// GLOBAL: LEGOINDY 0x00a8f1e0
 extern int g_unk00a8f1e0;
-// GLOBAL: LEGOINDY 0x029f3bc0
 extern void *nurndr_forced_mtl;
 
 void NuSpecialMtlMap(int count, void **materials);
@@ -2563,7 +2477,6 @@ void NuSpecialConstAlpha(int enabled, float alpha);
 
 i32 NuHGobjRndrMtxDwa(void *obj, int a2, int count, short *idx, int a5, int a6, int a7);
 
-// FUNCTION: LEGOINDY 0x00591560
 void APITransparentCharDraw(char *hierarchy, int world, int render_count, short *indices, int joints, int weights, int render_flags) {
     i32 i;
     i32 six;
@@ -2635,7 +2548,6 @@ struct Unklb1x_59b_990Obj {
 #undef CFGF
 #undef SIZEMAX
 
-// FUNCTION: LEGOINDY 0x005920c0
 i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index) {
     if (list != 0) {
         i32 i = 0;
@@ -2659,26 +2571,21 @@ struct EXTRAACTIONDATA_s {
     i32 action; // 0x04
 };
 
-// GLOBAL: LEGOINDY 0x00a8f1f0
 static EXTRAACTIONDATA_s *APIExtraActionData = 0;
 
-// FUNCTION: LEGOINDY 0x00592120
 void SetActionInfo(ACTIONINFO_s *action_info, EXTRAACTIONDATA_s *extra_action_data) {
     APIActionInfo = action_info;
     APIExtraActionData = extra_action_data;
 }
 
-// FUNCTION: LEGOINDY 0x00592140
 u32 ActionInfoFlags(i32 action) {
     return APIActionInfo != NULL ? APIActionInfo[action].flags : 0;
 }
 
-// FUNCTION: LEGOINDY 0x00592160
 const char *ActionInfoName(i32 action) {
     return APIActionInfo != NULL ? APIActionInfo[action].name : "?";
 }
 
-// FUNCTION: LEGOINDY 0x00592180
 i32 ActionFromName(const char *name) {
     i32 action;
     EXTRAACTIONDATA_s *extra;
@@ -2703,7 +2610,6 @@ i32 ActionFromName(const char *name) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x00592200
 u32 ParseAnimStance(char *name, i32 alternate) {
     if (NuStrICmp(name, "left") == 0) {
         return alternate != 0 ? 0x8000 : 0x40000;
@@ -2729,7 +2635,6 @@ i32 NuFParGetWord(nufpar_s *parser);
 
 void NuFParDestroy(nufpar_s *parser);
 
-// FUNCTION: LEGOINDY 0x00592270
 CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start, VARIPTR *buffer_end, i32 maximum, i32 *count_out, i32 game_stride,
                                       void **game_data_out) {
     NUFPAR *parser;
@@ -2841,7 +2746,6 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start, VARIPTR
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005925e0
 void APICharacterSysInit(VARIPTR *cursor, VARIPTR end, i32 character_count, i32 model_capacity, i32 model_id_capacity,
                          i32 animation_capacity, APICHARDATA *characters, void *lights) {
     i32 i;

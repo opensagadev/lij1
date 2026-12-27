@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The shared decomp tools for this repository: tools/decomp.py TOOL ARGUMENTS...
 
-    tools/decomp.py whyline 0x0041de50       # address or name of a // FUNCTION: or // STUB:
+    tools/decomp.py whyline 0x0041de50       # address or name of a function in src/
     tools/decomp.py TOOL --help
 
 The tools are in the submodule tools/decomp-tools. Lij1 is all they have to know about this repository. The scripts

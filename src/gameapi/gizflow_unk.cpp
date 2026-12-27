@@ -59,31 +59,18 @@ struct FLOWCONDITIONTYPE {
     void (*load)(NUFPAR *parser);
 };
 
-// GLOBAL: LEGOINDY 0x00ad2641
 static i8 load_t_randomTime;
-// GLOBAL: LEGOINDY 0x00ad2644
 static i32 load_r_noutputs;
-// GLOBAL: LEGOINDY 0x00ad2648
 static char load_gizmoname[32];
-// GLOBAL: LEGOINDY 0x00ad267c
 static i16 load_g_flags;
-// GLOBAL: LEGOINDY 0x00ad2680
 static i32 load_r_outputChance[8];
-// GLOBAL: LEGOINDY 0x00ad26a0
 static char load_name[32];
-// GLOBAL: LEGOINDY 0x00ad26c0
 static i32 load_numgizmos;
-// GLOBAL: LEGOINDY 0x00ad26c4
 static i32 load_conditiontype;
-// GLOBAL: LEGOINDY 0x00ad26c8
 static f32 load_t_time;
-// GLOBAL: LEGOINDY 0x00ad2790
 static i32 load_gizmotype;
-// GLOBAL: LEGOINDY 0x00ad27a0
 static GIZFLOW_s *load_gizflow;
-// GLOBAL: LEGOINDY 0x00ad27a8
 static FLOWBOX_s *load_flowbox;
-// GLOBAL: LEGOINDY 0x00939008
 extern FLOWCONDITIONTYPE ConditionTypes[];
 
 struct FLOWREMAP {
@@ -92,13 +79,9 @@ struct FLOWREMAP {
     u8 parent_outputs[16]; // 0x60
 };
 
-// GLOBAL: LEGOINDY 0x00ad2678
 static FLOWREMAP *remap;
-// GLOBAL: LEGOINDY 0x00ad26cc
 static i32 numRemaps;
-// GLOBAL: LEGOINDY 0x00ad27ac
 static i32 load_nparents;
-// GLOBAL: LEGOINDY 0x00ad27b0
 static i32 load_nchildren;
 
 #define LOG_INFO_IF(...)
@@ -185,7 +168,6 @@ struct FLOWBOXGIZMODATA {
 };
 
 void GizmoActivate(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 active, i32 b);
-// GLOBAL: LEGOINDY 0x00aab26c
 extern i32 FreePlay;
 
 typedef struct FLOWBOX_CALLBACKS {
@@ -194,15 +176,12 @@ typedef struct FLOWBOX_CALLBACKS {
     i32 (*check_output)(struct GIZFLOW *, FLOWBOX *, u8);
 } FLOWBOX_CALLBACKS;
 
-// GLOBAL: LEGOINDY 0x00938fe4
 extern const FLOWBOX_CALLBACKS flowbox_callbacks[3];
-// GLOBAL: LEGOINDY 0x00aab1cc
 extern GIZMOTYPES *gizmotypes;
 
 void GizmoSetVisibility(void *gizmo_sys, void *gizmo, i32 visible, i32 b);
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x00626240
 extern "C" void DynamicAddGizmoToFlow(GIZFLOW *system, GIZMO_s *gizmo) {
     FLOWBOX *box;
     i32 i;
@@ -238,7 +217,6 @@ extern "C" void DynamicAddGizmoToFlow(GIZFLOW *system, GIZMO_s *gizmo) {
 }
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x00626380
 void ResetGizmoFlowBox(GIZFLOW *system, FLOWBOX *box) {
     FLOWBOXGIZMODATA *data;
     i32 i;
@@ -255,7 +233,6 @@ void ResetGizmoFlowBox(GIZFLOW *system, FLOWBOX *box) {
 i32 GizmoGetOutput(GIZMOSYS_s *gizmo_sys, struct GIZMO_s *gizmo, i32 a, i32 b);
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x006263d0
 i32 CheckOutputGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
     FLOWBOXGIZMODATA *data;
     i32 result = 1;
@@ -275,15 +252,12 @@ i32 CheckOutputGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
 
 extern u8 g_unklb1x00967060;
 
-// GLOBAL: LEGOINDY 0x00ad27b4
 static u8 gizflow_loop_checksum = 0;
 
-// FUNCTION: LEGOINDY 0x00626460
 extern "C" u8 GizFlow_NextLoopChecksum(void) {
     return ++gizflow_loop_checksum;
 }
 
-// FUNCTION: LEGOINDY 0x00626470
 i32 LoopCountLoopingInputsEx(FLOWBOX *root, FLOWBOX *box, i32 count, u8 checksum) {
     if (box == root) {
         box->loop_checksum--;
@@ -300,7 +274,6 @@ i32 LoopCountLoopingInputsEx(FLOWBOX *root, FLOWBOX *box, i32 count, u8 checksum
 }
 
 // from lb1 gameapi/gizflow_unk.cpp
-// FUNCTION: LEGOINDY 0x006264d0
 static i32 LoopCountLoopingInputs(FLOWBOX *loop, u8 checksum) {
     i32 count = 0;
     i32 i;
@@ -314,7 +287,6 @@ i32 Unk_InlineUser_006264d0(FLOWBOX *loop, u8 checksum) {
     return LoopCountLoopingInputs(loop, checksum);
 }
 
-// FUNCTION: LEGOINDY 0x00626500
 void ResetForLoopEx(GIZFLOW *flow, FLOWBOX *root, FLOWBOX *box, i32 checksum) {
     FLOWBOXGIZMODATA *data;
     i32 i;
@@ -340,7 +312,6 @@ typedef struct FLOWBOXCONDITION { // size 0x2
     u8 threshold;                 // 0x1
 } FLOWBOXCONDITION;
 
-// FUNCTION: LEGOINDY 0x006265a0
 i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
     FLOWBOXCONDITION *condition = (FLOWBOXCONDITION *)box->data;
     i32 i;
@@ -442,7 +413,6 @@ i32 ProcessConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 frame) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00626820
 i32 CheckOutputConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 output) {
     i32 result = 0;
     if (box->monitor_inputs) {
@@ -470,7 +440,6 @@ i32 CheckOutputConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 output) {
 
 void GizmoSetVisibility(void *gizmo_sys, void *gizmo, i32 visible, i32 b);
 
-// FUNCTION: LEGOINDY 0x006268a0
 extern "C" void CheckIfParentsFinished(GIZFLOW *system, FLOWBOX *box) {
     i32 i;
     for (i = 0; i < box->parent_count; ++i) {
@@ -524,7 +493,6 @@ extern "C" void CheckIfParentsFinished(GIZFLOW *system, FLOWBOX *box) {
 void GizmoActivateReverse(GIZMOSYS_s *gizmo_sys, GIZMO_s *gizmo, i32 reverse, i32 visibility, i32 c);
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x006269d0
 static void FlowBoxActivationFeedback(GIZFLOW *system, FLOWBOX *box) {
     FLOWBOXGIZMODATA *data;
     i32 i;
@@ -550,7 +518,6 @@ parent_failed:
 }
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x00626a90
 void PerformActionFlowBox(GIZFLOW *system, FLOWBOX *box) {
     FLOWBOXACTION *action;
     if (box == NULL || box->type != 2) {
@@ -567,7 +534,6 @@ void PerformActionFlowBox(GIZFLOW *system, FLOWBOX *box) {
 }
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x00626ae0
 i32 CheckOutputActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
     return box->finished;
 }
@@ -662,11 +628,9 @@ i32 NuFParInterpretWord(NUFPAR *parser);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
 
 void NuFParPopCom(NUFPAR *parser);
-// GLOBAL: LEGOINDY 0x009390d0
 extern u8 cfgtab_collapse[];
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x00626d20
 void GizFlowConfigCollapse(NUFPAR *parser) {
     load_nparents = 0;
     load_nchildren = 0;
@@ -684,7 +648,6 @@ void GizFlowConfigCollapse(NUFPAR *parser) {
     ++numRemaps;
 }
 
-// FUNCTION: LEGOINDY 0x00626dd0
 void xParent_Col(NUFPAR *parser) {
     if (load_nparents < 16) {
         remap[numRemaps].parents[load_nparents] = NuFParGetInt(parser);
@@ -692,21 +655,16 @@ void xParent_Col(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00626e40
 void xChild_Col(NUFPAR *parser) {
     if (load_nchildren < 32) {
         remap[numRemaps].children[load_nchildren++] = NuFParGetInt(parser);
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ad2750
 static i32 load_parents[16];
-// GLOBAL: LEGOINDY 0x00ad2668
 static u8 load_parent_output_ix[16];
-// GLOBAL: LEGOINDY 0x00ad26d0
 static i32 load_children[32];
 
-// FUNCTION: LEGOINDY 0x00626e90
 static void remapParent(i32 id) {
     i32 slot = -1 - id;
     for (i32 i = 0; load_nparents < 16; ++i) {
@@ -724,7 +682,6 @@ static void remapParent(i32 id) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00626f10
 static void remapChildren(i32 id) {
     i32 slot = -1 - id;
     for (i32 i = 0; load_nchildren < 32; ++i) {
@@ -741,22 +698,16 @@ static void remapChildren(i32 id) {
 }
 
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *end, i32 size);
-// GLOBAL: LEGOINDY 0x00ad2798
 static VARIPTR *load_buff;
-// GLOBAL: LEGOINDY 0x00ad279c
 static VARIPTR *load_endbuff;
-// GLOBAL: LEGOINDY 0x00ad27a4
 static i32 load_nflowboxes = 0;
-// GLOBAL: LEGOINDY 0x00939088
 extern u8 cfgtab_flowbox[];
 
-// FUNCTION: LEGOINDY 0x00626f80
 void xFlowBoxCount(nufpar_s *parser) {
     ++load_nflowboxes;
 }
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x00626f90
 void GizFlowConfigFlowBox(NUFPAR *parser) {
     i32 i;
 
@@ -796,7 +747,6 @@ void GizFlowConfigFlowBox(NUFPAR *parser) {
     load_flowbox = (FLOWBOX_s *)((FLOWBOX *)load_flowbox + 1);
 }
 
-// FUNCTION: LEGOINDY 0x00627180
 void xParent(NUFPAR *parser) {
     if (load_nparents < 16) {
         i32 parent = NuFParGetInt(parser);
@@ -811,7 +761,6 @@ void xParent(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006271e0
 void xChild(NUFPAR *parser) {
     if (load_nchildren < 32) {
         i32 child = NuFParGetInt(parser);
@@ -836,17 +785,12 @@ GIZMO_s *GizmoFindByName(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name);
 void Unk_00626210(void);
 
 int NuStrNCat(char *dst, const char *src, int n);
-// GLOBAL: LEGOINDY 0x0093a03c
 extern i32 gizspecial_gizmotype_id;
-// GLOBAL: LEGOINDY 0x0093a7c4
 extern i32 gizrandom_gizmotype_id;
-// GLOBAL: LEGOINDY 0x0093a878
 extern i32 giztimer_gizmotype_id;
-// GLOBAL: LEGOINDY 0x009390e8
 extern u8 cfgtab_Gizmo[];
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x00627220
 void xGizmo(NUFPAR *parser) {
     FLOWBOXGIZMODATA *data;
     i32 name_size;
@@ -912,7 +856,6 @@ void xGizmo(NUFPAR *parser) {
     load_flowbox->freeplay = (load_g_flags & 0x20) == 0;
 }
 
-// FUNCTION: LEGOINDY 0x00627580
 void xGizmoType(NUFPAR *parser) {
     NuFParGetWord(parser);
     if (parser->word_buf != 0) {
@@ -920,7 +863,6 @@ void xGizmoType(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006275b0
 void xGizmoName(NUFPAR *parser) {
     NuFParGetWord(parser);
     if (parser->word_buf != 0) {
@@ -928,68 +870,55 @@ void xGizmoName(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006275e0
 void xStartInvis(NUFPAR *parser) {
     load_g_flags |= 1;
 }
 
-// FUNCTION: LEGOINDY 0x006275f0
 void xEndDeact(NUFPAR *parser) {
     load_g_flags |= 8;
 }
 
-// FUNCTION: LEGOINDY 0x00627600
 void xEndInvis(NUFPAR *parser) {
     load_g_flags |= 2;
 }
 
-// FUNCTION: LEGOINDY 0x00627610
 void xReverse(NUFPAR *parser) {
     load_g_flags |= 4;
 }
 
-// FUNCTION: LEGOINDY 0x00627620
 void xReverseInvis(NUFPAR *parser) {
     load_g_flags |= 0x80;
 }
 
-// FUNCTION: LEGOINDY 0x00627630
 void xNotFreeplay(NUFPAR *parser) {
     load_g_flags |= 0x40;
 }
 
-// FUNCTION: LEGOINDY 0x00627640
 void xNotStoryMode(NUFPAR *parser) {
     load_g_flags |= 0x20;
 }
 
-// FUNCTION: LEGOINDY 0x00627650
 void xOutputOnly(NUFPAR *parser) {
     load_g_flags = 0x10;
 }
 
-// FUNCTION: LEGOINDY 0x00627660
 void xGizTimer(NUFPAR *parser) {
     load_t_time = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00627680
 void xGizRandomTime(NUFPAR *parser) {
     load_t_randomTime = 1;
 }
 
-// FUNCTION: LEGOINDY 0x00627690
 void xRand_NumOutputs(NUFPAR *parser) {
     load_r_noutputs = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x006276b0
 void xRand_OutputChance(NUFPAR *parser) {
     i32 index = NuFParGetInt(parser);
     load_r_outputChance[index] = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x006276e0
 void xName(NUFPAR *parser) {
     NuFParGetWord(parser);
     if (parser->word_buf != 0) {
@@ -997,32 +926,26 @@ void xName(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00627710
 void xNumGizmos(NUFPAR *parser) {
     load_numgizmos = NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00627730
 void xAIAssistID(NUFPAR *parser) {
     load_flowbox->runtime_id = NuFParGetInt(parser);
 }
 
-// GLOBAL: LEGOINDY 0x00ad2640
 static i8 load_conditionParam;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x00627750
 void GizFlowConfigSumBox(NUFPAR *parser) {
     load_conditionParam = (i8)NuFParGetInt(parser);
 }
 
-// GLOBAL: LEGOINDY 0x00939160
 extern u8 cfgtab_Condition[];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x00627770
 extern "C" void GizFlow_LoadCondition(void) {
     FLOWBOXCONDITION *condition = (FLOWBOXCONDITION *)GizmoBufferAlloc(load_buff, load_endbuff, 4);
     if (condition != NULL) {
@@ -1031,7 +954,6 @@ extern "C" void GizFlow_LoadCondition(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006277a0
 void xCondition(NUFPAR *parser) {
     if (load_flowbox == 0) {
         return;
@@ -1059,7 +981,6 @@ void xCondition(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00627870
 void xConditionType(NUFPAR *parser) {
     i32 index = 0;
     NuFParGetWord(parser);
@@ -1077,7 +998,6 @@ void xConditionType(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006278e0
 void xMonitorInputs(NUFPAR *parser) {
     load_flowbox->state_flags |= 0x200;
 }
@@ -1097,11 +1017,10 @@ struct FLOWBOXACTION_s {
     GIZACTIONDEFN_s *definition; // 0xc
 };
 
-extern "C" { // GLOBAL: LEGOINDY 0x00ad2794
+extern "C" {
     GIZACTIONDEFN_s *gizactiondefs;
 }
 
-// FUNCTION: LEGOINDY 0x006278f0
 static GIZACTIONDEFN_s *GizFlowFindActionDef(char *name) {
     GIZACTIONDEFN_s *definition = gizactiondefs;
     if (definition == NULL) {
@@ -1117,7 +1036,6 @@ static GIZACTIONDEFN_s *GizFlowFindActionDef(char *name) {
 }
 
 // A copy of text in the level buffer, NULL for an empty string.
-// FUNCTION: LEGOINDY 0x00627930
 static char *GizFlowCopyString(char *text, VARIPTR *buffer, VARIPTR *end) {
     char *copy = NULL;
     if (text != NULL) {
@@ -1130,7 +1048,6 @@ static char *GizFlowCopyString(char *text, VARIPTR *buffer, VARIPTR *end) {
     return copy;
 }
 
-// FUNCTION: LEGOINDY 0x00627970
 void xAction(NUFPAR *parser) {
     i32 i;
     FLOWBOXACTION_s *previous = NULL;
@@ -1199,7 +1116,6 @@ void *GizmoFindByName(void *gizmo_sys, i32 type_id, char *name);
 
 void GizmoSetVisibility(struct GIZMOSYS_s *gizmo_sys, struct GIZMO *gizmo, i32 visible, i32 b);
 
-// FUNCTION: LEGOINDY 0x00627bd0
 void SetGizActionDefs(GIZACTIONDEFN_s *defs) {
     gizactiondefs = defs;
 }
@@ -1217,13 +1133,10 @@ NUFPAR *NuFParOpen(i32 file_handle);
 void NuFParClose(NUFPAR *parser);
 
 void Unk_00626200(char *path);
-// GLOBAL: LEGOINDY 0x0093905c
 extern u8 cfgtab_gitcount[];
-// GLOBAL: LEGOINDY 0x0093906c
 extern u8 cfgtab_git[];
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x00627be0
 GIZFLOW *LoadGizFlow(void *world, void *gizmo_sys, char *path, VARIPTR *buffer, VARIPTR *end) {
     FLOWREMAP remaps[96];
     GIZFLOW *flow = NULL;
@@ -1279,7 +1192,6 @@ GIZFLOW *LoadGizFlow(void *world, void *gizmo_sys, char *path, VARIPTR *buffer, 
     return flow;
 }
 
-// FUNCTION: LEGOINDY 0x00627db0
 void ResetGizFlowPointers(GIZFLOW *system) {
     FLOWBOX *box;
     i32 i;
@@ -1314,7 +1226,6 @@ void ResetGizFlowPointers(GIZFLOW *system) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00aab26c
 extern i32 FreePlay;
 
 struct FLOWPROGRESS {
@@ -1336,7 +1247,6 @@ typedef struct GIZFLOWPROGRESS { // size 0x144
     u32 output_state[16];        // 0x104
 } GIZFLOWPROGRESS;
 
-// FUNCTION: LEGOINDY 0x00627ec0
 void GizFlowStoreProgress(GIZFLOW *system, GIZFLOWPROGRESS *progress) {
     FLOWBOX *box;
     i32 i;
@@ -1369,7 +1279,6 @@ void GizFlowStoreProgress(GIZFLOW *system, GIZFLOWPROGRESS *progress) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00627f70
 extern "C" void SetGizFlowVisible(GIZFLOW *system) {
     FLOWBOX *box;
     FLOWBOXGIZMODATA *data;
@@ -1395,7 +1304,6 @@ extern "C" void SetGizFlowVisible(GIZFLOW *system) {
 }
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x00628270
 void ProcessGizFlow(GIZFLOW *system, f32 delta_time) {
     FLOWBOX *box;
     i32 i;
@@ -1413,7 +1321,6 @@ void ProcessGizFlow(GIZFLOW *system, f32 delta_time) {
 }
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x006282d0
 FLOWBOX *FlowBoxFindByName(GIZFLOW *system, char *name) {
     i32 i;
     if (system == NULL || name == NULL) {
@@ -1427,13 +1334,11 @@ FLOWBOX *FlowBoxFindByName(GIZFLOW *system, char *name) {
     return NULL;
 }
 
-// GLOBAL: LEGOINDY 0x00aab26c
 extern i32 FreePlay;
 #define FLOWBOX_OUTPUT_ONLY 0x1000
 #define FLOWBOX_STORY 0x4000
 #define FLOWBOX_FREEPLAY 0x2000
 
-// FUNCTION: LEGOINDY 0x00628330
 i32 ProcessGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
     FLOWBOXGIZMODATA *data;
     u32 flags;
@@ -1462,7 +1367,6 @@ i32 ProcessGizmoFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
 }
 
 // from saga-pc legoapi/gizflow.cpp
-// FUNCTION: LEGOINDY 0x00628400
 i32 ProcessActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
     i32 i;
     if (box->parent_count != 0) {

@@ -33,7 +33,6 @@ struct Unk636440Obj {
 
 #include "lb1/nu2api/numath/nuvec_api.h"
 
-// FUNCTION: LEGOINDY 0x00636440
 void Unk636440(Unk636440Obj *obj, f32 *m, nuvec_s *out) {
     f32 local[12];
     i32 i;

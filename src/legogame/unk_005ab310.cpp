@@ -73,7 +73,6 @@ typedef struct LEVERPROGRESS_s {
     u32 visible[1]; // 0x08
 } LEVERPROGRESS;
 
-// GLOBAL: LEGOINDY 0x009337d0
 extern char *Lever_OutputName;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
@@ -106,7 +105,6 @@ static void Lever_SetColour(LEVER *lever) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x009337c4
 extern f32 g_unk009337c4;
 
 extern "C" i32 EdFileReadInt(void);
@@ -216,7 +214,6 @@ void Lever_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005ab310
 i32 Lever_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
     if (gizmo != NULL && gizmo->object != NULL) {
         LEVER *lever = (LEVER *)gizmo->object;
@@ -231,7 +228,6 @@ i32 Lever_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x005ab370
 void Lever_GetAbsTargetPos(LEVER *lever, nuvec_s *out) {
     if (lever != NULL && out != NULL) {
         nuvec_s t = lever->v40;
@@ -415,7 +411,6 @@ void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
     ResetShadowMapRendering();
 }
 
-// FUNCTION: LEGOINDY 0x005aba30
 i32 Levers_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -434,12 +429,10 @@ void Levers_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void 
     }
 }
 
-// FUNCTION: LEGOINDY 0x005abac0
 char *Lever_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((LEVER *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005abae0
 i32 Lever_FullyPulledDown(LEVER *lever) {
     if (lever->visible && lever->being_pulled && lever->pull >= 0.6f) {
         return 1;
@@ -447,12 +440,10 @@ i32 Lever_FullyPulledDown(LEVER *lever) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005abb10
 i32 Lever_BeingPulled(LEVER *lever) {
     return lever->being_pulled;
 }
 
-// FUNCTION: LEGOINDY 0x005abb30
 i32 Lever_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     LEVER *lever = (LEVER *)gizmo->object;
     if ((lever->active && lever->visible) || b != 0) {
@@ -477,7 +468,6 @@ i32 Lever_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005abba0
 char *Lever_GetOutputName(GIZMO *gizmo, i32 output) {
     switch (output) {
         case 0:
@@ -490,17 +480,14 @@ char *Lever_GetOutputName(GIZMO *gizmo, i32 output) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005abbd0
 i32 Lever_GetNumOutputs(GIZMO *gizmo) {
     return 3;
 }
 
-// FUNCTION: LEGOINDY 0x005abbe0
 void *Levers_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(LEVERPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x005abc00
 void Levers_ClearProgress(void *world, void *progress_ptr) {
     LEVERPROGRESS *progress = (LEVERPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -510,7 +497,6 @@ void Levers_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x009f24b4
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
@@ -524,7 +510,6 @@ static inline void Lever_AbsTargetPosInline(LEVER *lever, nuvec_s *out) {
     *out = t;
 }
 
-// FUNCTION: LEGOINDY 0x005ac100
 static void Lever_NewPos(LEVER *lever, nuvec_s *pos) {
     nuvec_s p;
     lever->pos68 = *pos;
@@ -561,7 +546,6 @@ static void Lever_Reset(LEVER *lever) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005ac270
 void Lever_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL && gizmo->object != NULL) {
         LEVER *lever = (LEVER *)gizmo->object;
@@ -712,10 +696,8 @@ void Levers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x009337c8
 i32 lever_gizmotype_id = -1;
 
-// FUNCTION: LEGOINDY 0x005ac6b0
 ADDGIZMOTYPE *Levers_RegisterGizmo(i32 type_id) {
     static char *name = "Lever";
     static ADDGIZMOTYPE addtype;
@@ -803,10 +785,8 @@ typedef struct LEVERUSER_s {
     i16 type15b0; // 0x15b0
 } LEVERUSER;
 
-// FUNCTION: LEGOINDY 0x005ac7e0
 void Unk_005ac7e0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x005ac7f0
 void Unk_005ac7f0(void) {
 }

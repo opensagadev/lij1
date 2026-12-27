@@ -4,6 +4,8 @@
 #include "lb1/nu2api/nucore/numem.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nufloat.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
+#include "lb1/nu2api/numath/numtx_inline_unk.h"
 #include "lb1/nu2api/nusound/nusound_api.h"
 #include "lb1/nu2api/numusic/numusic_types.h"
 #include <string.h>
@@ -17,14 +19,11 @@ typedef struct nusoundinfo_s {
 } NUSOUNDINFO;
 
 i32 NuStrNICmp(const char *a, const char *b, i32 n);
-// GLOBAL: LEGOINDY 0x009f24a0
 extern i16 *g_soundMap;
-// GLOBAL: LEGOINDY 0x00a0a254
 extern NUSOUNDINFO *g_soundInfo;
 
 // close: block layout only; orig puts the map/flag "return -1" inline and
 // does not align the loop head, this moves it to the end and pads the loop.
-// FUNCTION: LEGOINDY 0x0054f230
 i32 GetSfxId(const char *name) {
     if (name == 0) {
         return -1;
@@ -56,12 +55,10 @@ i32 GetSfxId(const char *name) {
 #include "lb1/nu2api/nufile/nufpar.h"
 
 void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch);
-// GLOBAL: LEGOINDY 0x00a236f0
 extern f32 debris_render_global_time;
 
 void Unk_0054e1b0(const char *name);
 
-// FUNCTION: LEGOINDY 0x0054f2c0
 i32 FindSfxByName(const char *name, i32 n) {
     if (g_soundInfo == 0) {
         return -1;
@@ -77,7 +74,6 @@ i32 FindSfxByName(const char *name, i32 n) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x0054f320
 char *FUN_0054f320(i32 sfx_id) {
     if (sfx_id >= 0 && g_soundInfo != 0) {
         return g_soundInfo[sfx_id].sfx_name;
@@ -85,33 +81,26 @@ char *FUN_0054f320(i32 sfx_id) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x00931b38
 extern f32 g_masterVolume;
 
-// FUNCTION: LEGOINDY 0x0054f340
 void SetSfxGlobalF32(f32 v) {
     g_masterVolume = v;
 }
 
-// GLOBAL: LEGOINDY 0x00931b3c
 extern f32 g_audioFadeLevel;
 
-// FUNCTION: LEGOINDY 0x0054f350
 f32 Unk_0054f350(void) {
     return g_masterVolume;
 }
 
-// FUNCTION: LEGOINDY 0x0054f360
 void Unk_0054f360(f32 level) {
     g_audioFadeLevel = level;
 }
 
-// FUNCTION: LEGOINDY 0x0054f370
 f32 Unk_0054f370(void) {
     return g_audioFadeLevel;
 }
 
-// FUNCTION: LEGOINDY 0x0054f380
 i32 IsSfxLooping(i32 id) {
     if (id == -1 || g_soundInfo == 0) {
         return -1;
@@ -184,21 +173,15 @@ void NuSoundUnk0052b920(int p1, int p2, int p3, int p4, int p5, float p6, int p7
 void NuSoundUnk0052b750(int chan, int vol, int p3, int p4, float p5, int p6, float p7, float p8, int p9);
 
 void NuSoundUnk0052b7d0(int p1, int p2, int p3, int p4, float p5, int p6, float p7, float p8);
-// GLOBAL: LEGOINDY 0x00922bcc
 extern f32 g_nuSoundFadeStart;
-// GLOBAL: LEGOINDY 0x00922bc8
 extern f32 g_nuSoundFadeEnd;
-// GLOBAL: LEGOINDY 0x00931a34
 extern u32 g_nuSoundSeed;
-// GLOBAL: LEGOINDY 0x009e2f48
 extern f32 g_nuSoundListenerPos[];
-// GLOBAL: LEGOINDY 0x00a23fe8
 extern nuvec_s g_listenerLoopPosition;
 
 #define SFX_INFO(i) (((SfxPlayInfo *)g_soundInfo)[i])
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x0054f3b0
 void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
     SfxListenerView *listener;
     i32 priority;
@@ -334,7 +317,6 @@ void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
 }
 
 // from saga legoapi/audio/sfx.cpp
-// FUNCTION: LEGOINDY 0x0054f920
 void PlaySfxAndSetVolume(char *name, nuvec_s *position, f32 volume) {
     i32 id = GetSfxId(name);
     if (id != -1) {
@@ -366,24 +348,16 @@ typedef struct reverbdef_s {
     void *effect;    // 0x20
 } REVERBDEF;
 
-// GLOBAL: LEGOINDY 0x00a235b8
 static f32 g_audioVersion;
-// GLOBAL: LEGOINDY 0x00a236d0
 extern i32 num_reverb_defs;
-// GLOBAL: LEGOINDY 0x009f0990
 extern REVERBDEF reverb_defs[];
-// GLOBAL: LEGOINDY 0x009e3938
 extern char reverb_buffer[];
-// GLOBAL: LEGOINDY 0x009f2290
 extern char reverb_ptr[];
-// GLOBAL: LEGOINDY 0x00a235d0
 extern char g_audioBasePath[];
-// GLOBAL: LEGOINDY 0x00931b40
 extern char audioCom[];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x0054f960
 void PlaySfxAndSetPitch(char *name, NUVEC *position, f32 pitch) {
     i32 sfx_id = GetSfxId(name);
     if (sfx_id != -1) {
@@ -393,7 +367,6 @@ void PlaySfxAndSetPitch(char *name, NUVEC *position, f32 pitch) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x0054f9a0
 void PlaySfxAndSetVolumeAndPitch(char *name, NUVEC *position, f32 volume, f32 pitch) {
     i32 sfx_id = GetSfxId(name);
     if (sfx_id != -1) {
@@ -423,14 +396,10 @@ struct SfxEntryView {
     const char *f3c; // 0x3c
 };
 
-// GLOBAL: LEGOINDY 0x009f24a4
 extern SfxEntryView *g_soundInfoDefaults;
-// GLOBAL: LEGOINDY 0x00a235a4
 static i32 g_soundNameIndex = 0;
-// GLOBAL: LEGOINDY 0x009fda10
 extern char g_soundNames[];
 
-// FUNCTION: LEGOINDY 0x0054f9e0
 void SfxResetEntry(i32 id) {
     if (g_soundInfo == 0) {
         return;
@@ -463,21 +432,15 @@ void SfxResetEntry(i32 id) {
 #undef SFXE
 }
 
-// FUNCTION: LEGOINDY 0x0054fb30
 void fnAudioAudio(NUFPAR *fpar) {
     g_audioVersion = NuFParGetFloat(fpar);
 }
 
-// GLOBAL: LEGOINDY 0x00a0a428
 extern SFX_FILE_INFO *g_sfxFileInfo;
-// GLOBAL: LEGOINDY 0x00a235b4
 extern i32 g_sfxFileCount;
-// GLOBAL: LEGOINDY 0x00a235a0
 static i32 g_numSfxNames = 0;
 extern char g_sfxFilenameSlots[][64];
-// GLOBAL: LEGOINDY 0x00a2359c
 static i32 g_unk00a2359c = 0;
-// GLOBAL: LEGOINDY 0x009e4010
 extern i32 g_sfxRefCounts[];
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -499,7 +462,6 @@ __declspec(noinline) u32 SfxNameHash(const char *str) {
     return reg;
 }
 
-// FUNCTION: LEGOINDY 0x0054fb50
 void fnAudioSample(NUFPAR *fpar) {
     u32 hash;
     i32 i;
@@ -675,7 +637,6 @@ void fnAudioSample(NUFPAR *fpar) {
 #undef SFXE
 }
 
-// FUNCTION: LEGOINDY 0x005505a0
 void fnReverb(NUFPAR *fpar) {
     NuFParGetWord(fpar);
     if (num_reverb_defs < 0x40) {
@@ -687,7 +648,6 @@ void fnReverb(NUFPAR *fpar) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00550620
 REVERBDEF *FUN_00550620(i32 index) {
     if (index >= 0 && index < num_reverb_defs) {
         return &reverb_defs[index];
@@ -695,7 +655,6 @@ REVERBDEF *FUN_00550620(i32 index) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00550640
 void *FUN_00550640(const char *name) {
     for (i32 i = 0; i < num_reverb_defs; i++) {
         if (NuStrICmp(reverb_defs[i].name, name) == 0) {
@@ -707,12 +666,10 @@ void *FUN_00550640(const char *name) {
 
 void NuFParPopCom(NUFPAR *parser);
 
-// FUNCTION: LEGOINDY 0x00550690
 void Unk_00550690(NUFPAR *fpar) {
     NuFParPopCom(fpar);
 }
 
-// FUNCTION: LEGOINDY 0x005506a0
 void fnIfPlatform(NUFPAR *fpar) {
     i32 match = 0;
     NuFParGetWord(fpar);
@@ -727,7 +684,6 @@ void fnIfPlatform(NUFPAR *fpar) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00550710
 void fnBasePath(NUFPAR *fpar) {
     NuFParGetWord(fpar);
     NuStrCpy(g_audioBasePath, fpar->word_buf);
@@ -764,7 +720,6 @@ typedef struct music_playback_s { // size 0x24
     void *track_data;             // 0x20
 } MUSICPLAYBACK;
 
-// GLOBAL: LEGOINDY 0x00931b88
 extern MUSICPLAYBACK Music;
 
 i32 NuSound3PlayStereoV(i32 token, ...);
@@ -772,9 +727,7 @@ i32 NuSound3PlayStereoV(i32 token, ...);
 void NuSound3Update(void);
 
 void NuSound3StopStereoStream(i32 index);
-// GLOBAL: LEGOINDY 0x00a235c0
 extern i32 NOMUSIC;
-// GLOBAL: LEGOINDY 0x00a235bc
 extern i32 NOSOUND;
 
 void NuSound3SetSFXPitch(i32 pitch);
@@ -785,17 +738,11 @@ typedef struct sfxent_s {
     i32 a, b, c, d, e, f, g;
 } SFXENT;
 
-// GLOBAL: LEGOINDY 0x009f1290
 extern char g_reverbBase[];
-// GLOBAL: LEGOINDY 0x009e3938
 extern char *g_reverbBufPtr;
-// GLOBAL: LEGOINDY 0x00931b50
 extern char g_audioCom2[];
-// GLOBAL: LEGOINDY 0x00a2359c
 extern i32 g_sfxEntIdx;
-// GLOBAL: LEGOINDY 0x00a235bc
 extern i32 g_sfxFlag;
-// GLOBAL: LEGOINDY 0x009e3ef8
 extern char g_sfxClear[];
 
 NUFPAR *NuFParCreate(char *filename);
@@ -810,7 +757,6 @@ void NuSound3SetSampleTable(SFX_FILE_INFO *e, i32 a, i32 b);
 
 void NuSoundUnk0052be10(char *p, i32 n);
 
-// FUNCTION: LEGOINDY 0x00550740
 void LoadAudioConfig(char *filename, i32 a, i32 b) {
     NUFPAR *fpar;
     i32 count;
@@ -840,16 +786,11 @@ void LoadAudioConfig(char *filename, i32 a, i32 b) {
     NuSound3Update();
 }
 
-// GLOBAL: LEGOINDY 0x00a235b0
 extern SFX_FILE_INFO *g_sfxFileTable;
-// GLOBAL: LEGOINDY 0x00931a38
 extern char g_sfxConfigFilename[];
-// GLOBAL: LEGOINDY 0x00a0a360
 extern u16 g_globalSfxBits[];
-// GLOBAL: LEGOINDY 0x009e3ef8
 extern u16 g_sfxBits[];
 
-// FUNCTION: LEGOINDY 0x00550850
 void InitSfx(VARIPTR *cursor, VARIPTR end, const char *file) {
     i32 i;
     i32 sample;
@@ -899,7 +840,6 @@ void InitSfx(VARIPTR *cursor, VARIPTR end, const char *file) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00550aa0
 void PauseGameAudio(i32 ignored) {
     if (NOSOUND == 0) {
         NuSound3StopSFX();
@@ -910,28 +850,22 @@ void PauseGameAudio(i32 ignored) {
 #include <stddef.h>
 // TCS layout, from saga-pc legoapi/render/core/gameliball.h
 
-// GLOBAL: LEGOINDY 0x00a235b4
 extern i32 SfxFileCount;
-// GLOBAL: LEGOINDY 0x00a235b0
 extern SFX_FILE_INFO *SfxFileTable;
 
-// FUNCTION: LEGOINDY 0x00550ac0
 void Unk_00550ac0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00550ad0
 i32 Unk_00550ad0(void) {
     return g_unk00a2359c;
 }
 
-// FUNCTION: LEGOINDY 0x00550ae0
 i32 Unk_00550ae0(void) {
     return g_soundNameIndex;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00550af0
 void SfxSetFileTable(SFX_FILE_INFO *records) {
     i32 index;
 
@@ -950,7 +884,6 @@ void SfxSetFileTable(SFX_FILE_INFO *records) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00550bb0
 void PlayAMusic(i32 stream, i32 track, i32 volume, i32 one_shot) {
     if (NOSOUND == 0 && NOMUSIC == 0) {
         NuSound3StopStereoStream(stream);
@@ -975,7 +908,6 @@ void PlayAMusic(i32 stream, i32 track, i32 volume, i32 one_shot) {
 
 #define MUSIC_PLAYBACK_PLAYING 4
 
-// FUNCTION: LEGOINDY 0x00550b40
 static void MusicPlayStream(i32 stream, i32 track, i32 volume, f32 seek_offset, i32 one_shot) {
     if (NOSOUND == 0 && NOMUSIC == 0) {
         NuSound3StopStereoStream(stream);
@@ -988,35 +920,27 @@ static void MusicPlayStream(i32 stream, i32 track, i32 volume, f32 seek_offset, 
     }
 }
 
-// FUNCTION: LEGOINDY 0x00550c10
 i32 Unk_00550c10(void) {
     return Music.current_track;
 }
 
-// FUNCTION: LEGOINDY 0x00550c20
 i32 Unk_00550c20(void) {
     return Music.queued_track;
 }
 
-// GLOBAL: LEGOINDY 0x00931b9c
 extern f32 g_unk00931b9c;
 
-// FUNCTION: LEGOINDY 0x00550c30
 void Unk_00550c30(f32 value) {
     g_unk00931b9c = value;
 }
 
-// GLOBAL: LEGOINDY 0x00931a28
 extern f32 MusicVolume;
-// GLOBAL: LEGOINDY 0x00a235bc
 extern i32 g_unk00a235bc;
-// GLOBAL: LEGOINDY 0x00a235c0
 extern i32 g_unk00a235c0;
 
 void NuSoundUnk0052bb70(int which, int vol);
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00550c40
 void SetMusicVolume(f32 volume) {
     if (g_unk00a235bc == 0 && g_unk00a235c0 == 0) {
         MusicVolume = volume;
@@ -1026,22 +950,18 @@ void SetMusicVolume(f32 volume) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00931a2c
 extern f32 g_unk00931a2c;
 
-// FUNCTION: LEGOINDY 0x00550ca0
 void Unk_00550ca0(f32 value) {
     g_unk00931a2c = value;
 }
 
-// FUNCTION: LEGOINDY 0x00550cb0
 i32 Unk_00550cb0(void) {
     return Music.requested_track;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00550cc0
 void ResetPreSeek(void) {
     if (Music.state == MUSIC_PLAYBACK_DUAL_STREAM) {
         Music.current_track = -1;
@@ -1055,7 +975,6 @@ void ResetPreSeek(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00550d00
 void MusicPreSeek(i32 track) {
     if (NOSOUND != 0 || NOMUSIC != 0 || track < 0) {
         return;
@@ -1096,7 +1015,6 @@ void MusicPreSeek(i32 track) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00550e90
 void MusicPreSeekNow(i32 track) {
     if (track < 0 || track > SfxFileCount - 1) {
         return;
@@ -1111,7 +1029,6 @@ void MusicPreSeekNow(i32 track) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00550f50
 void MusicSeekOffset(i32 track, f32 seek_offset) {
     if (seek_offset < 0.0f) {
         seek_offset = Music.seek_offset;
@@ -1152,7 +1069,6 @@ void MusicSeekOffset(i32 track, f32 seek_offset) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005510e0
 void SoundStopMusic(void) {
     if (NOSOUND == 0 && NOMUSIC == 0) {
         NuSound3StopStereoStream(0);
@@ -1181,7 +1097,6 @@ void NuSound3FlushLoops(void);
 
 void NuSoundMgrUnklb1x00536140(void);
 
-// FUNCTION: LEGOINDY 0x00551170
 void FUN_00551170(void) {
     SoundStopMusic();
     NuSound3FlushLoops();
@@ -1191,7 +1106,6 @@ void FUN_00551170(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00551190
 i32 PlayingCutMusic(void) {
     u8 *delay = &(&Music.stream_ready)[1 - Music.primary_stream];
     if (*delay != 0) {
@@ -1206,7 +1120,6 @@ i32 PlayingCutMusic(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005511e0
 void ClearLinkedCutSceneMusic(void *context) {
     if (context == NULL || context == Music.track_data) {
         Music.track_data = NULL;
@@ -1215,7 +1128,6 @@ void ClearLinkedCutSceneMusic(void *context) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00551200
 void SetLinkedCutSceneMusic(void *context, i32 state) {
     Music.track_data = context;
     if (Music.state == MUSIC_PLAYBACK_DUAL_STREAM || Music.state == MUSIC_PLAYBACK_DUAL_STREAM_THEN_STOP ||
@@ -1237,7 +1149,6 @@ void SetLinkedCutSceneMusic(void *context, i32 state) {
 #define MUSIC_PLAYBACK_SWAP_FADE 5
 
 void NuSound3ResumeStereoStream(i32 index);
-// GLOBAL: LEGOINDY 0x00922be0
 extern i32 PCStereoChannel1B;
 
 void NuSound3PauseStereoStream(i32 index);
@@ -1252,7 +1163,6 @@ int NuSoundGetStereoStreamStatus(int flag);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00551240
 i32 PlayCutMusic(i32 track, i32 state, void *context) {
     i32 started = 0;
     if (g_unk00a235bc != 0 || g_unk00a235c0 != 0) {
@@ -1290,7 +1200,6 @@ i32 PlayCutMusic(i32 track, i32 state, void *context) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00551500
 void PlayAltGameMusic(i32 track) {
     Music.update_delay = 1;
     if (Music.requested_track == track && Music.pause_requested == 0) {
@@ -1307,7 +1216,6 @@ void NuSound3CancelCheckStereo(void);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00551400
 void PauseGameMusic(void) {
     if (NOMUSIC == 0 && NOSOUND == 0 && PCStereoChannel1B != -1 && Music.state != MUSIC_PLAYBACK_DUAL_STREAM &&
         Music.state != MUSIC_PLAYBACK_DUAL_STREAM_THEN_STOP && Music.state != MUSIC_PLAYBACK_DUAL_STREAM_PENDING) {
@@ -1329,7 +1237,6 @@ void PauseGameMusic(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00551480
 void RestoreGameMusic(void) {
     if ((NOMUSIC == 0 || NOSOUND == 0) && PCStereoChannel1B != -1) {
         if (Music.transition_frames <= 0x18) {
@@ -1359,7 +1266,6 @@ void NuSound3CancelCheckStereo(void);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00551600
 void StopAltGameMusic(void) {
     NuSound3CancelCheckStereo();
     NuSound3PauseStereoStream(1 - Music.primary_stream);
@@ -1373,7 +1279,6 @@ void StopAltGameMusic(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00551650
 void PauseGameCut(void) {
     struct music_playback_s *music;
     if (NOMUSIC != 0 || NOSOUND != 0 || PCStereoChannel1B == -1) {
@@ -1390,7 +1295,6 @@ void PauseGameCut(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005516a0
 void RestoreGameCut(void) {
     MUSICPLAYBACK *music = &Music;
 
@@ -1410,7 +1314,6 @@ void NuSound3FlushLoops(void);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005516f0
 void PauseGameSfx(void) {
     NuSound3StopSFX();
     NuSound3FlushLoops();
@@ -1418,12 +1321,10 @@ void PauseGameSfx(void) {
 }
 
 int NuSoundUnk0052bb50(int which);
-// GLOBAL: LEGOINDY 0x00922be0
 extern int g_unk00922be0;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00551710
 void PlayMusic(i32 track, i32 mode) {
     if (g_unk00a235bc != 0 || g_unk00a235c0 != 0) {
         return;
@@ -1479,7 +1380,6 @@ void PlayMusic(i32 track, i32 mode) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005519c0
 void SwapMusic(i32 mode) {
     i32 previous_track;
     i32 track;
@@ -1511,7 +1411,6 @@ void SwapMusic(i32 mode) {
 }
 
 extern "C" void NuSound3SetStreamVolume(i32 stream, i32 vol);
-// GLOBAL: LEGOINDY 0x00931a28
 extern f32 MusicVolume;
 
 struct INSTNUGCUTSCENE {
@@ -1521,7 +1420,6 @@ struct INSTNUGCUTSCENE {
 
 #define NUGCUTSCENE_INST_PLAYING 2
 
-// FUNCTION: LEGOINDY 0x00551b00
 void SoundUpdate(f32 frame_time) {
     if (Music.update_delay != 0 || frame_time == 0.0f) {
         return;
@@ -1615,19 +1513,16 @@ void SoundUpdate(f32 frame_time) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00551eb0
 i32 Unk_00551eb0(void) {
     return Music.state;
 }
 
-// FUNCTION: LEGOINDY 0x00551ec0
 i32 Unk_00551ec0(void) {
     return 0;
 }
 
 extern void(__stdcall *g_unk02a178fc)(void *);
 
-// FUNCTION: LEGOINDY 0x00551ed0
 static __declspec(noinline) void Unk_00551ed0(void *p) {
     g_unk02a178fc(p);
 }
@@ -1639,7 +1534,6 @@ void Unk_InlineUser_00551ed0(void *p) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00551ee0
 i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second) {
     f64 four_ac;
     f64 b_squared;
@@ -1669,12 +1563,10 @@ i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second) {
 #include <stdlib.h>
 
 #include "lb1/nu2api/numusic/debris_types.h"
-// GLOBAL: LEGOINDY 0x00a236e4
 extern volatile i32 g_unk00a236e4;
 
 extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 
-// FUNCTION: LEGOINDY 0x00551fe0
 void FUN_00551fe0() {
     while (g_unk00a236e4 != 0) {
         Sleep(1);
@@ -1684,7 +1576,6 @@ void FUN_00551fe0() {
 
 // write it here
 
-// FUNCTION: LEGOINDY 0x00552010
 void Unk_00552010(void) {
     g_unk00a236e4 = 0;
 }
@@ -1697,14 +1588,12 @@ struct Unk0055bb80Entry {
     char pad1[0x330 - 0x186];
 };
 
-// FUNCTION: LEGOINDY 0x00552ff0
 void FUN_00552ff0(DEBRISKEY *key, DEBRIS_INFO *effect, DEBRISPARTICLE *particle) {
     particle->momentum.x = particle->position.x * (f64)2.0f;
     particle->momentum.z = particle->position.z * (f64)2.0f;
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00553010
 void GenDebMomAdjFromPosAll(DEBRISKEY *key, DEBRIS_INFO *effect, DEBRISPARTICLE *particle) {
     particle->momentum.x = particle->position.x * (f64)5.4f;
     particle->momentum.y = particle->position.y * (f64)5.4f;
@@ -1712,26 +1601,22 @@ void GenDebMomAdjFromPosAll(DEBRISKEY *key, DEBRIS_INFO *effect, DEBRISPARTICLE 
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00553040
 void GenDebMomAdjFromPosRev(DEBRISKEY *key, DEBRIS_INFO *effect, DEBRISPARTICLE *particle) {
     particle->momentum.x = -particle->position.x;
     particle->momentum.z = -particle->position.z;
 }
 
-// FUNCTION: LEGOINDY 0x00553060
 void FUN_00553060(DEBRISKEY *key, DEBRIS_INFO *effect, DEBRISPARTICLE *particle) {
     particle->momentum.x = particle->position.x * (f64)4.0f;
     particle->momentum.z = particle->position.z * (f64)4.0f;
 }
 
-// FUNCTION: LEGOINDY 0x00553080
 void FUN_00553080(DEBRISKEY *key, DEBRIS_INFO *effect, DEBRISPARTICLE *particle) {
     particle->momentum.x = particle->position.x * (f64)16.0f;
     particle->momentum.z = particle->position.z * (f64)16.0f;
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005530a0
 void GenDebMomAdjFromPosRevTree(DEBRISKEY *key, DEBRIS_INFO *effect, DEBRISPARTICLE *particle) {
     particle->momentum.x += particle->position.x * -(f64)0.6f;
     particle->momentum.z += particle->position.z * -(f64)0.6f;
@@ -1739,15 +1624,10 @@ void GenDebMomAdjFromPosRevTree(DEBRISKEY *key, DEBRIS_INFO *effect, DEBRISPARTI
     particle->inverse_lifetime = 64.0 / ((f32)rand() * effect->particle_lifetime / 1503238528.0 + effect->particle_lifetime);
 }
 
-// GLOBAL: LEGOINDY 0x00a23700
 extern u32 debris_trash_size;
-// GLOBAL: LEGOINDY 0x00931ff8
 extern i32 EDPP_MAX_DMADEBTYPES;
-// GLOBAL: LEGOINDY 0x00931fe8
 extern i32 debrischunksglass;
-// GLOBAL: LEGOINDY 0x00931fe4
 extern i32 debrischunks;
-// GLOBAL: LEGOINDY 0x00a236fc
 extern u32 debris_trash_space;
 
 struct CopyMtl {
@@ -1768,7 +1648,6 @@ struct numtl_s;
 
 void NuMtlUpdate(numtl_s *mtl);
 
-// FUNCTION: LEGOINDY 0x00553130
 CopyMtl *CreateCopyMat(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode, i32 depth_mode, i32 filter_mode) {
     CopyMtl *material;
     CopyMtl *original = source;
@@ -1795,7 +1674,6 @@ CopyMtl *CreateCopyMat(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode, i32 
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005531e0
 void DebrisReserveTrashableSpace(VARIPTR *buffer, VARIPTR end, i32 chunk_count, i32 glass_chunk_count) {
     if (debris_trash_space == 0) {
         u32 start = (buffer->addr + 0x7f) & ~0x7f;
@@ -1810,11 +1688,9 @@ void DebrisReserveTrashableSpace(VARIPTR *buffer, VARIPTR end, i32 chunk_count, 
 struct debris_particle_chunk_s;
 extern struct debris_particle_chunk_s **freedebchunks;
 extern struct debris_particle_chunk_s **freedebchunksglass;
-// GLOBAL: LEGOINDY 0x00a23584
 extern DEBRIS_RENDER_CHUNK *ParticleChunkToRender;
 extern i32 freedebchkptr;
 extern i32 freedebchkptrg;
-// GLOBAL: LEGOINDY 0x00a2371c
 extern struct debris_part_header_s **DmaDebTypes;
 
 i32 NuTexRead(char *path, VARIPTR *buf, VARIPTR buf_end);
@@ -1842,7 +1718,6 @@ extern DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
 
 extern i32 debris_setup_called;
 
-// FUNCTION: LEGOINDY 0x00553240
 void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
     u32 cursor;
     i32 i;
@@ -1903,7 +1778,6 @@ void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005534a0
 static CopyMtl *FUN_005534a0(char *path, VARIPTR *buffer, VARIPTR buffer_end, i32 disable_depth_write, i32 alpha_mode, i32 sort_priority,
                              i32 depth_mode) {
     i32 texture_id = NuTexRead(path, buffer, buffer_end);
@@ -1930,7 +1804,6 @@ CopyMtl *Unk_InlineUser_005534a0(char *path, VARIPTR *buffer, VARIPTR buffer_end
     return FUN_005534a0(path, buffer, buffer_end, a, b, c, d);
 }
 
-// FUNCTION: LEGOINDY 0x00553530
 void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK **stack) {
     DEBRIS_RENDER_CHUNK *current;
     DEBRIS_RENDER_CHUNK *next;
@@ -1968,7 +1841,6 @@ void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK **sta
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005535b0
 void RemoveChunkFromRenderStack(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK **stack) {
     if (*stack == chunk) {
         DEBRIS_RENDER_CHUNK *next = chunk->next;
@@ -1991,13 +1863,11 @@ void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m);
 
 float NuRandFloatSeeded(unsigned int *seed);
-// GLOBAL: LEGOINDY 0x00931ffc
 extern u32 debrisseed;
 
 extern void FUN_006c5280(DEBRIS_INFO *);
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00552020
 DEBRISPARTICLE *GenDebIndex(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
@@ -2061,7 +1931,6 @@ void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
 
 void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
-// FUNCTION: LEGOINDY 0x00552300
 DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
@@ -2125,7 +1994,6 @@ DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect, float tim
 
 void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 
-// FUNCTION: LEGOINDY 0x005525f0
 DEBRISPARTICLE *GenDebIndexRadialRotor(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
@@ -2196,11 +2064,6 @@ DEBRISPARTICLE *GenDebIndexRadialRotor(DEBRISKEY *key, DEBRIS_INFO *effect, floa
     return particle;
 }
 
-extern "C" f32 NuSinApprox(i32 angle);
-
-extern "C" i32 NuASin(f32 sine);
-
-// FUNCTION: LEGOINDY 0x00552920
 DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
@@ -2266,7 +2129,6 @@ DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect, f
     return particle;
 }
 
-// FUNCTION: LEGOINDY 0x00552c70
 DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
@@ -2336,23 +2198,16 @@ DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect, float
     return particle;
 }
 
-// FUNCTION: LEGOINDY 0x00552fd0
 DEBRISPARTICLE *FUN_00552fd0(DEBRISKEY *key, DEBRIS_INFO *effect, f32 time) {
     return GenDebIndex(key, effect, time);
 }
 
-// GLOBAL: LEGOINDY 0x00a23748
 extern i32 debris_sort_this_stack;
-// GLOBAL: LEGOINDY 0x009f2414
 extern struct debris_render_chunk_s *ParticleChunkRenderStack[5];
-// GLOBAL: LEGOINDY 0x00a2374c
 extern i32 debris_update_this_stack;
-// GLOBAL: LEGOINDY 0x00932060
 extern i32 debris_update_delay;
-// GLOBAL: LEGOINDY 0x0093205c
 extern i32 g_unk0093205c;
 
-// FUNCTION: LEGOINDY 0x00553600
 void SortDebrisRenderStack(void) {
     i32 stack_index;
     i32 start;
@@ -2397,7 +2252,6 @@ void SortDebrisRenderStack(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005536b0
 void UpdateDebrisRenderStackPriority(void) {
     i32 stack_index;
     i32 start;
@@ -2437,12 +2291,10 @@ void UpdateDebrisRenderStackPriority(void) {
         }
     }
 }
-// GLOBAL: LEGOINDY 0x00a23730
 extern struct debris_key_s *debkeydata;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005537c0
 i32 DebAlloc(void) {
     i32 i;
     i32 slot;
@@ -2472,7 +2324,6 @@ i32 DebAlloc(void) {
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005538e0
 void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CONTROL **stack) {
     while (*stack != NULL && control->expiry_time > (*stack)->expiry_time) {
         stack = &(*stack)->next;
@@ -2482,7 +2333,6 @@ void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CONTROL 
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00553920
 void RemoveChunkControlFromStack(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CONTROL **stack) {
     DEBRIS_CHUNK_CONTROL **link = stack;
     while (*link != NULL) {
@@ -2497,15 +2347,11 @@ void RemoveChunkControlFromStack(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CON
 
 // TCS layout, from saga-pc nu2api/nustencilshadows_PC.h
 typedef struct debris_particle_chunk_s DEBRIS_PARTICLE_CHUNK;
-// GLOBAL: LEGOINDY 0x00a0a250
 extern i32 freechunkcontrolsptr;
-// GLOBAL: LEGOINDY 0x009e5918
 extern DEBRIS_CHUNK_CONTROL **freechunkcontrols;
-// GLOBAL: LEGOINDY 0x009f2320
 extern DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2];
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00553960
 void RemoveAnyChunkControls(DEBRIS_PARTICLE_CHUNK *chunk) {
     i32 i;
     for (i = 0; i < 2; ++i) {
@@ -2524,7 +2370,6 @@ void RemoveAnyChunkControls(DEBRIS_PARTICLE_CHUNK *chunk) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005539d0
 void DebrisStatusAlwaysOff(i32 *handle) {
     if (*handle != -1) {
         debkeydata[*handle].status = 0;
@@ -2533,7 +2378,6 @@ void DebrisStatusAlwaysOff(i32 *handle) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005539f0
 void DebrisStatusAlwaysOn(i32 *handle) {
     if (*handle != -1) {
         debkeydata[*handle].status = 2;
@@ -2544,18 +2388,15 @@ void DebFreeChunksInstantly(i32 *);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00553a10
 void DebrisStatusNormal(i32 *handle) {
     if (*handle != -1) {
         debkeydata[*handle].status = 1;
     }
 }
-// GLOBAL: LEGOINDY 0x00a23728
 extern struct debris_info_s **debtab;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00553a30
 void DebrisTypeStatusAlwaysOff(i32 type) {
     if (type != -1) {
         debtab[type]->status = 0;
@@ -2564,7 +2405,6 @@ void DebrisTypeStatusAlwaysOff(i32 type) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00553a50
 void DebrisTypeStatusAlwaysOn(i32 type) {
     if (type != -1) {
         debtab[type]->status = 2;
@@ -2573,21 +2413,17 @@ void DebrisTypeStatusAlwaysOn(i32 type) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00553a70
 void DebrisTypeStatusNormal(i32 index) {
     if (index != -1) {
         debtab[index]->status = 1;
     }
 }
 
-// GLOBAL: LEGOINDY 0x009e597c
 extern i32 freeDmaDebType;
-// GLOBAL: LEGOINDY 0x00a23724
 extern i32 debinf_count;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00553a90
 void DebrisTypesReleaseDmaData(void) {
     i32 i;
     for (i = 1; i < debinf_count; ++i) {
@@ -2598,7 +2434,6 @@ void DebrisTypesReleaseDmaData(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00553b00
 void DebFreeChunksInstantly(i32 *handle) {
     DEBRIS_INFO *effect;
     i32 i;
@@ -2653,7 +2488,6 @@ void DebFreeChunksInstantly(i32 *handle) {
     debkeydata[*handle].particle_cursor = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00553e30
 void DebFreeOrphansInstantly(DEBRIS_INFO *effect) {
     i32 i;
     i32 panel_time;
@@ -2689,7 +2523,6 @@ void DebFreeOrphansInstantly(DEBRIS_INFO *effect) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00554000
 void DebFreeAllChunksInstantly(void) {
     i32 i;
     for (i = 0; i < maxdebkeys; ++i) {
@@ -2704,7 +2537,6 @@ void DebFreeAllChunksInstantly(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00554050
 void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z) {
     if (handle != -1) {
         debkeydata[handle].position.x = x;
@@ -2716,7 +2548,6 @@ void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005540b0
 void DebrisEmitterMomentum(i32 handle, f32 x, f32 y, f32 z) {
     if (handle != -1) {
         debkeydata[handle].emitter_momentum.x = x;
@@ -2727,7 +2558,6 @@ void DebrisEmitterMomentum(i32 handle, f32 x, f32 y, f32 z) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00554100
 void DebrisParticleMomentum(i32 handle, f32 x, f32 y, f32 z) {
     if (handle != -1) {
         debkeydata[handle].momentum.x = x;
@@ -2738,7 +2568,6 @@ void DebrisParticleMomentum(i32 handle, f32 x, f32 y, f32 z) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00554150
 void DebrisPosOrientationMtx(i32 handle, NUMTX *source) {
     if (handle != -1) {
         debkeydata[handle].effect_orientation = *source;
@@ -2754,7 +2583,6 @@ void DebrisPosOrientationMtx(i32 handle, NUMTX *source) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005541e0
 void DebrisOrientationMtx(i32 handle, NUMTX *source) {
     if (handle != -1) {
         debkeydata[handle].effect_orientation = *source;
@@ -2767,7 +2595,6 @@ void DebrisOrientationMtx(i32 handle, NUMTX *source) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00554240
 void DebrisEmitterOrientationMtx(i32 handle, NUMTX *source) {
     if (handle != -1) {
         debkeydata[handle].emitter_orientation = *source;
@@ -2780,7 +2607,6 @@ void DebrisEmitterOrientationMtx(i32 handle, NUMTX *source) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005542b0
 void DebrisReflectionOrientation(i32 handle, i16 x, i16 y, f32 plane, f32 scale) {
     if (handle != -1) {
         debkeydata[handle].reflection_x = x;
@@ -2795,14 +2621,11 @@ void DebrisReflectionOrientation(i32 handle, i16 x, i16 y, f32 plane, f32 scale)
 #define DEBRIS_DRAW_PANEL 4 /* timed by panelglobaltime */
 
 float NuRandFloatSeeded(unsigned int *seed);
-// GLOBAL: LEGOINDY 0x00931ffc
 extern u32 debrisseed;
-// GLOBAL: LEGOINDY 0x00a23728
 extern struct debris_info_s **debtab;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00554310
 i32 DebrisGetParticleCount(i32 handle) {
     if (handle == -1) {
         return 0;
@@ -2812,7 +2635,6 @@ i32 DebrisGetParticleCount(i32 handle) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00554340
 void DebrisStartOffsetEx(DEBRISKEY *key, f32 offset) {
     i32 frame_count = (i32)(60.0 * offset);
     DEBRIS_INFO *effect;
@@ -2848,14 +2670,12 @@ void DebrisStartOffsetEx(DEBRISKEY *key, f32 offset) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005544b0
 void DebrisStartOffset(i32 handle, f32 offset) {
     DebrisStartOffsetEx(debkeydata + handle, offset);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005544e0
 void DebrisSetTrigger(i32 handle, i32 first, i32 second, f32 third) {
     if (handle != -1) {
         debkeydata[handle].trigger_first = first;
@@ -2863,12 +2683,10 @@ void DebrisSetTrigger(i32 handle, i32 first, i32 second, f32 third) {
         debkeydata[handle].switch_variable = third;
     }
 }
-// GLOBAL: LEGOINDY 0x00a23734
 extern struct debris_key_s *debris_keystack;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00554530
 void DebrisSetGroupID(i32 handle, i16 group) {
     if (handle != -1) {
         debkeydata[handle].render_group = group;
@@ -2877,7 +2695,6 @@ void DebrisSetGroupID(i32 handle, i16 group) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00554560
 void DebrisSetPriority(i32 handle, i16 priority, u8 automatic) {
     if (handle != -1) {
         debkeydata[handle].timed_flags = automatic;
@@ -2897,7 +2714,6 @@ void DebrisSetPriority(i32 handle, i16 priority, u8 automatic) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005545a0
 u16 DebrisQueryPriority(i32 effect_index) {
     if (effect_index >= 0 && effect_index < debinf_count && debtab[effect_index] != NULL) {
         switch (debtab[effect_index]->particle_type) {
@@ -2916,7 +2732,6 @@ u16 DebrisQueryPriority(i32 effect_index) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00554610
 void DebrisSetDrawFlag(i32 handle, i8 draw_flag) {
     if (handle != -1) {
         debkeydata[handle].draw_enabled = draw_flag;
@@ -2926,7 +2741,6 @@ struct NUGSCN_s;
 
 i16 NuPortalWhichRoom(NUGSCN_s *scene, NUVEC *pos);
 
-// FUNCTION: LEGOINDY 0x00554640
 void DebrisSetRoomID(i32 handle, NUGSCN_s *scene) {
     if (scene != NULL) {
         debkeydata[handle].portal_room = NuPortalWhichRoom(scene, &debkeydata[handle].position);
@@ -2939,13 +2753,11 @@ void DebrisSetRoomID(i32 handle, NUGSCN_s *scene) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005546d0
 void DebrisSetDetailLevels(i32 handle, i32 detail_levels) {
     debkeydata[handle].orientation_flags = (u8)detail_levels;
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005546f0
 void AddDebrisEffectToStack(DEBRISKEY *key) {
     if (debris_keystack != NULL) {
         debris_keystack->next = key;
@@ -2954,7 +2766,6 @@ void AddDebrisEffectToStack(DEBRISKEY *key) {
     debris_keystack = key;
 }
 
-// FUNCTION: LEGOINDY 0x00554720
 void RemoveDebrisEffectFromStack(DEBRISKEY *key) {
     if (key->next == NULL) {
         debris_keystack = key->previous;
@@ -2971,15 +2782,12 @@ void RemoveDebrisEffectFromStack(DEBRISKEY *key) {
     key->previous = NULL;
 }
 
-// GLOBAL: LEGOINDY 0x00a236f4
 extern f32 debris_render_panel_time;
 
 void DebrisTimeSlip(i32);
-// GLOBAL: LEGOINDY 0x00a236f0
 extern f32 debris_render_global_time;
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00554790
 void DebrisProcessSpheres(DEBRISPARTICLE *particle, f32 time, DEBRIS_INFO *effect, DEBRISKEY *key, i32 finite) {
     if (time >= key->sphere_next_time) {
         if (key->sphere_skip_count > 0) {
@@ -3001,8 +2809,6 @@ void DebrisProcessSpheres(DEBRISPARTICLE *particle, f32 time, DEBRIS_INFO *effec
     }
 }
 
-#include "lb1/nu2api/numath/numtx_inline_unk.h"
-
 // Not paired with a LIJ1 address: the functions here need it.
 static __inline f32 DebrisFabs(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffff;
@@ -3015,16 +2821,13 @@ static __inline f32 DebrisFabs(f32 value) {
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-// GLOBAL: LEGOINDY 0x00a23740
 extern i32 g_unk00a23740;
 
-// FUNCTION: LEGOINDY 0x005548e0
 void SetUnk00a23740(i32 v) {
     g_unk00a23740 = v;
 }
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005548f0
 void DebrisDrawCalculateClipBoxes(DEBRIS_INFO *effect, DEBRISKEY *key) {
     NUMTX matrix;
     f32 padding;
@@ -3075,7 +2878,6 @@ void DebrisDrawCalculateClipBoxes(DEBRIS_INFO *effect, DEBRISKEY *key) {
     DebrisMtxCopyPrivate(&key->clip_matrix, &matrix);
 }
 
-// FUNCTION: LEGOINDY 0x00554bb0
 DEBRISKEY *FUN_00554bb0(i32 id) {
     for (DEBRISKEY *key = debris_keystack; key != NULL; key = key->previous) {
         if (key->trigger_second != -1 && key->trigger_second == id) {
@@ -3085,12 +2887,9 @@ DEBRISKEY *FUN_00554bb0(i32 id) {
     return NULL;
 }
 
-// GLOBAL: LEGOINDY 0x00a23710
 extern i16 *freedebkeys;
-// GLOBAL: LEGOINDY 0x00931fe0
 extern f32 g_debrisSetterF32;
 
-// FUNCTION: LEGOINDY 0x005554d0
 void SetDebrisF32(f32 v) {
     g_debrisSetterF32 = v;
 }
@@ -3126,7 +2925,6 @@ struct debris_key_slip_s {
 };
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005554e0
 void DebrisTimeSlip(i32 group) {
 #define SLIP_KEYS ((struct debris_key_slip_s *)debkeydata)
     DEBRIS_CHUNK_CONTROL *control;
@@ -3186,7 +2984,6 @@ void DebrisTimeSlip(i32 group) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x005558b0
 void DebrisProcessTimeSlip(void) {
     if (debris_render_global_time < globaltime - 1.0) {
         DebrisTimeSlip(0);
@@ -3200,11 +2997,9 @@ void DebrisProcessTimeSlip(void) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00a236f8
 extern i32 globalframes;
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00555950
 void DebrisFreeOldestDmaDebTypeTable(void) {
     i32 i;
     i32 oldest = 0;
@@ -3227,7 +3022,6 @@ void DebrisFreeOldestDmaDebTypeTable(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00555b90
 void DebrisResetGlobalTime(void) {
     globalframes = 0;
     panelglobaltime = 0.0f;
@@ -3247,7 +3041,6 @@ void DebrisResetGlobalTime(void) {
 extern void FUN_006c5280(DEBRIS_INFO *);
 
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00555bc0
 void DebrisReScale(i32 effect_index, f32 scale) {
     DEBRIS_INFO *effect;
     i32 i;
@@ -3291,7 +3084,6 @@ struct DebColView {
     u8 col[8][8];
 };
 
-// FUNCTION: LEGOINDY 0x00555da0
 void DebrisReColour(i32 index, i32 r, i32 g, i32 b) {
     if (index >= 0 && index < debinf_count) {
         DebColView *e = (DebColView *)debtab[index];
@@ -3311,7 +3103,6 @@ void DebrisReColour(i32 index, i32 r, i32 g, i32 b) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00555ed0
 DEBRIS_INFO *DebrisGetInfo(i32 index) {
     if (index >= 0 && index < debinf_count && debtab[index] != NULL) {
         return debtab[index];
@@ -3321,7 +3112,6 @@ DEBRIS_INFO *DebrisGetInfo(i32 index) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-// FUNCTION: LEGOINDY 0x00555f00
 f32 DebrisGetCycleTime(i32 index) {
     if (index >= 0 && index < debinf_count && debtab[index] != NULL) {
         DEBRIS_INFO *info = debtab[index];
@@ -3330,10 +3120,8 @@ f32 DebrisGetCycleTime(i32 index) {
     return 0.0f;
 }
 
-// GLOBAL: LEGOINDY 0x009e5954
 extern i32 edpp_page_used[];
 
-// FUNCTION: LEGOINDY 0x00555f40
 i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore) {
     i32 i;
 

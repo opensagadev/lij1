@@ -1,56 +1,34 @@
 // gameapi/gamepads_unk.cpp: ported from lb1 (tools/mapping/port.py).
 #include "lb1/gameapi/timer_unk.h"
 #include <string.h>
-// GLOBAL: LEGOINDY 0x00a90340
 extern VARIPTR superbuffer_end;
-// GLOBAL: LEGOINDY 0x00a90310
 extern VARIPTR permbuffer_end;
-// GLOBAL: LEGOINDY 0x00a90308
 extern VARIPTR permbuffer_base;
-// GLOBAL: LEGOINDY 0x00a9030c
 extern VARIPTR permbuffer_ptr;
 
 // from saga-pc legoapi/buffers.cpp
-// FUNCTION: LEGOINDY 0x00594bf0
 void StartPerm(void) {
     permbuffer_ptr.addr = permbuffer_base.addr;
     permbuffer_end.addr = superbuffer_end.addr;
 }
 
-// GLOBAL: LEGOINDY 0x00a9030c
 extern VARIPTR permbuffer_ptr;
-// GLOBAL: LEGOINDY 0x00a90300
 extern i32 permbuffer_size;
-// GLOBAL: LEGOINDY 0x00a90324
 extern VARIPTR characterbuffer_ptr;
-// GLOBAL: LEGOINDY 0x00a90320
 extern VARIPTR characterbuffer_base;
-// GLOBAL: LEGOINDY 0x00a90328
 extern VARIPTR characterbuffer_end;
-// GLOBAL: LEGOINDY 0x00a9033c
 extern VARIPTR superbuffer_ptr;
-// GLOBAL: LEGOINDY 0x00a90338
 extern VARIPTR superbuffer_base;
-// GLOBAL: LEGOINDY 0x00aae368
 extern u32 g_wi0_start;
-// GLOBAL: LEGOINDY 0x00aae36c
 extern u32 g_wi0_giz;
-// GLOBAL: LEGOINDY 0x00aae370
 extern u32 g_wi0_end;
-// GLOBAL: LEGOINDY 0x00ab3698
 extern u32 g_wi1_start;
-// GLOBAL: LEGOINDY 0x00ab369c
 extern u32 g_wi1_giz;
-// GLOBAL: LEGOINDY 0x00ab36a0
 extern u32 g_wi1_end;
-// GLOBAL: LEGOINDY 0x00a90344
 extern VARIPTR editbuffer_end;
-// GLOBAL: LEGOINDY 0x00905480
 extern i32 CHARACTERBUFFERSIZE;
-// GLOBAL: LEGOINDY 0x00a90348
 extern i32 EDITBUFFERENDSIZE;
 
-// FUNCTION: LEGOINDY 0x00594c10
 void EndPerm(void) {
     u32 aligned = (permbuffer_ptr.addr + 3U) & ~3U;
     u32 world_start;
@@ -147,7 +125,6 @@ typedef struct APIOBJECT_s {
     i8 player_index; // 0x24c
 } APIOBJECT;
 
-// FUNCTION: LEGOINDY 0x00594df0
 i32 GameAudio_GetPlrSfxBits(void *object_ptr) {
     APIOBJECT *object = (APIOBJECT *)object_ptr;
     if (object != 0 && (object->flags_low & 0x80)) {

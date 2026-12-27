@@ -28,7 +28,6 @@ struct GCDataView_s {
     char pad1ca[0x240 - 0x1ca];
 };
 
-// GLOBAL: LEGOINDY 0x00ad1744
 static CollectEntry_s *g_unk00ad1744;
 extern GCDataView_s *GCDataList;
 
@@ -71,7 +70,6 @@ struct CDATA48_s {
     u8 pad8[0x48 - 8];
 };
 
-// GLOBAL: LEGOINDY 0x00ace978
 extern CDATA48_s *CDataList;
 
 struct UnkCollectionlb1x_4f7_920 {
@@ -86,7 +84,6 @@ struct UnkCollectionlb1x_4f7_920 {
 };
 
 // from saga-pc legoapi/collection.cpp
-// FUNCTION: LEGOINDY 0x00615450
 void Collection_GetPos(COLLECTION_s *collection, i32 id, float *x, float *y) {
     i32 i;
 
@@ -146,7 +143,6 @@ i32 Collection_Got(i32 id) {
 i32 AddToCollection(i32);
 
 // from saga-pc legoapi/collection.cpp
-// FUNCTION: LEGOINDY 0x00615750
 extern "C" void CollectAllCharacters(i32 only_story) {
     i32 i;
 
@@ -163,7 +159,6 @@ struct Unk6157a0List {
     u16 count;
 };
 
-// FUNCTION: LEGOINDY 0x006157a0
 i32 FUN_006157a0(Unk6157a0List *list, u32 mask, u32 value, i16 *out, i32 *first, i32 *second, i32 unused) {
     i32 n = 0;
     if (first != NULL) {
@@ -599,7 +594,6 @@ struct GIZMOPICKUPSYS_s_616130 {
 };
 
 // from lb1 gameapi/unk_00616130.cpp
-// FUNCTION: LEGOINDY 0x00616130
 static i32 FindPickupTypeIndex(u8 type_code) {
     i32 index;
     for (index = 0; index < (*(GIZMOPICKUPSYS_s_616130 **)&GizmoPickupSys)->count; ++index) {
@@ -615,7 +609,6 @@ void Unk_InlineUser_00616130(u8 *codes, i32 *out) {
     out[1] = FindPickupTypeIndex(codes[1]);
 }
 
-// FUNCTION: LEGOINDY 0x00616710
 i32 GizmoPickups_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -624,31 +617,26 @@ i32 GizmoPickups_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00616790
 char *GizmoPickup_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((Unk_WorldInfo5220Entry *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x006167a0
 extern "C" i32 GizmoPickup_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
     return (gizmo->pickup->flags >> 3) & 1;
 }
 
 char *GizmoPickup_OutputName = "Collected";
 
-// FUNCTION: LEGOINDY 0x006167c0
 extern "C" char *GizmoPickup_GetOutputName(GIZMO *gizmo, i32 output) {
     return GizmoPickup_OutputName;
 }
 
-// FUNCTION: LEGOINDY 0x006167d0
 extern "C" i32 GizmoPickup_GetNumOutputs(GIZMO *unused) {
     return 1;
 }
 
 void *GizmoBufferAlloc(VARIPTR *, VARIPTR *, u32);
 
-// FUNCTION: LEGOINDY 0x00616930
 extern "C" void *GizmoPickups_AllocateProgressData(VARIPTR *buffer, VARIPTR *end) {
     return GizmoBufferAlloc(buffer, end, 0x100);
 }
@@ -660,7 +648,6 @@ typedef struct {       // size 0x100
     u32 reserved[16];  // 0xc0
 } PICKUP_PROGRESS;
 
-// FUNCTION: LEGOINDY 0x00616950
 extern "C" void GizmoPickups_ClearProgress(void *owner, void *progress_ptr) {
     PICKUP_PROGRESS *progress = (PICKUP_PROGRESS *)progress_ptr;
     if (progress == NULL) {
@@ -672,7 +659,6 @@ extern "C" void GizmoPickups_ClearProgress(void *owner, void *progress_ptr) {
     memset(progress->reserved, 0, sizeof(progress->reserved));
 }
 
-// FUNCTION: LEGOINDY 0x00616c90
 extern "C" void GizmoPickup_SetVisibility(GIZMO *gizmo, i32 visible) {
     GIZMOPICKUP *pickup;
     if (gizmo != NULL) {
@@ -681,7 +667,6 @@ extern "C" void GizmoPickup_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00616fd0
 extern "C" NUVEC *GizmoPickup_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL) {
         return NULL;
@@ -689,7 +674,6 @@ extern "C" NUVEC *GizmoPickup_GetPos(GIZMO *gizmo) {
     return &gizmo->pickup->position;
 }
 
-// FUNCTION: LEGOINDY 0x00617250
 i32 GizmoPickup_BeenTurnedOn(GIZMOPICKUP *pickup) {
     return pickup != NULL ? pickup->flags >> 7 : 0;
 }

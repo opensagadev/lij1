@@ -35,10 +35,8 @@ extern "C" u16 EdFileReadUnsignedShort(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
-// GLOBAL: LEGOINDY 0x0093a878
 i32 giztimer_gizmotype_id = -1;
 
-// FUNCTION: LEGOINDY 0x00649bc0
 i32 GizTimer_GetMaxGizmos(void *world_info) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_info;
     if (world == NULL || world->current_level == NULL) {
@@ -69,12 +67,10 @@ void GizTimer_Update(void *world_info, void *unused, f32 delta_time) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00649ca0
 char *GizTimer_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZTIMER *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00649cc0
 i32 GizTimer_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     GIZTIMER *timer = (GIZTIMER *)gizmo->object;
     if (timer->active) {
@@ -83,17 +79,14 @@ i32 GizTimer_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00649ce0
 char *GizTimer_GetOutputName(GIZMO *gizmo, i32 output_index) {
     return "Ping";
 }
 
-// FUNCTION: LEGOINDY 0x00649cf0
 i32 GizTimer_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00649d00
 void GizTimer_Activate(GIZMO *gizmo, i32 active) {
     GIZTIMER *timer = (GIZTIMER *)gizmo->object;
     if (timer->random_time) {
@@ -141,7 +134,6 @@ i32 GizTimer_Load(void *world_info, void *unused) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00649ec0
 ADDGIZMOTYPE *GizTimer_RegisterGizmo(i32 type_id) {
     static ADDGIZMOTYPE addtype;
 

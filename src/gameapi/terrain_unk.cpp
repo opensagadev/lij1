@@ -105,16 +105,13 @@ struct WorldScene_s {
 };
 
 extern WORLDINFO WorldInfo[]; // 0xa660 bytes in all
-// GLOBAL: LEGOINDY 0x00933e94
 WORLDINFO *WORLD = &WorldInfo[0];
 
 // from saga legoapi/world/world.cpp
-// FUNCTION: LEGOINDY 0x005b3720
 WORLDINFO *WorldInfo_CurrentlyActive(void) {
     return WORLD;
 }
 
-// FUNCTION: LEGOINDY 0x005b3750
 i32 WorldInfo_OtherLevel(WORLDINFO *world) {
     WORLDINFO *other = &WorldInfo[0];
     if (world == &WorldInfo[0]) {
@@ -132,7 +129,6 @@ void Unk_00556ef0(void);
 
 extern "C" void SetUnk00a23778(void *value);
 
-// FUNCTION: LEGOINDY 0x005b3780
 void WorldInfo_Register(WORLDINFO *world) {
     SetUnk00a23770(world->current_gscn);
     ((void (*)(void *))Unk_00556ef0)(world->current_gscn);
@@ -189,7 +185,6 @@ struct WorldView140 {
     WorldScene110 *scene;
 };
 
-// GLOBAL: LEGOINDY 0x00ace8c8
 extern i32 g_unk00ace8c8;
 
 void NuPortalInit(void);
@@ -199,7 +194,6 @@ struct nugscn_s;
 
 void FUN_006c6fd0(nugscn_s *);
 
-// FUNCTION: LEGOINDY 0x005b38a0
 void FUN_005b38a0(WorldView140 *w) {
     if (w->scene != 0) {
         if (g_unk00ace8c8 == 0 && w->scene->f110 == 0) {
@@ -270,7 +264,6 @@ struct WorldViewlb1x005c9920 {
     AreaViewlb1x005c9920 *area;   // 0x130
 };
 
-// FUNCTION: LEGOINDY 0x005b40b0
 void LoadTerrainFile(WORLDINFO *world) {
     world->terrain = 0;
     if ((world->current_level->flags & 8) != 0) {
@@ -287,13 +280,9 @@ void ResetLevSfx(WORLDINFO_s *world);
 extern LEVELPROGRESS *g_unklb1x009ca958;
 extern char *LDataList;
 extern char *ADataList;
-// GLOBAL: LEGOINDY 0x00acc92c
 extern int g_unk00acc92c;
-// GLOBAL: LEGOINDY 0x009c43a0
 extern int g_unk009c43a0;
-// GLOBAL: LEGOINDY 0x00915eb0
 extern int g_unk00915eb0;
-// GLOBAL: LEGOINDY 0x00ab3598
 extern char g_unk00ab3598[];
 
 void WorldInfo_Dump(WORLDINFO *world);
@@ -352,16 +341,11 @@ i32 FUN_005b41d0(WORLDINFO *world, i32 level_index) {
     return 1;
 }
 
-// GLOBAL: LEGOINDY 0x00acc920
 extern int LastLData;
-// GLOBAL: LEGOINDY 0x00935f14
 extern int g_unk00935f14;
-// GLOBAL: LEGOINDY 0x00acc650
 extern int g_unk00acc650;
-// GLOBAL: LEGOINDY 0x00933ea8
 extern int g_unk00933ea8;
 
-// FUNCTION: LEGOINDY 0x005b4740
 void WorldInfo_ClearAllIfScreenFaded(void) {
     if (LastLData == g_unk00acc92c || g_unk009c43a0 != 0 || g_unk00935f14 != g_unk00acc650 || g_unk00915eb0 == 0) {
         FUN_005b41d0(WorldInfo, -1);

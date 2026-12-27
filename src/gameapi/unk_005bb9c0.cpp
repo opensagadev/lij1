@@ -46,9 +46,7 @@ typedef struct SHARDPROGRESS_s {
     u32 visible[4];   // 0x20
 } SHARDPROGRESS;
 
-// GLOBAL: LEGOINDY 0x00934364
 extern SHARDSYS *ShardSys;
-// GLOBAL: LEGOINDY 0x0093436c
 extern char *Shard_OutputName;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
@@ -72,7 +70,6 @@ unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 extern nuvec_s g_unk009334b0;
 
-// FUNCTION: LEGOINDY 0x005bb9c0
 void ShardSys_Init(SHARDSYS *sys) {
     if (sys->list != NULL && sys->list[0] != -1) {
         ShardSys = sys;
@@ -165,14 +162,12 @@ void Shards_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005bbca0
 void Shard_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         ((SHARD *)gizmo->object)->active = active != 0;
     }
 }
 
-// FUNCTION: LEGOINDY 0x005bbcc0
 void Shard_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         ((SHARD *)gizmo->object)->visible = visible != 0;
@@ -400,7 +395,6 @@ void Shards_Draw(void *world_ptr, void *unused, f32 delta_time) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005bc200
 i32 Shards_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -419,32 +413,26 @@ void Shards_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void 
     }
 }
 
-// FUNCTION: LEGOINDY 0x005bc290
 char *Shard_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((SHARD *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005bc2a0
 i32 Shard_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return ((SHARD *)gizmo->object)->collected;
 }
 
-// FUNCTION: LEGOINDY 0x005bc2c0
 char *Shard_GetOutputName(GIZMO *gizmo, i32 output) {
     return Shard_OutputName;
 }
 
-// FUNCTION: LEGOINDY 0x005bc2d0
 i32 Shard_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x005bc2e0
 void *Shards_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(SHARDPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x005bc300
 void Shards_ClearProgress(void *world, void *progress_ptr) {
     SHARDPROGRESS *progress = (SHARDPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -483,10 +471,8 @@ void Shards_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00934410
 static char *Shard_Name = "Shard";
 
-// FUNCTION: LEGOINDY 0x005bc400
 ADDGIZMOTYPE *Shards_RegisterGizmo(i32 type_id) {
     static ADDGIZMOTYPE addtype;
 

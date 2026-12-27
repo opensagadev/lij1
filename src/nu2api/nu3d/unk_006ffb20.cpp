@@ -12,7 +12,6 @@ extern "C" f32 NuFsqrt(f32 f);
 void FUN_006f2f30(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, u32 colour);
 
 // Draws a wireframe sphere of radius 0.1 around center.
-// FUNCTION: LEGOINDY 0x006ffb20
 void Unk_006ffb20(NUVEC *center, u32 colour) {
     const f32 radius = 0.1f;
     NUVEC first;

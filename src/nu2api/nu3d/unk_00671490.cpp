@@ -46,7 +46,6 @@ struct Unk_00671590 {
     u8 flag2;
 };
 
-// FUNCTION: LEGOINDY 0x00671460
 void Unk_00671460::FUN_00671460(const char *s) {
     AppendBytes(s, strlen(s));
 }
@@ -58,14 +57,12 @@ struct Unk_00671490 {
 
 extern "C" int Unk_0073cd6b2(char *buf, const char *fmt, ...);
 
-// FUNCTION: LEGOINDY 0x00671490
 void Unk_00671490::FUN_00671490(i32 v) {
     char buf[64];
     Unk_0073cd6b2(buf, "%d", v);
     AppendBytes(buf, strlen(buf));
 }
 
-// FUNCTION: LEGOINDY 0x006714f0
 void ShaderCompilerBufferAllocator::SetLength(i32 n) {
     if (capacity < n) {
         Resize(n);
@@ -81,7 +78,6 @@ struct Unk_00671510 {
     void FUN_00671510();
 };
 
-// FUNCTION: LEGOINDY 0x00671510
 void Unk_00671510::FUN_00671510() {
     f4 = fc;
 }
@@ -92,7 +88,6 @@ struct Unk_00671520_s {
     void Set(i32 v);
 };
 
-// FUNCTION: LEGOINDY 0x00671520
 void Unk_00671520_s::Set(i32 v) {
     value = v;
 }
@@ -107,7 +102,6 @@ struct Unk_00671530 {
     void FUN_00671530();
 };
 
-// FUNCTION: LEGOINDY 0x00671530
 void Unk_00671530::FUN_00671530() {
     fa38 = fa40;
     f578 = 0;
@@ -125,7 +119,6 @@ struct Unk_00671550 {
     void ResetDefinitionExpansion();
 };
 
-// FUNCTION: LEGOINDY 0x00671550
 void Unk_00671550::ResetDefinitionExpansion() {
     for (i32 i = 0; i < definition_count; ++i) {
         definitions[i]->expansion_state = 0;
@@ -144,12 +137,10 @@ struct Unk_00671580 {
     signed char f18; // 0x18
 };
 
-// FUNCTION: LEGOINDY 0x00671580
 i32 Unk_00671580::FUN_00671580() {
     return f18;
 }
 
-// FUNCTION: LEGOINDY 0x00671590
 u32 Unk_00671590::FUN_00671590() {
     if (flag == 0 && flag2 == 0) {
         return (*(u32 *)(p + 0x1b8) >> 25) & 1;
@@ -157,7 +148,6 @@ u32 Unk_00671590::FUN_00671590() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006715b0
 u32 Unk_00671770::FUN_006715b0() {
     if (flag == 0 && (*(u8 *)(p + 0x1b8) & 4)) {
         return *(f32 *)(p + 0x90) < 1.0f;
@@ -165,7 +155,6 @@ u32 Unk_00671770::FUN_006715b0() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006715e0
 u32 Unk_00671770::FUN_006715e0() {
     if (flag) {
         return 0;
@@ -173,7 +162,6 @@ u32 Unk_00671770::FUN_006715e0() {
     return (*(u32 *)(p + 0x1bc) >> 9) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x00671600
 u32 Unk_00671770::FUN_00671600() {
     if (flag) {
         return 0;
@@ -181,7 +169,6 @@ u32 Unk_00671770::FUN_00671600() {
     return (*(u32 *)(p + 0x1bc) >> 12) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x00671620
 u32 Unk_00671770::FUN_00671620() {
     if (flag) {
         return 0;
@@ -189,7 +176,6 @@ u32 Unk_00671770::FUN_00671620() {
     return (*(u32 *)(p + 0x1bc) >> 10) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x00671640
 u32 Unk_00671770::FUN_00671640() {
     if (flag) {
         return 0;
@@ -204,7 +190,6 @@ struct Unk_00671660 {
     u8 flag;
 };
 
-// FUNCTION: LEGOINDY 0x00671660
 u32 Unk_00671660::FUN_00671660() {
     if (flag == 0) {
         u32 v = *(u32 *)(p + 0x1b8);
@@ -215,7 +200,6 @@ u32 Unk_00671660::FUN_00671660() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671690
 u32 Unk_00671770::FUN_00671690() {
     if (flag) {
         return 0;
@@ -232,7 +216,6 @@ struct Unk_006716b0 {
     u8 flag2;
 };
 
-// FUNCTION: LEGOINDY 0x006716b0
 u32 Unk_006716b0::FUN_006716b0() {
     if (flag == 0 && flag2 == 0) {
         return (*(u32 *)(p + 0x1b8) >> 10) & 1;
@@ -245,7 +228,6 @@ struct Unk_006716d0 {
     char *p;
 };
 
-// FUNCTION: LEGOINDY 0x006716d0
 u32 Unk_006716d0::FUN_006716d0() {
     return (*(u32 *)(p + 0x13c) >> 28) & 1;
 }
@@ -259,7 +241,6 @@ struct Unk_006716e0 {
     u8 flag2;
 };
 
-// FUNCTION: LEGOINDY 0x006716e0
 u32 Unk_006716e0::FUN_006716e0() {
     if (flag == 0 && flag2 == 0) {
         return (*(u32 *)(p + 0x1b8) >> 3) & 1;
@@ -267,7 +248,6 @@ u32 Unk_006716e0::FUN_006716e0() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671700
 u32 Unk_00671590::FUN_00671700() {
     if (flag == 0 && flag2 == 0) {
         return (*(u32 *)(p + 0x1b8) >> 4) & 1;
@@ -275,12 +255,10 @@ u32 Unk_00671590::FUN_00671700() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671720
 u8 Unk_00671720(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671730
 u32 Unk_00671590::FUN_00671730() {
     if (flag == 0 && flag2 == 0) {
         return (*(u32 *)(p + 0x1b8) >> 17) & 1;
@@ -288,7 +266,6 @@ u32 Unk_00671590::FUN_00671730() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671750
 u32 Unk_00671590::FUN_00671750() {
     if (flag == 0 && flag2 == 0) {
         return (*(u32 *)(p + 0x1b8) >> 19) & 1;
@@ -296,7 +273,6 @@ u32 Unk_00671590::FUN_00671750() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671770
 u32 Unk_00671770::FUN_00671770() {
     if (flag) {
         return 0;
@@ -304,7 +280,6 @@ u32 Unk_00671770::FUN_00671770() {
     return (*(u32 *)(p + 0x1bc) >> 3) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x00671790
 u32 Unk_00671770::FUN_00671790() {
     if (flag) {
         return 0;
@@ -312,7 +287,6 @@ u32 Unk_00671770::FUN_00671790() {
     return (*(u32 *)(p + 0x1bc) >> 4) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x006717b0
 u32 Unk_00671770::FUN_006717b0() {
     if (flag) {
         return 0;
@@ -320,7 +294,6 @@ u32 Unk_00671770::FUN_006717b0() {
     return (*(u32 *)(p + 0x1bc) >> 5) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x006717d0
 u32 Unk_00671770::FUN_006717d0() {
     if (flag) {
         return 0;
@@ -339,12 +312,10 @@ struct Unk_00671840 {
     u8 flag;
 };
 
-// FUNCTION: LEGOINDY 0x006717f0
 u8 Unk_006717f0(void) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671800
 u32 Unk_00671770::FUN_00671800() {
     if (flag == 0 && (*(u32 *)(p + 0x1b8) & 0x4000000) && ((*(u8 *)(p + 0x1bc) & 4) || (flags & 0x40)) && *(u8 *)(p + 0xa8) > 0) {
         return 1;
@@ -352,7 +323,6 @@ u32 Unk_00671770::FUN_00671800() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671840
 u32 Unk_00671840::FUN_00671840() {
     if (flag == 0 && (*(u32 *)(p + 0x1b8) & 0x4000000) && !(*(u8 *)(p + 0x1bc) & 4) && !(flags & 0x40) && *(u8 *)(p + 0xa8) > 0) {
         return 1;
@@ -366,17 +336,14 @@ struct Unk_00671880 {
     u8 f15; // 0x15
 };
 
-// FUNCTION: LEGOINDY 0x00671880
 u32 Unk_00671880::FUN_00671880() {
     return f15 != 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671890
 u32 Unk_00671770::FUN_00671890() {
     return ~(*(u32 *)(p + 0x1bc) >> 8) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x006718b0
 u32 Unk_00671770::FUN_006718b0() {
     if (flag) {
         return 0;
@@ -384,7 +351,6 @@ u32 Unk_00671770::FUN_006718b0() {
     return (*(u32 *)(p + 0x1b8) >> 18) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x006718d0
 u32 Unk_00671770::FUN_006718d0() {
     if (flag) {
         return 0;
@@ -392,7 +358,6 @@ u32 Unk_00671770::FUN_006718d0() {
     return (*(u32 *)(p + 0x1b8) >> 30) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x006718f0
 u32 Unk_00671770::FUN_006718f0() {
     if (flag) {
         return 0;
@@ -400,7 +365,6 @@ u32 Unk_00671770::FUN_006718f0() {
     return (*(u32 *)(p + 0x1b8) >> 9) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x00671910
 u32 Unk_00671770::FUN_00671910() {
     if (flag == 0 && (*(u32 *)(p + 0x1b8) & 0x20000000) && f8 > 1) {
         return 1;
@@ -408,7 +372,6 @@ u32 Unk_00671770::FUN_00671910() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671940
 u32 Unk_00671770::FUN_00671940() {
     if (flag == 0 && (*(u32 *)(p + 0x1b8) & 0x20000000) && f8 == 1) {
         return 1;
@@ -416,7 +379,6 @@ u32 Unk_00671770::FUN_00671940() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00671970
 u32 Unk_00671770::FUN_00671970() {
     if (flag) {
         return 0;
@@ -433,12 +395,10 @@ class PC_SHADER_MATERIAL_FILTER {
 };
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x00671990
 u32 PC_SHADER_MATERIAL_FILTER::HasUnfilteredLayerFlag22() const {
     return (*(u32 *)(descriptor + 0x1b8) >> 22) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x006719a0
 u32 Unk_00671590::FUN_006719a0() {
     if (flag == 0 && flag2 == 0 && !(*(u32 *)(p + 0x1b8) & 0x1000)) {
         return 0;
@@ -446,7 +406,6 @@ u32 Unk_00671590::FUN_006719a0() {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006719d0
 u32 Unk_00671770::FUN_006719d0() {
     if (flag) {
         return 0;
@@ -454,7 +413,6 @@ u32 Unk_00671770::FUN_006719d0() {
     return (*(u32 *)(p + 0x1b8) >> 28) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x006719f0
 u32 Unk_00671770::FUN_006719f0() {
     if (flag) {
         return 0;
@@ -463,35 +421,29 @@ u32 Unk_00671770::FUN_006719f0() {
 }
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x00671a10
 u32 PC_SHADER_MATERIAL_FILTER::HasSelector0() const {
     return *(u32 *)(descriptor + 0x1bc) & 1;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x00671a20
 u32 PC_SHADER_MATERIAL_FILTER::HasSelector1() const {
     return (*(u32 *)(descriptor + 0x1bc) >> 1) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x00671a30
 static void FUN_00671a30(char *buf, f32 v) {
     Unk_007129df(buf, "%f", v);
 }
 
-// FUNCTION: LEGOINDY 0x00671a50
 static void FormatFloat2(char *buf, const f32 *v) {
     Unk_0073cd6b2(buf, "float2(%f, %f)", v[0], v[1]);
 }
 
 extern "C" int Unk_0073cd6b4(char *buf, const char *fmt, double a, double b, double c, double d);
 
-// FUNCTION: LEGOINDY 0x00671a80
 static void FormatFloat4(char *buf, f32 x, f32 y, f32 z, f32 w) {
     Unk_0073cd6b4(buf, "float4(%f, %f, %f, %f)", x, y, z, w);
 }
 
-// FUNCTION: LEGOINDY 0x00671ac0
 static void FormatColour4(u32 colour, char *buf) {
     Unk_0073cd6b4(buf, "float4(%f, %f, %f, %f)", (f32)(colour & 0xff) / 255.0f, (f32)((colour >> 8) & 0xff) / 255.0f,
                   (f32)((colour >> 16) & 0xff) / 255.0f, (f32)((colour >> 24) & 0xff) / 255.0f);
@@ -576,7 +528,6 @@ class BSGObj {
     void buildShaderCode(const void *filter, BSGBuf *vs, BSGBuf *ps);
 };
 
-// GLOBAL: LEGOINDY 0x0083a374
 extern const char s_ShaderBuilderDebug[];
 
 struct SCPAlloc {
@@ -619,7 +570,6 @@ struct Unk671be0Obj {
     SCPNode *Run(const char *src, i32 len, SCPAlloc *buf, i32 off, SCPArena *mem);
 };
 
-// FUNCTION: LEGOINDY 0x00671be0
 SCPNode *Unk671be0Obj::Run(const char *src, i32 len, SCPAlloc *buf, i32 off, SCPArena *mem) {
     i32 length = len < 0 ? (i32)strlen(src) : len;
     i32 size = off + length;
@@ -635,7 +585,6 @@ SCPNode *Unk671be0Obj::Run(const char *src, i32 len, SCPAlloc *buf, i32 off, SCP
     return parser.Parse(buf, off, 1, mem);
 }
 
-// FUNCTION: LEGOINDY 0x00671d30
 void BSGObj::buildShaderCode(const void *filter, BSGBuf *vs, BSGBuf *ps) {
     BSGSym *temp;
     BSGBuf *ps2 = ps;
@@ -689,7 +638,6 @@ void BSGObj::buildShaderCode(const void *filter, BSGBuf *vs, BSGBuf *ps) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00671e80
 void Unk_00671e80(void) {
 }
 
@@ -709,7 +657,6 @@ class ShaderBuilderGen {
     char save_dir[0x100]; // 0x4
 };
 
-// FUNCTION: LEGOINDY 0x00671e90
 void ShaderBuilderGen::printFile(char *suffix, const char *name, const char *data, i32 size) {
     char path[0x100];
     sprintf(path, "%s\\%s%s", save_dir, name, suffix);
@@ -722,7 +669,6 @@ void ShaderBuilderGen::printFile(char *suffix, const char *name, const char *dat
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_compiler.cpp
-// FUNCTION: LEGOINDY 0x00671f20
 bool ShaderNextDirectory(const char *list, i32 *position, char *entry) {
     if (*position >= (i32)strlen(list)) {
         return false;

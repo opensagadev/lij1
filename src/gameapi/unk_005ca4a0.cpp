@@ -92,7 +92,6 @@ struct Unk_GameObject1144 {
 extern nuvec_s v001;
 extern nugscn_s *area_scene;
 extern nugscn_s *things_scene;
-// GLOBAL: LEGOINDY 0x00934e48
 static char *Ledge_OutputNames[2] = {"CanUse", "Occupied"};
 
 extern "C" i32 EdFileReadInt(void);
@@ -212,14 +211,12 @@ static void Ledge_Reset(LEDGE *ledge) {
     ledge->turn = 0;
 }
 
-// FUNCTION: LEGOINDY 0x005ca4a0
 void Ledge_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         ((LEDGE *)gizmo->object)->visible = visible != 0;
     }
 }
 
-// FUNCTION: LEGOINDY 0x005ca4c0
 void Ledge_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         ((LEDGE *)gizmo->object)->active = active != 0;
@@ -320,7 +317,6 @@ void Ledges_Draw(void *world_ptr, void *unused, f32 dt) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005ca8a0
 i32 Ledges_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -339,17 +335,14 @@ void Ledges_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void 
     }
 }
 
-// FUNCTION: LEGOINDY 0x005ca930
 char *Ledge_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((LEDGE *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005ca940
 i32 Ledge_GetNumOutputs(GIZMO *gizmo) {
     return 2;
 }
 
-// FUNCTION: LEGOINDY 0x005ca950
 char *Ledge_GetOutputName(GIZMO *gizmo, i32 output) {
     if ((u32)output <= 1) {
         return Ledge_OutputNames[output];
@@ -380,12 +373,10 @@ i32 Ledge_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005ca9e0
 void *Ledges_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(LEDGEPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x005caa00
 void Ledges_ClearProgress(void *world, void *progress_ptr) {
     LEDGEPROGRESS *progress = (LEDGEPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -420,10 +411,8 @@ void Ledges_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00934ca4
 i32 ledge_gizmotype_id = -1;
 
-// FUNCTION: LEGOINDY 0x005caaf0
 ADDGIZMOTYPE *Ledges_RegisterGizmo(i32 type_id) {
     static char *name = "Ledge";
     static ADDGIZMOTYPE addtype;
@@ -672,7 +661,6 @@ extern Unk5e0970Cam *GameCam;
 extern f32 g_unk00934e50;
 
 // from lb1 gameapi/unk_005ca4a0.cpp
-// FUNCTION: LEGOINDY 0x005cad10
 static i32 Ledge_LateralMiss(nuvec_s *pos, Unk5cad10Obj *obj) {
     nuvec_s v;
     v.x = pos->x - obj->f5c;
@@ -692,7 +680,6 @@ i32 Unk_InlineUser_005cad10(nuvec_s *pos, Unk5cad10Obj *obj) {
     return Ledge_LateralMiss(pos, obj);
 }
 
-// FUNCTION: LEGOINDY 0x005cc1d0
 void FUN_005cc1d0(Unk5cc1d0 *p, nuvec_s *out_) {
     f32 *out = (f32 *)out_;
     out[0] = p->f958;
@@ -754,7 +741,6 @@ struct Unklb1x_5e2_2c0;
 
 typedef i32 (*Unk5e2220Cb)(Unk5e2220Entry *, Unklb1x_5e2_2c0 *, i32, u8, u8);
 
-// FUNCTION: LEGOINDY 0x005cc400
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;
@@ -826,7 +812,6 @@ typedef struct bolt_s {          // size 0x138
 } BOLT;
 
 // from lb1 gameapi/bolts_unk.cpp
-// FUNCTION: LEGOINDY 0x005cc8b0
 static void Bolt_GeneratePointsPrivate(BOLT *bolt, NUVEC *points) {
     points[1] = bolt->position;
     if (!(bolt->flags & 0x200)) {
@@ -846,7 +831,6 @@ struct BoltObj_s;
 void FindAnglesXY(NUVEC *, u16 *, u16 *);
 
 // from lb1 gameapi/bolts_unk.cpp
-// FUNCTION: LEGOINDY 0x005cc930
 static void Bolt_OrientationPrivate(BOLT *bolt) {
     u16 x;
     u16 y;

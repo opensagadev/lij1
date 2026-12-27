@@ -6,7 +6,6 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/gameapi/gizmo_unk.h"
 
-// FUNCTION: LEGOINDY 0x005a4170
 static f32 NuSinApprox(i32 angle);
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/legogame/worldinfo_unk.h"
@@ -90,7 +89,6 @@ typedef struct SPINNERPROGRESS_s {
     u8 data[0x100];
 } SPINNERPROGRESS;
 
-// GLOBAL: LEGOINDY 0x009335e4
 extern char Spinner_OutputNameBuf[];
 
 char *NuIToA(i32 value, char *buffer, i32 radix);
@@ -131,7 +129,6 @@ int NuSpecialExistsFn(nuhspecial_s *sp);
 extern void *g_unk00a90314;
 
 // from lb1 gameapi/unk_005a4410.cpp
-// FUNCTION: LEGOINDY 0x005a4410
 static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special, char *name) {
     NuSpecialFind(world->scn140, special, name, 0);
     if (NuSpecialExistsFn(special) != 0) {
@@ -158,7 +155,6 @@ extern nuhspecial_s thingsSceneBase;
 i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
 // from lb1 gameapi/unk_005a4410.cpp
-// FUNCTION: LEGOINDY 0x005a4460
 static void FUN_005a4460(Unk5a4460Obj *o) {
     nuvec_s min;
     nuvec_s max;
@@ -195,21 +191,17 @@ void Unk_InlineUser_005a4460(Unk5a4460Obj *o) {
     FUN_005a4460(o);
 }
 
-// FUNCTION: LEGOINDY 0x005a53d0
 void GizSpinner_PanelDraw(void *world, void *unused, f32 dt) {
 }
 
-// FUNCTION: LEGOINDY 0x005a53e0
 i32 GizSpinner_GetMaxGizmos(void *world_ptr) {
     return ((WORLDINFO_s *)world_ptr)->current_level->max_spinners;
 }
 
-// FUNCTION: LEGOINDY 0x005a5490
 char *GizSpinner_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((SPINNER *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005a54b0
 char *GizSpinner_GetOutputName(GIZMO *gizmo, i32 output) {
     SPINNER *spinner = (SPINNER *)gizmo->object;
     if (output < 0 || output > spinner->num_outputs) {
@@ -230,18 +222,15 @@ char *GizSpinner_GetOutputName(GIZMO *gizmo, i32 output) {
     return Spinner_OutputNameBuf;
 }
 
-// FUNCTION: LEGOINDY 0x005a5560
 i32 GizSpinner_GetNumOutputs(GIZMO *gizmo) {
     return ((SPINNER *)gizmo->object)->num_outputs;
 }
 
 i32 GameAnimSet_IsAnimationReset(struct GAMEANIMSET_s *set);
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 i32 RotDiff(u16 current, u16 target);
 
-// FUNCTION: LEGOINDY 0x005a5910
 i32 GizSpinner_GetState(SPINNER *spinner) {
     if (GameAnimSet_IsAnimationReset((struct GAMEANIMSET_s *)spinner->parts)) {
         return 0;
@@ -261,7 +250,6 @@ typedef struct SPINNERSAVE_s {
 
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
 
-// FUNCTION: LEGOINDY 0x005a5a50
 i32 FUN_005a5a50(SPINNER *spinner, i32 context) {
     f32 frame_time = FRAMETIME;
     i32 rotation_step = (i32)((f64)frame_time * 5461.0);
@@ -390,7 +378,6 @@ i32 GameAnimSet_GetVisibility(GAMEANIMSET_s *set);
 
 i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
 
-// FUNCTION: LEGOINDY 0x005a5c20
 i32 FUN_005a5c20(SpinnerAnimObj5a5c20 *p, i32 dir) {
     if ((p->flags & 0x4000) != 0 && dir != 0x1e) {
         return 2;
@@ -456,7 +443,6 @@ i32 FUN_005a5c20(SpinnerAnimObj5a5c20 *p, i32 dir) {
     return 3;
 }
 
-// FUNCTION: LEGOINDY 0x005a5d80
 i32 GizSpinner_FillRingPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_) {
     char *obj = (char *)obj_;
     f32 *out = (f32 *)out_;
@@ -495,12 +481,10 @@ i32 GizSpinner_FillRingPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_) {
     return i;
 }
 
-// FUNCTION: LEGOINDY 0x005a5fc0
 void *GizSpinner_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(SPINNERPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x005a5fe0
 void GizSpinner_ClearProgress(void *world, void *progress_ptr) {
     SPINNERPROGRESS *progress = (SPINNERPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -536,7 +520,6 @@ struct BOLT_s {
 };
 struct nuvec_s;
 struct BOLT_s;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 i32 GizSpinner_FillRingPoints(SPINNER_s *s, nuvec_s *p, nuvec_s *d);

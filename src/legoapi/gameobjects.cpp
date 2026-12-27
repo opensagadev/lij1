@@ -6,7 +6,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-// FUNCTION: LEGOINDY 0x005afcb0
 i32 GameObjectNearFloor(GAMEOBJECT *object, f32 height, f32 *distance) {
     f32 tolerance;
     f32 floor_distance;

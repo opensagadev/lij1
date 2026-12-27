@@ -107,14 +107,12 @@ struct CUTINFO_s {
     f32 fade_down_time;  // 0x1a8
 };
 
-// GLOBAL: LEGOINDY 0x00ace8e0
 static CUTINFO_s *CS_CutInfo;
 
 i32 NuFParGetWord(NUFPAR *parser);
 
 f32 NuAToF(char *string);
 static i32 g_unklb1x00acb75c;
-// GLOBAL: LEGOINDY 0x00ace880
 extern void *g_unk00ace880;
 
 struct Unk_lb1x00618750_s {
@@ -133,12 +131,10 @@ struct LEVELDATA_s;
 
 void Unk_005faae0(char *, char *, char *);
 
-// FUNCTION: LEGOINDY 0x005fb0d0
 void CS_in_game(NUFPAR *parser) {
     CS_CutInfo->flags = (CS_CutInfo->flags & ~3) | 0x800;
 }
 
-// FUNCTION: LEGOINDY 0x005fb1b0
 void CS_deb_page(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, "level") == 0) {
@@ -149,25 +145,21 @@ void CS_deb_page(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005fb290
 void CS_burnout_threshold(NUFPAR *parser) {
     CS_CutInfo->burnout_threshold = NuFParGetFloat(parser);
     CS_CutInfo->flags |= 0x80;
 }
 
-// FUNCTION: LEGOINDY 0x005fb2b0
 void CS_burnout_intensity(NUFPAR *parser) {
     CS_CutInfo->burnout_intensity = NuFParGetFloat(parser);
     CS_CutInfo->flags |= 0x80;
 }
 
-// FUNCTION: LEGOINDY 0x005fb2d0
 void CS_burnout_flare(NUFPAR *parser) {
     CS_CutInfo->burnout_flare = NuFParGetFloat(parser);
     CS_CutInfo->flags |= 0x80;
 }
 
-// FUNCTION: LEGOINDY 0x005fb000
 void CS_draw_world(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, "on") == 0) {
@@ -178,7 +170,6 @@ void CS_draw_world(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005fb060
 void CS_draw_gizmo_sys(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, "on") == 0) {
@@ -189,52 +180,42 @@ void CS_draw_gizmo_sys(NUFPAR *parser) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005fb0c0
 void CS_always_load(NUFPAR *parser) {
     CS_CutInfo->flags |= 0x10000;
 }
 
-// FUNCTION: LEGOINDY 0x005fb210
 void CS_snap_out(NUFPAR *parser) {
     CS_CutInfo->flags |= 0x10;
 }
 
-// FUNCTION: LEGOINDY 0x005fb220
 void CS_cam_only(NUFPAR *parser) {
     CS_CutInfo->flags |= 0x20;
 }
 
-// FUNCTION: LEGOINDY 0x005fb230
 void CS_wipe_out(NUFPAR *parser) {
     CS_CutInfo->flags |= 0x100;
 }
 
-// FUNCTION: LEGOINDY 0x005fb240
 void CS_new_mode(NUFPAR *parser) {
     CS_CutInfo->flags |= 0x400;
 }
 
-// FUNCTION: LEGOINDY 0x005fb250
 void CS_replace_players(NUFPAR *parser) {
     CS_CutInfo->flags |= 0x40;
 }
 
-// FUNCTION: LEGOINDY 0x005fb260
 void CS_looping(NUFPAR *parser) {
     CS_CutInfo->flags |= 0x200;
 }
 
-// FUNCTION: LEGOINDY 0x005fb270
 void CS_start_cam(NUFPAR *parser) {
     CS_CutInfo->flags |= 0x2000;
 }
 
-// FUNCTION: LEGOINDY 0x005fb280
 void CS_super_widescreen(NUFPAR *parser) {
     CS_CutInfo->flags |= 0x4000;
 }
 
-// FUNCTION: LEGOINDY 0x005fb380
 void CS_play_sfx(NUFPAR *fp) {
     if (NuFParGetWord(fp) == 0) {
         return;
@@ -275,27 +256,22 @@ void CS_play_sfx(NUFPAR *fp) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005fb650
 void CS_level_intro(NUFPAR *parser) {
     CS_CutInfo->flags |= 0x1000;
 }
 
-// FUNCTION: LEGOINDY 0x005fb660
 void CS_nearclip(NUFPAR *parser) {
     CS_CutInfo->near_clip = NuFParGetFloat(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005fb680
 void CS_farclip(NUFPAR *parser) {
     CS_CutInfo->far_clip = (u16)NuFParGetInt(parser);
 }
 
-// FUNCTION: LEGOINDY 0x005fc0f0
 void CS_playonce(NUFPAR *parser) {
     CS_CutInfo->end_flags |= 1;
 }
 
-// FUNCTION: LEGOINDY 0x005fc100
 void CS_nextcutscene_inplayablelevel(NUFPAR *parser) {
     CS_CutInfo->end_flags |= 2;
 }
@@ -333,14 +309,11 @@ struct CS_WORLDINFO_s {
     struct nugscn_s *current_gscn; // 0x140
 };
 
-// GLOBAL: LEGOINDY 0x00ace8f4
 static CS_WORLDINFO_s *CS_worldinfo;
 
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
-// GLOBAL: LEGOINDY 0x00ace8cc
 extern VARIPTR *CS_buffptr;
 
-// FUNCTION: LEGOINDY 0x005fbef0
 void CS_map_overlay(NUFPAR *fp) {
     if (CS_CutInfo->map_overlays == 0) {
         CS_CutInfo->map_overlays = (CUTINFO_s::CUTSCENEMAPOVERLAY_s *)CS_buffptr->addr;
@@ -377,7 +350,6 @@ void CS_map_overlay(NUFPAR *fp) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005fc110
 void CS_cutsceneplayerobj(NUFPAR *fp) {
     if (CS_CutInfo->state_count >= 0x20 || NuFParGetWord(fp) == 0) {
         return;
@@ -404,12 +376,10 @@ void CS_cutsceneplayerobj(NUFPAR *fp) {
     CS_CutInfo->state_count++;
 }
 
-// FUNCTION: LEGOINDY 0x005fb810
 void CS_fadescreen(NUFPAR *parser) {
     CS_fade(parser, 0);
 }
 
-// FUNCTION: LEGOINDY 0x005fb830
 void CS_fadefog(NUFPAR *parser) {
     CS_fade(parser, 1);
 }
@@ -607,7 +577,6 @@ static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOINDY 0x005fc730
 static void CutSceneFindCharacterPrivate(CutLoadSys *ls, CUTSYS *sys, CutLoadEnt *e) {
     i32 idx;
     i32 **pp = ls->f1c;
@@ -628,7 +597,6 @@ static void CutSceneFindCharacterPrivate(CutLoadSys *ls, CUTSYS *sys, CutLoadEnt
 
 static CUTSYS *CS_cutsys;
 
-// FUNCTION: LEGOINDY 0x005fc7c0
 static void CutScene_FindCharacters(CutLoadSys *scene) {
     CutLoadChars *system = scene->chars;
     for (i32 i = 0; i < system->count; ++i) {
@@ -637,7 +605,6 @@ static void CutScene_FindCharacters(CutLoadSys *scene) {
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOINDY 0x005fd040
 void *CutScene_FindInst(CUTSYS *system, char *name) {
     if (system == NULL) {
         return NULL;
@@ -651,7 +618,6 @@ void *CutScene_FindInst(CUTSYS *system, char *name) {
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOINDY 0x005fd090
 CUTINFO *CutScene_Find(CUTSYS *system, char *name) {
     i32 index;
 
@@ -668,11 +634,8 @@ CUTINFO *CutScene_Find(CUTSYS *system, char *name) {
 void NuGCutSceneDestroy(void *);
 
 void instNuGCutSceneDestroy(struct instnugcutscene_s *);
-// GLOBAL: LEGOINDY 0x00ace880
 extern void *g_unk00ace880;
-// GLOBAL: LEGOINDY 0x00ace8a0
 extern void *g_unk00ace8a0[];
-// GLOBAL: LEGOINDY 0x00ace914
 extern i32 g_unk00ace914;
 extern u32 texanimbits;
 
@@ -722,7 +685,6 @@ struct CutRbSys {
 
 void *CutSceneFindModel(char *name, u32 flags, void *unused);
 
-// FUNCTION: LEGOINDY 0x005fd0e0
 void CutSceneRebindPlayerCharactersPrivate(CutRbSys *system) {
     if (system == 0) {
         return;
@@ -785,7 +747,6 @@ void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame, NUMTX *matr
 
 void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
 
-// FUNCTION: LEGOINDY 0x005fd320
 void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load, CutEvalCharacterInstance *instance, CUT_LOAD_CHARACTER *character,
                             f32 frame) {
     CutEvalObject *object = 0;
@@ -805,7 +766,6 @@ void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load, CutEvalCharact
     }
 }
 
-// FUNCTION: LEGOINDY 0x005fd3b0
 static void CutScene_CreateCharacterInstance(CUT_LOAD_CHARACTER *character, CutEvalCharacterInstance *instance) {
     if ((character->flags & 2) != 0) {
         instance->model = character->model;
@@ -833,7 +793,6 @@ static i32 CutScenePlayOncePrivate(CutWorld *world, CUTINFO *cut) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005fd440
 void *NewCutScene(void *info, CUTSYS *system, char *name) {
     if (info == NULL) {
         if (system == NULL || name == NULL) {
@@ -853,7 +812,6 @@ void *NewCutScene(void *info, CUTSYS *system, char *name) {
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOINDY 0x005fd4a0
 i32 CutScene_PlayingOrRequested(void *cutscene) {
     i32 i;
     if (cutscene != NULL) {
@@ -918,26 +876,22 @@ static void SetStopCutFlags(CUTINFO *cut) {
 
 void FUN_006a8240(void *p);
 
-// FUNCTION: LEGOINDY 0x005fd5b0
 void FUN_005fd5b0(CutsceneHolder_unk *h) {
     if (h != NULL) {
         FUN_006a8240(h->inst);
     }
 }
 
-// FUNCTION: LEGOINDY 0x005fd5d0
 void FUN_005fd5d0(CutsceneHolder_unk *h) {
     if (h != NULL) {
         instNuGCutSceneStop(h->inst);
     }
 }
 
-// FUNCTION: LEGOINDY 0x005fd5f0
 void CutScene_StartAudio(void) {
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOINDY 0x005fd600
 void CutScenes_Stop(CUTSYS *system) {
     if (system == NULL) {
         return;
@@ -951,7 +905,6 @@ void CutScenes_Stop(CUTSYS *system) {
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOINDY 0x005fd640
 void CutScenes_Destroy(CUTSYS *system) {
     i32 i;
     if (system == NULL) {
@@ -995,7 +948,6 @@ typedef struct CUT_PLAYER_ACTIVE {  // size 0x28
     i16 *text20;                    // 0x20
     i16 *text24;                    // 0x24
 } CUT_PLAYER_ACTIVE;
-// GLOBAL: LEGOINDY 0x00ace960
 extern struct CUT_PLAYER_ACTIVE *CutScenePlayer;
 extern f32 FRAMETIME;
 struct AnimHdrView;
@@ -1017,7 +969,6 @@ struct DcoCutScene {
     i16 blaster_object_1; // 0x6
 };
 
-// GLOBAL: LEGOINDY 0x00936d74
 extern DcoCutScene *CutSceneSys;
 
 void NuAnimDataCalcTimeV2(AnimHdrView *animation, f32 frame, NUANIM_TIME2 *time);
@@ -1033,7 +984,6 @@ extern CUTINFO *CutStopInfo;
 extern i32 CutSceneWaiting, cutaudiopaused, GAMEDEMO;
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOINDY 0x005fd6b0
 i32 CutScene_IsSkippable(CUTINFO *cut) {
     if (g_unk00ac16a0 == 0.0f && cut != NULL && (cut != CutStopInfo || CutSceneWaiting == 0 || cutaudiopaused == 0)) {
         if (GAMEDEMO != 0) {
@@ -1044,7 +994,6 @@ i32 CutScene_IsSkippable(CUTINFO *cut) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005fd6d0
 void LocatorFunction_Blaster(void *owner, void *system, void *instance, CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *parent, i32 unused) {
     NUANIM_TIME2 time;
     NuAnimDataCalcTimeV2(locator->animation, frame, &time);
@@ -1093,7 +1042,6 @@ struct CutResetInstance {
     CutResetStates *character_instance; // 0xa4
 };
 
-// FUNCTION: LEGOINDY 0x005fd790
 void CutScene_ResetCharacters(CutResetInstance *instance) {
     CutResetSystem *system = instance->scene->character_system;
     CutResetStates *states = instance->character_instance;
@@ -1121,9 +1069,7 @@ struct GCutscene;
 typedef void (*GCutsceneCallback)(void *);
 
 typedef void (*GCutsceneItemCallback)(int index, GCutscene *cs, float t, void *user);
-// GLOBAL: LEGOINDY 0x00936d74
 extern i32 g_unk00936d74;
-// GLOBAL: LEGOINDY 0x00936f18
 extern i32 g_unk00936f18;
 
 void Unk_006a0090(i32 v);
@@ -1147,9 +1093,7 @@ void CutScene_ResetCharacters(void *p);
 void CutScene_EvalCharacter(void *p);
 
 void CutScene_Cb_005fd9c0(void *rigid, nuhspecial_s *instance, NUMTX *matrix);
-// GLOBAL: LEGOINDY 0x00ad84c8
 extern int g_cutSceneLoadingInstance_ad84c8;
-// GLOBAL: LEGOINDY 0x00ace958
 extern volatile int g_streamCutIssued_ace958;
 
 void bgLoadStreamCutScene_005fd960(void *);
@@ -1160,17 +1104,14 @@ struct BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size);
 
 void ListMoveAllToFront();
 
-// FUNCTION: LEGOINDY 0x005fd950
 void bgAckStreamCutScene_005fd950(void *param) {
     g_streamCutIssued_ace958 = 0;
 }
 
-// GLOBAL: LEGOINDY 0x009d0c24
 extern volatile i32 g_unk009d0c24;
 
 void instNuGCutSceneServiceLoad(void);
 
-// FUNCTION: LEGOINDY 0x005fd960
 void bgLoadStreamCutScene_005fd960(void *param) {
     if (g_cutSceneLoadingInstance_ad84c8) {
         Unk_005faae0((char *)g_unk009d0c24);
@@ -1178,7 +1119,6 @@ void bgLoadStreamCutScene_005fd960(void *param) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005fd980
 void CutScenes_BGLoadManager() {
     if (g_cutSceneLoadingInstance_ad84c8 != 0 && g_streamCutIssued_ace958 == 0) {
         g_streamCutIssued_ace958 = 1;
@@ -1371,7 +1311,6 @@ void NuGCutCharAnimProcess(CutDrawCharacter *character, f32 frame, NUMTX *matrix
                            f32 *blend_time, f32 *start_frame, i32 *layer_mask);
 struct numtx_s;
 
-// FUNCTION: LEGOINDY 0x005fea70
 void CutScenes_InitSystem(i32 system) {
     g_unk00936d74 = system;
     Unk_006a0090((i32)&g_unk00936f18);
@@ -1442,26 +1381,21 @@ struct CfgPlayer_unk {
 };
 
 void Unk_005faae0(void);
-// GLOBAL: LEGOINDY 0x00ace960
 extern void *g_CutsceneValue_00ace960;
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOINDY 0x005ff1c0
 void CutScenePlayer_Reset(void) {
     if (CutScenePlayer != NULL) {
         CutScenePlayer->active = NULL;
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ace960
 extern void *g_CutsceneValue_00ace960;
 
-// FUNCTION: LEGOINDY 0x005ff1e0
 void *CutScenePlayer_Active_005ff1e0(void) {
     return g_CutsceneValue_00ace960;
 }
 
-// FUNCTION: LEGOINDY 0x005ff1f0
 i32 CutScenePlayer_GetId_005ff1f0(void) {
     char *p = (char *)g_CutsceneValue_00ace960;
     if (p) {
@@ -1471,7 +1405,6 @@ i32 CutScenePlayer_GetId_005ff1f0(void) {
 }
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOINDY 0x005ff210
 void *CutScenePlayer_Active(void) {
     return CutScenePlayer != NULL ? CutScenePlayer->active : NULL;
 }
@@ -1529,7 +1462,6 @@ struct CutEpisodeData_unk { // size 0x20
 };
 
 // from saga-pc legoapi/cutscenes.cpp
-// FUNCTION: LEGOINDY 0x005ff590
 void CutScenePlayer_SetObjects(CUTINFO *owner) {
     // MATCH-EXCEPTION: owner->state_entries at each use; a local copy lets VC8
     // pack the end frame into the dead parameter slot.
@@ -1694,7 +1626,6 @@ static i32 CutScene_Start(CutWorld *world, CUTINFO *cut) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x005ffbd0
 void CutScenes_Start(CutWorld *world) {
     for (i32 i = 0; i < g_unk00ace914; ++i) {
         CutScene_Start(world, (CUTINFO *)g_unk00ace8a0[i]);

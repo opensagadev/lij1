@@ -5,7 +5,6 @@ int NuStrCpy(char *dst, const char *src);
 
 int NuStrLen(const char *s);
 
-// FUNCTION: LEGOINDY 0x0058acb0
 static __declspec(noinline) char *Unk_0058acb0(char **pos, const char *s) {
     int len = NuStrLen(s);
     char *dst = *pos;
@@ -21,17 +20,11 @@ void Unk_InlineUser_0058acb0(char **pos, const char *a, const char *b, char **ou
     out[1] = Unk_0058acb0(pos, b);
 }
 
-// GLOBAL: LEGOINDY 0x00a8f110
 static i32 g_unk00a8f110;
-// GLOBAL: LEGOINDY 0x00a8f114
 extern f32 g_unk00a8f114;
-// GLOBAL: LEGOINDY 0x00a8f118
 static f32 *g_unk00a8f118;
-// GLOBAL: LEGOINDY 0x00a8f11c
 extern f32 *g_unk00a8f11c;
-// GLOBAL: LEGOINDY 0x00a8f120
 extern i32 g_unk00a8f120;
-// GLOBAL: LEGOINDY 0x00ae05b4
 extern f32 g_unk00ae05b4;
 
 void Unk_006e8a90(i32 a);
@@ -74,7 +67,6 @@ int _NuStrCpy(char *dst, const char *src);
 
 char *_NuStringTableGetByName(char *name);
 
-// FUNCTION: LEGOINDY 0x0058ace0
 void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end, u32 arg) {
     SubPos0058ace0 pos;
     i32 from_strings;
@@ -131,7 +123,6 @@ void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end, u32 arg)
     }
 }
 
-// FUNCTION: LEGOINDY 0x0058ae70
 void FUN_0058ae70(f32 dt) {
     if (g_unk00a8f110 == 0) {
         return;

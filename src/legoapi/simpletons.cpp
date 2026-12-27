@@ -25,14 +25,13 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-extern "C" { // GLOBAL: LEGOINDY 0x00ad2a40
+extern "C" {
     i32 droid_hack = 0;
     nuhspecial_s *hothtroopers = 0;
     static i32 trooperteamcount = 0;
     static f32 teamswitchtimer = 0.0f;
     // Both PC indices are masked to two bits.
     static i32 TrooperStepFrames[4] = {1, 2, 1, 0};
-    // GLOBAL: LEGOINDY 0x00939c64
     static f32 trooperspeedtab[4] = {0.3f, 0.4f, 0.5f, 0.6f};
     i32 TrooperGameDebris[4] = {-1, -1, -1, -1};
     f32 MiniTrooperTurnRate = 3.0f;
@@ -133,7 +132,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ad2a40
         return result;
     }
 
-    // FUNCTION: LEGOINDY 0x00634250
     static void GenerateTrooperTeamShape(minitrooperteam_s *team, i32 initialize_rotation) {
         NUVEC width;
         NUVEC depth;
@@ -225,7 +223,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ad2a40
         }
     }
 
-    // FUNCTION: LEGOINDY 0x00634fd0
     static i32 MiniTrooperCheckFormation(minitrooperteam_s *team, minisnowtrooper_s *trooper) {
         NUVEC delta;
         delta.x = trooper->shot_position.x - (team->origin_x + team->troopers[trooper->formation_index].formation_x);
@@ -237,7 +234,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ad2a40
         return 0;
     }
 
-    // FUNCTION: LEGOINDY 0x00635030
     static void MiniTrooperMove(minisnowtrooper_s *trooper) {
         if (trooper->stopped == 0) {
             NUVEC movement = v001;
@@ -248,7 +244,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ad2a40
         }
     }
 
-    // FUNCTION: LEGOINDY 0x006350a0
     static void MiniTrooperStep(minisnowtrooper_s *trooper) {
         f32 step_time = 1.0f / (f32)(i32)trooper->speed_divisor;
         if (trooper->timer >= step_time) {
@@ -277,7 +272,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ad2a40
         team->debris_timer = (f32)qrand() * (4.0f / 65535.0f) + 2.0f;
     }
 
-    // FUNCTION: LEGOINDY 0x00635100
     static void TrooperTeamSetStateCode(minitrooperteam_s *team) {
         team->route_index = team->waypoint_index;
         team->waypoint_index = qrand() / (0xffff / team->waypoint_count + 1);
@@ -315,7 +309,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00ad2a40
         team->mode_changed = 1;
     }
 
-    // FUNCTION: LEGOINDY 0x00635390
     static GAMEOBJECT *MiniTrooperNearestPlayer(minitrooperteam_s *team) {
         if (player != NULL) {
             NUVEC second;

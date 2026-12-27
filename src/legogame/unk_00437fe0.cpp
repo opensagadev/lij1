@@ -88,7 +88,6 @@ struct Unklb1x_43d_6a0Obj {
 };
 
 // from saga-pc legogame/game_obj.cpp
-// FUNCTION: LEGOINDY 0x00437fe0
 void SetKillPartMom(NUVEC *momentum) {
     momentum->x = 0.0f;
     momentum->y = 1.0f;
@@ -156,7 +155,6 @@ struct Unk4380d0Obj {
     u16 f140;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 extern WORLDINFO_s *WORLD;
 
@@ -176,7 +174,6 @@ static void FUN_004380d0(Unk4380d0Obj *o, f32 f) {
 }
 
 // from saga-pc legogame/game_obj.cpp (TiePart_Move)
-// FUNCTION: LEGOINDY 0x00438670
 void FUN_00438670(Unk4380d0Obj *o, f32 f) {
     *(i32 *)((char *)o + 0x134) = -32768;
     o->f140 = (u16)(i32)(-32768.0 * FRAMETIME);
@@ -664,7 +661,6 @@ struct UgoObj {
 
 extern i8 (*g_unklb1x00936e68)[4];
 struct GAMECAMERA_s;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 typedef struct MISSIONSYS_s MISSIONSYS;
@@ -754,7 +750,6 @@ Unk0064f750Vec4 &Unk0064f750Vec4::operator/=(f32 s) {
     return *this *= 1.0f / s;
 }
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 typedef struct MISSIONSYS_s MISSIONSYS;
@@ -1345,12 +1340,10 @@ typedef struct KILLPARTS_BIKE { // size 0x34
 
 KILLPARTS_BIKE KillPartsBikes[4] = {0};
 
-// FUNCTION: LEGOINDY 0x00438920
 void InitBikeParts(void) {
     memset(KillPartsBikes, 0, sizeof(KillPartsBikes));
 }
 
-// FUNCTION: LEGOINDY 0x00438940
 i32 FindFreeBikePart(void) {
     i32 index;
     for (index = 0; index < 4; ++index) {

@@ -401,7 +401,6 @@ struct Unk_00671840 : ShaderMtlFilterView {
     }
 };
 
-// FUNCTION: LEGOINDY 0x00672380
 bool ShaderMtlFilterView::LacksVariantAndLayerFlag12() const {
     i32 flagged = variant10 != 0 || variant16 != 0 || (descriptor->layer_flags & 0x1000) != 0;
     return (u8)flagged == 0;
@@ -515,7 +514,6 @@ class ShaderBuildView {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_compiler.cpp
-// FUNCTION: LEGOINDY 0x00672400
 ShaderParserNode *ShaderBuilderGen::ParseFile(const char *filename, ShaderCompilerBufferAllocator *input, i32 offset,
                                               VirtualStackAllocator *memory) {
     char directory[0x100];
@@ -582,7 +580,6 @@ i32 __stdcall ShaderCreateBlob(i32 size, ShaderBlob **out);
 
 i32 __stdcall ShaderAssemble(const char *src, i32 len, i32 a, i32 b, i32 c, ShaderCompiler **out, i32 d);
 
-// FUNCTION: LEGOINDY 0x00673c70
 i32 __stdcall ShaderBlob_Compile(const char *src, i32 len, void *dest, i32 unused) {
     ShaderBlob *blob;
     ShaderCompiler *compiler;
@@ -599,13 +596,11 @@ i32 __stdcall ShaderBlob_Compile(const char *src, i32 len, void *dest, i32 unuse
 }
 
 // from lb1 nu2api/nu3d/unk_00673d10.cpp
-// FUNCTION: LEGOINDY 0x00673d10
 void HLSLShaderBuilder::buildHeader(nushadermtldesc_s const *desc, PreInterpretor &interp) {
     ShaderMtlDescFilter filter(desc, 0, 0, 0);
     buildHeader(&filter, interp);
 }
 
-// FUNCTION: LEGOINDY 0x00673d50
 void HLSLShaderBuilder::buildHeader(ShaderMtlDescFilter const *filter, PreInterpretor &interp) {
     FUN_006725e0(filter, interp);
     interp.addSymbol("BUILD_VERTEX_SHADER", 0, false);

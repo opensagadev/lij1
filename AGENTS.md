@@ -3,7 +3,7 @@
 ## Goal
 
 Write source that plausibly is the original and compiles to identical code with VC8. No hacks: a
-function that matches only with a banned form stays a stub.
+function that matches only with a banned form stays inexact, and is recorded so.
 
 ## Before you start
 
@@ -34,8 +34,8 @@ function that matches only with a banned form stays a stub.
 
 ## Before every commit
 
-- `make proof` must pass for a change to source, `config/` or the tools. Commit the README numbers and
-  `docs/badges/` it writes; never edit them by hand.
+- `make proof` must pass for a change to source, `config/` or the tools. Commit `config/symbols.csv`,
+  `matching.json`, the README numbers and `docs/badges/` as it writes them.
 - Never lose a matched function silently, and never report a check as passed that you did not run.
 - Commit through the hooks, never with `--no-verify`.
 - A function that matches now must not keep a note that says it is stuck: delete the note, or keep what

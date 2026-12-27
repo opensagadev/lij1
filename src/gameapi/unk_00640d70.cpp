@@ -74,7 +74,6 @@ void Puzzle_PreLoad(void *world_ptr, void *unused) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x0093a25c
 static f32 g_unk0093a25c = 0.2f;
 
 struct Unk640d90Obj {
@@ -85,7 +84,6 @@ struct Unk640d90Obj {
     u8 b62[9];
 };
 
-// FUNCTION: LEGOINDY 0x00640d70
 void Unk_00640d70(void *unused, Unk640d90Obj *o) {
     if (o != NULL) {
         for (i32 i = 0; i < 9; i++) {
@@ -94,7 +92,6 @@ void Unk_00640d70(void *unused, Unk640d90Obj *o) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00640d90
 void Unk_00640d90(void *unused, Unk640d90Obj *o) {
     if (o != NULL) {
         for (i32 i = 0; i < 9; i++) {
@@ -127,7 +124,6 @@ struct Unk640dc0Obj {
     u8 b91;
 };
 
-// FUNCTION: LEGOINDY 0x00640dc0
 static void Unk_FindGridEight(Unk640dc0Obj *o) {
     if (o != NULL) {
         int row, col, idx = 0;
@@ -180,7 +176,6 @@ struct PuzzleObjView {
 struct WORLDINFO_s;
 
 // from lb1 gameapi/unk_00640d70.cpp
-// FUNCTION: LEGOINDY 0x00640fe0
 static void Unk_00640fe0(PuzzleItemView0094 *item) {
     item->flags54 |= 4;
 }
@@ -189,7 +184,6 @@ void Unk_InlineUser_00640fe0(PuzzleItemView0094 *item) {
     Unk_00640fe0(item);
 }
 
-// FUNCTION: LEGOINDY 0x00640ff0
 i32 Unk640ff0Obj::Check() {
     if (this == 0) {
         return 0;
@@ -219,13 +213,11 @@ struct Unk641020Obj {
     signed char f91;
 };
 
-// GLOBAL: LEGOINDY 0x0093a26c
 static i32 g_unk0093a26c = 1;
 
 // Moves the cursor of the sliding puzzle one step (dir 0..3) and swaps the
 // piece under it with the picked one. The original takes obj in eax, dir in
 // esi (/GL register convention); the same-file caller is Unk_PuzzleShuffle.
-// FUNCTION: LEGOINDY 0x00641020
 static void Unk_PuzzleStep(Unk641020Obj *o, i32 dir) {
     if (o == NULL) {
         return;
@@ -308,7 +300,6 @@ struct Unk641180Obj {
 // The reverse of Unk_CopySlot: stores the 9 bytes at +0x62 into slot `slot`.
 
 // from lb1 gameapi/unk_00640d70.cpp
-// FUNCTION: LEGOINDY 0x00641180
 static void Unk_CopySlot(Unk641180Obj *o, u32 slot) {
     if (o != NULL && slot <= 3) {
         o->dst[0] = o->src[slot][0];
@@ -327,7 +318,6 @@ void Unk_InlineUser_00641180(Unk641180Obj *o, u32 slot) {
     Unk_CopySlot(o, slot);
 }
 
-// FUNCTION: LEGOINDY 0x006411e0
 static void Unk_StoreSlot(Unk641180Obj *o, u32 slot) {
     if (o != NULL && slot <= 3) {
         o->src[slot][0] = o->dst[0];
@@ -346,7 +336,6 @@ int qrand(void);
 
 // Random walk of the puzzle cursor: `count` steps, saving the first three
 // layouts after the cursor has moved.
-// FUNCTION: LEGOINDY 0x00641240
 static void Unk_PuzzleShuffle(Unk641020Obj *o, i32 count) {
     Unk641020Obj *p = o;
     i32 saved = 0;
@@ -367,9 +356,7 @@ struct GameObject_s;
 extern nuvec_s v000;
 static f32 g_unklb1x00968a70 = 1.0f;
 static f32 g_unklb1x00968a74 = 0.2f;
-// GLOBAL: LEGOINDY 0x00ad32bc
 static u8 g_unk00ad32bc;
-// GLOBAL: LEGOINDY 0x0093a268
 static f32 g_unk0093a268 = 0.9f;
 
 struct Unklb1x_676_fc0Part {
@@ -724,15 +711,12 @@ typedef struct PUZZLEPROGRESS_s {
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-// GLOBAL: LEGOINDY 0x0093a270
 static char *Puzzle_OutputName[1] = {"Solved"};
 
-// FUNCTION: LEGOINDY 0x00642a50
 void *Puzzle_AllocateProgress(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(PUZZLEPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x00642a70
 void Puzzle_ClearProgress(void *world, void *progress_ptr) {
     PUZZLEPROGRESS *progress = (PUZZLEPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -781,9 +765,7 @@ extern "C" f32 EdFileReadFloat(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
-// GLOBAL: LEGOINDY 0x009f24b4
 extern "C" nuvec_s ShadNorm;
-// GLOBAL: LEGOINDY 0x0081dfe4
 extern f32 g_unklb1x009ca98c;
 
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
@@ -813,7 +795,6 @@ struct PuzzleView {
     u8 b90;
 };
 
-// FUNCTION: LEGOINDY 0x00642b20
 void Puzzle_InitShadow(PUZZLE *puzzle) {
     PuzzleView *v = (PuzzleView *)puzzle;
     char order[10] = {0, 1, 2, 3, 4, 5, 6, 7, 8, -1};
@@ -944,7 +925,6 @@ void *Puzzles_ReserveBufferSpace(void *world_ptr) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00642fe0
 i32 Puzzle_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     return world != NULL ? world->current_level->max_puzzles : 0;
@@ -960,7 +940,6 @@ void Puzzle_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void 
     }
 }
 
-// FUNCTION: LEGOINDY 0x00643060
 char *Puzzle_GetGizmoName(GIZMO *gizmo) {
     if (gizmo != NULL && gizmo->object != NULL) {
         return (char *)gizmo->object;
@@ -968,7 +947,6 @@ char *Puzzle_GetGizmoName(GIZMO *gizmo) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x00643080
 i32 Puzzle_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
     if (gizmo != NULL && gizmo->object != NULL && output_index == 0 && ((PUZZLE *)gizmo->object)->solved) {
         return 1;
@@ -976,7 +954,6 @@ i32 Puzzle_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006430b0
 char *Puzzle_GetOutputName(GIZMO *gizmo, i32 output_index) {
     if ((u32)output_index <= 0) {
         return Puzzle_OutputName[output_index];
@@ -984,12 +961,10 @@ char *Puzzle_GetOutputName(GIZMO *gizmo, i32 output_index) {
     return NULL;
 }
 
-// FUNCTION: LEGOINDY 0x006430d0
 i32 Puzzle_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006430e0
 void Puzzle_Activate(GIZMO *gizmo, i32 active) {
     PUZZLE *puzzle = (PUZZLE *)gizmo->object;
     if (active) {
@@ -999,12 +974,10 @@ void Puzzle_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00643100
 void Puzzle_SetVisibility(GIZMO *gizmo, i32 visible) {
     ((PUZZLE *)gizmo->object)->visible = visible;
 }
 
-// FUNCTION: LEGOINDY 0x00643120
 i32 Puzzle_GetVisibility(GIZMO *gizmo) {
     if (gizmo != NULL && ((PUZZLE *)gizmo->object)->visible) {
         return 1;
@@ -1027,7 +1000,6 @@ struct Unklb1x006788a0Obj {
     u32 f1310;
 };
 
-// FUNCTION: LEGOINDY 0x006431f0
 void Unk_006431f0(void *unused, Unk641020Obj *o) {
     if (o != NULL) {
         for (i32 i = 0; i < 9; i++) {
@@ -1071,12 +1043,9 @@ void Puzzles_PostLoadUnk00643260(void *world_ptr, void *unused) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x0093a254
 static char *Puzzle_Prefix = "PZL_";
-// GLOBAL: LEGOINDY 0x0093a274
 i32 puzzle_gizmotype_id = -1;
 
-// FUNCTION: LEGOINDY 0x00643310
 ADDGIZMOTYPE *Puzzle_RegisterGizmo(i32 type_id) {
     static ADDGIZMOTYPE addtype;
 

@@ -16,15 +16,12 @@ typedef struct nulsthdr_s {
 } NULSTHDR;
 
 // from saga-pc nu2api/listman.c
-// FUNCTION: LEGOINDY 0x00655810
 NULNKHDR *NuLstGetFree(NULSTHDR *list) {
     return list->free + 1;
 }
 
-// FUNCTION: LEGOINDY 0x00655830
 void Unk_00655830(void) {
 }
 
-// FUNCTION: LEGOINDY 0x00655840
 void Unk_00655840(void) {
 }

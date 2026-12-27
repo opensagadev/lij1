@@ -1,7 +1,6 @@
 // nu2api/nu3d/unk_006bf7f0.cpp: ported from lb1 (tools/mapping/port.py).
 #include "lb1/nu2api/nu3d/nu3d_types.h"
 struct nueffecttex_s;
-// GLOBAL: LEGOINDY 0x029ddcf8
 extern nueffecttex_s *g_unk029ddcf8; // the back buffer's effect texture
 
 // A render-target attachment (unknown class) embedded in the PC filters.
@@ -113,21 +112,15 @@ struct PC_EFFECT_SURFACE {
     static void RestoreResources();
 };
 
-// GLOBAL: LEGOINDY 0x009cbcd0
 extern CD3DCoreGrabView g_d3dCoreGrab;
 struct Unklb1x_6e4_dd0Tex;
 
 extern void PCGraphicsResizeEffectTexture(Unklb1x_6e4_dd0Tex *texture, i32 width, i32 height, i32 levels);
-// GLOBAL: LEGOINDY 0x00972dac
 extern u32 g_unk00972dac;
-// GLOBAL: LEGOINDY 0x00972db0
 extern u32 g_unk00972db0;
-// GLOBAL: LEGOINDY 0x029f3ab8
 extern Unklb1x_6e4_dd0Tex *g_unk029f3ab8;
-// GLOBAL: LEGOINDY 0x029ddcfc
 extern nueffecttex_s *g_unk029ddcfc;
 
-// FUNCTION: LEGOINDY 0x006beec0
 void FUN_006beec0(u32 width, u32 height) {
     u32 w = width < 0x200 ? width : 0x200;
     g_unk00972dac = w;
@@ -152,39 +145,32 @@ void FUN_006beec0(u32 width, u32 height) {
     PCGraphicsResizeEffectTexture((Unklb1x_6e4_dd0Tex *)g_unk029ddcfc, width, height, -1);
 }
 
-// FUNCTION: LEGOINDY 0x006befb0
 void FUN_006befb0() {
     g_d3dCoreGrab.FUN_005235f0();
 }
 
-// FUNCTION: LEGOINDY 0x006befc0
 void FUN_006befc0() {
     g_d3dCoreGrab.FUN_00523690();
 }
 
-// FUNCTION: LEGOINDY 0x006befd0
 void FUN_006befd0(char flag) {
     g_d3dCoreGrab.FUN_005236e0(flag);
 }
 
-// FUNCTION: LEGOINDY 0x006befe0
 void FUN_006befe0(char flag) {
     g_d3dCoreGrab.FUN_005237e0(flag);
 }
 
-// FUNCTION: LEGOINDY 0x006beff0
 void FUN_006beff0(i32 a, f32 x, f32 y, f32 z, f32 w, i32 b) {
     g_d3dCoreGrab.FUN_00523860(a, x, y, z, w, b);
 }
 
 void Unk_006babb0(...);
 
-// FUNCTION: LEGOINDY 0x006bf030
 void Unk_006bf030(void) {
     Unk_006babb0();
 }
 
-// FUNCTION: LEGOINDY 0x006bf040
 void Unk_006bf040(void) {
     Unk_006babb0();
 }
@@ -195,42 +181,34 @@ struct Unk006bf050Obj {
     u8 Unk_006bf050(i32 i);
 };
 
-// FUNCTION: LEGOINDY 0x006bf050
 u8 Unk006bf050Obj::Unk_006bf050(i32 i) {
     return flags[i];
 }
 
-// GLOBAL: LEGOINDY 0x00869174
 extern char NuPostFilterGen_vtable[];
 
-// FUNCTION: LEGOINDY 0x006bf060
 void __fastcall Unk_006bf060(void **self) {
     *self = NuPostFilterGen_vtable;
 }
 
-// FUNCTION: LEGOINDY 0x006bf070
 void NuMainFilter::destroyResources() {
     NuMainFilterGen::destroyResources();
 }
 
-// FUNCTION: LEGOINDY 0x006bf080
 void __stdcall Unk_006bf080(int a, int b) {
 }
 
 extern void NuEffectTexDestroy(PC_EFFECT_TEXTURE *tex);
 
 extern void FUN_006d7380();
-// GLOBAL: LEGOINDY 0x029ddcfc
 extern nueffecttex_s *g_unk029ddcfc;
 
-// FUNCTION: LEGOINDY 0x006bef90
 void FUN_006bef90() {
     FUN_006d7380();
     NuEffectTexDestroy((PC_EFFECT_TEXTURE *)g_unk029ddcf8);
     NuEffectTexDestroy((PC_EFFECT_TEXTURE *)g_unk029ddcfc);
 }
 
-// FUNCTION: LEGOINDY 0x006bf090
 void PC_EFFECT_SURFACE::Reset() {
     if (texture != 0 && texture->surface != 0) {
         surface = 0;
@@ -359,7 +337,6 @@ struct GRAPHICS_RENDER_TEXTURE {   // size 0x30
 };
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006bf0f0
 void PC_EFFECT_SURFACE_6bf0f0::Attach(GRAPHICS_RENDER_TEXTURE *new_texture, i32 new_level, bool own) {
     if (texture == new_texture && level == new_level) {
         return;
@@ -387,13 +364,11 @@ void PC_EFFECT_SURFACE_6bf0f0::Attach(GRAPHICS_RENDER_TEXTURE *new_texture, i32 
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bf1a0
 void PC_EFFECT_SURFACE::CopyFrom(PC_EFFECT_SURFACE *source) {
     bool resize = width != source->width || height != source->height;
     PCDeviceStretchRect(source->surface, 0, surface, 0, resize ? 2 : 0);
 }
 
-// FUNCTION: LEGOINDY 0x006bf1e0
 void PC_EFFECT_SURFACE::ReleaseResources() {
     for (u32 index = 0; index != sizeof(PcSurfaceRegistry) / sizeof(PcSurfaceRegistry[0]); ++index) {
         PC_EFFECT_SURFACE *item = PcSurfaceRegistry[index];
@@ -407,7 +382,6 @@ void PC_EFFECT_SURFACE::ReleaseResources() {
 }
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// FUNCTION: LEGOINDY 0x006bf220
 void PC_EFFECT_SURFACE::RestoreResources() {
     for (u32 index = 0; index != sizeof(PcSurfaceRegistry) / sizeof(PcSurfaceRegistry[0]); ++index) {
         if (PcSurfaceRegistry[index] != 0) {
@@ -432,14 +406,10 @@ void PC_EFFECT_SURFACE::RestoreResources() {
     }
 }
 
-// GLOBAL: LEGOINDY 0x029ddd04
 extern i32 g_unk029ddd04;
-// GLOBAL: LEGOINDY 0x029ddd08
 extern i32 g_unk029ddd08;
-// GLOBAL: LEGOINDY 0x029f3ae4
 extern i32 g_unk029f3ae4;
 
-// FUNCTION: LEGOINDY 0x006bf2e0
 void Unk_006bf2e0(bool flag) {
     if (flag) {
         g_unk029f3ae4 = g_unk029ddd08;
@@ -448,7 +418,6 @@ void Unk_006bf2e0(bool flag) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bf300
 void NuDeferredFilter::destroyTextureResources() {
     NuDeferredFilterGen::destroyTextureResources();
 }
@@ -474,13 +443,9 @@ struct Unklb1x_6e4_dd0Tex {
 };
 
 void FUN_006bba50(Unklb1x_6e4_dd0Tex *t, i32 w, i32 h, i32 levels, i32 a, i32 b, i32 format);
-// GLOBAL: LEGOINDY 0x009cc420
 extern u8 g_unk009cc420;
-// GLOBAL: LEGOINDY 0x00869688
 extern i32 g_unk00869688;
-// GLOBAL: LEGOINDY 0x029ddc94
 extern i32 g_unk029ddc94;
-// GLOBAL: LEGOINDY 0x0081e134
 extern const f32 g_unk0081e134;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -508,7 +473,6 @@ struct Unk6bf310Obj {
     void FUN_006bf310(i32, i32);
 };
 
-// FUNCTION: LEGOINDY 0x006bf310
 void Unk6bf310Obj::FUN_006bf310(i32, i32) {
     i32 i;
     if (g_unk009cc420 != 0) {
@@ -538,11 +502,9 @@ void Unk6bf310Obj::FUN_006bf310(i32, i32) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006bf7a0
 void __stdcall Unk_006bf7a0(int, int) {
 }
 
-// FUNCTION: LEGOINDY 0x006bf7e0
 void __stdcall Unk_006bf7e0(int, int) {
 }
 
@@ -576,13 +538,11 @@ struct Unklb1x006e8d00Obj {
     void Unklb1x006e8d00(i32 a, i32 b);
 };
 
-// FUNCTION: LEGOINDY 0x006bf7f0
 void NuEdgeAAFilter::initTextureResources(i32 width, i32 height) {
     NuEdgeAAFilterGen::initTextureResources(width, height);
     attachment.Unk006bf0f0(g_unk029ddcf8, 0, 0);
 }
 
-// FUNCTION: LEGOINDY 0x006bf820
 void NuEdgeAAFilter::destroyTextureResources() {
     NuEdgeAAFilterGen::destroyTextureResources();
     attachment.Unk006bf090();

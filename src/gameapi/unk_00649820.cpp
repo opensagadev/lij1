@@ -24,7 +24,6 @@ typedef struct GIZRANDOMSYS_s {
     i32 capacity;       // 0x08
 } GIZRANDOMSYS;
 
-// FUNCTION: LEGOINDY 0x00649820
 i32 GizRandom_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world == NULL || world->current_level == NULL) {
@@ -33,12 +32,10 @@ i32 GizRandom_GetMaxGizmos(void *world_ptr) {
     return world->current_level->max_gizrandoms;
 }
 
-// FUNCTION: LEGOINDY 0x006498b0
 char *GizRandom_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZRANDOM *)gizmo->object)->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x006498c0
 i32 GizRandom_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
     GIZRANDOM *random = (GIZRANDOM *)gizmo->object;
     if (!random->active) {
@@ -47,17 +44,14 @@ i32 GizRandom_GetOutput(GIZMO *gizmo, i32 output_index, i32 b) {
     return output_index == random->selected_output;
 }
 
-// FUNCTION: LEGOINDY 0x006498e0
 char *GizRandom_GetOutputName(GIZMO *gizmo, i32 output_index) {
     return "Random Output";
 }
 
-// FUNCTION: LEGOINDY 0x006498f0
 i32 GizRandom_GetNumOutputs(GIZMO *gizmo) {
     return ((GIZRANDOM *)gizmo->object)->output_count;
 }
 
-// FUNCTION: LEGOINDY 0x00649900
 void GizRandom_Activate(GIZMO *gizmo, i32 active) {
     GIZRANDOM *random = (GIZRANDOM *)gizmo->object;
     i32 cumulative = 0;

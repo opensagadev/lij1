@@ -23,7 +23,7 @@ command per step, everything independent in one response, and long output cut wi
 ```
 make match                 # builds every object; without it call targets go unchecked
 tools/decomp.py twinmap           # pairs every open function with its saga-pc twin (needs ref/saga-pc)
-tools/decomp.py siblings          # pairs every stub with our own most similar matched function
+tools/decomp.py siblings          # pairs every inexact function with our own most similar matched function
 ```
 
 The results are in `build/`, never committed. Run `tools/decomp.py siblings` again after a
@@ -68,7 +68,7 @@ starts `nix develop` itself if it has to.
    Spots that are one register rename or one stack slot shift share a line. It
    checks call targets and globals only when both sides have the same number of
    instructions.
-4. `why` says `STOP` when the rounds no longer help: mark it `// STUB:`, write a
+4. `why` says `STOP` when the rounds no longer help: leave it as it is, write a
    note of at most three tagged lines, take the next function. Rows worked on
    past that point cost half of one run and almost none closed.
 
@@ -89,7 +89,7 @@ does not see them.
 
 ## Almost there
 
-For a stub above about 85%, where only registers, slots or order are left:
+For a function above about 85%, where only registers, slots or order are left:
 
 - `tools/func.py puzzle 0x...`: our body, its spots, wrong targets, and matched
   functions that have the original's instructions at each spot, with the
@@ -104,7 +104,7 @@ For a stub above about 85%, where only registers, slots or order are left:
   here or `static`. VC8 orders loads and stores by that. `EXACT` with nothing
   lost is a match.
 - `tools/decomp.py permute 0x...`: run it unattended, after you are done.
-  `tools/decomp.py permute --all` sweeps every stub with edits that have closed a
+  `tools/decomp.py permute --all` sweeps every inexact function with edits that have closed a
   function before. Higher scores can change behaviour or store order: check
   every gain against the disassembly before believing it.
 
@@ -119,20 +119,20 @@ A `static` whose callers are all in its file can take arguments in any
 register. When a call site or a function's entry shows that, and the other side
 is in another file:
 
-- **We call it**: put an unannotated `static` copy of the callee above the
+- **We call it**: put a `static` copy without a row in `config/symbols.csv` of the callee above the
   caller and call that. It must not get inlined; `__declspec(noinline)` if it
   does.
-- **It is ours, its caller is not here**: make it `static` and put an
-  unannotated `Unk_InlineUser_<addr8>` below it that calls it the way the real
+- **It is ours, its caller is not here**: make it `static` and put
+  `Unk_InlineUser_<addr8>`, also without a row, below it that calls it the way the real
   caller does. `grep -rn Unk_InlineUser src` has examples.
 
 [`calling-conventions.md`](https://github.com/opensagadev/decomp-tools/blob/main/notes/spots/calling-conventions.md) has the rest.
 
 ## Picking work
 
-- `make next`, or `make todo` for the whole list. Unwritten functions pay more than stubs that were
+- `make next`, or `make todo` for the whole list. Unwritten functions pay more than written ones that were
   already tried, and those with a saga-pc twin at 0.85 or more (`build/sagapc-map.tsv`) pay most.
-- `tools/decomp.py fuzzy | sort -k2 -rn` lists every stub, closest first. Skip those whose
+- `tools/decomp.py fuzzy | sort -k2 -rn` lists every inexact function, closest first. Skip those whose
   `docs/functions/` note names a blocker.
 - Do not write one-line functions by hand. `tools/decomp.py tiny` writes getters, setters and forwarding calls
   from their bytes. If you see many small ones that look alike, add the shape to `SHAPES`.
@@ -141,7 +141,7 @@ is in another file:
 
 ## Prove and record
 
-1. Exact: `// FUNCTION:`. Not exact: `// STUB:` with a note. Tag each line of a note `[confirmed]`,
+1. Not exact: write a note. `make proof` records the state. Tag each line of a note `[confirmed]`,
    `[likely]`, `[guess]` or `[open]`.
 2. `make proof`, and commit what it wrote with your change.
 3. A habit that closed functions in two places belongs in the shared notes, `notes/` of

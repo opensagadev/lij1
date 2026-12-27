@@ -8,7 +8,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-// FUNCTION: LEGOINDY 0x00648830
 i32 GetAnimDirection(NUINSTANIM *animation) {
     f32 tfactor;
     if (animation == NULL) {
@@ -24,7 +23,6 @@ i32 GetAnimDirection(NUINSTANIM *animation) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x00648870
 extern "C" void DrawCross(NUVEC *position, f32 size, NUMTL *material, i32 colour) {
     if (material != NULL) {
         colour = ((u8)(i32)(material->diffuse_b * 255.0) << 8 | (u8)(i32)(material->diffuse_g * 255.0)) << 8 |
@@ -35,7 +33,6 @@ extern "C" void DrawCross(NUVEC *position, f32 size, NUMTL *material, i32 colour
     NuRndrLine3dDbg(position->x, position->y, position->z - size, position->x, position->y, position->z + size, colour);
 }
 
-// FUNCTION: LEGOINDY 0x00648a10
 extern "C" void edbobsDrawBox(NUVEC *minimum, NUVEC *maximum, i32 colour) {
     NuRndrLine3dDbg(minimum->x, minimum->y, minimum->z, maximum->x, minimum->y, minimum->z, colour);
     NuRndrLine3dDbg(maximum->x, minimum->y, minimum->z, maximum->x, minimum->y, maximum->z, colour);
@@ -51,7 +48,6 @@ extern "C" void edbobsDrawBox(NUVEC *minimum, NUVEC *maximum, i32 colour) {
     NuRndrLine3dDbg(minimum->x, minimum->y, maximum->z, minimum->x, maximum->y, maximum->z, colour);
 }
 
-// FUNCTION: LEGOINDY 0x00648c90
 extern "C" void edbobs_DrawCoordinateInfo(NUVEC *position, i32 x, i32 y) {
     const i32 row = 1000 + y * 8;
     NuQFntPrintEx(system_qfont, (x + 10) * 16, row, 0x10, "%.3f", position->x);

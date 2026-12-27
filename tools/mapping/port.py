@@ -9,9 +9,9 @@ Pairs the file's functions with LIJ1 addresses (`tools/decomp.py sagapc_match` f
 byte matches): unique matches first, then the ones that repeat, by their place between two
 paired neighbours, since the linker keeps a file's order. Then writes src/ with
 
-  - the paired functions, each as // FUNCTION:
+  - the paired functions, each with its row in config/symbols.csv
   - the helpers they need to compile to the same bytes, marked as unpaired
-  - the types and globals those use; a global gets the // GLOBAL: address the original's
+  - the types and globals those use; a global gets a row with the address the original's
     operands agree on
   - the headers, copied from saga-pc where src/ has none. Their layouts are saga-pc's:
     only a member that a matched function uses is proven for LIJ1
@@ -30,7 +30,7 @@ from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / d) for d in (".", "mapping")]
 import manifest, match, progress  # noqa: E401,E402
-from annotated import matching, sagapc_match  # noqa: E402
+from annotated import marked, matching, sagapc_match  # noqa: E402
 
 ROOT, SAGA = match.ROOT, sagapc_match.SAGA
 HITS = Path(os.environ.get("HITS", match.BUILD / "sagapc-hits.tsv"))
@@ -427,7 +427,7 @@ class Port:
             if not err:
                 funcs = match.functions_in_obj(obj)
                 fine = True
-                for b, n in match.annotations(self.out):
+                for b, n in match.commented(self.out):
                     try:
                         sig = next((s for x, s in match.parse_annotations(self.out.read_text(), False)[1] if x == b), None)
                         (code, relocs), _ = match.find(funcs, n, sig)
@@ -556,6 +556,7 @@ def main():
                     away[name] = (a, f)
                 elif DONOR != "saga-pc":
                     there[a] = f
+    texts = [marked.read(f) for f in old]
     for f in old:
         keep = match.BUILD / "port" / f.relative_to(match.SRC)
         keep.parent.mkdir(parents=True, exist_ok=True)
@@ -574,11 +575,12 @@ def main():
     ours = set(port.addr.values())
     for name, a in sorted(known.items(), key=lambda x: x[1]):
         if a not in ours:
-            texts = [(match.BUILD / "port" / f.relative_to(match.SRC)).read_text() for f in old]
             if any(port.carry(text, a, name) for text in texts):
                 print(f"  carried {a:08x} {name}")
             else:
                 print(f"  LOST {a:08x} {name}: in the old file, not in the new one")
+    text = port.out.read_text()
+    marked.write(port.out, text)
     for name, (a, f) in away.items():
         if a in ours:
             leave(f, a)
@@ -587,11 +589,13 @@ def main():
         if a in ours:
             leave(f, a)
             print(f"  replaced {a:08x} in {f.relative_to(ROOT)}")
+    for a in marked.record(port.out, text):
+        print(f"  {a:08x}: not in the object, so it has no row in the symbol file")
 
 
 def leave(f, a):
     """Take the function at address a out of f, with what only it used."""
-    parts = [p for p in pieces(f.read_text()) if not (p.kind == "function" and f"0x{a:08x}" in p.text)]
+    parts = [p for p in pieces(marked.read(f)) if not (p.kind == "function" and f"0x{a:08x}" in p.text)]
     while True:
         idle = [p for p in parts if p.name and (p.kind in ("variable", "prototype", "type") or p.kind == "function" and "0x" not in p.text)
                 and not any(p.name in q.words for q in parts if q is not p)]
@@ -599,7 +603,7 @@ def leave(f, a):
             break
         parts = [p for p in parts if p not in idle]
     if any(p.kind == "function" for p in parts):
-        f.write_text("".join(p.text for p in parts))
+        marked.write(f, "".join(p.text for p in parts))
     else:
         f.unlink()
 

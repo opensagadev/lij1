@@ -10,7 +10,6 @@ struct nucmdline_s {
     char **argv;
 };
 
-// GLOBAL: LEGOINDY 0x00b03828
 extern nucmdline_s nucmdline;
 
 void Unk006a94f0(...);
@@ -18,7 +17,6 @@ void Unk006a94f0(...);
 // Scans the command line for PADRECORD/PADPLAY <file> (name unknown). The
 // original reloads *argv after NuStrICmp, so it did not see that function's
 // body: it is not in nupad_gen.cpp's TU.
-// FUNCTION: LEGOINDY 0x006b4380
 void NuPadUnk006b4380(void) {
     int argc = nucmdline.argc;
     char **argv;

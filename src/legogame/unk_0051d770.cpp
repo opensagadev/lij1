@@ -13,7 +13,6 @@ struct PcCfgLoadView {
     void FUN_0051ca30();
 };
 
-// GLOBAL: LEGOINDY 0x009cc4c4
 extern i32 g_unk009cc4c4;
 
 struct Unk_lb1x00525010_s {
@@ -83,7 +82,6 @@ struct Unk_0051d770_s {
     void Set(u8 v);
 };
 
-// FUNCTION: LEGOINDY 0x0051d770
 void Unk_0051d770_s::Set(u8 v) {
     value = v;
 }
@@ -94,25 +92,20 @@ struct Unk_0051d780_s {
     void Set(i32 v);
 };
 
-// FUNCTION: LEGOINDY 0x0051d780
 void Unk_0051d780_s::Set(i32 v) {
     value = v;
 }
 
-// FUNCTION: LEGOINDY 0x0051d790
 i32 Unk_0051d790(void) {
     return g_unk009cc4c4;
 }
 
-// FUNCTION: LEGOINDY 0x0051d7a0
 i32 Unk_0051d7a0(void) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x009cbc98
 extern u8 g_unk009cbc98[];
 
-// FUNCTION: LEGOINDY 0x0051e490
 extern "C" i32 NuKeyboardDevicePresent(i32 index) {
     return g_unk009cbc98[index];
 }

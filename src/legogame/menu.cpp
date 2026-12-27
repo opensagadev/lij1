@@ -38,24 +38,18 @@ extern "C" {}
 extern "C" {}
 extern "C" {}
 
-extern "C" { // GLOBAL: LEGOINDY 0x00916014
+extern "C" {
     extern f32 MenuSaveSlotsWidth;
-    // GLOBAL: LEGOINDY 0x009c43b8
     extern f32 MenuSaveSlotsStepY;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00aab264
+extern "C" {
     i32 BonusWinFlag = 0;
-    // GLOBAL: LEGOINDY 0x009c435c
     u32 MenuButtonHistory[15] = {0};
-    // GLOBAL: LEGOINDY 0x009c43b8
     f32 MenuSaveSlotsStepY = 0;
-    // GLOBAL: LEGOINDY 0x009c43cc
     i32 startnewgame_initiated = 0;
-    // GLOBAL: LEGOINDY 0x009c43d0
     i32 startnewgame = 0;
 
-    // FUNCTION: LEGOINDY 0x004b2150
     void MenuUpdateButtonHistory(void) {
         const i32 menu_id = GetMenuID();
         if (Paused != 0 || menu_id != -1) {
@@ -122,7 +116,6 @@ extern "C" void DrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004b2620
 static void DrawSaveSlotsImpl(MENU *menu, f32 y) {
     f32 width = MenuSaveSlotsWidth;
     f32 step_y = MenuSaveSlotsStepY;
@@ -139,7 +132,6 @@ static void DrawSaveSlotsImpl(MENU *menu, f32 y) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004b2720
 extern "C" void DrawSaveSlots(MENU *menu, f32 y) {
     DrawSaveSlotsImpl(menu, y);
 }
@@ -148,7 +140,6 @@ extern "C" {
 
     extern "C" {
         // from saga-pc legogame/menu.cpp
-        // FUNCTION: LEGOINDY 0x004b2740
         static f32 OptionsMusicVolume(OPTIONSSAVE *options) {
             if (options->music_enabled == 0) {
                 return 0.0f;
@@ -166,7 +157,6 @@ extern "C" {
     }
 
     // from saga-pc legogame/menu.cpp
-    // FUNCTION: LEGOINDY 0x004b2760
     static f32 ApplyOptionsMusicVolume(OPTIONSSAVE *options) {
         f32 volume = OptionsMusicVolume(options);
         legoSetMusicVolume(volume);
@@ -177,7 +167,6 @@ extern "C" {
         return ApplyOptionsMusicVolume(options);
     }
 
-    // FUNCTION: LEGOINDY 0x004b27a0
     void MenuEnterOptions(MENU *menu) {
         i32 parent_menu;
         parent_menu = GetParentMenuID();
@@ -189,13 +178,11 @@ extern "C" {
 
 extern "C" {}
 extern "C" {
-    // FUNCTION: LEGOINDY 0x004b2ef0
     void MenuExitOptions(MENU *menu) {
         RestoreOptions();
     }
 }
 extern "C" {
-    // FUNCTION: LEGOINDY 0x004b3350
     void MenuEnterNewGame(MENU *menu) {
         if (MenuLoadOccurred == 0 && startnewgame_initiated == 0 && startnewgame == 0) {
             saveload_autosave = -1;
@@ -203,7 +190,6 @@ extern "C" {
     }
 }
 extern "C" {
-    // FUNCTION: LEGOINDY 0x004b39a0
     void MenuDrawSelectLanguage(MENU *menu) {
         for (i32 i = 0; i < LANGUAGECOUNT; ++i) {
             GameDrawMenuEntry(menu, Text_LanguageList[i].localized_name);
@@ -212,11 +198,10 @@ extern "C" {
 }
 extern "C" {}
 extern "C" {}
-extern "C" { // GLOBAL: LEGOINDY 0x00916014
+extern "C" {
     f32 MenuSaveSlotsWidth = 0.5f;
 
     // from lb1 legogame/unk_004b1dc0.cpp
-    // FUNCTION: LEGOINDY 0x004b3f20
     void Unk_004b3f20(void) {
         PcControlDraw();
     }
@@ -224,7 +209,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00916014
     void Hub_UpdateKit(void);
 
     // from lb1 legogame/unk_004b1dc0.cpp
-    // FUNCTION: LEGOINDY 0x004b5110
     void Unk_004b5110(void) {
         Hub_UpdateKit();
     }
@@ -232,12 +216,10 @@ extern "C" { // GLOBAL: LEGOINDY 0x00916014
     void FUN_00496130(MENU *menu);
 
     // from lb1 legogame/unk_004b1dc0.cpp
-    // FUNCTION: LEGOINDY 0x004b5120
     void Unk_004b5120(MENU *menu) {
         FUN_00496130(menu);
     }
 
-    // FUNCTION: LEGOINDY 0x004b5aa0
     void MenuUpdateBonusWin(MENU *menu) {
         if (menu->menu_time >= 5.0f) {
             CompleteLevel(WORLD);
@@ -247,7 +229,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00916014
         }
     }
 
-    // FUNCTION: LEGOINDY 0x004b5b10
     void MenuDrawBonusWin(MENU *unused0) {
         if (MenuStopDraw == 0) {
             i32 green;
@@ -264,7 +245,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00916014
         }
     }
 
-    // FUNCTION: LEGOINDY 0x004b5bd0
     void MenuUpdateBonusComplete(MENU *menu) {
         if (menu->menu_time >= 5.0f) {
             CompleteLevel(WORLD);
@@ -276,7 +256,6 @@ extern "C" { // GLOBAL: LEGOINDY 0x00916014
 }
 void Text_SetLanguage(i32 language, i32 unused);
 
-// FUNCTION: LEGOINDY 0x004b3950
 void FUN_004b3950(MENU *menu) {
     if (menu->confirm_pressed || menu->time_04 >= 10.0f) {
         Text_SetLanguage(Text_LanguageList[menu->selected_item].language, 1);
@@ -288,7 +267,6 @@ extern f32 FRAMETIME;
 
 extern struct FRAME_PAD **Game_NuPad;
 
-// FUNCTION: LEGOINDY 0x004b3f30
 // name is a pairing hint (saga-pc-guess): verify
 void MenuUpdateControlSetup(MENU *) {
     i32 result = PcControlUpdate(Game_NuPad[0], Game_NuPad[1], FRAMETIME);
@@ -311,7 +289,6 @@ MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 
 extern struct FRAME_PAD **g_unk00a90fb4;
 
-// FUNCTION: LEGOINDY 0x004b4000
 void MenuUpdateSelectControls(MENU *unused0) {
     i32 result = PcControlUpdate(g_unk00a90fb4[0], g_unk00a90fb4[1], FRAMETIME);
     if (result == 2) {
@@ -346,7 +323,6 @@ extern i16 g_unk009c5224;
 
 extern i32 g_unk00ad821c;
 
-// FUNCTION: LEGOINDY 0x004b47c0
 void MenuDrawPauseRestart(MENU *menu) {
     if (g_unk00ad821c == 0) {
         SmartTextEx(TTab[g_unk009c5224], g_unk00acc8a8, (f32)(menu->draw_y - g_unk0096f8ac * 1.5), 1.0f, g_unk0096f8a4, g_unk0096f8a4,
@@ -356,19 +332,12 @@ void MenuDrawPauseRestart(MENU *menu) {
     GameDrawMenuEntry(menu, TTab[g_unk009c5258]);
 }
 
-// GLOBAL: LEGOINDY 0x00933128
 extern i32 g_unk00933128;
-// GLOBAL: LEGOINDY 0x0093312c
 extern i32 g_unk0093312c;
-// GLOBAL: LEGOINDY 0x00933130
 extern i32 g_unk00933130;
-// GLOBAL: LEGOINDY 0x00933134
 extern i32 g_unk00933134;
 // The pad buttons of a cheat sequence; nothing reads it.
-// GLOBAL: LEGOINDY 0x009c43e8
 u32 g_unk009c43e8[15] = {
     g_unk00933134, g_unk00933130, g_unk00933130, g_unk00933128, g_unk00933128, g_unk00933128, g_unk0093312c, g_unk0093312c,
     g_unk0093312c, g_unk0093312c, g_unk00933134, g_unk00933134, g_unk00933134, g_unk00933134, g_unk00933134,
 };
-
-// SYNTHETIC: LEGOINDY 0x00818830 `dynamic initializer for 'g_unk009c43e8''

@@ -6,20 +6,14 @@
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp"
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
-// GLOBAL: LEGOINDY 0x029f3b18
 extern i32 g_nuInstSurfGeomUnk029f3b18;
-// GLOBAL: LEGOINDY 0x029f3b28
 extern i32 g_nuInstSurfGeomUnk029f3b28;
-// GLOBAL: LEGOINDY 0x029f3b2c
 extern void *g_nuInstSurfGeomUnk029f3b2c;
-// GLOBAL: LEGOINDY 0x029f3b34
 extern i32 g_nuInstSurfGeomUnk029f3b34;
-// GLOBAL: LEGOINDY 0x029f3b38
 extern void *g_nuInstSurfGeomUnk029f3b38;
 
 i32 FUN_006ca930(void);
 
-// FUNCTION: LEGOINDY 0x006e17e0
 i32 NuInstSurfGeom::Destroy() {
     if (g_nuInstSurfGeomUnk029f3b2c != NULL) {
         NuMemFreeFn(g_nuInstSurfGeomUnk029f3b2c, ORIGINAL_FILE, 0x84);
@@ -48,9 +42,7 @@ struct InstSurfEntry44 {
     char pad28[0x2c - 0x28];
 };
 
-// GLOBAL: LEGOINDY 0x029f3b1c
 extern i32 g_unk029f3b1c;
-// GLOBAL: LEGOINDY 0x029f3b20
 extern InstSurfEntry44 *g_unk029f3b20;
 struct RelHolder;
 
@@ -84,13 +76,10 @@ struct GeomStrip;
 i32 PcGeometryBackendAvailable(void);
 
 i32 FUN_006bf9e0(GeomStrip *g, i32 count);
-// GLOBAL: LEGOINDY 0x029f3b24
 extern i32 g_unk029f3b24;
-// GLOBAL: LEGOINDY 0x029f3b30
 extern i32 g_unk029f3b30;
 
 // NuInstSurfGeom::Add(NUINSTSURFGEOM_s*)
-// FUNCTION: LEGOINDY 0x006e1850
 i32 NuInstSurfGeom_Add(IsgKey *format) {
     if (!PcGeometryBackendAvailable()) {
         return 0;
@@ -172,7 +161,6 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006e1aa0
 i32 Unk_006e1aa0(void *key) {
     for (i32 i = 0; i < g_unk029f3b1c; i++) {
         if (key == g_unk029f3b20[i].key) {
@@ -210,12 +198,9 @@ i32 Unk_006e1aa0(void *key) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x029f3b3c
 extern i32 NuAnimDataBitCountInitialized;
-// GLOBAL: LEGOINDY 0x029f2680
 extern u8 NuAnimDataBitCount[256];
 // from saga nu2api/nu3d/nu3d_includes.cpp
-// GLOBAL: LEGOINDY 0x029f3b40
 static f32 nu2api_paused = 0.0f;
 
 struct InstSurfSlot {
@@ -225,7 +210,6 @@ struct InstSurfSlot {
     i32 owner;
 };
 
-// FUNCTION: LEGOINDY 0x006e1be0
 InstSurfEntry44 *FUN_006e1be0(void *key) {
     for (i32 i = 0; i < g_unk029f3b1c; i++) {
         if (key == g_unk029f3b20[i].key) {
@@ -244,13 +228,9 @@ struct IsgEntry {
     i32 f24;
 };
 
-// GLOBAL: LEGOINDY 0x00ae05dc
 extern i32 g_unk00ae05dc;
-// GLOBAL: LEGOINDY 0x009738ec
 extern i32 g_unk009738ec;
-// GLOBAL: LEGOINDY 0x009738f0
 extern i32 g_unk009738f0;
-// GLOBAL: LEGOINDY 0x009738f4
 extern i32 g_unk009738f4;
 
 bool FUN_006cb350(void *arg, void *b, void *c, bool d);
@@ -268,7 +248,6 @@ i32 NuMovieGrabCopyEntries(void *src, void *dest, i32 count);
 
 i32 FUN_006bfbb0(void *p);
 
-// FUNCTION: LEGOINDY 0x006e1c20
 i32 FUN_006e1c20(IsgKey *format, void *palette, void *morph) {
     IsgEntry *geometry = (IsgEntry *)FUN_006e1be0(format);
     if (geometry == NULL) {
@@ -328,7 +307,6 @@ i32 FUN_006e1c20(IsgKey *format, void *palette, void *morph) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006e1de0
 InstSurfEntry44 *FUN_006e1de0(void *key) {
     for (i32 i = 0; i < g_unk029f3b1c; i++) {
         if (key == g_unk029f3b20[i].key) {
@@ -338,7 +316,6 @@ InstSurfEntry44 *FUN_006e1de0(void *key) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e1e20
 bool InstSurfSlots::Add(InstSurfSlot *slot) {
     if (slot != NULL && slot->owner == 0 && slot->b4 != 0) {
         bool ok = true;
@@ -353,7 +330,6 @@ bool InstSurfSlots::Add(InstSurfSlot *slot) {
     return false;
 }
 
-// FUNCTION: LEGOINDY 0x006e1e70
 void InstSurfSlots::ReleaseAll() {
     i32 i;
     if (first != NULL) {
@@ -367,14 +343,12 @@ void InstSurfSlots::ReleaseAll() {
     count = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006e1ec0
 void NuPause(i32 paused) {
     nu2api_paused = (f32)paused;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e1ed0
 void buildBitCountTable(void) {
     i32 value;
     for (value = 0; value < 256; ++value) {
@@ -391,7 +365,6 @@ void buildBitCountTable(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e1f50
 f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
     i32 key = 0;
     NUANIM_LEGACY_KEY *first;
@@ -466,7 +439,6 @@ void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e20c0
 void NuAnimCurveSetApplyToMatrix(NUANIM_LEGACY_SET *set, NUANIM_TIME2 *time, NUMTX *matrix) {
     NUVEC rotation;
     NUVEC translation;
@@ -600,7 +572,6 @@ typedef struct PCCurveBlock {
 } PCCurveBlock;
 
 // name from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e22b0
 f32 NuAnimCurve2CalcValEx(DWA_CURVE_CELL *curve, NUANIM_TIME2 *time, u32 format) {
     u32 *key_mask;
     const u8 *key_bytes;
@@ -737,7 +708,6 @@ struct SubView {
     char *base;
 };
 
-// FUNCTION: LEGOINDY 0x006e2840
 i32 FUN_006e2840(HdrView *h) {
     u32 r;
     char *start = (char *)h;
@@ -770,7 +740,6 @@ struct RelocSub {
     u32 *items;
 };
 
-// FUNCTION: LEGOINDY 0x006e2880
 void FUN_006e2880(RelocHdr *h, i32 d) {
     if (h->magic < 0x414e4938) {
         while (1) {
@@ -838,7 +807,6 @@ void FUN_006e2880(RelocHdr *h, i32 d) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006e2980
 void NuAnimDataCalcTime(NUANIM_LEGACY_HEADER *animation, f32 frame, NUANIM_TIME2 *time) {
     i32 chunk_frame;
     u32 shift;
@@ -875,7 +843,6 @@ struct AnimHdrView {
     u16 frames;
 };
 
-// FUNCTION: LEGOINDY 0x006e2a60
 void NuAnimDataCalcTimeV2(AnimHdrView *animation, f32 frame, NUANIM_TIME2 *time) {
     i32 chunk_frame;
     u32 shift;

@@ -5,7 +5,6 @@
 #include <stddef.h>
 #include <stdio.h>
 
-// FUNCTION: LEGOINDY 0x006206d0
 static f32 NuSinApprox(i32 angle);
 struct numtx_s;
 struct nuvec_s;
@@ -38,20 +37,14 @@ void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 void NuQFntPrintW(VUFNT *font, u16 *text);
 
 void Text3DStringEncode(void *text, u16 *out);
-// GLOBAL: LEGOINDY 0x00ad8398
 extern VUFNT *g_unk00ad8398;
-// GLOBAL: LEGOINDY 0x00aaafa8
 extern char *Game_OptionsSave;
 
-// GLOBAL: LEGOINDY 0x00938d0c
 extern f32 DrawStatusScaleX;
-// GLOBAL: LEGOINDY 0x00938d10
 extern f32 DrawStatusScaleY;
-// GLOBAL: LEGOINDY 0x00ad2558
 static NUMTX RenderStatusMatrixPrivate;
 
 // from saga-pc legogame/legoapi_status.cpp
-// FUNCTION: LEGOINDY 0x00620a60
 void DrawStatusText(char *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour, i32 alignment) {
     NUVEC origin = {0.0f, 0.0f, 800.0f};
     NUVEC position = {x * DrawStatusScaleX, y * DrawStatusScaleY, 0.0f};
@@ -88,7 +81,6 @@ void DrawStatusText(char *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour, 
     NuQFntSetCoordinateSystem(3);
 }
 
-// FUNCTION: LEGOINDY 0x00620cb0
 void FUN_00620cb0(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale, u32 colour, f32 animation, f32 animation_duration) {
     char text[16];
     u16 encoded[64];
@@ -174,9 +166,7 @@ struct RumbleSlot621300 {
     u8 pad[3];
 };
 
-// GLOBAL: LEGOINDY 0x00ad2424
 extern RumbleSlot621300 g_unk00ad2424[];
-// GLOBAL: LEGOINDY 0x00ad24a4
 extern u8 g_unk00ad24a4[];
 
 struct STATUS_STAGE_s {                                                                          // size 0x20
@@ -194,12 +184,10 @@ struct STATUS_STAGE_s {                                                         
 
 extern struct STATUS_STAGE_s *StatusStages;
 
-// GLOBAL: LEGOINDY 0x00ad23cc
 struct STATUS_STAGE_s *StatusStages = 0;
 
 typedef struct STATUS_STAGE_s STATUS_STAGE_s;
 
-// FUNCTION: LEGOINDY 0x00621150
 STATUS_STAGE_s *FindStatusStage(i32 type) {
     i32 index;
     for (index = 0; StatusStages[index].type != -1; ++index) {
@@ -216,7 +204,6 @@ STATUS_STAGE_s *FindStatusStage(i32 type) {
  * stage waits for the choice in PROMPT_STEP_CHOOSE. */
 #define STATUS_STEP_WAITING -1
 
-// FUNCTION: LEGOINDY 0x00621190
 void StatusStage_Reset(STATUS_STAGE_s *stage) {
     if (stage != NULL) {
         stage->step = STATUS_STEP_WAITING;
@@ -226,7 +213,6 @@ void StatusStage_Reset(STATUS_STAGE_s *stage) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006211b0
 void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 buzz, i32 priority) {
     RumbleSlot621300 *r = g_unk00ad2424;
     for (i32 i = 0; i < 2; i++, r++) {
@@ -300,14 +286,12 @@ struct StatusPacket64 {
 };
 
 #include "lb1/gameapi/gamepads_unk.h"
-// GLOBAL: LEGOINDY 0x00aaafa8
 extern char *Game_OptionsSave;
 
 void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet);
 
 void NuPadSetMotors(void *pad, i32 a, i32 b);
 
-// FUNCTION: LEGOINDY 0x00621300
 void Unk_UpdateAllRumble() {
     RumbleSlot621300 *packet = g_unk00ad2424;
     i32 player;
@@ -507,10 +491,8 @@ struct MISSIONSYS;
 typedef struct MISSIONDATA_s MISSIONDATA;
 struct StatusWorld64;
 struct WORLDINFO_s;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 struct StatusArea64;
-// GLOBAL: LEGOINDY 0x00918a60
 extern f32 STATSPOSY;
 
 #define STATUS_AREA(i) (((StatusAreaData64d2c0 *)g_unklb1x00aca554)[i])
@@ -518,12 +500,10 @@ extern f32 STATSPOSY;
 #define STATUS_SAVE ((StatusAreaSave64d2c0 *)g_unklb1x00aca594)
 #define STATUS_WORLD ((StatusWorld64d2c0 *)WORLD)
 #define STATUS_PLAYER(i) ((StatusInitObjectlb1x_64d_2c0 *)Player[i])
-// GLOBAL: LEGOINDY 0x00ad4ea4
 extern void *g_hwnd_ad4ea4;
 extern i32(__stdcall *g_unk02a17b60)(void *, i32, i32, i32);
 
 // name is a pairing hint (saga-pc-guess): verify
-// FUNCTION: LEGOINDY 0x006229b0
 void fun_lb1x00485010(void) {
     g_unk02a17b60(g_hwnd_ad4ea4, 0x10, 0, 0);
 }
@@ -534,10 +514,8 @@ struct Objlb1x_64e_720 {
     u8 flags[2];
 };
 
-// GLOBAL: LEGOINDY 0x00918a64
 extern f32 g_unk00918a64;
 
-// FUNCTION: LEGOINDY 0x00622a80
 f32 FUN_00622a80(f32 blend) {
     i32 angle = (i32)((f64)blend * 16384.0);
     f32 position = (STATSPOSY - g_unk00918a64) * NuSinApprox(angle) + g_unk00918a64;
@@ -578,7 +556,6 @@ struct StatusWorldMiniKit64 {
     StatusObject64 *objects;
 };
 struct StatusWorld64;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 struct Unk0064f380Entry {
@@ -623,32 +600,25 @@ struct StatusMiniKitRow64 {
     char pad4[0x3c - 4];
 };
 
-// GLOBAL: LEGOINDY 0x00918a60
 extern f32 STATSPOSY;
-// GLOBAL: LEGOINDY 0x00939940
 extern i32 g_unk00939940;
 struct StatusWorld64;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 extern "C" i32 AddGameDebris(void *system, i32 type, NUVEC *position);
 
 void FUN_00623150(void *message);
 
-// GLOBAL: LEGOINDY 0x00938cec
 f32 slidetime = 0.25f;
 
 extern f32 jibberlen;
 
 extern f32 slideseek;
 
-// GLOBAL: LEGOINDY 0x00ad1dcc
 f32 pop_timer = 0.0f;
 
-// GLOBAL: LEGOINDY 0x00ad1dc8
 i32 currentminikit = 0;
 
-// FUNCTION: LEGOINDY 0x00622ac0
 i32 UpdateNewMiniKits(STATUSPACKET_s *packet, STATUS_STAGE_s *stage) {
     if (stage->step_time > stage->step_duration) {
         stage->step_time = 0.0f;
@@ -663,7 +633,6 @@ i32 UpdateNewMiniKits(STATUSPACKET_s *packet, STATUS_STAGE_s *stage) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00623150
 void FUN_00623150(void *message) {
     NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
     AddGameDebris(*(void **)((char *)WORLD + 0x138), g_unk00939940, (NUVEC *)((char *)message + 0x7c));
@@ -682,7 +651,6 @@ struct StatusArea64 {
     char pad90[0xbc - 0x90];
 };
 struct StatusWorld64;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 struct Unklb1x0064f480Info {
@@ -730,7 +698,6 @@ struct FadeSystem {
     i32 SetFade(FADETYPE const &type, u32 frames);
 };
 
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 // One minikit model set of the world, 0x18 each from 0x2994.
@@ -757,11 +724,8 @@ struct Unk00650720Episode {
     u8 pad6[0x20 - 6];
 };
 
-// GLOBAL: LEGOINDY 0x00ad24a4
 extern u8 g_unk00ad24a4[];
-// GLOBAL: LEGOINDY 0x00918a60
 extern f32 STATSPOSY;
-// GLOBAL: LEGOINDY 0x00918a64
 extern f32 g_unk00918a64;
 
 void Unk_UpdateAllRumble();

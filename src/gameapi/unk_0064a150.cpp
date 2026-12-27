@@ -45,18 +45,15 @@ typedef struct MINICUT_s {
 
 void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world);
 
-// FUNCTION: LEGOINDY 0x0064a150
 i32 GizMiniCut_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     return world->current_level->max_minicuts;
 }
 
-// FUNCTION: LEGOINDY 0x0064a280
 i32 GizMiniCut_GetNumOutputs(GIZMO *gizmo) {
     return 2;
 }
 
-// FUNCTION: LEGOINDY 0x0064a290
 nuvec_s *GizMiniCut_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return NULL;
@@ -84,7 +81,6 @@ struct World006704c0 {
     i32 item_count;
 };
 
-// FUNCTION: LEGOINDY 0x0064a370
 char *GizMiniCut_GetOutputName(GIZMO *gizmo, i32 output_index) {
     switch (output_index) {
         case 0:
@@ -185,7 +181,6 @@ typedef struct minicut_s_64a550 { // size 0x30
 } MINICUT_64a550;
 
 // from saga-pc legoapi/gizminicut.cpp
-// FUNCTION: LEGOINDY 0x0064a550
 static void GizMiniCut_Play(MINICUT_64a550 *cut) {
     i32 i;
     for (i = 0; i < cut->part_count; ++i) {
@@ -226,7 +221,6 @@ void Unk_InlineUser_0064a550(MINICUT_64a550 *cut) {
     GizMiniCut_Play(cut);
 }
 
-// FUNCTION: LEGOINDY 0x0064a680
 i32 GizMiniCut_GetGuid(GIZMO *gizmo) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return -1;
@@ -254,10 +248,8 @@ struct MiniCutWorld {
     i32 count;
 };
 
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
-// FUNCTION: LEGOINDY 0x0064a7c0
 void GizMiniCut_Activate(GIZMO *gizmo, i32 active) {
     if (active != 0) {
         MINICUT *cut = (MINICUT *)gizmo->object;
@@ -266,7 +258,6 @@ void GizMiniCut_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0064a960
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;

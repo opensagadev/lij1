@@ -28,21 +28,13 @@ extern "C" void MenuRememberCursor(GAMEMENU_s *menu);
 void MenuReset(void);
 
 void ResetTimer(TIMER_s *timer, float time);
-// GLOBAL: LEGOINDY 0x00ad7928
 extern GAMEMENU_s GameMenu[10];
-// GLOBAL: LEGOINDY 0x0096f864
 extern i32 GameMenuLevel;
-// GLOBAL: LEGOINDY 0x00a90c54
 extern TIMER_s g_unk00a90c54; // customiser timer
-// GLOBAL: LEGOINDY 0x00acc8b8
 extern u8 g_unk00acc8b8;
-// GLOBAL: LEGOINDY 0x00acc8d8
 extern f32 g_unk00acc8d8;
-// GLOBAL: LEGOINDY 0x009366a4
 extern i32 g_unk009366a4;
-// GLOBAL: LEGOINDY 0x00aab318
 extern i32 g_unk00aab318;
-// GLOBAL: LEGOINDY 0x00936690
 extern i32 g_unk00936690;
 struct WORLDINFO_s;
 
@@ -110,12 +102,9 @@ struct PlayerView005f2af0 {
     i16 id;
 };
 
-// GLOBAL: LEGOINDY 0x00936664
 extern i32 g_unk_936664[];
-// GLOBAL: LEGOINDY 0x00936688
 extern i32 g_unk_936688[];
 
-// FUNCTION: LEGOINDY 0x005f2ad0
 void Unk_005f2ad0(i32 i, i32 v) {
     g_unk_936688[i] = 0;
     g_unk_936664[i] = v;
@@ -130,11 +119,9 @@ struct Unklb1x_672_490View {
 };
 struct Custlb1x006130b0Obj;
 
-// FUNCTION: LEGOINDY 0x005f30b0
 void Unk_005f30b0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x005f3250
 void Customiser::MenuEnd() {
     g_unk00acc8b8 = 1;
     g_unk00acc8d8 = 0.6f;
@@ -144,7 +131,6 @@ void Customiser::MenuEnd() {
     g_unk009366a4 = 0;
 }
 
-// GLOBAL: LEGOINDY 0x0093b7d0
 extern f32 g_unk0093b7d0[16];
 
 struct __declspec(align(16)) Vec4_5f28e0 {
@@ -158,7 +144,6 @@ struct __declspec(align(16)) Vec4_5f28e0 {
     Vec4_5f28e0 operator-(const Vec4_5f28e0 &o) const;
 };
 
-// FUNCTION: LEGOINDY 0x005f28e0
 f32 Vec4_5f28e0::Length() const {
     return NuFsqrt(x * x + y * y + z * z);
 }
@@ -168,7 +153,6 @@ struct Vec3Add_5f2910 {
     Vec3Add_5f2910 *Add(const Vec3Add_5f2910 *o);
 };
 
-// FUNCTION: LEGOINDY 0x005f2910
 Vec3Add_5f2910 *Vec3Add_5f2910::Add(const Vec3Add_5f2910 *o) {
     x = o->x + x;
     y = o->y + y;
@@ -181,7 +165,6 @@ struct __declspec(align(16)) VuVec_5f2940 {
     VuVec_5f2940 operator-(const VuVec_5f2940 &o) const;
 };
 
-// FUNCTION: LEGOINDY 0x005f2940
 VuVec_5f2940 VuVec_5f2940::operator-(const VuVec_5f2940 &o) const {
     VuVec_5f2940 r;
     r.x = x - o.x;
@@ -195,9 +178,6 @@ struct Mtx005f32a0 {
     void Unk_005f32a0();
 };
 
-// SYNTHETIC: LEGOINDY 0x005f2610 NuMtxCopyInline
-
-// FUNCTION: LEGOINDY 0x005f32a0
 void Mtx005f32a0::Unk_005f32a0() {
     NuMtxCopyInline(m, g_unk0093b7d0);
 }
@@ -439,7 +419,6 @@ struct World00610df0 {
     } *level;
 };
 
-// GLOBAL: LEGOINDY 0x0093b7d0
 extern f32 g_unk0093b7d0[16];
 
 struct Cat005f4450 {
@@ -760,7 +739,6 @@ struct CData00612090 {
 
 #define CDL ((CData00612090 *)CDataList)
 
-// FUNCTION: LEGOINDY 0x005f5f80
 void Customiser::MenuSaveAndExit() {
     PlaySfx("menuBack", 0);
     g_unk00936690 = 1;

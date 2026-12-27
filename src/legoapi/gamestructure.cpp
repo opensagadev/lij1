@@ -14,23 +14,20 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-extern "C" { // GLOBAL: LEGOINDY 0x00933a84
+extern "C" {
     i32 SuperStoryEpisode = -1;
-    // GLOBAL: LEGOINDY 0x00933eac
     i32 reset_load = 1;
 }
 
 extern "C" {}
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x005ae9d0
 extern "C" void NewGameMode() {
     NewMode = 1;
     reset_load = 1;
 }
 
 extern "C" {
-    // FUNCTION: LEGOINDY 0x005ae9e0
     void RestoreOptions(void) {
         GameSetSoundVolume(Game_OptionsSave);
         GameSetMusicVolume(Game_OptionsSave);
@@ -39,18 +36,12 @@ extern "C" {
         }
     }
 
-    // GLOBAL: LEGOINDY 0x00aaafa8
     OPTIONSSAVE *Game_OptionsSave = 0;
-    // GLOBAL: LEGOINDY 0x00aab230
     u32 SuperStoryScore = 0;
-    // GLOBAL: LEGOINDY 0x00aab25c
     i32 NextArea_FreePlay = 0;
-    // GLOBAL: LEGOINDY 0x00aab26c
     i32 FreePlay = 0;
-    // GLOBAL: LEGOINDY 0x00aab270
     i32 SuperStory = 0;
 
-    // FUNCTION: LEGOINDY 0x005aea30
     void InitSuperStory(i32 episode) {
         SuperStory = 1;
         SuperStoryEpisode = episode;
@@ -62,11 +53,10 @@ extern "C" {
     }
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00ad1d50
+extern "C" {
     i32 Arcade = 0;
 }
 
-// FUNCTION: LEGOINDY 0x005aea70
 extern "C" i32 InStory(void) {
     if (FreePlay != 0 || ChallengeMode != CHALLENGE_OFF || Mission_Active(NULL) != NULL || Arcade != 0) {
         return 0;
@@ -74,11 +64,10 @@ extern "C" i32 InStory(void) {
     return 1;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00a9031c
+extern "C" {
     NUGSCN *save_icon_scene = 0;
 }
 
-// FUNCTION: LEGOINDY 0x005aeab0
 i32 Game_Exit(i32 last_area) {
     if (PcWindowQuit != 0) {
         if (WorldInfo[0].initialized != 0) {
@@ -109,13 +98,11 @@ i32 Game_Exit(i32 last_area) {
     return 0;
 }
 
-extern "C" { // GLOBAL: LEGOINDY 0x00aab280
+extern "C" {
     STATUSCOLLECT_s *CustomiserCompletionSave = NULL;
-    // GLOBAL: LEGOINDY 0x00aab2d8
     i32 HubCompletionPoints = 0;
 }
 
-// FUNCTION: LEGOINDY 0x005aec00
 extern "C" void AddToCompletionPoints(u32 points) {
     if (CustomiserCompletionSave != NULL && CustomiserCompletionSave->completion_points < HubCompletionPoints) {
         CustomiserCompletionSave->completion_points += points;
@@ -132,7 +119,6 @@ extern "C" void AddToCompletionPoints(u32 points) {
 }
 
 extern "C" {
-    // FUNCTION: LEGOINDY 0x005aec60
     i32 Game_100PercentComplete(void) {
         if (CustomiserCompletionSave != NULL && (CustomiserCompletionSave->flags & SAVE_REWARD_100_PERCENT) != 0) {
             return 1;
@@ -150,7 +136,6 @@ typedef struct STATUSCOLLECT_s_5aec80 {
 } STATUSCOLLECT_s_5aec80;
 
 // from lb1 legogame/unk_005ae9d0.cpp
-// FUNCTION: LEGOINDY 0x005aec80
 void AddToGoldBricks() {
     if (GOLDBRICKPOINTS > 0 && (*(STATUSCOLLECT_s **)&Game_CompletionSave) != NULL &&
         (*(STATUSCOLLECT_s **)&Game_CompletionSave)->gold_bricks < GOLDBRICKPOINTS) {
@@ -165,7 +150,6 @@ void AddToGoldBricks() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005aecd0
 extern "C" i32 Game_AllGoldBricksComplete() {
     if (CustomiserCompletionSave != NULL && (CustomiserCompletionSave->flags & SAVE_REWARD_ALL_GOLD_BRICKS) != 0) {
         return 1;
@@ -173,7 +157,6 @@ extern "C" i32 Game_AllGoldBricksComplete() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005aecf0
 extern "C" i32 Memcard_AutosaveBusy() {
     if (memcard_autosaveneeded != 0 || memcard_autosaveinprogress != 0) {
         return 1;

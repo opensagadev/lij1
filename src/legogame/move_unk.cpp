@@ -619,7 +619,6 @@ struct Unklb1x_4b9_810Obj {
     nuvec_s dir;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unklb1x_4b8_c10Suit {
@@ -850,9 +849,7 @@ struct Unklb1x_4bc_530World {
     Unklb1x_4bc_530Tab *p29cc;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 #define OF(T, off) (*(T *)(o + (off)))
@@ -968,9 +965,7 @@ struct Unklb1x_4be_500Obj {
     u8 b1314[4];
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unk4be910Config {
@@ -1170,7 +1165,6 @@ struct Unk4be150Obj {
     i16 s15b0;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct JumpAnimData {
@@ -1332,7 +1326,6 @@ void LetGoOfBalloon(Unk4befc0Obj *o) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004bf1b0
 void FUN_004bf1b0(GameObject_s *object) {
     LetGoOfBalloon((Unk4befc0Obj *)object);
 }
@@ -1454,7 +1447,6 @@ struct Unklb1x_4c1_650Obj {
     u8 b9db;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 // write it here
@@ -1492,7 +1484,6 @@ extern struct BoltObj_s;
 bolt_s *FindIncomingBolt(BoltObj_s *object, i32 check_owner, i32 mark_hit);
 
 // from lb1 legogame/move_unk.cpp
-// FUNCTION: LEGOINDY 0x004bfc40
 static JBolt *BlockFindBolt(JObj *object) {
     void **animations = (void **)object->character_model->model_data_b;
     if (animations[0x1a] != NULL || animations[0x1b] != NULL || animations[0x1c] != NULL) {
@@ -1505,7 +1496,6 @@ JBolt *Unk_InlineUser_004bfc40(JObj *object) {
     return BlockFindBolt(object);
 }
 
-// FUNCTION: LEGOINDY 0x004bfdf0
 i32 Unk4bfdf0::run() {
     Unk4bfdf0 *p = this;
     if (p->f24c == 0xff) {
@@ -1611,7 +1601,6 @@ struct SpdView {
     u16 s15b0;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct J2340Opp {
@@ -1785,10 +1774,9 @@ struct PunchObj {
 #undef R
 #undef CLS
 
-extern "C" {} // GLOBAL: LEGOINDY 0x00a90c28
+extern "C" {}
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOINDY 0x004c1c90
 void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav) {
     nuvec_s cur;
     f32 horizontal[3];
@@ -2176,15 +2164,10 @@ struct Unklb1x_4c6_fa0Obj {
 #include <stddef.h>
 #include "lb1/nu2api/numath/nutrig.h"
 #include "lb1/legogame/worldinfo_unk.h"
-// GLOBAL: LEGOINDY 0x009c4634
 static GameObject_s *ForceBackObj = NULL;
-// GLOBAL: LEGOINDY 0x009c4638
 static NUVEC *ForceBackPos = NULL;
-// GLOBAL: LEGOINDY 0x009c4600
 static f32 ForceBackRadius = 0.0f;
-// GLOBAL: LEGOINDY 0x009c4604
 static f32 ForceBackRadius2 = 0.0f;
-// GLOBAL: LEGOINDY 0x009c463c
 static i32 ForceBackType = 0;
 
 struct MvInner {
@@ -2243,14 +2226,12 @@ struct MvPair {
     u8 b9df;
 };
 
-// FUNCTION: LEGOINDY 0x004c85f0
 void ClearForceBack() {
     ForceBackObj = NULL;
     ForceBackPos = NULL;
 }
 
 // from saga-pc legogame/move.cpp (exact there, same size)
-// FUNCTION: LEGOINDY 0x004c8600
 void SetForceBack(GameObject_s *object, NUVEC *position, f32 radius, i32 type) {
     ForceBackObj = object;
     ForceBackPos = object != NULL ? &object->v80 : position;
@@ -2318,7 +2299,6 @@ void NuSpecialSetDrawMtx(SetMtxSpecial *sp, SetMtxM *m);
 
 void NuSpecialUpdate(nuhspecial_s *sp);
 
-// FUNCTION: LEGOINDY 0x004c8650
 void DrawForceBackEffect(nuhspecial_s *special) {
     if (special == NULL || !NuSpecialExistsFn(special)) {
         return;
@@ -2348,7 +2328,6 @@ struct MoveObjectSys {
 };
 
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
@@ -2838,11 +2817,9 @@ struct BoltTypeKw_s;
 #define MFO(T, off) (*(T *)((u8 *)object + (off)))
 #undef MFO
 
-// FUNCTION: LEGOINDY 0x004c9570
 extern "C" void fun_004a5690(void) {
 }
 
-// FUNCTION: LEGOINDY 0x004c9b00
 void Unk_004c9b00(char *part) {
     *(u32 *)(part + 0x10c) = (*(u32 *)(part + 0x10c) & ~0x4000) | 0x80;
     PartRandomizeSeedsUnk(part);
@@ -3012,7 +2989,6 @@ typedef struct PART { // size 0x220
 void PlaySfxAndSetVolume(char *, NUVEC *, f32);
 
 // from saga-pc legogame/move.cpp
-// FUNCTION: LEGOINDY 0x004c9bc0
 void PartImpact_Basketball(PART *part) {
     f32 volume = NuVecMag(&part->velocity);
     if (volume >= 2.5f) {
@@ -3027,7 +3003,6 @@ void PartImpact_Basketball(PART *part) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004cca60
 void PartStop_Poo(PART_s *part) {
     PartStop_Flickerer(part);
     PlaySfx("lego_PLOP", &part->pos);
@@ -3069,7 +3044,6 @@ struct Unklb1x_4cd_9a0World {
 };
 
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct SmartBombPads {
@@ -3198,7 +3172,6 @@ struct Unklb1x_4cd_fd0Obj {
     u16 f15b0;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct Unklb1x_4cd_ef0Obj {
@@ -3432,7 +3405,6 @@ struct GravityObj {
     i32 i15f4; // 0x15f4
 };
 
-// FUNCTION: LEGOINDY 0x004d00e0
 i32 Unk_004d00e0(void) {
     return 0;
 }
@@ -3766,7 +3738,6 @@ struct Unklb1x_4d1_100Obj {
     u8 movement_mode; // 0x15c2
 };
 
-// GLOBAL: LEGOINDY 0x009c4638
 extern nuvec_s *ForceBackPos;
 struct WORLDINFO_s;
 struct Unklb1x_5d7_ee0Node;
@@ -3807,7 +3778,6 @@ struct WORLDINFO_s;
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct GameObject_s;
 
-// FUNCTION: LEGOINDY 0x004d6e70
 i32 Unk_004d6e70(GameObject_s *) {
     WorldInfo_CurrentlyActive();
     return 0;
@@ -3820,7 +3790,6 @@ struct DragWorld {
 };
 
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 void DropInOutCode(GameObject_s *o);
@@ -3942,7 +3911,6 @@ struct PlayerPad {
     u32 hi;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 struct VehCharData {
@@ -3972,7 +3940,6 @@ i32 NuAtan2D(f32 x, f32 z);
 
 void DropInOutCode(GameObject_s *o);
 
-// FUNCTION: LEGOINDY 0x004d91d0
 void Move_BARMAN(GameObject_s *object) {
     DropInOutCode(object);
     ApplyGravity(object, NULL, 0.0f, 0.0f, NULL);

@@ -1,12 +1,9 @@
 // nu2api/nufile/pc/nufile_ps_unk.cpp: ported from lb1 (tools/mapping/port.py).
 #include "lb1/nu2api/nucore/nustring.h"
 #include <windows.h>
-// GLOBAL: LEGOINDY 0x00b0581c
 static int g_nuFileEarlyInit;
-// GLOBAL: LEGOINDY 0x00b053c0
 CRITICAL_SECTION g_nuFileCritSec;
 
-// FUNCTION: LEGOINDY 0x006b9b90
 void NuFileInitEarly(void) {
     if (!g_nuFileEarlyInit) {
         InitializeCriticalSection(&g_nuFileCritSec);
@@ -16,7 +13,6 @@ void NuFileInitEarly(void) {
 
 int NuFileExistQuiet(char *name);
 
-// FUNCTION: LEGOINDY 0x006b9bb0
 int NuFileExists(char *name) {
     return NuFileExistQuiet(name);
 }
@@ -41,7 +37,6 @@ void NuFileUpCase(nudev_s *device, char *filepath);
 
 void NuFileReldirFix(nudev_s *device, char *path);
 
-// FUNCTION: LEGOINDY 0x006b9bc0
 i32 DEV_FormatName(nudev_s *device, char *formatted_name, char *path, i32 buf_size) {
     char buf[512];
     i32 device_name_len;
@@ -73,37 +68,30 @@ i32 DEV_FormatName(nudev_s *device, char *formatted_name, char *path, i32 buf_si
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b9d10
 i32 DEVCDDVDROM_Interrogate(nudev_s *dev) {
     dev->present = 1;
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006b9d20
 i32 DEVHOST_Interrogate(nudev_s *dev) {
     dev->present = 1;
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006b9d30
 i32 DEVMEMORYCARD_Interrogate(nudev_s *dev) {
     dev->present = 1;
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006b9d40
 void NuFileSetBadGameDisc(void) {
 }
 
-// FUNCTION: LEGOINDY 0x006b9d50
 i32 NuFileCheckBadGameDiscStatus(void) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x00970bd0
 extern HANDLE g_nuPSFileHandles[64];
 
-// FUNCTION: LEGOINDY 0x006b9d60
 i32 getpointer(void) {
     i32 i;
     for (i = 0; i < 64; i++) {
@@ -114,21 +102,18 @@ i32 getpointer(void) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006b9d80
 i32 NuPSFileClose(i32 fh) {
     BOOL ok = CloseHandle(g_nuPSFileHandles[fh]);
     g_nuPSFileHandles[fh] = INVALID_HANDLE_VALUE;
     return ok == FALSE;
 }
 
-// FUNCTION: LEGOINDY 0x006b9db0
 i32 NuPSFileRead(i32 fh, void *buf, i32 size) {
     DWORD read = 0;
     ReadFile(g_nuPSFileHandles[fh], buf, size, &read, NULL);
     return read;
 }
 
-// FUNCTION: LEGOINDY 0x006b9df0
 i32 NuPSFileWrite(i32 fh, void *buf, i32 size) {
     DWORD written = 0;
     if (WriteFile(g_nuPSFileHandles[fh], buf, size, &written, NULL)) {
@@ -137,7 +122,6 @@ i32 NuPSFileWrite(i32 fh, void *buf, i32 size) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b9e30
 __int64 NuPSFileLSeek(i32 fh, __int64 offset, i32 whence) {
     LARGE_INTEGER dist;
     LARGE_INTEGER pos;
@@ -165,22 +149,18 @@ __int64 NuPSFileLSeek(i32 fh, __int64 offset, i32 whence) {
 // Mac order after NuPSFileLSeek: NuPSFileInitDevices, NuFileSetAppDirectory,
 // NuFileGetAppDirectory, NuFileRename.
 
-// FUNCTION: LEGOINDY 0x006b9ea0
 void NuPSFileInitDevices(i32 unused0, i32 unused1, i32 unused2) {
 }
 
-// GLOBAL: LEGOINDY 0x00b03a20
 static char g_nuFileAppDirectory[256];
 
 extern "C" char *strcpy(char *dst, const char *src);
 #pragma intrinsic(strcpy)
 
-// FUNCTION: LEGOINDY 0x006b9eb0
 void NuFileSetAppDirectory(char *dir) {
     strcpy(g_nuFileAppDirectory, dir);
 }
 
-// FUNCTION: LEGOINDY 0x006b9ed0
 void NuFileGetAppDirectory(char *dir) {
     strcpy(dir, g_nuFileAppDirectory);
 }
@@ -188,7 +168,6 @@ void NuFileGetAppDirectory(char *dir) {
 // Expands a file name through the device layer (dst, src, size).
 i32 NuFileFormatName(char *dst, char *src, i32 size);
 
-// FUNCTION: LEGOINDY 0x006b9ef0
 void NuFileRename(char *to, char *from) {
     char new_name[256];
     char old_name[256];

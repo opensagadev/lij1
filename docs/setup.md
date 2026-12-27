@@ -86,7 +86,7 @@ and put the JDK's `javac` on `PATH`.
   (`_hint` on weak ones), and Function ID for the static CRT.
 - `make ghidra-sync` brings an existing project up to date after a pull, and writes Ghidra's pseudo-C of
   every unmatched function to `build/ghidra-c/`, which `make brief` points to.
-- `make ghidra` opens it with a plugin that colors the listing: green is matched, amber a stub, red not
+- `make ghidra` opens it with a plugin that colors the listing: green is matched, amber written but not exact, red not
   matched, blue library or compiler code, purple linker code. Its panel shows the source of what you
   click and steps to the next unmatched item. Change the colors under Edit > Theme (`color.lij1.*`).
 

@@ -28,27 +28,17 @@ typedef struct render_post_viewport_prefix_s {      // size 0x40
     PC_SPECIAL_PROJECTION_ADJUST projection_adjust; // 0x30
 } RENDER_POST_VIEWPORT_PREFIX;
 
-// GLOBAL: LEGOINDY 0x029df504
 extern i32 vport_inval;
-// GLOBAL: LEGOINDY 0x0093b104
 extern i32 PS2_VCNTR_Y;
-// GLOBAL: LEGOINDY 0x00973308
 extern i32 PS2_VREZ_H;
-// GLOBAL: LEGOINDY 0x029f3bd4
 extern i32 PS2_REZ_H;
-// GLOBAL: LEGOINDY 0x0093b100
 extern i32 PS2_VCNTR_X;
-// GLOBAL: LEGOINDY 0x00973304
 extern i32 PS2_VREZ_W;
-// GLOBAL: LEGOINDY 0x029f3bd0
 extern i32 PS2_REZ_W;
-// GLOBAL: LEGOINDY 0x029e4bc0
 extern NUVPCURRENT vpCurrent;
-// GLOBAL: LEGOINDY 0x00972eb0
 extern RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix;
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006f1bd0
 void NuVpSetPosition2(f32 x, f32 y) {
     x += RenderPostViewportPrefix.x_offset;
     y += RenderPostViewportPrefix.y_offset;
@@ -66,14 +56,12 @@ static f32 NuFdiv(f32 a, f32 b) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006f1c70
 void NuVpGetPosition2(f32 *x, f32 *y) {
     *x = NuFdiv((f32)vpCurrent.x * 0.0625f - ((f32)PS2_VCNTR_X - (f32)(PS2_REZ_W >> 1)), NuFdiv((f32)PS2_REZ_W, (f32)PS2_VREZ_W));
     *y = NuFdiv((f32)vpCurrent.y * 0.0625f - ((f32)PS2_VCNTR_Y - (f32)(PS2_REZ_H >> 1)), NuFdiv((f32)PS2_REZ_H, (f32)PS2_VREZ_H));
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006f1de0
 void NuVpSetSize2(f32 width, f32 height) {
     width *= RenderPostViewportPrefix.width_scale;
     height *= RenderPostViewportPrefix.height_scale;
@@ -83,7 +71,6 @@ void NuVpSetSize2(f32 width, f32 height) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006f1e50
 void NuVpGetSize2(f32 *width, f32 *height) {
     *width = (f32)((vpCurrent.width * 0.0625) / ((f64)PS2_REZ_W / PS2_VREZ_W));
     *height = (f32)((vpCurrent.height * 0.0625) / ((f64)PS2_REZ_H / PS2_VREZ_H));
@@ -113,7 +100,6 @@ typedef struct NUVIEWPORT2 { // size 0x40
 } NUVIEWPORT2;
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006f1e90
 void NuVpSetCurrent2(NUVIEWPORT2 *viewport) {
     NuVpSetPosition2(viewport->x, viewport->y);
     NuVpSetSize2(viewport->width, viewport->height);
@@ -131,7 +117,6 @@ void NuVpSetCurrent2(NUVIEWPORT2 *viewport) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006f1f30
 void NuVpGetCurrent2(NUVIEWPORT2 *viewport) {
     NuVpGetPosition2(&viewport->x, &viewport->y);
     NuVpGetSize2(&viewport->width, &viewport->height);
@@ -153,60 +138,49 @@ struct VpUnk029e4bc0 {
     i32 x, y, width, height;
 };
 
-// GLOBAL: LEGOINDY 0x029e4bc0
 extern VpUnk029e4bc0 vpCurrent_29e4bc0;
 
-// FUNCTION: LEGOINDY 0x006f1fe0
 f32 FUN_006f1fe0(f32 x) {
     x = x / vpCurrent_29e4bc0.width;
     return x;
 }
 
-// FUNCTION: LEGOINDY 0x006f2000
 f32 FUN_006f2000(f32 y) {
     y = y / vpCurrent_29e4bc0.height;
     return y;
 }
 
-// FUNCTION: LEGOINDY 0x006f2020
 f32 FUN_006f2020(f32 x) {
     x = vpCurrent_29e4bc0.width * x + vpCurrent_29e4bc0.x;
     return x;
 }
 
-// FUNCTION: LEGOINDY 0x006f2040
 f32 FUN_006f2040(f32 y) {
     y = vpCurrent_29e4bc0.height * y + vpCurrent_29e4bc0.y;
     return y;
 }
 
-// GLOBAL: LEGOINDY 0x009786a0
 extern NUVPCURRENT g_unk009786a0;
 
-// FUNCTION: LEGOINDY 0x006f2060
 void FUN_006f2060(NUVPCURRENT *out) {
     if (out) {
         *out = g_unk009786a0;
     }
 }
 
-// GLOBAL: LEGOINDY 0x029f2468
 extern NUMTX g_unk029f2468;
 
-// FUNCTION: LEGOINDY 0x006f2080
 void FUN_006f2080(NUMTX *out) {
     if (out) {
         *out = g_unk029f2468;
     }
 }
 
-// FUNCTION: LEGOINDY 0x006f20a0
 char *NuVpGetCurrentViewport(void) {
     return (char *)&vpCurrent_29e4bc0;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006f20b0
 void NuViewPortSet(f32 left, f32 top, f32 right, f32 bottom) {
     static NUVIEWPORT2 vp = {
         0.0f, 0.0f, 640.0f, 224.0f, 8388607.0f, 0.0f, 0.5f, 0.5f, 0.01f, 0.01f, 0.99f, 0.99f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -220,7 +194,6 @@ void NuViewPortSet(f32 left, f32 top, f32 right, f32 bottom) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006f20f0
 void NuVpSetSourceRect(f32 left, f32 top, f32 right, f32 bottom) {
     f32 source_width = right - left;
     f32 source_height = bottom - top;
@@ -235,14 +208,12 @@ void NuVpSetSourceRect(f32 left, f32 top, f32 right, f32 bottom) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006f21b0
 void NuVpSetDestRect(f32 left, f32 top, f32 right, f32 bottom) {
     NuVpSetPosition2(left, top);
     NuVpSetSize2(right - left, bottom - top);
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006f2200
 void NuVpGetRegions(f32 *source_x, f32 *source_y, f32 *source_right, f32 *source_bottom, f32 *dest_x, f32 *dest_y, f32 *dest_right,
                     f32 *dest_bottom) {
     *source_x = RenderPostViewportPrefix.source_x;
@@ -257,25 +228,20 @@ void NuVpGetRegions(f32 *source_x, f32 *source_y, f32 *source_right, f32 *source
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006f2270
 void RenderPostViewportReset(void) {
     f32 height = (f32)PS2_VREZ_H;
     f32 width = (f32)PS2_VREZ_W;
     NuVpSetRegions(0.0f, 0.0f, width, height, 0.0f, 0.0f, width, height);
 }
 
-// GLOBAL: LEGOINDY 0x029dde2c
 extern i32 g_unk029dde2c;
-// GLOBAL: LEGOINDY 0x029f23ec
 extern i32 g_unk029f23ec;
-// GLOBAL: LEGOINDY 0x029f2304
 extern u32 g_unk029f2304;
 
 void NuRndrRoundDownTo24(u32 *a, i32 b);
 
 void FUN_006c5bf0(i32 mode);
 
-// FUNCTION: LEGOINDY 0x006f22c0
 void FUN_006f22c0(u32 *p, i32 b) {
     NuRndrRoundDownTo24(p, b);
     g_unk029dde2c++;
@@ -299,13 +265,10 @@ struct PrimStream_s {
     };
 };
 
-// GLOBAL: LEGOINDY 0x029dde20
 extern PrimStream_s *g_unk029dde20;
-// GLOBAL: LEGOINDY 0x029dde24
 extern i32 g_unk029dde24;
 
 void FUN_006cc6a0(i32 a, i32 b, void *c, void *d);
-// GLOBAL: LEGOINDY 0x029ddd03
 extern u8 g_unk029ddd03;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -330,7 +293,6 @@ void NuPrimFlushCount2(void);
         g_unk029dde24++;                                                                                                                   \
     }
 
-// FUNCTION: LEGOINDY 0x006f2310
 void OccluderDrawTriangle(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
     i32 packed = colour;
     FUN_006cc6a0(12, 5, 0, 0);
@@ -343,7 +305,6 @@ void OccluderDrawTriangle(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
     NuPrimFlushCount2();
 }
 
-// FUNCTION: LEGOINDY 0x006f2410
 void OccluderDrawTriangleOutline(f32 *a, f32 *b, f32 *c, i32 colour) {
     i32 packed = colour;
     FUN_006cc6a0(15, 5, 0, 0);
@@ -358,7 +319,6 @@ void OccluderDrawTriangleOutline(f32 *a, f32 *b, f32 *c, i32 colour) {
     NuPrimFlushCount2();
 }
 
-// FUNCTION: LEGOINDY 0x006f2560
 void FUN_006f2560(NUVEC *points, u32 count, i32 colour, i32 closed) {
     i32 packed = colour;
     FUN_006cc6a0(15, 5, 0, 0);
@@ -386,7 +346,6 @@ struct RndrLineVtx2d_s {
     f32 u, v;
 };
 
-// FUNCTION: LEGOINDY 0x006f2630
 void FUN_006f2630(i32 x0, i32 y0, i32 x1, i32 y1, u32 colour, void *material) {
     u32 packed = colour;
     PrimVtx_s *o;
@@ -404,7 +363,6 @@ void FUN_006f2630(i32 x0, i32 y0, i32 x1, i32 y1, u32 colour, void *material) {
     NuPrimFlushCount();
 }
 
-// FUNCTION: LEGOINDY 0x006f2780
 extern "C" void NuRndrRect(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, void *material) {
     FUN_006cc500(16, 7, material);
     PrimVtx_s *o = g_unk029dde20->vertex_ptr;
@@ -426,7 +384,6 @@ void FUN_006cc500(i32 a, i32 b, void *c);
 
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
-// FUNCTION: LEGOINDY 0x006f2830
 extern "C" void NuRndrRect2d(f32 x, f32 y, f32 z, f32 width, f32 height, u32 colour, void *material) {
     PrimVtx_s *o;
     FUN_006cc500(16, 7, material);
@@ -443,7 +400,6 @@ extern "C" void NuRndrRect2d(f32 x, f32 y, f32 z, f32 width, f32 height, u32 col
     NuPrimFlushCount();
 }
 
-// FUNCTION: LEGOINDY 0x006f28d0
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material) {
     f32 fx = (f32)(x * 0.0625);
     f32 fy = (f32)(y * 0.0625);
@@ -463,7 +419,6 @@ void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material) {
     NuPrimFlushCount();
 }
 
-// FUNCTION: LEGOINDY 0x006f29a0
 void NuRndrRectUV2dNoScale(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, void *material) {
     FUN_006cc500(16, 7, material);
     PrimVtx_s *o = g_unk029dde20->vertex_ptr;
@@ -492,7 +447,6 @@ void FUN_006cc500(i32 a, i32 b, void *c);
 
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
-// FUNCTION: LEGOINDY 0x006f2a50
 void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, void *material) {
     f32 fx = (f32)(x * 0.0625);
     f32 fy = (f32)(y * 0.0625);
@@ -512,7 +466,6 @@ void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1,
     NuPrimFlushCount();
 }
 
-// FUNCTION: LEGOINDY 0x006f2b30
 i32 FUN_006f2b30(f32 *p, void *material, i32 count) {
     FUN_006cc500(14, 7, material);
     for (i32 i = 0; i < count; i++) {
@@ -527,7 +480,6 @@ i32 FUN_006f2b30(f32 *p, void *material, i32 count) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006f2bc0
 void FUN_006f2bc0(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material) {
     f64 k = 0.0625;
     f32 fx = (f32)(x * k);
@@ -564,7 +516,6 @@ void FUN_006f2bc0(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material) {
     NuPrimFlushCount();
 }
 
-// FUNCTION: LEGOINDY 0x006f2d20
 void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *material) {
     f32 sx = (f32)((f64)x * 0.0625);
     f32 sy = (f64)y * 0.0625;
@@ -595,7 +546,6 @@ void NuRndrGradRect2di(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *material)
     NuPrimFlushCount();
 }
 
-// FUNCTION: LEGOINDY 0x006f2e50
 i32 NuRndrLine3d(RndrVtx3d_s *vertices, void *material, void *matrix) {
     FUN_006cc6a0(14, 7, material, matrix);
     FUN_006d52d0(vertices[0].colour);
@@ -643,7 +593,6 @@ i32 NuRndrLine3d(RndrVtx3d_s *vertices, void *material, void *matrix) {
         g_unk029dde24++;                                                                                                                   \
     }
 
-// FUNCTION: LEGOINDY 0x006f2f30
 void FUN_006f2f30(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, u32 colour) {
     FUN_006cc6a0(14, 5, NULL, &numtx_identity.m00);
     FUN_006d52d0(colour);
@@ -659,7 +608,6 @@ void FUN_006f2f30(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, u32 colour) {
     NuPrimFlushCount2();
 }
 
-// FUNCTION: LEGOINDY 0x006f2fd0
 void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32 colour) {
     FUN_006cc6a0(14, 5, NULL, &numtx_identity.m00);
     FUN_006d52d0(colour);
@@ -677,7 +625,6 @@ void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32 colour)
     NuPrimFlushCount2();
 }
 
-// FUNCTION: LEGOINDY 0x006f3060
 void FUN_006f3060(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, void *material, i32 z) {
     f32 fx = (f32)(x * 0.0625);
     f32 fy = (f32)(y * 0.0625);
@@ -698,7 +645,6 @@ void FUN_006f3060(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u3
     NuPrimFlushCount();
 }
 
-// FUNCTION: LEGOINDY 0x006f3150
 void FUN_006f3150(i32 *pos, f32 *uv, i32 count, u32 colour, void *material) {
     i32 i;
     i32 component;
@@ -716,7 +662,6 @@ void FUN_006f3150(i32 *pos, f32 *uv, i32 count, u32 colour, void *material) {
     NuPrimFlushCount();
 }
 
-// FUNCTION: LEGOINDY 0x006f3210
 void FUN_006f3210(i32 *pos, f32 *uv, i32 count, u32 colour, void *material) {
     i32 i;
     i32 component;
@@ -736,12 +681,10 @@ void FUN_006f3210(i32 *pos, f32 *uv, i32 count, u32 colour, void *material) {
 
 void Unk_006d46c0(void);
 
-// FUNCTION: LEGOINDY 0x006f32d0
 void Unk_006f32d0(void) {
     Unk_006d46c0();
 }
 
-// FUNCTION: LEGOINDY 0x006f32e0
 void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 *colours, numtl_s *material) {
     f64 k = 0.0625;
     f32 fx = (f32)(x * k);
@@ -781,7 +724,6 @@ void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32
             (((col) & 0xfe) << 15) + ((col) & 0xff000000) + (((col) >> 1) & 0x7f00) + (((col) >> 17) & 0x7f);                              \
     }
 
-// FUNCTION: LEGOINDY 0x006f3430
 void FUN_006f3430(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *material, i32 z) {
     f64 k = 0.0625;
     f32 fx = (f32)(x * k);
@@ -801,7 +743,6 @@ void FUN_006f3430(i32 x, i32 y, i32 w, i32 h, u32 *colours, void *material, i32 
     NuPrimFlushCount();
 }
 
-// FUNCTION: LEGOINDY 0x006f3540
 void NuRndrSphereMtx(void *matrix, u32 colour, i32 segments, void *material) {
     f32 step = (f32)(65536.0 / segments);
     f32 theta = 0.0f;
@@ -865,7 +806,6 @@ void NuRndrSphereMtx(void *matrix, u32 colour, i32 segments, void *material) {
     }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// FUNCTION: LEGOINDY 0x006f3840
 void NuRndrBoundingBox(NUVEC *minimum, NUVEC *maximum, NUMTX *matrix, u32 colour) {
     u32 packed = colour;
     FUN_006cc6a0(15, 5, 0, matrix);
@@ -894,16 +834,12 @@ struct __declspec(align(16)) BoxCorner {
     f32 x, y, z, w;
 };
 
-// GLOBAL: LEGOINDY 0x008695a0
 extern u16 g_unk008695a0[36];
-// GLOBAL: LEGOINDY 0x008695e8
 extern u16 cubeEdgeIndices[24];
-// GLOBAL: LEGOINDY 0x029e4d38
 extern void *g_unk029e4d38;
 
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
-// FUNCTION: LEGOINDY 0x006f3cd0
 void FUN_006f3cd0(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
     BoxCorner corners[8];
     numtx_s copy;
@@ -989,9 +925,7 @@ void FUN_006f3cd0(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
     NuPrimFlushCount2();
 }
 
-// GLOBAL: LEGOINDY 0x00869c58
 extern u16 g_unk00869c58[36];
-// GLOBAL: LEGOINDY 0x00869c28
 extern u16 g_unk00869c28[24];
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -1006,7 +940,6 @@ static __forceinline void ScaleCornerTo(BoxCorner *out, const BoxCorner *v, f32 
     out->w = t.w;
 }
 
-// FUNCTION: LEGOINDY 0x006f4010
 void FUN_006f4010(numtx_s *matrix, f32 fov, f32 aspect, f32 near_dist, f32 far_dist, u32 colour) {
     BoxCorner corners[8];
     numtx_s copy;
@@ -1095,7 +1028,6 @@ void FUN_006f4010(numtx_s *matrix, f32 fov, f32 aspect, f32 near_dist, f32 far_d
         ++g_unk029dde24;                                                                                                                   \
     }
 
-// FUNCTION: LEGOINDY 0x006f4460
 void NuRndrAxisBright(void *matrix, f32 length, i32 brightness) {
     f32 base = length * 0.8f;
     f32 width = length * 0.1f;
@@ -1142,7 +1074,6 @@ void NuRndrAxisBright(void *matrix, f32 length, i32 brightness) {
     NuPrimFlushCount2();
 }
 
-// FUNCTION: LEGOINDY 0x006f47f0
 void NuRndrAxisArrowsMtx(void *matrix, f32 length, void *material) {
     f32 base = length * 0.8f;
     f32 width = length * 0.1f;
@@ -1186,7 +1117,6 @@ void NuRndrAxisArrowsMtx(void *matrix, f32 length, void *material) {
     NuPrimFlushCount2();
 }
 
-// FUNCTION: LEGOINDY 0x006f4b80
 extern "C" void NuRndrGrid(NUVEC *centre, NUVEC *size, i32 columns, i32 rows) {
     numtx_s matrix = numtx_identity;
     f32 dx;
@@ -1228,7 +1158,6 @@ struct RndrStripVtx_s {
     f32 u, v;
 };
 
-// FUNCTION: LEGOINDY 0x006f4ff0
 i32 FUN_006f4ff0(RndrStripVtx_s *vertices, void *material, void *matrix, i32 count) {
     i32 i;
     if (count == 0) {
@@ -1261,12 +1190,10 @@ i32 FUN_006f4ff0(RndrStripVtx_s *vertices, void *material, void *matrix, i32 cou
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x006f5090
 i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix, void *material) {
     return FUN_006f4ff0((RndrStripVtx_s *)vertices, material, matrix, count);
 }
 
-// FUNCTION: LEGOINDY 0x006f50b0
 extern "C" i32 NuRndrTri3dClip(RndrVtx3d_s *vertices, i32 count, void *matrix, void *material) {
     i32 i;
     if (count == 0) {
@@ -1301,7 +1228,6 @@ extern "C" i32 NuRndrTri3dClip(RndrVtx3d_s *vertices, i32 count, void *matrix, v
 
 extern "C" f32 NuFsqrt(f32 f);
 
-// FUNCTION: LEGOINDY 0x006f5150
 void NuRndrSphere(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale) {
     f64 radius_squared = radius * radius;
     i32 band;
@@ -1341,7 +1267,6 @@ void NuRndrSphere(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006f53c0
 void NuRndrSphereEx(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale, i32 angle_step) {
     f64 radius_squared = radius * radius;
     i32 band;
@@ -1390,7 +1315,6 @@ struct Unk6f5630Vtx {
     f32 u, v;
 };
 
-// FUNCTION: LEGOINDY 0x006f5630
 void FUN_006f5630(f32 x, f32 y, f32 z, f32 size) {
     Unk6f5630Vtx line[2];
     line[0].colour = 0xffffffff;
@@ -1439,7 +1363,6 @@ void FUN_006f5630(f32 x, f32 y, f32 z, f32 size) {
 
 // Draws each queued marker (see FUN_lb1x0071ddc0) as a rotated flat square, then
 // empties the queue.
-// FUNCTION: LEGOINDY 0x006f57e0
 void FUN_006f57e0(i32 material) {
     struct M {
         f32 x, y, z, r;
@@ -1507,7 +1430,6 @@ struct NuAngVecUnk;
 
 void NuMtxSetRotateXYZUnk(numtx_s *m, NuAngVecUnk *a);
 
-// FUNCTION: LEGOINDY 0x006f5b60
 extern "C" void NuRndrSphereTRS(nuvec_s *translation, NuAngVecUnk *rotation, nuvec_s *scale, u32 colour, i32 segments, void *material) {
     numtx_s matrix;
     if (rotation != NULL) {
@@ -1524,7 +1446,6 @@ extern "C" void NuRndrSphereTRS(nuvec_s *translation, NuAngVecUnk *rotation, nuv
     NuRndrSphereMtx(&matrix, colour, segments, material);
 }
 
-// FUNCTION: LEGOINDY 0x006f5be0
 extern "C" void NuRndrAxisArrows(nuvec_s *position, void *unused, f32 length, void *material) {
     numtx_s matrix;
     NuMtxSetIdentity(&matrix);
@@ -1538,11 +1459,8 @@ struct __declspec(align(16)) CurveV4 {
 
 // The end of the last ribbon segment: its two corners (w of the first is the
 // texture v) and the distance along the curve.
-// GLOBAL: LEGOINDY 0x02a10870
 static CurveV4 g_unk02a10870;
-// GLOBAL: LEGOINDY 0x02a10880
 static CurveV4 g_unk02a10880;
-// GLOBAL: LEGOINDY 0x02a10890
 static f32 g_unk02a10890;
 
 extern i32 NuVideoGetAspect(void);
@@ -1557,7 +1475,6 @@ extern i32 NuVideoGetAspect(void);
         NuPrim2DAddXYZ(px, py, pz);                                                                                                        \
     }
 
-// FUNCTION: LEGOINDY 0x006f5c20
 static u8 _AddCurvePoint(CurveV4 *a, u8 draw, CurveV4 *c, f32 w, f32 *acc, f32 h, i32 flag, f32 s, u32 colour, f32 v0, f32 v1,
                          CurveV4 **out) {
     f32 aspect;
@@ -1657,11 +1574,8 @@ static u8 _AddCurvePoint(CurveV4 *a, u8 draw, CurveV4 *c, f32 w, f32 *acc, f32 h
 }
 
 extern "C" void NuVec4MtxTransformVU0(CurveV4 *out, CurveV4 *in, void *m);
-// GLOBAL: LEGOINDY 0x009784d0
 extern u8 g_unk009784d0[64];
-// GLOBAL: LEGOINDY 0x00973304
 extern i32 g_unk00973304;
-// GLOBAL: LEGOINDY 0x00b0b9f8
 extern i32 g_unk00b0b9f8[];
 
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
@@ -1687,7 +1601,6 @@ static f32 NuVecMagInline(f32 *v) {
 
 // Draws a ribbon along the points: a quadratic curve from the middle of one
 // segment to the middle of the next, with the point between them as control.
-// FUNCTION: LEGOINDY 0x006f61e0
 extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h, void *material, u32 colour, f32 maxd) {
     if (maxd <= 0.0f) {
         maxd = 1000000.0f;
@@ -1806,7 +1719,6 @@ struct NUWIND {
     f32 unk74; // 0x74
 };
 
-// GLOBAL: LEGOINDY 0x00ae061c
 extern NUWIND *g_unk00ae061c;
 
 struct Unk6f6a30 {
@@ -1825,7 +1737,6 @@ struct Unk6f6a30 {
     f32 f74;
 };
 
-// FUNCTION: LEGOINDY 0x006f6a30
 void FUN_006f6a30(Unk6f6a30 *p) {
     if (p) {
         for (i32 i = 0; i < 8; i++) {
@@ -1849,7 +1760,6 @@ void FUN_006f6a30(Unk6f6a30 *p) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006f6ac0
 extern "C" void NuWindSetCurrent(NUWIND *wind, u32 index) {
     if (wind == NULL || index >= 8) {
         g_unk00ae061c = NULL;
@@ -1859,7 +1769,6 @@ extern "C" void NuWindSetCurrent(NUWIND *wind, u32 index) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006f6af0
 void FUN_006f6af0(NUWIND *wind, f32 value) {
     if (wind != NULL) {
         if (value >= 1.0f) {
@@ -1870,7 +1779,6 @@ void FUN_006f6af0(NUWIND *wind, f32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006f6b20
 void FUN_006f6b20(NUWIND *wind, f32 value) {
     if (wind != NULL) {
         if (value > 0.0f) {
@@ -1881,7 +1789,6 @@ void FUN_006f6b20(NUWIND *wind, f32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006f6b50
 void FUN_006f6b50(NUWIND *wind, f32 value) {
     if (wind != NULL) {
         if (value > 0.0f) {
@@ -1892,7 +1799,6 @@ void FUN_006f6b50(NUWIND *wind, f32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006f6b80
 void FUN_006f6b80(NUWIND *wind, f32 value) {
     if (wind != NULL) {
         if (value > 0.0f) {
@@ -1903,7 +1809,6 @@ void FUN_006f6b80(NUWIND *wind, f32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006f6bb0
 void FUN_006f6bb0(NUWIND *wind, f32 value) {
     if (wind != NULL) {
         if (value > 1.0f) {
@@ -1914,7 +1819,6 @@ void FUN_006f6bb0(NUWIND *wind, f32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006f6be0
 void FUN_006f6be0(NUWIND *wind, f32 value) {
     if (wind != NULL) {
         if (value >= 0.0f && value < 1.0f) {
@@ -1925,7 +1829,6 @@ void FUN_006f6be0(NUWIND *wind, f32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006f6c10
 void FUN_006f6c10(NUWIND *wind, f32 value) {
     if (wind != NULL) {
         if (value >= 0.0f && value < 1.0f) {
@@ -1936,7 +1839,6 @@ void FUN_006f6c10(NUWIND *wind, f32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006f6c40
 void FUN_006f6c40(NUWIND *wind, f32 value) {
     if (wind != NULL) {
         if (value >= 0.0f && value < 1.0f) {
@@ -1947,7 +1849,6 @@ void FUN_006f6c40(NUWIND *wind, f32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006f6c70
 i32 FUN_006f6c70(NUWIND *wind) {
     if (wind != NULL && wind->current >= 0) {
         return wind->texture_ids[wind->current];
@@ -1955,7 +1856,6 @@ i32 FUN_006f6c70(NUWIND *wind) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006f6c90
 i32 FUN_006f6c90(NUWIND *wind) {
     if (wind != NULL && wind->current >= 0) {
         return wind->texture_ids2[wind->current];
@@ -1963,7 +1863,6 @@ i32 FUN_006f6c90(NUWIND *wind) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006f6cb0
 f32 FUN_006f6cb0(NUWIND *wind) {
     if (wind == NULL) {
         return 0.0f;

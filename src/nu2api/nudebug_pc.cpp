@@ -10,13 +10,11 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-extern "C" { // GLOBAL: LEGOINDY 0x009d0d48
+extern "C" {
     char PCNativeDebugOutputBuffer[2048] = {0};
-    // GLOBAL: LEGOINDY 0x009d1548
     char PCNativeDebugFormatBuffer[2048] = {0};
 }
 
-// FUNCTION: LEGOINDY 0x005266a0
 void PCNativeDebugPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
     va_list args;
     if (format != NULL) {
@@ -30,7 +28,6 @@ void PCNativeDebugPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005266f0
 void PCGraphicsFatalDiagnostic(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
     va_list arguments;
     if (format != NULL) {
@@ -44,7 +41,6 @@ void PCGraphicsFatalDiagnostic(PC_NATIVE_DEBUG_STATE *state, const char *format,
     _exit(3);
 }
 
-// FUNCTION: LEGOINDY 0x00526750
 extern "C" void PCNativeMessagePrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
     va_list arguments;
     if (format != NULL) {
@@ -56,7 +52,6 @@ extern "C" void PCNativeMessagePrint(PC_NATIVE_DEBUG_STATE *state, const char *f
     MessageBoxA(PCInputInstance, PCNativeDebugOutputBuffer, "", 0x30);
 }
 
-// FUNCTION: LEGOINDY 0x005267a0
 extern "C" void PCNativeErrorPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
     va_list arguments;
     if (format != NULL) {
@@ -82,7 +77,6 @@ extern "C" void PCNativeErrorPrint(PC_NATIVE_DEBUG_STATE *state, const char *for
     }
 }
 
-// FUNCTION: LEGOINDY 0x00526860
 extern "C" void PCNativeWarningPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
     va_list arguments;
     if (format != NULL) {
@@ -98,7 +92,6 @@ extern "C" void PCNativeWarningPrint(PC_NATIVE_DEBUG_STATE *state, const char *f
 }
 
 /* Only format the text; the PC build draws nothing. */
-// FUNCTION: LEGOINDY 0x005268d0
 extern "C" void PCNativeDebugPrintAt(PC_NATIVE_DEBUG_STATE *state, i32 x, i32 y, u32 colour, const char *format, ...) {
     va_list arguments;
     if (format != NULL) {
@@ -108,7 +101,6 @@ extern "C" void PCNativeDebugPrintAt(PC_NATIVE_DEBUG_STATE *state, i32 x, i32 y,
     }
 }
 
-// FUNCTION: LEGOINDY 0x005268f0
 extern "C" void PCNativeDebugFormat(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
     va_list arguments;
     if (format != NULL) {
@@ -123,7 +115,6 @@ extern "C" const char *WINAPI DXGetErrorString9A(HRESULT result);
 
 extern "C" const char *WINAPI DXGetErrorDescription9A(HRESULT result);
 
-// FUNCTION: LEGOINDY 0x00526910
 extern "C" void PCNativeD3DWarningPrint(PC_NATIVE_DEBUG_STATE *state, HRESULT result, const char *format, ...) {
     va_list arguments;
     if (format != NULL) {
@@ -139,7 +130,6 @@ extern "C" void PCNativeD3DWarningPrint(PC_NATIVE_DEBUG_STATE *state, HRESULT re
     }
 }
 
-// FUNCTION: LEGOINDY 0x00526630
 void PC_NATIVE_DEBUG_STATE::InitializeHeader() {
     header.third = header.first = header.second = -1;
     header.font_size = 12;
@@ -178,7 +168,6 @@ static void DebugPoint(PC_NATIVE_DEBUG_VERTEX *vertex, f32 x, f32 y) {
     DebugPoint(&vertices[count++], right, bottom);                                                                                         \
     DebugPoint(&vertices[count++], left, bottom)
 
-// FUNCTION: LEGOINDY 0x00526990
 void PC_NATIVE_DEBUG_STATE::UpdateGeometry() {
     i32 count = 0;
     DEBUG_RECT(left + 1, top + 1, right, bottom);
@@ -219,7 +208,6 @@ void PC_NATIVE_DEBUG_STATE::UpdateGeometry() {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00527d80
 PC_NATIVE_DEBUG_STATE::PC_NATIVE_DEBUG_STATE() {
     enabled = 1;
     write_log = 0;
@@ -229,12 +217,10 @@ PC_NATIVE_DEBUG_STATE::PC_NATIVE_DEBUG_STATE() {
     log_file = 0;
 }
 
-// FUNCTION: LEGOINDY 0x00527da0
 PC_NATIVE_DEBUG_STATE::~PC_NATIVE_DEBUG_STATE() {
     Shutdown();
 }
 
-// FUNCTION: LEGOINDY 0x00527dc0
 void PC_NATIVE_DEBUG_STATE::Initialize() {
     initialised = 1;
     left = top = 100.0f;

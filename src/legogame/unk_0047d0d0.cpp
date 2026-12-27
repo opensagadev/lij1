@@ -10,10 +10,8 @@ i32 Unk_SetWorldFlagBit(UnkBitWorld *world, u32 index, i32 clear);
 i32 NuAToI(const char *s);
 
 char *WorldInfo_CurrentlyActive(void);
-// GLOBAL: LEGOINDY 0x009f2298
 extern u8 g_unk009f2298[0x80];
 
-// FUNCTION: LEGOINDY 0x0047d0d0
 void GizAction_ActivateEffect(void *flow, void *box, char **params, i32 count) {
     i32 visible = 1;
     i32 id = -1;

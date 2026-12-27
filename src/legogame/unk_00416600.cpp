@@ -7,13 +7,9 @@ struct Unk00416600Player {
     nuvec_s pos;
 };
 
-// GLOBAL: LEGOINDY 0x00aae210
 extern Unk00416600Player *g_unk00aae210;
-// GLOBAL: LEGOINDY 0x009084bc
 extern void *g_unk009084bc;
-// GLOBAL: LEGOINDY 0x009084c0
 extern nuvec_s g_unk009084c0;
-// GLOBAL: LEGOINDY 0x009084e0
 extern i32 g_unk009084e0;
 struct nuvec_s;
 
@@ -29,7 +25,6 @@ struct Unk_lb1x00418ed0_s {
     f32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x00416600
 void ViewCamSetActive(void *cam, i32 flag) {
     if (g_unk00aae210 == 0) {
         return;
@@ -43,22 +38,18 @@ void ViewCamSetActive(void *cam, i32 flag) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00416670
 void *GetUnk009084bc() {
     return g_unk009084bc;
 }
 
-// FUNCTION: LEGOINDY 0x00416680
 i32 GetUnk009084e0() {
     return g_unk009084e0;
 }
 
-// FUNCTION: LEGOINDY 0x00416690
 nuvec_s *GetUnk009084c0Ptr() {
     return &g_unk009084c0;
 }
 
-// FUNCTION: LEGOINDY 0x004166a0
 void Unk004166a0(void) {
 }
 
@@ -406,7 +397,6 @@ struct Detonator_415e20 { // size 0x60
 
 Detonator_415e20 *FUN_005bc850(i32 *count);
 
-// FUNCTION: LEGOINDY 0x00415d00
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;
@@ -435,7 +425,6 @@ static f32 NuSinApprox(i32 angle) {
 
 // Where the camera looks for one player: between the player and whatever they use.
 // from lb1 legogame/unk_00416600.cpp, with LIJ1's offsets and states
-// FUNCTION: LEGOINDY 0x00415e20
 static void Unk415e20(u8 *obj, nuvec_s *out, i32 arg) {
     nuvec_s mid;
     nuvec_s look;
@@ -600,11 +589,9 @@ extern Unk4166b0Player *Player[2];
 
 extern i32 LookAtBoth;
 
-// GLOBAL: LEGOINDY 0x00995600
 extern i32 g_unk00995600;
 
 // from lb1 legogame/unk_00416600.cpp
-// FUNCTION: LEGOINDY 0x004166b0
 static void FUN_004166b0(i32 arg, nuvec_s *out) {
     nuvec_s tmp;
     i32 count;
@@ -631,7 +618,6 @@ void Unk_InlineUser_004166b0(i32 a, nuvec_s *out) {
 }
 
 // from lb1 legogame/unk_00421f90.cpp
-// FUNCTION: LEGOINDY 0x0041a3c0
 static void NuMtxCopyInline(f32 *dst, f32 *src) {
     dst[0] = src[0];
     dst[1] = src[1];

@@ -8,16 +8,11 @@ struct IndexEntryView {
     i32 *idx;
 };
 
-// GLOBAL: LEGOINDY 0x00939eb8
 extern i32 g_unk00939eb8;
-// GLOBAL: LEGOINDY 0x00939ebc
 extern i32 g_unk00939ebc;
-// GLOBAL: LEGOINDY 0x00ad2c60
 static IndexEntryView *g_unk00ad2c60;
-// GLOBAL: LEGOINDY 0x00ad2c64
 extern i32 g_unk00ad2c64;
 
-// FUNCTION: LEGOINDY 0x00637ce0
 void edSpline_RegisterSplineTypes(IndexEntryView *entries) {
     i32 n = 0;
     g_unk00939eb8 = -2;
@@ -49,7 +44,6 @@ extern "C" int NuSpecialExistsFn(void *sp);
 
 extern "C" void *NuSpecialGetDrawMtx(void *sp);
 
-// FUNCTION: LEGOINDY 0x00637d20
 static void edSpline_UpdateFromOffset(SpecialObj00637d20 *o) {
     if (o) {
         if (NuSpecialExistsFn(o->special)) {
@@ -156,12 +150,10 @@ struct Unk6385e0Obj {
     Unk65efe0Entry *entries;
 };
 
-// GLOBAL: LEGOINDY 0x00ad2c7c
 extern i32 g_unk00ad2c7c;
 
 extern "C" i32 NuRndrLine3d(Unk6385e0Vtx *vertices, void *material, void *matrix);
 
-// FUNCTION: LEGOINDY 0x006385e0
 void FUN_006385e0(Unk6385e0Obj *obj) {
     Unk6385e0Vtx v[2];
     if (obj != 0) {

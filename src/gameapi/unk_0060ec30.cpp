@@ -1251,10 +1251,8 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x009383cc
 i32 buildit_gizmotype_id = -1;
 
-// FUNCTION: LEGOINDY 0x006123d0
 ADDGIZMOTYPE *GizBuildIts_RegisterGizmo(i32 type_id) {
     static char *name = "GizBuildit";
     static ADDGIZMOTYPE addtype;

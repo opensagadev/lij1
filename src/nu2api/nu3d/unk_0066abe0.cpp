@@ -169,7 +169,6 @@ class PC_SHADER_MATERIAL_FILTER {
     bool HasEnvironmentTexture();
 };
 
-// FUNCTION: LEGOINDY 0x0066abe0
 bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) {
     if ((filtered && (desc->flags1b4 & 0xf) == 0) || layer != 0) {
         return false;
@@ -178,7 +177,6 @@ bool PC_SHADER_MATERIAL_FILTER::HasLayerVertexFlag8(i32 layer) {
     return flag8;
 }
 
-// FUNCTION: LEGOINDY 0x0066ac10
 bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 layer) {
     if (layer != 0 && count <= 1) {
         return false;
@@ -190,7 +188,6 @@ bool PC_SHADER_MATERIAL_FILTER::HasLayer(i32 layer) {
     return r;
 }
 
-// FUNCTION: LEGOINDY 0x0066ac60
 i32 PC_SHADER_MATERIAL_FILTER::HasEnoughLayers(i32 layer) {
     if (filtered && (desc->flags1b4 & 0xf) == 0) {
         return 0;
@@ -201,7 +198,6 @@ i32 PC_SHADER_MATERIAL_FILTER::HasEnoughLayers(i32 layer) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066acb0
 u32 PC_SHADER_MATERIAL_FILTER::GetVertexFlags() {
     u32 result = 0;
     if (HasVertexRaw()) {
@@ -245,22 +241,18 @@ struct Unk_0066ae30_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066ae30
 i32 Unk_0066ae30_s::Get() {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x0066ae40
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066ae40() {
     return filtered != 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066ae50
 u8 Unk_0066ae50(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0066ae60
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066ae60() {
     if (filtered) {
         return 0;
@@ -268,32 +260,26 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_0066ae60() {
     return desc->unk48 > unk1c;
 }
 
-// FUNCTION: LEGOINDY 0x0066ae80
 u8 Unk_0066ae80(void) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0066ae90
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066ae90() {
     return flag12 != 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066aea0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066aea0() {
     return flag14 != 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066aeb0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066aeb0() {
     return flag13 != 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066aec0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066aec0() {
     return flag17 != 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066aed0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066aed0() {
     if (filtered) {
         return 0;
@@ -301,7 +287,6 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_0066aed0() {
     return (desc->flags1b4 >> 4) & 7;
 }
 
-// FUNCTION: LEGOINDY 0x0066aef0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066aef0() {
     if (filtered) {
         return 0;
@@ -309,7 +294,6 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_0066aef0() {
     return desc->flags1b4 >> 7;
 }
 
-// FUNCTION: LEGOINDY 0x0066af10
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066af10() {
     if (filtered) {
         return 0;
@@ -317,7 +301,6 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_0066af10() {
     return (desc->flags1b8 >> 20) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x0066af30
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066af30() {
     if (filtered) {
         return 0;
@@ -325,7 +308,6 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_0066af30() {
     return (desc->flags1b8 >> 1) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x0066af50
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066af50() {
     if (!filtered && (desc->flags1b8 & 2) && desc->unk38 > unk1c) {
         return 1;
@@ -333,7 +315,6 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_0066af50() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066af80
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066af80() {
     if (filtered) {
         return 0;
@@ -341,7 +322,6 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_0066af80() {
     return desc->flags1b8 & 1;
 }
 
-// FUNCTION: LEGOINDY 0x0066afa0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066afa0() {
     if (!filtered && (desc->flags1b8 & 1) && desc->unk38 > unk1c) {
         return 1;
@@ -349,7 +329,6 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_0066afa0() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066afd0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066afd0() {
     if (!filtered && !flag16) {
         return (desc->flags1b8 >> 14) & 1;
@@ -357,7 +336,6 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_0066afd0() {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066aff0
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066aff0() {
     if (filtered) {
         return 0;
@@ -365,7 +343,6 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_0066aff0() {
     return (desc->flags1b8 >> 13) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x0066b010
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066b010() {
     if (filtered) {
         return 0;
@@ -373,17 +350,14 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_0066b010() {
     return (desc->flags1b8 >> 21) & 1;
 }
 
-// FUNCTION: LEGOINDY 0x0066b030
 bool PC_SHADER_MATERIAL_FILTER::HasExtraTexture() {
     return desc->extra_texture > 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066b040
 bool PC_SHADER_MATERIAL_FILTER::HasEnvironmentTexture() {
     return desc->environment_texture > 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066b050
 i32 PC_SHADER_MATERIAL_FILTER::Unk_0066b050() {
     return (desc->flags1bc >> 11) & 1;
 }
@@ -397,7 +371,6 @@ struct Unk0066b0a0Key {
     Unk0066b0a0Key *Set(Unk0066b0a0Pair value);
 };
 
-// FUNCTION: LEGOINDY 0x0066b0a0
 Unk0066b0a0Key *Unk0066b0a0Key::Set(Unk0066b0a0Pair value) {
     NuMemCpy(this, &value, sizeof(value));
     return this;
@@ -405,7 +378,6 @@ Unk0066b0a0Key *Unk0066b0a0Key::Set(Unk0066b0a0Pair value) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey.cpp
-// FUNCTION: LEGOINDY 0x0066b0c0
 PC_SHADER_KEY_VERTEX::PC_SHADER_KEY_VERTEX(i32 vertex_flags) {
     bytes[0] = vertex_flags;
     bytes[1] = vertex_flags >> 8;
@@ -424,14 +396,11 @@ class PC_SHADER_KEY_BYTES {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey.cpp
-// FUNCTION: LEGOINDY 0x0066b0f0
 PC_SHADER_KEY_BYTES::PC_SHADER_KEY_BYTES() {
     memset(this, 0, sizeof(*this));
 }
 
-// GLOBAL: LEGOINDY 0x0096be1c
 extern u32 ShaderProgramHashPC[4];
-// GLOBAL: LEGOINDY 0x00ad5900
 extern "C" u8 NuShaderKeyHash[16];
 
 class CRC16 {
@@ -440,9 +409,7 @@ class CRC16 {
     static u32 hashInverse(const unsigned char *, i32);
 };
 
-// GLOBAL: LEGOINDY 0x0096be1c
 extern u32 g_unk0096be1c;
-// GLOBAL: LEGOINDY 0x0096be20
 extern u32 g_unk0096be20;
 
 struct Unk66b110Key {
@@ -454,7 +421,6 @@ struct Unk66b110Key {
     u8 pad15[0x68 - 0x15];
 };
 
-// FUNCTION: LEGOINDY 0x0066b110
 void FUN_0066b110(u32 *out, u32 a, u32 b) {
     u32 tmp[2];
     Unk66b110Key key;
@@ -471,7 +437,6 @@ void FUN_0066b110(u32 *out, u32 a, u32 b) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey.cpp
-// FUNCTION: LEGOINDY 0x0066b1b0
 extern "C" void NuShaderObjectKeySetUberShaderHash(const u8 *hash) {
     if (hash == NULL) {
         hash = NuShaderKeyHash;

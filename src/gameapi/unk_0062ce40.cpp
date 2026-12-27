@@ -95,7 +95,6 @@ struct PulsePlayer {
 };
 
 // from saga-pc legoapi/pulses.cpp
-// FUNCTION: LEGOINDY 0x0062ce40
 void Pulses_AddSfx(LEVEL_SFX_PULSE *system, i32 *ids, i32 *count, i32 capacity) {
     if (system == NULL) {
         return;

@@ -90,7 +90,6 @@ struct ShaderParamTableView {
     PC_SHADER_PARAMETER_LOCAL params[1];
 };
 
-// FUNCTION: LEGOINDY 0x0066b970
 void PC_SHADER_PARAMETER_LOCAL::SetValuesByType(i32 first_element, i32 count, const f32 *values) {
     PC_SHADER_PARAMETER_LOCAL *p = this;
     switch ((i32)(p->metadata << 4) >> 28) {
@@ -290,7 +289,6 @@ struct Unk_0066bdd0_s {
 };
 
 // from lb1 nu2api/nu3d/unk_0066c000.cpp
-// FUNCTION: LEGOINDY 0x0066bcc0
 void FUN_0066bcc0(ShaderParamTableView *t, i32 index, i32 first_element, i32 count, const f32 *values) {
     PC_SHADER_PARAMETER_LOCAL *p = &t->params[index];
     if (p->register_index >= 0) {
@@ -312,7 +310,6 @@ void FUN_0066bcc0(ShaderParamTableView *t, i32 index, i32 first_element, i32 cou
     }
 }
 
-// FUNCTION: LEGOINDY 0x0066bdd0
 i32 Unk_0066bdd0_s::Get() {
     if (disabled != 0) {
         return 0;
@@ -320,12 +317,10 @@ i32 Unk_0066bdd0_s::Get() {
     return info->flags & 1;
 }
 
-// FUNCTION: LEGOINDY 0x0066bdf0
 static __declspec(noinline) void Unk_0066bdf0(i32 *p) {
     p[0] = 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066be00
 static __declspec(noinline) i32 Unk_0066be00(i32 *a, i32 *b) {
     return *a == *b;
 }
@@ -345,7 +340,6 @@ struct ShaderObjectKey {
     ShaderObjectKey(u32 a, u32 b);
 };
 
-// FUNCTION: LEGOINDY 0x0066be10
 ShaderObjectKey::ShaderObjectKey(u32 a, u32 b) {
     value = 0;
     FUN_0066b110(&value, a, b);
@@ -357,7 +351,6 @@ struct Unk_0066be40_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066be40
 i32 Unk_0066be40_s::Get() {
     return value;
 }
@@ -367,7 +360,6 @@ struct Unk_0066be50_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066be50
 i32 Unk_0066be50_s::Get() {
     return value;
 }
@@ -378,7 +370,6 @@ struct Unk_0066be60_s {
     void Set();
 };
 
-// FUNCTION: LEGOINDY 0x0066be60
 void Unk_0066be60_s::Set() {
     value = 0;
 }
@@ -389,7 +380,6 @@ struct Unk_0066be70_s {
     u8 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066be70
 u8 Unk_0066be70_s::Get() {
     return value;
 }
@@ -400,12 +390,10 @@ struct Unk_0066be80_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066be80
 i32 Unk_0066be80_s::Get() {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x0066be90
 ShaderBuilderGen::~ShaderBuilderGen() {
     f208 = 0;
 }
@@ -414,7 +402,6 @@ struct Unk_0066bf10_s : ShaderMtlDescFilter {
     Unk_0066bf10_s(nushadermtldesc_s const *desc, i32 a, i32 b);
 };
 
-// FUNCTION: LEGOINDY 0x0066bf10
 Unk_0066bf10_s::Unk_0066bf10_s(nushadermtldesc_s const *desc, i32 a, i32 b) : ShaderMtlDescFilter(desc, 0, a, b) {
 }
 
@@ -424,19 +411,14 @@ struct Unk_0066bf40_s {
     void Set(u8 v);
 };
 
-// FUNCTION: LEGOINDY 0x0066bf40
 void Unk_0066bf40_s::Set(u8 v) {
     value = v;
 }
 
-// SYNTHETIC: LEGOINDY 0x0066bf50 ShaderBuilderGen::`scalar deleting dtor'
-
-// FUNCTION: LEGOINDY 0x0066bf70
 void ShaderBuilderGen::SetIncludeDirectories(char const *dirs) {
     strcpy(include_dirs, dirs);
 }
 
-// FUNCTION: LEGOINDY 0x0066bf90
 void ShaderBuilderGen::SetSaveDirectory(char const *dir) {
     strcpy(save_dir, dir);
 }
@@ -457,7 +439,6 @@ struct ShaderBuilderFwdView {
     void FUN_0066bfb0();
 };
 
-// FUNCTION: LEGOINDY 0x0066bfb0
 void ShaderBuilderFwdView::FUN_0066bfb0() {
     sub.FUN_0066f3f0();
 }
@@ -472,12 +453,10 @@ struct ShaderBuilderNameView {
     void FUN_0066bfc0(const char *name, i32 value);
 };
 
-// FUNCTION: LEGOINDY 0x0066bfc0
 void ShaderBuilderNameView::FUN_0066bfc0(const char *name, i32 value) {
     names.FUN_0066f440(name, value);
 }
 
-// FUNCTION: LEGOINDY 0x0066bfd0
 void ShaderBuilderFlagView::SetFlag(char v) {
     flag = v;
 }
@@ -488,7 +467,6 @@ struct Unk_0066bfe0_s {
     u8 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066bfe0
 u8 Unk_0066bfe0_s::Get() {
     return value;
 }
@@ -499,12 +477,10 @@ struct Unk_0066bff0_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066bff0
 i32 Unk_0066bff0_s::Get() {
     return value;
 }
 
-// FUNCTION: LEGOINDY 0x0066c000
 void ShaderBuilderGen::buildHeader(nushadermtldesc_s const *desc, PreInterpretor &interp) {
     ShaderMtlDescFilter filter(desc, 0, 0, 0);
     buildFilterHeader(&filter, interp);
@@ -558,33 +534,25 @@ class HLSLShaderBuilder : public Unk671b40Obj {
     virtual void SetForceMode(i32 force);
 };
 
-// FUNCTION: LEGOINDY 0x0066c040
 HLSLShaderBuilder::HLSLShaderBuilder(VirtualStackAllocator &a) : Unk671b40Obj((Unk671b40VSA &)a, 0) {
 }
 
-// SYNTHETIC: LEGOINDY 0x0066c060 HLSLShaderBuilder::~HLSLShaderBuilder
-
-// FUNCTION: LEGOINDY 0x0066c070
 i32 Unk_0066c070_s::Get() {
     return value >= 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066c080
 static __declspec(noinline) void Unk_0066c080(i32 *p) {
     p[1]++;
 }
 
-// FUNCTION: LEGOINDY 0x0066c090
 static __declspec(noinline) i32 Unk_0066c090(i32 *p) {
     return p[1];
 }
 
-// FUNCTION: LEGOINDY 0x0066c0a0
 static __declspec(noinline) i32 Unk_0066c0a0(i32 *p) {
     return p[0];
 }
 
-// FUNCTION: LEGOINDY 0x0066c0b0
 static __declspec(noinline) char *Unk_0066c0b0(char *p) {
     return p + 8;
 }
@@ -602,27 +570,22 @@ struct Unk_0066c0c0_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066c0c0
 i32 Unk_0066c0c0_s::Get() {
     return value >= 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066c0d0
 static __declspec(noinline) i32 Unk_0066c0d0(i32 *p) {
     return p[0];
 }
 
-// FUNCTION: LEGOINDY 0x0066c0e0
 static __declspec(noinline) void Unk_0066c0e0(i32 *p) {
     p[1]++;
 }
 
-// FUNCTION: LEGOINDY 0x0066c0f0
 static __declspec(noinline) i32 Unk_0066c0f0(i32 *p) {
     return p[1];
 }
 
-// FUNCTION: LEGOINDY 0x0066c100
 static __declspec(noinline) char *Unk_0066c100(char *p) {
     return p + 8;
 }
@@ -640,27 +603,22 @@ struct Unk_0066c110_s {
     i32 Get();
 };
 
-// FUNCTION: LEGOINDY 0x0066c110
 i32 Unk_0066c110_s::Get() {
     return value >= 0;
 }
 
-// FUNCTION: LEGOINDY 0x0066c120
 static __declspec(noinline) i32 Unk_0066c120(i32 *p) {
     return p[0];
 }
 
-// FUNCTION: LEGOINDY 0x0066c130
 static __declspec(noinline) void Unk_0066c130(i32 *p) {
     p[1]++;
 }
 
-// FUNCTION: LEGOINDY 0x0066c140
 static __declspec(noinline) char *Unk_0066c140(char *p) {
     return p + 8;
 }
 
-// FUNCTION: LEGOINDY 0x0066c150
 static __declspec(noinline) i32 Unk_0066c150(i32 *p) {
     return p[1];
 }
@@ -683,7 +641,6 @@ struct Unk_0066c160_s {
     Unk_00694b60Elem elems[1]; // 0x1c
 };
 
-// FUNCTION: LEGOINDY 0x0066c160
 static __declspec(noinline) i32 Unk_0066c160(Unk_0066c160_s *p, i32 index) {
     return p->elems[index].value >= 0;
 }
@@ -697,17 +654,14 @@ i32 Unk_InlineUser_0066c160(Unk_0066c160_s *p, i32 index) {
 // Incremental-link thunk to NuShaderObjectDestroy.
 void FUN_0066b890(void *shader);
 
-// FUNCTION: LEGOINDY 0x0066c170
 NuShaderObject::NuShaderObject() {
     FUN_0066b860((char *)this);
 }
 
-// FUNCTION: LEGOINDY 0x0066c180
 NuShaderObject::~NuShaderObject() {
     FUN_0066b890(this);
 }
 
-// FUNCTION: LEGOINDY 0x0066c190
 void NuShaderObject::InitHLSL(const u32 *key, i32 index, const char *vertex_source, i32 vertex_length, const char *pixel_source,
                               i32 pixel_length, i32 version) {
     PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)this, key, index, vertex_source, vertex_length, pixel_source, pixel_length, version);
@@ -847,7 +801,6 @@ static i32 NuShaderObjectGetMarker(const NuShaderObject_66c1c0 *shader) {
 }
 
 // from saga-pc nu2api/ShaderManagerHLSL.cpp
-// FUNCTION: LEGOINDY 0x0066c1c0
 i32 NuShaderObject_66c1c0::GetMarker() {
     return NuShaderObjectGetMarker(this);
 }
@@ -857,13 +810,11 @@ template <class T> struct ShaderManagerTemplate_66c740 {
     virtual void AdaptDescriptor(const nushadermtldesc_s *desc, const struct numtl_s *mtl);
 };
 
-// FUNCTION: LEGOINDY 0x0066c740
 template <>
 bool ShaderManagerTemplate_66c740<NuShaderObject>::CreateShader(const struct PC_SHADER_MATERIAL_FILTER *filter, bool a,
                                                                 NuShaderObject *shader, i32 b) {
     return false;
 }
 
-// FUNCTION: LEGOINDY 0x0066c750
 template <> void ShaderManagerTemplate_66c740<NuShaderObject>::AdaptDescriptor(const nushadermtldesc_s *desc, const struct numtl_s *mtl) {
 }

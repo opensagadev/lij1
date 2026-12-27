@@ -39,11 +39,8 @@ struct NUSYSDIRENTRY_s {
     char name[MAX_PATH]; // 0x40
 };
 
-// GLOBAL: LEGOINDY 0x00b05820
 extern i32 nusysdir_count;
-// GLOBAL: LEGOINDY 0x00b05828
 extern char *nusysdir_names[16];
-// GLOBAL: LEGOINDY 0x00b038b8
 extern HANDLE nusysdir_handles[16];
 extern WIN32_FIND_DATAA nusysdir_finddata[16];
 
@@ -155,7 +152,6 @@ struct NUFILEDEVICE {
 NUFILEDEVICE *NuFileGetDeviceFromPath(char *path);
 
 void Unk_006b90f0(i32 error); // empty in the release build
-// GLOBAL: LEGOINDY 0x00970bb4
 extern NUFILEDEVICE *nudir_default_device;
 
 // What NuFileReadDir returns (saga saveload reads it as raw bytes).
@@ -177,7 +173,6 @@ struct NUFILEDIRENTRY_s {
     char name[MAX_PATH];     // 0x18
 };
 
-// FUNCTION: LEGOINDY 0x006ba800
 i32 NuFileOpenDir(char *path) {
     char buf[256];
     NUFILEDEVICE *device = NuFileGetDeviceFromPath(path);
@@ -198,14 +193,12 @@ i32 NuFileOpenDir(char *path) {
     return dir + 1;
 }
 
-// FUNCTION: LEGOINDY 0x006ba8e0
 void NuFileCloseDir(i32 file) {
     if (file < 0x1000) {
         NuSysDirClose(file - 1);
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ba930
 i32 NuFileReadDir(i32 file, NUFILEDIRENTRY_s *out) {
     NUSYSDIRENTRY_s entry;
     i32 len = 0;
@@ -255,7 +248,6 @@ struct NuFileInfo {
 };
 
 // volatile like the count: other threads change LockCount between two reads.
-// GLOBAL: LEGOINDY 0x00b038e8
 extern volatile CRITICAL_SECTION g_nuCritSecs[13];
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -279,9 +271,7 @@ struct nuthread_s {
 
 // --- NuPSFile ----------------------------------------------------------------
 
-// GLOBAL: LEGOINDY 0x00970bd0
 extern HANDLE g_nuPSFileHandles[64];
-// GLOBAL: LEGOINDY 0x00970d00
 extern volatile i32 g_nuPSFileCritSec; // -1 until the first open
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -295,7 +285,6 @@ static inline i32 NuPSFileFreeSlot(void) {
     return -1;
 }
 
-// FUNCTION: LEGOINDY 0x006baaa0
 extern "C" i32 NuPSFileOpen(char *path, i32 mode) {
     DWORD access = 0;
     DWORD disposition = 0;
@@ -341,14 +330,12 @@ struct Unk_006bab80_s {
     Unk_006bab80_s *Get();
 };
 
-// FUNCTION: LEGOINDY 0x006bab80
 Unk_006bab80_s *Unk_006bab80_s::Get() {
     return this;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gamelib/net/NetStats.cpp
-// FUNCTION: LEGOINDY 0x006bab90
 void NetStatCounters::Clear() {
     values[0] = 0;
     values[1] = 0;
@@ -356,10 +343,8 @@ void NetStatCounters::Clear() {
     values[3] = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006babb0
 void Unk_006babb0(...) {
 }
 
-// FUNCTION: LEGOINDY 0x006babc0
 void Unk_006babc0(void) {
 }

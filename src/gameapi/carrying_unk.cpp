@@ -36,7 +36,6 @@ struct Unk00619af0Slot {
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-// FUNCTION: LEGOINDY 0x0061df70
 static f32 NuSinApprox(i32 angle);
 
 struct HUBMINIKITPIECE_s {
@@ -63,9 +62,7 @@ struct MiniKitCharData_s {
     u8 pad10[0x48 - 0x10];
 };
 
-// GLOBAL: LEGOINDY 0x00ace978
 extern MiniKitCharData_s *CDataList;
-// GLOBAL: LEGOINDY 0x00938a64
 extern char *minikit_direction_names[6];
 
 int sprintf(char *buf, const char *fmt, ...);
@@ -73,10 +70,8 @@ int sprintf(char *buf, const char *fmt, ...);
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
 
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
-// GLOBAL: LEGOINDY 0x00ad1d38
 extern MINIKIT **Char_MiniKit;
 
-// FUNCTION: LEGOINDY 0x0061e010
 static void NuVec4Set_61e010(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[0] = x;
     v[1] = y;
@@ -89,21 +84,17 @@ void Unk_InlineUser_0061e010(f32 *v, f32 a) {
 }
 
 // from saga-pc legoapi/minikits.cpp
-// FUNCTION: LEGOINDY 0x0061e030
 void MiniKits_Init(VARIPTR *buffer, VARIPTR *end) {
     buffer->addr = (buffer->addr + 3) & ~3u;
     Char_MiniKit = (MINIKIT **)buffer->void_ptr;
     buffer->addr += (u32)CHARCOUNT * 4u;
 }
 
-// GLOBAL: LEGOINDY 0x00933f78
 extern ADDGAMEMSG AddGameMsg_Default;
-// GLOBAL: LEGOINDY 0x00a90270
 extern char *g_unk00a90270;
 
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
 
-// FUNCTION: LEGOINDY 0x0061c5a0
 void *AddPulseGameMsg(void *position, f32 intensity) {
     ADDGAMEMSG msg;
     msg = AddGameMsg_Default;
@@ -158,7 +149,6 @@ struct Unk00ad1c60 {
     nuvec_s v14;
 };
 struct WORLDINFO_s;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
@@ -169,7 +159,6 @@ struct Unk619dc0Mtx {
     u32 w[16];
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
 #define HAS_ANIM(object, action) (((void **)(object)->p50->p0c)[action] != 0)
@@ -197,11 +186,9 @@ struct Unklb1x_646_ee0Obj {
 };
 
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
-// FUNCTION: LEGOINDY 0x0061df60
 void Unk_0061df60(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0061e150
 void MiniKit_InitPieces(MINIKIT *minikit, i32 count, variptr_u *buf, variptr_u *buf_end) {
     i32 direction_counts[6];
     i32 index;
@@ -252,7 +239,6 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // from saga-pc legoapi/minikits.cpp
-// FUNCTION: LEGOINDY 0x0061e310
 void CharMiniKit_Draw(i32 id, NUMTX *matrix, i32 reflection_axis, f32 reflection_plane, f32 reflection_height) {
     MINIKIT *kit;
     i32 i;
@@ -298,7 +284,6 @@ struct MiniKitCollectionlb1x00647430 {
     u16 count; // 0x06
 };
 
-// GLOBAL: LEGOINDY 0x00ad1d38
 extern MINIKIT **Char_MiniKit;
 
 struct AreaData006477f0 {
@@ -342,10 +327,8 @@ struct Unk0061eb50Obj {
     u16 ffa;
 };
 
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
 
-// FUNCTION: LEGOINDY 0x0061eb50
 void FUN_0061eb50(Unk0061eb50Obj *o) {
     o->fe2 = (u16)(i32)((f32)o->ffa / o->fc0 * FRAMETIME + (FRAMETIME * 16384.0 + (f64)o->fe2));
     o->fe0 = (u16)(i32)(NuSinApprox(o->fe2 * 2) * 1820.0);
@@ -365,7 +348,6 @@ struct Unklb1x00647dd0Msg {
     u16 icon;
 };
 
-// FUNCTION: LEGOINDY 0x0061ef50
 i32 FUN_0061ef50(void) {
     return (WORLD->current_level->flags >> 25) & 1;
 }

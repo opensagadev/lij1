@@ -5,7 +5,6 @@
 #include <wchar.h>
 #include <windows.h>
 
-// FUNCTION: LEGOINDY 0x0051c7e0
 static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // +0 and +8 are zeroed via fldz/fst (float), +4 and +0xc via eax (int).
@@ -1093,11 +1092,8 @@ struct PCSettingsView2 {
     void SetV(i32 v);
 };
 
-// GLOBAL: LEGOINDY 0x009207e0
 extern i32 g_unk009207e0;
-// GLOBAL: LEGOINDY 0x009cc2fc
 extern i32 g_unk009cc2fc;
-// GLOBAL: LEGOINDY 0x00ae05a8
 extern i32 g_unk00ae05a8;
 
 struct Unk_lb1x00524100_s {
@@ -1112,7 +1108,6 @@ struct Unk_0051c800_s {
     i32 *Get();
 };
 
-// FUNCTION: LEGOINDY 0x0051c800
 i32 *Unk_0051c800_s::Get() {
     return &value;
 }
@@ -1123,7 +1118,6 @@ struct Unk_lb1x00524120_s {
     u8 Get(i32 mode);
 };
 
-// FUNCTION: LEGOINDY 0x0051cdb0
 void PCSettingsView2::SetV(i32 v) {
     v430 = v;
     i32 t = g_unk009207e0;
@@ -1140,7 +1134,6 @@ void Unk_InlineUser_pcsettingsmanager_unk(f32 *v, f32 a, i32 i) {
     NuVec4Set(v, a, a, a, a);
 }
 
-// GLOBAL: LEGOINDY 0x00920825
 extern u8 g_unk00920825;
 
 struct UnkSettingsClamp {
@@ -1233,7 +1226,6 @@ struct PcCfgLoadView {
     void FUN_lb1x00524df0();
 };
 
-// FUNCTION: LEGOINDY 0x0051d3b0
 bool IsUnk00920825Set(void) {
     return g_unk00920825 != 0;
 }

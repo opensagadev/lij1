@@ -3,7 +3,6 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numath/nufloat.h"
 
-// FUNCTION: LEGOINDY 0x006450f0
 static __declspec(noinline) void VuVecSetOrigin(VuVec &v) {
     v.x = 0.0f;
     v.y = 0.0f;
@@ -15,7 +14,6 @@ void Unk_InlineUser_006450f0(VuVec &v) {
     VuVecSetOrigin(v);
 }
 
-// FUNCTION: LEGOINDY 0x00645100
 static __declspec(noinline) void VuVecAdd(VuVec &sum, const VuVec &a, const VuVec &b) {
     sum.x = a.x + b.x;
     sum.y = a.y + b.y;
@@ -26,7 +24,6 @@ void Unk_InlineUser_00645100(VuVec &sum, const VuVec &a, const VuVec &b) {
     VuVecAdd(sum, a, b);
 }
 
-// FUNCTION: LEGOINDY 0x00645120
 static __declspec(noinline) void VuVecSub(VuVec &difference, const VuVec &a, const VuVec &b) {
     difference.x = a.x - b.x;
     difference.y = a.y - b.y;
@@ -37,7 +34,6 @@ void Unk_InlineUser_00645120(VuVec &difference, const VuVec &a, const VuVec &b) 
     VuVecSub(difference, a, b);
 }
 
-// FUNCTION: LEGOINDY 0x00645140
 static __declspec(noinline) void VuVecScale(VuVec &product, const VuVec &a, f32 scale) {
     product.x = a.x * scale;
     product.y = a.y * scale;
@@ -48,7 +44,6 @@ void Unk_InlineUser_00645140(VuVec &product, const VuVec &a, f32 scale) {
     VuVecScale(product, a, scale);
 }
 
-// FUNCTION: LEGOINDY 0x00645160
 static __declspec(noinline) void VuVecNormalise(VuVec &destination, VuVec &source) {
     NuVecNorm(&destination.xyz, &source.xyz);
     destination.w = 1.0f;
@@ -62,7 +57,6 @@ static inline f32 VuVecDot(const VuVec &a, const VuVec &b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-// FUNCTION: LEGOINDY 0x00645180
 static __declspec(noinline) f32 VuVecLengthSq(const VuVec &v) {
     return VuVecDot(v, v);
 }
@@ -71,7 +65,6 @@ f32 Unk_InlineUser_00645180(const VuVec &v) {
     return VuVecLengthSq(v);
 }
 
-// FUNCTION: LEGOINDY 0x006451b0
 static __declspec(noinline) f32 VuVecLength(const VuVec &v) {
     f32 length_squared = VuVecDot(v, v);
     return NuFsqrt(length_squared);
@@ -81,7 +74,6 @@ f32 Unk_InlineUser_006451b0(const VuVec &v) {
     return VuVecLength(v);
 }
 
-// FUNCTION: LEGOINDY 0x006451e0
 static __declspec(noinline) void FUN_006451e0(VuVec &result, const VuVec &a, const VuVec &b) {
     NuVecMin(&result.xyz, &a.xyz, &b.xyz);
 }
@@ -90,7 +82,6 @@ void Unk_InlineUser_006451e0(VuVec &result, const VuVec &a, const VuVec &b) {
     FUN_006451e0(result, a, b);
 }
 
-// FUNCTION: LEGOINDY 0x006451f0
 static __declspec(noinline) void FUN_006451f0(const VuVec &a, const VuVec &b, VuVec &result) {
     NuVecMax(&result.xyz, &a.xyz, &b.xyz);
 }

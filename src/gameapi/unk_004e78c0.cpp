@@ -52,7 +52,6 @@ typedef struct SECURITYDOORPROGRESS_s {
     u32 open[1];    // 0x08
 } SECURITYDOORPROGRESS;
 
-// GLOBAL: LEGOINDY 0x00919084
 extern char *SecurityDoor_OutputName;
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
@@ -69,7 +68,6 @@ typedef struct SECURITYDOORTYPE_s {
 } SECURITYDOORTYPE;
 
 static SECURITYDOORTYPE *SecurityDoorTypes = 0;
-// GLOBAL: LEGOINDY 0x00919064
 extern i32 g_unk00919064;
 
 // Not paired with a LIJ1 address: the functions here need it.
@@ -241,7 +239,6 @@ static void FUN_lb1x00629950(SECURITYDOOR *door, Unklb1x_629_950World *world, f3
 
 #undef DT
 
-// FUNCTION: LEGOINDY 0x004e78c0
 static __declspec(noinline) void SecurityDoor_PlatsOnOff(SECURITYDOOR *door, i32 on) {
     i16 *plat = door->plats;
     i32 n = 5;
@@ -321,7 +318,6 @@ void *SecurityDoors_ReserveBufferSpace(void *world_ptr) {
     return sys;
 }
 
-// FUNCTION: LEGOINDY 0x004e79e0
 void SecurityDoor_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL && gizmo->object != NULL) {
         SECURITYDOOR *door = (SECURITYDOOR *)gizmo->object;
@@ -1090,7 +1086,6 @@ Unk62acf0Entry *SecurityDoor_FindNearest(Unk4e8c10World *world, nuvec_s *pos, i3
     return result;
 }
 
-// FUNCTION: LEGOINDY 0x004e91e0
 i32 SecurityDoors_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -1112,7 +1107,6 @@ void SecurityDoors_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, vo
     }
 }
 
-// FUNCTION: LEGOINDY 0x004e9280
 char *SecurityDoor_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((SECURITYDOOR *)gizmo->object)->name : NULL;
 }
@@ -1126,22 +1120,18 @@ i32 SecurityDoor_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x004e92c0
 char *SecurityDoor_GetOutputName(GIZMO *gizmo, i32 output) {
     return SecurityDoor_OutputName;
 }
 
-// FUNCTION: LEGOINDY 0x004e92d0
 i32 SecurityDoor_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x004e92e0
 void *SecurityDoors_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(SECURITYDOORPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x004e9300
 void SecurityDoors_ClearProgress(void *world, void *progress_ptr) {
     SECURITYDOORPROGRESS *progress = (SECURITYDOORPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -1177,7 +1167,6 @@ void SecurityDoors_StoreProgress(void *world, void *sys_ptr, void *progress_ptr)
     }
 }
 
-// FUNCTION: LEGOINDY 0x004e93e0
 nuvec_s *SecurityDoor_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL) {
         return NULL;
@@ -1293,7 +1282,6 @@ struct Unk4e96a0Obj {
     f32 f1dc;
 };
 
-// GLOBAL: LEGOINDY 0x00ac939c
 extern void *g_unk00ac939c;
 
 void *SuperCarry_CarryingType(void *object, void *type);
@@ -1303,7 +1291,6 @@ static inline bool IsLess(f32 a, f32 b) {
     return a < b;
 }
 
-// FUNCTION: LEGOINDY 0x004e96a0
 i32 FUN_004e96a0(Unk4e8c10World *world, Unk4e96a0Obj *obj) {
     f32 y;
     f32 d;
@@ -1325,7 +1312,6 @@ struct GameObject_s;
 
 #define SEC_FLAGS(p) (((SecPlayer_lb1x0062b680 *)(p))->l54->ch->flags)
 
-// FUNCTION: LEGOINDY 0x004e9df0
 void SecurityDoor_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         SECURITYDOOR *door = (SECURITYDOOR *)gizmo->object;
@@ -1341,7 +1327,6 @@ void SecurityDoor_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004e9e90
 ADDGIZMOTYPE *SecurityDoors_RegisterGizmo(i32 type_id) {
     static char *name = "SecurityDoor";
     static ADDGIZMOTYPE addtype;
@@ -1381,7 +1366,6 @@ ADDGIZMOTYPE *SecurityDoors_RegisterGizmo(i32 type_id) {
     return &addtype;
 }
 
-// FUNCTION: LEGOINDY 0x004eb5f0
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;
@@ -1417,7 +1401,6 @@ struct NUANGVEC {
 void NuMtxSetRotateXYZVU0(numtx_s *matrix, NUANGVEC *angles);
 
 // from lb1 legogame/shop_unk.cpp
-// FUNCTION: LEGOINDY 0x004eb6d0
 static void FUN_004eb6d0(i32 matrix, i32 x, i32 y, i32 z) {
     NUANGVEC angles;
     angles.x = x;
@@ -1437,7 +1420,6 @@ static f32 NuCosApprox(i32 angle) {
 
 void NuMtxRotateYInline(f32 *m, i32 a);
 
-// FUNCTION: LEGOINDY 0x004eb700
 static void NuVec4Set_4eb700(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     v[0] = x;
     v[1] = y;
@@ -1450,7 +1432,6 @@ void Unk_InlineUser_004eb700(f32 *v, f32 a) {
 }
 
 // from lb1 legogame/shop_unk.cpp
-// FUNCTION: LEGOINDY 0x004eb930
 static void NuMtxRotateZInline(f32 *m, i32 a) {
     f32 cosx = NuCosApprox(a);
     f32 sinx = NuSinApprox(a);
@@ -1472,7 +1453,6 @@ static void NuMtxRotateZInline(f32 *m, i32 a) {
 void NuMtxRotateXInline(f32 *m, i32 a);
 
 // from lb1 legogame/shop_unk.cpp
-// FUNCTION: LEGOINDY 0x004eb730
 static void NuMtxRotateXInline(f32 *m, i32 a) {
     f32 cosx = NuCosApprox(a);
     f32 sinx = NuSinApprox(a);
@@ -1496,7 +1476,6 @@ void Unk_InlineUser_004eb730(f32 *v, i32 i) {
     NuMtxRotateZInline(v + 16, i);
 }
 
-// FUNCTION: LEGOINDY 0x004eb830
 static void NuMtxRotateYInline(f32 *m, i32 a) {
     f32 cosx = NuCosApprox(a);
     f32 sinx = NuSinApprox(a);

@@ -22,7 +22,6 @@ typedef struct numemblk_s {
     i16 free_count;          // 0x0e
 } NUMEMBLK;
 
-// FUNCTION: LEGOINDY 0x006ab140
 NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
     if (element_size < (i32)sizeof(NUMEMBLKLINK)) {
         element_size = sizeof(NUMEMBLKLINK);
@@ -45,7 +44,6 @@ NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
     return pool;
 }
 
-// FUNCTION: LEGOINDY 0x006ab1c0
 NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, u32 alignment_mask, void *storage) {
     if (element_size < (i32)sizeof(NUMEMBLKLINK)) {
         element_size = sizeof(NUMEMBLKLINK);
@@ -73,27 +71,23 @@ NUMEMBLK *NuMemBlkCreateEx(i32 element_size, i32 count, u32 alignment_mask, void
     return pool;
 }
 
-// FUNCTION: LEGOINDY 0x006ab230
 i32 NuMemBlkSize(i32 element_size, i32 count, i32 alignment_mask) {
     i32 header_size = (sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask;
     i32 stride = (element_size + alignment_mask) & ~alignment_mask;
     return stride * count + header_size;
 }
 
-// FUNCTION: LEGOINDY 0x006ab250
 void NuMemBlkDestroy(NUMEMBLK *pool) {
     if (!(pool->flags & 1)) {
         NuMemFreeFn(pool, ORIGINAL_FILE, 0xda);
     }
 }
 
-// FUNCTION: LEGOINDY 0x006ab270
 void NuMemBlkCheckFreeList(NUMEMBLK *pool) {
     for (NUMEMBLKLINK *link = pool->free_list; link != NULL; link = link->next)
         ;
 }
 
-// FUNCTION: LEGOINDY 0x006ab290
 void *NuMemBlkAlloc(NUMEMBLK *pool) {
     NUMEMBLKLINK *block;
     if ((block = pool->free_list) != NULL) {
@@ -104,7 +98,6 @@ void *NuMemBlkAlloc(NUMEMBLK *pool) {
     return block;
 }
 
-// FUNCTION: LEGOINDY 0x006ab2c0
 void NuMemBlkFree(NUMEMBLK *pool, void *block) {
     NUMEMBLKLINK *link = (NUMEMBLKLINK *)block;
     pool->free_count++;

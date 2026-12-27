@@ -9,12 +9,10 @@
 // TCS layout, from saga-pc legoapi/menus/core/hint.h
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOINDY 0x005f7e50
 i32 Hint_CurrentId(void) {
     return hintsys.active_hint != NULL ? hintsys.active_hint->id : -1;
 }
 
-// FUNCTION: LEGOINDY 0x005f7e70
 HINT *Hint_FindHint(i32 id) {
     HINT *h;
     if (id != -1) {
@@ -31,12 +29,9 @@ HINT *Hint_FindHint(i32 id) {
     return NULL;
 }
 
-// GLOBAL: LEGOINDY 0x00acce9c
 extern HINT *g_unk00acce9c;
-// GLOBAL: LEGOINDY 0x00a90268
 extern char **TTab;
 
-// FUNCTION: LEGOINDY 0x005f7eb0
 i32 Hint_isAvailable(i32 id) {
     HINT *h;
     if (g_unk00acce9c == NULL || g_unk00acce9c->id != id) {
@@ -50,10 +45,8 @@ i32 Hint_isAvailable(i32 id) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x00acce98
 extern i32 g_unk00acce98;
 
-// FUNCTION: LEGOINDY 0x005f7f00
 u32 Hint_isComplete(i32 id) {
     if (g_unk00acce98 != 0) {
         HINT *h = Hint_FindHint(id);
@@ -64,14 +57,12 @@ u32 Hint_isComplete(i32 id) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x005f7f30
 unsigned int Unk_GetByte16_005f7f30(const unsigned char *p) {
     return p[0x16];
 }
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOINDY 0x005f7f40
 extern "C" void HintSys_Dismiss(void) {
     hintsys.state = 2;
     hintsys.display_elapsed = 0.0f;
@@ -79,17 +70,12 @@ extern "C" void HintSys_Dismiss(void) {
 }
 
 // from saga-pc legoapi/hint.cpp
-// GLOBAL: LEGOINDY 0x00acce94
 extern void *g_unk00acce94;
-// GLOBAL: LEGOINDY 0x00accea8
 extern i32 g_unk00acce98, g_unk00accea4, g_unk00accea8;
-// GLOBAL: LEGOINDY 0x00accea1
 extern u8 g_unk00accea1;
-// GLOBAL: LEGOINDY 0x00acceac
 extern f32 g_unk00acceac;
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOINDY 0x005f7f60
 void RegisterWithHintSys(void (*draw_fn)(HINT *, i32), HINT *hints, u32 *save_bits, i32 save_word_count) {
     hintsys.display_elapsed = 0.0f;
     hintsys.draw_fn = draw_fn;
@@ -100,7 +86,6 @@ void RegisterWithHintSys(void (*draw_fn)(HINT *, i32), HINT *hints, u32 *save_bi
     hintsys.active_hint = NULL;
 }
 
-// FUNCTION: LEGOINDY 0x005f7fa0
 void Hint_CancelCurrent(void) {
     HINT *hint = hintsys.active_hint;
     if (hint != NULL) {
@@ -112,7 +97,6 @@ void Hint_CancelCurrent(void) {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOINDY 0x005f7fe0
 void Hint_Reset(void) {
     HINT *hint = hintsys.hints;
     if (hint == NULL) {
@@ -136,7 +120,6 @@ struct HintEnt005f8060 {
     char pad17[5];
 };
 
-// FUNCTION: LEGOINDY 0x005f8020
 void Hint_ResetHint(i32 hint_id, i32 reset_completed) {
     HintEnt005f8060 *hint = (HintEnt005f8060 *)g_unk00acce98;
     if (hint == 0) {
@@ -154,7 +137,6 @@ void Hint_ResetHint(i32 hint_id, i32 reset_completed) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f8060
 void Unk_005f8060() {
     HintEnt005f8060 *e = (HintEnt005f8060 *)g_unk00acce98;
     g_unk009c3080 = 0;
@@ -169,7 +151,6 @@ void Unk_005f8060() {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOINDY 0x005f80e0
 extern "C" void Hint_SaveBits(i32 index, i32 set) {
     i32 word = index / 32;
     if (word < hintsys.save_word_count) {
@@ -182,7 +163,6 @@ extern "C" void Hint_SaveBits(i32 index, i32 set) {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOINDY 0x005f8120
 void Hint_SaveGameState(HINT *hint) {
     HINT *candidate;
     i32 index;
@@ -200,7 +180,6 @@ void Hint_SaveGameState(HINT *hint) {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOINDY 0x005f8190
 void Hint_SaveAllGameState(void) {
     HINT *hint = hintsys.hints;
     i32 index;
@@ -216,7 +195,6 @@ void Hint_SaveAllGameState(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f8210
 void Unk_005f8210() {
     HintEnt005f8060 *e = (HintEnt005f8060 *)g_unk00acce98;
     if (e != 0 && g_unk00accea4 != 0) {
@@ -234,7 +212,6 @@ void Unk_005f8210() {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOINDY 0x005f8280
 void Hint_Draw(i32 viewport) {
     if (hintsys.active_hint != NULL && g_unk00acce94 != NULL) {
         ((void (*)(HINT *, i32))g_unk00acce94)(hintsys.active_hint, viewport);
@@ -244,12 +221,9 @@ void Hint_Draw(i32 viewport) {
 void Hint_SetHint(HINT *, i32, i32);
 
 HINT *Hint_FindHint(i32);
-// GLOBAL: LEGOINDY 0x00a90268
 extern char **TTab;
-// GLOBAL: LEGOINDY 0x00acceb0
 extern float g_HintFloat_00acceb0;
 
-// FUNCTION: LEGOINDY 0x005f82a0
 void Unk_ClearHintFloat_005f82a0(void) {
     g_HintFloat_00acceb0 = 0.0f;
 }
@@ -266,7 +240,6 @@ struct Unk5f82b0Hint {
     f32 cooldown;
 };
 
-// GLOBAL: LEGOINDY 0x00acceb0
 extern f32 g_unk00acceb0;
 
 struct Sellb1x005d5150 {
@@ -278,7 +251,6 @@ struct Sellb1x005d5150 {
 
 // write it here
 
-// FUNCTION: LEGOINDY 0x005f82b0
 void Hint_SetHint(Unk5f82b0Hint *h, i32 force, i32 arg3) {
     if (g_unk00acce9c != NULL && (Unk5f82b0Hint *)g_unk00acce9c == h) {
         return;
@@ -315,7 +287,6 @@ void Hint_SetHint(Unk5f82b0Hint *h, i32 force, i32 arg3) {
 }
 
 // from saga-pc legoapi/hint.cpp
-// FUNCTION: LEGOINDY 0x005f8370
 void Hint_SetHintFromId(i32 hint_id, i32 force, i32 allow_completed) {
     HINT *hint;
     if (hintsys.active_hint != NULL && hintsys.active_hint->id == hint_id) {
@@ -337,7 +308,6 @@ struct Unk005f8400View {
     u8 f16;
 };
 
-// FUNCTION: LEGOINDY 0x005f83c0
 void Hint_SetComplete(i32 id) {
     if (id != -1) {
         Unk005f8400View *h = (Unk005f8400View *)Hint_FindHint(id);
@@ -348,7 +318,6 @@ void Hint_SetComplete(i32 id) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x005f8400
 void Unk_005f8400(Unk005f8400View *h) {
     if (h != NULL && h->f16 == 0 && h->f14 != 0) {
         h->f16 = 1;

@@ -1835,14 +1835,12 @@ struct SC_PICKUP {
     Unklb1x_636_930Gizmo *position_gizmo;
 };
 struct nuvec_s;
-// GLOBAL: LEGOINDY 0x009334b0
 extern nuvec_s g_unk009334b0;
 
 int ReleaseHearts(void);
 
 void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos, nuvec_s *vel, f32 f, i32 d, f32 g, f32 h, GameObject_s *obj, i32 e, i32 k);
 
-// FUNCTION: LEGOINDY 0x0048d3f0
 void AddMiscPickups(nuvec_s *pos, i32 d, i32 type, i32 b, i32 e) {
     if (b != 0) {
         AddPickups(type, 0, b, 0, pos, &g_unk009334b0, 5.0f, d, 1.0f, 2000000.0f, 0, e, 0);

@@ -26,7 +26,5 @@ LineEnding: LF
 # Every if/else/for/while/do body in braces; no stray semicolon after a function body.
 InsertBraces: true
 RemoveSemicolon: true
-# never reflow annotation comments (reccmp style)
-CommentPragmas: '^ (FUNCTION|STUB|SYNTHETIC|GLOBAL):'
 # never reorder includes: the Windows headers need theirs, and it steers VC8 in a few files
 SortIncludes: Never

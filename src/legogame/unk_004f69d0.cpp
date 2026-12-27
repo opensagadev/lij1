@@ -62,14 +62,12 @@ struct PickupHolder_s {
 
 extern "C" i16 NewPlatPickupInst(void *object, i32 type);
 
-// FUNCTION: LEGOINDY 0x004f69d0
 void Signal_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         ((SIGNAL *)gizmo->object)->active = active != 0;
     }
 }
 
-// FUNCTION: LEGOINDY 0x004f6a00
 i32 Signal_ActivateRev(GIZMO *gizmo, i32 active, i32 reverse) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return 0;
@@ -98,14 +96,12 @@ static void Signal_SetVisibility(SIGNAL *signal, i32 visible) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x004f6ad0
 void Signal_SetGizmoVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         Signal_SetVisibility((SIGNAL *)gizmo->object, visible);
     }
 }
 
-// FUNCTION: LEGOINDY 0x004f6af0
 nuvec_s *Signal_GetPos(GIZMO *gizmo) {
     if (gizmo != NULL && gizmo->object != NULL) {
         return &((SIGNAL *)gizmo->object)->position;
@@ -220,7 +216,6 @@ struct Unk4f1a00Blowup {
     u32 flags;
 };
 
-// FUNCTION: LEGOINDY 0x004f7c40
 i32 Signals_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -378,13 +373,11 @@ typedef struct gizmo_s_4f7ce0 { // size 0x8
 } GIZMO_4f7ce0;
 
 // from saga-pc legogame/signal.cpp
-// FUNCTION: LEGOINDY 0x004f7ce0
 extern "C" char *Signal_GetGizmoName(GIZMO_4f7ce0 *gizmo) {
     SIGNAL_s_4f7ce0 *signal = gizmo != NULL ? gizmo->signal : NULL;
     return signal != NULL ? signal->name : NULL;
 }
 
-// FUNCTION: LEGOINDY 0x004f7d00
 i32 Signal_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     SIGNAL *signal = (SIGNAL *)gizmo->object;
     if (signal->visible && signal->active) {
@@ -393,22 +386,18 @@ i32 Signal_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x004f7d20
 char *Signal_GetOutputName(GIZMO *gizmo, i32 output) {
     return "Active";
 }
 
-// FUNCTION: LEGOINDY 0x004f7d30
 i32 Signal_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x004f7d40
 void *Signals_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(SIGNALPROGRESS));
 }
 
-// FUNCTION: LEGOINDY 0x004f7d60
 void Signals_ClearProgress(void *world, void *progress_data) {
     SIGNALPROGRESS *progress = (SIGNALPROGRESS *)progress_data;
     if (progress != NULL) {

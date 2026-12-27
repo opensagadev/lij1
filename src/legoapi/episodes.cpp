@@ -7,13 +7,11 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" {}
 
-extern "C" { // GLOBAL: LEGOINDY 0x00ad1d98
+extern "C" {
     EPISODEDATA *EDataList = 0;
-    // GLOBAL: LEGOINDY 0x00ad1d9c
     i32 EPISODECOUNT = 0;
 }
 
-// FUNCTION: LEGOINDY 0x0061fc50
 i32 Episode_ContainsArea(i32 area_id, i32 *area_index) {
     i32 i;
     i32 j;
@@ -36,7 +34,6 @@ i32 Episode_ContainsArea(i32 area_id, i32 *area_index) {
 
 extern "C" {}
 
-// FUNCTION: LEGOINDY 0x0061fe10
 extern "C" i32 Episode_FindByArea(i32 area) {
     for (i32 episode = 0; episode < EPISODECOUNT; ++episode) {
         for (i32 i = 0; i < EDataList[episode].area_count; ++i) {

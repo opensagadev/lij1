@@ -7,32 +7,26 @@
 void NuTimeGetTicksPS(u32 *low, u32 *high);
 
 void NuTimeGetTicksPerSecondPS(u32 *low, u32 *high);
-// GLOBAL: LEGOINDY 0x00b03814
 static u32 g_nuTimeStartFrame;
 
 extern "C" unsigned int NuTimeGetTime(void);
 
-// FUNCTION: LEGOINDY 0x006abee0
 extern "C" u32 NuTimeGetSinceStartFrame(void) {
     return NuTimeGetTime() - g_nuTimeStartFrame;
 }
 
-// FUNCTION: LEGOINDY 0x006abef0
 f32 NuTimeGetFrameTime(void) {
     return nuapi.frametime;
 }
 
-// FUNCTION: LEGOINDY 0x006abf00
 void NuTimeForceFrameTime(f32 frame_time) {
     nuapi.forced_frame_time = frame_time;
 }
 
-// FUNCTION: LEGOINDY 0x006abf10
 void NuTimeGet(NUTIME *t) {
     NuTimeGetTicksPS(&t->low, (u32 *)&t->high);
 }
 
-// FUNCTION: LEGOINDY 0x006abf30
 void NuTimeSub(NUTIME *t, NUTIME *a, NUTIME *b) {
     if (a->low >= b->low) {
         t->low = a->low - b->low;
@@ -43,7 +37,6 @@ void NuTimeSub(NUTIME *t, NUTIME *a, NUTIME *b) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006abf70
 f32 NuTimeSeconds(NUTIME *t) {
     u32 low;
     u32 high;
@@ -61,7 +54,6 @@ f32 NuTimeSeconds(NUTIME *t) {
     return seconds;
 }
 
-// FUNCTION: LEGOINDY 0x006abfe0
 f32 NuTimeMicroSeconds(NUTIME *t) {
     u32 low;
     u32 high;
@@ -79,7 +71,6 @@ f32 NuTimeMicroSeconds(NUTIME *t) {
     return micros;
 }
 
-// FUNCTION: LEGOINDY 0x006ac050
 f32 NuTimeMilliSeconds(NUTIME *t) {
     u32 low;
     u32 high;
@@ -97,7 +88,6 @@ f32 NuTimeMilliSeconds(NUTIME *t) {
     return millis;
 }
 
-// FUNCTION: LEGOINDY 0x006ac0c0
 f32 NuTimeScanlines(NUTIME *t) {
     return NuTimeSeconds(t) * 272.0f * 60.0f;
 }
@@ -131,7 +121,6 @@ void NuTexUnk006bd6e0(void); // NuWaterReset
 // NuKeyboardRead, NuOcclusionManagerBeginFrame, NuRndrFrameLights::Reset).
 void NuPortalInit(void);
 
-// FUNCTION: LEGOINDY 0x006ac1d0
 void NuFrameBegin(void) {
     nuapi.nuframe_begin_cnt++;
     NuPortalInit();
@@ -142,7 +131,6 @@ void NuFrameBegin(void) {
     nuspecial_shadow_manager.ResetUnk006e1e70();
 }
 
-// FUNCTION: LEGOINDY 0x006ac200
 int NuTimeUnk006ac200(int min_lines) {
     NUTIME now;
     NUTIME diff;

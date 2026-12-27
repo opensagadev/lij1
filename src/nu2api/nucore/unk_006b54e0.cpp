@@ -17,7 +17,6 @@ static void ImplodeError(char *msg, ...) {
     exit(1);
 }
 
-// GLOBAL: LEGOINDY 0x009707d0
 static unsigned int getmasktbl[5] = {0, 0xff, 0xffff, 0xffffff, 0xffffffff};
 extern unsigned char *implode_inbuffer;
 extern unsigned char *implode_outbuffer;
@@ -92,7 +91,6 @@ static void ImplodeInitGetBits(void) {
     ImplodeFillBuf(0x20);
 }
 
-// GLOBAL: LEGOINDY 0x009707e4
 static int gExplodeInitialised = 1;
 
 // from saga nu2api/nucore/implode.cpp
@@ -445,7 +443,6 @@ inline int ExplodeBufferNoHeader(char *in_buf, char *out_buf, int compressed_siz
     return total_read;
 }
 
-// FUNCTION: LEGOINDY 0x006b54e0
 extern "C" int ExplodeBuffer(char *in_buf, char *out_buf) {
     if (gExplodeInitialised == 0) {
         return 0;

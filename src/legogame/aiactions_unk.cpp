@@ -15,7 +15,6 @@ extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination, f32 
                                   f32 movement_parameter);
 
 void Player_ClearContext(GameObject_s *obj, i32 mode);
-// GLOBAL: LEGOINDY 0x009bbef0
 extern u8 aicreature_sets_alive[16];
 
 void AddMiscPickups(nuvec_s *pos, i32 player_id, i32 coins, i32 torpedoes, i32 a);
@@ -92,7 +91,6 @@ struct Packet_450c60 {
 };
 
 // from saga-pc legogame/gameaiscript.cpp
-// FUNCTION: LEGOINDY 0x00450c60
 extern "C" i32 Action_SetLastSafePathPos(AISYS_s *system, AISCRIPTPROCESS_s *processor, Packet_450c60 *packet, char **params,
                                          i32 param_count, i32 first_time, f32 elapsed) {
     i32 index;
@@ -121,7 +119,6 @@ extern "C" i32 Action_SetLastSafePathPos(AISYS_s *system, AISCRIPTPROCESS_s *pro
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00451030
 i32 Batman_Action_SetLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
                              f32 dt) {
     f32 best_dist = 1000000000.0f;
@@ -195,7 +192,6 @@ i32 Batman_Action_SetLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_
     return 1;
 }
 
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern GameObject_s *Player[8];
 
 struct Unk_WorldApiObjSys {
@@ -206,9 +202,7 @@ struct Unk_WorldApiObjSys {
 };
 
 i32 SuperCarry_Carrying(GameObject_s *object);
-// GLOBAL: LEGOINDY 0x00aae210
 extern GameObject_s *player;
-// GLOBAL: LEGOINDY 0x00aae214
 extern GameObject_s *player2;
 
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
@@ -245,10 +239,8 @@ struct SnapSockSys_s {
 };
 
 i32 NuAngAdd(i32 a, i32 b);
-// GLOBAL: LEGOINDY 0x009955f8
 extern i32 MiniCutCam;
 
-// FUNCTION: LEGOINDY 0x004564a0
 i32 Action_DontAvoidCharacter(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     i32 enabled = 1;
     GameObject_s *dont_avoid = 0;
@@ -292,7 +284,6 @@ struct GIZAIMESSAGE_s {
     f32 value; // 0x28
 };
 
-// GLOBAL: LEGOINDY 0x00ad25b4
 extern GIZAIMESSAGESYS_s *gizaimessagesys;
 
 struct Unklb1x0045c150Item {
@@ -315,7 +306,6 @@ struct Unklb1x0045c150World {
     i32 count;
 };
 struct WORLDINFO_s;
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
 
 typedef i16 (*GlobalTypeFn_lb1x0045c1d0)(i16 id);
@@ -396,7 +386,6 @@ struct zipup_s {   // size 0x7c
 };
 
 // from saga-pc legogame/gameaiscript.cpp
-// FUNCTION: LEGOINDY 0x00456d70
 static ZIPUP *LocalGetRandomSpawnZipUp(ZIPUP **zipups, i32 count) {
     i32 index;
     i32 selection;
@@ -425,7 +414,6 @@ ZIPUP *Unk_InlineUser_00456d70(ZIPUP **zipups, i32 count) {
     return LocalGetRandomSpawnZipUp(zipups, count);
 }
 
-// FUNCTION: LEGOINDY 0x00458d10
 extern "C" i32 Action_SetMessage(AISYS_s *unused0, AISCRIPTPROCESS_s *processor, Packet_450c60 *unused2, char **params, i32 count,
                                  i32 first_time, f32 unused6) {
     char *name = NULL;
@@ -469,7 +457,6 @@ extern "C" i32 Action_SetMessage(AISYS_s *unused0, AISCRIPTPROCESS_s *processor,
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00458eb0
 i32 Action_SetScriptParam(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     f32 amount = 0.0f;
     i32 operation = 0;
@@ -517,14 +504,12 @@ i32 Action_SetScriptParam(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *
     return 1;
 }
 
-// GLOBAL: LEGOINDY 0x00995710
 extern f32 DEFAULT_MOVE_RANGE;
 
 i32 PARTLookupType(char *name);
 
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
 
-// FUNCTION: LEGOINDY 0x00459470
 i32 Action_AddPartDebris(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
                          f32 dt) {
     nuvec_s offset;
@@ -632,7 +617,6 @@ struct ADDPART_s {
 
 void PartRandomizeSeedsUnk(char *p);
 
-// FUNCTION: LEGOINDY 0x00459cf0
 void FUN_00459cf0(Unklb1x0045ef10Part *part) {
     part->flags = (part->flags & ~0x4000) | 0x80;
     PartRandomizeSeedsUnk((char *)part);
@@ -748,7 +732,6 @@ extern i32 StartupGameFlag1;
 extern "C" u32 LEGO_AIPATHCNX_BIGJUMP;
 
 // from saga-pc legogame/gameaiscript.cpp
-// FUNCTION: LEGOINDY 0x0045bbb0
 static u32 ParseAIPathCnxFlag(char *name) {
     u32 flag;
     if (StartupGameFlag0 != 0) {
@@ -780,7 +763,6 @@ u32 Unk_InlineUser_0045bbb0(char *name) {
     return ParseAIPathCnxFlag(name);
 }
 
-// FUNCTION: LEGOINDY 0x0045c920
 static Unk0045c920Node *Unk_0045c920(Unk0045c920Path *path, i32 index, f32 *distance) {
     *distance = 0.0f;
     Unk0045c920Node *node = &path->nodes[index];
@@ -809,7 +791,6 @@ i32 Unk_InlineUser_0045c920(Unk0045c920Path *a, Unk0045c920Path *b, i32 i, i32 j
     return m != n && first < second;
 }
 
-// FUNCTION: LEGOINDY 0x00461870
 i32 Action_SetForceBack(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     GameObject_s *obj = 0;
     i32 enabled = 1;
@@ -910,7 +891,6 @@ struct GFPObj {
 
 i32 NuAngAdd(i32 a, i32 b);
 
-// FUNCTION: LEGOINDY 0x00462900
 i32 Action_MoveForward(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 count, i32 first_time,
                        f32 elapsed) {
     GameObject_s *object;
@@ -994,7 +974,6 @@ struct Player_450c60 {
 void AlertSurroundingCreatures(Player_450c60 *, nuvec_s *);
 
 // from saga-pc legogame/gameaiscript.cpp
-// FUNCTION: LEGOINDY 0x00465680
 i32 Action_AlertCreatures(AISYS_s *system, AISCRIPTPROCESS_s *processor, Packet_450c60 *packet, char **params, i32 count, i32 first_time,
                           f32 delta) {
     Player_450c60 *object;
@@ -1021,7 +1000,6 @@ i32 Action_AlertCreatures(AISYS_s *system, AISCRIPTPROCESS_s *processor, Packet_
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00466730
 i32 Action_AddMiscPickups(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     GameObject_s *obj = 0;
     i32 value = 0;
@@ -1066,17 +1044,11 @@ struct TECHNO_s {
     u8 flags8b_hi : 4;
 };
 
-// GLOBAL: LEGOINDY 0x009c464c
 extern i32 lightning_type;
-// GLOBAL: LEGOINDY 0x009180a0
 extern f32 lightning_sizew[2];
-// GLOBAL: LEGOINDY 0x009180a8
 extern f32 lightning_sizel[2];
-// GLOBAL: LEGOINDY 0x009180b0
 extern f32 lightning_sizewab[2];
-// GLOBAL: LEGOINDY 0x009180b8
 extern f32 lightning_endw[2];
-// GLOBAL: LEGOINDY 0x009180c0
 extern i32 lightning_col[2];
 
 void ForceLightning_Origin(GameObject_s *obj, nuvec_s *primary, nuvec_s *secondary);
@@ -1085,7 +1057,6 @@ void NuLgtLaser(i32 type, f32 sizew, f32 sizel, f32 sizewab, nuvec_s *pos, nuvec
 
 void PlaySfx(char *name, nuvec_s *pos);
 
-// FUNCTION: LEGOINDY 0x004675f0
 i32 Action_ForceLightning(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
                           f32 dt) {
     GameObject_s *obj = NULL;
@@ -1160,7 +1131,6 @@ void AddLevSfx(WORLDINFO_s *a, nuvec_s *b, char *s, i32 c);
 
 i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
 
-// FUNCTION: LEGOINDY 0x00469060
 void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list) {
     if (list == NULL) {
         return;
@@ -1188,7 +1158,6 @@ void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00469d40
 i32 Action_StunOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     i32 stun_flags = 0;
     f32 stun_time = 5.0f;
@@ -1214,7 +1183,6 @@ i32 Action_StunOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pa
 
 void Hint_CancelCurrent(void);
 
-// FUNCTION: LEGOINDY 0x0045bb50
 i32 Action_CancelHint(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     Hint_CancelCurrent();
     return 1;
@@ -1222,7 +1190,6 @@ i32 Action_CancelHint(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pack
 
 void GameCam_Reset(GAMECAMERA_s *camera);
 
-// FUNCTION: LEGOINDY 0x0045b850
 i32 Action_ResetGameCamera(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (flags != 0) {
         GameCam_Reset(g_unk00933024);
@@ -1230,7 +1197,6 @@ i32 Action_ResetGameCamera(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s 
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x004568b0
 i32 Action_AddToSet(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     GameObject_s *obj;
     i32 i;
@@ -1254,7 +1220,6 @@ i32 Action_AddToSet(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00456c40
 i32 Action_BreakFormation(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     // 0x144: the packet's formation; +0x50 bit 3: moving.
     if (packet != 0 && *(u8 **)((u8 *)packet + 0x144) != 0) {
@@ -1263,7 +1228,6 @@ i32 Action_BreakFormation(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00456c70
 i32 Action_FormationMove(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (packet != 0 && *(u8 **)((u8 *)packet + 0x144) != 0) {
         *(u32 *)(*(u8 **)((u8 *)packet + 0x144) + 0x50) |= 8;
@@ -1279,7 +1243,6 @@ void ReleaseEat(GameObject_s *object);
 
 void StartLaunch(GameObject_s *object);
 
-// FUNCTION: LEGOINDY 0x00467df0
 i32 Action_LetGoOfBalloon(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (packet != 0 && packet->pd0 != 0) {
         LetGoOfBalloon(packet->pd0->obj);
@@ -1287,7 +1250,6 @@ i32 Action_LetGoOfBalloon(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00455670
 i32 Action_EatVictim(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (packet != 0 && packet->pd0 != 0 && packet->pd0->obj != 0) {
         EatVictim(packet->pd0->obj);
@@ -1295,7 +1257,6 @@ i32 Action_EatVictim(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packe
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x004556b0
 i32 Action_ReleaseVictim(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (packet != 0 && packet->pd0 != 0 && packet->pd0->obj != 0) {
         ReleaseEat(packet->pd0->obj);
@@ -1303,7 +1264,6 @@ i32 Action_ReleaseVictim(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *p
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x004571f0
 i32 Action_Launch(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (flags != 0 && packet != 0 && packet->pd0 != 0 && packet->pd0->obj != 0) {
         StartLaunch(packet->pd0->obj);
@@ -1313,7 +1273,6 @@ i32 Action_Launch(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, 
 
 extern "C" void SetAnimTimeRandom(void *anim, void *time);
 
-// FUNCTION: LEGOINDY 0x0045d3f0
 i32 Action_AnimTimeRandom(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (packet != 0 && packet->pd0 != 0 && packet->pd0->obj != 0) {
         GameObject_s *object = packet->pd0->obj;
@@ -1322,10 +1281,8 @@ i32 Action_AnimTimeRandom(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *
     return 1;
 }
 
-// GLOBAL: LEGOINDY 0x00a90fac
 extern i32 g_unk00a90fac;
 
-// FUNCTION: LEGOINDY 0x0045bb60
 i32 Action_DisableNarrowSocks(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (args != 0 && argc != 0 && args[0] != 0 && NuStrICmp("FALSE", args[0]) == 0) {
         g_unk00a90fac = 0;
@@ -1335,14 +1292,12 @@ i32 Action_DisableNarrowSocks(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET
     return 1;
 }
 
-// GLOBAL: LEGOINDY 0x00aae1f0
 extern GameObject_s *Player[8];
 
 i32 SuperCarry_Carrying(GameObject_s *object);
 
 void SuperCarry_Release(GameObject_s *object);
 
-// FUNCTION: LEGOINDY 0x0046a1a0
 i32 Action_ForceDropSuperCarryItems(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags,
                                     f32 time) {
     for (i32 i = 0; i < 2; i++) {
@@ -1353,16 +1308,13 @@ i32 Action_ForceDropSuperCarryItems(AISYS_s *sys, AISCRIPTPROCESS_s *process, AI
     return 1;
 }
 
-// GLOBAL: LEGOINDY 0x00a30c20
 extern PART_s *Part;
-// GLOBAL: LEGOINDY 0x00932268
 extern i32 MAXPARTS;
 
 void KillPart(PART_s *part, i32 reason);
 
 void PartKill_ForceThrow(PART_s *part, i32 reason);
 
-// FUNCTION: LEGOINDY 0x00456d10
 i32 Action_RemoveThrownForceObjects(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags,
                                     f32 time) {
     PART_s *part = Part;
@@ -1374,7 +1326,6 @@ i32 Action_RemoveThrownForceObjects(AISYS_s *sys, AISCRIPTPROCESS_s *process, AI
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0045a5a0
 i32 Action_SetDefaultMovementRange(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags,
                                    f32 time) {
     if (flags != 0) {
@@ -1387,7 +1338,6 @@ i32 Action_SetDefaultMovementRange(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIP
 
 void Hint_SetComplete(i32 id);
 
-// FUNCTION: LEGOINDY 0x0045bad0
 i32 Action_SetHintComplete(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     i32 id = -1;
     if (flags != 0) {
@@ -1402,10 +1352,8 @@ i32 Action_SetHintComplete(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s 
     return 1;
 }
 
-// GLOBAL: LEGOINDY 0x009bc374
 extern i32 party_cant_be_under_cover;
 
-// FUNCTION: LEGOINDY 0x00468d40
 i32 Action_PartyCanBeUnderCover(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (flags != 0) {
         party_cant_be_under_cover = 0;
@@ -1440,7 +1388,6 @@ struct LEVELSCRIPTPROCESS_s {
     };
 };
 
-// FUNCTION: LEGOINDY 0x00468270
 i32 Action_CircleLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     u8 *locator;
     i32 index;
@@ -1484,7 +1431,6 @@ i32 Action_CircleLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *p
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00467b80
 i32 Action_SetAO_InitRowDist(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (flags != 0) {
         for (i32 i = 0; i < argc; i++) {
@@ -1497,7 +1443,6 @@ i32 Action_SetAO_InitRowDist(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00462080
 i32 Action_PlayOverlay(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     char *name = 0;
     if (flags != 0) {
@@ -1520,7 +1465,6 @@ i32 Action_PlayOverlay(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pac
 
 void RegisterTakeOverObject(GameObject_s *obj);
 
-// FUNCTION: LEGOINDY 0x00465d20
 i32 Action_RegisterTakeOverObject(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags,
                                   f32 time) {
     GameObject_s *obj = 0;
@@ -1544,7 +1488,6 @@ i32 Action_RegisterTakeOverObject(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPA
 
 i32 PlayerItems_DropCurrentItem(GameObject_s *obj, i32 can_pickup_again, nuvec_s *vel);
 
-// FUNCTION: LEGOINDY 0x0044eb00
 i32 Action_DropCurrentItem(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (packet == 0 || packet->pd0 == 0 || packet->pd0->obj == 0) {
         return 1;
@@ -1566,7 +1509,6 @@ i32 Action_DropCurrentItem(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s 
 
 void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
 
-// FUNCTION: LEGOINDY 0x00464ae0
 i32 Action_ReleaseLocator(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     GameObject_s *obj = 0;
     if (flags != 0) {
@@ -1591,7 +1533,6 @@ sGizFlockAntinode *GizFlock_FindAntinodeByName(const char *name);
 
 void GizFlock_ActivateAntinode(sGizFlockAntinode *antinode, u32 active);
 
-// FUNCTION: LEGOINDY 0x0046a6c0
 i32 Action_SetFlockAntinodeActive(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags,
                                   f32 time) {
     if (argc != 0) {
@@ -1615,7 +1556,6 @@ i32 Action_SetFlockAntinodeActive(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPA
 
 void Player_ResetContexts(GameObject_s *obj);
 
-// FUNCTION: LEGOINDY 0x0045df40
 i32 Action_ResetContext(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     GameObject_s *obj = 0;
     if (flags != 0) {
@@ -1643,7 +1583,6 @@ Unk_WorldInfo5220Entry *GizmoPickup_FindByName(WORLDINFO_s *world, char *name);
 
 void GizmoPickup_TurnOnPickup(Unk_WorldInfo5220Entry *pickup, i32 on);
 
-// FUNCTION: LEGOINDY 0x004686e0
 i32 Action_TurnOnPickup(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     Unk_WorldInfo5220Entry *pickup = 0;
     i32 on = 1;
@@ -1666,7 +1605,6 @@ i32 Action_TurnOnPickup(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pa
 
 void GrabVictim(GameObject_s *obj, GameObject_s *victim);
 
-// FUNCTION: LEGOINDY 0x00455590
 i32 Action_GrabVictim(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     GameObject_s *victim = 0;
     if (packet == 0 || packet->pd0 == 0 || packet->pd0->obj == 0) {
@@ -1693,7 +1631,6 @@ i32 Action_GrabVictim(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pack
 
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 speed);
 
-// FUNCTION: LEGOINDY 0x0045b770
 i32 Action_CameraShake(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (flags != 0) {
         f32 amount = 1.0f;
@@ -1715,13 +1652,9 @@ i32 Action_CameraShake(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pac
     return 1;
 }
 
-// GLOBAL: LEGOINDY 0x00acced0
 extern f32 ObstacleCamEnd;
-// GLOBAL: LEGOINDY 0x00acced4
 extern f32 ObstacleCamBlendOutTime;
-// GLOBAL: LEGOINDY 0x00acd304
 extern f32 ObstacleCamTime;
-// GLOBAL: LEGOINDY 0x009955f8
 extern i32 MiniCutCam;
 
 struct CameraCutPickup_s {
@@ -1734,7 +1667,6 @@ struct CameraCutMtx_s {
     nuvec_s translation; // 0x30
 };
 
-// FUNCTION: LEGOINDY 0x004616f0
 i32 Action_EndCameraCut(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (flags != 0 && MiniCutCam != 0) {
         for (i32 i = 0; i < argc; i++) {
@@ -1776,7 +1708,6 @@ GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
 
 void SuperCarry_BlowUp(GIZMOBLOWUP_s *blowup, i32 flags);
 
-// FUNCTION: LEGOINDY 0x0046a240
 i32 Action_BlowupSuperCarryItem(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     GIZMOBLOWUP_s *blowup = 0;
     i32 blowup_flags = 0;
@@ -1816,7 +1747,6 @@ struct AIGROUP_s {
     u8 count_across; // 0x08
 };
 
-// FUNCTION: LEGOINDY 0x00456ca0
 i32 Action_SetFormationCommander(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (packet == 0 || packet->pd0 == 0 || packet->pd0->obj == 0 || packet->group == 0) {
         return 1;
@@ -1836,7 +1766,6 @@ i32 NuSpecialExistsFn(nuhspecial_s *special);
 
 void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
 
-// FUNCTION: LEGOINDY 0x0045af80
 i32 Action_SetVisibility(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     i32 visible = 1;
     if (flags != 0) {
@@ -1868,12 +1797,9 @@ struct RIDEOBJECT_s {
     nuvec_s offset; // 0x2c
 };
 
-// GLOBAL: LEGOINDY 0x0090d674
 extern i32 g_unk0090d674;
-// GLOBAL: LEGOINDY 0x0090d678
 extern i32 g_unk0090d678;
 
-// FUNCTION: LEGOINDY 0x0046a0a0
 i32 Action_SetGenericGoon(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     i32 type = -1;
     i32 no_gun = 0;
@@ -1922,7 +1848,6 @@ struct Unklb1x_473_da0Obj {
     Unklb1x_473_da0Mid *mid;
 };
 
-// FUNCTION: LEGOINDY 0x00461cf0
 i32 Action_FaceCharacter(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (flags != 0) {
         for (i32 i = 0; i < argc; i++) {
@@ -1947,7 +1872,6 @@ i32 Action_FaceCharacter(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *p
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x00456b30
 i32 Action_SetZeroAcceleration(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     i32 on = 1;
     GameObject_s *obj = 0;
@@ -1971,7 +1895,6 @@ i32 Action_SetZeroAcceleration(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKE
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x004597a0
 i32 Action_AddExplosion(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     i32 type = -1;
     GameObject_s *obj = 0;
@@ -1998,7 +1921,6 @@ i32 TagCharacter(GameObject_s *obj, GameObject_s *target, i32 a);
 
 void SetPlayer(void);
 
-// FUNCTION: LEGOINDY 0x0045f250
 i32 Action_TagCharacter(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     GameObject_s *target = 0;
     GameObject_s *obj = 0;
@@ -2030,7 +1952,6 @@ i32 Action_TagCharacter(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pa
 
 void UnkSetClampedF32(f32 dist);
 
-// FUNCTION: LEGOINDY 0x00467af0
 i32 Action_SetAO_RowDist(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (flags != 0) {
         for (i32 i = 0; i < argc; i++) {
@@ -2043,7 +1964,6 @@ i32 Action_SetAO_RowDist(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *p
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x0046a330
 i32 Action_CanUseSupercarry(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     f32 duration = 1000000000.0f;
     GameObject_s *obj = 0;
@@ -2095,7 +2015,6 @@ struct SOCKSYS_s {
 
 void Hint_SetHintFromId(i32 id, i32 a, i32 ignore_done_flag);
 
-// FUNCTION: LEGOINDY 0x0045ba10
 i32 Action_SetHint(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     i32 ignore_done_flag = 0;
     i32 id = -1;
@@ -2160,7 +2079,6 @@ AIPATHNODE_s *AIPathFindNode(AISYS_s *sys, AIPATH_s *path, char *name);
 
 void AIPathNodeBeenMoved(AISYS_s *sys, AIPATH_s *path, AIPATHNODE_s *node);
 
-// FUNCTION: LEGOINDY 0x00468dc0
 i32 Action_MoveNode(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     f32 x = 1000000000.0f;
     f32 y = 1000000000.0f;
@@ -2235,7 +2153,6 @@ nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 
 void NuSpecialSetDrawPos(nuhspecial_s *special, nuvec_s *pos);
 
-// FUNCTION: LEGOINDY 0x0045b070
 i32 Action_SpecialObjSetPos(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     nuvec_s pos;
     pos.x = 1000000000.0f;
@@ -2279,7 +2196,6 @@ AIPATH_s *AISysFindPath(AISYS_s *sys, char *name);
 
 numtx_s *NuSpecialGetMtx(nuhspecial_s *special);
 
-// FUNCTION: LEGOINDY 0x0046a780
 i32 Action_AttachNodeToPlatform(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     char *node_name = 0;
     char *path_name = 0;
@@ -2387,7 +2303,6 @@ struct GoOrigSys_s {
     u8 *creatures; // 0x224
 };
 
-// FUNCTION: LEGOINDY 0x0045ced0
 i32 Action_GoToOriginalPath(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     nuvec_s difference;
     if (packet == NULL || packet->pd0 == NULL || packet->pd0->obj == NULL) {
@@ -2455,7 +2370,6 @@ i32 Action_GoToOriginalPath(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s
 
 void oneAtOnce_SetAttackersPerRow(i32 count);
 
-// FUNCTION: LEGOINDY 0x00467a50
 i32 Action_SetAO_AttackersPerRow(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (flags != 0) {
         if (argc != 0) {
@@ -2472,7 +2386,6 @@ i32 Action_SetAO_AttackersPerRow(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPAC
 
 void oneAtOnce_SetNumAttackers(i32 count);
 
-// FUNCTION: LEGOINDY 0x004679b0
 i32 Action_SetAO_MaxAttackers(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (flags != 0) {
         if (argc != 0) {
@@ -2491,7 +2404,6 @@ numtx_s *NuCameraGetMtx(void);
 
 void SetHeadTarget(GameObject_s *obj, nuvec_s *target, i32 a, f32 b, f32 c, f32 d);
 
-// FUNCTION: LEGOINDY 0x00461ab0
 i32 Action_FaceCamera(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     f32 min_time = 0.0f;
     f32 max_time = 0.0f;
@@ -2535,7 +2447,6 @@ i32 Action_FaceCamera(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pack
 
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, nuvec_s *source);
 
-// FUNCTION: LEGOINDY 0x0045b630
 i32 Action_JudderGameCamera(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     f32 amount = 0.1f;
     i32 axis = 0;
@@ -2572,7 +2483,6 @@ struct Unklb1x0045bd40SplinePos {
 
 void PlayRepeatSfx(char *name, i32 sfx_id, f32 initial_delay, char play_count, f32 repeat_delay, nuvec_s *pos);
 
-// FUNCTION: LEGOINDY 0x0045fbb0
 i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     f32 start_delay = 0.0f;
     f32 repeat_delay = 0.0f;
@@ -2615,7 +2525,6 @@ i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00462130
 i32 Action_SpinOnSpot(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     f32 min_time = 0.0f;
     f32 max_time = 0.0f;
@@ -2718,7 +2627,6 @@ struct Unklb1x0046a3c0Panel {
 
 void AddGameMsgCount(nuvec_s *pos, i32 count, i32 total, u8 red, u8 green, u8 blue, f32 scale);
 
-// FUNCTION: LEGOINDY 0x00465dd0
 i32 Action_AddGameMsgCount(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     i32 count = 0;
     i32 total = 0;
@@ -2759,7 +2667,6 @@ i32 Action_AddGameMsgCount(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s 
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x00456970
 i32 Action_SetControlSystem(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     if (packet == 0 || packet->pd0 == 0 || packet->pd0->obj == 0) {
         return 1;
@@ -2776,7 +2683,6 @@ i32 Action_SetControlSystem(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s
     return 1;
 }
 
-// FUNCTION: LEGOINDY 0x004590f0
 i32 Action_CopyMessage(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     char *from = 0;
     char *to = 0;

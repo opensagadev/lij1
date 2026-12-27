@@ -1,6 +1,5 @@
 // nu2api/nu3d/unk_00673ec0.cpp: ported from lb1 (tools/mapping/port.py).
 #include "lb1/nu2api/numath/nutrig_unk.h"
-// GLOBAL: LEGOINDY 0x0096ef10
 extern f32 PCShaderWaterThetaStep;
 
 struct nushaderobjectbase_s {
@@ -23,7 +22,6 @@ struct Unklb1x0069c990Table {
 };
 
 // from saga nu2api/nu3d/nushaderobjectbase.cpp
-// FUNCTION: LEGOINDY 0x00673ec0
 void NuShaderObjectBaseCreate(NUSHADEROBJECTBASE *shader) {
     shader->field0 = -1;
     shader->field1 = 0;
@@ -32,13 +30,11 @@ void NuShaderObjectBaseCreate(NUSHADEROBJECTBASE *shader) {
 }
 
 // from saga nu2api/nu3d/nushaderobjectbase.cpp
-// FUNCTION: LEGOINDY 0x00673ee0
 void NuShaderObjectBaseDestroy(NUSHADEROBJECTBASE *shader) {
     shader->field1 = 0;
 }
 
 // from saga-pc nu2api/nushaderobjectbase.cpp
-// FUNCTION: LEGOINDY 0x00673ef0
 void NuShaderObjectBaseInit(NUSHADEROBJECTBASE *shader, const u32 *key, i32 index) {
     shader->key = *key;
     shader->field0 = index;
@@ -58,7 +54,6 @@ struct ShaderObjView00673f10 {
     } c;
 };
 
-// FUNCTION: LEGOINDY 0x00673f10
 void NuShaderObjectBaseReset(ShaderObjView00673f10 *s) {
     s->c.d = 0;
     s->c.w.hi = 0;
@@ -68,7 +63,6 @@ void NuShaderObjectBaseReset(ShaderObjView00673f10 *s) {
 }
 
 // from saga-pc nu2api/nushaderobjectbase.cpp
-// FUNCTION: LEGOINDY 0x00673f30
 extern "C" void NuShaderObjectBaseSetWaterSpeed(f32 speed) {
     PCShaderWaterThetaStep = (f32)((f64)speed * (f64)0.1f);
 }

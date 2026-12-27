@@ -8,11 +8,8 @@
 
 #include <stddef.h>
 #include <stdio.h>
-// GLOBAL: LEGOINDY 0x00ad25b0
 extern f32 CreditsAlpha;
-// GLOBAL: LEGOINDY 0x00ad25ac
 extern i32 CreditsFlag;
-// GLOBAL: LEGOINDY 0x00938df4
 static f32 Credits_Duration = 120.0f;
 static i32 CreditsThreeColumns = 1;
 
@@ -26,14 +23,12 @@ struct CreditsType { // size 0x18
     u8 type; // 0x17
 };
 
-// GLOBAL: LEGOINDY 0x00938df8
 static CreditsType CreditsTypes[6] = {
     {"heading", 0.4f, 1.65f, {255, 255, 255, 128}}, {"company", 0.6f, 1.65f, {255, 255, 255, 128}},
     {"title", 0.45f, 0.825f, {255, 255, 255, 128}}, {"name", 0.45f, 0.825f, {255, 255, 255, 128}},
     {"credit", 0.45f, 1.65f, {255, 255, 255, 128}}, {"thanks", 0.3f, 0.5f, {255, 255, 255, 128}},
 };
 
-// FUNCTION: LEGOINDY 0x00624d90
 CreditsType *CreditsFindType(const char *name) {
     for (i32 i = 0; i < 6; i++) {
         if (NuStrICmp(CreditsTypes[i].name, name) == 0) {
@@ -43,13 +38,9 @@ CreditsType *CreditsFindType(const char *name) {
     return NULL;
 }
 
-// GLOBAL: LEGOINDY 0x00ad25a0
 extern f32 CreditsTime;
-// GLOBAL: LEGOINDY 0x00ad25a8
 extern f32 CreditsFinishedTime;
-// GLOBAL: LEGOINDY 0x00acc920
 extern void *LastLData;
-// GLOBAL: LEGOINDY 0x00acc93c
 extern void *STATUS_LDATA;
 
 void BackDrop_ResetColours(void);
@@ -74,7 +65,6 @@ f32 NuFParGetFloat(NUFPAR *parser);
 
 void NuFParDestroy(NUFPAR *parser);
 
-// FUNCTION: LEGOINDY 0x00624de0
 static void FUN_00624de0(NUFPAR *parser, u8 *out, i32 value) {
     if (NuFParGetWord(parser) != 0) {
         f32 scale = NuAToF(parser->word_buf);
@@ -92,7 +82,6 @@ static void FUN_00624de0(NUFPAR *parser, u8 *out, i32 value) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00624e90
 static char *CreditsCopyString(char *text, variptr_u *buf, variptr_u *buf_end) {
     char *copy = NULL;
     i32 length = NuStrLen(text);
@@ -110,7 +99,6 @@ void Unk_InlineUser_00624e90(char **text, variptr_u *buf, variptr_u *buf_end) {
     text[1] = CreditsCopyString(text[1], buf, buf_end);
 }
 
-// FUNCTION: LEGOINDY 0x00624ed0
 static void FUN_00624ed0(CreditsEntry *e, const char *name, f32 x, f32 y, f32 z, u8 b0, u8 b1, u8 b2, u8 b3, u8 b4, variptr_u *buf,
                          variptr_u *buf_end) {
     char *s = NULL;
@@ -135,14 +123,11 @@ struct WORLDINFO_s;
 char *Text_GetLanguagePath(i32 language);
 
 void Unk_lb1x006511f0(char *line);
-extern i32 g_unk00932cac; // language
-// GLOBAL: LEGOINDY 0x00ad2598
+extern i32 g_unk00932cac;           // language
 extern CreditsEntry *g_unk00ad2598; // CreditList
 extern i32 g_unklb1x00ad1a5c;       // CreditCount
-// GLOBAL: LEGOINDY 0x00ad25a4
 extern f32 CreditsSize;
 
-// FUNCTION: LEGOINDY 0x00624cb0
 static f32 CreditsFabs(f32 f) {
     f32 rv;
     *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
@@ -332,7 +317,6 @@ void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
     NuFParDestroy(parser);
 }
 
-// FUNCTION: LEGOINDY 0x00625710
 void Credits_Init(void) {
     CreditsAlpha = 1.0f;
     CreditsTime = 0.0f;
@@ -351,14 +335,10 @@ void TextResetState_00594b60(TextResetView *view);
 
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                             u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
-// GLOBAL: LEGOINDY 0x00933e94
 extern WORLDINFO_s *WORLD;
-// GLOBAL: LEGOINDY 0x00aab280
 extern void *Game_CompletionSave;
-// GLOBAL: LEGOINDY 0x00aab2d8
 extern i32 COMPLETIONPOINTS;
 
-// FUNCTION: LEGOINDY 0x00625750
 static void FUN_00625750(CreditsEntry *credit, f32 time) {
     char percentage[32];
     f32 x;
@@ -419,13 +399,11 @@ extern f32 FRAMETIME;
 extern LEVELDATA_s *g_unk00acc924; // NewLData
 extern LEVELDATA_s *g_unk00acc938;
 
-// FUNCTION: LEGOINDY 0x006259b0
 void Credits_DrawPanel(void) {
     FUN_00625750(g_unk00ad2598, CreditsTime);
 }
 
 // from saga-pc legoapi/credits.cpp
-// FUNCTION: LEGOINDY 0x00625c60
 void Credits_GetInfo(f32 *duration, i32 *flag, f32 *alpha) {
     if (duration != NULL) {
         *duration = Credits_Duration;

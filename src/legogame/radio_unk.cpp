@@ -6,7 +6,6 @@
 #include <stddef.h>
 #include <string.h>
 
-// FUNCTION: LEGOINDY 0x004e6410
 static f32 NuSinApprox(i32 angle);
 
 #include "lb1/nu2api/nu3d/nuhspecial.h"
@@ -36,9 +35,7 @@ typedef struct RADIOWORLD_s {
     GIZMOSYS *gizmo_sys; // 0x2b0c
 } RADIOWORLD;
 
-// GLOBAL: LEGOINDY 0x009c4778
 extern RADIO radios[8];
-// GLOBAL: LEGOINDY 0x009c4770
 extern i32 radios_playing;
 
 numtx_s *NuSpecialGetMtx(NUHSPECIAL *sp);
@@ -47,11 +44,8 @@ void NuSpecialUpdate(NUHSPECIAL *sp);
 struct GIZMOBLOWUP_s;
 
 void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
-// GLOBAL: LEGOINDY 0x00a90c28
 extern f32 FRAMETIME;
-// GLOBAL: LEGOINDY 0x00918ea8
 extern f32 g_unk00918ea8; // radio pulse period
-// GLOBAL: LEGOINDY 0x00918eac
 extern f32 g_unk00918eac; // radio pulse scale
 
 numtx_s *NuSpecialGetDrawMtx(NUHSPECIAL *sp);
@@ -65,17 +59,14 @@ typedef struct RADIO_ENTRY {    // size 0x14
     f32 time;                   // 0x10
 } RADIO_ENTRY;
 
-// GLOBAL: LEGOINDY 0x009c4778
 extern RADIO_ENTRY RadioEntries[8];
 
 // from saga-pc legogame/radio.cpp
-// FUNCTION: LEGOINDY 0x004e6500
 void ResetRadios(void) {
     memset(RadioEntries, 0, sizeof(RadioEntries));
     radios_playing = 0;
 }
 
-// FUNCTION: LEGOINDY 0x004e6530
 void UpdateRadios() {
     if (radios_playing == 0) {
         return;
@@ -127,6 +118,5 @@ struct Unk004e6920 {
     Unk004e6920();
 };
 
-// FUNCTION: LEGOINDY 0x004e6920
 Unk004e6920::Unk004e6920() {
 }

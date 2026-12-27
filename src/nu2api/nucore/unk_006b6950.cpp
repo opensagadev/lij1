@@ -66,7 +66,6 @@ struct NuPadCurvePoint {
 
 extern int g_nuPadUnk9707bc;
 extern int g_nuPadUnk9707e8;
-// GLOBAL: LEGOINDY 0x00ae0598
 extern NUAPI nuapi;
 extern short g_nuPadUnkb0386c; // CurrentStringBank
 
@@ -362,7 +361,6 @@ static NUFILEDEVICE *NuFileGetDeviceFromPath(char *path) {
 }
 
 extern NUFILEDEVICE enum_devices[];
-// GLOBAL: LEGOINDY 0x00b037ec
 extern int nufile_lasterror;
 
 __int64 NuFilePos(int file);
@@ -775,7 +773,6 @@ static int NuFParGetWordW(NUFPAR *parser) {
 #define CLAMP_LINE(pos) pos &(parser->line_buf_size - 1)
 #define CLAMP_WORD(pos) pos &(parser->word_buf_size - 1)
 struct NUDATHDR;
-// GLOBAL: LEGOINDY 0x00b037d0
 static NUDATHDR *curr_dat;
 
 int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
@@ -1042,22 +1039,14 @@ class NuRndrFrameLightsUnk {
     void ResetUnk006e1e70();
 };
 
-// GLOBAL: LEGOINDY 0x029e72a0
 extern NuRndrFrameLightsUnk nuspecial_shadow_manager;
-// GLOBAL: LEGOINDY 0x00970788
 static f32 g_configMsgTime = 6.0f;
-// GLOBAL: LEGOINDY 0x00afb184
 extern int g_nuStartupStringY;
-// GLOBAL: LEGOINDY 0x00921b00
 extern i32 g_unk00921b00; // app active
-// GLOBAL: LEGOINDY 0x009cc724
 extern i32 g_unk009cc724;
 extern void (*nuapi_endframe_callbackfn)(void);
-// GLOBAL: LEGOINDY 0x00970778
 extern int nuapi_min_delay;
-// GLOBAL: LEGOINDY 0x00af744c
 extern f32 elapsedShaderTimeAPI;
-// GLOBAL: LEGOINDY 0x029f3b40
 extern f32 g_unk029f3b40;
 
 extern void NuTimeGetTicksPS(u32 *low, u32 *high);
@@ -1081,7 +1070,6 @@ static inline void NuTimeSubInl(NUTIME *t, NUTIME *a, NUTIME *b) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b6dd0
 f32 NuFrameEnd(void) {
     int grab = 1;
     NUTIME now;
@@ -1165,7 +1153,6 @@ f32 NuFrameEnd(void) {
     return nuapi.frametime;
 }
 
-// FUNCTION: LEGOINDY 0x006b70c0
 void NuPadRecordLoad(char *filepath, VARIPTR *buffer, VARIPTR end) {
     nuapi.pad_record.mode = 0;
     if (filepath != 0) {
@@ -1187,7 +1174,6 @@ void NuPadRecordLoad(char *filepath, VARIPTR *buffer, VARIPTR end) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x006b7160
 void NuPadRecordInit(int mode, char *filepath, VARIPTR *buffer, VARIPTR end, int size) {
     switch (mode) {
         default:
@@ -1216,7 +1202,6 @@ inline u16 NuFileReadWChar(int file) {
 }
 
 // from saga-pc nu2api/nucore_includes.c
-// FUNCTION: LEGOINDY 0x006b71e0
 int GetLineW(u16 *line, int file) {
     int length = 0;
     int end_of_line;
@@ -2373,7 +2358,6 @@ typedef struct nufilepakitem_s {
     void *post_move_fn;
 } NUFILEPAKITEM;
 
-// GLOBAL: LEGOINDY 0x00b037fc
 static i32 fpk_err;
 
 extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
@@ -2447,7 +2431,6 @@ static i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32
     return 0;
 }
 
-// FUNCTION: LEGOINDY 0x006b76f0
 void *NuFilePakLoadKeyPrePad(char *filepath, VARIPTR *buf, VARIPTR buf_end, i32 alignment, unsigned char *key, u32 key_len, i32 pre_pad) {
     NUFILEPAKHDR *hdr;
     i32 len;
@@ -2599,9 +2582,7 @@ int NuFileSmallFileOpen(char *path) {
     return 0;
 }
 
-// GLOBAL: LEGOINDY 0x00b037ec
 int nufile_lasterror;
-// GLOBAL: LEGOINDY 0x00b037dc
 extern int nufile_try_packed;
 
 int NuDatFileLoadBuffer(NUDATHDR *dat, char *name, void *dest, int buf_size);
@@ -2614,7 +2595,6 @@ struct NUPPHEADER {
 
 #define NUPP_SWAP32(value) (((value) >> 24) | (((value) & 0x00ff0000) >> 8) | (((value) & 0x0000ff00) << 8) | ((value) << 24))
 
-// FUNCTION: LEGOINDY 0x006b6950
 extern "C" int NuPPGetSize(int file) {
     int size;
     int original_position;
@@ -2738,7 +2718,6 @@ inline int NuPPLoadBuffer(int file, void *buf, int buf_size) {
     return size;
 }
 
-// FUNCTION: LEGOINDY 0x006b7440
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size) {
     int file;
     int loaded;
@@ -2782,7 +2761,6 @@ extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size) {
     return loaded;
 }
 
-// FUNCTION: LEGOINDY 0x006b75a0
 int NuFileLoadBufferVP(char *filepath, VARIPTR *buf, VARIPTR *buf_end) {
     int len;
 
@@ -2791,7 +2769,6 @@ int NuFileLoadBufferVP(char *filepath, VARIPTR *buf, VARIPTR *buf_end) {
     return len;
 }
 
-// FUNCTION: LEGOINDY 0x006b75d0
 int NuFileCopyEx(char *dst, char *src, void *buf, int buf_size) {
     int in;
     int out;
@@ -2822,7 +2799,6 @@ int NuFileCopyEx(char *dst, char *src, void *buf, int buf_size) {
     return total;
 }
 
-// FUNCTION: LEGOINDY 0x006b76a0
 int NuFileCopy(char *dst, char *src) {
     char buf[0x400];
 

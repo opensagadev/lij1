@@ -12,160 +12,86 @@
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\gameapi\\gui\\gamemenu\\apisave.c"
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-// GLOBAL: LEGOINDY 0x009704b0
 extern i32 SAVESLOTS;
 
 typedef void (*SAVE_VOID_FN)(void);
-// GLOBAL: LEGOINDY 0x009704b4
 extern f32 memcard_autosavecanceldelay;
-// GLOBAL: LEGOINDY 0x00ad8324
 extern f32 memcard_loadmessage_delay;
-// GLOBAL: LEGOINDY 0x00ad8338
 extern f32 memcard_loadresult_delay;
-// GLOBAL: LEGOINDY 0x00ad8328
 extern f32 memcard_savemessage_delay;
-// GLOBAL: LEGOINDY 0x00ad833c
 extern f32 memcard_saveresult_delay;
-// GLOBAL: LEGOINDY 0x00ad82ec
 extern f32 memcard_autosavepredelay;
-// GLOBAL: LEGOINDY 0x00ad82f0
 extern f32 memcard_autosavepostdelay;
-// GLOBAL: LEGOINDY 0x00ad82f4
 extern i32 memcard_autosaveinprogress;
-// GLOBAL: LEGOINDY 0x00ad832c
 extern f32 memcard_formatmessage_delay;
-// GLOBAL: LEGOINDY 0x00ad8340
 extern f32 memcard_formatresult_delay;
-// GLOBAL: LEGOINDY 0x00ad8330
 extern f32 memcard_createmessage_delay;
-// GLOBAL: LEGOINDY 0x00ad8344
 extern f32 memcard_createresult_delay;
-// GLOBAL: LEGOINDY 0x00ad8334
 extern f32 memcard_deletemessage_delay;
-// GLOBAL: LEGOINDY 0x00ad8348
 extern f32 memcard_deleteresult_delay;
-// GLOBAL: LEGOINDY 0x00ad834c
 extern f32 memcard_message_delay;
-// GLOBAL: LEGOINDY 0x00ad8350
 extern f32 memcard_result_delay;
-// GLOBAL: LEGOINDY 0x0093b1b0
 extern i32 saveload_cardtype;
-// GLOBAL: LEGOINDY 0x00ad8314
 extern i32 memcard_justformatted;
-// GLOBAL: LEGOINDY 0x00ad5114
 extern i32 saveload_autosavedisabled;
-// GLOBAL: LEGOINDY 0x00ad82e8
 extern i32 memcard_autosavestarted;
-// GLOBAL: LEGOINDY 0x00ad82e0
 extern i32 memcard_savefailed;
-// GLOBAL: LEGOINDY 0x00ad82e4
 extern i32 memcard_autosaveneeded;
-// GLOBAL: LEGOINDY 0x00ad82f8
 extern i32 memcard_autosavedisabled;
-// GLOBAL: LEGOINDY 0x00ad82c8
 extern i32 memcard_loadneeded;
-// GLOBAL: LEGOINDY 0x00ad50fc
 extern i32 saveload_status;
-// GLOBAL: LEGOINDY 0x0093b1b8
 extern i32 saveload_cardformatted;
-// GLOBAL: LEGOINDY 0x00ad82bc
 extern i32 memcard_slot;
-// GLOBAL: LEGOINDY 0x00ad82d4
 extern i32 memcard_loadcorrupt;
-// GLOBAL: LEGOINDY 0x00ad82cc
 extern i32 memcard_loadstarted;
-// GLOBAL: LEGOINDY 0x00ad82d0
 extern i32 memcard_loadfailed;
-// GLOBAL: LEGOINDY 0x00ad5100
 extern i32 saveload_error;
-// GLOBAL: LEGOINDY 0x0093b1bc
 extern i32 saveload_autosave;
-// GLOBAL: LEGOINDY 0x00ad8220
 extern i32 MenuLoadOccurred;
-// GLOBAL: LEGOINDY 0x00ad82d8
 extern i32 memcard_saveneeded;
-// GLOBAL: LEGOINDY 0x00ad82dc
 extern i32 memcard_savestarted;
-// GLOBAL: LEGOINDY 0x00ad82fc
 extern i32 memcard_deleteneeded;
-// GLOBAL: LEGOINDY 0x00ad8300
 extern i32 memcard_deletestarted;
-// GLOBAL: LEGOINDY 0x00ad8304
 extern i32 memcard_deletefailed;
-// GLOBAL: LEGOINDY 0x00ad8308
 extern i32 memcard_formatme;
-// GLOBAL: LEGOINDY 0x00ad830c
 extern i32 memcard_formatting;
-// GLOBAL: LEGOINDY 0x00ad8310
 extern i32 memcard_formatfailed;
-// GLOBAL: LEGOINDY 0x00ad8228
 extern i32 MenuSaveOccurred;
 extern SAVE_VOID_FN savesuccessfn;
-// GLOBAL: LEGOINDY 0x00ad78cc
 extern i32 menu_flash;
-// GLOBAL: LEGOINDY 0x00ad82a9
 extern u8 MENUFLASH0R;
-// GLOBAL: LEGOINDY 0x0096f8b7
 extern u8 MENUFLASH0G;
-// GLOBAL: LEGOINDY 0x0096f8b8
 extern u8 MENUFLASH0B;
-// GLOBAL: LEGOINDY 0x0096f8b9
 extern u8 MENUFLASH1R;
-// GLOBAL: LEGOINDY 0x00ad82aa
 extern u8 MENUFLASH1G;
-// GLOBAL: LEGOINDY 0x0096f8ba
 extern u8 MENUFLASH1B;
-// GLOBAL: LEGOINDY 0x00ad8268
 extern f32 menu_pulsate;
-// GLOBAL: LEGOINDY 0x00ad82a5
 extern u8 MENUENTRYR;
-// GLOBAL: LEGOINDY 0x0096f8b2
 extern u8 MENUENTRYG;
-// GLOBAL: LEGOINDY 0x0096f8b3
 extern u8 MENUENTRYB;
-// GLOBAL: LEGOINDY 0x00ad8258
 extern i32 MenuA;
-// GLOBAL: LEGOINDY 0x0096f8a4
 extern f32 MenuTextScale;
-// GLOBAL: LEGOINDY 0x00ad82a4
 extern u8 MENUNORMALB;
-// GLOBAL: LEGOINDY 0x0096f8b0
 extern u8 MENUNORMALR;
-// GLOBAL: LEGOINDY 0x0096f8b1
 extern u8 MENUNORMALG;
-// GLOBAL: LEGOINDY 0x0096f8f8
 extern char *apitxt_SLOT;
-// GLOBAL: LEGOINDY 0x0096f8fc
 extern char *apitxt_PRESENT;
-// GLOBAL: LEGOINDY 0x0093b1b4
 extern i32 saveload_freespace;
-// GLOBAL: LEGOINDY 0x009704bc
 extern i32 SAVESIZE_ADDITIONAL;
-// GLOBAL: LEGOINDY 0x0096f900
 extern char *apitxt_EMPTY;
-// GLOBAL: LEGOINDY 0x0096f904
 extern char *apitxt_NOSPACE;
-// GLOBAL: LEGOINDY 0x00ad82a8
 extern u8 MENUWARNB;
-// GLOBAL: LEGOINDY 0x00ad82a7
 extern u8 MENUWARNG;
-// GLOBAL: LEGOINDY 0x0096f8b6
 extern u8 MENUWARNR;
 
 typedef i32 (*SAVE_HASH_FN)(void);
 extern SAVE_HASH_FN memcard_hashfn;
-// GLOBAL: LEGOINDY 0x00ad835c
 extern void *memcard_savedata;
-// GLOBAL: LEGOINDY 0x00ad8364
 extern i32 memcard_savedatasize;
-// GLOBAL: LEGOINDY 0x00ad8360
 extern void *memcard_savedatabuffer;
-// GLOBAL: LEGOINDY 0x00ad8368
 extern i32 memcard_autosave;
-// GLOBAL: LEGOINDY 0x00ad8370
 extern i32 g_saveUnk00ad8370;
 
-// FUNCTION: LEGOINDY 0x006988d0
 extern "C" void SaveSystemInitialiseEx(i32 slots, SAVE_HASH_FN make_save_hash, void *save, i32 save_size, i32 arg5, i32 arg6) {
     SAVESLOTS = slots;
     if (slots >= 6) {
@@ -179,14 +105,10 @@ extern "C" void SaveSystemInitialiseEx(i32 slots, SAVE_HASH_FN make_save_hash, v
     g_saveUnk00ad8370 = arg6;
 }
 
-// GLOBAL: LEGOINDY 0x00ad8374
 extern void *memcard_headerdata;
-// GLOBAL: LEGOINDY 0x00ad837c
 extern i32 memcard_headerdatasize;
-// GLOBAL: LEGOINDY 0x00ad8378
 extern void *memcard_headerdatabuffer;
 
-// FUNCTION: LEGOINDY 0x00698930
 extern "C" void SaveSystemInitialiseExHeader(i32 slots, SAVE_HASH_FN make_save_hash, void *save, i32 save_size, void *header,
                                              i32 header_size, i32 autosave, i32 draw_save_icon) {
     memcard_hashfn = make_save_hash;
@@ -205,7 +127,6 @@ extern "C" void SaveSystemInitialiseExHeader(i32 slots, SAVE_HASH_FN make_save_h
     }
 }
 
-// FUNCTION: LEGOINDY 0x006989e0
 void FUN_006989e0(SAVE_VOID_FN fn) {
     savesuccessfn = fn;
 }
@@ -214,7 +135,6 @@ void Text3DExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f3
                    u8 alpha, i32 limit, u8 a14);
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x006989f0
 i32 ChecksumSaveData(void *buffer, i32 size) {
     u32 sum;
     i32 i;
@@ -227,19 +147,13 @@ i32 ChecksumSaveData(void *buffer, i32 size) {
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 typedef struct vufnt_s VUFNT;
-// GLOBAL: LEGOINDY 0x00ad8394
 extern struct vufnt_s *QFont3D;
-// GLOBAL: LEGOINDY 0x00ad8390
 extern struct vufnt_s *QFont2DZ;
 
 void NuQFntDestroy(VUFNT *);
-// GLOBAL: LEGOINDY 0x00ad838c
 extern struct vufnt_s *QFont2DLower;
-// GLOBAL: LEGOINDY 0x00ad8368
 i32 memcard_autosave = 0;
-// GLOBAL: LEGOINDY 0x00ad8354
 i32 memcard_autosaveenabled = 0;
-// GLOBAL: LEGOINDY 0x00ad5124
 extern i32 memcard_autosave_blocked;
 
 f32 NuTimeGetFrameTime(void);
@@ -253,7 +167,6 @@ void SaveGame_SetSlotName(i32 slot);
 void Unk_00652ca0(void);
 
 // from saga gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00698a20
 void UpdateSaveSlots(void) {
     const f32 elapsed = NuTimeGetFrameTime();
     if (memcard_autosavecanceldelay > 0.0f) {
@@ -445,7 +358,6 @@ void UpdateSaveSlots(void) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00699080
 i32 TriggerAutoSave(void) {
     if (memcard_autosave_blocked == 0 && memcard_autosave != 0 && memcard_autosaveenabled != 0 && saveload_autosave != -1) {
         memcard_autosaveneeded = 1;
@@ -460,7 +372,6 @@ extern void (*buttonmapfn)(char *, char *);
 int PcInput_GetCtrlStringPlayer();
 
 extern "C" i32 PcInput_GetCtrlInputString(int pad, int ctrl, char *out);
-// GLOBAL: LEGOINDY 0x00ad83c0
 extern i32 g_unklb1x00ad746c;
 
 typedef struct vufnt_s VUFNT;
@@ -469,12 +380,10 @@ u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
 unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
 
-// FUNCTION: LEGOINDY 0x006990c0
 i32 Unk_006990c0(void) {
     return saveload_status;
 }
 
-// FUNCTION: LEGOINDY 0x006990d0
 void Text3DStringEncodeEx(unsigned char *source, u16 *destination, void *font) {
     u16 *dst2 = destination;
     u16 character;
@@ -506,12 +415,9 @@ void Text3DStringEncodeEx(unsigned char *source, u16 *destination, void *font) {
     *destination = 0;
 }
 
-// GLOBAL: LEGOINDY 0x00ad839c
 extern VUFNT *SmartTextFont;
-// GLOBAL: LEGOINDY 0x00ad8388
 extern void *g_unk00ad8388;
 
-// FUNCTION: LEGOINDY 0x00699190
 void Text3DStringEncode(char *source, u16 *destination) {
     void *font = SmartTextFont;
     if (font == 0) {
@@ -520,7 +426,6 @@ void Text3DStringEncode(char *source, u16 *destination) {
     Text3DStringEncodeEx((u8 *)source, destination, font);
 }
 
-// FUNCTION: LEGOINDY 0x006991c0
 void TextRegisterButtonMapFn(i32 v) {
     if (v) {
         g_unklb1x00ad746c = v;
@@ -528,7 +433,6 @@ void TextRegisterButtonMapFn(i32 v) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// GLOBAL: LEGOINDY 0x00970540
 extern "C" const char *TextInputAxisGlyphs[4] = {
     "\xd4\xbc",
     "\xd4\xba",
@@ -536,12 +440,10 @@ extern "C" const char *TextInputAxisGlyphs[4] = {
     "\xd4\xbb",
 };
 
-// GLOBAL: LEGOINDY 0x00970510
 extern "C" const char *TextInputButtonGlyphs[12] = {
     "\xd4\xb1", "\xd4\xb2", "\xd4\xb3", "\xd4\xb4", "\xd4\xb5", "\xd4\xb6", "\xd4\xbd", "\xd4\xbe", "", "", "\xd4\xb8", "\xd4\xb7",
 };
 
-// FUNCTION: LEGOINDY 0x006991d0
 void TextInputGlyphName(i32 code, char *destination) {
     if ((u32)code <= 11U) {
         NuStrCpy(destination, (char *)TextInputButtonGlyphs[code]);
@@ -552,7 +454,6 @@ void TextInputGlyphName(i32 code, char *destination) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x00699220
 void TextDecodeCodeword(char *source, char *destination) {
     i32 button;
     i32 device;
@@ -616,17 +517,11 @@ void TextDecodeCodeword(char *source, char *destination) {
     PcInput_GetCtrlInputString(device, button, destination);
 }
 
-// GLOBAL: LEGOINDY 0x00ad839c
 extern VUFNT *SmartTextFont;
-// GLOBAL: LEGOINDY 0x00ad8388
 extern void *g_unk00ad8388;
-// GLOBAL: LEGOINDY 0x00ad83a0
 extern void *g_unk00ad83a0;
-// GLOBAL: LEGOINDY 0x0097050c
 extern f32 g_unk0097050c;
-// GLOBAL: LEGOINDY 0x009704d0
 extern f32 g_unk009704d0;
-// GLOBAL: LEGOINDY 0x009704cc
 extern f32 g_unk009704cc;
 
 struct Fnt006996b0 {
@@ -649,7 +544,6 @@ void Text3DStringEncodeEx(void *text, u16 *dst, void *font);
 f32 NuQFntPrintLenW(void *font, u16 *text);
 
 // from saga gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x00699490
 void TextDecode(char *text, u8 *destination) {
     u8 *source = (u8 *)text;
     i32 input = 0;
@@ -707,7 +601,6 @@ void TextDecode(char *text, u8 *destination) {
     destination[output] = 0;
 }
 
-// FUNCTION: LEGOINDY 0x006996b0
 f32 FUN_006996b0(void *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, u32 colour, i32 flag) {
     void *base = SmartTextFont ? SmartTextFont : g_unk00ad8388;
     void *font;
@@ -731,11 +624,8 @@ f32 FUN_006996b0(void *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, u32 colour, i3
     return width;
 }
 
-// GLOBAL: LEGOINDY 0x00ad839c
 extern VUFNT *SmartTextFont;
-// GLOBAL: LEGOINDY 0x00ad839c
 extern VUFNT *SmartTextFont;
-// GLOBAL: LEGOINDY 0x00ad83bc
 extern i32 TextPrintMode;
 
 void NuQFntPushPrintMode(u32 mode);
@@ -753,7 +643,6 @@ void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 align
     Text3DExLimit(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha, -1, 0);
 }
 
-// FUNCTION: LEGOINDY 0x0069a260
 void Text3DEx2(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha) {
     if (QFont2DLower != NULL) {
         VUFNT *saved_font = SmartTextFont;
@@ -779,9 +668,7 @@ struct MSGMTL_s {
 numtl_s *NuMtlCreate(i32 count);
 
 void NuMtlUpdate(struct numtl_s *mtl);
-// GLOBAL: LEGOINDY 0x00ad78d8
 extern MSGMTL_s *MessageMtl;
-// GLOBAL: LEGOINDY 0x00ad83c4
 extern i32 MessageMtlInit;
 
 i32 NuLanguageGet(void);
@@ -790,7 +677,6 @@ i32 NuLanguageGet(void);
 i32 NuStrLen(const char *text);
 
 // from saga gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069a2e0
 i32 FindNextBreak(u8 *text, i32 index) {
     i32 japanese = 0;
     i32 ascii_start;
@@ -839,7 +725,6 @@ i32 FindNextBreak(u8 *text, i32 index) {
 }
 
 // from saga gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069a470
 i32 FindNearestBreak(u8 *text, i32 index) {
     i32 japanese = 0;
     i32 ascii_start;
@@ -936,7 +821,6 @@ i32 FindNearestBreak(u8 *text, i32 index) {
     return index;
 }
 
-// FUNCTION: LEGOINDY 0x0069a730
 void MessageBoxInitMtl(void) {
     MessageMtl = (MSGMTL_s *)NuMtlCreate(1);
     MessageMtl->b14 = 3;
@@ -950,7 +834,6 @@ void MessageBoxInitMtl(void) {
     MessageMtlInit = 1;
 }
 
-// GLOBAL: LEGOINDY 0x0081e050
 extern const f64 g_unk0081e050;
 
 i32 NuRndrBeginScene(i32 flags);
@@ -971,7 +854,6 @@ void NuRndrGradRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32
         NuRndrGradRectUV2di(x, y, w, h, u0, v0, u1, v1, colours, MessageMtl);                                                              \
     } while (0)
 
-// FUNCTION: LEGOINDY 0x0069a7d0
 void DrawMessageBox(i32 unused, f32 x, f32 y, f32 width, f32 height) {
     i32 box_width;
     i32 box_height;
@@ -1003,7 +885,6 @@ void SmartTextEx2(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 a
                   i32 max_lines, void *box, i32 suppress, u32 alpha);
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069b510
 extern "C" void SmartTextExDrop(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                                 u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, u32 alpha) {
     SmartTextEx2(text, x - x_scale * 0.007f, y - y_scale * 0.01f, z, x_scale, y_scale, z_scale, alignment, 0, 0, 0, max_width, max_lines,
@@ -1012,44 +893,34 @@ extern "C" void SmartTextExDrop(char *text, f32 x, f32 y, f32 z, f32 x_scale, f3
                 alpha);
 }
 
-// FUNCTION: LEGOINDY 0x0069b610
 void Unk_0069b610(i32 value) {
     TextPrintMode = value;
 }
 
-// FUNCTION: LEGOINDY 0x0069b620
 void SetUnk00ad839c(i32 v) {
     SmartTextFont = (VUFNT *)v;
 }
 
-// FUNCTION: LEGOINDY 0x0069b630
 void FUN_0069b630(void *font) {
     g_unk00ad8388 = font;
 }
 
-// GLOBAL: LEGOINDY 0x00ad8398
 extern void *g_unk00ad8398;
 
-// FUNCTION: LEGOINDY 0x0069b640
 void FUN_0069b640(void *font) {
     g_unk00ad8398 = font;
 }
 
 VUFNT *NuQFntLoadPtr(char *, char *, i32, i32, VARIPTR *, VARIPTR *);
-// GLOBAL: LEGOINDY 0x00ad83a4
 i32 create_qfont2dlower = 0;
 
 VUFNT *NuQFntDuplicate(VUFNT *, i32, i32, VARIPTR *, VARIPTR *);
-// GLOBAL: LEGOINDY 0x00ad83a8
 i32 create_qfont2dz = 0;
-// GLOBAL: LEGOINDY 0x00ad83ac
 i32 create_qfont3d = 0;
-// GLOBAL: LEGOINDY 0x00ad83b0
 i32 create_qfont3dz = 0;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069b650
 VUFNT *LoadGameFont(char *path, char *texture_path, VARIPTR *buffer, VARIPTR *end, i32 plane) {
     QFont2D = NuQFntLoadPtr(path, texture_path, 4, plane, buffer, end);
     if (QFont2D != NULL) {
@@ -1071,7 +942,6 @@ VUFNT *LoadGameFont(char *path, char *texture_path, VARIPTR *buffer, VARIPTR *en
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069b720
 void UnloadGameFont(i32 unused) {
     if (QFont2DLower != NULL) {
         NuQFntDestroy(QFont2DLower);
@@ -1098,25 +968,20 @@ void NuQFntSet(VUFNT *font);
 
 void NuQFntSetSpaceWidth(VUFNT *font, f32 width);
 
-// FUNCTION: LEGOINDY 0x0069b7a0
 void SetQFont2D() {
     NuQFntSetCoordinateSystem(3);
     NuQFntSet(QFont2D);
     NuQFntSetSpaceWidth(QFont2D, 12.0f);
 }
 
-// GLOBAL: LEGOINDY 0x009704cc
 extern f32 g_unk009704cc;
-// GLOBAL: LEGOINDY 0x00970508
 extern f32 g_unk00970508;
 
-// FUNCTION: LEGOINDY 0x0069b7d0
 void SetUnk009704cc(f32 a, f32 b) {
     g_unk009704cc = a;
     g_unk00970508 = b;
 }
 
-// FUNCTION: LEGOINDY 0x0069b7f0
 void FUN_0069b7f0(f32 *x, f32 *y) {
     if (x != 0) {
         *x = g_unk009704cc;
@@ -1126,12 +991,10 @@ void FUN_0069b7f0(f32 *x, f32 *y) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0069b820
 void Unk_0069b820(void) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069b830
 i32 SplitTextFindNextWS(u8 *text, i32 position) {
     u8 character = text[position];
 check_character:
@@ -1174,7 +1037,6 @@ void Text3DStringEncodeFont(u8 *source, u16 *destination, VUFNT *font);
 f32 NuQFntPrintLenW(VUFNT *font, u16 *text);
 
 // from saga gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069b8a0
 extern "C" i32 PcControlWrapText(char *string, f32 max_width) {
     u8 *text = (u8 *)string;
     i32 line_start = 0;
@@ -1237,7 +1099,6 @@ extern "C" i32 PcControlWrapText(char *string, f32 max_width) {
 // write it here
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069ba80
 extern "C" void MatrixTextStringEncode(void *font, unsigned char *source, u16 *destination) {
     u16 character;
     while (*source != '\0') {
@@ -1283,9 +1144,7 @@ struct Fnt0069bd40 {
     FntEnt0069bd40 *list38;
 };
 
-// GLOBAL: LEGOINDY 0x00ad83a0
 extern void *g_unk00ad83a0;
-// GLOBAL: LEGOINDY 0x0097050c
 extern f32 g_unk0097050c;
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/gameapi/menu_unk.h"
@@ -1317,12 +1176,9 @@ void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 void NuQFntPrintW(VUFNT *font, u16 *text);
 
 numtx_s *NuCameraGetAxes2(void);
-// GLOBAL: LEGOINDY 0x00ad8398
 extern void *g_unk00ad8398;
-// GLOBAL: LEGOINDY 0x009704d8
 extern f32 g_unk009704d8;
 
-// FUNCTION: LEGOINDY 0x0069bb30
 extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, u32 alignment, u32 colour,
                            numtx_s *matrix, i32 camera_relative) {
     u16 encoded[512];
@@ -1372,7 +1228,6 @@ extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z,
     NuQFntPopPrintMode();
 }
 
-// FUNCTION: LEGOINDY 0x0069bd40
 void FUN_0069bd40(Fnt0069bd40 *dst, Fnt0069bd40 *src) {
     Fnt0069bd40 *game = dst;
     Fnt0069bd40 *btn = src;
@@ -1400,11 +1255,8 @@ void FUN_0069bd40(Fnt0069bd40 *dst, Fnt0069bd40 *src) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ad8270
 extern i32 MenuDrawDropShadows;
-// GLOBAL: LEGOINDY 0x0096f860
 extern i32 MenuSFX;
-// GLOBAL: LEGOINDY 0x0096f878
 extern i32 MENUSFX_MENUBACK;
 
 void BackupMenu(void);
@@ -1412,13 +1264,9 @@ void BackupMenu(void);
 extern "C" void PcQuitToWindows(void);
 
 MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
-// GLOBAL: LEGOINDY 0x00ad8214
 extern i32 MenuVideoConfirmWait;
-// GLOBAL: LEGOINDY 0x00ad8210
 extern f32 MenuVideoConfirmDuration;
-// GLOBAL: LEGOINDY 0x00920825
 extern u8 g_unk00920825;
-// GLOBAL: LEGOINDY 0x00920826
 extern u8 g_unk00920826;
 
 struct CD3DCore {
@@ -1440,7 +1288,6 @@ struct PC_DEVICE_BACKEND : CD3DCoreRes {
     bool SupportsMultisample(i32 type);
 };
 
-// GLOBAL: LEGOINDY 0x009cbcd0
 extern PC_DEVICE_BACKEND g_unk009cbcd0;
 
 // The video options being edited by the menu.
@@ -1451,41 +1298,26 @@ struct Unk696310 {
     void Apply();
 };
 
-// GLOBAL: LEGOINDY 0x00ad81ec
 extern Unk696310 g_unk00ad81ec;
-// GLOBAL: LEGOINDY 0x0096f870
 extern i32 MENUSFX_MENUMOVE;
-// GLOBAL: LEGOINDY 0x0096f87c
 extern i32 MENUSFX_MENUNOENTRY;
-// GLOBAL: LEGOINDY 0x009cc33c
 extern u8 g_unk009cc33c;
-// GLOBAL: LEGOINDY 0x009cc340
 extern i32 g_unk009cc340;
-// GLOBAL: LEGOINDY 0x00920827
 extern u8 g_unk00920827;
 
 struct PcCfgDefaultsView {
     void FUN_0051c830();
 };
 
-// GLOBAL: LEGOINDY 0x009203b0
 extern PcCfgDefaultsView g_unk009203b0;
-// GLOBAL: LEGOINDY 0x0092082c
 extern i32 g_unk0092082c;
-// GLOBAL: LEGOINDY 0x009207bc
 extern i32 g_unk009207bc;
-// GLOBAL: LEGOINDY 0x009207c0
 extern i32 g_unk009207c0;
-// GLOBAL: LEGOINDY 0x009207d4
 extern u32 g_unk009207d4;
-// GLOBAL: LEGOINDY 0x009207d8
 extern u8 g_unk009207d8;
-// GLOBAL: LEGOINDY 0x009207dc
 extern i32 g_unk009207dc;
-// GLOBAL: LEGOINDY 0x0096f874
 extern i32 g_unk0096f874;
 
-// GLOBAL: LEGOINDY 0x00970600
 extern "C" char HubButtonStringBuffer[];
 
 /* Takes action, player0 and player1; the last two are char* values tested
@@ -1494,7 +1326,6 @@ extern "C" char *TextInputActionLabel(i32 device, i32 action, i32, i32);
 
 i32 NuPadGetPort(i32 player);
 
-// FUNCTION: LEGOINDY 0x0069be50
 extern "C" char *TextButtonString(i32 action, const char *player0, const char *player1) {
     char first[32] = "";
     char second[32] = "";
@@ -1514,7 +1345,6 @@ extern "C" char *TextButtonString(i32 action, const char *player0, const char *p
     return HubButtonStringBuffer;
 }
 
-// FUNCTION: LEGOINDY 0x0069bf70
 void FUN_0069bf70(bool confirmed) {
     if (confirmed) {
         u8 a = g_unk00920825;
@@ -1560,12 +1390,10 @@ static inline void MenuCancelVideo(void) {
     BackupMenu();
 }
 
-// FUNCTION: LEGOINDY 0x0069c0c0
 void FUN_0069c0c0(void) {
     MenuCancelVideo();
 }
 
-// FUNCTION: LEGOINDY 0x0069c0f0
 void Unk_0069c0f0(MENU *menu) {
     if (menu->cancel_pressed != 0) {
         MenuCancelVideo();
@@ -1638,7 +1466,6 @@ void Unk_0069c0f0(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0069c500
 void Unk_0069c500(MENU *menu) {
     if (MenuVideoConfirmWait != 0) {
         --MenuVideoConfirmWait;
@@ -1661,7 +1488,6 @@ void Unk_0069c500(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0069c5a0
 void MenuUpdateHiresNotice(MENU *menu) {
     if (menu->confirm_pressed != 0 || menu->cancel_pressed != 0) {
         MenuSFX = MENUSFX_MENUBACK;
@@ -1669,7 +1495,6 @@ void MenuUpdateHiresNotice(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0069c5c0
 extern "C" void MenuUpdateQuit(MENU *menu) {
     if ((menu->selected_row == 0 && menu->confirm_pressed != 0) || menu->cancel_pressed != 0) {
         MenuSFX = MENUSFX_MENUBACK;
@@ -1691,15 +1516,11 @@ void MenuText3DShadow(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u
     Text3DExLimit(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha, -1, 0);
 }
 
-// GLOBAL: LEGOINDY 0x0096f8ac
 extern f32 g_unk0096f8ac;
-// GLOBAL: LEGOINDY 0x0096f8a4
 extern f32 g_unk0096f8a4;
-// GLOBAL: LEGOINDY 0x0097050c
 extern f32 g_unk0097050c;
 
 void UpdateSaveSlots(void);
-// GLOBAL: LEGOINDY 0x00ad50d0
 extern i32 saveload_slotused[];
 
 struct MenuInfoView {
@@ -1714,7 +1535,6 @@ struct MenuInfoView {
     u8 pad1b;
 };
 
-// GLOBAL: LEGOINDY 0x00ad78e0
 extern char MenuHeader[];
 
 extern "C" void SmartTextExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
@@ -1728,7 +1548,6 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_
 }
 
 void MenuSmartTextEx(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, i32);
-// GLOBAL: LEGOINDY 0x0096f9b8
 extern char *apitxt_NOTENOUGHSPACE;
 
 extern void *NuQFntLoadPtr(void *a, void *b, i32 c, void *d, void *e, void *f);
@@ -1738,7 +1557,6 @@ void DrawMenuButtonPromptsEx(i32 confirm, i32 cancel, i32 flags, i32 enabled, u8
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha);
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069c710
 void MenuText3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha) {
     if (MenuDrawDropShadows != 0) {
         f32 shadow_x = (f32)((f64)x + (f64)sx * (f64)0.015f);
@@ -1749,7 +1567,6 @@ void MenuText3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 a
     Text3DEx(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha);
 }
 
-// FUNCTION: LEGOINDY 0x0069d0e0
 void DrawMenuButtonPrompts(i32 confirm, i32 cancel, i32 enabled, u8 red, u8 green, u8 blue, u8 alpha) {
     DrawMenuButtonPromptsEx(confirm, cancel, 0, enabled, red, green, blue, alpha);
 }
@@ -1764,16 +1581,12 @@ void (*drawslotinfofn)(f32, f32, i32, i32) = APIMenuDrawGameState;
 
 i32 memcard_slotsused = 0;
 
-// GLOBAL: LEGOINDY 0x00ad8278
 static i32 lastslot = 0;
 
-// GLOBAL: LEGOINDY 0x00ad827c
 static i32 slideleft = 0;
 
-// GLOBAL: LEGOINDY 0x00ad8280
 static i32 slideright = 0;
 
-// FUNCTION: LEGOINDY 0x0069d5e0
 void APIMenuDrawMemCardSlots(MENU *menu, f32 y) {
     i32 count;
     i32 first;
@@ -1891,7 +1704,6 @@ i32 saveload_cardchanged = 0;
 
 void saveloadASCallEachFrame(void);
 
-// FUNCTION: LEGOINDY 0x0069e730
 void loadsaveCallEachFrame(void) {
     saveloadASCallEachFrame();
     if (saveload_cardchanged != 0) {
@@ -1912,12 +1724,10 @@ void loadsaveCallEachFrame(void) {
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha);
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069e790
 void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue) {
     Text3DEx(text, x, y, z, x_scale, y_scale, z_scale, alignment, red, green, blue, 128);
 }
 
-// FUNCTION: LEGOINDY 0x0069e8c0
 void *LoadButtonFont(void *a1, void *a2, void *a3, void *a4, void *a5) {
     g_unk0097050c = 1.0f;
     void *r = g_unk00ad83a0;
@@ -1932,46 +1742,32 @@ void *LoadButtonFont(void *a1, void *a2, void *a3, void *a4, void *a5) {
     return r;
 }
 
-// GLOBAL: LEGOINDY 0x0096f894
 extern f32 g_unk0096f894;
 
-// FUNCTION: LEGOINDY 0x0069c870
 void Unk_0069c870(char *text, i32 red, i32 green, i32 blue) {
     MenuSmartTextEx(text, 0.0f, g_unk0096f894, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 1, red, green, blue, 1.7f, 4, NULL, 0,
                     MenuA);
 }
 
-// FUNCTION: LEGOINDY 0x0069c8d0
 void MenuDrawTextColoured(char *text, i32 red, i32 green, i32 blue) {
     MenuSmartTextEx(text, 0.0f, 0.15f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, red, green, blue, 1.7f, 4, NULL, 0, MenuA);
 }
 
-// FUNCTION: LEGOINDY 0x0069c930
 void Unk_0069c930(char *text, i32 red, i32 green, i32 blue) {
     MenuSmartTextEx(text, 0.0f, -0.3f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, red, green, blue, 1.7f, 4, NULL, 0, MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f8ac
 extern f32 g_unk0096f8ac;
-// GLOBAL: LEGOINDY 0x0096f8bc
 extern f32 g_unk0096f8bc;
-// GLOBAL: LEGOINDY 0x0096f8c0
 extern f32 g_unk0096f8c0;
-// GLOBAL: LEGOINDY 0x0096f8c4
 extern f32 g_unk0096f8c4;
-// GLOBAL: LEGOINDY 0x00ad8268
 extern f32 g_unk00ad8268;
-// GLOBAL: LEGOINDY 0x00ad82b0
 extern i32 g_unk00ad82b0;
-// GLOBAL: LEGOINDY 0x00ad78cc
 extern i32 g_unk00ad78cc;
-// GLOBAL: LEGOINDY 0x00ad82ac
 extern i32 g_unk00ad82ac;
-// GLOBAL: LEGOINDY 0x0096f8b3
 extern u8 MENUFLASH0R, MENUFLASH0G, MENUFLASH0B, MENUFLASH1R, MENUFLASH1G, MENUFLASH1B, g_unk00ad78c8, g_unk00ad78c9, g_unk00ad78ca,
     MENUENTRYR, MENUENTRYG, MENUENTRYB;
 
-// FUNCTION: LEGOINDY 0x0069c990
 void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
     MENU *view = menu;
     f32 scale;
@@ -2033,7 +1829,6 @@ void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
 }
 
 // from saga gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069d2f0
 void APIMenuDrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
     char label[32];
     i32 red;
@@ -2074,7 +1869,6 @@ void APIMenuDrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
 }
 
 // The compiled-out sprintf leaves only the buffer's security cookie.
-// FUNCTION: LEGOINDY 0x0069dac0
 void Unk_0069dac0(void) {
     char message[1024];
     if (0) {
@@ -2082,11 +1876,9 @@ void Unk_0069dac0(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0069dae0
 void Unk_0069dae0(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0069daf0
 static void MenuDrawNotEnoughSpaceMessage(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx(apitxt_NOTENOUGHSPACE, 0.0f, 0.3f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 3, NULL,
@@ -2094,12 +1886,10 @@ static void MenuDrawNotEnoughSpaceMessage(void) {
 }
 
 void SmartTextEx2(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, u32);
-// GLOBAL: LEGOINDY 0x00ad839c
 VUFNT *SmartTextFont = 0;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069b480
 void SmartTextEx2(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, f32 max_width,
                   i32 max_lines, void *box, i32 suppress, u32 alpha) {
     VUFNT *saved_font = SmartTextFont;
@@ -2110,12 +1900,10 @@ void SmartTextEx2(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 a
     SmartTextFont = saved_font;
 }
 
-// GLOBAL: LEGOINDY 0x00ad8270
 i32 MenuDrawDropShadows = 0;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069c600
 void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, f32 max_width,
                      i32 max_lines, void *box, i32 suppress, i32 alpha) {
     if (MenuDrawDropShadows != 0) {
@@ -2126,15 +1914,11 @@ void MenuSmartTextEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u3
     SmartTextEx(text, x, y, z, sx, sy, sz, alignment, red, green, blue, max_width, max_lines, box, suppress, alpha);
 }
 
-// GLOBAL: LEGOINDY 0x0096f994
 extern char *apitxt_GAMESAVING;
-// GLOBAL: LEGOINDY 0x0096f9a8
 extern char *apitxt_NODATAAVAILABLE;
-// GLOBAL: LEGOINDY 0x0097077c
 extern char *apiGameName;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069db70
 void Unk_0069db70(void) {
     char message[1024];
     f32 scale = MenuTextScale;
@@ -2142,32 +1926,25 @@ void Unk_0069db70(void) {
     MenuSmartTextEx(message, 0.0f, -0.4f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.7f, 4, NULL, 0, MenuA);
 }
 
-// FUNCTION: LEGOINDY 0x0069dc30
 static void MenuDrawSavingMessage(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx(apitxt_GAMESAVING, 0.0f, -0.2f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 2, NULL, 0,
                     MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f918
 extern char *apitxt_GAMESAVED;
 
-// FUNCTION: LEGOINDY 0x0069dcb0
 static void MenuDrawSavedMessage(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx(apitxt_GAMESAVED, 0.0f, -0.2f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 2, NULL, 0,
                     MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f9a0
 extern char *apitxt_FAILEDTOSAVE;
-// GLOBAL: LEGOINDY 0x0096f9a4
 extern char *apitxt_FAILEDTOOVERWRITE;
-// GLOBAL: LEGOINDY 0x00ad8230
 extern i32 Menu_Overwriteflag;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069dd30
 static void MenuDrawSaveFailedMessage(void) {
     f32 scale = MenuTextScale;
     if (Menu_Overwriteflag != 0) {
@@ -2179,34 +1956,26 @@ static void MenuDrawSaveFailedMessage(void) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x0096f998
 extern char *apitxt_GAMELOADING;
 
-// FUNCTION: LEGOINDY 0x0069de10
 void Unk_0069de10(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx(apitxt_GAMELOADING, 0.0f, -0.4f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 2, NULL, 0,
                     MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f920
 extern char *apitxt_GAMELOADED;
 
-// FUNCTION: LEGOINDY 0x0069de90
 void Unk_0069de90(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx(apitxt_GAMELOADED, 0.0f, -0.4f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 2, NULL, 0,
                     MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f99c
 extern char *apitxt_FAILEDTOLOAD;
-// GLOBAL: LEGOINDY 0x0096f9bc
 extern char *g_unk0096f9bc;
-// GLOBAL: LEGOINDY 0x00ad8288
 extern i32 g_unk00ad8288;
 
-// FUNCTION: LEGOINDY 0x0069df10
 void Unk_0069df10(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx(apitxt_FAILEDTOLOAD, 0.0f, 0.3f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.6f, 3, NULL, 0,
@@ -2220,62 +1989,50 @@ void Unk_0069df10(void) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x0096f930
 extern char *g_unk0096f930;
 
-// FUNCTION: LEGOINDY 0x0069e010
 void Unk_0069e010(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx(g_unk0096f930, 0.0f, 0.0f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 3, NULL, 0,
                     MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f928
 extern char *apitxt_FORMATTING;
 
-// FUNCTION: LEGOINDY 0x0069e080
 static void MenuDrawFormattingMessage(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx(apitxt_FORMATTING, 0.0f, 0.2f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 2, NULL, 0,
                     MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f9b0
 extern char *apitxt_FORMATTINGCOMPLETE;
 
-// FUNCTION: LEGOINDY 0x0069e100
 static void MenuDrawFormattedMessage(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx(apitxt_FORMATTINGCOMPLETE, 0.0f, 0.0f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 3,
                     NULL, 0, MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f924
 extern char *apitxt_DELETING;
 
-// FUNCTION: LEGOINDY 0x0069e170
 static void MenuDrawDeletingMessage(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx(apitxt_DELETING, 0.0f, 0.2f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 2, NULL, 0,
                     MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f9b4
 extern char *apitxt_DELETECOMPLETE;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069e1f0
 static void MenuDrawDeletedMessage(void) {
     f32 scale = MenuTextScale;
     MenuSmartTextEx(apitxt_DELETECOMPLETE, 0.0f, 0.0f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 3, NULL,
                     0, MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f9ac
 extern char *g_unk0096f9ac;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069e260
 void Unk_0069e260(void) {
     char message[1024];
     f32 scale = MenuTextScale;
@@ -2283,7 +2040,6 @@ void Unk_0069e260(void) {
     MenuSmartTextEx(message, 0.0f, 0.45f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 3, NULL, 0, MenuA);
 }
 
-// FUNCTION: LEGOINDY 0x0069e320
 void Unk_0069e320(void) {
     char message[1024];
     if (0) {
@@ -2291,7 +2047,6 @@ void Unk_0069e320(void) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0069e340
 void MenuDrawNotEnoughSpace(MENU *menu) {
     char message[1024];
     if (0) {
@@ -2300,11 +2055,9 @@ void MenuDrawNotEnoughSpace(MENU *menu) {
     MenuDrawNotEnoughSpaceMessage();
 }
 
-// GLOBAL: LEGOINDY 0x00ad83cc
 static i32 MenuFormattingResultShown = 0;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069e360
 extern "C" void MenuDrawFormatting(MENU *menu) {
     if (memcard_formatting != 0 || memcard_formatme != 0 || memcard_formatmessage_delay > 0.0f) {
         MenuFormattingResultShown = 0;
@@ -2327,28 +2080,17 @@ extern "C" void MenuDrawFormatting(MENU *menu) {
     MenuDrawFormattedMessage();
 }
 
-// GLOBAL: LEGOINDY 0x00ad83d0
 static i32 MenuDeleteResultShown = 0;
-// GLOBAL: LEGOINDY 0x0096f8b5
 static u8 MENUHEADERB = 0xff;
-// GLOBAL: LEGOINDY 0x00ad78dc
 static i32 header_b = 0;
-// GLOBAL: LEGOINDY 0x0096f8b4
 static u8 MENUHEADERG = 0x7f;
-// GLOBAL: LEGOINDY 0x00ad78d0
 static i32 header_g = 0;
-// GLOBAL: LEGOINDY 0x00ad82a6
 static u8 MENUHEADERR = 0;
-// GLOBAL: LEGOINDY 0x00ad7924
 static i32 header_r = 0;
-// GLOBAL: LEGOINDY 0x00ad8218
 extern i32 MenuDisableHeaders;
-// GLOBAL: LEGOINDY 0x00ad78e0
 extern char MenuHeader[];
-// GLOBAL: LEGOINDY 0x0096f894
 extern f32 MenuTopY;
 
-// FUNCTION: LEGOINDY 0x0069c7f0
 void DrawMenuHeader(void) {
     if (MenuDisableHeaders == 0) {
         MenuSmartTextEx(MenuHeader, 0, MenuTopY, 1, MenuTextScale, MenuTextScale, MenuTextScale, 0, (u8)header_r, (u8)header_g,
@@ -2356,13 +2098,10 @@ void DrawMenuHeader(void) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x0096f914
 extern char *apitxt_DELETEGAME;
-// GLOBAL: LEGOINDY 0x00ad78e0
 extern char MenuHeader[64];
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069e3f0
 void MenuDrawDeleting(MENU *menu) {
     NuStrCpy(MenuHeader, apitxt_DELETEGAME);
     header_r = MENUHEADERR;
@@ -2387,7 +2126,6 @@ void MenuDrawDeleting(MENU *menu) {
     }
 }
 
-// FUNCTION: LEGOINDY 0x0069e4b0
 void MenuDrawFileCorrupt(MENU *menu) {
     char message[1024];
     sprintf(message, g_unk0096f930);
@@ -2395,13 +2133,10 @@ void MenuDrawFileCorrupt(MENU *menu) {
                     4, NULL, 0, MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x00ad83d4
 static i32 MenuSaveResultShown = 0;
-// GLOBAL: LEGOINDY 0x0096f90c
 extern char *apitxt_SAVEGAME;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069e550
 void MenuDrawSaving(MENU *menu) {
     NuStrCpy(MenuHeader, apitxt_SAVEGAME);
     header_r = MENUHEADERR;
@@ -2427,13 +2162,10 @@ void MenuDrawSaving(MENU *menu) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x00ad83d8
 static i32 MenuLoadResultShown = 0;
-// GLOBAL: LEGOINDY 0x0096f910
 extern char *apitxt_LOADGAME;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069e620
 void MenuDrawLoading(MENU *menu) {
     NuStrCpy(MenuHeader, apitxt_LOADGAME);
     header_r = MENUHEADERR;
@@ -2467,20 +2199,15 @@ void MenuDrawLoading(MENU *menu) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x0096f8f0
 extern char *apitxt_CANCEL;
 
 void DrawMenuEntryEx(MENU *, char *, u8);
-// GLOBAL: LEGOINDY 0x0096f8f4
 extern char *apitxt_RETRY;
-// GLOBAL: LEGOINDY 0x0096f8ac
 extern f32 MENUDY;
-// GLOBAL: LEGOINDY 0x0096f898
 extern f32 MENUBOTY;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069e7f0
 extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, i32 align, i32 red, i32 green, i32 blue, f32 max_width,
                           i32 center) {
     SmartTextEx(text, x, y, z, sx, sy, sz, align, red, green, blue, max_width, center, NULL, 0, 128);
@@ -2488,31 +2215,25 @@ extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 s
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069e920
 extern "C" void DrawMenuEntry(MENU *menu, char *text) {
     DrawMenuEntryEx(menu, text, MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f8ec
 extern char *apitxt_OK;
 
-// FUNCTION: LEGOINDY 0x0069e940
 void DrawMenuEntryOk(MENU *menu) {
     menu->draw_y = MENUBOTY;
     _DrawMenuEntryEx(menu, apitxt_OK, (u8)MenuA);
 }
 
-// FUNCTION: LEGOINDY 0x0069e970
 void DrawMenuEntryCancel(MENU *menu) {
     menu->draw_y = MENUBOTY;
     _DrawMenuEntryEx(menu, apitxt_CANCEL, (u8)MenuA);
 }
 
 extern void (*drawslotsfn)(MENU *, f32);
-// GLOBAL: LEGOINDY 0x00ad8274
 extern i32 Menu_DisableCancel;
 
-// FUNCTION: LEGOINDY 0x0069e9a0
 void MenuDrawSave(MENU *menu) {
     NuStrCpy(MenuHeader, apitxt_SAVEGAME);
     header_r = MENUHEADERR;
@@ -2529,29 +2250,23 @@ void MenuDrawSave(MENU *menu) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069ea50
 void MenuDrawNoMemoryCard(MENU *menu) {
     menu->draw_y = MENUBOTY - MENUDY;
     DrawMenuEntryEx(menu, apitxt_RETRY, (u8)MenuA);
     DrawMenuEntryEx(menu, apitxt_CANCEL, (u8)MenuA);
 }
 
-// FUNCTION: LEGOINDY 0x0069eaa0
 void MenuDrawWarningCancel(MENU *menu) {
     Unk_0069db70();
     menu->draw_y = MENUBOTY;
     _DrawMenuEntryEx(menu, apitxt_CANCEL, (u8)MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f8e8
 extern char *apitxt_NO;
-// GLOBAL: LEGOINDY 0x0096f8e4
 extern char *apitxt_YES;
-// GLOBAL: LEGOINDY 0x0096f96c
 extern char *apitxt_CONFIRMDELETE;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069ead0
 void MenuDrawDeleteConfirm(MENU *menu) {
     MenuSmartTextEx(apitxt_CONFIRMDELETE, 0.0f, 0.0f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, MENUNORMALR, MENUNORMALG,
                     MENUNORMALB, 1.2f, 2, NULL, 0, MenuA);
@@ -2560,15 +2275,11 @@ void MenuDrawDeleteConfirm(MENU *menu) {
     DrawMenuEntryEx(menu, apitxt_NO, (u8)MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f980
 extern char *g_unk0096f980;
-// GLOBAL: LEGOINDY 0x0096f938
 extern char *apitxt_CONFIRMSAVE;
-// GLOBAL: LEGOINDY 0x0096f93c
 extern char *apitxt_CONFIRMOVERWRITE;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069eb80
 void MenuDrawSaveConfirm(MENU *menu) {
     NuStrCpy(MenuHeader, apitxt_SAVEGAME);
     header_r = MENUHEADERR;
@@ -2587,17 +2298,14 @@ void MenuDrawSaveConfirm(MENU *menu) {
     DrawMenuEntryEx(menu, apitxt_NO, (u8)MenuA);
 }
 
-// FUNCTION: LEGOINDY 0x0069ed00
 void MenuDrawWarningOk(MENU *menu) {
     Unk_0069e260();
     menu->draw_y = MENUBOTY;
     _DrawMenuEntryEx(menu, apitxt_OK, (u8)MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x00ad8238
 extern i32 MenuASCancelFinished;
 
-// FUNCTION: LEGOINDY 0x0069ed30
 void MenuDrawAutoSaveCancel(MENU *menu) {
     if (!MenuASCancelFinished) {
         menu->draw_y = MENUBOTY;
@@ -2606,13 +2314,10 @@ void MenuDrawAutoSaveCancel(MENU *menu) {
 }
 
 void MenuText3DShadow(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);
-// GLOBAL: LEGOINDY 0x0096f934
 extern char *apitxt_CONFIRMLOAD;
-// GLOBAL: LEGOINDY 0x0096f910
 extern char *apitxt_LOADGAME;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069ed70
 void MenuDrawLoad(MENU *menu) {
     NuStrCpy(MenuHeader, apitxt_LOADGAME);
     header_r = MENUHEADERR;
@@ -2627,7 +2332,6 @@ void MenuDrawLoad(MENU *menu) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069ee20
 void MenuDrawLoadConfirm(MENU *menu) {
     NuStrCpy(MenuHeader, apitxt_LOADGAME);
     header_r = MENUHEADERR;
@@ -2640,11 +2344,9 @@ void MenuDrawLoadConfirm(MENU *menu) {
     DrawMenuEntryEx(menu, apitxt_NO, (u8)MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f944
 extern char *apitxt_DOYOUWANTTOABORT;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069ef00
 void MenuDrawSaveCancel(MENU *menu) {
     NuStrCpy(MenuHeader, apitxt_SAVEGAME);
     header_r = MENUHEADERR;
@@ -2657,11 +2359,9 @@ void MenuDrawSaveCancel(MENU *menu) {
     DrawMenuEntryEx(menu, apitxt_NO, (u8)MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f948
 extern char *apitxt_DOYOUWANTTOABORTLOAD;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069eff0
 void MenuDrawLoadCancel(MENU *menu) {
     NuStrCpy(MenuHeader, apitxt_LOADGAME);
     header_r = MENUHEADERR;
@@ -2674,11 +2374,9 @@ void MenuDrawLoadCancel(MENU *menu) {
     DrawMenuEntryEx(menu, apitxt_NO, (u8)MenuA);
 }
 
-// GLOBAL: LEGOINDY 0x0096f94c
 extern char *apitxt_DOYOUWANTTOABORTFORMAT;
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069f0e0
 void MenuDrawFormatCancel(MENU *menu) {
     MenuSmartTextEx(apitxt_DOYOUWANTTOABORTFORMAT, 0.0f, -0.3f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, MENUNORMALR,
                     MENUNORMALG, MENUNORMALB, 1.5f, 2, NULL, 0, MenuA);
@@ -2687,7 +2385,6 @@ void MenuDrawFormatCancel(MENU *menu) {
     DrawMenuEntryEx(menu, apitxt_NO, (u8)MenuA);
 }
 
-// FUNCTION: LEGOINDY 0x0069f190
 void Unk_0069f190(void) {
     char message[1024];
     if (0) {
@@ -2695,9 +2392,7 @@ void Unk_0069f190(void) {
     }
 }
 
-// GLOBAL: LEGOINDY 0x009d0c30
 extern const char *g_pcStringTable[40];
-// GLOBAL: LEGOINDY 0x009d0cc8
 extern i32 g_pcStringsInit;
 
 void PCInitStrings(void);
@@ -2717,14 +2412,10 @@ struct DisplayMode006c80d0 {
     i32 fc;
 };
 
-// GLOBAL: LEGOINDY 0x009cc2ec
 extern DisplayMode006c80d0 *g_unk009cc2ec;
-// GLOBAL: LEGOINDY 0x009cc338
 extern i32 g_unk009cc338;
-// GLOBAL: LEGOINDY 0x00ad8254
 extern f32 g_unk00ad8254;
 
-// FUNCTION: LEGOINDY 0x0069f1b0
 extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
     char text[256];
     DisplayMode006c80d0 *mode = &g_unk009cc2ec[g_unk009cc338];
@@ -2786,7 +2477,6 @@ extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
-// FUNCTION: LEGOINDY 0x0069fbf0
 extern "C" void MenuPCConfirmSettingsDraw(MENU *menu) {
     char text[256];
     _DrawMenuEntryEx(menu, (char *)MenuSettingsString(25), (u8)MenuA);
@@ -2794,26 +2484,21 @@ extern "C" void MenuPCConfirmSettingsDraw(MENU *menu) {
     _DrawMenuEntryEx(menu, text, (u8)MenuA);
 }
 
-// FUNCTION: LEGOINDY 0x0069fca0
 void FUN_0069fca0(MENU *menu) {
     MenuDrawTextColoured((char *)MenuSettingsString(28), 255, 255, 255);
     _DrawMenuEntryEx(menu, (char *)MenuSettingsString(13), (u8)MenuA);
 }
 
-// FUNCTION: LEGOINDY 0x0069fd00
 void MenuDrawQuit(MENU *menu) {
     _DrawMenuEntryEx(menu, (char *)MenuSettingsString(3), (u8)MenuA);
     _DrawMenuEntryEx(menu, (char *)MenuSettingsString(1), (u8)MenuA);
 }
 
-// FUNCTION: LEGOINDY 0x0069fd60
 void Unk_0069fd60(char *unused) {
 }
 
-// FUNCTION: LEGOINDY 0x0069fd80
 void Unk_0069fd80(void) {
 }
 
-// FUNCTION: LEGOINDY 0x0069fd90
 void Unk_0069fd90(i32 unused) {
 }

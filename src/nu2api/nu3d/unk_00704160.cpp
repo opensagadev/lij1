@@ -16,7 +16,6 @@ typedef struct QFntFile_s {
     NUMTL *mtl; // 0x40
 } QFNTFILE;
 
-// GLOBAL: LEGOINDY 0x029f4298
 extern i32 numtl_renderplane;
 
 extern "C" void NuMtlUpdatePS(NUMTL *material);
@@ -174,7 +173,6 @@ static inline i32 NuMtlSetCurrentRenderPlane(i32 plane) {
 }
 
 // from lb1 nu2api/nu3d/unk_0070acb0.cpp
-// FUNCTION: LEGOINDY 0x00704160
 QFNTFILE *NuQFntDuplicate(QFNTFILE *font, i32 flags, i32 plane, VARIPTR *buffer, VARIPTR *end) {
     QFNTFILE *reader = font;
     QFNTFILE *duplicate;
@@ -212,7 +210,6 @@ QFNTFILE *NuQFntDuplicate(QFNTFILE *font, i32 flags, i32 plane, VARIPTR *buffer,
     return duplicate;
 }
 
-// FUNCTION: LEGOINDY 0x00704280
 void *NuQFntLoadPtr(char *name, char *texture_path, i32 flags, i32 plane, VARIPTR *buffer, VARIPTR *end) {
     VARIPTR saved;
     i32 texture_id;
