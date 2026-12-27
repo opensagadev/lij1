@@ -1,7 +1,7 @@
 # Tools
 
 Every tool is a script run from the repository root. Most explain their options in their opening
-docstring. Those marked *exe* read `orig/LEGOIndy.exe`.
+docstring. Those marked *exe* read `res/orig/LEGOIndy.exe`.
 
 ## Make targets
 

@@ -1,6 +1,7 @@
-orig/*.exe
+/res/*
+!/res/README.md
 /ghidra/
 .venv/
-/toolchain/
+/src/lib/
 /build/
 __pycache__/

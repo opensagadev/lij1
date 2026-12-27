@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Match manifest: check matches without the exe (CI, or anyone without one).
 
-    tools/manifest.py generate              write the data below (needs orig/ and VC8)
+    tools/manifest.py generate              write the data below (needs the exe and VC8)
     tools/manifest.py verify [-s] [file...] compile src/ and check every function
                                             against the manifest (needs VC8, not the
                                             exe); -s also reports the inexact ones.
@@ -62,7 +62,7 @@ SWITCH = None
 # content: an edit to one of these files is checked like any other file.
 ALLOWED = {
     "src/lib/libvorbis/lib/os.h":  # libvorbis 1.2.0 vorbis_ftoi (x87 fistp)
-        "888e895cc2475a8f5d73c089ed5a202c2eaab9617606315f78319980105fa8dd",
+        "cb8ecc2fb374d421915d6749492e099aee0461d6383bad5bc85893b504dbb32e",
     # the licenses of both libraries
     "src/lib/libogg/COPYING": "d2ab5758336489da61c12cc5bb757da5339c4ae9001f9bb0562b4370249af814",
     "src/lib/libvorbis/COPYING": "045268414de7e90eb43968f749e99b9d463d64a4c3b2029087043e2686eccec6",

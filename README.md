@@ -1,18 +1,18 @@
 # LIJ1
 
 <!-- progress -->
-<img src="docs/badges/exact.svg" alt="exact match: 42.371%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 8,955 / 14,217" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/check.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/check.yml)
+<img src="docs/badges/exact.svg" alt="exact match: 45.248%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 9,211 / 14,220" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/check.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/check.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
 
-- **Exact match**: 1,268,269 of 2,993,222 bytes of game code sit in functions that compile to the
+- **Exact match**: 1,354,444 of 2,993,397 bytes of game code sit in functions that compile to the
   original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 8,955 of 14,217 game functions. Statically linked libraries are
+- **Functions matched**: by count, 9,211 of 14,220 game functions. Statically linked libraries are
   not counted.
 - 0 more are written but not exact, 27 are not written but have a name, and
-  5,235 have no name yet.
-- Of the whole `LEGOIndy.exe`, 1,295,153 of 7,492,904 bytes (17.29%) come out of `src/`.
+  4,982 have no name yet.
+- Of the whole `LEGOIndy.exe`, 1,381,328 of 7,492,904 bytes (18.44%) come out of `src/`.
 - What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
 
 </details>
@@ -37,7 +37,8 @@ cd lij1
 make setup                       # once per clone: compiler, SDK, wibo, Python packages, git hooks
 . .venv/bin/activate             # in every new shell
 make reference                   # saga-pc and saga, to port from
-cp /path/to/LEGOIndy.exe orig/   # your copy, from the GOG release (orig/README.md)
+mkdir -p res/orig
+cp /path/to/LEGOIndy.exe res/orig/   # your copy, from the GOG release (res/README.md)
 make verify                      # checks it is the right build
 make match                       # compare everything: should end with 0 differ
 ```
@@ -76,5 +77,5 @@ Source is distributed under [GNU GPL version 3](LICENSE). This independent proje
 distribute the original game or its assets, which remain the property of their respective owners. It
 is not affiliated with or endorsed by TT Games, Lucasfilm, or the LEGO Group.
 
-The game has the open-source Ogg/Vorbis audio decoder built into it. Those sources are in `src/lib/`,
-under their own license; see [where they come from](docs/setup.md#ogg-and-vorbis).
+The game has the open-source Ogg/Vorbis audio decoder built into it. Those sources are
+downloaded into the ignored `src/lib/`, under their own license; see [where they come from](docs/setup.md#ogg-and-vorbis).

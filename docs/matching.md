@@ -6,7 +6,7 @@ The goal is source that plausibly is the original and that VC8 compiles to ident
 The [rules for a contribution](workflow.md#rules-for-a-contribution) and [source-rules.md](source-rules.md) (names,
 files, allowed and banned source) apply throughout. Run every command from the repository root.
 
-Matching needs `orig/LEGOIndy.exe` and the toolchain ([setup](setup.md)). If one is missing
+Matching needs `res/orig/LEGOIndy.exe` and the toolchain ([setup](setup.md)). If one is missing
 and you cannot supply it, say so and stop. Do not write "should match" changes that nobody measured.
 
 Time goes into turns: every look at one thing is a round trip that sends your whole context again. So: one
@@ -31,8 +31,8 @@ In a git worktree the exe, the toolchain and the submodule are missing. Run
 ```
 main=/path/to/the/main/checkout
 . $main/.venv/bin/activate
-export EXE=$main/orig/LEGOIndy.exe PATH=$main/toolchain/bin:$PATH
-export VC8=$main/toolchain/msvc8 WINSDK6=$main/toolchain/msvc8/PlatformSDK DXSDK=$main/toolchain/dxsdk
+export EXE=$main/res/orig/LEGOIndy.exe PATH=$main/build/tools/bin:$PATH
+export VC8=$main/build/tools/msvc8 WINSDK6=$main/build/tools/msvc8/PlatformSDK DXSDK=$main/build/tools/dxsdk
 ```
 
 ## The loop
