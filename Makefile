@@ -10,7 +10,17 @@ VC8       ?= $(TOOLCHAIN)/msvc8
 WINSDK6   ?= $(TOOLCHAIN)/msvc8/PlatformSDK
 
 # =============================================================================
-all: verify
+all: build
+
+build: link
+
+# link src/ into build/LEGOIndy.exe. What src/ still lacks gets a stand-in, so it starts but does not play
+link:
+	tools/decomp.py link
+
+# what `make link` made and compiled; the compiler and the downloads stay
+clean:
+	rm -f build/*.obj build/*.d build/LEGOIndy.exe build/LEGOIndy.map build/binkw32.lib
 
 # before every commit: format, update config/symbols.csv, check against the manifest
 # as CI does (matching.json), compare with the exe, and write the numbers into

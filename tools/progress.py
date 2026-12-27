@@ -136,7 +136,7 @@ def readme_files(funcs, lib, by, total, pct):
     done, size = exe_bytes(by)
     shown = [badges.percent("exact", "exact match", pct),
              badges.count("functions", "functions matched", by[MATCHED][0], functions)]
-    block = f"""{badges.images(shown)} [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/check.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/check.yml)
+    block = f"""{badges.images(shown)} [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>

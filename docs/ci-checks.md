@@ -1,6 +1,6 @@
 # What CI checks
 
-CI has no copy of the game. [check.yml](../.github/workflows/check.yml) runs these steps on every pull
+CI has no copy of the game. [build.yml](../.github/workflows/build.yml) runs these steps on every pull
 request and every push to `main`:
 
 | step | rule | run locally |
@@ -9,6 +9,7 @@ request and every push to `main`:
 | `source` | no more of the forms [source-rules.md](source-rules.md) bans than there are, float literals in their shortest form, and no clang-tidy finding | `make check-source` |
 | `matches` | every function that `matching.json` does not call `different` compiles to what [the manifest](manifest.md) recorded, and the rules below hold | `make check` |
 | `matching.json` | it fits `config/symbols.csv` | `make proof` writes it, `tools/decomp.py results --check` checks |
+| `link` | the files link into one program, with stand-ins for what is missing | `make link` |
 | `README numbers` | the README and `docs/badges/` show the current numbers | `make proof` writes them, `tools/progress.py --check` checks |
 
 On a pull request, [matching-report.yml](../.github/workflows/matching-report.yml) also writes a comment with the

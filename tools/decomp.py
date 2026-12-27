@@ -27,6 +27,8 @@ class Lij1(game.Game):
     listings = (match.ROOT / "ghidra/LEGOIndy.exe.stats.tsv", match.ROOT / "config/functions.tsv")
     function_tool = "tools/func.py"
     vendored = ("src/lib",)
+    link_libraries = ("d3dx9", "d3d9", "dxguid", "DxErr9", "dsound", "dinput8", "XInput")
+    link_imports = ("tools/imports/binkw32.def",)
 
     def analysis_flags(self):
         """How clang reads src/ the way VC8 sees it. It is stricter, so some warnings about code that matches are off."""

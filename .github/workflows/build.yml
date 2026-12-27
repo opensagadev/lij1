@@ -1,7 +1,7 @@
 # Format and source checks, then compile src/ with VC8 and compare it with config/manifest.tsv
-# (make check, docs/manifest.md), then the numbers README.md shows. There is no
+# (make check, docs/manifest.md), link it, then the numbers README.md shows. There is no
 # game exe here, ever.
-name: check
+name: Build
 
 on:
   pull_request:
@@ -13,11 +13,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: check-${{ github.ref }}
+  group: build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  check:
+  build:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -58,6 +58,15 @@ jobs:
 
       - name: matching.json
         run: tools/decomp.py results --check
+
+      - name: link
+        run: make link
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lij1-matching
+          path: build/LEGOIndy.exe
+          if-no-files-found: error
 
       - name: README numbers
         run: python3 tools/progress.py --check
