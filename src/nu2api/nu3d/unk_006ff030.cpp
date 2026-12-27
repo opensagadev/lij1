@@ -685,5 +685,4 @@ char NuPostFilterMemory[0x800];
 // GLOBAL: LEGOINDY 0x029f42a0
 NuPadUnk006ae2e0 NuPostFilterAllocator((int)NuPostFilterMemory, sizeof(NuPostFilterMemory));
 
-// `dynamic initializer for 'NuPostFilterAllocator'' is byte-exact at 0x008194d0, but not annotated: the linker groups initializers
-// after all other code, which tools/manifest.py's layout check has no rule for.
+// SYNTHETIC: LEGOINDY 0x008194d0 `dynamic initializer for 'NuPostFilterAllocator''

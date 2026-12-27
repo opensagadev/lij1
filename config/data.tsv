@@ -377,6 +377,7 @@
 0090d618	-	?AIProcessor_OutputName@@3PADA	.data	-
 0090d674	-	?g_unk0090d674@@3HA	.data	-
 0090d678	-	?g_unk0090d678@@3HA	.data	-
+0090fa88	-	?g_unk0090fa88@@3MA	.data	-
 00910648	-	?g_gizActionDefs@@3UGIZACTIONDEFN_s@@A	.data	-
 009108e4	4	?bombgen_gizmotype_id@@3HA	.data	src/legogame/unk_004800d0.cpp
 009109b4	4	?name@?1??GizBombGen_RegisterGizmo@@YAPAUADDGIZMOTYPE_s@@H@Z@4PADA	.data	src/legogame/unk_004800d0.cpp
@@ -4178,6 +4179,7 @@
 029f4294	-	?g_unk029f4294@@3IA	.bss	-
 029f4298	4	?numtl_renderplane@@3HA	.bss	src/nu2api/nu3d/numtl_unk.cpp
 029f429c	-	?g_unk029f429c@@3PAUnulst_s@@A	.bss	-
+029f42a0	16	?NuPostFilterAllocator@@3UNuPadUnk006ae2e0@@A	.bss	src/nu2api/nu3d/unk_006ff030.cpp
 029f51d4	-	?g_unk029f51d4@@3HA	.bss	-
 029f51d8	-	?g_pool029f51d8@@3UPool0070ab30@@A	.bss	-
 029f7f00	-	?g_unk029f7f00@@3PAMA	.bss	-

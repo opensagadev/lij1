@@ -371,5 +371,4 @@ u32 g_unk009c43e8[15] = {
     g_unk0093312c, g_unk0093312c, g_unk00933134, g_unk00933134, g_unk00933134, g_unk00933134, g_unk00933134,
 };
 
-// `dynamic initializer for 'g_unk009c43e8'' is byte-exact at 0x00818830, but not annotated: the linker groups initializers
-// after all other code, which tools/manifest.py's layout check has no rule for.
+// SYNTHETIC: LEGOINDY 0x00818830 `dynamic initializer for 'g_unk009c43e8''

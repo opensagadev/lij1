@@ -21,7 +21,6 @@ object of every file, so it is left out, and said so, until a full run built the
 Exit code is the number of mismatching functions.
 """
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -88,22 +87,7 @@ def also_wrong(pe, addr, code, relocs):
 
 
 sys.modules.setdefault("match", sys.modules[__name__])  # one copy for both, also as a command
-from annotated import matching  # noqa: E402
 from annotated.matching import *  # noqa: E402,F403
-
-_find = matching.find
-
-
-def find(funcs, name, sig=None):
-    """The shared find(), and a SYNTHETIC that spells out template arguments or parameters."""
-    if "<" in name or "(" in name:
-        full = [k for k in funcs if re.search(r"(?:^|[\s:*&])" + re.escape(name) + r"(?:\(|$|(?<=\))\s*const$)", k)]
-        if len(full) == 1:
-            return funcs[full[0]], full[0]
-    return _find(funcs, name, sig)
-
-
-matching.find = find
 
 if __name__ == "__main__":
     run()  # noqa: F405

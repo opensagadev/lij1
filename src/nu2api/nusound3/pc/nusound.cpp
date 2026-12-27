@@ -1647,5 +1647,4 @@ extern "C" void NuSound3SetSFXPitch(i32 pitch) {
 extern "C" void NuSound3CancelCheckStereo(void) {
 }
 
-// `dynamic initializer for 'SoundVoiceManager'' is byte-exact at 0x00818ac0, but not annotated: the linker groups initializers
-// after all other code, which tools/manifest.py's layout check has no rule for.
+// SYNTHETIC: LEGOINDY 0x00818ac0 `dynamic initializer for 'SoundVoiceManager''

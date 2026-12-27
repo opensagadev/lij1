@@ -99,5 +99,4 @@ extern f32 g_unk0090fa88;
 // GLOBAL: LEGOINDY 0x009bc5b4
 f32 StatusAltTextScale = g_unk0090fa88;
 
-// `dynamic initializer for 'StatusAltTextScale'' is byte-exact at 0x00818820, but not annotated: the linker groups initializers
-// after all other code, which tools/manifest.py's layout check has no rule for.
+// SYNTHETIC: LEGOINDY 0x00818820 `dynamic initializer for 'StatusAltTextScale''
