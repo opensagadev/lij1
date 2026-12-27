@@ -39,11 +39,22 @@ The parts, when you need one:
 |---|---|---|
 | `make check` | every function that `matching.json` calls exact, and every new one, against [the manifest](manifest.md). CI runs this one, and its answer is the final one | VC8 |
 | `make check-source` | the forms [source-rules.md](source-rules.md) bans, and clang-tidy. CI runs it too | VC8, clang-tidy |
+| `make link` | the source files fit together into one program, `build/LEGOIndy.exe` ([what it is](#the-linked-program)). CI runs it too | VC8 |
 | `make match` | the same against the real bytes, with a diff, and what each relocation points at | VC8, exe |
 | `tools/reloccheck.py` | also the initial value of every variable those relocations point at | VC8, exe |
 | the pre-commit hook | format, `make match` and `make check` on the staged files; everything when a header is staged | VC8, exe |
 
 There is no third state between exact and not exact. A function that behaves correctly but has other bytes is not exact.
+
+## The linked program
+
+`make link` (or only `make`) compiles `src/` and links it with the libraries the game uses into `build/LEGOIndy.exe`,
+with a `.map` beside it. A function that is not written yet stops the program and sends its name to a debugger
+(`OutputDebugString`). A variable that nobody defines is there, with zeros instead of its first value. The last line
+counts both, so it says what a complete program still lacks. Nothing in it comes from the original executable, and
+nothing is at the original's address.
+
+It needs the game's `binkw32.dll` beside it to start. CI uploads the program of every run as `lij1-matching`.
 
 ## When something bigger changes
 

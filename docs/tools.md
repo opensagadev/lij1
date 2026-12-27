@@ -43,6 +43,7 @@ this repository names and compiles its functions and where its files are. `func.
 - `brief`: behind `make next` and `make brief`.
 - `new`: behind `make new`. *exe*
 - `tiny`: writes the unwritten functions whose whole code is one simple statement; `--list` counts them. *exe*
+- `link`: behind `make link`.
 - `linkstat`: how much of the whole executable `src/` produces. `make refresh`. *exe*
 
 ## Why a function differs

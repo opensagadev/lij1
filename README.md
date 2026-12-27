@@ -1,7 +1,7 @@
 # LIJ1
 
 <!-- progress -->
-<img src="docs/badges/exact.svg" alt="exact match: 45.248%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 9,211 / 14,220" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/check.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/check.yml)
+<img src="docs/badges/exact.svg" alt="exact match: 45.248%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 9,211 / 14,220" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean, and more detail</summary>
@@ -24,8 +24,9 @@ into the exact bytes of the retail executable. Much of the engine code is adapte
 [saga-pc](https://github.com/opensagadev/saga-pc), the decompilation of *LEGO Star Wars: The
 Complete Saga*, which shares its engine and compiler.
 
-The goal is 100% matched code. There is no playable build yet: `src/` compiles function by function
-and is compared with the original, and does not link into a game.
+The goal is 100% matched code. `src/` compiles function by function and is
+compared with the original. `make link` also makes a program of it, with a stand-in for each function and
+variable that is still missing. It is not playable: it stops at the first missing function.
 
 ## Quick start
 
