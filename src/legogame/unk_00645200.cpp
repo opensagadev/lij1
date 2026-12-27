@@ -184,16 +184,7 @@ struct WorldMapInfoView {
 struct NuVec {
     f32 x, y, z;
     f32 LengthSquared() const;
-    NuVec &operator-=(const NuVec &v);
 };
-
-// name is a pairing hint (saga-pc-guess): verify
-NuVec &NuVec::operator-=(const NuVec &v) {
-    x -= v.x;
-    y -= v.y;
-    z -= v.z;
-    return *this;
-}
 
 // name is a pairing hint (saga-pc-guess): verify
 f32 NuVec::LengthSquared() const {
