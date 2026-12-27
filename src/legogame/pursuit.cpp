@@ -1,19 +1,17 @@
 // legogame/pursuit.cpp: ported from saga-pc (tools/mapping/port.py).
 #include <new>
+#include "gameapi/ai/aisys/gameaiscript.h"
+#include "legoapi/characters/motion/gameanim.h"
 #include "legoapi/gizmo/base/gizmessage.h"
 #include "legoapi/gizmo/object/gizmopickup.h"
+#include "legoapi/gizmos/object/newblowup.h"
 #include "legoapi/menus/core/gamemessage.h"
 #include "legoapi/misc/gamemain.h"
-#include "legoapi/world/level.h"
 #include "legoapi/world/levels.h"
 #include "legoapi/world/levels/levels.h"
-#include "legoapi/world/world.h"
-#include "nu2api/nu3d/nuhspecial.h"
 #include "nu2api/nu3d/nulgtlaser.h"
 #include "nu2api/numath/nufloat.h"
-#include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
-#include "nu2api/numath/nuvec.h"
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
@@ -26,10 +24,20 @@ typedef struct ZAMARROW {
     f32 timer;
 } ZAMARROW;
 
+/* Pursuit tuning values. */
+static f32 pursuit_laser_range = 1000.0f;
+static f32 pursuit_laser_width = 1.0f;
+static f32 pursuit_laser_segment = 1.0f;
+static f32 pursuit_laser_wobble = 0.01f;
+static f32 pursuit_laser_end_width = 1.5f;
 static f32 zamarrow_message_size = 0.05f;
 static f32 zamarrow_height = 1.0f;
+extern "C" f32 traffic_test_z = -360.0f;
+static i32 pursuit_c_hack = 1;
 /* Zam Wesell locator arrow. */
 static ZAMARROW zamarrow;
+/* Generator laser type. */
+static i32 pursuit_laser_type;
 
 static void UpdateZamArrow(WORLDINFO *world) {
     NUVEC position;
@@ -60,8 +68,141 @@ static void UpdateZamArrow(WORLDINFO *world) {
     }
 }
 
+extern "C" void BountyHunterPursuitA_Reset(WORLDINFO *world) {
+    memset(&zamarrow, 0, sizeof(zamarrow));
+    zamarrow.object = GetNamedGameObject(world->ai_sys, "ai_zam");
+}
+
+extern "C" void BountyHunterPursuitB_Reset(WORLDINFO *world) {
+    LevGizmo[0] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator1");
+    LevGizmo[1] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator2");
+    LevGizmo[2] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator3");
+    LevGizmo[3] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator4");
+    LevGizmo[4] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator5");
+    LevGizmo[5] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator6");
+    LevGameObject[0] = GetNamedGameObject(world->ai_sys, "ai_zam");
+    memset(&zamarrow, 0, sizeof(zamarrow));
+    zamarrow.object = GetNamedGameObject(world->ai_sys, "ai_zam");
+    LevAIMessage[0] = CheckGizAIMessage(gizaimessagesys, "CompletedB", NULL);
+}
+
 extern "C" void BountyHunterPursuitB_Update(WORLDINFO *world) {
     if (LevAIMessage[0] != NULL && LevAIMessage[0]->value == 1.0f) {
         UpdateZamArrow(world);
+    }
+}
+
+extern "C" void BountyHunterPursuitC_Reset(WORLDINFO *world) {
+    TRAFFICANIMSYS_s *traffic;
+    TRAFFICANIM_s *entry;
+    NUMTX first;
+    NUMTX last;
+    i32 i;
+    memset(&zamarrow, 0, sizeof(zamarrow));
+    zamarrow.object = GetNamedGameObject(world->ai_sys, "ai_zam");
+    traffic = world->trafficanim_sys;
+    if (traffic == NULL) {
+        return;
+    }
+    traffic->side = 0;
+    entry = traffic->animations;
+    for (i = 0; i < traffic->animation_count; i++, entry++) {
+        if (pursuit_c_hack != 0) {
+            EvalAnim(&entry->special, 1.0f, &first, 1);
+            EvalAnim(&entry->special, entry->end_frame, &last, 1);
+            if (first.m32 < traffic_test_z) {
+                if (traffic_test_z > last.m32) {
+                    entry->direction = -1;
+                    continue;
+                }
+            } else if (last.m32 > traffic_test_z) {
+                entry->direction = 1;
+                continue;
+            }
+        }
+        entry->direction = 0;
+    }
+}
+
+extern "C" void BountyHunterPursuitC_Update(WORLDINFO *world) {
+    TRAFFICANIMSYS_s *traffic;
+    TRAFFICANIM_s *entry;
+    i32 i;
+    UpdateZamArrow(world);
+    traffic = world->trafficanim_sys;
+    if (traffic == NULL || player == NULL) {
+        return;
+    }
+    if (player->position.z < traffic_test_z) {
+        if (traffic->side == -1) {
+            return;
+        }
+        traffic->side = -1;
+    } else {
+        if (traffic->side == 1) {
+            return;
+        }
+        traffic->side = 1;
+    }
+    entry = traffic->animations;
+    for (i = 0; i < traffic->animation_count; i++, entry++) {
+        if (player->position.z < traffic_test_z) {
+            entry->disabled = entry->direction == 1;
+        } else {
+            entry->disabled = entry->direction == -1;
+        }
+    }
+}
+
+extern "C" void BountyHunterPursuitD_Reset(WORLDINFO *world) {
+    LevGizmo[0] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator1");
+    LevGizmo[1] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator2");
+    LevGizmo[2] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator3");
+    LevGizmo[3] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator4");
+    LevGizmo[4] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator5");
+    LevGizmo[5] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator6");
+    LevGizmo[6] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator7");
+    LevGizmo[7] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator8");
+    LevGizmo[8] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator9");
+    LevGizmo[9] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator10");
+    LevGizmo[10] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator11");
+    LevGizmo[11] = GizmoFindByName(world->gizmo_sys, blowup_gizmotype_id, "generator12");
+    LevGameObject[0] = GetNamedGameObject(world->ai_sys, "ai_zam");
+}
+
+extern "C" void BountyHunterPursuitD_Update(WORLDINFO *world) {
+    f32 nearest_distance_sq;
+    f32 distance_sq;
+    f32 distance;
+    GIZMOBLOWUP *nearest;
+    GIZMOBLOWUP *generator;
+    i32 i;
+    NUVEC delta;
+    if (LevGameObject[0] == NULL || LevGameObject[0]->player.shield_hitpoints == 0) {
+        return;
+    }
+    nearest_distance_sq = 1000000000.0f;
+    nearest = NULL;
+    for (i = 0; i < 12; i++) {
+        if (LevGizmo[i] != NULL) {
+            generator = (GIZMOBLOWUP *)LevGizmo[i]->object;
+            if ((generator->status_flags & BLOWUP_STATUS_BLOWN_UP) == 0) {
+                distance_sq = NuVecDistSqr(&generator->position, &LevGameObject[0]->collision_position, NULL);
+                if (distance_sq < nearest_distance_sq) {
+                    nearest_distance_sq = distance_sq;
+                    nearest = generator;
+                }
+            }
+        }
+    }
+    if (nearest != NULL) {
+        if (nearest_distance_sq < pursuit_laser_range * pursuit_laser_range) {
+            distance = NuVecDist(&LevGameObject[0]->collision_position, &nearest->position, &delta);
+            NuLgtLaser(pursuit_laser_type, pursuit_laser_width, pursuit_laser_segment, pursuit_laser_wobble, &nearest->position, &delta,
+                       0xff808040, pursuit_laser_end_width, distance);
+        }
+    } else {
+        LevGameObject[0]->player.shield_hitpoints = 0;
+        DrawBossHitPoints(LevGameObject[0]);
     }
 }

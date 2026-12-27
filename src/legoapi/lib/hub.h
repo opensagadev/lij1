@@ -256,37 +256,41 @@ enum AREA_FLAGS {
     AREAFLAG_NO_COMPLETION_POINTS = 0x2000                                  /* no_completion_points */
 };
 
-typedef struct area_data_s {                    // size 0x9c
+typedef struct area_data_s {                    // size 0xac
     char dir[0x40];                             // 0x00
     char file[0x20];                            // 0x40
     i16 levels[12];                             // 0x60
     i16 name_id;                                // 0x78
-    u16 flags;                                  // 0x7a
-    u8 index;                                   // 0x7c
-    u8 level_count;                             // 0x7d
-    i8 cheat;                                   // 0x7e
-    u8 super_counter_count;                     // 0x7f
-    struct area_supercounter_s *super_counters; // 0x80
-    u16 challenge_trial_time;                   // 0x84
-    i8 episode_index;                           // 0x86
-    i8 area_index;                              // 0x87
-    i16 area_music;                             // 0x88
-    i16 minikit_id;                             // 0x8a
+    u8 unknown_007a[0x2];                       // 0x007a
+    u16 flags;                                  // 0x7c
+    u8 unknown_007e[0x2];                       // 0x007e
+    u8 index;                                   // 0x80
+    u8 level_count;                             // 0x81
+    i8 cheat;                                   // 0x82
+    u8 super_counter_count;                     // 0x83
+    struct area_supercounter_s *super_counters; // 0x84
+    u16 challenge_trial_time;                   // 0x88
+    i8 episode_index;                           // 0x8a
+    i8 area_index;                              // 0x8b
+    i16 area_music;                             // 0x8c
+    i16 minikit_id;                             // 0x8e
 
     union { // size 0x8
 
         struct {                // size 0x8
-            u32 story_coins;    // 0x8c
-            u32 freeplay_coins; // 0x90
+            u32 story_coins;    // 0x90
+            u32 freeplay_coins; // 0x94
         };
 
         u32 true_hero_targets[2];
-    }; // 0x8c
+    }; // 0x90
 
-    i16 text_id;         // 0x94
-    u8 text_id_value;    // 0x96
-    u8 unknown_0097;     // 0x97
-    i16 *hub_player_ids; // 0x98
+    i16 text_id;          // 0x98
+    u8 text_id_value;     // 0x9a
+    u8 unknown_0097;      // 0x9b
+    u8 unknown_009c[0x4]; // 0x009c
+    i16 *hub_player_ids;  // 0xa0
+    u8 unknown_00a4[0x8]; // 0x00a4
 } AREA_DATA;
 
 #ifdef __cplusplus

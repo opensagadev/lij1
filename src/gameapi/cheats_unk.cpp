@@ -78,20 +78,3 @@ i32 CheatUnlocked(i32 cheat) {
     }
     return 0;
 }
-
-// The fields of the menu this file reads.
-typedef struct CHEATMENU_s {
-    u8 pad0[0x34];
-    i32 selected; // 0x34
-    u8 pad38[0x64 - 0x38];
-    i32 confirm; // 0x64
-    i32 cancel;  // 0x68
-} CHEATMENU_s;
-
-void SurfaceMaskOn(u32 *surface_mask) {
-    *surface_mask = 0x20;
-}
-
-void SurfaceMaskOff(u32 *surface_mask) {
-    *surface_mask = 0;
-}

@@ -28,7 +28,7 @@ game with the same compiler, saga's for another compiler too: both are starting 
 
 ## Proving a change
 
-`make proof` formats `src/`, brings `config/symbols.csv` up to date, checks every function against the manifest as CI
+`make proof` formats `src/`, brings `config/symbols.csv` up to date, checks every function against the original's hashes as CI
 does, and writes the result into `matching.json`. Then it compares the exact functions with the executable
 (`tools/match.py`) and writes the numbers into the README and `docs/badges/`. It fails when a function that was exact no
 longer is. If that is meant, `tools/decomp.py results 0x...` records it. The log of the comparison is `build/match.log`.
@@ -37,7 +37,7 @@ The parts, when you need one:
 
 | run | what it checks | needs |
 |---|---|---|
-| `make check` | every function that `matching.json` calls exact, and every new one, against [the manifest](manifest.md). CI runs this one, and its answer is the final one | VC8 |
+| `make check` | every function that `matching.json` calls exact, and every new one, against [the hash of the original's](manifest.md). CI runs this one, and its answer is the final one | VC8 |
 | `make check-source` | the forms [source-rules.md](source-rules.md) bans, and clang-tidy. CI runs it too | VC8, clang-tidy |
 | `make link` | the source files fit together into one program, `build/LEGOIndy.exe` ([what it is](#the-linked-program)). CI runs it too | VC8 |
 | `make match` | the same against the real bytes, with a diff, and what each relocation points at | VC8, exe |
@@ -64,7 +64,7 @@ It needs the game's `binkw32.dll` beside it to start. CI uploads the program of 
 | a function moves to another file | move it, then `tools/decomp.py symbols` | `LAYOUT`, if the files' address ranges now cross |
 | a real name turns up | rename it in `src/`, then `tools/decomp.py symbols`; for an unwritten function, add it to `config/confirmed.txt` | |
 | a name is proven wrong | add the address to `config/rejected.txt` with the reason, then `make refresh` | |
-| Ghidra missed a function | give it a row (`tools/decomp.py symbols --set`); if `make check` says `no manifest entry`, add it to `config/starts.txt`, then `make refresh` | `make check` fails until the manifest has it |
+| Ghidra missed a function | give it a row (`tools/decomp.py symbols --set`); if `make check` says `has no hash there`, add it to `config/starts.txt`, then `make proof` | `make check` fails until the manifest has it |
 | a function becomes exact | delete its note; `make proof` records the match | `LINT`, naming the note |
 | matched code outside the counted ranges | add the range to `GAME` in `tools/progress.py`, then `make refresh` | `make progress` prints `NOT COUNTED` |
 

@@ -71,7 +71,7 @@ extern "C" {
 }
 #endif
 
-struct game_message_s {              // size 0x114
+struct game_message_s {              // size 0x118
     const char *text;                // 0x000
     char text_buffer[0x78];          // 0x004
     NUVEC position_a;                // 0x07c
@@ -101,23 +101,24 @@ struct game_message_s {              // size 0x114
     u8 blue;                         // 0x0f6
     u8 alpha;                        // 0x0f7
     u8 active;                       // 0x0f8
-    u8 has_start_position;           // 0x0f9
-    u8 expired;                      // 0x0fa
-    u8 parameter_fb;                 // 0x0fb
-    u8 parameter_fc;                 // 0x0fc
-    i8 player_index;                 // 0x0fd
-    u8 target_is_coin_total;         // 0x0fe
-    u8 allow_temporary;              // 0x0ff
-    GAME_MESSAGE_CALLBACK delay_fn;  // 0x100
-    GAME_MESSAGE_CALLBACK tick_fn;   // 0x104
-    GAME_MESSAGE_CALLBACK update_fn; // 0x108
+    u8 unknown_00f9[0x4];            // 0x00f9
+    u8 has_start_position;           // 0x0fd
+    u8 expired;                      // 0x0fe
+    u8 parameter_fb;                 // 0x0ff
+    u8 parameter_fc;                 // 0x100
+    i8 player_index;                 // 0x101
+    u8 target_is_coin_total;         // 0x102
+    u8 allow_temporary;              // 0x103
+    GAME_MESSAGE_CALLBACK delay_fn;  // 0x104
+    GAME_MESSAGE_CALLBACK tick_fn;   // 0x108
+    GAME_MESSAGE_CALLBACK update_fn; // 0x10c
 
     union { // size 0x4
         void *parameter_10c;
         void (*draw_fn)(struct game_message_s *, NUVEC *, f32);
-    }; // 0x10c
+    }; // 0x110
 
-    GAME_MESSAGE_CALLBACK end_fn; // 0x110
+    GAME_MESSAGE_CALLBACK end_fn; // 0x114
 };
 
 #ifdef __cplusplus

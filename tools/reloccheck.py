@@ -31,10 +31,8 @@ or target + addend - (site + 4) (REL32), after following the original link's
 incremental-link thunks. Anything unresolved counts as unverified.
 Exit code = number of bad relocations (capped at 255).
 
-The checking is independent of where the original's operands come from: here
-they are read from the exe (Exe); tools/manifest.py verify, which runs with no
-exe, feeds the same checks from the manifest's recorded operands and the
-hashes in config/consts.tsv (docs/manifest.md).
+tools/manifest.py verify needs no exe for its answer: it compares hashes
+(docs/manifest.md). This says which address in a function is the wrong one.
 """
 import sys
 from pathlib import Path

@@ -2,7 +2,10 @@
 // gameapi/unk_lb1x00642690.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include "lb1/gameapi/gamemsg_unk.h"
+#include "lb1/gameapi/timer_unk.h"
 #include "lb1/nu2api/nucore/numem.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/gameapi/gameapi_types.h"
@@ -310,4 +313,24 @@ i32 FUN_0061b520(char *obj, i32 flag) {
         }
     }
     return 0;
+}
+
+extern ADDGAMEMSG AddGameMsg_Default;
+extern char *g_unk00a90270;
+
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
+
+void *AddPulseGameMsg(void *position, f32 intensity) {
+    ADDGAMEMSG msg;
+    msg = AddGameMsg_Default;
+    msg.scale = 2.5f;
+    msg.text = g_unk00a90270;
+    msg.position = (nuvec_s *)position;
+    msg.flags = 0x87;
+    msg.b4f = 4;
+    msg.alpha =
+        (u8)(i32)((f32)(u8)(i32)(NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0f)) * 48.0 +
+                                 80.0) *
+                  intensity);
+    return AddGameMsg(&msg);
 }

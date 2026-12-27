@@ -81,45 +81,9 @@ void Tube_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 }
 
-struct Unklb1x005e5230Obj {
-    u8 pad00[0x20];
-    f32 f20;
-    u8 pad24[0x2c - 0x24];
-    f32 f2c;
-    f32 f30;
-    u8 pad34[4];
-    f32 f38;
-    f32 f3c;
-    u8 pad40[4];
-    u8 flags; // 0x44
-};
+void Tubes_Reset(void *world_ptr, void *unused, void *progress_ptr);
 
-void Tubes_Reset(void *world_ptr, void *unused, void *progress_ptr) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    TUBEPROGRESS *progress = (TUBEPROGRESS *)progress_ptr;
-    if (world == NULL) {
-        return;
-    }
-    TUBE *tube = world->tubes;
-    if (tube == NULL) {
-        return;
-    }
-    for (i32 i = 0; i < world->tube_count; i++, tube++) {
-        tube->top = tube->height + tube->position.y;
-        tube->active = 1;
-        tube->visible = 1;
-        tube->radius_sq = tube->radius * tube->radius;
-        if (progress != NULL && i < 32) {
-            i32 word = i / 32;
-            u32 bit = 1 << (i & 31);
-            tube->visible = (progress->visible[word] & bit) != 0;
-            tube->active = (progress->active[word] & bit) != 0;
-        }
-    }
-}
-
-void Tubes_Draw(void *world, void *unused, f32 dt) {
-}
+void Tubes_Draw(void *world, void *unused, f32 dt);
 
 i32 Tubes_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -206,62 +170,6 @@ i32 Tubes_Load(void *world, void *unused);
 
 void Tubes_Update(void *world, void *unused, f32 dt);
 
-struct BitsObjlb1x005e57f0 {
-    u8 pad0[0x48];
-    u32 bits[1];
-};
-
-struct Unk005e54c0A {
-    char pad0[0x30];
-    f32 f30;
-    char pad34[4];
-    f32 f38;
-    char pad3c[0x90 - 0x3c];
-    f32 f90;
-    char pad94[0x9c - 0x94];
-    f32 f9c;
-    char pada0[0xe0 - 0xa0];
-    f32 fe0;
-};
-
-struct Unk005e54c0B {
-    char pad0[0x1c];
-    f32 f1c;
-    f32 f20;
-    f32 f24;
-    char pad28[0x30 - 0x28];
-    f32 f30;
-    char pad34[4];
-    f32 f38;
-    char pad3c[0x44 - 0x3c];
-    u32 flags;
-};
-
-struct Unklb1x_5e5_570P24 {
-    char pad0[0x13c];
-    u32 flags; // 0x13c
-};
-
-struct Unklb1x_5e5_570P54 {
-    char pad0[0x24];
-    Unklb1x_5e5_570P24 *p24; // 0x24
-};
-
-struct Unklb1x_5e5_570Obj {
-    char pad0[0x54];
-    Unklb1x_5e5_570P54 *p54; // 0x54
-    char pad58[0x80 - 0x58];
-    f32 x80;
-    f32 y80;
-    f32 z80;
-    char pad8c[0x17c - 0x8c];
-    f32 f17c;
-    char pad180[0x188 - 0x180];
-    f32 f188;
-    char pad18c[0x1dc - 0x18c];
-    f32 radius;
-};
-
 struct __declspec(align(16)) NUVEC4 {
     f32 x, y, z, w;
 
@@ -280,76 +188,6 @@ inline NUVEC4 operator*(f32 s, const NUVEC4 &v) {
     return r;
 }
 struct GameObject_s;
-
-struct Unklb1x_5e5_850Obj {
-    char pad0[0x80];
-    nuvec_s v80; // 0x80
-    char pad8c[0x1fc - 0x8c];
-    u8 b1fc; // 0x1fc
-    char pad1fd[0x9bc - 0x1fd];
-    TUBE *link; // 0x9bc
-    i32 i9c0;   // 0x9c0
-    i32 i9c4;   // 0x9c4
-    char pad9c8[0x9db - 0x9c8];
-    signed char slot; // 0x9db
-    char pad9dc[0x131c - 0x9dc];
-    u8 b131c; // 0x131c
-    char pad131d[0x1418 - 0x131d];
-    u32 flags1418; // 0x1418
-};
-
-struct HeadCharInfo {
-    u32 pad0[2];
-    u64 flags; // 0x08
-};
-
-struct Unklb1x_5e5_a20Link {
-    char pad0[0x44];
-    u32 flags;
-};
-
-struct Unklb1x_5e5_a20Obj {
-    char pad0[0x9bc];
-    Unklb1x_5e5_a20Link *link;
-    char pad9c0[0x9db - 0x9c0];
-    signed char slot;
-};
-
-struct TubeCharModel {
-    u8 pad0[4];
-    u8 flags4;
-};
-
-struct TubeObj {
-    u8 pad0[0x54];
-    TubeCharModel *model; // 0x54
-    u8 pad58[0x80 - 0x58];
-    nuvec_s pos; // 0x80
-    u8 pad8c[0x1fc - 0x8c];
-    u32 flags1fc; // 0x1fc
-    f32 move_x;   // 0x200
-    u8 pad204[4];
-    f32 move_z; // 0x208
-    u8 pad20c[0x257 - 0x20c];
-    u8 dead; // 0x257
-    u8 pad258;
-    u8 object_id; // 0x259
-    u8 pad25a[0x8b4 - 0x25a];
-    nuvec_s contact_normal; // 0x8b4
-    u8 pad8c0[0x13c4 - 0x8c0];
-    nuvec_s *context_target; // 0x13c4
-    u8 pad13c8[0x15b0 - 0x13c8];
-    i16 id; // 0x15b0
-    u8 pad15b2[0x15c0 - 0x15b2];
-    u8 contact_count; // 0x15c0
-    u8 pad15c1[0x1648 - 0x15c1];
-};
-
-struct GAMECHARACTERDATA_s {
-    u8 pad0[0x144];
-    u32 flags144;
-    u8 pad148[0x240 - 0x148];
-};
 
 ADDGIZMOTYPE *Tubes_RegisterGizmo(i32 type_id) {
     static char *name = "Tube";
@@ -435,11 +273,6 @@ struct HeadJoint {
     u8 joint;       // 0x30
     u8 flags;       // 0x31
     u16 pad32;
-};
-
-struct HeadApiCharSys {
-    u32 pad0[2];
-    i32 model_id_capacity; // 0x08
 };
 
 struct HeadObj {
@@ -588,81 +421,3 @@ void AddFootSteps(HeadObj *object) {
         PlayFootStepSfx((GameObject_s *)object);
     }
 }
-
-struct Unklb1x_5e6_220Inner {
-    char pad0[0x24];
-    char *p24;
-};
-
-struct Unk5e6220B {
-    char pad0[0x54];
-    Unklb1x_5e6_220Inner *p54;
-};
-
-i32 CollectMatching(Unk5c9e20Obj *obj, Unk5e7600Ent *ents, i32 n, u32 mask, i16 *out, i32 max) {
-    i32 found = 0;
-    for (i32 i = 0; i < n; i++) {
-        if (mask == 0 || (ents[i].mask & mask) == mask) {
-            if (obj->flags[i] != 0 && found < max) {
-                out[found] = (i16)i;
-                found++;
-            }
-        }
-    }
-    return found;
-}
-
-i32 PickRandomExcluding_005c9e80(i16 *list, i32 count, i32 exclude) {
-    i32 v;
-    if (list == 0 || count < 1) {
-        return -1;
-    }
-    if (count == 1) {
-        return list[0];
-    }
-    do {
-        v = list[qrand() / (0xffff / count + 1)];
-    } while (exclude != -1 && v == exclude);
-    return v;
-}
-
-struct Unk005e7ab0Entry {
-    short a;
-    unsigned short b;
-};
-
-struct Unklb1x_5e7_900Obj {
-    char pad0[8];
-    char packet[0x50 - 8];
-    void *model;
-    char pad54[0x9d0 - 0x54];
-    i16 anim;
-};
-
-struct Unk5e76b0Ent {
-    i16 f0;
-    char pad2[2];
-    i16 anim;
-    char pad6[2];
-    f32 lo;
-    f32 hi;
-    char pad10[4];
-    u32 flags;
-    char pad18[0x2c - 0x18];
-};
-
-struct Unklb1x_5e7_6b0Sub {
-    char pad0[0x28];
-    Unk5e76b0Ent *list;
-};
-
-struct Unklb1x_5e7_6b0Obj {
-    char pad0[8];
-    char packet[0x4c];
-    Unklb1x_5e7_6b0Sub *sub;
-};
-
-struct Unk5e7980Fpar {
-    char pad0[0x910];
-    char *word;
-};

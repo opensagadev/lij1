@@ -7,17 +7,9 @@
 #include "legoapi/misc/gamemain.h"
 #include "legoapi/misc/utilities.h"
 #include "legoapi/render/fx.h"
-#include "legoapi/world/levels/episodeV.h"
 #include "legoapi/world/levels/levels.h"
-#include "legoapi/world/world.h"
-#include "legogame/game.h"
-#include "nu2api/nu3d/nu3d_includes.h"
-#include "nu2api/nu3d/nuhspecial.h"
-#include "nu2api/nu3d/nuspline.h"
 #include "nu2api/numath/numath_includes.h"
-#include "nu2api/numath/numtx.h"
 #include "nu2api/numath/nutrig.h"
-#include "nu2api/numath/nuvec.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
@@ -29,22 +21,9 @@ extern "C" {
     i32 droid_hack = 0;
     nuhspecial_s *hothtroopers = 0;
     static i32 trooperteamcount = 0;
-    static f32 teamswitchtimer = 0.0f;
-    // Both PC indices are masked to two bits.
-    static i32 TrooperStepFrames[4] = {1, 2, 1, 0};
     static f32 trooperspeedtab[4] = {0.3f, 0.4f, 0.5f, 0.6f};
     i32 TrooperGameDebris[4] = {-1, -1, -1, -1};
     f32 MiniTrooperTurnRate = 3.0f;
-    f32 MiniTrooperHopHeight = 0.04f;
-    i32 MiniTrooperGroundRefreshMask = 15;
-
-    /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-    static f32 SimpletonsFabs(f32 f) {
-        f32 rv;
-
-        *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-        return rv;
-    }
 
     static void SimpletonsVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
         destination->x = source->x;
@@ -63,21 +42,6 @@ extern "C" {
         matrix->m13 = 0.0f;
         matrix->m20 = 0.0f;
         matrix->m21 = -sine;
-        matrix->m22 = cosine;
-        matrix->m23 = 0.0f;
-        SimpletonsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
-    }
-
-    static void MiniTrooperYawMatrix(NUMTX *matrix, i32 angle) {
-        const f32 cosine = NU_COS_LUT(angle);
-        const f32 sine = NU_SIN_LUT(angle);
-        matrix->m00 = cosine;
-        matrix->m01 = 0.0f;
-        matrix->m02 = -sine;
-        matrix->m03 = 0.0f;
-        SimpletonsVuVecCopy(&matrix->rows[1], &ANI3_EVAL_IDENTITY_MATRIX.rows[1]);
-        matrix->m20 = sine;
-        matrix->m21 = 0.0f;
         matrix->m22 = cosine;
         matrix->m23 = 0.0f;
         SimpletonsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
@@ -124,6 +88,72 @@ extern "C" {
         }
         *distance = nearest;
         return result;
+    }
+
+    static i32 MiniTrooperCheckFormation(minitrooperteam_s *team, minisnowtrooper_s *trooper) {
+        NUVEC delta;
+        delta.x = trooper->shot_position.x - (team->origin_x + team->troopers[trooper->formation_index].formation_x);
+        delta.z = trooper->shot_position.z - (team->origin_z + team->troopers[trooper->formation_index].formation_z);
+        if ((f64)(delta.x * delta.x + delta.z * delta.z) <= (f64)(0.2f * 0.2f)) {
+            trooper->stopped = 1;
+            return 1;
+        }
+        return 0;
+    }
+
+    static void MiniTrooperMove(minisnowtrooper_s *trooper) {
+        if (trooper->stopped == 0) {
+            NUVEC movement = v001;
+            movement.z = trooperspeedtab[trooper->slot] * (movement.z * FRAMETIME);
+            NuVecRotateY(&movement, &movement, trooper->rotation);
+            trooper->shot_position.x += movement.x;
+            trooper->shot_position.z += movement.z;
+        }
+    }
+
+    static void MiniTrooperStep(minisnowtrooper_s *trooper) {
+        f32 step_time = 1.0f / (f32)(i32)trooper->speed_divisor;
+        if (trooper->timer >= step_time) {
+            trooper->step_frame = trooper->step_frame + 1;
+            if (trooper->step_frame > 3) {
+                trooper->step_frame = 0;
+            }
+            trooper->timer = 0.0f;
+        }
+        trooper->timer += FRAMETIME;
+    }
+
+    static void MiniTrooperDebris(WORLDINFO *world, minitrooperteam_s *team, i32 trooper_index) {
+        if (team->state_flags & 1) {
+            NUVEC position = {team->troopers[trooper_index].shot_position.x, team->height, team->troopers[trooper_index].shot_position.z};
+            i32 effect_index = TrooperGameDebris[0];
+            if (effect_index >= 0 && effect_index < world->game_debris_sys->capacity &&
+                world->game_debris_sys->entries[effect_index].effect != -1) {
+                AddVariableShotDebrisEffect(world->game_debris_sys->entries[effect_index].effect, &position, 80, 0, 0);
+            }
+            AddGameDebris(world->game_debris_sys, TrooperGameDebris[1], &position);
+            AddGameDebris(world->game_debris_sys, TrooperGameDebris[2], &position);
+            AddGameDebris(world->game_debris_sys, TrooperGameDebris[3], &position);
+        }
+        team->debris_timer = (f32)qrand() * (4.0f / 65535.0f) + 2.0f;
+    }
+
+    static GAMEOBJECT *MiniTrooperNearestPlayer(minitrooperteam_s *team) {
+        if (player != NULL) {
+            NUVEC second;
+            NUVEC first;
+            first.x = player->collision_position.x - team->position.x;
+            first.z = player->collision_position.z - team->position.z;
+            if (player2 != NULL) {
+                second.x = player2->collision_position.x - team->position.x;
+                second.z = player2->collision_position.z - team->position.z;
+                if (first.x < second.x && first.z < second.z) {
+                    return player2;
+                }
+            }
+            return player;
+        }
+        return NULL;
     }
 
     static void GenerateTrooperTeamShape(minitrooperteam_s *team, i32 initialize_rotation) {
@@ -217,54 +247,6 @@ extern "C" {
         }
     }
 
-    static i32 MiniTrooperCheckFormation(minitrooperteam_s *team, minisnowtrooper_s *trooper) {
-        NUVEC delta;
-        delta.x = trooper->shot_position.x - (team->origin_x + team->troopers[trooper->formation_index].formation_x);
-        delta.z = trooper->shot_position.z - (team->origin_z + team->troopers[trooper->formation_index].formation_z);
-        if ((f64)(delta.x * delta.x + delta.z * delta.z) <= (f64)(0.2f * 0.2f)) {
-            trooper->stopped = 1;
-            return 1;
-        }
-        return 0;
-    }
-
-    static void MiniTrooperMove(minisnowtrooper_s *trooper) {
-        if (trooper->stopped == 0) {
-            NUVEC movement = v001;
-            movement.z = trooperspeedtab[trooper->slot] * (movement.z * FRAMETIME);
-            NuVecRotateY(&movement, &movement, trooper->rotation);
-            trooper->shot_position.x += movement.x;
-            trooper->shot_position.z += movement.z;
-        }
-    }
-
-    static void MiniTrooperStep(minisnowtrooper_s *trooper) {
-        f32 step_time = 1.0f / (f32)(i32)trooper->speed_divisor;
-        if (trooper->timer >= step_time) {
-            trooper->step_frame = trooper->step_frame + 1;
-            if (trooper->step_frame > 3) {
-                trooper->step_frame = 0;
-            }
-            trooper->timer = 0.0f;
-        }
-        trooper->timer += FRAMETIME;
-    }
-
-    static void MiniTrooperDebris(WORLDINFO *world, minitrooperteam_s *team, i32 trooper_index) {
-        if (team->state_flags & 1) {
-            NUVEC position = {team->troopers[trooper_index].shot_position.x, team->height, team->troopers[trooper_index].shot_position.z};
-            i32 effect_index = TrooperGameDebris[0];
-            if (effect_index >= 0 && effect_index < world->game_debris_sys->capacity &&
-                world->game_debris_sys->entries[effect_index].effect != -1) {
-                AddVariableShotDebrisEffect(world->game_debris_sys->entries[effect_index].effect, &position, 80, 0, 0);
-            }
-            AddGameDebris(world->game_debris_sys, TrooperGameDebris[1], &position);
-            AddGameDebris(world->game_debris_sys, TrooperGameDebris[2], &position);
-            AddGameDebris(world->game_debris_sys, TrooperGameDebris[3], &position);
-        }
-        team->debris_timer = (f32)qrand() * (4.0f / 65535.0f) + 2.0f;
-    }
-
     static void TrooperTeamSetStateCode(minitrooperteam_s *team) {
         team->route_index = team->waypoint_index;
         team->waypoint_index = qrand() / (0xffff / team->waypoint_count + 1);
@@ -300,24 +282,6 @@ extern "C" {
             trooper->formation_index = static_cast<u8>(i);
         }
         team->mode_changed = 1;
-    }
-
-    static GAMEOBJECT *MiniTrooperNearestPlayer(minitrooperteam_s *team) {
-        if (player != NULL) {
-            NUVEC second;
-            NUVEC first;
-            first.x = player->collision_position.x - team->position.x;
-            first.z = player->collision_position.z - team->position.z;
-            if (player2 != NULL) {
-                second.x = player2->collision_position.x - team->position.x;
-                second.z = player2->collision_position.z - team->position.z;
-                if (first.x < second.x && first.z < second.z) {
-                    return player2;
-                }
-            }
-            return player;
-        }
-        return NULL;
     }
 
     i32 TrooperShoot(WORLDINFO *world, minitrooperteam_s *team, minisnowtrooper_s *trooper, u16 *shot_angle, i32 team_index) {

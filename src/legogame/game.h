@@ -87,30 +87,31 @@ typedef struct gamesave_s { // size 0x7e4c
 
     u32 hint_completion_bits[3]; // 0x7c08
     u32 coins;                   // 0x7c14
+    u8 unknown_7c18[0x124];      // 0x7c18
 
     union {                         // size 0x4
         STATUSCOLLECT_s completion; /* CustomiserCompletionSave points here */
 
         struct {                        // size 0x4
-            u16 completion_points;      // 0x7c18
-            u8 gold_bricks;             // 0x7c1a
-            u8 customizer_weirdo_flags; // 0x7c1b
+            u16 completion_points;      // 0x7d3c
+            u8 gold_bricks;             // 0x7d3e
+            u8 customizer_weirdo_flags; // 0x7d3f
         };
-    }; // 0x7c18
+    }; // 0x7d3c
 
-    u8 hub_buildit_completed; // 0x7c1c
+    u8 hub_buildit_completed; // 0x7d40
 
     union { // size 0x1
         u8 losttemple_trailer_watched;
         u8 lost_temple_area_complete;
         u8 bolt_unlocked; /* the shop's Bolt entry is unlocked */
-    }; // 0x7c1d
+    }; // 0x7d41
 
-    u8 reserved_7c1e[2];                       // 0x7c1e
-    f32 game_time;                             // 0x7c20
-    GAME_CUSTOMISER_START customiser_start[2]; // 0x7c24
-    MISSION_SAVE_READER mission_save;          // 0x7c94
-    u8 character_save[0x154];                  // 0x7cf8
+    u8 reserved_7d42[2];                       // 0x7d42
+    f32 game_time;                             // 0x7d44
+    GAME_CUSTOMISER_START customiser_start[2]; // 0x7d48
+    MISSION_SAVE_READER mission_save;          // 0x7db8
+    u8 character_save[0x154];                  // 0x7e1c
 } GAMESAVE;
 
 #ifdef __cplusplus
@@ -150,12 +151,12 @@ extern "C" {
 
     extern i32 LegoObjectIconQuestion;
 
-    typedef struct CUT_DRAW_SETTINGS { // size 0x8
+    typedef struct CUT_DRAW_SETTINGS { // size 0xb
         i16 blaster_object_0;          // 0x0
         i16 blaster_object_1;          // 0x2
-        i16 object_id;                 // 0x4
-        i8 cheat_id;                   // 0x6
-        u8 normal_layers;              // 0x7
+        u8 unknown_0004[0x4];          // 0x0004
+        i16 object_id;                 // 0x8
+        u8 normal_layers;              // 0xa
     } CUT_DRAW_SETTINGS;
 
     extern i32 CutSceneLookupAllDebrisPages;

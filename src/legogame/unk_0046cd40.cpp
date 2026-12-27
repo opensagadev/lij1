@@ -28,12 +28,6 @@ f32 CurrentHintAlpha(void) {
     return alpha * hintsys.alpha;
 }
 
-void NextStatusStage(struct STATUSPACKET_s *);
-
-i32 AddToCollection(i32);
-
-extern i16 StatusNewCharacterIds[8];
-
 struct STATUS_STAGE_s {                                                                          // size 0x20
     void (*draw_callback)(struct STATUS_STAGE_s *arg0, struct STATUSPACKET_s *arg1, i32 arg2);   // 0x00
     void (*update_callback)(struct STATUS_STAGE_s *arg0, struct STATUSPACKET_s *arg1, f32 arg2); // 0x04
@@ -51,44 +45,6 @@ typedef struct STATUSPACKET_s STATUSPACKET_s;
 
 typedef struct STATUS_STAGE_s STATUS_STAGE_s;
 
-void CollectCharcters_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-    if (stage->step == 0) {
-        stage->step = 1;
-    }
-    while (StatusNewCharacterIds[(i32)((u32)stage->step - 1u)] != -1) {
-        AddToCollection(StatusNewCharacterIds[(i32)((u32)stage->step - 1u)]);
-        stage->step = (i32)((u32)stage->step + 1u);
-    }
-    NextStatusStage(packet);
-    NextStatusStage(packet);
-}
-
-void CollectCharactersOff_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
-}
-
 #define STATUS_STEP_RUNNING 1
 
 #define STATUS_STEP_START 0
-
-void CollectCharactersOff_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
-    switch (stage->step) {
-        case STATUS_STEP_START:
-            stage->step = STATUS_STEP_RUNNING;
-            stage->step_time = 0.0f;
-            stage->step_duration = 1.0f;
-            break;
-        case STATUS_STEP_RUNNING: {
-            f32 accumulated = stage->step_time;
-            accumulated += elapsed;
-            stage->step_time = accumulated;
-            if (stage->step_time >= stage->step_duration) {
-                NextStatusStage(packet);
-            }
-            break;
-        }
-    }
-}
-
-extern f32 g_unk0090fa88;
-// from saga-pc legoapi/status_alternate.cpp
-f32 StatusAltTextScale = g_unk0090fa88;

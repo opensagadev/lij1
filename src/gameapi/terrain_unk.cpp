@@ -36,10 +36,6 @@ struct APIOBJECTSYS_s {
     void *objects; // 0x4
 };
 
-struct LightningMtlView {
-    void DestroyMtls();
-};
-
 typedef struct PORTALDOOR_s {
     u32 pad0[3];
     u16 flags; // 0xc
@@ -105,107 +101,8 @@ struct WorldScene_s {
 };
 
 extern WORLDINFO WorldInfo[]; // 0xa660 bytes in all
-WORLDINFO *WORLD = &WorldInfo[0];
-
-// from saga legoapi/world/world.cpp
-WORLDINFO *WorldInfo_CurrentlyActive(void) {
-    return WORLD;
-}
-
-i32 WorldInfo_OtherLevel(WORLDINFO *world) {
-    WORLDINFO *other = &WorldInfo[0];
-    if (world == &WorldInfo[0]) {
-        other = &WorldInfo[1];
-    }
-    if (other->loaded != 0) {
-        return other->level_idx;
-    }
-    return -1;
-}
-
-extern "C" void SetUnk00a23770(void *value);
-
-void Unk_00556ef0(void);
-
-extern "C" void SetUnk00a23778(void *value);
-
-void WorldInfo_Register(WORLDINFO *world) {
-    SetUnk00a23770(world->current_gscn);
-    ((void (*)(void *))Unk_00556ef0)(world->current_gscn);
-    SetUnk00a23778(world->terrain);
-}
-
-void WorldInfo_UpdateRoomVisibility(WORLDINFO *world, i32 param) {
-    u8 *vis = world->rooms_visible;
-    world->room_visibility_flag = 1;
-    world->rooms_visible_ptr = vis;
-    memset(vis, 0, 0x100);
-    WorldScene_s *gscn;
-    i32 count;
-    if (param == 0 && (gscn = world->current_gscn) != 0 && (count = gscn->num_rooms) > 0) {
-        u8 *room = gscn->rooms;
-        u8 *out = world->rooms_visible_ptr;
-        for (i32 i = 0; i < count; i++) {
-            *out = (room[0x10] >> 2) & 1;
-            room += 0x18;
-            out++;
-        }
-    }
-}
 
 #include "lb1/nu2api/numath/nuvec_api.h"
-
-struct Line005c8350 {
-    f32 x0, y0, z0, x1, y1, z1;
-};
-
-struct Walllb1x005c8350 {
-    char pad0[8];
-    Line005c8350 *line;
-};
-
-struct World005c8350 {
-    char pad0[0x2b08];
-    Walllb1x005c8350 **walls;
-};
-
-struct Objlb1x005c8340 {
-    void Destroy();
-    Objlb1x005c8340 *Fn(int a);
-};
-
-struct WorldScene110 {
-    char pad0[0x110];
-    i32 f110;
-};
-
-struct WorldView140 {
-    char pad0[0x140];
-    WorldScene110 *scene;
-};
-
-extern i32 g_unk00ace8c8;
-
-void NuPortalInit(void);
-
-void NuPortalVisibility(WorldScene110 *);
-struct nugscn_s;
-
-void FUN_006c6fd0(nugscn_s *);
-
-void FUN_005b38a0(WorldView140 *w) {
-    if (w->scene != 0) {
-        if (g_unk00ace8c8 == 0 && w->scene->f110 == 0) {
-            NuPortalInit();
-            NuPortalVisibility(w->scene);
-            WorldInfo_UpdateRoomVisibility((WORLDINFO *)w, 0);
-        }
-        FUN_006c6fd0((nugscn_s *)w->scene);
-        if (w->scene->f110 != 0) {
-            WorldInfo_UpdateRoomVisibility((WORLDINFO *)w, 0);
-        }
-    }
-}
 
 struct DOOR_s {
     unsigned char pad0[0xd4];
@@ -213,53 +110,7 @@ struct DOOR_s {
     unsigned char pade0[0x128 - 0xe0];
 };
 
-struct CutStopInfo_unk {
-    unsigned char pad0[0xf4];
-    i16 skip_level; // 0xf4
-};
-
-struct LevelLoad_unk {
-    i16 level;
-    i16 first_level;
-    i16 second_level;
-    u8 flags; // 0x6
-    u8 pad7;
-};
-
 extern char *LDataList;
-
-struct StreamState00ab39d0 {
-    i32 abort;            // 0x0
-    f32 timer;            // 0x4
-    i32 target;           // 0x8
-    volatile i32 current; // 0xc
-};
-
-struct AreaViewlb1x005c9920 {
-    char pad0[0x7c];
-    u8 flags; // 0x7c
-    char pad7d[7];
-    u8 area; // 0x84
-};
-
-struct LevelViewlb1x005c9920 {
-    char pad0[0x64];
-    u32 flags; // 0x64
-};
-
-struct LDataViewlb1x005c9920 {
-    char pad0[0xab];
-    char area; // 0xab
-    char pad0ac[0x150 - 0xac];
-};
-
-struct WorldViewlb1x005c9920 {
-    char pad0[0x124];
-    i32 unk124; // 0x124
-    char pad128[4];
-    LevelViewlb1x005c9920 *level; // 0x12c
-    AreaViewlb1x005c9920 *area;   // 0x130
-};
 
 void LoadTerrainFile(WORLDINFO *world) {
     world->terrain = 0;

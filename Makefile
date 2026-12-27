@@ -22,12 +22,13 @@ link:
 clean:
 	rm -f build/*.obj build/*.d build/LEGOIndy.exe build/LEGOIndy.map build/binkw32.lib
 
-# before every commit: format, update config/symbols.csv, check against the manifest
+# before every commit: format, update config/symbols.csv, check against the hashes
 # as CI does (matching.json), compare with the exe, and write the numbers into
 # README.md and docs/badges/
 proof:
 	@$(MAKE) --no-print-directory fmt
 	tools/decomp.py symbols
+	tools/decomp.py retail
 	tools/decomp.py results
 	tools/match.py > build/match.log 2>&1 || { grep -E "^(DIFF|MISS|  wrong)" build/match.log || tail -20 build/match.log; exit 1; }
 	@tail -1 build/match.log
@@ -41,9 +42,10 @@ verify:
 match:
 	tools/match.py $(FUNC)
 
-# check src/ against config/manifest.tsv, as CI does (no exe needed):
-# this is the judge (docs/manifest.md)
+# check src/ against config/retail-hashes.csv, as CI does (no exe needed): this is the
+# judge (docs/manifest.md). BASE=FILE, an older one: its hashes must be unchanged
 check:
+	@[ -z "$(BASE)" ] || tools/decomp.py retail --base "$(BASE)"
 	tools/manifest.py verify -s
 
 # the whole listing of one function, side by side, also when it matches
@@ -107,7 +109,7 @@ refresh:
 	@mkdir -p build
 	@if [ -f "$(STATS)" ]; then tools/progress.py --functions "$(STATS)"; \
 	 else echo "refresh: no $(STATS) (make ghidra-import), config/functions.tsv left as it is"; fi
-	tools/manifest.py generate
+	tools/decomp.py retail
 	tools/decomp.py sagapc_match --names
 	tools/decomp.py linkmap > build/linkmap.md && mv build/linkmap.md docs/mapping/linkmap.md
 	tools/progress.py --refresh

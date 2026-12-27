@@ -88,26 +88,6 @@ void MiniKits_Init(VARIPTR *buffer, VARIPTR *end) {
     buffer->addr += (u32)CHARCOUNT * 4u;
 }
 
-extern ADDGAMEMSG AddGameMsg_Default;
-extern char *g_unk00a90270;
-
-struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
-
-void *AddPulseGameMsg(void *position, f32 intensity) {
-    ADDGAMEMSG msg;
-    msg = AddGameMsg_Default;
-    msg.scale = 2.5f;
-    msg.text = g_unk00a90270;
-    msg.position = (nuvec_s *)position;
-    msg.flags = 0x87;
-    msg.b4f = 4;
-    msg.alpha =
-        (u8)(i32)((f32)(u8)(i32)(NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0f)) * 48.0 +
-                                 80.0) *
-                  intensity);
-    return AddGameMsg(&msg);
-}
-
 struct Unklb1x_645_660Item {
     char pad0[0xb0];
     char *type; // special lives at +0x30

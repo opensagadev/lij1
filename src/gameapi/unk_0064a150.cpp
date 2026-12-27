@@ -45,52 +45,6 @@ typedef struct MINICUT_s {
 
 void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world);
 
-i32 GizMiniCut_GetMaxGizmos(void *world_ptr) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    return world->current_level->max_minicuts;
-}
-
-i32 GizMiniCut_GetNumOutputs(GIZMO *gizmo) {
-    return 2;
-}
-
-nuvec_s *GizMiniCut_GetPos(GIZMO *gizmo) {
-    if (gizmo == NULL || gizmo->object == NULL) {
-        return NULL;
-    }
-    MINICUT *minicut = (MINICUT *)gizmo->object;
-    if (minicut->part_count == 0) {
-        return NULL;
-    }
-    return minicut->parts[0].resolved_position;
-}
-
-struct Itemlb1x006704c0 {
-    char pad0[0x10];
-    char *names;
-    i32 count;
-    char pad18[0x30 - 0x18];
-};
-
-struct World006704c0 {
-    char pad0[0x2b0c];
-    void *gizmo_sys;
-    char pad2b10[0x5260 - 0x2b10];
-    Itemlb1x006704c0 *items;
-    char pad5264[4];
-    i32 item_count;
-};
-
-char *GizMiniCut_GetOutputName(GIZMO *gizmo, i32 output_index) {
-    switch (output_index) {
-        case 0:
-            return "Played";
-        case 1:
-            return "Playing";
-    }
-    return "Unknown!";
-}
-
 extern i32 MiniCutCam;
 extern i32 g_unk009c4170;
 
@@ -132,8 +86,6 @@ static void MiniCut_StartParts(MINICUT *cut) {
         }
     }
 }
-
-typedef i32 NUANG;
 
 extern i32 editor_active;
 
@@ -221,24 +173,7 @@ i32 GizMiniCut_GetGuid(GIZMO *gizmo) {
     return ((MINICUT *)gizmo->object)->guid;
 }
 
-struct Special0064a6a0 {
-    int a, b, c;
-};
-
 void GizMiniCut_Activate(GIZMO *gizmo, i32 active);
-
-struct MiniCutEntry {
-    char pad0[0x18];
-    u8 state;
-    char pad19[0x17];
-};
-
-struct MiniCutWorld {
-    char pad0[0x5260];
-    MiniCutEntry *entries;
-    char pad5264[4];
-    i32 count;
-};
 
 void GizMiniCut_Activate(GIZMO *gizmo, i32 active) {
     if (active != 0) {

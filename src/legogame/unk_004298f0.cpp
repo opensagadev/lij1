@@ -13,17 +13,7 @@ extern "C" void NuCameraSet(void *cam);
 
 extern "C" void DrawGameObjectsDraw(i32 a);
 
-void DrawGameObjects() {
-    const f32 saved_far_clip = CameraMtx.far_clip_override;
-    CameraMtx.far_clip_override = VehicleArea != 0 ? DrawGameObjectsVehicleFarClip : DrawGameObjectsFarClip;
-    if (CameraMtx.far_clip_override > saved_far_clip) {
-        CameraMtx.far_clip_override = saved_far_clip;
-    }
-    NuCameraSet(&CameraMtx);
-    DrawGameObjectsDraw(0);
-    CameraMtx.far_clip_override = saved_far_clip;
-    NuCameraSet(&CameraMtx);
-}
+void DrawGameObjects();
 struct GameObject_s;
 struct AISYS_s;
 struct MISSIONSYS_s;
@@ -288,27 +278,9 @@ struct CharSys_428e90 {
     i16 *model_ids; // 0x1c
 };
 
-// from saga-pc legogame/creature.cpp
-GameObject_s *AddCreature(i32 id, void *parameter) {
-    GameObject_s *object;
-    if ((u32)id > 0x153 || ((CharSys_428e90 *)apicharsys)->model_ids[id] == -1) {
-        return 0;
-    }
-    object = AddGameObject();
-    if (object == 0) {
-        return 0;
-    }
-    InitCreature(object, id, parameter);
-    return object;
-}
+GameObject_s *AddCreature(i32 id, void *parameter);
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_004298f0(f32 *v, f32 a, i32 i) {
-    v[0] = NuSinApprox(i);
-    v[1] = NuCosApprox(i);
-    NuVec4Set(v, a, a, a, a);
-}
+void Unk_InlineUser_004298f0(f32 *v, f32 a, i32 i);
 
 struct Unk42de40Flags {
     int pad0;
@@ -424,17 +396,7 @@ struct Unk42def0C {
     u32 f140c;
 };
 
-// from saga-pc legogame/dropinout.cpp
-i32 GetNumLocalPlayers(void) {
-    i32 count = 0;
-    if (Player[0] != 0 && (((Unk42def0A *)Player[0])->f1fc & 0x80)) {
-        count = 1;
-    }
-    if (Player[1] != 0 && (((Unk42def0A *)Player[1])->f1fc & 0x80)) {
-        count++;
-    }
-    return count < 0 ? 0 : count;
-}
+i32 GetNumLocalPlayers(void);
 
 struct CHARCONTEXTINFO {
     char pad0[8];
@@ -535,12 +497,7 @@ struct ADAPTIVEDIFFICULTY {
 
 extern ADAPTIVEDIFFICULTY adaptivedifficulty;
 
-void AdaptiveDifficultyReset(void) {
-    memset(&adaptivedifficulty, 0, sizeof(adaptivedifficulty));
-    adaptivedifficulty.level = 0;
-    adaptivedifficulty.accumulator = 0.5f;
-    adaptivedifficulty.time_elapsed = 0.0f;
-}
+void AdaptiveDifficultyReset(void);
 
 struct CHEAT_s;
 
@@ -560,26 +517,4 @@ struct Unk431ac0Ctr {
     f32 g;
 };
 
-f32 FUN_0042c710(Unk431ac0Ctr *c, f32 delta) {
-    if (c) {
-        if (Cheat_IsOn(&g_unk00909c28) && BonusArea == 0 && GAMEDEMO == 0) {
-            f32 v = delta + c->f;
-            c->f = v;
-            if (v >= 1.0f) {
-                if (c->i < 4) {
-                    c->i++;
-                    c->f = 0.5f;
-                    c->g = 0.0f;
-                }
-            } else if (v <= 0.0f) {
-                if (c->i > -4) {
-                    c->i--;
-                    c->f = 0.5f;
-                    c->g = 0.0f;
-                }
-            }
-        }
-        return c->f;
-    }
-    return 0.0f;
-}
+f32 FUN_0042c710(Unk431ac0Ctr *c, f32 delta);

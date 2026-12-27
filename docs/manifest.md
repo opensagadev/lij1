@@ -1,58 +1,40 @@
-# The manifest and the numbers
+# How a match is checked, and the numbers
 
-CI has no copy of the game, so it cannot compare our code with the original. `config/manifest.tsv` lets
-it anyway: per function, a hash of the original's bytes. `make check` compiles `src/`, hashes our bytes
-the same way, and compares.
+CI has no copy of the game, so it cannot compare our code with the original. `config/retail-hashes.csv` lets it
+anyway: a hash of the original's bytes, for each function and variable. `make check` compiles `src/`, fills in every
+address, and compares the hashes. saga-pc checks its matches the same way.
 
 ## What is in it
 
-One line per possible (start, length) of a function in the game:
+`address,size,sha256`, with the first 128 bits of the hash, for
 
-| column | what |
-|---|---|
-| `addr` | where the function starts |
-| `len` | how long it could be (some addresses have more than one candidate) |
-| `hash` | sha256 (128 bits) of the original's bytes, operands below zeroed |
-| `relocs` | `offset:target` the original calls/jumps to (must be relocations in ours) |
-| `values` | `offset:value` address-like operands (relocation in ours, or exactly this value) |
+- every length that a function of the game could have at each possible start. So a function that nobody has written yet
+  already has its row, and some have more than one
+- every variable that `src/` defines
+- every string literal, float constant, import and thunk that `config/symbols.csv` names. An import has the hash of its
+  name
 
-`config/consts.tsv` goes with it: `addr kind hash` for read-only data the
-operands point at (`4`/`8` = a float/double of that size, `s`/`w` = a narrow/wide
-string up to its NUL), 64 bits of sha256 each, so a float constant or string
-literal can be compared without the bytes being published.
-
-It is built from the executable, `config/functions.tsv` and `config/starts.txt`. The generator never
-reads `src/`, so a change to the source cannot change what it is judged against.
+It is written from the executable (`tools/decomp.py retail`, a part of `make proof`). The rows of functions need only
+the executable, `config/functions.tsv` and `config/starts.txt`, never `src/`. On a pull request CI also fails when a
+hash that main has was altered, because the original never changes.
 
 ## What a pass proves
 
-Identical bytes outside relocations, relocations exactly where the original's operands are, and a length
-the original's code allows. A wrong guess in the manifest can make a correct match fail, never a wrong one
-pass. If `make check` fails with `no manifest entry` or `the original's could be N B` where `make match`
-says MATCH, the manifest is wrong: fix `config/starts.txt`, or `starts()`/`ends()` in `tools/decomp-tools/annotated/hashes.py`, and
-run `make refresh`.
+The function has exactly the original's bytes, addresses included, once it is linked where the original is. The
+addresses come from `config/symbols.csv` and nowhere else. So loading the wrong global, calling the wrong function or a
+wrong offset fails, and so does a name that has no address there. A variable has to hold the original's bytes in the
+same way, the pointers in it included.
 
-### Relocation targets
+`config/symbols.csv` also has rows for what has no name in the source: string literals (`??_C@...`), float constants
+(`__real@...`), imports (`__imp_...`), and the incremental-link thunks (`@ILT+N(NAME)`) through which the original calls
+some functions. `tools/decomp.py retail` keeps those up to date. It names a string or
+constant only where the original has the same bytes, and `make check` compares each of them.
 
-On a whole-tree `make check` (not when you name files), every relocation of our object is resolved to a game address without the exe
-and compared with what the manifest recorded for that operand: target +
-addend must equal it, after following the exe's incremental-link thunks.
-Resolved by the linker name's row in `config/symbols.csv` (a file-local name by its own file's row), a label in the
-function's own section (jump tables), `__real@` float constants and string
-literals (our bytes hashed and compared with `consts.tsv`; `__FILE__` strings
-are skipped). A global with no row is taken to be at the address in its
-name (`g_unk029f18a0`, `DAT_00850fac`, `g_9ceff8`, `g_str0086fb14`), and so is
-a function without a row (`FUN_006fda90`). So loading the wrong global,
-calling the wrong function or a wrong struct offset in an addend fails with
-`DIFF ... relocation at +0x..`. A target nothing names (a global or a function
-with neither) is counted as "unverified" and not checked: give it a row to get it
-checked. `tools/match.py` runs the same
-logic against the exe (pre-commit hook).
+A hash only tells that something differs. `make match FUNC=0x...` shows what, with the executable.
 
-`config/recorded.tsv` does the same for data: hashes of the variables that matched functions use, with the
-pointers in them, and the slots of vtables, the imports and the class names. So a wrong initial value or a
-wrong virtual function fails too. It has what was matched at the last `make refresh`. What is newer counts as
-"unverified" here, while `make match` checks it against the exe.
+If `make check` says `the original's could be N B` where `make match` says MATCH, the list of possible lengths is
+wrong: fix `config/starts.txt`, or `starts()`/`ends()` in `tools/decomp-tools/annotated/hashes.py`, and run
+`make proof`.
 
 ### Layout
 
@@ -99,7 +81,7 @@ over the size of the file. Game code is current; data and the rest are as of the
 |---|---|
 | `confirmed.txt`, `rejected.txt` | names checked by hand, and saga-pc pairings proven wrong |
 | `symbols.csv` | the address of every function and variable, under its linker name ([rules](source-rules.md#names-and-addresses)); `tools/decomp.py symbols` keeps it up to date |
-| `starts.txt` | function starts the manifest generator cannot find by itself |
+| `starts.txt` | function starts that `tools/decomp.py retail` cannot find by itself |
 | `skip.txt` | addresses `make new` should not offer at random |
 
 ### Generated and committed
@@ -110,29 +92,27 @@ input changed, read the diff, and commit it on its own.
 | file | made from | by |
 |---|---|---|
 | `config/functions.tsv` | Ghidra's stats dump (skipped without the Ghidra project) | `tools/progress.py --functions` |
-| `config/manifest.tsv`, `consts.tsv` | exe, `functions.tsv`, `starts.txt` | `tools/manifest.py generate` |
-| `config/recorded.tsv` | exe, `src/` | `tools/manifest.py generate` |
-| `config/sagapc-names.csv` | the manifest, saga-pc (`make reference`), `confirmed.txt`, `rejected.txt`, `src/` | `tools/decomp.py sagapc_match --names` |
+| `config/retail-hashes.csv` | exe, `functions.tsv`, `starts.txt`, the variables in `src/` | `tools/decomp.py retail` (`make proof`) |
+| `config/sagapc-names.csv` | exe, saga-pc (`make reference`), `confirmed.txt`, `rejected.txt`, `src/` | `tools/decomp.py sagapc_match --names` |
 | `docs/mapping/linkmap.md` | exe, Ghidra's stats dump | `tools/decomp.py linkmap` |
 | `config/sizes.tsv` | exe, `src/` | `tools/progress.py --refresh` |
 | `config/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries | `tools/decomp.py linkstat` |
-| `matching.json` | the manifest, `config/symbols.csv`, `src/` | `tools/decomp.py results` (`make proof`) |
+| `matching.json` | `config/retail-hashes.csv`, `config/symbols.csv`, `src/` | `tools/decomp.py results` (`make proof`) |
 | the README numbers, `docs/badges/` | all of the above | `tools/progress.py --readme` (`make proof`) |
+
+The tools that look for a match also need to know where each operand of the original points. They write that into
+`build/manifest.tsv` and `build/consts.tsv` from the executable by themselves, and it is not committed.
 
 `config/lb1-map.tsv` is not rebuilt here: it is the result of a one-time comparison
 ([mapping/coverage.md](mapping/coverage.md)).
 
-`make ghidra-import` seeds Ghidra with the starts and sizes in `src/`, so `functions.tsv` and the manifest
+`make ghidra-import` seeds Ghidra with the starts and sizes in `src/`, so `functions.tsv` and the hashes
 follow matched code between two refreshes. That is why their diffs are read before they are committed.
 `sizes.tsv` and `sagapc-names.csv` fall behind as `src/` moves; none of them can make a wrong
 match pass.
 
 ## What it publishes
 
-- In the clear: function addresses and lengths, call targets, address-like operands. Anyone with the game
-  gets that call graph from Ghidra.
-- Hashed: the rest. A hash can be brute-forced only when few bytes are unknown, which means thunks and
-  functions of a few instructions.
-- Hashed, but guessable: the float constants and short strings of `consts.tsv`, and small variables of
-  `recorded.tsv`. They are values and
-  identifiers, not code.
+- In the clear: addresses, lengths and names.
+- Hashed: the rest. A hash can be brute-forced only when few bytes are unknown, which means thunks, functions of a few
+  instructions, small variables, constants and short strings.

@@ -78,9 +78,6 @@ struct RippleResetView {
     u32 f10;
 };
 
-#pragma inline_depth(0)
-#pragma inline_depth()
-
 struct RippleMtlEntry {
     char pad0[0x24];
     char *mtl;

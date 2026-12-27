@@ -9,7 +9,7 @@
 extern "C" {
 #endif
 
-    typedef struct TAKEOVEROBJECT { // size 0x2c
+    typedef struct TAKEOVEROBJECT { // size 0x30
         GAMEOBJECT *object;         // 0x00
         NUVEC last_safe_position;   // 0x04
         u32 heading;                // 0x10
@@ -21,6 +21,7 @@ extern "C" {
         u8 hitpoints;               // 0x29
         u8 contact_index;           // 0x2a
         u8 unknown_2b;              // 0x2b
+        u8 unknown_002c[0x4];       // 0x002c
     } TAKEOVEROBJECT;
 
     extern TAKEOVEROBJECT takeoverobjects[8];

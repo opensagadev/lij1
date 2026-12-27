@@ -39,7 +39,7 @@ typedef struct level_sfx_entry_s { // size 0x10
     u8 unknown_000f;               // 0xf
 } LEVELSFXENTRY;
 
-typedef struct BOLTTYPE_s { // size 0xa4
+typedef struct BOLTTYPE_s { // size 0xa8
     char name[16];          // 0x00
     f32 speed;              // 0x10
     f32 lifetime;           // 0x14
@@ -48,7 +48,7 @@ typedef struct BOLTTYPE_s { // size 0xa4
     f32 scale;              // 0x20
     f32 grow_time;          // 0x24
 
-    union { // size 0x10
+    union { // size 0x14
 
         struct {                   // size 0x10
             i32 unknown_28;        // 0x28
@@ -57,16 +57,16 @@ typedef struct BOLTTYPE_s { // size 0xa4
             i32 unknown_34;        // 0x34
         };
 
-        struct {                         // size 0x10
+        struct {                         // size 0x14
             i16 object_ids[3];           // 0x28
-            i16 debris_id;               // 0x2e
-            i16 moving_debris[2];        // 0x30
-            u16 moving_debris_counts[2]; // 0x34
+            i16 shoot_debris_id;         // 0x2e
+            i16 debris_id;               // 0x30
+            i16 moving_debris[2];        // 0x32
+            u16 moving_debris_counts[2]; // 0x36
+            i16 hit_part_debris;         // 0x3a
         };
     }; // 0x28
 
-    i16 hit_part_debris;                                           // 0x38
-    i16 unknown_3a;                                                // 0x3a
     u8 damage;                                                     // 0x3c
     i8 reflect_type;                                               // 0x3d
     u16 unknown_3e;                                                // 0x3e
@@ -87,23 +87,23 @@ typedef struct BOLTTYPE_s { // size 0xa4
         void *unknown_5c;
     }; // 0x5c
 
-    u32 flags_60; // 0x60
+    u64 flags_60; // 0x60
 
     union { // size 0x2
         i16 shoot_sfx;
         i16 shoot_sound_id;
-    }; // 0x64
+    }; // 0x68
 
     union { // size 0x2
         i16 fly_sfx;
         i16 hit_sound_id;
-    }; // 0x66
+    }; // 0x6a
 
-    struct nuhspecial_s object_special;           // 0x68
-    struct nuhspecial_s glow_special;             // 0x74
-    struct nuhspecial_s reference_object_special; // 0x80
-    struct nuhspecial_s reference_glow_special;   // 0x8c
-    struct nuhspecial_s shadow_special;           // 0x98
+    struct nuhspecial_s object_special;           // 0x6c
+    struct nuhspecial_s glow_special;             // 0x78
+    struct nuhspecial_s reference_object_special; // 0x84
+    struct nuhspecial_s reference_glow_special;   // 0x90
+    struct nuhspecial_s shadow_special;           // 0x9c
 } BOLTTYPE;
 
 #ifdef __cplusplus
@@ -137,8 +137,6 @@ typedef struct minikit_s {          // size 0x18
 #define CAMERA_SPLINE_DOUBLE_SCORE_FIRST 19
 #define CAMERA_SPLINE_DOUBLE_SCORE_LAST 23
 
-/* saga-pc's layout. LIJ1's is 0x184 bytes longer (WorldInfo[1] is at 0xab3598), and the extra fields are not all at the
- * end: WorldInfo_Dump at 0x005b3910 has the cutscenes at 0x2ac0. */
 typedef struct WORLDINFO_s { // size 0x5330
     char name[0x80];         // 0x0000
     char config_file[0x80];  // 0x0080
@@ -157,170 +155,174 @@ typedef struct WORLDINFO_s { // size 0x5330
         };
     }; // 0x0114
 
-    i32 level_idx;                                // 0x011c
-    i32 area_index;                               // 0x0120
-    i32 episode_index;                            // 0x0124
-    struct level_data_s *current_level;           // 0x0128
-    struct area_data_s *area;                     // 0x012c
-    struct level_progress_s *level_progress;      // 0x0130
-    struct APIDEBRISSYS *game_debris_sys;         // 0x0134
-    struct partdebrissys_s *part_debris_sys;      // 0x0138
-    struct NUGSCN_s *current_gscn;                // 0x013c
-    struct NUGSCN_s *secondary_gscn;              // 0x0140
-    NUVEC level_min;                              // 0x0144
-    NUVEC level_max;                              // 0x0150
-    SCENEPROGRESS scene_progress;                 // 0x015c
-    void *terrain;                                // 0x295c
-    struct gameanimsys_s *game_anim_sys;          // 0x2960
-    struct NUGSCN_s *icons_scene;                 // 0x2964
-    MINIKIT minikit;                              // 0x2968
-    struct KILLPARTS_CHARSCENE *character_scenes; // 0x2980
-    MINIKIT **minikit_pieces_by_id;               // 0x2984
-    struct socksys_s *sock_sys;                   // 0x2988
-    struct APIOBJECTSYS *object_sys;              // 0x298c
-    u8 room_visibility_flag;                      // 0x2990
-    u8 rooms_visible[0x100];                      // 0x2991
-    u8 unknown_2a91[3];                           // 0x2a91
-    u8 *rooms_visible_ptr;                        // 0x2a94
-    i32 page_pp;                                  // 0x2a98
-    i32 page_part;                                // 0x2a9c
-    i32 page_anim;                                // 0x2aa0
-    i32 page_grass;                               // 0x2aa4
-    i32 page_bridge;                              // 0x2aa8
-    struct BURN_SET *burnset;                     // 0x2aac
-    struct cutsys_s *cutscene_sys;                // 0x2ab0
-    struct RTL_SET *rtl_set;                      // 0x2ab4
+    u8 unknown_011c[0x4];                         // 0x011c
+    i32 level_idx;                                // 0x0120
+    i32 area_index;                               // 0x0124
+    i32 episode_index;                            // 0x0128
+    struct level_data_s *current_level;           // 0x012c
+    struct area_data_s *area;                     // 0x0130
+    struct level_progress_s *level_progress;      // 0x0134
+    struct APIDEBRISSYS *game_debris_sys;         // 0x0138
+    struct partdebrissys_s *part_debris_sys;      // 0x013c
+    struct NUGSCN_s *current_gscn;                // 0x0140
+    struct NUGSCN_s *secondary_gscn;              // 0x0144
+    NUVEC level_min;                              // 0x0148
+    NUVEC level_max;                              // 0x0154
+    SCENEPROGRESS scene_progress;                 // 0x0160
+    u8 unknown_2960[0x4];                         // 0x2960
+    void *terrain;                                // 0x2964
+    struct gameanimsys_s *game_anim_sys;          // 0x2968
+    u8 unknown_296c[0xc];                         // 0x296c
+    struct NUGSCN_s *icons_scene;                 // 0x2978
+    MINIKIT minikit;                              // 0x297c
+    struct KILLPARTS_CHARSCENE *character_scenes; // 0x2994
+    MINIKIT **minikit_pieces_by_id;               // 0x2998
+    struct socksys_s *sock_sys;                   // 0x299c
+    struct APIOBJECTSYS *object_sys;              // 0x29a0
+    u8 room_visibility_flag;                      // 0x29a4
+    u8 rooms_visible[0x100];                      // 0x29a5
+    u8 unknown_2aa5[0x3];                         // 0x2aa5
+    u8 *rooms_visible_ptr;                        // 0x2aa8
+    i32 page_pp;                                  // 0x2aac
+    i32 page_part;                                // 0x2ab0
+    i32 page_anim;                                // 0x2ab4
+    i32 page_grass;                               // 0x2ab8
+    struct BURN_SET *burnset;                     // 0x2abc
+    struct cutsys_s *cutscene_sys;                // 0x2ac0
+    struct RTL_SET *rtl_set;                      // 0x2ac4
     /* the world light, -1 for none */
-    i32 rtl_id;                                          // 0x2ab8
-    NUVEC *light_dir;                                    // 0x2abc
-    struct LEVEL_OBJECT_RUNTIME *level_objects;          // 0x2ac0
-    struct nugspline_s **camera_splines;                 // 0x2ac4
-    struct gizmosys_s *gizmo_sys;                        // 0x2ac8
-    struct GIZFLOW *giz_flow;                            // 0x2acc
-    char filler4[12];                                    // 0x2ad0
-    struct CHARPLATFORMSYS_s *shadow_platform_list;      // 0x2adc
-    struct HUBMINIKIT_s *hub_minikits;                   // 0x2ae0
-    i32 ai_loaded;                                       // 0x2ae4
-    struct AISYS *ai_sys;                                // 0x2ae8
-    i32 script_processor_count;                          // 0x2aec
-    LEVEL_SCRIPT_PROCESS script_processors[32];          // 0x2af0
-    struct ai_control_system_s *ai_path_cnx_control_sys; // 0x4670
-    struct ai_helper_system_s *ai_connection_helpers;    // 0x4674
-    struct AITRIGGERSETSYS_s *ai_trigger_set;            // 0x4678
-    struct climb_system_s *climb_objects;                // 0x467c
-    struct TELEPORT_CONFIG *teleports;                   // 0x4680
-    i32 teleport_count;                                  // 0x4684
-    struct zipup_s *zipups;                              // 0x4688
-    i32 zipup_count;                                     // 0x468c
-    struct TUBE *tubes;                                  // 0x4690
-    i32 tube_count;                                      // 0x4694
-    struct DOOR_s *doors;                                // 0x4698
-    i32 door_count;                                      // 0x469c
-    struct DOOR_s *start_door;                           // 0x46a0
-    struct GIZOBSTACLESYS_s *giz_obstacle_sys;           // 0x46a4
-    struct GIZBUILDITSYS_s *giz_buildit_sys;             // 0x46a8
-    struct gizforcesys_s *giz_force_sys;                 // 0x46ac
-    struct EQUIVALENT_GROUP *equivalent_groups;          // 0x46b0
-    i32 equivalent_group_count;                          // 0x46b4
-    struct GIZTURRETSYS_s *giz_turret_sys;               // 0x46b8
-    struct pushblock_s *push_blocks;                     // 0x46bc
-    i32 push_block_count;                                // 0x46c0
-    struct nuvec_s *push_block_positions;                // 0x46c4
-    i32 push_block_position_count;                       // 0x46c8
-    i32 special_sfx_count;                               // 0x46cc
-    struct SPECIAL_RESOURCE_ENTRY *special_sfx;          // 0x46d0
-    i32 special_sfx_event_count;                         // 0x46d4
-    struct SPECIAL_RESOURCE_EVENT *special_sfx_events;   // 0x46d8
-    char pad_7c[4];                                      // 0x46dc
-    struct GIZSPINNER_s *spinners;                       // 0x46e0
-    i32 spinner_count;                                   // 0x46e4
-    struct gameanimobjpool_s *spinner_anim_pool;         // 0x46e8
-    struct grabber_s *grabber;                           // 0x46ec
-    u8 unknown_46f0[0x4];                                // 0x46f0
-    struct ripple_effect_s *ripple_effects;              // 0x46f4
-    i32 ripple_effect_count;                             // 0x46f8
+    i32 rtl_id;                                          // 0x2ac8
+    NUVEC *light_dir;                                    // 0x2acc
+    struct LEVEL_OBJECT_RUNTIME *level_objects;          // 0x2ad0
+    struct nugspline_s **camera_splines;                 // 0x2ad4
+    struct gizmosys_s *gizmo_sys;                        // 0x2ad8
+    struct GIZFLOW *giz_flow;                            // 0x2adc
+    char filler4[12];                                    // 0x2ae0
+    u8 unknown_2aec[0xcc];                               // 0x2aec
+    struct CHARPLATFORMSYS_s *shadow_platform_list;      // 0x2bb8
+    struct HUBMINIKIT_s *hub_minikits;                   // 0x2bbc
+    i32 ai_loaded;                                       // 0x2bc0
+    struct AISYS *ai_sys;                                // 0x2bc4
+    i32 script_processor_count;                          // 0x2bc8
+    LEVEL_SCRIPT_PROCESS script_processors[32];          // 0x2bcc
+    struct ai_control_system_s *ai_path_cnx_control_sys; // 0x474c
+    struct ai_helper_system_s *ai_connection_helpers;    // 0x4750
+    struct AITRIGGERSETSYS_s *ai_trigger_set;            // 0x4754
+    struct climb_system_s *climb_objects;                // 0x4758
+    struct TELEPORT_CONFIG *teleports;                   // 0x475c
+    i32 teleport_count;                                  // 0x4760
+    struct zipup_s *zipups;                              // 0x4764
+    i32 zipup_count;                                     // 0x4768
+    struct TUBE *tubes;                                  // 0x476c
+    i32 tube_count;                                      // 0x4770
+    struct DOOR_s *doors;                                // 0x4774
+    i32 door_count;                                      // 0x4778
+    struct DOOR_s *start_door;                           // 0x477c
+    struct GIZOBSTACLESYS_s *giz_obstacle_sys;           // 0x4780
+    struct GIZBUILDITSYS_s *giz_buildit_sys;             // 0x4784
+    struct gizforcesys_s *giz_force_sys;                 // 0x4788
+    u8 unknown_478c[0x4];                                // 0x478c
+    struct EQUIVALENT_GROUP *equivalent_groups;          // 0x4790
+    i32 equivalent_group_count;                          // 0x4794
+    struct GIZTURRETSYS_s *giz_turret_sys;               // 0x4798
+    struct pushblock_s *push_blocks;                     // 0x479c
+    i32 push_block_count;                                // 0x47a0
+    struct nuvec_s *push_block_positions;                // 0x47a4
+    i32 push_block_position_count;                       // 0x47a8
+    i32 special_sfx_count;                               // 0x47ac
+    struct SPECIAL_RESOURCE_ENTRY *special_sfx;          // 0x47b0
+    i32 special_sfx_event_count;                         // 0x47b4
+    struct SPECIAL_RESOURCE_EVENT *special_sfx_events;   // 0x47b8
+    u8 unknown_47bc[0x4];                                // 0x47bc
+    struct GIZSPINNER_s *spinners;                       // 0x47c0
+    i32 spinner_count;                                   // 0x47c4
+    struct gameanimobjpool_s *spinner_anim_pool;         // 0x47c8
+    struct grabber_s *grabber;                           // 0x47cc
+    u8 unknown_47d0[0x4];                                // 0x47d0
+    struct ripple_effect_s *ripple_effects;              // 0x47d4
+    i32 ripple_effect_count;                             // 0x47d8
 
     union { // size 0x8
 
         struct {                     // size 0x8
-            i32 water_ripple_effect; // 0x46fc
-            i32 sabre_ripple_effect; // 0x4700
+            i32 water_ripple_effect; // 0x47dc
+            i32 sabre_ripple_effect; // 0x47e0
         };
 
         i32 ripple_effect_of_type[2]; /* indexed by LookupRippleEffectIndex */
-    }; // 0x46fc
+    }; // 0x47dc
 
-    u8 unknown_4704[0xc];                               // 0x4704
-    LEVELSFXENTRY level_sfx[64];                        // 0x4710
-    i32 level_sfx_count;                                // 0x4b10
-    BOLTTYPE bolt_types[8];                             // 0x4b14
-    struct FADER_s *faders;                             // 0x5034
-    i32 fader_count;                                    // 0x5038
-    void *mini_trooper_packets;                         // 0x503c
-    struct minitrooperteam_s *mini_trooper_teams;       // 0x5040
-    struct numtx_s *mini_trooper_storage;               // 0x5044
-    struct PORTALDOOR_s *portal_doors;                  // 0x5048
-    i32 portal_door_count;                              // 0x504c
-    struct level_sfx_pulse_prefix_s *pulses_sys;        // 0x5050
-    struct SPECIALMINIKITSYS_s *special_minikits;       // 0x5054
-    struct TIGHTROPE_s *tightropes;                     // 0x5058
-    i32 tightrope_count;                                // 0x505c
-    struct SIGNAL_s *signals;                           // 0x5060
-    i32 signal_count;                                   // 0x5064
-    struct GIZMO_LEVER *levers;                         // 0x5068
-    i32 nlevers;                                        // 0x506c
-    struct panel_load_system_s *giz_panel_sys;          // 0x5070
-    struct HATMACHINE_SYS *hat_machine_sys;             // 0x5074
-    struct techno_s *technos;                           // 0x5078
-    i32 techno_count;                                   // 0x507c
-    struct GRAPPLE_MOTION *grapples;                    // 0x5080
-    i32 grapple_count;                                  // 0x5084
-    u8 unknown_5088[0x8];                               // 0x5088
-    struct SHARD_s *shards;                             // 0x5090
-    i32 shard_count;                                    // 0x5094
-    struct attracto_s *attractos;                       // 0x5098
-    i32 attracto_count;                                 // 0x509c
-    struct guideline_record_s *guidelines;              // 0x50a0
-    i32 guideline_count;                                // 0x50a4
-    struct LEDGE_s *ledges;                             // 0x50a8
-    i32 ledge_count;                                    // 0x50ac
-    struct security_door_record_s *security_doors;      // 0x50b0
-    i32 security_door_count;                            // 0x50b4
-    struct GIZMOPICKUPRUNTIMESYS_s *pickup_runtime_sys; // 0x50b8
-    i32 gizmo_blowup_type_count;                        // 0x50bc
-    i32 gizmo_blowup_count;                             // 0x50c0
-    struct GIZMOBLOWUPTYPE *gizmo_blowup_types;         // 0x50c4
-    struct GIZMOBLOWUP *gizmo_blowups;                  // 0x50c8
-    i32 blowup_target_count;                            // 0x50cc
-    struct GIZMOBLOWUP **blowup_targets;                // 0x50d0
-    char pad_12a[20];                                   // 0x50d4
-    struct numtx_s *gizmo_blowup_mtx_buffer;            // 0x50e8
-    struct minicut_s *minicuts;                         // 0x50ec
-    struct minicut_part_s *minicut_parts;               // 0x50f0
-    i32 minicut_count;                                  // 0x50f4
-    struct giztimer_s *giz_timers;                      // 0x50f8
-    i32 giz_timers_count;                               // 0x50fc
-    struct TORPEDO_MACHINE_SYS *torpedo_machine_sys;    // 0x5100
-    struct gizrandomsys_s *giz_randoms;                 // 0x5104
-    struct gizspecialsys_s *giz_special_sys;            // 0x5108
-    void *game_antinode_sys;                            // 0x510c
-    struct edgizshadow_s *shadow_editor;                // 0x5110
-    struct GIZBOMBGENSYS_s *giz_bombgen_sys;            // 0x5114
-    i32 has_level_specific_data;                        // 0x5118
+    u8 unknown_47e4[0xc];                               // 0x47e4
+    LEVELSFXENTRY level_sfx[64];                        // 0x47f0
+    i32 level_sfx_count;                                // 0x4bf0
+    u8 unknown_4bf4[0x4];                               // 0x4bf4
+    BOLTTYPE bolt_types[8];                             // 0x4bf8
+    struct FADER_s *faders;                             // 0x5138
+    i32 fader_count;                                    // 0x513c
+    void *mini_trooper_packets;                         // 0x5140
+    struct minitrooperteam_s *mini_trooper_teams;       // 0x5144
+    struct numtx_s *mini_trooper_storage;               // 0x5148
+    struct PORTALDOOR_s *portal_doors;                  // 0x514c
+    i32 portal_door_count;                              // 0x5150
+    struct level_sfx_pulse_prefix_s *pulses_sys;        // 0x5154
+    struct SPECIALMINIKITSYS_s *special_minikits;       // 0x5158
+    struct TIGHTROPE_s *tightropes;                     // 0x515c
+    i32 tightrope_count;                                // 0x5160
+    struct SIGNAL_s *signals;                           // 0x5164
+    i32 signal_count;                                   // 0x5168
+    struct GIZMO_LEVER *levers;                         // 0x516c
+    i32 nlevers;                                        // 0x5170
+    struct panel_load_system_s *giz_panel_sys;          // 0x5174
+    struct HATMACHINE_SYS *hat_machine_sys;             // 0x5178
+    struct techno_s *technos;                           // 0x517c
+    i32 techno_count;                                   // 0x5180
+    struct GRAPPLE_MOTION *grapples;                    // 0x5184
+    i32 grapple_count;                                  // 0x5188
+    struct SHARD_s *shards;                             // 0x518c
+    i32 shard_count;                                    // 0x5190
+    u8 unknown_5194[0x8];                               // 0x5194
+    struct attracto_s *attractos;                       // 0x519c
+    i32 attracto_count;                                 // 0x51a0
+    struct LEDGE_s *ledges;                             // 0x51a4
+    i32 ledge_count;                                    // 0x51a8
+    u8 unknown_51ac[0x4];                               // 0x51ac
+    struct GIZMOPICKUPRUNTIMESYS_s *pickup_runtime_sys; // 0x51b0
+    i32 gizmo_blowup_type_count;                        // 0x51b4
+    i32 gizmo_blowup_count;                             // 0x51b8
+    struct GIZMOBLOWUPTYPE *gizmo_blowup_types;         // 0x51bc
+    struct GIZMOBLOWUP *gizmo_blowups;                  // 0x51c0
+    i32 blowup_target_count;                            // 0x51c4
+    struct GIZMOBLOWUP **blowup_targets;                // 0x51c8
+    u8 unknown_51cc[0x14];                              // 0x51cc
+    struct numtx_s *gizmo_blowup_mtx_buffer;            // 0x51e0
+    u8 unknown_51e4[0xc];                               // 0x51e4
+    struct minicut_s *minicuts;                         // 0x51f0
+    struct minicut_part_s *minicut_parts;               // 0x51f4
+    i32 minicut_count;                                  // 0x51f8
+    struct giztimer_s *giz_timers;                      // 0x51fc
+    i32 giz_timers_count;                               // 0x5200
+    struct TORPEDO_MACHINE_SYS *torpedo_machine_sys;    // 0x5204
+    struct gizrandomsys_s *giz_randoms;                 // 0x5208
+    struct gizspecialsys_s *giz_special_sys;            // 0x520c
+    void *game_antinode_sys;                            // 0x5210
+    struct edgizshadow_s *shadow_editor;                // 0x5214
+    struct GIZBOMBGENSYS_s *giz_bombgen_sys;            // 0x5218
+    i32 has_level_specific_data;                        // 0x521c
 
     union { // size 0x4 the level's own state, from ChrisAllocLevelStuff
         void *level_specific_data;
         struct DOGFIGHT_SPACE *dogfight_space; /* the space levels (chris.cpp) */
         struct podrace_resource_s *podrace;    /* the pod race (episodeI.c) */
-    }; // 0x511c
+    }; // 0x5220
 
-    struct custom_accessory_resource_s *customiser_resources[9]; // 0x5120
-    struct NUGSCN_s *customiser_shared_scenes[9];                // 0x5144
-    struct TRAFFICANIMSYS_s *trafficanim_sys;                    // 0x5168
-    struct carry_plug_sys_s *plug_sys;                           // 0x516c
-    u32 belt_active;                                             // 0x5170
-    char pad_15[56];                                             // 0x5174
-    u8 unknown_51ac[0x184];                                      // 0x51ac
+    struct custom_accessory_resource_s *customiser_resources[9]; // 0x5224
+    struct NUGSCN_s *customiser_shared_scenes[9];                // 0x5248
+    u8 unknown_526c[0xc];                                        // 0x526c
+    struct TRAFFICANIMSYS_s *trafficanim_sys;                    // 0x5278
+    struct carry_plug_sys_s *plug_sys;                           // 0x527c
+    u8 unknown_5280[0x8];                                        // 0x5280
+    u32 belt_active;                                             // 0x5288
+    u8 unknown_528c[0xa4];                                       // 0x528c
 } WORLDINFO;
 
 typedef struct TORPEDO_MACHINE { // size 0x2c
@@ -328,7 +330,7 @@ typedef struct TORPEDO_MACHINE { // size 0x2c
     NUVEC position;              // 0x10
     f32 activation_time;         // 0x1c
     u16 y_rotation;              // 0x20
-    u8 unknown_22[9];            // 0x22
+    u8 unknown_0022[0x9];        // 0x0022
 
     union { // size 0x1
         u8 flags;

@@ -287,16 +287,6 @@ i32 SecurityDoors_Load(void *world_ptr, void *sys_ptr) {
     return 0;
 }
 
-struct Unklb1x_629_eb0List {
-    char *data;
-    i32 count;
-};
-
-struct Unklb1x_629_eb0Obj {
-    char pad0[0x521c];
-    Unklb1x_629_eb0List *list;
-};
-
 void *SecurityDoors_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     SECURITYDOORSYS *sys = NULL;
@@ -1182,31 +1172,6 @@ void SecurityDoors_AddLevelSfx(void *world, void *sys_ptr, i32 *ids, i32 *count,
 
 void SecurityDoor_Activate(GIZMO *gizmo, i32 active);
 
-struct SteerTarget {
-    char pad0[0x174];
-    f32 x;
-    char pad1[4];
-    f32 z;
-};
-
-struct SteerObj {
-    char pad0[0x5c];
-    f32 px;
-    char pad1[4];
-    f32 pz;
-    char pad2[0x9bc - 0x68];
-    SteerTarget *target;
-    char pad3[0x1440 - 0x9c0];
-    f32 outx;
-    char pad4[4];
-    f32 outz;
-};
-
-struct SecDoorView_lb1x0062b680 {
-    char pad0[0x1ba];
-    signed char type;
-};
-
 struct SecChar_lb1x0062b680 {
     char pad0[0x13c];
     u32 flags;
@@ -1236,17 +1201,6 @@ struct SecCharSys_lb1x0062b540 {
     char pad0[0x18];
     SecCharEnt_lb1x0062b540 *ents;
     i16 *map;
-};
-
-struct SecDoorView_lb1x0062b540 {
-    char pad0[0x1b8];
-    i16 c1b8;
-    signed char type;
-};
-
-struct SecObj_lb1x0062b540 {
-    char pad0[0x50];
-    SecCharEnt_lb1x0062b540 *ent;
 };
 
 struct Unk4e96a0Obj {
@@ -1336,134 +1290,10 @@ ADDGIZMOTYPE *SecurityDoors_RegisterGizmo(i32 type_id) {
     return &addtype;
 }
 
-static f32 NuSinApprox(i32 angle) {
-    f32 x;
-    f64 x2;
-    f64 x3;
-    f64 x5;
-    f64 x7;
-    f64 x9;
-
-    angle &= 0xffff;
-    if (angle > 0xc000) {
-        angle -= 0xc000;
-    } else if (angle > 0x4000) {
-        angle = 0xc000 - angle;
-    } else {
-        angle += 0x4000;
-    }
-    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
-    x = x - 3.1415927f / 2.0;
-    x2 = x * x;
-    x3 = x * x2;
-    x5 = x3 * x2;
-    x7 = x5 * x2;
-    x9 = x7 * x2;
-    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
-}
-
-struct NUANGVEC {
-    i32 x;
-    i32 y;
-    i32 z;
-};
-
-void NuMtxSetRotateXYZVU0(numtx_s *matrix, NUANGVEC *angles);
-
-// from lb1 legogame/shop_unk.cpp
-static void FUN_004eb6d0(i32 matrix, i32 x, i32 y, i32 z) {
-    NUANGVEC angles;
-    angles.x = x;
-    angles.y = y;
-    angles.z = z;
-    NuMtxSetRotateXYZVU0((numtx_s *)matrix, &angles);
-}
-
-void Unk_InlineUser_004eb6d0(i32 *p) {
-    FUN_004eb6d0(p[0], p[1], p[2], p[3]);
-    FUN_004eb6d0(p[4], p[5], p[6], p[7]);
-}
-
-static f32 NuCosApprox(i32 angle) {
-    return NuSinApprox(angle + 0x4000);
-}
-
 void NuMtxRotateYInline(f32 *m, i32 a);
-
-static void NuVec4Set_4eb700(f32 *v, f32 x, f32 y, f32 z, f32 w) {
-    v[0] = x;
-    v[1] = y;
-    v[2] = z;
-    v[3] = w;
-}
-
-void Unk_InlineUser_004eb700(f32 *v, f32 a) {
-    NuVec4Set_4eb700(v, a, a, a, a);
-}
-
-// from lb1 legogame/shop_unk.cpp
-static void NuMtxRotateZInline(f32 *m, i32 a) {
-    f32 cosx = NuCosApprox(a);
-    f32 sinx = NuSinApprox(a);
-    f32 m00 = m[0];
-    f32 m10 = m[4];
-    f32 m20 = m[8];
-    f32 m30 = m[12];
-
-    m[0] = -(m[1] * sinx) + m00 * cosx;
-    m[1] = m00 * sinx + m[1] * cosx;
-    m[4] = m10 * cosx - m[5] * sinx;
-    m[5] = m10 * sinx + m[5] * cosx;
-    m[8] = m20 * cosx - m[9] * sinx;
-    m[9] = m20 * sinx + m[9] * cosx;
-    m[12] = m30 * cosx - m[13] * sinx;
-    m[13] = m30 * sinx + m[13] * cosx;
-}
 
 void NuMtxRotateXInline(f32 *m, i32 a);
 
-// from lb1 legogame/shop_unk.cpp
-static void NuMtxRotateXInline(f32 *m, i32 a) {
-    f32 cosx = NuCosApprox(a);
-    f32 sinx = NuSinApprox(a);
-    f32 m01 = m[1];
-    f32 m11 = m[5];
-    f32 m21 = m[9];
-    f32 m31 = m[13];
+void NuMtxRotateXInline(f32 *m, i32 a);
 
-    m[1] = -(m[2] * sinx) + m01 * cosx;
-    m[2] = m01 * sinx + m[2] * cosx;
-    m[5] = m11 * cosx - m[6] * sinx;
-    m[6] = m11 * sinx + m[6] * cosx;
-    m[9] = m21 * cosx - m[10] * sinx;
-    m[10] = m21 * sinx + m[10] * cosx;
-    m[13] = m31 * cosx - m[14] * sinx;
-    m[14] = m31 * sinx + m[14] * cosx;
-}
-
-void Unk_InlineUser_004eb730(f32 *v, i32 i) {
-    NuMtxRotateXInline(v + 16, i);
-    NuMtxRotateZInline(v + 16, i);
-}
-
-static void NuMtxRotateYInline(f32 *m, i32 a) {
-    f32 cosx = NuCosApprox(a);
-    f32 sinx = NuSinApprox(a);
-    f32 m00 = m[0];
-    f32 m10 = m[4];
-    f32 m20 = m[8];
-    f32 m30 = m[12];
-
-    m[0] = m00 * cosx + m[2] * sinx;
-    m[2] = m[2] * cosx - m00 * sinx;
-    m[4] = m10 * cosx + m[6] * sinx;
-    m[6] = m[6] * cosx - m10 * sinx;
-    m[8] = m20 * cosx + m[10] * sinx;
-    m[10] = m[10] * cosx - m20 * sinx;
-    m[12] = m30 * cosx + m[14] * sinx;
-    m[14] = m[14] * cosx - m30 * sinx;
-}
-
-void Unk_InlineUser_004eb830(f32 *v, f32 a, i32 i) {
-    NuMtxRotateYInline(v + 16, i);
-}
+void NuMtxRotateYInline(f32 *m, i32 a);

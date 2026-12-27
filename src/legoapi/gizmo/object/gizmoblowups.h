@@ -50,13 +50,13 @@ extern "C" {
    blowup itself (the load sets it; it moves with the special and is hidden when the blowup breaks) */
 #define GIZMOBLOWUPTYPE_AT_SPECIAL 0x2000
 
-typedef struct GIZMOBLOWUPTYPE {        // size 0x100
+typedef struct GIZMOBLOWUPTYPE {        // size 0x10c
     nuhspecial_s alternate_specials[4]; // 0x00
     nuhspecial_s animated_special;      // 0x30
     nuhspecial_s decal_special;         // 0x3c
     nuhspecial_s shadow_special;        // 0x48
     nuhspecial_s burst_special;         // 0x54
-    u8 unknown_60[0x18];                // 0x60
+    u8 unknown_0060[0x18];              // 0x0060
     f32 animation_time_scale;           // 0x78
     u32 animation_flags;                // 0x7c
     u32 effect_flags;                   // 0x80
@@ -70,13 +70,14 @@ typedef struct GIZMOBLOWUPTYPE {        // size 0x100
     i16 particle_types[9];              // 0xa0
     u16 instance_count;                 // 0xb2
     GAMEANTINODEDATA anti_node_data;    // 0xb4
-    char name[32];                      // 0xd8
-    u8 debris_count;                    // 0xf8
-    u8 debris_type;                     // 0xf9
-    u8 fragment_count;                  // 0xfa
-    u8 collidable;                      // 0xfb
-    u8 animation_runtime_flags;         // 0xfc
-    u8 unknown_fd[3];                   // 0xfd
+    u8 unknown_00d8[0x4];               // 0x00d8
+    char name[32];                      // 0xdc
+    u8 debris_count;                    // 0xfc
+    u8 debris_type;                     // 0xfd
+    u8 fragment_count;                  // 0xfe
+    u8 collidable;                      // 0xff
+    u8 animation_runtime_flags;         // 0x100
+    u8 unknown_0101[0xb];               // 0x0101
 } GIZMOBLOWUPTYPE;
 
 /* GizmoBlowupBlowup hit_type: what hit the blowup, by caller. 10 (GizmoBlowUp_Hit for an explosion with flag
@@ -151,7 +152,7 @@ typedef struct GIZMOBLOWUPTYPE {        // size 0x100
 #define BLOWUP_EFFECT_EXPLOSION 0x8 /* an explosion after the effect delay */
 #define BLOWUP_EFFECT_SHAKE 0x10    /* camera shake and pad rumble */
 
-typedef struct GIZMOBLOWUP { // size 0x114
+typedef struct GIZMOBLOWUP { // size 0x128
 
     union { // size 0x40
         NUMTX transform;
@@ -168,78 +169,80 @@ typedef struct GIZMOBLOWUP { // size 0x114
         NUVEC screen_position;
     }; // 0x040
 
-    NUVEC mid_position;  // 0x04c
-    NUVEC bounds_min;    // 0x058
-    NUVEC bounds_max;    // 0x064
-    NUVEC decal_offset;  // 0x070
-    NUVEC file_offset;   // 0x07c
-    NUVEC shadow_offset; // 0x088
+    u8 unknown_004c[0xc]; // 0x004c
+
+    NUVEC mid_position;  // 0x058
+    NUVEC bounds_min;    // 0x064
+    NUVEC bounds_max;    // 0x070
+    NUVEC decal_offset;  // 0x07c
+    NUVEC file_offset;   // 0x088
+    NUVEC shadow_offset; // 0x094
 
     union { // size 0x4
         u32 status_flags;
 
         struct {                         // size 0x4
-            u32 blown_up : 1;            // 0x094:0
-            u32 unknown_status_1 : 13;   // 0x094:1
-            u32 visible : 1;             // 0x094:14
-            u32 drawn : 1;               // 0x094:15
-            u32 update_mid_position : 1; // 0x094:16
-            u32 unknown_status_17 : 6;   // 0x094:17
-            u32 active : 1;              // 0x094:23
-            u32 blowup_pending : 1;      // 0x094:24
-            u32 unknown_status_25 : 3;   // 0x094:25
-            u32 secondary_output : 1;    // 0x094:28
+            u32 blown_up : 1;            // 0x0a0:0
+            u32 unknown_status_1 : 13;   // 0x0a0:1
+            u32 visible : 1;             // 0x0a0:14
+            u32 drawn : 1;               // 0x0a0:15
+            u32 update_mid_position : 1; // 0x0a0:16
+            u32 unknown_status_17 : 6;   // 0x0a0:17
+            u32 active : 1;              // 0x0a0:23
+            u32 blowup_pending : 1;      // 0x0a0:24
+            u32 unknown_status_25 : 3;   // 0x0a0:25
+            u32 secondary_output : 1;    // 0x0a0:28
         };
-    }; // 0x094
+    }; // 0x0a0
 
-    u32 draw_flags;        // 0x098
-    u32 secondary_flags;   // 0x09c
-    u32 score;             // 0x0a0
-    GIZMOBLOWUPTYPE *type; // 0x0a4
-    f32 target_scale;      // 0x0a8
-    f32 proximity_radius;  // 0x0ac
-    f32 effect_delay;      // 0x0b0
-    f32 activation_delay;  // 0x0b4
-    f32 proximity_delay;   // 0x0b8
-    f32 animation_time;    // 0x0bc
-    f32 decal_scale;       // 0x0c0
-    f32 file_scale;        // 0x0c4
-    f32 animation_offset;  // 0x0c8
-    f32 respawn_timer;     // 0x0cc
-    f32 respawn_period;    // 0x0d0
-    f32 reflection_height; // 0x0d4
-    void *anti_node;       // 0x0d8
-    u16 decal_rotation_x;  // 0x0dc
-    u16 decal_rotation_y;  // 0x0de
-    u16 decal_rotation_z;  // 0x0e0
-    u16 shadow_rotation_x; // 0x0e2
-    u16 shadow_rotation_y; // 0x0e4
-    u16 shadow_rotation_z; // 0x0e6
-    u16 model_rotation_x;  // 0x0e8
-    u16 model_rotation_y;  // 0x0ea
-    u16 model_rotation_z;  // 0x0ec
-    u16 pickup_x_rotation; // 0x0ee
-    u16 pickup_y_rotation; // 0x0f0
-    char name[16];         // 0x0f2
+    u32 draw_flags;        // 0x0a4
+    u32 secondary_flags;   // 0x0a8
+    u32 score;             // 0x0ac
+    GIZMOBLOWUPTYPE *type; // 0x0b0
+    f32 target_scale;      // 0x0b4
+    f32 proximity_radius;  // 0x0b8
+    f32 effect_delay;      // 0x0bc
+    f32 activation_delay;  // 0x0c0
+    f32 proximity_delay;   // 0x0c4
+    f32 animation_time;    // 0x0c8
+    f32 decal_scale;       // 0x0cc
+    f32 file_scale;        // 0x0d0
+    f32 animation_offset;  // 0x0d4
+    f32 respawn_timer;     // 0x0d8
+    f32 respawn_period;    // 0x0dc
+    f32 reflection_height; // 0x0e0
+    void *anti_node;       // 0x0e4
+    u16 decal_rotation_x;  // 0x0e8
+    u16 decal_rotation_y;  // 0x0ea
+    u16 decal_rotation_z;  // 0x0ec
+    u16 shadow_rotation_x; // 0x0ee
+    u16 shadow_rotation_y; // 0x0f0
+    u16 shadow_rotation_z; // 0x0f2
+    u16 model_rotation_x;  // 0x0f4
+    u16 model_rotation_y;  // 0x0f6
+    u16 model_rotation_z;  // 0x0f8
+    u16 pickup_x_rotation; // 0x0fa
+    u16 pickup_y_rotation; // 0x0fc
+    char name[16];         // 0x0fe
 
     union { // size 0x2
         i16 platform_id;
 
         struct {                   // size 0x2
-            u8 name_terminator;    // 0x102
-            u8 platform_high_byte; // 0x103
+            u8 name_terminator;    // 0x10e
+            u8 platform_high_byte; // 0x10f
         };
-    }; // 0x102
+    }; // 0x10e
 
-    i16 burst_platform_id; // 0x104
-    u8 unknown_106[6];     // 0x106
-    u8 file_flags;         // 0x10c
-    i8 score_multiplier;   // 0x10d
-    u8 damage;             // 0x10e
-    u8 initial_damage;     // 0x10f
-    u8 remaining_health;   // 0x110
-    u8 initial_health;     // 0x111
-    u8 unknown_112[2];     // 0x112
+    i16 burst_platform_id; // 0x110
+    u8 unknown_0112[0x6];  // 0x0112
+    u8 file_flags;         // 0x118
+    i8 score_multiplier;   // 0x119
+    u8 damage;             // 0x11a
+    u8 initial_damage;     // 0x11b
+    u8 remaining_health;   // 0x11c
+    u8 initial_health;     // 0x11d
+    u8 unknown_011e[0xa];  // 0x011e
 } GIZMOBLOWUP;
 
 #ifdef __cplusplus

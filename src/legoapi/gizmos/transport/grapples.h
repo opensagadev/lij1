@@ -16,7 +16,7 @@
 #define GRAPPLE_OUTPUT_OCCUPIED_BY_2 2
 
 /* A grapple point: the level grapples (WORLDINFO.grapples) and the four DynamicGrapple slots that follow objects. */
-typedef struct GRAPPLE_MOTION { // size 0xf8
+typedef struct GRAPPLE_MOTION { // size 0x19c
     char name[16];              // 0x00
     NUVEC position;             // 0x10
     u8 has_terrain_platform;    // 0x1c
@@ -47,8 +47,10 @@ typedef struct GRAPPLE_MOTION { // size 0xf8
     GAMEOBJECT *attached_object;  // 0x54
     f32 activation_progress;      // 0x58
     NUVEC rope_points[6];         // 0x5c
-    NUVEC target_rope_points[6];  // 0xa4
-    nuhspecial_s display_special; // 0xec
+    u8 unknown_00a4[0x8c];        // 0x00a4
+    NUVEC target_rope_points[6];  // 0x130
+    nuhspecial_s display_special; // 0x178
+    u8 unknown_0184[0x18];        // 0x0184
 } GRAPPLE_MOTION;
 
 #ifdef __cplusplus

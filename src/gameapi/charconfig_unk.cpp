@@ -182,8 +182,6 @@ typedef struct CHARCONFIG_s {
 i32 NuFParGetWord(NUFPAR *parser);
 extern CHARCONFIG_s charconfig;
 
-i32 NuFParGetInt(NUFPAR *parser);
-
 struct FlagTarget {
     int pad0;
     u32 flags;
@@ -192,29 +190,6 @@ struct FlagTarget {
 f32 NuFParGetFloat(NUFPAR *parser);
 
 #include <stdlib.h>
-
-struct CCEffectlb1x006213c0 {
-    i16 character_id;
-    i16 debris_id;
-    i16 action_id;
-    u8 bits_on;
-    u8 bits_off;
-    f32 frame[2];
-    u8 particle_rate;
-    u8 rumble : 1;
-    u8 buzz : 1;
-    u8 judder : 1;
-    u8 aim_up : 1;
-    u8 if_not_blending : 1;
-    u32 flags;
-    u32 locators;
-    u32 surfaces;
-    u8 random;
-    u8 particle_count;
-    i16 sound_id;
-    f32 minimum;
-    f32 maximum;
-};
 struct CCEntry00602ff0;
 
 struct CCEntry00602ff0 {
@@ -324,72 +299,12 @@ static i32 g_unk00ace9b0;
 extern i16 g_unk00ace9de;
 static void *g_unk00ad08b8;
 
-// from lb1 gameapi/charconfig_unk.cpp
-static i32 CC_ReadOnOff(NUFPAR *parser) {
-    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
-        return 0;
-    }
-    return 1;
-}
-
-void Unk_InlineUser_006020b0(NUFPAR *parser, i32 *out) {
-    out[0] = CC_ReadOnOff(parser);
-    out[1] = CC_ReadOnOff(parser);
-    out[2] = CC_ReadOnOff(parser);
-}
-
-i32 LayerFromName(CHARCONFIG_RUNTIME_s *character, char *name);
-
-// from lb1 gameapi/charconfig_unk.cpp
-
-// from lb1 gameapi/charconfig_unk.cpp
-static i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser) {
-    i32 count = 0;
-    *mask = 0;
-    while (NuFParGetWord(parser) != 0) {
-        u32 layer = NuAToI(parser->word_buf);
-        if (layer <= 31) {
-            *mask |= 1u << layer;
-            count++;
-        }
-    }
-    return count;
-}
-
-i32 Unk_InlineUser_006022d0(u32 *mask, NUFPAR *parser) {
-    return CC_ParseLayerNumbers(mask, parser);
-}
-
-static i32 CC_ParseLayerNames(u32 *mask, NUFPAR *parser) {
-    i32 count = 0;
-    *mask = 0;
-    while (NuFParGetWord(parser) != 0) {
-        i32 layer = LayerFromName(charconfig.runtime, parser->word_buf);
-        if (layer != -1) {
-            *mask |= 1u << layer;
-            count++;
-        }
-    }
-    return count;
-}
-
-i32 Unk_InlineUser_00602330(u32 *mask, NUFPAR *parser) {
-    return CC_ParseLayerNames(mask, parser);
-}
+i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser);
 
 // from lb1 gameapi/charconfig_unk.cpp
 
 // from lb1 gameapi/charconfig_unk.cpp
 i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser);
-
-// from lb1 gameapi/charconfig_unk.cpp
-static i32 CC_ParseLayers(u32 *mask, NUFPAR *parser) {
-    return charconfig.named_layers == 0 ? CC_ParseLayerNumbers(mask, parser) : CC_ParseLayerNames(mask, parser);
-}
-
-i32 Unk_InlineUser_00602390(u32 *mask, NUFPAR *parser) {
-    return CC_ParseLayers(mask, parser);
-}
 
 static void ParseFlagOnOff(FlagTarget *t, u32 mask, NUFPAR *parser) {
     t->flags |= mask;
@@ -441,17 +356,6 @@ void FUN_00604020(NUFPAR *parser) {
 // out-of-line copy and without rotating the loop; a static inline function
 // leaves a COMDAT in the object, so it is written as a macro.
 #define CC_READ_LOCATOR_INDEX(parser, locator) (NuFParGetWord(parser) == 0 ? 0 : (*(locator) = NuAToI((parser)->word_buf), 1))
-
-typedef struct nufpcomjmp_s NUFPCOMJMP;
-
-// One flag word of CHARCONFIG_RUNTIME_s seen as bits (CC_hero and friends
-// assign single bits from an on/off keyword).
-struct CCBits {
-    u32 b0 : 1, b1 : 1, b2 : 1, b3 : 1, b4 : 1, b5 : 1, b6 : 1, b7 : 1;
-    u32 b8 : 1, b9 : 1, b10 : 1, b11 : 1, b12 : 1, b13 : 1, b14 : 1, b15 : 1;
-    u32 b16 : 1, b17 : 1, b18 : 1, b19 : 1, b20 : 1, b21 : 1, b22 : 1, b23 : 1;
-    u32 b24 : 1, b25 : 1, b26 : 1, b27 : 1, b28 : 1, b29 : 1, b30 : 1, b31 : 1;
-};
 
 // from lb1 gameapi/charconfig_unk.cpp
 static void CC_set_locator(NUFPAR *parser, i8 *locator) {
@@ -666,11 +570,6 @@ void CC_no_kill_parts(NUFPAR *parser) {
     CC_SetCDataFlagsj(parser, 0x2000000);
 }
 
-struct TRANSFORMATRONTYPE_s {
-    char *name;
-    u32 pad4;
-};
-
 static void CC_set_timebaseupdatei(NUFPAR *parser, i32 index) {
     if (NuFParGetWord(parser) != 0) {
         f32 distance = NuAToF(parser->word_buf);
@@ -699,11 +598,6 @@ void CC_set_timebaseupdate3(NUFPAR *parser) {
 void CC_set_timebaseupdate4(NUFPAR *parser) {
     CC_set_timebaseupdatei(parser, 0);
 }
-
-struct AnimIncSlot {
-    char *name;
-    char pad4[0x24];
-};
 
 #pragma intrinsic(memcpy)
 
@@ -753,13 +647,6 @@ struct CCData00628a70 {
     u8 pad2c[0x48 - 0x2c];
 };
 
-struct CCRuntime00628a70 {
-    u8 pad0[8];
-    i8 *layer_lookup; // 0x08
-    char *names;      // 0x0c
-    i32 name_count;   // 0x10
-};
-
 struct CCState00628a70 {
     CCData00628a70 *character;     // 0x00
     CHARCONFIG_RUNTIME_s *runtime; // 0x04
@@ -796,30 +683,6 @@ struct CharData00629270;
 #undef CCDATA
 #undef CCS
 
-void CC_name_id(NUFPAR *parser) {
-    g_unk00ace9b8->name_id = NuFParGetInt(parser);
-}
-
-void CC_mass(NUFPAR *parser) {
-    g_unk00ace9b8->mass = NuFParGetFloat(parser);
-}
-
-void CC_radius(NUFPAR *parser) {
-    g_unk00ace9b8->radius = NuFParGetFloat(parser);
-}
-
-void CC_miny(NUFPAR *parser) {
-    g_unk00ace9b8->miny = NuFParGetFloat(parser);
-}
-
-void CC_maxy(NUFPAR *parser) {
-    g_unk00ace9b8->maxy = NuFParGetFloat(parser);
-}
-
-void CC_scale(NUFPAR *parser) {
-    g_unk00ace9b8->scale = NuFParGetFloat(parser);
-}
-
 void CC_bsa_default(NUFPAR *parser) {
     if (NuFParGetWord(parser) != 0) {
         if (NuStrICmp(parser->word_buf, "on") == 0) {
@@ -835,9 +698,4 @@ struct CharData00629270 {
     char *dir;
     char *name;
     char pad10[0x48 - 0x10];
-};
-
-struct CharSyslb1x00629270 {
-    char pad0[0x1c];
-    i16 *playermodelids;
 };

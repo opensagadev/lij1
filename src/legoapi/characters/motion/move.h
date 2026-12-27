@@ -236,18 +236,18 @@ extern "C" {
 #define CHARACTER_OPTION_DONT_TURN 0x2
 #define CHARACTER_OPTION_NO_JUMP 0x4
 #define CHARACTER_OPTION_NO_SHOOT 0x8
-#define CHARACTER_OPTION_FIXED_LAYERS 0x10
-#define CHARACTER_OPTION_LIFT_HOVER 0x20
+#define CHARACTER_OPTION_FIXED_LAYERS 0x20
+#define CHARACTER_OPTION_LIFT_HOVER 0x80
 #define CHARACTER_OPTION_GLIDE_ANYTIME 0x40
-#define CHARACTER_OPTION_CAN_COMMUNICATE 0x80
+#define CHARACTER_OPTION_CAN_COMMUNICATE 0x200
 #define CHARACTER_OPTION_IMMUNE_TO_MAGNETS 0x100
-#define CHARACTER_OPTION_IMMUNE_TO_FORCEPUSH 0x200
-#define CHARACTER_OPTION_MINIKIT_NOSCENEWHENPLAYABLE 0x400
-#define CHARACTER_OPTION_CANNOT_KILL 0x800
-#define CHARACTER_OPTION_WAIT_FOR_WEAPON_IN_OUT 0x1000
+#define CHARACTER_OPTION_IMMUNE_TO_FORCEPUSH 0x800
+#define CHARACTER_OPTION_MINIKIT_NOSCENEWHENPLAYABLE 0x1000
+#define CHARACTER_OPTION_CANNOT_KILL 0x2000
+#define CHARACTER_OPTION_WAIT_FOR_WEAPON_IN_OUT 0x4000
 #define CHARACTER_OPTION_DOUBLE_JUMP_HOVER 0x2000
 #define CHARACTER_OPTION_NO_CATEGORY 0x4000
-#define CHARACTER_OPTION_NO_FORCE 0x8000
+#define CHARACTER_OPTION_NO_FORCE 0x20000
 #define CHARACTER_OPTION_WHITE_LIGHTNING 0x10000
 #define CHARACTER_OPTION_BUCK_RIDER 0x20000
 #define CHARACTER_OPTION_DIE_USECURRENTLAYERS 0x40000
@@ -257,218 +257,225 @@ extern "C" {
 #define CHARACTER_OPTION_NO_JUMP_FIRE 0x400000
 #define CHARACTER_OPTION_HOVER_OVER_MUD 0x800000
 #define CHARACTER_OPTION_TOGGLE_IF_NOT_IN_COLLECTION 0x1000000
-#define CHARACTER_OPTION_TOGGLE_IF_IN_MINIKIT_BONUS 0x2000000
+#define CHARACTER_OPTION_TOGGLE_IF_IN_MINIKIT_BONUS 0x8000000
 #define CHARACTER_OPTION_DEFLECT_BOLTS_IN_MINIKIT_BONUS 0x4000000
 #define CHARACTER_OPTION_HAS_GRAPPLE 0x8000000
 #define CHARACTER_OPTION_HOVER_WINGS 0x10000000
 #define CHARACTER_OPTION_HAS_WHIP 0x20000000
-#define CHARACTER_OPTION_ATATHEADMOVEMENT 0x40000000
+#define CHARACTER_OPTION_ATATHEADMOVEMENT 0x1
 #define CHARACTER_OPTION_CAN_POO 0x80000000u
 
-typedef struct PLAYERCHARACTERCONFIG {                                   // size 0x120
+typedef struct PLAYERCHARACTERCONFIG {                                   // size 0x1cc
     i32 (*make_layer_list)(struct CHARACTER_MODEL_LAYERS *, i16 *, u32); // 0x000
     struct GAMECHARACTERLAYER *layers;                                   // 0x004
     i8 *layer_lookup;                                                    // 0x008
     f32 stop_speed;                                                      // 0x00c
-    f32 idle_speed;                                                      // 0x010
-    f32 tiptoe_speed;                                                    // 0x014
-    f32 walk_speed;                                                      // 0x018
-    f32 run_speed;                                                       // 0x01c
-    f32 backwards_factor;                                                // 0x020
-    f32 gravity;                                                         // 0x024
-    f32 hover_height;                                                    // 0x028
-    f32 jump_speed;                                                      // 0x02c
-    f32 jump_duration;                                                   // 0x030
-    f32 jump_height;                                                     // 0x034
-    f32 second_jump_speed;                                               // 0x038
-    f32 second_jump_duration;                                            // 0x03c
-    f32 second_jump_height;                                              // 0x040
-
-    union { // size 0x4
-        f32 acceleration;
-        f32 velocity_seek_rate;
-    }; // 0x044
-
-    f32 jump_hold_duration;      // 0x048
-    f32 collision_origin_radius; // 0x04c
-    f32 head_yaw_limit;          // 0x050
-    f32 head_pitch_limit;        // 0x054
-    f32 head_turn_rate;          // 0x058
-    f32 lean_max;                // 0x05c
-    f32 lean_min;                // 0x060
-    f32 viewdistance;            // 0x064
-    f32 heardistance;            // 0x068
-    f32 maxviewheight;           // 0x06c
-    f32 minviewheight;           // 0x070
-    f32 turn_rate;               // 0x074
-
-    union { // size 0x4
-        f32 turn_rate_2;
-        f32 high_speed_turn_rate;
-    }; // 0x078
-
-    union { // size 0x4
-        f32 speed_up_time;
-        f32 vehicle_acceleration_time;
-    }; // 0x07c
+    u8 unknown_0010[0x3c];                                               // 0x0010
+    f32 idle_speed;                                                      // 0x04c
+    f32 tiptoe_speed;                                                    // 0x050
+    f32 walk_speed;                                                      // 0x054
+    f32 run_speed;                                                       // 0x058
+    f32 backwards_factor;                                                // 0x05c
+    f32 gravity;                                                         // 0x060
+    f32 hover_height;                                                    // 0x064
+    f32 jump_speed;                                                      // 0x068
+    f32 jump_duration;                                                   // 0x06c
+    f32 jump_height;                                                     // 0x070
+    f32 second_jump_speed;                                               // 0x074
+    f32 second_jump_duration;                                            // 0x078
+    f32 second_jump_height;                                              // 0x07c
 
     union { // size 0x4
         f32 slow_down_time;
         f32 vehicle_deceleration_time;
     }; // 0x080
 
-    f32 jump_move_speed_scale; // 0x084
-    f32 text_height;           // 0x088
-    f32 shadow_radius;         // 0x08c
-    u32 flags_090;             // 0x090
+    f32 jump_hold_duration;      // 0x084
+    f32 collision_origin_radius; // 0x088
+    f32 head_yaw_limit;          // 0x08c
+    f32 head_pitch_limit;        // 0x090
+    f32 head_turn_rate;          // 0x094
+    f32 lean_max;                // 0x098
+    f32 lean_min;                // 0x09c
+    f32 viewdistance;            // 0x0a0
+    f32 heardistance;            // 0x0a4
+    f32 maxviewheight;           // 0x0a8
+    f32 minviewheight;           // 0x0ac
+    f32 turn_rate;               // 0x0b0
+
+    union { // size 0x4
+        f32 turn_rate_2;
+        f32 high_speed_turn_rate;
+    }; // 0x0b4
+
+    union { // size 0x4
+        f32 speed_up_time;
+        f32 vehicle_acceleration_time;
+    }; // 0x0b8
+
+    u8 unknown_00bc[0x4]; // 0x00bc
+
+    f32 jump_move_speed_scale; // 0x0c0
+    f32 text_height;           // 0x0c4
+    f32 shadow_radius;         // 0x0c8
+    u8 unknown_00cc[0x24];     // 0x00cc
+    u32 flags_090;             // 0x0f0
+    u8 unknown_00f4[0x4];      // 0x00f4
 
     union { // size 0x4
         u32 flags_094;
 
         struct {                                    // size 0x4
-            u32 minikit_with_scene : 1;             // 0x094:0
-            u32 dont_turn : 1;                      // 0x094:1
-            u32 no_jump : 1;                        // 0x094:2
-            u32 no_shoot : 1;                       // 0x094:3
-            u32 fixed_layers : 1;                   // 0x094:4
-            u32 lift_hover : 1;                     // 0x094:5
-            u32 glide_anytime : 1;                  // 0x094:6
-            u32 can_communicate : 1;                // 0x094:7
-            u32 immune_to_magnets : 1;              // 0x094:8
-            u32 immune_to_forcepush : 1;            // 0x094:9
-            u32 minikit_noscenewhenplayable : 1;    // 0x094:10
-            u32 cannot_kill : 1;                    // 0x094:11
-            u32 wait_for_weapon_in_out : 1;         // 0x094:12
-            u32 double_jump_hover : 1;              // 0x094:13
-            u32 no_category : 1;                    // 0x094:14
-            u32 no_force : 1;                       // 0x094:15
-            u32 white_lightning : 1;                // 0x094:16
-            u32 buck_rider : 1;                     // 0x094:17
-            u32 die_usecurrentlayers : 1;           // 0x094:18
-            u32 combat_roll_can_get_up : 1;         // 0x094:19
-            u32 combat_roll_can_direct_land : 1;    // 0x094:20
-            u32 no_weapon_draw : 1;                 // 0x094:21
-            u32 no_jump_fire : 1;                   // 0x094:22
-            u32 hover_over_mud : 1;                 // 0x094:23
-            u32 toggle_if_not_in_collection : 1;    // 0x094:24
-            u32 toggle_if_in_minikit_bonus : 1;     // 0x094:25
-            u32 deflect_bolts_in_minikit_bonus : 1; // 0x094:26
-            u32 has_grapple : 1;                    // 0x094:27
-            u32 hover_wings : 1;                    // 0x094:28
-            u32 has_whip : 1;                       // 0x094:29
-            u32 atatheadmovement : 1;               // 0x094:30
-            u32 can_poo : 1;                        // 0x094:31
+            u32 minikit_with_scene : 1;             // 0x0f8:0
+            u32 dont_turn : 1;                      // 0x0f8:1
+            u32 no_jump : 1;                        // 0x0f8:2
+            u32 no_shoot : 1;                       // 0x0f8:3
+            u32 fixed_layers : 1;                   // 0x0f8:4
+            u32 lift_hover : 1;                     // 0x0f8:5
+            u32 glide_anytime : 1;                  // 0x0f8:6
+            u32 can_communicate : 1;                // 0x0f8:7
+            u32 immune_to_magnets : 1;              // 0x0f8:8
+            u32 immune_to_forcepush : 1;            // 0x0f8:9
+            u32 minikit_noscenewhenplayable : 1;    // 0x0f8:10
+            u32 cannot_kill : 1;                    // 0x0f8:11
+            u32 wait_for_weapon_in_out : 1;         // 0x0f8:12
+            u32 double_jump_hover : 1;              // 0x0f8:13
+            u32 no_category : 1;                    // 0x0f8:14
+            u32 no_force : 1;                       // 0x0f8:15
+            u32 white_lightning : 1;                // 0x0f8:16
+            u32 buck_rider : 1;                     // 0x0f8:17
+            u32 die_usecurrentlayers : 1;           // 0x0f8:18
+            u32 combat_roll_can_get_up : 1;         // 0x0f8:19
+            u32 combat_roll_can_direct_land : 1;    // 0x0f8:20
+            u32 no_weapon_draw : 1;                 // 0x0f8:21
+            u32 no_jump_fire : 1;                   // 0x0f8:22
+            u32 hover_over_mud : 1;                 // 0x0f8:23
+            u32 toggle_if_not_in_collection : 1;    // 0x0f8:24
+            u32 toggle_if_in_minikit_bonus : 1;     // 0x0f8:25
+            u32 deflect_bolts_in_minikit_bonus : 1; // 0x0f8:26
+            u32 has_grapple : 1;                    // 0x0f8:27
+            u32 hover_wings : 1;                    // 0x0f8:28
+            u32 has_whip : 1;                       // 0x0f8:29
+            u32 atatheadmovement : 1;               // 0x0f8:30
+            u32 can_poo : 1;                        // 0x0f8:31
         };
-    }; // 0x094
+    }; // 0x0f8
 
     union { // size 0x4
         u8 flags_098[4];
 
         struct {                              // size 0x4
-            u32 can_zap : 1;                  // 0x098:0
-            u32 put_weapon_away_on_shoot : 1; // 0x098:1
-            u32 always_stop_to_shoot : 1;     // 0x098:2
-            u32 second_shot_only : 1;         // 0x098:3
-            u32 no_start_punch_sfx : 1;       // 0x098:4
-            u32 single_jump_slam : 1;         // 0x098:5
-            u32 dont_draw_rider : 1;          // 0x098:6
-            u32 unknown_098_7 : 1;            // 0x098:7
+            u32 can_zap : 1;                  // 0x0fc:0
+            u32 put_weapon_away_on_shoot : 1; // 0x0fc:1
+            u32 always_stop_to_shoot : 1;     // 0x0fc:2
+            u32 second_shot_only : 1;         // 0x0fc:3
+            u32 no_start_punch_sfx : 1;       // 0x0fc:4
+            u32 single_jump_slam : 1;         // 0x0fc:5
+            u32 dont_draw_rider : 1;          // 0x0fc:6
+            u32 unknown_098_7 : 1;            // 0x0fc:7
         };
-    }; // 0x098
+    }; // 0x0fc
 
-    u32 layer_mask_special;     // 0x09c
-    u32 layer_mask;             // 0x0a0
-    u32 layer_mask_medium;      // 0x0a4
-    u32 layer_mask_low;         // 0x0a8
-    u32 layer_mask_dead;        // 0x0ac
-    u32 ride_layers_off;        // 0x0b0
-    f32 layer_distance_medium;  // 0x0b4
-    f32 layer_distance_low;     // 0x0b8
-    f32 ai_update_distances[4]; // 0x0bc
-    u8 ai_update_intervals[4];  // 0x0cc
-    i16 sfx_misc[6];            // 0x0d0
-    i16 sfx_die;                // 0x0dc
-    i16 sfx_hurt;               // 0x0de
-    i16 sfx_grunt;              // 0x0e0
-    i16 sfx_engine;             // 0x0e2
+    u8 unknown_0100[0x4]; // 0x0100
+
+    u32 layer_mask_special;     // 0x104
+    u32 layer_mask;             // 0x108
+    u32 layer_mask_medium;      // 0x10c
+    u32 layer_mask_low;         // 0x110
+    u32 layer_mask_dead;        // 0x114
+    u32 ride_layers_off;        // 0x118
+    f32 layer_distance_medium;  // 0x11c
+    f32 layer_distance_low;     // 0x120
+    u16 shadow_locators;        // 0x124
+    u16 thrust_locators;        // 0x126
+    u8 unknown_0128[0x8];       // 0x0128
+    f32 ai_update_distances[4]; // 0x130
+    u8 ai_update_intervals[4];  // 0x140
+    i16 sfx_misc[6];            // 0x144
+    i16 sfx_die;                // 0x150
+    i16 sfx_hurt;               // 0x152
+    i16 sfx_grunt;              // 0x154
+    i16 sfx_engine;             // 0x156
 
     union { // size 0x2
         i16 sfx_shoot;
         i16 shoot_sfx;
-    }; // 0x0e4
+    }; // 0x158
 
-    i16 sfx_footstep;     // 0x0e6
-    i16 sfx_chatter;      // 0x0e8
-    i16 sfx_sabre;        // 0x0ea
-    i16 weapon_model;     // 0x0ec
-    i16 coin_value;       // 0x0ee
-    u16 shadow_locators;  // 0x0f0
-    u16 thrust_locators;  // 0x0f2
-    u8 hitpoints;         // 0x0f4
-    u8 shield_hitpoints;  // 0x0f5
-    u8 blob_shadow_alpha; // 0x0f6
-    u8 unknown_0f7;       // 0x0f7
-    i8 weapon_joints[4];  // 0x0f8
+    i16 sfx_footstep;      // 0x15a
+    i16 sfx_chatter;       // 0x15c
+    i16 sfx_sabre;         // 0x15e
+    i16 weapon_model;      // 0x160
+    u8 unknown_0162[0x18]; // 0x0162
+    i16 coin_value;        // 0x17a
+    u8 hitpoints;          // 0x17c
+    u8 shield_hitpoints;   // 0x17d
+    u8 blob_shadow_alpha;  // 0x17e
+    u8 unknown_0f7;        // 0x17f
+    i8 weapon_joints[4];   // 0x180
 
     union { // size 0x4
         i8 weapon_shoot_joints[4];
 
         struct {                          // size 0x4
-            i8 first_shoot_joint;         // 0x0fc
-            i8 remaining_shoot_joints[3]; // 0x0fd
+            i8 first_shoot_joint;         // 0x184
+            i8 remaining_shoot_joints[3]; // 0x185
         };
-    }; // 0x0fc
+    }; // 0x184
 
-    i8 streak_joints[4][2]; // 0x100
-    i8 hand_locators[2];    // 0x108
-    i8 grapple_locators[2]; // 0x10a
+    i8 streak_joints[4][2]; // 0x188
+    i8 hand_locators[2];    // 0x190
+    i8 grapple_locators[2]; // 0x192
 
     union { // size 0x1
         i8 rocket_locator;
         i8 rocket_joint;
-    }; // 0x10c
+    }; // 0x194
 
     union { // size 0x1
         i8 shield_locator;
         i8 collision_origin_joint;
-    }; // 0x10d
+    }; // 0x195
 
     union { // size 0x1
         i8 head_locator;
         u8 unknown_010e;
-    }; // 0x10e
+    }; // 0x196
 
     union { // size 0x1
         i8 collision_locator;
         i8 model_origin_joint;
-    }; // 0x10f
+    }; // 0x197
 
-    i8 thingy_locator; // 0x110
-    i8 helmet_locator; // 0x111
-    i8 throw_locator;  // 0x112
-    i8 ride_locator;   // 0x113
-    i8 poo_locator;    // 0x114
-    i8 hair_layer;     // 0x115
+    i8 thingy_locator;    // 0x198
+    i8 helmet_locator;    // 0x199
+    u8 unknown_019a[0x1]; // 0x019a
+    i8 throw_locator;     // 0x19b
+    i8 ride_locator;      // 0x19c
+    i8 poo_locator;       // 0x19d
+    i8 hair_layer;        // 0x19e
+    u8 unknown_019f[0x1]; // 0x019f
 
     union { // size 0x1
         u8 hover_fall_mode;
         i8 variant;
         u8 use_standard_idle; /* 0: the idle code may pick the character's own idles */
-    }; // 0x116
+    }; // 0x1a0
 
     union { // size 0x1
         u8 streak_color;
         i8 blade_colour;
-    }; // 0x117
+    }; // 0x1a1
 
-    i8 head_joint;              // 0x118
-    i8 cloak_joint;             // 0x119
-    i8 cloak_joint_2;           // 0x11a
-    i8 place_locator;           // 0x11b
-    i8 cape_layer;              // 0x11c
-    i8 extra_character_locator; // 0x11d
-    u8 flags_11e;               // 0x11e
-    u8 layer_count;             // 0x11f
+    i8 head_joint;              // 0x1a2
+    i8 cloak_joint;             // 0x1a3
+    i8 cloak_joint_2;           // 0x1a4
+    i8 place_locator;           // 0x1a5
+    i8 cape_layer;              // 0x1a6
+    i8 extra_character_locator; // 0x1a7
+    u8 flags_11e;               // 0x1a8
+    u8 unknown_01a9[0x22];      // 0x01a9
+    u8 layer_count;             // 0x1cb
 } PLAYERCHARACTERCONFIG;
 
 #ifdef __cplusplus

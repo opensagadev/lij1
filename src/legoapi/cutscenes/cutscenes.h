@@ -150,7 +150,7 @@ typedef struct cut_player_config_s {
 #define CUTINFO_WIPE_OUT 0x100          /* wipe_out */
 #define CUTINFO_LOOPING 0x200           /* looping */
 #define CUTINFO_NEW_MODE 0x400          /* new_mode */
-#define CUTINFO_IN_GAME 0x800           /* in_game */
+#define CUTINFO_IN_GAME 0x10800         /* in_game */
 #define CUTINFO_LEVEL_INTRO 0x1000      /* level_intro */
 #define CUTINFO_START_CAM 0x2000        /* start_cam */
 #define CUTINFO_SUPER_WIDESCREEN 0x4000 /* super_widescreen */

@@ -68,7 +68,7 @@ extern "C" {
 }
 #endif
 
-struct DOOR_s {                        // size 0x128
+struct DOOR_s {                        // size 0x124
     char name[64];                     // 0x000
     char gizmo_name[64];               // 0x040
     char camera_spline_name[32];       // 0x080
@@ -81,14 +81,16 @@ struct DOOR_s {                        // size 0x128
     f32 radius;                        // 0x0e0
     NUVEC normal;                      // 0x0e4
     i16 level;                         // 0x0f0
-    i16 freeplay_level;                // 0x0f2
-    i8 next_sock;                      // 0x0f4
-    u8 flags;                          // 0x0f5
-    i8 vehicle;                        // 0x0f6
-    u8 active;                         // 0x0f7
-    struct nugspline_s *camera_spline; // 0x0f8
-    f32 camera_wait;                   // 0x0fc
-    f32 camera_blend_time;             // 0x100
+    u8 unknown_00f2[0x2];              // 0x00f2
+    i16 freeplay_level;                // 0x0f4
+    i8 next_sock;                      // 0x0f6
+    u8 unknown_00f7[0x2];              // 0x00f7
+    u8 flags;                          // 0x0f9
+    i8 vehicle;                        // 0x0fa
+    u8 active;                         // 0x0fb
+    struct nugspline_s *camera_spline; // 0x0fc
+    f32 camera_wait;                   // 0x100
+    f32 camera_blend_time;             // 0x104
 
     union { // size 0x8
         u64 takeover_character_mask;

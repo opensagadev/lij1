@@ -1,4 +1,4 @@
-# Format and source checks, then compile src/ with VC8 and compare it with config/manifest.tsv
+# Format and source checks, then compile src/ with VC8 and compare it with config/retail-hashes.csv
 # (make check, docs/manifest.md), link it, then the numbers README.md shows. There is no
 # game exe here, ever.
 name: Build
@@ -54,7 +54,19 @@ jobs:
         run: make check-source
 
       - name: matches
-        run: make check
+        # On a pull request, main's hashes of the original must also be unchanged.
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base=
+          if [ -n "$BASE_SHA" ]; then
+            git fetch --no-tags --no-recurse-submodules --depth=1 origin "$BASE_SHA"
+            if git cat-file -e "$BASE_SHA:config/retail-hashes.csv"; then
+              base="$RUNNER_TEMP/retail-hashes.csv"
+              git show "$BASE_SHA:config/retail-hashes.csv" > "$base"
+            fi
+          fi
+          make check BASE="$base"
 
       - name: matching.json
         run: tools/decomp.py results --check

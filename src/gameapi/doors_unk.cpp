@@ -69,110 +69,13 @@ typedef struct WORLDINFO_s {
 } WORLDINFO_s;
 
 #define DOOR_FLAG_USE_AS_START 0x8
-DOOR_s *setlastdoor_last;
-
-// Partial view of a menu; only the fields this file touches.
-struct MENU_s {
-    u8 pad0[0xa];
-    i16 selected_row; // 0x0a
-    u8 pad0c[2];
-    i16 first_row; // 0x0e
-    u8 pad10[2];
-    i16 last_row; // 0x12
-    u8 pad14[0x64 - 0x14];
-    i32 confirm; // 0x64
-    i32 cancel;  // 0x68
-    u8 pad6c[0x90 - 0x6c];
-    f32 scale; // 0x90
-    u8 pad94[4];
-    f32 y; // 0x98
-    u8 pad9c[0xa4 - 0x9c];
-    f32 row_step; // 0xa4
-};
 struct GameObject_s;
-extern WORLDINFO_s *WORLD;
-char Door_ExitName[64];
-i32 Door_Start;
-i32 Door_NextSock = -1;
 
 i32 NuFParGetWord(NUFPAR *parser);
 static WORLDINFO_s *D_worldinfo;
 static DOOR_s *D_door;
 
-// name is a Mac pairing hint (order): verify
-// from saga legoapi/props/doors/doors.cpp
-void Door_Reset() {
-    Door_ExitName[0] = '\0';
-    Door_Start = 0;
-    Door_NextSock = -1;
-}
-
-extern i32 Door_UseCutCam;
-extern char Door_ExitCameraSplineName[];
-extern nuvec_s Door_CutCamPos0;
-extern nuvec_s Door_CutCamPos1;
-extern f32 Door_CutCamWaitTime;
-extern f32 Door_CutCamWait;
-extern f32 Door_CutCamBlendTime;
-extern i32 Door_CutLookAtPlayers;
-
-void Door_SetCutCam(DOOR_s *door) {
-    Door_UseCutCam = 0;
-    if (door->camera_spline != 0) {
-        Door_UseCutCam = 1;
-        Door_CutCamPos0 = door->camera_spline->pts[0];
-        Door_CutCamPos1 = door->camera_spline->pts[1];
-    } else {
-        if (door->camera_spline_name[0] == '\0' || door->level == WORLD->level_idx) {
-            return;
-        }
-        Door_UseCutCam = 1;
-        NuStrCpy(Door_ExitCameraSplineName, door->camera_spline_name);
-    }
-    Door_CutCamWait = Door_CutCamWaitTime = door->camera_wait;
-    Door_CutCamBlendTime = door->camera_blend_time;
-    Door_CutLookAtPlayers = door->flags & 2;
-}
-
-extern PLAYERSTARTENTRY PlayerStart[8];
-
 #include "lb1/legogame/leveldata_unk.h"
-
-// 0x2e90 bytes per entry; only the completion flag byte is evidenced.
-struct Unklb1x009ca958 {
-    u8 pad0000[0x2800];
-    u8 flags2800; // 0x2800, bit 0 = completed
-    u8 pad2801[0x2e90 - 0x2801];
-};
-
-i32 StartDoorPositions(void) {
-    Door_Start = 0;
-    if (Door_ExitName[0] != '\0') {
-        DOOR_s *door = WORLD->doors;
-        if (door != 0) {
-            for (i32 i = 0; i < WORLD->door_count; i++, door++) {
-                if (door->spline != 0 && NuStrICmp(door->name, Door_ExitName) == 0) {
-                    for (i32 i = 0; i < 8; i++) {
-                        i32 k = i * 2 + 4;
-                        if (door->spline->length > k + 1) {
-                            nuvec_s tmp;
-                            PlayerStart[i].pos = &door->spline->pts[k];
-                            NuVecSub(&tmp, &door->spline->pts[k + 1], PlayerStart[i].pos);
-                            PlayerStart[i].angle = NuAtan2D(tmp.x, tmp.z);
-                        } else {
-                            PlayerStart[i].pos = PlayerStart[i - 1].pos;
-                            PlayerStart[i].angle = PlayerStart[i - 1].angle;
-                        }
-                    }
-                    Door_Start = 1;
-                    return 1;
-                }
-            }
-        }
-        Door_ExitName[0] = '\0';
-    }
-    return 0;
-}
 
 // Partial view of a player/NPC object; only the fields this file touches.
 struct GameObject_s {
@@ -216,64 +119,15 @@ struct GameObject_s {
     f32 top;    // 0x1528
 };
 
-// Same layout as LEVELDATA_s, but the name Hub_ActivateDoorMenu mangles.
-struct HIDOORLEVEL_s {
-    u8 pad00[0x64];
-    u32 flags; // 0x64
-    u8 pad68[0xab - 0x68];
-    i8 area_index; // 0xab
-};
-
 struct AREADATA_s {
     u8 pad0[0x7c];
     u8 flags7c; // 0x7c
 };
-
-struct Unk3661Entry {
-    u8 value;
-    u8 flag;
-    u8 pad2[0x12];
-};
 struct AISYS_s;
 
 typedef void (*DoorCallback)(WORLDINFO_s *world, DOOR_s *door);
-extern DOOR_s *g_unk00accd88;
-
-typedef struct MISSIONSYS_s MISSIONSYS;
-
-typedef struct MISSIONDATA_s MISSIONDATA;
 
 typedef i32 (*DoorCheckCallback)(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object);
-
-i32 FUN_005fd4f0(i32 *key);
-
-extern i32 g_unk00accd5c;
-
-// from lb1 gameapi/doors_unk.cpp
-static void *Door_UnplayedCutScene(DOOR_s *door) {
-    if (door->cutscene != NULL && FUN_005fd4f0((i32 *)door->cutscene) == 0) {
-        return door->cutscene;
-    }
-    g_unk00accd5c = 0;
-    return NULL;
-}
-
-void *Unk_InlineUser_005f6e00(DOOR_s *a, DOOR_s *b) {
-    void *first = Door_UnplayedCutScene(a);
-    if (first != NULL) {
-        return first;
-    }
-    return Door_UnplayedCutScene(b);
-}
-
-void Doors_SetLastDoor(DOOR_s *door) {
-    if (door != NULL && door != setlastdoor_last) {
-        NuStrCpy(Door_ExitName, door->name);
-        StartDoorPositions();
-        setlastdoor_last = door;
-        g_unk00accd88 = door;
-    }
-}
 
 i32 NuFParGetInt(NUFPAR *parser);
 
@@ -370,77 +224,6 @@ void D_use_as_start(NUFPAR *parser) {
     D_door->flags |= 8;
 }
 
-struct MINICAM_ADDSUBTITLE_s {
-    i16 id;     // 0x00
-    u8 b2;      // 0x02
-    u8 b3;      // 0x03
-    u8 b4;      // 0x04
-    u8 b5;      // 0x05
-    u8 b6;      // 0x06
-    u8 flags;   // 0x07, 1/2: start/end times are relative
-    f32 start;  // 0x08
-    f32 end;    // 0x0c
-    f32 f10[6]; // 0x10
-};
-
-struct MINICAM_SUBTITLE_s {
-    i16 id; // 0x00
-    u8 b2;  // 0x02
-    u8 b3;  // 0x03
-    u8 b4;  // 0x04
-    u8 b5;  // 0x05
-    u8 b6;  // 0x06
-    u8 pad7;
-    f32 start;  // 0x08
-    f32 end;    // 0x0c
-    f32 f10[6]; // 0x10
-};
-
-// One block: writing a subtitle may alias the count and the clock.
-struct MINICAM_s {
-    MINICAM_SUBTITLE_s subtitles[8]; // 0x000
-    i8 subtitle_count;               // 0x140
-    u8 pad141[0x1b4 - 0x141];
-    f32 time; // 0x1b4
-};
-
-i32 Door_GetMaxGizmos(void *door) {
-    WORLDINFO_s *world = (WORLDINFO_s *)door;
-    return world != NULL ? world->current_level->max_doors : 0;
-}
-
-char *Door_GetGizmoName(GIZMO *gizmo) {
-    if (gizmo == NULL || gizmo->object == NULL) {
-        return NULL;
-    }
-    DOOR_s *door = (DOOR_s *)gizmo->object;
-    return &door->name[0x40];
-}
-
-i32 Door_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
-    if (gizmo == NULL || gizmo->object == NULL) {
-        return 0;
-    }
-    DOOR_s *door = (DOOR_s *)gizmo->object;
-    return door->active == 0;
-}
-
-i32 Door_GetNumOutputs(GIZMO *gizmo) {
-    return 1;
-}
-
-char *Door_GetOutputName(GIZMO *gizmo, i32 output) {
-    return "Active";
-}
-
-void Door_Activate(GIZMO *gizmo, i32 value) {
-    if (gizmo == NULL || gizmo->object == NULL) {
-        return;
-    }
-    DOOR_s *door = (DOOR_s *)gizmo->object;
-    door->active = value == 0;
-}
-
 #define MINICAM_COMMAND_SPLINE 17
 
 #define MINICAM_COMMAND_ROLL_RATE 15
@@ -481,56 +264,6 @@ typedef struct nugspline_s { // size 0xc
     NUVEC *pts;              // 0x8
 } NUGSPLINE;
 
-// TCS layout, from saga-pc legoapi/cutscenes/minicamcut.h
-typedef struct MINICAM_COMMAND { // size 0x1c
-    i32 type;                    // 0x00
-    f32 duration;                // 0x04
-    i32 argument;                // 0x08
-    NUVEC position;              // 0x0c
-    NUVEC *target;               // 0x18
-} MINICAM_COMMAND;
-
-// TCS layout, from saga-pc legoapi/cutscenes/minicamcut.h
-typedef union MINICAM { // size 0x540
-
-    struct {                          // size 0x540
-        MINICAM_COMMAND commands[32]; // 0x000
-        u8 command_count;             // 0x380
-        u8 current_command;           // 0x381
-        u8 mode;                      // 0x382
-        u8 easing;                    // 0x383
-        u8 borders;                   // 0x384
-        u8 unknown_385_b[0x4cc - 0x385];
-        f32 distance;                  // 0x4cc
-        u16 pitch;                     // 0x4d0
-        u16 yaw;                       // 0x4d2
-        u16 roll;                      // 0x4d4
-        u8 unknown_4d6[0x2];           // 0x4d6
-        f32 target_distance;           // 0x4d8
-        u16 target_pitch;              // 0x4dc
-        u16 target_yaw;                // 0x4de
-        u16 target_roll;               // 0x4e0
-        u8 unknown_4e2[0x2];           // 0x4e2
-        NUVEC focus_velocity;          // 0x4e4
-        NUVEC position_velocity;       // 0x4f0
-        f32 start_distance;            // 0x4fc
-        u16 start_pitch;               // 0x500
-        u16 start_yaw;                 // 0x502
-        u16 start_roll;                // 0x504
-        u8 unknown_506[0x508 - 0x506]; // 0x506
-        NUVEC *focus;                  // 0x508
-        NUVEC focus_offset;            // 0x50c
-        NUVEC target;                  // 0x518
-        NUVEC position;                // 0x524
-        NUGSPLINE *position_spline;    // 0x530
-        f32 delta_time;                // 0x534
-        f32 duration;                  // 0x538
-        f32 elapsed_time;              // 0x53c
-    };
-
-    MINICAM_COMMAND duplicate_search[33];
-} MINICAM;
-
 #define MINICAM_MODE_SPLINE 2
 
 #define MINICAM_MODE_STATIC 1
@@ -538,27 +271,3 @@ typedef union MINICAM { // size 0x540
 #define MINICAM_MODE_FOLLOW 0
 
 #include <string.h>
-
-struct ObsCamGameCamView {
-    char pad0[0xe8];
-    NUVEC fe8;
-    char padf4[0x11c - 0xf4];
-    NUVEC f11c;
-    char pad128[0x1bc - 0x128];
-    f32 f1bc;
-    f32 f1c0;
-    char pad1c4[0x1f8 - 0x1c4];
-    u16 f1f8;
-    char pad1fa[0x1fc - 0x1fa];
-    u16 f1fc;
-    char pad1fe[0x214 - 0x1fe];
-    u8 b214;
-};
-
-struct DoorCamState {
-    i16 w0;
-    i16 w2;
-    i32 pad4;
-    nuvec_s *pts;
-    i32 v;
-};

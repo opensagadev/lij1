@@ -31,38 +31,37 @@ typedef struct customiser_anim_packet_s { // size 0x48
     u8 unknown_44[4];                     // 0x44
 } CUSTOMISER_ANIM_PACKET;
 
-typedef struct customiser_config_s {                        // size 0xc98
+typedef struct customiser_config_s {                        // size 0xba4
     struct custom_category_config_s *categories[9];         // 0x000
     struct custom_piece_config_s *piece_sets[9];            // 0x024
     i32 piece_counts[9];                                    // 0x048
     i16 character_ids[2];                                   // 0x06c
-    char display_names[2][128];                             // 0x070
+    u8 unknown_0070[0xa4];                                  // 0x0070
+    i32 model_texture_ids[18];                              // 0x114
+    i8 locator_indices[9];                                  // 0x15c
+    u8 unknown_0165[0xb];                                   // 0x0165
     i32 (*piece_available)(struct custom_piece_config_s *); // 0x170
     GAME_CUSTOMISER_START *save;                            // 0x174
     CUSTOMISER_ANIM_PACKET animation_packets[2];            // 0x178
-    i32 model_texture_ids[18];                              // 0x208
-    i8 locator_indices[9];                                  // 0x250
-    u8 unknown_259[3];                                      // 0x259
-    i8 layer_indices[9];                                    // 0x25c
-    u8 unknown_265[3];                                      // 0x265
-    NUMTX joint_matrices[2][16];                            // 0x268
-    u16 *animation_ids_to_load;                             // 0xa68
-    u8 animation_active[2];                                 // 0xa6c
-    u8 animation_state[2];                                  // 0xa6e
-    f32 animation_values[2];                                // 0xa70
-    u8 unknown_a78[0x1b0];                                  // 0xa78
-    u16 default_pieces[2][10];                              // 0xc28
-    f32 locator_x_offsets[9];                               // 0xc50
-    f32 locator_y_offsets[9];                               // 0xc74
+    u8 unknown_0208[0x76c];                                 // 0x0208
+    u16 *animation_ids_to_load;                             // 0x974
+    u8 animation_active[2];                                 // 0x978
+    u8 animation_state[2];                                  // 0x97a
+    f32 animation_values[2];                                // 0x97c
+    u8 unknown_0984[0x1b0];                                 // 0x0984
+    u16 default_pieces[2][10];                              // 0xb34
+    f32 locator_x_offsets[9];                               // 0xb5c
+    f32 locator_y_offsets[9];                               // 0xb80
 } CUSTOMISER_CONFIG;
 
-typedef struct custom_accessory_resource_s {        // size 0x20
+typedef struct custom_accessory_resource_s {        // size 0x24
     struct NUGSCN_s *scene;                         // 0x00
     nuhspecial_s special;                           // 0x04
     i32 original_texture_id;                        // 0x10
     i32 texture_id;                                 // 0x14
-    i32 material_index;                             // 0x18
-    struct CHARACTER_MODEL_LAYERS *character_model; // 0x1c
+    u8 unknown_0018[0x4];                           // 0x0018
+    i32 material_index;                             // 0x1c
+    struct CHARACTER_MODEL_LAYERS *character_model; // 0x20
 } CUSTOM_ACCESSORY_RESOURCE;
 
 #ifdef __cplusplus

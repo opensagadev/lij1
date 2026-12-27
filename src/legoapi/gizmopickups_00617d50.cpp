@@ -1,0 +1,289 @@
+// legoapi/gizmopickups_00617d50.cpp: ported from saga-pc (tools/mapping/port.py).
+#include <new>
+#include "batman.h"
+#include "gameapi/edptl.h"
+#include "gameapi/edtools/edfile.h"
+#include "legoapi/characters/core/character.h"
+#include "legoapi/characters/motion.h"
+#include "legoapi/core/config/cheat.h"
+#include "legoapi/core/input/qrand.h"
+#include "legoapi/gizmo/object/gizbuildit.h"
+#include "legoapi/gizmo/object/gizmopickup.h"
+#include "legoapi/gizmos/object/newblowup.h"
+#include "legoapi/items/collect/minikits.h"
+#include "legoapi/items/objects/gameobjects.h"
+#include "legoapi/menus/core/gamemessages.h"
+#include "legoapi/misc/gamemain.h"
+#include "legoapi/misc/utilities.h"
+#include "legoapi/render/core/gameliball.h"
+#include "legoapi/render/core/terrain.h"
+#include "legoapi/render/fx.h"
+#include "legoapi/render/light/shadow.h"
+#include "legoapi/text_tables.h"
+#include "legoapi/world/area.h"
+#include "legoapi/world/areas.h"
+#include "legoapi/world/level.h"
+#include "legoapi/world/levels/levels.h"
+#include "legoapi/world/mission.h"
+#include "legoapi/world/world.h"
+#include "legoapi/world/world_shared.h"
+#include "nu2api/nu3d/nu3d_includes.h"
+#include "nu2api/nu3d/nugscn.h"
+#include "nu2api/nu3d/nuhspecial.h"
+#include "nu2api/nu3d/nuportal.h"
+#include "nu2api/nu3d/nurndr.h"
+#include "nu2api/nuanimation_gen.h"
+#include "nu2api/nucore/nuanim3.h"
+#include "nu2api/nucore/nustring.h"
+#include "nu2api/nufile/nufpar.h"
+#include "nu2api/numath/nufloat.h"
+#include "nu2api/numath/numath_includes.h"
+#include "nu2api/numath/numtx.h"
+#include "nu2api/numath/nutrig.h"
+#include "nu2api/numath/nuvec.h"
+#include "gameapi/ai/aisys/gameaiscript.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 gizmopickup_typeid = -1;
+static PICKUP_TYPE_SYSTEM *GizmoPickupSys = &GizmoPickupSys_Game;
+
+extern "C" void MiniKitDetector(NUVEC *position);
+
+extern f32 FRAMETIME;
+
+struct nuvec_s;
+
+struct Unk00617d50Obj {
+    char pad0[0x30];
+    nuvec_s pos;
+    char pad3c[0x13e - 0x3c];
+    u16 s13e;
+};
+
+struct nuvec_s;
+
+struct nuvec_s;
+
+void PartUpdate_Heart(Unk00617d50Obj *o) {
+    nuvec_s pos = o->pos;
+    o->s13e = (u16)(i32)((f64)o->s13e + FRAMETIME * 16384.0);
+    NuMtxSetRotationY((numtx_s *)o, o->s13e);
+    NuMtxTranslate((numtx_s *)o, &pos);
+}
+
+void SpecialMiniKits_Configure(WORLDINFO *world, char *config) {
+    SPECIALMINIKIT_s *cursor;
+    SPECIALMINIKITSYS_s *system;
+    SPECIALMINIKITSYS_s temporary;
+    NUFPAR *parser;
+    world->special_minikits = NULL;
+    if (world->current_gscn == NULL) {
+        return;
+    }
+    parser = NuFParCreateMem("specialminikits", config, 0xffff);
+    if (parser == NULL) {
+        return;
+    }
+    world->giz_buffer.addr = (world->giz_buffer.addr + 3U) & ~3U;
+    memset(&temporary, 0, sizeof(temporary));
+    temporary.items = (SPECIALMINIKIT_s *)world->giz_buffer.addr;
+    cursor = temporary.items;
+    while (NuFParGetLine(parser) != 0 && NuFParGetWord(parser) != 0) {
+        if (NuStrICmp(parser->word_buffer_ptr, "specialminikit") != 0) {
+            continue;
+        }
+        memset(cursor, 0, sizeof(*cursor));
+        cursor->flags |= SPECIAL_MINIKIT_DRAW_ALWAYS;
+        while (NuFParGetWord(parser) != 0) {
+            if (NuStrICmp(parser->word_buffer_ptr, "pickup") == 0) {
+                if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buffer_ptr) < (i32)sizeof(cursor->pickup_name)) {
+                    NuStrCpy(cursor->pickup_name, parser->word_buffer_ptr);
+                }
+            } else if (NuStrICmp(parser->word_buffer_ptr, "at_object") == 0) {
+                if (NuFParGetWord(parser) != 0) {
+                    NuSpecialFind(world->current_gscn, &cursor->special, parser->word_buffer_ptr, 1);
+                    cursor->flags &= ~SPECIAL_MINIKIT_AT_GIZMO;
+                }
+            } else if (NuStrICmp(parser->word_buffer_ptr, "at_gizmo") == 0) {
+                if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buffer_ptr) < (i32)sizeof(cursor->special_name)) {
+                    NuStrCpy(cursor->special_name, parser->word_buffer_ptr);
+                    cursor->flags |= SPECIAL_MINIKIT_AT_GIZMO;
+                }
+            } else if (NuStrICmp(parser->word_buffer_ptr, "draw_at_start") == 0) {
+                cursor->flags = (cursor->flags & ~SPECIAL_MINIKIT_DRAW_ALWAYS) | SPECIAL_MINIKIT_DRAW_AT_START;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "draw_while_animating") == 0) {
+                cursor->flags = (cursor->flags & ~SPECIAL_MINIKIT_DRAW_ALWAYS) | SPECIAL_MINIKIT_DRAW_WHILE_ANIMATING;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "draw_at_end") == 0) {
+                cursor->flags = (cursor->flags & ~SPECIAL_MINIKIT_DRAW_ALWAYS) | SPECIAL_MINIKIT_DRAW_AT_END;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "orientate") == 0) {
+                cursor->flags |= SPECIAL_MINIKIT_ORIENTATE;
+            }
+        }
+        if (cursor->pickup_name[0] == '\0') {
+            continue;
+        }
+        if ((cursor->flags & SPECIAL_MINIKIT_AT_GIZMO) == 0 && NuSpecialExistsFn(&cursor->special) != 0) {
+        } else if ((cursor->flags & SPECIAL_MINIKIT_AT_GIZMO) == 0 || cursor->special_name[0] == '\0') {
+            continue;
+        }
+        if (NuSpecialExistsFn(&cursor->special) != 0) {
+            cursor->instance_animation = (NUINSTANIM *)NuSpecialGetInstAnim(&cursor->special);
+            if (cursor->instance_animation != NULL) {
+                cursor->animation_data = cursor->special.scene->instance_animation_data[cursor->instance_animation->animation_index];
+                cursor->end_frame = NuAnimEndFrameOld(cursor->animation_data);
+            }
+        }
+        ++temporary.count;
+        ++cursor;
+    }
+    NuFParDestroy(parser);
+    if (temporary.count <= 0) {
+        return;
+    }
+    world->giz_buffer.addr = (u32)cursor;
+    world->special_minikits = system = (SPECIALMINIKITSYS_s *)world->giz_buffer.addr;
+    *system = temporary;
+    world->giz_buffer.addr = (world->giz_buffer.addr + sizeof(*system) + 3U) & ~3U;
+}
+
+void SpecialMiniKits_Reset(WORLDINFO *world) {
+    SPECIALMINIKIT_s *item;
+    i32 index;
+    if (world->special_minikits == NULL || GizmoPickupSys->gizmo_type_id == -1) {
+        return;
+    }
+    item = world->special_minikits->items;
+    for (index = 0; index < world->special_minikits->count; ++index, ++item) {
+        item->pickup = GizmoFindByName(world->gizmo_sys, gizmopickup_typeid, item->pickup_name);
+        if ((item->flags & SPECIAL_MINIKIT_AT_GIZMO) != 0) {
+            item->at_gizmo = GizmoFindByName(world->gizmo_sys, -1, item->special_name);
+        }
+    }
+}
+
+static void GizmoPickups_UpdateList(WORLDINFO *world, GIZMOPICKUP *pickup, i32 count, i32 play_nearby) {
+    i32 detectors;
+    i32 index;
+    i32 eligible;
+    i32 complete;
+    f32 nearest_distance;
+    NUVEC *nearest;
+    GIZMO_PICKUP_TYPE *type;
+    AREA_SUPERCOUNTER *counter;
+    AREA_SUPERCOUNTER_PICKUP *counter_pickup;
+    GIZMO *gizmo;
+    i32 effect_flags;
+    NUVEC position;
+    f32 distance;
+    f32 timer;
+    if (pickup == NULL || Missions_PickupsOff(MissionSys)) {
+        return;
+    }
+    nearest_distance = 100000.0f;
+    nearest = NULL;
+    detectors = 0;
+    if (play_nearby && FadeSys.fade == 0.0f && NuFmod(GameTimer.time_elapsed_mod_seconds, 0.2f) < (f64)0.1f) {
+        if (Cheats_CheckFlags(0x200)) {
+            detectors = 1;
+        }
+        if (Cheats_CheckFlags(0x40000)) {
+            detectors |= 2;
+        }
+    }
+    SuperCounters_ResetProcessed(world);
+    for (index = 0; index < count; ++index, ++pickup) {
+        if (!(pickup->flags & GIZMOPICKUP_STATE_ACTIVE)) {
+            continue;
+        }
+        pickup->rotation += FRAMETIME * 16384.0;
+        pickup->flags |= GIZMOPICKUP_STATE_DRAW_VISIBLE;
+        if ((pickup->flags & GIZMOPICKUP_STATE_ALTERNATE_TYPE) && GizmoPickupSys->alternate_type != -1) {
+            type = &GizmoPickupSys->types[GizmoPickupSys->alternate_type];
+        } else {
+            type = &GizmoPickupSys->types[pickup->type_index];
+        }
+        if (!(pickup->flags & GIZMOPICKUP_STATE_COLLECTED) && type->disabled == 0) {
+            effect_flags = type->flags;
+            if (effect_flags & 0x2c) {
+                eligible = 1;
+                counter = SuperCounter_FindFromNameAndLevel(pickup->name, world, &counter_pickup);
+                if (counter != NULL) {
+                    complete = 0;
+                    if ((!pickup->state_enabled || !pickup->state_visible) && !(counter->processed_flags & 1) &&
+                        counter_pickup->position_gizmo != NULL) {
+                        gizmo = (GIZMO *)counter_pickup->position_gizmo;
+                        if (gizmo->type_id == turret_gizmotype_id) {
+                            if (gizmo->turret->flags & 0x20) {
+                                complete = 1;
+                            }
+                        } else if (gizmo->type_id == blowup_gizmotype_id) {
+                            if (gizmo->blowup->blown_up) {
+                                complete = 1;
+                            }
+                        } else if (gizmo->type_id == gizbuildit_gizmotype_id) {
+                            if (gizmo->buildit->build_state == 2) {
+                                complete = 1;
+                            }
+                        }
+                    }
+                    if (complete || SuperCounter_AnyCollected(counter, world) ||
+                        ((counter->processed_flags & 1) && (counter->processed_flags & 2))) {
+                        eligible = 0;
+                    }
+                    counter->processed_flags |= 2;
+                }
+                if (eligible) {
+                    if (((detectors & 1) && (effect_flags & 4)) || ((detectors & 2) && (effect_flags & 4))) {
+                        position.x = pickup->position.x;
+                        position.y = pickup->position.y + 0.2f;
+                        position.z = pickup->position.z;
+                        MiniKitDetector(&position);
+                    }
+                    if (play_nearby) {
+                        distance = NuVecDistSqr(&pickup->position, &GameCam->position, NULL);
+                        if (distance < nearest_distance) {
+                            nearest_distance = distance;
+                            nearest = &pickup->position;
+                        }
+                    }
+                }
+            }
+        }
+        if (pickup->timer > 0.0f) {
+            if (pickup->timer <= 2.0f) {
+                if (pickup->timer <= 0.0f) {
+                    pickup->flags &= ~GIZMOPICKUP_STATE_ENABLED;
+                } else if (GameTimer.update_count % 6 >= 3) {
+                    pickup->flags &= ~GIZMOPICKUP_STATE_DRAW_VISIBLE;
+                }
+            }
+            if (MiniCutCam != 2) {
+                timer = pickup->timer - FRAMETIME;
+                pickup->timer = timer;
+                if (timer < 0.0f) {
+                    pickup->flags &= ~GIZMOPICKUP_STATE_ACTIVE;
+                }
+            }
+        }
+        if (type->disabled == 0 && !(pickup->flags & GIZMOPICKUP_STATE_COLLECTED) && (pickup->flags & GIZMOPICKUP_STATE_ENABLED) &&
+            (pickup->flags & GIZMOPICKUP_STATE_VISIBLE) && type->update_fn != NULL) {
+            type->update_fn(world, pickup);
+        }
+    }
+    if (nearest != NULL) {
+        GameAudio_PlaySfx(0x25, nearest, 0, 0);
+    }
+}
+
+extern "C" void GizmoPickups_Update(void *world_pointer, void *unused_system, f32 unused_time) {
+    WORLDINFO *world = (WORLDINFO *)world_pointer;
+    struct GIZMOPICKUPRUNTIMESYS_s *system;
+    if (world == NULL) {
+        return;
+    }
+    system = world->pickup_runtime_sys;
+    GizmoPickups_UpdateList(world, system->pickups, system->pickup_count, 1);
+    system = world->pickup_runtime_sys;
+    GizmoPickups_UpdateList(world, system->temporary_pickups, 64, 0);
+}

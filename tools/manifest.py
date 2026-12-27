@@ -1,46 +1,28 @@
 #!/usr/bin/env python3
-"""Match manifest: check matches without the exe (CI, or anyone without one).
+"""Check matches without the exe (CI, or anyone without one).
 
-    tools/manifest.py generate              write the data below (needs the exe and VC8)
-    tools/manifest.py verify [-s] [file...] compile src/ and check every function
-                                            against the manifest (needs VC8, not the
-                                            exe); -s also reports the inexact ones.
-                                            Exit code = number of problems.
+    tools/manifest.py verify [-s] [file...] compile src/ and compare every function and
+                                            variable with config/retail-hashes.csv
+                                            (needs VC8, not the exe); -s also reports
+                                            the inexact ones. Exit code = number of
+                                            problems.
+    tools/manifest.py generate              the same as tools/decomp.py retail: write
+                                            that file (needs the exe and VC8)
     tools/manifest.py allow                 rewrite config/unchecked.tsv: a
                                             maintainer's word for what src/ compiles
                                             unchecked
 
-docs/manifest.md says for humans what the manifest publishes and what it
-proves. One line per plausible (start, length) of a function in the game:
+A function passes when it has the hash of the original's bytes with every
+address filled in from config/symbols.csv (tools/decomp-tools/annotated/retail.py).
+docs/manifest.md says what that proves and what the file publishes.
 
-    addr  len  hash  relocs  values
+A full verify also checks that no address has two functions
+(duplicate_addresses), that no two files' matched address ranges interleave
+(verify_layout), and that src/ compiles nothing that escapes all of this
+(tools/decomp-tools/annotated/surface.py).
 
-  hash    sha256 (first 128 bits) of the original's `len` bytes with every
-          operand listed in relocs/values zeroed
-  relocs  off:target of operands that must be relocations in a match (call
-          and jump targets leaving the function, switch jump-table entries)
-  values  off:value of operands that may be an address or a constant
-          (immediates and displacements inside the image)
-
-The exe has no relocation table, so these are inferred from the original
-alone. A candidate (our compiled function, relocation offsets C) passes when
-
-    len(code) == len,  relocs <= C <= relocs | values,
-    hash(code with relocs and values zeroed) == hash,
-    every value not in C is exactly the recorded value.
-
-Same verdict as tools/match.py (same bytes under the relocations), plus
-relocations must sit exactly on the original's operands, plus the length must
-be one the original's code allows (see ends()). A wrong inference can only
-reject a correct match, never accept a wrong one.
-
-A full verify also resolves each relocation's target without the exe and
-compares it with the recorded operand (reloccheck.Checker, fed by Recorded;
-floats and strings by the hashes in config/consts.tsv; variables, vtable
-slots, imports and class names by config/recorded.tsv, as far as it has them),
-that no address has two functions (duplicate_addresses), that no two files'
-matched address ranges interleave (verify_layout), and that src/ compiles
-nothing that escapes all of this (tools/decomp-tools/annotated/surface.py).
+MANIFEST and CONSTS are written from the exe for the tools that search for a
+match. They say where each operand of the original points.
 """
 import sys
 from pathlib import Path
@@ -50,9 +32,10 @@ sys.modules.setdefault("manifest", sys.modules[__name__])  # one copy for both, 
 import match  # noqa: E402
 
 ROOT = match.ROOT
-MANIFEST = ROOT / "config/manifest.tsv"
-CONSTS = ROOT / "config/consts.tsv"
-DATA = {match.VERSION: ROOT / "config/recorded.tsv"}
+HASHES = ROOT / "config/retail-hashes.csv"
+MANIFEST = ROOT / "build/manifest.tsv"
+CONSTS = ROOT / "build/consts.tsv"
+DATA = (match.VERSION,)
 STARTS = ROOT / "config/starts.txt"
 UNCHECKED = ROOT / "config/unchecked.tsv"
 NOTES = ONLY_NOTES = ROOT / "docs/functions"

@@ -1,13 +1,25 @@
-// legoapi/ripples.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/ripples.cpp: ported from saga-pc (tools/mapping/port.py).
 #include <new>
 #include "legoapi/misc/gamemain.h"
 #include "legoapi/world/world_shared.h"
 #include "nu2api/nu3d/nurndr.h"
+#include "nu2api/nu3d/nutex.h"
 #include "nu2api/nucore/nustring.h"
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+void DestroyRippleMtls(WORLDINFO *world) {
+    // MATCH-EXCEPTION: the cast is repeated at each use; a cast local gives the other SIB order (U1)
+    i32 i;
+    for (i = 0; i < world->ripple_effect_count; ++i) {
+        if (world->ripple_effects[i].material != NULL) {
+            NuTexDestroy(world->ripple_effects[i].material->texture_id);
+            NuMtlDestroy(world->ripple_effects[i].material);
+        }
+    }
+}
 
 typedef struct ripple_node_s RIPPLE_NODE;
 
@@ -119,6 +131,8 @@ void AddRipple(RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth, f32 lifetim
     }
 }
 
+static WORLDINFO *RippleEffectsWorldInfo = 0;
+static RIPPLE_EFFECT *RippleEffectsCurrent = 0;
 static const char *RippleEffectNames[2] = {"water", "forcefield"};
 
 i32 LookupRippleEffectIndex(char *name) {
@@ -129,6 +143,118 @@ i32 LookupRippleEffectIndex(char *name) {
         }
     }
     return -1;
+}
+
+static void RippleEndRadius(NUFPAR *parser) {
+    RippleEffectsCurrent->end_size = NuFParGetFloat(parser);
+}
+
+static void RippleStartRadius(NUFPAR *parser) {
+    RippleEffectsCurrent->initial_size = NuFParGetFloat(parser);
+}
+
+static void RippleLife(NUFPAR *parser) {
+    RippleEffectsCurrent->lifetime = NuFParGetFloat(parser);
+}
+
+static void RippleStartColour(NUFPAR *parser) {
+    RippleEffectsCurrent->start_color.r = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->start_color.g = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->start_color.b = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->start_color.a = (u8)NuFParGetInt(parser);
+}
+
+static void RippleEndColour(NUFPAR *parser) {
+    RippleEffectsCurrent->end_color.r = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->end_color.g = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->end_color.b = (u8)NuFParGetInt(parser);
+    RippleEffectsCurrent->end_color.a = (u8)NuFParGetInt(parser);
+}
+
+static void RippleTextureName(NUFPAR *parser) {
+    if (NuFParGetWord(parser) && NuStrLen(parser->word_buffer_ptr) < 16) {
+        NuStrCpy(RippleEffectsCurrent->texture_name, parser->word_buffer_ptr);
+    }
+}
+
+static void RippleEffectType(NUFPAR *parser) {
+    if (NuFParGetWord(parser)) {
+        i32 index = LookupRippleEffectIndex(parser->word_buffer_ptr);
+        if (index != -1) {
+            WORLDINFO *world = RippleEffectsWorldInfo;
+            world->ripple_effect_of_type[index] = world->ripple_effect_count;
+        }
+    }
+}
+
+static NUFPCOMJMP RippleEffectConfigKeywords[8] = {{"texture_name", RippleTextureName},
+                                                   {"effect_type", RippleEffectType},
+                                                   {"start_colour", RippleStartColour},
+                                                   {"end_colour", RippleEndColour},
+                                                   {"life", RippleLife},
+                                                   {"start_radius", RippleStartRadius},
+                                                   {"end_radius", RippleEndRadius},
+                                                   {NULL, NULL}};
+
+void RippleEffects_Configure(WORLDINFO *world, char *config) {
+    NUFPAR *parser;
+    RIPPLE_EFFECT *effect;
+    i32 active;
+    i32 i;
+    world->ripple_effects = NULL;
+    world->ripple_effect_count = 0;
+    parser = NuFParCreateMem("rippleeffects", config, 0xffff);
+    if (parser == NULL) {
+        return;
+    }
+    world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3u;
+    effect = world->ripple_effects = (RIPPLE_EFFECT *)world->giz_buffer.void_ptr;
+    NuFParPushCom(parser, RippleEffectConfigKeywords);
+    active = 0;
+    while (NuFParGetLine(parser)) {
+        NuFParGetWord(parser);
+        if (parser->word_buffer_ptr[0] == 0) {
+            continue;
+        }
+        if (active) {
+            if (NuStrICmp(parser->word_buffer_ptr, "rippleeffects_end") == 0) {
+                active = 0;
+                if (effect->texture_name[0] != 0) {
+                    ++effect;
+                    ++world->ripple_effect_count;
+                }
+            } else {
+                NuFParInterpretWord(parser);
+            }
+        } else if (world->ripple_effect_count < 2 && NuStrICmp(parser->word_buffer_ptr, "rippleeffects_start") == 0) {
+            active = 1;
+            RippleEffectsWorldInfo = world;
+            RippleEffectsCurrent = effect;
+            effect->lifetime = 2.0f;
+            effect->initial_size = 0;
+            effect->texture_name[0] = 0;
+            effect->end_size = 1.0f;
+            effect->start_color.r = 0x40;
+            effect->start_color.g = 0x40;
+            effect->start_color.b = 0x40;
+            effect->start_color.a = 0xff;
+            effect->end_color.r = 0;
+            effect->end_color.g = 0;
+            effect->end_color.b = 0;
+            effect->end_color.a = 0;
+            effect->material = NULL;
+        }
+    }
+    NuFParDestroy(parser);
+    if (world->ripple_effect_count > 0) {
+        world->giz_buffer.addr = ((u32)(world->ripple_effects + world->ripple_effect_count) + 15) & ~15u;
+        for (i = 0; i < world->ripple_effect_count; ++i) {
+            InitRippleMtl(world->ripple_effects[i].texture_name, &world->ripple_effects[i].material, &world->giz_buffer,
+                          &world->buffer_end);
+        }
+    } else {
+        world->ripple_effects = NULL;
+    }
 }
 
 /* Original ripples.cpp private erase worklist. Native allocation derives its

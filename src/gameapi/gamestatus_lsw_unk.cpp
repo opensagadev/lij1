@@ -6,7 +6,6 @@
 #include <stdio.h>
 
 struct numtx_s;
-struct nuvec_s;
 struct VUFNT;
 
 void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch);
@@ -145,15 +144,6 @@ struct Unk0064cdd0Entry {
     char pad0[0xc];
     i32 id;
     char pad1[0x2c - 0x10];
-};
-
-struct Unklb1x0064ce10Obj {
-    u8 pad0[0x1c];
-    u8 f1c;
-    u8 pad1d[3];
-    i32 f20;
-    f32 f24;
-    f32 f28;
 };
 
 struct RumbleSlot621300 {
@@ -309,15 +299,6 @@ void Unk_UpdateAllRumble() {
     }
 }
 
-struct Unklb1x0064d220Obj {
-    int f0, f4, f8;
-    void (*cb)(Unklb1x0064d220Obj *);
-    int f10, f14, f18, f1c;
-    char pad20[0x74 - 0x20];
-    f32 f74;
-    char pad78[0x160 - 0x78];
-};
-
 // The status screen packet, as InitStatusScreen (saga name) fills it.
 struct StatusAreaData64d2c0 {
     char pad0[0x7c];
@@ -339,13 +320,6 @@ struct StatusEpisode64d2c0 {
     u8 area_count;
     u8 regular_areas;
     char pad1a[0x20 - 0x1a];
-};
-
-struct StatusEpisodeSave64d2c0 {
-    f32 time;
-    u32 score;
-    u8 complete;
-    u8 pad[3];
 };
 
 struct StatusAreaSave64d2c0 {
@@ -457,33 +431,6 @@ struct StatusInitObjectlb1x_64d_2c0 {
     char padb8c[0x15b0 - 0xb8c];
     i16 id;
 };
-
-struct StatusMissionSyslb1x_64d_2c0 {
-    char pad0[4];
-
-    struct {
-        char pad0[0x12];
-        i8 index;
-    } *active;
-
-    f32 time_elapsed;
-};
-
-struct StatusMissionSave64d2c0 {
-    f32 best_times[20];
-    u8 completed[20];
-};
-
-struct StatusMissionData64d2c0 {
-    char pad0[0x10];
-    u16 time;
-};
-
-struct StatusCollectlb1x_64d_2c0 {
-    u8 completion_points;
-    u8 pad1;
-    u8 gold_bricks;
-};
 struct MISSIONSYS;
 
 typedef struct MISSIONDATA_s MISSIONDATA;
@@ -497,140 +444,12 @@ struct StatusArea64;
 #define STATUS_SAVE ((StatusAreaSave64d2c0 *)g_unklb1x00aca594)
 #define STATUS_WORLD ((StatusWorld64d2c0 *)WORLD)
 #define STATUS_PLAYER(i) ((StatusInitObjectlb1x_64d_2c0 *)Player[i])
-extern void *g_hwnd_ad4ea4;
-extern i32(__stdcall *g_unk02a17b60)(void *, i32, i32, i32);
-
-// name is a pairing hint (saga-pc-guess): verify
-void fun_lb1x00485010(void) {
-    g_unk02a17b60(g_hwnd_ad4ea4, 0x10, 0, 0);
-}
-
-struct Objlb1x_64e_720 {
-    char pad0[0xac];
-    i16 anim[2];
-    u8 flags[2];
-};
-
-extern f32 g_unk00918a64;
-
-f32 FUN_00622a80(f32 blend) {
-    i32 angle = (i32)((f64)blend * 16384.0);
-    f32 position = (STATSPOSY - g_unk00918a64) * NuSinApprox(angle) + g_unk00918a64;
-    return position;
-}
-
-struct StatusMtx64 {
-    f32 m[4][4];
-};
-
-struct StatusPiece64 {
-    char pad0[0xc];
-    StatusMtx64 matrix; // 0x0c
-    char pad4c[0x64 - 0x4c];
-    i8 direction; // 0x64
-    u8 pad65[2];
-    u8 direction_index; // 0x67
-};
-
-struct StatusMiniKitCache64 {
-    StatusMtx64 matrix;
-    StatusPiece64 *piece;
-    i32 active;
-};
-
-struct StatusObject64 {
-    char pad0[0xe];
-    u8 exists;
-    u8 padf;
-};
-
-struct StatusWorldMiniKit64 {
-    char pad0[0x297c];
-    void *scene;
-    StatusPiece64 *pieces;
-    u8 piece_count;
-    char pad2985[0x2b04 - 0x2985];
-    StatusObject64 *objects;
-};
 struct StatusWorld64;
-
-struct Unk0064f380Entry {
-    char pad0[8];
-    u8 flags;
-};
-
-struct StatusLighting64 {
-    char pad0[0xb0];
-    NUVEC colour[3];
-    NUVEC direction[3];
-    NUVEC ambient;
-};
-
-struct StatusPart64 {
-    void *matrix;    // 0x00
-    u32 pad4;        // 0x04
-    NUVEC *velocity; // 0x08
-    u32 padc[4];     // 0x0c
-    f32 gravity;     // 0x1c
-    u32 pad20;       // 0x20
-    void *special;   // 0x24
-    u32 pad28;       // 0x28
-    u32 flags;       // 0x2c
-    u32 pad30[(0x9c - 0x30) / 4];
-    f32 time_step; // 0x9c
-    u32 pada0;
-    void *lighting; // 0xa4
-    u32 pada8[(0xd8 - 0xa8) / 4];
-};
-
-struct StatusWorldObjects64 {
-    char pad0[0x138];
-    void *debris;
-    char pad13c[0x2b04 - 0x13c];
-    StatusObject64 *objects;
-};
-
-struct StatusMiniKitRow64 {
-    i16 icon;
-    u16 score;
-    char pad4[0x3c - 4];
-};
-
-extern i32 g_unk00939940;
 struct StatusWorld64;
-
-extern "C" i32 AddGameDebris(void *system, i32 type, NUVEC *position);
 
 void FUN_00623150(void *message);
 
-f32 slidetime = 0.25f;
-
-extern f32 jibberlen;
-
-extern f32 slideseek;
-
-f32 pop_timer = 0.0f;
-
-i32 currentminikit = 0;
-
-i32 UpdateNewMiniKits(STATUSPACKET_s *packet, STATUS_STAGE_s *stage) {
-    if (stage->step_time > stage->step_duration) {
-        stage->step_time = 0.0f;
-        currentminikit = (i32)((u32)currentminikit + 1u);
-        pop_timer = 0.5f;
-        slideseek = 1.0f;
-        return 1;
-    }
-    if (stage->step_time > stage->step_duration - jibberlen - slidetime && stage->step_time <= stage->step_duration - jibberlen) {
-        slideseek = (stage->step_duration - stage->step_time - jibberlen) / slidetime;
-    }
-    return 0;
-}
-
-void FUN_00623150(void *message) {
-    NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
-    AddGameDebris(*(void **)((char *)WORLD + 0x138), g_unk00939940, (NUVEC *)((char *)message + 0x7c));
-}
+void FUN_00623150(void *message);
 
 struct StatusArea64 {
     char pad0[0x60];
@@ -645,30 +464,7 @@ struct StatusArea64 {
     char pad90[0xbc - 0x90];
 };
 struct StatusWorld64;
-
-struct Unklb1x0064f480Info {
-    u8 pad0[0x7c];
-    u32 flags; // 0x7c
-};
 struct WORLDINFO_s;
-
-struct Unklb1x0064f480Obj {
-    u8 pad0[0xa8];
-    u32 fa8; // 0xa8
-    u8 pada[0xc5 - 0xac];
-    u8 count; // 0xc5
-    u8 padc6[0xd6 - 0xc6];
-    u8 state[0x28]; // 0xd6
-    u8 timer[0x28]; // 0xfe
-};
-
-struct StatusLevel64 {
-    char pad0[0x64];
-    u32 flags;
-    char pad68[0xab - 0x68];
-    i8 area;
-    char padac[0x150 - 0xac];
-};
 
 struct StatusWorld64 {
     char pad0[0x12c];
@@ -685,43 +481,4 @@ struct StatusMission64 {
 struct MISSIONSYS {
     char pad0[4];
     StatusMission64 *active;
-};
-
-struct FadeSystem {
-    i32 SetFade(FADETYPE const &type, u32 frames);
-};
-
-// One minikit model set of the world, 0x18 each from 0x2994.
-struct StatusMiniKitSet64 {
-    void *scene;
-    StatusPiece64 *pieces;
-    u8 piece_count;
-    char pad9[0x18 - 9];
-};
-
-struct StatusWorldMiniKitSets64 {
-    char pad0[0x2994];
-    StatusMiniKitSet64 minikit[1];
-};
-
-struct Unklb1x00650720Obj {
-    u8 pad0[0x84];
-    u8 type; // 0x84
-};
-
-struct Unk00650720Episode {
-    u8 pad0[4];
-    i16 type; // 0x4
-    u8 pad6[0x20 - 6];
-};
-
-struct StatusArea650df0 {
-    u8 pad0[4];
-    u16 id;
-};
-
-struct StatusStage650df0 {
-    u8 pad0[4];
-    void (*update)(StatusStage650df0 *stage, void *packet, f32 elapsed);
-    void (*skip)(StatusStage650df0 *stage, void *packet);
 };

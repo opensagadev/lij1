@@ -10,55 +10,57 @@
 #include "nu2api/numath/nuvec.h"
 
 /* The grab machine of the Death Star and Jabba levels (grabber.c); WORLDINFO.grabber. */
-typedef struct grabber_s {                          // size 0x568
-    NUMTX matrix;                                   // 0x000
-    NUMTX grab_matrix;                              // 0x040
-    u8 unknown_080[0x440 - 0x80];                   // 0x080
-    NUMTX carried_matrix;                           // 0x440
-    NUVEC initial_position;                         // 0x480
-    NUVEC grab_position;                            // 0x48c
-    NUVEC velocity;                                 // 0x498
-    NUVEC target_velocity;                          // 0x4a4
-    struct CHARACTER_MODEL_LAYERS *character_model; // 0x4b0
-    ANIMPACKET animation;                           // 0x4b4
-    u8 unknown_4f8[4];                              // 0x4f8
-    nuhspecial_s special;                           // 0x4fc
-    nuhspecial_s shadow_special;                    // 0x508
-    struct gameobject_s *victim;                    // 0x514
-    struct gizobstacle_s *action_switch;            // 0x518
-    struct gizobstacle_s *direction_switches[4];    // 0x51c
-    struct GIZMOBLOWUP *carried_blowup;             // 0x52c
-    f32 scale;                                      // 0x530
-    f32 speed;                                      // 0x534
-    f32 radius;                                     // 0x538
-    f32 stuck_timer;                                // 0x53c
-    f32 shadow_height;                              // 0x540
-    f32 carried_height_offset;                      // 0x544
-    u16 shadow_z_angle;                             // 0x548
-    u16 shadow_x_angle;                             // 0x54a
-    f32 floor_height;                               // 0x54c
-    f32 animation_timer;                            // 0x550
-    f32 platform_contact_timer;                     // 0x554
-    u8 state;                                       // 0x558
+typedef struct grabber_s { // size 0x669
+    NUMTX matrix;          // 0x000
+    NUMTX grab_matrix;     // 0x040
+    u8 unknown_0080[0x70]; // 0x0080
 
     union { // size 0x1
         u8 flags;
 
         struct {                   // size 0x1
-            u8 flag_0 : 1;         // 0x559:0
-            u8 lifted : 1;         // 0x559:1
-            u8 switch_latched : 1; // 0x559:2
-            u8 rotate : 1;         // 0x559:3
+            u8 flag_0 : 1;         // 0x0f0:0
+            u8 lifted : 1;         // 0x0f0:1
+            u8 switch_latched : 1; // 0x0f0:2
+            u8 rotate : 1;         // 0x0f0:3
         } bits;
-    }; // 0x559
+    }; // 0x0f0
 
-    u16 yaw;           // 0x55a
-    u16 target_yaw;    // 0x55c
-    i16 character_id;  // 0x55e
-    i16 platform_id;   // 0x560
-    u8 move_xy;        // 0x562
-    u8 invert_x;       // 0x563
-    u8 unknown_564[4]; // 0x564
+    u16 yaw;                                        // 0x0f1
+    u16 target_yaw;                                 // 0x0f3
+    i16 character_id;                               // 0x0f5
+    i16 platform_id;                                // 0x0f7
+    u8 move_xy;                                     // 0x0f9
+    u8 invert_x;                                    // 0x0fa
+    u8 unknown_00fb[0x345];                         // 0x00fb
+    NUMTX carried_matrix;                           // 0x440
+    u8 unknown_0480[0x100];                         // 0x0480
+    NUVEC initial_position;                         // 0x580
+    NUVEC grab_position;                            // 0x58c
+    NUVEC velocity;                                 // 0x598
+    NUVEC target_velocity;                          // 0x5a4
+    struct CHARACTER_MODEL_LAYERS *character_model; // 0x5b0
+    ANIMPACKET animation;                           // 0x5b4
+    u8 unknown_05f8[0x4];                           // 0x05f8
+    nuhspecial_s special;                           // 0x5fc
+    nuhspecial_s shadow_special;                    // 0x608
+    struct gameobject_s *victim;                    // 0x614
+    struct gizobstacle_s *action_switch;            // 0x618
+    struct gizobstacle_s *direction_switches[4];    // 0x61c
+    struct GIZMOBLOWUP *carried_blowup;             // 0x62c
+    f32 scale;                                      // 0x630
+    f32 speed;                                      // 0x634
+    f32 radius;                                     // 0x638
+    f32 stuck_timer;                                // 0x63c
+    f32 shadow_height;                              // 0x640
+    f32 carried_height_offset;                      // 0x644
+    u8 unknown_0648[0x10];                          // 0x0648
+    u16 shadow_z_angle;                             // 0x658
+    u16 shadow_x_angle;                             // 0x65a
+    f32 floor_height;                               // 0x65c
+    f32 animation_timer;                            // 0x660
+    f32 platform_contact_timer;                     // 0x664
+    u8 state;                                       // 0x668
 } GRABBER;
 
 #ifdef __cplusplus

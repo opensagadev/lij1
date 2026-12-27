@@ -38,7 +38,7 @@ WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / progress.TOOLCHAIN / "msvc8/Plat
 DXSDK = Path(os.environ.get("DXSDK", ROOT / progress.TOOLCHAIN / "dxsdk"))
 MODULE = "LEGOINDY"
 VERSION = "gog"  # the build res/orig/ holds
-FUNCTIONS, ENDS = ROOT / "config/functions.tsv", ROOT / "config/manifest.tsv"
+FUNCTIONS, ENDS = ROOT / "config/functions.tsv", ROOT / "config/retail-hashes.csv"
 COMPLETE = False  # most functions are not written yet
 LABEL = ""
 

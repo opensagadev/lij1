@@ -37,7 +37,6 @@ f32 FUN_004dcc60(i32 index) {
            (g_unk00918a1c - g_unk00918a18) * (1.0f - (NuSinApprox(0x4000 - (i32)(g_unk009c1f34[index] * -32768.0)) + 1.0f) * 0.5);
 }
 
-extern f32 g_unk00ac16a0;
 extern char **TTab;
 
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
@@ -80,32 +79,6 @@ struct WorldViewlb1x_04d_e700 {
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
-struct Unk4dbe70Coins {
-    i32 coins;
-};
-
-struct Unklb1x_4db_e70Pl {
-    char pad[0xb88];
-    Unk4dbe70Coins *coin_packet;
-    char pad2[0x120c - 0xb8c];
-    f32 hud_icon_timer;
-};
-
-extern f32 FRAMETIME;
-
-f32 SeekLinearF(f32 current, f32 target, f32 step);
-
-struct Unklb1x_4db_e70Save {
-    char pad0[0x77d8];
-
-    struct {
-        u8 true_hero_complete[2];
-        char pad2[5];
-        u8 red_brick_collected : 1;
-        char pad8[4];
-    } area_save[1];
-};
-
 extern i32 g_unk00918aa0;
 
 extern i32 g_unk00918a94;
@@ -143,46 +116,6 @@ extern i32 Arcade;
 extern i8 g_unk00913968;
 extern i32 g_unk00911484[];
 extern i32 g_unk00ad1d40[];
-
-struct PanelObjView_lb1x004dfc30 {
-    u8 pad0[0x1fc];
-    u8 b1fc;
-    u8 pad1fd[0x24c - 0x1fd];
-    u8 player_slot; // 0x24c
-    u8 pad24d[0x257 - 0x24d];
-    char b257;
-    u8 pad258[0xb88 - 0x258];
-    struct PlayerCoinPacket_lb1x004de8f0 *coin_packet; // 0xb88
-    u8 padb8c[0x1144 - 0xb8c];
-    struct IconDrawName *name; // 0x1144
-    u8 pad1148[0x1158 - 0x1148];
-    void *takeover_source; // 0x1158
-    u8 plb1x_ad1_15c[0x120c - 0x115c];
-    f32 hud_icon_timer; // 0x120c
-    u8 pad1210[0x140c - 0x1210];
-    u32 flags140c; // 0x140c
-    u8 pad1410[0x1418 - 0x1410];
-    u32 flags1418; // 0x1418
-    u8 pad141c[0x1544 - 0x141c];
-    f32 invulnerable_timer; // 0x1544
-    u8 pad1548[0x15b0 - 0x1548];
-    i16 type15b0; // 0x15b0
-    u8 pad15b2[0x15c6 - 0x15b2];
-    u8 max_hitpoints;       // 0x15c6
-    signed char current_hp; // 0x15c7
-};
-
-struct HeartSlot_lb1x004ddc80 {
-    f32 x, y, z;
-    f32 scale;
-    f32 alpha;
-    i32 object;
-};
-
-struct PanelOptions_lb1x004ddc80 {
-    u8 pad0[0xc];
-    u8 widescreen;
-};
 
 extern f32 CoinTotalTargetOffsetY;
 
@@ -245,18 +178,6 @@ void FUN_004df6e0(f32 a) {
     SmartTextEx(TTab[g_unk009c537c], 0.0f, g_unk00918a0c, 1.0f, g_unk00918a10, g_unk00918a10, g_unk00918a10, 0, 0xff, 0xff, 0xff, 1.5f, 1,
                 0, 0, alpha);
 }
-
-struct PlayerCoinPacket_lb1x004de8f0 {
-    u32 coins;
-    f32 scale;
-    i16 last_coin;
-};
-
-struct ArcadeMode_lb1x004de8f0 {
-    i32 target;
-    i32 unk4[2];
-};
-struct IconDrawName;
 struct WORLDINFO_s;
 
 // from saga-pc legogame/panel.cpp
@@ -277,20 +198,6 @@ void Panel_Clear() {
     Arcade_ResetPanel();
 }
 
-extern f32 g_unk00918af8;
-extern i32 g_unk009207e0;
-extern i32 g_unk009cc2fc;
-extern f32 g_unk009189d4;
-extern f32 g_unk009189d8;
-extern f32 g_unk00918b20;
-extern f32 g_unk00918b24;
-extern f32 PANEL3DMULX;
-extern f32 PANEL3DMULY;
-
-extern f32 g_unk00918b14;
-extern f32 g_unk00918b18;
-extern f32 g_unk00918b1c;
-
 struct GameObject_s;
 extern GameObject_s *g_unk009c473c;
 
@@ -298,72 +205,6 @@ extern GameObject_s *g_unk009c473c;
 void DrawBossHitPoints(GameObject_s *object) {
     g_unk009c473c = object;
 }
-
-void DrawTimer(i32 value, i32 flag, i32 reset) {
-    char buf[16];
-    if (reset != 0) {
-        g_unk00918b18 = 1.0f;
-        g_unk00918b1c = 0.0f;
-        return;
-    }
-    if (flag != 0) {
-        g_unk00918b18 = 2.0f;
-    }
-    g_unk00918b18 = SeekLinearF(g_unk00918b18, 1.0f, FRAMETIME + FRAMETIME);
-    if (g_unk00ac16a0 == 0.0f) {
-        if (g_unk00918b1c < 1.0f) {
-            g_unk00918b1c = g_unk00918b1c + (FRAMETIME + FRAMETIME);
-            if (g_unk00918b1c > 1.0f) {
-                g_unk00918b1c = 1.0f;
-            }
-        }
-        NuSPrintf(buf, "%d", value);
-        f32 t = g_unk00918b14 * g_unk00918b18;
-        Text3DEx(buf, 0.0f, g_unk00918af8, 1.0f, t, t, t, 0, 0xff, 0, 0xff, (u8)(i32)(g_unk00918b1c * 128.0));
-    }
-}
-
-void InitPanel(i32 flag) {
-    f32 w;
-    f32 h;
-    if (flag) {
-        i32 mode = g_unk009207e0;
-        if (mode == 3) {
-            mode = g_unk009cc2fc;
-        }
-        if (mode == 2) {
-            w = 700.0f;
-            h = 407.0f;
-        } else {
-            w = g_unk00918b20;
-            h = g_unk00918b24;
-        }
-    } else {
-        w = 640.0f;
-        h = 448.0f;
-    }
-    PANEL3DMULX = (f32)(640.0 / (640.0 / w * g_unk009189d4));
-    PANEL3DMULY = (f32)(224.0 / (224.0 / h * g_unk009189d8));
-}
-
-struct FadeSystem {
-    void Update();
-    void Draw();
-};
-
-struct Unk4e2520Disp {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void v8();
-    virtual void v9();
-    virtual void v10(i32 a);
-};
 
 struct Unklb1x004e0d90Player {
     char pad0[0x5c];
@@ -379,51 +220,6 @@ struct Unklb1x004e0d90Level {
     u32 flags; // 0x64
     char pad68[0x84 - 0x68];
     void (*draw_panel)(WorldViewlb1x_04d_e700 *world); // 0x84
-};
-
-struct Unk004e0d90Area {
-    char pad0[0x8c];
-    u16 challenge_trial_time; // 0x8c
-    char pad8e[0xbc - 0x8e];
-};
-
-struct Unklb1x004e0d90Mission { // size 0x18
-    i16 find_character;
-    char pad2[0xe];
-    u16 time; // 0x10
-    char pad12[6];
-};
-
-struct Unk004e0d90ActiveMission {
-    char pad0[0x12];
-    i8 index; // 0x12
-};
-
-struct Unklb1x004e0d90MissionSys {
-    Unklb1x004e0d90Mission *missions;
-    Unk004e0d90ActiveMission *active_mission;
-    f32 time_elapsed; // 0x08
-};
-
-struct Unk004e0d90CharModel { // size 0x6c
-    i16 character_id;
-    char pad2[0x62];
-    u32 model_size; // 0x64
-    u32 anim_size;  // 0x68
-};
-
-struct Unk004e0d90CharSys {
-    char pad0[0x10];
-    i32 count; // 0x10
-    char pad14[4];
-    Unk004e0d90CharModel *models; // 0x18
-};
-
-struct Unk004e0d90CharData { // size 0x48
-    char pad0[8];
-    char *directory; // 0x08
-    char *file;      // 0x0c
-    char pad10[0x38];
 };
 
 #define PLAYER(object) ((Unklb1x004e0d90Player *)(object))
