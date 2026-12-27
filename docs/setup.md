@@ -11,42 +11,39 @@ else from the install is needed. Other releases have a different file and do not
 `make verify` compares it with `orig/checksum.sha1`, the only definition of "the binary". No tool
 writes to `orig/`.
 
-## Tools: with nix
+## Tools
 
-`nix develop` has everything below, pinned by `flake.lock`.
+```sh
+sudo apt-get install git make binutils llvm python3-venv   # the names on Debian and Ubuntu
+make setup                                                 # everything else, once per clone
+. .venv/bin/activate                                       # in every new shell
+```
 
-## Tools: by hand
+`make setup` turns on the git hooks (`make hooks`), gets the compiler and wibo (`make vc8`), and installs the pinned
+Python packages of `tools/requirements.txt`, clang-format and clang-tidy among them, into `.venv/`. In an active
+virtual environment it uses that one. Keep the environment active when you commit: the hooks run Python.
+
+Only for some tools:
 
 | tool | version | why |
 |---|---|---|
-| git, GNU make, coreutils, binutils | any | the repository, `make`, downloads |
-| Python and `tools/requirements.txt` | 3.10 or later | the tools and the git hooks |
-| [wibo](https://github.com/decompals/wibo/releases/tag/1.3.0) (`wibo-i686`, on `PATH` as `wibo`) | 1.3.0 | runs the Windows compiler |
-| clang-format, clang-tidy | 21 | `make fmt`, `make check-source`; other versions format and find differently |
-| llvm-objdump, llvm-ar, llvm-undname, clangd | 17 or later | reading objects, the editor |
 | gdb | any | `tools/decomp.py c2trace` only |
+| lld | 17 or later | `make ghidra-import` only |
 | Ghidra and a JDK | 12.x, 25 | optional: the easiest way to read the original |
-
-```sh
-python3 -m venv .venv && . .venv/bin/activate && pip install -r tools/requirements.txt
-```
-
-Keep the environment active when you commit: the hooks run Python.
 
 ## The compiler
 
 Visual C++ 2005 SP1: `cl.exe` 14.00.50727.762, with a static CRT.
 
-`make setup` turns on the git hooks (`make hooks`) and gets the compiler (`make vc8`).
-
 `make vc8` downloads into `toolchain/`: the compiler with its own headers and libraries
-(`msvc8/`), and the August 2007 DirectX SDK (`dxsdk/`), the release of the `d3dx9_35.dll` the game imports.
+(`msvc8/`), the August 2007 DirectX SDK (`dxsdk/`), the release of the `d3dx9_35.dll` the game imports, and
+[wibo](https://github.com/decompals/wibo) (`bin/`), which runs the compiler on Linux.
 The script is `vc8/setup.py` in `tools/decomp-tools`, and saga-pc gets the same compiler from it. It checks
 every file against `vc8/toolchain.json` there. Compilers are not redistributable, so the repository has
 hashes, never the files.
 
-Set `LIJ1_TOOLCHAIN` to keep them elsewhere. The tools read `VC8`, `WINSDK6` and `DXSDK`, which `nix develop`
-exports: set those too when you moved it.
+To keep them elsewhere, run `make vc8 TOOLCHAIN=FOLDER`, set `VC8`, `WINSDK6` and `DXSDK` to `msvc8`,
+`msvc8/PlatformSDK` and `dxsdk` in it, and put its `bin` on `PATH`.
 
 ### Flags
 
@@ -88,9 +85,8 @@ pinned by hash in `tools/manifest.py`.
 
 ## Editor
 
-`compile_flags.txt` makes clangd parse `src/` the way VC8 sees it. It needs `make vc8` first. On
-nix, start the editor from `nix develop`: the usual wrapped clangd would find Linux's headers. clang is
-stricter than MSVC 2005: `.clang-tidy` lists the warnings that code here still gives.
+`make editor`, a part of `make setup`, writes `build/compile_commands.json`: clangd then parses `src/` the way VC8
+sees it. Run it again when files were added. clang is stricter than MSVC 2005: `.clang-tidy` lists the warnings that code here still gives.
 
 ## Ghidra
 

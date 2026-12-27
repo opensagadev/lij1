@@ -4213,7 +4213,7 @@ extern "C" void *NuAnimData2Load(char *path, VARIPTR *buffer, VARIPTR *buffer_en
     i32 size = NuFileLoadBuffer(path, buffer->void_ptr, (i32)(buffer_end->addr - buffer->addr));
     if (size == 0) {
         // The empty diagnostic stub leaves the caller's EAX, reused as the size.
-        size = ((i32 (*)(char *))Unk_006d46c0)(path);
+        size = ((i32(*)(char *))Unk_006d46c0)(path);
     }
     AnimHeader0070d410 *header = (AnimHeader0070d410 *)buffer->void_ptr;
     buffer->addr += size;

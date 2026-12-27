@@ -28,6 +28,17 @@ class Lij1(game.Game):
     function_tool = "tools/func.py"
     vendored = ("src/lib",)
 
+    def analysis_flags(self):
+        """How clang reads src/ the way VC8 sees it. It is stricter, so some warnings about code that matches are off."""
+        kits = (match.VC8 / "include", match.DXSDK / "Include", match.WINSDK6 / "Include")
+        return ["--driver-mode=cl", "--target=i686-pc-windows-msvc", "-fms-compatibility-version=14.00", "-fms-extensions",
+                "/X", "-nobuiltininc", *(flag for folder in kits for flag in ("-imsvc", str(folder))), f"/I{match.SRC}",
+                "/D_WIN32", "/D_M_IX86=600", "/DWIN32", "/D_Complex=_Complex_",
+                # clang has these as builtins with other types
+                "/D_interlockedbittestandset=_interlockedbittestandset_",
+                "/D_interlockedbittestandreset=_interlockedbittestandreset_",
+                "-Wno-microsoft", "-Wno-unused-value", "-Wno-writable-strings"]
+
     def known(self):
         sizes, names = super().known()
         with open(match.ROOT / "config/sagapc-names.csv") as f:

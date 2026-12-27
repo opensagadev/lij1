@@ -540,7 +540,7 @@ extern Unk6f77e0Obj **g_unk029f40c4;
 extern u32 g_unk029f410c;
 extern Unk6f77e0Obj **g_unk029f4110;
 
-#define Unk006d46c0Ret() ((i32 (*)(void))Unk_006d46c0)()
+#define Unk006d46c0Ret() ((i32(*)(void))Unk_006d46c0)()
 
 void NuDisplayListDestroyMtl(Unk6f77e0Obj *obj) {
     u32 index;
@@ -1015,7 +1015,7 @@ void FUN_006f8250(NUDISPLAY_LIST_VIEW *sc) {
             }
         }
         for (i = 0; i < scene->node_count; i++) {
-            NUDISPLAYSORTNODE *target = (NUDISPLAYSORTNODE *)&((char (*)[0x24])scene->nodes)[i];
+            NUDISPLAYSORTNODE *target = (NUDISPLAYSORTNODE *)&((char(*)[0x24])scene->nodes)[i];
             NUDISPLAYSORTNODE *prev = NULL;
             NUDISPLAYSORTNODE *cur = g_unk029f4184;
             while (cur != target) {

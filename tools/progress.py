@@ -46,6 +46,7 @@ if not (HERE / "decomp-tools/annotated/counting.py").is_file():
     sys.exit("tools/decomp-tools is empty or old: run git submodule update --init tools/decomp-tools")
 
 ROOT = HERE.parent
+os.environ["PATH"] = f"{ROOT / 'toolchain/bin'}{os.pathsep}{os.environ['PATH']}"  # wibo, from make setup
 MODULE = "LEGOINDY"
 # Game code in .text (docs/mapping/recon.md), measured from the first Ghidra pass:
 # game code up to 0x7126AA, then the CRT block (FID named 681 of its

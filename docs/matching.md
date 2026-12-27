@@ -30,14 +30,14 @@ In a git worktree the exe, the toolchain and the submodule are missing. Run
 
 ```
 main=/path/to/the/main/checkout
-export EXE=$main/orig/LEGOIndy.exe LIJ1_TOOLCHAIN=$main/toolchain
-nix develop
+. $main/.venv/bin/activate
+export EXE=$main/orig/LEGOIndy.exe PATH=$main/toolchain/bin:$PATH
+export VC8=$main/toolchain/msvc8 WINSDK6=$main/toolchain/msvc8/PlatformSDK DXSDK=$main/toolchain/dxsdk
 ```
 
 ## The loop
 
-`tools/func.py` puts each step in one call. It works from any directory, and
-starts `nix develop` itself if it has to.
+`tools/func.py` puts each step in one call. It works from any directory.
 
 | Step | Command |
 |---|---|

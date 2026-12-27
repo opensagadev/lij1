@@ -18,14 +18,23 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false # else the token sits in .git/config, where a build could read it
 
-      - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32.1.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: tools/requirements.txt
+
+      - name: packages
+        run: |
+          python3 -m pip install -r tools/requirements.txt
+          command -v llvm-undname || { sudo apt-get update && sudo apt-get install -y --no-install-recommends llvm; }
 
       - name: shared tools
         run: git submodule update --init tools/decomp-tools
@@ -39,19 +48,19 @@ jobs:
 
       - name: fetch the compiler
         if: steps.toolchain.outputs.cache-hit != 'true'
-        run: nix develop .#ci --command make vc8
+        run: make vc8
 
       - name: format
-        run: nix develop .#ci --command make fmt-check
+        run: make fmt-check
 
       - name: source
-        run: nix develop .#ci --command make check-source
+        run: make check-source
 
       - name: matches
-        run: nix develop .#ci --command make check
+        run: make check
 
       - name: matching.json
-        run: nix develop .#ci --command tools/decomp.py results --check
+        run: tools/decomp.py results --check
 
       - name: README numbers
         run: python3 tools/progress.py --check

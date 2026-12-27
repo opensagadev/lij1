@@ -69,9 +69,10 @@ next:
 brief:
 	tools/decomp.py brief $(FUNC)
 
-# fetch + verify the VC8 SP1 compiler and the August 2007 DirectX SDK into $(TOOLCHAIN)/
+# fetch + verify the VC8 SP1 compiler, the August 2007 DirectX SDK and wibo, which runs
+# the compiler, into $(TOOLCHAIN)/
 vc8:
-	python3 tools/decomp-tools/vc8/setup.py $(TOOLCHAIN) msvc8 dxsdk
+	python3 tools/decomp-tools/vc8/setup.py $(TOOLCHAIN) msvc8 dxsdk wibo
 	python3 tools/decomp-tools/vc8/casefold.py $(TOOLCHAIN) src
 
 # print progress. Reads tracked files only: the same numbers with or without
@@ -116,8 +117,17 @@ reference:
 	   echo "$$dir: $$(git -C $$dir log -1 --format='%h %s')" || exit 1; \
 	 done
 
-# once per clone: the hooks, the compiler and the SDK
+# how clangd and other editors read src/, into build/compile_commands.json
+editor:
+	tools/decomp.py editor
+
+# once per clone: the hooks, the compiler, the SDK and wibo, and the Python packages of
+# tools/requirements.txt, into .venv/ unless a virtual environment is active
 setup: hooks vc8
+	[ -n "$$VIRTUAL_ENV" ] || python3 -m venv .venv
+	$${VIRTUAL_ENV:-.venv}/bin/python3 -m pip install -q -r tools/requirements.txt
+	$${VIRTUAL_ENV:-.venv}/bin/python3 tools/decomp.py editor
+	@[ -n "$$VIRTUAL_ENV" ] || echo "setup: now run: . .venv/bin/activate"
 
 # --- ghidra: make ghidra-import, ghidra-sync, ghidra and fid -----------------
 GAME_NAME   := LIJ1
@@ -126,4 +136,4 @@ GAME_EXE    := LEGOIndy.exe
 GAME_VERIFY := verify
 -include tools/decomp-tools/annotated/ghidra/ghidra.mk
 
-.PHONY: all verify proof check progress todo refresh hooks new next brief match match-v fmt fmt-check check-source vc8 setup reference
+.PHONY: all verify proof check progress todo refresh hooks new next brief match match-v fmt fmt-check check-source vc8 setup reference editor

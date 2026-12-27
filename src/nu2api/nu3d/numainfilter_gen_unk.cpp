@@ -1205,7 +1205,7 @@ struct Unk_006d5d50_s {
 };
 
 i32 Unk_006d5d50_s::Call(i32 a, i32 b, i32 c) {
-    return ((i32 (*)(Unk_006d5d50_s *, i32, i32, i32))Unk_006bc9f0)(this, a, b, c);
+    return ((i32(*)(Unk_006d5d50_s *, i32, i32, i32))Unk_006bc9f0)(this, a, b, c);
 }
 
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 count);

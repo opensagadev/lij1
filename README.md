@@ -34,8 +34,8 @@ You need Linux (or WSL) and your own copy of the game.
 ```sh
 git clone --recurse-submodules https://github.com/opensagadev/lij1
 cd lij1
-nix develop                      # pinned tools; or by hand, see docs/setup.md
-make setup                       # once per clone: the git hooks, the compiler and DirectX SDK
+make setup                       # once per clone: compiler, SDK, wibo, Python packages, git hooks
+. .venv/bin/activate             # in every new shell
 make reference                   # saga-pc and saga, to port from
 cp /path/to/LEGOIndy.exe orig/   # your copy, from the GOG release (orig/README.md)
 make verify                      # checks it is the right build

@@ -339,9 +339,9 @@ __declspec(dllimport) i32 __stdcall MessageBoxA(HWND__ *hwnd, const char *text, 
 
 __declspec(dllimport) i32 __stdcall AdjustWindowRect(PC_RECT *rect, u32 style, i32 menu);
 
-__declspec(dllimport) HWND__ *__stdcall CreateWindowExA(u32 ex_style, const char *class_name, const char *window_name, u32 style, i32 x,
-                                                        i32 y, i32 width, i32 height, HWND__ *parent, void *menu, HINSTANCE__ *instance,
-                                                        void *param);
+__declspec(dllimport)
+HWND__ *__stdcall CreateWindowExA(u32 ex_style, const char *class_name, const char *window_name, u32 style, i32 x, i32 y, i32 width,
+                                  i32 height, HWND__ *parent, void *menu, HINSTANCE__ *instance, void *param);
 
 __declspec(dllimport) i32 __stdcall ShowWindow(HWND__ *hwnd, i32 show);
 

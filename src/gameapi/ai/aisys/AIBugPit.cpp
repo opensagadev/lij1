@@ -2955,13 +2955,13 @@ void FUN_0067d600(void *v) {
 f32 (*g_ad7888)(struct APIOBJECT *);
 
 void FUN_0067d610(void *v) {
-    g_ad7888 = (f32 (*)(struct APIOBJECT *))v;
+    g_ad7888 = (f32(*)(struct APIOBJECT *))v;
 }
 
 static i32 (*g_ad789c)(struct AISYS_s *, nuhspecial_s *);
 
 void FUN_0067d620(void *v) {
-    g_ad789c = (i32 (*)(struct AISYS_s *, nuhspecial_s *))v;
+    g_ad789c = (i32(*)(struct AISYS_s *, nuhspecial_s *))v;
 }
 
 static void *g_ad78a0;
@@ -12806,7 +12806,7 @@ void AIFormationFollow(AIPACKET_s *packet) {
 }
 
 void FUN_0068e680(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks) {
-#define AI_MOVE_CALLBACK ((i32 (*)(AIPACKET *, APIOBJECT *, i32))g_unk00ad78b0)
+#define AI_MOVE_CALLBACK ((i32(*)(AIPACKET *, APIOBJECT *, i32))g_unk00ad78b0)
     AIPATH *path = packet->path_info.path;
     AIPATHCNX *connection = packet->path_info.connection;
     AIPATHCNX *target;
@@ -13179,7 +13179,7 @@ void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32
             if (connection != destination_connection) {
                 packet->flags |= 0x20000000;
             }
-            if (((i32 (*)(AIPACKET *, APIOBJECT *, i32))g_unk00ad78b0)(packet, object, checks) != 0) {
+            if (((i32(*)(AIPACKET *, APIOBJECT *, i32))g_unk00ad78b0)(packet, object, checks) != 0) {
                 packet->flags |= 0x80000;
                 packet->flags |= 0x40000000;
                 return;

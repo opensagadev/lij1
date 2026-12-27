@@ -686,11 +686,11 @@ int FUN_006ee2c0(NUVEC *pts, int count, NUMTX *m) {
 }
 
 i32 Unk_006ee3d0(const void *a) {
-    return ((i32 (*)(const void *, const void *))Unk_00669300)(a, g_unk009784d0) == 0;
+    return ((i32(*)(const void *, const void *))Unk_00669300)(a, g_unk009784d0) == 0;
 }
 
 i32 Unk_006ee3f0(const void *a) {
-    return ((i32 (*)(const void *, const void *))Unk_00669300)(a, &g_unk00978490) == 0;
+    return ((i32(*)(const void *, const void *))Unk_00669300)(a, &g_unk00978490) == 0;
 }
 
 f32 DistSqrToUnk6ee410(nuvec_s *a) {
