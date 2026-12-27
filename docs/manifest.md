@@ -11,6 +11,8 @@ address, and compares the hashes. saga-pc checks its matches the same way.
 - every length that a function of the game could have at each possible start. So a function that nobody has written yet
   already has its row, and some have more than one
 - every variable that `src/` defines
+- every string literal, float constant, import and thunk that `config/symbols.csv` names. An import has the hash of its
+  name
 
 It is written from the executable (`tools/decomp.py retail`, a part of `make proof`). The rows of functions need only
 the executable, `config/functions.tsv` and `config/starts.txt`, never `src/`. On a pull request CI also fails when a
@@ -25,7 +27,8 @@ same way, the pointers in it included.
 
 `config/symbols.csv` also has rows for what has no name in the source: string literals (`??_C@...`), float constants
 (`__real@...`), imports (`__imp_...`), and the incremental-link thunks (`@ILT+N(NAME)`) through which the original calls
-some functions. `tools/decomp.py retail` keeps those up to date.
+some functions. `tools/decomp.py retail` keeps those up to date. It names a string or
+constant only where the original has the same bytes, and `make check` compares each of them.
 
 A hash only tells that something differs. `make match FUNC=0x...` shows what, with the executable.
 
@@ -112,4 +115,4 @@ match pass.
 
 - In the clear: addresses, lengths and names.
 - Hashed: the rest. A hash can be brute-forced only when few bytes are unknown, which means thunks, functions of a few
-  instructions and small variables.
+  instructions, small variables, constants and short strings.
