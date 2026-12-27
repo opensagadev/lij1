@@ -186,7 +186,11 @@ extern "C" int printf(const char *fmt, ...);
 
 void DebugPrintJobStatuses(void) {
     // /Od assigns stack slots by name: keep these names.
-    i32 a, n, active, b, idle;
+    i32 a;
+    i32 n;
+    i32 active;
+    i32 b;
+    i32 idle;
     a = 0;
     b = 0;
     active = 0;
@@ -1367,7 +1371,6 @@ void MemoryManager::DrawText(f32 x, f32 y, char *text, f32 scale, u32 colour) {
         NuQFntPopCoordinateSystem();
         NuQFntPopPrintMode();
     }
-    return;
 }
 
 void MemoryManager::RenderTypes() {

@@ -5616,8 +5616,8 @@ int ClipLight70ec40::FUN_0070afb0(ClipV4 *a, ClipV4 *b) {
         NuMtxMulH(&viewproj, &view, &proj);
         ClipV4 mn;
         ClipV4 mx;
-        mn.Set(3.4028234663852886e+38f);
-        mx.Set(-3.4028234663852886e+38f);
+        mn.Set(3.402823466e38f);
+        mx.Set(-3.402823466e38f);
         for (i32 k = 0; k != 8; k++) {
             ClipV4 p;
             NuVec4Mtx4Transform((nuvec4_s *)&p, (const nuvec4_s *)&corner[k], &viewproj);
@@ -5644,8 +5644,8 @@ int ClipLight70ec40::FUN_0070afb0(ClipV4 *a, ClipV4 *b) {
         }
         ClipV4 mn2;
         ClipV4 mx2;
-        mn2.Set(3.4028234663852886e+38f);
-        mx2.Set(-3.4028234663852886e+38f);
+        mn2.Set(3.402823466e38f);
+        mx2.Set(-3.402823466e38f);
         ClipV4 corner2[8];
         corner2[0].x = it->mn.x;
         corner2[0].y = it->mn.y;
@@ -5745,8 +5745,8 @@ int ClipLight70ec40::FUN_0070afb0(ClipV4 *a, ClipV4 *b) {
         }
         ClipV4 mn;
         ClipV4 mx;
-        mn.Set(3.4028234663852886e+38f);
-        mx.Set(-3.4028234663852886e+38f);
+        mn.Set(3.402823466e38f);
+        mx.Set(-3.402823466e38f);
         for (i32 k = 0; k != 8; k++) {
             ClipV4 p;
             NuVec4MtxTransform((nuvec4_s *)&p, (NUVEC *)&corner[k], &light->items[best].view);
@@ -5832,8 +5832,8 @@ int ClipLight70ec40::FUN_0070c080(ClipV4 *a, ClipV4 *b) {
         char *it = (char *)this + 0x180 + i * 0x2d0;
         ClipV4 mn;
         ClipV4 mx;
-        mn.Set(3.4028234663852886e+38f);
-        mx.Set(-3.4028234663852886e+38f);
+        mn.Set(3.402823466e38f);
+        mx.Set(-3.402823466e38f);
         for (i32 k = 0; k < 8; k++) {
             ClipV4 v;
             NuVecMtxTransform((nuvec_s *)&v, (nuvec_s *)&corner[k], (numtx_s *)it);
@@ -5911,8 +5911,8 @@ int ClipLight70ec40::FUN_0070c080(ClipV4 *a, ClipV4 *b) {
         }
         ClipV4 mn;
         ClipV4 mx;
-        mn.Set(3.4028234663852886e+38f);
-        mx.Set(-3.4028234663852886e+38f);
+        mn.Set(3.402823466e38f);
+        mx.Set(-3.402823466e38f);
         for (i32 k = 0; k < 8; k++) {
             ClipV4 v;
             NuVecMtxTransform((nuvec_s *)&v, (nuvec_s *)&corner[k], (numtx_s *)it);
@@ -6120,7 +6120,10 @@ void FUN_0070ee00(Unk70ee00Light *l, char **cursor, i32 arg, void **arr, i32 *ou
         for (i32 i = 0; i != l->count; i++) {
             Item70ee00 *item = &l->items[i];
             numtx_s invm;
-            f32 fovy, aspect, zn, zf;
+            f32 fovy;
+            f32 aspect;
+            f32 zn;
+            f32 zf;
             NuMtxInv(&invm, &item->m0);
             NuMtxGetPerspectiveD3D(&item->proj, &fovy, &aspect, &zn, &zf);
             i32 ang = (i32)((f32)(fovy * 0.5) * (f64)182.04445f);
@@ -7487,7 +7490,8 @@ extern "C" void NuScratchRelease(void);
 
 i32 NuHGobjRndrMtxDwa(Unk7108d0Hier *hier, NUMTX *world, i32 render_count, i16 *render_indices, NUMTX *joints, void **weights, i32 flags) {
     NUMTX matrix;
-    NUVEC min, max;
+    NUVEC min;
+    NUVEC max;
     i32 scratch_depth = 0;
     void *blend;
     void *skin;
@@ -7680,7 +7684,9 @@ extern DynLight70ebd0 *nuspecial_shadow_manager;
 void *FUN_0070ded0(void *a, void *b);
 
 void FUN_00710ec0(Unk710ec0Item *item, Unk710ec0Vis *vis, i32 param3) {
-    i32 a, b, i;
+    i32 a;
+    i32 b;
+    i32 i;
     Unk710ec0Local local;
     void *p;
     Unk73b110Entry *e;

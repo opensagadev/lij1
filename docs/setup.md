@@ -22,7 +22,7 @@ writes to `orig/`.
 | git, GNU make, coreutils, binutils | any | the repository, `make`, downloads |
 | Python and `tools/requirements.txt` | 3.10 or later | the tools and the git hooks |
 | [wibo](https://github.com/decompals/wibo/releases/tag/1.3.0) (`wibo-i686`, on `PATH` as `wibo`) | 1.3.0 | runs the Windows compiler |
-| clang-format | 21 | `make fmt`; other versions format differently |
+| clang-format, clang-tidy | 21 | `make fmt`, `make check-source`; other versions format and find differently |
 | llvm-objdump, llvm-ar, llvm-undname, clangd | 17 or later | reading objects, the editor |
 | gdb | any | `tools/decomp.py c2trace` only |
 | Ghidra and a JDK | 12.x, 25 | optional: the easiest way to read the original |

@@ -260,7 +260,6 @@ extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format, i3
 }
 
 extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, void **resource, HANDLE *shared_handle) {
-    extern i32 g_unk009cc4c4;
     extern i32 g_unk009d1d48;
     if (g_unk009cc4c4 == 0) {
         usage |= 0x10;
@@ -285,7 +284,6 @@ extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels, u32 usa
 }
 
 extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, void **resource) {
-    extern i32 g_unk009cc4c4;
     extern i32 g_unk009d1d48;
     if (g_unk009cc4c4 == 0) {
         usage |= 0x10;
@@ -864,7 +862,7 @@ struct Unk_VtObj2 {
 extern i32 g_unk9d1d48;
 extern i32 g_unk009d1d48;
 extern i32 g_unk009d1d50;
-extern i32 g_unk009d1d54;
+extern void *g_unk009d1d54;
 extern i32 g_unk009cc47c;
 extern u8 g_unk00922a14;
 
@@ -996,10 +994,10 @@ extern "C" void PCDeviceStretchRect(IDirect3DSurface9 *src, const RECT *src_rect
 
 extern "C" void PCDeviceSetIndices(IDirect3DIndexBuffer9 *indices) {
     if (g_unk00922a14) {
-        if ((IDirect3DIndexBuffer9 *)g_unk009d1d54 == indices) {
+        if (g_unk009d1d54 == indices) {
             return;
         }
-        g_unk009d1d54 = (i32)indices;
+        g_unk009d1d54 = indices;
     }
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d48 = device->SetIndices(indices);

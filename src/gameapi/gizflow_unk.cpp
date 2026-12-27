@@ -1114,7 +1114,7 @@ struct GIZVIEW {
 
 void *GizmoFindByName(void *gizmo_sys, i32 type_id, char *name);
 
-void GizmoSetVisibility(struct GIZMOSYS_s *gizmo_sys, struct GIZMO *gizmo, i32 visible, i32 b);
+void GizmoSetVisibility(struct GIZMOSYS_s *gizmo_sys, GIZMO *gizmo, i32 visible, i32 b);
 
 void SetGizActionDefs(GIZACTIONDEFN_s *defs) {
     gizactiondefs = defs;

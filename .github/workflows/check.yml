@@ -1,4 +1,4 @@
-# Format, then compile src/ with VC8 and compare it with config/manifest.tsv
+# Format and source checks, then compile src/ with VC8 and compare it with config/manifest.tsv
 # (make check, docs/manifest.md), then the numbers README.md shows. There is no
 # game exe here, ever.
 name: check
@@ -43,6 +43,9 @@ jobs:
 
       - name: format
         run: nix develop .#ci --command make fmt-check
+
+      - name: source
+        run: nix develop .#ci --command make check-source
 
       - name: matches
         run: nix develop .#ci --command make check

@@ -250,7 +250,8 @@ static BDNODE_s *FUN_0040c470(BACKDROP_s *bd, BDSYS_s *sys) {
         nuvec_s pos;
         f32 prev_size;
         f32 size;
-        nuvec_s mx, mn;
+        nuvec_s mx;
+        nuvec_s mn;
         i32 mode;
         if (tail != 0) {
             i32 idx = ((u8 *)tail->piece - (u8 *)bd) / 100;

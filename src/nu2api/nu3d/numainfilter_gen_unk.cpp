@@ -1345,7 +1345,8 @@ void NuMainFilterGen::initTextureResources(i32 width, i32 height) {
     texture64_levels = 4;
     blur_texture = NuEffectTexCreate2D(0x200, 0x200, 2, 0x21, 2);
     downsample_lod = 0;
-    i32 w = width, h = height;
+    i32 w = width;
+    i32 h = height;
     for (i32 i = 0; i < 3; ++i) {
         if (w < 128 || h < 128) {
             break;
@@ -2704,7 +2705,8 @@ void FUN_006d7710(UnkGraphicsRenderTexture *tex0, UnkGraphicsRenderTexture *tex1
 void FUN_006d7900(void *info, void *src, UnkGraphicsRenderTexture *tex0, i32 nib, nushaderprogram_s *shaders_,
                   UnkGraphicsRenderTexture *tex1) {
     Unk006d5db0Shaders *shaders = (Unk006d5db0Shaders *)shaders_;
-    i32 w, h;
+    i32 w;
+    i32 h;
     PCGraphicsEffectTextureDimensions(info, src, &w, &h);
     FUN_006cb4b0(info, 0, src);
     Nu3dSetShaders(shaders);

@@ -35,7 +35,7 @@ struct GAMEPAD;
 struct characterdata_s;
 struct GIZMOBLOWUP;
 struct nugspline_s;
-extern struct GIZBUILDIT;
+struct GIZBUILDIT;
 
 f32 GameShadow(GAMEOBJECT *object, NUVEC *position, f32 probe, i32 mask);
 

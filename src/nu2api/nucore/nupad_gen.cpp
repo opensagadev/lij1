@@ -877,8 +877,11 @@ int NuIsAlNum_nupad(char c) {
 
 int NuStrICmpWC(char *pattern, char *text, char *wildcard) {
     int index;
-    char a, b;
-    int suffix_length, text_length, wildcard_length;
+    char a;
+    char b;
+    int suffix_length;
+    int text_length;
+    int wildcard_length;
     if (pattern == NULL) {
         return -1;
     }

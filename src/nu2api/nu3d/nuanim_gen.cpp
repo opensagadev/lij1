@@ -730,7 +730,11 @@ f32 FUN_006e3970(char *data, i32 quarter, i32 stride, f32 fraction, ANI3_SCALEMI
 }
 
 void FUN_006e3b10(unsigned char *data, int quarter, int stride, float *scale, float *out0, float *out1) {
-    unsigned int word, bits, w2, ulo, uhi;
+    unsigned int word;
+    unsigned int bits;
+    unsigned int w2;
+    unsigned int ulo;
+    unsigned int uhi;
     word = *(unsigned int *)data;
     bits = word >> 8;
     ulo = word & 0xff;

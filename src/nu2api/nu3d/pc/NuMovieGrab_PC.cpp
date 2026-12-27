@@ -359,7 +359,12 @@ extern Unk006bfc10Geom *g_unk029f2584;
 // Accumulates per-vertex normal and tangent over a range of triangles
 // (vertices are 0x40 bytes: normal at +0x10, tangent at +0x20, v at +0x34).
 i32 __stdcall FUN_006bfc10(Unk006e94b0Arg *a) {
-    f32 e1[3], e2[3], n1[3], n2[3], c[3], t[3];
+    f32 e1[3];
+    f32 e2[3];
+    f32 n1[3];
+    f32 n2[3];
+    f32 c[3];
+    f32 t[3];
     for (u32 i = a->start; i < a->end; i++) {
         struct Tri {
             u32 a, b, c;

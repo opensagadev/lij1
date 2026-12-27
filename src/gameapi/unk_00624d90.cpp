@@ -348,7 +348,9 @@ static void FUN_00625750(CreditsEntry *credit, f32 time) {
             if (x >= credit->y && x <= credit->y + (f64)2.2f) {
                 f32 y = (f32)(-1.0 - (credit->y - x));
                 i32 alpha = (i32)(credit->b13 * CreditsAlpha);
-                i32 red, green, blue;
+                i32 red;
+                i32 green;
+                i32 blue;
                 if (credit->flags & 1) {
                     Text_SelectFont((TextFontView *)WORLD);
                     red = green = blue = 255;

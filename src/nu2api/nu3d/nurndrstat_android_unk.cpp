@@ -1448,7 +1448,7 @@ i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity) {
     axis = half_direction;
     matrix = numtx_identity;
     horizontal = NuFsqrt(axis.x * axis.x + axis.z * axis.z);
-    if (horizontal > 1.1754943508222875e-38f) {
+    if (horizontal > 1.1754944e-38f) {
         matrix.m00 = axis.z / horizontal;
         matrix.m10 = (axis.x * axis.y) / horizontal;
         matrix.m20 = -axis.x;

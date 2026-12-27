@@ -566,7 +566,8 @@ struct Unk58ce30Obj {
 
 static void FUN_0058ce30(Unk58ce30Obj *a, Unk58ce30Obj *b) {
     // The equal-speed case uses the pair the other way round (stack slots).
-    f32 u, v;
+    f32 u;
+    f32 v;
     u16 angle = (u16)(i32)(NuRandFloat() * 65536.0);
     if (a->bit1 && !b->bit1) {
         u = NuSinApprox(angle) * 4.0;

@@ -15,7 +15,7 @@ i32 saveload_slotused[6] = {0};
 extern char g_saveGameName[];
 
 char *slotname(i32 slot) {
-    sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk00921b0c);
+    sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, (const char *)g_unk00921b0c);
     return g_saveGameName;
 }
 
@@ -205,7 +205,7 @@ extern "C++" void Unk_00718b70(char *s);
 extern i32 g_unk00921b0c;
 
 i32 FUN_00652b70(i32 slot) {
-    sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk00921b0c);
+    sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, (const char *)g_unk00921b0c);
     Unk_00718b70(g_saveGameName);
     return 1;
 }
@@ -261,7 +261,7 @@ extern i32 saveload_slotid;
 extern i32 g_saveSlotPrev;
 
 void SaveGame_SetSlotName(i32 slot) {
-    sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, g_unk00921b0c);
+    sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, (const char *)g_unk00921b0c);
     Unk_00718b70(g_saveGameName);
     saveload_slotid = slot;
     if (g_saveSlotPrev == slot) {

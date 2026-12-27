@@ -450,13 +450,13 @@ extern "C" {
         f32 lateral_slide_speed;         // 0x14c
     } LEVELDATA;
 
-    extern struct nugscn_s;
+    struct nugscn_s;
 
-    extern struct GIZMOBLOWUP_s;
+    struct GIZMOBLOWUP_s;
 
-    extern struct AISYS_s;
+    struct AISYS_s;
 
-    extern struct GIZTORPMACHINESYS_s;
+    struct GIZTORPMACHINESYS_s;
 
     struct WORLDINFO_s_610bb0 {
         u8 pad0[0x80];
@@ -594,7 +594,7 @@ extern "C" {
         u8 pad53b4[0x53c8 - 0x53b4]; // TCS's layout; LIJ1's WorldInfo[] stride is 0x5330
     };
 
-    extern struct GAMEANIMSYS_s;
+    struct GAMEANIMSYS_s;
 
     // from lb1 gameapi/unk_0060ec30.cpp
     struct LEVELDATA_s;

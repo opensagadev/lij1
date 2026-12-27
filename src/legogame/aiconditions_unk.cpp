@@ -862,7 +862,9 @@ extern "C" void EdFileRead(void *buf, i32 len);
 void FUN_00443710(char *obj, i32 version) {
     char tag[8];
     VARIPTR cursor;
-    i32 i, j, k;
+    i32 i;
+    i32 j;
+    i32 k;
     if (version <= 11 && *(u8 **)(obj + 0x21c) != NULL) {
         for (i = 0; i < **(u8 **)(obj + 0x21c); i++) {
             char *ent = (*(char ***)(*(char **)(obj + 0x21c) + 4))[i];

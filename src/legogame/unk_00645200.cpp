@@ -195,9 +195,9 @@ i32 *Unk_006453d0_s::Get() {
     return &value;
 }
 
-extern struct nugscn_s;
+struct nugscn_s;
 
-extern struct WORLDINFO_s;
+struct WORLDINFO_s;
 
 typedef struct nufpar_s {
     char *file_buf;             // 0x00

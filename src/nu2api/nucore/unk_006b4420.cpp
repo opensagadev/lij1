@@ -256,7 +256,8 @@ static void count_len(int i) {
 
 // Not paired with a LIJ1 address: the functions here need it.
 static void make_len(int root) {
-    int i, k;
+    int i;
+    int k;
     unsigned int cum;
 
     for (i = 0; i <= 16; i++) {
@@ -288,7 +289,8 @@ static void make_len(int root) {
 
 // Not paired with a LIJ1 address: the functions here need it.
 static void downheap(int i) {
-    int j, k;
+    int j;
+    int k;
 
     k = heap[i];
     while ((j = 2 * i) <= heapsize) {

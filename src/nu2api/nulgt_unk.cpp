@@ -163,9 +163,15 @@ struct Unk6f6d40View {
 // One cell holds x in its integer part and z in its fraction.
 // Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void Unk6f6d40Lookup(f32 *table, f32 *out, f32 u, f32 v) {
-    nuvec_s c0, c1, c2, c3, r0, r1;
+    nuvec_s c0;
+    nuvec_s c1;
+    nuvec_s c2;
+    nuvec_s c3;
+    nuvec_s r0;
+    nuvec_s r1;
     f32 cell;
-    f64 t, t2;
+    f64 t;
+    f64 t2;
     i32 iy = (i32)(v * g_unk00869ca8);
     i32 ix = (i32)(u * g_unk00869ca8);
     f32 *p = table - (((iy << 8) + ix) << 2);

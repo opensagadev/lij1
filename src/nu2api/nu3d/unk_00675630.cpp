@@ -1685,7 +1685,8 @@ void ShaderVecClear::clear() {
     if ((void *)f > *(void **)((char *)this + 8)) {
         _invalid_parameter_noinfo();
     }
-    ShaderVecIter a, z;
+    ShaderVecIter a;
+    ShaderVecIter z;
     a.container = this;
     a.ptr = f;
     z.container = this;

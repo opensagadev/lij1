@@ -18,3 +18,6 @@ toolchain/msvc8/PlatformSDK/Include
 -Wno-unused-value
 /D_Complex=_Complex_
 -Wno-writable-strings
+-nobuiltininc
+/D_interlockedbittestandset=_interlockedbittestandset_
+/D_interlockedbittestandreset=_interlockedbittestandreset_

@@ -1208,7 +1208,7 @@ class InputRemapClass {
     void DebugSaveMappingAsText(char *dir, KNOWNJOYPADMAPPINGS *m);
 };
 
-extern class InputRemapClass;
+class InputRemapClass;
 
 // static in saga-pc too; also used by the PCSettingsManager code further down
 static InputRemapClass *g_inputRemap = 0;

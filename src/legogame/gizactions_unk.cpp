@@ -693,7 +693,8 @@ static f32 GizForce_GetHeight(Unk00485020Obj *o) {
         f32 lo = 1e9f;
         f32 hi = -1e9f;
         for (Unk00485020Node *n = o->inner->list; n != 0; n = n->next) {
-            nuvec_s mn, mx;
+            nuvec_s mn;
+            nuvec_s mx;
             NuSpecialGetBounds(n->special, &mn, &mx);
             if (mn.y < lo) {
                 lo = mn.y;

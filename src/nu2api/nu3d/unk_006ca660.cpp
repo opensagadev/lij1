@@ -3286,7 +3286,6 @@ struct ColourTarget_6ca490 { // size 0x30
 };
 
 extern "C" {
-    extern u8 g_unk02996840[0x20];
     extern ColourTarget_6ca490 g_unk00b10e58[0x20];
 }
 
@@ -4408,7 +4407,7 @@ void FUN_006c5bf0(i32 mode) {
     switch (mode) {
         case 0:
             g_unk00972ef4 = 0.003125f;
-            g_unk00972f38 = -0.008928571827709675f;
+            g_unk00972f38 = -0.008928572f;
             g_unk029dde30 = -1.0f;
             g_unk029dde34 = 1.0f;
             break;

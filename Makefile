@@ -49,6 +49,13 @@ fmt:
 fmt-check:
 	find src \( -name "*.c" -o -name "*.cpp" -o -name "*.h" \) -exec clang-format --dry-run -Werror {} +
 
+# fail on more of the forms docs/source-rules.md bans than config/oddscan-budget.json
+# allows, and on what clang-tidy finds (.clang-tidy). CI runs this one too
+check-source:
+	tools/decomp.py oddscan --check
+	tools/decomp.py floatlit --check
+	tools/decomp.py tidy
+
 # start a function (FUNC=0x... or a random easy todo): pick its file, insert
 # saga's body (or a TODO), try to match
 new:
@@ -109,4 +116,4 @@ GAME_EXE    := LEGOIndy.exe
 GAME_VERIFY := verify
 -include tools/decomp-tools/annotated/ghidra/ghidra.mk
 
-.PHONY: all verify proof check progress todo refresh hooks new next brief match match-v fmt fmt-check vc8 setup
+.PHONY: all verify proof check progress todo refresh hooks new next brief match match-v fmt fmt-check check-source vc8 setup

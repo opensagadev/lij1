@@ -90,19 +90,19 @@ struct GIZSPECIAL_s;
 struct pushblock_s;
 struct GIZSPINNER_s;
 struct GIZMOBLOWUP;
-extern struct SHARD_s;
+struct SHARD_s;
 
-extern struct SIGNAL_s;
+struct SIGNAL_s;
 
-extern struct NUPORTAL;
+struct NUPORTAL;
 
-extern struct TUBE;
+struct TUBE;
 
-extern struct techno_s;
+struct techno_s;
 
-extern struct GIZMOPICKUP;
+struct GIZMOPICKUP;
 
-extern struct GIZBUILDIT;
+struct GIZBUILDIT;
 
 /* The record of the gizmo's type, one member per type. */
 typedef struct gizmo_s_4806a0 { // size 0x8
@@ -195,9 +195,9 @@ struct GIZBOMBGENSYS_s_4806a0 {                  // size 0x14
     void *progress; // 0x10
 };
 
-extern struct LEDGE_s;
+struct LEDGE_s;
 
-extern struct zipup_s;
+struct zipup_s;
 
 i32 NuStrLen(const char *text);
 

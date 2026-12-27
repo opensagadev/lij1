@@ -439,7 +439,10 @@ void DrawSpinScreen(i32 clear, f32 t) {
     i32 pos[8];
     f32 uv[8] = {0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f};
     t = NuCosApprox((i32)(t * 16384.0 + 32768.0)) + 1.0;
-    i32 x, y, w, h;
+    i32 x;
+    i32 y;
+    i32 w;
+    i32 h;
     for (i32 i = g_unk0093ab9c; i > 0; i--) {
         f32 f = t - (f32)i * g_unk0093aba0;
         f32 s = 1.0f - f;

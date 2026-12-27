@@ -2476,10 +2476,12 @@ extern u32 g_unk02996874;
 extern u32 g_unk02996878;
 extern u32 g_unk0299687c;
 
-extern struct {
+struct Unk00b09748 {
     void *p;
     i32 v;
-} g_unk00b09748[16];
+};
+
+extern Unk00b09748 g_unk00b09748[16];
 
 extern char g_unk00b10d98[];
 extern u8 g_unk02994248;

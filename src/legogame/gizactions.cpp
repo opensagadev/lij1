@@ -770,7 +770,7 @@ void FUN_005f7430(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object, i32 mo
 
 DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name);
 
-extern struct FLOWBOX_s;
+struct FLOWBOX_s;
 
 typedef void (*GIZMOADDGIZMOSFN)(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *data);
 

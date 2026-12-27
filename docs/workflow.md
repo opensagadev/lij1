@@ -38,6 +38,7 @@ The parts, when you need one:
 | run | what it checks | needs |
 |---|---|---|
 | `make check` | every function that `matching.json` calls exact, and every new one, against [the manifest](manifest.md). CI runs this one, and its answer is the final one | VC8 |
+| `make check-source` | the forms [source-rules.md](source-rules.md) bans, and clang-tidy. CI runs it too | VC8, clang-tidy |
 | `make match` | the same against the real bytes, with a diff, and what each relocation points at | VC8, exe |
 | `tools/reloccheck.py` | also the initial value of every variable those relocations point at | VC8, exe |
 | the pre-commit hook | format, `make match` and `make check` on the staged files; everything when a header is staged | VC8, exe |

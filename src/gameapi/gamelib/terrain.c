@@ -6,6 +6,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+extern void *NuAlloc(i32 size, const char *file, i32 line);
+
 // saga's tertype, 0x64 bytes.
 typedef struct tertype {
     f32 min_x; // 0x00
@@ -944,7 +946,7 @@ void *TerrainInitEx(i32 level_num, void *buf, void *buf_end, i32 options, char *
         }
         if (platform_count < terrain->max_platforms) {
             g_unk009f235c = group->scene_index;
-            if (scene != NULL && scene->object_map_present != NULL) {
+            if (scene != NULL && scene->object_map_present != 0) {
                 g_unk009f235c = scene->object_map[(u16)g_unk009f235c];
             }
             scene_object_index = (u16)g_unk009f235c;

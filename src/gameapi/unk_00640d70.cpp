@@ -126,7 +126,9 @@ struct Unk640dc0Obj {
 
 static void Unk_FindGridEight(Unk640dc0Obj *o) {
     if (o != NULL) {
-        int row, col, idx = 0;
+        int row;
+        int col;
+        int idx = 0;
         for (row = 0; row < 3; row++) {
             for (col = 0; col < 3; col++) {
                 if (o->grid[idx] == 8) {

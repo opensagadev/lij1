@@ -739,7 +739,9 @@ void OcclusionManager::AddOccluder(const NUVEC *center, f32 radius) {
         __declspec(align(16)) OccCorner v[4];
         __declspec(align(16)) f32 m[16];
         NuMtxCopyInline(m, (f32 *)&vmtx);
-        OccCorner r, u, f;
+        OccCorner r;
+        OccCorner u;
+        OccCorner f;
         r.x = m[0] * radius, r.y = m[4] * radius, r.z = m[8] * radius;
         u.x = m[1] * radius, u.y = m[5] * radius, u.z = m[9] * radius;
         f.x = m[2] * radius, f.y = m[6] * radius, f.z = m[10] * radius;
@@ -800,7 +802,8 @@ void OcclusionManager::AddOccluder(const NUVEC *center, f32 radius) {
 }
 
 void OcclusionManager::AddOccluder(const NUVEC *min, const NUVEC *max, const NUMTX *mtx) {
-    OccCorner la, lb;
+    OccCorner la;
+    OccCorner lb;
     if (initialized && enabled) {
         __declspec(align(16)) OccCorner c[8];
         OccCorner *p = c;
@@ -811,8 +814,12 @@ void OcclusionManager::AddOccluder(const NUVEC *min, const NUVEC *max, const NUM
         lb.x = max->x;
         lb.y = max->y;
         lb.z = max->z;
-        f32 ax = la.x, ay = la.y, az = la.z;
-        f32 bx = lb.x, by = lb.y, bz = lb.z;
+        f32 ax = la.x;
+        f32 ay = la.y;
+        f32 az = la.z;
+        f32 bx = lb.x;
+        f32 by = lb.y;
+        f32 bz = lb.z;
         c[0].x = ax;
         c[0].y = by;
         c[0].z = az;

@@ -72,6 +72,8 @@ i32 NuFadeObjDataIndex = 0;
 i32 NuFadeObjDir = 0;
 i32 NuFadeObjDir2 = 0;
 
+extern void *TerrainGetCur(void);
+
 void NuFadeObjInit(void) {
     i32 group;
     i32 i;

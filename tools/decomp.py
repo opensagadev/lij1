@@ -26,6 +26,7 @@ class Lij1(game.Game):
     # ghidra's dump also names library code; without one, the committed game list
     listings = (match.ROOT / "ghidra/LEGOIndy.exe.stats.tsv", match.ROOT / "config/functions.tsv")
     function_tool = "tools/func.py"
+    vendored = ("src/lib",)
 
     def known(self):
         sizes, names = super().known()

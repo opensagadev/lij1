@@ -462,7 +462,8 @@ static void Unk415e20(u8 *obj, nuvec_s *out, i32 arg) {
         u8 *p = U418_RAW(u8 *, obj, 0x9a8);
         nuvec_s *a = (nuvec_s *)(p + 0x64);
         nuvec_s *b = (nuvec_s *)(p + 0x40);
-        nuvec_s d1, d2;
+        nuvec_s d1;
+        nuvec_s d2;
         f32 inv;
         NuVecSub(&d1, b, a);
         NuVecSub(&d2, b, (nuvec_s *)(obj + 0x5c));

@@ -1,14 +1,28 @@
 # What CI checks
 
-CI has no copy of the game. [check.yml](../.github/workflows/check.yml) runs four steps on every pull
+CI has no copy of the game. [check.yml](../.github/workflows/check.yml) runs these steps on every pull
 request and every push to `main`:
 
 | step | rule | run locally |
 |---|---|---|
 | `format` | `src/` follows [.clang-format](../.clang-format) | `make fmt` fixes it, `make fmt-check` checks |
+| `source` | no more of the forms [source-rules.md](source-rules.md) bans than there are, float literals in their shortest form, and no clang-tidy finding | `make check-source` |
 | `matches` | every function that `matching.json` does not call `different` compiles to what [the manifest](manifest.md) recorded, and the rules below hold | `make check` |
 | `matching.json` | it fits `config/symbols.csv` | `make proof` writes it, `tools/decomp.py results --check` checks |
 | `README numbers` | the README and `docs/badges/` show the current numbers | `make proof` writes them, `tools/progress.py --check` checks |
+
+On a pull request, [matching-report.yml](../.github/workflows/matching-report.yml) also writes a comment with the
+functions whose match changed, from `matching.json`.
+
+## What `make check-source` prints
+
+- `oddscan: ...`: a banned form is in more places than `config/oddscan-budget.json` allows.
+  `tools/decomp.py oddscan --list --class CLASS` lists them. Remove the new one. Raise the number only for a place
+  the source rules allow, and say why in the commit. After removing old ones, `tools/decomp.py oddscan --write-budget`
+  lowers it.
+- `floatlit: ...`: `tools/decomp.py floatlit --fix` shortens the literals. The value stays the same.
+- `FILE:LINE:COLUMN: error: ... [CHECK]`: a clang-tidy finding. Fix it; when the original has to be that way, write
+  `// NOLINTNEXTLINE(CHECK): why` above it.
 
 ## What `make check` prints
 

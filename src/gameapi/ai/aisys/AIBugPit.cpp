@@ -6606,7 +6606,8 @@ f32 FUN_00683d10(BPSrc *p, BPCtx *ctx) {
     if (p->node && p->node->link) {
         BPNode *a = p->node;
         BPLink *l = p->node->link;
-        nuvec_s v1, v2;
+        nuvec_s v1;
+        nuvec_s v2;
         v1.x = ctx->ents[l->idx].pos.x - ctx->ents[a->idx].pos.x;
         v1.y = ctx->ents[l->idx].pos.y - ctx->ents[a->idx].pos.y;
         v1.z = ctx->ents[l->idx].pos.z - ctx->ents[a->idx].pos.z;
@@ -6921,7 +6922,7 @@ void FUN_00684ab0(AIPACKET *packet, APIOBJECT *object, i32 node_index, char forc
     }
     packet->movement_destination = node->position;
     if (!(node->radius < object->collision_radius + 0.0) && (count = packet->route_count) >= 2) {
-        if (force != 0 || packet->turn_x == 3.4028234663852886e+38 || packet->turn_z == 3.4028234663852886e+38) {
+        if (force != 0 || packet->turn_x == 3.4028234663852886e38 || packet->turn_z == 3.4028234663852886e38) {
             i32 *position = (i32 *)&packet->owner->position;
             ((i32 *)&b)[0] = position[0];
             ((i32 *)&b)[1] = position[1];
@@ -6941,9 +6942,9 @@ void FUN_00684ab0(AIPACKET *packet, APIOBJECT *object, i32 node_index, char forc
             NuVecSub(&b, &b, &c);
             NuVecAdd(&a, &a, &b);
             NuVecNorm(&a, &a);
-            NuVecScale(&a, &a, (packet->route_first[path->nodes].radius - object->collision_radius) - 0.0);
-            packet->turn_x = packet->route_first[path->nodes].position.x + a.x;
-            packet->turn_z = packet->route_first[path->nodes].position.z + a.z;
+            NuVecScale(&a, &a, (path->nodes[packet->route_first].radius - object->collision_radius) - 0.0);
+            packet->turn_x = path->nodes[packet->route_first].position.x + a.x;
+            packet->turn_z = path->nodes[packet->route_first].position.z + a.z;
         }
         packet->movement_destination.x = packet->turn_x;
         packet->movement_destination.z = packet->turn_z;
@@ -7765,7 +7766,7 @@ void AILocatorSet_CheckLocatorsStillAssigned(Unk686600Obj *obj, Unk6af250Arg *ar
         i = 0;
         if (arg_local->count > i) {
             do {
-                int id = (unsigned char)i[arg_local->a18];
+                int id = (unsigned char)arg_local->a18[i];
                 if ((unsigned char)id != 0xff && (unsigned char)id != 0x80) {
                     unsigned char v = -1;
                     unsigned char *temp10;
@@ -7813,7 +7814,7 @@ void AILocatorSet_AssignNearestLocator(AISYS_s *obj_, AILOCATORSET_s *arg_, Game
     Unk686690Obj *obj = (Unk686690Obj *)obj_;
     Unk6af250Arg *arg = (Unk6af250Arg *)arg_;
     Unk6af2e0Ent *ent = (Unk6af2e0Ent *)ent_;
-    f32 best = (f32)3.4028234663852886e+38;
+    f32 best = (f32)3.4028234663852886e38;
     int bi = -1;
     f32 rsq;
     nuvec_s tmp;
@@ -7908,7 +7909,7 @@ void AILocatorSet_AssignRandomLocator(AISYS_s *obj_, AILOCATORSET_s *arg_, GameO
     Unk686690Obj *obj = (Unk686690Obj *)obj_;
     Unk6af250Arg *arg = (Unk6af250Arg *)arg_;
     Unk6af2e0Ent *ent = (Unk6af2e0Ent *)ent_;
-    f32 best = (f32)3.4028234663852886e+38;
+    f32 best = (f32)3.4028234663852886e38;
     nuvec_s tmp;
     int n;
     int i;
@@ -11553,7 +11554,12 @@ void BugPitCallee::FUN_006901f0(int a, float b, float c) {
     AIVec hi;
     hi.x = ctr.x + b;
     hi.z = ctr.z + b;
-    int x0, z0, x1, z1, ix, iz;
+    int x0;
+    int z0;
+    int x1;
+    int z1;
+    int ix;
+    int iz;
     WorldToCell(&lo, &x0, &z0);
     WorldToCell(&hi, &x1, &z1);
     for (ix = x0; ix <= x1; ix++) {
@@ -11773,7 +11779,8 @@ i32 __stdcall BugPitGetMemNeeded(nuvec_s *lo, nuvec_s *hi, i32 argc, char **argv
             NuAToF(argv[i] + 11);
         }
     }
-    i32 nx, nz;
+    i32 nx;
+    i32 nz;
     BugPitCells(lo, hi, 1.0f, nz, nx);
     i32 total = (nx * nz + 15) << 5;
     if (a6 > 0) {

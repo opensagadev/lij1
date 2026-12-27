@@ -604,7 +604,7 @@ void AdaptiveDifficultyReset(void) {
     adaptivedifficulty.time_elapsed = 0.0f;
 }
 
-extern struct CHEAT_s;
+struct CHEAT_s;
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
@@ -612,7 +612,7 @@ extern i32 GAMEDEMO;
 
 extern i32 BonusArea;
 
-extern struct CHEAT_s;
+struct CHEAT_s;
 
 extern CHEAT_s g_unk00909c28;
 

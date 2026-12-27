@@ -780,7 +780,8 @@ i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix, void *material
 void FUN_005e2c10(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl, f32 t, f32 g, f32 spacing, f32 width) {
     f32 m[16];
     nuvec_s d;
-    u16 ax, az;
+    u16 ax;
+    u16 az;
     Unk5e2c10Vtx vtx[10];
 
     g_unk00acc3a4 = g_unk00935c84 * 4.0;

@@ -53,7 +53,7 @@ void Cheats_UpdatePowerUp005dc950(void) {
             GameAudio_PlaySfx(0x75, 0, 0, 0);
         } else {
             GameAudio_PlaySfx(0x74, 0, 0, 0);
-            ConstantRumble(0, qrand() * 1.5259021893143654e-05f * 0.5f, 0.0f);
+            ConstantRumble(0, qrand() * 0.000015259022f * 0.5f, 0.0f);
         }
     }
 }

@@ -899,7 +899,7 @@ extern "C" void NuQTAddElement(nuqthdr_s *header, void *item, f32 x0, f32 x1, f3
 
 extern "C" i32 NuQTCreate(i32 entry_capacity, i32 data_capacity, i32 element_size, i32 field_34, i32 field_30, f32 field_04, f32 field_0c,
                           f32 field_08, f32 field_10, u8 **cursor, u8 **end) {
-    *cursor = reinterpret_cast<u8 *>((reinterpret_cast<unsigned int>(*cursor) + 15) & ~unsigned int(15));
+    *cursor = reinterpret_cast<u8 *>((reinterpret_cast<unsigned int>(*cursor) + 15) & ~15u);
     i32 required_size = sizeof(nuqthdr_s) + sizeof(nuqtentry_s) * entry_capacity + 16 + data_capacity;
     if (reinterpret_cast<unsigned int>(*cursor) + required_size <= reinterpret_cast<unsigned int>(*end)) {
         nuqthdr_s *header = reinterpret_cast<nuqthdr_s *>(*cursor);
@@ -918,7 +918,7 @@ extern "C" i32 NuQTCreate(i32 entry_capacity, i32 data_capacity, i32 element_siz
         header->field_30 = field_30;
         header->entries = reinterpret_cast<nuqtentry_s *>(*cursor);
         *cursor += sizeof(nuqtentry_s) * entry_capacity;
-        *cursor = reinterpret_cast<u8 *>((reinterpret_cast<unsigned int>(*cursor) + 15) & ~unsigned int(15));
+        *cursor = reinterpret_cast<u8 *>((reinterpret_cast<unsigned int>(*cursor) + 15) & ~15u);
         header->data = *cursor;
         *cursor += data_capacity;
     }

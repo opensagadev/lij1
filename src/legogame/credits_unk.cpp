@@ -191,7 +191,7 @@ struct LEVEL_PROGRESS {
 #define WORLD_PROGRESS(world) (*(LEVEL_PROGRESS **)((u8 *)(world) + 0x134))
 
 struct LEVELDATA_s;
-extern struct GAMEANIMSYS_s;
+struct GAMEANIMSYS_s;
 
 // from lb1 legogame/credits_unk.cpp
 static void FUN_004a9390(WORLDINFO_s *world, LEVELSCRIPTPROCESS_s *processor, LEVEL_PROGRESS *progress) {

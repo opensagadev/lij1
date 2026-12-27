@@ -769,7 +769,12 @@ void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az) {
     i32 hx = ax / 2;
     i32 hy = ay / 2;
     i32 hz = az / 2;
-    f32 cx, sx, sy, cy, cz, sz;
+    f32 cx;
+    f32 sx;
+    f32 sy;
+    f32 cy;
+    f32 cz;
+    f32 sz;
     cx = NuSinApprox(hx + 0x4000);
     sx = NuSinApprox(hx);
     sy = NuSinApprox(hy);
@@ -808,7 +813,9 @@ void FUN_006608d0(NUQUAT *q, f32 ax, f32 ay, f32 az) {
 
 void NuMtxToQuatRaw(f32 *m, f32 *q) {
     i32 nxt[3] = {1, 2, 0};
-    i32 i, j, k;
+    i32 i;
+    i32 j;
+    i32 k;
     f32 qa[4];
     f32 s;
     f32 trace = m[0] + m[5] + m[10];

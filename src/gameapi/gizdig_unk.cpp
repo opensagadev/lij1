@@ -893,11 +893,11 @@ void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
 extern nuvec_s g_unk00910a00;
 
-extern struct APIDEBRISSYS_s;
+struct APIDEBRISSYS_s;
 
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
-extern struct partdebrissys_s;
+struct partdebrissys_s;
 
 void AddPartDebris(partdebrissys_s *sys, i32 index, nuvec_s *position);
 

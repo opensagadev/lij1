@@ -704,9 +704,7 @@ void SceneObjectHelper::ResetSlot(i32 index) {
         SceneObject *object = ((SceneObject **)slots_1c[index])[i];
         NuSpecialSetAppData(&object->special, 0);
         SceneDefunctObject(((SceneObject **)slots_1c[index])[i], unknown_04);
-        if (object != NULL) {
-            delete object;
-        }
+        delete object;
         unknown_11c[0]--;
     }
     ((ScenePool *)g_unk02a1220c)->ReleaseBlock((void *)slots_1c[index], slots_9c[index] * 4);

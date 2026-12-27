@@ -437,13 +437,13 @@ typedef struct LEVELDATA_s {
     f32 lateral_slide_speed;         // 0x14c
 } LEVELDATA;
 
-extern struct nugscn_s;
+struct nugscn_s;
 
-extern struct GIZMOBLOWUP_s;
+struct GIZMOBLOWUP_s;
 
-extern struct AISYS_s;
+struct AISYS_s;
 
-extern struct GIZTORPMACHINESYS_s;
+struct GIZTORPMACHINESYS_s;
 
 struct WORLDINFO_s {
     u8 pad0[0x80];

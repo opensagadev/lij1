@@ -1384,7 +1384,8 @@ i32 NuStrICmpW(NUWCHAR *a, NUWCHAR *b) {
 }
 
 i32 NuStrNCmpW(const NUWCHAR *a, const NUWCHAR *b, i32 n) {
-    NUWCHAR ca, cb;
+    NUWCHAR ca;
+    NUWCHAR cb;
     if (a == 0) {
         return -1;
     }
@@ -1416,7 +1417,8 @@ i32 NuStrNCmpW(const NUWCHAR *a, const NUWCHAR *b, i32 n) {
 }
 
 i32 NuStrNICmpW(const NUWCHAR *a, const NUWCHAR *b, i32 n) {
-    NUWCHAR ca, cb;
+    NUWCHAR ca;
+    NUWCHAR cb;
     if (a == 0) {
         return -1;
     }

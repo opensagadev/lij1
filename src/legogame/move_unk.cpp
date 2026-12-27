@@ -1477,9 +1477,9 @@ struct Unk4bfdf0 {
 
 extern "C" void FUN_005dbd90(void *, void *, f32, i32, f32);
 
-extern struct bolt_s;
+struct bolt_s;
 
-extern struct BoltObj_s;
+struct BoltObj_s;
 
 bolt_s *FindIncomingBolt(BoltObj_s *object, i32 check_owner, i32 mark_hit);
 

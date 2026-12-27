@@ -716,9 +716,7 @@ void Unk52ffb0::Shutdown() {
                 } while (f68 != 0);
             }
         }
-        if (p1dc != NULL) {
-            delete p1dc;
-        }
+        delete p1dc;
         void(__stdcall * del)(void *) = g_unk02a17934;
         p1dc = NULL;
         del(locka0);

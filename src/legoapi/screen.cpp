@@ -421,7 +421,9 @@ void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
     }
     BackDrop_UpdateColours(0);
     // One array per channel, top then bottom.
-    i32 r[2], g[2], b[2];
+    i32 r[2];
+    i32 g[2];
+    i32 b[2];
     r[0] = (i32)RenderBackdropTopR;
     g[0] = (i32)RenderBackdropTopG;
     b[0] = (i32)RenderBackdropTopB;

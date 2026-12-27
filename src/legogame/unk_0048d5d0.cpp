@@ -408,7 +408,7 @@ i32 GizPanel_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
 }
 
 char *GizPanel_GetOutputName(GIZMO *gizmo, i32 output_index) {
-    return output_index == 0 ? "Finished" : NULL;
+    return output_index == 0 ? (char *)"Finished" : NULL;
 }
 
 i32 GizPanel_GetNumOutputs(GIZMO *gizmo) {

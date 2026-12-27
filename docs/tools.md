@@ -14,6 +14,7 @@ docstring. Those marked *exe* read `orig/LEGOIndy.exe`.
 | `make check` | compare with the manifest, as CI does |
 | `make fmt`, `make fmt-check` | format `src/` |
 | `make proof` | all of the above in one verdict, and the README numbers |
+| `make check-source` | banned forms and clang-tidy, as CI does |
 | `make progress` | print the numbers |
 | `make refresh` | rebuild the generated files in `config/` ([manifest.md](manifest.md#generated-and-committed)) |
 | `make setup` (`make hooks` and `make vc8`), `make verify` | setup ([setup.md](setup.md)) |

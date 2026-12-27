@@ -873,7 +873,8 @@ struct __declspec(align(16)) VuVec {
 };
 
 void FUN_006ee9c0(f32 x, f32 y, NUVEC *out_near, NUVEC *out_far, NUCAMERA *cam) {
-    NUVEC a, b;
+    NUVEC a;
+    NUVEC b;
     if (cam == 0) {
         cam = (NUCAMERA *)&g_unk029f3980;
     }
@@ -890,7 +891,8 @@ void FUN_006ee9c0(f32 x, f32 y, NUVEC *out_near, NUVEC *out_far, NUCAMERA *cam) 
     b.y = vy * cam->far_clip;
     b.z = cam->far_clip;
     if (cam->unknown_44 > 0.0f) {
-        VuVec c, d;
+        VuVec c;
+        VuVec d;
         c.x = cam->unknown_44 * (x - 0.5);
         c.y = -((y - 0.5) * cam->unknown_44 * cam->aspect);
         c.z = cam->near_clip;

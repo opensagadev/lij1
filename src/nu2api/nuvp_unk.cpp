@@ -628,7 +628,7 @@ void NuRndrLine3dDbg(f32 x0, f32 y0, f32 z0, f32 x1, f32 y1, f32 z1, i32 colour)
 void FUN_006f3060(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, void *material, i32 z) {
     f32 fx = (f32)(x * 0.0625);
     f32 fy = (f32)(y * 0.0625);
-    f32 fz = (f32)(z * 5.960465188081798e-08);
+    f32 fz = (f32)(z * 5.960465188081798e-8);
     FUN_006cc500(16, 7, material);
     PrimVtx_s *o = g_unk029dde20->vertex_ptr;
     o->u = u0;
@@ -1516,7 +1516,8 @@ static u8 _AddCurvePoint(CurveV4 *a, u8 draw, CurveV4 *c, f32 w, f32 *acc, f32 h
     side.z = 0.0f;
     NuVecNorm((nuvec_s *)&side, (nuvec_s *)&side);
     side.w = 1.0f;
-    CurveV4 ra, rc;
+    CurveV4 ra;
+    CurveV4 rc;
     ra.x = NuFdiv(w, a->w);
     ra.y = ra.x;
     rc.x = NuFdiv(w, c->w);
@@ -1611,7 +1612,11 @@ extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h, 
     CurveV4 *out = 0;
     FUN_006cc500(12, 7, material);
 
-    CurveV4 pos, spos, mid, smid, diff;
+    CurveV4 pos;
+    CurveV4 spos;
+    CurveV4 mid;
+    CurveV4 smid;
+    CurveV4 diff;
     f32 len;
     pos.x = pts[0].x;
     pos.y = pts[0].y;
@@ -1636,7 +1641,12 @@ extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h, 
     f32 n = (f32)sub;
     f32 step = 1.0f / n;
     for (i32 i = 1; i < count - 1; i++) {
-        CurveV4 ctl, sctl, next, snext, prev, cur;
+        CurveV4 ctl;
+        CurveV4 sctl;
+        CurveV4 next;
+        CurveV4 snext;
+        CurveV4 prev;
+        CurveV4 cur;
         ctl.x = pts[i].x;
         ctl.y = pts[i].y;
         ctl.z = pts[i].z;

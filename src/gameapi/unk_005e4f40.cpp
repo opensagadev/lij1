@@ -463,7 +463,8 @@ extern i16 *g_unk00935e54;
 static i32 FUN_005e5c60(PickView005e5c60 *v, i32 dflt) {
     i32 cand[3];
     i32 n = 0;
-    i32 a, b;
+    i32 a;
+    i32 b;
     if (g_unk00935e40 && g_unk00935e4c && (a = *g_unk00935e40) != -1 && v->p50->tbl[a] != 0 && (b = *g_unk00935e4c) != -1 &&
         v->p50->tbl[b] != 0) {
         cand[n++] = a;

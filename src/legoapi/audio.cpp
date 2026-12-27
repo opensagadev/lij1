@@ -273,7 +273,7 @@ typedef struct WORLDINFO_s_595e70 {
     u8 pad0[0x12c];
     LEVELDATA_s *current_level; // 0x12c
     u8 pad130[0x29cc - 0x130];
-    struct SOCKSYS *sock_sys; // 0x29cc
+    SOCKSYS *sock_sys; // 0x29cc
     u8 pad29d0[0x4824 - 0x29d0];
     LEVELSFXENTRY_s level_sfx[64]; // 0x4824
     i32 level_sfx_count;           // 0x4c24

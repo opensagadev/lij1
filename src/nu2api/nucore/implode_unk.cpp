@@ -317,7 +317,8 @@ static void count_len(int i) {
 }
 
 static void make_len(int root) {
-    int i, k;
+    int i;
+    int k;
     unsigned int cum;
 
     for (i = 0; i <= 16; i++) {
@@ -348,7 +349,8 @@ static void make_len(int root) {
 }
 
 static void downheap(int i) {
-    int j, k;
+    int j;
+    int k;
 
     k = heap[i];
     while ((j = 2 * i) <= heapsize) {
@@ -378,7 +380,10 @@ static void make_code(int n, unsigned char len[], unsigned short code[]) {
 }
 
 int ImplodeMakeTree(int nparm, unsigned short freqparm[], unsigned char lenparm[], unsigned short codeparm[]) {
-    int i, j, k, avail;
+    int i;
+    int j;
+    int k;
+    int avail;
 
     n = nparm;
     freq = freqparm;

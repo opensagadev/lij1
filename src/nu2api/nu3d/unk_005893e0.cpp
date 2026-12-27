@@ -195,16 +195,21 @@ i32 NuFmvPlayV(i32 option, ...) {
     i32 stop = 1;
     Unk5936Stream *stream;
     Unk5936Slot *slot;
-    NUTIME now, last, dt;
+    NUTIME now;
+    NUTIME last;
+    NUTIME dt;
     void *sub_mem;
-    VARIPTR mem, mem_end;
+    VARIPTR mem;
+    VARIPTR mem_end;
 
     struct {
         f32 x, y;
     } scale;
 
     f32 fade;
-    i32 st, skip, stopped;
+    i32 st;
+    i32 skip;
+    i32 stopped;
 
     va_start(ap, option);
     while (option != 1) {
