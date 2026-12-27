@@ -1013,6 +1013,22 @@ extern i32 edanim_next_param;
 extern i32 edbits_anim_page;
 extern RiaScene *edanim_page_scene[8];
 
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc gameapi/gameliball.cpp
+void edanimClearPage(i32 page) {
+    if (edanim_page_on[page] != 0) {
+        edanim_page_on[page] = 0;
+    }
+    for (i32 index = 0; index < 64; ++index) {
+        if (AnimParams[index].page == page) {
+            AnimParams[index].instance_id = -1;
+            --edanim_params_used;
+        }
+    }
+    edanim_page_used[page] = 0;
+    edanim_page_scene[page] = NULL;
+}
+
 extern "C" void EdFileReadNuVec(NUVEC *out);
 
 extern "C" i16 EdFileReadShort(void);

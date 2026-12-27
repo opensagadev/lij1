@@ -402,6 +402,11 @@ void CC_loop_height(NUFPAR *parser) {
     charconfig.runtime->loop_height = NuFParGetFloat(parser);
 }
 
+struct CharacterRuntime_605b80 {
+    char pad0[0x5c];
+    f32 frames_per_second; // 0x5c
+};
+
 struct CCCharacter_s {
     i32 name_id;     // 0x00
     u32 model_flags; // 0x04
@@ -435,13 +440,23 @@ void CC_icon(NUFPAR *parser) {
 }
 
 struct CharacterRuntime_605bc0 {
-    char pad0[0x68];
+    char pad0[0x64];
+    f32 viewdistance;
     f32 heardistance;
     char pad6c[0x80 - 0x6c];
     f32 slow_down_time;
 };
 
+// from saga-pc legoapi/cutscenes.cpp
+void CS_fpsec(NUFPAR *parser) {
+    ((CharacterRuntime_605b80 *)charconfig.runtime)->frames_per_second = NuFParGetFloat(parser);
+}
+
 // from saga-pc legoapi/charconfig.cpp
+void CC_viewrange(NUFPAR *parser) {
+    ((CharacterRuntime_605bc0 *)charconfig.runtime)->viewdistance = NuFParGetFloat(parser);
+}
+
 void CC_heardistance(NUFPAR *parser) {
     ((CharacterRuntime_605bc0 *)charconfig.runtime)->heardistance = NuFParGetFloat(parser);
 }
