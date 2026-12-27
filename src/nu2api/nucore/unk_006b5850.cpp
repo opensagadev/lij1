@@ -172,8 +172,6 @@ struct NuFileAddress {
     __int64 position;
 };
 
-__int64 NuFilePos(int file);
-
 struct nufile_info_s {
     unsigned char pad0[0x10];
     char second; // 0x10
@@ -334,15 +332,12 @@ struct NuFileReadBlock {
     __int64 position;
 };
 
-__int64 NuFilePos(int file);
-
 struct NuFileWriteBlock {
     int tag;
     int size_sign;
     __int64 position;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline char NuFileReadChar(int file) {
     char value = 0;
     NuFileRead(file, &value, 1);

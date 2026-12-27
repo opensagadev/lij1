@@ -137,7 +137,7 @@ SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
     angle_y = (i32)(NuRandFloatSeeded((unsigned int *)&g_unk_00931ffc) * 65536.0f);
     random = NuRandFloatSeeded((unsigned int *)&g_unk_00931ffc);
     sine = random + random - 1.0f;
-    angle_z = (i16)NuASin(sine);
+    angle_z = NuASin(sine);
     NuVecRotateZ(&vector, &vector, angle_z);
     NuVecRotateY(&vector, &vector, angle_y);
 
@@ -204,7 +204,6 @@ void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 
 void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CONTROL **stack);
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second) {
     f64 four_ac;
     f64 b_squared;
@@ -442,10 +441,8 @@ struct DebCollEntry {
     i32 flags;
 };
 
-extern i32 maxdebkeys;
 extern i32 debinf_count_a23724;
 extern DEBRISKEY *debkeydata;
-extern i16 *freedebkeys;
 extern DEBRIS_INFO **debtab;
 struct DebScale;
 extern DebScale *debscale;
@@ -463,12 +460,6 @@ extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
 void DebrisSetup(VARIPTR *buffer, VARIPTR buffer_end, char *texture_name, i32 chunk_count, i32 key_count, i32 effect_count) {
     DebrisSetup2(buffer, buffer_end, buffer, buffer_end, texture_name, chunk_count, 0x20, key_count, effect_count);
 }
-
-extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
-extern i32 freedebchkptrg;
-extern i32 freedebchkptr;
-extern f32 globaltime;
-extern f32 panelglobaltime;
 
 void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK **stack);
 
@@ -647,7 +638,6 @@ extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
 void RemoveAnyChunkControls(debris_particle_chunk_s *chunk);
 extern DEBRISKEY *debris_keystack;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void DebGetLockInline() {
     while (g_unk00a236e4 != 0) {
         Sleep(1);
@@ -655,14 +645,12 @@ static __forceinline void DebGetLockInline() {
     g_unk00a236e4 = 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void DebReleaseLockInline() {
     g_unk00a236e4 = 0;
 }
 
 // The bodies of AddChunkControlToStack and RemoveDebrisEffectFromStack as
 // DebFree inlines them.
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void AddChunkControlInline(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CONTROL **stack) {
     while (*stack != NULL && control->expiry_time > (*stack)->expiry_time) {
         stack = &(*stack)->next;
@@ -671,7 +659,6 @@ static inline void AddChunkControlInline(DEBRIS_CHUNK_CONTROL *control, DEBRIS_C
     *stack = control;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void RemoveDebrisEffectInline(DEBRISKEY *key) {
     if (key->next == NULL) {
         debris_keystack = key->previous;
@@ -688,7 +675,6 @@ static inline void RemoveDebrisEffectInline(DEBRISKEY *key) {
     key->previous = NULL;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void DebFree(i32 *handle) {
     DEBRIS_INFO *effect;
     i32 i;
@@ -871,7 +857,6 @@ void SfxSetEntryMtx(i32 index, u8 val, i16 rot_x, i16 rot_y) {
     }
 }
 
-extern i32 debinf_count_a23724;
 extern DEBRIS_INFO *g_debrisInfo_a2372c;
 
 typedef struct DebScale {
@@ -879,10 +864,6 @@ typedef struct DebScale {
     i32 scaled_effect_index; // 0x4
     f32 scale;               // 0x8
 } DebScale;
-
-extern DebScale *debscale;
-extern i32 EDPP_SCALE_TYPES;
-extern i32 edpp_types_used;
 
 extern "C" void Unk_0054e1a0(const char *fmt, ...);
 
@@ -993,7 +974,7 @@ i32 CreateScaledEffect(i32 effect_index, f32 requested_scale) {
                     }
                 }
                 if (result == 0) {
-                    Unk_0054e1a0((const char *)debtab[effect_index], (f64)requested_scale, scans);
+                    Unk_0054e1a0((const char *)debtab[effect_index], requested_scale, scans);
                     result = closest_index;
                 }
             }
@@ -1066,9 +1047,6 @@ i32 FUN_005728f0(i32 effect_index, i32 r, i32 g, i32 b) {
     return result;
 }
 
-extern i32 freedebkeyptr;
-extern i32 maxdebkeys;
-
 #define DEB5_RETURN()                                                                                                                      \
     {                                                                                                                                      \
         g_debrisInfo_a2372c[effect_index].disabled = 0;                                                                                    \
@@ -1084,8 +1062,6 @@ void AddVariableShotDebrisEffectMtx4(i32 effect, NUVEC *position, NUVEC *momentu
 }
 
 void AddVariableShotDebrisEffectTimed1(i32, NUVEC *, i32, f32, i16, i16, NUMTX *);
-
-i32 CreateScaledEffect(i32, f32);
 
 struct DebrisTabEntry {
     char pad0[0x2e];
@@ -1151,7 +1127,7 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f
     NuMtxCopyInline(m, (f32 *)&vumtx_identity);
     NuMtxRotateZInline(m, z_rotation);
     NuMtxRotateYInline(m, y_rotation);
-    AddVariableShotDebrisEffectTimed3(effect, position, (NUVEC *)&nuvec_zero, count, time, (NUMTX *)m, particle_orientation);
+    AddVariableShotDebrisEffectTimed3(effect, position, &nuvec_zero, count, time, (NUMTX *)m, particle_orientation);
 }
 
 void AddVariableShotDebrisEffectRot(i32 effect, NUVEC *position, i32 count, i16 rot_z, i16 rot_y, NUMTX *particle_orientation) {
@@ -1159,7 +1135,7 @@ void AddVariableShotDebrisEffectRot(i32 effect, NUVEC *position, i32 count, i16 
     NuMtxCopyInline(m, (f32 *)&vumtx_identity);
     NuMtxRotateZInline(m, rot_z);
     NuMtxRotateYInline(m, rot_y);
-    AddVariableShotDebrisEffectMtx3(effect, position, (NUVEC *)&nuvec_zero, count, (NUMTX *)m, particle_orientation);
+    AddVariableShotDebrisEffectMtx3(effect, position, &nuvec_zero, count, (NUMTX *)m, particle_orientation);
 }
 
 // from saga-pc gameapi/gameliball.cpp
@@ -1168,7 +1144,7 @@ void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_r
     NuMtxCopyInline(m, (f32 *)&vumtx_identity);
     NuMtxRotateZInline(m, z_rotation);
     NuMtxRotateYInline(m, y_rotation);
-    AddVariableShotDebrisEffectMtx3(effect, position, (NUVEC *)&nuvec_zero, count, (NUMTX *)m, NULL);
+    AddVariableShotDebrisEffectMtx3(effect, position, &nuvec_zero, count, (NUMTX *)m, NULL);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1181,8 +1157,6 @@ i32 AddScaledVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, f3
     return scaled;
 }
 
-void AddVariableShotDebrisEffectTimed3(i32, NUVEC *, NUVEC *, i32, f32, NUMTX *, NUMTX *);
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation, NUMTX *orientation,
@@ -1193,8 +1167,6 @@ i32 AddScaledVariableShotDebrisEffect1(i32 effect, NUVEC *position, i32 count, f
     }
     return scaled;
 }
-
-extern nuvec_s nuvec_zero;
 
 i32 AddScaledVariableShotDebrisEffect2(i32 effect, NUVEC *position, i32 count, f32 time, NUMTX *emitter, NUMTX *particle, f32 scale) {
     i32 scaled = CreateScaledEffect(effect, scale);
@@ -1237,8 +1209,6 @@ i32 AddScaledVariableShotDebrisEffect5(i32 effect, NUVEC *position, NUVEC *momen
     return scaled;
 }
 
-void FUN_lb1x0055bb80(i32 index);
-
 struct Unk675ab0B {
     char pad0[0x24];
     char *p24;
@@ -1249,12 +1219,6 @@ struct Unklb1x_675_ab0Obj {
     int *p50;
     Unk675ab0B *p54;
 };
-
-void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
-
-void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
-
-void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 
 void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch);
 

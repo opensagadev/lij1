@@ -3,7 +3,6 @@
 #include "lb1/legogame/game_types.h"
 #include "lb1/legogame/worldinfo_unk.h"
 #include <string.h>
-extern WORLDINFO_s *WORLD;
 extern char *Player[2];
 
 void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *pos, i32 type, i32 variant, GameObject_s *object, i32 flags);

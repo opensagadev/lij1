@@ -6,9 +6,6 @@
 #include <stdio.h>
 #include <string.h>
 
-static f32 NuFdiv(f32 a, f32 b);
-
-static f32 NuSinApprox(i32 angle);
 extern ADDGAMEMSG AddGameMsg_Default;
 
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
@@ -119,7 +116,7 @@ found:
     slot->text = NULL;
     text_index = 0;
     if (message->special != NULL) {
-        if (!NuSpecialExistsFn((nuhspecial_s *)message->special)) {
+        if (!NuSpecialExistsFn(message->special)) {
             return NULL;
         }
     } else if (message->text != NULL) {
@@ -567,8 +564,6 @@ struct FancyView_lb1x005d4480 {
     u8 f100;
 };
 
-void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
-
 struct Unklb1x005d4220Opts {
     char pad0[0xc];
     u8 fc;
@@ -722,9 +717,6 @@ struct Unklb1x_5d5_f70Obj {
     Unklb1x_5d5_f70P *p;
     i32 FUN_lb1x005d5f70();
 };
-
-void NuCameraTransformScreenClip(f32 *screen, f32 *world, i32 count, f32 *mtx);
-extern f32 FRAMETIME;
 
 struct Unklb1x_5de_c50Hit {
     u8 pad0[0xa4];

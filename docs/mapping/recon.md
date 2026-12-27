@@ -55,4 +55,4 @@ functions plus ~166 unnamed CRT helpers); a padding gap; then game code
 `0x7518F2..0x81D000`, which holds ~512 KB of int3 padding at
 `0x780000..0x810000` and a run of small stubs at `0x816710..0x81D000`.
 `GAME` in `tools/progress.py` holds the two game ranges; the incremental-link
-table is `0x401005..0x402707` (1178 five-byte thunks, `reloccheck.ILT_*`).
+table is `0x401005..0x402707` (1178 five-byte thunks, `THUNKS` there).

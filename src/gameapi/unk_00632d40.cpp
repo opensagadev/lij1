@@ -49,7 +49,6 @@ i32 plug_gizmotype_id = -1;
 static char *Plug_OutputNames[7] = {"Plugged", "ID1", "ID2", "ID3", "ID4", "ID5", "NotPlugged"};
 static char *Plug_Name = "Plug";
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void *Plugs_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     world->plug_sys = NULL;
@@ -147,7 +146,6 @@ static void Unk_00632dd0(Unk66e8b0Ent *e) {
 }
 
 // Keeps Unk_00632dd0 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_00632dd0(Unk66e8b0Ent *e) {
     Unk_00632dd0(e);
     Unk_00632dd0(e + 1);
@@ -221,7 +219,6 @@ i32 Plugs_GetMaxGizmos(void *world_ptr) {
     return world != NULL ? world->current_level->max_plugs : 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Plugs_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world == NULL || world->plug_sys == NULL) {
@@ -316,8 +313,6 @@ nuvec_s *Plug_GetPos(GIZMO *gizmo) {
 i32 Plugs_Load(void *world, void *unused);
 
 void Plugs_Update(void *world, void *unused, f32 dt);
-
-i32 Plug_GetOutput(GIZMO *gizmo, i32 output_index, i32 b);
 
 void Plugs_StoreProgress(void *world, void *unused, void *progress);
 

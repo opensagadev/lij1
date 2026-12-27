@@ -279,7 +279,6 @@ struct nuthread_s {
 extern nuthread_s g_nuThreads[];
 extern u8 g_nuThreadUsed[16];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 NuThreadFindFree(void) {
     i32 i = 0;
     do {

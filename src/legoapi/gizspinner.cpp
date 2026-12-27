@@ -10,7 +10,6 @@ extern "C" {}
 extern "C" {}
 extern "C" {}
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 GizSpinner_WithinOutput(GIZSPINNER_s *spinner) {
     NUINSTANIM *instance;
     if (spinner != NULL && spinner->anim_set != NULL && spinner->primary_anim_obj != NULL &&

@@ -8,8 +8,6 @@
 #include "lb1/gameapi/gameapi_types.h"
 #include <stdlib.h>
 
-static f32 NuSinApprox(i32 angle);
-
 struct Slot00ad1c60 {
     u8 active;
     char pad1[0xf];
@@ -90,8 +88,6 @@ extern "C" i32 EShadowInfo(void);
 f32 GameShadow(struct GameObject_s *object, struct nuvec_s *position, f32 probe_height, i32 terrain_mask);
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
-extern i32 g_unk009383b8;
-extern i16 g_unk009383bc[];
 extern i32 g_unklb1x00960e14;
 
 struct Unk619dc0Mtx {
@@ -117,7 +113,6 @@ void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 vis);
 
 void GizmoBlowUp_AddEffects(char *a, char *b, i32 c, i32 d, i32 e);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 FUN_00619dc0(f32 *from, char *inner, char *pos, u16 rot, char flag) {
     f32 dist;
     f32 a[3];
@@ -146,7 +141,7 @@ static i32 FUN_00619dc0(f32 *from, char *inner, char *pos, u16 rot, char flag) {
         }
         Plug_MakeDrawMtx(hit, inner);
         Plug_Plug(hit, 0, *(u16 *)(inner + 0xaa));
-        *(i32 *)(hit + 0x28) = (i32)(inner - *(char **)(((char *)WORLD) + 0x5230)) / 300;
+        *(i32 *)(hit + 0x28) = (inner - *(char **)(((char *)WORLD) + 0x5230)) / 300;
         Hint_SetComplete(g_unklb1x00960e14);
         GizmoBlowUp_AddEffects(hit + 0x10, inner, 0, 3, 0);
         GameAudio_PlaySfx(0x51, (nuvec_s *)(hit + 0x10), 0, 0);
@@ -182,8 +177,6 @@ i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b, i
 void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position);
 struct GIZMOBLOWUP_s;
 struct GameObject_s;
-
-void GizmoBlowUp_AddEffects(nuvec_s *position, GIZMOBLOWUP_s *blowup, i32 count, i32 flags, GameObject_s *object);
 
 // Draws the object's special on the object's matrix, its bottom lifted to the
 // matrix origin.
@@ -233,10 +226,6 @@ i32 FUN_0061a3b0(char *obj) {
     return 0;
 }
 
-i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b, i32 c);
-
-void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position);
-
 void FUN_0061a420(char *obj) {
     char *inner = *(char **)(obj + 0x228);
     i32 layer = -1;
@@ -266,7 +255,6 @@ void FUN_0061a420(char *obj) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_0061ace0(char *obj, f32 *out, f32 offset) {
     char *p = *(char **)(*(char **)(obj + 0x54) + 0x24);
     i32 a = *(signed char *)(p + 0x208);
@@ -314,8 +302,6 @@ struct GameObject_s;
 struct ADDPART_s {
     u32 w[0x36];
 };
-
-i32 FUN_0061a3b0(char *obj);
 
 i32 FUN_0061b520(char *obj, i32 flag) {
     if (g_unk00ad1c80 != 0 && g_unk00ad1c80(obj) != 0 && (*(u8 *)(obj + 0x1fc + 0) & 0x80)) {

@@ -45,7 +45,6 @@ i32 GizTimer_GetMaxGizmos(void *world_info) {
     return world->current_level->max_timers;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizTimer_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_info;
     for (i32 i = 0; i < world->giz_timer_count; i++) {
@@ -56,7 +55,6 @@ void GizTimer_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_info, vo
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizTimer_Update(void *world_info, void *unused, f32 delta_time) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_info;
     for (i32 i = 0; i < world->giz_timer_count; i++) {
@@ -101,7 +99,6 @@ void GizTimer_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *GizTimer_ReserveBufferSpace(void *world_info) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_info;
     world->giz_timers = NULL;
@@ -114,7 +111,6 @@ void *GizTimer_ReserveBufferSpace(void *world_info) {
     return world->giz_timers;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizTimer_Load(void *world_info, void *unused) {
     nuvec_s vec;
     char buffer[16];

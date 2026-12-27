@@ -8,7 +8,6 @@
 #include <stdio.h>
 #include <string.h>
 
-static void NuMtxCopyInline(f32 *dst, f32 *src);
 struct nuvec_s;
 
 void PlaySfx(char *name, nuvec_s *position);
@@ -419,8 +418,6 @@ struct World00610df0 {
     } *level;
 };
 
-extern f32 g_unk0093b7d0[16];
-
 struct Cat005f4450 {
     char *name;
     u8 uses_special;
@@ -552,8 +549,6 @@ struct Unk006117b0Cust {
     Unklb1x006117b0Piece *sets[11];
     i32 counts[11];
 };
-
-extern "C" f32 NuFsqrt(f32 f);
 
 // Mac: class VuVec (16 bytes, 16-aligned).
 struct __declspec(align(16)) VuVec00612dd0 {
@@ -904,8 +899,6 @@ struct WorldHdrlb1x00612dd0 {
 };
 
 #define PLlb1x00612DD0(n) ((Pllb1x00612dd0 *)Player[n])
-
-extern "C" f32 NuFsqrt(f32 f);
 
 struct Custlb1x006130b0Obj {
     void GetModes(i32 *a, i32 *b);

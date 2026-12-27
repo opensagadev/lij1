@@ -31,7 +31,6 @@ struct PC_FILTERKEYS { // size 0x18
     u32 iBounceMSec;
 };
 
-__declspec(dllimport) i32 __stdcall SystemParametersInfoA(u32 action, u32 param, void *data, u32 flags);
 PC_STICKYKEYS PcStickyKeys = {sizeof(PC_STICKYKEYS)};
 PC_STICKYKEYS PcToggleKeys = {sizeof(PC_STICKYKEYS)};
 PC_FILTERKEYS PcFilterKeys = {sizeof(PC_FILTERKEYS)};
@@ -130,8 +129,6 @@ extern const GUID PcPlatformPolicyClassId;
 extern const GUID PcPlatformPolicyInterfaceId;
 extern char PcExecutableFilename[];
 extern HWND g_hwnd_ad4ea4;
-
-int NuLanguageGet(void);
 
 extern "C" BOOL PcIsWindowsVistaOrLater(void) {
     OSVERSIONINFOEXA info;

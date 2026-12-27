@@ -22,7 +22,6 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 static f32 UtilitiesFabs(f32 value);
 
 /* The SDK's inline NuFdiv: a quotient that is 0 when either operand is 0. */
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 UtilitiesFdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
         return 0.0f;
@@ -30,7 +29,6 @@ static f32 UtilitiesFdiv(f32 a, f32 b) {
     return a / b;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void ReflectionCopyMatrix(NUMTX *result, NUMTX *source) {
     result->m00 = source->m00;
     result->m01 = source->m01;
@@ -618,8 +616,6 @@ extern "C" i32 LineCrossedXZ(f32 ax, f32 az, f32 bx, f32 bz, f32 cx, f32 cz, f32
 }
 
 extern "C" f32 DistanceToLineXZ(NUVEC *position, NUVEC *first, NUVEC *second);
-
-i32 NuAtan2D(f32 dx, f32 dy);
 
 f32 NuSinApprox(i32 angle);
 
@@ -1351,8 +1347,6 @@ struct nugscn_s_5a2d70 {
     struct nudisplaylist_s *display_list; // 0x110, non-zero once specials became display specials
 };
 
-void NuMtxSetIdentity(numtx_s *m);
-
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s_5a2d70 *special);
 
 nuinstanim_s_5a2d70 *NuSpecialGetInstAnim(nuhspecial_s_5a2d70 *sp);
@@ -1474,13 +1468,9 @@ struct nugscn_s_5a2ee0 {
     struct nudisplaylist_s *display_list; // 0x110, non-zero once specials became display specials
 };
 
-void NuMtxSetIdentity(numtx_s *m);
-
 numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s_5a2ee0 *special);
 
 nuinstanim_s_5a2ee0 *NuSpecialGetInstAnim(nuhspecial_s_5a2ee0 *sp);
-
-void NuAnimData2CalcMatrix(void *animation, i32 unused, f32 frame, numtx_s *matrix);
 
 int NuSpecialExistsFn(nuhspecial_s_5a2ee0 *sp);
 

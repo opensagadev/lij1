@@ -83,7 +83,6 @@ extern "C" {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 extern "C" void DrawGameState(f32 x, f32 y, i32 highlight, i32 slot) {
     f32 spacing = (f32)(MENUDY * 0.75);
     f32 scale = (f32)(MenuTextScale * 0.75);

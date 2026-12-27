@@ -23,11 +23,9 @@ extern f32 memcard_saveresult_delay;
 extern f32 memcard_autosavepredelay;
 extern f32 memcard_autosavepostdelay;
 extern i32 memcard_autosaveinprogress;
-extern f32 memcard_formatmessage_delay;
 extern f32 memcard_formatresult_delay;
 extern f32 memcard_createmessage_delay;
 extern f32 memcard_createresult_delay;
-extern f32 memcard_deletemessage_delay;
 extern f32 memcard_deleteresult_delay;
 extern f32 memcard_message_delay;
 extern f32 memcard_result_delay;
@@ -35,11 +33,9 @@ extern i32 saveload_cardtype;
 extern i32 memcard_justformatted;
 extern i32 saveload_autosavedisabled;
 extern i32 memcard_autosavestarted;
-extern i32 memcard_savefailed;
 extern i32 memcard_autosaveneeded;
 extern i32 memcard_autosavedisabled;
 extern i32 memcard_loadneeded;
-extern i32 saveload_status;
 extern i32 saveload_cardformatted;
 extern i32 memcard_slot;
 extern i32 memcard_loadcorrupt;
@@ -48,14 +44,7 @@ extern i32 memcard_loadfailed;
 extern i32 saveload_error;
 extern i32 saveload_autosave;
 extern i32 MenuLoadOccurred;
-extern i32 memcard_saveneeded;
-extern i32 memcard_savestarted;
-extern i32 memcard_deleteneeded;
 extern i32 memcard_deletestarted;
-extern i32 memcard_deletefailed;
-extern i32 memcard_formatme;
-extern i32 memcard_formatting;
-extern i32 memcard_formatfailed;
 extern i32 MenuSaveOccurred;
 extern SAVE_VOID_FN savesuccessfn;
 extern i32 menu_flash;
@@ -517,8 +506,6 @@ void TextDecodeCodeword(char *source, char *destination) {
     PcInput_GetCtrlInputString(device, button, destination);
 }
 
-extern VUFNT *SmartTextFont;
-extern void *g_unk00ad8388;
 extern void *g_unk00ad83a0;
 extern f32 g_unk0097050c;
 extern f32 g_unk009704d0;
@@ -624,8 +611,6 @@ f32 FUN_006996b0(void *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, u32 colour, i3
     return width;
 }
 
-extern VUFNT *SmartTextFont;
-extern VUFNT *SmartTextFont;
 extern i32 TextPrintMode;
 
 void NuQFntPushPrintMode(u32 mode);
@@ -638,7 +623,6 @@ f32 NuQFntHeight(VUFNT *font);
 
 #undef IS_BUTTON
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha) {
     Text3DExLimit(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha, -1, 0);
 }
@@ -673,8 +657,6 @@ extern i32 MessageMtlInit;
 
 i32 NuLanguageGet(void);
 #define NULANGUAGE_JAPANESE 0
-
-i32 NuStrLen(const char *text);
 
 // from saga gameapi/gamemenuall.cpp
 i32 FindNextBreak(u8 *text, i32 index) {
@@ -964,8 +946,6 @@ void UnloadGameFont(i32 unused) {
 
 i32 NuQFntSetCoordinateSystem(i32 mode);
 
-void NuQFntSet(VUFNT *font);
-
 void NuQFntSetSpaceWidth(VUFNT *font, f32 width);
 
 void SetQFont2D() {
@@ -974,7 +954,6 @@ void SetQFont2D() {
     NuQFntSetSpaceWidth(QFont2D, 12.0f);
 }
 
-extern f32 g_unk009704cc;
 extern f32 g_unk00970508;
 
 void SetUnk009704cc(f32 a, f32 b) {
@@ -1023,14 +1002,6 @@ next_character:
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 typedef struct vufnt_s VUFNT;
-
-u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
-
-unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
-
-extern void TextDecode(void *src, u8 *dst);
-
-void TextDecode(char *source, u8 *destination);
 
 void Text3DStringEncodeFont(u8 *source, u16 *destination, VUFNT *font);
 
@@ -1144,39 +1115,18 @@ struct Fnt0069bd40 {
     FntEnt0069bd40 *list38;
 };
 
-extern void *g_unk00ad83a0;
-extern f32 g_unk0097050c;
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/gameapi/menu_unk.h"
-
-void NuQFntPushPrintMode(u32 mode);
-
-void NuQFntPopPrintMode(void);
 
 void NuQFntPushCoordinateSystem(i32 mode);
 
 void NuQFntPopCoordinateSystem(void);
 
-void NuQFntSet(VUFNT *font);
-
-void NuQFntSetScale(VUFNT *font, f32 x, f32 y);
-
-f32 NuQFntPrintLenW(VUFNT *font, u16 *text);
-
-f32 NuQFntHeight(VUFNT *font);
-
 void NuQFntSetMtx(VUFNT *font, struct numtx_s *mtx);
-
-void NuQFntSetColour(VUFNT *font, u32 colour);
 
 void NuQFntSetICGap(VUFNT *font, f32 gap);
 
-void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
-
-void NuQFntPrintW(VUFNT *font, u16 *text);
-
 numtx_s *NuCameraGetAxes2(void);
-extern void *g_unk00ad8398;
 extern f32 g_unk009704d8;
 
 extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, u32 alignment, u32 colour,
@@ -1215,11 +1165,11 @@ extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z,
         }
     }
     if (camera_relative != 0) {
-        NuMtxMul((struct numtx_s *)&draw_matrix, (struct numtx_s *)matrix, (struct numtx_s *)NuCameraGetAxes2());
+        NuMtxMul(&draw_matrix, matrix, NuCameraGetAxes2());
     } else {
         draw_matrix = *matrix;
     }
-    NuQFntSetMtx((VUFNT *)font, (struct numtx_s *)&draw_matrix);
+    NuQFntSetMtx((VUFNT *)font, &draw_matrix);
     NuQFntSetColour((VUFNT *)font, colour);
     NuQFntSetICGap((VUFNT *)font, 2.0f);
     NuQFntMove((VUFNT *)font, x, y, z);
@@ -1382,7 +1332,6 @@ void FUN_0069bf70(bool confirmed) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void MenuCancelVideo(void) {
     g_unk009cbcd0.FUN_005230b0();
     g_unk00ad81ec.Fill();
@@ -1506,21 +1455,18 @@ extern "C" void MenuUpdateQuit(MENU *menu) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void MenuText3DShadow(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha) {
     if (MenuDrawDropShadows != 0) {
         f32 shadow_x = (f32)((f64)x + (f64)sx * (f64)0.015f);
         f32 shadow_y = y - sy * 0.015f;
-        Text3DEx2(text, shadow_x, shadow_y, z, sx, sy, sz, alignment, 0, 0, 0, (u8)alpha >> 2);
+        Text3DEx2(text, shadow_x, shadow_y, z, sx, sy, sz, alignment, 0, 0, 0, alpha >> 2);
     }
     Text3DExLimit(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha, -1, 0);
 }
 
 extern f32 g_unk0096f8ac;
 extern f32 g_unk0096f8a4;
-extern f32 g_unk0097050c;
 
-void UpdateSaveSlots(void);
 extern i32 saveload_slotused[];
 
 struct MenuInfoView {
@@ -1540,7 +1486,6 @@ extern char MenuHeader[];
 extern "C" void SmartTextExLimit(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                                  u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, u32 alpha, i32 limit, u8 a18);
 
-// Not paired with a LIJ1 address: the functions here need it.
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                             u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha) {
     SmartTextExLimit(text, x, y, z, x_scale, y_scale, z_scale, alignment, red, green, blue, max_width, max_lines, message_box,
@@ -1570,8 +1515,6 @@ void MenuText3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 a
 void DrawMenuButtonPrompts(i32 confirm, i32 cancel, i32 enabled, u8 red, u8 green, u8 blue, u8 alpha) {
     DrawMenuButtonPromptsEx(confirm, cancel, 0, enabled, red, green, blue, alpha);
 }
-
-void MenuText3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha);
 
 char *apitxt_NEWSAVE = "New Save";
 
@@ -1721,8 +1664,6 @@ void loadsaveCallEachFrame(void) {
     }
 }
 
-void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha);
-
 // from saga-pc gameapi/gamemenuall.cpp
 void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue) {
     Text3DEx(text, x, y, z, x_scale, y_scale, z_scale, alignment, red, green, blue, 128);
@@ -1757,7 +1698,6 @@ void Unk_0069c930(char *text, i32 red, i32 green, i32 blue) {
     MenuSmartTextEx(text, 0.0f, -0.3f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, red, green, blue, 1.7f, 4, NULL, 0, MenuA);
 }
 
-extern f32 g_unk0096f8ac;
 extern f32 g_unk0096f8bc;
 extern f32 g_unk0096f8c0;
 extern f32 g_unk0096f8c4;
@@ -1885,7 +1825,6 @@ static void MenuDrawNotEnoughSpaceMessage(void) {
                     0, MenuA);
 }
 
-void SmartTextEx2(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, f32, i32, void *, i32, u32);
 VUFNT *SmartTextFont = 0;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1942,7 +1881,6 @@ static void MenuDrawSavedMessage(void) {
 
 extern char *apitxt_FAILEDTOSAVE;
 extern char *apitxt_FAILEDTOOVERWRITE;
-extern i32 Menu_Overwriteflag;
 
 // from saga-pc gameapi/gamemenuall.cpp
 static void MenuDrawSaveFailedMessage(void) {
@@ -2088,7 +2026,6 @@ static i32 header_g = 0;
 static u8 MENUHEADERR = 0;
 static i32 header_r = 0;
 extern i32 MenuDisableHeaders;
-extern char MenuHeader[];
 extern f32 MenuTopY;
 
 void DrawMenuHeader(void) {
@@ -2313,9 +2250,7 @@ void MenuDrawAutoSaveCancel(MENU *menu) {
     }
 }
 
-void MenuText3DShadow(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);
 extern char *apitxt_CONFIRMLOAD;
-extern char *apitxt_LOADGAME;
 
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuDrawLoad(MENU *menu) {
@@ -2397,7 +2332,6 @@ extern i32 g_pcStringsInit;
 
 void PCInitStrings(void);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline const char *MenuSettingsString(i32 index) {
     if (!g_pcStringsInit) {
         PCInitStrings();

@@ -86,8 +86,6 @@ void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);
 
-extern "C" void *memset(void *dst, int c, unsigned int n);
-
 extern "C" void *NuSpecialGetInstAnim(void *sp);
 
 struct Unklb1x0065ecb0Item {
@@ -108,7 +106,6 @@ struct Unklb1x0065ecb0Owner {
     i32 slot_count;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_lb1x0065ed40(char *obj) {
     char *e = *(char **)(obj + 0x481c);
     if (e != 0) {

@@ -25,8 +25,6 @@ extern i32 menu_flash;
 
 // The original passes the colours as bytes (no zero extension).
 typedef void (*Unk004b21f0TextFn)(char *, f32, f32, f32, f32, f32, f32, u32, u8, u8, u8, u8);
-extern char **TTab;
-extern i32 menu_flash;
 
 struct OPTIONSSAVE_s {
     i32 field_0;
@@ -116,8 +114,6 @@ struct Unk00aca554Area {
     char pad7a[0xbc - 0x7a];
 };
 
-extern i32 menu_flash;
-
 struct Unklb1x004b3560Player {
     char pad0[0x1f8];
     u32 flags_1f8; // 0x1f8
@@ -157,7 +153,6 @@ typedef void (*LoadLevelFnlb1x004b4480)(LEVELDATA_s *, i32, i32, i32);
 extern "C" void SmartText(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, i32 align, i32 red, i32 green, i32 blue, f32 max_width,
                           i32 center);
 extern i16 g_unk009c596c;
-extern char **TTab;
 
 // from saga-pc legogame/menu.cpp
 void MenuDrawBonusComplete(MENU *menu) {

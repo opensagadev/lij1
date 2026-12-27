@@ -879,8 +879,6 @@ struct LEVELSPLINE {
 };
 struct Unklb1x_60f_100Mission;
 
-void Unk_005efcc0(i32 size);
-
 struct Unk005f1c10Vt {
     char pad0[0x80];
     void (*callback)(void *);

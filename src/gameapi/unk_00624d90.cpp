@@ -93,7 +93,6 @@ static char *CreditsCopyString(char *text, variptr_u *buf, variptr_u *buf_end) {
 }
 
 // Keeps CreditsCopyString alive and static until its callers are in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_00624e90(char **text, variptr_u *buf, variptr_u *buf_end) {
     text[0] = CreditsCopyString(text[0], buf, buf_end);
     text[1] = CreditsCopyString(text[1], buf, buf_end);
@@ -135,7 +134,6 @@ static f32 CreditsFabs(f32 f) {
 }
 
 // 0: not a condition, 1: the condition holds, 2: it does not.
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 CreditsCheckCondition(NUFPAR *parser) {
     if (NuStrICmp(parser->word_buf, "360_only") == 0) {
         return 2;
@@ -179,7 +177,6 @@ static __forceinline i32 CreditsCheckCondition(NUFPAR *parser) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
     char filename[256];
     CreditsEntry *credit;
@@ -396,10 +393,7 @@ struct FadeSystem {
 };
 struct LEVELDATA_s;
 struct OPTIONSSAVE_s;
-extern OPTIONSSAVE_s *Game_OptionsSave;
-extern f32 FRAMETIME;
 extern LEVELDATA_s *g_unk00acc924; // NewLData
-extern LEVELDATA_s *g_unk00acc938;
 
 void Credits_DrawPanel(void) {
     FUN_00625750(g_unk00ad2598, CreditsTime);

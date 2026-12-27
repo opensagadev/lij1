@@ -34,23 +34,8 @@ f32 FUN_00522320(f32 x) {
     return sinf(x);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_lb1x00529de0(...) {
 }
-
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
-static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
-
-static f32 NuSinApprox(i32 angle);
-
-static f32 NuCosApprox(i32 angle);
-
-static void NuVec4Copy(f32 *dst, f32 *src);
-
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 
 class CD3DCore {
   public:
@@ -184,7 +169,6 @@ struct NUVEC4 {
 };
 
 // Leaves w unwritten, and Set copies that word too.
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUVEC4 operator*(f32 scale, const NUVEC4 &v) {
     NUVEC4 result;
     NuVecScaleInline(&result.x, (f32 *)&v.x, scale);
@@ -533,7 +517,6 @@ struct PCSettingsView3 {
 };
 
 extern PCSettingsView3 g_PCSettings;
-extern i32 g_unk009207e0;
 extern i32 g_unkae05a8;
 
 void CD3DCore::ApplyAspectMode(i32 mode) {
@@ -871,7 +854,7 @@ void CD3DCore::FUN_00522ec0() {
     while (visited < mode_count && modes[index].Width == modes[original].Width && modes[index].Height == modes[original].Height) {
         --index;
         if (index < 0) {
-            index = (i32)mode_count - 1;
+            index = mode_count - 1;
         }
         ++visited;
     }
@@ -1331,7 +1314,6 @@ struct Unklb1x_52b_8b0View {
 
 extern i32 g_shadowMethod;
 extern i32 g_unk00920814;
-extern u8 g_unk00920825;
 
 i32 CD3DCore::FUN_00523ea0() {
     i32 r = 0;
@@ -1348,8 +1330,6 @@ i32 CD3DCore::FUN_00523ec0() {
     }
     return r;
 }
-
-extern i32 g_unk009cc4c4;
 
 void CD3DCore::FUN_00523ee0(char a, char b, i32 mode) {
     if (mode == 0 || *(u16 *)((u8 *)this + 0x71c) != 1) {
@@ -1384,7 +1364,7 @@ void CD3DCore::FUN_00523f70(i32 index, IDirect3DSurface9 *surface) {
     } else {
         count = 1;
     }
-    if (index <= (i32)count - 1) {
+    if (index <= count - 1) {
         IDirect3DSurface9 **slots = (IDirect3DSurface9 **)((u8 *)this + 0x730);
         if (slots[index] != surface) {
             slots[index] = surface;
@@ -1520,7 +1500,6 @@ i32 CD3DCore::DetermineNominalAspectRatio(unsigned int width, unsigned int heigh
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_d3dCore(f32 *v, f32 a, i32 i) {
     v[0] = NuSinApprox(i);
     v[1] = NuCosApprox(i);
@@ -1544,14 +1523,9 @@ struct CD3DCoreStretch2 {
 i32 PCGraphicsEffectTextureWidth(struct GRAPHICS_RENDER_TEXTURE *texture);
 
 i32 PCGraphicsEffectTextureHeight(struct GRAPHICS_RENDER_TEXTURE *texture);
-extern i32 g_unk029f3bd0, g_unk029f3bd4;
 extern i32 g_unk93b100, g_unk93b104;
 struct Unk_VtObj;
 struct Unk_VtObj2;
-
-void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
-
-i32 FUN_005295d0(Unk_VtObj *o);
 
 struct Unk524420Vec3 {
     f32 x, y, z;
@@ -1584,7 +1558,7 @@ void CD3DCore::FUN_00525220() {
             count = 1;
         }
         IDirect3DSurface9 **slot = (IDirect3DSurface9 **)(p + 0x730) + i;
-        if (i <= (i32)count - 1 && *slot) {
+        if (i <= count - 1 && *slot) {
             *slot = 0;
             device->SetRenderTarget(i, 0);
         }
@@ -1640,8 +1614,6 @@ struct CD3DCorePresent {
     void FUN_00526200(const RECT *a, const RECT *b, HWND c, const RGNDATA *d);
 };
 
-extern i32 g_shadowMethod;
-extern i32 g_unk00920814;
 extern i32 g_unk009207bc;
 extern i32 g_unk009207c0;
 extern u32 g_unk009207d4;
@@ -1788,11 +1760,6 @@ void CD3DCore::FUN_00526340() {
     PCDeviceCreateVertexDeclaration(g_unk009226e0, &position_uv_declaration);
     PCDeviceCreateVertexDeclaration(g_unk00922710, &screen_uv_declaration);
 }
-
-i32 PCGraphicsEffectTextureWidth(struct GRAPHICS_RENDER_TEXTURE *texture);
-
-i32 PCGraphicsEffectTextureHeight(struct GRAPHICS_RENDER_TEXTURE *texture);
-extern i32 g_unk029f3bd0, g_unk029f3bd4;
 
 struct CD3DCoreStretch {
     char pad0[8];

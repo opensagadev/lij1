@@ -404,10 +404,6 @@ struct JObj {
     u8 pad1645;
 };
 
-static f32 NuSinApprox(i32 angle);
-
-static void NuVec4NormInline(f32 *out, f32 *v);
-
 struct __declspec(align(16)) NUVEC4 {
     f32 x, y, z, w;
 
@@ -427,7 +423,6 @@ struct Vec4Rot_lb1x_492_b00 {
     Vec4Rot_lb1x_492_b00 *Rot(const Vec4Rot_lb1x_492_b00 *o);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline Vec4Rot_lb1x_492_b00 *Vec4Rot_lb1x_492_b00::Rot(const Vec4Rot_lb1x_492_b00 *o) {
     f32 a = o->y;
     f32 b = o->z;
@@ -439,7 +434,6 @@ inline Vec4Rot_lb1x_492_b00 *Vec4Rot_lb1x_492_b00::Rot(const Vec4Rot_lb1x_492_b0
     return this;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline NUVEC4::NUVEC4(const nuvec_s &v) {
     f32 vy = v.y;
     f32 vz = v.z;
@@ -449,12 +443,10 @@ inline NUVEC4::NUVEC4(const nuvec_s &v) {
     w = 1.0f;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline f32 NUVEC4::Length() const {
     return NuFsqrt(x * x + y * y + z * z);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline NUVEC4 NUVEC4::operator-(const NUVEC4 &o) const {
     NUVEC4 out;
     out.x = x - o.x;
@@ -463,7 +455,6 @@ inline NUVEC4 NUVEC4::operator-(const NUVEC4 &o) const {
     return out;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void NUVEC4::NormaliseXYZ() {
     NuVec4NormInline(&x, &x);
 }
@@ -600,8 +591,6 @@ struct Unklb1x_4c3_920World {
     char pad134[0x138 - 0x134];
     void *p138;
 };
-
-extern WORLDINFO_s *WORLD;
 
 struct Unklb1x_4b9_810Obj {
     char pad0[0x58];
@@ -758,8 +747,6 @@ struct VehicleWorld {
     VehicleSplines *splines; // 0x2b08
 };
 
-extern "C" f32 NuFsqrt(f32 f);
-
 // Mac: class VuVec (16 bytes, 16-aligned), as far as it is used here.
 struct __declspec(align(16)) VuVec {
     f32 x, y, z, w;
@@ -848,9 +835,6 @@ struct Unklb1x_4bc_530World {
     char pad0[0x29cc];
     Unklb1x_4bc_530Tab *p29cc;
 };
-
-extern f32 FRAMETIME;
-extern f32 FRAMETIME;
 
 #define OF(T, off) (*(T *)(o + (off)))
 #undef OF
@@ -964,9 +948,6 @@ struct Unklb1x_4be_500Obj {
     char plb1x_ad1_25c[0x1314 - 0x125c];
     u8 b1314[4];
 };
-
-extern f32 FRAMETIME;
-extern f32 FRAMETIME;
 
 struct Unk4be910Config {
     i32 pad0;
@@ -1165,8 +1146,6 @@ struct Unk4be150Obj {
     i16 s15b0;
 };
 
-extern f32 FRAMETIME;
-
 struct JumpAnimData {
     char pad0[0xc0];
     f32 jump_speed;
@@ -1269,7 +1248,6 @@ struct PART_s;
 
 void PartCollide_3D(PART_s *part);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void LetGoOfBalloon(Unk4befc0Obj *o) {
     if (o->b9db != 0x5d) {
         return;
@@ -1447,8 +1425,6 @@ struct Unklb1x_4c1_650Obj {
     u8 b9db;
 };
 
-extern f32 FRAMETIME;
-
 // write it here
 
 struct Unk4c1900Cfg {
@@ -1600,8 +1576,6 @@ struct SpdView {
     char pad58[0x15b0 - 0x58];
     u16 s15b0;
 };
-
-extern f32 FRAMETIME;
 
 struct J2340Opp {
     i32 a, b, c, d;
@@ -1774,9 +1748,6 @@ struct PunchObj {
 #undef R
 #undef CLS
 
-extern "C" {}
-extern f32 FRAMETIME;
-
 void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav) {
     nuvec_s cur;
     f32 horizontal[3];
@@ -1792,11 +1763,11 @@ void Jump_CalcLaunchVel(f32 *out, f32 *p, f32 *q, f32 *r, f32 spd, f32 grav) {
         horizontal[0] = p[0];
         horizontal[1] = 0.0f;
         horizontal[2] = p[2];
-        NuVecSub((nuvec_s *)d, (nuvec_s *)&cur, (nuvec_s *)horizontal);
+        NuVecSub((nuvec_s *)d, &cur, (nuvec_s *)horizontal);
         time = NuVecMag((nuvec_s *)d) / spd;
-        NuVecAddScale((nuvec_s *)&cur, (nuvec_s *)q, (nuvec_s *)r, time);
+        NuVecAddScale(&cur, (nuvec_s *)q, (nuvec_s *)r, time);
     }
-    xz = NuVecXZDist((nuvec_s *)&cur, (nuvec_s *)p, 0);
+    xz = NuVecXZDist(&cur, (nuvec_s *)p, 0);
     time = xz / spd;
     vertical_delta = cur.y - p[1];
     vertical_speed = vertical_delta / (FRAMETIME + time) - grav * 0.5 * time;
@@ -1824,8 +1795,6 @@ struct Unklb1x_4c4_d10 {
     char pad9e0[0x131e - 0x9e0];
     u8 f131e;
 };
-
-WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 // Player/creature fields the sabre (weapon) streak code reads.
 struct StreakModel {
@@ -2327,8 +2296,6 @@ struct MoveObjectSys {
     u64 line_of_sight[1]; // 0x08
 };
 
-extern WORLDINFO_s *WORLD;
-extern f32 FRAMETIME;
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
 typedef numtx_s MoveMtx;
@@ -2342,10 +2309,6 @@ struct MoveNuCam {
     char pad0[0x30];
     nuvec_s translation; // 0x30
 };
-
-WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-
-f32 NuFmod(f32 a, f32 b);
 
 struct MovePart {
     nuvec_s mtx_rows[3]; // 0x00
@@ -2372,8 +2335,6 @@ struct MovePart {
     char pad142[0x148 - 0x142];
     u32 active; // 0x148
 };
-
-extern "C" f32 NuFsqrt(f32 f);
 
 struct MoveCharData {
     union {
@@ -2738,11 +2699,7 @@ struct ForceGlowBits {
 };
 struct nupad_s;
 
-void PlaySfx(char *name, nuvec_s *position);
-
 void PartRandomizeSeedsUnk(char *p);
-
-extern "C" f32 NuFsqrt(f32 f);
 
 struct MoveCInfo {
     char pad0[8];
@@ -2840,7 +2797,6 @@ struct nudisplay_special_s;
 struct gameobject_s;
 struct GIZMOBLOWUP;
 struct PART;
-f32 NuVecMag(NUVEC *vec);
 
 struct nuhspecial_s_4c9bc0 {                     // size 0xc
     struct NUGSCN_s *scene;                      // 0x0
@@ -3043,9 +2999,6 @@ struct Unklb1x_4cd_9a0World {
     PooLevObj *lev_objs; // 0x2b04
 };
 
-extern WORLDINFO_s *WORLD;
-extern f32 FRAMETIME;
-
 struct SmartBombPads {
     nupad_s *bound_pad;
     u32 buttons_held;    // 0x04
@@ -3129,13 +3082,6 @@ struct PooAddPart {
     u16 padd6;
 };
 struct AddPartParams;
-extern AddPartParams Default_ADDPART;
-
-void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
-
-PART_s *AddPart(PooAddPart *params);
-
-i32 ObjHitObj_Flags(GameObject_s *object);
 
 struct BeastView {
     u8 pad0[0x42];
@@ -3171,8 +3117,6 @@ struct Unklb1x_4cd_fd0Obj {
     char plb1x_ad1_1d8[0x3d8];
     u16 f15b0;
 };
-
-extern f32 FRAMETIME;
 
 struct Unklb1x_4cd_ef0Obj {
     char pad0[0x80];
@@ -3247,8 +3191,6 @@ struct Unk4ce100CharSys {
     i16 *model_index;             // 0x1c
 };
 
-extern "C" f32 NuFsqrt(f32 f);
-
 struct Unk4ceac0Effect {
     i32 effect; // 0x00
     u8 pad4[0x14 - 4];
@@ -3270,10 +3212,6 @@ struct Unklb1x_4cf_bb0Res {
     char pad0[0xc];
     Unklb1x_4cf_bb0Sub *p;
 };
-
-extern "C" f32 NuFsqrt(f32 f);
-
-f32 NuSinApprox(i32 angle);
 
 struct GravityLevel {
     char pad0[0x64 - 0x0];
@@ -3738,15 +3676,8 @@ struct Unklb1x_4d1_100Obj {
     u8 movement_mode; // 0x15c2
 };
 
-extern nuvec_s *ForceBackPos;
 struct WORLDINFO_s;
 struct Unklb1x_5d7_ee0Node;
-
-WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-
-extern "C" f32 NuFsqrt(f32 f);
-
-i32 NuAtan2D(f32 dx, f32 dy);
 
 struct BeastWalkChar {
     u8 pad00[0xa8];
@@ -3775,7 +3706,6 @@ struct BeastWalkView {
 #include <stdlib.h>
 struct WORLDINFO_s;
 
-WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct GameObject_s;
 
 i32 Unk_004d6e70(GameObject_s *) {
@@ -3788,9 +3718,6 @@ struct DragWorld {
     char pad0[0x130];
     char *area;
 };
-
-extern WORLDINFO_s *WORLD;
-extern f32 FRAMETIME;
 
 void DropInOutCode(GameObject_s *o);
 
@@ -3822,13 +3749,7 @@ struct MoveVehBladeInfo {
 struct Unklb1x_4c6_fa0Obj;
 struct MovePart;
 struct nupad_s;
-extern char *player;
 
-void PartRandomizeSeedsUnk(char *p);
-
-void *FUN_005dbd90(char *object, nuvec_s *position, f32 radius, i32 flags, f32 range);
-
-void PlaySfx(char *name, nuvec_s *position);
 struct PART_s;
 struct JObj;
 struct FlagView;
@@ -3838,13 +3759,7 @@ struct Unklb1x004d6360Special {
     u32 words[4];
 };
 
-extern AddPartParams Default_ADDPART;
-
-void Unk_004c9b00(char *part);
-
 PART_s *AddPart(AddPartParams *parameters);
-
-i32 ObjHitObj_Flags(GameObject_s *object);
 
 struct GameDebrisEntry {
     i32 effect;
@@ -3911,8 +3826,6 @@ struct PlayerPad {
     u32 hi;
 };
 
-extern f32 FRAMETIME;
-
 struct VehCharData {
     char pad0[0x13c];
     u32 flags; // 0x13c
@@ -3927,7 +3840,6 @@ struct VehJoint {
     char pad32[2];
 };
 
-void DropInOutCode(GameObject_s *o);
 struct EXPLOSION;
 
 #define VEH_DATA (*(char **)(OF(char *, 0x54) + 0x24))
@@ -3935,10 +3847,6 @@ struct EXPLOSION;
 #define VEH_JOINT ((VehJoint *)(object + 0x1470))
 #undef VEH_JOINT
 #undef VEH_DATA
-
-i32 NuAtan2D(f32 x, f32 z);
-
-void DropInOutCode(GameObject_s *o);
 
 void Move_BARMAN(GameObject_s *object) {
     DropInOutCode(object);

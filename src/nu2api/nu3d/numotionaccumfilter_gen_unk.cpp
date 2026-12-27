@@ -120,7 +120,6 @@ struct MotionAccumShaders {
     IDirect3DPixelShader9 *pixel;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void MotionAccumSetShaders(MotionAccumShaders *shaders) {
     if (shaders != 0) {
         if (g_nutex_029ddcc8 != shaders->vertex) {
@@ -139,7 +138,6 @@ static inline void MotionAccumSetShaders(MotionAccumShaders *shaders) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void MotionAccumBindTexture(PCEffectTexView *texture, u32 stage) {
     if (texture != 0) {
         u32 *t = PCGraphicsEffectTextureSampler((UnkGraphicsRenderTexture *)texture);
@@ -151,7 +149,6 @@ static inline void MotionAccumBindTexture(PCEffectTexView *texture, u32 stage) {
 }
 
 // By reference: the member is re-read for each call.
-// Not paired with a LIJ1 address: the functions here need it.
 template <class T> static inline void MotionAccumSetSampling(T *const &texture) {
     PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)texture, 1, 1, 0);
     PCGraphicsEffectTextureSetWrapFields((UnkRenderTexWrap *)texture, 2, 2);

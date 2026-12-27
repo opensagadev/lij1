@@ -218,7 +218,7 @@ void edgraCalculatePage(i8 page, i32 calculate_vectors) {
     }
     matrix_stack = edgra_page_matrix_stack[page];
     for (clump_index = 0; clump_index < EdgraMaxClumps; ++clump_index) {
-        if (GrassClumps[clump_index].element_count == 0 || (i8)GrassClumps[clump_index].page != page) {
+        if (GrassClumps[clump_index].element_count == 0 || GrassClumps[clump_index].page != page) {
             continue;
         }
         count = GrassClumps[clump_index].element_count;
@@ -226,8 +226,8 @@ void edgraCalculatePage(i8 page, i32 calculate_vectors) {
             continue;
         }
         height_offset = GrassClumps[clump_index].terrain_offset;
-        terrain_enabled = (i8)GrassClumps[clump_index].follow_terrain;
-        slope_enabled = (i8)GrassClumps[clump_index].follow_slope;
+        terrain_enabled = GrassClumps[clump_index].follow_terrain;
+        slope_enabled = GrassClumps[clump_index].follow_slope;
         if (GrassClumps[clump_index].kind == 1) {
             slope_enabled = 0;
         }
@@ -244,7 +244,7 @@ void edgraCalculatePage(i8 page, i32 calculate_vectors) {
                 samples[element].z =
                     IndGrassClumps[GrassClumps[clump_index].individual_index * EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP + element].position.z;
             } else {
-                switch ((i8)GrassClumps[clump_index].area_shape) {
+                switch (GrassClumps[clump_index].area_shape) {
                     case 1: {
                         i32 angle = NuRandIntSeeded(&seed) & 0xffff;
                         f32 radius = NuRandFloatSeeded(&seed) * GrassClumps[clump_index].size;
@@ -319,7 +319,7 @@ void edgraCalculatePage(i8 page, i32 calculate_vectors) {
                     (GrassClumps[clump_index].max_model_size - GrassClumps[clump_index].min_model_size);
                 samples[element].w += GrassClumps[clump_index].min_model_size;
             } else {
-                switch ((i8)GrassClumps[clump_index].distribution) {
+                switch (GrassClumps[clump_index].distribution) {
                     case 1: {
                         f32 random;
 

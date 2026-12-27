@@ -259,7 +259,6 @@ struct SpecialEndView {
     SpecialEndDisplay *display_special;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
     dst[0] = src[0];
     dst[1] = src[1];
@@ -338,7 +337,6 @@ struct Mtl6fdbf0 {
 
 extern "C" void NuMtlUpdatePS(Mtl6fdbf0 *material);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuMtlUpdate(Mtl6fdbf0 *material) {
     NuMtlUpdatePS(material);
     ++material->version;
@@ -476,13 +474,9 @@ struct NUMTL_PS;
 
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 
-extern "C" void NuMtlUpdatePS(Mtl6fdbf0 *material);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuErrorUnk006d46c0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) Mtl6fdbf0 *FUN_006fdbf0(i32 is_3d, i32 count, u32 plane) {
     Mtl6fdbf0 *m = NULL;
     Mtl6fdbf0 *prev = NULL;
@@ -726,7 +720,7 @@ static Mtl6fdbf0 *g_unk029f3bf4 = 0;
 void RenderPostViewportReset(void);
 
 void NuRndrInitGeneric(void) {
-    i32 saved_plane = (i32)numtl_renderplane;
+    i32 saved_plane = numtl_renderplane;
     numtl_renderplane = 22;
     if (g_unk029f3bf0 == NULL) {
         Mtl6fdbf0 *material;
@@ -1030,7 +1024,6 @@ extern i32 OctreeDrawBounds;
 
 i32 FUN_006ed570(NUVEC *, NUVEC *, NUMTX *, f32, i32, f32 *);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void OctreeSetClipResults(u8 *results, i32 *instances, i32 clip, i32 count) {
     i32 i;
     for (i = 0; i < count; ++i) {
@@ -1106,7 +1099,6 @@ void NuVisiOctree(Unk00705d60Result *result) {
     }
 }
 
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 extern f32 g_unk0097834c;
 extern f32 g_unk029e4bf0;
 extern f32 g_unk029e4bf4;
@@ -1216,8 +1208,6 @@ void NuMtxSetPerspectiveUnk(f32 *m, f32 fov, f32 aspect, f32 n, f32 f);
 
 void NuMtxSetOrthoUnk(f32 *m, f32 a, f32 b, f32 n, f32 f);
 
-NUMTX *NuMtxMulH(NUMTX *dst, const NUMTX *a, const NUMTX *b);
-
 void FUN_006ecca0();
 
 int Unk_ReturnZero_006c47f0(void);
@@ -1225,10 +1215,7 @@ int Unk_ReturnZero_006c47f0(void);
 i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 
 void FUN_006c1c10(void);
-extern NUMTX vmtx;
-extern NUMTX g_unk00978390;
 extern NUMTX g_unk00978410;
-extern NUMTX g_unk00978450;
 extern NUMTX g_unk00978490;
 extern NUMTX g_unk009784d0;
 extern NUMTX g_unk00978550;
@@ -1239,14 +1226,10 @@ extern NUMTX g_unk029f2ff4;
 extern i32 g_unk029f3c0c;
 extern i32 g_unk029f3c18;
 extern i32 g_unk029f3c1c;
-extern f32 zy;
-extern f32 zx;
 extern f32 g_unk029e7298;
 extern f32 g_unk029ef270;
 extern i32 g_unk0097330c;
 extern i32 g_unk00973310;
-extern i32 g_unk029f3bd0;
-extern i32 g_unk029f3bd4;
 extern i32 g_unk029f2668;
 extern i32 g_unk029f267c;
 extern Unk00705fd0Occlusion g_unk009787b0;
@@ -1463,7 +1446,6 @@ extern "C" void NuMtxCalcCheapFaceY(NUMTX *m, NUVEC *position) {
     m->m32 = position->z;
 }
 
-void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
 extern NUVEC g_unk029f39a0;
 
 void FUN_00706740(f32 *m, NUVEC *dir) {
@@ -1517,7 +1499,6 @@ extern i32 g_timeBarDefaultColours[];
 #define TB_ALIGN(x) (((x) + 3) & ~3)
 #define TB_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutimebar_gen.cpp"
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR unused, i32 *colours, i32 slot_count) {
     TbView *timebar;
     i32 set;

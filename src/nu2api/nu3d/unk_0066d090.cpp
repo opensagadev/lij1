@@ -49,42 +49,34 @@ struct NuShaderObject {
 };
 
 // from saga-pc nu3d/nushaderobject_access.h, ShaderObjectKey.h
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 NuShaderObjectBaseGetMarker(const NuShaderObject *shader) {
     return shader->state;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static u32 *NuShaderObjectBaseGetKeyAddress(NuShaderObject *shader) {
     return &shader->key;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 PCShaderObjectGetMarkerHLSLPc(const NuShaderObject *shader) {
     return NuShaderObjectBaseGetMarker(shader);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static u32 *PCShaderObjectGetKeyAddressHLSLPc(NuShaderObject *shader) {
     return NuShaderObjectBaseGetKeyAddress(shader);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 NuShaderObjectGetMarker(const NuShaderObject *shader) {
     return PCShaderObjectGetMarkerHLSLPc(shader);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static u32 *NuShaderObjectGetKeyAddress(NuShaderObject *shader) {
     return PCShaderObjectGetKeyAddressHLSLPc(shader);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline i32 NuShaderObject::GetMarker() {
     return NuShaderObjectGetMarker(this);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline u32 *NuShaderObject::GetKeyAddress() {
     return NuShaderObjectGetKeyAddress(this);
 }
@@ -101,12 +93,9 @@ struct UnkNameList {
     void FUN_0066f440(const char *name, i32 value);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new(size_t size, VirtualStackAllocator &a, i32 = 0) throw() {
     return a.Alloc(size);
 }
-
-void operator delete(void *, VirtualStackAllocator &, i32);
 
 class HLSLShaderBuilder : public Unk671b40Obj {
   public:
@@ -182,7 +171,6 @@ struct Unklb1x00692f20Mgr {
     Obj0066bc60 *Alloc(int *out_index);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline Obj0066bc60 *Unklb1x00692f20Mgr::Alloc(int *out_index) {
     i32 i;
     for (i = cur + 1; i < 1000; ++i) {
@@ -305,7 +293,6 @@ static void NuVec4Set66d210(f32 *v, f32 x, f32 y, f32 z, f32 w) {
 }
 
 // Keeps NuVec4Set66d210 alive and static until its caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_0066d210(f32 *v, f32 a) {
     NuVec4Set66d210(v, a, a, a, a);
 }
@@ -467,14 +454,12 @@ static f32 *NuColourUnpackToFloats4(u32 colour, f32 *out) {
 
 // Keeps NuColourUnpackToFloats4 alive and static until its caller is in this
 // file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_0066d2e0(u32 *c, f32 *o) {
     NuColourUnpackToFloats4(c[0], o);
     NuColourUnpackToFloats4(c[1], o + 4);
     NuColourUnpackToFloats4(c[2], o + 8);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 *NuColourUnpackToFloats(u32 colour, f32 *out, f32 alpha) {
     out[0] = (f32)(colour & 0xff) / 255.0;
     out[1] = (f32)((colour >> 8) & 0xff) / 255.0;
@@ -494,7 +479,6 @@ struct Unklb1x00695d50Src {
 extern f32 g_clampMax_839ec4;
 extern f64 g_clampLimit_839ec8;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 ClampF32(f32 x) {
     return x < 0.0f ? 0.0f : (x > g_clampLimit_839ec8 ? g_clampMax_839ec4 : x);
 }
@@ -542,7 +526,6 @@ static void PCShaderSamplerWrap(i32 u_mode, u32 stage, i32 v_mode) {
 
 // Keeps PCShaderSamplerWrap alive, emitted out-of-line with the original's
 // convention, until its real caller (0x6964a0) is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_0066d390(i32 u_mode, u32 stage, i32 v_mode) {
     PCShaderSamplerWrap(u_mode, stage, v_mode);
 }

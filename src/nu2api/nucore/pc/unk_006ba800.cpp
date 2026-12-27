@@ -44,7 +44,6 @@ extern char *nusysdir_names[16];
 extern HANDLE nusysdir_handles[16];
 extern WIN32_FIND_DATAA nusysdir_finddata[16];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 NuSysDirOpen(char *path) {
     char buf[200];
     i32 i;
@@ -77,7 +76,6 @@ static i32 NuSysDirOpen(char *path) {
     return i;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 NuSysDirClose(i32 dir) {
     NuMemFreeFn(nusysdir_names[dir], ORIGINAL_FILE, 0x23e);
     nusysdir_names[dir - 1] = NULL; // sic
@@ -86,7 +84,6 @@ static i32 NuSysDirClose(i32 dir) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline i32 NuSysDirRead(i32 dir, NUSYSDIRENTRY_s *entry) {
     FILETIME local;
     SYSTEMTIME st;
@@ -250,14 +247,12 @@ struct NuFileInfo {
 // volatile like the count: other threads change LockCount between two reads.
 extern volatile CRITICAL_SECTION g_nuCritSecs[13];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuThreadCriticalSectionBegin(i32 cs) {
     if (cs >= 1 && cs <= 12) {
         EnterCriticalSection((CRITICAL_SECTION *)&g_nuCritSecs[cs]);
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuThreadCriticalSectionEnd(i32 cs) {
     if (cs >= 1 && cs <= 12) {
         LeaveCriticalSection((CRITICAL_SECTION *)&g_nuCritSecs[cs]);
@@ -274,7 +269,6 @@ struct nuthread_s {
 extern HANDLE g_nuPSFileHandles[64];
 extern volatile i32 g_nuPSFileCritSec; // -1 until the first open
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 NuPSFileFreeSlot(void) {
     i32 i;
     for (i = 0; i < 64; i++) {

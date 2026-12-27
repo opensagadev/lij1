@@ -401,8 +401,6 @@ struct JObj {
     u8 pad1645;
 };
 
-static void NuVec4NormInline(f32 *out, f32 *v);
-
 struct __declspec(align(16)) NUVEC4 {
     f32 x, y, z, w;
 
@@ -422,7 +420,6 @@ struct Vec4Rot_lb1x_492_b00 {
     Vec4Rot_lb1x_492_b00 *Rot(const Vec4Rot_lb1x_492_b00 *o);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline Vec4Rot_lb1x_492_b00 *Vec4Rot_lb1x_492_b00::Rot(const Vec4Rot_lb1x_492_b00 *o) {
     f32 a = o->y;
     f32 b = o->z;
@@ -434,7 +431,6 @@ inline Vec4Rot_lb1x_492_b00 *Vec4Rot_lb1x_492_b00::Rot(const Vec4Rot_lb1x_492_b0
     return this;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline NUVEC4::NUVEC4(const nuvec_s &v) {
     f32 vy = v.y;
     f32 vz = v.z;
@@ -444,12 +440,10 @@ inline NUVEC4::NUVEC4(const nuvec_s &v) {
     w = 1.0f;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline f32 NUVEC4::Length() const {
     return NuFsqrt(x * x + y * y + z * z);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline NUVEC4 NUVEC4::operator-(const NUVEC4 &o) const {
     NUVEC4 out;
     out.x = x - o.x;
@@ -458,7 +452,6 @@ inline NUVEC4 NUVEC4::operator-(const NUVEC4 &o) const {
     return out;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void NUVEC4::NormaliseXYZ() {
     NuVec4NormInline(&x, &x);
 }
@@ -758,8 +751,6 @@ struct VehicleWorld {
     u8 pad29d0[0x2b08 - 0x29d0];
     VehicleSplines *splines; // 0x2b08
 };
-
-extern "C" f32 NuFsqrt(f32 f);
 
 // Mac: class VuVec (16 bytes, 16-aligned), as far as it is used here.
 struct __declspec(align(16)) VuVec {
@@ -1656,8 +1647,6 @@ struct PunchObj {
 #undef R
 #undef CLS
 
-extern "C" {}
-
 struct Unklb1x_4c5_1b0 {
     char pad0[0x129c];
     i32 a;
@@ -2161,8 +2150,6 @@ struct MovePart {
     u32 active; // 0x148
 };
 
-extern "C" f32 NuFsqrt(f32 f);
-
 struct MoveCharData {
     union {
         i32 anims[1]; // 0x00, indexed by animation
@@ -2524,8 +2511,6 @@ struct ForceGlowBits {
 };
 struct nupad_s;
 
-extern "C" f32 NuFsqrt(f32 f);
-
 struct MoveCInfo {
     char pad0[8];
     u64 flags; // 0x08
@@ -2834,10 +2819,6 @@ struct Unk4ce100CharSys {
     i16 *model_index;             // 0x1c
 };
 
-f32 InverseLerpFactor(f32 a, f32 b, f32 c);
-
-extern "C" f32 NuFsqrt(f32 f);
-
 struct Unk4ceac0Effect {
     i32 effect; // 0x00
     u8 pad4[0x14 - 4];
@@ -2859,8 +2840,6 @@ struct Unklb1x_4cf_bb0Res {
     char pad0[0xc];
     Unklb1x_4cf_bb0Sub *p;
 };
-
-extern "C" f32 NuFsqrt(f32 f);
 
 struct GravityLevel {
     char pad0[0x64 - 0x0];
@@ -3322,10 +3301,6 @@ struct Unklb1x_4d1_100Obj {
 };
 struct Unklb1x_5d7_ee0Node;
 
-extern "C" f32 NuFsqrt(f32 f);
-
-f32 InverseLerpFactor(f32 a, f32 b, f32 c);
-
 struct BeastWalkChar {
     u8 pad00[0xa8];
     f32 tiptoe_speed; // 0xa8
@@ -3383,7 +3358,6 @@ struct MoveVehBladeInfo {
 struct Unklb1x_4c6_fa0Obj;
 struct MovePart;
 struct nupad_s;
-extern char *player;
 struct PART_s;
 struct JObj;
 struct FlagView;

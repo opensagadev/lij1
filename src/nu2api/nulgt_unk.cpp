@@ -24,9 +24,6 @@ typedef struct nulgtlaser_s { // size 0x38
 
 extern i32 NuLgtSeed;
 extern i32 NuLgtArcLaserCnt;
-extern i32 NuLgtArcLaserFrame;
-extern NULGTLASER NuLgtLaserData[64];
-extern i32 NuLgtLaserCnt;
 
 #define NUDLISTITEM_SKIP 0
 #define NUDLISTITEM_CALL 3
@@ -161,7 +158,6 @@ struct Unk6f6d40View {
 };
 
 // One cell holds x in its integer part and z in its fraction.
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void Unk6f6d40Lookup(f32 *table, f32 *out, f32 u, f32 v) {
     nuvec_s c0;
     nuvec_s c1;
@@ -422,37 +418,30 @@ extern "C" {
     void FUN_006c8110(void *, void *);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesItemSetNext(NUDISPLAYLISTITEM *item, void *next) {
     item->next = next;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void *Nu3dIncludesItemGetNext(NUDISPLAYLISTITEM *item) {
     return item->next;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesItemSetCall(NUDISPLAYLISTITEM *item) {
     item->id = NUDLISTITEM_CALL;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesItemSetSkip(NUDISPLAYLISTITEM *item) {
     item->id = NUDLISTITEM_SKIP;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesItemSetJump(NUDISPLAYLISTITEM *item) {
     item->id = NUDLISTITEM_JUMP;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesItemSetEnd(NUDISPLAYLISTITEM *item) {
     item->id = NUDLISTITEM_END;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesItemSetOp(NUDISPLAYLISTITEM *item, u8 op) {
     switch (op) {
         case NUDLISTITEM_CALL:
@@ -470,7 +459,6 @@ static void Nu3dIncludesItemSetOp(NUDISPLAYLISTITEM *item, u8 op) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesItemInit(NUDISPLAYLISTITEM *item, u8 type, u8 op, void *next) {
     item->type = type;
     Nu3dIncludesItemSetNext(item, next);
@@ -552,7 +540,6 @@ extern Unk6f77e0Obj **g_unk029f40c4;
 extern u32 g_unk029f410c;
 extern Unk6f77e0Obj **g_unk029f4110;
 
-void Unk_006d46c0(void);
 #define Unk006d46c0Ret() ((i32 (*)(void))Unk_006d46c0)()
 
 void NuDisplayListDestroyMtl(Unk6f77e0Obj *obj) {
@@ -678,12 +665,10 @@ extern "C" void NuDisplayListRecalculateMaterialStartsPC(struct nudisplay_list_s
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuErrorUnk006d46c0(...) {
 }
 
 // Keeps the calls to the empty hook alive.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_006d46c0_007200b0(void *p) {
     NuErrorUnk006d46c0(p);
 }
@@ -886,8 +871,6 @@ void FUN_006f7a00(void) {
     manager->new_material_count = 0;
 }
 
-extern "C" f32 NuFsqrt(f32 f);
-
 struct Unk720790Entry {
     char pad0[8];
     i32 count;
@@ -905,7 +888,6 @@ void Unk_006f8100(void) {
 void Unk_006f8110(void) {
 }
 
-extern i32 g_unk029f3c70;
 extern NUDISPLAY_LIST_VIEW *g_unk029f3c74[];
 extern i32 numtl_renderplane;
 extern u8 *g_unk029f4250;
@@ -985,11 +967,9 @@ void FUN_006f8160(NUDISPLAY_LIST_VIEW *sc, u32 *p) {
 
 void Unk_006c8630(void *scene);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_006d46e0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_006d46e0_nulgt(void *p) {
     Unk_006d46e0(p);
 }
@@ -1137,7 +1117,6 @@ void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 void FUN_006c86a0(Unk6f8890Special *special, NUMTX *m);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void Unk720f40Abs(NUVEC4 *destination, NUVEC4 *source) {
     NU_FABS_STORE(destination->x, source->x);
     NU_FABS_STORE(destination->y, source->y);
@@ -1333,8 +1312,6 @@ f32 DisplaySceneDistanceFadePC(f32 distance, f32 start, f32 end) {
 }
 
 extern volatile i32 g_unk00ae064c;
-extern i32 g_unk029f3c70;
-extern NUDISPLAY_LIST_VIEW *g_unk029f3c74[];
 extern NUDISPLAY_LIST_VIEW g_unk029f4074;
 extern i32 g_unk029f4188;
 
@@ -1560,8 +1537,6 @@ struct Unk6f9150Set {
 
 extern f32 g_unk02a10894;
 
-f32 NuFloorF(f32 x);
-
 void NuMtlSetUVOffsetPS(NUMTL *mtl, u32 layer, f32 u, f32 v);
 
 void NuDisplayListAnimateMtls(f32 frame_time) {
@@ -1681,7 +1656,6 @@ void NuSetInnerClamped(Unk006c8760Obj *obj, i32 b, f32 v);
 
 void Unk_006c87b0(Unk006c87b0Obj *obj, i32 b, i32 c);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline NUDISPLAYLISTITEM *DisplayListAppendCall(NUDISPLAYLIST *list, u8 type, void *next) {
     list->items->type = type;
     list->items->id = 3;
@@ -1690,7 +1664,6 @@ static __forceinline NUDISPLAYLISTITEM *DisplayListAppendCall(NUDISPLAYLIST *lis
     return list->items - 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void *DisplayListItemGetNext(NUDISPLAYLISTITEM *item) {
     return item->next;
 }
@@ -1896,7 +1869,6 @@ static void DisplayListProcessSpecialItemPC(NUMTL *material, NUDISPLAYLIST *list
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006f9ae0(NUMTL *material, NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, i32 count, NUDISPLAYLISTITEM **output,
                              numtx_s *matrix, void **packet, numtx_s *skin, void *weights, f32 alpha) {
     for (i32 i = 0; i < count; i++) {
@@ -1996,7 +1968,7 @@ static void FUN_006f9c50(Unk6f9c50 *s) {
                     item->flag->vis = 1;
                 }
                 ++material_index;
-                if (material_index >= (i32)s->count) {
+                if (material_index >= s->count) {
                     return;
                 }
             }
@@ -2006,7 +1978,6 @@ static void FUN_006f9c50(Unk6f9c50 *s) {
 
 // Keeps FUN_006f8d20, FUN_006f8e70 and FUN_006f9c50 alive and static until
 // their caller (0x733f50) is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_00709d80(void) {
     FUN_006f9c50((Unk6f9c50 *)&g_unk029f4074);
     for (i32 i = 0; i < g_unk029f3c70; i++) {
@@ -2021,8 +1992,6 @@ void Unk_InlineUser_00709d80(void) {
     }
 }
 struct PartList_s;
-
-void FUN_006cb7a0(PartList_s *list, void *state);
 
 void FUN_006c20e0(char *p);
 
@@ -2159,8 +2128,6 @@ void NuDisplayListExecute(NUDISPLAYLISTITEM *item, void (**handlers)(void *)) {
     }
 }
 
-extern i32 g_unklb1x009a7278;
-
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -2177,16 +2144,6 @@ struct Unk00723da0Entry {
     i32 rnd;
 };
 
-extern Unk00723da0Entry g_unklb1x029e6520[16];
-extern i32 g_unklb1x029f1a1c;
-extern u32 g_unklb1x029f2d9c;
-extern i32 g_unklb1x009a7278;
-extern i32 g_unklb1x029e3ad4;
-extern i32 g_unklb1x029ee7f0;
-extern f32 g_unklb1x029ee7f4;
-extern f32 g_unklb1x029ee7f8;
-extern f32 g_unklb1x029ee7fc;
-extern f32 g_unklb1x029ee800;
 // Two of the header's statics, renamed: this file also defines the global
 // NuPrim2DAddCLR (0x723fc0), and calls an external NuASin.
 #define NuPrim2DAddCLR NuPrim2DAddCLRLocal
@@ -2202,10 +2159,6 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 void NuPrimFlushCount(void);
 
 extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m);
-
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-
-extern "C" f32 NuFsqrt(f32 f);
 
 struct Unklb1x007233b0Slot {
     i32 material;
@@ -2674,7 +2627,6 @@ extern u32 g_unk029f4294;
 extern NUVEC g_unk029f23f0[8];
 extern i32 g_unk029f2794;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 Unk726b80Fdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
         return 0.0f;

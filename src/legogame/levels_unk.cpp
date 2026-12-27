@@ -62,8 +62,6 @@ struct FactoryObs {
     u32 flags;
 };
 struct nuvec_s;
-extern f32 FRAMETIME;
-extern WORLDINFO_s *WORLD;
 
 struct Unklb1x_503_ad0Mtx {
     f32 m[12];
@@ -271,9 +269,7 @@ struct Unk50a3e0Dims {
     i8 locator;
 };
 
-extern f32 FRAMETIME;
 struct PART_s;
-extern WORLDINFO_s *WORLD;
 
 struct Unklb1x00492cb0 {
     void SetPos(const f32 *v);
@@ -416,8 +412,6 @@ struct Unklb1x_510_a90S {
 struct Unklb1x00510a30Obj {
     i32 i00, i04, i08, i0c, i10, i14, i18, i1c, i20, i24;
 };
-
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 struct Unklb1x_508_b40Part {
     u8 pad0[0x148];
@@ -649,8 +643,6 @@ struct Unklb1x00513130 {
     void Update(f32 x);
 };
 
-extern f32 FRAMETIME;
-
 struct Unk_lb1x00512e90_s {
     u8 unk_00[0x22c];
     f32 value; // 0x22c
@@ -839,13 +831,6 @@ NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
 
 i32 NuFParPushCom2(nufpar_s *parser, void *a, void *b);
 
-i32 NuFParGetLine(NUFPAR *parser);
-
-i32 NuFParGetWord(NUFPAR *parser);
-
-i32 NuFParInterpretWord(NUFPAR *parser);
-
-void NuFParDestroy(NUFPAR *parser);
 extern LEVELDATA *levelconfig_ldata;
 extern nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[];
 
@@ -1460,11 +1445,9 @@ extern volatile i32 g_unklb1x00ab39dc;
 extern i32 g_unklb1x00ab39e0;
 extern LEVELDATA *g_unk00acc924;
 extern i32 g_unklb1x00a97d5c;
-extern i32 FreePlay;
 
 LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void CompleteLevel(WORLDINFO_s *world) {
     LEVELDATA *level;
 
@@ -1479,32 +1462,25 @@ void CompleteLevel(WORLDINFO_s *world) {
     }
 }
 
-extern WORLDINFO_s *WORLD;
 struct Unk5dd1d0;
 
 Unk5dd1d0 *FUN_005dd1d0(i32 id);
 extern u8 g_unk00acc908[];
 extern f32 g_unk_00acc8c8;
-extern f32 FRAMETIME;
 
 struct Unklb1x_60f_100Mission {
     char pad0[0x12];
     i8 v;
 };
 
-extern WORLDINFO_s *WORLD;
-
 i32 Players_AveragePos(struct nuvec_s *position, struct SOCKPOSITION_s *socket_position);
 
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
 extern u8 *FindDoorEntry_005f6fd0(WORLDINFO_s *world, i32 a, i32 b, nuvec_s *pos);
-extern i32 g_unk00933ea0;
 
 void LevelStreaming_DoorOverride(WORLDINFO_s *world, LEVELDATA_s *level, f32 radius, f32 *distance) {
     nuvec_s position;
     if (level != NULL && Players_AveragePos(&position, NULL) != 0) {
-        u8 *door = (u8 *)FindDoorEntry_005f6fd0(world, -1, *(i16 *)((u8 *)level + 0x62), &position);
+        u8 *door = FindDoorEntry_005f6fd0(world, -1, *(i16 *)((u8 *)level + 0x62), &position);
         if (door != NULL) {
             f32 distance_squared = NuVecDistSqr(&position, (nuvec_s *)(door + 0xd4), NULL);
             if (distance_squared < radius * radius) {

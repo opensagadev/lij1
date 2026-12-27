@@ -9,7 +9,6 @@ typedef struct D3DXMATRIX D3DXMATRIX;
 
 typedef struct nuplane_s NUPLANE;
 
-// Not paired with a LIJ1 address: the functions here need it.
 extern "C" inline void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m) {
     f32 y = in->x * m->m01 + in->y * m->m11 + in->z * m->m21 + in->w * m->m31;
     f32 z = in->x * m->m02 + in->y * m->m12 + in->z * m->m22 + in->w * m->m32;
@@ -26,23 +25,18 @@ extern "C" inline void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_
 
 // TCS layout, from saga-pc nu2api/numath/nuquat.h
 
-void NuMtxInv(numtx_s *m, numtx_s *m0);
-
 #include <math.h>
 #include <string.h>
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline f32 FsqrtInl(f32 f) {
     f32 r = (f32)sqrt((double)f);
     return r;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline f32 VecMagSqrInl(NUVEC *v) {
     return v->x * v->x + v->y * v->y + v->z * v->z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline f32 VecMagInl(NUVEC *v) {
     f32 m = FsqrtInl(VecMagSqrInl(v));
     return m;
@@ -86,7 +80,6 @@ static __declspec(noinline) void Unk_00669f90(i32 *p) {
 }
 
 // Keeps Unk_00669f90 alive and static: it has no direct caller in the exe.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_00669f90(i32 *p) {
     Unk_00669f90(p);
 }
@@ -96,7 +89,6 @@ static __declspec(noinline) i32 Unk_00669fa0(i32 *a, i32 *b) {
 }
 
 // Keeps Unk_00669fa0 alive and static: it has no direct caller in the exe.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_00669fa0(i32 *a, i32 *b) {
     return Unk_00669fa0(a, b);
 }
@@ -245,7 +237,6 @@ i32 Unk_0066a160_s::Get() {
     return value >= 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void Unk_lb1x00692b70(Unklb1x00692c00Obj *s) {
     PCDeviceSetVertexShader(s->vertex_shader);
     PCDeviceSetPixelShader(s->pixel_shader);
@@ -288,7 +279,6 @@ i32 Unk_0066a1f0_s::Get() {
 
 // Keeps the accessors above alive and static until their callers are in this
 // file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_0066a0d0(Unk_0066a0d0_s **p, i32 *v, u8 **d) {
     v[0] = Unk_0066a0d0(p[0]);
     d[0] = Unk_0066a0e0(p[1]);
@@ -304,8 +294,6 @@ void Unk_InlineUser_0066a0d0(Unk_0066a0d0_s **p, i32 *v, u8 **d) {
     Unk_0066a1b0(p[11]);
 }
 struct Obj0066bc60;
-
-void FUN_0066bc60(Obj0066bc60 *o);
 
 struct Unklb1x00692f20Slot {
     int marker; // 0x0, < 0 = unused
@@ -448,7 +436,6 @@ static __declspec(noinline) void Unk_0066a5a0(NUVEC4 *out, f32 x, f32 y, f32 z, 
 }
 
 // Keeps Unk_0066a5a0 alive and static: it has no direct caller in the exe.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_0066a5a0(NUVEC4 *out, f32 *v) {
     Unk_0066a5a0(out, v[0], v[1], v[2], v[3]);
     Unk_0066a5a0(out + 1, v[4], v[5], v[6], v[7]);
@@ -463,7 +450,6 @@ void NuShaderManagerReleaseShader(Unk0066a610Shader *shader) {
 
 extern char *g_unk00ad58fc;
 extern f32 g_nuvec4Unk0093c0a0;
-extern char *g_unk00ad58fc;
 
 struct Unk0066cae0Obj {
     void FUN_0066cae0(i32 a, i32 b);
@@ -512,10 +498,6 @@ struct RenderState {
     ShaderPair *cur;
 };
 
-extern "C" void PCDeviceSetVertexShader(void *shader);
-
-extern "C" void PCDeviceSetPixelShader(void *shader);
-
 void Unk_0066a710(f32 value) {
     g_unk0093c0a0 = value;
 }
@@ -548,8 +530,6 @@ class ShaderSlotsRetr {
     ShaderSlotEntry *FUN_lb1x00692f20(u32 *out);
     ShaderSlotEntry *Retrieve(nushadermtldesc_s const *desc, numtl_s const *mtl, i32 a, i32 b, char c);
 };
-
-void FUN_0066b270(u32 *key, ShaderMtlDescFilter *filter, i32 c);
 
 extern "C" void *NuShaderManagerRetrieveShader(const void *desc, const void *material) {
     return PCShaderSlots->Retrieve(desc, material, 0, 0, false);

@@ -165,7 +165,6 @@ int bgProcIsBgThread(void);
 
 u8 PcGetFlag009d0cd0(void);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void PCShaderObjectInitHLSLPc(NUSHADEROBJECT *shader, const u32 *key, i32 index, const char *vertex_source, i32 vertex_length,
                               const char *pixel_source, i32 pixel_length, i32 version) {
     NuShaderObjectInit(shader, key, index, vertex_source, vertex_length, pixel_source, pixel_length, version);
@@ -327,7 +326,6 @@ static __declspec(noinline) i32 Unk_0066be00(i32 *a, i32 *b) {
 
 // Keeps the two functions above alive and static until their callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_0066bdf0(i32 *a, i32 *b) {
     Unk_0066bdf0(a);
     return Unk_0066be00(a, b);
@@ -559,7 +557,6 @@ static __declspec(noinline) char *Unk_0066c0b0(char *p) {
 
 // Keeps the four accessors above alive and static until their callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_0066c090(i32 *p) {
     Unk_0066c080(p);
     return Unk_0066c090(p) + Unk_0066c0a0(p) + *Unk_0066c0b0((char *)p);
@@ -592,7 +589,6 @@ static __declspec(noinline) char *Unk_0066c100(char *p) {
 
 // Keeps the four accessors above alive and static until their callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_0066c0d0(i32 *p) {
     Unk_0066c0e0(p);
     return Unk_0066c0d0(p) + Unk_0066c0f0(p) + *Unk_0066c100((char *)p);
@@ -625,7 +621,6 @@ static __declspec(noinline) i32 Unk_0066c150(i32 *p) {
 
 // Keeps the four accessors above alive and static until their callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_0066c120(i32 *p) {
     Unk_0066c130(p);
     return Unk_0066c120(p) + Unk_0066c150(p) + *Unk_0066c140((char *)p);
@@ -646,7 +641,6 @@ static __declspec(noinline) i32 Unk_0066c160(Unk_0066c160_s *p, i32 index) {
 }
 
 // Keeps Unk_0066c160 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_0066c160(Unk_0066c160_s *p, i32 index) {
     return Unk_0066c160(p, index) + Unk_0066c160(p, index + 1);
 }
@@ -708,7 +702,6 @@ struct Unk_lb1x00694bc0_s {
     i32 Get();
 };
 
-extern i32 g_unk009cc4c4;
 struct IDirect3DVertexShader9;
 struct IDirect3DPixelShader9;
 class NuShaderObject_66c1c0;

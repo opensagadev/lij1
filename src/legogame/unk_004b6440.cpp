@@ -39,7 +39,7 @@ __declspec(noinline) void EndMissionsMenu() {
     LevTime[3] = 0.6f;
     MenuRememberCursor((menu_s *)&GameMenu[g_unk0096f864]);
     MenuReset();
-    ResetTimer((TIMER_s *)&JoinInTimer, 0.0f);
+    ResetTimer(&JoinInTimer, 0.0f);
 }
 
 // from saga-pc legogame/missions.cpp
@@ -154,7 +154,6 @@ void CompleteLevel(WORLDINFO_s *world);
 
 void PlaySfx(char *name, nuvec_s *position);
 extern WORLDINFO_s *WORLD;
-extern i32 BonusWinFlag;
 
 void MenuUpdateEndMission(MENU *menu) {
     if (menu->menu_time >= 5.0f) {

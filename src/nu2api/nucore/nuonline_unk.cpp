@@ -2,16 +2,6 @@
 
 #include "lb1/nu2api/nucore/common.h"
 
-void NuOnlineInitPS(void);
-
-int NuOnlineHasPlayerSignedInPS(int player);
-
-int NuOnlineHasPlayerDownloadedPS(int player);
-
-int NuOnlineAchievementAchievedPS(int achievement, void *callback);
-
-int NuOnlineAchievementAchievedExPS(int player, int achievement, void *callback);
-
 static i32 isnum(char c) {
     switch (c) {
         case '0':
@@ -30,7 +20,6 @@ static i32 isnum(char c) {
 }
 
 // Keeps isnum alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_006ad5f0(const char *s) {
     i32 n = 0;
     while (isnum(*s)) {

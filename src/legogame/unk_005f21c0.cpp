@@ -1,7 +1,6 @@
 // legogame/unk_005f21c0.cpp: ported from lb1 (tools/mapping/port.py).
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-static f32 NuSinApprox(i32 angle);
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 
@@ -24,7 +23,6 @@ extern i8 *GameCam;
 extern char **TTab;
 extern u16 *g_unk00a9028c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline char *Unk60f560Find(Unk5f21c0Obj *obj) {
     Unk60f560Entry *e = g_unk00acc98c;
     if (e) {

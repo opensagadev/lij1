@@ -126,7 +126,6 @@ i32 Unk6d9ae0Table::FUN_006d9b70(const char *name) {
     return -1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 Unk006d9bd0Gather(i32 m, i32 s) {
     i32 r = !(m & (1 << (s + 11)));
     r = !(m & (1 << (s + 2))) + r * 2;
@@ -305,7 +304,7 @@ bool FUN_006da3b0(Unk6da3b0View *a, f32 *v) {
 void FUN_006da490(Unk6da3b0View *a, f32 *v, f32 *out) {
     const f32 lo = 0.5f;
     const f64 half = 0.5;
-    const f64 hi = (f64)0.51f;
+    const f64 hi = 0.51f;
     NuVecMtxTransform((nuvec_s *)out, (nuvec_s *)v, (numtx_s *)a->mtx);
     if (out[0] < lo) {
         out[0] = lo;
@@ -361,8 +360,6 @@ i32 FUN_006da5c0(f32 *p, u32) {
     }
     return 7;
 }
-
-void FUN_006da490(Unk6da3b0View *o, f32 *pos, f32 *out);
 
 // Trilinear sample of a lighting grid: transforms the point into grid space,
 // picks the 8 surrounding 16-byte cells (three colour triples + a mask each),
@@ -452,7 +449,6 @@ struct Unk6dab80View {
     u32 f8c;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 Fabs6dab80(f32 f) {
     u32 bits = *(u32 *)&f & 0x7fffffff;
     return *(f32 *)&bits;
@@ -475,7 +471,7 @@ bool FUN_006dab80(Unk6dab80View *a, f32 *v, f32 *out) {
 void FUN_006dac60(Unk6dab80View *a, f32 *v, f32 *out) {
     const f32 lo = 0.5f;
     const f64 half = 0.5;
-    const f64 hi = (f64)0.51f;
+    const f64 hi = 0.51f;
     NuVecMtxTransform((nuvec_s *)out, (nuvec_s *)v, (numtx_s *)a->mtx);
     if (out[0] < lo) {
         out[0] = lo;
@@ -506,13 +502,11 @@ struct Unk6dad80View {
     char *f90;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void Unk703550Frac(f32 *fr, f32 *p) {
     fr[0] = p[0] - (f32)(i32)p[0];
     fr[2] = p[2] - (f32)(i32)p[2];
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline u32 Unk703550Face(f32 *fr) {
     if (fr[0] < 0.5f) {
         if (fr[2] < 0.5f) {
@@ -530,7 +524,6 @@ i32 FUN_006dad40(f32 *v) {
     return Unk703550Face(v);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline u8 Unk6dad80Mask(u32 face, u8 **cells) {
     return FUN_006d9fd0(&face, cells[face] + 0xc);
 }
@@ -602,7 +595,6 @@ extern nuvec_s g_29f25cc[6];
 
 void FUN_006c1860(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void SetGlobalsAndCall(nuvec_s *a0, nuvec_s *a3, nuvec_s *a1, nuvec_s *a4, nuvec_s *a2, nuvec_s *a5) {
     g_29f25cc[0] = *a0;
     g_29f25cc[1] = *a1;
@@ -632,7 +624,7 @@ struct Unk6db0e0View {
 void FUN_006db0e0(Unk6db0e0View *a, f32 *v, f32 *out) {
     const f32 lo = 0.5f;
     const f64 half = 0.5;
-    const f64 hi = (f64)0.51f;
+    const f64 hi = 0.51f;
     NuVecMtxTransform((nuvec_s *)out, (nuvec_s *)v, (numtx_s *)a->mtx);
     if (out[0] < lo) {
         out[0] = lo;
@@ -719,8 +711,6 @@ struct Unk6db550Set {
 };
 
 extern const f32 g_unklb1x00867c98, g_unk00ae065c;
-
-void FUN_006da630(char *a, f32 *v, f32 *out);
 
 i32 FUN_006db550(void *obj, nuvec_s *pv, nuvec_s *pout, nuvec_s *paxes) {
     f32 *v = (f32 *)pv;

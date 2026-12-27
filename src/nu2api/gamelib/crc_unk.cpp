@@ -5,28 +5,6 @@
 
 u32 NuRandIntSeeded(u32 *seed);
 
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
-static void NuMtxRotateXInline(f32 *m, i32 a);
-
-static void NuMtxRotateYInline(f32 *m, i32 a);
-
-static void NuMtxRotateZInline(f32 *m, i32 a);
-
-static f32 NuFabs(f32 f);
-
-static f32 NuFdiv(f32 a, f32 b);
-
-static f32 NuFsign(f32 f);
-
-static i16 NuASin(f32 sin);
-
-static f32 NuSinApprox(i32 angle);
-
-static f32 NuCosApprox(i32 angle);
-
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 #define CRC32_POLY 0x04c11db7
 
 extern "C" {
@@ -134,7 +112,6 @@ extern "C" {
 
     // Keeps the header-static copies above alive until their real callers are
     // matched.
-    // Not paired with a LIJ1 address: the functions here need it.
     void Unk_InlineUser_crc_unk(f32 *v, f32 a, i32 i) {
         v[0] = NuSinApprox(i);
         v[1] = NuCosApprox(i);
@@ -146,20 +123,17 @@ extern "C" {
 
     // Keeps the header-static copies above alive until their real callers are
     // matched.
-    // Not paired with a LIJ1 address: the functions here need it.
     void Unk_InlineUser_2_crc_unk(f32 *v, f32 a, i32 i) {
         NuMtxCopyInline(v + 32, v + 16);
         NuMtxRotateYInline(v + 16, i);
     }
 
     // Keeps the NuASin copy above alive.
-    // Not paired with a LIJ1 address: the functions here need it.
     i32 Unk_InlineUser_NuASin_0054e250(f32 a) {
         return NuASin(a);
     }
 
     // Keeps the header-static copies above alive.
-    // Not paired with a LIJ1 address: the functions here need it.
     void Unk_InlineUser_Hs_0054e4c0(f32 *v, i32 i) {
         NuMtxRotateXInline(v + 16, i);
         NuMtxRotateZInline(v + 16, i);

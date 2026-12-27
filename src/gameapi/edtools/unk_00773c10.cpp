@@ -210,17 +210,14 @@ class SceneObject : public SpecialObject { // size 0x2c
     i32 hidden;       // 0x28
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 template <class T> T *CSList<T>::First() {
     return first;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 template <class T> T *CSList<T>::Last() {
     return last;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 template <class T> void CSList<T>::Remove(T *entry) {
     if (entry->next != NULL) {
         entry->next->previous = entry->previous;
@@ -238,7 +235,6 @@ template <class T> void CSList<T>::Remove(T *entry) {
 }
 
 // A NULL position appends at the tail.
-// Not paired with a LIJ1 address: the functions here need it.
 template <class T> void CSList<T>::InsertAfter(T *entry, T *position) {
     if (position != NULL) {
         entry->previous = position;
@@ -478,17 +474,14 @@ void SceneObjectHelper::ClearScene() {
 
 extern ChainOwnerB *g_unk02a1220c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *SceneObject::operator new(size_t size) {
     return g_unk02a1220c->Alloc(size, 1, (i32) "SceneObject", 0);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *SceneInstance::operator new(size_t size) {
     return g_unk02a1220c->Alloc(size, 1, (i32) "SceneInstance", 0);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *EdRefConstruct::operator new(size_t size) {
     return g_unk02a1220c->Alloc(size, 1, (i32) "EdRef", 0);
 }
@@ -534,12 +527,10 @@ struct ScenePool : public ChainOwnerB {
     }
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void SceneObject::operator delete(void *memory) {
     ((ScenePool *)g_unk02a1220c)->Delete(memory, 0x40);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void SceneInstance::operator delete(void *memory) {
     ((ScenePool *)g_unk02a1220c)->Delete(memory, 0xe0);
 }
@@ -560,7 +551,6 @@ struct SceneSlotEntry {
 
 extern SceneSlotEntry g_unk02a123bc[32];
 
-// Not paired with a LIJ1 address: the functions here need it.
 __forceinline SceneObject::SceneObject(i32 owned) {
     scene_id = (i16)theSceneObjectHelper.scene_id;
     editor_owned = owned;
@@ -679,7 +669,6 @@ struct EdRegistry { // size 0x60
 
 extern EdRegistry g_unk0097a770;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SceneDefunctObject(void *object, i32 scene) {
     for (i32 client = 0; client < g_unk0097a7c0; client++) {
         g_unk0097a794[client]->DefunctObject(object, scene, 0, 0);
@@ -795,7 +784,6 @@ struct SplineKnot : public CSListLink<SplineKnot> { // size 0x50
     i16 led_file;                         // 0x44
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void SplineKnot::operator delete(void *memory) {
     ((ScenePool *)g_unk02a1220c)->Delete(memory, 0x60);
 }
@@ -981,15 +969,12 @@ class EdInputStream : public EdStream {
     virtual i32 SerialiseString(char **text, i32 count);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk0076b1f0(char *a, ...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk0076b1e0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_0076b1e0(void *p) {
     Unk0076b1e0(p);
 }
@@ -1309,14 +1294,12 @@ struct SceneObjectSubSystemView {
     void SubRender();
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void EdDrawBegin(i32 mtl) {
     Unk76c430();
     g_unk02a12200 = 1;
     NewMtl = mtl;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void EdDrawEnd() {
     if (g_unk02a12200 != 0) {
         if (g_unk02a12200 == 2 || g_unk02a12200 == 3) {
@@ -1327,7 +1310,6 @@ static inline void EdDrawEnd() {
 }
 
 // Objects outside any scene are always visible.
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 SceneSlotVisible(i32 scene) {
     if (scene < 0) {
         return 1;
@@ -1441,7 +1423,6 @@ void SplinePointList::Clear() {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void VuVecCopy(VuVec &destination, const VuVec &source) {
     destination.x = source.x;
     destination.y = source.y;
@@ -1465,7 +1446,6 @@ i32 SplineKnotList::GetPoint(i32 index, VuVec &point) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline SplineKnotList::~SplineKnotList() throw() {
     SplineKnot *knot;
     while ((knot = first) != NULL) {
@@ -1565,7 +1545,6 @@ void SplineObject::GenBezierPoints() {
 #define EDREF_SPLINE_CLOSED ((i32)0x80000004)
 
 // EdRef::GetMemberData (0x79d600), visible here so it is inlined.
-// Not paired with a LIJ1 address: the functions here need it.
 inline void EdRef::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) {
     void *member = (u8 *)object + member_offset;
     i32 type_size = GetTypeSize(requested_type, data_size);
@@ -1577,7 +1556,6 @@ inline void EdRef::GetMemberData(void *object, i32 requested_type, void *data, i
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 SplineSafeDivide(f32 numerator, f32 denominator) {
     if (numerator == 0.0f || denominator == 0.0f) {
         return 0.0f;
@@ -2139,7 +2117,7 @@ void EdFileOutputStream::EndBlock() {
         Unk0076b1e0();
     }
     position = block_positions.items[--block_positions.count];
-    end = (i32)NuFilePos(file);
+    end = NuFilePos(file);
     size = end - position;
     NuFileSeek(file, position, 0);
     SerialiseBuffer(&size, sizeof(size), 1);
@@ -2307,7 +2285,6 @@ void SplineHelper::Unk54(i32 a, i32 b) {
     GeneratePoints(a, b);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 SplineHelper::SplineHelper() {
 }
 
@@ -2352,7 +2329,6 @@ extern i32 g_unk02a12230;
 extern i32 g_unk02a12244; // saga: EdType_VuMtx
 
 // EdRefAttribute::GetAttributeData (0x7994f0) as inlined into its callers.
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void EdMemberGetValue(EdMember &member, i32 attribute, i32 requested_type, void *data, i32 data_size) {
     EdRefAttribute *reference = member.reference;
     if (reference->attributes & attribute) {
@@ -2435,7 +2411,6 @@ i32 ClassObjectList::GetAveragePosition(VuVec &average) {
     return count;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline f32 VuVecMagnitude(VuVec &vector) {
     f32 z = vector.z;
     f32 y = vector.y;
@@ -2444,7 +2419,6 @@ static __forceinline f32 VuVecMagnitude(VuVec &vector) {
     return NuFsqrt(squared);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline VuVec operator-(const VuVec &a, const VuVec &b) {
     VuVec difference;
     difference.x = a.x - b.x;
@@ -2453,7 +2427,6 @@ static inline VuVec operator-(const VuVec &a, const VuVec &b) {
     return difference;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline VuVec operator+(const VuVec &a, const VuVec &b) {
     VuVec sum;
     sum.x = a.x + b.x;
@@ -2462,7 +2435,6 @@ static inline VuVec operator+(const VuVec &a, const VuVec &b) {
     return sum;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline VuVec operator*(const VuVec &a, f32 scale) {
     VuVec product;
     product.x = a.x * scale;
@@ -2714,12 +2686,10 @@ void EdRefPlaceable::GetMemberData(void *object, i32 requested_type, void *data,
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) static f32 NuVecMagSqrOutline(f32 *v) {
     return v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void EdSetRow(f32 *row, f32 x, f32 y, f32 z) {
     row[0] = x;
     row[1] = y;
@@ -2779,7 +2749,6 @@ struct EdViewOwner {
 extern i32 g_unk02a12218;
 extern i32 g_unk02a12220;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 EdStreamIncludesClass(EdStream &stream, EdClassEntry *object_class) {
     i32 result = 1;
     if (stream.flag_bits.not_in_state) {
@@ -2964,7 +2933,6 @@ struct __declspec(novtable) EdRefSerialise : EdRef {
     void Serialise(EdStream &stream, i32 *class_mapping);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 EdStreamIncludesMember(EdStream &stream, EdRef *member, i32 *class_mapping) {
     i32 result = 1;
     if (stream.flags & 0x400000) {
@@ -3280,7 +3248,6 @@ namespace {
     };
 
     // Out of class: VC8 takes no register summary from an inline function.
-    // Not paired with a LIJ1 address: the functions here need it.
     __declspec(noinline) void EdClassAddStandIn::AddType(EdRef *member) {
         member->next = NULL;
         member->previous = members.last;
@@ -3404,7 +3371,7 @@ i32 LevelEditor::Load(char *filename, VARIPTR *buffer, VARIPTR *buffer_end_in, i
     loaded = 0;
     for (i32 level = 0; level < g_unk0097a7a0; level++) {
         if (level >= 0 && level < g_unk0097a7a0) {
-            suffix = (char *)g_unk0097a784 + level * 0x20;
+            suffix = g_unk0097a784 + level * 0x20;
         } else {
             suffix = NULL;
         }
@@ -3479,7 +3446,7 @@ i32 LevelEditor::Save() {
         for (i32 level = 0; level < g_unk0097a7a0; level++) {
             char *suffix;
             if (level >= 0 && level < g_unk0097a7a0) {
-                suffix = (char *)g_unk0097a784 + level * 0x20;
+                suffix = g_unk0097a784 + level * 0x20;
             } else {
                 suffix = NULL;
             }
@@ -3613,7 +3580,6 @@ struct EdObjectClassView {
     EdClass *object_class; // 0x04
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline EdClass *FindClass(EdRegistry *registry, char *name) {
     for (i32 index = 0; index < registry->class_count; index++) {
         if (NuStrICmp(registry->classes[index].name, name) == 0) {
@@ -3623,7 +3589,6 @@ static __forceinline EdClass *FindClass(EdRegistry *registry, char *name) {
     return NULL;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline char *MapClassName(EdRegistry *registry, char *name) {
     for (i32 index = 0; index < registry->mapping_count; index++) {
         if (NuStrICmp(registry->mappings[index].source, name) == 0) {
@@ -3633,7 +3598,6 @@ static __forceinline char *MapClassName(EdRegistry *registry, char *name) {
     return name;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void *CreateClassObject(EdObjectClassView *interface_view, void *source, i32 context) {
     i32 hook_result = 0;
     if (g_unk0097a798 != NULL && interface_view->object_class != NULL && (interface_view->object_class->flags & 0x100000) != 0) {
@@ -3646,7 +3610,6 @@ static __forceinline void *CreateClassObject(EdObjectClassView *interface_view, 
     return object;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void NotifyCreateClassObject(void *object, EdClass *object_class, i32 flags) {
     for (i32 client = 0; client < g_unk0097a7c0; client++) {
         g_unk0097a794[client]->Unk00(object, (i32)object_class, 0, 0, 0, flags);
@@ -3836,7 +3799,6 @@ static void PCVertexElementFill(D3DVERTEXELEMENT9 *element, u16 stream, u16 offs
 }
 
 // Keeps PCVertexElementFill alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_00779f00(D3DVERTEXELEMENT9 *element, u16 stream, u16 offset, u8 type, u8 method, u8 usage, u8 usage_index) {
     PCVertexElementFill(element, stream, offset, type, method, usage, usage_index);
     PCVertexElementFill(element + 1, stream, offset, type, method, usage, usage_index);
@@ -3886,7 +3848,6 @@ static __declspec(noinline) void Unk_00779f80(f32 *out, f32 x, f32 y, f32 z, f32
 }
 
 // Keeps Unk_00779f80 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_00779f80(f32 *out, const f32 *v) {
     Unk_00779f80(out, v[0], v[1], v[2], v[3]);
     Unk_00779f80(out + 4, v[4], v[5], v[6], v[7]);

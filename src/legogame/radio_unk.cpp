@@ -6,8 +6,6 @@
 #include <stddef.h>
 #include <string.h>
 
-static f32 NuSinApprox(i32 angle);
-
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 
 typedef struct GIZMOSYS_s GIZMOSYS;

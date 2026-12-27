@@ -579,7 +579,6 @@ typedef union DWA_CURVE_CELL { // size 0x4
     void *encoded;
 } DWA_CURVE_CELL;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
     matrix->m02 = -matrix->m02;
     matrix->m12 = -matrix->m12;
@@ -601,7 +600,6 @@ void NuMtxScaleVU0(NUMTX *, NUVEC *);
 
 void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesVecZero(NUVEC *v) {
     v->x = v->y = v->z = 0.0f;
 }
@@ -661,7 +659,6 @@ static inline f32 Ani3GetBlend6(u32 bits, i32 sub_key) {
 #define ANI3_1648_LAST_KEY(keys) ((((keys)[2] & 0xf000) >> 8) | (((keys)[3] & 0xf000) >> 4) | ((keys)[1] >> 12))
 
 // from saga-pc nu2api/nu3d_includes.cpp (CalcValue1648)
-// Not paired with a LIJ1 address: the functions here need it.
 f32 CalcValue1648(char *data, i32 quarter, i32 stride, f32 fraction, ANI3_SCALEMIN *scale_min) {
     u16 *keys;
     u16 *next;
@@ -758,13 +755,11 @@ void FUN_006e3b10(unsigned char *data, int quarter, int stride, float *scale, fl
 }
 
 extern u8 ForcePlayEndFrame;
-extern u8 ForceEulerToQuat;
 extern u8 CurveGroupMasks[];
 extern u8 KeyStructSizes[];
 
 void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az);
 
-void FUN_006e3b10(unsigned char *data, int quarter, int stride, float *scale, float *out0, float *out1);
 extern struct numtx_s vumtx_identity;
 
 // Quaternion joint player (saga-pc ANI_SimpleAni3PlayerV4Joint_EulerQuat with
@@ -1695,7 +1690,6 @@ f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *cu
 
 extern u8 NuAnimDataBitCount[256];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
     i32 key = 0;
     NUANIM_LEGACY_KEY *first;
@@ -1741,7 +1735,6 @@ static f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 f32 (*Unk_CurveEvalUser_006e5aa0(void))(NUANIM_LEGACY_CURVE *, NUANIM_TIME2 *) {
     return NuAnimCurveCalcVal2;
 }
@@ -2019,7 +2012,6 @@ void NuAnimCurve2SetApplyToJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_fl
 
 extern i32 special_debug;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuDebugUnk006d46e0(...) {
 }
 

@@ -73,7 +73,6 @@ void JobOccUnk00711b30(float *a, float *b, float *c) {
     NuVecMax((nuvec_s *)a, (nuvec_s *)b, (nuvec_s *)c);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void JobOccVec3TransformMtx(float *d, const float *v, const float *m) {
     d[0] = v[0] * m[0] + v[1] * m[4] + v[2] * m[8] + m[12];
     d[1] = v[0] * m[1] + v[1] * m[5] + v[2] * m[9] + m[13];
@@ -210,7 +209,6 @@ extern "C" void *NuMemAllocFn(int size, const char *file, int line);
 
 // Projects each item's 4 points, builds a min/max pair per item and drops
 // the items whose box is outside clip space; returns the number kept.
-// Not paired with a LIJ1 address: the functions here need it.
 int JobOccUnk00712520(JobOccVec **out, JobOccSrc *src, const float *m) {
     // The local names and their declaration order give the /Od stack slots.
     JobOccVec *numP; // corner being projected
@@ -352,7 +350,7 @@ void JobOccRun(JobOccJob *job) {
         }
         int state = (signed char)JobOccGet2Bits((const unsigned char *)occlusion, pos);
         if (state == 1) {
-            if (JobOccUnk00711fa0((const float *)&pBox[j * 2], (const float *)countBuf, (void *)buffer, (unsigned int)keptData)) {
+            if (JobOccUnk00711fa0((const float *)&pBox[j * 2], (const float *)countBuf, buffer, (unsigned int)keptData)) {
                 JobOccSet2Bits((unsigned char *)occlusion, pos, 0);
             }
         }

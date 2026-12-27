@@ -17,12 +17,10 @@ u8 NuToLower(u8 c);
 
 // Empty debug hook; the original's callers know it clobbers nothing, so it
 // is defined (not inlined) in this TU.
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk006a94f0(...) {
 }
 
 // Second empty debug hook (get_tok_rdpf's unknown-character report).
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk006a9500(...) {
 }
 
@@ -66,12 +64,9 @@ struct NuPadCurvePoint {
 
 extern int g_nuPadUnk9707bc;
 extern int g_nuPadUnk9707e8;
-extern NUAPI nuapi;
 extern short g_nuPadUnkb0386c; // CurrentStringBank
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-
-void NuPadOpenPS(NUPAD *pad);
 
 void NuLanguageInitPS(void);
 
@@ -94,7 +89,6 @@ struct NuPadUnk006ae2e0 {
 // TCS layout, from saga-pc nu2api/nucore/nustring.h
 typedef u16 NUWCHAR;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuStrNCmp(const char *a, const char *b, int n) {
     if (!a) {
         return -1;
@@ -145,10 +139,6 @@ typedef struct nustringbank_s {
     int max_strings;
 } NUSTRINGBANK;
 
-extern NUSTRINGBANK StringBank[3];
-extern NUWCHAR *NuBlankString;
-
-// Not paired with a LIJ1 address: the functions here need it.
 static char *NuStrRChr(char *s, char c) {
     char *p = s;
     while (*p) {
@@ -172,7 +162,6 @@ int NuStrLenW(const unsigned short *s);
 
 // Inline twin of NuAsciiToUnicode: the original inlines the conversion in
 // NuStringTableSaveCharacterList but calls it out of line elsewhere.
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline int NuAsciiToUnicodeInl(unsigned short *dst, const char *src) {
     int n = 0;
     *dst = 0;
@@ -187,12 +176,10 @@ static __forceinline int NuAsciiToUnicodeInl(unsigned short *dst, const char *sr
 
 // --- probably nupad proper ---------------------------------------------------
 
-void Unk00519860(int);
 extern int g_nuPadUnk9707b8;
 extern int g_nuPadUnkb0383c;
 extern int g_nuPadUnkb03840;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuPadRecordEndFrame(void) {
     if (nuapi.pad_record.is_recording) {
         nuapi.pad_record.is_recording = 0;
@@ -281,7 +268,6 @@ int Unklb1x006d3060(int file);
 
 int Unklb1x006d2fe0(int file, int offset, int whence);
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline __int64 NuFileOpenSize(int id) {
     if (id >= 0x2000) {
         return Unklb1x006d3060(id);
@@ -302,7 +288,6 @@ inline __int64 NuFileOpenSize(int id) {
     return file_info[id - 1].file_len;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __int64 NuMemFilePos(int id) {
     if (id >= 0x800) {
         NuFileUnkae4ed0 *e = &g_nuFileUnkae4ed0[id - 0x800];
@@ -337,7 +322,6 @@ extern int numdevices;
 
 int NuStrNICmp(const char *a, const char *b, int n);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static NUFILEDEVICE *NuFileGetDeviceFromPath(char *path) {
     NUFILEDEVICE *device;
     int i;
@@ -360,14 +344,10 @@ static NUFILEDEVICE *NuFileGetDeviceFromPath(char *path) {
     return device;
 }
 
-extern NUFILEDEVICE enum_devices[];
 extern int nufile_lasterror;
-
-__int64 NuFilePos(int file);
 
 static int NuFileWrite(int file, void *data, int size);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuIsAlNum(char c) {
     switch (c) {
         case '0':
@@ -455,9 +435,6 @@ static FILEEXTINFO extensions[0x60];
 static int num_extensions;
 extern int g_unk00970750;
 
-int IsUnk00920825Set(void);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static int MatchExtension(char *extension, char *path_end, int path_len) {
     while (*extension != '\0') {
         --path_end;
@@ -477,7 +454,6 @@ static int MatchExtension(char *extension, char *path_end, int path_len) {
     return 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void AddExtension(char *extension, int type, int platform) {
     FILEEXTINFO *next = &extensions[num_extensions];
     int len = NuStrLen(extension);
@@ -494,7 +470,6 @@ static void AddExtension(char *extension, int type, int platform) {
     num_extensions++;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuFileExtInitEx(int flags) {
     memset(extensions, 0, sizeof(extensions));
     num_extensions = 0;
@@ -590,7 +565,6 @@ static void NuFileExtInitEx(int flags) {
     AddExtension(".ran", 0, -1);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static FILEEXTINFO *NuFileExtGetInfo(char *path, int path_len) {
     if (path_len == 0) {
         path_len = NuStrLen(path);
@@ -608,7 +582,6 @@ static FILEEXTINFO *NuFileExtGetInfo(char *path, int path_len) {
 
 __int64 NuMemFileSeek(int file, __int64 offset, int whence);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __int64 NuFileSeek(int file, __int64 offset, int whence) {
     FILEINFO *info;
 
@@ -649,7 +622,6 @@ struct NUDATOPENFILEINFO {
 
 int NuFileRead(int file, void *buf, int size);
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline int NuMemFileWrite(int file, void *data, int size) {
     file -= 0x400;
     size = g_nuFileUnkafaff0[file].end - g_nuFileUnkafaff0[file].i8 + 1 < size
@@ -662,7 +634,6 @@ inline int NuMemFileWrite(int file, void *data, int size) {
     return size;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuFileWrite(int file, void *data, int size) {
     if (file >= 0x1000) {
         return 0;
@@ -686,10 +657,6 @@ static NuFileAddress *addr_pos;
 static int pos_count;
 static int ref_count;
 
-__int64 NuFilePos(int file);
-
-int NuFileWrite(int file, void *data, int size);
-
 struct nufile_info_s {
     unsigned char pad0[0x10];
     char second; // 0x10
@@ -701,7 +668,6 @@ struct nufile_info_s {
     short year; // 0x16
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuFreeFPar(NUFPAR *parser) {
     parser->file_buf = NULL;
 }
@@ -711,7 +677,6 @@ static int old_line_pos;
 #define CLAMP_WIDE_LINE(pos) pos &((parser->line_buf_size >> 1) - 1)
 #define CLAMP_WIDE_WORD(pos) pos &((parser->word_buf_size >> 1) - 1)
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuFParGetWordW(NUFPAR *parser) {
     unsigned short *line = (unsigned short *)parser->line_buf;
     unsigned short *word = (unsigned short *)parser->word_buf;
@@ -779,7 +744,6 @@ int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
 
 // Opens through the current data file system (the global swapped by
 // NuWin32SetDFS).
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuFileOpen(char *path, int mode) {
     return NuFileOpenDF(path, mode, curr_dat, 0);
 }
@@ -819,7 +783,6 @@ struct NUDATHDR {
 
 extern int nufile_buffering_enabled;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static bool NuFileIsTxt(char *path) {
     if (NuStrICmp(NuStrRChr(path, '.'), ".txt") == 0) {
         return true;
@@ -833,7 +796,6 @@ int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode);
 
 void Unk006a9510(...);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuFileStatus(int file) {
     int _unused = 0;
 
@@ -850,7 +812,6 @@ static int NuFileStatus(int file) {
     return _unused;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet) {
     char buf[256];
     __int64 len;
@@ -928,20 +889,14 @@ inline int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet) {
 
 extern int nufile_lsn_allowed;
 
-__int64 NuFileSeek(int file, __int64 offset, int whence);
-
 int NuFileReadUnk006b55a0(int file, void *dst, int size);
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static inline int NuFileReadInt(int file) {
     int v;
     NuFileReadUnk006b55a0(file, &v, 4);
     return v;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline int NuFileSmallSeekStart(int file, int offset) {
     if (g_nuFileUnklb1x_0b0_38a4 == 0) {
         return 0;
@@ -953,7 +908,6 @@ static __forceinline int NuFileSmallSeekStart(int file, int offset) {
     return offset;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline __int64 NuFileSeekStart(int file, __int64 offset) {
     FILEINFO *info;
 
@@ -1051,7 +1005,6 @@ extern f32 g_unk029f3b40;
 
 extern void NuTimeGetTicksPS(u32 *low, u32 *high);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuTimeGetChecked(NUTIME *t) {
     NuTimeGetTicksPS(&t->low, (u32 *)&t->high);
     if (t->high < 0) {
@@ -1059,7 +1012,6 @@ static inline void NuTimeGetChecked(NUTIME *t) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuTimeSubInl(NUTIME *t, NUTIME *a, NUTIME *b) {
     if (a->low >= b->low) {
         t->low = a->low - b->low;
@@ -1194,7 +1146,6 @@ void NuPadRecordInit(int mode, char *filepath, VARIPTR *buffer, VARIPTR end, int
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline u16 NuFileReadWChar(int file) {
     i16 value = 0;
     NuFileRead(file, &value, sizeof(u16));
@@ -1283,10 +1234,6 @@ int GetLineW(u16 *line, int file) {
     }
 }
 
-int NuFileWrite(int file, void *data, int size);
-
-int NuFileWrite(int file, void *data, int size);
-
 typedef struct _nugenericpad_s {
     unsigned char is_valid;
     int mapped_to_pad;
@@ -1342,14 +1289,10 @@ typedef struct _nugenericpad_s {
 #define NUPAD_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define NUPAD_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuPadGetMaxGamePads(void) {
     return g_nuPadUnk9707bc;
 }
 
-extern int g_nuPadUnkb03840;
-
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuPadRecordPlay(NUGENERICPAD *pad) {
     VARIPTR *record_ptr;
 
@@ -1414,7 +1357,6 @@ extern int g_nuPadUnkb03888;
 
 #define SCANNED ((NUGENERICPAD *)g_nuPads)
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuPadUpdatePads(void) {
     int max_interface_devices;
     int max_game_pads;
@@ -1546,8 +1488,6 @@ static void NuPadUpdatePads(void) {
 
 // --- nulanguage.cpp ---------------------------------------------------------
 
-void NuLanguageInitPS(void);
-
 // --- nustring_c.cpp wide helpers (saga bodies; Mac order NuToUpperW,
 // NuToLowerW, NuStrCatW, NuStrNCatW, NuStrCpyW, NuStrNCpyW, NuStrChrW,
 // NuStrRChrW, NuStrLenW, NuStrStrW, NuStrCmpW) -------------------------------
@@ -1559,7 +1499,6 @@ static unsigned short bad_equiv[][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i'
 extern unsigned short *bad_fluff;
 static NUWCHAR **BadWords;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuStringCharEquiv(unsigned short a, unsigned short b) {
     int i = 0;
     if (a == b) {
@@ -1596,7 +1535,6 @@ extern char *rdp_multichar_tokens;
 
 static int GetMultiCharToken(char *s);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int isnumordot(char c) {
     if ((c >= '0' && c <= '9') || c == '.') {
         return 1;
@@ -1604,7 +1542,6 @@ static int isnumordot(char c) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void get_tok_rdpf(RDPFCTXT *ctx) {
     char var_name_buf[256];
     float multiplier;
@@ -1780,7 +1717,6 @@ typedef union REG {
 } REG;
 
 // Length of the multi-character token that s starts with, or 0.
-// Not paired with a LIJ1 address: the functions here need it.
 static int GetMultiCharToken(char *s) {
     char *tok = rdp_multichar_tokens;
 
@@ -1796,7 +1732,6 @@ static int GetMultiCharToken(char *s) {
 
 static float f_expr(RDPFCTXT *ctx);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static float prim_rdpf(RDPFCTXT *ctx) {
     float expr;
 
@@ -1825,7 +1760,6 @@ static float prim_rdpf(RDPFCTXT *ctx) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static float term_rdpf(RDPFCTXT *ctx) {
     float term = prim_rdpf(ctx);
 
@@ -1845,7 +1779,6 @@ static float term_rdpf(RDPFCTXT *ctx) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static float f_expr(RDPFCTXT *ctx) {
     float expr = term_rdpf(ctx);
 
@@ -1865,7 +1798,6 @@ static float f_expr(RDPFCTXT *ctx) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static float NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn) {
     RDPFCTXT ctx;
 
@@ -1876,8 +1808,6 @@ static float NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn) {
     return f_expr(&ctx);
 }
 
-extern i32 g_unk00b03880;
-
 typedef struct rdpictxt_s {
     int cur_tok;
     int cur_val;
@@ -1886,9 +1816,6 @@ typedef struct rdpictxt_s {
     nurdpgetvarfn *get_var_fn;
 } RDPICTXT;
 
-int NuIsAlNum(char c);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static int ishexnum(char c) {
     switch (c) {
         case '0':
@@ -1919,7 +1846,6 @@ static int ishexnum(char c) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int hexcodetoint(char c) {
     switch (c) {
         case '0':
@@ -1952,7 +1878,6 @@ static int hexcodetoint(char c) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int isnum(char c) {
     switch (c) {
         case '0':
@@ -1971,7 +1896,6 @@ static int isnum(char c) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void get_tok_rdpi(RDPICTXT *ctx) {
     char variable[256];
     int length;
@@ -2176,7 +2100,6 @@ static void get_tok_rdpi(RDPICTXT *ctx) {
 
 static int i_expr(RDPICTXT *ctx);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int prim(RDPICTXT *ctx) {
     int expr;
 
@@ -2209,7 +2132,6 @@ static int prim(RDPICTXT *ctx) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int term(RDPICTXT *ctx) {
     int term = prim(ctx);
 
@@ -2257,7 +2179,6 @@ static int term(RDPICTXT *ctx) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int i_expr(RDPICTXT *ctx) {
     int rhs;
     int expr = term(ctx);
@@ -2300,7 +2221,6 @@ static int i_expr(RDPICTXT *ctx) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 int NuRDPI_6b6950(char *input) {
     RDPICTXT ctx;
 
@@ -2319,8 +2239,6 @@ struct NuFileReadBlock {
 
 static NuFileReadBlock nufile_blkinfo[1024];
 static int blkcnt = 1;
-
-__int64 NuFilePos(int file);
 
 struct NuFileWriteBlock {
     int tag;
@@ -2362,7 +2280,6 @@ static i32 fpk_err;
 
 extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static u32 CalcChecksum(void *data, i32 len) {
     unsigned char *bytes;
     u32 sum;
@@ -2376,7 +2293,6 @@ static u32 CalcChecksum(void *data, i32 len) {
     return sum;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void DecryptData(NUFILEPAKHDR *hdr, u32 data_len, unsigned char *key, i32 key_len) {
     unsigned char *bytes;
     i32 i;
@@ -2395,7 +2311,6 @@ static void DecryptData(NUFILEPAKHDR *hdr, u32 data_len, unsigned char *key, i32
     hdr->flags &= ~1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static NUFILEPAKITEM *GetItems(NUFILEPAKHDR *hdr) {
     switch (hdr->type) {
         case 0x12345678:
@@ -2407,7 +2322,6 @@ static NUFILEPAKITEM *GetItems(NUFILEPAKHDR *hdr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size) {
     NUFILEPAKHDR *hdr;
     NUFILEPAKITEM *item;
@@ -2420,7 +2334,7 @@ static i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32
         item = &item[item_handle];
         if (!item->attr.removed) {
             if (addr != NULL) {
-                *addr = (void *)((char *)hdr_ptr + item->data_offset);
+                *addr = (char *)hdr_ptr + item->data_offset;
             }
             if (size != NULL) {
                 *size = item->size;
@@ -2526,7 +2440,6 @@ void *NuFilePakLoadKeyPrePad(char *filepath, VARIPTR *buf, VARIPTR buf_end, i32 
     return hdr;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 NuFilePakGetItem(void *hdr_ptr, char *item_name) {
     char buf[256];
     NUFILEPAKITEM *items;
@@ -2563,7 +2476,6 @@ static i32 NuFilePakGetItem(void *hdr_ptr, char *item_name) {
 }
 
 // Opens a file held in the small-file pak (g_nuFileUnklb1x_0b0_38a4) as id 0x2000.
-// Not paired with a LIJ1 address: the functions here need it.
 int NuFileSmallFileOpen(char *path) {
     int item;
 
@@ -2617,7 +2529,6 @@ extern "C" void NuPPUnpack(void *source, void *destination);
 
 // NuFileSeek's whence 0 path as NuPPLoadBuffer has it inlined: the mem and dat
 // levels are inlined too, and the dat file's own seek stays a call.
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline __int64 NuDatFileSeekLoad(int file, __int64 offset) {
     NuFileUnkae4ed0 *info;
     NUDATOPENFILEINFO *open_info;
@@ -2633,7 +2544,6 @@ static __forceinline __int64 NuDatFileSeekLoad(int file, __int64 offset) {
     return info->i10;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline __int64 NuMemFileSeekLoad(int file, __int64 offset) {
     if (file >= 0x800) {
         return NuDatFileSeekLoad(file, offset);
@@ -2643,7 +2553,6 @@ static __forceinline __int64 NuMemFileSeekLoad(int file, __int64 offset) {
     return g_nuFileUnkafaff0[file].i8 - g_nuFileUnkafaff0[file].start;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline __int64 NuFileSeekLoad(int file, __int64 offset) {
     FILEINFO *info;
 
@@ -2665,7 +2574,6 @@ static __forceinline __int64 NuFileSeekLoad(int file, __int64 offset) {
     return NuPSFileLSeek(file, offset, 0);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline int NuPPLoadBuffer(int file, void *buf, int buf_size) {
     int size;
     int loaded;
@@ -2805,8 +2713,6 @@ int NuFileCopy(char *dst, char *src) {
     return NuFileCopyEx(dst, src, buf, 0x400);
 }
 
-int NuFileStatus(int file);
-
 // --- nuqt (saga nu2api/nucore/nuqt.cpp) -------------------------------------
 
 struct nuqtdim_s {
@@ -2846,5 +2752,3 @@ struct nuqthdr_s {
     i32 field_30;
     i32 field_34;
 };
-
-extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);

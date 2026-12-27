@@ -9,5 +9,3 @@ void Unk_00618b00(void) {
         *g_unk00ad17f4 = 0xffffffff;
     }
 }
-
-extern u32 *g_unk00ad17f4;

@@ -108,7 +108,6 @@ void Door_Reset() {
 }
 
 extern i32 Door_UseCutCam;
-extern WORLDINFO_s *WORLD;
 extern char Door_ExitCameraSplineName[];
 extern nuvec_s Door_CutCamPos0;
 extern nuvec_s Door_CutCamPos1;
@@ -146,7 +145,6 @@ struct Unklb1x009ca958 {
     u8 pad2801[0x2e90 - 0x2801];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 StartDoorPositions(void) {
     Door_Start = 0;
     if (Door_ExitName[0] != '\0') {

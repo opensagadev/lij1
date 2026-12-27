@@ -389,7 +389,6 @@ struct Unk5edb70B {
     u32 f4;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) u32 PlayerItems_CombineFlags(Unk5edb70A *a, Unk5edb70B *b) {
     u32 r = 0;
     if (a) {
@@ -416,7 +415,6 @@ struct Unklb1x_5ed_c20World {
     char *f5230;
 };
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
 
 struct Unklb1x_5ed_b90Id {
     u32 flags;
@@ -429,7 +427,6 @@ struct Unk5edb90Bits {
     u32 valid : 1;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 FUN_lb1x005edb90(Unklb1x_5ed_b90Id *out, Unklb1x_5ed_c20World *world, char *item) {
     if (out) {
         memset(out, 0, 8);
@@ -447,7 +444,6 @@ i32 FUN_lb1x005edb90(Unklb1x_5ed_b90Id *out, Unklb1x_5ed_c20World *world, char *
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 char *FUN_lb1x005edc20(Unklb1x_5ed_c20World *world, u32 *id) {
     if (world == 0) {
         world = ((Unklb1x_5ed_c20World *)WORLD);
@@ -500,7 +496,6 @@ struct UnkDstView {
     u16 f14;
 };
 struct Unklb1x_639_100Obj;
-extern i32 g_unk00acc0c0;
 
 extern "C" i32 DeletePlatinst(i32 index);
 
@@ -612,7 +607,6 @@ struct Unk5d4710View {
     i32 field238;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void PlayerItem_ReleaseBlowup(u32 *id, u32 flag) {
     if (id != 0) {
         char *p = FUN_lb1x005edc20(((Unklb1x_5ed_c20World *)WORLD), id);
@@ -628,7 +622,6 @@ void PlayerItem_ReleaseBlowup(u32 *id, u32 flag) {
 }
 
 extern f32 FRAMETIME;
-extern i32 g_unk00acc978;
 extern f32 g_unk00acc0a0;
 extern i32 g_unk00acc0a4;
 
@@ -788,8 +781,6 @@ struct Unklb1x_5f0_f60Item {
     Unk5f0f60Cnt *p8;
 };
 
-extern f32 FRAMETIME;
-
 struct Unk5d47c0 {
     char pad0[0x30];
     nuvec_s pos;
@@ -817,11 +808,11 @@ void FUN_005d47c0(Unk5d47c0 *o, f32 dt) {
         n.y = -o->vel.y;
         n.z = -o->vel.z;
         a = NuAtan2D(n.x, n.z);
-        NuVecRotateY(&v, &n, -(i32)a);
+        NuVecRotateY(&v, &n, -a);
         b = (u16)(NuAtan2D(-v.y, v.z) + 0x4000);
     } else {
         a = NuAtan2D(o->vel.x, o->vel.z);
-        NuVecRotateY(&v, &o->vel, -(i32)a);
+        NuVecRotateY(&v, &o->vel, -a);
         b = (u16)(NuAtan2D(-v.y, v.z) + 0x4000);
     }
     NuMtxSetRotationX((numtx_s *)o, b);
@@ -933,7 +924,7 @@ void FUN_005d4940(Unk5d4940Obj *o) {
     w.y = NuSinApprox((i32)(k * 32768.0)) * u + w.y;
     if ((o->type->flags & 0x2020000) != 0) {
         u16 a = NuAtan2D(w.x, w.z);
-        NuVecRotateY(&v, &w, -(i32)a);
+        NuVecRotateY(&v, &w, -a);
         u16 b = (u16)(NuAtan2D(-v.y, v.z) + 0x4000);
         NuMtxSetRotationX((numtx_s *)o, b);
         NuMtxRotateY((numtx_s *)o, a);
@@ -1002,7 +993,6 @@ struct Unklb1x_5f0_c80Part {
     Unklb1x_5f0_c80Type *type;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 FUN_lb1x005f0c80(Unklb1x_5f0_c80Part *p) {
     i32 r = PartDraw_Flickerer((PART_s *)p);
     if (r != 0) {
@@ -1012,7 +1002,7 @@ i32 FUN_lb1x005f0c80(Unklb1x_5f0_c80Part *p) {
         if ((p->f148 & 2) != 0 && (p->f21a & 4) != 0 && p->type != 0 && (p->type->flags & 0x800000000ULL) != 0) {
             p->f148 &= ~0x200;
             if (p->f14c != 0) {
-                u32 num = (u32)((u8 *)p - (u8 *)Part) / 0x250;
+                u32 num = (u32)((u8 *)p - Part) / 0x250;
                 Unklb1x_5f0_c80Raw mraw = p->mtx;
                 u32 idx = num & 3;
                 numtx_s *m = (numtx_s *)&mraw;
@@ -1037,7 +1027,6 @@ i32 FUN_lb1x005f0c80(Unklb1x_5f0_c80Part *p) {
     return r;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 FUN_lb1x005f0f60(u8 *obj, Unklb1x_5f0_f60Item *item) {
     if (obj != 0 && item != 0) {
         for (i32 i = 0; i < item->p8->b_fd; i++) {
@@ -1133,7 +1122,6 @@ struct Unklb1x_5f1_810View {
     u16 field;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_005d5270(u8 *obj) {
     NULISTHDR *list = (NULISTHDR *)(obj + 0xb18);
     *(u64 *)(obj + 0xb40) = 0;
@@ -1241,7 +1229,6 @@ void FUN_005d5410(char *o) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_lb1x005f13d0(Unklb1x_5f1_3d0Obj *o) {
     if (o != 0) {
         o->f38 = 0;
@@ -1354,7 +1341,6 @@ struct V5f1620b {
     u16 f5a;
 };
 
-extern u8 *Part;
 extern i32 MAXPARTS;
 
 V5d56b0 *FUN_005d56b0(V5d56b0 *ref, f32 range, f32 extra, V5d56b0 *only) {
@@ -1525,13 +1511,7 @@ struct Unk5f1Tgt {
     f32 z;
 };
 
-static f32 NuSinApprox(i32 angle);
-extern i32 MAXPARTS;
-extern u8 *Part;
-
 i32 PlayerItems_DontPickUpItemType(void *obj, void *type);
-
-void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 struct Unklb1x005f25e0Opts {
     char pad0[0xc];
@@ -1607,7 +1587,6 @@ struct Unklb1x_5f2_880Set {
     i8 cur;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_lb1x005f2880(Unklb1x_5f2_880Set *set, f32 *pos, f32 r, u32 color) {
     nuvec_s c;
     f32 *pos_local = pos;
@@ -1624,7 +1603,7 @@ void Unk_lb1x005f2880(Unklb1x_5f2_880Set *set, f32 *pos, f32 r, u32 color) {
         hi.x = pos_local[0] + r;
         hi.y = pos_local[1] + r;
         hi.z = pos_local[2] + r;
-        NuMtxSetTranslation((numtx_s *)&m, (nuvec_s *)pos_local);
+        NuMtxSetTranslation(&m, (nuvec_s *)pos_local);
         if (NuCameraClipTestExtents(&lo, &hi, 0, 0.0f, 0) != 0) {
             if (set->cur == set->count) {
                 set->entries[set->cur] = NuDynamicLightAlloc();
@@ -1746,7 +1725,6 @@ struct PLAYERITEMTYPE_s;
 PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type, GIZMOBLOWUP_s *blowup, i32 held, i32 current, i32 def, f32 f);
 extern void (*g_unklb1x00aca000)(i32, i32, void *, void *, f32, i32, i32);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_lb1x005f2ad0(Unklb1x_5f2_ad0Obj *p) {
     Unklb1x_5f2_ad0Type *type = p->type;
     if (type == 0) {
@@ -1880,14 +1858,11 @@ struct Unklb1x_5f3_720Mtx {
 
 extern u32 g_unk00935634;
 
-i32 NewRayCastScaleYMask(nuvec_s *origin, nuvec_s *dir, f32 a, f32 b, i32 c, u32 mask);
 struct Unklb1x_5f3_520Res;
 
 Unklb1x_5f3_520Res *FUN_lb1x005f2d70(i32 a, void *b, nuvec_s *c, void *d, void *e, i32 f, i32 g, void *h, f32 i);
 extern void *g_unklb1x00ac9ff8;
 extern i32 g_unklb1x00963234;
-
-void FUN_005d46c0(Unk5d46c0Obj *);
 
 void FUN_lb1x005f06c0(Unklb1x_5f0_6c0Obj *);
 
@@ -2002,7 +1977,6 @@ i32 ObjHitObj_Flags(GameObject_s *object);
 
 void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
 
-// Not paired with a LIJ1 address: the functions here need it.
 Unklb1x_5f3_520Res *FUN_lb1x005f2d70(i32 a, void *b, nuvec_s *c, void *d, void *e, i32 f, i32 g, void *h, f32 i) {
     Unk5f2d70Add p = Default_ADDPART;
     Unklb1x_5f2_d70Type *type = (Unklb1x_5f2_d70Type *)d;
@@ -2092,7 +2066,7 @@ Unklb1x_5f3_520Res *FUN_lb1x005f2d70(i32 a, void *b, nuvec_s *c, void *d, void *
                 *(u16 *)(giz + 0x122) |= 1;
             }
             if ((type->flags & 0x80) && i > 0.0f) {
-                u32 idx = FUN_005d6ac0(((i32)(giz - ((Unklb1x_5ed_c20World *)WORLD)->f5230) / 0x12c) % 4);
+                u32 idx = FUN_005d6ac0(((giz - ((Unklb1x_5ed_c20World *)WORLD)->f5230) / 0x12c) % 4);
                 Unk_lb1x005f2880(*(Unklb1x_5f2_880Set **)((char *)WORLD + 0x53a0), &part->pos.x, 1.0f, idx);
             }
         }
@@ -2184,10 +2158,8 @@ struct nuvec_s;
 
 int PlayerItems_DropItem(GameObject_s *, PLAYERITEM_s *, int, nuvec_s *);
 
-static f32 NuSinApprox(i32 angle);
 extern f32 g_unklb1x0096216c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 int PlayerItems_DropItem(GameObject_s *obj, PLAYERITEM_s *item, int drop, nuvec_s *vec) {
     i32 hit = 0;
     Unklb1x_5f3_720Obj *o = (Unklb1x_5f3_720Obj *)obj;
@@ -2211,9 +2183,9 @@ int PlayerItems_DropItem(GameObject_s *obj, PLAYERITEM_s *item, int drop, nuvec_
     nuvec_s u;
     if (idx != -1 && o->f50->f14[idx] != 0) {
         *(numtx_s *)&m = o->mtx[idx];
-        NuVecNorm((nuvec_s *)&m.r0, (nuvec_s *)&m.r0);
-        NuVecNorm((nuvec_s *)&m.r1, (nuvec_s *)&m.r1);
-        NuVecNorm((nuvec_s *)&m.r2, (nuvec_s *)&m.r2);
+        NuVecNorm(&m.r0, &m.r0);
+        NuVecNorm(&m.r1, &m.r1);
+        NuVecNorm(&m.r2, &m.r2);
         v.x = o->pos.x;
         v.y = (o->f188 - o->f17c) * 0.75 + o->f17c;
         v.z = o->pos.z;
@@ -2248,7 +2220,6 @@ int PlayerItems_DropItem(GameObject_s *obj, PLAYERITEM_s *item, int drop, nuvec_
     return (i32)FUN_lb1x005f2d70(0, &m, &u, type, &id, mode, 0, 0, f);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void PlayerItems_DropItems(GameObject_s *obj, unsigned __int64 need, unsigned __int64 exclude, i32 all, i32 drop) {
     if (obj != 0 && need != 0) {
         NULISTHDR *list = (NULISTHDR *)((u8 *)obj + 0xb18);
@@ -2290,11 +2261,8 @@ struct PlayerItemOwnerView {
     PlayerItemCountView *item;
 };
 
-extern int g_playeritem_lb1x_960_550;
-
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 FUN_lb1x005f3b10(u8 *obj, u8 *item, i32 a) {
     if (g_playeritem_935188 > 0.0f && ((*(u64 *)(*(u8 **)(item + 8) + 0x30)) & 1) != 0 && (item[0x25] & 1) == 0 && item[0x24] == 0) {
         if (PlayerItems_DropItem((GameObject_s *)obj, (PLAYERITEM_s *)item, 0, 0) != 0) {
@@ -2336,7 +2304,6 @@ static i32 FUN_lb1x005f3b10(u8 *obj, u8 *item, i32 a) {
     return 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_lb1x005f3bf0(u8 *obj) {
     u8 *item;
     if (*(char *)(obj + 0x9db) != g_playeritem_lb1x_960_550) {
@@ -2368,7 +2335,6 @@ extern u8 g_unklb1x00960550;
 extern i16 g_unklb1x00961aa4;
 extern i16 g_unklb1x00961aa8;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int Unk_lb1x005f3ca0(GameObject_s *obj, PLAYERITEM_s *item, int a, int b) {
     u8 *o = (u8 *)obj;
     u8 *it = (u8 *)item;
@@ -2425,7 +2391,6 @@ struct Unklb1x_5f3_e70Type {
     u16 mask;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 int PlayerItems_CanAddItem_lb1x005f3e70(GameObject_s *obj, Unklb1x_5f3_e70Type *type, PLAYERITEM_s *skip) {
     if (obj == 0 || type == 0) {
         return 0;
@@ -2455,7 +2420,6 @@ struct Unk5f3f00Bits {
     u32 b25 : 1;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 u8 *Unk_lb1x005f3f00(u8 *obj, u8 *item, i32 c, i32 b) {
     if (obj != 0 && item != 0 &&
         !(g_playeritem_935188 > 0.0f && ((*(u64 *)(*(u8 **)(item + 8) + 0x30)) & 1) != 0 && (item[0x25] & 1) == 0 && item[0x24] == 0) &&
@@ -2593,7 +2557,6 @@ struct Unklb1x_5f4_270Obj {
     NULISTHDR items;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type, GIZMOBLOWUP_s *blowup, i32 held, i32 current, i32 def, f32 f) {
     u8 *o = (u8 *)obj;
     Unklb1x_5f4_270Obj *ob = (Unklb1x_5f4_270Obj *)obj;
@@ -2932,8 +2895,6 @@ struct Unklb1x_5f5_2c0Type {
     f32 f40;
 };
 
-PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type, GIZMOBLOWUP_s *blowup, i32 held, i32 current, i32 def, f32 f);
-
 struct Unklb1x_5f5_350Inner {
     char pad0[0x106];
     i8 f106;
@@ -3260,19 +3221,14 @@ struct MkdCam {
     nuvec_s position;
 };
 
-extern MkdCam *GameCam;
-
 struct Unklb1x00635e30Obj {
     char pad0[0xe];
     u8 active;
     u8 padf;
 };
 
-static f32 NuSinApprox(i32 angle);
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
-
-static f32 NuSinApprox(i32 angle);
 
 struct CHARPLATFORM_s {
     nuhspecial_s special; // 0x00
@@ -3471,17 +3427,6 @@ struct Unklb1x_639_1b0Obj {
     i16 plat;
     char pad15be[0x1648 - 0x15be];
 };
-
-f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
-
-void PlayerItem_ReleaseBlowup(nuvec_s *pos, i32 drop);
-
-void FUN_lb1x005f13d0(GameObject_s *obj);
-
-extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
-
-extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
-extern f32 FRAMETIME;
 
 struct Unk0063a2f0Def {
     char pad0[0x13c];

@@ -562,8 +562,6 @@ struct SCParser {
     SCPNode *Parse(SCPAlloc *input, i32 offset, u8 emit, SCPArena *memory);
 };
 
-extern "C" char *strncpy(char *, const char *, unsigned);
-
 struct Unk671be0Obj {
     char pad0[0x104];
     char dirs[1];
@@ -725,7 +723,6 @@ struct Unk_lb1x0069aa50_Material {
     f32 v134[2];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void __stdcall FUN_lb1x0069aa50(Unk_lb1x0069aa50_Material *m, u32 id, char *buf, i32 size) {
     switch (id) {
         case 0:

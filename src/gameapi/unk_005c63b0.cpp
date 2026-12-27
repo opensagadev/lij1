@@ -132,8 +132,6 @@ struct Unklb1x005e2c60Obj {
 
 void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
 void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 extern f32 g_unk00ac9444;
 
@@ -482,7 +480,6 @@ struct ClimbType_s {
 
 extern ClimbType_s ClimbTypes[32];
 extern i32 g_unk0093482c;
-extern nuvec_s ShadNorm;
 
 void ClimbObject_FindNormal(char *p) {
     u8 *info = *(u8 **)(p + 0x14);

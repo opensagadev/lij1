@@ -178,9 +178,6 @@ typedef struct UNK005d2350_s {
 
 UNK005d2350 *Unk005d2350(i32 id);
 
-void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 a, i32 b);
-
-// Not paired with a LIJ1 address: the functions here need it.
 void Blowup_Reset(GIZMOBLOWUP_s *blowup) {
     blowup->scale = 1.0f;
     blowup->b122_5 = 1;
@@ -416,8 +413,6 @@ struct Unklb1x_5dd_a90View {
     GIZMOBLOWUP_s **list;
 };
 
-f32 SeekLinearF(f32 current, f32 target, f32 step);
-
 struct BoltTypeKw_s {
     u8 pad0[0x58];
     u64 flags; // 0x58
@@ -587,7 +582,6 @@ void RegisterTransformTypes(TRANSFORM_TYPE_s *types, i32 count) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Blowup_Activate(GIZMO *gizmo, i32 enabled) {
     if (gizmo == NULL) {
         return;

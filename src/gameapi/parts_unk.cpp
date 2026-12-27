@@ -69,7 +69,6 @@ extern i32 edanim_sound_type;
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 extern i32 debinf_count;
-extern f32 panelglobaltime, globaltime;
 i32 DebAlloc(void);
 void DebrisStartOffset(i32, f32);
 void DebrisEmitterPos(i32, f32, f32, f32);
@@ -208,10 +207,7 @@ struct Unk57faSlot {
 };
 
 extern i32 edanim_page_on[8];
-extern Unk57faSlot g_slots_009f2510[64];
-extern i32 g_unk00a2375c;
 extern i32 edanim_page_used[8];
-extern i32 g_unk00a0a33c[8];
 
 struct DebrisKeyView {
     char pad0[0x186];
@@ -221,8 +217,6 @@ struct DebrisKeyView {
     char pad190[0x1c8 - 0x190];
     DebrisKeyView *previous;
 };
-
-extern DebrisKeyView *g_unk00a23734;
 
 void DebReAlloc2(debris_key_s *key);
 
@@ -276,10 +270,7 @@ void DebReAlloc(debris_key_s *key, i32 particle_count);
 
 void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
 
-void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 extern f32 g_unklb1x008513fc;
-extern f32 globaltime;
-extern f32 panelglobaltime;
 extern f32 debris_time_increment;
 extern f32 debris_thinning_level;
 extern i32 forced_debris_thinning;
@@ -320,7 +311,7 @@ void FUN_00573f80(i32 handle, f32 duration) {
         if (NuFdiv(frequency, thin) < g_unklb1x008513fc) {
             thin = NuFmax(1.0f, NuFdiv(frequency, g_unklb1x008513fc));
         }
-        DebReAlloc((debris_key_s *)key, (i32)NuFdiv((f32)effect->max_particles, thin));
+        DebReAlloc(key, (i32)NuFdiv((f32)effect->max_particles, thin));
     }
     key->finite = 1;
     if (key->allocated_chunk_count <= 0) {
@@ -411,7 +402,6 @@ struct DebKeyView2 {
 };
 
 extern DebKeyView2 *debris_keystack;
-extern DebEffectView **debtab;
 
 struct PtEff {
     char pad0[0x38];
@@ -495,7 +485,6 @@ extern f32 debris_render_scale;
 extern f32 debris_render_global_time;
 extern f32 debris_render_panel_time;
 extern NUMTX xzfacingmtx;
-extern NUVEC *Unk_a2370c_camera;
 
 void DebrisFreeOldestDmaDebTypeTable(void);
 
@@ -664,7 +653,6 @@ void DebrisDraw(i32 unused, i32 pass) {
 }
 
 extern u8 debris_object_switches[128];
-void DebrisStartOffsetEx(DEBRISKEY *, f32);
 extern u16 SfxBits[100];
 extern SOUNDINFO_0054ea20 *g_soundInfo;
 
@@ -784,17 +772,7 @@ void DebrisProcessAllocation(void) {
     }
 }
 
-extern f32 debris_time_increment;
-extern f32 debris_thinning_level;
-extern i32 forced_debris_thinning;
-
-f32 NuFmin(f32 a, f32 b);
-
-f32 NuFmax(f32 a, f32 b);
-
 void DebFree(i32 *handle);
-
-void DebrisProcessSpheres(DEBRISPARTICLE *particle, f32 time, DEBRIS_INFO *effect, DEBRISKEY *key, i32 finite);
 
 struct DebCollEntry {
     i32 key_index;
@@ -821,7 +799,6 @@ void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CONTROL 
 
 void RemoveChunkFromRenderStack(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK **stack);
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) static void DebFreeChunksInstantly(i32 *handle) {
     DEBRIS_INFO *effect;
     i32 i;
@@ -883,7 +860,6 @@ i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, nuvec_s *position, f32 r
 
 i32 DebrisSingleTorusCollisionCheckScaleYFlag(i32 key_index, nuvec_s *position, f32 radius, f32 scale, u8 flag);
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) void DebFreeInstantly(i32 *handle) {
     DEBRIS_INFO *effect;
     i32 i;
@@ -1036,9 +1012,6 @@ extern i32 edanim_params_used;
 extern i32 edanim_next_param;
 extern i32 edbits_anim_page;
 extern RiaScene *edanim_page_scene[8];
-extern i32 edanim_nearest;
-extern i32 edanim_nearest_param_id;
-extern i32 edanim_particle_mode;
 
 extern "C" void EdFileReadNuVec(NUVEC *out);
 
@@ -1058,7 +1031,6 @@ extern "C" void EdFileSetReadWrongEndianess(i32 value);
 
 extern "C" i32 EdFileClose(void);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 EdAnimFindFreePage(void) {
     i32 i;
     for (i = 0; i < 8; ++i) {
@@ -1069,7 +1041,6 @@ static i32 EdAnimFindFreePage(void) {
     return -1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __inline i32 LpFindPlat(i32 instance) {
     i32 i;
     i32 found;
@@ -1091,18 +1062,10 @@ static __inline i32 LpFindPlat(i32 instance) {
 struct PortalRefOut;
 struct RiaScene;
 
-void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx);
-
-i32 NuSpecialGetInstanceix(nuhspecial_s *special);
-
 extern "C" i32 FindPlatInst(i32 instance);
 
 extern "C" void PlatInstBounce(i32 index, f32 impulse, f32 spring, f32 damping);
-extern i32 edanim_params_used;
-extern i32 edanim_next_param;
 extern RiaScene *edbits_base_scene;
-extern i32 edbits_anim_page;
-extern RiaScene *edanim_page_scene[8];
 
 // Flags and lap time of nuinstanim_s, read as one dword here.
 struct EdAnimInstView {
@@ -1131,14 +1094,6 @@ numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
 void NuMtxInvRSS(numtx_s *inverse, numtx_s *matrix);
-
-void NuMtxMul(numtx_s *m, numtx_s *m0, numtx_s *m1);
-
-void NuMtxRotateZ(numtx_s *m, i32 a);
-
-void NuMtxRotateY(numtx_s *m, i32 a);
-extern NUVEC nuvec_zero;
-extern i32 edanim_sound_mode;
 
 // from saga-pc gameapi/gameliball.cpp
 i32 edanimParamCreate(i32 instance_id) {
@@ -1369,7 +1324,6 @@ void edgraInitAllClumps(void) {
     }
 }
 
-extern i32 edbits_editmode;
 extern void *edgra_mtxbuffer;
 extern void *edgra_vecbuffer;
 extern void *edgra_free_vecbuffer;
@@ -1382,32 +1336,14 @@ extern i32 EdgraMaxIndividualClumps;
 extern i32 EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
 extern EdgraIndividualView *IndGrassClumps;
 
-extern "C" void EdFileSetMedia(i32 media);
-
-extern "C" i32 EdFileOpen(char *filepath, i32 mode);
-
-extern "C" void EdFileSetReadWrongEndianess(i32 value);
-
-extern "C" i32 EdFileReadInt(void);
-
-extern "C" i32 EdFileClose(void);
-
-extern "C" f32 EdFileReadFloat(void);
-
-extern "C" void EdFileRead(void *buf, i32 len);
-
 extern "C" char EdFileReadChar(void);
-
-extern "C" i16 EdFileReadShort(void);
 
 i32 edbitsFindSpecialByName(char *name, struct nugscn_s *scene);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline EdgraIndividualView *GetIndGrassClumpInline(i32 clump, i32 element) {
     return &IndGrassClumps[clump * EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP + element];
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __inline i32 EdVersionOk(i32 version) {
     if (version > 9) {
         return 0;
@@ -1669,8 +1605,6 @@ static void UpdateTotalPtls(DEBRIS_INFO *effect) {
 
 extern "C" u16 EdFileReadUnsignedShort(void);
 
-extern "C" char EdFileReadChar(void);
-
 extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 
 void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version, i8 category);
@@ -1869,8 +1803,6 @@ i32 edppLoadPage(char *path, i8 flag, struct NUGSCN_s *scene) {
     return -1;
 }
 
-i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore);
-
 struct DebKeyView {
     char pad0[0x2d0];
     i32 switch_type;
@@ -1883,7 +1815,6 @@ struct DebKeyView {
     char pad2e8[0x330 - 0x2e8];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void DebSetTriggerInline(i32 id, i32 type, i32 switch_id, f32 variable) {
     if (id != -1) {
         ((DebKeyView *)debkeydata)[id].switch_type = type;
@@ -1892,7 +1823,6 @@ static __forceinline void DebSetTriggerInline(i32 id, i32 type, i32 switch_id, f
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void DebReflectionInline(i32 id, i16 z, i16 y, f32 offset, f32 bounce) {
     if (id != -1) {
         ((DebKeyView *)debkeydata)[id].refl_z = z;
@@ -1964,11 +1894,6 @@ void edppStartSingleEffect(i32 index) {
 
 #define EDPP_SHELVED 99999
 
-void DebFreeInstantly(i32 *);
-
-i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore);
-
-void DebFree(i32 *);
 extern i32 g_unk00a23fd0;
 
 struct Unk581730Eff {
@@ -2036,9 +1961,6 @@ void FUN_00577a70(i32 page) {
     FUN_005778d0(-1);
 }
 
-extern i32 g_unk009e3944[];
-extern i32 g_unk009e3998;
-
 void Unk_00577ad0(i32 page) {
     g_unk009e3944[(i8)page] = 1;
     g_unk009e3998 = 1;
@@ -2052,8 +1974,6 @@ void edppPtlShelve(i32 index) {
         edpp_ptls[index].instance_id = EDPP_SHELVED;
     }
 }
-
-extern i32 edpp_instances_used;
 
 // from saga-pc gameapi/gameliball.cpp
 void edppPtlDestroy(i32 index) {
@@ -2075,8 +1995,6 @@ struct Unk5819e0Eff {
     char pad0[0x11];
     i8 page;
 };
-
-extern i32 EDPP_MAX_TYPES;
 
 void edppStopPage(i8 page) {
     g_unk00a0a48c[page] = 0;
@@ -2114,8 +2032,6 @@ void edppStopPage(i8 page) {
     }
 }
 
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
-
 struct PageFreeLock {
     char pad0[0x13];
     char disabled;
@@ -2137,11 +2053,6 @@ struct PageFreeKey {
     char pad184[0x330 - 0x184];
 };
 
-extern i32 edpp_page_used[8];
-extern i32 g_unk00a23724;
-extern PageFreeEff **g_pf_debtab;
-extern PageFreeLock *g_pf_lock;
-extern PageFreeKey *g_pf_keys;
 extern i32 g_unk009e597c;
 extern i32 *g_unk00a2371c;
 
@@ -2244,7 +2155,7 @@ struct TpTerrain {
     char pad15a[0xa48c - 0x15a];
     i32 max_platforms; // 0xa48c
 };
-extern struct TERRAIN_SET *CurrentTerrain;
+
 #define CT ((TpTerrain *)CurrentTerrain)
 static i32 curPickInst;
 static i32 curSphereter;
@@ -2414,7 +2325,6 @@ extern "C" void TerrainImpactNorm(void);
 
 extern "C" void StorePlatImpact(void);
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) static void NewTerrStoreAnyInfo(void) {
     SyQuery *query = TerI;
     if (query->surface == NULL || query->terrain_group_index == -1) {
@@ -2439,7 +2349,6 @@ i32 TerrainPlatformEmbedded(NUVEC *movement);
 extern "C" i32 TerrShapeSideStep(NUVEC *position, NUVEC *movement, u8 *hit_flags);
 static f32 TerrWallDeflectYScale;
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) static SyTrackSlot *SyAllocTerrId(void) {
     SyTerrain *terrain = SY_TERRAIN;
     i32 i;
@@ -2456,7 +2365,6 @@ __declspec(noinline) static SyTrackSlot *SyAllocTerrId(void) {
 
 // SyFullDeflect and SyPlatformConnect are not static: a register convention
 // would change PlatformChecks' pushes.
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) void SyFullDeflect(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) + (-movement->z * normal->z) + 0.0003f;
     result->x = normal->x * deflection + movement->x;
@@ -2464,7 +2372,6 @@ __declspec(noinline) void SyFullDeflect(NUVEC *normal, NUVEC *movement, NUVEC *r
     result->z = normal->z * deflection + movement->z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) static void SyFullDeflectSmallY(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) + (-movement->z * normal->z) + 0.0003f;
     result->x = normal->x * deflection + movement->x;
@@ -2472,7 +2379,6 @@ __declspec(noinline) static void SyFullDeflectSmallY(NUVEC *normal, NUVEC *movem
     result->z = normal->z * deflection + movement->z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) static void SyTerrainMoveImpactData(void) {
     SyQuery *query = TerI;
     switch (query->hit_type) {
@@ -2493,7 +2399,6 @@ __declspec(noinline) static void SyTerrainMoveImpactData(void) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) void SyPlatformConnect(char *track_id, NUVEC *position_delta, NUVEC *movement_delta, i32 platform_index) {
     if (CurTrackInfo != NULL) {
         CurTrackInfo->flags |= 1;
@@ -2513,7 +2418,6 @@ __declspec(noinline) void SyPlatformConnect(char *track_id, NUVEC *position_delt
     castnum = SY_TERRAIN->platforms[platform_index].terrain_group_index;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) static void TerrainImpact(NUVEC *position, NUVEC *movement, u8 *hit_flags) {
     f32 walkable_normal_y = 0.0f;
     SyTrackSlot *track;
@@ -2718,12 +2622,10 @@ __declspec(noinline) static void TerrainImpact(NUVEC *position, NUVEC *movement,
 }
 
 // Takes the stand-in's address so it keeps the original's stack convention.
-// Not paired with a LIJ1 address: the functions here need it.
 void *Unk_AddrUser_00566350(void) {
     return (void *)TerrainImpact;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline SyTrackSlot *SyScanTerrId(void *id) {
     i32 i;
     if (CurrentTerrain == NULL) {
@@ -2745,7 +2647,6 @@ extern "C" i32 TerrainPlatformMoveCheck(NUVEC *position, NUVEC *normal, i32 plat
 
 extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m);
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) i32 SyFullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) + (-movement->z * normal->z) + 0.0003f;
     result->x = normal->x * deflection + movement->x;
@@ -2754,7 +2655,6 @@ __declspec(noinline) i32 SyFullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC
     return deflection > 0.0f;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) i32 SyTerrainImpactPlatform(u8 *hit_flags) {
     SyTerrainMoveImpactData();
 
@@ -2796,7 +2696,6 @@ __declspec(noinline) i32 SyTerrainImpactPlatform(u8 *hit_flags) {
     return 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 DebrisFabs(f32 f) {
     f32 rv;
     *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
@@ -3375,17 +3274,12 @@ struct Fse2Key {
     char pad328[0x330 - 0x328];
 };
 
-extern i32 debris_suspended;
-
-f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
-
 #define KEY(h) (((Fse2Key *)debkeydata)[h])
 #define EFF(e) (((Fse2Eff **)debtab)[e])
 
 // from saga legoapi/render/fx/parts.cpp
 extern i32 update_debris_enabled;
 
-void PlaySfxByIdEx(i32, NUVEC *, f32, f32);
 void DebrisEmitterMomentum(i32, f32, f32, f32);
 void DebrisParticleMomentum(i32, f32, f32, f32);
 
@@ -3414,7 +3308,7 @@ void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position, NUVEC 
         debkeydata[*handle].emission_end_time -= offset;
         debkeydata[*handle].emission_epoch = debkeydata[*handle].last_update_time;
         debkeydata[*handle].finite = 1;
-        debkeydata[*handle].cutoff_distance = Unk_a2370c_camera == NULL ? 0.0f : NuVecDist(position, (NUVEC *)Unk_a2370c_camera, NULL);
+        debkeydata[*handle].cutoff_distance = Unk_a2370c_camera == NULL ? 0.0f : NuVecDist(position, Unk_a2370c_camera, NULL);
         if (debkeydata[*handle].process_collision_sound != 0) {
             volume = 0.0f;
             if (((DEBRIS_INFO **)debtab)[effect]->sound_range_override == 0.0f) {
@@ -3474,15 +3368,13 @@ void AddFiniteShotDebrisEffectUserData(i32 *handle, i32 effect, NUVEC *position,
         debkeydata[*handle].user_data = user_data;
     }
 }
-extern struct TERRAIN_SET *CurrentTerrain;
+
 extern i32 g_unk00931fd8, g_unk00931fdc;
 extern f32 g_unk00931fe0;
 extern i32 g_unk00a236dc, g_unk00a236f8;
 extern f32 g_unk00a236e8, g_unk00a236ec, g_unk00a236f0, g_unk00a236f4;
 
 void DebrisProcessControlChunks(i32 a);
-
-void DebrisProcessTriggers(void);
 
 void FUN_00574b60(void);
 
@@ -3500,9 +3392,6 @@ struct Unk5835b0Eff {
 
 #define DT ((Unk5835b0Eff **)debtab)
 extern i32 g_unk00932180, g_unk009e597c, g_unk00a23ff8, EDPP_MAX_TYPES;
-extern i32 *g_unk00a2371c;
-
-void FUN_00577e20(i32 a);
 
 void FUN_00579720(void) {
     g_unk00a23ff8++;

@@ -209,10 +209,6 @@ struct Fparlb1x005f95d0 {
 
 #pragma intrinsic(fabs)
 
-i32 FindNameInTable(const char *name);
-
-i32 FindNameInTable2(const char *name);
-
 struct Unk005f9e70Entry {
     f32 v[7];
 };

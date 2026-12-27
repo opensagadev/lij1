@@ -322,7 +322,6 @@ void GizTurrets_AddLevelSfx(void *, void *system_ptr, i32 *sfx_ids, i32 *sfx_cou
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizTurret_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         GIZTURRET_s *turret = (GIZTURRET_s *)gizmo->object;
@@ -391,7 +390,6 @@ extern i32 g_unk00939f6c;
 void CalculateInterceptVector(nuvec_s *origin, nuvec_s *target, nuvec_s *velocity, f32 speed, nuvec_s *direction, nuvec_s *intercept);
 
 static f32 NuSinApprox(i32 angle);
-extern i32 HIGHGAMEOBJECT;
 extern char *g_unklb1x00ab364c;
 struct nugscn_s;
 struct nuhspecial_s;
@@ -540,7 +538,6 @@ void GizTurrets_ResetAll(TurretResetWorld *world, GIZTURRETSYS_s *system, void *
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 char *GizTurret_FindTargetObject(void *unused, char *turret) {
     f32 best = 1e9f;
     nuvec_s v;
@@ -578,7 +575,6 @@ char *GizTurret_FindTargetObject(void *unused, char *turret) {
     return result;
 }
 
-extern i32 g_unk00acc6cc;
 extern void *GameCam;
 
 void GizTurret_CalculateInterceptVector(nuvec_s *origin, numtx_s *matrix, nuvec_s *target, nuvec_s *velocity, f32 speed,
@@ -707,7 +703,6 @@ extern TurretCandidate *player2;
 extern i32 g_unklb1x00ac9ccc;
 
 // from saga-pc legoapi/gizturret.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
     numtx_s fallback_draw;
     numtx_s fallback_base;
@@ -833,7 +828,7 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
                                     }
                                 } else {
                                     if (turret->opponent != NULL) {
-                                        switch (static_cast<i8>(turret->opponent_type)) {
+                                        switch (turret->opponent_type) {
                                             case 0: {
                                                 TurretCandidate *target = static_cast<TurretCandidate *>(turret->opponent);
                                                 target_position = &target->collision_position;
@@ -1082,7 +1077,6 @@ struct TurretOpponentView {
     u8 opponent_type; // 0x12c
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count, TurretApiObject **goodies, i32 baddy_count,
                                   TurretApiObject **baddies) {
     f32 selected_distance = 1e9f;
@@ -1316,8 +1310,6 @@ GIZTURRET_s *GizTurret_FindByName(GIZTURRETSYS_s *system, char *name) {
 #include "lb1/nu2api/nucore/nulist.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-static f32 NuSinApprox(i32 angle);
-
 struct GIZAIMESSAGE_s {
     NULISTLNK links;     // 0x00
     char name[0x20];     // 0x08
@@ -1336,12 +1328,6 @@ struct GIZAIMESSAGESYS_s {
 };
 
 static char gizaimessage_prefix[5] = "msg_";
-
-extern "C" void NuLinkedListRemove(NULISTHDR *list, NULISTLNK *node);
-
-extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
-
-int sprintf(char *buf, const char *fmt, ...);
 
 struct TurretEntryView {
     char pad0[0x10c];
@@ -1458,15 +1444,11 @@ void GameCam_Judder(void *camera, f32 amount, i32 axis, nuvec_s *source);
 
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
 
-void GameAnimSet_SetVisibility(void *set, i32 visibility);
-
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
 void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index, nuvec_s *pos);
 
 i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *a, f32 *b, f32 *c, i32 d, i32 e, i32 f);
-
-void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
 
 void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *position, nuvec_s *direction, f32 unused, i32 player_id,
                 f32 speed, f32 lifetime, GameObject_s *owner, i32 random_types, i32 panel);
@@ -1478,7 +1460,6 @@ extern nuvec_s g_unk009334b0;
 extern i32 g_unklb1x00960d98;
 extern Unklb1x_661_d60Player *Player[];
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position, i32 player, i32 damage) {
     f32 judder;
     Unklb1x_661_d60Obj *object;
@@ -1567,7 +1548,6 @@ struct TurretTargetObject {
 struct BTWorld_s;
 struct BoltTypeKw_s;
 
-BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 extern nuvec_s v001;
 
 struct BoltHitPad {
@@ -1614,7 +1594,6 @@ void GameCam_HitJudder(void);
 
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizTurrets_BoltHitPlat(void *world, void *system_ptr, BOLT_s *bolt_in, u8 *hit_flags) {
     BoltHitBolt *bolt = (BoltHitBolt *)bolt_in;
     GIZTURRETSYS_s *system = (GIZTURRETSYS_s *)system_ptr;
@@ -1657,7 +1636,6 @@ i32 GizTurrets_BoltHitPlat(void *world, void *system_ptr, BOLT_s *bolt_in, u8 *h
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance, nuvec_s *output_position, nuvec_s *output_velocity,
                                     TurretTargetObject *object, nuvec_s *origin, nuvec_s *direction, f32 radius, f32 range_squared,
                                     i32 directional, i32 planar, i32 bolt_id) {
@@ -1776,21 +1754,12 @@ struct BTWorld_s;
 struct bolt_s;
 struct BoltTypeKw_s;
 
-BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
-
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 
 i32 SphereSphereOverlap(nuvec_s *a, f32 radius_a, nuvec_s *b, f32 radius_b);
 
 f32 NuSpecialGetOriginRadius(nuhspecial_s *sp);
 
-void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal, u8 *processed);
-
-void GameCam_HitJudder(void);
-
-void NewRumble(nupad_s *pad, f32 strength, i32 frames);
-
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system, BoltHitObject *object, nuvec_s *points, i32 point_count, f32 radius,
                        nuvec_s *minimum, nuvec_s *maximum, BoltHitBolt *bolt, i32 hit_type, u8 *hit_flags) {
     GIZTURRET_s *turret;
@@ -1878,19 +1847,12 @@ i32 GizTurrets_BoltHit(void *world, GIZTURRETSYS_s *system, BoltHitObject *objec
 
 typedef struct GIZMOSYS_s GIZMOSYS;
 
-void AddGizmo(GIZMOSYS *gizmo_sys, i32 type_id, void *a, void *object);
-
 void GizTurrets_Draw(void *world, void *sys, f32 dt);
-
-void GizTurrets_StoreProgress(void *world, void *sys, void *progress);
 
 void GizTurrets_Reset(void *world, void *sys, void *progress);
 
 void *GizTurrets_ReserveBufferSpace(void *world);
 
-i32 GizTurrets_Load(void *world, void *sys);
-
-void GizTurrets_AddLevelSfx(void *world, void *sys, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 i32 turret_gizmotype_id = -1;
 
 ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {

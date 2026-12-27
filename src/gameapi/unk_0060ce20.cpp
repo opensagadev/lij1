@@ -86,7 +86,6 @@ struct Unk0060ce80Obj {
 
 extern u32 g_unk009359cc[][7];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 Unk_0060ce80(Unk0060ce80Obj *o) {
     if (!(o->flags1418 & 0x100)) {
         u8 b = o->mid54->info24->b232;
@@ -206,6 +205,3 @@ struct Unklb1x006374f0Obj {
     i16 slot;
     char pad15b2[0x1648 - 0x15b2];
 };
-
-extern i32 g_unk00ad0eb0;
-extern i32 g_unk00ad0eb4;

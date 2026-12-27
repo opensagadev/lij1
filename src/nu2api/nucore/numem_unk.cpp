@@ -58,7 +58,6 @@ struct MEMBLK_TAIL {
     char mark[12];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static NUMEMDISCARDABLE *NuMemSetDiscardable(NUMEMDISCARDABLE *buffer) {
     NUMEMDISCARDABLE *previous = discardbuff;
     discardbuff = buffer;

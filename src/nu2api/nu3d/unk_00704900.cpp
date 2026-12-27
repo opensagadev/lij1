@@ -19,7 +19,6 @@ typedef struct QFntFile_s {
 } QFNTFILE;
 struct QFntLoadMtl;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuErrorUnk006d46c0(...) {
 }
 
@@ -123,7 +122,6 @@ i32 findrange(NUHGOBJ_EVAL *object, i32 first_joint);
 
 // Joints to play from first_joint on: its subtree, or all of them for 0
 // (as FUN_00703540 counts them).
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 JointRangeCount(Unk00704980Obj *obj, i32 first_joint) {
     i32 count;
     if (first_joint != 0) {
@@ -209,7 +207,6 @@ void PCBuildLegacySkeletalJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_fla
 
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 extern i32 ddmaxjoints;
-extern NUMTX numtx_identity;
 
 struct Unk00704b60Obj {
     char pad0[0x168];
@@ -255,8 +252,8 @@ void NuHGobjEvalAnim2Root(Unk00704b60Obj *object, Unk0072eb50Anim *animation, f3
     NuAnimDataCalcTimeV2((AnimHdrView *)animation, time, &anim_time);
     if (override_count != 0) {
         memset(joint_overrides, 0, object->joint_count * 4);
-        for (i = 0; (i32)i < override_count; ++i) {
-            if ((i32)overrides[i].joint_index < object->override_map_count) {
+        for (i = 0; i < override_count; ++i) {
+            if (overrides[i].joint_index < object->override_map_count) {
                 u8 index = object->override_map[overrides[i].joint_index];
                 if (index != 255) {
                     joint_overrides[index] = &overrides[i];
@@ -264,13 +261,13 @@ void NuHGobjEvalAnim2Root(Unk00704b60Obj *object, Unk0072eb50Anim *animation, f3
             }
         }
     }
-    for (i = 0; (i32)i < object->joint_count; ++i) {
+    for (i = 0; i < object->joint_count; ++i) {
         NUMTX *output = &matrices[i];
         NUHGOBJ_JOINT_OVERRIDE *override_anim;
         DWA_CURVE_CELL *curves;
         i8 *types;
         i32 flags;
-        if ((i32)i >= animation->node_count) {
+        if (i >= animation->node_count) {
             *output = numtx_identity;
             continue;
         }
@@ -1194,14 +1191,12 @@ struct ShadowMtx0070d240 {
 };
 
 // Cursor-bump placement allocators (16-byte aligned), as in the callers.
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new(size_t sz, char **cur) {
     u32 p = ((u32)*cur + 15) & ~15;
     *cur = (char *)(p + sz);
     return (void *)p;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new[](size_t sz, char **cur) {
     *cur = (char *)(((u32)*cur + 15) & ~15);
     void *p = *cur;
@@ -1296,17 +1291,12 @@ typedef struct ANI3_HEADER {  // size 0x3c
     void *extra_data;         // 0x38
 } ANI3_HEADER;
 
-void NuHGobjEvalAnim2Root(NUHGOBJ_EVAL *, ANI3_HEADER *, f32, i32, NUHGOBJ_JOINT_OVERRIDE *, struct numtx_s *, ANI3_ROOT_CALLBACK, void *);
-extern i32 g_unk029f3b94;
-
 void NuQFntMoveRS(void *stream, VUFNT *font, f32 x, f32 y, f32 z);
 
 struct Unk70e4f0 {
     void FUN_0070ac50();
     Unk70e4f0 *FUN_0070e4f0(unsigned int flags);
 };
-
-void Unk_006d46c0(void);
 
 struct Unk0070dbf0Scene {
     i32 scene_id;
@@ -1515,7 +1505,6 @@ struct Unk897c70Filter : NuPostFilterBase {
     u8 pad08[0x10 - 0x8];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new(size_t, void *p) {
     return p;
 }
@@ -1782,7 +1771,6 @@ struct Unk707840Dest {
     Unk707840Entry entries[1]; // 0x15c
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new[](size_t sz, VARIPTR *cur) {
     cur->addr = (cur->addr + 15) & ~15;
     void *p = cur->void_ptr;
@@ -2079,10 +2067,6 @@ struct Unk7108d0Hier {
     Unk7108d0Hier *alt;
 };
 struct NUHGOBJ_EVAL;
-
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
-
-extern "C" void NuScratchRelease(void);
 
 struct Unk73b110Entry {
     char pad0[0xb8];

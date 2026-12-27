@@ -275,10 +275,8 @@ struct KnObj {
     i16 s15b0; // 0x15b0
 };
 
-extern "C" {}
 struct nuhspecial_s;
 
-static f32 NuSinApprox(i32 angle);
 struct BOLT_s;
 
 #include <stdlib.h>
@@ -626,8 +624,6 @@ struct UgoObj {
     u8 pad47[0x1648 - 0x162c];
 };
 
-extern i8 (*g_unklb1x00936e68)[4];
-extern GameObject_s *Player[8];
 struct GAMECAMERA_s;
 
 typedef struct MISSIONSYS_s MISSIONSYS;
@@ -636,21 +632,10 @@ typedef struct MISSIONDATA_s MISSIONDATA;
 
 #define UGO_GAME(object) ((GameObject_s *)(object))
 
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-static f32 NuSinApprox(i32 angle);
-
-static void NuVec4Copy(f32 *dst, f32 *src);
-
-static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-
 // Header static (copies at 0x5129a0, 0x5145f0, 0x60fc10, 0x671e10): dst =
 // a * b with an affine result (column 3 = 0, 0, 0, 1), through a 16-byte
 // aligned temporary.
 // differs: x87 operand order in some products (the open NuMtxMul puzzle).
-// Not paired with a LIJ1 address: the functions here need it.
 static void MtxMulAffineUnklb1x005c3b60(f32 *dst, f32 *a, f32 *b) {
     __declspec(align(16)) f32 t[16];
     t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
@@ -716,8 +701,6 @@ struct Unk0064f750Vec4 {
 Unk0064f750Vec4 &Unk0064f750Vec4::operator/=(f32 s) {
     return *this *= 1.0f / s;
 }
-
-extern GameObject_s *Player[8];
 
 typedef struct MISSIONSYS_s MISSIONSYS;
 
@@ -786,7 +769,6 @@ extern i16 g_unk00934b34;
 
 extern GameObject_s *player;
 extern GameObject_s *player2;
-extern GameObject_s *Player[8];
 
 // from saga-pc legoapi/players.cpp
 void SetPlayer(void) {
@@ -908,7 +890,6 @@ struct Unk005c2250Block {
     u32 words[0x27];
 };
 struct GAMECHARACTERDATA_s;
-extern GameObject_s *player;
 
 struct HINT_s {
     u8 pad0[0x16];

@@ -18,7 +18,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 static NUMTL *pause_rndr_mtl = 0;
-extern "C" {}
 extern "C" {
     f32 pause_fade = 0;
 }
@@ -311,8 +310,8 @@ void ScreenSpecialsDrawJitter(f32 alpha, i32 flag) {
                     NUVEC p = *(NUVEC *)&mtx.m30;
                     u16 ang = (u16)qrand();
                     for (i32 i = 3; i != 0; i--) {
-                        mtx.m30 = NuSinApprox((u16)ang) * (f64)0.01f + p.x;
-                        mtx.m31 = NuSinApprox((u16)ang + 0x4000) * (f64)0.01f + p.y;
+                        mtx.m30 = NuSinApprox(ang) * (f64)0.01f + p.x;
+                        mtx.m31 = NuSinApprox(ang + 0x4000) * (f64)0.01f + p.y;
                         mtx.m32 = p.z;
                         NuSpecialDrawAtAlpha(sp, &mtx, alpha);
                         ang += 0x5555;
@@ -393,20 +392,19 @@ struct WorldLevel_unk {
     WorldArea_unk *area;         // 0x130
 };
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
 extern int g_unk00acc92c; // TITLES_LDATA
 extern Level_5ba300 *g_unk00acc93c;
 extern Level_5ba300 *g_unk00acc940;
 
 // from lb1 gameapi/screen_unk.cpp
 void GameDisplaySettings(LEVEL_DISPLAY_unk *display, i32 *colours) {
-    CutStopInfo_unk *cut = (CutStopInfo_unk *)g_unk00ace880;
+    CutStopInfo_unk *cut = g_unk00ace880;
     if (cut != NULL && cut->camera_near_clip != 0.0f) {
         ((f32 *)pNuCam)[0x4c / 4] = cut->camera_near_clip;
     } else {
         ((f32 *)pNuCam)[0x4c / 4] = display->near_clip;
     }
-    cut = (CutStopInfo_unk *)g_unk00ace880;
+    cut = g_unk00ace880;
     if (cut != NULL && cut->camera_far_clip != 0) {
         ((f32 *)pNuCam)[0x50 / 4] = (f32)cut->camera_far_clip;
     } else {
@@ -767,8 +765,6 @@ extern "C" void PauseStateClear() {
     old_pause_state = 0;
 }
 
-extern "C" {}
-
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
 
 extern void *SolidMtl;
@@ -924,5 +920,3 @@ extern "C" void NoRender(void) {
     }
     NuRndrEndScene();
 }
-
-extern "C" {}

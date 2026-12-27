@@ -136,7 +136,6 @@ typedef struct SPINNERANIM_s {
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *GizSpinner_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     world->spinners = NULL;
@@ -157,8 +156,6 @@ void *GizSpinner_ReserveBufferSpace(void *world_ptr) {
 
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 
-i32 NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
-
 extern "C" i32 FindPlatInst(i32 instance);
 
 extern "C" i16 NewPlatPickupInst(numtx_s *m, i32 type);
@@ -166,22 +163,16 @@ extern "C" i16 NewPlatPickupInst(numtx_s *m, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
 extern "C" i32 NewPlatInst(numtx_s *m, i32 instance);
-extern nuhspecial_s thingsSceneBase;
 extern i32 LEGOTHINGSSCENE_TER_SPINBASE;
 extern i32 LEGOTHINGSSCENE_TER_SPINARM;
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static void GizSpinner_PanelDraw(void *world, void *unused, f32 dt) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 GizSpinner_GetMaxGizmos(void *world_ptr) {
     return ((WORLDINFO_s *)world_ptr)->current_level->max_spinners;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizSpinner_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world->spinners == NULL) {
@@ -194,12 +185,10 @@ void GizSpinner_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, v
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static char *GizSpinner_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((SPINNER *)gizmo->object)->name : NULL;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static char *GizSpinner_GetOutputName(GIZMO *gizmo, i32 output) {
     SPINNER *spinner = (SPINNER *)gizmo->object;
     if (output < 0 || output > spinner->num_outputs) {
@@ -220,7 +209,6 @@ static char *GizSpinner_GetOutputName(GIZMO *gizmo, i32 output) {
     return Spinner_OutputNameBuf;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 GizSpinner_GetNumOutputs(GIZMO *gizmo) {
     return ((SPINNER *)gizmo->object)->num_outputs;
 }
@@ -228,7 +216,6 @@ static i32 GizSpinner_GetNumOutputs(GIZMO *gizmo) {
 i32 GameAnimSet_IsAnimationReset(struct GAMEANIMSET_s *set);
 extern f32 FRAMETIME;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 GizSpinner_GetState(SPINNER *spinner) {
     if (GameAnimSet_IsAnimationReset((struct GAMEANIMSET_s *)spinner->parts)) {
         return 0;
@@ -248,7 +235,6 @@ typedef struct SPINNERSAVE_s {
 
 f32 GameAnimSet_GetAnimPos(GAMEANIMOBJ_s *object);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 GizSpinner_WithinOutput(SPINNER *spinner) {
     GAMEANIMOBJ *obj;
     SPINNERANIM *anim;
@@ -296,7 +282,6 @@ struct SpinnerAnimObj5a5c20 {
 
 // differs: the 0x7e copy loads with `mov ax`, orig `movzx eax`; the two later
 // argument loads pick another register.
-// Not paired with a LIJ1 address: the functions here need it.
 void GizSpinner_StoreProgressData(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     SPINNERSAVE *progress = (SPINNERSAVE *)progress_ptr;
@@ -327,12 +312,10 @@ void GizSpinner_StoreProgressData(void *world_ptr, void *unused, void *progress_
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void *GizSpinner_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(SPINNERPROGRESS));
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void GizSpinner_ClearProgress(void *world, void *progress_ptr) {
     SPINNERPROGRESS *progress = (SPINNERPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -348,12 +331,9 @@ extern "C" void NewTerrPlatformsOff(void);
 
 extern "C" i32 ShadowInfo(void);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
-
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
 extern f32 g_unklb1x009ca98c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void GizSpinner_ResetUnklb1x005b4c50(SPINNER *spinner, SPINNERSAVE *save) {
     if (save != NULL && save->stored) {
         spinner->s7c = save->s7e;
@@ -395,7 +375,6 @@ static void GizSpinner_ResetUnklb1x005b4c50(SPINNER *spinner, SPINNERSAVE *save)
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizSpinner_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo == NULL) {
         return;
@@ -414,7 +393,6 @@ void GizSpinner_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 nuvec_s *GizSpinner_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return NULL;
@@ -429,7 +407,6 @@ void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position, f32 ra
 
 void GameAntinode_UnregisterAntiNode(void *system, void *node);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void SpinnerSetVisibilityUnk005a61d0(SPINNER *spinner, i32 visible) {
     numtx_s matrix;
     if (visible != 0) {
@@ -485,14 +462,12 @@ static void SpinnerSetVisibilityUnk005a61d0(SPINNER *spinner, i32 visible) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizSpinner_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         SpinnerSetVisibilityUnk005a61d0((SPINNER *)gizmo->object, visible);
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizSpinner_UsingSpecial(GIZMO **out, void *world_ptr, i32 max, char *name) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     i32 type_id = -1;
@@ -556,7 +531,6 @@ struct BOLT_s {
 struct nuvec_s;
 extern i32 spinner_gizmotype_id;
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizSpinner_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     SPINNER *spinner = (SPINNER *)gizmo->object;
     if (spinner != NULL) {
@@ -578,7 +552,6 @@ struct BOLT_s;
 
 i32 GizSpinner_HasBoltHit(void *world, void *a, void *b, nuvec_s *position, i32 c, f32 d, nuvec_s *e, nuvec_s *f, BOLT_s *bolt, u32 g,
                           u8 *h);
-extern f32 FRAMETIME;
 
 struct SpinnerDebris {
     i32 effect;
@@ -590,7 +563,6 @@ struct SpinnerDebrisSys {
     SpinnerDebris *entries;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizSpinner_ResetAll(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     SPINNERSAVE *save = (SPINNERSAVE *)progress_ptr;

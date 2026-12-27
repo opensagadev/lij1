@@ -26,7 +26,6 @@ extern void PcCreateUserFolder(char *path);
 
 extern void _NuFileCreateDir(char *path);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void createslotfolder(i32 slot) {
     i32 i;
     PcCreateUserFolder(g_savePath1);
@@ -37,8 +36,6 @@ void createslotfolder(i32 slot) {
     } while (g_savePath1[i++] != 0);
     _NuFileCreateDir(g_savePath2);
 }
-
-extern char g_saveGameName[];
 
 // from saga-pc nu2api/socksysall.c
 i32 saveload_getinfo(void) {
@@ -202,7 +199,6 @@ i32 saveloadLoadSlot(i32 slot, void *buffer, i32 size) {
 }
 
 extern "C++" void Unk_00718b70(char *s);
-extern i32 g_unk00921b0c;
 
 i32 FUN_00652b70(i32 slot) {
     sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, (const char *)g_unk00921b0c);
@@ -252,12 +248,7 @@ void saveloadASCallEachFrame(void) {
 void Unk_00652ca0(void) {
 }
 
-int sprintf(char *buf, const char *fmt, ...);
-
 extern "C++" void Unk_00718b70(char *s);
-extern i32 g_unk00921b0c;
-extern char g_saveGameName[];
-extern i32 saveload_slotid;
 extern i32 g_saveSlotPrev;
 
 void SaveGame_SetSlotName(i32 slot) {
@@ -275,8 +266,6 @@ void saveloadInit(VARIPTR *buffer, VARIPTR end, i32 size, const char *product, c
     saveload_status = 1;
     saveload_autosave = -1;
 }
-
-void saveloadASSave(i32 slot, void *buffer, i32 size, u32 hash);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/socksysall.c

@@ -43,8 +43,6 @@ static void FUN_0057ef80(nuvec_s *q0, nuvec_s *q1, nuvec_s *q2, nuvec_s *q3, nuv
     FUN_006c1950(q0, q1, q2, q3, q4, q5);
 }
 
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
 struct Vec3At57f200 {
     f32 x, y, z;
     Vec3At57f200 *Scale(f32 s);
@@ -93,7 +91,6 @@ static inline void RtlVuVecCopy(VuVec &destination, const VuVec &source) {
 }
 
 /* Sets the translation row; the row is a point, so w is forced to 1. */
-// Not paired with a LIJ1 address: the functions here need it.
 static void fun_00634150(VuMtx &matrix, const VuVec &translation) {
     RtlVuVecCopy(matrix.GetRow(3), translation);
     matrix.GetRow(3).w = 1.0f;
@@ -117,12 +114,6 @@ i32 Unklb1x005890d0::Unk_0057f2c0(i32 count) {
     return ((count - 1 > 0 ? count - 1 : 0) / 32 + 1) * 32;
 }
 
-static f32 NuFdiv(f32 a, f32 b);
-
-static f32 NuSinApprox(i32 angle);
-
-static f32 NuCosApprox(i32 angle);
-
 #include "lb1/nu2api/numath/nuvec4.h"
 
 extern i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
@@ -133,7 +124,6 @@ extern i32 g_unk029f2668;
 extern NUVEC4 g_unk029f266c;
 extern i32 g_unk029f267c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x00588f40(const NUVEC *direction, const NUVEC4 *intensity) {
     if (direction != NULL) {
         g_unk029f265c = *direction;
@@ -820,7 +810,6 @@ struct Unk00773400Obj {
     void FUN_00773400(void *a, char *b, i32 c, i32 d);
 };
 
-extern Unk00773400Obj g_unk0097a770;
 extern char g_unk0093253c[];
 extern char g_unk009324b0[];
 
@@ -1784,9 +1773,6 @@ void FUN_00581be0(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
     grid->enabled = 1;
 }
 
-extern i32 g_unklb1x0095e234;
-
-void Unk_lb1x00588c70(char *path);
 extern nuvec_s g_unk0093b798;
 
 int NuFileOpen(char *path, int mode);
@@ -2005,7 +1991,6 @@ static __declspec(noinline) void InsertAntiLight(RTL_LIGHT *light, RTL_DATA *dat
 
 // Keeps InsertAntiLight alive and static until its caller (0x58cc00) is in
 // this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_00582420(RTL_LIGHT *light, RTL_DATA *data, f32 strength) {
     InsertAntiLight(light, data, strength);
 }
@@ -2081,7 +2066,6 @@ extern f32 rtltimer1adv;
 
 void NuTimeBarSlotReset(i32 a, i32 b);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __inline void NuVecClear(NUVEC *v) {
     v->x = v->y = v->z = 0.0f;
 }
@@ -2352,12 +2336,9 @@ struct RtlGridView {
 
 static RtlGridView *dbg_rtlindex = 0;
 
-extern "C" f32 NuFsqrt(f32 f);
-
 void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_00582d70(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *view, NUMTX *projection, i32 identity, i32 spots, i32 mode) {
     RTL_LIGHT *light;
     i8 *indices = NULL;
@@ -2644,7 +2625,7 @@ static void FUN_005839f0(RtlSrchView *data) {
     }
 
     if (data->f94 != 0.0f) {
-        NuVecNorm((nuvec_s *)&data->f88, (nuvec_s *)&data->f88);
+        NuVecNorm(&data->f88, &data->f88);
     }
 
     if (data->fa8 != 0.0f) {
@@ -2657,9 +2638,9 @@ static void FUN_005839f0(RtlSrchView *data) {
         if (data->f98.x == 0.0f && data->f98.y == 0.0f && data->f98.z == 0.0f) {
             data->f2cc = data->f88;
         } else {
-            NuVecLerp((nuvec_s *)&data->f2cc, (nuvec_s *)&data->f98, (nuvec_s *)&data->f88, data->fa8);
+            NuVecLerp(&data->f2cc, &data->f98, &data->f88, data->fa8);
         }
-        NuVecNorm((nuvec_s *)&data->f2cc, (nuvec_s *)&data->f2cc);
+        NuVecNorm(&data->f2cc, &data->f2cc);
         data->f2d8 = data->fa4 * data->fa8 + (1.0f - data->fa8) * data->f94;
         data->fa8 = 0.0f > data->fa8 - g_unk00a31ef4 * g_unk00932358 ? 0.0f : data->fa8 - g_unk00a31ef4 * g_unk00932358;
     } else {
@@ -2769,7 +2750,7 @@ i32 FUN_00583e20(void *a, Unk583e20View *p, void *obj, void *v) {
         if (hit != 0) {
             for (i = 0; i < 3; i++) {
                 for (j = 0; j < 3; j++) {
-                    f32 d = NuVecDot((nuvec_s *)&axes[i], (nuvec_s *)&p->axes[j]);
+                    f32 d = NuVecDot(&axes[i], &p->axes[j]);
                     if (d >= 0.0f) {
                         out[i].x += p->dirs[j].x * (1.0f - d);
                         out[i].y += p->dirs[j].y * (1.0f - d);
@@ -2846,7 +2827,6 @@ static void RtlApplyModifiersToSinglePrivate(RTL_LIGHT *light) {
     light->ambient.z += light->colour.z * scale;
 }
 
-extern f32 g_unk00a31ef4;
 extern i32 rtl_light_mask;
 
 struct RtlUpdItem {
@@ -2864,8 +2844,6 @@ struct RtlUpdItem {
     char f81;
     char pad3[0x8c - 0x82];
 };
-
-f32 NuRandFloat(void);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
@@ -2985,7 +2963,6 @@ void rtlFrameUpdate(f32 frame_time) {
 }
 
 extern BURN_SET *edrtl_edit_burnset;
-extern i32 rtl_light_mask;
 
 struct RtlLightView {
     char pad0[0x14];
@@ -3237,7 +3214,7 @@ i32 edrtlBurnoutLoadSet(char *filename, BURN_SET *set) {
             }
             if (slot < 32) {
                 set->burnouts[slot].active = 1;
-                EdFileReadNuVec((nuvec_s *)&set->burnouts[slot].position);
+                EdFileReadNuVec(&set->burnouts[slot].position);
                 set->burnouts[slot].threshold = EdFileReadFloat();
                 set->burnouts[slot].intensity = EdFileReadFloat();
                 set->burnouts[slot].flare = EdFileReadFloat();
@@ -3376,14 +3353,12 @@ struct Unk585180V4 {
     }
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Unk585180_Scale(Unk585180V4 *dst, Unk585180V4 *v, f64 s) {
     dst->x = v->x * s;
     dst->y = v->y * s;
     dst->z = v->z * s;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Unk585180_Add(Unk585180V4 *dst, Unk585180V4 *a, Unk585180V4 *b) {
     dst->x = a->x + b->x;
     dst->y = a->y + b->y;

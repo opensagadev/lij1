@@ -111,7 +111,6 @@ extern AREASAVE_s *Game_AreaSave;
 
 i32 AreaFromMiniKitID(i32 minikitId);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 Unk_InList(i32 id) {
     if (id == -1 || g_unk00ad1744 == 0) {
         return -1;
@@ -119,7 +118,6 @@ static inline i32 Unk_InList(i32 id) {
     return GCDataList[id].s1c8;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Collection_Got(i32 id) {
     i32 result;
     i32 area;

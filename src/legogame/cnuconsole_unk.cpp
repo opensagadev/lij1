@@ -10,16 +10,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <windows.h>
-extern HWND g_hwnd_ad4ea4;
 extern void *g_unk009cbcd8;
 static char g_error_msg[0x800];
 static char g_error_text[0x800];
 
 void Unk_005265b0(char *msg);
-
-extern "C" const char *WINAPI DXGetErrorString9A(HRESULT hr);
-
-extern "C" const char *WINAPI DXGetErrorDescription9A(HRESULT hr);
 
 struct Unk_lb1x0052e530_s {
     Unk_lb1x0052e530_s *Get();
@@ -83,8 +78,6 @@ typedef struct PC_NATIVE_DEBUG_STATE {      // size 0x508
     void SetDebugEnabled(u8 value);
 #endif
 } PC_NATIVE_DEBUG_STATE;
-
-extern char PCNativeDebugFormatBuffer[];
 
 struct PC_NATIVE_DEBUG_POSITION {
     f32 x;
@@ -151,7 +144,6 @@ static __declspec(noinline) void Unk_00527ef0(f32 *out, f32 x, f32 y, f32 z, f32
 }
 
 // Keeps Unk_00527ef0 alive and static; its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_00527ef0(f32 *out, f32 x, f32 y, f32 z, f32 w) {
     Unk_00527ef0(out, x, y, z, w);
 }
@@ -382,7 +374,7 @@ extern "C" void PCDeviceGetCreationParameters(D3DDEVICE_CREATION_PARAMETERS *par
 extern "C" void PCDeviceGetCurrentTexturePalette(u32 *palette) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetCurrentTexturePalette((UINT *)palette);
+    g_unk009d1d48 = device->GetCurrentTexturePalette(palette);
 }
 
 extern "C" void PCDeviceGetDepthStencilSurface(IDirect3DSurface9 **surface) {
@@ -480,7 +472,7 @@ extern "C" void PCDeviceGetPixelShaderConstantFPc(u32 start, f32 *data, u32 coun
 extern "C" void PCDeviceGetPixelShaderConstantIPc(u32 start, i32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetPixelShaderConstantI(start, (int *)data, count);
+    g_unk009d1d48 = device->GetPixelShaderConstantI(start, data, count);
 }
 
 extern "C" void PCDeviceGetRasterStatus(u32 swap_chain, D3DRASTER_STATUS *status) {
@@ -535,7 +527,7 @@ extern "C" void PCDeviceGetStreamSource(u32 stream, void **buffer, u32 *offset, 
 extern "C" void PCDeviceGetStreamSourceFreq(u32 stream, u32 *setting) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetStreamSourceFreq(stream, (UINT *)setting);
+    g_unk009d1d48 = device->GetStreamSourceFreq(stream, setting);
 }
 
 extern "C" void PCDeviceGetSwapChain(u32 index, IDirect3DSwapChain9 **swap_chain) {
@@ -589,7 +581,7 @@ extern "C" void PCDeviceGetVertexShaderConstantFPc(u32 start, f32 *data, u32 cou
 extern "C" void PCDeviceGetVertexShaderConstantIPc(u32 start, i32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetVertexShaderConstantI(start, (int *)data, count);
+    g_unk009d1d48 = device->GetVertexShaderConstantI(start, data, count);
 }
 
 extern PC_VIEWPORT g_unk009cbe48;
@@ -859,7 +851,6 @@ struct Unk_VtObj2 {
     struct Unk_Vt2 *vt;
 };
 
-extern i32 g_unk9d1d48;
 extern i32 g_unk009d1d48;
 extern i32 g_unk009d1d50;
 extern void *g_unk009d1d54;
@@ -961,7 +952,7 @@ extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 c
 
 extern "C" void PCDeviceSetPixelShaderConstantIPc(u32 start, const i32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetPixelShaderConstantI(start, (const int *)data, count);
+    g_unk009d1d48 = device->SetPixelShaderConstantI(start, data, count);
 }
 
 extern "C" void PCDeviceSetTextureStageState(DWORD stage, D3DTEXTURESTAGESTATETYPE type, DWORD value) {

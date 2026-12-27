@@ -350,7 +350,6 @@ struct Table698350 {
     Named698350 *Find(const char *name);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline char *PoolCopy670050(Table698350 *t, const char *s) {
     size_t n = strlen(s);
     char *p = t->pool;
@@ -359,7 +358,6 @@ static __forceinline char *PoolCopy670050(Table698350 *t, const char *s) {
     return p;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void AddSymbol670050(Table698350 *t, const char *name, const char *value, bool constant) {
     Named698350 *e = t->Find(name);
     if (e != NULL) {

@@ -9,7 +9,6 @@ struct nueffecttex_s {
     u8 pad[0x38];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_006babb0(...) {
 }
 
@@ -17,7 +16,6 @@ void FUN_006bba50(nueffecttex_s *tex, i32 width, i32 height, i32 levels, i32 for
 extern u8 g_unk02996840[32];                                                                            // effect texture pool: used flags
 extern nueffecttex_s g_unklb1x00b10ad8[32];                                                             // effect texture pool
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline nueffecttex_s *NuEffectTexAlloc() {
     for (i32 i = 0; i != 32; i++) {
         if (!g_unk02996840[i]) {
@@ -869,8 +867,6 @@ extern void NudxFw_D3DEndCriticalSection(void);
 extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, void **resource);
 extern Unk6f0f50Arg *g_unk029dded0[100];
 
-void NuMtlUpdate(numtl_s *mtl);
-
 void NuPortalMaxDepth(NUGSCN_s *scene, i32 depth);
 
 void FUN_006c7880(Unk006c7880Scene *scene) {
@@ -959,14 +955,7 @@ struct Unk6f0f50Arg {
     Unk6c7a30Sub *sub;
 };
 
-extern void NudxFw_D3DBeginCriticalSection(void);
-
-extern void NudxFw_D3DEndCriticalSection(void);
-
 extern "C" void PCDeviceReleaseTexture(void *texture);
-
-char *Unk_0066a6b0(u32 index);
-extern Unk6f0f50Arg *g_unk029dded0[100];
 
 void FUN_006c7a30(Unk6f0f50Arg *arg) {
     Unk6c7a30Sub *sub = arg->sub;
@@ -1073,12 +1062,6 @@ struct Unk006c7bd0Scene {
     char pad0[0x1d0];
     Unk006c7bd0Native *native_scene;
 };
-
-void NudxFw_D3DBeginCriticalSection(void);
-
-void NudxFw_D3DEndCriticalSection(void);
-
-extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, void **resource);
 
 void NuGScnReleaseDynamicBuffers(void) {
     i32 i;
@@ -1393,8 +1376,6 @@ struct Unk006f16d0Cursor {
     u8 *p;
 };
 
-extern Unk006f16d0Cursor *g_unk029f3978;
-
 struct Unk006c8130List {
     u8 pad0[0x14];
     Unk006f16d0Cmd *mtl_last; // 0x14
@@ -1474,7 +1455,6 @@ void NuMtxSetTranslation(DLMtx *m, DLVec *v);
 // The original's 0x6e4320 (annotated in pc/nutex_pc.cpp, where its address
 // lies): a static of the TU this caller came from, so it takes its arguments
 // in ecx/eax. A second copy here gives the call below that convention.
-// Not paired with a LIJ1 address: the functions here need it.
 static void PCSpecialTransposeMatrix(DLMtx *out, DLMtx *matrix) {
     f32 saved;
     out->m[0] = matrix->m[0];
@@ -1789,7 +1769,6 @@ void PostShadowSelectHandlers(i32 mode) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 Unk006f1c80Clamp(f32 x, f32 lo, f32 hi) {
     if (x < lo) {
         return lo;
@@ -1850,7 +1829,6 @@ struct Unk6cb410Vp {
 
 extern Unk6cb410Vp g_nutex_viewport;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __inline void SetVp6c87d0(i32 x, i32 y, i32 w, i32 h) {
     g_nutex_viewport.X = x;
     g_nutex_viewport.Y = y;
@@ -1918,8 +1896,6 @@ struct Unk6c8960Vp {
 extern Unk6c8960Vp g_unk009783d0;
 extern NUMTX g_unk00978490;
 extern NUMTX g_unk009784d0;
-
-void FUN_00705fd0(i32 a, i32 b);
 
 void FUN_006f2060(Unk6c8960Vp *out);
 
@@ -2029,16 +2005,7 @@ struct NUVEC4BLOCK {
 
 extern i32 PCClipExtentsEnabled;
 extern i32 PCClipUseSSE;
-extern u32 ClipOutcodeMask32[4];
-extern u32 ClipOutcodeMask16[4];
-extern u32 ClipOutcodeMask1[4];
-extern u32 ClipOutcodeMask2[4];
-extern u32 ClipOutcodeMask8[4];
-extern u32 ClipOutcodeMask4[4];
-extern f32 ClipOutcodeMinusOne[4];
 extern f32 ClipFarLimits[4];
-extern f32 zx;
-extern f32 zy;
 extern NUMTX clip_test_mtx;
 extern NUVEC4BLOCK ClipCornerBlocks[2];
 extern NUVEC4BLOCK ClipTransformedBlocks[2];
@@ -2208,8 +2175,6 @@ extern i32 g_unk029f3c10;
 extern i32 g_unk029f3c0c;
 extern f32 g_unk029e7298;
 extern f32 g_unk029ef270;
-extern NUMTX g_unk00978450;
-extern NUMTX vmtx;
 extern u8 g_unk00978410[];
 extern NUMTX g_unk00978510;
 extern NUMTX g_unk00978550;
@@ -2817,8 +2782,6 @@ void Unk006c9f10Pool::SetProgramOccupied(i32 index, bool set) {
 }
 struct Unklb1x_6e4_dd0Tex;
 
-extern void FUN_lb1x006e4dd0(Unklb1x_6e4_dd0Tex *t);
-
 // Empty tag types (as the STL's iterator categories), returned uninitialised.
 struct Unk006f3440Cat {};
 
@@ -2941,7 +2904,6 @@ extern f32 PCRndrAmbientG;
 extern f32 PCRndrAmbientB;
 extern NUVEC g_unk029f25c0;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SetAmbientIntensity_006ca150(const NUVEC *colour) {
     PCRndrAmbientR = colour->x;
     PCRndrAmbientG = colour->y;
@@ -2976,7 +2938,6 @@ void Unk006ca1b0::Reset() {
 }
 
 // Keeps PcSetAmbientLight alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006ca150(const NUVEC *colour) {
     PcSetAmbientLight(colour);
 }
@@ -3035,7 +2996,6 @@ struct Unklb1x006f3700 {
 
 extern void NuEffectTexDestroy(void *tex);
 
-// Not paired with a LIJ1 address: the functions here need it.
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels, i32 format, i32 usage) {
     nueffecttex_s *tex = NuEffectTexAlloc();
     format &= ~0x30;
@@ -3143,14 +3103,11 @@ extern Unk006ca390Tex g_Unk029de068[16];
 
 Unk006ca390Tex *NuTextureGetDimensions(i32 tex_id);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 Contains006ca390(Unk006ca390Tex *record) {
     i32 index = record - g_Unk029de068;
     return index >= 0 && index < 16;
 }
 struct Unklb1x_6e5_060Out;
-
-void FUN_lb1x006e5060(Unklb1x_6e5_060Out *out, i32 tex_id);
 
 typedef struct GRAPHICS_RENDER_TEXTURE GRAPHICS_RENDER_TEXTURE;
 
@@ -3266,7 +3223,6 @@ struct Unk6ca490Tex {
 extern u32 g_unk009cbe10;
 extern u32 g_unk009cbe14;
 
-// Not paired with a LIJ1 address: the functions here need it.
 nueffecttex_s *Unk006ca490(u32 div, i32 levels, i32 usage) {
     u32 h = g_unk009cbe14 / div;
     u32 w = g_unk009cbe10 / div;
@@ -3484,8 +3440,6 @@ extern i32 g_unk029ddd10;
 
 void Unk_006c0e40(i32 *width, i32 *height);
 
-extern "C" void NuVpSubmit(const void *viewport);
-
 extern "C" void PCDeviceCreateVertexShader(const u32 *function, void **shader);
 
 extern "C" void PCDeviceCreatePixelShader(const u32 *function, void **shader);
@@ -3541,17 +3495,12 @@ extern char g_unk029df4b0;
 
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
 
-extern "C" void PCDeviceSetTexture(u32 stage, void *texture);
-
-void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
-
 extern "C" void PCDeviceSetVertexShader(void *shader);
 
 extern "C" void PCDeviceSetPixelShader(void *shader);
 extern void *g_nutex_029ddcc8;
 extern void *g_nutex_029ddccc;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006bdb60(void **pair) {
     if (pair) {
         if (g_nutex_029ddcc8 != pair[0]) {
@@ -3583,7 +3532,6 @@ struct Unk6f87d0FilterPair {
     u32 mag_mip_filter : 6; // 20
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void SetStageFilter6d04c0(StageTexView *texture, u32 min, u32 mag) {
     ((Unk6d04c0Sampler *)&texture->flags)->min_filter = min;
     ((Unk6f87d0FilterPair *)&texture->flags)->mag_mip_filter = mag;
@@ -3594,13 +3542,11 @@ struct Unk6f87d0AddressV {
     u32 address_v : 3; // 11
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void SetStageAddress6d04c0(StageTexView *texture, u32 u, u32 v) {
     ((Unk6d04c0Sampler *)&texture->flags)->address_u = u;
     ((Unk6f87d0AddressV *)&texture->flags)->address_v = v;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void BindStage6f7080(u32 stage, StageTexView *texture) {
     const u32 *tuple = &texture->flags;
     if ((u32)PCDeviceSamplerInvalidation[stage][0] != tuple[0] || (u32)PCDeviceSamplerInvalidation[stage][1] != tuple[1]) {
@@ -3609,7 +3555,6 @@ static __forceinline void BindStage6f7080(u32 stage, StageTexView *texture) {
     PCDeviceSetTexture(stage, texture->resource);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void BindStageChecked6f7080(u32 stage, StageTexView *texture) {
     if (texture != 0) {
         BindStage6f7080(stage, texture);
@@ -3691,14 +3636,12 @@ struct Unk006f4920Arg {
 extern i32 g_unk029f2590;
 extern i32 g_unk029f3b24;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Unk006caa10Scale(NUVEC &o, const NUVEC &a, f32 scale) {
     o.x = a.x * scale;
     o.y = a.y * scale;
     o.z = a.z * scale;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Unk006f3fe0Add(NUVEC &o, const NUVEC &a, const NUVEC &b) {
     o.x = a.x + b.x;
     o.y = a.y + b.y;
@@ -3769,12 +3712,10 @@ void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
 
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUMTX *Unk006f3fe0Bone(NUMTX *palette, NUMTX *identity, u8 bone) {
     return bone < 0xff ? &palette[bone] : identity;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Unk006caa10Rotate(Unk006caa10VecA &o, const Unk006caa10Vec &v, const NUMTX &m) {
     f32 x = (v.xyz.x * m.m00) + (v.xyz.y * m.m10) + (v.xyz.z * m.m20);
     f32 y = (v.xyz.x * m.m01) + (v.xyz.y * m.m11) + (v.xyz.z * m.m21);
@@ -3931,8 +3872,6 @@ struct UnkIBuf {
     UnkIBufVtbl *vtbl;
 };
 
-extern "C" void PCDeviceReleaseTexture(void *texture);
-
 struct Unk006f4a80Core {
     void FUN_lb1x0052d130(void *rt, i32 index);
     void SetDepthSurfaceFrom(void *holder);
@@ -3957,8 +3896,6 @@ struct Unk006cb4b0Tex {
     char pad1c[0x18];
     i32 f30;
 };
-
-extern "C" void NuVpSubmit(const void *viewport);
 
 void FUN_006cb6d0(int a, int b) {
     VtxElem elems[2] = {{0, 0, 2, 0, 0, 0}, {0xff, 0, 0x11, 0, 0, 0}};
@@ -4093,16 +4030,7 @@ struct Unklb1x006f50d0Mtl {
 };
 struct Unklb1x006f6410Obj;
 
-void FUN_lb1x006efba0(Unklb1x006f6410Obj *);
-extern Unklb1x006f6410Obj *g_unk029ddcd0;
 extern void *g_unk029d2144;
-extern i32 g_unklb1x029dcc60;
-extern i32 g_unk029ddd50;
-extern i32 g_unk00973300;
-
-char *FUN_0066a6a0(void);
-
-void FUN_lb1x006ec890(void);
 
 extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset, u32 stride);
 
@@ -4113,7 +4041,6 @@ extern "C" void PCDeviceDrawPrimitive(i32 type, u32 start, u32 count);
 extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex, u32 minimum_vertex, u32 vertex_count, u32 start_index,
                                              u32 primitive_count);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __inline u32 FtoDWlb1x_6f5_0d0(f32 f) {
     return *(u32 *)&f;
 }
@@ -4184,12 +4111,6 @@ void NuDebrisViewportInit_006cbf20(void) {
     NuVpUpdate();
 }
 
-extern "C" void PCDeviceSetVertexShader(void *shader);
-
-extern "C" void PCDeviceSetPixelShader(void *shader);
-
-void FUN_006cb410(i32 mode);
-
 struct Unklb1x_6f5_590Shaders {
     void *vs;
     void *ps;
@@ -4201,20 +4122,9 @@ struct Unklb1x_6f5_590Tex {
     u32 sampler[2];
 };
 
-extern void *g_unk029dde68_shaders;
-extern Unklb1x_6f5_590Shaders *g_unk029dde6c_shaders;
-extern void *g_nutex_029ddcc8;
 // The same variable under a second name, see FUN_lb1x006f5590.
 extern void *g_unk029ddcc8;
-extern void *g_nutex_029ddccc;
-extern char g_unk009cc421;
-extern char g_unk00920810;
-extern char g_unklb1x0094c097;
-extern char g_unklb1x0094c096;
-extern i32 g_unk00920814;
 extern Unk006cb4b0Tex *g_unk029ddcfc_tex;
-extern Unklb1x_6f5_590Tex *g_unk009cc3f8_tex;
-extern Unklb1x_6f5_590Tex *g_unk009cc3c8_tex;
 
 void NuInitDebrisRenderer(unsigned int *buffer, unsigned int buffer_end) {
     unsigned int size;
@@ -4307,11 +4217,9 @@ struct PrimPacket { // 0x38
 };
 struct Unk_VtObj2;
 
-void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 extern void *g_unk029d2118;
 extern u32 g_unk029dde40;
 extern void **g_unk029dde20;
-extern void *g_unk029d2144;
 extern PrimMtl *g_unk029ee63c;
 extern PrimMtl *g_unk029df500;
 extern u8 g_unk029ddd03;
@@ -4383,9 +4291,7 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z) {
     }
 }
 
-extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, void **resource);
 extern u32 g_unk029dde38;
-extern void *g_unk029d2144;
 extern u32 g_unk00972f3c;
 extern u32 g_unk029dde3c;
 
@@ -4396,8 +4302,6 @@ void NuRndrRoundDownTo24(void) {
 }
 struct Unk_VtObj;
 
-i32 FUN_005295d0(Unk_VtObj *o);
-extern void *g_unk029d2118;
 extern i32 g_unk029dde2c;
 extern i32 g_unk00b0b9f8[];
 extern f32 g_unk00972ef4, g_unk00972f38, g_unk029dde30, g_unk029dde34;
@@ -4462,8 +4366,6 @@ struct PFR_SCN {
     char pad24[0xec];
     void *display_list;
 };
-
-extern u8 NuPortalVisibilityBits[];
 
 void PortalFlagRoomVisible(PFR_ROOM *room, PFR_SCN *scene) {
     i32 i;
@@ -4780,13 +4682,6 @@ struct Unk006f6660Entry {
     i32 b;
 };
 
-extern Unk006f6660Entry g_unklb1x00b1ba88[8];
-extern i32 g_unklb1x009a1e5c;
-extern i32 g_unklb1x009a1e60;
-extern i32 g_unklb1x009a1e64;
-extern i32 g_unk029ddea4;
-extern i32 g_unk029ddea8;
-
 struct Unklb1x006f6410Obj {
     char pad0[0x3c];
     i32 f3c;
@@ -4802,13 +4697,6 @@ struct Unklb1x006f6410Obj {
 };
 
 extern "C" void PCDeviceSetVertexDeclaration(i32);
-
-void FUN_0066da50(char *, Unklb1x006f6410Obj *);
-
-void NuShaderManagerBindShader(char *);
-
-void FUN_lb1x006efba0(Unklb1x006f6410Obj *);
-extern Unklb1x006f6410Obj *g_unk029ddcd0;
 
 struct Unklb1x_6f5_e60Obj {
     char pad0[0x3c];
@@ -4847,7 +4735,6 @@ struct Unklb1x_6f5_e60Tex {
 };
 
 #define Unklb1x_6f5_e60Res(id) (((Unklb1x_6f5_e60Tex *)NuTextureGetDimensions(id))->resource)
-extern char g_unklb1x029965b0_raw[];
 
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 count);
 extern i32 g_unk009cc4c4;
@@ -4856,19 +4743,12 @@ void FUN_0066a310(i32 a, void *b);
 
 i32 NuTexAnm_GetUnk00978324();
 
-void FUN_lb1x006efcf0(Unklb1x006f6410Obj *o);
-
-void FUN_lb1x006ea4b0(void *o);
-
-void FUN_006bdd90(void *a, void *b);
-
 struct Unk6f5e60Cache {
     i32 enabled;
     i32 color;
     f32 f8, fc, f10, f14;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006bc810(Unk6f5e60Cache *t, i32 zero) {
     f32 m[12];
     if (t->enabled != 0) {
@@ -4896,8 +4776,6 @@ static void FUN_006bc810(Unk6f5e60Cache *t, i32 zero) {
     }
 }
 
-extern void *g_unklb1x_b1b_a7c;
-extern i32 g_unklb1x_b10_a10;
 extern f32 g_unk029dde90;
 extern f32 g_unk029dde94;
 extern u32 g_unk029dde98;
@@ -4907,20 +4785,17 @@ extern f32 g_unk00973314;
 extern u32 g_unk02996880;
 extern u32 g_unk029ddda4;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void PCFogSetColour(u32 colour) {
     g_unk02996880 = colour & 0xffffff;
     PCDeviceSetRenderState(0x22, colour);
     g_unk029ddda4 = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void PCFogSetRange(f32 start, f32 end) {
     PCDeviceSetRenderState(0x24, *(u32 *)&start);
     PCDeviceSetRenderState(0x25, *(u32 *)&end);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void PCFogSetDensity(f32 density) {
     PCDeviceSetRenderState(0x26, *(u32 *)&density);
 }
@@ -5004,7 +4879,6 @@ typedef struct nulgtarclaser_s { // size 0x44
 } NULGTARCLASER;
 
 NULGTARCLASER NuLgtArcLaserData[16] = {0};
-extern i32 NuLgtSeed, NuLgtArcLaserFrame;
 #define NU_LGT_RAND() ((i32)(NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff))
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -5434,16 +5308,12 @@ nueffecttex_s *Unk_006ceb90(i32 width, i32 height, i32 levels, i32 format, i32 u
     return NuEffectTexCreate2D(width, height, levels, format, usage);
 }
 
-extern CD3DCore g_d3dCoreGrab;
-
 struct Unk6f6d20Ent {
     u32 first;
     u32 *p;
     i32 q;
     char pad[0x90 - 12];
 };
-
-extern i32 g_unk029ddd10;
 
 void NuTexDestroyId(i32 texture_id);
 
@@ -5475,8 +5345,6 @@ struct Unklb1x_6f6_e20Tex {
     i32 f30;
     i32 f34;
 };
-
-extern void NuEffectTexDestroy(void *tex);
 
 struct Unk6f6e20Com {
     struct V {
@@ -5513,7 +5381,6 @@ struct Unklb1x_6f6_f50Tex {
     char pad[0x38];
 };
 
-extern void FUN_006bba50(Unklb1x_6f6_f50Tex *t, u32 w, u32 h, i32 l, i32 a, i32 b, i32 c);
 struct nushaderprogram_s;
 
 struct NuPostFilter {
@@ -5612,7 +5479,6 @@ struct NuDeferredFilter : NuDeferredFilterGen {
     virtual void initTextureResources(i32 width, i32 height);
 };
 
-extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 count);
 extern nushaderprogram_s *g_unk029f3a88;
 
 struct Unklb1x_6f8_c00Params {
@@ -5723,8 +5589,6 @@ struct DebrisPacket { // 0x14
 struct DebrisPlane {
     f32 x, y, z, w;
 };
-
-void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 
 void NuRndrParticleSetRepeat(NUVEC *position);
 
@@ -6182,7 +6046,6 @@ struct Unk006d1f20Tag {
 // The empty iterator-category tag of the STL's _Ptr_cat: passed uninitialised.
 struct Unk006fa5d0Cat {};
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline Unk006fa5d0Cat Unk006d1f20PtrCat(u32 *const &) {
     Unk006fa5d0Cat cat;
     return cat;
@@ -6192,7 +6055,6 @@ u32 *CopyPairs(u32 *first, u32 *last, u32 *dest, void *al, Unk006fa5d0Cat cat, U
 
 u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest, void *al, Unk006fa5d0Cat cat, Unk006d1f20Tag t);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline u32 *Unk006d1f20UninitMove(u32 *first, u32 *last, u32 *dest, void *al, Unk006fa5d0Cat cat) {
     Unk006d1f20Tag t;
     t.c = 0;
@@ -6206,7 +6068,6 @@ u32 *FUN_006d1f20(u32 *first, u32 *last, u32 *dest, void *al) {
     return Unk006d1f20UninitMove(first, last, dest, al, Unk006d1f20PtrCat(last));
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline u32 *Unk006d1f50UninitMove(u32 *first, u32 *last, u32 *dest, void *al, Unk006fa5d0Cat cat) {
     Unk006d1f20Tag t;
     t.c = 0;
@@ -6242,7 +6103,6 @@ void FUN_006d7900(void *info, void *src, void *tex0, i32 nib, nushaderprogram_s 
 
 // A helper of its own: in copy() the statics' atexit thunks would carry the
 // name "NuPostFilter::copy(" and the match tool could not tell them apart.
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void Unk6d2020Stretch(nueffecttex_s *a0, i32 a1, nueffecttex_s *a2, i32 a3) {
     static PC_EFFECT_SURFACE s_src;
     static PC_EFFECT_SURFACE s_dst;
@@ -6259,8 +6119,6 @@ void NuPostFilter::copy(nueffecttex_s *a0, i32 a1, nueffecttex_s *a2, i32 a3, nu
         FUN_006d7900(a0, (void *)a1, a2, a3, a4, a5);
     }
 }
-
-void FUN_006bdd90(NUMTX *view, NUMTX *projection);
 
 struct Unklb1x_6f9_820Obj {
     char pad0[0x50];
@@ -6408,6 +6266,3 @@ struct Unk6d08f0Peel { // size 0x18
     i32 only_layer; // 0x10
     i32 max_layers; // 0x14
 };
-
-extern i32 g_unk009cc4c4;
-extern char g_unklb1x029965b0_raw[];

@@ -12,7 +12,6 @@ void StartPerm(void) {
     permbuffer_end.addr = superbuffer_end.addr;
 }
 
-extern VARIPTR permbuffer_ptr;
 extern i32 permbuffer_size;
 extern VARIPTR characterbuffer_ptr;
 extern VARIPTR characterbuffer_base;

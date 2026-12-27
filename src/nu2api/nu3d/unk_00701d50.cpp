@@ -551,7 +551,7 @@ void FUN_00701d50(Unk00701d50Obj *obj) {
         }
         o = Unk_00586890(g_unk029f51d4);
         o->Add((i32)obj->buf30[(obj->flags74 >> 15) & 1], sz, 0, &obj->f3c, 4, 1, 1);
-        o->Add((i32)((Unk00701d50Src *)obj->p78)->f12c, n, 0, &obj->count, 4, 1, 0);
+        o->Add((i32)obj->p78->f12c, n, 0, &obj->count, 4, 1, 0);
         o->Add((i32)obj->f44, obj->f3c << 5, 0x100, &m, 0x40, 1, 0);
         o->Add((i32)g_unk029f7f00, 0x40, 0, &g_unk00869690, 4, 1, 0);
         ((Unk005868d0Obj *)o)->Fn();
@@ -712,7 +712,6 @@ struct AnimFixKeys007023a0 {
     u32 key_data;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void AnimFixReloc0072c390(u32 &value, u32 delta) {
     value = value != 0 ? value + delta : 0;
 }
@@ -866,7 +865,6 @@ NUANIMCURVESET *NuAnimCurveSetCreate(int curve_count);
 
 #define NUANIM_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuanim_gen.cpp"
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline AnimChunk007024b0 *AnimChunkCreate0072c4a0(int curve_set_count) {
     AnimChunk007024b0 *chunk = (AnimChunk007024b0 *)NuMemAllocFn(sizeof(AnimChunk007024b0), NUANIM_FILE, 0x51d);
     memset(chunk, 0, sizeof(AnimChunk007024b0));
@@ -876,7 +874,6 @@ static inline AnimChunk007024b0 *AnimChunkCreate0072c4a0(int curve_set_count) {
     return chunk;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline AnimData0072c4a0 *AnimDataCreate0072c4a0(int chunk_count) {
     unsigned int size = chunk_count * sizeof(void *) + 0x10;
     AnimData0072c4a0 *animation = (AnimData0072c4a0 *)NuMemAllocFn(size, NUANIM_FILE, 0x530);

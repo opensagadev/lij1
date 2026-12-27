@@ -14,10 +14,6 @@
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp"
 
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
-static f32 NuSinApprox(i32 angle);
-
 extern "C" void NudxFw_D3DBeginCriticalSection();
 
 extern "C" void NudxFw_D3DEndCriticalSection();
@@ -104,7 +100,6 @@ static void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
 // convention (out->ecx, matrix->eax). Its real caller (0x6f1720) is matched in
 // unk_006ca660.cpp against a second static copy; this stand-in goes when the
 // two files become the one translation unit they were.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bae00(NUMTX *out, NUMTX *matrix) {
     PCSpecialTransposeMatrix(out, matrix);
 }
@@ -121,7 +116,6 @@ static void FUN_006bae90(NUVEC *out, const NUVEC *in, const NUMTX *matrix) {
 }
 
 // Keeps FUN_006bae90 alive and static until its callers are in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bae90(NUVEC *a, NUVEC *b, NUMTX *m) {
     FUN_006bae90(a, b, m);
     FUN_006bae90(b, a, m + 1);
@@ -334,7 +328,6 @@ static __declspec(noinline) void FUN_006bb0b0(Unk_006bb0b0_s *tuple) {
 }
 
 // Keeps FUN_006bb0b0 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bb0b0(Unk_006bb0b0_s *tuple) {
     FUN_006bb0b0(tuple);
 }
@@ -352,7 +345,6 @@ static __declspec(noinline) i32 Unk_006bb0c0(Unk_006bb0c0_s *lhs, Unk_006bb0c0_s
 }
 
 // Keeps Unk_006bb0c0 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_006bb0c0(Unk_006bb0c0_s *lhs, Unk_006bb0c0_s *rhs) {
     return Unk_006bb0c0(lhs, rhs);
 }
@@ -427,7 +419,6 @@ static __declspec(noinline) i32 Unk_006bb1e0(i32 format) {
 }
 
 // Keeps Unk_006bb1e0 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_006bb1e0(i32 format) {
     return Unk_006bb1e0(format);
 }
@@ -530,7 +521,6 @@ struct Unk6bb3a0Tex {
     char pad30[0x38 - 0x30];
 };
 
-extern Unk6bb3a0Tex g_unklb1x00b10ad8_v[32];
 extern i32 g_unk029ddc94;
 
 i32 Unk_006bb360(void) {
@@ -762,9 +752,6 @@ struct Unklb1x_6e4_dd0Tex {
     i32 f34;
 };
 
-extern char g_unk012449d0[];
-extern i32 g_unk029ddc94;
-
 struct Unklb1x_6e5_060Out {
     IDirect3DTexture9 *tex;
     u16 w;
@@ -810,7 +797,6 @@ extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format, i3
 
 extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels, u32 usage, i32 format, i32 pool, void **texture);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SamplerReset_lb1x006e5060(void **tuple) {
     *(i32 *)(tuple + 1) = 0;
     *tuple = g_unk012449d0;
@@ -853,7 +839,6 @@ void PCGraphicsResetRenderTexture(GRAPHICS_RENDER_TEXTURE *texture) {
 void Unk_006bba40(void) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_006bba50(Unklb1x_6e4_dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage, i32 pool, i32 format) {
     u32 d3d_usage;
     i32 memory_delta;
@@ -917,8 +902,6 @@ struct Unklb1x_6e5_270View {
     char pad0[0x30];
     i32 value;
 };
-
-extern void FUN_006bba50(Unklb1x_6e4_dd0Tex *t, i32 w, i32 h, i32 levels, i32 a, i32 b, i32 c);
 
 typedef struct Unk_lb1x006e5170_s {
     u8 unk_00[0x30];
@@ -997,8 +980,6 @@ struct Unk6e5300Entry {
     char pad30[0x38 - 0x30];
 };
 
-extern i32 g_unk029ddc94;
-
 void PCGraphicsReleaseEffectTextures(void) {
     for (i32 index = 0; index != 32; ++index) {
         if (PCGraphicsRenderTextureActive[index] && PCGraphicsRenderTextures[index].external_id == -1) {
@@ -1040,7 +1021,6 @@ static __declspec(noinline) void FUN_006bbf60(i32 *value) {
 }
 
 // Keeps FUN_006bbf60 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bbf60(i32 *value) {
     FUN_006bbf60(value);
 }
@@ -1050,7 +1030,6 @@ static __declspec(noinline) i32 FUN_006bbf70(i32 *value) {
 }
 
 // Keeps FUN_006bbf70 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_006bbf70(i32 *value) {
     return FUN_006bbf70(value);
 }
@@ -1060,7 +1039,6 @@ static __declspec(noinline) i32 FUN_006bbf80(i32 *value) {
 }
 
 // Keeps FUN_006bbf80 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_006bbf80(i32 *value) {
     return FUN_006bbf80(value);
 }
@@ -1070,7 +1048,6 @@ static __declspec(noinline) void FUN_006bbf90(i32 *value) {
 }
 
 // Keeps FUN_006bbf90 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bbf90(i32 *value) {
     FUN_006bbf90(value);
 }
@@ -1083,7 +1060,6 @@ static __declspec(noinline) void FUN_006bbfa0(char *p, Unklb1x006f6410Obj *o) {
 }
 
 // Keeps FUN_006bbfa0 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bbfa0(char *p, Unklb1x006f6410Obj *o) {
     FUN_006bbfa0(p, o);
 }
@@ -1093,7 +1069,6 @@ static __declspec(noinline) i32 FUN_006bbfb0(i32 *value) {
 }
 
 // Keeps FUN_006bbfb0 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_006bbfb0(i32 *value) {
     return FUN_006bbfb0(value);
 }
@@ -1103,7 +1078,6 @@ static __declspec(noinline) void FUN_006bbfc0(i32 *value) {
 }
 
 // Keeps FUN_006bbfc0 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bbfc0(i32 *value) {
     FUN_006bbfc0(value);
 }
@@ -1119,7 +1093,6 @@ static __declspec(noinline) void FUN_006bbfe0(i32 value) {
 }
 
 // Keeps FUN_006bbfe0 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bbfe0(i32 value) {
     FUN_006bbfe0(value);
 }
@@ -1131,7 +1104,6 @@ static __declspec(noinline) void FUN_006bbff0(i32 value) {
 }
 
 // Keeps FUN_006bbff0 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bbff0(i32 value) {
     FUN_006bbff0(value);
 }
@@ -1259,7 +1231,6 @@ static void FUN_006bc190(i32 *s) {
     dat_00b10e24 = s[11];
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bc040(f32 *p) {
     FUN_006bc040((i32 *)(p + 0x10));
     FUN_006bc0b0((i32 *)(p + 4));
@@ -1296,7 +1267,6 @@ extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern i32 g_rndr_973300;
 extern u8 g_unk00b10d40[];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void PcDisplaySetTint(const NUVEC4 *tint) {
     *(NUVEC4 *)g_unk00b10d40 = *tint;
     FUN_0066a310(0x37, (NUVEC4 *)tint);
@@ -1376,7 +1346,6 @@ static void FUN_006bc280(i32 mode) {
 }
 
 // Keeps FUN_006bc280 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bc280(i32 mode) {
     FUN_006bc280(mode);
     FUN_006bc280(mode + 1);
@@ -1479,7 +1448,6 @@ static void FUN_006bc380(u32 mode) {
 }
 
 // Keeps FUN_006bc380 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bc380(u32 mode) {
     FUN_006bc380(mode);
     FUN_006bc380(mode + 1);
@@ -1491,7 +1459,6 @@ static __declspec(noinline) void PcDisplaySetHandlerMaterial(i32 material) {
 
 // Keeps PcDisplaySetHandlerMaterial alive and static: its callers are not
 // known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bc620(i32 material) {
     PcDisplaySetHandlerMaterial(material);
 }
@@ -1524,7 +1491,6 @@ static void SetDepthMode(i32 mode) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bc640(u32 attribs) {
     SetDepthMode((attribs >> 14) & 3);
 }
@@ -1582,10 +1548,9 @@ void Unk_006bc7f0(void) {
 void Unk_006bc800(void) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006bc810(Unk6bc810 *t, i32 zero) {
     if (t->enabled != 0) {
-        i32 packed = (i32)t->color;
+        i32 packed = t->color;
         NUVEC4 colour;
         NUVEC4 params;
         colour.x = (f32)((f32)(packed & 255) / 255.0);
@@ -1613,7 +1578,6 @@ struct Unklb1x006e5de0State {
 extern i32 g_unk00972da8;
 extern Unklb1x006e5de0State g_unk029ddcd4;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void Unk_lb1x006e5de0(const Unklb1x006e5de0State *src) {
     g_unk029ddcd4 = *src;
     if (g_unk00972da8 == 0) {
@@ -1629,7 +1593,6 @@ static __declspec(noinline) void Unk_006bc950(i32 value) {
 }
 
 // Keeps Unk_006bc950 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bc950(i32 value) {
     Unk_006bc950(value);
 }
@@ -1883,8 +1846,6 @@ void Unk_006bce60(void) {
 void NuTexUnk006bce70() {
 }
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-
 int NuTexCreate(NuTex *tex);
 extern int g_nutex_unresolved_tid; // initialised to -1
 extern unsigned char g_nutex_unresolved_bits[];
@@ -2110,9 +2071,6 @@ struct NuTexUnk006bd3c0Tex {
     IDirect3DTexture9 *d3dtex;
 };
 
-NuTexUnk006bd3c0Tex *NuTextureGetDimensions(i32 tex_id);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void *Alloc(u32 *p, i32 size) {
     void *r = (void *)((*p + 0x7f) & ~0x7f);
     *p = ((*p + 0x7f) & ~0x7f) + size;
@@ -2158,10 +2116,6 @@ struct Unk6bd460Tex {
     char pad20[0x80 - 0x20];
     char data[1]; // 0x80
 };
-
-void NudxFw_D3DBeginCriticalSection(void);
-
-void NudxFw_D3DEndCriticalSection(void);
 
 u8 PcGetFlag009d0cd0(void);
 
@@ -2361,10 +2315,6 @@ void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 
 i32 FUN_005295d0(Unk_VtObj *o);
 
-void NudxFw_D3DBeginCriticalSection(void);
-
-void NudxFw_D3DEndCriticalSection(void);
-
 extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, void **resource);
 
 extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset, u32 stride);
@@ -2432,7 +2382,6 @@ static __declspec(noinline) void Unk_006bdb20(u32 reg, i32 floats, const f32 *da
 }
 
 // Keeps Unk_006bdb20 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bdb20(u32 reg, i32 floats, const f32 *data) {
     Unk_006bdb20(reg, floats, data);
 }
@@ -2442,7 +2391,6 @@ static __declspec(noinline) void Unk_006bdb40(u32 reg, i32 floats, const f32 *da
 }
 
 // Keeps Unk_006bdb40 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006bdb40(u32 reg, i32 floats, const f32 *data) {
     Unk_006bdb40(reg, floats, data);
 }
@@ -2471,7 +2419,6 @@ extern u32 g_unk00ad5860;
 extern u32 g_unk00ad5864;
 extern u32 g_unk00ad5868;
 extern u32 g_unk00ad586c;
-extern u32 g_unk02996870;
 extern u32 g_unk02996874;
 extern u32 g_unk02996878;
 extern u32 g_unk0299687c;
@@ -2483,9 +2430,7 @@ struct Unk00b09748 {
 
 extern Unk00b09748 g_unk00b09748[16];
 
-extern char g_unk00b10d98[];
 extern u8 g_unk02994248;
-extern char g_unk012449d0[];
 
 void Unk_006bdbd0(void) {
     g_nutex_029ddcc8 = 0;
@@ -2537,18 +2482,8 @@ void FUN_006bdd60(i32 *x, i32 *y, i32 *width, i32 *height) {
     *height = g_nutex_viewport.Height;
 }
 
-extern f32 g_unklb1x009a18e4;
-extern f32 g_unk00972ee0;
-extern f32 g_unk00972ee4;
-extern f32 g_unk00972ee8;
-extern f32 g_unk00972eec;
-extern NUMTX g_unk029df358;
-extern NUMTX g_unklb1x029de2b0;
-extern NUMTX g_unk029df3d8;
-
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_2_nutex_pc(f32 *v, f32 a, i32 i) {
     NuMtxCopyInline(v + 32, v + 16);
 }
@@ -2564,8 +2499,6 @@ extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value);
 #define SHADER_UNIFORM_WORLD_CAM_POS 90
 
 #define SHADER_UNIFORM_VIEW_PROJ 19
-
-void NuShaderManagerSetfv(i32 semantic, const f32 *values);
 
 #define SHADER_UNIFORM_VIEW_MATRIX 18
 
@@ -2692,10 +2625,8 @@ void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple) {
 
 #define NUMTL_ZMODE_NORMAL 0 /* z test (less or equal) and z write */
 
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern i32 NuDisplayHandlerZMode;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void PCDisplayHandlerSetZMode(i32 mode) {
     NuDisplayHandlerZMode = mode;
     switch (mode) {
@@ -2950,7 +2881,6 @@ i32 NuQFntNextGlyph32(NUTEXBMP *bitmap, i32 count, f32 *x, f32 *y, f32 *width) {
 // saga-pc nu3d_pc_includes.cpp: the print is compiled out; the store through
 // a pointer to its own local emits nothing but keeps the call, and lets the
 // compiler see the callee clobbers no registers.
-// Not paired with a LIJ1 address: the functions here need it.
 static void PCGraphicsError(...) {
     i32 length;
     i32 *out = &length;
@@ -2959,7 +2889,6 @@ static void PCGraphicsError(...) {
 
 // The copies of NuQFntMapLookup inlined into NuQFntCreateBitmap. Calling it
 // from the lookup itself widens the u16 returns, so the body is repeated.
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline u16 NuQFntMapFind(VUCHARIDX *map, i32 count, u16 unicode) {
     for (u16 i = 0; i < count; i++) {
         if (map[i].unicode == unicode) {
@@ -2981,7 +2910,6 @@ static __declspec(noinline) u16 NuQFntMapLookup(VUCHARIDX *map, i32 count, u16 u
 }
 
 // Keeps NuQFntMapLookup alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 u16 Unk_InlineUser_006be510(VUCHARIDX *map, i32 count, u16 unicode) {
     return NuQFntMapLookup(map, count, unicode);
 }
@@ -3088,7 +3016,6 @@ int NuStrLenW(const unsigned short *s);
 
 unsigned char NuToUpper(unsigned char c);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NuTexBmp *NuTexCreateBmp(char *path) {
     NuTexBmp *bitmap = (NuTexBmp *)NuMemAllocFn(sizeof(NuTexBmp), ORIGINAL_FILE, 0x20f);
     if (!_NuTexReadBitmapMM2(path, 0, bitmap)) {
@@ -3098,7 +3025,6 @@ static inline NuTexBmp *NuTexCreateBmp(char *path) {
     return bitmap;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuQFntScanReset(void) {
     NuQFntScanY = 0;
     NuQFntScanX = 0;

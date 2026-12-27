@@ -8,7 +8,6 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <string.h>
 
-static f32 NuFdiv(f32 a, f32 b);
 extern f32 AreaPickupScale;
 extern struct nuvec_s g_unk0099d6fc;
 
@@ -26,7 +25,6 @@ void FUN_00489870(char *world, nuvec_s *pos) {
     }
 }
 
-extern WORLDINFO_s *WORLD;
 #include "lb1/nu2api/numath/numtx_api.h"
 extern ADDGAMEMSG AddGameMsg_Default;
 extern f32 g_unklb1x00943814, STATSPOSY;
@@ -49,7 +47,6 @@ static void FUN_00489930(void *message) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x0048b910(i32 flag) {
     nuvec_s v;
     ADDGAMEMSG msg;
@@ -59,7 +56,7 @@ static void FUN_lb1x0048b910(i32 flag) {
     msg = AddGameMsg_Default;
     v.z = 1.0f;
     *(i16 *)((char *)&msg + 0x26) = 0x23;
-    msg.special = (nuhspecial_s *)&w->lev_objs[0x23].special;
+    msg.special = &w->lev_objs[0x23].special;
     msg.scale = 0.6f;
     msg.target_scale = 0.0f;
     msg.duration = 0.3f;
@@ -71,7 +68,6 @@ static void FUN_lb1x0048b910(i32 flag) {
 int FindGameMsgs(int type, int unused, int clear, int player, struct GAMEMESSAGE_s *exclude, struct GAMEMESSAGE_s **out);
 
 // from saga-pc legogame/gizmopickup.cpp (PowerUp_EndMsg)
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x0048b9d0(void *message) {
     GameAudio_PlaySfx(0x39, 0, 0, 0);
     if (FindGameMsgs(7, 0, 0, *(i8 *)((char *)message + 0x101), (GAMEMESSAGE_s *)message, 0)) {
@@ -94,10 +90,7 @@ void NewBuzz(nupad_s *pad, f32 duration, i32 mode);
 
 void Cheat_StartPowerUp(nuvec_s *position, GameObject_s *object);
 
-static void FUN_lb1x0048b9d0(void *);
-
 // from saga-pc legogame/gizmopickup.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_00489ae0(char *object, nuvec_s *position, u16 rotation, i32 flags) {
     nuvec_s target;
     ADDGAMEMSG msg;
@@ -115,7 +108,7 @@ void FUN_00489ae0(char *object, nuvec_s *position, u16 rotation, i32 flags) {
         }
         msg = AddGameMsg_Default;
         *(i16 *)((char *)&msg + 0x26) = 0xb2;
-        msg.special = (nuhspecial_s *)&WORLD->lev_objs[0xb2].special;
+        msg.special = &WORLD->lev_objs[0xb2].special;
         msg.scale = AreaPickupScale;
         msg.target_scale = g_unklb1x009437d4;
         msg.position = position;
@@ -152,8 +145,6 @@ struct Unklb1x0048d210Obj {
     char special150[4];
 };
 
-extern WORLDINFO_s *WORLD;
-
 struct Unk489f20Tbl {
     char pad0[8];
     i32 *ids;
@@ -178,8 +169,6 @@ struct Unklb1x_48b_f70Obj {
     char pad0[0xb88];
     Unklb1x_48b_f70Packet *packet;
 };
-
-void PlaySfx(char *name, nuvec_s *position);
 
 struct CoinPickupType {
     i16 first_model_id;
@@ -206,17 +195,11 @@ struct CoinObjView {
 
 void NewBuzz(void *pad, f32 duration, i32 mode);
 
-void PlaySfx(char *name, nuvec_s *position);
-
 struct Unklb1x_48c_ae0Piece {
     char name[8];
     i16 level;
     i16 pad;
 };
-
-f32 NuFmod(f32 a, f32 b);
-
-i32 RotDiff(u16 current, u16 target);
 
 struct CoinPartViewImpact {
     char pad0[0x30];
@@ -472,9 +455,6 @@ struct PowerObjView {
 
 i32 AddGameDebrisMom(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 a, nuvec_s *b);
 
-void NewBuzz(nupad_s *pad, f32 duration, i32);
-
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_0048bb70(PowerObjView *obj, nuvec_s *pos) {
     nuvec_s tmp;
     if ((obj->b15c7 > 0 && obj->b15c7 < obj->b15c6) || (obj->b15c7 > 0 && obj->b15c7 < obj->b15c6)) {

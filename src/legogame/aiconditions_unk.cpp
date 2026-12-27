@@ -271,8 +271,6 @@ struct Ailb1x_445_230Obj {
     u8 pad1578[0x1648 - 0x1578];
 };
 
-extern GameObject_s *Player[8];
-
 struct Ai445Entry {
     char pad0[0xe];
     u8 b0e;
@@ -780,7 +778,6 @@ extern "C" i32 LevelCharacterGlobalID(u8 index) {
     return -1;
 }
 struct GameObject_s;
-extern GameObject_s *Player[8];
 
 struct UnkPlayerSlotView {
     u8 pad0[0x1416];
@@ -921,7 +918,6 @@ struct UnkAIResetView {
 };
 struct GoalSpeedObj;
 
-i32 GameFindAlternativeSpecialObject(AISYS_s *system, nuhspecial_s *special);
 struct GameObject_s;
 struct AISYS_s;
 
@@ -1249,7 +1245,6 @@ typedef struct ai_control_system_s { // size 0x18
 } AI_CONTROL_SYSTEM;
 
 void AIPathCnxControlSysReset(AI_CONTROL_SYSTEM *);
-extern f32 g_unk0090d4f0;
 
 void UnkSetClampedF32(f32 x) {
     if (x < 0.0f) {
@@ -1257,8 +1252,6 @@ void UnkSetClampedF32(f32 x) {
     }
     g_unk0090d4f0 = x;
 }
-
-extern f32 g_unk0090d4f4;
 
 void UnkSetClampedF32B(f32 x) {
     if (x < 0.0f) {
@@ -1306,10 +1299,6 @@ void *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count) {
 
 void Unk_00448220(void) {
 }
-
-static f32 NuFabs(f32 f);
-
-i32 NuAngSub(i32 a, i32 b);
 
 // 0x44-byte AI locators (AISYS_s +0x234).
 struct AILocator44_s {
@@ -1367,9 +1356,6 @@ struct GetNamedAISys_s {
     GetNamedAICreature_s *creatures; // 0x224
 };
 
-extern GameObject_s *player;
-extern GameObject_s *Player[8];
-
 struct LevelScriptView {
     u8 pad0[8];
     char *name; // 0x8
@@ -1385,8 +1371,6 @@ struct LEVELSCRIPTPROCESS_s {
     char *locator_set;  // 0xbc
     u8 padc0[0xdc - 0xc0];
 };
-
-void AIPathCnxControlSysReset(void *sys);
 
 // AIProcessor gizmo callbacks (RegisterGizmo 0x449e50, prefix "ai_"): one
 // gizmo per level script processor.
@@ -1686,7 +1670,6 @@ static i32 AIProcessor_GetMaxGizmos(void *world) {
     return 0x20;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void AIProcessor_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     i32 i;
     LEVELSCRIPTPROCESS_s *item = (LEVELSCRIPTPROCESS_s *)((WORLDINFO_s *)world_ptr)->processors;
@@ -2034,7 +2017,6 @@ struct TeleportNodeView {
 };
 
 #define TELEPORT_AT(type, base, off) (*(type *)((char *)(base) + (off)))
-extern f32 drop_back_in_timer;
 
 i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
 
@@ -2057,8 +2039,6 @@ struct Unk44cf80B {
     char pad0[0x234];
     char *f234;
 };
-
-i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
 
 struct AILOCATOR {
     char pad0[0x10];
@@ -2403,8 +2383,6 @@ f32 Condition_IAmPlayer2(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *p
     return 0.0f;
 }
 
-extern GameObject_s *player2;
-
 struct GIZFORCE_s {
     u8 pad0[0xa0];
     u32 runtime_flags; // 0xa0
@@ -2586,8 +2564,6 @@ f32 Condition_PlayerZPos(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *p
     return 0.0f;
 }
 
-int NuAToI(const char *s);
-
 void *Condition_IsSetAliveInit(AISYS_s *sys, char *arg, AISCRIPT_s *script) {
     if (arg != NULL) {
         if (NuStrICmp(arg, "myset") == 0) {
@@ -2626,14 +2602,14 @@ f32 Condition_NumInSetAlive(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s
 }
 
 f32 Condition_InLayer(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
-    if (packet != NULL && packet->pd0 != NULL && (i8)OWNER(packet)->b24f == (i32)argument) {
+    if (packet != NULL && packet->pd0 != NULL && OWNER(packet)->b24f == (i32)argument) {
         return 1.0f;
     }
     return 0.0f;
 }
 
 f32 Condition_OpponentInLayer(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
-    if (packet != NULL && packet->pe4 != NULL && (i8)((GameObject_s *)packet->pe4)->b24f == (i32)argument) {
+    if (packet != NULL && packet->pe4 != NULL && ((GameObject_s *)packet->pe4)->b24f == (i32)argument) {
         return 1.0f;
     }
     return 0.0f;
@@ -2677,10 +2653,6 @@ f32 Condition_ObstacleOpenedByEitherPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *proc
 void *Condition_IsVisibleInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
     return name;
 }
-
-i32 NuSpecialGetVisibilityFn(nuhspecial_s *special);
-
-i32 NuSpecialExistsFn(nuhspecial_s *special);
 
 f32 Condition_IsVisible(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     nuhspecial_s special = {0};
@@ -2968,8 +2940,6 @@ f32 Condition_NetworkGameOnGoing(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPAC
     return 0;
 }
 
-WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-
 void *GizmoBlowup_FindType(char *name, WORLDINFO_s *world);
 
 void *Condition_EitherPlayerSuperCarryingInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
@@ -3084,8 +3054,6 @@ f32 Condition_PlayerCanGetToNode(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPAC
 #undef PLAYER_PACKET
 }
 
-void *AIPathFindLocatorSet(AISYS_s *sys, char *name);
-
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 
 f32 Condition_Player2Active(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
@@ -3160,8 +3128,6 @@ f32 Condition_ScriptParam(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *
     return 0.0f;
 }
 
-i32 NuSpecialExistsFn(nuhspecial_s *special);
-
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 
 void *Condition_AnimationFinishedInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
@@ -3169,8 +3135,6 @@ void *Condition_AnimationFinishedInit(AISYS_s *sys, char *name, AISCRIPT_s *scri
     NuSpecialFind(g_unk00933e94->scn140, &special, name, 1);
     return NuSpecialExistsFn(&special) != 0 ? NuSpecialGetInstAnim(&special) : NULL;
 }
-
-float NuAnimEndFrameOld(void *data);
 
 f32 Condition_AnimationFinished(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     nuinstanim_s *animation = (nuinstanim_s *)argument;
@@ -3353,10 +3317,6 @@ f32 Condition_RespawnLocatorIs(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKE
     return 0.0f;
 }
 
-extern f32 drop_back_in_timer;
-extern i32 party_under_cover;
-extern i32 nbaddies_can_see_players;
-
 f32 Condition_DropBackInTimer(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
     return drop_back_in_timer;
 }
@@ -3431,7 +3391,6 @@ struct CDATA48_s {
 };
 
 extern CDATA48_s *CDataList;
-extern i32 CHARCOUNT;
 
 void *Condition_CharacterTypeExistsInit(AISYS_s *system, char *name, AISCRIPT_s *script) {
     if (name != NULL && system != NULL) {
@@ -3583,7 +3542,6 @@ f32 Condition_InMud(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet
     return 0.0f;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 NuFmin(f32 a, f32 b) {
     return a < b ? a : b;
 }
@@ -3658,8 +3616,6 @@ f32 Condition_BehindCamera(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s 
 void *Condition_LocatorOnScreenInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
     return AIPathFindLocator(sys, name);
 }
-
-i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
 
 f32 Condition_LocatorOnScreen(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     u8 *locator = (u8 *)argument;
@@ -4040,8 +3996,6 @@ f32 Condition_MaulShouldRunAway(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACK
     return 0.0f;
 }
 
-extern GameObject_s *Player[8];
-
 f32 Condition_Side(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
     if (packet != NULL && packet->pd0 != NULL) {
         i32 side = (i32)data;
@@ -4188,5 +4142,3 @@ struct ThrowItemNode {
     NULISTLNK links;
     ThrowItemType *type; // 0x8
 };
-
-i16 PlayerItemType_FindIXFromName(char *name);

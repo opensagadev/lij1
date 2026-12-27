@@ -81,13 +81,7 @@ struct Unklb1x_4e5_b70Shop {
     u16 angle;
 };
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flag);
-
 extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
-
-i32 NuAtan2D(f32 dx, f32 dy);
-
-void *NuSplineFind(void *scene, char *name);
 
 struct ShopCheatData {
     char pad0[4];
@@ -195,8 +189,6 @@ struct Unklb1x004e68c0Shop {
 struct Unklb1x_4e7_0a0V3 {
     u32 x, y, z;
 };
-
-extern "C" void *__cdecl memset(void *p, int c, size_t n);
 
 struct ShopRecord {
     char name[0x40];
@@ -448,8 +440,6 @@ struct ShopStickIn {
     u8 p0, p1, p2, p3, h0, h1, h2, h3, a, b;
 };
 struct nuvec_s;
-
-void Shop_BuyCheatFx();
 
 struct InteractiveDisplayManager {
     static void *IsDisplayOfClassRegistered(char const *name);

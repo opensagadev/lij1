@@ -25,8 +25,6 @@ typedef struct nuanimdatachunk_s {
 
 extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-
 typedef struct nuanimcurve_s {
     void *unk00; // 0x00
     void *data;  // 0x04
@@ -49,7 +47,6 @@ typedef struct nuanimdata_s {
     NUANIMDATACHUNK *chunk_data[1]; // 0x10
 } NUANIMDATA;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuAnimCurveDestroy(NUANIMCURVE *curve) {
     if (curve->data != 0) {
         NuMemFreeFn(curve->data, ORIGINAL_FILE, 0x577);
@@ -57,7 +54,6 @@ static void NuAnimCurveDestroy(NUANIMCURVE *curve) {
     NuMemFreeFn(curve, ORIGINAL_FILE, 0x578);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
     if (set == 0) {
         return;
@@ -103,7 +99,6 @@ typedef struct ANI3_JOINT { // size 0x30
 
 // TCS layout, from saga-pc nu2api/numath/nuang.h
 typedef i32 NUANG;
-extern i32 MaxAnimJoints;
 
 #include "lb1/nu2api/nu3d/nuhgobj_unk.h"
 
@@ -124,8 +119,6 @@ struct AnimBuffAngles {
             (angle) = (minimum);                                                                                                           \
     } while (0)
 extern unsigned char ForceEulerToQuat;
-extern int NumQuatPushes;
-extern unsigned char QuatPushes[4];
 
 typedef void (*Unk00703010JointFn)(NUMTX *matrix, void *data, void *extra);
 extern Unk00703010JointFn g_unk029f3b48;
@@ -158,7 +151,6 @@ struct AnimLODTable {
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
-// Not paired with a LIJ1 address: the functions here need it.
 extern "C" inline float NuAnimEndFrameOld(void *animation_data) {
     ANI3_ANIMHEADER *animation = (ANI3_ANIMHEADER *)animation_data;
     if ((animation->magic & 0xffffff00) == 0x414e4900) {
@@ -192,7 +184,6 @@ struct InstAnimEndFrameView {
 };
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 inline i32 findrange(NUHGOBJ_EVAL *object, i32 first_joint) {
     i32 joint_count = object->joint_count;
     NUHGOBJ_EVAL_JOINT *joints = object->joints;
@@ -212,7 +203,6 @@ inline i32 findrange(NUHGOBJ_EVAL *object, i32 first_joint) {
     (((f32)((i32)(end) - (i32)(start)) * (fraction) / 4095.0 + (start)) * (scale_min)->scale + (scale_min)->minimum)
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 static void CalcValue1648Get2Values(char *data, i32 quarter, i32 stride, ANI3_SCALEMIN *scale_min, f32 *first, f32 *second) {
     u16 *keys = (u16 *)data;
     u16 *next = (u16 *)(data + stride);
@@ -284,7 +274,6 @@ typedef union DWA_CURVE_CELL { // size 0x4
     void *encoded;
 } DWA_CURVE_CELL;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
     matrix->m02 = -matrix->m02;
     matrix->m12 = -matrix->m12;
@@ -294,19 +283,12 @@ static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
     matrix->m32 = -matrix->m32;
 }
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-
-void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
-
 void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 
 void NuMtxScaleVU0(NUMTX *, NUVEC *);
 
 void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesVecZero(NUVEC *v) {
     v->x = v->y = v->z = 0.0f;
 }
@@ -362,7 +344,6 @@ void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values,
 #define ANI3_1648_LAST_KEY(keys) ((((keys)[2] & 0xf000) >> 8) | (((keys)[3] & 0xf000) >> 4) | ((keys)[1] >> 12))
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 static u32 ANI_GetKeyParts2(u8 *keys, u32 *blend_bits) {
     u32 v = *(u32 *)keys;
     *blend_bits = v >> 8;
@@ -370,12 +351,10 @@ static u32 ANI_GetKeyParts2(u8 *keys, u32 *blend_bits) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 ANI_GetBlend2(u32 bits, i32 sub_key) {
     return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;
 }
 
-extern u8 ForceEulerToQuat;
 extern u8 CurveGroupMasks[];
 extern u8 KeyStructSizes[];
 
@@ -387,7 +366,6 @@ extern struct numtx_s vumtx_identity;
 // Quaternion joint player (saga-pc ANI_SimpleAni3PlayerV4Joint_EulerQuat with
 // the original's 6th argument, the object whose int at +0x168 is the joint
 // capacity; joints past the clip up to that capacity are reset).
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 FUN_006e3c40(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, i32 joint_count, i32 first_joint, void *object) {
     u8 *node_flags = anim->node_flags;
     i32 whole;
@@ -565,7 +543,6 @@ static i32 FUN_006e3c40(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, i
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline i32 FUN_006e4260(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, i32 joint_count, i32 first_joint, void *object) {
     i32 whole;
     i32 quarter;
@@ -678,15 +655,12 @@ inline i32 FUN_006e4260(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, i
 
 extern "C" f32 NuFsqrt(f32 f);
 
-void NuQuatHarmonize(NUQUAT *a, NUQUAT *b);
-
 void VuQuatSlerpFast(NUQUAT *out, NUQUAT *a, NUQUAT *b, f32 blend);
 
 // Blend variant of the quaternion player (saga-pc
 // ANI_SimpleAni3PlayerV4Joint_Blend_EulerQuat) with the original's extra
 // arguments: `root` is a whole joint (0x30 B) that receives the first joint's
 // sampled pose, and `object` holds the joint capacity at +0x168.
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 FUN_006e4be0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f32 blend, i32 joint_count, i32 first_joint, f32 *root,
                         void *object) {
     f32 inverse_blend = 1.0f - blend;
@@ -886,7 +860,6 @@ static i32 FUN_006e4be0(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline i32 FUN_006e5300(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f32 blend, i32 joint_count, i32 first_joint, f32 *root,
                         void *object) {
     f32 inverse_blend = 1.0f - blend;
@@ -1020,8 +993,6 @@ inline i32 FUN_006e5300(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, f
     return 0;
 }
 
-extern i32 special_debug;
-
 struct Unk006e6720Special { // size 0x50
     char pad0[0x44];
     char *name;
@@ -1150,7 +1121,6 @@ f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special_) {
     return (f32)fallback_table->end_frame_lookup[animation_index - 1].end_frame;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
     dst[0] = src[0];
     dst[1] = src[1];
@@ -1189,7 +1159,6 @@ void NuQuatToMtx(NUQUAT *quat, NUMTX *out);
 
 void NuVecMtxTransform(NUVEC *out, NUVEC *v, NUMTX *m);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuQuatMulAligned(f32 *out, const f32 *parent, const f32 *rotation) {
     __m128 q = _mm_load_ps(rotation);
     __m128 p = _mm_load_ps(parent);
@@ -1221,7 +1190,6 @@ static void NuQuatMulAligned(f32 *out, const f32 *parent, const f32 *rotation) {
     _mm_store_ps(out, _mm_sub_ps(sum, _mm_movehl_ps(d, hi1)));
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void NuMtxMirrorZ(NUMTX *matrix) {
     matrix->m02 = -matrix->m02;
     matrix->m12 = -matrix->m12;
@@ -1608,8 +1576,6 @@ struct Unk0072d640Ang {
 
 void NuMtxSetRotateXYZUnk(numtx_s *m, Unk0072d640Ang *a);
 
-void NuMtxPreScale(numtx_s *m, nuvec_s *s);
-
 void FUN_00703650(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix) {
     Unk0072d640Ang angles;
     u32 flags = anim->node_flags[node];
@@ -1668,7 +1634,6 @@ struct Mtl6fdbf0 {
 
 extern "C" void NuMtlUpdatePS(Mtl6fdbf0 *material);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuMtlUpdate(Mtl6fdbf0 *material) {
     NuMtlUpdatePS(material);
     ++material->version;
@@ -1898,7 +1863,6 @@ void NuQFntSetScale2d(VUFNT *font, f32 x_scale, f32 y_scale);
 extern u32 g_unk029f3b94;
 extern QFntView *g_unk029f3b8c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline u16 QFntEncodeM(QFntView *font) {
     if (font == NULL) {
         font = g_unk029f3b8c;
@@ -1955,13 +1919,9 @@ struct NUMTL_PS;
 
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 
-extern "C" void NuMtlUpdatePS(Mtl6fdbf0 *material);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuErrorUnk006d46c0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) Mtl6fdbf0 *FUN_006fdbf0(i32 is_3d, i32 count, u32 plane) {
     Mtl6fdbf0 *m = NULL;
     Mtl6fdbf0 *prev = NULL;
@@ -2108,11 +2068,9 @@ __declspec(noinline) QFntLoadResult *FUN_00703b10(const char **path, i32 a, i32 
 
 extern i64 NuFileOpenSize(i32 id);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_006d46d0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_006d46d0_702760(void *p) {
     Unk_006d46d0(p);
 }
@@ -2198,19 +2156,6 @@ void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z) {
 }
 
 void NuVpGetPosition2(f32 *x, f32 *y);
-extern u32 g_unk029f27b8;
-extern i32 g_unk029f27bc;
-extern f32 g_unk029f27c0;
-extern f32 g_unk029f27c4;
-extern f32 g_unk029f27c8;
-extern f32 g_unk029f27cc;
-extern f32 g_unk029f27d0;
-extern i32 g_unk029e4bc8;
-extern i32 g_unk029e4bcc;
-extern i32 g_unk029f3bd0;
-extern i32 g_unk029f3bd4;
-extern i32 g_unk00973304;
-extern i32 g_unk00973308;
 
 struct QfMtl {
     char pad0[0x40];
@@ -2387,13 +2332,9 @@ QfVufnt *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer, V
     return result;
 }
 struct PrimMtl;
-extern f32 g_unk029f3b88;
-
-void FUN_006cc6a0(u32 primitive_type, u32 vertex_format, PrimMtl *material, NUMTX *matrix);
 
 void FUN_006cc500(u32 primitive_type, u32 vertex_format, PrimMtl *material);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) u16 UnicodeToIndexFast(QfVucharidx *map, i32 count, u16 unicode) {
     i32 middle = count / 2;
     i32 low;
@@ -2454,11 +2395,6 @@ struct Unk029f2cbcBlur {
     f32 scale;
 };
 
-extern Unk029f2cbcBlur g_unk029f293c;
-extern i32 g_unk00978328;
-extern NUMTX g_unk02a114b0;
-
-void NuMtxGetTranslation(NUMTX *matrix, NUVEC *translation);
 extern "C" NUMTX CameraMtx;
 static Mtl6fdbf0 *g_unk029f3bf0 = 0;
 
@@ -2527,8 +2463,6 @@ struct Unk00705d60Result {
     u32 flags; // 0x28
 };
 
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
-
 struct Unk0072fd90Cam {
     NUMTX mtx;
     f32 f40;
@@ -2552,9 +2486,6 @@ struct Unk00705fd0Occlusion {
         u8 queries_prepared;
     } *current_set;
 };
-
-extern i32 g_unk029f3bd0;
-extern i32 g_unk029f3bd4;
 
 struct TbView {
     i32 uses_buffer;

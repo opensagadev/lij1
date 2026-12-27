@@ -23,7 +23,6 @@ extern i32 g_unk02a12240; // saga: EdType_NuVec
 
 i32 Unk_0076b1e0(char *a, ...); // empty in the release build
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline EdType *GetType(i32 id) {
     if (id >= 0 && id < g_unk0097a7a8) {
         return &g_unk0097a788[id];
@@ -347,7 +346,6 @@ struct EdClass {       // size 0x28
     i32 SerialiseObjectHeader(EdStream &stream, void *object);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline EdClass *GetClass(i32 id) {
     if (id >= 0 && id < theRegistry.class_count) {
         return &theRegistry.classes[id];
@@ -355,7 +353,6 @@ static inline EdClass *GetClass(i32 id) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 EdStreamIncludesMember(EdStream &stream, EdRef *member) {
     i32 result = 1;
     if (static_cast<EdStreamState &>(stream).state_flags & EDREF_ATTR_NOT_IN_STATE) {

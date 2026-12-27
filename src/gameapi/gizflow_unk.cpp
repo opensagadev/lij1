@@ -438,8 +438,6 @@ i32 CheckOutputConditionFlowBox(GIZFLOW *flow, FLOWBOX *box, u8 output) {
 #define FLOWBOX_END_INVISIBLE 8
 #define FLOWBOX_END_DEACTIVATED 0x10
 
-void GizmoSetVisibility(void *gizmo_sys, void *gizmo, i32 visible, i32 b);
-
 extern "C" void CheckIfParentsFinished(GIZFLOW *system, FLOWBOX *box) {
     i32 i;
     for (i = 0; i < box->parent_count; ++i) {
@@ -541,7 +539,6 @@ i32 CheckOutputActionFlowBox(GIZFLOW *system, FLOWBOX *box, u8 output) {
 // Checksum of the current loop-input walk; 0 is skipped on wrap.
 extern u8 g_unklb1x00967060;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void MarkParentsReversed(FLOWBOX *box) {
     i32 i;
     box->state_flags |= 0x120;
@@ -557,7 +554,6 @@ static __forceinline void MarkParentsReversed(FLOWBOX *box) {
 }
 
 // from saga-pc legoapi/gizflow.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 void ProcessFlowBox(GIZFLOW *system, FLOWBOX *box, u8 frame) {
     FLOWBOXGIZMODATA *data;
     i32 i;
@@ -1105,8 +1101,6 @@ void xAction(NUFPAR *parser) {
     }
 }
 
-void ProcessFlowBox(struct GIZFLOW *system, FLOWBOX *box, u8 frame);
-
 struct GIZVIEW {
     u8 pad0[6];
     u8 type_id;
@@ -1226,8 +1220,6 @@ void ResetGizFlowPointers(GIZFLOW *system) {
     }
 }
 
-extern i32 FreePlay;
-
 struct FLOWPROGRESS {
     i32 valid;            // 0x000
     u32 enabled[20];      // 0x004
@@ -1334,7 +1326,6 @@ FLOWBOX *FlowBoxFindByName(GIZFLOW *system, char *name) {
     return NULL;
 }
 
-extern i32 FreePlay;
 #define FLOWBOX_OUTPUT_ONLY 0x1000
 #define FLOWBOX_STORY 0x4000
 #define FLOWBOX_FREEPLAY 0x2000

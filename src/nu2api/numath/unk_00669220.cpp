@@ -5,8 +5,6 @@
 #include "lb1/nu2api/numath/numath.h"
 #include "lb1/nu2api/numath/nuvec4.h"
 
-static f32 NuSinApprox(i32 angle);
-
 // TCS layout, from saga-pc externals.h
 typedef struct D3DXMATRIX D3DXMATRIX;
 
@@ -30,17 +28,10 @@ void NuMtxScaleVU0(NUMTX *m, NUVEC *s) {
     NuMtxScale(m, s);
 }
 
-void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
-
-void NuVec4Scale(NUVEC4 *out, NUVEC4 *input, f32 scale);
-
-void NuMtxPreScale(NUMTX *m, NUVEC *s);
-
 #include <stdarg.h>
 
 #include <stdlib.h>
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_006697e0(NUMTX *m, i32 *a) {
     f32 cosx = NuSinApprox(a[0] + 0x4000);
     f32 sinx = NuSinApprox(a[0]);
@@ -69,23 +60,18 @@ void FUN_006697e0(NUMTX *m, i32 *a) {
 
 // TCS layout, from saga-pc nu2api/numath/nuquat.h
 
-void NuMtxInv(numtx_s *m, numtx_s *m0);
-
 #include <math.h>
 #include <string.h>
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline f32 FsqrtInl(f32 f) {
     f32 r = (f32)sqrt((double)f);
     return r;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline f32 VecMagSqrInl(NUVEC *v) {
     return v->x * v->x + v->y * v->y + v->z * v->z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline f32 VecMagInl(NUVEC *v) {
     f32 m = FsqrtInl(VecMagSqrInl(v));
     return m;
@@ -98,19 +84,15 @@ struct Unk0066a610Shader {
     i32 ref_count;
 };
 
-extern "C" NUMTX *__stdcall Unk_0073fa9c(NUMTX *, const NUMTX *, const NUMTX *);
-
 // Nothing in the exe calls this one; its callers build the filter in place.
 struct Unk692960Filter : ShaderMtlDescFilter {
     Unk692960Filter(nushadermtldesc_s const *desc, numtl_s const *mtl, i32 a, i32 b);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void Unk_00669f90(i32 *p) {
     *p = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) i32 Unk_00669fa0(i32 *a, i32 *b) {
     return *a == *b;
 }
@@ -159,7 +141,6 @@ struct Unk_0066a0d0_s {
     u8 data[4];    // 0x8
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void Unk_0066a0b0(Unk_0066a0d0_s *p) {
     p->ref_count++;
 }

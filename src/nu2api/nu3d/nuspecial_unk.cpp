@@ -14,7 +14,6 @@
 #include <string.h>
 extern int special_debug;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuDebugUnk006d46e0(...) {
 }
 
@@ -73,8 +72,6 @@ int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused) {
     out->display_special = 0;
     return 0;
 }
-
-extern int special_debug;
 
 void FUN_006d46e0(...);
 
@@ -567,7 +564,7 @@ i32 NuSpecialGetInstanceix(nuhspecial_s *handle) {
     i32 i;
     if (handle->special != NULL) {
         for (i = 0; i < handle->scene->instance_count; ++i) {
-            if (&handle->scene->instances[i] == ((nuspecial_s *)handle->special)->instance) {
+            if (&handle->scene->instances[i] == handle->special->instance) {
                 return i;
             }
         }
@@ -837,7 +834,6 @@ void NuSpecialAddShadowLight(nulight_s *light) {
 extern unsigned char g_dynamicLightUsed[20];
 extern NuDynamicLight g_dynamicLights[20];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline nulight_s *Unk_GetDynamicLight(int i) {
     return g_dynamicLightUsed[i] ? (nulight_s *)&g_dynamicLights[i] : 0;
 }
@@ -1254,9 +1250,6 @@ struct QFntViewUnk {
 
 extern QFntViewUnk *g_unk029f3b8c;
 extern f32 g_unk029f3b88;
-extern f32 g_NuSpecialF_00978248;
-
-u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
 f32 NuQFntPrintLenW(vufnt_s *font_, u16 *str) {
     QFntViewUnk *font = (QFntViewUnk *)font_;
@@ -1477,8 +1470,6 @@ typedef void NUQFNT;
 
 typedef struct rndrstream_s RNDRSTREAM;
 
-void NuQFntSetMtxRS(RNDRSTREAM *stream, NUQFNT *font, NUMTX *mtx);
-
 // from saga-pc nu2api/nu3d_includes.cpp
 void NuQFntSetMtx(VUFNT *font, NUMTX *mtx) {
     if (font == NULL) {
@@ -1641,8 +1632,6 @@ void NuQFntSetColour2d(VUFNT *font, u32 colour) {
 }
 
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
-
-void NuQFntSetMtx(VUFNT *font, NUMTX *mtx);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 void NuQFntSetMtx2d(VUFNT *font, NUMTX *matrix) {

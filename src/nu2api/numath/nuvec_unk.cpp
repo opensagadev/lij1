@@ -15,16 +15,6 @@ f32 FUN_0065b570(f32 a, f32 b, f32 c) {
     return a;
 }
 
-static f32 NuFdiv(f32 a, f32 b);
-
-static f32 NuFabs(f32 f);
-
-static f32 NuFsign(f32 f);
-
-static i16 NuASin(f32 sin);
-
-static f32 NuCosApprox(i32 angle);
-
 u16 FUN_0065b750(f32 sin) {
     return (u16)(0x4000 - NuASin(sin));
 }
@@ -57,9 +47,6 @@ f32 FUN_0065b8f0(f32 x) {
     return FUN_0065b820(s);
 }
 
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NumathIncludesFdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
         return 0.0f;
@@ -77,7 +64,6 @@ static void NuVec4SseCopy(NuVec4Sse *out, NuVec4Sse *src) {
 }
 
 // Keeps NuVec4SseCopy alive until its callers are in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_0065b930(NuVec4Sse *out, NuVec4Sse *src) {
     NuVec4SseCopy(out, src);
 }
@@ -106,7 +92,6 @@ static NuVec4Sse NuVec4SseLerp(const __m128 *left, const __m128 *right, f32 fact
 }
 
 // Keeps NuVec4SseLerp alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_0065b9e0(NuVec4Sse *out, const __m128 *a, const __m128 *b, f32 t) {
     *out = NuVec4SseLerp(a, b, t);
 }
@@ -121,7 +106,6 @@ static void NuVec4SseNormalise(NuVec4Sse *out, NuVec4Sse *src) {
 }
 
 // from saga-pc nu2api/numath_includes.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right) {
     f32 y;
     f32 z;
@@ -133,17 +117,13 @@ void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right) {
     out->z = z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 float NuVecDot(nuvec_s *a, nuvec_s *b) {
     return a->x * b->x + a->y * b->y + a->z * b->z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 float NuVecMagSqr(nuvec_s *v) {
     return v->x * v->x + v->y * v->y + v->z * v->z;
 }
-
-extern numtx_s numtx_zero;
 
 #include "lb1/nu2api/numath/nuvec4.h"
 
@@ -151,13 +131,6 @@ struct NuAngVecUnk {
     i32 x, y, z;
 };
 
-void NuMtxAlignX(numtx_s *m, nuvec_s *v);
-
-void NuMtxAlignY(numtx_s *m, nuvec_s *v);
-
-void NuMtxAlignZ(numtx_s *m, nuvec_s *v);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NumathIncludesFabs(f32 f) {
     f32 rv;
 
@@ -167,7 +140,6 @@ static f32 NumathIncludesFabs(f32 f) {
 
 #include <string.h>
 static f32 fetol = 0.01f;
-extern f32 g_unk0093b7c8;
 unsigned int fseed;
 
 typedef struct NuMtxIndexedView { // size 0x40
@@ -175,7 +147,6 @@ typedef struct NuMtxIndexedView { // size 0x40
 } NuMtxIndexedView;
 
 // from saga-pc nu2api/numath_includes.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
     NUQUAT to_prime;
     f32 scale;
@@ -217,12 +188,10 @@ void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
 
 // from saga-pc nu2api/numath_includes.cpp
 // The lerp that writes through its result pointer (NuVec4SseLerp returns it).
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuVec4SseLerpTo(NuVec4Sse *out, const __m128 *left, const __m128 *right, f32 factor) {
     out->v = _mm_add_ps(_mm_mul_ps(_mm_sub_ps(*right, *left), _mm_set1_ps(factor)), *left);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
     __m128 source = _mm_load_ps(&from->x);
     __m128 target = _mm_load_ps(&to->x);
@@ -271,7 +240,6 @@ void VuQuatSlerpFast(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline f32 PlnSign(f32 f) {
     return (*(u32 *)&f & 0x80000000) ? -1.0f : 1.0f;
 }
@@ -280,16 +248,11 @@ typedef struct NURAND {
     int value;
 } NURAND;
 
-static f32 NuSinApprox(i32 angle);
-
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_nuvec_unk(f32 *v, f32 a, i32 i) {
     v[2] = NuFabs(a);
     v[5] = NuFsign(a);
     v[1] = NuCosApprox(i);
     NuVec4Set(v, a, a, a, a);
 }
-
-void NuVec4MtxTransformH(NUVEC4 *, const NUVEC4 *, const struct numtx_s *);

@@ -465,7 +465,6 @@ void NuFileClose(int file);
 
 bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_00671e80(...) {
 }
 

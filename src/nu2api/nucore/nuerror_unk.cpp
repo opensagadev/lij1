@@ -16,12 +16,10 @@ void (*nuwarning_handler)(char *);
 void (*nudebug_handler)(char *);
 extern i32 DisableDebugMsg;
 
-// Not paired with a LIJ1 address: the functions here need it.
 void NuWarningPrint(char *msg) {
     g_nuConsole.SendWarning("%s", msg);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void NuDebugMsgPrint(char *msg) {
     g_nuConsole.SendDebugText("%s", msg);
 }

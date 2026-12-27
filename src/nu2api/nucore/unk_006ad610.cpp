@@ -33,8 +33,6 @@ struct NuPadCurvePoint {
     float y;
 };
 
-extern NUAPI nuapi;
-
 int NuLanguageGet(void) {
     return nuapi.language;
 }
@@ -334,8 +332,6 @@ typedef struct _nugenericpad_s {
 #define SCANNED ((NUGENERICPAD *)g_nuPads)
 
 // --- nulanguage.cpp ---------------------------------------------------------
-
-void NuLanguageInitPS(void);
 
 void NuLanguageInit(void) {
     nuapi.language = 2;

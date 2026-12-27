@@ -8,8 +8,6 @@
 #include "lb1/gameapi/gameanim_unk.h"
 #include "lb1/gameapi/gizmo_unk.h"
 
-static f32 NuSinApprox(i32 angle);
-
 extern "C" void *memset(void *dst, int value, unsigned int size);
 
 struct Unklb1x0063af50Obj {
@@ -292,7 +290,6 @@ void GizDigs_AddLevelSfx(void *world, void *sys_ptr, i32 *sfx_ids, i32 *sfx_coun
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *GizDigs_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZDIGSYS_s *sys = (GIZDIGSYS_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108, sizeof(GIZDIGSYS_s));
@@ -303,8 +300,7 @@ void *GizDigs_ReserveBufferSpace(void *world_ptr) {
     sys->pool = GameAnimSet_CreateObjectPool(&world->buf104, &world->bufEnd108, 0xcc, world->current_level->maxdig_objects);
     sys->p18 = GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x200);
     for (i32 i = 0; i < 128; i++) {
-        sys->digs[i].anim_set =
-            (GAMEANIMSET_s *)GameAnimSet_Create(&world->buf104, &world->bufEnd108, (GAMEANIMOBJPOOL_s *)sys->pool, world->game_anim_sys);
+        sys->digs[i].anim_set = GameAnimSet_Create(&world->buf104, &world->bufEnd108, (GAMEANIMOBJPOOL_s *)sys->pool, world->game_anim_sys);
     }
     world->giz_dig_sys = sys;
     return sys;
@@ -468,7 +464,6 @@ struct Unklb1x0063b970Player {
     i8 b9db;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizDigs_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world->giz_dig_sys == NULL) {
@@ -692,8 +687,6 @@ void GizDigs_StoreProgress(void *world, void *sys_ptr, void *progress_ptr) {
         }
     }
 }
-
-i32 GizDigs_Load(void *world, void *sys);
 
 void GizDigs_Reset(void *world, void *sys, void *progress);
 

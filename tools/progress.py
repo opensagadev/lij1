@@ -54,7 +54,7 @@ MODULE = "LEGOINDY"
 # padding at 0x780000..0x810000 and a run of small stubs at
 # 0x816710..0x81D000. The complement of these two ranges is the static
 # libraries; the bounds get tighter as passes prove them. An
-# annotation outside the bounds is not counted, and main() says so.
+# function outside the bounds is not counted, and main() says so.
 GAME = ((0x00401000, 0x007126AA), (0x007518F2, 0x0081D000))
 FUNCS = ROOT / "config/functions.tsv"
 LINKMAP = ROOT / "docs/mapping/linkmap.md"

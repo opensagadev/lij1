@@ -39,10 +39,6 @@ extern "C" void NuHwCallParameter33(void) {
     }
 }
 
-extern i32 g_unk00921b08;
-extern i32 g_unk00921b0c;
-extern i32 g_unk00921b04;
-extern i32 g_unk00921b10;
 extern i32 g_unk009cc738;
 
 extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
@@ -53,7 +49,6 @@ extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
     g_unk009cc738 = 1;
 }
 
-extern "C" i32 PCDeviceShowCursor(i32 show);
 extern i32 g_unk00921b00;
 extern void *g_unk009cc560;
 extern i32 g_unk009cc758;

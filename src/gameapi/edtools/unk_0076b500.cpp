@@ -7,41 +7,6 @@
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 #include "lb1/gameapi/edtools/edtools_types.h"
 
-static f32 NuFabs(f32 f);
-
-static f32 NuFdiv(f32 a, f32 b);
-
-static i32 NuAngSubInline(i32 a, i32 b);
-
-static f32 NuSinApprox(i32 angle);
-
-static f32 NuCosApprox(i32 angle);
-
-static void NuVec4Copy(f32 *dst, f32 *src);
-
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-static void NuVec4ZeroW1Inline(f32 *v);
-
-static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-
-static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
-
-static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-
-static f32 NuVecDotInline(f32 *a, f32 *b);
-
-static f32 NuVecMagSqrInline(f32 *v);
-
-static f32 NuVecMagInline(f32 *v);
-
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
-static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
-
-static void NuMtxSetTransInline(f32 *m, f32 *v);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) f32 *NuMtxGetTransInline(f32 *m) {
     return m + 12;
 }
@@ -119,13 +84,8 @@ u8 *Unk_0076b590_s::Get(i32 i) {
 void Unk_0076b5a0(void) {
 }
 
-static void NuPrim2DAddCLR(u32 c);
-
-static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z);
-
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_lb1x00795900(f32 *v, f32 a, i32 i) {
     v[2] = NuFabs(a);
     v[3] = NuFdiv(a, v[4]);
@@ -406,7 +366,6 @@ struct ChainNodeB {
     ChainNodeB *next;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 PoolMax(i32 a, i32 b) {
     return a > b ? a : b;
 }
@@ -1346,7 +1305,6 @@ void EdDrawPolyTri(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
 }
 
 // saga-pc editor/edlevelall.cpp VuVec helpers
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void VuVecCopy(VuVec &destination, const VuVec &source) {
     destination.x = source.x;
     destination.y = source.y;
@@ -1354,14 +1312,12 @@ static inline void VuVecCopy(VuVec &destination, const VuVec &source) {
     destination.w = source.w;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void VuVecScale(VuVec &product, const VuVec &a, f32 scale) {
     product.x = a.x * scale;
     product.y = a.y * scale;
     product.z = a.z * scale;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline VuVec operator+(const VuVec &a, const VuVec &b) {
     VuVec sum;
     sum.x = a.x + b.x;
@@ -1370,7 +1326,6 @@ static inline VuVec operator+(const VuVec &a, const VuVec &b) {
     return sum;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline VuVec operator-(const VuVec &a, const VuVec &b) {
     VuVec difference;
     difference.x = a.x - b.x;
@@ -1379,7 +1334,6 @@ static inline VuVec operator-(const VuVec &a, const VuVec &b) {
     return difference;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline VuVec operator*(const VuVec &a, f32 scale) {
     VuVec product;
     product.x = a.x * scale;
@@ -1388,12 +1342,10 @@ static inline VuVec operator*(const VuVec &a, f32 scale) {
     return product;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 VuVecLengthSq(const VuVec &v) {
     return v.y * v.y + v.x * v.x + v.z * v.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 VuVecLength(const VuVec &v) {
     f32 length_squared = VuVecLengthSq(v);
     return NuFsqrt(length_squared);
@@ -1868,8 +1820,6 @@ void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
 
 void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
 
-i32 Unk76c390(nuvec_s *point);
-
 // EdDrawLineSegment
 void Unk0076c680(NUVEC *a, NUVEC *b, i32 colour);
 
@@ -1969,9 +1919,8 @@ void EdDrawLineCircleZ(VuVec *centre, f32 radius, i32 colour, i32 segments) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void VuVecMtxTransform(VuVec &result, VuVec &v, NUMTX *matrix) {
-    NuVecMtxTransform(&result.xyz, &v.xyz, (numtx_s *)matrix);
+    NuVecMtxTransform(&result.xyz, &v.xyz, matrix);
 }
 
 // from saga-pc editor/edlevelall.cpp
@@ -2083,7 +2032,6 @@ void EdDrawLineCube(NUMTX *transform, f32 size, i32 colour) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline VuVec VuVecMake(f32 x, f32 y, f32 z, f32 w) {
     VuVec v;
     v.x = x;
@@ -2148,7 +2096,6 @@ void EdDrawLineSphere(NUVEC *center, f32 radius, f32 scale, i32 colour) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 VuAngleDifference(i32 from, i32 to) {
     i32 difference = (from - to) & 0xffff;
     if (difference >= 0x8000) {
@@ -2224,8 +2171,6 @@ void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle, i32 
         angle = next_angle;
     } while (remaining > 0);
 }
-
-void NuPrimFlushCount2(void);
 
 // d = VuVec(px, py, pz, 1.0f), member by member through a temporary.
 #define VUSET(d, px, py, pz)                                                                                                               \

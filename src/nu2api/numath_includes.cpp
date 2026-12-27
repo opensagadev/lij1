@@ -18,7 +18,6 @@ typedef struct NuMtxIndexedView { // size 0x40
     f32 elements[4][4];           // 0x00
 } NuMtxIndexedView;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NumathIncludesFdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
         return 0.0f;
@@ -26,7 +25,6 @@ static f32 NumathIncludesFdiv(f32 a, f32 b) {
     return a / b;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NumathIncludesFabs(f32 f) {
     f32 rv;
 
@@ -2226,10 +2224,6 @@ void NuHalfVec4ToNuVec4(NUHALFVEC4 *v, NUVEC4 *out) {
     out->w = NuHalfToFloat(v->w);
 }
 
-i32 NuAtan2D(f32 dx, f32 dy);
-
-f32 NuSinApprox(i32 angle);
-
 static __inline void NuMtxRotateAng_6683a0(NUANG angle, f32 x, f32 z, f32 *rx, f32 *rz) {
     f32 sine = NuSinApprox(angle);
     f32 cosine = NuSinApprox(angle + 0x4000);
@@ -2919,8 +2913,6 @@ extern "C" void NuQuatNeg2(NUQUAT *out, NUQUAT *in) {
     out->z = -in->z;
     out->w = -in->w;
 }
-
-extern "C" {}
 
 // from lb1 nu2api/numath/nuvec_unk.cpp
 extern NUMTX vumtx_identity;

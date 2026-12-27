@@ -88,12 +88,6 @@ extern "C" void PCDeviceUnk005294a0(u32 a, u32 b, u32 c) {
     PCDeviceLastResult = Unk_0073fa8a(g_unk009cbcd8, a, b, c);
 }
 
-extern "C" i64 NuFileSize(char *filepath);
-
-extern "C" void *NuFileLoad(char *filepath);
-
-extern "C" void NuMemFreeFn(void *p, const char *file, i32 line);
-
 extern "C" void PCDeviceLoadFileUnk(char *path, u32 c) {
     u32 size = (u32)NuFileSize(path);
     if (size > 0) {

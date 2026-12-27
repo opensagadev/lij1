@@ -107,30 +107,17 @@ struct Unk0042World {
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 #define WORLD ((Unk0042World *)WORLD)
-extern nuvec_s v000;
-extern nuvec_s plr_lastpos;
-extern i32 FreePlay;
-extern void *g_unklb1x009ca890;
-extern u16 g_unklb1x009364f8;
 struct MISSIONDATA_s;
-
-MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
 
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 struct AISCRIPTPROCESS_s;
 
 i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *process, char *name);
 
-void ResetAICreature(GameObject_s *obj, AISYS_s *sys);
 struct ANIMPACKET_s;
 
 void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 
-void AISysGetCharacterPathPos(AISYS_s *system, void *object, void *packet, i32 checks, i32 ground);
-
-void InitSurfaceInfo(GameObject_s *obj);
-
-i32 SetObjOnSurface(GameObject_s *o, i32 mode);
 struct LgoObj;
 
 struct CharSysModelData {
@@ -254,44 +241,11 @@ struct Unklb1x_42d_220Story {
 };
 
 extern "C" void *memset(void *dst, int c, unsigned int n);
-extern i32 netclient;
 struct Unk429e20;
 extern Unk429e20 *Player[8];
 #define PLAYER(i) (((Unklb1x_42d_220Obj **)Player)[i])
-extern Unklb1x_42d_220Progress PlayerProgress[];
-extern i32 PLAYERCOUNT;
-extern i32 UsePlayerList;
-extern i16 PlayerList[8];
-extern i16 Area_PlayerIDList[];
-extern i32 LevelChangesInArea;
-extern Unklb1x_42d_220Story Area_StoryModelList[];
-extern i32 g_unk00935f14;
-extern i32 g_unk00acc650;
-extern char g_unklb1x00ab37a0[][0x38];
-extern char g_unklb1x009be678[][0x190];
-extern i32 g_unklb1x009c5880[8];
-extern u8 g_unk009c5e68[8];
-extern Unklb1x_42d_220Score g_unklb1x009c594c[];
-extern u16 g_unklb1x009631f0;
-extern char g_unklb1x009c62d8[][0x630];
-extern char g_unklb1x009bf2f8[][0x840];
-extern char *g_unklb1x00965a14;
-
-i32 InitCreature(char *object, i32 id, i32 parameter);
-
-void FUN_lb1x004b8eb0(GameObject_s *go);
-
-void FUN_lb1x004d9290(GameObject_s *o);
 
 struct TORPEDOPACKET *GetTorpedoPacket(void);
-
-i32 GetMaxHitPoints(GameObject_s *obj);
-
-void SetHitPoints(GameObject_s *obj, i32 hp);
-
-void RememberPlayerIDs(i32 a, i32 b, i32 c);
-
-extern "C" void SetPlayerControl(void *obj, i32 on);
 
 struct AICREATURE_s {
     char pad0[0x50];
@@ -321,7 +275,6 @@ struct Unk0042AiSys {
     i16 reset_flags; // 0x1692
 };
 
-extern i32 g_unklb1x009cac1c;
 struct Slot0067e640;
 struct AIGROUP;
 struct APIOBJECT;
@@ -349,15 +302,8 @@ GameObject_s *AddCreature(i32 id, void *parameter) {
     return object;
 }
 
-static f32 NuSinApprox(i32 angle);
-
-static f32 NuCosApprox(i32 angle);
-
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_004298f0(f32 *v, f32 a, i32 i) {
     v[0] = NuSinApprox(i);
     v[1] = NuCosApprox(i);
@@ -385,10 +331,6 @@ struct Unk429e20 {
     char pad99c[0x9db - 0x99c];
     unsigned char type;
 };
-
-extern f32 FRAMETIME;
-extern Unk429e20 *Player[8];
-extern Unk429e20 *g_unk00aae1f4;
 
 struct Unk42ddb0Fl {
     u32 f0;
@@ -420,7 +362,6 @@ struct Unk_lb1x0042dda0_s {
 };
 
 // (takes the object in eax, as called by 0x42e500)
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void FUN_lb1x0042ddb0(Unklb1x_42d_db0 *o) {
     Unk42ddb0Fl *fl = o->f54;
     o->f9db = 0x23;
@@ -433,7 +374,6 @@ static __declspec(noinline) void FUN_lb1x0042ddb0(Unklb1x_42d_db0 *o) {
     o->f998 = 0.5f;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x0042de00(Unklb1x_42d_db0 *o) {
     o->f9db = 0x24;
     i32 anim = CurrentAnim((ANIMPACKET_s *)&o->f8);
@@ -529,8 +469,6 @@ struct Unklb1x_42e_280Obj {
     u8 f15c6;
     u8 f15c7;
 };
-
-extern "C" void SetPlayerControl(void *obj, i32 on);
 
 struct Unklb1x_42e_500Obj {
     char pad0[0x54];

@@ -31,7 +31,6 @@ static f32 zamarrow_height = 1.0f;
 /* Zam Wesell locator arrow. */
 static ZAMARROW zamarrow;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void UpdateZamArrow(WORLDINFO *world) {
     NUVEC position;
     GAME_MESSAGE *message;

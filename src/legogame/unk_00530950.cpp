@@ -478,7 +478,7 @@ i32 SoundQueue::FillBuffer(i32 bytes, u32 flags) {
             volume_sink->Unlock(ptr[0], bytes, ptr[1], 0);
         }
         decoded_bytes += decoded;
-        buffer_write_position = (u32)(buffer_write_position + bytes) % (u32)(buffer_seconds * wave_format.avg_bytes_per_sec);
+        buffer_write_position = (u32)(buffer_write_position + bytes) % (buffer_seconds * wave_format.avg_bytes_per_sec);
         filled = 1;
     }
     return filled;
@@ -809,7 +809,7 @@ u32 SoundQueue::Run() {
                                 if (duration < 2000) {
                                     duration = 2000;
                                 }
-                                u32 preload = (u32)(wave_format.avg_bytes_per_sec * duration) / 1000;
+                                u32 preload = (wave_format.avg_bytes_per_sec * duration) / 1000;
                                 stream_state = 1;
                                 decoded_bytes = decoder->SetOffset(current_offset);
                                 SqSoundBuffer *buffer = volume_sink;
@@ -909,7 +909,7 @@ u32 SoundQueue::Run() {
             }
             case 0:
                 if ((i32)decoder_state >= 0) {
-                    FillBuffer((u32)(buffer_seconds * wave_format.avg_bytes_per_sec) >> 2, 0);
+                    FillBuffer((buffer_seconds * wave_format.avg_bytes_per_sec) >> 2, 0);
                     if (pending_bytes > 0 && stream_state == 2) {
                         if (volume_sink != NULL) {
                             volume_sink->Stop();

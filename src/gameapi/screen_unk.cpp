@@ -7,8 +7,6 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/gameapi/gameapi_types.h"
 
-static f32 NuSinApprox(i32 angle);
-
 #include "lb1/gameapi/fade_unk.h"
 
 i32 NuRndrBeginScene(i32 flags);
@@ -31,7 +29,6 @@ struct Unk_lb1x005a3e80_s {
 };
 
 // from saga-pc legoapi/screen.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 void FadeLoop_DrawObj(float alpha) {
     if (FadeLoop_ObjScene != NULL && NuSpecialExistsFn(&FadeLoop_ObjHSpecial)) {
         NUVEC scale = {0.125f, 0.125f, 0.125f};
@@ -82,7 +79,6 @@ extern void (*g_unk00ac1678)(f32 *);
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void ScreenSpecialsDrawJitter(f32 alpha, i32 flag) {
     if (g_unk00ac1628 != 0) {
         if (flag == 0 && g_unk00ac1678 != NULL) {
@@ -97,8 +93,8 @@ static void ScreenSpecialsDrawJitter(f32 alpha, i32 flag) {
                     NUVEC p = *(NUVEC *)&mtx.m30;
                     u16 ang = (u16)qrand();
                     for (i32 i = 3; i != 0; i--) {
-                        mtx.m30 = NuSinApprox((u16)ang) * (f64)0.01f + p.x;
-                        mtx.m31 = NuSinApprox((u16)ang + 0x4000) * (f64)0.01f + p.y;
+                        mtx.m30 = NuSinApprox(ang) * (f64)0.01f + p.x;
+                        mtx.m31 = NuSinApprox(ang + 0x4000) * (f64)0.01f + p.y;
                         mtx.m32 = p.z;
                         NuSpecialDrawAtAlpha(sp, &mtx, alpha);
                         ang += 0x5555;
@@ -126,7 +122,6 @@ struct Unklb1x005a4620Obj {
     char *specials;
 };
 
-void *NuSpecialGetDrawMtx(void *sp);
 extern struct nucamera_s *pNuCam;
 
 struct GameFog_unk {
@@ -168,7 +163,6 @@ struct FogCutStop_unk {
     u8 flags; // 0x50
 };
 struct Unk5a5330Flags;
-extern struct nucamera_s *pNuCam;
 
 struct CutStopInfo_unk {
     u8 pad0[0x70];
@@ -241,17 +235,12 @@ struct PauseFadeView {
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
-extern f32 FRAMETIME;
 
 #include "lb1/nu2api/nu3d/nucamera.h"
 
-void NuCameraSet(NUCAMERA *camera);
-extern struct nucamera_s *pNuCam;
 extern u8 g_unk00ac169c;
 extern i32 g_unklb1x00a97d9c; // FadeSys.pending_type
 extern i32 g_unklb1x00a97d3c;
-extern i32 g_unklb1x00a97d9c;
-extern NUMTX numtx_identity;
 
 void NuFrameBegin(void);
 
@@ -263,7 +252,6 @@ struct FadeSystem {
     void Draw();
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FinishLoop(i32 frames) {
     if (g_unklb1x0095f834 == 0) {
         return;
@@ -304,8 +292,6 @@ extern f32 g_unk00a90c2c; // DEFAULTFRAMETIME
 void SetQFont2D();
 
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue);
-
-float SeekLinearF(float current, float target, float step);
 
 // from saga-pc legoapi/screen.cpp (FadeLoop)
 void FadeLoop(char *text, i32 direction, f32 duration, void (*draw)(f32)) {

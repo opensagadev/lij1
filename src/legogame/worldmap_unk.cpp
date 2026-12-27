@@ -248,7 +248,6 @@ VuVec &VuVec::operator-=(const VuVec &v) {
     return *this;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline VuVec operator+(const VuVec &a, const VuVec &b) {
     VuVec r;
     r.x = a.x + b.x;
@@ -257,7 +256,6 @@ static inline VuVec operator+(const VuVec &a, const VuVec &b) {
     return r;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline VuVec operator-(const VuVec &a, const VuVec &b) {
     VuVec r;
     r.x = a.x - b.x;
@@ -266,7 +264,6 @@ static inline VuVec operator-(const VuVec &a, const VuVec &b) {
     return r;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline VuVec operator*(const VuVec &a, f32 s) {
     VuVec r;
     r.x = a.x * s;
@@ -275,7 +272,6 @@ static inline VuVec operator*(const VuVec &a, f32 s) {
     return r;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline VuVec operator*(f32 s, const VuVec &v) {
     VuVec r;
     r.x = s * v.x;
@@ -366,7 +362,6 @@ struct Unk_lb1x005185c0_s {
     i32 Get();
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline u32 Unk_Pack(i32 r, i32 g, i32 b, i32 a) {
     return ((((a & 0xff) << 8 | (b & 0xff)) << 8 | (g & 0xff)) << 8) | (r & 0xff);
 }

@@ -8,7 +8,6 @@
 
 extern "C" f32 NuFsqrt(f32 f);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void OccluderVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
     difference.x = a.x - b.x;
     difference.y = a.y - b.y;
@@ -183,7 +182,6 @@ struct PC_OCCLUDER_RECORD { // size 0xa0
     u8 unknown_98[8];       // 0x98
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void OccluderVertexSet(NUVEC4 *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
     v->y = y;
@@ -291,7 +289,6 @@ struct DynLight : Cam006dccd0 {
 };
 
 // Leaves w unwritten, and the copy below takes that word too.
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUVEC4 operator*(f32 scale, const NUVEC4 &v) {
     NUVEC4 result;
     result.x = v.x * scale;
@@ -343,14 +340,6 @@ struct Unk6de510Light {
 struct Unk6df570Mtx {
     f32 f[16];
 };
-
-void NuMtxSetIdentity(numtx_s *m);
-
-void NuMtxInv(numtx_s *m, numtx_s *m0);
-
-numtx_s *NuMtxMulH(numtx_s *out, const numtx_s *a, const numtx_s *b);
-
-void NuMtxInvH(numtx_s *mi, const numtx_s *m0);
 
 // Views of the light and of the shader-constant block this fills.
 struct Unk707840Face {
@@ -444,7 +433,6 @@ struct VuVec00707bc0 {
     }
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void BuildLookMtx_006df480(Unk6df570Mtx *m, NUVEC *a, NUVEC *b, Unk6df570Mtx *out) {
     Unk6df570Mtx inv;
     NuMtxSetIdentity((numtx_s *)m);
@@ -475,7 +463,6 @@ static void BuildLookMtx_006df480(Unk6df570Mtx *m, NUVEC *a, NUVEC *b, Unk6df570
     *out = inv;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void PostShadowProjectBounds(const NUVEC4 *vertices, i32 count, NUVEC *offset, f32 scale, f32 *xmin_out, f32 *xmax_out,
                                     f32 *ymin_out, f32 *ymax_out) {
     f32 xmin = 3.402823466e38f;
@@ -585,27 +572,22 @@ struct OccCorner {
     f32 x, y, z, w;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void OccluderCross(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
     NuVecCross(dst, (const NUVEC *)&a, (const NUVEC *)&b);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 OccluderDot(const NUVEC4 &a, const NUVEC4 &b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline NUVEC4::NUVEC4(f32 x, f32 y, f32 z, f32 w) {
     OccluderVertexSet(this, x, y, z, w);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline f32 NUVEC4::Dot(const NUVEC4 &o) const {
     return OccluderDot(*this, o);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void NUVEC4::Cross(const NUVEC4 &a, const NUVEC4 &b) {
     OccluderCross(&xyz, a, b);
 }
@@ -777,52 +759,44 @@ struct ShadowOutView { // Out0070d150
     NUMTX matrix; // 0x10
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline ShadowVec4 ShadowVecMin(const ShadowVec4 &a, const ShadowVec4 &b) {
     return ShadowVec4(a.x < b.x ? a.x : b.x, a.y < b.y ? a.y : b.y, a.z < b.z ? a.z : b.z, 1.0f);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline ShadowVec4 ShadowVecMax(const ShadowVec4 &a, const ShadowVec4 &b) {
     return ShadowVec4(a.x > b.x ? a.x : b.x, a.y > b.y ? a.y : b.y, a.z > b.z ? a.z : b.z, 1.0f);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUMTX ShadowMtxMul(const NUMTX &a, const NUMTX &b) {
     NUMTX result;
     NuMtxMulH(&result, &a, &b);
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUMTX ShadowMtxInvH(const NUMTX &m) {
     NUMTX result;
     NuMtxInvH(&result, &m);
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUVEC ShadowVecTransformH(const NUVEC &v, const NUMTX &m) {
     NUVEC result;
     NuVecMtxTransformH(&result, (NUVEC *)&v, (NUMTX *)&m);
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUMTX ShadowMtxInv(const NUMTX &m) {
     NUMTX result;
     NuMtxInv((numtx_s *)&result, (numtx_s *)&m);
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUVEC ShadowVecNeg(NUVEC &v) {
     NUVEC result;
     NuVecNeg(&result, &v);
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline ShadowVec4 ShadowVecScale(const NUVEC &v, f64 s) {
     ShadowVec4 result;
     result.x = v.x * s;

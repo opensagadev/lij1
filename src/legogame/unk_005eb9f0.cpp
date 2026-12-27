@@ -241,7 +241,6 @@ static f32 g_unk00935fc4 = 0.01f;
 
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __inline f32 PushblocksFabs(f32 value) {
     f32 result;
     *(i32 *)&result = *(i32 *)&value & 0x7fffffff;
@@ -250,9 +249,6 @@ static __inline f32 PushblocksFabs(f32 value) {
 
 extern f32 g_unklb1x00aca790;
 
-i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
-
-// Not paired with a LIJ1 address: the functions here need it.
 PUSHBLOCK *FUN_005ec4c0(void *world_ptr, void *block_ptr, i32 excluded, PUSHBLOCK **support) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     PUSHBLOCK *block = (PUSHBLOCK *)block_ptr;
@@ -345,8 +341,6 @@ struct Unklb1x_609_cc0Pl {
     Unklb1x_609_cc0Pad *p112c;
 };
 
-i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
-
 struct Unklb1x_60a_3a0Pad {
     void *pad0;
 };
@@ -381,8 +375,6 @@ struct PushBlockAnim {
     f32 saved_tfactor; // 0x54
 };
 
-extern "C" {}
-
 struct NearBoxEnt {
     char pad0[0x58];
     f32 *p58;
@@ -397,7 +389,6 @@ struct NearBoxWorld {
     i32 count;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 NearBoxEnt *FUN_005ee5a0(NearBoxWorld *world, nuvec_s *position, f32 range) {
     if (world == NULL || position == NULL) {
         return NULL;
@@ -431,7 +422,6 @@ NearBoxEnt *FUN_005ee5a0(NearBoxWorld *world, nuvec_s *position, f32 range) {
     return nearest;
 }
 
-extern WORLDINFO_s *WORLD;
 extern i16 g_unk00934a20;
 extern GameObject_s *Player[8];
 
@@ -451,7 +441,6 @@ i32 FUN_005ee700(void) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *PushBlocks_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     world->pushblocks = NULL;
@@ -468,7 +457,6 @@ void PushBlocks_Reset(void *world, void *unused, void *progress) {
     PushBlocks_ResetUnk005ebb30(world, progress);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void PushBlock_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo == NULL) {
         return;
@@ -507,7 +495,6 @@ i32 PushBlocks_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void PushBlocks_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     for (i32 i = 0; i < world->pushblock_count; i++) {
@@ -582,11 +569,6 @@ void Push_ClearProgress(void *world, void *progress_ptr) {
 
 extern nuvec_s v000;
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
-
-numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
-
-// Not paired with a LIJ1 address: the functions here need it.
 void Push_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     PUSHBLOCKPROGRESS *progress = (PUSHBLOCKPROGRESS *)progress_ptr;
@@ -647,7 +629,6 @@ char *NuSpecialGetName(nuhspecial_s *sp);
 
 i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name, i32 flags, GIZMOSYS_s *gizmo_sys, char *prefix, char *suffix);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 PushBlocks_Load(void *world_ptr, void *) {
     WORLDINFO_s *world = static_cast<WORLDINFO_s *>(world_ptr);
     if (world->pushblock_count == 0) {
@@ -797,7 +778,6 @@ struct PushBlockPickView {
     i16 platinst;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 PushBlock_BoltHitPlat(void *world_ptr, void *blocks_ptr, PushBlockPickView *ctx) {
     char *world = (char *)world_ptr;
     char *blk = (char *)blocks_ptr;
@@ -939,5 +919,3 @@ struct Unklb1x_60c_770World {
     nuvec_s *positions; // 0x47d8
     i32 position_count; // 0x47dc
 };
-
-extern i32 g_unk00acc80c;

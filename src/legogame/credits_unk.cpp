@@ -295,8 +295,6 @@ struct Unk4a84c0Api {
     i32 pad58[0x8a];
 };
 
-i32 NuSpecialExistsFn(nuhspecial_s *sp);
-
 struct Unk4a9310DisplayList {
     u8 pad0[0x74];
     u32 flags; // 0x74
@@ -585,10 +583,6 @@ void FUN_004abd70(WORLDINFO_s *world) {
     *(nuvec_s *)((u8 *)world + 0x158) = maximum; // level_max
     *(nuvec_s *)((u8 *)world + 0x14c) = minimum; // level_min
 }
-
-f32 SeekLinearF(f32 current, f32 target, f32 step);
-extern f32 FRAMETIME;
-extern f32 FRAMETIME;
 
 struct CreditsObj_s {
     char pad0[0x134];

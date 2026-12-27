@@ -136,7 +136,7 @@ void *NuHeapCreate(VARIPTR *buffer, void *buffer_end, u32 size) {
     if (size < sizeof(NUHEAP) + 4 * 0x10) {
         return NULL;
     }
-    base = (u8 *)buffer->void_ptr;
+    base = buffer->void_ptr;
     buffer->addr += size;
     control = (NUHEAP *)base;
     free_head = (NUHEAPBLOCK *)(base + sizeof(NUHEAP));
@@ -182,7 +182,7 @@ void NuHeapDestroy(NUHEAP *heap) {
 
 void *NuHeapAllocAlignedNamed(void *heap, u32 size, u32 alignment, char *name) {
     NUHEAPBLOCK *block;
-    NUHEAP *control = (NUHEAP *)heap;
+    NUHEAP *control = heap;
     NUHEAPBLOCK *free_head;
     u32 required_size;
     void *result;
@@ -222,9 +222,9 @@ void *NuHeapAllocAlignedNamed(void *heap, u32 size, u32 alignment, char *name) {
 }
 
 void NuHeapFree(void *heap, void *ptr) {
-    NUHEAP *control = (NUHEAP *)heap;
+    NUHEAP *control = heap;
     NUHEAPBLOCK *free_head;
-    u8 *address = (u8 *)ptr;
+    u8 *address = ptr;
     NUHEAPBLOCK *block;
     NUHEAPBLOCK *next;
     NUHEAPBLOCK *previous;
@@ -270,14 +270,14 @@ void NuHeapFree(void *heap, void *ptr) {
 }
 
 u32 NuHeapGetAllocatedBlockCount(void *heap) {
-    NUHEAP *control = (NUHEAP *)heap;
+    NUHEAP *control = heap;
     return control->allocated_blocks;
 }
 
 u32 NuHeapGetFreeBlockCount(void *heap) {
     NUHEAPBLOCK *block;
     u32 count;
-    NUHEAP *control = (NUHEAP *)heap;
+    NUHEAP *control = heap;
     NuThreadCriticalSectionBegin(control->cs);
     block = (NUHEAPBLOCK *)((u8 *)control->base + sizeof(NUHEAP));
     count = 0;
@@ -290,14 +290,14 @@ u32 NuHeapGetFreeBlockCount(void *heap) {
 }
 
 u32 NuHeapGetTotalAllocated(void *heap) {
-    NUHEAP *control = (NUHEAP *)heap;
+    NUHEAP *control = heap;
     return control->allocated_bytes;
 }
 
 u32 NuHeapGetTotalFree(void *heap) {
     NUHEAPBLOCK *block;
     u32 size;
-    NUHEAP *control = (NUHEAP *)heap;
+    NUHEAP *control = heap;
     NuThreadCriticalSectionBegin(control->cs);
     block = (NUHEAPBLOCK *)((u8 *)control->base + sizeof(NUHEAP));
     size = 0;

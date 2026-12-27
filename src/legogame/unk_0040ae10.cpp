@@ -8,9 +8,6 @@
 #include "lb1/nu2api/numath/nurand.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-static f32 NuSinApprox(i32 angle);
-
-static f32 NuCosApprox(i32 angle);
 struct VUFNT;
 extern VUFNT *InteractiveDisplayQFont3DZ;
 #include "lb1/nu2api/numath/numtx_api.h"
@@ -69,7 +66,6 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Attractos_Load(void *context, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)context;
     if (world->attracto_count == 0) {
@@ -88,7 +84,7 @@ i32 Attractos_Load(void *context, void *unused) {
             }
             if (version == 2) {
                 char legacy_name[0x10];
-                i32 length = (i8)EdFileReadChar();
+                i32 length = EdFileReadChar();
                 EdFileRead(legacy_name, length);
             }
         }
@@ -99,7 +95,6 @@ i32 Attractos_Load(void *context, void *unused) {
 
 extern "C" i16 NewPlatPickupInst(numtx_s *m, i32 type);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *Attractos_ReserveBufferSpace(void *context) {
     WORLDINFO_s *world = (WORLDINFO_s *)context;
     world->attractos = NULL;
@@ -112,7 +107,6 @@ void *Attractos_ReserveBufferSpace(void *context) {
     return world->attractos;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Attracto_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         ATTRACTO *attracto = (ATTRACTO *)gizmo->object;
@@ -127,7 +121,6 @@ extern "C" i32 FindPlatInst(i32 instance);
 
 extern "C" i32 DeletePlatinst(i32 index);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Attracto_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return;
@@ -159,7 +152,6 @@ extern f32 g_unklb1x009ca98c;
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
 extern SHARDSYS *ShardSys;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void ResetAttractoUnklb1x0040acb0(ATTRACTO *attracto) {
     attracto->active_position.y = 0.0f;
     attracto->active_position.x = 0.0f;
@@ -182,7 +174,6 @@ static void ResetAttractoUnklb1x0040acb0(ATTRACTO *attracto) {
     NuMtxTranslate(&attracto->transform, &attracto->pos);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Attractos_Reset(void *context, void *unused, void *data) {
     WORLDINFO_s *world = (WORLDINFO_s *)context;
     ATTRACTOPROGRESS *progress = (ATTRACTOPROGRESS *)data;
@@ -208,8 +199,6 @@ void Attractos_Reset(void *context, void *unused, void *data) {
 
 extern f32 FRAMETIME;
 extern i32 g_unk009c4170;
-extern i32 g_unk009383b8;
-extern i16 g_unk009383bc[];
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
@@ -217,7 +206,6 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 void NuVecMtxTranslate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Attractos_Update(void *context, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)context;
     if (world == NULL) {
@@ -281,7 +269,6 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 angle_z, u16 angle_x
 
 void Unk0069bb30(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e, i32 f, u32 colour, numtx_s *mtx, i32 g);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Attractos_Draw(void *context, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)context;
     LEVEL_OBJECT_RUNTIME_s *lev = world->lev_objs;
@@ -363,7 +350,6 @@ i32 Attractos_GetMaxGizmos(void *context) {
     return world != NULL ? world->current_level->max_attractos : 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Attractos_AddGizmos(GIZMOSYS *gizmo_sys, i32 type, void *context, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)context;
     for (i32 i = 0; i < world->attracto_count; i++) {
@@ -413,7 +399,6 @@ void Attractos_ClearProgress(void *world, void *data) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Attractos_StoreProgress(void *context, void *unused, void *data) {
     WORLDINFO_s *world = (WORLDINFO_s *)context;
     ATTRACTOPROGRESS *progress = (ATTRACTOPROGRESS *)data;

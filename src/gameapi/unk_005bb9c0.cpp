@@ -63,8 +63,6 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
-
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
@@ -80,7 +78,6 @@ void ShardSys_Init(SHARDSYS *sys) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Shards_Load(void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world->shard_count == 0) {
@@ -102,7 +99,6 @@ i32 Shards_Load(void *world_ptr, void *unused) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *Shards_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     world->shards = NULL;
@@ -115,7 +111,6 @@ void *Shards_ReserveBufferSpace(void *world_ptr) {
     return world->shards;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Shard_Reset(SHARD *shard, WORLDINFO_s *world) {
     shard->active = 1;
     shard->visible = 1;
@@ -139,7 +134,6 @@ static void Shard_Reset(SHARD *shard, WORLDINFO_s *world) {
     shard->collector = NULL;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Shards_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     SHARDPROGRESS *progress = (SHARDPROGRESS *)progress_ptr;
@@ -174,7 +168,6 @@ void Shard_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Shards_UpdateBeforeCharacters(void *world_ptr, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     for (i32 i = 0; i < world->shard_count; i++) {
@@ -211,8 +204,6 @@ void NuCameraTransformScreenClip(nuvec_s *screen, nuvec_s *world, i32 count, num
 
 f32 SeekValF(f32 current, f32 target, f32 rate);
 
-i32 qrand(void);
-
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, nuvec_s *position, nuvec_s *emitter_momentum, nuvec_s *particle_momentum,
@@ -223,7 +214,6 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
 
 // Where the collector sucks shards to (the Mac's Attracto_GetSuctionPos).
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void ShardGetSuckPos(GameObject_s *obj, nuvec_s *out) {
     if (((SHARDSUCKPOSFN *)ShardSys)[1] != NULL) {
         ((SHARDSUCKPOSFN *)ShardSys)[1](obj, out);
@@ -232,7 +222,6 @@ static inline void ShardGetSuckPos(GameObject_s *obj, nuvec_s *out) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     SHARD *shard = world->shards;
@@ -344,7 +333,6 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Shards_Draw(void *world_ptr, void *unused, f32 delta_time) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     SHARD *shard = world->shards;
@@ -403,7 +391,6 @@ i32 Shards_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Shards_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     for (i32 i = 0; i < world->shard_count; i++) {
@@ -442,7 +429,6 @@ void Shards_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Shards_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     SHARDPROGRESS *progress = (SHARDPROGRESS *)progress_ptr;

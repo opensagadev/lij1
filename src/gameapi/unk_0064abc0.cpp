@@ -16,7 +16,6 @@ static void NuMtxSetDiagInline(f32 *m, f32 *v) {
 }
 
 // A second copy of NuAngSubInline's body; the header it came from is unknown.
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 NuRotDiffInline(i32 a, i32 b) {
     i32 d = (a - b) & 0xffff;
     if (d >= 0x8000) {
@@ -24,8 +23,6 @@ static i32 NuRotDiffInline(i32 a, i32 b) {
     }
     return d;
 }
-
-static f32 NuSinApprox(i32 angle);
 
 struct NuVecAng_s {
     f32 x, y, z;
@@ -113,7 +110,6 @@ static i32 Customise_FindLetter(char character) {
 
 // Keeps Customise_FindLetter alive and static until its callers are in this
 // file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_0064ae00(char *s, i32 *out) {
     out[0] = Customise_FindLetter(s[0]);
     out[1] = Customise_FindLetter(s[1]);
@@ -328,8 +324,6 @@ struct Unklb1x_672_490View {
     void Fn(i32 a, i32 b);
 };
 
-extern f32 FRAMETIME;
-
 struct Acc00672540 {
     f32 v[2];
 
@@ -420,7 +414,6 @@ i32 __stdcall Unk_NextSlotState_0064bae0(i32 i) {
 extern f32 g_unklb1x0086ede8[];
 extern f32 g_unklb1x00ad2a20[];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) i32 FUN_lb1x00672b50(i32 index) {
     if (g_unklb1x00a95ff0 - g_unklb1x00ad2a20[index] < g_unklb1x0086ede8[index]) {
         return 0;
@@ -428,8 +421,6 @@ static __declspec(noinline) i32 FUN_lb1x00672b50(i32 index) {
     g_unklb1x00ad2a20[index] = g_unklb1x00a95ff0;
     return 1;
 }
-
-i32 Game_100PercentComplete();
 
 struct Unklb1x_672_c00View {
     char pad0[0x12];
@@ -511,14 +502,10 @@ struct Mtxlb1x00672f60 {
 };
 
 #include <stdlib.h>
-extern f32 g_unklb1x00ad2a20[];
-extern f32 g_unklb1x0086ede8[];
 
 struct Vec00674140 {
     char pad[0x40];
 };
-
-i32 Customiser_GetSlotState_005f2af0(i32 i);
 
 struct Slotlb1x00672f80 {
     char pad0[0x1bc];
@@ -692,8 +679,6 @@ struct Clslb1x00674010 {
         return 0x10;
     }
 };
-
-extern char g_unk008394e8[];
 
 struct Clslb1x00674230 {
     char pad0[4];

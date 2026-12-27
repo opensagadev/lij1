@@ -423,7 +423,6 @@ typedef i32 NUANG;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
     matrix->m02 = -matrix->m02;
     matrix->m12 = -matrix->m12;

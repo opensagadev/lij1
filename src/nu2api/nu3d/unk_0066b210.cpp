@@ -120,7 +120,6 @@ union Unk66b270Key { // size 0x68
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/ShaderObjectKey_pc.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_0066b270(u32 *out, PC_SHADER_MATERIAL_FILTER *filter, i32 pixel_stage) {
     const PC_SHADER_MATERIAL_FILTER::Desc *desc = filter->desc;
     Unk66b270Key key;

@@ -146,7 +146,6 @@ extern "C" {}
 extern "C" {}
 extern "C" {}
 extern "C" {
-    // Not paired with a LIJ1 address: the functions here need it.
     static void PartCollidePC(PART *part, i32 three_dimensional) {
         i32 i;
         i32 slot;

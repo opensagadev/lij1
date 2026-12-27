@@ -9,11 +9,6 @@
 #include <math.h>
 #include <string.h>
 
-static f32 NuFabs(f32 f);
-
-static f32 NuFdiv(f32 a, f32 b);
-
-static f32 NuSinApprox(i32 angle);
 #include "lb1/nu2api/nufile/nufpar.h"
 #include "lb1/nu2api/numath/numath_types.h"
 #include "lb1/nu2api/numath/numtx_api.h"
@@ -174,7 +169,6 @@ extern u8 SockSys_ConfigKeywords[];
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 
 // from saga-pc nu2api/socksysall.c
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 SockAngleDifference(u16 from, u16 to) {
     i32 difference = to - from;
     if (difference > 0x8000) {
@@ -620,9 +614,6 @@ static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position, NUVEC *resu
     result->z = from->z + (to->z - from->z) * position->ratio;
 }
 
-i32 TriangleWindingTest(f32 ax, f32 ay, f32 bx, f32 by, f32 cx, f32 cy);
-
-f32 SockRatioBetweenEdgesXZ(NUVEC *a, NUVEC *b, NUVEC *c, NUVEC *d, NUVEC *e);
 extern u32 TempSLoc[2];
 
 static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *result, i32 sock_index, i32 prior_segment) {
@@ -1256,8 +1247,6 @@ void SockParCam1Zoom(NUFPAR *parser, void *) {
 void SockParPullbackRatio(NUFPAR *parser, void *) {
     sockpar_sock->two_player_pullback = NuFParGetFloat(parser);
 }
-
-int NuAToI(const char *s);
 
 // from saga-pc nu2api/socksysall.c
 void SockParPullbackRatioXZ(NUFPAR *parser, void *) {
@@ -2199,7 +2188,6 @@ retry:
 
 extern "C" f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 SockFabs(f32 f) {
     f32 rv;
 

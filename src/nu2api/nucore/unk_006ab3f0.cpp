@@ -426,7 +426,6 @@ typedef union REG {
 
 // Shift the next control bit into `bit`; the marker bit refills the buffer from
 // the next input byte.
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuPPGetBit(REG *bits, REG *bit, REG *src) {
     bits->l <<= 1;
     bit->l = bits->l >> 8;
@@ -703,8 +702,6 @@ struct NUPPHEADER {
 };
 
 #define NUPP_SWAP32(value) (((value) >> 24) | (((value) & 0x00ff0000) >> 8) | (((value) & 0x0000ff00) << 8) | ((value) << 24))
-
-extern "C" void NuPPUnpack(void *source, void *destination);
 
 // --- nuqt (saga nu2api/nucore/nuqt.cpp) -------------------------------------
 

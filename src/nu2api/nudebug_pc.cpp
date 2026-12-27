@@ -149,7 +149,6 @@ struct PC_NATIVE_DEBUG_POSITION {
     f32 w;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void DebugPoint(PC_NATIVE_DEBUG_VERTEX *vertex, f32 x, f32 y) {
     PC_NATIVE_DEBUG_POSITION position;
     position.x = x;
@@ -239,7 +238,6 @@ void PC_NATIVE_DEBUG_STATE::Initialize() {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void PC_NATIVE_DEBUG_STATE::Shutdown() {
     if (initialised) {
         initialised = 0;

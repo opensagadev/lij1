@@ -184,8 +184,6 @@ extern CHARCONFIG_s charconfig;
 
 i32 NuFParGetInt(NUFPAR *parser);
 
-int NuAToI(const char *s);
-
 struct FlagTarget {
     int pad0;
     u32 flags;
@@ -263,7 +261,6 @@ extern char g_unklb1x00acb894[][32];
 
 #define CCL ((CCList00602ff0 *)g_unk00ace9b8)
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __inline CCEntry00602ff0 *CCEntries00602ff0() {
     if (CCL != 0) {
         return CCL->entries;
@@ -271,7 +268,6 @@ static __inline CCEntry00602ff0 *CCEntries00602ff0() {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_00602ff0(CCEntry00602ff0 *src, char *name) {
     g_unklb1x00942cb0[*(i16 *)((char *)src + 8)].flags |= 0x40000;
     if (g_unk00ace9cc & 0x40) {
@@ -386,8 +382,6 @@ i32 Unk_InlineUser_00602330(u32 *mask, NUFPAR *parser) {
 // from lb1 gameapi/charconfig_unk.cpp
 i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser);
 
-i32 CC_ParseLayerNames(u32 *mask, NUFPAR *parser);
-
 // from lb1 gameapi/charconfig_unk.cpp
 static i32 CC_ParseLayers(u32 *mask, NUFPAR *parser) {
     return charconfig.named_layers == 0 ? CC_ParseLayerNumbers(mask, parser) : CC_ParseLayerNames(mask, parser);
@@ -448,8 +442,6 @@ void FUN_00604020(NUFPAR *parser) {
 // leaves a COMDAT in the object, so it is written as a macro.
 #define CC_READ_LOCATOR_INDEX(parser, locator) (NuFParGetWord(parser) == 0 ? 0 : (*(locator) = NuAToI((parser)->word_buf), 1))
 
-f32 NuFParGetFloat(NUFPAR *parser);
-
 typedef struct nufpcomjmp_s NUFPCOMJMP;
 
 // One flag word of CHARCONFIG_RUNTIME_s seen as bits (CC_hero and friends
@@ -460,8 +452,6 @@ struct CCBits {
     u32 b16 : 1, b17 : 1, b18 : 1, b19 : 1, b20 : 1, b21 : 1, b22 : 1, b23 : 1;
     u32 b24 : 1, b25 : 1, b26 : 1, b27 : 1, b28 : 1, b29 : 1, b30 : 1, b31 : 1;
 };
-
-f32 NuFParGetFloat(NUFPAR *parser);
 
 // from lb1 gameapi/charconfig_unk.cpp
 static void CC_set_locator(NUFPAR *parser, i8 *locator) {
@@ -681,9 +671,6 @@ struct TRANSFORMATRONTYPE_s {
     u32 pad4;
 };
 
-float NuAToF(const char *s);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static void CC_set_timebaseupdatei(NUFPAR *parser, i32 index) {
     if (NuFParGetWord(parser) != 0) {
         f32 distance = NuAToF(parser->word_buf);
@@ -722,7 +709,6 @@ struct AnimIncSlot {
 
 #include <stddef.h>
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 CharConfigFdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
         return 0.0f;

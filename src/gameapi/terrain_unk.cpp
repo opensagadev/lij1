@@ -135,7 +135,6 @@ void WorldInfo_Register(WORLDINFO *world) {
     SetUnk00a23778(world->terrain);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void WorldInfo_UpdateRoomVisibility(WORLDINFO *world, i32 param) {
     u8 *vis = world->rooms_visible;
     world->room_visibility_flag = 1;
@@ -236,8 +235,6 @@ struct StreamState00ab39d0 {
     volatile i32 current; // 0xc
 };
 
-extern char *LDataList;
-
 struct AreaViewlb1x005c9920 {
     char pad0[0x7c];
     u8 flags; // 0x7c
@@ -278,7 +275,6 @@ void LoadTerrainFile(WORLDINFO *world) {
 
 void ResetLevSfx(WORLDINFO_s *world);
 extern LEVELPROGRESS *g_unklb1x009ca958;
-extern char *LDataList;
 extern char *ADataList;
 extern int g_unk00acc92c;
 extern int g_unk009c43a0;
@@ -288,7 +284,6 @@ extern char g_unk00ab3598[];
 void WorldInfo_Dump(WORLDINFO *world);
 
 // from saga-pc legoapi/worldinfo.cpp WorldInfo_Reset
-// Not paired with a LIJ1 address: the functions here need it.
 i32 FUN_005b41d0(WORLDINFO *world, i32 level_index) {
     if (world->loaded != 0 && world->level_idx == level_index && ((LEVELDATA *)LDataList)[level_index].area_index != -1 &&
         g_unk009c43a0 == 0) {

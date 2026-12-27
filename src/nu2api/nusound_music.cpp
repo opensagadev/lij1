@@ -400,7 +400,6 @@ i32 NuMusic::SelectTrackByHandle(u32 class_mask, i32 handle) {
 }
 
 /* Empty diagnostic hook; called with the track name when a name lookup fails. */
-// Not paired with a LIJ1 address: the functions here need it.
 static void PCMusicTrackNotFound(...) {
 }
 
@@ -576,7 +575,6 @@ void NuMusic::Debug(i32 unused, i32 y) {
     NuQFntPopPrintMode();
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 extern "C" void PCStereoUnknownToken(...) {
 }
 

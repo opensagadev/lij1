@@ -156,11 +156,9 @@ struct Unk4380d0Obj {
 };
 
 extern f32 FRAMETIME;
-extern WORLDINFO_s *WORLD;
 
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos, i32 count, f32 time, i32 a, i32 b, i32 c);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_004380d0(Unk4380d0Obj *o, f32 f) {
     f32 t[3];
     t[0] = o->dx * f + o->px;
@@ -309,12 +307,9 @@ struct KnObj {
     i16 s15b0; // 0x15b0
 };
 
-extern "C" {}
 struct nuhspecial_s;
 
-static f32 NuSinApprox(i32 angle);
 struct BOLT_s;
-extern WORLDINFO_s *WORLD;
 
 #include <stdlib.h>
 struct GAMECAMERA_s;
@@ -659,9 +654,7 @@ struct UgoObj {
     u8 pad47[0x1648 - 0x162c];
 };
 
-extern i8 (*g_unklb1x00936e68)[4];
 struct GAMECAMERA_s;
-extern f32 FRAMETIME;
 
 typedef struct MISSIONSYS_s MISSIONSYS;
 
@@ -669,21 +662,10 @@ typedef struct MISSIONDATA_s MISSIONDATA;
 
 #define UGO_GAME(object) ((GameObject_s *)(object))
 
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-static f32 NuSinApprox(i32 angle);
-
-static void NuVec4Copy(f32 *dst, f32 *src);
-
-static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-
 // Header static (copies at 0x5129a0, 0x5145f0, 0x60fc10, 0x671e10): dst =
 // a * b with an affine result (column 3 = 0, 0, 0, 1), through a 16-byte
 // aligned temporary.
 // differs: x87 operand order in some products (the open NuMtxMul puzzle).
-// Not paired with a LIJ1 address: the functions here need it.
 static void MtxMulAffineUnklb1x005c3b60(f32 *dst, f32 *a, f32 *b) {
     __declspec(align(16)) f32 t[16];
     t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
@@ -749,8 +731,6 @@ struct Unk0064f750Vec4 {
 Unk0064f750Vec4 &Unk0064f750Vec4::operator/=(f32 s) {
     return *this *= 1.0f / s;
 }
-
-extern f32 FRAMETIME;
 
 typedef struct MISSIONSYS_s MISSIONSYS;
 
@@ -885,7 +865,6 @@ struct Unk005c2250Block {
     u32 words[0x27];
 };
 struct GAMECHARACTERDATA_s;
-extern GameObject_s *player;
 
 struct HINT_s {
     u8 pad0[0x16];
@@ -924,8 +903,6 @@ typedef struct HEARTPOS_s {
     u32 pad10;
     i32 index; // 0x14, into WORLD->lev_objs
 } HEARTPOS;
-
-extern WORLDINFO_s *WORLD;
 
 struct IDMTL_s {
     u8 pad0[0x74];
@@ -1054,8 +1031,6 @@ struct IDWorldScene_s {
     u8 pad0[0x140];
     nugscn_s *scene; // 0x140
 };
-
-extern WORLDINFO_s *WORLD;
 
 struct IDProj {
     u32 pad0[0x9c / 4];

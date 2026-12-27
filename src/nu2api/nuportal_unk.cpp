@@ -37,7 +37,6 @@ extern NUMTX VisibilityAlternateAbsoluteMatrix;
 extern NUMTX VisibilityAlternateWorldMatrix;
 extern NUMTX VisibilityPrimaryAbsoluteMatrix;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
     out->x = matrix->m10 * point->y + point->x * matrix->m00 + matrix->m20 * point->z + matrix->m30;
     out->y = matrix->m01 * point->x + matrix->m11 * point->y + matrix->m21 * point->z + matrix->m31;
@@ -281,7 +280,6 @@ static f32 TimeUnitsToValue(u32 ticks, i32 mode, i32 flag) {
     return (f32)((f32)ticks * 60.0 / 1000000.0);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_lb1x00717a50(i32 set, i32 slot) {
     NUTIMEBAR *b;
     if (g_nuTimeBarEnabled == 0) {
@@ -316,11 +314,9 @@ extern "C" void NuTimeBarSetRender() {
         storage.bits = bits;                                                                                                               \
         (destination) = storage.value;                                                                                                     \
     } while (0)
-extern NUMTX vmtx;
 extern NUMTX VisibilityPrimaryPlaneMatrix;
 extern NUMTX VisibilityAlternatePlaneMatrix;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination, NUVEC4 *source) {
     NU_FABS_STORE(destination->x, source->x);
     NU_FABS_STORE(destination->y, source->y);
@@ -610,9 +606,6 @@ struct Unk6efd50Result {
 };
 
 extern i32 do_InstTree;
-extern i32 TreeInitialised;
-
-void VisibilityTreeInitialise(void);
 
 void NuVisiInstTree(Unk6efd50Result *result, void *scene) {
     i32 enabled = result->instance_tree != 0 && do_InstTree != 0;
@@ -725,15 +718,12 @@ typedef struct NUPORTAL_FRUSTUM { // size 0xa0
 
 extern NUPLANE NuPortalCameraPlane;
 
-extern void Unk_006d46c0(void);
 static i32 *NuPortalFrustumCount;
 static NUPORTAL_FRUSTUM **NuPortalFrusta;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Hook_006d46c0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_006d46c0_nuportal(void *p) {
     Hook_006d46c0(p);
 }
@@ -981,19 +971,16 @@ struct Unk6f0510Obj {
     i16 count;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 Fabs6f0510(f32 f) {
     u32 bits = *(u32 *)&f & 0x7fffffff;
     return *(f32 *)&bits;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NuPlaneDist6f0510(const Unk6f0510Plane *p, const f32 *v) {
     const NUVEC *n = (const NUVEC *)p;
     return n->x * v[0] + n->y * v[1] + n->z * v[2] + p->d;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NuPlaneRadius6f0510(const Unk6f0510Plane *p, const f32 *v) {
     const NUVEC *u = (const NUVEC *)v;
     return Fabs6f0510(p->a) * u->x + Fabs6f0510(p->b) * u->y + Fabs6f0510(p->c) * u->z;
@@ -1155,7 +1142,6 @@ static NUPORTAL_FRUSTUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_
     return frustum;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 NUPORTAL_FRUSTUM *Unk_InlineUser2_006f07a0(NUVEC *a, NUVEC *b) {
     return buildFrustrum(a, b, -2);
 }
@@ -1195,17 +1181,14 @@ static i32 clipPortalAgainstFrustrum(NUGSCN *scene, i16 room_id, NUPORTAL *porta
     return total_inside == frustum->plane_count * portal->vertex_count ? 1 : 2;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_006f0a80(NUGSCN *scene, i16 room_id, NUPORTAL *portal, NUPORTAL_FRUSTUM *frustum, i16 next_room) {
     return clipPortalAgainstFrustrum(scene, room_id, portal, frustum, next_room);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesVecMin(NUVEC *result, NUVEC *a, NUVEC *b) {
     NuVecMin(result, a, b);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesVecMax(NUVEC *result, NUVEC *a, NUVEC *b) {
     NuVecMax(result, a, b);
 }
@@ -1259,7 +1242,6 @@ static i32 intersectPortalExtents(NUVEC *first_minimum, NUVEC *first_maximum, NU
     return 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_00707190(NUPORTAL_FRUSTUM *frustum, NUPORTAL *portal) {
     NUVEC maximum;
     NUVEC minimum;
@@ -1303,7 +1285,6 @@ static NUPORTAL_FRUSTUM *buildPortalFrustrum(NUPORTAL *portal, i32 room_id) {
     return frustum;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 NUPORTAL_FRUSTUM *Unk_InlineUser_006f0ea0(NUPORTAL *portal, i32 room_id) {
     return buildPortalFrustrum(portal, room_id);
 }
@@ -1435,11 +1416,9 @@ struct Unk6f12c0Table {
     u8 *values;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Hook_006d46e0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_006d46e0_nuportal(void *p) {
     Hook_006d46e0(p);
 }
@@ -1760,8 +1739,6 @@ typedef struct nudisplay_list_s_6f15e0 {     // size 0x90
     struct PC_MATERIAL_ANIM_SET *material_animations; // 0x8c
 } NUDISPLAY_LIST_6f15e0;
 
-extern i32 size;
-
 // from saga-pc nu2api/nu3d_includes.cpp
 i32 NuGScnNumSpecials(NUGSCN_6f15e0 *scene) {
     if (scene->display_list != NULL) {
@@ -1787,7 +1764,6 @@ void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx) {
 
 #include "lb1/nu2api/nu3d/nuspecial.h"
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline nuinstanim_s *NuSpecialInstAnim(const nuhspecial_s *special) {
     if (special->special != NULL) {
         return special->special->instance->animation;

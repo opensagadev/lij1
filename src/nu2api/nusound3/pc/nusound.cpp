@@ -19,7 +19,6 @@ static i32 PCSoundOneShotVoiceCount = 0;
 extern "C" {
     /* The sound error report; callers pass a path, an index, an HRESULT or nothing. Its print is compiled out of the shipped build; what is
      * left stores through a pointer to its own local, which emits nothing but keeps every call. */
-    // Not paired with a LIJ1 address: the functions here need it.
     void PCSoundFailure(...) {
         i32 length;
         i32 *out = &length;
@@ -127,7 +126,6 @@ extern "C" {
 }
 extern "C" i32 PCSoundSampleLimit;
 extern "C" char *PCSampleFilenameExtension;
-extern "C" {}
 extern "C" f32 NuSound3VolumeTable[0x4000];
 extern "C" i32 NuSound3VolumeOffset;
 
@@ -311,7 +309,6 @@ void SoundVoiceManagerPC::SetSampleName(const char *name, i32 sample_index) {
     NuStrCat(this->samples[sample_index].file_name, PCSoundOggExtension);
 }
 
-extern "C" {}
 extern "C" {
     char *PCSampleFilenameExtension = ".wav";
 }
@@ -338,7 +335,6 @@ class WavReader {
 extern int g_unk00922c00;
 
 extern GUID g_unk008dafb4;
-extern "C" void NuFileGetCurrentDirectory(char *dest);
 void Unk_0052a0f0(void);
 void Unk_0052a110(void);
 
@@ -1053,7 +1049,6 @@ extern "C" i32 NuSoundGetStereoStreamStatus(i32 stream) {
     return NuSound3GetStereoStreamStatus(PCStereoChannel1A);
 }
 
-extern "C" {}
 extern "C" {
     void fun_006985e0(void) {
         PCSoundAlreadyPlayingHook();
@@ -1208,7 +1203,6 @@ extern "C" {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 extern "C" void PCSoundStopStereoChannel(i32 channel) {
     char message[64];
     sprintf(message, ">>> NuSoundStopStereo %d", channel);
@@ -1238,8 +1232,6 @@ struct UnkNuSoundObj {
 extern UnkNuSoundObj *g_nuSoundObjs[2];
 
 extern int g_nuSoundUnk009e2150;
-
-void Unk_0052a110(void);
 
 extern "C" void NuSoundStopStereo(int id) {
     char text[0x40];

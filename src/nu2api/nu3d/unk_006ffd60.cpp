@@ -10,7 +10,6 @@
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/nu2api/nu3d/nu3d_types.h"
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void OccluderVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
     difference.x = a.x - b.x;
     difference.y = a.y - b.y;
@@ -188,7 +187,6 @@ struct PC_OCCLUDER_RECORD { // size 0xa0
     u8 unknown_98[8];       // 0x98
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void OccluderVertexSet(NUVEC4 *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
     v->y = y;
@@ -196,7 +194,6 @@ static inline void OccluderVertexSet(NUVEC4 *v, f32 x, f32 y, f32 z, f32 w) {
     v->w = w;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void OccluderSet::Clear() {
     count = 0;
     valid_count = 0;
@@ -287,7 +284,6 @@ struct Unk_006dccc0_s {
     Unk_006dccc0_s *Get();
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Cam006dccd0_6ffd60::Init() {
     f30 = 1.0f;
     f0 = 0;
@@ -331,7 +327,6 @@ extern unsigned char g_dynamicLightUsed[20];
 extern DynLight g_dynamicLights[];
 
 // Leaves w unwritten, and the copy below takes that word too.
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUVEC4 operator*(f32 scale, const NUVEC4 &v) {
     NUVEC4 result;
     result.x = v.x * scale;
@@ -559,7 +554,6 @@ struct OccCorner {
 
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 Nu3dIncludesFabs(f32 f) {
     f32 rv;
 
@@ -567,7 +561,6 @@ static f32 Nu3dIncludesFabs(f32 f) {
     return rv;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void OccluderCross(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
     NuVecCross(dst, (const NUVEC *)&a, (const NUVEC *)&b);
 }
@@ -621,22 +614,18 @@ void OccluderSet::PrepareForQueries(const NUMTX *query, const NUMTX *projection)
     queries_prepared = true;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 OccluderDot(const NUVEC4 &a, const NUVEC4 &b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline NUVEC4::NUVEC4(f32 x, f32 y, f32 z, f32 w) {
     OccluderVertexSet(this, x, y, z, w);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline f32 NUVEC4::Dot(const NUVEC4 &o) const {
     return OccluderDot(*this, o);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void NUVEC4::Cross(const NUVEC4 &a, const NUVEC4 &b) {
     OccluderCross(&xyz, a, b);
 }
@@ -650,7 +639,6 @@ extern struct numtl_s *g_unk029f3abc;
 extern struct numtl_s *g_unk029f3ac0;
 extern struct numtl_s *g_unk029f3ac4;
 extern struct numtl_s *g_unk029f3ac8;
-extern OcclusionManager g_OcclusionManager;
 
 struct PcShadowLight006dcae0 {
     i32 parameter_4; // 0x000
@@ -876,7 +864,6 @@ extern i32 g_unk029f4104;
 extern NUMTL_PS **g_unk029f4108;
 extern u8 *g_unk029ef2e8;
 extern i32 g_unk029f2320;
-extern i32 numtl_renderplane;
 
 struct MtlPSFlags1f0 {
     u32 lo : 18;
@@ -884,11 +871,9 @@ struct MtlPSFlags1f0 {
     u32 hi : 13;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuErrorUnk006d46c0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 plane) {
     NUMTL_PS *m = NULL;
     NUMTL_PS *prev = NULL;
@@ -938,10 +923,6 @@ static __declspec(noinline) NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 pla
     NuMtlCreatePS(m, is_3d);
     return m;
 }
-extern struct numtl_s *g_unk029f3abc;
-extern struct numtl_s *g_unk029f3ac0;
-extern struct numtl_s *g_unk029f3ac4;
-extern struct numtl_s *g_unk029f3ac8;
 
 struct MtlShaderDescBlob {
     u32 w[0x82];
@@ -977,7 +958,6 @@ struct OccluderMtlView {
     u16 version; // 0x2c0
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void OccluderMtlUpdate(struct numtl_s *material) {
     NuMtlUpdatePS(material);
     ((OccluderMtlView *)material)->version++;
@@ -1079,7 +1059,6 @@ struct NuAngVecUnk {
 
 void NuMtxSetRotateXYZUnk(numtx_s *m, NuAngVecUnk *a);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 Unk_006ffd60_Ang(f32 turns) {
     return (i32)(turns * 10430.378f);
 }

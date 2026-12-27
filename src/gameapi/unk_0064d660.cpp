@@ -3,8 +3,6 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/gameapi/gameapi_types.h"
 
-static f32 NuCosApprox(i32 angle);
-
 #include "lb1/gameapi/fade_unk.h"
 
 // Mac: FadeSystem; starts with the FADEINFO_s handed to every fade.
@@ -74,7 +72,6 @@ void NuRndrEndScene();
 extern i32 g_unk0093ac68[4];   // cross fade rect: x, y, width, height
 extern numtl_s *g_unk00ac1620; // fade material
 
-static f32 NuSinApprox(i32 angle);
 extern i32 wait_till_next_frame;
 extern i32 g_unk00ac1664;
 extern i32 g_unk00ac16d0;
@@ -93,7 +90,6 @@ struct Unk_lb1x00670d10_s {
     i32 Get();
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FadeSystem_PlayWipeSfx() {
     FDAREA_s *area = ((FDWORLD_s *)WORLD)->area;
     if (((FDWORLD_s *)WORLD)->area == 0) {

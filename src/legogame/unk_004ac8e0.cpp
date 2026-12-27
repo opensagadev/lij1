@@ -3,8 +3,6 @@
 #include "lb1/legogame/game_types.h"
 #include "lb1/legogame/worldinfo_unk.h"
 
-static f32 NuSinApprox(i32 angle);
-
 struct V3 {
     int x, y, z;
 };
@@ -221,8 +219,6 @@ struct Unk4a84c0Api {
     i32 pad58[0x8a];
 };
 
-i32 NuSpecialExistsFn(nuhspecial_s *sp);
-
 struct Unk4a9310DisplayList {
     u8 pad0[0x74];
     u32 flags; // 0x74
@@ -333,9 +329,6 @@ struct Unk4abd70Gscn {
 
 void Credits_GetInfo(f32 *duration, i32 *flag, f32 *alpha);
 
-f32 SeekLinearF(f32 current, f32 target, f32 step);
-extern f32 FRAMETIME;
-
 void Credits_Update_Game(void) {
     i32 flag;
 
@@ -347,13 +340,9 @@ void Credits_Update_Game(void) {
 extern i32 GAMEDEMO;
 
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
-extern f32 FRAMETIME;
-extern i32 GAMEDEMO;
 extern i32 g_unk00acc924;
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
-
-i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
 void FUN_004acf90(void) {
     f32 ft = FRAMETIME;

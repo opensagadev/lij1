@@ -58,8 +58,6 @@ char *GizSpecial_GetGizmoName(GIZMO *gizmo) {
     return NULL;
 }
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
-
 void GameAnimSet_EvaluateState(GAMEANIMSET *set);
 
 i32 GizSpecial_GetOutput(GIZMO *gizmo, i32 output, i32 query) {

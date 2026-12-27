@@ -21,7 +21,6 @@ extern "C" int NuStrCmpUnk006b31e0(const char *a, const char *b);
 
 extern "C" void NuStrCpyUnk006ae470(char *dst, const char *src);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuErrorUnk006d46c0(...) {
 }
 
@@ -769,8 +768,6 @@ void NuTexAnimSetSignals(u32 signals) {
     nta_sig_old = signals;
 }
 
-void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *environment);
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 void NuTexAnimProcessList(TEXTURE_ANIMATION *animation) {
@@ -801,7 +798,6 @@ void NuTexAnimResetList(TEXTURE_ANIMATION *animation) {
 
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
 
-void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *environment);
 static i32 nutexanm_critical_section = -1;
 extern u16 g_unk00978258;
 
@@ -814,7 +810,6 @@ struct NuTexAnmNode {
 extern NuTexAnmNode *g_nta_list;
 extern NuTexAnmNode *g_nta_free;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void NuTexAnimWarning(const char *message) {
 }
 
@@ -1055,7 +1050,6 @@ extern void **NuRndrCreateBlendShapeDWAPointers(i32 count);
 
 f32 NuFloor(f32 value);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuAnimDataCalcTime(NUANIM_LEGACY_HEADER *animation, f32 frame, NUANIM_TIME2 *time) {
     i32 chunk_frame;
     u32 shift;
@@ -1085,14 +1079,12 @@ static void NuAnimDataCalcTime(NUANIM_LEGACY_HEADER *animation, f32 frame, NUANI
     time->time_mask = (u8)((1 << shift) - 1);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void (*Unk_CalcTimeUser_006eac00(void))(NUANIM_LEGACY_HEADER *, f32, NUANIM_TIME2 *) {
     return NuAnimDataCalcTime;
 }
 
 extern u8 NuAnimDataBitCount[256];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
     i32 key = 0;
     NUANIM_LEGACY_KEY *first;
@@ -1144,7 +1136,6 @@ void Unk_006eabf0(void) {
     AnimationDiagnosticNoOp();
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 f32 (*Unk_CurveEvalUser_006eac00(void))(NUANIM_LEGACY_CURVE *, NUANIM_TIME2 *) {
     return NuAnimCurveCalcVal2;
 }
@@ -1205,7 +1196,6 @@ void **NuHGobjEvalDwa(i32 render_count, i16 *render_indices, NUANIM_LEGACY_HEADE
 }
 
 namespace {
-    // Not paired with a LIJ1 address: the functions here need it.
     __declspec(noinline) int NuAnimNumNodes(void *animation) {
         DwaAnimHeader *header = (DwaAnimHeader *)animation;
         if ((header->magic & 0xffffff00) == 0x414e4900) {
@@ -1466,7 +1456,6 @@ f32 FUN_006d4930(i32 angle);
 extern f32 global_windspeed;
 extern f32 global_windscale;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __inline f32 Unk006eb900Phase(u32 seed) {
     return NuRandFloatSeeded(&seed) * 3.142f * 2.0;
 }
@@ -2063,7 +2052,6 @@ extern i32 g_unk029f27b8;
 extern f32 g_unk029f27f0;
 extern i32 g_unk029f27d4;
 extern i32 g_unk029f27d8;
-extern i32 g_unk029f27ec;
 extern i32 g_unklb1x029f2b7c;
 extern i32 g_unklb1x029f2b80;
 extern i32 g_unklb1x029f2b84;
@@ -2074,11 +2062,8 @@ extern i32 g_unk029f2928;
 extern i32 g_unk029f2924;
 extern i32 g_unk029f293c;
 extern i32 g_unk029f29e8;
-extern i32 g_unklb1x029f2d84;
-extern i32 g_unk029f29ec;
 extern i32 g_unklb1x029f2b30;
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 FUN_006eb3c0(void) {
     g_unk029f27b8 = 0;
     g_unk029f27f0 = 0.0f;

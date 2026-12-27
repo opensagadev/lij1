@@ -142,14 +142,12 @@ extern f32 g_unk029e4d80[16];
 extern f32 g_unk029e4dc0[16];
 extern f32 g_unk029e4e10[16];
 extern f32 g_unk029e4e50[16];
-extern f32 g_unk029f39cc;
 extern f32 g_unk029f39d0;
 
 #include "lb1/nu2api/numath/nuinline_unk.h"
 
 // Gribb/Hartmann extraction of the four side planes (right, left, top,
 // bottom) from a clip matrix, four floats per plane, one column at a time.
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void ExtractSidePlanes(NUVEC4 *planes, const NUMTX *m) {
     planes[0].x = m->m03 - m->m00;
     planes[0].y = m->m13 - m->m10;
@@ -169,7 +167,6 @@ static __forceinline void ExtractSidePlanes(NUVEC4 *planes, const NUMTX *m) {
     planes[3].w = m->m33 + m->m31;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void NormalizePlane(NUVEC4 *p) {
     f32 len = NuFsqrt(p->x * p->x + p->y * p->y + p->z * p->z);
     if (len > 0.0f) {
@@ -181,7 +178,6 @@ static __forceinline void NormalizePlane(NUVEC4 *p) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void TransposePlanes(f32 *out, const NUVEC4 *planes) {
     out[0] = planes[0].x;
     out[4] = planes[0].y;
@@ -201,7 +197,6 @@ static __forceinline void TransposePlanes(f32 *out, const NUVEC4 *planes) {
     out[15] = planes[3].w;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void AbsTable(f32 *ab, const f32 *p) {
     ab[0] = NuFabs(p[0]);
     ab[1] = NuFabs(p[1]);
@@ -221,7 +216,6 @@ static __forceinline void AbsTable(f32 *ab, const f32 *p) {
     ab[15] = 0.0f;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void BuildNearFarPlanes(f32 *out, const NUMTX *m, f32 near_clip, f32 far_clip) {
     out[0] = -m->m20;
     out[4] = -m->m21;
@@ -280,8 +274,6 @@ void FUN_006ecca0() {
     AbsTable(g_unk029e4d40 + 68, g_unk029e4d40 + 16);
 }
 
-extern f32 zx;
-extern f32 zy;
 extern f32 g_unk029e7298;
 extern f32 g_unk029ef270;
 
@@ -631,9 +623,6 @@ extern "C" void NuCameraTransformScreenVU0(NUVEC4 *screen, NUVEC4 *world, i32 co
     }
 }
 
-extern f32 g_unk029f39d0;
-extern NUMTX g_unk009785d0;
-
 void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
 
 i32 NuCameraClipTestSphere(NUVEC *v, f32 r, NUMTX *m) {
@@ -976,7 +965,6 @@ static __declspec(noinline) void TimeBarRemoveSet(i32 set) {
 }
 
 // Keeps TimeBarRemoveSet alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006eed30(i32 set) {
     TimeBarRemoveSet(set);
 }

@@ -209,8 +209,8 @@ void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
     }
 
     priority = SFX_INFO(sfx_id).priority;
-    if ((i16)SFX_INFO(sfx_id).group != -1) {
-        sfx_id = GroupBuffer_GetSample((i16)SFX_INFO(sfx_id).group, SFX_INFO(sfx_id).seq);
+    if (SFX_INFO(sfx_id).group != -1) {
+        sfx_id = GroupBuffer_GetSample(SFX_INFO(sfx_id).group, SFX_INFO(sfx_id).seq);
     }
 
     sample_id = SFX_INFO(sfx_id).index;
@@ -443,7 +443,6 @@ extern char g_sfxFilenameSlots[][64];
 static i32 g_unk00a2359c = 0;
 extern i32 g_sfxRefCounts[];
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) u32 SfxNameHash(const char *str) {
     u32 reg = 0;
     u32 i = 0;
@@ -1159,8 +1158,6 @@ void NuSound3CancelCheckStereo(void);
 
 int NuSoundUnk0052bb50(int which);
 
-int NuSoundGetStereoStreamStatus(int flag);
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 i32 PlayCutMusic(i32 track, i32 state, void *context) {
@@ -1212,8 +1209,6 @@ void PlayAltGameMusic(i32 track) {
     }
 }
 
-void NuSound3CancelCheckStereo(void);
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 void PauseGameMusic(void) {
@@ -1259,10 +1254,6 @@ void RestoreGameMusic(void) {
         }
     }
 }
-
-void NuSound3PauseStereoStream(i32 index);
-
-void NuSound3CancelCheckStereo(void);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -1310,8 +1301,6 @@ void RestoreGameCut(void) {
     NuSound3ResumeStereoStream(1 - music->primary_stream);
 }
 
-void NuSound3FlushLoops(void);
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 void PauseGameSfx(void) {
@@ -1320,7 +1309,6 @@ void PauseGameSfx(void) {
     NuSound3SetSFXPitch(0);
 }
 
-int NuSoundUnk0052bb50(int which);
 extern int g_unk00922be0;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1411,7 +1399,6 @@ void SwapMusic(i32 mode) {
 }
 
 extern "C" void NuSound3SetStreamVolume(i32 stream, i32 vol);
-extern f32 MusicVolume;
 
 struct INSTNUGCUTSCENE {
     char pad0[0x88];
@@ -1528,7 +1515,6 @@ static __declspec(noinline) void Unk_00551ed0(void *p) {
 }
 
 // Keeps Unk_00551ed0 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_00551ed0(void *p) {
     Unk_00551ed0(p);
 }
@@ -1579,8 +1565,6 @@ void FUN_00551fe0() {
 void Unk_00552010(void) {
     g_unk00a236e4 = 0;
 }
-
-extern DEBRIS_INFO *g_debrisInfo_a2372c;
 
 struct Unk0055bb80Entry {
     char pad0[0x185];
@@ -1799,7 +1783,6 @@ static CopyMtl *FUN_005534a0(char *path, VARIPTR *buffer, VARIPTR buffer_end, i3
 }
 
 // Keeps FUN_005534a0 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 CopyMtl *Unk_InlineUser_005534a0(char *path, VARIPTR *buffer, VARIPTR buffer_end, i32 a, i32 b, i32 c, i32 d) {
     return FUN_005534a0(path, buffer, buffer_end, a, b, c, d);
 }
@@ -1862,7 +1845,6 @@ void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 
 void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m);
 
-float NuRandFloatSeeded(unsigned int *seed);
 extern u32 debrisseed;
 
 extern void FUN_006c5280(DEBRIS_INFO *);
@@ -1992,8 +1974,6 @@ DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect, float tim
     return particle;
 }
 
-void NuVecAdd(NUVEC *out, NUVEC *a, NUVEC *b);
-
 DEBRISPARTICLE *GenDebIndexRadialRotor(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
@@ -2083,7 +2063,7 @@ DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect, f
     f32 lower_sine = NuSinApprox(static_cast<i32>(displacement.z - effect->rotor_speed_y));
     f32 upper_sine = NuSinApprox(static_cast<i32>(effect->rotor_speed_y + displacement.z));
     f32 sine = NuRandFloatSeeded(&debrisseed) * (upper_sine - lower_sine) + lower_sine;
-    i32 angle_z = static_cast<i16>(NuASin(sine));
+    i32 angle_z = NuASin(sine);
     i32 angle_y =
         static_cast<i32>(displacement.y) + static_cast<i32>(static_cast<f32>(random_angle) * effect->rotor_speed_x * 0.000030517578125);
     NUVEC vector;
@@ -2347,9 +2327,6 @@ void RemoveChunkControlFromStack(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CON
 
 // TCS layout, from saga-pc nu2api/nustencilshadows_PC.h
 typedef struct debris_particle_chunk_s DEBRIS_PARTICLE_CHUNK;
-extern i32 freechunkcontrolsptr;
-extern DEBRIS_CHUNK_CONTROL **freechunkcontrols;
-extern DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2];
 
 // from saga-pc gameapi/gameliball.cpp
 void RemoveAnyChunkControls(DEBRIS_PARTICLE_CHUNK *chunk) {
@@ -2620,10 +2597,6 @@ void DebrisReflectionOrientation(i32 handle, i16 x, i16 y, f32 plane, f32 scale)
 
 #define DEBRIS_DRAW_PANEL 4 /* timed by panelglobaltime */
 
-float NuRandFloatSeeded(unsigned int *seed);
-extern u32 debrisseed;
-extern struct debris_info_s **debtab;
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 i32 DebrisGetParticleCount(i32 handle) {
@@ -2785,7 +2758,6 @@ void RemoveDebrisEffectFromStack(DEBRISKEY *key) {
 extern f32 debris_render_panel_time;
 
 void DebrisTimeSlip(i32);
-extern f32 debris_render_global_time;
 
 // from saga-pc gameapi/gameliball.cpp
 void DebrisProcessSpheres(DEBRISPARTICLE *particle, f32 time, DEBRIS_INFO *effect, DEBRISKEY *key, i32 finite) {
@@ -2809,7 +2781,6 @@ void DebrisProcessSpheres(DEBRISPARTICLE *particle, f32 time, DEBRIS_INFO *effec
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __inline f32 DebrisFabs(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffff;
     return *(f32 *)&bits;
@@ -2887,7 +2858,6 @@ DEBRISKEY *FUN_00554bb0(i32 id) {
     return NULL;
 }
 
-extern i16 *freedebkeys;
 extern f32 g_debrisSetterF32;
 
 void SetDebrisF32(f32 v) {
@@ -3037,8 +3007,6 @@ void DebrisResetGlobalTime(void) {
 #define DEBRIS_GENERATOR_RADIAL 6
 #define DEBRIS_GENERATOR_IMPROVED_RADIAL 11
 #define DEBRIS_GENERATOR_STAR_RADIAL 12
-
-extern void FUN_006c5280(DEBRIS_INFO *);
 
 // from saga-pc gameapi/gameliball.cpp
 void DebrisReScale(i32 effect_index, f32 scale) {

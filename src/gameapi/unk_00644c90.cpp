@@ -58,7 +58,6 @@ static char *Teleport_Prefix = "TLT_";
 static char *Teleport_OutputNames[2] = {"Occupied", "Not Occupied"};
 i32 teleport_gizmotype_id = -1;
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *Teleports_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     world->teleports = NULL;
@@ -83,7 +82,6 @@ void Teleports_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Teleports_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     TELEPORTPROGRESS *progress = (TELEPORTPROGRESS *)progress_ptr;
@@ -218,7 +216,6 @@ i32 Teleport_GetMaxGizmos(void *world_ptr) {
     return world != NULL ? world->current_level->max_teleports : 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Teleport_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL && world->teleports != NULL) {

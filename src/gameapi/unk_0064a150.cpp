@@ -97,7 +97,6 @@ extern i32 g_unk009c4170;
 void GameCameraMakeMiniCut3(i32 flags, f32 f30, i32 s34, i32 s36, i32 s38, nuvec_s *position, i32 zero, nuvec_s *offset, f32 f1c, f32 f24,
                             f32 f20, f32 f28, f32 f3c, f32 f40, f32 f2c, i32 a, i32 b, i8 c, i8 d);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void MiniCut_StartParts(MINICUT *cut) {
     if (g_unk009c4170 == 0 && MiniCutCam != 0) {
         cut->state = 1;
@@ -135,12 +134,6 @@ static void MiniCut_StartParts(MINICUT *cut) {
 }
 
 typedef i32 NUANG;
-
-void NuVecRotateX(NUVEC *out, NUVEC *input, NUANG angle);
-
-void NuVecRotateY(NUVEC *out, NUVEC *input, NUANG angle);
-
-void NuVecAdd(NUVEC *dst, const NUVEC *a, const NUVEC *b);
 
 extern i32 editor_active;
 
@@ -233,7 +226,6 @@ struct Special0064a6a0 {
 };
 
 void GizMiniCut_Activate(GIZMO *gizmo, i32 active);
-extern i32 MiniCutCam;
 
 struct MiniCutEntry {
     char pad0[0x18];
@@ -247,8 +239,6 @@ struct MiniCutWorld {
     char pad5264[4];
     i32 count;
 };
-
-extern WORLDINFO_s *WORLD;
 
 void GizMiniCut_Activate(GIZMO *gizmo, i32 active) {
     if (active != 0) {

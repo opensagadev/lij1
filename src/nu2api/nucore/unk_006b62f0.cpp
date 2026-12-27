@@ -137,7 +137,6 @@ int Unklb1x006d3060(int file);
 
 int Unklb1x006d2fe0(int file, int offset, int whence);
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline __int64 NuFileOpenSize(int id) {
     if (id >= 0x2000) {
         return Unklb1x006d3060(id);
@@ -191,7 +190,6 @@ typedef struct fileextinfo_s {
 
 __int64 NuMemFileSeek(int file, __int64 offset, int whence);
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline __int64 NuFileSeek(int file, __int64 offset, int whence) {
     FILEINFO *info;
 
@@ -260,7 +258,6 @@ int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet);
 
 // Opens through the current data file system (the global swapped by
 // NuWin32SetDFS).
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuFileOpen(char *path, int mode) {
     return NuFileOpenDF(path, mode, curr_dat, 0);
 }
@@ -297,8 +294,6 @@ struct NUDATHDR {
     int unknown3;                    // 0xb8
     char *name;                      // 0xbc
 };
-
-__int64 NuFileSeek(int file, __int64 offset, int whence);
 
 typedef struct _nugenericpad_s {
     unsigned char is_valid;
@@ -407,7 +402,6 @@ struct NuFileWriteBlock {
     __int64 position;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline char NuGetChar(NUFPAR *parser) {
     char c;
     int len;

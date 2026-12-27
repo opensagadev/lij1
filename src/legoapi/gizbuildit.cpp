@@ -179,7 +179,6 @@ extern "C" {
         return &gizmo->buildit->position;
     }
 
-    // Not paired with a LIJ1 address: the functions here need it.
     void GizBuildit_Reset(GIZBUILDIT *buildit, WORLDINFO *world_ptr) {
         buildit->availability.active = 1;
         buildit->availability.visible = 1;
@@ -1002,7 +1001,7 @@ extern "C" {
         if (buildit == NULL) {
             return;
         }
-        velocity = (*(nuvec_s *)&v000);
+        velocity = (*&v000);
         if (buildit->parts == NULL) {
             return;
         }

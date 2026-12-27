@@ -201,7 +201,6 @@ void __stdcall Unk_006bf080(int a, int b) {
 extern void NuEffectTexDestroy(PC_EFFECT_TEXTURE *tex);
 
 extern void FUN_006d7380();
-extern nueffecttex_s *g_unk029ddcfc;
 
 void FUN_006bef90() {
     FUN_006d7380();
@@ -448,7 +447,6 @@ extern i32 g_unk00869688;
 extern i32 g_unk029ddc94;
 extern const f32 g_unk0081e134;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void Unk6bf310ReleaseTex(Unklb1x_6e4_dd0Tex *t) {
     f32 m = t->fmt != 1 ? g_unk0081e134 : 1.0f;
     i32 sz = -(t->w * t->h) * 4;

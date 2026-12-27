@@ -53,7 +53,6 @@ struct PickupValue00633910 {
     char pad4[0x3c - 4];
 };
 
-WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct MISSIONDATA_s;
 struct MISSIONSYS_s;
 
@@ -74,7 +73,6 @@ struct GIZMOPICKUPSYS_s {
     i8 type_e; // 0x0e
 };
 
-extern GIZMOPICKUPSYS_s *GizmoPickupSys;
 struct MISSIONSYS_s;
 
 struct Unk633ef0Bits {
@@ -101,7 +99,6 @@ struct Unklb1x_633_ef0Level {
     u8 intensity; // 0xa9
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 GizmoPickups_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -110,7 +107,6 @@ static i32 GizmoPickups_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizmoPickups_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     for (i32 i = 0; i < world->p5220->count; i++) {
@@ -121,22 +117,18 @@ void GizmoPickups_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr,
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 char *GizmoPickup_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((Unk_WorldInfo5220Entry *)gizmo->object)->name : NULL;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizmoPickup_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return ((Unk_WorldInfo5220Entry *)gizmo->object)->collected;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 char *GizmoPickup_GetOutputName(GIZMO *gizmo, i32 output) {
     return GizmoPickup_OutputName;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizmoPickup_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
@@ -145,7 +137,6 @@ void SuperCounter_ActivateGizmoPickup(GIZMO *gizmo, Unk_WorldInfo5220Entry *pick
 
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizmoPickup_Activate(GIZMO *gizmo, i32 active) {
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
     if (gizmo == NULL) {
@@ -197,12 +188,10 @@ void GizmoPickup_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *GizmoPickups_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(GIZMOPICKUPPROGRESS));
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizmoPickups_ClearProgress(void *world, void *progress_ptr) {
     GIZMOPICKUPPROGRESS *progress = (GIZMOPICKUPPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -213,7 +202,6 @@ void GizmoPickups_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizmoPickups_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZMOPICKUPPROGRESS *progress = (GIZMOPICKUPPROGRESS *)progress_ptr;
@@ -257,9 +245,7 @@ void GizmoPickups_Update(void *world, void *unused, f32 dt);
 extern AREADATA *ADataList;
 extern i32 AREACOUNT;
 extern LEVELDATA_s *LDataList;
-extern i32 BonusArea;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 GizmoPickupsAreaScaleUnklb1x006347e0(i32 area) {
     if (area >= 0 && area < AREACOUNT) {
         u32 flags = ADataList[area].flags;
@@ -276,7 +262,6 @@ static f32 GizmoPickupsAreaScaleUnklb1x006347e0(i32 area) {
     return 1.0f;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 GizmoPickupsAreaGravityUnklb1x00634830(i32 area, i32 level) {
     if (area >= 0 && area < AREACOUNT) {
         u32 flags = ADataList[area].flags;
@@ -293,7 +278,6 @@ static f32 GizmoPickupsAreaGravityUnklb1x00634830(i32 area, i32 level) {
 // version is on the stack, area/dist in ecx/edx: version must be the first
 // parameter (last, it lands in eax). Mac inlines it; order of the other two
 // is unproven.
-// Not paired with a LIJ1 address: the functions here need it.
 static void GizmoPickupsFixDrawDistanceUnklb1x00634880(i32 version, i32 area, f32 *dist) {
     if (version > 6) {
         return;
@@ -306,7 +290,6 @@ static void GizmoPickupsFixDrawDistanceUnklb1x00634880(i32 version, i32 area, f3
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *GizmoPickups_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     world->buf104.addr = (world->buf104.addr + 3) & ~3;
@@ -353,7 +336,6 @@ void *GizmoPickups_ReserveBufferSpace(void *world_ptr) {
     return world->p5220;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizmoPickup_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         ((Unk_WorldInfo5220Entry *)gizmo->object)->visible = visible != 0;
@@ -386,7 +368,6 @@ void *SuperCounter_FindFromNameAndLevel(char *name, WORLDINFO_s *world, void **p
 
 i32 SuperCounter_AnyCollected(void *counter, WORLDINFO_s *world);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 GizmoPickup_FindType(char code) {
     for (i32 i = 0; i < GizmoPickupSys->count; i++) {
         if (GizmoPickupSys->types[i].code == code) {
@@ -396,7 +377,6 @@ static inline i32 GizmoPickup_FindType(char code) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void GizmoPickup_Init(WORLDINFO_s *world, Unk_WorldInfo5220Entry *pickup) {
     pickup->type_index = GizmoPickup_FindType(pickup->type_code);
     NewTerrPlatformsOff();
@@ -422,7 +402,6 @@ static void GizmoPickup_Init(WORLDINFO_s *world, Unk_WorldInfo5220Entry *pickup)
 }
 
 // 2 instructions: type_index/type_d compare loads get edx/ecx swapped.
-// Not paired with a LIJ1 address: the functions here need it.
 void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     for (i32 i = 0; i < GizmoPickupSys->count; i++) {
         GizmoPickupSys->types[i].f34 = GizmoPickupSys->types[i].f1c * GizmoPickupSys->types[i].f14;
@@ -482,7 +461,6 @@ void GizmoPickups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 nuvec_s *GizmoPickup_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL) {
         return NULL;
@@ -503,7 +481,6 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizmoPickups_Load(void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world->p5220->count == 0) {

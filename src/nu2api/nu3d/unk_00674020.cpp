@@ -188,7 +188,6 @@ i32 ShaderLexicalSlice::AsInteger(i32 skipped_prefix) {
 #define SHADER_CHAR_IDENTIFIER 0x1 /* letters and '_' */
 static char ShaderLexicalClasses[256] = {0};
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline bool IsDigitChar(char c) {
     return (ShaderLexicalClasses[(u8)c] & SHADER_CHAR_DIGIT) != 0;
 }

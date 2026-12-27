@@ -116,7 +116,6 @@ struct Unk693340Desc {
     u32 vf;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline u8 Sh18(Unk693340Desc *d) {
     return d->vf >> 0x12;
 }

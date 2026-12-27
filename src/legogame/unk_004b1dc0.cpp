@@ -4,8 +4,6 @@
 #include "lb1/legogame/game_types.h"
 #include "lb1/legogame/windowoptions_unk.h"
 
-static f32 NuSinApprox(i32 angle);
-
 // from saga-pc nu2api/pc_options.cpp
 void PC_WINDOW_OPTIONS::SetMusicVolume(i32 value) {
     musicvolume = value;

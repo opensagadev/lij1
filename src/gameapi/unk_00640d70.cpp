@@ -16,8 +16,6 @@
 #include <string.h>
 #pragma intrinsic(memcpy)
 
-static f32 NuCosApprox(i32 angle);
-
 typedef struct PUZZLE_s {
     char name[0x10]; // 0x00
     nuvec_s pos;     // 0x10
@@ -43,8 +41,6 @@ typedef struct PUZZLESYS_s {
     nuhspecial_s pieces[9]; // 0x08
 } PUZZLESYS;
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name);
-
 int NuSpecialExistsFn(nuhspecial_s *sp);
 extern nugscn_s *things_scene;
 extern nuhspecial_s g_puzzleTarget;
@@ -52,7 +48,6 @@ extern nuhspecial_s g_puzzleGlow;
 
 extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Puzzle_PreLoad(void *world_ptr, void *unused) {
     char name[0x20];
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -472,7 +467,6 @@ void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 x_rotation, u16
 
 // Draws the puzzles: type 1 is the "repeat the sequence" board (cells glow),
 // the others are the sliding puzzle (the empty cell is outlined).
-// Not paired with a LIJ1 address: the functions here need it.
 void Puzzles_Draw(void *world_ptr, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     nuvec_s min = v000;
@@ -727,7 +721,6 @@ void Puzzle_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Puzzle_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     PUZZLEPROGRESS *progress = (PUZZLEPROGRESS *)progress_ptr;
@@ -837,7 +830,6 @@ void Puzzle_InitShadow(PUZZLE *puzzle) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Puzzles_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     PUZZLEPROGRESS *progress = (PUZZLEPROGRESS *)progress_ptr;
@@ -858,7 +850,6 @@ void Puzzles_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Puzzles_Load(void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     nuvec_s offset = v000;
@@ -905,7 +896,6 @@ i32 Puzzles_Load(void *world_ptr, void *unused) {
     return 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *Puzzles_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     VARIPTR start = world->buf104;
@@ -932,7 +922,6 @@ i32 Puzzle_GetMaxGizmos(void *world_ptr) {
     return world != NULL ? world->current_level->max_puzzles : 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Puzzle_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL && world->puzzle_sys != NULL && world->puzzle_sys->puzzles != NULL) {
@@ -1013,7 +1002,6 @@ void Unk_006431f0(void *unused, Unk641020Obj *o) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Puzzles_PostLoadUnk00643260(void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world == NULL) {

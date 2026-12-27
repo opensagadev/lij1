@@ -380,8 +380,6 @@ char *NuStrRChr(char *s, char c) {
 
 int NuAsciiToUnicode(unsigned short *dst, const char *src);
 
-int NuStrLenW(const unsigned short *s);
-
 #pragma auto_inline(off)
 
 int NuAsciiToUnicode(unsigned short *dst, const char *src) {
@@ -1755,8 +1753,6 @@ typedef struct rdpictxt_s {
     nurdpgetvarfn *get_var_fn;
 } RDPICTXT;
 
-int NuIsAlNum(char c);
-
 struct NuFileReadBlock {
     int tag;
     int size;
@@ -1842,5 +1838,3 @@ struct nuqthdr_s {
     i32 field_30;
     i32 field_34;
 };
-
-void NuPadWStrCpyLower(unsigned short *dst, const unsigned short *src);

@@ -275,7 +275,6 @@ struct Unk58b590Obj {
     Unk58b590Rel *tex[4];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 Unk_CreateTex(Unk595670Dev *dev, i32 w, i32 h, Unk58b590Rel **out, i32 *size) {
     Unk58b590Rel *tex = 0;
     if (((Unk5955b0Com *)dev)->CreateTexture(w, h, 1, 0x200, 0x32, 0, (void **)&tex, 0) >= 0) {

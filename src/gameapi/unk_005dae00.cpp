@@ -6,8 +6,6 @@
 #include "lb1/gameapi/gameapi_types.h"
 #include <stdio.h>
 
-static f32 NuSinApprox(i32 angle);
-
 typedef struct nugscn_s NUGSCN;
 
 #include "lb1/legogame/leveldata_unk.h"
@@ -176,7 +174,6 @@ void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 
 void GameCam_HitJudder(void);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x005f6eb0(Unklb1x_5f6_eb0Obj *o) {
     if (o->flags & 0x40) {
         NewRumbleAllPlayers(0.5f, 0.1f, 0, 0);
@@ -237,7 +234,6 @@ i32 GizmoBlowUp_Hit(BoltObj_s *owner, nuvec_s *points, i32 count, f32 radius, nu
 
 BoltPart_s *Bolt_HitParts(BOLT *bolt, nuvec_s *points, nuvec_s *minimum, nuvec_s *maximum, f32 radius, i32 reason);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void UpdateExplosion_Generic(EXPLOSION *explosion) {
     f32 progress;
     f32 radius;
@@ -333,7 +329,7 @@ void UpdateExplosion_Generic(EXPLOSION *explosion) {
                 inverse = 1.0f / NuFsqrt(squared);
                 normalized = x * inverse;
                 object->f200 = normalized * g_unklb1x00962244;
-                normalized = (f32)(z * inverse);
+                normalized = z * inverse;
                 object->f208 = normalized * g_unklb1x00962244;
             }
             if (hit_character || (explosion->field_0x24 & 1) == 0) {
@@ -584,8 +580,6 @@ struct KpObj {
     u32 layers1584; // 0x1584
 };
 
-extern "C" {}
-
 typedef struct AREAFIXUP {
     char *name;
     AREADATA **area;
@@ -726,8 +720,6 @@ struct AreaWorld5fc4d0 {
     char pad124[8];
     AreaWorldInnerlb1x_5fc_4d0 *p12c;
 };
-
-extern WORLDINFO_s *WORLD;
 
 struct AreaMenuViewlb1x_5fc_600 {
     char pad0[8];

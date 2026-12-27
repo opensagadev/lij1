@@ -252,14 +252,6 @@ struct vorbis_info_s {
 
 vorbis_info_s *ov_info(OggVorbis_File *vf, int link);
 
-u32 ovcb_read(void *ptr, u32 size, u32 nmemb, void *datasource);
-
-i32 ovcb_seek(void *datasource, __int64 offset, i32 whence);
-
-i32 ovcb_close(void *datasource);
-
-i32 ovcb_tell(void *datasource);
-
 HRESULT OggReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
     NuTimeGetTime();
     if (NuStrIStr(name, ".ogg") == 0) {

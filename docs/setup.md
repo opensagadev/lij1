@@ -74,7 +74,7 @@ update --init`.
 
 `compile_flags.txt` makes clangd parse `src/` the way VC8 sees it. It needs `make vc8` first. On
 nix, start the editor from `nix develop`: the usual wrapped clangd would find Linux's headers. clang is
-stricter than MSVC 2005, so a few red squiggles in code that matches are expected.
+stricter than MSVC 2005: `.clang-tidy` lists the warnings that code here still gives.
 
 ## Ghidra
 

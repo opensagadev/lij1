@@ -414,8 +414,6 @@ struct UnkWorldPage2 {
     i32 startPage;
 };
 
-void edppStopPage(i8 page);
-
 struct Unk6425e0Cam {
     char pad0[0x110];
     f32 f110, f114, f118;

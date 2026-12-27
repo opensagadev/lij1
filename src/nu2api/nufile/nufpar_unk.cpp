@@ -29,7 +29,6 @@ typedef struct nufpcomjmp_noctx_s {
     nufpcomfn *fn;
 } NUFPCOMJMP;
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) inline int NuStrICmp(const char *a, const char *b) {
     if (!a) {
         return -1;
@@ -61,7 +60,6 @@ __declspec(noinline) inline int NuStrICmp(const char *a, const char *b) {
 }
 
 // NuStrCpy (nucore/nupad_gen.cpp), which the original inlines here.
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 NuStrCpyInline(char *dst, const char *src) {
     char *dst_start = dst;
 
@@ -177,8 +175,6 @@ static void NuFileError_6b4320(...) {
 void Unk_InlineUser_6b4320(char *p) {
     NuFileError_6b4320(p);
 }
-
-void NuFileClose(int file);
 
 // from lb1 nu2api/nucore/nupad_gen.cpp
 void NuFParSuspend(NUFPAR *parser) {

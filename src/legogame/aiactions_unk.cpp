@@ -25,7 +25,6 @@ i32 StunGameObject(GameObject_s *target, GameObject_s *by, f32 time, i32 flags);
 // GetNamedGameObject at 0x44c930 instead.
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline GameObject_s *GetNamedGameObjectInl(AISYS_s *sys, char *name) {
     Unk_AIPacketObj *api;
     if (GetNamedAPIObjectFn && (api = GetNamedAPIObjectFn(sys, name))) {
@@ -34,7 +33,6 @@ static inline GameObject_s *GetNamedGameObjectInl(AISYS_s *sys, char *name) {
     return 0;
 }
 
-extern u8 (*g_unk00ad7848)(char *name);
 extern i32 (*g_unk00ad7858)(i32 id);
 
 // 0xa8-byte creature origins at AISYS_s +0x224 (GameObject_s::b3c8 indexes).
@@ -72,8 +70,6 @@ int sprintf(char *buf, const char *fmt, ...);
 
 i32 NuRand(void *seed);
 
-struct AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
-
 // The game's own copy; the AI library's is in gameapi/ai/aisys/AIBugPit.cpp.
 struct Object_450c60 {
     struct Player_450c60 *objptr;
@@ -99,7 +95,7 @@ extern "C" i32 Action_SetLastSafePathPos(AISYS_s *system, AISCRIPTPROCESS_s *pro
     object = NULL;
     if (first_time != 0) {
         if (packet != NULL && packet->owner != NULL) {
-            object = (Object_450c60 *)packet->owner;
+            object = packet->owner;
         }
         for (index = 0; index < param_count; ++index) {
             value = NuStrIStr(params[index], "character");
@@ -306,13 +302,11 @@ struct Unklb1x0045c150World {
     i32 count;
 };
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
 
 typedef i16 (*GlobalTypeFn_lb1x0045c1d0)(i16 id);
 
 // from saga-pc legogame/gameaiscript.cpp
 struct gameobject_s;
-i32 qrand(void);
 
 typedef struct zipup_s ZIPUP;
 
@@ -585,8 +579,6 @@ struct Unklb1x0045ef10Part {
     u32 active; // 0x148
 };
 
-i32 NuAngAdd(i32 a, i32 b);
-
 void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, nuvec_s *source);
 
 struct ADDPART_s {
@@ -622,8 +614,6 @@ void FUN_00459cf0(Unklb1x0045ef10Part *part) {
     PartRandomizeSeedsUnk((char *)part);
 }
 struct PART_s;
-
-void FUN_00459cf0(Unklb1x0045ef10Part *part);
 
 struct SetPathAIPath_s {
     char name[1];
@@ -689,9 +679,6 @@ struct Unk0045c920Path {
     u8 **routes; // 0x84
 };
 
-i32 NuRand(void *seed);
-
-int sprintf(char *buf, const char *fmt, ...);
 struct GAMEANIMSET_s;
 
 struct GIZSPECIAL_s {
@@ -889,8 +876,6 @@ struct GFPObj {
 #undef packet
 #undef processor
 
-i32 NuAngAdd(i32 a, i32 b);
-
 i32 Action_MoveForward(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 count, i32 first_time,
                        f32 elapsed) {
     GameObject_s *object;
@@ -950,8 +935,6 @@ i32 Action_MoveForward(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *p
     }
     return 0;
 }
-
-extern Unk_AIPacketObj *(*GetNamedAPIObjectFn)(AISYS_s *sys, char *name);
 
 // AILOCATOR view for Action_ProbeDroid.
 struct Unklb1x0046c380Locator {
@@ -1291,10 +1274,6 @@ i32 Action_DisableNarrowSocks(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET
     g_unk00a90fac = 1;
     return 1;
 }
-
-extern GameObject_s *Player[8];
-
-i32 SuperCarry_Carrying(GameObject_s *object);
 
 void SuperCarry_Release(GameObject_s *object);
 
@@ -1655,7 +1634,6 @@ i32 Action_CameraShake(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pac
 extern f32 ObstacleCamEnd;
 extern f32 ObstacleCamBlendOutTime;
 extern f32 ObstacleCamTime;
-extern i32 MiniCutCam;
 
 struct CameraCutPickup_s {
     u8 pad0[8];
@@ -1704,8 +1682,6 @@ struct MINICAM_ADDSUBTITLE_s {
 };
 struct GIZMOBLOWUP_s;
 
-GIZMOBLOWUP_s *GizmoBlowUp_FindByName(WORLDINFO_s *world, char *name);
-
 void SuperCarry_BlowUp(GIZMOBLOWUP_s *blowup, i32 flags);
 
 i32 Action_BlowupSuperCarryItem(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
@@ -1739,8 +1715,6 @@ struct GRAPPLE_s {
     void *p54; // 0x54
 };
 
-void GameObjectSetCanUse(GameObject_s *obj, void *user, u8 a, u8 b, f32 time);
-
 struct AIGROUP_s {
     u8 pad0[7];
     u8 member_count; // 0x07
@@ -1761,8 +1735,6 @@ i32 Action_SetFormationCommander(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPAC
     packet->movement_event_flags |= 0x1000000;
     return 1;
 }
-
-i32 NuSpecialExistsFn(nuhspecial_s *special);
 
 void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
 
@@ -2044,12 +2016,6 @@ struct HeadlightCfg {
     u8 pad26[0x2c - 0x26];
 };
 
-f32 NuRandFloat(void);
-
-GameObject_s *GetNamedGameObject(AISYS_s *aisys, char *name);
-
-f32 NuRandFloat(void);
-
 // Locator record (AIPathFindLocator): position at +0x10, rotation at +0x1c,
 // route info at +0x20.
 struct GoToLocatorLoc_s {
@@ -2114,8 +2080,6 @@ i32 Action_MoveNode(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet
     return 1;
 }
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-
 struct SPLINEPOS_s {
     struct nugspline_s *spline; // 0x00
     i16 segment;                // 0x04
@@ -2148,8 +2112,6 @@ struct SplineCreature_s {
     u8 pad13a8[0x1608 - 0x13a8];
     nuvec_s ai_update_position; // 0x1608
 };
-
-nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 
 void NuSpecialSetDrawPos(nuhspecial_s *special, nuvec_s *pos);
 
@@ -2191,8 +2153,6 @@ i32 Action_SpecialObjSetPos(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s
     }
     return 1;
 }
-
-AIPATH_s *AISysFindPath(AISYS_s *sys, char *name);
 
 numtx_s *NuSpecialGetMtx(nuhspecial_s *special);
 
@@ -2444,8 +2404,6 @@ i32 Action_FaceCamera(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pack
     }
     return 0;
 }
-
-void GameCam_Judder(GAMECAMERA_s *camera, f32 amount, i32 axis, nuvec_s *source);
 
 i32 Action_JudderGameCamera(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     f32 amount = 0.1f;

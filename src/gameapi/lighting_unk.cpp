@@ -269,7 +269,6 @@ static __forceinline i32 LightingSetSpecularLight(NUVEC *direction, NUVEC4 *inte
     return NuRndrSetSpecularLightPS(direction, intensity);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void PanelLightScale(NUVEC *out, const NUVEC *in, f32 s) {
     out->x = in->x * s;
     out->y = in->y * s;
@@ -307,8 +306,6 @@ void FUN_00613220(void *c, void *b, void *a) {
         rtlApplySetScale(a, b, c, 0, -1, 1.0f, 0);
     }
 }
-
-extern const char g_str0081e3b1[];
 
 const char *rtlGetEnvPath(void) {
     return g_str0081e3b1;
@@ -419,7 +416,6 @@ struct LgoObj {
     u32 flags;
 };
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
 
 struct Unklb1x_63e_9b0GameChar {
     char pad0[0x13c];
@@ -545,7 +541,7 @@ void FUN_006141a0(void) {
         }
         blk.f2 = g_unk00ad84ac;
         if (g_unk00ad84a6 != 0) {
-            NuVecInvMtxRotateTranslate_00669a00(&pos, &g_unk00ad8460, (numtx_s *)NuCameraGetAxes2());
+            NuVecInvMtxRotateTranslate_00669a00(&pos, &g_unk00ad8460, NuCameraGetAxes2());
             blk.f3 = pos.z;
         } else {
             blk.f3 = g_unk00ad84b0 * 10.0;

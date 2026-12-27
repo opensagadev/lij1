@@ -249,10 +249,6 @@ struct ParticleChunk {
 struct Unk_VtObj2;
 struct PartPacket_s;
 
-void NudxFw_D3DBeginCriticalSection(void);
-
-void NudxFw_D3DEndCriticalSection(void);
-
 void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 
 void AddParticleGroupToDisplayList(PartPacket_s *group);
@@ -274,7 +270,6 @@ extern DebrisVertex *NuDebrisVertexData;
 static DebrisPacket *NuDebrisCurrentPacket = 0;
 extern DebrisPartHeader *NuDebrisLastHeader;
 extern Unk_VtObj2 *NuDebrisVertexBuffers[];
-extern VARIPTR *g_unk029f3978;
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp (NuRndrParticleGroup)
 void FUN_006d2ad0(void *chunks, void *header_p, DdMaterial *material, f32 time, NUMTX *matrix, i32 particle_type, f32 a, f32 b, f32 c,
@@ -334,7 +329,7 @@ void FUN_006d2ad0(void *chunks, void *header_p, DdMaterial *material, f32 time, 
     chunk = (ParticleChunk *)chunks;
     data = (ParticleChunk *)chunks;
     while (done == 0) {
-        command = (i8)chunk->command;
+        command = chunk->command;
         next = chunk->next;
         switch (command) {
             case 0x4e:
@@ -415,7 +410,6 @@ Iter006d2d90 Vec006fb500::End() {
 // The empty iterator-category tag of the STL's _Ptr_cat: passed uninitialised.
 struct Unk006fbCat {};
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline Unk006fbCat Unk006fbPtrCat() {
     Unk006fbCat cat;
     return cat;
@@ -451,8 +445,6 @@ struct VecTidy006d30c0 {
     void Tidy3();
 };
 
-void operator delete(void *p);
-
 struct Elem8_006d2ec0 {
     u32 a;
     u32 b;
@@ -482,20 +474,17 @@ u32 *CopyPairs2(u32 *first, u32 *last, u32 *dest, void *self, Unk006fbCat cat, U
 
 // VC8 <memory>: _Unchecked_uninitialized_move passes _Move_cat(dest) and a tag
 // to _Uninit_move, which drops both for unchecked_uninitialized_copy.
-// Not paired with a LIJ1 address: the functions here need it.
 static inline Unk006fbCat Unk006fbMoveCat(u32 *const &) {
     Unk006fbCat cat;
     return cat;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline u32 *Unk006fbCopyCat(u32 *first, u32 *last, u32 *dest, void *al, Unk006fbCat cat) {
     Unk006d30f0Tag t;
     t.c = 0;
     return CopyPairs(first, last, dest, al, cat, t);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline u32 *Unk006fbCopyCat2(u32 *first, u32 *last, u32 *dest, void *al, Unk006fbCat cat) {
     Unk006d30f0Tag t;
     t.c = 0;
@@ -546,26 +535,22 @@ void __stdcall Unk_006d3010(i32 a, i32 b) {
 void __stdcall Unk_006d3020(i32 a, i32 b) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline u32 *Unk006fbUninitCopy(u32 *first, u32 *last, u32 *dest, void *al) {
     Unk006d30f0Tag t;
     t.c = 0;
     return CopyPairs(first, last, dest, al, Unk006fbPtrCat(), t);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline u32 *Unk006fbUninitMove(u32 *first, u32 *last, u32 *dest, void *al, Unk006fbCat) {
     return Unk006fbUninitCopy(first, last, dest, al);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline u32 *Unk006fbUninitCopy2(u32 *first, u32 *last, u32 *dest, void *al) {
     Unk006d30f0Tag t;
     t.c = 0;
     return CopyPairs2(first, last, dest, al, Unk006fbPtrCat(), t);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline u32 *Unk006fbUninitMove2(u32 *first, u32 *last, u32 *dest, void *al, Unk006fbCat) {
     return Unk006fbUninitCopy2(first, last, dest, al);
 }
@@ -701,8 +686,6 @@ bool Vec006fba10::Buy(u32 n) {
     return true;
 }
 
-extern "C" void __invalid_parameter_noinfo(void);
-
 struct Pair006d3950 {
     u32 a;
     u32 b;
@@ -758,7 +741,6 @@ struct Vec006fc060 {
     void FUN_006d39e0(u32 *val);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline Iter006d3950::Iter006d3950(Pair006d3950 *p, Vec006fc060 *c) : ptr(p) {
     if (!(c == 0 || (c->first <= p && p <= c->last))) {
         __invalid_parameter_noinfo();
@@ -766,7 +748,6 @@ inline Iter006d3950::Iter006d3950(Pair006d3950 *p, Vec006fc060 *c) : ptr(p) {
     cont = c;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline Iter006d3950 Iter006d3950::operator+(int off) const {
     Iter006d3950 r = *this;
     return r += off;
@@ -796,14 +777,12 @@ void FUN_006d1dc0(Pair8 *first, Pair8 *last, const Pair8 *value);
 
 // The two are std::vector<8-byte T>::_Insert_n of VC8's <vector>, with _Umove
 // written again here: it is inlined on the growing path only.
-// Not paired with a LIJ1 address: the functions here need it.
 __forceinline Pair006d3950 *Vec006fc060::Umove006fba60(Pair006d3950 *f, Pair006d3950 *l, Pair006d3950 *dest) {
     Unk006d30f0Tag t;
     t.c = 0;
     return (Pair006d3950 *)CopyPairs((u32 *)f, (u32 *)l, (u32 *)dest, this, Unk006fbPtrCat(), t);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 __forceinline Pair006d3950 *Vec006fc060::Umove006fbcc0(Pair006d3950 *f, Pair006d3950 *l, Pair006d3950 *dest) {
     Unk006d30f0Tag t;
     t.c = 0;

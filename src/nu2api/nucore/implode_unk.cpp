@@ -243,7 +243,7 @@ void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short 
         masks[i] = 1 << (0x10 - i);
     }
 
-    i = (int)offsets[unknown + 1] >> shift;
+    i = offsets[unknown + 1] >> shift;
     if (i != 0) {
         for (j = 1 << unknown; i != j; i++) {
             table[i] = 0;

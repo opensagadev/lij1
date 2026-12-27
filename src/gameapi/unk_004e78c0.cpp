@@ -70,7 +70,6 @@ typedef struct SECURITYDOORTYPE_s {
 static SECURITYDOORTYPE *SecurityDoorTypes = 0;
 extern i32 g_unk00919064;
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 SecurityDoor_FindTypeIX(char *name) {
     SECURITYDOORTYPE *t = SecurityDoorTypes;
     if (t != 0) {
@@ -110,7 +109,6 @@ i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void SecurityDoor_GetCurrentPosAndYRot(PosRotView *o, f32 *pos, i16 *rot) {
     *(nuvec_s *)pos = *(nuvec_s *)o->pos;
     *rot = o->rot;
@@ -159,7 +157,6 @@ struct Unklb1x_629_950World {
 
 #define DT (((Unklb1x_629_950Type *)SecurityDoorTypes)[door->type])
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x00629950(SECURITYDOOR *door, Unklb1x_629_950World *world, f32 frame_a, f32 frame_b) {
     nuvec_s pos;
     nuvec_s v = {0.0f, 0.0f, 0.0f};
@@ -260,9 +257,6 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 i32 GizmoFileReadName(char *name);
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
-
-// Not paired with a LIJ1 address: the functions here need it.
 i32 SecurityDoors_Load(void *world_ptr, void *sys_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
@@ -303,7 +297,6 @@ struct Unklb1x_629_eb0Obj {
     Unklb1x_629_eb0List *list;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *SecurityDoors_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     SECURITYDOORSYS *sys = NULL;
@@ -376,7 +369,6 @@ struct Sys4e7a30 {
     Char4e7a30 *chars;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_004e7a30(char *o) {
     i32 i;
     i16 *pi;
@@ -461,14 +453,12 @@ i32 GetSfxId(const char *name);
 #define ANIM_PTR(ix) (&((Unk62a250Anim *)world->anims)[ix])
 #define DT (((Unklb1x_629_950Type *)SecurityDoorTypes)[door->type])
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void LoadSfx(i16 *sfx, const char *name) {
     if (name != NULL) {
         *sfx = GetSfxId(name);
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void SecurityDoors_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
     Unklb1x_629_950World *world = (Unklb1x_629_950World *)world_ptr;
     SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
@@ -547,7 +537,6 @@ void SecurityDoors_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void SecurityDoors_EarlyUpdate(void *world, void *sys_ptr, f32 dt) {
     SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
     if (world != NULL && sys != NULL) {
@@ -636,7 +625,6 @@ void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 
 #define UNK62A600_TYPE(d) (&((Unk4e83e0Type *)SecurityDoorTypes)[(d)->type])
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void SecurityDoor_Close(Unk62a600Door *door, Unk4e83e0Type *type) {
     door->state = 6;
     door->frame = type->frame_max;
@@ -649,7 +637,6 @@ static __forceinline void SecurityDoor_Close(Unk62a600Door *door, Unk4e83e0Type 
     NewRumbleAllPlayers(0.0f, 0.0f, 2, 0);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
     Unklb1x_629_950World *world = (Unklb1x_629_950World *)world_ptr;
     SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
@@ -962,7 +949,6 @@ struct Unk62adf0CharSys {
 
 #define UNK62ADF0_SYS ((Unk62adf0CharSys *)apicharsys)
 
-// Not paired with a LIJ1 address: the functions here need it.
 void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
     if (world_ptr == NULL) {
         return;
@@ -991,7 +977,7 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
         for (i16 k = 0; k < 5; k++) {
             if (type->anim[k].id != -1 && world->specials[type->anim[k].id].active) {
                 mtx = door->mtx[k];
-                if (NuSpecialDrawAt((nuhspecial_s *)&world->specials[type->anim[k].id], (numtx_s *)&mtx)) {
+                if (NuSpecialDrawAt((nuhspecial_s *)&world->specials[type->anim[k].id], &mtx)) {
                     door->flags |= 8;
                 }
             }
@@ -1025,7 +1011,7 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
             }
             i32 locator = UNK62ADF0_SYS->char_data[door->character_id].info->locator;
             if (locator != -1) {
-                NuMtxGetTranslation((numtx_s *)&locators[locator], &door->locator);
+                NuMtxGetTranslation(&locators[locator], &door->locator);
                 door->flags |= 0x8000;
             }
         }
@@ -1037,13 +1023,12 @@ void SecurityDoors_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
             NuMtxTranslate(&mtx, &type->offset);
             NuMtxRotateY(&mtx, rot);
             NuMtxTranslate(&mtx, &pos);
-            NuMtxPreRotateY((numtx_s *)&mtx, door->yrot);
-            NuSpecialDrawAt((nuhspecial_s *)&world->specials[type->anim5], (numtx_s *)&mtx);
+            NuMtxPreRotateY(&mtx, door->yrot);
+            NuSpecialDrawAt((nuhspecial_s *)&world->specials[type->anim5], &mtx);
         }
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 Unk62acf0Entry *SecurityDoor_FindNearest(Unk4e8c10World *world, nuvec_s *pos, i32 mode, f32 *out, i32 id1, i32 id2) {
     f32 best = 1e9f;
     Unk62acf0Entry *result;
@@ -1094,7 +1079,6 @@ i32 SecurityDoors_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void SecurityDoors_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *sys_ptr) {
     SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
     if (sys == NULL) {
@@ -1111,7 +1095,6 @@ char *SecurityDoor_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((SECURITYDOOR *)gizmo->object)->name : NULL;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 SecurityDoor_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     SECURITYDOOR *door = (SECURITYDOOR *)gizmo->object;
     if (door->open && door->state == 8) {
@@ -1141,7 +1124,6 @@ void SecurityDoors_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void SecurityDoors_StoreProgress(void *world, void *sys_ptr, void *progress_ptr) {
     SECURITYDOORPROGRESS *progress = (SECURITYDOORPROGRESS *)progress_ptr;
     SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
@@ -1176,7 +1158,6 @@ nuvec_s *SecurityDoor_GetPos(GIZMO *gizmo) {
 
 void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void SecurityDoors_AddLevelSfx(void *world, void *sys_ptr, i32 *ids, i32 *count, i32 capacity) {
     SECURITYDOORSYS *sys = (SECURITYDOORSYS *)sys_ptr;
     if (sys != NULL) {
@@ -1268,13 +1249,6 @@ struct SecObj_lb1x0062b540 {
     SecCharEnt_lb1x0062b540 *ent;
 };
 
-extern SecCharSys_lb1x0062b540 *apicharsys;
-extern i32 g_unklb1x0096059c;
-
-void GameAudio_PlaySfx(i32 sfx, void *position, i32 flags, i32 volume);
-
-void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
-
 struct Unk4e96a0Obj {
     char pad0[0x19c];
     nuvec_s pos19c;
@@ -1286,7 +1260,6 @@ extern void *g_unk00ac939c;
 
 void *SuperCarry_CarryingType(void *object, void *type);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline bool IsLess(f32 a, f32 b) {
     return a < b;
 }
@@ -1305,9 +1278,6 @@ i32 FUN_004e96a0(Unk4e8c10World *world, Unk4e96a0Obj *obj) {
     return 0;
 }
 
-extern f32 FRAMETIME;
-
-f32 *AnimPlaying(void *packet, i32 animation, i32 target, i32 source);
 struct GameObject_s;
 
 #define SEC_FLAGS(p) (((SecPlayer_lb1x0062b680 *)(p))->l54->ch->flags)

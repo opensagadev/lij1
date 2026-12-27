@@ -51,8 +51,6 @@ struct PC_SHADER_PARAMETER_LOCAL { // size 0xc
 #endif
 };
 
-void SetMatrixValues(i32 first_element, i32 count, const f32 *values);
-
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 count);
 
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
@@ -329,7 +327,6 @@ struct CharClassBits {
 
 extern CharClassBits g_charClassTable[];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline bool IsDigitChar(char c) {
     return (((char *)g_charClassTable)[(u8)c] & 2) != 0;
 }

@@ -230,8 +230,6 @@ struct BuildItViewlb1x004374e0 {
     NUVEC position; // 0x34
 };
 
-void ReCalculateCompletionPoints();
-
 void FUN_005f4a20();
 
 void FUN_00432570() {

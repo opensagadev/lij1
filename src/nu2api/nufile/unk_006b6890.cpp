@@ -20,7 +20,6 @@ extern numemfile_s memfiles[20];
 
 NUFPAR *NuFParOpen(NUFILE file_handle);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUFILE NuMemFileOpen(void *buf, i32 buf_size, i32 mode) {
     i32 i;
 

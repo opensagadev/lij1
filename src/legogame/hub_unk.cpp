@@ -8,10 +8,6 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <string.h>
 
-static i16 NuASin(f32 sin);
-
-static f32 NuSinApprox(i32 angle);
-
 enum HubSwitchMode {};
 
 struct __declspec(align(16)) NUVEC4 {
@@ -96,7 +92,6 @@ struct Unk_lb1x00492d80_s {
     void Set(f32 v);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void Unklb1x00492d90::SetFromSin(f32 s) {
     i16 a = 0x4000 - NuASin(s);
     angle = (f32)a * 0.0054931640625;
@@ -113,7 +108,6 @@ struct Unklb1x00492cb0 {
     void SetPos(const f32 *v);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void Unklb1x00492cb0::SetPos(const f32 *v) {
     Vec3Tmp_lb1x_492_cb0 t;
     t.x = v[0];
@@ -131,7 +125,6 @@ struct Unklb1x00492d00 {
     void SetPos(const f32 *v);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void Unklb1x00492d00::SetPos(const f32 *v) {
     Vec3Tmp_lb1x_492_cb0 t;
     t.x = v[0];
@@ -198,10 +191,9 @@ extern char *EDataList;
 extern char *CurLevelData;
 extern char *PrevLevelData;
 
-// Not paired with a LIJ1 address: the functions here need it.
 void HubSelectLevelFromEvent(void) {
-    if (FreePlay == 0 && CurLevelData[0xab] != -1 && *(char *)(ADataList + CurLevelData[0xab] * 0xbc + 0x8f) == 0 &&
-        CurLevelData[0xaa] != -1 && *(i32 *)(EDataList + CurLevelData[0xaa] * 0x20 + 0x1c) != 0) {
+    if (FreePlay == 0 && CurLevelData[0xab] != -1 && *(ADataList + CurLevelData[0xab] * 0xbc + 0x8f) == 0 && CurLevelData[0xaa] != -1 &&
+        *(i32 *)(EDataList + CurLevelData[0xaa] * 0x20 + 0x1c) != 0) {
         PrevLevelData = CurLevelData;
         CurLevelData = LDataList + *(i16 *)(*(char **)(EDataList + CurLevelData[0xaa] * 0x20 + 0x1c) + 0x60) * 0x150;
     }
@@ -224,7 +216,6 @@ struct HubFadeSystem {
 
 extern HubFadeSystem g_unk00ac169c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Hub_StartLevelEntry(char *level) {
     i32 flag = 0;
     if (level[0xab] >= 0) {
@@ -332,7 +323,6 @@ struct HubE70 {
     char pad2[0x8];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_lb1x004935c0() {
     MenuReset();
     ResetTimer((TIMER_s *)&JoinInTimer, 0.0f);
@@ -362,8 +352,6 @@ struct Unk49b2e0Area {
 
 extern Unk49b2e0Area g_unklb1x009c58b8;
 extern i32 hub_new_level;
-extern char *LDataList;
-extern char *ADataList;
 extern i32 g_unklb1x009c90b8;
 
 struct GIZFORCEANIMDATA_s;
@@ -503,8 +491,6 @@ typedef struct NUVEC4_491e00 { // size 0x10
 
     f32 w; // 0xc
 } NUVEC4_491e00;
-
-void NewGameMode(void);
 
 typedef struct menu_s_491e00 { // size 0xe0
     f32 menu_time;             // 0x00
@@ -701,7 +687,6 @@ struct APICHARACTERMODELLIST { // size 0x4
     i16 unknown_02;            // 0x2
 };
 
-extern "C" i32 Collection_Got(i32 id);
 extern u8 net_recievedFreePlayList;
 extern i8 net_FreePlayModelCount;
 extern APICHARACTERMODELLIST NetFreePlayModelList[];
@@ -709,7 +694,6 @@ extern APICHARACTERMODELLIST FreePlayModelList[];
 extern APICHARACTERMODELLIST fplist[];
 static i32 fpcount;
 extern i32 NextArea_FreePlay;
-extern i32 FreePlay;
 
 // from saga-pc legogame/hub.cpp
 i32 HubCopyNetworkFreePlayList(void) {
@@ -775,7 +759,6 @@ struct HubFreeChar { // size 0x48
     u8 pad8[0x48 - 8];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
     fpcount = 0;
     const i32 area = ((HubFreeLevel *)LDataList)[hub_new_level].area_index;
@@ -865,8 +848,6 @@ struct AREADATA_s;
 struct COLLECTION_s;
 struct LEVELDATA;
 
-COLLECTION_s *VehicleArea_GetCollection(AREADATA_s *area);
-
 LEVELDATA *Area_FindNextPlayLevel(i32 levelIdx);
 
 int DivCeil(int a, int b);
@@ -879,10 +860,6 @@ void InitChallenge(i32 area);
 
 float SeekLinearF(float current, float target, float step);
 
-void BackupMenu(void);
-extern i32 hub_new_level;
-extern char *LDataList;
-extern char *ADataList;
 extern i32 g_unklb1x009c96b0;
 extern i32 g_unk009c2128;
 extern f32 g_unklb1x009c90bc;
@@ -908,20 +885,12 @@ extern u8 g_unklb1x009cade8[2];
 extern u8 g_unklb1x009cacc8[2];
 extern u8 g_unklb1x009cac8c[2];
 extern f32 g_unklb1x0093f584;
-extern i32 netclient;
 extern i32 g_unk009c2154;
 extern i32 g_unklb1x009c96ac;
-extern i32 g_unklb1x009c90b8;
-extern i32 g_unk009c20ac;
-extern char *g_unk00acc924;
 extern i32 g_unklb1x009c5974;
-extern i32 NextArea_FreePlay;
-extern i32 FreePlay;
-extern i32 Arcade;
 extern i32 g_unk00ad1d40[2];
 
 // from saga-pc legogame/hub.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_00493790(void) {
     HubFreePlayCollection *collection;
     const i32 area = g_unklb1x009c96b0;
@@ -1187,7 +1156,6 @@ struct HubMkWorld {
     f32 *area_entries; // 0x2bf0, 0x80 bytes per area
 };
 
-extern char *CDataList;
 struct GameObject_s;
 
 // Raw views for the hub area entry setup.
@@ -1231,8 +1199,6 @@ struct HubAreaInfo95f40 {
 };
 struct nuhspecial_s;
 
-i32 InCollectList_Index(i32 id, struct CollectEntry_s *list, i32 count);
-
 struct HubCursorIcon {
     u8 pad0[0x14];
     f32 grid_x; // 0x14
@@ -1246,13 +1212,6 @@ struct HubCursorCollection {
     u8 pad8[8];
     f32 scale; // 0x10
 };
-
-extern i16 HubFreePlayModel[2];
-extern u16 HubIconWibbleAngle[4];
-extern u8 g_unk00acc8a0[];
-extern i32 g_unk009c2120[2];
-extern f32 g_unklb1x009c96b8[2];
-extern f32 g_unklb1x0093f584;
 
 struct HubMiniKit {
     nuvec_s position;      // 0x00
@@ -1301,7 +1260,6 @@ struct InteractiveDisplayManager {
     static InteractiveDisplay *IsDisplayOfClassPresent(char const *name);
 };
 
-extern char *ADataList;
 extern f32 HubEpisodeTitleY;
 extern f32 HubEpisodeTitleSize;
 extern f32 HubEpisodeSubtitleY;
@@ -1309,14 +1267,6 @@ extern f32 HubEpisodeSubtitleSize;
 extern u8 HubEpisodeRed;
 extern u8 HubEpisodeGreen;
 extern u8 HubEpisodeBlue;
-extern f32 HubEpisodeTitleY;
-extern f32 HubEpisodeTitleSize;
-extern f32 HubEpisodeSubtitleY;
-extern f32 HubEpisodeSubtitleSize;
-extern u8 HubEpisodeRed;
-extern u8 HubEpisodeGreen;
-extern u8 HubEpisodeBlue;
-extern u32 g_unk0093317c;
 extern f32 goldbricktime;
 extern f32 cointotaltime;
 extern f32 statstime;
@@ -1473,10 +1423,8 @@ struct HubWmDisp {
     HubWmArea *sel; // 0x954
 };
 
-extern GameObject_s *Player[8];
 extern u8 HubMissionActive0;
 extern u8 HubMissionActive1;
-extern f32 STATSPOSY;
 
 void HubInitSelectMode(void);
 
@@ -1527,7 +1475,6 @@ struct PC_DEVICE_BACKEND { // size 0x700
 };
 
 // 0: 4:3, 1: 16:9, 2: 16:10, 3: custom.
-// Not paired with a LIJ1 address: the functions here need it.
 inline f32 PC_DEVICE_BACKEND::GetActiveAspect() {
     switch (g_unk009207e0) {
         case 0:
@@ -1576,8 +1523,6 @@ struct World00499f20 {
     Area00499f20 *area;
 };
 
-extern WORLDINFO_s *WORLD;
-
 struct HubMenuLevel { // size 0x150
     u8 pad0[0xab];
     char area_index;
@@ -1614,22 +1559,9 @@ struct HubArcadeMode {
 };
 
 extern char **HubArcadeLevels[];
-extern i32 g_unk009c2144;
 extern i32 HubArcadeScore[2];
 
 void *FUN_0061f110(i32 *out, char ***tbl);
-extern f32 HubEpisodeTitleY;
-extern f32 HubEpisodeTitleSize;
-extern f32 HubEpisodeSubtitleY;
-extern f32 HubEpisodeSubtitleSize;
-extern u8 HubEpisodeRed;
-extern u8 HubEpisodeGreen;
-extern u8 HubEpisodeBlue;
-extern GameObject_s *Player[8];
-extern u8 HubMissionActive0;
-extern u8 HubMissionActive1;
-extern f32 STATSPOSY;
-extern i32 g_unk009c20ac;
 extern i16 g_unk009c519c;
 extern i16 g_unk009c51a8;
 extern i16 *g_unk00ad1d54;
@@ -1703,20 +1635,6 @@ struct Unk_lb1x00499ff0_s {
     void CopyFromGlobal();
 };
 
-extern u32 g_unk00933178;
-extern u32 g_unk0093317c;
-extern u8 g_unk00acc8a0[];
-
-void PlaySfx(char *name, struct nuvec_s *position);
-
-void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-
-Unk49b2e0Area *VehicleArea_GetCollection(char *area);
-extern f32 g_unklb1x009c90bc;
-extern i32 g_unk009c2128;
-extern f32 g_unklb1x009c90a0;
-extern i32 g_unklb1x009c96b0;
-
 enum HubFreePlayMenuMode {
     FREEPLAY_MENU_OPENING,
     FREEPLAY_MENU_CHOOSING,
@@ -1724,8 +1642,6 @@ enum HubFreePlayMenuMode {
     FREEPLAY_MENU_CONFIRMED,
     FREEPLAY_MENU_STARTING
 };
-
-extern f32 g_unk00ac16a0;
 
 struct HubMkPiece {
     nuhspecial_s special;
@@ -1748,9 +1664,6 @@ struct Unklb1x009c96b4 {
     f32 f28;
 };
 
-extern u8 HubMissionActive0;
-extern u8 HubMissionActive1;
-
 struct HubLightState {
     i32 d[0xbb];
 };
@@ -1762,21 +1675,6 @@ struct HubTerSurface {
 };
 
 extern u8 g_unk00acc8a0[2];
-extern f32 g_unk00ac16a0;
-extern u32 g_unklb1x0095f740;
-extern u32 g_unklb1x0095f744;
-extern u32 g_unklb1x0095f748;
-extern u32 g_unklb1x0095f74c;
-extern u32 g_unk00933178;
-extern u32 g_unk0093317c;
-extern i32 g_unklb1x009c96ac;
-extern i32 g_unklb1x0095f834;
-extern char *g_unk00acc924;
-extern i32 g_unklb1x009ca990;
-extern i32 g_unklb1x009c5974;
-extern i16 HubFreePlayModel[2];
-
-void MakeFreePlayModelList(i32 a, i32 b, i32 area, i32 c, i32 d);
 
 struct Unklb1x_49e_860Slot {
     GameObject_s *obj;
@@ -1794,12 +1692,6 @@ struct Unklb1x_49e_860Vec4 {
     }
 };
 struct HubUpdateView9114;
-extern i32 HubArea;
-extern f32 HubAreaTime;
-extern i32 HubLastArea;
-extern f32 HubEpisodeTime;
-extern i32 HubEpisode;
-extern f32 HubStatsTime;
 
 struct HubPanelArea {
     u8 pad0[0x7c];
@@ -1883,17 +1775,11 @@ struct HubPlayerPad {
     f32 stick; // 0x28
 };
 
-extern i32 COMPLETIONPOINTS;
-
 #define HUB_SAVE_AREA(area, field) (*(u8 *)(g_unklb1x009c59cc + (area) * 12 + 0x77d8 + (field)))
 #define HUB_IS_PLAYER(object) ((object) != 0 && ((object)->flags1fc & 0x80))
 struct LEVELDATA;
 
-LEVELDATA *Area_FindNextPlayLevel(i32 levelIdx);
-
 void ReleaseTakeOver(GameObject_s *object, i32 a);
-
-extern GameObject_s *Player[8];
 
 // from saga-pc legogame/legoapi_tag.cpp
 void ReleaseAllTakeOvers(void) {
@@ -1918,7 +1804,6 @@ void TakeOverGameObject(GameObject_s *rider, GameObject_s *vehicle, i32 blend_ca
     }
 }
 
-static f32 NuSinApprox(i32 angle);
 extern i32 Text_Language;
 
 // from lb1 legogame/credits_unk.cpp

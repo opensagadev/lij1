@@ -80,11 +80,8 @@ i32 Signal_ActivateRev(GIZMO *gizmo, i32 active, i32 reverse) {
     return 1;
 }
 
-extern "C" i16 NewPlatPickupInst(void *m, i32 type);
-
 extern "C" i32 DeletePlatinst(i32 index);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Signal_SetVisibility(SIGNAL *signal, i32 visible) {
     u8 was_visible = signal->visible;
     signal->visible = visible != 0;

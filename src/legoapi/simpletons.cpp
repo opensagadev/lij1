@@ -39,7 +39,6 @@ extern "C" {
     i32 MiniTrooperGroundRefreshMask = 15;
 
     /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-    // Not paired with a LIJ1 address: the functions here need it.
     static f32 SimpletonsFabs(f32 f) {
         f32 rv;
 
@@ -47,7 +46,6 @@ extern "C" {
         return rv;
     }
 
-    // Not paired with a LIJ1 address: the functions here need it.
     static void SimpletonsVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
         destination->x = source->x;
         destination->y = source->y;
@@ -55,7 +53,6 @@ extern "C" {
         destination->w = source->w;
     }
 
-    // Not paired with a LIJ1 address: the functions here need it.
     static void MiniTrooperPitchMatrix(NUMTX *matrix, i32 angle) {
         const f32 cosine = NU_COS_LUT(angle);
         const f32 sine = NU_SIN_LUT(angle);
@@ -71,7 +68,6 @@ extern "C" {
         SimpletonsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
     }
 
-    // Not paired with a LIJ1 address: the functions here need it.
     static void MiniTrooperYawMatrix(NUMTX *matrix, i32 angle) {
         const f32 cosine = NU_COS_LUT(angle);
         const f32 sine = NU_SIN_LUT(angle);
@@ -87,7 +83,6 @@ extern "C" {
         SimpletonsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
     }
 
-    // Not paired with a LIJ1 address: the functions here need it.
     static void MiniTrooperRotateYaw(NUMTX *matrix, i32 angle) {
         f32 cosine = NU_COS_LUT(angle);
         f32 sine = NU_SIN_LUT(angle);
@@ -105,7 +100,6 @@ extern "C" {
         matrix->m32 = cosine * matrix->m32 - x3 * sine;
     }
 
-    // Not paired with a LIJ1 address: the functions here need it.
     static minitrooperteam_s *MiniTrooperFindTargetTeam(WORLDINFO *world, minitrooperteam_s *team, i32 team_index, f32 *distance) {
         f32 nearest = 1.0e9f;
         minitrooperteam_s *result = NULL;
@@ -256,7 +250,6 @@ extern "C" {
         trooper->timer += FRAMETIME;
     }
 
-    // Not paired with a LIJ1 address: the functions here need it.
     static void MiniTrooperDebris(WORLDINFO *world, minitrooperteam_s *team, i32 trooper_index) {
         if (team->state_flags & 1) {
             NUVEC position = {team->troopers[trooper_index].shot_position.x, team->height, team->troopers[trooper_index].shot_position.z};
@@ -327,7 +320,6 @@ extern "C" {
         return NULL;
     }
 
-    // Not paired with a LIJ1 address: the functions here need it.
     i32 TrooperShoot(WORLDINFO *world, minitrooperteam_s *team, minisnowtrooper_s *trooper, u16 *shot_angle, i32 team_index) {
         f32 nearest_distance_squared = 1.0e9f;
         NUVEC shot_position;
@@ -380,7 +372,6 @@ extern "C" {
         return 0;
     }
 
-    // Not paired with a LIJ1 address: the functions here need it.
     void UpdateMiniSnowTroopers(WORLDINFO *world) {
         if (hothtroopers == NULL) {
             return;

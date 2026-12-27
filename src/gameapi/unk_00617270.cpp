@@ -1613,7 +1613,6 @@ struct PIObj {
 
 #define PIOBJ(object) ((PIObj *)(object))
 
-WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct GameObject_s;
 
 void GizmoPickups_PostLoad(void *a, void *b) {
@@ -1707,14 +1706,6 @@ struct MkdCam {
     nuvec_s position;
 };
 
-extern const char *g_unk00a9026c;
-extern const char *g_unk00a90270;
-extern MkdCam *GameCam;
-
-WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-
-void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
-
 void GameMsg_Draw_MiniKitDetector(MiniKitMsg *message, nuvec_s *position, f32 scale) {
     f32 excess = 1e9f;
     nuvec_s screen = *position;
@@ -1793,7 +1784,6 @@ struct Unklb1x00635e30Obj {
     u8 padf;
 };
 
-void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 #include <stddef.h>
 
 struct CHARPLATFORM_s {

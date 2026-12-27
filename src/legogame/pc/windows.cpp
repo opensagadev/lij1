@@ -161,8 +161,6 @@ extern "C" i32 __stdcall FUN_005204e0(void *hinst, void *prev, char *cmdline, i3
     return 0;
 }
 
-extern "C" void FUN_00520460(void);
-
 extern "C" __declspec(noreturn) void exit(int);
 
 // from saga-pc nu2api/pc_window.cpp
@@ -350,8 +348,6 @@ __declspec(dllimport) i32 __stdcall ShowWindow(HWND__ *hwnd, i32 show);
 __declspec(dllimport) i32 __stdcall UpdateWindow(HWND__ *hwnd);
 
 __declspec(dllimport) i32 __stdcall SendMessageA(HWND__ *hwnd, u32 msg, u32 wparam, void *lparam);
-
-extern "C" void *memset(void *dst, int value, unsigned int size);
 
 i32 NuPCCreateWindowFromHWnd(HWND__ *hwnd, i32 show);
 extern PC_WNDCLASSEXA g_pcWindowClass;

@@ -74,7 +74,6 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Whippers_Load(void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world->whipper_count == 0) {
@@ -113,7 +112,6 @@ i32 Whippers_Load(void *world_ptr, void *unused) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *Whippers_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     world->whippers = NULL;
@@ -169,7 +167,6 @@ void Whipper_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Whippers_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     WHIPPER *whipper = world->whippers;
@@ -219,7 +216,6 @@ i32 Whippers_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Whippers_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     for (i32 i = 0; i < world->whipper_count; i++) {
@@ -258,7 +254,6 @@ void Whippers_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Whippers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     WHIPPERPROGRESS *progress = (WHIPPERPROGRESS *)progress_ptr;

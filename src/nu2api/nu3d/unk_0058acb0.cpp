@@ -14,7 +14,6 @@ static __declspec(noinline) char *Unk_0058acb0(char **pos, const char *s) {
 }
 
 // Keeps Unk_0058acb0 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_0058acb0(char **pos, const char *a, const char *b, char **out) {
     out[0] = Unk_0058acb0(pos, a);
     out[1] = Unk_0058acb0(pos, b);

@@ -319,8 +319,6 @@ struct WORLDINFO_s_597ba0 {
     u8 pad53b4[0x53c8 - 0x53b4]; // TCS's layout; LIJ1's WorldInfo[] stride is 0x5330
 };
 
-i32 NarrowSockPositionAllowed(SndBank *system, SndInst *position, i32 level_index);
-
 extern i32 g_unk00a90fac;
 
 struct NarrowSockObj {
@@ -367,7 +365,6 @@ static f32 LegoapiCameraFabs(f32 f) {
     return rv;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GameCam_Judder(GAMECAMERA *camera, f32 amount, i32 axis, NUVEC *source) {
     union {
         f32 value;

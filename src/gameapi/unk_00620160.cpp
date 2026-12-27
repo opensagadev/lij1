@@ -41,7 +41,6 @@ struct EpLevelEntry {
 
 extern EpLevelEntry *EDataList;
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 FindEpisodeOfLevel(i32 level, i32 *level_index_out) {
     for (i32 i = 0; i < EPISODECOUNT; i++) {
         EpLevelEntry *e = &EDataList[i];

@@ -203,5 +203,3 @@ struct Unklb1x_632_a00Rd {
     f32 fa;
     f32 fb;
 };
-
-int NuSpecialExistsFn(nuhspecial_s *sp);

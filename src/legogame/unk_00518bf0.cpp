@@ -5,8 +5,6 @@
 #include <wchar.h>
 #include <windows.h>
 
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 // +0 and +8 are zeroed via fldz/fst (float), +4 and +0xc via eax (int).
 struct Unk00518bf0 {
     float f0;
@@ -278,8 +276,6 @@ struct Unk00517a00View {
     void GenerateAsciiKeyTable(i32 layout_id);
 };
 
-extern i32 g_PcInputValue_009cb384;
-
 struct Unk_lb1x0051e020_s {
     u8 unk_00[0x6354];
     i32 value; // 0x6354
@@ -381,8 +377,6 @@ struct Unklb1x0051e8b0Obj {
     u8 b40;
     Unklb1x0051e8b0Obj();
 };
-
-extern signed char g_pcInputUnklb1x009d02a9;
 
 // from saga-pc nu2api/PCInput.cpp; mouse.position[0] at 0x62fc+0x30 (PCInput.h)
 struct Unk00519150MouseRuntime {
@@ -511,10 +505,6 @@ struct FindCfgRuntime {
 };
 
 #include <stddef.h>
-extern volatile u8 PcKeyQueueModifiers[256];
-extern volatile u8 PcKeyQueueScanCodes[256];
-extern volatile u8 PcKeyQueueHead;
-extern volatile u8 PcKeyQueueTail;
 
 struct PcBindView {
     u8 kind;
@@ -895,8 +885,6 @@ struct PadAutoCfgRuntime {
     void AutoConfigurePads(i32 count);
 };
 
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 typedef struct nufpar_s NUFPAR;
 
 // Settings the xRead* keyword parsers fill. The base is inferred: FileVersion
@@ -987,8 +975,6 @@ struct PCSettingsManager {
     static void xReadForceShaderModel(NUFPAR *parser);
 };
 
-extern char g_pcInputName[];
-
 #define SET_TEXT_INPUT_TABLES(names, labels)                                                                                               \
     g_unklb1x009cfae8 = (TextLabelslb1x005219d0 *)names;                                                                                   \
     g_unklb1x009cfb1c = (TextLabelslb1x005219d0 *)names;                                                                                   \
@@ -1057,8 +1043,6 @@ struct PcKeyboardOwner {
     i32 mouse_axes;
     i32 mouse_buttons;
 };
-
-extern signed char g_pcInputUnklb1x009d02a9;
 
 struct Unk005213c0Obj {
     void FUN_0051c5c0(i32 a, i32 b);
@@ -1129,7 +1113,6 @@ void PCSettingsView2::SetV(i32 v) {
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_pcsettingsmanager_unk(f32 *v, f32 a, i32 i) {
     NuVec4Set(v, a, a, a, a);
 }

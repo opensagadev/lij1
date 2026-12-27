@@ -8,8 +8,6 @@
 #include "lb1/gameapi/gameapi_types.h"
 #include <stddef.h>
 
-static f32 NuSinApprox(i32 angle);
-
 #include "lb1/gameapi/gameobject_unk.h"
 
 // TCS layout, from saga-pc legoapi/actions/character/tagging.h
@@ -83,7 +81,6 @@ struct Unklb1x_637_a70Info {
     u64 f8;
 };
 
-extern i32 g_unk00938244;
 extern char *Player[];
 
 void ClearTakeOverObjectSys(void) {
@@ -197,7 +194,6 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f
                                        NUMTX *particle_orientation);
 extern f32 FRAMETIME;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void TagGetPoint(char *obj, NUVEC *out, f32 fraction) {
     out->x = *(f32 *)(obj + 0x80);
     out->z = *(f32 *)(obj + 0x88);
@@ -256,9 +252,6 @@ struct Unklb1x00638420Inner {
     char padbc[0xc8 - 0xbc];
     f32 fc8;
 };
-
-extern f32 FRAMETIME;
-extern char *Player[];
 
 struct Unk638900Ent {
     f32 x, m, y;

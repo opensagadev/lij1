@@ -5,7 +5,6 @@
 #include <string.h>
 
 // from saga nu2api/nucore/implode.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 static void ImplodeError(char *msg, ...) {
     va_list args;
     va_start(args, msg);
@@ -22,7 +21,6 @@ extern unsigned char *implode_inbuffer;
 extern unsigned char *implode_outbuffer;
 
 // from saga nu2api/nucore/implode.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 static int ImplodeGetI(void *buf, int size) {
     unsigned char *char_ptr;
     unsigned int buf_reversed;
@@ -33,7 +31,6 @@ static int ImplodeGetI(void *buf, int size) {
     return buf_reversed & getmasktbl[size];
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static unsigned char ImplodeGetByteFromMem(void) {
     return *implode_inbuffer++;
 }
@@ -44,7 +41,6 @@ static unsigned int bitcount;
 extern unsigned int implode_compsize;
 
 // from saga nu2api/nucore/implode.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 static void ImplodeFillBuf(int count) {
     implode_bitbuf <<= count;
 
@@ -65,7 +61,6 @@ static void ImplodeFillBuf(int count) {
     implode_bitbuf |= subbitbuf >> (bitcount -= count);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static unsigned int ImplodeGetBits(int count) {
     unsigned int value;
 
@@ -82,7 +77,6 @@ static unsigned int ImplodeGetBits(int count) {
 
 extern unsigned int implode_origsize;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void ImplodeInitGetBits(void) {
     implode_bitbuf = 0;
     subbitbuf = 0;
@@ -94,7 +88,6 @@ static void ImplodeInitGetBits(void) {
 static int gExplodeInitialised = 1;
 
 // from saga nu2api/nucore/implode.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 inline int ExplodeBufferSize(char *buf) {
     char magic[] = "LZ2K";
 
@@ -115,7 +108,6 @@ extern unsigned short implode_left[0x3fb];
 extern unsigned short implode_right[0x3fb];
 
 // from saga nu2api/nucore/implode.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 static unsigned int ImplodeDecodeOffset(void) {
     unsigned int offset;
 
@@ -143,7 +135,6 @@ static unsigned int ImplodeDecodeOffset(void) {
 
 static unsigned int blocksize;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void ImplodeHufDecodeStart(void) {
     ImplodeInitGetBits();
 
@@ -151,7 +142,6 @@ static void ImplodeHufDecodeStart(void) {
 }
 
 // from saga nu2api/nucore/implode.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 static void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short *table) {
     unsigned short symbol_count[17];
     unsigned short masks[17];
@@ -196,7 +186,7 @@ static void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned
         masks[i] = 1 << (0x10 - i);
     }
 
-    i = (int)offsets[unknown + 1] >> shift;
+    i = offsets[unknown + 1] >> shift;
     if (i != 0) {
         for (j = 1 << unknown; i != j; i++) {
             table[i] = 0;
@@ -273,13 +263,11 @@ static unsigned short literal_table[0x1000];
 static unsigned char literal_len[0x1fe];
 static int bytes_to_copy;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void decode_start(void) {
     ImplodeHufDecodeStart();
     bytes_to_copy = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void read_offset_len(int table_size, int bit_count, int zero_value) {
     int n;
     int i;
@@ -321,7 +309,6 @@ static void read_offset_len(int table_size, int bit_count, int zero_value) {
     ImplodeMakeTable(table_size, offset_len, 8, offset_table);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void read_literal_len(void) {
     int n;
     int i;
@@ -365,7 +352,6 @@ static void read_literal_len(void) {
     ImplodeMakeTable(sizeof(literal_len), literal_len, 0xc, literal_table);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static unsigned int ImplodeDecodeC(void) {
     unsigned int value;
 
@@ -380,7 +366,6 @@ static unsigned int ImplodeDecodeC(void) {
     return value;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void decode(unsigned int size, unsigned char *buf) {
     static unsigned int i;
     unsigned int n;
@@ -416,9 +401,7 @@ static void decode(unsigned int size, unsigned char *buf) {
 }
 
 static unsigned char buffer[0x2000];
-extern unsigned int implode_origsize;
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline int ExplodeBufferNoHeader(char *in_buf, char *out_buf, int compressed_size, int orig_size) {
     int total_read;
     unsigned int read_size;

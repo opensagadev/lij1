@@ -404,14 +404,12 @@ void NuAllocFreeRecords(void) {
 /* The allocator's two reports; the bad pointer report is called without its format. Their prints are compiled out
  * of the shipped build; what is left stores through a pointer to its own local, which emits nothing but keeps every
  * call. */
-// Not paired with a LIJ1 address: the functions here need it.
 void NuAllocBadPointer(const char *format) {
     i32 length;
     i32 *out = &length;
     *out = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void NuAllocReport(const void *message, ...) {
     i32 length;
     i32 *out = &length;

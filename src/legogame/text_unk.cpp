@@ -60,6 +60,3 @@ void FUN_00408ba0(void) {
         g_unk00933178 = 0x40;
     }
 }
-
-extern char **TTab;
-extern i32 Text_Language;

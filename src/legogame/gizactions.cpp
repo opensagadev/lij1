@@ -1052,10 +1052,6 @@ typedef struct GIZOBSTACLE_s_47ead0 {
     };
 } GIZOBSTACLE_47ead0;
 
-char *NuStrIStr(char *str, char *sub);
-
-i32 NuStrLen(const char *str);
-
 extern i32 obstacle_gizmotype_id;
 
 void GizObstacle_StopLooping(GIZOBSTACLE_s_47ead0 *obstacle, i32 looping);

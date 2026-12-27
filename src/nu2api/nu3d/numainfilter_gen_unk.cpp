@@ -86,7 +86,6 @@ static i32 Unk_006d4680(const u8 *a, const u8 *b) {
 }
 
 // Keeps Unk_006d4680 alive until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_006d4680(const u8 *a, const u8 *b) {
     return Unk_006d4680(a, b) + Unk_006d4680(b + 16, a + 16);
 }
@@ -108,19 +107,15 @@ static __declspec(noinline) void Unk_006d46f0(NUMTX *mtx, NUVEC *eye, NUVEC *cen
 }
 
 // Keeps Unk_006d46f0 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d46f0(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
     Unk_006d46f0(mtx, eye, center, up);
 }
-
-void NuMtxGetPerspectiveD3D(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar);
 
 static __declspec(noinline) void Nu3dIncludesMtxGetPerspective(NUMTX *mtx, f32 *fovy, f32 *aspect, f32 *zNear, f32 *zFar) {
     NuMtxGetPerspectiveD3D(mtx, fovy, aspect, zNear, zFar);
 }
 
 // Keeps Nu3dIncludesMtxGetPerspective alive until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d4710(NUMTX *mtx) {
     f32 fovy;
     f32 aspect;
@@ -135,8 +130,6 @@ i32 Unk_006d4730(void) {
     return g_unk029f3bf8;
 }
 
-static void NuVecZeroInline(f32 *v);
-
 // from saga-pc nu2api/nu3d_includes.cpp
 static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
     matrix->m02 = -matrix->m02;
@@ -148,7 +141,6 @@ static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
 }
 
 // Keeps Nu3dIncludesMtxFlipZ alive until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d49f0(NUMTX *matrix) {
     Nu3dIncludesMtxFlipZ(matrix);
 }
@@ -184,7 +176,6 @@ static i32 Unk_006d4af0(NUVEC *colour) {
 }
 
 // Keeps Unk_006d4af0 alive until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d4af0(NUVEC *a, NUVEC *b) {
     Unk_006d4af0(a);
     Unk_006d4af0(b);
@@ -215,12 +206,10 @@ static void Unk_006d4b20(NUVEC *direction, NUVEC4 *intensity) {
 }
 
 // Keeps Unk_006d4b20 alive until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d4b20(NUVEC *direction, NUVEC4 *intensity) {
     Unk_006d4b20(direction, intensity);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d4a30(nuvec_s *a, nuvec_s *b, nuvec_s *c, nuvec_s *d, nuvec_s *e, nuvec_s *f) {
     SetGlobalsAndCall(a, b, c, d, e, f);
 }
@@ -287,7 +276,6 @@ static void AnimQuatAlign(f32 *quat, const f32 *reference) {
 
 // Keeps AnimQuatAlign (and Vec4Dot) alive, emitted out-of-line with the
 // original's convention, until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d4d70(f32 *quat, const f32 *reference) {
     AnimQuatAlign(quat, reference);
 }
@@ -299,7 +287,6 @@ static void AnimQuatLerp(f32 *out, const f32 *a, const f32 *b, f32 fraction) {
 
 // Keeps AnimQuatLerp alive, emitted out-of-line with the original's
 // convention, until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d4dc0(f32 *out, const f32 *a, const f32 *b, f32 fraction) {
     AnimQuatLerp(out, a, b, fraction);
 }
@@ -315,7 +302,6 @@ static void VuVecNormaliseSse(f32 *out, f32 *src_) {
 
 // Keeps VuVecNormaliseSse alive, emitted out-of-line with the original's
 // convention, until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d4df0(f32 *out, f32 *src_) {
     VuVecNormaliseSse(out, src_);
 }
@@ -347,12 +333,10 @@ static void NuQuatMulAligned(f32 *out, const f32 *parent, const f32 *rotation) {
     _mm_store_ps(out, _mm_sub_ps(a, d));
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d4e40(f32 *out, const f32 *parent, const f32 *rotation) {
     NuQuatMulAligned(out, parent, rotation);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void NuVec4FabsStore(f32 &destination, f32 source) {
     union {
         f32 value;
@@ -367,8 +351,6 @@ static __forceinline void NuVec4FabsStore(f32 &destination, f32 source) {
     destination = storage.value;
 }
 
-static f32 NuVecMagInline(f32 *v);
-
 static void NuVec4AbsPrivate(f32 *out, const f32 *in) {
     NuVec4FabsStore(out[0], in[0]);
     NuVec4FabsStore(out[1], in[1]);
@@ -376,14 +358,9 @@ static void NuVec4AbsPrivate(f32 *out, const f32 *in) {
     NuVec4FabsStore(out[3], in[3]);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d4f40(f32 *out, const f32 *in) {
     NuVec4AbsPrivate(out, in);
 }
-
-static void NuVecMinInline(f32 *out, f32 *a, f32 *b);
-
-static void NuVecMaxInline(f32 *out, f32 *a, f32 *b);
 
 static void NuMtxCopyRaw(f32 *dst, f32 *src) {
     dst[0] = src[0];
@@ -403,10 +380,6 @@ static void NuMtxCopyRaw(f32 *dst, f32 *src) {
     dst[14] = src[14];
     dst[15] = src[15];
 }
-
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
-static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
 
 #include "lb1/nu2api/numath/nuvec4.h"
 
@@ -566,43 +539,9 @@ NUVEC4 Unk006d5290Mtx::GetColumn(i32 column) const {
 void Unk_006d52c0(void) {
 }
 
-static void NuPrim2DAddCLR(u32 c);
-
-static void NuPrim2DAddUVInline(f32 u, f32 v);
-
-static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z);
-
-static void NuPrimPushCoordSystemInline(i32 cs);
-
-static void NuPrimPopCoordSystemInline(void);
-
-static f32 NuFabs(f32 f);
-
-static f32 NuFdiv(f32 a, f32 b);
-
-static f32 NuFsign(f32 f);
-
-static i16 NuASin(f32 sin);
-
 i16 Unk_006d4910(f32 value) {
     return 0x4000 - NuASin(value);
 }
-
-static f32 NuSinApprox(i32 angle);
-
-static f32 NuCosApprox(i32 angle);
-
-static void NuVec4Copy(f32 *dst, f32 *src);
-
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-static void NuVec4ZeroW1Inline(f32 *v);
-
-static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
-
-static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
-
-static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
 
 static __declspec(noinline) void Nu3dIncludesVecNeg(NUVEC *destination, const NUVEC *source) {
     destination->x = -source->x;
@@ -611,18 +550,10 @@ static __declspec(noinline) void Nu3dIncludesVecNeg(NUVEC *destination, const NU
 }
 
 // Keeps Nu3dIncludesVecNeg alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d4cc0(NUVEC *destination, const NUVEC *source) {
     Nu3dIncludesVecNeg(destination, source);
 }
 
-static void NuVec4NormInline(f32 *out, f32 *v);
-
-static void NuVecCrossInline(f32 *out, f32 *a, f32 *b);
-
-static f32 NuVecDotInline(f32 *a, f32 *b);
-
-static f32 NuVecMagSqrInline(f32 *v);
 struct nueffecttex_s;
 
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels, i32 format, i32 usage);
@@ -880,7 +811,6 @@ static __declspec(noinline) i32 Unk_006d5620(const Unk_006d5620_s *left, const U
 }
 
 // Keeps Unk_006d5620 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_006d5620(const Unk_006d5620_s *left, const Unk_006d5620_s *right) {
     return Unk_006d5620(left, right);
 }
@@ -926,8 +856,7 @@ extern u32 PCDeviceSamplerInvalidation[][2];
 static void Nu3dIncludesBindEffectTexture(UnkGraphicsRenderTexture *texture, u32 stage) {
     if (texture != 0) {
         u32 *sampler_tuple = PCGraphicsEffectTextureSampler(texture);
-        if ((u32)PCDeviceSamplerInvalidation[stage][0] != sampler_tuple[0] ||
-            (u32)PCDeviceSamplerInvalidation[stage][1] != sampler_tuple[1]) {
+        if (PCDeviceSamplerInvalidation[stage][0] != sampler_tuple[0] || PCDeviceSamplerInvalidation[stage][1] != sampler_tuple[1]) {
             PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(texture));
         }
     }
@@ -948,7 +877,6 @@ static __declspec(noinline) void FUN_006d5730(i32 p) {
 }
 
 // Keeps FUN_006d5730 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d5730(i32 p) {
     FUN_006d5730(p);
 }
@@ -986,7 +914,6 @@ extern NUVEC4 g_unk00b10d40;
 void FUN_0066a310(i32 a, i32 b);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_lb1x006fdf00(const NUVEC4 *tint) {
     g_unk00b10d40 = *tint;
     FUN_0066a310(0x37, (i32)&tint->x);
@@ -1065,7 +992,6 @@ static void Unk_006d57a0(i32 mode) {
 }
 
 // Keeps Unk_006d57a0 alive and static until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d57a0(i32 mode) {
     Unk_006d57a0(mode);
 }
@@ -1167,7 +1093,6 @@ static void Unk_006d58a0(i32 mode) {
 }
 
 // Keeps Unk_006d58a0 alive and static until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d58a0(i32 mode) {
     Unk_006d58a0(mode);
 }
@@ -1198,7 +1123,6 @@ static void Unk_006d5b40(i32 mode) {
 }
 
 // Keeps Unk_006d5b40 alive until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d5b40(i32 mode) {
     Unk_006d5b40(mode);
 }
@@ -1245,7 +1169,6 @@ static void Unk_006d5bd0(i32 mode, u32 value) {
 }
 
 // Keeps Unk_006d5bd0 alive and static until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d5bd0(i32 mode, u32 value) {
     Unk_006d5bd0(mode, value);
 }
@@ -1271,7 +1194,6 @@ static __declspec(noinline) void Unk_006d5d10(i32 mode) {
 }
 
 // Keeps Unk_006d5d10 alive until its real caller is matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d5d10(i32 mode) {
     Unk_006d5d10(mode);
 }
@@ -1300,7 +1222,6 @@ static void Unk_006d5d90(u32 reg, const f32 *data, i32 floats) {
 
 // Keeps Unk_006d5d70 and Unk_006d5d90 alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d5d70(u32 reg, const f32 *data, i32 floats) {
     Unk_006d5d70(reg, data, floats);
     Unk_006d5d70(reg + 1, data + 4, floats + 1);
@@ -1381,18 +1302,12 @@ void NuMainFilterGen::reset() {
     active_filter_count = 0;
 }
 
-extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 count);
-
 void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture, i32 first, i32 second, i32 third);
 extern Unk006d5db0Shaders *g_unk029f3a88;
-extern nueffecttex_s *g_unk029ddcfc;
-
-extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
 
 void FUN_006cb4b0(void *info, i32 zero, void *tex);
 
 void FUN_006befb0();
-extern NUMTX g_unklb1x029965b0;
 extern f32 g_unk00978ab0;
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1451,7 +1366,6 @@ void NuMainFilterGen::preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth) {
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
     v[2] = NuFabs(a);
     v[3] = NuFdiv(a, v[4]);
@@ -1465,41 +1379,35 @@ void Unk_InlineUser_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_2_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
     NuMtxCopyInline(v + 32, v + 16);
 }
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_3_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
     v[48] = NuVecMagInline(v);
 }
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_4_numainfilter_gen_unk(f32 *v, f32 a, i32 i) {
     NuVecZeroInline(v + 80);
 }
 
 // Keeps the vector add/sub copies above alive.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_AddSub_006d4c60(f32 *v) {
     NuVecAddInline(v, v + 4, v + 8);
     NuVecSubInline(v, v + 4, v + 8);
 }
 
 // Keeps the vector dot/magnitude copies above alive.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_Dot_006d4ec0(f32 *v) {
     v[12] = NuVecDotInline(v, v + 4);
     v[13] = NuVecMagSqrInline(v);
 }
 
 // Keeps the vector wrapper copies above alive.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_VecWrap_006d4ce0(f32 *v) {
     NuVec4NormInline(v, v + 4);
     NuVecCrossInline(v, v + 4, v + 8);
@@ -1509,19 +1417,16 @@ void Unk_InlineUser_VecWrap_006d4ce0(f32 *v) {
 }
 
 // Keeps the header-static copies above alive.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_Hs_006d4c50(f32 *v, i32 i) {
     NuVec4ZeroW1Inline(v + 12);
 }
 
 // Keeps the header-static copies above alive.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_Hs_006d52d0(f32 *v, i32 i) {
     NuPrim2DAddCLR((u32)i);
 }
 
 // Keeps the header-static copies above alive.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_Hs_006d5340(f32 *v, i32 i) {
     NuPrim2DAddUVInline(v[0], v[1]);
     NuPrim2DAddXYZInline(v[0], v[1], v[2]);
@@ -1612,7 +1517,6 @@ static __declspec(noinline) void Unk_006d64c0(i32 *width, i32 *height) {
 }
 
 // Keeps Unk_006d64c0 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006d64c0(i32 *width, i32 *height) {
     Unk_006d64c0(width, height);
 }
@@ -2195,7 +2099,6 @@ extern u32 NuPostEffectInitialisedFlags;
 extern NuPostFilterGen *g_unk029f3a64;
 extern NuPostFilterGen *g_unk029f3a68;
 extern NuPostFilterGen *g_unk029f3a6c;
-extern NuPostFilterGen *g_unk029f3a70;
 
 void NuPostFiltersResetAll(void) {
     if (g_unk029f3a68) {
@@ -2238,7 +2141,6 @@ struct FilterParamsDst {
 };
 
 extern FilterParamsDst *g_filterParams_29f3a64;
-extern u32 g_unk029f2324;
 
 struct Unk006ff7c0Filter18 : NuPostFilterGen {
     u8 pad0c[0x14 - 0xc];
@@ -2247,8 +2149,6 @@ struct Unk006ff7c0Filter18 : NuPostFilterGen {
 
 extern NuPostFilterGen *g_unk029f3a74;
 extern Unk006ff7c0Filter18 *g_unk029f3a78;
-extern NuPostFilterGen *g_unklb1x029f3e1c;
-extern NuPostFilterGen *g_unklb1x029f3e20;
 
 void FilterParamsSet(FilterParamsSrc *s) {
     FilterParamsDst *p = g_filterParams_29f3a64;
@@ -2352,18 +2252,12 @@ void Unk_006d6eb0(i32 v) {
 }
 struct nueffecttex_s;
 
-extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels, i32 format, i32 usage);
 extern i32 g_unk00972db0;
 extern i32 g_unk00972dac;
 extern nueffecttex_s *g_unk029f3ab8;
 
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-
-extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
-
 extern "C" void PCDisplayHandlerSetZModeHook(i32 mode);
 
-void FUN_006befb0();
 extern Unk006d5db0Shaders *g_unk029f3a94;
 
 struct Unk6d71f0Obj {
@@ -2372,9 +2266,6 @@ struct Unk6d71f0Obj {
     void m8ce0(i32 a, i32 b);
     void m8810(i32 a, i32 b);
 };
-
-extern i32 g_unk029f3bd0;
-extern i32 g_unk029f3bd4;
 
 void FUN_006beec0(u32 width, u32 height);
 
@@ -2473,7 +2364,7 @@ void FUN_006d7290(UnkGraphicsRenderTexture *texture, f32 x, f32 y) {
     PCDeviceSetPixelShaderConstantsF(0xaf, v, 1);
     if (texture != 0) {
         u32 *sampler_tuple = PCGraphicsEffectTextureSampler(texture);
-        if ((u32)PCDeviceSamplerInvalidation[5][0] != sampler_tuple[0] || (u32)PCDeviceSamplerInvalidation[5][1] != sampler_tuple[1]) {
+        if (PCDeviceSamplerInvalidation[5][0] != sampler_tuple[0] || PCDeviceSamplerInvalidation[5][1] != sampler_tuple[1]) {
             PCGraphicsSetSamplerTuple(5, PCGraphicsEffectTextureSampler(texture));
         }
     }
@@ -2497,15 +2388,11 @@ i32 PCGraphicsEffectTextureWidth(UnkGraphicsRenderTexture *texture);
 
 i32 PCGraphicsEffectTextureHeight(UnkGraphicsRenderTexture *texture);
 
-void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture, i32 first, i32 second, i32 third);
-
 void Unk_006bcb00(void *p);
 
 i32 Unk_006bca00(void *p);
 
 i32 Unk_006bca10(void *p);
-
-void NuEffectTexDestroy(nueffecttex_s *p);
 
 void FUN_006d7380() {
     if (g_unk029f3ab8 != 0) {
@@ -2533,7 +2420,7 @@ void FUN_006d73b0(UnkGraphicsRenderTexture *texture, void *src) {
     PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)texture, filter, filter, 0);
     if (texture != 0) {
         u32 *sampler_tuple = PCGraphicsEffectTextureSampler(texture);
-        if ((u32)PCDeviceSamplerInvalidation[0][0] != sampler_tuple[0] || (u32)PCDeviceSamplerInvalidation[0][1] != sampler_tuple[1]) {
+        if (PCDeviceSamplerInvalidation[0][0] != sampler_tuple[0] || PCDeviceSamplerInvalidation[0][1] != sampler_tuple[1]) {
             PCGraphicsSetSamplerTuple(0, PCGraphicsEffectTextureSampler(texture));
         }
     }
@@ -2564,7 +2451,7 @@ void FUN_006d7470(UnkGraphicsRenderTexture *texture, void *src) {
     PCGraphicsEffectTextureSetFilterFields((UnkRenderTexFilter *)texture, filter, filter, 0);
     if (texture != 0) {
         u32 *sampler_tuple = PCGraphicsEffectTextureSampler(texture);
-        if ((u32)PCDeviceSamplerInvalidation[5][0] != sampler_tuple[0] || (u32)PCDeviceSamplerInvalidation[5][1] != sampler_tuple[1]) {
+        if (PCDeviceSamplerInvalidation[5][0] != sampler_tuple[0] || PCDeviceSamplerInvalidation[5][1] != sampler_tuple[1]) {
             PCGraphicsSetSamplerTuple(5, PCGraphicsEffectTextureSampler(texture));
         }
     }
@@ -2581,9 +2468,6 @@ void FUN_006d7470(UnkGraphicsRenderTexture *texture, void *src) {
 
 extern "C" void PCGraphicsEffectTextureDimensions(void *info, void *tex, i32 *a, i32 *b);
 
-void FUN_006cb4b0(void *info, i32 zero, void *tex);
-
-void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture, u32 low, u32 high);
 extern u32 g_unk00b09748[2];
 extern u32 g_unk00b09750[2];
 
@@ -2642,7 +2526,6 @@ void FUN_006d7570(UnkGraphicsRenderTexture *tex0, UnkGraphicsRenderTexture *tex1
 }
 
 extern u32 g_unk00b09758[2];
-extern Unk006d5db0Shaders *g_unk029f3a90;
 
 void FUN_006d7710(UnkGraphicsRenderTexture *tex0, UnkGraphicsRenderTexture *tex1, UnkGraphicsRenderTexture *tex2, void *src) {
     f32 v[4];
@@ -2783,7 +2666,6 @@ extern "C" f32 PostGaussianWeight(f32 x, f32 y, f32 sigma) {
 }
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 Nu3dIncludesFabs(f32 f) {
     f32 rv;
 

@@ -394,16 +394,10 @@ struct NUDATHDR {
     char *name;                      // 0xbc
 };
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
-
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-
 // --- nupad.cpp accessors (Mac order: NuPadClose, ..., NuPadGetFirstActivePad,
 // NuPadGetMaxGamePads, ..., NuPadMapPortToPS2Port, ..., NuPadPortUsedByPlayer,
 // NuPadInit, NuPadSetDirectMappingState, ..., NuPadRecordStart,
 // NuPadRecordSetPlayEndButtons, NuPadRecordSetRecordEndButtons) -------------
-
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
 
 void NuPadClosePS(NUPAD *pad);
 
@@ -738,7 +732,6 @@ int NuPadPortUsedByPlayer(int port) {
 }
 
 void NuPadInitPS(NuPad *pad);
-extern int g_nuPadUnkb03840;
 
 void NuPadInit(void) {
     int i;
@@ -810,8 +803,6 @@ void NuPadRecordPlay(NUGENERICPAD *pad) {
             break;
     }
 }
-
-void NuPadProcessReadData(NUGENERICPAD *pad);
 
 #define SCANNED ((NUGENERICPAD *)g_nuPads)
 

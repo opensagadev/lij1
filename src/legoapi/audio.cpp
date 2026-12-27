@@ -70,7 +70,6 @@ extern "C" {
         }
     }
 }
-extern "C" {}
 extern "C" {
     void AddLevelSfxFromName(char *name, i32 *ids, i32 *count, i32 capacity) {
         i32 id;
@@ -129,8 +128,6 @@ struct GameObject_s;
 struct TECHNO_s;
 struct GAMEAUDIO_595e70;
 extern GAMEAUDIO_595e70 *GameAudio;
-
-void PlaySfxById(i32 sfx_id, nuvec_s *position);
 
 struct GAMEAUDIO_595e70 {
     i32 (*override_footstep_fn)(GameObject_s *, i32);
@@ -283,8 +280,6 @@ typedef struct WORLDINFO_s_595e70 {
 } WORLDINFO_595e70;
 
 void SfxBitsRestore(void *tab);
-
-i32 NuSound3SetReverb(i32 on);
 
 extern u8 CurrentSFXTAB[];
 
@@ -476,5 +471,3 @@ extern "C" void MusicClearAll() {
     MusicPlrsHoldAttack = 0;
     CurrentMusicPair_Quiet = -1;
 }
-
-extern "C" {}

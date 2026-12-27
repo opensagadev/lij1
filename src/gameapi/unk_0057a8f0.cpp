@@ -236,10 +236,6 @@ static void PartRuntimeDirectionalLightsPrivate(NUVEC *direction0, NUVEC *colour
     NuRndrSetDirectionalLightsPS(direction0, colour0, direction1, colour1, direction2, colour2);
 }
 
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
-static f32 NuFdiv(f32 a, f32 b);
-
 void AddScaledFiniteShotDebrisEffect(i32 *key, i32 effect, NUVEC *position, NUVEC *orientation, NUVEC *momentum, i32 count, f32 scale);
 
 void DebFreeInstantly(i32 *key);
@@ -561,10 +557,6 @@ void KillPart(PART_s *part, i32 reason) {
     }
 }
 
-extern PARTTYPE_s part_types[128];
-extern PART_s *Part;
-extern i32 MAXPARTS;
-
 void KillAllParts(void) {
     PART_s *part = Part;
     if (part != NULL) {
@@ -604,12 +596,6 @@ void *PartRTL;
 void SetPartRTLSet(u32 rtl_set) {
     PartRTL = (void *)rtl_set;
 }
-
-extern i32 g_unk00a31e84;
-extern PART_EMIT part_emits[40];
-extern u32 partseed;
-
-f32 NuRandFloatSeeded(u32 *seed);
 
 void PARTStartOffset(i32 index, f32 offset) {
     if (index == -1) {
@@ -735,13 +721,7 @@ f32 PARTGetTotalOffTime(i32 index) {
     return 0.0f;
 }
 
-extern u32 partseed;
-
 i32 AddPARTEffect(i32 effect, nuvec_s *position);
-
-f32 NuRandFloatSeeded(u32 *seed);
-
-void PARTStartOffset(i32 index, f32 offset);
 
 i32 AddPARTEffect(i32 effect, nuvec_s *position) {
     if (g_unk00a31e84 >= 40) {
@@ -752,7 +732,7 @@ i32 AddPARTEffect(i32 effect, nuvec_s *position) {
     }
     for (i32 i = 0; i < 40; ++i) {
         if (part_emits[i].effect_id == -1) {
-            part_emits[i].position = *(NUVEC *)position;
+            part_emits[i].position = *position;
             part_emits[i].effect_id = effect;
             NuStrNCpy(part_emits[i].name, part_types[effect].name, 16);
             PARTStartOffset(i, 0.0f);
@@ -1391,13 +1371,6 @@ void edpartStopPage(char page) {
     edpart_page_stop[page] = 0;
 }
 
-extern i32 g_unk00a24000[];
-extern i32 g_unk00a31e80;
-extern i32 g_unk00a31e84;
-extern i32 g_unk00a31dd0[];
-extern i32 g_unk00a30c30[];
-extern i32 g_unk00a31df0[];
-
 void KillPartsByScene(i32 a);
 
 void FUN_0057bf90(char page) {
@@ -1461,7 +1434,6 @@ void AddDebrisEffect(i32 *key, i32 effect, f32 x, f32 y, f32 z);
 void FUN_00573f80(i32 handle, f32 value);
 
 i32 rtlDynamicAllocTemplate(void *set, i32 user_id);
-extern f32 PARTSCALEUPTIME;
 extern f32 g_unk0093b7d0[16];
 
 static __declspec(noinline) void FUN_0057c100(f32 *dst) {
@@ -1469,7 +1441,6 @@ static __declspec(noinline) void FUN_0057c100(f32 *dst) {
 }
 
 // Keeps FUN_0057c100 alive and static; no caller is known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_0057c100(f32 *dst) {
     FUN_0057c100(dst);
 }
@@ -1695,7 +1666,6 @@ void PlaySfxById(i32 sfx_id, NUVEC *position);
 extern "C" void SetSfxBitOnByIndex(i32 index);
 
 f32 CameraEmitterDistance(NUVEC *pos);
-extern NUMTX numtx_identity;
 extern u8 g_unk009f2298[0x80]; // debris_object_switches
 
 // from saga-pc gameapi/objectsall.cpp
@@ -2076,8 +2046,7 @@ void AddVariableShotPARTEffect(i32 effect_index, NUVEC *position, f32 rate, f32 
     }
 }
 
-// UpdateParts callees (declared locally; callees proven by address in the
-// FUNCTION annotations of their own files).
+// UpdateParts callees.
 void DebrisStatusAlwaysOff(i32 *handle);
 
 void DebrisEmitterPos(i32 handle, f32 x, f32 y, f32 z);

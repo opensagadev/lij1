@@ -3,8 +3,6 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-static f32 NuSinApprox(i32 angle);
-
 #include "lb1/gameapi/timer_unk.h"
 i32 Arcade;
 static f32 Arcade_NeedTwoPlayers_Scale = 1.0f;
@@ -17,7 +15,6 @@ bool ArcadeBothPlayersActive(void) {
 }
 
 extern signed char g_unk00913958;
-extern i32 Arcade;
 
 i32 FUN_0061f0f0(void) {
     if (Arcade == 0) {
@@ -60,7 +57,6 @@ void Arcade_ResetPanel() {
     Arcade_NeedTwoPlayers_Scale = 1.0f;
 }
 
-i32 Players_BothActive();
 extern char **TTab;
 extern i16 *g_unk00ad1d54;
 

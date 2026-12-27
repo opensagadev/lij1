@@ -7,10 +7,6 @@
 #include "lb1/nu2api/numath/nurand.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-static f32 NuFabs(f32 f);
-
-static f32 NuSinApprox(i32 angle);
-
 // The rest of this TU is the Mac's Lever file (.. Levers_RegisterGizmo
 // 0x5bb4f0, Lever_MoveCode); callbacks named by their RegisterGizmo slot.
 
@@ -82,7 +78,6 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 extern i32 g_unklb1x00963200[9]; // lever colour ids: y o r b g p w u l
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Lever_SetColour(LEVER *lever) {
     if (lever->colour_code == 'r') {
         lever->colour = g_unklb1x00963200[2];
@@ -121,7 +116,6 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Levers_Load(void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     char name[0x100];
@@ -190,7 +184,6 @@ i32 Levers_Load(void *world_ptr, void *unused) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *Levers_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     world->levers = NULL;
@@ -203,7 +196,6 @@ void *Levers_ReserveBufferSpace(void *world_ptr) {
     return world->levers;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Lever_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL && gizmo->object != NULL) {
         LEVER *lever = (LEVER *)gizmo->object;
@@ -270,7 +262,6 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 rx, u16 rz, f32 scale, f32 alpha, i32 a, i32 b);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Levers_Draw(void *world_ptr, void *unused, f32 dt) {
     static i32 anim_ids[2] = {g_unklb1x009631f4, g_unklb1x009631f8};
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -419,7 +410,6 @@ i32 Levers_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Levers_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     for (i32 i = 0; i < world->lever_count; i++) {
@@ -503,7 +493,6 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 te
 
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Lever_AbsTargetPosInline(LEVER *lever, nuvec_s *out) {
     nuvec_s t = lever->v40;
     t.y += 0.005f;
@@ -529,7 +518,6 @@ static void Lever_NewPos(LEVER *lever, nuvec_s *pos) {
     NuMtxTranslate((numtx_s *)lever, &lever->pos68);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Lever_Reset(LEVER *lever) {
     Lever_SetColour(lever);
     Lever_NewPos(lever, &lever->pos68);
@@ -556,13 +544,12 @@ void Lever_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Levers_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world == NULL) {
         return;
     }
-    LEVER *lever = (LEVER *)world->levers;
+    LEVER *lever = world->levers;
     if (lever == NULL) {
         return;
     }
@@ -592,7 +579,6 @@ void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Levers_Update(void *world_ptr, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     nuvec_s p;
@@ -662,7 +648,6 @@ void Levers_Update(void *world_ptr, void *unused, f32 dt) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Levers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     LEVERPROGRESS *progress = (LEVERPROGRESS *)progress_ptr;
     if (progress == NULL) {
@@ -674,7 +659,7 @@ void Levers_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     if (world == NULL) {
         return;
     }
-    LEVER *lever = (LEVER *)world->levers;
+    LEVER *lever = world->levers;
     if (lever == NULL) {
         return;
     }

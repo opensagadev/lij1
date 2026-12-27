@@ -148,8 +148,6 @@ static f32 NuSinApprox_6697e0(i32 angle) {
     return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
 }
 
-f32 NuSinApprox_6697e0(i32 angle);
-
 // from lb1 nu2api/numath/nuvec4_unk.cpp
 void FUN_006697e0(NUMTX *m, i32 *a) {
     f32 cosx = NuSinApprox_6697e0(a[0] + 0x4000);
@@ -296,7 +294,7 @@ f32 NuVecDiffVU0(NUVEC *a, NUVEC *b) {
 }
 
 static __forceinline f32 FsqrtInl(f32 f) {
-    f32 r = (f32)sqrt((double)f);
+    f32 r = (f32)sqrt(f);
     return r;
 }
 

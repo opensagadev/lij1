@@ -6,14 +6,6 @@
 #include <stdio.h>
 #include <string.h>
 
-static f32 NuSinApprox(i32 angle);
-
-static void NuPrim2DAddCLR(u32 c);
-
-static void NuPrimPushCoordSystemInline(i32 cs);
-
-static void NuPrimPopCoordSystemInline(void);
-
 typedef struct MENUFNINFO_s {
     u32 data[5];
     i16 memory_x;
@@ -439,8 +431,6 @@ void MenuRememberCursor(MENU *menu) {
 extern i32 g_menuback_sfx;
 extern i32 MenuA;
 extern i32 MenuValidated;
-extern i32 MenuStopDraw;
-extern f32 MenuAlpha;
 extern i32 CurrentMenuId;
 
 typedef void (*MENUEXITFN)(MENU *);
@@ -927,10 +917,8 @@ extern i32 saveload_freespace;
 extern i32 saveload_cardtype;
 extern i32 saveload_cardformatted;
 extern i32 saveload_filecorrupt;
-extern i32 saveload_savepresent;
 extern i32 memcard_slotsused;
 extern i32 MenuSaveOccurred;
-extern i32 memcard_cardchanged;
 extern i32 Menu_DisableCancel;
 extern i32 Menu_InSaveFlow;
 extern i32 Menu_LastFlow;
@@ -1041,8 +1029,6 @@ void FUN_006977c0(MENU *menu) {
         NewMenuBatte(0x3ed, -1, -1);
     }
 }
-
-void BackupMenu(void);
 
 void Unk_00697890(void) {
     memcard_cardchanged = 0;
@@ -1271,7 +1257,6 @@ void MenuUpdateSaveConfirm(MENU *menu) {
     }
 }
 
-extern i32 memcard_savestarted;
 extern f32 memcard_savemessage_delay;
 extern f32 memcard_saveresult_delay;
 extern i32 memcard_autosave;
@@ -1329,8 +1314,6 @@ void FUN_00697f00(MENU *menu) {
     }
 }
 
-void FUN_006977c0(MENU *menu);
-extern i32 saveload_slotused[];
 extern i32 g_unk00ad82bc;
 
 // from saga-pc gameapi/gamemenuall.cpp
@@ -1514,7 +1497,6 @@ struct MenuIdB {
 
 extern MenuIdxA g_unk00ad793c[];
 extern MenuIdB g_unk0096f9c0[];
-extern i32 g_unk00ad82bc;
 
 i32 Unk_00698300(void) {
     return g_unk00ad82bc;

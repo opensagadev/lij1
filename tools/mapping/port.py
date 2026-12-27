@@ -36,7 +36,6 @@ ROOT, SAGA = match.ROOT, sagapc_match.SAGA
 HITS = Path(os.environ.get("HITS", match.BUILD / "sagapc-hits.tsv"))
 DONOR = os.environ.get("DONOR", "saga-pc")  # with SAGA_PC and HITS: another project laid out like it
 QUOTED = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
-UNPAIRED = "// Not paired with a LIJ1 address: the functions here need it.\n"
 short = sagapc_match.short
 
 
@@ -311,8 +310,6 @@ class Port:
                     continue
                 if p in self.addr:
                     note = f"// FUNCTION: {match.MODULE} 0x{self.addr[p]:08x}\n"
-                elif p.kind == "function":
-                    note = UNPAIRED
                 elif p.name in self.globals:
                     note = f"// GLOBAL: {match.MODULE} 0x{self.globals[p.name]:08x}\n"
                 out.append(gap + body[:at] + note + body[at:])

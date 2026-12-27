@@ -154,7 +154,6 @@ void NuPSFileInitDevices(i32 unused0, i32 unused1, i32 unused2) {
 
 static char g_nuFileAppDirectory[256];
 
-extern "C" char *strcpy(char *dst, const char *src);
 #pragma intrinsic(strcpy)
 
 void NuFileSetAppDirectory(char *dir) {

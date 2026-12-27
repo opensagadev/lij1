@@ -256,7 +256,6 @@ struct F8View {
     f32 f8;
 };
 
-extern void *g_unk009c4aec;
 struct nugscn_s;
 
 nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
@@ -336,10 +335,6 @@ extern char *g_unk0090a92c;
 
 extern i32 g_unk00909924;
 
-extern i32 g_unk009b559c;
-
-extern i32 Text_Language;
-
 void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end);
 
 // from saga-pc legogame/startup.cpp
@@ -367,8 +362,6 @@ void LoadPermLoadSaveIconScene(void) {
 }
 
 extern i32 g_unk00ac1618;
-
-void NuRndrRect2di(i32 a, i32 b, i32 c, i32 d, u32 e, i32 f);
 
 void FUN_004fb660(i32 unused, i32 unused2, f32 v) {
     u32 c = ((u32)(i32)(v * 100.0) << 24) | 0xffffff;
@@ -488,7 +481,6 @@ struct Unk00ace880 {
     f32 f54; // 0x54
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new(size_t, void *p) {
     return p;
 }
@@ -525,8 +517,6 @@ struct PC_CONTROL_CONFIG {
 };
 
 typedef struct nusound_filename_info_s nusound_filename_info_s;
-
-void FUN_004fb660(i32 unused, i32 unused2, f32 v);
 
 #define THINGS_BUF (&things_buffer)
 #define THINGS_END (&things_buffer_end)

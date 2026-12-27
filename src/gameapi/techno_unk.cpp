@@ -179,7 +179,6 @@ extern i32 g_unklb1x009604e8;
 extern i32 HIGHGAMEOBJECT;
 extern char *g_unklb1x00ab364c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 char *FindGameObjectByOwner(i32 a, char *skip, i32 c) {
     if (g_unklb1x009604e0 == -1 || g_unklb1x009604e4 == -1 || g_unklb1x009604e8 == -1) {
         return 0;
@@ -416,7 +415,6 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Grapples_Load(void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     char special_name[256];
@@ -491,7 +489,6 @@ i32 Grapples_Load(void *world_ptr, void *unused) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *Grapples_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     world->grapples = NULL;
@@ -547,7 +544,6 @@ static void Grapple_ResetShadow(GRAPPLE *grapple, nuvec_s *offset, nuvec_s *posi
 
 extern i32 blowup_gizmotype_id;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Grapple_Reset(GRAPPLE *grapple, nuvec_s *offset) {
     Grapple_ResetShadow(grapple, offset, &grapple->position, grapple->has_terrain_platform);
     if (grapple->ground_position.y != 2000000.0) {
@@ -577,7 +573,6 @@ static void Grapple_Reset(GRAPPLE *grapple, nuvec_s *offset) {
 }
 
 extern nuvec_s GrapplePointOffset;
-extern GRAPPLE DynamicGrapple[4];
 
 GRAPPLE *DynamicGrapple_FindNearest(i32 unused, nuvec_s *pos) {
     f32 best = 1e9f;
@@ -637,7 +632,6 @@ i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // Draws every dynamic grapple (register convention: world in edi, count in
 // eax, first grapple in ecx).
-// Not paired with a LIJ1 address: the functions here need it.
 static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
     if (world != 0 && g != 0) {
         numtx_s m;
@@ -692,7 +686,6 @@ void EnableShadowMapRendering(i32 enable);
 
 void ResetShadowMapRendering();
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Grapples_Draw(void *world, void *unused, f32 dt) {
     NuFmod(GameTimer.time_elapsed, 5.0f);
     NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
@@ -702,7 +695,6 @@ void Grapples_Draw(void *world, void *unused, f32 dt) {
     ResetShadowMapRendering();
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Grapples_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GRAPPLEPROGRESS *progress = (GRAPPLEPROGRESS *)progress_ptr;
@@ -745,7 +737,7 @@ void MtxCalcCheapFaceY(f32 *m, f32 *pos) {
     v.x = -vp[0];
     v.y = 0.0f;
     v.z = -vp[8];
-    NuVecNorm((nuvec_s *)&v, (nuvec_s *)&v);
+    NuVecNorm(&v, &v);
     m[0] = v.x;
     m[1] = v.y;
     m[2] = v.z;
@@ -755,7 +747,7 @@ void MtxCalcCheapFaceY(f32 *m, f32 *pos) {
     w.x = -vp[2];
     w.y = 0.0f;
     w.z = -vp[10];
-    NuVecNorm((nuvec_s *)&w, (nuvec_s *)&w);
+    NuVecNorm(&w, &w);
     m[8] = w.x;
     m[9] = w.y;
     m[10] = w.z;
@@ -842,7 +834,6 @@ i32 Grapples_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Grapples_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     for (i32 i = 0; i < world->grapple_count; i++) {
@@ -904,7 +895,6 @@ void Grapples_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Grapples_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GRAPPLEPROGRESS *progress = (GRAPPLEPROGRESS *)progress_ptr;
@@ -939,8 +929,6 @@ struct Unklb1x_5aa_e80Plr {
     u8 pad200[0x257 - 0x200];
     u8 b257;
 };
-
-f32 NuFmod(f32 a, f32 b);
 
 ADDGIZMOTYPE *Grapples_RegisterGizmo(i32 type_id) {
     static char *name = "Grapple";
@@ -1163,10 +1151,6 @@ struct TechnoView_lb1x005adb00 {
     signed char id;
 };
 
-extern i32 g_unklb1x009604e0;
-extern i32 g_unklb1x009604e4;
-extern i32 g_unklb1x009604e8;
-
 struct TechnoView_lb1x005ac110 {
     char pad0[0x9bc];
 
@@ -1358,9 +1342,6 @@ struct GrappleCameraView {
 
 #define GRAPPLE_PACKET(obj) ((ANIMPACKET_s *)((char *)(obj) + 8))
 #define GRAPPLE_CAMERA ((GrappleCameraView *)GameCam)
-
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-extern i32 g_unklb1x009604e0;
 
 struct Unklb1x005ade70Inner {
     char pad0[0x30];

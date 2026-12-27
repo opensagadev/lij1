@@ -14,7 +14,6 @@ extern char *g_unk00a31e90;
 void FUN_00581b30(char *light);
 extern ChainOwnerB *g_unk02a1220c;
 extern char g_unk02a121ff;
-extern i32 nuvec_zero[3];
 
 struct RtlFoglb1x0058f540 {
     f32 start;
@@ -43,7 +42,6 @@ struct RtlSetlb1x0058f540 {
     RtlFoglb1x0058f540 fog[32];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline RtlFoglb1x0058f540 *fogAlloc0058f540() {
     i32 slot = g_unk02a121ff;
     if (g_unk009324bc[slot] == 0) {
@@ -329,7 +327,6 @@ struct Unk00585c00Obj {
 #pragma optimize("", off)
 
 void Unk_00586220(i32 a);
-extern unsigned __int64 g_unk00a8e860;
 
 void Unk00585ae0(Unk00585720Obj *obj) {
     while (obj && obj->IsB4NotThree()) {
@@ -439,7 +436,6 @@ struct Unk00585740Obj {
     void Init();
 };
 
-extern i32 g_unk00a32048;
 extern u32 g_unk00a8e878;
 extern u32 g_unk00a8e86c[];
 extern u32 g_unk00a8e87c;
@@ -538,7 +534,6 @@ i32 Unk00585fb0Obj::GetFirst() {
 }
 
 #pragma optimize("", on)
-extern u32 g_unk00a8e87c;
 extern void(__stdcall *g_unk02a17954)(u32, i32, i32);
 
 #pragma optimize("", off)
@@ -621,7 +616,6 @@ void Unk_00586220(i32 a) {
 
 extern "C" int sprintf(char *dst, const char *fmt, ...);
 
-extern "C" u32 strlen(const char *s);
 #pragma intrinsic(strlen)
 
 void Unk_00586470(char *);
@@ -740,9 +734,6 @@ void Unk00585740Obj::Init() {
         Unk_005856a0((Unk005856a0Obj *)((char *)this + 0x808 + i * 0x5c0));
     }
 }
-
-extern i32 g_unk00a32048;
-extern Unk00586570Obj *g_unk00a8e858;
 
 Unk00586570Obj *Unk00585930(void) {
     Unk00586570Obj *o = 0;
@@ -1022,7 +1013,6 @@ void Unk_00586ae0(void) {
 void Unk_00586af0(void) {
 }
 
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 struct ThingRemoveData;
 struct ThingLevelData;
 struct ThingResetData;
@@ -2198,7 +2188,6 @@ void ThingManager::EffectsThings(ThingRenderData *data) {
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_unk_005871d0(f32 *v, f32 a, i32 i) {
     NuVec4Set(v, a, a, a, a);
 }
@@ -2555,20 +2544,15 @@ struct Unk00588d10Obj {
 
 char NuFilePeekCharUnk006b5880(int file);
 
-unsigned char NuFileReadUnsignedChar(int file);
-
-// Not paired with a LIJ1 address: the functions here need it.
 inline bool Unk00588d10Obj::Eof() {
     return NuFilePeekCharUnk006b5880(file) < 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline i32 Unk00588d10Obj::ReadChar() {
     col++;
     return (char)NuFileReadUnsignedChar(file);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Unk00592b00Assign(Unk00587b90Obj *dst, const char *s) {
     memset(dst->data, 0, dst->cap);
     dst->len = NuStrLen(s);
@@ -2623,7 +2607,7 @@ void Unk5883d0Node::Attach(const char *name, UnkList00587d10 *list) {
         }
     } else {
         Unk005888e0Node *node = ((Unk005888e0List *)this)->Add((void *)name);
-        for (UnkListObj *e = list->head; e; e = (UnkListObj *)e->next) {
+        for (UnkListObj *e = list->head; e; e = e->next) {
             ((Unk005888e0List *)node)->AddNode(e);
         }
     }
@@ -2796,8 +2780,6 @@ struct Unk00588e70Obj {
 
 void Unk_00586ae0(i32 a, i32 b, i32 c, const char *d, const char *e);
 
-int NuAToI(const char *s);
-
 void Unk00588e70Obj::Pack(u32 *out) {
     FUN_00588a20(0);
     const char *t = name;
@@ -2867,8 +2849,6 @@ struct Unk005890a0Obj {
     void FUN_00588a20(i32 b);
     void Fn(i32 a, i32 b);
 };
-
-f32 NuAToF(char *string);
 
 struct Unk00589040Obj {
     virtual void Slot0();
@@ -2950,8 +2930,6 @@ struct Unk00589100Obj {
     void Fn(i32 a, i32 *out);
 };
 
-int NuAToI(const char *s);
-
 void Unk00589100Obj::Fn(i32 a, i32 *out) {
     if (Slot1()) {
         FUN_00588e70(a);
@@ -2970,8 +2948,6 @@ struct Unk00589140Obj {
     char *text;
     void Fn(i32 a, f32 *out);
 };
-
-f32 NuAToF(char *string);
 
 void Unk00589140Obj::Fn(i32 a, f32 *out) {
     if (Slot1()) {

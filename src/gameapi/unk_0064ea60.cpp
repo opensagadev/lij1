@@ -7,7 +7,6 @@ extern i32 (*g_unk00ad4a80)(void);
 extern f32 g_unk00ad4a88;
 
 #include "lb1/gameapi/gamepads_unk.h"
-extern i32 Paused;
 
 struct MovieFrameData {
     f32 frame_time;

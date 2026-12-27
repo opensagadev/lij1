@@ -5,7 +5,6 @@
 #include <stddef.h>
 #include <stdio.h>
 
-static f32 NuSinApprox(i32 angle);
 struct numtx_s;
 struct nuvec_s;
 struct VUFNT;
@@ -90,15 +89,15 @@ void FUN_00620cb0(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale, u3
     f32 height;
     f32 full_width;
     NuQFntSetJustifiedTolerances(1.2f, 1.2f);
-    NuMtxSetIdentity((struct numtx_s *)&matrix);
-    NuMtxSetRotationX((struct numtx_s *)&matrix, 0);
-    NuMtxRotateY((struct numtx_s *)&matrix, 0);
-    NuMtxRotateZ((struct numtx_s *)&matrix, angle);
-    NuMtxTranslate((struct numtx_s *)&matrix, (struct nuvec_s *)&origin);
-    NuMtxTranslate((struct numtx_s *)&matrix, (struct nuvec_s *)&position);
-    NuMtxMul((struct numtx_s *)&matrix, (struct numtx_s *)&matrix, (struct numtx_s *)NuCameraGetAxes2());
+    NuMtxSetIdentity(&matrix);
+    NuMtxSetRotationX(&matrix, 0);
+    NuMtxRotateY(&matrix, 0);
+    NuMtxRotateZ(&matrix, angle);
+    NuMtxTranslate(&matrix, &origin);
+    NuMtxTranslate(&matrix, &position);
+    NuMtxMul(&matrix, &matrix, NuCameraGetAxes2());
     NuQFntSet(g_unk00ad8398);
-    NuQFntSetMtx(g_unk00ad8398, (struct numtx_s *)&matrix);
+    NuQFntSetMtx(g_unk00ad8398, &matrix);
     NuQFntPushPrintMode(4);
     NuQFntSetCoordinateSystem(4);
     NuQFntSetColour(g_unk00ad8398, colour);
@@ -286,7 +285,6 @@ struct StatusPacket64 {
 };
 
 #include "lb1/gameapi/gamepads_unk.h"
-extern char *Game_OptionsSave;
 
 void UpdateRumble(RUMBLE_PACKET_RESOURCE *packet);
 
@@ -493,7 +491,6 @@ struct StatusWorld64;
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 struct StatusArea64;
-extern f32 STATSPOSY;
 
 #define STATUS_AREA(i) (((StatusAreaData64d2c0 *)g_unklb1x00aca554)[i])
 #define STATUS_EPISODE(i) (((StatusEpisode64d2c0 *)g_unklb1x00ad11c0)[i])
@@ -556,7 +553,6 @@ struct StatusWorldMiniKit64 {
     StatusObject64 *objects;
 };
 struct StatusWorld64;
-extern WORLDINFO_s *WORLD;
 
 struct Unk0064f380Entry {
     char pad0[8];
@@ -600,10 +596,8 @@ struct StatusMiniKitRow64 {
     char pad4[0x3c - 4];
 };
 
-extern f32 STATSPOSY;
 extern i32 g_unk00939940;
 struct StatusWorld64;
-extern WORLDINFO_s *WORLD;
 
 extern "C" i32 AddGameDebris(void *system, i32 type, NUVEC *position);
 
@@ -651,7 +645,6 @@ struct StatusArea64 {
     char pad90[0xbc - 0x90];
 };
 struct StatusWorld64;
-extern WORLDINFO_s *WORLD;
 
 struct Unklb1x0064f480Info {
     u8 pad0[0x7c];
@@ -698,8 +691,6 @@ struct FadeSystem {
     i32 SetFade(FADETYPE const &type, u32 frames);
 };
 
-extern WORLDINFO_s *WORLD;
-
 // One minikit model set of the world, 0x18 each from 0x2994.
 struct StatusMiniKitSet64 {
     void *scene;
@@ -723,12 +714,6 @@ struct Unk00650720Episode {
     i16 type; // 0x4
     u8 pad6[0x20 - 6];
 };
-
-extern u8 g_unk00ad24a4[];
-extern f32 STATSPOSY;
-extern f32 g_unk00918a64;
-
-void Unk_UpdateAllRumble();
 
 struct StatusArea650df0 {
     u8 pad0[4];

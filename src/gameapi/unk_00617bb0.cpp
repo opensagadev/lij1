@@ -276,8 +276,6 @@ struct Unklb1x_5f0_f60Item {
     Unk5f0f60Cnt *p8;
 };
 
-extern f32 FRAMETIME;
-
 struct Unk5d47c0 {
     char pad0[0x30];
     nuvec_s pos;
@@ -1611,7 +1609,6 @@ struct PIObj {
 
 #define PIOBJ(object) ((PIObj *)(object))
 
-WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 struct GameObject_s;
 
 struct Pk635180Ent {
@@ -1701,8 +1698,6 @@ struct MkdCam {
     char pad[0x11c];
     nuvec_s position;
 };
-
-WORLDINFO_s *WorldInfo_CurrentlyActive(void);
 
 void ResetCoinPacket(COINPACKET_s *packet) {
     if (packet != 0) {
@@ -1998,8 +1993,6 @@ struct Unklb1x_639_1b0Obj {
     i16 plat;
     char pad15be[0x1648 - 0x15be];
 };
-
-extern f32 FRAMETIME;
 
 struct Unk0063a2f0Def {
     char pad0[0x13c];

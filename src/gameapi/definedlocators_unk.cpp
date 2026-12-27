@@ -111,7 +111,6 @@ static i32 RedirectTextFile(char *text, char *filename, i32 name_size, i32 *char
 
 // Keeps RedirectTextFile alive and static until its caller (in charconfig) is
 // in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_00601dd0(char *a, char *b, char *name, i32 *ids) {
     if (RedirectTextFile(a, name, 64, ids) == 1) {
         RedirectTextFile(b, name, 64, ids + 1);

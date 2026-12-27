@@ -22,8 +22,6 @@ typedef struct QFntFile_s {
     NUMTL *mtl; // 0x40
 } QFNTFILE;
 
-extern i32 numtl_renderplane;
-
 extern "C" void NuMtlUpdatePS(NUMTL *material);
 
 #include "lb1/nu2api/nucore/nuthread.h"
@@ -34,24 +32,19 @@ extern QFntLoadMtl **g_unk029f4108;
 static u8 *g_unk029ef2e8;
 static i32 g_unk029f2320;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuErrorUnk006d46c0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_006d46c0_70acb0(void *p) {
     NuErrorUnk006d46c0(p);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_006d46e0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_006d46d0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_006d46d0_70acb0(void *p) {
     Unk_006d46d0(p);
 }
@@ -77,7 +70,6 @@ struct NUMTL_PS;
 
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) QFntLoadMtl *FUN_006fdbf0(i32 is_3d, i32 count, u32 plane) {
     QFntLoadMtl *m = NULL;
     QFntLoadMtl *prev = NULL;
@@ -128,17 +120,14 @@ static __declspec(noinline) QFntLoadMtl *FUN_006fdbf0(i32 is_3d, i32 count, u32 
     return m;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUMTL *NuMtlCreate(i32 count) {
     return (NUMTL *)FUN_006fdbf0(0, count, numtl_renderplane);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUMTL *NuMtlCreate3D(i32 count) {
     return (NUMTL *)FUN_006fdbf0(1, count, numtl_renderplane);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 NuMtlSetCurrentRenderPlane(i32 plane) {
     i32 old;
     if (plane >= 24 || plane < 0) {
@@ -149,7 +138,6 @@ static inline i32 NuMtlSetCurrentRenderPlane(i32 plane) {
     return old;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuMtlUpdate(NUMTL *mtl) {
     NuMtlUpdatePS(mtl);
     mtl->version++;
@@ -185,11 +173,8 @@ extern "C" int sprintf(char *, const char *, ...);
 
 extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 
-i32 NuTexRead(char *path, u32 *cursor, u32 limit);
-
 void NuTexDestroy(int);
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void NuQFntMove2d(QFNTFILE *font, f32 x, f32 y, f32 z) {
     if (g_unk029f3b9c < 16) {
         g_unk029ee5f8[g_unk029f3b9c++] = g_unk029f3b94;
@@ -242,7 +227,6 @@ i32 findrange(NUHGOBJ_EVAL *object, i32 first_joint);
 
 // Joints to play from first_joint on: its subtree, or all of them for 0
 // (as FUN_00703540 counts them).
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 JointRangeCount(Unk00704980Obj *obj, i32 first_joint) {
     i32 count;
     if (first_joint != 0) {
@@ -262,7 +246,6 @@ struct numtx_s;
 union DWA_CURVE_CELL;
 
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
-extern NUMTX numtx_identity;
 
 struct Unk00704b60Obj {
     char pad0[0x168];
@@ -300,7 +283,6 @@ void FUN_00703540(Unk0072e970Buf *buf, Unk0072ee60Anim *anim, f32 t, i32 a, f32 
 
 void FUN_006e5300(Unk0072ee60Anim *anim, f32 t, Unk0072e970Buf *buf, f32 w, i32 a, i32 b, f32 *out, Unk00704980Obj *obj);
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void FUN_00704e70(Unk00704980Obj *obj, Unk0072ee60Anim *a1, f32 t1, Unk0072ee60Anim *a2, f32 t2, f32 w, void *a4, void *a5, void *a6,
                          void *a7, void *a8) {
     Unk0072e970Buf buf;
@@ -669,7 +651,6 @@ void transposeClipPlanes(NUPORTAL_FRUSTUM *frustum);
 void NuVecCross(NUVEC *out, const NUVEC *left, const NUVEC *right);
 extern NUMTX NuPortalLocalView;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 intersectPortalExtents(NUVEC *minimum, NUVEC *maximum, NUVEC *first_minimum, NUVEC *first_maximum, NUVEC *second_minimum,
                                   NUVEC *second_maximum) {
     if (second_maximum->x <= first_minimum->x || second_maximum->y <= first_minimum->y || second_minimum->x >= first_maximum->x ||
@@ -699,7 +680,6 @@ static i32 intersectPortalExtents(NUVEC *minimum, NUVEC *maximum, NUVEC *first_m
     return 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 clipPortalAgainstFrustrum(PortalScene *scene, i16 room_id, NUPORTAL *portal, NUPORTAL_FRUSTUM *frustum, i16 next_room) {
     i32 total_inside;
     i32 plane_index;
@@ -734,7 +714,6 @@ static i32 clipPortalAgainstFrustrum(PortalScene *scene, i16 room_id, NUPORTAL *
     return total_inside == frustum->plane_count * portal->vertex_count ? 1 : 2;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static NUPORTAL_FRUSTUM *buildPortalFrustrum(NUPORTAL *portal, i32 room_id) {
     NUPORTAL_FRUSTUM *frustum = allocateFrustrum(portal->vertex_count);
     NUVEC camera_position;
@@ -877,9 +856,7 @@ extern i32 PCPortalsEnabled;
 extern i32 *NuPortalFrustumCount;
 extern NUPORTAL_FRUSTUM **NuPortalFrusta;
 extern NUCAMERA *NuPortalCamera;
-extern NUMTX NuPortalLocalView;
 extern NUPLANE NuPortalNearPlane;
-extern NUPLANE NuPortalCameraPlane;
 extern NUVEC NuPortalBoundsMinusOne;
 extern NUVEC NuPortalBoundsOne;
 extern i32 NuPortalDebugDraw;
@@ -954,7 +931,6 @@ struct Unk00707770Scene {
 
 int FUN_006fe3d0(Unk00707770Scene *scene, int id);
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) void NuTexAddReference(i32 tex_id, Unk00707770Scene *scene) {
     if (tex_id <= 0) {
         return;
@@ -1154,7 +1130,6 @@ i32 NuFileReadInt(int file);
 
 u32 NuFileReadUnsignedInt(int file);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006d46b0(...) {
 }
 
@@ -1236,8 +1211,6 @@ struct Unklb1x00731b70Scene {
 
 i32 NuInitItemLinks(Unklb1x00731b70Scene *scene, u32 *buf, u32 end, char *path);
 
-void FUN_007077e0(Unk007077e0Scene *s);
-
 void FUN_006c7880(Unklb1x00731b70Scene *scene);
 extern volatile i32 g_unklb1x029f4004;
 extern Unklb1x00731b70Node *g_unk029f3ba8;
@@ -1247,7 +1220,6 @@ extern i32 g_unk00ae0628;
 static Unklb1x00731b70Prog *g_texAnmProgs = 0;
 extern int DAT_lb1x00adf6d4;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void QfntTexAnimAddList(Unk00731b70Anim *anims) {
     Unklb1x00731b70Node *node;
     if (anims == 0) {
@@ -1271,7 +1243,6 @@ static __forceinline void QfntTexAnimAddList(Unk00731b70Anim *anims) {
     NuThreadCriticalSectionEnd(g_unk0097825c);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static Unklb1x00731b70Scene *FUN_lb1x00731b70(char *path, u32 *buf, variptr_u end, u32 *data) {
     char converted_path[1024 + 1];
     Unklb1x00731b70Scene *scene;
@@ -1526,7 +1497,6 @@ void NuPtrBlockRelocate(void *block, unsigned int base);
 // The original passes buf and size too; the callee reads only two arguments.
 void PCRebaseNativeScene(struct NUGSCN_s *scene, u32 delta, u32 *buf, u32 size);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_006c7b90(...) {
 }
 struct NuTex;
@@ -1536,7 +1506,6 @@ extern i32 g_unk029ef2fc;
 static i32 *g_unk029f24ac = 0;
 static i32 g_unk029e7428 = 0;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline Unk00707960Tex *QfntTexGetDimensions(i32 tid) {
     if (tid <= 0) {
         return 0;
@@ -1544,7 +1513,6 @@ static inline Unk00707960Tex *QfntTexGetDimensions(i32 tid) {
     return g_unk029f2308[tid - 1];
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 QfntTexGetRefCount(i32 tid) {
     Unk00707960Tex *t = QfntTexGetDimensions(tid);
     if (t != 0) {
@@ -1553,7 +1521,6 @@ static inline i32 QfntTexGetRefCount(i32 tid) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void QfntTexDestroy(i32 tid) {
     i32 index = tid - 1;
     if (QfntTexGetRefCount(tid) <= 0) {
@@ -1567,7 +1534,6 @@ static inline void QfntTexDestroy(i32 tid) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 QfntTexCreateNative(Unk00707960Tex *tex) {
     if (tex == 0) {
         return 0;
@@ -1584,7 +1550,6 @@ static inline i32 QfntTexCreateNative(Unk00707960Tex *tex) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 Unklb1x00731b70Scene *FUN_lb1x00732220(Unklb1x00731b70Scene *scene, u32 *buf) {
     u32 saved[0xa7];
     u32 size;
@@ -1645,10 +1610,6 @@ struct Unk007083b0Obj {
     int *items;
     int count;
 };
-
-extern int DAT_lb1x00adf6d4;
-
-void _NuMtlUpdatePS(void *mtl);
 
 // nu2api/nu3d, file unknown: NuMotionFilterGen::initResources (RTTI vtable
 // 0x89842c slot 1; Mac binds four shader parameters by name).
@@ -1731,7 +1692,6 @@ extern i32 PS2_VREZ_W;
 extern i32 PS2_REZ_W;
 extern i32 PS2_VCNTR_Y;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NuFdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
         return 0.0f;
@@ -1876,8 +1836,6 @@ typedef struct NUHGOBJ_EVAL_7084f0 {          // size 0x1c4
     NUVEC bounds_max;                         // 0x1b8
 } NUHGOBJ_EVAL_7084f0;
 
-extern i32 size;
-
 void NuGScnRemove(NUGSCN_7084f0 *scene);
 
 struct nugscn_s;
@@ -1950,8 +1908,6 @@ void NuVpSetSize(f32 width, f32 height) {
     NuVpSetSize2(new_width, new_height);
 }
 
-void NuTexDestroy(int);
-
 struct NuTexDim70aa00 {
     i32 width;
     i32 height;
@@ -1960,12 +1916,9 @@ struct NuTexDim70aa00 {
 };
 struct Unk00707960Tex;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NuTexDim70aa00 *Unk_TexDim(i32 id) {
     return id <= 0 ? 0 : ((NuTexDim70aa00 **)g_unk029f2308)[id - 1];
 }
-
-void NuStrCat(char *dst, const char *src);
 
 // The original passes end too; the callee reads only two arguments.
 i32 NuTexRead(char *path, u32 *cursor, i32 end);
@@ -2045,7 +1998,6 @@ extern DynItem708870 *g_unk029f407c;
 extern DynList708870 **g_unk029f40c8;
 extern i32 g_unk029f40d4;
 extern u32 g_unk029f40e8;
-extern i32 g_unk029f4104;
 extern u32 g_unk029f410c;
 extern u32 g_unk029f4110;
 extern u8 *g_unk029f4114;
@@ -2058,7 +2010,6 @@ extern DynItem708870 *g_unk029f413c;
 // Declared as PrimMtl** further down.
 struct PrimMtl;
 struct QFntLoadMtl;
-extern QFntLoadMtl **g_unk029f4108;
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuDisplayListCreateDynMtlList)
 void FUN_00708870(int buffer_ptr, int end) {
@@ -2287,7 +2238,6 @@ struct DrawBucket00708f20 {
     void **l1;
 };
 
-extern i32 g_unk029f424c;
 extern DrawBucket00708f20 *g_unk029f41ec[];
 
 void NuDisplayListDrawItems(void *items);
@@ -2396,7 +2346,6 @@ extern void Unk_00585b90(i32 id);
 extern i32 g_unk029f51d4;
 extern i32 g_unk009cc4c4;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006f8d20(Unk006f8d20 *self) {
     if (self->vals == NULL) {
         return;
@@ -2429,7 +2378,6 @@ static void FUN_006f8d20(Unk006f8d20 *self) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006f8e70(Unk006f8d20 *self) {
     Unk006f8d20 *s = self;
     Unk_00585b90(g_unk029f51d4);
@@ -2479,7 +2427,6 @@ static void FUN_006f8e70(Unk006f8d20 *self) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006f9c50(Unk6f9c50 *s) {
     i32 e = 0;
     if (s == 0 || s->table == 0 || *(i32 *)s->table == 0) {
@@ -2522,14 +2469,9 @@ void FUN_006f7a00(void);
 void Unk_006c85d0(void);
 
 void FUN_006f9d80(void);
-extern volatile i32 g_unk00ae064c;
 extern i32 g_unk029f3c70;
 extern Unk006f8d20 *g_unk029f3c74[];
-extern char g_unk029f4074[];
-extern void *g_unk029f418c[24];
 struct numtl_s;
-
-extern "C" void NuMtlUpdatePS(numtl_s *material);
 
 void NuMemSet128(void *dst, u8 value, i32 count);
 
@@ -2627,12 +2569,10 @@ struct SceneListlb1x_733_170 {
     Scene733170 *scenes[1];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline u32 AlignUp(u32 value, u32 align) {
     return (value + (align - 1)) & ~(align - 1);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void ResetSceneBeforeFramePC(Scene733170 *scene, i32 force) {
     i32 blocks;
     u32 i;
@@ -2644,7 +2584,7 @@ static void ResetSceneBeforeFramePC(Scene733170 *scene, i32 force) {
                     (static_cast<i32>((scene->material_count + 7) >> 3) >> 4) + 1);
     }
     if (scene->clip_count != 0) {
-        blocks = (((static_cast<i32>(scene->clip_count) + 7) / 8) * 2) / 16 + 1;
+        blocks = (((scene->clip_count + 7) / 8) * 2) / 16 + 1;
         NuMemSet128(scene->clip_used[(scene->render_flags >> 15) & 1], 0, blocks);
         if (force != 0) {
             NuMemSet128(scene->clip_used[((scene->render_flags >> 15) ^ 1) & 1], 255, blocks);
@@ -2664,7 +2604,6 @@ static void ResetSceneBeforeFramePC(Scene733170 *scene, i32 force) {
     scene->render_flags &= ~14u;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void InsertSortlb1x_733_170(SortPrilb1x_733_170 *node) {
     SortPrilb1x_733_170 *prev = NULL;
     SortPrilb1x_733_170 *cur = (SortPrilb1x_733_170 *)g_unk029f4184;
@@ -2689,7 +2628,6 @@ static __forceinline void InsertSortlb1x_733_170(SortPrilb1x_733_170 *node) {
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp (NuDisplaySceneClone)
-// Not paired with a LIJ1 address: the functions here need it.
 Scene733170 *NuDisplaySceneClone(Scene733170 *source, VARIPTR *buffer, VARIPTR buffer_end) {
     u32 original;
     Scene733170 *scene;
@@ -2910,8 +2848,6 @@ struct ClipVisibility7096e0 {
     u8 *instance_tree_bits; // 0x24
 };
 
-extern u32 **g_unk029f3978;
-extern i32 PCPortalsEnabled;
 extern NUVEC g_unk029f39b0;
 extern f32 g_unk029f39b4;
 extern f32 g_unk029f39b8;
@@ -2923,21 +2859,18 @@ struct Unk00701d50Obj;
 
 void FUN_00701d50(Unk00701d50Obj *obj);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void SetBit7096e0(u8 *bits, u32 n) {
     u32 byte = n >> 3;
     u8 *p = bits + byte;
     *p |= (u8)(1 << (n - byte * 8));
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void VecSub7338b0(NUVEC4 &out, const NUVEC4 &a, const NUVEC4 &b) {
     out.x = a.x - b.x;
     out.y = a.y - b.y;
     out.z = a.z - b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline f32 LenSq7096e0(const NUVEC4 &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
@@ -3026,7 +2959,6 @@ namespace {
 struct DynLight70ebd0;
 extern DynLight70ebd0 *nuspecial_shadow_manager;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline bool TestBounds00709a20(Frustum00709a20 *set, const NUVEC4 *bounds, const NUVEC4 *half, i32 group) {
     __declspec(align(16)) NUVEC extent;
     extent.x = half->x;
@@ -3171,7 +3103,6 @@ struct RPV_PREFIX {
 };
 
 extern RPV_PREFIX RenderPostViewportPrefix;
-extern NUCAMERA global_camera;
 extern u8 g_unk029e7328[];
 
 void RenderPostViewportReset(void);
@@ -3179,8 +3110,6 @@ void RenderPostViewportReset(void);
 extern "C" void RenderPostClearScreen(void);
 
 extern "C" u8 NuPrim2DAddCLR(i32 minimum_unused, i32 maximum_unused, f32 value);
-
-float NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
@@ -3209,7 +3138,6 @@ extern Unk029dde20 **g_unk029dde20;
 extern i32 g_unk029dde2c; // coordinate-system stack depth
 extern i32 g_unk00b0b9f8[];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuPrim2DAddCLR(u32 c) {
     if (g_unk029ddd03) {
         (*g_unk029dde20)->colour = ((c >> 16) & 0xff) + ((c & 0xff) << 16) + (c & 0xff000000) + (c & 0xff00);
@@ -3218,7 +3146,6 @@ static void NuPrim2DAddCLR(u32 c) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuPrim2DAddUVInline(f32 u, f32 v) {
     Unk029dde20 *vtx = *g_unk029dde20;
     vtx->u = u;
@@ -3586,7 +3513,7 @@ Unk0070ad70Obj::Unk0070ad70Obj() : flag(0) {
     }
     fb0 = 0.0f;
     fb4 = 0.0f;
-    vtbl = (void **)&DAT_00869ec4;
+    vtbl = &DAT_00869ec4;
     fb8 = 1.0f;
 }
 
@@ -3784,11 +3711,9 @@ struct Frustum0070cc50 {
     void FUN_0070ce50();
 };
 
-extern u32 **g_unk029f3978;
 extern u32 g_unk029f2300;
 extern f32 g_unk029f39c0;
 extern f32 g_unk029f39c8;
-extern f32 g_unk029f39cc;
 extern f32 g_unk029f39d0;
 extern "C" NUMTX CameraMtx;
 extern f32 g_unk00978cf8[3];
@@ -4068,14 +3993,12 @@ void PostShadowSelectHandlers(i32 mode);
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
 // Cursor-bump placement allocators (16-byte aligned), as in the callers.
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new(size_t sz, char **cur) {
     u32 p = ((u32)*cur + 15) & ~15;
     *cur = (char *)(p + sz);
     return (void *)p;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new[](size_t sz, char **cur) {
     *cur = (char *)(((u32)*cur + 15) & ~15);
     void *p = *cur;
@@ -4113,7 +4036,6 @@ struct Unk6df570Mtx {
     f32 f[16];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006df570(Item0070d150 *in, Out0070d150 *out) {
     Unk6df570Mtx m;
     Unk6df570Mtx a;
@@ -4141,7 +4063,6 @@ static void FUN_006df570(Item0070d150 *in, Out0070d150 *out) {
     *(Unk6df570Mtx *)((char *)out + 0x10) = c;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006df630(Item0070d150 *in, Out0070d150 *out) {
     Unk6df570Mtx m;
     Unk6df570Mtx a;
@@ -4169,7 +4090,6 @@ static void FUN_006df630(Item0070d150 *in, Out0070d150 *out) {
     *(Unk6df570Mtx *)((char *)out + 0x10) = c;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006df6f0(Src00737320 *src, Out0070d150 *out) {
     NUMTX inv;
     NUMTX copy1;
@@ -4206,7 +4126,6 @@ Out0070d150 *FUN_0070d150(Src00737320 *src, Item0070d150 *item, char **cursor, i
     return out;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_0070d240(ShadowSet0070d240 *set) {
     ShadowMtx0070d240 axis;
     axis.m[0] = 1.0f;
@@ -4276,16 +4195,12 @@ go:
     PostShadowSelectHandlers(0);
 }
 
-extern "C" void *NuPtrBlockFix(void *block);
-
 extern void FUN_006e3140(void *a, u32 base, u32 extra);
 
 extern void *FUN_007023a0(void *h, u32 base, i32 mode, u32 extra);
 struct Fix0072c220A;
 
 extern Fix0072c220A *FUN_00702230(Fix0072c220A *a, u32 base);
-
-extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 
 struct AnimHeader0070d410 {
     i32 size;
@@ -4366,12 +4281,6 @@ void *FUN_0070d510(void **data, VARIPTR *cursor) {
 }
 
 extern void FUN_00703650(i32 a, i32 b, f32 c, i32 d);
-
-extern "C" i64 NuFileOpenSize(i32 id);
-
-extern "C" i32 NuFileRead(i32 file, void *buf, i32 size);
-
-extern void FUN_006d46b0(...);
 
 void *FUN_0070d5b0(i32 a, i32 b, i32 c, i32 *out) {
     u32 *cursor = (u32 *)b;
@@ -4513,7 +4422,6 @@ typedef struct ANI3_HEADER {  // size 0x3c
 } ANI3_HEADER;
 
 void NuHGobjEvalAnim2Root(NUHGOBJ_EVAL *, ANI3_HEADER *, f32, i32, NUHGOBJ_JOINT_OVERRIDE *, struct numtx_s *, ANI3_ROOT_CALLBACK, void *);
-extern i32 g_unk029f3b94;
 
 void NuQFntPrintVU(VUFNT *font, const char *fmt, va_list args) {
     char buf[0x400];
@@ -4636,8 +4544,6 @@ extern void FUN_00713cb5(void *p);
 
 extern void NuRndrEndScene(void);
 
-void Unk_006d46c0(void);
-
 void FUN_0070db90(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h, i32 i) {
     if ((*b & 0xffffff00) == 0x414e4900) {
         FUN_00704e70((Unk00704980Obj *)a, (Unk0072ee60Anim *)b, c, (Unk0072ee60Anim *)d, e, f, (void *)g, (void *)h, (void *)i, 0, 0);
@@ -4657,9 +4563,6 @@ static PrimMtl *g_unk029f3bf4 = 0; // alpha mask material
 
 i32 FUN_006eb3c0(void);
 
-void NuRndrEndScene(void);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuPrim2DColourUV(f32 u, f32 v) {
     NuPrim2DAddCLR(0xff000000);
     Unk029dde20 *vertex = *g_unk029dde20;
@@ -4667,7 +4570,6 @@ static inline void NuPrim2DColourUV(f32 u, f32 v) {
     vertex->v = v;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuMtlUpdate(PrimMtl *material) {
     NuMtlUpdatePS((numtl_s *)material);
     ++material->version;
@@ -4719,8 +4621,6 @@ struct Unk0070dbf0Scene {
     char pad3c[0x25c - 0x3c];
 };
 
-i32 NuDisplayListAddRenderScene(void);
-
 struct Unk70ded0SourceScene {
     char pad0[0x1c];
     i32 num_instances;
@@ -4754,8 +4654,6 @@ extern i32 g_unk029f39f0;
 struct PortalScene;
 
 void SetCameraUnk6ee4b0(void *cam);
-
-i32 NuPortalVisibility(PortalScene *scene);
 
 void NuVisiInstTree(void *result, void *scene);
 
@@ -4800,7 +4698,6 @@ void FUN_00703650(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix);
 
 f32 NuFloorF(f32 x);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
     dst[0] = src[0];
     dst[1] = src[1];
@@ -5011,16 +4908,8 @@ void Unk_006d46b0(char *path);
 
 void FUN_006f8250(NUDISPLAY_LIST_VIEW *sc);
 
-extern "C" i32 NuFileExtConvert(char *dest, char *path, i32 size);
-
-i64 NuFileOpenSize(i32 file);
-
-i32 NuFileRead(i32 file, void *dest, i32 size);
 struct Unk00708420Obj;
 
-void NuGScnRemove(Unk00708420Obj *obj);
-
-// Not paired with a LIJ1 address: the functions here need it.
 Gscnlb1x_738_510 *FUN_lb1x00738510(VARIPTR *buf, VARIPTR end, char *name, i32 count) {
     u32 original = buf->addr;
     Gscnlb1x_738_510 *scene = (Gscnlb1x_738_510 *)FUN_lb1x00731b70(name, &buf->addr, end, 0);
@@ -5180,7 +5069,6 @@ struct Unk897c70Filter : NuPostFilterBase {
     u8 pad08[0x10 - 0x8];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new(size_t, void *p) {
     return p;
 }
@@ -5219,8 +5107,6 @@ struct Unk70ed90 {
     Unk70ed90 *FUN_0070ed90();
 };
 
-extern DynLight70ebd0 *nuspecial_shadow_manager;
-
 struct DynList70ebd0 {
     int items[32];
     int count;
@@ -5250,15 +5136,12 @@ void NuQFntSetPointSize(VUFNT *fontp, f32 width, f32 height);
 
 void NuQFntSetColour2d(VUFNT *font, u32 colour);
 
-extern "C" int sprintf(char *, const char *, ...);
-
 struct VuFntHead00738b90 {
     u8 pad[0x1c];
     f32 space_width; // 0x1c
     i32 mode;        // 0x20
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void PushCoordinateSystemSixteenths0070e970() {
     if (NuQFntCSModeStackIndex < 16) {
         NuQFntCSModeStack[NuQFntCSModeStackIndex++] = g_unk029f3b90;
@@ -5269,7 +5152,6 @@ static __forceinline void PushCoordinateSystemSixteenths0070e970() {
     g_NuSpecialF_0097824c = g_NuSpecialF_00978248 = 16.0f;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SetFont0070e970(VUFNT *font) {
     if (font == NULL) {
         font = system_qfont;
@@ -5372,7 +5254,6 @@ extern i32 g_shadowMethod;
 
 // Local copies of the vec4 min/max statics of unk_lb1x007040c0.cpp (register
 // convention only reproduces with a same-TU definition).
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) static ClipV4 *ClipVec4Min(ClipV4 *out, const ClipV4 *a, const ClipV4 *b) {
     struct {
         f32 x, y, z, w;
@@ -5389,7 +5270,6 @@ __declspec(noinline) static ClipV4 *ClipVec4Min(ClipV4 *out, const ClipV4 *a, co
     return out;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) static ClipV4 *ClipVec4Max(ClipV4 *out, const ClipV4 *a, const ClipV4 *b) {
     struct {
         f32 x, y, z, w;
@@ -5426,7 +5306,6 @@ void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up);
 
 void FUN_006602d0(void *m, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 extern f32 g_unk009737b8;
 extern f32 g_unk009737bc;
 
@@ -5439,33 +5318,28 @@ void FUN_00660050(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f);
 int FUN_006ee2c0(nuvec_s *pts, int count, numtx_s *m);
 extern f32 g_unk009737c0;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void ClipSubTo(NUVEC *r, const NUVEC *a, const NUVEC *b) {
     r->x = a->x - b->x;
     r->y = a->y - b->y;
     r->z = a->z - b->z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void ClipAddTo(NUVEC *r, const NUVEC *a, const NUVEC *b) {
     r->x = a->x + b->x;
     r->y = a->y + b->y;
     r->z = a->z + b->z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void ClipHalf(NUVEC *r, const NUVEC *a) {
     r->x = a->x * 0.5;
     r->y = a->y * 0.5;
     r->z = a->z * 0.5;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 ClipLenSq(const NUVEC *a) {
     return (a->x * a->x) + (a->y * a->y) + (a->z * a->z);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 ClipFabs(f32 v) {
     f32 rv;
     *(i32 *)&rv = *(i32 *)&v & 0x7fffffff;
@@ -5933,7 +5807,7 @@ int ClipLight70ec40::FUN_0070c080(ClipV4 *a, ClipV4 *b) {
         char *it = (char *)this + 0x180 + best * 0x2d0;
         *(NUMTX *)it = view;
         *(NUMTX *)(it + 0x40) = proj;
-        NuMtxMulH((numtx_s *)(it + 0x80), (numtx_s *)&view, (numtx_s *)&proj);
+        NuMtxMulH((numtx_s *)(it + 0x80), &view, &proj);
     }
     char *it = (char *)this + 0x180 + best * 0x2d0;
     {
@@ -6066,13 +5940,8 @@ static __declspec(noinline) void FUN_006df010(Unk707840Dest *dest, Unk6df010Ligh
 
 extern "C++" int NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
 
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
-
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-
 void NuMtxGetPerspectiveD3D(numtx_s *m, f32 *fovy, f32 *aspect, f32 *zn, f32 *zf);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SetCorner70ee00(nuvec_s *v, f32 x, f32 y, f32 z) {
     v->x = x;
     v->y = y;
@@ -6127,7 +5996,7 @@ void FUN_0070ee00(Unk70ee00Light *l, char **cursor, i32 arg, void **arr, i32 *ou
             NuMtxInv(&invm, &item->m0);
             NuMtxGetPerspectiveD3D(&item->proj, &fovy, &aspect, &zn, &zf);
             i32 ang = (i32)((f32)(fovy * 0.5) * (f64)182.04445f);
-            f32 h = (f32)((NuSinApprox(ang) * zn) / NuSinApprox(ang + 0x4000));
+            f32 h = (NuSinApprox(ang) * zn) / NuSinApprox(ang + 0x4000);
             f32 w = h * aspect;
             f32 r = zf / zn;
             nuvec_s pts[8];
@@ -6286,7 +6155,6 @@ struct Unk707840Dest {
     Unk707840Entry entries[1]; // 0x15c
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void FUN_006df010(Unk707840Dest *dest, Unk6df010Light *light, i32 face) {
     Unk6df570Mtx inv;
     Unk6df570Mtx tmp;
@@ -6392,7 +6260,6 @@ static void FUN_0070f3a0(Src007395c0 *src, char **cursor, int arg, void **arr, i
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new[](size_t sz, VARIPTR *cur) {
     cur->addr = (cur->addr + 15) & ~15;
     void *p = cur->void_ptr;
@@ -6530,7 +6397,6 @@ struct vufnt_s { // size 0x4c
 extern f32 g_unk00978250;
 extern f32 g_unk00978254;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SetICGap70f7f0(VUFNT *font, f32 ic_gap) {
     if (font == NULL) {
         font = system_qfont;
@@ -6540,22 +6406,18 @@ static inline void SetICGap70f7f0(VUFNT *font, f32 ic_gap) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SetSpaceWidth70f7f0(VUFNT *font, f32 width) {
     g_unk029f3b88 = width;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 PrintLen70f7f0(VUFNT *font, u16 *text) {
     return NuQFntPrintLenW((QFntViewUnk *)font, text);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SetMtx70f7f0(void *stream, VUFNT *font, NUMTX *matrix) {
     font->render_data->matrix = *matrix;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SetScale739a50(void *stream, VUFNT *font, f32 x_scale, f32 y_scale) {
     VUFNT *vufnt = font;
     *vufnt->x_scale = x_scale;
@@ -6566,12 +6428,10 @@ static inline void SetScale739a50(void *stream, VUFNT *font, f32 x_scale, f32 y_
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SetColour70f7f0(void *stream, VUFNT *font, u32 colour) {
     font->render_data->colour = colour;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Move739a50(void *stream, VUFNT *font, f32 x, f32 y, f32 z) {
     if (g_unk029f3b90 != 4) {
         x = x * g_unk00978240 + g_unk029f3b80;
@@ -6883,29 +6743,17 @@ void FUN_006db740(char *a);
 
 void WindShear(NUMTX *output, NUMTX *input, i32 wind_scale, i32 wind_speed);
 
-f32 DisplaySceneDistanceFadePC(f32 distance, f32 start, f32 end);
-
 Unk6fe0e0Obj *FUN_006fe0e0(Unk6fe0e0Obj *a, void *b);
-
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
-void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
 
 float NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 extern int nuspecial_clip_state;
-extern i32 nuspecial_nshadowlights;
-extern i32 nuspecial_shadowLightHaveClipOverrides;
-extern i32 g_unk009cc4c4;
 extern u8 g_unkb10650[];
 extern i32 g_unk029f3bbc;
 extern void *nurndr_forced_mtl;
 extern Unk70fda0Material **g_unk029f3bc4;
 extern i32 g_unk029f3b7c;
-extern struct nulight_s *nuspecial_shadowlights[4];
 extern u32 g_unk029ef2d4[];
-extern NUVEC g_unk029f39b0;
 struct DLVari;
 struct DLMtx;
 struct DLVec;
@@ -6930,7 +6778,6 @@ void NuSetInnerClamped(Unk006c8760Obj *obj, i32 b, f32 v);
 
 void Unk_006c87b0(Unk006c87b0Obj *obj, i32 b, i32 c);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline Unk70fda0Item *AppendCall70fda0(Unk70fda0List *list, u8 type, void *next) {
     list->items->type = type;
     list->items->id = 3;
@@ -6939,12 +6786,10 @@ static __forceinline Unk70fda0Item *AppendCall70fda0(Unk70fda0List *list, u8 typ
     return list->items - 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void *ItemNext70fda0(Unk70fda0Item *item) {
     return item->next;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void DisplayListProcessGeomPC(Unk70fda0List *list, Unk70fda0Item *geometry, Unk70fda0Item **output, void *matrix, void **packet,
                                      f32 alpha, i32 shadow) {
     VARIPTR *buffer = NuDisplayListLinkItems((Unk006c81b0Item *)list, 2);
@@ -6959,7 +6804,6 @@ static void DisplayListProcessGeomPC(Unk70fda0List *list, Unk70fda0Item *geometr
     Unk_006c87b0((Unk006c87b0Obj *)output[0], (i32)output[1], shadow);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void DisplayListProcessLightmappedPC(Unk70fda0List *list, Unk70fda0Item *geometry, Unk70fda0Item **output, void *matrix,
                                             void **packet, f32 alpha) {
     *(u32 *)g_unk029f3978 = (*(u32 *)g_unk029f3978 + 15) & ~15;
@@ -6975,7 +6819,6 @@ static void DisplayListProcessLightmappedPC(Unk70fda0List *list, Unk70fda0Item *
     NuSetInnerClamped((Unk006c8760Obj *)output[1], (i32)output[2], alpha);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void DisplayListProcessSkinPC(Unk70fda0List *list, Unk70fda0Item *geometry, Unk70fda0Item **output, void *matrix, void **packet,
                                      numtx_s *skin, void *weights, i32 shadow) {
     *(u32 *)g_unk029f3978 = (*(u32 *)g_unk029f3978 + 15) & ~15;
@@ -6994,7 +6837,6 @@ static void DisplayListProcessSkinPC(Unk70fda0List *list, Unk70fda0Item *geometr
     Unk_006c87b0((Unk006c87b0Obj *)output[0], (i32)output[1], shadow);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void DisplayListProcessFaceonPC(Unk70fda0List *list, Unk70fda0Item *geometry, Unk70fda0Item **output, void *matrix, f32 alpha) {
     VARIPTR *buffer = NuDisplayListLinkItems((Unk006c81b0Item *)list, 2);
     void *packet = FUN_006c8290((DLVari *)buffer, (DLMtx *)matrix, (DLVec *)((Unk73a000Display *)list->scene)->materials[list->material_id],
@@ -7005,7 +6847,6 @@ static void DisplayListProcessFaceonPC(Unk70fda0List *list, Unk70fda0Item *geome
     NuSetInnerClamped((Unk006c8760Obj *)output[0], (i32)output[1], alpha);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void DisplayListProcessSpecialItemPC(Unk70fda0Material *material, Unk70fda0List *list, Unk70fda0Item *geometry, i32 index,
                                             Unk70fda0Item **output, void *matrix, void **packet, numtx_s *skin, void *weights, f32 alpha,
                                             i32 shadow) {
@@ -7255,19 +7096,12 @@ struct Unk710380Out {
     char padx[0x23c - 0x124];
 };
 
-extern i32 g_unk00ae0668;
-extern i32 g_unk00ae066c;
-extern char g_unk00920810;
-extern i32 g_shadowMethod;
-
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuVecScaleInline(nuvec_s *out, nuvec_s *v, f32 s) {
     out->x = v->x * s;
     out->y = v->y * s;
     out->z = v->z * s;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuVecAddInline(nuvec_s *out, nuvec_s *a, nuvec_s *b) {
     out->x = a->x + b->x;
     out->y = a->y + b->y;
@@ -7275,18 +7109,6 @@ static inline void NuVecAddInline(nuvec_s *out, nuvec_s *a, nuvec_s *b) {
 }
 
 extern "C++" int NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
-
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
-
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-
-void NuMtxInv(numtx_s *m, numtx_s *m0);
-
-void NuMtxTranspose(numtx_s *m, numtx_s *m0);
-
-void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
-
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
 
 void FUN_00710380(Unk710380Light *light, char **cursor, i32 arg, void **arr, i32 *out) {
     __declspec(align(16)) nuvec_s a;
@@ -7467,26 +7289,16 @@ struct Unk7108d0Hier {
 struct Unk6c1560Obj;
 struct Unk006c98b0Obj;
 struct NUHGOBJ_EVAL;
-extern i32 nuspecial_nshadowlights;
-extern i32 nuspecial_shadowLightHaveClipOverrides;
-extern int nuspecial_clip_state;
-extern u32 **g_unk029f3978;
 
 i32 FUN_006f1700(NUHGOBJ_EVAL *object, NUMTX *mtx, NUMTX *mtxs);
 
-void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
-
 void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count);
-
-extern "C" i32 _NuSpecialClipTestShadowLights(struct ClipV3 *minimum, struct ClipV3 *maximum, i32 force);
 
 i32 Unk_006c98b0(Unk006c98b0Obj *obj);
 
 void FUN_006c1560(Unk6c1560Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap);
 
 void *NuScratchAlloc128(i32 size);
-
-extern "C" void NuScratchRelease(void);
 
 i32 NuHGobjRndrMtxDwa(Unk7108d0Hier *hier, NUMTX *world, i32 render_count, i16 *render_indices, NUMTX *joints, void **weights, i32 flags) {
     NUMTX matrix;
@@ -7679,9 +7491,6 @@ struct Unk710ec0Local {
 extern i32 g_unk009786f0;
 extern i32 g_unk029f4270;
 struct DynLight70ebd0;
-extern DynLight70ebd0 *nuspecial_shadow_manager;
-
-void *FUN_0070ded0(void *a, void *b);
 
 void FUN_00710ec0(Unk710ec0Item *item, Unk710ec0Vis *vis, i32 param3) {
     i32 a;
@@ -7835,24 +7644,20 @@ struct SscVec {
     f32 x, y, z;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 SscLenSq(const SscVec &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 SscDot(const SscVec &a, const SscVec &b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SscSub(SscVec &o, const SscVec &a, const SscVec &b) {
     o.x = a.x - b.x;
     o.y = a.y - b.y;
     o.z = a.z - b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) i32 ShadowSegmentClip(const SscVec *start, const SscVec *end, const SscVec *point, f32 radius0, f32 radius1) {
     __declspec(align(16)) SscVec segment;
     SscVec delta;
@@ -7945,9 +7750,6 @@ struct Unk711220Scene {
     Unk73b470Display *display_list; // 0x110
 };
 
-VARIPTR *NuDisplayListLinkItems(struct Unk006c81b0Item *item, i32 count);
-extern NUVEC g_unk029f39b0;
-
 struct Unk711220Shadows {
     u8 pad0[0x180];
     Unk711220Record render_sets[6]; // 0x180
@@ -7959,39 +7761,33 @@ struct __declspec(align(16)) Unk711220Vec {
     f32 x, y, z, w;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Unk711220VecSub(Unk711220Vec &difference, const Unk711220Vec &a, const Unk711220Vec &b) {
     difference.x = a.x - b.x;
     difference.y = a.y - b.y;
     difference.z = a.z - b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Unk711220VecAdd(Unk711220Vec &sum, const Unk711220Vec &a, const Unk711220Vec &b) {
     sum.x = a.x + b.x;
     sum.y = a.y + b.y;
     sum.z = a.z + b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline u32 *Unk711220StreamAlign16() {
     *(u32 *)g_unk029f3978 = (*(u32 *)g_unk029f3978 + 15) & ~15u;
     return (u32 *)g_unk029f3978;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Unk711220ItemSetCall(Unk711220Item *item) {
     item->id = 3;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Unk711220ItemInit(Unk711220Item *item, u8 type, u8 op, void *next) {
     item->type = type;
     item->next = next;
     item->id = op;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Unk73b470AppendItem(Unk711220List *list, u8 type, void *next) {
     list->items->type = type;
     Unk711220ItemSetCall(list->items);
@@ -8009,7 +7805,6 @@ i32 FUN_007111f0(Unk73b440Eval *eval, NUMTX *world, NUMTX *joints) {
     return NuHGobjRndrMtxDwa(eval->hier, world, eval->hier->render_count, g_unk00978d08, joints, NULL, 0);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void Unk73b470AppendJump(Unk711220List *list, void *next, Unk711220Item *item) {
     list->mtl_last->next = next;
     Unk711220Item *target = &list->dynamic_geometry[1];
@@ -8119,8 +7914,6 @@ void Unk711220Shadows::FUN_00711220(Unk711220Scene *scene) {
         }
     }
 }
-
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
 struct NuDeferredFilterGen : NuPostFilterBase {
     virtual void render();

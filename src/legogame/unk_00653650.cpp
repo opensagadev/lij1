@@ -2,9 +2,6 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-static f32 NuSinApprox(i32 angle);
-
-static f32 NuCosApprox(i32 angle);
 extern i32 g_nuWindArg;
 extern i32 g_nuWindCount;
 extern u8 *g_nuWindBuf;

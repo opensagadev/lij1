@@ -40,11 +40,7 @@ struct PC_DL_FACEON_DRAW_PACKET {
 extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset, u32 stride);
 
 extern "C" void PCDeviceDrawPrimitive(u32 type, u32 start, u32 count);
-extern f32 g_rndr_fog_far_b108d0;
-extern f32 g_rndr_fog_b108d4;
-extern f32 g_rndr_fog_b108d8;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 FogFarOr(f32 zero, f32 v) {
     return v <= zero ? 30000.0f : v;
 }
@@ -62,9 +58,6 @@ struct RndrMatView {
     u32 flags_270;
 };
 
-extern RndrMatView *g_rndr_mat_lb1x_b1b_a7c;
-extern f32 g_rndr_f_29de330;
-extern i32 g_rndr_972e24;
 struct RndrSizePacket;
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
@@ -78,11 +71,9 @@ extern char g_unk00b05f3c[];
 extern u32 g_stream_used_lb1x_299_3f78;
 extern u32 g_stream_max_used_29d2138;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_006babb0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_006babb0_rndr(void *p) {
     Unk_006babb0(p);
 }
@@ -148,14 +139,9 @@ struct RndrQ4 {
     u32 a, b, c, d;
 };
 
-extern u32 g_rndr_b10d40, g_rndr_b109c4, g_rndr_b109c8, g_rndr_b109cc;
-extern i32 g_rndr_29ddcd0;
-
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-extern i32 g_rndr_29dcc5c;
 extern i32 g_rndr_973300;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void SetDepthMode(i32 mode) {
     g_rndr_973300 = mode;
     switch (mode) {
@@ -181,10 +167,8 @@ static void SetDepthMode(i32 mode) {
 }
 
 extern u8 g_unk00922a14;
-extern f32 g_unklb1x009a195c;
 extern i32 g_unk009d1f3c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006bc6d0(i32 mode, u32 arg) {
     if (g_unk00922a14 != 0 && g_unk009d1f3c == mode && mode != 10) {
         return;
@@ -228,7 +212,6 @@ struct Unklb1x_6eb_e80Mat {
     u32 attribs;
 };
 
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 extern void *g_unk029d2144;
 extern u8 *g_unk029ddcd0;
 
@@ -281,10 +264,7 @@ void Unk_006c25b0(Unk006c25b0Prim *p) {
     }
 }
 
-void FUN_lb1x00714f20(i32 a, f32 *v);
-
 void FUN_0066a370(i32 a, i32 b, i32 c, i32 d);
-extern i32 g_unk009cc4c4;
 
 void NuDisplayListShadowTransform(void *data) {
     f32 *m = (f32 *)data;
@@ -311,7 +291,6 @@ struct ShaderParamTableView;
 
 void ShaderParamSetValuesByIndex(ShaderParamTableView *table, i32 index, i32 first_element, i32 count, const f32 *values);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuPtlDmaSlotsExhausted006e40e0(...) {
     i32 length;
     i32 *out = &length;
@@ -347,9 +326,6 @@ struct RndrVec5View {
     f32 w10;
 };
 
-extern i32 g_rndr_29dcc5c;
-extern u32 g_rndr_b10d40, g_rndr_b109c4, g_rndr_b109c8, g_rndr_b109cc;
-
 struct RndrFaceMtx {
     f32 m[16];
 };
@@ -363,9 +339,6 @@ struct RndrFaceMat {
     u32 attribs;
 };
 
-extern i32 g_rndr_973300;
-
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 struct nuvec_s;
 struct nuvec4_s;
 
@@ -397,7 +370,6 @@ struct RndrTexState006ec890 {
     f32 d;
 };
 
-extern i32 g_unk009cc4c4;
 extern i32 g_unk029963e4;
 
 struct Unk6bc810 {
@@ -425,7 +397,6 @@ struct FaceOnVec_6c2c90 {
 
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 count);
 extern "C" void NuMtxTranspose(numtx_s *m, numtx_s *source);
-extern i32 g_rndr_973300;
 extern FaceOnVec_6c2c90 g_unk00b10d40; // the tint
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -466,7 +437,7 @@ extern "C" void NuDisplayListFaceOnTransform(void *arg) {
         // The count is 4 registers for one tint.
         PCDeviceSetVertexShaderConstantsF(0x28, &tint.x, 4);
     } else {
-        SetDepthMode((*(u32 *)((u8 *)g_unk029ddcd0 + 0x40) >> 14) & 3);
+        SetDepthMode((*(u32 *)(g_unk029ddcd0 + 0x40) >> 14) & 3);
         PCDeviceSetVertexShaderConstantsF(0x28, &tint.x, 4);
     }
 }
@@ -557,8 +528,6 @@ void NuRndrStateInit006c3480(void) {
 void Unk_006c3520(void) {
 }
 
-extern i32 g_dwa_limit;
-extern i32 g_dwa_count;
 extern void *g_dwa_pool[];
 extern i32 g_unk029f3bcc;
 
@@ -816,10 +785,6 @@ void *NuRndrGobj(void) {
     Unk_006babb0();
     return NULL;
 }
-
-void NuRndrStreamInit(i32 a, variptr_u *b);
-
-void NuRndrStateInit006c3480(void);
 
 void Unk_006c3a50(void) {
 }
@@ -1409,8 +1374,6 @@ void NuVecLerp(NUVEC *out, NUVEC *left, NUVEC *right, f32 t);
 
 void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 
-f32 NuVecNorm(NUVEC *out, NUVEC *v);
-
 f32 NuVecDot(NUVEC *a, NUVEC *b);
 #include "lb1/nu2api/numath/nuvec_api.h"
 
@@ -1495,10 +1458,6 @@ i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity) {
     return 1;
 }
 
-extern void NudxFw_D3DBeginCriticalSection(void);
-
-extern void NudxFw_D3DEndCriticalSection(void);
-
 extern "C" void PCDeviceReleaseTexture(void **texture);
 extern void *g_unk0299642c[4];
 
@@ -1535,11 +1494,6 @@ void NuRndrReleaseTextures(void) {
 struct Unk_VtObj;
 
 i32 FUN_005295d0(Unk_VtObj *o);
-extern i32 g_unk029dddfc;
-extern i32 g_unk029dde00;
-extern i32 g_unk029dde04;
-extern i32 g_unk029dde10;
-extern i32 g_unk029dde18;
 extern i32 g_unk029dde1c;
 
 void Unk_ResetRndrState(void) {
@@ -1557,7 +1511,6 @@ void Unk_ResetRndrState(void) {
 }
 
 extern u32 g_unk029ddbe4[];
-extern i32 g_unk029dde08;
 
 i32 FUN_006c4c80(void) {
     i32 flag = g_unk029dddfc;
@@ -1617,7 +1570,7 @@ void NuDisplayListDrawDebris(void *arg) {
         const void *vertices = (u8 *)g_unk029ddbe4[packet->buffer_index] + packet->first_vertex * 24;
         PCDeviceDrawPrimitiveUPPc(4, packet->vertex_count / 3u, vertices, 24);
     } else {
-        PCDeviceSetStreamSource(0, (void *)g_unk0299642c[packet->buffer_index], 0, 24);
+        PCDeviceSetStreamSource(0, g_unk0299642c[packet->buffer_index], 0, 24);
         PCDeviceDrawPrimitive(4, packet->first_vertex, packet->vertex_count / 3u);
     }
 }
@@ -1815,8 +1768,6 @@ extern debris_part_header_s **DmaDebTypes;
 extern i32 EDPP_MAX_DMADEBTYPES;
 extern i32 freeDmaDebType;
 
-void Unk_006babc0(void);
-
 // from saga-pc nu2api/nu3d_pc_includes.cpp (GenericDebinfoDmaTypeUpdate)
 void FUN_006c5280(DEBRIS_INFO *effect) {
     if (effect->native_data == NULL) {
@@ -1953,7 +1904,6 @@ void FUN_006c5280(DEBRIS_INFO *effect) {
 }
 
 extern i32 g_unk029d2118;
-extern void *g_unk029d2144;
 extern i32 *g_unk029dde20;
 
 void Unk_006c59b0(void) {

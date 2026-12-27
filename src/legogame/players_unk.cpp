@@ -277,10 +277,8 @@ struct KnObj {
     i16 s15b0; // 0x15b0
 };
 
-extern "C" {}
 struct nuhspecial_s;
 
-static f32 NuSinApprox(i32 angle);
 struct BOLT_s;
 
 #include <stdlib.h>
@@ -626,7 +624,6 @@ struct UgoObj {
     u8 pad47[0x1648 - 0x162c];
 };
 
-extern i8 (*g_unklb1x00936e68)[4];
 struct GAMECAMERA_s;
 
 typedef struct MISSIONSYS_s MISSIONSYS;
@@ -639,21 +636,10 @@ i32 Unk_005acc90(void) {
     return 0;
 }
 
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
-static f32 NuSinApprox(i32 angle);
-
-static void NuVec4Copy(f32 *dst, f32 *src);
-
-static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
-
 // Header static (copies at 0x5129a0, 0x5145f0, 0x60fc10, 0x671e10): dst =
 // a * b with an affine result (column 3 = 0, 0, 0, 1), through a 16-byte
 // aligned temporary.
 // differs: x87 operand order in some products (the open NuMtxMul puzzle).
-// Not paired with a LIJ1 address: the functions here need it.
 static void MtxMulAffineUnklb1x005c3b60(f32 *dst, f32 *a, f32 *b) {
     __declspec(align(16)) f32 t[16];
     t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
@@ -730,11 +716,9 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 // Empty debug hooks (0x5bba50 and 0x5bba60 are lone `ret`s); the Mac has
 // _NuError and _NuDebugMsg at this spot.
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuErrorUnk005ac7e0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuDebugMsgUnk005ac7f0(...) {
 }
 
@@ -1528,8 +1512,6 @@ static void GizmoSys_WriteToErrorLog(GIZMOSYS_s *gizmo_sys, char *text) {
 struct nugscn_s;
 struct nuhspecial_s;
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
-
 // from saga legoapi/gizmo/base/gizmo.cpp
 i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name, i32 flags, GIZMOSYS_s *gizmo_sys, char *prefix, char *suffix) {
     if (NuSpecialFind(scene, special, name, flags) != 0) {
@@ -1551,13 +1533,7 @@ i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name, i32 
     return 0;
 }
 
-extern "C" void EdFileSetMedia(i32 media);
-
-extern "C" i32 EdFileOpen(char *filepath, i32 mode);
-
 extern "C" i32 EdFileReadInt(void);
-
-extern "C" i32 EdFileClose(void);
 
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
 void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file) {
@@ -1802,7 +1778,6 @@ struct Unk005c2250Block {
     u32 words[0x27];
 };
 struct GAMECHARACTERDATA_s;
-extern GameObject_s *player;
 
 struct HINT_s {
     u8 pad0[0x16];

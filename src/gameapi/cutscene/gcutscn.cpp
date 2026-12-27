@@ -72,8 +72,6 @@ static void FUN_0069ff10(f32 *dst, f32 *src) {
     dst[15] = src[15];
 }
 
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
 void Unk_006a0070(void) {
 }
 
@@ -693,7 +691,6 @@ static void instNuGCutSceneClipTest(SwClipInstance *instance) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006a0660(SwClipInstance *a, SwClipInstance *b) {
     instNuGCutSceneClipTest(a);
     instNuGCutSceneClipTest(b);
@@ -959,7 +956,6 @@ static void NuGCutSceneUpdateMtx(Unk006c9c40CutScene *cs, f32 *mtx) {
 
 // Keeps the register-convention static above alive until its real callers
 // are matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006a0c80(Unk006c9c40CutScene *cs, f32 *mtx) {
     NuGCutSceneUpdateMtx(cs, mtx);
 }
@@ -1012,7 +1008,6 @@ static void CutCameraSysStart(CsCamInst *state, CsCamStartSys *system) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006a0d80(CsCamInst *a, CsCamStartSys *b, CsCamInst *c, CsCamStartSys *d) {
     CutCameraSysStart(a, b);
     CutCameraSysStart(c, d);
@@ -1027,11 +1022,6 @@ void Unk_InlineUser_006a0d80(CsCamInst *a, CsCamStartSys *b, CsCamInst *c, CsCam
 #undef CUT_LOAD_RIGID
 #undef CUT_LOAD_CHARACTER
 
-static void NuPrim2DAddCLR(u32 c);
-
-static f32 NuFabs(f32 f);
-
-static f32 NuSinApprox(i32 angle);
 struct GCutscene;
 
 typedef void (*GCutsceneCallback)(void *);
@@ -2050,7 +2040,6 @@ f32 *NuGCutLocatorCalcMtx(CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *matrix, N
     return NULL;
 }
 
-f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *curve_mask);
 extern char CutLocatorSfxFilter[];
 extern char CutLocatorFilter[];
 extern char CutLocatorScaleFilter[];
@@ -2107,8 +2096,6 @@ struct CutLocView3 {
     char pad1[4];
     u8 flags;
 };
-
-f32 NuAnimCurve2CalcValEx(f32 *v, i32 t, i32 mode);
 
 i32 NuGCutLocatorIsVisble(CUT_LOAD_LOCATOR *locator, f32 frame, NUANIM_TIME2 *time, f32 *scale, f32 *rate) {
     DWA_CURVE_CELL *curves;
@@ -2186,7 +2173,7 @@ void instGetLookAtLocatorInfo(LkInstance *instance, LkState *state) {
     scene = instance->scene;
     animations = scene->character_animations;
     for (i = 0; i < scene->character_system->count; ++i) {
-        if ((u8)animations[i].character_id == character_id) {
+        if (animations[i].character_id == character_id) {
             state->character = (u16)(i + 1);
             break;
         }
@@ -2290,7 +2277,7 @@ static void CutSceneLocatorSysStart(Unk006a16b0 *sys, Unk006a16b0Out *out) {
 
 void CutSceneLocatorSysReset(INSTNUGCUTSCENE *instance) {
     CUT_LOAD_LOCATOR_SYSTEM *system = instance->scene->locator_system;
-    CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *states = (CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *)instance->locator_instance;
+    CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *states = instance->locator_instance;
     u32 i;
     for (i = 0; i < system->count; ++i) {
         CUT_LOAD_LOCATOR_INSTANCE *state = &states->locators[i];
@@ -2316,8 +2303,6 @@ extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 
 char *NuStrRChr(char *s, char c);
 
-void Unk_0069fd80(char *name);
-
 void CutSceneLocatorFixUp(CUT_SCENE_LOAD *scene, i32 page) {
     CUT_LOAD_LOCATOR_SYSTEM *system = scene->locator_system;
     u32 i;
@@ -2342,7 +2327,7 @@ void CutSceneLocatorFixUp(CUT_SCENE_LOAD *scene, i32 page) {
                 type->function_index = 65535;
             }
         } else if ((type->flags & CUTLOCATOR_SFX) != 0 && NuCutSceneRequestSFX != NULL) {
-            type->function_index = (u16)NuCutSceneRequestSFX(type->name);
+            type->function_index = NuCutSceneRequestSFX(type->name);
             if (type->function_index != 65535) {
                 scene->flags |= CUTSCENE_HAS_SFX;
             }
@@ -2402,7 +2387,6 @@ static void CutSceneEndLocatorsPC(CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *instance, CU
 }
 
 // Keeps the static above alive; its callers sit in other files.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_KeepCutSceneEndLocatorsPC(CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *instance, CUT_LOAD_LOCATOR_SYSTEM *system) {
     CutSceneEndLocatorsPC(instance, system);
 }
@@ -2521,8 +2505,6 @@ void DebrisPosOrientationMtx(i32 handle, NUMTX *source);
 
 void NuRndrAxisArrowsMtx(void *matrix, f32 length, void *material);
 
-void DebFreeInstantly(i32 *handle);
-
 i32 AddScaledVariableShotDebrisEffect2(i32 effect, NUVEC *position, i32 count, f32 time, NUMTX *emitter, NUMTX *particle, f32 scale);
 
 static void CutSceneLocatorDebrisUpdate(CUT_LOAD_LOCATOR *locator, CUT_LOAD_LOCATOR_SYSTEM *system, CUT_LOAD_LOCATOR_INSTANCE *instance,
@@ -2602,7 +2584,6 @@ void *FUN_007023a0(void *data, i32 delta, i32 external_delta, i32 flags);
 STATE_ANIM *StateAnimFixPtrs(STATE_ANIM *state, i32 delta);
 extern void (*UpdateLocatorVfxFn)(i32, NUMTX *);
 extern i32 (*TriggerLocatorVfxFn)(i32, NUMTX *);
-extern void (*ReleaseLocatorVfxFn)(i32);
 
 static void CutSceneLocatorVfxUpdate(CUT_LOAD_LOCATOR_SYSTEM *system, CUT_LOAD_LOCATOR *locator, CUT_LOAD_LOCATOR_INSTANCE *instance,
                                      f32 frame, NUMTX *parent) {
@@ -2700,8 +2681,6 @@ struct RfScene {
 
 extern "C" int NuSpecialFind(void *scene, void *out, char *name, i32 flags);
 
-void Unk_0069fd80(void);
-
 static void CutSceneRigidFixUp(RfScene *scene, void *gscene) {
     RfSys *system = scene->rigid_system;
     RfLocSys *locators = scene->locator_system;
@@ -2765,15 +2744,12 @@ struct CutObjView {
     CutSysView *sys;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006a0070(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_0069fd80(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_006a0070(void *p) {
     FUN_006a0070(p);
     FUN_0069fd80(p);
@@ -2820,11 +2796,9 @@ struct CutRigAni3Ref {
     CutLocAni3View *animation;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_0069fd60(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_0069fd60(void *p) {
     FUN_0069fd60(p);
 }
@@ -2979,7 +2953,6 @@ extern "C" void NuSpecialSetVisibility(void *special, i32 visible);
 
 extern "C" void NuSpecialSetDrawMtx(void *special, void *mtx);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void CutSceneRigidSysReset(CUT_LOAD_RIGID_INSTANCE_SYSTEM *states, CUT_LOAD_RIGID_SYSTEM *system) {
     u32 i;
     for (i = 0; i < system->count; ++i) {
@@ -3742,12 +3715,10 @@ static void CutSceneTriggerSysUpdate(INSTNUGCUTSCENE *instance, f32 frame) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_KeepCutSceneTriggerSysUpdate(INSTNUGCUTSCENE *instance, f32 frame) {
     CutSceneTriggerSysUpdate(instance, frame);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void CutTriggerSysStart(TfInstance *instance) {
     TfInst *states = instance->trigger_instance;
     TfSys *system = instance->scene->trigger_system;
@@ -3993,7 +3964,6 @@ struct Unk006a57c0 {
     Unk006a57c0State *states;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 CutTriggerFabs(f32 f) {
     u32 b = *(u32 *)&f & 0x7fffffff;
     return *(f32 *)&b;
@@ -4263,8 +4233,6 @@ CUT_SCRIPT_NODE *NuScriptLoadCommands(NUFPAR *fp, CutVariPtr *buffer, i32 unused
     }
     return head;
 }
-
-i32 NuFParGetWord(NUFPAR *parser);
 
 static CUT_SCRIPT *CutScriptRead(NUFPAR *fp, CutVariPtr *buffer, i32 unused) {
     CUT_SCRIPT *script;
@@ -4733,8 +4701,6 @@ static void NuGCutSceneFixPtrs(CutSceneFixView *scene, i32 relocation_delta, i32
 
 extern "C" int NuFileExtConvert(char *dest, char *path, int size);
 
-extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
-
 bool IsUnk00920825Set(void);
 
 void NuStrSubstituteString(char *dst, char *src, char *search, char *replacement);
@@ -4985,8 +4951,6 @@ struct CutSceneView_ced80 {
     void *rigid_system;
 };
 
-void CutSceneRigidFixUpExtra(void *scene, void *gscene);
-
 struct CutFixView {
     i32 version;
     char pad4[0x10];
@@ -5080,7 +5044,6 @@ static void FUN_006a5e00(char *name, VARIPTR *buffer, INSTNUGCUTSCENE *instance,
 }
 
 extern INSTNUGCUTSCENE *g_unk00ad8420;
-extern numtx_s g_unk00ad8540;
 
 struct instnugcutscene_s *FUN_006a5f30(void *asset, i32 a, i32 b, char *name, VARIPTR *buffer, i32 c, i32 d) {
     CUT_SCENE_LOAD *scene = (CUT_SCENE_LOAD *)asset;
@@ -5212,7 +5175,6 @@ void Unk_006a6100(Unk6a6100 *p) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void CutCameraSysStart(CUT_LOAD_CAMERA_INSTANCE *state, CUT_LOAD_CAMERA_SYSTEM *system) {
     u32 i;
     state->state_index = 0;
@@ -5225,7 +5187,6 @@ static void CutCameraSysStart(CUT_LOAD_CAMERA_INSTANCE *state, CUT_LOAD_CAMERA_S
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void CutTriggerSysStart(INSTNUGCUTSCENE *instance) {
     CUT_LOAD_TRIGGER_INSTANCE *states = instance->trigger_instance;
     CUT_LOAD_TRIGGER_SYSTEM *system = instance->scene->trigger_system;
@@ -5286,7 +5247,6 @@ void instNuGCutScenePlay(INSTNUGCUTSCENE *instance, i32 forward) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuGCutSceneUpdateMtx(INSTNUGCUTSCENE *instance, NUMTX *matrix) {
     CUT_SCENE_LOAD *scene = instance->scene;
     if (scene->bounds != NULL) {
@@ -5395,9 +5355,6 @@ struct CsHandle {
     void *display_special;
 };
 
-extern CsAppCommand *g_unk00ad852c;
-
-void instNuGCutScenePlay(INSTNUGCUTSCENE *instance, i32 forward);
 extern i32 g_Unk00970654;
 extern volatile INSTNUGCUTSCENE *g_Unk00ad84c8;
 extern i32 g_unk00ad851c;
@@ -5406,7 +5363,6 @@ i32 instNuGCutSceneSwapBuffers(void *instance, i32 force);
 
 char *NuStrStr(char *haystack, const char *needle);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_0069fd90(...) {
 }
 
@@ -5415,7 +5371,6 @@ void copyAnims(void *target, void *source);
 void CutSceneSwapStreamAsset(void *instance);
 
 // Queues the other stream buffer for loading; inlined in the original.
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 instNuGCutSceneSwapBuffers(INSTNUGCUTSCENE *instance, i32 force) {
     if ((instance->flags_8c & 0x80) != 0 && force == 0) {
         Unk_0069fd90(instance->scene->filename);
@@ -5519,7 +5474,6 @@ static void Unk_006a66f0(INSTNUGCUTSCENE *instance, f32 elapsed) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_KeepUnk_006a66f0(INSTNUGCUTSCENE *p, f32 dt) {
     Unk_006a66f0(p, dt);
 }
@@ -5541,7 +5495,6 @@ void FUN_00703650(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix);
 extern numtx_s g_unk00ad83e0;
 extern nuvec_s g_unk00ad8460;
 extern u8 g_unk00ad84a4;
-extern u8 g_unk00ad84a5;
 extern u8 g_unk00ad84a6;
 extern i32 g_unk00ad84a8;
 extern f32 g_unk00ad84ac;
@@ -5623,7 +5576,7 @@ void FUN_006a6860(INSTNUGCUTSCENE *instance, f32 frame) {
     g_unk00ad84ac = (f32)(camera->focal_length * (f64)1.3f);
     g_unk00ad84b8 = camera->f_stop;
     if ((camera->flags & 1) == 0 || camera->animation_node >= NuAnimNumNodes(system->animation)) {
-        g_unk00ad83e0 = *(numtx_s *)&camera->matrix;
+        g_unk00ad83e0 = *&camera->matrix;
     } else {
         if ((instance->scene->version & 0xff) >= 5 && system->focus_animation != NULL &&
             (*(u32 *)system->focus_animation & 0xffffff00) == 0x414e4900) {
@@ -5638,7 +5591,7 @@ void FUN_006a6860(INSTNUGCUTSCENE *instance, f32 frame) {
         }
     }
     if ((instance->flags_88 & 0x80) != 0) {
-        NuMtxMul(&g_unk00ad83e0, &g_unk00ad83e0, (numtx_s *)&instance->matrix);
+        NuMtxMul(&g_unk00ad83e0, &g_unk00ad83e0, &instance->matrix);
     }
     g_unk00ad84a4 = 1;
     if (system->focus_state_animation != NULL) {
@@ -5649,12 +5602,12 @@ void FUN_006a6860(INSTNUGCUTSCENE *instance, f32 frame) {
                 NUMTX focus_matrix;
                 NuGCutLocatorCalcMtx(locator, frame, &focus_matrix, NULL);
                 if ((locator->flags & CUTLOC_PIVOT) != 0) {
-                    NuMtxPreTranslate((numtx_s *)&focus_matrix, (nuvec_s *)&locator->pivot);
+                    NuMtxPreTranslate(&focus_matrix, &locator->pivot);
                 }
                 if ((instance->flags_88 & 0x80) != 0) {
-                    NuMtxMul((numtx_s *)&focus_matrix, (numtx_s *)&focus_matrix, (numtx_s *)&instance->matrix);
+                    NuMtxMul(&focus_matrix, &focus_matrix, &instance->matrix);
                 }
-                NuMtxGetTranslation((numtx_s *)&focus_matrix, &g_unk00ad8460);
+                NuMtxGetTranslation(&focus_matrix, &g_unk00ad8460);
                 g_unk00ad84a6 = 1;
             }
         }
@@ -5673,8 +5626,8 @@ void FUN_006a6860(INSTNUGCUTSCENE *instance, f32 frame) {
         return;
     }
     NUVEC translation = *(NUVEC *)&g_unk00ad83e0.m30;
-    NUMTX look_at = *(NUMTX *)&g_unk00ad83e0;
-    NuMtxLookAtZ((numtx_s *)&look_at, (nuvec_s *)target->target);
+    NUMTX look_at = *&g_unk00ad83e0;
+    NuMtxLookAtZ(&look_at, target->target);
     f32 blend;
     if (duration > 0.01f) {
         blend = (frame - target->start_frame) / duration;
@@ -5693,9 +5646,9 @@ void FUN_006a6860(INSTNUGCUTSCENE *instance, f32 frame) {
     NUQUAT camera_rotation;
     NUQUAT blended_rotation;
     NuMtxToQuat(&look_at, &target_rotation);
-    NuMtxToQuat((NUMTX *)&g_unk00ad83e0, &camera_rotation);
+    NuMtxToQuat(&g_unk00ad83e0, &camera_rotation);
     NuQuatSlerp(&blended_rotation, &camera_rotation, &target_rotation, blend);
-    NuQuatToMtx(&blended_rotation, (NUMTX *)&g_unk00ad83e0);
+    NuQuatToMtx(&blended_rotation, &g_unk00ad83e0);
     *(NUVEC *)&g_unk00ad83e0.m30 = translation;
 }
 
@@ -5961,13 +5914,13 @@ void CutScriptExecute(CsNode *node, void *scene, CsSet *set) {
                 break;
             case 5:
                 if (set != NULL) {
-                    SetUnk006ce710Flag((Unk006a5750 *)set, node->b.name, (i8)node->a.bytes[0], (i8)node->a.bytes[1]);
+                    SetUnk006ce710Flag((Unk006a5750 *)set, node->b.name, node->a.bytes[0], node->a.bytes[1]);
                     done = 1;
                 }
                 if (node->a.bytes[1] != 0) {
-                    FUN_0069fd80((char *)((i8)node->a.bytes[0]), node->b.name);
+                    FUN_0069fd80((char *)node->a.bytes[0], node->b.name);
                 } else {
-                    FUN_0069fd80((char *)((i8)node->a.bytes[0]), node->b.name);
+                    FUN_0069fd80((char *)node->a.bytes[0], node->b.name);
                 }
                 break;
             case 6:
@@ -6222,12 +6175,10 @@ void FUN_006a7be0(INSTNUGCUTSCENE *owner, CUT_LOAD_LOCATOR_SYSTEM *system, CUT_L
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006a2d10(GCutscene *cs, float t, void *user) {
     GCutsceneFireItemCallback2(cs, t, user);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006a2d60(GCutscene *cs, float t, void *user) {
     GCutsceneFireItemCallback(cs, t, user);
 }

@@ -143,7 +143,6 @@ struct Unk_0076ece0_SceneSlot {
 extern i32 g_unk02a12318;
 extern Unk_0076ece0_SceneSlot g_unk02a123bc[32];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline nugscn_s *Unk_0076ece0_GetScene(i32 index) {
     if ((u32)index <= 31) {
         return g_unk02a123bc[index].scene;
@@ -539,7 +538,6 @@ static i32 EdStreamIncludesMember(EdStreamFlagsView &stream, EdRef *member, i32 
 
 // Keeps EdStreamIncludesMember alive and static until its caller is in this
 // file.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_0076f6e0(EdStreamFlagsView &stream, EdRef *members, i32 *class_mapping) {
     i32 count = 0;
     for (EdRef *member = members; member != NULL; member = member->next) {
@@ -642,8 +640,6 @@ nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
-char *NuSpecialGetName(nuhspecial_s *sp);
-
 i32 NuSpecialNumMtls(nuhspecial_s *special);
 
 i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
@@ -672,8 +668,6 @@ void SpecialObject::SetVisibility(i32 visible) {
     _NuSpecialSetVisibility(&special, visible);
 }
 
-i32 NuSpecialExistsFn(nuhspecial_s *sp);
-
 void NuSpecialGetRadius(nuhspecial_s *sp, NUVEC *centre, f32 *radius);
 
 i32 NuSpecialGetCollision(nuhspecial_s *sp);
@@ -689,7 +683,7 @@ i32 SpecialObject::GetCollision() const {
 }
 
 void SpecialObject::SetCollision(i32 enabled) {
-    NuSpecialSetCollision(const_cast<nuhspecial_s *>(&special), enabled);
+    NuSpecialSetCollision(&special, enabled);
 }
 
 f32 SpecialObject::GetRadius() const {
@@ -745,7 +739,6 @@ struct EdVec4 {
     f32 x, y, z, w;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void EdCopyVec4(EdVec4 &dst, const EdVec4 &src) {
     dst.x = src.x;
     dst.y = src.y;
@@ -917,7 +910,6 @@ struct __declspec(align(16)) VuVec { // size 0x10
 #endif
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void VuVecCopy(VuVec &destination, const VuVec &source) {
     destination.x = source.x;
     destination.y = source.y;
@@ -925,21 +917,18 @@ static inline void VuVecCopy(VuVec &destination, const VuVec &source) {
     destination.w = source.w;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void VuVecAdd(VuVec &sum, const VuVec &a, const VuVec &b) {
     sum.x = a.x + b.x;
     sum.y = a.y + b.y;
     sum.z = a.z + b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void VuVecScale(VuVec &product, const VuVec &a, f32 scale) {
     product.x = a.x * scale;
     product.y = a.y * scale;
     product.z = a.z * scale;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void VuVecSub(VuVec &difference, const VuVec &a, const VuVec &b) {
     difference.x = a.x - b.x;
     difference.y = a.y - b.y;
@@ -951,21 +940,18 @@ inline VuVec &VuVec::operator=(const VuVec &other) {
     return *this;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline VuVec VuVec::operator+(const VuVec &other) const {
     VuVec sum;
     VuVecAdd(sum, *this, other);
     return sum;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline VuVec VuVec::operator-(const VuVec &other) const {
     VuVec difference;
     VuVecSub(difference, *this, other);
     return difference;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline VuVec VuVec::operator*(f32 scale) const {
     VuVec product;
     VuVecScale(product, *this, scale);
@@ -1264,7 +1250,7 @@ class EdFileInputStream : public EdInputStreamUnk {
 };
 
 i32 EdFileInputStream::Eat(i32 size, i32 count) {
-    return (i32)NuFileSeek(file, (i64)(size * count), 1);
+    return (i32)NuFileSeek(file, size * count, 1);
 }
 
 class EdFileOutputStream : public EdStream {
@@ -1464,18 +1450,15 @@ i32 LineToPlaneIntersecion(VuVec &origin, VuVec &direction, VuVec &plane, VuVec 
 
 // TCS layout, from saga-pc editor/edlevelall.h
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 VuFabs(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffff;
     return *(f32 *)&bits;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 VuVecDot(const VuVec &a, const VuVec &b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 VuVecLengthSq(const VuVec &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
@@ -2818,7 +2801,6 @@ void Placeable::Render(const VuMtx *) const {
 }
 
 // The out-of-line copy is at 0x798d40.
-// Not paired with a LIJ1 address: the functions here need it.
 inline EdString::~EdString() {
     if (data != NULL) {
         g_unk02a1220c->Release((ChainNodeB *)data, *(u8 *)data, 0);
@@ -2902,7 +2884,6 @@ struct ChainNodeB {
     ChainNodeB *next;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void EdPoolPush(ChainNodeB **head, ChainNodeB *node) {
     node->next = *head;
     *head = node;
@@ -2910,7 +2891,6 @@ static inline void EdPoolPush(ChainNodeB **head, ChainNodeB *node) {
 
 // ChainOwnerB::Release with the 0x60-byte bucket (index 2) of SplineKnot and
 // SplineObject folded in.
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void EdPoolDelete(ChainOwnerB *pool, void *memory) {
     if (memory == NULL) {
         return;
@@ -3019,7 +2999,6 @@ SplineObject::SplineObject() {
     points.count = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void EdRow(f32 *r, f32 a, f32 b, f32 c, f32 d) {
     r[0] = a;
     r[1] = b;
@@ -3041,7 +3020,6 @@ static void EdTranslationMatrix(f32 *m, nuvec_s *position) {
     m[15] = 1.0f;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void EdTranslationMatrixUse(f32 *m, nuvec_s *position) {
     EdTranslationMatrix(m, position);
 }

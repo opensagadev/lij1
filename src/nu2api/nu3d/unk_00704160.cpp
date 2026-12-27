@@ -16,8 +16,6 @@ typedef struct QFntFile_s {
     NUMTL *mtl; // 0x40
 } QFNTFILE;
 
-extern i32 numtl_renderplane;
-
 extern "C" void NuMtlUpdatePS(NUMTL *material);
 
 #include "lb1/nu2api/nucore/nuthread.h"
@@ -28,11 +26,9 @@ extern QFntLoadMtl **g_unk029f4108;
 extern u8 *g_unk029ef2e8;
 extern i32 g_unk029f2320;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuErrorUnk006d46c0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_006d46e0(...) {
 }
 
@@ -57,7 +53,6 @@ struct NUMTL_PS;
 
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) QFntLoadMtl *FUN_006fdbf0(i32 is_3d, i32 count, u32 plane) {
     QFntLoadMtl *m = NULL;
     QFntLoadMtl *prev = NULL;
@@ -108,12 +103,10 @@ static __declspec(noinline) QFntLoadMtl *FUN_006fdbf0(i32 is_3d, i32 count, u32 
     return m;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUMTL *NuMtlCreate(i32 count) {
     return (NUMTL *)FUN_006fdbf0(0, count, numtl_renderplane);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuMtlUpdate(NUMTL *mtl) {
     NuMtlUpdatePS(mtl);
     mtl->version++;
@@ -149,19 +142,16 @@ i32 NuTexRead(char *path, u32 *cursor, u32 limit);
 
 void NuTexDestroy(int);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_006d46c0_704160(void *p) {
     NuErrorUnk006d46c0(p);
 }
 
 void NuMemCpy(unsigned char *destination, unsigned char *source, i32 size);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUMTL *NuMtlCreate3D(i32 count) {
     return (NUMTL *)FUN_006fdbf0(1, count, numtl_renderplane);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 NuMtlSetCurrentRenderPlane(i32 plane) {
     i32 old;
     if (plane >= 24 || plane < 0) {
@@ -589,8 +579,6 @@ struct NuMotionFilterGen {
     f32 fb8;
 };
 
-void NuTexDestroy(int);
-
 struct NuTexDim70aa00 {
     i32 width;
     i32 height;
@@ -620,11 +608,9 @@ struct DynList708870 {
     DynItem708870 *dynamic_geometry; // 0x18
 };
 struct Unk6c17e0;
-extern i32 g_unk029f4104;
 // Declared as PrimMtl** further down.
 struct PrimMtl;
 struct QFntLoadMtl;
-extern QFntLoadMtl **g_unk029f4108;
 
 struct Mtl708b80 {
     u8 pad0[0x10];
@@ -699,8 +685,6 @@ struct DrawBucket00708f20 {
     void **l1;
 };
 
-extern i32 g_unk029f424c;
-
 struct Pool0070ab30 {
     char items[0x2d00];
     char bits[0x20];
@@ -774,8 +758,6 @@ struct Unk6f9c50 {
     u32 flags;
 };
 struct numtl_s;
-
-extern "C" void NuMtlUpdatePS(numtl_s *material);
 
 // The display scene and its parts (saga NUDISPLAY_LIST).
 struct Itemlb1x_733_170 { // size 0x10
@@ -1174,14 +1156,12 @@ struct ShadowMtx0070d240 {
 };
 
 // Cursor-bump placement allocators (16-byte aligned), as in the callers.
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new(size_t sz, char **cur) {
     u32 p = ((u32)*cur + 15) & ~15;
     *cur = (char *)(p + sz);
     return (void *)p;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new[](size_t sz, char **cur) {
     *cur = (char *)(((u32)*cur + 15) & ~15);
     void *p = *cur;
@@ -1214,8 +1194,6 @@ struct Unk6df570Mtx {
     f32 f[16];
 };
 struct Fix0072c220A;
-
-extern "C" int NuFileLoadBuffer(char *filepath, void *buf, int buf_size);
 
 struct AnimHeader0070d410 {
     i32 size;
@@ -1283,7 +1261,6 @@ struct Unk70e4f0 {
     Unk70e4f0 *FUN_0070e4f0(unsigned int flags);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuMtlUpdate(PrimMtl *material) {
     NuMtlUpdatePS((numtl_s *)material);
     ++material->version;
@@ -1496,7 +1473,6 @@ struct Unk897c70Filter : NuPostFilterBase {
     u8 pad08[0x10 - 0x8];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new(size_t, void *p) {
     return p;
 }
@@ -1529,8 +1505,6 @@ struct DynList70ebd0 {
     int items[32];
     int count;
 };
-
-extern "C" int sprintf(char *, const char *, ...);
 
 struct VuFntHead00738b90 {
     u8 pad[0x1c];
@@ -1765,7 +1739,6 @@ struct Unk707840Dest {
     Unk707840Entry entries[1]; // 0x15c
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void *operator new[](size_t sz, VARIPTR *cur) {
     cur->addr = (cur->addr + 15) & ~15;
     void *p = cur->void_ptr;

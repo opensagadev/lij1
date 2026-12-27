@@ -12,12 +12,6 @@
 #include "lb1/gameapi/gameapi_types.h"
 #include "lb1/gameapi/gizmo_unk.h"
 
-static f32 NuFabs(f32 f);
-
-static f32 NuFdiv(f32 a, f32 b);
-
-static f32 NuSinApprox(i32 angle);
-
 // The rest of this TU is the Mac's GizBuildIt file (saga
 // legoapi/gizmo/object/gizbuildit.cpp, .. GizBuildIts_RegisterGizmo
 // 0x5ce220); callbacks named by their RegisterGizmo slot.
@@ -137,7 +131,6 @@ struct Unklb1x005cab70Obj {
     Unklb1x005cab70Table *table;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static GameObject_s *BuildItFindActiveBuilder(GIZBUILDIT *buildit) {
     i32 index;
     if (g_unklb1x009604c8 == -1) {
@@ -166,7 +159,6 @@ extern "C" {
 extern i32 (*GizBuildit_AutoBuildPosFn)(void *context, nuvec_s *position, nuvec_s *result, u16 *angle);
 extern nuvec_s g_unk009334b0;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 FUN_0060ec30(nuvec_s *axis) {
     nuvec_s normal;
     f32 vertical;
@@ -176,8 +168,6 @@ static f32 FUN_0060ec30(nuvec_s *axis) {
     f32 factor = 1.0f - product;
     return factor;
 }
-
-void GameAnimSet_SetVisibility(void *set, i32 visibility);
 
 struct Unk5caf40Entry {
     char pad0[0x24];
@@ -192,8 +182,6 @@ struct Unklb1x_5ca_f40Obj {
     char pad71[2];
     u8 index;
 };
-
-extern WORLDINFO_s *WORLD;
 
 // Build-it anim pieces: the object list of a GIZBUILDIT's anim set.
 struct BuildItAnimData {
@@ -223,7 +211,6 @@ extern "C" {
 }
 
 // Flies a piece towards its place while the player builds.
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_lb1x005caf90(GIZBUILDIT *buildit, BuildItPiece *piece) {
     BuildItAnimData *data = piece->data;
     f32 progress = 1.0f - NuFdiv(buildit->step_timer, buildit->step_duration);
@@ -274,7 +261,6 @@ void FUN_lb1x005caf90(GIZBUILDIT *buildit, BuildItPiece *piece) {
 #define BUILDIT_DATA(o, i) (((BuildItPiece **)BUILDIT_OF(o)->p14)[i]->data)
 
 // Register swap: the original keeps player in edi and build_amount in esi.
-// Not paired with a LIJ1 address: the functions here need it.
 f32 GizBuildItMul(GameObject_s *player) {
     if ((player->b1fc & 0x80) && Player_HasFastBuild(player)) {
         return 3.0f;
@@ -298,7 +284,6 @@ f32 GizBuildItMul(GameObject_s *player) {
     return (f64)amount / 10.0 + 1.0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void ReleaseBuildIt(GameObject_s *player, i32 blend) {
     if (g_unklb1x009604c8 != -1 && player->b9db == g_unklb1x009604c8) {
         player->b9db = -1;
@@ -306,7 +291,6 @@ void ReleaseBuildIt(GameObject_s *player, i32 blend) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBuildIts_PostLoad(void *world, void *sys_ptr) {
     GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
     if (sys == NULL) {
@@ -321,7 +305,6 @@ void GizBuildIts_PostLoad(void *world, void *sys_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *GizBuildIts_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZBUILDITSYS *sys = (GIZBUILDITSYS *)GameBufferAlloc(&world->buf104, &world->bufEnd108, sizeof(GIZBUILDITSYS));
@@ -337,7 +320,6 @@ void *GizBuildIts_ReserveBufferSpace(void *world_ptr) {
     return sys;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBuildit_SetVisibility(GIZBUILDIT *buildit, i32 visible) {
     if (buildit != NULL) {
         GameAnimSet_SetVisibility(buildit->parts, visible);
@@ -345,14 +327,12 @@ void GizBuildit_SetVisibility(GIZBUILDIT *buildit, i32 visible) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizmoBuildit_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         GizBuildit_SetVisibility((GIZBUILDIT *)gizmo->object, visible);
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 nuvec_s *GizmoBuildit_GetPos(GIZMO *gizmo) {
     if (gizmo != NULL && gizmo->object != NULL) {
         return &((GIZBUILDIT *)gizmo->object)->position;
@@ -377,15 +357,12 @@ typedef struct BUILDITANIMSET_s {
     BUILDITANIMOBJ *objects; // 0x24
 } BUILDITANIMSET;
 
-extern "C" void *memset(void *, int, unsigned int);
-
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
 struct NUGSCN_s;
 struct nuvec_s;
 
 i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *pos);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBuildit_Reset(GIZBUILDIT *buildit, WORLDINFO_s *world) {
     buildit->active = 1;
     buildit->visible = 1;
@@ -502,7 +479,6 @@ void GizBuildit_Reset(GIZBUILDIT *buildit, WORLDINFO_s *world) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBuildIts_Reset(void *world, void *sys_ptr, void *progress_ptr) {
     GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
     GIZBUILDITPROGRESS *progress = (GIZBUILDITPROGRESS *)progress_ptr;
@@ -521,7 +497,6 @@ void GizBuildIts_Reset(void *world, void *sys_ptr, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBuildIts_EarlyUpdate(void *world, void *sys_ptr, f32 dt) {
     GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
     if (sys == NULL) {
@@ -592,7 +567,6 @@ struct KPPart {
 
 extern f32 FRAMETIME;
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizBuildIts_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world != NULL) {
@@ -601,7 +575,6 @@ i32 GizBuildIts_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBuildIts_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *sys_ptr) {
     GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
     if (sys == NULL) {
@@ -614,12 +587,10 @@ void GizBuildIts_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 char *GizmoBuildit_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZBUILDIT *)gizmo->object)->name : NULL;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizmoBuildit_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     GIZBUILDIT *buildit = (GIZBUILDIT *)gizmo->object;
     if (((buildit->visible && buildit->active) || b != 0) && buildit->build_state == 2) {
@@ -628,22 +599,18 @@ i32 GizmoBuildit_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 char *GizmoBuildit_GetOutputName(GIZMO *gizmo, i32 output) {
     return "Finished";
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizmoBuildit_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *GizBuildIts_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(GIZBUILDITPROGRESS));
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBuildIts_ClearProgress(void *world, void *progress_ptr) {
     GIZBUILDITPROGRESS *progress = (GIZBUILDITPROGRESS *)progress_ptr;
     if (progress != NULL) {
@@ -655,7 +622,6 @@ void GizBuildIts_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBuildIts_StoreProgress(void *world, void *sys_ptr, void *progress_ptr) {
     GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
     GIZBUILDITPROGRESS *progress = (GIZBUILDITPROGRESS *)progress_ptr;
@@ -686,7 +652,6 @@ void GizBuildIts_StoreProgress(void *world, void *sys_ptr, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBuildIt_Finish(GIZBUILDIT *buildit) {
     buildit->build_state = 2;
     if (buildit->turn_off_when_complete) {
@@ -700,7 +665,6 @@ void GizBuildIt_Finish(GIZBUILDIT *buildit) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBuildIt_SetStepTime(GIZBUILDIT *buildit, GameObject_s *player) {
     buildit->step_duration = 0.3f;
     if (player != NULL) {
@@ -766,7 +730,6 @@ struct Unklb1x_5cc_ee0Obj {
 
 i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizBuildIts_Load(void *world_ptr, void *sys_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZBUILDITSYS *sys = (GIZBUILDITSYS *)sys_ptr;
@@ -869,7 +832,6 @@ void NuSpecialSetDrawPos(SetPosSpecial *special, f32 *position);
 
 i32 GameAnimSet_JumpToStart(struct GAMEANIMSET_s *set);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizmoBuildit_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo == NULL) {
         return;
@@ -963,7 +925,6 @@ struct BuildItAnimPiece {
 #define BUILDIT_PIECES(b) ((BuildItAnimPiece **)(b)->p14)
 
 // Runs the finish hop, the building itself and the wobble of loose pieces.
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
     static i32 shown_piece = -1;
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;

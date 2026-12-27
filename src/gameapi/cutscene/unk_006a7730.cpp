@@ -187,7 +187,6 @@ static __declspec(noinline) void FUN_006a7ed0(void *inst, f32 frame) {
 }
 
 // Keeps FUN_006a7ed0 alive and static until its caller is in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006a7ed0(void *inst, f32 frame) {
     FUN_006a7ed0(inst, frame);
 }
@@ -263,8 +262,6 @@ struct CutEndInst_s {
     void *ia8;
 };
 
-void FUN_006a7d20(void *inst, f32 t, i32 a);
-
 void CutSceneEndCharactersPC(void *inst, f32 frame);
 extern u8 g_unk029f3a61;
 
@@ -325,7 +322,6 @@ struct StEndStates_s {
     StEndState_s *locators;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006a18d0(StEndStates_s *instance, StEndSys_s *system) {
     u32 i;
     for (i = 0; i < system->count; ++i) {
@@ -444,7 +440,7 @@ void FUN_006a8240(CutEndInst_s *inst) {
     g_unk029f3a61 = 1;
     if (inst->flags_88 & 0x40000) {
         if (scene->i14 != 0) {
-            FUN_006a7d20(inst, (f32)(inst->scene->f8 - inst->f90), 0);
+            FUN_006a7d20(inst, inst->scene->f8 - inst->f90, 0);
         }
         if (inst->ia4 != 0) {
             CutSceneEndCharactersPC(inst, inst->scene->f8 - inst->f90);
@@ -509,7 +505,7 @@ static void FUN_006a8430(CutEndInst_s *inst, u16 flag) {
     g_unk029f3a61 = 1;
     if (inst->flags_88 & 0x40000) {
         if (scene->i14 != 0) {
-            FUN_006a7d20(inst, (f32)(inst->scene->f8 - inst->f90), 0);
+            FUN_006a7d20(inst, inst->scene->f8 - inst->f90, 0);
         }
     } else {
         if (scene->i14 != 0) {
@@ -699,9 +695,6 @@ extern i32 g_unk00ad84d0;
 extern void (*g_unk00ad8510)(CutUpdateInst_s *instance);
 extern CutUpdateInst_s *g_cutSceneLoadingInstance_ad84c8;
 extern i32 g_unk00970654;
-extern i32 g_unk00970658;
-extern i32 g_unk0097065c;
-extern i32 g_unk00970660;
 struct SwInstance;
 struct CUT_SCENE_LOAD;
 struct GCutscene;
@@ -723,10 +716,6 @@ void copyAnims(CUT_SCENE_LOAD *target, CUT_SCENE_LOAD *source);
 void CutSceneSwapStreamAsset(SwInstance *instance);
 
 i32 StateAnimEvaluate(TfAnim *a, u8 *idx, u8 *value, f32 t);
-
-void FUN_006a6860(instnugcutscene_s *instance, f32 frame);
-
-void GCutsceneFireItemCallback2(GCutscene *cs, float t, void *user);
 
 struct SwBounds {
     f32 min[3];
@@ -752,7 +741,6 @@ f32 DistSqrToUnk6ee410(nuvec_s *a);
 
 i32 NuCameraClipTestExtents(nuvec_s *b, nuvec_s *min, numtx_s *mtx, f32 r, i32 z);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void instNuGCutSceneClipTest(SwClipInstance *instance) {
     SwClipScene *scene = instance->scene;
     instance->flags |= 0x400;
@@ -772,14 +760,12 @@ static void instNuGCutSceneClipTest(SwClipInstance *instance) {
                 0) {
                 instance->flags &= ~0x400;
             }
-        } else if (NuCameraClipTestExtents((nuvec_s *)scene->bounds, (nuvec_s *)scene->bounds->min, (numtx_s *)&numtx_identity, 0.0f, 0) ==
-                   0) {
+        } else if (NuCameraClipTestExtents((nuvec_s *)scene->bounds, (nuvec_s *)scene->bounds->min, &numtx_identity, 0.0f, 0) == 0) {
             instance->flags &= ~0x400;
         }
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_006a66f0(CutUpdateInst_s *instance, f32 elapsed) {
     if (instance->stream_index == instance->saved_scene->last_stream) {
         instance->current_frame = (f32)(instance->scene->duration - 1.0);
@@ -818,7 +804,6 @@ static void Unk_006a66f0(CutUpdateInst_s *instance, f32 elapsed) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void CutSceneTriggerSysUpdate(CutUpdateInst_s *instance, f32 frame) {
     CutTrigInst_s *states = instance->trigger_instance;
     CutTrigSystem_s *system = instance->scene->trigger_system;
@@ -840,7 +825,6 @@ static void CutSceneTriggerSysUpdate(CutUpdateInst_s *instance, f32 frame) {
 }
 
 // Queues the other stream buffer for loading; 0 if a load is still pending.
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 CutSceneSwapStreamBuffers(CutUpdateInst_s *instance, i32 force) {
     if ((instance->flags_8c & CUT_PLAY_STREAM_LOADING) != 0 && force == 0) {
         Unk_0069fd90(instance->scene->filename);
@@ -873,7 +857,7 @@ void FUN_006a8520(CutUpdateInst_s *instance, i32 paused, i32 skip, f32 elapsed) 
     }
     instance->elapsed = elapsed;
     if (g_unk00ad8510 != NULL && (scene->flags & 4) != 0 && instance->sfx_fixup) {
-        numtx_s *camera = (numtx_s *)NuCameraGetAxes2();
+        numtx_s *camera = NuCameraGetAxes2();
         if (camera != NULL && camera->m30 < instance->bounds_max[0] && camera->m30 > instance->bounds_min[0] &&
             camera->m31 < instance->bounds_max[1] && camera->m31 > instance->bounds_min[1] && camera->m32 < instance->bounds_max[2] &&
             camera->m32 > instance->bounds_min[2]) {
@@ -1194,7 +1178,6 @@ struct CutDestroyInst_s {
 
 extern void (*NuCutSceneCharacterDestroyData)(void *character, void *state);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void CutSceneDestroyCharactersPC(CutDestroyInst_s *instance) {
     CutDestroySys_s *system = instance->scene->character_system;
     char **characters = instance->character_instance;
@@ -1270,11 +1253,7 @@ struct CutRenderInst_s {
     i32 ia8;
 };
 
-extern i32 g_unk0097065c;
-extern i32 g_unk00970660;
 extern i32 g_unk00970664;
-
-void FUN_006a7ef0(void *inst, f32 frame, i32 paused);
 
 void GCutsceneFireItemCallback(void *inst, f32 frame, i32 paused);
 
@@ -1376,7 +1355,6 @@ CutCamFixState *StateAnimFixPtrs(CutCamFixState *state, i32 delta);
 
 void *FUN_007023a0(void *data, i32 delta, i32 external_delta, i32 flags);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void CutCameraFixPtrs(CutSceneFixView *scene, i32 string_delta, i32 relocation_delta, i32 mode) {
     CutCamFixSys *system;
     if (scene->camera_system != NULL) {
@@ -1406,7 +1384,6 @@ void CutCharacterFixPtrs(CutSceneFixView *scene, i32 string_delta, i32 relocatio
 
 void CutTriggerFixPtrs(CutSceneFixView *scene, i32 string_delta);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuGCutSceneFixPtrs(CutSceneFixView *scene, i32 mode, i32 relocation_delta) {
     scene->strings = scene->strings ? (char *)((u32)scene->strings + scene->string_delta) : 0;
     if (scene->camera_system != 0) {
@@ -1427,7 +1404,6 @@ static void NuGCutSceneFixPtrs(CutSceneFixView *scene, i32 mode, i32 relocation_
     scene->bounds = scene->bounds ? (char *)((u32)scene->bounds + scene->string_delta) : 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline CutCleanupScene_s *CutSceneRelocate(CutCleanupScene_s *source, u32 *cursor) {
     *cursor = (*cursor + 3) & ~3;
     CutCleanupScene_s *relocated = (CutCleanupScene_s *)*cursor;

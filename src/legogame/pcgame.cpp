@@ -2,12 +2,6 @@
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 
-static void NuPrim2DAddCLR(u32 c);
-
-static void NuPrimPushCoordSystemInline(i32 cs);
-
-static void NuPrimPopCoordSystemInline(void);
-
 struct Unk00403f00 {
     float f0;
     float f4;
@@ -403,12 +397,6 @@ void PC_CONTROL_SCREEN::DrawDeadzone(f32 x, f32 y, f32 z, f32 width, f32 height,
     NuPrimFlushCount();
 }
 
-void FUN_006cc500(i32 a, i32 b, void *c);
-
-void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
-
-void NuPrimFlushCount(void);
-
 void PC_CONTROL_SCREEN::DrawBarMeter(f32 x, f32 y, f32 z, f32 width, f32 height, f32 brightness, f32 bars, f32 level) {
     f32 base = height * 0.5f;
     u32 colour = ScaleAlpha(opacity * brightness, 0x40c88080);
@@ -544,10 +532,7 @@ struct FRAME_PAD {
     u8 analog_left_y; // 0x93
 };
 
-extern "C" {}
 extern "C" i32 PcInputCapturedPort(void);
-
-extern "C" void PcInputResetMouseMotion(void);
 
 extern void NuQFntSetPointSize(vufnt_s *font, f32 w, f32 h);
 
@@ -656,12 +641,9 @@ extern "C" char *PcInputDeviceName(i32 port);
 
 extern "C" void PcInputSetMouseField(i32 value);
 
-extern "C" i32 PcInputCapturedPort(void);
-
 i32 PcInputForward5219d0(i32 a, i32 b, char *c, i32 d, i32 e, i32 f, i32 g, char *h);
 
 // from saga-pc legoapi/control_setup.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 void PC_CONTROL_SCREEN::Draw(void) {
     u32 missing_colour = 0;
     if (!active) {
@@ -944,8 +926,6 @@ void PC_CONTROL_SCREEN::Draw(void) {
     TextScaleY = old_y;
 }
 
-extern PC_CONTROL_SCREEN PcControlScreen;
-
 i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second, f32 elapsed) {
     return PcControlScreen.Update(first, second, elapsed);
 }
@@ -953,8 +933,6 @@ i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second, f32 elaps
 void PcControlDraw(void) {
     PcControlScreen.Draw();
 }
-
-extern "C" void PcInputResetMouseMotion(void);
 
 void Unk_00408220(void) {
 }

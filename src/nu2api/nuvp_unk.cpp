@@ -47,7 +47,6 @@ void NuVpSetPosition2(f32 x, f32 y) {
     vport_inval = 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NuFdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
         return 0.0f;
@@ -271,7 +270,6 @@ extern i32 g_unk029dde24;
 void FUN_006cc6a0(i32 a, i32 b, void *c, void *d);
 extern u8 g_unk029ddd03;
 
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) static void FUN_006d52d0(u32 c) {
     if (g_unk029ddd03) {
         *(u32 *)&g_unk029dde20->vertex_ptr->c = ((c >> 16) & 0xff) + ((c & 0xff) << 16) + (c & 0xff000000) + (c & 0xff00);
@@ -380,10 +378,6 @@ extern "C" void NuRndrRect(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f
     NuPrimFlushCount();
 }
 
-void FUN_006cc500(i32 a, i32 b, void *c);
-
-void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
-
 extern "C" void NuRndrRect2d(f32 x, f32 y, f32 z, f32 width, f32 height, u32 colour, void *material) {
     PrimVtx_s *o;
     FUN_006cc500(16, 7, material);
@@ -442,10 +436,6 @@ struct RndrVtx3d_s {
     u32 colour;
     f32 u, v;
 };
-
-void FUN_006cc500(i32 a, i32 b, void *c);
-
-void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
 void NuRndrRectUV2di(i32 x, i32 y, i32 w, i32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, void *material) {
     f32 fx = (f32)(x * 0.0625);
@@ -838,8 +828,6 @@ extern u16 g_unk008695a0[36];
 extern u16 cubeEdgeIndices[24];
 extern void *g_unk029e4d38;
 
-void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
-
 void FUN_006f3cd0(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
     BoxCorner corners[8];
     numtx_s copy;
@@ -928,7 +916,6 @@ void FUN_006f3cd0(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
 extern u16 g_unk00869c58[36];
 extern u16 g_unk00869c28[24];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void ScaleCornerTo(BoxCorner *out, const BoxCorner *v, f32 s) {
     BoxCorner t;
     t.x = v->x * s;
@@ -1579,23 +1566,18 @@ extern u8 g_unk009784d0[64];
 extern i32 g_unk00973304;
 extern i32 g_unk00b0b9f8[];
 
-void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NuFabs(f32 f) {
     f32 r;
     *(u32 *)&r = *(u32 *)&f & 0x7fffffff;
     return r;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuVecSubInline(f32 *out, f32 *a, f32 *b) {
     out[0] = a[0] - b[0];
     out[1] = a[1] - b[1];
     out[2] = a[2] - b[2];
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NuVecMagInline(f32 *v) {
     return NuFsqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
 }

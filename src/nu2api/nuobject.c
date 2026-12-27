@@ -31,10 +31,6 @@ f32 *FUN_00652f00(f32 *out, void *pos) {
     return out;
 }
 
-void NuMtxRotateX(struct numtx_s *m, i32 a);
-
-void NuMtxRotateZ(struct numtx_s *m, i32 a);
-
 // from lb1 legogame/unk_00652d80.cpp
 void FUN_00652fa0(f32 *m) {
     f32 *pos = m + 12;

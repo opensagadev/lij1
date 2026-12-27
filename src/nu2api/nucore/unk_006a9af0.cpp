@@ -138,7 +138,6 @@ typedef struct nustringbank_s {
     int max_strings;
 } NUSTRINGBANK;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static char *NuStrRChr(char *s, char c) {
     char *p = s;
     while (*p) {
@@ -156,7 +155,6 @@ static char *NuStrRChr(char *s, char c) {
 #pragma auto_inline(off)
 #pragma auto_inline(on)
 
-// Not paired with a LIJ1 address: the functions here need it.
 static char *NuStrStr(char *haystack, const char *needle) {
     while (*haystack) {
         char *h = haystack;
@@ -259,7 +257,6 @@ extern int numdevices;
 
 int NuStrNICmp(const char *a, const char *b, int n);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static NUFILEDEVICE *NuFileGetDeviceFromPath(char *path) {
     NUFILEDEVICE *device;
     int i;
@@ -418,7 +415,6 @@ __int64 NuMemFileSeek(int file, __int64 offset, int whence);
 
 __int64 NuDatFileSeek(int file, __int64 offset, int whence);
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline __int64 NuFileSeek(int file, __int64 offset, int whence) {
     FILEINFO *info;
 
@@ -646,8 +642,6 @@ struct NuFileAddress {
     void *address;
     __int64 position;
 };
-
-int NuFileWrite(int file, void *data, int size);
 
 struct nufile_info_s {
     unsigned char pad0[0x10];
@@ -904,7 +898,6 @@ struct NUDATHDR {
 
 extern int nufile_buffering_enabled;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static bool NuFileIsTxt(char *path) {
     if (NuStrICmp(NuStrRChr(path, '.'), ".txt") == 0) {
         return true;
@@ -934,7 +927,6 @@ int NuFileStatus(int file) {
     return _unused;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 int NuFileOpenDF_6a9af0(char *filepath, int mode, NUDATHDR *header, int quiet) {
     char buf[256];
     __int64 len;
@@ -1019,7 +1011,6 @@ static unsigned int NameToHash(char *name) {
     return hash;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline int NuStrCmpInline(const char *a, const char *b) {
     if (!a) {
         return -1;
@@ -1044,7 +1035,6 @@ static __forceinline int NuStrCmpInline(const char *a, const char *b) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuDatFileFindHash(NUDATHDR *header, char *name) {
     unsigned int hash = NameToHash(name);
     int i;
@@ -1159,7 +1149,6 @@ void NuFileReldirFix(NUFILEDEVICE *device, char *path) {
     *inner = '\0';
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuDatFileFindTree(NUDATHDR *header, char *name) {
     char buf[256];
     char *backslash;
@@ -1257,7 +1246,6 @@ static int OpenDatFileBase(NUDATHDR *hdr, int file_idx) {
     return open_file->dat_file;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode) {
     int node_idx;
     int info_idx;
@@ -1313,16 +1301,6 @@ static int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode) {
 
     return 0;
 }
-
-__int64 NuFileSeek(int file, __int64 offset, int whence);
-
-int NuFileWriteInt(int file, int value);
-
-int NuFileWrite(int file, void *data, int size);
-
-unsigned int NuFileWriteUnsignedInt(int file, unsigned int value);
-
-int NuFileWrite(int file, void *data, int size);
 
 typedef struct _nugenericpad_s {
     unsigned char is_valid;
@@ -1534,7 +1512,7 @@ i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size)
         item = &item[item_handle];
         if (!item->attr.removed) {
             if (addr != NULL) {
-                *addr = (void *)((char *)hdr_ptr + item->data_offset);
+                *addr = (char *)hdr_ptr + item->data_offset;
             }
             if (size != NULL) {
                 *size = item->size;
@@ -1569,8 +1547,6 @@ struct NUPPHEADER {
 };
 
 #define NUPP_SWAP32(value) (((value) >> 24) | (((value) & 0x00ff0000) >> 8) | (((value) & 0x0000ff00) << 8) | ((value) << 24))
-
-int NuFileStatus(int file);
 
 // --- nuqt (saga nu2api/nucore/nuqt.cpp) -------------------------------------
 

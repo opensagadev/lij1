@@ -32,8 +32,6 @@ struct NuPadCurvePoint {
     float y;
 };
 
-extern NUAPI nuapi;
-
 struct NuPadUnk006ae2e0 {
     unsigned char b0;
     unsigned char pad[3];
@@ -53,7 +51,6 @@ struct NuPadUnk006ae2e0 {
 // TCS layout, from saga-pc nu2api/nucore/nustring.h
 typedef u16 NUWCHAR;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuStrCpy(char *dst, const char *src) {
     char *start = dst;
     if (src) {
@@ -65,7 +62,6 @@ static int NuStrCpy(char *dst, const char *src) {
     return dst - start;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuStrLen(const char *s) {
     int n = 0;
     while (*s) {
@@ -96,7 +92,6 @@ typedef struct nustringbank_s {
 #pragma auto_inline(off)
 #pragma auto_inline(on)
 
-// Not paired with a LIJ1 address: the functions here need it.
 static char *NuStrStr(char *haystack, const char *needle) {
     while (*haystack) {
         char *h = haystack;
@@ -202,7 +197,6 @@ int NuFileWrite(int file, void *data, int size);
 #define NU_IS_LOWER(c) ((unsigned char)((c) - 'a') <= 'z' - 'a' || (unsigned char)(c) >= 0xe0)
 #define NU_IS_UPPER(c) ((unsigned char)((c) - 'A') <= 'Z' - 'A' || (unsigned char)((c) + 0x40) <= 0x1f)
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuStrICmp(const char *a, const char *b) {
     if (!a) {
         return -1;
@@ -243,7 +237,6 @@ typedef struct fileextinfo_s {
 
 __int64 NuMemFileSeek(int file, __int64 offset, int whence);
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline __int64 NuFileSeek(int file, __int64 offset, int whence) {
     FILEINFO *info;
 
@@ -282,7 +275,6 @@ struct NUDATOPENFILEINFO {
     __int64 pos;  // 0x8
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline int NuMemFileWrite(int file, void *data, int size) {
     file -= 0x400;
     size = g_nuFileUnkafaff0[file].end - g_nuFileUnkafaff0[file].i8 + 1 < size
@@ -295,7 +287,6 @@ inline int NuMemFileWrite(int file, void *data, int size) {
     return size;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline int NuFileWrite(int file, void *data, int size) {
     if (file >= 0x1000) {
         return 0;
@@ -311,10 +302,6 @@ struct NuFileAddress {
     void *address;
     __int64 position;
 };
-
-__int64 NuFilePos(int file);
-
-int NuFileWrite(int file, void *data, int size);
 
 struct nufile_info_s {
     unsigned char pad0[0x10];
@@ -378,7 +365,6 @@ struct NUDATHDR {
 
 extern int nufile_buffering_enabled;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static unsigned int NameToHash(char *name) {
     unsigned int hash = 0x811c9dc5;
     while (*name != '\0') {
@@ -388,7 +374,6 @@ static unsigned int NameToHash(char *name) {
     return hash;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline int NuStrCmpInline(const char *a, const char *b) {
     if (!a) {
         return -1;
@@ -413,7 +398,6 @@ static __forceinline int NuStrCmpInline(const char *a, const char *b) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static int NuDatFileFindHash(NUDATHDR *header, char *name) {
     unsigned int hash = NameToHash(name);
     int i;
@@ -445,7 +429,6 @@ static int NuDatFileFindHash(NUDATHDR *header, char *name) {
 
 extern int DontDoFileUpperCaseHack;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuFileUpCase(NUFILEDEVICE *device, char *filepath) {
     char separator;
 
@@ -501,7 +484,6 @@ static void NuFileUpCase(NUFILEDEVICE *device, char *filepath) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline int NuDatFileFindTree(NUDATHDR *header, char *name) {
     char buf[256];
     char *backslash;
@@ -544,7 +526,6 @@ inline int NuDatFileFindTree(NUDATHDR *header, char *name) {
 
 extern int datsys_offset;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __int64 NuDatCalcPos(NUDATHDR *header, int index) {
     __int64 pos = index;
 
@@ -584,8 +565,6 @@ int NuDatGetFileInfo(NUDATHDR *header, char *name, __int64 *position, int *lengt
     }
     return -1;
 }
-
-__int64 NuFileSeek(int file, __int64 offset, int whence);
 
 int NuFileExistQuiet(char *filepath) {
     int file;
@@ -646,8 +625,6 @@ __int64 NuFileSize(char *filepath) {
 }
 
 int NuFileWriteInt(int file, int value);
-
-int NuFileWrite(int file, void *data, int size);
 
 unsigned int NuFileWriteUnsignedInt(int file, unsigned int value);
 
@@ -747,8 +724,6 @@ void NuPadRecordEnd(void) {
     nuapi.pad_record.should_end = 0;
 }
 
-int NuFileWrite(int file, void *data, int size);
-
 typedef struct _nugenericpad_s {
     unsigned char is_valid;
     int mapped_to_pad;
@@ -804,8 +779,6 @@ typedef struct _nugenericpad_s {
 #define NUPAD_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define NUPAD_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-void NuPadRecordSave(char *filepath);
-
 #define SCANNED ((NUGENERICPAD *)g_nuPads)
 
 // --- nustring_c.cpp wide helpers (saga bodies; Mac order NuToUpperW,
@@ -851,8 +824,6 @@ struct NuFileReadBlock {
     int size;
     __int64 position;
 };
-
-__int64 NuFilePos(int file);
 
 struct NuFileWriteBlock {
     int tag;
@@ -934,7 +905,6 @@ struct nuqthdr_s {
     i32 field_34;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuQTUnfixAddress(nuqthdr_s *header) {
     unsigned int base = -(unsigned int)header;
     for (i32 index = 0; index < header->entry_count; ++index) {
@@ -946,7 +916,6 @@ static void NuQTUnfixAddress(nuqthdr_s *header) {
     header->data = header->data + base;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuQTFixAddress(nuqthdr_s *header) {
     unsigned int base = (unsigned int)header;
     header->entries = (nuqtentry_s *)((u8 *)header->entries + base);

@@ -182,7 +182,6 @@ struct NULISTHDR;
 
 extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
 
-extern "C" void *memset(void *dest, int c, unsigned int n);
 #pragma intrinsic(memset)
 
 void Backdrop_initLists(u8 *obj) {

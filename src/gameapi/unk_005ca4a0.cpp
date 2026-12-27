@@ -108,9 +108,6 @@ extern "C" u8 EdFileReadUnsignedChar(void);
 
 i32 GizmoFileReadName(char *name);
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
-
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Ledges_Load(void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     char name[0x40];
@@ -150,7 +147,6 @@ i32 Ledges_Load(void *world_ptr, void *unused) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *Ledges_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     world->ledges = NULL;
@@ -161,7 +157,6 @@ void *Ledges_ReserveBufferSpace(void *world_ptr) {
     return world->ledges;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Ledge_Reset(LEDGE *ledge) {
     nuvec_s v;
     i32 i;
@@ -223,7 +218,6 @@ void Ledge_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Ledges_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     LEDGEPROGRESS *progress = (LEDGEPROGRESS *)progress_ptr;
@@ -260,7 +254,6 @@ void Ledges_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Ledges_Update(void *world_ptr, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     numtx_s mtx;
@@ -288,7 +281,6 @@ void Ledges_Update(void *world_ptr, void *unused, f32 dt) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Ledges_Draw(void *world_ptr, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     numtx_s mtx;
@@ -325,7 +317,6 @@ i32 Ledges_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Ledges_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     for (i32 i = 0; i < world->ledge_count; i++) {
@@ -350,7 +341,6 @@ char *Ledge_GetOutputName(GIZMO *gizmo, i32 output) {
     return NULL;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Ledge_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     LEDGE *ledge = (LEDGE *)gizmo->object;
     switch (output) {
@@ -385,7 +375,6 @@ void Ledges_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Ledges_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     LEDGEPROGRESS *progress = (LEDGEPROGRESS *)progress_ptr;
@@ -562,7 +551,6 @@ struct Unklb1x_5e1_230Obj {
     char pad15b2[2];
 };
 
-extern i32 g_unklb1x0096048c;
 struct GameObject_s;
 
 struct Unklb1x_5e1_490Type {

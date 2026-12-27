@@ -16,7 +16,6 @@ extern u16 cubeEdgeIndices[12][2];
 extern i32 cubeEdgeTopologies[12][2];
 extern f32 PostShadowPlaneExtrusion;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void OccluderVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
     difference.x = a.x - b.x;
     difference.y = a.y - b.y;
@@ -223,7 +222,6 @@ struct PC_OCCLUDER_RECORD { // size 0xa0
     u8 unknown_98[8];       // 0x98
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void OccluderVertexSet(NUVEC4 *v, f32 x, f32 y, f32 z, f32 w) {
     v->x = x;
     v->y = y;
@@ -316,7 +314,6 @@ static __declspec(noinline) void Nu3dIncludesItemSetNext(DlItem *item, void *nex
     item->next = next;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006dc810(DlItem *item, void *next) {
     Nu3dIncludesItemSetNext(item, next);
 }
@@ -325,7 +322,6 @@ static __declspec(noinline) void *Unk_006dc820(DlItem *item) {
     return item->next;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *Unk_InlineUser_006dc820(DlItem *item) {
     return Unk_006dc820(item);
 }
@@ -334,7 +330,6 @@ static __declspec(noinline) void Unk_006dc830(DlItem *item) {
     item->id = 3;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006dc830(DlItem *item) {
     Unk_006dc830(item);
 }
@@ -343,7 +338,6 @@ static __declspec(noinline) void Unk_006dc840(DlItem *item) {
     item->id = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006dc840(DlItem *item) {
     Unk_006dc840(item);
 }
@@ -352,7 +346,6 @@ static __declspec(noinline) void Unk_006dc850(DlItem *item) {
     item->id = 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006dc850(DlItem *item) {
     Unk_006dc850(item);
 }
@@ -361,7 +354,6 @@ static __declspec(noinline) void Unk_006dc860(DlItem *item) {
     item->id = 4;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006dc860(DlItem *item) {
     Unk_006dc860(item);
 }
@@ -383,7 +375,6 @@ static __declspec(noinline) void Unk_006dc870(DlItem *item, u8 mode) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006dc870(DlItem *item, u8 mode) {
     Unk_006dc870(item, mode);
 }
@@ -401,7 +392,6 @@ static __declspec(noinline) DlItem *Unk_006dc8b0(DlCursor_006dc8b0 *list, u8 typ
     return (DlItem *)(list->current - 0x10);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 DlItem *Unk_InlineUser_006dc8b0(DlCursor_006dc8b0 *list, u8 type, void *next) {
     return Unk_006dc8b0(list, type, next);
 }
@@ -425,7 +415,6 @@ static __declspec(noinline) void Unk_006dc8e0(DlItem *item, u8 type, u8 mode, vo
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006dc8e0(DlItem *item, u8 type, u8 mode, void *next) {
     Unk_006dc8e0(item, type, mode, next);
 }
@@ -438,7 +427,6 @@ static __declspec(noinline) void Unk_006dc930(DlItem *item) {
     item->id = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006dc930(DlItem *item) {
     Unk_006dc930(item);
 }
@@ -449,7 +437,6 @@ static __declspec(noinline) void Unk_006dc940(DlItem *item) {
     item->id = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006dc940(DlItem *item) {
     Unk_006dc940(item);
 }
@@ -460,7 +447,6 @@ static void Nu3dIncludesAddMaterialState(DlItem *item, void *material) {
     item->id = 3;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006dc950(DlItem *item, void *material) {
     Nu3dIncludesAddMaterialState(item, material);
 }
@@ -471,7 +457,6 @@ static __declspec(noinline) void Unk_006dc960(DlItem *item) {
     item->id = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006dc960(DlItem *item) {
     Unk_006dc960(item);
 }
@@ -482,7 +467,6 @@ static __declspec(noinline) void Unk_006dc970(DlItem *item) {
     item->id = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006dc970(DlItem *item) {
     Unk_006dc970(item);
 }
@@ -492,7 +476,6 @@ void Unk_006dc980(void) {
 
 #include "lb1/nu2api/numath/nuplane.h"
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 PlnDot(const NUVEC *left, const NUVEC *right) {
     return left->x * right->x + left->y * right->y + left->z * right->z;
 }
@@ -669,7 +652,6 @@ struct PlaneDotPoint {
     f32 x, y, z, w;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 PlaneDot(const NUPLANE *plane, PlaneDotPoint p) {
     f32 y = p.y;
     return plane->a * p.x + plane->b * y + plane->c * p.z;
@@ -812,7 +794,6 @@ i32 rawClip(const NUVEC4 *input, NUVEC4 *output, i32, const NUVEC4 *plane) {
 extern NUVEC4 PostShadowSymmetricCorners[8];
 extern NUVEC4 PostShadowPositiveCorners[8];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void PostShadowDivide(NUVEC4 &v, f32 d) {
     f32 inverse = 1.0f / d;
     v.x *= inverse;
@@ -895,7 +876,6 @@ static void PostShadowMakePlanePrivate(const NUVEC4 *origin, const NUVEC4 *point
 
 // Register helper (eax source, ecx destination); its single caller is the
 // frustum cube below.
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void NuMtxCopyRaw(NUMTX *destination, const NUMTX *source) {
     destination->m00 = source->m00;
     destination->m01 = source->m01;
@@ -916,7 +896,6 @@ static __declspec(noinline) void NuMtxCopyRaw(NUMTX *destination, const NUMTX *s
 }
 
 // Leaves w unwritten, and the copy below takes that word too.
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUVEC4 operator*(f32 scale, const NUVEC4 &v) {
     NUVEC4 result;
     result.x = v.x * scale;
@@ -952,7 +931,6 @@ void PostShadowComputeFrustumCube(const NUCAMERA *camera, NUVEC4 *corners, NUVEC
     PostShadowMakePlanePrivate(&corners[4], &corners[5], &corners[6], plane);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 NuGeometryVecDot(const NUVEC *a, const NUVEC *b) {
     return a->y * b->y + a->x * b->x + a->z * b->z;
 }
@@ -1013,31 +991,26 @@ i32 PostShadowComputePlanes(const NUVEC4 *direction, const NUVEC4 *corners, NUVE
     return count;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 SscLenSq(const nuvec_s &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SscAdd(nuvec_s &o, const nuvec_s &a, const nuvec_s &b) {
     o.x = a.x + b.x;
     o.y = a.y + b.y;
     o.z = a.z + b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SscScale(nuvec_s &o, const nuvec_s &v, f32 s) {
     o.x = v.x * s;
     o.y = v.y * s;
     o.z = v.z * s;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 SscDot(const nuvec_s &a, const nuvec_s &b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void SscSub(nuvec_s &o, const nuvec_s &a, const nuvec_s &b) {
     o.x = a.x - b.x;
     o.y = a.y - b.y;
@@ -1189,7 +1162,6 @@ extern "C" void PCDeviceSetPixelShader(IDirect3DPixelShader9 *shader);
 extern IDirect3DVertexShader9 *g_nutex_029ddcc8;
 extern IDirect3DPixelShader9 *g_nutex_029ddccc;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dSetShaders(Unk006d5db0Shaders *shaders) {
     if (shaders != 0) {
         if (g_nutex_029ddcc8 != shaders->vertex) {
@@ -1231,7 +1203,6 @@ extern Unk006d5db0Shaders *g_unk029f3aac;
 extern Unk006d5db0Shaders *g_unk029f3aec;
 extern Unk006d5db0Shaders *g_unk029f3af0;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_BindSampled706d40(PCEffectTexView *tex, u32 stage) {
     if (tex != 0) {
         u32 *s = PCGraphicsEffectTextureSampler((UnkGraphicsRenderTexture *)tex);
@@ -1344,18 +1315,6 @@ struct Unk6df570Mtx {
     f32 f[16];
 };
 
-void NuMtxSetIdentity(numtx_s *m);
-
-void NuMtxInv(numtx_s *m, numtx_s *m0);
-
-void NuMtxTranspose(numtx_s *m, numtx_s *m0);
-
-void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-
-numtx_s *NuMtxMulH(numtx_s *out, const numtx_s *a, const numtx_s *b);
-
-void NuMtxInvH(numtx_s *mi, const numtx_s *m0);
-
 // Views of the light and of the shader-constant block this fills.
 struct Unk707840Face {
     Unk6df570Mtx m; // 0x0
@@ -1450,7 +1409,6 @@ struct Unk7150Ctl {
     f32 fac;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk7150BindShaders(Unk7150Shaders *s) {
     if (s != 0) {
         if (g_nutex_029ddcc8 != s->vs) {
@@ -1730,7 +1688,6 @@ static void FUN_006df010(Unk707840Dest *dest, Unk6df010Light *light, i32 face) {
 
 // Keeps FUN_006df010 alive and static until its caller (0x739020) is in this
 // file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006df010(Unk6df010Light *light, Unk707840Dest *dest, i32 face) {
     FUN_006df010(dest, light, face);
     FUN_006df010(dest, light, -1);
@@ -1755,7 +1712,6 @@ static __declspec(noinline) NUMTX *Unk_006df2f0(NUMTX *dst, const NUMTX *a, cons
     return dst;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 NUMTX *Unk_InlineUser_006df2f0(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
     return Unk_006df2f0(dst, a, b);
 }
@@ -1765,7 +1721,6 @@ static __declspec(noinline) NUVEC *Unk_006df300(NUVEC *out, NUVEC *v, NUMTX *m) 
     return out;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 NUVEC *Unk_InlineUser_006df300(NUVEC *out, NUVEC *v, NUMTX *m) {
     return Unk_006df300(out, v, m);
 }
@@ -1775,7 +1730,6 @@ static __declspec(noinline) Unk6df570Mtx *Unk_006df310(Unk6df570Mtx *mi, Unk6df5
     return mi;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 Unk6df570Mtx *Unk_InlineUser_006df310(Unk6df570Mtx *mi, Unk6df570Mtx *m0) {
     return Unk_006df310(mi, m0);
 }
@@ -1785,7 +1739,6 @@ static __declspec(noinline) Unk6df570Mtx *Unk_006df320(Unk6df570Mtx *m, Unk6df57
     return m;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 Unk6df570Mtx *Unk_InlineUser_006df320(Unk6df570Mtx *m, Unk6df570Mtx *m0) {
     return Unk_006df320(m, m0);
 }
@@ -1798,7 +1751,6 @@ static __declspec(noinline) NUVEC *Unk_006df340(NUVEC *out, NUVEC *v) {
     return out;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 NUVEC *Unk_InlineUser_006df340(NUVEC *out, NUVEC *v) {
     return Unk_006df340(out, v);
 }
@@ -1808,7 +1760,6 @@ static __declspec(noinline) NUVEC *Unk_006df350(NUVEC *out, NUVEC *v) {
     return out;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 NUVEC *Unk_InlineUser_006df350(NUVEC *out, NUVEC *v) {
     return Unk_006df350(out, v);
 }
@@ -1818,7 +1769,6 @@ static __declspec(noinline) NUVEC *Unk_006df360(NUVEC *out, const NUVEC *l, cons
     return out;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 NUVEC *Unk_InlineUser_006df360(NUVEC *out, const NUVEC *l, const NUVEC *r) {
     return Unk_006df360(out, l, r);
 }
@@ -1827,7 +1777,6 @@ static __declspec(noinline) float Unk_006df370(nuvec_s *a, nuvec_s *b) {
     return NuVecDot(a, b);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 float Unk_InlineUser_006df370(nuvec_s *a, nuvec_s *b) {
     return Unk_006df370(a, b);
 }
@@ -1837,7 +1786,6 @@ static __declspec(noinline) NUVEC *Unk_006df380(NUVEC *out, NUVEC *a, NUVEC *b) 
     return out;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 NUVEC *Unk_InlineUser_006df380(NUVEC *out, NUVEC *a, NUVEC *b) {
     return Unk_006df380(out, a, b);
 }
@@ -1852,7 +1800,6 @@ static VuVec00707bc0 FUN_006df400(const VuVec00707bc0 &a, const VuVec00707bc0 &b
 
 // Keeps FUN_006df390 and FUN_006df400 alive and static; their callers are
 // unknown.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006df390(VuVec00707bc0 *out, const VuVec00707bc0 *a, const VuVec00707bc0 *b) {
     out[0] = FUN_006df390(a[0], b[0]);
     out[1] = FUN_006df400(a[0], b[0]);
@@ -1948,7 +1895,6 @@ static void FUN_006df630(Unk6df570Mtx *in, char *out) {
 }
 
 // Stand-in callers (originals are in other TUs): keep the statics emitted.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_006df570_Caller(Unk6df570Mtx *in, char *out) {
     FUN_006df570(in, out);
     FUN_006df630(in, out);
@@ -1970,7 +1916,6 @@ static void FUN_006df6f0(char *light, char *out) {
     *(NUMTX *)(out + 0x50) = result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_006df6f0_Caller(char *light, char *out) {
     FUN_006df6f0(light, out);
 }
@@ -2028,7 +1973,6 @@ static bool FUN_006df880(Unk_006df880_s *p) {
 }
 
 // Keeps FUN_006df880 alive and static; no caller of it exists in the exe.
-// Not paired with a LIJ1 address: the functions here need it.
 bool Unk_InlineUser_006df880(Unk_006df880_s *p) {
     return FUN_006df880(p);
 }
@@ -2148,7 +2092,6 @@ struct OccCorner {
     f32 x, y, z, w;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void OccluderCross(NUVEC *dst, const NUVEC4 &a, const NUVEC4 &b) {
     NuVecCross(dst, (const NUVEC *)&a, (const NUVEC *)&b);
 }
@@ -2166,22 +2109,18 @@ i32 OccluderSet::SortByDepth(const void *left, const void *right) {
     return records[a].depth < records[b].depth ? -1 : 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 OccluderDot(const NUVEC4 &a, const NUVEC4 &b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline NUVEC4::NUVEC4(f32 x, f32 y, f32 z, f32 w) {
     OccluderVertexSet(this, x, y, z, w);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline f32 NUVEC4::Dot(const NUVEC4 &o) const {
     return OccluderDot(*this, o);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline void NUVEC4::Cross(const NUVEC4 &a, const NUVEC4 &b) {
     OccluderCross(&xyz, a, b);
 }
@@ -2372,7 +2311,6 @@ void NuPrimFlushCount2(void);
 
 u32 NuRandInt(void);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuPrim2DAddCLR(u32 c) {
     if (g_unk029ddd03) {
         (*g_unk029dde20)->colour = ((c >> 16) & 0xff) + ((c & 0xff) << 16) + (c & 0xff000000) + (c & 0xff00);
@@ -2381,7 +2319,6 @@ static void NuPrim2DAddCLR(u32 c) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuPrim3DAddXYZInline(f32 x, f32 y, f32 z) {
     (*g_unk029dde20)->x = x;
     (*g_unk029dde20)->y = y;
@@ -2453,8 +2390,6 @@ void OccluderSet::ResetQueries() {
     queries_prepared = false;
 }
 
-extern OcclusionManager g_OcclusionManager;
-
 extern "C" i32 NuOcclusionManagerIsInitialized(void) {
     return g_OcclusionManager.initialized != 0;
 }
@@ -2512,7 +2447,6 @@ extern "C" void NuDynamicLightSetDirectional(PcShadowLight006dcae0 *light, f32 l
     NuMtxSetOrthoBlend(&light->projection, left, right, bottom, top, near_plane, far_plane);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_NuVec4MinMax_Caller(NUVEC4 *o, NUVEC4 *a, NUVEC4 *b) {
     NuVec4Min(o, a, b);
     NuVec4Max(o + 1, a, b);
@@ -2525,7 +2459,6 @@ extern i32 g_unk029f4104;
 extern NUMTL_PS **g_unk029f4108;
 extern u8 *g_unk029ef2e8;
 extern i32 g_unk029f2320;
-extern i32 numtl_renderplane;
 
 struct MtlPSFlags1f0 {
     u32 lo : 18;
@@ -2533,11 +2466,9 @@ struct MtlPSFlags1f0 {
     u32 hi : 13;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuErrorUnk006d46c0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 plane) {
     NUMTL_PS *m = NULL;
     NUMTL_PS *prev = NULL;
@@ -2587,10 +2518,6 @@ static __declspec(noinline) NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 pla
     NuMtlCreatePS(m, is_3d);
     return m;
 }
-extern struct numtl_s *g_unk029f3abc;
-extern struct numtl_s *g_unk029f3ac0;
-extern struct numtl_s *g_unk029f3ac4;
-extern struct numtl_s *g_unk029f3ac8;
 
 struct MtlShaderDescBlob {
     u32 w[0x82];
@@ -2626,7 +2553,6 @@ struct OccluderMtlView {
     u16 version; // 0x2c0
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void OccluderMtlUpdate(struct numtl_s *material) {
     NuMtlUpdatePS(material);
     ((OccluderMtlView *)material)->version++;
@@ -2634,7 +2560,6 @@ static inline void OccluderMtlUpdate(struct numtl_s *material) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 inline void OccluderSet::Init(u32 max_occluders, VARIPTR *buffer, VARIPTR buffer_end) {
     capacity = max_occluders;
     count = 0;
@@ -2696,7 +2621,6 @@ struct NuAngVecUnk {
     i32 x, y, z;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline OcclusionManager::OcclusionManager() : initialized(false), enabled(true) {
     occluder_dot_threshold = 0.3f;
     building_set = 0;
@@ -2711,9 +2635,6 @@ struct ShadowSlotView {
     int value;
 };
 
-extern InstSurfSlots nuspecial_shadow_manager;
-extern int g_ShadowDirty;
-extern unsigned char g_dynamicLightsInit;
 extern i32 g_unk00ae0668;
 extern f32 g_unk00978cac;
 extern f32 g_unk00978ca8;
@@ -2814,52 +2735,44 @@ struct ShadowOutView { // Out0070d150
     NUMTX matrix; // 0x10
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline ShadowVec4 ShadowVecMin(const ShadowVec4 &a, const ShadowVec4 &b) {
     return ShadowVec4(a.x < b.x ? a.x : b.x, a.y < b.y ? a.y : b.y, a.z < b.z ? a.z : b.z, 1.0f);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline ShadowVec4 ShadowVecMax(const ShadowVec4 &a, const ShadowVec4 &b) {
     return ShadowVec4(a.x > b.x ? a.x : b.x, a.y > b.y ? a.y : b.y, a.z > b.z ? a.z : b.z, 1.0f);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUMTX ShadowMtxMul(const NUMTX &a, const NUMTX &b) {
     NUMTX result;
     NuMtxMulH(&result, &a, &b);
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUMTX ShadowMtxInvH(const NUMTX &m) {
     NUMTX result;
     NuMtxInvH(&result, &m);
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUVEC ShadowVecTransformH(const NUVEC &v, const NUMTX &m) {
     NUVEC result;
     NuVecMtxTransformH(&result, (NUVEC *)&v, (NUMTX *)&m);
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUMTX ShadowMtxInv(const NUMTX &m) {
     NUMTX result;
-    NuMtxInv((numtx_s *)&result, (numtx_s *)&m);
+    NuMtxInv(&result, (numtx_s *)&m);
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline NUVEC ShadowVecNeg(NUVEC &v) {
     NUVEC result;
     NuVecNeg(&result, &v);
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline ShadowVec4 ShadowVecScale(const NUVEC &v, f64 s) {
     ShadowVec4 result;
     result.x = v.x * s;
@@ -2871,7 +2784,6 @@ static inline ShadowVec4 ShadowVecScale(const NUVEC &v, f64 s) {
 // Fits the shadow projection of one item to the light: a basis along the light
 // that faces the camera, the bounds of the item's corners in it, and with
 // g_unk00ae0668 set the bounds of the scene box as well.
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_00701180_6db8f0(Out0070d150 *out_, Src00737320 *light_, Item0070d150 *set_) {
     ShadowOutView *out = (ShadowOutView *)out_;
     ShadowLightView *light = (ShadowLightView *)light_;
@@ -2957,7 +2869,7 @@ void FUN_00701180_6db8f0(Out0070d150 *out_, Src00737320 *light_, Item0070d150 *s
     u32 bits = *(u32 *)&dot & 0x7fffffff;
     f32 absolute = *(f32 *)&bits;
     f32 range = NuFsqrt(near_plane * far_plane) + near_plane;
-    f32 distance = set->near_scale * range / (f32)(1.0f - absolute);
+    f32 distance = set->near_scale * range / (1.0f - absolute);
     NUVEC camera_position;
     camera_position.x = captured_inverse.m30;
     camera_position.y = captured_inverse.m31;

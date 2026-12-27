@@ -6,7 +6,6 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/gameapi/gizmo_unk.h"
 
-static f32 NuSinApprox(i32 angle);
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/nu2api/nu3d/nuspecial.h"
@@ -376,8 +375,6 @@ struct SpinnerAnimObj5a5c20 {
 
 i32 GameAnimSet_GetVisibility(GAMEANIMSET_s *set);
 
-i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 evaluate_state);
-
 i32 FUN_005a5c20(SpinnerAnimObj5a5c20 *p, i32 dir) {
     if ((p->flags & 0x4000) != 0 && dir != 0x1e) {
         return 2;
@@ -520,9 +517,6 @@ struct BOLT_s {
 };
 struct nuvec_s;
 struct BOLT_s;
-extern f32 FRAMETIME;
-
-i32 GizSpinner_FillRingPoints(SPINNER_s *s, nuvec_s *p, nuvec_s *d);
 
 struct SpinnerDebris {
     i32 effect;

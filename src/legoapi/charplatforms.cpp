@@ -49,10 +49,6 @@ static f32 NuFabs(f32 f) {
     return *(f32 *)&bits;
 }
 
-f32 NuVecNorm(struct nuvec_s *out, struct nuvec_s *v);
-
-float NuVecDot(nuvec_s *a, nuvec_s *b);
-
 extern nuvec_s g_unk009334b0;
 
 // from lb1 gameapi/unk_0060ec30.cpp

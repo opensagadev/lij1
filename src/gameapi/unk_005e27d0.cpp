@@ -8,7 +8,6 @@
 #include "lb1/gameapi/gizmo_unk.h"
 #include <stdlib.h>
 
-static f32 NuSinApprox(i32 angle);
 extern f32 g_unk0093b7f0[8];
 
 static void NuMtxSetRotationZInline(f32 *m, i32 a) {
@@ -31,8 +30,6 @@ static void NuMtxSetRotationZInline(f32 *m, i32 a) {
     m[14] = g_unk0093b7f0[6];
     m[15] = g_unk0093b7f0[7];
 }
-
-static void NuMtxRotateXInline(f32 *m, i32 a);
 
 // The rest of this TU is the Mac's ZipUp file (saga
 // legoapi/props/objects/zipup.cpp, ZipUps_Load .. ZipUps_RegisterGizmo
@@ -138,7 +135,6 @@ static char *ZipUp_OutputNames[2] = {"Active", "InUse"};
 
 i32 ZipUp_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *ZipUps_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     world->zipups = NULL;
@@ -151,7 +147,6 @@ void *ZipUps_ReserveBufferSpace(void *world_ptr) {
     return world->zipups;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void ZipUp_ResetUnklb1x005fd4e0(ZIPUP *zipup) {
     NuVecRotateX(&zipup->hook_position, &ZipUp_State->hook_offset, zipup->hook_x_rotation);
     NuVecRotateY(&zipup->hook_position, &zipup->hook_position, zipup->hook_y_rotation);
@@ -188,7 +183,6 @@ static void ZipUp_ResetUnklb1x005fd4e0(ZIPUP *zipup) {
     NuMtxTranslate(&zipup->upper_mtx, &zipup->upper_position);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void ZipUps_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     ZIPUPPROGRESS *progress = (ZIPUPPROGRESS *)progress_ptr;
@@ -372,7 +366,6 @@ struct ZipUpMoveObj {
     i16 land_animation; // 0x1642
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void ZipUps_Update(void *world_ptr, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world == NULL) {
@@ -412,7 +405,6 @@ struct ZipDrawView {
     u16 rotz[2];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void ZipUp_SetVisible(ZIPUP *zipup, i32 visible) {
     zipup->visible = visible != 0;
     if (zipup->visible) {
@@ -595,7 +587,6 @@ i32 ZipUps_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void ZipUps_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     for (i32 i = 0; i < world->zipup_count; i++) {
@@ -605,7 +596,6 @@ void ZipUps_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void 
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 char *ZipUp_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((ZIPUP *)gizmo->object)->name : NULL;
 }
@@ -622,7 +612,6 @@ void ZipUps_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void ZipUps_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     ZIPUPPROGRESS *progress = (ZIPUPPROGRESS *)progress_ptr;
@@ -659,7 +648,6 @@ i32 ZipUp_GetNumOutputs(GIZMO *gizmo) {
     return 2;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 ZipUp_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
     if (gizmo != NULL) {
         ZIPUP *zipup = (ZIPUP *)gizmo->object;

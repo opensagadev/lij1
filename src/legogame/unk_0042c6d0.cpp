@@ -184,7 +184,6 @@ void AIScriptProcessorInit(AISYS_s *sys, void *ai, void *process, void *a, char 
 extern WORLDINFO_s *WORLD;
 extern i32 FreePlay;
 
-// Not paired with a LIJ1 address: the functions here need it.
 void InitPartyCharacterScript(Unk42d2e0Obj *obj, i32 flag) {
     char buf[32];
     u32 f;
@@ -248,8 +247,6 @@ init:
     }
 }
 
-extern WORLDINFO_s *WORLD;
-
 struct Unklb1x00432860Obj {
     char pad0[0x7c];
     f32 pos[3];
@@ -291,7 +288,7 @@ i32 GizBuildit_AutoBuildPos_Game(void *context, nuvec_s *position, nuvec_s *resu
     WORLDINFO_s *world = (WORLDINFO_s *)context;
     ATTRACTO_s *attracto;
     if (world == 0) {
-        world = (WORLDINFO_s *)WorldInfo_CurrentlyActive();
+        world = WorldInfo_CurrentlyActive();
     }
     attracto = Attracto_FindNearest(world, position, 0, 0);
     if (attracto != 0) {
@@ -794,7 +791,6 @@ struct Objectlb1x00435140 {
 #define WORLD00435140 ((World00435140 *)WORLD)
 #define WORLDINFOlb1x00435140 ((WORLDINFO_s *)WORLD)
 #define PLAYERSlb1x00435140 ((Objectlb1x00435140 **)Player)
-extern f32 g_unk00acc918;
 struct nuhspecial_s;
 struct PART_s;
 

@@ -543,13 +543,10 @@ static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
 struct PrimMtl;
 extern f32 g_unk029f3b88;
 
-void FUN_006c5bf0(i32 mode);
-
 void FUN_006cc6a0(u32 primitive_type, u32 vertex_format, PrimMtl *material, NUMTX *matrix);
 
 void FUN_006cc500(u32 primitive_type, u32 vertex_format, PrimMtl *material);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) u16 UnicodeToIndexFast(QfVucharidx *map, i32 count, u16 unicode) {
     i32 middle = count / 2;
     i32 low;
@@ -583,7 +580,6 @@ static __declspec(noinline) u16 UnicodeToIndexFast(QfVucharidx *map, i32 count, 
 }
 
 namespace {
-    // Not paired with a LIJ1 address: the functions here need it.
     __declspec(noinline) u16 NuQFntEncodeUnicodeChar(VUFNT *fontp, u16 character) {
         QfVufnt *font = (QfVufnt *)fontp;
         if (font == NULL) {

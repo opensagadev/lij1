@@ -88,8 +88,6 @@ typedef void (*NUFPCOMFN)(struct nufpar_s *parser);
 
 NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler);
 
-NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler);
-
 NUFPCOMFN NuFParSetInterpreterErrorHandler(NUFPCOMFN handler) {
     NUFPCOMFN previous = fnInterpreterError;
 
@@ -129,8 +127,6 @@ NUFPAR *NuAllocFPar() {
 static void NuFreeFPar(NUFPAR *parser) {
     parser->file_buf = NULL;
 }
-
-static void NuFreeFPar(NUFPAR *parser);
 
 // from saga nu2api/nufile/nufpar.cpp
 void NuFParClose(NUFPAR *parser) {

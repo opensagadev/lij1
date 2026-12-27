@@ -8,12 +8,6 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/nu2api/numusic/debris_types.h"
 
-static f32 NuFabs(f32 f);
-
-static f32 NuSinApprox(i32 angle);
-
-static f32 NuCosApprox(i32 angle);
-
 i32 DebAlloc(void);
 
 i32 LookupDebrisEffectPage(char *name, i32 page);

@@ -2,10 +2,6 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/nu3d/nucamera.h"
 
-static void NuPrim2DAddCLR(u32 c);
-
-static void NuPrim2DAddUVInline(f32 u, f32 v);
-
 void NuHeapDestroy(void *heap);
 
 extern "C" void *NuHeapAllocAligned(void *heap, u32 size, u32 alignment);

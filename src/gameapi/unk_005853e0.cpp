@@ -69,7 +69,6 @@ struct Unk585280Set {
     Unk585280Light lights[128];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline Unk585280Light *rtlAlloc(void) {
     i32 i;
     if (g_Unk00a31e90 != NULL) {

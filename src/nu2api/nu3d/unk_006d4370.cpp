@@ -113,7 +113,6 @@ extern u8 g_unk0083e2c0[];
 extern u8 g_unk0083e440[];
 extern u8 g_unk0083e648[];
 extern u8 g_unk0083e7a8[];
-extern i32 g_unk009cc4c4;
 extern i32 g_unk029f3a88;
 extern i32 g_unk029f3a94;
 extern i32 g_unk029f3a98;

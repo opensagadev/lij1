@@ -86,7 +86,6 @@ class CNuConsole {
 extern CNuConsole g_nuConsole;
 
 // from saga-pc nu2api/input_runtime.cpp (PcConfigureInputGraphicsCaps)
-// Not paired with a LIJ1 address: the functions here need it.
 extern "C" i32 FUN_0051e550(void) {
     if (g_unklb1x009d10d0) {
         return 1;
@@ -264,8 +263,6 @@ void StartupDats_SelectSecond(void) {
         NuDatSet(StartupDatList[1]);
     }
 }
-
-extern "C" i32 PCDeviceShowCursor(i32 show);
 
 i32 PC_WINDOW_OPTIONS::GetWindowX() {
     return window_x;

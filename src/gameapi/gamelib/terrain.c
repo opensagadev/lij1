@@ -344,8 +344,6 @@ typedef struct TERRAIN_SKIN_STREAM {
 
 i32 NuAtan2DA(f32 dx, f32 dy);
 
-f32 NuFsqrt(f32 f);
-
 i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags);
 
 f32 NewShadowEx(NUVEC *position, f32 a, f32 height_above, f32 height_below, i32 terrain_mask);
@@ -471,13 +469,11 @@ void TerrainSetWallDeflectYScale(f32 scale) {
 // Stand-in for 0x557d10 (lives in lsp.c): the unit's debug report, its print
 // compiled out. The store to its own parameter emits nothing but keeps every
 // call and its arguments.
-// Not paired with a LIJ1 address: the functions here need it.
 static void Unk_0054e1b0(const void *context, ...) {
     const void **out = &context;
     *out = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void TerrFlush(void) {
     TerrShapeAdjCnt = 0;
 }
@@ -1244,7 +1240,6 @@ void TerrSetPlatScanDist(f32 dist) {
 i32 cntrots;
 NUMTX CameraMtx;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 NuFabsX(f32 f) {
     f32 rv;
     *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
@@ -3062,7 +3057,6 @@ void NewScanRot(NUVEC *position, i32 terrain_mask) {
 }
 
 /* Guess: the original's name and use of this helper are not known. */
-// Not paired with a LIJ1 address: the functions here need it.
 static __inline i32 IsAbove(f32 y, f32 height) {
     return y > height;
 }
@@ -6264,8 +6258,6 @@ i32 NewRayCastHitWallSpline(void) {
     return TerI->shape_adjusted;
 }
 
-i32 HitTerrain(void);
-
 i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags) {
     plathitid = -1;
     TerrPolyObj = -1;
@@ -8666,7 +8658,6 @@ static void Unk_0056f980(f32 *dst) {
 }
 
 // Keeps Unk_0056f980 alive until its callers are in this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_0056f980(f32 *dst) {
     Unk_0056f980(dst);
 }

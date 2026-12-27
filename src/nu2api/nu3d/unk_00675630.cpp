@@ -6,8 +6,6 @@
 #include <vector>
 #include <xmemory>
 
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
-
 struct ShaderIterDeref {
     struct View {
         char pad0[8];
@@ -171,13 +169,6 @@ ShaderIterAdd &ShaderIterAdd::Add(i32 n) {
 }
 struct ShaderParserInclude;
 
-// The copy constructor VC8 generates for std::bad_alloc, which _Allocate
-// throws. A friend declaration only names it for the annotation: it has no
-// source line of its own.
-struct Unk_00675440_Name {
-    friend std::bad_alloc::bad_alloc(const std::bad_alloc &);
-};
-
 template <class T> void SafeDeleteArray(T *&p) {
     if (p != NULL) {
         delete[] p;
@@ -227,11 +218,8 @@ i32 Unk_006755b0(i32 a) {
 void ShaderParserNuError(void) {
 }
 
-static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
-
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_00675630(f32 *v, f32 a, i32 i) {
     NuVec4Set(v, a, a, a, a);
 }
@@ -288,8 +276,6 @@ struct StdString {
     }
 };
 
-void operator delete(void *p);
-
 struct ShaderIterIncB {
     struct View {
         char pad0[8];
@@ -299,8 +285,6 @@ struct ShaderIterIncB {
     void **ptr;
     ShaderIterIncB &Inc();
 };
-
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 ShaderIterIncB &ShaderIterIncB::Inc() {
     if (container == 0) {
@@ -667,8 +651,6 @@ char *CharAllocView::Allocate(u32 count) {
     return std::_Allocate<char>(count, (char *)0);
 }
 
-extern "C" int __cdecl memmove_s(void *, unsigned int, const void *, unsigned int);
-
 extern void Unk0073f9b7_Xran();
 
 struct Unk00676550String {
@@ -719,8 +701,6 @@ void FUN_006767c0(u32 *first, u32 *last, const u32 *value) {
         ++first;
     }
 }
-
-extern "C" int __cdecl memmove_s(void *, unsigned int, const void *, unsigned int);
 
 int *CopyBackwardInts(int *first, int *last, int *dest_end) {
     int count = last - first;
@@ -898,8 +878,6 @@ char *Unk_006775d0_s::Myptr() {
 }
 
 extern "C" void ShaderLexicalClassesInit(void);
-
-void operator delete[](void *p) throw();
 
 struct ShaderParserInclude {
     char *name;                         // 0x0
@@ -1102,7 +1080,6 @@ struct ShaderConditionNode { // size 0xc
     }
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline i32 ShaderLexicalReader::IsSpecialToken(const char *token) {
     return (g_charClassTable[(u8)token[0]].rest & 1) != 0 || strcmp(token, "defined") == 0;
 }
@@ -1174,8 +1151,6 @@ u32 ShaderCompilerParser::ParseExpression(ShaderCompilerBufferAllocator *input, 
     }
     return (u32)stack[0];
 }
-
-char *ShaderCloneArenaString(const char *source, VirtualStackAllocator *arena);
 
 struct ShaderParserStrNode {
     int type;
@@ -1249,7 +1224,6 @@ struct GraphBuilder {
 
 extern "C" u32 ShaderDeclarationFlags(u8 shared, u8 vertex, u8 pixel);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline bool ShaderFlagsUniform(u32 flags) {
     return (flags & 0x20) != 0;
 }
@@ -1557,7 +1531,6 @@ struct ShaderParserBlobNode {
     int size;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *text, i32 *position, ShaderCompilerBufferAllocator *line) {
     if (*position >= text->length) {
         return false;
@@ -1578,7 +1551,6 @@ inline bool ShaderCompilerParser::ReadLine(const ShaderCompilerBufferAllocator *
     return true;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static bool ShaderLineIsDirective(ShaderCompilerBufferAllocator *line, i32 *position) {
     for (i32 i = 0; i < line->length; ++i) {
         u8 c = line->data[i];
@@ -1694,8 +1666,6 @@ void ShaderVecClear::clear() {
     erase(a, z);
 }
 
-extern "C" int memcpy_s(void *, u32, const void *, u32);
-
 void __cdecl FUN_0073f978(void);
 
 StdString &StdString::FUN_006776b0(const StdString &s, u32 off, u32 n) {
@@ -1798,8 +1768,6 @@ ShaderParserInclude **ShaderParserIncludeVector::Ucopy(ShaderParserInclude *cons
 }
 
 #include <stdlib.h>
-
-extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 // std::_Vector_const_iterator<ShaderParserInclude *> (checked iterator).
 struct ShaderParserIncludeConstIterator {
@@ -1999,7 +1967,6 @@ struct PtrVecInsert {
     }
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline PtrVecIt::PtrVecIt(int **p, const PtrVecInsert *v) : cont(v), ptr(p) {
     if (!(v == 0 || (v->first <= p && p <= v->last))) {
         _invalid_parameter_noinfo();
@@ -2048,7 +2015,7 @@ void PtrVecInsert::InsertN(PtrVecIt where, u32 count, int *const &val) {
             first = (int **)nb;
         } else {
             int **l = last;
-            int **w = (int **)where.ptr;
+            int **w = where.ptr;
             u32 bytes = count * 4;
             if ((u32)(l - w) < count) {
                 self->Ucopy((ShaderParserInclude **)w, (ShaderParserInclude **)l, (ShaderParserInclude **)w + count);
@@ -2116,7 +2083,6 @@ int NuFileRead(int file, void *buf, int size);
 void NuFileClose(int file);
 
 // The original sees this body here: `cursor`'s slot is free after the calls.
-// Not paired with a LIJ1 address: the functions here need it.
 inline bool ShaderCompilerParser::NextIncludeDirectory(const char *paths, i32 *cursor, char *directory) {
     if (*cursor >= (i32)strlen(paths)) {
         return false;

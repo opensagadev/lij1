@@ -26,7 +26,6 @@ extern i32 ONEPLAYERPOWERUPS;
 static f32 Cheat_PowerUpTime;
 extern i32 VehicleArea;
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Cheats_SetFlags(void) {
     CheatSystem->flags = 0;
     for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
@@ -41,11 +40,8 @@ void Cheats_SetFlags(void) {
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 extern f32 FRAMETIME;
 
-void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-
 void ConstantRumble(GameObject_s *object, f32 a, f32 b);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Cheats_UpdatePowerUp005dc950(void) {
     if (ONEPLAYERPOWERUPS == 0 && Cheat_PowerUpTime > 0.0f) {
         Cheat_PowerUpTime -= FRAMETIME;
@@ -91,8 +87,6 @@ typedef struct CHEATMENU_s {
     i32 confirm; // 0x64
     i32 cancel;  // 0x68
 } CHEATMENU_s;
-
-void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 void SurfaceMaskOn(u32 *surface_mask) {
     *surface_mask = 0x20;

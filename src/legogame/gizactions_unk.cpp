@@ -16,7 +16,6 @@ struct GIZFLOW_s {
 };
 
 extern nuvec_s v000;
-extern WORLDINFO_s *WORLD;
 
 struct LEVELDATA_slb1x_483_510 {
     char pad0[0x62];
@@ -45,10 +44,6 @@ struct GIZFORCEV {
     u32 runtime_flags;
 };
 
-void GizForce_PlayForwards(GIZFORCEV *force);
-
-void GizForce_PlayBackwards(GIZFORCEV *force);
-
 #include "lb1/nu2api/nufile/nufpar.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/legogame/worldinfo_unk.h"
@@ -68,8 +63,6 @@ struct GRABBERSYS_s {
 };
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
-
-static f32 NuSinApprox(i32 angle);
 
 struct GameAnimObjectData {
     u16 flags;       // 0x00
@@ -249,8 +242,6 @@ void GizmoFileReadGameAnimSet(GAMEANIMSET_s *set, void *world, void (*fn)(GAMEAN
 i32 GizmoBlowupGetNameTableId(char *name);
 
 i32 GizmoFileReadName(char *name);
-
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 a);
 
 struct SOCK_s {
     u8 pad0[0x184];
@@ -464,7 +455,6 @@ void GizForces_AddLevelSfx(void *, void *data, i32 *sfx_ids, i32 *sfx_count, i32
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *GizForces_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZFORCESYS_s *sys = (GIZFORCESYS_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108, sizeof(GIZFORCESYS_s));
@@ -475,7 +465,7 @@ void *GizForces_ReserveBufferSpace(void *world_ptr) {
     sys->pool = GameAnimSet_CreateObjectPool(&world->buf104, &world->bufEnd108, 8, (u16)world->current_level->max_force_objects);
     for (i32 i = 0; i < sys->max; i++) {
         sys->forces[i].anim_set =
-            (GAMEANIMSET_s *)GameAnimSet_Create(&world->buf104, &world->bufEnd108, (GAMEANIMOBJPOOL_s *)sys->pool, world->game_anim_sys);
+            GameAnimSet_Create(&world->buf104, &world->bufEnd108, (GAMEANIMOBJPOOL_s *)sys->pool, world->game_anim_sys);
     }
     world->giz_force_sys = sys;
     return sys;
@@ -550,8 +540,6 @@ struct Unklb1x00487280Player {
     u8 b82;
 };
 
-extern Unklb1x00487280Player *Player[];
-
 struct Unk00485020Node {
     Unk00485020Node *next;
     char special[4];
@@ -595,8 +583,6 @@ void GameAnimSet_SetOffset(GAMEANIMSET_s *set, nuvec_s *offset);
 
 void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
 
-int NuSpecialExistsFn(nuhspecial_s *sp);
-
 static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
     force->flags = (force->flags & 0xffe2049f) | 3;
     force->animation_speed = 1.0f;
@@ -627,7 +613,6 @@ unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 f32 SeekValF(f32 current, f32 target, f32 rate);
 extern f32 g_unklb1x0093e24c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 ForceUpdateSpeed(GIZFORCE_s *force, GameObject_s *object) {
     f32 target = 1.0f;
     if (force != NULL) {
@@ -764,7 +749,6 @@ extern "C" void NuRndrStartReflectionRender(i32 value);
 
 extern "C" void NuRndrEndReflectionRender(void);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizForces_Draw(void *world_ptr, void *system_ptr, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZFORCESYS_s *system = (GIZFORCESYS_s *)system_ptr;
@@ -878,8 +862,6 @@ i32 GizForce_Complete(Giz00485520 *g) {
 extern f32 FRAMETIME;
 
 void NewRumble(nupad_s *pad, f32 strength, i32 frames);
-
-void PlaySfx(char *name, nuvec_s *position);
 
 void GameAnimSet_SetVisibility(GAMEANIMSET_s *set, i32 visibility);
 
@@ -1072,7 +1054,6 @@ void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type, nuvec_s *pos);
 
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 GizUnklb1x00487ca0(GIZFORCE_s *force, WORLDINFO_s *world, i32 player_index) {
     u32 flags = force->flags;
     u32 config;
@@ -1170,7 +1151,6 @@ i32 SphereSphereOverlap(NUVEC *a, f32 radius_a, NUVEC *b, f32 radius_b);
 
 void GameCam_HitJudder(void);
 
-void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 struct bolt_s;
 
 void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal, u8 *hit_flags);
@@ -1193,7 +1173,6 @@ struct GizForceSetRef {
 
 extern nuvec_s v001;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 GizForces_BoltHitPlatAll(WORLDINFO_s *world, GizForceHitSys *sys, GizForceBolt *bolt, u8 *hit_flags) {
     if (sys != NULL) {
         i32 count = sys->count;
@@ -1216,7 +1195,6 @@ static i32 GizForces_BoltHitPlatAll(WORLDINFO_s *world, GizForceHitSys *sys, Giz
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 GIZMO_s *GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance, nuvec_s *result_position, nuvec_s *result_velocity,
                                      GameObject_s *object_ptr, nuvec_s *position, nuvec_s *direction, f32 radius, f32 range_squared,
                                      i32 directional, i32 planar, i32 bolt_id) {
@@ -1317,7 +1295,6 @@ GIZMO_s *GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance, 
     return NULL;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys, GameObject_s *object, nuvec_s *points, i32 point_count, f32 radius,
                       nuvec_s *minimum, nuvec_s *maximum, GizForceBolt *bolt, i32 hit_type, u8 *hit_flags) {
     GIZFORCE_s *best = NULL;
@@ -1355,7 +1332,7 @@ i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys, GameObject_s *obj
             Player_HasDoubleBoltDamage_FromBolt((BOLT_s *)bolt);
         }
         BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
-        if (GizUnklb1x00487ca0((GIZFORCE_s *)best, world, bolt->owner != NULL ? bolt->owner->player_index : -1)) {
+        if (GizUnklb1x00487ca0(best, world, bolt->owner != NULL ? bolt->owner->player_index : -1)) {
             if (object != NULL) {
                 NewRumble(**(nupad_s ***)((u8 *)object + 0x112c), 0.4f, 0);
                 GameCam_HitJudder();
@@ -1508,7 +1485,6 @@ void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count,
                                        numtx_s *particle_orientation);
 
 // from saga-pc legogame/gizforce.cpp
-// Not paired with a LIJ1 address: the functions here need it.
 static void GizForces_Update(void *world_pointer, void *system_pointer, f32 unused_time) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;
     GIZFORCESYS_s *system = (GIZFORCESYS_s *)system_pointer;
@@ -1818,16 +1794,6 @@ static void GizForces_Update(void *world_pointer, void *system_pointer, f32 unus
         }
     }
 }
-
-i32 GizForces_Load(void *world, void *sys);
-
-void GizForces_AddLevelSfx(void *world, void *sys, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
-
-i32 GizmoForce_GetOutput(GIZMO_s *gizmo, i32 output, i32 b);
-
-void GizForces_StoreProgress(void *world, void *sys, void *progress);
-
-void GizForces_Reset(void *world, void *sys, void *progress);
 
 struct Unklb1x_489_c60Target {
     GIZFORCE_s *force;        // 0x00

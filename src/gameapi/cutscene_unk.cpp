@@ -12,8 +12,6 @@
 
 #include <stddef.h>
 
-static f32 NuFabs(f32 f);
-
 typedef struct nufpar_s NUFPAR;
 
 i32 NuFParGetInt(NUFPAR *parser);
@@ -111,7 +109,6 @@ static CUTINFO_s *CS_CutInfo;
 
 i32 NuFParGetWord(NUFPAR *parser);
 
-f32 NuAToF(char *string);
 static i32 g_unklb1x00acb75c;
 extern void *g_unk00ace880;
 
@@ -128,8 +125,6 @@ struct CutNameEntry_unk {
     i16 pad2;
 };
 struct LEVELDATA_s;
-
-void Unk_005faae0(char *, char *, char *);
 
 void CS_in_game(NUFPAR *parser) {
     CS_CutInfo->flags = (CS_CutInfo->flags & ~3) | 0x800;
@@ -279,7 +274,6 @@ void CS_nextcutscene_inplayablelevel(NUFPAR *parser) {
 #include "lb1/legogame/leveldata_unk.h"
 static i32 g_unklb1x00acb79c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void CS_fade(NUFPAR *parser, i32 type) {
     f32 f;
     if (g_unklb1x00acb79c < 2) {
@@ -524,7 +518,6 @@ extern CutCharList *apicharsys;
 extern CutCharData *CDataList;
 extern CutPlayerObj *Player[8];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void *CutSceneFindModel(char *name, i32 flag, i32 *out) {
     CutWorld2 *world = (CutWorld2 *)CS_worldinfo;
     i32 i;
@@ -634,7 +627,6 @@ CUTINFO *CutScene_Find(CUTSYS *system, char *name) {
 void NuGCutSceneDestroy(void *);
 
 void instNuGCutSceneDestroy(struct instnugcutscene_s *);
-extern void *g_unk00ace880;
 extern void *g_unk00ace8a0[];
 extern i32 g_unk00ace914;
 extern u32 texanimbits;
@@ -683,8 +675,6 @@ struct CutRbSys {
     i32 count;
 };
 
-void *CutSceneFindModel(char *name, u32 flags, void *unused);
-
 void CutSceneRebindPlayerCharactersPrivate(CutRbSys *system) {
     if (system == 0) {
         return;
@@ -712,7 +702,6 @@ void CutSceneRebindPlayerCharactersPrivate(CutRbSys *system) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void CutSceneResetTextureAnimationsPrivate(CUTINFO *cut) {
     for (i32 i = 0; i < 4; ++i) {
         i32 index = cut->texture_animations[i].index;
@@ -745,8 +734,6 @@ struct CutEvalObject {
 void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame, NUMTX *matrix, i32 *visible, u32 *animation_index, f32 *animation_rate,
                            f32 *blend_time, f32 *start_frame, i32 *layer_mask);
 
-void NuMtxMul(NUMTX *m, NUMTX *m0, NUMTX *m1);
-
 void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load, CutEvalCharacterInstance *instance, CUT_LOAD_CHARACTER *character,
                             f32 frame) {
     CutEvalObject *object = 0;
@@ -772,7 +759,6 @@ static void CutScene_CreateCharacterInstance(CUT_LOAD_CHARACTER *character, CutE
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 CutScenePlayOncePrivate(CutWorld *world, CUTINFO *cut) {
     CUTSYS *system = world->cutscene_sys;
     i16 index = -1;
@@ -862,7 +848,6 @@ struct Unk005fd4f0World {
     Unk005fd4f0List *list;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void SetStopCutFlags(CUTINFO *cut) {
     CUTSTOPGAME = 1;
     g_unk00ace880 = cut;
@@ -1307,8 +1292,6 @@ struct CutDrawItemList {
     CutDrawItem *items;
 };
 
-void NuGCutCharAnimProcess(CutDrawCharacter *character, f32 frame, NUMTX *matrix, i32 *visible, u32 *animation_index, f32 *animation_rate,
-                           f32 *blend_time, f32 *start_frame, i32 *layer_mask);
 struct numtx_s;
 
 void CutScenes_InitSystem(i32 system) {
@@ -1389,8 +1372,6 @@ void CutScenePlayer_Reset(void) {
         CutScenePlayer->active = NULL;
     }
 }
-
-extern void *g_CutsceneValue_00ace960;
 
 void *CutScenePlayer_Active_005ff1e0(void) {
     return g_CutsceneValue_00ace960;
@@ -1548,7 +1529,6 @@ void instNuGCutSceneStart(struct instnugcutscene_s *instance);
 
 void instNuGCutScenePause(struct instnugcutscene_s *cutscene, i32 paused);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 CutScene_Start(CutWorld *world, CUTINFO *cut) {
     if (cut == NULL || cut->instance == NULL || CutScenePlayOncePrivate(world, cut) != 0) {
         return 0;
@@ -1632,5 +1612,3 @@ void CutScenes_Start(CutWorld *world) {
     }
     g_unk00ace914 = 0;
 }
-
-void FUN_006a8240(void *p);

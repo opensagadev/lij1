@@ -42,19 +42,14 @@ struct MtlUpdateView {
 };
 
 void NuDisplayListAnimateMtls(f32 frame_time);
-extern f32 FrameMaterialAnimationSpeed;
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // inline: keeps VC8 from using this body's register use in NuMtlSpecialSetUV,
 // whose callee is in another object in the original.
-// Not paired with a LIJ1 address: the functions here need it.
 __declspec(noinline) inline void NuMtlSetUVOffsetPS(NUMTL *mtl, u32 layer, f32 u, f32 v) {
     mtl->shader.animation_offsets[layer][0] = u;
     mtl->shader.animation_offsets[layer][1] = v;
 }
-
-extern f32 FrameShaderMaterialAnimationTime;
-extern i32 FrameShaderMaterialFirstCall;
 
 struct UnkAnimMtl {
     char pad[0x1d0];
@@ -78,8 +73,6 @@ struct UnkAnimSceneList {
     i32 count;
     UnkAnimDisplay *scenes[1];
 };
-
-extern UnkAnimSceneList PCDisplaySceneList;
 
 struct MtlShaderDescBlob {
     u32 flags;
@@ -137,7 +130,6 @@ struct Unk006c63a0Obj {
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 static i32 g_unk_depth_mode;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006bc640(i32 mode) {
     g_unk_depth_mode = mode;
     switch (mode) {
@@ -165,7 +157,6 @@ static void FUN_006bc640(i32 mode) {
 extern u8 g_unk00922a14;
 extern i32 g_unk009d1f3c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_006bc6d0(i32 mode, u32 arg) {
     if (g_unk00922a14 != 0 && g_unk009d1f3c == mode && mode != 10) {
         return;
@@ -203,10 +194,6 @@ static void FUN_006bc6d0(i32 mode, u32 arg) {
     }
     g_unk009d1f3c = mode;
 }
-
-extern u32 g_unklb1x009a21c4[4];
-extern u32 g_unk00b10d40[4];
-extern i32 g_unklb1x029dcd9c;
 
 struct Unklb1x006efba0Mtl {
     char pad0[0x40];
@@ -267,7 +254,6 @@ struct RenderStateFogView {
 
 extern RenderStateFogView g_rndr_fog_state;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuRndrStateSetFogEnabled(i32 enabled) {
     g_rndr_fog_state.fog_enabled = enabled;
     ++g_rndr_fog_state.global_id;
@@ -275,7 +261,6 @@ static inline void NuRndrStateSetFogEnabled(i32 enabled) {
     g_rndr_fog_state.fog_packet = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void NuRndrStateSetFogState(f32 near_distance, f32 far_distance, i32 colour, f32 density, f32 h, f32 i) {
     g_rndr_fog_state.fog_near = near_distance;
     g_rndr_fog_state.fog_far = far_distance;
@@ -308,10 +293,6 @@ typedef struct nugscn_s NUGSCN;
 // Scene upload buffer (nugscn_dlist.cpp): start / cursor / end of the
 // temporary read buffer.
 extern u8 *g_unklb1x029dcdd8;
-extern u8 *g_unklb1x029dcddc;
-extern u8 *g_unklb1x029dcde0;
-extern i32 g_unk00973338;
-extern i32 g_unk009207e4;
 struct Unk6f0520Buf;
 
 struct Unk6f0520BufVtbl {
@@ -343,15 +324,9 @@ struct Unklb1x_6f0_520Hdr {
     u32 size; // 0x14
 };
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-
-extern i32 NuFileRead(i32 file, void *buf, i32 size);
-
 extern void NudxFw_D3DBeginCriticalSection(void);
 
 extern void NudxFw_D3DEndCriticalSection(void);
-
-extern void Unk_lb1x006e40c0(void *a);
 
 extern "C" void PCDeviceUnk005294a0(u32 a, u32 b, u32 c);
 
@@ -363,8 +338,6 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_forma
 
 extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, void **resource, struct HANDLE *shared_handle);
 
-extern void FUN_006bd460(Unk6f0520Entry *info, void *tex, u32 size, void **out);
-
 // Table counts and pointers of the scene being uploaded, cleared as one block.
 struct SceneVideoResources {
     u16 vertex_buffer_count;
@@ -374,8 +347,6 @@ struct SceneVideoResources {
     u16 texture_count;
     void **textures; // 0x14
 };
-
-extern SceneVideoResources SceneVideoResourcesPC;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -547,7 +518,6 @@ static void Nu3dIncludesMtlSetDefaults(Unk_006fdba0_Mtl *mtl) {
 
 // Keeps Nu3dIncludesMtlSetDefaults alive and static until its callers are in
 // this file.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006fdba0(Unk_006fdba0_Mtl *mtls) {
     Nu3dIncludesMtlSetDefaults(mtls);
     Nu3dIncludesMtlSetDefaults(mtls + 1);
@@ -558,16 +528,12 @@ void NuMtlUpdate(NUMTL *mtl) {
     mtl->version++;
 }
 
-extern NuDynamicLight g_dynamicLights[20];
-extern unsigned char g_dynamicLightUsed[20];
 i32 numtl_renderplane;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void NuErrorUnk006d46c0(...) {
 }
 
 // Keeps the calls to the empty hook alive.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_HookUser_006d46c0_numtl(void *p) {
     NuErrorUnk006d46c0(p);
 }
@@ -846,8 +812,6 @@ struct Unk6fe010Node {
     i32 key;
 };
 
-i32 FUN_0077a010(i32 a, i32 b);
-
 static void FUN_006fe010(Unk6fe0e0Obj *a, void *b) {
     Unk6fe010Mtl *src = (Unk6fe010Mtl *)b;
     Unk6fe010Node *node = (Unk6fe010Node *)NuLstAlloc(g_unk029f429c);
@@ -1069,10 +1033,6 @@ extern void Unk_006bb340(i32 a, i32 b);
 
 extern i32 Unk_006bb350(void);
 
-extern void NudxFw_D3DBeginCriticalSection(void);
-
-extern void NudxFw_D3DEndCriticalSection(void);
-
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels, i32 format, i32 usage);
 
 extern i32 FUN_006d1f80(nueffecttex_s *src);
@@ -1156,7 +1116,6 @@ struct Unk_lb1x007285a0_Obj {
     virtual void Shutdown();
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x007285a0(Unk_lb1x007285a0_Obj **obj) {
     Unk_lb1x007285a0_Obj *p = *obj;
     if (p != 0) {
@@ -1166,7 +1125,6 @@ static void FUN_lb1x007285a0(Unk_lb1x007285a0_Obj **obj) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x007285d0(Unk_lb1x007285a0_Obj **obj) {
     Unk_lb1x007285a0_Obj *p = *obj;
     if (p != 0) {
@@ -1176,7 +1134,6 @@ static void FUN_lb1x007285d0(Unk_lb1x007285a0_Obj **obj) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x00728600(Unk_lb1x007285a0_Obj **obj) {
     Unk_lb1x007285a0_Obj *p = *obj;
     if (p != 0) {
@@ -1186,7 +1143,6 @@ static void FUN_lb1x00728600(Unk_lb1x007285a0_Obj **obj) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x00728630(Unk_lb1x007285a0_Obj **obj) {
     Unk_lb1x007285a0_Obj *p = *obj;
     if (p != 0) {
@@ -1196,7 +1152,6 @@ static void FUN_lb1x00728630(Unk_lb1x007285a0_Obj **obj) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x00728660(Unk_lb1x007285a0_Obj **obj) {
     Unk_lb1x007285a0_Obj *p = *obj;
     if (p != 0) {
@@ -1206,7 +1161,6 @@ static void FUN_lb1x00728660(Unk_lb1x007285a0_Obj **obj) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x00728690(Unk_lb1x007285a0_Obj **obj) {
     Unk_lb1x007285a0_Obj *p = *obj;
     if (p != 0) {
@@ -1216,7 +1170,6 @@ static void FUN_lb1x00728690(Unk_lb1x007285a0_Obj **obj) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x007286c0(Unk_lb1x007285a0_Obj **obj) {
     Unk_lb1x007285a0_Obj *p = *obj;
     if (p != 0) {
@@ -1306,7 +1259,6 @@ void Unk_006fe7b0_s::SetOccupied(i32 index, bool set) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
     dst[0] = src[0];
     dst[1] = src[1];
@@ -1343,9 +1295,6 @@ typedef struct ANI3_JOINT { // size 0x30
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
-extern ANI3_BUFFER *globalbuffer;
-extern i32 MaxAnimJoints;
-
 void buildBitCountTable(void);
 struct Unk6c17e0;
 
@@ -1377,8 +1326,6 @@ struct Unk00586900Obj {
 struct Unk005868d0Obj {
     void Fn();
 };
-
-Unk00586900Obj *Unk_00586890(i32 key);
 
 struct Unk00701d50Obj {
     u8 pad0[0x10];
@@ -1418,16 +1365,9 @@ struct InstSurfEntry44 {
 
 InstSurfEntry44 *FUN_006e1be0(void *key);
 
-extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
-
-void NuMtxSetIdentity(numtx_s *m);
-
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-
 void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
 
 #include <stddef.h>
-extern i32 g_unk029ef2fc;
 
 i32 NuTexRegisterDimensions(NUNATIVETEX *tex) {
     for (i32 i = 0; i < g_unk029ef2fc; i++) {
@@ -1438,7 +1378,6 @@ i32 NuTexRegisterDimensions(NUNATIVETEX *tex) {
     }
     return 0;
 }
-extern struct nulst_s *g_unk029f429c;
 
 struct nulst_s *NuLstCreateBuff(int count, int size, VARIPTR *buffer, VARIPTR end, int alignment);
 

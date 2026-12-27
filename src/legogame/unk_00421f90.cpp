@@ -493,11 +493,6 @@ struct CHARCONTEXTINFO_s;
 
 typedef struct CHARCONTEXTINFO_s CHARCONTEXTINFO;
 
-extern struct {
-    u32 flags;
-    char pad[24];
-} ClimbTypes[];
-
 struct Unklb1x_420_8f0Impact { // one TerrainSetImpactData record
     nuvec_s position;          // 0x00
     nuvec_s normal;            // 0x0c
@@ -676,7 +671,6 @@ struct UnkShadowObj {
 };
 
 extern f32 ComplexShadowBase;
-extern i32 VehicleArea;
 
 void NuRndrShadowDirCol(const NUVEC *direction, u32 colour, f32 near_distance, f32 far_distance);
 

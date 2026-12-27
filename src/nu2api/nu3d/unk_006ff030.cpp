@@ -64,7 +64,6 @@ extern i32 g_unk00b09748[][2];
 extern i32 g_unk029ddd10;
 extern nushaderprogram_s *g_unk029f3a88;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dSetShaders(Unk006d5db0Shaders *shaders) {
     if (shaders != 0) {
         if (g_nutex_029ddcc8 != shaders->vertex) {
@@ -83,7 +82,6 @@ static void Nu3dSetShaders(Unk006d5db0Shaders *shaders) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void BindEffectTexture(UnkGraphicsRenderTexture *texture, u32 stage) {
     if (texture != 0) {
         u32 *s = PCGraphicsEffectTextureSampler(texture);
@@ -395,8 +393,6 @@ class PCFrustumClipSet { // size 0x714
     bool Unk_006ff360(const NUVEC *center, const NUVEC *extent);
 };
 
-bool TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 group_index);
-
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
 bool PCFrustumClipSet::TestCenterExtent(const NUVEC *center, const NUVEC *extent, i32 group_index) {
@@ -568,9 +564,6 @@ i32 NuMotionAccum_Process() {
     }
     return 0;
 }
-
-extern NuMotionAccumFilterGen *motionAccumFilter;
-extern i32 motionBlurAccumActiveThisFrame;
 
 f32 NuPostEffectTiming(i32 *last_frame) {
     if (motionAccumFilter != 0 && motionBlurAccumActiveThisFrame != 0) {

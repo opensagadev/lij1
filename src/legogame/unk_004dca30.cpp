@@ -6,8 +6,6 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include <string.h>
 
-static f32 NuSinApprox(i32 angle);
-
 void Arcade_ResetPanel();
 extern f32 goldbricktime;
 extern f32 CoinTotalScale;
@@ -94,8 +92,6 @@ struct Unklb1x_4db_e70Pl {
 };
 
 extern f32 FRAMETIME;
-extern f32 g_unk00ac16a0;
-extern char **TTab;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
@@ -143,13 +139,10 @@ void PanelAddWobble(f32 *value) {
 struct NUGSPLINE;
 struct nuvec_s;
 
-void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
-extern f32 g_unk00ac16a0;
 extern i32 Arcade;
 extern i8 g_unk00913968;
 extern i32 g_unk00911484[];
 extern i32 g_unk00ad1d40[];
-extern i32 g_unk00ad78cc;
 
 struct PanelObjView_lb1x004dfc30 {
     u8 pad0[0x1fc];
@@ -237,10 +230,7 @@ void FUN_004df250(f32 y, i32 active0, i32 active1, f32 alpha, i32 *scores) {
     }
 }
 
-extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
-                            u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
 extern f32 g_unk00918a0c, g_unk00918a10;
-extern char **TTab;
 extern i16 g_unk009c537c;
 
 f32 FUN_004df680(void) {
@@ -288,7 +278,6 @@ void Panel_Clear() {
 }
 
 extern f32 g_unk00918af8;
-extern f32 g_unk00ac16a0;
 extern i32 g_unk009207e0;
 extern i32 g_unk009cc2fc;
 extern f32 g_unk009189d4;
@@ -298,15 +287,9 @@ extern f32 g_unk00918b24;
 extern f32 PANEL3DMULX;
 extern f32 PANEL3DMULY;
 
-void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
-
-f32 SeekLinearF(f32 current, f32 target, f32 step);
-extern f32 FRAMETIME;
 extern f32 g_unk00918b14;
 extern f32 g_unk00918b18;
 extern f32 g_unk00918b1c;
-extern f32 g_unk00918af8;
-extern f32 g_unk00ac16a0;
 
 struct GameObject_s;
 extern GameObject_s *g_unk009c473c;
@@ -382,8 +365,6 @@ struct Unk4e2520Disp {
     virtual void v10(i32 a);
 };
 
-extern f32 FRAMETIME;
-
 struct Unklb1x004e0d90Player {
     char pad0[0x5c];
     nuvec_s position; // 0x5c
@@ -444,8 +425,6 @@ struct Unk004e0d90CharData { // size 0x48
     char *file;      // 0x0c
     char pad10[0x38];
 };
-
-extern i32 Arcade;
 
 #define PLAYER(object) ((Unklb1x004e0d90Player *)(object))
 #define LEVEL (*(Unklb1x004e0d90Level **)((char *)WORLD + 0x12c))

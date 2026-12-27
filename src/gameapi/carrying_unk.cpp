@@ -36,8 +36,6 @@ struct Unk00619af0Slot {
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-static f32 NuSinApprox(i32 angle);
-
 struct HUBMINIKITPIECE_s {
     nuhspecial_s special; // 0x00
     numtx_s matrix;       // 0x0c
@@ -234,8 +232,6 @@ extern "C" void NuRndrStartReflectionRender(i32 value);
 
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane, numtx_s *result);
 
-int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
-
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
 // from saga-pc legoapi/minikits.cpp
@@ -284,8 +280,6 @@ struct MiniKitCollectionlb1x00647430 {
     u16 count; // 0x06
 };
 
-extern MINIKIT **Char_MiniKit;
-
 struct AreaData006477f0 {
     char pad0[0x7c];
     u32 flags;
@@ -308,8 +302,6 @@ struct Unklb1x_647_660Obj {
     i32 **p29c8;
 };
 
-float NuFmod(float a, float b);
-
 struct Unklb1x00647eb0Msg {
     char pad0[0xe2];
     u16 fe2;
@@ -326,8 +318,6 @@ struct Unk0061eb50Obj {
     char pade4[0xfa - 0xe4];
     u16 ffa;
 };
-
-extern f32 FRAMETIME;
 
 void FUN_0061eb50(Unk0061eb50Obj *o) {
     o->fe2 = (u16)(i32)((f32)o->ffa / o->fc0 * FRAMETIME + (FRAMETIME * 16384.0 + (f64)o->fe2));

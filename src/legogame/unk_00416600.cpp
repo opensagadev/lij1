@@ -375,11 +375,7 @@ extern WORLDINFO_s *WORLD;
 extern i32 VehicleArea;
 
 WORLDINFO_s *WorldInfo_CurrentlyActive(void);
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 f32 NuVecMagVU0(nuvec_s *v);
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 scale);
 void CentreTwoPlayerCamera(nuvec_s *out, nuvec_s *a, nuvec_s *b, i32 camera);
 i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *pos, f32 *radius, f32 *a, i32 b, i32 c, i32 d);
 i32 FUN_005e6620(u8 *object, nuvec_s *position);

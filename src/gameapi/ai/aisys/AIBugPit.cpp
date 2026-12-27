@@ -18,38 +18,12 @@
 #include <stdlib.h>
 #include <string.h>
 
-static void NuVecMinInline(f32 *out, f32 *a, f32 *b);
-
-static void NuVecMaxInline(f32 *out, f32 *a, f32 *b);
-
 static i32 NuVecInBoxInline(f32 *p, f32 *min, f32 *max) {
     if (p[0] > min[0] && p[0] < max[0] && p[1] > min[1] && p[1] < max[1] && p[2] > min[2] && p[2] < max[2]) {
         return 1;
     }
     return 0;
 }
-
-static void NuMtxCopyInline(f32 *dst, f32 *src);
-
-static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
-
-static f32 NuFabs(f32 f);
-
-static f32 NuFdiv(f32 a, f32 b);
-
-static i16 NuASin(f32 sin);
-
-static f32 NuSinApprox(i32 angle);
-
-static f32 NuCosApprox(i32 angle);
-
-static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
-
-static void NuVec4NormInline(f32 *out, f32 *v);
-
-static void NuVecCrossInline(f32 *out, f32 *a, f32 *b);
-
-static f32 NuVecMagSqrInline(f32 *v);
 
 typedef struct AIACTIONENTRY_s {
     void *func;    // 0x0
@@ -132,7 +106,6 @@ struct ChainOwner {
     }
 };
 struct GMemPool;
-extern GMemPool *g_memPool;
 
 char *Unk_00678c10(i32 size) {
     return ((ChainOwnerB *)g_memPool)->Alloc(size, 1, (i32) "CreepyCrawly", 0);
@@ -166,15 +139,12 @@ void Unk_00678d00(void *p) {
 // Lone `ret`s in the shipped build (debug reports compiled out; bodies in
 // unk_00675630.cpp). Static and empty: calls vanish until one passes a pointer
 // (xConst), then stay.
-// Not paired with a LIJ1 address: the functions here need it.
 static void AIDebugUnk006785c0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void AIDebugUnk006785d0(...) {
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void AIDebugUnk006785e0(...) {
 }
 
@@ -394,7 +364,6 @@ typedef struct AICONDITION_s {
 
 extern "C" void NuListAppendUnk006aafd0(NULISTHDR *list, NULISTLNK *node);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
     void *ret = 0;
     if (buf != 0 && buf_end != 0) {
@@ -538,7 +507,6 @@ struct Unk6791f0Script {
 };
 
 extern AISTATE *g_unk00ad61dc;
-extern i32 g_unk00ad6204;
 
 void FUN_006785c0(i32 a, char *b, i32 c);
 
@@ -828,7 +796,6 @@ void xConst(NUFPAR *parser) {
     aiscript_const_curr++;
 }
 
-i32 NuFParGetLine(NUFPAR *parser);
 extern char g_unk0096f1d0[];
 
 static void AIScriptLoadBody(VARIPTR *buff, NUFPAR *parser, VARIPTR *endbuff, AISCRIPT *script) {
@@ -932,8 +899,6 @@ struct AICondBDView {
     char *next_state_name; // 0x20
     void *next_state;      // 0x24
 };
-
-AISTATE *AIStateFind(char *name, AISCRIPT *script);
 
 struct AIActionCopyView {
     NULISTLNK list_node;
@@ -1294,8 +1259,6 @@ extern AIPACKET_s *AiEvalExpressionPacket;
 
 i32 AiEvalExpressionNameLoopup(char *expr, f32 *float_out, i32 *int_out);
 
-f32 NuRDPFVar(char *input, nurdpgetvarfn *get_var_fn);
-
 i32 AiEvalExpressionNameLoopup(char *expr, f32 *float_out, i32 *int_out) {
     f32 value;
     i32 got_value;
@@ -1621,8 +1584,6 @@ struct Unk67b7d0Packet {
     char pad0[0xa8];
     Unk67b7d0Target *target;
 };
-
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 f32 AIUnk_DistToTargets(Unk67b7d0Sys *sys, Unk67b7d0Packet *packet, i32 enabled, void *unused, Unk67b7d0Target *target) {
     f32 best = FLT_MAX;
@@ -2446,7 +2407,6 @@ i32 Action_FacePlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *pa
     return 0;
 }
 
-f32 NuVecNorm(nuvec_s *dst, nuvec_s *src);
 extern i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
 
 i32 Action_FaceOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
@@ -2772,7 +2732,6 @@ i32 Action_SetMoveRadius(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *p
     return 1;
 }
 
-extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
 extern NULISTHDR global_aiscripts2;
 
 i32 FUN_0067d150(AISYS_s *sys, char *name) {
@@ -2927,8 +2886,6 @@ void Unk_0067d540(i32 value) {
     g_unk0096f774 = value;
 }
 
-extern i32 g_unk00ad7838;
-
 void Unk_0067d550(i32 value) {
     g_unk00ad7838 = value;
 }
@@ -3018,8 +2975,6 @@ static void *g_ad7880;
 void FUN_0067d640(void *v) {
     g_ad7880 = v;
 }
-
-extern i32 g_unk00ad7884;
 
 void Unk_0067d650(i32 value) {
     g_unk00ad7884 = value;
@@ -3392,8 +3347,6 @@ typedef struct AIGROUP {
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 void NuVecScale(nuvec_s *out, nuvec_s *v, float s);
-
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 struct Unk67d7e0List {
     u8 count;
@@ -3879,8 +3832,6 @@ void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 f32 NuAtan2(f32 x, f32 y);
 
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-
 i32 NuAngAdd(i32 a, i32 b);
 
 struct AILOCATORV {
@@ -4118,14 +4069,10 @@ void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius, f32 below
     }
 }
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-
 i32 NuAngSub(i32 a, i32 b);
 extern f32 Unk_96f780;
-extern f32 Unk_lb1x_99e_2a0;
 extern f32 ai_moveradius;
 
-extern "C" int __cdecl abs(int n);
 #pragma intrinsic(abs)
 
 struct UnkMtx67f960 {
@@ -4656,13 +4603,11 @@ static i32 naipathcnxtypes;
 
 // Keeps the header-static copies above alive until their real callers are
 // matched.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_2_aistate_unk(f32 *v, f32 a, i32 i) {
     NuMtxCopyInline(v + 32, v + 16);
 }
 
 // Keeps the vector wrapper copies above alive.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_VecWrap_lb1x006a1420(f32 *v) {
     NuVec4NormInline(v, v + 4);
     NuVecCrossInline(v, v + 4, v + 8);
@@ -4681,13 +4626,8 @@ extern "C" void SetScriptErrorLevel(u32 level) {
 
 extern f32 AIPathConnectionMargin;
 
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-
 i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s, f32 *t);
 
-i32 NuAngAdd(i32 a, i32 b);
-
-i32 NuAngSub(i32 a, i32 b);
 #define PCPathArcSine(x) ((i16)NuASin(x))
 
 void *AIPAthFindPathCnx(AISYS_s *system, AIPATH_s *path, char *from_name, char *to_name, i32 *direction) {
@@ -4770,9 +4710,6 @@ struct AINodeAnimView {
     u8 flags; // 0x50
 };
 
-f32 NuVecXZDist(NUVEC *v0, NUVEC *v1, NUVEC *d);
-
-// Not paired with a LIJ1 address: the functions here need it.
 void AIPathNodeBeenMoved(void *context, AIPATH *path, AIPATHNODE *node) {
     i32 node_index;
     i32 index;
@@ -4893,8 +4830,6 @@ void AIPathNodeUpdatePos(void *context, AIPATH *path, AIPATHNODE *node) {
         node->runtime_flags &= (u8)~0x02;
     }
 }
-
-f32 NuVecXZDistSqr(NUVEC *a, NUVEC *b, NUVEC *delta);
 
 __declspec(noinline) i32 WithinConnection(void *context, NUVEC *position, AIPATH *path, AIPATHCNX *connection, i32 reserved_check,
                                           AIPATHCNX *previous_connection, i32 route_index, i32 reserved_ground, AIPathInfoW *path_info,
@@ -5180,12 +5115,6 @@ void AISysCharacterSetPathCnx(AIPACKET *packet, NUVEC *position, AIPATHCNX *conn
         path_packet->path_info.route_checked = 1;
     }
 }
-
-f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 start_node, i32 destination_node, i32 route_index, u32 excluded_route_mask);
-
-i32 WithinConnection(void *context, NUVEC *position, AIPATH *path, AIPATHCNX *connection, i32 reserved_check,
-                     AIPATHCNX *previous_connection, i32 route_index, i32 reserved_ground, AIPathInfoW *path_info, f32 radius,
-                     i32 update_once);
 
 f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point, NUVEC *closest);
 
@@ -5537,7 +5466,6 @@ f32 NuInfiniteLineToPointDistSqr(NUVEC *start, NUVEC *end, NUVEC *point);
 
 u32 NuRandInt(void);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void AisysallVecZero(NUVEC *v) {
     v->z = v->y = v->x = 0.0f;
 }
@@ -6020,24 +5948,11 @@ extern i32 (*AIRespawnOnPathFn)(APIOBJECT *);
 extern i32 new_retreat;
 extern i32 AIPathDefaultChecks;
 
-f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
-f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
-
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-extern f32 ai_moveradius;
-
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
 
 void NuSpecialClear(nuhspecial_s *special);
 
 void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet, i32 checks, i32 ground);
-
-void AIPathNodeUpdatePos(void *system, AIPATH *path, AIPATHNODE *node);
 
 void FUN_00690e00(AISYS *system, APIOBJECT *object, AIPACKET *packet, AISCRIPTPROCESS_s *processor, f32 elapsed);
 
@@ -6047,25 +5962,12 @@ void FUN_0068fc90(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks
 
 static void AIRetreatFromDestinationPath(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks);
 
-void AISysCharacterSetPathCnx(AIPACKET *packet, nuvec_s *position, AIPATHCNX *connection, i32 direction);
-
-f32 AIPathNodeDistanceToPathNode(AIPATH *path, i32 from, i32 to, i32 route, u32 route_mask);
-
-i32 WithinConnection(void *system, nuvec_s *position, AIPATH *path, AIPATHCNX *connection, i32 direction, AIPATHCNX *exclude, i32 route,
-                     i32 object_id, AIPathInfoW *info, f32 margin, i32 flag);
-
-u32 CalculateIntersection(void *system, AIPACKET *packet, APIOBJECT *object, AIPATHCNX *current_connection, AIPATHCNX *target_connection);
-
-u32 NuRandInt(void);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 AIPathFabs(f32 f) {
     f32 rv;
     *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
     return rv;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 AIPathSafeDivide(f32 numerator, f32 denominator) {
     if (numerator == 0.0f || denominator == 0.0f) {
         return 0.0f;
@@ -6075,8 +5977,6 @@ static f32 AIPathSafeDivide(f32 numerator, f32 denominator) {
 
 extern i32 g_aiSysNextGen;
 struct nuvec_s;
-
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 struct AIRouteLink_c1a0 {
     u8 node_index;
@@ -6118,8 +6018,6 @@ static i32 AIMoveFindNearestSpecialRouteNode(AIRoutePath_c1a0 *path, nuvec_s *de
     }
     return 0;
 }
-
-f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
 struct Unk683ce0 {
     char pad0[0x24];
@@ -6187,8 +6085,6 @@ struct Unk683850 {
     i32 Init();
 };
 struct nuvec_s;
-
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 struct Unk683660Node {
     char pad0[0x10];
@@ -6362,8 +6258,6 @@ struct BugRouteObj683930 {
     char b1b8[0x18];
     i32 *i1d0;
 };
-
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 void AISysCharacterSetPath(void *o, i32 *p);
 
@@ -6594,14 +6488,6 @@ struct BPSrc {
     int idx : 9;
 };
 
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-
-f32 NuVecMag(nuvec_s *v);
-
 f32 FUN_00683d10(BPSrc *p, BPCtx *ctx) {
     if (p->node && p->node->link) {
         BPNode *a = p->node;
@@ -6721,15 +6607,8 @@ struct BE0List {
     void *t;
 };
 
-extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
-
-extern "C" void NuListInsert(NULISTHDR *list, NULISTLNK *node);
-
 extern "C" void NuListInsertBefore(NULISTHDR *list, NULISTLNK *position, NULISTLNK *node);
 
-extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
-
-extern "C" NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
 #define BE0L(x) ((NULISTHDR *)&(x))
 #define BE0N(p) ((NULISTLNK *)(p))
 #define BE0HEAD(x) ((BE0Node *)NuListGetHead((Unk683eb0Hdr *)&(x)))
@@ -6951,8 +6830,6 @@ void FUN_00684ab0(AIPACKET *packet, APIOBJECT *object, i32 node_index, char forc
     }
 }
 
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
 struct Unk686060Self {
     u8 pad0[0x104];
     nuvec_s dest;
@@ -6979,16 +6856,6 @@ struct Unk685b00Self {
     u8 pad1cc[0x1f0 - 0x1cc];
     u32 flags;
 };
-
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-
-i32 NuAngAdd(i32 a, i32 b);
-
-i32 NuAngSub(i32 a, i32 b);
-
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 bool FUN_00684cb0(Unk684a10Src *src) {
     __int64 hdr;
@@ -7528,14 +7395,6 @@ void FUN_00686060(void *unused, Unk686060Self *self, Unk686060Tgt *target) {
     }
 }
 
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
-void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
-void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
-
-f32 NuVecNorm(nuvec_s *out, nuvec_s *v);
-
 static void Unk686110(Unk686060Self *self, Unk686060Tgt *target) {
     nuvec_s tmp;
     self->dest = target->pos;
@@ -7586,10 +7445,6 @@ struct Unk00686350 {
     char *items;
     int list[4];
 };
-
-extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
-
-static AIPATHCNX *GetNextConnection(const AIPACKET *packet, i32 *direction);
 
 i32 FUN_006862b0(AIPACKET *packet, nuvec_s *position) {
     i32 direction;
@@ -7807,7 +7662,6 @@ struct Unk686690Obj {
 extern "C++" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
 
 extern "C++" int NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
-extern numtx_s numtx_identity;
 
 void AILocatorSet_AssignNearestLocator(AISYS_s *obj_, AILOCATORSET_s *arg_, GameObject_s *ent_, f32 r, nuvec_s *pos, nuvec_s *pos2,
                                        f32 radius, int flag) {
@@ -8089,7 +7943,6 @@ struct BioSpline {
     char pad98[8];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void BioVec3Sub(BioVec4 &d, const BioVec4 &a, const BioVec4 &b) {
     d.x = a.x - b.x;
     d.y = a.y - b.y;
@@ -8100,7 +7953,6 @@ static inline f32 BioVec3Dot(const BioVec4 &a, const BioVec4 &b) {
     return a.x * b.x + a.y * b.y + a.z * b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 BioVec3LenSq(const BioVec4 &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
@@ -8254,14 +8106,12 @@ struct BugPitSeq {
 
 void FUN_00687910(BugPitLerpVec *out, BugPitLerpVec *arr, f32 t, int n, int c);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void BugPitAdd3(BugPitPoly4 &d, const BugPitPoly4 &a, const BugPitPoly4 &b) {
     d.x = a.x + b.x;
     d.y = a.y + b.y;
     d.z = a.z + b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void BugPitScale3(BugPitPoly4 &d, f32 s) {
     f32 k = s;
     d.x *= k;
@@ -8269,7 +8119,6 @@ static inline void BugPitScale3(BugPitPoly4 &d, f32 s) {
     d.z *= k;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void BugPitSub3(BugPitPoly4 &d, const BugPitPoly4 &a, const BugPitPoly4 &b) {
     d.x = a.x - b.x;
     d.y = a.y - b.y;
@@ -8282,12 +8131,10 @@ static inline void BugPitScaleTo3(BugPitPoly4 &d, const BugPitPoly4 &a, f32 s) {
     d.z = a.z * s;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 BugPitSq(f32 t) {
     return t * t;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline f32 BugPitCube(f32 t) {
     return t * t * t;
 }
@@ -8431,7 +8278,6 @@ int FUN_00687bf0(BugPitSeq *p, AIVec *pos, int out, int c) {
     return BugPitSeqEval(p, FUN_00686dc0((BioSpline *)p, pos, c), out, c);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void BugPitSetPoint(BugPitVec4 *out, const BugPitVec3 &v, f32 w) {
     BugPitVec4 t;
     t.v = v;
@@ -8453,8 +8299,6 @@ void GenSplineGetPoint(BugPitPointList *list, i32 unused, i32 index, BugPitVec4 
 struct nuvec4_s;
 
 f32 NuPlnDist(nuvec4_s *p, nuvec4_s *v);
-
-f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 
 struct Unk6884a0 {
     BugPitVec4 planes[5];
@@ -8479,7 +8323,6 @@ void Unk_00687c70(Unk687c70Set *set, nuvec_s *min, nuvec_s *max) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void BioVec4Copy(BioVec4 &d, const BioVec4 &s) {
     d.x = s.x;
     d.y = s.y;
@@ -8487,14 +8330,12 @@ static inline void BioVec4Copy(BioVec4 &d, const BioVec4 &s) {
     d.w = s.w;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void BioVec3Add(BioVec4 &d, const BioVec4 &a, const BioVec4 &b) {
     d.x = a.x + b.x;
     d.y = a.y + b.y;
     d.z = a.z + b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline void BioVec3Scale(BioVec4 &d, f32 s) {
     f32 k = s;
     d.x *= k;
@@ -9088,7 +8929,6 @@ struct __declspec(align(16)) BugPitFrP {
     }
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline BugPitFrP operator*(const BugPitFrP &a, f32 s) {
     BugPitFrP r;
     r.x = a.x * s;
@@ -9381,8 +9221,6 @@ void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end, i32 alignment
 
 void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buf, VARIPTR *buf_end, AISYS_s *sys);
 
-i32 NuFParGetWord(struct nufpar_s *parser);
-
 void NuFParSuspend(struct nufpar_s *parser);
 
 void NuFParResume(struct nufpar_s *parser);
@@ -9405,9 +9243,6 @@ struct XCondScript {
     char macros[1];
 };
 
-i32 NuFParGetLine(struct nufpar_s *parser);
-
-void AIScriptCopyConditions(nulisthdr_s *src, nulisthdr_s *dst, variptr_u *buf, variptr_u *buf_end);
 extern i32 g_unk00ad99dcb4;
 extern char g_emptystr[];
 
@@ -9440,14 +9275,8 @@ struct Unk689bb0Src {
     char *tail;
 };
 
-i32 NuAToI(const char *s);
-
-f32 AiParseExpression(char *expr);
-
 i32 FUN_00689a00(void *a, void *proc, void *packet, void *node, i32 idx);
-extern i32 g_unk00ad6210;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline int Unk689bb0Op(const char *s, Unk689bb0Rec *r) {
     if (NuStrICmp(s, "=") == 0 || NuStrICmp(s, "==") == 0) {
         r->op = 0;
@@ -9476,7 +9305,6 @@ static __forceinline int Unk689bb0Op(const char *s, Unk689bb0Rec *r) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline int Unk6b2800FirstOp(const char *s, Unk689bb0Rec *r) {
     if (NuStrICmp(s, "=") == 0) {
         r->op = 0;
@@ -9732,17 +9560,6 @@ struct LAPSys {
     char scripts[1];
 };
 
-extern "C" {
-    void NuListAppend(NULISTHDR *list, NULISTLNK *node);
-}
-NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
-
-i32 NuMemFileOpen(void *buf, i32 size, i32 mode);
-
-i32 NuFilePakGetItem(void *pak, char *name);
-
-i32 NuFilePakGetItemInfo(void *pak, i32 item, void **addr, i32 *size);
-
 static char *AIScriptLoadPakFile(void *pak, char *path, void *a1, void *a2, void *a3);
 
 i32 AIScriptBuildDerivedScript(LAPNode *script, VARIPTR *buffer, VARIPTR *end, LAPSys *sys);
@@ -9860,15 +9677,7 @@ void xRefScript(struct nufpar_s *parser) {
 
 void *AIStateFind(char *name, void *script);
 
-struct nufpar_s *NuFParCreate(char *filename);
-
 void NuFParDestroy(struct nufpar_s *parser);
-
-i32 NuFParPushCom(struct nufpar_s *parser, void *commands);
-
-i32 NuFParInterpretWord(struct nufpar_s *parser);
-extern char g_unk0096f1d0[];
-extern i32 aiscript_const_curr;
 
 void AIScriptOpenPakFileParse(AISCRIPT_s **script_ref, void *pak, char *filename, char *path, VARIPTR *buffer, VARIPTR *end) {
     struct nufpar_s *parser = (struct nufpar_s *)AIScriptOpenParser(pak, filename, path, buffer, end);
@@ -10054,10 +9863,6 @@ void AIScriptLoadAll(char *path, VARIPTR *buf, VARIPTR *buf_end, AISYS_s *sys) {
     AIScriptLoadAllPakFile(pak, path, buf, &pak_start, sys);
 }
 
-i32 AIScriptSetInterrupt(AISCRIPTPROCESS_s *processor, u8 priority, u8 id, char *state_name, f32 time);
-
-struct AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
-
 i32 NuRand(struct NURAND *rand);
 
 #define RESPAWN_LOCATOR(packet) (*(void **)((u8 *)(packet) + 0x1b4))
@@ -10073,10 +9878,6 @@ struct BugPitScanNode {
     char pad3[0xc];
     i32 field_1c;
 };
-
-i32 FUN_00689a00(void *a, void *proc, void *packet, void *node, i32 idx);
-
-void FUN_0068aed0(void *list, void *packet, void *proc);
 
 struct AICONDITIONDEF {
     char pad0[4];
@@ -10413,8 +10214,6 @@ i32 Action_SetInterrupt(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *
     return 1;
 }
 
-i32 NuStrCmp(const char *a, const char *b);
-
 i32 Action_ClearInterrupt(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count, i32 is_first_time,
                           f32 dt) {
     char *state_name = NULL;
@@ -10440,10 +10239,6 @@ i32 Action_ClearInterrupt(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s
     return 1;
 }
 
-extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
-
-extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
-
 i32 NuThreadCreate(unsigned long(__stdcall *func)(void *), void *param, i32 priority);
 
 unsigned long __stdcall FUN_00685150(void *param);
@@ -10456,27 +10251,7 @@ extern "C" void EdFileSetPakFile(void *pak);
 
 extern "C" i32 EdFileOpen(char *filepath, i32 mode);
 
-extern "C" i32 EdFileReadInt(void);
-
-extern "C" f32 EdFileReadFloat(void);
-
-extern "C" char EdFileReadChar(void);
-
-extern "C" i16 EdFileReadShort(void);
-
-extern "C" void EdFileRead(void *buf, i32 len);
-
 extern "C" i32 EdFileClose(void);
-
-extern "C" u8 EdFileReadUnsignedChar(void);
-
-extern "C" void EdFileMovePointer(i32 length);
-
-void AIPathCalcExtents(AIPATH *path);
-
-int NuSpecialFind(struct nugscn_s *scene, struct nuhspecial_s *dest, char *name, int flags);
-extern i32 Unk_96f75c;
-extern f32 Unk_96f764;
 
 void Unk_0068c2e0(void) {
     Unk_96f75c = 2;
@@ -10491,16 +10266,10 @@ extern i8 AiLoadMaximumRespawnCount;
 extern f32 AiLoadMinimumRespawnTime;
 extern f32 AiLoadMaximumRespawnTime;
 extern f32 AiLoadStartStagger;
-extern u8 (*Unk_ad784c)(char *name);
 extern i32 (*g_unk00ad785c)(char *name);
 extern void (*GameAILoadFn)(AISYS *system, i32 version, nugscn_s *scene, VARIPTR *buffer, VARIPTR *buffer_end);
-extern f32 (*GetViewRangeFn)(i32 model_id);
-extern f32 (*GetHearDistanceFn)(i32 model_id);
-extern f32 (*GetMaxViewHeightFn)(i32 model_id);
-extern f32 (*GetMinViewHeightFn)(i32 model_id);
 extern i32 (*g_unk00ad78a8)(i32 type, char *name);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static AISYS *AISysLoadPrivate(void *pak, nugscn_s *scene, char *directory, VARIPTR *buffer, VARIPTR *buffer_end, i32 storage_size,
                                char *name, char *parameter, char *load_directory) {
     char ai2_path[128];
@@ -10830,9 +10599,6 @@ static AISYS *AISysLoadPrivate(void *pak, nugscn_s *scene, char *directory, VARI
     return system;
 }
 
-static AISYS *AISysLoadPrivate(void *pak, nugscn_s *scene, char *directory, VARIPTR *buffer, VARIPTR *buffer_end, i32 storage_size,
-                               char *name, char *parameter, char *load_directory);
-
 void *AISysLoadEx(void *buffer, void *buffer_end, int storage_size, void *scene, char *directory, char *name, char *parameter,
                   char *load_directory) {
     VARIPTR pak_start = *(VARIPTR *)buffer_end;
@@ -10856,9 +10622,6 @@ void *AISysLoad(void *buffer, void *buffer_end, int storage_size, void *scene, c
 }
 
 void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks);
-extern f32 AIPathConnectionMargin;
-
-void AIPathNodeUpdatePos(void *, AIPATH *, AIPATHNODE *);
 
 void Unk_0068d100(void) {
 }
@@ -11181,8 +10944,6 @@ static u32 CharacterTestPathCnx(AIPACKET *packet, AISYS *system, APIOBJECT *obje
 
 void AISysCharacterSetPath(AIPACKET_s *packet, AIPATH *path);
 
-i32 AIPathCheckExtents(AIPATH *, nuvec_s *);
-
 void AISysGetCharacterPathPos(AISYS *system, APIOBJECT *object, AIPACKET *packet, i32 checks, i32 ground) {
     f32 nearest_distance_squared;
     u16 previous_flags;
@@ -11441,7 +11202,6 @@ void FUN_0068fe60(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void AISysCharacterMovement(AISYS *a_, AIPACKET *self_, APIOBJECT *tgt_, f32 d) {
     void *a = (void *)a_;
     Unk68ff50Self *self = (Unk68ff50Self *)self_;
@@ -11539,7 +11299,6 @@ Unk_006901e0_s *Unk_006901e0_s::Get() {
     return this;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline float BugPitDistSqr(float x, float y, float z) {
     return x * x + y * y + z * z;
 }
@@ -11734,9 +11493,6 @@ AIVec AIBugPitGrid32::CellCenterOf(const AIBugPitCell32 *cell) {
     return AIVec(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
-int NuStrNICmp(const char *a, const char *b, int n);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline f32 BugPitFloor(f32 x) {
     i32 n = (i32)x;
     f32 t = (f32)n;
@@ -11746,7 +11502,6 @@ static __forceinline f32 BugPitFloor(f32 x) {
     return t;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void BugPitCells(nuvec_s *lo, nuvec_s *hi, f32 s, i32 &nz, i32 &nx) {
     AIVec v;
     AIVec w;
@@ -11859,7 +11614,6 @@ void AIBugPitBufferB::Release() {
 }
 
 void FollowAPIObject(Unk_AIPacketObj *api, void *target, u8 flags, f32 param);
-extern i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
 
 struct FaiRoute {
     u8 pad[0x84];
@@ -11897,10 +11651,6 @@ extern i32 g_aiFollowUnk96f75c;
 extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination, f32 stopping_distance, AIPATHINFO *path_info, i32 mode,
                                   f32 movement_parameter);
 
-i32 Action_Else(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
-
-i32 Action_EndIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
-
 i32 Action_OrIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
 
 i32 Action_AndIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
@@ -11931,7 +11681,6 @@ struct BugPitScriptLink {
     BugPitScriptEntry *entry;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline NULISTLNK *BugPitSkipToElse(BugPitScriptOwner *self, NULISTLNK *node) {
     if ((self->flagsb5 & 3) != 0) {
         do {
@@ -11983,8 +11732,6 @@ void FUN_00690a40(BugPitScriptOwner *self, char *owner) {
     }
 }
 
-AISTATE *AIStateFind(char *name, AISCRIPT *script);
-
 i32 AIScriptSetStateByName(AISCRIPTPROCESS_s *processor, char *name) {
     AISTATE *state;
 
@@ -11997,10 +11744,6 @@ i32 AIScriptSetStateByName(AISCRIPTPROCESS_s *processor, char *name) {
     }
     return 0;
 }
-
-AISCRIPT *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default, i32 check_level_scripts, i32 check_global_scripts);
-
-void AIScriptRelinkGlobal(AISCRIPT **ref);
 
 #define BP_PROC_B5(p) (((u8 *)(p))[0xb5])
 
@@ -12330,7 +12073,6 @@ i32 Action_FollowPlayer(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void AIMoveInstructionInline(AIPACKET_s *packet, nuvec_s *destination, f32 stopping_distance, AIPATHINFO *path_info,
                                                   i32 mode, f32 movement_parameter) {
     if (destination != NULL) {
@@ -12364,15 +12106,10 @@ i32 Action_RetreatFromOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPAC
     return 0;
 }
 
-f32 NuVecXZDist(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
 // 0x1698/0x169c: sys->player_1/player_2
 #define PLAYER(sys, n) (((Unk_AIPacketObj **)((u8 *)(sys) + 0x1698))[n])
 // A player's `ai` is read as its packet here.
 #define PLAYER_AI(sys, n) ((AIPACKET_s *)PLAYER(sys, n)->ai)
-
-struct AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
-extern nuvec_s *(*GetAICreatureOriginFn)(AISYS_s *sys, AIPACKET_s *packet);
 
 i32 Action_Circle(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
                   f32 elapsed) {
@@ -12626,13 +12363,6 @@ i32 Action_MoveAwayFromPlayer2(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPAC
     return 0;
 }
 
-extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination, f32 stopping_distance, AIPATHINFO *path_info, i32 mode,
-                                  f32 movement_parameter);
-
-f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
-struct AIPATHNODE_s *AIPathFindNode(AISYS_s *system, struct AIPATH_s *path, char *name);
-
 struct GTNPATHCNX_s {
     u8 pad0[0x10];
     u8 node_indices[2]; // 0x10
@@ -12795,12 +12525,6 @@ i32 Action_GoToNodeRandom(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s
     }
     return 1;
 }
-
-f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
-
-void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
-
-void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
 #define GTO_TIMER(p) (*(f32 *)((u8 *)(p) + 0xa0))
 
@@ -12972,7 +12696,6 @@ static void FormationMove(AIGROUP_s *group, AIROWMOVEFN move) {
 
 // The whole of AIMoveInstruction, formation case included; constant modes
 // other than 1/4/5 fold the group test away.
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void AIMoveInstructionFull(AIPACKET_s *packet, nuvec_s *destination, f32 stopping_distance, AIPATHINFO *path_info,
                                                 i32 mode, f32 movement_parameter) {
     AIGROUP_s *group = packet->group;
@@ -13005,9 +12728,6 @@ static __forceinline void AIMoveInstructionFull(AIPACKET_s *packet, nuvec_s *des
     packet->movement_mode = mode;
     *(f32 *)((u8 *)packet + 0x1c8) = movement_parameter;
 }
-
-void AISysGetPathPosEx(AISYS_s *system, NUVEC *position, AIPathInfoW *info, AIPATH *path, i32 checks, i32 search_all_paths,
-                       f32 *nearest_distance_squared);
 
 void FUN_0068e400(AISYS_s *system, NUVEC *position, AIPathInfoW *info, AIPATH *path, i32 checks) {
     AISysGetPathPosEx(system, position, info, path, checks, 0, 0);
@@ -13216,7 +12936,6 @@ void FUN_0068e680(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks
 }
 struct AIRoutePacketView;
 
-void AISysFindRoute(AIRoutePacketView *packet);
 extern f32 AIMovementInstructionPositiveThreshold;
 extern f32 AIMovementInstructionNegativeThreshold;
 
@@ -14153,7 +13872,6 @@ struct BugPitFlowNode {
     void FUN_00694830(void *owner, float x, void *sp, float g, float a4);
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline AIBugPitCell32 *BugPitCellAt(Unk006907e0Grid *g, int i) {
     if (i >= 0 && i < g->cellCount) {
         return g->cells + i;
@@ -14161,12 +13879,10 @@ static __forceinline AIBugPitCell32 *BugPitCellAt(Unk006907e0Grid *g, int i) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline AIBugPitCell32 *BugPitCellUnder(Unk006907e0Grid *g, const AIVec *pos) {
     return BugPitCellAt(g, g->IndexOfPos(pos));
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 BugPitCellFlags(AIBugPitCell32 *cell) {
     if (cell != 0) {
         return *(i32 *)((char *)cell + 0x18);
@@ -14303,8 +14019,6 @@ struct BugPitProcOwner {
 
 extern i32 g_unk0096f7a8;
 
-f32 FUN_00686dc0(BioSpline *s, AIVec *p, i32 a);
-
 struct Unk4fb7a0 {
     Unk4fb7a0 *FUN_004fb7a0();
 };
@@ -14356,7 +14070,6 @@ Unk00693d30::Unk00693d30() : f10(100000000) {
     f4ac = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void BugPitCopyVec(AIVec &d, const AIVec &s) {
     d.x = s.x;
     d.y = s.y;
@@ -14467,14 +14180,12 @@ void BugPitProcNode::FUN_00693d60(void *owner) {
     best = FLT_MAX;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void BugPitAddVec(AIVec &d, const AIVec &a, const AIVec &b) {
     d.x = a.x + b.x;
     d.y = a.y + b.y;
     d.z = a.z + b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 BugPitGetProcCell(Unk006906c0Grid *g, int i, BugPitProcCell **out) {
     if (i < 0 || i >= g->cellCount) {
         return 0;
@@ -14558,8 +14269,6 @@ float *BugPitProcNode::FUN_00694330(void *owner) {
     return (float *)cell;
 }
 
-extern f32 g_ad6098;
-
 struct BugPitFloat {
     float f;
 
@@ -14567,7 +14276,6 @@ struct BugPitFloat {
     }
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void BugPitSetRow(float *row, const AIVec &v) {
     *(BugPitFloat *)&row[0] = BugPitFloat(v.x);
     *(BugPitFloat *)&row[1] = BugPitFloat(v.y);
@@ -14575,7 +14283,6 @@ static __forceinline void BugPitSetRow(float *row, const AIVec &v) {
     *(BugPitFloat *)&row[3] = BugPitFloat(v.w);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void BugPitSeek(float &v, float target) {
     float d = target - v;
     v = d * g_ad6098 + v;
@@ -14799,7 +14506,6 @@ void BugPitFlowOwner::FUN_00694de0(int a0, BugPitFlowOwner **pp, float a2, float
 }
 
 // 1/v, 0 for 0.
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline f32 BugPitInverse(f32 v) {
     if (v != 0.0f) {
         return 1.0f / v;
@@ -14807,7 +14513,6 @@ static __forceinline f32 BugPitInverse(f32 v) {
     return 0.0f;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline AIVec BugPitScaleXZ(const AIVec *a, f32 s) {
     AIVec r;
     r.x = a->x * s;
@@ -14954,12 +14659,6 @@ void AIBugPitOwnerB::Release() {
 // Script condition inits (saga aisys.cpp), reached through the condition
 // keyword table.
 
-AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
-
-struct AILOCATOR_s *AIPathFindLocator(AISYS_s *aisys, char *name);
-
-AIPATHNODE_s *AIPathFindNode(AISYS_s *system, AIPATH_s *path, char *name);
-
 struct AIPathSysInit_s {
     u8 path_count; // 0x00
     u8 pad1[8 - 1];
@@ -15057,7 +14756,6 @@ i32 Action_FaceLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *p
     return 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void AiSysSetStateDebugee(AISCRIPTPROCESS_s *process) {
     g_unk00ad783c = process;
 }
@@ -15169,8 +14867,6 @@ i32 Action_ElseIf(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, 
     IF_STATE(process) = 2;
     return 1;
 }
-
-i32 FUN_0067d150(AISYS_s *sys, char *name);
 
 struct Unk68c070Sys {
     char pad0[0x10];
@@ -15450,9 +15146,6 @@ struct BugPitCrawly {
     BugPitCrawly *next;
 };
 
-i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name);
-
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 BugPitBoxHas(Unk688960 *box, AIVec *p) {
     if (p->x > box->f[0] && p->x < box->f[4] && p->y > box->f[1] && p->y < box->f[5] && p->z > box->f[2] && p->z < box->f[6]) {
         return FUN_00687490((BugPitPoly4 *)box->d[0], box->b, (BugPitLerpVec *)p);
@@ -15534,9 +15227,6 @@ void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name, struct n
         }
     }
 }
-
-int NuStrNICmp(const char *a, const char *b, int n);
-extern u8 g_bugPitParseSkip;
 
 // List of BugPitData nodes (head/tail/count at 4/8/0xc) with the node pool
 // embedded at 0x1c.
@@ -15628,8 +15318,6 @@ struct Unk00695400Proc {
     char pad8[0x64 - 8];
     i32 active_ref_count;
 };
-
-AISTATE *AIStateFind(char *name, AISCRIPT *script);
 
 void AIScriptProcessorInit(void *, void *, void *, void *, void *, void *, i32, void *, void *);
 

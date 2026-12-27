@@ -155,7 +155,6 @@ static __declspec(noinline) u32 Unk_006e0550(u32 value, u32 align) {
 }
 
 // Keeps Unk_006e0550 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 u32 Unk_InlineUser_006e0550(u32 value, u32 align) {
     return Unk_006e0550(value, align);
 }
@@ -205,8 +204,6 @@ static void NuFileEndBlock(i32 file) {
     NuFileWriteInt(file, end - start - 4);
     NuFileSeek(file, end, 0);
 }
-
-u32 NuFileWriteUnsignedInt(i32 file, u32 value);
 
 i32 NuFileWriteUnsignedShort(i32 file, u16 value);
 
@@ -288,7 +285,6 @@ static __declspec(noinline) void Unk_006e0880(i32 file, i32 *value) {
 }
 
 // Keeps Unk_006e0880 alive and static: its callers are not known.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006e0880(i32 file, i32 *value) {
     Unk_006e0880(file, value);
 }
@@ -360,7 +356,6 @@ extern i32 g_unklb1x029f1a18;
 extern u32 *g_unklb1x029ee7a4;
 extern u32 *g_unklb1x029edc94;
 
-// Not paired with a LIJ1 address: the functions here need it.
 extern "C" i32 NuMovieGrabBegin(void) {
     char path[0x100];
     char app_dir[0x100];
@@ -465,7 +460,6 @@ opened:
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void FUN_lb1x00709550(void) {
     u32 avih[14];
     Unk708f60Data strh;
@@ -546,7 +540,6 @@ void FUN_lb1x00709550(void) {
     g_unk029f3b14 = 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 extern "C" i32 NuMovieGrabFrame(void) {
     char path[0x100];
     char app_dir[0x100];
@@ -662,5 +655,3 @@ void Unk_006e1770(i32 value) {
     g_unk009738f0 = 1;
     g_unk009738f8 = g_unk009738f4 = value != 0;
 }
-
-extern i32 g_unk009738e0;

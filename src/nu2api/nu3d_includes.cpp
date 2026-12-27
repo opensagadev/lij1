@@ -481,7 +481,6 @@ extern "C" {}
 extern "C" {}
 extern "C" {}
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesVuVecCopy(VuVec &destination, const VuVec &source) {
     destination.x = source.x;
     destination.y = source.y;
@@ -489,28 +488,24 @@ static void Nu3dIncludesVuVecCopy(VuVec &destination, const VuVec &source) {
     destination.w = source.w;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
     difference.x = a.x - b.x;
     difference.y = a.y - b.y;
     difference.z = a.z - b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesVecAdd(NUVEC &sum, const NUVEC &a, const NUVEC &b) {
     sum.x = a.x + b.x;
     sum.y = a.y + b.y;
     sum.z = a.z + b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesVecScale(NUVEC &product, const NUVEC &v, f32 scale) {
     product.x = v.x * scale;
     product.y = v.y * scale;
     product.z = v.z * scale;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dIncludesVecNeg(NUVEC *destination, const NUVEC *source) {
     destination->x = -source->x;
     destination->y = -source->y;
@@ -527,7 +522,6 @@ extern "C" {}
 extern "C" {
     // noinline: the original calls NuAnimMtxCopyPrivate out of line from NuAnimBuffEvaluate_3; VC8 would inline it
     // there.
-    // Not paired with a LIJ1 address: the functions here need it.
     static __declspec(noinline) void NuAnimMtxCopyPrivate(NUMTX *destination, const NUMTX *source) {
         destination->m00 = source->m00;
         destination->m01 = source->m01;
@@ -548,7 +542,6 @@ extern "C" {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline VuVec::VuVec(const VuVec *v) {
     x = v->x;
     y = v->y;
@@ -556,7 +549,6 @@ inline VuVec::VuVec(const VuVec *v) {
     w = v->w;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline VuVec::VuVec(const NUVEC4 &v) {
     x = v.x;
     y = v.y;
@@ -571,28 +563,24 @@ inline VuMtx &VuMtx::operator=(const NUMTX &other) {
 
 extern "C" {}
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline VuVec VuVec::operator*(f32 scale) const {
     VuVec product;
     Nu3dIncludesVecScale(product.xyz, xyz, scale);
     return product;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline VuVec VuVec::operator*(i32 scale) const {
     VuVec product;
     Nu3dIncludesVecScale(product.xyz, xyz, scale);
     return product;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline VuVec VuVec::operator+(const VuVec &other) const {
     VuVec sum;
     Nu3dIncludesVecAdd(sum.xyz, xyz, other.xyz);
     return sum;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline VuVec VuVec::operator-(const VuVec &other) const {
     VuVec difference;
     Nu3dIncludesVecSub(difference.xyz, xyz, other.xyz);
@@ -618,7 +606,6 @@ inline VuVec &VuVec::operator-=(const VuVec &other) {
     return *this;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline VuVec VuVec::operator-() const {
     VuVec result;
     Nu3dIncludesVecNeg(&result.xyz, &xyz);
@@ -626,7 +613,6 @@ inline VuVec VuVec::operator-() const {
     return result;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline VuVec operator*(f32 scale, const VuVec &v) {
     VuVec result;
     result.x = v.x * scale;

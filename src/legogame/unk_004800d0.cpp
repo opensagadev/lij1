@@ -81,7 +81,6 @@ GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOB
 
 void GizmoFileReadGameAnimSet(void *anim_set, void *world, void (*read)(void *obj, u8 version), u8 version, char *type, char *name);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Gizbombgen_ReadAnimSetData(void *obj_ptr, u8 version) {
     GAMEANIMOBJ *obj = (GAMEANIMOBJ *)obj_ptr;
     if (obj != NULL) {
@@ -96,7 +95,6 @@ static void Gizbombgen_ReadAnimSetData(void *obj_ptr, u8 version) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizBombGens_Load(void *world_ptr, void *system_ptr) {
     u8 version = EdFileReadChar();
     GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
@@ -118,7 +116,6 @@ i32 GizBombGens_Load(void *world_ptr, void *system_ptr) {
     return 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *GizBombGens_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)GameBufferAlloc(&world->buf104, &world->bufEnd108, sizeof(GIZBOMBGENSYS));
@@ -134,7 +131,6 @@ void *GizBombGens_ReserveBufferSpace(void *world_ptr) {
     return system;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizmoBombGen_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         GIZBOMBGEN *bomb_generator = (GIZBOMBGEN *)gizmo->object;
@@ -142,7 +138,6 @@ void GizmoBombGen_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL && gizmo->object != NULL) {
         GIZBOMBGEN *bomb_generator = (GIZBOMBGEN *)gizmo->object;
@@ -151,7 +146,6 @@ void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static nuvec_s *GizmoBombGen_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return NULL;
@@ -165,7 +159,6 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position, i32 frame_s
 
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void Unk_BombGeneratorReset(GIZBOMBGEN *generator, GIZBOMBGENSYS *system) {
     generator->active = 1;
     generator->visible = 1;
@@ -186,7 +179,6 @@ struct Unk4800d0World {
     u32 reset_words[2]; // 0x118
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr, void *progress_ptr) {
     Unk4800d0World *world = (Unk4800d0World *)world_ptr;
     GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
@@ -225,12 +217,6 @@ struct DynGroup;
 struct nugspline_s;
 struct PLAYERITEMTYPE_s;
 
-void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
-
-i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position, i32 frame_selection, i32 include_animated, i32 include_static);
-
-i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
-
 GameObject_s *FUN_lb1x00448f80(i32 model, NUVEC *position, i32 angle, char *script_name, DynPathInfo *path_info, DynGroup *group,
                                i32 set_on_surface, struct nugspline_s *spline, NUVEC *spline_offset, i32 spline_mode, i32 creature_set,
                                struct PLAYERITEMTYPE_s *item);
@@ -248,7 +234,6 @@ i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 Unk_DragBombModel() {
     if (apicharsys->playermodelids[id_DRAGBOMBGROUND] != -1) {
         return id_DRAGBOMBGROUND;
@@ -268,7 +253,6 @@ static __forceinline i32 Unk_DragBombModel() {
     return id_DRAGBOMBGROUND;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void FUN_lb1x00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
     GIZBOMBGEN *generator = system->bomb_generators;
     i32 index;
@@ -318,7 +302,6 @@ static void FUN_lb1x00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void Unk_SetAnimSetVisibility(GAMEANIMSET_s *set, i32 visible) {
     GAMEANIMOBJ *obj;
     for (obj = set->objects; obj != NULL; obj = obj->next) {
@@ -328,7 +311,6 @@ static __forceinline void Unk_SetAnimSetVisibility(GAMEANIMSET_s *set, i32 visib
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline i32 Unk_PlayerNearBombGenerator(GIZBOMBGEN *generator) {
     f32 range = generator->f34 * generator->f34;
     for (i32 i = 0; i < PLAYERCOUNT; i++) {
@@ -341,7 +323,6 @@ static __forceinline i32 Unk_PlayerNearBombGenerator(GIZBOMBGEN *generator) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
@@ -396,13 +377,11 @@ void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 GizBombGens_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     return world != NULL ? world->current_level->max_bombgens : 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizBombGens_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world, void *system_ptr) {
     GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
     if (system == NULL) {
@@ -415,12 +394,10 @@ void GizBombGens_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world, void *
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static char *GizmoBombGen_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZBOMBGEN *)gizmo->object)->name : NULL;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizmoBombGen_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return ((GIZBOMBGEN *)gizmo->object)->active;
 }

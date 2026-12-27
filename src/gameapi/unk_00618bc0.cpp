@@ -24,13 +24,11 @@ i32 NuRndrSetDirectionalLightsPS(const NUVEC *, const NUVEC *, const NUVEC *, co
 i32 NuRndrSetAmbientLightPS(const NUVEC *colour);
 extern PC_GLOBAL_LIGHTING_STATE PCGlobalLightingState;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static i32 LightingSetAmbientLight(NUVEC *ambient) {
     PCGlobalLightingState.ambient = *ambient;
     return NuRndrSetAmbientLightPS(ambient);
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void ZeroLightSetupPrivate(NUVEC *direction0, NUVEC *colour0, NUVEC *direction1, NUVEC *colour1, NUVEC *direction2, NUVEC *colour2) {
     PCGlobalLightingState.direction[0] = *direction0;
     PCGlobalLightingState.direction[1] = *direction1;
@@ -87,16 +85,6 @@ struct Unk612c60Obj {
     void SetParam(i32 id, f32 v);
 };
 
-extern NUVEC APIObjectZeroMomentumPC;
-extern NUVEC LightingUnitDirection;
-
-extern void rtlResetEx(void *a, i32 b);
-
-extern void rtlApplySetScale(void *a, void *b, void *c, i32 d, i32 e, f32 f, i32 g);
-extern char LevelLightingData[];
-extern f32 LevelLightingAmbient[3];
-extern nuvec_s g_unk029f39b0;
-
 f32 rtlSpecularValue(char *p);
 
 void Unk_00582d30(char *p, f32 v);
@@ -113,11 +101,6 @@ struct Unk63de30Buf {
     int d[0xbb];
 };
 
-extern void FUN_005825b0(void *a);
-
-void NuLightSpotFadeSet(u32 fade);
-extern i32 g_shadowMethod;
-extern u8 g_shadowsEnabled;
 struct nulight_s;
 static nulight_s *PCShadowCurrentLight = 0;
 
@@ -138,8 +121,6 @@ struct ShadowObjView {
     ShadowModeView *info;
 };
 
-extern void *Player[];
-
 struct Unk614530Player {
     char pad0[0x1fc];
     u32 flags;
@@ -147,8 +128,6 @@ struct Unk614530Player {
     nuvec_s pos;
     f32 f808;
 };
-
-extern nuvec_s nuvec_zero;
 
 extern i32 SetUnk00932350(i32 value);
 
@@ -253,21 +232,6 @@ struct Unklb1x_63e_9b0Owner {
 
 i32 qrand(void);
 
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
-extern f32 g_unklb1x00965868;
-extern f32 g_unklb1x0096586c;
-extern f32 g_unklb1x00965870;
-extern f32 g_unklb1x00965844;
-extern f32 g_unklb1x00ad0bb4;
-extern f32 g_unklb1x00ad0bb8;
-extern i32 g_unklb1x00965840;
-extern i32 (*g_unklb1x00ad0bc0)(Unklb1x_63e_9b0Obj *);
-extern f32 g_unklb1x00ad0bbc;
-extern f32 g_unklb1x00965848;
-extern f32 g_unklb1x0096584c;
-extern i32 g_unklb1x0096583c;
-extern f32 g_unk00938490;
-
 struct Unk63f0f0Block {
     i32 active;
     f32 f1;
@@ -277,21 +241,12 @@ struct Unk63f0f0Block {
     u32 f5;
 };
 
-i32 Players_AveragePos(struct nuvec_s *position, struct SOCKPOSITION_s *socket_position);
-
-extern "C" f32 FUN_006ee8b0(f32 x);
-
 extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
 struct nucamera_s;
 
 nucamera_s *NuCameraGetAxes(void);
 
 numtx_s *NuCameraGetAxes2(void);
-
-void NuVecInvMtxRotateTranslate_00669a00(nuvec_s *out, nuvec_s *v, numtx_s *m);
-
-void Unk_006ec390(Unk63f0f0Block *src);
-extern i32 g_unk00ace880;
 
 struct ShadowEditor_s {
     nuvec_s direction;      // 0x00
@@ -408,21 +363,11 @@ struct Unklb1x_63f_d30Owner {
     char *data;
 };
 
-extern f32 FRAMETIME;
-
 void FUN_00584610(struct RtlUpdView *view, f32 v);
-
-static f32 NuFabs(f32 f);
-
-static f32 NuFsign(f32 f);
-
-static i16 NuASin(f32 sin);
 
 extern "C" void rtlDynamicFree(i32 id);
 
 i32 NuFileExists(char *name);
-
-void *rtlLoadSet(char *file, variptr_u *buffer, variptr_u buffer_end);
 
 i32 rtlDynamicAlloc(void);
 
@@ -486,20 +431,12 @@ struct NUGSCN_s;
 
 i32 edppLoadPage(char *path, i8 a, NUGSCN_s *scene);
 
-void *InitGameDebris(variptr_u *buffer, variptr_u *buffer_end, i32 count, i32 flags, char **debris_name, i32 page);
-
 struct LightingWorld_s {
     char pad0[0x152c];
     f32 f152c;
     char pad1[0x15f0 - 0x1530];
     void *p15f0;
 };
-
-extern f32 g_unklb1x00966530;
-
-i32 NuAngAdd(i32 a, i32 b);
-
-void FUN_006697e0(NUMTX *m, i32 *a);
 
 i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
@@ -508,12 +445,6 @@ struct GameObject_s;
 
 u16 SeekRot(u16 current, u16 target, f32 rate);
 
-f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
-extern f32 g_unklb1x00966524;
-extern f32 g_unklb1x00966528;
-extern f32 g_unklb1x0096652c;
-
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void SnakeMtxSetRotationXY(NUMTX *m, i32 pitch, i32 yaw) {
     i32 ang[3];
     ang[0] = pitch;
@@ -547,26 +478,12 @@ struct SnakeAddPart_s {
     i32 padA8[12];
 };
 
-extern "C" void g_unk005dbcc0(PART_s *part);
-
-extern "C" void PartDraw_Flickerer(PART_s *part);
-
-void PartImpact_Brick(PART_s *part);
-
 void SetKillPartMom(NUVEC *momentum);
 struct AddPartParams;
 
 PART_s *AddPart(AddPartParams *params);
-extern SnakeAddPart_s Default_ADDPART;
-extern f32 g_unklb1x00966534;
 
 extern "C" void PlatOnOff(i32 index, i32 enabled);
-
-void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
-
-void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-
-void PlayGruntSfx(GameObject_s *object);
 
 // The carried object's view of the +0x9bc pointer.
 struct SUPERCARRYOBJ_s {
@@ -606,8 +523,6 @@ struct UnkWorldPage2 {
     i32 startPage;
 };
 
-extern i32 g_unk0093991c;
-
 void FUN_00577a70(i32 v);
 
 void SetUnk00a23740(i32 v);
@@ -615,8 +530,6 @@ void SetUnk00a23740(i32 v);
 extern "C" void edanimStartPage(i32 page);
 
 extern "C" void edanimStopPage(i32 page);
-
-void edppStopPage(i8 page);
 
 void DebFreeAllCreatedEffects(void);
 
@@ -648,12 +561,7 @@ struct Unk6318a0Obj {
     Unk6318a0P138 *p138;
 };
 
-extern Unk6425e0Cam *GameCam;
-
-extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, f32 *pos, i32 count, f32 time, i32 a, i32 b, i32 c);
-
 // Keeps the NuASin copy above alive.
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Unk_InlineUser_NuASin_00618c10(f32 a) {
     return NuASin(a);
 }
@@ -672,8 +580,6 @@ struct Unk61b610Player {
     i8 b9db;
 };
 
-extern i32 LEGOCONTEXT_SUPERCARRY;
-
 struct SCSlot {
     u8 used;
     u8 b1;
@@ -685,19 +591,13 @@ struct SCSlot {
 };
 
 extern SCSlot g_unk00ad1c60[1];
-extern i16 g_unklb1x0096197c;
-extern u16 g_unklb1x00961980;
 
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out);
 
-i32 FUN_lb1x005f5350(GameObject_s *obj, void *blowup, i32 a);
 struct Slot00ad1c60;
 
 Slot00ad1c60 *Unk_00619a40(void *p);
-extern GameObject_s *player;
-extern GameObject_s *player2;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __inline SCSlot *SCSlot_Alloc() {
     for (i32 i = 0; i < 1; i++) {
         if (!g_unk00ad1c60[i].used) {
@@ -708,5 +608,3 @@ static __inline SCSlot *SCSlot_Alloc() {
 }
 
 #define OF(o, T, off) (*(T *)((char *)(o) + (off)))
-
-u16 SeekRot(u16 current, u16 target, f32 rate);

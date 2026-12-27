@@ -44,7 +44,6 @@ extern UnkGraphicsRenderTexture *g_unk009cc3bc;
 extern i32 g_unk029ddd10;
 extern i32 g_unk00b09748[][2];
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void Nu3dSetShaders(Unk006d5db0Shaders *shaders) {
     if (shaders != 0) {
         if (g_nutex_029ddcc8 != shaders->vertex) {
@@ -63,7 +62,6 @@ static void Nu3dSetShaders(Unk006d5db0Shaders *shaders) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void BindEffectTexture(UnkGraphicsRenderTexture *texture, u32 stage) {
     if (texture != 0) {
         u32 *s = PCGraphicsEffectTextureSampler(texture);
@@ -126,7 +124,7 @@ u8 *__stdcall NuProcessColourBuildGradient(i32 width, i32 height) {
         f32 g = 1.0f / v;
         for (i32 i = 0; i < width; i++) {
             f32 u = (f32)i / (f32)(width - 1);
-            u = (f32)pow(u, g);
+            u = pow(u, g);
             u8 c = (u8)(i32)NuFloorF(u * (f64)255.99f);
             *p++ = c;
             *p++ = c;

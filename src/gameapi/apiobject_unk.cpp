@@ -607,7 +607,6 @@ struct APIOBJECT_s;
 extern i32 g_unklb1x0095ea60;
 extern f32 (*g_unklb1x00a9473c)(f32, f32, f32);
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 FUN_lb1x00597080(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
     GameObject_s *second = (GameObject_s *)second_api;
     f32 value;
@@ -863,12 +862,6 @@ i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time) {
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-static f32 NuFabs(f32 f);
-
-static f32 NuFdiv(f32 a, f32 b);
-
-static f32 NuSinApprox(i32 angle);
-
 i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name) {
     for (i32 index = debris_sys->named_count; index < debris_sys->capacity; ++index) {
         if (NuStrICmp(name, debris_sys->entries[index].name) == 0) {
@@ -1081,7 +1074,6 @@ extern Unk58eb50Sys *g_unk00a8f1ac;
 extern i32 g_unk00a8f1b0;
 extern i32 g_unk00a8f1b4;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static inline i32 CopyLen58eb50(char *dst, const char *src) {
     i32 n = 0;
     while (src[n] != 0) {
@@ -1327,7 +1319,6 @@ void Unk_lb1x00595e90(...);
 extern i32 g_unklb1x00a9474c;
 extern i32 g_unklb1x00a94750;
 
-// Not paired with a LIJ1 address: the functions here need it.
 void APILoadCharacterModels(APICHARACTERMODELLIST_s *list, i32 append, VARIPTR *buffer, VARIPTR buffer_end, i32 area_models,
                             void *pak_buffer, void *pak_buffer_end, i32 state) {
     char animation_extension[0x20];

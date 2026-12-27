@@ -88,7 +88,6 @@ struct Unk0048d700Obj {
     nuvec_s pos; // 0x50
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 GizPanels_Load(void *world_pointer, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;
     GIZPANELSYS *system;
@@ -324,7 +323,6 @@ i32 GizPanels_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizPanels_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world == NULL || world->gizpanel_sys == NULL) {
@@ -437,7 +435,6 @@ void GizPanels_Draw(void *world, void *unused, f32 dt);
 void *GizPanels_ReserveBufferSpace(void *world);
 i32 panel_gizmotype_id = -1;
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizPanels_StoreProgress(void *world_ptr, void *unused, void *data) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     u32 *progress = (u32 *)data;
@@ -472,7 +469,6 @@ extern char *g_unklb1x0093e748;
 
 void AddLevelSfxFromName(char *sfx_name, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx_count);
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizPanels_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     if (world->gizpanel_sys == NULL || world->gizpanel_sys->count == 0) {
@@ -625,7 +621,6 @@ void GizPanel_Reset(GIZPANEL_s *o_) {
     NuMtxTranslate((numtx_s *)o, (nuvec_s *)(o + 0x50));
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void GizPanels_Reset(void *world_ptr, void *unused, void *data) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     u32 *progress = (u32 *)data;

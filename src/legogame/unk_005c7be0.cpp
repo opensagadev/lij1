@@ -39,7 +39,6 @@ GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 static char *Tube_OutputName = "Active";
 
-// Not paired with a LIJ1 address: the functions here need it.
 void *Tubes_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     world->tubes = NULL;
@@ -52,14 +51,12 @@ void *Tubes_ReserveBufferSpace(void *world_ptr) {
     return world->tubes;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Tube_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         ((TUBE *)gizmo->object)->active = active != 0;
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Tube_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return 0;
@@ -78,7 +75,6 @@ i32 Tube_ActivateRev(GIZMO *gizmo, i32 value, i32 query) {
     return 1;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Tube_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         ((TUBE *)gizmo->object)->visible = visible != 0;
@@ -98,7 +94,6 @@ struct Unklb1x005e5230Obj {
     u8 flags; // 0x44
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Tubes_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     TUBEPROGRESS *progress = (TUBEPROGRESS *)progress_ptr;
@@ -123,7 +118,6 @@ void Tubes_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Tubes_Draw(void *world, void *unused, f32 dt) {
 }
 
@@ -135,7 +129,6 @@ i32 Tubes_GetMaxGizmos(void *world_ptr) {
     return 0;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Tubes_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     for (i32 i = 0; i < world->tube_count; i++) {
@@ -149,7 +142,6 @@ char *Tube_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((TUBE *)gizmo->object)->name : NULL;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 i32 Tube_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     TUBE *tube = (TUBE *)gizmo->object;
     if (tube->visible && tube->active) {
@@ -178,7 +170,6 @@ void Tubes_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 void Tubes_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     TUBEPROGRESS *progress = (TUBEPROGRESS *)progress_ptr;
@@ -281,7 +272,6 @@ struct __declspec(align(16)) NUVEC4 {
     NUVEC4 operator-(const NUVEC4 &o) const;
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 inline NUVEC4 operator*(f32 s, const NUVEC4 &v) {
     NUVEC4 r;
     r.x = v.x * s;

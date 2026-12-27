@@ -86,7 +86,6 @@ static __declspec(noinline) bool Unk_00589480(char *name) {
 }
 
 // Keeps Unk_00589480 alive and static; no caller of it is known.
-// Not paired with a LIJ1 address: the functions here need it.
 bool Unk_InlineUser_00589480(char *name) {
     return Unk_00589480(name);
 }
@@ -136,8 +135,6 @@ i32 NuStrICmp(const char *a, const char *b);
 
 extern "C" i32 NuFileExtConvert(char *dest, char *path, i32 size);
 
-i32 NuFileExists(char *name);
-
 i32 NuVideoGetAspect(void);
 
 i32 NuVideoSetSwapMode(i32 mode);
@@ -165,7 +162,6 @@ void FUN_0058ae70(f32 dt);
 void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end, u32 arg);
 extern i32 g_unk00ae064c;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void Unk_FmvClearScreen(void) {
     i32 old = NuVideoSetSwapMode(1);
     i32 i = 2;

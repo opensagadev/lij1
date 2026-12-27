@@ -284,12 +284,10 @@ typedef struct PC_GEOMETRY_OUTPUT { // size 0x50
     f32 distance_squared;           // 0x4c
 } PC_GEOMETRY_OUTPUT;
 
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 Nu3dPcIncludesVuVecLengthSq(const VuVec &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void fun_lb1x005f7500(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
     difference.x = a.x - b.x;
     difference.y = a.y - b.y;
@@ -299,10 +297,7 @@ static void fun_lb1x005f7500(NUVEC &difference, const NUVEC &a, const NUVEC &b) 
 extern "C" NUVEC4 PcGeometryDistanceOrigin;
 struct Unk_VtObj;
 
-i32 FUN_005295d0(Unk_VtObj *o);
 struct Unk_VtObj2;
-
-void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 
 i32 FUN_006bfb80(char *p, i32 arg) {
     FUN_005295a0(0, 0, arg, 0x2000, *(Unk_VtObj2 **)(p + 0x18));
@@ -453,14 +448,12 @@ extern PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3b34;
 
 void NuMovieGrabRunThreads(i32 a, i32 b, i32 c, i32(__stdcall *fn)(void *));
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void fun_lb1x005f74e0(NUVEC &result, const NUVEC &a, const NUVEC &b) {
     result.x = a.x + b.x;
     result.y = a.y + b.y;
     result.z = a.z + b.z;
 }
 
-// Not paired with a LIJ1 address: the functions here need it.
 static void PcVecScale(NUVEC &result, const NUVEC &v, f64 scale) {
     f32 s = (f32)scale;
     result.x = v.x * s;
@@ -784,23 +777,15 @@ struct Unklb1x006ea3e0Surface {
     i32 f34;
 };
 
-extern i32 g_unk_lb1x029dcc2c;
-extern i32 g_unk_00ae05dc;
-
 struct Unklb1x006ea520Obj {
     char pad0[0x30];
     i32 f30;
 };
 
-extern i32 g_unk_00973654;
-extern Unklb1x006ea520Obj *g_unk029ddcf8;
-
 struct Unklb1x006ea4b0Grab {
     void FUN_00525400(Unklb1x006ea520Obj *obj);
     void FUN_005254e0(Unklb1x006ea520Obj *obj);
 };
-
-void Unk_006babb0(...);
 
 void FUN_006c0e20(char flag) {
     g_d3dCoreGrab.FUN_00523ee0(flag, flag, 0);
@@ -1045,8 +1030,6 @@ void FUN_006c1410() {
     PCDeviceReleaseTexture(&g_unk029ddd30);
 }
 
-void MovieGrab_CreateQuadVB(void);
-
 void FUN_006c1450(i32 v) {
     g_unk029ddd3c = v;
 }
@@ -1126,7 +1109,6 @@ struct Unk6c1560Obj {
 };
 
 extern u8 g_shadowsEnabled;
-extern i32 g_shadowMethod;
 extern i32 g_unk009786f8;
 
 void FUN_006c1560(Unk6c1560Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap) {
@@ -1194,7 +1176,6 @@ static __declspec(noinline) void Unk_006c16d0(Unk006c16d0Obj *o, i32 v) {
 }
 
 // Keeps Unk_006c16d0 alive and static; the exe has no reference to it.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006c16d0(Unk006c16d0Obj *o, i32 v) {
     Unk_006c16d0(o, v);
 }
@@ -1209,7 +1190,6 @@ static __declspec(noinline) void Unk_006c16e0(Unk006c16e0Obj *o) {
 }
 
 // Keeps Unk_006c16e0 alive and static; the exe has no reference to it.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006c16e0(Unk006c16e0Obj *o) {
     Unk_006c16e0(o);
 }
@@ -1219,7 +1199,6 @@ static __declspec(noinline) void Unk_006c16f0(Unk006c16e0Obj *o) {
 }
 
 // Keeps Unk_006c16f0 alive and static; the exe has no reference to it.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006c16f0(Unk006c16e0Obj *o) {
     Unk_006c16f0(o);
 }
@@ -1229,7 +1208,6 @@ static __declspec(noinline) void Unk_006c1700(Unk006c16e0Obj *o) {
 }
 
 // Keeps Unk_006c1700 alive and static; the exe has no reference to it.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006c1700(Unk006c16e0Obj *o) {
     Unk_006c1700(o);
 }
@@ -1239,7 +1217,6 @@ static __declspec(noinline) void Unk_006c1710(Unk006c16e0Obj *o) {
 }
 
 // Keeps Unk_006c1710 alive and static; the exe has no reference to it.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006c1710(Unk006c16e0Obj *o) {
     Unk_006c1710(o);
 }
@@ -1252,7 +1229,6 @@ struct PcDlItem { // size 0x10
     u32 data[2];
 };
 
-// Not paired with a LIJ1 address: the functions here need it.
 static __forceinline void PcItemSetOpCases(PcDlItem *item, u8 op) {
     switch (op) {
         case 3:
@@ -1275,7 +1251,6 @@ static __declspec(noinline) void PcItemSetOp(PcDlItem *item, u8 op) {
 }
 
 // Keeps PcItemSetOp alive and static; the exe has no reference to it.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006c1720(PcDlItem *item, u8 *op) {
     PcItemSetOp(item, op[0]);
     PcItemSetOp(item + 1, op[1]);
@@ -1301,14 +1276,12 @@ static __declspec(noinline) PcDlItem *PcStreamAdd(PcDlStream *s, u8 type, void *
 }
 
 // Keeps PcStreamAdd alive and static; the exe has no reference to it.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006c1760(PcDlStream *s, u8 *type, void **next) {
     PcStreamAdd(s, type[0], next[0]);
     PcStreamAdd(s + 1, type[1], next[1]);
 }
 
 // Keeps PcItemInit alive and static; the exe has no reference to it.
-// Not paired with a LIJ1 address: the functions here need it.
 void Unk_InlineUser_006c1790(PcDlItem *item, u8 *op, void **next) {
     PcItemInit(item, op[0], op[1], next[0]);
     PcItemInit(item + 1, op[2], op[3], next[1]);
@@ -1352,7 +1325,7 @@ numtx_s *NuCameraGetViewportMtx(void);
 extern nuvec_s g_unkb10684, g_unkb10690, g_unkb1069c, g_unkb106a8, g_unkb106b4, g_unkb106c0;
 
 void FUN_006c1860(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5) {
-    void *vp = (void *)NuCameraGetViewportMtx();
+    void *vp = NuCameraGetViewportMtx();
     g_unkb106a8 = *a1;
     g_unkb106b4 = *a3;
     g_unkb106c0 = *a5;
@@ -1370,7 +1343,7 @@ void FUN_006c1860(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a
 extern nuvec_s g_unkb106cc, g_unkb106d8, g_unkb106e4, g_unkb106f0, g_unkb106fc, g_unkb10708;
 
 void FUN_006c1950(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5) {
-    void *vp = (void *)NuCameraGetViewportMtx();
+    void *vp = NuCameraGetViewportMtx();
     g_unkb106f0 = *a1;
     g_unkb106fc = *a3;
     g_unkb10708 = *a5;
@@ -1395,11 +1368,11 @@ extern nuvec_s g_unkb10764[5];
 extern u8 g_unkb10828;
 
 i32 FUN_006c1a40(nuvec4_s *position, nuvec_s *colour, u32 count) {
-    numtx_s *vp = (numtx_s *)NuCameraGetViewportMtx();
+    numtx_s *vp = NuCameraGetViewportMtx();
     g_unkb10828 = (u8)count;
     NuMemCpy(g_unkb10764, colour, count * sizeof(nuvec_s));
     for (u32 i = 0; i != count; i++) {
-        NuVecMtxTransform((nuvec_s *)&g_unkb10714[i].pos, (nuvec_s *)&position[i], vp);
+        NuVecMtxTransform(&g_unkb10714[i].pos, (nuvec_s *)&position[i], vp);
         g_unkb10714[i].invw = 1.0f / position[i].w;
     }
     ++PCRndrGlobalId;
@@ -1415,9 +1388,9 @@ extern nuvec_s g_unkb107bc;
 extern f32 g_unkb107c8;
 
 void FUN_006c1ad0(nuvec4_s *position, nuvec4_s *direction, nuvec_s *colour) {
-    numtx_s *vp = (numtx_s *)NuCameraGetViewportMtx();
+    numtx_s *vp = NuCameraGetViewportMtx();
     g_unkb107a0 = *colour;
-    NuVecMtxTransform((nuvec_s *)&g_unkb107ac, (nuvec_s *)position, vp);
+    NuVecMtxTransform(&g_unkb107ac, (nuvec_s *)position, vp);
     NuVecMtxRotate(&g_unkb107bc, (nuvec_s *)direction, vp);
     g_unkb107b8 = 1.0f / position->w;
     g_unkb107c8 = direction->w;
@@ -1561,11 +1534,6 @@ struct RndrGlobal;
 i32 Unk_006c1d20(void) {
     return g_unk00b108a0;
 }
-
-extern f32 g_unklb1x00b1051c;
-extern f32 g_unklb1x00b10520;
-extern u32 g_unklb1x00b10524;
-extern f32 g_unklb1x00b10528;
 
 struct numtl_s;
 

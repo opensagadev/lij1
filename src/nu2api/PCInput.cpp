@@ -107,7 +107,6 @@ extern "C" {}
 extern "C" {}
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-// Not paired with a LIJ1 address: the functions here need it.
 static f32 PCInputFabs(f32 f) {
     f32 rv;
 
@@ -804,7 +803,6 @@ extern "C" f32 PcMouseGetAccumulatedX(void) {
 }
 
 /* Eases the smoothed mouse axis towards the latest delta and returns it scaled, with a small dead zone. */
-// Not paired with a LIJ1 address: the functions here need it.
 extern "C" f32 NuMouseSmoothAxis(i32 axis) {
     f32 value = nu_input_state->mouse.delta[axis] - nu_input_state->mouse.smoothed[axis];
     value = value * 0.125 + nu_input_state->mouse.smoothed[axis];

@@ -7,8 +7,6 @@ struct UnkBitWorld;
 
 i32 Unk_SetWorldFlagBit(UnkBitWorld *world, u32 index, i32 clear);
 
-i32 NuAToI(const char *s);
-
 char *WorldInfo_CurrentlyActive(void);
 extern u8 g_unk009f2298[0x80];
 
