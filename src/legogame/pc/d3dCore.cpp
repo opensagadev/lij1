@@ -408,6 +408,26 @@ void PC_WINDOW_OPTIONS::SetMultisample(i32 value) {
     multisample = value;
 }
 
+struct Unk_00522700_s {
+    u8 unk_00[0x454];
+    u8 value; // 0x454
+    void Set(u8 v);
+};
+
+void Unk_00522700_s::Set(u8 v) {
+    value = v;
+}
+
+struct Unk_00522710_s {
+    u8 unk_00[0x455];
+    u8 value; // 0x455
+    void Set(u8 v);
+};
+
+void Unk_00522710_s::Set(u8 v) {
+    value = v;
+}
+
 struct Unk_lb1x0052a180_s {
     u8 unk_00[0x43c];
     i32 value; // 0x43c
