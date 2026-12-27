@@ -268,7 +268,7 @@ i32 PC_CONTROL_SCREEN::ItemAllowsBinding(PC_CONTROL_ROW *row, i32 index, i32 dev
 struct VUFNT;
 
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
-extern VUFNT *g_unk029f3b8c;
+extern VUFNT *system_qfont;
 
 struct PcFontGlyph {
     u32 a;
@@ -285,7 +285,7 @@ struct PcFontView {
 
 extern "C" void PcControlFontScale(VUFNT *fontp, f32 width, f32 height, f32 *sx, f32 *sy) {
     if (!fontp) {
-        fontp = g_unk029f3b8c;
+        fontp = system_qfont;
     }
     if (!fontp) {
         return;

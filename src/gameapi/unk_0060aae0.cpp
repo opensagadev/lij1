@@ -138,7 +138,7 @@ MISSIONSYS *Missions_Configure(char *file, VARIPTR *buffer_start, VARIPTR *buffe
     }
     buffer_start->addr = (buffer_start->addr + 3) & ~3u;
     destination = (MISSIONSYS *)buffer_start->void_ptr;
-    NuMemCpy(destination, &temporary, sizeof(temporary));
+    PCByteCopy(destination, &temporary, sizeof(temporary));
     buffer_start->addr = (buffer_start->addr + sizeof(temporary) + 3) & ~3u;
     return destination;
 }

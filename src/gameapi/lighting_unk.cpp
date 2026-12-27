@@ -166,7 +166,7 @@ void Unk_00612d70Obj::Activate(i32 value) {
     if (on) {
         nuspecial_shadow_manager.AddUnk006e1e20(this);
         v = value;
-        g_unk029f27e8 = 1;
+        g_ShadowDirty = 1;
     }
 }
 

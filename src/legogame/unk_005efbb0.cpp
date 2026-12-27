@@ -811,20 +811,20 @@ struct Unk0096f9c0 {
     u32 pad4[(0x1c - 4) / 4];
 };
 
-extern i32 g_unk0096f864;
+extern i32 GameMenuLevel;
 extern Unk00ad793c g_unk00ad793c[];
-extern Unk0096f9c0 g_unk0096f9c0[];
+extern Unk0096f9c0 MenuInfo[];
 
 i32 GetMenuID() {
-    i16 menu = g_unk00ad793c[g_unk0096f864].menu;
+    i16 menu = g_unk00ad793c[GameMenuLevel].menu;
     if (menu == -1) {
         return -1;
     }
-    return g_unk0096f9c0[menu].id;
+    return MenuInfo[menu].id;
 }
 
 i32 GetParentMenuID() {
-    i32 i = g_unk0096f864;
+    i32 i = GameMenuLevel;
     if (i <= 1) {
         return -1;
     }
@@ -833,7 +833,7 @@ i32 GetParentMenuID() {
     if (menu == -1) {
         return -1;
     }
-    return g_unk0096f9c0[g_unk00ad793c[i].menu].id;
+    return MenuInfo[g_unk00ad793c[i].menu].id;
 }
 
 struct PlayerView_lb1x0060cfb0 {

@@ -567,7 +567,7 @@ i32 EdRefAttribute::GetAttributeData(void *object, i32 attribute, i32 requested_
         if ((attribute & 8) && type_id == g_unk02a12244) {
             __declspec(align(16)) numtx_s matrix;
             GetMemberData(object, g_unk02a12244, &matrix, 0);
-            NuMemCpy(data, &matrix.m30, 0x10);
+            PCByteCopy(data, &matrix.m30, 0x10);
             return 1;
         }
         GetMemberData(object, requested_type, data, data_size);
@@ -582,7 +582,7 @@ i32 EdRefAttribute::SetAttributeData(void *object, i32 attribute, i32 requested_
         if ((attribute & 8) && type_id == g_unk02a12244) {
             __declspec(align(16)) numtx_s matrix;
             GetMemberData(object, g_unk02a12244, &matrix, 0);
-            NuMemCpy(&matrix.m30, data, 0x10);
+            PCByteCopy(&matrix.m30, data, 0x10);
             SetMemberData(object, g_unk02a12244, &matrix, 0, 0);
             return 1;
         }
@@ -624,7 +624,7 @@ class SpecialObject : public Placeable { // size 0x24
 
 extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, i32 index);
 
-extern "C" void _NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
+extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
 
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 
@@ -665,7 +665,7 @@ void *SpecialObject::GetMtl(i32 index) {
 }
 
 void SpecialObject::SetVisibility(i32 visible) {
-    _NuSpecialSetVisibility(&special, visible);
+    NuSpecialSetVisibility(&special, visible);
 }
 
 void NuSpecialGetRadius(nuhspecial_s *sp, NUVEC *centre, f32 *radius);
@@ -1060,7 +1060,7 @@ void Unk_007709e0(void) {
 void Unk_007709f0(void) {
 }
 
-extern ChainOwnerB *g_unk02a1220c;
+extern ChainOwnerB *g_chain_owner;
 extern char g_unk008db1ec[];
 
 struct Unk_00770a00_s {
@@ -1075,7 +1075,7 @@ struct Unk_00770a00_s {
 void Unk_00770a00_s::Destroy() {
     vtable = g_unk008db1ec;
     if (data != NULL) {
-        g_unk02a1220c->Release(data, capacity << 4, 0);
+        g_chain_owner->Release(data, capacity << 4, 0);
     }
 }
 
@@ -2767,7 +2767,7 @@ struct Unk_00772130_s {
 Unk_00772130_s::Unk_00772130_s() {
     vtable = g_unk008db29c;
     unk_04 = 0;
-    led_file = g_Placeable_CurrentLedFile;
+    led_file = Placeable_CurrentLedFile;
     unk_08[0] = 0;
     unk_08[1] = 0;
     unk_08[2] = 0;
@@ -2803,7 +2803,7 @@ void Placeable::Render(const VuMtx *) const {
 // The out-of-line copy is at 0x798d40.
 inline EdString::~EdString() {
     if (data != NULL) {
-        g_unk02a1220c->Release((ChainNodeB *)data, *(u8 *)data, 0);
+        g_chain_owner->Release((ChainNodeB *)data, *(u8 *)data, 0);
     }
 }
 
@@ -2906,7 +2906,7 @@ struct SplineKnot {
     SplineKnot *previous; // 0x4
 
     static void operator delete(void *memory) {
-        EdPoolDelete(g_unk02a1220c, memory);
+        EdPoolDelete(g_chain_owner, memory);
     }
 };
 
@@ -2943,7 +2943,7 @@ struct Unk_00772380_s {
 };
 
 Unk_00772380_s::Unk_00772380_s() {
-    led_file = (i8)g_Placeable_CurrentLedFile;
+    led_file = (i8)Placeable_CurrentLedFile;
 }
 
 struct Unk_007723a0_s {
@@ -2980,7 +2980,7 @@ class SplineObject : public Placeable, public EdPlaceableLink { // size 0x60
     virtual void GetCurrentPosition(struct VuVec *out) const;
 
     static void operator delete(void *memory) {
-        EdPoolDelete(g_unk02a1220c, memory);
+        EdPoolDelete(g_chain_owner, memory);
     }
 
     SplineKnotList knots;   // 0x20
@@ -3239,7 +3239,7 @@ struct ViewListItem : ViewLink {
     ViewListItem();
 
     static void *operator new(size_t size) {
-        return g_unk02a1220c->Alloc(size, 1, (i32) "EdViewItem", 0);
+        return g_chain_owner->Alloc(size, 1, (i32) "EdViewItem", 0);
     }
 };
 
@@ -3437,7 +3437,7 @@ void Unk_00772c50(EdStream &stream, void *data, i32) {
 }
 
 // theRegistry
-extern EdRegistry g_unk0097a770;
+extern EdRegistry theRegistry;
 
 void Unk_0076b1e0(char *a, ...); // empty in the release build
 
@@ -3480,14 +3480,14 @@ EdRefConstruct::EdRefConstruct(char *type_name, char *member_name, i32 offset, i
         direct_type[length - 1] = '\0';
         type_name = direct_type;
     }
-    type_id = g_unk0097a770.FindTable18Index(g_unk0097a770.MapName(type_name));
+    type_id = theRegistry.FindTable18Index(theRegistry.MapName(type_name));
     if (type_id >= 0) {
-        u8 *type = type_id < g_unk0097a770.table_18_count ? g_unk0097a770.table_18 + type_id * 0x10 : NULL;
+        u8 *type = type_id < theRegistry.table_18_count ? theRegistry.table_18 + type_id * 0x10 : NULL;
         if (*(i32 *)(type + 4) < 0 && member_size <= 0) {
             Unk_0076b1e0(*(char **)type);
         }
     } else {
-        type_id = g_unk0097a770.FindTable1cIndex(type_name);
+        type_id = theRegistry.FindTable1cIndex(type_name);
         attributes |= 0x80000000;
     }
     name = member_name;

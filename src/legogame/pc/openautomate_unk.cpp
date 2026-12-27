@@ -6,8 +6,8 @@
 #include <string.h>
 #include <windows.h>
 
-void Unk_0052a0f0(void) {
+void PCSoundAlreadyPlayingHook(void) {
 }
 
-void Unk_0052a110(void) {
+void PCSoundFailure(void) {
 }

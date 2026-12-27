@@ -6,7 +6,7 @@
 #include <math.h>
 #include <string.h>
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
 extern "C" void PCDeviceCreateVertexDeclaration(const void *elements, void **out);
 struct nunativetex_s;
@@ -22,7 +22,7 @@ struct Nu360DistortTex {
     char pad1[0x80 - 0x7c];
 };
 
-extern i32 g_unk009cc4c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 extern u8 g_unk00867678[], g_unk008677a8[], g_unk00867858[], g_unk008679c0[];
 extern u8 g_unk00867bb0[], g_unk00867d10[], g_unk00867de8[], g_unk00868210[];
 extern u8 g_unk00868340[], g_unk008684b0[], g_unk00868560[], g_unk00868610[];
@@ -38,16 +38,16 @@ extern i32 g_unk029dde80;
 
 extern "C" void Nu360MtlInit(void) {
     g_unk029dde44 = Unk006d3c00(2, g_unk00867678, g_unk008677a8);
-    if (g_unk009cc4c4 > 1) {
+    if (PCDeviceHardwareVertexProcessingPC > 1) {
         g_unk029dde48 = Unk006d3c00(2, g_unk00867858, g_unk008679c0);
     } else {
         g_unk029dde48 = Unk006d3c00(2, g_unk00867bb0, g_unk00867d10);
     }
-    if (g_unk009cc4c4 > 1) {
+    if (PCDeviceHardwareVertexProcessingPC > 1) {
         g_unk029dde4c = Unk006d3c00(2, g_unk00867de8, g_unk00868340);
     }
     g_unk029dde50 = Unk006d3c00(2, g_unk00867de8, g_unk00868210);
-    if (g_unk009cc4c4 >= 4) {
+    if (PCDeviceHardwareVertexProcessingPC >= 4) {
         g_unk029dde58 = Unk006d3c00(2, g_unk008686a0, g_unk008688c0);
         g_unk029dde54 = Unk006d3c00(2, g_unk00868750, g_unk008688c0);
     } else {
@@ -57,7 +57,7 @@ extern "C" void Nu360MtlInit(void) {
     g_unk029dde5c = Unk006d3c00(2, g_unk008684b0, g_unk00868560);
     g_unk029dde60 = Unk006d3c00(2, g_unk0083d9a0, g_unk00868610);
     g_unk029dde64 = Unk006d3c00(2, g_unk00868b98, g_unk00868cc0);
-    if (g_unk009cc4c4 >= 4) {
+    if (PCDeviceHardwareVertexProcessingPC >= 4) {
         g_unk029dde68 = Unk006d3c00(2, g_unk0083d700, g_unk00868db8);
         g_unk029dde6c = Unk006d3c00(2, g_unk0083d700, g_unk0083d8f8);
     }
@@ -65,7 +65,7 @@ extern "C" void Nu360MtlInit(void) {
     PCDeviceCreateVertexDeclaration(g_unk009732b8, &g_unk029dde78);
     PCDeviceCreateVertexDeclaration(g_unk00973298, &g_unk029dde74);
     PCDeviceCreateVertexDeclaration(g_unk00973278, &g_unk029dde7c);
-    Nu360DistortTex *tex = (Nu360DistortTex *)NuMemAllocFn(0x80, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\numtl_dlist.cpp", 0x14d);
+    Nu360DistortTex *tex = (Nu360DistortTex *)NuAlloc(0x80, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\numtl_dlist.cpp", 0x14d);
     memset(tex, 0, 0x80);
     tex->image = g_unk00972f40;
     tex->size = 0x338;
@@ -90,16 +90,16 @@ i32 Unk_InlineUser_006d4680(const u8 *a, const u8 *b) {
     return Unk_006d4680(a, b) + Unk_006d4680(b + 16, a + 16);
 }
 
-void Unk_006d46b0(char *unused) {
+void FUN_006d46b0(char *unused) {
 }
 
-void Unk_006d46c0(void) {
+void AnimationDiagnosticNoOp(void) {
 }
 
-void Unk_006d46d0(void) {
+void FUN_006d46d0(void) {
 }
 
-void Unk_006d46e0(void) {
+void FUN_006d46e0(void) {
 }
 
 static __declspec(noinline) void Unk_006d46f0(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
@@ -124,10 +124,10 @@ void Unk_InlineUser_006d4710(NUMTX *mtx) {
     Nu3dIncludesMtxGetPerspective(mtx, &fovy, &aspect, &zNear, &zFar);
 }
 
-extern i32 g_unk029f3bf8;
+extern i32 NuRndrDoingScreenGrab;
 
 i32 Unk_006d4730(void) {
-    return g_unk029f3bf8;
+    return NuRndrDoingScreenGrab;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -145,17 +145,17 @@ void Unk_InlineUser_006d49f0(NUMTX *matrix) {
     Nu3dIncludesMtxFlipZ(matrix);
 }
 
-void FUN_006c1860(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
-extern nuvec_s g_29f25cc[6];
+void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
+extern nuvec_s g_unk029f25cc[6];
 
 static void SetGlobalsAndCall(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5) {
-    g_29f25cc[0] = *a0;
-    g_29f25cc[1] = *a2;
-    g_29f25cc[2] = *a4;
-    g_29f25cc[3] = *a1;
-    g_29f25cc[4] = *a3;
-    g_29f25cc[5] = *a5;
-    FUN_006c1860(a0, a1, a2, a3, a4, a5);
+    g_unk029f25cc[0] = *a0;
+    g_unk029f25cc[1] = *a2;
+    g_unk029f25cc[2] = *a4;
+    g_unk029f25cc[3] = *a1;
+    g_unk029f25cc[4] = *a3;
+    g_unk029f25cc[5] = *a5;
+    NuRndrSetDirectionalLightsPS(a0, a1, a2, a3, a4, a5);
 }
 
 #include "lb1/nu2api/numath/nuvec4.h"
@@ -560,7 +560,7 @@ extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
 
 i32 NuEffectTexGetLevels(nueffecttex_s *tex); // NuEffectTexGetLevels
 
-void NuEffectTexDestroy(nueffecttex_s *tex); // releases the effect texture
+void PCGraphicsDestroyRenderTexture(nueffecttex_s *tex); // releases the effect texture
 
 struct NuPostFilterGen {
     NuPostFilterGen();
@@ -816,7 +816,7 @@ i32 Unk_InlineUser_006d5620(const Unk_006d5620_s *left, const Unk_006d5620_s *ri
 }
 
 void __fastcall Unk_006d5640(nueffecttex_s *tex) {
-    NuEffectTexDestroy(tex);
+    PCGraphicsDestroyRenderTexture(tex);
 }
 
 u32 __fastcall Unk_006d5650(nueffecttex_s *tex) {
@@ -841,7 +841,7 @@ void Unk_006d56a0_s::SetSamplerExtra(i32 value) {
 }
 
 i32 Unk_006d56c0(void) {
-    return g_unk009cc4c4;
+    return PCDeviceHardwareVertexProcessingPC;
 }
 struct UnkGraphicsRenderTexture;
 
@@ -891,32 +891,32 @@ extern "C" void PCDeviceSetPixelShader(void *shader);
 extern "C" void PCDeviceSetVertexShader(void *shader);
 extern void *g_nutex_029ddcc8;
 extern void *g_nutex_029ddccc;
-extern u8 g_unk00b10d50[];
+extern u8 PcGeometryViewMatrix[];
 
 u8 *Unk_006d5740(void) {
-    return g_unk00b10d50;
+    return PcGeometryViewMatrix;
 }
 
-extern NUMTX g_unklb1x029965b0;
+extern NUMTX PcGeometryProjectionMatrix;
 
 NUMTX *Unk_006d5750(void) {
-    return &g_unklb1x029965b0;
+    return &PcGeometryProjectionMatrix;
 }
 
-extern char g_unkb07fc0[];
+extern char PcGeometryViewProjectionMatrix[];
 
 char *Unk_006d5760(void) {
-    return g_unkb07fc0;
+    return PcGeometryViewProjectionMatrix;
 }
 
 extern NUVEC4 g_unk00b10d40;
 
-void FUN_0066a310(i32 a, i32 b);
+void NuShaderManagerSetfv(i32 a, i32 b);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 static void Unk_lb1x006fdf00(const NUVEC4 *tint) {
     g_unk00b10d40 = *tint;
-    FUN_0066a310(0x37, (i32)&tint->x);
+    NuShaderManagerSetfv(0x37, (i32)&tint->x);
 }
 
 extern i32 g_unk00973300;
@@ -1127,11 +1127,11 @@ void Unk_InlineUser_006d5b40(i32 mode) {
     Unk_006d5b40(mode);
 }
 
-extern u8 g_unk00922a14;
+extern u8 PCDeviceStateCacheEnabled;
 extern i32 g_unk009d1f3c;
 
 static void Unk_006d5bd0(i32 mode, u32 value) {
-    if (g_unk00922a14 && g_unk009d1f3c == mode && mode != 0xa) {
+    if (PCDeviceStateCacheEnabled && g_unk009d1f3c == mode && mode != 0xa) {
         return;
     }
     PCDeviceSetRenderState(0xce, 0);
@@ -1290,9 +1290,9 @@ void NuMainFilterGen::initTextureResources(i32 width, i32 height) {
 }
 
 void NuMainFilterGen::destroyTextureResources() {
-    NuEffectTexDestroy(blur_texture);
-    NuEffectTexDestroy(downsample_texture);
-    NuEffectTexDestroy(texture64);
+    PCGraphicsDestroyRenderTexture(blur_texture);
+    PCGraphicsDestroyRenderTexture(downsample_texture);
+    PCGraphicsDestroyRenderTexture(texture64);
 }
 
 void NuMainFilterGen::reset() {
@@ -1328,7 +1328,7 @@ void NuMainFilterGen::preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth) {
         f32 aspect;
         f32 near_z;
         f32 far_z;
-        NuMtxGetPerspectiveD3D(&g_unklb1x029965b0, &fov, &aspect, &near_z, &far_z);
+        NuMtxGetPerspectiveD3D(&PcGeometryProjectionMatrix, &fov, &aspect, &near_z, &far_z);
         f32 projection_scale = far_z / (far_z - near_z);
         f32 product = dof_strength * dof_near * dof_far;
         f32 denominator = near_z * projection_scale * (dof_far - dof_near);
@@ -1508,12 +1508,12 @@ void NuMotionFilterGen_febd0::SetMotion(const NUMTX *previous, const NUMTX *curr
     this->falloff = falloff;
 }
 
-extern i32 g_unk029f3bd0;
-extern i32 g_unk029f3bd4;
+extern i32 PS2_REZ_W;
+extern i32 PS2_REZ_H;
 
 static __declspec(noinline) void Unk_006d64c0(i32 *width, i32 *height) {
-    *width = g_unk029f3bd0;
-    *height = g_unk029f3bd4;
+    *width = PS2_REZ_W;
+    *height = PS2_REZ_H;
 }
 
 // Keeps Unk_006d64c0 alive and static until its caller is in this file.
@@ -2221,7 +2221,7 @@ struct View6ff600B {
 };
 
 extern View6ff600A *g_v6ff600A;
-extern View6ff600B *g_v6ff600B;
+extern View6ff600B *motionAccumFilter;
 
 void FUN_006d6e50(i32 a, f32 b, f32 c, i32 d) {
     View6ff600A *p = g_v6ff600A;
@@ -2230,9 +2230,9 @@ void FUN_006d6e50(i32 a, f32 b, f32 c, i32 d) {
         p->f128 = b;
         p->f12c = c;
         p->f130 = d;
-        if (g_v6ff600B != 0) {
-            View6ff600B *q = g_v6ff600B;
-            i32 *r = (i32 *)g_v6ff600B + 0x10 / 4;
+        if (motionAccumFilter != 0) {
+            View6ff600B *q = motionAccumFilter;
+            i32 *r = (i32 *)motionAccumFilter + 0x10 / 4;
             q->f18 = c;
             q->f14 = b;
             q->f10 = a;
@@ -2324,8 +2324,8 @@ i32 Unk_006d7000(void) {
 }
 
 void FUN_006d71f0() {
-    i32 a = g_unk029f3bd0;
-    i32 b = g_unk029f3bd4;
+    i32 a = PS2_REZ_W;
+    i32 b = PS2_REZ_H;
     if (g_unk029f3a64) {
         ((Unk6d71f0Obj *)g_unk029f3a64)->m8570(a, b);
     }
@@ -2396,7 +2396,7 @@ i32 Unk_006bca10(void *p);
 
 void FUN_006d7380() {
     if (g_unk029f3ab8 != 0) {
-        NuEffectTexDestroy(g_unk029f3ab8);
+        PCGraphicsDestroyRenderTexture(g_unk029f3ab8);
         g_unk029f3ab8 = 0;
     }
 }

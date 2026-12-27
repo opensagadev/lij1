@@ -47,22 +47,22 @@ struct TRAFFICANIMSYS_s {
 };
 struct nuhspecial_s;
 
-TrafficLink *NuListGetHead(NULISTHDR *list);
+TrafficLink *NuLinkedListGetHead(NULISTHDR *list);
 
-TrafficLink *NuListGetNext(NULISTHDR *list, TrafficLink *node);
+TrafficLink *NuLinkedListGetNext(NULISTHDR *list, TrafficLink *node);
 
-void NuListRemove(NULISTHDR *list, TrafficLink *node);
+void NuLinkedListRemove(NULISTHDR *list, TrafficLink *node);
 
-void NuListAppend(NULISTHDR *list, TrafficLink *node);
+void NuLinkedListAppend(NULISTHDR *list, TrafficLink *node);
 extern f32 FRAMETIME;
 
 static TrafficLink *TrafficAnimSys_Spawn(TRAFFICANIMSYS_s *system, TRAFFICANIM_s *animation, i32 vehicle_index, f32 frame) {
     TrafficLink *instance = NULL;
     if (system != NULL && animation != NULL && animation->vehicle_count != 0) {
-        instance = NuListGetHead(&system->free_instances);
+        instance = NuLinkedListGetHead(&system->free_instances);
         if (instance != NULL) {
-            NuListRemove(&system->free_instances, instance);
-            NuListAppend(&system->active_instances, instance);
+            NuLinkedListRemove(&system->free_instances, instance);
+            NuLinkedListAppend(&system->active_instances, instance);
             instance->time = frame;
             if (vehicle_index < 0 || vehicle_index >= 0x10) {
                 vehicle_index = qrand() / (0xffff / animation->vehicle_count + 1);
@@ -76,9 +76,9 @@ static TrafficLink *TrafficAnimSys_Spawn(TRAFFICANIMSYS_s *system, TRAFFICANIM_s
 
 static TrafficLink *TrafficAnimSys_Free(TRAFFICANIMSYS_s *system, TrafficLink *instance) {
     if (system != NULL && instance != NULL) {
-        NuListRemove(&system->active_instances, instance);
+        NuLinkedListRemove(&system->active_instances, instance);
         instance->f0 = 0;
-        NuListAppend(&system->free_instances, instance);
+        NuLinkedListAppend(&system->free_instances, instance);
     }
     return instance;
 }
@@ -91,9 +91,9 @@ void Unk_InlineUser_0062d6a0(TRAFFICANIMSYS_s *system) {
         return;
     }
 
-    instance = NuListGetHead(&system->active_instances);
+    instance = NuLinkedListGetHead(&system->active_instances);
     while (instance != NULL) {
-        TrafficLink *next = NuListGetNext(&system->active_instances, instance);
+        TrafficLink *next = NuLinkedListGetNext(&system->active_instances, instance);
         TRAFFICANIM_s *animation = instance->anim;
         instance->time += animation->tfactor * FRAMETIME * 60.0f;
         if (instance->time > animation->lifetime) {

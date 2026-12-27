@@ -58,7 +58,7 @@ void EdRef::GetMemberData(void *object, i32 requested_type, void *data, i32 data
         if (attributes & 0x40000000) {
             member = *(void **)member;
         }
-        NuMemCpy(data, member, type_size);
+        PCByteCopy(data, member, type_size);
     }
 }
 
@@ -69,7 +69,7 @@ void EdRef::SetMemberData(void *object, i32 requested_type, void *data, i32 data
         if (attributes & 0x40000000) {
             member = *(void **)member;
         }
-        NuMemCpy(member, data, type_size);
+        PCByteCopy(member, data, type_size);
     }
 }
 

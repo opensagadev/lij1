@@ -45,14 +45,14 @@ NuPadCurvePoint g_nuPadCurve[1];
 int g_nuPadUnk9707bc = 2;
 NUAPI nuapi;
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
 void NuPadOpenPS(NUPAD *pad);
 
 NUPAD *NuPadOpen(int port, int slot) {
     NUPAD *pad;
 
-    pad = (NUPAD *)NuMemAllocFn(sizeof(NUPAD) + 0x800, ORIGINAL_FILE, 0xb4);
+    pad = (NUPAD *)NuAlloc(sizeof(NUPAD) + 0x800, ORIGINAL_FILE, 0xb4);
 
     if (pad != 0) {
         memset(pad, 0, sizeof(NUPAD));
@@ -341,7 +341,7 @@ struct NuFileAddress {
     __int64 position;
 };
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 
 struct nufile_info_s {
     unsigned char pad0[0x10];
@@ -403,7 +403,7 @@ void NuPadClosePS(NUPAD *pad);
 
 void NuPadClose(NUPAD *pad) {
     NuPadClosePS(pad);
-    NuMemFreeFn(pad, ORIGINAL_FILE, 0xcc);
+    NuFree(pad, ORIGINAL_FILE, 0xcc);
 }
 
 int NuPadGetFirstActivePad(void) {

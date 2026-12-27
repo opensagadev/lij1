@@ -3,7 +3,7 @@
 #include <string.h>
 
 // from saga-pc nu2api/nucore_includes.c (PCByteCopy there)
-void NuMemCpy(void *destination, const void *source, u32 count) {
+void PCByteCopy(void *destination, const void *source, u32 count) {
     u8 *dst = (u8 *)destination;
     const u8 *src = (const u8 *)source;
 
@@ -40,10 +40,10 @@ struct NUMEMEXTERNAL {
     variptr_u end;     // 0x04
 };
 
-static NUMEMDISCARDABLE *discardbuff;
-static NUMEMEXTERNAL *memexternal;
+static NUMEMDISCARDABLE *NuAllocPool;
+static NUMEMEXTERNAL *NuAllocArena;
 
-// --- NuMemAllocFn (matohero numem.c shape plus LB debug hooks) --------------
+// --- NuAlloc (matohero numem.c shape plus LB debug hooks) --------------
 
 struct MEMBLK_HEAD {
     MEMBLK_HEAD *succ; // 0x00
@@ -59,24 +59,24 @@ struct MEMBLK_TAIL {
 };
 
 static NUMEMDISCARDABLE *NuMemSetDiscardable(NUMEMDISCARDABLE *buffer) {
-    NUMEMDISCARDABLE *previous = discardbuff;
-    discardbuff = buffer;
+    NUMEMDISCARDABLE *previous = NuAllocPool;
+    NuAllocPool = buffer;
     return previous;
 }
 
-// Mac order after NuMemCpy: numeminit, NuMemGetExternal, NuMemSet128,
-// NuMemCheck, NuMemAllocFn, NuMemCreateDiscardable, NuMemCopy128.
+// Mac order after PCByteCopy: numeminit, NuMemGetExternal, NuMemSet128,
+// NuMemCheck, NuAlloc, NuMemCreateDiscardable, NuMemCopy128.
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 
 int numeminit(void) {
     return 0;
 }
 
 NUMEMEXTERNAL *NuMemGetExternal(void) {
-    return memexternal;
+    return NuAllocArena;
 }
 
 void NuMemSet128(void *dst, u8 value, i32 count) {
@@ -84,12 +84,12 @@ void NuMemSet128(void *dst, u8 value, i32 count) {
 }
 
 void NuMemCopy128(void *dst, void *src, i32 count) {
-    NuMemCpy((unsigned char *)dst, (unsigned char *)src, count << 4);
+    PCByteCopy((unsigned char *)dst, (unsigned char *)src, count << 4);
 }
 
 NUMEMDISCARDABLE *NuMemCreateDiscardable(i32 size) {
     NUMEMDISCARDABLE *previous = NuMemSetDiscardable(0);
-    NUMEMDISCARDABLE *pool = (NUMEMDISCARDABLE *)NuMemAllocFn(size + sizeof(NUMEMDISCARDABLE), ".\\numem_gen.cpp", 0x7b);
+    NUMEMDISCARDABLE *pool = (NUMEMDISCARDABLE *)NuAlloc(size + sizeof(NUMEMDISCARDABLE), ".\\numem_gen.cpp", 0x7b);
     if (pool != 0) {
         NuMemSetDiscardable(previous);
         pool->capacity = size;
@@ -102,7 +102,7 @@ NUMEMDISCARDABLE *NuMemCreateDiscardable(i32 size) {
 }
 
 void NuMemDestroyDiscardable(NUMEMDISCARDABLE *buffer) {
-    NuMemFreeFn(buffer, ".\\numem_gen.cpp", 0x8a);
+    NuFree(buffer, ".\\numem_gen.cpp", 0x8a);
 }
 
 void Unk_006b90f0(i32 unused) {

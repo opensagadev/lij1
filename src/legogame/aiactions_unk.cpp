@@ -12,7 +12,7 @@
 
 i32 StunGameObject(GameObject_s *target, GameObject_s *by, f32 time, i32 flags);
 
-extern i32 (*g_unk00ad7858)(i32 id);
+extern i32 (*LevelCharacterGlobalIDFn)(i32 id);
 
 struct AISYS_s {
     u8 pad0[0x224];
@@ -169,12 +169,12 @@ void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list) {
     if (list == NULL) {
         return;
     }
-    NULISTLNK *outer = NuListGetHead(list);
+    NULISTLNK *outer = NuLinkedListGetHead(list);
     while (outer != NULL) {
-        NULISTLNK *mid = NuListGetHead((NULISTHDR *)((char *)outer + 0x14));
+        NULISTLNK *mid = NuLinkedListGetHead((NULISTHDR *)((char *)outer + 0x14));
         while (mid != NULL) {
             NULISTHDR *h = (NULISTHDR *)((char *)mid + 0x10);
-            Unk00469060Node *n = (Unk00469060Node *)NuListGetHead(h);
+            Unk00469060Node *n = (Unk00469060Node *)NuLinkedListGetHead(h);
             while (n != NULL) {
                 if (n->info != NULL && n->info->type == (i32)Action_PlaySfx) {
                     for (i32 i = 0; i < n->argc; i++) {
@@ -184,11 +184,11 @@ void GameAIScriptAddLevelSfx(i32 a, NULISTHDR *list) {
                         }
                     }
                 }
-                n = (Unk00469060Node *)NuListGetNext(h, (NULISTLNK *)n);
+                n = (Unk00469060Node *)NuLinkedListGetNext(h, (NULISTLNK *)n);
             }
-            mid = NuListGetNext((NULISTHDR *)((char *)outer + 0x14), mid);
+            mid = NuLinkedListGetNext((NULISTHDR *)((char *)outer + 0x14), mid);
         }
-        outer = NuListGetNext(list, outer);
+        outer = NuLinkedListGetNext(list, outer);
     }
 }
 
@@ -305,10 +305,10 @@ i32 Action_SetGenericGoon(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *
             char *s = NuStrIStr(args[i], "type=");
             if (s != 0) {
                 s += NuStrLen("type=");
-                if (g_unk00ad7848 != 0 && g_unk00ad7858 != 0) {
-                    type = g_unk00ad7848(s);
+                if (LevelCharacterTypeIDFn != 0 && LevelCharacterGlobalIDFn != 0) {
+                    type = LevelCharacterTypeIDFn(s);
                     if (type != 0xff) {
-                        type = g_unk00ad7858(type);
+                        type = LevelCharacterGlobalIDFn(type);
                     }
                 }
             } else if (NuStrICmp(args[i], "no_gun") == 0) {
@@ -362,7 +362,7 @@ struct AIPATHNODE_s {
 
 AIPATHNODE_s *AIPathFindNode(AISYS_s *sys, AIPATH_s *path, char *name);
 
-void AIPathNodeBeenMoved(AISYS_s *sys, AIPATH_s *path, AIPATHNODE_s *node);
+void AIPathNodeUpdatePos(AISYS_s *sys, AIPATH_s *path, AIPATHNODE_s *node);
 
 i32 Action_MoveNode(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
     f32 x = 1000000000.0f;
@@ -393,7 +393,7 @@ i32 Action_MoveNode(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet
             if (z != 1000000000.0) {
                 node->pos.z = z;
             }
-            AIPathNodeBeenMoved(sys, ai->path_sys->active_path, node);
+            AIPathNodeUpdatePos(sys, ai->path_sys->active_path, node);
         }
     }
     return 1;

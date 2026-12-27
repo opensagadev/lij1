@@ -13,7 +13,7 @@ void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 a, i32 b,
 void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 a,
                                           i32 b); // address mode
 
-void NuEffectTexDestroy(nueffecttex_s *tex); // releases the effect texture
+void PCGraphicsDestroyRenderTexture(nueffecttex_s *tex); // releases the effect texture
 
 struct NuPostFilterGen {
     NuPostFilterGen() : enabled(false) {
@@ -59,7 +59,7 @@ void NuSpeedBlurFilterGen::initTextureResources(i32 width, i32 height) {
 }
 
 void NuSpeedBlurFilterGen::destroyTextureResources() {
-    NuEffectTexDestroy(texture);
+    PCGraphicsDestroyRenderTexture(texture);
 }
 
 static f32 motionFactorPanClamp = 0.02f;
@@ -74,7 +74,7 @@ struct NuSpeedBlurCam {
     f32 scale;
 };
 
-void NuVec4Mtx4Transform(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
+void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
 NUVEC4 NuSpeedBlurFilterGen::computeBlurVec() {
     NUMTX previous_inverse;
@@ -82,9 +82,9 @@ NUVEC4 NuSpeedBlurFilterGen::computeBlurVec() {
     NUVEC4 motion;
     NuMtxInvH(&previous_inverse, &cam->view);
     NuMtxInvH(&current_inverse, &cam->proj);
-    NuVec4Mtx4Transform(&motion, (NUVEC4 *)&previous_inverse.m30, &cam->proj);
+    NuVec4MtxTransformH(&motion, (NUVEC4 *)&previous_inverse.m30, &cam->proj);
     if (motion.z < 0.0f) {
-        NuVec4Mtx4Transform(&motion, (NUVEC4 *)&current_inverse.m30, &cam->view);
+        NuVec4MtxTransformH(&motion, (NUVEC4 *)&current_inverse.m30, &cam->view);
         motion.x = motion.x * -1.0;
         motion.y = motion.y * -1.0;
         motion.z = motion.z * -1.0;

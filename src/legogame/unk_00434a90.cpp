@@ -456,7 +456,7 @@ void NuMtlDestroy(MtlView435260 *mtl);
 
 i32 NuTexRead(char *path, i32 *cursor, void *tex);
 
-void MaterialCreateFromName(char *name, MtlView435260 **out, i32 *cursor, void **tex) {
+void InitRippleMtl(char *name, MtlView435260 **out, i32 *cursor, void **tex) {
     char path[0x40] = "stuff\\";
     if (name != NULL) {
         *out = (MtlView435260 *)NuMtlCreateEx3D(1, 1);

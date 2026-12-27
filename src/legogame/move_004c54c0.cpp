@@ -261,7 +261,7 @@ static f32 ForceBackRadius = 0;
 static f32 ForceBackRadius2 = 0;
 static i32 ForceBackType = 0;
 
-void ClearForceBack() {
+void ResetForceBack() {
     ForceBackObj = NULL;
     ForceBackPos = NULL;
 }

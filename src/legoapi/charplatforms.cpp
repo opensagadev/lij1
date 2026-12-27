@@ -52,14 +52,14 @@ static f32 NuFabs(f32 f) {
     return *(f32 *)&bits;
 }
 
-extern nuvec_s g_unk009334b0;
+extern nuvec_s v010;
 
 // from lb1 gameapi/unk_0060ec30.cpp
 static f32 FUN_0060ec30(nuvec_s *axis) {
     nuvec_s normal;
     f32 vertical;
     NuVecNorm(&normal, axis);
-    vertical = NuFabs(NuVecDot(&normal, &g_unk009334b0));
+    vertical = NuFabs(NuVecDot(&normal, &v010));
     f32 product = (1.0f - NuSinApprox(0x4000 - (i32)(vertical * -16384.0))) * vertical;
     f32 factor = 1.0f - product;
     return factor;

@@ -13,7 +13,7 @@ extern "C" {
         return count;
     }
 
-    void NuListAppend(NULISTHDR *list, NULISTLNK *node) {
+    void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node) {
         node->next = NULL;
         node->prev = list->tail;
         if (list->tail != NULL) {
@@ -63,11 +63,11 @@ extern "C" {
             }
             position->next = node;
         } else {
-            NuListAppend(list, node);
+            NuLinkedListAppend(list, node);
         }
     }
 
-    void NuListRemove(NULISTHDR *list, NULISTLNK *node) {
+    void NuLinkedListRemove(NULISTHDR *list, NULISTLNK *node) {
         if (node->next != NULL) {
             node->next->prev = node->prev;
         } else {
@@ -81,7 +81,7 @@ extern "C" {
     }
 }
 
-NULISTLNK *NuListGetHead(NULISTHDR *list) {
+NULISTLNK *NuLinkedListGetHead(NULISTHDR *list) {
     return list->head;
 }
 
@@ -89,7 +89,7 @@ NULISTLNK *NuListGetTail(NULISTHDR *list) {
     return list->tail;
 }
 
-NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node) {
+NULISTLNK *NuLinkedListGetNext(NULISTHDR *list, NULISTLNK *node) {
     if (node) {
         return node->next;
     }

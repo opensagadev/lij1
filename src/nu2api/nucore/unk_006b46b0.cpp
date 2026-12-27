@@ -164,7 +164,7 @@ struct NuFileUnklb1x_0b0_0878 {
 };
 
 extern FILEINFO file_info[0x21];
-extern NuFileUnkafaff0 g_nuFileUnkafaff0[20];
+extern NuFileUnkafaff0 memfiles[20];
 
 int Unklb1x006d2fe0(int file, int offset, int whence);
 
@@ -277,12 +277,10 @@ struct NUDATOPENFILEINFO {
 
 inline int NuMemFileWrite(int file, void *data, int size) {
     file -= 0x400;
-    size = g_nuFileUnkafaff0[file].end - g_nuFileUnkafaff0[file].i8 + 1 < size
-               ? g_nuFileUnkafaff0[file].end - g_nuFileUnkafaff0[file].i8 + 1
-               : size;
+    size = memfiles[file].end - memfiles[file].i8 + 1 < size ? memfiles[file].end - memfiles[file].i8 + 1 : size;
     if (size != 0) {
-        memcpy((void *)g_nuFileUnkafaff0[file].i8, data, size);
-        g_nuFileUnkafaff0[file].i8 += size;
+        memcpy((void *)memfiles[file].i8, data, size);
+        memfiles[file].i8 += size;
     }
     return size;
 }
@@ -668,11 +666,11 @@ typedef struct nufpar_s {
 } NUFPAR;
 
 // Empty in the release build; callers know it clobbers nothing.
-static void NuFileError_6b48d0(...) {
+static void NuFileError(...) {
 }
 
 void Unk_InlineUser_6b48d0(char *p) {
-    NuFileError_6b48d0(p);
+    NuFileError(p);
 }
 
 // from lb1 nu2api/nucore/nupad_gen.cpp
@@ -681,11 +679,11 @@ void NuFParResume(NUFPAR *parser) {
         return;
     }
     if (parser->file_name[0] == '\0') {
-        NuFileError_6b48d0();
+        NuFileError();
     }
     parser->file_handle = NuFileOpen(parser->file_name, 0);
     if (parser->file_handle == 0) {
-        NuFileError_6b48d0();
+        NuFileError();
     }
     NuFileSeek(parser->file_handle, parser->char_pos, 0);
     parser->buf_end = parser->char_pos - 1;

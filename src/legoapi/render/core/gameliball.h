@@ -406,7 +406,7 @@ extern "C" {
     extern u32 debris_trash_size;
     extern i32 debris_setup_called;
     extern i32 freedebchkptr;
-    extern i32 freedebchkptrg;
+    extern i32 g_unk00a0a434;
 
     void edbriStopPage(i8 page);
     extern SFX_GROUP NuSound3Groups[128];

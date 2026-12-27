@@ -282,7 +282,7 @@ Part8380 *FUN_005dbd90(void *owner, nuvec_s *position, f32 radius, u32 flags, f3
     return nearest;
 }
 
-extern nuvec_s g_unk009334b0;
+extern nuvec_s v010;
 static i32 g_unk009353e0 = 30;
 extern i16 temp_zrot;
 extern i16 temp_xrot;
@@ -297,7 +297,7 @@ void MakePartVector(nuvec_s *out, nuvec_s *normal, f32 scale) {
         u16 z_random;
         u16 x_random;
         FindAnglesZX(normal, 0, 0);
-        *out = g_unk009334b0;
+        *out = v010;
         spread = g_unk009353e0 * 2 + 1;
         z_random = (u16)(qrand() / (65535 / ((spread << 16) / 360) + 1) - ((g_unk009353e0 << 16) / 360));
         x_random = (u16)(qrand() / (65535 / ((spread << 16) / 360) + 1) - ((g_unk009353e0 << 16) / 360));

@@ -4,9 +4,9 @@
 
 void NuHeapDestroy(void *heap);
 
-extern "C" void *NuHeapAllocAligned(void *heap, u32 size, u32 alignment);
+extern "C" void *NuAllocManagerAllocateAligned(void *heap, u32 size, u32 alignment);
 
-extern "C" void NuHeapFree(void *heap, void *ptr);
+extern "C" void NuAllocManagerFree(void *heap, void *ptr);
 
 class NuFmvBuffer {
   public:
@@ -61,14 +61,14 @@ void NuFmvBuffer::Unlock() {
 }
 
 void *NuFmvBuffer::Alloc(i32 size, i32 align) {
-    void *ptr = NuHeapAllocAligned(heap, size, align);
+    void *ptr = NuAllocManagerAllocateAligned(heap, size, align);
     count++;
     return ptr;
 }
 
 void NuFmvBuffer::Free(void *ptr) {
     count--;
-    NuHeapFree(heap, ptr);
+    NuAllocManagerFree(heap, ptr);
 }
 
 bool NuFmvStream::ReOpen(char const *name) {

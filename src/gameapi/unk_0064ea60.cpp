@@ -27,7 +27,7 @@ struct GameThingslb1x004afd60 {
     virtual void ProcessThings(void *p);
 };
 
-extern GameThingslb1x004afd60 *g_unk00ad4a74;
+extern GameThingslb1x004afd60 *g_sfxThingManager;
 
 i32 FUN_0064ea60(void) {
     char *pads[2];
@@ -38,13 +38,13 @@ i32 FUN_0064ea60(void) {
         skipped = 1;
         g_unk00ad4a7c = 1;
     }
-    pads[0] = (char *)GamePad[0].bound_pad;
-    pads[1] = (char *)GamePad[1].bound_pad;
+    pads[0] = (char *)GamePadStorage[0].bound_pad;
+    pads[1] = (char *)GamePadStorage[1].bound_pad;
     frame.frame_time = g_unk00ad4a88;
     frame.paused = Paused;
     frame.pads = pads;
     frame.controller_count = 2;
-    g_unk00ad4a74->ProcessThings(&frame);
+    g_sfxThingManager->ProcessThings(&frame);
     g_unk00ad4a78 = g_unk00ad4a88 + g_unk00ad4a78;
     return skipped;
 }

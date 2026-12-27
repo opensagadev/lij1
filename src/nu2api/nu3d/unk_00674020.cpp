@@ -38,7 +38,7 @@ struct Unk00674020Water {
 extern f32 g_unk0096efc0;
 extern f32 g_unk0096efc4;
 extern i32 g_unk0096efc8;
-extern f32 g_unk0096ef10;
+extern f32 PCShaderWaterThetaStep;
 extern Unk00674020Material *g_unk00ad5f20;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -50,7 +50,7 @@ void FUN_00674020(ShaderParamTableView *shader, Unk00674020Material *material) {
     NUVEC scale = {0.5f, 0.5f, 0.5f};
     static Unk00674020Water table[32];
     if (g_unk0096efc8 != nuapi.frame_count) {
-        g_unk0096efc4 = material->transform_scale * g_unk0096ef10 + g_unk0096efc4;
+        g_unk0096efc4 = material->transform_scale * PCShaderWaterThetaStep + g_unk0096efc4;
     }
     if (g_unk00ad5f20 != material || g_unk0096efc8 != nuapi.frame_count) {
         NUMTX inverse;

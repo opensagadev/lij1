@@ -5,7 +5,7 @@
 struct nueffecttex_s;
 struct nushaderprogram_s;
 
-void Unk00528d50(i32 state, i32 value); // render state
+void PCDeviceSetRenderState(i32 state, i32 value); // render state
 
 struct NuPostFilter {
     static void blurSM1(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
@@ -17,9 +17,9 @@ struct NuPostFilter {
 };
 
 void Unk006d7af0(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
-                 nushaderprogram_s *program); // shader model 2 path
-extern i32 g_unk009cc4c4;                     // pixel shader model
-extern nushaderprogram_s *g_unk029f3aa4;      // blur program
+                 nushaderprogram_s *program);  // shader model 2 path
+extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
+extern nushaderprogram_s *g_unk029f3aa4;       // blur program
 extern u8 g_unk00920825;
 
 // RTTI vtable 0x8982bc.
@@ -64,7 +64,7 @@ struct NuDeferredFilter {
 
 void NuPostFilter::blur7x7(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
                            nushaderprogram_s *program) {
-    if (g_unk009cc4c4 >= 2) {
+    if (PCDeviceHardwareVertexProcessingPC >= 2) {
         Unk006d7af0(src, src_level, dst, dst_level, a, b, c, scale, program);
     } else {
         blurSM1(src, src_level, dst, dst_level, a, b, c, scale, blurSM1Program);
@@ -94,11 +94,11 @@ void NuMainFilter::render() {
 }
 
 void NuDeferredFilter::template_blurLuminanceMap() {
-    Unk00528d50(0x16, 1);
-    Unk00528d50(0xf, 0);
-    Unk00528d50(0x1b, 0);
-    Unk00528d50(7, 0);
-    Unk00528d50(0x34, 0);
+    PCDeviceSetRenderState(0x16, 1);
+    PCDeviceSetRenderState(0xf, 0);
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(7, 0);
+    PCDeviceSetRenderState(0x34, 0);
     NuPostFilter::blur7x7(tex14, 0, tex18, 0, 1, program, true, 1.0f, g_unk029f3aa4);
 }
 
@@ -184,7 +184,7 @@ struct Unk0070dbf0Scene {
     i32 texture;                        // 0x258
 };
 
-extern VARIPTR *g_unk029f3978;
+extern VARIPTR *NuDisplayListStreamCursor;
 
 void NudxFw_D3DBeginCriticalSection(void);
 
@@ -285,7 +285,7 @@ void FUN_006d2ad0(void *chunks, void *header_p, DdMaterial *material, f32 time, 
         NuDebrisLastHeader = NULL;
         return;
     }
-    if (material == NULL || (material->kind == 0x97 && g_unk009cc4c4 < 2)) {
+    if (material == NULL || (material->kind == 0x97 && PCDeviceHardwareVertexProcessingPC < 2)) {
         return;
     }
     if (header != NuDebrisLastHeader) {
@@ -307,8 +307,8 @@ void FUN_006d2ad0(void *chunks, void *header_p, DdMaterial *material, f32 time, 
         NuRndr_DebrisPlane.z = camera.mtx.m22;
         NuRndr_DebrisPlane.w = -(camera.mtx.m30 * camera.mtx.m20 + camera.mtx.m31 * camera.mtx.m21 + camera.mtx.m32 * camera.mtx.m22);
         header->last_render_time = time;
-        g_unk029f3978->addr = (g_unk029f3978->addr + 15) & ~15;
-        buffer = g_unk029f3978;
+        NuDisplayListStreamCursor->addr = (NuDisplayListStreamCursor->addr + 15) & ~15;
+        buffer = NuDisplayListStreamCursor;
         NuDebrisCurrentPacket = (DebrisPacket *)buffer->void_ptr;
         buffer->addr += sizeof(DebrisPacket);
         NuDebrisCurrentPacket->use_system_memory = NuDebrisUseSystemMemory;
@@ -352,7 +352,7 @@ void FUN_006d2ad0(void *chunks, void *header_p, DdMaterial *material, f32 time, 
     }
 }
 
-extern "C" void __cdecl __invalid_parameter_noinfo(void);
+extern "C" void __cdecl _invalid_parameter_noinfo(void);
 
 // MSVC8 _SECURE_SCL checked vector iterator: the base ctor zeroes the
 // container, the derived one validates the pointer and adopts it.
@@ -368,7 +368,7 @@ struct Iter006d2d90 : IterBase006fb4a0 {
 
     Iter006d2d90(u32 p, u32 first, u32 last, const void *c) {
         if (!(first <= p && p <= last)) {
-            __invalid_parameter_noinfo();
+            _invalid_parameter_noinfo();
         }
         cont = c;
         ptr = p;
@@ -704,7 +704,7 @@ struct Iter006d3950 {
 
     int operator-(const Iter006d3950 &r) const {
         if (cont == 0 || cont != r.cont) {
-            __invalid_parameter_noinfo();
+            _invalid_parameter_noinfo();
         }
         return ptr - r.ptr;
     }
@@ -743,7 +743,7 @@ struct Vec006fc060 {
 
 inline Iter006d3950::Iter006d3950(Pair006d3950 *p, Vec006fc060 *c) : ptr(p) {
     if (!(c == 0 || (c->first <= p && p <= c->last))) {
-        __invalid_parameter_noinfo();
+        _invalid_parameter_noinfo();
     }
     cont = c;
 }
@@ -755,10 +755,10 @@ inline Iter006d3950 Iter006d3950::operator+(int off) const {
 
 inline Iter006d3950 &Iter006d3950::operator+=(int off) {
     if (cont == 0) {
-        __invalid_parameter_noinfo();
+        _invalid_parameter_noinfo();
     }
     if (ptr + off > cont->last || ptr + off < cont->first) {
-        __invalid_parameter_noinfo();
+        _invalid_parameter_noinfo();
     }
     ptr += off;
     return *this;
@@ -836,7 +836,7 @@ void Vec006fc060::FUN_006d3350(Iter006d3950 where, u32 n, u32 *val) {
 
 void FUN_006d1df0(Pair8 *first, Pair8 *last, const Pair8 *value);
 
-Elem8_006d2ec0 *CopyBackward8b(Elem8_006d2ec0 *first, Elem8_006d2ec0 *last, Elem8_006d2ec0 *dest_end);
+Elem8_006d2ec0 *MoveBackward8(Elem8_006d2ec0 *first, Elem8_006d2ec0 *last, Elem8_006d2ec0 *dest_end);
 
 void Vec006fc060::FUN_006d35b0(Iter006d3950 where, u32 n, u32 *val) {
     Pair006d3950 tmp = *(Pair006d3950 *)val;
@@ -878,7 +878,7 @@ void Vec006fc060::FUN_006d35b0(Iter006d3950 where, u32 n, u32 *val) {
     } else {
         Pair006d3950 *oldend = last;
         last = (Pair006d3950 *)((Unk006d3120Obj *)this)->Run((u32 *)(oldend - n), (u32 *)oldend, (u32 *)last);
-        CopyBackward8b((Elem8_006d2ec0 *)where.ptr, (Elem8_006d2ec0 *)(oldend - n), (Elem8_006d2ec0 *)oldend);
+        MoveBackward8((Elem8_006d2ec0 *)where.ptr, (Elem8_006d2ec0 *)(oldend - n), (Elem8_006d2ec0 *)oldend);
         FUN_006d1df0((Pair8 *)where.ptr, (Pair8 *)(where.ptr + n), (Pair8 *)&tmp);
     }
 }
@@ -934,7 +934,7 @@ void Vec006fc060::FUN_006d3950(u32 *val) {
     }
     Pair006d3950 *w = last;
     if (first > w) {
-        __invalid_parameter_noinfo();
+        _invalid_parameter_noinfo();
     }
     Iter006d3950 wi;
     wi.cont = this;
@@ -953,7 +953,7 @@ void Vec006fc060::FUN_006d39e0(u32 *val) {
     }
     Pair006d3950 *w = last;
     if (first > w) {
-        __invalid_parameter_noinfo();
+        _invalid_parameter_noinfo();
     }
     Iter006d3950 wi;
     wi.cont = this;

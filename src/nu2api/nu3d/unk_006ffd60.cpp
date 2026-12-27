@@ -871,7 +871,7 @@ struct MtlPSFlags1f0 {
     u32 hi : 13;
 };
 
-static void NuErrorUnk006d46c0(...) {
+static void AnimationDiagnosticNoOp(...) {
 }
 
 static __declspec(noinline) NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 plane) {
@@ -892,7 +892,7 @@ static __declspec(noinline) NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 pla
                 q += 0x2c4;
             }
             if (p == NULL) {
-                NuErrorUnk006d46c0();
+                AnimationDiagnosticNoOp();
             }
             m = (NUMTL_PS *)p;
             memset(p, 0, 0x2c4);
@@ -906,7 +906,7 @@ static __declspec(noinline) NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 pla
             if (is_3d != 0) {
                 NuThreadCriticalSectionBegin(g_unk029f424c);
                 if (g_unk029f4104 == 0x80) {
-                    NuErrorUnk006d46c0();
+                    AnimationDiagnosticNoOp();
                 } else {
                     g_unk029f4108[g_unk029f4104] = m;
                     g_unk029f4104++;
@@ -1057,7 +1057,7 @@ struct NuAngVecUnk {
     i32 x, y, z;
 };
 
-void NuMtxSetRotateXYZUnk(numtx_s *m, NuAngVecUnk *a);
+void NuMtxSetRotateXYZ(numtx_s *m, NuAngVecUnk *a);
 
 static __forceinline i32 Unk_006ffd60_Ang(f32 turns) {
     return (i32)(turns * 10430.378f);
@@ -1133,7 +1133,7 @@ void FUN_006ffd60(Unk_006db8f0_buf *buf, NUMTX *out, f32 dt) {
             ang.z = Unk_006ffd60_Ang(item->angle.z / 6.2831855f);
 
             NUMTX rot;
-            NuMtxSetRotateXYZUnk(&rot, &ang);
+            NuMtxSetRotateXYZ(&rot, &ang);
             NuMtxMulVU0(&rot, bind, &rot);
             NuMtxMulVU0(mtx, &rot, parent);
         }

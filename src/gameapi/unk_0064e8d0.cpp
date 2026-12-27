@@ -83,7 +83,7 @@ typedef struct DebScale {
 
 #define DEB5_RETURN()                                                                                                                      \
     {                                                                                                                                      \
-        g_debrisInfo_a2372c[effect_index].disabled = 0;                                                                                    \
+        effecttypes[effect_index].disabled = 0;                                                                                            \
         return;                                                                                                                            \
     }
 

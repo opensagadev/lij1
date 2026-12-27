@@ -182,7 +182,7 @@ struct NuFileUnklb1x_0b0_0878 {
 };
 
 extern FILEINFO file_info[0x21];
-extern NuFileUnkafaff0 g_nuFileUnkafaff0[20];
+extern NuFileUnkafaff0 memfiles[20];
 extern NuFileUnkae4ed0 g_nuFileUnkae4ed0[20];
 
 int Unklb1x006d2fe0(int file, int offset, int whence);
@@ -344,12 +344,10 @@ int NuDatFileRead(int file, void *buf, int size) {
 
 static int NuMemFileWrite(int file, void *data, int size) {
     file -= 0x400;
-    size = g_nuFileUnkafaff0[file].end - g_nuFileUnkafaff0[file].i8 + 1 < size
-               ? g_nuFileUnkafaff0[file].end - g_nuFileUnkafaff0[file].i8 + 1
-               : size;
+    size = memfiles[file].end - memfiles[file].i8 + 1 < size ? memfiles[file].end - memfiles[file].i8 + 1 : size;
     if (size != 0) {
-        memcpy((void *)g_nuFileUnkafaff0[file].i8, data, size);
-        g_nuFileUnkafaff0[file].i8 += size;
+        memcpy((void *)memfiles[file].i8, data, size);
+        memfiles[file].i8 += size;
     }
     return size;
 }
@@ -430,7 +428,7 @@ struct NUDATHDR {
     char *name;                      // 0xbc
 };
 
-void Unk006a9510(...);
+void Unk_006a9510(...);
 
 void NuPadUpdatePads(void);
 
@@ -467,7 +465,7 @@ void NuStringTableSaveCharacterList(char *filepath, char *scratch, int report_mi
             characters[count] = character;
             count++;
             if (count >= 512) {
-                Unk006a9510();
+                Unk_006a9510();
                 overflow = 1;
                 break;
             }
@@ -606,13 +604,13 @@ inline void NuPadRecordPlay(NUGENERICPAD *pad) {
     }
 }
 
-int Unk00519750(void);
+int NuPad_Interface_GetMaxDevices(void);
 
 int GetUnk009cbcd0(void);
 
-unsigned char Unk0051c790(int port, unsigned char *lx, unsigned char *ly, unsigned char *rx, unsigned char *ry, unsigned char *l1,
-                          unsigned char *l2, unsigned char *r1, unsigned char *r2, unsigned int *buttons, unsigned char *analog_pad,
-                          int *analog_button_flags);
+unsigned char NuPadReadOutputs(int port, unsigned char *lx, unsigned char *ly, unsigned char *rx, unsigned char *ry, unsigned char *l1,
+                               unsigned char *l2, unsigned char *r1, unsigned char *r2, unsigned int *buttons, unsigned char *analog_pad,
+                               int *analog_button_flags);
 
 int Unk00519790(int port);
 
@@ -631,7 +629,7 @@ void NuPadUpdatePads(void) {
     int has_active_pad;
     int prev;
 
-    max_interface_devices = Unk00519750();
+    max_interface_devices = NuPad_Interface_GetMaxDevices();
     max_game_pads = NuPadGetMaxGamePads();
 
     if (GetUnk009cbcd0() == g_nuPadUnkb03888) {
@@ -641,9 +639,9 @@ void NuPadUpdatePads(void) {
 
     for (i = 0; i < max_interface_devices; i++) {
         SCANNED[i].is_valid =
-            Unk0051c790(i, &SCANNED[i].analog_left_x, &SCANNED[i].analog_left_y, &SCANNED[i].analog_right_x, &SCANNED[i].analog_right_y,
-                        &SCANNED[i].analog_l1, &SCANNED[i].analog_l2, &SCANNED[i].analog_r1, &SCANNED[i].analog_r2,
-                        &SCANNED[i].digital_buttons, &SCANNED[i].unknown_7c, &SCANNED[i].analog_button_flags);
+            NuPadReadOutputs(i, &SCANNED[i].analog_left_x, &SCANNED[i].analog_left_y, &SCANNED[i].analog_right_x,
+                             &SCANNED[i].analog_right_y, &SCANNED[i].analog_l1, &SCANNED[i].analog_l2, &SCANNED[i].analog_r1,
+                             &SCANNED[i].analog_r2, &SCANNED[i].digital_buttons, &SCANNED[i].unknown_7c, &SCANNED[i].analog_button_flags);
         NuPadRecordPlay(SCANNED + i);
         if (SCANNED[i].is_valid) {
             SCANNED[i].deadzone = Unk00519790(i);

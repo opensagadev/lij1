@@ -18,19 +18,19 @@ typedef struct MENUFNINFO_s {
 extern MENUFNINFO MenuInfo[0x64]; // first 0x1f reserved
 extern i32 MenusUsed;
 extern i32 MenuLanguages;
-static u8 g_unk00ad82a6 = 0;
+static u8 MENUHEADERR = 0;
 extern u8 MENUNORMALB;
 extern u8 MENUENTRYR;
 extern u8 MENUWARNG;
 extern u8 MENUWARNB;
 extern u8 MENUFLASH0R;
 extern u8 MENUFLASH1G;
-static i32 g_unk00ad7924 = 0;
-extern char MenuHeader[];
-static u8 MENUHEADERR = 0x7f;
-static u8 MENUHEADERG = 0xff;
 static i32 header_r = 0;
+extern char MenuHeader[];
+static u8 MENUHEADERG = 0x7f;
+static u8 MENUHEADERB = 0xff;
 static i32 header_g = 0;
+static i32 header_b = 0;
 extern void (*drawslotinfofn)(f32, f32, i32, i32);
 extern i32 MenuFadeEnabled;
 extern i32 MenuDrawDropShadows;
@@ -283,10 +283,10 @@ void MenuInitialiseEx(MENUFNINFO *menu_info, i32 menu_id_count, i32 language_cou
     sprintf(menus_used_str, "Menus used: %d", MenusUsed);
 
     MenuLanguages = language_count;
-    g_unk00ad7924 = g_unk00ad82a6;
-    MenuHeader[0] = '\0';
     header_r = MENUHEADERR;
+    MenuHeader[0] = '\0';
     header_g = MENUHEADERG;
+    header_b = MENUHEADERB;
 
     if (draw_save_slots_info_fn != 0) {
         drawslotinfofn = draw_save_slots_info_fn;
@@ -328,7 +328,7 @@ u8 MENUNORMALB = 0;
 u8 MENUENTRYR = 0;
 u8 MENUENTRYG = 127;
 u8 MENUENTRYB = 255;
-static u8 MENUHEADERB = 0xff;
+u8 MENUWARNR = 0xff;
 u8 MENUWARNG = 0;
 u8 MENUWARNB = 0;
 u8 MENUFLASH0R = 0;
@@ -348,10 +348,10 @@ void MenuSetColours(u8 normal_r, u8 normal_g, u8 normal_b, u8 entry_r, u8 entry_
     MENUENTRYR = entry_r;
     MENUENTRYG = entry_g;
     MENUENTRYB = entry_b;
-    g_unk00ad82a6 = header_r;
-    MENUHEADERR = header_g;
-    MENUHEADERG = header_b;
-    MENUHEADERB = warn_r;
+    MENUHEADERR = header_r;
+    MENUHEADERG = header_g;
+    MENUHEADERB = header_b;
+    MENUWARNR = warn_r;
     MENUWARNG = warn_g;
     MENUWARNB = warn_b;
     MENUFLASH0R = flash0_r;
@@ -368,11 +368,11 @@ void MenuSetPulsateSpeed(f32 speed) {
     menu_pulsate_speed = speed;
 }
 
-extern f32 g_unk0096f894;
+extern f32 MenuTopY;
 extern f32 MENUBOTY;
 
 void _MenuSetTopBottom(f32 top, f32 bottom) {
-    g_unk0096f894 = top;
+    MenuTopY = top;
     MENUBOTY = bottom;
 }
 struct menu_s;
@@ -401,16 +401,16 @@ extern i32 memcard_slot;
 extern i32 MENUSFX_MENUNOENTRY;
 extern i32 SAVESLOTS;
 extern i32 Menu_InHeaderSave;
-extern int g_Unk0096f870;
-extern int g_Unk0096f874;
-extern int g_Unk0096f878;
-extern int g_Unk0096f87c;
+extern int MENUSFX_MENUMOVE;
+extern int g_unk0096f874;
+extern int MENUSFX_MENUBACK;
+extern int MENUSFX_MENUNOENTRY;
 
 void MenuRegisterSoundFX(int a, int b, int c, int d) {
-    g_Unk0096f870 = a;
-    g_Unk0096f874 = b;
-    g_Unk0096f878 = c;
-    g_Unk0096f87c = d;
+    MENUSFX_MENUMOVE = a;
+    g_unk0096f874 = b;
+    MENUSFX_MENUBACK = c;
+    MENUSFX_MENUNOENTRY = d;
 }
 
 // does not compile yet: C2039: 'memory_x' : is not a member of 'MENUFNINFO_s'
@@ -428,14 +428,14 @@ void MenuRememberCursor(MENU *menu) {
     }
 }
 
-extern i32 g_menuback_sfx;
+extern i32 MENUSFX_MENUBACK;
 extern i32 MenuA;
 extern i32 MenuValidated;
 extern i32 CurrentMenuId;
 
 typedef void (*MENUEXITFN)(MENU *);
 
-MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused) {
+MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused) {
     MENU *menu = 0;
     i32 index;
     i32 selected = -1;
@@ -549,7 +549,7 @@ void BackupMenu(void) {
             level = GameMenuLevel;
         }
         if (MenuSFX == -1) {
-            MenuSFX = g_menuback_sfx;
+            MenuSFX = MENUSFX_MENUBACK;
         }
         MenuAlpha = 0.0f;
         MenuA = 0;
@@ -584,7 +584,7 @@ void BackupMenuNoFn(void) {
         parent->state_b0 = 0;
         parent->state_c0 = 0;
         if (MenuSFX == -1) {
-            MenuSFX = g_menuback_sfx;
+            MenuSFX = MENUSFX_MENUBACK;
         }
         if (level == 0) {
             Unk_00519930(-1);
@@ -796,7 +796,7 @@ i32 FUN_00696e30(u32 primary_held, u32 primary_pressed, u32 alternate_held, u32 
         if (menu->transition_time >= menu->transition_duration) {
             menu->transition_time = menu->transition_duration;
             if (menu->flags_17 != -1) {
-                NewMenuBatte(menu->flags_17, -1, -1);
+                NewMenu(menu->flags_17, -1, -1);
             }
         }
     } else {
@@ -955,20 +955,20 @@ void MenuEnterSave(MENU *menu) {
     slideleft = slideright = 0;
     NuStrCpy(MenuHeader, apitxt_SAVEGAME);
     menu->last_row = 1;
-    g_unk00ad7924 = g_unk00ad82a6;
     header_r = MENUHEADERR;
     header_g = MENUHEADERG;
+    header_b = MENUHEADERB;
     if (saveload_cardtype != 2) {
-        NewMenuBatte(0x3ea, -1, -1);
+        NewMenu(0x3ea, -1, -1);
     } else if (saveload_filecorrupt != 0) {
-        NewMenuBatte(0x3fc, -1, -1);
+        NewMenu(0x3fc, -1, -1);
     } else if (saveload_cardformatted == 0) {
-        NewMenuBatte(0x3ee, 1, -1);
+        NewMenu(0x3ee, 1, -1);
     } else if (saveload_savepresent == 0 && saveload_freespace < SAVESIZE) {
-        NewMenuBatte(0x3eb, -1, -1);
+        NewMenu(0x3eb, -1, -1);
     } else if (Menu_InHeaderSave != 0) {
         memcard_slot = -1;
-        NewMenuBatte(0x3f0, 1, -1);
+        NewMenu(0x3f0, 1, -1);
     }
 }
 
@@ -1002,7 +1002,7 @@ void MenuEnterAutoSaveCancel(MENU *menu) {
     }
 }
 
-extern i32 g_saveSlotPrev;
+extern i32 saveload_autosave;
 extern i32 MenuLoadOccurred;
 extern i32 g_unk00ad8244;
 
@@ -1011,7 +1011,7 @@ void FUN_006977c0(MENU *menu) {
     memcard_cardchanged = 0;
     memcard_autosaveenabled = 0;
     memcard_autosavedisabled = 0;
-    g_saveSlotPrev = -1;
+    saveload_autosave = -1;
     i32 last_column = SAVESLOTS <= 6 ? SAVESLOTS : memcard_slotsused;
     menu->last_column = (i16)(last_column - 1);
     menu->state = 2;
@@ -1022,11 +1022,11 @@ void FUN_006977c0(MENU *menu) {
     MenuLoadOccurred = 0;
     MenuLoadStarted = 0;
     if (saveload_filecorrupt != 0) {
-        NewMenuBatte(0x3fc, -1, -1);
+        NewMenu(0x3fc, -1, -1);
     } else if (saveload_cardtype != 2) {
-        NewMenuBatte(0x3ec, -1, -1);
+        NewMenu(0x3ec, -1, -1);
     } else if (saveload_savepresent == 0 || saveload_cardformatted == 0) {
-        NewMenuBatte(0x3ed, -1, -1);
+        NewMenu(0x3ed, -1, -1);
     }
 }
 
@@ -1041,18 +1041,18 @@ void Unk_006978a0(void) {
     memcard_cardchanged = 0;
 }
 
-extern i32 g_unk00ad824c;
+extern i32 Menu_InHeaderSave;
 
 void MenuEnterHeaderSave(void) {
-    g_unk00ad824c = 1;
+    Menu_InHeaderSave = 1;
     BackupMenuNoFn();
-    NewMenuBatte(0x3e8, -1, -1);
+    NewMenu(0x3e8, -1, -1);
 }
 
 void Unk_006978e0(void) {
     memcard_autosaveenabled = 0;
     memcard_autosavedisabled = 0;
-    g_saveSlotPrev = -1;
+    saveload_autosave = -1;
     BackupMenu();
 }
 
@@ -1097,16 +1097,16 @@ void Unk_006979a0(MENU *menu) {
     }
     i32 slot = menu->selected_column - menu->first_column;
     if (menu->confirm_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         if (menu->selected_row == 0) {
             if (saveload_slotused[slot] == 0 && saveload_freespace < SAVESIZE_ADDITIONAL) {
                 MenuSFX = MENUSFX_MENUNOENTRY;
                 return;
             }
             memcard_slot = slot;
-            NewMenuBatte(0x3f0, 1, -1);
+            NewMenu(0x3f0, 1, -1);
         } else if (menu->selected_row == menu->last_row && Menu_DisableCancel == 0) {
-            NewMenuBatte(0x3f8, 1, -1);
+            NewMenu(0x3f8, 1, -1);
         }
     }
 }
@@ -1122,27 +1122,27 @@ extern f32 memcard_formatresult_delay;
 
 void MenuUpdateNotEnoughSpace(MENU *menu) {
     if (menu->confirm_pressed != 0 && menu->selected_row == menu->last_row) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         BackupMenuNoFn();
-        NewMenuBatte(0x3f8, 1, -1);
+        NewMenu(0x3f8, 1, -1);
     }
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuUpdateNoMemoryCard(MENU *menu) {
     if (menu->confirm_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         if (menu->selected_row == 0) {
             BackupMenu();
         } else {
             BackupMenuNoFn();
-            NewMenuBatte(0x3f9, 1, -1);
+            NewMenu(0x3f9, 1, -1);
         }
     }
     if (menu->cancel_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         BackupMenuNoFn();
-        NewMenuBatte(0x3f9, 1, -1);
+        NewMenu(0x3f9, 1, -1);
     }
 }
 
@@ -1161,25 +1161,25 @@ void Unk_00697b40(MENU *menu) {
 
 void Unk_00697b70(MENU *menu) {
     if (menu->confirm_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
     }
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
 void FUN_00697b90(MENU *menu) {
     if (menu->confirm_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         i32 id = (i32)MenuInfo[GameMenu[GameMenuLevel - 1].menu].data[0];
         if (id == 0x3e8) {
             BackupMenuNoFn();
-            NewMenuBatte(0x3f8, 1, -1);
+            NewMenu(0x3f8, 1, -1);
         } else if (id == 0x3fb) {
             g_unk00ad8234 = 3;
             memcard_cardchanged = 0;
             BackupMenuNoFn();
         } else {
             BackupMenuNoFn();
-            NewMenuBatte(0x3f9, 1, -1);
+            NewMenu(0x3f9, 1, -1);
         }
     }
 }
@@ -1205,7 +1205,7 @@ extern i32 memcard_deletestarted;
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuUpdateDeleteConfirm(MENU *menu) {
     if (menu->confirm_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         if (menu->selected_row == 1) {
             BackupMenu();
         } else {
@@ -1214,10 +1214,10 @@ void MenuUpdateDeleteConfirm(MENU *menu) {
             memcard_deletestarted = 0;
             BackupMenuNoFn();
             BackupMenuNoFn();
-            NewMenuBatte(0x3f7, 0, -1);
+            NewMenu(0x3f7, 0, -1);
         }
     } else if (menu->cancel_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         BackupMenu();
     }
 }
@@ -1241,7 +1241,7 @@ void MenuUpdateDeleting(MENU *menu) {
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuUpdateSaveConfirm(MENU *menu) {
     if (menu->confirm_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         if (menu->selected_row == 1) {
             BackupMenu();
         } else {
@@ -1249,11 +1249,11 @@ void MenuUpdateSaveConfirm(MENU *menu) {
             memcard_savestarted = 0;
             memcard_savefailed = 0;
             BackupMenuNoFn();
-            NewMenuBatte(0x3f1, 0, -1);
+            NewMenu(0x3f1, 0, -1);
         }
     } else if (menu->cancel_pressed != 0) {
         BackupMenu();
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
     }
 }
 
@@ -1276,10 +1276,10 @@ void MenuUpdateSaving(MENU *menu) {
     if (memcard_saveresult_delay <= 0.0f) {
         if (memcard_savefailed != 0) {
             BackupMenu();
-        } else if (memcard_autosave != 0 && g_saveSlotPrev != -1) {
+        } else if (memcard_autosave != 0 && saveload_autosave != -1) {
             BackupMenuNoFn();
             BackupMenuNoFn();
-            NewMenuBatte(0x3f2, 1, -1);
+            NewMenu(0x3f2, 1, -1);
         } else {
             BackupMenuNoFn();
             BackupMenu();
@@ -1290,10 +1290,10 @@ void MenuUpdateSaving(MENU *menu) {
 void FUN_00697eb0(MENU *menu) {
     if (memcard_cardchanged != 0 || saveload_cardtype != 2) {
         BackupMenuNoFn();
-        NewMenuBatte(0x3f3, 0, -1);
+        NewMenu(0x3f3, 0, -1);
     }
     if (menu->confirm_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         BackupMenu();
     }
 }
@@ -1307,14 +1307,14 @@ void FUN_00697f00(MENU *menu) {
     }
     if (menu->confirm_pressed != 0) {
         if (memcard_savefailed != 0) {
-            NewMenuBatte(0x3e8, -1, -1);
+            NewMenu(0x3e8, -1, -1);
         }
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         MenuASCancelFinished = 1;
     }
 }
 
-extern i32 g_unk00ad82bc;
+extern i32 memcard_slot;
 
 // from saga-pc gameapi/gamemenuall.cpp
 void FUN_00697f60(MENU *menu) {
@@ -1323,16 +1323,16 @@ void FUN_00697f60(MENU *menu) {
         return;
     }
     if (menu->confirm_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         if (menu->selected_row == 0) {
-            g_unk00ad82bc = menu->selected_column - menu->first_column;
-            if (saveload_slotused[g_unk00ad82bc] != 0) {
-                NewMenuBatte(0x3f5, 1, -1);
+            memcard_slot = menu->selected_column - menu->first_column;
+            if (saveload_slotused[memcard_slot] != 0) {
+                NewMenu(0x3f5, 1, -1);
             } else {
-                MenuSFX = g_Unk0096f87c;
+                MenuSFX = MENUSFX_MENUNOENTRY;
             }
         } else if (menu->selected_row == menu->last_row) {
-            NewMenuBatte(0x3f9, 1, -1);
+            NewMenu(0x3f9, 1, -1);
         }
     }
 }
@@ -1340,7 +1340,7 @@ void FUN_00697f60(MENU *menu) {
 // from saga-pc gameapi/gamemenuall.cpp
 void MenuUpdateLoadConfirm(MENU *menu) {
     if (menu->confirm_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         if (menu->selected_row == 1) {
             BackupMenu();
         } else {
@@ -1350,10 +1350,10 @@ void MenuUpdateLoadConfirm(MENU *menu) {
             memcard_loadfailed = 0;
             memcard_loadcorrupt = 0;
             BackupMenuNoFn();
-            NewMenuBatte(0x3f6, 0, -1);
+            NewMenu(0x3f6, 0, -1);
         }
     } else if (menu->cancel_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         BackupMenu();
     }
 }
@@ -1375,10 +1375,10 @@ void MenuUpdateLoading(MENU *menu) {
     }
     if (memcard_loadresult_delay <= 0.0f) {
         if (memcard_loadfailed == 0 && memcard_loadcorrupt == 0) {
-            if (memcard_autosave != 0 && g_saveSlotPrev != -1) {
+            if (memcard_autosave != 0 && saveload_autosave != -1) {
                 BackupMenuNoFn();
                 BackupMenuNoFn();
-                NewMenuBatte(0x3f2, 1, -1);
+                NewMenu(0x3f2, 1, -1);
                 return;
             }
             BackupMenuNoFn();
@@ -1392,14 +1392,14 @@ void Unk_00698130(MENU *menu) {
         if (menu->selected_row == 0) {
             BackupMenuNoFn();
             BackupMenu();
-            MenuSFX = g_Unk0096f874;
+            MenuSFX = g_unk0096f874;
         } else {
             BackupMenu();
-            MenuSFX = g_Unk0096f874;
+            MenuSFX = g_unk0096f874;
         }
     } else if (menu->cancel_pressed != 0) {
         BackupMenu();
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
     }
 }
 
@@ -1408,14 +1408,14 @@ void Unk_00698180(MENU *menu) {
         if (menu->selected_row == 0) {
             BackupMenuNoFn();
             BackupMenu();
-            MenuSFX = g_Unk0096f874;
+            MenuSFX = g_unk0096f874;
         } else {
             BackupMenu();
-            MenuSFX = g_Unk0096f874;
+            MenuSFX = g_unk0096f874;
         }
     } else if (menu->cancel_pressed != 0) {
         BackupMenu();
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
     }
 }
 
@@ -1423,29 +1423,29 @@ void Unk_00698180(MENU *menu) {
 void MenuUpdateFormatCancel(MENU *menu) {
     if (menu->confirm_pressed != 0) {
         if (menu->selected_row == 0) {
-            MenuSFX = g_Unk0096f874;
+            MenuSFX = g_unk0096f874;
             if ((i32)MenuInfo[((MENU *)&GameMenu[GameMenuLevel - 1])->menu].data[0] == 0x3e8) {
                 BackupMenuNoFn();
-                NewMenuBatte(0x3f8, 1, -1);
+                NewMenu(0x3f8, 1, -1);
             } else if ((i32)MenuInfo[((MENU *)&GameMenu[GameMenuLevel - 1])->menu].data[0] == 0x3f4) {
                 BackupMenuNoFn();
-                NewMenuBatte(0x3f9, 1, -1);
+                NewMenu(0x3f9, 1, -1);
             } else {
                 BackupMenu();
             }
         } else {
-            MenuSFX = g_Unk0096f874;
+            MenuSFX = g_unk0096f874;
             BackupMenuNoFn();
-            NewMenuBatte(0x3ee, 1, -1);
+            NewMenu(0x3ee, 1, -1);
         }
     } else if (menu->cancel_pressed != 0) {
-        MenuSFX = g_Unk0096f874;
+        MenuSFX = g_unk0096f874;
         BackupMenuNoFn();
-        NewMenuBatte(0x3ee, 1, -1);
+        NewMenu(0x3ee, 1, -1);
     }
 }
 
-extern i32 g_unk00ad50fc;
+extern i32 saveload_status;
 
 void FUN_00698280(MENU *menu) {
     g_unk00ad8234 = 3;
@@ -1454,13 +1454,13 @@ void FUN_00698280(MENU *menu) {
         case 7:
             if (menu->confirm_pressed != 0) {
                 g_unk00ad8234 = 3;
-                MenuSFX = g_Unk0096f874;
+                MenuSFX = g_unk0096f874;
                 BackupMenu();
                 return;
             }
             break;
         case 0:
-            if (g_unk00ad50fc == 1) {
+            if (saveload_status == 1) {
                 g_unk00ad8248 = 1;
                 Menu_LastFlow = 1;
             }
@@ -1481,9 +1481,9 @@ void FUN_00698280(MENU *menu) {
 
 extern i32 memcard_autosaveinprogress;
 extern i32 memcard_autosaveneeded;
-extern f32 g_unk00ad833c;
-extern f32 g_unk00ad82f0;
-extern i32 g_unk00ad823c;
+extern f32 memcard_saveresult_delay;
+extern f32 memcard_autosavepostdelay;
+extern i32 MenuValidated;
 
 struct MenuIdxA {
     i16 menu;
@@ -1499,17 +1499,17 @@ extern MenuIdxA g_unk00ad793c[];
 extern MenuIdB g_unk0096f9c0[];
 
 i32 Unk_00698300(void) {
-    return g_unk00ad82bc;
+    return memcard_slot;
 }
 
 i32 MenuAutosaveBusyCheck(void) {
-    i32 i = g_unk0096f864;
+    i32 i = GameMenuLevel;
     if (i == -1) {
         return 0;
     }
     if (memcard_autosaveinprogress == 0 && memcard_autosaveneeded == 0) {
-        if (!(g_unk00ad833c > 0.0f) && !(g_unk00ad82f0 > 0.0f)) {
-            if (g_unk00ad823c == 0) {
+        if (!(memcard_saveresult_delay > 0.0f) && !(memcard_autosavepostdelay > 0.0f)) {
+            if (MenuValidated == 0) {
                 return 0;
             }
             i32 id = g_unk0096f9c0[g_unk00ad793c[i].menu].id;
@@ -1526,11 +1526,11 @@ i32 MenuAutosaveBusyCheck(void) {
 
 i32 FUN_00698390(void) {
     if (memcard_autosaveinprogress == 0 && memcard_autosaveneeded == 0) {
-        if (!(g_unk00ad833c > 0.0f) && !(g_unk00ad82f0 > 0.0f)) {
-            if (g_unk00ad823c == 0) {
+        if (!(memcard_saveresult_delay > 0.0f) && !(memcard_autosavepostdelay > 0.0f)) {
+            if (MenuValidated == 0) {
                 return 0;
             }
-            switch (g_unk0096f9c0[g_unk00ad793c[g_unk0096f864].menu].id) {
+            switch (g_unk0096f9c0[g_unk00ad793c[GameMenuLevel].menu].id) {
                 case 1001:
                 case 1007:
                 case 1009:
@@ -1552,44 +1552,44 @@ extern void NuStringTableSetFormat(int value);
 extern int NuStringTableLoadCSV(char *filepath, VARIPTR *buf, VARIPTR buf_end, char *label, char *language);
 
 extern unsigned short *NuStringTableGetByName(char *name);
-extern unsigned short *g_txt_GAMENAME;
+extern unsigned short *apiGameName;
 extern unsigned short *g_txt_GAMETITLE;
 extern unsigned short *g_txt_GAMESUBTITLE;
-extern unsigned short *g_txt_GEN_YES;
-extern unsigned short *g_txt_GEN_NO;
-extern unsigned short *g_txt_GEN_OK;
-extern unsigned short *g_txt_GEN_CANCEL;
-extern unsigned short *g_txt_GEN_RETRY;
-extern unsigned short *g_txt_GEN_SLOT;
-extern unsigned short *g_txt_GEN_PRESENT;
-extern unsigned short *g_txt_GEN_EMPTY;
-extern unsigned short *g_txt_GEN_NOSPACE;
+extern unsigned short *apitxt_YES;
+extern unsigned short *apitxt_NO;
+extern unsigned short *apitxt_OK;
+extern unsigned short *apitxt_CANCEL;
+extern unsigned short *apitxt_RETRY;
+extern unsigned short *apitxt_SLOT;
+extern unsigned short *apitxt_PRESENT;
+extern unsigned short *apitxt_EMPTY;
+extern unsigned short *apitxt_NOSPACE;
 extern unsigned short *g_txt_GEN_CONTINUE;
 extern unsigned short *g_txt_GEN_SAVEGAME;
-extern unsigned short *g_txt_GEN_LOADGAME;
-extern unsigned short *g_txt_GEN_DELETEGAME;
-extern unsigned short *g_txt_GEN_GAMESAVED;
+extern unsigned short *apitxt_LOADGAME;
+extern unsigned short *apitxt_DELETEGAME;
+extern unsigned short *apitxt_GAMESAVED;
 extern unsigned short *g_txt_GEN_GAMEOVERWRITTEN;
-extern unsigned short *g_txt_GEN_GAMELOADED;
-extern unsigned short *g_txt_GEN_DELETING;
-extern unsigned short *g_txt_GEN_FORMATTING;
+extern unsigned short *apitxt_GAMELOADED;
+extern unsigned short *apitxt_DELETING;
+extern unsigned short *apitxt_FORMATTING;
 extern unsigned short *g_txt_GEN_CORRUPTLOAD;
-extern unsigned short *g_txt_GEN_CONFIRMLOAD;
-extern unsigned short *g_txt_GEN_CONFIRMSAVE;
-extern unsigned short *g_txt_GEN_CONFIRMOVERWRITE;
+extern unsigned short *apitxt_CONFIRMLOAD;
+extern unsigned short *apitxt_CONFIRMSAVE;
+extern unsigned short *apitxt_CONFIRMOVERWRITE;
 extern unsigned short *g_txt_GEN_DOYOUWANTTOSTART;
-extern unsigned short *g_txt_GEN_DOYOUWANTTOABORT;
-extern unsigned short *g_txt_GEN_DOYOUWANTTOABORTLOAD;
-extern unsigned short *g_txt_GEN_DOYOUWANTTOABORTFORMAT;
+extern unsigned short *apitxt_DOYOUWANTTOABORT;
+extern unsigned short *apitxt_DOYOUWANTTOABORTLOAD;
+extern unsigned short *apitxt_DOYOUWANTTOABORTFORMAT;
 extern unsigned short *g_txt_GEN_CONTINUEWITHOUTSAVING;
 extern unsigned short *g_txt_GEN_GAMEOVERWRITING;
-extern unsigned short *g_txt_GEN_NEWSAVE;
+extern unsigned short *apitxt_NEWSAVE;
 extern unsigned short *g_txt_GEN_CONTINUEWITHOUTLOADING;
 extern unsigned short *g_txt_GEN_COMPLETED;
 extern unsigned short *g_txt_GEN_SELECT;
 extern unsigned short *g_txt_GEN_BACK;
 extern unsigned short *g_txt_GEN_VIBRATION;
-extern unsigned short *g_txt_GEN_CONFIRMDELETE;
+extern unsigned short *apitxt_CONFIRMDELETE;
 extern unsigned short *g_txt_GEN_PROGRESS;
 extern unsigned short *g_txt_GEN_TIMEPLAYED;
 extern unsigned short *g_txt_GEN_PCPRESSSTART;
@@ -1598,16 +1598,16 @@ extern unsigned short *g_txt_GEN_PCPRESSSTARTP1;
 extern unsigned short *g_txt_GEN_PCPRESSSTARTP2;
 extern unsigned short *g_txt_GEN_OVERWRITEWARNING;
 extern unsigned short *g_txt_GEN_CONFIRMDISABLESAVE;
-extern unsigned short *g_txt_PC_GAMESAVING;
-extern unsigned short *g_txt_PC_GAMELOADING;
-extern unsigned short *g_txt_PC_FAILEDTOLOAD;
-extern unsigned short *g_txt_PC_FAILEDTOSAVE;
-extern unsigned short *g_txt_PC_FAILEDTOOVERWRITE;
-extern unsigned short *g_txt_PC_NODATAAVAILABLE;
+extern unsigned short *apitxt_GAMESAVING;
+extern unsigned short *apitxt_GAMELOADING;
+extern unsigned short *apitxt_FAILEDTOLOAD;
+extern unsigned short *apitxt_FAILEDTOSAVE;
+extern unsigned short *apitxt_FAILEDTOOVERWRITE;
+extern unsigned short *apitxt_NODATAAVAILABLE;
 extern unsigned short *g_txt_PC_AUTOSAVE_ENABLED;
-extern unsigned short *g_txt_PC_FORMATTINGCOMPLETE;
-extern unsigned short *g_txt_PC_DELETECOMPLETE;
-extern unsigned short *g_txt_PC_NOTENOUGHSPACE;
+extern unsigned short *apitxt_FORMATTINGCOMPLETE;
+extern unsigned short *apitxt_DELETECOMPLETE;
+extern unsigned short *apitxt_NOTENOUGHSPACE;
 extern unsigned short *g_txt_PC_CONTROLLERREMOVED;
 struct PrimMtl;
 
@@ -1627,7 +1627,7 @@ i32 Unk_00698440(void) {
 
 // name is a pairing hint (saga-pc-guess): verify
 i32 Menu_CurrentId(void) {
-    return MenuInfo[g_unk00ad793c[g_unk0096f864].menu].data[0];
+    return MenuInfo[g_unk00ad793c[GameMenuLevel].menu].data[0];
 }
 
 extern i32 MenuMemCardFade;
@@ -1657,44 +1657,44 @@ void MenuLoadTechnicalStrings(char *filepath, char *language, VARIPTR *buffer, V
     NuStringTableSetBank(2);
     NuStringTableSetFormat(0);
     NuStringTableLoadCSV(filepath, buffer, buffer_end, "LABEL", language);
-    g_txt_GAMENAME = NuStringTableGetByName("GAMENAME");
+    apiGameName = NuStringTableGetByName("GAMENAME");
     g_txt_GAMETITLE = NuStringTableGetByName("GAMETITLE");
     g_txt_GAMESUBTITLE = NuStringTableGetByName("GAMESUBTITLE");
-    g_txt_GEN_YES = NuStringTableGetByName("GEN_YES");
-    g_txt_GEN_NO = NuStringTableGetByName("GEN_NO");
-    g_txt_GEN_OK = NuStringTableGetByName("GEN_OK");
-    g_txt_GEN_CANCEL = NuStringTableGetByName("GEN_CANCEL");
-    g_txt_GEN_RETRY = NuStringTableGetByName("GEN_RETRY");
-    g_txt_GEN_SLOT = NuStringTableGetByName("GEN_SLOT");
-    g_txt_GEN_PRESENT = NuStringTableGetByName("GEN_PRESENT");
-    g_txt_GEN_EMPTY = NuStringTableGetByName("GEN_EMPTY");
-    g_txt_GEN_NOSPACE = NuStringTableGetByName("GEN_NOSPACE");
+    apitxt_YES = NuStringTableGetByName("GEN_YES");
+    apitxt_NO = NuStringTableGetByName("GEN_NO");
+    apitxt_OK = NuStringTableGetByName("GEN_OK");
+    apitxt_CANCEL = NuStringTableGetByName("GEN_CANCEL");
+    apitxt_RETRY = NuStringTableGetByName("GEN_RETRY");
+    apitxt_SLOT = NuStringTableGetByName("GEN_SLOT");
+    apitxt_PRESENT = NuStringTableGetByName("GEN_PRESENT");
+    apitxt_EMPTY = NuStringTableGetByName("GEN_EMPTY");
+    apitxt_NOSPACE = NuStringTableGetByName("GEN_NOSPACE");
     g_txt_GEN_CONTINUE = NuStringTableGetByName("GEN_CONTINUE");
     g_txt_GEN_SAVEGAME = NuStringTableGetByName("GEN_SAVEGAME");
-    g_txt_GEN_LOADGAME = NuStringTableGetByName("GEN_LOADGAME");
-    g_txt_GEN_DELETEGAME = NuStringTableGetByName("GEN_DELETEGAME");
-    g_txt_GEN_GAMESAVED = NuStringTableGetByName("GEN_GAMESAVED");
+    apitxt_LOADGAME = NuStringTableGetByName("GEN_LOADGAME");
+    apitxt_DELETEGAME = NuStringTableGetByName("GEN_DELETEGAME");
+    apitxt_GAMESAVED = NuStringTableGetByName("GEN_GAMESAVED");
     g_txt_GEN_GAMEOVERWRITTEN = NuStringTableGetByName("GEN_GAMEOVERWRITTEN");
-    g_txt_GEN_GAMELOADED = NuStringTableGetByName("GEN_GAMELOADED");
-    g_txt_GEN_DELETING = NuStringTableGetByName("GEN_DELETING");
-    g_txt_GEN_FORMATTING = NuStringTableGetByName("GEN_FORMATTING");
+    apitxt_GAMELOADED = NuStringTableGetByName("GEN_GAMELOADED");
+    apitxt_DELETING = NuStringTableGetByName("GEN_DELETING");
+    apitxt_FORMATTING = NuStringTableGetByName("GEN_FORMATTING");
     g_txt_GEN_CORRUPTLOAD = NuStringTableGetByName("GEN_CORRUPTLOAD");
-    g_txt_GEN_CONFIRMLOAD = NuStringTableGetByName("GEN_CONFIRMLOAD");
-    g_txt_GEN_CONFIRMSAVE = NuStringTableGetByName("GEN_CONFIRMSAVE");
-    g_txt_GEN_CONFIRMOVERWRITE = NuStringTableGetByName("GEN_CONFIRMOVERWRITE");
+    apitxt_CONFIRMLOAD = NuStringTableGetByName("GEN_CONFIRMLOAD");
+    apitxt_CONFIRMSAVE = NuStringTableGetByName("GEN_CONFIRMSAVE");
+    apitxt_CONFIRMOVERWRITE = NuStringTableGetByName("GEN_CONFIRMOVERWRITE");
     g_txt_GEN_DOYOUWANTTOSTART = NuStringTableGetByName("GEN_DOYOUWANTTOSTART");
-    g_txt_GEN_DOYOUWANTTOABORT = NuStringTableGetByName("GEN_DOYOUWANTTOABORT");
-    g_txt_GEN_DOYOUWANTTOABORTLOAD = NuStringTableGetByName("GEN_DOYOUWANTTOABORTLOAD");
-    g_txt_GEN_DOYOUWANTTOABORTFORMAT = NuStringTableGetByName("GEN_DOYOUWANTTOABORTFORMAT");
+    apitxt_DOYOUWANTTOABORT = NuStringTableGetByName("GEN_DOYOUWANTTOABORT");
+    apitxt_DOYOUWANTTOABORTLOAD = NuStringTableGetByName("GEN_DOYOUWANTTOABORTLOAD");
+    apitxt_DOYOUWANTTOABORTFORMAT = NuStringTableGetByName("GEN_DOYOUWANTTOABORTFORMAT");
     g_txt_GEN_CONTINUEWITHOUTSAVING = NuStringTableGetByName("GEN_CONTINUEWITHOUTSAVING");
     g_txt_GEN_GAMEOVERWRITING = NuStringTableGetByName("GEN_GAMEOVERWRITING");
-    g_txt_GEN_NEWSAVE = NuStringTableGetByName("GEN_NEWSAVE");
+    apitxt_NEWSAVE = NuStringTableGetByName("GEN_NEWSAVE");
     g_txt_GEN_CONTINUEWITHOUTLOADING = NuStringTableGetByName("GEN_CONTINUEWITHOUTLOADING");
     g_txt_GEN_COMPLETED = NuStringTableGetByName("GEN_COMPLETED");
     g_txt_GEN_SELECT = NuStringTableGetByName("GEN_SELECT");
     g_txt_GEN_BACK = NuStringTableGetByName("GEN_BACK");
     g_txt_GEN_VIBRATION = NuStringTableGetByName("GEN_VIBRATION");
-    g_txt_GEN_CONFIRMDELETE = NuStringTableGetByName("GEN_CONFIRMDELETE");
+    apitxt_CONFIRMDELETE = NuStringTableGetByName("GEN_CONFIRMDELETE");
     g_txt_GEN_PROGRESS = NuStringTableGetByName("GEN_PROGRESS");
     g_txt_GEN_TIMEPLAYED = NuStringTableGetByName("GEN_TIMEPLAYED");
     g_txt_GEN_PCPRESSSTART = NuStringTableGetByName("GEN_PCPRESSSTART");
@@ -1703,15 +1703,15 @@ void MenuLoadTechnicalStrings(char *filepath, char *language, VARIPTR *buffer, V
     g_txt_GEN_PCPRESSSTARTP2 = NuStringTableGetByName("GEN_PCPRESSSTARTP2");
     g_txt_GEN_OVERWRITEWARNING = NuStringTableGetByName("GEN_OVERWRITEWARNING");
     g_txt_GEN_CONFIRMDISABLESAVE = NuStringTableGetByName("GEN_CONFIRMDISABLESAVE");
-    g_txt_PC_GAMESAVING = NuStringTableGetByName("PC_GAMESAVING");
-    g_txt_PC_GAMELOADING = NuStringTableGetByName("PC_GAMELOADING");
-    g_txt_PC_FAILEDTOLOAD = NuStringTableGetByName("PC_FAILEDTOLOAD");
-    g_txt_PC_FAILEDTOSAVE = NuStringTableGetByName("PC_FAILEDTOSAVE");
-    g_txt_PC_FAILEDTOOVERWRITE = NuStringTableGetByName("PC_FAILEDTOOVERWRITE");
-    g_txt_PC_NODATAAVAILABLE = NuStringTableGetByName("PC_NODATAAVAILABLE");
+    apitxt_GAMESAVING = NuStringTableGetByName("PC_GAMESAVING");
+    apitxt_GAMELOADING = NuStringTableGetByName("PC_GAMELOADING");
+    apitxt_FAILEDTOLOAD = NuStringTableGetByName("PC_FAILEDTOLOAD");
+    apitxt_FAILEDTOSAVE = NuStringTableGetByName("PC_FAILEDTOSAVE");
+    apitxt_FAILEDTOOVERWRITE = NuStringTableGetByName("PC_FAILEDTOOVERWRITE");
+    apitxt_NODATAAVAILABLE = NuStringTableGetByName("PC_NODATAAVAILABLE");
     g_txt_PC_AUTOSAVE_ENABLED = NuStringTableGetByName("PC_AUTOSAVE_ENABLED");
-    g_txt_PC_FORMATTINGCOMPLETE = NuStringTableGetByName("PC_FORMATTINGCOMPLETE");
-    g_txt_PC_DELETECOMPLETE = NuStringTableGetByName("PC_DELETECOMPLETE");
-    g_txt_PC_NOTENOUGHSPACE = NuStringTableGetByName("PC_NOTENOUGHSPACE");
+    apitxt_FORMATTINGCOMPLETE = NuStringTableGetByName("PC_FORMATTINGCOMPLETE");
+    apitxt_DELETECOMPLETE = NuStringTableGetByName("PC_DELETECOMPLETE");
+    apitxt_NOTENOUGHSPACE = NuStringTableGetByName("PC_NOTENOUGHSPACE");
     g_txt_PC_CONTROLLERREMOVED = NuStringTableGetByName("PC_CONTROLLERREMOVED");
 }

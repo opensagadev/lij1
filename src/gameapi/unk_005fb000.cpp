@@ -300,7 +300,7 @@ struct cutsys_s {        // size 0xc
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 typedef struct cutsys_s CUTSYS;
 
-i32 Unk_005faae0(char *name);
+i32 CutSceneConfigMissing(char *name);
 
 void *CutSceneFindModel(char *name, i32 flag, i32 *out);
 
@@ -563,4 +563,4 @@ struct GCutscene {
     CutDrawLocatorInstSys *locator_instance; // 0xa8
 };
 
-void Unk_005faae0(void);
+void CutSceneConfigMissing(void);

@@ -206,7 +206,7 @@ struct WORLDINFO_s {
 
 extern WORLDINFO_s *WORLD;
 extern GAMECAMERA_s *g_unk00933024;
-extern i32 g_unk00932cac; // language
+extern i32 Text_Language; // language
 extern i32 g_unk00a90cb8;
 
 i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);

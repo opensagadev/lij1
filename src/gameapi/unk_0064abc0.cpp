@@ -373,8 +373,8 @@ struct CustomiserInternal {
     i32 FindSetFromName(char *name);
 };
 
-extern char g_flag_00acc8a0;
-extern char g_flag_00acc8a1;
+extern char HubMissionActive0;
+extern char HubMissionActive1;
 
 struct Unklb1x_672_870Vec {
     f32 x, y, z, w;
@@ -390,13 +390,13 @@ struct Obj0064ba80 {
 };
 
 void Obj0064ba80::GetModes(i32 *a, i32 *b) {
-    if (g_flag_00acc8a0) {
-        if (!g_flag_00acc8a1) {
+    if (HubMissionActive0) {
+        if (!HubMissionActive1) {
             *a = 0;
             *b = 1;
             return;
         }
-    } else if (g_flag_00acc8a1) {
+    } else if (HubMissionActive1) {
         *a = 1;
         *b = 1;
         return;

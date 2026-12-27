@@ -49,7 +49,7 @@ void NuQFntPrintEx(void *font, int x, int y, int size, char *text);
 void NuQFntPopPrintMode(void);
 
 void NuQFntPopCoordinateSystem(void);
-extern void *g_unk029f3b8c;
+extern void *system_qfont;
 int g_nuStartupStringY;
 
 void PrintStartupString(int colour, char *fmt, ...) {
@@ -60,10 +60,10 @@ void PrintStartupString(int colour, char *fmt, ...) {
     vsprintf(buf, fmt, args);
     NuQFntPushPrintMode(2);
     NuQFntPushCoordinateSystem(1);
-    NuQFntSet(g_unk029f3b8c);
-    NuQFntSetColour(g_unk029f3b8c, colour);
-    NuQFntSetScale(g_unk029f3b8c, 0.7f, 0.7f);
-    NuQFntPrintEx(g_unk029f3b8c, 0x140, g_nuStartupStringY * 8, 0x10, buf);
+    NuQFntSet(system_qfont);
+    NuQFntSetColour(system_qfont, colour);
+    NuQFntSetScale(system_qfont, 0.7f, 0.7f);
+    NuQFntPrintEx(system_qfont, 0x140, g_nuStartupStringY * 8, 0x10, buf);
     NuQFntPopPrintMode();
     NuQFntPopCoordinateSystem();
     g_nuStartupStringY += 0x14;

@@ -78,11 +78,11 @@ struct TbView {
     i32 visible;
 };
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
-extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
+extern "C" void NuFree(void *addr, const char *file, int line);
 
-void Unk_006d46c0(void);
+void AnimationDiagnosticNoOp(void);
 static TbView *g_timeBarTable[16] = {0};
 extern i32 g_timeBarEngineColours[];
 extern i32 g_timeBarDefaultColours[];
@@ -117,16 +117,16 @@ static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR unused, i32 *colours, i32 slot
         buffer->addr = TB_ALIGN(buffer->addr) + slot_count * 4;
         timebar->uses_buffer = 1;
     } else {
-        timebar = (TbView *)NuMemAllocFn(0x2c, TB_FILE, 0xf0);
+        timebar = (TbView *)NuAlloc(0x2c, TB_FILE, 0xf0);
         memset(timebar, 0, 0x2c);
-        timebar->a[0] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf3);
-        timebar->a[1] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf4);
-        timebar->a[2] = (i32 *)NuMemAllocFn(slot_count * 8, TB_FILE, 0xf5);
-        timebar->a[3] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf6);
-        timebar->a[4] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf7);
-        timebar->a[5] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf8);
-        timebar->a[6] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf9);
-        timebar->a[7] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xfa);
+        timebar->a[0] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xf3);
+        timebar->a[1] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xf4);
+        timebar->a[2] = (i32 *)NuAlloc(slot_count * 8, TB_FILE, 0xf5);
+        timebar->a[3] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xf6);
+        timebar->a[4] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xf7);
+        timebar->a[5] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xf8);
+        timebar->a[6] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xf9);
+        timebar->a[7] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xfa);
         timebar->uses_buffer = 0;
     }
     memset(timebar->a[0], 0, slot_count * 4);
@@ -144,7 +144,7 @@ static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR unused, i32 *colours, i32 slot
             goto found;
         }
     }
-    Unk_006d46c0();
+    AnimationDiagnosticNoOp();
     set = 0;
 found:
     if (colours != NULL) {
@@ -180,15 +180,15 @@ i32 NuTimeBarCreateSet(i32 *colours) {
 void NuTimeBarDestroySet(i32 set) {
     TbView *timebar = g_timeBarTable[set + 1];
     if (timebar->uses_buffer != 0) {
-        NuMemFreeFn(timebar->a[0], TB_FILE, 0x167);
-        NuMemFreeFn(timebar->a[1], TB_FILE, 0x168);
-        NuMemFreeFn(timebar->a[2], TB_FILE, 0x169);
-        NuMemFreeFn(timebar->a[3], TB_FILE, 0x16a);
-        NuMemFreeFn(timebar->a[4], TB_FILE, 0x16b);
-        NuMemFreeFn(timebar->a[5], TB_FILE, 0x16c);
-        NuMemFreeFn(timebar->a[6], TB_FILE, 0x16d);
-        NuMemFreeFn(timebar->a[7], TB_FILE, 0x16e);
-        NuMemFreeFn(timebar, TB_FILE, 0x170);
+        NuFree(timebar->a[0], TB_FILE, 0x167);
+        NuFree(timebar->a[1], TB_FILE, 0x168);
+        NuFree(timebar->a[2], TB_FILE, 0x169);
+        NuFree(timebar->a[3], TB_FILE, 0x16a);
+        NuFree(timebar->a[4], TB_FILE, 0x16b);
+        NuFree(timebar->a[5], TB_FILE, 0x16c);
+        NuFree(timebar->a[6], TB_FILE, 0x16d);
+        NuFree(timebar->a[7], TB_FILE, 0x16e);
+        NuFree(timebar, TB_FILE, 0x170);
     }
     g_timeBarTable[set + 1] = NULL;
 }
@@ -325,12 +325,12 @@ static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination, NUV
 }
 
 extern i32 TreeInitialised;
-extern f32 g_unk029e729c;
-extern f32 g_unk029f3074;
+extern f32 zx;
+extern f32 zy;
 extern f32 g_unk029e7298;
 extern f32 g_unk029ef270;
 
-void NuMtxSetZero(numtx_s *m);
+void VisibilityZeroMatrix(numtx_s *m);
 
 void Unk_006ef460(void) {
 }
@@ -358,13 +358,13 @@ void VisibilityTreeInitialise(void) {
         f32 squared;
         f32 inverse_horizontal;
         f32 inverse_vertical;
-        horizontal = g_unk029e729c * near_distance;
-        vertical = near_distance * g_unk029f3074;
+        horizontal = zx * near_distance;
+        vertical = near_distance * zy;
         squared = horizontal * horizontal + near_squared;
         inverse_horizontal = 1.0f / NuFsqrt(squared);
         squared = vertical * vertical + near_squared;
         inverse_vertical = 1.0f / NuFsqrt(squared);
-        NuMtxSetZero(&VisibilityPrimaryPlaneMatrix);
+        VisibilityZeroMatrix(&VisibilityPrimaryPlaneMatrix);
         VisibilityPrimaryPlaneMatrix.m00 = -near_distance * inverse_horizontal;
         VisibilityPrimaryPlaneMatrix.m20 = -horizontal * inverse_horizontal;
         VisibilityPrimaryPlaneMatrix.m01 = -VisibilityPrimaryPlaneMatrix.m00;
@@ -386,7 +386,7 @@ void VisibilityTreeInitialise(void) {
         inverse_horizontal = 1.0f / NuFsqrt(squared);
         squared = vertical * vertical + near_squared;
         inverse_vertical = 1.0f / NuFsqrt(squared);
-        NuMtxSetZero(&VisibilityAlternatePlaneMatrix);
+        VisibilityZeroMatrix(&VisibilityAlternatePlaneMatrix);
         VisibilityAlternatePlaneMatrix.m00 = -near_distance * inverse_horizontal;
         VisibilityAlternatePlaneMatrix.m20 = -horizontal * inverse_horizontal;
         VisibilityAlternatePlaneMatrix.m01 = -VisibilityAlternatePlaneMatrix.m00;
@@ -398,13 +398,13 @@ void VisibilityTreeInitialise(void) {
     }
 }
 
-extern NUVEC g_unk029f39b0;
+extern NUVEC g_nuWindCamX;
 
 void NuSortByCameraDistance(i32 *index, NUVEC *position, f32 *distances) {
     NUVEC delta;
     f32 distance;
     if (distances[*index] != 0.0f) {
-        NuVecSub(&delta, position, &g_unk029f39b0);
+        NuVecSub(&delta, position, &g_nuWindCamX);
         distance = NuVecMagSqr(&delta);
         while (distances[*index] > distance) {
             ++*index;
@@ -1076,7 +1076,7 @@ struct NuPortalLocalViewPos {
 extern NuPortalLocalViewPos NuPortalLocalView;
 static NUCAMERA *NuPortalCamera = 0;
 
-void NuVec4Mtx4Transform(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
+void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 static NUPORTAL_FRUSTUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id) {
@@ -1130,13 +1130,13 @@ static NUPORTAL_FRUSTUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_
     camera_position.x = NuPortalLocalView.m30;
     camera_position.y = NuPortalLocalView.m31;
     camera_position.z = NuPortalLocalView.m32;
-    NuVec4Mtx4Transform((NUVEC4 *)&planes[0], (NUVEC4 *)&planes[0], (NUMTX *)&NuPortalLocalView);
+    NuVec4MtxTransformH((NUVEC4 *)&planes[0], (NUVEC4 *)&planes[0], (NUMTX *)&NuPortalLocalView);
     planes[0].d = -(planes[0].a * camera_position.x + planes[0].b * camera_position.y + planes[0].c * camera_position.z);
-    NuVec4Mtx4Transform((NUVEC4 *)&planes[1], (NUVEC4 *)&planes[1], (NUMTX *)&NuPortalLocalView);
+    NuVec4MtxTransformH((NUVEC4 *)&planes[1], (NUVEC4 *)&planes[1], (NUMTX *)&NuPortalLocalView);
     planes[1].d = -(planes[1].a * camera_position.x + planes[1].b * camera_position.y + planes[1].c * camera_position.z);
-    NuVec4Mtx4Transform((NUVEC4 *)&planes[2], (NUVEC4 *)&planes[2], (NUMTX *)&NuPortalLocalView);
+    NuVec4MtxTransformH((NUVEC4 *)&planes[2], (NUVEC4 *)&planes[2], (NUMTX *)&NuPortalLocalView);
     planes[2].d = -(planes[2].a * camera_position.x + planes[2].b * camera_position.y + planes[2].c * camera_position.z);
-    NuVec4Mtx4Transform((NUVEC4 *)&planes[3], (NUVEC4 *)&planes[3], (NUMTX *)&NuPortalLocalView);
+    NuVec4MtxTransformH((NUVEC4 *)&planes[3], (NUVEC4 *)&planes[3], (NUMTX *)&NuPortalLocalView);
     planes[3].d = -(planes[3].a * camera_position.x + planes[3].b * camera_position.y + planes[3].c * camera_position.z);
     transposeClipPlanes(frustum);
     return frustum;
@@ -1357,16 +1357,16 @@ typedef struct state_anim_s { // size 0xc
     u8 *values;               // 0x8
 } STATE_ANIM;
 
-extern i32 g_unk029f3c48;
+extern i32 NuPortalDebugEnabled;
 
 void Unk_006f11f0(i32 value) {
-    g_unk029f3c48 = value;
+    NuPortalDebugEnabled = value;
 }
 
-extern i32 g_unk029f3c4c;
+extern i32 NuPortalOverrideCamera;
 
 void Unk_006f1200(i32 value) {
-    g_unk029f3c4c = value;
+    NuPortalOverrideCamera = value;
 }
 
 extern u8 g_unk029f3a63;
@@ -1416,11 +1416,11 @@ struct Unk6f12c0Table {
     u8 *values;
 };
 
-static void Hook_006d46e0(...) {
+static void FUN_006d46e0(...) {
 }
 
 void Unk_HookUser_006d46e0_nuportal(void *p) {
-    Hook_006d46e0(p);
+    FUN_006d46e0(p);
 }
 
 i32 StateAnimEvaluate(Unk6f12c0Table *tbl, u8 *idx, u8 *out, f32 t) {
@@ -1442,7 +1442,7 @@ i32 StateAnimEvaluate(Unk6f12c0Table *tbl, u8 *idx, u8 *out, f32 t) {
                 if (*idx != 0) {
                     *out = tbl->values[*idx - 1];
                 } else {
-                    Hook_006d46e0();
+                    FUN_006d46e0();
                     *out = tbl->values[0];
                 }
                 changed = 1;
@@ -1902,7 +1902,7 @@ i32 FUN_006f1970(i32 v) {
     return old;
 }
 
-extern f32 g_unk029e4bd0;
+extern f32 g_vpCurrentMinZ;
 extern f32 g_unk029e4bd4;
 
 struct Unk006f1b10Node {
@@ -1925,7 +1925,7 @@ Unk006f1b10Node *FUN_006f1980(Unk006f1b10Node *node, char *mtx, i32 *count, f32 
         NuVecAdd(&centre, &node->min, &node->max);
         NuVecScale(&centre, &centre, 0.5f);
         NuVecAdd(&centre, &centre, (NUVEC *)(mtx + 0x30));
-        f32 len = NuVecDist(&centre, &g_unk029f39b0, 0);
+        f32 len = NuVecDist(&centre, &g_nuWindCamX, 0);
         d = len - node->f1a4 * (f64)3.0f;
         f32 t = d;
         t = t < 0.0f ? 0.0f : t;
@@ -1993,7 +1993,7 @@ i32 FUN_006f1b10(Unk006f1b10Node *node, i32 index, f32 value) {
 
 void Unk_006f1b50(f32 a, f32 b) {
     vport_inval = 1;
-    g_unk029e4bd0 = a;
+    g_vpCurrentMinZ = a;
     g_unk029e4bd4 = b;
 }
 

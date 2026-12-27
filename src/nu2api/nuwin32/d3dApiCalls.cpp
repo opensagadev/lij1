@@ -93,13 +93,13 @@ extern Unk00528e60Core g_d3dCoreGrab;
 
 extern "C" i32 NuThreadCreateCriticalSection(void);
 
-extern i32 g_unk_009d0ccc;
+extern i32 PCFrameCriticalSectionIndex;
 
 extern char g_unk_009207e8;
 
 void FUN_005213c0(i32 a, i32 b) {
     if (g_unk_009207e8 == 0) {
-        g_unk_009d0ccc = NuThreadCreateCriticalSection();
+        PCFrameCriticalSectionIndex = NuThreadCreateCriticalSection();
     }
     g_d3dCoreGrab.FUN_00526340();
     g_unk_009cbc88.FUN_0051c5c0(a, b);
@@ -129,7 +129,7 @@ void FUN_006c1410();
 
 i32 ReturnZero_00408c70(void);
 
-void FUN_006bbe20(void);
+void PCGraphicsReleaseEffectTextures(void);
 
 void PCFMVReleaseVideoResources();
 
@@ -147,7 +147,7 @@ void FUN_006c0eb0(void);
 
 i32 FUN_00527f90();
 
-void FUN_00521410(void) {
+void PcRendererShutdown(void) {
     if (!FUN_00527f90()) {
         PCDeviceSetTexture(0, 0);
         PCDeviceSetTexture(1, 0);
@@ -165,7 +165,7 @@ void FUN_00521410(void) {
     g_d3dCoreGrab.FUN_005232c0();
     PCFMVReleaseVideoResources();
     PC_EFFECT_SURFACE::ReleaseResources();
-    FUN_006bbe20();
+    PCGraphicsReleaseEffectTextures();
     ReturnZero_00408c70();
     NuRndrReleaseVertexBuffer();
     FUN_006c1410();
@@ -355,10 +355,10 @@ extern "C" {
 
 bool NuIsCriticalSectionLocked(i32 cs);
 
-extern i32 g_unk009d0ccc;
+extern i32 PCFrameCriticalSectionIndex;
 
 u8 NudxFw_IsD3DCriticalSectionLocked(void) {
-    return NuIsCriticalSectionLocked(g_unk009d0ccc);
+    return NuIsCriticalSectionLocked(PCFrameCriticalSectionIndex);
 }
 
 extern u8 pc_flag_009d0cd0;
@@ -470,9 +470,9 @@ void SetGamma_00521f10(f32 gamma) {
         v &= (v <= 0) - 1;
         ramp.blue[i] = ramp.green[i] = ramp.red[i] = (unsigned short)v;
     }
-    NuThreadCriticalSectionBegin(g_unk009d0ccc);
+    NuThreadCriticalSectionBegin(PCFrameCriticalSectionIndex);
     PCDeviceSetGammaRamp(&ramp);
-    NuThreadCriticalSectionEnd(g_unk009d0ccc);
+    NuThreadCriticalSectionEnd(PCFrameCriticalSectionIndex);
 }
 
 extern "C" void PCTextureLock(PC_TEXTURE_RESOURCE *texture, u32 level, const void *rect, u32 flags, PC_LOCKED_RECT *locked) {
@@ -540,7 +540,7 @@ extern "C" i32 NudxInput_SetMouseExclusive(i32 value) {
     return g_unk009cbc88.SetMouseCooperative(value);
 }
 
-void NudxInput_Clearflags(void);
+void PCPresentationPlatformLeaf(void);
 
 struct CD3DCorePresent {
     void FUN_00526200(const struct tagRECT *a, const struct tagRECT *b, struct HWND__ *c, const struct _RGNDATA *d);
@@ -548,7 +548,7 @@ struct CD3DCorePresent {
 
 i32 Unk_00522130(void) {
     ((CD3DCorePresent *)&g_d3dCoreGrab)->FUN_00526200(0, 0, 0, 0);
-    NudxInput_Clearflags();
+    PCPresentationPlatformLeaf();
     return 0;
 }
 
@@ -564,18 +564,18 @@ extern "C" void *PcApiGetCallBuffer(void) {
     return PcApiCallBuffer;
 }
 
-extern int g_unk009d0cd8;
+extern int PcApiCallBufferCount;
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 
-extern void *g_unk009d0cd4;
+extern void *PcApiCallBuffer;
 
 void NudxFw_ReleaseThumbnailScreenshotData() {
-    if (g_unk009d0cd4 != 0) {
-        NuMemFreeFn(g_unk009d0cd4, ".\\d3dApiCalls.cpp", 0x339);
+    if (PcApiCallBuffer != 0) {
+        NuFree(PcApiCallBuffer, ".\\d3dApiCalls.cpp", 0x339);
     }
-    g_unk009d0cd4 = 0;
-    g_unk009d0cd8 = 0;
+    PcApiCallBuffer = 0;
+    PcApiCallBufferCount = 0;
 }
 
 extern "C" void PcDestroyPlatform(void) {
@@ -602,13 +602,13 @@ struct PC_EFFECT_SURFACE_5221f0 {
     static void RestoreResources();
 };
 
-extern int g_unk029f3bd0;
+extern int PS2_REZ_W;
 
-extern int g_unk029f3bd4;
+extern int PS2_REZ_H;
 
 void FUN_006d71f0();
 
-void FUN_006bbef0(int a);
+void PCGraphicsRestoreEffectTextures(int a);
 
 void Unk_006c0ed0(void);
 
@@ -632,11 +632,11 @@ void FUN_005221f0(int mode) {
     if (mode != 0) {
         FUN_006d71f0();
     }
-    FUN_006bbef0(mode == 1);
+    PCGraphicsRestoreEffectTextures(mode == 1);
     PC_EFFECT_SURFACE_5221f0::RestoreResources();
     Unk_006c0ed0();
     if ((*(Unk5221f0Obj **)&g_unk029f3a78)) {
-        (*(Unk5221f0Obj **)&g_unk029f3a78)->m3(g_unk029f3bd0, g_unk029f3bd4);
+        (*(Unk5221f0Obj **)&g_unk029f3a78)->m3(PS2_REZ_W, PS2_REZ_H);
     }
     PCFMVRestoreVideoResources();
     FUN_006c5cb0();

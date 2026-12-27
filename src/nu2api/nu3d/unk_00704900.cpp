@@ -19,11 +19,11 @@ typedef struct QFntFile_s {
 } QFNTFILE;
 struct QFntLoadMtl;
 
-static void NuErrorUnk006d46c0(...) {
+static void AnimationDiagnosticNoOp(...) {
 }
 
 void Unk_HookUser_006d46c0_704900(void *p) {
-    NuErrorUnk006d46c0(p);
+    AnimationDiagnosticNoOp(p);
 }
 
 struct QFntLoadMtl {
@@ -45,7 +45,7 @@ struct QFntMtlFlags1f0 {
 };
 
 void NuQFntMoveRS(void *stream, QFNTFILE *font, f32 x, f32 y, f32 z);
-extern QFNTFILE *g_unk029f3b8c;
+extern QFNTFILE *system_qfont;
 extern i32 g_unk029f3b94;
 
 // The platform data NuQFntLoadPtr appends to a font.
@@ -69,18 +69,18 @@ struct QFntLoadView {
 };
 
 void NuQFntMove2d(QFNTFILE *font, f32 x, f32 y, f32 z) {
-    if (g_unk029f3b9c < 16) {
-        g_unk029ee5f8[g_unk029f3b9c++] = g_unk029f3b94;
+    if (NuQFntModeStackIndex < 16) {
+        g_unk029ee5f8[NuQFntModeStackIndex++] = g_unk029f3b94;
     }
     g_unk029f3b94 = 2;
     if (font == NULL) {
-        font = g_unk029f3b8c;
+        font = system_qfont;
     }
     if (font != NULL) {
         NuQFntMoveRS(0, font, x, y, z);
     }
-    if (g_unk029f3b9c > 0) {
-        g_unk029f3b94 = g_unk029ee5f8[--g_unk029f3b9c];
+    if (NuQFntModeStackIndex > 0) {
+        g_unk029f3b94 = g_unk029ee5f8[--NuQFntModeStackIndex];
     }
 }
 
@@ -199,7 +199,7 @@ i32 FUN_00704a70(Unk00704980Obj *obj, Unk0072e970Anim *anim, f32 time, void *mat
 union DWA_CURVE_CELL;
 struct AnimHdrView;
 
-void NuAnimDataCalcTimeV2(AnimHdrView *animation, f32 frame, NUANIM_TIME2 *time);
+void NuAnimData2CalcTime(AnimHdrView *animation, f32 frame, NUANIM_TIME2 *time);
 
 void PCBuildLegacySkeletalJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_flags, NUANIM_TIME2 *time, NUHGOBJ_EVAL_JOINT *joint,
                                 NUVEC *scale, NUVEC *parent_scale, NUMTX *matrix, NUHGOBJ_JOINT_OVERRIDE *override, NUVEC *root_translation,
@@ -249,7 +249,7 @@ void NuHGobjEvalAnim2Root(Unk00704b60Obj *object, Unk0072eb50Anim *animation, f3
     scales[255].x = 1.0f;
     scales[255].y = 1.0f;
     scales[255].z = 1.0f;
-    NuAnimDataCalcTimeV2((AnimHdrView *)animation, time, &anim_time);
+    NuAnimData2CalcTime((AnimHdrView *)animation, time, &anim_time);
     if (override_count != 0) {
         memset(joint_overrides, 0, object->joint_count * 4);
         for (i = 0; i < override_count; ++i) {
@@ -332,7 +332,7 @@ void FUN_00704e70(Unk00704980Obj *obj, Unk0072ee60Anim *a1, f32 t1, Unk0072ee60A
         QuatPushes[NumQuatPushes++] = ForceEulerToQuat;
         ForceEulerToQuat = nv;
     } else {
-        NuErrorUnk006d46c0();
+        AnimationDiagnosticNoOp();
     }
     i32 first_joint = 0;
     FUN_00703540(&buf, a1, t1, 1, 0.0f, first_joint, obj, blend);

@@ -127,7 +127,7 @@ void LoadTerrainFile(WORLDINFO *world) {
 void ResetLevSfx(WORLDINFO_s *world);
 extern LEVELPROGRESS *g_unklb1x009ca958;
 extern char *ADataList;
-extern int g_unk00acc92c;
+extern int TITLES_LDATA;
 extern int g_unk009c43a0;
 extern int g_unk00915eb0;
 extern char g_unk00ab3598[];
@@ -193,7 +193,7 @@ extern int g_unk00acc650;
 extern int g_unk00933ea8;
 
 void WorldInfo_ClearAllIfScreenFaded(void) {
-    if (LastLData == g_unk00acc92c || g_unk009c43a0 != 0 || g_unk00935f14 != g_unk00acc650 || g_unk00915eb0 == 0) {
+    if (LastLData == TITLES_LDATA || g_unk009c43a0 != 0 || g_unk00935f14 != g_unk00acc650 || g_unk00915eb0 == 0) {
         FUN_005b41d0(WorldInfo, -1);
         FUN_005b41d0((WORLDINFO *)g_unk00ab3598, -1);
         g_unk00933ea8 = -1;

@@ -47,22 +47,22 @@ void CopyTables_005df5c0(u8 **cursor) {
     u8 *p = (u8 *)(((u32)*cursor + 3) & ~3);
     *cursor = p;
     g_unk00acc31c = p;
-    NuMemCpy(p, g_unk00935638, 0x380);
+    PCByteCopy(p, g_unk00935638, 0x380);
     p = (u8 *)(((u32)*cursor + 0x383) & ~3);
     *cursor = p;
     g_unk00acc320 = p;
-    NuMemCpy(p, g_unk009359b8, 0x1dc);
+    PCByteCopy(p, g_unk009359b8, 0x1dc);
     *cursor += 0x1dc;
 }
 
-extern u32 g_climbTypes_93564c[][7];
+extern u32 ClimbTypes[][7];
 
-extern i32 (*g_climbCallback_ac943c)(void *obj);
+extern i32 (*ClimbCheckFn)(void *obj);
 
 // from lb1 gameapi/unk_005dec80.cpp
 static i32 ClimbTypeAllowed(u32 type, void *obj) {
-    if (type <= 0x1f && (g_climbTypes_93564c[type][0] & 0x400)) {
-        if (type == 5 && g_climbCallback_ac943c != 0 && g_climbCallback_ac943c(obj) != 0) {
+    if (type <= 0x1f && (ClimbTypes[type][0] & 0x400)) {
+        if (type == 5 && ClimbCheckFn != 0 && ClimbCheckFn(obj) != 0) {
             return 0;
         }
         return 1;

@@ -243,7 +243,7 @@ struct nucamera_s;
 
 nucamera_s *NuCameraGetAxes(void);
 
-numtx_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetMtx(void);
 
 struct ShadowEditor_s {
     nuvec_s direction;      // 0x00
@@ -400,7 +400,7 @@ struct SnakeObject_s {
 extern SnakeBody_s snakebodies[4];
 static f32 SnakeBodyDefaultScale = 1.0f;
 
-void FUN_006697e0(NUMTX *m, i32 *a);
+void NuMtxSetRotationXYVU0(NUMTX *m, i32 *a);
 
 // Keeps Unk_00618d50 alive and static until its caller is in this file.
 // from lb1 gameapi/lighting_unk.cpp
@@ -408,7 +408,7 @@ static void Unk_00618d50(NUMTX *m, i32 x, i32 y) {
     i32 angles[3];
     angles[0] = x;
     angles[1] = y;
-    FUN_006697e0(m, angles);
+    NuMtxSetRotationXYVU0(m, angles);
 }
 
 void Unk_InlineUser_00618d50(NUMTX *m, i32 *a) {
@@ -443,7 +443,7 @@ static __forceinline void SnakeMtxSetRotationXY(NUMTX *m, i32 pitch, i32 yaw) {
     i32 ang[3];
     ang[0] = pitch;
     ang[1] = yaw;
-    FUN_006697e0(m, ang);
+    NuMtxSetRotationXYVU0(m, ang);
 }
 struct PART_s;
 
@@ -517,9 +517,9 @@ struct UnkWorldPage2 {
     i32 startPage;
 };
 
-void FUN_00577a70(i32 v);
+void edppStartPage(i32 v);
 
-void SetUnk00a23740(i32 v);
+void DebrisSetRenderGroup(i32 v);
 
 extern "C" void edanimStartPage(i32 page);
 

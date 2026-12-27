@@ -427,7 +427,7 @@ class SceneObjectHelper : public SceneObjectInterface,
 };
 
 SceneObjectHelper theSceneObjectHelper;
-extern NUMTX g_unk0093b7d0;
+extern NUMTX vumtx_identity;
 
 SceneObject::SceneObject() {
     scene_id = (i16)theSceneObjectHelper.scene_id;
@@ -437,8 +437,8 @@ SceneObject::SceneObject() {
 SceneInstance::SceneInstance() {
     scene_id = (i16)theSceneObjectHelper.scene_id;
     editor_owned = 1;
-    NuMtxCopyInline(&initial_transform.matrix.m00, &g_unk0093b7d0.m00);
-    NuMtxCopyInline(&current_transform.matrix.m00, &g_unk0093b7d0.m00);
+    NuMtxCopyInline(&initial_transform.matrix.m00, &vumtx_identity.m00);
+    NuMtxCopyInline(&current_transform.matrix.m00, &vumtx_identity.m00);
     visibility = 1;
 }
 
@@ -472,18 +472,18 @@ void SceneObjectHelper::ClearScene() {
     owned.Clear();
 }
 
-extern ChainOwnerB *g_unk02a1220c;
+extern ChainOwnerB *g_chain_owner;
 
 void *SceneObject::operator new(size_t size) {
-    return g_unk02a1220c->Alloc(size, 1, (i32) "SceneObject", 0);
+    return g_chain_owner->Alloc(size, 1, (i32) "SceneObject", 0);
 }
 
 inline void *SceneInstance::operator new(size_t size) {
-    return g_unk02a1220c->Alloc(size, 1, (i32) "SceneInstance", 0);
+    return g_chain_owner->Alloc(size, 1, (i32) "SceneInstance", 0);
 }
 
 inline void *EdRefConstruct::operator new(size_t size) {
-    return g_unk02a1220c->Alloc(size, 1, (i32) "EdRef", 0);
+    return g_chain_owner->Alloc(size, 1, (i32) "EdRef", 0);
 }
 
 // The pool as the class deletes use it: returns a block of an already rounded
@@ -528,11 +528,11 @@ struct ScenePool : public ChainOwnerB {
 };
 
 inline void SceneObject::operator delete(void *memory) {
-    ((ScenePool *)g_unk02a1220c)->Delete(memory, 0x40);
+    ((ScenePool *)g_chain_owner)->Delete(memory, 0x40);
 }
 
 inline void SceneInstance::operator delete(void *memory) {
-    ((ScenePool *)g_unk02a1220c)->Delete(memory, 0xe0);
+    ((ScenePool *)g_chain_owner)->Delete(memory, 0xe0);
 }
 struct PortalRefOut;
 struct RiaScene;
@@ -566,7 +566,7 @@ void SceneObjectHelper::LoadSlot(u32 slot) {
     }
     i32 count = NuGScnNumSpecials(scene);
     slots_9c[slot] = count;
-    slots_1c[slot] = (u32)g_unk02a1220c->Alloc(count * 4, 1, (i32) "c:\\projects\\indy_branch\\gameapi\\edlevel\\edspecial.cpp", 0x173);
+    slots_1c[slot] = (u32)g_chain_owner->Alloc(count * 4, 1, (i32) "c:\\projects\\indy_branch\\gameapi\\edlevel\\edspecial.cpp", 0x173);
     for (i32 index = 0; index < (i32)slots_9c[slot]; index++) {
         SceneObject *object = new SceneObject(0);
         ((SceneObject **)slots_1c[slot])[index] = object;
@@ -667,7 +667,7 @@ struct EdRegistry { // size 0x60
     void *Unk_00776010(struct EdClassInterface *object_interface, void *source, i32 flags);
 };
 
-extern EdRegistry g_unk0097a770;
+extern EdRegistry theRegistry;
 
 static inline void SceneDefunctObject(void *object, i32 scene) {
     for (i32 client = 0; client < g_unk0097a7c0; client++) {
@@ -682,7 +682,7 @@ void SceneObjectHelper::ResetSlot(i32 index) {
         following = instance->next;
         if ((char)instance->led_file == index) {
             g_unk02a1230d = 1;
-            g_unk0097a770.NotifyDestroyObject(instance, (EdClass *)unknown_04, 0, 0);
+            theRegistry.NotifyDestroyObject(instance, (EdClass *)unknown_04, 0, 0);
             DestroyObject(instance, 0);
             g_unk02a1230d = 0;
         }
@@ -696,7 +696,7 @@ void SceneObjectHelper::ResetSlot(i32 index) {
         delete object;
         unknown_11c[0]--;
     }
-    ((ScenePool *)g_unk02a1220c)->ReleaseBlock((void *)slots_1c[index], slots_9c[index] * 4);
+    ((ScenePool *)g_chain_owner)->ReleaseBlock((void *)slots_1c[index], slots_9c[index] * 4);
     slots_1c[index] = 0;
     slots_9c[index] = 0;
 }
@@ -766,7 +766,7 @@ class SplineObject;
 struct SplineKnot : public CSListLink<SplineKnot> { // size 0x50
 
     static void *operator new(size_t size) {
-        return g_unk02a1220c->Alloc(size, 1, (i32) "SplineKnot", 0);
+        return g_chain_owner->Alloc(size, 1, (i32) "SplineKnot", 0);
     }
 
     static void operator delete(void *memory);
@@ -785,7 +785,7 @@ struct SplineKnot : public CSListLink<SplineKnot> { // size 0x50
 };
 
 inline void SplineKnot::operator delete(void *memory) {
-    ((ScenePool *)g_unk02a1220c)->Delete(memory, 0x60);
+    ((ScenePool *)g_chain_owner)->Delete(memory, 0x60);
 }
 
 struct SplineKnotList : public CSList<SplineKnot> {
@@ -796,7 +796,7 @@ struct SplineKnotList : public CSList<SplineKnot> {
 class SplinePointBlock : public CSListLink<SplinePointBlock> { // size 0x18
   public:
     static void *operator new(size_t size) {
-        return g_unk02a1220c->Alloc(size, 1, (i32) "SplinePointBlock", 0);
+        return g_chain_owner->Alloc(size, 1, (i32) "SplinePointBlock", 0);
     }
 
     SplinePointBlock();
@@ -804,12 +804,12 @@ class SplinePointBlock : public CSListLink<SplinePointBlock> { // size 0x18
 
     virtual ~SplinePointBlock() {
         if (points != NULL) {
-            g_unk02a1220c->Release((ChainNodeB *)points, capacity * sizeof(VuVec), 0);
+            g_chain_owner->Release((ChainNodeB *)points, capacity * sizeof(VuVec), 0);
         }
     }
 
     static void operator delete(void *memory) {
-        ((ScenePool *)g_unk02a1220c)->Free(memory, 0x20);
+        ((ScenePool *)g_chain_owner)->Free(memory, 0x20);
     }
 
     i32 capacity;    // 0x0c
@@ -842,7 +842,7 @@ class SplineObject : public Placeable, // size 0x60
                      public CSListLink<SplineObject> {
   public:
     static void *operator new(size_t size) {
-        return g_unk02a1220c->Alloc(size, 1, (i32) "SplineObject", 0);
+        return g_chain_owner->Alloc(size, 1, (i32) "SplineObject", 0);
     }
 
     SplineObject() throw();
@@ -969,7 +969,7 @@ class EdInputStream : public EdStream {
     virtual i32 SerialiseString(char **text, i32 count);
 };
 
-void Unk0076b1f0(char *a, ...) {
+void Unk_0076b1f0(char *a, ...) {
 }
 
 static void Unk0076b1e0(...) {
@@ -1259,10 +1259,10 @@ extern KnotHelper theKnotHelper;
 
 void Unk76c430(void);
 
-void NuPrimFlushCount2(void);
+void NuPrim3DEnd(void);
 // The draw state is private to this TU here: SubRender only schedules like the
 // original when the compiler knows nothing else aliases it.
-static i32 g_unk02a12200;
+static i32 NewPrim;
 static i32 NewMtl;
 extern i32 g_unk02a12304;
 
@@ -1296,16 +1296,16 @@ struct SceneObjectSubSystemView {
 
 static inline void EdDrawBegin(i32 mtl) {
     Unk76c430();
-    g_unk02a12200 = 1;
+    NewPrim = 1;
     NewMtl = mtl;
 }
 
 static inline void EdDrawEnd() {
-    if (g_unk02a12200 != 0) {
-        if (g_unk02a12200 == 2 || g_unk02a12200 == 3) {
-            NuPrimFlushCount2();
+    if (NewPrim != 0) {
+        if (NewPrim == 2 || NewPrim == 3) {
+            NuPrim3DEnd();
         }
-        g_unk02a12200 = 0;
+        NewPrim = 0;
     }
 }
 
@@ -1341,7 +1341,7 @@ struct ChainNodeB;
 // from lb1 gameapi/edtools/unk_00773c10.cpp
 __declspec(noinline) SplinePointBlock::SplinePointBlock() {
     capacity = 16;
-    points = (VuVec *)g_unk02a1220c->Alloc(capacity * sizeof(VuVec), 1, EDSPLINE_FILE, 0x105);
+    points = (VuVec *)g_chain_owner->Alloc(capacity * sizeof(VuVec), 1, EDSPLINE_FILE, 0x105);
 }
 
 struct ChainNodeB;
@@ -1349,7 +1349,7 @@ struct ChainNodeB;
 // from lb1 gameapi/edtools/unk_00773c10.cpp
 SplinePointBlock::SplinePointBlock(i32 requested_capacity) {
     capacity = requested_capacity;
-    points = (VuVec *)g_unk02a1220c->Alloc(requested_capacity * sizeof(VuVec), 1, EDSPLINE_FILE, 0x10b);
+    points = (VuVec *)g_chain_owner->Alloc(requested_capacity * sizeof(VuVec), 1, EDSPLINE_FILE, 0x10b);
 }
 
 inline i32 SplinePointList::Count() {
@@ -1552,7 +1552,7 @@ inline void EdRef::GetMemberData(void *object, i32 requested_type, void *data, i
         if (attributes & 0x40000000) {
             member = *(void **)member;
         }
-        NuMemCpy(data, member, type_size);
+        PCByteCopy(data, member, type_size);
     }
 }
 
@@ -1819,7 +1819,7 @@ void SplineHelper::LoadSceneSplines(u32 slot) {
             if (length < 0.1f) {
                 spline->closed = 1;
             }
-            g_unk0097a770.NotifyCreateObject(spline, object_class, 0, 0, 0, 4);
+            theRegistry.NotifyCreateObject(spline, object_class, 0, 0, 0, 4);
         }
     }
 }
@@ -1832,7 +1832,7 @@ void SplineHelper::ClearLevel(i32 level) {
             if ((i8)spline->led_file == level) {
                 if (spline->knots.count == 0) {
                     g_unk02a1230d = 1;
-                    g_unk0097a770.NotifyDestroyObject(spline, object_class, 0, 0);
+                    theRegistry.NotifyDestroyObject(spline, object_class, 0, 0);
                     DestroyObject(spline, 0);
                     g_unk02a1230d = 0;
                 } else {
@@ -1997,7 +1997,7 @@ void KnotHelper::DestroyObject(void *object, i32) {
     delete knot;
     if (spline->knots.count == 0) {
         g_unk02a1230d = 1;
-        g_unk0097a770.NotifyDestroyObject(spline, theSplineHelper.object_class, 0, 0);
+        theRegistry.NotifyDestroyObject(spline, theSplineHelper.object_class, 0, 0);
         SplineHelper &helper = theSplineHelper;
         helper.DestroyObject(spline, 0);
         g_unk02a1230d = 0;
@@ -2012,7 +2012,7 @@ i32 EdInputStream::SerialiseString(char *text, i32 count) {
         SerialiseBuffer(buffer, 1, sizeof(buffer));
         NuStrNCpy(text, buffer, count);
         text[count - 1] = 0;
-        Unk0076b1f0(buffer, text);
+        Unk_0076b1f0(buffer, text);
         return count;
     }
     return SerialiseBuffer(text, 1, length);
@@ -2045,7 +2045,7 @@ void EdFileInputStream::Open(i32 handle) {
         EndBlock();
     }
     if (version != 6) {
-        Unk0076b1f0((char *)version, 6);
+        Unk_0076b1f0((char *)version, 6);
     }
 }
 
@@ -2055,7 +2055,7 @@ char const *EdFileInputStream::BeginBlock(char const *name) {
     if (blocks.Count() > 0) {
         Block &parent = blocks.Top();
         if (position >= parent.position + parent.size) {
-            Unk0076b1f0(block_names + parent.name_offset);
+            Unk_0076b1f0(block_names + parent.name_offset);
             return NULL;
         }
     }
@@ -2071,7 +2071,7 @@ char const *EdFileInputStream::BeginBlock(char const *name) {
         block_name = block_names + pending_block.name_offset;
     }
     if (name != NULL && NuStrICmp(name, block_name)) {
-        Unk0076b1f0((char *)name, block_name);
+        Unk_0076b1f0((char *)name, block_name);
         return NULL;
     }
     blocks.Push(pending_block);
@@ -2210,7 +2210,7 @@ i32 ClassObject::GetAttributeData(i32 attribute, i32 requested_type, void *data,
 struct EdViewItem : public CSListLink<EdViewItem> { // size 0x20
 
     static void *operator new(size_t size) {
-        return g_unk02a1220c->Alloc(size, 1, (i32) "EdViewItem", 0);
+        return g_chain_owner->Alloc(size, 1, (i32) "EdViewItem", 0);
     }
 
     EdViewItem() : unknown_14(0), unknown_18(0), unknown_1c(0) {
@@ -2233,7 +2233,7 @@ struct EdViewString : public EdString {
 struct EdView : public CSListLink<EdView> { // size 0x54
 
     static void *operator new(size_t size) {
-        return g_unk02a1220c->Alloc(size, 1, (i32) "EdView", 0);
+        return g_chain_owner->Alloc(size, 1, (i32) "EdView", 0);
     }
 
     EdView();
@@ -2299,8 +2299,8 @@ struct Unk00776280Obj {
 };
 
 void Unk00776280Obj::Initialise(VARIPTR &buffer, VARIPTR &buffer_end, i32) {
-    g_unk0097a770.Initialise(buffer, buffer_end, 0x20, 0x20, 0xa, 4, 4);
-    g_unk0097a770.RegisterBaseTypes();
+    theRegistry.Initialise(buffer, buffer_end, 0x20, 0x20, 0xa, 4, 4);
+    theRegistry.RegisterBaseTypes();
 }
 
 struct ClassObjectListEntry {
@@ -2335,7 +2335,7 @@ static __forceinline void EdMemberGetValue(EdMember &member, i32 attribute, i32 
         if ((attribute & 8) && reference->type_id == g_unk02a12244) {
             __declspec(align(16)) NUMTX matrix;
             reference->GetMemberData(member.object, g_unk02a12244, &matrix, 0);
-            NuMemCpy(data, &matrix.m30, 0x10);
+            PCByteCopy(data, &matrix.m30, 0x10);
         } else {
             reference->GetMemberData(member.object, requested_type, data, data_size);
         }
@@ -2357,7 +2357,7 @@ void ClassObject::Set(char *name) {
     NuStrCpy(class_name, name);
     *separator = '.';
     NuStrCpy(object_name, separator + 1);
-    ed_class = (EdClass *)g_unk0097a770.FindTable1cEntry(class_name);
+    ed_class = (EdClass *)theRegistry.FindTable1cEntry(class_name);
     if (ed_class == NULL || !(ed_class->flags & 2) || ((EdClassEntry *)ed_class)->object_interface == NULL) {
         return;
     }
@@ -2714,7 +2714,7 @@ void EdRefPlaceable::SetMemberData(void *object, i32 requested_type, void *data,
             } else {
                 u8 *text = (u8 *)placeable->params.data;
                 if (text != NULL) {
-                    g_unk02a1220c->Release((ChainNodeB *)text, *text, 0);
+                    g_chain_owner->Release((ChainNodeB *)text, *text, 0);
                     placeable->params.data = NULL;
                 }
             }
@@ -3042,13 +3042,13 @@ void EdClass::SerialiseObject(EdStream &stream, void *object, EdClass *stream_cl
                 if (stream.mode == 1 || (stream.mode == 2 && EdStreamIncludesMember(stream, member, NULL))) {
                     if (member->attributes & 0x80000000) {
                         EdClass *source_class = source->GetClass(stream_member->type_id);
-                        EdClass *member_class = g_unk0097a770.GetClass(member->type_id);
+                        EdClass *member_class = theRegistry.GetClass(member->type_id);
                         void *member_object = member->GetMemberObject(object);
                         member_class->SerialiseObject(stream, member_object, source_class, source);
                     } else {
                         EdType *stream_type = source->GetType(stream_member->type_id);
-                        u8 *entry = g_unk0097a770.FindTable18Entry(g_unk0097a770.MapName(stream_type->name));
-                        EdType *type = g_unk0097a770.GetType(member->type_id);
+                        u8 *entry = theRegistry.FindTable18Entry(theRegistry.MapName(stream_type->name));
+                        EdType *type = theRegistry.GetType(member->type_id);
                         i32 type_size = member->size > 0 ? member->size : type->size;
                         if (stream.mode == 2) {
                             member->GetMemberData(object, member->type_id, data, sizeof(data));
@@ -3391,10 +3391,10 @@ i32 LevelEditor::Load(char *filename, VARIPTR *buffer, VARIPTR *buffer_end_in, i
                 stream.Close();
                 NuFileClose(file);
             } else {
-                Unk0076b1f0(save_filename);
+                Unk_0076b1f0(save_filename);
             }
         } else {
-            Unk0076b1f0(save_filename);
+            Unk_0076b1f0(save_filename);
         }
     }
     if (multi_load_active == 0) {
@@ -3475,10 +3475,10 @@ i32 LevelEditor::Save() {
                         saved_any = 1;
                     } else {
                         scenes[scene].flags &= ~4;
-                        Unk0076b1f0(save_filename);
+                        Unk_0076b1f0(save_filename);
                     }
                 } else {
-                    Unk0076b1f0(save_filename);
+                    Unk_0076b1f0(save_filename);
                 }
             }
         }
@@ -3501,7 +3501,7 @@ i32 LevelEditor::SaveState(i32 scene_index, VARIPTR *buffer, VARIPTR *buffer_end
         stream.Close();
         NuFileClose(file);
     } else {
-        Unk0076b1f0(editor_filename);
+        Unk_0076b1f0(editor_filename);
     }
     loading = 0;
     return size;
@@ -3521,7 +3521,7 @@ i32 LevelEditor::SaveState(VARIPTR *buffer, VARIPTR *buffer_end) {
         stream.Close();
         NuFileClose(file);
     } else {
-        Unk0076b1f0(editor_filename);
+        Unk_0076b1f0(editor_filename);
     }
     loading = 0;
     return result;
@@ -3768,8 +3768,8 @@ void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
 
 void ClassEditorView::Serialise(EdStream &stream) {
     if (stream.mode == 2) {
-        g_unk0097a770.Serialise(stream);
-        g_unk0097a770.SerialiseObjects(stream, NULL);
+        theRegistry.Serialise(stream);
+        theRegistry.SerialiseObjects(stream, NULL);
     }
     if (stream.mode == 1) {
         MemoryBuffer *saved = stream.memory_buffer;
@@ -3778,14 +3778,14 @@ void ClassEditorView::Serialise(EdStream &stream) {
         source->Initialise(*stream.secondary_buffer->position, *stream.secondary_buffer->end, 50, 50, 0, 0, 1);
         source->Serialise(stream);
         stream.memory_buffer = saved;
-        g_unk0097a770.SerialiseObjects(stream, source);
+        theRegistry.SerialiseObjects(stream, source);
     }
 }
 
-extern i32 g_unk009cc4c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 
 i32 Unk_00779ee0() {
-    return g_unk009cc4c4;
+    return PCDeviceHardwareVertexProcessingPC;
 }
 
 // saga-pc VertexDeclarations.cpp PCVertexElementFill

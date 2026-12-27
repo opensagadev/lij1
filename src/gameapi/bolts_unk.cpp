@@ -264,9 +264,9 @@ struct BTObject_s {
 
 extern "C" void EdFileSwapEndianess16(void *data);
 
-// NuMemCpy is known not to throw here: the original keeps the write offset in
+// PCByteCopy is known not to throw here: the original keeps the write offset in
 // registers across the copies.
-void NuMemCpy(void *destination, const void *source, u32 count) throw();
+void PCByteCopy(void *destination, const void *source, u32 count) throw();
 
 extern "C" void EdFileSwapEndianess32(void *data);
 
@@ -455,7 +455,7 @@ Unk_005cdc80_s *Unk_005cdc80_s::Get() {
 
 void NETMESSAGE::Write16(const u16 &value) {
     if (data != 0) {
-        NuMemCpy(data->GetBytes() + write, &value, 2);
+        PCByteCopy(data->GetBytes() + write, &value, 2);
         EdFileSwapEndianess16(data->GetBytes() + write);
         write += 2;
     }
@@ -463,7 +463,7 @@ void NETMESSAGE::Write16(const u16 &value) {
 
 void NETMESSAGE::Write32(const i32 &value) {
     if (data != 0) {
-        NuMemCpy(data->GetBytes() + write, &value, 4);
+        PCByteCopy(data->GetBytes() + write, &value, 4);
         EdFileSwapEndianess32(data->GetBytes() + write);
         write += 4;
     }
@@ -471,7 +471,7 @@ void NETMESSAGE::Write32(const i32 &value) {
 
 void NETMESSAGE::Read16(u16 &value) {
     if (data != 0) {
-        NuMemCpy(&value, data->GetBytes() + read, 2);
+        PCByteCopy(&value, data->GetBytes() + read, 2);
         EdFileSwapEndianess16(&value);
         read += 2;
     }
@@ -479,7 +479,7 @@ void NETMESSAGE::Read16(u16 &value) {
 
 void NETMESSAGE::Read32(i32 &value) {
     if (data != 0) {
-        NuMemCpy(&value, data->GetBytes() + read, 4);
+        PCByteCopy(&value, data->GetBytes() + read, 4);
         EdFileSwapEndianess32(&value);
         read += 4;
     }
@@ -487,7 +487,7 @@ void NETMESSAGE::Read32(i32 &value) {
 
 void NETMESSAGE::ReadS16(i16 &value) {
     if (data != 0) {
-        NuMemCpy(&value, data->GetBytes() + read, 2);
+        PCByteCopy(&value, data->GetBytes() + read, 2);
         EdFileSwapEndianess16(&value);
         read += 2;
     }
@@ -505,7 +505,7 @@ void NETMESSAGE::Write(const void *src, i32 size, i32 count) {
         return;
     }
     i32 total = size * count;
-    NuMemCpy(data->GetBytes() + write, src, total);
+    PCByteCopy(data->GetBytes() + write, src, total);
     if (size > 1) {
         u8 *p = data->GetBytes() + write;
         for (i32 i = 0; i < count; i++) {
@@ -528,7 +528,7 @@ void NETMESSAGE::Read(void *dst, i32 size, i32 count) {
         return;
     }
     i32 total = size * count;
-    NuMemCpy(dst, data->GetBytes() + read, total);
+    PCByteCopy(dst, data->GetBytes() + read, total);
     if (size > 1) {
         u8 *p = (u8 *)dst;
         for (i32 i = 0; i < count; i++) {

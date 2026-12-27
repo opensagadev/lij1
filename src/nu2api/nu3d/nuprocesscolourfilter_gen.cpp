@@ -42,7 +42,7 @@ extern void *g_nutex_029ddcc8;
 extern void *g_nutex_029ddccc;
 extern UnkGraphicsRenderTexture *g_unk009cc3bc;
 extern i32 g_unk029ddd10;
-extern i32 g_unk00b09748[][2];
+extern i32 PCDeviceSamplerInvalidation[][2];
 
 static void Nu3dSetShaders(Unk006d5db0Shaders *shaders) {
     if (shaders != 0) {
@@ -65,7 +65,7 @@ static void Nu3dSetShaders(Unk006d5db0Shaders *shaders) {
 static __forceinline void BindEffectTexture(UnkGraphicsRenderTexture *texture, u32 stage) {
     if (texture != 0) {
         u32 *s = PCGraphicsEffectTextureSampler(texture);
-        if (g_unk00b09748[stage][0] != (i32)s[0] || g_unk00b09748[stage][1] != (i32)s[1]) {
+        if (PCDeviceSamplerInvalidation[stage][0] != (i32)s[0] || PCDeviceSamplerInvalidation[stage][1] != (i32)s[1]) {
             PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(texture));
         }
     }
@@ -110,12 +110,12 @@ NuProcessColourFilterGen::NuProcessColourFilterGen() {
     texture = 0;
 }
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
-f32 NuFloorF(f32 f);
+f32 NuFloor(f32 f);
 
 u8 *__stdcall NuProcessColourBuildGradient(i32 width, i32 height) {
-    u8 *buf = (u8 *)NuMemAllocFn(width * height * 4, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuprocesscolourfilter_gen.cpp", 0x23);
+    u8 *buf = (u8 *)NuAlloc(width * height * 4, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuprocesscolourfilter_gen.cpp", 0x23);
     u8 *p = buf;
     for (i32 j = 0; j < height; j++) {
         f32 v = (f32)j / (f32)(height - 1);
@@ -125,7 +125,7 @@ u8 *__stdcall NuProcessColourBuildGradient(i32 width, i32 height) {
         for (i32 i = 0; i < width; i++) {
             f32 u = (f32)i / (f32)(width - 1);
             u = pow(u, g);
-            u8 c = (u8)(i32)NuFloorF(u * (f64)255.99f);
+            u8 c = (u8)(i32)NuFloor(u * (f64)255.99f);
             *p++ = c;
             *p++ = c;
             *p++ = c;

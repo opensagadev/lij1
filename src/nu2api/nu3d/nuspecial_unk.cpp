@@ -14,12 +14,12 @@
 #include <string.h>
 extern int special_debug;
 
-static void NuDebugUnk006d46e0(...) {
+static void FUN_006d46e0(...) {
 }
 
 // Merged from nuanim_gen.cpp as a static so the 0x70ee40 caller below makes a
 // direct same-TU call (the original is static; the extern decl was removed).
-// The guard's empty debug hook is the static NuDebugUnk006d46e0 above: VC8
+// The guard's empty debug hook is the static FUN_006d46e0 above: VC8
 // keeps the call and knows it clobbers nothing, so it holds the zero in eax
 // across it -- matching the original's register allocation byte for byte.
 static i32 NuSpecialFindDisplay(nugscn_s *scene, nuhspecial_s *handle, char *name, i32 report_missing) {
@@ -38,7 +38,7 @@ static i32 NuSpecialFindDisplay(nugscn_s *scene, nuhspecial_s *handle, char *nam
         }
     }
     if (report_missing != 0 && special_debug != 0) {
-        NuDebugUnk006d46e0(name);
+        FUN_006d46e0(name);
     }
     handle->scene = NULL;
     handle->special = NULL;
@@ -286,12 +286,12 @@ char *NuSpecialGetName(nuhspecial_s *sp) {
 }
 
 void *nuspecial_vertex_states;
-extern int nurender_global_id;
+extern int PCRndrGlobalId;
 extern unsigned short nurender_vertex_groups_id;
 
 void NuSpecialVertexStates(void *states) {
     nuspecial_vertex_states = states;
-    ++nurender_global_id;
+    ++PCRndrGlobalId;
     ++nurender_vertex_groups_id;
 }
 
@@ -894,7 +894,7 @@ void NuSplineList(nugscn_s *scene) {
     if (scene != 0) {
         nugspline_s *spline = scene->splines;
         for (int i = 0; i < scene->numsplines; i++, spline++) {
-            NuDebugUnk006d46e0(i, spline->name);
+            FUN_006d46e0(i, spline->name);
         }
     }
 }
@@ -1073,15 +1073,15 @@ extern f32 qfnt_offscale_x;
 extern f32 qfnt_rezscale_h;
 extern f32 qfnt_rezscale_w;
 extern i32 nuqfnt_cs_mode;
-extern float g_NuSpecialF_00978248;
-extern float g_NuSpecialF_0097824c;
+extern float qfnt_len_scale;
+extern float qfnt_height_scale;
 
 float NuQFntGetLengthScale(void) {
-    return g_NuSpecialF_00978248;
+    return qfnt_len_scale;
 }
 
 float NuQFntGetHeightScale(void) {
-    return g_NuSpecialF_0097824c;
+    return qfnt_height_scale;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1145,10 +1145,10 @@ void NuQFntPopCoordinateSystem(void) {
     }
 }
 
-extern i32 g_unk029f3b90;
+extern i32 nuqfnt_cs_mode;
 
 i32 Unk_006e7de0(void) {
-    return g_unk029f3b90;
+    return nuqfnt_cs_mode;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1249,7 +1249,7 @@ struct QFntViewUnk {
 };
 
 extern QFntViewUnk *g_unk029f3b8c;
-extern f32 g_unk029f3b88;
+extern f32 nuqfnt_space_width;
 
 f32 NuQFntPrintLenW(vufnt_s *font_, u16 *str) {
     QFntViewUnk *font = (QFntViewUnk *)font_;
@@ -1271,8 +1271,8 @@ f32 NuQFntPrintLenW(vufnt_s *font_, u16 *str) {
         c = *str++;
         switch (c) {
             case ' ':
-                if (g_unk029f3b88 != 0.0f) {
-                    width = g_unk029f3b88;
+                if (nuqfnt_space_width != 0.0f) {
+                    width = nuqfnt_space_width;
                     break;
                 }
                 width = vufnt->glyphs[c].width;
@@ -1302,7 +1302,7 @@ f32 NuQFntPrintLenW(vufnt_s *font_, u16 *str) {
         }
         length += width + vufnt->ic_gap;
     }
-    return length * g_NuSpecialF_00978248 * x_scale;
+    return length * qfnt_len_scale * x_scale;
 }
 
 struct QFntUtf8Unk {
@@ -1341,8 +1341,8 @@ f32 NuQFntStringWidthUTF8Unk(QFntUtf8Unk *font, char *str) {
         }
         switch (c) {
             case 0x20:
-                if (g_unk029f3b88 != 0.0f) {
-                    w = g_unk029f3b88;
+                if (nuqfnt_space_width != 0.0f) {
+                    w = nuqfnt_space_width;
                     break;
                 }
                 w = vufnt->glyphs[idx].width;
@@ -1370,7 +1370,7 @@ f32 NuQFntStringWidthUTF8Unk(QFntUtf8Unk *font, char *str) {
         }
         length += w + vufnt->ic_gap;
     }
-    return length * g_NuSpecialF_00978248 * x_scale;
+    return length * qfnt_len_scale * x_scale;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1751,10 +1751,10 @@ i32 Unk_006e8ba0(void) {
     return 0;
 }
 
-extern i32 g_unk0097825c;
+extern i32 nutexanm_critical_section;
 
 void Unk_006e8bb0(void) {
-    g_unk0097825c = NuThreadCreateCriticalSection();
+    nutexanm_critical_section = NuThreadCreateCriticalSection();
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1791,7 +1791,7 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgFind(const char *name) {
     return program;
 }
 
-extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
+extern "C" void NuFree(void *addr, const char *file, int line);
 
 void _NuTexAnimProgDestroy(TEXTURE_ANIM_PROGRAM *program) {
     if (program->previous != NULL) {
@@ -1803,7 +1803,7 @@ void _NuTexAnimProgDestroy(TEXTURE_ANIM_PROGRAM *program) {
         program->next->previous = program->previous;
     }
     if ((program->flags & 1) != 0) {
-        NuMemFreeFn(program, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 353);
+        NuFree(program, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 353);
     }
 }
 
@@ -1860,7 +1860,7 @@ static i32 TextureAnimationLabelOffsetsPrivate[64] = {0};
 // TCS layout, from saga-pc nu2api/nufile/nufile.h
 typedef i32 NUFILE;
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 TEXTURE_ANIM_PROGRAM *NuTexAnimProgCreate(VARIPTR *buffer, i32 extra_bytes, const char *name) {
@@ -1869,8 +1869,8 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgCreate(VARIPTR *buffer, i32 extra_bytes, cons
         program = (TEXTURE_ANIM_PROGRAM *)buffer->addr;
         buffer->addr += sizeof(*program) + extra_bytes;
     } else {
-        program = (TEXTURE_ANIM_PROGRAM *)NuMemAllocFn(sizeof(*program) + extra_bytes,
-                                                       "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 402);
+        program = (TEXTURE_ANIM_PROGRAM *)NuAlloc(sizeof(*program) + extra_bytes,
+                                                  "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 402);
     }
     if (program != NULL) {
         NuTexAnimProgInit(program);
@@ -1906,7 +1906,7 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgRead(VARIPTR *buffer, char *path) {
             program = (TEXTURE_ANIM_PROGRAM *)buffer->addr;
             buffer->addr += size;
         } else {
-            program = (TEXTURE_ANIM_PROGRAM *)NuMemAllocFn(size, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 460);
+            program = (TEXTURE_ANIM_PROGRAM *)NuAlloc(size, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 460);
         }
         NuFileRead(file, program, size);
         NuFileClose(file);
@@ -1992,6 +1992,6 @@ struct PC_TEXTURE_ANIM_ENV {
 
 void _NuTexAnimEnvDestroy(PC_TEXTURE_ANIM_ENV *environment) {
     if ((environment->flags & 1) != 0) {
-        NuMemFreeFn(environment, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 536);
+        NuFree(environment, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 536);
     }
 }

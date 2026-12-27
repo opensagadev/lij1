@@ -120,7 +120,7 @@ struct PushBlockDirView {
     u32 flags;
 };
 
-void PushBlock_SetDirection(PushBlockDirView *block, nuvec_s *v);
+void KnockPushBlock(PushBlockDirView *block, nuvec_s *v);
 
 extern "C" i32 FindPlatInst(i32 instance);
 
@@ -132,7 +132,7 @@ numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
 
 void PushBlock_ActivateUnk005eba40(WORLDINFO_s *world, PUSHBLOCK *block, i32 index);
 
-static f32 g_unk00935fc4 = 0.01f;
+static f32 PushBlockGapEpsilon = 0.01f;
 
 int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
 
@@ -144,7 +144,7 @@ static __inline f32 PushblocksFabs(f32 value) {
 
 extern f32 g_unklb1x00aca790;
 
-PUSHBLOCK *FUN_005ec4c0(void *world_ptr, void *block_ptr, i32 excluded, PUSHBLOCK **support) {
+PUSHBLOCK *BlockInBlock(void *world_ptr, void *block_ptr, i32 excluded, PUSHBLOCK **support) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     PUSHBLOCK *block = (PUSHBLOCK *)block_ptr;
     nuvec_s *position = block->position;
@@ -188,9 +188,9 @@ PUSHBLOCK *FUN_005ec4c0(void *world_ptr, void *block_ptr, i32 excluded, PUSHBLOC
             maximum.y -= g_unklb1x00aca790;
             maximum.z -= g_unklb1x00aca790;
         }
-        overlap_x = offset.x > minimum.x + g_unk00935fc4 && offset.x < maximum.x - g_unk00935fc4;
+        overlap_x = offset.x > minimum.x + PushBlockGapEpsilon && offset.x < maximum.x - PushBlockGapEpsilon;
         overlap_y = offset.y > minimum.y && offset.y < maximum.y;
-        overlap_z = offset.z > minimum.z + g_unk00935fc4 && offset.z < maximum.z - g_unk00935fc4;
+        overlap_z = offset.z > minimum.z + PushBlockGapEpsilon && offset.z < maximum.z - PushBlockGapEpsilon;
         if (support != NULL && overlap_x && overlap_z) {
             f32 gap = offset.y - maximum.y;
             if (gap > 0.0f) {
@@ -269,7 +269,7 @@ void PushBlocks_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, v
     }
 }
 
-char *PushBlock_GetGizmoName(GIZMO *gizmo);
+char *GizPush_GetGizmoName(GIZMO *gizmo);
 
 i32 PushBlock_GetOutput(GIZMO *gizmo, i32 output, i32 b);
 
@@ -476,7 +476,7 @@ struct PushBlockPickView {
     i16 platinst;
 };
 
-i32 PushBlock_BoltHitPlat(void *world_ptr, void *blocks_ptr, PushBlockPickView *ctx) {
+i32 Pushblocks_BoltHitPlat(void *world_ptr, void *blocks_ptr, PushBlockPickView *ctx) {
     char *world = (char *)world_ptr;
     char *blk = (char *)blocks_ptr;
     if (blk != NULL) {
@@ -503,7 +503,7 @@ i32 PushBlock_BoltHitPlat(void *world_ptr, void *blocks_ptr, PushBlockPickView *
                             v.x = 0.0f;
                         }
                         NuVecNorm(&v, &v);
-                        PushBlock_SetDirection((PushBlockDirView *)blk, &v);
+                        KnockPushBlock((PushBlockDirView *)blk, &v);
                     }
                     return 1;
                 }
@@ -527,7 +527,7 @@ ADDGIZMOTYPE *PushBlocks_RegisterGizmo(i32 type_id) {
     addtype.fns.late_update_fn = NULL;
     addtype.fns.draw_fn = NULL;
     addtype.fns.panel_draw_fn = NULL;
-    addtype.fns.get_gizmo_name_fn = PushBlock_GetGizmoName;
+    addtype.fns.get_gizmo_name_fn = GizPush_GetGizmoName;
     addtype.fns.get_output_fn = PushBlock_GetOutput;
     addtype.fns.get_output_name_fn = PushBlock_GetOutputName;
     addtype.fns.get_num_outputs_fn = PushBlock_GetNumOutputs;
@@ -536,7 +536,7 @@ ADDGIZMOTYPE *PushBlocks_RegisterGizmo(i32 type_id) {
     addtype.fns.get_visibility_fn = NULL;
     addtype.fns.get_pos_fn = NULL;
     addtype.fns.using_special_fn = NULL;
-    addtype.fns.bolt_hit_plat_fn = (GIZMOBOLTHITPLATFN)PushBlock_BoltHitPlat;
+    addtype.fns.bolt_hit_plat_fn = (GIZMOBOLTHITPLATFN)Pushblocks_BoltHitPlat;
     addtype.fns.get_best_bolt_target_fn = NULL;
     addtype.fns.bolt_hit_fn = NULL;
     addtype.fns.allocate_progress_data_fn = PushBlocks_AllocateProgressData;
@@ -571,8 +571,8 @@ struct Unk5ef400Obj {
 };
 
 void FUN_005ef400(void *a, Unk5ef400Obj *o, void *c) {
-    FUN_005ec4c0(a, (PUSHBLOCK *)o, (i32)c, (PUSHBLOCK **)&o->p1c);
-    f64 k = g_unk00935fc4;
+    BlockInBlock(a, (PUSHBLOCK *)o, (i32)c, (PUSHBLOCK **)&o->p1c);
+    f64 k = PushBlockGapEpsilon;
     if (o->p1c != 0) {
         o->f4 = o->p1c->p58->f4 + o->p1c->fd8 + k;
     }

@@ -59,7 +59,7 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
-i32 GizPanels_Load(void *world_pointer, void *unused) {
+i32 GizPanel_Load(void *world_pointer, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;
     GIZPANELSYS *system;
     i32 version;
@@ -278,7 +278,7 @@ ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id) {
     addtype.fns.store_progress_fn = GizPanels_StoreProgress;
     addtype.fns.reset_fn = GizPanels_Reset;
     addtype.fns.reserve_buffer_space_fn = GizPanels_ReserveBufferSpace;
-    addtype.fns.load_fn = GizPanels_Load;
+    addtype.fns.load_fn = GizPanel_Load;
     addtype.fns.add_level_sfx_fn = GizPanels_AddLevelSfx;
     return &addtype;
 }

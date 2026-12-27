@@ -195,7 +195,7 @@ void Attractos_Reset(void *context, void *unused, void *data) {
 }
 
 extern f32 FRAMETIME;
-extern i32 g_unk009c4170;
+extern i32 editor_active;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
@@ -235,7 +235,7 @@ void Attractos_Update(void *context, void *unused, f32 dt) {
             attracto->timer -= FRAMETIME;
         }
         f32 target;
-        if (g_unk009c4170 != 0) {
+        if (editor_active != 0) {
             target = 1.0f;
         } else if (attracto->active && attracto->visible && !attracto->filled) {
             target = 1.0f;
@@ -254,7 +254,7 @@ i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *mtx);
 
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 angle_z, u16 angle_x, f32 scale, f32 alpha, i32 a, i32 b);
 
-void Unk0069bb30(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e, i32 f, u32 colour, numtx_s *mtx, i32 g);
+void MatrixText(VUFNT *font, char *text, f32 a, f32 b, f32 c, f32 d, f32 e, i32 f, u32 colour, numtx_s *mtx, i32 g);
 
 void Attractos_Draw(void *context, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)context;
@@ -289,8 +289,8 @@ void Attractos_Draw(void *context, void *unused, f32 dt) {
             }
             numtx_s text_mtx = attracto->transform;
             NuMtxPreRotateY(&text_mtx, 0x8000);
-            Unk0069bb30(InteractiveDisplayQFont3DZ, text, 0.0002f, 0.52f, -0.35f, 0.75f, 0.75f, 0,
-                        ((u8)((g_unklb1x00a96078 * 0.2f + 0.6f) * 128.0f) << 24) | 0xffffff, &text_mtx, 0);
+            MatrixText(InteractiveDisplayQFont3DZ, text, 0.0002f, 0.52f, -0.35f, 0.75f, 0.75f, 0,
+                       ((u8)((g_unklb1x00a96078 * 0.2f + 0.6f) * 128.0f) << 24) | 0xffffff, &text_mtx, 0);
         }
         f32 t = GameTimer.time_elapsed;
         i32 shard = attracto->f62;

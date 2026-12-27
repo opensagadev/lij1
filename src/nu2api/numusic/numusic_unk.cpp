@@ -20,7 +20,7 @@ typedef void (*NUFPCOMFN)(NUFPAR *parser);
 
 // Empty in this build: the error hook (a table is full, a second Initialise,
 // a parse error).
-void Unk0052c6f0(...) {
+void PCStereoUnknownToken(...) {
 }
 
 // name is a pairing hint (saga-pc-guess): verify

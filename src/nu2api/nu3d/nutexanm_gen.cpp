@@ -11,17 +11,17 @@
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp"
 
 // Not yet named (nupad_gen.cpp / numemblk_gen.cpp ranges).
-extern "C" void *NuMemAllocUnk006b8890(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
-extern "C" int NuParseUnk006b1710(struct NuParse *p);
+extern "C" int NuFParGetWord(struct NuParse *p);
 
-extern "C" int NuParseIntUnk006b3e10(struct NuParse *p);
+extern "C" int NuFParGetInt(struct NuParse *p);
 
 extern "C" int NuStrCmpUnk006b31e0(const char *a, const char *b);
 
 extern "C" void NuStrCpyUnk006ae470(char *dst, const char *src);
 
-static void NuErrorUnk006d46c0(...) {
+static void AnimationDiagnosticNoOp(...) {
 }
 
 struct NuParse {
@@ -67,9 +67,9 @@ struct NuTexAnm {
 NuTexAnmProg *g_texAnmProg;
 int g_texAnmNumNames;
 char g_texAnmNames[0x40][0x15];
-int g_texAnmNumVars;
+int xdeflabtabcnt;
 char g_texAnmVars[0x100][0x15];
-int g_texAnmNameOp[0x40];
+int TextureAnimationLabelOffsetsPrivate[0x40];
 
 // Line number of the allocation in TT's file is 564; it is an immediate.
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -80,7 +80,7 @@ NuTexAnm *NuTexAnimEnvCreate(int *heap, int p2, int p3, int p4) {
         anm = (NuTexAnm *)*heap;
         *heap += sizeof(NuTexAnm);
     } else {
-        anm = (NuTexAnm *)NuMemAllocUnk006b8890(sizeof(NuTexAnm), ORIGINAL_FILE, 564);
+        anm = (NuTexAnm *)NuAlloc(sizeof(NuTexAnm), ORIGINAL_FILE, 564);
     }
     if (anm != NULL) {
         anm->f0 = p4;
@@ -155,7 +155,7 @@ static i32 EvalVars(i32 condition, i32 texture, i32 value) {
 // 0 '=', 1 '<', 2 '>', 3 '<=', 4 '>=', 5 '!=' or '<>'.
 static int ParGetCC(NuParse *p) {
     char *t;
-    NuParseUnk006b1710(p);
+    NuFParGetWord(p);
     t = p->token;
     switch (t[0]) {
         case '<':
@@ -174,7 +174,7 @@ static int ParGetCC(NuParse *p) {
         case '=':
             return 0;
         default:
-            NuErrorUnk006d46c0(t, p->line);
+            AnimationDiagnosticNoOp(t, p->line);
             return 0;
     }
 }
@@ -190,7 +190,7 @@ int LabTabFind(char *name) {
         }
     }
     if (g_texAnmNumNames >= 0x40) {
-        NuErrorUnk006d46c0();
+        AnimationDiagnosticNoOp();
     }
     NuStrCpyUnk006ae470(g_texAnmNames[g_texAnmNumNames++], name);
     return g_texAnmNumNames - 1;
@@ -201,40 +201,40 @@ int XDefLabTabFind(char *name) {
     if (strlen(name) >= 0x15) {
         name[0x14] = 0;
     }
-    for (i = 0; i < g_texAnmNumVars; i++) {
+    for (i = 0; i < xdeflabtabcnt; i++) {
         if (NuStrCmpUnk006b31e0(g_texAnmVars[i], name) == 0) {
             return i;
         }
     }
-    if (g_texAnmNumVars >= 0x100) {
-        NuErrorUnk006d46c0();
+    if (xdeflabtabcnt >= 0x100) {
+        AnimationDiagnosticNoOp();
     }
-    NuStrCpyUnk006ae470(g_texAnmVars[g_texAnmNumVars++], name);
-    return g_texAnmNumVars - 1;
+    NuStrCpyUnk006ae470(g_texAnmVars[xdeflabtabcnt++], name);
+    return xdeflabtabcnt - 1;
 }
 
 void pftaScriptMask(NuParse *p) {
-    g_texAnmProg->mask = (unsigned short)NuParseIntUnk006b3e10(p);
+    g_texAnmProg->mask = (unsigned short)NuFParGetInt(p);
 }
 
 void pftaTex(NuParse *p) {
-    int a = NuParseIntUnk006b3e10(p);
+    int a = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0;
     prog->ops[prog->numOps++] = (short)a;
 }
 
 void pftaTexR(NuParse *p) {
-    int a = NuParseIntUnk006b3e10(p);
+    int a = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 1;
     prog->ops[prog->numOps++] = (short)a;
 }
 
 void pftaTexAdj(NuParse *p) {
-    int a = NuParseIntUnk006b3e10(p);
-    int b = NuParseIntUnk006b3e10(p);
-    int c = NuParseIntUnk006b3e10(p);
+    int a = NuFParGetInt(p);
+    int b = NuFParGetInt(p);
+    int c = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 2;
     prog->ops[prog->numOps++] = (short)a;
@@ -243,10 +243,10 @@ void pftaTexAdj(NuParse *p) {
 }
 
 void pftaTexAdjR(NuParse *p) {
-    int a = NuParseIntUnk006b3e10(p);
-    int b = NuParseIntUnk006b3e10(p);
-    int c = NuParseIntUnk006b3e10(p);
-    int d = NuParseIntUnk006b3e10(p);
+    int a = NuFParGetInt(p);
+    int b = NuFParGetInt(p);
+    int c = NuFParGetInt(p);
+    int d = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 3;
     prog->ops[prog->numOps++] = (short)a;
@@ -256,8 +256,8 @@ void pftaTexAdjR(NuParse *p) {
 }
 
 void pftaWait(NuParse *p) {
-    int a = NuParseIntUnk006b3e10(p);
-    int b = NuParseIntUnk006b3e10(p);
+    int a = NuFParGetInt(p);
+    int b = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 4;
     prog->ops[prog->numOps++] = (short)(int)(a * (1.0f / 60.0f) * 4096.0f);
@@ -265,8 +265,8 @@ void pftaWait(NuParse *p) {
 }
 
 void pftaRate(NuParse *p) {
-    int a = NuParseIntUnk006b3e10(p);
-    int b = NuParseIntUnk006b3e10(p);
+    int a = NuFParGetInt(p);
+    int b = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 7;
     prog->ops[prog->numOps++] = (short)(int)(a * (1.0f / 60.0f) * 4096.0f);
@@ -274,14 +274,14 @@ void pftaRate(NuParse *p) {
 }
 
 void pftaOn(NuParse *p) {
-    int signal = NuParseIntUnk006b3e10(p);
+    int signal = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->onSignal[signal] = prog->numOps;
     prog->onMask |= 1 << signal;
 }
 
 void pftaOff(NuParse *p) {
-    int signal = NuParseIntUnk006b3e10(p);
+    int signal = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->offSignal[signal] = prog->numOps;
     prog->offMask |= 1 << signal;
@@ -289,15 +289,15 @@ void pftaOff(NuParse *p) {
 
 void pftaLabel(NuParse *p) {
     int name;
-    NuParseUnk006b1710(p);
+    NuFParGetWord(p);
     name = LabTabFind(p->token);
-    g_texAnmNameOp[name] = g_texAnmProg->numOps;
+    TextureAnimationLabelOffsetsPrivate[name] = g_texAnmProg->numOps;
 }
 
 void pftaXDef(NuParse *p) {
     int var;
     NuTexAnmProg *prog;
-    NuParseUnk006b1710(p);
+    NuFParGetWord(p);
     var = XDefLabTabFind(p->token);
     prog = g_texAnmProg;
     prog->labelName[prog->numLabels] = (short)var;
@@ -308,7 +308,7 @@ void pftaXDef(NuParse *p) {
 void pftaGoto(NuParse *p) {
     int name;
     NuTexAnmProg *prog;
-    NuParseUnk006b1710(p);
+    NuFParGetWord(p);
     name = LabTabFind(p->token);
     prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 9;
@@ -318,7 +318,7 @@ void pftaGoto(NuParse *p) {
 void pftaXRef(NuParse *p) {
     int var;
     NuTexAnmProg *prog;
-    NuParseUnk006b1710(p);
+    NuFParGetWord(p);
     var = XDefLabTabFind(p->token);
     prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0x11;
@@ -327,9 +327,9 @@ void pftaXRef(NuParse *p) {
 
 void pftaBtex(NuParse *p) {
     int op = ParGetCC(p);
-    int value = NuParseIntUnk006b3e10(p);
+    int value = NuFParGetInt(p);
     int name;
-    NuParseUnk006b1710(p);
+    NuFParGetWord(p);
     name = LabTabFind(p->token);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0xb;
@@ -341,7 +341,7 @@ void pftaBtex(NuParse *p) {
 void pftaGosub(NuParse *p) {
     int name;
     NuTexAnmProg *prog;
-    NuParseUnk006b1710(p);
+    NuFParGetWord(p);
     name = LabTabFind(p->token);
     prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0xa;
@@ -354,11 +354,11 @@ void pftaRet(NuParse *p) {
 }
 
 void pftaRepeat(NuParse *p) {
-    int count = NuParseIntUnk006b3e10(p);
+    int count = NuFParGetInt(p);
     if (count == 0) {
         count = 0x7fffffff;
     }
-    int b = NuParseIntUnk006b3e10(p);
+    int b = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0xd;
     prog->ops[prog->numOps++] = (short)count;
@@ -372,7 +372,7 @@ void pftaRepend(NuParse *p) {
 
 void pftaUntiltex(NuParse *p) {
     int op = ParGetCC(p);
-    int value = NuParseIntUnk006b3e10(p);
+    int value = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0xf;
     prog->ops[prog->numOps++] = (short)op;
@@ -386,28 +386,28 @@ void pftaEnd(NuParse *p) {
 
 void pftaScriptname(NuParse *p) {
     char *dst;
-    NuParseUnk006b1710(p);
+    NuFParGetWord(p);
     dst = g_texAnmProg->name;
     p->token[0x20] = 0;
     strcpy(dst, p->token);
 }
 
 // Not yet named (nufpar / numemblk ranges); saga names in comments.
-extern "C" NuParse *NuParseOpenUnk006b66e0(int file); // NuFParOpen
+extern "C" NuParse *NuFParOpen(int file); // NuFParOpen
 
-extern "C" void NuParsePushComUnk006aada0(NuParse *p, void *t); // NuFParPushCom
+extern "C" void NuFParPushCom(NuParse *p, void *t); // NuFParPushCom
 
-extern "C" int NuParseLineUnk006b6540(NuParse *p); // NuFParGetLine
+extern "C" int NuFParGetLine(NuParse *p); // NuFParGetLine
 
-extern "C" int NuParseInterpretUnk006b4080(NuParse *p); // NuFParInterpretWord
+extern "C" int NuFParInterpretWord(NuParse *p); // NuFParInterpretWord
 
-extern "C" void NuParseCloseUnk006aafa0(NuParse *p); // NuFParClose
+extern "C" void NuFParClose(NuParse *p); // NuFParClose
 
 void NuTexAnimProgInit(NuTexAnmProg *prog);
 
 void NuTexAnimProgAssembleEnd(NuTexAnmProg *prog);
 extern unsigned char g_texAnmComTab[];
-extern NuTexAnmProg *g_texAnmProgs;
+extern NuTexAnmProg *GHGTextureProgramsPC;
 
 NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end, int p4) {
     NuTexAnmProg *prog;
@@ -418,51 +418,51 @@ NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end, int
     if (buffer != NULL) {
         prog = (NuTexAnmProg *)((buffer->addr + 3) & ~3u);
     } else {
-        prog = (NuTexAnmProg *)NuMemAllocUnk006b8890(1024, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 978);
+        prog = (NuTexAnmProg *)NuAlloc(1024, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp", 978);
         end.addr = (u32)prog + 1023;
     }
     memset(g_texAnmNames, 0, sizeof(g_texAnmNames));
     g_texAnmNumNames = 0;
     result = NULL;
-    p = NuParseOpenUnk006b66e0(file);
+    p = NuFParOpen(file);
     if (p != NULL) {
-        NuParsePushComUnk006aada0(p, g_texAnmComTab);
+        NuFParPushCom(p, g_texAnmComTab);
         if ((u32)(prog + 1) >= end.addr) {
-            NuErrorUnk006d46c0();
+            AnimationDiagnosticNoOp();
         }
         NuTexAnimProgInit(prog);
         g_texAnmProg = prog;
-        while (NuParseLineUnk006b6540(p) != 0) {
-            len = NuParseUnk006b1710(p);
-            if (len != 0 && NuParseInterpretUnk006b4080(p) == 0 && p->token[0] != 0 && p->token[len - 1] == ':') {
+        while (NuFParGetLine(p) != 0) {
+            len = NuFParGetWord(p);
+            if (len != 0 && NuFParInterpretWord(p) == 0 && p->token[0] != 0 && p->token[len - 1] == ':') {
                 i32 label;
                 p->token[len - 1] = 0;
                 label = LabTabFind(p->token);
-                g_texAnmNameOp[label] = g_texAnmProg->numOps;
+                TextureAnimationLabelOffsetsPrivate[label] = g_texAnmProg->numOps;
             }
             if ((u32)(prog->ops + prog->numOps) >= end.addr) {
-                NuErrorUnk006d46c0();
+                AnimationDiagnosticNoOp();
             }
         }
         if (buffer != NULL) {
             buffer->addr = (u32)(prog->ops + prog->numOps);
         }
-        NuParseCloseUnk006aafa0(p);
+        NuFParClose(p);
         NuTexAnimProgAssembleEnd(prog);
-        head = g_texAnmProgs;
+        head = GHGTextureProgramsPC;
         prog->f0 = (int)head;
         if (head != NULL) {
             head->f4 = (int)prog;
         }
         prog->f4 = 0;
-        g_texAnmProgs = prog;
+        GHGTextureProgramsPC = prog;
         result = prog;
     }
     return result;
 }
 
 void RndrStateSetReflection(i32 reflection);
-extern i32 g_nuRndrUnk029f3b7c;
+extern i32 g_unk029f3b7c;
 
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
 typedef struct PC_TEXTURE_ANIM_ENV { // size 0xec
@@ -568,7 +568,7 @@ void TexAnmResetByID_6e9fd0(i32 id, TexAnmObj6e9fd0 *skip) {
 struct NURAND;
 
 i32 NuRand(NURAND *rand);
-extern NURAND g_texanim_rand;
+extern NURAND texanim_rand;
 
 struct Unk006ea070Material {
     u8 pad00[0x74];
@@ -633,7 +633,7 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
                     break;
                 case 10:
                     if (env->call_depth >= 16) {
-                        NuErrorUnk006d46c0(env->instruction_index);
+                        AnimationDiagnosticNoOp(env->instruction_index);
                     }
                     env->return_stack[env->call_depth] = env->instruction_index + 2;
                     ++env->call_depth;
@@ -641,18 +641,18 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
                     break;
                 case 12:
                     if (env->call_depth == 0) {
-                        NuErrorUnk006d46c0(env->instruction_index);
+                        AnimationDiagnosticNoOp(env->instruction_index);
                     }
                     --env->call_depth;
                     env->instruction_index = env->return_stack[env->call_depth];
                     break;
                 case 13:
                     if (env->loop_depth >= 16) {
-                        NuErrorUnk006d46c0(env->instruction_index);
+                        AnimationDiagnosticNoOp(env->instruction_index);
                     }
                     env->loop_counts[env->loop_depth] = program->ops[env->instruction_index + 1];
                     if (program->ops[env->instruction_index + 2] != 0) {
-                        env->loop_counts[env->loop_depth] += NuRand(&g_texanim_rand) % program->ops[env->instruction_index + 2];
+                        env->loop_counts[env->loop_depth] += NuRand(&texanim_rand) % program->ops[env->instruction_index + 2];
                     }
                     env->instruction_index += 3;
                     env->loop_starts[env->loop_depth] = env->instruction_index;
@@ -660,7 +660,7 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
                     break;
                 case 14:
                     if (env->loop_depth == 0) {
-                        NuErrorUnk006d46c0(env->instruction_index);
+                        AnimationDiagnosticNoOp(env->instruction_index);
                     }
                     if (env->loop_counts[env->loop_depth - 1] == 0) {
                         --env->loop_depth;
@@ -672,7 +672,7 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
                     break;
                 case 15:
                     if (env->loop_depth == 0) {
-                        NuErrorUnk006d46c0(env->instruction_index);
+                        AnimationDiagnosticNoOp(env->instruction_index);
                     }
                     if (!EvalVars(program->ops[env->instruction_index + 1], env->texture_index, program->ops[env->instruction_index + 2]) &&
                         env->loop_counts[env->loop_depth - 1] != 0) {
@@ -694,18 +694,18 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
                     env->instruction_index += 2;
                     env->wait_remaining += env->wait_base;
                     if (env->wait_random != 0) {
-                        env->wait_remaining += NuRand(&g_texanim_rand) % env->wait_random;
+                        env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
                     }
                     done = 1;
                     break;
                 case 1:
-                    env->texture_index = NuRand(&g_texanim_rand) % program->ops[env->instruction_index + 1];
+                    env->texture_index = NuRand(&texanim_rand) % program->ops[env->instruction_index + 1];
                     material->tex_id = env->texture_ids[env->texture_index];
                     material->diffuse_map_tex_id = env->texture_ids[env->texture_index] & 0x7fff;
                     env->instruction_index += 2;
                     env->wait_remaining += env->wait_base;
                     if (env->wait_random != 0) {
-                        env->wait_remaining += NuRand(&g_texanim_rand) % env->wait_random;
+                        env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
                     }
                     done = 1;
                     break;
@@ -718,13 +718,13 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
                     env->instruction_index += 4;
                     env->wait_remaining += env->wait_base;
                     if (env->wait_random != 0) {
-                        env->wait_remaining += NuRand(&g_texanim_rand) % env->wait_random;
+                        env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
                     }
                     done = 1;
                     break;
                 case 3: {
                     i32 range = program->ops[env->instruction_index + 2] - program->ops[env->instruction_index + 1] + 1;
-                    i32 texture = program->ops[env->instruction_index + 1] + NuRand(&g_texanim_rand) % range;
+                    i32 texture = program->ops[env->instruction_index + 1] + NuRand(&texanim_rand) % range;
                     env->texture_index =
                         UNK_006ea070_MIN(program->ops[env->instruction_index + 4],
                                          UNK_006ea070_MAX(program->ops[env->instruction_index + 3], env->texture_index + texture));
@@ -733,7 +733,7 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
                     env->instruction_index += 5;
                     env->wait_remaining += env->wait_base;
                     if (env->wait_random != 0) {
-                        env->wait_remaining += NuRand(&g_texanim_rand) % env->wait_random;
+                        env->wait_remaining += NuRand(&texanim_rand) % env->wait_random;
                     }
                     done = 1;
                     break;
@@ -741,7 +741,7 @@ void NuTexAnimEnvProc(PC_TEXTURE_ANIM_ENV *env) {
                 case 4:
                     env->wait_remaining += program->ops[env->instruction_index + 1];
                     if (program->ops[env->instruction_index + 2] != 0) {
-                        env->wait_remaining += NuRand(&g_texanim_rand) % program->ops[env->instruction_index + 2];
+                        env->wait_remaining += NuRand(&texanim_rand) % program->ops[env->instruction_index + 2];
                     }
                     env->instruction_index += 3;
                     done = 1;
@@ -799,7 +799,7 @@ void NuTexAnimResetList(TEXTURE_ANIMATION *animation) {
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
 
 static i32 nutexanm_critical_section = -1;
-extern u16 g_unk00978258;
+extern u16 script_mask;
 
 struct NuTexAnmNode {
     i32 key;
@@ -808,7 +808,7 @@ struct NuTexAnmNode {
 };
 
 extern NuTexAnmNode *g_nta_list;
-extern NuTexAnmNode *g_nta_free;
+extern NuTexAnmNode *ntal_free;
 
 static __forceinline void NuTexAnimWarning(const char *message) {
 }
@@ -819,12 +819,12 @@ void NuTexAnimAddList(void *animation) {
         return;
     }
     NuThreadCriticalSectionBegin(nutexanm_critical_section);
-    if (g_nta_free != NULL) {
-        NuTexAnmNode *node = g_nta_free;
-        if (g_nta_free->next == NULL) {
+    if (ntal_free != NULL) {
+        NuTexAnmNode *node = ntal_free;
+        if (ntal_free->next == NULL) {
             NuTexAnimWarning("Ran out of texture anim slots!");
         }
-        g_nta_free = g_nta_free->next;
+        ntal_free = ntal_free->next;
         node->next = g_nta_list;
         node->prev = NULL;
         node->key = (i32)animation;
@@ -849,8 +849,8 @@ void FUN_006ea730(i32 key) {
             } else {
                 g_nta_list = n->next;
             }
-            n->next = g_nta_free;
-            g_nta_free = n;
+            n->next = ntal_free;
+            ntal_free = n;
             NuThreadCriticalSectionEnd(nutexanm_critical_section);
             return;
         }
@@ -860,7 +860,7 @@ void FUN_006ea730(i32 key) {
 }
 
 void SetUnk00978258(u16 v) {
-    g_unk00978258 = v;
+    script_mask = v;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1040,11 +1040,11 @@ struct DwaWeightBlock {
     f32 values[128];
 };
 
-extern void NuAnimDataCalcTimeV2(DwaAnim *anim, f32 frame, DwaTime *t);
+extern void NuAnimData2CalcTime(DwaAnim *anim, f32 frame, DwaTime *t);
 
 extern f32 NuAnimCurve2CalcValEx(void *cell, DwaTime *t, i32 type);
 
-extern void *NuRndrAllocDWABlock(i32 count);
+extern void *NuRndrCreateBlendShapeDeformerWeightsArray(i32 count);
 
 extern void **NuRndrCreateBlendShapeDWAPointers(i32 count);
 
@@ -1164,7 +1164,7 @@ void **NuHGobjEvalDwa(i32 render_count, i16 *render_indices, NUANIM_LEGACY_HEADE
                         continue;
                     }
                     if (node >= animation->chunks[time.chunk]->node_count) {
-                        weights_by_render[render] = NuRndrAllocDWABlock(0);
+                        weights_by_render[render] = NuRndrCreateBlendShapeDeformerWeightsArray(0);
                         continue;
                     }
                 } else {
@@ -1173,10 +1173,10 @@ void **NuHGobjEvalDwa(i32 render_count, i16 *render_indices, NUANIM_LEGACY_HEADE
                 if (animation->chunks[time.chunk]->curve_sets[node] != NULL) {
                     curve_count = animation->chunks[time.chunk]->curve_sets[node]->curve_count;
                 } else {
-                    weights_by_render[render] = NuRndrAllocDWABlock(0);
+                    weights_by_render[render] = NuRndrCreateBlendShapeDeformerWeightsArray(0);
                     continue;
                 }
-                weights = (DwaWeightBlock *)NuRndrAllocDWABlock(curve_count);
+                weights = (DwaWeightBlock *)NuRndrCreateBlendShapeDeformerWeightsArray(curve_count);
                 weights_by_render[render] = weights;
                 if (weights == NULL) {
                     continue;
@@ -1216,10 +1216,10 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a, f32 f
     i32 render;
     if ((animation_a != NULL || animation_b != NULL) && count != 0) {
         if (animation_a != NULL) {
-            NuAnimDataCalcTimeV2(animation_a, frame_a, &time_a);
+            NuAnimData2CalcTime(animation_a, frame_a, &time_a);
         }
         if (animation_b != NULL) {
-            NuAnimDataCalcTimeV2(animation_b, frame_b, &time_b);
+            NuAnimData2CalcTime(animation_b, frame_b, &time_b);
         }
         if (indices == NULL) {
             count = 1;
@@ -1257,7 +1257,7 @@ void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a, f32 f
                     count_b = 0;
                 }
                 curves = count_a > count_b ? count_a : count_b;
-                weights = (DwaWeightBlock *)NuRndrAllocDWABlock(curves);
+                weights = (DwaWeightBlock *)NuRndrCreateBlendShapeDeformerWeightsArray(curves);
                 result[render] = weights;
                 if (weights == NULL) {
                     continue;
@@ -1435,14 +1435,14 @@ extern i32 g_nuRndrUnk029f3bec;
 
 extern "C" void NuRndrStartReflectionRender(i32 value) {
     g_nuRndrUnk029f3bec = value;
-    g_nuRndrUnk029f3b7c = 1;
+    g_unk029f3b7c = 1;
     RndrStateSetReflection(1);
 }
 
 // name is a Mac pairing hint (gapfill): verify
 // from saga nu2api/nu3d/nurndr_plain.cpp
 extern "C" void NuRndrEndReflectionRender(void) {
-    g_nuRndrUnk029f3b7c = 0;
+    g_unk029f3b7c = 0;
     RndrStateSetReflection(0);
 }
 
@@ -1452,7 +1452,7 @@ float NuRandFloatSeeded(unsigned int *seed);
 
 extern "C" int NuWindRand(void);
 
-f32 FUN_006d4930(i32 angle);
+f32 NuSinApprox(i32 angle);
 extern f32 global_windspeed;
 extern f32 global_windscale;
 
@@ -1504,12 +1504,12 @@ static void WindShearComponentsPC(f32 *shear_x, f32 *shear_z, i32 wind_scale, i3
     f32 speed = (f32)(((f64)wind_speed / 65535.0) * global_windspeed);
     f32 random_phase = Unk006eb900Phase(wind_speed);
     f32 phase = (f32)(g_unk00ae05e4 * 30.0) * speed + random_phase;
-    f32 sin_half = (f32)((f32)(FUN_006d4930((i32)(((f32)(phase * (f64)2.1f)) * 10430.3779296875)) * 0.5) * kWindShearScale);
-    f64 sin_sum = sin_half + FUN_006d4930((i32)(phase * 10430.3779296875));
-    *shear_x = (f32)((sin_sum + (f32)(FUN_006d4930((i32)(((f32)(phase * (f64)4.2f)) * 10430.3779296875)) * 0.25)) * amplitude);
-    f32 cos_half = (f32)((f32)(FUN_006d4930(0x4000 - (i32)(((f32)(phase * (f64)2.3f)) * -10430.3779296875)) * 0.5) * kWindShearScale);
-    f64 cos_sum = FUN_006d4930(0x4000 - (i32)(((f32)(phase * (f64)1.1f)) * -10430.3779296875)) + cos_half;
-    *shear_z = (f32)((cos_sum + (f32)(FUN_006d4930(0x4000 - (i32)(((f32)(phase * (f64)4.4f)) * -10430.3779296875)) * 0.25)) * amplitude);
+    f32 sin_half = (f32)((f32)(NuSinApprox((i32)(((f32)(phase * (f64)2.1f)) * 10430.3779296875)) * 0.5) * kWindShearScale);
+    f64 sin_sum = sin_half + NuSinApprox((i32)(phase * 10430.3779296875));
+    *shear_x = (f32)((sin_sum + (f32)(NuSinApprox((i32)(((f32)(phase * (f64)4.2f)) * 10430.3779296875)) * 0.25)) * amplitude);
+    f32 cos_half = (f32)((f32)(NuSinApprox(0x4000 - (i32)(((f32)(phase * (f64)2.3f)) * -10430.3779296875)) * 0.5) * kWindShearScale);
+    f64 cos_sum = NuSinApprox(0x4000 - (i32)(((f32)(phase * (f64)1.1f)) * -10430.3779296875)) + cos_half;
+    *shear_z = (f32)((cos_sum + (f32)(NuSinApprox(0x4000 - (i32)(((f32)(phase * (f64)4.4f)) * -10430.3779296875)) * 0.25)) * amplitude);
 }
 
 struct Blk8 {
@@ -1524,7 +1524,7 @@ extern i32 g_unk00b108e0;
 i32 SetRndrBlock(Blk8 *src, i32 value) {
     g_unk029f23a8 = *src;
     g_unk029f2798 = value;
-    g_rndr_state_global_id += 1;
+    PCRndrGlobalId += 1;
     g_unk00b10670 += 1;
     g_unk00b108e0 = 0;
     return 1;
@@ -1865,14 +1865,14 @@ void Unk_SetPostBlock(void *unused, Unk714980Block *src) {
     }
 }
 
-extern i32 g_unk029f3bf8;
+extern i32 NuRndrDoingScreenGrab;
 
 void Unk_006ec390(Unk714a70Block *src) {
     g_unk029f285c = *src;
     if ((f32)g_unk029f285c.f10 == 0.0f || g_unk029f285c.f4 == 0.0f || g_unk029f285c.f8 == 0.0f) {
         g_unk029f285c.enabled = 0;
     }
-    if (g_unk029f3bf8 != 0) {
+    if (NuRndrDoingScreenGrab != 0) {
         g_unk029f285c.enabled = 0;
     }
 }
@@ -1887,7 +1887,7 @@ void Unk_SetFogParams(f32 a, f32 b, f32 c) {
     if (a == 0.0f || b == 0.0f) {
         g_unk029f285c.enabled = 0;
     }
-    if (g_unk029f3bf8 != 0) {
+    if (NuRndrDoingScreenGrab != 0) {
         g_unk029f285c.enabled = 0;
     }
 }
@@ -1942,7 +1942,7 @@ extern "C" void NuAccumulationMotionBlurParams(i32 frames, f32 blend, f32 mode) 
     currentScene.accumulation_mode = mode;
 }
 
-extern i32 g_unk029f3bb8;
+extern i32 motionBlurAccumActiveThisFrame;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 extern "C" void NuAccumulationMotionBlurEffect(i32 frames, f32 blend, f32 mode, i32 speed_enabled) {
@@ -1952,7 +1952,7 @@ extern "C" void NuAccumulationMotionBlurEffect(i32 frames, f32 blend, f32 mode, 
     currentScene.accumulation_frames = frames;
     currentScene.accumulation_mode = mode;
     currentScene.accumulation_speed_enabled = speed_enabled;
-    g_unk029f3bb8 = 1;
+    motionBlurAccumActiveThisFrame = 1;
 }
 
 extern int g_shadowMethod;
@@ -2071,7 +2071,7 @@ i32 FUN_006eb3c0(void) {
     g_unk029f27d4 = 0;
     g_unk029f27d8 = 0;
     *(i32 *)&g_unk029f2808 = 0;
-    g_unk029f27e8 = 0;
+    g_ShadowDirty = 0;
     g_unk029f27ec = 0;
     g_unklb1x029f2b7c = 0;
     g_unklb1x029f2b80 = 0;

@@ -469,7 +469,7 @@ nuvec_s *GizmoPickup_GetPos(GIZMO *gizmo) {
 }
 
 void GizmoPickups_PostLoad(void *a, void *b);
-i32 pickup_gizmotype_id = -1;
+i32 gizmopickup_typeid = -1;
 
 extern "C" i32 EdFileReadInt(void);
 
@@ -553,6 +553,6 @@ ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id) {
     addtype.fns.pre_load_fn = NULL;
     addtype.fns.post_load_fn = GizmoPickups_PostLoad;
     addtype.fns.add_level_sfx_fn = NULL;
-    pickup_gizmotype_id = type_id;
+    gizmopickup_typeid = type_id;
     return &addtype;
 }

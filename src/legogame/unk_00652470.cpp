@@ -15,7 +15,7 @@ i32 saveload_slotused[6] = {0};
 extern char g_saveGameName[];
 
 char *slotname(i32 slot) {
-    sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, (const char *)g_unk00921b0c);
+    sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, (const char *)PcProductName);
     return g_saveGameName;
 }
 
@@ -24,7 +24,7 @@ extern char g_savePath2[];
 
 extern void PcCreateUserFolder(char *path);
 
-extern void _NuFileCreateDir(char *path);
+extern void NuFileCreateDir(char *path);
 
 void createslotfolder(i32 slot) {
     i32 i;
@@ -34,7 +34,7 @@ void createslotfolder(i32 slot) {
     do {
         g_savePath2[i] = g_savePath1[i];
     } while (g_savePath1[i++] != 0);
-    _NuFileCreateDir(g_savePath2);
+    NuFileCreateDir(g_savePath2);
 }
 
 // from saga-pc nu2api/socksysall.c
@@ -136,9 +136,9 @@ struct PC_SAVE_HEADER {
     WCHAR date_time[1024];        // 0x1828
 };
 
-extern "C++" i32 PcGetValue009d5900(void);
+extern "C++" i32 PcApiGetCallBufferCount(void);
 
-extern "C++" void *PcGetValue009d58fc(void);
+extern "C++" void *PcApiGetCallBuffer(void);
 
 i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
     PC_SAVE_HEADER header;
@@ -157,8 +157,8 @@ i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
     header.size = sizeof(header);
     header.reserved_0c = 0;
     header.reserved_10 = 0;
-    header.api_data_size = PcGetValue009d5900();
-    NuMemCpy(header.metadata, g_unk009cc728, 16);
+    header.api_data_size = PcApiGetCallBufferCount();
+    PCByteCopy(header.metadata, g_unk009cc728, 16);
     header.reserved_caption[0] = 0;
     GetDateFormatA(LOCALE_USER_DEFAULT, 0, NULL, NULL, date_time, 64);
     strcat(date_time, " ");
@@ -169,8 +169,8 @@ i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
     sprintf(date_time, "Save Slot %d", slot);
     MultiByteToWideChar(0, 0, date_time, 1024, header.slot_caption, 1024);
     fwrite(&header, sizeof(header), 1, file);
-    if (PcGetValue009d58fc() != NULL) {
-        fwrite(PcGetValue009d58fc(), PcGetValue009d5900(), 1, file);
+    if (PcApiGetCallBuffer() != NULL) {
+        fwrite(PcApiGetCallBuffer(), PcApiGetCallBufferCount(), 1, file);
     }
     fwrite(buffer, size, 1, file);
     fwrite(&hash, 4, 1, file);
@@ -201,7 +201,7 @@ i32 saveloadLoadSlot(i32 slot, void *buffer, i32 size) {
 extern "C++" void Unk_00718b70(char *s);
 
 i32 FUN_00652b70(i32 slot) {
-    sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, (const char *)g_unk00921b0c);
+    sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, (const char *)PcProductName);
     Unk_00718b70(g_saveGameName);
     return 1;
 }
@@ -249,14 +249,14 @@ void Unk_00652ca0(void) {
 }
 
 extern "C++" void Unk_00718b70(char *s);
-extern i32 g_saveSlotPrev;
+extern i32 saveload_autosave;
 
 void SaveGame_SetSlotName(i32 slot) {
-    sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, (const char *)g_unk00921b0c);
+    sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, (const char *)PcProductName);
     Unk_00718b70(g_saveGameName);
     saveload_slotid = slot;
-    if (g_saveSlotPrev == slot) {
-        g_saveSlotPrev = -1;
+    if (saveload_autosave == slot) {
+        saveload_autosave = -1;
     }
 }
 

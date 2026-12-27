@@ -15,28 +15,28 @@ struct RIPPLEEFFECT_s {
 };
 
 i32 NuFParGetWord(NUFPAR *parser);
-extern RIPPLEEFFECT_s *RE_rippleeffect;
+extern RIPPLEEFFECT_s *RippleEffectsCurrent;
 
 i32 NuFParGetInt(NUFPAR *parser);
 
 void RE_texture_name(NUFPAR *parser) {
     if (NuFParGetWord(parser) && NuStrLen(parser->word_buf) < 16) {
-        NuStrCpy(RE_rippleeffect->texture_name, parser->word_buf);
+        NuStrCpy(RippleEffectsCurrent->texture_name, parser->word_buf);
     }
 }
 
 void RE_start_colour(NUFPAR *parser) {
-    RE_rippleeffect->start_color[0] = NuFParGetInt(parser);
-    RE_rippleeffect->start_color[1] = NuFParGetInt(parser);
-    RE_rippleeffect->start_color[2] = NuFParGetInt(parser);
-    RE_rippleeffect->start_color[3] = NuFParGetInt(parser);
+    RippleEffectsCurrent->start_color[0] = NuFParGetInt(parser);
+    RippleEffectsCurrent->start_color[1] = NuFParGetInt(parser);
+    RippleEffectsCurrent->start_color[2] = NuFParGetInt(parser);
+    RippleEffectsCurrent->start_color[3] = NuFParGetInt(parser);
 }
 
 void RE_end_colour(NUFPAR *parser) {
-    RE_rippleeffect->end_color[0] = NuFParGetInt(parser);
-    RE_rippleeffect->end_color[1] = NuFParGetInt(parser);
-    RE_rippleeffect->end_color[2] = NuFParGetInt(parser);
-    RE_rippleeffect->end_color[3] = NuFParGetInt(parser);
+    RippleEffectsCurrent->end_color[0] = NuFParGetInt(parser);
+    RippleEffectsCurrent->end_color[1] = NuFParGetInt(parser);
+    RippleEffectsCurrent->end_color[2] = NuFParGetInt(parser);
+    RippleEffectsCurrent->end_color[3] = NuFParGetInt(parser);
 }
 
 struct RIPPLE_NODE {
@@ -99,15 +99,15 @@ struct NURND_VERTEX3D {
 f32 NuFParGetFloat(NUFPAR *parser);
 
 void RE_life(NUFPAR *parser) {
-    RE_rippleeffect->lifetime = NuFParGetFloat(parser);
+    RippleEffectsCurrent->lifetime = NuFParGetFloat(parser);
 }
 
 void RE_start_radius(NUFPAR *parser) {
-    RE_rippleeffect->initial_size = NuFParGetFloat(parser);
+    RippleEffectsCurrent->initial_size = NuFParGetFloat(parser);
 }
 
 void RE_end_radius(NUFPAR *parser) {
-    RE_rippleeffect->end_size = NuFParGetFloat(parser);
+    RippleEffectsCurrent->end_size = NuFParGetFloat(parser);
 }
 
 #define LM_OF(w) (*(LightningManager **)((u8 *)(w) + 0x53b4))

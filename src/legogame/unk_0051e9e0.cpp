@@ -128,7 +128,7 @@ char *ParseArgumentToken(char *p, char delim, char **out) {
 extern const GUID PcPlatformPolicyClassId;
 extern const GUID PcPlatformPolicyInterfaceId;
 extern char PcExecutableFilename[];
-extern HWND g_hwnd_ad4ea4;
+extern HWND PCInputInstance;
 
 extern "C" BOOL PcIsWindowsVistaOrLater(void) {
     OSVERSIONINFOEXA info;
@@ -184,7 +184,7 @@ extern "C" i32 PcPlatformPolicy(u8 report_error) {
     }
     if (!allowed && report_error) {
         NuLanguageGet();
-        MessageBoxA(g_hwnd_ad4ea4, "You do not have sufficient permissions to play this game.", "Insufficient Permissions", MB_ICONERROR);
+        MessageBoxA(PCInputInstance, "You do not have sufficient permissions to play this game.", "Insufficient Permissions", MB_ICONERROR);
     }
     return allowed == TRUE;
 }

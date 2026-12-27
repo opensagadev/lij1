@@ -64,7 +64,7 @@ struct Unk5e2130Buf {
     void *data;
 };
 
-extern void (*g_unk00ac9434)(void *);
+extern void (*AIPathCnxHelperSysInitFn)(void *);
 struct WORLDINFO_s;
 
 void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, Unk5e2130Buf *b) {
@@ -73,8 +73,8 @@ void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, Unk5e2130Buf *b) {
             memset(b->data, 0, b->count * 20);
             b->count = 0;
         }
-        if (g_unk00ac9434 != 0) {
-            g_unk00ac9434(ctx);
+        if (AIPathCnxHelperSysInitFn != 0) {
+            AIPathCnxHelperSysInitFn(ctx);
         }
     }
 }

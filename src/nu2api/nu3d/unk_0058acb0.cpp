@@ -43,28 +43,28 @@ struct SubPos0058ace0 {
     i32 v[5];
 };
 
-SubParser0058ace0 *_NuFParCreate(char *filename);
+SubParser0058ace0 *NuFParCreate(char *filename);
 
 void NuFParGetPos(SubParser0058ace0 *p, SubPos0058ace0 *pos);
 
 void NuFParSetPos(SubParser0058ace0 *p, SubPos0058ace0 *pos);
 
-int _NuFParGetLine(SubParser0058ace0 *p);
+int NuFParGetLine(SubParser0058ace0 *p);
 
-int _NuFParGetWord(SubParser0058ace0 *p);
+int NuFParGetWord(SubParser0058ace0 *p);
 
-f32 _NuFParGetFloatRDP(SubParser0058ace0 *p);
+f32 NuFParGetFloatRDP(SubParser0058ace0 *p);
 struct nufpar_s;
 
 void NuFParDestroy(nufpar_s *p);
 
-int _NuStrICmp(const char *a, const char *b);
+int NuStrICmp(const char *a, const char *b);
 
-int _NuStrLen(const char *s);
+int NuStrLen(const char *s);
 
-int _NuStrCpy(char *dst, const char *src);
+int NuStrCpy(char *dst, const char *src);
 
-char *_NuStringTableGetByName(char *name);
+char *NuStringTableGetByName(char *name);
 
 void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end, u32 arg) {
     SubPos0058ace0 pos;
@@ -74,34 +74,34 @@ void _NuFmvInitSubtitles(char *filename, VARIPTR *mem, VARIPTR mem_end, u32 arg)
     g_unk00a8f120 = arg;
     g_unk00a8f110 = 0;
     if (filename != 0) {
-        SubParser0058ace0 *p = _NuFParCreate(filename);
+        SubParser0058ace0 *p = NuFParCreate(filename);
         if (p != 0) {
             NuFParGetPos(p, &pos);
-            _NuFParGetLine(p);
+            NuFParGetLine(p);
             if (*p->line != 0) {
-                _NuFParGetWord(p);
-                if (_NuStrICmp("FROMSTRINGS", p->word) == 0) {
+                NuFParGetWord(p);
+                if (NuStrICmp("FROMSTRINGS", p->word) == 0) {
                     from_strings = 1;
                 } else {
                     NuFParSetPos(p, &pos);
                 }
             }
             SubEntry0058ace0 *e = (SubEntry0058ace0 *)mem_end.void_ptr - 1;
-            _NuFParGetLine(p);
+            NuFParGetLine(p);
             while (*p->line != 0) {
-                e->time = _NuFParGetFloatRDP(p);
-                _NuFParGetWord(p);
+                e->time = NuFParGetFloatRDP(p);
+                NuFParGetWord(p);
                 if (from_strings != 0) {
-                    e->text = _NuStringTableGetByName(p->word);
+                    e->text = NuStringTableGetByName(p->word);
                 } else {
                     char *src = p->word;
-                    int len = _NuStrLen(src);
+                    int len = NuStrLen(src);
                     char *dst = mem->char_ptr;
                     mem->char_ptr = dst + len + 1;
-                    _NuStrCpy(dst, src);
+                    NuStrCpy(dst, src);
                     e->text = dst;
                 }
-                _NuFParGetLine(p);
+                NuFParGetLine(p);
                 g_unk00a8f110++;
                 e--;
             }

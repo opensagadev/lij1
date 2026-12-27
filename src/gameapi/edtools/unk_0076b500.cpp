@@ -401,7 +401,7 @@ struct ChainOwnerB {
     }
 };
 
-extern ChainOwnerB *g_unk02a1220c;
+extern ChainOwnerB *g_chain_owner;
 
 struct Unk_0076b880_s {
     u8 unk_00[0x30];
@@ -415,20 +415,20 @@ i32 Unk_0076b880_s::Get() {
 
 // Pool news of the editor classes, tagged with the class name.
 void *Unk_0076b890(i32 size) {
-    return g_unk02a1220c->Alloc(size, 1, (i32) "EdViewItem", 0);
+    return g_chain_owner->Alloc(size, 1, (i32) "EdViewItem", 0);
 }
 
 void Unk_0076b8b0(void *p) {
-    g_unk02a1220c->Free(p, 0x20);
+    g_chain_owner->Free(p, 0x20);
 }
 
 void *Unk_0076b8f0(i32 size) {
-    return g_unk02a1220c->Alloc(size, 1, (i32) "EdView", 0);
+    return g_chain_owner->Alloc(size, 1, (i32) "EdView", 0);
 }
 
 // Pool delete of a 0x60-byte class.
 void Unk_0076b910(void *p) {
-    g_unk02a1220c->Free(p, 0x60);
+    g_chain_owner->Free(p, 0x60);
 }
 
 // Empty virtual bodies of the BaseEditor vtable (0x90aca8), as members of a
@@ -728,12 +728,12 @@ Unk_InterfaceDtorA::~Unk_InterfaceDtorA() {
 }
 
 void *Unk_0076bbf0(i32 size) {
-    return g_unk02a1220c->Alloc(size, 1, (i32) "SplinePointBlock", 0);
+    return g_chain_owner->Alloc(size, 1, (i32) "SplinePointBlock", 0);
 }
 
 // Pool delete of a 0x20-byte class.
 void Unk_0076bc10(void *p) {
-    g_unk02a1220c->Free(p, 0x20);
+    g_chain_owner->Free(p, 0x20);
 }
 
 // Empty virtual bodies of the vtable at 0x90ae1c.
@@ -767,19 +767,19 @@ void Unk_0076bc50_s::Set(i32 v) {
 }
 
 void *Unk_0076bc60(i32 size) {
-    return g_unk02a1220c->Alloc(size, 1, (i32) "SplineKnot", 0);
+    return g_chain_owner->Alloc(size, 1, (i32) "SplineKnot", 0);
 }
 
 void Unk_0076bc80(void *p) {
-    g_unk02a1220c->Free(p, 0x60);
+    g_chain_owner->Free(p, 0x60);
 }
 
 void *Unk_0076bcc0(i32 size) {
-    return g_unk02a1220c->Alloc(size, 1, (i32) "SplineObject", 0);
+    return g_chain_owner->Alloc(size, 1, (i32) "SplineObject", 0);
 }
 
 void Unk_0076bce0(void *p) {
-    g_unk02a1220c->Free(p, 0x60);
+    g_chain_owner->Free(p, 0x60);
 }
 
 Unk_InterfaceDtorB::~Unk_InterfaceDtorB() {
@@ -844,11 +844,11 @@ class BaseEditor {
 };
 
 void *Unk_0076bde0(i32 size) {
-    return g_unk02a1220c->Alloc(size, 1, (i32) "SceneObject", 0);
+    return g_chain_owner->Alloc(size, 1, (i32) "SceneObject", 0);
 }
 
 void Unk_0076be00(void *p) {
-    g_unk02a1220c->Free(p, 0x40);
+    g_chain_owner->Free(p, 0x40);
 }
 
 struct Unk_0076be40_s {
@@ -862,11 +862,11 @@ i32 Unk_0076be40_s::Get() {
 }
 
 void *Unk_0076be50(i32 size) {
-    return g_unk02a1220c->Alloc(size, 1, (i32) "SceneInstance", 0);
+    return g_chain_owner->Alloc(size, 1, (i32) "SceneInstance", 0);
 }
 
 void Unk_0076be70(void *p) {
-    g_unk02a1220c->Free(p, 0xe0);
+    g_chain_owner->Free(p, 0xe0);
 }
 
 // A class with two bases (vtables 0x86805c and, at +0xc, 0x90ae1c). It runs
@@ -1164,7 +1164,7 @@ void ClassEditorView::Unk76c330() {
 }
 
 extern f32 g_unk0097a6a4;
-extern NUVEC g_unk029f39b0;
+extern NUVEC g_nuWindCamX;
 
 void Unk_0076c370(f32 value) {
     g_unk0097a6a4 = value;
@@ -1181,7 +1181,7 @@ i32 Unk76c390(NUVEC *p) {
     i32 result = 1;
 
     if (g_unk0097a6a4 > 0.0f) {
-        a = g_unk029f39b0;
+        a = g_nuWindCamX;
         d.x = a.x - p->x;
         d.y = a.y - p->y;
         d.z = a.z - p->z;
@@ -1272,7 +1272,7 @@ void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);
 
 void Unk0076d5f0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius, i32 segments, i32 colour, i32 cap_bottom, i32 cap_top);
 
-void NuPrimFlushCount2(void);
+void NuPrim3DEnd(void);
 
 void Unk0076c570(NUVEC *a, NUVEC *b, NUVEC *c, i32 *colour) {
     FUN_006cc6a0(0xc, 5, EdDrawMtl[0], NewMtx);
@@ -1286,7 +1286,7 @@ void Unk0076c570(NUVEC *a, NUVEC *b, NUVEC *c, i32 *colour) {
     NuPrim2DAddXYZInline(b->x, b->y, b->z);
     NuPrim2DAddCLR(vertex_colour);
     NuPrim2DAddXYZInline(c->x, c->y, c->z);
-    NuPrimFlushCount2();
+    NuPrim3DEnd();
 }
 
 // from saga-pc editor/edlevelall.cpp
@@ -1582,7 +1582,7 @@ void Unk_Vt90b3b0Bodies::V7(i32) {
 
 EdString::~EdString() {
     if (data != NULL) {
-        g_unk02a1220c->Release((ChainNodeB *)data, *(u8 *)data, 0);
+        g_chain_owner->Release((ChainNodeB *)data, *(u8 *)data, 0);
     }
 }
 
@@ -1591,15 +1591,15 @@ void EdString::Set(const char *value) {
     if (value != NULL) {
         u32 size = NuStrLen(value) + 2;
         if (data != NULL && size > *(u8 *)data) {
-            g_unk02a1220c->Release((ChainNodeB *)data, *(u8 *)data, 0);
+            g_chain_owner->Release((ChainNodeB *)data, *(u8 *)data, 0);
             data = NULL;
         }
         if (data == NULL) {
-            g_unk02a1220c->AllocString(data, size);
+            g_chain_owner->AllocString(data, size);
         }
         NuStrNCpy(data + 1, value, 250);
     } else if (data != NULL) {
-        g_unk02a1220c->Release((ChainNodeB *)data, *(u8 *)data, 0);
+        g_chain_owner->Release((ChainNodeB *)data, *(u8 *)data, 0);
         data = NULL;
     }
 }
@@ -2205,7 +2205,7 @@ void Unk0076d5f0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius, i32
 
     if (NewPrim != EDDRAW_PRIM_NONE) {
         if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
-            NuPrimFlushCount2();
+            NuPrim3DEnd();
         }
         NewPrim = EDDRAW_PRIM_NONE;
     }
@@ -2260,7 +2260,7 @@ void Unk0076d5f0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius, i32
     }
     if (NewPrim != EDDRAW_PRIM_NONE) {
         if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
-            NuPrimFlushCount2();
+            NuPrim3DEnd();
         }
         NewPrim = EDDRAW_PRIM_NONE;
     }

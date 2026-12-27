@@ -96,7 +96,7 @@ void NuWindAnimate(NUWIND *wind, f32 frame_time) {
 }
 struct Unk6c17e0;
 
-void FUN_006c17e0(Unk6c17e0 *o);
+void NuDisplayListResetStateCache(Unk6c17e0 *o);
 
 void NuMemSet128(void *dst, u8 value, i32 count);
 
@@ -138,7 +138,7 @@ typedef struct nudisplay_scene_view_s {
     void *local_state; // 0x80
 } NUDISPLAY_LIST_VIEW;
 
-f32 NuFloorF(f32 x);
+f32 NuFloor(f32 x);
 extern f64 g_unk0081e050;
 extern f64 g_unk0081e0c0;
 extern f64 g_unk00829d10;
@@ -172,29 +172,29 @@ static __forceinline void Unk6f6d40Lookup(f32 *table, f32 *out, f32 u, f32 v) {
     i32 ix = (i32)(u * g_unk00869ca8);
     f32 *p = table - (((iy << 8) + ix) << 2);
     cell = *p++;
-    c0.x = NuFloorF(cell);
+    c0.x = NuFloor(cell);
     c0.z = ((cell - c0.x) - g_unk0081e050) * 2.0f;
     c0.x = c0.x * g_unk00829d10 - g_unk0081e0c0;
     cell = *p++;
-    c1.x = NuFloorF(cell);
+    c1.x = NuFloor(cell);
     c1.z = ((cell - c1.x) - g_unk0081e050) * 2.0f;
     c1.x = c1.x * g_unk00829d10 - g_unk0081e0c0;
     cell = *p++;
-    c2.x = NuFloorF(cell);
+    c2.x = NuFloor(cell);
     c2.z = ((cell - c2.x) - g_unk0081e050) * 2.0f;
     c2.x = c2.x * g_unk00829d10 - g_unk0081e0c0;
     cell = *p++;
-    c3.x = NuFloorF(cell);
+    c3.x = NuFloor(cell);
     c3.z = ((cell - c3.x) - g_unk0081e050) * 2.0f;
     c3.x = c3.x * g_unk00829d10 - g_unk0081e0c0;
     t = u * g_unk00869ca0;
-    f32 fu = t - NuFloorF(t);
+    f32 fu = t - NuFloor(t);
     r0.x = c0.x * (1.0f - fu) + c1.x * fu;
     r0.z = c0.z * (1.0f - fu) + c1.z * fu;
     r1.x = c2.x * (1.0f - fu) + c3.x * fu;
     r1.z = c2.z * (1.0f - fu) + c3.z * fu;
     t2 = v * g_unk00869ca0;
-    cell = t2 - NuFloorF(t2);
+    cell = t2 - NuFloor(t2);
     ((nuvec_s *)out)->x = r0.x * (1.0f - cell) + r1.x * cell;
     ((nuvec_s *)out)->z = r0.z * (1.0f - cell) + r1.z * cell;
     out[1] = 0.0f;
@@ -273,7 +273,7 @@ static void ResetSceneBeforeFramePC(NUDISPLAY_LIST_VIEW *scene, i32 force) {
             list->scene_buffer = list->scene_buffer == 0;
         }
         list->scene_next = list->scene_first[list->scene_buffer];
-        FUN_006c17e0((Unk6c17e0 *)list->state);
+        NuDisplayListResetStateCache((Unk6c17e0 *)list->state);
     }
     scene->render_flags &= ~14u;
 }
@@ -319,7 +319,7 @@ extern "C" void NuDisplayListCreate(NUDISPLAY_LIST_VIEW *scene, u32 *buffer, u32
         lists->state = (struct nurndrlibstate_s *)((*buffer + 3) & ~3u);
         *buffer = ((*buffer + 3) & ~3u) + 0x24;
         lists->first = &first[i];
-        FUN_006c17e0((Unk6c17e0 *)lists->state);
+        NuDisplayListResetStateCache((Unk6c17e0 *)lists->state);
         ++lists;
     }
     scene->local_state = NULL;
@@ -347,7 +347,7 @@ extern "C" void NuDisplayListCreate(NUDISPLAY_LIST_VIEW *scene, u32 *buffer, u32
     ResetSceneBeforeFramePC(scene, 1);
 }
 
-extern i32 g_unk029f3c70;
+extern i32 PCDisplaySceneList;
 
 union MtlDlistPtr {
     NUDISPLAYLISTITEM *dlist_ptr;
@@ -375,7 +375,7 @@ struct DisplayListManagerView {
 
 void __fastcall DisplayInsertSortPC(NUSORTPRI *sort) {
     NUSORTPRI *previous = NULL;
-    DisplayListManagerView *manager = (DisplayListManagerView *)&g_unk029f3c70;
+    DisplayListManagerView *manager = (DisplayListManagerView *)&PCDisplaySceneList;
     NUSORTPRI *current = manager->sort_list;
     if (manager->sort_list == NULL) {
         manager->sort_list = sort;
@@ -407,15 +407,15 @@ struct MtlCursor {
 
 static i32 g_unk009786e4 = 8;
 extern "C" {
-    void FUN_006c80c0(void *, i32);
+    void NuDisplayListAddCmd87(void *, i32);
 
-    void FUN_006c80d0(void *, i32);
+    void NuDisplayListAddCmd87b(void *, i32);
 
     void NuDisplayListAddMaterialState(void *, void *);
 
-    void FUN_006c8100(void *, void *);
+    void NuDisplayListAddCmd87c(void *, void *);
 
-    void FUN_006c8110(void *, void *);
+    void NuDisplayListAddCmd87d(void *, void *);
 }
 
 static void Nu3dIncludesItemSetNext(NUDISPLAYLISTITEM *item, void *next) {
@@ -468,7 +468,7 @@ static void Nu3dIncludesItemInit(NUDISPLAYLISTITEM *item, u8 type, u8 op, void *
 // from saga-pc nu2api/nu3d_includes.cpp
 static void DisplayRemoveSortPC(NUSORTPRI *sort) {
     NUSORTPRI *previous = NULL;
-    DisplayListManagerView *manager = (DisplayListManagerView *)&g_unk029f3c70;
+    DisplayListManagerView *manager = (DisplayListManagerView *)&PCDisplaySceneList;
     NUSORTPRI *current = manager->sort_list;
     while (current != sort) {
         previous = current;
@@ -487,11 +487,11 @@ NUDISPLAYLISTITEM *NuDisplayListCreateMtlDlist(NUDISPLAYLISTITEM *unused, MtlVie
     MtlView74 *view = material;
     cursor->addr += 0x80;
     Nu3dIncludesItemInit(&items[0], 0x85, 1, items + g_unk009786e4 - 1);
-    FUN_006c80c0(items + 1, view->texture_id);
-    FUN_006c80d0(items + 2, view->texture_id);
+    NuDisplayListAddCmd87(items + 1, view->texture_id);
+    NuDisplayListAddCmd87b(items + 2, view->texture_id);
     NuDisplayListAddMaterialState(items + 3, material);
-    FUN_006c8100(items + 4, material);
-    FUN_006c8110(items + 5, material);
+    NuDisplayListAddCmd87c(items + 4, material);
+    NuDisplayListAddCmd87d(items + 5, material);
     items[6].next = items + g_unk009786e4 - 1;
     items[6].type = 0x8b;
     items[6].id = 1;
@@ -595,14 +595,14 @@ struct DLMtl6f7890 {
     i16 id;
 };
 
-extern char **g_unk029f3978;
+extern char **NuDisplayListStreamCursor;
 
 void FUN_006f7890(DLCtx6f7890 *ctx, DLMtl6f7890 *mtl) {
     if (mtl == ctx->st->cur) {
         return;
     }
-    *g_unk029f3978 = (char *)(((u32)*g_unk029f3978 + 15) & ~15);
-    char **g = g_unk029f3978;
+    *NuDisplayListStreamCursor = (char *)(((u32)*NuDisplayListStreamCursor + 15) & ~15);
+    char **g = NuDisplayListStreamCursor;
     ctx->last->arg = *g;
     char *base;
     if (mtl->id > 0 && mtl->id != ctx->st->val) {
@@ -665,12 +665,12 @@ extern "C" void NuDisplayListRecalculateMaterialStartsPC(struct nudisplay_list_s
     }
 }
 
-static void NuErrorUnk006d46c0(...) {
+static void AnimationDiagnosticNoOp(...) {
 }
 
 // Keeps the calls to the empty hook alive.
 void Unk_HookUser_006d46c0_007200b0(void *p) {
-    NuErrorUnk006d46c0(p);
+    AnimationDiagnosticNoOp(p);
 }
 
 static i32 g_unk009786e8 = 6;
@@ -678,7 +678,7 @@ static i32 g_unk009786ec = 7;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 void FUN_006f7a00(void) {
-    DisplayListManagerView *manager = (DisplayListManagerView *)&g_unk029f3c70;
+    DisplayListManagerView *manager = (DisplayListManagerView *)&PCDisplaySceneList;
     NUDISPLAY_LIST_VIEW *scene = &manager->dynamic_scene;
     i32 sort_index;
     i32 i;
@@ -787,7 +787,7 @@ void FUN_006f7a00(void) {
             }
         }
         if (index == -1) {
-            NuErrorUnk006d46c0();
+            AnimationDiagnosticNoOp();
             continue;
         }
         stream_index = -1;
@@ -855,7 +855,7 @@ void FUN_006f7a00(void) {
             }
         } else {
             if (scene->sort_count >= 0x80) {
-                NuErrorUnk006d46c0();
+                AnimationDiagnosticNoOp();
             }
             sort_index = scene->sort_count;
             scene->sort_pris[sort_index].sort_pri = key;
@@ -938,12 +938,12 @@ void FUN_006f8160(NUDISPLAY_LIST_VIEW *sc, u32 *p) {
     Unk6f8160Obj *o;
     i32 t;
     NuThreadCriticalSectionBegin(g_unk029f424c);
-    i32 n = g_unk029f3c70;
+    i32 n = PCDisplaySceneList;
     if (n >= 0x100) {
         n = Unk006d46c0Ret();
     }
     g_unk029f3c74[n] = (NUDISPLAY_LIST_VIEW *)scene;
-    *(volatile i32 *)&g_unk029f3c70 += 1;
+    *(volatile i32 *)&PCDisplaySceneList += 1;
     ResetSceneBeforeFramePC((NUDISPLAY_LIST_VIEW *)scene, 1);
     for (i32 i = 0; i < scene->node_count; i++) {
         if (numtl_renderplane != 0) {
@@ -967,11 +967,11 @@ void FUN_006f8160(NUDISPLAY_LIST_VIEW *sc, u32 *p) {
 
 void Unk_006c8630(void *scene);
 
-static void Unk_006d46e0(...) {
+static void FUN_006d46e0(...) {
 }
 
 void Unk_HookUser_006d46e0_nulgt(void *p) {
-    Unk_006d46e0(p);
+    FUN_006d46e0(p);
 }
 
 struct Unk6f8250Link {
@@ -999,13 +999,13 @@ void FUN_006f8250(NUDISPLAY_LIST_VIEW *sc) {
     if (sc != NULL) {
         NuThreadCriticalSectionBegin(g_unk029f424c);
         Unk_006c8630(sc);
-        Unk6f8250Views *list = (Unk6f8250Views *)&g_unk029f3c70;
+        Unk6f8250Views *list = (Unk6f8250Views *)&PCDisplaySceneList;
         i32 found = 0;
         i32 i;
         for (i = 0; i < list->count; i++) {
             if (list->views[i] == sc) {
                 found = 1;
-                Unk_006d46e0(scene->f0);
+                FUN_006d46e0(scene->f0);
                 break;
             }
         }
@@ -1117,7 +1117,7 @@ void NuVecMtxTransform(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 void FUN_006c86a0(Unk6f8890Special *special, NUMTX *m);
 
-static __declspec(noinline) void Unk720f40Abs(NUVEC4 *destination, NUVEC4 *source) {
+static __declspec(noinline) void NuVec4AbsPrivate(NUVEC4 *destination, NUVEC4 *source) {
     NU_FABS_STORE(destination->x, source->x);
     NU_FABS_STORE(destination->y, source->y);
     NU_FABS_STORE(destination->z, source->z);
@@ -1262,8 +1262,8 @@ void NuDisplayListUpdateSpecial(nuhspecial_s *special_) {
     NU_FABS_STORE(absolute.m00, draw_matrix.m00);
     NU_FABS_STORE(absolute.m01, draw_matrix.m01);
     NU_FABS_STORE(absolute.m02, draw_matrix.m02);
-    Unk720f40Abs((NUVEC4 *)&absolute.m10, (NUVEC4 *)&draw_matrix.m10);
-    Unk720f40Abs((NUVEC4 *)&absolute.m20, (NUVEC4 *)&draw_matrix.m20);
+    NuVec4AbsPrivate((NUVEC4 *)&absolute.m10, (NUVEC4 *)&draw_matrix.m10);
+    NuVec4AbsPrivate((NUVEC4 *)&absolute.m20, (NUVEC4 *)&draw_matrix.m20);
     f32 extent_x = absolute.m00 * extent.x + absolute.m10 * extent.y + absolute.m20 * extent.z;
     f32 extent_y = absolute.m01 * extent.x + absolute.m11 * extent.y + absolute.m21 * extent.z;
     extent.z = absolute.m02 * extent.x + absolute.m12 * extent.y + absolute.m22 * extent.z;
@@ -1484,7 +1484,7 @@ void FUN_006f9020(void) {
     ResetSceneBeforeFramePC(&g_unk029f4074, 0);
     if (g_unk00ae064c == 0) {
         i = 0;
-        if (g_unk029f3c70 > 0) {
+        if (PCDisplaySceneList > 0) {
             NUDISPLAY_LIST_VIEW **scenes = g_unk029f3c74;
             do {
                 NUDISPLAY_LIST_VIEW *scene = *scenes;
@@ -1495,7 +1495,7 @@ void FUN_006f9020(void) {
                 }
                 ++i;
                 ++scenes;
-            } while (i < g_unk029f3c70);
+            } while (i < PCDisplaySceneList);
         }
         for (sort = (Unk6f9020Node *)g_unk029f4184; sort != NULL; sort = sort->next) {
             sort->flags &= ~2u;
@@ -1511,7 +1511,7 @@ void NuDisplayListFlagScenes(void) {
     i32 i;
     NuThreadCriticalSectionBegin(g_unk029f424c);
     i = 0;
-    if (g_unk029f3c70 > 0) {
+    if (PCDisplaySceneList > 0) {
         NUDISPLAY_LIST_VIEW **scenes = g_unk029f3c74;
         do {
             NUDISPLAY_LIST_VIEW *scene = *scenes;
@@ -1520,7 +1520,7 @@ void NuDisplayListFlagScenes(void) {
             }
             ++i;
             ++scenes;
-        } while (i < g_unk029f3c70);
+        } while (i < PCDisplaySceneList);
     }
     if ((g_unk029f4074.render_flags & 2) != 0) {
         g_unk029f4074.render_flags |= 8;
@@ -1564,7 +1564,7 @@ void NuDisplayListAnimateMtls(f32 frame_time) {
                 switch (animation->u_mode) {
                     case 2:
                         material->shader.animation_offsets[layer][0] += animation->u_frequency * frame_time;
-                        material->shader.animation_offsets[layer][0] -= NuFloorF(material->shader.animation_offsets[layer][0]);
+                        material->shader.animation_offsets[layer][0] -= NuFloor(material->shader.animation_offsets[layer][0]);
                         u = material->shader.animation_offsets[layer][0];
                         break;
                     case 3:
@@ -1578,7 +1578,7 @@ void NuDisplayListAnimateMtls(f32 frame_time) {
                 switch (animation->v_mode) {
                     case 2:
                         material->shader.animation_offsets[layer][1] += animation->v_frequency * frame_time;
-                        material->shader.animation_offsets[layer][1] -= NuFloorF(material->shader.animation_offsets[layer][1]);
+                        material->shader.animation_offsets[layer][1] -= NuFloor(material->shader.animation_offsets[layer][1]);
                         v = material->shader.animation_offsets[layer][1];
                         break;
                     case 3:
@@ -1678,7 +1678,7 @@ struct PartList_s;
 void FUN_006cb7a0(PartList_s *list, void *state);
 
 i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip, i32 clip_screen);
-extern u8 g_unkb10650[];
+extern u8 g_unk00b10650[];
 
 // The fields NuDisplayListBurstRndrSpecial reads.
 struct Unk721a80ClipObject { // size 0xc
@@ -1745,7 +1745,7 @@ void NuDisplayListBurstRndrSpecial(nuhspecial_s *handle, u32 count, NUMTX *matri
         NUMTL *display_material = scene->display_materials[object->material_ids[material]];
         NUDISPLAYLIST *list = display_material->display_list;
         ((u8 *)scene->material_used[(scene->render_flags >> 15) & 1])[list->material_id / 8] |= (u8)(1 << (list->material_id % 8));
-        FUN_006cb7a0((PartList_s *)list, g_unkb10650);
+        FUN_006cb7a0((PartList_s *)list, g_unk00b10650);
         VARIPTR *buffer = NuDisplayListLinkItems((Unk006c81b0Item *)list, visible_count * 2);
         u32 i;
         if (scene->items[object->item_indices[material]].type != 0x8f) {
@@ -1807,7 +1807,7 @@ static void DisplayListProcessGeomPC(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geo
 
 static void DisplayListProcessLightmappedPC(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **output, void *matrix,
                                             void **packet, f32 alpha) {
-    *g_unk029f3978 = (char *)(((u32)*g_unk029f3978 + 15) & ~15);
+    *NuDisplayListStreamCursor = (char *)(((u32)*NuDisplayListStreamCursor + 15) & ~15);
     VARIPTR *buffer = NuDisplayListLinkItems((Unk006c81b0Item *)list, 3);
     void *next = geometry->next;
     void *lightmap = geometry[-2].next;
@@ -1821,7 +1821,7 @@ static void DisplayListProcessLightmappedPC(NUDISPLAYLIST *list, NUDISPLAYLISTIT
 
 static void DisplayListProcessSkinPC(NUDISPLAYLIST *list, NUDISPLAYLISTITEM *geometry, NUDISPLAYLISTITEM **output, void *matrix,
                                      void **packet, numtx_s *skin, void *weights, i32 shadow) {
-    *g_unk029f3978 = (char *)(((u32)*g_unk029f3978 + 15) & ~15);
+    *NuDisplayListStreamCursor = (char *)(((u32)*NuDisplayListStreamCursor + 15) & ~15);
     VARIPTR *buffer = NuDisplayListLinkItems((Unk006c81b0Item *)list, 3);
     void *next = geometry->next;
     void *render_geometry;
@@ -1922,7 +1922,7 @@ struct Unk6f9c50 {
     u32 flags;
 };
 
-extern i32 g_unk009cc4c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 
 // name is a pairing hint (saga-pc-guess): verify
 void fun_lb1x005e0b60(NUDISPLAY_LIST_VIEW *scene) {
@@ -1956,7 +1956,7 @@ static void FUN_006f9c50(Unk6f9c50 *s) {
                 Unk6f9c50Item *item = items[material_index];
                 Unk6f9c50Tex *material = s->table[item->idx];
                 if (material != 0 && enabled != 0) {
-                    if (g_unk009cc4c4 != 1) {
+                    if (PCDeviceHardwareVertexProcessingPC != 1) {
                         enabled = material->f8 != 0xff;
                     } else {
                         enabled = material->f8 == 0xff || material->f8 + material->f9 + material->fa == 0;
@@ -1980,7 +1980,7 @@ static void FUN_006f9c50(Unk6f9c50 *s) {
 // their caller (0x733f50) is in this file.
 void Unk_InlineUser_00709d80(void) {
     FUN_006f9c50((Unk6f9c50 *)&g_unk029f4074);
-    for (i32 i = 0; i < g_unk029f3c70; i++) {
+    for (i32 i = 0; i < PCDisplaySceneList; i++) {
         Unk006f8d20 *v = (Unk006f8d20 *)g_unk029f3c74[i];
         if (v->flags & 4) {
             FUN_006f8e70(v);
@@ -2023,7 +2023,7 @@ void FUN_006f9d80(void) {
     NUDISPLAY_LIST_VIEW **p;
     i32 i;
     i32 j;
-    FUN_006c17e0((Unk6c17e0 *)&state);
+    NuDisplayListResetStateCache((Unk6c17e0 *)&state);
     sort = (Unk6f9d80Node *)g_unk029f4184;
     last_local = NULL;
     for (; sort != NULL; sort = sort->next) {
@@ -2077,7 +2077,7 @@ void FUN_006f9d80(void) {
         }
     }
     j = 0;
-    if (g_unk029f3c70 > 0) {
+    if (PCDisplaySceneList > 0) {
         p = g_unk029f3c74;
         do {
             NUDISPLAY_LIST_VIEW *v = *p;
@@ -2086,7 +2086,7 @@ void FUN_006f9d80(void) {
             }
             j++;
             p++;
-        } while (j < g_unk029f3c70);
+        } while (j < PCDisplaySceneList);
     }
 }
 
@@ -2146,7 +2146,7 @@ struct Unk00723da0Entry {
 
 // Two of the header's statics, renamed: this file also defines the global
 // NuPrim2DAddCLR (0x723fc0), and calls an external NuASin.
-#define NuPrim2DAddCLR NuPrim2DAddCLRLocal
+#define NuPrim2DAddCLR FUN_006d52d0
 #define NuASin NuASinLocal
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #undef NuASin
@@ -2177,33 +2177,33 @@ extern "C" u8 NuPrim2DAddCLR(i32 minimum_unused, i32 maximum_unused, f32 value) 
 extern "C" void RenderPostClearScreen(void) {
     i32 restore_mode;
     Unk029dde20 *vertex;
-    ++g_unk029dde2c;
-    FUN_006c5bf0(1);
+    ++NuPrimCSPos;
+    NuPrimSetCoordinateSystem(1);
     FUN_006cc500(13, 7, NULL);
-    NuPrim2DAddCLRLocal(0x80000000);
+    FUN_006d52d0(0x80000000);
     vertex = *g_unk029dde20;
     vertex->u = 0.0f;
     vertex->v = 0.0f;
     NuPrim2DAddXYZ(-1.0f, -1.0f, 0.0f);
-    NuPrim2DAddCLRLocal(0x80000000);
+    FUN_006d52d0(0x80000000);
     vertex = *g_unk029dde20;
     vertex->u = 1.0f;
     vertex->v = 0.0f;
     NuPrim2DAddXYZ(1.0f, -1.0f, 0.0f);
-    NuPrim2DAddCLRLocal(0x80000000);
+    FUN_006d52d0(0x80000000);
     vertex = *g_unk029dde20;
     vertex->u = 0.0f;
     vertex->v = 1.0f;
     NuPrim2DAddXYZ(-1.0f, 1.0f, 0.0f);
-    NuPrim2DAddCLRLocal(0x80000000);
+    FUN_006d52d0(0x80000000);
     vertex = *g_unk029dde20;
     vertex->u = 1.0f;
     vertex->v = 1.0f;
     NuPrim2DAddXYZ(1.0f, 1.0f, 0.0f);
     NuPrimFlushCount();
-    restore_mode = g_unk00b0b9f8[g_unk029dde2c - 1];
-    --g_unk029dde2c;
-    FUN_006c5bf0(restore_mode);
+    restore_mode = NuPrimCoordSystemStack[NuPrimCSPos - 1];
+    --NuPrimCSPos;
+    NuPrimSetCoordinateSystem(restore_mode);
 }
 
 #include "lb1/nu2api/nu3d/nucamera.h"
@@ -2234,7 +2234,7 @@ extern "C" NUCAMERA CameraMtx;
 
 f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 
-f32 NuPow(f32 x, f32 y);
+f32 NuPowFast(f32 x, f32 y);
 
 i16 NuASin(f32 sin);
 
@@ -2284,8 +2284,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
     camera.mtx.m31 = 0.0f;
     camera.mtx.m32 = 0.0f;
     camera.mtx.m33 = 1.0f;
-    ++g_unk029dde2c;
-    FUN_006c5bf0(1);
+    ++NuPrimCSPos;
+    NuPrimSetCoordinateSystem(1);
     for (row = 0; row < rows - 1; ++row) {
         FUN_006cc500(14, 5, NULL);
         for (col = 0; col < cols; ++col) {
@@ -2313,16 +2313,16 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                     if (angle < parameters->direction_near_angle) {
                         brightness += 128.0f * parameters->direction_far_scale;
                     } else if (!(angle > parameters->direction_far_angle)) {
-                        brightness += 128.0f * ((1.0f - NuPow((angle - parameters->direction_near_angle) /
-                                                                  (parameters->direction_far_angle - parameters->direction_near_angle),
-                                                              parameters->direction_bias)) *
+                        brightness += 128.0f * ((1.0f - NuPowFast((angle - parameters->direction_near_angle) /
+                                                                      (parameters->direction_far_angle - parameters->direction_near_angle),
+                                                                  parameters->direction_bias)) *
                                                     (parameters->direction_far_scale - parameters->direction_near_scale) +
                                                 parameters->direction_near_scale);
                     }
                 }
                 colour = ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 16) | ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 8) |
                          (u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) | ((u32)128 << 24);
-                NuPrim2DAddCLRLocal(colour);
+                FUN_006d52d0(colour);
                 NuPrim2DAddXYZ(x0, y0 * -1.0f, 0.0f);
             }
             {
@@ -2349,16 +2349,16 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                     if (angle < parameters->direction_near_angle) {
                         brightness += 128.0f * parameters->direction_far_scale;
                     } else if (!(angle > parameters->direction_far_angle)) {
-                        brightness += 128.0f * ((1.0f - NuPow((angle - parameters->direction_near_angle) /
-                                                                  (parameters->direction_far_angle - parameters->direction_near_angle),
-                                                              parameters->direction_bias)) *
+                        brightness += 128.0f * ((1.0f - NuPowFast((angle - parameters->direction_near_angle) /
+                                                                      (parameters->direction_far_angle - parameters->direction_near_angle),
+                                                                  parameters->direction_bias)) *
                                                     (parameters->direction_far_scale - parameters->direction_near_scale) +
                                                 parameters->direction_near_scale);
                     }
                 }
                 colour = ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 16) | ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 8) |
                          (u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) | ((u32)128 << 24);
-                NuPrim2DAddCLRLocal(colour);
+                FUN_006d52d0(colour);
                 NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
             }
             if (col != cols - 1) {
@@ -2386,18 +2386,19 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
-                            brightness += 128.0f * ((1.0f - NuPow((angle - parameters->direction_near_angle) /
-                                                                      (parameters->direction_far_angle - parameters->direction_near_angle),
-                                                                  parameters->direction_bias)) *
-                                                        (parameters->direction_far_scale - parameters->direction_near_scale) +
-                                                    parameters->direction_near_scale);
+                            brightness +=
+                                128.0f * ((1.0f - NuPowFast((angle - parameters->direction_near_angle) /
+                                                                (parameters->direction_far_angle - parameters->direction_near_angle),
+                                                            parameters->direction_bias)) *
+                                              (parameters->direction_far_scale - parameters->direction_near_scale) +
+                                          parameters->direction_near_scale);
                         }
                     }
                     {
                         const u8 component = NuPrim2DAddCLR(0, 255, brightness);
                         colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
                     }
-                    NuPrim2DAddCLRLocal(colour);
+                    FUN_006d52d0(colour);
                     NuPrim2DAddXYZ(x0, y0 * -1.0f, 0.0f);
                 }
                 {
@@ -2424,18 +2425,19 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
-                            brightness += 128.0f * ((1.0f - NuPow((angle - parameters->direction_near_angle) /
-                                                                      (parameters->direction_far_angle - parameters->direction_near_angle),
-                                                                  parameters->direction_bias)) *
-                                                        (parameters->direction_far_scale - parameters->direction_near_scale) +
-                                                    parameters->direction_near_scale);
+                            brightness +=
+                                128.0f * ((1.0f - NuPowFast((angle - parameters->direction_near_angle) /
+                                                                (parameters->direction_far_angle - parameters->direction_near_angle),
+                                                            parameters->direction_bias)) *
+                                              (parameters->direction_far_scale - parameters->direction_near_scale) +
+                                          parameters->direction_near_scale);
                         }
                     }
                     {
                         const u8 component = NuPrim2DAddCLR(0, 255, brightness);
                         colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
                     }
-                    NuPrim2DAddCLRLocal(colour);
+                    FUN_006d52d0(colour);
                     NuPrim2DAddXYZ(x0, y1 * -1.0f, 0.0f);
                 }
                 {
@@ -2462,18 +2464,19 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
-                            brightness += 128.0f * ((1.0f - NuPow((angle - parameters->direction_near_angle) /
-                                                                      (parameters->direction_far_angle - parameters->direction_near_angle),
-                                                                  parameters->direction_bias)) *
-                                                        (parameters->direction_far_scale - parameters->direction_near_scale) +
-                                                    parameters->direction_near_scale);
+                            brightness +=
+                                128.0f * ((1.0f - NuPowFast((angle - parameters->direction_near_angle) /
+                                                                (parameters->direction_far_angle - parameters->direction_near_angle),
+                                                            parameters->direction_bias)) *
+                                              (parameters->direction_far_scale - parameters->direction_near_scale) +
+                                          parameters->direction_near_scale);
                         }
                     }
                     {
                         const u8 component = NuPrim2DAddCLR(0, 255, brightness);
                         colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
                     }
-                    NuPrim2DAddCLRLocal(colour);
+                    FUN_006d52d0(colour);
                     NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
                 }
                 {
@@ -2500,18 +2503,19 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
-                            brightness += 128.0f * ((1.0f - NuPow((angle - parameters->direction_near_angle) /
-                                                                      (parameters->direction_far_angle - parameters->direction_near_angle),
-                                                                  parameters->direction_bias)) *
-                                                        (parameters->direction_far_scale - parameters->direction_near_scale) +
-                                                    parameters->direction_near_scale);
+                            brightness +=
+                                128.0f * ((1.0f - NuPowFast((angle - parameters->direction_near_angle) /
+                                                                (parameters->direction_far_angle - parameters->direction_near_angle),
+                                                            parameters->direction_bias)) *
+                                              (parameters->direction_far_scale - parameters->direction_near_scale) +
+                                          parameters->direction_near_scale);
                         }
                     }
                     {
                         const u8 component = NuPrim2DAddCLR(0, 255, brightness);
                         colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
                     }
-                    NuPrim2DAddCLRLocal(colour);
+                    FUN_006d52d0(colour);
                     NuPrim2DAddXYZ(x1, y1 * -1.0f, 0.0f);
                 }
                 {
@@ -2538,18 +2542,19 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
-                            brightness += 128.0f * ((1.0f - NuPow((angle - parameters->direction_near_angle) /
-                                                                      (parameters->direction_far_angle - parameters->direction_near_angle),
-                                                                  parameters->direction_bias)) *
-                                                        (parameters->direction_far_scale - parameters->direction_near_scale) +
-                                                    parameters->direction_near_scale);
+                            brightness +=
+                                128.0f * ((1.0f - NuPowFast((angle - parameters->direction_near_angle) /
+                                                                (parameters->direction_far_angle - parameters->direction_near_angle),
+                                                            parameters->direction_bias)) *
+                                              (parameters->direction_far_scale - parameters->direction_near_scale) +
+                                          parameters->direction_near_scale);
                         }
                     }
                     {
                         const u8 component = NuPrim2DAddCLR(0, 255, brightness);
                         colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
                     }
-                    NuPrim2DAddCLRLocal(colour);
+                    FUN_006d52d0(colour);
                     NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
                 }
                 {
@@ -2576,18 +2581,19 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         if (angle < parameters->direction_near_angle) {
                             brightness += 128.0f * parameters->direction_far_scale;
                         } else if (!(angle > parameters->direction_far_angle)) {
-                            brightness += 128.0f * ((1.0f - NuPow((angle - parameters->direction_near_angle) /
-                                                                      (parameters->direction_far_angle - parameters->direction_near_angle),
-                                                                  parameters->direction_bias)) *
-                                                        (parameters->direction_far_scale - parameters->direction_near_scale) +
-                                                    parameters->direction_near_scale);
+                            brightness +=
+                                128.0f * ((1.0f - NuPowFast((angle - parameters->direction_near_angle) /
+                                                                (parameters->direction_far_angle - parameters->direction_near_angle),
+                                                            parameters->direction_bias)) *
+                                              (parameters->direction_far_scale - parameters->direction_near_scale) +
+                                          parameters->direction_near_scale);
                         }
                     }
                     {
                         const u8 component = NuPrim2DAddCLR(0, 255, brightness);
                         colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
                     }
-                    NuPrim2DAddCLRLocal(colour);
+                    FUN_006d52d0(colour);
                     NuPrim2DAddXYZ(x0, y1 * -1.0f, 0.0f);
                 }
             }
@@ -2600,8 +2606,8 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
         x0 += step_x;
         x1 += step_x;
     }
-    --g_unk029dde2c;
-    FUN_006c5bf0(g_unk00b0b9f8[g_unk029dde2c]);
+    --NuPrimCSPos;
+    NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
 }
 
 extern u32 g_unk029f4290;

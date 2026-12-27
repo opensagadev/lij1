@@ -87,11 +87,11 @@ void ClearSpecialSlots(void) {
 
 extern char g_unk0091a8b8[];
 
-extern "C" void *_NuGScnRead(u32 *p, i32 a, char *name);
+extern "C" void *NuGScnRead(u32 *p, i32 a, char *name);
 
 i32 FUN_004f9be0(u32 *p, i32 a) {
     *p = (*p + 3) & ~3;
-    void *s = _NuGScnRead(p, a, g_unk0091a8b8);
+    void *s = NuGScnRead(p, a, g_unk0091a8b8);
     g_unklb1x009ccedc = s;
     return s != 0;
 }
@@ -259,8 +259,8 @@ struct F8View {
 struct nugscn_s;
 
 nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path);
-extern variptr_u things_buffer;
-extern variptr_u things_buffer_end;
+extern variptr_u permbuffer_ptr;
+extern variptr_u permbuffer_end;
 
 typedef union variptr_u VARIPTR;
 
@@ -280,7 +280,7 @@ i32 NuStrCpy(char *dst, const char *src);
 
 void NuStrCat(char *str, const char *ext);
 
-extern i32 g_unk00932cac;
+extern i32 Text_Language;
 
 extern i32 g_unk00a90cb8;
 
@@ -290,15 +290,15 @@ char *Text_GetLanguagePath(i32 language);
 static void Legal_GetName(char *buf) {
     i32 flag = g_unk00a90cb8;
     NuStrCpy(buf, "legal");
-    if (!flag && (g_unk00932cac == 2 || g_unk00932cac == 3)) {
+    if (!flag && (Text_Language == 2 || Text_Language == 3)) {
         NuStrCat(buf, "_us");
-    } else if (!flag && g_unk00932cac == 5) {
+    } else if (!flag && Text_Language == 5) {
         NuStrCat(buf, "_usfrench");
-    } else if (!flag && g_unk00932cac == 6) {
+    } else if (!flag && Text_Language == 6) {
         NuStrCat(buf, "_usspanish");
     } else {
         NuStrCat(buf, "_");
-        NuStrCat(buf, Text_GetLanguagePath(g_unk00932cac));
+        NuStrCat(buf, Text_GetLanguagePath(Text_Language));
     }
 }
 
@@ -329,43 +329,43 @@ __declspec(noinline) void Unk_004fa860() {
 void Unk_004fa890(void) {
 }
 
-extern nugscn_s *g_unk00a9031c;
+extern nugscn_s *save_icon_scene;
 extern char *g_unk00915ea8;
 extern char *g_unk0090a92c;
 
-extern i32 g_unk00909924;
+extern i32 StartupGameFlag0;
 
 void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end);
 
 // from saga-pc legogame/startup.cpp
 void LoadPermLoadFonts(void) {
-    if (g_unk00909924 != 0) {
-        Text_LoadFont("stuff\\text\\font", &things_buffer, &things_buffer_end);
-    } else if (g_unk009b559c != 0) {
+    if (StartupGameFlag0 != 0) {
+        Text_LoadFont("stuff\\text\\font", &permbuffer_ptr, &permbuffer_end);
+    } else if (StartupGameFlag1 != 0) {
         if (Text_Language == 0) {
-            Text_LoadFont("stuff\\text\\starwars_font_j", &things_buffer, &things_buffer_end);
+            Text_LoadFont("stuff\\text\\starwars_font_j", &permbuffer_ptr, &permbuffer_end);
         } else {
-            Text_LoadFont("stuff\\text\\starwars_font", &things_buffer, &things_buffer_end);
+            Text_LoadFont("stuff\\text\\starwars_font", &permbuffer_ptr, &permbuffer_end);
         }
     } else {
-        Text_LoadFont("stuff\\text\\batman_font", &things_buffer, &things_buffer_end);
+        Text_LoadFont("stuff\\text\\batman_font", &permbuffer_ptr, &permbuffer_end);
     }
 }
 
 void LoadPermLoadSaveIconScene(void) {
-    if (g_unk009b559c != 0) {
+    if (StartupGameFlag1 != 0) {
         g_unk0090a92c = g_unk00915ea8;
-        g_unk00a9031c = NuGScnRead(&things_buffer, things_buffer_end, "stuff\\pc_bits.gsc");
+        save_icon_scene = NuGScnRead(&permbuffer_ptr, permbuffer_end, "stuff\\pc_bits.gsc");
     } else {
-        g_unk00a9031c = NuGScnRead(&things_buffer, things_buffer_end, "stuff\\save_icon.gsc");
+        save_icon_scene = NuGScnRead(&permbuffer_ptr, permbuffer_end, "stuff\\save_icon.gsc");
     }
 }
 
-extern i32 g_unk00ac1618;
+extern i32 FadeMtl;
 
 void FUN_004fb660(i32 unused, i32 unused2, f32 v) {
     u32 c = ((u32)(i32)(v * 100.0) << 24) | 0xffffff;
-    NuRndrRect2di(0, 0, 0x2800, 0xe20, c, g_unk00ac1618);
+    NuRndrRect2di(0, 0, 0x2800, 0xe20, c, FadeMtl);
 }
 
 struct Unk4fb7a0 {
@@ -485,7 +485,7 @@ inline void *operator new(size_t, void *p) {
     return p;
 }
 
-#define PERMPTR (*(u32 *)&things_buffer)
+#define PERMPTR (*(u32 *)&permbuffer_ptr)
 #define PERMALIGN (PERMPTR = (PERMPTR + 15) & ~15u)
 
 typedef union variptr_u VARIPTR;
@@ -518,8 +518,8 @@ struct PC_CONTROL_CONFIG {
 
 typedef struct nusound_filename_info_s nusound_filename_info_s;
 
-#define THINGS_BUF (&things_buffer)
-#define THINGS_END (&things_buffer_end)
+#define THINGS_BUF (&permbuffer_ptr)
+#define THINGS_END (&permbuffer_end)
 struct vufnt_s;
 i32 NuStrICmp(const char *a, const char *b);
 

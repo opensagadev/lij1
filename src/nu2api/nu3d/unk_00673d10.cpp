@@ -586,7 +586,7 @@ i32 __stdcall ShaderBlob_Compile(const char *src, i32 len, void *dest, i32 unuse
     ShaderAssemble(src, len, 0, 0, 0, &compiler, 0);
     compiler->vtbl->Run(compiler, 0, &blob, 0);
     i32 size = blob->vtbl->GetSize(blob);
-    NuMemCpy(dest, blob->vtbl->GetData(blob), size);
+    PCByteCopy(dest, blob->vtbl->GetData(blob), size);
     blob->vtbl->Release(blob);
     if (compiler) {
         compiler->vtbl->Release(compiler);

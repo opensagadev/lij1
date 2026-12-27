@@ -148,7 +148,7 @@ struct Unk006effa0Dev {
     u32 f270; // 0x270
 };
 
-// The fog part of the render state that starts at g_rndr_state_global_id.
+// The fog part of the render state that starts at PCRndrGlobalId.
 struct RenderStateFogView {
     i32 global_id; // 0x00
     u8 pad04[0x0e - 4];
@@ -208,7 +208,7 @@ struct Unklb1x_6f0_520Hdr {
     u32 size; // 0x14
 };
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
 extern i32 NuFileRead(i32 file, void *buf, i32 size);
 
@@ -577,7 +577,7 @@ struct InstSurfEntry44 {
 
 InstSurfEntry44 *FUN_006e1be0(void *key);
 
-extern "C" void NuMemFreeFn(void *addr, const char *file, int line);
+extern "C" void NuFree(void *addr, const char *file, int line);
 
 void NuMtxSetIdentity(numtx_s *m);
 
@@ -629,11 +629,11 @@ i32 FUN_00701f80(void *format, ANI3_PLAYHEADER *animation, f32 frame) {
     }
     if (matrix_count > geometry->matrix_count) {
         if (geometry->matrices != NULL) {
-            NuMemFreeFn(geometry->matrices, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x159);
+            NuFree(geometry->matrices, "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x159);
         }
         geometry->matrix_count = matrix_count;
-        geometry->matrices = (NUMTX *)NuMemAllocFn(matrix_count * 3 * sizeof(NUMTX),
-                                                   "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x15c);
+        geometry->matrices =
+            (NUMTX *)NuAlloc(matrix_count * 3 * sizeof(NUMTX), "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp", 0x15c);
         if (geometry->matrices == NULL) {
             geometry->matrix_count = 0;
             return 0;
@@ -692,7 +692,7 @@ void NuAnimInit(i32 max_joints, VARIPTR *buffer, VARIPTR end) {
 }
 
 #include <stddef.h>
-extern i32 g_unk029f3b3c;
+extern i32 NuAnimDataBitCountInitialized;
 
 void FUN_006e3140(void *a, u32 base, u32 extra);
 
@@ -737,7 +737,7 @@ struct Fix0072c220A {
 };
 
 Fix0072c220A *FUN_00702230(Fix0072c220A *a, u32 base) {
-    if (g_unk029f3b3c == 0) {
+    if (NuAnimDataBitCountInitialized == 0) {
         buildBitCountTable();
     }
     if (a != NULL) {
@@ -787,7 +787,7 @@ AnimFixHdr007023a0 *FUN_007023a0(AnimFixHdr007023a0 *data, u32 delta, i32 extern
     i32 curve_count;
     i32 curve_index;
 
-    if (g_unk029f3b3c == 0) {
+    if (NuAnimDataBitCountInitialized == 0) {
         buildBitCountTable();
     }
     data = data != NULL ? (AnimFixHdr007023a0 *)((u32)data + delta) : NULL;
@@ -866,17 +866,17 @@ NUANIMCURVESET *NuAnimCurveSetCreate(int curve_count);
 #define NUANIM_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuanim_gen.cpp"
 
 static inline AnimChunk007024b0 *AnimChunkCreate0072c4a0(int curve_set_count) {
-    AnimChunk007024b0 *chunk = (AnimChunk007024b0 *)NuMemAllocFn(sizeof(AnimChunk007024b0), NUANIM_FILE, 0x51d);
+    AnimChunk007024b0 *chunk = (AnimChunk007024b0 *)NuAlloc(sizeof(AnimChunk007024b0), NUANIM_FILE, 0x51d);
     memset(chunk, 0, sizeof(AnimChunk007024b0));
     chunk->curve_set_count = curve_set_count;
-    chunk->curve_sets = (AnimCurveSet007024b0 **)NuMemAllocFn(curve_set_count * sizeof(void *), NUANIM_FILE, 0x521);
+    chunk->curve_sets = (AnimCurveSet007024b0 **)NuAlloc(curve_set_count * sizeof(void *), NUANIM_FILE, 0x521);
     memset(chunk->curve_sets, 0, curve_set_count * sizeof(void *));
     return chunk;
 }
 
 static inline AnimData0072c4a0 *AnimDataCreate0072c4a0(int chunk_count) {
     unsigned int size = chunk_count * sizeof(void *) + 0x10;
-    AnimData0072c4a0 *animation = (AnimData0072c4a0 *)NuMemAllocFn(size, NUANIM_FILE, 0x530);
+    AnimData0072c4a0 *animation = (AnimData0072c4a0 *)NuAlloc(size, NUANIM_FILE, 0x530);
     memset(animation, 0, size);
     animation->chunks = animation->chunk_data;
     animation->chunk_count = chunk_count;
@@ -891,13 +891,13 @@ void *_NuAnimDataRead(int file) {
     AnimData0072c4a0 *animation;
     i32 chunk_index;
 
-    if (g_unk029f3b3c == 0) {
+    if (NuAnimDataBitCountInitialized == 0) {
         buildBitCountTable();
     }
 
     name_size = NuFileReadInt(file);
     if (name_size != 0) {
-        name = (char *)NuMemAllocFn(name_size, NUANIM_FILE, 0x4b4);
+        name = (char *)NuAlloc(name_size, NUANIM_FILE, 0x4b4);
         NuFileRead(file, name, name_size);
     } else {
         name = NULL;
@@ -922,7 +922,7 @@ void *_NuAnimDataRead(int file) {
 
         count = NuFileReadInt(file);
         if (count != 0) {
-            chunk->curve_data = NuMemAllocFn(count * 0x10, NUANIM_FILE, 0x4ce);
+            chunk->curve_data = NuAlloc(count * 0x10, NUANIM_FILE, 0x4ce);
             NuFileRead(file, chunk->curve_data, count * 0x10);
         } else {
             chunk->curve_data = NULL;
@@ -931,7 +931,7 @@ void *_NuAnimDataRead(int file) {
 
         count = NuFileReadInt(file);
         if (count != 0) {
-            chunk->shared_data = (AnimSharedCurve0072c4a0 *)NuMemAllocFn(count * 0x10, NUANIM_FILE, 0x4db);
+            chunk->shared_data = (AnimSharedCurve0072c4a0 *)NuAlloc(count * 0x10, NUANIM_FILE, 0x4db);
             NuFileRead(file, chunk->shared_data, count * 0x10);
         } else {
             chunk->shared_data = NULL;

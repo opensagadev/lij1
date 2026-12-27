@@ -541,7 +541,7 @@ extern QfDim **g_unk029f2308;
 // The original calls this header static at every site in this TU.
 static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
 struct PrimMtl;
-extern f32 g_unk029f3b88;
+extern f32 nuqfnt_space_width;
 
 void FUN_006cc6a0(u32 primitive_type, u32 vertex_format, PrimMtl *material, NUMTX *matrix);
 
@@ -597,7 +597,7 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
 void NuPrimFlushCount(void);
 
-void NuPrimFlushCount2(void);
+void NuPrim3DEnd(void);
 
 #define QFNT_VERTEX(colour, X, Y, Z, U, V)                                                                                                 \
     do {                                                                                                                                   \
@@ -634,14 +634,14 @@ void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags) {
         }
 
         height = font->height * *font->y_scale;
-        if (g_unk029f3b88 != 0.0f) {
-            space_width = g_unk029f3b88 * *font->x_scale;
+        if (nuqfnt_space_width != 0.0f) {
+            space_width = nuqfnt_space_width * *font->x_scale;
         } else {
             space_width = font->space_width * *font->x_scale;
         }
 
-        g_unk029dde2c++;
-        FUN_006c5bf0(0);
+        NuPrimCSPos++;
+        NuPrimSetCoordinateSystem(0);
         is_3d = flags & 4;
         if (is_3d) {
             FUN_006cc6a0(12, 7, (PrimMtl *)font->material, (NUMTX *)font->platform_data->pad);
@@ -721,12 +721,12 @@ void NuQFntPrintCharW(VUFNT *font, u16 *text, u32 flags) {
         }
 
         if (is_3d) {
-            NuPrimFlushCount2();
+            NuPrim3DEnd();
         } else {
             NuPrimFlushCount();
         }
-        g_unk029dde2c--;
-        FUN_006c5bf0(g_unk00b0b9f8[g_unk029dde2c]);
+        NuPrimCSPos--;
+        NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
     }
 }
 

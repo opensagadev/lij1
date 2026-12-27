@@ -74,5 +74,5 @@ void Text_DecodeButtons(char *in, char *out) {
     }
 }
 
-void Unk_004ff420(void) {
+void Text_FillInExtendedSaveInfo(void) {
 }

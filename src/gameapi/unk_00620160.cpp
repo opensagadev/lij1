@@ -41,7 +41,7 @@ struct EpLevelEntry {
 
 extern EpLevelEntry *EDataList;
 
-i32 FindEpisodeOfLevel(i32 level, i32 *level_index_out) {
+i32 Episode_ContainsArea(i32 level, i32 *level_index_out) {
     for (i32 i = 0; i < EPISODECOUNT; i++) {
         EpLevelEntry *e = &EDataList[i];
         for (i32 j = 0; j < e->level_count; j++) {
@@ -118,7 +118,7 @@ extern i32 g_unk00935f14;
 extern i32 g_unk009360ec;
 struct menu_s;
 
-menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
+menu_s *NewMenu(i32 menu_id, i32 menu_y, i32 unused);
 
 void BackupMenu(void);
 
@@ -140,10 +140,10 @@ void Unk_00620160(MENU_s *menu) {
         }
         g_unk00ad1da4 = menu->selected_row - menu->first_row;
         i32 level_index;
-        if (FindEpisodeOfLevel(((Unk00620160World *)WORLD)->area, &level_index) != g_unk00ad1da4) {
+        if (Episode_ContainsArea(((Unk00620160World *)WORLD)->area, &level_index) != g_unk00ad1da4) {
             level_index = -1;
         }
-        NewMenuBatte(g_unk009360ec, level_index, -1);
+        NewMenu(g_unk009360ec, level_index, -1);
     } else if (menu->cancel != 0) {
         BackupMenu();
     }

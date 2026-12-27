@@ -266,17 +266,17 @@ struct StatusArea64;
 #define STATUS_SAVE ((StatusAreaSave64d2c0 *)g_unklb1x00aca594)
 #define STATUS_WORLD ((StatusWorld64d2c0 *)WORLD)
 #define STATUS_PLAYER(i) ((StatusInitObjectlb1x_64d_2c0 *)Player[i])
-extern void *g_hwnd_ad4ea4;
+extern void *PCInputInstance;
 extern i32(__stdcall *g_unk02a17b60)(void *, i32, i32, i32);
 
 // name is a pairing hint (saga-pc-guess): verify
 void fun_lb1x00485010(void) {
-    g_unk02a17b60(g_hwnd_ad4ea4, 0x10, 0, 0);
+    g_unk02a17b60(PCInputInstance, 0x10, 0, 0);
 }
 
 extern f32 g_unk00918a64;
 
-f32 FUN_00622a80(f32 blend) {
+f32 StatusIconsOnOff(f32 blend) {
     i32 angle = (i32)((f64)blend * 16384.0);
     f32 position = (STATSPOSY - g_unk00918a64) * NuSinApprox(angle) + g_unk00918a64;
     return position;

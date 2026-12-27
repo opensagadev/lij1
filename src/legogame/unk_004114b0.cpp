@@ -14,7 +14,7 @@ i32 FUN_00447e80(GameObject_s *object, TeleportNodeView *node, i32 tightrope, i3
 
 i32 StartBigJump(GameObject_s *, nuvec_s *, i32, f32, f32, i32, i32);
 
-void UnkAISet(UnkAIResetView *o, u32 a, u32 b, u8 c);
+void SetSpecialMove(UnkAIResetView *o, u32 a, u32 b, u8 c);
 
 #define TAIL_lb1x_411_890(tpv)                                                                                                             \
     {                                                                                                                                      \
@@ -132,7 +132,7 @@ i32 FUN_004114b0(Packetlb1x00411d90 *packet, Objectlb1x00412f80 *object) {
         return 1;
     }
     StartBigJump((GameObject_s *)owner, &destination->position, 0, 0.5f, 1.0f, 0, 0);
-    UnkAISet((UnkAIResetView *)owner, (u32)destination, 0, 3);
+    SetSpecialMove((UnkAIResetView *)owner, (u32)destination, 0, 3);
     return 0;
 }
 

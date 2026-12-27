@@ -325,10 +325,10 @@ struct CharClassBits {
     u8 rest : 6;
 };
 
-extern CharClassBits g_charClassTable[];
+extern CharClassBits ShaderLexicalClasses[];
 
 static inline bool IsDigitChar(char c) {
-    return (((char *)g_charClassTable)[(u8)c] & 2) != 0;
+    return (((char *)ShaderLexicalClasses)[(u8)c] & 2) != 0;
 }
 
 bool __stdcall Unk_IsClassDigit(char c) {
@@ -568,7 +568,7 @@ ShaderRegisterBlock::ShaderRegisterBlock() {
 }
 
 void ShaderRegisterBlock::SetRegisterBlock(const char *block_name, i32 count) {
-    NuMemCpy(name, block_name, NuStrLen(block_name) + 1);
+    PCByteCopy(name, block_name, NuStrLen(block_name) + 1);
     register_count = count;
 }
 
@@ -599,7 +599,7 @@ struct UnkNameList {
 void UnkNameList::FUN_0066f440(const char *name, i32 value) {
     char *e = entries + count * 20;
     count++;
-    NuMemCpy(e, name, NuStrLen(name) + 1);
+    PCByteCopy(e, name, NuStrLen(name) + 1);
     *(i32 *)(e + 0x10) = value;
 }
 

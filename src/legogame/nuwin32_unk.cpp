@@ -9,7 +9,7 @@
 
 extern "C" i32 PCDeviceShowCursor(i32 show);
 extern "C" void *NuHwParameter33;
-extern i32 g_unk00921b10;
+extern i32 PcUsePersonalFolder;
 
 i32 Unk_00520050(void) {
     return 1;
@@ -23,7 +23,7 @@ extern i32 g_unk009cc754;
 
 void PcRegisterSaveMetadata(void *src) {
     if (src) {
-        NuMemCpy(g_unk009cc728, src, 0x10);
+        PCByteCopy(g_unk009cc728, src, 0x10);
     }
 }
 
@@ -42,22 +42,22 @@ extern "C" void NuHwCallParameter33(void) {
 extern i32 g_unk009cc738;
 
 extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
-    g_unk00921b08 = a;
-    g_unk00921b0c = b;
+    PcCompanyName = a;
+    PcProductName = b;
     g_unk00921b04 = c;
-    g_unk00921b10 = d;
+    PcUsePersonalFolder = d;
     g_unk009cc738 = 1;
 }
 
-extern i32 g_unk00921b00;
+extern i32 SoundVoiceEnabledGate;
 extern void *g_unk009cc560;
 extern i32 g_unk009cc758;
 extern i32(__stdcall *g_unk02a17b84)(i32);
 extern i32(__stdcall *g_unk02a17b74)(void *);
-extern u8 g_unk009cc544[];
+extern u8 g_pcWindowClass[];
 
 u8 *Unk_005200f0(void) {
-    return g_unk009cc544;
+    return g_pcWindowClass;
 }
 
 void Unk_00520100(i32 value) {
@@ -74,7 +74,7 @@ void NuPCShowWinCursor(i32 show) {
     g_unk009cc758 = show;
     if (show == 1) {
         g_unk02a17b74(g_unk009cc560);
-        if (g_unk00921b00 != 0) {
+        if (SoundVoiceEnabledGate != 0) {
             PCDeviceShowCursor(1);
             return;
         }
@@ -85,7 +85,7 @@ void NuPCShowWinCursor(i32 show) {
         }
     } else {
         g_unk02a17b74(NULL);
-        if (g_unk00921b00 != 0) {
+        if (SoundVoiceEnabledGate != 0) {
             PCDeviceShowCursor(0);
             return;
         }
@@ -97,15 +97,15 @@ void NuPCShowWinCursor(i32 show) {
     }
 }
 
-extern f32 g_unk009cc740;
-extern f32 g_unk009cc744;
+extern f32 g_pcMouseX;
+extern f32 g_pcMouseY;
 
 void Unk_005201b0(f32 *a, f32 *b) {
     if (a) {
-        *a = g_unk009cc740;
+        *a = g_pcMouseX;
     }
     if (b) {
-        *b = g_unk009cc744;
+        *b = g_pcMouseY;
     }
 }
 
@@ -118,8 +118,8 @@ extern "C" i32 PCDeviceSetCursorPosition(i32 x, i32 y);
 
 // Moves the system and device cursors to a position given as screen fractions.
 void Unk_005201e0(f32 x, f32 y) {
-    g_unk009cc740 = x;
-    g_unk009cc744 = y;
+    g_pcMouseX = x;
+    g_pcMouseY = y;
     i32 px = (u32)(g_unk00921b20 * x) + g_pcClientX;
     i32 py = (u32)(g_unk00921b24 * y) + g_pcClientY;
     SetCursorPos(px, py);

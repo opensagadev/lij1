@@ -13,6 +13,6 @@ void *NuHeapAllocNamed(void *heap, u32 size, char *name) {
     return NuHeapAllocAlignedNamed(heap, size, 4, name);
 }
 
-void *NuHeapAllocAligned(void *heap, u32 size, u32 alignment) {
+void *NuAllocManagerAllocateAligned(void *heap, u32 size, u32 alignment) {
     return NuHeapAllocAlignedNamed(heap, size, alignment, NULL);
 }

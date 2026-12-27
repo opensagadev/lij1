@@ -14,7 +14,7 @@ void NuTimeGet(NUTIME *t);
 
 float NuTimeSeconds(NUTIME *t);
 
-extern "C" unsigned int NuTimeGetTime(void) {
+extern "C" unsigned int PCThreadMilliseconds(void) {
     NUTIME t;
     NuTimeGet(&t);
     return (unsigned int)(NuTimeSeconds(&t) * 1000.0f);

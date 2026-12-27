@@ -20,15 +20,15 @@ extern "C" void NudxFw_D3DEndCriticalSection();
 
 extern "C" void d3dxCreateTextureFromFileInMemory(int a, int b, IDirect3DTexture9 **out);
 
-extern "C" void D3DUnk00529580(IDirect3DTexture9 **tex);
+extern "C" void PCDeviceReleaseTexture(IDirect3DTexture9 **tex);
 
-extern "C" void D3DUnk005291c0(D3DVIEWPORT9 *vp);
+extern "C" void NuVpSubmit(D3DVIEWPORT9 *vp);
 
-extern "C" void D3DUnk00529110(void *p);
+extern "C" void PCDeviceSetVertexShader(void *p);
 
-extern "C" void D3DUnk00528ca0(void *p);
+extern "C" void PCDeviceSetPixelShader(void *p);
 
-extern "C" void NuUnk00673f30(float f);
+extern "C" void NuShaderObjectBaseSetWaterSpeed(float f);
 
 struct NuTex {
     int width;
@@ -191,7 +191,7 @@ struct Unk_006baff0_s {
     i32 Get();
 };
 
-extern struct Unk029dde20 **g_unk029dde20;
+extern struct Unk029dde20 **NuPrimStreamBufferPointer;
 
 struct PrimVertex_6bafb0 {
     u8 pad00[0x10];
@@ -201,7 +201,7 @@ struct PrimVertex_6bafb0 {
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 void NuPrimSetVertexUV(f32 u, f32 v) {
-    PrimVertex_6bafb0 *vertex = *(PrimVertex_6bafb0 **)g_unk029dde20;
+    PrimVertex_6bafb0 *vertex = *(PrimVertex_6bafb0 **)NuPrimStreamBufferPointer;
     vertex->u = u;
     vertex->v = v;
 }
@@ -521,7 +521,7 @@ struct Unk6bb3a0Tex {
     char pad30[0x38 - 0x30];
 };
 
-extern i32 g_unk029ddc94;
+extern i32 PCGraphicsRenderTextureBytes;
 
 i32 Unk_006bb360(void) {
     return 0;
@@ -790,7 +790,7 @@ struct Unk6e4eb0Backend {
     }
 };
 
-extern Unk6e4eb0Backend g_d3dCoreGrab;
+extern Unk6e4eb0Backend PCDeviceBackend;
 
 extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format, i32 multisample, u32 quality, BOOL discard, void **surface,
                                            HANDLE *shared_handle);
@@ -839,7 +839,7 @@ void PCGraphicsResetRenderTexture(GRAPHICS_RENDER_TEXTURE *texture) {
 void Unk_006bba40(void) {
 }
 
-void FUN_006bba50(Unklb1x_6e4_dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage, i32 pool, i32 format) {
+void PCGraphicsInitRenderTexture(Unklb1x_6e4_dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage, i32 pool, i32 format) {
     u32 d3d_usage;
     i32 memory_delta;
     f32 multiplier;
@@ -860,9 +860,9 @@ void FUN_006bba50(Unklb1x_6e4_dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage, i3
     if (PCGraphicsFormatToD3d(format) == D3DFMT_D24S8) {
         t->f1c = 0;
         t->fmt = 1;
-        PCDeviceCreateDepthSurface(t->w, t->h, PCGraphicsFormatToD3d(format), g_d3dCoreGrab.GetMultisampleType(),
-                                   g_d3dCoreGrab.GetMultisampleQuality(), TRUE, (void **)&t->b, NULL);
-        g_unk029ddc94 += (i32)((u32)t->w * t->h * 4u);
+        PCDeviceCreateDepthSurface(t->w, t->h, PCGraphicsFormatToD3d(format), PCDeviceBackend.GetMultisampleType(),
+                                   PCDeviceBackend.GetMultisampleQuality(), TRUE, (void **)&t->b, NULL);
+        PCGraphicsRenderTextureBytes += (i32)((u32)t->w * t->h * 4u);
         return;
     }
     d3d_usage = PCGraphicsUsageToD3d(format, t->f18);
@@ -870,7 +870,7 @@ void FUN_006bba50(Unklb1x_6e4_dd0Tex *t, i32 w, i32 h, i32 levels, i32 usage, i3
     t->fmt = (u16)((IDirect3DTexture9 *)t->a)->GetLevelCount();
     multiplier = t->fmt != 1 ? 1.5f : 1.0f;
     memory_delta = (i32)((u32)t->w * t->h * 4u);
-    g_unk029ddc94 += (u32)(memory_delta * multiplier);
+    PCGraphicsRenderTextureBytes += (u32)(memory_delta * multiplier);
 }
 
 void Unk_006bbbd0(void) {
@@ -919,7 +919,7 @@ void PCGraphicsResizeEffectTexture(Unklb1x_6e4_dd0Tex *texture, i32 width, i32 h
     }
     f32 m = texture->fmt != 1 ? 1.5f : 1.0f;
     i32 sz = (i32)((0u - (u32)texture->w * texture->h) * 4u);
-    g_unk029ddc94 += (u32)(sz * m);
+    PCGraphicsRenderTextureBytes += (u32)(sz * m);
     if (texture->f2c == -1 && texture->a != NULL) {
         texture->a->Release();
         texture->a = NULL;
@@ -928,8 +928,8 @@ void PCGraphicsResizeEffectTexture(Unklb1x_6e4_dd0Tex *texture, i32 width, i32 h
         texture->b->Release();
         texture->b = NULL;
     }
-    FUN_006bba50(texture, width > 0 ? width : texture->w, height > 0 ? height : texture->h, levels > 0 ? levels : texture->fc, texture->f18,
-                 texture->f1c, texture->f14);
+    PCGraphicsInitRenderTexture(texture, width > 0 ? width : texture->w, height > 0 ? height : texture->h,
+                                levels > 0 ? levels : texture->fc, texture->f18, texture->f1c, texture->f14);
 }
 
 void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage) {
@@ -1082,14 +1082,14 @@ void Unk_InlineUser_006bbfc0(i32 *value) {
     FUN_006bbfc0(value);
 }
 
-extern i32 g_unk009cc4c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 
 i32 Unk_006bbfd0(void) {
-    return g_unk009cc4c4;
+    return PCDeviceHardwareVertexProcessingPC;
 }
 
 static __declspec(noinline) void FUN_006bbfe0(i32 value) {
-    FUN_0066a310(0x11, (void *)value);
+    NuShaderManagerSetfv(0x11, (void *)value);
 }
 
 // Keeps FUN_006bbfe0 alive and static: its callers are not known.
@@ -1264,12 +1264,12 @@ u32 *Unk_006bc230(void) {
 }
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-extern i32 g_rndr_973300;
+extern i32 g_unk00973300;
 extern u8 g_unk00b10d40[];
 
 static void PcDisplaySetTint(const NUVEC4 *tint) {
     *(NUVEC4 *)g_unk00b10d40 = *tint;
-    FUN_0066a310(0x37, (NUVEC4 *)tint);
+    NuShaderManagerSetfv(0x37, (NUVEC4 *)tint);
 }
 
 typedef struct NUVEC4_6bc240 { // size 0x10
@@ -1468,7 +1468,7 @@ i32 Unk_006bc630(void) {
 }
 
 static void SetDepthMode(i32 mode) {
-    g_rndr_973300 = mode;
+    g_unk00973300 = mode;
     switch (mode) {
         case 0:
             PCDeviceSetRenderState(7, 1);
@@ -1495,11 +1495,11 @@ void Unk_InlineUser_006bc640(u32 attribs) {
     SetDepthMode((attribs >> 14) & 3);
 }
 
-extern u8 g_unk00922a14;
+extern u8 PCDeviceStateCacheEnabled;
 extern i32 g_unk009d1f3c;
 
 static void FUN_006bc6d0(i32 mode, u32 arg) {
-    if (g_unk00922a14 != 0 && g_unk009d1f3c == mode && mode != 10) {
+    if (PCDeviceStateCacheEnabled != 0 && g_unk009d1f3c == mode && mode != 10) {
         return;
     }
     PCDeviceSetRenderState(0xce, 0);
@@ -1562,11 +1562,11 @@ static void FUN_006bc810(Unk6bc810 *t, i32 zero) {
         params.z = t->f14;
         params.w = t->f10;
         NUVEC4 black = {0.0f, 0.0f, 0.0f, 1.0f};
-        FUN_0066a310(0x43, (zero != 0 ? &black.x : &colour.x));
-        FUN_0066a310(0x44, &params.x);
+        NuShaderManagerSetfv(0x43, (zero != 0 ? &black.x : &colour.x));
+        NuShaderManagerSetfv(0x44, &params.x);
     } else {
         NUVEC4 params = {0.0f, 0.0f, 0.0f, 0.0f};
-        FUN_0066a310(0x44, &params.x);
+        NuShaderManagerSetfv(0x44, &params.x);
     }
 }
 
@@ -1685,9 +1685,9 @@ void Unk_006bcaf0(void) {
 void Unk_006bcb00(void) {
 }
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 
 extern i64 NuFileOpenSize(i32 id);
 
@@ -1754,7 +1754,7 @@ int NuTexRead(char *path, Unk6bcba0Tex **cursor) {
         return 0;
     }
     int size = (int)NuFileOpenSize(file);
-    void *data = NuMemAllocFn(size, ORIGINAL_FILE, 0x45);
+    void *data = NuAlloc(size, ORIGINAL_FILE, 0x45);
     NuFileRead(file, data, size);
     NuFileClose(file);
     Unk6bcba0Tex *tex = *cursor;
@@ -1763,7 +1763,7 @@ int NuTexRead(char *path, Unk6bcba0Tex **cursor) {
     tex->data = data;
     tex->size = size;
     int id = NuTexCreateNative((nunativetex_s *)tex);
-    NuMemFreeFn(data, ORIGINAL_FILE, 0x5c);
+    NuFree(data, ORIGINAL_FILE, 0x5c);
     return id;
 }
 
@@ -1785,7 +1785,7 @@ void Unk_006bcd10(void) {
 void NuTexDestroyPS(NuTex *tex) {
     if (tex && tex->unk74 && tex->unk78) {
         NudxFw_D3DBeginCriticalSection();
-        D3DUnk00529580(&tex->d3dtex);
+        PCDeviceReleaseTexture(&tex->d3dtex);
         NudxFw_D3DEndCriticalSection();
     }
 }
@@ -1805,9 +1805,9 @@ int NuTexUnk006bcd70(i32 unused) {
 void NuTexUnk006bcd80(i32 unused) {
 }
 
-extern "C" void D3DUnk005294c0(const char *path, IDirect3DBaseTexture9 **out);
+extern "C" void PCDeviceLoadFileUnk(const char *path, IDirect3DBaseTexture9 **out);
 
-extern "C" void D3DUnk005292e0(const char *path, IDirect3DTexture9 **out);
+extern "C" void PCDeviceLoadFileLockedUnk(const char *path, IDirect3DTexture9 **out);
 extern IDirect3DBaseTexture9 *g_LegoEnvTexture;
 extern IDirect3DBaseTexture9 *g_PhongEnvTexture;
 extern IDirect3DTexture9 *g_permTexture2d;
@@ -1825,15 +1825,15 @@ i32 Unk_006bcdc0(void) {
 }
 
 void NuTexInitExPS() {
-    D3DUnk005294c0("pc\\stuff\\LegoCubeMap.dds", &g_LegoEnvTexture);
-    D3DUnk005294c0("pc\\stuff\\PhongMap.dds", &g_PhongEnvTexture);
-    D3DUnk005292e0("c:\\cutviewer\\permTexture2d.dds", &g_permTexture2d);
+    PCDeviceLoadFileUnk("pc\\stuff\\LegoCubeMap.dds", &g_LegoEnvTexture);
+    PCDeviceLoadFileUnk("pc\\stuff\\PhongMap.dds", &g_PhongEnvTexture);
+    PCDeviceLoadFileLockedUnk("c:\\cutviewer\\permTexture2d.dds", &g_permTexture2d);
     if (g_permTexture2d == 0) {
-        D3DUnk005292e0("c:\\_PC GSCs\\permTexture2d.dds", &g_permTexture2d);
+        PCDeviceLoadFileLockedUnk("c:\\_PC GSCs\\permTexture2d.dds", &g_permTexture2d);
     }
-    D3DUnk005292e0("c:\\cutviewer\\permGradTexture.dds", &g_permGradTexture);
+    PCDeviceLoadFileLockedUnk("c:\\cutviewer\\permGradTexture.dds", &g_permGradTexture);
     if (g_permGradTexture == 0) {
-        D3DUnk005292e0("c:\\_PC GSCs\\permGradTexture.dds", &g_permGradTexture);
+        PCDeviceLoadFileLockedUnk("c:\\_PC GSCs\\permGradTexture.dds", &g_permGradTexture);
     }
 }
 
@@ -1846,24 +1846,24 @@ void Unk_006bce60(void) {
 void NuTexUnk006bce70() {
 }
 
-int NuTexCreate(NuTex *tex);
+int NuTexCreateNative(NuTex *tex);
 extern int g_nutex_unresolved_tid; // initialised to -1
 extern unsigned char g_nutex_unresolved_bits[];
 
 int NuTexGetUnresolvedTextureTIDPS() {
     if (g_nutex_unresolved_tid == -1) {
-        NuTex *tex = (NuTex *)NuMemAllocFn(0x80, ORIGINAL_FILE, 0x107);
+        NuTex *tex = (NuTex *)NuAlloc(0x80, ORIGINAL_FILE, 0x107);
         memset(tex, 0, 0x80);
         tex->unk74 = (int)g_nutex_unresolved_bits;
         tex->unk78 = 0x2080;
-        g_nutex_unresolved_tid = NuTexCreate(tex);
+        g_nutex_unresolved_tid = NuTexCreateNative(tex);
     }
     return g_nutex_unresolved_tid;
 }
 
 // Bits per pixel by texture format; case bodies are in source order, the
 // jump table is by case value.
-int NuTexFormatBpp(int format) {
+int NuTexPixelBits(int format) {
     switch (format) {
         case 0:
         case 1:
@@ -2014,30 +2014,30 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
             bitmap->width = info_header.width;
             bitmap->height = info_header.height;
             bitmap->mips = mips;
-            row_size = (NuTexFormatBpp(bitmap->type) * info_header.width + 7) / 8;
+            row_size = (NuTexPixelBits(bitmap->type) * info_header.width + 7) / 8;
             width = info_header.width;
             height = info_header.height;
             levels = mips + 1;
             size = 0;
             do {
-                i32 level_size = NuTexFormatBpp(bitmap->type) * height * width / 8;
+                i32 level_size = NuTexPixelBits(bitmap->type) * height * width / 8;
                 width >>= 1;
                 height >>= 1;
                 levels--;
                 size += level_size;
             } while (levels != 0);
-            bitmap->data = (u8 *)NuMemAllocFn(size, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1c3);
+            bitmap->data = (u8 *)NuAlloc(size, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1c3);
             if (palette_size != 0) {
-                bitmap->palette = (u8 *)NuMemAllocFn(palette_size, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1c6);
+                bitmap->palette = (u8 *)NuAlloc(palette_size, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1c6);
             } else {
                 bitmap->palette = NULL;
             }
             _flushall();
             NuFileSeek(file, file_header.data_offset, 0);
-            NuFileRead(file, bitmap->data, NuTexFormatBpp(bitmap->type) * bitmap->height * bitmap->width / 8);
-            row = (u8 *)NuMemAllocFn(row_size, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1ce);
+            NuFileRead(file, bitmap->data, NuTexPixelBits(bitmap->type) * bitmap->height * bitmap->width / 8);
+            row = (u8 *)NuAlloc(row_size, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1ce);
             top = bitmap->data;
-            bottom = top + NuTexFormatBpp(bitmap->type) * bitmap->height * bitmap->width / 8 - row_size;
+            bottom = top + NuTexPixelBits(bitmap->type) * bitmap->height * bitmap->width / 8 - row_size;
             while (bottom > top) {
                 memcpy(row, top, row_size);
                 memcpy(top, bottom, row_size);
@@ -2045,7 +2045,7 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
                 top += row_size;
                 bottom -= row_size;
             }
-            NuMemFreeFn(row, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1dd);
+            NuFree(row, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x1dd);
             if (palette_size != 0) {
                 memcpy(bitmap->palette, g_unk029def58, palette_size);
             }
@@ -2058,9 +2058,9 @@ i32 _NuTexReadBitmapMM2(char *path, i32 mips, NuTexBmp *bitmap) {
 }
 
 NuTexBmp *FUN_006bd370(char *path) {
-    NuTexBmp *bitmap = (NuTexBmp *)NuMemAllocFn(sizeof(NuTexBmp), "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x20f);
+    NuTexBmp *bitmap = (NuTexBmp *)NuAlloc(sizeof(NuTexBmp), "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x20f);
     if (!_NuTexReadBitmapMM2(path, 0, bitmap)) {
-        NuMemFreeFn(bitmap, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x213);
+        NuFree(bitmap, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp", 0x213);
         return NULL;
     }
     return bitmap;
@@ -2146,7 +2146,7 @@ void FUN_006bd460(Unk6bd460Info *info, Unk6bd460Tex *tex, u32 size, IDirect3DTex
                 format = 0x35545844;
                 break;
             default:
-                Unk_006babb0();
+                PCGraphicsError();
                 break;
         }
         if (skip >= levels) {
@@ -2313,7 +2313,7 @@ struct Unk_VtObj;
 
 void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 
-i32 FUN_005295d0(Unk_VtObj *o);
+i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
 
 extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, void **resource);
 
@@ -2344,8 +2344,8 @@ void _NuWaterPrepareVertexData(i32 unused, WaterGeom *geom, WaterEffect *effect)
         seed = (((cell_z << 2) ^ cell_x) << 3) ^ (cell_z * cell_x);
         index[i] = (f32)(((i32)(NuRandFloatSeeded(&seed) * 1.5 + z) + (i32)(NuRandFloatSeeded(&seed) * 1.5 + x)) & 0x1f);
     }
-    FUN_005295d0((Unk_VtObj *)geom->vertex_buffer);
-    FUN_005295d0((Unk_VtObj *)g_nutex_029ddcc4);
+    PCDeviceUnlockVertexBuffer((Unk_VtObj *)geom->vertex_buffer);
+    PCDeviceUnlockVertexBuffer((Unk_VtObj *)g_nutex_029ddcc4);
     if (geom->stream_format == 0x400 || geom->stream_format == 0x480) {
         PCDeviceSetStreamSource(2, g_nutex_029ddcc4, 0, 4);
     } else {
@@ -2359,7 +2359,7 @@ void Unk_006bdad0(void) {
 }
 
 void NuTexUnk006bdae0(float f) {
-    NuUnk00673f30(f);
+    NuShaderObjectBaseSetWaterSpeed(f);
 }
 
 void Unk_006bdaf0(void) {
@@ -2398,16 +2398,16 @@ void Unk_InlineUser_006bdb40(u32 reg, i32 floats, const f32 *data) {
 static void FUN_006bdb60(void **pair) {
     if (pair) {
         if (g_nutex_029ddcc8 != pair[0]) {
-            D3DUnk00529110(pair[0]);
+            PCDeviceSetVertexShader(pair[0]);
             g_nutex_029ddcc8 = pair[0];
         }
         if (g_nutex_029ddccc != pair[1]) {
-            D3DUnk00528ca0(pair[1]);
+            PCDeviceSetPixelShader(pair[1]);
             g_nutex_029ddccc = pair[1];
         }
     } else {
-        D3DUnk00529110(0);
-        D3DUnk00528ca0(0);
+        PCDeviceSetVertexShader(0);
+        PCDeviceSetPixelShader(0);
         g_nutex_029ddcc8 = 0;
         g_nutex_029ddccc = 0;
     }
@@ -2472,7 +2472,7 @@ void NuTexSetViewport(int x, int y, int w, int h) {
     g_nutex_viewport.Height = h;
     g_nutex_viewport.MinZ = 0.0f;
     g_nutex_viewport.MaxZ = 1.0f;
-    D3DUnk005291c0(&g_nutex_viewport);
+    NuVpSubmit(&g_nutex_viewport);
 }
 
 void FUN_006bdd60(i32 *x, i32 *y, i32 *width, i32 *height) {
@@ -2706,7 +2706,7 @@ void Unk_006be090(i32 mode, u32 arg) {
 }
 
 void Unk_006be0b0(void) {
-    Unk_006babb0();
+    PCGraphicsError();
 }
 
 u16 UnicodeToIndexFast(VUCHARIDX *map, i32 count, u16 unicode);
@@ -2792,12 +2792,12 @@ static i32 NuQFntFindGlyphStart8(NUTEXBMP *bitmap, i32 count, i32 *x, i32 *y, i3
 
 // does not compile yet: C3861: 'NuQFntColumnOpaque32': identifier not found
 
-extern i32 g_unk00b1bcfc;
-extern i32 g_unk029d2148;
+extern i32 NuQFntScanY;
+extern i32 NuQFntScanX;
 
 void Unk_006be390(void) {
-    g_unk00b1bcfc = 0;
-    g_unk029d2148 = 0;
+    NuQFntScanY = 0;
+    NuQFntScanX = 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -3017,9 +3017,9 @@ int NuStrLenW(const unsigned short *s);
 unsigned char NuToUpper(unsigned char c);
 
 static inline NuTexBmp *NuTexCreateBmp(char *path) {
-    NuTexBmp *bitmap = (NuTexBmp *)NuMemAllocFn(sizeof(NuTexBmp), ORIGINAL_FILE, 0x20f);
+    NuTexBmp *bitmap = (NuTexBmp *)NuAlloc(sizeof(NuTexBmp), ORIGINAL_FILE, 0x20f);
     if (!_NuTexReadBitmapMM2(path, 0, bitmap)) {
-        NuMemFreeFn(bitmap, ORIGINAL_FILE, 0x213);
+        NuFree(bitmap, ORIGINAL_FILE, 0x213);
         return NULL;
     }
     return bitmap;
@@ -3216,8 +3216,8 @@ VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline, i32 key_col
                 resource->UnlockRect(0);
             }
         }
-        NuMemFreeFn(bitmap->data, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nuqfnt_PC.cpp", 0x264);
-        NuMemFreeFn(bitmap, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nuqfnt_PC.cpp", 0x265);
+        NuFree(bitmap->data, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nuqfnt_PC.cpp", 0x264);
+        NuFree(bitmap, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nuqfnt_PC.cpp", 0x265);
         NuTexGetWidth(texture_id);
         NuTexGetHeight(texture_id);
 

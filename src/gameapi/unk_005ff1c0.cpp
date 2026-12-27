@@ -100,7 +100,7 @@ struct CUTINFO_s {
 };
 
 static i32 g_unklb1x00acb75c;
-extern void *g_unk00ace880;
+extern void *CutStopInfo;
 struct LEVELDATA_s;
 
 #include "lb1/legogame/leveldata_unk.h"
@@ -143,7 +143,7 @@ struct CutWorld {
     CUTSYS *cutscene_sys; // 0x2af0
 };
 
-i32 Unk_005faae0(char *name);
+i32 CutSceneConfigMissing(char *name);
 
 void *CutSceneFindModel(char *name, i32 flag, i32 *out);
 
@@ -323,16 +323,16 @@ extern i32 g_unklb1x00acb728;
 extern f32 g_unklb1x00aca83c;
 extern f32 g_unk00acc918;
 
-void SetUnk00a23740(i32 v);
+void DebrisSetRenderGroup(i32 v);
 
 void PcSetFlag009d0cd0(u8 v);
 
 static void SetStopCutFlags(CUTINFO *cut) {
     CUTSTOPGAME = 1;
-    g_unk00ace880 = cut;
+    CutStopInfo = cut;
     g_unklb1x00acb798 = cut->flags & 2;
     g_unklb1x00acb728 = cut->flags & 4;
-    SetUnk00a23740(cut->render_group);
+    DebrisSetRenderGroup(cut->render_group);
     g_unklb1x00aca83c = 0.0f;
     g_unk00acc918 = 0.0f;
     PcSetFlag009d0cd0(1);
@@ -490,7 +490,7 @@ struct GCutscene {
     CutDrawLocatorInstSys *locator_instance; // 0xa8
 };
 
-void Unk_005faae0(void);
+void CutSceneConfigMissing(void);
 extern void *g_CutsceneValue_00ace960;
 
 // from saga-pc legoapi/cutscenes.cpp
@@ -603,12 +603,12 @@ static i32 CutScene_Start(CutWorld *world, CUTINFO *cut) {
     cut->unknown_1a0 = 0.0f;
     if (cut->music_handle != -1) {
         if (!music_man.SelectTrackByHandle(16, cut->music_handle)) {
-            Unk_005faae0((char *)cut->music_handle);
+            CutSceneConfigMissing((char *)cut->music_handle);
         }
         i32 status = music_man.PlayTrack(16, 1);
         g_unklb1x0096399c = g_unk00ae05dc;
         if (status != 1) {
-            status = Unk_005faae0((char *)status);
+            status = CutSceneConfigMissing((char *)status);
         }
         cut->instance->rate = 0.0f;
         if ((cut->flags & 1) != 0 && status == 1) {

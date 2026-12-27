@@ -7,7 +7,7 @@
 #include "lb1/gameapi/gameapi_types.h"
 #include <stdio.h>
 
-void FUN_006c1860(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
+void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 
 void FUN_006c1950(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 extern nuvec_s g_unk029f25cc;
@@ -30,7 +30,7 @@ static void FUN_0057eec0(nuvec_s *q0, nuvec_s *q1, nuvec_s *q2, nuvec_s *q3, nuv
     g_unk029f25f0 = *q1;
     g_unk029f25fc = *q3;
     g_unk029f2608 = *q5;
-    FUN_006c1860(q0, q1, q2, q3, q4, q5);
+    NuRndrSetDirectionalLightsPS(q0, q1, q2, q3, q4, q5);
 }
 
 static void FUN_0057ef80(nuvec_s *q0, nuvec_s *q1, nuvec_s *q2, nuvec_s *q3, nuvec_s *q4, nuvec_s *q5) {
@@ -304,8 +304,8 @@ char *Flag254View::Unk57f2f0Pad(int n, unsigned align, int clear) {
     int a = n - 1 > 0 ? n - 1 : 0;
     int total = (GetBit2() + ((a / 32) + 1) * 16) * 2 + GetBit();
     char *p = Alloc(total, align, clear);
-    NuMemCpy(p + GetBit(), "BAADFOODBAADFOOD", GetBit2());
-    NuMemCpy(p + total - GetBit2(), "BAADFOODBAADFOOD", GetBit2());
+    PCByteCopy(p + GetBit(), "BAADFOODBAADFOOD", GetBit2());
+    PCByteCopy(p + total - GetBit2(), "BAADFOODBAADFOOD", GetBit2());
     return p + GetBit2() + GetBit();
 }
 
@@ -658,7 +658,7 @@ void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32, 
     }
 }
 struct Unk00773400Obj;
-extern Unk00773400Obj g_unk0097a770;
+extern Unk00773400Obj theRegistry;
 
 struct EdRegistry {
     u32 *AddTable1cEntry(u32 a, u32 *prev, u32 b, char *name);
@@ -669,7 +669,7 @@ struct Unk00773840Table {
 };
 
 void __fastcall FUN_0057fae0(u32 *prev) {
-    Unk00773840Table *table = (Unk00773840Table *)((EdRegistry *)&g_unk0097a770)->AddTable1cEntry((u32) "Light", prev, 0x8400000, "_rtl");
+    Unk00773840Table *table = (Unk00773840Table *)((EdRegistry *)&theRegistry)->AddTable1cEntry((u32) "Light", prev, 0x8400000, "_rtl");
     table->FUN_00773840(new EdRefRTL("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
     table->FUN_00773840(new EdRefConstruct("Char", "LEDFile", 0x80, 0, 0x10000100, 0, 0));
     table->FUN_00773840(new EdRefConstruct("Char", "Platform", 0x81, 0, 0x200, 0, 0));
@@ -827,7 +827,7 @@ void Counter00580550::Flush(i32 pi) {
         i32 *b = (i32 *)(p + 0x5c);
         for (; j < 0x80; j++, b = (i32 *)((char *)b + 0x8c), a += 0x8c) {
             if (*(char *)b != 0) {
-                g_unk0097a770.FUN_00773400(g_unk009324b0, a, 0, 0);
+                theRegistry.FUN_00773400(g_unk009324b0, a, 0, 0);
                 j--;
                 b = (i32 *)((char *)b - 0x8c);
                 a -= 0x8c;
@@ -942,7 +942,7 @@ void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32, 
 }
 
 void __fastcall FUN_00580a40(u32 *prev) {
-    Unk00773840Table *table = (Unk00773840Table *)((EdRegistry *)&g_unk0097a770)->AddTable1cEntry((u32) "Fog", prev, 0x8400000, "_rtl");
+    Unk00773840Table *table = (Unk00773840Table *)((EdRegistry *)&theRegistry)->AddTable1cEntry((u32) "Fog", prev, 0x8400000, "_rtl");
     table->FUN_00773840(new EdRefFog("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
     table->FUN_00773840(new EdRefConstruct("Char", "LEDFile", 0x38, 0, 0x10000100, 0, 0));
     table->FUN_00773840(new EdRefConstruct("Char", "Platform", 0x39, 0, 0x200, 0, 0));
@@ -1030,7 +1030,7 @@ void __stdcall FUN_005810c0(i32 pi) {
         i32 *b = (i32 *)(p + 0x4618);
         for (; j < 32; j++, b = (i32 *)((char *)b + 0x4c), a += 0x4c) {
             if (*b != 0) {
-                g_unk0097a770.FUN_00773400(g_unk0093253c, a, 0, 0);
+                theRegistry.FUN_00773400(g_unk0093253c, a, 0, 0);
                 j--;
                 b = (i32 *)((char *)b - 0x4c);
                 a -= 0x4c;
@@ -1773,7 +1773,7 @@ void FUN_00581be0(RTL_SET *set, VARIPTR *buffer, void *buffer_end) {
     grid->enabled = 1;
 }
 
-extern nuvec_s g_unk0093b798;
+extern nuvec_s LightingUnitDirection;
 
 int NuFileOpen(char *path, int mode);
 
@@ -1885,7 +1885,7 @@ void rtlResetEx(char *o, i32 flag) {
     I(0x80) = 0;
     for (i32 q = 0; q < 3; q++) {
         ((nuvec_s *)(o + 0xb0))[q] = zero;
-        ((nuvec_s *)(o + 0xd4))[q] = g_unk0093b798;
+        ((nuvec_s *)(o + 0xd4))[q] = LightingUnitDirection;
     }
     F(0x2dc) = 1.0f;
     F(0x2e0) = 0.0f;
@@ -2070,7 +2070,7 @@ static __inline void NuVecClear(NUVEC *v) {
     v->x = v->y = v->z = 0.0f;
 }
 
-extern "C" i32 dat_029f25c0;
+extern "C" i32 PCGlobalLightingState;
 extern "C" i32 dat_029f25c4;
 extern "C" i32 dat_029f25c8;
 
@@ -2078,7 +2078,7 @@ void FUN_005825b0(char *obj) {
     FUN_0057eec0((nuvec_s *)(obj + 0xd4), (nuvec_s *)(obj + 0xb0), (nuvec_s *)(obj + 0xe0), (nuvec_s *)(obj + 0xbc),
                  (nuvec_s *)(obj + 0xec), (nuvec_s *)(obj + 0xc8));
     i32 *amb = (i32 *)(obj + 0xf8);
-    dat_029f25c0 = amb[0];
+    PCGlobalLightingState = amb[0];
     dat_029f25c4 = amb[1];
     dat_029f25c8 = amb[2];
     NuRndrSetAmbientLightPS((NUVEC *)amb);
@@ -2714,9 +2714,9 @@ struct Unk583e20View {
     nuvec_s tail;    // 0xf8
 };
 
-extern f32 g_unkae0650;
-extern f32 g_unkae0654;
-extern f32 g_unkae0658;
+extern f32 g_ae0650;
+extern f32 g_ae0654;
+extern f32 g_ae0658;
 
 i32 FUN_006db550(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
 
@@ -2776,9 +2776,9 @@ i32 FUN_00583e20(void *a, Unk583e20View *p, void *obj, void *v) {
             p->axes[2].x = axes[2].x;
             p->axes[2].y = axes[2].y;
             p->axes[2].z = axes[2].z;
-            p->tail.x = g_unkae0650;
-            p->tail.y = g_unkae0654;
-            p->tail.z = g_unkae0658;
+            p->tail.x = g_ae0650;
+            p->tail.y = g_ae0654;
+            p->tail.z = g_ae0658;
         }
     }
     return hit;

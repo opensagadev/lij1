@@ -52,15 +52,15 @@ typedef struct WHIPPERPROGRESS_s {
 extern WHIPPERSTATE *Whipper_State;
 extern char *Whipper_OutputNames[];
 extern i32 g_unklb1x00960534; // the whip special move
-extern GameObject_s *g_unk00aae1f0[8];
+extern GameObject_s *Player[8];
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
-i16 Unk0056a120(numtx_s *mtx, i32 sfx);
+i16 NewPlatPickupInst(numtx_s *mtx, i32 sfx);
 
-void Unk0056a560(i32 handle);
+void DeletePlatinst(i32 handle);
 
 extern "C" i32 EdFileReadInt(void);
 
@@ -150,10 +150,10 @@ static void Whipper_SetVisible(WHIPPER *whipper, i32 visible) {
     whipper->visible = visible != 0;
     if (whipper->visible) {
         if (Whipper_State->sfx != -1 && whipper->sfx == -1 && whipper->b72 != 3) {
-            whipper->sfx = Unk0056a120(&whipper->mtx, Whipper_State->sfx);
+            whipper->sfx = NewPlatPickupInst(&whipper->mtx, Whipper_State->sfx);
         }
     } else if (whipper->sfx != -1) {
-        Unk0056a560(whipper->sfx);
+        DeletePlatinst(whipper->sfx);
         whipper->sfx = -1;
     }
 }
@@ -181,7 +181,7 @@ void Whippers_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
         whipper->in_use = 0;
         if (g_unklb1x00960534 != -1) {
             for (i32 j = 0; j < 8; j++) {
-                GameObject_s *obj = g_unk00aae1f0[j];
+                GameObject_s *obj = Player[j];
                 if (obj != NULL && obj->b9db == g_unklb1x00960534 && (obj->b9e1 == 7 || obj->b9e1 == 8) &&
                     (WHIPPER *)obj->techno == whipper) {
                     whipper->in_use = 1;

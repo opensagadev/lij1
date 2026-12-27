@@ -310,7 +310,7 @@ void SecurityDoor_SetVisibility(GIZMO *gizmo, i32 visible) {
 }
 
 extern f32 g_unklb1x009ca98c;
-extern f32 g_unk009f24b4[];
+extern f32 ShadNorm[];
 extern char *g_unk00a8f1ac;
 extern char *g_unklb1x00acd774;
 extern i16 g_unklb1x00961ae4;
@@ -375,7 +375,7 @@ static void FUN_004e7a30(char *o) {
     *(f32 *)(o + 0x178) = shadow;
     if (shadow != 2000000.0) {
         *(f32 *)(o + 0x178) = shadow + (f64)0.005f;
-        FindAnglesZX((nuvec_s *)g_unk009f24b4, (u16 *)(o + 0x18c), (u16 *)(o + 0x18e));
+        FindAnglesZX((nuvec_s *)ShadNorm, (u16 *)(o + 0x18c), (u16 *)(o + 0x18e));
     }
     *(f32 *)(o + 0x1c0) = 1.0f;
     *(f32 *)(o + 0x1bc) = 0.0f;
@@ -594,7 +594,7 @@ struct CHARACTERMODEL_s;
 struct ANIMPACKET_s;
 struct GameObject_s;
 extern f32 FRAMETIME;
-extern i32 g_unk009c4170;
+extern i32 editor_active;
 extern i32 g_unklb1x0096059c;
 
 f32 SeekLinearF(f32 current, f32 target, f32 step);
@@ -764,7 +764,7 @@ void SecurityDoors_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
                 (CHARACTERMODEL_s *)(*(char **)(g_unk00a8f1ac + 0x18) + ((i16 *)*(char **)(g_unk00a8f1ac + 0x1c))[(i16)door->s1b8] * 0x6c),
                 (MINIANIMPACKET_s *)&door->mini, (f32)(FRAMETIME * 30.0), 1.0f, FRAMETIME);
         }
-        if (g_unk009c4170 != 0) {
+        if (editor_active != 0) {
             want = 1.0f;
         } else if ((door->flags & 1) && (door->flags & 2) && !(door->flags & 4) && door->state != 0 && door->state != 1 &&
                    door->state != 6 && door->state != 7 && door->state != 8) {

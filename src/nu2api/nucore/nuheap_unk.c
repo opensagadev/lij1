@@ -221,7 +221,7 @@ void *NuHeapAllocAlignedNamed(void *heap, u32 size, u32 alignment, char *name) {
     return result;
 }
 
-void NuHeapFree(void *heap, void *ptr) {
+void NuAllocManagerFree(void *heap, void *ptr) {
     NUHEAP *control = heap;
     NUHEAPBLOCK *free_head;
     u8 *address = ptr;

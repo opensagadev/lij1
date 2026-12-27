@@ -59,8 +59,8 @@ char *FUN_005f21c0(Unk5f21c0Obj *obj) {
 }
 
 extern f32 g_unk00acc918;
-extern char *g_unk00acc92c;
-extern char *g_unk00acc940;
+extern char *TITLES_LDATA;
+extern char *CREDITS_LDATA;
 extern f32 g_unk00ac16a0;
 extern f32 g_unk00936460;
 extern f32 g_unk00936464;
@@ -73,8 +73,8 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_
 void FUN_005f22a0(void) {
     GetMenuID();
     if (g_unk00acc918 > 0.0f) {
-        if ((*(u8 *)(((Unk5f21c0Obj *)WORLD)->f12c + 0x64) & 0xe0) == 0 && ((Unk5f21c0Obj *)WORLD)->f12c != g_unk00acc92c &&
-            ((Unk5f21c0Obj *)WORLD)->f12c != g_unk00acc940) {
+        if ((*(u8 *)(((Unk5f21c0Obj *)WORLD)->f12c + 0x64) & 0xe0) == 0 && ((Unk5f21c0Obj *)WORLD)->f12c != TITLES_LDATA &&
+            ((Unk5f21c0Obj *)WORLD)->f12c != CREDITS_LDATA) {
             char *text = FUN_005f21c0((Unk5f21c0Obj *)WORLD);
             if (text != 0) {
                 f32 s = NuSinApprox((i32)(g_unk00acc918 * 16384.0));

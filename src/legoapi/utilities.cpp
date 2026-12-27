@@ -29,7 +29,7 @@ static f32 UtilitiesFdiv(f32 a, f32 b) {
     return a / b;
 }
 
-static void ReflectionCopyMatrix(NUMTX *result, NUMTX *source) {
+static void NuMtxCopyInline(NUMTX *result, NUMTX *source) {
     result->m00 = source->m00;
     result->m01 = source->m01;
     result->m02 = source->m02;
@@ -423,7 +423,7 @@ i32 MatrixReflectionVU0_AXISY(NUMTX *matrix, f32 plane, f32 override_plane, NUMT
     if ((f64)override_plane != 2000000.0 && (MatrixReflection_CanOverrideFn == NULL || MatrixReflection_CanOverrideFn() != 0)) {
         plane = override_plane;
     }
-    ReflectionCopyMatrix(result, matrix);
+    NuMtxCopyInline(result, matrix);
     result->m01 = -result->m01;
     result->m11 = -result->m11;
     result->m21 = -result->m21;

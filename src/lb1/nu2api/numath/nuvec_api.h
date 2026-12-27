@@ -6,7 +6,7 @@
 
 f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 f32 NuVecXZDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
-f32 NuLineSegToPointDistSqrEx(nuvec_s *start, nuvec_s *end, nuvec_s *point, nuvec_s *closest);
+f32 NuLineToPointDistSqrEx(nuvec_s *start, nuvec_s *end, nuvec_s *point, nuvec_s *closest);
 void NuVecRotateZ(nuvec_s *out, nuvec_s *v, i32 angle);
 void NuVecNeg(nuvec_s *out, nuvec_s *v);
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);

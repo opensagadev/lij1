@@ -2,10 +2,10 @@
 #include "lb1/nu2api/nucore/nuapi_unk.h"
 struct nueffecttex_s;
 
-void NuEffectTexDestroy(nueffecttex_s *tex); // releases the effect texture
+void PCGraphicsDestroyRenderTexture(nueffecttex_s *tex); // releases the effect texture
 struct nushaderprogram_s;
 
-void Unk00528d50(i32 state, i32 value); // render state
+void PCDeviceSetRenderState(i32 state, i32 value); // render state
 
 struct NuPostFilter {
     static void copy(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, nushaderprogram_s *program,
@@ -75,11 +75,11 @@ void NuDeferredFilterGen::initResources() {
 void NuDeferredFilterGen::destroyTextureResources() {
     for (i32 i = 0; i < 2; i++) {
         if (tex28[i] != 0) {
-            NuEffectTexDestroy(tex28[i]);
+            PCGraphicsDestroyRenderTexture(tex28[i]);
             tex28[i] = 0;
         }
         if (tex20[i] != 0) {
-            NuEffectTexDestroy(tex20[i]);
+            PCGraphicsDestroyRenderTexture(tex20[i]);
             tex20[i] = 0;
         }
     }
@@ -107,11 +107,11 @@ struct DeferredLightlb1x_708_2f0 {
 };
 
 void NuDeferredFilterGen::template_blurLuminanceMap() {
-    Unk00528d50(0x16, 1);
-    Unk00528d50(0xf, 0);
-    Unk00528d50(0x1b, 0);
-    Unk00528d50(7, 0);
-    Unk00528d50(0x34, 0);
+    PCDeviceSetRenderState(0x16, 1);
+    PCDeviceSetRenderState(0xf, 0);
+    PCDeviceSetRenderState(0x1b, 0);
+    PCDeviceSetRenderState(7, 0);
+    PCDeviceSetRenderState(0x34, 0);
     NuPostFilter::copy(tex18, 0, i14, 0, g_unk029f3a88, 0);
     NuPostFilter::blur7x7(tex18, 0, tex18, 1, 2, program - 1, true, 1.0f, g_unk029f3aa4);
 }
@@ -311,9 +311,9 @@ void Unk_006e08d0(i32 width, i32 height) {
 
 #include <stdio.h>
 
-extern "C" void *NuMemAllocFn(i32 size, const char *file, i32 line);
+extern "C" void *NuAlloc(i32 size, const char *file, i32 line);
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, i32 line);
+extern "C" void NuFree(void *ptr, const char *file, i32 line);
 
 i32 NuFileOpen(char *path, i32 mode);
 
@@ -409,8 +409,8 @@ opened:
             g_unklb1x029f1898 = 0;
             return 1;
         }
-        g_unklb1x029ee7a4 = (u32 *)NuMemAllocFn(0x46500, "c:\\projects\\indy_branch\\nu2api\\nu3d\\numoviegrab_gen.cpp", 0x1a1);
-        g_unklb1x029edc94 = (u32 *)NuMemAllocFn(0x46500, "c:\\projects\\indy_branch\\nu2api\\nu3d\\numoviegrab_gen.cpp", 0x1a2);
+        g_unklb1x029ee7a4 = (u32 *)NuAlloc(0x46500, "c:\\projects\\indy_branch\\nu2api\\nu3d\\numoviegrab_gen.cpp", 0x1a1);
+        g_unklb1x029edc94 = (u32 *)NuAlloc(0x46500, "c:\\projects\\indy_branch\\nu2api\\nu3d\\numoviegrab_gen.cpp", 0x1a2);
         NuFileWriteBlockHeader(file, (void *)"RIFF", (void *)"AVI ");
         NuFileWriteBlockHeader(file, (void *)"LIST", (void *)"hdrl");
         NuFileWriteBlockHeader(file, (void *)"avih", 0);
@@ -533,8 +533,8 @@ void FUN_lb1x00709550(void) {
         NuFileSeek(g_unklb1x029f1898, g_unklb1x029df92c, 0);
         NuFileWriteInt(g_unklb1x029f1898, g_unklb1x029e3ad0);
     }
-    NuMemFreeFn(g_unklb1x029ee7a4, "c:\\projects\\indy_branch\\nu2api\\nu3d\\numoviegrab_gen.cpp", 0x24d);
-    NuMemFreeFn(g_unklb1x029edc94, "c:\\projects\\indy_branch\\nu2api\\nu3d\\numoviegrab_gen.cpp", 0x24e);
+    NuFree(g_unklb1x029ee7a4, "c:\\projects\\indy_branch\\nu2api\\nu3d\\numoviegrab_gen.cpp", 0x24d);
+    NuFree(g_unklb1x029edc94, "c:\\projects\\indy_branch\\nu2api\\nu3d\\numoviegrab_gen.cpp", 0x24e);
     NuFileClose(g_unklb1x029f1898);
     g_unklb1x029f1898 = 0;
     g_unk029f3b14 = 0;

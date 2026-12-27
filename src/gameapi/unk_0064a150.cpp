@@ -46,13 +46,13 @@ typedef struct MINICUT_s {
 void GizMiniCut_Reset(MINICUT *minicut, WORLDINFO_s *world);
 
 extern i32 MiniCutCam;
-extern i32 g_unk009c4170;
+extern i32 editor_active;
 
 void GameCameraMakeMiniCut3(i32 flags, f32 f30, i32 s34, i32 s36, i32 s38, nuvec_s *position, i32 zero, nuvec_s *offset, f32 f1c, f32 f24,
                             f32 f20, f32 f28, f32 f3c, f32 f40, f32 f2c, i32 a, i32 b, i8 c, i8 d);
 
-static void MiniCut_StartParts(MINICUT *cut) {
-    if (g_unk009c4170 == 0 && MiniCutCam != 0) {
+static void GizMiniCut_Play(MINICUT *cut) {
+    if (editor_active == 0 && MiniCutCam != 0) {
         cut->state = 1;
         return;
     }
@@ -81,7 +81,7 @@ static void MiniCut_StartParts(MINICUT *cut) {
         }
         GameCameraMakeMiniCut3(flags, p->f30, (u16)p->s34, (u16)p->s36, (u16)p->s38, p->resolved_position, 0, &v, cut->f1c, cut->f24,
                                cut->f20, cut->f28, p->f3c, p->f40, cut->f2c, 0, 0, -1, 2);
-        if (g_unk009c4170 == 0) {
+        if (editor_active == 0) {
             cut->state = 2;
         }
     }
@@ -179,7 +179,7 @@ void GizMiniCut_Activate(GIZMO *gizmo, i32 active) {
     if (active != 0) {
         MINICUT *cut = (MINICUT *)gizmo->object;
         GizMiniCut_Reset(cut, WORLD);
-        MiniCut_StartParts(cut);
+        GizMiniCut_Play(cut);
     }
 }
 

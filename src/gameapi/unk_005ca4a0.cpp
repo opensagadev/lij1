@@ -68,7 +68,7 @@ typedef struct LEDGEPROGRESS_s {
 
 extern LEDGETYPE LedgeTypes[8];
 extern i32 g_unklb1x0096048c;
-extern GameObject_s *g_unk00aae1f0[8];
+extern GameObject_s *Player[8];
 
 GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
@@ -232,7 +232,7 @@ void Ledges_Reset(void *world_ptr, void *unused, void *progress_ptr) {
             (area_scene == NULL || !NuSpecialFind(area_scene, &type->special, type->name, 1)) && things_scene != NULL) {
             NuSpecialFind(things_scene, &type->special, type->name, 1);
         }
-        NuMemCpy(&type->hot_special, &type->special, sizeof(nuhspecial_s));
+        PCByteCopy(&type->hot_special, &type->special, sizeof(nuhspecial_s));
         NuStrCpy(name, type->name);
         NuStrCat(name, "_hot");
         if ((world->scn140 == NULL || !NuSpecialFind(world->scn140, &type->hot_special, name, 1)) &&
@@ -352,7 +352,7 @@ i32 Ledge_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
         case 1:
             if (ledge->visible && ledge->active && g_unklb1x0096048c != -1) {
                 for (i32 i = 0; i < 8; i++) {
-                    GameObject_s *obj = g_unk00aae1f0[i];
+                    GameObject_s *obj = Player[i];
                     if (obj != NULL && obj->b9db == g_unklb1x0096048c && (LEDGE *)obj->techno == ledge) {
                         return 1;
                     }

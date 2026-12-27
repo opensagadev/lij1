@@ -73,20 +73,20 @@ f32 SeekLinearF(f32 current, f32 target, f32 step);
 #define RenderBackdropTargetBottomR g_backdropColourTarget3
 #define RenderBackdropTargetBottomG g_backdropColourTarget4
 #define RenderBackdropTargetBottomB g_backdropColourBlend
-extern nuhspecial_s g_unk00ac1508[4];
-extern i32 g_unk00ac1628;
+extern nuhspecial_s RenderBackdropSpecials[4];
+extern i32 backdrop_scene;
 extern void (*g_unk00ac1678)(f32 *);
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
-static void ScreenSpecialsDrawJitter(f32 alpha, i32 flag) {
-    if (g_unk00ac1628 != 0) {
+static void BackDrop_Draw(f32 alpha, i32 flag) {
+    if (backdrop_scene != 0) {
         if (flag == 0 && g_unk00ac1678 != NULL) {
             g_unk00ac1678(&alpha);
         }
         if (alpha > 0.0f) {
             nuhspecial_s *sp;
-            for (sp = g_unk00ac1508; (i32)sp < (i32)&g_unk00ac1508[4]; sp++) {
+            for (sp = RenderBackdropSpecials; (i32)sp < (i32)&RenderBackdropSpecials[4]; sp++) {
                 if (NuSpecialExistsFn(sp)) {
                     NUMTX mtx = *NuSpecialGetDrawMtx(sp);
                     NuSpecialDrawAtAlpha(sp, &mtx, alpha);
@@ -238,7 +238,7 @@ struct PauseFadeView {
 
 #include "lb1/nu2api/nu3d/nucamera.h"
 
-extern u8 g_unk00ac169c;
+extern u8 FadeSys;
 extern i32 g_unklb1x00a97d9c; // FadeSys.pending_type
 extern i32 g_unklb1x00a97d3c;
 
@@ -263,7 +263,7 @@ void FinishLoop(i32 frames) {
             NuFrameBegin();
             NuRndrBeginScene(1);
             NuRndrClear(0xb00, 0, 1.0f);
-            ScreenSpecialsDrawJitter(1.0f, 1);
+            BackDrop_Draw(1.0f, 1);
             NuRndrEndScene();
             NuFrameEnd();
         } while (--frames > 0);
@@ -273,7 +273,7 @@ void FinishLoop(i32 frames) {
     if (g_unklb1x00a97d9c != -1) {
         do {
             NuFrameBegin();
-            ((FadeSystem *)&g_unk00ac169c)->Draw();
+            ((FadeSystem *)&FadeSys)->Draw();
             FRAMETIME = NuFrameEnd();
         } while (--frames > 0);
         return;

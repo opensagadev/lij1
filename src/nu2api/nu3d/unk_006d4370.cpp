@@ -8,8 +8,8 @@
 
 #include <stdarg.h>
 
-i32 Unk006d3a70(i32 count, va_list shaders); // creates a program
-extern i32 g_unk009cc4c4;                    // pixel shader model
+i32 Unk006d3a70(i32 count, va_list shaders);   // creates a program
+extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
 // Shader bytecode blobs.
 extern u8 g_unk0083d700[]; // shared fullscreen vertex shader
 extern u8 g_unk00863c40[];
@@ -81,7 +81,7 @@ extern u8 g_unk00920824;
 extern i32 g_unk009cc3f8;
 extern u8 g_unk009cc421;
 
-void Unk_006babb0(...); // empty in the release build
+void PCGraphicsError(...); // empty in the release build
 
 struct NuEdgeAAFilterGen : NuPostFilterGen {
     virtual void initResources();
@@ -133,20 +133,20 @@ void InitPostFilterPrograms(u32 *unused0, i32 unused1, u32 unused2, u32 unused3)
     g_unk029f3a88 = Unk006d3c00(2, g_unk0083d668, g_unk0083db88);
     g_unk029f3a98 = 0;
     g_unk029f3aa0 = 0;
-    if (g_unk009cc4c4 > 1) {
+    if (PCDeviceHardwareVertexProcessingPC > 1) {
         g_unk029f3aa4 = Unk006d3c00(2, g_unk0083dc38, g_unk0083de78);
         g_unk029f3aa8 = Unk006d3c00(2, g_unk0083e070, g_unk0083e140);
     }
     g_unk029f3a94 = 0;
     g_unk029f3ab0 = Unk006d3c00(2, g_unk0083d668, g_unk0083dae0);
-    if (g_unk009cc4c4 >= 4) {
+    if (PCDeviceHardwareVertexProcessingPC >= 4) {
         g_unk029f3aac = Unk006d3c00(2, g_unk0083d7b0, g_unk0083d8f8);
     } else {
         g_unk029f3aac = Unk006d3c00(2, g_unk0083d9a0, g_unk0083dae0);
     }
     g_unk029ddce8 = Unk006d3c00(2, g_unk0083e2c0, g_unk0083e440);
     g_unk029ddcec = Unk006d3c00(2, g_unk0083e1f0, g_unk0083e140);
-    if (g_unk009cc4c4 >= 4) {
+    if (PCDeviceHardwareVertexProcessingPC >= 4) {
         g_unk029ddcf0 = Unk006d3c00(2, g_unk0083d700, g_unk0083e648);
         g_unk029ddcf4 = Unk006d3c00(2, g_unk0083d700, g_unk0083e7a8);
     }
@@ -275,7 +275,7 @@ void NuDeferredFilter::initResources() {
         return;
     }
     if (g_unk00920824 && (g_unk009cc3f8 != 0 || !g_unk009cc420 || g_unk009cc421)) {
-        Unk_006babb0();
+        PCGraphicsError();
         return;
     }
     g_unk029f3acc = Unk006d3c00(2, g_unk00842fa8, g_unk00843608);
@@ -295,7 +295,7 @@ void NuMotionAccumFilter::initResources() {
 
 void NuSpeedBlurFilter::initResources() {
     NuSpeedBlurFilterGen::initResources();
-    if (g_unk009cc4c4 > 1) {
+    if (PCDeviceHardwareVertexProcessingPC > 1) {
         program = Unk006d3c00(2, g_unk00863d90, g_unk00864050);
         i1c = 0x80;
     } else {
@@ -306,7 +306,7 @@ void NuSpeedBlurFilter::initResources() {
 
 void NuProcessColourFilter::initResources() {
     NuProcessColourFilterGen::initResources();
-    if (g_unk009cc4c4 > 1) {
+    if (PCDeviceHardwareVertexProcessingPC > 1) {
         program = Unk006d3c00(2, g_unk008646a8, g_unk00864740);
         i18 = 0x1e;
     } else {

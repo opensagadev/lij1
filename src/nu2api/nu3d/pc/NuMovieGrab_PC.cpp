@@ -8,9 +8,9 @@
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\NuMovieGrab_PC.cpp"
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 
 typedef struct numoviegrabinfo_s {
     i32 width;    // 0x00
@@ -29,13 +29,13 @@ typedef struct nudisplaymode_s {
 extern NUDISPLAYMODE *g_unk009cc2ec; // display mode table
 extern i32 g_unk009cc2f0;            // current display mode index
 
-void NuEffectTexDestroy(void *shader);
+void PCGraphicsDestroyRenderTexture(void *shader);
 extern void *g_nuInstSurfGeomUnk029f25b8;
 extern void *g_nuInstSurfGeomUnk029f25bc;
 
 i32 NuInstSurfGeom::DestroyPS() {
-    NuEffectTexDestroy(g_nuInstSurfGeomUnk029f25b8);
-    NuEffectTexDestroy(g_nuInstSurfGeomUnk029f25bc);
+    PCGraphicsDestroyRenderTexture(g_nuInstSurfGeomUnk029f25b8);
+    PCGraphicsDestroyRenderTexture(g_nuInstSurfGeomUnk029f25bc);
     return 1;
 }
 
@@ -49,9 +49,9 @@ void NudxFw_GrabThumbnailScreenshotAsBMP(i32 a, i32 b);
 
 void *NuFileOpen(char *name, i32 mode);
 
-i32 PcGetValue009d5900();
+i32 PcApiGetCallBufferCount();
 
-i32 PcGetValue009d58fc();
+i32 PcApiGetCallBuffer();
 
 void NuFileWrite(void *file, i32 a, i32 b);
 
@@ -90,13 +90,13 @@ extern "C" __declspec(dllimport) int __stdcall CloseHandle(void *);
 i32 FUN_006bf870(i32 n, i32 *handles) {
     if (n > 1) {
         if (WaitForMultipleObjectsEx(n, (void *const *)handles, 1, 0xffffffff, 1)) {
-            Unk_006babb0();
+            PCGraphicsError();
             return 0;
         }
         for (i32 i = 0; i < n; i++) {
             i32 code;
             if (GetExitCodeThread((void *)handles[i], (unsigned long *)&code) == 0x103 || !CloseHandle((void *)handles[i])) {
-                Unk_006babb0();
+                PCGraphicsError();
                 return 0;
             }
         }
@@ -168,7 +168,7 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 pool, u32 fv
 extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, void **resource, struct HANDLE *shared_handle);
 struct Unk_VtObj;
 
-i32 FUN_005295d0(Unk_VtObj *o);
+i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
 struct Unk_VtObj2;
 
 void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
@@ -218,7 +218,7 @@ i32 FUN_006bf9e0(GeomStrip *g, i32 count) {
         }
         verts[i].v = (i & 1) == 0 ? 0.5f : -0.5f;
     }
-    FUN_005295d0((Unk_VtObj *)g->vertices);
+    PCDeviceUnlockVertexBuffer((Unk_VtObj *)g->vertices);
     PCDeviceCreateIndexBuffer(nverts * 2, 0, 0x65, 0, &g->indices, 0);
     u16 *idx;
     MovieVB *ib = (MovieVB *)g->indices;
@@ -305,7 +305,7 @@ i32 FUN_006bfb80(char *p, i32 arg) {
 }
 
 i32 FUN_006bfbb0(char *p) {
-    FUN_005295d0(*(Unk_VtObj **)(p + 0x18));
+    PCDeviceUnlockVertexBuffer(*(Unk_VtObj **)(p + 0x18));
     return 1;
 }
 
@@ -342,7 +342,7 @@ struct Unk006e94b0Arg {
     u32 done;
 };
 
-extern char *g_nuInstSurfGeomUnk029f3b28;
+extern char *g_unk029f3b28;
 
 struct Unk006bfc10Geom {
     char pad0[0x10];
@@ -366,9 +366,9 @@ i32 __stdcall FUN_006bfc10(Unk006e94b0Arg *a) {
         };
 
         Tri tri = ((Tri *)g_unk029f2584->tris)[i];
-        char *v0 = g_nuInstSurfGeomUnk029f3b28 + tri.a * 0x40;
-        char *v1 = g_nuInstSurfGeomUnk029f3b28 + tri.b * 0x40;
-        char *v2 = g_nuInstSurfGeomUnk029f3b28 + tri.c * 0x40;
+        char *v0 = g_unk029f3b28 + tri.a * 0x40;
+        char *v1 = g_unk029f3b28 + tri.b * 0x40;
+        char *v2 = g_unk029f3b28 + tri.c * 0x40;
         NuVecSub((nuvec_s *)e1, (nuvec_s *)v1, (nuvec_s *)v0);
         f32 dv1 = *(f32 *)(v1 + 0x34) - *(f32 *)(v0 + 0x34);
         NuVecSub((nuvec_s *)e2, (nuvec_s *)v2, (nuvec_s *)v1);
@@ -395,7 +395,7 @@ i32 __stdcall FUN_006bfc10(Unk006e94b0Arg *a) {
 i32 __stdcall FUN_006bfde0(Unk006e94b0Arg *a) {
     f32 t1[3];
     for (u32 i = a->start; i < a->end; i++) {
-        char *p = g_nuInstSurfGeomUnk029f3b28 + i * 0x40;
+        char *p = g_unk029f3b28 + i * 0x40;
         NuVecNorm((nuvec_s *)(p + 0x10), (nuvec_s *)(p + 0x10));
         NuVecNorm((nuvec_s *)(p + 0x20), (nuvec_s *)(p + 0x20));
         NuVecCross((nuvec_s *)t1, (nuvec_s *)(p + 0x10), (nuvec_s *)(p + 0x20));
@@ -468,7 +468,7 @@ i32 __stdcall FUN_006bfe80(void *arg) {
     u32 done = 0;
     for (u32 i = a->start; i < a->end; ++i) {
         PC_GEOMETRY_GROUP *group = &g_unk029f2598->groups[i];
-        NUMTX *matrices = (NUMTX *)g_nuInstSurfGeomUnk029f3b28;
+        NUMTX *matrices = (NUMTX *)g_unk029f3b28;
         u32 *tri = &g_unk029f2584->tris[group->transform_index * 3];
         NUMTX *m[3] = {&matrices[tri[0]], &matrices[tri[1]], &matrices[tri[2]]};
         for (u32 element = 0; element < group->element_count; ++element) {
@@ -686,7 +686,7 @@ extern "C" void NuScreenDump(void) {
         NudxFw_GrabThumbnailScreenshotAsBMP(g_nuScreenDumpUnk029d2128, g_nuScreenDumpUnk029d212c);
         void *file = NuFileOpen(name, 1);
         if (file != NULL) {
-            NuFileWrite(file, PcGetValue009d58fc(), PcGetValue009d5900());
+            NuFileWrite(file, PcApiGetCallBuffer(), PcApiGetCallBufferCount());
             NuFileClose(file);
         }
         NudxFw_ReleaseThumbnailScreenshotData();
@@ -698,18 +698,18 @@ i32 NuMovieGrabAttachFrameBuffer(NUMOVIEGRABINFO *info) {
     NUDISPLAYMODE mode = g_unk009cc2ec[g_unk009cc2f0];
     info->width = mode.width;
     info->height = mode.height;
-    info->buffer = NuMemAllocFn(info->bpp * mode.height * mode.width + 0x3c, ORIGINAL_FILE, 0x2e);
+    info->buffer = NuAlloc(info->bpp * mode.height * mode.width + 0x3c, ORIGINAL_FILE, 0x2e);
     return info->buffer != 0;
 }
 
 void NuMovieGrabDetachFrameBuffer(NUMOVIEGRABINFO *info) {
     if (info->buffer != 0) {
-        NuMemFreeFn(info->buffer, ORIGINAL_FILE, 0x3f);
+        NuFree(info->buffer, ORIGINAL_FILE, 0x3f);
         info->buffer = 0;
     }
 }
 
-extern CD3DCoreGrab g_d3dCoreGrab;
+extern CD3DCoreGrab PCDeviceBackend;
 
 // Grabs the back buffer as a .bmp image and copies its pixels out.
 i32 NuMovieGrabGetFrame(NUMOVIEGRABINFO *info) {
@@ -719,7 +719,7 @@ i32 NuMovieGrabGetFrame(NUMOVIEGRABINFO *info) {
     i32 width = info->width;
     i32 height = info->height;
     u8 *bitmap = 0;
-    i32 size = g_d3dCoreGrab.SaveBackBufferAsBMPInMemory(width, height, &bitmap);
+    i32 size = PCDeviceBackend.SaveBackBufferAsBMPInMemory(width, height, &bitmap);
     if (size == *(i32 *)(bitmap + 2)) {
         u8 *pixels = bitmap + 0x36;
         if (info->bpp == 4) {
@@ -733,10 +733,10 @@ i32 NuMovieGrabGetFrame(NUMOVIEGRABINFO *info) {
                 }
             }
         }
-        NuMemFreeFn(bitmap, ORIGINAL_FILE, 0x87);
+        NuFree(bitmap, ORIGINAL_FILE, 0x87);
         return 1;
     }
-    NuMemFreeFn(bitmap, ORIGINAL_FILE, 0x8c);
+    NuFree(bitmap, ORIGINAL_FILE, 0x8c);
     return 0;
 }
 
@@ -767,7 +767,7 @@ struct Unk006c0e40Surface {
     u16 height;
 };
 
-extern i32 g_unk_029ddd10;
+extern i32 g_unk029ddd10;
 extern Unk006c0e40Surface *g_unk_029ddd14;
 extern i32 g_unk_009cbe10;
 extern i32 g_unk_009cbe14;
@@ -788,13 +788,13 @@ struct Unklb1x006ea4b0Grab {
 };
 
 void FUN_006c0e20(char flag) {
-    g_d3dCoreGrab.FUN_00523ee0(flag, flag, 0);
+    PCDeviceBackend.FUN_00523ee0(flag, flag, 0);
 }
 
 void Unk_006c0e40(i32 *width, i32 *height) {
-    if (g_unk_029ddd10 > 0) {
-        if (g_unk_029ddd10 > 3) {
-            if (g_unk_029ddd10 == 4) {
+    if (g_unk029ddd10 > 0) {
+        if (g_unk029ddd10 > 3) {
+            if (g_unk029ddd10 == 4) {
                 *width = g_unk_029ddd14->width;
                 *height = g_unk_029ddd14->height;
                 return;
@@ -805,7 +805,7 @@ void Unk_006c0e40(i32 *width, i32 *height) {
             return;
         }
     }
-    Unk_006babb0();
+    PCGraphicsError();
     *height = 0;
     *width = 0;
 }
@@ -826,7 +826,7 @@ void Unk_006c0ed0(void) {
 }
 
 void FUN_006c0ee0(void) {
-    g_d3dCoreGrab.FUN_005235b0();
+    PCDeviceBackend.FUN_005235b0();
 }
 
 void Unk_006c0ef0(void) {
@@ -971,15 +971,15 @@ void FUN_006c11f0() {
 extern i32 g_shadowMethod;
 
 extern "C" void PCDeviceSetWorldIdentity(void);
-extern u8 g_unk00920810;
-extern i32 g_unk029f4288;
+extern u8 g_shadowsEnabled;
+extern i32 PCShadowPacketCount;
 extern void *g_unk029ddd2c;
 
 void FUN_006fd910(i32 a, i32 b);
 
 void FUN_006c1270() {
-    if (!g_unk00920810 || g_shadowMethod != 1 || !g_unk029f4288) {
-        g_unk029f4288 = 0;
+    if (!g_shadowsEnabled || g_shadowMethod != 1 || !PCShadowPacketCount) {
+        PCShadowPacketCount = 0;
         g_unk029f428c = 0;
         g_unk029f4294 = 0;
         return;
@@ -997,7 +997,7 @@ void FUN_006c1270() {
     PCDeviceSetRenderState(0x1b, 1);
     PCDeviceSetRenderState(0x13, 1);
     PCDeviceSetRenderState(0x14, 2);
-    g_d3dCoreGrab.FUN_00523ee0(1, 1, 0);
+    PCDeviceBackend.FUN_00523ee0(1, 1, 0);
     PCDeviceSetRenderState(0x34, 1);
     PCDeviceSetRenderState(0xb9, 0);
     PCDeviceSetRenderState(0x38, 8);
@@ -1014,7 +1014,7 @@ void FUN_006c1270() {
     PCDeviceSetRenderState(0x36, 5);
     FUN_006c11f0();
     PCDeviceSetRenderState(0x1b, 0);
-    g_d3dCoreGrab.FUN_00523ee0(0, 0, 0);
+    PCDeviceBackend.FUN_00523ee0(0, 0, 0);
     MovieGrab_SetupQuadState();
     PCDeviceSetRenderState(7, 1);
     PCDeviceSetRenderState(0x34, 0);
@@ -1023,7 +1023,7 @@ void FUN_006c1270() {
     PCDeviceSetRenderState(0x16, 3);
     g_unk029f4294 = 0;
     g_unk029f428c = 0;
-    g_unk029f4288 = 0;
+    PCShadowPacketCount = 0;
 }
 
 void FUN_006c1410() {
@@ -1035,15 +1035,15 @@ void FUN_006c1450(i32 v) {
 }
 
 void Unk_006c1460(void) {
-    Unk_006babb0();
+    PCGraphicsError();
 }
 
 void Unk_006c1470(void) {
-    Unk_006babb0();
+    PCGraphicsError();
 }
 
 void Unk_006c1480(void) {
-    Unk_006babb0();
+    PCGraphicsError();
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1287,7 +1287,7 @@ void Unk_InlineUser_006c1790(PcDlItem *item, u8 *op, void **next) {
     PcItemInit(item + 1, op[2], op[3], next[1]);
 }
 
-void FUN_006c17e0(Unk6c17e0 *o) {
+void NuDisplayListResetStateCache(Unk6c17e0 *o) {
     o->f0 = 0;
     o->f4 = -1;
     o->fc = -1;
@@ -1324,7 +1324,7 @@ struct numtx_s;
 numtx_s *NuCameraGetViewportMtx(void);
 extern nuvec_s g_unkb10684, g_unkb10690, g_unkb1069c, g_unkb106a8, g_unkb106b4, g_unkb106c0;
 
-void FUN_006c1860(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5) {
+void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5) {
     void *vp = NuCameraGetViewportMtx();
     g_unkb106a8 = *a1;
     g_unkb106b4 = *a3;
@@ -1370,7 +1370,7 @@ extern u8 g_unkb10828;
 i32 FUN_006c1a40(nuvec4_s *position, nuvec_s *colour, u32 count) {
     numtx_s *vp = NuCameraGetViewportMtx();
     g_unkb10828 = (u8)count;
-    NuMemCpy(g_unkb10764, colour, count * sizeof(nuvec_s));
+    PCByteCopy(g_unkb10764, colour, count * sizeof(nuvec_s));
     for (u32 i = 0; i != count; i++) {
         NuVecMtxTransform(&g_unkb10714[i].pos, (nuvec_s *)&position[i], vp);
         g_unkb10714[i].invw = 1.0f / position[i].w;
@@ -1462,8 +1462,8 @@ extern numtx_s g_unkb10844;
 extern i32 g_unkb10840;
 extern f32 g_unkb10884, g_unkb10888, g_unkb1088c, g_unkb10890, g_unkb10894, g_unkb10898;
 extern f32 g_unkb108b8, g_unkb108bc, g_unkb108c0, g_unkb108c4;
-extern u16 g_unkb10668;
-extern i32 g_unk029f3bd0, g_unk029f3bd4;
+extern u16 g_unk00b10668;
+extern i32 PS2_REZ_W, PS2_REZ_H;
 
 numtx_s *NuCameraGetScissorMtx(void);
 
@@ -1483,15 +1483,15 @@ void FUN_006c1c10(void) {
     NuVpGetPosition2(&g_unkb108b8, &g_unkb108bc);
     NuVpGetSize2(&g_unkb108c0, &g_unkb108c4);
     {
-        f64 sx = (f64)g_unk029f3bd0 / 640.0;
-        g_rndr_state_global_id += 1;
-        g_unkb10668 += 1;
+        f64 sx = (f64)PS2_REZ_W / 640.0;
+        PCRndrGlobalId += 1;
+        g_unk00b10668 += 1;
         g_unkb10840 = 0;
         g_unkb108b8 *= sx;
         g_unkb108c0 *= sx;
     }
     {
-        f64 sy = (f64)g_unk029f3bd4 / 224.0;
+        f64 sy = (f64)PS2_REZ_H / 224.0;
         g_unkb108bc *= sy;
         g_unkb108c4 *= sy;
     }
@@ -1712,7 +1712,7 @@ u32 *NuDisplayListWriteVertexOffsets(void) {
         packet = cursor->u32_ptr;
         *packet = nuspecial_vertex_noffsets;
         cursor->addr += 4;
-        NuMemCpy(cursor->u32_ptr, (void *)nuspecial_vertex_offsets, nuspecial_vertex_noffsets * 16);
+        PCByteCopy(cursor->u32_ptr, (void *)nuspecial_vertex_offsets, nuspecial_vertex_noffsets * 16);
         cursor->addr += nuspecial_vertex_noffsets * 16;
         return packet;
     }

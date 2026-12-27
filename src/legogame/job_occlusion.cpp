@@ -205,7 +205,7 @@ struct VecMinView {
     void Max(VecMinView *o);
 };
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
 // Projects each item's 4 points, builds a min/max pair per item and drops
 // the items whose box is outside clip space; returns the number kept.
@@ -223,7 +223,7 @@ int JobOccUnk00712520(JobOccVec **out, JobOccSrc *src, const float *m) {
     item = *src->countPtr;
     source = src->verts;
     culled = 0;
-    *out = (JobOccVec *)NuMemAllocFn(item * 6 * 16, ".\\job_occlusion.cpp", 0xcf);
+    *out = (JobOccVec *)NuAlloc(item * 6 * 16, ".\\job_occlusion.cpp", 0xcf);
     for (box = 0; box < item; box++) {
         outs = (box - culled) * 6;
         loPtr = (JobOccVecSet *)&(*out)[outs + 4];

@@ -49,7 +49,7 @@ struct Unk0066a610Shader {
     i32 ref_count;
 };
 
-extern "C" NUMTX *__stdcall Unk_0073fa9c(NUMTX *, const NUMTX *, const NUMTX *);
+extern "C" NUMTX *__stdcall D3DXMatrixMultiply(NUMTX *, const NUMTX *, const NUMTX *);
 
 void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m) {
     f32 y = m->m01 * v->x + m->m11 * v->y + m->m21 * v->z + m->m31;
@@ -60,7 +60,7 @@ void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m) {
 }
 
 NUMTX *NuMtxMulH(NUMTX *dst, const NUMTX *a, const NUMTX *b) {
-    return Unk_0073fa9c(dst, a, b);
+    return D3DXMatrixMultiply(dst, a, b);
 }
 
 void FUN_00669f50(NUVEC4 *out, NUVEC4 *in, NUMTX *m) {
@@ -449,13 +449,13 @@ void NuShaderManagerReleaseShader(Unk0066a610Shader *shader) {
 }
 
 extern char *g_unk00ad58fc;
-extern f32 g_nuvec4Unk0093c0a0;
+extern f32 g_unk0093c0a0;
 
 struct Unk0066cae0Obj {
     void FUN_0066cae0(i32 a, i32 b);
 };
 
-void FUN_0066a310(i32 id, void *data) {
+void NuShaderManagerSetfv(i32 id, void *data) {
     ((Unk0066cae0Obj *)g_unk00ad58fc)->FUN_0066cae0(id, (i32)data);
 }
 
@@ -463,7 +463,7 @@ struct Unk0066cc10Obj {
     void FUN_0066cc10(i32 a, i32 b, i32 c);
 };
 
-void FUN_0066a330(i32 a, i32 b, i32 c) {
+void NuShaderManagerSetElementfv(i32 a, i32 b, i32 c) {
     ((Unk0066cc10Obj *)g_unk00ad58fc)->FUN_0066cc10(a, b, c);
 }
 
@@ -503,7 +503,7 @@ void Unk_0066a710(f32 value) {
 }
 
 f32 NuVec4Unk0093c0a0(void) {
-    return g_nuvec4Unk0093c0a0;
+    return g_unk0093c0a0;
 }
 
 struct PcShaderSlotsView {

@@ -15,7 +15,7 @@ struct Ent005dec80 {
     char pad[0x1b];
 };
 
-extern Ent005dec80 g_unk0093564c[];
+extern Ent005dec80 ClimbTypes[];
 
 void FUN_005dec80() {
     u32 i;
@@ -24,7 +24,7 @@ void FUN_005dec80() {
     g_unkacc310 = 0;
     for (i = 0; i < 32; ++i) {
         i32 surface_bit = 1 << i;
-        if (g_unk0093564c[i].flags & 4) {
+        if (ClimbTypes[i].flags & 4) {
             g_unkacc30c |= surface_bit;
         } else {
             g_unkacc310 |= surface_bit;

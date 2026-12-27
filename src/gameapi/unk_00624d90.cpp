@@ -122,7 +122,7 @@ struct WORLDINFO_s;
 char *Text_GetLanguagePath(i32 language);
 
 void Unk_lb1x006511f0(char *line);
-extern i32 g_unk00932cac;           // language
+extern i32 Text_Language;           // language
 extern CreditsEntry *g_unk00ad2598; // CreditList
 extern i32 g_unklb1x00ad1a5c;       // CreditCount
 extern f32 CreditsSize;
@@ -154,25 +154,25 @@ static __forceinline i32 CreditsCheckCondition(NUFPAR *parser) {
         return 2;
     }
     if (NuStrICmp(parser->word_buf, "english_only") == 0) {
-        return g_unk00932cac == 2 ? 1 : 2;
+        return Text_Language == 2 ? 1 : 2;
     }
     if (NuStrICmp(parser->word_buf, "american_only") == 0) {
-        return g_unk00932cac == 3 ? 1 : 2;
+        return Text_Language == 3 ? 1 : 2;
     }
     if (NuStrICmp(parser->word_buf, "french_only") == 0) {
-        return g_unk00932cac == 5 ? 1 : 2;
+        return Text_Language == 5 ? 1 : 2;
     }
     if (NuStrICmp(parser->word_buf, "german_only") == 0) {
-        return g_unk00932cac == 4 ? 1 : 2;
+        return Text_Language == 4 ? 1 : 2;
     }
     if (NuStrICmp(parser->word_buf, "italian_only") == 0) {
-        return g_unk00932cac == 7 ? 1 : 2;
+        return Text_Language == 7 ? 1 : 2;
     }
     if (NuStrICmp(parser->word_buf, "spanish_only") == 0) {
-        return g_unk00932cac == 6 ? 1 : 2;
+        return Text_Language == 6 ? 1 : 2;
     }
     if (NuStrICmp(parser->word_buf, "danish_only") == 0) {
-        return g_unk00932cac == 10 ? 1 : 2;
+        return Text_Language == 10 ? 1 : 2;
     }
     return 0;
 }
@@ -196,7 +196,7 @@ void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
         CreditsTypes[i].colour[3] = CreditsTypes[i].default_colour[3];
     }
     NuStrCpy(filename, "stuff\\text\\");
-    NuStrCat(filename, Text_GetLanguagePath(g_unk00932cac));
+    NuStrCat(filename, Text_GetLanguagePath(Text_Language));
     NuStrCat(filename, "_credits.txt");
     g_unk00ad2598 = (CreditsEntry *)GameBufferAlloc(buffer, end, 24000);
     credit = g_unk00ad2598;
@@ -333,8 +333,8 @@ void TextResetState_00594b60(TextResetView *view);
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                             u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
 extern WORLDINFO_s *WORLD;
-extern void *Game_CompletionSave;
-extern i32 COMPLETIONPOINTS;
+extern void *CustomiserCompletionSave;
+extern i32 HubCompletionPoints;
 
 static void FUN_00625750(CreditsEntry *credit, f32 time) {
     char percentage[32];
@@ -365,8 +365,8 @@ static void FUN_00625750(CreditsEntry *credit, f32 time) {
             credit++;
         }
     } else {
-        i32 points = Game_CompletionSave != NULL ? *(u16 *)Game_CompletionSave : 0;
-        sprintf(percentage, "%.1f%%", (f64)(points * 100) / COMPLETIONPOINTS);
+        i32 points = CustomiserCompletionSave != NULL ? *(u16 *)CustomiserCompletionSave : 0;
+        sprintf(percentage, "%.1f%%", (f64)(points * 100) / HubCompletionPoints);
         x = 0.0f;
         if (CreditsFlag == 1) {
             x = (f32)((f64)0.1f + (x - (f64)0.1f) * CreditsAlpha);
@@ -393,7 +393,7 @@ struct FadeSystem {
 };
 struct LEVELDATA_s;
 struct OPTIONSSAVE_s;
-extern LEVELDATA_s *g_unk00acc924; // NewLData
+extern LEVELDATA_s *NewLData; // NewLData
 
 void Credits_DrawPanel(void) {
     FUN_00625750(g_unk00ad2598, CreditsTime);

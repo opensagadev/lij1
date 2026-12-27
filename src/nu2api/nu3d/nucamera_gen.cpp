@@ -9,12 +9,12 @@
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nucamera_gen.cpp"
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 
 NUCAMERA *NuCameraCreate() {
-    NUCAMERA *cam = (NUCAMERA *)NuMemAllocFn(sizeof(NUCAMERA), ORIGINAL_FILE, 0x12a);
+    NUCAMERA *cam = (NUCAMERA *)NuAlloc(sizeof(NUCAMERA), ORIGINAL_FILE, 0x12a);
 
     NuMtxSetIdentity(&cam->mtx);
 
@@ -35,7 +35,7 @@ NUCAMERA *NuCameraCreate() {
 
 void NuCameraDestroy(NUCAMERA *camera) {
     if (camera != 0) {
-        NuMemFreeFn(camera, ORIGINAL_FILE, 0x147);
+        NuFree(camera, ORIGINAL_FILE, 0x147);
     }
 }
 
@@ -104,7 +104,7 @@ struct CamSrcView {
     f32 aspect;
 };
 
-extern "C" void *FUN_00712940(void *p, int v, u32 n);
+extern "C" void *memset(void *p, int v, u32 n);
 #include "lb1/nu2api/numath/nutrig_unk.h"
 extern NUMTX g_unk02a107b0;
 
@@ -121,7 +121,7 @@ void FUN_006ecb90(CamProjView *c, CamSrcView *src, int skip) {
         f32 s = cs / NuSinApprox(ang);
         f32 x = c->f8c * src->aspect * s;
         f32 y = s * c->f90;
-        FUN_00712940(&c->m[0], 0, 0x40);
+        memset(&c->m[0], 0, 0x40);
         c->m[0] = x;
         c->m[5] = y;
         c->m[10] = 2.0 / (a - b);
@@ -134,8 +134,8 @@ void FUN_006ecb90(CamProjView *c, CamSrcView *src, int skip) {
 
 extern i32 g_unk0097330c;
 extern i32 g_unk00973310;
-extern i32 g_unk029f3bd0;
-extern i32 g_unk029f3bd4;
+extern i32 PS2_REZ_W;
+extern i32 PS2_REZ_H;
 extern NUMTX g_unk00978390;
 extern f32 g_unk029e4d40[16];
 extern f32 g_unk029e4d80[16];
@@ -236,8 +236,8 @@ void FUN_006ecca0() {
 
     ExtractSidePlanes(pa, &g_unk00978450);
 
-    f32 sx = 1.0f / ((f32)g_unk0097330c / g_unk029f3bd0);
-    f32 sy = 1.0f / ((f32)g_unk00973310 / g_unk029f3bd4);
+    f32 sx = 1.0f / ((f32)g_unk0097330c / PS2_REZ_W);
+    f32 sy = 1.0f / ((f32)g_unk00973310 / PS2_REZ_H);
 
     m = g_unk00978390;
     m.m00 *= sx;
@@ -248,7 +248,7 @@ void FUN_006ecca0() {
     m.m11 *= sy;
     m.m21 *= sy;
     m.m21 *= sy; // the game scales m21 twice and leaves m31
-    NuMtxMulH(&r, &g_unk00978350, &m);
+    NuMtxMulH(&r, &vmtx, &m);
     ExtractSidePlanes(pb, &r);
 
     for (i32 i = 0; i < 4; i++) {
@@ -412,7 +412,7 @@ NUCAMERA *NuCameraGetAxes(void) {
     return &CameraMtx;
 }
 
-NUMTX *NuCameraGetAxes2(void) {
+NUMTX *NuCameraGetMtx(void) {
     return &CameraMtx.mtx;
 }
 
@@ -514,7 +514,7 @@ struct CameraSavedState { // size 0x410
 };
 
 extern CameraSavedState CameraSavedStates[];
-extern NUMTX g_unk00978490;
+extern NUMTX vpc_sci_mtx;
 extern NUMTX g_unk00978590;
 extern i32 g_unk029f3c0c;
 
@@ -530,11 +530,11 @@ i32 FUN_006ede50(void) {
         state->zy = zy;
         state->zxs = g_unk029e7298;
         state->zys = g_unk029ef270;
-        state->view = g_unk00978350;
+        state->view = vmtx;
         state->projection = g_unk00978390;
         state->screen = *(NUMTX *)g_unk00978410;
         state->view_projection = g_unk00978450;
-        state->view_projection_scissor = g_unk00978490;
+        state->view_projection_scissor = vpc_sci_mtx;
         state->view_projection_viewport = *(NUMTX *)g_unk009784d0;
         state->viewport = *(NUMTX *)g_unk00978510;
         state->view_projection_screen = *(NUMTX *)g_unk00978550;
@@ -560,7 +560,7 @@ void NuCameraTransformView(NUVEC *view, NUVEC *world, i32 count, NUMTX *matrix) 
     }
 }
 
-extern nuvec_s g_unk029f39b0;
+extern nuvec_s g_nuWindCamX;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count, NUMTX *matrix) {
@@ -583,9 +583,9 @@ void FUN_006ee080(NUVEC *screen, NUVEC *world, i32 count, NUMTX *matrix) {
     NUMTX transform;
     NUVEC *end = world + count;
     if (matrix != NULL) {
-        NuMtxMulH(&transform, matrix, &g_unk00978490);
+        NuMtxMulH(&transform, matrix, &vpc_sci_mtx);
     } else {
-        transform = g_unk00978490;
+        transform = vpc_sci_mtx;
     }
     while (world < end) {
         NuVecMtxTransformH(screen++, world++, &transform);
@@ -640,12 +640,12 @@ i32 NuCameraClipTestSphere(NUVEC *v, f32 r, NUMTX *m) {
     return 1;
 }
 
-extern f32 DAT_029f39cc;
-extern f32 DAT_029f39d0;
-extern f32 DAT_029e729c;
-extern f32 DAT_029f3074;
+extern f32 g_unk029f39cc;
+extern f32 g_unk029f39d0;
+extern f32 zx;
+extern f32 zy;
 
-i32 Unk_00669300(void);
+i32 NuVecClipTestPointVU0(NUVEC *point, NUMTX *matrix);
 
 int FUN_006ee2c0(NUVEC *pts, int count, NUMTX *m) {
     NUMTX mtx;
@@ -662,22 +662,22 @@ int FUN_006ee2c0(NUVEC *pts, int count, NUMTX *m) {
         int flags;
         NuVecMtxTransform(&t, &pts[i], &mtx);
         flags = 0;
-        if (t.z < DAT_029f39cc) {
+        if (t.z < g_unk029f39cc) {
             flags |= 0x20;
         }
-        if (t.z > DAT_029f39d0) {
+        if (t.z > g_unk029f39d0) {
             flags |= 0x10;
         }
-        if (t.x < -t.z * DAT_029e729c) {
+        if (t.x < -t.z * zx) {
             flags |= 1;
         }
-        if (t.x > t.z * DAT_029e729c) {
+        if (t.x > t.z * zx) {
             flags |= 2;
         }
-        if (t.y < -t.z * DAT_029f3074) {
+        if (t.y < -t.z * zy) {
             flags |= 8;
         }
-        if (t.y > t.z * DAT_029f3074) {
+        if (t.y > t.z * zy) {
             flags |= 4;
         }
         common &= flags;
@@ -686,27 +686,27 @@ int FUN_006ee2c0(NUVEC *pts, int count, NUMTX *m) {
 }
 
 i32 Unk_006ee3d0(const void *a) {
-    return ((i32(*)(const void *, const void *))Unk_00669300)(a, g_unk009784d0) == 0;
+    return NuVecClipTestPointVU0((NUVEC *)a, (NUMTX *)g_unk009784d0) == 0;
 }
 
 i32 Unk_006ee3f0(const void *a) {
-    return ((i32(*)(const void *, const void *))Unk_00669300)(a, &g_unk00978490) == 0;
+    return NuVecClipTestPointVU0((NUVEC *)a, (NUMTX *)&vpc_sci_mtx) == 0;
 }
 
 f32 DistSqrToUnk6ee410(nuvec_s *a) {
-    return NuVecDistSqr(a, &g_unk029f39b0, 0);
+    return NuVecDistSqr(a, &g_nuWindCamX, 0);
 }
 
 f32 DistToUnk6ee430(nuvec_s *a) {
-    return NuVecDist(a, &g_unk029f39b0, 0);
+    return NuVecDist(a, &g_nuWindCamX, 0);
 }
 
 void GetUnk6ee450(nuvec_s *out) {
-    *out = g_unk029f39b0;
+    *out = g_nuWindCamX;
 }
 
 void GetUnk6ee470(nuvec_s *out) {
-    *out = g_unk029f39b0;
+    *out = g_nuWindCamX;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -720,32 +720,32 @@ struct Cam6ee4b0 {
     int d[27];
 };
 
-extern Cam6ee4b0 g_cam29f2a40;
-extern Cam6ee4b0 g_cam29f39f0;
-extern Cam6ee4b0 *g_cam29f3c14;
+extern Cam6ee4b0 NuPortalRestoreCamera;
+extern Cam6ee4b0 NuPortalDebugCamera;
+extern Cam6ee4b0 *NuPortalCameraSelect;
 
 void NuCameraSet(i32 a);
 
 void SetCameraUnk6ee4b0(Cam6ee4b0 *cam) {
-    if (cam != g_cam29f3c14 && g_cam29f3c14 == 0) {
-        g_cam29f2a40 = *(Cam6ee4b0 *)&CameraMtx;
+    if (cam != NuPortalCameraSelect && NuPortalCameraSelect == 0) {
+        NuPortalRestoreCamera = *(Cam6ee4b0 *)&CameraMtx;
     }
     if (cam != 0) {
-        g_cam29f39f0 = *(Cam6ee4b0 *)&CameraMtx;
-        NuCameraSet((i32)&g_cam29f2a40);
+        NuPortalDebugCamera = *(Cam6ee4b0 *)&CameraMtx;
+        NuCameraSet((i32)&NuPortalRestoreCamera);
     }
-    g_cam29f3c14 = cam;
+    NuPortalCameraSelect = cam;
 }
 
 void Unk_006ee510(void) {
-    if ((i32)g_cam29f3c14 == 1) {
-        NuCameraSet((i32)&g_cam29f39f0);
+    if ((i32)NuPortalCameraSelect == 1) {
+        NuCameraSet((i32)&NuPortalDebugCamera);
     }
 }
 
 void Unk_006ee530(void) {
-    if ((i32)g_cam29f3c14 == 1) {
-        NuCameraSet((i32)&g_cam29f2a40);
+    if ((i32)NuPortalCameraSelect == 1) {
+        NuCameraSet((i32)&NuPortalRestoreCamera);
     }
 }
 
@@ -946,7 +946,7 @@ void NuVisiBoxTree(NuBoxTreeVisibility *visibility, NUGSCN *scene) {
 
 extern void *g_timeBarTable[16];
 
-void Unk_006d46c0(void);
+void AnimationDiagnosticNoOp(void);
 
 i32 TimeBarAddSet(void *timebar) {
     for (i32 i = 0; i < 16; ++i) {
@@ -955,7 +955,7 @@ i32 TimeBarAddSet(void *timebar) {
             return i - 1;
         }
     }
-    Unk_006d46c0();
+    AnimationDiagnosticNoOp();
     return 0;
 }
 

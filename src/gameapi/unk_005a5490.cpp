@@ -321,7 +321,7 @@ i32 FUN_005a5c20(SpinnerAnimObj5a5c20 *p, i32 dir) {
     return 3;
 }
 
-i32 GizSpinner_FillRingPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_) {
+i32 GizSpinner_GetTargetPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_) {
     char *obj = (char *)obj_;
     f32 *out = (f32 *)out_;
     f32 *out2 = (f32 *)out2_;

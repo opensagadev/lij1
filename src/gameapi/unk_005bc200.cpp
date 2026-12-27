@@ -66,7 +66,7 @@ int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
 
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
-extern nuvec_s g_unk009334b0;
+extern nuvec_s v010;
 
 i32 Shards_Load(void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -175,7 +175,7 @@ typedef struct SHARDEFFECTS_s {
 
 typedef void (*SHARDSUCKPOSFN)(GameObject_s *obj, nuvec_s *out);
 extern f32 FRAMETIME;
-extern GameObject_s *g_unk00aae210;
+extern GameObject_s *player;
 extern GameObject_s *player2;
 extern i32 g_unklb1x009605b4;
 extern i32 g_unklb1x00966654[];
@@ -209,9 +209,9 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
     SHARD *shard = world->shards;
     f32 scale = Cheats_CheckFlags(0x80000000) ? 5.0f : 3.0f;
     i32 count = 0;
-    i32 collect = Cheats_CheckFlags(0x100000000) &&
-                  ((g_unk00aae210 != NULL && g_unk00aae210->p1144 != NULL && (*((u8 *)g_unk00aae210->p1144 + 0x14) & 0x80)) ||
-                   (player2 != NULL && player2->p1144 != NULL && (*((u8 *)player2->p1144 + 0x14) & 0x80)));
+    i32 collect =
+        Cheats_CheckFlags(0x100000000) && ((player != NULL && player->p1144 != NULL && (*((u8 *)player->p1144 + 0x14) & 0x80)) ||
+                                           (player2 != NULL && player2->p1144 != NULL && (*((u8 *)player2->p1144 + 0x14) & 0x80)));
     SHARD *list[128];
     nuvec_s target;
     nuvec_s velocity;
@@ -266,7 +266,7 @@ void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
                 }
             }
         } else if (shard->touched) {
-            NuVecRotateZ(&offset, &g_unk009334b0, shard->rot38);
+            NuVecRotateZ(&offset, &v010, shard->rot38);
             NuVecRotateZ(&offset, &offset, shard->rot36);
             NuVecScale(&offset, &offset, (f32)qrand() * (1.0f / 65535.0f) * 0.0333f);
             NuVecAdd(&shard->draw_position, &shard->position, &offset);

@@ -220,10 +220,10 @@ void Hint_Draw(i32 viewport) {
 
 void Hint_SetHint(HINT *, i32, i32);
 
-extern float g_HintFloat_00acceb0;
+extern float g_unk00acceb0;
 
 void Unk_ClearHintFloat_005f82a0(void) {
-    g_HintFloat_00acceb0 = 0.0f;
+    g_unk00acceb0 = 0.0f;
 }
 
 struct Unk5f82b0Hint {

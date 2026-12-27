@@ -332,7 +332,7 @@ void FUN_00573f80(i32 handle, f32 duration) {
 
 void DebrisShift(NUMTX *transform) {
     i32 i;
-    for (i = 0; i < g_unk00a23720; ++i) {
+    for (i = 0; i < maxdebkeys; ++i) {
         DsKey *key = &g_unk00a23730[i];
         i32 slot;
         i32 found;
@@ -412,7 +412,7 @@ struct PtEff {
     i32 sound_data[12];
 };
 
-extern NUVEC *Unk_a2370c_camera;
+extern NUVEC *g_cameraEmitterPos;
 
 struct SOUNDINFO_0054ea20 {
     char pad0[4];
@@ -500,7 +500,7 @@ void NuMtxTranslate(NUMTX *matrix, NUVEC *translation);
 
 void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
-NUMTX *NuCameraGetAxes2(void);
+NUMTX *NuCameraGetMtx(void);
 
 void Unk_SetGlobal_006c4d60(NUMTX *);
 
@@ -612,7 +612,7 @@ void DebrisDraw(i32 unused, i32 pass) {
                     drawn = 1;
                     NuMtxTranslate(&matrix, &position);
                     if (pass == 4) {
-                        NuMtxMulVU0(&matrix, &matrix, NuCameraGetAxes2());
+                        NuMtxMulVU0(&matrix, &matrix, NuCameraGetMtx());
                         render_time = debris_render_panel_time;
                         effect->last_render_time = panelglobaltime;
                     } else {
@@ -732,7 +732,7 @@ void DebrisProcessTriggers(void) {
                     continue;
                 }
                 volume = 0.0f;
-                key->cutoff_distance = Unk_a2370c_camera == NULL ? 0.0f : NuVecDist(&key->position, Unk_a2370c_camera, NULL);
+                key->cutoff_distance = g_cameraEmitterPos == NULL ? 0.0f : NuVecDist(&key->position, g_cameraEmitterPos, NULL);
                 range = effect->sound_range_override == 0.0f ? (effect->sound_range == 0.0f ? effect->clip_extent : effect->sound_range)
                                                              : effect->sound_range_override;
                 if (range > key->cutoff_distance) {
@@ -785,10 +785,10 @@ extern DebCollEntry *toruscolldata;
 void FUN_lb1x0055bb80(i32 index);
 extern volatile i32 g_unk00a236e4;
 extern struct debris_chunk_control_s **freechunkcontrols;
-extern i32 freechunkcontrolsptr;
+extern i32 g_unk00a0a250;
 extern struct debris_chunk_control_s *debris_chunk_control_stack[2];
-extern i32 debrischunks;
-extern i32 debrischunksglass;
+extern i32 g_unk00931fe4;
+extern i32 g_unk00931fe8;
 extern DEBRIS_RENDER_CHUNK *ParticleChunkToRender;
 
 void FUN_00551fe0();
@@ -814,26 +814,26 @@ __declspec(noinline) static void DebFreeChunksInstantly(i32 *handle) {
     FUN_00551fe0();
     for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
         RemoveAnyChunkControls(debkeydata[*handle].particle_chunks[i]);
-        freechunkcontrols[freechunkcontrolsptr]->particle_chunk = debkeydata[*handle].particle_chunks[i];
+        freechunkcontrols[g_unk00a0a250]->particle_chunk = debkeydata[*handle].particle_chunks[i];
         if (effect->particle_type == 7) {
-            freechunkcontrols[freechunkcontrolsptr]->active = 9;
+            freechunkcontrols[g_unk00a0a250]->active = 9;
         } else {
-            freechunkcontrols[freechunkcontrolsptr]->active = 2;
+            freechunkcontrols[g_unk00a0a250]->active = 2;
         }
-        freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
+        freechunkcontrols[g_unk00a0a250]->owner = NULL;
         if (effect->time_group == 4) {
-            freechunkcontrols[freechunkcontrolsptr]->expiry_time = panelglobaltime;
+            freechunkcontrols[g_unk00a0a250]->expiry_time = panelglobaltime;
             panel_time = 1;
         } else {
-            freechunkcontrols[freechunkcontrolsptr]->expiry_time = globaltime;
+            freechunkcontrols[g_unk00a0a250]->expiry_time = globaltime;
             panel_time = 0;
         }
-        control = freechunkcontrols[freechunkcontrolsptr];
+        control = freechunkcontrols[g_unk00a0a250];
         AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-        ++freechunkcontrolsptr;
+        ++g_unk00a0a250;
     }
     g_unk00a236e4 = 0;
-    for (i = 0; i < debrischunks + debrischunksglass; ++i) {
+    for (i = 0; i < g_unk00931fe4 + g_unk00931fe8; ++i) {
         if (ParticleChunkToRender[i].particle_chunk == debkeydata[*handle].particle_chunks[0]) {
             if (debkeydata[*handle].visible != 0) {
                 RemoveChunkFromRenderStack(&ParticleChunkToRender[i],
@@ -925,7 +925,7 @@ i32 DebrisPreCheckCollisions(void *position, f32 radius) {
     return numspherecolldata + numtoruscolldata;
 }
 
-extern i32 g_unk00a23758;
+extern i32 DebrisGlassInitialized;
 extern i32 g_unk00a2373c;
 extern i32 g_unk00931bac;
 extern i32 g_unk00a0a434;
@@ -943,7 +943,7 @@ void Unk_00655280(int a);
 void NuRndrEndScene(void);
 
 void FUN_00575550(i32 flicker) {
-    if (g_unk00a23758 != 0) {
+    if (DebrisGlassInitialized != 0) {
         int h = NuTexUnk006bcd70(NuTexUnk006bcd60(g_unk00a2373c, 0));
         g_unk00931bac = h;
         // Both arms are the same call: only a branch here keeps the argument pops
@@ -963,7 +963,7 @@ void FUN_00575550(i32 flicker) {
 }
 
 void FUN_005755c0(void) {
-    if (g_unk00a23758 != 0) {
+    if (DebrisGlassInitialized != 0) {
         int h = NuTexUnk006bcd70(NuTexUnk006bcd60(g_unk00a2373c, 0));
         g_unk00931bac = h;
         FUN_006eb450(1, 2, 1);
@@ -1562,13 +1562,13 @@ i32 edgraLoadPage(char *path, struct nugscn_s *scene, void *terrain, VARIPTR *bu
     return -1;
 }
 
-extern const f64 g_unk0081e160;
+extern const f64 ActionSnapWeightedRandomZero;
 
 // from saga-pc gameapi/gameliball.cpp
 static void UpdateTotalPtls(DEBRIS_INFO *effect) {
     f32 active = 0.0f;
     f32 elapsed = 0.0f;
-    if (effect->particle_lifetime > g_unk0081e160) {
+    if (effect->particle_lifetime > ActionSnapWeightedRandomZero) {
         f64 emission = (f64)effect->emission_period_random + effect->emission_period;
         do {
             f32 remaining = effect->particle_lifetime - elapsed;
@@ -1610,7 +1610,7 @@ extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
 void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version, i8 category);
 extern i32 edpp_page_used[8];
 extern i32 edpp_instances_used;
-extern i32 EDPP_MAX_TYPES;
+extern i32 debinf_count;
 extern i32 EdppUseMemcard;
 extern i32 edpp_types_used;
 extern i32 edpp_num_orphans;
@@ -1663,9 +1663,9 @@ i32 edppLoadPage(char *path, i8 flag, struct NUGSCN_s *scene) {
                 EdppPageScenes[page_index] = scene;
 
                 requested = EdFileReadInt();
-                if (requested + edpp_types_used > EDPP_MAX_TYPES) {
-                    skipped = requested + edpp_types_used - EDPP_MAX_TYPES;
-                    requested = EDPP_MAX_TYPES - edpp_types_used;
+                if (requested + edpp_types_used > debinf_count) {
+                    skipped = requested + edpp_types_used - debinf_count;
+                    requested = debinf_count - edpp_types_used;
                     EdppTypesError = 300;
                 }
                 for (n = 0; n < requested; n++) {
@@ -1924,7 +1924,7 @@ void FUN_005778d0(i32 count) {
             Unk581730Eff *e = 0;
             f32 dist = 0.0f;
             if (g_unk009e3944[edpp_ptls[i].page] != 0) {
-                dist = Unk_a2370c_camera != 0 ? NuVecDist(&edpp_ptls[i].position, Unk_a2370c_camera, 0) : 0.0f;
+                dist = g_cameraEmitterPos != 0 ? NuVecDist(&edpp_ptls[i].position, g_cameraEmitterPos, 0) : 0.0f;
                 e = ((Unk581730Eff **)debtab)[edpp_ptls[i].effect_index];
             }
             i32 start = 0;
@@ -1951,7 +1951,7 @@ void FUN_005778d0(i32 count) {
     }
 }
 
-void FUN_00577a70(i32 page) {
+void edppStartPage(i32 page) {
     for (i32 i = 0; i < 512; i++) {
         if (edpp_ptls[i].instance_id != -1 && edpp_ptls[i].page == (i8)page) {
             edpp_ptls[i].effect_index = LookupDebrisEffectPageIgnore(edpp_ptls[i].name, page, 0);
@@ -1964,7 +1964,7 @@ void FUN_00577a70(i32 page) {
 void Unk_00577ad0(i32 page) {
     g_unk009e3944[(i8)page] = 1;
     g_unk009e3998 = 1;
-    FUN_00577a70(page);
+    edppStartPage(page);
 }
 
 // from saga-pc gameapi/gameliball.cpp
@@ -1987,7 +1987,7 @@ void edppPtlDestroy(i32 index) {
 }
 
 extern i32 g_unk009e5920;
-extern i32 g_unk00a23fc4;
+extern i32 edpp_types_used;
 
 void DebFreeOrphansInstantly(debris_info_s *effect);
 
@@ -2019,9 +2019,9 @@ void edppStopPage(i8 page) {
             }
         }
     }
-    for (i32 e = 1; e < EDPP_MAX_TYPES; e++) {
+    for (i32 e = 1; e < debinf_count; e++) {
         if (((Unk5819e0Eff **)debtab)[e] != 0 && ((Unk5819e0Eff **)debtab)[e]->page == page) {
-            for (i32 k = 0; k < g_unk00a23720; k++) {
+            for (i32 k = 0; k < maxdebkeys; k++) {
                 if (debkeydata[k].effect_index == e) {
                     i32 key = k;
                     DebFreeInstantly(&key);
@@ -2053,8 +2053,8 @@ struct PageFreeKey {
     char pad184[0x330 - 0x184];
 };
 
-extern i32 g_unk009e597c;
-extern i32 *g_unk00a2371c;
+extern i32 freeDmaDebType;
+extern i32 *DmaDebTypes;
 
 // from saga-pc gameapi/gameliball.cpp
 void edppClearPage(i8 page) {
@@ -2085,7 +2085,7 @@ void edppClearPage(i8 page) {
         }
         DebFreeOrphansInstantly((debris_info_s *)debtab[index]);
         if (((PageFreeEff *)debtab[index])->slot != 0) {
-            g_unk00a2371c[--freeDmaDebType] = ((PageFreeEff *)debtab[index])->slot;
+            DmaDebTypes[--freeDmaDebType] = ((PageFreeEff *)debtab[index])->slot;
             ((PageFreeEff *)debtab[index])->slot = 0;
         }
         debtab[index] = NULL;
@@ -2118,7 +2118,7 @@ void FUN_00577e20(i32 a) {
             }
         }
     }
-    for (i32 i = 0; i < g_unk00a23720; i++) {
+    for (i32 i = 0; i < maxdebkeys; i++) {
         if (debkeydata[i].effect_index == a) {
             if (page == -1) {
                 i32 k = i;
@@ -2129,7 +2129,7 @@ void FUN_00577e20(i32 a) {
         }
     }
     debtab[a] = 0;
-    g_unk00a23fc4--;
+    edpp_types_used--;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -2363,9 +2363,9 @@ __declspec(noinline) static SyTrackSlot *SyAllocTerrId(void) {
     return NULL;
 }
 
-// SyFullDeflect and SyPlatformConnect are not static: a register convention
+// FullDeflect and PlatformConnect are not static: a register convention
 // would change PlatformChecks' pushes.
-__declspec(noinline) void SyFullDeflect(NUVEC *normal, NUVEC *movement, NUVEC *result) {
+__declspec(noinline) void FullDeflect(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) + (-movement->z * normal->z) + 0.0003f;
     result->x = normal->x * deflection + movement->x;
     result->y = normal->y * deflection + movement->y;
@@ -2399,7 +2399,7 @@ __declspec(noinline) static void SyTerrainMoveImpactData(void) {
     }
 }
 
-__declspec(noinline) void SyPlatformConnect(char *track_id, NUVEC *position_delta, NUVEC *movement_delta, i32 platform_index) {
+__declspec(noinline) void PlatformConnect(char *track_id, NUVEC *position_delta, NUVEC *movement_delta, i32 platform_index) {
     if (CurTrackInfo != NULL) {
         CurTrackInfo->flags |= 1;
         CurTrackInfo->platform_index = (i16)platform_index;
@@ -2497,7 +2497,7 @@ __declspec(noinline) static void TerrainImpact(NUVEC *position, NUVEC *movement,
                 movement->x += query->movement_normal.x * (f64)0.0009f;
                 movement->z += query->movement_normal.z * (f64)0.0009f;
 
-                SyFullDeflect(&query->movement_normal, &query->movement, &query->movement);
+                FullDeflect(&query->movement_normal, &query->movement, &query->movement);
                 SyFullDeflectSmallY(&query->impact_normal, movement, movement);
 
                 track = CurTrackInfo;
@@ -2513,8 +2513,8 @@ __declspec(noinline) static void TerrainImpact(NUVEC *position, NUVEC *movement,
                 track->impact_normal = query->impact_normal;
                 TerrWallNorm = query->impact_normal;
             } else {
-                SyFullDeflect(&query->movement_normal, &query->movement, &query->movement);
-                SyFullDeflect(&query->impact_normal, movement, movement);
+                FullDeflect(&query->movement_normal, &query->movement, &query->movement);
+                FullDeflect(&query->impact_normal, movement, movement);
 
                 terrhitflags |= 2;
                 hit_flags[0] = 1;
@@ -2539,7 +2539,7 @@ __declspec(noinline) static void TerrainImpact(NUVEC *position, NUVEC *movement,
                     0.0) {
                     NUVEC corrected_normal;
                     f32 correction_alignment;
-                    SyFullDeflect(&response_normal, &query->previous_movement_normal, &corrected_normal);
+                    FullDeflect(&response_normal, &query->previous_movement_normal, &corrected_normal);
                     correction_alignment = corrected_normal.x * response_normal.x + corrected_normal.y * response_normal.y +
                                            corrected_normal.z * response_normal.z;
                     if (correction_alignment > 0.25f) {
@@ -2562,7 +2562,7 @@ __declspec(noinline) static void TerrainImpact(NUVEC *position, NUVEC *movement,
                 query->movement.z += response_normal.z * movement_push;
                 hit_flags[0] = 1;
 
-                SyFullDeflect(&response_normal, &query->movement, &query->movement);
+                FullDeflect(&response_normal, &query->movement, &query->movement);
                 SyFullDeflectSmallY(&query->impact_normal, movement, movement);
 
                 track = CurTrackInfo;
@@ -2585,8 +2585,8 @@ __declspec(noinline) static void TerrainImpact(NUVEC *position, NUVEC *movement,
                 query->position.y += response_normal.y * (f64)0.01f;
                 query->movement.y += response_normal.y * (f64)0.01f;
 
-                SyFullDeflect(&response_normal, &query->movement, &query->movement);
-                SyFullDeflect(&query->impact_normal, movement, movement);
+                FullDeflect(&response_normal, &query->movement, &query->movement);
+                FullDeflect(&query->impact_normal, movement, movement);
             }
             query->flags |= 1;
             query->previous_movement_normal = query->movement_normal;
@@ -2597,7 +2597,7 @@ __declspec(noinline) static void TerrainImpact(NUVEC *position, NUVEC *movement,
     if (query->hit_type != 0 && query->hit_type < 16 &&
         (query->terrain_group_index != -1 && SY_TERRAIN->groups[query->terrain_group_index].chunk_type == 1) &&
         query->impact_normal.y >= walkable_normal_y) {
-        SyPlatformConnect((char *)query->hit_flags, &query->movement, movement, SY_TERRAIN->groups[query->terrain_group_index].scene_index);
+        PlatformConnect((char *)query->hit_flags, &query->movement, movement, SY_TERRAIN->groups[query->terrain_group_index].scene_index);
     }
 
     if (TerImpactData != NULL && *TerImpactDataCount < TerImpactDataMax && query->hit_type != 0) {
@@ -2647,7 +2647,7 @@ extern "C" i32 TerrainPlatformMoveCheck(NUVEC *position, NUVEC *normal, i32 plat
 
 extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m);
 
-__declspec(noinline) i32 SyFullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
+__declspec(noinline) i32 FullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC *result) {
     f32 deflection = (-movement->y * normal->y) + (-movement->x * normal->x) + (-movement->z * normal->z) + 0.0003f;
     result->x = normal->x * deflection + movement->x;
     result->y = normal->y * deflection + movement->y;
@@ -2655,7 +2655,7 @@ __declspec(noinline) i32 SyFullDeflectTest(NUVEC *normal, NUVEC *movement, NUVEC
     return deflection > 0.0f;
 }
 
-__declspec(noinline) i32 SyTerrainImpactPlatform(u8 *hit_flags) {
+__declspec(noinline) i32 TerrainImpactPlatform(u8 *hit_flags) {
     SyTerrainMoveImpactData();
 
     switch (TerI->hit_type) {
@@ -2775,7 +2775,7 @@ i32 PlatformChecks(i32 count, NUVEC *movement) {
     StorePlatImpact();
     TerI->separation_epsilon = dist;
     TerrainImpactNorm();
-    SyTerrainImpactPlatform(flags);
+    TerrainImpactPlatform(flags);
     if (TerI->hit_type != 0) {
         ShadNorm = TerI->impact_normal;
     }
@@ -2836,7 +2836,7 @@ i32 PlatformChecks(i32 count, NUVEC *movement) {
     if (clear == 0 && count > 0) {
         dist = (TerI->position.x - points[1].x) * points[0].x + (TerI->position.y - points[1].y) * points[0].y +
                (TerI->position.z - points[1].z) * points[0].z;
-        if (dist < points[0].w && SyFullDeflectTest(&TerI->platform_normal, (NUVEC *)&points[0], &TerI->platform_position)) {
+        if (dist < points[0].w && FullDeflectTest(&TerI->platform_normal, (NUVEC *)&points[0], &TerI->platform_position)) {
             dist2 =
                 points[0].x * TerI->platform_position.x + points[0].y * TerI->platform_position.y + points[0].z * TerI->platform_position.z;
             if (dist2 > 0.0f) {
@@ -2852,14 +2852,14 @@ i32 PlatformChecks(i32 count, NUVEC *movement) {
         TerrPoly = query->surface;
         TerI->position = TerI->platform_position;
         if (movement->y < 0.0f) {
-            SyFullDeflect(&ShadNorm, &TerI->movement, &TerI->movement);
-            SyFullDeflect(&ShadNorm, movement, movement);
+            FullDeflect(&ShadNorm, &TerI->movement, &TerI->movement);
+            FullDeflect(&ShadNorm, movement, movement);
         } else {
             TerI->movement.y *= (f64)0.75f;
         }
         TerI->hit_flags[1] = 1;
-        SyPlatformConnect((char *)old_query->hit_flags, &old_query->movement, movement,
-                          SY_TERRAIN->groups[query->terrain_group_index].scene_index);
+        PlatformConnect((char *)old_query->hit_flags, &old_query->movement, movement,
+                        SY_TERRAIN->groups[query->terrain_group_index].scene_index);
     }
     NuScratchRelease();
     TerI = old_query;
@@ -3308,7 +3308,7 @@ void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position, NUVEC 
         debkeydata[*handle].emission_end_time -= offset;
         debkeydata[*handle].emission_epoch = debkeydata[*handle].last_update_time;
         debkeydata[*handle].finite = 1;
-        debkeydata[*handle].cutoff_distance = Unk_a2370c_camera == NULL ? 0.0f : NuVecDist(position, Unk_a2370c_camera, NULL);
+        debkeydata[*handle].cutoff_distance = g_cameraEmitterPos == NULL ? 0.0f : NuVecDist(position, g_cameraEmitterPos, NULL);
         if (debkeydata[*handle].process_collision_sound != 0) {
             volume = 0.0f;
             if (((DEBRIS_INFO **)debtab)[effect]->sound_range_override == 0.0f) {
@@ -3369,10 +3369,10 @@ void AddFiniteShotDebrisEffectUserData(i32 *handle, i32 effect, NUVEC *position,
     }
 }
 
-extern i32 g_unk00931fd8, g_unk00931fdc;
-extern f32 g_unk00931fe0;
-extern i32 g_unk00a236dc, g_unk00a236f8;
-extern f32 g_unk00a236e8, g_unk00a236ec, g_unk00a236f0, g_unk00a236f4;
+extern i32 update_debris_enabled, g_unk00931fdc;
+extern f32 debris_time_increment;
+extern i32 debris_suspended, globalframes;
+extern f32 globaltime, panelglobaltime, debris_render_global_time, debris_render_panel_time;
 
 void DebrisProcessControlChunks(i32 a);
 
@@ -3391,17 +3391,17 @@ struct Unk5835b0Eff {
 };
 
 #define DT ((Unk5835b0Eff **)debtab)
-extern i32 g_unk00932180, g_unk009e597c, g_unk00a23ff8, EDPP_MAX_TYPES;
+extern i32 g_unk00932180, freeDmaDebType, g_unk00a23ff8, debinf_count;
 
 void FUN_00579720(void) {
     g_unk00a23ff8++;
     if (g_unk00a23ff8 > 5) {
         i32 i = g_unk00932180;
         if ((DT[i] != 0 ? (g_unk00a23ff8 = 0, 1) : (g_unk00a23ff8 = 0, 0)) && DT[i]->slot != 0) {
-            f32 lim = DT[i]->kind == 4 ? g_unk00a236ec : g_unk00a236e8;
+            f32 lim = DT[i]->kind == 4 ? panelglobaltime : globaltime;
             if (lim > DT[i]->age + 5.0) {
-                g_unk009e597c--;
-                g_unk00a2371c[g_unk009e597c] = DT[i]->slot;
+                freeDmaDebType--;
+                DmaDebTypes[freeDmaDebType] = DT[i]->slot;
                 DT[i]->slot = 0;
                 if (DT[i]->f424 != 0) {
                     FUN_00577e20(i);
@@ -3411,24 +3411,24 @@ void FUN_00579720(void) {
         }
         i++;
         g_unk00932180 = i;
-        if (i >= EDPP_MAX_TYPES) {
+        if (i >= debinf_count) {
             g_unk00932180 = 1;
         }
     }
 }
 
 void FUN_00579810(i32 a) {
-    if (g_unk00931fd8 && g_unk00931fdc && !g_unk00a236dc) {
-        g_unk00a236ec += g_unk00931fe0;
-        g_unk00a236f4 += g_unk00931fe0;
+    if (update_debris_enabled && g_unk00931fdc && !debris_suspended) {
+        panelglobaltime += debris_time_increment;
+        debris_render_panel_time += debris_time_increment;
         DebrisProcessControlChunks(1);
         if (!a) {
             if (g_unk009e3998) {
                 FUN_005778d0(0x10);
             }
-            g_unk00a236e8 += g_unk00931fe0;
-            g_unk00a236f8++;
-            g_unk00a236f0 += g_unk00931fe0;
+            globaltime += debris_time_increment;
+            globalframes++;
+            debris_render_global_time += debris_time_increment;
             FUN_00579720();
             DebrisProcessTriggers();
             DebrisProcessAllocation();

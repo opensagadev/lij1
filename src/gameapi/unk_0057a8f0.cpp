@@ -412,13 +412,13 @@ union PartVariPtr {
 
 extern PARTTYPE_s part_types[128];
 extern PART_EMIT part_emits[40];
-extern i32 g_unk00a31e80;     // part_types_used
-extern i32 g_unk00a31e84;     // part_emits_used
-extern i32 g_unk00a31dd0[8];  // part_page_used
-extern i32 g_unk00a24000[8];  // part_page_on
-extern i32 g_unk00a30c30[32]; // part_scene_pageid
-extern i32 g_unk00a31df0[32]; // part_scene
-extern i32 g_unk00a30ce8;     // part_platimpactcnt
+extern i32 g_unk00a31e80;       // part_types_used
+extern i32 part_emits_used;     // part_emits_used
+extern i32 g_unk00a31dd0[8];    // part_page_used
+extern i32 edpart_page_stop[8]; // part_page_on
+extern i32 g_unk00a30c30[32];   // part_scene_pageid
+extern i32 g_unk00a31df0[32];   // part_scene
+extern i32 g_unk00a30ce8;       // part_platimpactcnt
 
 // from saga gameapi/objectsall.cpp
 void InitParts(i32 count, PartVariPtr *buffer, PartVariPtr end) {
@@ -447,10 +447,10 @@ void InitParts(i32 count, PartVariPtr *buffer, PartVariPtr end) {
     for (i = 0; i < 32; ++i) {
         g_unk00a30c30[i] = -1;
     }
-    g_unk00a31e84 = 0;
+    part_emits_used = 0;
     for (i = 0; i < 8; ++i) {
         g_unk00a31dd0[i] = 0;
-        g_unk00a24000[i] = 0;
+        edpart_page_stop[i] = 0;
     }
     for (i = 0; i < 32; ++i) {
         g_unk00a31df0[i] = 0;
@@ -724,7 +724,7 @@ f32 PARTGetTotalOffTime(i32 index) {
 i32 AddPARTEffect(i32 effect, nuvec_s *position);
 
 i32 AddPARTEffect(i32 effect, nuvec_s *position) {
-    if (g_unk00a31e84 >= 40) {
+    if (part_emits_used >= 40) {
         return -1;
     }
     if (part_types[effect].effect_ids[0] == -1) {
@@ -737,7 +737,7 @@ i32 AddPARTEffect(i32 effect, nuvec_s *position) {
             NuStrNCpy(part_emits[i].name, part_types[effect].name, 16);
             PARTStartOffset(i, 0.0f);
             part_emits[i].camera_distance = 9999.9f;
-            ++g_unk00a31e84;
+            ++part_emits_used;
             part_emits[i].rotation_30 = 0;
             part_emits[i].rotation_2e = 0;
             part_emits[i].rotation_2c = 0;
@@ -755,7 +755,7 @@ i32 AddPARTEffect(i32 effect, nuvec_s *position) {
 
 void RemovePARTEffect(i32 index) {
     if (index != -1 && index < 40 && part_emits[index].effect_id != -1) {
-        --g_unk00a31e84;
+        --part_emits_used;
         part_emits[index].effect_id = -1;
     }
 }
@@ -950,14 +950,14 @@ void edpartSetParticlePage(i32 page) {
     edpart_load_particle_page = page;
 }
 
-extern void *unk_00a23770;
+extern void *edbits_base_scene;
 
 // from saga-pc gameapi/objectsall.cpp
 i32 edpartLookupObject(char *name) {
-    if (((NUGSCN *)unk_00a23770) == NULL) {
+    if (((NUGSCN *)edbits_base_scene) == NULL) {
         return -1;
     }
-    return edpartLookupObjectInScene(name, ((NUGSCN *)unk_00a23770));
+    return edpartLookupObjectInScene(name, ((NUGSCN *)edbits_base_scene));
 }
 
 extern "C" void EdFileRead(void *buf, i32 len);
@@ -1300,8 +1300,8 @@ i32 edpartLoadPageEx(char *path, i8 mode, struct NUGSCN_s **scenes, i32 scene_co
             }
             emitter_count = EdFileReadInt();
             emitter_slot = 0;
-            if (emitter_count + g_unk00a31e84 > 40) {
-                emitter_count = 40 - g_unk00a31e84;
+            if (emitter_count + part_emits_used > 40) {
+                emitter_count = 40 - part_emits_used;
             }
             for (i = 0; i < emitter_count; ++i) {
                 while (part_emits[emitter_slot].effect_id != -1) {
@@ -1332,7 +1332,7 @@ i32 edpartLoadPageEx(char *path, i8 mode, struct NUGSCN_s **scenes, i32 scene_co
                     }
                 }
                 if (part_emits[emitter_slot].effect_id != -1) {
-                    ++g_unk00a31e84;
+                    ++part_emits_used;
                     PARTStartOffset(emitter_slot, 0.0f);
                     part_emits[emitter_slot].state = 1;
                 }
@@ -1341,7 +1341,7 @@ i32 edpartLoadPageEx(char *path, i8 mode, struct NUGSCN_s **scenes, i32 scene_co
             EdFileClose();
             g_unk00a31dd0[page] = 1;
             if (page == 0) {
-                g_unk00a24000[0] = 1;
+                edpart_page_stop[0] = 1;
             }
             return page;
         }
@@ -1375,8 +1375,8 @@ void KillPartsByScene(i32 a);
 
 void FUN_0057bf90(char page) {
     i32 pg = page;
-    if (g_unk00a24000[pg] != 0) {
-        g_unk00a24000[pg] = 0;
+    if (edpart_page_stop[pg] != 0) {
+        edpart_page_stop[pg] = 0;
     }
     char *p = (char *)part_types;
     while ((i32)p < (i32)&part_types[128]) {
@@ -1391,7 +1391,7 @@ void FUN_0057bf90(char page) {
     while ((i32)s < (i32)&part_slots[40]) {
         if (s[0x26] == page && *(i32 *)s != -1) {
             *(i32 *)s = -1;
-            g_unk00a31e84--;
+            part_emits_used--;
         }
         s += 0x6c;
     }
@@ -1631,7 +1631,7 @@ void FUN_0057c910(void) {
         if (part_types[idx].effect_ids[0] != -1) {
             if (partglobaltime > part_types[idx].last_used_time + 5.0) {
                 if (part_types[idx].scale != 1.0f) {
-                    i32 used = g_unk00a31e84;
+                    i32 used = part_emits_used;
                     char *s = (char *)part_slots;
                     while ((i32)s < (i32)&part_slots[40]) {
                         i32 e = *(i32 *)s;
@@ -1642,7 +1642,7 @@ void FUN_0057c910(void) {
                         s += 0x6c;
                     }
                     g_unk00a31e80--;
-                    g_unk00a31e84 = used;
+                    part_emits_used = used;
                     part_types[idx].name[0] = 0;
                     part_types[idx].effect_ids[0] = -1;
                 }
@@ -1666,7 +1666,7 @@ void PlaySfxById(i32 sfx_id, NUVEC *position);
 extern "C" void SetSfxBitOnByIndex(i32 index);
 
 f32 CameraEmitterDistance(NUVEC *pos);
-extern u8 g_unk009f2298[0x80]; // debris_object_switches
+extern u8 debris_object_switches[0x80]; // debris_object_switches
 
 // from saga-pc gameapi/objectsall.cpp
 void UpdatePartEmits(f32 time) {
@@ -1693,7 +1693,7 @@ void UpdatePartEmits(f32 time) {
     i32 last_switch_change = -1;
     for (i = 0; i < 40; ++i) {
         emitter = &part_emits[i];
-        if (g_unk00a24000[emitter->page] == 0 || emitter->effect_id == -1) {
+        if (edpart_page_stop[emitter->page] == 0 || emitter->effect_id == -1) {
             continue;
         }
         type = &part_types[emitter->effect_id];
@@ -1703,7 +1703,7 @@ void UpdatePartEmits(f32 time) {
         interval = (1.0f / type->emission_rate);
         if (emitter->trigger_type == 1 && emitter->state != 2) {
             if (emitter->trigger_id != -1) {
-                switch (g_unk009f2298[emitter->trigger_id]) {
+                switch (debris_object_switches[emitter->trigger_id]) {
                     case 0:
                         emitter->state = 0;
                         break;
@@ -1914,7 +1914,7 @@ void UpdatePartEmits(f32 time) {
         }
     }
     for (i = 0; i <= last_switch_change; ++i) {
-        g_unk009f2298[switch_changes[i][0]] = switch_changes[i][1];
+        debris_object_switches[switch_changes[i][0]] = switch_changes[i][1];
     }
 }
 
@@ -2276,7 +2276,7 @@ void UpdateParts(f32 time) {
                 direction.z = -part->velocity.z;
                 NuMtxCopyInline((f32 *)&mtx, (f32 *)&vumtx_identity);
                 NuMtxLookAtZ(&mtx, &direction);
-                NuMemCpy(&part->transform, &mtx, 0x30);
+                PCByteCopy(&part->transform, &mtx, 0x30);
             }
         }
         if ((part->active & PART_IN_USE) != 0) {

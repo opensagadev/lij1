@@ -457,7 +457,7 @@ struct numtx_s;
 extern numtx_s vumtx_identity;
 
 // 0x0041a3c0's body, from lb1.
-static void NuMtxCopyInline_422bf0(f32 *dst, f32 *src) {
+static void NuMtxCopyInline(f32 *dst, f32 *src) {
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
@@ -477,7 +477,7 @@ static void NuMtxCopyInline_422bf0(f32 *dst, f32 *src) {
 }
 
 static void Unk_00422bf0(f32 *dst) {
-    NuMtxCopyInline_422bf0(dst, (f32 *)&vumtx_identity);
+    NuMtxCopyInline(dst, (f32 *)&vumtx_identity);
 }
 
 void Unk_InlineUser_00422bf0(f32 *dst) {

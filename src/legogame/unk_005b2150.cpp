@@ -348,7 +348,7 @@ struct Unk00a8f1ac {
     i16 *character_entry;      // 0x1c, -1 = none
 };
 
-extern Unk00a8f1ac *g_unk00a8f1ac;
+extern Unk00a8f1ac *apicharsys;
 extern i16 g_unk00934b34;
 
 extern GameObject_s *player;
@@ -380,8 +380,8 @@ i32 CanPullLevers(i32 character_id) {
         return 1;
     }
     if (g_unk00934b34 != 0) {
-        i16 entry = g_unk00a8f1ac->character_entry[character_id];
-        if (entry != -1 && g_unk00a8f1ac->entries[entry].abilities[g_unk00934b34] != 0) {
+        i16 entry = apicharsys->character_entry[character_id];
+        if (entry != -1 && apicharsys->entries[entry].abilities[g_unk00934b34] != 0) {
             return 1;
         }
     }

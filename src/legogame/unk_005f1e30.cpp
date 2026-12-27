@@ -208,7 +208,7 @@ struct Unklb1x_60f_100Mission;
 // waiting_for_level; volatile in the next game's source.
 extern volatile i32 g_unklb1x00ab39dc;
 extern i32 g_unklb1x00ab39e0;
-extern LEVELDATA *g_unk00acc924;
+extern LEVELDATA *NewLData;
 extern i32 g_unklb1x00a97d5c;
 
 LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest);
@@ -216,11 +216,11 @@ LEVELDATA *Area_FindStatusLevel(AREADATA *area, i32 *indexDest);
 void CompleteLevel(WORLDINFO_s *world) {
     LEVELDATA *level;
 
-    level = g_unk00acc924;
+    level = NewLData;
     g_unklb1x00a97d5c = 1;
     if (level == NULL || ((level->flags & 0xe0) != 0 && FreePlay != 0)) {
         level = Area_FindStatusLevel(world->area, NULL);
-        g_unk00acc924 = level;
+        NewLData = level;
     }
     if (g_unklb1x00ab39dc != -1) {
         g_unklb1x00ab39e0 = 1;
@@ -229,9 +229,9 @@ void CompleteLevel(WORLDINFO_s *world) {
 
 struct Unk5dd1d0;
 
-Unk5dd1d0 *FUN_005dd1d0(i32 id);
+Unk5dd1d0 *BossKilled(i32 id);
 extern u8 g_unk00acc908[];
-extern f32 g_unk_00acc8c8;
+extern f32 LevTime;
 
 struct Unklb1x_60f_100Mission {
     char pad0[0x12];
@@ -240,12 +240,12 @@ struct Unklb1x_60f_100Mission {
 
 i32 Players_AveragePos(struct nuvec_s *position, struct SOCKPOSITION_s *socket_position);
 
-extern u8 *FindDoorEntry_005f6fd0(WORLDINFO_s *world, i32 a, i32 b, nuvec_s *pos);
+extern u8 *Door_FindByIndex(WORLDINFO_s *world, i32 a, i32 b, nuvec_s *pos);
 
 void LevelStreaming_DoorOverride(WORLDINFO_s *world, LEVELDATA_s *level, f32 radius, f32 *distance) {
     nuvec_s position;
     if (level != NULL && Players_AveragePos(&position, NULL) != 0) {
-        u8 *door = FindDoorEntry_005f6fd0(world, -1, *(i16 *)((u8 *)level + 0x62), &position);
+        u8 *door = Door_FindByIndex(world, -1, *(i16 *)((u8 *)level + 0x62), &position);
         if (door != NULL) {
             f32 distance_squared = NuVecDistSqr(&position, (nuvec_s *)(door + 0xd4), NULL);
             if (distance_squared < radius * radius) {
@@ -264,14 +264,14 @@ static i32 FUN_005f2080(i32 id, f32 t, i32 idx) {
     switch (g_unk00acc908[idx]) {
         case 1: {
             f32 ft = FRAMETIME;
-            g_unk_00acc8c8 = g_unk_00acc8c8 + ft;
-            if (g_unk_00acc8c8 >= t) {
+            LevTime = LevTime + ft;
+            if (LevTime >= t) {
                 goto done;
             }
             return 0;
         }
         case 0:
-            if (FUN_005dd1d0(id) != 0) {
+            if (BossKilled(id) != 0) {
                 if (t <= 0.0f) {
                 done:
                     g_unk00acc908[idx] = 2;

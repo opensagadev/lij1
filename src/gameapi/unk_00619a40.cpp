@@ -222,7 +222,7 @@ i32 FUN_0061a3b0(char *obj) {
     nuvec_s mx;
     char *special = *(char **)(*(char **)(obj + 0x228) + 0xb0) + 0x30;
     NuSpecialGetBounds(special, &mn, &mx);
-    NuMemCpy(m, obj, 0x40);
+    PCByteCopy(m, obj, 0x40);
     f32 y = *(f32 *)(obj + 0xe0) + mn.y;
     m[13] -= y;
     NuSpecialDrawAt((nuhspecial_s *)special, (numtx_s *)m);

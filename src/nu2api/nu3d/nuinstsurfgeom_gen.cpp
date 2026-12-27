@@ -5,9 +5,9 @@
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp"
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 extern i32 g_nuInstSurfGeomUnk029f3b18;
-extern i32 g_nuInstSurfGeomUnk029f3b28;
+extern i32 g_unk029f3b28;
 extern void *g_nuInstSurfGeomUnk029f3b2c;
 extern i32 g_nuInstSurfGeomUnk029f3b34;
 extern void *g_nuInstSurfGeomUnk029f3b38;
@@ -16,12 +16,12 @@ i32 FUN_006ca930(void);
 
 i32 NuInstSurfGeom::Destroy() {
     if (g_nuInstSurfGeomUnk029f3b2c != NULL) {
-        NuMemFreeFn(g_nuInstSurfGeomUnk029f3b2c, ORIGINAL_FILE, 0x84);
+        NuFree(g_nuInstSurfGeomUnk029f3b2c, ORIGINAL_FILE, 0x84);
     }
     if (g_nuInstSurfGeomUnk029f3b38 != NULL) {
-        NuMemFreeFn(g_nuInstSurfGeomUnk029f3b38, ORIGINAL_FILE, 0x86);
+        NuFree(g_nuInstSurfGeomUnk029f3b38, ORIGINAL_FILE, 0x86);
     }
-    g_nuInstSurfGeomUnk029f3b28 = 0;
+    g_unk029f3b28 = 0;
     g_nuInstSurfGeomUnk029f3b2c = NULL;
     g_nuInstSurfGeomUnk029f3b34 = 0;
     g_nuInstSurfGeomUnk029f3b38 = NULL;
@@ -48,7 +48,7 @@ struct RelHolder;
 
 i32 FUN_006bfbd0(RelHolder *h);
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
 struct IsgMesh {
     u32 skin_id;
@@ -107,12 +107,12 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
     }
 
     InstSurfEntry44 *old = g_unk029f3b20;
-    g_unk029f3b20 = (InstSurfEntry44 *)NuMemAllocFn((g_unk029f3b1c + 1) * sizeof(InstSurfEntry44), ORIGINAL_FILE, 0xbc);
+    g_unk029f3b20 = (InstSurfEntry44 *)NuAlloc((g_unk029f3b1c + 1) * sizeof(InstSurfEntry44), ORIGINAL_FILE, 0xbc);
     for (i32 i = 0; i < g_unk029f3b1c; i++) {
         g_unk029f3b20[i] = old[i];
     }
     if (old != NULL) {
-        NuMemFreeFn(old, ORIGINAL_FILE, 0xc1);
+        NuFree(old, ORIGINAL_FILE, 0xc1);
     }
     g_unk029f3b1c++;
     InstSurfEntry44 *record = &g_unk029f3b20[g_unk029f3b1c - 1];
@@ -126,7 +126,7 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
     if (!FUN_006bf9e0((GeomStrip *)record, count)) {
         return 0;
     }
-    void *items = NuMemAllocFn(count * 12 + 0x10, ORIGINAL_FILE, 0xd3);
+    void *items = NuAlloc(count * 12 + 0x10, ORIGINAL_FILE, 0xd3);
     record->x10 = items;
     record->xc = (char *)items - (i32)items % 16 + 16;
     for (i32 i = 0; i < count; i++) {
@@ -139,20 +139,20 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
             maximum = format->skin_refs[i].record_count;
         }
     }
-    if (g_unk029f3b24 < maximum || g_nuInstSurfGeomUnk029f3b28 == 0) {
+    if (g_unk029f3b24 < maximum || g_unk029f3b28 == 0) {
         g_unk029f3b24 = maximum;
-        g_nuInstSurfGeomUnk029f3b2c = NuMemAllocFn((maximum + 2) * 64, ORIGINAL_FILE, 0xe0);
-        g_nuInstSurfGeomUnk029f3b28 = ((i32)g_nuInstSurfGeomUnk029f3b2c + 0x7f) & 0xffffff00;
-        if (g_nuInstSurfGeomUnk029f3b28 == 0) {
+        g_nuInstSurfGeomUnk029f3b2c = NuAlloc((maximum + 2) * 64, ORIGINAL_FILE, 0xe0);
+        g_unk029f3b28 = ((i32)g_nuInstSurfGeomUnk029f3b2c + 0x7f) & 0xffffff00;
+        if (g_unk029f3b28 == 0) {
             g_unk029f3b24 = -1;
         }
     }
     if (g_unk029f3b30 <= count || g_nuInstSurfGeomUnk029f3b34 == 0) {
         if (g_nuInstSurfGeomUnk029f3b38 != NULL) {
-            NuMemFreeFn(g_nuInstSurfGeomUnk029f3b38, ORIGINAL_FILE, 0xed);
+            NuFree(g_nuInstSurfGeomUnk029f3b38, ORIGINAL_FILE, 0xed);
         }
         g_unk029f3b30 = count;
-        g_nuInstSurfGeomUnk029f3b38 = NuMemAllocFn(count * 0x50 + 0x80, ORIGINAL_FILE, 0xf1);
+        g_nuInstSurfGeomUnk029f3b38 = NuAlloc(count * 0x50 + 0x80, ORIGINAL_FILE, 0xf1);
         g_nuInstSurfGeomUnk029f3b34 = ((i32)g_nuInstSurfGeomUnk029f3b38 + 0x7f) & 0xffffff00;
         if (g_nuInstSurfGeomUnk029f3b34 == 0) {
             g_unk029f3b30 = -1;
@@ -166,12 +166,12 @@ i32 Unk_006e1aa0(void *key) {
         if (key == g_unk029f3b20[i].key) {
             FUN_006bfbd0((RelHolder *)&g_unk029f3b20[i]);
             if (g_unk029f3b1c == 1) {
-                NuMemFreeFn(g_unk029f3b20, ORIGINAL_FILE, 0x10b);
+                NuFree(g_unk029f3b20, ORIGINAL_FILE, 0x10b);
                 g_unk029f3b20 = NULL;
                 g_unk029f3b1c = 0;
             } else {
                 InstSurfEntry44 *old = g_unk029f3b20;
-                g_unk029f3b20 = (InstSurfEntry44 *)NuMemAllocFn((g_unk029f3b1c - 1) * sizeof(InstSurfEntry44), ORIGINAL_FILE, 0x113);
+                g_unk029f3b20 = (InstSurfEntry44 *)NuAlloc((g_unk029f3b1c - 1) * sizeof(InstSurfEntry44), ORIGINAL_FILE, 0x113);
                 i32 n = 0;
                 for (i32 j = 0; j < g_unk029f3b1c; j++) {
                     if (key != old[j].key) {
@@ -180,12 +180,12 @@ i32 Unk_006e1aa0(void *key) {
                 }
                 if (old != NULL) {
                     if (old->x10 != NULL) {
-                        NuMemFreeFn(old->x10, ORIGINAL_FILE, 0x124);
+                        NuFree(old->x10, ORIGINAL_FILE, 0x124);
                     }
                     if (old->x14 != NULL) {
-                        NuMemFreeFn(old->x14, ORIGINAL_FILE, 0x126);
+                        NuFree(old->x14, ORIGINAL_FILE, 0x126);
                     }
-                    NuMemFreeFn(old, ORIGINAL_FILE, 0x128);
+                    NuFree(old, ORIGINAL_FILE, 0x128);
                 }
                 g_unk029f3b1c--;
                 return 1;
@@ -503,7 +503,7 @@ void NuAnimCurveSetApplyToMatrix(NUANIM_LEGACY_SET *set, NUANIM_TIME2 *time, NUM
     Nu3dIncludesMtxFlipZ(matrix);
 }
 
-f32 NuFloorF(f32 x);
+f32 NuFloor(f32 x);
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef union DWA_CURVE_CELL { // size 0x4
@@ -578,7 +578,7 @@ f32 NuAnimCurve2CalcValEx(DWA_CURVE_CELL *curve, NUANIM_TIME2 *time, u32 format)
     i32 key_offset;
     key_mask = curve->encoded->chunk_bits + time->chunk;
     if (format == 4) {
-        i32 shift = (i32)NuFloorF(time->time_offset) - 1;
+        i32 shift = (i32)NuFloor(time->time_offset) - 1;
         return (f32)((*key_mask >> shift) & 1);
     }
     key_bytes = (const u8 *)key_mask;
@@ -842,7 +842,7 @@ struct AnimHdrView {
     u16 frames;
 };
 
-void NuAnimDataCalcTimeV2(AnimHdrView *animation, f32 frame, NUANIM_TIME2 *time) {
+void NuAnimData2CalcTime(AnimHdrView *animation, f32 frame, NUANIM_TIME2 *time) {
     i32 chunk_frame;
     u32 shift;
     if (((*(u32 *)animation) & 0xffffff00) == 0x414e4900) {

@@ -333,20 +333,20 @@ static f32 NuSinApprox(i32 angle) {
     return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
 }
 
-extern nuhspecial_s g_unk00ac1508[4];
+extern nuhspecial_s RenderBackdropSpecials[4];
 
 extern void (*g_unk00ac1678)(f32 *);
 
 extern i32 g_unk00ac1628;
 
-void ScreenSpecialsDrawJitter(f32 alpha, i32 flag) {
+void BackDrop_Draw(f32 alpha, i32 flag) {
     if (g_unk00ac1628 != 0) {
         if (flag == 0 && g_unk00ac1678 != NULL) {
             g_unk00ac1678(&alpha);
         }
         if (alpha > 0.0f) {
             nuhspecial_s *sp;
-            for (sp = g_unk00ac1508; (i32)sp < (i32)&g_unk00ac1508[4]; sp++) {
+            for (sp = RenderBackdropSpecials; (i32)sp < (i32)&RenderBackdropSpecials[4]; sp++) {
                 if (NuSpecialExistsFn(sp)) {
                     NUMTX mtx = *NuSpecialGetDrawMtx(sp);
                     NuSpecialDrawAtAlpha(sp, &mtx, alpha);
@@ -388,7 +388,7 @@ void SetUnk009704cc(f32 a, f32 b);
 
 extern f32 g_unk00ad84ac;
 
-extern u8 g_unk00ad84a5;
+extern u8 CutSceneCameraCTRL;
 
 #define CAMF(o) (((f32 *)pNuCam)[(o) / 4])
 
@@ -510,7 +510,7 @@ void FUN_005ba540(i32 widescreen) {
         }
         aspect = 1.0f / ratio;
         CAMF(0x48) = aspect;
-        if (!g_unk00ad84a5) {
+        if (!CutSceneCameraCTRL) {
             CAMF(0x40) = (f32)((aspect + 0.75) * 0.5);
         } else if (g_unk00ad84ac == 0.0f) {
             CAMF(0x40) = aspect;
@@ -539,7 +539,7 @@ void FUN_005ba540(i32 widescreen) {
     } else {
         f32 a;
         CAMF(0x48) = a = 0.75f;
-        if (!g_unk00ad84a5) {
+        if (!CutSceneCameraCTRL) {
             CAMF(0x40) = a;
         } else if (g_unk00ad84ac <= 0.0f) {
             CAMF(0x40) = a;

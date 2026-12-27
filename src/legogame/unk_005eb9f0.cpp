@@ -108,7 +108,7 @@ struct PushBlockDirView {
     u32 flags;
 };
 
-void PushBlock_SetDirection(PushBlockDirView *block, nuvec_s *v) {
+void KnockPushBlock(PushBlockDirView *block, nuvec_s *v) {
     if (block != NULL) {
         block->dir.x = -v->x;
         block->dir.y = -v->y;

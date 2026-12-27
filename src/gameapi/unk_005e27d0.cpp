@@ -119,9 +119,9 @@ void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 i32 AvailableToPlayer(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
 
-i16 Unk0056a120(numtx_s *mtx, i32 sfx);
+i16 NewPlatPickupInst(numtx_s *mtx, i32 sfx);
 
-void Unk0056a560(i32 handle);
+void DeletePlatinst(i32 handle);
 
 extern "C" void NewTerrPlatformsOff(void);
 
@@ -412,18 +412,18 @@ static void ZipUp_SetVisible(ZIPUP *zipup, i32 visible) {
             return;
         }
         if (zipup->lower_sfx == -1 && zipup->lower_b100 != 2) {
-            zipup->lower_sfx = Unk0056a120(&zipup->lower_mtx, ZipUp_State->sfx);
+            zipup->lower_sfx = NewPlatPickupInst(&zipup->lower_mtx, ZipUp_State->sfx);
         }
         if (zipup->has_upper && zipup->upper_sfx == -1 && zipup->upper_b101 != 2) {
-            zipup->upper_sfx = Unk0056a120(&zipup->upper_mtx, ZipUp_State->sfx);
+            zipup->upper_sfx = NewPlatPickupInst(&zipup->upper_mtx, ZipUp_State->sfx);
         }
     } else {
         if (zipup->lower_sfx != -1) {
-            Unk0056a560(zipup->lower_sfx);
+            DeletePlatinst(zipup->lower_sfx);
             zipup->lower_sfx = -1;
         }
         if (zipup->upper_sfx != -1) {
-            Unk0056a560(zipup->upper_sfx);
+            DeletePlatinst(zipup->upper_sfx);
             zipup->upper_sfx = -1;
         }
     }

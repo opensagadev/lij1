@@ -238,7 +238,7 @@ i32 LayerFromName(CHARCONFIG_RUNTIME_s *character, char *name);
 // from lb1 gameapi/charconfig_unk.cpp
 
 // from lb1 gameapi/charconfig_unk.cpp
-static i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser) {
+static i32 CC_ReadNumericLayerMask(u32 *mask, NUFPAR *parser) {
     i32 count = 0;
     *mask = 0;
     while (NuFParGetWord(parser) != 0) {
@@ -252,10 +252,10 @@ static i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser) {
 }
 
 i32 Unk_InlineUser_006022d0(u32 *mask, NUFPAR *parser) {
-    return CC_ParseLayerNumbers(mask, parser);
+    return CC_ReadNumericLayerMask(mask, parser);
 }
 
-static i32 CC_ParseLayerNames(u32 *mask, NUFPAR *parser) {
+static i32 CC_ReadNamedLayerMask(u32 *mask, NUFPAR *parser) {
     i32 count = 0;
     *mask = 0;
     while (NuFParGetWord(parser) != 0) {
@@ -269,17 +269,17 @@ static i32 CC_ParseLayerNames(u32 *mask, NUFPAR *parser) {
 }
 
 i32 Unk_InlineUser_00602330(u32 *mask, NUFPAR *parser) {
-    return CC_ParseLayerNames(mask, parser);
+    return CC_ReadNamedLayerMask(mask, parser);
 }
 
 // from lb1 gameapi/charconfig_unk.cpp
 
 // from lb1 gameapi/charconfig_unk.cpp
-i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser);
+i32 CC_ReadNumericLayerMask(u32 *mask, NUFPAR *parser);
 
 // from lb1 gameapi/charconfig_unk.cpp
 static i32 CC_ParseLayers(u32 *mask, NUFPAR *parser) {
-    return charconfig.named_layers == 0 ? CC_ParseLayerNumbers(mask, parser) : CC_ParseLayerNames(mask, parser);
+    return charconfig.named_layers == 0 ? CC_ReadNumericLayerMask(mask, parser) : CC_ReadNamedLayerMask(mask, parser);
 }
 
 i32 Unk_InlineUser_00602390(u32 *mask, NUFPAR *parser) {

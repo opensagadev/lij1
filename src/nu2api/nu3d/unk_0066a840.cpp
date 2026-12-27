@@ -105,10 +105,10 @@ i32 Unk0066a910Obj::Unk0066a910() const {
     return 0;
 }
 
-extern i32 g_unk009cc4c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 
 i32 FUN_0066a930(void) {
-    return g_unk009cc4c4;
+    return PCDeviceHardwareVertexProcessingPC;
 }
 
 struct Unk693340Desc {
@@ -133,7 +133,7 @@ void ShaderMtlDescFilter::Init(nushadermtldesc_s const *desc_, numtl_s const *mt
     Unk66a940Mtl *mtl = (Unk66a940Mtl *)mtl_;
     f->desc = desc;
     f->mtl = mtl;
-    f->f8 = g_unk009cc4c4;
+    f->f8 = PCDeviceHardwareVertexProcessingPC;
     f->b = b;
     f->a = a;
     u8 b10;

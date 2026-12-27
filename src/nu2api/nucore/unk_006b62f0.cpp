@@ -130,7 +130,7 @@ struct NuFileUnklb1x_0b0_0878 {
 };
 
 extern FILEINFO file_info[0x21];
-extern NuFileUnkafaff0 g_nuFileUnkafaff0[20];
+extern NuFileUnkafaff0 memfiles[20];
 extern NuFileUnkae4ed0 g_nuFileUnkae4ed0[20];
 
 int Unklb1x006d3060(int file);
@@ -152,7 +152,7 @@ inline __int64 NuFileOpenSize(int id) {
         return e->i18;
     }
     if (id >= 0x400) {
-        return g_nuFileUnkafaff0[id - 0x400].end - g_nuFileUnkafaff0[id - 0x400].start;
+        return memfiles[id - 0x400].end - memfiles[id - 0x400].start;
     }
     return file_info[id - 1].file_len;
 }

@@ -125,7 +125,7 @@ typedef struct SPINNERANIM_s {
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-extern void *g_unk00a90314;
+extern void *things_scene;
 
 // from lb1 gameapi/unk_005a4410.cpp
 static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special, char *name) {
@@ -133,7 +133,7 @@ static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special, char *n
     if (NuSpecialExistsFn(special) != 0) {
         return 1;
     }
-    NuSpecialFind((nugscn_s *)g_unk00a90314, special, name, 0);
+    NuSpecialFind((nugscn_s *)things_scene, special, name, 0);
     return NuSpecialExistsFn(special) != 0;
 }
 
@@ -239,7 +239,7 @@ i32 GameAnimSet_GetVisibility(GAMEANIMSET_s *set);
 
 i32 FUN_005a5c20(SpinnerAnimObj5a5c20 *p, i32 dir);
 
-i32 GizSpinner_FillRingPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_);
+i32 GizSpinner_GetTargetPoints(SPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_);
 
 void *GizSpinner_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end);
 

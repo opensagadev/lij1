@@ -125,7 +125,7 @@ struct NuFileUnklb1x_0b0_0878 {
 };
 
 extern FILEINFO file_info[0x21];
-extern NuFileUnkafaff0 g_nuFileUnkafaff0[20];
+extern NuFileUnkafaff0 memfiles[20];
 
 struct NUFILEDEVICE {
     int id;      // 0x0
@@ -189,12 +189,10 @@ int NuMemFileRead(int file, void *buf, int size) {
         return NuDatFileRead(file, buf, size);
     }
     file -= 0x400;
-    size = g_nuFileUnkafaff0[file].end - g_nuFileUnkafaff0[file].i8 + 1 < size
-               ? g_nuFileUnkafaff0[file].end - g_nuFileUnkafaff0[file].i8 + 1
-               : size;
+    size = memfiles[file].end - memfiles[file].i8 + 1 < size ? memfiles[file].end - memfiles[file].i8 + 1 : size;
     if (size != 0) {
-        memcpy(buf, (void *)g_nuFileUnkafaff0[file].i8, size);
-        g_nuFileUnkafaff0[file].i8 = g_nuFileUnkafaff0[file].i8 + size;
+        memcpy(buf, (void *)memfiles[file].i8, size);
+        memfiles[file].i8 = memfiles[file].i8 + size;
     }
     return size;
 }

@@ -65,4 +65,4 @@ struct GAMEPAD_s {                 // size 0x60
 };
 
 // Mac _GamePad.
-extern GAMEPAD_s GamePad[64];
+extern GAMEPAD_s GamePadStorage[64];

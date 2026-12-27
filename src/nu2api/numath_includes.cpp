@@ -386,7 +386,7 @@ void NuMtxSetRotationZ(numtx_s *m, i32 a) {
     m->m33 = 1.0;
 }
 
-void FUN_0065ceb0(numtx_s *m, i32 angle, nuvec_s *axis) {
+void NuMtxSetRotationAxis(numtx_s *m, i32 angle, nuvec_s *axis) {
     i32 half = angle >> 1;
     f32 s = NuSinApprox(half);
     f32 w = NuSinApprox(half + 0x4000);
@@ -546,7 +546,7 @@ struct NuAngVecUnk {
     i32 x, y, z;
 };
 
-void NuMtxSetRotateXYZUnk(numtx_s *m, NuAngVecUnk *a) {
+void NuMtxSetRotateXYZ(numtx_s *m, NuAngVecUnk *a) {
     f32 cosx = NuSinApprox(a->x + 0x4000);
     f32 sinx = NuSinApprox(a->x);
     f32 cosy = NuSinApprox(a->y + 0x4000);
@@ -716,13 +716,13 @@ extern "C" void NuMtxSetOrthoD3D(NUMTX *mtx, f32 l, f32 r, f32 b, f32 t, f32 n, 
     mtx->m33 = 1.0f;
 }
 
-f32 NuFloorF(f32 x) {
+f32 NuFloor(f32 x) {
     f32 t = (f32)(int)x;
     return (f32)(t > x ? t - 1.0 : t);
 }
 
 f32 FUN_00660680(f32 value) {
-    f32 lower = NuFloorF(value);
+    f32 lower = NuFloor(value);
     return lower == value ? lower : lower + 1.0f;
 }
 
@@ -853,7 +853,7 @@ void NuMtxToQuatRaw(f32 *m, f32 *q) {
     }
 }
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 
 static f32 NuFdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {
@@ -904,11 +904,11 @@ void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t) {
 // from saga legoapi/render/core/nugraph.cpp
 extern "C" void nugraphFreeTempCurveData(void) {
     if (curve != NULL) {
-        NuMemFreeFn(curve, "c:\\projects\\indy_branch\\nu2api\\numath\\nugraph_gen.cpp", 0x1f7);
+        NuFree(curve, "c:\\projects\\indy_branch\\nu2api\\numath\\nugraph_gen.cpp", 0x1f7);
     }
     curve = NULL;
     if (control != NULL) {
-        NuMemFreeFn(control, "c:\\projects\\indy_branch\\nu2api\\numath\\nugraph_gen.cpp", 0x1f9);
+        NuFree(control, "c:\\projects\\indy_branch\\nu2api\\numath\\nugraph_gen.cpp", 0x1f9);
     }
     control = NULL;
 }
@@ -967,7 +967,7 @@ extern f32 NuPowKeyY[];
 
 extern f32 NuPowKeyX[];
 
-f32 NuPowCached(f32 base, f32 exponent) {
+f32 NuPow(f32 base, f32 exponent) {
     i32 i;
     f32 result;
     if (base == 0.0f) {
@@ -998,7 +998,7 @@ static f32 *NuLog10Table;
 
 static int NuLog10FirstTime = 1;
 
-f32 NuLog10(f32 value) {
+f32 RenderPostLog(f32 value) {
     f32 exponent;
     f32 counter;
     f32 position;
@@ -3279,7 +3279,7 @@ static inline void NuVecScaleInline(NUVEC *out, NUVEC *v, f32 s) {
     out->z = v->z * s;
 }
 
-f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point, NUVEC *closest) {
+f32 NuLineToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point, NUVEC *closest) {
     NUVEC s_to_e;
     f32 len;
     NUVEC pnt_to_s;

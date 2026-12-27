@@ -69,10 +69,10 @@ typedef struct WORLDINFO_s {
 } WORLDINFO_s;
 
 #define DOOR_FLAG_USE_AS_START 0x8
-DOOR_s *setlastdoor_last;
+DOOR_s *LastDoorPointer;
 struct GameObject_s;
 extern WORLDINFO_s *WORLD;
-char Door_ExitName[64];
+char DoorExitName[64];
 i32 Door_Start;
 
 extern PLAYERSTARTENTRY PlayerStart[8];
@@ -81,11 +81,11 @@ extern PLAYERSTARTENTRY PlayerStart[8];
 
 i32 StartDoorPositions(void) {
     Door_Start = 0;
-    if (Door_ExitName[0] != '\0') {
+    if (DoorExitName[0] != '\0') {
         DOOR_s *door = WORLD->doors;
         if (door != 0) {
             for (i32 i = 0; i < WORLD->door_count; i++, door++) {
-                if (door->spline != 0 && NuStrICmp(door->name, Door_ExitName) == 0) {
+                if (door->spline != 0 && NuStrICmp(door->name, DoorExitName) == 0) {
                     for (i32 i = 0; i < 8; i++) {
                         i32 k = i * 2 + 4;
                         if (door->spline->length > k + 1) {
@@ -103,7 +103,7 @@ i32 StartDoorPositions(void) {
                 }
             }
         }
-        Door_ExitName[0] = '\0';
+        DoorExitName[0] = '\0';
     }
     return 0;
 }
@@ -157,16 +157,16 @@ struct AREADATA_s {
 struct AISYS_s;
 
 typedef void (*DoorCallback)(WORLDINFO_s *world, DOOR_s *door);
-extern DOOR_s *g_unk00accd88;
+extern DOOR_s *Door_Last;
 
 typedef i32 (*DoorCheckCallback)(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object);
 
 void Doors_SetLastDoor(DOOR_s *door) {
-    if (door != NULL && door != setlastdoor_last) {
-        NuStrCpy(Door_ExitName, door->name);
+    if (door != NULL && door != LastDoorPointer) {
+        NuStrCpy(DoorExitName, door->name);
         StartDoorPositions();
-        setlastdoor_last = door;
-        g_unk00accd88 = door;
+        LastDoorPointer = door;
+        Door_Last = door;
     }
 }
 struct nugspline_s;

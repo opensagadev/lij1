@@ -6,9 +6,9 @@
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nucore\\numemblk_gen.cpp"
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 
 typedef struct numemblklink_s {
     struct numemblklink_s *next;
@@ -27,8 +27,7 @@ NUMEMBLK *NuMemBlkCreate(i32 element_size, i32 count, u32 alignment_mask) {
         element_size = sizeof(NUMEMBLKLINK);
     }
     u32 stride = (element_size + alignment_mask) & ~alignment_mask;
-    NUMEMBLK *pool =
-        (NUMEMBLK *)NuMemAllocFn(((sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask) + stride * count, ORIGINAL_FILE, 0x6c);
+    NUMEMBLK *pool = (NUMEMBLK *)NuAlloc(((sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask) + stride * count, ORIGINAL_FILE, 0x6c);
     NUMEMBLKLINK *link = (NUMEMBLKLINK *)(((u32)pool + sizeof(NUMEMBLK) + alignment_mask) & ~alignment_mask);
     pool->stride = stride;
     pool->free_list = link;
@@ -79,7 +78,7 @@ i32 NuMemBlkSize(i32 element_size, i32 count, i32 alignment_mask) {
 
 void NuMemBlkDestroy(NUMEMBLK *pool) {
     if (!(pool->flags & 1)) {
-        NuMemFreeFn(pool, ORIGINAL_FILE, 0xda);
+        NuFree(pool, ORIGINAL_FILE, 0xda);
     }
 }
 

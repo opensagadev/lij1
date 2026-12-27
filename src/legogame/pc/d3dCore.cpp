@@ -13,17 +13,17 @@
 #include "lb1/legogame/windowoptions_unk.h"
 #include <d3d9.h>
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
-extern CD3DCoreGrabView g_d3dCoreGrab;
+extern "C" void NuFree(void *ptr, const char *file, int line);
+extern CD3DCoreGrabView PCDeviceBackend;
 extern i32 g_unk009207e0;
 
 void NudxFw_GrabThumbnailScreenshotAsBMP(int width, int height) {
-    if (g_unk009d0cd4 != 0) {
-        NuMemFreeFn(g_unk009d0cd4, ".\\d3dApiCalls.cpp", 0x339);
+    if (PcApiCallBuffer != 0) {
+        NuFree(PcApiCallBuffer, ".\\d3dApiCalls.cpp", 0x339);
     }
-    g_unk009d0cd4 = 0;
-    g_unk009d0cd8 = 0;
-    g_unk009d0cd8 = g_d3dCoreGrab.SaveBackBufferAsBMPInMemory(width, height, &g_unk009d0cd4);
+    PcApiCallBuffer = 0;
+    PcApiCallBufferCount = 0;
+    PcApiCallBufferCount = PCDeviceBackend.SaveBackBufferAsBMPInMemory(width, height, &PcApiCallBuffer);
 }
 
 f32 FUN_00522300(f32 x) {
@@ -157,7 +157,7 @@ class CD3DCore {
     IDirect3DSurface9 *depth_surface_740; // 0x740
 };
 
-extern CNuConsole g_nuConsole;
+extern CNuConsole PCNativeWarningDebugState;
 
 struct NUVEC4 {
     f32 x, y, z, w;
@@ -516,17 +516,17 @@ struct PCSettingsView3 {
     void FUN_0051ca30();
 };
 
-extern PCSettingsView3 g_PCSettings;
-extern i32 g_unkae05a8;
+extern PCSettingsView3 PcWindowOptions;
+extern i32 g_unk00ae05a8;
 
 void CD3DCore::ApplyAspectMode(i32 mode) {
-    g_PCSettings.SetV(mode);
-    g_PCSettings.FUN_0051ca30();
+    PcWindowOptions.SetV(mode);
+    PcWindowOptions.FUN_0051ca30();
     i32 v = g_unk009207e0;
     if (v == 3) {
         v = nominal_aspect2;
     }
-    g_unkae05a8 = v;
+    g_unk00ae05a8 = v;
 }
 
 struct Unk_00522820_s {
@@ -576,10 +576,10 @@ u16 PC_EFFECT_SURFACE::GetHeight() {
     return height;
 }
 
-extern i32 g_unk009cc4c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 
 i32 FUN_00522870() {
-    return g_unk009cc4c4;
+    return PCDeviceHardwareVertexProcessingPC;
 }
 
 void FUN_00522880() {
@@ -932,7 +932,7 @@ struct Unk_00523100_s {
 };
 
 u16 Unk_00523100_s::Unk_00523100() {
-    if (f638 == 0 && g_unk009cc4c4 >= 2) {
+    if (f638 == 0 && PCDeviceHardwareVertexProcessingPC >= 2) {
         return f100;
     }
     return 1;
@@ -1011,7 +1011,7 @@ void CD3DCore::FUN_00523120() {
     }
 }
 
-extern void NuEffectTexDestroy(void *p);
+extern void PCGraphicsDestroyRenderTexture(void *p);
 
 #define D3DC_REL(o)                                                                                                                        \
     if (*(IUnknown **)((char *)this + o) != 0) {                                                                                           \
@@ -1035,13 +1035,13 @@ void CD3DCore::FUN_005232c0() {
     D3DC_REL(0x6b8);
     for (int i = 0; i < 4; i++) {
         D3DC_REL(0x6fc + i * 4);
-        NuEffectTexDestroy(*(void **)((char *)this + 0x6ec + i * 4));
+        PCGraphicsDestroyRenderTexture(*(void **)((char *)this + 0x6ec + i * 4));
         *(void **)((char *)this + 0x6ec + i * 4) = 0;
         *(int *)((char *)this + 0x730 + i * 4) = 0;
     }
     *(int *)((char *)this + 0x740) = -1;
     D3DC_REL(0x72c);
-    NuEffectTexDestroy(*(void **)((char *)this + 0x728));
+    PCGraphicsDestroyRenderTexture(*(void **)((char *)this + 0x728));
     *(void **)((char *)this + 0x728) = 0;
 }
 
@@ -1190,7 +1190,7 @@ struct Unk_VtObj2;
 void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 struct Unk_VtObj;
 
-i32 FUN_005295d0(Unk_VtObj *o);
+i32 PCDeviceUnlockVertexBuffer(Unk_VtObj *o);
 
 void CD3DCore::FUN_00523860(f32 *mtx, f32 fov, f32 width, f32 depth, f32 farDepth, char flag) {
     f32 *lock;
@@ -1249,7 +1249,7 @@ void CD3DCore::FUN_00523860(f32 *mtx, f32 fov, f32 width, f32 depth, f32 farDept
             p += 4;
             n--;
         } while (n != 0);
-        FUN_005295d0(*(Unk_VtObj **)((u8 *)this + 0x6b8));
+        PCDeviceUnlockVertexBuffer(*(Unk_VtObj **)((u8 *)this + 0x6b8));
     }
     PCDeviceSetFVFPc(0x4002);
     PCDeviceSetStreamSource(0, *(void **)((u8 *)this + 0x6b8), 0, 0x10);
@@ -1262,7 +1262,7 @@ void CD3DCore::SetViewport(const D3DVIEWPORT9 *vp) {
     viewport = *vp;
 }
 
-extern i32 g_unk029f3bd0, g_unk029f3bd4;
+extern i32 PS2_REZ_W, PS2_REZ_H;
 
 void Unk_006f1b50(f32 a, f32 b);
 
@@ -1277,8 +1277,8 @@ extern "C" void NuVpSubmit(const void *viewport);
 void CD3DCore::FUN_00523ba0() {
     viewport.X = 0;
     viewport.Y = 0;
-    viewport.Width = g_unk029f3bd0;
-    viewport.Height = g_unk029f3bd4;
+    viewport.Width = PS2_REZ_W;
+    viewport.Height = PS2_REZ_H;
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
     Unk_006f1b50(0.0f, 1.0f);
@@ -1288,8 +1288,8 @@ void CD3DCore::FUN_00523ba0() {
     NuVpUpdate();
     viewport.X = 0;
     viewport.Y = 0;
-    viewport.Width = g_unk029f3bd0;
-    viewport.Height = g_unk029f3bd4;
+    viewport.Width = PS2_REZ_W;
+    viewport.Height = PS2_REZ_H;
     viewport.MinZ = 0.0f;
     viewport.MaxZ = 1.0f;
     NuVpSubmit(&viewport);
@@ -1359,7 +1359,7 @@ void CD3DCore::FUN_00523ee0(char a, char b, i32 mode) {
 
 void CD3DCore::FUN_00523f70(i32 index, IDirect3DSurface9 *surface) {
     u16 count;
-    if (*(i32 *)((u8 *)this + 0x638) == 0 && g_unk009cc4c4 >= 2) {
+    if (*(i32 *)((u8 *)this + 0x638) == 0 && PCDeviceHardwareVertexProcessingPC >= 2) {
         count = *(u16 *)((u8 *)this + 0x100);
     } else {
         count = 1;
@@ -1448,7 +1448,7 @@ u8 Unk_00524290(void) {
 void CD3DCore::PreInitialize() {
     d3d = Direct3DCreate9(D3D_SDK_VERSION);
     if (d3d == NULL) {
-        g_nuConsole.ExitNow("Failed to initialize DirectX");
+        PCNativeWarningDebugState.ExitNow("Failed to initialize DirectX");
     }
     d3d->GetDeviceCaps(0, D3DDEVTYPE_HAL, (D3DCAPS9 *)caps);
     d3d->GetAdapterIdentifier(0, 0, (D3DADAPTER_IDENTIFIER9 *)identifier);
@@ -1523,7 +1523,7 @@ struct CD3DCoreStretch2 {
 i32 PCGraphicsEffectTextureWidth(struct GRAPHICS_RENDER_TEXTURE *texture);
 
 i32 PCGraphicsEffectTextureHeight(struct GRAPHICS_RENDER_TEXTURE *texture);
-extern i32 g_unk93b100, g_unk93b104;
+extern i32 PS2_VCNTR_X, PS2_VCNTR_Y;
 struct Unk_VtObj;
 struct Unk_VtObj2;
 
@@ -1552,7 +1552,7 @@ void CD3DCore::FUN_00525220() {
     *(IDirect3DSurface9 **)(p + 0x720) = *(IDirect3DSurface9 **)(p + 0x6e8);
     for (i32 i = 1; i != 4; i++) {
         u16 count;
-        if (*(i32 *)(p + 0x638) == 0 && g_unk009cc4c4 >= 2) {
+        if (*(i32 *)(p + 0x638) == 0 && PCDeviceHardwareVertexProcessingPC >= 2) {
             count = *(u16 *)(p + 0x100);
         } else {
             count = 1;
@@ -1569,11 +1569,11 @@ void CD3DCore::FUN_00525220() {
         device->SetDepthStencilSurface(depth_surface_724);
     }
     i32 w = *(i32 *)(p + 0x140);
-    g_unk029f3bd0 = w;
+    PS2_REZ_W = w;
     i32 h = *(i32 *)(p + 0x144);
-    g_unk93b100 = w / 2;
-    g_unk029f3bd4 = h;
-    g_unk93b104 = h / 2;
+    PS2_VCNTR_X = w / 2;
+    PS2_REZ_H = h;
+    PS2_VCNTR_Y = h / 2;
     FUN_00523ba0();
 }
 
@@ -1590,7 +1590,7 @@ void CD3DCoreStretch2::FUN_00525400(struct GRAPHICS_RENDER_TEXTURE *texture) {
     PC_EFFECT_SURFACE surf;
     surf.Attach(texture, 0, 0);
     bool diff;
-    if (PCGraphicsEffectTextureWidth(texture) == g_unk029f3bd0 && PCGraphicsEffectTextureHeight(texture) == g_unk029f3bd4) {
+    if (PCGraphicsEffectTextureWidth(texture) == PS2_REZ_W && PCGraphicsEffectTextureHeight(texture) == PS2_REZ_H) {
         diff = false;
     } else {
         diff = true;
@@ -1699,13 +1699,13 @@ void CD3DCoreRes::FUN_005262a0() {
     f66c = f67c;
     f670 = f680;
     f674 = f684;
-    g_PCSettings.SetV(f688);
-    g_PCSettings.FUN_0051ca30();
+    PcWindowOptions.SetV(f688);
+    PcWindowOptions.FUN_0051ca30();
     i32 v = g_unk009207e0;
     if (v == 3) {
         v = f62c;
     }
-    g_unkae05a8 = v;
+    g_unk00ae05a8 = v;
     BuildDeviceFromResolution(1);
 }
 
@@ -1741,7 +1741,7 @@ void CD3DCore::FUN_00526340() {
 
     qsort(all_modes, total, sizeof(D3DDISPLAYMODE), PCGraphicsModeCompare);
     modes = new D3DDISPLAYMODE[mode_count];
-    NuMemCpy(modes, all_modes, mode_count * sizeof(D3DDISPLAYMODE));
+    PCByteCopy(modes, all_modes, mode_count * sizeof(D3DDISPLAYMODE));
     delete all_modes;
     if (g_unk00920825 != 0 && g_unk009207dc != 6) {
         g_unk009207dc = 0;
@@ -1773,7 +1773,7 @@ void CD3DCoreStretch::FUN_005254e0(struct GRAPHICS_RENDER_TEXTURE *texture) {
     PC_EFFECT_SURFACE surf;
     surf.Attach(texture, 0, 0);
     bool diff;
-    if (PCGraphicsEffectTextureWidth(texture) == g_unk029f3bd0 && PCGraphicsEffectTextureHeight(texture) == g_unk029f3bd4) {
+    if (PCGraphicsEffectTextureWidth(texture) == PS2_REZ_W && PCGraphicsEffectTextureHeight(texture) == PS2_REZ_H) {
         diff = false;
     } else {
         diff = true;
@@ -1790,7 +1790,7 @@ struct Unk_lb1x0052e4d0_s {
     Unk_lb1x0052e4d0_s(f32 x_, f32 y_, f32 z_, f32 w_);
 };
 
-void Unk_005265b0(char *unused) {
+void PCNativeErrorHook(char *unused) {
 }
 
 void NuFileClose(int file);

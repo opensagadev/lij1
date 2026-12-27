@@ -89,7 +89,7 @@ i32 Hub_GetSelectAreaCamPos(nuvec_s *start, nuvec_s *next) {
     return 1;
 }
 
-void Unk_005faae0(void) {
+void CutSceneConfigMissing(void) {
 }
 
 #define CUTINFO_NO_FOG 0x4 /* no_fog */

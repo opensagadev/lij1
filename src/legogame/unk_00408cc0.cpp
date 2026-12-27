@@ -268,7 +268,7 @@ struct TriggerSetSyslb1x00409a20 { // size 0x4b04
     u8 pad4b00[4];
 };
 
-extern "C" void FUN_lb1x004016d1(void *p);
+extern "C" void FUN_00408cc0(void *p);
 
 struct FlowBoxData0040a6b0 {
     i32 gizmo_count;
@@ -317,6 +317,6 @@ i32 Unk_InlineUser_00408d30(AITriggerSetSys00408cc0 *system, i32 *index, i32 *ow
 
 void *FUN_0040a2c0(void *a, void *b) {
     void *p = AISysBufferAlloc((VARIPTR *)a, (VARIPTR *)b, 0x4b04);
-    FUN_lb1x004016d1(p);
+    FUN_00408cc0(p);
     return p;
 }

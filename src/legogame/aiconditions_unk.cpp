@@ -117,7 +117,7 @@ struct AiAlertObj {
 };
 
 // The name the helpers below are recorded with; elsewhere it is WORLD.
-extern WORLDINFO_s *g_unk00933e94;
+extern WORLDINFO_s *WORLD;
 
 struct AiSelectWorld {
     char pad0[0x29d0];
@@ -132,7 +132,7 @@ struct AiSelectWorld {
     u8 *rooms_visible_ptr; // 0x2ad8
 };
 
-#define AI_SELECT_WORLD ((AiSelectWorld *)g_unk00933e94)
+#define AI_SELECT_WORLD ((AiSelectWorld *)WORLD)
 extern GameObject_s *player;
 extern GameObject_s *player2;
 extern GameObject_s *Player[8];
@@ -156,7 +156,7 @@ i32 GameAIActionParseSpeed(char *, u8 *);
 struct NuListHdrView;
 struct NuListLnkView;
 
-void NuListAppend(NuListHdrView *list, NuListLnkView *node);
+void NuLinkedListAppend(NuListHdrView *list, NuListLnkView *node);
 
 struct Unk443e30Slot {
     NULISTLNK links; // 0x0
@@ -489,7 +489,7 @@ struct GameAIWorld {
     struct GIZTURRETSYS_s *giz_turret_sys; // 0x47cc
 };
 
-#define GAME_AI_WORLD ((GameAIWorld *)g_unk00933e94)
+#define GAME_AI_WORLD ((GameAIWorld *)WORLD)
 #define GAME_AI_PLAYER(index) ((GameAIObj *)Player[index])
 
 #define TELEPORT_AT(type, base, off) (*(type *)((char *)(base) + (off)))
@@ -1111,7 +1111,7 @@ void *Condition_IsVisibleInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
 
 f32 Condition_IsVisible(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     nuhspecial_s special = {0};
-    NuSpecialFind(g_unk00933e94->scn140, &special, (char *)argument, 1);
+    NuSpecialFind(WORLD->scn140, &special, (char *)argument, 1);
     if (NuSpecialExistsFn(&special) != 0) {
         return (f32)NuSpecialGetVisibilityFn(&special);
     }
@@ -1342,7 +1342,7 @@ void *Batman_Condition_LocatorRangeInit(AISYS_s *sys, char *arg, AISCRIPT_s *scr
     return arg != NULL ? AIPathFindLocator(sys, arg) : NULL;
 }
 
-extern "C" void *CurTerr;
+extern "C" void *CurrentTerrain;
 
 i32 NuSpecialGetInstanceix(nuhspecial_s *special);
 
@@ -1350,7 +1350,7 @@ extern "C" i32 FindPlatInst(i32 instance);
 
 void *Condition_OnObjectInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
     nuhspecial_s special;
-    if (CurTerr != NULL && NuSpecialFind(g_unk00933e94->scn140, &special, name, 1) != 0) {
+    if (CurrentTerrain != NULL && NuSpecialFind(WORLD->scn140, &special, name, 1) != 0) {
         return (void *)FindPlatInst(NuSpecialGetInstanceix(&special));
     }
     return (void *)-1;
@@ -1461,7 +1461,7 @@ f32 Condition_OnForcePlatform(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET
             if (platform == -1) {
                 return 0.0f;
             }
-            numtx_s *mtx = ((TerrPlatforms_s *)CurTerr)->platforms[platform].mtx;
+            numtx_s *mtx = ((TerrPlatforms_s *)CurrentTerrain)->platforms[platform].mtx;
             if (object->position.y >= mtx->m31) {
                 for (ForcePlatAnimObj_s *anim = force->anim_set->objects; anim != NULL; anim = anim->next) {
                     if (platform == anim->data->platform_id) {
@@ -1483,7 +1483,7 @@ f32 Condition_PlayerOnForcePlatform(AISYS_s *sys, AISCRIPTPROCESS_s *process, AI
             if (platform == -1) {
                 return 0.0f;
             }
-            numtx_s *mtx = ((TerrPlatforms_s *)CurTerr)->platforms[platform].mtx;
+            numtx_s *mtx = ((TerrPlatforms_s *)CurrentTerrain)->platforms[platform].mtx;
             if (object->position.y >= mtx->m31) {
                 for (ForcePlatAnimObj_s *anim = force->anim_set->objects; anim != NULL; anim = anim->next) {
                     if (platform == anim->data->platform_id) {
@@ -1501,13 +1501,13 @@ f32 Condition_EitherPlayerOnForcePlatform(AISYS_s *sys, AISCRIPTPROCESS_s *proce
     if (force != NULL && player != NULL) {
         i32 players = 0;
         if ((((u8 *)player)[0x24d] != 0 || ((u8 *)player)[0x24e] != 0) && *(i16 *)((u8 *)player + 0x24a) != -1) {
-            numtx_s *mtx = ((TerrPlatforms_s *)CurTerr)->platforms[*(i16 *)((u8 *)player + 0x24a)].mtx;
+            numtx_s *mtx = ((TerrPlatforms_s *)CurrentTerrain)->platforms[*(i16 *)((u8 *)player + 0x24a)].mtx;
             if (player->position.y >= mtx->m31) {
                 players |= 1;
             }
         }
         if (player2 != NULL && (((u8 *)player2)[0x24d] != 0 || ((u8 *)player2)[0x24e] != 0) && *(i16 *)((u8 *)player2 + 0x24a) != -1) {
-            numtx_s *mtx = ((TerrPlatforms_s *)CurTerr)->platforms[*(i16 *)((u8 *)player2 + 0x24a)].mtx;
+            numtx_s *mtx = ((TerrPlatforms_s *)CurrentTerrain)->platforms[*(i16 *)((u8 *)player2 + 0x24a)].mtx;
             if (player2->position.y >= mtx->m31) {
                 players |= 2;
             }

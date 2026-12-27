@@ -121,7 +121,7 @@ struct NearBoxWorld {
     i32 count;
 };
 
-NearBoxEnt *FUN_005ee5a0(NearBoxWorld *world, nuvec_s *position, f32 range) {
+NearBoxEnt *NearestPushBlock(NearBoxWorld *world, nuvec_s *position, f32 range) {
     if (world == NULL || position == NULL) {
         return NULL;
     }
@@ -166,7 +166,7 @@ i32 FUN_005ee700(void) {
     }
     for (i32 index = 0; index < 8; ++index) {
         if (Player[index] != NULL && (Player[index]->b1fc & 0x80) && ((void **)Player[index]->p50->p0c)[g_unk00934a20] != NULL &&
-            FUN_005ee5a0((NearBoxWorld *)WORLD, &Player[index]->v80, 2.0f) != NULL) {
+            NearestPushBlock((NearBoxWorld *)WORLD, &Player[index]->v80, 2.0f) != NULL) {
             return 1;
         }
     }

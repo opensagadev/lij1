@@ -2,11 +2,11 @@
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/gameapi/gameapi_types.h"
 struct nugscn_s;
-void *unk_00a23770;
+void *edbits_base_scene;
 void *unk_00a23778;
 
 extern "C" void SetUnk00a23770(void *value) {
-    unk_00a23770 = value;
+    edbits_base_scene = value;
 }
 
 extern "C" void SetUnk00a23778(void *value) {
@@ -814,6 +814,6 @@ void FUN_00558ed0(void) {
         g_unk00a0a48c[i] = 0;
         g_unk009e3944[i] = 0;
     }
-    g_unk00a23fbc = 0;
+    edpp_instances_used = 0;
     g_unk009e3998 = 0;
 }

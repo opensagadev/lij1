@@ -811,7 +811,7 @@ struct GizForceDebrisSys {
     } *entries; // 0x08
 };
 
-extern nuvec_s g_unk009334b0;
+extern nuvec_s v010;
 
 i32 qrand(void);
 
@@ -1042,7 +1042,7 @@ void GizForces_Update(void *world_pointer, void *system_pointer, f32 unused_time
                 if (force->score != 0 && (force->flags & 0x200) == 0) {
                     i32 hearts = ReleaseHearts();
                     NuVecAdd(&position, &force->position, &force->v90);
-                    NuVecRotateX(&direction, &g_unk009334b0, force->s8c);
+                    NuVecRotateX(&direction, &v010, force->s8c);
                     NuVecRotateY(&direction, &direction, force->s8e);
                     AddPickups(force->score, hearts, 0, 0, &position, &direction, 2.0f, -1, force->f9c, 2000000.0f, NULL, 1, 0);
                     force->flags |= 0x200;

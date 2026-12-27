@@ -17,7 +17,7 @@ extern "C" i64 NuFileSize(char *filepath);
 
 extern "C" void *NuFileLoad(char *filepath);
 
-extern "C" void NuMemFreeFn(void *p, const char *file, i32 line);
+extern "C" void NuFree(void *p, const char *file, i32 line);
 
 extern void NudxFw_D3DBeginCriticalSection(void);
 
@@ -30,7 +30,7 @@ extern "C" void PCDeviceLoadFileLockedUnk(char *path, u32 c) {
         void *data = NuFileLoad(path);
         if (data != NULL) {
             PCDeviceLastResult = Unk_0073fa6c(g_unk009cbcd8, (u32)data, size, c);
-            NuMemFreeFn(data, ".\\d3dCalls.cpp", 0x41c);
+            NuFree(data, ".\\d3dCalls.cpp", 0x41c);
         }
     }
     NudxFw_D3DEndCriticalSection();
@@ -94,7 +94,7 @@ extern "C" void PCDeviceLoadFileUnk(char *path, u32 c) {
         void *data = NuFileLoad(path);
         if (data != NULL) {
             PCDeviceLastResult = Unk_0073fa8a(g_unk009cbcd8, (u32)data, size, c);
-            NuMemFreeFn(data, ".\\d3dCalls.cpp", 0x470);
+            NuFree(data, ".\\d3dCalls.cpp", 0x470);
         }
     }
 }
@@ -131,14 +131,14 @@ struct Unk_Vt2 {
     i32(__stdcall *fn)(void *, i32, i32, i32, i32);
 };
 
-extern i32 g_unk9d1d48;
+extern i32 PCDeviceLastResult;
 
 struct Unk_VtObj2 {
     struct Unk_Vt2 *vt;
 };
 
 void FUN_005295a0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o) {
-    g_unk9d1d48 = o->vt->fn(o, a, b, c, d);
+    PCDeviceLastResult = o->vt->fn(o, a, b, c, d);
 }
 
 // IDirect3DVertexBuffer9 and IDirect3DIndexBuffer9 as d3d9.h declares them for C++, methods in table order.
@@ -166,7 +166,7 @@ extern "C" HRESULT PCDeviceUnlockVertexBuffer(PC_BUFFER_RESOURCE *resource) {
 }
 
 void Unk_005295e0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o) {
-    g_unk9d1d48 = o->vt->fn(o, a, b, c, d);
+    PCDeviceLastResult = o->vt->fn(o, a, b, c, d);
 }
 
 extern "C" HRESULT PCDeviceUnlockIndexBuffer(PC_BUFFER_RESOURCE *resource) {
@@ -178,15 +178,13 @@ void Unk_00529620(void) {
 
 extern "C" void PCDeviceSetVertexShaderMatrix(u32 start, const f32 *matrix) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->SetVertexShaderConstantF(start, matrix, 4);
+    PCDeviceLastResult = device->SetVertexShaderConstantF(start, matrix, 4);
 }
 
 extern "C" void PCDeviceSetVertexShaderRows(u32 start, const f32 *rows) {
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetVertexShaderConstantF(start, rows, 1);
-    g_unk009d1d48 = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetVertexShaderConstantF(start + 1, rows + 3, 1);
-    g_unk009d1d48 = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetVertexShaderConstantF(start + 2, rows + 6, 1);
+    PCDeviceLastResult = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetVertexShaderConstantF(start, rows, 1);
+    PCDeviceLastResult = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetVertexShaderConstantF(start + 1, rows + 3, 1);
+    PCDeviceLastResult = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetVertexShaderConstantF(start + 2, rows + 6, 1);
 }
 
 extern "C" void PCDeviceSetGammaRamp(const D3DGAMMARAMP *ramp) {

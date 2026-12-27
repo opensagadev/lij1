@@ -229,7 +229,7 @@ struct CutLoadSys {
     i32 **f1c;           // 0x1c
 };
 
-i32 Unk_005faae0(char *name);
+i32 CutSceneConfigMissing(char *name);
 
 void *CutSceneFindModel(char *name, i32 flag, i32 *out);
 
@@ -353,7 +353,7 @@ static void CutSceneFindCharacterPrivate(CutLoadSys *ls, CUTSYS *sys, CutLoadEnt
     e->flags5c |= 2;
     e->f50 = (i32)CutSceneFindModel((char *)e->f40, e->flags5c & 2, &idx);
     if (e->f50 == 0) {
-        Unk_005faae0((char *)e->f40);
+        CutSceneConfigMissing((char *)e->f40);
     } else if (idx != -1) {
         sys->character_bits[idx / 32] |= 1 << (idx & 31);
     }
@@ -639,7 +639,7 @@ struct DcoCutScene {
 
 extern DcoCutScene *CutSceneSys;
 
-void NuAnimDataCalcTimeV2(AnimHdrView *animation, f32 frame, NUANIM_TIME2 *time);
+void NuAnimData2CalcTime(AnimHdrView *animation, f32 frame, NUANIM_TIME2 *time);
 
 i32 NuGCutLocatorIsVisble(CUT_LOAD_LOCATOR *locator, f32 frame, NUANIM_TIME2 *time, f32 *scale, f32 *rate);
 
@@ -664,7 +664,7 @@ i32 CutScene_IsSkippable(CUTINFO *cut) {
 
 void LocatorFunction_Blaster(void *owner, void *system, void *instance, CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *parent, i32 unused) {
     NUANIM_TIME2 time;
-    NuAnimDataCalcTimeV2(locator->animation, frame, &time);
+    NuAnimData2CalcTime(locator->animation, frame, &time);
     if (NuGCutLocatorIsVisble(locator, frame, &time, 0, 0) == 0) {
         return;
     }
@@ -770,7 +770,7 @@ void instNuGCutSceneServiceLoad(void);
 
 void bgLoadStreamCutScene_005fd960(void *param) {
     if (g_cutSceneLoadingInstance_ad84c8) {
-        Unk_005faae0((char *)g_unk009d0c24);
+        CutSceneConfigMissing((char *)g_unk009d0c24);
         instNuGCutSceneServiceLoad();
     }
 }
@@ -858,5 +858,5 @@ void CutScenes_InitSystem(i32 system) {
     GCutsceneSetCallback_ad8504((GCutsceneCallback)CutScene_Cb_005fd9c0);
 }
 
-void Unk_005faae0(void);
+void CutSceneConfigMissing(void);
 struct WORLDINFO_s;

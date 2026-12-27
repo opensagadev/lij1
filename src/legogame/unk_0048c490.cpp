@@ -7,7 +7,7 @@ extern char *Player[2];
 
 void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *pos, i32 type, i32 variant, GameObject_s *object, i32 flags);
 
-extern "C" void FUN_0048be00(i32 a, void *out);
+extern "C" void SetCoinType(i32 a, void *out);
 
 void FUN_0048c490(char *obj) {
     char buf[0x2c];
@@ -25,7 +25,7 @@ void FUN_0048c490(char *obj) {
             return;
         }
         if (p) {
-            FUN_0048be00(*(i16 *)(obj + 0x142), buf);
+            SetCoinType(*(i16 *)(obj + 0x142), buf);
             GizmoPickup_CollectCoin(WORLD, (nuvec_s *)(obj + 0x30), *(u8 *)(buf + 0x25), *(u8 *)(buf + 0x16), (GameObject_s *)p, 1);
         }
     }

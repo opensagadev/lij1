@@ -588,21 +588,21 @@ struct Unk6db740Obj {
 
 extern Unk6db740Obj *g_ae0660;
 extern f32 g_ae0650, g_ae0654, g_ae0658;
-extern nuvec_s g_29f25c0;
+extern nuvec_s PCGlobalLightingState;
 
 i32 FUN_006db550(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
-extern nuvec_s g_29f25cc[6];
+extern nuvec_s g_unk029f25cc[6];
 
-void FUN_006c1860(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
+void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 
 static void SetGlobalsAndCall(nuvec_s *a0, nuvec_s *a3, nuvec_s *a1, nuvec_s *a4, nuvec_s *a2, nuvec_s *a5) {
-    g_29f25cc[0] = *a0;
-    g_29f25cc[1] = *a1;
-    g_29f25cc[2] = *a2;
-    g_29f25cc[3] = *a3;
-    g_29f25cc[4] = *a4;
-    g_29f25cc[5] = *a5;
-    FUN_006c1860(a0, a1, a2, a3, a4, a5);
+    g_unk029f25cc[0] = *a0;
+    g_unk029f25cc[1] = *a1;
+    g_unk029f25cc[2] = *a2;
+    g_unk029f25cc[3] = *a3;
+    g_unk029f25cc[4] = *a4;
+    g_unk029f25cc[5] = *a5;
+    NuRndrSetDirectionalLightsPS(a0, a1, a2, a3, a4, a5);
 }
 
 void NuRndrSetAmbientLightPS(nuvec_s *colour);
@@ -789,7 +789,7 @@ void FUN_006db740(char *a) {
         v[0].y = g_ae0654;
         v[0].z = g_ae0658;
         SetGlobalsAndCall(&v[1], &v[4], &v[2], &v[5], &v[3], &v[6]);
-        g_29f25c0 = v[0];
+        PCGlobalLightingState = v[0];
         NuRndrSetAmbientLightPS(&v[0]);
     }
 }

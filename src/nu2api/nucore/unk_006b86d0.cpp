@@ -3,13 +3,13 @@
 #include <string.h>
 
 // Empty debug hooks (allocation failure / bad size reports).
-void NuMemDebugUnk006b86d0(...) {
+void NuAllocBadPointer(...) {
 }
 
 void Unk_006b86e0(void) {
 }
 
-void NuMemDebugUnk006b86f0(...) {
+void NuAllocReport(...) {
 }
 
 // numem.cpp (saga) small entry points.
@@ -26,10 +26,10 @@ struct NUMEMEXTERNAL {
     variptr_u end;     // 0x04
 };
 
-void *NuMem_Heap;
-static NUMEMDISCARDABLE *discardbuff;
+void *NuAllocManager;
+static NUMEMDISCARDABLE *NuAllocPool;
 
-// --- NuMemAllocFn (matohero numem.c shape plus LB debug hooks) --------------
+// --- NuAlloc (matohero numem.c shape plus LB debug hooks) --------------
 
 struct MEMBLK_HEAD {
     MEMBLK_HEAD *succ; // 0x00
@@ -59,13 +59,13 @@ void Unk_InlineUser_006b8700(f32 *v, f32 a, i32 i) {
 }
 
 void *NuMemSetHeap(void *heap) {
-    void *previous = NuMem_Heap;
-    NuMem_Heap = heap;
+    void *previous = NuAllocManager;
+    NuAllocManager = heap;
     return previous;
 }
 
 NUMEMDISCARDABLE *NuMemSetDiscardable(NUMEMDISCARDABLE *buffer) {
-    NUMEMDISCARDABLE *previous = discardbuff;
-    discardbuff = buffer;
+    NUMEMDISCARDABLE *previous = NuAllocPool;
+    NuAllocPool = buffer;
     return previous;
 }

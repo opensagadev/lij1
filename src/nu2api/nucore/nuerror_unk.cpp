@@ -3,7 +3,7 @@
 #include "lb1/nu2api/nucore/nustring.h"
 #include <stdarg.h>
 #include <stdio.h>
-extern CNuConsole g_nuConsole;
+extern CNuConsole PCNativeWarningDebugState;
 
 typedef void (*NuErrorFunctionPtr)(char *, ...);
 
@@ -17,11 +17,11 @@ void (*nudebug_handler)(char *);
 extern i32 DisableDebugMsg;
 
 void NuWarningPrint(char *msg) {
-    g_nuConsole.SendWarning("%s", msg);
+    PCNativeWarningDebugState.SendWarning("%s", msg);
 }
 
 void NuDebugMsgPrint(char *msg) {
-    g_nuConsole.SendDebugText("%s", msg);
+    PCNativeWarningDebugState.SendDebugText("%s", msg);
 }
 
 void NuWarningFunction(char *format, ...) {

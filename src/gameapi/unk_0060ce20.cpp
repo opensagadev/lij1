@@ -107,7 +107,7 @@ static i32 Unk_0060ce80(Unk0060ce80Obj *o) {
     return 0;
 }
 
-extern u32 g_unk0093564c[][7];
+extern u32 ClimbTypes[][7];
 extern i32 g_unk009369d4;
 
 void Hint_SetComplete(i32 id);
@@ -124,7 +124,7 @@ i32 Unk_0060cef0(f32 *pos, Unk0060ce80Obj *o) {
             if (d < e->r2) {
                 if (o != 0 && Unk_0060ce80(o)) {
                     if (*(i8 *)((char *)o + 0x251) >= 0 && *(i8 *)((char *)o + 0x251) < 0x20 &&
-                        (g_unk0093564c[*(i8 *)((char *)o + 0x251)][0] & 0x80000)) {
+                        (ClimbTypes[*(i8 *)((char *)o + 0x251)][0] & 0x80000)) {
                         Hint_SetComplete(g_unk009369d4);
                     }
                 }

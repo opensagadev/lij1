@@ -18,7 +18,7 @@ extern "C" {
     // 0x5583f0
     u32 CRC_ProcessStringN(const char *str, u32 size);
     // 0x558440
-    u32 CRC_ProcessStringIgnoreCase(const char *str);
+    u32 SfxNameHash(const char *str);
     // 0x558480
     u32 CRC_ProcessStringNIgnoreCase(const char *str, u32 size);
 

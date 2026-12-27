@@ -10,7 +10,7 @@ TIMER GameTimer;
 
 i32 Players_BothActive();
 
-bool ArcadeBothPlayersActive(void) {
+bool Arcade_BothPlayersActive(void) {
     return Players_BothActive() != 0;
 }
 

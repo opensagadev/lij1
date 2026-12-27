@@ -118,7 +118,7 @@ struct AiAlertObj {
 };
 
 // The name the helpers below are recorded with; elsewhere it is WORLD.
-extern WORLDINFO_s *g_unk00933e94;
+extern WORLDINFO_s *WORLD;
 
 struct AiSelectWorld {
     char pad0[0x29d0];
@@ -133,7 +133,7 @@ struct AiSelectWorld {
     u8 *rooms_visible_ptr; // 0x2ad8
 };
 
-#define AI_SELECT_WORLD ((AiSelectWorld *)g_unk00933e94)
+#define AI_SELECT_WORLD ((AiSelectWorld *)WORLD)
 extern GameObject_s *Player[8];
 
 struct Ai445230Data {
@@ -815,7 +815,7 @@ struct GameAIWorld {
     struct GIZTURRETSYS_s *giz_turret_sys; // 0x47cc
 };
 
-#define GAME_AI_WORLD ((GameAIWorld *)g_unk00933e94)
+#define GAME_AI_WORLD ((GameAIWorld *)WORLD)
 #define GAME_AI_PLAYER(index) ((GameAIObj *)Player[index])
 
 #define TELEPORT_AT(type, base, off) (*(type *)((char *)(base) + (off)))

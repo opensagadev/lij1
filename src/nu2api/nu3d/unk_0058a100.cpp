@@ -73,7 +73,7 @@ struct nunativetex_s;
 
 i32 NuTexRegisterDimensions(nunativetex_s *tex); // texture -> tid
 
-i32 NuSoundGetUnk009e2eb8(void); // the DirectSound object
+i32 NuFmvGetSoundFactory(void); // the DirectSound object
 #ifndef MIN
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 #endif
@@ -92,18 +92,18 @@ void NudxFw_D3DEndCriticalSection(); // render unlock
 
 void FUN_0058b440(void *device, void *textures, bool all); // Free_Bink_textures
 
-void Unk00529580(IDirect3DTexture9 **tex);
+void PCDeviceReleaseTexture(IDirect3DTexture9 **tex);
 
 i32 FUN_0058b590(void *device, void *textures,
                  bool all); // Create_Bink_textures
 
-void Unk005281c0(u32 width, u32 height, i32 levels, i32 usage, i32 format, i32 pool, IDirect3DTexture9 **out); // d3dCreateTexture
+void PCDeviceCreateTexture(u32 width, u32 height, i32 levels, i32 usage, i32 format, i32 pool, IDirect3DTexture9 **out); // d3dCreateTexture
 
 i32 NuProcessSystemEvents(void);
 
 extern "C" void NuIsRenderingPossible();
 
-void NudxInput_Clearflags();
+void PCPresentationPlatformLeaf();
 
 void NuShaderManagerBindShader(void *shader);
 
@@ -111,12 +111,12 @@ void FUN_0058b830(void *textures); // Lock_Bink_textures
 
 void FUN_0058b940(void *device, void *textures,
                   FMVBINK_s *bink); // Unlock_Bink_textures
-extern i32 g_unk00921b00;           // app active
+extern i32 SoundVoiceEnabledGate;   // app active
 extern void *g_nutex_029ddcc8;
 extern void *g_nutex_029ddccc;
-extern CNuConsole g_nuConsole;
-extern i32 g_unk009cc4c4;   // pixel shader model
-extern void *g_unk009cbcd8; // the D3D device
+extern CNuConsole PCNativeWarningDebugState;
+extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
+extern void *g_unk009cbcd8;                    // the D3D device
 
 // Bink's BINKTEXTURESET (0xd8 bytes).
 struct BINKTEXTURESET_s {
@@ -328,10 +328,10 @@ bool NuFmvStreamPCBink::TrackExists(u32 track) {
 
 void NuFmvStreamPCBink::ReleaseTextures(bool all) {
     NudxFw_D3DBeginCriticalSection();
-    if (g_unk009cc4c4 >= 4) {
+    if (PCDeviceHardwareVertexProcessingPC >= 4) {
         FUN_0058b440(g_unk009cbcd8, &textures, all);
     } else {
-        Unk00529580(&sm1.d3dtex);
+        PCDeviceReleaseTexture(&sm1.d3dtex);
     }
     NudxFw_D3DEndCriticalSection();
 }
@@ -357,7 +357,7 @@ void NuFmvStreamPCBink::MapBinkTexturesToTIDs() {
     tex[0].u78 = 0;
     tex[1] = tex[0];
     tex[2] = tex[0];
-    if (g_unk009cc4c4 >= 4) {
+    if (PCDeviceHardwareVertexProcessingPC >= 4) {
         tex[0].width = textures.ya_width;
         tex[0].height = textures.ya_height;
         tex[0].d3dtex = textures.tex[4];
@@ -407,7 +407,7 @@ void NuFmvStreamPCBink::BlitSM1Texture() {
                 lr.pBits = 0;
                 HRESULT hr = sm1.d3dtex->LockRect(0, &lr, &r, 0);
                 if (hr < 0) {
-                    g_nuConsole.SendD3DWarning(hr, "BlitSM1Texture");
+                    PCNativeWarningDebugState.SendD3DWarning(hr, "BlitSM1Texture");
                 }
                 BinkCopyToBufferRect(bink, lr.pBits, lr.Pitch, bink->height, 0, 0, bink->rects[i].x, bink->rects[i].y, bink->rects[i].w,
                                      bink->rects[i].h, 0x80080003);
@@ -462,10 +462,10 @@ i32 NuFmvStreamPCBink::GetNextFrame() {
     }
     NuProcessSystemEvents();
     NuIsRenderingPossible();
-    if (g_unk00921b00 == 0) {
+    if (SoundVoiceEnabledGate == 0) {
         g_unk00a8ea9a = 1;
         BinkPause(bink, 1);
-        while (g_unk00921b00 == 0) {
+        while (SoundVoiceEnabledGate == 0) {
             NuProcessSystemEvents();
             NuIsRenderingPossible();
             Sleep(100);
@@ -476,7 +476,7 @@ i32 NuFmvStreamPCBink::GetNextFrame() {
     if (g_unk00a8ea9a && g_unk00a8ea98 && !g_unk00a8ea99) {
         return 1;
     }
-    if (g_unk009cc4c4 >= 4) {
+    if (PCDeviceHardwareVertexProcessingPC >= 4) {
         FUN_0058b830(&textures);
         BinkRegisterFrameBuffers(bink, &textures.total_frames);
     }
@@ -491,7 +491,7 @@ i32 NuFmvStreamPCBink::GetNextFrame() {
         BinkNextFrame(bink);
         BinkDoFrame(bink);
     }
-    if (g_unk009cc4c4 >= 4) {
+    if (PCDeviceHardwareVertexProcessingPC >= 4) {
         FUN_0058b940(g_unk009cbcd8, &textures, bink);
     } else {
         BlitSM1Texture();
@@ -508,7 +508,7 @@ i32 NuFmvStreamPCBink::GetNextFrame() {
         }
     }
     BinkNextFrame(bink);
-    NudxInput_Clearflags();
+    PCPresentationPlatformLeaf();
     NuShaderManagerBindShader(0);
     g_nutex_029ddcc8 = 0;
     g_nutex_029ddccc = 0;
@@ -517,7 +517,7 @@ i32 NuFmvStreamPCBink::GetNextFrame() {
 
 bool NuFmvStreamPCBink::CreateTextures(bool all) {
     NudxFw_D3DBeginCriticalSection();
-    if (g_unk009cc4c4 >= 4) {
+    if (PCDeviceHardwareVertexProcessingPC >= 4) {
         if (all) {
             memset(textures.tex, 0, sizeof(textures.tex));
             memset(&textures.total_frames, 0, 0x78);
@@ -531,7 +531,7 @@ bool NuFmvStreamPCBink::CreateTextures(bool all) {
             BinkRegisterFrameBuffers(bink, &textures.total_frames);
         }
     } else {
-        Unk005281c0(bink->width, bink->height, 1, 0x200, 0x15, 0, &sm1.d3dtex);
+        PCDeviceCreateTexture(bink->width, bink->height, 1, 0x200, 0x15, 0, &sm1.d3dtex);
     }
     MapBinkTexturesToTIDs();
     NudxFw_D3DEndCriticalSection();
@@ -563,7 +563,7 @@ bool NuFmvStreamPCBink::Open(char const *name, i32 language, NuFmvBuffer *buffer
     }
     NuThreadCriticalSectionBegin(ms_OpenCriticalSection);
     if (!b31c) {
-        if (g_unk009cc4c4 >= 4) {
+        if (PCDeviceHardwareVertexProcessingPC >= 4) {
             u10c = NuTexRegisterDimensions((nunativetex_s *)&tex[0]);
             u110 = NuTexRegisterDimensions((nunativetex_s *)&tex[1]);
             u114 = NuTexRegisterDimensions((nunativetex_s *)&tex[2]);
@@ -573,7 +573,7 @@ bool NuFmvStreamPCBink::Open(char const *name, i32 language, NuFmvBuffer *buffer
         b31c = 1;
     }
     if (sound) {
-        BinkSetSoundSystem(BinkOpenDirectSound, (u32)NuSoundGetUnk009e2eb8());
+        BinkSetSoundSystem(BinkOpenDirectSound, (u32)NuFmvGetSoundFactory());
         u32 track = language * 10;
         first_track = track;
         tracks[0] = track;
@@ -588,7 +588,7 @@ bool NuFmvStreamPCBink::Open(char const *name, i32 language, NuFmvBuffer *buffer
         dev = g_unk00970768;
     }
     dev->get_path(dev, path, name, 260);
-    u32 open_flags = 0x4000 | (g_unk009cc4c4 >= 4 ? 0x400 : 0);
+    u32 open_flags = 0x4000 | (PCDeviceHardwareVertexProcessingPC >= 4 ? 0x400 : 0);
     bink = BinkOpen(path, open_flags);
     if (bink == NULL) {
         goto fail;
@@ -624,7 +624,7 @@ bool NuFmvStreamPCBink::Open(char const *name, i32 language, NuFmvBuffer *buffer
     filename = path;
     this->mtl = mtl;
     this->mtl->unk99 = 0xa8;
-    if (g_unk009cc4c4 >= 4) {
+    if (PCDeviceHardwareVertexProcessingPC >= 4) {
         this->mtl->shader.tids[0] = u10c;
         this->mtl->shader.tids[1] = u110;
         this->mtl->shader.tids[2] = u114;

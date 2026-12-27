@@ -9,10 +9,10 @@
 
 #pragma optimize("", off)
 #pragma optimize("", on)
-extern char *g_unk00a31e90;
+extern char *curr_set;
 
 void FUN_00581b30(char *light);
-extern ChainOwnerB *g_unk02a1220c;
+extern ChainOwnerB *g_chain_owner;
 extern char g_unk02a121ff;
 
 struct RtlFoglb1x0058f540 {
@@ -45,14 +45,14 @@ struct RtlSetlb1x0058f540 {
 static __forceinline RtlFoglb1x0058f540 *fogAlloc0058f540() {
     i32 slot = g_unk02a121ff;
     if (g_unk009324bc[slot] == 0) {
-        g_unk009324bc[slot] = g_unk02a1220c->Alloc(0x6fac, 1, (i32) "c:\\projects\\indy_branch\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
+        g_unk009324bc[slot] = g_chain_owner->Alloc(0x6fac, 1, (i32) "c:\\projects\\indy_branch\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
         *(i32 *)(g_unk009324bc[slot] + 0x4f84) = 0;
     }
-    g_unk00a31e90 = g_unk009324bc[slot];
-    if (g_unk00a31e90 != 0) {
+    curr_set = g_unk009324bc[slot];
+    if (curr_set != 0) {
         for (i32 i = 0; i < 32; ++i) {
-            if (((RtlSetlb1x0058f540 *)g_unk00a31e90)->fog[i].type == 0) {
-                return &((RtlSetlb1x0058f540 *)g_unk00a31e90)->fog[i];
+            if (((RtlSetlb1x0058f540 *)curr_set)->fog[i].type == 0) {
+                return &((RtlSetlb1x0058f540 *)curr_set)->fog[i];
             }
         }
     }
@@ -61,7 +61,7 @@ static __forceinline RtlFoglb1x0058f540 *fogAlloc0058f540() {
 
 void __stdcall FUN_00585560(char *light, int unused) {
     char *p = g_unk009324bc[light[0x38]];
-    g_unk00a31e90 = p;
+    curr_set = p;
     if (p) {
         FUN_00581b30(light);
     }
@@ -1309,8 +1309,8 @@ char *Alloc00590df0::Alloc(i32 n) {
         tail = 0;
     }
     if (cur != 0) {
-        NuMemCpy((char *)cur + Bit(), g_unk00833f88, Bit());
-        NuMemCpy((char *)cur - Bit2() + size, g_unk00833f88, Bit());
+        PCByteCopy((char *)cur + Bit(), g_unk00833f88, Bit());
+        PCByteCopy((char *)cur - Bit2() + size, g_unk00833f88, Bit());
         return (char *)cur + Bit() + Bit2();
     }
     return 0;
@@ -2471,13 +2471,13 @@ struct Unk00588790Obj : Unk005886b0Link {
     Unk00588790Obj(Unk00588790Obj *p);
 };
 
-extern const char g_Unk0081e3b1[];
+extern const char g_str0081e3b1[];
 
 Unk00588790Obj::Unk00588790Obj(Unk00588790Obj *p) {
     f3c = 0;
     f40 = 0;
     f44 = 0;
-    Unk005884c0Str tmp(g_Unk0081e3b1);
+    Unk005884c0Str tmp(g_str0081e3b1);
     ((Unk00587ae0Obj *)&str)->Copy((Unk00587ae0Obj *)&tmp);
     f38 = p;
     if (p && !g_Unk00a8ea60) {

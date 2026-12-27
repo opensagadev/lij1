@@ -72,7 +72,7 @@ static void FUN_0069ff10(f32 *dst, f32 *src) {
     dst[15] = src[15];
 }
 
-void Unk_006a0070(void) {
+void FUN_006a0070(void) {
 }
 
 #include "lb1/nu2api/numath/numtx_api.h"
@@ -148,7 +148,7 @@ struct Unk006c9110CutScene {
 
 void instNuGCutSceneResetCamLock(Unk006c9110CutScene *cs) {
     if (cs != NULL && cs->target != NULL && cs->target->unk9 >= 0) {
-        g_unk00ad84a5 = 0;
+        CutSceneCameraCTRL = 0;
     }
 }
 
@@ -296,7 +296,7 @@ void instNuGCutSceneEndButNotSystems(Unk006c93b0CutScene *cs) {
     cs->flags8c &= ~0x40;
     cs->flags88 = (cs->flags88 & ~2) | 0x1000;
     if (cs->aux && cs->aux->b9 >= 0) {
-        g_Unk00ad84a5 = 0;
+        CutSceneCameraCTRL = 0;
     }
 }
 
@@ -1036,7 +1036,7 @@ GCutsceneCallback g_cutsceneCallback_ad84ec;
 GCutsceneCallback g_cutsceneCallback_ad84f0;
 GCutsceneCallback g_cutsceneCallback_ad84f4;
 GCutsceneCallback g_cutsceneCallback_ad84f8;
-GCutsceneCallback g_cutsceneCallback_ad8504;
+GCutsceneCallback g_unk00ad8504;
 unsigned char g_unk_029f3c64;
 unsigned char g_unk_029f3c65;
 
@@ -1959,7 +1959,7 @@ struct CutAngVec3 {
 
 f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *curve_mask);
 
-void NuMtxSetRotateXYZUnk(numtx_s *m, CutAngVec3 *a);
+void NuMtxSetRotateXYZ(numtx_s *m, CutAngVec3 *a);
 
 f32 *PCCutLocatorAni3(CutLocAni3Ref *locator, numtx_s *matrix, f32 frame) {
     f32 *values = NuAnimCurveExtractAllNodeCurves_3(locator->animation, 0, frame, 0);
@@ -1973,7 +1973,7 @@ f32 *PCCutLocatorAni3(CutLocAni3Ref *locator, numtx_s *matrix, f32 frame) {
         angle.x = (i32)(rotation.x * (f64)10430.378f);
         angle.y = (i32)(rotation.y * (f64)10430.378f);
         angle.z = (i32)(rotation.z * (f64)10430.378f);
-        NuMtxSetRotateXYZUnk(matrix, &angle);
+        NuMtxSetRotateXYZ(matrix, &angle);
     } else {
         NuMtxSetIdentity(matrix);
     }
@@ -2019,7 +2019,7 @@ f32 *NuGCutLocatorCalcMtx(CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *matrix, N
             angle.x = (i32)(rotation.x * (f64)10430.378f);
             angle.y = (i32)(rotation.y * (f64)10430.378f);
             angle.z = (i32)(rotation.z * (f64)10430.378f);
-            NuMtxSetRotateXYZUnk(matrix, &angle);
+            NuMtxSetRotateXYZ(matrix, &angle);
         } else {
             NuMtxSetIdentity(matrix);
         }
@@ -2202,7 +2202,7 @@ struct Unk006cc7f0Alloc {
     void *Alloc(i32 size, i32 flags, const char *file, i32 line);
 };
 
-extern Unk006cc7f0Alloc *g_Unk00ad84d4;
+extern Unk006cc7f0Alloc *g_unk00ad84d4;
 
 static CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *FUN_006a1530(CUT_LOAD_LOCATOR_SYSTEM *system, VARIPTR *buffer) {
     CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *instance = NULL;
@@ -2218,8 +2218,8 @@ static CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *FUN_006a1530(CUT_LOAD_LOCATOR_SYSTEM *s
             buffer->addr += system->count * 8;
             memset(instance->locators, 0, system->count * 8);
         } else {
-            instance = (CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *)g_Unk00ad84d4->Alloc(4, 1, CUT_SOURCE_FILE, 0xf0c);
-            instance->locators = (CUT_LOAD_LOCATOR_INSTANCE *)g_Unk00ad84d4->Alloc(system->count * 8, 1, CUT_SOURCE_FILE, 0xf0d);
+            instance = (CUT_LOAD_LOCATOR_INSTANCE_SYSTEM *)g_unk00ad84d4->Alloc(4, 1, CUT_SOURCE_FILE, 0xf0c);
+            instance->locators = (CUT_LOAD_LOCATOR_INSTANCE *)g_unk00ad84d4->Alloc(system->count * 8, 1, CUT_SOURCE_FILE, 0xf0d);
         }
         for (i = 0; i < system->count; ++i) {
             CUT_LOAD_LOCATOR *locator = &system->locators[i];
@@ -2818,8 +2818,8 @@ static CUT_LOAD_RIGID_INSTANCE_SYSTEM *FUN_006a22a0(CUT_SCENE_LOAD *scene, VARIP
             buffer->addr += system->count * 16;
             memset(instance->rigids, 0, system->count * 16);
         } else {
-            instance = (CUT_LOAD_RIGID_INSTANCE_SYSTEM *)g_Unk00ad84d4->Alloc(4, 1, CUT_SOURCE_FILE, 0x12e3);
-            instance->rigids = (CUT_LOAD_RIGID_INSTANCE *)g_Unk00ad84d4->Alloc(system->count * 16, 1, CUT_SOURCE_FILE, 0x12e4);
+            instance = (CUT_LOAD_RIGID_INSTANCE_SYSTEM *)g_unk00ad84d4->Alloc(4, 1, CUT_SOURCE_FILE, 0x12e3);
+            instance->rigids = (CUT_LOAD_RIGID_INSTANCE *)g_unk00ad84d4->Alloc(system->count * 16, 1, CUT_SOURCE_FILE, 0x12e4);
         }
         for (i = 0; i < system->count; ++i) {
             CUT_LOAD_RIGID *rigid = &system->rigids[i];
@@ -2876,7 +2876,7 @@ void PCCutRigidAni3(CutRigAni3Ref *rigid, f32 frame, numtx_s *matrix) {
         angle.x = (i32)(rotation.x * (f64)10430.378f);
         angle.y = (i32)(rotation.y * (f64)10430.378f);
         angle.z = (i32)(rotation.z * (f64)10430.378f);
-        NuMtxSetRotateXYZUnk(matrix, &angle);
+        NuMtxSetRotateXYZ(matrix, &angle);
     } else {
         NuMtxSetIdentity(matrix);
     }
@@ -2923,7 +2923,7 @@ void NuGCutRigidCalcMtx(CUT_LOAD_RIGID *rigid, f32 frame, NUMTX *matrix) {
             angle.x = (i32)(rx * (f64)10430.378f);
             angle.y = (i32)(ry * (f64)10430.378f);
             angle.z = (i32)(rz * (f64)10430.378f);
-            NuMtxSetRotateXYZUnk(matrix, &angle);
+            NuMtxSetRotateXYZ(matrix, &angle);
         } else {
             NuMtxSetIdentity(matrix);
         }
@@ -3169,8 +3169,8 @@ static CUT_LOAD_CHARACTER_INSTANCE_SYSTEM *FUN_006a2b80(CUT_SCENE_LOAD *scene, V
             buffer->addr += system->count * 24;
             memset(instance->characters, 0, system->count * 24);
         } else {
-            instance = (CUT_LOAD_CHARACTER_INSTANCE_SYSTEM *)g_Unk00ad84d4->Alloc(4, 1, CUT_SOURCE_FILE, 0x1626);
-            instance->characters = (CUT_LOAD_CHARACTER_INSTANCE *)g_Unk00ad84d4->Alloc(system->count * 24, 1, CUT_SOURCE_FILE, 0x1627);
+            instance = (CUT_LOAD_CHARACTER_INSTANCE_SYSTEM *)g_unk00ad84d4->Alloc(4, 1, CUT_SOURCE_FILE, 0x1626);
+            instance->characters = (CUT_LOAD_CHARACTER_INSTANCE *)g_unk00ad84d4->Alloc(system->count * 24, 1, CUT_SOURCE_FILE, 0x1627);
         }
         for (i = 0; i < system->count; ++i) {
             CUT_LOAD_CHARACTER *character = &system->characters[i];
@@ -3340,7 +3340,7 @@ void PCCutCharacterAni3(CUT_CHARACTER_ANIMATION *character, f32 frame, NUMTX *ma
         angle.x = (i32)(values[3] * (f64)10430.378f);
         angle.y = (i32)(values[4] * (f64)10430.378f);
         angle.z = (i32)(values[5] * (f64)10430.378f);
-        NuMtxSetRotateXYZUnk(matrix, &angle);
+        NuMtxSetRotateXYZ(matrix, &angle);
     } else {
         NuMtxSetIdentity(matrix);
     }
@@ -3437,7 +3437,7 @@ void NuGCutCharAnimProcess(CUT_LOAD_CHARACTER *character, f32 frame, NUMTX *matr
             angle.x = (i32)(rotation.x * (f64)10430.378f);
             angle.y = (i32)(rotation.y * (f64)10430.378f);
             angle.z = (i32)(rotation.z * (f64)10430.378f);
-            NuMtxSetRotateXYZUnk(matrix, &angle);
+            NuMtxSetRotateXYZ(matrix, &angle);
         } else {
             NuMtxSetIdentity(matrix);
         }
@@ -3558,7 +3558,7 @@ void Unk_006a3710(i32 value) {
 }
 
 void GCutsceneSetCallback_ad8504(GCutsceneCallback fn) {
-    g_cutsceneCallback_ad8504 = fn;
+    g_unk00ad8504 = fn;
 }
 
 static void CutTriggerFixPtrs(CUT_SCENE_LOAD *scene, i32 string_delta) {
@@ -3668,9 +3668,9 @@ static Unk006a3830Out *Unk006a3830(Unk006cc7f0Cnt *self, u8 **arena, i32 a) {
         memset(o->b, 0, n * 4);
         return o;
     }
-    o = (Unk006a3830Out *)g_Unk00ad84d4->Alloc(8, 1, ORIGINAL_FILE, 0x18e3);
+    o = (Unk006a3830Out *)g_unk00ad84d4->Alloc(8, 1, ORIGINAL_FILE, 0x18e3);
     o->a = a;
-    o->b = g_Unk00ad84d4->Alloc(n * 4, 1, ORIGINAL_FILE, 0x18e5);
+    o->b = g_unk00ad84d4->Alloc(n * 4, 1, ORIGINAL_FILE, 0x18e5);
     return o;
 }
 
@@ -5054,7 +5054,7 @@ struct instnugcutscene_s *FUN_006a5f30(void *asset, i32 a, i32 b, char *name, VA
             instance = (INSTNUGCUTSCENE *)buffer->void_ptr;
             buffer->addr += sizeof(INSTNUGCUTSCENE);
         } else {
-            instance = (INSTNUGCUTSCENE *)g_Unk00ad84d4->Alloc(sizeof(INSTNUGCUTSCENE), 1, CUT_SOURCE_FILE, 0x3af);
+            instance = (INSTNUGCUTSCENE *)g_unk00ad84d4->Alloc(sizeof(INSTNUGCUTSCENE), 1, CUT_SOURCE_FILE, 0x3af);
             instance->flags_8c_bit_14 = 1;
         }
         if (instance == NULL) {
@@ -5170,7 +5170,7 @@ void Unk_006a6100(Unk6a6100 *p) {
         }
         Unk6a6100Hdr *h = p->f9c;
         if (h && h->f9 >= 0) {
-            g_Unk00ad84a5 = 0;
+            CutSceneCameraCTRL = 0;
         }
     }
 }
@@ -5355,7 +5355,7 @@ struct CsHandle {
     void *display_special;
 };
 
-extern i32 g_Unk00970654;
+extern i32 g_unk00970654;
 extern volatile INSTNUGCUTSCENE *g_Unk00ad84c8;
 extern i32 g_unk00ad851c;
 
@@ -5455,7 +5455,7 @@ static void Unk_006a66f0(INSTNUGCUTSCENE *instance, f32 elapsed) {
     }
     if (instance->stream_index == instance->saved_scene->last_stream - 1) {
         instNuGCutSceneSwapBuffers(instance, 0);
-        if (g_Unk00970654 < 2) {
+        if (g_unk00970654 < 2) {
             copyAnims(instance->scene, instance->stream_buffers[instance->active_stream_buffer & 1]);
         } else {
             CutSceneSwapStreamAsset(instance);
@@ -5559,10 +5559,10 @@ void FUN_006a6860(INSTNUGCUTSCENE *instance, f32 frame) {
         rewound->event_index = state->next_target_index;
     }
     if (state->camera_index >= 0) {
-        g_unk00ad84a5 = 1;
+        CutSceneCameraCTRL = 1;
         g_unk00ad84a8 = 2;
     } else {
-        g_unk00ad84a5 = 0;
+        CutSceneCameraCTRL = 0;
     }
     if (state->camera_index < 0) {
         return;
@@ -5842,7 +5842,7 @@ CUT_SCENE_LOAD *RelocateCutScene(CUT_SCENE_LOAD *source, VARIPTR *buffer) {
     if (delta != 0) {
         source->string_delta = delta;
         source->relocation_delta = delta;
-        NuMemCpy(scene, source, source->loaded_size);
+        PCByteCopy(scene, source, source->loaded_size);
         NuGCutSceneFixPtrs((CutSceneFixView *)scene, delta, 1);
     }
     buffer->addr += scene->loaded_size;

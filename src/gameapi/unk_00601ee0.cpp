@@ -207,19 +207,19 @@ struct CCList00602ff0 {
     u16 count;
 };
 struct CCCharacter_s;
-extern CCCharacter_s *g_unk00ace9b8;
+extern CCCharacter_s *charconfig;
 
-#define CCL ((CCList00602ff0 *)g_unk00ace9b8)
+#define CCL ((CCList00602ff0 *)charconfig)
 
 #undef CCL
 #define W (parser->word_buf)
 
-i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser);
+i32 CC_ReadNumericLayerMask(u32 *mask, NUFPAR *parser);
 
 // from lb1 gameapi/charconfig_unk.cpp
 
 // from lb1 gameapi/charconfig_unk.cpp
-i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser);
+i32 CC_ReadNumericLayerMask(u32 *mask, NUFPAR *parser);
 
 // MATCH-EXCEPTION: the original inlines this reader into both callers with no
 // out-of-line copy and without rotating the loop; a static inline function
@@ -240,7 +240,7 @@ struct CCCharacter_s {
 };
 
 // saga's charconfig.character; charconfig.runtime follows it.
-extern CCCharacter_s *g_unk00ace9b8;
+extern CCCharacter_s *charconfig;
 
 #include <stddef.h>
 
@@ -299,7 +299,7 @@ struct CCState00628a70 {
     char animation_names[246][32]; // 0x34
 };
 
-#define CCS (*(CCState00628a70 *)&g_unk00ace9b8)
+#define CCS (*(CCState00628a70 *)&charconfig)
 struct CharData00629270;
 #define CCDATA ((CCData00628a70 *)CDataList)
 
@@ -307,27 +307,27 @@ struct CharData00629270;
 #undef CCS
 
 void CC_name_id(NUFPAR *parser) {
-    g_unk00ace9b8->name_id = NuFParGetInt(parser);
+    charconfig->name_id = NuFParGetInt(parser);
 }
 
 void CC_mass(NUFPAR *parser) {
-    g_unk00ace9b8->mass = NuFParGetFloat(parser);
+    charconfig->mass = NuFParGetFloat(parser);
 }
 
 void CC_radius(NUFPAR *parser) {
-    g_unk00ace9b8->radius = NuFParGetFloat(parser);
+    charconfig->radius = NuFParGetFloat(parser);
 }
 
 void CC_miny(NUFPAR *parser) {
-    g_unk00ace9b8->miny = NuFParGetFloat(parser);
+    charconfig->miny = NuFParGetFloat(parser);
 }
 
 void CC_maxy(NUFPAR *parser) {
-    g_unk00ace9b8->maxy = NuFParGetFloat(parser);
+    charconfig->maxy = NuFParGetFloat(parser);
 }
 
 void CC_scale(NUFPAR *parser) {
-    g_unk00ace9b8->scale = NuFParGetFloat(parser);
+    charconfig->scale = NuFParGetFloat(parser);
 }
 
 struct CharData00629270 {

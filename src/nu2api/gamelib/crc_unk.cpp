@@ -72,7 +72,7 @@ extern "C" {
         return reg;
     }
 
-    // from saga-pc gameapi/gameliball.cpp (SfxNameHash there)
+    // from saga-pc gameapi/gameliball.cpp (CRC_ProcessStringIgnoreCase there)
     u32 CRC_ProcessStringIgnoreCase(const char *str) {
         u32 reg = 0;
         u32 i = 0;
@@ -289,16 +289,16 @@ extern "C" {
         memset(bits, -1, 200);
     }
 
-    extern u16 g_unk009e3ef8[100];
+    extern u16 SfxBits[100];
 
-    void NuMemCpy(void *destination, const void *source, u32 count);
+    void PCByteCopy(void *destination, const void *source, u32 count);
 
     void SfxBitsCopyFromGlobal(u16 *bits) {
-        NuMemCpy(bits, g_unk009e3ef8, 200);
+        PCByteCopy(bits, SfxBits, 200);
     }
 
-    void SfxBitsCopyToGlobal(u16 *bits) {
-        NuMemCpy(g_unk009e3ef8, bits, 200);
+    void SfxBitsRestore(u16 *bits) {
+        PCByteCopy(SfxBits, bits, 200);
     }
 
     // name is a pairing hint (saga-pc-guess): verify
@@ -310,10 +310,10 @@ extern "C" {
         }
     }
 
-    extern u16 g_unk00a0a360[100];
+    extern u16 g_globalSfxBits[100];
 
     void SfxBitsCopyGlobalToGlobal(void) {
-        NuMemCpy(g_unk009e3ef8, g_unk00a0a360, 200);
+        PCByteCopy(SfxBits, g_globalSfxBits, 200);
     }
 
     // name is a pairing hint (saga-pc-guess): verify
@@ -344,11 +344,11 @@ extern "C" {
     }
 
     extern i32 g_numGroups;
-    extern i32 g_lenGroupBuffer;
+    extern i32 NuSound3GroupSampleCount;
 
     // from saga-pc gameapi/gameliball.cpp
     void GroupBuffer_MoveToEnd(i32 group_id) {
-        i32 buffer_length = g_lenGroupBuffer;
+        i32 buffer_length = NuSound3GroupSampleCount;
         i32 first_sample = NuSound3Groups[group_id].first_sample;
         i32 sample_count = NuSound3Groups[group_id].sample_count;
         i32 group_end = sample_count + first_sample;
@@ -358,8 +358,9 @@ extern "C" {
             return;
         }
         NuSound3Groups[group_id].first_sample = (i16)buffer_length;
-        NuMemCpy(&NuSound3GroupSampleIds[buffer_length], &NuSound3GroupSampleIds[first_sample], sample_count * 2);
-        NuMemCpy(&NuSound3GroupSampleIds[first_sample], &NuSound3GroupSampleIds[group_end], (g_lenGroupBuffer - first_sample) * 2);
+        PCByteCopy(&NuSound3GroupSampleIds[buffer_length], &NuSound3GroupSampleIds[first_sample], sample_count * 2);
+        PCByteCopy(&NuSound3GroupSampleIds[first_sample], &NuSound3GroupSampleIds[group_end],
+                   (NuSound3GroupSampleCount - first_sample) * 2);
         for (index = 0; index < g_numGroups; index++) {
             if (NuSound3Groups[index].first_sample > first_sample) {
                 NuSound3Groups[index].first_sample -= (i16)sample_count;
@@ -383,8 +384,8 @@ extern "C" {
         if (found == -1) {
             return;
         }
-        NuMemCpy(&NuSound3GroupSampleIds[found], &NuSound3GroupSampleIds[found + 1], (g_lenGroupBuffer - found - 1) * 2);
-        g_lenGroupBuffer--;
+        PCByteCopy(&NuSound3GroupSampleIds[found], &NuSound3GroupSampleIds[found + 1], (NuSound3GroupSampleCount - found - 1) * 2);
+        NuSound3GroupSampleCount--;
         NuSound3Groups[group_id].sample_count--;
         NuSound3Groups[group_id].cursor = 0;
     }
@@ -397,7 +398,7 @@ extern "C" {
 
     extern SOUNDINFO_lb1x00558c20 *g_soundInfoGroups;
     extern i32 g_soundNameIndex;
-    extern i32 g_sfxFileCount;
+    extern i32 SfxFileCount;
 
     // from saga-pc gameapi/gameliball.cpp
     void GroupBuffer_RemoveGroup(i32 group_id) {
@@ -410,20 +411,20 @@ extern "C" {
         }
         first_sample = NuSound3Groups[group_id].first_sample;
         sample_count = NuSound3Groups[group_id].sample_count;
-        NuMemCpy(&NuSound3GroupSampleIds[first_sample], &NuSound3GroupSampleIds[first_sample + sample_count],
-                 (g_lenGroupBuffer - sample_count - first_sample) * 2);
-        g_lenGroupBuffer -= sample_count;
+        PCByteCopy(&NuSound3GroupSampleIds[first_sample], &NuSound3GroupSampleIds[first_sample + sample_count],
+                   (NuSound3GroupSampleCount - sample_count - first_sample) * 2);
+        NuSound3GroupSampleCount -= sample_count;
         for (index = 0; index < g_numGroups; index++) {
             if (NuSound3Groups[index].first_sample > first_sample) {
                 NuSound3Groups[index].first_sample -= (i16)sample_count;
             }
         }
-        NuMemCpy(&NuSound3Groups[group_id], &NuSound3Groups[group_id + 1], (g_numGroups - 1) * sizeof(SFX_GROUP));
+        PCByteCopy(&NuSound3Groups[group_id], &NuSound3Groups[group_id + 1], (g_numGroups - 1) * sizeof(SFX_GROUP));
         g_numGroups--;
         if (g_soundInfoGroups != 0) {
             i32 count;
 
-            index = g_sfxFileCount;
+            index = SfxFileCount;
             for (count = g_soundNameIndex; index < count; index++) {
                 if (g_soundInfoGroups[index].group > group_id) {
                     g_soundInfoGroups[index].group--;

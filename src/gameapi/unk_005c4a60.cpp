@@ -143,4 +143,4 @@ i32 Blowup_ActivateRev(GIZMO *gizmo, i32 active, i32 flags) {
     return 1;
 }
 
-#define CAM_F(o) (*(f32 *)((u8 *)g_unk00933024 + (o)))
+#define CAM_F(o) (*(f32 *)((u8 *)GameCam + (o)))

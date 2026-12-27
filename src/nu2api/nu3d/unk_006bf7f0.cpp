@@ -112,7 +112,7 @@ struct PC_EFFECT_SURFACE {
     static void RestoreResources();
 };
 
-extern CD3DCoreGrabView g_d3dCoreGrab;
+extern CD3DCoreGrabView PCDeviceBackend;
 struct Unklb1x_6e4_dd0Tex;
 
 extern void PCGraphicsResizeEffectTexture(Unklb1x_6e4_dd0Tex *texture, i32 width, i32 height, i32 levels);
@@ -146,33 +146,33 @@ void FUN_006beec0(u32 width, u32 height) {
 }
 
 void FUN_006befb0() {
-    g_d3dCoreGrab.FUN_005235f0();
+    PCDeviceBackend.FUN_005235f0();
 }
 
 void FUN_006befc0() {
-    g_d3dCoreGrab.FUN_00523690();
+    PCDeviceBackend.FUN_00523690();
 }
 
 void FUN_006befd0(char flag) {
-    g_d3dCoreGrab.FUN_005236e0(flag);
+    PCDeviceBackend.FUN_005236e0(flag);
 }
 
 void FUN_006befe0(char flag) {
-    g_d3dCoreGrab.FUN_005237e0(flag);
+    PCDeviceBackend.FUN_005237e0(flag);
 }
 
 void FUN_006beff0(i32 a, f32 x, f32 y, f32 z, f32 w, i32 b) {
-    g_d3dCoreGrab.FUN_00523860(a, x, y, z, w, b);
+    PCDeviceBackend.FUN_00523860(a, x, y, z, w, b);
 }
 
-void Unk_006babb0(...);
+void PCGraphicsError(...);
 
 void Unk_006bf030(void) {
-    Unk_006babb0();
+    PCGraphicsError();
 }
 
 void Unk_006bf040(void) {
-    Unk_006babb0();
+    PCGraphicsError();
 }
 
 struct Unk006bf050Obj {
@@ -198,14 +198,14 @@ void NuMainFilter::destroyResources() {
 void __stdcall Unk_006bf080(int a, int b) {
 }
 
-extern void NuEffectTexDestroy(PC_EFFECT_TEXTURE *tex);
+extern void PCGraphicsDestroyRenderTexture(PC_EFFECT_TEXTURE *tex);
 
 extern void FUN_006d7380();
 
 void FUN_006bef90() {
     FUN_006d7380();
-    NuEffectTexDestroy((PC_EFFECT_TEXTURE *)g_unk029ddcf8);
-    NuEffectTexDestroy((PC_EFFECT_TEXTURE *)g_unk029ddcfc);
+    PCGraphicsDestroyRenderTexture((PC_EFFECT_TEXTURE *)g_unk029ddcf8);
+    PCGraphicsDestroyRenderTexture((PC_EFFECT_TEXTURE *)g_unk029ddcfc);
 }
 
 void PC_EFFECT_SURFACE::Reset() {
@@ -217,7 +217,7 @@ void PC_EFFECT_SURFACE::Reset() {
         surface = 0;
     }
     if (texture != 0 && owns_texture) {
-        NuEffectTexDestroy(texture);
+        PCGraphicsDestroyRenderTexture(texture);
     }
     texture = 0;
     owns_texture = 0;
@@ -441,16 +441,16 @@ struct Unklb1x_6e4_dd0Tex {
     i32 f34;
 };
 
-void FUN_006bba50(Unklb1x_6e4_dd0Tex *t, i32 w, i32 h, i32 levels, i32 a, i32 b, i32 format);
+void PCGraphicsInitRenderTexture(Unklb1x_6e4_dd0Tex *t, i32 w, i32 h, i32 levels, i32 a, i32 b, i32 format);
 extern u8 g_unk009cc420;
 extern i32 g_unk00869688;
-extern i32 g_unk029ddc94;
+extern i32 PCGraphicsRenderTextureBytes;
 extern const f32 g_unk0081e134;
 
 static __forceinline void Unk6bf310ReleaseTex(Unklb1x_6e4_dd0Tex *t) {
     f32 m = t->fmt != 1 ? g_unk0081e134 : 1.0f;
     i32 sz = -(t->w * t->h) * 4;
-    g_unk029ddc94 += (u32)(sz * m);
+    PCGraphicsRenderTextureBytes += (u32)(sz * m);
     if (t->f2c == -1 && t->a != 0) {
         t->a->methods->release(t->a);
         t->a = 0;
@@ -459,7 +459,7 @@ static __forceinline void Unk6bf310ReleaseTex(Unklb1x_6e4_dd0Tex *t) {
         t->b->methods->release(t->b);
         t->b = 0;
     }
-    FUN_006bba50(t, t->w, t->h, t->fc, t->f18, t->f1c, t->f14);
+    PCGraphicsInitRenderTexture(t, t->w, t->h, t->fc, t->f18, t->f1c, t->f14);
 }
 
 struct Unk6bf310Obj {

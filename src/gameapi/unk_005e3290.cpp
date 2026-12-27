@@ -38,9 +38,9 @@ i32 g_unk00acc3b4;
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
-extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
 
-extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
+extern "C" void NuLinkedListRemove(NULISTHDR *list, NULISTLNK *node);
 
 void NuSpecialSetNoVisiTest(nuhspecial_s *special, i32 enabled);
 
@@ -148,11 +148,11 @@ GAMEANIMSET *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJP
 void GameAnimSet_AddToSystemList(GAMEANIMSET *set) {
     if (set != NULL && set->system != NULL) {
         if (set->flags & 8) {
-            NuListRemove(&set->system->stopped, &set->links);
+            NuLinkedListRemove(&set->system->stopped, &set->links);
             set->flags &= ~8;
         }
         if (!(set->flags & 4)) {
-            NuListAppend(&set->system->active, &set->links);
+            NuLinkedListAppend(&set->system->active, &set->links);
             set->flags |= 4;
         }
     }
@@ -171,12 +171,12 @@ static void GameAnimSet_RestoreVisiTestUnk005e34a0(GAMEANIMSET *set) {
 static void GameAnimSet_SetStoppedThisFrame(GAMEANIMSET *set) {
     if (set != NULL && set->system != NULL) {
         if (set->flags & 4) {
-            NuListRemove(&set->system->active, &set->links);
+            NuLinkedListRemove(&set->system->active, &set->links);
             set->flags &= ~4;
             GameAnimSet_RestoreVisiTestUnk005e34a0(set);
         }
         if (!(set->flags & 8)) {
-            NuListAppend(&set->system->stopped, &set->links);
+            NuLinkedListAppend(&set->system->stopped, &set->links);
             set->flags |= 8;
         }
         set->flags = (set->flags & ~1) | 2;
@@ -218,7 +218,7 @@ void GameAnimSet_EvaluateState(GAMEANIMSET *set) {
 void GameAnimSet_RemoveFromSystemListUnk005e35f0(GAMEANIMSET *set) {
     if (set != NULL && set->system != NULL) {
         if (set->flags & 4) {
-            NuListRemove(&set->system->active, &set->links);
+            NuLinkedListRemove(&set->system->active, &set->links);
             set->flags &= ~5;
             GameAnimSet_RestoreVisiTestUnk005e34a0(set);
         }
@@ -980,16 +980,16 @@ void GameAnimSys_Update(GAMEANIMSYS *system) {
     if (system == NULL) {
         return;
     }
-    set = (GAMEANIMSET *)NuListGetHead(&system->stopped);
+    set = (GAMEANIMSET *)NuLinkedListGetHead(&system->stopped);
     while (set != NULL) {
-        next_set = (GAMEANIMSET *)NuListGetNext(&system->stopped, &set->links);
+        next_set = (GAMEANIMSET *)NuLinkedListGetNext(&system->stopped, &set->links);
         set->flags &= ~0xa;
-        NuListRemove(&set->system->stopped, &set->links);
+        NuLinkedListRemove(&set->system->stopped, &set->links);
         set = next_set;
     }
-    set = (GAMEANIMSET *)NuListGetHead(&system->active);
+    set = (GAMEANIMSET *)NuLinkedListGetHead(&system->active);
     while (set != NULL) {
-        next_set = (GAMEANIMSET *)NuListGetNext(&system->active, &set->links);
+        next_set = (GAMEANIMSET *)NuLinkedListGetNext(&system->active, &set->links);
         i32 was_playing = set->flags & 1;
         set->flags &= ~1;
         set->flags &= ~2;
@@ -1156,18 +1156,18 @@ typedef struct WHIPPERSTATE_s {
 
 extern WHIPPERSTATE *Whipper_State;
 
-i16 Unk0056a120(numtx_s *mtx, i32 sfx);
+i16 NewPlatPickupInst(numtx_s *mtx, i32 sfx);
 
-void Unk0056a560(i32 handle);
+void DeletePlatinst(i32 handle);
 
 // from lb1 gameapi/unk_005e4f40.cpp
 static void Whipper_RestartSfx(WHIPPER *whipper) {
     if (whipper->sfx != -1) {
-        Unk0056a560(whipper->sfx);
+        DeletePlatinst(whipper->sfx);
         whipper->sfx = -1;
     }
     if (Whipper_State->sfx != -1 && whipper->b72 != 3) {
-        whipper->sfx = Unk0056a120(&whipper->mtx, Whipper_State->sfx);
+        whipper->sfx = NewPlatPickupInst(&whipper->mtx, Whipper_State->sfx);
     }
 }
 

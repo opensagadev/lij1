@@ -38,4 +38,4 @@ struct AILOCATORSET_s {
 };
 
 extern i32 condition_has_no_goto;
-extern i32 g_unk00ad6204;
+extern i32 g_scriptErrorLevel;

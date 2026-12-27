@@ -9,6 +9,45 @@
 #include <stdlib.h>
 #include <string.h>
 
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+// The PS2 VU0 clip test has no PC body; every point reports as unclipped.
+i32 NuVecClipTestPointVU0(NUVEC *point, NUMTX *matrix) {
+    return 0;
+}
+
+void NuMtxSetRotateXYZVU0(NUMTX *matrix, NUANGVEC *angles) {
+    NuMtxSetRotateXYZ(matrix, angles);
+}
+
+void NuMtxScaleVU0(NUMTX *matrix, NUVEC *scale) {
+    NuMtxScale(matrix, scale);
+}
+
 void NuMtxMulArrayVU0(NUMTX *out, NUMTX *left, NUMTX *right, i32 count) {
     while (count-- != 0) {
         D3DXMatrixMultiply(((D3DXMATRIX *)(out)), ((D3DXMATRIX *)(left)), ((D3DXMATRIX *)(right)));
@@ -122,40 +161,13 @@ void NuMtxPreScaleUVU0(NUMTX *matrix, f32 scale) {
     matrix->m22 *= scale;
 }
 
-static f32 NuSinApprox_6697e0(i32 angle) {
-    f32 x;
-    f64 x2;
-    f64 x3;
-    f64 x5;
-    f64 x7;
-    f64 x9;
-
-    angle &= 0xffff;
-    if (angle > 0xc000) {
-        angle -= 0xc000;
-    } else if (angle > 0x4000) {
-        angle = 0xc000 - angle;
-    } else {
-        angle += 0x4000;
-    }
-    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
-    x = x - 3.1415927f / 2.0;
-    x2 = x * x;
-    x3 = x * x2;
-    x5 = x3 * x2;
-    x7 = x5 * x2;
-    x9 = x7 * x2;
-    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
-}
-
-// from lb1 nu2api/numath/nuvec4_unk.cpp
-void FUN_006697e0(NUMTX *m, i32 *a) {
-    f32 cosx = NuSinApprox_6697e0(a[0] + 0x4000);
-    f32 sinx = NuSinApprox_6697e0(a[0]);
-    f32 cosy = NuSinApprox_6697e0(a[1] + 0x4000);
-    f32 siny = NuSinApprox_6697e0(a[1]);
-    f32 cosz = NuSinApprox_6697e0(0x4000);
-    f32 sinz = NuSinApprox_6697e0(0);
+void NuMtxSetRotationXYVU0(NUMTX *m, NUANGVEC *a) {
+    f32 cosx = NuSinApprox(a->x + 0x4000);
+    f32 sinx = NuSinApprox(a->x);
+    f32 cosy = NuSinApprox(a->y + 0x4000);
+    f32 siny = NuSinApprox(a->y);
+    f32 cosz = NuSinApprox(0x4000);
+    f32 sinz = NuSinApprox(0);
 
     m->m00 = cosy * cosz;
     m->m01 = cosy * sinz;

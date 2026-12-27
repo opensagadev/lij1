@@ -123,7 +123,7 @@ struct FmvSlot18;
 
 bool NuFmvAllocSlots(i32 unused, NuFmvStreamPCBink **stream, FmvSlot18 **slot);
 
-void NuSoundMgrStopAllWait(i32 wait);
+void NuFmvStopSound(i32 wait);
 
 char *NuStrIStr(char *text, char *substring);
 
@@ -258,7 +258,7 @@ i32 NuFmvPlayV(i32 option, ...) {
         return 0;
     }
     NuFmvLock(-1, 1);
-    NuSoundMgrStopAllWait(stop);
+    NuFmvStopSound(stop);
     if (NuStrIStr(name, ".bik") != 0) {
         NuStrCpy(path, name);
     } else {

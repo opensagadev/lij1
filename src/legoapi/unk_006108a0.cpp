@@ -354,7 +354,7 @@ extern "C" {
         u16 b9 : 1; // 0x7e bit 9
     } GIZBUILDIT_6108a0;
 
-    GIZBUILDIT_6108a0 *FUN_0060eeb0(WORLDINFO_s_6108a0 *world);
+    GIZBUILDIT_6108a0 *GizBuildIt_AnyReacting(WORLDINFO_s_6108a0 *world);
 
     struct Unk6108a0Obj {
         char pad0[0x16];
@@ -369,7 +369,7 @@ extern "C" {
         if ((*(WORLDINFO_s_6108a0 **)&WORLD)->area != NULL && ((*(WORLDINFO_s_6108a0 **)&WORLD)->area->flags & 0x40)) {
             return 0;
         }
-        return FUN_0060eeb0(((WORLDINFO_s_6108a0 * (*)(void)) WorldInfo_CurrentlyActive)()) != NULL;
+        return GizBuildIt_AnyReacting(((WORLDINFO_s_6108a0 * (*)(void)) WorldInfo_CurrentlyActive)()) != NULL;
     }
 
     struct GameObject_s;

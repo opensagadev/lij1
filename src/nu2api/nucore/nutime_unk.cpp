@@ -7,12 +7,12 @@
 void NuTimeGetTicksPS(u32 *low, u32 *high);
 
 void NuTimeGetTicksPerSecondPS(u32 *low, u32 *high);
-static u32 g_nuTimeStartFrame;
+static u32 NuTimeStartMilliseconds;
 
-extern "C" unsigned int NuTimeGetTime(void);
+extern "C" unsigned int PCThreadMilliseconds(void);
 
 extern "C" u32 NuTimeGetSinceStartFrame(void) {
-    return NuTimeGetTime() - g_nuTimeStartFrame;
+    return PCThreadMilliseconds() - NuTimeStartMilliseconds;
 }
 
 f32 NuTimeGetFrameTime(void) {

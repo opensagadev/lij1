@@ -148,7 +148,7 @@ struct Unk006effa0Dev {
     u32 f270; // 0x270
 };
 
-// The fog part of the render state that starts at g_rndr_state_global_id.
+// The fog part of the render state that starts at PCRndrGlobalId.
 struct RenderStateFogView {
     i32 global_id; // 0x00
     u8 pad04[0x0e - 4];
@@ -451,7 +451,7 @@ typedef struct ANI3_JOINT { // size 0x30
 } ANI3_JOINT;
 struct Unk6c17e0;
 
-void FUN_006c17e0(Unk6c17e0 *o);
+void NuDisplayListResetStateCache(Unk6c17e0 *o);
 
 struct Unk72b080Buf {
     char pad0[8];
@@ -493,7 +493,7 @@ void Unk701090::Init(u32 *mem, u32 end) {
         bufs[i]->f14 = hdr;
         bufs[i]->f8 = srcs[i];
         Unk72b080Buf *bf = bufs[i];
-        FUN_006c17e0(bf->f8);
+        NuDisplayListResetStateCache(bf->f8);
         bf->f14 = bf->f10;
     }
     minv[0] = 3.402823466e+38f;

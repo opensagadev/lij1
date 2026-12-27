@@ -716,10 +716,10 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 // Empty debug hooks (0x5bba50 and 0x5bba60 are lone `ret`s); the Mac has
 // _NuError and _NuDebugMsg at this spot.
-static void NuErrorUnk005ac7e0(...) {
+static void Unk_005ac7e0(...) {
 }
 
-static void NuDebugMsgUnk005ac7f0(...) {
+static void Unk_005ac7f0(...) {
 }
 
 // from saga legoapi/gizmo/base/gizmo.cpp
@@ -750,10 +750,10 @@ void *GizmoBufferAlloc(variptr_u *buffer, variptr_u *buffer_end, i32 size) {
             buffer->addr = ((buffer->addr + 15) & ~15) + size;
             memset(ptr, 0, size);
         } else {
-            NuErrorUnk005ac7e0();
+            Unk_005ac7e0();
         }
     } else {
-        NuErrorUnk005ac7e0();
+        Unk_005ac7e0();
     }
     return ptr;
 }
@@ -766,7 +766,7 @@ typedef ADDGIZMOTYPE *(*REGISTERGIZMOTYPEFN)(i32 type_id);
 void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end, REGISTERGIZMOTYPEFN *register_gizmo_type_fns, i32 unknown) {
     i32 ntypes = 0;
     if (gizmotypes != NULL) {
-        NuErrorUnk005ac7e0();
+        Unk_005ac7e0();
         return;
     }
     if (register_gizmo_type_fns == NULL || *register_gizmo_type_fns == NULL) {
@@ -795,7 +795,7 @@ void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end, REGISTERGIZMOT
             for (i32 i = 0; i < n; i++) {
                 GIZMOTYPE *other = &gizmotypes->types[i];
                 if (other->prefix[0] != '\0' && NuStrICmp(addgizmo->prefix, other->prefix) == 0) {
-                    NuErrorUnk005ac7e0(addgizmo->name, other->name);
+                    Unk_005ac7e0(addgizmo->name, other->name);
                 }
             }
         }
@@ -1230,7 +1230,7 @@ i32 GizmoGetGizmosUsingSpecial(GIZMOSYS_s *gizmo_sys, void *world, GIZMO **resul
                 } else {
                     count += added;
                     if (count > capacity) {
-                        NuErrorUnk005ac7e0();
+                        Unk_005ac7e0();
                         return capacity;
                     }
                 }
@@ -1553,22 +1553,22 @@ void LoadGizmoSys(GIZMOSYS_s *gizmo_sys, void *world, char *config_file) {
             i32 name_length = EdFileReadInt();
             while (name_length != 0) {
                 if (name_length > 31) {
-                    NuErrorUnk005ac7e0();
+                    Unk_005ac7e0();
                 }
                 memset(gizmo_name, 0, sizeof(gizmo_name));
                 EdFileRead(gizmo_name, name_length);
-                NuDebugMsgUnk005ac7f0(gizmo_name);
+                Unk_005ac7f0(gizmo_name);
                 i32 data_length = EdFileReadInt();
                 i32 type_id = GizmoGetTypeIDByName(gizmo_sys, gizmo_name);
                 if (type_id >= 0 && data_length > 0 && type_id < gizmotypes->count && gizmotypes->types[type_id].fns.load_fn != NULL) {
                     GIZMOSET *set = &gizmo_sys->sets[type_id];
                     if (gizmotypes->types[type_id].fns.load_fn(world, set->data) != 0) {
-                        NuDebugMsgUnk005ac7f0(gizmo_name);
+                        Unk_005ac7f0(gizmo_name);
                         name_length = EdFileReadInt();
                         continue;
                     }
                 }
-                NuDebugMsgUnk005ac7f0(gizmo_name);
+                Unk_005ac7f0(gizmo_name);
                 while (data_length != 0) {
                     EdFileReadChar();
                     data_length--;
@@ -1621,7 +1621,7 @@ i32 GizmoTypeGetProgress(GIZMOSYS_s *gizmo_sys, void *world, i32 progress_index,
         *result = NULL;
     }
     if (type->progress_size == -1) {
-        NuErrorUnk005ac7e0();
+        Unk_005ac7e0();
         return 0;
     }
     return type->progress_size;

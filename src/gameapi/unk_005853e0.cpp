@@ -20,13 +20,13 @@ struct Unk005853e0Set {
     RTL_SET *GetIndexedSet(u32 index);
 };
 
-extern RTL_LIGHT *g_Unk00a31e90;
+extern RTL_LIGHT *curr_set;
 
 struct Unk58f350ChainOwner {
     char *Alloc(i32 size, i32 clear, i32 a3, i32 a4);
 };
 
-extern Unk58f350ChainOwner *g_unk02a1220c;
+extern Unk58f350ChainOwner *g_chain_owner;
 extern signed char Placeable_CurrentLedFile;
 extern f32 g_unk00932348;
 
@@ -34,7 +34,7 @@ struct Unk585280IV3 {
     i32 a, b, c;
 };
 
-extern Unk585280IV3 nuvec_zero;
+extern Unk585280IV3 APIObjectZeroMomentumPC;
 extern Unk585280IV3 g_unk0093b7b0;
 extern i32 g_unk00a31ed4;
 #include "lb1/nu2api/numath/nuvec_api.h"
@@ -71,10 +71,10 @@ struct Unk585280Set {
 
 static inline Unk585280Light *rtlAlloc(void) {
     i32 i;
-    if (g_Unk00a31e90 != NULL) {
+    if (curr_set != NULL) {
         for (i = 0; i < 128; ++i) {
-            if (((Unk585280Set *)g_Unk00a31e90)->lights[i].type == 0) {
-                return &((Unk585280Set *)g_Unk00a31e90)->lights[i];
+            if (((Unk585280Set *)curr_set)->lights[i].type == 0) {
+                return &((Unk585280Set *)curr_set)->lights[i];
             }
         }
     }
@@ -84,14 +84,14 @@ static inline Unk585280Light *rtlAlloc(void) {
 Unk585280Light *Unk005853e0Set::Create(i32 a, i32 b, i32 c) {
     i32 slot = Placeable_CurrentLedFile;
     if (slots[slot] == 0) {
-        slots[slot] = (RTL_LIGHT *)g_unk02a1220c->Alloc(0x6fac, 1, (i32) "c:\\projects\\indy_branch\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
+        slots[slot] = (RTL_LIGHT *)g_chain_owner->Alloc(0x6fac, 1, (i32) "c:\\projects\\indy_branch\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
         *(i32 *)((char *)slots[slot] + 0x4f84) = 0;
     }
-    g_Unk00a31e90 = slots[slot];
+    curr_set = slots[slot];
     Unk585280Light *light = rtlAlloc();
     if (light != NULL) {
         g_unk00a31ed4 = 0;
-        light->pos = nuvec_zero;
+        light->pos = APIObjectZeroMomentumPC;
         light->f3c = g_unk0093234c;
         light->f40 = g_unk00932348;
         light->colour.x = 1.0f;
@@ -118,7 +118,7 @@ Unk585280Light *Unk005853e0Set::Create(i32 a, i32 b, i32 c) {
         light->b79 = -1;
         light->b7a = -1;
         light->b7b = 0;
-        light->chain = ((Unk585280Set *)g_Unk00a31e90)->lights;
+        light->chain = ((Unk585280Set *)curr_set)->lights;
         light->slot = Placeable_CurrentLedFile;
     }
     return light;
@@ -126,15 +126,15 @@ Unk585280Light *Unk005853e0Set::Create(i32 a, i32 b, i32 c) {
 
 void Unk005853e0Set::Release(char *light, int unused) {
     char c = light[0x80];
-    g_Unk00a31e90 = slots[c];
-    if (g_Unk00a31e90) {
+    curr_set = slots[c];
+    if (curr_set) {
         rtlFree((RTL_LIGHT *)light);
     }
 }
 
 RTL_SET *Unk005853e0Set::GetIndexedSet(u32 i) {
     if (i <= 31 && slots[i] != 0) {
-        g_Unk00a31e90 = slots[i];
+        curr_set = slots[i];
         if (GetNumObjects() > 0) {
             // The lookup grid is taken from the slot array itself, not slots[i].
             u8 *set = (u8 *)slots;

@@ -214,5 +214,5 @@ void GizmoBlowupGenShadowMatrix(GIZMOBLOWUP_s *blowup, numtx_s *m) {
     NuMtxTranslate(m, &v);
 }
 
-#define CAM_F(o) (*(f32 *)((u8 *)g_unk00933024 + (o)))
+#define CAM_F(o) (*(f32 *)((u8 *)GameCam + (o)))
 struct GameObject_s;

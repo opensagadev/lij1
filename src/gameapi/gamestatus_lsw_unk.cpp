@@ -10,7 +10,7 @@ struct VUFNT;
 
 void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch);
 
-numtx_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetMtx(void);
 
 void NuQFntSet(VUFNT *font);
 
@@ -54,7 +54,7 @@ void DrawStatusText(char *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour, 
     NuMtxRotateZ(&RenderStatusMatrixPrivate, angle);
     NuMtxTranslate(&RenderStatusMatrixPrivate, &origin);
     NuMtxTranslate(&RenderStatusMatrixPrivate, &position);
-    NuMtxMul(&RenderStatusMatrixPrivate, &RenderStatusMatrixPrivate, NuCameraGetAxes2());
+    NuMtxMul(&RenderStatusMatrixPrivate, &RenderStatusMatrixPrivate, NuCameraGetMtx());
     NuQFntSet(g_unk00ad8398);
     NuQFntSetMtx(g_unk00ad8398, &RenderStatusMatrixPrivate);
     NuQFntPushPrintMode(4);
@@ -94,7 +94,7 @@ void FUN_00620cb0(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale, u3
     NuMtxRotateZ(&matrix, angle);
     NuMtxTranslate(&matrix, &origin);
     NuMtxTranslate(&matrix, &position);
-    NuMtxMul(&matrix, &matrix, NuCameraGetAxes2());
+    NuMtxMul(&matrix, &matrix, NuCameraGetMtx());
     NuQFntSet(g_unk00ad8398);
     NuQFntSetMtx(g_unk00ad8398, &matrix);
     NuQFntPushPrintMode(4);
@@ -292,9 +292,9 @@ void Unk_UpdateAllRumble() {
             } else {
                 motor1 = 0;
             }
-            NuPadSetMotors(GamePad[player].bound_pad, packet->f3 > 0.0f || packet->b > 0, motor1);
+            NuPadSetMotors(GamePadStorage[player].bound_pad, packet->f3 > 0.0f || packet->b > 0, motor1);
         } else {
-            NuPadSetMotors(GamePad[player].bound_pad, 0, 0);
+            NuPadSetMotors(GamePadStorage[player].bound_pad, 0, 0);
         }
     }
 }

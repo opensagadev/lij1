@@ -8,7 +8,7 @@
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-extern f32 g_unk_00acc8c8;
+extern f32 LevTime;
 
 extern f32 g_unk_00acc8cc;
 
@@ -61,7 +61,7 @@ i32 NuSpecialExistsFn(nuhspecial_s *special);
 
 extern i32 Text_Language;
 
-extern Unk4a64e0Entry g_unk009c30f8[];
+extern Unk4a64e0Entry FreePlayModelList[];
 
 extern i32 g_unk009c3d08;
 
@@ -83,16 +83,16 @@ static i32 Unk_AddCreditEntry(i32 id, u8 flag) {
         g_unk00aadf90[count] = (i16)id;
     }
     for (i = 0; i < count; i++) {
-        if (g_unk009c30f8[i].id == id) {
+        if (FreePlayModelList[i].id == id) {
             return 0;
         }
     }
-    g_unk009c30f8[count].id = (i16)id;
-    g_unk009c30f8[count].b2 = 1;
-    g_unk009c30f8[count].b3 = flag;
+    FreePlayModelList[count].id = (i16)id;
+    FreePlayModelList[count].b2 = 1;
+    FreePlayModelList[count].b3 = flag;
     count++;
     g_unk009c3d08 = count;
-    g_unk009c30f8[count].id = -1;
+    FreePlayModelList[count].id = -1;
     return 1;
 }
 
@@ -160,7 +160,7 @@ void Titles_Update(WORLDINFO_s *world) {
     }
     g_unk009c3318 = SeekLinearF(g_unk009c3318, 1.0f, FRAMETIME + FRAMETIME);
     g_unk_00acc8cc = (GetMenuID() == 0 && GameTimer.time_elapsed >= 4.0f) ? 1.0f : 0.0f;
-    g_unk_00acc8c8 = SeekLinearF(g_unk_00acc8c8, g_unk_00acc8cc, FRAMETIME + FRAMETIME);
+    LevTime = SeekLinearF(LevTime, g_unk_00acc8cc, FRAMETIME + FRAMETIME);
 }
 
 // 0xdc-byte entries of WORLDINFO_s::processors.
@@ -795,7 +795,7 @@ void LC_BL_max_gizmoblowups(NUFPAR *parser) {
     }
 }
 
-extern i32 g_a90cb8;
+extern i32 g_unk00a90cb8;
 
 i32 NuStrCpy(char *dst, const char *src);
 
@@ -806,7 +806,7 @@ char *Text_GetLanguagePath(i32 language);
 // from lb1 legogame/credits_unk.cpp
 static void DemoLevelPath(char *dst) {
     i32 flag = 0;
-    if (g_a90cb8 == flag) {
+    if (g_unk00a90cb8 == flag) {
         flag = 1;
     }
     NuStrCpy(dst, "demo_");
@@ -838,46 +838,46 @@ void Credits_Update_Game(void) {
 
     Credits_GetInfo(0, &flag, 0);
     g_unk_00acc8cc = (flag == 0) ? 1.0f : 0.0f;
-    g_unk_00acc8c8 = SeekLinearF(g_unk_00acc8c8, g_unk_00acc8cc, FRAMETIME * 2.0f);
+    LevTime = SeekLinearF(LevTime, g_unk_00acc8cc, FRAMETIME * 2.0f);
 }
 
 extern i32 GAMEDEMO;
 
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
-extern i32 g_unk00acc924;
+extern i32 NewLData;
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 
 void FUN_004acf90(void) {
     f32 ft = FRAMETIME;
-    g_unk_00acc8c8 = g_unk_00acc8c8 + ft;
-    if (g_unk_00acc8c8 > 9.3f && GAMEDEMO == 1 && g_unk00acc924 == 0) {
-        g_unk_00acc8c8 = 9.3f;
+    LevTime = LevTime + ft;
+    if (LevTime > 9.3f && GAMEDEMO == 1 && NewLData == 0) {
+        LevTime = 9.3f;
     }
-    if (NuSpecialExistsFn(g_unk009c33b8) != 0 && g_unk_00acc8c8 < 9.9f) {
+    if (NuSpecialExistsFn(g_unk009c33b8) != 0 && LevTime < 9.9f) {
         numtx_s mtx = *NuSpecialGetDrawMtx(g_unk009c33b8);
         f32 alpha;
-        if (g_unk_00acc8c8 <= 9.3f) {
+        if (LevTime <= 9.3f) {
             alpha = 1.0f;
         } else {
-            alpha = NuSinApprox(0x4000 - (i32)(((g_unk_00acc8c8 - (f64)9.3f) / (f64)0.6f) * -16384.0));
+            alpha = NuSinApprox(0x4000 - (i32)(((LevTime - (f64)9.3f) / (f64)0.6f) * -16384.0));
         }
         NuSpecialDrawAtAlpha(g_unk009c33b8, &mtx, alpha);
     }
 }
 
-extern void *g_unk00acc92c;
+extern void *TITLES_LDATA;
 
-extern void *g_unk00acc940;
+extern void *CREDITS_LDATA;
 
 void CreditsGetUnk004ad840(char *obj, i32 *out) {
     void *v = *(void **)(obj + 0x12c);
-    if (v == g_unk00acc92c) {
+    if (v == TITLES_LDATA) {
         *out = 0;
         return;
     }
-    if (v == g_unk00acc940) {
+    if (v == CREDITS_LDATA) {
         *out = 0x14;
     }
 }

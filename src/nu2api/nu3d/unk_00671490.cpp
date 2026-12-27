@@ -55,11 +55,11 @@ struct Unk_00671490 {
     void FUN_00671490(i32 v);
 };
 
-extern "C" int Unk_0073cd6b2(char *buf, const char *fmt, ...);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
 
 void Unk_00671490::FUN_00671490(i32 v) {
     char buf[64];
-    Unk_0073cd6b2(buf, "%d", v);
+    sprintf(buf, "%d", v);
     AppendBytes(buf, strlen(buf));
 }
 
@@ -435,7 +435,7 @@ static void FUN_00671a30(char *buf, f32 v) {
 }
 
 static void FormatFloat2(char *buf, const f32 *v) {
-    Unk_0073cd6b2(buf, "float2(%f, %f)", v[0], v[1]);
+    sprintf(buf, "float2(%f, %f)", v[0], v[1]);
 }
 
 extern "C" int Unk_0073cd6b4(char *buf, const char *fmt, double a, double b, double c, double d);

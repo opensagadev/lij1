@@ -140,25 +140,25 @@ struct Unk63f0f0Block {
 
 i32 Players_AveragePos(struct nuvec_s *position, struct SOCKPOSITION_s *socket_position);
 
-extern "C" f32 FUN_006ee8b0(f32 x);
+extern "C" f32 NuCameraFOVToFocalLen(f32 x);
 
 extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
 
-numtx_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetMtx(void);
 
-void NuVecInvMtxRotateTranslate_00669a00(nuvec_s *out, nuvec_s *v, numtx_s *m);
+void NuVecInvMtxTransformVU0(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 void Unk_006ec390(Unk63f0f0Block *src);
-extern i32 g_unk00ace880;
+extern i32 CutStopInfo;
 extern u32 g_unk009385c8;
-extern u8 g_unk00ad84a5;
+extern u8 CutSceneCameraCTRL;
 extern u8 g_unk00ad84a6;
 extern i32 g_unk00ad84a8;
-extern i32 g_unk009c4170;
+extern i32 editor_active;
 extern i32 g_unk00ad1730;
 extern f32 g_unk00ad173c;
 extern f32 g_unk00ac1580;
-extern i32 g_unk009955f8;
+extern i32 MiniCutCam;
 extern f32 g_unk029f39c0;
 extern f32 g_unk009385c4;
 extern f32 g_unk009385c0;
@@ -174,23 +174,23 @@ void FUN_006141a0(void) {
     nuvec_s pos;
     f32 target;
     blk.active = 0;
-    if (g_unk00ace880 != 0) {
+    if (CutStopInfo != 0) {
         blk.f4 = g_unk009385c8;
     } else {
         blk.f4 = 1;
     }
-    blk.f5 = (g_unk00ace880 == 0);
-    if (g_unk00ad84a5 == 0 && g_unk00ad84a8 <= 0) {
-        if (Players_AveragePos(&pos, 0) != 0 || g_unk009c4170 != 0) {
+    blk.f5 = (CutStopInfo == 0);
+    if (CutSceneCameraCTRL == 0 && g_unk00ad84a8 <= 0) {
+        if (Players_AveragePos(&pos, 0) != 0 || editor_active != 0) {
             if (g_unk00ad1730 != 0) {
                 g_unk00ad173c = g_unk00ac1580;
                 g_unk00ad1730 = 0;
             }
-            target = g_unk009955f8 != 0 ? 23.0f : g_unk00ac1580;
+            target = MiniCutCam != 0 ? 23.0f : g_unk00ac1580;
             g_unk00ad173c = (target - g_unk00ad173c) * 0.00390625 + g_unk00ad173c;
             if (g_unk00ad173c > 0.0f && g_unk00ad173c < g_unklb1x0086e14c) {
                 blk.f3 = NuVecDist((nuvec_s *)((char *)g_unk00933024 + 0x11c), &pos, 0);
-                blk.f2 = FUN_006ee8b0(g_unk029f39c0);
+                blk.f2 = NuCameraFOVToFocalLen(g_unk029f39c0);
                 blk.f1 = NuCameraCalcAperture(blk.f2, g_unk00ad173c);
                 blk.f2 = g_unk009385c4 * blk.f2;
                 blk.active = 1;
@@ -207,7 +207,7 @@ void FUN_006141a0(void) {
         }
         blk.f2 = g_unk00ad84ac;
         if (g_unk00ad84a6 != 0) {
-            NuVecInvMtxRotateTranslate_00669a00(&pos, &g_unk00ad8460, NuCameraGetAxes2());
+            NuVecInvMtxTransformVU0(&pos, &g_unk00ad8460, NuCameraGetMtx());
             blk.f3 = pos.z;
         } else {
             blk.f3 = g_unk00ad84b0 * 10.0;
@@ -281,11 +281,11 @@ struct ShadowWorld_s {
 
 extern void *Player[];
 
-extern nuvec_s nuvec_zero;
+extern nuvec_s APIObjectZeroMomentumPC;
 
 // from lb1 gameapi/lighting_unk.cpp
 static i32 FUN_00614530(nuvec_s *out, f32 *min_val) {
-    *out = nuvec_zero;
+    *out = APIObjectZeroMomentumPC;
     *min_val = -1.0f;
     i32 n = 0;
     for (void **pp = Player; (i32)pp < (i32)(Player + 2); pp++) {

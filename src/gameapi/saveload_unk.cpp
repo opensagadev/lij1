@@ -11,7 +11,7 @@
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\gameapi\\gui\\gamemenu\\apisave.c"
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 extern i32 SAVESLOTS;
 
 typedef void (*SAVE_VOID_FN)(void);
@@ -89,7 +89,7 @@ extern "C" void SaveSystemInitialiseEx(i32 slots, SAVE_HASH_FN make_save_hash, v
     memcard_hashfn = make_save_hash;
     memcard_savedata = save;
     memcard_savedatasize = save_size;
-    memcard_savedatabuffer = NuMemAllocFn(save_size + 4, ORIGINAL_FILE, 0x6d);
+    memcard_savedatabuffer = NuAlloc(save_size + 4, ORIGINAL_FILE, 0x6d);
     memcard_autosave = arg5;
     g_saveUnk00ad8370 = arg6;
 }
@@ -103,12 +103,12 @@ extern "C" void SaveSystemInitialiseExHeader(i32 slots, SAVE_HASH_FN make_save_h
     memcard_hashfn = make_save_hash;
     memcard_savedata = save;
     memcard_savedatasize = save_size;
-    memcard_savedatabuffer = NuMemAllocFn(save_size + 4, ORIGINAL_FILE, 0x7f);
+    memcard_savedatabuffer = NuAlloc(save_size + 4, ORIGINAL_FILE, 0x7f);
     memcard_autosave = autosave;
     g_saveUnk00ad8370 = draw_save_icon;
     memcard_headerdata = header;
     memcard_headerdatasize = header_size;
-    memcard_headerdatabuffer = NuMemAllocFn(header_size + 4, ORIGINAL_FILE, 0x84);
+    memcard_headerdatabuffer = NuAlloc(header_size + 4, ORIGINAL_FILE, 0x84);
     if (header != NULL) {
         SAVESLOTS = slots < 5 ? slots : 5;
     } else {
@@ -245,7 +245,7 @@ void UpdateSaveSlots(void) {
                 memcard_loadcorrupt = 1;
                 saveload_autosave = -1;
             } else {
-                NuMemCpy(memcard_savedata, memcard_savedatabuffer, memcard_savedatasize);
+                PCByteCopy(memcard_savedata, memcard_savedatabuffer, memcard_savedatasize);
                 MenuLoadOccurred = 1;
             }
         } else {
@@ -278,7 +278,7 @@ void UpdateSaveSlots(void) {
             }
             save_hash = memcard_hashfn != NULL ? memcard_hashfn() : -1;
             if (memcard_slot != -1) {
-                NuMemCpy(memcard_savedatabuffer, memcard_savedata, memcard_savedatasize);
+                PCByteCopy(memcard_savedatabuffer, memcard_savedata, memcard_savedatasize);
                 *(i32 *)((char *)memcard_savedatabuffer + memcard_savedatasize) =
                     ChecksumSaveData(memcard_savedatabuffer, memcard_savedatasize);
                 saveloadASSave(memcard_slot, memcard_savedatabuffer, memcard_savedatasize + 4, (u32)save_hash);
@@ -373,7 +373,7 @@ i32 Unk_006990c0(void) {
     return saveload_status;
 }
 
-void Text3DStringEncodeEx(unsigned char *source, u16 *destination, void *font) {
+void Text3DStringEncodeFont(unsigned char *source, u16 *destination, void *font) {
     u16 *dst2 = destination;
     u16 character;
     if (*source != '\0') {
@@ -412,7 +412,7 @@ void Text3DStringEncode(char *source, u16 *destination) {
     if (font == 0) {
         font = g_unk00ad8388;
     }
-    Text3DStringEncodeEx((u8 *)source, destination, font);
+    Text3DStringEncodeFont((u8 *)source, destination, font);
 }
 
 void TextRegisterButtonMapFn(i32 v) {
@@ -526,7 +526,7 @@ void NuQFntMove(VUFNT *font, f32 x, f32 y, f32 z);
 
 void NuQFntPrintW(VUFNT *font, u16 *text);
 
-void Text3DStringEncodeEx(void *text, u16 *dst, void *font);
+void Text3DStringEncodeFont(void *text, u16 *dst, void *font);
 
 f32 NuQFntPrintLenW(void *font, u16 *text);
 
@@ -603,7 +603,7 @@ f32 FUN_006996b0(void *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, u32 colour, i3
     }
     NuQFntSet((VUFNT *)font);
     NuQFntSetScale((VUFNT *)font, sx * g_unk009704cc * relative_scale, sy * g_unk009704d0 * relative_scale);
-    Text3DStringEncodeEx(text, encoded, font);
+    Text3DStringEncodeFont(text, encoded, font);
     width = NuQFntPrintLenW(font, encoded);
     NuQFntSetColour((VUFNT *)font, colour);
     NuQFntMove((VUFNT *)font, x, y, z);
@@ -1031,7 +1031,7 @@ extern "C" i32 PcControlWrapText(char *string, f32 max_width) {
             if (length > 511) {
                 length = 511;
             }
-            NuMemCpy(substring, text + line_start, length);
+            PCByteCopy(substring, text + line_start, length);
             substring[length] = 0;
             TextDecode((char *)substring, decoded);
             Text3DStringEncodeFont(decoded, encoded, SmartTextFont ? SmartTextFont : QFont2D);
@@ -1126,7 +1126,7 @@ void NuQFntSetMtx(VUFNT *font, struct numtx_s *mtx);
 
 void NuQFntSetICGap(VUFNT *font, f32 gap);
 
-numtx_s *NuCameraGetAxes2(void);
+numtx_s *NuCameraGetMtx(void);
 extern f32 g_unk009704d8;
 
 extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, u32 alignment, u32 colour,
@@ -1165,7 +1165,7 @@ extern "C" void MatrixText(void *font, unsigned char *text, f32 x, f32 y, f32 z,
         }
     }
     if (camera_relative != 0) {
-        NuMtxMul(&draw_matrix, matrix, NuCameraGetAxes2());
+        NuMtxMul(&draw_matrix, matrix, NuCameraGetMtx());
     } else {
         draw_matrix = *matrix;
     }
@@ -1213,7 +1213,7 @@ void BackupMenu(void);
 
 extern "C" void PcQuitToWindows(void);
 
-MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
+MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused);
 extern i32 MenuVideoConfirmWait;
 extern f32 MenuVideoConfirmDuration;
 extern u8 g_unk00920825;
@@ -1238,7 +1238,7 @@ struct PC_DEVICE_BACKEND : CD3DCoreRes {
     bool SupportsMultisample(i32 type);
 };
 
-extern PC_DEVICE_BACKEND g_unk009cbcd0;
+extern PC_DEVICE_BACKEND PCDeviceBackend;
 
 // The video options being edited by the menu.
 struct Unk696310 {
@@ -1252,14 +1252,14 @@ extern Unk696310 g_unk00ad81ec;
 extern i32 MENUSFX_MENUMOVE;
 extern i32 MENUSFX_MENUNOENTRY;
 extern u8 g_unk009cc33c;
-extern i32 g_unk009cc340;
+extern i32 g_menuShadowsLocked;
 extern u8 g_unk00920827;
 
 struct PcCfgDefaultsView {
     void FUN_0051c830();
 };
 
-extern PcCfgDefaultsView g_unk009203b0;
+extern PcCfgDefaultsView PcWindowOptions;
 extern i32 g_unk0092082c;
 extern i32 g_unk009207bc;
 extern i32 g_unk009207c0;
@@ -1301,28 +1301,28 @@ void FUN_0069bf70(bool confirmed) {
         u8 b = g_unk00920826;
         u8 c = g_unk00920827;
         i32 d = g_unk0092082c;
-        g_unk009203b0.FUN_0051c830();
+        PcWindowOptions.FUN_0051c830();
         g_unk00920825 = a;
         g_unk00920826 = b;
         g_unk00920827 = c;
         g_unk0092082c = d;
         g_unk00ad81ec.Fill();
         g_unk00ad81ec.f18 = c;
-        g_unk009cbcd0.SetNextDisplayMode(g_unk009207bc, g_unk009207c0, g_unk009207d4);
+        PCDeviceBackend.SetNextDisplayMode(g_unk009207bc, g_unk009207c0, g_unk009207d4);
         g_unk009cc33c = g_unk009207d8;
-        g_unk009cc340 = g_unk009207dc;
+        g_menuShadowsLocked = g_unk009207dc;
     }
-    if (g_unk009cbcd0.HaveVideoChangesPending()) {
+    if (PCDeviceBackend.HaveVideoChangesPending()) {
         MenuSFX = g_unk0096f874;
         g_unk00ad81ec.Apply();
-        g_unk009cbcd0.BuildDeviceFromResolution(1);
+        PCDeviceBackend.BuildDeviceFromResolution(1);
         BackupMenu();
-        NewMenuBatte(0x403, 0, -1);
+        NewMenu(0x403, 0, -1);
     } else if (g_unk00ad81ec.Differs()) {
         MenuSFX = g_unk0096f874;
         g_unk00ad81ec.Apply();
         if (g_unk00920826 != g_unk00920825) {
-            NewMenuBatte(0x404, 0, -1);
+            NewMenu(0x404, 0, -1);
         } else {
             BackupMenu();
         }
@@ -1333,7 +1333,7 @@ void FUN_0069bf70(bool confirmed) {
 }
 
 static inline void MenuCancelVideo(void) {
-    g_unk009cbcd0.FUN_005230b0();
+    PCDeviceBackend.FUN_005230b0();
     g_unk00ad81ec.Fill();
     MenuSFX = MENUSFX_MENUBACK;
     BackupMenu();
@@ -1352,19 +1352,19 @@ void Unk_0069c0f0(MENU *menu) {
         case 0:
             if (menu->right_pressed != 0) {
                 MenuSFX = MENUSFX_MENUMOVE;
-                g_unk009cbcd0.FUN_00522db0();
+                PCDeviceBackend.FUN_00522db0();
             } else if (menu->left_pressed != 0) {
                 MenuSFX = MENUSFX_MENUMOVE;
-                g_unk009cbcd0.FUN_00522ec0();
+                PCDeviceBackend.FUN_00522ec0();
             }
             break;
         case 1:
             if (menu->right_pressed != 0) {
                 MenuSFX = MENUSFX_MENUMOVE;
-                g_unk009cbcd0.FUN_00522fd0();
+                PCDeviceBackend.FUN_00522fd0();
             } else if (menu->left_pressed != 0) {
                 MenuSFX = MENUSFX_MENUMOVE;
-                g_unk009cbcd0.FUN_00523040();
+                PCDeviceBackend.FUN_00523040();
             }
             break;
         case 2:
@@ -1425,12 +1425,12 @@ void Unk_0069c500(MENU *menu) {
         MenuSFX = MENUSFX_MENUBACK;
         BackupMenu();
         if (g_unk00920826 != g_unk00920825) {
-            NewMenuBatte(0x404, 0, -1);
+            NewMenu(0x404, 0, -1);
         }
         return;
     }
     if ((menu->selected_row == 1 && menu->confirm_pressed != 0) || menu->menu_time >= MenuVideoConfirmDuration) {
-        g_unk009cbcd0.FUN_005262a0();
+        PCDeviceBackend.FUN_005262a0();
         g_unk00ad81ec.Fill();
         MenuSFX = MENUSFX_MENUBACK;
         BackupMenu();
@@ -1464,8 +1464,8 @@ void MenuText3DShadow(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u
     Text3DExLimit(text, x, y, z, sx, sy, sz, alignment, red, green, blue, alpha, -1, 0);
 }
 
-extern f32 g_unk0096f8ac;
-extern f32 g_unk0096f8a4;
+extern f32 MENUDY;
+extern f32 MenuTextScale;
 
 extern i32 saveload_slotused[];
 
@@ -1683,11 +1683,10 @@ void *LoadButtonFont(void *a1, void *a2, void *a3, void *a4, void *a5) {
     return r;
 }
 
-extern f32 g_unk0096f894;
+extern f32 MenuTopY;
 
 void Unk_0069c870(char *text, i32 red, i32 green, i32 blue) {
-    MenuSmartTextEx(text, 0.0f, g_unk0096f894, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 1, red, green, blue, 1.7f, 4, NULL, 0,
-                    MenuA);
+    MenuSmartTextEx(text, 0.0f, MenuTopY, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 1, red, green, blue, 1.7f, 4, NULL, 0, MenuA);
 }
 
 void MenuDrawTextColoured(char *text, i32 red, i32 green, i32 blue) {
@@ -1698,17 +1697,17 @@ void Unk_0069c930(char *text, i32 red, i32 green, i32 blue) {
     MenuSmartTextEx(text, 0.0f, -0.3f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, red, green, blue, 1.7f, 4, NULL, 0, MenuA);
 }
 
-extern f32 g_unk0096f8bc;
-extern f32 g_unk0096f8c0;
+extern f32 dme_sx;
+extern f32 dme_sy;
 extern f32 g_unk0096f8c4;
-extern f32 g_unk00ad8268;
-extern i32 g_unk00ad82b0;
-extern i32 g_unk00ad78cc;
-extern i32 g_unk00ad82ac;
-extern u8 MENUFLASH0R, MENUFLASH0G, MENUFLASH0B, MENUFLASH1R, MENUFLASH1G, MENUFLASH1B, g_unk00ad78c8, g_unk00ad78c9, g_unk00ad78ca,
-    MENUENTRYR, MENUENTRYG, MENUENTRYB;
+extern f32 menu_pulsate;
+extern i32 dme_align;
+extern i32 menu_flash;
+extern i32 dme_rgb;
+extern u8 MENUFLASH0R, MENUFLASH0G, MENUFLASH0B, MENUFLASH1R, MENUFLASH1G, MENUFLASH1B, dme_b, dme_r, dme_g, MENUENTRYR, MENUENTRYG,
+    MENUENTRYB;
 
-void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
+void DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
     MENU *view = menu;
     f32 scale;
     f32 spacing;
@@ -1719,17 +1718,17 @@ void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
     } red, green, blue;
 
     alpha = alpha > 128 ? 128 : alpha;
-    scale = (view->item_scale_x == 0.0f ? g_unk0096f8a4 : view->item_scale_x) * g_unk0096f8c0;
-    spacing = (view->item_spacing == 0.0f ? g_unk0096f8ac : view->item_spacing) * g_unk0096f8c0;
+    scale = (view->item_scale_x == 0.0f ? MenuTextScale : view->item_scale_x) * dme_sy;
+    spacing = (view->item_spacing == 0.0f ? MENUDY : view->item_spacing) * dme_sy;
     if (view->item_offsets != NULL) {
         f32 *offs = view->item_offsets;
         Text3DEx2(text, (f32)(view->draw_x + (f64)(offs[0] * view->item_offset_scale)),
-                  (f32)(view->draw_y + (f64)offs[1] * view->item_offset_scale), view->draw_z, (f32)((f64)scale * g_unk0096f8bc), scale,
-                  scale, g_unk00ad82b0, 0, 0, 0, alpha >> 2);
+                  (f32)(view->draw_y + (f64)offs[1] * view->item_offset_scale), view->draw_z, (f32)((f64)scale * dme_sx), scale, scale,
+                  dme_align, 0, 0, 0, alpha >> 2);
     }
     if (view->draw_item >= *(i16 *)((u8 *)view + 0xe) && view->draw_item <= *(i16 *)((u8 *)view + 0x12)) {
         if (view->draw_item == *(i16 *)((u8 *)menu + 0xa)) {
-            if (g_unk00ad78cc != 0) {
+            if (menu_flash != 0) {
                 red.byte = MENUFLASH0R;
                 green.byte = MENUFLASH0G;
                 blue.byte = MENUFLASH0B;
@@ -1738,34 +1737,34 @@ void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
                 green.byte = MENUFLASH1G;
                 blue.byte = MENUFLASH1B;
             }
-            if (g_unk00ad8268 > 0.0f) {
-                red.byte = (u8)(MENUFLASH0R * (f64)g_unk00ad8268 + MENUFLASH1R * (1.0 - g_unk00ad8268));
-                green.byte = (u8)(MENUFLASH0G * (f64)g_unk00ad8268 + MENUFLASH1G * (1.0 - g_unk00ad8268));
-                blue.byte = (u8)(MENUFLASH0B * (f64)g_unk00ad8268 + MENUFLASH1B * (1.0 - g_unk00ad8268));
+            if (menu_pulsate > 0.0f) {
+                red.byte = (u8)(MENUFLASH0R * (f64)menu_pulsate + MENUFLASH1R * (1.0 - menu_pulsate));
+                green.byte = (u8)(MENUFLASH0G * (f64)menu_pulsate + MENUFLASH1G * (1.0 - menu_pulsate));
+                blue.byte = (u8)(MENUFLASH0B * (f64)menu_pulsate + MENUFLASH1B * (1.0 - menu_pulsate));
             }
-        } else if (g_unk00ad82ac != 0) {
-            red.byte = g_unk00ad78c9;
-            green.byte = g_unk00ad78ca;
-            blue.byte = g_unk00ad78c8;
+        } else if (dme_rgb != 0) {
+            red.byte = dme_r;
+            green.byte = dme_g;
+            blue.byte = dme_b;
         } else {
             red.byte = MENUENTRYR;
             green.byte = MENUENTRYG;
             blue.byte = MENUENTRYB;
         }
         if (view->item_offsets != NULL) {
-            Text3DEx(text, view->draw_x, view->draw_y, view->draw_z, (f32)((f64)scale * g_unk0096f8bc), scale, scale, g_unk00ad82b0,
-                     red.slot, green.slot, blue.slot, alpha);
+            Text3DEx(text, view->draw_x, view->draw_y, view->draw_z, (f32)((f64)scale * dme_sx), scale, scale, dme_align, red.slot,
+                     green.slot, blue.slot, alpha);
         } else {
-            MenuSmartTextEx(text, view->draw_x, view->draw_y, view->draw_z, (f32)((f64)scale * g_unk0096f8bc), scale, scale, g_unk00ad82b0,
-                            red.slot, green.slot, blue.slot, g_unk0096f8c4, 1, NULL, 0, alpha);
+            MenuSmartTextEx(text, view->draw_x, view->draw_y, view->draw_z, (f32)((f64)scale * dme_sx), scale, scale, dme_align, red.slot,
+                            green.slot, blue.slot, g_unk0096f8c4, 1, NULL, 0, alpha);
         }
     }
     ++view->draw_item;
     view->draw_y += spacing;
-    g_unk00ad82ac = 0;
-    g_unk00ad82b0 = 0;
-    g_unk0096f8bc = 1.0f;
-    g_unk0096f8c0 = 1.0f;
+    dme_rgb = 0;
+    dme_align = 0;
+    dme_sx = 1.0f;
+    dme_sy = 1.0f;
 }
 
 // from saga gameapi/gamemenuall.cpp
@@ -1927,12 +1926,12 @@ void Unk_0069df10(void) {
     }
 }
 
-extern char *g_unk0096f930;
+extern char *g_txt_GEN_CORRUPTLOAD;
 
 void Unk_0069e010(void) {
     f32 scale = MenuTextScale;
-    MenuSmartTextEx(g_unk0096f930, 0.0f, 0.0f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 3, NULL, 0,
-                    MenuA);
+    MenuSmartTextEx(g_txt_GEN_CORRUPTLOAD, 0.0f, 0.0f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 3, NULL,
+                    0, MenuA);
 }
 
 extern char *apitxt_FORMATTING;
@@ -1968,13 +1967,13 @@ static void MenuDrawDeletedMessage(void) {
                     0, MenuA);
 }
 
-extern char *g_unk0096f9ac;
+extern char *g_txt_PC_AUTOSAVE_ENABLED;
 
 // from saga-pc gameapi/gamemenuall.cpp
 void Unk_0069e260(void) {
     char message[1024];
     f32 scale = MenuTextScale;
-    sprintf(message, g_unk0096f9ac, saveload_autosave + 1);
+    sprintf(message, g_txt_PC_AUTOSAVE_ENABLED, saveload_autosave + 1);
     MenuSmartTextEx(message, 0.0f, 0.45f, 1.0f, scale, scale, scale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.5f, 3, NULL, 0, MenuA);
 }
 
@@ -2065,7 +2064,7 @@ void MenuDrawDeleting(MENU *menu) {
 
 void MenuDrawFileCorrupt(MENU *menu) {
     char message[1024];
-    sprintf(message, g_unk0096f930);
+    sprintf(message, g_txt_GEN_CORRUPTLOAD);
     MenuSmartTextEx(message, 0.0f, 0.0f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, MENUNORMALR, MENUNORMALG, MENUNORMALB, 1.7f,
                     4, NULL, 0, MenuA);
 }
@@ -2160,12 +2159,12 @@ extern char *apitxt_OK;
 
 void DrawMenuEntryOk(MENU *menu) {
     menu->draw_y = MENUBOTY;
-    _DrawMenuEntryEx(menu, apitxt_OK, (u8)MenuA);
+    DrawMenuEntryEx(menu, apitxt_OK, (u8)MenuA);
 }
 
 void DrawMenuEntryCancel(MENU *menu) {
     menu->draw_y = MENUBOTY;
-    _DrawMenuEntryEx(menu, apitxt_CANCEL, (u8)MenuA);
+    DrawMenuEntryEx(menu, apitxt_CANCEL, (u8)MenuA);
 }
 
 extern void (*drawslotsfn)(MENU *, f32);
@@ -2182,7 +2181,7 @@ void MenuDrawSave(MENU *menu) {
     ++menu->draw_item;
     menu->draw_y = MENUBOTY;
     if (Menu_DisableCancel == 0) {
-        _DrawMenuEntryEx(menu, apitxt_CANCEL, (u8)MenuA);
+        DrawMenuEntryEx(menu, apitxt_CANCEL, (u8)MenuA);
     }
 }
 
@@ -2196,7 +2195,7 @@ void MenuDrawNoMemoryCard(MENU *menu) {
 void MenuDrawWarningCancel(MENU *menu) {
     Unk_0069db70();
     menu->draw_y = MENUBOTY;
-    _DrawMenuEntryEx(menu, apitxt_CANCEL, (u8)MenuA);
+    DrawMenuEntryEx(menu, apitxt_CANCEL, (u8)MenuA);
 }
 
 extern char *apitxt_NO;
@@ -2212,7 +2211,7 @@ void MenuDrawDeleteConfirm(MENU *menu) {
     DrawMenuEntryEx(menu, apitxt_NO, (u8)MenuA);
 }
 
-extern char *g_unk0096f980;
+extern char *g_txt_GEN_OVERWRITEWARNING;
 extern char *apitxt_CONFIRMSAVE;
 extern char *apitxt_CONFIRMOVERWRITE;
 
@@ -2223,7 +2222,7 @@ void MenuDrawSaveConfirm(MENU *menu) {
     header_g = MENUHEADERG;
     header_b = MENUHEADERB;
     if (Menu_Overwriteflag != 0) {
-        MenuDrawTextColoured(g_unk0096f980, MENUNORMALR, MENUNORMALG, MENUNORMALB);
+        MenuDrawTextColoured(g_txt_GEN_OVERWRITEWARNING, MENUNORMALR, MENUNORMALG, MENUNORMALB);
         MenuSmartTextEx(apitxt_CONFIRMOVERWRITE, 0.0f, -0.3f, 1.0f, MenuTextScale, MenuTextScale, MenuTextScale, 0, MENUNORMALR,
                         MENUNORMALG, MENUNORMALB, 1.2f, 2, NULL, 0, MenuA);
     } else {
@@ -2238,7 +2237,7 @@ void MenuDrawSaveConfirm(MENU *menu) {
 void MenuDrawWarningOk(MENU *menu) {
     Unk_0069e260();
     menu->draw_y = MENUBOTY;
-    _DrawMenuEntryEx(menu, apitxt_OK, (u8)MenuA);
+    DrawMenuEntryEx(menu, apitxt_OK, (u8)MenuA);
 }
 
 extern i32 MenuASCancelFinished;
@@ -2246,7 +2245,7 @@ extern i32 MenuASCancelFinished;
 void MenuDrawAutoSaveCancel(MENU *menu) {
     if (!MenuASCancelFinished) {
         menu->draw_y = MENUBOTY;
-        _DrawMenuEntryEx(menu, apitxt_OK, (u8)MenuA);
+        DrawMenuEntryEx(menu, apitxt_OK, (u8)MenuA);
     }
 }
 
@@ -2263,7 +2262,7 @@ void MenuDrawLoad(MENU *menu) {
     }
     ++menu->draw_item;
     menu->draw_y = MENUBOTY;
-    _DrawMenuEntryEx(menu, apitxt_CANCEL, (u8)MenuA);
+    DrawMenuEntryEx(menu, apitxt_CANCEL, (u8)MenuA);
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
@@ -2348,15 +2347,15 @@ struct DisplayMode006c80d0 {
 
 extern DisplayMode006c80d0 *g_unk009cc2ec;
 extern i32 g_unk009cc338;
-extern f32 g_unk00ad8254;
+extern f32 MenuAlpha;
 
 extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
     char text[256];
     DisplayMode006c80d0 *mode = &g_unk009cc2ec[g_unk009cc338];
     NuSPrintf(text, "%s: %d x %d", MenuSettingsString(19), mode->width, mode->height);
-    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    DrawMenuEntryEx(menu, text, (u8)MenuA);
     NuSPrintf(text, "%s: %dHz", MenuSettingsString(20), mode->refresh_rate);
-    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    DrawMenuEntryEx(menu, text, (u8)MenuA);
     const char *value;
     if (g_unk009cc33c) {
         value = MenuSettingsString(15);
@@ -2364,7 +2363,7 @@ extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
         value = MenuSettingsString(16);
     }
     NuSPrintf(text, "%s: %s", MenuSettingsString(21), value);
-    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    DrawMenuEntryEx(menu, text, (u8)MenuA);
     switch (g_unk00ad81ec.f0) {
         case 0:
             NuSPrintf(text, "%s: 4:3", MenuSettingsString(22));
@@ -2384,54 +2383,54 @@ extern "C" void MenuPCVideoSettingsDraw(MENU *menu) {
             NuSPrintf(text, "%s: ERROR", MenuSettingsString(22));
             break;
     }
-    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    DrawMenuEntryEx(menu, text, (u8)MenuA);
     if (g_unk00ad81ec.f1c) {
         value = MenuSettingsString(6);
     } else {
         value = MenuSettingsString(4);
     }
     NuSPrintf(text, "%s: %s", MenuSettingsString(26), value);
-    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    DrawMenuEntryEx(menu, text, (u8)MenuA);
     if (g_unk00ad81ec.f18) {
         value = MenuSettingsString(15);
     } else {
         value = MenuSettingsString(16);
     }
     NuSPrintf(text, "%s: %s", MenuSettingsString(23), value);
-    _DrawMenuEntryEx(menu, text, (u8)((g_unk00920827 ? 255 : 64) * g_unk00ad8254));
-    if (!g_unk009cbcd0.HaveVideoChangesPending() && !g_unk00ad81ec.Differs()) {
+    DrawMenuEntryEx(menu, text, (u8)((g_unk00920827 ? 255 : 64) * MenuAlpha));
+    if (!PCDeviceBackend.HaveVideoChangesPending() && !g_unk00ad81ec.Differs()) {
         NuSPrintf(text, "%s", MenuSettingsString(10));
-        _DrawMenuEntryEx(menu, text, (u8)MenuA);
+        DrawMenuEntryEx(menu, text, (u8)MenuA);
     } else {
         NuSPrintf(text, "%s", MenuSettingsString(8));
-        _DrawMenuEntryEx(menu, text, (u8)((menu_flash ? 255 : 0) * g_unk00ad8254));
+        DrawMenuEntryEx(menu, text, (u8)((menu_flash ? 255 : 0) * MenuAlpha));
     }
     NuSPrintf(text, "%s", MenuSettingsString(17));
-    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    DrawMenuEntryEx(menu, text, (u8)MenuA);
 }
 
 // from saga-pc gameapi/gamemenuall.cpp
 extern "C" void MenuPCConfirmSettingsDraw(MENU *menu) {
     char text[256];
-    _DrawMenuEntryEx(menu, (char *)MenuSettingsString(25), (u8)MenuA);
+    DrawMenuEntryEx(menu, (char *)MenuSettingsString(25), (u8)MenuA);
     NuSPrintf(text, "%s (%ds)", MenuSettingsString(27), (i32)(MenuVideoConfirmDuration - menu->menu_time) + 1);
-    _DrawMenuEntryEx(menu, text, (u8)MenuA);
+    DrawMenuEntryEx(menu, text, (u8)MenuA);
 }
 
 void FUN_0069fca0(MENU *menu) {
     MenuDrawTextColoured((char *)MenuSettingsString(28), 255, 255, 255);
-    _DrawMenuEntryEx(menu, (char *)MenuSettingsString(13), (u8)MenuA);
+    DrawMenuEntryEx(menu, (char *)MenuSettingsString(13), (u8)MenuA);
 }
 
 void MenuDrawQuit(MENU *menu) {
-    _DrawMenuEntryEx(menu, (char *)MenuSettingsString(3), (u8)MenuA);
-    _DrawMenuEntryEx(menu, (char *)MenuSettingsString(1), (u8)MenuA);
+    DrawMenuEntryEx(menu, (char *)MenuSettingsString(3), (u8)MenuA);
+    DrawMenuEntryEx(menu, (char *)MenuSettingsString(1), (u8)MenuA);
 }
 
-void Unk_0069fd60(char *unused) {
+void FUN_0069fd60(char *unused) {
 }
 
-void Unk_0069fd80(void) {
+void FUN_0069fd80(void) {
 }
 
 void Unk_0069fd90(i32 unused) {

@@ -37,7 +37,7 @@ void ResetTimer(TIMER_s *timer, f32 reset_time);
 __declspec(noinline) void EndMissionsMenu() {
     LevLock[3] = 1;
     LevTime[3] = 0.6f;
-    MenuRememberCursor((menu_s *)&GameMenu[g_unk0096f864]);
+    MenuRememberCursor((menu_s *)&GameMenu[GameMenuLevel]);
     MenuReset();
     ResetTimer(&JoinInTimer, 0.0f);
 }

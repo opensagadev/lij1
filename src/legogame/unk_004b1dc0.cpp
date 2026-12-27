@@ -24,11 +24,11 @@ extern u8 g_unk0091600e;
 extern u8 g_unk0091600f;
 extern u8 g_unk009c43ad;
 extern u8 g_unk009c43ae;
-extern i32 g_unk00ad8258;
-extern u32 g_unk00acc8a4;
-extern f32 g_unk00acc8a8;
-extern f32 g_unk0096f8a4;
-extern f32 g_unk0096f8ac;
+extern i32 MenuA;
+extern u32 PauseMenus_Align;
+extern f32 PauseMenus_X;
+extern f32 MenuTextScale;
+extern f32 MENUDY;
 
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                             u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
@@ -55,16 +55,16 @@ void PC_WINDOW_OPTIONS::SetMusicEnabled(u8 value) {
     musicenabled = value;
 }
 
-extern i32 g_unk009d0cc8;
+extern i32 g_pcStringsInit;
 
-void _PCInitStrings(void);
+void PCInitStrings(void);
 
 extern const char *g_pcStringTable[40];
 
 // from lb1 legogame/unk_004b1dc0.cpp
 static __declspec(noinline) const char *Unk_004b1ef0(i32 index) {
-    if (g_unk009d0cc8 == 0) {
-        _PCInitStrings();
+    if (g_pcStringsInit == 0) {
+        PCInitStrings();
     }
     return g_pcStringTable[index];
 }
@@ -91,10 +91,10 @@ void FUN_004b1f10(char *text, Unk004b1f10Obj *obj, f32 y_offset, i32 big) {
         green = (i32)(t * (g_unk0091600e - g_unk0091600b) + g_unk0091600b);
         blue = (i32)(t * (g_unk009c43ae - g_unk009c43ad) + g_unk009c43ad);
         base = (i32)(t * (g_unk0091600f - g_unk0091600c) + g_unk0091600c);
-        alpha = (i32)(base * (g_unk00ad8258 * 0.0078125));
+        alpha = (i32)(base * (MenuA * 0.0078125));
         k = (big != 0) ? 2.0f : 1.0f;
-        SmartTextEx(text, g_unk00acc8a8, g_unk0096f8ac * (big != 0 ? 2.0f : 1.0f) + obj->y + g_unk0096f8ac * y_offset, 1.0f, g_unk0096f8a4,
-                    g_unk0096f8a4, g_unk0096f8a4, g_unk00acc8a4, red, green, blue, 1.7f, 1, 0, 0, alpha);
+        SmartTextEx(text, PauseMenus_X, MENUDY * (big != 0 ? 2.0f : 1.0f) + obj->y + MENUDY * y_offset, 1.0f, MenuTextScale, MenuTextScale,
+                    MenuTextScale, PauseMenus_Align, red, green, blue, 1.7f, 1, 0, 0, alpha);
     }
 }
 

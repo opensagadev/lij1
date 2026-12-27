@@ -122,7 +122,7 @@ struct EdString { // size 0x4
     char *GetText();
 };
 
-extern u8 g_Placeable_CurrentLedFile;
+extern u8 Placeable_CurrentLedFile;
 
 class Placeable { // size 0x18
   public:
@@ -133,7 +133,7 @@ class Placeable { // size 0x18
     EdString params; // 0x10
     u32 reserved_14; // 0x14
 
-    Placeable() : scene_id(0), led_file(g_Placeable_CurrentLedFile), attributes(0), reserved_14(0) {
+    Placeable() : scene_id(0), led_file(Placeable_CurrentLedFile), attributes(0), reserved_14(0) {
     }
 
     virtual ~Placeable();

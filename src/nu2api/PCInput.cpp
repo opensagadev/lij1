@@ -86,10 +86,10 @@ extern GIZAIMESSAGESYS_s *gizaimessagesys;
 
 GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char *name, i32 a);
 
-extern GIZAIMESSAGE_s *g_unk009c331c;
+extern GIZAIMESSAGE_s *LevAIMessage;
 
 void FUN_0050ba10(void *world) {
-    g_unk009c331c = CheckGizAIMessage(gizaimessagesys, "FoundArk", 0);
+    LevAIMessage = CheckGizAIMessage(gizaimessagesys, "FoundArk", 0);
 }
 
 extern "C" u32 g_unk009c8750;
@@ -831,7 +831,7 @@ extern "C" void NuPadClosePS(FRAME_PAD *pad) {
     pad->flags &= ~4;
 }
 
-void Unk_00519850(void) {
+void NuPadInitPS(void) {
 }
 
 void Unk_00519930(void) {
@@ -887,10 +887,10 @@ i32 Unk_00519a80(void) {
     return g_unk009cb38c;
 }
 
-extern i32 g_unk009cb35c;
+extern i32 nu_keyboard_key_index;
 
 i32 Unk_00519a90(void) {
-    return g_unk009cb35c;
+    return nu_keyboard_key_index;
 }
 
 static i32 PcKeyboardPressedKey = 0;
@@ -1133,7 +1133,7 @@ class InputRemapClass;
 // static in saga-pc too; also used by the PCSettingsManager code further down
 static InputRemapClass *g_inputRemap = 0;
 
-extern "C" char *PcInput_GetInputName(int pad, int ctrl, int a3, int a4) {
+extern "C" char *TextInputActionLabel(int pad, int ctrl, int a3, int a4) {
     g_inputRemap->MakeCtrlStringEx(pad, ctrl, g_pcInputName, a3, a4, 1, 1, "()");
     return g_pcInputName;
 }

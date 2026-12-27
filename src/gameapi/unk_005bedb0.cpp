@@ -212,4 +212,4 @@ void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
 
 void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
 
-#define CAM_F(o) (*(f32 *)((u8 *)g_unk00933024 + (o)))
+#define CAM_F(o) (*(f32 *)((u8 *)GameCam + (o)))

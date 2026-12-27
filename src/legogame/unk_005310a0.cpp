@@ -45,7 +45,7 @@ __int64 ov_pcm_tell(OggVorbis_File *vf);
 
 extern "C" long ov_read(OggVorbis_File *vf, char *buffer, i32 length, i32 bigendianp, i32 word, i32 sgned, i32 *bitstream);
 
-extern "C" unsigned int NuTimeGetTime(void);
+extern "C" unsigned int PCThreadMilliseconds(void);
 extern i32 g_unk009e34e8; // OggReader critical section
 extern u8 g_unk009e2f98[0x550];
 
@@ -123,7 +123,7 @@ HRESULT OggReader::Read(u8 *buf, u32 size, u32 *read) {
         *read = 0;
         return E_FAIL;
     }
-    NuTimeGetTime();
+    PCThreadMilliseconds();
     i32 bitstream = 0;
     i32 r = ov_read((OggVorbis_File *)vf, (char *)buf, size, 0, 2, 1, &bitstream);
     if (r < 0) {
@@ -182,7 +182,7 @@ u32 ovcb_read(void *ptr, u32 size, u32 nmemb, void *datasource) {
     u8 *data;
     if (reader->mem != 0 && (data = reader->mem->data) != 0) {
         u32 bytes = nmemb * size < reader->mem->size - reader->mem_pos ? size * nmemb : reader->mem->size - reader->mem_pos;
-        NuMemCpy(ptr, data + reader->mem_pos, bytes);
+        PCByteCopy(ptr, data + reader->mem_pos, bytes);
         reader->mem_pos += bytes;
         return bytes / size;
     }
@@ -240,9 +240,9 @@ struct ov_callbacks_s {
 
 int ov_open_callbacks(void *f, OggVorbis_File *vf, char *initial, long ibytes, ov_callbacks_s callbacks);
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
-extern "C" void NuMemFreeFn(void *p, const char *file, int line);
+extern "C" void NuFree(void *p, const char *file, int line);
 
 struct vorbis_info_s {
     i32 version;
@@ -253,7 +253,7 @@ struct vorbis_info_s {
 vorbis_info_s *ov_info(OggVorbis_File *vf, int link);
 
 HRESULT OggReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
-    NuTimeGetTime();
+    PCThreadMilliseconds();
     if (NuStrIStr(name, ".ogg") == 0) {
         flag = 0;
         return WavReader::Open(hdr, name, wfx);
@@ -291,7 +291,7 @@ HRESULT OggReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
         } while (off != 0x550);
         mem = &tbl[best];
         if (mem->data != 0) {
-            NuMemFreeFn(mem->data, ".\\pc\\oggreader.cpp", 0x68);
+            NuFree(mem->data, ".\\pc\\oggreader.cpp", 0x68);
             mem->data = 0;
         }
         HANDLE h = CreateFileA(name, 0x80000000, 1, 0, 3, 0x8000001, 0);
@@ -307,7 +307,7 @@ HRESULT OggReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
             NuThreadCriticalSectionEnd(g_unk009e34e8);
             return E_FAIL;
         }
-        mem->data = (u8 *)NuMemAllocFn(mem->size, ".\\pc\\oggreader.cpp", 0x85);
+        mem->data = (u8 *)NuAlloc(mem->size, ".\\pc\\oggreader.cpp", 0x85);
         mem_pos = 0;
         if (mem->data == 0) {
             mem = 0;
@@ -315,16 +315,16 @@ HRESULT OggReader::Open(nudathdr_s *hdr, char *name, WAVEFORMATEX *wfx) {
             NuThreadCriticalSectionEnd(g_unk009e34e8);
             return E_FAIL;
         }
-        mem->time = NuTimeGetTime();
+        mem->time = PCThreadMilliseconds();
         NuStrCpy((char *)mem, name);
         DWORD got = 0;
         ReadFile(h, mem->data, mem->size, &got, 0);
         CloseHandle(h);
     } else {
         mem_pos = 0;
-        mem->time = NuTimeGetTime();
+        mem->time = PCThreadMilliseconds();
     }
-    NuTimeGetTime();
+    PCThreadMilliseconds();
     ov_callbacks_s cb = {(void *)ovcb_read, (void *)ovcb_seek, (void *)ovcb_close, (void *)ovcb_tell};
     if (ov_open_callbacks(this, (OggVorbis_File *)vf, 0, 0, cb) < 0) {
         mem = 0;

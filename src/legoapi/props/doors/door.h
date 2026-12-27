@@ -29,7 +29,7 @@ extern "C" {
     extern f32 Door_CutCamWait;
     extern f32 Door_CutCamWaitTime;
     extern i32 Door_CutLookAtPlayers;
-    extern char Door_ExitName[64];
+    extern char DoorExitName[64];
     extern i32 gone_through_door_to_new_mode;
 #ifdef __cplusplus
 }

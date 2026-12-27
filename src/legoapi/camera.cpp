@@ -319,7 +319,7 @@ struct WORLDINFO_s_597ba0 {
     u8 pad53b4[0x53c8 - 0x53b4]; // TCS's layout; LIJ1's WorldInfo[] stride is 0x5330
 };
 
-extern i32 g_unk00a90fac;
+extern i32 disable_narrow_socks;
 
 struct NarrowSockObj {
     u8 pad0[0x1fc];
@@ -337,7 +337,7 @@ i32 FUN_00597ba0(u8 *obj, SndBank *system, i32 level_index) {
     if (((*(WORLDINFO_s_597ba0 **)&WORLD)->current_level->flags & 0x200000) == 0 && VehicleArea == 0) {
         return 0;
     }
-    if (g_unk00a90fac != 0) {
+    if (disable_narrow_socks != 0) {
         return 0;
     }
     if (object->player_index != -1) {

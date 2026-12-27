@@ -100,7 +100,7 @@ class CRC16 {
     static u32 hashInverse(const unsigned char *, i32);
 };
 
-extern u32 g_unk0096be1c;
+extern u32 ShaderProgramHashPC;
 extern u32 g_unk0096be20;
 
 union Unk66b270Key { // size 0x68
@@ -130,11 +130,11 @@ void FUN_0066b270(u32 *out, PC_SHADER_MATERIAL_FILTER *filter, i32 pixel_stage) 
     if (pixel_stage) {
         memset(key.words.program_hash, 0, sizeof(key.words.program_hash));
     } else {
-        key.words.program_hash[0] = g_unk0096be1c;
+        key.words.program_hash[0] = ShaderProgramHashPC;
         key.words.program_hash[1] = g_unk0096be20;
     }
     layers = filter->LayerFlags();
-    NuMemCpy(&key.b[4], &layers, 8);
+    PCByteCopy(&key.b[4], &layers, 8);
     vertex_flags = filter->GetVertexFlags();
     key.b[0] = vertex_flags;
     key.b[1] = vertex_flags >> 8;

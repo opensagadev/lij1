@@ -288,7 +288,7 @@ struct Unk_0066bdd0_s {
 };
 
 // from lb1 nu2api/nu3d/unk_0066c000.cpp
-void FUN_0066bcc0(ShaderParamTableView *t, i32 index, i32 first_element, i32 count, const f32 *values) {
+void ShaderParamSetValuesByIndex(ShaderParamTableView *t, i32 index, i32 first_element, i32 count, const f32 *values) {
     PC_SHADER_PARAMETER_LOCAL *p = &t->params[index];
     if (p->register_index >= 0) {
         switch ((i32)(p->metadata << 4) >> 28) {

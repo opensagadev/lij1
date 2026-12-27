@@ -608,7 +608,7 @@ GRAPPLE *DynamicGrapple_FindByName(char *name) {
 }
 
 extern i32 g_unklb1x009631ec;
-extern i32 g_unk009c4170;
+extern i32 editor_active;
 extern u32 g_unk009359cc[][7];
 extern "C" f32 EShadY;
 
@@ -671,7 +671,7 @@ static void Grapples_DrawList(char *world, GRAPPLE *g, i32 count) {
                             }
                         }
                     }
-                    if ((!g->disabled || g_unk009c4170 != 0) && (g->has_terrain_platform == 0 || g->b4)) {
+                    if ((!g->disabled || editor_active != 0) && (g->has_terrain_platform == 0 || g->b4)) {
                         FloorTarget_Draw((WORLDINFO_s *)world, &g->ground_position, g->ground_x_rotation, g->ground_z_rotation, 1.0f, 1.0f,
                                          -1, -1);
                     }

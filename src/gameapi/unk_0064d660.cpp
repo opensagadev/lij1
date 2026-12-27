@@ -33,8 +33,8 @@ struct FDWORLD_s {
 struct WORLDINFO_s;
 extern WORLDINFO_s *WORLD;
 extern i32 g_unklb1x00acb070;
-extern i32 g_unk00ace878;
-extern FDAREA_s *g_unk00acc92c;
+extern i32 CUTSTOPGAME;
+extern FDAREA_s *TITLES_LDATA;
 extern i32 g_unk00ad4a70;
 
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -52,7 +52,7 @@ struct numtl_s;
 
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *mtl);
 
-void Unk006f2780(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, numtl_s *mtl);
+void NuRndrRect(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, numtl_s *mtl);
 
 // numtl_s view: the alpha the cross fade writes.
 struct FDMTL_s {
@@ -70,7 +70,7 @@ void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f3
 
 void NuRndrEndScene();
 extern i32 g_unk0093ac68[4];   // cross fade rect: x, y, width, height
-extern numtl_s *g_unk00ac1620; // fade material
+extern numtl_s *ScreenFadeMtl; // fade material
 
 extern i32 wait_till_next_frame;
 extern i32 g_unk00ac1664;
@@ -98,13 +98,13 @@ void FadeSystem_PlayWipeSfx() {
     if ((((FDWORLD_s *)WORLD)->area->flags & 0x1000000) && g_unklb1x00acb070 != 0) {
         return;
     }
-    if (g_unk00ace878 != 0) {
+    if (CUTSTOPGAME != 0) {
         return;
     }
     if (((FDWORLD_s *)WORLD)->area->flags & 0xe0) {
         return;
     }
-    if (((FDWORLD_s *)WORLD)->area == g_unk00acc92c) {
+    if (((FDWORLD_s *)WORLD)->area == TITLES_LDATA) {
         return;
     }
     GameAudio_PlaySfx(0x40, 0, 0, 0);
@@ -128,7 +128,7 @@ void DrawCurrentScreenWithAlpha(i32 clear, f32 alpha) {
     if (clear != 0) {
         NuRndrClear(0x500, 0, 1.0f);
     }
-    Unk006f2780(-48.0f, -28.0f, 1.0f, 10260.0f, 3592.0f, 0.0f, 0.0f, 1.0f, 1.0f, (u32)((1.0f - alpha) * 128.0f) << 24, g_unk00ac1620);
+    NuRndrRect(-48.0f, -28.0f, 1.0f, 10260.0f, 3592.0f, 0.0f, 0.0f, 1.0f, 1.0f, (u32)((1.0f - alpha) * 128.0f) << 24, ScreenFadeMtl);
     NuRndrEndScene();
 }
 
@@ -219,9 +219,9 @@ void Fade::UpdateFade() {
 }
 
 void Fade::DrawFade() {
-    if (info->fade > 0.0f && g_unk00ac1620 != 0) {
+    if (info->fade > 0.0f && ScreenFadeMtl != 0) {
         NuRndrRect2di(0, 0, 0x2800, 0xe00, (u32)(NuSinApprox((i32)((info->fade - 0.0f) * 16384.0f + 49152.0f) + 0x4000) * 128.0f) << 24,
-                      g_unk00ac1620);
+                      ScreenFadeMtl);
     }
 }
 

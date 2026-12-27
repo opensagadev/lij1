@@ -9,7 +9,7 @@ struct nueffecttex_s;
 
 extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels, i32 format, i32 usage);
 
-void NuEffectTexDestroy(nueffecttex_s *tex); // releases the effect texture
+void PCGraphicsDestroyRenderTexture(nueffecttex_s *tex); // releases the effect texture
 
 struct NuPostFilterGen {
     NuPostFilterGen() : enabled(false) {
@@ -74,10 +74,10 @@ void NuMotionAccumFilterGen::initTextureResources(i32 width, i32 height) {
 }
 
 void NuMotionAccumFilterGen::destroyTextureResources() {
-    NuEffectTexDestroy(accumulation_texture);
+    PCGraphicsDestroyRenderTexture(accumulation_texture);
 }
 
-f32 NuPowCached(f32 x, f32 y);
+f32 NuPow(f32 x, f32 y);
 struct IDirect3DVertexShader9;
 struct IDirect3DPixelShader9;
 
@@ -111,7 +111,7 @@ void FUN_006cb4b0(Unk006cb4b0Tex *color, Unk006cb4b0Tex *depth, u32 level);
 void FUN_006befb0();
 extern PCEffectTexView *g_unk009cc3bc;
 extern i32 g_unk029ddd10;
-extern u32 g_unk00b09748[][2];
+extern u32 PCDeviceSamplerInvalidation[][2];
 extern void *g_nutex_029ddcc8;
 extern void *g_nutex_029ddccc;
 
@@ -141,7 +141,7 @@ static inline void MotionAccumSetShaders(MotionAccumShaders *shaders) {
 static inline void MotionAccumBindTexture(PCEffectTexView *texture, u32 stage) {
     if (texture != 0) {
         u32 *t = PCGraphicsEffectTextureSampler((UnkGraphicsRenderTexture *)texture);
-        if (g_unk00b09748[stage][0] != t[0] || g_unk00b09748[stage][1] != t[1]) {
+        if (PCDeviceSamplerInvalidation[stage][0] != t[0] || PCDeviceSamplerInvalidation[stage][1] != t[1]) {
             PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler((UnkGraphicsRenderTexture *)texture));
         }
     }
@@ -163,7 +163,7 @@ void NuMotionAccumFilterGen::render() {
     i32 i;
     for (i = 0; i < f10; i++) {
         f32 position = (f32)(i + 1) / f10;
-        weights[i] = NuPowCached(position, f18);
+        weights[i] = NuPow(position, f18);
         sum += weights[i];
     }
     for (i = 0; i < f10; i++) {

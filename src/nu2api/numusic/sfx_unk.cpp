@@ -39,7 +39,7 @@ i32 GetSfxId(const char *name) {
     if (g_crc_table == 0) {
         return -1;
     }
-    i32 index = map[CRC_ProcessStringIgnoreCase(name) & 0xff];
+    i32 index = map[SfxNameHash(name) & 0xff];
     if (index != -1) {
         do {
             if (NuStrNICmp(name, info[index].sfx_name, 32) == 0) {
@@ -83,7 +83,7 @@ char *FUN_0054f320(i32 sfx_id) {
 
 extern f32 g_masterVolume;
 
-void SetSfxGlobalF32(f32 v) {
+void SetSoundVolume(f32 v) {
     g_masterVolume = v;
 }
 
@@ -164,19 +164,19 @@ float NuRandFloatSeeded(unsigned int *seed);
 
 void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
 
-void NuSoundPlay3dLoopSfx(const float *pos, int chan, int vol, int p4, int p5, float p6, int p7, float p8, float p9);
+void PCSoundPlayPositionedLoop(const float *pos, int chan, int vol, int p4, int p5, float p6, int p7, float p8, float p9);
 
-void NuSoundUnk0052b810(const float *pos, int chan, int vol, int p4, int p5, float p6, int p7, float p8, float p9, int p10);
+void PCSoundPlayPositioned(const float *pos, int chan, int vol, int p4, int p5, float p6, int p7, float p8, float p9, int p10);
 
-void NuSoundUnk0052b920(int p1, int p2, int p3, int p4, int p5, float p6, int p7, float p8, float p9);
+void PCSoundPlayPositionedWrapper(int p1, int p2, int p3, int p4, int p5, float p6, int p7, float p8, float p9);
 
-void NuSoundUnk0052b750(int chan, int vol, int p3, int p4, float p5, int p6, float p7, float p8, int p9);
+void PCSoundPlayUnpositioned(int chan, int vol, int p3, int p4, float p5, int p6, float p7, float p8, int p9);
 
-void NuSoundUnk0052b7d0(int p1, int p2, int p3, int p4, float p5, int p6, float p7, float p8);
-extern f32 g_nuSoundFadeStart;
-extern f32 g_nuSoundFadeEnd;
-extern u32 g_nuSoundSeed;
-extern f32 g_nuSoundListenerPos[];
+void PCSoundPlayUnpositionedWrapper(int p1, int p2, int p3, int p4, float p5, int p6, float p7, float p8);
+extern f32 nusound_fade_start;
+extern f32 nusound_fade_end;
+extern u32 nusound_seed;
+extern f32 nusound_special_positions[];
 extern nuvec_s g_listenerLoopPosition;
 
 #define SFX_INFO(i) (((SfxPlayInfo *)g_soundInfo)[i])
@@ -223,21 +223,21 @@ void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
     rumble_release = SFX_INFO(sfx_id).rumble_release;
 
     if (SFX_INFO(sfx_id).falloff_near != 0.0f || SFX_INFO(sfx_id).falloff_far != 0.0f) {
-        saved_fade_start = g_nuSoundFadeStart;
-        saved_fade_end = g_nuSoundFadeEnd;
-        g_nuSoundFadeStart = saved_fade_start * SFX_INFO(sfx_id).falloff_near * 0.5;
-        g_nuSoundFadeEnd = SFX_INFO(sfx_id).falloff_far * saved_fade_end / 15.0;
+        saved_fade_start = nusound_fade_start;
+        saved_fade_end = nusound_fade_end;
+        nusound_fade_start = saved_fade_start * SFX_INFO(sfx_id).falloff_near * 0.5;
+        nusound_fade_end = SFX_INFO(sfx_id).falloff_far * saved_fade_end / 15.0;
     }
 
     listener = (SfxListenerView *)NuSound3GetListener();
-    if (((u32)position < (u32)g_nuSoundListenerPos || (u32)position > (u32)g_nuSoundListenerPos + 0x30) && position != NULL) {
+    if (((u32)position < (u32)nusound_special_positions || (u32)position > (u32)nusound_special_positions + 0x30) && position != NULL) {
         if ((position->x - listener->position.x) * (position->x - listener->position.x) +
                 (position->y - listener->position.y) * (position->y - listener->position.y) +
                 (position->z - listener->position.z) * (position->z - listener->position.z) >
-            g_nuSoundFadeEnd * g_nuSoundFadeEnd) {
+            nusound_fade_end * nusound_fade_end) {
             if (SFX_INFO(sfx_id).falloff_near != 0.0f || SFX_INFO(sfx_id).falloff_far != 0.0f) {
-                g_nuSoundFadeStart = saved_fade_start;
-                g_nuSoundFadeEnd = saved_fade_end;
+                nusound_fade_start = saved_fade_start;
+                nusound_fade_end = saved_fade_end;
             }
             return;
         }
@@ -261,8 +261,8 @@ void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
     voice_volume = (i32)(volume_scale * g_masterVolume);
 
     if (SFX_INFO(sfx_id).pitch_rnd != 0.0f) {
-        f32 pitch_variation = NuRandFloatSeeded(&g_nuSoundSeed) * SFX_INFO(sfx_id).pitch_rnd;
-        if ((NuRandIntSeeded(&g_nuSoundSeed) & 1u) != 0) {
+        f32 pitch_variation = NuRandFloatSeeded(&nusound_seed) * SFX_INFO(sfx_id).pitch_rnd;
+        if ((NuRandIntSeeded(&nusound_seed) & 1u) != 0) {
             pitch_variation = 1.0f + pitch_variation;
         } else {
             pitch_variation = (f32)(1.0 - (f64)pitch_variation * 0.5);
@@ -273,46 +273,46 @@ void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
         }
     }
     if (SFX_INFO(sfx_id).volume_rnd != 0.0f) {
-        f32 volume_factor = 1.0f + NuRandFloatSeeded(&g_nuSoundSeed) * SFX_INFO(sfx_id).volume_rnd;
+        f32 volume_factor = 1.0f + NuRandFloatSeeded(&nusound_seed) * SFX_INFO(sfx_id).volume_rnd;
         voice_volume = (i32)((f64)volume_factor * (f64)voice_volume);
     }
 
     if ((u32)sample_id <= 1599u) {
         if (position != NULL) {
             if (loop != 0) {
-                NuSoundPlay3dLoopSfx((const float *)position, sample_id, voice_volume, voice_volume, pitch_parameter, buzz_timer,
-                                     rumble_strength, rumble_sustain, rumble_release);
+                PCSoundPlayPositionedLoop((const float *)position, sample_id, voice_volume, voice_volume, pitch_parameter, buzz_timer,
+                                          rumble_strength, rumble_sustain, rumble_release);
             } else if (priority != 0) {
-                NuSoundUnk0052b810((const float *)position, sample_id, voice_volume, voice_volume, pitch_parameter, buzz_timer,
-                                   rumble_strength, rumble_sustain, rumble_release, priority);
+                PCSoundPlayPositioned((const float *)position, sample_id, voice_volume, voice_volume, pitch_parameter, buzz_timer,
+                                      rumble_strength, rumble_sustain, rumble_release, priority);
             } else {
-                NuSoundUnk0052b920((i32)position, sample_id, voice_volume, voice_volume, pitch_parameter, buzz_timer, rumble_strength,
-                                   rumble_sustain, rumble_release);
+                PCSoundPlayPositionedWrapper((i32)position, sample_id, voice_volume, voice_volume, pitch_parameter, buzz_timer,
+                                             rumble_strength, rumble_sustain, rumble_release);
             }
         } else {
             volume_left = pan < 0.0f ? voice_volume : (i32)((1.0f - pan) * voice_volume);
             volume_right = pan > 0.0f ? voice_volume : (i32)((1.0f + pan) * voice_volume);
             if (loop == 0) {
                 if (priority != 0) {
-                    NuSoundUnk0052b750(sample_id, volume_left, volume_right, pitch_parameter, buzz_timer, rumble_strength, rumble_sustain,
-                                       rumble_release, priority);
+                    PCSoundPlayUnpositioned(sample_id, volume_left, volume_right, pitch_parameter, buzz_timer, rumble_strength,
+                                            rumble_sustain, rumble_release, priority);
                 } else {
-                    NuSoundUnk0052b7d0(sample_id, volume_left, volume_right, pitch_parameter, buzz_timer, rumble_strength, rumble_sustain,
-                                       rumble_release);
+                    PCSoundPlayUnpositionedWrapper(sample_id, volume_left, volume_right, pitch_parameter, buzz_timer, rumble_strength,
+                                                   rumble_sustain, rumble_release);
                 }
             } else {
                 listener = (SfxListenerView *)NuSound3GetListener();
                 g_listenerLoopPosition = listener->position;
                 NuVecAdd(&g_listenerLoopPosition, &g_listenerLoopPosition, &listener->forward);
-                NuSoundPlay3dLoopSfx((const float *)&g_listenerLoopPosition, sample_id, volume_left, volume_right, pitch_parameter,
-                                     buzz_timer, rumble_strength, rumble_sustain, rumble_release);
+                PCSoundPlayPositionedLoop((const float *)&g_listenerLoopPosition, sample_id, volume_left, volume_right, pitch_parameter,
+                                          buzz_timer, rumble_strength, rumble_sustain, rumble_release);
             }
         }
     }
 
     if (SFX_INFO(sfx_id).falloff_near != 0.0f || SFX_INFO(sfx_id).falloff_far != 0.0f) {
-        g_nuSoundFadeStart = saved_fade_start;
-        g_nuSoundFadeEnd = saved_fade_end;
+        nusound_fade_start = saved_fade_start;
+        nusound_fade_end = saved_fade_end;
     }
 }
 
@@ -332,9 +332,9 @@ i32 NuFParPushCom(NUFPAR *parser, void *commands);
 
 i32 NuFParGetInt(NUFPAR *parser);
 
-void *NuSoundParseReverbEffect(NUFPAR *parser, void *buffer, void *ptr);
+void *fun_00698b40(NUFPAR *parser, void *buffer, void *ptr);
 
-void *NuSoundCreateReverbEffect(void *buffer, void *ptr);
+void *fun_00698b10(void *buffer, void *ptr);
 
 typedef struct SoundGroup {
     i16 first_sample;
@@ -352,7 +352,7 @@ static f32 g_audioVersion;
 extern i32 num_reverb_defs;
 extern REVERBDEF reverb_defs[];
 extern char reverb_buffer[];
-extern char reverb_ptr[];
+extern char plathitid[];
 extern char g_audioBasePath[];
 extern char audioCom[];
 
@@ -437,10 +437,10 @@ void fnAudioAudio(NUFPAR *fpar) {
 }
 
 extern SFX_FILE_INFO *g_sfxFileInfo;
-extern i32 g_sfxFileCount;
+extern i32 SfxFileCount;
 static i32 g_numSfxNames = 0;
 extern char g_sfxFilenameSlots[][64];
-static i32 g_unk00a2359c = 0;
+static i32 g_sfxEntIdx = 0;
 extern i32 g_sfxRefCounts[];
 
 __declspec(noinline) u32 SfxNameHash(const char *str) {
@@ -510,7 +510,7 @@ void fnAudioSample(NUFPAR *fpar) {
 
             if ((SFXE.flags & 0xc0000) == 0) {
                 i = 0;
-                for (; i < g_unk00a2359c; i++) {
+                for (; i < g_sfxEntIdx; i++) {
                     if (NuStrICmp(g_sfxFileInfo[i].filename, path) == 0) {
                         SFXE.flags = (SFXE.flags & ~0x7fffu) | (i & 0x7fff);
                         SFXE.f3c = g_sfxFileInfo[i].filename;
@@ -518,28 +518,28 @@ void fnAudioSample(NUFPAR *fpar) {
                         break;
                     }
                 }
-                if (i == g_unk00a2359c) {
-                    g_sfxFileInfo[g_unk00a2359c].filename = g_sfxFilenameSlots[g_numSfxNames];
-                    g_sfxFileInfo[g_unk00a2359c].pitch = 0x75a;
-                    g_sfxFileInfo[g_unk00a2359c].index = i - g_sfxFileCount + 0x1000;
-                    g_sfxFileInfo[g_unk00a2359c].static_sample = 0;
+                if (i == g_sfxEntIdx) {
+                    g_sfxFileInfo[g_sfxEntIdx].filename = g_sfxFilenameSlots[g_numSfxNames];
+                    g_sfxFileInfo[g_sfxEntIdx].pitch = 0x75a;
+                    g_sfxFileInfo[g_sfxEntIdx].index = i - SfxFileCount + 0x1000;
+                    g_sfxFileInfo[g_sfxEntIdx].static_sample = 0;
                     NuStrNCpy(g_sfxFilenameSlots[g_numSfxNames++], path, 0x40);
-                    g_sfxRefCounts[g_unk00a2359c] = 1;
-                    SFXE.f3c = g_sfxFileInfo[g_unk00a2359c].filename;
-                    SFXE.flags = (SFXE.flags & ~0x7fffu) | (g_unk00a2359c & 0x7fff);
-                    g_unk00a2359c++;
+                    g_sfxRefCounts[g_sfxEntIdx] = 1;
+                    SFXE.f3c = g_sfxFileInfo[g_sfxEntIdx].filename;
+                    SFXE.flags = (SFXE.flags & ~0x7fffu) | (g_sfxEntIdx & 0x7fff);
+                    g_sfxEntIdx++;
                 }
             } else {
                 SFXE.flags = (SFXE.flags & ~0x7fffu) | (-1 & 0x7fff);
                 i = 0;
-                for (; i < g_unk00a2359c; i++) {
+                for (; i < g_sfxEntIdx; i++) {
                     if (NuStrICmp(g_sfxFileInfo[i].filename, path) == 0) {
                         SFXE.f3c = g_sfxFileInfo[i].filename;
                         g_sfxRefCounts[i]++;
                         break;
                     }
                 }
-                if (i == g_unk00a2359c) {
+                if (i == g_sfxEntIdx) {
                     NuStrNCpy(g_sfxFilenameSlots[g_numSfxNames++], path, 0x40);
                     SFXE.f3c = g_sfxFilenameSlots[g_numSfxNames - 1];
                 }
@@ -631,7 +631,7 @@ void fnAudioSample(NUFPAR *fpar) {
     }
     SFXE.flags &= ~0x100000u;
     SFXE.flags |= 0x200000u;
-    NuMemCpy(&g_soundInfoDefaults[g_soundNameIndex], &SFXE, 0x40);
+    PCByteCopy(&g_soundInfoDefaults[g_soundNameIndex], &SFXE, 0x40);
     g_soundNameIndex++;
 #undef SFXE
 }
@@ -640,8 +640,8 @@ void fnReverb(NUFPAR *fpar) {
     NuFParGetWord(fpar);
     if (num_reverb_defs < 0x40) {
         NuStrNCpy(reverb_defs[num_reverb_defs].name, fpar->word_buf, 0x20);
-        void *effect = NuSoundParseReverbEffect(fpar, reverb_buffer, reverb_ptr);
-        if (effect != 0 || (effect = NuSoundCreateReverbEffect(reverb_buffer, reverb_ptr)) != 0) {
+        void *effect = fun_00698b40(fpar, reverb_buffer, plathitid);
+        if (effect != 0 || (effect = fun_00698b10(reverb_buffer, plathitid)) != 0) {
             reverb_defs[num_reverb_defs++].effect = effect;
         }
     }
@@ -741,7 +741,7 @@ extern char g_reverbBase[];
 extern char *g_reverbBufPtr;
 extern char g_audioCom2[];
 extern i32 g_sfxEntIdx;
-extern i32 g_sfxFlag;
+extern i32 NOSOUND;
 extern char g_sfxClear[];
 
 NUFPAR *NuFParCreate(char *filename);
@@ -754,7 +754,7 @@ void NuFParDestroy(NUFPAR *parser);
 
 void NuSound3SetSampleTable(SFX_FILE_INFO *e, i32 a, i32 b);
 
-void NuSoundUnk0052be10(char *p, i32 n);
+void NuSound3SetRequestTable(char *p, i32 n);
 
 void LoadAudioConfig(char *filename, i32 a, i32 b) {
     NUFPAR *fpar;
@@ -779,16 +779,16 @@ void LoadAudioConfig(char *filename, i32 a, i32 b) {
     g_sfxFileInfo[count].index = -1;
     NuSound3SetSampleTable(g_sfxFileInfo, a, b);
     memset(g_sfxClear, 0, 0xc8);
-    if (g_sfxFlag == 0) {
-        NuSoundUnk0052be10(g_sfxClear, 100);
+    if (NOSOUND == 0) {
+        NuSound3SetRequestTable(g_sfxClear, 100);
     }
     NuSound3Update();
 }
 
-extern SFX_FILE_INFO *g_sfxFileTable;
+extern SFX_FILE_INFO *SfxFileTable;
 extern char g_sfxConfigFilename[];
 extern u16 g_globalSfxBits[];
-extern u16 g_sfxBits[];
+extern u16 SfxBits[];
 
 void InitSfx(VARIPTR *cursor, VARIPTR end, const char *file) {
     i32 i;
@@ -811,8 +811,8 @@ void InitSfx(VARIPTR *cursor, VARIPTR end, const char *file) {
     }
     g_sfxEntIdx = 0;
     g_soundNameIndex = 0;
-    for (i = 0; i < g_sfxFileCount; ++i) {
-        g_sfxFileInfo[i] = g_sfxFileTable[i];
+    for (i = 0; i < SfxFileCount; ++i) {
+        g_sfxFileInfo[i] = SfxFileTable[i];
         g_sfxFileInfo[i].index = i;
         NuStrCpy(g_sfxFilenameSlots[i], g_sfxFileInfo[i].filename);
         ++g_sfxEntIdx;
@@ -834,7 +834,7 @@ void InitSfx(VARIPTR *cursor, VARIPTR end, const char *file) {
             }
         }
     }
-    NuMemCpy(g_sfxBits, g_globalSfxBits, 200);
+    PCByteCopy(SfxBits, g_globalSfxBits, 200);
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -856,7 +856,7 @@ void Unk_00550ac0(void) {
 }
 
 i32 Unk_00550ad0(void) {
-    return g_unk00a2359c;
+    return g_sfxEntIdx;
 }
 
 i32 Unk_00550ae0(void) {
@@ -934,17 +934,17 @@ void Unk_00550c30(f32 value) {
 }
 
 extern f32 MusicVolume;
-extern i32 g_unk00a235bc;
-extern i32 g_unk00a235c0;
+extern i32 NOSOUND;
+extern i32 NOMUSIC;
 
 void NuSoundUnk0052bb70(int which, int vol);
 
 // from saga-pc gameapi/gameliball.cpp
 void SetMusicVolume(f32 volume) {
-    if (g_unk00a235bc == 0 && g_unk00a235c0 == 0) {
+    if (NOSOUND == 0 && NOMUSIC == 0) {
         MusicVolume = volume;
         if (Music.state == MUSIC_PLAYBACK_PLAYING) {
-            NuSoundUnk0052bb70(Music.primary_stream, (i32)((f32)g_sfxFileTable[Music.current_track].index * volume));
+            NuSoundUnk0052bb70(Music.primary_stream, (i32)((f32)SfxFileTable[Music.current_track].index * volume));
         }
     }
 }
@@ -1045,7 +1045,7 @@ void MusicSeekOffset(i32 track, f32 seek_offset) {
             (&Music.stream_ready)[Music.primary_stream] = 0;
             if (Music.transition_frames >= 0x40) {
                 Music.pause_requested = 0;
-                MusicPlayStream(Music.primary_stream, track, (i32)((f32)g_sfxFileTable[track].index * MusicVolume), seek_offset, 1);
+                MusicPlayStream(Music.primary_stream, track, (i32)((f32)SfxFileTable[track].index * MusicVolume), seek_offset, 1);
                 Music.seek_offset = 0.0f;
                 Music.transition_frames = 0;
             } else {
@@ -1062,7 +1062,7 @@ void MusicSeekOffset(i32 track, f32 seek_offset) {
         Music.pause_requested = 0;
         Music.transition_frames = 0;
         (&Music.stream_ready)[Music.primary_stream] = 0;
-        MusicPlayStream(Music.primary_stream, track, (i32)((f32)g_sfxFileTable[track].index * MusicVolume), seek_offset, 1);
+        MusicPlayStream(Music.primary_stream, track, (i32)((f32)SfxFileTable[track].index * MusicVolume), seek_offset, 1);
     }
 }
 
@@ -1094,12 +1094,12 @@ i32 NuSoundGetStereoStreamStatus(i32 stream);
 
 void NuSound3FlushLoops(void);
 
-void NuSoundMgrUnklb1x00536140(void);
+void NuSoundMgrUnk0052c5e0(void);
 
 void FUN_00551170(void) {
     SoundStopMusic();
     NuSound3FlushLoops();
-    NuSoundMgrUnklb1x00536140();
+    NuSoundMgrUnk0052c5e0();
     NuSound3Update();
 }
 
@@ -1162,23 +1162,23 @@ int NuSoundUnk0052bb50(int which);
 // from saga-pc gameapi/gameliball.cpp
 i32 PlayCutMusic(i32 track, i32 state, void *context) {
     i32 started = 0;
-    if (g_unk00a235bc != 0 || g_unk00a235c0 != 0) {
+    if (NOSOUND != 0 || NOMUSIC != 0) {
         return 0;
     }
-    if (track >= 0 && track <= g_sfxFileCount - 1) {
+    if (track >= 0 && track <= SfxFileCount - 1) {
         Music.transition_frames = 0;
         Music.queued_track = (i16)track;
         (&Music.stream_ready)[1 - Music.primary_stream] = 6;
         NuSound3CancelCheckStereo();
         NuSoundUnk0052bb50(Music.primary_stream);
-        NuSoundUnk0052bb70(Music.primary_stream, (i32)((f32)g_sfxFileTable[track].index * g_unk00931a2c));
+        NuSoundUnk0052bb70(Music.primary_stream, (i32)((f32)SfxFileTable[track].index * g_unk00931a2c));
         if (Music.requested_track == track && Music.pause_requested == 0 && NuSoundGetStereoStreamStatus(1 - Music.primary_stream) != 2) {
             NuSoundUnk0052bb30(1 - Music.primary_stream);
-            NuSoundUnk0052bb70(1 - Music.primary_stream, (i32)((f32)g_sfxFileTable[track].index * g_unk00931a2c));
+            NuSoundUnk0052bb70(1 - Music.primary_stream, (i32)((f32)SfxFileTable[track].index * g_unk00931a2c));
             NuSound3Update();
         } else {
             started = 1;
-            PlayAMusic(1 - Music.primary_stream, track, (i32)((f32)g_sfxFileTable[track].index * g_unk00931a2c), 0);
+            PlayAMusic(1 - Music.primary_stream, track, (i32)((f32)SfxFileTable[track].index * g_unk00931a2c), 0);
         }
         Music.transition = 1.0f;
         Music.requested_track = -1;
@@ -1201,11 +1201,11 @@ void PlayAltGameMusic(i32 track) {
     Music.update_delay = 1;
     if (Music.requested_track == track && Music.pause_requested == 0) {
         NuSoundUnk0052bb30(1 - Music.primary_stream);
-        NuSoundUnk0052bb70(1 - Music.primary_stream, (i32)((f32)g_sfxFileTable[track].index * MusicVolume));
+        NuSoundUnk0052bb70(1 - Music.primary_stream, (i32)((f32)SfxFileTable[track].index * MusicVolume));
         NuSound3Update();
         Music.resume_track = -1;
     } else {
-        PlayAMusic(1 - Music.primary_stream, track, (i32)((f32)g_sfxFileTable[track].index * MusicVolume), 0);
+        PlayAMusic(1 - Music.primary_stream, track, (i32)((f32)SfxFileTable[track].index * MusicVolume), 0);
     }
 }
 
@@ -1309,15 +1309,15 @@ void PauseGameSfx(void) {
     NuSound3SetSFXPitch(0);
 }
 
-extern int g_unk00922be0;
+extern int PCStereoChannel1B;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
 void PlayMusic(i32 track, i32 mode) {
-    if (g_unk00a235bc != 0 || g_unk00a235c0 != 0) {
+    if (NOSOUND != 0 || NOMUSIC != 0) {
         return;
     }
-    if (track < 0 || track > g_sfxFileCount - 1) {
+    if (track < 0 || track > SfxFileCount - 1) {
         Music.primary_stream = (i16)(1 - Music.primary_stream);
         Music.restore_requested = 0;
         Music.state = mode == 3 ? MUSIC_PLAYBACK_CROSSFADE_FAST : MUSIC_PLAYBACK_CROSSFADE;
@@ -1329,7 +1329,7 @@ void PlayMusic(i32 track, i32 mode) {
     Music.queued_track = Music.current_track;
     Music.current_track = (i16)track;
     Music.transition_frames = 0;
-    if (Music.state != MUSIC_PLAYBACK_STOPPED && mode != 1 && g_unk00922be0 != -1) {
+    if (Music.state != MUSIC_PLAYBACK_STOPPED && mode != 1 && PCStereoChannel1B != -1) {
         Music.primary_stream = (i16)(1 - Music.primary_stream);
         (&Music.stream_ready)[Music.primary_stream] = 0;
         if (Music.requested_track == track && Music.pause_requested == 0) {
@@ -1351,13 +1351,13 @@ void PlayMusic(i32 track, i32 mode) {
     if (Music.requested_track == track && Music.state != MUSIC_PLAYBACK_DUAL_STREAM) {
         Music.primary_stream = (i16)(1 - Music.primary_stream);
     }
-    NuSoundUnk0052bb10(1 - Music.primary_stream);
+    NuSound3StopStereoStream(1 - Music.primary_stream);
     if (Music.requested_track == track && Music.pause_requested == 0 && NuSoundGetStereoStreamStatus(Music.primary_stream) != 2) {
         NuSoundUnk0052bb30(Music.primary_stream);
-        NuSoundUnk0052bb70(Music.primary_stream, (i32)((f32)g_sfxFileTable[track].index * MusicVolume));
+        NuSoundUnk0052bb70(Music.primary_stream, (i32)((f32)SfxFileTable[track].index * MusicVolume));
         NuSound3Update();
     } else {
-        PlayAMusic(Music.primary_stream, track, (i32)((f32)g_sfxFileTable[track].index * MusicVolume), 0);
+        PlayAMusic(Music.primary_stream, track, (i32)((f32)SfxFileTable[track].index * MusicVolume), 0);
     }
     Music.pause_requested = 0;
     Music.transition = 1.0f;
@@ -1381,7 +1381,7 @@ void SwapMusic(i32 mode) {
     track = Music.current_track;
     NuSoundUnk0052bb30(Music.primary_stream);
     if (mode == 1) {
-        NuSoundUnk0052bb70(Music.primary_stream, (i32)((f32)g_sfxFileTable[track].index * MusicVolume));
+        NuSoundUnk0052bb70(Music.primary_stream, (i32)((f32)SfxFileTable[track].index * MusicVolume));
         NuSoundUnk0052bb50(1 - Music.primary_stream);
         NuSoundUnk0052bb70(1 - Music.primary_stream, 0);
         Music.transition = 1.0f;
@@ -1392,7 +1392,7 @@ void SwapMusic(i32 mode) {
         } else {
             Music.transition = 0.0f;
         }
-        NuSoundUnk0052bb70(Music.primary_stream, (i32)((f32)g_sfxFileTable[track].index * Music.transition));
+        NuSoundUnk0052bb70(Music.primary_stream, (i32)((f32)SfxFileTable[track].index * Music.transition));
         Music.state = mode == 3 ? 6 : 5;
     }
     NuSound3Update();
@@ -1610,8 +1610,8 @@ void GenDebMomAdjFromPosRevTree(DEBRISKEY *key, DEBRIS_INFO *effect, DEBRISPARTI
 
 extern u32 debris_trash_size;
 extern i32 EDPP_MAX_DMADEBTYPES;
-extern i32 debrischunksglass;
-extern i32 debrischunks;
+extern i32 g_unk00931fe8;
+extern i32 g_unk00931fe4;
 extern u32 debris_trash_space;
 
 struct CopyMtl {
@@ -1662,8 +1662,8 @@ void DebrisReserveTrashableSpace(VARIPTR *buffer, VARIPTR end, i32 chunk_count, 
     if (debris_trash_space == 0) {
         u32 start = (buffer->addr + 0x7f) & ~0x7f;
         buffer->addr = start;
-        debrischunks = chunk_count;
-        debrischunksglass = glass_chunk_count;
+        g_unk00931fe4 = chunk_count;
+        g_unk00931fe8 = glass_chunk_count;
         debris_trash_space = start;
         buffer->addr += EDPP_MAX_DMADEBTYPES * 0xa4c + chunk_count * 0x430 + glass_chunk_count * 0x1b0;
         debris_trash_size = buffer->addr - start;
@@ -1672,18 +1672,18 @@ void DebrisReserveTrashableSpace(VARIPTR *buffer, VARIPTR end, i32 chunk_count, 
 struct debris_particle_chunk_s;
 extern struct debris_particle_chunk_s **freedebchunks;
 extern struct debris_particle_chunk_s **freedebchunksglass;
-extern DEBRIS_RENDER_CHUNK *ParticleChunkToRender;
+extern DEBRIS_RENDER_CHUNK *g_unk00a23584;
 extern i32 freedebchkptr;
-extern i32 freedebchkptrg;
+extern i32 g_unk00a0a434;
 extern struct debris_part_header_s **DmaDebTypes;
 
 i32 NuTexRead(char *path, VARIPTR *buf, VARIPTR buf_end);
 
 extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
 
-extern i32 freechunkcontrolsptr;
+extern i32 g_unk00a0a250;
 
-extern DEBRIS_CHUNK_CONTROL *debris_chunk_control_stack[2];
+extern DEBRIS_CHUNK_CONTROL *g_unk009f2320[2];
 
 // The trash space's overflow report, compiled out. The test in front of it is
 // what tells DebrisSetup2's compile that the end is read.
@@ -1696,7 +1696,7 @@ struct debris_particle_chunk_s *CreateDmaParticleSetGlass(void *memory, i32 *siz
 
 struct debris_particle_chunk_s *CreateDmaParticleSet(void *memory, i32 *size);
 
-extern DEBRIS_CHUNK_CONTROL **freechunkcontrols;
+extern DEBRIS_CHUNK_CONTROL **g_unk009e5918;
 
 extern DEBRIS_CHUNK_CONTROL *debris_chunk_controls;
 
@@ -1717,21 +1717,21 @@ void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
         buffer->addr = (buffer->addr + 0xf) & ~0xf;
         cursor = buffer->addr;
     }
-    memset(debris_chunk_controls, 0, (debrischunks + debrischunksglass) * 2 * sizeof(DEBRIS_CHUNK_CONTROL));
-    memset(freechunkcontrols, 0, (debrischunks + debrischunksglass) * 2 * sizeof(DEBRIS_CHUNK_CONTROL *));
-    memset(freedebchunks, 0, debrischunks * sizeof(debris_particle_chunk_s *));
-    memset(freedebchunksglass, 0, debrischunksglass * sizeof(debris_particle_chunk_s *));
-    memset(ParticleChunkToRender, 0, (debrischunks + debrischunksglass) * sizeof(DEBRIS_RENDER_CHUNK));
-    for (i = 0; i < debrischunks; ++i) {
+    memset(debris_chunk_controls, 0, (g_unk00931fe4 + g_unk00931fe8) * 2 * sizeof(DEBRIS_CHUNK_CONTROL));
+    memset(g_unk009e5918, 0, (g_unk00931fe4 + g_unk00931fe8) * 2 * sizeof(DEBRIS_CHUNK_CONTROL *));
+    memset(freedebchunks, 0, g_unk00931fe4 * sizeof(debris_particle_chunk_s *));
+    memset(freedebchunksglass, 0, g_unk00931fe8 * sizeof(debris_particle_chunk_s *));
+    memset(g_unk00a23584, 0, (g_unk00931fe4 + g_unk00931fe8) * sizeof(DEBRIS_RENDER_CHUNK));
+    for (i = 0; i < g_unk00931fe4; ++i) {
         freedebchunks[i] = CreateDmaParticleSet((void *)cursor, &size);
         cursor += size;
     }
-    for (i = 0; i < debrischunksglass; ++i) {
+    for (i = 0; i < g_unk00931fe8; ++i) {
         freedebchunksglass[i] = CreateDmaParticleSetGlass((void *)cursor, &size);
         cursor += size;
     }
     freedebchkptr = 0;
-    freedebchkptrg = 0;
+    g_unk00a0a434 = 0;
     for (i = 0; i < EDPP_MAX_DMADEBTYPES; ++i) {
         DmaDebTypes[i] = CreateDmaPartEffectList((void *)cursor, &size);
         cursor += size;
@@ -1744,18 +1744,18 @@ void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
         debris_trash_size = cursor - buffer->addr;
         buffer->addr = cursor;
     }
-    debris_chunk_control_stack[0] = NULL;
-    debris_chunk_control_stack[1] = NULL;
-    for (i = 0; i < (debrischunks + debrischunksglass) * 2; ++i) {
-        freechunkcontrols[i] = &debris_chunk_controls[i];
+    g_unk009f2320[0] = NULL;
+    g_unk009f2320[1] = NULL;
+    for (i = 0; i < (g_unk00931fe4 + g_unk00931fe8) * 2; ++i) {
+        g_unk009e5918[i] = &debris_chunk_controls[i];
     }
-    freechunkcontrolsptr = 0;
-    for (i = 0; i < (debrischunks + debrischunksglass); ++i) {
-        ParticleChunkToRender[i].particle_chunk = NULL;
-        ParticleChunkToRender[i].effect = NULL;
-        ParticleChunkToRender[i].key = NULL;
-        ParticleChunkToRender[i].previous = NULL;
-        ParticleChunkToRender[i].next = NULL;
+    g_unk00a0a250 = 0;
+    for (i = 0; i < (g_unk00931fe4 + g_unk00931fe8); ++i) {
+        g_unk00a23584[i].particle_chunk = NULL;
+        g_unk00a23584[i].effect = NULL;
+        g_unk00a23584[i].key = NULL;
+        g_unk00a23584[i].previous = NULL;
+        g_unk00a23584[i].next = NULL;
     }
     for (i = 0; i < 5; ++i) {
         ParticleChunkRenderStack[i] = NULL;
@@ -2332,12 +2332,12 @@ typedef struct debris_particle_chunk_s DEBRIS_PARTICLE_CHUNK;
 void RemoveAnyChunkControls(DEBRIS_PARTICLE_CHUNK *chunk) {
     i32 i;
     for (i = 0; i < 2; ++i) {
-        DEBRIS_CHUNK_CONTROL *control = debris_chunk_control_stack[i];
+        DEBRIS_CHUNK_CONTROL *control = g_unk009f2320[i];
         while (control != NULL) {
             DEBRIS_CHUNK_CONTROL *next = control->next;
             if (control->particle_chunk == chunk) {
-                RemoveChunkControlFromStack(control, &debris_chunk_control_stack[i]);
-                freechunkcontrols[--freechunkcontrolsptr] = control;
+                RemoveChunkControlFromStack(control, &g_unk009f2320[i]);
+                g_unk009e5918[--g_unk00a0a250] = control;
                 control->particle_chunk = NULL;
             }
             control = next;
@@ -2426,32 +2426,32 @@ void DebFreeChunksInstantly(i32 *handle) {
     FUN_00551fe0();
     for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
         RemoveAnyChunkControls(debkeydata[*handle].particle_chunks[i]);
-        freechunkcontrols[freechunkcontrolsptr]->particle_chunk = debkeydata[*handle].particle_chunks[i];
+        g_unk009e5918[g_unk00a0a250]->particle_chunk = debkeydata[*handle].particle_chunks[i];
         if (effect->particle_type == 7) {
-            freechunkcontrols[freechunkcontrolsptr]->active = 9;
+            g_unk009e5918[g_unk00a0a250]->active = 9;
         } else {
-            freechunkcontrols[freechunkcontrolsptr]->active = 2;
+            g_unk009e5918[g_unk00a0a250]->active = 2;
         }
-        freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
+        g_unk009e5918[g_unk00a0a250]->owner = NULL;
         if (effect->time_group == 4) {
-            freechunkcontrols[freechunkcontrolsptr]->expiry_time = panelglobaltime;
+            g_unk009e5918[g_unk00a0a250]->expiry_time = panelglobaltime;
             panel_time = 1;
         } else {
-            freechunkcontrols[freechunkcontrolsptr]->expiry_time = globaltime;
+            g_unk009e5918[g_unk00a0a250]->expiry_time = globaltime;
             panel_time = 0;
         }
-        control = freechunkcontrols[freechunkcontrolsptr];
-        AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-        ++freechunkcontrolsptr;
+        control = g_unk009e5918[g_unk00a0a250];
+        AddChunkControlToStack(control, &g_unk009f2320[panel_time]);
+        ++g_unk00a0a250;
     }
     g_unk00a236e4 = 0;
-    for (i = 0; i < debrischunks + debrischunksglass; ++i) {
-        if (ParticleChunkToRender[i].particle_chunk == debkeydata[*handle].particle_chunks[0]) {
+    for (i = 0; i < g_unk00931fe4 + g_unk00931fe8; ++i) {
+        if (g_unk00a23584[i].particle_chunk == debkeydata[*handle].particle_chunks[0]) {
             if (debkeydata[*handle].visible != 0) {
-                RemoveChunkFromRenderStack(&ParticleChunkToRender[i], &ParticleChunkRenderStack[effect->time_group]);
+                RemoveChunkFromRenderStack(&g_unk00a23584[i], &ParticleChunkRenderStack[effect->time_group]);
             }
-            ParticleChunkToRender[i].particle_chunk = NULL;
-            ParticleChunkToRender[i].effect = NULL;
+            g_unk00a23584[i].particle_chunk = NULL;
+            g_unk00a23584[i].effect = NULL;
         }
     }
     for (i = 0; i < debkeydata[*handle].allocated_chunk_count; ++i) {
@@ -2470,29 +2470,29 @@ void DebFreeOrphansInstantly(DEBRIS_INFO *effect) {
     i32 panel_time;
     DEBRIS_CHUNK_CONTROL *control;
     FUN_00551fe0();
-    for (i = 0; i < debrischunks + debrischunksglass; ++i) {
-        if (ParticleChunkToRender[i].key == NULL && ParticleChunkToRender[i].effect == effect) {
-            RemoveAnyChunkControls(ParticleChunkToRender[i].particle_chunk);
-            freechunkcontrols[freechunkcontrolsptr]->particle_chunk = ParticleChunkToRender[i].particle_chunk;
+    for (i = 0; i < g_unk00931fe4 + g_unk00931fe8; ++i) {
+        if (g_unk00a23584[i].key == NULL && g_unk00a23584[i].effect == effect) {
+            RemoveAnyChunkControls(g_unk00a23584[i].particle_chunk);
+            g_unk009e5918[g_unk00a0a250]->particle_chunk = g_unk00a23584[i].particle_chunk;
             if (effect->particle_type == 7) {
-                freechunkcontrols[freechunkcontrolsptr]->active = 9;
+                g_unk009e5918[g_unk00a0a250]->active = 9;
             } else {
-                freechunkcontrols[freechunkcontrolsptr]->active = 2;
+                g_unk009e5918[g_unk00a0a250]->active = 2;
             }
-            freechunkcontrols[freechunkcontrolsptr]->owner = NULL;
+            g_unk009e5918[g_unk00a0a250]->owner = NULL;
             if (effect->time_group == 4) {
-                freechunkcontrols[freechunkcontrolsptr]->expiry_time = panelglobaltime;
+                g_unk009e5918[g_unk00a0a250]->expiry_time = panelglobaltime;
                 panel_time = 1;
             } else {
-                freechunkcontrols[freechunkcontrolsptr]->expiry_time = globaltime;
+                g_unk009e5918[g_unk00a0a250]->expiry_time = globaltime;
                 panel_time = 0;
             }
-            control = freechunkcontrols[freechunkcontrolsptr];
-            AddChunkControlToStack(control, &debris_chunk_control_stack[panel_time]);
-            ++freechunkcontrolsptr;
-            RemoveChunkFromRenderStack(&ParticleChunkToRender[i], &ParticleChunkRenderStack[effect->time_group]);
-            ParticleChunkToRender[i].particle_chunk = NULL;
-            ParticleChunkToRender[i].effect = NULL;
+            control = g_unk009e5918[g_unk00a0a250];
+            AddChunkControlToStack(control, &g_unk009f2320[panel_time]);
+            ++g_unk00a0a250;
+            RemoveChunkFromRenderStack(&g_unk00a23584[i], &ParticleChunkRenderStack[effect->time_group]);
+            g_unk00a23584[i].particle_chunk = NULL;
+            g_unk00a23584[i].effect = NULL;
         }
     }
     g_unk00a236e4 = 0;
@@ -2794,7 +2794,7 @@ void NuMtxTranslate(numtx_s *m, nuvec_s *v);
 void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
 extern i32 g_unk00a23740;
 
-void SetUnk00a23740(i32 v) {
+void DebrisSetRenderGroup(i32 v) {
     g_unk00a23740 = v;
 }
 
@@ -2858,10 +2858,10 @@ DEBRISKEY *FUN_00554bb0(i32 id) {
     return NULL;
 }
 
-extern f32 g_debrisSetterF32;
+extern f32 debris_time_increment;
 
 void SetDebrisF32(f32 v) {
-    g_debrisSetterF32 = v;
+    debris_time_increment = v;
 }
 
 struct debris_part_header_s {
@@ -2904,12 +2904,12 @@ void DebrisTimeSlip(i32 group) {
     i32 glass;
     if (group == 0) {
         globaltime = debris_render_global_time;
-        for (control = debris_chunk_control_stack[0]; control != NULL; control = control->next) {
+        for (control = g_unk009f2320[0]; control != NULL; control = control->next) {
             control->expiry_time -= 800.0;
         }
     } else if (group == 1) {
         panelglobaltime = debris_render_panel_time;
-        for (control = debris_chunk_control_stack[1]; control != NULL; control = control->next) {
+        for (control = g_unk009f2320[1]; control != NULL; control = control->next) {
             control->expiry_time -= 800.0;
         }
     }

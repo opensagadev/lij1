@@ -111,18 +111,7 @@ void GizTurrets_PostLoad(void *world, void *sys_ptr);
 
 void GizTurrets_AddLevelSfx(void *, void *system_ptr, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 
-void GizTurret_Activate(GIZMO *gizmo, i32 active) {
-    if (gizmo != NULL) {
-        GIZTURRET_s *turret = (GIZTURRET_s *)gizmo->object;
-        turret->active = active != 0;
-        if (turret->active) {
-            turret->b4 = 0;
-            turret->b5 = 0;
-            turret->fired = 0;
-            turret->b12e = turret->b12f;
-        }
-    }
-}
+void GizmoTurret_Activate(GIZMO *gizmo, i32 active);
 
 i32 GizTurret_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
 
@@ -223,7 +212,7 @@ void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 i32 IsSfxLooping(i32 id);
 
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
-extern u32 g_unk0093312c;
+extern u32 GAMEPAD_ACTION;
 extern f32 g_unklb1x00967a20;
 extern u16 g_unklb1x00967ad0;
 extern i32 MiniCutCam;
@@ -296,7 +285,7 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *pos
 void Hint_SetComplete(i32 id);
 
 void NewBuzz(nupad_s *pad, f32 duration, i32 a);
-extern nuvec_s g_unk009334b0;
+extern nuvec_s v010;
 extern i32 g_unklb1x00960d98;
 extern Unklb1x_661_d60Player *Player[];
 
@@ -349,7 +338,7 @@ i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position, i32 
         }
         if (*(u16 *)(t + 0x10c) != 0 && ((*(u16 *)(t + 0x13a) & 0x400) == 0 || (*(u32 *)(t + 0x108) & 0x40000) != 0)) {
             NuVecAdd(&position, &centre, (nuvec_s *)(t + 0x114));
-            NuVecRotateX(&direction, &g_unk009334b0, *(u16 *)(t + 0x110));
+            NuVecRotateX(&direction, &v010, *(u16 *)(t + 0x110));
             NuVecRotateY(&direction, &direction, *(u16 *)(t + 0x112));
             AddPickups(*(u16 *)(t + 0x10c), 0, 0, 0, &position, &direction, 2.0f, -1, *(f32 *)(t + 0x120), 2000000.0f, NULL, 1, 0);
             *(u16 *)(t + 0x13a) |= 0x400;
@@ -689,7 +678,7 @@ typedef struct GIZMOSYS_s GIZMOSYS;
 
 void GizTurrets_Draw(void *world, void *sys, f32 dt);
 
-void GizTurrets_Reset(void *world, void *sys, void *progress);
+void GizTurrets_ResetAll(void *world, void *sys, void *progress);
 
 void *GizTurrets_ReserveBufferSpace(void *world);
 
@@ -713,7 +702,7 @@ ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
     addtype.fns.get_output_fn = GizTurret_GetOutput;
     addtype.fns.get_output_name_fn = GizTurret_GetOutputName;
     addtype.fns.get_num_outputs_fn = GizTurret_GetNumOutputs;
-    addtype.fns.activate_fn = GizTurret_Activate;
+    addtype.fns.activate_fn = GizmoTurret_Activate;
     addtype.fns.activate_rev_fn = GizTurret_ActivateRev;
     addtype.fns.set_visibility_fn = GizTurret_SetVisibility;
     addtype.fns.get_visibility_fn = NULL;
@@ -725,7 +714,7 @@ ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
     addtype.fns.allocate_progress_data_fn = GizTurrets_AllocateProgressData;
     addtype.fns.clear_progress_fn = GizTurrets_ClearProgress;
     addtype.fns.store_progress_fn = GizTurrets_StoreProgress;
-    addtype.fns.reset_fn = GizTurrets_Reset;
+    addtype.fns.reset_fn = GizTurrets_ResetAll;
     addtype.fns.reserve_buffer_space_fn = GizTurrets_ReserveBufferSpace;
     addtype.fns.load_fn = GizTurrets_Load;
     addtype.fns.pre_load_fn = NULL;

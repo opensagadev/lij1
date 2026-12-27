@@ -214,7 +214,7 @@ struct HubFadeSystem {
     void SetStage(char stage);
 };
 
-extern HubFadeSystem g_unk00ac169c;
+extern HubFadeSystem FadeSys;
 
 void Hub_StartLevelEntry(char *level) {
     i32 flag = 0;
@@ -228,16 +228,16 @@ void Hub_StartLevelEntry(char *level) {
         *(i16 *)((char *)g_unklb1x009c971c + 0xf4) = *(i16 *)(CurLevelData + 0x62);
         CurLevelData = 0;
         NewCutScene(g_unklb1x009c971c, *(void **)((char *)WORLD + 0x2af0), 0, 0);
-        if (g_unk0096f864 != 0) {
+        if (GameMenuLevel != 0) {
             do {
                 BackupMenu();
-            } while (g_unk0096f864 != 0);
+            } while (GameMenuLevel != 0);
         }
     } else {
         g_unklb1x009ca990 = 1;
         HubFadeType t = HUBFADE_6;
-        g_unk00ac169c.SetFade(t, 2);
-        g_unk00ac169c.SetStage(2);
+        FadeSys.SetFade(t, 2);
+        FadeSys.SetStage(2);
         g_unk00ac16a4 = 1.0f;
         g_unklb1x0095f834 = 1;
     }
@@ -283,9 +283,9 @@ extern "C" i32 Collection_Got(i32 id);
 struct TIMER;
 extern TIMER JoinInTimer;
 extern const char *g_unk00accd88;
-extern char Door_ExitName[];
+extern char DoorExitName[];
 extern f32 g_unk00ac16a0;
-extern i32 g_unk009c20ac;
+extern i32 bonusmodearcade;
 extern i32 g_unklb1x009cac58;
 
 void MenuReset(void);
@@ -326,11 +326,11 @@ struct HubE70 {
 void FUN_lb1x004935c0() {
     MenuReset();
     ResetTimer((TIMER_s *)&JoinInTimer, 0.0f);
-    NuStrCpy(Door_ExitName, g_unk00accd88);
+    NuStrCpy(DoorExitName, g_unk00accd88);
     StartDoorPositions();
     NewGameMode();
     g_unk00ac16a0 = 1.0f;
-    g_unk009c20ac = 0;
+    bonusmodearcade = 0;
     g_unklb1x009cac58 = 1;
 }
 struct AREADATA_s;
@@ -662,11 +662,11 @@ extern char **TTab;
 
 // from saga-pc legogame/hub.cpp
 void PlaySfx(char *name, struct nuvec_s *position);
-extern char *g_unk00acc924;
+extern char *NewLData;
 
 void Unk_00492b20(MENU *menu) {
     if (menu->menu_time >= 5.0f) {
-        g_unk00acc924 = (char *)WORLD->current_level;
+        NewLData = (char *)WORLD->current_level;
     } else if (menu->menu_time >= 1.5f && BonusWinFlag == 0) {
         PlaySfx("Victory", NULL);
         BonusWinFlag = 1;
@@ -885,7 +885,7 @@ extern u8 g_unklb1x009cade8[2];
 extern u8 g_unklb1x009cacc8[2];
 extern u8 g_unklb1x009cac8c[2];
 extern f32 g_unklb1x0093f584;
-extern i32 g_unk009c2154;
+extern i32 fpcount;
 extern i32 g_unklb1x009c96ac;
 extern i32 g_unklb1x009c5974;
 extern i32 g_unk00ad1d40[2];
@@ -940,13 +940,13 @@ void Unk_00493790(void) {
                 const i32 previous = g_unklb1x009c9174[player];
                 i32 index = previous;
                 if (g_unk00acc8a0[player] != 0) {
-                    if (GamePad[player].bound_pad->digital_buttons_pressed & g_unk00933178) {
+                    if (GamePadStorage[player].bound_pad->digital_buttons_pressed & g_unk00933178) {
                         select = 1;
-                    } else if (GamePad[player].bound_pad->digital_buttons_pressed & g_unk0093317c) {
+                    } else if (GamePadStorage[player].bound_pad->digital_buttons_pressed & g_unk0093317c) {
                         cancel = 1;
                     } else if (g_unk009c2120[player] == 0) {
-                        const u32 held = GamePad[player].left_held | GamePad[player].buttons_held;
-                        const u32 pressed = GamePad[player].left_pressed | GamePad[player].buttons_pressed;
+                        const u32 held = GamePadStorage[player].left_held | GamePadStorage[player].buttons_held;
+                        const u32 pressed = GamePadStorage[player].left_pressed | GamePadStorage[player].buttons_pressed;
                         i32 up = g_unklb1x0095f740 & pressed;
                         i32 up_held = g_unklb1x0095f740 & held;
                         i32 down = g_unklb1x0095f744 & pressed;
@@ -1086,7 +1086,7 @@ void Unk_00493790(void) {
                 g_unklb1x009c90bc = 0.0f;
                 g_unklb1x009c90a0 = 0.6f;
                 g_unk009c2128 = 2;
-                g_unk009c2154 = 0;
+                fpcount = 0;
                 GameAudio_PlaySfx(0x44, NULL, 0, 0);
                 BackupMenu();
             }
@@ -1108,9 +1108,9 @@ void Unk_00493790(void) {
                 FreePlay = 1;
                 if (g_unklb1x009c96ac == 0) {
                     if (g_unklb1x009c90b8 == 2) {
-                        InitChallenge(*(i8 *)(g_unk00acc924 + 0xab));
+                        InitChallenge(*(i8 *)(NewLData + 0xab));
                     }
-                } else if (g_unklb1x009c96ac == 1 && g_unk009c20ac != 0) {
+                } else if (g_unklb1x009c96ac == 1 && bonusmodearcade != 0) {
                     Arcade = 1;
                     g_unk00ad1d40[0] = 0;
                     g_unk00ad1d40[1] = 0;
@@ -1347,21 +1347,21 @@ struct Hub4988f0Obj {
     Hub4988f0Inner *inner; // 0x18
 };
 
-extern LEVELDATA_s *g_unk00acc938;
+extern LEVELDATA_s *HUB_LDATA;
 
 struct STATUSCOLLECT_s {
     u16 completion_points; // 0x00
 };
 
-extern STATUSCOLLECT_s *Game_CompletionSave;
-extern i32 COMPLETIONPOINTS;
+extern STATUSCOLLECT_s *CustomiserCompletionSave;
+extern i32 HubCompletionPoints;
 extern GameObject_s *Player[8];
 extern nuvec_s g_unk009139e8;
 
 // from saga-pc legogame/hub.cpp
 i32 Percent_UpdateHint(HINT *hint) {
-    if (hint->unknown_15[1] == 0 && WORLD->current_level == g_unk00acc938 && g_unk00ac16a0 == 0.0f && Game_CompletionSave != NULL &&
-        Game_CompletionSave->completion_points >= COMPLETIONPOINTS) {
+    if (hint->unknown_15[1] == 0 && WORLD->current_level == HUB_LDATA && g_unk00ac16a0 == 0.0f && CustomiserCompletionSave != NULL &&
+        CustomiserCompletionSave->completion_points >= HubCompletionPoints) {
         i32 nearby = 0;
         i32 active = 0;
         i32 index;
@@ -1490,13 +1490,13 @@ inline f32 PC_DEVICE_BACKEND::GetActiveAspect() {
     }
 }
 
-extern u16 g_unk009c2720[4];
-extern f32 g_unk009c2728[4];
+extern u16 HubIconWibbleAngle[4];
+extern f32 HubIconWibbleTime[4];
 
 void fun_lb1x00476b70() {
     for (i32 i = 0; i < 4; i++) {
-        g_unk009c2720[i] = qrand();
-        g_unk009c2728[i] = 0.0f;
+        HubIconWibbleAngle[i] = qrand();
+        HubIconWibbleTime[i] = 0.0f;
     }
 }
 
@@ -1586,7 +1586,7 @@ void HubDrawArcadeStats(f32 alpha) {
     FUN_004df250(STATSPOSY, first, second, alpha, HubArcadeScore);
     i32 text;
     if (GetMenuID() == 0x12) {
-        if (g_unk009c20ac == 0 || g_unk009c2144 != 4) {
+        if (bonusmodearcade == 0 || g_unk009c2144 != 4) {
             return;
         }
         i32 unavailable;

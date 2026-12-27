@@ -51,7 +51,7 @@ i32 Unk_006bc9f0();
 
 void Unk_006bcb00();
 
-f32 NuPowCached(f32 x, f32 y);
+f32 NuPow(f32 x, f32 y);
 
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
 extern void *g_nutex_029ddcc8;
@@ -60,7 +60,7 @@ extern f32 g_unk00973760;
 extern UnkGraphicsRenderTexture *g_unk009cc3bc;
 extern UnkGraphicsRenderTexture *g_unk009cc3c8;
 extern UnkGraphicsRenderTexture *g_unk009cc3f8;
-extern i32 g_unk00b09748[][2];
+extern i32 PCDeviceSamplerInvalidation[][2];
 extern i32 g_unk029ddd10;
 extern nushaderprogram_s *g_unk029f3a88;
 
@@ -85,7 +85,7 @@ static void Nu3dSetShaders(Unk006d5db0Shaders *shaders) {
 static __forceinline void BindEffectTexture(UnkGraphicsRenderTexture *texture, u32 stage) {
     if (texture != 0) {
         u32 *s = PCGraphicsEffectTextureSampler(texture);
-        if (g_unk00b09748[stage][0] != (i32)s[0] || g_unk00b09748[stage][1] != (i32)s[1]) {
+        if (PCDeviceSamplerInvalidation[stage][0] != (i32)s[0] || PCDeviceSamplerInvalidation[stage][1] != (i32)s[1]) {
             PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(texture));
         }
     }
@@ -295,7 +295,7 @@ void NuMotionFilterGen::render() {
     __declspec(align(16)) f32 weights[7][4];
     for (i32 i = 0; i < 7; ++i) {
         f32 *weight = weights[i];
-        weight[0] = (NuPowCached((f32)((i + 1.0) / 7.0), falloff) - 0.5) * ratio;
+        weight[0] = (NuPow((f32)((i + 1.0) / 7.0), falloff) - 0.5) * ratio;
         weight[1] = weight[0];
         weight[3] = weight[2] = 0.0f;
     }

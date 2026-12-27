@@ -58,7 +58,7 @@ extern "C" {
     extern i32 bHaveErr;
     void PCNativeDebugPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...);
     extern char PCWarningFormatBuffer[];
-    extern char PCWarningOutputBuffer[];
+    extern char captxt[];
     extern char PCWarningMessages[];
     extern void (*PCWarningHandler)(char *);
     extern i32 part_debris_count;

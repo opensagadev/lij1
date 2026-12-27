@@ -19,7 +19,7 @@ void Text_FillInExtendedSaveInfo();
 extern i32 TriggerAutoSave(void);
 struct menu_s;
 
-extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
+extern menu_s *NewMenu(i32 a, i32 b, i32 c);
 struct TIMER_s;
 
 extern "C" void MenuRememberCursor(GAMEMENU_s *menu);
@@ -29,11 +29,11 @@ void MenuReset(void);
 void ResetTimer(TIMER_s *timer, float time);
 extern GAMEMENU_s GameMenu[10];
 extern i32 GameMenuLevel;
-extern TIMER_s g_unk00a90c54; // customiser timer
+extern TIMER_s JoinInTimer; // customiser timer
 extern u8 g_unk00acc8b8;
 extern f32 g_unk00acc8d8;
 extern i32 g_unk009366a4;
-extern i32 g_unk00aab318;
+extern i32 GAMEDEMO;
 extern i32 g_unk00936690;
 struct WORLDINFO_s;
 
@@ -126,7 +126,7 @@ void Customiser::MenuEnd() {
     g_unk00acc8d8 = 0.6f;
     MenuRememberCursor(&GameMenu[GameMenuLevel]);
     MenuReset();
-    ResetTimer(&g_unk00a90c54, 0.0f);
+    ResetTimer(&JoinInTimer, 0.0f);
     g_unk009366a4 = 0;
 }
 
@@ -737,7 +737,7 @@ struct CData00612090 {
 void Customiser::MenuSaveAndExit() {
     PlaySfx("menuBack", 0);
     g_unk00936690 = 1;
-    if (g_unk00aab318 == 0 && HasChangedSinceSave()) {
+    if (GAMEDEMO == 0 && HasChangedSinceSave()) {
         Hub_ClearStats();
         Text_FillInExtendedSaveInfo();
         if (TriggerAutoSave() != 0) {
@@ -745,7 +745,7 @@ void Customiser::MenuSaveAndExit() {
             return;
         }
         MenuEnd();
-        NewMenuBatte(1000, -1, -1);
+        NewMenu(1000, -1, -1);
         return;
     }
     MenuEnd();

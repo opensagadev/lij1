@@ -21,7 +21,7 @@ extern f32 MiniKitScale;
 extern f32 DrawMiniKitTime;
 extern f32 statstime;
 extern i32 dat_00acc984;
-extern f32 dat_00acc918;
+extern f32 g_unk00acc918;
 extern f32 g_unk00918a18;
 extern f32 g_unk00918a1c;
 extern f32 g_unk009c1f34[];
@@ -49,7 +49,7 @@ void Unk_004dccf0(void) {
     g_unk009c4728 = 1;
 }
 
-extern i32 g_unk00ad78cc;
+extern i32 menu_flash;
 struct NUGSPLINE;
 
 struct WorldViewlb1x_04d_e700 {
@@ -93,9 +93,9 @@ extern i32 g_unk00918a9c;
 
 // from lb1 legogame/unk_004dca30.cpp
 static void GetHubPromptColour(i32 *red, i32 *green, i32 *blue) {
-    *red = g_unk00ad78cc != 0 ? g_unk00918aa0 : g_unk00918a94;
-    *green = g_unk00ad78cc != 0 ? g_unk00918aa4 : g_unk00918a98;
-    *blue = g_unk00ad78cc != 0 ? g_unk00918aa8 : g_unk00918a9c;
+    *red = menu_flash != 0 ? g_unk00918aa0 : g_unk00918a94;
+    *green = menu_flash != 0 ? g_unk00918aa4 : g_unk00918a98;
+    *blue = menu_flash != 0 ? g_unk00918aa8 : g_unk00918a9c;
 }
 
 void Unk_InlineUser_004dd690(i32 *a, i32 *b, i32 *c) {
@@ -106,7 +106,7 @@ void Unk_InlineUser_004dd690(i32 *a, i32 *b, i32 *c) {
 
 void PanelAddWobble(f32 *value) {
     if (dat_00acc984 != 0) {
-        *value += NuSinApprox((i32)(dat_00acc918 * 16384.0)) * 0.1f;
+        *value += NuSinApprox((i32)(g_unk00acc918 * 16384.0)) * 0.1f;
     }
 }
 struct NUGSPLINE;
@@ -148,12 +148,12 @@ void FUN_004df250(f32 y, i32 active0, i32 active1, f32 alpha, i32 *scores) {
         Arcade != 0 && (((WorldViewlb1x_04d_e700 *)WORLD)->f130 == 0 || (((WorldViewlb1x_04d_e700 *)WORLD)->f130->flags & 0x40) == 0);
     i32 goal = in_arcade ? g_unk00911484[g_unk00913968] : 0;
     char text[32];
-    if (!(in_arcade != 0 && goal > 0 && g_unk00ad1d40[0] == goal - 1 && g_unk00ad78cc != 0)) {
+    if (!(in_arcade != 0 && goal > 0 && g_unk00ad1d40[0] == goal - 1 && menu_flash != 0)) {
         NuSPrintf(text, "%i", scores[0]);
         Text3DEx(text, -0.015f, y, 1.0f, .7f, .7f, .7f, 8, 255, 255, 255, (u8)(i32)((active0 != 0 ? 128 : 32) * alpha));
     }
     Text3DEx(":", 0.0f, y, 1.0f, .7f, .7f, .7f, 0, 255, 191, 0, (u8)(i32)(alpha * 128.0));
-    if (!(in_arcade != 0 && goal > 0 && g_unk00ad1d40[1] == goal - 1 && g_unk00ad78cc != 0)) {
+    if (!(in_arcade != 0 && goal > 0 && g_unk00ad1d40[1] == goal - 1 && menu_flash != 0)) {
         NuSPrintf(text, "%i", scores[1]);
         Text3DEx(text, 0.015f, y, 1.0f, .7f, .7f, .7f, 2, 255, 255, 255, (u8)(i32)((active1 != 0 ? 128 : 32) * alpha));
     }

@@ -169,11 +169,11 @@ struct NuPadUnk006b4360 {
 };
 
 // Empty in the release build; callers know it clobbers nothing.
-static void NuFileError_6b4320(...) {
+static void NuFileError(...) {
 }
 
 void Unk_InlineUser_6b4320(char *p) {
-    NuFileError_6b4320(p);
+    NuFileError(p);
 }
 
 // from lb1 nu2api/nucore/nupad_gen.cpp
@@ -182,7 +182,7 @@ void NuFParSuspend(NUFPAR *parser) {
         return;
     }
     if (parser->file_name[0] == '\0' || parser->file_handle == 0) {
-        NuFileError_6b4320();
+        NuFileError();
     }
     NuFileClose(parser->file_handle);
     parser->file_handle = 0;

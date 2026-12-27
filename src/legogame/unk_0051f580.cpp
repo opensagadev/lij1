@@ -8,7 +8,7 @@
 #include <shellapi.h>
 extern i32 g_nuWin32Unk009cc73c; // launched from Media Center
 extern HWND g_nuPCWindow;
-extern HWND g_hwnd_ad4ea4;
+extern HWND PCInputInstance;
 
 int NuPCCreateWindowFromHWnd(HWND hwnd, int show) {
     HANDLE mutex = CreateMutexA(NULL, TRUE, "TTales-{BB049982-BDFA-42a0-8584-3917255CBA0E} ");
@@ -30,7 +30,7 @@ int NuPCCreateWindowFromHWnd(HWND hwnd, int show) {
     g_nuPCWindow = hwnd;
     ShowWindow(hwnd, show);
     UpdateWindow(hwnd);
-    g_hwnd_ad4ea4 = hwnd;
+    PCInputInstance = hwnd;
     return 1;
 }
 
@@ -59,7 +59,7 @@ void NuWindowsSetConfigValue(i32 index, i32 value) {
 extern void NudxFw_D3DBeginCriticalSection(void);
 
 extern void NudxFw_D3DEndCriticalSection(void);
-extern MSG g_unk009cc574;
+extern MSG g_pcWindowMessage;
 
 i32 NuWindowsGetConfigValue(i32 index) {
     return NuWindowsConfigValues[index];
@@ -67,10 +67,10 @@ i32 NuWindowsGetConfigValue(i32 index) {
 
 i32 NuProcessSystemEvents(void) {
     NudxFw_D3DBeginCriticalSection();
-    while (PeekMessageA(&g_unk009cc574, NULL, 0, 0, PM_REMOVE)) {
-        TranslateMessage(&g_unk009cc574);
-        DispatchMessageA(&g_unk009cc574);
-        if (g_unk009cc574.message == WM_QUIT) {
+    while (PeekMessageA(&g_pcWindowMessage, NULL, 0, 0, PM_REMOVE)) {
+        TranslateMessage(&g_pcWindowMessage);
+        DispatchMessageA(&g_pcWindowMessage);
+        if (g_pcWindowMessage.message == WM_QUIT) {
             NudxFw_D3DEndCriticalSection();
             return 0;
         }

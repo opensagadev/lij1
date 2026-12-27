@@ -7,7 +7,7 @@
 #include <shellapi.h>
 
 extern "C" void *NuDatSet(void *value);
-extern i32 g_nuWin32Unk009cc4cc;
+extern i32 StartupDatCount;
 extern void *g_nuWin32Unk009cc49c[];
 
 struct Unk_lb1x00525e50_s {
@@ -71,9 +71,9 @@ struct Unk525eb0Device {
     }
 };
 
-extern Unk525eb0Device g_unk009cbcd0;
+extern Unk525eb0Device PCDeviceBackend;
 extern u8 g_unklb1x009d10d0;
-extern i32 g_unk009cc4c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 extern u8 g_unklb1x009d10c8;
 // PcWindowOptions.forceshadermodel (the struct is declared further down).
 extern i32 g_unk0092082c;
@@ -83,43 +83,43 @@ class CNuConsole {
     void ExitNow(char *fmt, ...);
 };
 
-extern CNuConsole g_nuConsole;
+extern CNuConsole PCNativeWarningDebugState;
 
 // from saga-pc nu2api/input_runtime.cpp (PcConfigureInputGraphicsCaps)
 extern "C" i32 FUN_0051e550(void) {
     if (g_unklb1x009d10d0) {
         return 1;
     }
-    u32 vertex = g_unk009cbcd0.vertex_shader_version;
-    u32 pixel = g_unk009cbcd0.pixel_shader_version;
+    u32 vertex = PCDeviceBackend.vertex_shader_version;
+    u32 pixel = PCDeviceBackend.pixel_shader_version;
     g_unklb1x009d10d0 = 1;
     if (vertex >= 0xfffe0101 && pixel >= 0xffff0101) {
-        g_unk009cc4c4 = 1;
+        PCDeviceHardwareVertexProcessingPC = 1;
     }
     if (vertex >= 0xfffe0200 && pixel >= 0xffff0200) {
-        g_unk009cc4c4 = 2;
+        PCDeviceHardwareVertexProcessingPC = 2;
     }
     if (vertex > 0xfffe0200 && pixel > 0xffff0200) {
-        g_unk009cc4c4 = 3;
+        PCDeviceHardwareVertexProcessingPC = 3;
     }
     if (vertex >= 0xfffe0300 && pixel >= 0xffff0300) {
-        g_unk009cc4c4 = 4;
+        PCDeviceHardwareVertexProcessingPC = 4;
     }
-    if (!g_unk009cc4c4) {
+    if (!PCDeviceHardwareVertexProcessingPC) {
         if (pixel >= 0xffff0100) {
-            g_unk009cbcd0.SetForceSoftware(1);
-            g_unk009cc4c4 = 1;
-        } else if (g_unk009cbcd0.GetVendorId() == 0x8086) {
-            g_unk009cbcd0.SetForceSoftware(1);
-            g_unk009cc4c4 = 1;
-            if (g_unk009cbcd0.GetDeviceId() == 0x2572 || g_unk009cbcd0.GetDeviceId() == 0x3582 || g_unk009cbcd0.GetDeviceId() == 0x2562 ||
-                g_unk009cbcd0.GetDeviceId() == 0x3577) {
+            PCDeviceBackend.SetForceSoftware(1);
+            PCDeviceHardwareVertexProcessingPC = 1;
+        } else if (PCDeviceBackend.GetVendorId() == 0x8086) {
+            PCDeviceBackend.SetForceSoftware(1);
+            PCDeviceHardwareVertexProcessingPC = 1;
+            if (PCDeviceBackend.GetDeviceId() == 0x2572 || PCDeviceBackend.GetDeviceId() == 0x3582 ||
+                PCDeviceBackend.GetDeviceId() == 0x2562 || PCDeviceBackend.GetDeviceId() == 0x3577) {
                 g_unklb1x009d10c8 = 1;
             }
         }
     }
-    if (g_unk009cbcd0.GetVendorId() == 0x10de) {
-        switch (g_unk009cbcd0.GetDeviceId()) {
+    if (PCDeviceBackend.GetVendorId() == 0x10de) {
+        switch (PCDeviceBackend.GetDeviceId()) {
             case 0x311:
             case 0x312:
             case 0x314:
@@ -131,68 +131,68 @@ extern "C" i32 FUN_0051e550(void) {
             case 0x342:
             case 0x343:
             case 0x344:
-                if (g_unk009cc4c4 > 1) {
-                    g_unk009cc4c4 = 1;
+                if (PCDeviceHardwareVertexProcessingPC > 1) {
+                    PCDeviceHardwareVertexProcessingPC = 1;
                 }
                 break;
         }
-    } else if (g_unk009cbcd0.GetVendorId() == 0x8086) {
-        switch (g_unk009cbcd0.GetDeviceId()) {
+    } else if (PCDeviceBackend.GetVendorId() == 0x8086) {
+        switch (PCDeviceBackend.GetDeviceId()) {
             case 0x2582:
             case 0x2772:
             case 0x29b2:
             case 0x2e22:
-                g_unk009cc4c4 = 1;
+                PCDeviceHardwareVertexProcessingPC = 1;
                 break;
         }
     }
     switch (g_unk0092082c) {
         case 1:
-            g_unk009cc4c4 = 1;
+            PCDeviceHardwareVertexProcessingPC = 1;
             break;
         case 2:
-            g_unk009cc4c4 = 2;
+            PCDeviceHardwareVertexProcessingPC = 2;
             break;
         case 3:
-            g_unk009cc4c4 = 4;
+            PCDeviceHardwareVertexProcessingPC = 4;
             break;
     }
-    if (!g_unk009cc4c4) {
+    if (!PCDeviceHardwareVertexProcessingPC) {
         switch (NuLanguageGet()) {
             case 5: // French
-                g_nuConsole.ExitNow("Impossible de lancer ce jeu sur votre ordinateur.\nUne carte "
-                                    "graphique compatible avec Pixel Shaders v.1.1 est n\351cessaire."
-                                    "\nLe jeu va maintenant \352tre ferm\351.");
+                PCNativeWarningDebugState.ExitNow("Impossible de lancer ce jeu sur votre ordinateur.\nUne carte "
+                                                  "graphique compatible avec Pixel Shaders v.1.1 est n\351cessaire."
+                                                  "\nLe jeu va maintenant \352tre ferm\351.");
                 break;
             case 4: // German
-                g_nuConsole.ExitNow("Das Spiel kann auf diesem System leider nicht ausgef\374hrt "
-                                    "werden.\nDu brauchst eine Pixel Shader v1.1-kompatible "
-                                    "Grafikkarte.\nDas Spiel wird nun beendet.");
+                PCNativeWarningDebugState.ExitNow("Das Spiel kann auf diesem System leider nicht ausgef\374hrt "
+                                                  "werden.\nDu brauchst eine Pixel Shader v1.1-kompatible "
+                                                  "Grafikkarte.\nDas Spiel wird nun beendet.");
                 break;
             case 7: // Italian
-                g_nuConsole.ExitNow("Purtroppo, il tuo sistema non \350 in grado di eseguire il gioco."
-                                    "\n\310 necessaria una scheda video che supporti Pixel Shaders "
-                                    "v1.1.\nIl gioco verr\340 chiuso.");
+                PCNativeWarningDebugState.ExitNow("Purtroppo, il tuo sistema non \350 in grado di eseguire il gioco."
+                                                  "\n\310 necessaria una scheda video che supporti Pixel Shaders "
+                                                  "v1.1.\nIl gioco verr\340 chiuso.");
                 break;
             case 6: // Spanish
-                g_nuConsole.ExitNow("Lo sentimos, pero tu ordenador no puede ejecutar este juego.\nSe "
-                                    "necesita una tarjeta gr\341fica compatible con Pixel Shaders v1.1."
-                                    "\nEl juego finalizar\341 ahora.");
+                PCNativeWarningDebugState.ExitNow("Lo sentimos, pero tu ordenador no puede ejecutar este juego.\nSe "
+                                                  "necesita una tarjeta gr\341fica compatible con Pixel Shaders v1.1."
+                                                  "\nEl juego finalizar\341 ahora.");
                 break;
             case 10: // Danish
-                g_nuConsole.ExitNow("Beklager, men din maskine kan ikke k\370re dette spil.\nDen skal "
-                                    "have et grafikkort der underst\370tter Pixel Shaders v1.1."
-                                    "\nSpillet vil nu blive lukket.");
+                PCNativeWarningDebugState.ExitNow("Beklager, men din maskine kan ikke k\370re dette spil.\nDen skal "
+                                                  "have et grafikkort der underst\370tter Pixel Shaders v1.1."
+                                                  "\nSpillet vil nu blive lukket.");
                 break;
             case 8: // Dutch
-                g_nuConsole.ExitNow("Helaas is je pc niet geschikt voor dit spel.\nJe hebt een "
-                                    "grafische kaart met Pixel Shaders v1.1-ondersteuning nodig.\nHet "
-                                    "spel wordt nu afgesloten.");
+                PCNativeWarningDebugState.ExitNow("Helaas is je pc niet geschikt voor dit spel.\nJe hebt een "
+                                                  "grafische kaart met Pixel Shaders v1.1-ondersteuning nodig.\nHet "
+                                                  "spel wordt nu afgesloten.");
                 break;
             default:
-                g_nuConsole.ExitNow("Sorry, but your machine is unable to run this game.\nIt requires "
-                                    "a graphics card which supports Pixel Shaders v1.1.\nThe game will "
-                                    "now exit!\n");
+                PCNativeWarningDebugState.ExitNow("Sorry, but your machine is unable to run this game.\nIt requires "
+                                                  "a graphics card which supports Pixel Shaders v1.1.\nThe game will "
+                                                  "now exit!\n");
                 break;
         }
     }
@@ -204,12 +204,12 @@ extern "C" void FUN_005213c0(void *a, void *b);
 extern "C" i32 PCDeviceShowCursor(i32 show);
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-extern void *g_in_ad4ea0;
-extern void *g_in_ad4ea4;
+extern void *g_hinst_00ad4ea0;
+extern void *PCInputInstance;
 
 i32 NuKeyboardPlatformStartup(void) {
     FUN_0051e550();
-    FUN_005213c0(g_in_ad4ea4, g_in_ad4ea0);
+    FUN_005213c0(PCInputInstance, g_hinst_00ad4ea0);
     SetCursor(NULL);
     PCDeviceShowCursor(0);
     PCDeviceSetRenderState(0x16, 1);
@@ -221,23 +221,23 @@ extern "C" void NuIsRenderingPossible() {
 
 extern void *NuDatOpen(const char *filepath, void *buf, i32 *unused);
 
-extern void NuSoundSetUnk009e2188(int value);
+extern void NuSound3SetDat(int value);
 
 void NuWin32InitDATFiles(const char **names, i32 count, void *arena) {
     i32 index;
 
-    g_nuWin32Unk009cc4cc = count;
+    StartupDatCount = count;
     if (names != NULL && count > 0) {
-        for (index = 0; index < g_nuWin32Unk009cc4cc; index++) {
+        for (index = 0; index < StartupDatCount; index++) {
             g_nuWin32Unk009cc49c[index] = NuDatOpen(names[index], arena, NULL);
         }
         NuDatSet(g_nuWin32Unk009cc49c[0]);
-        NuSoundSetUnk009e2188((int)g_nuWin32Unk009cc49c[0]);
+        NuSound3SetDat((int)g_nuWin32Unk009cc49c[0]);
     }
 }
 
 extern "C" void NuWin32SetDFS(i32 index) {
-    if (g_nuWin32Unk009cc4cc > 0 && g_nuWin32Unk009cc49c[0] != NULL) {
+    if (StartupDatCount > 0 && g_nuWin32Unk009cc49c[0] != NULL) {
         NuDatSet(g_nuWin32Unk009cc49c[index]);
     }
 }

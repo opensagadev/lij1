@@ -54,7 +54,7 @@ struct ShaderObjView00673f10 {
     } c;
 };
 
-void NuShaderObjectBaseReset(ShaderObjView00673f10 *s) {
+void NuShaderObjectBaseUnInit(ShaderObjView00673f10 *s) {
     s->c.d = 0;
     s->c.w.hi = 0;
     s->c.w.lo = 0;

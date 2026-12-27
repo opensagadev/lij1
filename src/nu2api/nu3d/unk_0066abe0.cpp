@@ -372,7 +372,7 @@ struct Unk0066b0a0Key {
 };
 
 Unk0066b0a0Key *Unk0066b0a0Key::Set(Unk0066b0a0Pair value) {
-    NuMemCpy(this, &value, sizeof(value));
+    PCByteCopy(this, &value, sizeof(value));
     return this;
 }
 
@@ -430,7 +430,7 @@ void FUN_0066b110(u32 *out, u32 a, u32 b) {
     tmp[0] = a;
     key.b14 = 1;
     tmp[1] = b;
-    NuMemCpy(key.b4, tmp, 8);
+    PCByteCopy(key.b4, tmp, 8);
     *out = (i16)CRC16::hashInverse((const unsigned char *)&key, 0x68) << 16;
     *out |= (u16)CRC16::hash((const unsigned char *)&key, 0x68);
 }

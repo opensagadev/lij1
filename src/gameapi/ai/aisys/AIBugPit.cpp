@@ -139,13 +139,13 @@ void Unk_00678d00(void *p) {
 // Lone `ret`s in the shipped build (debug reports compiled out; bodies in
 // unk_00675630.cpp). Static and empty: calls vanish until one passes a pointer
 // (xConst), then stay.
-static void AIDebugUnk006785c0(...) {
+static void FUN_006785c0(...) {
 }
 
-static void AIDebugUnk006785d0(...) {
+static void Unk_006785d0(...) {
 }
 
-static void AIDebugUnk006785e0(...) {
+static void Unk_006785e0(...) {
 }
 
 static void *FUN_00678d50(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
@@ -225,7 +225,7 @@ void FUN_00678ea0(AICONDITIONENTRY *conditions) {
 AISTATE *AIStateFind(char *name, AISCRIPT *script) {
     AISTATE *state;
 
-    state = (AISTATE *)NuListGetHead(&script->states);
+    state = (AISTATE *)NuLinkedListGetHead(&script->states);
 
     if (name != NULL) {
         while (state != NULL) {
@@ -233,7 +233,7 @@ AISTATE *AIStateFind(char *name, AISCRIPT *script) {
                 return state;
             }
 
-            state = (AISTATE *)NuListGetNext(&script->states, &state->list_node);
+            state = (AISTATE *)NuLinkedListGetNext(&script->states, &state->list_node);
         }
     }
 
@@ -303,39 +303,39 @@ AISCRIPT *AIScriptFind(AISYS_s *sys, char *name, i32 can_use_default, i32 check_
 
     if (name != NULL) {
         if (check_level_scripts && sys != NULL) {
-            script = (AISCRIPT *)NuListGetHead(&sys->scripts);
+            script = (AISCRIPT *)NuLinkedListGetHead(&sys->scripts);
 
             while (script != NULL) {
                 if (NuStrICmp(name, script->name) == 0) {
                     return script;
                 }
 
-                script = (AISCRIPT *)NuListGetNext(&sys->scripts, &script->list_node);
+                script = (AISCRIPT *)NuLinkedListGetNext(&sys->scripts, &script->list_node);
             }
         }
 
         if (check_global_scripts) {
-            script = (AISCRIPT *)NuListGetHead(&global_aiscripts);
+            script = (AISCRIPT *)NuLinkedListGetHead(&global_aiscripts);
 
             while (script != NULL) {
                 if (NuStrICmp(name, script->name) == 0) {
                     return script;
                 }
 
-                script = (AISCRIPT *)NuListGetNext(&global_aiscripts, &script->list_node);
+                script = (AISCRIPT *)NuLinkedListGetNext(&global_aiscripts, &script->list_node);
             }
         }
     }
 
     if (can_use_default) {
-        script = (AISCRIPT *)NuListGetHead(&global_aiscripts);
+        script = (AISCRIPT *)NuLinkedListGetHead(&global_aiscripts);
 
         while (script != NULL) {
             if (NuStrICmp("default", script->name) == 0) {
                 return script;
             }
 
-            script = (AISCRIPT *)NuListGetNext(&global_aiscripts, &script->list_node);
+            script = (AISCRIPT *)NuLinkedListGetNext(&global_aiscripts, &script->list_node);
         }
     }
 
@@ -362,7 +362,7 @@ typedef struct AICONDITION_s {
     struct AICONDITION_s *parameter_condition; // 0x28
 } AICONDITION;
 
-extern "C" void NuListAppendUnk006aafd0(NULISTHDR *list, NULISTLNK *node);
+extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
 
 static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
     void *ret = 0;
@@ -372,10 +372,10 @@ static void *AIScriptBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, u32 size) {
             buf->addr = ((buf->addr + 15) & ~15) + size;
             memset(ret, 0, size);
         } else {
-            AIDebugUnk006785c0();
+            FUN_006785c0();
         }
     } else {
-        AIDebugUnk006785c0();
+        FUN_006785c0();
     }
     return ret;
 }
@@ -424,25 +424,25 @@ char *AIScriptNameFromIx(AISYS_s *sys, i32 index) {
     i32 current = 0;
     AISCRIPT *script;
     if (sys != NULL) {
-        script = (AISCRIPT *)NuListGetHead(&sys->scripts);
+        script = (AISCRIPT *)NuLinkedListGetHead(&sys->scripts);
         while (script != NULL) {
             if (current == index) {
                 return script->name;
             }
             ++current;
-            script = (AISCRIPT *)NuListGetNext(&sys->scripts, &script->list_node);
+            script = (AISCRIPT *)NuLinkedListGetNext(&sys->scripts, &script->list_node);
         }
     }
-    script = (AISCRIPT *)NuListGetHead(&global_aiscripts);
+    script = (AISCRIPT *)NuLinkedListGetHead(&global_aiscripts);
     while (script != NULL) {
         AISCRIPT *local = NULL;
         if (sys != NULL) {
-            local = (AISCRIPT *)NuListGetHead(&sys->scripts);
+            local = (AISCRIPT *)NuLinkedListGetHead(&sys->scripts);
             while (local != NULL) {
                 if (NuStrICmp(script->name, local->name) == 0) {
                     break;
                 }
-                local = (AISCRIPT *)NuListGetNext(&sys->scripts, &local->list_node);
+                local = (AISCRIPT *)NuLinkedListGetNext(&sys->scripts, &local->list_node);
             }
         }
         if (local == NULL) {
@@ -451,7 +451,7 @@ char *AIScriptNameFromIx(AISYS_s *sys, i32 index) {
             }
             ++current;
         }
-        script = (AISCRIPT *)NuListGetNext(&global_aiscripts, &script->list_node);
+        script = (AISCRIPT *)NuLinkedListGetNext(&global_aiscripts, &script->list_node);
     }
     return NULL;
 }
@@ -525,7 +525,7 @@ static void FUN_006791f0(Unk6a1c90Cond *cond, Unk6791f0Parser *parser) {
     } else if (NuStrICmp(parser->word_buf, "and") == 0) {
         cond->flags |= 1;
     } else if (condition_has_no_goto == 0) {
-        if (g_unk00ad6204 == 1) {
+        if (g_scriptErrorLevel == 1) {
             Unk_006785d0(((Unk6791f0Script *)load_aiscript)->f8, g_unk00ad61dc ? g_unk00ad61dc->name : (char *)"?", parser->f90c);
         } else {
             FUN_006785c0(((Unk6791f0Script *)load_aiscript)->f8, g_unk00ad61dc ? g_unk00ad61dc->name : (char *)"?", parser->f90c);
@@ -565,7 +565,7 @@ static void FUN_006792f0(NUFPAR *parser_, i32 *complex_idx) {
 
         memset(cond, 0, sizeof(AIParseCondition));
 
-        NuListAppendUnk006aafd0(load_conditionshdr, &cond->list_node);
+        NuLinkedListAppend(load_conditionshdr, &cond->list_node);
 
         cond->definition = definition;
 
@@ -649,10 +649,10 @@ static void FUN_006792f0(NUFPAR *parser_, i32 *complex_idx) {
         }
 
         FUN_006791f0((Unk6a1c90Cond *)cond, parser);
-    } else if (g_unk00ad6204 == 1) {
-        AIDebugUnk006785e0(parser->word_buf, load_aiscript->name, g_unk00ad61dc ? g_unk00ad61dc->name : (char *)"?");
+    } else if (g_scriptErrorLevel == 1) {
+        Unk_006785e0(parser->word_buf, load_aiscript->name, g_unk00ad61dc ? g_unk00ad61dc->name : (char *)"?");
     } else {
-        AIDebugUnk006785c0(parser->word_buf, load_aiscript->name, g_unk00ad61dc ? g_unk00ad61dc->name : (char *)"?");
+        FUN_006785c0(parser->word_buf, load_aiscript->name, g_unk00ad61dc ? g_unk00ad61dc->name : (char *)"?");
     }
 }
 
@@ -665,7 +665,7 @@ i32 NuMemFileOpen(void *buf, i32 size, i32 mode);
 NUFPAR *NuFParOpen(i32 file);
 
 NUFPAR *NuFParCreate(char *filename);
-extern i32 g_unk00ad7838;
+extern i32 ai_onlyusepackfile;
 
 void NuFParPopCom(NUFPAR *parser);
 
@@ -693,18 +693,18 @@ static NUFPAR *AIScriptOpenParser(void *pak, char *filename, char *path, VARIPTR
                 NuFilePakGetItemInfo(pak, item, &data, &size);
                 file = NuMemFileOpen(data, size, 0);
                 if (file == 0) {
-                    AIDebugUnk006785e0(filename);
+                    Unk_006785e0(filename);
                 }
-            } else if (g_unk00ad6204 == 1) {
-                AIDebugUnk006785e0(filename);
+            } else if (g_scriptErrorLevel == 1) {
+                Unk_006785e0(filename);
             } else {
-                AIDebugUnk006785c0(filename);
+                FUN_006785c0(filename);
             }
-            if (file == 0 && g_unk00ad7838 != 0) {
-                if (g_unk00ad6204 == 1) {
-                    AIDebugUnk006785d0(filename);
+            if (file == 0 && ai_onlyusepackfile != 0) {
+                if (g_scriptErrorLevel == 1) {
+                    Unk_006785d0(filename);
                 } else {
-                    AIDebugUnk006785c0(filename);
+                    FUN_006785c0(filename);
                 }
             }
         }
@@ -725,7 +725,7 @@ i32 NuFParGetLine(NUFPAR *parser);
 
 extern "C" void NuListInsert(NULISTHDR *list, NULISTLNK *node);
 
-extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
 extern char g_unk0096f1a8[];
 extern NULISTHDR *g_unk00ad61e8;
 extern NULISTHDR *g_unk00ad61f0;
@@ -754,7 +754,7 @@ void xState(NUFPAR *parser) {
     if (NuStrICmp(name, "Base") == 0) {
         NuListInsert(&load_aiscript->states, &g_unk00ad61dc->list_node);
     } else {
-        NuListAppend(&load_aiscript->states, &g_unk00ad61dc->list_node);
+        NuLinkedListAppend(&load_aiscript->states, &g_unk00ad61dc->list_node);
     }
 
     NuFParPushCom(parser, g_unk0096f1a8);
@@ -788,7 +788,7 @@ void xParam(NUFPAR *parser) {
 
 void xConst(NUFPAR *parser) {
     if (NuStrLen(parser->word_buf) >= 31) {
-        AIDebugUnk006785c0(parser->word_buf);
+        FUN_006785c0(parser->word_buf);
     }
     NuFParGetWord(parser);
     NuStrNCpy(aiscript_const[aiscript_const_curr].name, parser->word_buf, 0x20);
@@ -855,18 +855,18 @@ void xDeriveFromScript(NUFPAR *parser) {
 
 static void AIScriptCopyConditions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VARIPTR *buf_end) {
     AICONDITION *src_cond;
-    src_cond = (AICONDITION *)NuListGetHead(src);
+    src_cond = (AICONDITION *)NuLinkedListGetHead(src);
     while (src_cond != 0) {
         AICONDITION *dst_cond = (AICONDITION *)AIScriptBufferAlloc(buf, buf_end, sizeof(AICONDITION));
         if (dst_cond != 0) {
             memset(dst_cond, 0, sizeof(AICONDITION));
-            NuMemCpy((unsigned char *)dst_cond, (unsigned char *)src_cond, sizeof(AICONDITION));
+            PCByteCopy((unsigned char *)dst_cond, (unsigned char *)src_cond, sizeof(AICONDITION));
             memset(&dst_cond->list_node, 0, sizeof(NULISTLNK));
             dst_cond->arg = AIScriptCopyString(src_cond->arg, buf, buf_end);
             dst_cond->next_state_name = AIScriptCopyString(src_cond->next_state_name, buf, buf_end);
-            NuListAppendUnk006aafd0(dst, &dst_cond->list_node);
+            NuLinkedListAppend(dst, &dst_cond->list_node);
         }
-        src_cond = (AICONDITION *)NuListGetNext(src, &src_cond->list_node);
+        src_cond = (AICONDITION *)NuLinkedListGetNext(src, &src_cond->list_node);
     }
 }
 
@@ -911,7 +911,7 @@ static void AIScriptCopyActions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VA
     AIActionCopyView *src_action;
     i32 i;
 
-    src_action = (AIActionCopyView *)NuListGetHead(src);
+    src_action = (AIActionCopyView *)NuLinkedListGetHead(src);
     while (src_action != NULL) {
         AIActionCopyView *dst_action;
 
@@ -926,10 +926,10 @@ static void AIScriptCopyActions(NULISTHDR *src, NULISTHDR *dst, VARIPTR *buf, VA
 
             dst_action->definition = src_action->definition;
 
-            NuListAppendUnk006aafd0(dst, &dst_action->list_node);
+            NuLinkedListAppend(dst, &dst_action->list_node);
         }
 
-        src_action = (AIActionCopyView *)NuListGetNext(src, &src_action->list_node);
+        src_action = (AIActionCopyView *)NuLinkedListGetNext(src, &src_action->list_node);
     }
 }
 
@@ -943,7 +943,7 @@ static AISTATE *AIScriptCopyState(VARIPTR *buffer_in, AISTATE *source_state, VAR
         copy->name = AIScriptCopyString(source_state->name, buffer, end_buffer);
         AIScriptCopyConditions(&source_state->conditions, &copy->conditions, buffer, end_buffer);
         AIScriptCopyActions(&source_state->actions, &copy->actions, buffer, end_buffer);
-        source_reference = (AIREFSCRIPT *)NuListGetHead(&source_state->ref_scripts);
+        source_reference = (AIREFSCRIPT *)NuLinkedListGetHead(&source_state->ref_scripts);
         while (source_reference != NULL) {
             AIREFSCRIPT *reference_copy;
             reference_copy = (AIREFSCRIPT *)AIScriptBufferAlloc(buffer, end_buffer, sizeof(AIREFSCRIPT));
@@ -953,9 +953,9 @@ static AISTATE *AIScriptCopyState(VARIPTR *buffer_in, AISTATE *source_state, VAR
                 reference_copy->check_global_scripts = source_reference->check_global_scripts;
                 reference_copy->check_level_scripts = source_reference->check_level_scripts;
                 AIScriptCopyConditions(&source_reference->conditions, &reference_copy->conditions, buffer, end_buffer);
-                NuListAppendUnk006aafd0(&copy->ref_scripts, &reference_copy->list_node);
+                NuLinkedListAppend(&copy->ref_scripts, &reference_copy->list_node);
             }
-            source_reference = (AIREFSCRIPT *)NuListGetNext(&source_state->ref_scripts, &source_reference->list_node);
+            source_reference = (AIREFSCRIPT *)NuLinkedListGetNext(&source_state->ref_scripts, &source_reference->list_node);
         }
     }
     return copy;
@@ -982,23 +982,23 @@ i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer, VARIPTR *end_
                 if ((source_script->flags & 2) != 0) {
                     return 0;
                 }
-                source_state = (AIStateBDView *)NuListGetHead(&source_script->states);
+                source_state = (AIStateBDView *)NuLinkedListGetHead(&source_script->states);
                 while (source_state != NULL) {
-                    state = (AIStateBDView *)NuListGetHead(&script->states);
+                    state = (AIStateBDView *)NuLinkedListGetHead(&script->states);
                     while (state != NULL) {
                         if (NuStrICmp(source_state->name, state->name) == 0) {
                             break;
                         }
-                        state = (AIStateBDView *)NuListGetNext(&script->states, &state->list_node);
+                        state = (AIStateBDView *)NuLinkedListGetNext(&script->states, &state->list_node);
                     }
                     if (state == NULL) {
                         AISTATE *copy;
                         copy = AIScriptCopyState(buffer, (AISTATE *)source_state, end_buffer);
                         if (copy != NULL) {
-                            NuListAppendUnk006aafd0(&script->states, &copy->list_node);
+                            NuLinkedListAppend(&script->states, &copy->list_node);
                         }
                     }
-                    source_state = (AIStateBDView *)NuListGetNext(&source_script->states, &source_state->list_node);
+                    source_state = (AIStateBDView *)NuLinkedListGetNext(&source_script->states, &source_state->list_node);
                 }
 
                 for (i = 0; i < 4; i++) {
@@ -1008,24 +1008,24 @@ i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer, VARIPTR *end_
                     }
                 }
 
-                state = (AIStateBDView *)NuListGetHead(&script->states);
+                state = (AIStateBDView *)NuLinkedListGetHead(&script->states);
                 while (state != NULL) {
-                    condition = (AICondBDView *)NuListGetHead(&state->conditions);
+                    condition = (AICondBDView *)NuLinkedListGetHead(&state->conditions);
                     while (condition != NULL) {
                         condition->next_state = AIStateFind(condition->next_state_name, (AISCRIPT *)script);
                         if (condition->next_state_name != NULL && condition->next_state == NULL) {
-                            if (g_unk00ad6204 == 1) {
+                            if (g_scriptErrorLevel == 1) {
                                 Unk_006785d0((i32)condition->next_state_name, script->name, (i32)state->name);
                             } else {
                                 FUN_006785c0((i32)condition->next_state_name, script->name, (i32)state->name);
                             }
                         }
-                        condition = (AICondBDView *)NuListGetNext(&state->conditions, &condition->list_node);
+                        condition = (AICondBDView *)NuLinkedListGetNext(&state->conditions, &condition->list_node);
                     }
-                    state = (AIStateBDView *)NuListGetNext(&script->states, &state->list_node);
+                    state = (AIStateBDView *)NuLinkedListGetNext(&script->states, &state->list_node);
                 }
             }
-        } else if (g_unk00ad6204 == 1) {
+        } else if (g_scriptErrorLevel == 1) {
             Unk_006785d0(script->name, script->derived_from);
         } else {
             FUN_006785c0(script->name, script->derived_from);
@@ -1037,7 +1037,7 @@ i32 AIScriptBuildDerivedScript(AISCRIPT *script_, VARIPTR *buffer, VARIPTR *end_
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/aisysall.c
-extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
+extern "C" void NuLinkedListRemove(NULISTHDR *list, NULISTLNK *node);
 struct AIInitCondition;
 
 struct AIInitConditionDef {
@@ -1065,8 +1065,8 @@ static void AIScriptFindRefScripts(AISYS_s *sys, AISCRIPT *script) {
         return;
     }
 
-    for (ref = (AIREFSCRIPT *)NuListGetHead(&script->ref_scripts); ref != NULL; ref = next) {
-        next = (AIREFSCRIPT *)NuListGetNext(&script->ref_scripts, &ref->list_node);
+    for (ref = (AIREFSCRIPT *)NuLinkedListGetHead(&script->ref_scripts); ref != NULL; ref = next) {
+        next = (AIREFSCRIPT *)NuLinkedListGetNext(&script->ref_scripts, &ref->list_node);
 
         if (!(*((u8 *)sys + 0x1692) & 4) || ref->script == NULL) {
             ref->script = AIScriptFind(sys, ref->name, 1, ref->check_level_scripts, ref->check_global_scripts);
@@ -1075,60 +1075,60 @@ static void AIScriptFindRefScripts(AISYS_s *sys, AISCRIPT *script) {
         if (ref->script != NULL && ref->script != script) {
             ref->return_state = AIStateFind(ref->return_state_name, script);
             if (ref->return_state == NULL && ref->return_state_name != NULL) {
-                if (g_unk00ad6204 == 1) {
-                    AIDebugUnk006785d0(ref->return_state_name, script->name);
+                if (g_scriptErrorLevel == 1) {
+                    Unk_006785d0(ref->return_state_name, script->name);
                 } else {
-                    AIDebugUnk006785c0(ref->return_state_name, script->name);
+                    FUN_006785c0(ref->return_state_name, script->name);
                 }
             }
 
-            condition = (AIInitCondition *)NuListGetHead(&ref->conditions);
+            condition = (AIInitCondition *)NuLinkedListGetHead(&ref->conditions);
             while (condition != NULL) {
                 if (condition->definition->init_fn != NULL) {
                     condition->initialized_argument = (*condition->definition->init_fn)(sys, condition->argument, script);
                 }
-                condition = (AIInitCondition *)NuListGetNext(&ref->conditions, &condition->list_node);
+                condition = (AIInitCondition *)NuLinkedListGetNext(&ref->conditions, &condition->list_node);
             }
         } else {
-            NuListRemove(&script->ref_scripts, &ref->list_node);
+            NuLinkedListRemove(&script->ref_scripts, &ref->list_node);
         }
     }
 
-    state = (AISTATE *)NuListGetHead(&script->states);
+    state = (AISTATE *)NuLinkedListGetHead(&script->states);
     while (state != NULL) {
-        ref = (AIREFSCRIPT *)NuListGetHead(&state->ref_scripts);
+        ref = (AIREFSCRIPT *)NuLinkedListGetHead(&state->ref_scripts);
         while (ref != NULL) {
-            next = (AIREFSCRIPT *)NuListGetNext(&state->ref_scripts, &ref->list_node);
+            next = (AIREFSCRIPT *)NuLinkedListGetNext(&state->ref_scripts, &ref->list_node);
 
             if (!(*((u8 *)sys + 0x1692) & 4) || ref->script == NULL) {
                 ref->script = AIScriptFind(sys, ref->name, 1, ref->check_level_scripts, ref->check_global_scripts);
             }
 
             if (ref->script == NULL || ref->script == script) {
-                NuListRemove(&script->ref_scripts, &ref->list_node);
+                NuLinkedListRemove(&script->ref_scripts, &ref->list_node);
             }
 
             ref->return_state = AIStateFind(ref->return_state_name, script);
             if (ref->return_state == NULL && ref->return_state_name != NULL) {
-                if (g_unk00ad6204 == 1) {
-                    AIDebugUnk006785d0(ref->return_state_name, script->name, state->name);
+                if (g_scriptErrorLevel == 1) {
+                    Unk_006785d0(ref->return_state_name, script->name, state->name);
                 } else {
-                    AIDebugUnk006785c0(ref->return_state_name, script->name, state->name);
+                    FUN_006785c0(ref->return_state_name, script->name, state->name);
                 }
             }
 
-            condition = (AIInitCondition *)NuListGetHead(&ref->conditions);
+            condition = (AIInitCondition *)NuLinkedListGetHead(&ref->conditions);
             while (condition != NULL) {
                 if (condition->definition->init_fn != NULL) {
                     condition->initialized_argument = (*condition->definition->init_fn)(sys, condition->argument, script);
                 }
-                condition = (AIInitCondition *)NuListGetNext(&ref->conditions, &condition->list_node);
+                condition = (AIInitCondition *)NuLinkedListGetNext(&ref->conditions, &condition->list_node);
             }
 
             ref = next;
         }
 
-        state = (AISTATE *)NuListGetNext(&script->states, &state->list_node);
+        state = (AISTATE *)NuLinkedListGetNext(&script->states, &state->list_node);
     }
 }
 
@@ -1138,16 +1138,16 @@ void AIScriptInitConditions(AISYS_s *sys) {
     AIInitCondition *condition;
     AIInitCondition *parameter_condition;
 
-    NuListGetHead(&global_aiscripts);
+    NuLinkedListGetHead(&global_aiscripts);
 
     if (sys != NULL) {
-        script = (AISCRIPT *)NuListGetHead(&sys->scripts);
+        script = (AISCRIPT *)NuLinkedListGetHead(&sys->scripts);
 
         while (script != NULL) {
-            state = (AISTATE *)NuListGetHead(&script->states);
+            state = (AISTATE *)NuLinkedListGetHead(&script->states);
 
             while (state != NULL) {
-                condition = (AIInitCondition *)NuListGetHead(&state->conditions);
+                condition = (AIInitCondition *)NuLinkedListGetHead(&state->conditions);
 
                 while (condition != NULL) {
                     if (condition->definition->init_fn != NULL) {
@@ -1161,27 +1161,27 @@ void AIScriptInitConditions(AISYS_s *sys) {
                             (*parameter_condition->definition->init_fn)(sys, parameter_condition->argument, script);
                     }
 
-                    condition = (AIInitCondition *)NuListGetNext(&state->conditions, &condition->list_node);
+                    condition = (AIInitCondition *)NuLinkedListGetNext(&state->conditions, &condition->list_node);
                 }
 
-                state = (AISTATE *)NuListGetNext(&script->states, &state->list_node);
+                state = (AISTATE *)NuLinkedListGetNext(&script->states, &state->list_node);
             }
 
             script->base_state = AIStateFind("Base", script);
 
             AIScriptFindRefScripts(sys, script);
 
-            script = (AISCRIPT *)NuListGetNext(&sys->scripts, &script->list_node);
+            script = (AISCRIPT *)NuLinkedListGetNext(&sys->scripts, &script->list_node);
         }
     }
 
-    script = (AISCRIPT *)NuListGetHead(&global_aiscripts);
+    script = (AISCRIPT *)NuLinkedListGetHead(&global_aiscripts);
 
     while (script != NULL) {
-        state = (AISTATE *)NuListGetHead(&script->states);
+        state = (AISTATE *)NuLinkedListGetHead(&script->states);
 
         while (state != NULL) {
-            condition = (AIInitCondition *)NuListGetHead(&state->conditions);
+            condition = (AIInitCondition *)NuLinkedListGetHead(&state->conditions);
 
             while (condition != NULL) {
                 if (condition->definition->init_fn != NULL) {
@@ -1190,17 +1190,17 @@ void AIScriptInitConditions(AISYS_s *sys) {
                     }
                 }
 
-                condition = (AIInitCondition *)NuListGetNext(&state->conditions, &condition->list_node);
+                condition = (AIInitCondition *)NuLinkedListGetNext(&state->conditions, &condition->list_node);
             }
 
-            state = (AISTATE *)NuListGetNext(&script->states, &state->list_node);
+            state = (AISTATE *)NuLinkedListGetNext(&script->states, &state->list_node);
         }
 
         script->base_state = AIStateFind("Base", script);
 
         AIScriptFindRefScripts(sys, script);
 
-        script = (AISCRIPT *)NuListGetNext(&global_aiscripts, &script->list_node);
+        script = (AISCRIPT *)NuLinkedListGetNext(&global_aiscripts, &script->list_node);
     }
 }
 
@@ -1214,13 +1214,13 @@ void AIScriptForceParamReEval(AISCRIPTPROCESS *processor) {
 }
 
 void AIScriptRelinkGlobal(AISCRIPT **ref) {
-    AISCRIPT *script = (AISCRIPT *)NuListGetHead(&global_aiscripts);
+    AISCRIPT *script = (AISCRIPT *)NuLinkedListGetHead(&global_aiscripts);
     while (script != NULL) {
         if (NuStrICmp((*ref)->name, script->name) == 0) {
             *ref = script;
             return;
         }
-        script = (AISCRIPT *)NuListGetNext(&global_aiscripts, &script->list_node);
+        script = (AISCRIPT *)NuLinkedListGetNext(&global_aiscripts, &script->list_node);
     }
 }
 
@@ -1624,10 +1624,10 @@ i32 Action_SetState(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet
             }
         }
         if (process->next_state == NULL) {
-            if (g_unk00ad6204 == 1) {
-                AIDebugUnk006785d0(args[0], process->script->name, process->state->name);
+            if (g_scriptErrorLevel == 1) {
+                Unk_006785d0(args[0], process->script->name, process->state->name);
             } else {
-                AIDebugUnk006785c0(args[0], process->script->name, process->state->name);
+                FUN_006785c0(args[0], process->script->name, process->state->name);
             }
         }
     }
@@ -1761,10 +1761,10 @@ i32 Action_SetReturnToState(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s
         if (value != NULL) {
             state = AIStateFind(value + 6, process->script);
             if (state == NULL) {
-                if (g_unk00ad6204 == 0) {
-                    AIDebugUnk006785c0(args[0], process->script->name, process->state->name);
+                if (g_scriptErrorLevel == 0) {
+                    FUN_006785c0(args[0], process->script->name, process->state->name);
                 } else {
-                    AIDebugUnk006785d0(args[0], process->script->name, process->state->name);
+                    Unk_006785d0(args[0], process->script->name, process->state->name);
                 }
             }
         }
@@ -2747,51 +2747,51 @@ i32 FUN_0067d150(AISYS_s *sys, char *name) {
             *p = 0;
         }
         if (sys != NULL) {
-            script = (AISCRIPT *)NuListGetHead(&sys->scripts);
+            script = (AISCRIPT *)NuLinkedListGetHead(&sys->scripts);
             while (script != NULL) {
                 if (NuStrICmp(buf, script->name) == 0) {
-                    NuListRemove(&sys->scripts, &script->list_node);
+                    NuLinkedListRemove(&sys->scripts, &script->list_node);
                     return 1;
                 }
-                script = (AISCRIPT *)NuListGetNext(&sys->scripts, &script->list_node);
+                script = (AISCRIPT *)NuLinkedListGetNext(&sys->scripts, &script->list_node);
             }
         }
-        script = (AISCRIPT *)NuListGetHead(&global_aiscripts);
+        script = (AISCRIPT *)NuLinkedListGetHead(&global_aiscripts);
         while (script != NULL) {
             if (NuStrICmp(buf, script->name) == 0) {
                 *(u16 *)((u8 *)script + 0xc) = 1;
-                NuListRemove(&global_aiscripts, &script->list_node);
-                other = (AISCRIPT *)NuListGetHead(&global_aiscripts2);
+                NuLinkedListRemove(&global_aiscripts, &script->list_node);
+                other = (AISCRIPT *)NuLinkedListGetHead(&global_aiscripts2);
                 while (other != NULL) {
                     if (NuStrICmp(other->name, buf) == 0) {
                         return 0;
                     }
-                    other = (AISCRIPT *)NuListGetNext(&global_aiscripts2, &other->list_node);
+                    other = (AISCRIPT *)NuLinkedListGetNext(&global_aiscripts2, &other->list_node);
                 }
-                NuListAppendUnk006aafd0(&global_aiscripts2, &script->list_node);
+                NuLinkedListAppend(&global_aiscripts2, &script->list_node);
                 return 0;
             }
-            script = (AISCRIPT *)NuListGetNext(&global_aiscripts, &script->list_node);
+            script = (AISCRIPT *)NuLinkedListGetNext(&global_aiscripts, &script->list_node);
         }
     }
     return 1;
 }
 
 void FUN_0067d2a0(void) {
-    AISCRIPT *other = (AISCRIPT *)NuListGetHead(&global_aiscripts2);
+    AISCRIPT *other = (AISCRIPT *)NuLinkedListGetHead(&global_aiscripts2);
     while (other != NULL) {
-        AISCRIPT *script = (AISCRIPT *)NuListGetHead(&global_aiscripts);
+        AISCRIPT *script = (AISCRIPT *)NuLinkedListGetHead(&global_aiscripts);
         while (script != NULL) {
             if (NuStrICmp(script->name, other->name) == 0) {
                 *(u16 *)((u8 *)other + 0xc) = 0;
-                NuListRemove(&global_aiscripts2, &other->list_node);
-                NuListAppendUnk006aafd0(&global_aiscripts, &other->list_node);
-                NuListRemove(&global_aiscripts, &script->list_node);
+                NuLinkedListRemove(&global_aiscripts2, &other->list_node);
+                NuLinkedListAppend(&global_aiscripts, &other->list_node);
+                NuLinkedListRemove(&global_aiscripts, &script->list_node);
                 break;
             }
-            script = (AISCRIPT *)NuListGetNext(&global_aiscripts, &script->list_node);
+            script = (AISCRIPT *)NuLinkedListGetNext(&global_aiscripts, &script->list_node);
         }
-        other = (AISCRIPT *)NuListGetHead(&global_aiscripts2);
+        other = (AISCRIPT *)NuLinkedListGetHead(&global_aiscripts2);
     }
 }
 
@@ -2880,14 +2880,14 @@ void Unk_0067d510(void) {
     g_unk00ad6090 = 0;
 }
 
-extern i32 g_unk0096f774;
+extern i32 ai_usepackfile;
 
 void Unk_0067d540(i32 value) {
-    g_unk0096f774 = value;
+    ai_usepackfile = value;
 }
 
 void Unk_0067d550(i32 value) {
-    g_unk00ad7838 = value;
+    ai_onlyusepackfile = value;
 }
 extern struct AISCRIPTPROCESS_s *g_unk00ad783c;
 
@@ -2896,7 +2896,7 @@ void Unk_0067d560(i32 value) {
 }
 
 void FUN_0067d570(u8 (*v)(char *name)) {
-    g_unk00ad7848 = v;
+    LevelCharacterTypeIDFn = v;
     g_ad784c = (void *)v;
 }
 
@@ -2916,10 +2916,10 @@ void FUN_0067d5a0(void *v) {
     g_ad7854 = v;
 }
 
-static void *g_ad7858;
+static void *LevelCharacterGlobalIDFn;
 
 void FUN_0067d5b0(void *v) {
-    g_ad7858 = v;
+    LevelCharacterGlobalIDFn = v;
 }
 
 static void *g_lb1x_ad6_900;
@@ -3028,10 +3028,10 @@ void FUN_0067d6d0(void *v) {
     g_ad7898 = v;
 }
 
-extern f32 Unk_96f764;
+extern f32 default_path_heighttol;
 
 void Unk_0067d6e0(f32 value) {
-    Unk_96f764 = value;
+    default_path_heighttol = value;
 }
 
 i32 AIScriptSetInterrupt(AISCRIPTPROCESS *processor, u8 priority, u8 id, char *state_name, f32 time) {
@@ -3379,10 +3379,10 @@ void *AISysBufferAlloc(VARIPTR *cursor, VARIPTR *end, i32 size) {
             cursor->addr = ((cursor->addr + 15) & ~15u) + size;
             memset(result, 0, size);
         } else {
-            AIDebugUnk006785c0();
+            FUN_006785c0();
         }
     } else {
-        AIDebugUnk006785c0();
+        FUN_006785c0();
     }
     return result;
 }
@@ -3575,8 +3575,8 @@ static AIPATHSYSW *AISysLoadPaths(VARIPTR *cursor, i32 version, nugscn_s *scene,
                             node->min_height = EdFileReadFloat();
                             node->max_height = EdFileReadFloat();
                         } else {
-                            node->min_height = node->position.y - Unk_96f764;
-                            node->max_height = node->position.y + Unk_96f764;
+                            node->min_height = node->position.y - default_path_heighttol;
+                            node->max_height = node->position.y + default_path_heighttol;
                         }
                         node->min_height_offset = node->min_height - node->position.y;
                         node->max_height_offset = node->max_height - node->position.y;
@@ -4070,7 +4070,7 @@ void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius, f32 below
 }
 
 i32 NuAngSub(i32 a, i32 b);
-extern f32 Unk_96f780;
+extern f32 g_unk0096f780;
 extern f32 ai_moveradius;
 
 #pragma intrinsic(abs)
@@ -4235,7 +4235,7 @@ void FUN_0067fbf0(AISYSV *system, i32 object_count, APIOBJECT **objects, i32 *im
                 NuVecScale(&difference, &difference, overlap / distance);
                 NuVecSub(&second->ai->movement_position, &second->ai->movement_position, &difference);
             }
-            if (first->ai->antinode_timer > Unk_96f780 && second->ai->antinode_timer > Unk_96f780) {
+            if (first->ai->antinode_timer > g_unk0096f780 && second->ai->antinode_timer > g_unk0096f780) {
                 if (first->ai->antinode_timer > second->ai->antinode_timer) {
                     second->ai->antinode_timer = first->ai->antinode_timer;
                     second->ai->antinode_clockwise = first->ai->antinode_clockwise;
@@ -4243,7 +4243,7 @@ void FUN_0067fbf0(AISYSV *system, i32 object_count, APIOBJECT **objects, i32 *im
                     first->ai->antinode_timer = second->ai->antinode_timer;
                     first->ai->antinode_clockwise = second->ai->antinode_clockwise;
                 }
-            } else if (second->ai->antinode_timer > Unk_96f780) {
+            } else if (second->ai->antinode_timer > g_unk0096f780) {
                 first->ai->antinode_timer = second->ai->antinode_timer;
                 first->ai->antinode_clockwise = second->ai->antinode_clockwise;
             } else if (first->ai->antinode_timer > 0.0f) {
@@ -4346,11 +4346,11 @@ void FUN_006800a0(AISYSV *system, i32 object_count, APIOBJECT **objects, i32 *im
                     first->resolved_collision_priority = second->collision_priority;
                 }
             } else {
-                AIDebugUnk006785c0();
+                FUN_006785c0();
                 NuVecScale(&difference, &difference, NuFdiv(overlap, distance));
                 NuVecSub(&second->ai->movement_position, &second->ai->movement_position, &difference);
             }
-            if (first->ai->antinode_timer > Unk_96f780 && second->ai->antinode_timer > Unk_96f780) {
+            if (first->ai->antinode_timer > g_unk0096f780 && second->ai->antinode_timer > g_unk0096f780) {
                 if (first->ai->antinode_timer > second->ai->antinode_timer) {
                     second->ai->antinode_timer = first->ai->antinode_timer;
                     second->ai->antinode_clockwise = first->ai->antinode_clockwise;
@@ -4358,7 +4358,7 @@ void FUN_006800a0(AISYSV *system, i32 object_count, APIOBJECT **objects, i32 *im
                     first->ai->antinode_timer = second->ai->antinode_timer;
                     first->ai->antinode_clockwise = second->ai->antinode_clockwise;
                 }
-            } else if (second->ai->antinode_timer > Unk_96f780) {
+            } else if (second->ai->antinode_timer > g_unk0096f780) {
                 first->ai->antinode_timer = second->ai->antinode_timer;
                 first->ai->antinode_clockwise = second->ai->antinode_clockwise;
             } else if (first->ai->antinode_timer > 0.0f) {
@@ -5116,7 +5116,7 @@ void AISysCharacterSetPathCnx(AIPACKET *packet, NUVEC *position, AIPATHCNX *conn
     }
 }
 
-f32 NuLineSegToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point, NUVEC *closest);
+f32 NuLineToPointDistSqrEx(NUVEC *start, NUVEC *end, NUVEC *point, NUVEC *closest);
 
 void AISysGetPathPosEx(AISYS_s *system, NUVEC *position, AIPathInfoW *info, AIPATH *path, i32 checks, i32 search_all_paths,
                        f32 *nearest_distance_squared) {
@@ -5220,8 +5220,8 @@ void AISysGetPathPosEx(AISYS_s *system, NUVEC *position, AIPathInfoW *info, AIPA
                     }
                     if (nearest_distance_squared != NULL) {
                         AIPATHCNX *connection = node->connections[index];
-                        f32 distance = NuLineSegToPointDistSqrEx(&info->path->nodes[connection->node_indices[0]].position,
-                                                                 &info->path->nodes[connection->node_indices[1]].position, position, NULL);
+                        f32 distance = NuLineToPointDistSqrEx(&info->path->nodes[connection->node_indices[0]].position,
+                                                              &info->path->nodes[connection->node_indices[1]].position, position, NULL);
                         if (distance < *nearest_distance_squared) {
                             *nearest_distance_squared = distance;
                             saved_path = info->path;
@@ -6348,12 +6348,12 @@ struct Unk6ac760Ent {
     int a25c[15];
 };
 
-extern "C++" Unk683b10Node *NuListGetHead(void *list);
+extern "C++" Unk683b10Node *NuLinkedListGetHead(void *list);
 
 extern "C++" f32 NuVecDist(nuvec_s *v0, nuvec_s *v1, nuvec_s *d);
 
 int FUN_00683b10(void *list, Unk6ac760Ent *ent) {
-    Unk683b10Node *node = NuListGetHead(list);
+    Unk683b10Node *node = NuLinkedListGetHead(list);
     Unk683b10Mgr *mgr = ent->mgr;
     Unk683b10Node *prev;
     nuvec_s tmp;
@@ -6390,7 +6390,7 @@ int FUN_00683b10(void *list, Unk6ac760Ent *ent) {
             ent->a15c = mgr->items[node->f1c].tab[node->f8];
             return -1;
         }
-        return NuListGetHead(list)->f1c;
+        return NuLinkedListGetHead(list)->f1c;
     }
 }
 
@@ -6456,7 +6456,7 @@ struct Unk6acb00Ctx {
 };
 struct Unk683eb0Hdr;
 
-Unk683eb0Link *NuListGetHead(Unk683eb0Hdr *list);
+Unk683eb0Link *NuLinkedListGetHead(Unk683eb0Hdr *list);
 struct BPNode;
 
 struct BPLink {
@@ -6511,7 +6511,7 @@ f32 FUN_00683d10(BPSrc *p, BPCtx *ctx) {
 }
 
 i32 FUN_00683eb0(Unk683eb0Hdr *list, int *target, Unk6acb00Ctx *ctx) {
-    Unk683eb0Link *head = NuListGetHead(list);
+    Unk683eb0Link *head = NuLinkedListGetHead(list);
     i32 count = 1;
     i32 v = head->f;
     Unk683eb0Link *n;
@@ -6527,7 +6527,7 @@ i32 FUN_00683eb0(Unk683eb0Hdr *list, int *target, Unk6acb00Ctx *ctx) {
             }
         }
     }
-    head = NuListGetHead(list);
+    head = NuLinkedListGetHead(list);
     for (i32 i = 0; i < ctx->entries[head->idx].count; i++) {
         if (ctx->entries[head->idx].ptrs[i] == target) {
             head->f = i;
@@ -6611,7 +6611,7 @@ extern "C" void NuListInsertBefore(NULISTHDR *list, NULISTLNK *position, NULISTL
 
 #define BE0L(x) ((NULISTHDR *)&(x))
 #define BE0N(p) ((NULISTLNK *)(p))
-#define BE0HEAD(x) ((BE0Node *)NuListGetHead((Unk683eb0Hdr *)&(x)))
+#define BE0HEAD(x) ((BE0Node *)NuLinkedListGetHead((Unk683eb0Hdr *)&(x)))
 #define BEND (nodes[g->ents[cur->idx].ptrs[k]->b[sel]])
 #define BEEO (g->ents[g->ents[cur->idx].ptrs[k]->b[sel]])
 
@@ -6651,20 +6651,20 @@ __int64 FUN_00683f90(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
             if (w != 0 && (w & dst->i24) == 0) {
                 continue;
             }
-            NuListAppend(BE0L(l2), BE0N(&nodes[q->b[i]]));
+            NuLinkedListAppend(BE0L(l2), BE0N(&nodes[q->b[i]]));
         } else {
             if (i == 1) {
                 h = BE0HEAD(l1);
                 if (nodes[q->b[1]].h + nodes[q->b[1]].g < h->h + h->g) {
-                    NuListAppend(BE0L(l2), BE0N(&nodes[q->b[1]]));
+                    NuLinkedListAppend(BE0L(l2), BE0N(&nodes[q->b[1]]));
                 } else {
-                    NuListRemove(BE0L(l1), BE0N(h));
-                    NuListAppend(BE0L(l2), BE0N(h));
-                    NuListAppend(BE0L(l1), BE0N(&nodes[q->b[1]]));
+                    NuLinkedListRemove(BE0L(l1), BE0N(h));
+                    NuLinkedListAppend(BE0L(l2), BE0N(h));
+                    NuLinkedListAppend(BE0L(l1), BE0N(&nodes[q->b[1]]));
                 }
                 break;
             }
-            NuListAppend(BE0L(l1), BE0N(&nodes[q->b[i]]));
+            NuLinkedListAppend(BE0L(l1), BE0N(&nodes[q->b[i]]));
         }
     }
     cur = BE0HEAD(l2);
@@ -6687,10 +6687,10 @@ __int64 FUN_00683f90(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
                     if (corner < BEND.g) {
                         BEND.g += corner;
                     } else {
-                        AIDebugUnk006785d0();
+                        Unk_006785d0();
                     }
                     if (BEND.h > 100000000.0f) {
-                        AIDebugUnk006785d0();
+                        Unk_006785d0();
                         return *(__int64 *)&l1;
                     }
                     BEND.f14 = (BEND.f14 & 0xfffffffd) | 1;
@@ -6705,19 +6705,19 @@ __int64 FUN_00683f90(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
                                 NuListInsertBefore(BE0L(l1), BE0N(h), BE0N(&BEND));
                                 break;
                             }
-                            h = (BE0Node *)NuListGetNext(BE0L(l1), BE0N(h));
+                            h = (BE0Node *)NuLinkedListGetNext(BE0L(l1), BE0N(h));
                         }
                         if (h == 0) {
-                            NuListAppend(BE0L(l1), BE0N(&BEND));
+                            NuLinkedListAppend(BE0L(l1), BE0N(&BEND));
                         }
                     }
                 } else {
                     if (BEND.g > 100000000.0f) {
-                        AIDebugUnk006785d0();
+                        Unk_006785d0();
                         return *(__int64 *)&l1;
                     }
                     if (cur->g < 0.0f) {
-                        AIDebugUnk006785d0();
+                        Unk_006785d0();
                         return *(__int64 *)&l1;
                     }
                     d = NuVecDist(&BEEO.pos, &g->ents[cur->idx].pos, &t1) + cur->g;
@@ -6725,7 +6725,7 @@ __int64 FUN_00683f90(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
                     if (corner < d) {
                         BEND.g += corner;
                     } else {
-                        AIDebugUnk006785d0();
+                        Unk_006785d0();
                     }
                     d += FUN_00683ce0((Unk683ce0 *)g->ents[cur->idx].ptrs[k], &BEEO.pos, (nuvec_s *)&dst->v14);
                     if (d < BEND.h + BEND.g) {
@@ -6734,10 +6734,10 @@ __int64 FUN_00683f90(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
                         if (new_corner < BEND.g) {
                             BEND.g += new_corner;
                         } else {
-                            AIDebugUnk006785d0();
+                            Unk_006785d0();
                         }
                         BEND.par = k;
-                        NuListRemove(BE0L(l1), BE0N(&BEND));
+                        NuLinkedListRemove(BE0L(l1), BE0N(&BEND));
                         h = BE0HEAD(l1);
                         if (h == 0) {
                             NuListInsert(BE0L(l1), BE0N(&BEND));
@@ -6747,10 +6747,10 @@ __int64 FUN_00683f90(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
                                     NuListInsertBefore(BE0L(l1), BE0N(h), BE0N(&BEND));
                                     break;
                                 }
-                                h = (BE0Node *)NuListGetNext(BE0L(l1), BE0N(h));
+                                h = (BE0Node *)NuLinkedListGetNext(BE0L(l1), BE0N(h));
                             }
                             if (h == 0) {
-                                NuListAppend(BE0L(l1), BE0N(&BEND));
+                                NuLinkedListAppend(BE0L(l1), BE0N(&BEND));
                             }
                         }
                     }
@@ -6760,7 +6760,7 @@ __int64 FUN_00683f90(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
             if (cur == 0) {
                 return *(__int64 *)&l1;
             }
-            NuListRemove(BE0L(l1), BE0N(cur));
+            NuLinkedListRemove(BE0L(l1), BE0N(cur));
             NuListInsert(BE0L(l2), BE0N(cur));
         }
     }
@@ -6864,7 +6864,7 @@ bool FUN_00684cb0(Unk684a10Src *src) {
     FUN_00684a10(src, &dst);
     memset(&buf, 0, sizeof(buf));
     hdr = FUN_00683f90(&dst, &buf);
-    return NuListGetHead((Unk683eb0Hdr *)&hdr) != 0;
+    return NuLinkedListGetHead((Unk683eb0Hdr *)&hdr) != 0;
 }
 
 struct Unk6addf0Ent {
@@ -6901,7 +6901,7 @@ struct Unk6851a0Obj {
 };
 
 extern i32 g_ad605c;
-extern i32 g_ad6060;
+extern i32 g_unk00ad6060;
 extern Unk6851a0Obj *g_ad6074[8];
 
 struct Unk684fc0Obj {
@@ -6942,7 +6942,7 @@ rebuild:
         FUN_00684a10((Unk684a10Src *)packet, &dst);
         memset(&buf, 0, sizeof(buf));
         hdr = FUN_00683f90(&dst, &buf);
-        if (NuListGetHead((Unk683eb0Hdr *)&hdr) == 0) {
+        if (NuLinkedListGetHead((Unk683eb0Hdr *)&hdr) == 0) {
             packet->movement_destination = packet->owner->position;
             packet->movement_stopping_distance = 0.0f;
             packet->route_count = 0;
@@ -6982,7 +6982,7 @@ void FUN_00684fc0(i32 index) {
     NuThreadCriticalSectionEnd(g_ad6044);
     hdr = FUN_00683f90(&dst, &buf);
     NuThreadCriticalSectionBegin(g_ad6044);
-    if (NuListGetHead((Unk683eb0Hdr *)&hdr) == 0) {
+    if (NuLinkedListGetHead((Unk683eb0Hdr *)&hdr) == 0) {
         Unk684fc0Obj *o = (Unk684fc0Obj *)g_ad6074[index];
         o->v104 = o->inner->pos;
         ((Unk684fc0Obj *)g_ad6074[index])->f110 = 0.0f;
@@ -7007,14 +7007,14 @@ void NuThreadSignalRecieve(i32 thread);
 
 unsigned long __stdcall FUN_00685150(void *param) {
     while (1) {
-        i32 count = g_ad6060;
+        i32 count = g_unk00ad6060;
         if (count > 0) {
             for (i32 i = 0; i < count; i++) {
                 if (g_ad6074[i] != 0) {
                     FUN_00684fc0(i);
                 }
             }
-            g_ad6060 -= count;
+            g_unk00ad6060 -= count;
         } else {
             NuThreadSignalRecieve(g_ad605c);
         }
@@ -7044,18 +7044,18 @@ void FUN_006851a0(Unk6851a0Obj *unused, Unk6851a0Obj *self, nuvec_s *p, i32 chec
             }
             if (free != -1) {
                 g_ad6074[free] = self;
-                g_ad6060++;
+                g_unk00ad6060++;
             } else {
                 for (i = 0; i < 8; i++) {
                     if (g_ad6074[i] == 0) {
                         g_ad6074[i] = self;
-                        g_ad6060++;
+                        g_unk00ad6060++;
                         break;
                     }
                 }
             }
         done:
-            if (g_ad6060 > 0) {
+            if (g_unk00ad6060 > 0) {
                 NuThreadSignalSend(g_ad605c);
             }
             return;
@@ -7476,7 +7476,7 @@ void FUN_00686350(Unk00686350 *p) {
         memset(&p->list[2], 0, 8);
         memset(p->items, 0, p->count * 0x30);
         for (int i = 0; i < p->count; i++) {
-            NuListAppend((NULISTHDR *)p->list, (NULISTLNK *)(p->items + i * 0x30));
+            NuLinkedListAppend((NULISTHDR *)p->list, (NULISTLNK *)(p->items + i * 0x30));
         }
     }
 }
@@ -7497,16 +7497,16 @@ void FUN_006863b0(AIMessageSys_006863b0 *sys) {
     if (sys == NULL) {
         return;
     }
-    for (node = (NULISTLNK *)NuListGetHead(&sys->list); node != NULL; node = NuListGetNext(&sys->list, node)) {
+    for (node = (NULISTLNK *)NuLinkedListGetHead(&sys->list); node != NULL; node = NuLinkedListGetNext(&sys->list, node)) {
         ((AIMessage_006863b0 *)node)->value = 0.0f;
     }
 }
 
 NULISTLNK *FUN_006863f0(AIMessageSys_006863b0 *sys, NULISTLNK *message) {
     if (message == NULL) {
-        return (NULISTLNK *)NuListGetHead(&sys->list);
+        return (NULISTLNK *)NuLinkedListGetHead(&sys->list);
     }
-    return NuListGetNext(&sys->list, message);
+    return NuLinkedListGetNext(&sys->list, message);
 }
 
 int NuStrNICmp(const char *a, const char *b, int n);
@@ -7517,16 +7517,17 @@ void FUN_00686420(AIMessageSys_006863b0 *sys, char *name, NULISTLNK *message) {
             if (name == NULL) {
                 return;
             }
-            for (message = (NULISTLNK *)NuListGetHead(&sys->list); message != NULL; message = NuListGetNext(&sys->list, message)) {
+            for (message = (NULISTLNK *)NuLinkedListGetHead(&sys->list); message != NULL;
+                 message = NuLinkedListGetNext(&sys->list, message)) {
                 if (NuStrNICmp(name, (char *)message + 8, 32) == 0) {
                     break;
                 }
             }
         }
         if (message != NULL) {
-            NuListRemove(&sys->list, message);
+            NuLinkedListRemove(&sys->list, message);
             memset(message, 0, sizeof(AIMessage_006863b0));
-            NuListAppend((NULISTHDR *)((char *)sys + 8), message);
+            NuLinkedListAppend((NULISTHDR *)((char *)sys + 8), message);
         }
     }
 }
@@ -7555,7 +7556,7 @@ extern "C" i32 NewShadowOnPlatform(void);
 extern i32 geom;
 extern i32 g_unk00ad78b0;
 extern i32 g_unk00ad78b4;
-extern i32 g_unk00ad78b8;
+extern i32 GetNamedGameObjectCallback;
 extern i32 g_unk00ad78bc;
 
 struct Unk686600Inner {
@@ -7831,7 +7832,7 @@ void SetUnk00ad78b4(i32 v) {
 }
 
 void SetUnk00ad78b8(i32 v) {
-    g_unk00ad78b8 = v;
+    GetNamedGameObjectCallback = v;
 }
 
 void SetUnk00ad78bc(i32 v) {
@@ -7870,11 +7871,11 @@ void Unk_00686c60(void) {
 }
 
 f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
-extern i32 g_unk00ad78c0;
+extern i32 geom;
 
 f32 FUN_00686c70(NUVEC *position, f32 height_above, f32 height_below, i32 terrain_mask) {
     f32 height;
-    if (g_unk00ad78c0 == 0) {
+    if (geom == 0) {
         height = NewShadow(position, height_above, height_below, terrain_mask);
     }
     return height;
@@ -7984,7 +7985,7 @@ f32 FUN_00686dc0(BioSpline *s, AIVec *p, i32 a) {
     f32 best_t = 0.0f;
     i32 n = s->count - 1;
     if (n > 100) {
-        AIDebugUnk006785c0(s->name);
+        FUN_006785c0(s->name);
     }
     for (i32 i = 0; i < n; i++) {
         BioVec3Sub(d, *(BioVec4 *)p, s->points[i]);
@@ -8345,12 +8346,12 @@ static inline void BioVec3Scale(BioVec4 &d, f32 s) {
 
 BioSpline *GenerateBioSpline(nugspline_s *spline, int a2, int loop, int points_only, f32 pad_height, int flags) {
     if (!spline) {
-        AIDebugUnk006785d0();
+        Unk_006785d0();
         return 0;
     }
     i32 n = spline->length;
     if (n < 2) {
-        AIDebugUnk006785d0();
+        Unk_006785d0();
         return 0;
     }
     i32 count = n;
@@ -8364,7 +8365,7 @@ BioSpline *GenerateBioSpline(nugspline_s *spline, int a2, int loop, int points_o
     BioSpline *bio = (BioSpline *)((ChainOwnerB *)g_memPool)
                          ->Alloc(size, 1, (i32) "c:\\projects\\indy_branch\\gameapi\\ai\\aisys\\AISupport.cpp", 0x165);
     if (!bio) {
-        AIDebugUnk006785c0();
+        FUN_006785c0();
         return 0;
     }
     memset(bio, 0, size);
@@ -8427,11 +8428,11 @@ void Unk_00688070(void) {
 void Unk_00688080(void) {
 }
 
-f32 NuPowCached(f32 base, f32 exponent);
+f32 NuPow(f32 base, f32 exponent);
 
 f32 FUN_00688090(f32 period, f32 time) {
     time /= period;
-    return 1.0f - 1.0f / NuPowCached(2.0f, time);
+    return 1.0f - 1.0f / NuPow(2.0f, time);
 }
 
 extern f32 g_ad6064;
@@ -8652,7 +8653,7 @@ struct __declspec(align(16)) AIBugPitRangeVec {
 void AIBugPitRangeView::CheckRange(AIBugPitRangeObj *o) {
     f4 = 1;
     if (o == 0) {
-        AIDebugUnk006785c0();
+        FUN_006785c0();
     }
     if (maxDistSq != 0.0f) {
         AIBugPitRangeVec d;
@@ -9387,10 +9388,10 @@ static i32 ConditionsParseLineRunTime(AISYS_s *sys, AIPACKET_s *packet, AISCRIPT
             }
         }
     } else {
-        if (g_unk00ad6204 == 1) {
-            AIDebugUnk006785e0(name, *(i32 *)(src->sub + 8), *(i32 *)(src->tail + 0x18));
+        if (g_scriptErrorLevel == 1) {
+            Unk_006785e0(name, *(i32 *)(src->sub + 8), *(i32 *)(src->tail + 0x18));
         } else {
-            AIDebugUnk006785c0(name, *(i32 *)(src->sub + 8), *(i32 *)(src->tail + 0x18));
+            FUN_006785c0(name, *(i32 *)(src->sub + 8), *(i32 *)(src->tail + 0x18));
         }
     }
     return FUN_00689a00(sys, process, packet, &rec, index);
@@ -9415,29 +9416,29 @@ void xConditions(struct nufpar_s *parser) {
             } else if (NuStrICmp(parser->word_buf, "OnMacro") == 0) {
                 XCondNode *macro;
                 NuFParGetWord(parser);
-                macro = (XCondNode *)NuListGetHead((NULISTHDR *)((XCondScript *)load_aiscript)->macros);
+                macro = (XCondNode *)NuLinkedListGetHead((NULISTHDR *)((XCondScript *)load_aiscript)->macros);
                 while (macro != 0) {
                     if (NuStrICmp(macro->name, parser->word_buf) == 0) {
                         AIScriptCopyConditions((NULISTHDR *)macro->list, load_conditionshdr, load_buff, load_endbuff);
                         FUN_006791f0((Unk6a1c90Cond *)NuListGetTail(load_conditionshdr), (Unk6791f0Parser *)parser);
                         break;
                     }
-                    macro = (XCondNode *)NuListGetNext((NULISTHDR *)((XCondScript *)load_aiscript)->macros, (NULISTLNK *)macro);
+                    macro = (XCondNode *)NuLinkedListGetNext((NULISTHDR *)((XCondScript *)load_aiscript)->macros, (NULISTLNK *)macro);
                 }
                 if (macro == 0) {
-                    if (g_unk00ad6204 == 1) {
-                        AIDebugUnk006785d0(parser->word_buf, ((XCondScript *)load_aiscript)->f8,
-                                           g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
+                    if (g_scriptErrorLevel == 1) {
+                        Unk_006785d0(parser->word_buf, ((XCondScript *)load_aiscript)->f8,
+                                     g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
                     } else {
-                        AIDebugUnk006785c0(parser->word_buf, ((XCondScript *)load_aiscript)->f8,
-                                           g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
+                        FUN_006785c0(parser->word_buf, ((XCondScript *)load_aiscript)->f8,
+                                     g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
                     }
                 }
             } else if (NuStrChr(parser->word_buf, '{') == 0) {
-                if (g_unk00ad6204 == 1) {
-                    AIDebugUnk006785e0(((XCondScript *)load_aiscript)->f8, g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
+                if (g_scriptErrorLevel == 1) {
+                    Unk_006785e0(((XCondScript *)load_aiscript)->f8, g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
                 } else {
-                    AIDebugUnk006785c0(((XCondScript *)load_aiscript)->f8, g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
+                    FUN_006785c0(((XCondScript *)load_aiscript)->f8, g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
                 }
             }
         }
@@ -9474,21 +9475,21 @@ void xActions(struct nufpar_s *parser) {
             if (NuStrICmp(parser->word_buf, "DoMacro") == 0) {
                 XActMacro *macro;
                 NuFParGetWord(parser);
-                macro = (XActMacro *)NuListGetHead((NULISTHDR *)((char *)load_aiscript + 0x54));
+                macro = (XActMacro *)NuLinkedListGetHead((NULISTHDR *)((char *)load_aiscript + 0x54));
                 while (macro != 0) {
                     if (NuStrICmp(macro->name, parser->word_buf) == 0) {
                         AIScriptCopyActions((NULISTHDR *)macro->actions, (NULISTHDR *)load_actionshdr, load_buff, load_endbuff);
                         break;
                     }
-                    macro = (XActMacro *)NuListGetNext((NULISTHDR *)((char *)load_aiscript + 0x54), (NULISTLNK *)macro);
+                    macro = (XActMacro *)NuLinkedListGetNext((NULISTHDR *)((char *)load_aiscript + 0x54), (NULISTLNK *)macro);
                 }
                 if (macro == 0) {
-                    if (g_unk00ad6204 == 1) {
-                        AIDebugUnk006785d0(parser->word_buf, ((XCondScript *)load_aiscript)->f8,
-                                           g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
+                    if (g_scriptErrorLevel == 1) {
+                        Unk_006785d0(parser->word_buf, ((XCondScript *)load_aiscript)->f8,
+                                     g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
                     } else {
-                        AIDebugUnk006785c0(parser->word_buf, ((XCondScript *)load_aiscript)->f8,
-                                           g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
+                        FUN_006785c0(parser->word_buf, ((XCondScript *)load_aiscript)->f8,
+                                     g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
                     }
                 }
             } else {
@@ -9502,7 +9503,7 @@ void xActions(struct nufpar_s *parser) {
                         continue;
                     }
                     memset(action, 0, sizeof(XActAction));
-                    NuListAppend((NULISTHDR *)load_actionshdr, (NULISTLNK *)action);
+                    NuLinkedListAppend((NULISTHDR *)load_actionshdr, (NULISTLNK *)action);
                     action->definition = definition;
                     param_count = 0;
                     while (NuFParGetWord(parser) != 0) {
@@ -9522,12 +9523,12 @@ void xActions(struct nufpar_s *parser) {
                         }
                     }
                 } else if (NuStrChr(parser->word_buf, '{') == 0) {
-                    if (g_unk00ad6204 == 1) {
-                        AIDebugUnk006785d0(parser->word_buf, ((XCondScript *)load_aiscript)->f8,
-                                           g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
+                    if (g_scriptErrorLevel == 1) {
+                        Unk_006785d0(parser->word_buf, ((XCondScript *)load_aiscript)->f8,
+                                     g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
                     } else {
-                        AIDebugUnk006785c0(parser->word_buf, ((XCondScript *)load_aiscript)->f8,
-                                           g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
+                        FUN_006785c0(parser->word_buf, ((XCondScript *)load_aiscript)->f8,
+                                     g_unk00ad61dc ? g_unk00ad61dc->name : g_emptystr);
                     }
                 }
             }
@@ -9595,7 +9596,7 @@ void xConditionMacro(struct nufpar_s *parser) {
     }
     memset(macro, 0, sizeof(XMacro));
     macro->name = AIScriptCopyString(parser->word_buf, buf, buf_end);
-    NuListAppend((NULISTHDR *)((char *)load_aiscript + 0x4c), &macro->list_node);
+    NuLinkedListAppend((NULISTHDR *)((char *)load_aiscript + 0x4c), &macro->list_node);
     load_conditionshdr = &macro->nodes;
     condition_has_no_goto = 1;
     xConditions(parser);
@@ -9617,7 +9618,7 @@ void xActionMacro(struct nufpar_s *parser) {
     }
     memset(macro, 0, sizeof(XMacro));
     macro->name = AIScriptCopyString(parser->word_buf, buf, buf_end);
-    NuListAppend((NULISTHDR *)((char *)load_aiscript + 0x54), &macro->list_node);
+    NuLinkedListAppend((NULISTHDR *)((char *)load_aiscript + 0x54), &macro->list_node);
     load_actionshdr = &macro->nodes;
     xActions(parser);
     load_actionshdr = 0;
@@ -9668,9 +9669,9 @@ void xRefScript(struct nufpar_s *parser) {
         if ((reference->flags & 3) == 0) {
             reference->flags |= 3;
         }
-        NuListAppend(g_unk00ad61e8, (NULISTLNK *)reference);
+        NuLinkedListAppend(g_unk00ad61e8, (NULISTLNK *)reference);
     } else {
-        AIDebugUnk006785d0();
+        Unk_006785d0();
         *load_buff = saved_buffer;
     }
 }
@@ -9700,10 +9701,10 @@ void AIScriptOpenPakFileParse(AISCRIPT_s **script_ref, void *pak, char *filename
         }
         AIScriptLoadBody(buffer, (NUFPAR *)parser, end, *script_ref);
         NuFParDestroy(parser);
-    } else if (g_unk00ad6204 == 1) {
-        AIDebugUnk006785d0(filename);
+    } else if (g_scriptErrorLevel == 1) {
+        Unk_006785d0(filename);
     } else {
-        AIDebugUnk006785c0(filename);
+        FUN_006785c0(filename);
     }
 }
 
@@ -9721,33 +9722,33 @@ static char *AIScriptLoadPakFile(void *pak, char *path, void *a1, void *a2, void
     load_path = 0;
     load_pakfile = 0;
     if (script != 0) {
-        NULISTLNK *outer = NuListGetHead((NULISTHDR *)(script + 0x14));
+        NULISTLNK *outer = NuLinkedListGetHead((NULISTHDR *)(script + 0x14));
         while (outer != 0) {
             char *o = (char *)outer;
-            BPInner *in = (BPInner *)NuListGetHead((NULISTHDR *)(o + 8));
+            BPInner *in = (BPInner *)NuLinkedListGetHead((NULISTHDR *)(o + 8));
             while (in != 0) {
                 in->state = AIStateFind(in->name, script);
                 if (in->name != 0 && in->state == 0) {
-                    if (g_unk00ad6204 == 1) {
-                        AIDebugUnk006785d0(in->name, *(void **)(script + 8), *(void **)(o + 0x18));
+                    if (g_scriptErrorLevel == 1) {
+                        Unk_006785d0(in->name, *(void **)(script + 8), *(void **)(o + 0x18));
                     } else {
-                        AIDebugUnk006785c0(in->name, *(void **)(script + 8), *(void **)(o + 0x18));
+                        FUN_006785c0(in->name, *(void **)(script + 8), *(void **)(o + 0x18));
                     }
                 }
-                in = (BPInner *)NuListGetNext((NULISTHDR *)(o + 8), (NULISTLNK *)in);
+                in = (BPInner *)NuLinkedListGetNext((NULISTHDR *)(o + 8), (NULISTLNK *)in);
             }
-            NULISTLNK *other = NuListGetNext((NULISTHDR *)(script + 0x14), outer);
+            NULISTLNK *other = NuLinkedListGetNext((NULISTHDR *)(script + 0x14), outer);
             while (other != 0) {
                 if (NuStrICmp(*(char **)(o + 0x18), *(char **)((char *)other + 0x18)) == 0) {
-                    if (g_unk00ad6204 == 1) {
-                        AIDebugUnk006785d0(*(void **)(o + 0x18), *(void **)(script + 8));
+                    if (g_scriptErrorLevel == 1) {
+                        Unk_006785d0(*(void **)(o + 0x18), *(void **)(script + 8));
                     } else {
-                        AIDebugUnk006785c0(*(void **)(o + 0x18), *(void **)(script + 8));
+                        FUN_006785c0(*(void **)(o + 0x18), *(void **)(script + 8));
                     }
                 }
-                other = NuListGetNext((NULISTHDR *)(script + 0x14), other);
+                other = NuLinkedListGetNext((NULISTHDR *)(script + 0x14), other);
             }
-            outer = NuListGetNext((NULISTHDR *)(script + 0x14), outer);
+            outer = NuLinkedListGetNext((NULISTHDR *)(script + 0x14), outer);
         }
     }
     return script;
@@ -9777,18 +9778,18 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer, VARIPTR *end
             NuFilePakGetItemInfo(pak, item_index, &memfile, &memfile_size);
             file = NuMemFileOpen(memfile, memfile_size, 0);
             if (file == 0) {
-                AIDebugUnk006785e0();
+                Unk_006785e0();
             }
-        } else if (g_unk00ad6204 == 1) {
-            AIDebugUnk006785e0();
+        } else if (g_scriptErrorLevel == 1) {
+            Unk_006785e0();
         } else {
-            AIDebugUnk006785c0();
+            FUN_006785c0();
         }
         if (file == 0 && ai_onlyusepackfile == 1) {
-            if (g_unk00ad6204 == 1) {
-                AIDebugUnk006785d0();
+            if (g_scriptErrorLevel == 1) {
+                Unk_006785d0();
             } else {
-                AIDebugUnk006785c0();
+                FUN_006785c0();
             }
         }
     }
@@ -9804,7 +9805,7 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer, VARIPTR *end
             while (NuFParGetLine(parser) != 0) {
                 NuFParGetWord(parser);
                 if (NuStrLen(parser->word_buf) > 15u) {
-                    AIDebugUnk006785c0(parser->word_buf);
+                    FUN_006785c0(parser->word_buf);
                 }
                 NuStrCpy(script_files[file_count], parser->word_buf);
                 NuStrCat(script_files[file_count], ".scp");
@@ -9818,7 +9819,7 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer, VARIPTR *end
     for (i = 0; i < file_count; i++) {
         script = (LAPNode *)AIScriptLoadPakFile(pak, path, script_files[i], buffer, end_buffer);
         if (script != NULL) {
-            NuListAppend((NULISTHDR *)scripts, (NULISTLNK *)script);
+            NuLinkedListAppend((NULISTHDR *)scripts, (NULISTLNK *)script);
             script->f0c = 0;
             if (sys != NULL) {
                 script->flags |= 1u;
@@ -9830,12 +9831,12 @@ void AIScriptLoadAllPakFile(void *pak, char *path, VARIPTR *buffer, VARIPTR *end
         done = 0;
         while (!done) {
             done = 1;
-            script = (LAPNode *)NuListGetHead((Unk683eb0Hdr *)sys->scripts);
+            script = (LAPNode *)NuLinkedListGetHead((Unk683eb0Hdr *)sys->scripts);
             while (script != NULL) {
                 if (AIScriptBuildDerivedScript(script, buffer, end_buffer, sys) == 0) {
                     done = 0;
                 }
-                script = (LAPNode *)NuListGetNext((NULISTHDR *)sys->scripts, (NULISTLNK *)script);
+                script = (LAPNode *)NuLinkedListGetNext((NULISTHDR *)sys->scripts, (NULISTLNK *)script);
             }
         }
     }
@@ -9955,13 +9956,13 @@ static void FUN_0068aed0(NULISTHDR *conditions, AIPACKET_s *packet, AISCRIPTPROC
 
     if (processor->param_stack[stack_index].force_complex_eval != 0) {
         if (processor->param_stack[stack_index].is_first_time_state != 0) {
-            remaining = (AICONDITION *)NuListGetNext(conditions, (NULISTLNK *)condition);
+            remaining = (AICONDITION *)NuLinkedListGetNext(conditions, (NULISTLNK *)condition);
             while (remaining != NULL) {
                 if ((remaining->flags & 8) != 0) {
                     processor->param_stack[stack_index].complex_params[remaining->param_index] =
                         AIParamToFloatEx(packet, processor, remaining->complex_expression);
                 }
-                remaining = (AICONDITION *)NuListGetNext(conditions, &remaining->list_node);
+                remaining = (AICONDITION *)NuLinkedListGetNext(conditions, &remaining->list_node);
             }
         }
         processor->param_stack[stack_index].force_complex_eval = 0;
@@ -9973,8 +9974,8 @@ static AICONDITION *FUN_0068af50(i32 stack_index, AISYS_s *system, NULISTHDR *co
     AICONDITION *condition;
 
     if (processor != NULL && conditions != NULL) {
-        for (condition = (AICONDITION *)NuListGetHead(conditions); condition != NULL;
-             condition = (AICONDITION *)NuListGetNext(conditions, &condition->list_node)) {
+        for (condition = (AICONDITION *)NuLinkedListGetHead(conditions); condition != NULL;
+             condition = (AICONDITION *)NuLinkedListGetNext(conditions, &condition->list_node)) {
             if (condition->definition != NULL && FUN_00689a00(system, processor, packet, condition, stack_index) != 0) {
                 if ((condition->flags & 1) == 0) {
                     FUN_0068aed0(conditions, packet, processor, condition, stack_index);
@@ -9983,7 +9984,7 @@ static AICONDITION *FUN_0068af50(i32 stack_index, AISYS_s *system, NULISTHDR *co
                 }
             } else {
                 while (condition != NULL && (condition->flags & 1) != 0) {
-                    condition = (AICONDITION *)NuListGetNext(conditions, &condition->list_node);
+                    condition = (AICONDITION *)NuLinkedListGetNext(conditions, &condition->list_node);
                     if (condition == NULL) {
                         break;
                     }
@@ -11253,18 +11254,18 @@ NULISTLNK *FUN_00690140(char *self, const char *name, int unused) {
         if (result == 0) {
             if (name != 0) {
                 unsigned int hash = FUN_00686550(name);
-                NULISTLNK *n = NuListGetHead((NULISTHDR *)(self + 0x10));
+                NULISTLNK *n = NuLinkedListGetHead((NULISTHDR *)(self + 0x10));
                 while (n != 0) {
                     if (hash == *(unsigned int *)((char *)n + 0x28)) {
                         return n;
                     }
-                    n = NuListGetNext((NULISTHDR *)(self + 0x10), n);
+                    n = NuLinkedListGetNext((NULISTHDR *)(self + 0x10), n);
                 }
             }
-            NULISTLNK *node = NuListGetHead((NULISTHDR *)(self + 8));
+            NULISTLNK *node = NuLinkedListGetHead((NULISTHDR *)(self + 8));
             if (node != 0) {
-                NuListRemove((NULISTHDR *)(self + 8), node);
-                NuListAppend((NULISTHDR *)(self + 0x10), node);
+                NuLinkedListRemove((NULISTHDR *)(self + 8), node);
+                NuLinkedListAppend((NULISTHDR *)(self + 0x10), node);
                 NuStrNCpy((char *)node + 8, name, 0x20);
                 *(unsigned int *)((char *)node + 0x28) = FUN_00686550(name);
             }
@@ -11646,7 +11647,7 @@ struct FaiObj {
     u8 *ai;
 };
 
-extern i32 g_aiFollowUnk96f75c;
+extern i32 Unk_96f75c;
 
 extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination, f32 stopping_distance, AIPATHINFO *path_info, i32 mode,
                                   f32 movement_parameter);
@@ -11689,7 +11690,7 @@ static __forceinline NULISTLNK *BugPitSkipToElse(BugPitScriptOwner *self, NULIST
                 fn == (void *)Action_EndIf) {
                 return node;
             }
-            node = NuListGetNext((NULISTHDR *)(self->list_owner + 0x10), node);
+            node = NuLinkedListGetNext((NULISTHDR *)(self->list_owner + 0x10), node);
         } while (node != 0);
     }
     return node;
@@ -11699,9 +11700,9 @@ static i32 FUN_00690990(BugPitScriptOwner *self) {
     NULISTLNK *node;
     if (self != 0) {
         if (self->cur != 0) {
-            node = NuListGetNext((NULISTHDR *)(self->list_owner + 0x10), self->cur);
+            node = NuLinkedListGetNext((NULISTHDR *)(self->list_owner + 0x10), self->cur);
         } else {
-            node = NuListGetHead((NULISTHDR *)(self->list_owner + 0x10));
+            node = NuLinkedListGetHead((NULISTHDR *)(self->list_owner + 0x10));
         }
         if (node != 0) {
             node = BugPitSkipToElse(self, node);
@@ -11802,11 +11803,11 @@ static i32 FUN_00690c60(AISCRIPTPROCESS_s *processor, AISYS_s *system, AIPACKET_
     AICONDITION *entry_condition;
 
     if (system != NULL && processor != NULL && processor->script != NULL && processor->active_ref_count < 4) {
-        for (reference = (AIREFSCRIPT *)NuListGetHead(&processor->script->ref_scripts); reference != NULL;
-             reference = (AIREFSCRIPT *)NuListGetNext(&processor->script->ref_scripts, &reference->list_node)) {
+        for (reference = (AIREFSCRIPT *)NuLinkedListGetHead(&processor->script->ref_scripts); reference != NULL;
+             reference = (AIREFSCRIPT *)NuLinkedListGetNext(&processor->script->ref_scripts, &reference->list_node)) {
             processor->param_stack[1].is_first_time_state = 1;
             processor->param_stack[1].force_complex_eval = 1;
-            if ((NuListGetHead(&reference->conditions) == NULL ||
+            if ((NuLinkedListGetHead(&reference->conditions) == NULL ||
                  FUN_0068af50(1, system, &reference->conditions, packet, processor) != NULL) &&
                 reference->script != NULL) {
                 processor->param_stack[0].is_first_time_state = 1;
@@ -11822,11 +11823,11 @@ static i32 FUN_00690c60(AISCRIPTPROCESS_s *processor, AISYS_s *system, AIPACKET_
         }
         if (processor->state != NULL) {
             state_ref_owner = processor->state;
-            for (reference = (AIREFSCRIPT *)NuListGetHead(&state_ref_owner->ref_scripts); reference != NULL;
-                 reference = (AIREFSCRIPT *)NuListGetNext(&state_ref_owner->ref_scripts, &reference->list_node)) {
+            for (reference = (AIREFSCRIPT *)NuLinkedListGetHead(&state_ref_owner->ref_scripts); reference != NULL;
+                 reference = (AIREFSCRIPT *)NuLinkedListGetNext(&state_ref_owner->ref_scripts, &reference->list_node)) {
                 processor->param_stack[1].is_first_time_state = 1;
                 processor->param_stack[1].force_complex_eval = 1;
-                if ((NuListGetHead(&reference->conditions) == NULL ||
+                if ((NuLinkedListGetHead(&reference->conditions) == NULL ||
                      FUN_0068af50(1, system, &reference->conditions, packet, processor) != NULL) &&
                     reference->script != NULL) {
                     processor->param_stack[0].is_first_time_state = 1;
@@ -11881,12 +11882,12 @@ void FUN_00690e00(AISYS *system_, APIOBJECT *object, AIPACKET *packet_, AISCRIPT
     }
     if (*(u16 *)((u8 *)processor->script + 0xc) == 1) {
         AIScriptRelinkGlobal(&processor->script);
-        FUN_00690a40((BugPitScriptOwner *)processor, (char *)NuListGetHead(&processor->script->states));
+        FUN_00690a40((BugPitScriptOwner *)processor, (char *)NuLinkedListGetHead(&processor->script->states));
     }
     processor->script_timer += elapsed;
     for (index = 0; index < processor->active_ref_count; index++) {
         reference = processor->active_refs[index];
-        if (NuListGetHead(&reference->conditions) != NULL &&
+        if (NuLinkedListGetHead(&reference->conditions) != NULL &&
             FUN_0068af50(1, (AISYS_s *)system_, &reference->conditions, (AIPACKET_s *)packet_, processor) == NULL) {
             processor->active_ref_count = index;
             if (index != 0) {
@@ -11917,7 +11918,7 @@ void FUN_00690e00(AISYS *system_, APIOBJECT *object, AIPACKET *packet_, AISCRIPT
         FUN_00690a40((BugPitScriptOwner *)processor, (char *)processor->next_state);
         processor->next_state = NULL;
     } else if (processor->state == NULL) {
-        FUN_00690a40((BugPitScriptOwner *)processor, (char *)NuListGetHead(&processor->script->states));
+        FUN_00690a40((BugPitScriptOwner *)processor, (char *)NuLinkedListGetHead(&processor->script->states));
     }
     if (processor->state != NULL) {
         while (processor->action_node != NULL) {
@@ -11997,10 +11998,9 @@ void FollowAPIObject(Unk_AIPacketObj *api, void *target_, u8 flags, f32 movement
                 movement_mode = 7;
                 destination = (nuvec_s *)(target->ai + 0x14c);
             } else if (AIP(object)->connection != 0 && AIP(target)->connection != 0 && (*(u32 *)(object->ai + 0x1f0) & 0x100000) == 0 &&
-                       (g_aiFollowUnk96f75c > 1 ||
-                        (AIP(object)->path->route_matrix[AIP(object)->connection->node_indices[0]]
-                                                        [AIP(target)->connection->node_indices[0]] != 0xff ||
-                         AIP(object)->connection->node_indices[0] == AIP(target)->connection->node_indices[0]))) {
+                       (Unk_96f75c > 1 || (AIP(object)->path->route_matrix[AIP(object)->connection->node_indices[0]]
+                                                                          [AIP(target)->connection->node_indices[0]] != 0xff ||
+                                           AIP(object)->connection->node_indices[0] == AIP(target)->connection->node_indices[0]))) {
                 movement_mode = 1;
                 destination = (nuvec_s *)(target->ai + 0x174);
             } else {
@@ -14907,7 +14907,7 @@ void Unk_0068bdf0(Unk68c070Sys *sys, i32 index, char *path) {
             while (NuFParGetLine(parser) != 0) {
                 NuFParGetWord(parser);
                 if (NuStrLen(parser->word_buf) > 15u) {
-                    AIDebugUnk006785c0(message.text);
+                    FUN_006785c0(message.text);
                 }
                 for (i = 0; i < base_count; i++) {
                     if (NuStrCmp(parser->word_buf, names[i]) == 0) {
@@ -14930,15 +14930,15 @@ void Unk_0068bdf0(Unk68c070Sys *sys, i32 index, char *path) {
             void *list = FUN_0067d150((AISYS_s *)sys, names[j]) == 1 ? (void *)&sys->scripts : (void *)&global_aiscripts;
             char *script = AIScriptLoadPakFile(0, dir, names[j], &sys->buffer, &sys->end);
             *(i16 *)(script + 0xc) = 0;
-            NuListAppend((NULISTHDR *)list, (NULISTLNK *)script);
+            NuLinkedListAppend((NULISTHDR *)list, (NULISTLNK *)script);
             sys->script_names[j] = *(char **)(script + 8);
         }
 
         i32 done;
         do {
             done = 1;
-            for (NULISTLNK *script = (NULISTLNK *)NuListGetHead(&sys->scripts); script != 0;
-                 script = NuListGetNext(&sys->scripts, script)) {
+            for (NULISTLNK *script = (NULISTLNK *)NuLinkedListGetHead(&sys->scripts); script != 0;
+                 script = NuLinkedListGetNext(&sys->scripts, script)) {
                 if (AIScriptBuildDerivedScript((LAPNode *)script, &sys->buffer, &sys->end, (LAPSys *)sys) == 0) {
                     done = 0;
                 }
@@ -14975,7 +14975,7 @@ void Unk_0068c070(Unk68c070Sys *sys, char *path) {
             while (NuFParGetLine(parser) != 0) {
                 NuFParGetWord(parser);
                 if (NuStrLen(parser->word_buf) > 15u) {
-                    AIDebugUnk006785c0(message.text);
+                    FUN_006785c0(message.text);
                 }
                 for (i = 0; i < base_count; i++) {
                     if (NuStrCmp(parser->word_buf, names[i]) == 0) {
@@ -14995,15 +14995,15 @@ void Unk_0068c070(Unk68c070Sys *sys, char *path) {
             void *list = FUN_0067d150((AISYS_s *)sys, names[j]) == 1 ? (void *)&sys->scripts : (void *)&global_aiscripts;
             char *script = AIScriptLoadPakFile(0, path, names[j], &sys->buffer, &sys->end);
             *(i16 *)(script + 0xc) = 0;
-            NuListAppend((NULISTHDR *)list, (NULISTLNK *)script);
+            NuLinkedListAppend((NULISTHDR *)list, (NULISTLNK *)script);
             sys->script_names[j] = *(char **)(script + 8);
         }
 
         i32 done;
         do {
             done = 1;
-            for (NULISTLNK *script = (NULISTLNK *)NuListGetHead(&sys->scripts); script != 0;
-                 script = NuListGetNext(&sys->scripts, script)) {
+            for (NULISTLNK *script = (NULISTLNK *)NuLinkedListGetHead(&sys->scripts); script != 0;
+                 script = NuLinkedListGetNext(&sys->scripts, script)) {
                 if (AIScriptBuildDerivedScript((LAPNode *)script, &sys->buffer, &sys->end, (LAPSys *)sys) == 0) {
                     done = 0;
                 }
@@ -15223,7 +15223,7 @@ void BugPitData::InitCreepyCrawlies(struct biospline_s *sp, char *name, struct n
             }
         }
         if (failed != 0) {
-            AIDebugUnk006785d0();
+            Unk_006785d0();
         }
     }
 }

@@ -224,7 +224,7 @@ u32 NuRandInt(void);
 
 i32 NewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags);
 
-f32 APIObjectSafeDivide(f32 a, f32 b);
+static f32 NuFdiv(f32 a, f32 b);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/apiobject.c
@@ -244,7 +244,7 @@ i32 QuickNewRayCast(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_flags
             return NewRayCast(position, movement, radius, scan_flags);
         }
         distance = NuFsqrt(distance);
-        NuVecScale(&direction, movement, APIObjectSafeDivide(1.0f, distance));
+        NuVecScale(&direction, movement, NuFdiv(1.0f, distance));
         travelled.z = travelled.y = travelled.x = 0.0f;
         current = *position;
         while (distance > 0.0f) {
@@ -875,7 +875,7 @@ struct DEBRISTYPE_s {
     char name[16]; // 0x00
 };
 
-extern i32 EDPP_MAX_TYPES;
+extern i32 debinf_count;
 extern DEBRISTYPE_s **debtab;
 
 i32 LookupDebrisEffectPage(char *name, i32 page);
@@ -902,7 +902,7 @@ APIDEBRISSYS_s *InitGameDebris(variptr_u *cursor, variptr_u end, i32 count, i32 
                 sys->entries[i].effect = -1;
                 sys->entries[i].effect = LookupDebrisEffectPage(sys->entries[i].name, page);
             }
-            for (i32 j = 1; i < sys->capacity && j < EDPP_MAX_TYPES; j++) {
+            for (i32 j = 1; i < sys->capacity && j < debinf_count; j++) {
                 sys->entries[i].effect = -1;
                 if (debtab[j] != 0) {
                     NuStrCpy(sys->entries[i].name, debtab[j]->name);
@@ -963,14 +963,15 @@ i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 co
 }
 
 void AddVariableShotDebrisEffectMtx3(i32 effect, nuvec_s *position, nuvec_s *momentum, i32 count, numtx_s *orientation, numtx_s *matrix);
-extern nuvec_s nuvec_zero;
+extern nuvec_s APIObjectZeroMomentumPC;
 
 i32 AddGameDebrisMtx(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 count, numtx_s *matrix) {
     if (type >= 0 && type < system->capacity && system->entries[type].effect != -1 && count > 0) {
         numtx_s orientation;
         NuMtxSetRotationX(&orientation, 0x4000);
         NuMtxMulR(&orientation, &orientation, matrix);
-        AddVariableShotDebrisEffectMtx3(system->entries[type].effect, position, &nuvec_zero, count, &orientation, &numtx_identity);
+        AddVariableShotDebrisEffectMtx3(system->entries[type].effect, position, &APIObjectZeroMomentumPC, count, &orientation,
+                                        &numtx_identity);
         return 1;
     }
     return 0;
@@ -2713,7 +2714,7 @@ CHARACTERDATA *ConfigureCharacterList(char *file, VARIPTR *buffer_start, VARIPTR
     NuFParDestroy((nufpar_s *)parser);
     if (count > 0) {
         buffer_start->void_ptr = current;
-        NuMemCpy(buffer_start->void_ptr, strings, (u32)offset);
+        PCByteCopy(buffer_start->void_ptr, strings, (u32)offset);
         for (index = 0; index < count; ++index) {
             first[index].dir = (char *)buffer_start->void_ptr + directory_offsets[index];
             first[index].name = (char *)buffer_start->void_ptr + filename_offsets[index];

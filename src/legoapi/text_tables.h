@@ -10,7 +10,7 @@ extern "C" {
     extern i16 dat_0088071c;
     extern i16 dat_008806e4;
     extern i16 dat_008808d0;
-    extern i16 dat_0088075c;
+    extern i16 g_unk009c5140;
     extern i16 dat_008806f4;
     extern i16 dat_0088072c;
     extern i16 dat_008808d4;

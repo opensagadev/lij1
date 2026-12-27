@@ -180,7 +180,7 @@ i32 BackdropIsCurrentPlatform(NUFPAR *parser) {
 struct NULISTLNK;
 struct NULISTHDR;
 
-extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
 
 #pragma intrinsic(memset)
 
@@ -191,7 +191,7 @@ void Backdrop_initLists(u8 *obj) {
         u8 *p = obj;
         i32 i = 0x20;
         do {
-            NuListAppend(list, (NULISTLNK *)p);
+            NuLinkedListAppend(list, (NULISTLNK *)p);
             p += 0x50;
             i--;
         } while (i != 0);
@@ -205,13 +205,13 @@ void Backdrop_initLists(u8 *obj) {
     }
 }
 
-extern "C" NULISTLNK *NuListGetHead(NULISTHDR *list);
+extern "C" NULISTLNK *NuLinkedListGetHead(NULISTHDR *list);
 
-extern "C" NULISTLNK *NuListGetNext(NULISTHDR *list, NULISTLNK *node);
+extern "C" NULISTLNK *NuLinkedListGetNext(NULISTHDR *list, NULISTLNK *node);
 
 extern "C" NULISTLNK *NuListGetTail(NULISTHDR *list);
 
-extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
+extern "C" void NuLinkedListRemove(NULISTHDR *list, NULISTLNK *node);
 
 extern "C" i32 NuSpecialDrawAt(void *sp, void *mtx);
 
@@ -233,7 +233,7 @@ struct BDCam {
     f32 x, y, z; // 0x11c
 };
 
-extern BDCam *g_unk00933024;
+extern BDCam *GameCam;
 extern f32 FRAMETIME;
 
 // Scroll axis/direction of the system: 0/1 = +-x, 2/3 = +-y, 4/5 = +-z.
@@ -242,7 +242,7 @@ static BDNODE_s *FUN_0040c470(BACKDROP_s *bd, BDSYS_s *sys) {
     if (bd->piece_count == 0) {
         return 0;
     }
-    BDNODE_s *node = (BDNODE_s *)NuListGetHead((NULISTHDR *)((u8 *)sys + 0x3160));
+    BDNODE_s *node = (BDNODE_s *)NuLinkedListGetHead((NULISTHDR *)((u8 *)sys + 0x3160));
     if (node != 0) {
         NULISTHDR *list = (NULISTHDR *)((u8 *)bd + 0x4b0);
         BDNODE_s *tail = (BDNODE_s *)NuListGetTail(list);
@@ -287,17 +287,17 @@ static BDNODE_s *FUN_0040c470(BACKDROP_s *bd, BDSYS_s *sys) {
             next = &bd->pieces[0];
             mode = *(i32 *)((u8 *)sys + 0x316c);
             if (mode == 0) {
-                pos.x = bd->delete_dist + g_unk00933024->x;
+                pos.x = bd->delete_dist + GameCam->x;
             } else if (mode == 1) {
-                pos.x = g_unk00933024->x - bd->delete_dist;
+                pos.x = GameCam->x - bd->delete_dist;
             } else if (mode == 2) {
-                pos.y = bd->delete_dist + g_unk00933024->y;
+                pos.y = bd->delete_dist + GameCam->y;
             } else if (mode == 3) {
-                pos.y = g_unk00933024->y - bd->delete_dist;
+                pos.y = GameCam->y - bd->delete_dist;
             } else if (mode == 4) {
-                pos.z = bd->delete_dist + g_unk00933024->z;
+                pos.z = bd->delete_dist + GameCam->z;
             } else if (mode == 5) {
-                pos.z = g_unk00933024->z - bd->delete_dist;
+                pos.z = GameCam->z - bd->delete_dist;
             }
         }
         if (bd->use_bb == 1) {
@@ -324,9 +324,9 @@ static BDNODE_s *FUN_0040c470(BACKDROP_s *bd, BDSYS_s *sys) {
         } else if (mode == 5) {
             pos.z = (size + prev_size) * 0.5 + pos.z;
         }
-        NuListRemove((NULISTHDR *)((u8 *)sys + 0x3160), (NULISTLNK *)node);
+        NuLinkedListRemove((NULISTHDR *)((u8 *)sys + 0x3160), (NULISTLNK *)node);
         memset(node, 0, 0x50);
-        NuListAppend(list, (NULISTLNK *)node);
+        NuLinkedListAppend(list, (NULISTLNK *)node);
         nuvec_s t;
         mode = *(i32 *)((u8 *)sys + 0x316c);
         if (mode == 0 || mode == 1) {
@@ -351,9 +351,9 @@ static BDNODE_s *FUN_0040c470(BACKDROP_s *bd, BDSYS_s *sys) {
 
 static void FUN_0040c9f0(BDSYS_s *sys, BDNODE_s *node) {
     if (sys != 0 && node != 0) {
-        NuListRemove((NULISTHDR *)((u8 *)node->backdrop + 0x4b0), (NULISTLNK *)node);
+        NuLinkedListRemove((NULISTHDR *)((u8 *)node->backdrop + 0x4b0), (NULISTLNK *)node);
         node->next = 0;
-        NuListAppend((NULISTHDR *)((u8 *)sys + 0x3160), (NULISTLNK *)node);
+        NuLinkedListAppend((NULISTHDR *)((u8 *)sys + 0x3160), (NULISTLNK *)node);
     }
 }
 
@@ -386,50 +386,50 @@ void FUN_0040ca30(BDSYS_s *sys) {
     for (i32 i = 0; i < sys->count; i++, bd++) {
         BDSCROLL_s *sc = (BDSCROLL_s *)((u8 *)bd + 0x4b0);
         NULISTHDR *list = (NULISTHDR *)sc;
-        BDNODE_s *node = (BDNODE_s *)NuListGetHead(list);
+        BDNODE_s *node = (BDNODE_s *)NuLinkedListGetHead(list);
         BDNODE_s *next;
         for (; node != 0; node = next) {
-            next = (BDNODE_s *)NuListGetNext(list, (NULISTLNK *)node);
+            next = (BDNODE_s *)NuLinkedListGetNext(list, (NULISTLNK *)node);
             BACKDROP_s *nbd = node->backdrop;
             node->m[12] = nbd->velx * FRAMETIME + node->m[12];
             node->m[13] = nbd->vely * FRAMETIME + node->m[13];
             node->m[14] = nbd->velz * FRAMETIME + node->m[14];
             if (*mode == 0) {
-                if (node->m[12] > nbd->delete_dist + g_unk00933024->x) {
+                if (node->m[12] > nbd->delete_dist + GameCam->x) {
                     FUN_0040c9f0(sys, node);
                 }
             } else if (*mode == 1) {
-                if (node->m[12] < g_unk00933024->x - nbd->delete_dist) {
+                if (node->m[12] < GameCam->x - nbd->delete_dist) {
                     FUN_0040c9f0(sys, node);
                 }
             } else if (*mode == 2) {
-                if (node->m[13] > nbd->delete_dist + g_unk00933024->y) {
+                if (node->m[13] > nbd->delete_dist + GameCam->y) {
                     FUN_0040c9f0(sys, node);
                 }
             } else if (*mode == 3) {
-                if (node->m[13] < g_unk00933024->y - nbd->delete_dist) {
+                if (node->m[13] < GameCam->y - nbd->delete_dist) {
                     FUN_0040c9f0(sys, node);
                 }
             } else if (*mode == 4) {
-                if (node->m[14] > nbd->delete_dist + g_unk00933024->z) {
+                if (node->m[14] > nbd->delete_dist + GameCam->z) {
                     FUN_0040c9f0(sys, node);
                 }
             } else if (*mode == 5) {
-                if (node->m[14] < g_unk00933024->z - nbd->delete_dist) {
+                if (node->m[14] < GameCam->z - nbd->delete_dist) {
                     FUN_0040c9f0(sys, node);
                 }
             }
         }
         BDNODE_s *tail = (BDNODE_s *)NuListGetTail(list);
         if (*mode == 0) {
-            while (tail == 0 || tail->m[12] > sc->posx + g_unk00933024->x) {
+            while (tail == 0 || tail->m[12] > sc->posx + GameCam->x) {
                 tail = FUN_0040c470(bd, sys);
                 if (tail == 0) {
                     break;
                 }
             }
         } else if (*mode == 1) {
-            while (tail == 0 || tail->m[12] < sc->posx + g_unk00933024->x) {
+            while (tail == 0 || tail->m[12] < sc->posx + GameCam->x) {
                 tail = FUN_0040c470(bd, sys);
                 if (tail == 0) {
                     break;
@@ -437,14 +437,14 @@ void FUN_0040ca30(BDSYS_s *sys) {
             }
         }
         if (*mode == 2) {
-            while (tail == 0 || tail->m[13] > sc->posy + g_unk00933024->y) {
+            while (tail == 0 || tail->m[13] > sc->posy + GameCam->y) {
                 tail = FUN_0040c470(bd, sys);
                 if (tail == 0) {
                     break;
                 }
             }
         } else if (*mode == 3) {
-            while (tail == 0 || tail->m[13] < sc->posy + g_unk00933024->y) {
+            while (tail == 0 || tail->m[13] < sc->posy + GameCam->y) {
                 tail = FUN_0040c470(bd, sys);
                 if (tail == 0) {
                     break;
@@ -452,14 +452,14 @@ void FUN_0040ca30(BDSYS_s *sys) {
             }
         }
         if (*mode == 4) {
-            while (tail == 0 || tail->m[14] > sc->posz + g_unk00933024->z) {
+            while (tail == 0 || tail->m[14] > sc->posz + GameCam->z) {
                 tail = FUN_0040c470(bd, sys);
                 if (tail == 0) {
                     break;
                 }
             }
         } else if (*mode == 5) {
-            while (tail == 0 || tail->m[14] < sc->posz + g_unk00933024->z) {
+            while (tail == 0 || tail->m[14] < sc->posz + GameCam->z) {
                 tail = FUN_0040c470(bd, sys);
                 if (tail == 0) {
                     break;
@@ -473,7 +473,7 @@ void Unk0040cf70(u8 *obj) {
     if (obj) {
         for (i32 i = 0; i < *(i32 *)(obj + 0x3168); i++) {
             NULISTHDR *list = (NULISTHDR *)(obj + 0xeb0 + i * 0x4ec);
-            for (NULISTLNK *n = NuListGetHead(list); n; n = NuListGetNext(list, n)) {
+            for (NULISTLNK *n = NuLinkedListGetHead(list); n; n = NuLinkedListGetNext(list, n)) {
                 NuSpecialDrawAt(*(void **)((u8 *)n + 8), (u8 *)n + 0x10);
             }
         }

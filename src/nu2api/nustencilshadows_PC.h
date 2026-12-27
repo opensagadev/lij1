@@ -249,7 +249,7 @@ extern "C" {
     extern i32 NuLgtStateActiveCount;
     extern i32 NuLgtStateFreeHead;
     extern i32 NuLgtStateEnabled;
-    extern i32 NuLgtStateUnknown;
+    extern i32 g_unk029ddea8;
 
     typedef struct PC_GOBJ_REGISTRY_AUX {  // size 0x50
         struct PC_GOBJ_REGISTRY_AUX *next; // 0x00

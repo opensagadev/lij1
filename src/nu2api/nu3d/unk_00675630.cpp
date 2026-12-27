@@ -1057,7 +1057,7 @@ struct CharClassBits {
     u8 rest : 6;
 };
 
-extern CharClassBits g_charClassTable[];
+extern CharClassBits ShaderLexicalClasses[];
 
 struct ShaderConditionNode { // size 0xc
     ShaderConditionNode *left;
@@ -1081,7 +1081,7 @@ struct ShaderConditionNode { // size 0xc
 };
 
 inline i32 ShaderLexicalReader::IsSpecialToken(const char *token) {
-    return (g_charClassTable[(u8)token[0]].rest & 1) != 0 || strcmp(token, "defined") == 0;
+    return (ShaderLexicalClasses[(u8)token[0]].rest & 1) != 0 || strcmp(token, "defined") == 0;
 }
 
 // from saga-pc nu2api/shader_lexical.cpp
@@ -2199,7 +2199,7 @@ void ShaderCompilerParser::ProcessDirective(ShaderCompilerBufferAllocator *input
     }
 }
 
-void Unk_006785c0(...) {
+void FUN_006785c0(...) {
 }
 
 void Unk_006785d0(...) {

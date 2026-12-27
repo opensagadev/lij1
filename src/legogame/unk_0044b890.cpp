@@ -118,7 +118,7 @@ struct AiAlertObj {
 
 extern i32 party_under_cover;
 // The name the helpers below are recorded with; elsewhere it is WORLD.
-extern WORLDINFO_s *g_unk00933e94;
+extern WORLDINFO_s *WORLD;
 
 struct AiSelectWorld {
     char pad0[0x29d0];
@@ -133,7 +133,7 @@ struct AiSelectWorld {
     u8 *rooms_visible_ptr; // 0x2ad8
 };
 
-#define AI_SELECT_WORLD ((AiSelectWorld *)g_unk00933e94)
+#define AI_SELECT_WORLD ((AiSelectWorld *)WORLD)
 extern GameObject_s *player;
 extern GameObject_s *player2;
 extern GameObject_s *Player[8];
@@ -160,7 +160,7 @@ i32 GameAIActionParseSpeed(char *, u8 *);
 struct NuListHdrView;
 struct NuListLnkView;
 
-void NuListAppend(NuListHdrView *list, NuListLnkView *node);
+void NuLinkedListAppend(NuListHdrView *list, NuListLnkView *node);
 
 struct Unk443e30Slot {
     NULISTLNK links; // 0x0
@@ -495,7 +495,7 @@ struct GameAIWorld {
     struct GIZTURRETSYS_s *giz_turret_sys; // 0x47cc
 };
 
-#define GAME_AI_WORLD ((GameAIWorld *)g_unk00933e94)
+#define GAME_AI_WORLD ((GameAIWorld *)WORLD)
 #define GAME_AI_PLAYER(index) ((GameAIObj *)Player[index])
 
 extern f32 drop_back_in_timer;
@@ -664,14 +664,14 @@ nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
 
 void *Condition_AnimationFinishedInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
     nuhspecial_s special;
-    NuSpecialFind(g_unk00933e94->scn140, &special, name, 1);
+    NuSpecialFind(WORLD->scn140, &special, name, 1);
     return NuSpecialExistsFn(&special) != 0 ? NuSpecialGetInstAnim(&special) : NULL;
 }
 
 f32 Condition_AnimationFinished(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     nuinstanim_s *animation = (nuinstanim_s *)argument;
     if (animation != NULL && !(animation->flags50 & 1)) {
-        void *data = g_unk00933e94->scn140->instance_animation_data[animation->anim_ix];
+        void *data = WORLD->scn140->instance_animation_data[animation->anim_ix];
         if (data != NULL && animation->ltime >= NuAnimEndFrameOld(data)) {
             return 1.0f;
         }
@@ -681,7 +681,7 @@ f32 Condition_AnimationFinished(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACK
 
 void *Condition_RigidAnimFrameInit(AISYS_s *sys, char *name, AISCRIPT_s *script) {
     nuhspecial_s special;
-    NuSpecialFind(g_unk00933e94->scn140, &special, name, 1);
+    NuSpecialFind(WORLD->scn140, &special, name, 1);
     return NuSpecialExistsFn(&special) != 0 ? NuSpecialGetInstAnim(&special) : NULL;
 }
 

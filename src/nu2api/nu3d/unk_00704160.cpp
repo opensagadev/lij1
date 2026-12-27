@@ -26,10 +26,10 @@ extern QFntLoadMtl **g_unk029f4108;
 extern u8 *g_unk029ef2e8;
 extern i32 g_unk029f2320;
 
-static void NuErrorUnk006d46c0(...) {
+static void AnimationDiagnosticNoOp(...) {
 }
 
-static void Unk_006d46e0(...) {
+static void FUN_006d46e0(...) {
 }
 
 struct QFntLoadMtl {
@@ -71,7 +71,7 @@ static __declspec(noinline) QFntLoadMtl *FUN_006fdbf0(i32 is_3d, i32 count, u32 
                 q += 0x2c4;
             }
             if (p == NULL) {
-                NuErrorUnk006d46c0();
+                AnimationDiagnosticNoOp();
             }
             m = (QFntLoadMtl *)p;
             memset(p, 0, 0x2c4);
@@ -85,7 +85,7 @@ static __declspec(noinline) QFntLoadMtl *FUN_006fdbf0(i32 is_3d, i32 count, u32 
             if (is_3d != 0) {
                 NuThreadCriticalSectionBegin(g_unk029f424c);
                 if (g_unk029f4104 == 0x80) {
-                    NuErrorUnk006d46c0();
+                    AnimationDiagnosticNoOp();
                 } else {
                     g_unk029f4108[g_unk029f4104] = m;
                     g_unk029f4104++;
@@ -143,10 +143,10 @@ i32 NuTexRead(char *path, u32 *cursor, u32 limit);
 void NuTexDestroy(int);
 
 void Unk_HookUser_006d46c0_704160(void *p) {
-    NuErrorUnk006d46c0(p);
+    AnimationDiagnosticNoOp(p);
 }
 
-void NuMemCpy(unsigned char *destination, unsigned char *source, i32 size);
+void PCByteCopy(unsigned char *destination, unsigned char *source, i32 size);
 
 static inline NUMTL *NuMtlCreate3D(i32 count) {
     return (NUMTL *)FUN_006fdbf0(1, count, numtl_renderplane);
@@ -155,7 +155,7 @@ static inline NUMTL *NuMtlCreate3D(i32 count) {
 static inline i32 NuMtlSetCurrentRenderPlane(i32 plane) {
     i32 old;
     if (plane >= 24 || plane < 0) {
-        NuErrorUnk006d46c0();
+        AnimationDiagnosticNoOp();
     }
     old = numtl_renderplane;
     numtl_renderplane = plane;
@@ -168,13 +168,13 @@ QFNTFILE *NuQFntDuplicate(QFNTFILE *font, i32 flags, i32 plane, VARIPTR *buffer,
     QFNTFILE *duplicate;
     i32 previous_plane;
     if (font == NULL) {
-        NuErrorUnk006d46c0();
+        AnimationDiagnosticNoOp();
     }
     duplicate = (QFNTFILE *)((buffer->addr + 15) & ~15U);
     buffer->addr = (buffer->addr + 15) & ~15U;
     buffer->addr += reader->size;
     if (buffer->addr < end->addr) {
-        NuMemCpy((unsigned char *)duplicate, (unsigned char *)font, reader->size);
+        PCByteCopy((unsigned char *)duplicate, (unsigned char *)font, reader->size);
         duplicate->flags |= 1;
         duplicate->glyphs = duplicate->glyphs + (u32)duplicate - (u32)font;
         duplicate->unicode_map = duplicate->unicode_map + (u32)duplicate - (u32)font;
@@ -263,7 +263,7 @@ void *NuQFntLoadPtr(char *name, char *texture_path, i32 flags, i32 plane, VARIPT
             NuTexDestroy(texture_id);
         }
     }
-    Unk_006d46e0(name);
+    FUN_006d46e0(name);
     *buffer = saved;
     return NULL;
 }

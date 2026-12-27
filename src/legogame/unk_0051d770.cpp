@@ -13,7 +13,7 @@ struct PcCfgLoadView {
     void FUN_0051ca30();
 };
 
-extern i32 g_unk009cc4c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 
 struct Unk_lb1x00525010_s {
     u8 unk_00[0x439];
@@ -97,7 +97,7 @@ void Unk_0051d780_s::Set(i32 v) {
 }
 
 i32 Unk_0051d790(void) {
-    return g_unk009cc4c4;
+    return PCDeviceHardwareVertexProcessingPC;
 }
 
 i32 Unk_0051d7a0(void) {

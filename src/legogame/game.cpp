@@ -121,16 +121,16 @@ extern WORLDINFO_s *WORLD;
 
 extern i32 g_unk009c3c04;
 
-extern f32 g_unk00922bc8;
+extern f32 nusound_fade_end;
 
-extern f32 g_unk00922bcc;
+extern f32 nusound_fade_start;
 
 struct WORLDINFO_s;
 
 i32 Unk_0042dc00(void) {
     if ((i32)((Unk42d2e0World *)WORLD)->area == g_unk009c3c04) {
-        g_unk00922bcc = 400.0f;
-        g_unk00922bc8 = 500.0f;
+        nusound_fade_start = 400.0f;
+        nusound_fade_end = 500.0f;
         return 1;
     }
     return 0;

@@ -284,17 +284,17 @@ void MenuUpdateControlSetup(MENU *) {
     }
 }
 
-MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
+MENU *NewMenu(i32 menu_id, i32 menu_y, i32 unused);
 
-extern struct FRAME_PAD **g_unk00a90fb4;
+extern struct FRAME_PAD **Game_NuPad;
 
 void MenuUpdateSelectControls(MENU *unused0) {
-    i32 result = PcControlUpdate(g_unk00a90fb4[0], g_unk00a90fb4[1], FRAMETIME);
+    i32 result = PcControlUpdate(Game_NuPad[0], Game_NuPad[1], FRAMETIME);
     if (result == 2) {
         BackupMenu();
     } else if (result == 3) {
         BackupMenu();
-        NewMenuBatte(1, saveload_savepresent != 0, -1);
+        NewMenu(1, saveload_savepresent != 0, -1);
     }
 }
 
@@ -302,7 +302,7 @@ extern i16 g_unk009c5258;
 
 extern i16 g_unk009c5248;
 
-extern i32 g_unk00ad8258;
+extern i32 MenuA;
 
 extern u8 g_unk009c43ac;
 
@@ -312,31 +312,31 @@ extern u8 g_unk00916008;
 
 extern u32 g_unk00acc8a4;
 
-extern f32 g_unk0096f8a4;
+extern f32 MenuTextScale;
 
-extern f32 g_unk0096f8ac;
+extern f32 MENUDY;
 
-extern f32 g_unk00acc8a8;
+extern f32 PauseMenus_X;
 
 extern i16 g_unk009c5224;
 
-extern i32 g_unk00ad821c;
+extern i32 MenuStopDraw;
 
 void MenuDrawPauseRestart(MENU *menu) {
-    if (g_unk00ad821c == 0) {
-        SmartTextEx(TTab[g_unk009c5224], g_unk00acc8a8, (f32)(menu->draw_y - g_unk0096f8ac * 1.5), 1.0f, g_unk0096f8a4, g_unk0096f8a4,
-                    g_unk0096f8a4, g_unk00acc8a4, g_unk00916008, g_unk00916009, g_unk009c43ac, 1.7f, 1, 0, 0, g_unk00ad8258);
+    if (MenuStopDraw == 0) {
+        SmartTextEx(TTab[g_unk009c5224], PauseMenus_X, (f32)(menu->draw_y - MENUDY * 1.5), 1.0f, MenuTextScale, MenuTextScale,
+                    MenuTextScale, g_unk00acc8a4, g_unk00916008, g_unk00916009, g_unk009c43ac, 1.7f, 1, 0, 0, MenuA);
     }
     GameDrawMenuEntry(menu, TTab[g_unk009c5248]);
     GameDrawMenuEntry(menu, TTab[g_unk009c5258]);
 }
 
-extern i32 g_unk00933128;
-extern i32 g_unk0093312c;
-extern i32 g_unk00933130;
+extern i32 GAMEPAD_JUMP;
+extern i32 GAMEPAD_ACTION;
+extern i32 GAMEPAD_SPECIAL;
 extern i32 g_unk00933134;
 // The pad buttons of a cheat sequence; nothing reads it.
 u32 g_unk009c43e8[15] = {
-    g_unk00933134, g_unk00933130, g_unk00933130, g_unk00933128, g_unk00933128, g_unk00933128, g_unk0093312c, g_unk0093312c,
-    g_unk0093312c, g_unk0093312c, g_unk00933134, g_unk00933134, g_unk00933134, g_unk00933134, g_unk00933134,
+    g_unk00933134,  GAMEPAD_SPECIAL, GAMEPAD_SPECIAL, GAMEPAD_JUMP,  GAMEPAD_JUMP,  GAMEPAD_JUMP,  GAMEPAD_ACTION, GAMEPAD_ACTION,
+    GAMEPAD_ACTION, GAMEPAD_ACTION,  g_unk00933134,   g_unk00933134, g_unk00933134, g_unk00933134, g_unk00933134,
 };

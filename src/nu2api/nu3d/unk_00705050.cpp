@@ -17,7 +17,7 @@ typedef struct nuanimdatachunk_s {
     void *shared_data;           // 0x10
 } NUANIMDATACHUNK;
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
 typedef struct nuanimcurve_s {
     void *unk00; // 0x00
@@ -474,7 +474,7 @@ struct NUMTL_PS;
 
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 
-static void NuErrorUnk006d46c0(...) {
+static void AnimationDiagnosticNoOp(...) {
 }
 
 static __declspec(noinline) Mtl6fdbf0 *FUN_006fdbf0(i32 is_3d, i32 count, u32 plane) {
@@ -495,7 +495,7 @@ static __declspec(noinline) Mtl6fdbf0 *FUN_006fdbf0(i32 is_3d, i32 count, u32 pl
                 q += 0x2c4;
             }
             if (p == NULL) {
-                NuErrorUnk006d46c0();
+                AnimationDiagnosticNoOp();
             }
             m = (Mtl6fdbf0 *)p;
             memset(p, 0, 0x2c4);
@@ -509,7 +509,7 @@ static __declspec(noinline) Mtl6fdbf0 *FUN_006fdbf0(i32 is_3d, i32 count, u32 pl
             if (is_3d != 0) {
                 NuThreadCriticalSectionBegin(g_unk029f424c);
                 if (g_unk029f4104 == 0x80) {
-                    NuErrorUnk006d46c0();
+                    AnimationDiagnosticNoOp();
                 } else {
                     g_unk029f4108[g_unk029f4104] = m;
                     g_unk029f4104++;
@@ -573,10 +573,10 @@ extern f32 g_unk029f27cc;
 extern f32 g_unk029f27d0;
 extern i32 g_unk029e4bc8;
 extern i32 g_unk029e4bcc;
-extern i32 g_unk029f3bd0;
-extern i32 g_unk029f3bd4;
-extern i32 g_unk00973304;
-extern i32 g_unk00973308;
+extern i32 PS2_REZ_W;
+extern i32 PS2_REZ_H;
+extern i32 PS2_VREZ_W;
+extern i32 PS2_VREZ_H;
 
 struct QfMtl {
     char pad0[0x40];
@@ -669,8 +669,8 @@ void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha) {
     g_unk029f27b8 |= clear_flags;
     g_unk029f27bc = background_colour;
     NuVpGetPosition2(&g_unk029f27c4, &g_unk029f27c8);
-    g_unk029f27cc = (f32)(g_unk029e4bc8 * 0.0625 / ((f64)g_unk029f3bd0 / g_unk00973304));
-    g_unk029f27d0 = (f32)(g_unk029e4bcc * 0.0625 / ((f64)g_unk029f3bd4 / g_unk00973308));
+    g_unk029f27cc = (f32)(g_unk029e4bc8 * 0.0625 / ((f64)PS2_REZ_W / PS2_VREZ_W));
+    g_unk029f27d0 = (f32)(g_unk029e4bcc * 0.0625 / ((f64)PS2_REZ_H / PS2_VREZ_H));
 }
 
 struct Unk029f2cbcBlur {
@@ -1216,12 +1216,12 @@ i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 
 void FUN_006c1c10(void);
 extern NUMTX g_unk00978410;
-extern NUMTX g_unk00978490;
-extern NUMTX g_unk009784d0;
+extern NUMTX vpc_sci_mtx;
+extern NUMTX vpc_vport_mtx;
 extern NUMTX g_unk00978550;
 extern NUMTX g_unk00978590;
 extern NUMTX g_unk009785d0;
-extern NUMTX g_unk029f2468;
+extern NUMTX NuCameraScalingTemplate;
 extern NUMTX g_unk029f2ff4;
 extern i32 g_unk029f3c0c;
 extern i32 g_unk029f3c18;
@@ -1267,17 +1267,17 @@ void FUN_00705fd0(Unk0072fd90Cam *camera, i32 fast) {
             NuMtxSetOrthoUnk((f32 *)&g_unk00978390, global_camera->f44, global_camera->f48, global_camera->f4c, global_camera->f50);
         }
     }
-    FUN_00705da0(&g_unk009784d0, &vmtx, global_camera, fast);
+    FUN_00705da0(&vpc_vport_mtx, &vmtx, global_camera, fast);
     if (g_unk029f3c18 != g_unk029f3c1c) {
         fast = 0;
         g_unk029f3c1c = g_unk029f3c18;
     }
     if (g_unk029f3c18 != 0) {
-        FUN_00705da0(&g_unk00978490, &vmtx, global_camera, fast);
+        FUN_00705da0(&vpc_sci_mtx, &vmtx, global_camera, fast);
     } else {
-        FUN_00705ec0(&g_unk00978490, &vmtx, global_camera, fast);
+        FUN_00705ec0(&vpc_sci_mtx, &vmtx, global_camera, fast);
     }
-    g_unk00978410 = g_unk029f2468;
+    g_unk00978410 = NuCameraScalingTemplate;
     NuMtxMulH(&g_unk00978450, &vmtx, &g_unk00978390);
     NuMtxMulH(&g_unk00978550, &g_unk00978450, &g_unk00978410);
     NuMtxMulH(&g_unk00978590, &g_unk00978390, &g_unk00978410);
@@ -1289,8 +1289,8 @@ void FUN_00705fd0(Unk0072fd90Cam *camera, i32 fast) {
         f32 reciprocal;
         zy = NuSinApprox(angle) / NuSinApprox(angle + 0x4000);
         zx = zy / global_camera->f48;
-        g_unk029e7298 = g_unk0097330c * zx / g_unk029f3bd0;
-        g_unk029ef270 = zy * g_unk00973310 / g_unk029f3bd4;
+        g_unk029e7298 = g_unk0097330c * zx / PS2_REZ_W;
+        g_unk029ef270 = zy * g_unk00973310 / PS2_REZ_H;
         g_unk009785d0.m02 = 0.0f;
         g_unk009785d0.m12 = NuSinApprox(angle + 0x4000);
         g_unk009785d0.m22 = NuSinApprox(angle);
@@ -1312,7 +1312,7 @@ void FUN_00705fd0(Unk0072fd90Cam *camera, i32 fast) {
         g_unk009785d0.m31 = 0.0f;
         FUN_006ecca0();
     }
-    ((int (*)(NUMTX *, NUMTX *, NUMTX *))Unk_ReturnZero_006c47f0)(&g_unk00978550, &g_unk009784d0, &g_unk00978490);
+    ((int (*)(NUMTX *, NUMTX *, NUMTX *))Unk_ReturnZero_006c47f0)(&g_unk00978550, &vpc_vport_mtx, &vpc_sci_mtx);
     g_unk029f2668 = 1;
     g_unk029f267c = 0;
     NuRndrSetSpecularLightPS(NULL, NULL);
@@ -1416,7 +1416,7 @@ void NuMtxCalcCheapFaceOn(NUMTX *m, NUVEC *position) {
 
 // from saga-pc nu2api/nu3d_includes.cpp
 extern "C" void NuMtxCalcCheapFaceY(NUMTX *m, NUVEC *position) {
-    NUMTX *view = &g_unk00978350;
+    NUMTX *view = &vmtx;
     NUVEC right;
     NUVEC forward;
 
@@ -1466,7 +1466,7 @@ void FUN_00706740(f32 *m, NUVEC *dir) {
 
 // from saga-pc nu2api/nu3d_includes.cpp
 void NuMtxCalcDebrisFaceOn(NUMTX *m) {
-    NUMTX *view = &g_unk00978350;
+    NUMTX *view = &vmtx;
 
     m->m00 = -view->m00;
     m->m10 = view->m01;
@@ -1526,16 +1526,16 @@ static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR unused, i32 *colours, i32 slot
         buffer->addr = TB_ALIGN(buffer->addr) + slot_count * 4;
         timebar->uses_buffer = 1;
     } else {
-        timebar = (TbView *)NuMemAllocFn(0x2c, TB_FILE, 0xf0);
+        timebar = (TbView *)NuAlloc(0x2c, TB_FILE, 0xf0);
         memset(timebar, 0, 0x2c);
-        timebar->a[0] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf3);
-        timebar->a[1] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf4);
-        timebar->a[2] = (i32 *)NuMemAllocFn(slot_count * 8, TB_FILE, 0xf5);
-        timebar->a[3] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf6);
-        timebar->a[4] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf7);
-        timebar->a[5] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf8);
-        timebar->a[6] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xf9);
-        timebar->a[7] = (i32 *)NuMemAllocFn(slot_count * 4, TB_FILE, 0xfa);
+        timebar->a[0] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xf3);
+        timebar->a[1] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xf4);
+        timebar->a[2] = (i32 *)NuAlloc(slot_count * 8, TB_FILE, 0xf5);
+        timebar->a[3] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xf6);
+        timebar->a[4] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xf7);
+        timebar->a[5] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xf8);
+        timebar->a[6] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xf9);
+        timebar->a[7] = (i32 *)NuAlloc(slot_count * 4, TB_FILE, 0xfa);
         timebar->uses_buffer = 0;
     }
     memset(timebar->a[0], 0, slot_count * 4);

@@ -14,7 +14,7 @@ extern void *g_unk009cbcd8;
 static char g_error_msg[0x800];
 static char g_error_text[0x800];
 
-void Unk_005265b0(char *msg);
+void PCNativeErrorHook(char *msg);
 
 struct Unk_lb1x0052e530_s {
     Unk_lb1x0052e530_s *Get();
@@ -179,10 +179,10 @@ i32 Unk_00527f30_s::Get() {
     return value;
 }
 
-extern i32 g_unk009cc4c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 
 i32 Unk_00527f40(void) {
-    return g_unk009cc4c4;
+    return PCDeviceHardwareVertexProcessingPC;
 }
 
 void *Unk_00527f50(void) {
@@ -206,12 +206,12 @@ i32 FUN_00527f90() {
     return g_unk009cbcd8 == 0;
 }
 
-extern CD3DCoreGrab g_d3dCoreGrab;
+extern CD3DCoreGrab PCDeviceBackend;
 extern PC_DEVICE_STATE_CACHE g_unk009d1d50_cache;
 
-void FUN_00527fa0() {
+void PCDeviceBeginScene() {
     g_unk009d1d50_cache.Invalidate();
-    g_d3dCoreGrab.FUN_00526530();
+    PCDeviceBackend.FUN_00526530();
 }
 
 void Unk_00527fc0(void) {
@@ -219,26 +219,26 @@ void Unk_00527fc0(void) {
 
 extern "C" void PCDeviceClear(u32 count, const RECT *rectangles, u32 flags, u32 colour, f32 depth, u32 stencil) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->Clear(count, (const D3DRECT *)rectangles, flags, colour, depth, stencil);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->Clear(count, (const D3DRECT *)rectangles, flags, colour, depth, stencil);
 }
 
 extern "C" void PCDeviceColorFill(IDirect3DSurface9 *surface, const RECT *rect, u32 colour) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->ColorFill(surface, rect, colour);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->ColorFill(surface, rect, colour);
 }
 
 extern "C" void PCDeviceCreateAdditionalSwapChain(D3DPRESENT_PARAMETERS *parameters, IDirect3DSwapChain9 **swap_chain) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->CreateAdditionalSwapChain(parameters, swap_chain);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->CreateAdditionalSwapChain(parameters, swap_chain);
 }
 
 extern "C" void PCDeviceCreateCubeTexture(u32 edge_length, u32 levels, u32 usage, i32 format, i32 pool, void **texture, HANDLE *shared) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 =
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult =
         device->CreateCubeTexture(edge_length, levels, usage, (D3DFORMAT)format, (D3DPOOL)pool, (IDirect3DCubeTexture9 **)texture, shared);
 }
 
@@ -246,42 +246,42 @@ extern "C" void PCDeviceCreateCubeTexture(u32 edge_length, u32 levels, u32 usage
 extern "C" void PCDeviceCreateDepthSurface(u32 width, u32 height, i32 format, i32 multisample, u32 quality, BOOL discard, void **surface,
                                            HANDLE *shared_handle) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->CreateDepthStencilSurface(width, height, (D3DFORMAT)format, (D3DMULTISAMPLE_TYPE)multisample, quality, discard,
-                                                      (IDirect3DSurface9 **)surface, shared_handle);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->CreateDepthStencilSurface(width, height, (D3DFORMAT)format, (D3DMULTISAMPLE_TYPE)multisample, quality,
+                                                           discard, (IDirect3DSurface9 **)surface, shared_handle);
 }
 
 extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, void **resource, HANDLE *shared_handle) {
-    extern i32 g_unk009d1d48;
-    if (g_unk009cc4c4 == 0) {
+    extern i32 PCDeviceLastResult;
+    if (PCDeviceHardwareVertexProcessingPC == 0) {
         usage |= 0x10;
     }
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 =
+    PCDeviceLastResult =
         device->CreateIndexBuffer(size, usage, (D3DFORMAT)format, (D3DPOOL)pool, (IDirect3DIndexBuffer9 **)resource, shared_handle);
 }
 
 extern "C" void PCDeviceCreateOffscreenPlainSurface(u32 width, u32 height, i32 format, i32 pool, void **surface, HANDLE *shared) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 =
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult =
         device->CreateOffscreenPlainSurface(width, height, (D3DFORMAT)format, (D3DPOOL)pool, (IDirect3DSurface9 **)surface, shared);
 }
 
 extern "C" void PCDeviceCreateTexture(u32 width, u32 height, u32 levels, u32 usage, i32 format, i32 pool, void **texture) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 =
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult =
         device->CreateTexture(width, height, levels, usage, (D3DFORMAT)format, (D3DPOOL)pool, (IDirect3DTexture9 **)texture, NULL);
 }
 
 extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, void **resource) {
-    extern i32 g_unk009d1d48;
-    if (g_unk009cc4c4 == 0) {
+    extern i32 PCDeviceLastResult;
+    if (PCDeviceHardwareVertexProcessingPC == 0) {
         usage |= 0x10;
     }
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->CreateVertexBuffer(size, usage, vertex_format, (D3DPOOL)pool, (IDirect3DVertexBuffer9 **)resource, NULL);
+    PCDeviceLastResult = device->CreateVertexBuffer(size, usage, vertex_format, (D3DPOOL)pool, (IDirect3DVertexBuffer9 **)resource, NULL);
 }
 
 void Unk_005282c0(void) {
@@ -290,11 +290,11 @@ void Unk_005282c0(void) {
 extern "C" void PCDeviceDrawIndexedPrimitive(i32 type, i32 base_vertex, u32 minimum_vertex, u32 vertex_count, u32 start_index,
                                              u32 primitive_count) {
     IDirect3DDevice9 *device;
-    extern i32 g_unk009d1d48;
+    extern i32 PCDeviceLastResult;
     extern i32 g_unk009cc480;
     device = (IDirect3DDevice9 *)g_unk009cbcd8;
     ++g_unk009cc480;
-    g_unk009d1d48 =
+    PCDeviceLastResult =
         device->DrawIndexedPrimitive((D3DPRIMITIVETYPE)type, base_vertex, minimum_vertex, vertex_count, start_index, primitive_count);
 }
 
@@ -303,25 +303,25 @@ extern "C" void PCDeviceDrawIndexedPrimitiveUPPc(i32 type, u32 minimum_vertex, u
     extern i32 g_unk009cc488;
     extern void *g_unk009d1d54;
     extern void *g_unk009d1d58;
-    extern i32 g_unk009d1d48;
+    extern i32 PCDeviceLastResult;
     ++g_unk009cc488;
     g_unk009d1d58 = NULL;
     g_unk009d1d54 = NULL;
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->DrawIndexedPrimitiveUP((D3DPRIMITIVETYPE)type, minimum_vertex, vertex_count, primitive_count, indices,
-                                                   (D3DFORMAT)index_format, vertices, stride);
+    PCDeviceLastResult = device->DrawIndexedPrimitiveUP((D3DPRIMITIVETYPE)type, minimum_vertex, vertex_count, primitive_count, indices,
+                                                        (D3DFORMAT)index_format, vertices, stride);
 }
 
 extern "C" void PCDeviceDrawPrimitiveUPPc(i32 type, u32 count, const void *vertices, u32 stride) {
     extern i32 g_unk009cc484;
     extern void *g_unk009d1d54;
     extern void *g_unk009d1d58;
-    extern i32 g_unk009d1d48;
+    extern i32 PCDeviceLastResult;
     ++g_unk009cc484;
     g_unk009d1d58 = NULL;
     g_unk009d1d54 = NULL;
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->DrawPrimitiveUP((D3DPRIMITIVETYPE)type, count, vertices, stride);
+    PCDeviceLastResult = device->DrawPrimitiveUP((D3DPRIMITIVETYPE)type, count, vertices, stride);
 }
 
 void Unk_005283e0(void) {
@@ -331,56 +331,56 @@ void Unk_005283f0(void) {
 }
 
 void FUN_00528400() {
-    g_d3dCoreGrab.FUN_00523480();
+    PCDeviceBackend.FUN_00523480();
 }
 
 extern "C" void PCDeviceEndStateBlock(IDirect3DStateBlock9 **block) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->EndStateBlock(block);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->EndStateBlock(block);
 }
 
 extern "C" void PCDeviceEvictManagedResources() {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->EvictManagedResources();
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->EvictManagedResources();
 }
 
 extern "C" i32 PCDeviceGetAvailableTextureMem() {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetAvailableTextureMem();
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetAvailableTextureMem();
     return 0;
 }
 
 extern "C" void PCDeviceGetClipPlane(u32 index, f32 *plane) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetClipPlane(index, plane);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetClipPlane(index, plane);
 }
 
 extern "C" void PCDeviceGetClipStatus(D3DCLIPSTATUS9 *status) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetClipStatus(status);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetClipStatus(status);
 }
 
 extern "C" void PCDeviceGetCreationParameters(D3DDEVICE_CREATION_PARAMETERS *parameters) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetCreationParameters(parameters);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetCreationParameters(parameters);
 }
 
 extern "C" void PCDeviceGetCurrentTexturePalette(u32 *palette) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetCurrentTexturePalette(palette);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetCurrentTexturePalette(palette);
 }
 
 extern "C" void PCDeviceGetDepthStencilSurface(IDirect3DSurface9 **surface) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetDepthStencilSurface(surface);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetDepthStencilSurface(surface);
 }
 
 extern "C" HRESULT PCDeviceCheckFormat(i32 format, i32 resource_type, u32 usage) {
@@ -394,44 +394,44 @@ extern "C" HRESULT PCDeviceCheckFormat(i32 format, i32 resource_type, u32 usage)
 
 extern "C" void PCDeviceGetDisplayMode(u32 swap_chain, D3DDISPLAYMODE *mode) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetDisplayMode(swap_chain, mode);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetDisplayMode(swap_chain, mode);
 }
 
 extern "C" void PCDeviceGetFrontBufferData(u32 swap_chain, IDirect3DSurface9 *surface) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetFrontBufferData(swap_chain, surface);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetFrontBufferData(swap_chain, surface);
 }
 
 extern "C" void PCDeviceGetFVFPc(u32 *fvf) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetFVF((DWORD *)fvf);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetFVF((DWORD *)fvf);
 }
 
 extern "C" void PCDeviceGetIndices(IDirect3DIndexBuffer9 **indices) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetIndices(indices);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetIndices(indices);
 }
 
 extern "C" void PCDeviceGetLight(u32 index, D3DLIGHT9 *light) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetLight(index, light);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetLight(index, light);
 }
 
 extern "C" void PCDeviceGetLightEnable(u32 index, BOOL *enable) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetLightEnable(index, enable);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetLightEnable(index, enable);
 }
 
 extern "C" void PCDeviceGetMaterial(D3DMATERIAL9 *material) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetMaterial(material);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetMaterial(material);
 }
 
 f32 FUN_00528660(void) {
@@ -440,148 +440,148 @@ f32 FUN_00528660(void) {
 
 extern "C" i32 PCDeviceGetNumberOfSwapChains() {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetNumberOfSwapChains();
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetNumberOfSwapChains();
     return 0;
 }
 
 extern "C" void PCDeviceGetPaletteEntries(u32 palette, PALETTEENTRY *entries) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetPaletteEntries(palette, entries);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetPaletteEntries(palette, entries);
 }
 
 extern "C" void PCDeviceGetPixelShader(IDirect3DPixelShader9 **shader) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetPixelShader(shader);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetPixelShader(shader);
 }
 
 extern "C" void PCDeviceGetPixelShaderConstantBPc(u32 start, BOOL *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetPixelShaderConstantB(start, data, count);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetPixelShaderConstantB(start, data, count);
 }
 
 extern "C" void PCDeviceGetPixelShaderConstantFPc(u32 start, f32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetPixelShaderConstantF(start, data, count);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetPixelShaderConstantF(start, data, count);
 }
 
 extern "C" void PCDeviceGetPixelShaderConstantIPc(u32 start, i32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetPixelShaderConstantI(start, data, count);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetPixelShaderConstantI(start, data, count);
 }
 
 extern "C" void PCDeviceGetRasterStatus(u32 swap_chain, D3DRASTER_STATUS *status) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetRasterStatus(swap_chain, status);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetRasterStatus(swap_chain, status);
 }
 
 extern "C" void PCDeviceGetRenderState(u32 state, u32 *value) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetRenderState((D3DRENDERSTATETYPE)state, (DWORD *)value);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetRenderState((D3DRENDERSTATETYPE)state, (DWORD *)value);
 }
 
 extern "C" void PCDeviceGetRenderTarget(u32 index, IDirect3DSurface9 **surface) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetRenderTarget(index, surface);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetRenderTarget(index, surface);
 }
 
 extern "C" void PCDeviceGetRenderTargetData(IDirect3DSurface9 *target, IDirect3DSurface9 *dest) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetRenderTargetData(target, dest);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetRenderTargetData(target, dest);
 }
 
 extern "C" void PCDeviceGetSamplerState(u32 stage, i32 state, u32 *value) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetSamplerState(stage, (D3DSAMPLERSTATETYPE)state, (DWORD *)value);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetSamplerState(stage, (D3DSAMPLERSTATETYPE)state, (DWORD *)value);
 }
 
 extern "C" void PCDeviceGetScissorRect(RECT *rect) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetScissorRect(rect);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetScissorRect(rect);
 }
 
 extern "C" i32 PCDeviceGetSoftwareVertexProcessing() {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetSoftwareVertexProcessing();
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetSoftwareVertexProcessing();
     return 0;
 }
 
 extern "C" void PCDeviceGetStreamSource(u32 stream, void **buffer, u32 *offset, u32 *stride) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetStreamSource(stream, (IDirect3DVertexBuffer9 **)buffer, offset, stride);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetStreamSource(stream, (IDirect3DVertexBuffer9 **)buffer, offset, stride);
 }
 
 extern "C" void PCDeviceGetStreamSourceFreq(u32 stream, u32 *setting) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetStreamSourceFreq(stream, setting);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetStreamSourceFreq(stream, setting);
 }
 
 extern "C" void PCDeviceGetSwapChain(u32 index, IDirect3DSwapChain9 **swap_chain) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetSwapChain(index, swap_chain);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetSwapChain(index, swap_chain);
 }
 
 extern "C" void PCDeviceGetTexture(u32 stage, IDirect3DBaseTexture9 **texture) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetTexture(stage, texture);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetTexture(stage, texture);
 }
 
 extern "C" void PCDeviceGetTextureStageState(u32 stage, i32 state, u32 *value) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE)state, (DWORD *)value);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE)state, (DWORD *)value);
 }
 
 extern "C" void PCDeviceGetTransform(D3DTRANSFORMSTATETYPE state, D3DMATRIX *matrix) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetTransform(state, matrix);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetTransform(state, matrix);
 }
 
 extern "C" void PCDeviceGetVertexDeclaration(IDirect3DVertexDeclaration9 **declaration) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetVertexDeclaration(declaration);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetVertexDeclaration(declaration);
 }
 
 extern "C" void PCDeviceGetVertexShader(IDirect3DVertexShader9 **shader) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetVertexShader(shader);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetVertexShader(shader);
 }
 
 extern "C" void PCDeviceGetVertexShaderConstantBPc(u32 start, BOOL *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetVertexShaderConstantB(start, data, count);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetVertexShaderConstantB(start, data, count);
 }
 
 extern "C" void PCDeviceGetVertexShaderConstantFPc(u32 start, f32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetVertexShaderConstantF(start, data, count);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetVertexShaderConstantF(start, data, count);
 }
 
 extern "C" void PCDeviceGetVertexShaderConstantIPc(u32 start, i32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->GetVertexShaderConstantI(start, data, count);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->GetVertexShaderConstantI(start, data, count);
 }
 
 extern PC_VIEWPORT g_unk009cbe48;
@@ -599,40 +599,40 @@ extern "C" void NuPs2GetViewport(PC_VIEWPORT *viewport) {
 
 extern "C" void PCDeviceLightEnable(u32 index, i32 enable) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->LightEnable(index, enable);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->LightEnable(index, enable);
 }
 
 extern "C" void PCDeviceMultiplyTransform(D3DTRANSFORMSTATETYPE state, const D3DMATRIX *matrix) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->MultiplyTransform(state, matrix);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->MultiplyTransform(state, matrix);
 }
 
 extern "C" void PCDeviceProcessVertices(u32 source_start, u32 destination_index, u32 vertex_count, void *destination, void *declaration,
                                         u32 flags) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->ProcessVertices(source_start, destination_index, vertex_count, (IDirect3DVertexBuffer9 *)destination,
-                                            (IDirect3DVertexDeclaration9 *)declaration, flags);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->ProcessVertices(source_start, destination_index, vertex_count, (IDirect3DVertexBuffer9 *)destination,
+                                                 (IDirect3DVertexDeclaration9 *)declaration, flags);
 }
 
 extern "C" void PCDeviceSetClipPlane(u32 index, const f32 *plane) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->SetClipPlane(index, plane);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->SetClipPlane(index, plane);
 }
 
 extern "C" void PCDeviceSetClipStatus(const D3DCLIPSTATUS9 *status) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->SetClipStatus(status);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->SetClipStatus(status);
 }
 
 extern "C" void PCDeviceSetCurrentTexturePalette(u32 palette) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->SetCurrentTexturePalette(palette);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->SetCurrentTexturePalette(palette);
 }
 
 extern "C" void PCDeviceSetCursorPositionEx(i32 x, i32 y, u32 flags) {
@@ -642,44 +642,44 @@ extern "C" void PCDeviceSetCursorPositionEx(i32 x, i32 y, u32 flags) {
 
 extern "C" void PCDeviceSetCursorProperties(u32 x_hot_spot, u32 y_hot_spot, IDirect3DSurface9 *bitmap) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->SetCursorProperties(x_hot_spot, y_hot_spot, bitmap);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->SetCursorProperties(x_hot_spot, y_hot_spot, bitmap);
 }
 
 extern "C" void PCDeviceSetDepthStencilSurface(IDirect3DSurface9 *surface) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->SetDepthStencilSurface(surface);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->SetDepthStencilSurface(surface);
 }
 
 extern "C" void PCDeviceSetDialogBoxMode(i32 enable) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->SetDialogBoxMode(enable);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->SetDialogBoxMode(enable);
 }
 
 extern "C" void PCDeviceSetLight(u32 index, const D3DLIGHT9 *light) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->SetLight(index, light);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->SetLight(index, light);
 }
 
 extern "C" void PCDeviceSetMaterial(const D3DMATERIAL9 *material) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->SetMaterial(material);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->SetMaterial(material);
 }
 
 // does not compile yet: C2065: 'PCDeviceStateCacheEnabled' : undeclared
 // identifier
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value) {
-    extern u8 g_unk00922a14;
+    extern u8 PCDeviceStateCacheEnabled;
     extern i32 g_unk009d1f3c;
     extern i32 g_unk009d1f40[];
-    extern i32 g_unk009d1d48;
+    extern i32 PCDeviceLastResult;
     i16 cache_index;
 
-    if (g_unk00922a14 != 0) {
+    if (PCDeviceStateCacheEnabled != 0) {
         switch (state) {
             case D3DRS_COLORWRITEENABLE:
                 cache_index = 0;
@@ -728,42 +728,42 @@ extern "C" void PCDeviceSetRenderState(i32 state, u32 value) {
 
 submit:
     g_unk009d1f3c = -1;
-    g_unk009d1d48 = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetRenderState((D3DRENDERSTATETYPE)state, value);
+    PCDeviceLastResult = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetRenderState((D3DRENDERSTATETYPE)state, value);
 }
 
 // does not compile yet: C2065: 'PCDeviceSamplerInvalidation' : undeclared
 // identifier
 extern "C" void PCDeviceSetSamplerState(u32 stage, i32 state, u32 value) {
-    extern i32 g_unk00b09748[][2];
-    extern u8 g_unk00922a14;
+    extern i32 PCDeviceSamplerInvalidation[][2];
+    extern u8 PCDeviceStateCacheEnabled;
     extern i32 g_unk009d1d7c[8][14];
-    extern i32 g_unk009d1d48;
-    g_unk00b09748[stage][0] = -1;
-    g_unk00b09748[stage][1] = -1;
-    if (g_unk00922a14 != 0 && stage < 8 && state < 14 && state != 4) {
+    extern i32 PCDeviceLastResult;
+    PCDeviceSamplerInvalidation[stage][0] = -1;
+    PCDeviceSamplerInvalidation[stage][1] = -1;
+    if (PCDeviceStateCacheEnabled != 0 && stage < 8 && state < 14 && state != 4) {
         if ((u32)g_unk009d1d7c[stage][state] == value) {
             return;
         }
         g_unk009d1d7c[stage][state] = (i32)value;
     }
-    g_unk009d1d48 = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetSamplerState(stage, (D3DSAMPLERSTATETYPE)state, value);
+    PCDeviceLastResult = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetSamplerState(stage, (D3DSAMPLERSTATETYPE)state, value);
 }
 
 extern "C" void PCDeviceSetScissorRect(const RECT *rect) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->SetScissorRect(rect);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->SetScissorRect(rect);
 }
 
 // does not compile yet: C2061: syntax error : identifier 'PC_BUFFER_RESOURCE'
 extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset, u32 stride) {
-    extern u8 g_unk00922a14;
+    extern u8 PCDeviceStateCacheEnabled;
     extern void *g_unk009d1d58;
     extern u32 g_unk009d1d5c;
     extern u32 g_unk009d1d60;
     extern u32 g_unk009d1d64;
-    extern i32 g_unk009d1d48;
-    if (g_unk00922a14 != 0) {
+    extern i32 PCDeviceLastResult;
+    if (PCDeviceStateCacheEnabled != 0) {
         if (g_unk009d1d58 == buffer && g_unk009d1d5c == stride && g_unk009d1d60 == stream && g_unk009d1d64 == offset) {
             return;
         }
@@ -772,21 +772,21 @@ extern "C" void PCDeviceSetStreamSource(u32 stream, void *buffer, u32 offset, u3
         g_unk009d1d5c = stride;
         g_unk009d1d64 = offset;
     }
-    g_unk009d1d48 = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetStreamSource(stream, (IDirect3DVertexBuffer9 *)buffer, offset, stride);
+    PCDeviceLastResult = ((IDirect3DDevice9 *)g_unk009cbcd8)->SetStreamSource(stream, (IDirect3DVertexBuffer9 *)buffer, offset, stride);
 }
 
 extern "C" void PCDeviceSetTexture(u32 stage, void *texture) {
-    extern u8 g_unk00922a14;
+    extern u8 PCDeviceStateCacheEnabled;
     extern void *g_unk009d1d68[];
-    extern i32 g_unk009d1d48;
-    if (g_unk00922a14 != 0 && stage < 5) {
+    extern i32 PCDeviceLastResult;
+    if (PCDeviceStateCacheEnabled != 0 && stage < 5) {
         if (g_unk009d1d68[stage] == texture) {
             return;
         }
         g_unk009d1d68[stage] = texture;
     }
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetTexture(stage, (IDirect3DBaseTexture9 *)texture);
+    PCDeviceLastResult = device->SetTexture(stage, (IDirect3DBaseTexture9 *)texture);
 }
 
 extern void NudxFw_D3DBeginCriticalSection(void);
@@ -795,16 +795,16 @@ extern void NudxFw_D3DEndCriticalSection(void);
 
 extern "C" void NuVpSubmit(const void *viewport) {
     if (viewport != NULL) {
-        g_d3dCoreGrab.FUN_00523b40(viewport);
+        PCDeviceBackend.FUN_00523b40(viewport);
     }
 }
 
 extern "C" i32 PCDeviceShowCursor(i32 show) {
-    extern i32 g_unk009d1d48;
+    extern i32 PCDeviceLastResult;
     if (g_unk009cbcd8 != NULL) {
         NudxFw_D3DBeginCriticalSection();
         IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-        g_unk009d1d48 = device->ShowCursor(show);
+        PCDeviceLastResult = device->ShowCursor(show);
         NudxFw_D3DEndCriticalSection();
     }
     return 0;
@@ -816,21 +816,21 @@ extern "C" i32 PCDeviceTestCooperativeLevel() {
 }
 
 extern "C" void PCDeviceUpdateSurface(IDirect3DSurface9 *src, const RECT *src_rect, IDirect3DSurface9 *dst, const POINT *dst_point) {
-    extern i32 g_unk009d1d48;
+    extern i32 PCDeviceLastResult;
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->UpdateSurface(src, src_rect, dst, dst_point);
+    PCDeviceLastResult = device->UpdateSurface(src, src_rect, dst, dst_point);
 }
 
 extern "C" void PCDeviceUpdateTexture(IDirect3DBaseTexture9 *src, IDirect3DBaseTexture9 *dst) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->UpdateTexture(src, dst);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->UpdateTexture(src, dst);
 }
 
 extern "C" void PCDeviceValidateDevice(DWORD *passes) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    extern i32 g_unk009d1d48;
-    g_unk009d1d48 = device->ValidateDevice(passes);
+    extern i32 PCDeviceLastResult;
+    PCDeviceLastResult = device->ValidateDevice(passes);
 }
 
 struct Unk_VtObj {
@@ -851,45 +851,45 @@ struct Unk_VtObj2 {
     struct Unk_Vt2 *vt;
 };
 
-extern i32 g_unk009d1d48;
+extern i32 PCDeviceLastResult;
 extern i32 g_unk009d1d50;
 extern void *g_unk009d1d54;
 extern i32 g_unk009cc47c;
-extern u8 g_unk00922a14;
+extern u8 PCDeviceStateCacheEnabled;
 
 extern "C" void PCDeviceSetNPatchMode(f32 segments) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetNPatchMode(segments);
+    PCDeviceLastResult = device->SetNPatchMode(segments);
 }
 
 extern "C" void PCDeviceSetPaletteEntries(u32 palette, const PALETTEENTRY *entries) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetPaletteEntries(palette, entries);
+    PCDeviceLastResult = device->SetPaletteEntries(palette, entries);
 }
 
 extern "C" void PCDeviceSetPixelShader(IDirect3DPixelShader9 *shader) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetPixelShader(shader);
+    PCDeviceLastResult = device->SetPixelShader(shader);
 }
 
 extern "C" void PCDeviceSetPixelShaderConstantBPc(u32 start, const BOOL *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetPixelShaderConstantB(start, data, count);
+    PCDeviceLastResult = device->SetPixelShaderConstantB(start, data, count);
 }
 
 extern "C" void PCDeviceSetSoftwareVertexProcessing(BOOL software) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetSoftwareVertexProcessing(software);
+    PCDeviceLastResult = device->SetSoftwareVertexProcessing(software);
 }
 
 extern "C" void PCDeviceSetVertexShader(IDirect3DVertexShader9 *shader) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetVertexShader(shader);
+    PCDeviceLastResult = device->SetVertexShader(shader);
 }
 
 extern "C" void PCDeviceSetVertexShaderConstantBPc(u32 start, const BOOL *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetVertexShaderConstantB(start, data, count);
+    PCDeviceLastResult = device->SetVertexShaderConstantB(start, data, count);
 }
 
 extern "C" i32 PCDeviceSetCursorPosition(i32 x, i32 y) {
@@ -900,107 +900,107 @@ extern "C" i32 PCDeviceSetCursorPosition(i32 x, i32 y) {
 
 extern "C" void PCDeviceCreatePixelShader(const DWORD *function, IDirect3DPixelShader9 **shader) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->CreatePixelShader(function, shader);
+    PCDeviceLastResult = device->CreatePixelShader(function, shader);
 }
 
 extern "C" void PCDeviceCreateQuery(D3DQUERYTYPE type, IDirect3DQuery9 **query) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->CreateQuery(type, query);
+    PCDeviceLastResult = device->CreateQuery(type, query);
 }
 
 extern "C" void PCDeviceCreateStateBlock(D3DSTATEBLOCKTYPE type, IDirect3DStateBlock9 **block) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->CreateStateBlock(type, block);
+    PCDeviceLastResult = device->CreateStateBlock(type, block);
 }
 
 extern "C" void PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements, IDirect3DVertexDeclaration9 **decl) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->CreateVertexDeclaration(elements, decl);
+    PCDeviceLastResult = device->CreateVertexDeclaration(elements, decl);
 }
 
 extern "C" void PCDeviceCreateVertexShader(const DWORD *function, IDirect3DVertexShader9 **shader) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->CreateVertexShader(function, shader);
+    PCDeviceLastResult = device->CreateVertexShader(function, shader);
 }
 
 extern "C" void PCDeviceCreateVolumeTexture(u32 width, u32 height, u32 depth, u32 levels, u32 usage, i32 format, i32 pool, void **texture) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->CreateVolumeTexture(width, height, depth, levels, usage, (D3DFORMAT)format, (D3DPOOL)pool,
-                                                (IDirect3DVolumeTexture9 **)texture, NULL);
+    PCDeviceLastResult = device->CreateVolumeTexture(width, height, depth, levels, usage, (D3DFORMAT)format, (D3DPOOL)pool,
+                                                     (IDirect3DVolumeTexture9 **)texture, NULL);
 }
 
 extern "C" void PCDeviceSetStreamSourceFreq(u32 stream, u32 setting) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetStreamSourceFreq(stream, setting);
+    PCDeviceLastResult = device->SetStreamSourceFreq(stream, setting);
 }
 
 extern "C" void PCDeviceSetTransform(D3DTRANSFORMSTATETYPE state, const D3DMATRIX *matrix) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetTransform(state, matrix);
+    PCDeviceLastResult = device->SetTransform(state, matrix);
 }
 
 extern "C" void PCDeviceSetFVFPc(DWORD fvf) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009d1d50 = 0;
-    g_unk009d1d48 = device->SetFVF(fvf);
+    PCDeviceLastResult = device->SetFVF(fvf);
 }
 
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetPixelShaderConstantF(reg, data, count);
+    PCDeviceLastResult = device->SetPixelShaderConstantF(reg, data, count);
 }
 
 extern "C" void PCDeviceSetPixelShaderConstantIPc(u32 start, const i32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetPixelShaderConstantI(start, data, count);
+    PCDeviceLastResult = device->SetPixelShaderConstantI(start, data, count);
 }
 
 extern "C" void PCDeviceSetTextureStageState(DWORD stage, D3DTEXTURESTAGESTATETYPE type, DWORD value) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetTextureStageState(stage, type, value);
+    PCDeviceLastResult = device->SetTextureStageState(stage, type, value);
 }
 
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetVertexShaderConstantF(reg, data, count);
+    PCDeviceLastResult = device->SetVertexShaderConstantF(reg, data, count);
 }
 
 extern "C" void PCDeviceSetVertexShaderConstantI(u32 reg, const i32 *data, u32 count) {
-    extern i32 g_unk009d1d48;
+    extern i32 PCDeviceLastResult;
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetVertexShaderConstantI(reg, data, count);
+    PCDeviceLastResult = device->SetVertexShaderConstantI(reg, data, count);
 }
 
 extern "C" void PCDeviceDrawPrimitive(D3DPRIMITIVETYPE type, u32 start, u32 count) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     g_unk009cc47c++;
-    g_unk009d1d48 = device->DrawPrimitive(type, start, count);
+    PCDeviceLastResult = device->DrawPrimitive(type, start, count);
 }
 
 extern "C" void PCDeviceStretchRect(IDirect3DSurface9 *src, const RECT *src_rect, IDirect3DSurface9 *dst, const RECT *dst_rect,
                                     D3DTEXTUREFILTERTYPE filter) {
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->StretchRect(src, src_rect, dst, dst_rect, filter);
+    PCDeviceLastResult = device->StretchRect(src, src_rect, dst, dst_rect, filter);
 }
 
 extern "C" void PCDeviceSetIndices(IDirect3DIndexBuffer9 *indices) {
-    if (g_unk00922a14) {
+    if (PCDeviceStateCacheEnabled) {
         if (g_unk009d1d54 == indices) {
             return;
         }
         g_unk009d1d54 = indices;
     }
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetIndices(indices);
+    PCDeviceLastResult = device->SetIndices(indices);
 }
 
 extern "C" void PCDeviceSetVertexDeclaration(IDirect3DVertexDeclaration9 *decl) {
-    if (g_unk00922a14) {
+    if (PCDeviceStateCacheEnabled) {
         if ((IDirect3DVertexDeclaration9 *)g_unk009d1d50 == decl) {
             return;
         }
         g_unk009d1d50 = (i32)decl;
     }
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
-    g_unk009d1d48 = device->SetVertexDeclaration(decl);
+    PCDeviceLastResult = device->SetVertexDeclaration(decl);
 }

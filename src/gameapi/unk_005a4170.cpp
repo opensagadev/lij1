@@ -108,7 +108,7 @@ struct Unk5a4460Obj {
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
-extern void *g_unk00a90314;
+extern void *things_scene;
 
 // from lb1 gameapi/unk_005a4410.cpp
 static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special, char *name) {
@@ -116,7 +116,7 @@ static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special, char *n
     if (NuSpecialExistsFn(special) != 0) {
         return 1;
     }
-    NuSpecialFind((nugscn_s *)g_unk00a90314, special, name, 0);
+    NuSpecialFind((nugscn_s *)things_scene, special, name, 0);
     return NuSpecialExistsFn(special) != 0;
 }
 

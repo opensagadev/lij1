@@ -20,15 +20,15 @@ extern "C" {
 
     void NuErrorFunction(char *format, ...) {
         va_list args;
-        sprintf(PCWarningOutputBuffer, "NuError - %s(%d) : ", nufile, nuline);
+        sprintf(captxt, "NuError - %s(%d) : ", nufile, nuline);
         va_start(args, format);
         vsprintf(PCWarningFormatBuffer, format, args);
         va_end(args);
-        NuStrCat(PCWarningOutputBuffer, PCWarningFormatBuffer);
-        NuStrCat(PCWarningOutputBuffer, "\n");
+        NuStrCat(captxt, PCWarningFormatBuffer);
+        NuStrCat(captxt, "\n");
         if (nuerror_handler != NULL) {
-            nuerror_handler(PCWarningOutputBuffer);
+            nuerror_handler(captxt);
         }
-        NuErrorPrint(PCWarningOutputBuffer);
+        NuErrorPrint(captxt);
     }
 }

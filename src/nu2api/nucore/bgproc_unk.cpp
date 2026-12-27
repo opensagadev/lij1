@@ -135,7 +135,7 @@ BGPROCREQ *bgPostRequest(void *fn, void *param, void *data, int size) {
 
 void NuLstFree(nulstnode_s *node);
 
-void NuFmvCriticalSection(int unk, int enter);
+void NuFmvLock(int unk, int enter);
 
 // The request being run is read through volatile: the main thread flags it.
 #define BGACTIVE ((volatile BGPROCREQ *)bgProcActive)
@@ -155,7 +155,7 @@ static DWORD WINAPI bgThreadMain(LPVOID param) {
             g_bgFrozen = 0;
         }
         if (bgProcActive) {
-            NuFmvCriticalSection(0, 1);
+            NuFmvLock(0, 1);
             BGACTIVE->done = 1;
             if (BGACTIVE->fn) {
                 ((bgprocfn *)BGACTIVE->fn)(BGACTIVE);
@@ -163,7 +163,7 @@ static DWORD WINAPI bgThreadMain(LPVOID param) {
             if (BGACTIVE->param) {
                 ((bgprocfn *)BGACTIVE->param)(BGACTIVE);
             }
-            NuFmvCriticalSection(0, 0);
+            NuFmvLock(0, 0);
         }
         EnterCriticalSection(&g_bgCritSec);
         if (bgProcActive) {

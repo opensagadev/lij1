@@ -154,11 +154,11 @@ static void FUN_006bc640(i32 mode) {
     }
 }
 
-extern u8 g_unk00922a14;
+extern u8 PCDeviceStateCacheEnabled;
 extern i32 g_unk009d1f3c;
 
 static void FUN_006bc6d0(i32 mode, u32 arg) {
-    if (g_unk00922a14 != 0 && g_unk009d1f3c == mode && mode != 10) {
+    if (PCDeviceStateCacheEnabled != 0 && g_unk009d1f3c == mode && mode != 10) {
         return;
     }
     PCDeviceSetRenderState(0xce, 0);
@@ -236,7 +236,7 @@ struct Unk006effa0Dev {
     u32 f270; // 0x270
 };
 
-// The fog part of the render state that starts at g_rndr_state_global_id.
+// The fog part of the render state that starts at PCRndrGlobalId.
 struct RenderStateFogView {
     i32 global_id; // 0x00
     u8 pad04[0x0e - 4];
@@ -368,7 +368,7 @@ void FUN_006fd770(NUVEC *v, f32 a, f32 b) {
     v->x = v->x * cB + t * sB;
 }
 
-extern NUVEC g_NumtlUnk_29f23f0[8];
+extern NUVEC g_unk029f23f0[8];
 
 void FUN_006fd820(NUVEC *direction) {
     NUVEC angles; // x = pitch, y = yaw
@@ -385,10 +385,10 @@ void FUN_006fd820(NUVEC *direction) {
     FUN_006fd770(direction, angles.x, angles.y);
     for (i = 0; i < 8; i++) {
         i32 angle = i * 0x10000 / 8;
-        g_NumtlUnk_29f23f0[i].x = NuSinApprox(angle + 0x4000);
-        g_NumtlUnk_29f23f0[i].y = -NuSinApprox(angle);
-        g_NumtlUnk_29f23f0[i].z = 0.0f;
-        FUN_006fd770(&g_NumtlUnk_29f23f0[i], angles.x, angles.y);
+        g_unk029f23f0[i].x = NuSinApprox(angle + 0x4000);
+        g_unk029f23f0[i].y = -NuSinApprox(angle);
+        g_unk029f23f0[i].z = 0.0f;
+        FUN_006fd770(&g_unk029f23f0[i], angles.x, angles.y);
     }
 }
 
@@ -408,10 +408,10 @@ struct Unk29e7438Packet {
     u8 sequence;       // 0x67
 };
 
-extern Unk29e7438Packet g_unk029e7438[];
-extern i32 g_unk029f4288;
+extern Unk29e7438Packet PCShadowPackets[];
+extern i32 PCShadowPacketCount;
 extern i32 g_unk029f2794;
-extern NUVEC g_unk029f39b0;
+extern NUVEC g_nuWindCamX;
 struct Unk7258f0Cyl;
 struct Unk7272d0Face;
 struct nuvec4_s;
@@ -433,36 +433,36 @@ void FUN_006fd910(i32 unused0, i32 unused1) {
     g_unk029f2794 = 0;
     i32 sequence = -1;
     i32 mode = 1;
-    for (i32 i = 0; i < g_unk029f4288; i++) {
-        if (g_unk029e7438[i].sequence != sequence) {
-            sequence = g_unk029e7438[i].sequence;
+    for (i32 i = 0; i < PCShadowPacketCount; i++) {
+        if (PCShadowPackets[i].sequence != sequence) {
+            sequence = PCShadowPackets[i].sequence;
             low = 10000000.0f;
             high = -10000000.0f;
-            near_value = g_unk029e7438[i].near_value;
-            far_value = g_unk029e7438[i].far_value;
-            distance = (g_unk029e7438[i].matrix.m30 - g_unk029f39b0.x) * (g_unk029e7438[i].matrix.m30 - g_unk029f39b0.x) +
-                       (g_unk029e7438[i].matrix.m31 - g_unk029f39b0.y) * (g_unk029e7438[i].matrix.m31 - g_unk029f39b0.y) +
-                       (g_unk029e7438[i].matrix.m32 - g_unk029f39b0.z) * (g_unk029e7438[i].matrix.m32 - g_unk029f39b0.z);
+            near_value = PCShadowPackets[i].near_value;
+            far_value = PCShadowPackets[i].far_value;
+            distance = (PCShadowPackets[i].matrix.m30 - g_nuWindCamX.x) * (PCShadowPackets[i].matrix.m30 - g_nuWindCamX.x) +
+                       (PCShadowPackets[i].matrix.m31 - g_nuWindCamX.y) * (PCShadowPackets[i].matrix.m31 - g_nuWindCamX.y) +
+                       (PCShadowPackets[i].matrix.m32 - g_nuWindCamX.z) * (PCShadowPackets[i].matrix.m32 - g_nuWindCamX.z);
             if (distance >= far_value * far_value) {
                 visible = 0;
                 continue;
             }
             visible = 1;
-            if (g_unk029e7438[i].direction.x >= 65536.0f) {
+            if (PCShadowPackets[i].direction.x >= 65536.0f) {
                 offset.x = 0.0f;
                 offset.y = -1.0f;
                 offset.z = 0.0f;
                 FUN_006fd820(&offset);
                 offset.y = -4.0f;
-                if (mode != 5 && g_unk029e7438[i].direction.z == 0.0f) {
+                if (mode != 5 && PCShadowPackets[i].direction.z == 0.0f) {
                     mode = 5;
                 }
-                low = g_unk029e7438[i].direction.y;
-                high = g_unk029e7438[i].direction.z;
+                low = PCShadowPackets[i].direction.y;
+                high = PCShadowPackets[i].direction.z;
             } else {
-                offset.x = g_unk029e7438[i].direction.x;
-                offset.y = g_unk029e7438[i].direction.y;
-                offset.z = g_unk029e7438[i].direction.z;
+                offset.x = PCShadowPackets[i].direction.x;
+                offset.y = PCShadowPackets[i].direction.y;
+                offset.z = PCShadowPackets[i].direction.z;
                 if (mode != 1) {
                     mode = 1;
                 }
@@ -477,20 +477,20 @@ void FUN_006fd910(i32 unused0, i32 unused1) {
         } else if (visible == 0) {
             continue;
         }
-        if (g_unk029e7438[i].cylinders != NULL) {
-            for (i32 j = 0; j < g_unk029e7438[i].cylinder_count; j++) {
-                FUN_006fb980((Unk7258f0Cyl *)(g_unk029e7438[i].cylinders + j * 0x40), &g_unk029e7438[i].matrix, &offset);
+        if (PCShadowPackets[i].cylinders != NULL) {
+            for (i32 j = 0; j < PCShadowPackets[i].cylinder_count; j++) {
+                FUN_006fb980((Unk7258f0Cyl *)(PCShadowPackets[i].cylinders + j * 0x40), &PCShadowPackets[i].matrix, &offset);
             }
         }
-        if (g_unk029e7438[i].ellipses != NULL) {
-            for (i32 j = 0; j < g_unk029e7438[i].ellipse_count; j++) {
-                FUN_006fcc10((NUVEC *)(g_unk029e7438[i].ellipses + j * 0x30), &g_unk029e7438[i].matrix, &offset, low, high);
+        if (PCShadowPackets[i].ellipses != NULL) {
+            for (i32 j = 0; j < PCShadowPackets[i].ellipse_count; j++) {
+                FUN_006fcc10((NUVEC *)(PCShadowPackets[i].ellipses + j * 0x30), &PCShadowPackets[i].matrix, &offset, low, high);
             }
         }
-        if (g_unk029e7438[i].edges != NULL) {
-            for (i32 j = 0; j < g_unk029e7438[i].edge_count; j++) {
-                FUN_006fd360(&g_unk029e7438[i].matrix, (Unk7272d0Face *)g_unk029e7438[i].edges[0], (nuvec4_s *)g_unk029e7438[i].edges[1],
-                             &offset);
+        if (PCShadowPackets[i].edges != NULL) {
+            for (i32 j = 0; j < PCShadowPackets[i].edge_count; j++) {
+                FUN_006fd360(&PCShadowPackets[i].matrix, (Unk7272d0Face *)PCShadowPackets[i].edges[0],
+                             (nuvec4_s *)PCShadowPackets[i].edges[1], &offset);
             }
         }
     }
@@ -530,12 +530,12 @@ void NuMtlUpdate(NUMTL *mtl) {
 
 i32 numtl_renderplane;
 
-static void NuErrorUnk006d46c0(...) {
+static void AnimationDiagnosticNoOp(...) {
 }
 
 // Keeps the calls to the empty hook alive.
 void Unk_HookUser_006d46c0_numtl(void *p) {
-    NuErrorUnk006d46c0(p);
+    AnimationDiagnosticNoOp(p);
 }
 struct NUMTL_PS;
 
@@ -589,7 +589,7 @@ static __declspec(noinline) NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 pla
             }
         }
         if (mtl == NULL) {
-            NuErrorUnk006d46c0();
+            AnimationDiagnosticNoOp();
         }
         memset(mtl, 0, sizeof(*mtl));
         mtl->diffuse_r = 1.0f;
@@ -604,7 +604,7 @@ static __declspec(noinline) NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 pla
         if (is_3d != 0) {
             NuThreadCriticalSectionBegin(g_unk029f424c);
             if (g_unk029f4104 == 0x80) {
-                NuErrorUnk006d46c0();
+                AnimationDiagnosticNoOp();
             } else {
                 g_unk029f4108[g_unk029f4104++] = (NUMTL_PS *)mtl;
                 NuThreadCriticalSectionEnd(g_unk029f424c);
@@ -635,7 +635,7 @@ static NUMTL_PS *FUN_006fdd50(VARIPTR *buffer, VARIPTR buffer_end, i32 is_3d) {
     if (is_3d != 0) {
         NuThreadCriticalSectionBegin(g_unk029f424c);
         if (g_unk029f4104 == 0x80) {
-            NuErrorUnk006d46c0();
+            AnimationDiagnosticNoOp();
         } else {
             g_unk029f4108[g_unk029f4104] = m;
             g_unk029f4104++;
@@ -678,10 +678,10 @@ NUMTL_PS *NuMtlCreateBuff3D(i32 count, VARIPTR *buffer, VARIPTR buffer_end) {
     return FUN_006fdd50(buffer, buffer_end, 1);
 }
 
-extern f32 g_unk_00978700;
+extern f32 FrameMaterialAnimationSpeed;
 
 void SetUnk00978700(f32 v) {
-    g_unk_00978700 = v;
+    FrameMaterialAnimationSpeed = v;
 }
 
 // The parts of a special that NuMtlSpecialSetUV walks.
@@ -737,7 +737,7 @@ i32 NuMtlSpecialSetUV(HSpecial006fdf40 *special, f32 u, f32 v) {
 
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane) {
     if (render_plane >= 0x18 || render_plane < 0) {
-        NuErrorUnk006d46c0();
+        AnimationDiagnosticNoOp();
     }
     i32 previous_render_plane = numtl_renderplane;
     numtl_renderplane = render_plane;
@@ -1278,10 +1278,10 @@ static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
     dst[15] = src[15];
 }
 
-extern f32 g_unk0093b7d0[16];
+extern f32 vumtx_identity[16];
 
 void __fastcall FUN_006fe970(f32 *dst) {
-    NuMtxCopyRaw(dst, g_unk0093b7d0);
+    NuMtxCopyRaw(dst, vumtx_identity);
 }
 
 #include "lb1/nu2api/numath/nuvec4.h"

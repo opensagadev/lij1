@@ -39,7 +39,7 @@ extern "C" f32 PcInputMouseY(void);
 
 f32 PcInputAspectRatio(void);
 
-void FUN_006c5bf0(i32 cs);
+void NuPrimSetCoordinateSystem(i32 cs);
 
 void NuRndrRectUV2dNoScale(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 col, void *mtl);
 extern i32 NuPrimCSPos;
@@ -52,9 +52,9 @@ extern "C" void PCRenderMouseCursor(f32 size) {
     size = (f32)(size * (f64)0.025f);
     width = size / PcInputAspectRatio();
     ++NuPrimCSPos;
-    FUN_006c5bf0(2);
+    NuPrimSetCoordinateSystem(2);
     NuRndrRectUV2dNoScale(x, y, 0.0f, width, size, 0.0f, 0.0f, 1.0f, 1.0f, -1, g_mouseCursorMtl);
-    FUN_006c5bf0(NuPrimCoordSystemStack[--NuPrimCSPos]);
+    NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
 }
 
 // from saga-pc nu2api/pc_window.cpp
@@ -66,8 +66,8 @@ struct PcSettingsSaveView {
     void FUN_0051ca30();
 };
 
-extern PcSettingsSaveView g_PCSettings;
-extern void *g_hwnd_ad4ea4;
+extern PcSettingsSaveView PcWindowOptions;
+extern void *PCInputInstance;
 extern u32 g_pcScreenSaverEnabled;
 
 struct PC_STICKYKEYS_V {
@@ -105,8 +105,8 @@ void PcDestroyPlatform(void);
 void RelaunchMediaCenterIfNecessary();
 
 extern "C" __declspec(noinline) void FUN_00520460(void) {
-    g_PCSettings.FUN_0051ca30();
-    DestroyWindow(g_hwnd_ad4ea4);
+    PcWindowOptions.FUN_0051ca30();
+    DestroyWindow(PCInputInstance);
     NudxFw_ReleaseThumbnailScreenshotData();
     NuRndrShutdown_00521400();
     PcDestroyPlatform();
@@ -177,8 +177,8 @@ struct Unk00518bf0 {
 
 extern PcWindowCallback g_pcWindowCallbacks[];
 extern i32 g_pcWindowCallbackCount;
-extern i32 g_unk00ad4e9c;
-extern i32 g_unk00921b00;
+extern i32 PcWindowQuit;
+extern i32 SoundVoiceEnabledGate;
 extern i32 g_pcClientX;
 extern i32 g_pcClientY;
 extern u32 g_unk00921b20;
@@ -217,7 +217,7 @@ i32 __stdcall FUN_005205c0(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
     }
     switch (msg) {
         case 8:
-            g_unk00921b00 = 0;
+            SoundVoiceEnabledGate = 0;
             return 0;
         case 3: {
             u32 w = (u16)lparam;
@@ -236,11 +236,11 @@ i32 __stdcall FUN_005205c0(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
         }
             return 0;
         case 2:
-            g_unk00ad4e9c = 1;
+            PcWindowQuit = 1;
             PostQuitMessage(0);
             return 0;
         case 0x10:
-            g_unk00ad4e9c = 1;
+            PcWindowQuit = 1;
             FUN_00520460();
             exit(0);
         case 0x1c:
@@ -251,7 +251,7 @@ i32 __stdcall FUN_005205c0(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
             }
         case 6:
             if ((u16)wparam != 0) {
-                g_unk00921b00 = 1;
+                SoundVoiceEnabledGate = 1;
                 if (FUN_00527f90()) {
                     return 0;
                 }
@@ -264,7 +264,7 @@ i32 __stdcall FUN_005205c0(void *hwnd, u32 msg, u32 wparam, u32 lparam) {
                 PCDeviceShowCursor(0);
                 return 0;
             }
-            g_unk00921b00 = 0;
+            SoundVoiceEnabledGate = 0;
             return 0;
         case 0x20:
             if (FUN_00527f90()) {

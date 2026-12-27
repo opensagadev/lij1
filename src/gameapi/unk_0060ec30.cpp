@@ -157,13 +157,13 @@ extern "C" {
     void NuSpecialSetDrawMtx(void *special, NUMTX *mtx);
 }
 extern i32 (*GizBuildit_AutoBuildPosFn)(void *context, nuvec_s *position, nuvec_s *result, u16 *angle);
-extern nuvec_s g_unk009334b0;
+extern nuvec_s v010;
 
 static f32 FUN_0060ec30(nuvec_s *axis) {
     nuvec_s normal;
     f32 vertical;
     NuVecNorm(&normal, axis);
-    vertical = NuFabs(NuVecDot(&normal, &g_unk009334b0));
+    vertical = NuFabs(NuVecDot(&normal, &v010));
     f32 product = (1.0f - NuSinApprox(0x4000 - (i32)(vertical * -16384.0))) * vertical;
     f32 factor = 1.0f - product;
     return factor;
@@ -905,7 +905,7 @@ void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index, nuvec_s *position
 
 i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
 extern i32 g_unklb1x00960da4; // the build-it hint
-extern u32 g_unk00933130;     // special button
+extern u32 GAMEPAD_SPECIAL;   // special button
 extern f32 GIZBUILDITWOBBLEJUMPHEIGHT;
 extern f32 BuilditHopSfxWait;
 extern void (*g_unklb1x00abe20c)(GIZBUILDIT *buildit);
@@ -966,7 +966,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
                     buildit->b9 = 1;
                     hearts = ReleaseHearts();
                     if (buildit->completion_score > 0 || hearts != 0) {
-                        NuVecRotateX(&reward_direction, &g_unk009334b0, (u16)buildit->s5c);
+                        NuVecRotateX(&reward_direction, &v010, (u16)buildit->s5c);
                         NuVecRotateY(&reward_direction, &reward_direction, (u16)buildit->s5e);
                         AddPickups(buildit->completion_score, hearts, 0, 0, &finish_position, &reward_direction, 2.0f, -1, 1.75f,
                                    2000000.0f, NULL, 1, 0);
@@ -1112,7 +1112,7 @@ void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
                             NewBuzzFrames((nupad_s *)(*(void **)builder->p112c), buzz_frames, 0);
                         }
                         if (buildit->build_state == 0 &&
-                            ((*(u32 *)((u8 *)builder->p112c + 4) & g_unk00933130) || (*(u32 *)((u8 *)builder + 0x1f8) & 0x40000))) {
+                            ((*(u32 *)((u8 *)builder->p112c + 4) & GAMEPAD_SPECIAL) || (*(u32 *)((u8 *)builder + 0x1f8) & 0x40000))) {
                             builder->flags130c = ((~builder->flags130c ^ builder->flags130c) & 0x8000) ^ builder->flags130c;
                             if (builder->b9da < 10) {
                                 ++builder->b9da;

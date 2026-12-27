@@ -147,7 +147,7 @@ struct Unklb1x_4f0_a70Item {
     char padb0[0x3d8 - 0xb0];
 };
 
-#define UNK_4F0A70_PLAYER(j) ((Unklb1x_4f0_a70Object *)g_unk00aae1f0[j])
+#define UNK_4F0A70_PLAYER(j) ((Unklb1x_4f0_a70Object *)Player[j])
 
 struct Unklb1x_4f0_a70Object {
     char pad0[0x80];

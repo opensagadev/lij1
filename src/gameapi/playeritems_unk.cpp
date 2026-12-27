@@ -1032,7 +1032,8 @@ i32 FUN_lb1x005f0f60(u8 *obj, Unklb1x_5f0_f60Item *item) {
         for (i32 i = 0; i < item->p8->b_fd; i++) {
             NULISTHDR *list = (NULISTHDR *)(obj + 0xb18);
             Unklb1x_5f0_f60Node *n;
-            for (n = (Unklb1x_5f0_f60Node *)NuListGetHead(list); n != 0; n = (Unklb1x_5f0_f60Node *)NuListGetNext(list, &n->link)) {
+            for (n = (Unklb1x_5f0_f60Node *)NuLinkedListGetHead(list); n != 0;
+                 n = (Unklb1x_5f0_f60Node *)NuLinkedListGetNext(list, &n->link)) {
                 if (item != (Unklb1x_5f0_f60Item *)n && (n->b26 == 0 || n->b26 == 1) && n->p14 != 0 &&
                     (n->p14->f2 & *(u16 *)((u8 *)item->p8 + i * 0x24 + 0x82)) != 0) {
                     break;
@@ -1125,7 +1126,7 @@ struct Unklb1x_5f1_810View {
 void FUN_005d5270(u8 *obj) {
     NULISTHDR *list = (NULISTHDR *)(obj + 0xb18);
     *(u64 *)(obj + 0xb40) = 0;
-    for (u8 *node = (u8 *)NuListGetHead(list); node != 0; node = (u8 *)NuListGetNext(list, (NULISTLNK *)node)) {
+    for (u8 *node = (u8 *)NuLinkedListGetHead(list); node != 0; node = (u8 *)NuLinkedListGetNext(list, (NULISTLNK *)node)) {
         if (node[0x26] == 2) {
             *(u64 *)(obj + 0xb40) |= *(u64 *)(*(u8 **)(node + 8) + 0x30);
         }
@@ -1214,7 +1215,7 @@ struct Unklb1x_5f1_3d0Obj {
     u16 s52;
 };
 
-extern "C" void NuListAppend(NULISTHDR *list, NULISTLNK *node);
+extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
 
 void FUN_005d5410(char *o) {
     if (o != 0) {
@@ -1222,7 +1223,7 @@ void FUN_005d5410(char *o) {
         NULISTHDR *l = (NULISTHDR *)(o + 0xf0);
         char *n = o;
         for (int i = 6; i != 0; i--) {
-            NuListAppend(l, (NULISTLNK *)n);
+            NuLinkedListAppend(l, (NULISTLNK *)n);
             n += 0x28;
         }
         *(u16 *)(o + 0x134) = 0xffff;
@@ -1233,8 +1234,8 @@ void FUN_lb1x005f13d0(Unklb1x_5f1_3d0Obj *o) {
     if (o != 0) {
         o->f38 = 0;
         o->s50 = 0;
-        for (Unklb1x_5f1_3d0Node *n = (Unklb1x_5f1_3d0Node *)NuListGetHead(&o->list); n != 0;
-             n = (Unklb1x_5f1_3d0Node *)NuListGetNext(&o->list, (NULISTLNK *)n)) {
+        for (Unklb1x_5f1_3d0Node *n = (Unklb1x_5f1_3d0Node *)NuLinkedListGetHead(&o->list); n != 0;
+             n = (Unklb1x_5f1_3d0Node *)NuLinkedListGetNext(&o->list, (NULISTLNK *)n)) {
             o->f38 |= n->item->f30;
             u32 v = 0;
             Unk5f13d0Ext *e = &n->ext;
@@ -1715,7 +1716,7 @@ struct Unklb1x_5f2_ad0Obj {
     f32 f248;
 };
 
-extern "C" Unklb1x_5f2_ad0Terr *CurTerr;
+extern "C" Unklb1x_5f2_ad0Terr *CurrentTerrain;
 extern void (*g_unklb1x00aca004)(Unklb1x_5f2_ad0Type *, Unklb1x_5f2_ad0Obj *, i32);
 extern int g_playeritem_lb1x_960_550;
 struct GIZMOBLOWUP_s;
@@ -1730,7 +1731,7 @@ void FUN_lb1x005f2ad0(Unklb1x_5f2_ad0Obj *p) {
     if (type == 0) {
         return;
     }
-    if (p->f30.y < (f32)CurTerr->f1bac - 5.0) {
+    if (p->f30.y < (f32)CurrentTerrain->f1bac - 5.0) {
     clear:
         p->f148 &= ~1;
         PlayerItem_ReleaseBlowup(p->f230, 1);
@@ -2225,8 +2226,8 @@ void PlayerItems_DropItems(GameObject_s *obj, unsigned __int64 need, unsigned __
         NULISTHDR *list = (NULISTHDR *)((u8 *)obj + 0xb18);
         PLAYERITEM_s *node;
         PLAYERITEM_s *next;
-        for (node = (PLAYERITEM_s *)NuListGetHead(list); node != 0; node = next) {
-            next = (PLAYERITEM_s *)NuListGetNext(list, &node->link);
+        for (node = (PLAYERITEM_s *)NuLinkedListGetHead(list); node != 0; node = next) {
+            next = (PLAYERITEM_s *)NuLinkedListGetNext(list, &node->link);
             if (all != 0 || (*((u8 *)node + 0x25) & 1) == 0) {
                 unsigned __int64 f = node->type->flags;
                 if ((f & need) != 0 && (f & exclude) == 0) {
@@ -2397,10 +2398,10 @@ int PlayerItems_CanAddItem_lb1x005f3e70(GameObject_s *obj, Unklb1x_5f3_e70Type *
     }
     int result = 1;
     NULISTHDR *list = (NULISTHDR *)((u8 *)obj + 0xb18);
-    PLAYERITEM_s *node = (PLAYERITEM_s *)NuListGetHead(list);
+    PLAYERITEM_s *node = (PLAYERITEM_s *)NuLinkedListGetHead(list);
     PLAYERITEM_s *next;
     for (; node != 0; node = next) {
-        next = (PLAYERITEM_s *)NuListGetNext(list, &node->link);
+        next = (PLAYERITEM_s *)NuLinkedListGetNext(list, &node->link);
         if (skip != node) {
             u8 k = *((u8 *)node + 0x26);
             if (k == 2 || k == 3) {
@@ -2497,7 +2498,7 @@ struct Unklb1x_5f4_0d0Item {
     u8 state;
 };
 
-extern "C" void NuListRemove(NULISTHDR *list, NULISTLNK *node);
+extern "C" void NuLinkedListRemove(NULISTHDR *list, NULISTLNK *node);
 
 extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 
@@ -2571,9 +2572,9 @@ PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type, GIZ
         return 0;
     }
     if (def == 0) {
-        NULISTLNK *n = NuListGetHead(&ob->items);
+        NULISTLNK *n = NuLinkedListGetHead(&ob->items);
         while (n != 0) {
-            NULISTLNK *next = NuListGetNext(&ob->items, n);
+            NULISTLNK *next = NuLinkedListGetNext(&ob->items, n);
             Unklb1x_5f4_270Item *it = (Unklb1x_5f4_270Item *)n;
             if ((it->f25 & 1) == 0 && ((t->flags ^ it->type->flags) & 0x400) == 0) {
                 if (it->type->flags & 1) {
@@ -2585,11 +2586,11 @@ PLAYERITEM_s *PlayerItems_AddItem(GameObject_s *obj, PLAYERITEMTYPE_s *type, GIZ
             n = next;
         }
     }
-    Unklb1x_5f4_270Item *it = (Unklb1x_5f4_270Item *)NuListGetHead(&ob->freeItems);
+    Unklb1x_5f4_270Item *it = (Unklb1x_5f4_270Item *)NuLinkedListGetHead(&ob->freeItems);
     if (it != 0) {
-        NuListRemove(&ob->freeItems, (NULISTLNK *)it);
+        NuLinkedListRemove(&ob->freeItems, (NULISTLNK *)it);
         memset(it, 0, 40);
-        NuListAppend(&ob->items, (NULISTLNK *)it);
+        NuLinkedListAppend(&ob->items, (NULISTLNK *)it);
         it->f27 |= 1;
         it->type = t;
         FUN_lb1x005edb90((Unklb1x_5ed_b90Id *)&it->w3, ((Unklb1x_5ed_c20World *)WORLD), (char *)blowup);

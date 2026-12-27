@@ -21,9 +21,9 @@ struct nulst_s {
     unsigned char pad1c[4];
 };
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
-extern "C" void NuMemFreeFn(void *p, const char *file, int line);
+extern "C" void NuFree(void *p, const char *file, int line);
 extern int nu_current_thread_id;
 
 nulst_s *NuLstCreate(int element_count, int element_size) {
@@ -34,7 +34,7 @@ nulst_s *NuLstCreate(int element_count, int element_size) {
     nulstnode_s *curr;
 
     element_size_total = element_size + sizeof(nulstnode_s);
-    list = (nulst_s *)NuMemAllocFn(element_count * element_size_total + sizeof(nulst_s), ORIGINAL_FILE, 0x74);
+    list = (nulst_s *)NuAlloc(element_count * element_size_total + sizeof(nulst_s), ORIGINAL_FILE, 0x74);
 
     if (list != 0) {
         list->free = (nulstnode_s *)(list + 1);
@@ -108,7 +108,7 @@ nulst_s *NuLstCreateBuff(int count, int size, VARIPTR *buffer, VARIPTR end, int 
 }
 
 void NuLstDestroy(nulst_s *list) {
-    NuMemFreeFn(list, ORIGINAL_FILE, 0xf5);
+    NuFree(list, ORIGINAL_FILE, 0xf5);
 }
 
 nulstnode_s *NuLstAllocHead(nulst_s *list) {

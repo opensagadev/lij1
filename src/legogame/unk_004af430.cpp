@@ -155,7 +155,7 @@ void UpdateDebrisRenderStackPriority(void);
 
 void SortDebrisRenderStack(void);
 
-extern i32 g_unk009c4170;
+extern i32 editor_active;
 
 void DebrisDraw(i32 unused, i32 pass);
 
@@ -163,8 +163,8 @@ void DebrisDraw(i32 unused, i32 pass);
 static void DrawSortedDebris(i32 paused) {
     UpdateDebrisRenderStackPriority();
     SortDebrisRenderStack();
-    DebrisDraw(paused ^ g_unk009c4170, 1);
-    DebrisDraw(paused ^ g_unk009c4170, 0);
+    DebrisDraw(paused ^ editor_active, 1);
+    DebrisDraw(paused ^ editor_active, 0);
 }
 
 void Unk_InlineUser_004af510(i32 paused) {

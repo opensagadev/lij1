@@ -9,9 +9,9 @@
 
 // --- NuSysDir ---------------------------------------------------------------
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 
 // One NuSysDirRead result. Times are local, one byte per field.
 struct NUSYSDIRTIME_s {
@@ -63,12 +63,12 @@ static i32 NuSysDirOpen(char *path) {
         strcat(buf, "\\");
     }
     strcat(buf, "*.*");
-    nusysdir_names[i] = (char *)NuMemAllocFn(strlen(buf) + 4, ORIGINAL_FILE, 0x22a);
+    nusysdir_names[i] = (char *)NuAlloc(strlen(buf) + 4, ORIGINAL_FILE, 0x22a);
     strcpy(nusysdir_names[i], buf);
     nusysdir_count++;
     nusysdir_handles[i] = FindFirstFileA(nusysdir_names[i], &nusysdir_finddata[i]);
     if (nusysdir_handles[i] == INVALID_HANDLE_VALUE) {
-        NuMemFreeFn(nusysdir_names[i], ORIGINAL_FILE, 0x232);
+        NuFree(nusysdir_names[i], ORIGINAL_FILE, 0x232);
         nusysdir_count--;
         nusysdir_names[i - 1] = NULL; // sic (Mac too)
         return -1;
@@ -77,7 +77,7 @@ static i32 NuSysDirOpen(char *path) {
 }
 
 static i32 NuSysDirClose(i32 dir) {
-    NuMemFreeFn(nusysdir_names[dir], ORIGINAL_FILE, 0x23e);
+    NuFree(nusysdir_names[dir], ORIGINAL_FILE, 0x23e);
     nusysdir_names[dir - 1] = NULL; // sic
     FindClose(nusysdir_handles[dir]);
     nusysdir_count--;
@@ -337,7 +337,7 @@ void NetStatCounters::Clear() {
     values[3] = 0;
 }
 
-void Unk_006babb0(...) {
+void PCGraphicsError(...) {
 }
 
 void Unk_006babc0(void) {

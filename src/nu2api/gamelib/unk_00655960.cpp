@@ -1726,9 +1726,9 @@ void NuQuatLerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
 
 void NuQuatSlerp(NUQUAT *out, NUQUAT *from, NUQUAT *to, f32 t);
 
-void NuQuatCubicInterpolation(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, NUQUAT *q2, NUQUAT *q3, f32 t);
+void NuQuatCubicInt(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, NUQUAT *q2, NUQUAT *q3, f32 t);
 
-void NuQuatHermiteInterpolation(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, NUQUAT *q2, NUQUAT *q3, f32 t);
+void NuQuatHermiteInt(NUQUAT *out, NUQUAT *q0, NUQUAT *q1, NUQUAT *q2, NUQUAT *q3, f32 t);
 
 #define SOCK_FLAG_SCALE_LATERAL_OFFSET 0x200
 
@@ -1879,10 +1879,10 @@ void SockRotationMatrix(SOCKSYS *system, SOCKPOSITION *position, NUMTX *out, i32
         NuQuatSlerp(&result, &quats[1], &quats[2], ratio);
         NuQuatToMtx(&result, out);
     } else if (mode == 4) {
-        NuQuatCubicInterpolation(&result, &quats[0], &quats[1], &quats[2], &quats[3], ratio);
+        NuQuatCubicInt(&result, &quats[0], &quats[1], &quats[2], &quats[3], ratio);
         NuQuatToMtx(&result, out);
     } else if (mode == 5) {
-        NuQuatHermiteInterpolation(&result, &quats[0], &quats[1], &quats[2], &quats[3], ratio);
+        NuQuatHermiteInt(&result, &quats[0], &quats[1], &quats[2], &quats[3], ratio);
         NuQuatToMtx(&result, out);
     } else {
         *out = matrices[1];

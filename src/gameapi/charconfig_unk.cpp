@@ -299,12 +299,12 @@ static i32 g_unk00ace9b0;
 extern i16 g_unk00ace9de;
 static void *g_unk00ad08b8;
 
-i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser);
+i32 CC_ReadNumericLayerMask(u32 *mask, NUFPAR *parser);
 
 // from lb1 gameapi/charconfig_unk.cpp
 
 // from lb1 gameapi/charconfig_unk.cpp
-i32 CC_ParseLayerNumbers(u32 *mask, NUFPAR *parser);
+i32 CC_ReadNumericLayerMask(u32 *mask, NUFPAR *parser);
 
 static void ParseFlagOnOff(FlagTarget *t, u32 mask, NUFPAR *parser) {
     t->flags |= mask;

@@ -137,15 +137,15 @@ typedef struct STATUSCOLLECT_s_5aec80 {
 
 // from lb1 legogame/unk_005ae9d0.cpp
 void AddToGoldBricks() {
-    if (GOLDBRICKPOINTS > 0 && (*(STATUSCOLLECT_s **)&Game_CompletionSave) != NULL &&
-        (*(STATUSCOLLECT_s **)&Game_CompletionSave)->gold_bricks < GOLDBRICKPOINTS) {
-        (*(STATUSCOLLECT_s **)&Game_CompletionSave)->gold_bricks++;
-        if ((*(STATUSCOLLECT_s **)&Game_CompletionSave)->gold_bricks == GOLDBRICKPOINTS &&
-            ((*(STATUSCOLLECT_s **)&Game_CompletionSave)->flags & 2) == 0) {
+    if (GOLDBRICKPOINTS > 0 && (*(STATUSCOLLECT_s **)&CustomiserCompletionSave) != NULL &&
+        (*(STATUSCOLLECT_s **)&CustomiserCompletionSave)->gold_bricks < GOLDBRICKPOINTS) {
+        (*(STATUSCOLLECT_s **)&CustomiserCompletionSave)->gold_bricks++;
+        if ((*(STATUSCOLLECT_s **)&CustomiserCompletionSave)->gold_bricks == GOLDBRICKPOINTS &&
+            ((*(STATUSCOLLECT_s **)&CustomiserCompletionSave)->flags & 2) == 0) {
             if (Game_AllGoldBricksFn != NULL) {
                 Game_AllGoldBricksFn();
             }
-            (*(STATUSCOLLECT_s **)&Game_CompletionSave)->flags |= 2;
+            (*(STATUSCOLLECT_s **)&CustomiserCompletionSave)->flags |= 2;
         }
     }
 }

@@ -250,7 +250,7 @@ struct NuDSound3DListener {
 };
 
 extern "C" int __stdcall DirectSoundCreate(void *, IDirectSound8 **, void *);
-extern HWND g_hwnd_ad4ea4;
+extern HWND PCInputInstance;
 extern GUID g_unk00876e14;
 
 void SoundVoiceManagerPC::Init(i32 a, u8 b, u8 c) {
@@ -259,7 +259,7 @@ void SoundVoiceManagerPC::Init(i32 a, u8 b, u8 c) {
     int hr = 0;
     hr = DirectSoundCreate(0, &factory, 0);
     if (hr >= 0) {
-        factory->SetCooperativeLevel(g_hwnd_ad4ea4, 2);
+        factory->SetCooperativeLevel(PCInputInstance, 2);
         caps.size = 0x60;
         factory->GetCaps(&caps);
         factory->GetSpeakerConfig(&speaker_config);
@@ -338,7 +338,7 @@ extern GUID g_unk008dafb4;
 void Unk_0052a0f0(void);
 void Unk_0052a110(void);
 
-static void FUN_0052a0f0(...) {
+static void PCSoundAlreadyPlayingHook(...) {
 }
 
 i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
@@ -374,10 +374,10 @@ i32 SoundVoiceManagerPC::LoadWavSample(const char *name, i32 index) {
         desc.bytes = reader.GetSize();
         desc.format = &format;
         if (desc.bytes > 0x0fffffff) {
-            FUN_0052a0f0(path, 0x0fffffff);
+            PCSoundAlreadyPlayingHook(path, 0x0fffffff);
         }
         if (desc.bytes < 4) {
-            FUN_0052a0f0(path, 4);
+            PCSoundAlreadyPlayingHook(path, 4);
         }
         samples[index].frequency = format.nSamplesPerSec;
         int result = factory->CreateSoundBuffer(&desc, &samples[index].buffer, 0);
@@ -1231,13 +1231,13 @@ struct UnkNuSoundObj {
 
 extern UnkNuSoundObj *g_nuSoundObjs[2];
 
-extern int g_nuSoundUnk009e2150;
+extern int PCStereoChannel0A;
 
 extern "C" void NuSoundStopStereo(int id) {
     char text[0x40];
     sprintf(text, ">>> NuSoundStopStereo %d", id);
     Unk_0052a110();
-    (id == g_nuSoundUnk009e2150 ? g_nuSoundObjs[0] : g_nuSoundObjs[1])->Unk0052fd70();
+    (id == PCStereoChannel0A ? g_nuSoundObjs[0] : g_nuSoundObjs[1])->Unk0052fd70();
 }
 
 extern "C" void NuSound3ClearLoopHold(NUVEC *position, i32 mode) {

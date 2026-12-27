@@ -18,9 +18,9 @@ typedef struct nuanimdatachunk_s {
     void *shared_data;           // 0x10
 } NUANIMDATACHUNK;
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 
-extern "C" void *NuMemAllocFn(int size, const char *file, int line);
+extern "C" void *NuAlloc(int size, const char *file, int line);
 
 typedef struct nuanimcurve_s {
     void *unk00; // 0x00
@@ -49,10 +49,10 @@ int NuAnimDataFindVersion(char *path) {
 }
 
 NUANIMDATACHUNK *NuAnimDataChunkCreate(int curve_set_count) {
-    NUANIMDATACHUNK *chunk = (NUANIMDATACHUNK *)NuMemAllocFn(sizeof(NUANIMDATACHUNK), ORIGINAL_FILE, 0x51d);
+    NUANIMDATACHUNK *chunk = (NUANIMDATACHUNK *)NuAlloc(sizeof(NUANIMDATACHUNK), ORIGINAL_FILE, 0x51d);
     memset(chunk, 0, sizeof(NUANIMDATACHUNK));
     chunk->curve_set_count = curve_set_count;
-    chunk->curve_sets = (NUANIMCURVESET **)NuMemAllocFn(curve_set_count * sizeof(void *), ORIGINAL_FILE, 0x521);
+    chunk->curve_sets = (NUANIMCURVESET **)NuAlloc(curve_set_count * sizeof(void *), ORIGINAL_FILE, 0x521);
     memset(chunk->curve_sets, 0, curve_set_count * sizeof(void *));
     return chunk;
 }
@@ -66,7 +66,7 @@ typedef struct nuanimdata_s {
 
 NUANIMDATA *NuAnimDataCreate(int chunk_count) {
     unsigned int size = chunk_count * sizeof(void *) + 0x10;
-    NUANIMDATA *animation = (NUANIMDATA *)NuMemAllocFn(size, ORIGINAL_FILE, 0x530);
+    NUANIMDATA *animation = (NUANIMDATA *)NuAlloc(size, ORIGINAL_FILE, 0x530);
     memset(animation, 0, size);
     animation->chunks = animation->chunk_data;
     animation->chunk_count = chunk_count;
@@ -76,12 +76,12 @@ NUANIMDATA *NuAnimDataCreate(int chunk_count) {
 NUANIMCURVESET *NuAnimCurveSetCreate(int curve_count) {
     NUANIMCURVESET *set = 0;
     if (curve_count != 0) {
-        set = (NUANIMCURVESET *)NuMemAllocFn(sizeof(NUANIMCURVESET), ORIGINAL_FILE, 0x561);
+        set = (NUANIMCURVESET *)NuAlloc(sizeof(NUANIMCURVESET), ORIGINAL_FILE, 0x561);
         memset(set, 0, sizeof(NUANIMCURVESET));
         set->count = (signed char)curve_count;
-        set->curves = (NUANIMCURVE **)NuMemAllocFn(curve_count * sizeof(void *), ORIGINAL_FILE, 0x568);
+        set->curves = (NUANIMCURVE **)NuAlloc(curve_count * sizeof(void *), ORIGINAL_FILE, 0x568);
         memset(set->curves, 0, curve_count * sizeof(void *));
-        set->curve_flags = NuMemAllocFn(curve_count * sizeof(void *), ORIGINAL_FILE, 0x56d);
+        set->curve_flags = NuAlloc(curve_count * sizeof(void *), ORIGINAL_FILE, 0x56d);
         memset(set->curve_flags, 0, curve_count * sizeof(void *));
     }
     return set;
@@ -89,9 +89,9 @@ NUANIMCURVESET *NuAnimCurveSetCreate(int curve_count) {
 
 void NuAnimCurveDestroy(NUANIMCURVE *curve) {
     if (curve->data != 0) {
-        NuMemFreeFn(curve->data, ORIGINAL_FILE, 0x577);
+        NuFree(curve->data, ORIGINAL_FILE, 0x577);
     }
-    NuMemFreeFn(curve, ORIGINAL_FILE, 0x578);
+    NuFree(curve, ORIGINAL_FILE, 0x578);
 }
 
 void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
@@ -106,12 +106,12 @@ void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
                 }
             }
         }
-        NuMemFreeFn(set->curves, ORIGINAL_FILE, 0x58d);
+        NuFree(set->curves, ORIGINAL_FILE, 0x58d);
     }
     if (set->curve_flags != 0) {
-        NuMemFreeFn(set->curve_flags, ORIGINAL_FILE, 0x591);
+        NuFree(set->curve_flags, ORIGINAL_FILE, 0x591);
     }
-    NuMemFreeFn(set, ORIGINAL_FILE, 0x593);
+    NuFree(set, ORIGINAL_FILE, 0x593);
 }
 
 void *JointProcAnimFn;
@@ -2012,7 +2012,7 @@ void NuAnimCurve2SetApplyToJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_fl
 
 extern i32 special_debug;
 
-static void NuDebugUnk006d46e0(...) {
+static void FUN_006d46e0(...) {
 }
 
 struct Unk006e6720Special { // size 0x50
@@ -2053,14 +2053,14 @@ void FUN_006e6720(Unk006e6720Scene *scene) {
     special = scene->specials;
     for (index = 0; index < scene->special_count; ++index, ++special) {
         if (special_debug) {
-            NuDebugUnk006d46e0(index, special->name);
+            FUN_006d46e0(index, special->name);
         }
     }
     if (scene->display_list != NULL) {
         display_special = scene->display_list->specials;
         for (index = 0; index < scene->display_list->special_count; ++index, ++display_special) {
             if (special_debug) {
-                NuDebugUnk006d46e0(index, display_special->name);
+                FUN_006d46e0(index, display_special->name);
             }
         }
     }

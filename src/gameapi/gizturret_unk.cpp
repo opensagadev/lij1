@@ -138,13 +138,13 @@ i32 GizmoFileReadName(char *name);
 
 i32 BoltType_FindIDByName(char *name, void *world);
 
-void FUN_006697e0(numtx_s *m, i32 *a);
+void NuMtxSetRotationXYVU0(numtx_s *m, i32 *a);
 
 static void Unk_lb1x0065fa80(numtx_s *m, i32 x, i32 y) {
     i32 a[3];
     a[0] = x;
     a[1] = y;
-    FUN_006697e0(m, a);
+    NuMtxSetRotationXYVU0(m, a);
 }
 
 static void GizTurret_ClearUnk00638c80(GIZTURRET_s *turret) {
@@ -634,7 +634,7 @@ void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 i32 IsSfxLooping(i32 id);
 
 void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
-extern u32 g_unk0093312c;
+extern u32 GAMEPAD_ACTION;
 extern f32 g_unklb1x00967a20;
 extern u16 g_unklb1x00967ad0;
 extern i32 MiniCutCam;
@@ -726,14 +726,14 @@ void GizTurrets_Update(void *context, void *system_ptr, f32 frame_time) {
                                 }
                                 turret->pitch = SeekRot(turret->pitch, desired_pitch, pitch_rate);
                                 turret->yaw = SeekRot(turret->yaw, desired_yaw, yaw_rate);
-                                if (turret->fire_cooldown > 0.0f && (turret->controller->pad->buttons_pressed & g_unk0093312c)) {
+                                if (turret->fire_cooldown > 0.0f && (turret->controller->pad->buttons_pressed & GAMEPAD_ACTION)) {
                                     if (turret->fire_cooldown > turret->ffc * g_unklb1x00967a20) {
                                         turret->fire_cooldown = turret->ffc * g_unklb1x00967a20;
                                     }
                                     turret->b6 = 1;
                                 }
                                 if (turret->fire_cooldown == 0.0f &&
-                                    ((turret->controller->pad->buttons_held & g_unk0093312c) || (turret->b6))) {
+                                    ((turret->controller->pad->buttons_held & GAMEPAD_ACTION) || (turret->b6))) {
                                     should_fire = 1;
                                     if (turret->b6) {
                                         turret->fire_cooldown = turret->ffc * g_unklb1x00967a20;

@@ -8,7 +8,7 @@ struct UnkBitWorld;
 i32 Unk_SetWorldFlagBit(UnkBitWorld *world, u32 index, i32 clear);
 
 char *WorldInfo_CurrentlyActive(void);
-extern u8 g_unk009f2298[0x80];
+extern u8 debris_object_switches[0x80];
 
 void GizAction_ActivateEffect(void *flow, void *box, char **params, i32 count) {
     i32 visible = 1;
@@ -26,7 +26,7 @@ void GizAction_ActivateEffect(void *flow, void *box, char **params, i32 count) {
         }
     }
     if (id != -1) {
-        g_unk009f2298[id] = visible;
+        debris_object_switches[id] = visible;
         Unk_SetWorldFlagBit(*(UnkBitWorld **)(WorldInfo_CurrentlyActive() + 0x134), id, visible);
     }
 }

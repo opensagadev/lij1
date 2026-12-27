@@ -118,7 +118,7 @@ struct ShaderBuildView {
     bool compileInto(void *a, void *b);
 };
 
-extern i32 g_unk009cc4c4;
+extern i32 PCDeviceHardwareVertexProcessingPC;
 
 class Unklb1x00695120Table {
   public:
@@ -429,13 +429,13 @@ Unk_0066d2a0_s *Unk_0066d2a0_s::Get() {
 }
 
 i32 Unk_0066d2b0(void) {
-    return g_unk009cc4c4;
+    return PCDeviceHardwareVertexProcessingPC;
 }
 
-extern u8 g_unk00b10d50[];
+extern u8 PcGeometryViewMatrix[];
 
 u8 *Unk_0066d2c0(void) {
-    return g_unk00b10d50;
+    return PcGeometryViewMatrix;
 }
 
 extern i32 g_unk029ddcf8;
@@ -567,7 +567,7 @@ void PCShaderProbeHLSLConstants(NUSHADEROBJECT *shader, ID3DXConstantTable *vert
         if (handle == NULL) {
             continue;
         }
-        if (g_unk009cc4c4 == 4 && uniform->register_index >= 0) {
+        if (PCDeviceHardwareVertexProcessingPC == 4 && uniform->register_index >= 0) {
             continue;
         }
         parameter = PCShaderAllocateParameter((PC_SHADER_PARAMETER_LOCAL *)shader, i);
@@ -593,7 +593,7 @@ void PCShaderProbeHLSLConstants(NUSHADEROBJECT *shader, ID3DXConstantTable *vert
                                                description.type_kind == 13 || description.type_kind == 14)) {
             parameter->register_index = (i16)(description.register_index + 0x101);
         }
-        if ((g_unk009cc4c4 != 4 && uniform->binding_scope != 0) || uniform->register_index < 0) {
+        if ((PCDeviceHardwareVertexProcessingPC != 4 && uniform->binding_scope != 0) || uniform->register_index < 0) {
             PC_SHADER_PARAMETER_LOCAL *previous = shader->active_parameters;
             if (previous != NULL && parameter->register_index > previous->register_index) {
                 while (previous->next != NULL && previous->next->register_index <= parameter->register_index) {
@@ -624,10 +624,10 @@ void NuShaderObjectInit(NUSHADEROBJECT *shader, const u32 *key, i32 index, const
 }
 struct ShaderObjView00673f10;
 
-void NuShaderObjectBaseReset(ShaderObjView00673f10 *shader);
+void NuShaderObjectBaseUnInit(ShaderObjView00673f10 *shader);
 
 void FUN_0066d6e0(void *shader) {
-    NuShaderObjectBaseReset((ShaderObjView00673f10 *)shader);
+    NuShaderObjectBaseUnInit((ShaderObjView00673f10 *)shader);
 }
 
 extern u32 g_unk009cbd20;

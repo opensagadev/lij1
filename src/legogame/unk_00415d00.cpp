@@ -7,7 +7,7 @@ struct Unk00416600Player {
     nuvec_s pos;
 };
 
-extern Unk00416600Player *g_unk00aae210;
+extern Unk00416600Player *player;
 extern void *g_unk009084bc;
 extern nuvec_s g_unk009084c0;
 extern i32 g_unk009084e0;
@@ -16,19 +16,19 @@ struct nuvec_s;
 #define U418_RAW(T, p, off) (*(T *)((u8 *)(p) + (off)))
 
 void ViewCamSetActive(void *cam, i32 flag) {
-    if (g_unk00aae210 == 0) {
+    if (player == 0) {
         return;
     }
     g_unk009084bc = cam;
     if (cam != 0) {
         g_unk009084e0 = flag;
-        g_unk009084c0 = g_unk00aae210->pos;
+        g_unk009084c0 = player->pos;
     } else {
         g_unk009084e0 = 0;
     }
 }
 
-void *GetUnk009084bc() {
+void *ViewCamGetMode() {
     return g_unk009084bc;
 }
 
@@ -36,7 +36,7 @@ i32 GetUnk009084e0() {
     return g_unk009084e0;
 }
 
-nuvec_s *GetUnk009084c0Ptr() {
+nuvec_s *ViewCamGetTgt() {
     return &g_unk009084c0;
 }
 
@@ -174,7 +174,7 @@ void CentreTwoPlayerCamera(nuvec_s *out, nuvec_s *a, nuvec_s *b, i32 camera);
 i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *pos, f32 *radius, f32 *a, i32 b, i32 c, i32 d);
 i32 FUN_005e6620(u8 *object, nuvec_s *position);
 nuvec_s *FUN_0059a740(u8 *object);
-i32 FUN_0059fd80(u8 *object, nuvec_s *out);
+i32 Grapple_LookAtPos(u8 *object, nuvec_s *out);
 i32 FUN_005a5940(u8 *object, nuvec_s *out);
 
 struct Detonator_415e20 { // size 0x60
@@ -326,7 +326,7 @@ static void Unk415e20(u8 *obj, nuvec_s *out, i32 arg) {
             case 70:
             case 107:
             case 108:
-                if (FUN_0059fd80(obj, &look) != 0) {
+                if (Grapple_LookAtPos(obj, &look) != 0) {
                     target = &look;
                 }
                 break;

@@ -23,7 +23,7 @@ typedef struct nuanimdatachunk_s {
     void *shared_data;           // 0x10
 } NUANIMDATACHUNK;
 
-extern "C" void NuMemFreeFn(void *ptr, const char *file, int line);
+extern "C" void NuFree(void *ptr, const char *file, int line);
 
 typedef struct nuanimcurve_s {
     void *unk00; // 0x00
@@ -49,9 +49,9 @@ typedef struct nuanimdata_s {
 
 static void NuAnimCurveDestroy(NUANIMCURVE *curve) {
     if (curve->data != 0) {
-        NuMemFreeFn(curve->data, ORIGINAL_FILE, 0x577);
+        NuFree(curve->data, ORIGINAL_FILE, 0x577);
     }
-    NuMemFreeFn(curve, ORIGINAL_FILE, 0x578);
+    NuFree(curve, ORIGINAL_FILE, 0x578);
 }
 
 inline void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
@@ -66,12 +66,12 @@ inline void NuAnimCurveSetDestroy(NUANIMCURVESET *set, int destroy_curves) {
                 }
             }
         }
-        NuMemFreeFn(set->curves, ORIGINAL_FILE, 0x58d);
+        NuFree(set->curves, ORIGINAL_FILE, 0x58d);
     }
     if (set->curve_flags != 0) {
-        NuMemFreeFn(set->curve_flags, ORIGINAL_FILE, 0x591);
+        NuFree(set->curve_flags, ORIGINAL_FILE, 0x591);
     }
-    NuMemFreeFn(set, ORIGINAL_FILE, 0x593);
+    NuFree(set, ORIGINAL_FILE, 0x593);
 }
 
 typedef struct nuanimbuff_s {
@@ -1029,15 +1029,15 @@ void NuAnimDataChunkDestroy(NUANIMDATACHUNK *chunk) {
     }
 
     if (chunk->curve_data != 0) {
-        NuMemFreeFn(chunk->curve_data, ORIGINAL_FILE, 0x551);
+        NuFree(chunk->curve_data, ORIGINAL_FILE, 0x551);
     }
     if (chunk->shared_data != 0) {
-        NuMemFreeFn(chunk->shared_data, ORIGINAL_FILE, 0x553);
+        NuFree(chunk->shared_data, ORIGINAL_FILE, 0x553);
     }
     if (chunk->curve_sets != 0) {
-        NuMemFreeFn(chunk->curve_sets, ORIGINAL_FILE, 0x556);
+        NuFree(chunk->curve_sets, ORIGINAL_FILE, 0x556);
     }
-    NuMemFreeFn(chunk, ORIGINAL_FILE, 0x558);
+    NuFree(chunk, ORIGINAL_FILE, 0x558);
 }
 
 void NuDisplayListUpdateSpecial(struct nuhspecial_s *special);
@@ -1574,7 +1574,7 @@ struct Unk0072d640Ang {
     i32 x, y, z;
 };
 
-void NuMtxSetRotateXYZUnk(numtx_s *m, Unk0072d640Ang *a);
+void NuMtxSetRotateXYZ(numtx_s *m, Unk0072d640Ang *a);
 
 void FUN_00703650(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix) {
     Unk0072d640Ang angles;
@@ -1585,7 +1585,7 @@ void FUN_00703650(Unk0072d640Anim *anim, i32 node, f32 frame, numtx_s *matrix) {
         angles.x = (i32)(values->rot[0] * 10430.3779296875);
         angles.y = (i32)(values->rot[1] * 10430.3779296875);
         angles.z = (i32)(values->rot[2] * 10430.3779296875);
-        NuMtxSetRotateXYZUnk(matrix, &angles);
+        NuMtxSetRotateXYZ(matrix, &angles);
     } else {
         NuMtxSetIdentity(matrix);
     }
@@ -1860,7 +1860,7 @@ struct QFntView {
 u16 UnicodeToIndexFast(vucharidx_s *map, i32 count, u16 unicode);
 
 void NuQFntSetScale2d(VUFNT *font, f32 x_scale, f32 y_scale);
-extern u32 g_unk029f3b94;
+extern u32 NuQFntMode;
 extern QFntView *g_unk029f3b8c;
 
 static inline u16 QFntEncodeM(QFntView *font) {
@@ -1919,7 +1919,7 @@ struct NUMTL_PS;
 
 void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 
-static void NuErrorUnk006d46c0(...) {
+static void AnimationDiagnosticNoOp(...) {
 }
 
 static __declspec(noinline) Mtl6fdbf0 *FUN_006fdbf0(i32 is_3d, i32 count, u32 plane) {
@@ -1940,7 +1940,7 @@ static __declspec(noinline) Mtl6fdbf0 *FUN_006fdbf0(i32 is_3d, i32 count, u32 pl
                 q += 0x2c4;
             }
             if (p == NULL) {
-                NuErrorUnk006d46c0();
+                AnimationDiagnosticNoOp();
             }
             m = (Mtl6fdbf0 *)p;
             memset(p, 0, 0x2c4);
@@ -1954,7 +1954,7 @@ static __declspec(noinline) Mtl6fdbf0 *FUN_006fdbf0(i32 is_3d, i32 count, u32 pl
             if (is_3d != 0) {
                 NuThreadCriticalSectionBegin(g_unk029f424c);
                 if (g_unk029f4104 == 0x80) {
-                    NuErrorUnk006d46c0();
+                    AnimationDiagnosticNoOp();
                 } else {
                     g_unk029f4108[g_unk029f4104] = m;
                     g_unk029f4104++;
@@ -2068,17 +2068,17 @@ __declspec(noinline) QFntLoadResult *FUN_00703b10(const char **path, i32 a, i32 
 
 extern i64 NuFileOpenSize(i32 id);
 
-static void Unk_006d46d0(...) {
+static void FUN_006d46d0(...) {
 }
 
 void Unk_HookUser_006d46d0_702760(void *p) {
-    Unk_006d46d0(p);
+    FUN_006d46d0(p);
 }
 
 QFntLoadResult *FUN_00703b60(char *name, u32 *cursor, u32 limit) {
     char path[0x404];
     if (!NuStrFixExtPlatform(path, name, "fnt", 0x400, "pc")) {
-        Unk_006d46d0();
+        FUN_006d46d0();
         return 0;
     }
     if (*cursor < limit && *cursor != 0 && limit != 0) {
@@ -2131,7 +2131,7 @@ void NuQFntSetPointSize(VUFNT *fontp, f32 width, f32 height) {
         x_scale = y_scale / height;
     }
     *font->scale_x = x_scale;
-    if (g_unk029f3b94 & 4) {
+    if (NuQFntMode & 4) {
         *font->scale_y = y_scale;
     } else {
         *font->scale_y = (f32)(y_scale * 0.5);
@@ -2233,9 +2233,9 @@ extern QfDim **g_unk029f2308;
 
 void Unk_006c69c0(QfMtl *mtl, i32 plane);
 
-void _NuMtlUpdatePS(QfMtl *mtl);
+void NuMtlUpdatePS(QfMtl *mtl);
 
-extern "C" void *FUN_00712940(void *p, int v, u32 n);
+extern "C" void *memset(void *p, int v, u32 n);
 
 QfVufnt *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer, VARIPTR *end) {
     i32 sort_priority = options >> 16;
@@ -2246,7 +2246,7 @@ QfVufnt *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer, V
     i32 i;
     i32 index;
     buffer->addr = ((buffer->addr + 15) & ~15U) + sizeof(*result) + sizeof(QfRender);
-    FUN_00712940(result, 0, sizeof(*result) + sizeof(QfRender));
+    memset(result, 0, sizeof(*result) + sizeof(QfRender));
     result->platform_data = (QfRender *)(result + 1);
     result->glyph_count = font->glyph_count;
     result->legacy_font = font;
@@ -2326,7 +2326,7 @@ QfVufnt *NuQFntCreate(QfLegacy *font, i32 flags, i32 options, VARIPTR *buffer, V
     }
     result->material->sort_priority = (i16)sort_priority;
     QfMtl *m = result->material;
-    _NuMtlUpdatePS(m);
+    NuMtlUpdatePS(m);
     m->count += 1;
     result->platform_data->x = result->platform_data->y = result->platform_data->z = 0.0f;
     return result;
