@@ -1377,6 +1377,7 @@ address,symbol,size,ctype,unit
 0x00519850,?NuPadInitPS@@YAXPAUNuPad@@@Z,,,
 0x00519850,?Unk_00519850@@YAXXZ,1,,nu2api/PCInput.cpp
 0x00519860,?Unk00519860@@YAXH@Z,,,
+0x005198c0,?PcInputPlayerOnPadPort@@YAHH@Z,26,,nu2api/PCInput.cpp
 0x00519930,?Unk_00519930@@YAXH@Z,,,
 0x00519930,?Unk_00519930@@YAXXZ,1,,nu2api/PCInput.cpp
 0x00519960,?Unk_00519960@@YAXXZ,1,,nu2api/PCInput.cpp
@@ -1642,6 +1643,8 @@ address,symbol,size,ctype,unit
 0x005226d0,?SetRefresh@PC_WINDOW_OPTIONS@@QAEXH@Z,13,,legogame/pc/d3dCore.cpp
 0x005226e0,?Set@Unk_005226e0_s@@QAEXE@Z,13,,legogame/pc/d3dCore.cpp
 0x005226f0,?SetMultisample@PC_WINDOW_OPTIONS@@QAEXH@Z,13,,legogame/pc/d3dCore.cpp
+0x00522700,?Set@Unk_00522700_s@@QAEXE@Z,13,,legogame/pc/d3dCore.cpp
+0x00522710,?Set@Unk_00522710_s@@QAEXE@Z,13,,legogame/pc/d3dCore.cpp
 0x00522770,?Set@Unk_00522770_s@@QAEXE@Z,13,,legogame/pc/d3dCore.cpp
 0x00522780,?Set@Unk_00522780_s@@QAEXE@Z,13,,legogame/pc/d3dCore.cpp
 0x00522790,?Get@Unk_00522790_s@@QAEHXZ,9,,legogame/pc/d3dCore.cpp
@@ -3078,6 +3081,7 @@ address,symbol,size,ctype,unit
 0x00575410,?DebrisPreCheckCollisions@@YAHPAXM@Z,317,,gameapi/parts_unk.cpp
 0x00575550,?FUN_00575550@@YAXH@Z,106,,gameapi/parts_unk.cpp
 0x005755c0,?FUN_005755c0@@YAXXZ,100,,gameapi/parts_unk.cpp
+0x00575c00,?edanimClearPage@@YAXH@Z,99,,gameapi/parts_unk.cpp
 0x005762d0,?edanimParamCreate@@YAHH@Z,338,,gameapi/parts_unk.cpp
 0x00576430,?edanimSoundCreate@@YAXPAUnuvec_s@@@Z,146,,gameapi/parts_unk.cpp
 0x005764d0,?edgraStartPage@@YAXC@Z,486,,gameapi/parts_unk.cpp
@@ -5094,6 +5098,7 @@ address,symbol,size,ctype,unit
 0x00604c90,gameapi/charconfig_unk.cpp:?CC_set_sfx@@YAXPAUnufpar_s@@PAF@Z,36,,
 0x00605230,?CC_loop_height@@YAXPAUnufpar_s@@@Z,26,,gameapi/charconfig_unk.cpp
 0x00605940,?CC_icon@@YAXPAUnufpar_s@@@Z,144,,gameapi/charconfig_unk.cpp
+0x00605b80,?CS_fpsec@@YAXPAUnufpar_s@@@Z,23,,gameapi/charconfig_unk.cpp
 0x00605bc0,?CC_heardistance@@YAXPAUnufpar_s@@@Z,23,,gameapi/charconfig_unk.cpp
 0x00605c00,?CC_slow_down_time@@YAXPAUnufpar_s@@@Z,26,,gameapi/charconfig_unk.cpp
 0x00605cf0,gameapi/charconfig_unk.cpp:?CC_SetCDataFlagsj@@YAXPAUnufpar_s@@I@Z,60,,
@@ -5125,6 +5130,7 @@ address,symbol,size,ctype,unit
 0x006072c0,?CC_cannotbigjump@@YAXPAUnufpar_s@@@Z,68,,gameapi/charconfig_unk.cpp
 0x00607310,?CC_no_offpath_teleport@@YAXPAUnufpar_s@@@Z,68,,gameapi/charconfig_unk.cpp
 0x00607360,?CC_no_kill_parts@@YAXPAUnufpar_s@@@Z,68,,gameapi/charconfig_unk.cpp
+0x00607a00,?CC_viewrange@@YAXPAUnufpar_s@@@Z,23,,gameapi/charconfig_unk.cpp
 0x00607b40,gameapi/charconfig_unk.cpp:?CC_set_timebaseupdatei@@YAXPAUnufpar_s@@H@Z,,,
 0x00607bb0,?CC_set_timebaseupdate1@@YAXPAUnufpar_s@@@Z,16,,gameapi/charconfig_unk.cpp
 0x00607bc0,?CC_set_timebaseupdate2@@YAXPAUnufpar_s@@@Z,16,,gameapi/charconfig_unk.cpp
@@ -5728,6 +5734,7 @@ address,symbol,size,ctype,unit
 0x00645210,?Min@VecMinView@@QAEXPAU1@@Z,18,,legogame/unk_00645200.cpp
 0x00645230,?Max@VecMinView@@QAEXPAU1@@Z,18,,legogame/unk_00645200.cpp
 0x00645250,?LengthSquared@NuVec@@QBEMXZ,33,,legogame/unk_00645200.cpp
+0x00645280,??ZNuVec@@QAEAAU0@ABU0@@Z,33,,legogame/unk_00645200.cpp
 0x006453d0,?Get@Unk_006453d0_s@@QAEPAHXZ,4,,legogame/unk_00645200.cpp
 0x00645e20,?UpdateLocationNodesScale@WorldMapBase@@QAEXMH@Z,,,
 0x00646cd0,?FUN_00646cd0@WorldMapBase@@QAEXXZ,14,,legogame/unk_00645200.cpp

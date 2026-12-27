@@ -834,6 +834,11 @@ extern "C" void NuPadClosePS(FRAME_PAD *pad) {
 void Unk_00519850(void) {
 }
 
+// name is a pairing hint (saga-pc-guess): verify
+i32 PcInputPlayerOnPadPort(i32 player) {
+    return (u32)NuPadGetPort(player) <= 3u;
+}
+
 void Unk_00519930(void) {
 }
 
