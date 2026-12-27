@@ -37,6 +37,8 @@ Keep the environment active when you commit: the hooks run Python.
 
 Visual C++ 2005 SP1: `cl.exe` 14.00.50727.762, with a static CRT.
 
+`make setup` turns on the git hooks (`make hooks`) and gets the compiler (`make vc8`).
+
 `make vc8` downloads into `toolchain/`: the compiler with its own headers and libraries
 (`msvc8/`), and the August 2007 DirectX SDK (`dxsdk/`), the release of the `d3dx9_35.dll` the game imports.
 The script is `vc8/setup.py` in `tools/decomp-tools`, and saga-pc gets the same compiler from it. It checks

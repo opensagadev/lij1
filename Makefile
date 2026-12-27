@@ -97,6 +97,9 @@ hooks:
 	git config core.hooksPath tools/hooks
 	git config submodule.recurse true
 
+# once per clone: the hooks, the compiler and the SDK
+setup: hooks vc8
+
 # --- ghidra: make ghidra-import, ghidra-sync, ghidra and fid -----------------
 GAME_NAME   := LIJ1
 GAME_MODULE := LEGOINDY
@@ -104,4 +107,4 @@ GAME_EXE    := LEGOIndy.exe
 GAME_VERIFY := verify
 -include tools/decomp-tools/annotated/ghidra/ghidra.mk
 
-.PHONY: all verify proof check progress todo refresh hooks new next brief match match-v fmt fmt-check vc8
+.PHONY: all verify proof check progress todo refresh hooks new next brief match match-v fmt fmt-check vc8 setup
