@@ -3,10 +3,6 @@
 
     tools/progress.py            print the summary. Reads tracked files only, so
                                  it prints the same with or without the exe
-    tools/progress.py --readme   write the numbers into README.md and
-                                 docs/badges/ (make proof)
-    tools/progress.py --check    fail when README.md or docs/badges/ do not have
-                                 today's numbers (CI)
     tools/progress.py --todo     write build/todo.md: every named function that
                                  is not matched yet (make todo)
     tools/progress.py --refresh  (make refresh) first re-measure sizes.tsv
@@ -81,6 +77,9 @@ COMPILER_NOTES = "tools/decomp-tools/notes/spots"
 UNPROVEN = ""
 GAME_FOLDER = "legogame"
 AFTERWARDS = ""
+BESIDE_BADGES = ("[![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/build.yml"
+                 "?branch=main&style=for-the-badge&label=build)]"
+                 "(https://github.com/opensagadev/lij1/actions/workflows/build.yml)")
 FOUND_BY = {"confirmed": "checked by hand", "saga-pc": "from saga-pc's byte match", "saga-pc-guess": "from saga-pc's byte match"}
 
 
@@ -104,7 +103,7 @@ def read_names():
 
 sys.modules.setdefault("progress", sys.modules[__name__])  # one copy for both, also as a command
 from annotated.counting import *  # noqa: E402,F403
-from annotated.counting import (MATCHED, NAMED, STUB, UNKNOWN, start, write_todo)  # noqa: E402
+from annotated.counting import MATCHED, UNKNOWN, start, write_todo  # noqa: E402
 
 
 # --- the whole exe: link.tsv --------------------------------------------------
@@ -122,37 +121,6 @@ def exe_bytes(by):
             size += n
             done += min(by[MATCHED][1], n) if row[:2] == [".text", "game"] else int(row[3])
     return done, size
-
-
-# --- the numbers in README.md ---------------------------------------------------
-README = ROOT / "README.md"
-
-
-def readme_files(funcs, lib, by, total, pct):
-    """{path in the repository: text} of everything that shows the numbers."""
-    from report import badges
-    functions = sum(1 for a in funcs if a not in lib)
-    named = by[NAMED][0]
-    done, size = exe_bytes(by)
-    shown = [badges.percent("exact", "exact match", pct),
-             badges.count("functions", "functions matched", by[MATCHED][0], functions)]
-    block = f"""{badges.images(shown)} [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/build.yml)
-
-<details>
-<summary>What the numbers mean, and more detail</summary>
-
-- **Exact match**: {by[MATCHED][1]:,} of {total:,} bytes of game code sit in functions that compile to the
-  original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, {by[MATCHED][0]:,} of {functions:,} game functions. Statically linked libraries are
-  not counted.
-- {by[STUB][0]:,} more are written but not exact, {named:,} are not written but have a name, and
-  {by[UNKNOWN][0]:,} have no name yet.
-- Of the whole `LEGOIndy.exe`, {done:,} of {size:,} bytes ({100 * done / size:.2f}%) come out of `src/`.
-- What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
-
-</details>
-"""
-    return {"README.md": badges.replace(README.read_text(), "progress", block), **badges.files(shown)}
 
 
 def write_todo_list(funcs, state, names, by):
@@ -176,18 +144,9 @@ def write_todo_list(funcs, state, names, by):
 
 
 def main(argv):
-    funcs, lib, names, state, total, by, pct = start(argv, lambda funcs, lib, by: [(EXE.name, *exe_bytes(by))])
+    funcs, _, names, state, _, by, _ = start(argv, lambda funcs, lib, by: [(EXE.name, *exe_bytes(by))])
     if "--todo" in argv:
         write_todo_list(funcs, state, names, by)
-    if "--readme" in argv or "--check" in argv:
-        from report import badges
-        files = readme_files(funcs, lib, by, total, pct)
-        if "--check" in argv:
-            if stale := badges.stale(ROOT, files):
-                sys.exit(f"progress: {', '.join(stale)} not up to date: run make proof and commit what it wrote")
-            return
-        for name in badges.write(ROOT, files):
-            print(f"wrote {name}")
 
 
 if __name__ == "__main__":

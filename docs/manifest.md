@@ -62,16 +62,16 @@ exception like one in `ASM`: ask the owner first.
 
 ## What is counted
 
-**Exact match** is matched bytes over bytes of game code: every function Ghidra found in the game's
-part of `.text` (`GAME` in `tools/progress.py`) that is not a named library function, corrected by
-`config/sizes.tsv` where Ghidra has a size wrong. A matched function counts the bytes it compiles to. A
-function that is not exact counts nothing. **Functions matched** is the same by count.
+The code and the data of the original's file, those of the C runtime and DirectX included. **Exact match** is the share, by
+size, that sits in functions and variables that are the original's byte for byte. One that is not exact counts nothing.
+**Functions matched** is the same by count. **Fuzzy match** also counts the equal part of each one that is written but not exact:
+its score in `matching.json`. Left out are the padding between functions and variables, and the tables that the linker makes.
 
-The share of the whole `LEGOIndy.exe` is the other view: bytes `src/` produces at the original's address,
+The share of the whole `LEGOIndy.exe` that `make progress` prints is another view: bytes `src/` produces at the original's address,
 over the size of the file. Game code is current; data and the rest are as of the last `make refresh`
 (`config/link.tsv`; `tools/decomp.py linkstat` says how each is counted).
 
-`make proof` writes the numbers into the README; `make progress` prints them.
+`make proof` writes the numbers into the README; `make progress` prints how far the game's own functions are.
 
 ## Files
 
@@ -97,8 +97,7 @@ input changed, read the diff, and commit it on its own.
 | `docs/mapping/linkmap.md` | exe, Ghidra's stats dump | `tools/decomp.py linkmap` |
 | `config/sizes.tsv` | exe, `src/` | `tools/progress.py --refresh` |
 | `config/link.tsv`, `data.tsv` | exe, `src/`, the toolchain's libraries | `tools/decomp.py linkstat` |
-| `matching.json` | `config/retail-hashes.csv`, `config/symbols.csv`, `src/` | `tools/decomp.py results` (`make proof`) |
-| the README numbers, `docs/badges/` | all of the above | `tools/progress.py --readme` (`make proof`) |
+| `matching.json`, the README numbers, `docs/badges/` | `config/retail-hashes.csv`, `config/symbols.csv`, `src/` | `tools/decomp.py results` (`make proof`) |
 
 The tools that look for a match also need to know where each operand of the original points. They write that into
 `build/manifest.tsv` and `build/consts.tsv` from the executable by themselves, and it is not committed.

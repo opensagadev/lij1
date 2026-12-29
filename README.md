@@ -1,19 +1,15 @@
 # LIJ1
 
 <!-- progress -->
-<img src="docs/badges/exact.svg" alt="exact match: 48.527%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 9,616 / 14,220" width="285" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 46.388%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 46.362%" width="194" height="28"> <img src="docs/badges/functions.svg" alt="functions matched: 10,772 / 15,383" width="294" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/build.yml)
 
 <details>
-<summary>What the numbers mean, and more detail</summary>
+<summary>What the numbers mean</summary>
 
-- **Exact match**: 1,452,596 of 2,993,397 bytes of game code sit in functions that compile to the
-  original's exact bytes. One differing instruction and the whole function does not count.
-- **Functions matched**: by count, 9,616 of 14,220 game functions. Statically linked libraries are
-  not counted.
-- 1 more are written but not exact, 20 are not written but have a name, and
-  4,583 have no name yet.
-- Of the whole `LEGOIndy.exe`, 1,540,778 of 7,492,904 bytes (20.56%) come out of `src/`.
-- What each number counts exactly: [docs/manifest.md](docs/manifest.md#what-is-counted).
+- **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
+- **Exact match**: 2,225,810 of 4,800,947 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 51.58%, data alone: 34.72%.
+- **Functions**: 10,772 of 15,383 are exact, 1 are written but not exact, 4,610 are not written. 1,161 of them are from the libraries that the original is linked with, such as the C runtime; 1,156 of those are exact.
+- Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
 
 </details>
 <!-- /progress -->
