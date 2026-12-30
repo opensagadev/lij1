@@ -28285,6 +28285,9 @@
     "different_functions": 1,
     "unwritten_functions": 4610,
     "library_functions": 1171,
-    "exact_library_functions": 1166
+    "exact_library_functions": 1166,
+    "executable_bytes": 7492872,
+    "executable_matched_bytes": 93087,
+    "executable_match_percent": 1.242340720620878
   }
 }
