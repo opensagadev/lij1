@@ -6,6 +6,7 @@
 #include "nu2api/nucore/nustring.h"
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "legoapi/legoapi_types.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -81,6 +82,82 @@ void GizSpecial_StoreProgress(void *world_ptr, void *data, void *progress_ptr) {
             progress->reversed[word] |= bit;
         }
     }
+}
+
+void *GameBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+
+// from lb1 gameapi/unk_00662a10.cpp
+void *GizSpecial_ReserveBuffer(void *world_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    if (((u8 *)world->current_level)[0x109] != 0) {
+        VARIPTR *buf = &world->giz_buffer;
+        VARIPTR *buf_end = &world->buffer_end;
+        GIZSPECIALSYS *sys = (GIZSPECIALSYS *)GameBufferAlloc(buf, buf_end, 0xc);
+        world->giz_special_sys = sys;
+        sys->unknown_08 = (u32)GameAnimSet_CreateObjectPool(buf, buf_end, 0, ((u8 *)world->current_level)[0x109]);
+        sys->specials = (GIZSPECIAL_s *)GameBufferAlloc(buf, buf_end, ((u8 *)world->current_level)[0x109] * sizeof(GIZSPECIAL_s));
+        for (i32 i = 0; i < ((u8 *)world->current_level)[0x109]; i++) {
+            sys->specials[i].anim_set = GameAnimSet_Create(buf, buf_end, (GAMEANIMOBJPOOL *)sys->unknown_08, world->game_anim_sys);
+        }
+        buf->addr = (buf->addr + 3) & ~3;
+    }
+    return world->giz_special_sys;
+}
+
+extern "C" char gizSpec_prefix[];
+i32 GizSpecial_GetMaxGizmos(void *special);
+typedef void (*GIZMOADDGIZMOSFN)(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *data);
+void GizSpecial_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused);
+char *GizSpecial_GetGizmoName(GIZMO *gizmo);
+i32 GizSpecial_GetOutput(GIZMO *gizmo, i32 output, i32 query);
+char *GizSpecial_GetOutputName(GIZMO *gizmo, i32 output_index);
+i32 GizSpecial_GetNumOutputs(GIZMO *gizmo);
+void GizSpecial_Activate(GIZMO *gizmo, i32 active);
+i32 GizSpecial_ActivateRev(GIZMO *gizmo, i32 reversed, i32 test_only);
+void GizSpecial_SetVisibility(GIZMO *gizmo, i32 visibility);
+nuvec_s *GizSpecial_GetPos(GIZMO *gizmo);
+typedef i32 (*GIZMOUSINGSPECIALFN)(void *out, void *world, i32 max, char *name);
+void GizSpecial_Reset(void *world_ptr, void *data, void *progress_ptr);
+void *GizSpecial_ReserveBuffer(void *world_ptr);
+
+// from lb1 gameapi/unk_00662a10.cpp
+ADDGIZMOTYPE *GizSpecial_RegisterGizmo(i32 type_id) {
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = "NuSpecial";
+    addtype.prefix = gizSpec_prefix;
+    addtype.fns.options = 0;
+    addtype.fns.get_max_gizmos_fn = GizSpecial_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = GizSpecial_AddGizmos;
+    addtype.fns.early_update_fn = NULL;
+    addtype.fns.late_update_fn = NULL;
+    addtype.fns.draw_fn = NULL;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = GizSpecial_GetGizmoName;
+    addtype.fns.get_output_fn = GizSpecial_GetOutput;
+    addtype.fns.get_output_name_fn = GizSpecial_GetOutputName;
+    addtype.fns.get_num_outputs_fn = GizSpecial_GetNumOutputs;
+    addtype.fns.activate_fn = GizSpecial_Activate;
+    addtype.fns.activate_rev_fn = GizSpecial_ActivateRev;
+    addtype.fns.set_visibility_fn = GizSpecial_SetVisibility;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = GizSpecial_GetPos;
+    addtype.fns.using_special_fn = (GIZMOUSINGSPECIALFN)GizSpecial_UsingSpecial;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.allocate_progress_data_fn = GizSpecial_AllocateProgressData;
+    addtype.fns.clear_progress_fn = GizSpecial_ClearProgress;
+    addtype.fns.store_progress_fn = GizSpecial_StoreProgress;
+    addtype.fns.reset_fn = GizSpecial_Reset;
+    addtype.fns.reserve_buffer_space_fn = GizSpecial_ReserveBuffer;
+    addtype.fns.load_fn = NULL;
+    addtype.fns.pre_load_fn = NULL;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = NULL;
+    gizspecial_gizmotype_id = type_id;
+    return &addtype;
 }
 
 void GizSpecial_Reset(void *world_ptr, void *data, void *progress_ptr) {

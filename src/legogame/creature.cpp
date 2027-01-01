@@ -98,6 +98,25 @@ i32 Unk0041a800(void) {
     return (*(i32 *)&characterbuffer_end) - (*(i32 *)&characterbuffer_base);
 }
 
+struct GameObject_s {
+    u8 gap0[0x54 - 0x0];
+    struct Unk_GameObject54 *p54;
+    u8 pad58[0x128c - 0x58];
+    u32 flags1310;
+    u8 pad1290[0x14b0 - 0x1290];
+    f32 flicker_time;
+    u8 pad14b4[0x1522 - 0x14b4];
+    u8 hitpoints;  // 0x1522
+    i8 current_hp; // 0x1523
+    u8 pad1524[0x15b0 - 0x1524];
+};
+
+// from lb1 legogame/unk_005be5b0.cpp
+void SetFlicker(GameObject_s *object, float duration) {
+    object->flicker_time = duration;
+    object->flags1310 &= ~0x1c0000;
+}
+
 void DeactivateGameObject(GAMEOBJECT *object) {
     if (object == NULL) {
         return;
@@ -138,13 +157,6 @@ void SetGameObjectCharacterData(GAMEOBJECT *object) {
     object->character_top = data->top;
     ScaleGameObject(object);
 }
-
-struct GameObject_s {
-    u8 pad0[0x1522 - 0x0];
-    u8 hitpoints;  // 0x1522
-    i8 current_hp; // 0x1523
-    u8 pad1524[0x15b0 - 0x1524];
-};
 
 // from lb1 gameapi/unk_005c1280.cpp
 void SetHitPoints(GameObject_s *obj, i32 hp) {
@@ -525,6 +537,112 @@ void ResetCharacterIdle(GAMEOBJECT *object, i32 mode, i32 animation) {
         if (mode > 1) {
             object->previous_idle_animation = -1;
         }
+    }
+}
+
+template <class T> static inline T &At(void *base, int off);
+extern "C" i32 newgamecam;
+void Surface_Deflect(nuvec_s *a, nuvec_s *b, nuvec_s *out, i32 mode);
+extern i32 g_unk009955fc;
+void SpecialMove_Cancel(GameObject_s *obj);
+
+struct Unk_GameObject54 {
+    u8 pad0[0x24 - 0x0];
+    struct Unk_GameObject54_24 *p24; // 0x24
+    u8 pad28[0x3c - 0x28];
+};
+
+// from lb1 legogame/unk_0041d1c0.cpp
+// KeepOnScreen
+void FUN_0041bc10(GameObject_s *obj) {
+    f32 previous_keep_time = At<f32>(obj, 0x11f8);
+    i32 controlled = 0;
+    i32 index;
+    i32 two_players;
+    i32 constrained;
+    f32 push_distance;
+    nuvec_s movement;
+    At<f32>(obj, 0x11f8) = 0.0f;
+    if (newgamecam != 0 || (At<u32>(obj, 0x1378) & 0x10000000) != 0) {
+        return;
+    }
+    for (index = 0; index < 8; ++index) {
+        char *controller = ((char **)Player)[index];
+        if (controller != 0 && At<u8>(controller, 0x9c5) == 0x51 && At<char *>(controller, 0x9a8) != 0 &&
+            At<void *>(At<char *>(controller, 0x9a8), 0xb4) == obj) {
+            controlled = 1;
+        }
+    }
+    if (!(At<u8>(obj, 0x1fc) & 0x80) && !controlled) {
+        return;
+    }
+    if (At<u8>(obj, 0x257) != 0 || At<u8>(obj, 0x9c5) == 0x2b) {
+        return;
+    }
+    if (!(At<u32>(obj, 0x1374) & 0x100000)) {
+        return;
+    }
+    if (At<u8>(obj, 0x9c5) == 0xf || At<u8>(obj, 0x9c5) == 0x68 || At<u8>(obj, 0x9c5) == 0x47 || At<u8>(obj, 0x9c5) == 0x1f ||
+        At<u8>(obj, 0x9c5) == 0x46 || At<u8>(obj, 0x9c5) == 0x6b || At<u8>(obj, 0x9c5) == 0x6c || At<u8>(obj, 0x9c5) == 0x51) {
+        return;
+    }
+    if (MiniCutCam != 0 || GetMenuID() != -1) {
+        return;
+    }
+    if (VehicleArea == 0) {
+        if (obj == (GameObject_s *)((char **)Player)[0] && ((char **)Player)[1] != 0 &&
+            (!(At<u8>(((char **)Player)[1], 0x1fc) & 0x80) || At<u8>(((char **)Player)[1], 0x9c5) == 0x2b)) {
+            return;
+        }
+        if (obj == (GameObject_s *)((char **)Player)[1] && ((char **)Player)[0] != 0 &&
+            (!(At<u8>(((char **)Player)[0], 0x1fc) & 0x80) || At<u8>(((char **)Player)[0], 0x9c5) == 0x2b)) {
+            return;
+        }
+    }
+    two_players = ((char **)Player)[0] != 0 && (At<u8>(((char **)Player)[0], 0x1fc) & 0x80) && ((char **)Player)[1] != 0 &&
+                  (At<u8>(((char **)Player)[1], 0x1fc) & 0x80);
+    push_distance = VehicleArea != 0 ? At<f32>(obj->p54->p24, 0x54) : At<f32>(obj->p54->p24, 0x58);
+    movement = At<nuvec_s>(obj, 0x68);
+    constrained = 0;
+    if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80), &PlayPlane->point, &PlayPlane->normal, 0, 0.0f, 0)) {
+        Surface_Deflect(&PlayPlane->normal, &movement, &movement, 0);
+        movement.x += PlayPlane->normal.x * push_distance;
+        movement.z += PlayPlane->normal.z * push_distance;
+        constrained = 1;
+    }
+    if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80), &PlayPlane[2].point, &PlayPlane[2].normal, 0, -At<f32>(obj, 0x1dc), 0)) {
+        Surface_Deflect(&PlayPlane[2].normal, &At<nuvec_s>(obj, 0x68), &movement, 0);
+        movement.x += PlayPlane[2].normal.x * push_distance;
+        movement.z += PlayPlane[2].normal.z * push_distance;
+        constrained = 1;
+    } else if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80), &PlayPlane[1].point, &PlayPlane[1].normal, 0, -At<f32>(obj, 0x1dc), 0)) {
+        Surface_Deflect(&PlayPlane[1].normal, &At<nuvec_s>(obj, 0x68), &movement, 0);
+        movement.x += PlayPlane[1].normal.x * push_distance;
+        movement.z += PlayPlane[1].normal.z * push_distance;
+        constrained = 1;
+    }
+    if (VehicleArea != 0 || g_unk009955fc == 0 || (two_players && abs(RotDiff(0, At<u16>(GameCam, 0x1f8))) > 0x2000)) {
+        if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80), &PlayPlane[4].point, &PlayPlane[4].normal, 0, -At<f32>(obj, 0x1e0), 0)) {
+            index = At<f32>(GameCam, 0x114) <= 0.0f ? 0 : 5;
+        } else if (OnOrInsidePlane(&At<nuvec_s>(obj, 0x80), &PlayPlane[3].point, &PlayPlane[3].normal, 0, -At<f32>(obj, 0x1e0), 0)) {
+            index = At<f32>(GameCam, 0x114) <= 0.0f ? 5 : 0;
+        } else {
+            index = -1;
+        }
+        if (index != -1) {
+            Surface_Deflect(&PlayPlane[index].normal, &At<nuvec_s>(obj, 0x68), &movement, 0);
+            movement.x += PlayPlane[index].normal.x * push_distance;
+            movement.z += PlayPlane[index].normal.z * push_distance;
+            constrained = 1;
+        }
+    }
+    if (constrained) {
+        At<f32>(obj, 0x200) = movement.x;
+        At<f32>(obj, 0x208) = movement.z;
+        At<f32>(obj, 0x11f8) = previous_keep_time + FRAMETIME;
+        SpecialMove_Cancel(obj);
+    } else {
+        At<f32>(obj, 0x11f8) = 0.0f;
     }
 }
 
@@ -974,7 +1092,7 @@ extern f32 g_unk0093690c;
 f32 SeekValF(f32 current, f32 target, f32 rate);
 extern f32 g_unk00936910;
 f32 FUN_004b8940(GameObject_s *obj, f32 *out);
-extern f32 g_unk009ca98c;
+extern f32 g_unk0081dfe4;
 struct Unk631c30Obj;
 i32 FUN_00631c30(Unk631c30Obj *o);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);

@@ -2,6 +2,7 @@
 #include <new>
 #include "legoapi/characters/core/players.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "lb1/nu2api/nucore/nupad.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 static f32 Cheat_PowerUpTime = 0;
@@ -100,27 +101,6 @@ void Cheat_SetOnOffBitfield(i32 *onoffs, i32 count) {
         }
     }
 }
-
-extern "C" i32 Cheat_PowerUpActive(i32 index) {
-    i32 player;
-    if (ONEPLAYERPOWERUPS != 0) {
-        if (index != 0 && index != 1) {
-            return 0;
-        }
-        for (player = 0; player < 2; ++player) {
-            GAMEOBJECT *object = Player[player];
-            if (object != NULL && object->player.powerup_time > 0.0f && (index == -1 || object->player_index == index)) {
-                return 1;
-            }
-        }
-    } else if (Cheat_PowerUpTime > 0.0f) {
-        return 1;
-    }
-    return 0;
-}
-
-extern "C" f32 FRAMETIME;
-void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 
 // What a character model has per animation.
 struct Unk_CharAnimConfig {
@@ -373,7 +353,6 @@ typedef struct COINPACKET_s {
     u8 field_0xb;           // 0x0b
     f32 double_score_timer; // 0x0c
 } COINPACKET;
-struct nupad_s;
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 typedef struct RUMBLE_PACKET_RESOURCE { // size 0x14
@@ -1306,6 +1285,112 @@ struct GameObject_s {
     i16 land_animation; // 0x1642
     u8 pad1644[0x1648 - 0x1644];
 };
+
+// One message on the screen, GameMsgs[128].
+struct GAMEMESSAGE_s {
+    char *text;              // 0x00, NULL: text_buffer
+    char text_buffer[0x78];  // 0x04
+    nuvec_s position_a;      // 0x7c
+    nuvec_s target_position; // 0x88
+    nuvec_s position;        // 0x94
+    nuvec_s start_position;  // 0xa0
+    f32 scale_initial;       // 0xac
+    f32 target_scale;        // 0xb0
+    f32 scale_start;         // 0xb4
+    f32 scale_current;       // 0xb8
+    f32 elapsed;             // 0xbc
+    f32 duration;            // 0xc0
+    f32 c4;                  // 0xc4
+    f32 c8;                  // 0xc8
+    f32 scale_multiplier;    // 0xcc
+    f32 delay;               // 0xd0
+    f32 clamp;               // 0xd4, how far from the centre it may be drawn
+    u32 flags;               // 0xd8
+    u32 score;               // 0xdc
+    u16 rotation_x;          // 0xe0
+    u16 rotation_y;          // 0xe2
+    u16 rotation_z;          // 0xe4
+    u16 icon;                // 0xe6
+    nuhspecial_s special;    // 0xe8
+    u8 red;                  // 0xf4
+    u8 green;                // 0xf5
+    u8 blue;                 // 0xf6
+    u8 alpha;                // 0xf7
+    u8 start_alpha;          // 0xf8
+    u8 pad_f9;
+    u16 rotation_speed;                               // 0xfa
+    u8 active;                                        // 0xfc
+    u8 has_start;                                     // 0xfd
+    u8 expired;                                       // 0xfe
+    u8 behind_camera;                                 // 0xff
+    u8 alignment;                                     // 0x100
+    i8 player_index;                                  // 0x101, 0/1 = that player's pad, else all players
+    i8 type;                                          // 0x102
+    u8 temporary;                                     // 0x103
+    void (*delay_fn)(GAMEMESSAGE_s *);                // 0x104
+    void (*tick_fn)(GAMEMESSAGE_s *);                 // 0x108
+    void (*update_fn)(GAMEMESSAGE_s *);               // 0x10c
+    void (*draw_fn)(GAMEMESSAGE_s *, nuvec_s *, f32); // 0x110
+    void (*end_fn)(GAMEMESSAGE_s *);                  // 0x114
+};
+
+extern f32 CHEAT_POWERUPTIME;
+void NewRumble(nupad_s *pad, float strength, i32 frames);
+extern "C" void GameCam_HitRoll(void);
+void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flags);
+extern "C" struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, float scale, nuvec_s *target_position, float target_scale,
+                                                unsigned char red, unsigned char green, unsigned char blue, u32 flags, float duration);
+extern char **TTab;
+extern i16 POWERUP_TEXTID;
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+
+// from lb1 gameapi/cheats_unk.cpp
+void Cheat_StartPowerUp(nuvec_s *position, GameObject_s *object) {
+    GAMEMESSAGE_s *display;
+    if (ONEPLAYERPOWERUPS != 0) {
+        if (object == 0) {
+            return;
+        }
+        (*(f32 *)((u8 *)(object) + 0x123c)) = CHEAT_POWERUPTIME;
+        NewRumble((nupad_s *)(*(GAMEPAD_s **)((u8 *)(object) + 0x1114))->bound_pad, 0.7f, 0);
+        GameCam_HitRoll();
+    } else {
+        NewRumbleAllPlayers(0.7f, 0.0f, 0, 0);
+        Cheat_PowerUpTime = CHEAT_POWERUPTIME;
+    }
+    display = (GAMEMESSAGE_s *)AddGameMessage(TTab[POWERUP_TEXTID], position, 0.5f, position, 0.75f, 0xff, 0xff, 0xff, 0x4023, 1.0f);
+    if (display != 0) {
+        display->clamp = 0.75f;
+    }
+    display = (GAMEMESSAGE_s *)AddGameMessage(TTab[POWERUP_TEXTID], position, 0.5f, position, 0.25f, 0xff, 0xff, 0xff, 0x4023, 1.0f);
+    if (display != 0) {
+        display->clamp = 0.75f;
+    }
+    GameAudio_PlaySfx(0x61, 0, 0, 0);
+}
+
+extern "C" i32 Cheat_PowerUpActive(i32 index) {
+    i32 player;
+    if (ONEPLAYERPOWERUPS != 0) {
+        if (index != 0 && index != 1) {
+            return 0;
+        }
+        for (player = 0; player < 2; ++player) {
+            GAMEOBJECT *object = Player[player];
+            if (object != NULL && object->player.powerup_time > 0.0f && (index == -1 || object->player_index == index)) {
+                return 1;
+            }
+        }
+    } else if (Cheat_PowerUpTime > 0.0f) {
+        return 1;
+    }
+    return 0;
+}
+
+extern "C" f32 FRAMETIME;
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+
+struct nupad_s;
 
 void ConstantRumble(GameObject_s *object, f32 a, f32 b);
 extern "C" int qrand(void);

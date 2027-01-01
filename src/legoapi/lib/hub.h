@@ -39,16 +39,16 @@ typedef struct FADEINFO { // size 0x2c
 extern "C" {
 #endif
 
-    typedef struct collection_area_save_s { // size 0xc
-        u8 complete;                        // 0x0
-        u8 area_complete;                   // 0x1
-        u8 story_complete;                  // 0x2
-        u8 freeplay_complete;               // 0x3
-        u8 minikit_complete;                // 0x4
+    typedef struct collection_area_save_s { // size 0x10
+        u8 done[2];                         // 0x0
+        u8 open;                            // 0x2
+        u8 area_complete;                   // 0x3
+        u8 minikit_order;                   // 0x4
         u8 minikit_count;                   // 0x5
-        u8 red_brick_complete;              // 0x6
-        u8 challenge_complete;              // 0x7
-        f32 challenge_time;                 // 0x8
+        u8 minikit_complete;                // 0x6
+        u8 flags;                           // 0x7
+        u8 unknown_8[4];                    // 0x8
+        f32 challenge_time;                 // 0xc
     } COLLECTION_AREA_SAVE;
 
     i32 Percent_UpdateHint(HINT *);

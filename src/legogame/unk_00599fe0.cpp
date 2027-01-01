@@ -712,6 +712,70 @@ i32 Techno_GetOutput(GIZMO_s *gizmo, i32 output, i32 unused) {
     return 0;
 }
 
+struct Unk5a7010World {
+    u8 gap0[0x517c - 0x0];
+    TECHNO *ents;
+    i32 count;
+};
+
+void Technos_EarlyUpdate(Unk5a7010World *world);
+
+struct TechnoArrayWorld_005a7e40 {
+    u8 gap0[0x517c - 0x0];
+    TechnoView_005a7bd0 *technos;
+    i32 count;
+};
+
+void Technos_LateUpdate(struct TechnoArrayWorld_005a7e40 *world, void *unused, f32 dt);
+void Technos_Draw(WORLDINFO_s *world);
+void Techno_Activate(GIZMO *gizmo, i32 active);
+void Techno_SetVisibility(GIZMO *gizmo, i32 visible);
+void Technos_Reset(Unk5a7010World *world, i32 unused, u32 *mask);
+void *Technos_ReserveBufferSpace(WORLDINFO_s *world);
+i32 Technos_Load(void *world, void *unused);
+extern i32 techno_gizmotype_id;
+
+// from lb1 gameapi/unk_005a63c0.cpp
+ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {
+    static char *name = "Techno";
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = name;
+    addtype.prefix = "";
+    addtype.progress_size = sizeof(TECHNOPROGRESS);
+    addtype.fns.get_max_gizmos_fn = Technos_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = Technos_AddGizmos;
+    addtype.fns.early_update_fn = ((void (*)(void *, void *, f32))Technos_EarlyUpdate);
+    addtype.fns.late_update_fn = ((void (*)(void *, void *, f32))Technos_LateUpdate);
+    addtype.fns.draw_fn = ((void (*)(void *, void *, f32))Technos_Draw);
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = Techno_GetGizmoName;
+    addtype.fns.get_output_fn = Techno_GetOutput;
+    addtype.fns.get_output_name_fn = Techno_GetOutputName;
+    addtype.fns.get_num_outputs_fn = Techno_GetNumOutputs;
+    addtype.fns.activate_fn = Techno_Activate;
+    addtype.fns.activate_rev_fn = NULL;
+    addtype.fns.set_visibility_fn = Techno_SetVisibility;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = Techno_GetPos;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.allocate_progress_data_fn = Technos_AllocateProgressData;
+    addtype.fns.clear_progress_fn = Technos_ClearProgress;
+    addtype.fns.store_progress_fn = Technos_StoreProgress;
+    addtype.fns.reset_fn = ((void (*)(void *, void *, void *))Technos_Reset);
+    addtype.fns.reserve_buffer_space_fn = ((void *(*)(void *))Technos_ReserveBufferSpace);
+    addtype.fns.load_fn = Technos_Load;
+    addtype.fns.pre_load_fn = NULL;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = NULL;
+    techno_gizmotype_id = type_id;
+    return &addtype;
+}
+
 // from lb1 gameapi/unk_005a63c0.cpp
 void Unk_0059b350(void) {
 }

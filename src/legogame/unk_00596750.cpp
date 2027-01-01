@@ -153,6 +153,7 @@ struct TextFontView {
 #include "lb1/gameapi/gameapi_types.h"
 #include "lb1/gameapi/gameobject_unk.h"
 #include "lb1/nu2api/numath/nurand.h"
+#include "lb1/legogame/worldinfo_unk.h"
 
 struct TEXTENTRY {
     i16 *text_id;
@@ -217,6 +218,152 @@ void UpdateTimer(TIMER *timer) {
     timer->update_count++;
 }
 
+extern "C" i32 GetMenuID();
+extern f32 g_unklb1x00aca83c;
+extern f32 g_unk00acc918;
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+extern i32 g_unk0093610c;
+i32 MenuAutosaveBusyCheck(void);
+extern i32 g_unk00acc698;
+extern f32 g_unk00acce08;
+extern f32 g_unk00acce0c;
+extern "C" i32 screendump;
+extern TIMER PauseTimer;
+extern f32 DoubleScoreTime;
+extern struct TIMER_s g_unk00a90ca8;
+extern TIMER g_unk00a90c88;
+extern TIMER_s JoinInTimer;
+extern i32 g_unk00ac1664;
+extern GameObject_s *Player[8];
+extern "C" TIMER GamePlayTimer;
+extern TIMER g_unk00a90c98;
+extern TIMER g_unk00a90c18;
+extern "C" TIMER SuperStoryTimer;
+extern i32 ChallengeMode;
+extern TIMER ChallengeTimer;
+extern AREASAVE_s *Game_AreaSave;
+void EndChallenge(i32 mode, i32 b);
+typedef struct MISSIONDATA_s MISSIONDATA;
+typedef struct MISSIONSAVE_s MISSIONSAVE;
+
+struct MISSIONSYS_s {
+    MISSIONDATA *missions;       // mission table
+    MISSIONDATA *active_mission; // 0x04 (pointer to the active mission entry)
+    TIMER timer;                 // 0x08
+    MISSIONSAVE *mission_save;   // 0x18
+    u8 count;                    // 0x1c
+    u8 state;                    // 0x1d (mission state)
+    u8 flags;                    // 0x1e
+    u8 character_count;          // 0x1f
+    i16 character_ids[8];        // 0x20
+};
+
+extern "C" i32 Mission_CurrentState(MISSIONSYS_s *ms);
+typedef struct MISSIONSYS_s MISSIONSYS;
+extern MISSIONSYS *MissionSys;
+struct Unk4b7890Obj;
+extern "C" void EndMission(Unk4b7890Obj *obj, i32 mode, i32 b);
+void UpdateGameMessages(void);
+extern "C" i32 DoubleScore;
+extern struct TIMER_s g_unk00a90c38;
+extern "C" i32 menu_flash;
+extern f32 g_unk00a90cc0;
+extern f32 g_unk00a90cc4;
+extern "C" f32 MainRenderTime;
+extern f32 MainRenderTargetTime;
+
+// from lb1 legogame/unk_005a1040.cpp
+void FUN_005968b0(WORLDINFO_s *world, f32 *game_time) {
+    i32 menu = GetMenuID();
+    if (g_unklb1x00aca83c > 0.0f) {
+        g_unklb1x00aca83c -= FRAMETIME;
+    }
+    g_unk00acc918 = SeekLinearF(g_unk00acc918,
+                                ((g_unk0093610c != -1 && menu == g_unk0093610c)
+                                     ? 0.0f
+                                     : ((MenuAutosaveBusyCheck() != 0) ? 0.0f : (g_unklb1x00aca83c > 0.0f ? 1.0f : 0.0f))),
+                                FRAMETIME + FRAMETIME);
+    if (g_unk00acc918 == 1.0f) {
+        g_unk00acc698 |= 1;
+    }
+    if (g_unk0093610c != -1 && menu == g_unk0093610c && g_unk00acc918 <= 0.0f) {
+        g_unklb1x00aca83c = 0.0f;
+    }
+
+    f32 target;
+    if (g_unk00acce08 > 0.0f) {
+        g_unk00acce08 -= FRAMETIME;
+        target = 1.0f;
+    } else {
+        target = 0.0f;
+    }
+    g_unk00acce0c = SeekLinearF(g_unk00acce0c, target, FRAMETIME + FRAMETIME);
+
+    if (Paused != 0) {
+        if (screendump == 0) {
+            UpdateTimer(&PauseTimer);
+            if (g_unklb1x00aca83c < 0.5f) {
+                g_unklb1x00aca83c = 0.5f;
+            }
+        }
+        DoubleScoreTime = 0.0f;
+    } else {
+        if (game_time != 0) {
+            *game_time += FRAMETIME;
+        }
+        UpdateTimer(&GameTimer);
+        UpdateTimer(&g_unk00a90ca8);
+        UpdateTimer(&g_unk00a90c88);
+        UpdateTimer(&JoinInTimer);
+        if (CUTSTOPGAME != 0) {
+            DoubleScoreTime = 0.0f;
+        } else {
+            if (world->current_level != 0 && (*(i32 *)((char *)world->current_level + 0x64) & 2) != 0 && g_unk00ac1664 == 0 &&
+                (Player[0] != 0 || Player[1] != 0)) {
+                UpdateTimer(&GamePlayTimer);
+                UpdateTimer(&g_unk00a90c98);
+                if (BonusWinner == -1) {
+                    UpdateTimer(&g_unk00a90c18);
+                }
+                if ((*(i32 *)((char *)world->current_level + 0x64) & 0x2000) != 0) {
+                    UpdateTimer(&SuperStoryTimer);
+                    if (SuperStoryTimer.time_elapsed > 36000.0f) {
+                        ResetTimer(&SuperStoryTimer, 36000.0f);
+                    }
+                }
+                if (world->area != 0 && (*(u8 *)((char *)world->area + 0x7c) & 0x10) != 0) {
+                    if (ChallengeMode == 1) {
+                        UpdateTimer(&ChallengeTimer);
+                        if (Game_AreaSave != 0 &&
+                            ChallengeTimer.time_elapsed >= (*(f32 *)((u8 *)(&Game_AreaSave[*(i32 *)((u8 *)world + 0x124)]) + 0xc))) {
+                            EndChallenge(3, 1);
+                        }
+                    } else if (Mission_CurrentState(0) == 1) {
+                        f32 time_limit = (f32)((u16 *)MissionSys->active_mission)[8];
+                        UpdateTimer(&MissionSys->timer);
+                        if (MissionSys->timer.time_elapsed >= time_limit && netclient == 0) {
+                            EndMission((Unk4b7890Obj *)MissionSys, 3, 1);
+                        }
+                    }
+                }
+            }
+            UpdateGameMessages();
+            if (DoubleScore != 0 && GetMenuID() == -1) {
+                target = 1.0f;
+            } else {
+                target = 0.0f;
+            }
+            DoubleScoreTime = SeekLinearF(DoubleScoreTime, target, FRAMETIME);
+        }
+    }
+    UpdateTimer(&g_unk00a90c38);
+    menu_flash = NuFmod(g_unk00a90c38.time_elapsed_mod_seconds, 0.2f) < 0.1f;
+    g_unk00a90cc0 = NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0));
+    g_unk00a90cc4 = NuSinApprox((u16)(NuFmod(g_unk00a90c38.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0));
+    MainRenderTime = SeekLinearF(MainRenderTime, MainRenderTargetTime, FRAMETIME);
+    qrand();
+}
+
 struct GameTimingLevel {
     char pad0[0x64];
     i32 flags;
@@ -266,7 +413,7 @@ struct GameTimingAreaSave {
 };
 
 void EndChallenge(i32 mode, i32 b);
-typedef struct MISSIONSYS_s MISSIONSYS;
+
 i32 Mission_CurrentState(MISSIONSYS_s *ms);
 
 struct GameTimingMission {

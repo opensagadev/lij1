@@ -61,6 +61,92 @@ GAMEOBJECT *AddGameObject(void) {
     return NULL;
 }
 
+struct GameObject_s {
+    u8 pad0[0x5c - 0x0];
+    nuvec_s position; // 0x5c
+    u8 pad68[0x8c - 0x68];
+    nuvec_s v8c; // 0x8c
+    u8 pad98[0x1b4 - 0x98];
+    nuvec_s last_safe_position; // 0x1b4
+    u8 pad1c0[0x1e0 - 0x1c0];
+    f32 height; // 0x1e0
+    u8 gap1e4[0x1fc - 0x1e4];
+    u32 flags1fc;
+    u8 gap200[0x257 - 0x200];
+    char b257;
+    u8 pad258[0x9c5 - 0x258];
+    char b9db;
+    u8 pad9c6[0x1288 - 0x9c6];
+    u32 flags130c;
+    u8 gap128c[0x1370 - 0x128c];
+    u32 flags140c;
+    u8 pad1374[0x152e - 0x1374];
+    i16 safe_platform_id; // 0x152e
+    u8 pad1530[0x1560 - 0x1530];
+    nuvec_s saved_position; // 0x1560
+    u8 pad156c[0x15b0 - 0x156c];
+};
+
+struct NuDynamicLight {
+    unsigned int data[0x12f0 / 4];
+    static void destroy(NuDynamicLight *light);
+};
+
+extern "C" void DestroySnakeBody(GameObject_s *object);
+
+struct Unk_AIPacketObj {
+    u8 pad0[0x25c - 0x0];
+};
+
+typedef Unk_AIPacketObj APIOBJECT_s;
+void RecomputeHighGameObject();
+
+struct GameObjectLight_s {
+    NuDynamicLight *light;
+};
+
+struct Unk_GameObject112c {
+    u8 pad0[0x5a - 0x0];
+
+    union {
+        u16 flags5a;
+        u16 runtime_flags;
+    }; // 0x5a
+};
+
+// from lb1 legogame/unk_005be5b0.cpp
+void RemoveGameObject(GameObject_s *object, i32 unused) {
+    if (object == NULL) {
+        return;
+    }
+    GameObject_s *other = (GameObject_s *)Obj;
+    for (i32 i = 0; i < HIGHGAMEOBJECT; i++, other++) {
+        (*(unsigned __int64 *)((u8 *)(other) + 0x1f0)) &= ~(*(unsigned __int64 *)((u8 *)(object) + 0x1e8));
+        (*(unsigned __int64 *)((u8 *)(other) + 0x270)) &= ~((unsigned __int64)1 << (*(u8 *)((u8 *)(object) + 0x259)));
+        (*(unsigned __int64 *)((u8 *)(other) + 0x1330)) &= ~((unsigned __int64)1 << (*(u8 *)((u8 *)(object) + 0x259)));
+        (*(unsigned __int64 *)((u8 *)(other) + 0x1338)) &= ~((unsigned __int64)1 << (*(u8 *)((u8 *)(object) + 0x259)));
+        if ((*(GameObject_s **)((u8 *)(other) + 0x1144)) == object) {
+            (*(GameObject_s **)((u8 *)(other) + 0x1144)) = NULL;
+        }
+    }
+    if ((*(Unk_GameObject112c **)((u8 *)(object) + 0x1114)) != NULL) {
+        (*(Unk_GameObject112c **)((u8 *)(object) + 0x1114))->runtime_flags &= ~1;
+    }
+    for (i32 j = 0; j < 2; j++) {
+        if (((GameObjectLight_s *)((u8 *)(object) + 0x1268))[j].light != NULL) {
+            NuDynamicLight::destroy(((GameObjectLight_s *)((u8 *)(object) + 0x1268))[j].light);
+            ((GameObjectLight_s *)((u8 *)(object) + 0x1268))[j].light = NULL;
+        }
+    }
+    if ((*(i32 *)((u8 *)(object) + 0x1264)) != -1) {
+        rtlDynamicFree((*(i32 *)((u8 *)(object) + 0x1264)));
+        (*(i32 *)((u8 *)(object) + 0x1264)) = -1;
+    }
+    DestroySnakeBody(object);
+    APIObjectDestroy(WORLD->object_sys, (GAMEOBJECT *)object);
+    RecomputeHighGameObject();
+}
+
 i32 HIGHGAMEOBJECT = 0;
 void (*GameObjectDimensionsExtraFn)(GAMEOBJECT *) = 0;
 
@@ -103,32 +189,6 @@ void GetTopBot(GAMEOBJECT *object) {
             (f32)((f64)(object->character_top - object->character_bottom) / ((f64)object->collision_radius_unscaled * 2.0));
     }
 }
-
-struct GameObject_s {
-    u8 pad0[0x5c - 0x0];
-    nuvec_s position; // 0x5c
-    u8 pad68[0x8c - 0x68];
-    nuvec_s v8c; // 0x8c
-    u8 pad98[0x1b4 - 0x98];
-    nuvec_s last_safe_position; // 0x1b4
-    u8 pad1c0[0x1e0 - 0x1c0];
-    f32 height; // 0x1e0
-    u8 gap1e4[0x1fc - 0x1e4];
-    u32 flags1fc;
-    u8 gap200[0x257 - 0x200];
-    char b257;
-    u8 pad258[0x9c5 - 0x258];
-    char b9db;
-    u8 pad9c6[0x1288 - 0x9c6];
-    u32 flags130c;
-    u8 gap128c[0x1370 - 0x128c];
-    u32 flags140c;
-    u8 pad1374[0x152e - 0x1374];
-    i16 safe_platform_id; // 0x152e
-    u8 pad1530[0x1560 - 0x1530];
-    nuvec_s saved_position; // 0x1560
-    u8 pad156c[0x15b0 - 0x156c];
-};
 
 extern "C" void TerrainPlatGetMtx(i32 index, numtx_s **previous, numtx_s **current);
 extern "C" f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);

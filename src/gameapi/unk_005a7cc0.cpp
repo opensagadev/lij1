@@ -358,18 +358,7 @@ static void GizSpinner_ResetUnklb1x005b4c50(SPINNER *spinner, SPINNERSAVE *save)
     }
 }
 
-void GizSpinner_Activate(GIZMO *gizmo, i32 active) {
-    if (gizmo == NULL) {
-        return;
-    }
-    SPINNER *spinner = (SPINNER *)gizmo->object;
-    if (active) {
-        spinner->flagsaa &= ~0x22;
-        spinner->flags84 &= ~0x20;
-    } else {
-        spinner->paused = 1;
-    }
-}
+void GizSpinner_Activate(GIZMO *gizmo, i32 active);
 
 extern "C" nuvec_s *GizSpinner_GetPos(GIZMO *gizmo);
 

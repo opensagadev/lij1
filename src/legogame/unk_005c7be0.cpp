@@ -41,17 +41,7 @@ extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void 
 extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 static char *Tube_OutputName = "Active";
 
-void *Tubes_ReserveBufferSpace(void *world_ptr) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    world->tubes = NULL;
-    world->tube_count = 0;
-    if (world->current_level->max_tubes > 0) {
-        world->buf104.addr = (world->buf104.addr + 0xf) & ~0xf;
-        world->tubes = (TUBE *)world->buf104.void_ptr;
-        world->buf104.addr += world->current_level->max_tubes * sizeof(TUBE);
-    }
-    return world->tubes;
-}
+void *Tubes_ReserveBufferSpace(void *world_ptr);
 
 void Tube_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {

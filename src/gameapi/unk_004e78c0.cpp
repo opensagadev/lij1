@@ -325,6 +325,39 @@ i32 SecurityDoors_Load(void *world_ptr, void *sys_ptr) {
     return 0;
 }
 
+extern "C" i32 NewPlatPickupInst(void *object, i32 type);
+
+// from lb1 gameapi/unk_00629750.cpp
+void SecurityDoor_CreatePlats(SECURITYDOOR *door) {
+    i32 i = 0;
+    char *obj = (char *)door;
+    i16 *plat = door->plats;
+    do {
+        struct E {
+            u16 v;
+            u16 p;
+        };
+
+        struct T {
+            char pad[8];
+            E e[1];
+            char pad2[0x80 - 12];
+        };
+
+        u16 t;
+        T *types;
+        *plat = -1;
+        types = (T *)SecurityDoorTypes;
+        t = types[door->type].e[i].v;
+        if (t != 0xffff) {
+            *plat = NewPlatPickupInst(obj, (i16)t);
+        }
+        i++;
+        plat++;
+        obj += 0x40;
+    } while (i < 5);
+}
+
 void *SecurityDoors_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     SECURITYDOORSYS *sys = NULL;

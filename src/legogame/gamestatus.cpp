@@ -299,6 +299,37 @@ void Unk_0047ade0(void *stage, STATUSPACKET_s *packet) {
 void Unk_0047b140(void) {
 }
 
+// from lb1 legogame/unk_004782f0.cpp
+void BonusTime_Update(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 dt) {
+    f32 prev;
+    f32 now;
+    switch (stage->step) {
+        case 0:
+            stage->step = 1;
+            stage->step_time = 0.0f;
+            stage->step_duration = 4.0f;
+            break;
+        case 1:
+            SetDrawGoldBrick(packet, packet->current_gold_brick);
+            prev = stage->step_time;
+            now = stage->step_time + dt;
+            stage->step_time = now;
+            if (stage->step_duration <= now) {
+                NextStatusStage(packet);
+                return;
+            }
+            if (prev < 0.5f && now >= 0.5f) {
+                if (packet->new_best_time != 0.0f) {
+                    GameAudio_PlaySfx(0x34, 0, 0, 0);
+                } else {
+                    GameAudio_PlaySfx(0x3b, 0, 0, 0);
+                }
+                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+            }
+            break;
+    }
+}
+
 void FUN_0064fa60(StatusPacket64 *packet, f32 position, i32 alpha);
 
 void Unk_0047c150(void) {

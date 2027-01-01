@@ -157,14 +157,7 @@ void PushBlock_SetVisibility(GIZMO *gizmo, i32 visible);
 
 i32 PushBlocks_GetMaxGizmos(void *world_ptr);
 
-void PushBlocks_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    for (i32 i = 0; i < world->pushblock_count; i++) {
-        if (NuStrLen(world->pushblocks[i].name) != 0) {
-            AddGizmo(gizmo_sys, type_id, NULL, &world->pushblocks[i]);
-        }
-    }
-}
+void PushBlocks_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused);
 
 char *GizPush_GetGizmoName(GIZMO *gizmo);
 

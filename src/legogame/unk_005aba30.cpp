@@ -121,84 +121,11 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
-i32 Levers_Load(void *world_ptr, void *unused) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    char name[0x100];
-    if (world->lever_count == 0) {
-        i32 version = EdFileReadInt();
-        world->lever_count = EdFileReadInt();
-        for (i32 i = 0; i < world->lever_count; i++) {
-            EdFileRead(world->levers[i].name, 0x10);
-            EdFileReadNuVec(&world->levers[i].pos68);
-            world->levers[i].rot_y = EdFileReadShort();
-            world->levers[i].colour_code = EdFileReadChar();
-            if (version >= 2) {
-                world->levers[i].b5 = EdFileReadChar() & 1;
-            }
-            if (version >= 3) {
-                world->levers[i].f80 = EdFileReadFloat();
-            } else {
-                world->levers[i].f80 = 2.0f;
-            }
-            if (version >= 4) {
-                world->levers[i].b8 = EdFileReadChar() & 1;
-            } else {
-                world->levers[i].b8 = 0;
-            }
-            if (version >= 5) {
-                EdFileReadNuVec(&world->levers[i].v4c);
-                world->levers[i].f84 = EdFileReadFloat();
-            } else {
-                world->levers[i].v4c.x = world->levers[i].v4c.y = 0.0f;
-                world->levers[i].v4c.z = -g_unk009337c4;
-                world->levers[i].f84 = 1.0f;
-            }
-            if (version >= 6) {
-                world->levers[i].b9 = EdFileReadChar() & 1;
-            } else {
-                world->levers[i].b9 = 0;
-            }
-            if (version >= 7) {
-                i32 len = EdFileReadChar();
-                if (len != 0) {
-                    memset(name, 0, sizeof(name));
-                    EdFileRead(name, len);
-                    NuSpecialFind(world->scn140, &world->levers[i].special, name, 0);
-                    if (!NuSpecialExistsFn(&world->levers[i].special)) {
-                        memset(&world->levers[i].special, 0, sizeof(nuhspecial_s));
-                    }
-                }
-            }
-            if (version >= 8) {
-                world->levers[i].b13 = EdFileReadChar() & 1;
-            } else {
-                world->levers[i].b13 = 0;
-            }
-            world->levers[i].plat = -1;
-        }
-        return 1;
-    }
-    return 0;
-}
+i32 Levers_Load(void *world_ptr, void *unused);
 
 void *Levers_ReserveBufferSpace(void *world_ptr);
 
-void Lever_SetVisibility(GIZMO *gizmo, i32 visible) {
-    if (gizmo != NULL && gizmo->object != NULL) {
-        LEVER *lever = (LEVER *)gizmo->object;
-        i32 was_visible = lever->visible;
-        lever->visible = visible != 0;
-        if (g_unk009337cc != -1) {
-            if (lever->visible && !was_visible) {
-                lever->plat = NewPlatPickupInst(lever, g_unk009337cc);
-                PlatInstRotate(lever->plat, 1);
-            } else if (!lever->visible && was_visible) {
-                DeletePlatinst(lever->plat);
-                lever->plat = -1;
-            }
-        }
-    }
-}
+void Lever_SetVisibility(GIZMO *gizmo, i32 visible);
 
 i32 Lever_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
 

@@ -528,6 +528,25 @@ void DrawGameMessages(void) {
     }
 }
 
+// from lb1 gameapi/gamemessages_unk.cpp
+int FindGameMsgs(int type, int clear, int player, GAMEMESSAGE_s *exclude, GAMEMESSAGE_s **out) {
+    i32 count = 0;
+    i32 index;
+    GAMEMESSAGE_s *message = GameMsgs;
+    for (index = 0; index < 128; ++index, ++message) {
+        if (message->active != 0 && message->type == type && message != exclude && (player == -1 || message->player == player)) {
+            if (out != 0) {
+                out[count] = message;
+            }
+            ++count;
+            if (clear != 0) {
+                message->active = 0;
+            }
+        }
+    }
+    return count;
+}
+
 extern "C" void AddGameMsgCount(nuvec_s *position, i32 count, i32 total, unsigned char red, unsigned char green, unsigned char blue,
                                 float field_0xd4) {
     char text[32];

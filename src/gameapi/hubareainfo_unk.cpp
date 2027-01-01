@@ -10,6 +10,7 @@
 #include "lb1/nu2api/numath/nuplane.h"
 #include "lb1/gameapi/menu_unk.h"
 #include "lb1/gameapi/gameapi_types.h"
+#include "lb1/nu2api/nucore/numem.h"
 
 struct nugspline_s {
     i16 len; // 0x00
@@ -45,6 +46,51 @@ extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 
 extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
 extern "C" GameObject_s *Player[8];
+
+extern HUBEPISODEINFO *g_unk00ace870;
+
+struct EDATA_s {
+    i16 name_id;
+    i16 text_id;
+    i16 area_ids[10];
+    u8 area_count;
+    u8 regular_areas;
+    u8 index;
+    u8 flags;
+};
+
+extern EDATA_s *EDataList;
+extern "C" nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
+
+extern HUBEPISODEINFO *g_unk00ace870;
+
+// from lb1 gameapi/hubareainfo_unk.cpp
+void HubEpisodeInfo_Init(WORLDINFO_s *world) {
+    HUBEPISODEINFO *info = g_unk00ace870;
+    if (info != NULL && info->episode != -1) {
+        HUBEPISODEINFO *e = info;
+        do {
+            if (e->episode >= 0 && e->episode < EPISODECOUNT) {
+                e->level = (HILEVELDATA_s *)&EDataList[e->episode];
+            } else {
+                e->level = NULL;
+            }
+            e->gizmo_ptr = e->gizmo != NULL ? GizmoFindByName(world->gizmoSys2b0c, -1, e->gizmo) : NULL;
+            if (e->special != NULL) {
+                NuSpecialFind(world->scn140, (nuhspecial_s *)&e->sp, e->special, 1);
+            } else {
+                memset(&e->sp, 0, sizeof(e->sp));
+            }
+            if (e->special2 != NULL) {
+                NuSpecialFind(world->scn140, (nuhspecial_s *)&e->sp2, e->special2, 1);
+            } else {
+                memset(&e->sp2, 0, sizeof(e->sp2));
+            }
+            e->spline_ptr = e->spline != NULL ? NuSplineFind(world->scn140, e->spline) : NULL;
+            e++;
+        } while (e->episode != -1);
+    }
+}
 
 // nearest episode special to the given players (mask)
 HUBEPISODEINFO *HubEpisodeInfo_FindNearestMapToPlayers(u32 players) {

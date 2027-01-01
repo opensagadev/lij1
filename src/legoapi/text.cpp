@@ -455,6 +455,222 @@ struct TextCrawlArea {
     u8 pad9b[0xac - 0x9b];
 };
 
+struct MISSIONDATA_s { // size 0x18 (saga-pc legoapi/world/mission.h)
+    i16 find_character;
+    i16 level;
+    i16 name_id;
+    i16 text_id;
+    i32 bounty;
+    i32 alternate_bounty;
+    u16 time;
+    i8 index;
+    u8 unknown_13[5];
+};
+typedef struct MISSIONDATA_s MISSIONDATA;
+typedef struct MISSIONSAVE_s MISSIONSAVE;
+
+struct MISSIONSYS_s {
+    MISSIONDATA *missions;       // mission table
+    MISSIONDATA *active_mission; // 0x04 (pointer to the active mission entry)
+    TIMER timer;                 // 0x08
+    MISSIONSAVE *mission_save;   // 0x18
+    u8 count;                    // 0x1c
+    u8 state;                    // 0x1d (mission state)
+    u8 flags;                    // 0x1e
+    u8 character_count;          // 0x1f
+    i16 character_ids[8];        // 0x20
+};
+struct MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
+extern i32 Arcade_TextCrawlID;
+extern i32 Arcade_TextCrawlParagraphs;
+
+struct EDATA_s {
+    i16 name_id;
+    i16 text_id;
+    i16 area_ids[10];
+    u8 area_count;
+    u8 regular_areas;
+    u8 index;
+    u8 flags;
+};
+
+extern EDATA_s *EDataList;
+
+// from lb1 legogame/unk_0059d680.cpp
+void TextCrawl_Draw(f32 dt, i32 paragraphs, f32 alpha, char *text) {
+    TextCrawlArea *area;
+    MISSIONDATA_s *mission;
+    i32 body_text_id;
+    i32 episode_index;
+    i32 area_index;
+    i32 paragraph_count;
+    char *lines[4];
+    char chapter_buffer[0x40];
+    NUMTX matrix;
+    f32 colour_scale;
+    f32 alpha_scale;
+    f32 y;
+    i32 red;
+    i32 green;
+    u32 colour;
+    u16 encoded[1024];
+    i32 i;
+
+    if (TextCrawlCurrent == NULL || QFont3DZ == NULL) {
+        return;
+    }
+    NuQFntSetJustifiedTolerances(1.2f, 1.2f);
+    if (paragraphs == 0 && TextCrawlTime >= 60.0) {
+        return;
+    }
+    if (TextCrawlCurrent->area != -1) {
+        area = &((TextCrawlArea *)ADataList)[TextCrawlCurrent->area];
+        body_text_id = area->text_id;
+        episode_index = area->episode_index;
+        area_index = area->area_index;
+    } else {
+        area = NULL;
+        body_text_id = -1;
+        area_index = -1;
+        episode_index = -1;
+    }
+    lines[0] = NULL;
+    lines[1] = NULL;
+    lines[2] = NULL;
+    lines[3] = NULL;
+    paragraph_count = 0;
+    if (text != NULL) {
+        lines[0] = text;
+        body_text_id = -1;
+    } else {
+        mission = Mission_Active(NULL);
+        if (mission != NULL) {
+            i32 name_id = mission->name_id;
+            if (name_id != -1 && TTab[name_id] != NULL) {
+                lines[3] = TTab[name_id];
+            }
+            body_text_id = mission->text_id;
+            paragraph_count = 3;
+        } else if (Arcade != 0) {
+            if (area != NULL && area->name_id != -1) {
+                lines[3] = TTab[area->name_id];
+            }
+            body_text_id = Arcade_TextCrawlID;
+            paragraph_count = Arcade_TextCrawlParagraphs;
+        } else {
+            if (episode_index != -1) {
+                if (EDataList[episode_index].name_id != -1) {
+                    lines[0] = TTab[EDataList[episode_index].name_id];
+                }
+                if (EDataList[episode_index].text_id != -1) {
+                    lines[1] = TTab[EDataList[episode_index].text_id];
+                }
+            } else {
+                if (area != NULL && area->name_id != -1) {
+                    lines[3] = TTab[area->name_id];
+                }
+            }
+            if (episode_index != -1 && area_index != -1) {
+                if (area->flags & 4) {
+                    if (area->flags & 1) {
+                        if (TextCrawlCurrent->vehicle_bonus_text != NULL) {
+                            lines[2] = TTab[*TextCrawlCurrent->vehicle_bonus_text];
+                        }
+                    } else {
+                        if (TextCrawlCurrent->character_bonus_text != NULL) {
+                            lines[2] = TTab[*TextCrawlCurrent->character_bonus_text];
+                        }
+                    }
+                } else {
+                    if (TextCrawlCurrent->heading_text != NULL) {
+                        sprintf(chapter_buffer, "%s %i", TTab[*TextCrawlCurrent->heading_text], area_index + 1);
+                        lines[2] = chapter_buffer;
+                    }
+                }
+                if (area->name_id != -1) {
+                    lines[3] = TTab[area->name_id];
+                }
+            }
+        }
+    }
+    TextCrawlTime += dt;
+    if (TextCrawlTime >= 60.0) {
+        if (paragraphs == 0) {
+            return;
+        }
+        TextCrawlTime = 0.0f;
+    }
+    NuMtxMul(&matrix, &TextCrawlMatrix, NuCameraGetMtx());
+    NuQFntSet(QFont3DZ);
+    NuQFntSetMtx(QFont3DZ, &matrix);
+    NuQFntPushPrintMode(4);
+    NuQFntSetCoordinateSystem(4);
+    alpha_scale = 128.0f;
+    red = TextCrawlRed;
+    green = TextCrawlGreen;
+    if (paragraphs == 0 && TextCrawlTime >= 55.0) {
+        colour_scale = (f32)(1.0 - (TextCrawlTime - 55.0) / 5.0);
+        alpha_scale = (f32)(128.0 * colour_scale);
+        green = (i32)(TextCrawlGreen * colour_scale);
+        red = (i32)(TextCrawlRed * colour_scale);
+    }
+    colour = ((((((u32)(alpha_scale * alpha) << 8) | (u8)red) << 8) | (u8)green) << 8) | (u8)TextCrawlBlue;
+    NuQFntSetColour(QFont3DZ, colour);
+    y = (f32)(TextCrawlTime * (f64)0.4f - 4.5);
+    if (lines[0] != NULL) {
+        if (text != NULL && NuStrCmp(text, "?") == 0) {
+            NuQFntSetScale(QFont3DZ, (f32)(TextCrawlScaleX * 2.0), (f32)(TextCrawlScaleY * 3.0));
+        } else {
+            NuQFntSetScale(QFont3DZ, TextCrawlScaleX, TextCrawlScaleY);
+        }
+        Text3DStringEncode(lines[0], encoded);
+        NuQFntMove(QFont3DZ, (f32)(-NuQFntPrintLenW(QFont3DZ, encoded) * 0.5), y, 0.0f);
+        NuQFntPrintW(QFont3DZ, encoded);
+        y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
+    }
+    if (lines[1] != NULL) {
+        NuQFntSetScale(QFont3DZ, TextCrawlScaleX, (f32)(TextCrawlScaleY * 2.0));
+        Text3DStringEncode(lines[1], encoded);
+        NuQFntMove(QFont3DZ, (f32)(-NuQFntPrintLenW(QFont3DZ, encoded) * 0.5), y, 0.0f);
+        NuQFntPrintW(QFont3DZ, encoded);
+        y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
+    }
+    if (lines[2] != NULL) {
+        NuQFntSetScale(QFont3DZ, TextCrawlScaleX, TextCrawlScaleY);
+        Text3DStringEncode(lines[2], encoded);
+        NuQFntMove(QFont3DZ, (f32)(-NuQFntPrintLenW(QFont3DZ, encoded) * 0.5), y, 0.0f);
+        NuQFntPrintW(QFont3DZ, encoded);
+        y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
+    }
+    if (lines[3] != NULL) {
+        NuQFntSetScale(QFont3DZ, TextCrawlScaleX, (f32)(TextCrawlScaleY * 2.0));
+        Text3DStringEncode(lines[3], encoded);
+        NuQFntMove(QFont3DZ, (f32)(-NuQFntPrintLenW(QFont3DZ, encoded) * 0.5), y, 0.0f);
+        NuQFntPrintW(QFont3DZ, encoded);
+        y = (f32)(y + NuQFntHeight(QFont3DZ) * 1.5);
+    }
+    if (body_text_id != -1) {
+        NuQFntSetScale(QFont3DZ, TextCrawlScaleX, TextCrawlScaleY);
+        if (paragraph_count == 0) {
+            if (area != NULL) {
+                paragraph_count = area->paragraph_count;
+            } else {
+                paragraph_count = TextCrawlCurrent->paragraph_count;
+            }
+        }
+        for (i = 0; i < paragraph_count; i++) {
+            if (TTab[body_text_id + i] == NULL || *TTab[body_text_id + i] == '\0') {
+                break;
+            }
+            Text3DStringEncode(TTab[body_text_id + i], encoded);
+            y += NuQFntPrintJustifiedW(QFont3DZ, encoded, (f32)(-TextCrawlLineWidth * 0.5), y, 0.0f, TextCrawlScaleX, TextCrawlScaleY,
+                                       TextCrawlLineWidth, TextCrawlLineSpacing, colour, &matrix);
+            y += NuQFntHeight(QFont3DZ);
+        }
+    }
+    NuQFntPopPrintMode();
+}
+
 struct TextCrawlMission {
     char pad0[4];
     i16 name_id; // 0x4

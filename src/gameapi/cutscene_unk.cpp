@@ -1351,7 +1351,7 @@ struct PCSettingsManager {
 
 extern PCSettingsManager g_PCSettings;
 f32 BlobShadowFade(NUVEC *position, f32 fade_start, f32 fade_end, f32 alpha);
-extern f32 g_unk009ca98c;
+extern f32 g_unk0081dfe4;
 extern "C" NUVEC ShadNorm;
 void FindAnglesZX(NUVEC *normal, u16 *x_rotation, u16 *z_rotation);
 void FUN_006f5710(nuvec_s *p_, f32 r, i32 a, u16 b, u16 c, u16 d);

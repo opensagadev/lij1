@@ -434,24 +434,7 @@ struct GCDataView_s {
 struct GAMECHARACTERDATA_s;
 extern "C" GAMECHARACTERDATA_s *GCDataList;
 
-// from lb1 gameapi/unk_0063feb0.cpp
-i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count) {
-    if (id == -1) {
-        return -1;
-    }
-    if (list && list != g_unk00ad1744) {
-        for (i32 i = 0; i < count; i++) {
-            if (list[i].id == id) {
-                return i;
-            }
-        }
-        return -1;
-    }
-    if (!g_unk00ad1744) {
-        return -1;
-    }
-    return ((GCDataView_s *)GCDataList)[id].s16a;
-}
+i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count);
 
 NUFPAR *NuFParCreate(char *filename);
 

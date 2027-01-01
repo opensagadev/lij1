@@ -628,6 +628,12 @@ extern f32 g_unk00ac9384;
 JObj *FUN_004be840(JObj *object, f32 range, i32 arc);
 extern f32 g_unk009c45fc;
 
+extern i32 g_unk00acc978;
+extern f32 g_unk009c460c;
+extern f32 g_unk00ac9384;
+JObj *FUN_004be840(JObj *object, f32 range, i32 arc);
+extern f32 g_unk009c45fc;
+
 // from lb1 legogame/move_unk.cpp
 static i32 FUN_004beb20(JObj *object, f32 range, i32 update_heading, i32 mode) {
     i32 searched = 0;

@@ -173,6 +173,18 @@ i32 Unk_005cc750(i32 a, i32 b) {
 void Unk_005cc760(void) {
 }
 
+extern f32 BoltOverridePlayerSpeed;
+extern f32 BoltOverridePlayerDuration;
+extern i32 g_unk00acbd78;
+
+// from lb1 gameapi/bolts_unk.cpp
+extern "C" void Bolts_Reset() {
+    memset(Bolt, 0, sizeof(Bolt));
+    BoltOverridePlayerSpeed = 0.0f;
+    BoltOverridePlayerDuration = 0.0f;
+    g_unk00acbd78 = 0;
+}
+
 // from lb1 gameapi/bolts_unk.cpp
 static void Bolt_GeneratePointsPrivate(BOLT *bolt, NUVEC *points) {
     points[1] = bolt->position;

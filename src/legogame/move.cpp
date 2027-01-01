@@ -1438,7 +1438,7 @@ extern i32 g_unk009651f8;
 extern f32 g_unk009651fc;
 extern f32 g_unk00965200;
 extern f32 g_unk00acd99c;
-extern f32 g_unk009ca98c;
+extern f32 g_unk0081dfe4;
 
 f32 NuSinApprox(i32 angle);
 i32 FUN_00419f90(GameObject_s *object);

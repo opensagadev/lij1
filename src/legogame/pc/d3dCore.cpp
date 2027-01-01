@@ -1612,6 +1612,34 @@ void CD3DCore::PreInitialize() {
     aspect2 = ratio;
 }
 
+extern void FUN_005328b6();
+
+// from lb1 legogame/pc/d3dCore.cpp
+void CD3DCore::FUN_00524360() {
+    char *p = (char *)this;
+    if (*(void **)(p + 0x61c) != 0) {
+        operator delete(*(void **)(p + 0x61c));
+        *(void **)(p + 0x61c) = 0;
+    }
+    FUN_005232c0();
+    if (*(IUnknown **)(p + 0x68c) != 0) {
+        (*(IUnknown **)(p + 0x68c))->Release();
+        *(IUnknown **)(p + 0x68c) = 0;
+    }
+    if (*(IUnknown **)(p + 0x6e4) != 0) {
+        (*(IUnknown **)(p + 0x6e4))->Release();
+        *(IUnknown **)(p + 0x6e4) = 0;
+    }
+    if (*(IUnknown **)(p + 8) != 0) {
+        (*(IUnknown **)(p + 8))->Release();
+        *(IUnknown **)(p + 8) = 0;
+    }
+    if (*(IUnknown **)(p + 4) != 0) {
+        (*(IUnknown **)(p + 4))->Release();
+        *(IUnknown **)(p + 4) = 0;
+    }
+}
+
 void CD3DCore::SetNextDisplayMode(unsigned int width, unsigned int height, unsigned int depth) {
     i32 mode = FindNearestMode(width, height, depth);
     if (mode >= mode_count) {

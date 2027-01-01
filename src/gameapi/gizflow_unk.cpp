@@ -1603,6 +1603,8 @@ struct GRV {
 void PlaySfxById(i32 sfx_id, nuvec_s *position);
 extern i16 g_unk009349c0;
 
+extern i16 g_unk009349c0;
+
 // from lb1 gameapi/grabber_unk.cpp
 static void Grabber_SetVictimPos(GRV *g) {
     GameObject_s *victim;
@@ -2219,6 +2221,12 @@ struct CHARACTERDATA;
 extern CHARACTERDATA *CDataList;
 extern f32 FRAMETIME;
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane, numtx_s *result);
+
+void FUN_005825b0(char *obj);
+void FUN_006f5710(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
+i32 FUN_00591690(void *model, void *character_data, void *animation, void *matrix, void *secondary, void *reflection, void *unused,
+                 void *auxiliary, void *object, u32 flags, void *joints, i32 joint_count, i32 paused, f32 frametime, void *output,
+                 void *callback, void *debris);
 
 // from lb1 gameapi/grabber_unk.cpp
 void Grabber_Draw(WORLDINFO_s *world) {

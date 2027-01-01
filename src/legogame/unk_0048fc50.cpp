@@ -96,15 +96,7 @@ extern char *g_unklb1x0093e748;
 
 extern "C" void AddLevelSfxFromName(char *sfx_name, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx_count);
 
-void GizPanels_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    if (world->gizpanel_sys == NULL || world->gizpanel_sys->count == 0) {
-        return;
-    }
-    if (g_unklb1x0093e748 != NULL) {
-        AddLevelSfxFromName(g_unklb1x0093e748, sfx_ids, sfx_count, max_sfx);
-    }
-}
+void GizPanels_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
 
 extern "C" void GizPanel_Reset(GIZPANEL_s *panel);
 

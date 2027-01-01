@@ -104,7 +104,8 @@ struct GameObject_s {
     f32 f120c; // 0x11c8
     u8 pad11cc[0x1260 - 0x11cc];
     f32 f1260; // 0x1260
-    u8 pad1264[0x14b0 - 0x1264];
+    i32 dynamic_light_id;
+    u8 pad1268[0x14b0 - 0x1268];
     f32 flicker_time; // 0x14b0
     u8 pad14b4[0x1522 - 0x14b4];
     u8 hitpoints;  // 0x1522
@@ -149,3 +150,31 @@ static i32 LightingSetAmbientLight(NUVEC *ambient) {
 }
 
 extern "C" void FUN_006139f0(Unk63e9b0Owner *object);
+
+// Its own header: declaring it in nu3d_types.h changes FUN_006f9060's code.
+struct NuDynamicLight {
+    unsigned int data[0x12f0 / 4];
+    NuDynamicLight();  // 0x0073a5b0
+    ~NuDynamicLight(); // 0x006fec50
+    static void destroy(NuDynamicLight *light);
+};
+
+// from lb1 gameapi/lighting_unk.cpp
+void FreeGameObjectLights() {
+    i32 i = 0;
+    GameObject_s *object = (GameObject_s *)Obj;
+    for (; i < HIGHGAMEOBJECT; ++i, ++object) {
+        if ((object->flags1fc & 1) && (object->flags1fc & 0x1000)) {
+            if (object->dynamic_light_id != -1) {
+                rtlDynamicFree(object->dynamic_light_id);
+                object->dynamic_light_id = -1;
+            }
+            for (i32 j = 0; j < 2; j++) {
+                if (((NuDynamicLight **)(&object->dynamic_light_id + 1))[j] != 0) {
+                    NuDynamicLight::destroy(((NuDynamicLight **)(&object->dynamic_light_id + 1))[j]);
+                    ((NuDynamicLight **)(&object->dynamic_light_id + 1))[j] = 0;
+                }
+            }
+        }
+    }
+}
