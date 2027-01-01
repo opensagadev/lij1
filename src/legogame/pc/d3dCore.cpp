@@ -18,7 +18,8 @@
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern "C" void NuFree(void *ptr, const char *file, int line);
-extern "C" CD3DCoreGrabView PCDeviceBackend;
+struct CD3DCoreInit;
+extern "C" CD3DCoreInit PCDeviceBackend;
 extern i32 g_unk009207e0;
 
 void NudxFw_GrabThumbnailScreenshotAsBMP(int width, int height) {
@@ -27,7 +28,7 @@ void NudxFw_GrabThumbnailScreenshotAsBMP(int width, int height) {
     }
     PcApiCallBuffer = 0;
     PcApiCallBufferCount = 0;
-    PcApiCallBufferCount = PCDeviceBackend.SaveBackBufferAsBMPInMemory(width, height, &PcApiCallBuffer);
+    PcApiCallBufferCount = ((CD3DCoreGrabView *)&PCDeviceBackend)->SaveBackBufferAsBMPInMemory(width, height, &PcApiCallBuffer);
 }
 
 // from lb1 legogame/unk_004efef0.cpp
@@ -855,6 +856,10 @@ struct CD3DCoreInit {
     u8 f751;
 
     CD3DCoreInit();
+
+    ~CD3DCoreInit() {
+        ((CD3DCore *)this)->FUN_005255b0();
+    }
 };
 
 CD3DCoreInit::CD3DCoreInit() {
@@ -3000,3 +3005,5 @@ void Unk_00526610_s::Set(u8 v) {
 // from lb1 legogame/cnuconsole_unk.cpp
 void Unk_00526620(void) {
 }
+
+CD3DCoreInit PCDeviceBackend;

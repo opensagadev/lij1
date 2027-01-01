@@ -1008,3 +1008,7 @@ extern "C" void PCDeviceSetVertexDeclaration(IDirect3DVertexDeclaration9 *decl) 
     IDirect3DDevice9 *device = (IDirect3DDevice9 *)g_unk009cbcd8;
     PCDeviceLastResult = device->SetVertexDeclaration(decl);
 }
+
+extern "C" {
+    PC_NATIVE_DEBUG_STATE PCNativeWarningDebugState;
+}
