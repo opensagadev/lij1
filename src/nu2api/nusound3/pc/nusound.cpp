@@ -30,7 +30,7 @@ extern "C" {
         if (!file) {
             return -1;
         }
-        return fseek(file, (long)offset, origin);
+        return fseek(file, (i32)offset, origin);
     }
 
     HANDLE PCSoundMixEvent = 0;

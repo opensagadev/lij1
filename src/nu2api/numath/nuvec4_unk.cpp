@@ -331,6 +331,7 @@ struct NuPadUnk006ae2e0 {
 
     void Unk006ae2e0() throw();
     ~NuPadUnk006ae2e0() throw();
+    // NOLINTNEXTLINE(google-runtime-int)
     void setExternalMemoryPool(void *pool, unsigned long size) throw();
 };
 

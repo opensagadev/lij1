@@ -886,6 +886,7 @@ i32 FUN_005f48a0() {
             c->v[7] = c->v[6] = c->v[5] = c->v[4] = c->v[3] = c->v[2] = c->v[1] = c->v[0] = -1;
         return -1;
     }
+    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }
 
 struct Unklb1x_611_640Slot {

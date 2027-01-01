@@ -463,9 +463,9 @@ extern "C" void PcSetGammaContrast(f32 gamma) {
 }
 
 struct GammaRampView {
-    unsigned short red[256];
-    unsigned short green[256];
-    unsigned short blue[256];
+    u16 red[256];
+    u16 green[256];
+    u16 blue[256];
 };
 
 void SetGamma_00521f10(f32 gamma) {
@@ -479,7 +479,7 @@ void SetGamma_00521f10(f32 gamma) {
             v = 0xffff;
         }
         v &= (v <= 0) - 1;
-        ramp.blue[i] = ramp.green[i] = ramp.red[i] = (unsigned short)v;
+        ramp.blue[i] = ramp.green[i] = ramp.red[i] = (u16)v;
     }
     NuThreadCriticalSectionBegin(PCFrameCriticalSectionIndex);
     PCDeviceSetGammaRamp(&ramp);

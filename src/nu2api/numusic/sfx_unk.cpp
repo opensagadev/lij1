@@ -1587,7 +1587,7 @@ i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second) {
 #include "lb1/nu2api/numusic/debris_types.h"
 extern volatile i32 g_unk00a236e4;
 
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+extern "C" __declspec(dllimport) void __stdcall Sleep(ULONG ms);
 
 void FUN_00551fe0() {
     while (g_unk00a236e4 != 0) {

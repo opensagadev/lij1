@@ -1672,6 +1672,7 @@ extern "C" i32 edppLoadPage(char *path, i8 flag, struct NUGSCN_s *scene) {
     type_index = 1;
     EdFileSetReadWrongEndianess(1);
     version = EdFileReadInt();
+    // NOLINTNEXTLINE(clang-diagnostic-switch-bool)
     switch (version < 5) {
         case 0:
             if (version <= 42) {

@@ -68,7 +68,7 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 
 extern "C" int NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 
 extern "C" void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 extern "C" nuvec_s v010;

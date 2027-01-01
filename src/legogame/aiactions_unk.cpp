@@ -395,7 +395,7 @@ i32 Action_TagHint(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                             for (i32 j = 0; j < 8; j++) {
                                 GameObject_s *p = Player[j];
                                 if (p != 0 && (p->flags1fc & 0x80) == 0 &&
-                                    (area->owner != 0 ? (p->area_mask & ((unsigned __int64)1 << (area - area->owner->areas))) != 0 : 0)) {
+                                    (area->owner != 0 ? (p->area_mask & ((u64)1 << (area - area->owner->areas))) != 0 : 0)) {
                                     ((u8 *)obj)[0x9d7] = p->b24c;
                                     break;
                                 }
@@ -857,8 +857,8 @@ i32 Action_SetDontDrawNumFrames(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACK
     return 1;
 }
 
-unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
-void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, unsigned __int64 mask, i32 e);
+u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
+void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, u64 mask, i32 e);
 
 // from lb1 legogame/aiactions_unk.cpp
 i32 Action_DisableWhip(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
@@ -878,10 +878,10 @@ i32 Action_DisableWhip(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pac
             } else if (NuStrIStr(args[i], "false") != 0) {
                 disabled = 0;
                 if ((PlayerItems_GetAllCarriedItemFlags(obj) & 0x200000) != 0) {
-                    ((void (*)(GameObject_s *, i32, i32, i32, unsigned __int64))PlayerItems_RemoveItems)(obj, 1, 1, 0, 0x200000);
+                    ((void (*)(GameObject_s *, i32, i32, i32, u64))PlayerItems_RemoveItems)(obj, 1, 1, 0, 0x200000);
                 }
                 if ((PlayerItems_GetAllCarriedItemFlags(obj) & 0x80) != 0) {
-                    ((void (*)(GameObject_s *, i32, i32, i32, unsigned __int64))PlayerItems_RemoveItems)(obj, 1, 1, 0, 0x80);
+                    ((void (*)(GameObject_s *, i32, i32, i32, u64))PlayerItems_RemoveItems)(obj, 1, 1, 0, 0x80);
                 }
             }
         }

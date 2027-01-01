@@ -366,7 +366,7 @@ i32 CoinsGoToMainTotal(void);
 extern i32 g_unk00918acc[];
 extern f32 CoinTotalScale;
 extern i32 SuperStory;
-void IncreaseScore(u32 *total, unsigned __int64 amount, i32 apply_multiplier);
+void IncreaseScore(u32 *total, u64 amount, i32 apply_multiplier);
 extern i32 SuperStoryScore;
 extern i32 g_unk00aab248;
 extern u32 g_unk00aab258;

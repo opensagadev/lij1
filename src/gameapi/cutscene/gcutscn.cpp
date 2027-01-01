@@ -1050,7 +1050,7 @@ unsigned char g_unk_029f3c65;
 // Sequence header: items pointer, then a 16-bit count.
 struct GCutsceneSeq {
     void *items;
-    unsigned short count;
+    u16 count;
 };
 
 struct GCutsceneData {
@@ -2737,7 +2737,7 @@ static void CutSceneRigidFixUpExtra(void *gscene, CUT_SCENE_LOAD *scene) {
 
 struct CutSysView {
     char *items;
-    unsigned short count;
+    u16 count;
 };
 
 struct CutObjView {
@@ -3080,7 +3080,7 @@ struct CutCamView {
 
 struct CutCharSys {
     char *characters;
-    unsigned short count;
+    u16 count;
 };
 
 struct CutScnView {
@@ -4941,6 +4941,7 @@ unsigned char *ResetUnk006ce710Entry(Unk006a5750 *o, const char *key) {
             }
         }
     }
+    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }
 
 extern "C" unsigned char CutSceneCameraCTRL;

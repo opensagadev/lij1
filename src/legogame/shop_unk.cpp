@@ -151,7 +151,7 @@ void UnlockCheat(i32 cheat);
 typedef struct CHEAT_s {
     char *name; // 0x0
     u8 pad4[0x8 - 0x4];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHEAT_s;
 
 i32 Cheat_SetOn(struct CHEAT_s *cheat, i32 on, i32 unused);
@@ -1062,8 +1062,8 @@ void NuMtxSetRotationY(NUMTX *m, i32 a);
 void FUN_004f39e0(void) {
     char *w = (char *)WorldInfo_CurrentlyActive();
     char *p = (char *)WORLD->shop;
-    if (p != 0 && *(short **)(p + 0x53c) != 0) {
-        i32 n = **(short **)(p + 0x53c);
+    if (p != 0 && *(i16 **)(p + 0x53c) != 0) {
+        i32 n = **(i16 **)(p + 0x53c);
         i32 ang;
         i32 k;
         if (n > *(i32 *)(p + 0x550)) {
@@ -1455,6 +1455,7 @@ void Unk004f61a0() {
     g_unk009c49a4 = 0;
     g_unk009c49a8 = 0;
     g_unk009c49ac = 0;
+    // NOLINTNEXTLINE(clang-diagnostic-fortify-source)
     memset(&g_unk0091a584, 'A', 6);
 }
 

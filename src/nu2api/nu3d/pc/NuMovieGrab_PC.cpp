@@ -80,9 +80,9 @@ extern i32(__stdcall *g_unk02a17924)(i32, i32, void *, void *, i32, i32);
 
 i32 FUN_006bf870(i32 n, i32 *handles);
 
-extern "C" __declspec(dllimport) unsigned long __stdcall WaitForMultipleObjectsEx(unsigned long, void *const *, int, unsigned long, int);
+extern "C" __declspec(dllimport) ULONG __stdcall WaitForMultipleObjectsEx(ULONG, void *const *, int, ULONG, int);
 
-extern "C" __declspec(dllimport) int __stdcall GetExitCodeThread(void *, unsigned long *);
+extern "C" __declspec(dllimport) int __stdcall GetExitCodeThread(void *, ULONG *);
 
 extern "C" __declspec(dllimport) int __stdcall CloseHandle(void *);
 
@@ -95,7 +95,7 @@ i32 FUN_006bf870(i32 n, i32 *handles) {
         }
         for (i32 i = 0; i < n; i++) {
             i32 code;
-            if (GetExitCodeThread((void *)handles[i], (unsigned long *)&code) == 0x103 || !CloseHandle((void *)handles[i])) {
+            if (GetExitCodeThread((void *)handles[i], (ULONG *)&code) == 0x103 || !CloseHandle((void *)handles[i])) {
                 PCGraphicsError();
                 return 0;
             }

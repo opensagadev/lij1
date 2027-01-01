@@ -316,7 +316,7 @@ typedef struct nugscn_s NUGSCN;
 #include <stddef.h>
 
 struct MtlFlags {
-    short in_use : 1;
+    i16 in_use : 1;
 };
 
 struct MtlVarRec {

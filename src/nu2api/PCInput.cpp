@@ -238,7 +238,7 @@ struct Unk0050cc30Area {
 
 struct Unk0050daa0Obj {
     char pad0[0x278];
-    unsigned __int64 area_mask; // 0x278
+    u64 area_mask; // 0x278
 };
 
 struct Unk0050cc30AiSys {

@@ -29,6 +29,7 @@ class CNuConsole {
     void SendDebugText(char *fmt, ...);
     void ExitNow(char *fmt, ...);
     void SendWarning(char *fmt, ...);
+    // NOLINTNEXTLINE(google-runtime-int)
     void SendD3DWarning(long hr, char *fmt, ...);
     void ResetFontUnk00526630();
     void Unk00526990();

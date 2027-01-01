@@ -159,10 +159,10 @@ int ExplodeCompressedSize(char *buf) {
     return size;
 }
 
-static unsigned short offset_table[0x100];
+static u16 offset_table[0x100];
 static unsigned char offset_len[0x13];
-unsigned short implode_left[0x3fb];
-unsigned short implode_right[0x3fb];
+u16 implode_left[0x3fb];
+u16 implode_right[0x3fb];
 
 // from saga nu2api/nucore/implode.cpp
 unsigned int ImplodeDecodeOffset(void) {
@@ -199,10 +199,10 @@ void ImplodeHufDecodeStart(void) {
 }
 
 // from saga nu2api/nucore/implode.cpp
-void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short *table) {
-    unsigned short symbol_count[17];
-    unsigned short masks[17];
-    unsigned short offsets[18];
+void ImplodeMakeTable(int size, unsigned char *len, int unknown, u16 *table) {
+    u16 symbol_count[17];
+    u16 masks[17];
+    u16 offsets[18];
     unsigned int symbol;
     int shift;
     unsigned int length;
@@ -212,7 +212,7 @@ void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short 
     unsigned int unknown2;
     unsigned int unknown3;
     unsigned int unknown4;
-    unsigned short *cursor;
+    u16 *cursor;
 
     for (i = 1; i <= 0x10; i++) {
         symbol_count[i] = 0;
@@ -297,10 +297,10 @@ void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short 
 
 static int n;
 static int heapsize;
-static short heap[0x1fe + 1];
-static unsigned short *freq;
-static unsigned short *sortptr;
-static unsigned short len_cnt[17];
+static i16 heap[0x1fe + 1];
+static u16 *freq;
+static u16 *sortptr;
+static u16 len_cnt[17];
 static unsigned char *len;
 
 static void count_len(int i) {
@@ -366,9 +366,9 @@ static void downheap(int i) {
     heap[i] = k;
 }
 
-static void make_code(int n, unsigned char len[], unsigned short code[]) {
+static void make_code(int n, unsigned char len[], u16 code[]) {
     int i;
-    unsigned short start[18];
+    u16 start[18];
 
     start[1] = 0;
     for (i = 1; i <= 16; i++) {
@@ -379,7 +379,7 @@ static void make_code(int n, unsigned char len[], unsigned short code[]) {
     }
 }
 
-int ImplodeMakeTree(int nparm, unsigned short freqparm[], unsigned char lenparm[], unsigned short codeparm[]) {
+int ImplodeMakeTree(int nparm, u16 freqparm[], unsigned char lenparm[], u16 codeparm[]) {
     int i;
     int j;
     int k;

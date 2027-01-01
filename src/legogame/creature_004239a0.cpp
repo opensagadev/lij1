@@ -202,7 +202,7 @@ struct Unk428c70Bits {
 
 void FUN_004c51e0(struct Unk4c51e0 *p);
 void InitPartyCharacterScript(struct Unk432480Obj *obj, i32 flag);
-void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, unsigned __int64 mask, i32 e);
+void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, u64 mask, i32 e);
 void FUN_005f52c0(GameObject_s *object, i32 current);
 
 struct Unk427de0Flags {
@@ -374,7 +374,7 @@ struct PLAYERITEMTYPE_s;
 void FUN_004b8eb0(GameObject_s *obj);
 void FUN_004d9290(GameObject_s *o_);
 #define OF(T, p, o) (*(T *)((char *)(p) + (o)))
-void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, unsigned __int64 mask, i32 e);
+void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, u64 mask, i32 e);
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 
 struct PLAYERITEM_s {

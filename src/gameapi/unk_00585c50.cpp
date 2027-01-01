@@ -15,7 +15,7 @@ Unk5864b0 g_unk00a32048;
 i32 g_unk00a8e850;
 Unk00586570Obj *g_unk00a8e858;
 Unk005856a0Obj *g_unk00a8e85c;
-unsigned __int64 g_unk00a8e860;
+u64 g_unk00a8e860;
 i32 g_unk00a8e868;
 u32 g_unk00a8e86c[3];
 u32 g_unk00a8e878;
@@ -214,6 +214,7 @@ void NuStreamProcessManager_DebugPrintCommandList(void) {
     sprintf(logLen, "%s[%u - pc: %u na: %u]\n", logLen, Unk_005858e0(2, 0), headId, ((Unk00586060Obj *)Unk_005858d0())->f804);
     size_ = strlen(logLen);
     sentCount = 0;
+    // NOLINTNEXTLINE(bugprone-infinite-loop)
     while (size_ > 0) {
         *(Unk00590320Block *)page_ = *(Unk00590320Block *)(logLen + sentCount);
         page_[0x1ff] = 0;

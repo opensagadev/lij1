@@ -513,7 +513,7 @@ struct Unk676fc0Part {
     u8 piece;    // 0x91
 };
 
-unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
+u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
 u8 *Unk_005d8120(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 extern GAMECAMERA_s *GameCam;

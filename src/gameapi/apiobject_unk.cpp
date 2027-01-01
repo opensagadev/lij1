@@ -121,8 +121,8 @@ struct APIOBJECT {
     f32 bounds_radius;      // 0x1dc
     f32 bounds_half_height; // 0x1e0
     u32 pad1e4;
-    unsigned __int64 collision_identity_mask; // 0x1e8
-    unsigned __int64 collision_contact_mask;  // 0x1f0
+    u64 collision_identity_mask; // 0x1e8
+    u64 collision_contact_mask;  // 0x1f0
     u32 pad1f8;
     u32 flags; // 0x1fc, bit 0 = in use
     u32 pad200[(0x230 - 0x200) / 4];
@@ -135,17 +135,17 @@ struct APIOBJECT {
     u8 pad258;
     u8 index; // 0x259
     u8 pad25a[0x264 - 0x25a];
-    APIOBJECT *collision_link;                 // 0x264
-    unsigned __int64 collision_exclusion_mask; // 0x268
+    APIOBJECT *collision_link;    // 0x264
+    u64 collision_exclusion_mask; // 0x268
 };
 
 struct APIOBJECTSYS_s {
-    u32 object_size;                    // 0x00
-    APIOBJECT *objects;                 // 0x04
-    unsigned __int64 line_of_sight[64]; // 0x08
-    i32 los_cursor_source;              // 0x208
-    i32 los_cursor_target;              // 0x20c
-    u32 los_flags;                      // 0x210
+    u32 object_size;       // 0x00
+    APIOBJECT *objects;    // 0x04
+    u64 line_of_sight[64]; // 0x08
+    i32 los_cursor_source; // 0x208
+    i32 los_cursor_target; // 0x20c
+    u32 los_flags;         // 0x210
     u32 pad214;
 };
 
@@ -192,7 +192,7 @@ extern "C" APIOBJECT *APIObjectCreate(APIOBJECTSYS_s *system) {
 
 void APIObjectRemoveFromLOSTable(APIOBJECTSYS_s *system, APIOBJECT *source, APIOBJECT *target) {
     if (source != 0) {
-        system->line_of_sight[source->index] &= ~((unsigned __int64)1 << target->index);
+        system->line_of_sight[source->index] &= ~((u64)1 << target->index);
     } else {
         system->line_of_sight[target->index] = 0;
     }
@@ -315,7 +315,7 @@ void APIObjectLOSChecks(APIOBJECTSYS_s *system, i32 checks, i32 source_count, AP
             if ((source->flags & 0x200)) {
                 source_visible = 1;
             } else if (((source->flags & 0x4000) || (target->flags & 0x4000)) &&
-                       (system->line_of_sight[source_index] & ((unsigned __int64)1 << target->index)) != 0 &&
+                       (system->line_of_sight[source_index] & ((u64)1 << target->index)) != 0 &&
                        distance_squared < source_range * source_range) {
                 source_visible = 1;
             } else if (distance_squared < source_range * source_range &&
@@ -328,7 +328,7 @@ void APIObjectLOSChecks(APIOBJECTSYS_s *system, i32 checks, i32 source_count, AP
             if ((target->flags & 0x200)) {
                 target_visible = 1;
             } else if (((target->flags & 0x4000) || (source->flags & 0x4000)) &&
-                       (system->line_of_sight[target_index] & ((unsigned __int64)1 << source->index)) != 0 &&
+                       (system->line_of_sight[target_index] & ((u64)1 << source->index)) != 0 &&
                        distance_squared < target_range * target_range) {
                 target_visible = 1;
             } else if (distance_squared < target_range * target_range &&
@@ -341,41 +341,41 @@ void APIObjectLOSChecks(APIOBJECTSYS_s *system, i32 checks, i32 source_count, AP
             if ((source_visible | target_visible) != 0) {
                 if ((system->los_flags & 1) || (target->flags & 0x400) || (source->flags & 0x400)) {
                     if (source_visible != 0) {
-                        system->line_of_sight[source_index] |= (unsigned __int64)1 << target_index;
+                        system->line_of_sight[source_index] |= (u64)1 << target_index;
                     } else {
-                        system->line_of_sight[source_index] &= ~((unsigned __int64)1 << target_index);
+                        system->line_of_sight[source_index] &= ~((u64)1 << target_index);
                     }
                     if (target_visible != 0) {
-                        system->line_of_sight[target_index] |= (unsigned __int64)1 << source_index;
+                        system->line_of_sight[target_index] |= (u64)1 << source_index;
                     } else {
-                        system->line_of_sight[target_index] &= ~((unsigned __int64)1 << source_index);
+                        system->line_of_sight[target_index] &= ~((u64)1 << source_index);
                     }
                 } else if (QuickNewRayCast(&source->collision_position, &difference, 0.0f, 0, 100.0f, ray_step) == 0) {
                     if (source_visible != 0) {
-                        system->line_of_sight[source_index] |= (unsigned __int64)1 << target_index;
+                        system->line_of_sight[source_index] |= (u64)1 << target_index;
                     } else {
-                        system->line_of_sight[source_index] &= ~((unsigned __int64)1 << target_index);
+                        system->line_of_sight[source_index] &= ~((u64)1 << target_index);
                     }
                     if (target_visible != 0) {
-                        system->line_of_sight[target_index] |= (unsigned __int64)1 << source_index;
+                        system->line_of_sight[target_index] |= (u64)1 << source_index;
                     } else {
-                        system->line_of_sight[target_index] &= ~((unsigned __int64)1 << source_index);
+                        system->line_of_sight[target_index] &= ~((u64)1 << source_index);
                     }
                 } else {
                     if (source_visible != 0 && (source->flags & 0x400)) {
-                        system->line_of_sight[source_index] |= (unsigned __int64)1 << target_index;
+                        system->line_of_sight[source_index] |= (u64)1 << target_index;
                     } else {
-                        system->line_of_sight[source_index] &= ~((unsigned __int64)1 << target_index);
+                        system->line_of_sight[source_index] &= ~((u64)1 << target_index);
                     }
                     if (target_visible != 0 && (target->flags & 0x400)) {
-                        system->line_of_sight[target_index] |= (unsigned __int64)1 << source_index;
+                        system->line_of_sight[target_index] |= (u64)1 << source_index;
                     } else {
-                        system->line_of_sight[target_index] &= ~((unsigned __int64)1 << source_index);
+                        system->line_of_sight[target_index] &= ~((u64)1 << source_index);
                     }
                 }
             } else {
-                system->line_of_sight[target_index] &= ~((unsigned __int64)1 << source_index);
-                system->line_of_sight[source_index] &= ~((unsigned __int64)1 << target_index);
+                system->line_of_sight[target_index] &= ~((u64)1 << source_index);
+                system->line_of_sight[source_index] &= ~((u64)1 << target_index);
             }
             ++system->los_cursor_source;
             --checks;
@@ -833,10 +833,10 @@ void APIObjectCollisions(i32 count, APIOBJECT **objects, NUVEC *minimums, NUVEC 
             if ((*first)->collision_link == *second || (*second)->collision_link == *first) {
                 goto no_collision;
             }
-            if (((unsigned __int64)1 << (*second)->index) & (*first)->collision_exclusion_mask) {
+            if (((u64)1 << (*second)->index) & (*first)->collision_exclusion_mask) {
                 goto no_collision;
             }
-            if (((unsigned __int64)1 << (*first)->index) & (*second)->collision_exclusion_mask) {
+            if (((u64)1 << (*first)->index) & (*second)->collision_exclusion_mask) {
                 goto no_collision;
             }
             if (first_min->x > second_max->x || first_max->x < second_min->x || first_min->z > second_max->z ||
@@ -2547,9 +2547,9 @@ void NuSpecialMtlMap(int count, void **materials);
 
 void NuSpecialConstAlpha(int enabled, float alpha);
 
-i32 NuHGobjRndrMtxDwa(void *obj, int a2, int count, short *idx, int a5, int a6, int a7);
+i32 NuHGobjRndrMtxDwa(void *obj, int a2, int count, i16 *idx, int a5, int a6, int a7);
 
-void APITransparentCharDraw(char *hierarchy, int world, int render_count, short *indices, int joints, int weights, int render_flags) {
+void APITransparentCharDraw(char *hierarchy, int world, int render_count, i16 *indices, int joints, int weights, int render_flags) {
     i32 i;
     i32 six;
     i32 zero;
@@ -2632,7 +2632,7 @@ void FUN_00598240(APICHARACTERMODEL *layers, void *character_data, ANIMPACKET_s 
                   Unk598240Effect *effect, i32 paused, f32 frametime, void (*footprint)(void *, void *, i32, i32),
                   APIDEBRISSYS_s *debris_sys);
 extern void (*APIObjResetShadowMapRenderingFn)(void);
-void FUN_0059b860(struct CutDrawHier *hierarchy_, int world, int render_count, short *indices, int joints, int weights, int render_flags);
+void FUN_0059b860(struct CutDrawHier *hierarchy_, int world, int render_count, i16 *indices, int joints, int weights, int render_flags);
 extern void (*APIObjEnableShadowMapRenderingFn)(void);
 i32 FUN_007143f0(NUHGOBJ_EVAL *object, NUMTX *world, NUMTX *joints, i32 count, NUVEC *positions, i32 exclusion_mask);
 extern i32 g_unk029f3f60;

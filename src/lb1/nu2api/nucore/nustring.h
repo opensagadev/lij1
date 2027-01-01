@@ -9,7 +9,7 @@ extern "C" i32 NuStrLen(const char *str);
 extern "C" i32 NuStrCpy(char *dst, const char *src);
 extern "C" void NuStrCat(char *str, const char *ext);
 extern "C" i32 NuSPrintf(char *dest, const char *format, ...);
-void NuUnicodeToAscii(char *dst, const unsigned short *src);
+void NuUnicodeToAscii(char *dst, const u16 *src);
 extern "C" int NuAToI(const char *str);
 extern "C" f32 NuAToF(char *str);
 

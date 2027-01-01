@@ -930,8 +930,8 @@ void FUN_004ba4d0(GameObject_s *go);
 
 struct FUN_004ba890_sys {
     char *forces;
-    short count;
-    short pad6;
+    i16 count;
+    i16 pad6;
 };
 
 struct FUN_004ba890_ctx {

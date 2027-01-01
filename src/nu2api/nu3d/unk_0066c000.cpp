@@ -149,7 +149,7 @@ struct Obj0066bc60 {
 };
 
 struct D3dxUnknown {
-    virtual long __stdcall QueryInterface(const void *iid, void **object);
+    virtual i32 __stdcall QueryInterface(const void *iid, void **object);
     virtual u32 __stdcall AddRef();
     virtual u32 __stdcall Release();
 };
@@ -169,11 +169,11 @@ struct PCShaderObjectView {
     IDirect3DPixelShader9 *pixel_shader;   // 0x5b4
 };
 
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+extern "C" __declspec(dllimport) void __stdcall Sleep(ULONG ms);
 
-extern "C" void PCDeviceCreateVertexShader(const unsigned long *function, IDirect3DVertexShader9 **shader);
+extern "C" void PCDeviceCreateVertexShader(const u32 *function, IDirect3DVertexShader9 **shader);
 
-extern "C" void PCDeviceCreatePixelShader(const unsigned long *function, IDirect3DPixelShader9 **shader);
+extern "C" void PCDeviceCreatePixelShader(const u32 *function, IDirect3DPixelShader9 **shader);
 
 void NuShaderObjectInit(NUSHADEROBJECT *shader, const u32 *key, i32 index, const char *vertex_source, i32 vertex_length,
                         const char *pixel_source, i32 pixel_length, i32 version);
@@ -255,14 +255,14 @@ void PCShaderObjectInitHLSLPc(NUSHADEROBJECT *shader, const u32 *key, i32 index,
         }
     }
     NudxFw_D3DBeginCriticalSection();
-    PCDeviceCreateVertexShader((const unsigned long *)vertex_code->GetBufferPointer(), &((PCShaderObjectView *)shader)->vertex_shader);
+    PCDeviceCreateVertexShader((const u32 *)vertex_code->GetBufferPointer(), &((PCShaderObjectView *)shader)->vertex_shader);
     NudxFw_D3DEndCriticalSection();
     if (pixel_source != NULL) {
         if (bgProcIsBgThread() && PcGetFlag009d0cd0()) {
             Sleep(10);
         }
         NudxFw_D3DBeginCriticalSection();
-        PCDeviceCreatePixelShader((const unsigned long *)pixel_code->GetBufferPointer(), &((PCShaderObjectView *)shader)->pixel_shader);
+        PCDeviceCreatePixelShader((const u32 *)pixel_code->GetBufferPointer(), &((PCShaderObjectView *)shader)->pixel_shader);
         NudxFw_D3DEndCriticalSection();
     }
     PCShaderProbeHLSLConstants(shader, vertex_constants, pixel_constants);

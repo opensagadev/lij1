@@ -457,7 +457,7 @@ typedef struct CHEATSYSTEM_s {
     i32 cheats_count;     // 0x04
     i32 i08;              // 0x08
     u32 pad0c;
-    unsigned __int64 flags; // 0x10
+    u64 flags; // 0x10
 } CHEATSYSTEM_s;
 
 extern CHEATSYSTEM_s *CheatSystem;

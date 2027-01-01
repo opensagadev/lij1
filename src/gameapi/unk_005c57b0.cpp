@@ -69,8 +69,8 @@ Unk5e20e0Buf *FUN_005c57b0(void *cursor, void *end, i32 n) {
 #include "lb1/gameapi/gamepads_unk.h"
 
 struct Unk5e2130Buf {
-    unsigned short pad0;
-    short count;
+    u16 pad0;
+    i16 count;
     void *data;
 };
 

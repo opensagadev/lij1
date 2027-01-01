@@ -989,7 +989,7 @@ struct VehiclePadObstacle {
 
 struct VehicleContextInfo {
     u8 pad0[8];
-    unsigned __int64 flags; // 0x08
+    u64 flags; // 0x08
 };
 
 struct VehicleSplines {

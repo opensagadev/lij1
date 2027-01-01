@@ -534,7 +534,7 @@ typedef struct CHEATSYSTEM_s {
     i32 cheats_count;     // 0x04
     i32 i08;              // 0x08
     u32 pad0c;
-    unsigned __int64 flags; // 0x10
+    u64 flags; // 0x10
 } CHEATSYSTEM_s;
 
 extern CHEATSYSTEM_s *CheatSystem;
@@ -870,7 +870,7 @@ struct Object0042fd50 {
 };
 
 #define PLAYERS0042fd50 ((Object0042fd50 **)Player)
-void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, unsigned __int64 mask, i32 e);
+void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, u64 mask, i32 e);
 void FUN_005f52c0(GameObject_s *obj, i32 current);
 void InitPartyCharacterScript(GameObject_s *obj, i32 flag);
 struct Unk006be0e0Proc;

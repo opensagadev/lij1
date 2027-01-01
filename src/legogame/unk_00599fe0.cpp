@@ -67,7 +67,7 @@ struct PickupTechno {
     u8 pad0[0x78 - 0x0];
     PickupTypeView *type;
     u8 pad7c[0xc0 - 0x7c];
-    short inst;
+    i16 inst;
     u8 padc2[0xc4 - 0xc2];
 };
 
@@ -601,7 +601,7 @@ extern i32 g_unk00936998;
 void FUN_0059a530(ViewA_0059a530 *a, GameObject_s *b) {
     a->f87 |= 0x10;
     NewBuzzFrames(b->p112c->pad, 2, 0);
-    PlaySfxById(*(short *)(g_unk00933234 + 0x98), (nuvec_s *)((char *)b + 0x80));
+    PlaySfxById(*(i16 *)(g_unk00933234 + 0x98), (nuvec_s *)((char *)b + 0x80));
     if (b->flags1fc & 0x80) {
         Hint_SetComplete(g_unk00936998);
     }

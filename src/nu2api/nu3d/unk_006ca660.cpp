@@ -3422,8 +3422,8 @@ extern f32 g_rndr_global_specular;
 extern "C" NUVEC PCGlobalLightingState;
 
 struct VtxElem {
-    unsigned short stream;
-    unsigned short offset;
+    u16 stream;
+    u16 offset;
     unsigned char type;
     unsigned char method;
     unsigned char usage;

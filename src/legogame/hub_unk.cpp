@@ -2800,7 +2800,7 @@ extern i32 g_unk009c96ac;
 void FUN_0049b2e0(i32 area, i32 a, i32 b);
 extern i32 SuperStoryEpisode;
 struct Unk640aa0List;
-i32 FUN_00640aa0(Unk640aa0List *list, u32 mask, u32 value, short *out, int *a, int *b, i32 c);
+i32 FUN_00640aa0(Unk640aa0List *list, u32 mask, u32 value, i16 *out, int *a, int *b, i32 c);
 void InitSuperStory(i32 episode);
 extern i32 g_unk009ca990;
 extern i32 g_unk0095f834;

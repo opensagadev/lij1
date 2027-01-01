@@ -491,7 +491,7 @@ static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
     GameAnimSet_EvaluateState(force->anim_set);
 }
 
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 
 extern "C" f32 SeekValF(f32 current, f32 target, f32 rate);
 extern f32 g_unklb1x0093e24c;

@@ -3076,7 +3076,7 @@ int NuQFntMapCompare(const void *a, const void *b) {
     return left != right;
 }
 
-extern "C" int NuStrLenW(const unsigned short *s);
+extern "C" int NuStrLenW(const u16 *s);
 
 unsigned char NuToUpper(unsigned char c);
 

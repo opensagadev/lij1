@@ -779,7 +779,7 @@ typedef struct MISSIONSYS_s {
     unsigned char active;          // 0x1d
     unsigned char flags;           // 0x1e (bit 0 = pickups, saga-pc missions.h)
     unsigned char party_count;     // 0x1f
-    short party[1];                // 0x20 characters required
+    i16 party[1];                  // 0x20 characters required
 } MISSIONSYS;
 
 struct SHADOWMTL_s {

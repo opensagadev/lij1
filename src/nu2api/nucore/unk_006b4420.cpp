@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "nu2api/nucore/fixed_width.h"
+
 // from saga nu2api/nucore/implode.cpp
 static void ImplodeError(char *msg, ...) {
     va_list args;
@@ -87,10 +89,10 @@ static void ImplodeInitGetBits(void) {
 }
 
 static int gExplodeInitialised = 1;
-static unsigned short offset_table[0x100];
+static u16 offset_table[0x100];
 static unsigned char offset_len[0x13];
-extern unsigned short implode_left[0x3fb];
-extern unsigned short implode_right[0x3fb];
+extern u16 implode_left[0x3fb];
+extern u16 implode_right[0x3fb];
 
 // from saga nu2api/nucore/implode.cpp
 static unsigned int ImplodeDecodeOffset(void) {
@@ -127,10 +129,10 @@ static void ImplodeHufDecodeStart(void) {
 }
 
 // from saga nu2api/nucore/implode.cpp
-static void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned short *table) {
-    unsigned short symbol_count[17];
-    unsigned short masks[17];
-    unsigned short offsets[18];
+static void ImplodeMakeTable(int size, unsigned char *len, int unknown, u16 *table) {
+    u16 symbol_count[17];
+    u16 masks[17];
+    u16 offsets[18];
     unsigned int symbol;
     int shift;
     unsigned int length;
@@ -140,7 +142,7 @@ static void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned
     unsigned int unknown2;
     unsigned int unknown3;
     unsigned int unknown4;
-    unsigned short *cursor;
+    u16 *cursor;
 
     for (i = 1; i <= 0x10; i++) {
         symbol_count[i] = 0;
@@ -225,10 +227,10 @@ static void ImplodeMakeTable(int size, unsigned char *len, int unknown, unsigned
 
 static int n;
 static int heapsize;
-static short heap[0x1fe + 1];
-static unsigned short *freq;
-static unsigned short *sortptr;
-static unsigned short len_cnt[17];
+static i16 heap[0x1fe + 1];
+static u16 *freq;
+static u16 *sortptr;
+static u16 len_cnt[17];
 static unsigned char *len;
 
 static void count_len(int i) {
@@ -294,9 +296,9 @@ static void downheap(int i) {
     heap[i] = k;
 }
 
-static void make_code(int n, unsigned char len[], unsigned short code[]) {
+static void make_code(int n, unsigned char len[], u16 code[]) {
     int i;
-    unsigned short start[18];
+    u16 start[18];
 
     start[1] = 0;
     for (i = 1; i <= 16; i++) {
@@ -325,7 +327,7 @@ static void make_code(int n, unsigned char len[], unsigned short code[]) {
         }                                                                                                                                  \
         ImplodeFillBuf((len)[(dst)]);                                                                                                      \
     }
-static unsigned short literal_table[0x1000];
+static u16 literal_table[0x1000];
 static unsigned char literal_len[0x1fe];
 static int bytes_to_copy;
 

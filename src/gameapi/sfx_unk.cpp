@@ -625,7 +625,7 @@ void DebReAlloc(DEBRISKEY *key, i32 particle_count) {
 
 void FUN_lb1x0055bb80(i32 index);
 
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+extern "C" __declspec(dllimport) void __stdcall Sleep(ULONG ms);
 
 void RemoveAnyChunkControls(debris_particle_chunk_s *chunk);
 extern DEBRISKEY *debris_keystack;

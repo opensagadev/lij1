@@ -401,7 +401,7 @@ struct BoltTypeKw_s {
     i32 rand_angle;
     void (*fn[5])(struct bolt_s *);
     u8 pad58[0x60 - 0x58];
-    unsigned __int64 flags;
+    u64 flags;
     i16 sfx_shoot;
     i16 sfx_hit;
     nuhspecial_s obj;
@@ -420,7 +420,7 @@ extern CHARCONTEXTINFO *CInfo;
 
 struct Unk_WorldApiObjSys {
     u8 pad0[8];
-    unsigned __int64 line_of_sight[64]; // 0x8, bit per object index
+    u64 line_of_sight[64]; // 0x8, bit per object index
     u8 pad208[0x210 - 0x208];
     u32 flags210; // 0x210
 };
@@ -828,7 +828,7 @@ struct GAMECHARACTERDATA_s;
 
 typedef struct BOLT_s {
     u8 pad0[0xf0];
-    unsigned __int64 flags; // 0xf0
+    u64 flags; // 0xf0
 } BOLT_s;
 
 struct GAMEMESSAGE_s {

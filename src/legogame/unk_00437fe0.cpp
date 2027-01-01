@@ -536,7 +536,7 @@ struct Unklb1x_440_fd0Obj {
     u8 pad258;
     u8 object_id; // 0x259
     u8 pad25a[0x268 - 0x25a];
-    unsigned __int64 collision_exclusion_bits; // 0x268
+    u64 collision_exclusion_bits; // 0x268
     u8 pad270[0x9a8 - 0x270];
     Unklb1x_440_fd0Obj *force_target; // 0x9a8
     u8 pad9ac[0x9bc - 0x9ac];
@@ -1018,7 +1018,7 @@ struct Unk_GameObject1144 {
 
 typedef struct BOLT_s {
     u8 pad0[0xf0];
-    unsigned __int64 flags; // 0xf0
+    u64 flags; // 0xf0
 } BOLT_s;
 
 // Mac: GAMECHARACTERDATA_s, 0x240 bytes. CanPullLevers gates on flags13c

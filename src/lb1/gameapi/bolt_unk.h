@@ -25,7 +25,7 @@ typedef struct bolt_s {          // size 0x140
     f32 floor_height;            // 0x0e4
     f32 reflection_height;       // 0x0e8
     f32 acceleration_y;          // 0x0ec
-    unsigned __int64 flags;      // 0x0f0
+    u64 flags;                   // 0x0f0
     u32 hit_flags;               // 0x0f8
     u32 unknown_0fc;             // 0x0fc
     u16 surface_x_rotation;      // 0x100

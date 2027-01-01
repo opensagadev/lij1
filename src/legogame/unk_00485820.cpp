@@ -769,7 +769,7 @@ void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal, u8 
 
 struct GizForceBoltType {
     u8 pad0[0x58];
-    unsigned __int64 flags; // 0x58
+    u64 flags; // 0x58
     u8 pad60[4];
     f32 near_dist2; // 0x64
     f32 mid_dist2;  // 0x68
@@ -1875,8 +1875,8 @@ struct Unk0048acaBolt {
     u8 pad000[4];
     char *owner; // 0x04
     u8 pad008[0xf0 - 8];
-    unsigned __int64 flags; // 0xf0
-    u32 hit_flags;          // 0xf8
+    u64 flags;     // 0xf0
+    u32 hit_flags; // 0xf8
 };
 
 typedef i32 (*UnkGizmoBoltHitFn)(void *world, void *data, void *owner, nuvec_s *points, i32 mode, f32 radius, nuvec_s *minimum,

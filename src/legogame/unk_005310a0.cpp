@@ -43,7 +43,7 @@ extern "C" i32 ov_time_seek(OggVorbis_File *vf, f64 seconds);
 
 extern "C" __int64 ov_pcm_tell(OggVorbis_File *vf);
 
-extern "C" long ov_read(OggVorbis_File *vf, char *buffer, i32 length, i32 bigendianp, i32 word, i32 sgned, i32 *bitstream);
+extern "C" LONG ov_read(OggVorbis_File *vf, char *buffer, i32 length, i32 bigendianp, i32 word, i32 sgned, i32 *bitstream);
 
 extern "C" unsigned int PCThreadMilliseconds(void);
 extern i32 g_unk009e34e8; // OggReader critical section
@@ -217,7 +217,7 @@ u32 ovcb_read(void *ptr, u32 size, u32 nmemb, void *datasource) {
 }
 
 i32 ovcb_seek(void *datasource, __int64 offset, i32 whence) {
-    long long offset_local = offset;
+    i64 offset_local = offset;
     OggReader *reader = (OggReader *)datasource;
     if (reader->mem != 0) {
         if (whence == 0) {
@@ -265,7 +265,7 @@ struct ov_callbacks_s {
     void *tell_func;
 };
 
-extern "C" int ov_open_callbacks(void *f, OggVorbis_File *vf, char *initial, long ibytes, ov_callbacks_s callbacks);
+extern "C" int ov_open_callbacks(void *f, OggVorbis_File *vf, char *initial, LONG ibytes, ov_callbacks_s callbacks);
 
 extern "C" void *NuAlloc(int size, const char *file, int line);
 

@@ -96,12 +96,12 @@ extern GameObject_s *Player[8];
 
 struct CableContextInfo {
     u8 pad0[8];
-    unsigned __int64 flags; // 0x08
+    u64 flags; // 0x08
 };
 
 typedef struct CHARCONTEXTINFO_s {
     u8 pad0[8];
-    unsigned __int64 flags;
+    u64 flags;
 } CHARCONTEXTINFO;
 
 extern CHARCONTEXTINFO_s *CInfo;

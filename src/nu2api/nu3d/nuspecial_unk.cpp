@@ -287,7 +287,7 @@ extern "C" char *NuSpecialGetName(nuhspecial_s *sp) {
 
 void *nuspecial_vertex_states;
 extern int PCRndrGlobalId;
-extern unsigned short nurender_vertex_groups_id;
+extern u16 nurender_vertex_groups_id;
 
 void NuSpecialVertexStates(void *states) {
     nuspecial_vertex_states = states;
@@ -1195,7 +1195,7 @@ u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character) {
     return UnicodeToIndexFast(font->unicode_map, font->unicode_count, character);
 }
 
-unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
+unsigned char *NuUnicodeCharFromUTF8(u16 *dst, unsigned char *src);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

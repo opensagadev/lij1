@@ -776,4 +776,5 @@ f32 FUN_0042c7e0(Unk431ac0Ctr *c) {
         }
         return c->f;
     }
+    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }

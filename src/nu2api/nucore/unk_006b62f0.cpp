@@ -46,6 +46,7 @@ struct NuPadUnk006ae2e0 {
     NuPadUnk006ae2e0(int *pool, int size);
     NuPadUnk006ae2e0(int size);
     ~NuPadUnk006ae2e0();
+    // NOLINTNEXTLINE(google-runtime-int)
     void setExternalMemoryPool(void *pool, unsigned long size);
     void SetPool(int *pool, int size);
 };
@@ -58,7 +59,7 @@ struct NuPadUnk006b4360 {
     int b;
 };
 
-typedef unsigned short NUWCHAR;
+typedef u16 NUWCHAR;
 
 typedef struct nustring_s {
     char *id;
@@ -237,7 +238,7 @@ struct nufile_info_s {
     char day;    // 0x13
     char month;  // 0x14
     char pad15;
-    short year; // 0x16
+    i16 year; // 0x16
 };
 
 #define CLAMP_WIDE_LINE(pos) pos &((parser->line_buf_size >> 1) - 1)
@@ -264,9 +265,9 @@ struct NUDATFILEINFO {
 };
 
 struct NUDFNODE {
-    short child_idx;   // 0x0
-    short sibling_idx; // 0x2
-    char *name;        // 0x4
+    i16 child_idx;   // 0x0
+    i16 sibling_idx; // 0x2
+    char *name;      // 0x4
 };
 
 struct NUDATHDR {
@@ -282,8 +283,8 @@ struct NUDATHDR {
     int hashes_len;                  // 0x24
     char *hashes;                    // 0x28
     NUDATOPENFILEINFO open_files[8]; // 0x30
-    short unknown;                   // 0xb0
-    short mode;                      // 0xb2
+    i16 unknown;                     // 0xb0
+    i16 mode;                        // 0xb2
     int unknown2;                    // 0xb4
     int unknown3;                    // 0xb8
     char *name;                      // 0xbc
@@ -350,7 +351,7 @@ typedef struct _nugenericpad_s {
 // NuToLowerW, NuStrCatW, NuStrNCatW, NuStrCpyW, NuStrNCpyW, NuStrChrW,
 // NuStrRChrW, NuStrLenW, NuStrStrW, NuStrCmpW) -------------------------------
 
-typedef unsigned short NUWCHAR;
+typedef u16 NUWCHAR;
 
 // Integer expression parser (saga nu2api/nucore/nurdpi.cpp).
 typedef int nurdpgetvarfn(char *name, float *fvalue, int *ivalue);
@@ -418,10 +419,10 @@ inline char NuGetChar(NUFPAR *parser) {
     return c;
 }
 
-unsigned short NuGetWChar(NUFPAR *parser) {
+u16 NuGetWChar(NUFPAR *parser) {
     unsigned char lo;
     unsigned char hi;
-    unsigned short c;
+    u16 c;
 
     lo = NuGetChar(parser);
     hi = NuGetChar(parser);
@@ -430,15 +431,15 @@ unsigned short NuGetWChar(NUFPAR *parser) {
 }
 
 int NuFParGetLineW(NUFPAR *parser) {
-    unsigned short c;
+    u16 c;
     int len;
-    unsigned short *line;
+    u16 *line;
     int at_end_of_line;
     int is_done;
     int in_quoted_text;
 
     in_quoted_text = 0;
-    line = (unsigned short *)parser->line_buf;
+    line = (u16 *)parser->line_buf;
     len = 0;
     parser->line_pos = 0;
     parser->line_num++;
@@ -620,7 +621,7 @@ extern "C" NUFPAR *NuFParOpen(int file_handle) {
         parser->line_buf_size = 0x400;
         parser->word_buf_size = 0x400;
 
-        unsigned short first = 0;
+        u16 first = 0;
         NuFileRead(file_handle, &first, 2);
         parser->is_utf16 = 0;
         parser->is_utf8 = 0;

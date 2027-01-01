@@ -771,7 +771,7 @@ void NuDisplayListDestroyMtl(Unk6f77e0Obj *obj);
 extern struct nulst_s *g_unk029f429c;
 
 struct MtlFlags {
-    short in_use : 1;
+    i16 in_use : 1;
 };
 
 struct MtlVarRec {

@@ -1405,9 +1405,9 @@ struct nuinstanim_s_5a2d70 {
     float ltime;           // 0x4c
     unsigned char flags50; // 0x50, bit 0: playing
     unsigned char pad1[0x54 - 0x51];
-    float saved_tfactor;    // 0x54
-    float prev_eval_time;   // 0x58 (EvalAnim2)
-    unsigned short anim_ix; // 0x5c, index into nugscn_s_5a2d70::instance_animation_data
+    float saved_tfactor;  // 0x54
+    float prev_eval_time; // 0x58 (EvalAnim2)
+    u16 anim_ix;          // 0x5c, index into nugscn_s_5a2d70::instance_animation_data
 };
 
 // Legacy scene special, 0x50 bytes (saga NuSpecialLegacyLayout).
@@ -1526,9 +1526,9 @@ struct nuinstanim_s_5a2ee0 {
     float ltime;           // 0x4c
     unsigned char flags50; // 0x50, bit 0: playing
     unsigned char pad1[0x54 - 0x51];
-    float saved_tfactor;    // 0x54
-    float prev_eval_time;   // 0x58 (EvalAnim2)
-    unsigned short anim_ix; // 0x5c, index into nugscn_s_5a2ee0::instance_animation_data
+    float saved_tfactor;  // 0x54
+    float prev_eval_time; // 0x58 (EvalAnim2)
+    u16 anim_ix;          // 0x5c, index into nugscn_s_5a2ee0::instance_animation_data
 };
 
 // Legacy scene special, 0x50 bytes (saga NuSpecialLegacyLayout).

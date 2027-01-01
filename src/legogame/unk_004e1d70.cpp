@@ -217,7 +217,7 @@ extern char g_Unk_009c475c_bytes[2];
 
 // from lb1 legogame/unk_004e26d0.cpp
 void Unk_ClearShort_004e4940(void) {
-    (*(short *)g_Unk_009c475c_bytes) = 0;
+    (*(i16 *)g_Unk_009c475c_bytes) = 0;
 }
 
 struct Unklb1x004e0d90Player {

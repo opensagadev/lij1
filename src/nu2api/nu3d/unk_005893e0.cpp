@@ -406,7 +406,7 @@ i32 NuFmvPlayV(i32 option, ...) {
     return 1;
 }
 
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+extern "C" __declspec(dllimport) void __stdcall Sleep(ULONG ms);
 
 Unk589f10 *Unk_00589cc0(char *name, void *start, i32 end) {
     char path[0x200];

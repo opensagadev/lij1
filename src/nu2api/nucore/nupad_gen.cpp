@@ -61,10 +61,12 @@ struct NuPadUnk006ae2e0 {
     NuPadUnk006ae2e0(int *pool, int size);
     NuPadUnk006ae2e0(int size);
     ~NuPadUnk006ae2e0();
+    // NOLINTNEXTLINE(google-runtime-int)
     void setExternalMemoryPool(void *pool, unsigned long size);
     void SetPool(int *pool, int size);
 };
 
+// NOLINTNEXTLINE(google-runtime-int)
 inline void NuPadUnk006ae2e0::setExternalMemoryPool(void *pool, unsigned long size) {
     if (b0 && ic) {
         delete (char *)ic;
@@ -326,7 +328,7 @@ inline int NuStrNCmp(const char *a, const char *b, int n) {
     return 0;
 }
 
-static int NuStrLenW(const unsigned short *s) {
+static int NuStrLenW(const u16 *s) {
     int n = 0;
     while (*s) {
         s++;
@@ -347,7 +349,7 @@ struct NuPadUnk006b4360 {
     int b;
 };
 
-typedef unsigned short NUWCHAR;
+typedef u16 NUWCHAR;
 
 typedef struct nustring_s {
     char *id;
@@ -403,7 +405,7 @@ i32 Unk_006b3960(void) {
 
 char *NuStrRChr(char *s, char c);
 
-int NuAsciiToUnicode(unsigned short *dst, const char *src);
+int NuAsciiToUnicode(u16 *dst, const char *src);
 
 int NuSPrintfW(NUWCHAR *dest, NUWCHAR *format, ...) {
     int length = 0;
@@ -1529,7 +1531,7 @@ struct nufile_info_s {
     char day;    // 0x13
     char month;  // 0x14
     char pad15;
-    short year; // 0x16
+    i16 year; // 0x16
 };
 
 static int old_line_pos;
@@ -1538,11 +1540,11 @@ static int old_line_pos;
 #define CLAMP_WIDE_WORD(pos) pos &((parser->word_buf_size >> 1) - 1)
 
 int NuFParGetWordW(NUFPAR *parser) {
-    unsigned short *line = (unsigned short *)parser->line_buf;
-    unsigned short *word = (unsigned short *)parser->word_buf;
+    u16 *line = (u16 *)parser->line_buf;
+    u16 *word = (u16 *)parser->word_buf;
     int len = 0;
     int in_quoted_text = 0;
-    unsigned short c;
+    u16 c;
 
     old_line_pos = parser->line_pos;
     while (line[CLAMP_WIDE_LINE(parser->line_pos)] != 0) {
@@ -1673,9 +1675,9 @@ struct NUDATFILEINFO {
 };
 
 struct NUDFNODE {
-    short child_idx;   // 0x0
-    short sibling_idx; // 0x2
-    char *name;        // 0x4
+    i16 child_idx;   // 0x0
+    i16 sibling_idx; // 0x2
+    char *name;      // 0x4
 };
 
 struct NUDATHDR {
@@ -1691,8 +1693,8 @@ struct NUDATHDR {
     int hashes_len;                  // 0x24
     char *hashes;                    // 0x28
     NUDATOPENFILEINFO open_files[8]; // 0x30
-    short unknown;                   // 0xb0
-    short mode;                      // 0xb2
+    i16 unknown;                     // 0xb0
+    i16 mode;                        // 0xb2
     int unknown2;                    // 0xb4
     int unknown3;                    // 0xb8
     char *name;                      // 0xbc
@@ -2016,7 +2018,7 @@ typedef struct _nugenericpad_s {
 // NuToLowerW, NuStrCatW, NuStrNCatW, NuStrCpyW, NuStrNCpyW, NuStrChrW,
 // NuStrRChrW, NuStrLenW, NuStrStrW, NuStrCmpW) -------------------------------
 
-typedef unsigned short NUWCHAR;
+typedef u16 NUWCHAR;
 
 static u8 NuToLower(u8 c) {
     if (c >= 'A' && c <= 'Z') {
@@ -2850,10 +2852,10 @@ int NuRDPI(char *input) {
 
 // from lb1 nu2api/nucore/implode_unk.cpp
 extern unsigned int implode_bitbuf;
-extern unsigned short offset_table[0x100];
+extern u16 offset_table[0x100];
 extern unsigned char offset_len[0x13];
-extern unsigned short implode_left[0x3fb], implode_right[0x3fb];
-void ImplodeMakeTable(int size, unsigned char *lengths, int bits, unsigned short *table);
+extern u16 implode_left[0x3fb], implode_right[0x3fb];
+void ImplodeMakeTable(int size, unsigned char *lengths, int bits, u16 *table);
 
 static inline unsigned int ImplodeGetBits(int count) {
     unsigned int value;
@@ -2885,7 +2887,7 @@ static inline unsigned int ImplodeGetBits(int count) {
         ImplodeFillBuf((len)[(dst)]);                                                                                                      \
     }
 
-static unsigned short literal_table[0x1000];
+static u16 literal_table[0x1000];
 static unsigned char literal_len[0x1fe];
 
 void read_offset_len(int table_size, int bit_count, int zero_value) {
@@ -3023,7 +3025,7 @@ int NuFParGetIntRDP(NUFPAR *parser) {
 
     NuFParGetWord(parser);
     if (parser->is_utf16) {
-        NuUnicodeToAscii(buf, (unsigned short *)parser->word_buf);
+        NuUnicodeToAscii(buf, (u16 *)parser->word_buf);
     } else {
         NuStrCpy(buf, parser->word_buf);
     }
@@ -3038,7 +3040,7 @@ extern "C" float NuFParGetFloatRDP(NUFPAR *parser) {
 
     NuFParGetWord(parser);
     if (parser->is_utf16) {
-        NuUnicodeToAscii(buf, (unsigned short *)parser->word_buf);
+        NuUnicodeToAscii(buf, (u16 *)parser->word_buf);
     } else {
         NuStrCpy(buf, parser->word_buf);
     }

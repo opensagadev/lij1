@@ -1994,7 +1994,7 @@ NULISTLNK *FUN_005d5090(Unk5f1000Obj *obj, u64 required, u64 excluded, i32 skip_
 }
 
 // from lb1 gameapi/playeritems_unk.cpp
-unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object) {
+u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object) {
     if (object != 0) {
         return object->carried_item_flags;
     }
@@ -4219,7 +4219,7 @@ NULISTLNK *NuLinkedListGetHead(NULISTHDR *list);
 extern "C" NULISTLNK *NuLinkedListGetNext(NULISTHDR *list, NULISTLNK *node);
 
 // from lb1 gameapi/playeritems_unk.cpp
-void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, unsigned __int64 mask, i32 e) {
+void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, u64 mask, i32 e) {
     PLAYERITEM_s *node;
     PLAYERITEM_s *next;
     for (node = (PLAYERITEM_s *)NuLinkedListGetHead((NULISTHDR *)((u8 *)obj + 0xb00)); node != 0; node = next) {
@@ -5088,7 +5088,7 @@ PLAYERITEMTYPE_s *PlayerItemType_Get005d2350(i32 ix);
 
 struct Unk5f52c0Inner {
     u8 pad0[0x16e - 0x0];
-    short ix;
+    i16 ix;
 };
 
 struct Unk5f52c0Mid {
@@ -5321,7 +5321,7 @@ extern "C" NULISTLNK *NuLinkedListGetNext(NULISTHDR *list, NULISTLNK *node);
 extern f32 g_unk009351ac;
 
 // from lb1 gameapi/playeritems_unk.cpp
-void PlayerItems_DropItems(GameObject_s *obj, unsigned __int64 need, unsigned __int64 exclude, i32 all, i32 drop) {
+void PlayerItems_DropItems(GameObject_s *obj, u64 need, u64 exclude, i32 all, i32 drop) {
     if (obj != 0 && need != 0) {
         NULISTHDR *list = (NULISTHDR *)((u8 *)obj + 0xb00);
         PLAYERITEM_s *node;
@@ -5329,7 +5329,7 @@ void PlayerItems_DropItems(GameObject_s *obj, unsigned __int64 need, unsigned __
         for (node = (PLAYERITEM_s *)NuLinkedListGetHead(list); node != 0; node = next) {
             next = (PLAYERITEM_s *)NuLinkedListGetNext(list, &node->link);
             if (all != 0 || (*((u8 *)node + 0x25) & 1) == 0) {
-                unsigned __int64 f = node->type->flags;
+                u64 f = node->type->flags;
                 if ((f & need) != 0 && (f & exclude) == 0) {
                     if (*((u8 *)obj + 0x24c) == 0xff && (f & 1) != 0) {
                         nuvec_s v;
@@ -5851,7 +5851,7 @@ struct Unklb1x_5f4_b50Res {
 
 struct Unklb1x_5f5_2c0Inner {
     char pad0[0x1cc];
-    short ix;
+    i16 ix;
 };
 
 struct Unklb1x_5f5_2c0Mid {
@@ -6005,7 +6005,7 @@ struct Unklb1x_5f5_350Obj {
 
 void FUN_005d96c0(GameObject_s *obj) {
     if (*((u8 *)obj + 0x24c) == 0xff) {
-        PlayerItems_DropItems(obj, (unsigned __int64)-1, 0x20000000, 1, 1);
+        PlayerItems_DropItems(obj, (u64)-1, 0x20000000, 1, 1);
     } else {
         PlayerItems_DropItems(obj, 0x8001, 0x20000000, 0, 0);
     }

@@ -756,6 +756,7 @@ void FUN_00416770(void) {
             }
             if (Obj_CheckSurfaceHeight((struct Obj005f8fb0 *)p) != 0 && p->surf != 0 && (p->surf->flags14 & 0x10) != 0 &&
                 (((Unk4199a0World *)WORLD)->level->flags64 & 0x10000000) != 0) {
+                // NOLINTNEXTLINE(clang-diagnostic-bitfield-constant-conversion)
                 p->fl.grounded = 4194304;
             }
             if ((i32)p->fl.grounded == prev) {
