@@ -38,14 +38,14 @@ struct BoltTypeKw_s {
     i32 rand_angle;                 // 0x3c
     void (*fn[5])(struct bolt_s *); // 0x40, callbacks (BoltSys_FixUpBoltTypes)
     u8 pad54[0x58 - 0x54];
-    unsigned __int64 flags; // 0x58
-    i16 sfx_shoot;          // 0x60
-    i16 sfx_hit;            // 0x62
-    f32 target_dist_near;   // 0x64, squared
-    f32 target_dist_mid;    // 0x68, squared
-    u16 target_deg_near;    // 0x6c
-    u16 target_deg_mid;     // 0x6e
-    u16 target_deg_far;     // 0x70
+    u64 flags;            // 0x58
+    i16 sfx_shoot;        // 0x60
+    i16 sfx_hit;          // 0x62
+    f32 target_dist_near; // 0x64, squared
+    f32 target_dist_mid;  // 0x68, squared
+    u16 target_deg_near;  // 0x6c
+    u16 target_deg_mid;   // 0x6e
+    u16 target_deg_far;   // 0x70
     u8 pad72[0x74 - 0x72];
     nuhspecial_s obj;          // 0x74
     nuhspecial_s glow_obj;     // 0x80
@@ -210,13 +210,13 @@ struct Unklb1x_5e9_5a0 {
     u8 pad4[0x88 - 4];
     nuvec_s partpos;
     u8 pad94[0xf0 - 0x94];
-    unsigned __int64 flags;
+    u64 flags;
 };
 
 struct BoltFlagName_s {
     char *name;
     u32 pad4;
-    unsigned __int64 flag;
+    u64 flag;
 };
 
 struct BTWorld_s {
@@ -385,7 +385,7 @@ struct BoltWorld_s {
 
 struct BoltCInfo_s {
     u8 pad0[8];
-    unsigned __int64 flags; // 0x08
+    u64 flags; // 0x08
 };
 struct nupad_s;
 

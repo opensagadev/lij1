@@ -1287,7 +1287,7 @@ struct Unklb1x_5f4_b50Res {
 
 struct Unklb1x_5f5_2c0Inner {
     char pad0[0x1cc];
-    short ix;
+    i16 ix;
 };
 
 struct Unklb1x_5f5_2c0Mid {

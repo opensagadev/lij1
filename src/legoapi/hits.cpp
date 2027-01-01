@@ -31,7 +31,7 @@ extern "C" f32 FRAMETIME;
 
 typedef struct CHEAT_s {
     u8 pad0[0x8 - 0x0];
-    unsigned __int64 flags; // 0x8
+    u64 flags; // 0x8
 } CHEAT_s;
 
 struct CHEATENTRY_s {
@@ -50,7 +50,7 @@ typedef struct CHEATSYSTEM_s {
     i32 cheats_count;     // 0x04
     i32 i08;              // 0x08
     u32 pad0c;
-    unsigned __int64 flags; // 0x10
+    u64 flags; // 0x10
 } CHEATSYSTEM_s;
 
 extern CHEATSYSTEM_s *CheatSystem;

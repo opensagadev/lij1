@@ -784,4 +784,5 @@ f32 FUN_0042c7e0(ADAPTIVEDIFFICULTY *c) {
         }
         return c->accumulator;
     }
+    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }

@@ -160,9 +160,9 @@ void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer, c
             while (NuFParGetLineW(parser) != 0) {
                 index = NuFParGetInt(parser);
                 if (index > 0 && index < count) {
-                    unsigned short *word;
+                    u16 *word;
                     NuFParGetWordW(parser);
-                    word = (unsigned short *)((TextParser_593560 *)parser)->word_buf;
+                    word = (u16 *)((TextParser_593560 *)parser)->word_buf;
                     length = NuStrLenW(word);
                     if (length > 0) {
                         table[index] = (char *)out;
@@ -205,7 +205,7 @@ void Text_LoadAndFixUpStrings(unsigned char *filename, unsigned char **buffer, c
                                 if (*word < 0x80) {
                                     *out++ = *word;
                                 } else {
-                                    unsigned short c = *word;
+                                    u16 c = *word;
                                     out = NuUTF8CharFromUnicode(out, c);
                                 }
                                 ++word;

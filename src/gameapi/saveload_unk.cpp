@@ -367,7 +367,7 @@ typedef struct vufnt_s VUFNT;
 
 u16 NuQFntEncodeUnicodeChar(VUFNT *font, u16 character);
 
-unsigned char *NuUnicodeCharFromUTF8(unsigned short *dst, unsigned char *src);
+unsigned char *NuUnicodeCharFromUTF8(u16 *dst, unsigned char *src);
 
 i32 Unk_006990c0(void) {
     return saveload_status;
@@ -1849,8 +1849,8 @@ void DrawMenuEntryEx(MENU *menu, char *text, u8 alpha) {
 
 extern "C" i32 PcInput_PortIsKeyboard(i32 port);
 extern "C" i32 PcInput_GetValue_0051ff60();
-extern unsigned short *g_txt_GEN_SELECT;
-extern unsigned short *g_txt_GEN_BACK;
+extern u16 *g_txt_GEN_SELECT;
+extern u16 *g_txt_GEN_BACK;
 extern "C" i32 PcInput_PortIsUC(i32 port);
 extern f32 g_unk0099f02c;
 

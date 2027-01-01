@@ -761,7 +761,7 @@ extern i32 grapple_gizmotype_id;
 
 extern i32 g_unk00935184;
 
-unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
+u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
 
 // AISYS_s is opaque here; only player_1 is evidenced.
 struct AISysPlayer1_s {
@@ -1890,7 +1890,7 @@ f32 Condition_HitPoints(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pa
 f32 Condition_CollidingWithOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *argument) {
     // 0x1f0: colliding-objects mask; 0x1e8: collision identity mask.
     if (packet != NULL && packet->pe4 != NULL && packet->pd0 != NULL &&
-        (*(unsigned __int64 *)((u8 *)packet->pd0 + 0x1f0) & *(unsigned __int64 *)((u8 *)packet->pe4 + 0x1e8)) != 0) {
+        (*(u64 *)((u8 *)packet->pd0 + 0x1f0) & *(u64 *)((u8 *)packet->pe4 + 0x1e8)) != 0) {
         return 1.0f;
     }
     return 0.0f;
@@ -1924,7 +1924,7 @@ f32 Condition_CollidingWithObject(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPA
 
 f32 Condition_Colliding(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char *str, void *data) {
     // 0x1f0: 64-bit mask of objects being collided with.
-    if (packet != NULL && packet->pd0 != NULL && *(unsigned __int64 *)((char *)packet->pd0 + 0x1f0) != 0) {
+    if (packet != NULL && packet->pd0 != NULL && *(u64 *)((char *)packet->pd0 + 0x1f0) != 0) {
         return 1.0f;
     }
     return 0.0f;

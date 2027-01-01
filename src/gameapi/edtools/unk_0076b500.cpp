@@ -703,8 +703,11 @@ struct Unk_ObjectInterface {
 
 // from saga-pc editor/edlevelall.cpp
 struct PlaceableInterface : Unk_ObjectInterface {
+    // NOLINTNEXTLINE(bugprone-virtual-near-miss)
     virtual void V1() = 0;
+    // NOLINTNEXTLINE(bugprone-virtual-near-miss)
     virtual void V2() = 0;
+    // NOLINTNEXTLINE(bugprone-virtual-near-miss)
     virtual void V3() = 0;
     virtual void *GetNextObject(void *object) = 0;
 
@@ -807,6 +810,7 @@ Unk_InterfaceDtorB::~Unk_InterfaceDtorB() {
 
 struct Unk_0076bd30_s : Unk_ObjectInterface {
     Unk_0076bd30_s();
+    // NOLINTNEXTLINE(bugprone-virtual-near-miss)
     virtual void V1() = 0;
 };
 

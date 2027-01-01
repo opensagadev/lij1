@@ -68,14 +68,14 @@ follow LIJ1's layouts.
 ## Ogg and Vorbis
 
 The game links the Xiph Ogg and Vorbis libraries statically, so their code is part of what LIJ1 has to
-match. Their sources are not tracked: `tools/dependencies.py` (`make dependencies`, a part of `make setup`) downloads
-the two releases and puts the files that `config/ogg-vorbis.json` lists into `src/lib/`, unchanged. The archives stay in
-`build/downloads/`, so later runs need no network. Without one, put them there by hand.
+match. Their sources are not tracked: `LIBRARIES` in `tools/settings.py` names the releases, and the tools fetch them from the
+official repositories, unchanged, into `src/lib/` before they compile anything. `vc8/toolchain.json` in `tools/decomp-tools`
+has the commits and the hash of every file.
 
-| folder | release | archive sha256 |
+| folder | release | source |
 |---|---|---|
-| `src/lib/libogg/` | [libogg 1.1.3](https://downloads.xiph.org/releases/ogg/libogg-1.1.3.tar.gz) | `bae29e79fbc50bbedf1235852094b71c8c910a1ef0cd42fe4163b7b545630b65` |
-| `src/lib/libvorbis/` | [libvorbis 1.2.0](https://downloads.xiph.org/releases/vorbis/libvorbis-1.2.0.tar.gz) | `6eb7040048e35448fe224fa3fd993eb4e49a905c57893886082f1674d43b0e73` |
+| `src/lib/libogg/` | libogg 1.1.3 | [xiph/ogg](https://github.com/xiph/ogg) |
+| `src/lib/libvorbis/` | libvorbis 1.2.0 | [xiph/vorbis](https://github.com/xiph/vorbis) |
 
 The exe names its version itself: `Xiph.Org libVorbis I 20070622` is 1.2.0. The licenses are in each folder's `COPYING`.
 

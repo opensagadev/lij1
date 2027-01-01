@@ -1919,6 +1919,7 @@ StdString::StdString(const char *s) {
 }
 
 void ThrowVectorTooLong() {
+    // NOLINTNEXTLINE(cert-err60-cpp)
     throw LengthErrorLike(StrTmpView("vector<T> too long", 0x12).self());
 }
 

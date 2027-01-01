@@ -74,7 +74,7 @@ struct AreaSaveEntrylb1x00648de0 {
 
 struct AreaListlb1x00648de0 {
     char pad0[4];
-    short idx[10];
+    i16 idx[10];
     char pad1[1];
     u8 count;
 };

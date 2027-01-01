@@ -114,6 +114,7 @@ struct NuPadUnk006ae2e0 {
     NuPadUnk006ae2e0(int *pool, int size);
     NuPadUnk006ae2e0(int size);
     ~NuPadUnk006ae2e0();
+    // NOLINTNEXTLINE(google-runtime-int)
     void setExternalMemoryPool(void *pool, unsigned long size);
     void SetPool(int *pool, int size);
 };
@@ -126,7 +127,7 @@ struct NuPadUnk006b4360 {
     int b;
 };
 
-typedef unsigned short NUWCHAR;
+typedef u16 NUWCHAR;
 
 typedef struct nustring_s {
     char *id;
@@ -712,7 +713,7 @@ struct nufile_info_s {
     char day;    // 0x13
     char month;  // 0x14
     char pad15;
-    short year; // 0x16
+    i16 year; // 0x16
 };
 
 int NuFileIsNewer(nufile_info_s *first, nufile_info_s *second) {
@@ -769,14 +770,14 @@ int NuFileGetEndianSwap(void) {
 
 static void NuFileEndianSwap16(void *value) {
     unsigned char *value_ptr;
-    unsigned short swapped;
+    u16 swapped;
     unsigned char *swap_ptr;
 
     value_ptr = (unsigned char *)value;
     swap_ptr = (unsigned char *)&swapped;
     swap_ptr[0] = value_ptr[1];
     swap_ptr[1] = value_ptr[0];
-    *((unsigned short *)value) = swapped;
+    *((u16 *)value) = swapped;
 }
 
 static void NuFileEndianSwap32(void *value) {
@@ -821,16 +822,16 @@ unsigned int NuFileWriteUnsignedInt(int file, unsigned int value) {
     return NuFileWrite(file, &tmp, sizeof(unsigned int));
 }
 
-int NuFileWriteShort(int file, short value) {
-    short tmp = value;
+int NuFileWriteShort(int file, i16 value) {
+    i16 tmp = value;
     if (NuFile_SwapEndianOnWrite != 0) {
         NuFileEndianSwap16(&tmp);
     }
     return NuFileWrite(file, &tmp, sizeof(tmp));
 }
 
-int NuFileWriteUnsignedShort(int file, unsigned short value) {
-    unsigned short tmp = value;
+int NuFileWriteUnsignedShort(int file, u16 value) {
+    u16 tmp = value;
     if (NuFile_SwapEndianOnWrite != 0) {
         NuFileEndianSwap16(&tmp);
     }
@@ -932,9 +933,9 @@ struct NUDATFILEINFO {
 };
 
 struct NUDFNODE {
-    short child_idx;   // 0x0
-    short sibling_idx; // 0x2
-    char *name;        // 0x4
+    i16 child_idx;   // 0x0
+    i16 sibling_idx; // 0x2
+    char *name;      // 0x4
 };
 
 struct NUDATHDR {
@@ -950,8 +951,8 @@ struct NUDATHDR {
     int hashes_len;                  // 0x24
     char *hashes;                    // 0x28
     NUDATOPENFILEINFO open_files[8]; // 0x30
-    short unknown;                   // 0xb0
-    short mode;                      // 0xb2
+    i16 unknown;                     // 0xb0
+    i16 mode;                        // 0xb2
     int unknown2;                    // 0xb4
     int unknown3;                    // 0xb8
     char *name;                      // 0xbc
@@ -1436,7 +1437,7 @@ typedef struct _nugenericpad_s {
 // NuToLowerW, NuStrCatW, NuStrNCatW, NuStrCpyW, NuStrNCpyW, NuStrChrW,
 // NuStrRChrW, NuStrLenW, NuStrStrW, NuStrCmpW) -------------------------------
 
-typedef unsigned short NUWCHAR;
+typedef u16 NUWCHAR;
 
 // Integer expression parser (saga nu2api/nucore/nurdpi.cpp).
 typedef int nurdpgetvarfn(char *name, float *fvalue, int *ivalue);

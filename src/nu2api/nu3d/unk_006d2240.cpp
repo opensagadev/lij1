@@ -625,10 +625,12 @@ void VecTidy006d30c0::Tidy3() {
 }
 
 void FUN_006d31b0(void) {
+    // NOLINTNEXTLINE(cert-err60-cpp)
     throw std::length_error("vector<T> too long");
 }
 
 void FUN_006d3230(void) {
+    // NOLINTNEXTLINE(cert-err60-cpp)
     throw std::length_error("vector<T> too long");
 }
 
@@ -770,8 +772,9 @@ inline Iter006d3950 &Iter006d3950::operator+=(int off) {
 }
 
 namespace std {
+    // NOLINTNEXTLINE(cert-dcl58-cpp)
     template <class T> T *_Allocate(unsigned int n, T *);
-}
+} // namespace std
 
 struct Pair8 {
     u32 a;

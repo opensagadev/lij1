@@ -122,6 +122,7 @@ void *Technos_FindTgt(TechnoTarget_s *techno) {
             Unk_005a63b0(0);
             break;
     }
+    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }
 
 extern i32 obstacle_gizmotype_id;

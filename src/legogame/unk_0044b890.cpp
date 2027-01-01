@@ -682,7 +682,7 @@ extern f32 g_unk00ac16a0;
 
 struct Unk_WorldApiObjSys {
     u8 pad0[8];
-    unsigned __int64 line_of_sight[64]; // 0x08, bit per object index
+    u64 line_of_sight[64]; // 0x08, bit per object index
 };
 
 struct AILocatorSetIds_s {
@@ -1104,7 +1104,7 @@ f32 Condition_TakeOverTargetInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *proce
         if (packet->pd0->obj != NULL) {
             target = packet->pd0->obj->takeover_target;
         }
-        if (((AISysPlayer1_s *)sys)->player_1 != NULL && target != NULL && (target->area_mask & ((unsigned __int64)1 << index)) != 0) {
+        if (((AISysPlayer1_s *)sys)->player_1 != NULL && target != NULL && (target->area_mask & ((u64)1 << index)) != 0) {
             return 1.0f;
         }
     }
@@ -1116,11 +1116,11 @@ f32 Condition_EitherPlayerInMyTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *proce
     AISysPlayer1_s *system = (AISysPlayer1_s *)sys;
     if (system != NULL && AREA != NULL) {
         if (system->player_1 != NULL && AREA->owner != NULL &&
-            (system->player_1->area_mask & ((unsigned __int64)1 << (AREA - AREA->owner->areas))) != 0) {
+            (system->player_1->area_mask & ((u64)1 << (AREA - AREA->owner->areas))) != 0) {
             return 1.0f;
         }
         if (system->player_2 != NULL && AREA->owner != NULL &&
-            (system->player_2->area_mask & ((unsigned __int64)1 << (AREA - AREA->owner->areas))) != 0) {
+            (system->player_2->area_mask & ((u64)1 << (AREA - AREA->owner->areas))) != 0) {
             return 1.0f;
         }
     }
@@ -1141,7 +1141,7 @@ f32 Condition_AnyPartyInTriggerArea(AISYS_s *sys, AISCRIPTPROCESS_s *process, AI
         if (area != NULL) {
             for (i32 i = 0; i < 8; i++) {
                 GameObject_s *obj = Player[i];
-                if (obj != NULL && area->owner != NULL && (obj->area_mask & ((unsigned __int64)1 << (area - area->owner->areas))) != 0) {
+                if (obj != NULL && area->owner != NULL && (obj->area_mask & ((u64)1 << (area - area->owner->areas))) != 0) {
                     return 1.0f;
                 }
             }
@@ -1360,14 +1360,12 @@ f32 Condition_GotOpponentLOS(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_
         object = packet->pd0->obj;
         if (object->b9db == 0x1b) {
             opponent = object->force_target;
-            if (opponent != NULL &&
-                (WORLD->api_object_sys->line_of_sight[OWNER(packet)->b259] & ((unsigned __int64)1 << opponent->b259)) != 0) {
+            if (opponent != NULL && (WORLD->api_object_sys->line_of_sight[OWNER(packet)->b259] & ((u64)1 << opponent->b259)) != 0) {
                 return 1.0f;
             }
         } else {
             opponent = (GameObject_s *)packet->pe4;
-            if (opponent != NULL &&
-                (WORLD->api_object_sys->line_of_sight[OWNER(packet)->b259] & ((unsigned __int64)1 << opponent->b259)) != 0) {
+            if (opponent != NULL && (WORLD->api_object_sys->line_of_sight[OWNER(packet)->b259] & ((u64)1 << opponent->b259)) != 0) {
                 return 1.0f;
             }
         }

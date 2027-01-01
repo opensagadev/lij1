@@ -182,7 +182,7 @@ struct TurretUpdateBoltType {
 
 struct TurretBolt {
     u8 pad0[0xf0];
-    unsigned __int64 flags; // 0xf0
+    u64 flags; // 0xf0
 };
 
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
@@ -358,7 +358,7 @@ struct TurretTargetSet {
 
 struct TurretTargetBoltType {
     u8 pad0[0x58];
-    unsigned __int64 flags; // 0x58
+    u64 flags; // 0x58
     u8 pad60[0x64 - 0x60];
     f32 near_distance; // 0x64
     f32 mid_distance;  // 0x68
@@ -399,7 +399,7 @@ struct BoltHitBolt {
     u8 pad94[0xac - 0x94];
     nuvec_s direction; // 0xac
     u8 padb8[0xf0 - 0xb8];
-    unsigned __int64 flags; // 0xf0
+    u64 flags; // 0xf0
     u8 padf8[0x100 - 0xf8];
     u16 platform_id; // 0x100
     u8 pad102;
@@ -540,7 +540,7 @@ struct BTWorld_s;
 struct bolt_s;
 struct BoltTypeKw_s;
 
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 
 i32 SphereSphereOverlap(nuvec_s *a, f32 radius_a, nuvec_s *b, f32 radius_b);
 

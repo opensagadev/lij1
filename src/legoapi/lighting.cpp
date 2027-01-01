@@ -119,7 +119,7 @@ struct Unk63e9b0Owner {
     GameObject_s *owner;
 };
 
-unsigned __int64 Cheats_CheckFlags(unsigned __int64 flags);
+u64 Cheats_CheckFlags(u64 flags);
 extern f32 g_unk00965868;
 extern f32 g_unk0096586c;
 extern f32 g_unk00965870;

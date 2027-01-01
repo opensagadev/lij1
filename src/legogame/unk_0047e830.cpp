@@ -202,9 +202,9 @@ struct GameObject_s {
     f32 radius; // 0x1dc, PartyMemberInWay: sphere radius - 0.125
     f32 height; // 0x1e0, GameObjectDimensions
     u8 pad1e4[0x1e8 - 0x1e4];
-    unsigned __int64 collide_mask; // 0x1e8, CollidingWithObject: what I am
-    unsigned __int64 collide_with; // 0x1f0, CollidingWithObject: what I touch
-    u32 flags1f8;                  // 0x1f8
+    u64 collide_mask; // 0x1e8, CollidingWithObject: what I am
+    u64 collide_with; // 0x1f0, CollidingWithObject: what I touch
+    u32 flags1f8;     // 0x1f8
 
     union {
         u32 flags1fc; // 0x1fc
@@ -245,8 +245,8 @@ struct GameObject_s {
     u8 b258;   // 0x258, GameObjectDimensions
     u8 b259;   // 0x259, object index (bit in collide_mask)
     u8 pad5b[0x270 - 0x25a];
-    unsigned __int64 mask270;   // 0x270, bit per object (RemoveGameObject)
-    unsigned __int64 area_mask; // 0x278, bit per AI trigger area
+    u64 mask270;   // 0x270, bit per object (RemoveGameObject)
+    u64 area_mask; // 0x278, bit per AI trigger area
     u8 pad280[0x290 - 0x280];
 
     union {
@@ -367,9 +367,9 @@ struct GameObject_s {
     u8 pad9ee[0x9f4 - 0x9ee];
     u8 sock_angles[4]; // 0x9f4, ComplexSockAngles out
     u8 pad12[0xb38 - 0x9f8];
-    unsigned __int64 carried_item_flags; // 0xb38, PlayerItems_GetAllCarriedItemFlags
+    u64 carried_item_flags; // 0xb38, PlayerItems_GetAllCarriedItemFlags
     u8 pad12b[0xb48 - 0xb40];
-    unsigned __int64 ub48; // 0xb48, Condition_GotGun
+    u64 ub48; // 0xb48, Condition_GotGun
     u8 padb50[0xb88 - 0xb50];
     struct SCOREMULTIPLIER_s *score_multiplier; // 0xb88
     u8 pad12c[0xb98 - 0xb8c];
@@ -462,8 +462,8 @@ struct GameObject_s {
     GameObject_s *fire_target13b8; // 0x13b8, Action_FollowDirection
     GameObject_s *takeover_target; // 0x13bc
     u8 pad13c0[0x13c8 - 0x13c0];
-    unsigned __int64 mask13c8;  // 0x13c8, bit per object (RemoveGameObject)
-    unsigned __int64 mask13d0;  // 0x13d0, bit per object (RemoveGameObject)
+    u64 mask13c8;               // 0x13c8, bit per object (RemoveGameObject)
+    u64 mask13d0;               // 0x13d0, bit per object (RemoveGameObject)
     GameObject_s *alert_target; // 0x13d8, Action_SetSide clears
     f32 alert_target_timer;     // 0x13dc
     f32 current_speed_mul;      // 0x13e0

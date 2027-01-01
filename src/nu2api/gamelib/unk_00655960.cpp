@@ -1289,6 +1289,7 @@ i32 SockParseName(NUFPAR *parser, void *) {
     if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 0x10) {
         return NuStrCpy((char *)sockpar_sock + 0xe0, parser->word_buf);
     }
+    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }
 
 extern "C" i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 flags);

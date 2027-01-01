@@ -6655,6 +6655,7 @@ __int64 FUN_00683f90(Unk6ad660Dst *dst, Unk6ad900Buf *buf) {
         nodes[q->b[i]].prev = 0;
         nodes[q->b[i]].f14 = (nodes[q->b[i]].f14 & 0xfffffffd) | 1;
         nodes[q->b[i]].idx = q->b[i];
+        // NOLINTNEXTLINE(clang-diagnostic-bitfield-constant-conversion)
         nodes[q->b[i]].par = 31;
         e = (q->m[1] | q->m[0]) & 0xdfffffff;
         if (e != 0 && (e & dst->i24) == 0) {
@@ -7016,6 +7017,7 @@ void FUN_00684fc0(i32 index) {
 
 void NuThreadSignalRecieve(i32 thread);
 
+// NOLINTNEXTLINE(google-runtime-int)
 unsigned long __stdcall FUN_00685150(void *param) {
     while (1) {
         i32 count = g_unk00ad6060;
@@ -9560,7 +9562,7 @@ void xInclude(struct nufpar_s *parser) {
 
 struct LAPNode {
     char pad0[0xc];
-    short f0c;
+    i16 f0c;
     char pad0e[0x32];
     u32 flags;
 };
@@ -10249,8 +10251,10 @@ i32 Action_ClearInterrupt(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s
     return 1;
 }
 
+// NOLINTNEXTLINE(google-runtime-int)
 i32 NuThreadCreate(unsigned long(__stdcall *func)(void *), void *param, i32 priority);
 
+// NOLINTNEXTLINE(google-runtime-int)
 unsigned long __stdcall FUN_00685150(void *param);
 extern i32 g_ad6224;
 extern char *AiLevelPathName;
@@ -13849,7 +13853,7 @@ __declspec(align(16)) struct BugPitDrawMtx {
 struct BugPitDrawPos {
     float x, y, z;
     char pad[0xc];
-    short rot;
+    i16 rot;
     void DrawAt(void *sp, struct BugPitDrawOwner *owner);
 };
 
@@ -13999,8 +14003,8 @@ struct BugPitProcNode {
     float best;
     float tx;
     float tz;
-    short yaw;
-    short flag;
+    i16 yaw;
+    i16 flag;
     BugPitProcNode *next;
     float *FUN_00694330(void *owner);
     void FUN_00693d60(void *owner);
@@ -14318,7 +14322,7 @@ void BugPitProcNode::FUN_006945e0(void *owner, float f, void *sp) {
         best = d2;
     }
     u16 ang = NuAtan2D(d.x, d.z);
-    short diff = (u16)(ang - yaw);
+    i16 diff = (u16)(ang - yaw);
     float k;
     if (diff > 0x1555) {
         k = 65536.0f;
@@ -14329,7 +14333,7 @@ void BugPitProcNode::FUN_006945e0(void *owner, float f, void *sp) {
     } else {
         k = 16384.0f;
     }
-    yaw += (short)(k * f);
+    yaw += (i16)(k * f);
     BugPitDrawMtx mtx;
     NuMtxSetRotationY((numtx_s *)&mtx, yaw + 0x8000);
     AIVec v;

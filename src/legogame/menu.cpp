@@ -623,7 +623,7 @@ extern "C" {
 
     extern f32 g_unk00916030;
     extern f32 g_unk0091602c;
-    extern unsigned short *g_txt_GEN_PCPRESSSTARTFE;
+    extern u16 *g_txt_GEN_PCPRESSSTARTFE;
     extern f32 newgamealpha;
     void FUN_004b3200(void);
 

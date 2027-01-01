@@ -256,9 +256,9 @@ struct MGO_Obj_s {
     nuvec_s upper_position; // 0x190
     nuvec_s lower_position; // 0x19c
     u8 pad1a8[0x1e8 - 0x1a8];
-    unsigned __int64 collide_mask; // 0x1e8
-    unsigned __int64 contact_mask; // 0x1f0
-    u32 flags1f8;                  // 0x1f8
+    u64 collide_mask; // 0x1e8
+    u64 contact_mask; // 0x1f0
+    u32 flags1f8;     // 0x1f8
 
     union {
         u32 flags1fc; // 0x1fc
@@ -280,7 +280,7 @@ struct MGO_Obj_s {
     u8 pad258;
     u8 index; // 0x259
     u8 pad25a[0x270 - 0x25a];
-    unsigned __int64 mask270; // 0x270
+    u64 mask270; // 0x270
     u8 pad278[0x290 - 0x278];
     u8 process290[0x338 - 0x290];
     void *locator; // 0x338
@@ -337,10 +337,10 @@ struct MGO_Obj_s {
     MGO_Obj_s *reciprocal_target;      // 0x13bc
     void (*tag_callback)(MGO_Obj_s *); // 0x13c0
     u8 pad13c4[0x13c8 - 0x13c4];
-    unsigned __int64 mask13c8; // 0x13c8
-    unsigned __int64 mask13d0; // 0x13d0
-    u32 u13d8;                 // 0x13d8
-    f32 f13dc;                 // 0x13dc
+    u64 mask13c8; // 0x13c8
+    u64 mask13d0; // 0x13d0
+    u32 u13d8;    // 0x13d8
+    f32 f13dc;    // 0x13dc
     u8 pad13e0[0x140c - 0x13e0];
 
     union {

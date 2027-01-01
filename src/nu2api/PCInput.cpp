@@ -1,5 +1,5 @@
 // nu2api/PCInput.cpp: from saga-pc's file of that name (tools/mapping/port.py).
-#define _WIN32_WINNT 0x0501 // NOLINT(readability-identifier-naming): SDK-required Windows XP API selector.
+#define _WIN32_WINNT 0x0501
 #include <WbemIdl.h>
 #include <stdio.h>
 #include <string.h>
@@ -238,7 +238,7 @@ struct Unk0050cc30Area {
 
 struct Unk0050daa0Obj {
     char pad0[0x278];
-    unsigned __int64 area_mask; // 0x278
+    u64 area_mask; // 0x278
 };
 
 struct Unk0050cc30AiSys {

@@ -37,7 +37,7 @@ void Free_Bink_shaders(void) {
 }
 
 struct Unk595Buffer {
-    virtual long __stdcall QueryInterface(const void *iid, void **object);
+    virtual i32 __stdcall QueryInterface(const void *iid, void **object);
     virtual u32 __stdcall AddRef();
     virtual u32 __stdcall Release();
     virtual void *__stdcall GetBufferPointer();

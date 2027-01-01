@@ -64,7 +64,7 @@ struct NuPadCurvePoint {
 
 extern int g_nuPadUnk9707bc;
 extern int g_nuPadUnk9707e8;
-extern short g_nuPadUnkb0386c; // CurrentStringBank
+extern i16 g_nuPadUnkb0386c; // CurrentStringBank
 
 extern "C" void *NuAlloc(int size, const char *file, int line);
 
@@ -82,6 +82,7 @@ struct NuPadUnk006ae2e0 {
     NuPadUnk006ae2e0(int *pool, int size);
     NuPadUnk006ae2e0(int size);
     ~NuPadUnk006ae2e0();
+    // NOLINTNEXTLINE(google-runtime-int)
     void setExternalMemoryPool(void *pool, unsigned long size);
     void SetPool(int *pool, int size);
 };
@@ -126,7 +127,7 @@ struct NuPadUnk006b4360 {
     int b;
 };
 
-typedef unsigned short NUWCHAR;
+typedef u16 NUWCHAR;
 
 typedef struct nustring_s {
     char *id;
@@ -153,16 +154,16 @@ static char *NuStrRChr(char *s, char c) {
     return 0;
 }
 
-int NuAsciiToUnicode(unsigned short *dst, const char *src);
+int NuAsciiToUnicode(u16 *dst, const char *src);
 
-int NuStrLenW(const unsigned short *s);
+int NuStrLenW(const u16 *s);
 
 #pragma auto_inline(off)
 #pragma auto_inline(on)
 
 // Inline twin of NuAsciiToUnicode: the original inlines the conversion in
 // NuStringTableSaveCharacterList but calls it out of line elsewhere.
-static __forceinline int NuAsciiToUnicodeInl(unsigned short *dst, const char *src) {
+static __forceinline int NuAsciiToUnicodeInl(u16 *dst, const char *src) {
     int n = 0;
     *dst = 0;
     if (src) {
@@ -650,7 +651,7 @@ struct nufile_info_s {
     char day;    // 0x13
     char month;  // 0x14
     char pad15;
-    short year; // 0x16
+    i16 year; // 0x16
 };
 
 static void NuFreeFPar(NUFPAR *parser) {
@@ -663,11 +664,11 @@ static int old_line_pos;
 #define CLAMP_WIDE_WORD(pos) pos &((parser->word_buf_size >> 1) - 1)
 
 static int NuFParGetWordW(NUFPAR *parser) {
-    unsigned short *line = (unsigned short *)parser->line_buf;
-    unsigned short *word = (unsigned short *)parser->word_buf;
+    u16 *line = (u16 *)parser->line_buf;
+    u16 *word = (u16 *)parser->word_buf;
     int len = 0;
     int in_quoted_text = 0;
-    unsigned short c;
+    u16 c;
 
     old_line_pos = parser->line_pos;
     while (line[CLAMP_WIDE_LINE(parser->line_pos)] != 0) {
@@ -741,9 +742,9 @@ struct NUDATFILEINFO {
 };
 
 struct NUDFNODE {
-    short child_idx;   // 0x0
-    short sibling_idx; // 0x2
-    char *name;        // 0x4
+    i16 child_idx;   // 0x0
+    i16 sibling_idx; // 0x2
+    char *name;      // 0x4
 };
 
 struct NUDATHDR {
@@ -759,8 +760,8 @@ struct NUDATHDR {
     int hashes_len;                  // 0x24
     char *hashes;                    // 0x28
     NUDATOPENFILEINFO open_files[8]; // 0x30
-    short unknown;                   // 0xb0
-    short mode;                      // 0xb2
+    i16 unknown;                     // 0xb0
+    i16 mode;                        // 0xb2
     int unknown2;                    // 0xb4
     int unknown3;                    // 0xb8
     char *name;                      // 0xbc
@@ -918,7 +919,7 @@ static __forceinline __int64 NuFileSeekStart(int file, __int64 offset) {
 // Resume}, NuIsRenderingPossible, NuTimeBarSetRender, NuRndrSwapScreenEx,
 // NuTimeBarSlotSetEx, NuPostEffectTiming, NuMovieGrabFrame, NuScreenDump,
 // NuRndrFrameLights::Reset).
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+extern "C" __declspec(dllimport) void __stdcall Sleep(ULONG ms);
 
 extern "C" i32 NuRndrBeginScene(i32);
 
@@ -1502,14 +1503,14 @@ static void NuPadUpdatePads(void) {
 // NuToLowerW, NuStrCatW, NuStrNCatW, NuStrCpyW, NuStrNCpyW, NuStrChrW,
 // NuStrRChrW, NuStrLenW, NuStrStrW, NuStrCmpW) -------------------------------
 
-typedef unsigned short NUWCHAR;
+typedef u16 NUWCHAR;
 // --- bad word filter (saga nustring_c.cpp) ----------------------------------
 
-static unsigned short bad_equiv[][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i', '1'}, {'l', '1'}, {'o', '0'}, {'t', '7'}, {0, 0}};
-extern unsigned short *bad_fluff;
+static u16 bad_equiv[][2] = {{'a', '@'}, {'a', '4'}, {'e', '3'}, {'i', '1'}, {'l', '1'}, {'o', '0'}, {'t', '7'}, {0, 0}};
+extern u16 *bad_fluff;
 static NUWCHAR **BadWords;
 
-static int NuStringCharEquiv(unsigned short a, unsigned short b) {
+static int NuStringCharEquiv(u16 a, u16 b) {
     int i = 0;
     if (a == b) {
         return 1;

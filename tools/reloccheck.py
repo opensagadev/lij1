@@ -42,7 +42,7 @@ import match  # noqa: E402,F401  (puts the shared tools on the path)
 import progress  # noqa: E402
 
 ILT_LO, ILT_HI = progress.THUNKS
-CRT = {}
+CRT = {}  # {symbol: address} of library functions that config/symbols.csv has no row for
 
 sys.modules.setdefault("reloccheck", sys.modules[__name__])  # one copy for both, also as a command
 from annotated.relocations import *  # noqa: E402,F403

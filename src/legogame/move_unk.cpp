@@ -637,6 +637,7 @@ i32 Unk4bfdf0::run() {
     }
     f32 m = p->f1e0 > p->f1dc ? p->f1e0 : p->f1dc;
     FUN_005dbd90(p, p->f80, m, 10, 0.0f);
+    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }
 
 void PlayJumpSfx(GameObject_s *object_, i32 type);

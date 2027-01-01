@@ -3,14 +3,8 @@
 
 The steps are in tools/decomp-tools/annotated/func.py; --help lists them. How to work with them: docs/matching.md.
 """
-import sys
-from pathlib import Path
-
-HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE), str(HERE / "decomp-tools")]
-if not (HERE / "decomp-tools/annotated/func.py").is_file():
-    sys.exit("tools/decomp-tools is empty or old: run git submodule update --init tools/decomp-tools")
-from annotated import func  # noqa: E402
+import progress  # noqa: F401  (puts the shared tools on the path)
+from annotated import func
 
 if __name__ == "__main__":
-    func.run("res/orig/LEGOIndy.exe")
+    func.run(progress.EXE.relative_to(progress.ROOT).as_posix())

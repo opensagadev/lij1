@@ -525,7 +525,7 @@ i32 Players_BothActive() {
 
 typedef struct bolt {
     u8 pad0[0xf0];
-    unsigned __int64 flags; // 0xf0
+    u64 flags; // 0xf0
 } bolt;
 
 i32 Player_HasDoubleBoltDamage(GameObject_s *object);

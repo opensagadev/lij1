@@ -154,8 +154,8 @@ struct Unk65efe0Vtx {
 extern i32 g_unk00ad2c80;
 
 struct Unk65f0d0Hdr {
-    short count;
-    short off;
+    i16 count;
+    i16 off;
     i32 pad4;
     char *data;
 };
@@ -169,8 +169,8 @@ extern "C" i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *
 extern i32 g_unk009c41d8;
 
 struct Unk65efe0Entry {
-    short count;
-    short off;
+    i16 count;
+    i16 off;
     i32 pad4;
     char *data;
 };
@@ -819,7 +819,7 @@ struct TurretUpdateBoltType {
 
 struct TurretBolt {
     u8 pad0[0xf0];
-    unsigned __int64 flags; // 0xf0
+    u64 flags; // 0xf0
 };
 
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);

@@ -1276,6 +1276,7 @@ Unk_005883c0_s::Unk_005883c0_s() {
     field_08 = 0;
 }
 
+// NOLINTNEXTLINE(performance-unnecessary-value-param)
 Unk5883d0Node *Unk5883d0Node::Find(Unk005884c0Str key) {
     Unk5883d0Queue q;
     q.head = 0;
@@ -2036,7 +2037,7 @@ void Unk_005893c0_s::Clear() {
     flag = 0;
 }
 
-extern "C" __declspec(dllimport) void __stdcall Sleep(unsigned long ms);
+extern "C" __declspec(dllimport) void __stdcall Sleep(ULONG ms);
 
 // from lb1 nu2api/nu3d/unk_00593480.cpp
 static void Unk_005893d0(u32 ms) {

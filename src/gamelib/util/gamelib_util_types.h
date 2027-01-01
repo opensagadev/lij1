@@ -448,6 +448,7 @@ class NetListenerInterface {
     virtual ~NetListenerInterface() {
     }
 
+    // NOLINTNEXTLINE(performance-unnecessary-value-param)
     virtual void Receive(NETMESSAGE message, u8 channel, const V2Peer &peer) {
     }
 

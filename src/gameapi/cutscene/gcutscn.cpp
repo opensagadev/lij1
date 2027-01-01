@@ -1050,7 +1050,7 @@ unsigned char g_unk_029f3c65;
 // Sequence header: items pointer, then a 16-bit count.
 struct GCutsceneSeq {
     void *items;
-    unsigned short count;
+    u16 count;
 };
 
 struct GCutsceneData {
@@ -2058,7 +2058,7 @@ i32 NuGCutLocatorIsVisble_3(CutLoadLocatorView *locator, f32 frame, f32 *scale, 
     }
     values = NuAnimCurveExtractAllNodeCurves_3(locator->animation, 0, frame, filter);
     if (locator->animation->curve_count == 4) {
-        // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds half away from zero.
+        // rounds half away from zero.
         return values[3] < 0.0f ? (i32)((f64)values[3] - 0.5) : (i32)((f64)values[3] + 0.5);
     }
     result = (i32)(values[7] < 0.0f ? (f64)values[7] - 0.5 : (f64)values[7] + 0.5);
@@ -2737,7 +2737,7 @@ static void CutSceneRigidFixUpExtra(void *gscene, CUT_SCENE_LOAD *scene) {
 
 struct CutSysView {
     char *items;
-    unsigned short count;
+    u16 count;
 };
 
 struct CutObjView {
@@ -3080,7 +3080,7 @@ struct CutCamView {
 
 struct CutCharSys {
     char *characters;
-    unsigned short count;
+    u16 count;
 };
 
 struct CutScnView {
@@ -4941,6 +4941,7 @@ unsigned char *ResetUnk006ce710Entry(Unk006a5750 *o, const char *key) {
             }
         }
     }
+    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }
 
 extern "C" unsigned char CutSceneCameraCTRL;
@@ -5749,9 +5750,9 @@ static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance, CUT
     position.x = matrices[0].m30;
     position.y = matrices[0].m31;
     position.z = matrices[0].m32;
-    // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds half away from zero.
+    // rounds half away from zero.
     first = values[3] < 0.0f ? (i32)((f64)values[3] - 0.5) : (i32)((f64)values[3] + 0.5);
-    // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds half away from zero.
+    // rounds half away from zero.
     second = values[4] < 0.0f ? (i32)((f64)values[4] - 0.5) : (i32)((f64)values[4] + 0.5);
     if (state->secondary_material != 0) {
         if (first != 0) {
@@ -5831,7 +5832,7 @@ static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance, CUT
             state->blend = 0.0f;
         }
     }
-    // NOLINTNEXTLINE(bugprone-incorrect-roundings): rounds the blend to the
+    // rounds the blend to the
     // nearest frame.
     selected_frame = (i32)((f64)state->blend + 0.5);
     if (selected_frame < minimum_frame) {

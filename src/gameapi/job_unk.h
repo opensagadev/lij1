@@ -264,7 +264,7 @@ extern Unk5864b0 g_unk00a32048;
 extern i32 g_unk00a8e850;
 extern Unk00586570Obj *g_unk00a8e858;
 extern Unk005856a0Obj *g_unk00a8e85c;
-extern unsigned __int64 g_unk00a8e860;
+extern u64 g_unk00a8e860;
 extern i32 g_unk00a8e868;
 extern u32 g_unk00a8e86c[3];
 extern u32 g_unk00a8e878;

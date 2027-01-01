@@ -376,8 +376,8 @@ struct Unk6385e0Vtx {
 };
 
 struct Unk65efe0Entry {
-    short count;
-    short off;
+    i16 count;
+    i16 off;
     i32 pad4;
     char *data;
 };
@@ -430,15 +430,15 @@ struct Unk65efe0Vtx {
 extern i32 g_unk00ad2c80;
 
 struct Unk65f0d0Hdr {
-    short count;
-    short off;
+    i16 count;
+    i16 off;
     i32 pad4;
     char *data;
 };
 
 struct Unklb1x_65f_0d0Hdr {
-    short count;
-    short off;
+    i16 count;
+    i16 off;
     i32 pad4;
     char *data;
 };

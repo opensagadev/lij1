@@ -168,8 +168,8 @@ extern "C" {
     extern i32 NuQFntScanY;
     extern i32 SceneUploadBufferSizePC;
     extern const char SceneUploadSourcePathPC[57];
-#define nudlist_flags (display_list_manager.dynamic_scene.render_flags)    // NOLINT(readability-identifier-naming)
-#define nudlist_field_e58 (display_list_manager.dynamic_scene.native_word) // NOLINT(readability-identifier-naming)
+#define nudlist_flags (display_list_manager.dynamic_scene.render_flags)
+#define nudlist_field_e58 (display_list_manager.dynamic_scene.native_word)
     void PCDeviceDrawPrimitiveUPPc(i32, u32, const void *, u32);
     extern const char NuTexturePhongCubePath[];
 
@@ -215,7 +215,6 @@ extern "C" {
 }
 #endif
 
-// NOLINTNEXTLINE(readability-identifier-naming)
 #define PcBootDefaultFramebuffer (PcBootFramebuffers.fields.default_framebuffer)
 #ifdef __cplusplus
 extern "C" {

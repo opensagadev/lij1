@@ -249,8 +249,8 @@ Unk663db0Entry *RideObject_FindByObj(GameObject_s *key) {
 }
 
 struct Unk63c9d0Id {
-    short pad0;
-    unsigned short val;
+    i16 pad0;
+    u16 val;
 };
 
 struct Unk63c9d0Node {
@@ -281,7 +281,7 @@ struct Unk663e30Ent {
 
 struct Unk63c9d0Obj {
     char pad0[0x24a];
-    unsigned short id;
+    u16 id;
 };
 
 Unk663db0Entry *RideObject_FindAvailable(Unk63c9d0Obj *obj, int flag) {
@@ -291,9 +291,9 @@ Unk663db0Entry *RideObject_FindAvailable(Unk63c9d0Obj *obj, int flag) {
         if (E.ref && E.f24 == 1 && E.f8 == 0) {
             Unk63c9d0Node *n = E.ref->mid->list;
             if (n) {
-                unsigned short id = obj->id;
+                u16 id = obj->id;
                 do {
-                    if ((short)id != -1 && id == n->id->val) {
+                    if ((i16)id != -1 && id == n->id->val) {
                         if (flag == 0 || E.f25 != 0) {
                             return &lbl_00ad2da8[i];
                         }
@@ -463,8 +463,8 @@ struct Unk663fb0Plr {
 };
 
 struct Unk663e30Id {
-    short pad0;
-    unsigned short val;
+    i16 pad0;
+    u16 val;
 };
 
 struct Unk663e30Node {

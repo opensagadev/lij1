@@ -35,18 +35,18 @@ struct NuParse {
 struct NuTexAnmProg {
     int f0;
     int f4;
-    char name[0x20];       // 0x08
-    int onSignal[0x20];    // 0x28
-    int offSignal[0x20];   // 0xa8
-    unsigned int onMask;   // 0x128
-    unsigned int offMask;  // 0x12c
-    short labelName[0x20]; // 0x130
-    short labelOp[0x20];
+    char name[0x20];      // 0x08
+    int onSignal[0x20];   // 0x28
+    int offSignal[0x20];  // 0xa8
+    unsigned int onMask;  // 0x128
+    unsigned int offMask; // 0x12c
+    i16 labelName[0x20];  // 0x130
+    i16 labelOp[0x20];
     int numLabels;
-    short numOps;
-    short pad1;
-    unsigned short mask; // 0x1b8
-    short ops[1];
+    i16 numOps;
+    i16 pad1;
+    u16 mask; // 0x1b8
+    i16 ops[1];
 };
 
 struct NuTexAnm {
@@ -215,21 +215,21 @@ int XDefLabTabFind(char *name) {
 }
 
 void pftaScriptMask(NuParse *p) {
-    g_texAnmProg->mask = (unsigned short)NuFParGetInt(p);
+    g_texAnmProg->mask = (u16)NuFParGetInt(p);
 }
 
 void pftaTex(NuParse *p) {
     int a = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0;
-    prog->ops[prog->numOps++] = (short)a;
+    prog->ops[prog->numOps++] = (i16)a;
 }
 
 void pftaTexR(NuParse *p) {
     int a = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 1;
-    prog->ops[prog->numOps++] = (short)a;
+    prog->ops[prog->numOps++] = (i16)a;
 }
 
 void pftaTexAdj(NuParse *p) {
@@ -238,9 +238,9 @@ void pftaTexAdj(NuParse *p) {
     int c = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 2;
-    prog->ops[prog->numOps++] = (short)a;
-    prog->ops[prog->numOps++] = (short)b;
-    prog->ops[prog->numOps++] = (short)c;
+    prog->ops[prog->numOps++] = (i16)a;
+    prog->ops[prog->numOps++] = (i16)b;
+    prog->ops[prog->numOps++] = (i16)c;
 }
 
 void pftaTexAdjR(NuParse *p) {
@@ -250,10 +250,10 @@ void pftaTexAdjR(NuParse *p) {
     int d = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 3;
-    prog->ops[prog->numOps++] = (short)a;
-    prog->ops[prog->numOps++] = (short)b;
-    prog->ops[prog->numOps++] = (short)c;
-    prog->ops[prog->numOps++] = (short)d;
+    prog->ops[prog->numOps++] = (i16)a;
+    prog->ops[prog->numOps++] = (i16)b;
+    prog->ops[prog->numOps++] = (i16)c;
+    prog->ops[prog->numOps++] = (i16)d;
 }
 
 void pftaWait(NuParse *p) {
@@ -261,8 +261,8 @@ void pftaWait(NuParse *p) {
     int b = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 4;
-    prog->ops[prog->numOps++] = (short)(int)(a * (1.0f / 60.0f) * 4096.0f);
-    prog->ops[prog->numOps++] = (short)(int)(b * (1.0f / 60.0f) * 4096.0f);
+    prog->ops[prog->numOps++] = (i16)(int)(a * (1.0f / 60.0f) * 4096.0f);
+    prog->ops[prog->numOps++] = (i16)(int)(b * (1.0f / 60.0f) * 4096.0f);
 }
 
 void pftaRate(NuParse *p) {
@@ -270,8 +270,8 @@ void pftaRate(NuParse *p) {
     int b = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 7;
-    prog->ops[prog->numOps++] = (short)(int)(a * (1.0f / 60.0f) * 4096.0f);
-    prog->ops[prog->numOps++] = (short)(int)(b * (1.0f / 60.0f) * 4096.0f);
+    prog->ops[prog->numOps++] = (i16)(int)(a * (1.0f / 60.0f) * 4096.0f);
+    prog->ops[prog->numOps++] = (i16)(int)(b * (1.0f / 60.0f) * 4096.0f);
 }
 
 void pftaOn(NuParse *p) {
@@ -301,7 +301,7 @@ void pftaXDef(NuParse *p) {
     NuFParGetWord(p);
     var = XDefLabTabFind(p->token);
     prog = g_texAnmProg;
-    prog->labelName[prog->numLabels] = (short)var;
+    prog->labelName[prog->numLabels] = (i16)var;
     prog->labelOp[prog->numLabels] = prog->numOps;
     prog->numLabels++;
 }
@@ -313,7 +313,7 @@ void pftaGoto(NuParse *p) {
     name = LabTabFind(p->token);
     prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 9;
-    prog->ops[prog->numOps++] = (short)name;
+    prog->ops[prog->numOps++] = (i16)name;
 }
 
 void pftaXRef(NuParse *p) {
@@ -323,7 +323,7 @@ void pftaXRef(NuParse *p) {
     var = XDefLabTabFind(p->token);
     prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0x11;
-    prog->ops[prog->numOps++] = (short)var;
+    prog->ops[prog->numOps++] = (i16)var;
 }
 
 void pftaBtex(NuParse *p) {
@@ -334,9 +334,9 @@ void pftaBtex(NuParse *p) {
     name = LabTabFind(p->token);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0xb;
-    prog->ops[prog->numOps++] = (short)op;
-    prog->ops[prog->numOps++] = (short)value;
-    prog->ops[prog->numOps++] = (short)name;
+    prog->ops[prog->numOps++] = (i16)op;
+    prog->ops[prog->numOps++] = (i16)value;
+    prog->ops[prog->numOps++] = (i16)name;
 }
 
 void pftaGosub(NuParse *p) {
@@ -346,7 +346,7 @@ void pftaGosub(NuParse *p) {
     name = LabTabFind(p->token);
     prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0xa;
-    prog->ops[prog->numOps++] = (short)name;
+    prog->ops[prog->numOps++] = (i16)name;
 }
 
 void pftaRet(NuParse *p) {
@@ -362,8 +362,8 @@ void pftaRepeat(NuParse *p) {
     int b = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0xd;
-    prog->ops[prog->numOps++] = (short)count;
-    prog->ops[prog->numOps++] = (short)b;
+    prog->ops[prog->numOps++] = (i16)count;
+    prog->ops[prog->numOps++] = (i16)b;
 }
 
 void pftaRepend(NuParse *p) {
@@ -376,8 +376,8 @@ void pftaUntiltex(NuParse *p) {
     int value = NuFParGetInt(p);
     NuTexAnmProg *prog = g_texAnmProg;
     prog->ops[prog->numOps++] = 0xf;
-    prog->ops[prog->numOps++] = (short)op;
-    prog->ops[prog->numOps++] = (short)value;
+    prog->ops[prog->numOps++] = (i16)op;
+    prog->ops[prog->numOps++] = (i16)value;
 }
 
 void pftaEnd(NuParse *p) {
@@ -1374,7 +1374,7 @@ namespace {
         if ((header->magic & 0xffffff00) == 0x414e4900) {
             return header->node_count;
         }
-        return *(short *)((unsigned char *)animation + 4);
+        return *(i16 *)((unsigned char *)animation + 4);
     }
 } // namespace
 

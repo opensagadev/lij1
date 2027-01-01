@@ -1,5 +1,5 @@
 // legogame/gameaiscript_004689e0.cpp: ported from saga-pc (tools/mapping/port.py).
-#define _CRT_SECURE_NO_DEPRECATE // NOLINT(readability-identifier-naming): VC8 CRT selector.
+#define _CRT_SECURE_NO_DEPRECATE
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "gameapi/part.h"
 #include "legoapi/actions/character/legoapi_tag.h"

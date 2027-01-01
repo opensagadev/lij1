@@ -36,9 +36,9 @@ typedef struct nuanimdata_s {
 } NUANIMDATA;
 
 typedef struct nuanimbuff_s {
-    int joint_count;  // 0x00
-    short max_joints; // 0x04
-    short pad06;
+    int joint_count; // 0x00
+    i16 max_joints;  // 0x04
+    i16 pad06;
     void *joints;               // 0x08
     unsigned char *joint_flags; // 0x0c
 } NUANIMBUFF;
@@ -77,13 +77,13 @@ struct AnimBuffAngles {
 typedef void (*Unk00703010JointFn)(NUMTX *matrix, void *data, void *extra);
 
 typedef struct ani3_animheader_s {
-    unsigned int magic;         // 0x00
-    unsigned short node_count;  // 0x04
-    unsigned short key_count;   // 0x06
-    unsigned short key_stride;  // 0x08
-    unsigned short frame_count; // 0x0a
-    unsigned short curve_count; // 0x0c
-    unsigned short first_frame; // 0x0e
+    unsigned int magic; // 0x00
+    u16 node_count;     // 0x04
+    u16 key_count;      // 0x06
+    u16 key_stride;     // 0x08
+    u16 frame_count;    // 0x0a
+    u16 curve_count;    // 0x0c
+    u16 first_frame;    // 0x0e
 } ANI3_ANIMHEADER;
 
 struct AnimLODTable {
@@ -539,6 +539,7 @@ extern QfDim **g_unk029f2308;
 #include "lb1/nu2api/numath/nuinline_unk.h"
 
 // The original calls this header static at every site in this TU.
+// NOLINTNEXTLINE(clang-diagnostic-ignored-attributes)
 static __declspec(noinline) void NuPrim2DAddCLR(u32 c);
 struct PrimMtl;
 extern f32 nuqfnt_space_width;

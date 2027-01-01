@@ -214,7 +214,7 @@ struct Unk00637080Obj {
 
 extern i32 g_unk00ad0eb4;
 extern Unk00637020Entry g_unk00ad0bb0[32];
-unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
+u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
 u8 *Unk_005d8120(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 
 struct Unk006371b0 {
@@ -379,7 +379,7 @@ struct Unk0060d2f0Obj {
 
 extern i32 g_unk00ad0eb0;
 extern i32 g_unk00ad0eb4;
-unsigned __int64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
+u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object);
 void FUN_0060cd40(f32 *pos, f32 r);
 void FUN_0060ce20(f32 *pos, f32 r, i32 extra);
 

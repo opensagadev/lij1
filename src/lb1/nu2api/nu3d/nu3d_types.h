@@ -298,7 +298,7 @@ struct numtx_s;
 typedef float f32;
 typedef struct numtx_s NUMTX;
 typedef unsigned int u32;
-typedef unsigned short u16;
+typedef unsigned short u16; // NOLINT(google-runtime-int)
 
 extern NUMTX vmtx;
 extern NUMTX g_unk00978450;

@@ -261,6 +261,7 @@ void FUN_006ecca0() {
 
     NUCAMERA *camera = (NUCAMERA *)&g_unk029f3980;
     BuildNearFarPlanes(g_unk029e4d40 + 32, &camera->mtx, g_unk029f39cc, g_unk029f39d0);
+    // NOLINTBEGIN(clang-diagnostic-array-bounds)
     g_unk029e4d40[34] = NuFabs(g_unk029e4d40[32]);
     g_unk029e4d40[38] = NuFabs(g_unk029e4d40[36]);
     g_unk029e4d40[42] = NuFabs(g_unk029e4d40[40]);
@@ -269,6 +270,7 @@ void FUN_006ecca0() {
     g_unk029e4d40[39] = NuFabs(g_unk029e4d40[37]);
     g_unk029e4d40[43] = NuFabs(g_unk029e4d40[41]);
     g_unk029e4d40[47] = NuFabs(g_unk029e4d40[45]);
+    // NOLINTEND(clang-diagnostic-array-bounds)
 
     TransposePlanes(g_unk029e4d40 + 16, pb);
     AbsTable(g_unk029e4d40 + 68, g_unk029e4d40 + 16);

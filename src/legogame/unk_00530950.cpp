@@ -34,7 +34,7 @@ i32 Unk_0052f6e0(FILE *f, __int64 offset, i32 whence) {
     if (f == NULL) {
         return -1;
     }
-    return fseek(f, (long)offset, whence);
+    return fseek(f, (LONG)offset, whence);
 }
 
 i32 Unk52f700::Differs(const Unk539260Format *format) {
@@ -1277,5 +1277,5 @@ i32 Unk_00530fd0(void *f, __int64 offset, i32 whence) {
     if (f == 0) {
         return -1;
     }
-    return fseek((FILE *)f, (long)offset, whence);
+    return fseek((FILE *)f, (LONG)offset, whence);
 }

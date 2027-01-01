@@ -51,7 +51,7 @@ struct BoltTypeKw_s {
     i32 rand_angle;
     void (*fn[5])(struct bolt_s *);
     u8 pad58[0x60 - 0x58];
-    unsigned __int64 flags;
+    u64 flags;
     i16 sfx_shoot;
     i16 sfx_hit;
     nuhspecial_s obj;

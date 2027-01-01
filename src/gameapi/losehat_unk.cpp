@@ -193,7 +193,7 @@ struct HatObjView {
     u8 pad984[0x9a8 - 0x984];
     HatPartView *part;
     u8 pad9ac[0x9ba - 0x9ac];
-    short anim;
+    i16 anim;
     u8 pad9bc[0x9c2 - 0x9bc];
     unsigned char flag;
     u8 pad9c3[0x9c5 - 0x9c3];

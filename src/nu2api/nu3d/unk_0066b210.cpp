@@ -317,7 +317,7 @@ extern "C" PC_SHADER_PARAMETER_LOCAL *PCShaderAllocateParameter(PC_SHADER_PARAME
 }
 
 struct D3dxUnknown {
-    virtual long __stdcall QueryInterface(const void *iid, void **object);
+    virtual i32 __stdcall QueryInterface(const void *iid, void **object);
     virtual u32 __stdcall AddRef();
     virtual u32 __stdcall Release();
 };

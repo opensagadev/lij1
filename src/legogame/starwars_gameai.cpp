@@ -302,7 +302,7 @@ void BuildObjectStateFlags(void *obj) {
         UAT(obj, 0x48c, u32) |= 0x800000;
     }
     u16 idx = g_unk009349ec;
-    if ((short)idx != -1 && UAT(UAT(d, 0xc, void *), (short)idx * 4, i32) != 0) {
+    if ((i16)idx != -1 && UAT(UAT(d, 0xc, void *), (short)idx * 4, i32) != 0) {
         UAT(obj, 0x48c, u32) |= 0x1000000;
     }
 }

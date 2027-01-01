@@ -121,10 +121,10 @@ void RemoveGameObject(GameObject_s *object, i32 unused) {
     }
     GameObject_s *other = (GameObject_s *)Obj;
     for (i32 i = 0; i < HIGHGAMEOBJECT; i++, other++) {
-        (*(unsigned __int64 *)((u8 *)(other) + 0x1f0)) &= ~(*(unsigned __int64 *)((u8 *)(object) + 0x1e8));
-        (*(unsigned __int64 *)((u8 *)(other) + 0x270)) &= ~((unsigned __int64)1 << (*(u8 *)((u8 *)(object) + 0x259)));
-        (*(unsigned __int64 *)((u8 *)(other) + 0x1330)) &= ~((unsigned __int64)1 << (*(u8 *)((u8 *)(object) + 0x259)));
-        (*(unsigned __int64 *)((u8 *)(other) + 0x1338)) &= ~((unsigned __int64)1 << (*(u8 *)((u8 *)(object) + 0x259)));
+        (*(u64 *)((u8 *)(other) + 0x1f0)) &= ~(*(u64 *)((u8 *)(object) + 0x1e8));
+        (*(u64 *)((u8 *)(other) + 0x270)) &= ~((u64)1 << (*(u8 *)((u8 *)(object) + 0x259)));
+        (*(u64 *)((u8 *)(other) + 0x1330)) &= ~((u64)1 << (*(u8 *)((u8 *)(object) + 0x259)));
+        (*(u64 *)((u8 *)(other) + 0x1338)) &= ~((u64)1 << (*(u8 *)((u8 *)(object) + 0x259)));
         if ((*(GameObject_s **)((u8 *)(other) + 0x1144)) == object) {
             (*(GameObject_s **)((u8 *)(other) + 0x1144)) = NULL;
         }
