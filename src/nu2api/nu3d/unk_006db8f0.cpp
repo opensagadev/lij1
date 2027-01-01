@@ -2908,6 +2908,7 @@ void FUN_00701180_6db8f0(Out0070d150 *out_, Src00737320 *light_, Item0070d150 *s
 }
 
 struct NuDeferredFilterGen : NuPostFilterGen {
+    NuDeferredFilterGen();
     virtual void initResources();
     virtual void destroyResources();
     virtual void initTextureResources(i32 width, i32 height);
@@ -2915,9 +2916,15 @@ struct NuDeferredFilterGen : NuPostFilterGen {
     virtual void render();
     virtual void resetAll();
     virtual bool isEnabled();
+    virtual void template_blurLuminanceMap();
+
+    u8 pad0c[0x30 - 0x0c];
+    i32 i30; // 0x30
+    f32 f34; // 0x34
 };
 
-// Constructing it emits the vtable, and with it the deleting destructor.
-NuPostFilterGen *Unk_InlineUser_006df8f0() {
-    return new NuDeferredFilterGen;
+NuDeferredFilterGen::NuDeferredFilterGen() {
+    enabled = false;
+    i30 = 0;
+    f34 = 0.0f;
 }
