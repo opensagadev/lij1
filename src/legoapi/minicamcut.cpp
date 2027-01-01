@@ -653,6 +653,7 @@ void GameCameraMakeMiniCut3(i32 flags, f32 distance, i32 pitch, i32 yaw, i32 rol
     GameCam->blend_time = GameCam->blend_duration;
     MiniCam.borders = borders;
     if (flags & 0x200) {
+        MiniCam.duration = max_time;
         if ((flags & 0x80) && focus != NULL) {
             Door_SetCamState(&MiniCam.position, &MiniCam.target, target_guid, start_time, 1000000000.0f, blend_in_time, 0.0f, 1, 1,
                              MiniCam.borders);
@@ -667,7 +668,6 @@ void GameCameraMakeMiniCut3(i32 flags, f32 distance, i32 pitch, i32 yaw, i32 rol
             MiniCam.target = v000;
             MiniCam.position = *position;
         }
-        MiniCam.duration = max_time;
         Minicam_AddCommand(MINICAM_COMMAND_START, blend_in_time, 0, NULL, v000);
     }
     if ((flags & 0x1c00) == 0) {
@@ -684,9 +684,9 @@ void GameCameraMakeMiniCut3(i32 flags, f32 distance, i32 pitch, i32 yaw, i32 rol
     } else if (flags & 1) {
         Minicam_AddCommand(MINICAM_COMMAND_DISTANCE, distance, 0, NULL, v000);
     }
-    if (flags & 0x20) {
+    if (flags & 0x10) {
         Minicam_AddCommand(MINICAM_COMMAND_PITCH_RATE, 0.0f, pitch, NULL, v000);
-    } else if (flags & 4) {
+    } else if (flags & 2) {
         Minicam_AddCommand(MINICAM_COMMAND_PITCH, 0.0f, pitch, NULL, v000);
     }
     if (flags & 0x20) {
@@ -740,6 +740,17 @@ void GameCameraMakeMiniCut3(i32 flags, f32 distance, i32 pitch, i32 yaw, i32 rol
         Minicam_AddCommand(MINICAM_COMMAND_END_TIME, remaining, 0, NULL, v000);
         ObstacleCamBlendOutTime = blend_out_time;
     }
+}
+
+static void VuVecSet_005fa240(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_005fa240(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_005fa240(v, x, y, z, w);
 }
 
 // from lb1 legogame/unk_004db8b0.cpp

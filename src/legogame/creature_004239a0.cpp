@@ -185,9 +185,139 @@ struct AIGROUP_s {       // size 0x144
 };
 
 struct GameObject_s {
-    u8 pad0[0x3d4 - 0x0];
+    u8 pad0[0x8 - 0x0];
+    f32 anim_time;
+    u8 padc[0x50 - 0xc];
+    struct CHARACTERMODEL_s *p50;
+    CHARACTERDATA *p54;
+    u16 facing_angle;
+    u16 movement_facing_angle;
+    nuvec_s position;
+    nuvec_s velocity;
+    u8 pad74[0x80 - 0x74];
+    nuvec_s collision_position;
+    nuvec_s start_position;
+    nuvec_s v98;
+    u8 pada4[0x1b4 - 0xa4];
+    nuvec_s last_safe_position;
+    u8 pad1c0[0x1fc - 0x1c0];
+    u32 flags1fc;
+    u8 pad200[0x230 - 0x200];
+    f32 view_distance;
+    f32 hear_distance;
+    f32 max_view_height;
+    f32 min_view_height;
+    u8 pad240[0x246 - 0x240];
+    u16 movement_angle;
+    u8 pad248[0x24d - 0x248];
+    i8 ground_flags;
+    u8 pad24e[0x257 - 0x24e];
+    char b257;
+    u8 pad258[0x290 - 0x258];
+
+    union {
+        struct {
+            u32 u290;
+            u8 pad294[0x394 - 0x294];
+            nuvec_s movement_destination;
+            f32 movement_stopping_distance;
+            u8 pad3a4[0x3b4 - 0x3a4];
+            i16 s3b4;
+            u8 pad3b6[0x3c8 - 0x3b6];
+        };
+
+        u8 process290[312];
+    };
+
+    u8 b3c8;
+    u8 pad3c9[0x3cc - 0x3c9];
+    u8 b3cc;
+    u8 b3cd;
+    u8 b3ce;
+    u8 pad3cf[0x3d4 - 0x3cf];
     struct AIGROUP_s *group; // 0x3d4
-    u8 pad3d8[0x15b0 - 0x3d8];
+    u8 group_member_index;
+    u8 group_column;
+    u8 group_row;
+    u8 pad3db[0x3e8 - 0x3db];
+    AIPATHINFO path_info;
+    u8 pad404[0x418 - 0x404];
+    struct AIPATHNODE_s *path_target;
+    u8 pad41c[0x444 - 0x41c];
+    void *respawn_locator;
+    u8 pad448[0x480 - 0x448];
+    u32 flags480;
+    u8 pad484[0x490 - 0x484];
+    u32 u490;
+    i32 respawn_count;
+    u8 pad498[0x980 - 0x498];
+    f32 context_timer;
+    u8 pad984[0x9ba - 0x984];
+    i16 context_animation;
+    u8 pad9bc[0x9c5 - 0x9bc];
+    char character_context;
+    u8 pad9c6[0x9e0 - 0x9c6];
+    char mini_anim_packet[280];
+    u8 padaf8[0x112c - 0xaf8];
+    struct SUIT_s *p112c;
+    u8 pad1130[0x1134 - 0x1130];
+    struct TORPEDOPACKET_s *torpedo;
+    u8 pad1138[0x1144 - 0x1138];
+    struct GameObject_s *last_takeover;
+    u8 pad1148[0x118c - 0x1148];
+    f32 ground_contact_grace_timer;
+    u8 pad1190[0x11a4 - 0x1190];
+    f32 weapon_scale;
+    u8 pad11a8[0x11c8 - 0x11a8];
+    f32 f11c8;
+    u8 pad11cc[0x11f4 - 0x11cc];
+    f32 f11f4;
+    u8 pad11f8[0x1258 - 0x11f8];
+    nuvec_s reset_velocity;
+    u8 pad1264[0x1280 - 0x1264];
+    u16 movement_lean_angle;
+    u8 pad1282[0x1288 - 0x1282];
+    u32 flags1288;
+    u8 pad128c[0x1299 - 0x128c];
+    u8 weapon_scale_state;
+    u8 pad129a[0x129d - 0x129a];
+    u8 shield_hitpoints;
+    u8 shield_state;
+    u8 pad129f[0x1364 - 0x129f];
+    f32 f1364;
+    f32 f1368;
+    u8 pad136c[0x1374 - 0x136c];
+    u32 flags1374;
+    u32 flags1378;
+    u8 pad137c[0x138c - 0x137c];
+    u32 u138c;
+    u8 pad1390[0x13a0 - 0x1390];
+    struct AILOCATOR_s *doomed_escape_locator;
+    u8 pad13a4[0x13c8 - 0x13a4];
+    nuvec_s facing_direction;
+    u8 pad13d4[0x1490 - 0x13d4];
+    f32 f1490;
+    u8 pad1494[0x14e4 - 0x1494];
+    u8 b14e4;
+    u8 pad14e5[0x14e8 - 0x14e5];
+    u32 u14e8;
+    u8 pad14ec[0x150c - 0x14ec];
+    i16 character_id;
+    u8 pad150e[0x1522 - 0x150e];
+    u8 hitpoints;
+    i8 current_hp;
+    u8 pad1524[0x152a - 0x1524];
+    u8 b152a;
+    u8 b152b;
+    u8 pad152c[0x152e - 0x152c];
+    i16 safe_platform_id;
+    u8 pad1530[0x1534 - 0x1530];
+    f32 f1534;
+    u8 pad1538[0x1560 - 0x1538];
+    nuvec_s saved_position;
+    u8 pad156c[0x1598 - 0x156c];
+    i16 idle_anim;
+    u8 pad159a[0x15b0 - 0x159a];
 };
 
 extern i32 g_unk00966620;
@@ -320,9 +450,25 @@ struct AIPATHSYS_s {                      // size 0x10
 };
 
 struct AICREATURE_s {
-    u8 pad0[0x30 - 0x0];
+    u8 pad0[0x20 - 0x0];
+    nuvec_s position;
+    i32 y_rotation;
     AIPATHINFO path_info; // 0x30
-    u8 pad4c[0xa8 - 0x4c];
+    i32 flags;
+    u8 pad50[0x52 - 0x50];
+    i16 variant;
+    u8 pad54[0x55 - 0x54];
+    u8 count_across;
+    u8 set;
+    u8 pad57[0x5c - 0x57];
+    f32 x_spacing;
+    f32 z_spacing;
+    u8 pad64[0x94 - 0x64];
+    f32 view_distance;
+    f32 hear_distance;
+    f32 max_view_height;
+    f32 min_view_height;
+    u8 pada4[0xa8 - 0xa4];
 };
 
 struct AILOCATOR_s {      // size 0x44
@@ -395,7 +541,9 @@ struct AIPACKET_s {
 };
 
 struct CHARACTERMODEL_s {
-    u8 pad0[0x6c - 0x0];
+    u8 pad0[0xc - 0x0];
+    void **animations;
+    u8 pad10[0x6c - 0x10];
 };
 
 struct Unk4283a0PathInfo {

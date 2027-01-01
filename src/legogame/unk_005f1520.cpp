@@ -265,6 +265,115 @@ void LevelObjects_InitForGame(LEVELOBJECT *tab, VARIPTR *buf, VARIPTR *buf_end, 
     }
 }
 
+struct LevelObjectRuntime005f16a0 { // size 0x10
+    nuhspecial_s special;           // 0x00
+    i16 platform_id;                // 0x0c
+    u8 active;                      // 0x0e
+    u8 pad0f;
+};
+
+struct AreaFlags005f16a0 {
+    u8 pad0[0x7c];
+    u32 flags; // 0x7c
+};
+
+struct World005f16a0 {
+    u8 pad0[0x104];
+    variptr_u buffer; // 0x104
+    u8 pad108[0x130 - 0x108];
+    AreaFlags005f16a0 *area; // 0x130
+    u8 pad134[0x140 - 0x134];
+    nugscn_s *scene; // 0x140
+    u8 pad144[0x2978 - 0x144];
+    nugscn_s *icons_scene; // 0x2978
+    u8 pad297c[0x2ad0 - 0x297c];
+    LevelObjectRuntime005f16a0 *objects; // 0x2ad0
+};
+
+extern "C" i32 CHARCOUNT;
+extern i32 g_unk00936458;
+extern nugscn_s *area_scene;
+extern nugscn_s *big_icon_scene;
+extern "C" nugscn_s *save_icon_scene;
+extern nugscn_s *vehicle_scene;
+extern nugscn_s *things_scene;
+nugscn_s *IconScene_FindById(i32 id);
+extern "C" i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
+i32 NuSpecialExistsFn(nuhspecial_s *special);
+void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
+
+void FUN_005f16a0(World005f16a0 *world) {
+    i32 i;
+    i32 size;
+    world->buffer.addr = (world->buffer.addr + 3) & ~3u;
+    world->objects = (LevelObjectRuntime005f16a0 *)world->buffer.void_ptr;
+    size = LEVELOBJECTCOUNT * sizeof(LevelObjectRuntime005f16a0);
+    world->buffer.addr += size;
+    memset(world->objects, 0, size);
+    if (ObjTabList == NULL) {
+        return;
+    }
+    for (i = 0; i < LEVELOBJECTCOUNT; i++) {
+        nugscn_s *scene;
+        i32 found;
+        i32 area_override;
+        i32 id;
+        if (NuStrICmp(ObjTabList[i].name, "power_up") == 0) {
+            g_unk00936458 = i;
+        }
+        found = 0;
+        area_override = 0;
+        switch ((i8)ObjTabList[i].kind) {
+            case 1:
+                scene = world->scene;
+                break;
+            case 2:
+                scene = area_scene != NULL ? area_scene : world->scene;
+                break;
+            case 3:
+                for (id = 0; !found && id < CHARCOUNT; id++) {
+                    scene = IconScene_FindById(id);
+                    if (scene != NULL && NuSpecialFind(scene, &world->objects[i].special, ObjTabList[i].name, 1) != 0) {
+                        found = 1;
+                    }
+                }
+                if (!found) {
+                    scene = big_icon_scene;
+                    if (scene == NULL) {
+                        scene = world->icons_scene;
+                    }
+                }
+                break;
+            case 4:
+                scene = save_icon_scene;
+                break;
+            case 5:
+                scene = vehicle_scene;
+                break;
+            default:
+                scene = area_scene;
+                if (scene != NULL && world->area != NULL && (world->area->flags & 0x400) != 0) {
+                    area_override = 1;
+                } else {
+                    scene = things_scene;
+                }
+                break;
+        }
+        if (!found) {
+            if (scene == NULL) {
+                continue;
+            }
+            if (NuSpecialFind(scene, &world->objects[i].special, ObjTabList[i].name, 1) == 0 && area_override != 0) {
+                NuSpecialFind(things_scene, &world->objects[i].special, ObjTabList[i].name, 1);
+            }
+        }
+        world->objects[i].active = NuSpecialExistsFn(&world->objects[i].special);
+        if (world->objects[i].active != 0) {
+            NuSpecialSetVisibility(&world->objects[i].special, 0);
+        }
+    }
+}
+
 struct Unklb1x_60f_100Mission {
     char pad0[0x12];
     i8 v;

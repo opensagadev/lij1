@@ -7,6 +7,8 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stddef.h>
 #include <stdlib.h>
+#define UAT(p, o, T) (*(T *)((char *)(p) + (o)))
+
 struct nupad_s;
 struct GameObject_s;
 // JOBJ-BEGIN
@@ -509,12 +511,12 @@ struct Unk4befc0Obj {
     JCharData *character_data; // 0x54
     char pad58[0x259 - 0x58];
     u8 b259;
-    char pad25a[0x9d2 - 0x25a];
-    i16 s9d2;
-    char pad9d4[0x9db - 0x9d4];
-    u8 b9db;
-    char pad9dc[0xbc8 - 0x9dc];
-    Unk4befc0Slot slot_bc8[1];
+    char pad25a[0x9c3 - 0x25a];
+    u8 b9c3; // 0x9c3
+    char pad9c4;
+    u8 b9c5; // 0x9c5
+    char pad9c6[0xbb0 - 0x9c6];
+    Unk4befc0Slot slot_bb0[1]; // 0xbb0
 };
 
 struct Unk4c0de0Add {
@@ -548,7 +550,7 @@ struct Unk4befc0Part {
 };
 
 struct Unk4befc0World {
-    char pad0[0x2b04];
+    char pad0[0x2ad0];
     LEVEL_OBJECT_RUNTIME_s *lev_objs;
 };
 struct AddPartParams;
@@ -563,16 +565,22 @@ struct PART_s;
 
 extern "C" void PartCollide_3D(PART_s *part);
 
+extern i32 StartupGameFlag0;
+
+// from lb1 legogame/move_unk.cpp
 extern "C" void LetGoOfBalloon(Unk4befc0Obj *o) {
-    if (o->b9db != 0x5d) {
+    if (o->b9c5 != 0x5d) {
         return;
     }
-    i16 idx = o->s9d2;
-    o->b9db = 0xff;
-    if (((Unk4befc0World *)WORLD)->lev_objs[idx].active == 0) {
+    if (StartupGameFlag0 != 0) {
+        o->b9c3 = 2;
         return;
     }
-    i32 k = o->character_data->game_character->streak_joints[8][0];
+    o->b9c5 = 0xff;
+    if (((Unk4befc0World *)WORLD)->lev_objs[299].active == 0) {
+        return;
+    }
+    i32 k = UAT(o->character_data->game_character, 0x190, i8);
     if (k == -1) {
         return;
     }
@@ -582,7 +590,7 @@ extern "C" void LetGoOfBalloon(Unk4befc0Obj *o) {
     nuvec_s vc[2];
     Unk4c0de0Add p;
     numtx_s m;
-    NuMtxSetTranslation(&m, &o->slot_bc8[k].pos);
+    NuMtxSetTranslation(&m, &o->slot_bb0[k].pos);
     vc[0].x = 0.0f;
     vc[0].y = 0.0f;
     vc[0].z = 0.2f;
@@ -590,32 +598,19 @@ extern "C" void LetGoOfBalloon(Unk4befc0Obj *o) {
     p = (*(Unk4c0de0Add *)&Default_ADDPART);
     p.matrix = &m;
     p.velocity = &vc[0];
-    NuSpecialGetRadius(&((Unk4befc0World *)WORLD)->lev_objs[o->s9d2], &vc[1], &p.f14);
+    NuSpecialGetRadius(&((Unk4befc0World *)WORLD)->lev_objs[299], &vc[1], &p.f14);
     p.f18 = p.f14;
-    p.slot = o->s9d2;
-    p.special = &((Unk4befc0World *)WORLD)->lev_objs[o->s9d2];
+    p.slot = 299;
+    p.special = &((Unk4befc0World *)WORLD)->lev_objs[299];
     p.time_step = FRAMETIME;
-    p.flags = 0x8100200;
+    p.flags = 0x8000200;
     p.gravity = 0.5f;
     p.object = o;
     p.fa0 = o->b259;
     p.collide = (void *)PartCollide_3D;
-    if (((Unk4befc0World *)WORLD)->lev_objs[215].active != 0) {
-        p.fbc = (u16)(NuFmod(GameTimer.time_elapsed, 0.4f) / (f64)0.4f * 65536.0);
-    } else if (((Unk4befc0World *)WORLD)->lev_objs[216].active == 0 && ((Unk4befc0World *)WORLD)->lev_objs[217].active != 0) {
-        p.fbc = (u16)(NuFmod(GameTimer.time_elapsed, 3.0f) / 3.0 * 65536.0);
-    }
     Unk4befc0Part *part = AddPart(&p);
-    if (part == 0) {
-        return;
-    }
-    part->f228 = ObjHitObj_Flags(o);
-    if (((Unk4befc0World *)WORLD)->lev_objs[215].active != 0) {
-        part->f12c = 0x28000;
-        return;
-    }
-    if (((Unk4befc0World *)WORLD)->lev_objs[216].active == 0 && ((Unk4befc0World *)WORLD)->lev_objs[217].active != 0) {
-        part->f12c = 0x5555;
+    if (part != NULL) {
+        part->f228 = ObjHitObj_Flags(o);
     }
 }
 
@@ -633,72 +628,6 @@ extern f32 g_unk009c460c;
 extern f32 g_unk00ac9384;
 JObj *FUN_004be840(JObj *object, f32 range, i32 arc);
 extern f32 g_unk009c45fc;
-
-// from lb1 legogame/move_unk.cpp
-static i32 FUN_004beb20(JObj *object, f32 range, i32 update_heading, i32 mode) {
-    i32 searched = 0;
-    i32 result = 0;
-    object->force_target = NULL;
-    object->blowup_target = 0;
-    object->b9b0 = 0;
-    if ((object->flags_1fc & 0x80) != 0 && mode == 0 && object->pad->input_magnitude > 0.0f) {
-        object->force_target = ObjOpponent(object, range, 0.0f, 0, 0, 1);
-        if (object->force_target != NULL) {
-            result = 1;
-        }
-        searched = 1;
-    }
-    if (g_unk00acc978 == 0 && object->force_target == NULL && object->nearest_opponent != NULL && object->nearest_opponent_metric < range) {
-        object->force_target = object->nearest_opponent->owner;
-        g_unk009c460c = object->nearest_opponent_metric;
-        result = 1;
-        goto finished;
-    }
-    if ((object->flags_1fc & 0x80) != 0) {
-        if (!searched) {
-            object->force_target = ObjOpponent(object, range, 0.0f, 0, 0, 1);
-            if (object->force_target != NULL) {
-                result = 1;
-            }
-        }
-        if (object->force_target == NULL) {
-            object->blowup_target = (u32)GizmoBlowUpOpponent((GameObject_s *)object, range, 0.0f, 0.0f, mode, 0, 0, 0, 0x42, 1, 0);
-            if (object->blowup_target != 0) {
-                g_unk009c460c = g_unk00ac9384;
-                result = 4;
-                goto finished;
-            }
-            object->force_target = FUN_004be840(object, range, 0x2000);
-            if (object->force_target != NULL) {
-                g_unk009c460c = g_unk009c45fc;
-                result = 2;
-                goto finished;
-            }
-        }
-        if (!result && !searched) {
-            object->force_target = ObjOpponent(object, range, 0.0f, 0, 0, 1);
-            if (object->force_target != NULL) {
-                result = 1;
-            }
-        }
-    } else if ((object->flags_140c & 0x100) != 0 || object->use_action == 5) {
-        object->blowup_target = (u32)GizmoBlowUpOpponent((GameObject_s *)object, range, 0.0f, 0.0f, mode, 0, 0, 0, 0x42, 1, 0);
-        if (object->blowup_target != 0) {
-            g_unk009c460c = g_unk00ac9384;
-            result = 4;
-        }
-    }
-finished:
-    if (update_heading != 0 && object->force_target == NULL && object->pad->input_magnitude > 0.0f &&
-        (object->flags_130c & 0x400000) != 0) {
-        object->facing_angle = object->current_input_angle;
-    }
-    return result;
-}
-
-i32 Unk_InlineUser_004beb20(JObj *object, f32 range, i32 update_heading, i32 mode) {
-    return FUN_004beb20(object, range, update_heading, mode);
-}
 
 // from lb1 legogame/move_unk.cpp
 void SetBallooningHeight(GameObject_s *p, f32 v) {

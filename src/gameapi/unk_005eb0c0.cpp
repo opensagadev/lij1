@@ -629,11 +629,6 @@ struct AreaDraw5fc730 {
     i8 area_no;
 };
 
-struct AreaMark5fc730 {
-    u8 b0, b1, b2, b3;
-    u32 pad4[2];
-};
-
 extern AREASAVE_s *Game_AreaSave;
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 extern i32 menu_flash;
@@ -681,18 +676,14 @@ static void DrawGoToArea(MENU_s *menu, i32 filtered) {
         }
         NuStrCpy(file, area->file);
         if (filtered != 0 && g_AreaIdList_00acc7c0 != 0) {
-            NuSPrintf(text, "%s", file);
+            sprintf(text, "%s", file);
         } else {
-            NuSPrintf(text, "%s: %i: %s", name, n, file);
+            sprintf(text, "%s: %i: %s", name, n, file);
         }
         if (area->flags & 0x4000) {
             NuStrCat(text, " ~2(Hero)");
         } else if (area->flags & 0x8000) {
-            NuStrCat(text, " ~1(Vill)");
-        }
-        {
-            AreaMark5fc730 *mark = ((AreaMark5fc730 *)Game_AreaSave) + area->index;
-            NuSPrintf(text, "%s[%c%c]", text, mark->b2 != 0 ? 'o' : '-', mark->b3 != 0 ? 's' : '-');
+            NuStrCat(text, " ~1(Villain)");
         }
         Text3DEx(text, menu->x, menu->y, 1.0f, scale, scale, scale, 0, 255, 255, 0, 128);
         menu->y = (f32)(menu->row_step + menu->y);
@@ -721,7 +712,7 @@ static void DrawGoToArea(MENU_s *menu, i32 filtered) {
                 green = MENUENTRYG;
                 blue = MENUENTRYB;
             }
-            NuStrCpy(text, (char *)LDataList + area->levels[row] * 0x150 + 0x40);
+            NuStrCpy(text, (char *)LDataList + area->levels[row] * 0x148 + 0x40);
             Text3DEx(text, menu->x, menu->y, 1.0f, scale, scale, scale, 0, red, green, blue, 128);
             menu->y = menu->row_step + menu->y;
         }

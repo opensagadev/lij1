@@ -772,6 +772,203 @@ void DebrisProcessAllocation(void) {
     }
 }
 
+extern i32 g_unk00a23740;
+extern i32 g_unk00932008;
+
+struct nusoundinfo_s {
+    char *sfx_name; // 0x00
+    u8 pad4[0x10 - 0x4];
+    i16 next;  // 0x10
+    u16 pad12; // 0x12
+    u8 pad14[0x40 - 0x14];
+};
+typedef struct nusoundinfo_s NUSOUNDINFO;
+extern "C" f32 NuRandFloatSeeded(u32 *seed);
+extern i32 debrisseed;
+void DebFree(i32 *handle);
+
+// from lb1 gameapi/debrisall_unk.c
+void FUN_00574b60(void) {
+    DEBRISKEY *next;
+    DEBRIS_INFO *effect;
+    f32 now;
+    f32 sound_range;
+    f32 volume;
+    f32 emission_interval;
+    f32 emission_time;
+    f32 pause;
+    f32 thin;
+    i32 transitions;
+    DEBRISPARTICLE *particle;
+    DEBRISKEY *key;
+    i32 i;
+    i32 emission;
+    for (key = (DEBRISKEY *)debris_keystack; key != NULL; key = next) {
+        f32 distance;
+        emission_interval = 0.0f;
+        pause = 0.0f;
+        volume = 1.0f;
+        emission = 0;
+        next = key->previous;
+        effect = ((DEBRIS_INFO **)debtab)[key->effect_index];
+        if (effect->time_group == 4) {
+            now = panelglobaltime;
+        } else {
+            now = globaltime;
+        }
+        if (effect->status == 0) {
+            key->finite = 0;
+        }
+        if (effect->status == 2) {
+            key->finite = 1;
+        }
+        if (key->status == 0) {
+            key->finite = 0;
+        }
+        if (key->status == 2) {
+            key->finite = 1;
+        }
+        if (key->emission_disabled != 0) {
+            continue;
+        }
+
+        if (g_cameraEmitterPos == NULL) {
+            distance = 0.0f;
+        } else {
+            distance = NuVecDist(&key->position, g_cameraEmitterPos, NULL);
+        }
+        key->cutoff_distance = distance;
+        if (key->finite != 0) {
+            if (distance < effect->cut_on || (effect->clip_extent > 0.0f && effect->clip_extent < distance)) {
+                if (effect->use_explicit_clip_box == 0 && effect->time_group != 4) {
+                    key->finite = 0;
+                }
+            }
+            if (g_unk00a23740 != 0 && key->render_group != 0 && key->render_group != g_unk00a23740) {
+                key->finite = 0;
+            }
+            if ((g_unk00932008 & (i8)key->orientation_flags) == 0) {
+                key->finite = 0;
+            }
+        }
+        sound_range = effect->sound_range_override == 0.0f ? (effect->sound_range == 0.0f ? effect->clip_extent : effect->sound_range)
+                                                           : effect->sound_range_override;
+        if (sound_range > key->cutoff_distance) {
+            for (i = 0; i < 4; ++i) {
+                i32 sfx = effect->sound_data[i * 3];
+                if (sfx != -1 && sfx >= 0 && g_soundInfo != NULL) {
+                    i32 sfx_id = (i32)(*(u32 *)((char *)g_soundInfo + sfx * 0x40 + 4) << 17) >> 17;
+                    if ((u32)sfx_id <= 0x63f) {
+                        i32 word = sfx_id / 16;
+                        if (word < 100) {
+                            SfxBits[word] |= (u16)(1u << (sfx_id & 0xf));
+                        }
+                    }
+                }
+            }
+            volume = (sound_range - key->cutoff_distance) / sound_range;
+        }
+        if (key->process_collision_sound != 0 && key->finite != 0 && sound_range > key->cutoff_distance) {
+            for (i = 0; i < 4; ++i) {
+                if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 4) {
+                    PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
+                }
+            }
+        }
+        if (forced_debris_thinning != 0) {
+            thin = debris_thinning_level;
+        } else {
+            thin = NuFmin(effect->thinning, debris_thinning_level);
+        }
+        {
+            if (NuFdiv((f32)effect->frequency, thin) < 4.0f) {
+                thin = NuFmax(1.0f, NuFdiv((f32)effect->frequency, 4.0f));
+            }
+        }
+        if (key->finite != 0 && key->previous_allocated_chunk_count == 0) {
+            DebReAlloc((struct debris_key_s *)key, (i32)NuFdiv((f32)effect->max_particles, thin));
+        }
+        key->emission_position.x = key->emitter_momentum.x * (now - key->last_update_time);
+        key->emission_position.y = key->emitter_momentum.y * (now - key->last_update_time);
+        key->emission_position.z = key->emitter_momentum.z * (now - key->last_update_time);
+        if (effect->frequency > 0.0) {
+            emission_interval = NuFdiv(1.0f, NuFdiv((f32)effect->frequency, thin));
+        }
+        emission_time = key->emission_epoch + emission_interval;
+        while (emission_time < now + debris_time_increment && ++emission < 100) {
+            transitions = 0;
+            while (emission_time >= key->emission_end_time && key->emission_time <= emission_time && ++transitions < 100) {
+                pause = 0.0f;
+                if (key->emission_time >= key->emission_end_time) {
+                    key->emission_end_time = effect->emission_period + key->emission_time +
+                                             NuRandFloatSeeded((u32 *)&debrisseed) * effect->emission_period_random;
+                    if (key->process_collision_sound != 0 && key->finite != 0 && key->cutoff_distance < sound_range) {
+                        for (i = 0; i < 4; ++i) {
+                            if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 1) {
+                                PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
+                            }
+                        }
+                    }
+                } else {
+                    key->previous_emission_time = key->emission_time;
+                    pause = effect->emission_pause + NuRandFloatSeeded((u32 *)&debrisseed) * effect->emission_pause_random;
+                    key->emission_time = pause + key->emission_end_time;
+                    if (key->finite == 2) {
+                        key->finite = 0;
+                    }
+                    if (key->finite_count > 0) {
+                        if (--key->finite_count == 0) {
+                            i32 handle = key->allocation_index;
+                            DebFree(&handle);
+                            key->process_collision_sound = 0;
+                            emission_time = emission_time + 99999.0;
+                        }
+                    }
+                    if (key->finite_count < 0 && ++key->finite_count == 0) {
+                        key->status = 0;
+                        key->finite = 0;
+                    }
+                    if (key->process_collision_sound != 0 && key->finite != 0 && key->cutoff_distance < sound_range) {
+                        for (i = 0; i < 4; ++i) {
+                            if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 2) {
+                                PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
+                            }
+                        }
+                    }
+                }
+            }
+            if (pause > 0.0f) {
+                emission_time = key->emission_time - emission_interval;
+            } else if (key->allocated_chunk_count > 0 && key->finite != 0) {
+                particle = (DEBRISPARTICLE *)key->generator(key, effect, emission_time);
+                if (effect->process_spheres != 0 && emission == 1 && particle != NULL) {
+                    DebrisProcessSpheres(particle, emission_time, effect, key, 0);
+                }
+                if (key->process_collision_sound != 0 && key->cutoff_distance < sound_range) {
+                    for (i = 0; i < 4; ++i) {
+                        if (effect->sound_data[i * 3] != -1 && effect->sound_data[i * 3 + 1] == 3) {
+                            PlaySfxByIdEx(effect->sound_data[i * 3], &key->position, volume, 1.0f);
+                        }
+                    }
+                }
+            }
+            key->emission_epoch = emission_time;
+            emission_time += emission_interval;
+        }
+        if (key->finite == 0) {
+            if (key->status != 0 && key->trigger_second == -1 && key->cutoff_distance >= effect->cut_on &&
+                (effect->clip_extent == 0.0f || key->cutoff_distance <= effect->clip_extent) &&
+                (g_unk00a23740 == 0 || key->render_group == 0 || key->render_group == g_unk00a23740) &&
+                (g_unk00932008 & (i8)key->orientation_flags) != 0) {
+                key->finite = 1;
+            }
+            if (key->finite == 0 && key->previous_allocated_chunk_count != 0) {
+                DebReAlloc((struct debris_key_s *)key, 0);
+            }
+        }
+    }
+}
+
 void DebFree(i32 *handle);
 
 struct DebCollEntry {
@@ -1074,6 +1271,171 @@ static __inline i32 LpFindPlat(i32 instance) {
     return found;
 }
 
+extern i32 edanim_particle_mode;
+extern i32 edanim_nearest;
+
+// from lb1 gameapi/debrisall_unk.c
+i32 edanimLoadPage(char *path, struct nugscn_s *scene, void *terrain) {
+    i32 page;
+    i32 version;
+    i32 count;
+    i32 slot;
+    i32 index;
+    i32 item;
+    i32 extra;
+    i32 interval;
+    i32 instance;
+    f32 impulse;
+    f32 spring;
+    f32 damping;
+    char name[20];
+    char discarded_name[16];
+    NUVEC discarded_position;
+    nuhspecial_s special;
+    if (scene == NULL) {
+        return -1;
+    }
+    page = EdAnimFindFreePage();
+    if (page != -1) {
+        EdFileSetMedia(1);
+        if (EdFileOpen(path, 0)) {
+            EdFileSetReadWrongEndianess(1);
+            version = EdFileReadInt();
+            if (version > 6) {
+                EdFileSetReadWrongEndianess(0);
+                EdFileClose();
+                return -1;
+            }
+            count = EdFileReadInt();
+            if (count + edanim_params_used > 64) {
+                count = 64 - edanim_params_used;
+            }
+            slot = 0;
+            for (index = 0; index < count; ++index) {
+                while (AnimParams[slot].instance_id != -1 && slot < 64) {
+                    ++slot;
+                }
+                if (slot >= 64) {
+                    continue;
+                }
+                EdFileRead(name, 20);
+                AnimParams[slot].instance_id = NuGScnFindSpecialByName(name, (struct NUGSCN_s *)scene);
+                AnimParams[slot].effect_count = EdFileReadInt();
+                if (version >= 2) {
+                    AnimParams[slot].sound_count = EdFileReadInt();
+                } else {
+                    AnimParams[slot].sound_count = 0;
+                }
+                AnimParams[slot].control_mode = EdFileReadInt();
+                AnimParams[slot].control_switch = EdFileReadInt();
+                AnimParams[slot].control_distance = EdFileReadFloat();
+                AnimParams[slot].switch_delay = EdFileReadFloat();
+                extra = 0;
+                if (AnimParams[slot].effect_count > 8) {
+                    extra = 8 - AnimParams[slot].effect_count;
+                    AnimParams[slot].effect_count = 8;
+                }
+                for (item = 0; item < AnimParams[slot].effect_count; ++item) {
+                    EdFileRead(AnimParams[slot].effect_names[item], 16);
+                    AnimParams[slot].effect_ids[item] = -1;
+                    if (version < 5) {
+                        interval = EdFileReadInt();
+                        if (interval > 0) {
+                            AnimParams[slot].effect_intervals[item] = interval * 60;
+                        } else if (interval < 0) {
+                            AnimParams[slot].effect_intervals[item] = -60 / interval;
+                        } else {
+                            AnimParams[slot].effect_intervals[item] = 0;
+                        }
+                    } else {
+                        AnimParams[slot].effect_intervals[item] = version == 5 ? (i32)EdFileReadFloat() : EdFileReadInt();
+                    }
+                    AnimParams[slot].effect_flags[item] = EdFileReadInt();
+                    EdFileReadNuVec((NUVEC *)AnimParams[slot].effect_positions[item]);
+                    if (version >= 3) {
+                        AnimParams[slot].effect_angles[item] = EdFileReadShort();
+                        AnimParams[slot].effect_angle_ranges[item] = EdFileReadShort();
+                    } else {
+                        AnimParams[slot].effect_angles[item] = 0;
+                        AnimParams[slot].effect_angle_ranges[item] = 0;
+                    }
+                }
+                for (item = 0; item < extra; ++item) {
+                    EdFileRead(discarded_name, 16);
+                    EdFileReadInt();
+                    EdFileReadInt();
+                    EdFileReadNuVec(&discarded_position);
+                    if (version >= 3) {
+                        EdFileReadShort();
+                        EdFileReadShort();
+                    }
+                }
+                AnimParams[slot].previous_time = 0.99f;
+                if (version >= 2) {
+                    extra = 0;
+                    if (AnimParams[slot].sound_count > 8) {
+                        extra = 8 - AnimParams[slot].sound_count;
+                        AnimParams[slot].sound_count = 8;
+                    }
+                    for (item = 0; item < AnimParams[slot].sound_count; ++item) {
+                        EdFileRead(AnimParams[slot].sound_names[item], 16);
+                        AnimParams[slot].sound_ids[item] = -1;
+                        AnimParams[slot].sound_flags[item] = EdFileReadInt();
+                        AnimParams[slot].sound_values[item] = EdFileReadFloat();
+                        EdFileReadNuVec(&AnimParams[slot].sound_positions[item]);
+                    }
+                    for (item = 0; item < extra; ++item) {
+                        EdFileRead(discarded_name, 16);
+                        EdFileReadInt();
+                        EdFileReadFloat();
+                        EdFileReadNuVec(&discarded_position);
+                    }
+                }
+                NuGScnGetSpecial((struct PortalRefOut *)&special, (RiaScene *)scene, AnimParams[slot].instance_id);
+                instance = NuSpecialGetInstanceix(&special);
+                AnimParams[slot].platform_id = LpFindPlat(instance);
+                if (version >= 4) {
+                    AnimParams[slot].bounce_impulse = EdFileReadFloat();
+                    AnimParams[slot].bounce_spring = EdFileReadFloat();
+                    AnimParams[slot].bounce_damping = EdFileReadFloat();
+                } else {
+                    AnimParams[slot].bounce_impulse = 0;
+                    AnimParams[slot].bounce_spring = 0;
+                    AnimParams[slot].bounce_damping = 0;
+                }
+                if (AnimParams[slot].platform_id != -1) {
+                    item = AnimParams[slot].platform_id;
+                    impulse = AnimParams[slot].bounce_impulse;
+                    spring = AnimParams[slot].bounce_spring;
+                    damping = AnimParams[slot].bounce_damping;
+                    if (item >= 0 && item < CurrentTerrain_x->max_platforms) {
+                        if (CurrentTerrain_x->platforms[item].bounce_impulse == 0.0f) {
+                            CurrentTerrain_x->platforms[item].bounce_offset = 0.0f;
+                            CurrentTerrain_x->platforms[item].bounce_velocity = 0.0f;
+                        }
+                        CurrentTerrain_x->platforms[item].bounce_impulse = impulse;
+                        CurrentTerrain_x->platforms[item].bounce_spring = spring;
+                        CurrentTerrain_x->platforms[item].bounce_damping = damping;
+                    }
+                }
+                AnimParams[slot].page = (i8)page;
+                ++edanim_params_used;
+            }
+            EdFileSetReadWrongEndianess(0);
+            EdFileClose();
+            edanim_page_used[page] = 1;
+            edanim_page_scene[page] = (RiaScene *)scene;
+            edbits_anim_page = page;
+            edanim_next_param = count;
+            edanim_particle_mode = 0;
+            edanim_nearest = -1;
+            edanim_nearest_param_id = -1;
+            return page;
+        }
+    }
+    return -1;
+}
+
 struct PortalRefOut;
 struct RiaScene;
 
@@ -1101,6 +1463,169 @@ void AddVariableShotDebrisEffectTimed3(i32 effect, NUVEC *position, NUVEC *momen
                                        NUMTX *particle_orientation);
 
 nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+
+extern i32 edanim_sound_mode;
+int NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
+numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+extern "C" struct nuvec_s APIObjectZeroMomentumPC;
+extern i32 g_unk00a23ff4;
+
+// from lb1 gameapi/parts_unk.c
+static f32 EdAnimFabs(f32 value) {
+    f32 result;
+    *(u32 *)&result = *(u32 *)&value & 0x7fffffff;
+    return result;
+}
+
+// from lb1 gameapi/debrisall_unk.c
+extern "C" void edanimUpdateObjects(f32 elapsed) {
+    EdAnimInstView *animation;
+    nuhspecial_s special;
+    i32 index;
+    i32 particle_index;
+    i32 sound_index;
+    i32 play;
+
+    for (index = 0; index < 64; ++index) {
+        if (AnimParams[index].instance_id == -1 || edanim_page_on[AnimParams[index].page] == 0) {
+            continue;
+        }
+        animation = NULL;
+        if (edanim_page_scene[AnimParams[index].page] != NULL) {
+            NuGScnGetSpecial((struct PortalRefOut *)&special, edanim_page_scene[AnimParams[index].page], AnimParams[index].instance_id);
+            animation = (EdAnimInstView *)NuSpecialGetInstAnim(&special);
+            NuSpecialGetInstanceix(&special);
+        }
+        if (animation != NULL) {
+            switch (AnimParams[index].control_mode) {
+                case 1:
+                    animation->flags &= ~1;
+                    if (AnimParams[index].control_switch != -1 && debris_object_switches[AnimParams[index].control_switch] != 0) {
+                        animation->flags |= 1;
+                    }
+                    break;
+                case 2:
+                    animation->flags &= ~8;
+                    if (AnimParams[index].control_switch != -1 && debris_object_switches[AnimParams[index].control_switch] != 0 &&
+                        (animation->flags & 1) == 0) {
+                        animation->ltime = 1.0f;
+                        animation->flags = (animation->flags & ~6U) | 1;
+                    }
+                    break;
+                case 3:
+                    animation->flags |= 8;
+                    if (AnimParams[index].control_switch != -1 && debris_object_switches[AnimParams[index].control_switch] != 0) {
+                        animation->flags |= 1;
+                    }
+                    break;
+                case 4:
+                    if (edanimPlayerAnimDistance(index) < AnimParams[index].control_distance) {
+                        animation->flags |= 1;
+                    } else {
+                        animation->flags &= ~1;
+                    }
+                    break;
+                case 5:
+                    animation->flags &= ~8;
+                    if (edanimPlayerAnimDistance(index) < AnimParams[index].control_distance && (animation->flags & 1) == 0) {
+                        animation->ltime = 1.0f;
+                        animation->flags = (animation->flags & ~6U) | 1;
+                    }
+                    break;
+                case 6:
+                    animation->flags |= 8;
+                    if (edanimPlayerAnimDistance(index) < AnimParams[index].control_distance) {
+                        animation->flags |= 1;
+                    }
+                    break;
+                case 10:
+                    animation->ltime = 1.0f;
+                    animation->flags &= ~1;
+                    break;
+                case 11:
+                    animation->flags |= 1;
+                    break;
+                case 12:
+                    animation->flags |= 9;
+                    break;
+            }
+            if (index == edanim_nearest_param_id && (edanim_particle_mode != 0 || edanim_sound_mode != 0)) {
+                animation->ltime = 1.0f;
+            }
+        }
+        if (NuSpecialGetVisibilityFn(&special) != 0) {
+            for (particle_index = 0; particle_index < AnimParams[index].effect_count; ++particle_index) {
+                if (AnimParams[index].effect_ids[particle_index] != -1 && debtab[AnimParams[index].effect_ids[particle_index]] != NULL) {
+                    if (AnimParams[index].effect_flags[particle_index] == 0 || (animation != NULL && (animation->flags & 1) != 0)) {
+                        NUMTX matrix;
+                        NUVEC position;
+                        NUMTX orientation;
+                        NuMtxInvRSS(&matrix, NuSpecialGetMtx(&special));
+                        NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&special));
+                        position = *(NUVEC *)AnimParams[index].effect_positions[particle_index];
+                        NuVecMtxTransform(&position, &position, &matrix);
+                        orientation = numtx_identity;
+                        NuMtxRotateZ(&orientation, AnimParams[index].effect_angles[particle_index]);
+                        NuMtxRotateY(&orientation, AnimParams[index].effect_angle_ranges[particle_index]);
+                        NuMtxMul(&matrix, &orientation, &matrix);
+                        AddVariableShotDebrisEffectTimed3(AnimParams[index].effect_ids[particle_index], &position, &APIObjectZeroMomentumPC,
+                                                          AnimParams[index].effect_intervals[particle_index], elapsed, &matrix,
+                                                          &numtx_identity);
+                    }
+                } else if (AnimParams[index].effect_names[particle_index][0] != 0) {
+                    AnimParams[index].effect_ids[particle_index] =
+                        LookupDebrisEffectPageIgnore(AnimParams[index].effect_names[particle_index], 0, 0);
+                    if (AnimParams[index].effect_ids[particle_index] == -1) {
+                        edanimParticleDestroy(index, particle_index);
+                        --particle_index;
+                    }
+                }
+            }
+            for (sound_index = 0; sound_index < AnimParams[index].sound_count; ++sound_index) {
+                if (AnimParams[index].sound_ids[sound_index] != -1) {
+                    play = -1;
+                    if (AnimParams[index].sound_flags[sound_index] == 1) {
+                        if ((i32)(g_unk00a23ff4 + elapsed) / (i32)AnimParams[index].sound_values[sound_index] >
+                            g_unk00a23ff4 / (i32)AnimParams[index].sound_values[sound_index]) {
+                            play = AnimParams[index].sound_ids[sound_index];
+                        }
+                    } else if (animation != NULL) {
+                        if (animation->ltime >= AnimParams[index].sound_values[sound_index] &&
+                            AnimParams[index].sound_values[sound_index] > AnimParams[index].previous_time) {
+                            play = AnimParams[index].sound_ids[sound_index];
+                        }
+                        if ((animation->flags & 0x10) != 0 && animation->ltime <= AnimParams[index].sound_values[sound_index] &&
+                            AnimParams[index].sound_values[sound_index] < EdAnimFabs(AnimParams[index].previous_time)) {
+                            play = AnimParams[index].sound_ids[sound_index];
+                        }
+                    }
+                    if (play != -1) {
+                        NUMTX matrix;
+                        NUVEC position;
+                        NuMtxInvRSS(&matrix, NuSpecialGetMtx(&special));
+                        NuMtxMul(&matrix, &matrix, NuSpecialGetDrawMtx(&special));
+                        // Uses the completed particle-loop index.
+                        position = AnimParams[index].sound_positions[particle_index];
+                        NuVecMtxTransform(&position, &position, &matrix);
+                    }
+                } else if (AnimParams[index].sound_names[sound_index][0] != 0) {
+                    AnimParams[index].sound_ids[sound_index] = -1;
+                    edanimSoundDestroy(index, sound_index);
+                    --sound_index;
+                }
+            }
+        }
+        if (animation != NULL) {
+            if ((animation->flags & 0x10) != 0) {
+                AnimParams[index].previous_time = -animation->ltime;
+            } else {
+                AnimParams[index].previous_time = animation->ltime;
+            }
+        }
+    }
+    g_unk00a23ff4 += (i32)elapsed;
+}
 
 numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
 

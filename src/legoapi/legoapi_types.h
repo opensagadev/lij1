@@ -388,7 +388,15 @@ struct AREASAVE_s {           // size 0x10
     u8 true_hero_complete[2]; // 0x-2
     u8 complete;              // 0x0
     u8 area_complete;         // 0x1
-    u8 unknown_0002[0x2];     // 0x0002
+
+    union {
+        u8 unknown_0002[0x2];
+
+        struct {
+            u8 pad4_5[0x1];
+            u8 minikit_count;
+        };
+    }; // 0x0002
 
     f32 challenge_trial_time; // 0x4
     u8 unknown_0008[0x8];     // 0x0008
@@ -678,15 +686,37 @@ struct GIZSPINNERARM_s { // size 0x44
     u8 unknown_42[2];    // 0x42
 };
 
-struct GIZPANEL_s {    // size 0x9c
-    NUMTX matrix;      // 0x00
-    char name[16];     // 0x40
-    NUVEC position;    // 0x50
-    u16 y_rotation;    // 0x5c
-    u8 unknown_5e[3];  // 0x5e
-    u8 model_variant;  // 0x61
-    u8 state_flags[2]; // 0x62
-    f32 flash_timer;   // 0x64
+struct GIZPANEL_s {   // size 0x9c
+    NUMTX matrix;     // 0x00
+    char name[16];    // 0x40
+    NUVEC position;   // 0x50
+    u16 y_rotation;   // 0x5c
+    u8 unknown_5e[3]; // 0x5e
+    u8 model_variant; // 0x61
+
+    union {
+        u8 state_flags[2];
+
+        struct {
+            u8 b62_0 : 1;
+            u8 output : 1;
+            u8 b62_2 : 1;
+            u8 b62_3 : 1;
+            u8 b62_4 : 1;
+            u8 hide_base_62 : 1;
+            u8 hide_target_62 : 1;
+            u8 : 1;
+            u8 no_shadow_reset : 1;
+        };
+
+        struct {
+            u8 pad62_63[0x1];
+            u8 : 1;
+            u8 no_shadow_reset_63 : 1;
+        };
+    }; // 0x62
+
+    f32 flash_timer; // 0x64
 
     union { // size 0x1
         u8 flags;
@@ -703,10 +733,25 @@ struct GIZPANEL_s {    // size 0x9c
         };
     }; // 0x68
 
-    u8 draw_flags;                                     // 0x69
-    u8 unknown_6a[2];                                  // 0x6a
-    NUVEC floor_position;                              // 0x6c
-    NUVEC target_offset;                               // 0x78
+    u8 draw_flags;    // 0x69
+    u8 unknown_6a[2]; // 0x6a
+
+    union {
+        struct {
+            NUVEC floor_position; // 0x6c
+            NUVEC target_offset;
+        };
+
+        struct {
+            u8 pad6c_70[0x4];
+            nuvec_s target_offset_70;
+            u16 arm_pitch;
+            u16 arm_roll;
+            u16 arm_x_rotation_80;
+            u16 target_pitch_82;
+        };
+    }; // 0x78
+
     u16 target_x_rotation;                             // 0x84
     u16 target_y_rotation;                             // 0x86
     u16 arm_x_rotation;                                // 0x88
@@ -1200,14 +1245,23 @@ struct LEVER_s {                             // size 0xa8
     f32 pull_progress;                       // 0x7c
     f32 auto_reset_timer;                    // 0x80
     f32 flash_timer;                         // 0x84
-    f32 auto_reset_delay;                    // 0x88
-    f32 target_indicator_scale;              // 0x8c
-    u16 y_rotation;                          // 0x90
-    i16 model_special_index;                 // 0x92
-    i16 platform_id;                         // 0x94
-    u16 animation_frame;                     // 0x96
-    u16 target_x_rotation;                   // 0x98
-    u16 target_z_rotation;                   // 0x9a
+
+    union {
+        f32 auto_reset_delay;
+
+        struct {
+            u8 pad88_8a[0x2];
+            u16 colour;
+        };
+    }; // 0x88
+
+    f32 target_indicator_scale; // 0x8c
+    u16 y_rotation;             // 0x90
+    i16 model_special_index;    // 0x92
+    i16 platform_id;            // 0x94
+    u16 animation_frame;        // 0x96
+    u16 target_x_rotation;      // 0x98
+    u16 target_z_rotation;      // 0x9a
 
     union { // size 0x2
         u16 flags;
@@ -1772,31 +1826,59 @@ struct STATUSPACKET_s {                                                         
     i32 (*finish_callback)(struct WORLDINFO_s *arg0, struct STATUSPACKET_s *arg1, i32 arg2); // 0x008
     void (*reset_callback)(struct STATUSPACKET_s *arg0);                                     // 0x00c
     void (*draw_background_callback)(struct STATUSPACKET_s *arg0);                           // 0x010
-    u8 unknown_0014[0x8];                                                                    // 0x0014
-    struct area_data_s *area;                                                                // 0x01c
-    struct episode_data_s *episode;                                                          // 0x020
-    u32 *score;                                                                              // 0x024
-    struct mission_data_s *mission;                                                          // 0x028
-    RUMBLE_PACKET_RESOURCE rumble[2];                                                        // 0x02c
-    f32 area_time;                                                                           // 0x054
-    f32 collected_score;                                                                     // 0x058
-    f32 true_hero_target;                                                                    // 0x05c
-    f32 true_hero_percent;                                                                   // 0x060
-    f32 previous_best_time;                                                                  // 0x064
-    f32 new_best_time;                                                                       // 0x068
-    f32 elapsed_time;                                                                        // 0x06c
-    f32 stage_delay;                                                                         // 0x070
-    u32 previous_best_score;                                                                 // 0x074
-    u32 new_best_score;                                                                      // 0x078
-    u32 original_score;                                                                      // 0x07c
-    u32 reward_score;                                                                        // 0x080
-    u32 time_reward_score;                                                                   // 0x084
-    u32 final_reward_score;                                                                  // 0x088
-    u32 coins_remaining[2];                                                                  // 0x08c
-    u32 coins_collected[2];                                                                  // 0x094
-    i32 new_minikits;                                                                        // 0x09c
-    u32 unknown_98;                                                                          // 0x0a0
-    u8 unknown_00a4[0x4];                                                                    // 0x00a4
+
+    union {
+        u8 unknown_0014[0x8];
+
+        struct {
+            void (*area_callback)(struct area_data_s *area);
+            void *completed_callback;
+        };
+    }; // 0x0014
+    struct area_data_s *area;       // 0x01c
+    struct episode_data_s *episode; // 0x020
+    u32 *score;                     // 0x024
+    struct mission_data_s *mission; // 0x028
+
+    union {
+        RUMBLE_PACKET_RESOURCE rumble[2];
+
+        struct {
+            char rumble0[20];
+            char rumble1[20];
+        };
+    }; // 0x02c
+
+    f32 area_time;           // 0x054
+    f32 collected_score;     // 0x058
+    f32 true_hero_target;    // 0x05c
+    f32 true_hero_percent;   // 0x060
+    f32 previous_best_time;  // 0x064
+    f32 new_best_time;       // 0x068
+    f32 elapsed_time;        // 0x06c
+    f32 stage_delay;         // 0x070
+    u32 previous_best_score; // 0x074
+    u32 new_best_score;      // 0x078
+    u32 original_score;      // 0x07c
+    u32 reward_score;        // 0x080
+    u32 time_reward_score;   // 0x084
+    u32 final_reward_score;  // 0x088
+
+    union {
+        struct {
+            u32 coins_remaining[2]; // 0x08c
+            u32 coins_collected[2];
+        };
+
+        struct {
+            u8 pad8c_90[0x4];
+            u32 coins_collected_90[2];
+        };
+    }; // 0x094
+
+    i32 new_minikits;     // 0x09c
+    u32 unknown_98;       // 0x0a0
+    u8 unknown_00a4[0x4]; // 0x00a4
 
     union { // size 0x4
         i16 player_models[2];
@@ -2273,27 +2355,32 @@ struct GIZSPINNER_s {                       // size 0x30c
         };
     }; // 0x070
 
-    f32 animation_speed;            // 0x078
-    u16 rotation;                   // 0x07c
-    u16 target_rotation;            // 0x07e
-    u16 previous_rotation;          // 0x080
-    u16 initial_rotation;           // 0x082
-    u32 state_flags;                // 0x084
-    u8 unknown_088;                 // 0x088
-    i8 room_index;                  // 0x089
-    u8 state;                       // 0x08a
-    u8 type;                        // 0x08b
-    u16 angle_offset;               // 0x08c
-    u8 unknown_008e[0x2];           // 0x008e
-    f32 spin_timer;                 // 0x090
-    f32 radius;                     // 0x094
-    f32 height_offset;              // 0x098
-    f32 half_extent;                // 0x09c
-    f32 ground_height;              // 0x0a0
-    u8 unknown_00a4[0x4];           // 0x00a4
-    u8 output_count;                // 0x0a8
-    u8 unknown_00a9[0x1];           // 0x00a9
-    u16 flags;                      // 0x0aa
+    f32 animation_speed;   // 0x078
+    u16 rotation;          // 0x07c
+    u16 target_rotation;   // 0x07e
+    u16 previous_rotation; // 0x080
+    u16 initial_rotation;  // 0x082
+    u32 state_flags;       // 0x084
+    u8 unknown_088;        // 0x088
+    i8 room_index;         // 0x089
+    u8 state;              // 0x08a
+    u8 type;               // 0x08b
+    u16 angle_offset;      // 0x08c
+    u8 unknown_008e[0x2];  // 0x008e
+    f32 spin_timer;        // 0x090
+    f32 radius;            // 0x094
+    f32 height_offset;     // 0x098
+    f32 half_extent;       // 0x09c
+    f32 ground_height;     // 0x0a0
+    u8 unknown_00a4[0x4];  // 0x00a4
+    u8 output_count;       // 0x0a8
+    u8 unknown_00a9[0x1];  // 0x00a9
+
+    union {
+        u16 flags;        // 0x0aa
+        i16 signed_flags; // 0x0aa
+    };
+
     i16 platform_id;                // 0x0ac
     u8 unknown_00ae[0x2];           // 0x00ae
     struct GIZSPINNERARM_s arms[8]; // 0x0b0
@@ -2306,7 +2393,7 @@ struct GIZSPINNER_s {                       // size 0x30c
     f32 output_pause_duration;        // 0x2d4
     f32 animation_points[9];          // 0x2d8
     struct GAMEANTINODE_s *anti_node; // 0x2fc
-    u8 unknown_0300[0xc];             // 0x0300
+    struct nuhspecial_s own_special;  // 0x300
 };
 
 struct GAMEANTINODE_s {          // size 0x38

@@ -252,35 +252,43 @@ typedef struct WORLDINFO_s { // size 0x5330
         i32 ripple_effect_of_type[2]; /* indexed by LookupRippleEffectIndex */
     }; // 0x47dc
 
-    u8 unknown_47e4[0xc];                               // 0x47e4
-    LEVELSFXENTRY level_sfx[64];                        // 0x47f0
-    i32 level_sfx_count;                                // 0x4bf0
-    u8 unknown_4bf4[0x4];                               // 0x4bf4
-    BOLTTYPE bolt_types[8];                             // 0x4bf8
-    struct FADER_s *faders;                             // 0x5138
-    i32 fader_count;                                    // 0x513c
-    void *mini_trooper_packets;                         // 0x5140
-    struct minitrooperteam_s *mini_trooper_teams;       // 0x5144
-    struct numtx_s *mini_trooper_storage;               // 0x5148
-    struct PORTALDOOR_s *portal_doors;                  // 0x514c
-    i32 portal_door_count;                              // 0x5150
-    struct level_sfx_pulse_prefix_s *pulses_sys;        // 0x5154
-    struct SPECIALMINIKITSYS_s *special_minikits;       // 0x5158
-    struct TIGHTROPE_s *tightropes;                     // 0x515c
-    i32 tightrope_count;                                // 0x5160
-    struct SIGNAL_s *signals;                           // 0x5164
-    i32 signal_count;                                   // 0x5168
-    struct GIZMO_LEVER *levers;                         // 0x516c
-    i32 nlevers;                                        // 0x5170
-    struct panel_load_system_s *giz_panel_sys;          // 0x5174
-    struct HATMACHINE_SYS *hat_machine_sys;             // 0x5178
-    struct techno_s *technos;                           // 0x517c
-    i32 techno_count;                                   // 0x5180
-    struct GRAPPLE_MOTION *grapples;                    // 0x5184
-    i32 grapple_count;                                  // 0x5188
-    struct SHARD_s *shards;                             // 0x518c
-    i32 shard_count;                                    // 0x5190
-    u8 unknown_5194[0x8];                               // 0x5194
+    u8 unknown_47e4[0xc];                         // 0x47e4
+    LEVELSFXENTRY level_sfx[64];                  // 0x47f0
+    i32 level_sfx_count;                          // 0x4bf0
+    u8 unknown_4bf4[0x4];                         // 0x4bf4
+    BOLTTYPE bolt_types[8];                       // 0x4bf8
+    struct FADER_s *faders;                       // 0x5138
+    i32 fader_count;                              // 0x513c
+    void *mini_trooper_packets;                   // 0x5140
+    struct minitrooperteam_s *mini_trooper_teams; // 0x5144
+    struct numtx_s *mini_trooper_storage;         // 0x5148
+    struct PORTALDOOR_s *portal_doors;            // 0x514c
+    i32 portal_door_count;                        // 0x5150
+    struct level_sfx_pulse_prefix_s *pulses_sys;  // 0x5154
+    struct SPECIALMINIKITSYS_s *special_minikits; // 0x5158
+    struct TIGHTROPE_s *tightropes;               // 0x515c
+    i32 tightrope_count;                          // 0x5160
+    struct SIGNAL_s *signals;                     // 0x5164
+    i32 signal_count;                             // 0x5168
+    struct GIZMO_LEVER *levers;                   // 0x516c
+    i32 nlevers;                                  // 0x5170
+    struct panel_load_system_s *giz_panel_sys;    // 0x5174
+    struct HATMACHINE_SYS *hat_machine_sys;       // 0x5178
+    struct techno_s *technos;                     // 0x517c
+    i32 techno_count;                             // 0x5180
+    struct GRAPPLE_MOTION *grapples;              // 0x5184
+    i32 grapple_count;                            // 0x5188
+    struct SHARD_s *shards;                       // 0x518c
+    i32 shard_count;                              // 0x5190
+
+    union {
+        u8 unknown_5194[0x8];
+
+        struct {
+            u8 pad5194_5198[0x4];
+            i32 whipper_count;
+        };
+    }; // 0x5194
     struct attracto_s *attractos;                       // 0x519c
     i32 attracto_count;                                 // 0x51a0
     struct LEDGE_s *ledges;                             // 0x51a4
@@ -322,7 +330,16 @@ typedef struct WORLDINFO_s { // size 0x5330
     struct carry_plug_sys_s *plug_sys;                           // 0x527c
     u8 unknown_5280[0x8];                                        // 0x5280
     u32 belt_active;                                             // 0x5288
-    u8 unknown_528c[0xa4];                                       // 0x528c
+
+    union {
+        u8 unknown_528c[0xa4];
+
+        struct {
+            u8 pad528c_5304[0x78];
+            nuvec_s light_ambient;
+            f32 light_scale;
+        };
+    }; // 0x528c
 } WORLDINFO;
 
 typedef struct TORPEDO_MACHINE { // size 0x2c

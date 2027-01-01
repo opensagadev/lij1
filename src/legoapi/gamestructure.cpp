@@ -15,6 +15,7 @@
 #include "lb1/gameapi/gameobject_unk.h"
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/gameapi/area_unk.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -81,6 +82,21 @@ extern i32 g_unk009360d0;
 i32 Customiser_GetSlotState_005f2af0(i32 slot);
 
 extern i32 g_unk009360cc;
+
+static void VuVecSet_005ae470(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_005ae470(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_005ae470(v, x, y, z, w);
+}
+
+f32 Unk_InlineUser_005ae490(f32 f) {
+    return NuFabs(f);
+}
 
 void PauseGame(i32 pad_index) {
     Paused = 1;

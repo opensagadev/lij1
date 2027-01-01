@@ -8,10 +8,15 @@
 #include "lb1/gameapi/gizmo_unk.h"
 #include <stdlib.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern f32 g_unk0093b7f0[8];
+
+void Unk_InlineUser_005e02f0(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
 
 static void NuMtxSetRotationZInline(f32 *m, i32 a) {
     f32 cosx = NuSinApprox(a + 0x4000);
@@ -945,6 +950,538 @@ static i32 ZipUpFree(ZIPUP_5e0cc0 *zipup) {
     return 1;
 }
 
+extern i32 g_unk00933cd8;
+struct NUHGOBJ_EVAL;
+struct CHARACTERANIM_s;
+
+struct CHARACTERMODEL_s {
+    i16 model_id; // 0x00
+
+    union {
+        u8 flags; // 0x02
+        u8 area : 1;
+    }; // 0x02
+
+    u8 load_state;                       // 0x03
+    struct NUHGOBJ_EVAL *hierarchy;      // 0x04
+    CHARACTERANIM_s **animation_configs; // 0x08
+    void **animations;                   // 0x0c
+    void **model_data_c;                 // 0x10
+    void *points_of_interest[20];        // 0x14
+    i32 geometry_size;                   // 0x64
+    i32 animation_size;                  // 0x68
+};
+struct ANIMPACKET_s;
+extern "C" f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
+extern f32 FRAMETIME;
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation);
+extern i16 g_unk00934b10;
+f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+i32 GameAudio_GetPlrSfxBits(void *object_ptr);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
+struct FRAME_PAD;
+
+typedef struct RUMBLE_PACKET_RESOURCE { // size 0x14
+
+    union { // size 0x4
+        u8 unknown_00[4];
+        f32 intensity;
+    }; // 0x00
+
+    f32 amount; // 0x04
+
+    union { // size 0x4
+        u8 unknown_08[4];
+        f32 decay_duration;
+    }; // 0x08
+
+    f32 duration; // 0x0c
+    u8 active;    // 0x10
+} RUMBLE_PACKET_RESOURCE;
+
+struct GAMEPAD_s {
+    union {
+        struct FRAME_PAD *bound_pad; // 0x00
+        struct nupad_s *pad;         // 0x00, the same pad: what NewRumble takes
+    }; // 0x00
+
+    u32 buttons_held;              // 0x04
+    u32 buttons_pressed;           // 0x08
+    u32 left_held;                 // 0x0c
+    u32 left_pressed;              // 0x10
+    u32 left_previous;             // 0x14
+    u32 right_held;                // 0x18
+    u32 right_pressed;             // 0x1c
+    u32 right_previous;            // 0x20
+    u8 input_ready;                // 0x24
+    u8 input_mode;                 // 0x25
+    u16 input_angle;               // 0x26
+    f32 input_magnitude;           // 0x28
+    f32 input_direction_z;         // 0x2c
+    f32 input_direction_x;         // 0x30
+    f32 animation_input_magnitude; // 0x34
+    f32 previous_input_magnitude;  // 0x38
+    f32 waggle_magnitude;          // 0x3c
+    RUMBLE_PACKET_RESOURCE rumble; // 0x40
+    struct nuvec_s *operator_data; // 0x54
+    u16 previous_input_angle;      // 0x58
+
+    union { // size 0x2
+        u16 runtime_flags;
+        u8 b5a; // 0x5a low byte
+
+        struct {                       // size 0x2
+            u16 allocated : 1;         // 0x5a:0 (GamePad_Allocate)
+            u16 : 2;                   // 0x5a:1
+            u16 waggle : 1;            // 0x5a:3 (GAMEPAD_WAGGLE)
+            u16 forced : 1;            // 0x5a:4, ForcePushed_MoveCode
+            u16 : 1;                   // 0x5a:5
+            u16 magnitude_changed : 1; // 0x5a:6
+            u16 : 9;                   // 0x5a:7
+        };
+    }; // 0x5a
+
+    u16 animation_input_angle; // 0x5c
+};
+
+extern i16 g_unk00934b14;
+void PlayJumpSfx(GameObject_s *object, i32 type);
+i32 FUN_005b6630(struct GameObject_s *obj_, i32 action);
+void FUN_005b5f40(GameObject_s *obj, i32 type, i32 sfx);
+struct CHARLAYER_s;
+
+struct GameCharData005e0ce0 {
+    u8 pad0[0x6c];
+    f32 jump_duration; // 0x6c
+    u8 pad70[0xf8 - 0x70];
+    u32 flags144; // 0xf8
+    u32 flags148; // 0xfc
+};
+
+struct CharData005e0ce0 {
+    i32 name_id; // 0x00
+
+    union {
+        u32 model_flags; // 0x04
+        u8 b4;           // 0x04 low byte
+
+        struct {
+            u32 : 5;
+            u32 protocol : 1; // 0x04 bit 5
+            u32 : 7;
+            u32 vehicle : 1; // 0x04 bit 13
+            u32 : 5;
+            u32 untargetable : 1; // 0x04 bit 19
+        };
+    }; // 0x04
+
+    char *dir;                             // 0x08
+    char *file;                            // 0x0c
+    CHARACTERANIM_s *animations;           // 0x10
+    i16 animation_count;                   // 0x14
+    i16 icon_model;                        // 0x16
+    void (*move_fn)(GameObject_s *object); // 0x18
+    void *animate_fn;                      // 0x1c
+    void *post_animate_fn;                 // 0x20
+    GameCharData005e0ce0 *game_character;  // 0x24
+    void *effects;                         // 0x28
+    f32 scaled_radius;                     // 0x2c
+    f32 collision_radius;                  // 0x30
+    f32 bottom;                            // 0x34
+    f32 top;                               // 0x38
+    f32 model_scale;                       // 0x3c
+    u32 ai_path_capabilities;              // 0x40
+    u32 extra_flags;                       // 0x44
+};
+
+extern f32 ZipUpSwingDuration;
+static f32 ZipUpRiderHeight = 0.5f;
+i32 RotDiff(u16 current, u16 target);
+extern "C" i32 ObjLandReady(GameObject_s *obj);
+i32 NetCharMatches(GameObject_s *p, i32 v);
+i32 SuperWeirdo(GameObject_s *object);
+u32 Cheats_CheckFlags(u32 flags);
+i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode, f32 height, f32 duration_scale, i32 animation, i32 use_dest);
+void Hint_SetComplete(i32 id);
+extern i32 g_unk0093697c;
+void SetWeaponIn(GameObject_s *object);
+extern i16 g_unk00934b0c;
+extern i16 g_unk00934ad4;
+extern "C" void FastWeaponOut(GameObject_s *object, i32 force_sound);
+static f32 ZipUpRiderOffsetScale = 0.9f;
+
+// from lb1 nu2api/numath/nuinline_scalar_unk.h
+
+struct HeadObj;
+extern "C" void SetHeadTarget(struct HeadObj *o, nuvec_s *target, i8 prio, f32 a4, f32 a5, f32 a6);
+
+static inline i32 NuACos(f32 cos) {
+    return (u16)(0x4000 - NuASin(cos));
+}
+
+static inline i32 ZipUp_IsFree(ZIPUP *zipup) {
+    if (zipup == NULL) {
+        return 0;
+    }
+    if (zipup->config0 && zipup->in_use) {
+        return 0;
+    }
+    return 1;
+}
+
+// from lb1 gameapi/unk_005fcc10.cpp
+void FUN_005e0ce0(GameObject_s *object_, u32 special_pressed, u32 jump_pressed) {
+    GameObject_s *object;
+    nuvec_s delta;
+    nuvec_s offset;
+    nuvec_s end_offset;
+    nuvec_s direction;
+    ZIPUP *zipup;
+    nuvec_s *hook;
+    nuvec_s *destination;
+    i32 endpoint;
+    i32 player_active;
+    f32 fraction;
+
+    if (g_unk00933cd8 == -1) {
+        return;
+    }
+    object = object_;
+    if (object->b9db == g_unk00933cd8) {
+        if (object->b9df == 1) {
+            f32 *playing;
+
+            playing = NULL;
+            if (((struct CHARACTERMODEL_s *)object->p50)->animations[object->s9d0] == NULL ||
+                (playing = AnimPlaying((ANIMPACKET_s *)&(*(f32 *)&object->anim_packet), object->s9d0, 1, 0)) != NULL) {
+                object->f98c = (f32)(object->f98c + FRAMETIME);
+                if (object->f98c >= object->f998) {
+                    object->f98c = object->f998;
+                }
+            }
+            object->velocity = v000;
+            switch (object->b9d9) {
+                case 0:
+                    if (playing != NULL && *playing > 0.0f) {
+                        f32 frame;
+
+                        frame = AnimListFrame(((struct CHARACTERMODEL_s *)object->p50), object->s9d0, 0);
+                        if (frame > 1.0f && frame < AnimEndFrame(((struct CHARACTERMODEL_s *)object->p50), object->s9d0)) {
+                            fraction = (*playing - 1.0f) / (frame - 1.0f);
+                            if (fraction > 1.0f) {
+                                fraction = 1.0f;
+                            }
+                        } else {
+                            fraction = object->f98c / object->f998;
+                        }
+                    } else {
+                        fraction = object->f98c / object->f998;
+                    }
+                    NuVecSub(&delta, &object->v958, &object->external_force);
+                    NuVecScale(&delta, &delta, fraction);
+                    NuVecAdd(&object->position, &object->external_force, &delta);
+                    if (object->f98c >= object->f998) {
+                        object->b9d9 = 1;
+                        object->s9d0 = g_unk00934b10;
+                        object->f98c = 0.0f;
+                        object->f998 = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 0);
+                        if (object->f998 <= 0.0f) {
+                            object->f998 = 1.0f;
+                        }
+                        GameAudio_PlaySfx(0x5e, &object->v80, GameAudio_GetPlrSfxBits(object), 0);
+                        NewBuzzFrames((nupad_s *)((struct GAMEPAD_s *)object->p112c)->bound_pad, 2, 0);
+                    }
+                    break;
+                case 1:
+                    fraction = object->f98c / object->f998;
+                    NuVecSub(&delta, &object->v964, &object->v958);
+                    NuVecScale(&delta, &delta, fraction);
+                    NuVecAdd(&object->position, &object->v958, &delta);
+                    if (object->f98c >= object->f998) {
+                        object->b9d9 = 2;
+                        object->s9d0 = g_unk00934b14;
+                        object->f98c = 0.0f;
+                        object->f998 = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 0);
+                        if (object->f998 <= 0.0f) {
+                            object->f998 = 1.0f;
+                        }
+                        PlayJumpSfx(object_, 0);
+                    }
+                    break;
+                case 2:
+                    fraction = object->f98c / object->f998;
+                    NuVecSub(&delta, &object->attach_offset, &object->v964);
+                    NuVecScale(&delta, &delta, fraction);
+                    NuVecAdd(&object->position, &object->v964, &delta);
+                    if (object->f98c >= object->f998) {
+                        if (!((struct ZIPUP_s *)object->techno)->has_upper) {
+                            f32 ground;
+
+                            ground = GameShadow(NULL, &object->position, 0.0f, -1);
+                            if (ground != 2000000.0 && object->position.y - ground > 0.5) {
+                                object->b24d = 0;
+                                NuVecSub(&object->velocity, &object->position, &object->v8c);
+                                NuVecScale(&object->velocity, &object->velocity, 1.0f / FRAMETIME);
+                                object->f11c4 = 0.0f;
+                                object->f123c = 0.2f;
+                                object->b9db = -1;
+                                object->velocity.y = -2.0f;
+                                return;
+                            }
+                        }
+                        object->b24d = 2;
+                        object->velocity.x = 0.0f;
+                        object->velocity.y = -2.0f;
+                        object->velocity.z = 0.0f;
+                        object->b9db = -1;
+                        if (((struct GAMEPAD_s *)object->p112c)->input_magnitude == 0.0f) {
+                            FUN_005b6630(object, object->land_animation);
+                        }
+                    }
+                    break;
+            }
+            return;
+        }
+        zipup = ((struct ZIPUP_s *)object->techno);
+        hook = &zipup->hook_origin;
+        destination = object->b9d9 == 0 ? &zipup->upper_position : &zipup->lower_position;
+        if (!zipup->config0) {
+            if (NuVecDistSqr(&object->position, hook, NULL) < 0.1f * 0.1f || object->f98c >= 5.0f) {
+                FUN_005b5f40(object, 6, -1);
+                GameAudio_PlaySfx(0x6f, &object->v80, 0, 0);
+                (*(u16 *)&object->facing_angle) = object->yaw58 = object->u246 =
+                    NuAtan2D(destination->x - object->position.x, destination->z - object->position.z);
+                object->airborne_action_timer = NuVecXZDist(&object->position, destination, NULL) /
+                                                ((struct CharData005e0ce0 *)object->p54)->game_character->jump_duration;
+                object->velocity.x = NuSinApprox((*(u16 *)&object->facing_angle)) * object->airborne_action_timer;
+                object->velocity.z = NuCosApprox((*(u16 *)&object->facing_angle)) * object->airborne_action_timer;
+                object->on_zipup = 0;
+                ((struct ZIPUP_s *)object->techno)->in_use = 0;
+                (*(struct ZIPUP_s **)&object->techno) = NULL;
+                return;
+            }
+        }
+        zipup = ((struct ZIPUP_s *)object->techno);
+        if (!((struct ZIPUP_s *)object->techno)->active || !((struct ZIPUP_s *)object->techno)->visible ||
+            !((struct ZIPUP_s *)object->techno)->in_use || !object->on_zipup) {
+            object->on_zipup = 0;
+            object->b9db = -1;
+            zipup->in_use = 0;
+            (*(struct ZIPUP_s **)&object->techno) = NULL;
+            return;
+        }
+        if (zipup->config0) {
+            if (object->f98c >= ZipUpSwingDuration) {
+                // Through its address: a plain object->zipup reuses the loaded zipup.
+                ZIPUP **slot = &(*(struct ZIPUP_s **)&object->techno);
+                object->f98c = 0.0f;
+                object->b9db = -1;
+                (*slot)->occupant = NULL;
+                object->on_zipup = 0;
+                ((struct ZIPUP_s *)object->techno)->in_use = 0;
+                object->f123c = 0.2f;
+                (*(struct ZIPUP_s **)&object->techno) = NULL;
+                object->saved_pitch = 0;
+                object->v13a4 = v000;
+                object->v13a4.y = -1.0f;
+                object->velocity = v000;
+                object->velocity.y = -1.0f;
+                GameAudio_PlaySfx(0x6f, &object->v80, 0, 0);
+                return;
+            }
+            zipup->b9 = 1;
+            if (zipup->b9) {
+                u16 axis;
+                u16 end_angle;
+                i32 difference;
+                u16 half;
+                f32 pitch_adjustment;
+                i32 swing_pitch;
+
+                axis = NuAtan2D(zipup->rider_start_offset.x, zipup->rider_start_offset.z);
+                NuVecSub(&end_offset, destination, hook);
+                end_offset.y += ZipUpRiderHeight;
+                end_angle = NuAtan2D(end_offset.x, end_offset.z);
+                difference = abs(0x8000 - (u16)RotDiff(axis, end_angle));
+                half = (u16)(difference * 0.5);
+                if (axis > 0x8000) {
+                    axis += half;
+                } else {
+                    axis -= half;
+                }
+                offset = zipup->rider_start_offset;
+                NuVecRotateY(&offset, &offset, (u16)-axis);
+                fraction = object->f98c / ZipUpSwingDuration;
+                pitch_adjustment = zipup->pitch_adjustment;
+                swing_pitch = (i32)((1.0f - (NuCosApprox(-(i32)(fraction * -32768.0)) + 1.0f) * 0.5) * pitch_adjustment);
+                NuVecRotateX(&zipup->rider_target_position, &offset, swing_pitch);
+                NuVecRotateY(&zipup->rider_target_position, &zipup->rider_target_position, axis);
+                zipup->rider_target_position.y *= 1.0f - (1.0f - NuSinApprox(0x2000)) * NuSinApprox((i32)(fraction * 32768.0));
+                NuVecAdd(&zipup->rider_target_position, hook, &zipup->rider_target_position);
+            }
+            {
+                f32 old_time = object->f98c;
+                object->f98c = (f32)(object->f98c + FRAMETIME);
+                fraction = ZipUpSwingDuration * 0.5f - 0.2f;
+                if (old_time < fraction && object->f98c >= fraction) {
+                    GameAudio_PlaySfx(0x6e, &object->v80, 0, 0);
+                }
+            }
+        } else {
+            object->f98c = (f32)(object->f98c + FRAMETIME);
+            GameAudio_PlaySfx(0x6d, &object->v80, 0, 0);
+        }
+        return;
+    }
+    if (!ObjLandReady(object) && !NetCharMatches(object, g_unk00933cd8)) {
+        return;
+    }
+    player_active = object->player_active;
+    if (!player_active && object->use_action != 4) {
+        return;
+    }
+    if ((((struct CharData005e0ce0 *)object->p54)->model_flags & 0x100000) == 0) {
+        if (!player_active) {
+            return;
+        }
+        if (!SuperWeirdo(object_)) {
+            if ((((struct CharData005e0ce0 *)object->p54)->model_flags & 8) == 0 ||
+                (((struct CharData005e0ce0 *)object->p54)->game_character->flags144 & 0x20000) != 0 || !Cheats_CheckFlags(0x800000)) {
+                return;
+            }
+        }
+    }
+    zipup = (ZIPUP *)(struct Unk5fd770Ent *)FUN_005e0b10((struct Unk5fd7a0World *)WORLD, &object->lower_position, object->collision_radius,
+                                                         NULL, &endpoint, (u8 *)object);
+    if (NetCharMatches(object, g_unk00933cd8)) {
+        object->f98c -= FRAMETIME;
+        if (object->f98c <= 0.0f) {
+            object->b9db = -1;
+        }
+    }
+    if (zipup == NULL) {
+        return;
+    }
+    if ((special_pressed != 0 ||
+         (zipup->config5 && jump_pressed != 0 &&
+          abs(RotDiff((*(u16 *)&object->facing_angle),
+                      NuAtan2D(zipup->hook_origin.x - object->position.x, zipup->hook_origin.z - object->position.z))) < 0x4000) ||
+         NetCharMatches(object, g_unk00933cd8)) &&
+        ZipUp_IsFree(zipup)) {
+        if ((((struct CharData005e0ce0 *)object->p54)->model_flags & 0x100000) == 0) {
+            destination = endpoint == 0 ? &zipup->upper_position : &zipup->lower_position;
+            if (StartBigJump(object_, destination, 0, 0.5f, 1.0f, 0, 0)) {
+                object->grabbing = 1;
+            }
+            return;
+        }
+        if (object->player_active) {
+            Hint_SetComplete(g_unk0093697c);
+        }
+        object->b9db = (i8)g_unk00933cd8;
+        (*(struct ZIPUP_s **)&object->techno) = zipup;
+        zipup->occupant = object_;
+        object->on_zipup = 1;
+        ((struct ZIPUP_s *)object->techno)->in_use = 1;
+        if ((((struct CharData005e0ce0 *)object->p54)->game_character->flags144 & 0x80000000) != 0 && !object->whip_disabled) {
+            object->b9df = 1;
+            SetWeaponIn(object_);
+            GameAudio_PlaySfx(0x5d, &object->v80, GameAudio_GetPlrSfxBits(object), 0);
+            object->b9d9 = 0;
+            object->s9d0 = g_unk00934b0c;
+            object->f98c = 0.0f;
+            object->f998 = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 0);
+            if (object->f998 <= 0.0f) {
+                object->f998 = 0.5f;
+            }
+            object->hit_done = 0;
+            NuVecRotateY(&direction, &v001,
+                         endpoint == 0 ? ((struct ZIPUP_s *)object->techno)->facing_angle
+                                       : ((struct ZIPUP_s *)object->techno)->facing_angle + 0x8000);
+            object->external_force = object->position;
+            NuVecScale(&delta, &direction, ((ZIPUPSTATE *)ZipUp_State)->f18);
+            NuVecAdd(&object->v958, &(&((struct ZIPUP_s *)object->techno)->lower_position)[endpoint != 0 ? 2 : 0], &delta);
+            if (zipup->config5 && !((ZIPUPSTATE *)ZipUp_State)->flat_hook) {
+                object->v958.y = zipup->hook_origin.y - ((ZIPUPSTATE *)ZipUp_State)->hook_y;
+            }
+            object->v958.y += ((ZIPUPSTATE *)ZipUp_State)->f1c;
+            NuVecScale(&delta, &direction, ((ZIPUPSTATE *)ZipUp_State)->f20 - ((ZIPUPSTATE *)ZipUp_State)->f18);
+            NuVecAdd(&object->v964, &object->v958, &delta);
+            if (zipup->config5 && !((ZIPUPSTATE *)ZipUp_State)->flat_hook) {
+                object->v964.y = zipup->hook_origin.y - ((ZIPUPSTATE *)ZipUp_State)->hook_y;
+            }
+            object->v964.y += ((ZIPUPSTATE *)ZipUp_State)->f24;
+            object->attach_offset = (&((struct ZIPUP_s *)object->techno)->lower_position)[endpoint != 0 ? 0 : 2];
+            object->attach_offset.y = endpoint == 0 ? zipup->upper_ground_height : zipup->lower_ground_height;
+            (*(u16 *)&object->facing_angle) = NuAtan2D(object->attach_offset.x - object->v958.x, object->attach_offset.z - object->v958.z);
+            object->b24d = 0;
+        } else {
+            nuvec_s *start;
+            nuvec_s *heading;
+            f32 dx;
+            f32 dz;
+            i32 angle;
+            i32 pitch;
+            u16 yaw;
+
+            zipup = ((struct ZIPUP_s *)object->techno);
+            object->b9df = 0;
+            object->s9d0 = g_unk00934ad4;
+            hook = &zipup->hook_origin;
+            if (endpoint == 0) {
+                object->b9d9 = 0;
+                start = &zipup->lower_position;
+                destination = &zipup->upper_position;
+            } else {
+                object->b9d9 = 1;
+                start = &zipup->upper_position;
+                destination = &zipup->lower_position;
+            }
+            heading = start->x == hook->x && start->z == hook->z ? destination : hook;
+            (*(u16 *)&object->facing_angle) = NuAtan2D(heading->x - start->x, heading->z - start->z);
+            object->velocity.y = 0.0f;
+            object->f98c = 0.0f;
+            GameAudio_PlaySfx(0x6c, &object->upper_position, 0, 0);
+            FastWeaponOut(object_, 0);
+            object->b131c = 0;
+            dx = hook->x - start->x;
+            dz = hook->z - start->z;
+            angle = NuAtan2D(hook->y - start->y, NuFsqrt(dx * dx + dz * dz));
+            pitch = 0x4000 - abs(angle);
+            if (angle < 0) {
+                pitch = -pitch;
+            }
+            object->saved_pitch = pitch;
+            if (!((struct ZIPUP_s *)object->techno)->config0) {
+                return;
+            }
+            NuVecSub(&((struct ZIPUP_s *)object->techno)->rider_start_offset, start, hook);
+            NuVecSub(&end_offset, destination, hook);
+            end_offset.y += ZipUpRiderHeight;
+            ((struct ZIPUP_s *)object->techno)->rider_start_offset.x =
+                (f32)(((struct ZIPUP_s *)object->techno)->rider_start_offset.x * ZipUpRiderOffsetScale);
+            ((struct ZIPUP_s *)object->techno)->rider_start_offset.y *= ZipUpRiderOffsetScale;
+            ((struct ZIPUP_s *)object->techno)->rider_start_offset.y += ZipUpRiderHeight * object->scaled_height;
+            ((struct ZIPUP_s *)object->techno)->rider_start_offset.z *= ZipUpRiderOffsetScale;
+            yaw = NuAtan2D(((struct ZIPUP_s *)object->techno)->rider_start_offset.x,
+                           ((struct ZIPUP_s *)object->techno)->rider_start_offset.z);
+            offset = ((struct ZIPUP_s *)object->techno)->rider_start_offset;
+            NuVecRotateY(&offset, &offset, -yaw);
+            NuVecRotateY(&end_offset, &end_offset, -yaw);
+            NuVecNorm(&offset, &offset);
+            NuVecNorm(&end_offset, &end_offset);
+            ((struct ZIPUP_s *)object->techno)->pitch_adjustment = NuACos(offset.z * end_offset.z + offset.y * end_offset.y);
+            ((struct ZIPUP_s *)object->techno)->rider_target_position = ((struct ZIPUP_s *)object->techno)->rider_start_offset;
+            NuVecAdd(&((struct ZIPUP_s *)object->techno)->rider_target_position, hook,
+                     &((struct ZIPUP_s *)object->techno)->rider_target_position);
+        }
+    } else {
+        SetHeadTarget((struct HeadObj *)object_, &zipup->hook_origin, 5, 2.0f, 1.0f, 2.0f);
+    }
+}
+
 struct Unk5fead0Tbl {
     char pad0[0x14];
     i32 flag[1];
@@ -1270,6 +1807,57 @@ void FUN_005e2c10(nuvec_s *start, nuvec_s *end, f32 scale, void *mtl, f32 t, f32
     NuMtxRotateXInline(m, ax);
     NuMtxTranslate((numtx_s *)m, start);
     NuRndrTriStrip3dClip(vtx, 10, m, mtl);
+}
+
+struct Unk5ffa20Vtx {
+    f32 pos[3]; // 0x00
+    f32 nrm[3]; // 0x0c
+    u32 col;    // 0x18
+    f32 u;      // 0x1c
+    f32 v;      // 0x20
+};
+
+extern i32 g_unk00933cd8;
+struct Unk5ff8f0Mtl;
+extern i32 g_unk00933cdc;
+
+struct numtl_s;
+extern "C" numtl_s *ZipUpLineMaterial;
+extern "C" void NuRndrLine3d(Unk5ffa20Vtx *vtx, numtl_s *mtl, NUMTX *mtx);
+
+// from lb1 gameapi/unk_005fcc10.cpp
+void FUN_005e3040() {
+    Unk5ffa20Vtx vtx[3];
+    GameObject_s *obj = Obj;
+
+    for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++obj) {
+        if (g_unk00933cd8 != -1 && obj->b9db == g_unk00933cd8) {
+            if (obj->b9df == 0) {
+                FUN_005e1d50((struct Unk5fead0Obj *)obj, (nuvec_s *)vtx);
+                vtx->col = 0xffffffff;
+                *(nuvec_s *)vtx[1].pos = ((ZIPUP *)obj->techno)->hook_position;
+                if (obj->f98c < (f64)0.2f) {
+                    f32 fraction = (f32)(obj->f98c / (f64)0.2f);
+                    vtx[1].pos[0] = (vtx[1].pos[0] - vtx->pos[0]) * fraction + vtx->pos[0];
+                    vtx[1].pos[1] = (vtx[1].pos[1] - vtx->pos[1]) * fraction + vtx->pos[1];
+                    vtx[1].pos[2] = (vtx[1].pos[2] - vtx->pos[2]) * fraction + vtx->pos[2];
+                }
+                vtx[1].col = 0xff808080;
+                FUN_005e2c10((nuvec_s *)vtx, (nuvec_s *)&vtx[1], 1.0f, ((struct Unk5ff8f0Mtl *)g_unk00acc324), obj->f98c, 0.2f, 3.5f, 1.0f);
+            }
+        } else if (g_unk00933cdc != -1 && obj->b9db == g_unk00933cdc) {
+            vtx->col = 0xffffffff;
+            vtx[1].col = 0xff808080;
+            *(nuvec_s *)vtx[1].pos = obj->external_force;
+            if (obj->flags9e4 & 0x200) {
+                *(nuvec_s *)vtx->pos = obj->position;
+                NuRndrLine3d(vtx, ZipUpLineMaterial, NULL);
+                continue;
+            }
+            FUN_005e1d50((struct Unk5fead0Obj *)obj, (nuvec_s *)vtx);
+            FUN_005e2c10((nuvec_s *)vtx, (nuvec_s *)&vtx[1], 1.0f, ((struct Unk5ff8f0Mtl *)g_unk00acc324), obj->f98c, 0.2f, 3.5f, 1.0f);
+        }
+    }
 }
 
 struct Unk5ffa50Vtx {

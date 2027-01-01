@@ -118,6 +118,14 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+typedef struct CHEAT_s {
+    char *name;
+    i16 *text_id; // the menu name
+    u32 flags;
+} CHEAT_s;
+
+extern CHEAT_s g_unk009099e8[53];
+
 static f32 MoveFabs(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffff;
     return *(f32 *)&bits;
@@ -211,6 +219,25 @@ static void VehicleLaunch(GAMEOBJECT *object) {
     NuVecRotateY(&object->velocity, &object->velocity, object->movement_angle);
 }
 
+static i32 DeactivatedZapFilter(GAMEOBJECT *owner, GAMEOBJECT *target) {
+    i8 context;
+    u32 flags;
+    if (!ZapTarget(target) || (owner != NULL && target == owner) || target->player_index != -1 ||
+        (target->portal_flags & APIOBJECT_BOSS) != 0 || CannotKill(target)) {
+        return 0;
+    }
+    flags = target->character_data->game_character->flags_090;
+    if ((flags & CHARACTER_RUNTIME_CAN_TAKE_OVER) != 0) {
+        return 0;
+    }
+    context = target->player.character_context;
+    if (context == CHARACTER_CONTEXT_GET_IN || context == CHARACTER_CONTEXT_TELEPORT || context == 0x68 ||
+        context == CHARACTER_CONTEXT_ZIP_UP || context == 0x46 || context == 0x6b || context == 0x6c) {
+        return 0;
+    }
+    return (flags & CHARACTER_RUNTIME_GHOST) == 0;
+}
+
 static i32 DeactivatedMindTrickFilter(GAMEOBJECT *target, GAMEOBJECT *owner) {
     i8 context;
     PLAYERCHARACTERCONFIG *data;
@@ -222,8 +249,8 @@ static i32 DeactivatedMindTrickFilter(GAMEOBJECT *target, GAMEOBJECT *owner) {
     context = target->player.character_context;
     if (context == CHARACTER_CONTEXT_EATEN || context == CHARACTER_CONTEXT_GET_IN || context == CHARACTER_CONTEXT_BEEN_TAKEN_OVER ||
         context == CHARACTER_CONTEXT_DEACTIVATED || context == CHARACTER_CONTEXT_ACTIVATE || context == CHARACTER_CONTEXT_TELEPORT ||
-        context == CHARACTER_CONTEXT_ZIP_UP || context == CHARACTER_CONTEXT_GRAPPLE ||
-        (target->character_data->model_flags & CHARACTER_MODEL_DROID) != 0) {
+        context == 0x68 || context == CHARACTER_CONTEXT_ZIP_UP || context == CHARACTER_CONTEXT_GRAPPLE || context == 0x6b ||
+        context == 0x6c || (target->character_data->model_flags & CHARACTER_MODEL_DROID) != 0) {
         return 0;
     }
     data = target->character_data->game_character;
@@ -233,8 +260,10 @@ static i32 DeactivatedMindTrickFilter(GAMEOBJECT *target, GAMEOBJECT *owner) {
     return (data->flags_094 & CHARACTER_OPTION_IMMUNE_TO_FORCEPUSH) == 0;
 }
 
-static void ShootThisFrame(GAMEOBJECT *object, i32 bolt_id, i32 flags) {
-    if ((object->flags_1f8 & 0x40000) != 0 && object->player_index != -1) {
+void PlayerItems_Consume(struct JObj *object, u8 count);
+
+static void ShootThisFrame(GAMEOBJECT *object, BOLT *bolt, i32 bolt_id, i32 flags) {
+    if ((object->flags_1f8 & 0x40000) != 0 && (i8)object->player_slot != -1) {
         return;
     }
     if ((object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
@@ -242,15 +271,16 @@ static void ShootThisFrame(GAMEOBJECT *object, i32 bolt_id, i32 flags) {
     } else {
         NewBuzzFrames(object->player.pad->bound_pad, 2, 0);
     }
-    object->portal_flags |= APIOBJECT_MADE_NOISE;
     object->player.quick_shoot_bolt_id = (i8)bolt_id;
     object->player.quick_shoot_flags = (u8)flags;
-    if (object->character_data->game_character->put_weapon_away_on_shoot) {
+    object->portal_flags |= APIOBJECT_MADE_NOISE;
+    if (bolt != NULL) {
+        *((u8 *)object + 0x12a5) = *((u8 *)bolt + 0xf2);
+    }
+    if ((*(u32 *)object->character_data->game_character->flags_098 & 0x10) != 0) {
         SetWeaponIn(object);
     }
-    if (object->player.weapon.type != NULL && object->player.weapon.type->type == 2 && object->player.weapon.ammo > 0) {
-        --object->player.weapon.ammo;
-    }
+    PlayerItems_Consume((JObj *)object, 1);
 }
 
 // write it here
@@ -292,6 +322,257 @@ i32 SetObjTarget(GAMEOBJECT *object, GAMEOBJECT *target);
 
 i32 SetPartTarget(GAMEOBJECT *object, PART *target);
 
+extern i32 g_unk009c4684;
+extern i32 *g_unk00acc2d8;
+extern f32 g_unk009354c4;
+
+extern i32 g_unk00933cf0;
+
+static void BurnCode(GAMEOBJECT *object, f32 time) {
+    if (object == NULL) {
+        return;
+    }
+    if ((object->flags_ef8_word & 0x1000) == 0 && (g_unk00933cf0 == -1 || object->player.character_context != g_unk00933cf0)) {
+        return;
+    }
+    if ((object->player.pad->runtime_flags & 8) != 0) {
+        object->player.context_hover_target_y -= time * 4.0;
+    } else {
+        object->player.context_hover_target_y -= time;
+    }
+    AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[162].effect, &object->collision_position, 0x39, FRAMETIME, 0, 0,
+                                      NULL);
+    if (object->player.context_hover_target_y < 2.0f) {
+        AddVariableShotDebrisEffectTimed1(WORLD->game_debris_sys->entries[161].effect, &object->collision_position, 0x43, FRAMETIME, 0, 0,
+                                          NULL);
+    }
+    if (object->player.context_hover_target_y < 0.0f) {
+        if (object->player.character_context == 0x1e) {
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+        }
+        object->flags_ef8_word &= ~0x1000;
+    }
+}
+
+void Unk_InlineUser_004bd7c0(GAMEOBJECT *object, f32 time) {
+    BurnCode(object, time);
+}
+
+extern i16 id_GAMORREANGUARD;
+void FUN_00595b80(GAMEOBJECT *object);
+extern i32 g_unk00acc2cc;
+struct CHARACTERMODEL_s;
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+
+// from lb1 legogame/move_unk.cpp
+static void BeastHitCode(GAMEOBJECT *object) {
+    f32 previous;
+    f32 time;
+    GAMEOBJECT *target;
+    if (object->player.character_context != 0x38) {
+        return;
+    }
+    previous = object->player.context_timer;
+    time = object->player.context_timer + FRAMETIME;
+    object->player.context_timer = time;
+    if (object->player.context_duration <= time || (object->player.context_animation != 0x1f && object->player.force_target == NULL)) {
+        object->player.character_context = CHARACTER_CONTEXT_NONE;
+        return;
+    }
+    target = object->player.force_target;
+    if (target == NULL || (object->player.context_variant_flags & 0x40) != 0) {
+        return;
+    }
+    if (object->character_model->action_animations[object->player.context_animation] != NULL) {
+        f32 *frame = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
+        f32 start;
+        f32 end;
+        if (frame == NULL) {
+            return;
+        }
+        start = AnimListFrame((CHARACTERMODEL_s *)object->character_model, object->player.context_animation, 1);
+        if (!(start >= 1.0f)) {
+            return;
+        }
+        if (!(*frame >= start)) {
+            return;
+        }
+        end = AnimListFrame((CHARACTERMODEL_s *)object->character_model, object->player.context_animation, 2);
+        if (!(end >= 1.0f)) {
+            return;
+        }
+        if (!(*frame <= end)) {
+            return;
+        }
+    } else {
+        f32 halfway = (f32)(object->player.context_duration * 0.5);
+        if (!(previous < halfway)) {
+            return;
+        }
+        if (!(halfway <= time)) {
+            return;
+        }
+    }
+    i32 joint = object->character_data->game_character->weapon_joints[0];
+    if (*((u8 *)object + 0x258) != 0 && joint != -1 && object->character_model->points_of_interest[joint] != NULL &&
+        NuVecDistSqr((NUVEC *)&object->player.locator_matrices[joint].m30, &target->collision_position, NULL) > (f64)(0.7f * 0.7f)) {
+        return;
+    }
+    if (target->id == id_GAMORREANGUARD && object->player.context_animation == 0x1f) {
+        object->player.context_variant_flags |= 0x40;
+        if (target->player.character_context == CHARACTER_CONTEXT_FORCE_PUSHED && target->player.force_target != NULL) {
+            target->player.force_target->player.force_target = NULL;
+        }
+        Player_ClearContext(target, 1);
+        Player_ResetContexts((PLAYERPACKET *)target);
+        target->player.character_context = 0x39;
+        target->player.context_animation = 5;
+        target->player.force_target = target;
+        target->player.force_throw_target = NULL;
+        FUN_00595b80(target);
+        object->player.flags_e24 |= 2;
+        return;
+    }
+    if ((target->character_data->game_character->flags_090 & CHARACTER_RUNTIME_GHOST) == 0) {
+        object->player.context_variant_flags |= 0x40;
+        GameAudio_PlaySfx(0x5b, &target->collision_position, 0, 0);
+        g_unk00acc2cc = 1;
+        ObjHitObj(object, target, 2, 0, 0, 1);
+        u16 angle = (u16)NuAtan2D(target->collision_position.x - object->collision_position.x,
+                                  target->collision_position.z - object->collision_position.z);
+        NUVEC direction;
+        time = target->character_data->game_character->walk_speed;
+        direction.x = NuSinApprox(angle);
+        direction.z = NuCosApprox(angle);
+        target->velocity.x = direction.x * time + target->velocity.x;
+        target->velocity.z = time * direction.z + target->velocity.z;
+    }
+}
+
+void Unk_InlineUser_004bdc70(GAMEOBJECT *object) {
+    BeastHitCode(object);
+}
+
+// from lb1 legogame/move_unk.cpp
+static void BeastCrushCode(GAMEOBJECT *object) {
+    f32 *frame;
+    f32 event;
+    if (object->player.character_context != 0x3f) {
+        return;
+    }
+    object->player.context_timer -= FRAMETIME;
+    if (object->player.context_timer <= 0.0f) {
+        object->player.character_context = CHARACTER_CONTEXT_NONE;
+        if ((object->player.context_variant_flags & 0x40) != 0) {
+            return;
+        }
+    } else {
+        frame = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
+        if (frame == NULL) {
+            return;
+        }
+        event = AnimListFrame((CHARACTERMODEL_s *)object->character_model, object->player.context_animation, 0);
+        if (!(event >= 1.0f && *frame >= event)) {
+            return;
+        }
+    }
+    if (object->player.force_target != NULL) {
+        KillGameObject(object->player.force_target, 2, 0);
+    }
+    object->player.flags_e24 &= ~2;
+    object->player.context_variant_flags |= 0x40;
+}
+
+void Unk_InlineUser_004be050(GAMEOBJECT *object) {
+    BeastCrushCode(object);
+}
+
+static i32 ForcePushEligible(GAMEOBJECT *candidate, GAMEOBJECT *object, GAMEOBJECT *source) {
+    PLAYERCHARACTERCONFIG *character;
+    if ((candidate->flags_1fc_word & APIOBJECT_FLAG_IN_USE) == 0 || (candidate->flags_1fc_word & APIOBJECT_FLAG_CHARACTER) == 0 ||
+        candidate->dead != 0 || candidate == object || candidate == source || candidate->player_index != -1 ||
+        (candidate->portal_flags & APIOBJECT_BOSS) != 0 || CannotKill(candidate) != 0 ||
+        (candidate->character_data->model_flags & (CHARACTER_MODEL_DROID | CHARACTER_MODEL_VEHICLE | CHARACTER_MODEL_MINIKIT)) != 0x10) {
+        return 0;
+    }
+    character = candidate->character_data->game_character;
+    if ((character->flags_090 & CHARACTER_RUNTIME_CAN_TAKE_OVER) != 0) {
+        return 0;
+    }
+    return ((character->flags_094 >> 11) & 1) == 0;
+}
+
+// from lb1 batman/move_unk.cpp
+static void ForcePushed_MoveCode(GAMEOBJECT *object) {
+    GAMEOBJECT *source;
+    i32 angle;
+    if (object->player.character_context != CHARACTER_CONTEXT_FORCE_PUSHED) {
+        return;
+    }
+    source = object->player.force_target;
+    if (source == NULL || source->player.character_context != CHARACTER_CONTEXT_FORCE_PUSH || (source->player.flags_e20 & 0x100) != 0 ||
+        (object->player.flags_e20 & 0x80) != 0 || (object->player.flags_e20 & 0x200) != 0) {
+        return;
+    }
+    if (object->player.action_movement_state == 4 && Cheat_IsOn((i32)&g_unk009099e8[20])) {
+        if ((U64_PAIR(source->collision_identity_mask) & U64_PAIR(object->collision_contact_mask)) != 0) {
+            angle = (u16)NuAtan2D(source->collision_position.x - object->collision_position.x,
+                                  source->collision_position.z - object->collision_position.z);
+            g_unk00acc2d8 = &angle;
+            if (ObjHitObj(NULL, object, -1, 0, 0, 1) == 2) {
+                NewRumble(source->player.pad->bound_pad, 0.5f, 0);
+                NewBuzz(source->player.pad->bound_pad, 0.1f, 0);
+                GameCam_HitJudder();
+            }
+        }
+    } else if (g_unk009c4684 != 0) {
+        GAMEOBJECT *target = Obj;
+        i32 index;
+        for (index = 0; index < HIGHGAMEOBJECT; ++index, ++target) {
+            if (!ForcePushEligible(target, object, source)) {
+                continue;
+            }
+            if (target->id == id_GONKDROID && target->player.character_context == CHARACTER_CONTEXT_DEACTIVATED) {
+                continue;
+            }
+            if ((U64_PAIR(target->collision_identity_mask) & U64_PAIR(object->collision_contact_mask)) == 0) {
+                continue;
+            }
+            if (target->id == id_GONKDROID) {
+                DeactivatePlayer(target, g_unk009354c4, NULL);
+            } else {
+                angle = (u16)NuAtan2D(target->collision_position.x - object->collision_position.x,
+                                      target->collision_position.z - object->collision_position.z);
+                g_unk00acc2d8 = &angle;
+                if (ObjHitObj(NULL, target, -1, 0, 0, 1) != 2) {
+                    continue;
+                }
+                if ((source->player_slot == 0 || source->player_slot == 1) && (i8)target->player_slot == -1 && Arcade != 0) {
+                    Arcade_AIKilled((i8)source->player_slot);
+                }
+            }
+            NewRumble(source->player.pad->bound_pad, 0.5f, 0);
+            NewBuzz(source->player.pad->bound_pad, 0.1f, 0);
+            GameCam_HitJudder();
+        }
+    }
+}
+
+void Unk_InlineUser_004c75f0(GAMEOBJECT *object) {
+    ForcePushed_MoveCode(object);
+}
+struct GameObject_s;
+extern "C" i32 StartupGameFlag1;
+extern i16 g_unk00908a78;
+i32 FUN_00413190(GameObject_s *object, i32 fallback);
+GAMEOBJECT *FUN_005b14d0(GAMEOBJECT *object, NUVEC *origin, NUVEC *direction, f32 range, f32 range_squared, i32 a, i32 mode, i32 b,
+                         i32 bolt_id, f32 c, i32 d, i32 e);
+GIZMOBLOWUP *FUN_005c3ba0(GAMEOBJECT *object, NUVEC *origin, NUVEC *direction, f32 range, f32 range_squared, i32 mode, i32 a, i32 bolt_id,
+                          i32 b);
+struct Unk004cb560Obj;
+struct Unk004cb560Src;
+i32 FUN_004cb560(Unk004cb560Obj *object, Unk004cb560Src *source);
+
 static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, i32 delay_pressed) {
     BOLTTYPE *bolt;
     GAMEOBJECT *target;
@@ -319,7 +600,7 @@ static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, 
     }
     context = object->player.character_context;
     if ((context != CHARACTER_CONTEXT_NONE && context != CHARACTER_CONTEXT_TURN && context != CHARACTER_CONTEXT_LOOP &&
-         context != CHARACTER_CONTEXT_BARREL_ROLL) ||
+         context != CHARACTER_CONTEXT_BARREL_ROLL && context != 0x4b) ||
         object->dead != 0) {
         return;
     }
@@ -333,10 +614,15 @@ static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, 
         (pressed == 0 && (held == 0 || !(object->player.quick_shoot_timer <= 0.0f)))) {
         return;
     }
-    bolt_id = (object->character_data->model_flags & CHARACTER_MODEL_MINIKIT) != 0 ? BoltType_FindIDByCreature(object, 0x15)
-                                                                                   : BoltType_FindIDByCreature(object, 5);
+    if ((object->character_data->model_flags & CHARACTER_MODEL_MINIKIT) != 0) {
+        bolt_id = FUN_00413190((GameObject_s *)object, 0x15);
+    } else if (StartupGameFlag1 != 0) {
+        bolt_id = FUN_00413190((GameObject_s *)object, 5);
+    } else {
+        bolt_id = FUN_00413190((GameObject_s *)object, 0x2d);
+    }
     bolt = BoltType_FindByID(bolt_id, WORLD);
-    target_mode = ((bolt->flags_60 >> 14) ^ 1) & 1;
+    target_mode = (bolt->flags_60 & 0x4000) != 0 ? 0 : 1;
     if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
         BoltSys->shoot_direction(object, &direction);
         range = BOLT_OVERRIDE_PLAYERBOLTSPEED != 0.0f && BOLT_OVERRIDE_PLAYERBOLTDURATION != 0.0f
@@ -356,15 +642,9 @@ static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, 
                         player_index = 1;
                     }
                 }
-                if (WORLD->current_level == BONUS_GUNSHIPB_LDATA) {
-                    angle = player_index == 0   ? VehicleGunshipAngleBPlayer1
-                            : player_index == 1 ? VehicleGunshipAngleBPlayer2
-                                                : VehicleGunshipAngleBDefault;
-                } else {
-                    angle = player_index == 0   ? VehicleGunshipAngleAPlayer1
-                            : player_index == 1 ? VehicleGunshipAngleAPlayer2
-                                                : VehicleGunshipAngleADefault;
-                }
+                angle = player_index == 0   ? VehicleGunshipAngleAPlayer1
+                        : player_index == 1 ? VehicleGunshipAngleAPlayer2
+                                            : VehicleGunshipAngleADefault;
                 direction.y = direction.x = 0.0f;
                 direction.z = 100.0f;
                 NuVecRotateX(&direction, &direction, (angle << 16) / 360);
@@ -373,9 +653,9 @@ static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, 
                 object->player.attack_target_velocity = v000;
                 object->player.flags_e20 |= APIOBJECT_ATTACK_TARGET_SET;
             }
-        } else if ((bolt->flags_60 & 0x800) == 0 && (WORLD->area == NULL || WORLD->area != BATTLEOVERCORUSCANT_ADATA)) {
-            target = TargetGameObject(object, &origin, &direction, range, range_squared, 0, target_mode, 0, bolt_id);
-            if (target != NULL) {
+        } else if ((bolt->flags_60 & 0x800) == 0) {
+            target = FUN_005b14d0(object, &origin, &direction, range, range_squared, 0, target_mode, 0, bolt_id, 0.0f, 0, 0);
+            if (target != NULL && object->id != g_unk00908a78) {
                 SetObjTarget(object, target);
                 if (VehicleArea != 0 && (target->character_data->model_flags & CHARACTER_MODEL_VEHICLE) != 0) {
                     NuVecRotateY(&lateral, &v001, NuAtan2D(target->velocity.x, target->velocity.z) + 0x4000);
@@ -392,14 +672,14 @@ static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, 
                 }
             } else if (!GizmoSys_SetBestBoltTarget(WORLD->gizmo_sys, WORLD, object, &origin, &direction, range, range_squared, target_mode,
                                                    0, bolt_id)) {
-                blowup = GizmoBlowUp_Target(object, &origin, &direction, range, range_squared, target_mode, 0, bolt_id);
+                blowup = FUN_005c3ba0(object, &origin, &direction, range, range_squared, target_mode, 0, bolt_id, 0);
                 if (blowup != NULL) {
-                    SetGizmoBlowUpTarget(object, blowup);
+                    FUN_004cb560((Unk004cb560Obj *)object, (Unk004cb560Src *)blowup);
                 } else {
                     part = TargetPart(object, &origin, &direction, range, range_squared, target_mode, bolt_id);
                     if (part != NULL) {
                         SetPartTarget(object, part);
-                    } else if ((bolt->flags_60 & BOLT_CONVERGE) != 0) {
+                    } else if ((bolt->flags_60 & 0x400) != 0) {
                         object->player.attack_target_position.x = direction.x * range + origin.x + object->velocity.x * bolt->lifetime;
                         object->player.attack_target_position.z = direction.z * range + origin.z + object->velocity.z * bolt->lifetime;
                         object->player.attack_target_position.y =
@@ -412,9 +692,105 @@ static void FireCode(GAMEOBJECT *object, i32 pressed, i32 held, f32 fire_delay, 
         }
         object->player.context_animation = animation;
     }
-    ShootThisFrame(object, bolt_id, 3);
+    ShootThisFrame(object, NULL, bolt_id, 3);
     object->player.quick_shoot_timer = fire_delay;
     object->player.bolt_fire_phase = object->player.bolt_fire_phase == 0;
+}
+
+extern f32 g_unk009354c4;
+struct CHARACTERMODEL_s;
+void AnimListFrameArray(CHARACTERMODEL_s *model, i32 animation, f32 *frames);
+
+// from lb1 legogame/move_unk.cpp
+static void CommunicateCode(GAMEOBJECT *object, i32 pressed, i32 mode) {
+    GAMEOBJECT *target;
+    f32 *frame;
+    f32 events[4];
+    f32 elapsed;
+    i32 i;
+    i32 random;
+    if (object->player.character_context == 0x1a) {
+        frame = AnimPlaying(&object->anim_packet, object->player.context_animation, 1, 0);
+        if (frame == NULL) {
+            return;
+        }
+        if (mode == 0) {
+            AnimListFrameArray((CHARACTERMODEL_s *)object->character_model, object->player.context_animation, events);
+            if (events[0] >= 1.0f && events[1] >= 1.0f && events[2] >= 1.0f && events[3] >= 1.0f) {
+                if (*frame <= events[0]) {
+                    object->player.communicate_blend = 0.0f;
+                } else if (*frame < events[1]) {
+                    object->player.communicate_blend = (*frame - events[0]) / (events[1] - events[0]);
+                } else if (*frame < events[2]) {
+                    object->player.communicate_blend = 1.0f;
+                } else if (*frame < events[3]) {
+                    object->player.communicate_blend = 1.0f - ((*frame - events[2]) / (events[3] - events[2]));
+                } else {
+                    object->player.communicate_blend = 0.0f;
+                }
+            }
+        }
+        elapsed = object->player.context_timer + FRAMETIME;
+        object->player.context_timer = elapsed;
+        if (elapsed >= object->player.context_duration) {
+            object->player.communicate_blend = 0.0f;
+            object->player.character_context = CHARACTER_CONTEXT_NONE;
+            if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 && Cheat_IsOn((i32)&g_unk009099e8[11])) {
+                target = Obj;
+                for (i = 0; i < HIGHGAMEOBJECT; ++i, ++target) {
+                    if (DeactivatedZapFilter(object, target) &&
+                        NuVecDistSqr(&object->collision_position, &target->collision_position, NULL) < 9.0f &&
+                        DeactivatePlayer(target, g_unk009354c4, object)) {
+                        PlaySfx("R2Zap", &target->collision_position);
+                        AddGameDebris(WORLD->game_debris_sys, 1, &target->collision_position);
+                        GameCam_HitJudder();
+                        target->player.action_movement_state = 2;
+                        random = qrand();
+                        target->player.context_variant_flags |= 0x200;
+                        target->player.context_hover_target_y = (f32)((f64)random * (f64)(1.0f / 65535.0f) * (f64)0.3f + (f64)0.2f);
+                        return;
+                    }
+                }
+            }
+        }
+        return;
+    }
+    if (pressed == 0 || object->player.character_context != CHARACTER_CONTEXT_NONE ||
+        (object->character_data->game_character->flags_094 & 0x200) == 0 || object->character_model->action_animations[0x6b] == NULL) {
+        return;
+    }
+    object->player.context_timer = 0.0f;
+    object->player.character_context = 0x1a;
+    object->player.context_animation = 0x6b;
+    object->player.context_duration = AnimDuration(object->id, 0x6b, 0.0f, 0.0f, 1);
+    if (mode != 0) {
+        FastWeaponOut(object, 0);
+    }
+}
+
+void Unk_InlineUser_004cc2e0(GAMEOBJECT *object, i32 pressed, i32 mode) {
+    CommunicateCode(object, pressed, mode);
+}
+
+i32 FUN_005b6630(struct GameObject_s *obj_, i32 action);
+
+// from lb1 batman/move_unk.cpp
+static void BeastStartFallCode(GAMEOBJECT *object) {
+    if (object->player.character_context == CHARACTER_CONTEXT_NONE && object->player.jump_variant_state == 0 && object->ground_flags != 0 &&
+        object->previous_ground_flags == 0 && *(f32 *)((u8 *)object + 0x1240) <= 0.0f) {
+        if ((object->player.fall_animation_timer >= (f64)0.2f || (object->player.flags_e24 & 0x1000) != 0) &&
+            ((object->player.flags_e24 & 0x1000) != 0 || object->player.pad->input_magnitude == 0.0f ||
+             ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 && object->character_model->action_animations[0x59] != 0))) {
+            FUN_005b6630((GameObject_s *)object, -1);
+        }
+    }
+    if (object->ground_flags != 0) {
+        object->player.flags_e24 &= ~0x1000;
+    }
+}
+
+void Unk_InlineUser_004cc960(GAMEOBJECT *object) {
+    BeastStartFallCode(object);
 }
 
 static u8 disorientAxis = 7;
@@ -423,7 +799,7 @@ static void SmartBombCode(GAMEOBJECT *object) {
     i32 old_phase;
     f32 sign;
     GAMEOBJECT *self = object; /* the timer goes through this copy: read through object, VC8 swaps the fadd operands */
-    if (!Cheat_IsOn(20) || (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 ||
+    if (!Cheat_IsOn((i32)&g_unk009099e8[21]) || (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 ||
         (object->character_data->model_flags & CHARACTER_MODEL_VEHICLE) == 0 || InCollectList_Index(object->id, NULL, 0) == -1) {
         self->player.combo_input_timer = 0.0f;
         return;
@@ -447,7 +823,7 @@ static void SmartBombCode(GAMEOBJECT *object) {
         sign = qrand() < 0x8000 ? -1.0f : 1.0f;
         GameCam_Judder(GameCam, (f32)((f64)sign * 1.5), 2, NULL);
         GameCam_NewShake(GameCam, 2.0f, 1.0f, 1.0f);
-        PlaySfx("Explode1", NULL);
+        GameAudio_PlaySfx(0x70, NULL, 0, 0);
     } else {
         PlaySfxAndSetVolume("JForceUse", NULL, (f32)((f64)self->player.combo_input_timer * 3.0 * 0.5));
         if ((i32)((f64)self->player.combo_input_timer / (f64)0.2f) != old_phase) {
@@ -564,7 +940,11 @@ void DisorientateCode(GAMEOBJECT *object, NUVEC *target, f32 distance) {
 }
 
 struct Unk_GameObject54_24 {
-    u8 pad0[0x228 - 0x0];
+    u8 pad0[0x50 - 0x0];
+    f32 f50; // 0x50
+    f32 f54;
+    f32 f58;
+    u8 pad5c[0x228 - 0x5c];
 };
 
 struct Unk_GameObject54 {
@@ -576,44 +956,255 @@ struct Unk_GameObject54 {
 };
 
 struct GameObject_s {
-    u8 pad0[0x42 - 0x0];
+    struct GameObject_s *objptr;
+    u8 pad4[0x8 - 0x4];
+    f32 anim_time;
+    u8 padc[0x1c - 0xc];
+    f32 blend_target_time;
+    u8 pad20[0x38 - 0x20];
+    u8 anim_flags;
+    u8 anim_blending;
+    u8 pad3a[0x3e - 0x3a];
+    i16 animation_index;
+    u8 pad40[0x42 - 0x40];
     i16 requested_anim; // 0x42
     u8 pad44[0x50 - 0x44];
     struct Unk_GameObject50 *p50;
     struct Unk_GameObject54 *p54;
-    u8 gap58[0x5c - 0x58];
+    u16 facing_angle;
+    u16 movement_facing_angle;
     nuvec_s position;
     nuvec_s velocity;
-    u8 gap74[0x80 - 0x74];
+    nuvec_s previous_velocity;
     nuvec_s v80;
-    u8 pad8c[0x1dc - 0x8c];
+    nuvec_s start_position;
+    nuvec_s v98;
+    u8 pada4[0xa8 - 0xa4];
+    f32 scale;
+    u8 padac[0x178 - 0xac];
+    nuvec_s collision_min;
+    nuvec_s collision_max;
+    nuvec_s upper_position;
+    nuvec_s lower_position;
+    u8 pad1a8[0x1dc - 0x1a8];
     f32 radius;
-    u8 pad1e0[0x1fc - 0x1e0];
-    u32 flags1fc;
-    u8 gap200[0x24c - 0x200];
+    u8 pad1e0[0x1f8 - 0x1e0];
+    u32 flags1f8;
+
+    union {
+        u32 flags1fc;
+
+        struct {
+            u32 b1fc_0 : 1;
+            u32 : 6;
+            u32 player_active : 1;
+            u32 : 4;
+            u32 is_character : 1;
+        };
+    };
+
+    u8 pad200[0x218 - 0x200];
+    f32 previous_floor_height;
+    f32 f21c;
+    u8 pad220[0x246 - 0x220];
+    u16 movement_angle;
+    u8 pad248[0x24c - 0x248];
     char b24c;
     i8 b24d;
-    u8 pad24e[0x251 - 0x24e];
+    u8 previous_ground_flags;
+    u8 pad24f[0x251 - 0x24f];
     i8 surface;
-    u8 pad252[0x9ba - 0x252];
+    u8 pad252[0x254 - 0x252];
+    u8 b254;
+    u8 pad255[0x257 - 0x255];
+    char b257;
+    u8 b258;
+    u8 object_id;
+    u8 pad25a[0x364 - 0x25a];
+    struct GameObject_s *nearest_opponent;
+    f32 nearest_opponent_metric;
+    u8 pad36c[0x8b4 - 0x36c];
+    nuvec_s contact_normal;
+    u8 pad8c0[0x94c - 0x8c0];
+    nuvec_s external_force;
+    u8 pad958[0x978 - 0x958];
+    f32 jump_press_timer;
+    f32 f97c;
+    f32 context_timer;
+    u8 pad984[0x988 - 0x984];
+    f32 context_duration;
+    u8 pad98c[0x994 - 0x98c];
+    struct GameObject_s *force_target;
+    struct GIZMOBLOWUP_s *blowup_target;
+    void *p99c;
+    u8 pad9a0[0x9a8 - 0x9a0];
+    struct PART_s *part;
+    u8 pad9ac[0x9ba - 0x9ac];
     i16 s9d0;
-    u8 pad9bc[0x9c5 - 0x9bc];
+    i16 s9bc;
+    u8 b9be;
+    u8 pad9bf[0x9c0 - 0x9bf];
+    u8 input_latched;
+    u8 landing_followup;
+    u8 b9c2;
+    u8 context_phase;
+    u8 pad9c4[0x9c5 - 0x9c4];
     char b9db;
-    u8 gap9c6[0x1114 - 0x9c6];
+    u8 pad9c6[0x9c8 - 0x9c6];
+    u8 action_movement_state;
+    u8 jump_sequence;
+    u8 pad9ca[0x9cb - 0x9ca];
+    i8 hit_variant;
+
+    union {
+        u32 context_variant_flags;
+        u8 b9cc;
+
+        struct {
+            u32 : 9;
+            u32 grabbing : 1;
+        };
+    };
+
+    u8 pad9d0[0xb08 - 0x9d0];
+    struct PLAYERITEM_s *current_item;
+    u8 padb0c[0xb40 - 0xb0c];
+    nuvec_s glow_position;
+    void *glow_object;
+    void *glow_pending;
+    f32 glow_alpha;
+    f32 glow_target;
+    f32 glow_recovery;
+    f32 glow_radius;
+    f32 glow_hold;
+    i16 glow_model;
+    u8 glow_kind;
+    u8 glow_pending_kind;
+    u8 padb6c[0xb80 - 0xb6c];
+    numtx_s locator_matrices[20];
+    u8 pad1080[0x10d8 - 0x1080];
+    nuvec_s camera_screen_position;
+    u8 pad10e4[0x1114 - 0x10e4];
     struct Unk_GameObject112c *p112c;
-    u8 pad1118[0x11fc - 0x1118];
+    u8 pad1118[0x1120 - 0x1118];
+    struct PART_s *incoming_part;
+    u8 pad1124[0x112c - 0x1124];
+    struct SUIT_s *p112c_112c;
+    u8 pad1130[0x1134 - 0x1130];
+    struct TORPEDOPACKET_s *torpedo;
+    u8 pad1138[0x1140 - 0x1138];
+    struct GameObject_s *p1140;
+    u8 pad1144[0x114c - 0x1144];
+    i32 i114c;
+    u8 pad1150[0x1168 - 0x1150];
+    struct GameObject_s *block_attacker;
+    struct GameObject_s *incoming_melee;
+    struct GameObject_s *incoming_special;
+    struct bolt_s *incoming_bolt;
+    u8 pad1178[0x1180 - 0x1178];
+    struct GameObject_s *force_throw_target;
+    struct GameObject_s *airborne_collision_target;
+    struct GameObject_s *force_action_target;
+    u8 pad118c[0x1194 - 0x118c];
+    f32 airborne_input_timer;
+    u8 pad1198[0x11a4 - 0x1198];
+    f32 weapon_scale;
+    u8 pad11a8[0x11ac - 0x11a8];
+    f32 sabre_collision_radius;
+    f32 delayed_turn_timer;
+    f32 combo_input_timer;
+    u8 pad11b8[0x11c0 - 0x11b8];
+    f32 hit_cooldown[5];
+    u8 pad11d4[0x11e8 - 0x11d4];
+    f32 f11e8;
+    u8 pad11ec[0x11fc - 0x11ec];
     f32 f123c;
-    u8 gap1200[0x123c - 0x1200];
+    u8 pad1200[0x1228 - 0x1200];
+    f32 f1228;
+    u8 pad122c[0x123c - 0x122c];
     f32 f1278;
-    u8 pad1240[0x128c - 0x1240];
+    u8 pad1240[0x1264 - 0x1240];
+    i32 dynamic_light_id;
+    u8 pad1268[0x1272 - 0x1268];
+    u16 force_heading;
+    u16 current_input_angle;
+    u8 pad1276[0x1288 - 0x1276];
+
+    union {
+        u32 flags1288;
+
+        struct {
+            u32 : 7;
+            u32 force_choke : 1;
+            u32 force_lightning : 1;
+            u32 force_take_over : 1;
+            u32 force_highlight : 1;
+            u32 : 9;
+            u32 force_glowing : 1;
+        };
+    };
+
     u32 flags1310;
-    u8 pad1290[0x1370 - 0x1290];
+    u8 pad1290[0x1294 - 0x1290];
+    u8 blocked_attack_stage;
+    u8 block_latch;
+    u8 pad1296[0x1297 - 0x1296];
+    u8 shot_flags;
+    u8 jump_variant_state;
+    u8 weapon_scale_state;
+    u8 sabre_flags;
+    u8 pad129b[0x12a0 - 0x129b];
+    u8 action_suppressed;
+    u8 in_narrow_socket;
+    u8 pad12a2[0x12a9 - 0x12a2];
+    i8 blade_12a9;
+    u8 pad12aa[0x12ae - 0x12aa];
+    i8 blade;
+    u8 pad12af[0x1370 - 0x12af];
     u32 flags140c;
-    u8 pad1374[0x137c - 0x1374];
+    u32 flags1374;
+    u32 flags1378;
     u32 flags1418;
-    u8 pad1380[0x1598 - 0x1380];
+    u8 pad1380[0x1384 - 0x1380];
+    u8 use_action;
+    u8 pad1385[0x13a4 - 0x1385];
+    nuvec_s target_velocity;
+    u8 pad13b0[0x14ac - 0x13b0];
+    f32 f14ac;
+    u8 pad14b0[0x14e4 - 0x14b0];
+    u32 flags14e4;
+    u8 pad14e8[0x14f8 - 0x14e8];
+    i16 terrain_contact_mask;
+    u8 pad14fa[0x1506 - 0x14fa];
+    u16 previous_movement_angle;
+    u8 pad1508[0x150c - 0x1508];
+    i16 character_id;
+    u8 pad150e[0x1516 - 0x150e];
+    i16 excluded_platform_id;
+    u8 pad1518[0x151c - 0x1518];
+    u8 contact_count;
+    u8 pad151d[0x151f - 0x151d];
+    u8 reflection_enabled;
+    u8 reflection_active;
+    u8 pad1521[0x1522 - 0x1521];
+    u8 hitpoints;
+    i8 current_hp;
+    u8 pad1524[0x1570 - 0x1524];
+    struct GIZFORCE_s *gizforce_target;
+    u8 pad1574[0x157c - 0x1574];
+    void *gizforce_target_object;
+    u8 pad1580[0x1598 - 0x1580];
     i16 s162c; // 0x1598
-    u8 pad159a[0x15b0 - 0x159a];
+    i16 s159a;
+    i16 s159c;
+    i16 s159e;
+    i16 weapon_anim;
+    i16 s15a2;
+    i16 shoot_anim;
+    i16 s15a6;
+    i16 s15a8;
+    i16 s15aa;
+    u8 pad15ac[0x15b0 - 0x15ac];
 };
 
 struct Unk_GameObject50_0c {
@@ -625,6 +1216,168 @@ struct Unk_GameObject50 {
     Unk_GameObject50_0c *p0c; // 0xc
     u8 pad10[0x18 - 0x10];
 };
+
+struct Unk4cfe00Info {
+    char pad0[0x28];
+    f32 f28;
+    char pad2c[0x5a - 0x2c];
+    u8 b5a;
+};
+
+static f32 JumpAnimHoldTime = 0.1f;
+
+// from lb1 legogame/move_unk.cpp
+// saga-pc JumpAnimCode
+static void JumpAnimCode(GAMEOBJECT *object) {
+    i32 landing = (object->player.context_variant_flags >> 16) & 1;
+    if (landing) {
+        i32 animation = -1;
+        if (object->player.action_movement_state == 8 && object->character_model->action_animations[0xb6] != NULL) {
+            animation = 0xb6;
+        } else if (object->character_model->action_animations[5] != NULL) {
+            animation = 5;
+        }
+        if (animation != -1) {
+            object->anim_packet.requested_animation = animation;
+            return;
+        }
+    }
+    object->anim_packet.requested_animation = object->player.context_animation;
+    if (landing || object->player.context_animation == 0x49) {
+        return;
+    }
+    if (object->player.action_movement_state != 0 && object->player.action_movement_state != 1 &&
+        object->player.action_movement_state != 6 && object->player.action_movement_state != 7 &&
+        object->player.action_movement_state != 9) {
+        return;
+    }
+    if (object->anim_packet.blending == 0 && object->anim_packet.animation_index == object->player.context_animation &&
+        (object->anim_packet.flags & 1) != 0) {
+        if ((JumpAnimHoldTime > 0.0f) != 0) {
+            f32 old = object->player.airborne_input_timer;
+            object->player.airborne_input_timer = FRAMETIME + old;
+        } else {
+            object->player.context_variant_flags |= 0x10000;
+        }
+    } else {
+        object->player.airborne_input_timer = 0.0f;
+    }
+    if (JumpAnimHoldTime > 0.0f && object->player.airborne_input_timer >= JumpAnimHoldTime &&
+        (object->player.nearby_floor_distance == 2000000.0 || object->player.nearby_floor_distance > 0.35f)) {
+        object->player.context_variant_flags |= 0x10000;
+    }
+}
+
+void Unk_InlineUser_004cc6b0(GAMEOBJECT *object) {
+    JumpAnimCode(object);
+}
+
+// from lb1 legogame/move_unk.cpp
+static void StartMoveAnim(GAMEOBJECT *object) {
+    object->anim_packet.requested_animation = 5;
+    if (object->player.character_context == 0x2b) {
+        return;
+    }
+    if (object->ground_flags != 0 || object->player.ground_contact_grace_timer > 0.0f ||
+        object->character_model->action_animations[5] == NULL ||
+        (object->player.fall_animation_timer < (f64)0.2f && object->player.nearby_floor_distance != 2000000.0 &&
+         object->player.nearby_floor_distance < 0.25f && object->velocity.y < 0.0f)) {
+        if (!(object->character_data->game_character->hover_height > 0.0f) || object->ground_flags != 0 ||
+            object->character_model->action_animations[5] == NULL) {
+            object->anim_packet.requested_animation = ((GameObject_s *)object)->s162c;
+        }
+    }
+}
+
+void Unk_InlineUser_004cc820(GAMEOBJECT *object) {
+    StartMoveAnim(object);
+}
+
+i32 Unk005cfd70(char *obj);
+
+struct Unk4cfbb0Sub {
+    char pad0[0x14];
+    i32 f14;
+};
+
+struct Unk4cfbb0Res {
+    char pad0[0xc];
+    Unk4cfbb0Sub *p;
+};
+
+struct BeastView {
+    u8 gap0[0x42 - 0x0];
+    i16 anim;
+    u8 pad44[0x50 - 0x44];
+    u8 *p50;
+    u8 *p54;
+    u8 pad58[0x1114 - 0x58];
+    u8 *p1114;
+    u8 pad1118[0x159c - 0x1118];
+    u16 a159c;
+    u16 a159e;
+};
+
+static __inline i32 Beast_HasAnim(i32 *table, i16 anim) {
+    if (table[anim] != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+// from lb1 legogame/move_unk.cpp
+static void Beast_ChooseAnim(BeastView *obj) {
+    i32 *table = *(i32 **)(obj->p50 + 0xc);
+    u16 a = obj->a159c;
+    u16 b = obj->a159e;
+    i32 has_a = Beast_HasAnim(table, a);
+    i32 has_b = Beast_HasAnim(table, b);
+    if (has_a && !has_b) {
+        obj->anim = a;
+        return;
+    }
+    if (!has_a) {
+        if (has_b) {
+            obj->anim = b;
+        }
+        return;
+    }
+    u8 *p24 = *(u8 **)(obj->p54 + 0x24);
+    if (*(f32 *)(obj->p1114 + 0x28) <= (*(f32 *)(p24 + 0x58) + *(f32 *)(p24 + 0x54)) * 0.5) {
+        obj->anim = a;
+    } else {
+        obj->anim = b;
+    }
+}
+
+void FUN_0043a0b0(struct GameObject_s *object, i32 a, f32 b);
+extern i16 tSELFDESTRUCT;
+
+static void SelfDestructCode(GAMEOBJECT *object, i32 pressed) {
+    if ((object->character_data->model_flags & CHARACTER_MODEL_DROID) == 0 || (object->player.flags_e24 & 0x800) != 0 ||
+        !Cheat_IsOn((i32)&g_unk009099e8[33]) || (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 || object->dead != 0) {
+        return;
+    }
+    i8 context = object->player.character_context;
+    if (context == 0xb || context == 0x16 || context == 0x2b || pressed == 0) {
+        return;
+    }
+    FUN_0043a0b0((GameObject_s *)object, 1, 0.0f);
+    EXPLOSION *explosion = Detonate(&object->collision_position, 0, 0.75f);
+    if (explosion != NULL && Arcade != 0 && (object->player_slot == 0 || object->player_slot == 1)) {
+        *(u32 *)((u8 *)explosion + 0x24) |= 0x10000;
+        *(GAMEOBJECT **)((u8 *)explosion + 8) = object;
+    }
+    KillPlayer(object, 2, 1, 0);
+    NUVEC *screen = (NUVEC *)(object->player.unknown_0804 + 0xc);
+    if (screen->z > 0.0f) {
+        AddFancyMessage(TTab[tSELFDESTRUCT], screen->x, screen->y, 0.25f, 1.0f, 1, 0);
+    }
+}
+
+void Unk_InlineUser_004cd1b0(GAMEOBJECT *object, i32 pressed) {
+    SelfDestructCode(object, pressed);
+}
 
 // from lb1 legogame/move_unk.cpp
 static void FUN_004cdc90(GameObject_s *obj) {
@@ -642,14 +1395,6 @@ struct Unk4cd9a0Area {
     u8 pad0[0x7c];
     u8 flags; // 0x7c, bit 0: vehicle area
 };
-
-typedef struct CHEAT_s {
-    char *name;
-    i16 *text_id; // the menu name
-    u64 flags;
-} CHEAT_s;
-
-extern CHEAT_s g_unk00909960[71];
 
 enum { CHEAT_TRACTORBEAM = 31 };
 
@@ -687,7 +1432,7 @@ void TractorBeamCode(GameObject_s *object) {
     if ((object->flags1fc & 0x80) == 0) {
         return;
     }
-    if (!Cheat_IsOn((i32)&g_unk00909960[CHEAT_TRACTORBEAM]) && !(object->f1278 > 0.0f)) {
+    if (!Cheat_IsOn((i32)&g_unk009099e8[30]) && !(object->f1278 > 0.0f)) {
         return;
     }
     if ((object->p54->model_flags & 0x2000) == 0) {
@@ -735,37 +1480,71 @@ void TractorBeamCode(GameObject_s *object) {
     PlaySfx("env_tractorbeam_lp", &(*(nuvec_s *)((u8 *)(object) + 0x80)));
 }
 
+i32 UseFallAnim(GameObject_s *obj);
+void FUN_0041b9f0(GameObject_s *obj);
+
+// from lb1 legogame/move_unk.cpp
+void Animate_BEAST(GameObject_s *obj) {
+    u64 flags = CInfo[obj->b9db].flags;
+    Unk4cfe00Info *info = *(Unk4cfe00Info **)((char *)obj + 0x1114);
+    if ((flags & 0x10) != 0) {
+        obj->requested_anim = obj->s9d0;
+    } else {
+        StartMoveAnim((GAMEOBJECT *)obj);
+        if (UseFallAnim(obj) != 0) {
+            obj->requested_anim = 5;
+        } else if (obj->requested_anim != 5) {
+            if (((*(Unk4cfe00Info **)((char *)obj + 0x1114))->b5a & 2) == 0 && info->f28 > 0.0f) {
+                Beast_ChooseAnim((BeastView *)obj);
+                if (obj->requested_anim == 0 && (obj->flags1310 & 2) != 0) {
+                    obj->requested_anim = 0x40;
+                }
+            }
+        }
+        if (obj->requested_anim == 5 && (*(Unk4cfbb0Res **)((char *)obj + 0x50))->p->f14 == 0) {
+            obj->requested_anim = obj->s162c;
+        }
+    }
+    FUN_0041b9f0(obj);
+    u16 anim = obj->requested_anim;
+    if (anim == 5 || ((obj->p54->model_flags & 0x20) != 0 && (anim == 0x28 || anim == 0x4b || anim == 0x4c) != 0)) {
+        obj->f123c += FRAMETIME;
+    } else {
+        obj->f123c = 0.0f;
+    }
+}
+
 void Unk_InlineUser_004cdc90(GameObject_s *obj) {
     FUN_004cdc90(obj);
 }
 
-struct Unk4cfe00Info {
-    char pad0[0x28];
-    f32 f28;
-    char pad2c[0x5a - 0x2c];
-    u8 b5a;
-};
-
-struct MoveUnk4cc9f0Obj {
-    void Update();
-};
-
-i32 Unk005cfd70(char *obj);
-
-struct BeastView {
-    u8 gap0[0x42 - 0x0];
-    i16 anim;
-    u8 pad44[0x50 - 0x44];
-    u8 *p50;
-    u8 *p54;
-    u8 pad58[0x1114 - 0x58];
-    u8 *p1114;
-    u8 pad1118[0x159c - 0x1118];
-    u16 a159c;
-    u16 a159e;
-};
-
-void Beast_ChooseAnim(BeastView *obj);
+static void ChooseMoveAnim(GameObject_s *obj, f32 magnitude, i32 can_tiptoe) {
+    if (can_tiptoe != 0 && magnitude <= (obj->p54->p24->f54 + obj->p54->p24->f50) * 0.5) {
+        obj->requested_anim = obj->s159a;
+    } else if (magnitude <= (obj->p54->p24->f58 + obj->p54->p24->f54) * 0.5) {
+        obj->requested_anim = obj->s159c;
+    } else {
+        obj->requested_anim = obj->s159e;
+    }
+    if (obj->p112c_112c != NULL && (*((u8 *)obj->p112c_112c + 0xc) & 0x40) != 0 && (obj->b9db != 0x43 || *((u8 *)obj + 0x9c6) != 5)) {
+        if (obj->requested_anim == obj->s159a && ((i32 *)obj->p50->p0c)[199] != 0) {
+            obj->requested_anim = 199;
+        } else if (obj->requested_anim == obj->s159c && ((i32 *)obj->p50->p0c)[200] != 0) {
+            obj->requested_anim = 200;
+        } else if (obj->requested_anim == obj->s159e && ((i32 *)obj->p50->p0c)[201] != 0) {
+            obj->requested_anim = 201;
+        }
+    }
+    for (i32 i = 0; ((i32 *)obj->p50->p0c)[obj->requested_anim] == 0 && i < 3; i++) {
+        if (obj->requested_anim == obj->s159a) {
+            obj->requested_anim = obj->s159c;
+        } else if (obj->requested_anim == obj->s159c) {
+            obj->requested_anim = obj->s159e;
+        } else if (obj->requested_anim == obj->s159e) {
+            obj->requested_anim = obj->s159c;
+        }
+    }
+}
 
 struct MvAnim004cab90 {
     char pad0[0x39];
@@ -798,6 +1577,135 @@ void Animate_CANNON(GameObject_s *obj) {
 // from lb1 legogame/move_unk.cpp
 void Animate_DEFAULT(GameObject_s *obj) {
     obj->requested_anim = obj->s162c;
+}
+
+i32 UseFallAnim(GameObject_s *obj);
+extern i32 (*g_unk00ac94c4)(char *, i32);
+extern i32 (*g_unk00939a14)(void *);
+void FUN_0041b9f0(GameObject_s *obj);
+void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume);
+extern i16 id_YODA_GHOST;
+extern i16 g_unk009087ac;
+extern i16 g_unk009087b0;
+
+// from lb1 legogame/move_unk.cpp
+static void AnimationWeaponEffect(GameObject_s *object) {
+    if (*(i16 *)((u8 *)object + 0x150c) == g_unk009087ac || !(object->weapon_scale > 0.0f)) {
+        return;
+    }
+    i32 sound;
+    if (*(i16 *)((u8 *)object + 0x150c) == g_unk009087b0) {
+        sound = GetSfxId("Grv_GuardWeaponLp");
+    } else if ((object->p54->model_flags & 4) != 0) {
+        sound = GetSfxId("SaberLoopB");
+    } else {
+        sound = GetSfxId("SaberLoopJ");
+    }
+    PlaySfxByIdAndSetVolume(sound, &object->v80, object->weapon_scale);
+}
+
+// from lb1 batman/move_unk.cpp
+void Animate_JEDI(GameObject_s *object) {
+    if ((object->flags1288 & 0x2000000) != 0) {
+        if (((object->flags1288 & 0x40000) != 0 || object->weapon_scale_state == 1) && ((i32 *)object->p50->p0c)[39] != 0) {
+            object->requested_anim = 0x27;
+        } else {
+            object->requested_anim = 0xb;
+        }
+    } else if ((CInfo[object->b9db].flags & 0x10) != 0) {
+        object->requested_anim = object->s9d0;
+    } else {
+        StartMoveAnim((GAMEOBJECT *)object);
+        if (object->b9db == 0) {
+            JumpAnimCode((GAMEOBJECT *)object);
+        } else if (UseFallAnim(object) != 0) {
+            object->requested_anim = 5;
+        } else if (object->b9db == 0x1b && (object->flags1288 & 0x80) == 0 && (object->flags1288 & 0x500) == 0) {
+            object->requested_anim = ((i32 *)object->p50->p0c)[39] != 0 ? 39 : 11;
+        } else if (object->b9db == 0x1b || object->b9db == 0x1d || object->b9db == 0x12 || object->b9db == 8) {
+            if (((object->flags1288 & 0x40000) != 0 || object->weapon_scale_state == 1) && ((i32 *)object->p50->p0c)[39] != 0) {
+                object->requested_anim = 0x27;
+            } else {
+                object->requested_anim = 0xb;
+            }
+        } else if (object->requested_anim != 5) {
+            Unk4cfe00Info *info = *(Unk4cfe00Info **)((char *)object + 0x1114);
+            if ((info->b5a & 2) == 0 && info->f28 > 0.0f) {
+                if (g_unk00939a14(object) != 0 && ((i32 *)object->p50->p0c)[231] != 0) {
+                    object->requested_anim = 0xe7;
+                } else if (*(i16 *)((u8 *)object + 0x150c) == id_YODA || *(i16 *)((u8 *)object + 0x150c) == id_YODA_GHOST) {
+                    object->requested_anim =
+                        (object->weapon_scale == 1.0f || object->weapon_scale_state == 1) && ((i32 *)object->p50->p0c)[63] != 0 ? 0x3f : 4;
+                } else {
+                    ChooseMoveAnim(object, (*(Unk4cfe00Info **)((char *)object + 0x1114))->f28,
+                                   (*(u32 *)((u8 *)object->p54->p24 + 0xf0) & 8) == 0);
+                }
+            } else if (((object->flags1288 & 0x40000) != 0 || object->weapon_scale_state == 1) && ((i32 *)object->p50->p0c)[25] != 0) {
+                object->requested_anim = 0x19;
+            }
+        }
+        if (g_unk00ac94c4 != 0 && g_unk00ac94c4((char *)object, 0)) {
+            switch (object->requested_anim) {
+                case 1:
+                    object->requested_anim = 0x75;
+                    break;
+                case 4:
+                    object->requested_anim = 0x71;
+                    break;
+                case 0:
+                    object->requested_anim = 0x72;
+                    break;
+                case 3:
+                    object->requested_anim = 0x73;
+                    break;
+                case 5:
+                    object->requested_anim = 0x74;
+                    break;
+            }
+        }
+    }
+    FUN_0041b9f0(object);
+    u16 anim = object->requested_anim;
+    if (anim == 5 || ((object->p54->model_flags & 0x20) != 0 && (anim == 0x28 || anim == 0x4b || anim == 0x4c))) {
+        object->f123c += FRAMETIME;
+    } else {
+        object->f123c = 0.0f;
+    }
+    AnimationWeaponEffect(object);
+}
+
+i32 UseFallAnim(GameObject_s *obj);
+void FUN_0041b9f0(GameObject_s *obj);
+
+void Animate_Unk004cf250(GameObject_s *obj) {
+    if ((CInfo[obj->b9db].flags & 0x10) != 0) {
+        obj->requested_anim = obj->s9d0;
+    } else if (*(nuvec_s **)((char *)obj + 0x132c) != NULL) {
+        FUN_004cdc90(obj);
+    } else {
+        StartMoveAnim((GAMEOBJECT *)obj);
+        if (obj->b9db == 0) {
+            if ((*(Unk4cfe00Info **)((char *)obj + 0x1114))->f28 > 0.0f) {
+                obj->requested_anim = 0x25;
+            } else {
+                obj->requested_anim = 0x24;
+            }
+        } else if (UseFallAnim(obj) != 0) {
+            obj->requested_anim = 5;
+        } else if (obj->requested_anim != 5) {
+            Unk4cfe00Info *info = *(Unk4cfe00Info **)((char *)obj + 0x1114);
+            if ((info->b5a & 2) == 0 && info->f28 > 0.0f) {
+                obj->requested_anim = obj->s159c;
+            }
+        }
+    }
+    FUN_0041b9f0(obj);
+    u16 anim = obj->requested_anim;
+    if (anim == 5 || ((obj->p54->model_flags & 0x20) != 0 && (anim == 0x28 || anim == 0x4b || anim == 0x4c))) {
+        obj->f123c += FRAMETIME;
+    } else {
+        obj->f123c = 0.0f;
+    }
 }
 
 void PostAnimate_ASTROMECH(GAMEOBJECT *object) {
@@ -846,6 +1754,16 @@ void PostAnimate_ASTROMECH(GAMEOBJECT *object) {
     }
 }
 
+void SetProtocolDroidDeactivatedAction(GAMEOBJECT *object) {
+    if (object->player.protocol_interface_action == 3) {
+        object->player.context_animation = 0x42;
+    } else if (object->player.protocol_interface_action == 2) {
+        object->player.context_animation = 0x43;
+    } else if (object->player.protocol_interface_action == 1) {
+        object->player.context_animation = 0x44;
+    }
+}
+
 void SetProtocolDroidInterfaceAction(GAMEOBJECT *object) {
     if (object->player.protocol_interface_action == 3) {
         object->player.context_animation = ACTION_INTERFACE2;
@@ -867,6 +1785,126 @@ i32 SetProtocolDroidFallAnim(GAMEOBJECT *object) {
         default:
             return 5;
     }
+}
+
+i32 UseFallAnim(GameObject_s *obj);
+void FUN_0041b9f0(GameObject_s *obj);
+
+void Animate_Unk004cf7f0(GameObject_s *obj) {
+    i32 falling = 0;
+    if ((CInfo[obj->b9db].flags & 0x10) != 0) {
+        obj->requested_anim = obj->s9d0;
+    } else if (*(nuvec_s **)((char *)obj + 0x132c) != NULL) {
+        obj->requested_anim = SetProtocolDroidFallAnim((GAMEOBJECT *)obj);
+    } else {
+        StartMoveAnim((GAMEOBJECT *)obj);
+        if (obj->requested_anim == 5) {
+            obj->requested_anim = SetProtocolDroidFallAnim((GAMEOBJECT *)obj);
+            falling = 1;
+        } else {
+            switch (((GAMEOBJECT *)obj)->player.protocol_interface_action) {
+                case 1:
+                    obj->requested_anim = 8;
+                    break;
+                case 2:
+                    obj->requested_anim = 0x14;
+                    break;
+                case 3:
+                    obj->requested_anim = 0xf;
+                    break;
+                default:
+                    obj->requested_anim = 1;
+                    break;
+            }
+        }
+        if (UseFallAnim(obj) != 0) {
+            obj->requested_anim = 5;
+        } else if (falling == 0) {
+            Unk4cfe00Info *info = *(Unk4cfe00Info **)((char *)obj + 0x1114);
+            if ((info->b5a & 2) == 0 && info->f28 > 0.0f) {
+                switch (((GAMEOBJECT *)obj)->player.protocol_interface_action) {
+                    case 1:
+                        obj->requested_anim = 0x1d;
+                        break;
+                    case 2:
+                        obj->requested_anim = 0x17;
+                        break;
+                    case 3:
+                        obj->requested_anim = 3;
+                        break;
+                    default:
+                        obj->requested_anim = obj->s159c;
+                        break;
+                }
+            }
+        }
+    }
+    if (obj->requested_anim == 5) {
+        obj->requested_anim = SetProtocolDroidFallAnim((GAMEOBJECT *)obj);
+    }
+    FUN_0041b9f0(obj);
+    u16 anim = obj->requested_anim;
+    if (anim == 5 || ((obj->p54->model_flags & 0x20) != 0 && (anim == 0x28 || anim == 0x4b || anim == 0x4c) != 0)) {
+        obj->f123c += FRAMETIME;
+    } else {
+        obj->f123c = 0.0f;
+    }
+}
+
+static f32 GunshipHoverHeight = 2.0f;
+static f32 GunshipHoverOffset = 0.8f;
+
+extern "C" f32 FindGunshipHoverHeight(GAMEOBJECT *object) {
+    f32 height = GunshipHoverHeight;
+    if ((i8)object->player_slot < 2 && Player[0] != NULL && (Player[0]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+        Player[1] != NULL && (Player[1]->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+        if (object == Player[0]) {
+            height += GunshipHoverOffset;
+        } else {
+            height -= GunshipHoverOffset;
+        }
+    }
+    return height;
+}
+
+i32 UseFallAnim(GameObject_s *obj);
+
+void Animate_Unk004cfa40(GameObject_s *obj) {
+    Unk4cfe00Info *info;
+    if ((CInfo[obj->b9db].flags & 0x10) != 0) {
+        obj->requested_anim = obj->s9d0;
+    } else if (*(nuvec_s **)((char *)obj + 0x132c) != NULL) {
+        FUN_004cdc90(obj);
+    } else {
+        StartMoveAnim((GAMEOBJECT *)obj);
+        if (UseFallAnim(obj) != 0) {
+            obj->requested_anim = 5;
+        } else {
+            info = *(Unk4cfe00Info **)((char *)obj + 0x1114);
+            if ((info->b5a & 2) == 0 && info->f28 > 0.0f) {
+                ChooseMoveAnim(obj, info->f28, (*(u32 *)((u8 *)obj->p54->p24 + 0xf0) & 8) == 0);
+            }
+        }
+    }
+    u16 anim = obj->requested_anim;
+    if (anim == 5 || ((obj->p54->model_flags & 0x20) != 0 && (anim == 0x28 || anim == 0x4b || anim == 0x4c) != 0)) {
+        obj->f123c += FRAMETIME;
+    } else {
+        obj->f123c = 0.0f;
+    }
+}
+
+void FUN_0041b9f0(GameObject_s *obj);
+
+// from lb1 legogame/move_unk.cpp
+void Animate_Unk004cfc20(GameObject_s *obj) {
+    obj->requested_anim = obj->s162c;
+    if (obj->b9db == 0x23) {
+        obj->requested_anim = 0x2c;
+    } else if (obj->b9db == 0x24) {
+        obj->requested_anim = 0x2d;
+    }
+    FUN_0041b9f0(obj);
 }
 
 extern "C" void PeriscodeCode(GAMEOBJECT *object) {
@@ -911,21 +1949,9 @@ extern "C" void PeriscodeCode(GAMEOBJECT *object) {
     }
 }
 
-struct Unk4cfbb0Sub {
-    char pad0[0x14];
-    i32 f14;
-};
-
-struct Unk4cfbb0Res {
-    char pad0[0xc];
-    Unk4cfbb0Sub *p;
-};
-
 i32 Unk005cfd70(char *obj);
 
 void Unk_004cab90(MvAnim004cab90 *o);
-
-void Beast_ChooseAnim(BeastView *obj);
 
 // from lb1 legogame/move_unk.cpp
 void Animate_CRITTER(GameObject_s *obj) {
@@ -937,7 +1963,7 @@ void Animate_CRITTER(GameObject_s *obj) {
         obj->requested_anim = 5;
         return;
     }
-    ((MoveUnk4cc9f0Obj *)obj)->Update();
+    StartMoveAnim((GAMEOBJECT *)obj);
     if (Unk005cfd70((char *)obj) != 0) {
         obj->requested_anim = 5;
     } else {
@@ -994,25 +2020,6 @@ extern f32 VehicleLaunchHoverOffset;
 extern i32 ForcePush_SuperMindTrick;
 extern i32 VehicleGunshipAngleBPlayer2;
 
-static i32 DeactivatedZapFilter(GAMEOBJECT *owner, GAMEOBJECT *target) {
-    i8 context;
-    u32 flags;
-    if (!ZapTarget(target) || (owner != NULL && target == owner) || target->player_index != -1 ||
-        (target->portal_flags & APIOBJECT_BOSS) != 0 || CannotKill(target)) {
-        return 0;
-    }
-    flags = target->character_data->game_character->flags_090;
-    if ((flags & CHARACTER_RUNTIME_CAN_TAKE_OVER) != 0) {
-        return 0;
-    }
-    context = target->player.character_context;
-    if (context == CHARACTER_CONTEXT_GET_IN || context == CHARACTER_CONTEXT_TELEPORT || context == CHARACTER_CONTEXT_ZIP_UP ||
-        context == 0x68) {
-        return 0;
-    }
-    return (flags & CHARACTER_RUNTIME_GHOST) == 0;
-}
-
 static void DeactivatedCode(GAMEOBJECT *object) {
     i32 controlled = 0;
     i32 i;
@@ -1050,7 +2057,8 @@ static void DeactivatedCode(GAMEOBJECT *object) {
             if (object->player.character_context == CHARACTER_CONTEXT_DEACTIVATED) {
                 ActivatePlayer(object);
             }
-        } else if (object->player.character_context != CHARACTER_CONTEXT_BUCK && object->player.character_context != 0x4b) {
+        } else if (object->player.character_context != CHARACTER_CONTEXT_BUCK && object->player.character_context != 0x2b &&
+                   object->player.character_context != 0x4b) {
             if (object->player.character_context == CHARACTER_CONTEXT_DEACTIVATED) {
                 object->player.context_timer = 1000000000.0f;
             } else {
@@ -1141,10 +2149,10 @@ static void DeactivatedCode(GAMEOBJECT *object) {
     if (DeactivatePlayer(target, duration, NULL)) {
         target->player.action_movement_state = (u8)kind;
         target->player.context_variant_flags =
-            (target->player.context_variant_flags & ~0x100) | (object->player.context_variant_flags & 0x100);
+            (target->player.context_variant_flags & ~0x200) | (object->player.context_variant_flags & 0x200);
         if (target->player.action_movement_state == 2) {
             PlaySfx("R2Zap", &object->collision_position);
-            AddGameDebris(WORLD->game_debris_sys, ((target->player.context_variant_flags >> 8) & 1) != 0 ? 1 : 3,
+            AddGameDebris(WORLD->game_debris_sys, ((target->player.context_variant_flags >> 9) & 1) != 0 ? 1 : 3,
                           &target->collision_position);
             GameCam_HitJudder();
         }
@@ -1199,13 +2207,60 @@ i32 Unk_004d6e70(GameObject_s *) {
     return 0;
 }
 
+struct CHARACTERMODEL_s;
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+
+// from lb1 legogame/move_unk.cpp
+extern "C" void StartQuickShoot(GAMEOBJECT *object, i32 action) {
+    i32 bolt_id;
+    NUVEC direction;
+    f32 range;
+    f32 range_squared;
+    GAMEOBJECT *target;
+    object->player.flags_e20 &= ~0x800;
+    bolt_id = FUN_00413190((GameObject_s *)object, 0);
+    BoltSys->shoot_direction(object, &direction);
+    range = BoltType_FindByID(bolt_id, WORLD)->lifetime * (f64)BoltType_FindByID(bolt_id, WORLD)->speed;
+    range_squared = range * range;
+    target = FUN_005b14d0(object, &object->collision_position, &direction, range, range_squared, 0, 1, 0, bolt_id, 0.0f, 0, 0);
+    if (target != NULL) {
+        SetObjTarget(object, target);
+    } else if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 &&
+               GizmoSys_SetBestBoltTarget(WORLD->gizmo_sys, WORLD, object, &object->collision_position, &direction, range, range_squared, 1,
+                                          0, bolt_id) == 0) {
+        GIZMOBLOWUP *blowup = FUN_005c3ba0(object, &object->collision_position, &direction, range, range_squared, 1, 0, bolt_id, 0);
+        if (blowup != NULL) {
+            FUN_004cb560((Unk004cb560Obj *)object, (Unk004cb560Src *)blowup);
+        } else {
+            PART *part = TargetPart(object, &object->collision_position, &direction, range, range_squared, 1, bolt_id);
+            if (part != NULL) {
+                SetPartTarget(object, part);
+            } else {
+                target =
+                    FUN_005b14d0(object, &object->collision_position, &direction, range, range_squared, 0x200, 1, 0, bolt_id, 0.0f, 0, 0);
+                if (target != NULL) {
+                    SetObjTarget(object, target);
+                }
+            }
+        }
+    }
+    object->player.character_context = 0xa;
+    object->player.context_animation = action;
+    object->player.context_timer = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, action != 0x57);
+    ResetAnimPacket(&object->anim_packet, -1);
+    object->anim_packet.flags |= 0x10;
+    ShootThisFrame(object, NULL, FUN_00413190((GameObject_s *)object, 0),
+                   AnimListFrame((CHARACTERMODEL_s *)object->character_model, object->player.context_animation, 1) > 1.0f ? 1 : 3);
+    object->player.quick_shoot_timer = 0.0f;
+    ++object->player.action_suppressed;
+    SetWeaponOut(object);
+}
+
 #define OF5(T, off) (*(T *)(object + (off)))
 
 struct ANIMPACKET_s {
     u8 pad0[0x48 - 0x0];
 };
-
-i32 FUN_005f1480(GameObject_s *o);
 
 struct JCreature {
     u8 pad0[0xe4];
@@ -1566,11 +2621,53 @@ struct JObj {
     u8 pad1645;
 };
 
-void FUN_004c0be0(JObj *object, JBolt *bolt, i32 bolt_id, i32 flags);
-i32 PlayerItems_GetSlotValue(GameObject_s *obj_, i32 fallback);
-extern i32 FireBoltCreatureDefault;
-void FUN_005cf760(char *o, i32 type, i32 sfx);
-void FUN_004c2000(JObj *object);
+void FUN_005b5f40(char *o, i32 type, i32 sfx);
+i32 FUN_005d5510(GameObject_s *object);
+
+// from lb1 legogame/move_unk.cpp
+static void StartDodge(GAMEOBJECT *object) {
+    i32 previous_animation = object->player.context_animation;
+    BOLT *bolt = object->player.incoming_bolt;
+    NUVEC perpendicular = bolt->direction;
+    f32 side;
+    f32 duration;
+    NuVecRotateY(&perpendicular, &perpendicular, 0x4000);
+    if ((object->player.flags_e20 & 0x2000) != 0) {
+        object->player.context_animation = object->player.alternate_animation == 0x26 ? 0x4f : 0x26;
+    } else {
+        side = (object->collision_position.x - bolt->position.x) * perpendicular.x +
+               (object->collision_position.z - bolt->position.z) * perpendicular.z;
+        if (side < 0.0f) {
+            object->player.context_animation = 0x4f;
+        } else {
+            object->player.context_animation = 0x26;
+        }
+    }
+    object->player.alternate_animation = object->player.context_animation;
+    if (object->character_model->action_animations[object->player.context_animation] != 0) {
+        duration = AnimDuration(object->id, object->player.context_animation, 0.0f, 0.0f, 0);
+        object->player.context_timer = duration;
+        if (duration > 0.0f) {
+            object->player.character_context = 0x25;
+            object->player.blowup_target = 0;
+            *(void **)object->player.unknown_00d4 = NULL;
+            object->player.landing_followup = 0;
+            ResetAnimPacket(&object->anim_packet, -1);
+            if (object->player.context_animation == 0x58 && object->player.pad->input_magnitude > 0.0f) {
+                object->player.force_target = 0;
+            } else {
+                object->player.force_target = bolt->owner;
+                if (FaceOpponent(object, 0)) {
+                    object->movement_angle = object->movement_facing_angle;
+                    object->facing_angle = object->movement_facing_angle;
+                }
+            }
+        }
+    }
+    if (object->player.character_context != 0x25) {
+        object->player.context_animation = previous_animation;
+    }
+}
 
 // from lb1 legogame/move_unk.cpp
 static void DodgeCode(char *object, i32 action_pressed, i32 jump_pressed) {
@@ -1596,18 +2693,18 @@ static void DodgeCode(char *object, i32 action_pressed, i32 jump_pressed) {
             OF5(u16, 0x246) = OF5(u16, 0x5a);
             OF5(u16, 0x58) = OF5(u16, 0x5a);
         }
-        if (OF5(u8, 0x9c1) == 2 && FUN_005f1480((GameObject_s *)object) != 0) {
+        if (OF5(u8, 0x9c1) == 2 && FUN_005d5510((GameObject_s *)object) != 0) {
             if (OF5(i16, 0x9ba) == 0x58 && *(f32 *)(OF5(char *, 0x1114) + 0x28) > 0.0f) {
                 SetWeaponOut((gameobject_s *)object);
-                FUN_004c0be0((JObj *)object, (JBolt *)NULL, PlayerItems_GetSlotValue((GameObject_s *)object, FireBoltCreatureDefault), 3);
+                ShootThisFrame((GAMEOBJECT *)object, NULL, FUN_00413190((GameObject_s *)object, 0), 3);
             } else {
-                StartQuickShoot((gameobject_s *)object, OF5(i16, 0x1638));
+                StartQuickShoot((gameobject_s *)object, OF5(i16, 0x15a4));
             }
-            OF5(f32, 0x11c0) = AnimDuration(OF5(i16, 0x15b0), OF5(i16, 0x9ba), 0.0f, 0.0f, 1);
+            OF5(f32, 0x11c0) = AnimDuration(OF5(i16, 0x150c), OF5(i16, 0x9ba), 0.0f, 0.0f, 1);
             return;
         }
         if (OF5(u8, 0x9c1) == 1 && OF5(u8, 0x24d) != 0) {
-            FUN_005cf760(object, 0, -1);
+            FUN_005b5f40(object, 0, -1);
         }
         return;
     }
@@ -1622,7 +2719,7 @@ static void DodgeCode(char *object, i32 action_pressed, i32 jump_pressed) {
     void *bolt = FindIncomingBolt((gameobject_s *)object, 1, 1);
     OF5(void *, 0x1174) = bolt;
     if (bolt != NULL && action_pressed != 0) {
-        FUN_004c2000((JObj *)object);
+        StartDodge((GAMEOBJECT *)object);
     }
 }
 
@@ -1750,6 +2847,89 @@ static void ForceDeflectCode(char *object, i32 pressed, i32 held) {
     }
     GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
     PlaySfx("JForcePush", (nuvec_s *)(object + 0x80));
+}
+
+extern i32 g_unk00938254;
+void FUN_0060e4a0(char *object, i32 flag);
+void FUN_00633b50(GAMEOBJECT *object, i32 a, i32 b);
+void FUN_0061cf40(WORLDINFO_s *world, GameObject_s *object);
+void FUN_004c08f0(GAMEOBJECT *object, i32 a, i32 b, i32 c, i32 d, f32 e);
+void FUN_004cca90(GAMEOBJECT *object);
+void FUN_00632100(GameObject_s *obj);
+void FUN_005dfb80(char *obj);
+void FUN_00636c20(GameObject_s *obj);
+i32 FUN_005c3fb0(WORLDINFO_s *world, GameObject_s *obj);
+
+// from lb1 legogame/move_unk.cpp
+extern "C" void Move_BEAST(GAMEOBJECT *object) {
+    DropInOutCode(object);
+    if ((object->player.flags_e20 & APIOBJECT_UPDATE_SKIPPED) != 0) {
+        return;
+    }
+    ApplyGravity(object, NULL, 0.0f, 8.0f, NULL);
+    KeepWeaponOut(object);
+    TakeHitCode(object);
+    FUN_00632100((GameObject_s *)object);
+    FUN_005dfb80((char *)object);
+    FUN_00636c20((GameObject_s *)object);
+    ForcePushed_MoveCode(object);
+    ForcedBackCode(object);
+    if (g_unk00938254 != 0) {
+        FUN_0060e4a0((char *)object, object->player.pad->buttons_pressed & GAMEPAD_JUMP);
+    } else {
+        FUN_0060e4a0((char *)object, object->player.pad->buttons_pressed & GAMEPAD_TAG);
+    }
+    DeactivatedCode(object);
+    BurnCode(object, FRAMETIME);
+    BeastStartFallCode(object);
+    BeastCrushCode(object);
+    BeastHitCode(object);
+    FUN_004c08f0(object, object->player.pad->buttons_pressed & GAMEPAD_ACTION, 0, 0, 1,
+                 (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0 ? 1.0f : 2.0f);
+    FUN_004cca90(object);
+    FUN_00633b50(object, 0, 0);
+    FUN_0061cf40((WORLDINFO_s *)WORLD, (GameObject_s *)object);
+    FUN_005c3fb0((WORLDINFO_s *)WORLD, (GameObject_s *)object);
+}
+
+extern i16 id_CATAPULT;
+extern i16 id_BASKETCANNON;
+extern i16 g_unk00908a9c;
+extern i16 g_unk009c30f0;
+void FUN_004d9210(GAMEOBJECT *object, i32 a, i32 b, i32 c, i32 d, i32 e);
+void FUN_00633b50(GAMEOBJECT *object, i32 a, i32 b);
+
+void Move_TURRET(GAMEOBJECT *object) {
+    f32 hover;
+    KeepWeaponOut(object);
+    if (object->player.character_context == CHARACTER_CONTEXT_DEACTIVATED) {
+        hover = 0.0f;
+    } else {
+        hover = object->character_data->game_character->hover_height;
+    }
+    ApplyGravity(object, NULL, hover, 8.0f, NULL);
+    DeactivatedCode(object);
+    BurnCode(object, FRAMETIME);
+    if ((object->portal_flags & 0x20) != 0) {
+        if (object->id == id_CATAPULT || object->id == id_BASKETCANNON) {
+            FUN_004d9210(object, object->player.pad->buttons_pressed & (GAMEPAD_ACTION | GAMEPAD_SPECIAL), 0, 0, 0, 0);
+        } else if (object->id == g_unk00908a9c) {
+            g_unk009c30f0 = 0x4fa;
+            FireCode(object, object->player.pad->buttons_pressed & GAMEPAD_ACTION, object->player.pad->buttons_held & GAMEPAD_ACTION, 0.4f,
+                     1);
+        }
+        FireCode(object, object->player.pad->buttons_pressed & GAMEPAD_ACTION, 0, 0.4f, 1);
+    }
+    FUN_00633b50(object, 0, 0);
+    if (object->player.pad->input_magnitude > 0.0f) {
+        if (abs(RotDiff(object->previous_movement_angle, object->movement_angle)) > FRAMETIME * 910.0) {
+            if (object->id == id_CATAPULT || object->id == id_BASKETCANNON) {
+                PlaySfx("fly_paddle_rotate_lp", &object->collision_position);
+            } else {
+                PlaySfx("R2Move", &object->collision_position);
+            }
+        }
+    }
 }
 
 void Unk_InlineUser_004d7f40(char *object, i32 pressed, i32 held) {
@@ -2186,10 +3366,13 @@ i32 FUN_004cb7e0(Unk004cb7e0Obj *object, Unk004cb7e0Src *target);
 
 struct JObj;
 
-void FUN_004c0be0(JObj *object, JBolt *bolt, i32 bolt_id, i32 flags);
-
 struct CHARACTERMODEL_s {
-    u8 pad0[0x6c - 0x0];
+    u8 pad0[0x8 - 0x0];
+    struct CHARACTERANIM_s **animation_configs;
+    void **animations;
+    u8 pad10[0x14 - 0x10];
+    void *points_of_interest[20];
+    u8 pad64[0x6c - 0x64];
 };
 
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
@@ -2213,7 +3396,8 @@ struct Unk4bd420Bits {
 };
 
 struct APIDEBRISSYS_s {
-    u8 pad0[0xc - 0x0];
+    u8 pad0[0x8 - 0x0];
+    struct APIDEBRISENTRY_s *entries;
 };
 
 struct Unk4c3920World {
@@ -2233,6 +3417,56 @@ void Move_DEFAULT(GAMEOBJECT *object) {
     if ((object->player.flags_e20 & APIOBJECT_UPDATE_SKIPPED) == 0) {
         ApplyGravity(object, NULL, 0.0f, 0.0f, NULL);
     }
+}
+
+extern i16 id_bat;
+extern i16 id_snake;
+static f32 g_unk009c4650;
+static f32 g_unk009181a8 = -0.15f;
+static f32 g_unk009181ac = 0.2f;
+void FUN_00632100(GameObject_s *obj);
+void FUN_005dfb80(char *obj);
+void FUN_00636c20(GameObject_s *obj);
+void FUN_005c7f00(GameObject_s *obj, WORLDINFO_s *world);
+i32 FUN_005c3fb0(WORLDINFO_s *world, GameObject_s *obj);
+
+// from lb1 batman/move_unk.cpp
+extern "C" void Move_CRITTER(GAMEOBJECT *object) {
+    DropInOutCode(object);
+    if ((object->player.flags_e20 & APIOBJECT_UPDATE_SKIPPED) != 0) {
+        return;
+    }
+    if (object->player.character_context == CHARACTER_CONTEXT_DEACTIVATED) {
+        ApplyGravity(object, NULL, 0.0f, 8.0f, NULL);
+    } else if (object->id == id_snake && object->ground_layer == 9) {
+        g_unk009c4650 = g_unk009181a8;
+        ApplyGravity(object, NULL, 0.01f, 8.0f, NULL);
+    } else if (object->id == id_bat && object->ground_layer == 3) {
+        g_unk009c4650 = g_unk009181ac;
+        ApplyGravity(object, NULL, object->character_data->game_character->hover_height, 8.0f, NULL);
+    } else {
+        ApplyGravity(object, NULL, object->character_data->game_character->hover_height, 8.0f, NULL);
+    }
+    FUN_00632100((GameObject_s *)object);
+    if (object->id != id_bat) {
+        FUN_005dfb80((char *)object);
+    }
+    FUN_00636c20((GameObject_s *)object);
+    ForcePushed_MoveCode(object);
+    ForcedBackCode(object);
+    FUN_005c7f00((GameObject_s *)object, (WORLDINFO_s *)WORLD);
+    DeactivatedCode(object);
+    BurnCode(object, FRAMETIME);
+    BeastStartFallCode(object);
+    if (object->id == id_snake) {
+        if (object->snake_body == NULL) {
+            CreateSnakeBody(object, 0xb);
+        }
+        if (object->snake_body != NULL) {
+            UpdateSnakeBody(object);
+        }
+    }
+    FUN_005c3fb0((WORLDINFO_s *)WORLD, (GameObject_s *)object);
 }
 
 void Move_BARMAN(GAMEOBJECT *object) {
@@ -2396,6 +3630,119 @@ void Move_REPUBLICGUNSHIP(GAMEOBJECT *object) {
     }
 }
 
+extern i16 id_PROBEDROID;
+extern i16 id_BATTLEDROID;
+extern i16 id_SUPERBATTLEDROID;
+extern i16 id_BUZZDROID;
+extern i16 id_NAFFDROID1;
+extern i16 id_NAFFDROID2;
+extern i16 id_NAFFDROID4;
+extern i16 id_MOUSEDROID;
+extern LEVELDATA *g_unk009c3b00;
+void FUN_005ddea0(GAMEOBJECT *object);
+void FUN_005b6e90(GAMEOBJECT *object, i32 pressed, i32 held, i32 flags, i32 a, i32 b, i32 c);
+void FUN_0048f2e0(WORLDINFO *world, GAMEOBJECT *object, i32 pressed);
+void FUN_004bf280(GAMEOBJECT *object);
+void FUN_005ddfb0(GAMEOBJECT *object);
+void FUN_0042b170(GAMEOBJECT *object, i32 pressed, i32 a);
+void FUN_005b8cf0(GAMEOBJECT *object);
+
+void Move_DROID(GAMEOBJECT *object) {
+    f32 fall_speed;
+    i32 jump_pressed = object->player.pad->buttons_pressed & GAMEPAD_JUMP;
+    i32 jump_held = object->player.pad->buttons_held & GAMEPAD_JUMP;
+    i32 use_pressed = object->player.pad->buttons_pressed & (GAMEPAD_ACTION | GAMEPAD_SPECIAL);
+    if ((object->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) != 0) {
+        if (Cheat_IsOn((i32)&g_unk009099e8[33])) {
+            use_pressed = object->player.pad->buttons_pressed & GAMEPAD_ACTION;
+        }
+        FUN_005ddea0(object);
+    } else if (object->character_data->game_character->hover_fall_mode == 4 || object->id == id_PROBEDROID) {
+        KeepWeaponOut(object);
+    }
+    DropInOutCode(object);
+    if (object->id == id_BATTLEDROID) {
+        fall_speed = 0.0f;
+    } else {
+        fall_speed = 8.0f;
+    }
+    ApplyGravity(object, NULL, 0.0f, fall_speed, NULL);
+    if ((object->character_data->model_flags & CHARACTER_MODEL_DROID) != 0 || VehicleArea == 0) {
+        TakeHitCode(object);
+        FUN_00632100((GameObject_s *)object);
+        if ((object->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) != 0) {
+            FUN_00632100((GameObject_s *)object);
+        }
+        FUN_005dfb80((char *)object);
+        FUN_00636c20((GameObject_s *)object);
+        ForcePushed_MoveCode(object);
+        ForcedBackCode(object);
+        FUN_005c7f00((GameObject_s *)object, (WORLDINFO_s *)WORLD);
+    }
+    if ((object->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) != 0) {
+        FUN_005b6e90(object, jump_pressed, jump_held, 4, 0, 0, -1);
+        FUN_0048f2e0(WORLD, object, object->player.pad->buttons_pressed & (GAMEPAD_ACTION | GAMEPAD_SPECIAL));
+    } else {
+        FUN_004bf280(object);
+        i32 jump_handled = 0;
+        if (object->id == id_SUPERBATTLEDROID) {
+            WeaponOutCode(object);
+            WeaponInCode(object);
+            FUN_005ddfb0(object);
+            FUN_004d9210(object, object->player.pad->buttons_pressed & GAMEPAD_ACTION,
+                         object->player.pad->buttons_pressed & GAMEPAD_SPECIAL, 1, 0, 0);
+        } else if (object->id == id_GONKDROID) {
+            if (Cheat_IsOn((i32)&g_unk009099e8[9])) {
+                FUN_005b6e90(object, jump_pressed, jump_held, 0x40, 0, 0, -1);
+                jump_handled = 1;
+            }
+        } else if ((object->character_data->model_flags & CHARACTER_MODEL_PROTOCOL) == 0 &&
+                   (object->character_data->game_character->flags_094 & 0x10) == 0) {
+            FUN_004d9210(object, object->player.pad->buttons_pressed & GAMEPAD_ACTION, 0, 0, 0, 0);
+        }
+        if (jump_handled == 0) {
+            FUN_005b6e90(object, 0, 0, 0x80, 0, 0, -1);
+        }
+    }
+    if (object->id == id_BUZZDROID) {
+        FUN_004c08f0(object, object->player.pad->buttons_pressed & GAMEPAD_ACTION, 0, 0, 1, 0.0f);
+    }
+    FUN_0042b170(object, use_pressed, 0);
+    DeactivatedCode(object);
+    BurnCode(object, FRAMETIME);
+    BeastStartFallCode(object);
+    if ((object->character_data->model_flags & CHARACTER_MODEL_DROID) != 0) {
+        if ((object->character_data->model_flags & CHARACTER_MODEL_ASTROMECH) != 0) {
+            PeriscodeCode(object);
+        } else {
+            if (VehicleArea == 0) {
+                BeastStartFallCode(object);
+            }
+            if (object->id == id_NAFFDROID1 || object->id == id_NAFFDROID2 || object->id == id_NAFFDROID4 || object->id == id_MOUSEDROID) {
+                if (object->ground_flags != 0 && object->player.character_context == CHARACTER_CONTEXT_NONE &&
+                    object->player.pad->input_magnitude > 0.0f) {
+                    PlaySfx(object->id == id_MOUSEDROID ? (char *)"drd_mousebot_lp" : (char *)"R2Move", &object->collision_position);
+                }
+            } else if (object->id == id_PROBEDROID) {
+                PlaySfx("Probot_EngLp", &object->collision_position);
+                i32 fire_pressed = object->player.pad->buttons_pressed & GAMEPAD_ACTION;
+                FireCode(object, fire_pressed, fire_pressed, 0.5f, 1);
+            }
+        }
+    }
+    if ((object->character_data->game_character->flags_094 & 0x200) != 0) {
+        CommunicateCode(object, object->player.pad->buttons_pressed & GAMEPAD_SPECIAL, 0);
+    }
+    if ((object->character_data->model_flags & CHARACTER_MODEL_PROTOCOL) != 0) {
+        FUN_0048f2e0(WORLD, object, object->player.pad->buttons_pressed & (GAMEPAD_ACTION | GAMEPAD_SPECIAL));
+        if (WORLD->current_level == g_unk009c3b00) {
+            FUN_005b8cf0(object);
+        }
+    }
+    SelfDestructCode(object, object->player.pad->buttons_pressed & GAMEPAD_SPECIAL);
+    FUN_005c3fb0((WORLDINFO_s *)WORLD, (GameObject_s *)object);
+}
+
 struct Unk4d9290Cfg {
     u8 gap0[0x15c - 0x0];
     i16 f15c;
@@ -2439,4 +3786,162 @@ void FUN_004dc920(GameObject_s *o_) {
 
 // from lb1 legogame/unk_004db840.cpp
 void Unk_004dc9f0(void) {
+}
+
+f32 InverseLerpFactor(f32 a, f32 b, f32 c);
+extern i16 id_ENEMYSPDBOAT;
+extern i16 g_unk00908a80;
+extern i16 id_TANK;
+extern i16 id_JUMBOHOMINGDROID;
+
+// from lb1 batman/move_unk.cpp
+void Animate_VEHICLE(GAMEOBJECT *object) {
+    f32 ratio;
+    f32 max_turn;
+
+    if ((CInfo[object->player.character_context].flags & 0x10) != 0) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+        if (object->id == id_ENEMYSPDBOAT && (object->flags_1fc & 0x80) != 0 && object->player.pad->input_magnitude > 0.0f) {
+            ratio = InverseLerpFactor(NuFsqrt(object->velocity.x * object->velocity.x + object->velocity.z * object->velocity.z), 0.0f,
+                                      object->character_data->game_character->run_speed);
+            max_turn =
+                (object->character_data->game_character->high_speed_turn_rate - object->character_data->game_character->turn_rate) * ratio +
+                object->character_data->game_character->turn_rate;
+            ratio = RotDiff(object->previous_movement_angle, object->movement_angle) / FRAMETIME;
+            ratio = (i32)ratio;
+            if (ratio < -(max_turn * 16384.0) && object->character_model->action_animations[0x26] != NULL) {
+                object->anim_packet.requested_animation = 0x26;
+            } else if (ratio > max_turn * 16384.0 && object->character_model->action_animations[0x4f] != NULL) {
+                object->anim_packet.requested_animation = 0x4f;
+            }
+        }
+    } else if ((object->character_data->game_character->flags_090 & 0x100000) != 0) {
+        if (object->id == g_unk00908a80) {
+            if ((object->player.pad->buttons_held & GAMEPAD_SPECIAL) != 0) {
+                object->anim_packet.requested_animation = ((GameObject_s *)object)->s159c;
+            } else {
+                object->anim_packet.requested_animation = ((GameObject_s *)object)->s159e;
+            }
+            return;
+        }
+        object->anim_packet.requested_animation = ((GameObject_s *)object)->s159e;
+        ratio = InverseLerpFactor(NuFsqrt(object->velocity.x * object->velocity.x + object->velocity.z * object->velocity.z),
+                                  object->character_data->game_character->tiptoe_speed, object->character_data->game_character->run_speed);
+        max_turn =
+            (object->character_data->game_character->high_speed_turn_rate - object->character_data->game_character->turn_rate) * ratio +
+            object->character_data->game_character->turn_rate;
+        ratio = RotDiff(object->previous_movement_angle, object->movement_angle) / FRAMETIME;
+        ratio = (i32)ratio;
+        if (ratio < -(max_turn * 16384.0) && object->character_model->action_animations[0x26] != NULL) {
+            object->anim_packet.requested_animation = 0x26;
+        } else if (ratio > max_turn * 16384.0 && object->character_model->action_animations[0x4f] != NULL) {
+            object->anim_packet.requested_animation = 0x4f;
+        }
+        if (object->id == id_TANK) {
+            if (object->player.pad->input_magnitude == 0.0f ||
+                (object->anim_packet.requested_animation != 0x26 && object->anim_packet.requested_animation != 0x4f)) {
+                object->anim_packet.requested_animation = 3;
+            }
+        } else if (object->id == g_unk00908a78) {
+            if (object->player.takeover_source == NULL) {
+                object->anim_packet.requested_animation = 1;
+            } else if (object->anim_packet.requested_animation != 0x26 && object->anim_packet.requested_animation != 0x4f) {
+                object->anim_packet.requested_animation = 3;
+            }
+        }
+    } else {
+        if ((object->id == id_STAP || object->id == id_STAP2 || object->id == id_JUMBOHOMINGDROID) &&
+            object->player.pad->input_magnitude > 0.0f &&
+            object->character_model->action_animations[((GameObject_s *)object)->s159c] != NULL) {
+            object->anim_packet.requested_animation = ((GameObject_s *)object)->s159c;
+        } else {
+            object->anim_packet.requested_animation = ((GameObject_s *)object)->s162c;
+        }
+    }
+}
+
+extern i16 id_JABBA;
+extern i16 id_PENGUIN;
+extern i16 id_UMBRELLA;
+extern i16 id_GLIDEPACK;
+extern f32 g_unk009c2118;
+
+// from lb1 batman/move_unk.cpp
+void Animate_CHARACTER(GAMEOBJECT *object) {
+    i32 index;
+
+    if (object->id == id_JABBA && (WORLD->current_level->flags & 0x1000000) != 0) {
+        object->anim_packet.requested_animation = 1;
+        if (object->player.pad->input_magnitude > 0.0f &&
+            object->character_model->action_animations[((GameObject_s *)object)->s159c] != NULL) {
+            object->anim_packet.requested_animation = ((GameObject_s *)object)->s159c;
+        } else if (object->character_model->action_animations[0xf] != NULL && g_unk009c2118 > 0.0f) {
+            object->anim_packet.requested_animation = 0xf;
+        }
+        return;
+    }
+    if ((CInfo[object->player.character_context].flags & 0x10) != 0) {
+        object->anim_packet.requested_animation = object->player.context_animation;
+    } else if (object->context_target_position != NULL) {
+        FUN_004cdc90((GameObject_s *)object);
+    } else if (object->player.character_context == 8) {
+        object->anim_packet.requested_animation = 0xb;
+    } else if (object->player.character_context == 0x64) {
+        object->anim_packet.requested_animation = 0xe8;
+    } else {
+        StartMoveAnim(object);
+        if (object->player.character_context == 0) {
+            JumpAnimCode(object);
+        } else if (UseFallAnim((GameObject_s *)object) != 0) {
+            object->anim_packet.requested_animation = 5;
+        } else if (object->player.character_context == -1 && object->player.jump_variant_state == 1) {
+            if (object->player.pad->input_magnitude > 0.0f) {
+                object->anim_packet.requested_animation = 0x25;
+            } else {
+                object->anim_packet.requested_animation = 0xf;
+            }
+        } else if (object->anim_packet.requested_animation != 5) {
+            if ((object->player.pad->runtime_flags & 2) == 0 && object->player.pad->input_magnitude > 0.0f) {
+                if (g_unk00939a14(object) != 0 && object->character_model->action_animations[0xe7] != NULL) {
+                    object->anim_packet.requested_animation = 0xe7;
+                } else if ((object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) == 0 &&
+                           object->character_data->game_character->hover_fall_mode == 1) {
+                    ChooseMoveAnim((GameObject_s *)object, object->player.pad->input_magnitude, 0);
+                } else {
+                    ChooseMoveAnim((GameObject_s *)object, object->player.pad->input_magnitude,
+                                   (object->character_data->game_character->flags_090 & 8) == 0);
+                }
+            }
+        }
+    }
+    FUN_0041b9f0((GameObject_s *)object);
+    i16 anim = object->anim_packet.requested_animation;
+    if (anim == 5 || ((object->character_data->model_flags & 0x20) != 0 && (anim == 0x28 || anim == 0x4b || anim == 0x4c))) {
+        object->player.fall_animation_timer += FRAMETIME;
+    } else {
+        object->player.fall_animation_timer = 0.0f;
+    }
+    if (object->id == id_PENGUIN) {
+        index = apicharsys->playermodelids[id_UMBRELLA];
+        if (index != -1) {
+            if (anim == -1 || apicharsys->models[index].action_animations[anim] == NULL) {
+                object->player.mini_anim_packet.requested_animation = ((GameObject_s *)object)->s162c;
+            } else {
+                object->player.mini_anim_packet.requested_animation = anim;
+            }
+            UpdateMiniAnimPacket(&apicharsys->models[index], &object->player.mini_anim_packet, FRAMETIME * 30.0, 0.0f, FRAMETIME);
+        }
+    } else if (object->player.suit != NULL && (object->player.suit->flags & 2) != 0) {
+        index = apicharsys->playermodelids[id_GLIDEPACK];
+        if (index != -1) {
+            if (object->player.character_context == 0x4f) {
+                object->player.mini_anim_packet.requested_animation = 0x2d;
+            } else if (object->player.character_context == 0 && object->player.action_movement_state == 4) {
+                object->player.mini_anim_packet.requested_animation = 0x21;
+            } else {
+                object->player.mini_anim_packet.requested_animation = object->player.character_context == 0xe ? 0x22 : 0x2c;
+            }
+            UpdateMiniAnimPacket(&apicharsys->models[index], &object->player.mini_anim_packet, FRAMETIME * 30.0, 0.0f, FRAMETIME);
+        }
+    }
 }

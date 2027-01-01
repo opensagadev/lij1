@@ -71,14 +71,24 @@ struct GameObject_s { // size 0x15b0
     i8 b9c5; // 0x9c5
     u8 pad9c6[0x1114 - 0x9c6];
     AreaPadView *p1114; // 0x1114
-    u8 pad1118[0x1198 - 0x1118];
+    u8 pad1118[0x112c - 0x1118];
+    struct SUIT_s *p112c;
+    u8 pad1130[0x1198 - 0x1130];
     f32 f1198; // 0x1198
     u8 pad119c[0x129d - 0x119c];
     u8 shield_hitpoints; // 0x129d
     u8 pad129e[0x1370 - 0x129e];
     u32 flags1370; // 0x1370
-    u8 pad1374[3];
-    u8 b1377; // 0x1377
+
+    union {
+        struct {
+            u8 pad1374[3];
+            u8 b1377;
+        };
+
+        u32 flags1374;
+    }; // 0x1377
+
     u8 pad1378[0x1390 - 0x1378];
     u32 invulnerable_except; // 0x1390
     u8 pad1394[0x1498 - 0x1394];
@@ -162,7 +172,8 @@ struct WORLDINFO_s {
     variptr_u giz_end;      // 0x108
     u8 pad10c[0x12c - 0x10c];
     LEVELDATA *current_level; // 0x12c
-    u8 pad130[0x13c - 0x130];
+    u8 pad130[0x138 - 0x130];
+    struct APIDEBRISSYS_s *debris_sys;
     void *part_debris_sys; // 0x13c
     void *current_gscn;    // 0x140
     u8 pad144[0x2aac - 0x144];

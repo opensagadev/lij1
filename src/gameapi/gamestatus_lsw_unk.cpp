@@ -5,6 +5,8 @@
 #include <stddef.h>
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
+#include "lb1/nu2api/numath/numtx_inline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -80,6 +82,26 @@ void DrawStatusText(char *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour, 
     NuQFntPrintW(g_unk00ad8398, encoded);
     NuQFntPopPrintMode();
     NuQFntSetCoordinateSystem(3);
+}
+
+f32 Unk_InlineUser_00620690(f32 a, f32 b) {
+    return NuFdiv(a, b);
+}
+
+f32 Unk_InlineUser_00620770(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+void Unk_InlineUser_006207a0(f32 *m, i32 a) {
+    NuMtxRotateXInline(m, a);
+}
+
+void Unk_InlineUser_00620870(f32 *m, i32 a) {
+    NuMtxRotateYInline(m, a);
+}
+
+void Unk_InlineUser_00620940(f32 *m, i32 a) {
+    NuMtxRotateZInline(m, a);
 }
 
 void FUN_00620cb0(i32 current, i32 total, f32 x, f32 y, u16 angle, f32 scale, u32 colour, f32 animation, f32 animation_duration) {

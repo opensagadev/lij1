@@ -16,6 +16,7 @@ void StartPerm(void) {
 }
 
 extern i32 permbuffer_size;
+void SetupWorldBuffers(i32 size, i32 mode);
 extern VARIPTR characterbuffer_ptr;
 extern VARIPTR characterbuffer_base;
 extern VARIPTR characterbuffer_end;
@@ -56,6 +57,25 @@ void EndPerm(void) {
     editbuffer_end.addr = superbuffer_end.addr - (u32)EDITBUFFERENDSIZE;
 }
 
+// from lb1 gameapi/unk_0059ef30.cpp
+void SetupWorldBuffers(i32 size, i32 mode) {
+    if (size <= 0x100000) {
+        size = 0x100000;
+    }
+    if (characterbuffer_end.addr - characterbuffer_base.addr == size) {
+        return;
+    }
+    u32 end = size + characterbuffer_base.addr;
+    characterbuffer_end.addr = end;
+    g_wi0_start = end;
+    g_wi0_giz = end;
+    if (mode == 1) {
+        g_wi1_giz = g_wi1_start = g_wi0_end = g_wi1_end;
+    } else {
+        g_wi1_giz = g_wi1_start = g_wi0_end = ((g_wi1_end - end) >> 1) + end;
+    }
+}
+
 struct Unklb1x_5a0_300Info {
     char pad0[0x24];
     char *p24;
@@ -83,6 +103,7 @@ struct UnkCharSysView {
 typedef struct nupad_s nupad_s;
 
 #include "lb1/gameapi/gamepads_unk.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 struct GruntCharacterData_s;
 
 typedef struct GameObject_s {
@@ -117,7 +138,7 @@ typedef struct GameObject_s {
 struct GAMEAUDIO {
     i32 (*override_footstep_fn)(GameObject_s *, i32);
     i32 (*check_reverb_fn)(void);
-    u8 pad8[0x254 - 0x8];
+    char *sfx_names[147]; // 0x8
     i16 sfx_ids[201];
     u8 pad3e6[0x3e8 - 0x3e6];
 };
@@ -129,12 +150,28 @@ typedef struct APIOBJECT_s {
     i8 player_index; // 0x24c
 } APIOBJECT;
 
+f32 Unk_InlineUser_00594db0(f32 f) {
+    return NuFabs(f);
+}
+
 i32 GameAudio_GetPlrSfxBits(void *object_ptr) {
     APIOBJECT *object = (APIOBJECT *)object_ptr;
     if (object != 0 && (object->flags_low & 0x80)) {
         return 1 << object->player_index;
     }
     return 0;
+}
+
+extern GAMEAUDIO *GameAudio;
+extern "C" GAMEAUDIO GameAudioStorage;
+
+extern "C" void GameAudio_Reset(void) {
+    GameAudio = &GameAudioStorage;
+    memset(&GameAudioStorage, 0, 0x37c);
+    for (i32 i = 0; i < 147; i++) {
+        GameAudioStorage.sfx_names[i] = NULL;
+        GameAudioStorage.sfx_ids[i] = -1;
+    }
 }
 
 typedef struct GAMECAMERA_s {
@@ -171,7 +208,11 @@ struct LEVELSFXENTRY_s {
 #include "lb1/legogame/leveldata_unk.h"
 
 typedef struct WORLDINFO_s {
-    u8 pad0[0x12c - 0x0];
+    u8 pad0[0x100 - 0x0];
+    variptr_u buffer_start;
+    variptr_u buffer_ptr;
+    variptr_u buffer_end;
+    u8 pad10c[0x12c - 0x10c];
     LEVELDATA_s *current_level; // 0x12c
     u8 pad130[0x299c - 0x130];
     struct SOCKSYS_s *sock_sys; // 0x299c

@@ -137,7 +137,9 @@ struct HOSEPARTS_s {
 };
 
 struct HOSECHARDATA_s {
-    u8 pad0[0x204];
+    u8 pad0[0x1ae - 0x0];
+    u8 hose_locator_1ae;
+    u8 pad1af[0x204 - 0x1af];
     u8 hose_locator; // 0x204, 0xff = none
 };
 
@@ -348,11 +350,52 @@ i32 FUN_006018e0(u32 mask, i32 want) {
 }
 
 // from lb1 gameapi/characters_unk.cpp
-void Unk_00601a20(void) {
+void Unk_00601a20(...) {
 }
 
 // from lb1 gameapi/characters_unk.cpp
 void Unk_00601a30(void) {
+}
+
+// from lb1 batman/aiactions_unk.cpp
+f32 NuSinApprox_00601aa0(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+// from lb1 batman/aiactions_unk.cpp
+f32 NuFdiv_00601a60(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+// from lb1 batman/aiactions_unk.cpp
+f32 NuFabs_00601a40(f32 f) {
+    u32 bits = *(u32 *)&f & 0x7fffffff;
+    return *(f32 *)&bits;
 }
 
 struct GCDataView {

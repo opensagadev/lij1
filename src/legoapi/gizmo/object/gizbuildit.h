@@ -56,6 +56,13 @@ typedef struct GIZBUILDIT {              // size 0x7c
             u16 unknown_bit_8 : 1;   // 0x7a:8
             u16 reward_released : 1; // 0x7a:9
         } availability;
+
+        struct {
+            u16 active_7a : 1;
+            u16 visible_7a : 1;
+            u16 : 7;
+            u16 b9 : 1;
+        };
     }; // 0x7a
 } GIZBUILDIT;
 

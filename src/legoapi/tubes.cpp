@@ -8,6 +8,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/nu2api/nucore/numem.h"
 #include "lb1/gameapi/gameobject_unk.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -69,6 +70,84 @@ typedef struct ZIPUP_s {
     u8 pad102[0x104 - 0x102];
 } ZIPUP;
 
+f32 Unk_InlineUser_005c77a0(f32 f) {
+    return NuFabs(f);
+}
+
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+f32 Unk_InlineUser_005c77c0(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+// from lb1 gameapi/unk_005e4da0.cpp
+i32 Tubes_Load(void *world_ptr, void *unused) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    i32 i = 0;
+    if (world->tube_count == 0) {
+        i32 version = EdFileReadInt();
+        world->tube_count = EdFileReadInt();
+        TUBE *tube = ((struct TUBE *)world->tubes);
+        for (i = 0; i < world->tube_count; i++, tube++) {
+            EdFileRead(tube->name, 0x10);
+            EdFileReadNuVec(&tube->position);
+            tube->height = EdFileReadFloat();
+            tube->radius = EdFileReadFloat();
+            if (version >= 2) {
+                tube->b2 = EdFileReadChar() != 0;
+            } else {
+                tube->b2 = 0;
+            }
+            tube->momentum_y = 1.25f;
+            if (version >= 3) {
+                i32 len = EdFileReadChar();
+                if (len != 0) {
+                    char name[0x100] = {0};
+                    EdFileRead(name, len);
+                    NuSpecialFind(world->current_gscn, (nuhspecial_s *)&((struct TUBE *)world->tubes)[i].unknown_0010, name, 0);
+                    if (!NuSpecialExistsFn((nuhspecial_s *)&((struct TUBE *)world->tubes)[i].unknown_0010)) {
+                        memset(&((struct TUBE *)world->tubes)[i].unknown_0010, 0, 0xc);
+                    }
+                }
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+f32 Unk_InlineUser_005c7860(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 // from lb1 gameapi/unk_005fcc40.cpp
 void *Tubes_ReserveBufferSpace(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -80,6 +159,13 @@ void *Tubes_ReserveBufferSpace(void *world_ptr) {
         world->giz_buffer.addr += ((u8 *)world->current_level)[0x10e] * sizeof(TUBE);
     }
     return world->tubes;
+}
+
+// from lb1 gameapi/unk_005e4da0.cpp
+void Tube_Activate(GIZMO *gizmo, i32 active) {
+    if (gizmo != NULL) {
+        ((TUBE *)gizmo->object)->active_40 = active != 0;
+    }
 }
 
 i32 Tube_ActivateRev(GIZMO *gizmo, i32 reverse, i32 check_only) {
@@ -97,6 +183,13 @@ i32 Tube_ActivateRev(GIZMO *gizmo, i32 reverse, i32 check_only) {
         tube->flags = (u8)((tube->flags & ~TUBE_REVERSED) | TUBE_ACTIVE);
     }
     return 1;
+}
+
+// from lb1 gameapi/unk_005e4da0.cpp
+void Tube_SetVisibility(GIZMO *gizmo, i32 visible) {
+    if (gizmo != NULL) {
+        ((TUBE *)gizmo->object)->visible_40 = visible != 0;
+    }
 }
 
 /* Derived cylinder values; an out-of-line copy is kept before Tubes_Reset. */

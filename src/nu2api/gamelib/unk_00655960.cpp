@@ -168,6 +168,10 @@ extern u8 SockSys_ConfigKeywords[];
 
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 
+f32 Unk_InlineUser_00655950(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 // from saga-pc nu2api/socksysall.c
 static i32 SockAngleDifference(u16 from, u16 to) {
     i32 difference = to - from;

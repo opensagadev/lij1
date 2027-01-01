@@ -266,6 +266,16 @@ void StartupDats_SelectSecond(void) {
     }
 }
 
+extern i32 NuPrimCSPos;
+void NuPrimSetCoordinateSystem(i32 cs);
+extern i32 NuPrimCoordSystemStack[];
+
+// from lb1 batman/pc/windows.cpp
+void NuPrimPopCoordSystemInline(void) {
+    NuPrimCSPos--;
+    NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
+}
+
 struct Unk_0051e9a0_s {
     u8 unk_00[0x414];
     i32 value; // 0x414

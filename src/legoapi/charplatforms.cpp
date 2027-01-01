@@ -46,6 +46,17 @@ extern i16 g_unk00934ad8;
 void Unk_0060ea50(void) {
 }
 
+static f32 NuFdiv_0060ea80(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+f32 Unk_InlineUser_0060ea80(f32 a, f32 b) {
+    return NuFdiv_0060ea80(a, b);
+}
+
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;
@@ -82,6 +93,14 @@ static f32 NuFabs(f32 f) {
 
 extern nuvec_s v010;
 
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_0060eb60(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 // from lb1 gameapi/unk_0060ec30.cpp
 static f32 FUN_0060ec30(nuvec_s *axis) {
     nuvec_s normal;
@@ -92,9 +111,6 @@ static f32 FUN_0060ec30(nuvec_s *axis) {
     f32 factor = 1.0f - product;
     return factor;
 }
-
-extern i32 g_unk009604c8;
-extern GameObject_s *Player[8];
 
 typedef struct GIZBUILDIT_60eca0 {
     char name[0x10];
@@ -145,6 +161,62 @@ typedef struct GIZBUILDIT_60eca0 {
     u16 b8 : 1;
     u16 b9 : 1;
 } GIZBUILDIT_60eca0;
+
+// from lb1 gameapi/unk_005caa40.cpp
+// The nearest build-it in reach. mode 1: only ones nobody is building;
+// mode 2: any.
+GIZBUILDIT_60eca0 *FUN_0060eca0(WORLDINFO_s *world, GameObject_s *player, i32 mode, i32 arg3) {
+    if (world->giz_buildit_sys == NULL || player == NULL) {
+        return NULL;
+    }
+    nuvec_s position = player->v80;
+    f32 lower_y = player->lower_position.y;
+    f32 upper_y = player->upper_position.y;
+    f32 nearest_distance = 1000000.0f;
+    GIZBUILDIT_60eca0 *nearest = NULL;
+    nuvec_s direction;
+    NuVecRotateY(&direction, &v001, (u16)player->facing_angle);
+    GIZBUILDIT_60eca0 *buildit = (GIZBUILDIT_60eca0 *)world->giz_buildit_sys->buildits;
+    for (i32 i = 0; i < world->giz_buildit_sys->count; i++, buildit++) {
+        if (mode != 2) {
+            if (!buildit->visible || !buildit->active || ((u8 *)buildit->parts)[9] == 0 ||
+                ((*((u8 *)buildit + 0x72) & 0x80) && arg3 == 0)) {
+                continue;
+            }
+            if (mode == 1) {
+                if (buildit->build_state != 0 || g_unk009604c8 == -1) {
+                    continue;
+                }
+                i32 p;
+                for (p = 0; p < 8; p++) {
+                    GameObject_s *object = Player[p];
+                    if (object != NULL && object->b9db == g_unk009604c8 && object->techno == (TECHNO_s *)buildit) {
+                        break;
+                    }
+                }
+                if (p < 8) {
+                    continue;
+                }
+            }
+        }
+        f32 height = buildit->b71 / 100.0 * buildit->bounds_radius;
+        if (upper_y < buildit->start_position.y - height || lower_y > buildit->start_position.y + height) {
+            continue;
+        }
+        f32 radius = buildit->bounds_radius + (f64)0.3f;
+        nuvec_s delta;
+        f32 distance = NuVecXZDistSqr(&buildit->start_position, &position, &delta);
+        radius = radius * radius;
+        if (distance < radius && distance < nearest_distance) {
+            nearest_distance = distance;
+            nearest = buildit;
+        }
+    }
+    return nearest;
+}
+
+extern i32 g_unk009604c8;
+extern GameObject_s *Player[8];
 
 // from lb1 gameapi/unk_005caa40.cpp
 // The nearest build-it in reach. mode 1: only ones nobody is building;

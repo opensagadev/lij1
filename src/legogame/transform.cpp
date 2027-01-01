@@ -253,100 +253,13 @@ i32 ShopComputer::IsCameraTransitioning() const {
 extern i32 g_unk009ce990;
 void StreetsChase_Reset(WORLDINFO_s *world);
 
-// from lb1 legogame/unk_005026c0.cpp
-void Unk_005065c0(void) {
+static void VuVecSet_00505120(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
 }
 
-// from lb1 legogame/unk_00501900.cpp
-void Unk_005065f0(void) {
-}
-
-struct Unk50c100World {
-    u8 gap0[0x140 - 0x0];
-    void *scene;
-    u8 gap144[0x2ad8 - 0x144];
-    void *gizmo_sys;
-    u8 pad2adc[0x2bc4 - 0x2adc];
-    void *ai_sys;
-    u8 pad2bc8[0x4780 - 0x2bc8];
-    void *obstacle_sys;
-};
-
-struct Unk0050db90Inner {
-    char pad0[0xc];
-    char *p0c;
-};
-
-struct Unk0050db90Mid {
-    char pad0[8];
-    Unk0050db90Inner *p08;
-    Unk0050db90Inner *p0c;
-};
-
-struct Unk0050db90Obj {
-    char pad0[0x50];
-    Unk0050db90Mid *p50;
-};
-
-struct GameObject_s {
-    u8 pad0[0x15b0 - 0x0];
-};
-
-extern GameObject_s *g_unk009c9fd0[];
-struct AISYS_s;
-GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
-
-struct Unk0050ec00Rot {
-    i32 v[7];
-};
-
-struct AILOCATOR_s {
-    char name[0x10];       // 0x00
-    nuvec_s pos;           // 0x10
-    u8 pad1c[0x20 - 0x1c]; // 0x1c
-    Unk0050ec00Rot unk20;  // 0x20
-};
-
-extern AILOCATOR_s *g_unk009ced78;
-extern AILOCATOR_s *g_unk009ced7c;
-extern AILOCATOR_s *g_unk009ced80;
-extern AILOCATOR_s *g_unk009cedd4;
-extern AILOCATOR_s *g_unk009cedd8;
-extern AILOCATOR_s *g_unk009ceddc;
-extern AILOCATOR_s *g_unk009cefa4;
-extern AILOCATOR_s *g_unk009cefa8;
-extern AILOCATOR_s *g_unk009cefac;
-extern AILOCATOR_s *g_unk009cef7c;
-extern AILOCATOR_s *g_unk009cef80;
-extern AILOCATOR_s *g_unk009cef84;
-extern AILOCATOR_s *g_unk009cef90;
-extern AILOCATOR_s *g_unk009cef94;
-extern AILOCATOR_s *g_unk009cef98;
-
-struct Unk0050db90Tgt {
-    char pad0[0x28];
-    f32 f28;
-};
-
-extern Unk0050db90Tgt *g_unk009ced84;
-
-struct GIZAIMESSAGE_s {
-    NULISTLNK links;     // 0x00
-    char name[0x20];     // 0x08
-    f32 value;           // 0x28
-    i8 output_values[8]; // 0x2c
-    i8 output_count;     // 0x34
-    u8 field_0x35;
-    u16 flags; // 0x36, bit 0 add as gizmo, bit 1 gizmo added
-};
-typedef struct GIZAIMESSAGESYS_s GIZAIMESSAGESYS;
-GIZAIMESSAGE_s *CheckGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name, GIZAIMESSAGE_s *out);
-extern GIZAIMESSAGESYS_s *gizaimessagesys;
-extern Unk0050db90Tgt *g_unk009cede0;
-extern Unk0050db90Tgt *g_unk009cefb0;
-extern Unk0050db90Tgt *g_unk009cef88;
-extern Unk0050db90Tgt *g_unk009cef9c;
-
-// from lb1 legogame/unk_0050bda0.cpp
-void Unk_005093f0(void) {
+void Unk_InlineUser_00505120(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_00505120(v, x, y, z, w);
 }

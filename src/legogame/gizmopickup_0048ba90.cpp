@@ -1824,6 +1824,74 @@ extern "C" i32 IsACoinType(i32 type) {
     return 0;
 }
 
+struct CHEAT_s;
+extern CHEAT_s g_unk00909c28;
+i32 Cheat_IsOn(CHEAT_s *cheat);
+i32 Player_HasInvincibility(GameObject_s *object);
+extern i32 BonusArea;
+extern f32 DoubleScoreTime;
+extern "C" i8 (*adtab)[4];
+
+struct Unk48bf00Character {
+    u8 pad0[0xf0];
+    u32 flags; // 0xf0
+};
+
+struct Unk48bf00CharacterData {
+    u8 pad0[0x24];
+    Unk48bf00Character *game_character; // 0x24
+};
+
+struct Unk48bf00Obj {
+    u8 pad0[0x54];
+    Unk48bf00CharacterData *character_data; // 0x54
+    u8 pad58[0xb70 - 0x58];
+    u32 *coins; // 0xb70
+};
+
+// from lb1 batman/powerup_unk.cpp
+u32 FUN_0048bf00(GameObject_s *obj, i32 type) {
+    u32 amount;
+    if (Player_HasInvincibility(obj) != 0) {
+        return 0;
+    }
+    if (((Unk48bf00Obj *)obj)->character_data->game_character->flags & 0x8000) {
+        return 0;
+    }
+    if (((Unk48bf00Obj *)obj)->coins == NULL) {
+        return 0;
+    }
+    switch (type) {
+        case 1:
+            amount = 0x7d0 + (BonusArea != 0 ? 0x59d8 : 0);
+            break;
+        case 2:
+            amount = 0x3e8 + (BonusArea != 0 ? 0x2cec : 0);
+            break;
+        default:
+            amount = 0;
+            break;
+    }
+    if (Cheat_IsOn(&g_unk00909c28)) {
+        i32 m = adtab[adaptivedifficulty.level][0];
+        if (m == 1) {
+            amount += amount;
+        } else if (m == -1) {
+            amount >>= 1;
+        }
+    }
+    if (amount > *((Unk48bf00Obj *)obj)->coins) {
+        amount = *((Unk48bf00Obj *)obj)->coins;
+        *((Unk48bf00Obj *)obj)->coins = 0;
+    } else if (amount > 0) {
+        *((Unk48bf00Obj *)obj)->coins -= amount;
+    }
+    if (Cheats_CheckFlags(0x7c) != 0 || DoubleScoreTime > 0.0f) {
+        amount = 0;
+    }
+    return amount;
+}
+
 i32 Arcade_GetMode(u32 *flags);
 struct GAMESAVE_s;
 extern GAMESAVE_s *Game_;

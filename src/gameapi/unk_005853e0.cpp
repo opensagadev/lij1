@@ -411,39 +411,60 @@ class MemoryManager {
     dbgHeader *checked;      // 0x48c
 };
 
-extern MemoryManager *g_unk02a1220c;
-#define SOURCE_DIR "d:\\projects"
-
 struct RtlSet00585470 {
     char pad0[0x4604];
     RtlFog00585470 fog[32];
 };
 
-static inline RtlFog00585470 *fogAlloc0058f540() {
-    i32 slot = Placeable_CurrentLedFile;
-    if (theRTLHelper.tables[slot] == 0) {
-        theRTLHelper.tables[slot] = g_unk02a1220c->_AllocPool(0x6fac, 1, SOURCE_DIR "\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
-        *(i32 *)(theRTLHelper.tables[slot] + 0x4f84) = 0;
-    }
-    (*(char **)&curr_set) = theRTLHelper.tables[slot];
-    if ((*(char **)&curr_set) != 0) {
-        for (i32 i = 0; i < 32; ++i) {
-            if (((RtlSet00585470 *)(*(char **)&curr_set))->fog[i].type == 0) {
-                return &((RtlSet00585470 *)(*(char **)&curr_set))->fog[i];
+static inline RtlFog00585470 *fogAlloc(void) {
+    i32 i;
+    if (curr_set != NULL) {
+        for (i = 0; i < 32; ++i) {
+            if (((RtlSet00585470 *)curr_set)->fog[i].type == 0) {
+                return &((RtlSet00585470 *)curr_set)->fog[i];
             }
         }
     }
-    return 0;
+    return NULL;
+}
+
+// from lb1 gameapi/unk_0058b6b0.cpp
+void *FogHelper::CreateObject(void *data, i32 index, i32 flags) {
+    i32 slot = Placeable_CurrentLedFile;
+    if (theRTLHelper.tables[slot] == 0) {
+        theRTLHelper.tables[slot] = g_chain_owner->Alloc(0x6fac, 1, (i32) "c:\\projects\\indy_branch\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
+        *(i32 *)(theRTLHelper.tables[slot] + 0x4f84) = 0;
+    }
+    curr_set = (RTL_LIGHT *)theRTLHelper.tables[slot];
+    RtlFog00585470 *fog = fogAlloc();
+    if (fog != 0) {
+        fog->type = 1;
+        *(Unk585280IV3 *)fog->position = APIObjectZeroMomentumPC;
+        fog->radius = g_unk0093234c;
+        fog->start = 10.0f;
+        fog->end = 100.0f;
+        fog->start_psp = 10.0f;
+        fog->end_psp = 100.0f;
+        fog->colour = 0x80808080;
+        fog->low_quality_density = 0;
+        fog->low_quality_colour = 0;
+        fog->density = 0.0f;
+        fog->density_wii = 0.0f;
+        fog->depth_of_field_fstop = 1;
+        fog->led_file = Placeable_CurrentLedFile;
+    }
+    return fog;
 }
 
 extern f32 g_unk0093234c;
 
-void FUN_00581b30(char *light);
+struct rtl_fog_migration_s;
+void FUN_00581b30(rtl_fog_migration_s *fog);
 
 void __stdcall FUN_00585560(char *light, int unused) {
     char *set = theRTLHelper.tables[light[0x38]];
     (*(char **)&curr_set) = set;
     if (set) {
-        FUN_00581b30(light);
+        FUN_00581b30((rtl_fog_migration_s *)light);
     }
 }

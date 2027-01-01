@@ -29,6 +29,11 @@
 #include "legoapi/items/collect/batarang.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+static f32 NuFabs(f32 f) {
+    u32 bits = *(u32 *)&f & 0x7fffffff;
+    return *(f32 *)&bits;
+}
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct attracto_progress_recovered_s { // size 0x2c
@@ -37,6 +42,48 @@ typedef struct attracto_progress_recovered_s { // size 0x2c
     u32 active[1];                             // 0x24
     u32 filled[1];                             // 0x28
 } ATTRACTO_PROGRESS;
+
+f32 Unk_InlineUser_0040a300(f32 f) {
+    return NuFabs(f);
+}
+
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+f32 Unk_InlineUser_0040a320(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_0040a3e0(i32 angle) {
+    return NuCosApprox(angle);
+}
 
 extern "C" i32 Attractos_Load(WORLDINFO *world, void *unused) {
     ATTRACTO *attracto;
@@ -65,6 +112,13 @@ extern "C" i32 Attractos_Load(WORLDINFO *world, void *unused) {
         return 1;
     }
     return 0;
+}
+
+// from lb1 batman/unk_004efef0.cpp
+void Attractos_InitTerrain(WORLDINFO_s *world) {
+    for (i32 i = 0; i < world->attracto_count; i++) {
+        world->attractos[i].platform_id = NewPlatPickupInst(&world->attractos[i].transform, 4);
+    }
 }
 
 // from lb1 legogame/unk_0040a860.cpp
@@ -200,6 +254,44 @@ ATTRACTO *Attracto_FindNearest(WORLDINFO *world, NUVEC *position, GAMEOBJECT *ob
         *distance = best;
     }
     return nearest;
+}
+
+// from lb1 batman/unk_0040a860.cpp
+void Attractos_Draw(WORLDINFO *world, void *unused, f32 delta_time) {
+    GAMEOBJECT *nearest_player = NULL;
+    f32 distance;
+    if (!world->level_objects[75].active) {
+        return;
+    }
+    ATTRACTO *attracto = world->attractos;
+    if (attracto == NULL) {
+        return;
+    }
+    u16 spin = (u16)(NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0 * 65536.0);
+    f32 pulse = NuSinApprox((i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0)) * (f64)0.2f + (f64)0.8f;
+    for (i32 i = 0; i < world->attracto_count; i++, attracto++) {
+        attracto->drawn = 0;
+        if (!attracto->visible) {
+            continue;
+        }
+        NUMTX matrix = attracto->transform;
+        attracto->drawn = NuSpecialDrawAt(&world->level_objects[75].special, &matrix);
+        if (attracto->filled || !attracto->active || !world->level_objects[95].active) {
+            continue;
+        }
+        NuMtxSetRotationY(&matrix, spin);
+        if (attracto->ground_angle_x != 0) {
+            NuMtxRotateZ(&matrix, attracto->ground_angle_x);
+        }
+        if (attracto->ground_angle_z != 0) {
+            NuMtxRotateX(&matrix, attracto->ground_angle_z);
+        }
+        NuMtxTranslate(&matrix, &attracto->active_position);
+        if (FindNearestPlayerToVec(&attracto->position, &nearest_player, &distance, 0, 0)) {
+            f32 alpha = pulse - NuCosApprox((i32)(MIN(distance / 6.0, 1.0) * 16384.0 + 49152.0));
+            NuSpecialDrawAtAlpha(&world->level_objects[95].special, &matrix, alpha);
+        }
+    }
 }
 
 i32 Attractos_GetMaxGizmos(void *context) {

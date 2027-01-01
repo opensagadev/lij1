@@ -468,6 +468,159 @@ static void decode(unsigned int size, unsigned char *buf) {
     }
 }
 
+struct NUDATHDR;
+struct NUDATFILEINFO;
+struct NUDFNODE;
+
+struct NUDATOPENFILEINFO {
+    int dat_file; // 0x00
+    int info_idx; // 0x04
+    __int64 pos;  // 0x08
+};
+
+struct NUDATHDR {
+    int version;              // 0x00
+    int file_count;           // 0x04
+    NUDATFILEINFO *file_info; // 0x08
+    int tree_node_count;      // 0x0c
+    NUDFNODE *file_tree;      // 0x10
+    int leaf_names_len;       // 0x14
+    char *leaf_names;         // 0x18
+    unsigned int *hash_idxs;  // 0x1c
+    int hash_count;           // 0x20
+    int hashes_len;           // 0x24
+    char *hashes;             // 0x28
+    u8 pad2c[0x30 - 0x2c];
+    NUDATOPENFILEINFO open_files[8]; // 0x30
+    i16 unknown;                     // 0xb0
+    i16 mode;                        // 0xb2
+    int unknown2;                    // 0xb4
+    int unknown3;                    // 0xb8
+    char *name;                      // 0xbc
+};
+struct NUFILEDEVICE;
+
+struct NUFILEDEVICE {
+    int id;         // 0x00
+    int unit_id;    // 0x04
+    int f8;         // 0x08
+    int fc;         // 0x0c
+    char separator; // 0x10
+    u8 pad11[0x14 - 0x11];
+    int f14; // 0x14
+    int f18; // 0x18
+    int f1c; // 0x1c
+    int f20; // 0x20
+    u8 pad24[0x34 - 0x24];
+    char name[16];      // 0x34
+    int match_len;      // 0x44
+    int name_len;       // 0x48
+    char root[0x20];    // 0x4c
+    char desc[0x40];    // 0x6c
+    char app_dir[0x80]; // 0xac
+    char sys_dir[0x80]; // 0x12c
+    char dll_dir[0x80]; // 0x1ac
+    int (*format_name_fn)(NUFILEDEVICE *device, char *dst, char *path,
+                          int size);             // 0x22c
+    int (*interrogate_fn)(NUFILEDEVICE *device); // 0x230
+};
+
+NUFILEDEVICE *NuFileGetDeviceFromPath(char *path);
+int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode);
+extern NUFILEDEVICE *g_unk00970768;
+extern "C" i32 NuPSFileOpen(char *path, i32 mode);
+struct FILEBUFINFO;
+
+struct fileinfo_s {
+    int handle; // 0x00
+    u8 pad4[0x8 - 0x4];
+    __int64 pos;             // 0x08
+    __int64 file_pos;        // 0x10
+    __int64 file_len;        // 0x18
+    __int64 buf_start;       // 0x20
+    int buf_len;             // 0x28
+    int use_buf;             // 0x2c
+    int unused;              // 0x30
+    int i34;                 // 0x34
+    int mode;                // 0x38
+    struct FILEBUFINFO *buf; // 0x3c
+};
+typedef struct fileinfo_s FILEINFO;
+extern FILEINFO file_info[0x21];
+__int64 NuFileSeek(int file, __int64 offset, int whence);
+extern "C" void Unk_006a9510(...);
+int NuFileStatus(int file);
+extern int nufile_buffering_enabled;
+
+// from lb1 nu2api/nucore/nucore_includes.cpp
+int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet) {
+    char buf[256];
+    __int64 len;
+    NUFILEDEVICE *device;
+    int file_index;
+    int file_handle;
+
+    device = NuFileGetDeviceFromPath(filepath);
+    if (device == NULL) {
+        if (header != NULL && mode != 1 && mode != 2) {
+            file_handle = NuDatFileOpen(header, filepath, mode);
+            if (file_handle != 0) {
+                return file_handle;
+            }
+        }
+        device = g_unk00970768;
+    }
+
+    device->format_name_fn(device, buf, filepath, 0x100);
+
+    if (device->id == 1) {
+        return 0x1000;
+    }
+
+    file_index = NuPSFileOpen(buf, mode);
+    if (file_index < 0) {
+        return 0;
+    }
+
+    memset(&file_info[file_index], 0, sizeof(FILEINFO));
+    file_info[file_index].handle = file_index;
+    file_info[file_index].mode = mode;
+
+    if (mode != 1) {
+        if (file_index <= 16) {
+            do {
+                len = NuFileSeek(file_index + 1, 0, 2);
+                if (len < 0 && !quiet) {
+                    Unk_006a9510();
+                }
+            } while (len < 0);
+            file_info[file_index].file_len = len;
+            if (mode == 3) {
+                while (NuFileStatus(file_index + 1) != 0) {
+                }
+            }
+            do {
+                len = NuFileSeek(file_index + 1, 0, 0);
+                if (len < 0 && !quiet) {
+                    Unk_006a9510();
+                }
+            } while (len < 0);
+            if (mode == 3) {
+                while (NuFileStatus(file_index + 1) != 0) {
+                }
+            }
+        }
+    } else {
+        file_info[file_index].file_len = 0;
+    }
+
+    if (mode == 0) {
+        file_info[file_index].use_buf = nufile_buffering_enabled;
+    }
+    file_info[file_index].unused = 0;
+    return file_index + 1;
+}
+
 static unsigned char buffer[0x2000];
 
 int ExplodeBufferNoHeader_6b4420(char *in_buf, char *out_buf, int compressed_size, int orig_size) {

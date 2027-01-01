@@ -58,6 +58,79 @@
 #include "legoapi/render/core/terrain.h"
 #include "legoapi/render/fx.h"
 #include "legoapi/render/fx/edsplines.h"
+
+struct GameObject_s;
+
+struct Unk_AIPacketObj {
+    GameObject_s *obj; // 0x0
+    u8 pad4[0x54 - 0x4];
+    struct Unk_GameObject54 *character; // 0x54
+    u8 pad58[0x1fc - 0x58];
+    u32 flags1fc; // 0x1fc
+    u8 pad200[0x25c - 0x200];
+};
+
+struct AIPACKET_s {
+    AISCRIPTPROCESS process;
+    u8 padcc[0xd0 - 0xcc];
+    Unk_AIPacketObj *pd0;
+    u8 padd4[0x1f0 - 0xd4];
+    u32 flags;
+    u8 pad1f4[0x2000 - 0x1f4];
+};
+
+struct GameObject_s {
+    u8 pad0[0x1f8 - 0x0];
+    u32 flags1f8; // 0x1f8
+
+    union {
+        u32 flags1fc;
+
+        struct {
+            u32 : 1;
+            u32 dont_push : 1;
+        };
+
+        struct {
+            u32 : 8;
+            u32 ai_override_control : 1;
+        };
+
+        u8 b1fc;
+    }; // 0x1fc
+
+    u8 pad200[0x1374 - 0x200];
+
+    union {
+        u32 flags1410;
+
+        struct {
+            u32 : 6;
+            u32 dont_move : 1;
+            u32 dont_set_stopped : 1;
+            u32 : 5;
+            u32 doomed_take_damage : 1;
+            u32 still_do_take_hit_anim : 1;
+            u32 : 8;
+            u32 b1410_25 : 1;
+            u32 invulnerable : 1;
+            u32 : 1;
+            u32 not_with_party : 1;
+        };
+
+        struct {
+            u32 : 16;
+            u32 still_do_take_hit_anim_1374 : 1;
+        };
+    }; // 0x1374
+
+    u8 pad1378[0x1390 - 0x1378];
+    u32 invulnerable_except; // 0x1390
+    u8 pad1394[0x150c - 0x1394];
+    i16 type15b0; // 0x150c
+    u8 pad150e[0x15b0 - 0x150e];
+};
+
 #include "legoapi/render/fx/parts.h"
 #include "legoapi/render/light/surfaces.h"
 #include "legoapi/world/area.h"
@@ -281,72 +354,225 @@ extern "C" i32 Action_SetIgnorePlayerItemsTargetting(AISYS *sys, AISCRIPTPROCESS
     return 1;
 }
 
-struct GameObject_s {
-    u8 pad0[0x1fc - 0x0];
+struct AIPATHSYS_s;
+struct AICREATURE_s;
+struct AILOCATOR_s;
+struct AILOCATORSET_s;
+struct AIAREA_s;
+struct GameObject_s;
+struct Unk_GameObject54;
+typedef Unk_AIPacketObj APIOBJECT_s;
+struct AIPATHCNX_s;
+
+struct AIROW_s {
+    AIPATHINFO path_info;         // 0x00
+    nuvec_s position;             // 0x1c
+    i32 rotation;                 // 0x28
+    AIPATHCNX_s *next_connection; // 0x2c
+    u8 next_direction;            // 0x30
+    u8 is_alive;                  // 0x31
+    u8 pad32[0x34 - 0x32];
 
     union {
-        u32 flags1fc;
+        u32 flags; // 0x34
 
         struct {
-            u32 : 1;
-            u32 dont_push : 1;
+            u32 is_clockwise : 1;
+            u32 is_turning : 1;
         };
-
-        struct {
-            u32 : 8;
-            u32 ai_override_control : 1;
-        };
-
-        u8 b1fc;
-    }; // 0x1fc
-
-    u8 pad200[0x1374 - 0x200];
-
-    union {
-        u32 flags1410;
-
-        struct {
-            u32 : 6;
-            u32 dont_move : 1;
-            u32 dont_set_stopped : 1;
-            u32 : 5;
-            u32 doomed_take_damage : 1;
-            u32 still_do_take_hit_anim : 1;
-            u32 : 8;
-            u32 b1410_25 : 1;
-            u32 invulnerable : 1;
-            u32 : 1;
-            u32 not_with_party : 1;
-        };
-    }; // 0x1374
-
-    u8 pad1378[0x1390 - 0x1378];
-    u32 invulnerable_except; // 0x1390
-    u8 pad1394[0x150c - 0x1394];
-    i16 type15b0; // 0x150c
-    u8 pad150e[0x15b0 - 0x150e];
+    }; // 0x34
 };
+
+struct AIGROUP_s {
+    APIOBJECT_s *leader; // 0x00
+    i16 rotation_speed;  // 0x04
+    u8 row_count;        // 0x06
+    u8 member_count;     // 0x07
+    u8 count_across;     // 0x08
+    u8 pad9[0xc - 0x9];
+    APIOBJECT_s *members[16]; // 0x0c
+    i32 member_is_alive;      // 0x4c
+
+    union {
+        u32 flags; // 0x050
+
+        struct {
+            u32 flags_bits_0_1 : 2;
+            u32 is_reversed : 1;
+            u32 is_in_formation : 1;
+            u32 is_row_turning : 1;
+        };
+    }; // 0x50
+
+    AIROW_s rows[4]; // 0x54
+    f32 radius;      // 0x134
+    f32 x_spacing;   // 0x138
+    f32 z_spacing;   // 0x13c
+    f32 max_speed;   // 0x140
+};
+
+struct AISYS_s {
+    void *storage;                // 0x00
+    VARIPTR storage_end;          // 0x04
+    VARIPTR storage_cursor;       // 0x08
+    i32 storage_size;             // 0x0c
+    VARIPTR script_buffer;        // 0x10
+    VARIPTR script_buffer_end;    // 0x14
+    VARIPTR script_buffer_start;  // 0x18
+    char *script_names[0x80];     // 0x1c
+    AIPATHSYS_s *path_sys;        // 0x21c
+    i32 creature_count;           // 0x220
+    AICREATURE_s *creatures;      // 0x224
+    NULISTHDR scripts;            // 0x228
+    i32 locator_count;            // 0x230
+    AILOCATOR_s *locators;        // 0x234
+    i32 locator_set_count;        // 0x238
+    AILOCATORSET_s *locator_sets; // 0x23c
+    i32 area_count;               // 0x240
+    AIAREA_s *areas;              // 0x244
+    AIGROUP_s groups[16];         // 0x248
+    i32 antinode_count;           // 0x1688
+    AIANTINODE *antinodes;        // 0x168c
+    u8 pad1690[0x1692 - 0x1690];
+    u8 flags1692; // 0x1692
+    u8 pad1693[0x1698 - 0x1693];
+    APIOBJECT_s *player_1; // 0x1698
+    APIOBJECT_s *player_2; // 0x169c
+    NUGSCN_s *scene;       // 0x16a0
+};
+
+// from lb1 batman/aiactions_unk.cpp
+extern "C" i32 Action_SetInvulnerable(struct AISYS *sys_, struct AISCRIPTPROCESS *process_, struct AIPACKET *packet_, char **args, int argc,
+                                      int flags, f32 time) {
+    struct AISYS_s *sys = (struct AISYS_s *)sys_;
+    struct AISCRIPTPROCESS *process = (struct AISCRIPTPROCESS *)process_;
+    struct AIPACKET_s *packet = (struct AIPACKET_s *)packet_;
+    u32 except = 0;
+    i32 enabled = 1;
+    i32 type_count = 0;
+    i32 still_take_hit = 0;
+    GameObject_s *obj = NULL;
+    i32 types[10];
+    if (flags == 0) {
+        return 1;
+    }
+    if (packet != NULL && (*(struct Unk_AIPacketObj **)((u8 *)packet + 0xd0)) != NULL &&
+        (*(struct Unk_AIPacketObj **)((u8 *)packet + 0xd0))->obj != NULL) {
+        obj = (*(struct Unk_AIPacketObj **)((u8 *)packet + 0xd0))->obj;
+    }
+    for (i32 i = 0; i < argc; i++) {
+        char *value = NuStrIStr(args[i], "type");
+        if (value != NULL) {
+            if (LevelCharacterTypeIDFn != NULL && ((i32(*)(i32))LevelCharacterGlobalIDFn) != NULL) {
+                i32 local_type = LevelCharacterTypeIDFn(value + 5);
+                if (local_type != 0xff) {
+                    i32 global_type = ((i32(*)(i32))LevelCharacterGlobalIDFn)(local_type);
+                    if (global_type != -1 && type_count < 10) {
+                        types[type_count++] = global_type;
+                    }
+                }
+            }
+        } else if ((value = NuStrIStr(args[i], "character=")) != NULL) {
+            obj = (struct GameObject_s *)GetNamedGameObjectInl((struct AISYS *)sys, value + 10);
+        } else if ((value = NuStrIStr(args[i], "except=")) != NULL) {
+            value += 7;
+            if (NuStrICmp(value, "ALL") == 0) {
+                except = 0xffffffff;
+            } else if (NuStrICmp(value, "HIT_BY_AI") == 0) {
+                except |= 2;
+            } else if (NuStrICmp(value, "HIT_BY_PLAYER") == 0) {
+                except |= 0x4;
+            } else if (NuStrICmp(value, "HIT_BY_GOODY") == 0) {
+                except |= 0x8;
+            } else if (NuStrICmp(value, "HIT_BY_BADDY") == 0) {
+                except |= 0x10;
+            } else if (NuStrICmp(value, "HIT_BY_NEUTRAL") == 0) {
+                except |= 0x20;
+            } else if (NuStrICmp(value, "PUNCH") == 0) {
+                except |= 0x40;
+            } else if (NuStrICmp(value, "BOLT") == 0) {
+                except |= 0x80;
+            } else if (NuStrICmp(value, "STREAK") == 0) {
+                except |= 0x100;
+            } else if (NuStrICmp(value, "SLAM") == 0) {
+                except |= 0x200;
+            } else if (NuStrICmp(value, "ZAP") == 0) {
+                except |= 0x400;
+            } else if (NuStrICmp(value, "BASH") == 0) {
+                except |= 0x2000;
+            } else if (NuStrICmp(value, "HITBYWHIP") == 0) {
+                except |= 0x8000;
+            } else if (NuStrICmp(value, "HITBYTHROWNITEM") == 0) {
+                except |= 0x20000;
+            }
+        } else if ((value = NuStrIStr(args[i], "include=")) != NULL) {
+            value += 8;
+            if (NuStrICmp(value, "HIT_BY_AI") == 0) {
+                except &= ~2;
+            } else if (NuStrICmp(value, "HIT_BY_PLAYER") == 0) {
+                except &= ~4;
+            } else if (NuStrICmp(value, "HIT_BY_GOODY") == 0) {
+                except &= ~8;
+            } else if (NuStrICmp(value, "HIT_BY_BADDY") == 0) {
+                except &= ~0x10;
+            } else if (NuStrICmp(value, "HIT_BY_NEUTRAL") == 0) {
+                except &= ~0x20;
+            } else if (NuStrICmp(value, "PUNCH") == 0) {
+                except &= ~0x40;
+            } else if (NuStrICmp(value, "BOLT") == 0) {
+                except &= ~0x80;
+            } else if (NuStrICmp(value, "STREAK") == 0) {
+                except &= ~0x100;
+            } else if (NuStrICmp(value, "SLAM") == 0) {
+                except &= ~0x200;
+            } else if (NuStrICmp(value, "ZAP") == 0) {
+                except &= ~0x400;
+            } else if (NuStrICmp(value, "BASH") == 0) {
+                except &= ~0x2000;
+            } else if (NuStrICmp(value, "HITBYWHIP") == 0) {
+                except &= ~0x8000;
+            } else if (NuStrICmp(value, "HITBYTHROWNITEM") == 0) {
+                except &= ~0x20000;
+            }
+        } else if (NuStrICmp(args[i], "FALSE") == 0) {
+            enabled = 0;
+        } else if (NuStrICmp(args[i], "still_do_take_hit_anim") == 0) {
+            still_take_hit = 1;
+        }
+    }
+    if (type_count != 0) {
+        GameObject_s *candidate = ((struct GameObject_s *)Obj);
+        for (i32 i = 0; i < HIGHGAMEOBJECT; i++, candidate++) {
+            u32 candidate_flags = candidate->flags1fc;
+            if (!(candidate_flags & 1) || !(candidate_flags & 0x1000) || !(candidate->flags1f8 & 0x400)) {
+                continue;
+            }
+            for (i32 j = 0; j < type_count; j++) {
+                if (candidate->type15b0 == types[j]) {
+                    candidate->invulnerable_except = except;
+                    if (enabled) {
+                        candidate->invulnerable = 1;
+                        candidate->still_do_take_hit_anim = still_take_hit;
+                    } else {
+                        candidate->invulnerable = 0;
+                    }
+                }
+            }
+        }
+    } else if (obj != NULL && (obj->flags1f8 & 0x400)) {
+        obj->invulnerable_except = except;
+        if (enabled) {
+            obj->invulnerable = 1;
+            obj->still_do_take_hit_anim = still_take_hit;
+        } else {
+            obj->invulnerable = 0;
+        }
+    }
+    return 1;
+}
 
 struct Unk_GameObject54 {
     u8 pad0[0x3c - 0x0];
-};
-
-struct Unk_AIPacketObj {
-    GameObject_s *obj; // 0x0
-    u8 pad4[0x54 - 0x4];
-    struct Unk_GameObject54 *character; // 0x54
-    u8 pad58[0x1fc - 0x58];
-    u32 flags1fc; // 0x1fc
-    u8 pad200[0x25c - 0x200];
-};
-
-struct AIPACKET_s {
-    AISCRIPTPROCESS process;
-    u8 padcc[0xd0 - 0xcc];
-    Unk_AIPacketObj *pd0;
-    u8 padd4[0x1f0 - 0xd4];
-    u32 flags;
-    u8 pad1f4[0x2000 - 0x1f4];
 };
 
 extern u8 (*g_unk00ad68ec)(char *name);

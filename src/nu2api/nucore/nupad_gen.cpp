@@ -1376,6 +1376,30 @@ struct NUDATOPENFILEINFO {
     __int64 pos;  // 0x8
 };
 
+inline __int64 NuDatFileSeek(int file, __int64 offset, int whence) {
+    NuFileUnkae4ed0 *info;
+    NUDATOPENFILEINFO *open_info;
+    __int64 offset_in_dat;
+
+    file -= 0x800;
+    info = &g_nuFileUnkae4ed0[file];
+    open_info = &((NUDATOPENFILEINFO *)info->p0)[info->i20 + 3];
+    switch (whence) {
+        default:
+            offset_in_dat = offset + info->i8;
+            break;
+        case 1:
+            offset_in_dat = offset + info->i10;
+            break;
+        case 2:
+            offset_in_dat = info->i8 + info->i18 - offset;
+            break;
+    }
+    info->i10 = NuFileSeek(open_info->dat_file, offset_in_dat, 0);
+    open_info->pos = info->i10;
+    return info->i10;
+}
+
 void NuPSFileInitDevices(int device_id, int reboot_iop, int eject);
 int file_criticalsection;
 static volatile NuFileUnkae4ed0 *unpack_file_info;
@@ -1521,6 +1545,23 @@ void NuFileSetAddress(int file, void *address) {
         addr_pos[index].address = address;
         addr_pos[index].position = NuFilePos(file);
     }
+}
+
+// from lb1 nu2api/nucore/nucore_includes.cpp
+void NuFilePatchAddress(int file) {
+    int ref;
+    int pos;
+    __int64 offset;
+    for (ref = 0; ref < ref_count; ++ref) {
+        for (pos = 0; pos < pos_count; ++pos) {
+            if (addr_ref[ref].address == addr_pos[pos].address) {
+                offset = addr_pos[pos].position - addr_ref[ref].position;
+                NuFileSeek(file, addr_ref[ref].position, 0);
+                NuFileWrite(file, &offset, 4);
+            }
+        }
+    }
+    NuFileSeek(file, 0, 2);
 }
 
 struct nufile_info_s {

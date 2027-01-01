@@ -11,7 +11,8 @@ struct WORLDINFO_s;
 typedef struct AREADATA_s {
     u8 pad0[0x7c - 0x0];
     u32 flags; // 0x7c
-    u8 pad80[0x8a - 0x80];
+    u8 b80;    // 0x80
+    u8 pad81[0x8a - 0x81];
     i8 episode_index; // 0x8a
     u8 pad8b[0xac - 0x8b];
 } AREADATA;

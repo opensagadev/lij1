@@ -994,8 +994,8 @@ struct ShaderEntry006d3a70 {
     }
 };
 
-extern std::vector<ShaderEntry006d3a70> PostVertexShaderCache;
-extern std::vector<ShaderEntry006d3a70> PostPixelShaderCache;
+std::vector<ShaderEntry006d3a70> PostVertexShaderCache;
+std::vector<ShaderEntry006d3a70> PostPixelShaderCache;
 
 extern "C" void PCDeviceCreateVertexShader(const u32 *function, void **shader);
 

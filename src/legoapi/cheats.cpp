@@ -3,6 +3,7 @@
 #include "legoapi/characters/core/players.h"
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/nu2api/nucore/nupad.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 static f32 Cheat_PowerUpTime = 0;
@@ -11,7 +12,7 @@ i32 ONEPLAYERPOWERUPS = 1;
 typedef struct CHEAT_s {
     char *name;
     i16 *text_id; // the menu name
-    u64 flags;
+    u32 flags;
 } CHEAT_s;
 
 struct CHEATENTRY_s {
@@ -29,11 +30,14 @@ typedef struct CHEATSYSTEM_s {
     CHEATENTRY_s *cheats; // 0x00
     i32 cheats_count;     // 0x04
     i32 i08;              // 0x08
-    u32 pad0c;
-    u64 flags; // 0x10
+    u32 flags;            // 0x0c
 } CHEATSYSTEM_s;
 
 extern CHEATSYSTEM_s *CheatSystem;
+
+f32 Unk_InlineUser_005dc3e0(f32 f) {
+    return NuFabs(f);
+}
 
 // from lb1 gameapi/cheats_unk.cpp
 void CheatSys_Init(CHEATENTRY_s *list) {
@@ -63,6 +67,33 @@ i32 Cheat_FindByName(char *name) {
     return -1;
 }
 
+extern "C" i32 VehicleArea;
+
+// from lb1 gameapi/cheats_unk.cpp
+void Cheats_SetFlags(void) {
+    CheatSystem->flags = 0;
+    for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
+        if (CheatSystem->cheats[i].enabled != 0 || (ONEPLAYERPOWERUPS == 0 && Cheat_PowerUpTime > 0.0f &&
+                                                    ((VehicleArea != 0 && (CheatSystem->cheats[i].cheat->flags & 0x20000)) ||
+                                                     (VehicleArea == 0 && (CheatSystem->cheats[i].cheat->flags & 0x10000))))) {
+            CheatSystem->flags |= CheatSystem->cheats[i].cheat->flags;
+        }
+    }
+}
+
+// from lb1 gameapi/cheats_unk.cpp
+u32 Cheats_CheckFlags(u32 flags) {
+    return CheatSystem->flags & flags;
+}
+
+// from lb1 gameapi/cheats_unk.cpp
+u32 Cheat_CheckFlags(i32 cheat, u32 flags) {
+    if (cheat >= 0 && cheat < CheatSystem->cheats_count) {
+        return CheatSystem->cheats[cheat].cheat->flags & flags;
+    }
+    return 0;
+}
+
 void Cheats_SetFlags(void);
 
 // from lb1 gameapi/cheats_unk.cpp
@@ -75,6 +106,25 @@ i32 Cheat_SetOn(CHEAT_s *cheat, i32 on, i32 unused) {
         }
     }
     return -1;
+}
+
+extern "C" i32 VehicleArea;
+
+// from lb1 gameapi/cheats_unk.cpp
+i32 Cheat_IsOn(CHEAT_s *cheat) {
+    for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
+        if (CheatSystem->cheats[i].cheat == cheat) {
+            if (CheatSystem->cheats[i].enabled != 0) {
+                return 1;
+            }
+            if (ONEPLAYERPOWERUPS == 0 && Cheat_PowerUpTime > 0.0f) {
+                if ((VehicleArea != 0 && (cheat->flags & 0x20000)) || (VehicleArea == 0 && (cheat->flags & 0x10000))) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 i32 NuStrICmp(const char *a, const char *b);
@@ -100,6 +150,26 @@ void Cheat_SetOnOffBitfield(i32 *onoffs, i32 count) {
             CheatSystem->cheats[i].enabled = 0;
         }
     }
+}
+
+// from lb1 gameapi/cheats_unk.cpp
+u32 Cheat_MultiplyScore(u32 score) {
+    if (CheatSystem->flags & 4) {
+        score *= 2;
+    }
+    if (CheatSystem->flags & 8) {
+        score *= 4;
+    }
+    if (CheatSystem->flags & 0x10) {
+        score *= 6;
+    }
+    if (CheatSystem->flags & 0x20) {
+        score *= 8;
+    }
+    if (CheatSystem->flags & 0x40) {
+        score *= 10;
+    }
+    return score;
 }
 
 // What a character model has per animation.

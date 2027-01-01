@@ -24,6 +24,9 @@ struct BOLT_s;
 #include "lb1/nu2api/numath/nurand.h"
 #include "lb1/gameapi/bolt_unk.h"
 #include "lb1/nu2api/numath/nutrig.h"
+#include "lb1/nu2api/numath/nuplane.h"
+#include "lb1/gameapi/area_unk.h"
+#include "lb1/nu2api/nucore/nustring.h"
 struct GAMECAMERA_s;
 
 extern "C" GameObject_s *Player[8];
@@ -399,12 +402,32 @@ struct BoltTypeKw_s {
     i8 reflect_type;
     u8 pad3e[0x40 - 0x3e];
     i32 rand_angle;
-    void (*fn[5])(struct bolt_s *);
+
+    union {
+        void (*fn[5])(struct bolt_s *);
+
+        struct {
+            u8 pad44_48[0x4];
+            u16 target_deg_near;
+        };
+    };
+
     u8 pad58[0x60 - 0x58];
     u64 flags;
     i16 sfx_shoot;
     i16 sfx_hit;
-    nuhspecial_s obj;
+
+    union {
+        nuhspecial_s obj;
+
+        struct {
+            u8 pad6c_70[0x4];
+            f32 target_dist_mid;
+            u16 target_deg_near_74;
+            u16 target_deg_mid;
+        };
+    };
+
     nuhspecial_s glow_obj;
     nuhspecial_s ref_obj;
     nuhspecial_s ref_glow_obj;
@@ -437,126 +460,79 @@ void GameObjectGetRealPos(GameObject_s *object, nuvec_s *position) {
     position->z = object->position.z;
 }
 
-extern i32 g_unk00acb6c0;
-extern i32 VehicleArea;
-extern i32 GAMEDEMO;
+extern i32 PlayerStartSplineIndex;
+extern i32 g_unk00acc650;
+extern "C" i32 RenderHubFromCutscenePlayer;
+extern i32 g_unk00ace83c;
+extern "C" i32 hub_from_superstory;
 
-struct RememberLevelData_s {
-    u8 pad0[0x64];
-    u32 flags; // 0x64
+struct EDATA_s {
+    i16 name_id;
+    i16 text_id;
+    i16 area_ids[10];
+    u8 area_count;
+    u8 regular_areas;
+    u8 index;
+    u8 flags;
 };
 
-struct RememberCharData_s {
-    u8 pad0[4];
-    u32 model_flags; // 0x04
-    u8 pad8[0x48 - 8];
+i32 FUN_0061fcd0(EDATA_s *o, u32 mask, u32 value);
+extern EDATA_s *EDataList;
+extern "C" u8 *Door_FindByIndex(WORLDINFO_s *ctx, i32 level, i32 id, nuvec_s *pos);
+extern "C" i32 g_unk00936ca0;
+
+typedef struct DOOR_s {
+    char name[0x80];               // 0x00
+    char camera_spline_name[0x20]; // 0x80
+    nugspline_s *spline;           // 0xa0
+    nuvec_s point0;                // 0xa4
+    nuvec_s point1;                // 0xb0
+    nuvec_s opposite_midpoint;     // 0xbc
+    nuvec_s point3;                // 0xc8
+    nuvec_s pos;                   // 0xd4
+    f32 radius;                    // 0xe0
+    nuvec_s normal;                // 0xe4
+    i16 level;                     // 0xf0
+    i16 level_f2;                  // 0xf2
+    i16 freeplay_level;            // 0xf4
+    u8 teleport_in;                // 0xf6, 0 = "air"
+    u8 teleport_out;               // 0xf7, 0 = "air"
+    i8 next_sock;                  // 0xf8
+    u8 flags;                      // 0xf9
+    i8 vehicle;                    // 0xfa
+    u8 locked;                     // 0xfb, set from "FALSE" by the ActivateDoor action
+    nugspline_s *camera_spline;    // 0xfc
+    f32 camera_wait;               // 0x100
+    f32 camera_blend_time;         // 0x104
+    u64 takeover_character_mask;   // 0x108
+    NUPLANE plane;                 // 0x110
+    void *cutscene;                // 0x120
+    u32 pad124;
+} DOOR_s;
+
+extern "C" DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name);
+extern i32 hub_from_arcade;
+extern i32 hub_startoutsidebonusdoor_area;
+extern AREADATA_s *ADataList;
+extern char DoorExitName[];
+extern "C" i32 StartDoorPositions(void);
+extern nugspline_s *Door_CutSpline;
+extern char Door_ExitCameraSplineName[];
+extern "C" nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
+extern "C" nuvec_s Door_CutCamPos0;
+extern "C" nuvec_s Door_CutCamPos1;
+extern "C" i32 Door_UseCutCam;
+extern __declspec(align(16)) NUVEC4 g_unk00acb6f0[2];
+
+struct PLAYER_SOCK_START {
+    i32 f0;
+    i32 f4;
 };
 
-struct CHARACTERDATA_s {
-    u8 pad0[4];
-    u32 model_flags; // 0x04
-    u8 pad8[0x16 - 8];
-    i16 icon_special; // 0x16
-    u8 pad18[0x48 - 0x18];
+union PLAYER_POSITION_SOCK {
+    i32 sock[14];
+    PLAYER_SOCK_START start;
 };
-
-extern "C" CHARACTERDATA_s *CDataList;
-extern i32 PlayerID[2];
-i32 Collection_Got(i32 id);
-
-struct RememberGameCharData_s {
-    u8 gap0[0xf8 - 0x0];
-    u32 flags148;
-    u8 padfc[0x1a0 - 0xfc];
-    u8 b22b;
-    u8 pad1dc[0x1cc - 0x1a1];
-};
-
-// Mac: GAMECHARACTERDATA_s, 0x240 bytes. CanPullLevers gates on flags13c
-// bit 4; AvailableToPlayer tests flags13c bit 31 and the weapon byte.
-typedef struct GAMECHARACTERDATA_s {
-    u8 pad0[0xf0 - 0x0];
-    u32 flags13c; // 0xf0
-    u8 padf4[0x1df - 0xf4];
-    i8 weapon22b; // 0x1df
-    u8 pad1e0[0x1f4 - 0x1e0];
-} GCDATA;
-
-extern GAMECHARACTERDATA_s *GCDataList;
-extern i32 g_unk00960684[2];
-extern i32 g_unk0096068c[2];
-
-// from lb1 gameapi/unk_005c1280.cpp
-void RememberPlayerIDs(i32 a, i32 b, i32 c) {
-    if (VehicleArea != 0 || GAMEDEMO != 0) {
-        return;
-    }
-    if (a == 0) {
-        u32 flags = ((RememberLevelData_s *)WORLD->current_level)->flags;
-        if (!(flags & 2) || (flags & 0x4e0)) {
-            return;
-        }
-    }
-    i32 ids[2];
-    ids[0] = b;
-    ids[1] = c;
-    for (i32 i = 0; i < 2; i++) {
-        i32 id = ids[i];
-        if (id != -1 && !(((RememberCharData_s *)CDataList)[id].model_flags & 0x2000) && id != PlayerID[i]) {
-            i32 got = Collection_Got(id);
-            if (got != 0 && got == 1) {
-                if (((RememberGameCharData_s *)GCDataList)[id].b22b != 0 && id != PlayerID[(i - 1) & 1]) {
-                    PlayerID[i] = id;
-                }
-            }
-        }
-    }
-    if (b != c && b == PlayerID[1] && c == PlayerID[0]) {
-        i32 tmp = PlayerID[0];
-        PlayerID[0] = PlayerID[1];
-        PlayerID[1] = tmp;
-    }
-}
-
-// from lb1 gameapi/unk_005c1280.cpp
-GameObject_s *Player_FindByID(i32 id) {
-    for (i32 i = 0; i < 8; i++) {
-        GameObject_s *object = Player[i];
-        if (object != 0 && (object->flags1fc & 1) && (object->flags1fc & 0x1000) && object->type15b0 == id) {
-            return object;
-        }
-    }
-    return 0;
-}
-
-nuvec_s *Player_StartPos(GameObject_s *obj) {
-    i32 index;
-    if (obj->b24c >= 0 && obj->b24c < 8) {
-        index = obj->b24c;
-    } else {
-        index = obj->b259;
-    }
-    index %= 8;
-    return PlayerStart[index].pos != 0 ? PlayerStart[index].pos : PlayerStart[0].pos;
-}
-
-// TCS layout, from saga-pc legoapi/props/system/socksys.h
-typedef struct SOCKPOSITION_s { // size 0x38
-    u8 unknown_00;              // 0x00
-    i8 sock_index;              // 0x01
-    i16 segment;                // 0x02
-    f32 ratio;                  // 0x04
-    NUVEC midpoint;             // 0x08
-    NUVEC camera_position;      // 0x14
-    SOCKROT camera_rotation;    // 0x20
-    SOCKROT midpoint_rotation;  // 0x24
-    i16 next_segment;           // 0x28
-    i8 candidate_count;         // 0x2a
-    u8 flags;                   // 0x2b
-    f32 distance;               // 0x2c
-    f32 normalized_distance;    // 0x30
-    u32 candidate_mask;         // 0x34
-} SOCKPOSITION;
 
 typedef struct SOCKSEGMENT_s { // size 0x80
     NUVEC min;                 // 0x00
@@ -663,6 +639,253 @@ typedef struct SOCKSYS_s {
     SOCK *socks; // 0x00
     i32 count;   // 0x04
 } SOCKSYS;
+
+// TCS layout, from saga-pc legoapi/props/system/socksys.h
+typedef struct SOCKPOSITION_s { // size 0x38
+    u8 unknown_00;              // 0x00
+    i8 sock_index;              // 0x01
+    i16 segment;                // 0x02
+    f32 ratio;                  // 0x04
+    NUVEC midpoint;             // 0x08
+    NUVEC camera_position;      // 0x14
+    SOCKROT camera_rotation;    // 0x20
+    SOCKROT midpoint_rotation;  // 0x24
+    i16 next_segment;           // 0x28
+    i8 candidate_count;         // 0x2a
+    u8 flags;                   // 0x2b
+    f32 distance;               // 0x2c
+    f32 normalized_distance;    // 0x30
+    u32 candidate_mask;         // 0x34
+} SOCKPOSITION;
+
+extern "C" void ComplexSockPosition(SOCKSYS *sock_sys, NUVEC *position, i32 prior_sock, i32 prior_segment, SOCKPOSITION *result);
+
+f32 Unk_InlineUser_005b1b30(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+f32 Unk_InlineUser_005b1bd0(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+static void VuVecSet_005b1be0(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_005b1be0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_005b1be0(v, x, y, z, w);
+}
+
+// from lb1 gameapi/unk_005c1280.cpp
+void Players_InitPositions(WORLDINFO_s *world) {
+    i32 bonus = world->area != NULL && (world->area->flags & 4) != 0;
+    nugspline_s *spline;
+    i32 first_pair;
+    i32 index;
+    for (index = 0; index < 8; ++index) {
+        PlayerStart[index].pos = &v000;
+        PlayerStart[index].angle = 0;
+    }
+    if (world->start_door != NULL && !bonus) {
+        spline = world->start_door->spline;
+        first_pair = 2;
+    } else {
+        if (PlayerStartSplineIndex != -1) {
+            spline = world->camera_splines[PlayerStartSplineIndex];
+        } else {
+            spline = NULL;
+        }
+        first_pair = 0;
+    }
+    if (spline != NULL) {
+        i32 pair = first_pair;
+        for (index = 0; index < 8; ++index) {
+            nuvec_s direction;
+            i32 point = pair * 2;
+            PlayerStart[index].pos = &spline->pts[point];
+            NuVecSub(&direction, &spline->pts[point + 1], PlayerStart[index].pos);
+            PlayerStart[index].angle = NuAtan2D(direction.x, direction.z);
+            ++pair;
+            if (pair * 2 + 2 > spline->length) {
+                pair = first_pair;
+            }
+        }
+        if (bonus && spline->length >= 4) {
+            i32 count = spline->length / 4;
+            i32 start = qrand() / (65535 / count + 1) * 4;
+            PlayerStart->pos = &spline->pts[start];
+            PlayerStart->angle = NuAtan2D(spline->pts[start + 1].x - PlayerStart->pos->x, spline->pts[start + 1].z - PlayerStart->pos->z);
+            PlayerStart[1].pos = &spline->pts[start + 2];
+            PlayerStart[1].angle =
+                NuAtan2D(spline->pts[start + 3].x - PlayerStart->pos->x, spline->pts[start + 3].z - PlayerStart[1].pos->z);
+        }
+    }
+    if ((world->area != NULL && (world->area->flags & 0x40) != 0 && g_unk00acc650 != world->i124 && RenderHubFromCutscenePlayer == 0) ||
+        g_unk00ace83c != 0) {
+        void *door = NULL;
+        if (hub_from_superstory != -1) {
+            i32 area = FUN_0061fcd0(&EDataList[hub_from_superstory], 5, 5);
+            door = Door_FindByIndex(world, area, -1, NULL);
+        } else if (g_unk00936ca0 != -1) {
+            door = Door_FindByName(world, "mission_door");
+        } else if (hub_from_arcade != -1) {
+            door = Door_FindByName(world, "door_to_network");
+        } else if (hub_startoutsidebonusdoor_area != -1) {
+            door = Door_FindByIndex(world, hub_startoutsidebonusdoor_area, -1, NULL);
+        } else if (g_unk00ace83c != 0) {
+            door = Door_FindByName(world, "door_from_cutscene");
+        } else if (g_unk00acc650 != -1) {
+            i32 area;
+            i32 episode;
+            if ((ADataList[g_unk00acc650].flags & 4) != 0 && (episode = (i8)ADataList[g_unk00acc650].episode_index) != -1) {
+                area = FUN_0061fcd0(&EDataList[episode], 5, 5);
+                if (area == -1) {
+                    area = g_unk00acc650;
+                }
+            } else {
+                area = g_unk00acc650;
+            }
+            door = Door_FindByIndex(world, area, -1, NULL);
+        }
+        if (door != NULL) {
+            NuStrCpy(DoorExitName, (const char *)door);
+        }
+    }
+    StartDoorPositions();
+    Door_CutSpline = NULL;
+    if (Door_ExitCameraSplineName[0] != '\0') {
+        nugspline_s *camera = NuSplineFind(world->scn140, Door_ExitCameraSplineName);
+        Door_CutSpline = camera;
+        if (camera != NULL) {
+            Door_CutCamPos0 = camera->pts[0];
+            Door_CutCamPos1 = camera->pts[1];
+        } else {
+            Door_UseCutCam = 0;
+        }
+    }
+    Door_ExitCameraSplineName[0] = '\0';
+    for (index = 0; index < 8; ++index) {
+        PLAYER_POSITION_SOCK position;
+        ComplexSockPosition(world->sock_sys, PlayerStart[index].pos, -1, -1, (SOCKPOSITION *)&position);
+        *(PLAYER_SOCK_START *)PlayerStart[index].pad_0x4 = position.start;
+    }
+    if (world->area != NULL && (world->area->flags & 0x40) != 0) {
+        hub_from_superstory = -1;
+        g_unk00936ca0 = -1;
+        hub_from_arcade = -1;
+        RenderHubFromCutscenePlayer = 0;
+    }
+}
+
+extern i32 g_unk00acb6c0;
+extern i32 VehicleArea;
+extern i32 GAMEDEMO;
+
+struct RememberLevelData_s {
+    u8 pad0[0x64];
+    u32 flags; // 0x64
+};
+
+struct RememberCharData_s {
+    u8 pad0[4];
+    u32 model_flags; // 0x04
+    u8 pad8[0x48 - 8];
+};
+
+struct CHARACTERDATA_s {
+    i32 name_id;     // 0x00
+    u32 model_flags; // 0x04
+    u8 pad8[0xc - 8];
+    char *file; // 0x0c
+    u8 pad10[0x16 - 0x10];
+    i16 icon_special; // 0x16
+    u8 pad18[0x48 - 0x18];
+};
+
+extern "C" CHARACTERDATA_s *CDataList;
+extern i32 PlayerID[2];
+i32 Collection_Got(i32 id);
+
+struct RememberGameCharData_s {
+    u8 gap0[0xf8 - 0x0];
+    u32 flags148;
+    u8 padfc[0x1a0 - 0xfc];
+    u8 b22b;
+    u8 pad1dc[0x1cc - 0x1a1];
+};
+
+// Mac: GAMECHARACTERDATA_s, 0x240 bytes. CanPullLevers gates on flags13c
+// bit 4; AvailableToPlayer tests flags13c bit 31 and the weapon byte.
+typedef struct GAMECHARACTERDATA_s {
+    u8 pad0[0x64 - 0x0];
+    f32 hover_height;
+    u8 pad68[0xf0 - 0x68];
+    u32 flags13c; // 0xf0
+    u8 padf4[0x1df - 0xf4];
+    i8 weapon22b; // 0x1df
+    u8 pad1e0[0x1f4 - 0x1e0];
+} GCDATA;
+
+extern GAMECHARACTERDATA_s *GCDataList;
+extern i32 g_unk00960684[2];
+extern i32 g_unk0096068c[2];
+
+// from lb1 gameapi/unk_005c1280.cpp
+void RememberPlayerIDs(i32 a, i32 b, i32 c) {
+    if (VehicleArea != 0 || GAMEDEMO != 0) {
+        return;
+    }
+    if (a == 0) {
+        u32 flags = ((RememberLevelData_s *)WORLD->current_level)->flags;
+        if (!(flags & 2) || (flags & 0x4e0)) {
+            return;
+        }
+    }
+    i32 ids[2];
+    ids[0] = b;
+    ids[1] = c;
+    for (i32 i = 0; i < 2; i++) {
+        i32 id = ids[i];
+        if (id != -1 && !(((RememberCharData_s *)CDataList)[id].model_flags & 0x2000) && id != PlayerID[i]) {
+            i32 got = Collection_Got(id);
+            if (got != 0 && got == 1) {
+                if (((RememberGameCharData_s *)GCDataList)[id].b22b != 0 && id != PlayerID[(i - 1) & 1]) {
+                    PlayerID[i] = id;
+                }
+            }
+        }
+    }
+    if (b != c && b == PlayerID[1] && c == PlayerID[0]) {
+        i32 tmp = PlayerID[0];
+        PlayerID[0] = PlayerID[1];
+        PlayerID[1] = tmp;
+    }
+}
+
+// from lb1 gameapi/unk_005c1280.cpp
+GameObject_s *Player_FindByID(i32 id) {
+    for (i32 i = 0; i < 8; i++) {
+        GameObject_s *object = Player[i];
+        if (object != 0 && (object->flags1fc & 1) && (object->flags1fc & 0x1000) && object->type15b0 == id) {
+            return object;
+        }
+    }
+    return 0;
+}
+
+nuvec_s *Player_StartPos(GameObject_s *obj) {
+    i32 index;
+    if (obj->b24c >= 0 && obj->b24c < 8) {
+        index = obj->b24c;
+    } else {
+        index = obj->b259;
+    }
+    index %= 8;
+    return PlayerStart[index].pos != 0 ? PlayerStart[index].pos : PlayerStart[0].pos;
+}
 
 extern "C" void ComplexSockPosition(SOCKSYS *sock_sys, NUVEC *position, i32 prior_sock, i32 prior_segment, SOCKPOSITION *result);
 
@@ -820,8 +1043,127 @@ void Player_ResetContexts(GameObject_s *object) {
     object->f1274 = 0.0f;
 }
 
-struct GAMECAMERA_s {
+struct Flags1fc {
+    u32 pad : 7;
+    u32 active : 1;
+};
+
+struct SetControlObject {
     u8 pad0[0x1fc];
+    Flags1fc flags; // 0x1fc
+};
+
+extern "C" void (*SetPlayerControlFn)(GameObject_s *object);
+
+// from lb1 gameapi/unk_005c1260.cpp
+void SetPlayerControl(GameObject_s *object, i32 on) {
+    ((SetControlObject *)object)->flags.active = on;
+    if (SetPlayerControlFn != 0) {
+        SetPlayerControlFn(object);
+    }
+}
+
+extern GameObject_s *Obj;
+extern i32 HIGHGAMEOBJECT;
+extern CHARCONTEXTINFO_s *CInfo;
+i32 NuAtan2D(f32 dx, f32 dy);
+f32 SeekValF(f32 current, f32 target, f32 rate);
+
+// from lb1 gameapi/unk_005c1260.cpp
+void PushAway(nuvec_s *position, f32 radius, nuvec_s *minimum, nuvec_s *maximum, GameObject_s *object, GameObject_s *excluded,
+              f32 speed_multiplier, u32 flags) {
+    i32 count;
+    nuvec_s bounds_min;
+    nuvec_s bounds_max;
+    nuvec_s target;
+    if (object == NULL) {
+        object = Obj;
+        count = HIGHGAMEOBJECT;
+    } else {
+        count = 1;
+    }
+    if (minimum == NULL || maximum == NULL) {
+        bounds_min.x = position->x - radius;
+        bounds_min.y = position->y - radius;
+        bounds_min.z = position->z - radius;
+        bounds_max.x = position->x + radius;
+        bounds_max.y = position->y + radius;
+        bounds_max.z = position->z + radius;
+        minimum = &bounds_min;
+        maximum = &bounds_max;
+    }
+    for (i32 i = 0; i < count; ++i, ++object) {
+        if (object == excluded) {
+            continue;
+        }
+        u32 state = object->flags1fc;
+        if (!(state & 1) || !(state & 0x1000) || object->b257 != 0 || (object->flags130c & 0x20) != 0) {
+            continue;
+        }
+        if (flags & 4) {
+            if (!(state & 0x80)) {
+                continue;
+            }
+        } else if (flags & 8) {
+            if (state & 0x80) {
+                continue;
+            }
+        }
+        if (flags & 0x10) {
+            if (object->b24c == -1) {
+                continue;
+            }
+        } else if (flags & 0x20) {
+            if (object->b24c != -1) {
+                continue;
+            }
+        }
+        if ((flags & 2) && object->b24d == 0) {
+            continue;
+        }
+        if (CInfo[object->b9db].flags & 0x40000000) {
+            continue;
+        }
+        if (object->p54->p24->flags13c & 0x8000) {
+            continue;
+        }
+        if (minimum->x > object->collision_max.x || maximum->x < object->collision_min.x || minimum->z > object->collision_max.z ||
+            maximum->z < object->collision_min.z) {
+            continue;
+        }
+        if ((flags & 1) && (minimum->y > object->collision_max.y || maximum->y < object->collision_min.y)) {
+            continue;
+        }
+        f32 combined_radius = object->radius + radius;
+        f32 dx = object->position.x - position->x;
+        f32 dz = object->position.z - position->z;
+        combined_radius *= combined_radius;
+        if (dx * dx + dz * dz < combined_radius) {
+            u16 angle;
+            if (dx == 0.0f && dz == 0.0f) {
+                angle = qrand();
+            } else {
+                angle = NuAtan2D(dx, dz);
+            }
+            f32 speed = object->p54->p24->run_speed * speed_multiplier;
+            if (speed < 1.0f) {
+                speed = 1.0f;
+            } else if (speed > 3.0f) {
+                speed = 3.0f;
+            }
+            target.x = speed * NuSinApprox(angle);
+            target.z = speed * NuCosApprox(angle);
+            object->velocity.x = SeekValF(object->velocity.x, target.x, 10.0f);
+            object->velocity.z = SeekValF(object->velocity.z, target.z, 10.0f);
+        }
+    }
+}
+
+struct GAMECAMERA_s {
+    u8 pad0[0x1bc - 0x0];
+    f32 blend_time;
+    f32 blend_duration;
+    u8 pad1c4[0x1fc - 0x1c4];
     u16 input_yaw; // 0x1fc
 };
 struct GAMECHARACTERDATA_s;
@@ -932,3 +1274,228 @@ struct __declspec(align(16)) Unklb1x005c63c0V {
 
 // A 16-byte vector member viewed as the class.
 #define IDV(v) (*(VuVec *)(v))
+
+#include "lb1/legogame/leveldata_unk.h"
+extern i32 g_unk00933c08;
+extern i32 g_unk00933c3c;
+extern TERRSURFACE_s SurfaceTypes[32];
+extern TERRSURFACE_s g_unk009359b8[17];
+extern i32 VehicleArea;
+
+struct CHARACTERDATA {
+    i32 name_id; // 0x00
+
+    union {
+        u32 model_flags; // 0x04
+        u8 b4;           // 0x04 low byte
+
+        struct {
+            u32 : 5;
+            u32 protocol : 1; // 0x04 bit 5
+            u32 : 7;
+            u32 vehicle : 1; // 0x04 bit 13
+            u32 : 5;
+            u32 untargetable : 1; // 0x04 bit 19
+        };
+    }; // 0x04
+
+    char *dir;                             // 0x08
+    char *file;                            // 0x0c
+    struct CHARACTERANIM_s *animations;    // 0x10
+    i16 animation_count;                   // 0x14
+    i16 icon_model;                        // 0x16
+    void (*move_fn)(GameObject_s *object); // 0x18
+    void *animate_fn;                      // 0x1c
+    void *post_animate_fn;                 // 0x20
+    GAMECHARACTERDATA_s *game_character;   // 0x24
+    void *effects;                         // 0x28
+    f32 scaled_radius;                     // 0x2c
+    f32 collision_radius;                  // 0x30
+    f32 bottom;                            // 0x34
+    f32 top;                               // 0x38
+    f32 model_scale;                       // 0x3c
+    u32 ai_path_capabilities;              // 0x40
+    u32 extra_flags;                       // 0x44
+};
+
+extern CHARCONTEXTINFO *CInfo;
+extern i32 g_unk00933ca0;
+extern i32 g_unk00933c40;
+extern i32 g_unk00933cec;
+extern i32 LevSafePlatID[2];
+extern i32 (*LastSafePosExtraFn)(GameObject_s *object);
+
+struct AIPATHCNX_s {
+    u32 traversal_flags[2];          // 0x00
+    u32 original_traversal_flags[2]; // 0x08
+    u8 node_indices[2];              // 0x10
+    i16 rotation;                    // 0x12
+    u16 route_mask;                  // 0x14
+    u8 open;                         // 0x16
+    u8 last_search_checksum;         // 0x17
+    f32 distance;                    // 0x18
+    f32 horizontal_distance;         // 0x1c
+    f32 max_horizontal_distance;     // 0x20
+    f32 extra_cost;                  // 0x24
+};
+
+i32 NoLayerKill(GameObject_s *object);
+extern f32 FRAMETIME;
+
+// from lb1 batman/unk_005be590.cpp
+void UpdateLastSafePosition(GameObject_s *object) {
+    object->flags1414 &= ~0x400000;
+    if (object->b257 == 0 && (g_unk00933c08 == -1 || object->b9db != g_unk00933c08) && !(object->b1fc & 4)) {
+        object->v1c0 = object->position;
+        GameObject_s *terrain_object =
+            object->p1158 != NULL && g_unk00933c3c != -1 && object->b9db == g_unk00933c3c ? object->p1158 : object;
+        i8 surface = terrain_object->surface;
+        i32 unsafe;
+        if (surface != -1 && (SurfaceTypes[surface].flags_14 & 0x8e041)) {
+            unsafe = 1;
+        } else {
+            i8 layer = terrain_object->b24f;
+            if (layer != -1 && ((g_unk009359b8[layer].flags_14 & 1) || layer == 9 || layer == 7)) {
+                unsafe = 1;
+            } else if (g_unk009359b8[layer].flags_14 & 0x700000) {
+                unsafe = 1;
+            } else {
+                unsafe = 0;
+            }
+        }
+        if (unsafe && VehicleArea != 0 && BonusArea != 0 &&
+            ((struct CHARACTERDATA *)terrain_object->p54)->game_character->hover_height > 0.0f) {
+            unsafe = 0;
+        }
+        i16 platform;
+        if (!(object->flags1414 & 0x8) && !(CInfo[(char)object->b9db].flags & 0x800000000) &&
+            (object->b24d != 0 ||
+             (object->b9db != -1 && (object->b9db == g_unk00933c3c || object->b9db == g_unk00933ca0 || object->b9db == g_unk00933c40 ||
+                                     object->b9db == g_unk00933cec)) ||
+             VehicleArea != 0 ||
+             ((((struct CHARACTERDATA *)object->p54)->model_flags & 0x2000) &&
+              ((struct CHARACTERDATA *)object->p54)->game_character->hover_height > 0.0f) ||
+             ((((struct CHARACTERDATA *)object->p54)->model_flags & 0x8000) && object->b131c == 1)) &&
+            object->f21c != 2000000.0f &&
+            ((((platform = object->s15b8) == -1 || platform == LevSafePlatID[0] || platform == LevSafePlatID[1]) &&
+              ((platform = object->supporting_platform_id) == -1 || platform == LevSafePlatID[0] || platform == LevSafePlatID[1])) ||
+             (LastSafePosExtraFn != NULL && LastSafePosExtraFn(object))) &&
+            object->lower_position.y > object->f21c - 0.1f && !unsafe) {
+            object->flags1414 |= 0x400000;
+            object->last_safe_position = object->position;
+            object->fall_recovery_timer = 0.0f;
+            if (((*(struct AIPATHINFO_s *)&object->path).flags & 1) &&
+                (object->path_connection->traversal_flags[1] | object->path_connection->traversal_flags[0]) == 0) {
+                if (object->last_takeover != NULL && !(object->flags1580 & 8) && (g_unk00933c40 == -1 || object->b9db != g_unk00933c40) &&
+                    (g_unk00933c3c == -1 || object->b9db != g_unk00933c3c)) {
+                    object->last_takeover = NULL;
+                }
+                object->respawn_position = object->position;
+                object->flags1fc |= 0x2000;
+            }
+            if ((object->b24c == 0 || object->b24c == 1) && object->f1238 <= 0.0f &&
+                g_unk00933024->blend_time >= g_unk00933024->blend_duration &&
+                (*(struct SOCKPOSITION_s *)&object->sock_pos870).sock_index != -1) {
+                if (object->last_takeover != NULL && !(object->flags1580 & 8) && (g_unk00933c40 == -1 || object->b9db != g_unk00933c40) &&
+                    (g_unk00933c3c == -1 || object->b9db != g_unk00933c3c)) {
+                    object->last_takeover = NULL;
+                }
+                object->last_safe_camera_position = object->position;
+            }
+        } else {
+            i8 edge_layer;
+            if ((object->b1fc & 0x80) && (edge_layer = object->b24f) != -1 && (g_unk009359b8[edge_layer].flags_14 & 1) &&
+                !NoLayerKill(object)) {
+                if (object->fall_recovery_timer <= 0.0f) {
+                    object->fall_hover_height = object->position.y;
+                }
+                object->fall_recovery_timer = object->fall_recovery_timer + FRAMETIME;
+            } else {
+                object->fall_recovery_timer = 0.0f;
+            }
+            if (WORLD->current_level->flags & 0x40000) {
+                object->last_safe_position = object->position;
+            }
+        }
+    }
+    if (!(object->flags1414 & 0x1000000) && !(object->flags1fc & 0x80) && (g_unk00933ca0 == -1 || object->b9db != g_unk00933ca0) &&
+        (object->flags1fc & 0x2000)) {
+        if ((*(struct AIPATHINFO_s *)&object->path).flags & 1) {
+            if (object->last_takeover != NULL && !(object->flags1580 & 8) && (g_unk00933c40 == -1 || object->b9db != g_unk00933c40) &&
+                (g_unk00933c3c == -1 || object->b9db != g_unk00933c3c)) {
+                object->last_takeover = NULL;
+            }
+        }
+        object->last_safe_position = object->respawn_position;
+    }
+    object->flags1414 &= ~0x8;
+}
+
+extern char *txt_UNKNOWN;
+
+struct CustomiserChars {
+    u8 pad0[0x78];
+    i16 id_weirdo1; // 0x78
+    i16 id_weirdo2; // 0x7a
+};
+
+struct CUSTOMISERSLOT_s {
+    u8 pad0[0x14];
+    char name[0x20];   // 0x14
+    u8 use_saved_name; // 0x34
+};
+
+extern CustomiserChars *g_unk00936660;
+u8 *Unk_005f2b40(i32 index, i32 b);
+extern "C" CHARACTERDATA_s *CDataList;
+extern "C" i32 Text_GetMaxOverallStrings(void);
+extern char **TTab;
+extern i16 *g_unk00a9028c;
+
+// from lb1 batman/unk_005be590.cpp
+char *FUN_005b1990(i32 model, GameObject_s *object, char *buffer, i32 use_file_name) {
+    if (object != NULL) {
+        if (object->p1158 != NULL && ((struct CHARACTERDATA *)object->p1158->p54)->name_id != -1) {
+            model = object->p1158->type15b0;
+        } else {
+            model = object->type15b0;
+        }
+    } else if (model == -1) {
+        return txt_UNKNOWN;
+    }
+    if (buffer != NULL && g_unk00936660 != NULL) {
+        i32 index = -1;
+        if (model == g_unk00936660->id_weirdo1) {
+            if (((CUSTOMISERSLOT_s *)Unk_005f2b40(0, 0))->use_saved_name) {
+                index = 0;
+            }
+        } else if (model == g_unk00936660->id_weirdo2) {
+            if (((CUSTOMISERSLOT_s *)Unk_005f2b40(1, 0))->use_saved_name) {
+                index = 1;
+            }
+        }
+        if (index != -1) {
+            NuStrCpy(buffer, ((CUSTOMISERSLOT_s *)Unk_005f2b40(index, 0))->name);
+            i32 i = 14;
+            while (i >= 0 && buffer[i] == ' ') {
+                buffer[i] = '\0';
+                --i;
+            }
+            if (i < 0) {
+                NuStrCpy(buffer, "?");
+            }
+            return buffer;
+        }
+    }
+    if (use_file_name && buffer != NULL) {
+        if (CDataList[model].name_id < 0 || CDataList[model].name_id >= Text_GetMaxOverallStrings() ||
+            TTab[CDataList[model].name_id] == NULL || (g_unk00a9028c != NULL && CDataList[model].name_id == *g_unk00a9028c)) {
+            NuStrCpy(buffer, CDataList[model].file);
+            return buffer;
+        }
+    }
+    if (CDataList[model].name_id < 0 || CDataList[model].name_id >= Text_GetMaxOverallStrings() || TTab[CDataList[model].name_id] == NULL) {
+        return txt_UNKNOWN;
+    }
+    return TTab[CDataList[model].name_id];
+}

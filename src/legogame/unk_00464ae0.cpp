@@ -10,6 +10,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+extern GameObject_s *player;
+extern GameObject_s *player2;
+
 static inline GameObject_s *GetNamedGameObjectInl(AISYS_s *sys, char *name) {
     Unk_AIPacketObj *api;
     if (GetNamedAPIObjectFn && (api = GetNamedAPIObjectFn(sys, name))) {
@@ -209,6 +212,325 @@ i32 Action_AssignLocatorInSet(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET
         }
     }
     return 1;
+}
+
+void AILocatorSet_CheckLocatorsStillAssigned(AISYS_s *obj, AILOCATORSET_s *arg);
+
+// from lb1 batman/aiactions_unk.cpp
+static void GizActionNextLocator(GameObject_s *object, AISYS_s *sys, AILOCATORSET_s *set, i32 looping, i32 finish_at_end,
+                                 i32 ignore_assigned) {
+    i32 passed_start = 0;
+    i32 current;
+    i32 direction;
+    i32 candidate;
+    AILOCATOR_s *locator;
+    if (set == NULL || set->locator_count <= 1 || object == NULL) {
+        return;
+    }
+    if (ignore_assigned != 0) {
+        AILocatorSet_CheckLocatorsStillAssigned(sys, set);
+    }
+    locator = (*(struct AISCRIPTPROCESS_s *)((u8 *)((struct AIPACKET_s *)object->p4) + 0x0)).unknown_a4;
+    direction = (object->flags1fc & 0x100000) == 0 ? 1 : -1;
+    current = set->locator_count;
+    if (locator != NULL) {
+        i32 index;
+        for (index = 0; index < set->locator_count; ++index) {
+            if (&(*(struct AILOCATOR_s **)((u8 *)sys + 0x234))[set->locator_entries[index]] == locator) {
+                set->assigned[index] = 0xff;
+                current = index;
+                break;
+            }
+        }
+    }
+    if (current == set->locator_count) {
+        current = qrand() / (0xffff / set->locator_count + 1);
+    }
+    candidate = current;
+    for (;;) {
+        i32 count = set->locator_count;
+        candidate += direction;
+        if (candidate >= count) {
+            if (finish_at_end != 0) {
+                (*(struct AISCRIPTPROCESS_s *)((u8 *)((struct AIPACKET_s *)object->p4) + 0x0)).unknown_a4 = NULL;
+                return;
+            }
+            if (looping != 0) {
+                candidate = 0;
+            } else {
+                direction = -1;
+                object->flags1fc |= 0x100000;
+                candidate = count - 2;
+            }
+        } else if (candidate < 0) {
+            if (looping != 0) {
+                candidate = count - 1;
+            } else {
+                object->flags1fc &= ~0x100000;
+                candidate = 1;
+                direction = 1;
+            }
+        }
+        if (candidate == current) {
+            if (looping != 0 || ++passed_start > 1) {
+                break;
+            }
+        } else if (ignore_assigned == 0 || set->assigned[candidate] == 0xff) {
+            break;
+        }
+    }
+    (*(struct AISCRIPTPROCESS_s *)((u8 *)((struct AIPACKET_s *)object->p4) + 0x0)).unknown_a4 =
+        &(*(struct AILOCATOR_s **)((u8 *)sys + 0x234))[set->locator_entries[candidate]];
+    set->assigned[candidate] = object->b259;
+}
+
+void AILocatorSet_AssignRandomLocator(AISYS_s *sys, AILOCATORSET_s *set, GameObject_s *target, f32 max_range, nuvec_s *reference_position,
+                                      f32 off_screen_radius, i32 ignore_assigned);
+void AILocatorSet_AssignFurthestLocator(AISYS_s *sys, AILOCATORSET_s *set, GameObject_s *target, f32 max_range, nuvec_s *reference_position,
+                                        nuvec_s *second_position, f32 off_screen_radius, i32 ignore_assigned);
+void AILocatorSet_AssignNearestLocator(AISYS_s *sys, AILOCATORSET_s *set, GameObject_s *target, f32 max_range, nuvec_s *reference_position,
+                                       nuvec_s *second_position, f32 off_screen_radius, i32 ignore_assigned);
+
+// from lb1 batman/aiactions_unk.cpp
+i32 Action_GetLocatorFromSet(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
+                             f32 unused6) {
+    Unk_AIPacketObj *named;
+    AILOCATORSET_s *locator_set;
+    i32 ignore_assigned;
+    i32 next;
+    char *set_name;
+    i32 use_player;
+    i32 use_opponent;
+    i32 use_second_player;
+    i32 first;
+    i32 looping;
+    i32 finish_at_end;
+    i32 random;
+    i32 furthest;
+    f32 max_range;
+    f32 off_screen_radius;
+    i32 index;
+    GameObject_s *target;
+    nuvec_s *reference_position;
+    nuvec_s *second_position;
+    GameObject_s *object;
+    max_range = 0.0f;
+    off_screen_radius = 0.0f;
+    object = NULL;
+    random = 0;
+    next = 0;
+    use_player = 0;
+    use_opponent = 0;
+    furthest = 0;
+    use_second_player = 0;
+    looping = 0;
+    finish_at_end = 0;
+    ignore_assigned = -1;
+    first = 0;
+    set_name = NULL;
+    second_position = NULL;
+    if (first_time == 0) {
+        return 1;
+    }
+
+    if (packet != NULL && packet->pd0 != NULL && packet->pd0->obj != NULL) {
+        object = packet->pd0->obj;
+    }
+    locator_set = process->unknown_a8;
+
+    for (index = 0; index < param_count; ++index) {
+        WORLDINFO_s *value = (WORLDINFO_s *)NuStrIStr(params[index], "character=");
+        if (value != NULL) {
+            object = GetNamedAPIObjectFn != NULL && (named = GetNamedAPIObjectFn(sys, (char *)value + 10)) != NULL ? named->obj : NULL;
+            continue;
+        }
+        value = (WORLDINFO_s *)NuStrIStr(params[index], "max_range=");
+        if (value != NULL) {
+            max_range = AIParamToFloat(process, (char *)value + 10);
+            continue;
+        }
+        value = (WORLDINFO_s *)NuStrIStr(params[index], "max_player_range=");
+        if (value != NULL) {
+            max_range = AIParamToFloat(process, (char *)value + 17);
+            use_player = 1;
+            continue;
+        }
+        value = (WORLDINFO_s *)NuStrIStr(params[index], "max_opponent_range=");
+        if (value != NULL) {
+            max_range = AIParamToFloat(process, (char *)value + 19);
+            use_opponent = 1;
+            continue;
+        }
+        value = (WORLDINFO_s *)NuStrIStr(params[index], "off_screen_radius=");
+        if (value != NULL) {
+            off_screen_radius = AIParamToFloat(process, (char *)value + 18);
+            continue;
+        }
+        value = (WORLDINFO_s *)NuStrIStr(params[index], "name=");
+        if (value != NULL) {
+            set_name = (char *)value + 5;
+            continue;
+        }
+
+        if (NuStrICmp(params[index], "random") == 0) {
+            random = 1;
+        } else if (NuStrICmp(params[index], "next") == 0) {
+            next = 1;
+        } else if (NuStrICmp(params[index], "first") == 0) {
+            first = 1;
+        } else if (NuStrICmp(params[index], "looping") == 0) {
+            looping = 1;
+        } else if (NuStrICmp(params[index], "finish_at_end") == 0) {
+            finish_at_end = 1;
+        } else if (NuStrICmp(params[index], "ignore_assigned=TRUE") == 0) {
+            ignore_assigned = 1;
+        } else if (NuStrICmp(params[index], "ignore_assigned=FALSE") == 0) {
+            ignore_assigned = 0;
+        } else if (NuStrICmp(params[index], "furthest_from_opponent") == 0) {
+            use_opponent = 1;
+            furthest = 1;
+        } else if (NuStrICmp(params[index], "furthest_from_either_player") == 0) {
+            furthest = 1;
+            use_player = use_second_player = 1;
+        } else if (NuStrICmp(params[index], "nearest_either_player") == 0) {
+            use_player = use_second_player = 1;
+        }
+    }
+
+    if (ignore_assigned == -1) {
+        if (next) {
+            ignore_assigned = 0;
+        } else {
+            ignore_assigned = 1;
+        }
+    }
+    if (object == NULL) {
+        return 1;
+    }
+    if (set_name != NULL) {
+        locator_set = AIPathFindLocatorSet(WORLD->aiSys2bf8, set_name);
+    }
+    if (locator_set == NULL) {
+        return 1;
+    }
+
+    target = object;
+    if (use_player) {
+        reference_position = &player->position;
+    } else if (use_opponent && ((struct GameObject_s *)object->p374) != NULL) {
+        reference_position = &((struct GameObject_s *)object->p374)->position;
+    } else {
+        reference_position = &target->position;
+    }
+    if (use_second_player && player2 != NULL) {
+        second_position = &player2->position;
+    }
+
+    if (first) {
+        if (locator_set->locator_count != 0) {
+            (*(struct AISCRIPTPROCESS_s *)((u8 *)((struct AIPACKET_s *)object->p4) + 0x0)).unknown_a4 =
+                &(*(struct AILOCATOR_s **)((u8 *)sys + 0x234))[locator_set->locator_entries[0]];
+            locator_set->assigned[0] = target->b259;
+        }
+        return 1;
+    }
+
+    if (next) {
+        GizActionNextLocator(object, sys, locator_set, looping, finish_at_end, ignore_assigned);
+    } else {
+        if (random) {
+            AILocatorSet_AssignRandomLocator(sys, locator_set, target, max_range, reference_position, off_screen_radius, ignore_assigned);
+        } else if (furthest) {
+            AILocatorSet_AssignFurthestLocator(sys, locator_set, target, max_range, reference_position, second_position, off_screen_radius,
+                                               ignore_assigned);
+        } else {
+            AILocatorSet_AssignNearestLocator(sys, locator_set, target, max_range, reference_position, second_position, off_screen_radius,
+                                              ignore_assigned);
+        }
+    }
+    return 1;
+}
+
+struct CABLE_s {
+    GameObject_s *source; // 0x00
+    GameObject_s *target; // 0x04
+};
+
+CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx, u8 flags);
+
+struct Unk4653d0Locator {
+    u8 pad0[0x10];
+    nuvec_s pos; // 0x10
+    u8 pad1c[0x20 - 0x1c];
+    AIPATHINFO_s path_info; // 0x20
+};
+
+extern "C" i32 AIMoveInstruction(AIPACKET_s *packet, nuvec_s *position, f32 height, AIPATHINFO_s *path_info, i32 mode, f32 param);
+extern i16 g_unk00908850;
+extern f32 g_unk00908388;
+extern "C" i32 Action_EngageOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count,
+                                     i32 first_time, f32 delta);
+
+// from lb1 batman/aiactions_unk.cpp
+i32 Action_ProbeDroid(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
+                      f32 delta) {
+    GameObject_s *object;
+    GameObject_s *bomb;
+    GameObject_s *towing_player;
+    nuvec_s difference;
+    f32 distance;
+    char *engage_params[3];
+    if (packet == NULL || packet->pd0 == NULL || packet->pd0->obj == NULL) {
+        return 1;
+    }
+    object = packet->pd0->obj;
+    if (player->cable157c != NULL && player->cable157c->target != NULL && player->cable157c->target->type15b0 == g_unk00908850) {
+        bomb = player->cable157c->target;
+        towing_player = player;
+    } else if (player2 != NULL && player2->cable157c != NULL && player2->cable157c->target != NULL &&
+               player2->cable157c->target->type15b0 == g_unk00908850) {
+        bomb = player2->cable157c->target;
+        towing_player = player2;
+    } else {
+        bomb = NULL;
+        towing_player = NULL;
+    }
+    if (bomb != NULL && towing_player != NULL) {
+        if (object->cable157c != NULL && object->cable157c->target != bomb) {
+            object->cable157c->source = NULL;
+            object->cable157c = NULL;
+        }
+        if (object->cable157c == NULL) {
+            distance = NuVecXZDistSqr(&object->v80, &bomb->v80, &difference);
+            if (distance < g_unk00908388 * g_unk00908388 * 0.5) {
+                object->cable157c = CreateCable(object, bomb, 1, 0);
+            }
+        }
+        if (object->cable157c != NULL) {
+            Unk4653d0Locator *locator = (Unk4653d0Locator *)object->ai_locator;
+            if (locator != NULL) {
+                AIMoveInstruction(packet, &locator->pos, 0.0f, &locator->path_info, 1, 0.0f);
+            } else {
+                AIPACKET_s *towing_packet = (AIPACKET_s *)&(*(u32 *)&towing_player->process290);
+                AIMoveInstruction(packet, &towing_packet->last_path_position, towing_packet->mover_height, &towing_packet->path_info, 2,
+                                  99.0f);
+            }
+        } else {
+            AIPACKET_s *bomb_packet = (AIPACKET_s *)&(*(u32 *)&bomb->process290);
+            AIMoveInstruction(packet, &bomb_packet->last_path_position, bomb_packet->mover_height, &bomb_packet->path_info, 1, 0.0f);
+        }
+    } else {
+        if (object->cable157c != NULL) {
+            object->cable157c->source = NULL;
+            object->cable157c = NULL;
+        }
+        AIMoveInstruction(packet, NULL, 0.0f, NULL, 4, packet->movement_param);
+    }
+    engage_params[0] = "goalrange 10";
+    engage_params[1] = "firerange 15";
+    engage_params[2] = "fireinterval 1.5";
+    Action_EngageOpponent(sys, processor, packet, engage_params, 3, first_time, delta);
+    return 0;
 }
 
 i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);

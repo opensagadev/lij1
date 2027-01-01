@@ -190,6 +190,17 @@ f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height,
 extern f32 g_unk0081dfe4;
 extern "C" NUVEC ShadNorm;
 
+static void VuVecSet_005c5aa0(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_005c5aa0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_005c5aa0(v, x, y, z, w);
+}
+
 // from lb1 gameapi/unk_005e23d0.cpp
 static i32 LedgeTerrain_Attach(LedgeObj_s *object, u16 facing, nuvec_s *position, u16 *wall_angle) {
     if (object->contact_count == 0) {
@@ -253,7 +264,7 @@ void FUN_005c5cb0(GameObject_s *object) {
     if (g_unk00960490 == -1) {
         return;
     }
-    GameObject_s *o = (GameObject_s *)object;
+    GameObject_s *o = object;
     if (o->b9db == g_unk00960490 && !(o->b1fc & 0x80) && o->use_action != 6) {
         o->b9db = -1;
     }
@@ -283,14 +294,14 @@ void FUN_005c5cb0(GameObject_s *object) {
             o->b9db = -1;
             return;
         }
-        if (o->b9d9 != 0 || o->s9d0 != g_unk009618f4 || AnimPlaying((ANIMPACKET_s *)o->anim_packet, o->s9d0, 1, 0) != 0) {
+        if (o->b9d9 != 0 || o->s9d0 != g_unk009618f4 || AnimPlaying((ANIMPACKET_s *)&o->anim_packet, o->s9d0, 1, 0) != 0) {
             o->f98c += FRAMETIME;
         }
         if (o->b9d9 == 0 && o->f98c >= o->f988) {
             o->b9d9 = 1;
         }
         if (LedgeTerrain_Attach((LedgeObj_s *)o, o->facing_angle, &position, &wall_angle) != 0) {
-            o->facing_angle = wall_angle + 0x8000;
+            *(u16 *)&o->facing_angle = wall_angle + 0x8000;
             f32 x = (*(nuvec_s *)((u8 *)(o) + 0x94c)).x;
             f32 z = (*(nuvec_s *)((u8 *)(o) + 0x94c)).z;
             o->v958 = position;
@@ -313,14 +324,14 @@ void FUN_005c5cb0(GameObject_s *object) {
             return;
         }
         if (o->p112c->input_magnitude > 0.0f) {
-            input = GamePad_InputAngle(object, (struct GAMEPAD_s *)o->p112c);
+            input = GamePad_InputAngle(object, (GAMEPAD_s *)o->p112c);
             sideways = o->facing_angle + 0x4000;
             push = PushingTowardsAngle(input, sideways);
             threshold = NuSinApprox(0x6aaa);
             if (push > threshold) {
                 if (g_unk00961904 != -1 && ((void **)o->p50->p0c)[g_unk00961904] != 0) {
                     o->s9d0 = g_unk00961904;
-                    speed = NuFabs(AnimSpeedZ((struct CHARACTERMODEL_s *)o->p50, o->s9d0));
+                    speed = NuFabs(AnimSpeedZ((CHARACTERMODEL_s *)o->p50, o->s9d0));
                 } else {
                     if (g_unk00961718 != 0) {
                         return;
@@ -330,7 +341,7 @@ void FUN_005c5cb0(GameObject_s *object) {
             } else if (push < -threshold) {
                 if (g_unk00961900 != -1 && ((void **)o->p50->p0c)[g_unk00961900] != 0) {
                     o->s9d0 = g_unk00961900;
-                    speed = -NuFabs(AnimSpeedZ((struct CHARACTERMODEL_s *)o->p50, o->s9d0));
+                    speed = -NuFabs(AnimSpeedZ((CHARACTERMODEL_s *)o->p50, o->s9d0));
                 } else {
                     if (g_unk00961718 != 0) {
                         return;
@@ -344,7 +355,7 @@ void FUN_005c5cb0(GameObject_s *object) {
             if (speed == 0.0f) {
                 return;
             }
-            if (g_unk00961718 != 0 && AnimPlaying((ANIMPACKET_s *)o->anim_packet, o->s9d0, 1, 0) == 0) {
+            if (g_unk00961718 != 0 && AnimPlaying((ANIMPACKET_s *)&o->anim_packet, o->s9d0, 1, 0) == 0) {
                 return;
             }
             if (speed < 0.0f) {
@@ -376,7 +387,7 @@ void FUN_005c5cb0(GameObject_s *object) {
     if (!(o->p112c->input_magnitude > 0.0f)) {
         return;
     }
-    if (LedgeTerrain_Attach((LedgeObj_s *)o, GamePad_InputAngle(object, (struct GAMEPAD_s *)o->p112c), &position, &wall_angle) == 0) {
+    if (LedgeTerrain_Attach((LedgeObj_s *)o, GamePad_InputAngle(object, (GAMEPAD_s *)o->p112c), &position, &wall_angle) == 0) {
         return;
     }
     o->b9db = g_unk00960490;
@@ -389,12 +400,12 @@ void FUN_005c5cb0(GameObject_s *object) {
     } else {
         o->s9d0 = g_unk009618fc;
         o->f988 = 0.1f;
-        ResetAnimPacket((ANIMPACKET_s *)o->anim_packet, o->s9d0);
+        ResetAnimPacket((ANIMPACKET_s *)&o->anim_packet, o->s9d0);
     }
     (*(nuvec_s *)((u8 *)(o) + 0x94c)).x = o->position.x;
     (*(nuvec_s *)((u8 *)(o) + 0x94c)).y = position.y;
     (*(nuvec_s *)((u8 *)(o) + 0x94c)).z = o->position.z;
-    o->facing_angle = wall_angle + 0x8000;
+    *(u16 *)&o->facing_angle = wall_angle + 0x8000;
     o->v958 = position;
     o->f998 = 0.25f;
 }

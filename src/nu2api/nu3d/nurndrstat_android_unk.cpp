@@ -266,6 +266,155 @@ void Unk_006c25b0(Unk006c25b0Prim *p) {
     }
 }
 
+struct Unk6ebe50Mat;
+
+struct Unk6ebe50Mat {
+    u8 pad0[0x40 - 0x0];
+    u32 attribs; // 0x40
+};
+struct Unklb1x006eff70Dev;
+static f32 NuFabs(f32 f);
+extern f32 g_unk00972e20;
+
+struct PC_DEVICE_STATE_CACHE {
+    void *vertex_declaration;
+    void *index_buffer;
+    void *vertex_buffer;
+    u32 stream_stride;
+    u32 stream_number;
+    u32 stream_offset;
+    void *textures[5];
+    i32 sampler_states[8][14];
+    i32 state_key;
+    i32 render_states[12];
+    PC_DEVICE_STATE_CACHE();
+    void Invalidate();
+};
+
+extern PC_DEVICE_STATE_CACHE g_unk009d1d50;
+
+// from lb1 nu2api/nu3d/pc/nutex_pc.cpp
+static void FUN_006e5b80(i32 mode, u32 arg) {
+    if (PCDeviceStateCacheEnabled != 0 && g_unk009d1d50.state_key == mode && mode != 10) {
+        return;
+    }
+    PCDeviceSetRenderState(0xce, 0);
+    switch (mode) {
+        case 0:
+        case 15:
+            PCDeviceSetRenderState(0x1b, 0);
+            break;
+        case 1:
+            PCDeviceSetRenderState(0x1b, 1);
+            PCDeviceSetRenderState(0xab, 1);
+            PCDeviceSetRenderState(0x13, 5);
+            PCDeviceSetRenderState(0x14, 6);
+            break;
+        case 2:
+            PCDeviceSetRenderState(0x1b, 1);
+            PCDeviceSetRenderState(0xab, 1);
+            PCDeviceSetRenderState(0x13, 5);
+            PCDeviceSetRenderState(0x14, 2);
+            break;
+        case 3:
+            PCDeviceSetRenderState(0x1b, 1);
+            PCDeviceSetRenderState(0xab, 3);
+            PCDeviceSetRenderState(0x13, 5);
+            PCDeviceSetRenderState(0x14, 2);
+            break;
+        case 10:
+            PCDeviceSetRenderState(0x1b, 0);
+            PCDeviceSetRenderState(0xf, 1);
+            PCDeviceSetRenderState(0x18, arg);
+            PCDeviceSetRenderState(0x19, 7);
+            break;
+    }
+    g_unk009d1d50.state_key = mode;
+}
+
+void SetDepthMode(i32 mode);
+extern i32 g_rndr_29dcc5c;
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void FUN_006c2720(f32 a, RndrQ4 q) {
+    Unk6ebe50Mat *m = (Unk6ebe50Mat *)(i32)(struct Unklb1x006eff70Dev *)g_unk029ddcd0;
+    f32 *alpha = (f32 *)&q.d;
+    if ((m->attribs & 0xf) == 0xf) {
+        *alpha = (f32)(0.5 + a * 0.5);
+        if (NuFabs(g_unk00972e20 - *alpha) > 0.001f) {
+            NuShaderManagerSetfv(0x38, &q);
+            g_unk00972e20 = *alpha;
+        }
+        FUN_006e5b80(0, 0);
+        PCDeviceSetRenderState(0xf, 1);
+        PCDeviceSetRenderState(0x18, 0x80);
+        PCDeviceSetRenderState(0x19, 5);
+        return;
+    }
+    if (a < 1.0f) {
+        *alpha = a * *alpha;
+        PCDisplayHandlerSetZMode(1);
+        u32 attribs = m->attribs;
+        u32 mode = attribs & 0xf;
+        if (mode == 0 || mode == 10) {
+            FUN_006e5b80(1, 0);
+        }
+        PCDeviceSetRenderState(0xf, 1);
+        PCDeviceSetRenderState(0x18, 0);
+        PCDeviceSetRenderState(0x19, 5);
+    } else {
+        if (!(*alpha < 1.0f) || g_rndr_29dcc5c != 1) {
+            PCDisplayHandlerSetZMode((m->attribs >> 14) & 3);
+            FUN_006e5b80(m->attribs & 0xf, (m->attribs >> 23) & 0xff);
+        } else {
+            PCDisplayHandlerSetZMode(1);
+            u32 mode = m->attribs & 0xf;
+            if (mode == 0 || mode == 10) {
+                FUN_006e5b80(1, 0);
+            }
+        }
+    }
+    if (NuFabs(g_unk00972e20 - *alpha) > 0.001f) {
+        g_unk00972e20 = *alpha;
+        NuShaderManagerSetfv(0x38, &q);
+    }
+}
+
+void FUN_006ec8b0(i32 mtl, f32 *centre);
+void FUN_0066a370(i32 a, i32 b, i32 c, void *d);
+struct FaceOnVec_6c2c90;
+extern FaceOnVec_6c2c90 NuDisplayHandlerTint; // the tint
+extern i32 g_unk00972e24;
+extern f32 g_unk029df418;
+
+// Tells the shaders whether the lighting is switched off.
+static void SetUnlit(i32 unlit) {
+    if (unlit != g_unk00972e24) {
+        g_unk029df418 = unlit == 1 ? 1.0f : 0.0f;
+        NuShaderManagerSetfv(0x63, &g_unk029df418);
+        g_unk00972e24 = unlit;
+    }
+}
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void NuRndrSetFaceOnState(f32 *p) {
+    RndrQ4 tint = *(RndrQ4 *)&NuDisplayHandlerTint;
+    f32 a = p[15];
+    f32 b = p[14];
+    f32 centre[3];
+    FUN_006c2720(a, tint);
+    SetUnlit((i32)b != 1);
+    centre[0] = p[3];
+    centre[1] = p[7];
+    centre[2] = p[11];
+    FUN_006ec8b0((i32)g_unk029ddcd0, centre);
+    p[15] = 1.0f;
+    p[14] = 0.0f;
+    FUN_0066a370(0x11, 0, 1, p);
+    p[15] = a;
+    p[14] = b;
+}
+
 struct Unk6ebe80Mat {
     char pad0[0x40];
     u32 attribs;
@@ -462,6 +611,30 @@ extern "C" void NuDisplayListFaceOnTransform(void *arg) {
         PCDisplayHandlerSetZMode((*(u32 *)(g_unk029ddcd0 + 0x40) >> 14) & 3);
         PCDeviceSetVertexShaderConstantsF(0x28, &tint.x, 4);
     }
+}
+
+struct nuvec4_s;
+typedef nuvec4_s NUVEC4;
+
+struct nuvec4_s {
+    f32 x, y, z, w;
+};
+
+// from lb1 nu2api/nu3d/pc/nutex_pc.cpp
+static void PcDisplaySetTint(const NUVEC4 *tint) {
+    *(NUVEC4 *)((u8 *)&(*(struct nuvec4_s *)&NuDisplayHandlerTint)) = *tint;
+    NuShaderManagerSetfv(0x38, (NUVEC4 *)tint);
+}
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void NuRndrSetVec006ec7f0(RndrVec5View *p) {
+    f32 v[4];
+    v[0] = p->w8;
+    v[1] = p->wc;
+    g_rndr_29dcc5c = p->w0;
+    v[2] = p->w10;
+    v[3] = p->w4;
+    PcDisplaySetTint((NUVEC4 *)v);
 }
 
 typedef nuvec4_s NUVEC4;
@@ -1546,6 +1719,92 @@ f32 Unk_006c4640(void) {
     return g_unk009737c4;
 }
 
+struct ShadowSceneSlot { // size 0x240
+    u8 pad0[0x3c];
+    i32 has_shadow_lights; // 0x3c
+    u8 pad40[0x4c - 0x40];
+    void *first_light;   // 0x4c
+    u32 *dynamic_lights; // 0x50
+    i32 dynamic_count;   // 0x54
+    u8 pad58[0x240 - 0x58];
+};
+
+struct Unk710380Light;
+
+class NuShadowLightManagerUnk {
+  public:
+    Unk710380Light *first;
+    Unk710380Light *items[32];
+    i32 count;
+};
+
+extern u32 *NuDisplayListStreamCursor;
+extern i32 g_unk029f2300;
+extern i32 g_unk029e0a68;
+extern ShadowSceneSlot g_unk029e4e98[];
+extern NuShadowLightManagerUnk nuspecial_shadow_manager;
+extern i32 g_unk00920814;
+extern u8 g_shadowsEnabled;
+extern i32 g_shadowMethod;
+extern u32 g_unk029ddc08[32];
+extern u8 g_unk029ddd02;
+void FUN_00710380(Unk710380Light *light, char **cursor, i32 arg, void **arr, i32 *out);
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void Unk_006c4650(void) {
+    i32 idx;
+    i32 i;
+    i32 n;
+    u32 *mem;
+    u32 extra;
+
+    *NuDisplayListStreamCursor = (*NuDisplayListStreamCursor + 0xf) & 0xfffffff0;
+    mem = NuDisplayListStreamCursor;
+    extra = g_unk029f2300;
+    idx = -1;
+    for (i = 0; i != g_unk029e0a68; i++) {
+        if (g_unk029e4e98[i].has_shadow_lights) {
+            idx = i;
+            break;
+        }
+    }
+    if (idx == -1 && g_unk00920814 < 2) {
+        idx = 0;
+    }
+    if (idx != -1) {
+        i32 any = nuspecial_shadow_manager.first != 0 || nuspecial_shadow_manager.count != 0;
+        if (any) {
+            n = 0;
+            for (i = 0; i != nuspecial_shadow_manager.count; i++) {
+                i32 count = 0;
+                FUN_00710380(nuspecial_shadow_manager.items[i], (char **)mem, extra, (void **)&g_unk029ddc08[n], &count);
+                n += count;
+            }
+            if (nuspecial_shadow_manager.first && g_shadowsEnabled && g_shadowMethod == 2) {
+                i32 count = 0;
+                FUN_00710380(nuspecial_shadow_manager.first, (char **)mem, extra, &g_unk029e4e98[idx].first_light, &count);
+                if (count == 0) {
+                    g_unk029e4e98[idx].first_light = 0;
+                }
+            } else {
+                g_unk029e4e98[idx].first_light = 0;
+            }
+            g_unk029e4e98[idx].dynamic_lights = g_unk029ddc08;
+            g_unk029e4e98[idx].dynamic_count = n;
+            g_unk029e4e98[idx].has_shadow_lights = (n > 0 || g_unk029e4e98[idx].first_light != 0) ? 1 : 0;
+        } else {
+            g_unk029e4e98[idx].has_shadow_lights = 0;
+        }
+    }
+    if (g_unk00920814 == 1 && idx != -1) {
+        g_unk029ddd02 = 1;
+        if (g_unk029e4e98[idx].dynamic_count > 0) {
+            return;
+        }
+    }
+    g_unk029ddd02 = 0;
+}
+
 int Unk_ReturnZero_006c47f0(void) {
     return 0;
 }
@@ -1556,10 +1815,6 @@ void Unk_006c4800(void) {
 extern i32 g_unk_029dddf8;
 
 #include "lb1/nu2api/numath/nuvec.h"
-
-struct nuvec4_s {
-    f32 x, y, z, w;
-};
 
 struct numtx_s {
     f32 m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33;

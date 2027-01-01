@@ -218,6 +218,17 @@ ADDGIZMOTYPE *Portal_RegisterGizmo(i32 type_id) {
     return &addtype;
 }
 
+static void VuVecSet_006492e0(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_006492e0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_006492e0(v, x, y, z, w);
+}
+
 // from lb1 gameapi/unk_0066f570.cpp
 i32 edGizShadow_GetMaxGizmos(void *world) {
     return 1;
@@ -262,15 +273,57 @@ typedef struct EDGIZSHADOW_s {
     f32 f1c;           // 0x1c
     f32 f20;           // 0x20
     f32 f24;           // 0x24
-    f32 f28;           // 0x28
-    f32 f2c;           // 0x2c
-    f32 f30;           // 0x30
-    f32 f34;           // 0x34
-    i32 preset;        // 0x38
+
+    union {
+        struct {
+            f32 f28; // 0x28
+            f32 f2c; // 0x2c
+            f32 f30;
+        };
+
+        f32 coefficients[3];
+    }; // 0x30
+
+    f32 f34;    // 0x34
+    i32 preset; // 0x38
 } EDGIZSHADOW;
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
-void edGizShadow_SetPreset(EDGIZSHADOW *shadow, i32 preset);
+
+// from lb1 gameapi/unk_0066f540.cpp
+static void edGizShadow_SetPreset(EDGIZSHADOW *shadow, i32 preset) {
+    switch (preset) {
+        case 0:
+            shadow->preset = 0;
+            break;
+        case 1:
+            shadow->f10 = 2.0f;
+            shadow->f14 = 0.5f;
+            shadow->f18 = 0.0001f;
+            shadow->f1c = 0.0005f;
+            shadow->f20 = 35.0f;
+            shadow->f24 = 0.9f;
+            shadow->coefficients[0] = 1.2f;
+            shadow->coefficients[1] = 0.48f;
+            shadow->coefficients[2] = 0.0f;
+            shadow->f34 = -0.5f;
+            shadow->preset = 1;
+            break;
+        case 2:
+            shadow->f10 = 2.0f;
+            shadow->f14 = 0.1f;
+            shadow->f18 = 0.0005f;
+            shadow->f1c = 0.01f;
+            shadow->f20 = 25.0f;
+            shadow->f24 = 0.9f;
+            shadow->coefficients[0] = 0.5f;
+            shadow->coefficients[1] = 0.0f;
+            shadow->coefficients[2] = 0.5f;
+            shadow->f34 = -15.0f;
+            shadow->preset = 2;
+            break;
+    }
+}
 
 // from lb1 gameapi/unk_0066f570.cpp
 static i32 edGizShadow_Load(void *world_ptr, void *unused) {
@@ -320,6 +373,9 @@ static i32 edGizShadow_Load(void *world_ptr, void *unused) {
         }
         if (version >= 9) {
             shadow->f24 = EdFileReadFloat();
+            if (version == 9) {
+                shadow->f24 = 0.9f;
+            }
         } else {
             shadow->f24 = 0.9f;
         }
@@ -331,12 +387,6 @@ static i32 edGizShadow_Load(void *world_ptr, void *unused) {
             shadow->f0c = 0.4f;
             edGizShadow_SetPreset(shadow, 1);
             shadow->preset = 0;
-        } else if (version < 11) {
-            edGizShadow_SetPreset(shadow, 1);
-        } else if (version < 12) {
-            if (shadow->f0c < (f64)0.05f) {
-                shadow->f0c = 0.4f;
-            }
         }
         edGizShadow_SetPreset(shadow, shadow->preset);
     }

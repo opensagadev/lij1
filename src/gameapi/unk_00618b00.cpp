@@ -27,3 +27,19 @@ extern SuitRouteList *g_itemTable;
 char *Unk_NextItem(char *obj) {
     return ((ItemTable *)g_itemTable)->items + ((*(u8 *)(obj + 0x42) + 1) % ((ItemTable *)g_itemTable)->count) * 0x44;
 }
+
+struct ItemTableEntry {
+    u8 pad0[0x40];
+    i16 id; // 0x40
+    u8 pad42[0x44 - 0x42];
+};
+
+ItemTableEntry *ItemTable_FindById(i32 id, i32 check_mask) {
+    i32 i;
+    for (i = g_itemTable->count - 1; i >= 0; i--) {
+        if ((check_mask == 0 || (g_unk00acc690 & (1 << i)) != 0) && ((ItemTableEntry *)g_itemTable->items)[i].id == id) {
+            return &((ItemTableEntry *)g_itemTable->items)[i];
+        }
+    }
+    return NULL;
+}

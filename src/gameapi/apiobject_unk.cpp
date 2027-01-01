@@ -605,6 +605,177 @@ static void FUN_0058ce30(Unk58ce30Obj *a, Unk58ce30Obj *b) {
     }
 }
 
+extern i32 g_unklb1x0095da60;
+extern f32 (*g_unklb1x00a9373c)(f32, f32, f32);
+struct Unk596ef0Obj;
+
+struct Unk596ef0Obj {
+    u8 pad0[0x68 - 0x0];
+    f32 f68; // 0x68
+    u8 pad6c[0x70 - 0x6c];
+    f32 f70; // 0x70
+    u8 pad74[0x1fc - 0x74];
+    u32 bit0 : 1;
+    u32 bit1 : 1;
+    f32 f200; // 0x200
+    u8 pad204[0x208 - 0x204];
+    f32 f208; // 0x208
+};
+
+// from lb1 gameapi/apiobject_unk.cpp
+i32 FUN_0058cfa0(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
+    GameObject_s *second = (GameObject_s *)second_api;
+    f32 value;
+    f32 distance = 0.0f;
+    i32 already_touching;
+    GameObject_s *first = (GameObject_s *)first_api;
+    f32 first_weight = 0.0f;
+    NUVEC *first_position = &first->v98;
+    NUVEC *second_position = &second->v98;
+    f32 first_dot;
+    f32 second_dot;
+    NUVEC normal;
+    NUVEC first_component;
+    NUVEC second_component;
+    NUVEC average;
+    f32 second_speed;
+    f32 first_speed;
+    f32 second_weight;
+    if ((first->collide_with & second->collide_mask) != 0 || (second->collide_with & first->collide_mask) != 0) {
+        already_touching = 1;
+    } else {
+        already_touching = 0;
+    }
+    first->collide_with |= second->collide_mask;
+    second->collide_with |= first->collide_mask;
+    value = first->scaled_radius + second->scaled_radius;
+    if (value > 0.0f) {
+        first_weight = first->scaled_radius / value * 2.0f;
+        second_weight = 2.0f - first_weight;
+    } else {
+        first_weight = second_weight = 1.0f;
+    }
+    if (already_touching == 0) {
+        if ((first->flags1f8 & 0x80) != 0) {
+            return 2;
+        }
+        if ((second->flags1f8 & 0x80) != 0) {
+            return 2;
+        }
+        if (NuFabs(second_position->x - first_position->x) < (f64)0.0001f &&
+            NuFabs(second_position->z - first_position->z) < (f64)0.0001f && NuFabs(first->previous_velocity.x) < (f64)0.0001f &&
+            NuFabs(first->previous_velocity.z) < (f64)0.0001f && NuFabs(second->previous_velocity.x) < (f64)0.0001f &&
+            NuFabs(second->previous_velocity.z) < (f64)0.0001f) {
+            FUN_0058ce30((struct Unk58ce30Obj *)(Unk596ef0Obj *)first, (struct Unk58ce30Obj *)(Unk596ef0Obj *)second);
+            return 2;
+        }
+        normal.x = second_position->x - first_position->x;
+        normal.z = second_position->z - first_position->z;
+        distance = NuFsqrt(normal.x * normal.x + normal.z * normal.z);
+        if (distance == 0.0f) {
+            value = 0.0f;
+        } else {
+            value = 1.0f / distance;
+        }
+        normal.x *= value;
+        normal.z *= value;
+        first_speed =
+            NuFsqrt(first->previous_velocity.x * first->previous_velocity.x + first->previous_velocity.z * first->previous_velocity.z);
+        if (first_speed == 0.0f) {
+            value = 0.0f;
+        } else {
+            value = 1.0f / first_speed;
+        }
+        first_component.x = first->previous_velocity.x * value;
+        first_component.z = first->previous_velocity.z * value;
+        second_speed =
+            NuFsqrt(second->previous_velocity.x * second->previous_velocity.x + second->previous_velocity.z * second->previous_velocity.z);
+        if (second_speed == 0.0f) {
+            value = 0.0f;
+        } else {
+            value = 1.0f / second_speed;
+        }
+        second_component.x = second->previous_velocity.x * value;
+        second_component.z = second->previous_velocity.z * value;
+        first_dot = first_component.x * normal.x + first_component.z * normal.z;
+        second_dot = second_component.x * normal.x + second_component.z * normal.z;
+        value = first_dot * first_speed;
+        first_component.x = normal.x * value;
+        first_component.z = normal.z * value;
+        value = second_dot * second_speed;
+        second_component.x = normal.x * value;
+        second_component.z = normal.z * value;
+        if (first->dont_push && !second->dont_push) {
+            second->velocity.x += (first_component.x - second_component.x) * first_weight * 2.0;
+            second->velocity.z += (first_component.z - second_component.z) * first_weight * 2.0;
+        } else if (!first->dont_push && second->dont_push) {
+            first->velocity.x += (second_component.x - first_component.x) * second_weight * 2.0;
+            first->velocity.z += (second_component.z - first_component.z) * second_weight * 2.0;
+        } else {
+            first->velocity.x += (second_component.x - first_component.x) * second_weight;
+            first->velocity.z += (second_component.z - first_component.z) * second_weight;
+            second->velocity.x += (first_component.x - second_component.x) * first_weight;
+            second->velocity.z += (first_component.z - second_component.z) * first_weight;
+        }
+        first->v200.x = first->velocity.x;
+        first->v200.z = first->velocity.z;
+        second->v200.x = second->velocity.x;
+        second->v200.z = second->velocity.z;
+        return 2;
+    }
+    if ((first->flags1f8 & 0x80) != 0) {
+        return 1;
+    }
+    if ((second->flags1f8 & 0x80) != 0) {
+        return 1;
+    }
+    if (NuFabs(second_position->x - first_position->x) < (f64)0.0001f && NuFabs(second_position->z - first_position->z) < (f64)0.0001f &&
+        NuFabs(first->previous_velocity.x) < (f64)0.0001f && NuFabs(first->previous_velocity.z) < (f64)0.0001f &&
+        NuFabs(second->previous_velocity.x) < (f64)0.0001f && NuFabs(second->previous_velocity.z) < (f64)0.0001f) {
+        FUN_0058ce30((struct Unk58ce30Obj *)(Unk596ef0Obj *)first, (struct Unk58ce30Obj *)(Unk596ef0Obj *)second);
+        return 1;
+    }
+    average.x = 0.5 * (first->previous_velocity.x + second->previous_velocity.x);
+    average.z = 0.5 * (first->previous_velocity.z + second->previous_velocity.z);
+    if (first_position->x != second_position->x || first_position->z != second_position->z) {
+        normal.x = second_position->x - first_position->x;
+        normal.z = second_position->z - first_position->z;
+        value = NuFdiv(1.0f, NuFsqrt(normal.x * normal.x + normal.z * normal.z));
+        normal.x *= value;
+        normal.z *= value;
+        if (normal.x == 0.0f && normal.z == 0.0f) {
+            FUN_0058ce30((struct Unk58ce30Obj *)(Unk596ef0Obj *)first, (struct Unk58ce30Obj *)(Unk596ef0Obj *)second);
+            return 1;
+        }
+        value = NuFsqrt(average.x * average.x + average.z * average.z);
+        if (value < MINFORCEAPART) {
+            value = MINFORCEAPART;
+        } else if (value > MAXFORCEAPART) {
+            value = MAXFORCEAPART;
+        }
+        value = value * (3.0 / 2.1f);
+        normal.x *= value;
+        normal.z *= value;
+        if (first->dont_push && !second->dont_push) {
+            second->velocity.x = average.x + normal.x * 2.0;
+            second->velocity.z = average.z + normal.z * 2.0;
+        } else if (!first->dont_push && second->dont_push) {
+            first->velocity.x = average.x - normal.x * 2.0;
+            first->velocity.z = average.z - normal.z * 2.0;
+        } else {
+            first->velocity.x = average.x - normal.x;
+            first->velocity.z = average.z - normal.z;
+            second->velocity.x = average.x + normal.x;
+            second->velocity.z = average.z + normal.z;
+        }
+        first->v200.x = first->velocity.x;
+        first->v200.z = first->velocity.z;
+        second->v200.x = second->velocity.x;
+        second->v200.z = second->velocity.z;
+    }
+    return 1;
+}
+
 extern i32 g_unk0095ea60;
 extern f32 (*g_unk00a9473c)(f32, f32, f32);
 
@@ -1014,6 +1185,315 @@ void (*APIObjPlaySfxByIdFn)(i32, nuvec_s *);
 
 void SetAPIObjPlaySfxByIdFn(void (*play_sfx)(i32, nuvec_s *)) {
     APIObjPlaySfxByIdFn = play_sfx;
+}
+
+struct Unk598220Effect;
+
+struct Unk598220Effect {
+    i16 character_id; // 0x00
+    i16 debris_id;    // 0x02
+    i16 action_id;    // 0x04
+    u8 bits_on;       // 0x06
+    u8 bits_off;      // 0x07
+    f32 frame[2];     // 0x08
+    u8 particle_rate; // 0x10
+    u8 flags_0x11;    // 0x11
+    u8 pad12[0x14 - 0x12];
+    u32 flags;    // 0x14
+    u32 locators; // 0x18
+    u8 pad1c[0x20 - 0x1c];
+    u8 random;         // 0x20
+    u8 particle_count; // 0x21
+    i16 sound_id;      // 0x22
+    f32 minimum;       // 0x24
+    f32 maximum;       // 0x28
+};
+struct APIANIMATION_s;
+
+struct APICHARSYS_s {
+    i32 character_count;        // 0x00
+    i32 model_capacity;         // 0x04
+    i32 model_id_capacity;      // 0x08
+    i32 permanent_model_count;  // 0x0c
+    i32 loaded_model_count;     // 0x10
+    i32 animation_capacity;     // 0x14
+    CHARACTERMODEL_s *models;   // 0x18
+    i16 *playermodelids;        // 0x1c
+    CHARACTERDATA *char_data;   // 0x20
+    APIANIMATION_s *animations; // 0x24
+    i32 i28;                    // 0x28
+    i32 animation_count;        // 0x2c
+    i32 i30;                    // 0x30
+    void *set_creature_lights;  // 0x34
+};
+
+void Unk_00520f70(void);
+
+// from lb1 gameapi/apiobject_unk.cpp
+void FUN_0058df80(CHARACTERMODEL_s *layers, void *character_data, ANIMPACKET_s *packet, NUMTX *locator_matrices, GameObject_s *obj,
+                  Unk598220Effect *effect, i32 paused, f32 frametime, void (*footprint)(void *, void *, i32, i32),
+                  APIDEBRISSYS_s *debris_sys) {
+    i32 animation_id;
+    f32 animation_time;
+
+    if (paused != 0 || effect == 0) {
+        return;
+    }
+
+    if (packet->blending != 0 && packet->blend_animation_b >= 0 &&
+        packet->blend_animation_b < ((struct APICHARSYS_s *)apicharsys)->model_id_capacity &&
+        layers->model_data_b[packet->blend_animation_b] != 0) {
+        animation_id = packet->blend_animation_b;
+        animation_time = packet->blend_target_time;
+    } else if (packet->blending != 0 && packet->blend_animation_a >= 0 &&
+               packet->blend_animation_a < ((struct APICHARSYS_s *)apicharsys)->model_id_capacity &&
+               layers->model_data_b[packet->blend_animation_a] != 0) {
+        animation_id = packet->blend_animation_a;
+        animation_time = packet->blend_source_time;
+    } else if (packet->blending == 0 && packet->animation_index >= 0 &&
+               packet->animation_index < ((struct APICHARSYS_s *)apicharsys)->model_id_capacity &&
+               layers->model_data_b[packet->animation_index] != 0) {
+        animation_id = packet->animation_index;
+        animation_time = packet->current_time;
+    } else {
+        return;
+    }
+
+    for (; effect->character_id != -1; ++effect) {
+        i32 active;
+        i32 i;
+        i32 locator_count;
+        i32 position_count;
+        NUVEC position;
+        NUVEC locator_positions[20];
+        i32 locator_indices[20];
+
+        if (animation_id != effect->action_id) {
+            continue;
+        }
+
+        if (obj != 0) {
+            if ((effect->flags & 0x400) != 0 && (u8)obj->b24c == 255) {
+                continue;
+            }
+            if ((effect->flags & 0x10) != 0 && ((u8)obj->b24d & 2) == 0) {
+                continue;
+            }
+            if ((effect->flags & 0x40) != 0 && obj->is_underwater != 0) {
+                continue;
+            }
+            if ((effect->flags & 0x20) != 0 && obj->is_underwater == 0) {
+                continue;
+            }
+            if ((effect->flags & 0x80) != 0 && obj->intersects_water == 0) {
+                continue;
+            }
+            if ((effect->flags & 0x3000000) != 0 && (obj->b254 == 0 || ((u8)obj->b24d & 2) == 0)) {
+                continue;
+            }
+        } else if ((effect->flags & 0x3000000) != 0) {
+            continue;
+        }
+
+        active = 0;
+        if ((effect->flags & 4) != 0) {
+            active = 1;
+        } else if ((effect->flags & 8) != 0) {
+            if (effect->frame[1] > 1.0f && effect->frame[1] < effect->frame[0]) {
+                active = animation_time >= effect->frame[0] || animation_time <= effect->frame[1];
+            } else {
+                active = animation_time >= effect->frame[0] &&
+                         (effect->frame[1] <= 1.0f || (effect->frame[1] > effect->frame[0] && animation_time <= effect->frame[1]));
+            }
+        } else {
+            i32 event;
+            for (event = 0; event < 2; ++event) {
+                if (effect->frame[event] <= 1.0f) {
+                    continue;
+                }
+                if ((packet->flags & 8) == 0) {
+                    if (animation_time > effect->frame[event]) {
+                        if (packet->previous_time <= effect->frame[event] ||
+                            ((packet->flags & 2) != 0 && packet->previous_time > animation_time)) {
+                            active = 1;
+                        }
+                    } else if ((packet->flags & 2) != 0 && packet->previous_time > animation_time &&
+                               packet->previous_time <= effect->frame[event]) {
+                        active = 1;
+                    }
+                } else if (animation_time < effect->frame[event]) {
+                    if (packet->previous_time >= effect->frame[event]) {
+                        active = 1;
+                    }
+                } else if ((packet->flags & 2) != 0 && packet->previous_time < animation_time &&
+                           packet->previous_time >= effect->frame[event]) {
+                    active = 1;
+                }
+            }
+        }
+        if (active == 0) {
+            continue;
+        }
+
+        position.z = position.y = position.x = 0.0f;
+        locator_count = 0;
+        for (i = 0; i < 20; ++i) {
+            if ((effect->locators & (1 << i)) == 0 || layers->points_of_interest[i] == 0) {
+                continue;
+            }
+            locator_indices[locator_count] = i;
+            locator_positions[locator_count] = *(NUVEC *)&locator_matrices[i].m30;
+            if (locator_count == 0 || (effect->flags & 0x800) != 0) {
+                NuVecAdd(&position, &position, (NUVEC *)&locator_matrices[i].m30);
+            }
+            ++locator_count;
+        }
+        if (locator_count > 0 && (effect->flags & 0x800) != 0) {
+            NuVecScale(&position, &position, 1.0f / (f32)locator_count);
+        }
+        position_count = locator_count;
+        if ((effect->flags & 0x1000) != 0 && obj != 0) {
+            position.x = obj->position.x;
+            position.y = obj->collision_min.y;
+            position.z = obj->position.z;
+            position_count = 1;
+            locator_count = 0;
+        }
+        if (obj != 0) {
+            if (position_count == 0) {
+                locator_positions[0] = obj->position;
+                position = obj->position;
+                position_count = 1;
+                if ((effect->flags & 0x2000) != 0 && obj->f21c != 2000000.0) {
+                    position.y = obj->f21c + 0.005f;
+                } else if ((effect->flags & 0x4000) != 0 && obj->f220 != 2000000.0) {
+                    position.y = obj->f220 + 0.005f;
+                }
+            } else if ((effect->flags & 0x2000) != 0 && obj->f21c != 2000000.0) {
+                for (i = 0; i < locator_count; ++i) {
+                    locator_positions[i].y = obj->f21c + 0.005f;
+                }
+            } else if ((effect->flags & 0x4000) != 0 && obj->f220 != 2000000.0) {
+                for (i = 0; i < locator_count; ++i) {
+                    locator_positions[i].y = obj->f220 + 0.005f;
+                }
+            }
+        }
+
+        if (footprint != 0 && locator_count == 0 && (effect->flags & 0x3000000) != 0) {
+            footprint(&obj->position, obj, effect->flags & 0x1000000, 1);
+        } else if (footprint != 0 && position_count > 0 && (effect->flags & 0x3000000) != 0) {
+            for (i = 0; i < locator_count; ++i) {
+                i32 locator_index = locator_indices[i];
+                if (((struct CHARACTERMODEL_s *)obj->p50)->points_of_interest[locator_index] != 0) {
+                    footprint(&locator_matrices[locator_index], obj, effect->flags & 0x1000000, 0);
+                }
+            }
+        }
+
+        if (obj != 0) {
+            if (effect->bits_on != 0) {
+                obj->effect_flags |= effect->bits_on;
+            }
+            if (effect->bits_off != 0) {
+                obj->effect_flags &= ~effect->bits_off;
+            }
+        }
+        if (position_count > 0 && obj != 0 &&
+            (((effect->flags & 0x40) != 0 && obj->is_underwater != 0) || ((effect->flags & 0x20) != 0 && obj->is_underwater == 0))) {
+            continue;
+        }
+
+        if (obj != 0) {
+            if ((effect->flags & 0x100000) != 0) {
+                if (obj->velocity_magnitude < effect->minimum) {
+                    goto checkpoint;
+                }
+            } else if ((effect->flags & 0x40000) != 0) {
+                if (obj->horizontal_velocity_magnitude < effect->minimum) {
+                    goto checkpoint;
+                }
+            }
+            if ((effect->flags & 0x200000) != 0) {
+                if (obj->velocity_magnitude > effect->maximum) {
+                    goto checkpoint;
+                }
+            } else if ((effect->flags & 0x80000) != 0) {
+                if (obj->horizontal_velocity_magnitude > effect->maximum) {
+                    goto checkpoint;
+                }
+            }
+        }
+
+        if (position_count != 0 && effect->debris_id != -1 && effect->debris_id < debris_sys->capacity) {
+            if ((effect->flags & 1) != 0) {
+                i32 count = effect->particle_rate > 0
+                                ? ((effect->flags & 0x800000) != 0 ? ParticlesPerSecond(effect->particle_rate, frametime)
+                                                                   : ParticlesPerFrame(effect->particle_rate, frametime))
+                                : effect->particle_count;
+                if (count < 0) {
+                    count = 1;
+                }
+                if (count > 0 && (effect->random == 0 || (i32)(NuRandInt() >> 16) <= (effect->random << 8))) {
+                    if ((effect->flags & 0x1000) != 0) {
+                        if ((effect->flags & 0x400000) != 0 && obj != 0) {
+                            AddGameDebrisMom(debris_sys, effect->debris_id, &position, count, &obj->velocity);
+                        } else {
+                            AddGameDebrisRot(debris_sys, effect->debris_id, &position, count, 0, 0);
+                        }
+                    } else {
+                        u16 y_rotation = 0;
+                        u16 z_rotation = 0;
+                        if (obj != 0 && (effect->flags & 0x8000000) != 0) {
+                            z_rotation = 0x4000;
+                            y_rotation = obj->u246 + 0x4000;
+                        }
+                        if ((effect->flags & 0x800) != 0) {
+                            if ((effect->flags & 0x400000) != 0 && obj != 0) {
+                                AddGameDebrisMom(debris_sys, effect->debris_id, &position, count, &obj->velocity);
+                            } else {
+                                AddGameDebrisRot(debris_sys, effect->debris_id, &position, count, z_rotation, y_rotation);
+                            }
+                        } else if (locator_count != 0) {
+                            for (i = 0; i < locator_count; ++i) {
+                                if ((effect->flags & 0x400000) != 0 && obj != 0) {
+                                    NUVEC velocity;
+                                    NuVecSub(&velocity, &obj->position, &obj->v8c);
+                                    NuVecScale(&velocity, &velocity, 1.0f / frametime);
+                                    AddGameDebrisMom(debris_sys, effect->debris_id, &locator_positions[i], count, &velocity);
+                                } else if ((effect->flags & 0x4000000) != 0) {
+                                    AddGameDebrisMtx(debris_sys, effect->debris_id, &locator_positions[i], count, &locator_matrices[i]);
+                                } else {
+                                    AddGameDebrisRot(debris_sys, effect->debris_id, &locator_positions[i], count, z_rotation, y_rotation);
+                                }
+                            }
+                        } else {
+                            if ((effect->flags & 0x400000) != 0 && obj != 0) {
+                                AddGameDebrisMom(debris_sys, effect->debris_id, &position, count, &obj->velocity);
+                            } else {
+                                AddGameDebrisRot(debris_sys, effect->debris_id, &position, count, z_rotation, y_rotation);
+                            }
+                        }
+                    }
+                }
+            } else if ((effect->flags & 0x1000) != 0) {
+                AddGameDebris(debris_sys, effect->debris_id, &position);
+            } else if ((effect->flags & 0x800) != 0) {
+                AddGameDebris(debris_sys, effect->debris_id, &position);
+            } else if (locator_count != 0) {
+                for (i = 0; i < position_count; ++i) {
+                    AddGameDebris(debris_sys, effect->debris_id, &locator_positions[i]);
+                }
+            } else {
+                AddGameDebris(debris_sys, effect->debris_id, &position);
+            }
+        }
+    checkpoint:
+        Unk_00520f70();
+        if (APIObjPlaySfxByIdFn != 0 && obj != 0 && effect->sound_id != -1) {
+            APIObjPlaySfxByIdFn(effect->sound_id, (effect->flags & 0x8000) != 0 ? &obj->v80 : 0);
+        }
+    }
 }
 
 struct Unk598240Object {
@@ -2628,9 +3108,6 @@ extern i32 drawcharactermodel_restpose;
 extern i32 drawcharactermodel_noani;
 void FUN_00737d60(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h, i32 i);
 #define ANI(i) ((ANI3_HEADER *)model->model_data_b[i])
-void FUN_00598240(APICHARACTERMODEL *layers, void *character_data, ANIMPACKET_s *packet, NUMTX *locator_matrices, Unk598240Object *obj,
-                  Unk598240Effect *effect, i32 paused, f32 frametime, void (*footprint)(void *, void *, i32, i32),
-                  APIDEBRISSYS_s *debris_sys);
 extern void (*APIObjResetShadowMapRenderingFn)(void);
 void FUN_0059b860(struct CutDrawHier *hierarchy_, int world, int render_count, i16 *indices, int joints, int weights, int render_flags);
 extern void (*APIObjEnableShadowMapRenderingFn)(void);
@@ -2707,8 +3184,7 @@ i32 FUN_00591690(void *model_ptr, void *character_data, void *animation_ptr, voi
             far_clip *= (size - g_unk0095ea54) * g_unk0095ea58 + 1.0;
         }
         if ((object == NULL || (object->flags_1f8 & 0x200) == 0) &&
-            NuCameraClipTestExtents(&bounds_min, &bounds_max, matrix, far_clip, 0) == 0 &&
-            (object == NULL || (object->flags_1fc & 0x200000) == 0)) {
+            NuCameraClipTestExtents(&bounds_min, &bounds_max, matrix, far_clip, 0) == 0) {
             if (evaluate_only != 0) {
                 evaluate_only = 1;
             } else {
@@ -2778,8 +3254,8 @@ i32 FUN_00591690(void *model_ptr, void *character_data, void *animation_ptr, voi
             drawcharactermodel_locatorsupdated = 1;
 
             if (locator_matrices != NULL && paused == 0 && character_data != NULL && ((CHARACTERDATA *)character_data)->effects != NULL) {
-                FUN_00598240((APICHARACTERMODEL *)model, character_data, animation, locator_matrices, (Unk598240Object *)object,
-                             (Unk598240Effect *)((CHARACTERDATA *)apicharsys->char_data)[model->model_id].effects, 0, frametime,
+                FUN_0058df80((CHARACTERMODEL_s *)model, character_data, animation, locator_matrices, (GameObject_s *)object,
+                             (Unk598220Effect *)((CHARACTERDATA *)apicharsys->char_data)[model->model_id].effects, 0, frametime,
                              (void (*)(void *, void *, i32, i32))callback, (APIDEBRISSYS_s *)debris);
             }
 

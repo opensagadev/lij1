@@ -2,6 +2,7 @@
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "nu2api/PCInput.h"
 #include "lb1/nu2api/nucore/numem.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
@@ -126,7 +127,7 @@ struct PC_CONTROL_SCREEN {                  // size 0xec4
     u8 HasMissingBindings(void);
     void RefreshItems(void);
     void Register(PC_CONTROL_CONFIG *, VARIPTR *, VARIPTR *);
-    void Initialize(i32, i32, i32, u8);
+    void Initialize(i32, i32, i32);
     i32 HashConfiguration(void);
     void SaveConfiguration(void);
     i32 WaitForRelease(void);
@@ -147,6 +148,18 @@ struct PC_CONTROL_SCREEN {                  // size 0xec4
 
     void Draw(void);
 };
+
+extern "C" PC_INPUT_RUNTIME *PcInputGetRuntime(void);
+
+static inline i32 PortIsKeyboard(i32 port) {
+    if (port < 10) {
+        return 0;
+    }
+    if (port >= 14) {
+        return 0;
+    }
+    return 1;
+}
 
 // from lb1 legogame/pcbatman.cpp
 i32 PC_CONTROL_SCREEN::IsScreenActive(void) {
@@ -192,6 +205,10 @@ PC_CONTROL_SCREEN::PC_CONTROL_SCREEN() {
 }
 
 #define PC_CONTROL_FADE_OUT 3
+
+f32 Unk_InlineUser_00403e10(i32 angle) {
+    return NuSinApprox(angle);
+}
 
 void Unk_00404170(void) {
 }
@@ -258,14 +275,19 @@ void PC_CONTROL_SCREEN::BeginFadeOut(i32) {
     phase = PC_CONTROL_FADE_OUT;
 }
 
+// from lb1 batman/pccontrol_unk.cpp
+i32 PC_CONTROL_SCREEN::HashConfiguration(void) {
+    PC_INPUT_RUNTIME *runtime = PcInputGetRuntime();
+    i32 hash = runtime->HashAuxiliaryBindings();
+    hash = runtime->ConfigChecksumStep(hash, (u32)keyboard_deadzone);
+    for (i32 i = 0; i < 4; ++i) {
+        hash = runtime->ConfigChecksumStep(hash, (u32)deadzone[i]);
+    }
+    return hash;
+}
+
 i32 PcInput_HashAuxiliaryBindings(void);
 
-struct PC_INPUT_RUNTIME {
-    i32 ConfigChecksumStep(i32 previous, i32 value);
-    i32 IsActionBound(i32 port, i32 action, i32 auxiliary, i32 bank);
-};
-
-extern "C" PC_INPUT_RUNTIME *PcInputGetRuntime(void);
 extern "C" i32 PcInputMixConfigurationHash(i32 previous, i32 value);
 
 extern "C" void PcInputResetMouseMotion();
@@ -300,6 +322,82 @@ void PC_CONTROL_SCREEN::PlaySoundCallback(i32 sound_id) {
 void PC_CONTROL_SCREEN::ResetReleaseFrames(void) {
     release_frames = release_reset = 3;
     PcInputResetMouseMotion();
+}
+
+// from lb1 batman/pccontrol_unk.cpp
+u8 PC_CONTROL_SCREEN::PortAllowed(i32 player, i32 port, i32 allow_keyboard_sharing) {
+    i32 keyboard_used = 0;
+    if (port == ports[player]) {
+        return 1;
+    }
+    for (i32 i = 0; i < player_count; ++i) {
+        if (i != player) {
+            if (PortIsKeyboard(ports[i])) {
+                keyboard_used = 1;
+            }
+            if (port == ports[i]) {
+                return 0;
+            }
+        }
+    }
+    if (!allow_keyboard_sharing && keyboard_used && port >= 10 && port <= 13) {
+        return 0;
+    }
+    return 1;
+}
+
+// from lb1 batman/pccontrol_unk.cpp
+void PC_CONTROL_SCREEN::SaveConfiguration(void) {
+    i32 changed = 0;
+    PC_INPUT_RUNTIME *runtime = PcInputGetRuntime();
+    for (i32 i = 0; i < player_count; ++i) {
+        if (original_ports[i] < 0) {
+            continue;
+        }
+        i32 port = ports[i];
+        changed = 1;
+        PcInputSetDeadzone(port, (i32)deadzone[i]);
+        if (port >= 10 && port <= 13) {
+            PcInputSetAlternateDeadzone(port, (i32)keyboard_deadzone);
+        }
+        PcInputCopyBindings(port, 0, i);
+        PC_INPUT_CONFIG config;
+        runtime->ExportConfig(port, &config, 1, i, i);
+        runtime->PromotePrimaryConfig(&config);
+    }
+    if (changed) {
+        runtime->SaveConfiguration();
+    }
+}
+
+int NuPadGetPlayer(int pad);
+void NuPadMapPlayerToPort(i32 player, i32 port);
+void NuPadSetConnected(int pad, char connected);
+
+// from lb1 batman/unk_0051e8d0.cpp
+extern "C" void PcInputLoadPlayerConfigs(i32 player) {
+    PC_INPUT_RUNTIME *runtime = PcInputGetRuntime();
+    PC_INPUT_CONFIG config;
+    for (i32 port = 0; port < 14; ++port) {
+        i32 owner = NuPadGetPlayer(port);
+        if (runtime->devices[port].kind != 0 && (owner == -1 || owner == player)) {
+            PC_INPUT_CONFIG *found = runtime->FindConfig(3, port, player);
+            if (found == NULL) {
+                found = runtime->FindConfig(3, port, -1);
+                if (found == NULL) {
+                    continue;
+                }
+                runtime->InstallConfig(found, port, player, 1, player);
+                runtime->ExportConfig(port, &config, 1, player, player);
+                runtime->PromotePrimaryConfig(&config);
+                runtime->SaveConfiguration();
+                runtime->InstallConfig(&config, port, player, 0, -1);
+            }
+            NuPadMapPlayerToPort(player, port);
+            NuPadSetConnected(port, 1);
+            return;
+        }
+    }
 }
 
 extern "C" void PcInputSetDeadzone(i32 port, i32 value);
@@ -688,8 +786,114 @@ i32 PC_CtrlConfigGetPlayerPort(i32 player) {
     return pc_ctrl_port[player];
 }
 
+// from lb1 batman/pccontrol_unk.cpp
+void PC_CONTROL_SCREEN::RefreshItems(void) {
+    PC_INPUT_RUNTIME *runtime = PcInputGetRuntime();
+    PC_INPUT_CONFIG *configuration;
+    for (i32 i = 0; i < 2; ++i) {
+        configuration = runtime->FindConfig(1, ports[selected_player], i);
+        if (configuration) {
+            break;
+        }
+    }
+    PC_CONTROL_ROW *row;
+    for (i32 r = 0; r < row_count; ++r) {
+        row = &rows[r];
+        PC_CONTROL_ITEM *item = row->items;
+        for (i32 i = 0; i < row->count; ++i, ++item) {
+            item->flags &= 0x1f;
+            if (item->kind == 4) {
+                if (ports[selected_player] < 0 && (item->label == 0x28 || item->label == 0x2b)) {
+                    item->flags |= 0x80;
+                }
+                if (item->label == 0x28 && !configuration) {
+                    item->flags |= 0x80;
+                }
+                if (item->label == 0x2b && !PortIsKeyboard(ports[selected_player])) {
+                    item->flags |= 0x80;
+                }
+            }
+            if (item->kind == 2) {
+                if (!(ports[0] >= 0 && ports[0] < 10)) {
+                    item->flags |= 0x20;
+                }
+                if (!(ports[1] >= 0 && ports[1] < 10)) {
+                    item->flags |= 0x40;
+                }
+            }
+            if (item->kind == 0) {
+                item->unbound_player1 = ports[0] < 0;
+                item->unbound_player2 = ports[1] < 0;
+                item->unbound_selected = ports[selected_player] < 0;
+                if ((item->flags & 7) == 1) {
+                    item->label = 7;
+                }
+                if ((item->flags & 7) == 2) {
+                    item->label = 8;
+                }
+                if ((item->flags & 7) == 3) {
+                    item->label = 9;
+                }
+                if ((item->flags & 7) == 4) {
+                    item->label = 10;
+                }
+                if ((item->flags & 7) == 1 || (item->flags & 7) == 2) {
+                    if (ports[0] == 10 || ports[0] == 12) {
+                        item->flags |= 0x20;
+                    }
+                    if (ports[1] == 10 || ports[1] == 12) {
+                        item->flags |= 0x40;
+                    }
+                }
+                if (ports[selected_player] == 10 || ports[selected_player] == 12) {
+                    if ((item->flags & 7) == 3) {
+                        item->label = 0x29;
+                    }
+                    if ((item->flags & 7) == 4) {
+                        item->label = 0x2a;
+                    }
+                }
+                if ((item->command >= 4 && item->command <= 7) || (item->command >= 8 && item->command <= 11)) {
+                    if (PortIsKeyboard(ports[0])) {
+                        item->flags |= 0x20;
+                    }
+                    if (PortIsKeyboard(ports[1])) {
+                        item->flags |= 0x40;
+                    }
+                }
+                if (item->flags & 8) {
+                    if (PortIsKeyboard(ports[0])) {
+                        item->flags |= 0x20;
+                    }
+                    if (PortIsKeyboard(ports[1])) {
+                        item->flags |= 0x40;
+                    }
+                }
+            }
+            if (item->kind == 2) {
+                i32 player = selected_player;
+                if (!player) {
+                    if (item->flags & 0x20) {
+                        player = 1;
+                    }
+                } else if (item->flags & 0x40) {
+                    --player;
+                }
+                item->label = 0x22;
+                if (PortIsKeyboard(ports[player])) {
+                    item->label = 0x23;
+                }
+            }
+            if (((item->flags & 0x20) && selected_player == 0) || ((item->flags & 0x40) && selected_player != 0)) {
+                item->flags |= 0x80;
+            }
+        }
+    }
+    AdvanceSelection(row);
+}
+
 extern i32 PcInput_GetCtrlStringPlayer(void);
-extern "C" void PcInputSuppressKeyOne(u8 key);
+
 void NuPadMapPlayerToPort(i32 player, i32 port);
 extern "C" i32 NuKeyboard(i32 key);
 extern "C" u32 PcControlPressed[2];
@@ -709,7 +913,6 @@ extern "C" i32 PcInputCapturedPort(void);
 extern "C" i32 PcInputIsMouseDevice(i32 port);
 extern "C" void PcInputSetCapturedPort(i32 port);
 extern "C" struct PC_INPUT_CONFIG *PcInput_FindConfig(u8 mask, i32 port, i32 key);
-extern "C" void PcInputInstallConfig(void *config, i32 port, i32 key, i32 a, i32 b);
 
 extern "C" i32 PcInputCapturedPort(void);
 
@@ -820,10 +1023,9 @@ extern "C" char *PcInputDeviceName(i32 port);
 
 extern "C" void PcInputSetMouseField(i32 value);
 
-i32 PcInputForward00519260(i32 a, i32 b, char *c, i32 d, i32 e, i32 f, i32 g, char *h);
-
 // from saga-pc legoapi/control_setup.cpp
 void PC_CONTROL_SCREEN::Draw(void) {
+    PC_INPUT_RUNTIME *runtime = PcInputGetRuntime();
     u32 missing_colour = 0;
     if (!active) {
         return;
@@ -992,7 +1194,7 @@ void PC_CONTROL_SCREEN::Draw(void) {
                 char button[0x40];
                 if (port0 >= 0) {
                     if (!(item->flags & 0x20)) {
-                        PcInputForward00519260(port0, item->command, button, 1, 0, 1, 0, 0);
+                        runtime->ButtonName(port0, item->command, button, 1, 0, 1, 0, 0);
                         DrawText(button, (f32)(label_x - 0.6499999761581421), y, 0.0f, 0x40, 2.5f, brightness, binding0, 1, 0.45f);
                     }
                 } else if (show_empty0) {
@@ -1003,7 +1205,7 @@ void PC_CONTROL_SCREEN::Draw(void) {
                 if (player_count == 2) {
                     if (port1 >= 0) {
                         if (!(item->flags & 0x40)) {
-                            PcInputForward00519260(port1, item->command, button, 1, 1, 1, 0, 0);
+                            runtime->ButtonName(port1, item->command, button, 1, 1, 1, 0, 0);
                             DrawText(button, (f32)(label_x + 0.6499999761581421), y, 0.0f, 0x40, 2.5f, brightness, binding1, 1, 0.45f);
                         }
                     } else if (show_empty1) {
@@ -1111,6 +1313,59 @@ extern "C" i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second
 
 extern "C" void PcControlDraw(void) {
     PcControlScreen.Draw();
+}
+
+// from lb1 batman/levels_unk.cpp
+void PcControlInit(i32 count, i32 player, i32 resolve_bank) {
+    PcControlScreen.Initialize(count, player, resolve_bank);
+}
+
+int NuPadGetPort(int player);
+extern "C" i32 PcInputGetDeadzone(i32 port);
+extern "C" i32 PcInputGetAlternateDeadzone(i32 port);
+void PcInput_Call0051a230(i32 bank, i32 count);
+
+// from lb1 batman/pccontrol_unk.cpp
+void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank) {
+    if (!initialized || active) {
+        return;
+    }
+    if (count <= 0) {
+        player_count = 2;
+    } else {
+        player_count = count;
+    }
+    if (player >= 0) {
+        selected_player = player;
+    }
+    active = 1;
+    missing_binding = 0;
+    phase = 1;
+    for (i32 i = 0; i < player_count; ++i) {
+        ports[i] = NuPadGetPort(i);
+        original_ports[i] = ports[i];
+        if (ports[i] == -1) {
+            ports[i] = saved_ports[i];
+        } else {
+            PcInputCopyBindings(ports[i], 1, i);
+            deadzone[i] = (f32)PcInputGetDeadzone(ports[i]);
+            if (PortIsKeyboard(ports[i])) {
+                keyboard_deadzone = (f32)PcInputGetAlternateDeadzone(ports[i]);
+            }
+        }
+    }
+    config_hash = HashConfiguration();
+    RefreshItems();
+    for (i32 i = 0; i < 12; ++i) {
+        text[i].key = 0;
+    }
+    PcInputSuppressKeyOne(1);
+    if (resolve_bank >= 0) {
+        PcInput_Call0051a230(resolve_bank, player_count);
+    }
+    missing_binding = HasMissingBindings();
+    release_frames = release_reset = 3;
+    PcInputResetMouseMotion();
 }
 
 void Unk_00408220(void) {

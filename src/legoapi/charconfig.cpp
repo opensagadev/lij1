@@ -72,6 +72,16 @@ void CC_layers_medium(NUFPAR *parser) {
     }
 }
 
+void CC_layers_low(NUFPAR *parser) {
+    u32 *mask = &charconfig.runtime->layer_mask_low;
+    i32 count = CC_ReadLayerMask(parser, mask);
+}
+
+void CC_layers_dead(NUFPAR *parser) {
+    u32 *mask = &charconfig.runtime->layer_mask_dead;
+    i32 count = CC_ReadLayerMask(parser, mask);
+}
+
 void CC_ride_layersoff(NUFPAR *parser) {
     u32 *mask = &charconfig.runtime->ride_layers_off;
     i32 count = CC_ReadLayerMask(parser, mask);

@@ -18,6 +18,44 @@ extern "C" void *GizmoBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 extern "C" void PlatOnOff(i32 id, i32 on);
 extern u32 flagremaptab[32][2];
 
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+f32 Unk_InlineUser_005bece0(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_005bed80(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 u32 RemapTypeFlagToBlowupFlag(u32 flag) {
     i32 i;
     for (i = 0; i < 32; ++i) {
@@ -166,6 +204,18 @@ i32 Blowup_GetMaxGizmos(void *world_ptr) {
     return world != NULL ? world->current_level->max_gizmoblowups : 0;
 }
 
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+
+// from lb1 gameapi/gizmoblowups_unk.cpp
+void Blowup_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    for (i32 index = 0; index < world->gizmo_blowup_count; index++) {
+        if (NuStrLen(world->gizmo_blowups[index].name) != 0) {
+            AddGizmo(gizmo_sys, type_id, NULL, &world->gizmo_blowups[index]);
+        }
+    }
+}
+
 char *Blowup_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZMOBLOWUP_s *)gizmo->object)->name : NULL;
 }
@@ -211,6 +261,30 @@ i32 Blowup_GetNumOutputs(GIZMO *gizmo) {
 // from lb1 gameapi/gizmoblowups_unk.cpp
 void gizmoblowup_PreLoad(void *world_ptr, f32 value) {
     *(f32 *)((u8 *)world_ptr + 0x124) = value;
+}
+
+void GameAntinode_UnregisterAntiNode(void *system, void *node);
+
+void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible) {
+    blowup->visible = visible != 0;
+    if (blowup->platform_id != -1) {
+        PlatOnOff(blowup->platform_id, visible);
+    }
+    if (!blowup->visible && blowup->antinode != NULL) {
+        GameAntinode_UnregisterAntiNode(WORLD->game_antinode_sys, blowup->antinode);
+        blowup->antinode = NULL;
+    } else if (blowup->visible && blowup->antinode == NULL) {
+        blowup->b16 = 1;
+    }
+}
+
+// from lb1 gameapi/unk_005b2cc0.cpp
+void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible);
+
+void GizmoBlowup_GizmoSetVisibility(GIZMO *gizmo, i32 visible) {
+    if (gizmo != NULL) {
+        GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)gizmo->object, visible);
+    }
 }
 
 i32 Blowup_GetVisibility(GIZMO *gizmo) {

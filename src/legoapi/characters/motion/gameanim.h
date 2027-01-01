@@ -23,8 +23,8 @@ extern "C" {
     void BlendRootFn(NUMTX *, void *, NUVEC *, NUVEC *, NUVEC *, f32);
     GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *special, f32 start_frame, f32 end_frame, i32 append);
     i32 GameAnimSet_GetAveragePos(GAMEANIMSET *set, NUVEC *position, i32 frame_selection, i32 include_animated, i32 include_static);
-    i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET *set, NUVEC *centre, f32 *radius, i32 frame_selection, i32 include_animated,
-                                       i32 include_static);
+    i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET *set, NUVEC *centre, f32 *radius, f32 *radius_xz, i32 frame_selection,
+                                       i32 include_animated, i32 include_static);
     i32 GameAnimSet_GetVisibility(GAMEANIMSET *set);
     void GameAnimSet_SetVisibility(GAMEANIMSET *set, i32 visibility);
     void GameAnimSet_EvalAnim(GAMEANIMSET *set);

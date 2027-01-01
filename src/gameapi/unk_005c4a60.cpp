@@ -197,6 +197,69 @@ void Blowups_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     GizBlowup_InitTerrain();
 }
 
+i32 Blowup_GetMaxGizmos(void *world_ptr);
+void Blowup_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused);
+void GizmoBlowupEarlyUpdate(void *world_ptr, void *unused, f32 dt);
+void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt);
+void GizmoBlowupBurstDraw(void *world_ptr, void *unused, f32 dt);
+char *Blowup_GetGizmoName(GIZMO *gizmo);
+char *Blowup_GetOutputName(GIZMO *gizmo, i32 output_index);
+i32 Blowup_GetVisibility(GIZMO *gizmo);
+nuvec_s *GizmoBlowup_GetPos(GIZMO *gizmo);
+void *Blowup_AllocateProgressData(variptr_u *buffer, variptr_u *buffer_end);
+void Blowup_ClearProgress(void *world, void *progress_ptr);
+void Blowup_StoreProgress(void *world_ptr, void *unused, void *progress_ptr);
+void *gizmoblowup_reservebuffers(void *world_ptr);
+i32 gizmoblowup_Load(void *world_ptr, void *unused);
+void gizmoblowup_PreLoad(void *world_ptr);
+void GizmoBlowups_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
+void Blowups_Reset(void *world_ptr, void *unused, void *progress_ptr);
+i32 Blowup_GetOutput(GIZMO *gizmo, i32 a, i32 b);
+i32 Blowup_GetNumOutputs(GIZMO *gizmo);
+void GizmoBlowup_GizmoSetVisibility(GIZMO *gizmo, i32 visible);
+extern "C" i32 blowup_gizmotype_id;
+
+// from lb1 gameapi/gizmoblowups_unk.cpp
+ADDGIZMOTYPE *NewBlowup_RegisterGizmo(i32 type_id) {
+    static char *name = "blowup";
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = name;
+    addtype.prefix = "";
+    addtype.progress_size = sizeof(BLOWUPPROGRESS);
+    addtype.fns.get_max_gizmos_fn = Blowup_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = Blowup_AddGizmos;
+    addtype.fns.early_update_fn = GizmoBlowupEarlyUpdate;
+    addtype.fns.late_update_fn = GizmoBlowupLateUpdate;
+    addtype.fns.draw_fn = GizmoBlowupBurstDraw;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = Blowup_GetGizmoName;
+    addtype.fns.get_output_fn = Blowup_GetOutput;
+    addtype.fns.get_output_name_fn = Blowup_GetOutputName;
+    addtype.fns.get_num_outputs_fn = Blowup_GetNumOutputs;
+    addtype.fns.activate_fn = Blowup_Activate;
+    addtype.fns.activate_rev_fn = Blowup_ActivateRev;
+    addtype.fns.set_visibility_fn = GizmoBlowup_GizmoSetVisibility;
+    addtype.fns.get_visibility_fn = Blowup_GetVisibility;
+    addtype.fns.get_pos_fn = GizmoBlowup_GetPos;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.allocate_progress_data_fn = Blowup_AllocateProgressData;
+    addtype.fns.clear_progress_fn = Blowup_ClearProgress;
+    addtype.fns.store_progress_fn = Blowup_StoreProgress;
+    addtype.fns.reset_fn = Blowups_Reset;
+    addtype.fns.reserve_buffer_space_fn = gizmoblowup_reservebuffers;
+    addtype.fns.load_fn = gizmoblowup_Load;
+    addtype.fns.pre_load_fn = NULL;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = GizmoBlowups_AddLevelSfx;
+    blowup_gizmotype_id = type_id;
+    return &addtype;
+}
+
 i32 AvailableToPlayer(u32 character_flags, u32 ability_flags, u32 flags1144, i32 weapon, i32 (*fn)(struct GAMECHARACTERDATA_s *),
                       i32 require_all);
 void SetLevelLights(void *rtl_set, f32 scale);
@@ -216,7 +279,9 @@ struct Unk5d87d0Vec {
 };
 
 struct PLAYERITEMTYPE_s {
-    u8 gap0[0xf4 - 0x0];
+    u8 pad0[0x30 - 0x0];
+    u64 flags;
+    u8 pad38[0xf4 - 0x38];
     Unk5d87d0Vec v0f4;
     u8 pad100[0x10c - 0x100];
 };

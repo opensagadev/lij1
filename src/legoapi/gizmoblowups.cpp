@@ -49,7 +49,7 @@ struct GIZMOBLOWUPTYPE_s {
     f32 f94;                   // 0x94
     f32 f98;                   // 0x98
     f32 f9c;                   // 0x9c
-    u8 pada0[0xa4 - 0xa0];
+    u8 pada0_a0[4];
     i16 particle_types[9];          // 0xa4
     u16 count;                      // 0xb6
     u8 anti_node_data[0xdc - 0xb8]; // 0xb8
@@ -160,8 +160,18 @@ struct GIZMOBLOWUP_s {
     u8 b11d;       // 0x11d
     u8 b11e;       // 0x11e
     u8 b11f;       // 0x11f
-    u8 b120;       // 0x120
-    i8 b121;       // 0x121
+
+    union {
+        struct {
+            u8 b120; // 0x120
+            i8 b121;
+        };
+
+        struct {
+            u16 : 2;
+            u16 b122_10_120 : 1;
+        };
+    }; // 0x121
 
     union {
         struct {
@@ -243,6 +253,219 @@ void FUN_005c3120(WORLDINFO_s *world) {
     GizBlowup_InitTerrain();
 }
 
+extern i32 g_unk009c48d4;
+extern i32 g_unk00ac9380;
+extern i32 g_unk00ac9390;
+struct PLAYERITEMTYPE_s;
+
+struct PLAYERITEMPLACE_s {
+    i16 id;    // 0x00
+    u16 mask;  // 0x02
+    f32 off0;  // 0x04
+    f32 off1;  // 0x08
+    f32 off2;  // 0x0c
+    i32 rot0;  // 0x10
+    i32 rot1;  // 0x14
+    i32 rot2;  // 0x18
+    f32 scale; // 0x1c
+    u8 flags;  // 0x20
+    u8 pad21;  // 0x21
+    u8 pad22;  // 0x22
+    u8 pad23;  // 0x23
+};
+
+struct PLAYERITEMTYPE_s {
+    char name[0x20];              // 0x00
+    char bolt_type[0x10];         // 0x20
+    u64 flags;                    // 0x30
+    f32 hold_time;                // 0x38
+    f32 respawn_time;             // 0x3c
+    f32 lifetime;                 // 0x40
+    nuvec_s shoot_offset;         // 0x44
+    PLAYERITEMPLACE_s hold;       // 0x50
+    PLAYERITEMPLACE_s putaway[2]; // 0x74
+    i16 level_object;             // 0xbc
+    i16 throw_action;             // 0xbe
+    i16 bash_action;              // 0xc0
+    i16 idle_action;              // 0xc2
+    i16 in_action;                // 0xc4
+    i16 out_action;               // 0xc6
+    i16 shoot_action;             // 0xc8
+    i16 shootback_action;         // 0xca
+    i16 shootleft_action;         // 0xcc
+    i16 shootright_action;        // 0xce
+    i16 run_action;               // 0xd0
+    i16 walk_action;              // 0xd2
+    i16 tiptoe_action;            // 0xd4
+    i16 jump_action;              // 0xd6
+    i16 land_action;              // 0xd8
+    i16 sfx_pickup;               // 0xda
+    i16 sfx_putdown;              // 0xdc
+    i16 sfx_shoot;                // 0xde
+    i16 sfx_smash;                // 0xe0
+    i16 sfx_update;               // 0xe2
+    i16 sfx_putaway;              // 0xe4
+    i16 sfx_takeout;              // 0xe6
+    i16 sfx_bash;                 // 0xe8
+    u16 plug_mask;                // 0xea
+    i16 terrain_id;               // 0xec
+    u8 max_ammo;                  // 0xee
+    u8 bolt_id;                   // 0xef
+    i8 rating;                    // 0xf0
+    i8 putaway_count;             // 0xf1
+    u8 index;                     // 0xf2
+    u8 padff;                     // 0xf3
+    nuhspecial_s special;         // 0xf4
+    i16 gdeb_kill[3];             // 0x100
+    i16 pdeb_kill[3];             // 0x106
+};
+
+PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
+extern i16 g_unk009349d0;
+struct CHARACTERANIM_s;
+
+struct CHARACTERMODEL_s {
+    i16 model_id; // 0x00
+
+    union {
+        u8 flags; // 0x02
+        u8 area : 1;
+    }; // 0x02
+
+    u8 load_state;                       // 0x03
+    struct NUHGOBJ_EVAL *hierarchy;      // 0x04
+    CHARACTERANIM_s **animation_configs; // 0x08
+    void **animations;                   // 0x0c
+    void **model_data_c;                 // 0x10
+    void *points_of_interest[20];        // 0x14
+    i32 geometry_size;                   // 0x64
+    i32 animation_size;                  // 0x68
+};
+
+extern f32 g_unk00ac9384;
+
+// from lb1 gameapi/gizmoblowups_unk.cpp
+extern "C" struct GIZMOBLOWUP *GizmoBlowUpOpponent(struct gameobject_s *game_object_, f32 range, f32 extra_radius, f32 minimum_radius,
+                                                   i32 mode, i32 mask, i32 value, i32 require, i32 exclude, i32 no_sa8, i32 only) {
+    GIZMOBLOWUP_s *blowup = ((struct GIZMOBLOWUP_s *)WORLD->gizmo_blowups);
+    GIZMOBLOWUP_s *nearest;
+    f32 nearest_distance;
+    f32 distance;
+    nuvec_s delta;
+    i32 i;
+    f32 limit;
+    i32 behind;
+    if (blowup == NULL) {
+        return NULL;
+    }
+    g_unk00ac9380 = 0;
+    nearest_distance = range * range;
+    nearest = NULL;
+    for (i = 0; i < WORLD->gizmo_blowup_count; ++i, ++blowup) {
+        if (only != 0) {
+            blowup = (GIZMOBLOWUP_s *)only;
+            i = WORLD->gizmo_blowup_count;
+        }
+        u32 status = blowup->flags;
+        if ((status & 1) || !(status & 0x4000) || !(status & 0x800000) || !(status & 0x8000)) {
+            continue;
+        }
+        if ((((GameObject_s *)game_object_)->b1fc & 0x80) && blowup->platform_id != -1 &&
+            blowup->platform_id == ((GameObject_s *)game_object_)->supporting_platform_id &&
+            blowup->platform_id == ((GameObject_s *)game_object_)->s15b8) {
+            continue;
+        }
+        if ((blowup->draw_flags & 0x20) && g_unk009c48d4 == 0) {
+            continue;
+        }
+        if (g_unk00ac9390 == 0 && mode != 5 && blowup->sa8 != 0) {
+            continue;
+        }
+        if (mode == 5) {
+            PLAYERITEMTYPE_s *item = PlayerItemType_FindFromIx(blowup->type->b106);
+            if (item != NULL) {
+                if (((GameObject_s *)game_object_)->b24c != -1 && (item->flags & 0x2000000000ULL)) {
+                    continue;
+                }
+                if (item->flags & 0x40000000) {
+                    continue;
+                }
+            }
+        }
+        if (no_sa8 != 0 && blowup->sa8 != 0) {
+            continue;
+        }
+        if (mask != 0) {
+            if (value != 0) {
+                if ((mask & blowup->draw_flags) != value) {
+                    continue;
+                }
+            } else if (!(blowup->draw_flags & mask)) {
+                continue;
+            }
+        }
+        if (require != 0 && !(blowup->sa8 & require)) {
+            continue;
+        }
+        if (exclude != 0 && (blowup->draw_flags & exclude)) {
+            continue;
+        }
+        if (mode == 4 && !(blowup->draw_flags & 0x80)) {
+            continue;
+        }
+        if (mode == 5) {
+            if (((GameObject_s *)game_object_)->collision_max.y < blowup->bounds_min.y ||
+                ((GameObject_s *)game_object_)->collision_min.y > blowup->bounds_max.y) {
+                continue;
+            }
+            distance = NuVecXZDistSqr(&((GameObject_s *)game_object_)->v80, &blowup->mid_position, &delta);
+        } else {
+            if (((GameObject_s *)game_object_)->collision_max.y < blowup->bounds_min.y) {
+                continue;
+            }
+            distance = NuVecDistSqr(&((GameObject_s *)game_object_)->v80, &blowup->mid_position, &delta);
+        }
+        if (!(distance < nearest_distance)) {
+            continue;
+        }
+        if (mode == 2) {
+            nearest_distance = distance;
+            nearest = blowup;
+            g_unk00ac9380 = 0;
+            continue;
+        }
+        if (extra_radius > 0.0f) {
+            limit = ((GameObject_s *)game_object_)->radius + blowup->fb4 + extra_radius;
+            if (distance >= limit * limit) {
+                continue;
+            }
+            if (minimum_radius > 0.0f) {
+                limit = ((GameObject_s *)game_object_)->radius + blowup->fb4 + minimum_radius;
+                if (distance < limit * limit) {
+                    continue;
+                }
+            }
+        }
+        NuVecRotateY(&delta, &delta, -(*(u16 *)&((GameObject_s *)game_object_)->facing_angle));
+        if (delta.z >= 0.0f) {
+            behind = 1;
+            if (mode != 4 || g_unk009349d0 == -1 ||
+                ((struct CHARACTERMODEL_s *)((GameObject_s *)game_object_)->p50)->animations[g_unk009349d0] == NULL) {
+                continue;
+            }
+        } else {
+            behind = 0;
+        }
+        if (distance < nearest_distance) {
+            nearest = blowup;
+            nearest_distance = distance;
+            g_unk00ac9380 = behind;
+        }
+    }
+    g_unk00ac9384 = nearest_distance;
+    return (GIZMOBLOWUP *)nearest;
+}
+
 GIZMOBLOWUP *GizmoBlowUp_FindByName(WORLDINFO *world, char *name) {
     GIZMOBLOWUP *blowup = world->gizmo_blowups;
     i32 index;
@@ -255,8 +478,6 @@ GIZMOBLOWUP *GizmoBlowUp_FindByName(WORLDINFO *world, char *name) {
     }
     return NULL;
 }
-
-struct MoveObj;
 
 struct BoltTypeKw_s {
     char name[16];
@@ -287,6 +508,135 @@ struct BoltTypeKw_s {
     nuhspecial_s ref_glow_obj;
     nuhspecial_s shadow_obj;
 };
+
+extern i32 g_unk009c48d4;
+extern f32 g_unk009c31e0;
+extern f32 g_unk009c3314;
+extern u16 g_unk009c3214;
+extern u16 g_unk009c30ec;
+extern u16 g_unk009c30f0;
+extern i32 g_unk00934f14;
+extern "C" i32 StartupGameFlag0;
+struct BTWorld_s;
+extern i32 (*g_unk00ac93a8)(WORLDINFO_s *world, GameObject_s *object);
+struct SUIT_s;
+
+// from lb1 gameapi/gizmoblowups_unk.cpp
+void *FUN_005c3ba0(GameObject_s *object_, nuvec_s *position, nuvec_s *direction, f32 radius, f32 range_squared, i32 directional, i32 planar,
+                   i32 bolt_id, i32 require) {
+    GameObject_s *object = object_;
+    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+    BoltTypeKw_s *bolt = (struct BoltTypeKw_s *)BoltType_FindByID(bolt_id, (struct WORLDINFO_s *)(BTWorld_s *)world);
+    GIZMOBLOWUP_s *blowup = ((struct GIZMOBLOWUP_s *)world->gizmo_blowups);
+    GIZMOBLOWUP_s *nearest;
+    GIZMOBLOWUP_s *fallback;
+    f32 nearest_distance;
+    f32 near_range = g_unk009c31e0;
+    u16 near_angle = g_unk009c3214;
+    f32 far_range = g_unk009c3314;
+    u16 mid_angle = g_unk009c30ec;
+    u16 far_angle = g_unk009c30f0;
+    nuvec_s aim;
+    nuvec_s delta;
+    nuvec_s min;
+    nuvec_s max;
+    i32 count;
+    i32 i;
+    if (blowup == NULL) {
+        return NULL;
+    }
+    if (g_unk00ac93a8 != NULL && g_unk00ac93a8(world, object) != 0) {
+        return NULL;
+    }
+    nearest_distance = 100000000.0f;
+    nearest = NULL;
+    fallback = NULL;
+    aim = *direction;
+    min.x = position->x - radius;
+    min.z = position->z - radius;
+    max.x = position->x + radius;
+    max.z = position->z + radius;
+    if (directional != 0 && ((*(u64 *)((u8 *)bolt + 0x60)) & 0x20000)) {
+        aim.y = 0.0f;
+        NuVecNorm(&aim, &aim);
+    }
+    i32 target_count = world->blowup_target_count;
+    if (target_count > 0) {
+        count = target_count;
+    } else {
+        count = world->gizmo_blowup_count;
+    }
+    if (target_count == 0) {
+        blowup = ((struct GIZMOBLOWUP_s *)world->gizmo_blowups);
+    }
+    for (i = 0; i < count; ++i, ++blowup) {
+        f32 distance;
+        f32 dot;
+        u16 angle;
+        if (world->blowup_target_count != 0) {
+            blowup = ((struct GIZMOBLOWUP_s **)world->blowup_targets)[i];
+        }
+        if (require != 0 && !(blowup->draw_flags & require)) {
+            continue;
+        }
+        if (!(blowup->draw_flags & 0x8000) && (g_unk00934f14 == -1 || !(blowup->draw_flags & 0x42) || bolt_id != g_unk00934f14)) {
+            continue;
+        }
+        if (blowup->sa8 != 0 || blowup->type->b106 != -1) {
+            continue;
+        }
+        if (StartupGameFlag0 != 0 && (blowup->draw_flags & 0x42) && !((*(u64 *)((u8 *)bolt + 0x60)) & 0x200000000ULL)) {
+            continue;
+        }
+        u32 status = blowup->flags;
+        if ((status & 1) || !(status & 0x8800000) || !(status & 0x4000)) {
+            continue;
+        }
+        if ((blowup->draw_flags & 0x20) && g_unk009c48d4 == 0) {
+            continue;
+        }
+        if (blowup->mid_position.x < min.x || blowup->mid_position.x > max.x || blowup->mid_position.z < min.z ||
+            blowup->mid_position.z > max.z) {
+            continue;
+        }
+        distance =
+            planar == 0 ? NuVecDistSqr(&blowup->mid_position, position, &delta) : NuVecXZDistSqr(&blowup->mid_position, position, &delta);
+        if (!(distance < range_squared)) {
+            continue;
+        }
+        if (directional == 0) {
+            NuVecRotateY(&aim, &v001, NuAtan2D(blowup->mid_position.x - position->x, blowup->mid_position.z - position->z));
+        }
+        if ((*(u64 *)((u8 *)bolt + 0x60)) & 0x20000) {
+            delta.y = 0.0f;
+        }
+        NuVecNorm(&delta, &delta);
+        dot = NuVecDot(&delta, &aim);
+        if (distance < near_range && directional != 0) {
+            angle = near_angle;
+        } else if (distance < far_range) {
+            angle = mid_angle;
+        } else {
+            angle = far_angle;
+        }
+        if (!(dot > NuCosApprox(angle)) || !(distance < nearest_distance)) {
+            continue;
+        }
+        if (object != NULL && blowup == (GIZMOBLOWUP_s *)object->target1150) {
+            fallback = blowup;
+        } else {
+            nearest_distance = distance;
+            nearest = blowup;
+        }
+    }
+    if (nearest == NULL && fallback != NULL) {
+        nearest = fallback;
+    }
+    return nearest;
+}
+
+struct MoveObj;
+
 struct BTWorld_s;
 extern i32 (*g_unk00ac73b0)(WORLDINFO_s *world, MoveObj *object);
 

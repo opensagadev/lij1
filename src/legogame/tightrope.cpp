@@ -12,6 +12,139 @@ f32 Fabs_0062f2e0(f32 f) {
 }
 
 extern "C" {
+
+#include "lb1/legogame/leveldata_unk.h"
+    typedef struct TIGHTROPE_s TIGHTROPE;
+
+    // from lb1 gameapi/unk_00649750.cpp
+    void *TightRopes_ReserveBufferSpace(void *world_ptr) {
+        WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+        world->tightropes = NULL;
+        world->tightrope_count = 0;
+        if (((struct LEVELDATA_s *)world->current_level)->max_tightropes > 0) {
+            world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3;
+            world->tightropes = (TIGHTROPE *)world->giz_buffer.void_ptr;
+            world->giz_buffer.addr += ((struct LEVELDATA_s *)world->current_level)->max_tightropes * sizeof(TIGHTROPE);
+        }
+        return world->tightropes;
+    }
+
+    struct TightRopeWalker {
+        u8 pad0[0x9a8 - 0x0];
+        TIGHTROPE *tightrope; // 0x9a8
+        u8 pad9ac[0x9c5 - 0x9ac];
+        i8 context; // 0x9c5
+    };
+
+    extern i32 g_unk00933c68;
+    extern i32 g_unk00933c6c;
+    extern i32 g_unk00933c70;
+
+    void TightRope_Release(TightRopeWalker *obj) {
+        if ((g_unk00933c68 != -1 || g_unk00933c6c != -1 || g_unk00933c70 != -1) &&
+            (obj->context == g_unk00933c68 || obj->context == g_unk00933c6c || obj->context == g_unk00933c70) && obj->tightrope != NULL) {
+            obj->tightrope->active--;
+        }
+    }
+
+    struct TIGHTROPEPROGRESS_s {
+        u32 active[1];  // 0x00
+        u32 visible[1]; // 0x04
+    };
+    typedef struct TIGHTROPEPROGRESS_s TIGHTROPEPROGRESS;
+    extern "C" i32 NuAtan2D(f32 dx, f32 dy);
+
+    // from lb1 nu2api/numath/nuinline_scalar_unk.h
+    static f32 NuFabs(f32 f) {
+        u32 bits = *(u32 *)&f & 0x7fffffff;
+        return *(f32 *)&bits;
+    }
+
+    // from lb1 gameapi/unk_00649750.cpp
+    static void TightRope_Reset(TIGHTROPE *rope) {
+        NuVecSub(&rope->direction, &rope->end, &rope->start_position);
+        rope->angle = NuAtan2D(rope->direction.x, rope->direction.z);
+        f32 len = NuVecMag(&rope->direction);
+        rope->length = len;
+        NuVecScale(&rope->direction, &rope->direction, 1.0f / len);
+        rope->visible_5e = 1;
+        rope->active_5e = 1;
+        (*(f32 *)&rope->unknown_0060) = 0.0f;
+        rope->active = 0;
+        if (NuFabs(rope->direction.y) > 0.3f) {
+            rope->steep = 1;
+        }
+    }
+
+    // from lb1 gameapi/unk_00649750.cpp
+    void TightRopes_Reset(void *world_ptr, void *unused, void *progress_ptr) {
+        WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+        if (world == NULL) {
+            return;
+        }
+        TIGHTROPE *rope = world->tightropes;
+        if (rope == NULL) {
+            return;
+        }
+        TIGHTROPEPROGRESS *progress = (TIGHTROPEPROGRESS *)progress_ptr;
+        for (i32 i = 0; i < world->tightrope_count; i++, rope++) {
+            TightRope_Reset(rope);
+            if (progress != NULL && i < 32) {
+                i32 word = i / 32;
+                u32 bit = 1 << (i & 31);
+                rope->visible_5e = (progress->visible[word] & bit) != 0;
+                rope->active_5e = (progress->active[word] & bit) != 0;
+            }
+        }
+    }
+
+    extern "C" i32 EdFileReadInt(void);
+    extern "C" void EdFileRead(void *buf, i32 len);
+    extern "C" void EdFileReadNuVec(nuvec_s *out);
+
+    // from lb1 nu2api/numath/nuinline_scalar_unk.h
+    static void NuVecZeroInline(f32 *v) {
+        v[0] = v[1] = v[2] = 0.0f;
+    }
+
+    extern "C" u16 EdFileReadUnsignedShort(void);
+    extern "C" u8 EdFileReadUnsignedChar(void);
+    extern "C" char EdFileReadChar(void);
+
+    // from lb1 gameapi/unk_00649750.cpp
+    i32 TightRopes_Load(void *world_ptr, void *unused) {
+        WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+        if (world->tightrope_count == 0) {
+            i32 version = EdFileReadInt();
+            world->tightrope_count = EdFileReadInt();
+            for (i32 i = 0; i < world->tightrope_count; i++) {
+                EdFileRead(world->tightropes[i].name, 0x10);
+                EdFileReadNuVec(&world->tightropes[i].start_position);
+                EdFileReadNuVec(&world->tightropes[i].end);
+                if (version >= 4) {
+                    EdFileReadNuVec(&(*(struct nuvec_s *)&world->tightropes[i].start_pitch));
+                    EdFileReadNuVec(&(*(struct nuvec_s *)&world->tightropes[i].unknown_0024));
+                } else {
+                    NuVecZeroInline(&(*(struct nuvec_s *)&world->tightropes[i].start_pitch).x);
+                    NuVecZeroInline(&(*(struct nuvec_s *)&world->tightropes[i].unknown_0024).x);
+                }
+                if (version >= 2) {
+                    world->tightropes[i].s4c = EdFileReadUnsignedShort();
+                    world->tightropes[i].s4e = EdFileReadUnsignedShort();
+                    world->tightropes[i].s50 = EdFileReadUnsignedShort();
+                    world->tightropes[i].s52 = EdFileReadUnsignedShort();
+                    world->tightropes[i].b54 = EdFileReadUnsignedChar();
+                    world->tightropes[i].b55 = EdFileReadUnsignedChar();
+                    if (version >= 3) {
+                        world->tightropes[i].b56 = EdFileReadChar();
+                    }
+                }
+            }
+            return 1;
+        }
+        return 0;
+    }
+
     TIGHTROPE_s *TightRope_FindNearest(NUVEC *position, WORLDINFO *world, i32 *endpoint, f32 *distance_squared) {
         TIGHTROPE_s *rope = world->tightropes;
         TIGHTROPE_s *nearest = NULL;

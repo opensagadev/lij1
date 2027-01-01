@@ -8,6 +8,7 @@
 #include "lb1/gameapi/gameapi_types.h"
 #include "lb1/gameapi/sfx_unk.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -123,6 +124,52 @@ extern "C" GAMECAMERA *GameCam;
 extern "C" void GameCam_Judder(GAMECAMERA *camera, f32 amount, i32 axis, NUVEC *source);
 extern "C" void NewRumbleAllPlayers(f32 a, f32 b, i32 c, i32 d);
 
+f32 Unk_InlineUser_00435c10(f32 f) {
+    return NuFabs(f);
+}
+
+f32 Unk_InlineUser_00435c30(f32 a, f32 b) {
+    return NuFdiv(a, b);
+}
+
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+f32 Unk_InlineUser_00435c80(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_00435d40(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 // from lb1 legogame/players_unk.cpp
 void CreatureCrate_Stop(PART_s *part) {
     GameObject_s *obj = part->objd4;
@@ -154,6 +201,238 @@ void FUN_00435ea0(CC_Part_s *part, f32 elapsed) {
 i32 FUN_00435ef0(CC_Part_s *part) {
     if (part->f21c > 0.0f) {
         return 0;
+    }
+    return 1;
+}
+
+typedef void (*PART_ACTION)(PART_s *part);
+typedef void (*PART_MOVE)(PART_s *part, f32 elapsed);
+typedef void (*PART_KILL)(PART_s *part, i32 mode);
+typedef i32 (*PART_DRAW)(PART_s *part);
+struct AddPartLightData;
+
+struct AddPartParams {
+    NUMTX *matrix;                   // 0x00
+    NUVEC *position;                 // 0x04
+    NUVEC *velocity;                 // 0x08
+    struct GameObject_s *owner;      // 0x0c
+    struct GameObject_s *recipient;  // 0x10
+    f32 start_radius;                // 0x14
+    f32 end_radius;                  // 0x18
+    f32 gravity;                     // 0x1c
+    f32 bounce;                      // 0x20
+    nuhspecial_s *special;           // 0x24
+    i32 part_id;                     // 0x28
+    u32 flags;                       // 0x2c
+    PART_ACTION callback_30;         // 0x30
+    PART_MOVE move_fn;               // 0x34
+    PART_ACTION deflect_fn;          // 0x38
+    PART_ACTION impact_fn;           // 0x3c
+    PART_ACTION collision_fn;        // 0x40
+    PART_KILL kill_fn;               // 0x44
+    PART_ACTION unknown_fn_48;       // 0x48
+    PART_ACTION update_fn;           // 0x4c
+    PART_ACTION stop_fn;             // 0x50
+    PART_ACTION destroy_fn;          // 0x54
+    PART_DRAW draw_fn;               // 0x58
+    i32 effect_id_5c;                // 0x5c
+    i32 *debris_handle;              // 0x60
+    i32 trail_effect_a;              // 0x64
+    i32 trail_effect_b;              // 0x68
+    f32 trail_rate_a;                // 0x6c
+    f32 trail_rate_b;                // 0x70
+    i32 impact_effect;               // 0x74
+    i32 impact_part;                 // 0x78
+    i32 kill_effect;                 // 0x7c
+    f32 effect_scale;                // 0x80
+    i32 word_84;                     // 0x84
+    i32 word_88;                     // 0x88
+    f32 float_8c;                    // 0x8c
+    i32 *lighting_handle;            // 0x90
+    i32 lighting_id;                 // 0x94
+    f32 lifetime;                    // 0x98
+    f32 time_step;                   // 0x9c
+    u32 hostility_group;             // 0xa0
+    AddPartLightData *lighting_data; // 0xa4
+    f32 lighting_scale_x;            // 0xa8
+    f32 lighting_scale_y;            // 0xac
+    f32 lighting_scale_z;            // 0xb0
+    f32 fade_time;                   // 0xb4
+    u32 rotation_parameters[6];      // 0xb8
+    f32 model_scale;                 // 0xd0
+    u8 flicker_flags;                // 0xd4
+};
+
+extern i32 g_unk009b5598;
+int NuSpecialExistsFn(nuhspecial_s *sp);
+extern AddPartParams Default_ADDPART;
+PART_s *AddPart(AddPartParams *params);
+i32 ObjHitObj_Flags(GameObject_s *obj);
+
+// from lb1 batman/players_unk.cpp
+void CreateCrateDebrisPart(GameObject_s *obj, f32 y_offset, f32 arg3) {
+    if (0) {
+        // Something in this object calls these and the call is optimised out: the
+        // original has a copy of each. Which function it is isn't known.
+        NuFdiv(0, 0);
+        NuCosApprox(0);
+    }
+    nuvec_s velocity = {0.0f, 0.0f, 0.0f};
+    numtx_s matrix;
+    AddPartParams parameters;
+    PART_s *part;
+    i32 index = g_unk009b5598 ? 0xff : 0x11a;
+    if (NuSpecialExistsFn(&WORLD->lev_objs[index].special) == 0) {
+        return;
+    }
+    NuMtxSetTranslation(&matrix, &obj->v80);
+    matrix.m31 += y_offset;
+    parameters = Default_ADDPART;
+    parameters.matrix = &matrix;
+    parameters.velocity = &velocity;
+    parameters.start_radius = 0.1f;
+    parameters.end_radius = 0.1f;
+    parameters.special = &WORLD->lev_objs[index].special;
+    parameters.time_step = FRAMETIME;
+    parameters.gravity = -2.0f;
+    parameters.flags = 0x313;
+    parameters.owner = obj;
+    parameters.draw_fn = (i32(*)(PART_s *))FUN_00435ef0;
+    parameters.move_fn = (void (*)(PART_s *, f32))FUN_00435ea0;
+    parameters.stop_fn = CreatureCrate_Stop;
+    part = AddPart(&parameters);
+    if (part == NULL) {
+        return;
+    }
+    part->force_flags = ObjHitObj_Flags(obj);
+    if (arg3 > 0.0f) {
+        part->item_lifetime = arg3;
+    } else {
+        part->move_callback = 0;
+        part->draw_callback = 0;
+        part->item_lifetime = 0.0f;
+    }
+    obj->flags1fc &= ~0x1000;
+    obj->b3ce = 3;
+}
+
+struct ANIMPACKET_s;
+
+struct HitModel_00437890 {
+    u8 pad0[0xc];
+    void **animations; // 0x0c
+};
+
+struct HitObject_00437890 {
+    u8 pad0[0x8];
+    i32 anim_packet; // 0x08
+    u8 padc[0x50 - 0xc];
+    HitModel_00437890 *model; // 0x50
+    u8 pad54[0x58 - 0x54];
+    u16 facing_angle;          // 0x58
+    u16 movement_facing_angle; // 0x5a
+    u8 pad5c[0x80 - 0x5c];
+    nuvec_s collision_position; // 0x80
+    u8 pad8c[0x246 - 0x8c];
+    u16 movement_angle; // 0x246
+    u8 pad248[0x24c - 0x248];
+    i8 player_index; // 0x24c
+    u8 pad24d[0x980 - 0x24d];
+    f32 context_timer; // 0x980
+    u8 pad984[0x994 - 0x984];
+    HitObject_00437890 *force_target; // 0x994
+    u8 pad998[0x9ba - 0x998];
+    i16 context_animation; // 0x9ba
+    u8 pad9bc[0x9c5 - 0x9bc];
+    i8 context; // 0x9c5
+    u8 pad9c6[0x1298 - 0x9c6];
+    u8 jump_variant; // 0x1298
+    u8 pad1299[0x1370 - 0x1299];
+    u32 flags1370;
+    u8 pad1374[0x137c - 0x1374];
+    u32 flags137c;
+    u8 pad1380[0x150c - 0x1380];
+    i16 character_id; // 0x150c
+};
+struct GameObject_s;
+extern i32 g_unk00933cf0;
+void Player_ClearContext(GameObject_s *object, i32 mode);
+void Player_ResetContexts(GameObject_s *object);
+void SetFlicker(GameObject_s *object, float duration);
+extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+extern "C" f32 AnimDuration(i32 id, i32 animation, f32 a, f32 b, i32 c);
+extern "C" i32 NuAtan2D(f32 y, f32 x);
+
+// from lb1 batman/players_unk.cpp
+void PlayerTakeHit(GameObject_s *obj, GameObject_s *attacker_) {
+    HitObject_00437890 *object = (HitObject_00437890 *)obj;
+    HitObject_00437890 *attacker = (HitObject_00437890 *)attacker_;
+    i32 animation;
+    if (object->player_index != -1) {
+        return;
+    }
+    animation = -1;
+    if (object->jump_variant == 1 && object->model->animations[0x3e] != NULL) {
+        animation = 0x3e;
+    } else if (object->jump_variant != 1 && object->model->animations[0x3d] != NULL) {
+        animation = 0x3d;
+    }
+    if (animation != -1 && (object->flags137c & 0x1000) == 0 && (g_unk00933cf0 == -1 || object->context != g_unk00933cf0)) {
+        i32 saved = object->jump_variant;
+        f32 duration;
+        if (object->context == 0x1b && object->force_target != NULL && object->force_target->context == 0x1c) {
+            object->force_target->context = -1;
+        }
+        Player_ClearContext(obj, 1);
+        Player_ResetContexts(obj);
+        object->context = 0x15;
+        object->context_animation = (i16)animation;
+        ResetAnimPacket((ANIMPACKET_s *)&object->anim_packet, animation);
+        duration = AnimDuration(object->character_id, object->context_animation, 0.0f, 0.0f, 1);
+        object->context_timer = duration;
+        if (duration <= 0.0f) {
+            object->context_timer = 1.0f;
+        }
+        object->jump_variant = saved;
+        SetFlicker(obj, 0.4f);
+        if (attacker != NULL) {
+            object->facing_angle = object->movement_facing_angle = object->movement_angle =
+                NuAtan2D(attacker->collision_position.x - object->collision_position.x,
+                         attacker->collision_position.z - object->collision_position.z);
+        }
+    } else if ((object->flags1370 & 0x20000000) != 0) {
+        Player_ClearContext(obj, 1);
+        Player_ResetContexts(obj);
+    }
+}
+
+struct GameObject_s;
+extern "C" nuvec_s v000;
+extern "C" void ReleaseTakeOver(GameObject_s *obj, i32 mode);
+extern i32 g_unk00933cf0;
+
+struct Object_00437aa0 {
+    u8 pad0[0x68];
+    nuvec_s velocity; // 0x68
+    u8 pad74[0x97c - 0x74];
+    f32 f97c;
+    u8 pad980[0x9c5 - 0x980];
+    i8 context; // 0x9c5
+    u8 pad9c6[0x137c - 0x9c6];
+    u32 flags137c;
+};
+
+i32 FUN_00437aa0(Object_00437aa0 *object) {
+    object->velocity = v000;
+    if ((object->flags137c & 0x1000) == 0 && (g_unk00933cf0 == -1 || object->context != g_unk00933cf0)) {
+        ReleaseTakeOver((GameObject_s *)object, 1);
+        object->flags137c |= 0x1000;
+        object->context = 0x1e;
+        object->f97c = 10.0f;
+        return 1;
+    }
+    if (object->f97c < 9.25f) {
+        object->f97c = 9.25f;
     }
     return 1;
 }

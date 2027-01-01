@@ -33,6 +33,20 @@ typedef struct TORPEDOPACKET { // size 0x88
 static TORPEDOPACKET TorpedoPackets[16] = {0};
 
 #include <string.h>
+#include "lb1/nu2api/numath/nuinline_unk.h"
+#include "lb1/nu2api/numath/numtx_inline_unk.h"
+
+void Unk_InlineUser_00500d00(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
+
+void Unk_InlineUser_00500d50(f32 *dst, f32 *src) {
+    NuMtxCopyInline(dst, src);
+}
+
+void Unk_InlineUser_00500e90(f32 *m, i32 a) {
+    NuMtxRotateYInline(m, a);
+}
 
 // from saga-pc legogame/torpedo.cpp
 extern "C" void InitTorpedoPackets(void) {

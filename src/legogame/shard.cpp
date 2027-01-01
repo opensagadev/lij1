@@ -52,20 +52,27 @@ void *Shards_ReserveBufferSpace(void *world_ptr) {
     return world->shards;
 }
 
+typedef struct SHARDSYS_s {
+    i16 *level_objects;                                          // 0x00, one for each model
+    void (*get_target)(struct gameobject_s *obj, NUVEC *target); // 0x04
+    i32 model_count;                                             // 0x08
+} SHARDSYS;
+
+extern SHARDSYS *ShardSys;
+
 static void ShardInitRecord(WORLDINFO *world, SHARD_s *shard) {
     i32 attempt;
     shard->state_flags = (shard->state_flags & ~(SHARD_COLLECTED | SHARD_DRAWN)) | SHARD_ACTIVE | SHARD_VISIBLE;
-    shard->model_index = (i16)(qrand() / 9363);
-    for (attempt = 0; attempt < 7; ++attempt) {
-        if (world->level_objects[shard->model_index + 65].active != 0) {
+    shard->model_index = (i16)(qrand() / (0xffff / ShardSys->model_count + 1));
+    for (attempt = 0; attempt < ShardSys->model_count; ++attempt) {
+        if (world->level_objects[ShardSys->level_objects[shard->model_index]].active != 0) {
             break;
         }
         ++shard->model_index;
-        if (shard->model_index == 7) {
+        if (shard->model_index == ShardSys->model_count) {
             shard->model_index = 0;
         }
     }
-    shard->model_index += 65;
     shard->spin_angle = (u16)qrand();
     shard->collection_time = 0.0f;
     shard->state_flags &= ~(SHARD_COLLECTING | SHARD_RANDOM_OFFSET);

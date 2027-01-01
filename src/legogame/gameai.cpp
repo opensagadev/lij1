@@ -351,6 +351,115 @@ void GameAISysSetGame(void) {
     }
 }
 
+struct AIACTIONENTRY_s;
+struct AICONDITIONENTRY_s;
+void RegisterAIScriptActions(AIACTIONENTRY_s *);
+char FindStoryCharByName(char *name);
+char SpecialRouteCharacterTypeID(char *name);
+i32 LevelCharacterGlobalID(u8 index);
+i16 FindCharItemByName(i32 a, const char *name);
+extern AIACTIONENTRY_s g_unk0090e040[];
+extern AICONDITIONENTRY_s g_unk0090d6b8[];
+void FUN_00678ea0(AICONDITIONENTRY_s *entries);
+void FUN_0067d570(u8 (*function)(char *));
+void FUN_0067d580(void *function);
+void FUN_0067d590(void *function);
+void FUN_0067d5a0(void *function);
+void FUN_0067d5b0(void *function);
+void FUN_0067d5c0(void *function);
+void FUN_0067d5d0(void *function);
+void FUN_0067d5f0(void *function);
+void FUN_0067d600(void *function);
+void FUN_0067d610(void *function);
+void FUN_0067d6a0(void *function);
+void FUN_0067d6b0(void *function);
+void FUN_0067d6c0(void *function);
+void FUN_0067d6d0(void *function);
+void FUN_0067d640(void *function);
+void FUN_0067d670(void *function);
+void FUN_0067d680(void *function);
+void FUN_0067d690(void *function);
+void FUN_0067d620(void *function);
+void FUN_0067d630(void *function);
+void SetUnk00ad78b8(i32 function);
+void SetUnk00ad78bc(i32 function);
+extern "C" void Indy_GameAISysInit(void);
+extern "C" void StarWars_GameAISysInit(void);
+extern "C" void Batman_GameAISysInit(void);
+char *FUN_00442d90(u8 index);
+char *FUN_00442de0(u8 index);
+i32 FUN_00443050(char *name);
+char *FUN_004431d0(i32 id);
+void *FUN_00443200(i32 id);
+extern "C" void ClearAICreatures(void);
+f32 FUN_00443360(i32 id);
+f32 FUN_00443390(i32 id);
+f32 FUN_004433c0(i32 id);
+f32 FUN_004433f0(i32 id);
+const char *FUN_00442f30(i32 a, i16 b);
+extern const char *(*g_unk00ad78a4)(i32, i16);
+extern i32 (*g_unk00ad78a8)(i32, char *);
+extern i32 g_unk009b5598;
+extern i32 g_unk00935184;
+extern "C" f32 default_path_heighttol;
+extern u8 AiLoadActivationDifficulty;
+extern f32 AiLoadMinimumRespawnTime;
+extern f32 AiLoadMaximumRespawnTime;
+
+void FUN_004e6fc0(void);
+extern "C" void SetScriptErrorLevel(u32);
+
+void FUN_00443bb0(void) {
+    RegisterAIScriptActions(g_unk0090e040);
+    FUN_00678ea0(g_unk0090d6b8);
+    FUN_0067d570((u8(*)(char *))FindStoryCharByName);
+    if (g_unk009b5598 != 0) {
+        FUN_0067d580(SpecialRouteCharacterTypeID);
+    }
+    FUN_0067d590(FUN_00442d90);
+    if (g_unk009b5598 != 0) {
+        FUN_0067d5a0(FUN_00442de0);
+    }
+    FUN_0067d5b0(LevelCharacterGlobalID);
+    FUN_0067d5c0(FUN_00443050);
+    FUN_0067d5d0(FUN_004431d0);
+    FUN_0067d5f0(FUN_00443200);
+    FUN_0067d600(ClearAICreatures);
+    FUN_0067d610(GetCharacterGoalSpeed);
+    FUN_0067d6a0(FUN_00443360);
+    FUN_0067d6b0(FUN_00443390);
+    FUN_0067d6c0(FUN_004433c0);
+    FUN_0067d6d0(FUN_004433f0);
+    FUN_0067d640(FUN_00443710);
+    FUN_0067d670(GameAIActionParseSpeed);
+    FUN_0067d680(FUN_00443850);
+    FUN_0067d690(AIBigJumpToDestination);
+    FUN_0067d620(GameFindAlternativeSpecialObject);
+    FUN_0067d630(GameAPIOBJECTFromObjID);
+    SetUnk00ad78b8((i32)GetNamedAPIObject);
+    SetUnk00ad78bc((i32)FUN_00443600);
+    if (g_unk00935184 != 0) {
+        g_unk00ad78a4 = FUN_00442f30;
+        g_unk00ad78a8 = (i32(*)(i32, char *))FindCharItemByName;
+    }
+    default_path_heighttol = 0.2f;
+    AiLoadActivationDifficulty = 1;
+    AiLoadMinimumRespawnCount = 0;
+    AiLoadMinimumRespawnTime = 0.0f;
+    AiLoadMaximumRespawnCount = 0;
+    AiLoadMaximumRespawnTime = 0.0f;
+    SetScriptErrorLevel(1);
+    AIPathCnxHelperSysInitFn = NULL;
+    if (StartupGameFlag0 != 0) {
+        Indy_GameAISysInit();
+    } else if (StartupGameFlag1 != 0) {
+        StarWars_GameAISysInit();
+    } else {
+        Batman_GameAISysInit();
+    }
+    FUN_004e6fc0();
+}
+
 typedef struct AIACTIONENTRY_s {
     char *name;    // 0x0
     void *eval_fn; // 0x4
@@ -666,6 +775,7 @@ struct AILOCATORSET_s {
 struct AIAREA_s {
     u8 pad0[0x40 - 0x0];
 };
+struct AILOCALMESSAGE_s;
 
 struct Unk_AIPacketObj {
     u8 pad0[0x4 - 0x0];
@@ -746,6 +856,119 @@ struct AISYS_s {                  // size 0x16a4
     APIOBJECT_s *player_2; // 0x169c
     nugscn_s *scene;       // 0x16a0
 };
+
+void *CutScene_FindInst(cutsys_s *system, char *name);
+struct Unk005cab70Obj;
+char *FUN_005cab70(Unk005cab70Obj *obj, const char *name);
+struct GIZDIG_s;
+GIZDIG_s *GizDigs_FindDig(WORLDINFO_s *world, char *name);
+extern i32 grapple_gizmotype_id;
+NULISTLNK *NuListGetHead(NULISTHDR *list);
+struct NuListHdrView;
+struct NuListLnkView;
+extern "C" void NuListRemove(NuListHdrView *list, NuListLnkView *node);
+extern "C" void NuListAppend(NuListHdrView *list, NuListLnkView *node);
+
+// from lb1 legogame/gameai_unk.cpp
+Ai447fb0Controller *FUN_00443eb0(Ai447fb0System *system, Ai447fb0Ai *ai, AIPATH_s *path, char *from, char *to, i32 target_type,
+                                 char *target_name, i32 fake_animation_id, i32 gizmo_output) {
+    nuhspecial_s special;
+    Ai447fb0Controller *controller = NULL;
+    void *target = NULL;
+    void *connection;
+    GIZMO *gizmo;
+    i32 direction;
+    u8 index;
+
+    memset(&special, 0, sizeof(special));
+    if (system != NULL && from != NULL && to != NULL) {
+        connection = AIPAthFindPathCnx((AISYS *)ai, (AIPATH *)path, from, to, &direction);
+        if (connection != NULL) {
+            switch (target_type) {
+                case 0:
+                    if (target_name != NULL) {
+                        NuSpecialFind((NUGSCN *)ai->scene, &special, target_name, 1);
+                    }
+                    break;
+                case 1:
+                    target = CutScene_FindInst((cutsys_s *)WORLD->cutscene_sys, target_name);
+                    break;
+                case 2:
+                    target = FUN_005cab70((Unk005cab70Obj *)WORLD, target_name);
+                    break;
+                case 11:
+                    target = GizDigs_FindDig(WORLD, target_name);
+                    break;
+                case 3:
+                    target = GizmoFindByName(WORLD->gizmo_sys, -1, target_name);
+                    break;
+                case 4:
+                    gizmo = GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, target_name);
+                    if (gizmo != NULL) {
+                        target = gizmo->object;
+                    }
+                    break;
+                case 5:
+                    if (fake_animation_id < 0 || fake_animation_id >= 1) {
+                        return NULL;
+                    }
+                    break;
+                case 6:
+                    target = (void *)FlowBoxFindByName((struct GIZFLOW *)WORLD->giz_flow, target_name);
+                    break;
+                case 7:
+                    gizmo = GizmoFindByName(WORLD->gizmo_sys, force_gizmotype_id, target_name);
+                    if (gizmo != NULL) {
+                        target = gizmo->object;
+                    }
+                    break;
+                case 8:
+                    gizmo = GizmoFindByName(WORLD->gizmo_sys, obstacle_gizmotype_id, target_name);
+                    if (gizmo != NULL) {
+                        target = gizmo->object;
+                    }
+                    break;
+                case 9:
+                    gizmo = GizmoFindByName(WORLD->gizmo_sys, zipup_gizmotype_id, target_name);
+                    if (gizmo != NULL) {
+                        target = gizmo->object;
+                    }
+                    break;
+                case 10:
+                    gizmo = GizmoFindByName(WORLD->gizmo_sys, grapple_gizmotype_id, target_name);
+                    if (gizmo != NULL) {
+                        target = gizmo->object;
+                    }
+                    break;
+            }
+        }
+        if (target != NULL || NuSpecialExistsFn(&special) != 0 || target_type == 5) {
+            controller = (Ai447fb0Controller *)NuListGetHead(&system->available);
+            if (controller != NULL) {
+                NuListRemove((NuListHdrView *)&system->available.head, (NuListLnkView *)controller);
+                NuListAppend((NuListHdrView *)&system->active.head, (NuListLnkView *)controller);
+                for (index = 0; index < ai->path_sys->count; ++index) {
+                    if (ai->path_sys->paths[index] == (void *)path) {
+                        controller->path_index = index;
+                        break;
+                    }
+                }
+                controller->connection = connection;
+                controller->direction = direction;
+                controller->gizmo_output = gizmo_output;
+                if (target != NULL) {
+                    controller->target = target;
+                } else if (NuSpecialExistsFn(&special) != 0) {
+                    controller->special = special;
+                } else {
+                    controller->fake_animation_id = fake_animation_id;
+                }
+                controller->target_type = (u8)target_type;
+            }
+        }
+    }
+    return controller;
+}
 
 void *CutScene_FindInst(cutsys_s *system, char *name);
 struct Unk005cab70Obj;

@@ -346,10 +346,17 @@ struct ShaderManagerHLSL {
     ShaderManagerHLSL(NuPadUnk006ae2e0 &a) throw();
     void BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length, const char *pixel_text,
                                 i32 pixel_length);
-    u8 data[0x1637b0];
+    u8 data[0x166690];
 };
 
 extern ShaderManagerHLSL *g_unk00ad58fc_sm;
+
+inline void *operator new(size_t size, NuPadUnk006ae2e0 &memory) throw() {
+    memory.cur = (char *)((u32)(memory.cur + 0xf) & 0xfffffff0);
+    char *block = memory.cur;
+    memory.cur += size;
+    return block;
+}
 
 void Unk_0066a220(void) {
 }
@@ -363,10 +370,24 @@ struct Unk_0066a250_s {
 struct NuShaderObject {
     i32 marker;    // 0x0
     i32 ref_count; // 0x4
-    u8 pad8[0x5bc - 0x8];
+    u32 key;
+    u8 padc[0x5b0 - 0xc];
+    void *vertex_shader;
+    void *pixel_shader;
+    u8 pad5b8[0x5bc - 0x5b8];
+    void Bind();
     void IncRefCount();
     void DecRefCount();
 };
+
+static void NuShaderObjectBind(NuShaderObject *shader) {
+    PCDeviceSetVertexShader(shader->vertex_shader);
+    PCDeviceSetPixelShader(shader->pixel_shader);
+}
+
+void NuShaderObject::Bind() {
+    NuShaderObjectBind(this);
+}
 
 void NuShaderObject::IncRefCount() {
     ref_count++;
@@ -388,6 +409,18 @@ struct Unk_0066a260_s {
 
 i32 *Unk_0066a260_s::Get() {
     return &value;
+}
+
+struct PcShaderSlotsView;
+extern PcShaderSlotsView *PCShaderSlots;
+
+// from lb1 nu2api/nu3d/unk_00692f70.cpp
+void FUN_0066a270(char **mem, char *end) {
+    NuPadUnk006ae2e0 memory;
+    memory.setExternalMemoryPool(*mem, end - *mem);
+    ShaderManagerHLSL *manager = new (memory) ShaderManagerHLSL(memory);
+    *mem += memory.cur - memory.start;
+    PCShaderSlots = (PcShaderSlotsView *)manager;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -423,6 +456,16 @@ struct Unk00692f20Mgr {
     void DestroyShader(u32 index);
     NuShaderObject *GetShader(u32 index);
 };
+
+void Unk00692f20Mgr::BindShader(NuShaderObject *slot) {
+    if (bound == slot) {
+        return;
+    }
+    bound = slot;
+    if (slot != 0) {
+        slot->Bind();
+    }
+}
 
 void FUN_0066bc60(Obj00694660 *o);
 
@@ -494,6 +537,63 @@ void Unk_0066a4c0(f32 value) {
 
 f32 Unk_0066a4d0(void) {
     return g_unk0093c0a0;
+}
+
+struct Objlb1x00694630;
+
+struct Unklb1x00692ef0Mgr {
+    char pad0[4];
+
+    union {
+        NuShaderObject slots[1000];
+        NuShaderObject slots_4[1000];
+    };
+
+    int cur;               // 0x163784
+    NuShaderObject *bound; // 0x163788
+    Objlb1x00694630 *Alloc(int *out_index);
+    void DestroyShaders();
+    void BindShader(NuShaderObject *slot);
+    NuShaderObject *FindShader(const u32 *key);
+    void DestroyShader(u32 index);
+    NuShaderObject *GetShader(u32 index);
+};
+
+// from lb1 nu2api/nu3d/unk_00692f70.cpp
+static i32 Unk_00692970(i32 *a, i32 *b) {
+    return *a == *b;
+}
+
+// from lb1 nu2api/nu3d/unk_00692f70.cpp
+NuShaderObject *Unklb1x00692ef0Mgr::FindShader(const u32 *key) {
+    for (i32 i = 0; i < 1000; ++i) {
+        if (Unk_00692970((i32 *)key, (i32 *)&slots[i].key)) {
+            return &slots[i];
+        }
+    }
+    return 0;
+}
+
+// from lb1 nu2api/nu3d/unk_00692f70.cpp
+Objlb1x00694630 *Unklb1x00692ef0Mgr::Alloc(int *out_index) {
+    i32 i;
+    for (i = cur + 1; i < 1000; ++i) {
+        if ((*(NuShaderObject(*)[1000]) & slots)[i].ref_count <= 0) {
+            cur = i;
+            FUN_0066bc60((struct Obj0066bc60 *)&(*(NuShaderObject(*)[1000]) & slots)[i]);
+            *out_index = i;
+            return (Objlb1x00694630 *)&(*(NuShaderObject(*)[1000]) & slots)[i];
+        }
+    }
+    for (i = 0; i < cur; ++i) {
+        if ((*(NuShaderObject(*)[1000]) & slots)[i].ref_count <= 0) {
+            cur = i;
+            FUN_0066bc60((struct Obj0066bc60 *)&(*(NuShaderObject(*)[1000]) & slots)[i]);
+            *out_index = i;
+            return (Objlb1x00694630 *)&(*(NuShaderObject(*)[1000]) & slots)[i];
+        }
+    }
+    return 0;
 }
 
 static __declspec(noinline) void Unk_0066a5a0(NUVEC4 *out, f32 x, f32 y, f32 z, f32 w) {

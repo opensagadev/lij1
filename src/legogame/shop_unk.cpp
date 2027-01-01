@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "lb1/legogame/shop_unk.h"
+
 struct GAMESAVE_s;
 extern "C" GAMESAVE_s Game;
 #include "lb1/nu2api/numath/nufloat.h"
@@ -39,10 +41,211 @@ struct Unk004e59a0Ent {
     u32 f8;
 };
 
+// The save's record of what has been bought
+struct ShopSaveArea { // size 0x10
+    u8 pad0[7];
+    u8 flags7;
+    u8 pad8[8];
+};
+
+struct ShopSave {
+    u8 pad0[0x782c];
+    ShopSaveArea areas[76]; // 0x782c
+    u8 pad7cec[0x7cf4 - 0x7cec];
+    u32 shop_hints[3];       // 0x7cf4
+    u32 shop_characters[4];  // 0x7d00
+    u32 shop_cheats[2];      // 0x7d10
+    u32 shop_gold_bricks[1]; // 0x7d18
+    u32 shop_suits[2];       // 0x7d1c
+    u8 pad7d24[0x7d38 - 0x7d24];
+    u32 coins; // 0x7d38
+    u8 pad7d3c[0x7d4c - 0x7d3c];
+    f32 play_time; // 0x7d4c, in seconds
+    u8 pad7d50[0x7f80 - 0x7d50];
+};
+
+struct ShopHint {
+    i16 id;
+    u8 flags; // 2: seen
+    u8 pad3;
+    u32 price;
+};
+
+typedef int (*Unk4ecaa0Fn)(int);
+struct HINT;
+HINT *Hint_FindHint(i32 id);
+extern i16 g_unk0091a494[24];
+extern i32 g_unk0091a4e4;
+static f32 g_unk0091a4e8 = 0.35f;
+extern i32 g_unk009c4968;
+extern i32 g_unk009c4970;
+extern i32 g_unk00aab2d0;
+extern "C" i32 HubCompletionPoints;
+extern i32 g_unk00aab29c;
+struct COLLECTID;
+COLLECTID *CollectIDUnlocked(i32 id);
+static void (*ShopDrawPanelFn)(void) = 0;
+i32 SHOPACTIVE = 0;
+extern char **TTab;
+extern f32 g_unk0091a544;
+extern f32 g_unk0091a548;
+extern i32 g_unk00aab2dc;
+extern i32 g_unk00ace83c;
+extern f32 g_unk009c48e8;
+extern f32 g_unk009c48ec;
+extern f32 g_unk009c4930;
+extern i32 g_unk009c4938;
+static i32 g_unk009c48e0 = 0;
+static i32 g_unk009c4910 = 0;
+static i32 g_unk009c4914 = 0;
+static i32 g_unk009c4918 = 0;
+extern void (*g_unk009c4920[3])();
+static i32 g_unk009c492c = 0;
+static i32 g_unk009c4934 = 0;
+static i32 g_unk009c493c = 0;
+static Unk4ecaa0Fn g_unk009c4940 = 0;
+static i32 g_unk009c4954 = 0;
+static i32 g_unk009c4958 = 0;
+static i32 g_unk009c495c[3] = {0}, g_unk009c4944[3] = {0};
+static i32 g_unk009c496c = 0;
+extern Unk4ecaa0Fn g_unk009c4978[3];
+static i32 g_unk009c4988 = 0;
+static i32 g_unk009c4994 = 0;
+static i32 g_unk009c4998 = 0;
+static i32 g_unk009c49ec = 0;
+static f32 g_unk009c49f0 = 0.0f;
+static i32 g_unk009c49f4 = 0, g_unk009c49f8 = 0;
+i32 CheatUnlocked(i32 cheat);
+void UnlockCheat(i32 cheat);
+void AddToCompletionPoints(u32 points);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void Hint_CancelCurrent(void);
+extern "C" f32 FRAMETIME;
+extern u8 MissionPacket[];
+extern "C" u32 GAMEPAD_DUP;
+extern "C" u32 GAMEPAD_DDOWN;
+extern "C" u32 GAMEPAD_DLEFT;
+extern "C" u32 GAMEPAD_DRIGHT;
+extern u32 g_unk00933178;
+extern u32 g_unk0093317c;
+
+void FUN_004eba60(i16 *list) {
+    g_unk009c4968 = 0;
+    for (; *list != -1 && g_unk009c4968 < 24; list++) {
+        ShopHint *hint = (ShopHint *)Hint_FindHint(*list);
+        if (hint != 0) {
+            g_unk0091a494[g_unk009c4968++] = hint->id;
+            if (hint->price > 0) {
+                HubCompletionPoints += g_unk00aab2d0;
+                g_unk00aab29c += g_unk00aab2d0;
+            }
+        }
+    }
+}
+
+static i32 FUN_004ebb00(i32 id) {
+    return CollectIDUnlocked(id) != 0;
+}
+
+i32 FUN_004ebb20(ShopArg *world) {
+    SHOP_s *s = (SHOP_s *)world->p;
+    if (s == 0) {
+        return 0;
+    }
+    if (s->mode == 3) {
+        return 0;
+    }
+    return s->mode != 5;
+}
+
 void Shop_BuyCheatFx() {
     PlaySfx("Shop_BuyCheat", 0);
     GameCam_HitJudder();
     NewRumbleAllPlayers(0.0f, 0.0f, 2, 1);
+}
+
+struct ShopStickEdges {
+    u8 pressed[4]; // left, right, up, down
+    u8 held[4];
+    u8 menu_a;
+    u8 menu_b;
+};
+
+struct GAMEPAD_s {       // size 0x60
+    void *bound_pad;     // 0x00
+    u32 buttons_held;    // 0x04
+    u32 buttons_pressed; // 0x08
+    u32 left_held;       // 0x0c
+    u32 left_pressed;    // 0x10
+    u8 pad14[0x60 - 0x14];
+};
+
+extern GAMEPAD_s GamePad[];
+extern f32 g_unk009c4990;
+extern ShopStickEdges g_unk009c49b0;
+
+static void ShopStickEdges_Get(ShopStickEdges *out) {
+    memset(out, 0, sizeof(*out));
+    for (i32 i = 0; i < 2; i++) {
+        if (MissionPacket[i] == 0) {
+            continue;
+        }
+        if (g_unk00933178 & GamePad[i].buttons_pressed) {
+            out->menu_a = 1;
+            return;
+        }
+        if (g_unk0093317c & GamePad[i].buttons_pressed) {
+            out->menu_b = 1;
+            return;
+        }
+        u32 held = GamePad[i].left_held;
+        held |= GamePad[i].buttons_held;
+        u32 pressed = GamePad[i].buttons_pressed;
+        pressed |= GamePad[i].left_pressed;
+        if (GAMEPAD_DLEFT & held) {
+            out->held[0] = 1;
+        }
+        if (GAMEPAD_DRIGHT & held) {
+            out->held[1] = 1;
+        }
+        if (out->held[0] && out->held[1]) {
+            out->held[0] = out->held[1] = 0;
+        }
+        if (GAMEPAD_DUP & held) {
+            out->held[2] = 1;
+        }
+        if (GAMEPAD_DDOWN & held) {
+            out->held[3] = 1;
+        }
+        if (out->held[2] && out->held[3]) {
+            out->held[2] = out->held[3] = 0;
+        }
+        if (GAMEPAD_DLEFT & pressed) {
+            out->pressed[0] = 1;
+        }
+        if (GAMEPAD_DRIGHT & pressed) {
+            out->pressed[1] = 1;
+        }
+        if (out->pressed[0] && out->pressed[1]) {
+            out->pressed[0] = out->pressed[1] = 0;
+        }
+        if (GAMEPAD_DUP & pressed) {
+            out->pressed[2] = 1;
+        }
+        if (GAMEPAD_DDOWN & pressed) {
+            out->pressed[3] = 1;
+        }
+        if (out->pressed[2] && out->pressed[3]) {
+            out->pressed[2] = out->pressed[3] = 0;
+        }
+    }
+    if (g_unk009c4990 != 0.0f) {
+        if (memcmp(out, &g_unk009c49b0, sizeof(*out)) == 0) {
+            g_unk009c4990 = 0.0f;
+        } else {
+            memset(out, 0, sizeof(*out));
+        }
+    }
 }
 
 struct ShopDst {
@@ -62,7 +265,8 @@ struct ShopSrc {
     u16 a;
     char pad2[2];
     u32 b;
-    char pad8[0x1c - 8];
+    char pad8[4];
+    char code[0x10]; // 0xc
 };
 
 struct UnkCollection4f7920 {
@@ -71,11 +275,18 @@ struct UnkCollection4f7920 {
     u8 pad08[0x18 - 8];
 };
 
-extern UnkCollection4f7920 g_unk009c58ec;
+extern UnkCollection4f7920 g_unk0099569c;
 
 extern "C" i32 NuAtan2D(f32 dx, f32 dy);
 
 extern "C" struct nugspline_s *NuSplineFind(struct nugscn_s *scene, char *name);
+
+struct nugspline_s {
+    i16 length;
+    i16 pad2;
+    i32 pad4;
+    nuvec_s *pts; // 0x8
+};
 
 struct Unklb1x_4e5_b70Spline {
     i16 count;
@@ -100,19 +311,17 @@ extern "C" void NuSpecialSetVisibility(void *special_ptr, i32 visible);
 struct ShopCheatData {
     char pad0[4];
     i16 *text;
-    u64 flags;
+    u32 flags;
 };
 
 struct ShopCheat {
     ShopCheatData *data;
     u32 price;
-    char pad8[7];
+    char code[7];
     i8 area;
     char *name;
-    i16 *desc;
-    char pad18;
-    i8 brick;
-    char pad1a[2];
+    i8 b14;
+    i8 number; // 0x15, of the red brick that unlocks it
 };
 
 struct ShopCheatSystem {
@@ -129,6 +338,50 @@ struct ShopListItem {
     u32 price;
     char special[0xc];
 };
+
+extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+
+static void FUN_004ebdd0(char *spline_name) {
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    if (s == 0) {
+        return;
+    }
+    s->shelf_top = NuSplineFind(WORLD->scn140, spline_name);
+    s->shelf_bottom = NuSplineFind(WORLD->scn140, spline_name);
+    s->shelf_codes = NuSplineFind(WORLD->scn140, spline_name);
+    if (s->shelf_top == 0 || s->shelf_bottom == 0 || s->shelf_codes == 0) {
+        return;
+    }
+    i32 n1 = s->shelf_top->length;
+    i32 n2 = s->shelf_bottom->length;
+    i32 i;
+    nuvec_s first;
+    nuvec_s last;
+    nuvec_s d;
+    memset(s->sub_pos, 0, sizeof(s->sub_pos));
+    memset(s->shelf_pos, 0, sizeof(s->shelf_pos));
+    for (i = 0; i < n1; i++) {
+        s->shelf_pos[i] = s->shelf_top->pts[i];
+    }
+    for (i = 0; i < n2; i++) {
+        s->sub_pos[i] = s->shelf_bottom->pts[i];
+    }
+    first = *s->shelf_top->pts;
+    last = s->shelf_top->pts[n1];
+    NuVecSub(&d, &last, &first);
+    s->shelf_angle = (u16)NuAtan2D(d.x, d.z);
+}
+
+static void FUN_004ebfe0(SHOP_s *o) {
+    i32 i = 0;
+    for (; i < g_unk0099569c.count; i++) {
+        ShopSrc *s = g_unk0099569c.list;
+        u32 b = s[i].b;
+        u16 a = s[i].a;
+        o->characters[i].item_id = a;
+        o->characters[i].price = b;
+    }
+}
 
 // from lb1 legogame/shop_unk.cpp
 static void FUN_004ec060(struct nugscn_s *scene, char *name, i32 count, struct nugspline_s **out, u16 *angle) {
@@ -159,6 +412,94 @@ i32 Cheat_SetOn(struct CHEAT_s *cheat, i32 on, i32 unused);
 void Unk_InlineUser_004ec060(struct nugscn_s *scene, char *name, i32 count, struct nugspline_s **out, u16 *angle) {
     FUN_004ec060(scene, name, count, out, angle);
     FUN_004ec060(scene, name, count, out + 1, angle + 1);
+}
+
+extern "C" i32 qrand(void);
+
+static void FUN_004ec0e0(SHOP_s *s) {
+    char name[32];
+    i32 i;
+    s->cheat_count = 0;
+    for (i = 0; i < ((ShopCheatSystem *)CheatSystem)->count; i++) {
+        if ((((ShopCheatSystem *)CheatSystem)->cheats[i].data->flags & 0x3000000) == 0) {
+            NuStrCpy(s->cheats[s->cheat_count].special_name, ((ShopCheatSystem *)CheatSystem)->cheats[i].name);
+            NuSpecialFind(WORLD->scn140, &s->cheats[s->cheat_count].special, s->cheats[s->cheat_count].special_name, 1);
+            s->cheats[s->cheat_count].item_id = (u16)i;
+            s->cheats[s->cheat_count].type = 2;
+            s->cheats[s->cheat_count].unlocked = 0;
+            if (((u64)1 << (s->cheat_count % 32)) & ((ShopSave *)&Game)->shop_cheats[s->cheat_count / 32]) {
+                s->cheats[s->cheat_count].unlocked = 1;
+                UnlockCheat(i);
+            }
+            s->cheats[s->cheat_count].price = ((ShopCheatSystem *)CheatSystem)->cheats[i].price;
+            s->cheat_angles[s->cheat_count] = (u16)(10922.0 + qrand() * (f64)(1.0f / 65535.0f) * 10922.0);
+            s->cheat_count = s->cheat_count + 1;
+        }
+    }
+    for (i = 0; i < s->cheat_count; i++) {
+        NuStrCpy(name, s->cheats[i].special_name);
+        NuStrCat(name, "b");
+        NuSpecialFind(WORLD->scn140, &s->cheat_blanks[i], name, 1);
+    }
+    {
+        nugscn_s *scene = WORLD->scn140;
+        nugspline_s *spl = NuSplineFind(scene, "extras_spline");
+        s->cheats_spline = spl;
+        if (spl != 0) {
+            if (spl->length != 7) {
+                s->cheats_spline = 0;
+            } else {
+                f32 *pts = (f32 *)spl->pts;
+                s->cheats_angle = NuAtan2D(pts[15] - pts[0], pts[17] - pts[2]) - 0x4000;
+            }
+        }
+    }
+    s->cheats_cam = NuSplineFind(WORLD->scn140, "extras_cam");
+    s->cheats_points = NuSplineFind(WORLD->scn140, "extras");
+    NuSpecialFind(WORLD->scn140, &s->cheats_blank, "extras_blank", 1);
+}
+
+static void FUN_004ec4b0(SHOP_s *s) {
+    char name[32];
+    i32 i;
+    s->suit_count = 0;
+    for (i = 0; i < ((ShopCheatSystem *)CheatSystem)->count; i++) {
+        if ((((ShopCheatSystem *)CheatSystem)->cheats[i].data->flags & 0x2000000) != 0) {
+            NuStrCpy(s->suits[s->suit_count].special_name, ((ShopCheatSystem *)CheatSystem)->cheats[i].name);
+            NuSpecialFind(WORLD->scn140, &s->suits[s->suit_count].special, s->suits[s->suit_count].special_name, 1);
+            s->suits[s->suit_count].item_id = (u16)i;
+            s->suits[s->suit_count].type = 6;
+            s->suits[s->suit_count].unlocked = 0;
+            if (((u64)1 << (s->suit_count % 32)) & ((ShopSave *)&Game)->shop_suits[s->suit_count / 32]) {
+                s->suits[s->suit_count].unlocked = 1;
+                UnlockCheat(s->suit_count);
+                if ((((ShopCheatSystem *)CheatSystem)->cheats[i].data->flags & 0x4000000) != 0) {
+                    Cheat_SetOn((CHEAT_s *)((ShopCheatSystem *)CheatSystem)->cheats[i].data, 1, 1);
+                }
+            }
+            s->suits[s->suit_count].price = ((ShopCheatSystem *)CheatSystem)->cheats[i].price;
+            s->suit_count = s->suit_count + 1;
+        }
+    }
+    for (i = 0; i < s->suit_count; i++) {
+        NuStrCpy(name, s->suits[i].special_name);
+        NuStrCat(name, "b");
+        NuSpecialFind(WORLD->scn140, &s->suit_blanks[i], name, 1);
+    }
+    {
+        nugscn_s *scene = WORLD->scn140;
+        nugspline_s *spl = NuSplineFind(scene, "extras_spline");
+        s->suits_spline = spl;
+        if (spl != 0) {
+            if (spl->length != 7) {
+                s->suits_spline = 0;
+            } else {
+                f32 *pts = (f32 *)spl->pts;
+                s->suits_angle = NuAtan2D(pts[15] - pts[0], pts[17] - pts[2]) - 0x4000;
+            }
+        }
+    }
+    s->suits_cam = NuSplineFind(WORLD->scn140, "extras_cam");
 }
 
 void FUN_004ec7f0(char *obj) {
@@ -251,7 +592,8 @@ extern TIMER_s GameTimer;
 
 struct COLLECTID {
     i16 id; // 0x0
-    u8 pad2[0x1c - 0x2];
+    u8 pad2[0xc - 0x2];
+    char cheat_code[16];
 };
 
 COLLECTID *CollectIDUnlocked(i32 id);
@@ -582,10 +924,6 @@ struct Unklb1x004ec710Shop {
     i32 mode;
 };
 
-void (*ShopDrawPanelFn)(void) = 0;
-
-i32 SHOPACTIVE = 0;
-
 extern "C" void NuMtxSetRotateXYZVU0(numtx_s *matrix, NUANGVEC *angles);
 
 extern "C" void NuMtxScaleVU0(numtx_s *matrix, nuvec_s *scale);
@@ -595,6 +933,21 @@ extern "C" i32 NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C" i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 extern "C" i32 NuSpecialDrawAtAlpha(void *sp, void *m, f32 alpha);
+
+static void FUN_004ece70(shopitem_s *item, nuvec_s *pos, f32 scale, f32 ypush, u16 xrot, u16 yrot, u16 zrot) {
+    if (NuSpecialExistsFn(&item->special) != 0) {
+        nuvec_s s;
+        f32 m[16];
+        s.x = s.y = s.z = scale;
+        NuMtxSetScale((numtx_s *)m, &s);
+        NuMtxRotateXInline(m, xrot);
+        NuMtxRotateYInline(m, yrot);
+        NuMtxRotateZInline(m, zrot);
+        NuMtxTranslate((numtx_s *)m, pos);
+        m[13] = m[13] + ypush;
+        NuSpecialDrawAt(&item->special, (numtx_s *)m);
+    }
+}
 
 // from lb1 legogame/shop_unk.cpp
 
@@ -644,6 +997,321 @@ static void Shop_DrawItem(char *item, f32 *pos, f32 scale, f32 alpha, i32 opaque
     }
 }
 
+extern f32 g_unk0091a688;
+extern f32 g_unk0091a68c;
+extern f32 g_unk0091a690;
+extern f32 g_unk0091a694;
+extern f32 g_unk009c49e8;
+
+void FUN_004ed110(SHOP_s *s, i32 shelf) {
+    Shop_DrawItem((char *)&s->categories[0], (f32 *)&s->shelf_pos[0], s->category_scale[0], 1.0f, 1, s->category_push[0] + g_unk0091a694, 0,
+                  s->shelf_angle, 0);
+    FUN_004ecbe0((char *)&s->categories[1], (f32 *)&s->shelf_pos[1], s->category_scale[1], s->category_push[1] + g_unk009c49e8, 0,
+                 s->shelf_angle, 0);
+    Shop_DrawItem((char *)&s->categories[2], (f32 *)&s->shelf_pos[2], s->category_scale[2], 1.0f, 1, s->category_push[2] + g_unk0091a690, 0,
+                  s->shelf_angle, 0);
+    FUN_004ecf20(&s->code_blank, (f32 *)&s->shelf_pos[3], s->category_scale[3], s->category_push[3] + g_unk0091a68c, 0, s->shelf_angle, 0,
+                 0.0f);
+    Shop_DrawItem((char *)&s->categories[3], (f32 *)&s->shelf_pos[3], s->category_scale[3], 1.0f, 0, s->category_push[3] + g_unk0091a68c, 0,
+                  s->shelf_angle, 0);
+    FUN_004ece70(&s->categories[4], &s->shelf_pos[4], s->category_scale[4], s->category_push[4] + g_unk0091a688, 0, s->shelf_angle + 0x2000,
+                 0);
+    Shop_DrawItem((char *)&s->categories[5], (f32 *)&s->shelf_pos[5], s->category_scale[5], 1.0f, 1, s->category_push[5], 0, s->shelf_angle,
+                  0);
+}
+
+struct ShopCharacterData { // size 0x48
+    i32 name_id;
+    u8 pad4[8];
+    char *file; // 0xc
+    u8 pad10[0x48 - 0x10];
+};
+
+extern i16 g_unk0091a494[24];
+
+extern i32 g_unk0091a4e4;
+// The scales of the shelves, then how much larger the selected one is, then how far it comes forward
+static f32 g_unk0091a4f0 = 0.9f;
+static f32 g_unk0091a4f4 = 0.9f;
+static f32 g_unk0091a4f8 = 0.28f;
+static f32 g_unk0091a4fc = 0.8f;
+static f32 g_unk0091a500 = 0.9f;
+static f32 g_unk0091a504 = 0.9f;
+static f32 g_unk0091a508 = 1.6f;
+static f32 g_unk0091a50c = 1.6f;
+static f32 g_unk0091a510 = 1.6f;
+static f32 g_unk0091a514 = 1.6875f;
+static f32 g_unk0091a518 = 1.6f;
+static f32 g_unk0091a51c = 1.6f;
+static f32 g_unk0091a520 = 0.045f;
+static f32 g_unk0091a524 = 0.045f;
+static f32 g_unk0091a528 = 0.045f;
+static f32 g_unk0091a52c = 0.05f;
+static f32 g_unk0091a530 = 0.015f;
+static f32 g_unk0091a534 = 0.045f;
+static f32 g_unk0091a538 = 0.045f;
+static f32 g_unk0091a53c = 0.045f;
+static f32 g_unk0091a540 = 0.075f;
+
+extern i32 g_unk009c4968;
+extern i32 g_unk00aab2dc;
+extern i32 g_unk00ace83c;
+extern i32 g_unk009c48dc;
+extern f32 g_unk009c48e4;
+extern i32 g_unk009c4938;
+extern i32 g_unk009c4970;
+extern f32 g_unk009c4974;
+extern f32 g_unk009c4984;
+extern f32 g_unk009c48d8;
+extern f32 g_unk009c490c;
+static f32 g_unk009c491c = 0.0f;
+extern char **TTab;
+extern "C" nugscn_s *things_scene;
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+extern "C" u32 CRC_ProcessStringIgnoreCase(const char *str);
+i32 CutScenePlayer_GetId_005ff1f0(void);
+void *CutScenePlayer_Active_005ff1e0(void);
+struct HINT;
+HINT *Hint_FindHint(i32 id);
+
+void FUN_004ed390(WORLDINFO_s *world) {
+    SHOP_s *s = (SHOP_s *)world->shop;
+    i32 code_count;
+    i32 i;
+    ShopSrc *e;
+    if (s == 0) {
+        s = (SHOP_s *)(world->shop = GameBufferAlloc(&world->buf104, &world->bufEnd108, sizeof(SHOP_s)));
+        memset(s, 0, sizeof(SHOP_s));
+        s->hints = (shopitem_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x1d00);
+        s->characters = (shopitem_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x3a00);
+        s->cheats = (shopitem_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x1804);
+        s->cheat_angles = (u16 *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x6a);
+        s->gold_bricks = (shopitem_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x658);
+        s->cutscenes = (shopitem_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x3a00);
+        s->suits = (shopitem_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x1d00);
+    }
+    s->categories[0].type = 0;
+    NuStrCpy(s->categories[0].name, "Hint");
+    NuStrCpy(s->categories[0].special_name, "info");
+    NuSpecialFind(things_scene, &s->categories[0].special, "info", 1);
+    s->categories[1].type = 1;
+    s->categories[1].name[0] = 0;
+    s->categories[1].special_name[0] = 0;
+    memset(&s->categories[1].special, 0, sizeof(s->categories[1].special));
+    s->categories[2].type = 2;
+    NuStrCpy(s->categories[2].name, "Extra");
+    NuStrCpy(s->categories[2].special_name, "tool_box");
+    NuSpecialFind(world->scn140, &s->categories[2].special, "tool_box", 1);
+    s->categories[3].type = 3;
+    NuStrCpy(s->categories[3].name, "Code");
+    NuStrCpy(s->categories[3].special_name, "shop_question");
+    NuSpecialFind(world->scn140, &s->categories[3].special, "shop_question", 1);
+    s->categories[4].type = 4;
+    NuStrCpy(s->categories[4].name, "Gold Bricks");
+    NuStrCpy(s->categories[4].special_name, "gold_brick");
+    NuSpecialFind(things_scene, &s->categories[4].special, "gold_brick", 1);
+    s->categories[5].type = 5;
+    NuStrCpy(s->categories[5].name, "Cut Scenes");
+    NuStrCpy(s->categories[5].special_name, "FMV");
+    NuSpecialFind(world->scn140, &s->categories[5].special, "fmv", 1);
+    s->categories[6].type = 6;
+    NuStrCpy(s->categories[6].name, "Suit Upgrades");
+    NuStrCpy(s->categories[6].special_name, "tool_box");
+    NuSpecialFind(world->scn140, &s->categories[6].special, "tool_box", 1);
+    s->characters_end = 0;
+    s->cheats_end = 0;
+    memset(s->codes, 0, sizeof(s->codes));
+    code_count = 0;
+    s->character_count = 0;
+    for (i = 0; i < g_unk0099569c.count; i++) {
+        if (i >= 128) {
+            break;
+        }
+        e = &g_unk0099569c.list[i];
+        if (e != 0) {
+            i32 id = (i16)e->a;
+            s->characters[s->character_count].type = 1;
+            s->characters[s->character_count].unlocked = 0;
+            if (((u64)1 << (s->character_count % 32)) & ((ShopSave *)&Game)->shop_characters[s->character_count / 32]) {
+                s->characters[s->character_count].unlocked = 1;
+            }
+            ShopCharacterData *ent = &((ShopCharacterData *)CDataList)[id];
+            if (ent->name_id != -1) {
+                NuStrCpy(s->characters[s->character_count].name, TTab[ent->name_id]);
+            } else {
+                NuStrCpy(s->characters[s->character_count].name, ent->file);
+            }
+            memset(&s->characters[s->character_count].special, 0, sizeof(s->characters[s->character_count].special));
+            if (code_count < 181) {
+                s->codes[code_count] = CRC_ProcessStringIgnoreCase(e->code);
+                code_count++;
+            }
+            s->character_count++;
+        }
+    }
+    FUN_004ebfe0(s);
+    FUN_004ec060(world->scn140, "characters", 7, &s->characters_spline, &s->characters_angle);
+    s->characters_cam = NuSplineFind(world->scn140, "char_cam");
+    s->characters_points = NuSplineFind(world->scn140, "characters");
+    FUN_004ec0e0((SHOP_s *)world->shop);
+    s->characters_end = code_count;
+    for (i = 0; i < s->cheat_count; i++) {
+        if (code_count < 181) {
+            s->codes[code_count] = CRC_ProcessStringIgnoreCase(((ShopCheatSystem *)CheatSystem)->cheats[s->cheats[i].item_id].code);
+            code_count++;
+        }
+    }
+    s->cheats_end = code_count;
+    NuSpecialFind(world->scn140, &s->library_icon, "library_icon", 1);
+    NuSpecialFind(world->scn140, &s->info_blank, "info_blank", 1);
+    NuSpecialFind(world->scn140, &s->fmv_blank, "fmv_blank", 1);
+    NuSpecialFind(world->scn140, &s->film, "shop_film1", 1);
+    NuSpecialFind(world->scn140, &s->film_locked, "shop_film1b", 1);
+    NuSpecialFind(world->scn140, &s->tool_blank, "tool_blank", 1);
+    NuSpecialFind(world->scn140, &s->code_blank, "code_blank", 1);
+    NuSpecialFind(things_scene, &s->question_icon, "question_icon", 1);
+    NuSpecialFind(world->scn140, &s->up_arrow, "shop_upArrow", 1);
+    NuSpecialFind(world->scn140, &s->cutscene_base, "cutscene_base", 1);
+    FUN_004ec9e0((char *)world->shop);
+    FUN_004ec4b0((SHOP_s *)world->shop);
+    FUN_004ec7f0((char *)world->shop);
+    for (i = 0; i < g_unk009c4968; i++) {
+        ShopHint *hint = (ShopHint *)Hint_FindHint(g_unk0091a494[i]);
+        s->hints[i].type = 0;
+        s->hints[i].item_id = i;
+        s->hints[i].price = hint != 0 ? hint->price : 0;
+        s->hints[i].unlocked = 0;
+        if (((u64)1 << (i % 32)) & ((ShopSave *)&Game)->shop_hints[i / 32]) {
+            s->hints[i].unlocked = 1;
+        }
+        if (s->hints[i].price == 0) {
+            s->hints[i].unlocked = 1;
+        }
+        s->hints[i].special = s->code_symbols[i];
+    }
+    s->cam = NuSplineFind(world->scn140, "shop_cam");
+    if (s->cam != 0) {
+        s->cam_from = &s->cam->pts[0];
+        s->cam_to = &s->cam->pts[1];
+    } else {
+        s->cam_from = 0;
+        s->cam_to = 0;
+    }
+    FUN_004ebdd0("shop_cam1");
+    if (s->character_count > 0) {
+        for (i = 0; i < 7; i++) {
+            s->character_ring[i] = (i + s->character_count - 3) % s->character_count;
+            if (s->characters_spline != 0) {
+                s->character_pos[i] = s->characters_spline->pts[i];
+            } else {
+                s->character_pos[i] = s->sub_pos[i];
+            }
+        }
+    }
+    if (g_unk009c4968 > 0) {
+        for (i = 0; i < 7; i++) {
+            s->hint_ring[i] = (i + g_unk009c4968 - 3) % g_unk009c4968;
+            s->hint_pos[i] = s->sub_pos[i];
+        }
+    }
+    if (s->cheat_count > 0) {
+        for (i = 0; i < 7; i++) {
+            s->cheat_ring[i] = (i + s->cheat_count - 3) % s->cheat_count;
+            s->cheat_pos[i] = s->sub_pos[i];
+        }
+    }
+    i32 price = 10000;
+    for (i = 0; i < g_unk00aab2dc; i++) {
+        s->gold_bricks[i].type = 4;
+        s->gold_bricks[i].item_id = i;
+        s->gold_bricks[i].price = price;
+        s->gold_bricks[i].special = s->categories[4].special;
+        s->gold_bricks[i].unlocked = 0;
+        if (((u64)1 << (i % 32)) & ((ShopSave *)&Game)->shop_gold_bricks[i / 32]) {
+            s->gold_bricks[i].unlocked = 1;
+        }
+        price += 5000;
+    }
+    for (i = 0; i < 7; i++) {
+        s->gold_brick_ring[i] = (i + 11) % 14;
+        s->gold_brick_pos[i] = s->sub_pos[i];
+    }
+    g_unk0091a4e4 = CutScenePlayer_GetId_005ff1f0();
+    for (i = 0; i < g_unk0091a4e4; i++) {
+        if (i >= 128) {
+            break;
+        }
+        s->cutscenes[i].type = 5;
+        s->cutscenes[i].item_id = i;
+        s->cutscenes[i].price = 0;
+        s->cutscenes[i].special = s->categories[5].special;
+        s->cutscenes[i].unlocked = 0;
+    }
+    s->cutscenes_cam = NuSplineFind(world->scn140, "cut_cam");
+    s->cutscenes_spline = NuSplineFind(world->scn140, "cut_cam");
+    if (g_unk00ace83c == 0 && g_unk0091a4e4 > 0) {
+        for (i = 0; i < 7; i++) {
+            s->cutscene_ring[i] = (i + g_unk0091a4e4 - 3) % g_unk0091a4e4;
+            s->cutscene_pos[i] = s->sub_pos[i];
+        }
+    }
+    if (s->suit_count > 0) {
+        for (i = 0; i < 7; i++) {
+            s->suit_ring[i] = (i + s->suit_count - 3) % s->suit_count;
+            s->suit_pos[i] = s->sub_pos[i];
+        }
+    }
+    g_unk009c48dc = 0;
+    g_unk009c48e4 = 0.4f;
+    g_unk009c491c = 1.0f;
+    g_unk009c4974 = 1.4f;
+    g_unk009c4970 = g_unk00ace83c != 0 ? g_unk009c4938 : 0;
+    g_unk009c4984 = 1.4f;
+    g_unk009c490c = 1.0f;
+    g_unk009c48d8 = 1.0f;
+    s->category_normal_scale[0] = g_unk0091a4f0;
+    s->category_normal_scale[1] = g_unk0091a4f8;
+    s->category_normal_scale[2] = g_unk0091a4f4;
+    s->category_normal_scale[3] = 1.0f;
+    s->category_normal_scale[4] = g_unk0091a4fc;
+    s->category_normal_scale[5] = g_unk0091a500;
+    s->category_normal_scale[6] = g_unk0091a504;
+    s->category_selected_scale[0] = s->category_normal_scale[0] * g_unk0091a508;
+    s->category_selected_scale[1] = s->category_normal_scale[1] * g_unk0091a50c;
+    s->category_selected_scale[2] = s->category_normal_scale[2] * g_unk0091a510;
+    s->category_selected_scale[3] = s->category_normal_scale[3];
+    s->category_selected_scale[4] = s->category_normal_scale[4] * g_unk0091a514;
+    s->category_selected_scale[5] = s->category_normal_scale[5] * g_unk0091a518;
+    s->category_selected_scale[6] = s->category_normal_scale[6] * g_unk0091a51c;
+    s->category_selected_push[0] = g_unk0091a520;
+    s->category_selected_push[1] = g_unk0091a524;
+    s->category_selected_push[2] = g_unk0091a528;
+    s->category_selected_push[3] = g_unk0091a52c;
+    s->category_selected_push[4] = g_unk0091a530;
+    s->category_selected_push[5] = g_unk0091a534;
+    s->category_selected_push[6] = g_unk0091a538;
+    s->category_normal_push[0] = 0.0f;
+    s->category_normal_push[1] = 0.0f;
+    s->category_normal_push[2] = -0.005f;
+    s->category_normal_push[3] = 0.0f;
+    s->category_normal_push[4] = -0.01f;
+    s->category_normal_push[5] = 0.0f;
+    s->category_normal_push[6] = -0.005f;
+    for (i = 0; i < 7; i++) {
+        s->category_scale[i] = s->category_normal_scale[i];
+        s->category_push[i] = s->category_normal_push[i];
+    }
+    s->fee4 = g_unk0091a53c;
+    s->fee8 = g_unk0091a540;
+    s->selected_push = 0.05f;
+    s->normal_push = 0.02f;
+    s->left_push = 0.02f;
+    s->right_push = 0.02f;
+    s->middle_push = 0.05f;
+    memset(s->letter_lift, 0, sizeof(s->letter_lift));
+    s->cutscene_player = (CUT_PLAYER_ACTIVE *)CutScenePlayer_Active_005ff1e0();
+}
+
 extern f32 g_unk00943e84;
 void FUN_004e6a00(char *item, f32 *pos, f32 scale, f32 ypush, u16 xrot, u16 yrot, u16 zrot);
 extern f32 g_unk009ccd98;
@@ -652,7 +1320,6 @@ void FUN_004e6c90(void *sp, f32 *pos, f32 scale, f32 ypush, u16 xrot, u16 yrot, 
 extern f32 g_unk00943e7c;
 
 extern f32 g_unk009c490c;
-extern f32 g_unk009c491c;
 extern i32 g_unk009c48e0;
 extern f32 g_unk009c4984;
 extern f32 g_unk009c4974;
@@ -663,6 +1330,388 @@ extern f32 g_unk009c48f8;
 extern f32 g_unk009c4900;
 extern f32 g_unk009c4904;
 extern f32 g_unk009c4908;
+
+i32 AddToCollection(i32 id);
+i32 AddToGoldBricks(void);
+i32 FUN_005ff220(i32 index);
+i32 FUN_005ff2e0(i32 index);
+extern "C" i32 CHARCOUNT;
+extern f32 CoinTotalScale;
+extern i32 g_unk00aab2a4;
+extern i32 g_unk00aab2c4;
+extern i32 g_unk00aab2cc;
+extern i32 g_unk00aab2d4;
+extern i32 g_unk009c26e4;
+extern ShopSave g_unk00995770;
+
+static i32 FUN_004ee4e0(shopitem_s *items, i32 index) {
+    return ((ShopSave *)&Game)->coins >= items[index].price;
+}
+
+// Marks an item as bought and, when charge is set, takes the coins.
+static i32 FUN_004ee500(SHOP_s *shop, shopitem_s *items, i32 index, i32 charge) {
+    u32 *bits = 0;
+    if (items[index].type == 0) {
+        bits = ((ShopSave *)&Game)->shop_hints;
+    } else if (items[index].type == 1) {
+        bits = ((ShopSave *)&Game)->shop_characters;
+    } else if (items[index].type == 2) {
+        ShopCheatData *cheat = ((ShopCheatSystem *)CheatSystem)->cheats[shop->cheats[index].item_id].data;
+        bits = ((ShopSave *)&Game)->shop_cheats;
+        if (cheat->flags & 0x4000000) {
+            Cheat_SetOn((CHEAT_s *)cheat, 1, 1);
+        }
+    } else if (items[index].type == 4) {
+        bits = ((ShopSave *)&Game)->shop_gold_bricks;
+    } else if (items[index].type == 5) {
+        PlaySfx("MenuSelect", 0);
+        return 1;
+    } else if (items[index].type == 6) {
+        bits = ((ShopSave *)&Game)->shop_suits;
+        Cheat_SetOn((CHEAT_s *)((ShopCheatSystem *)CheatSystem)->cheats[shop->suits[index].item_id].data, 1, 1);
+    }
+    if (bits != 0) {
+        bits[index / 32] |= (u32)((u64)1 << (index % 32));
+    }
+    if (charge != 0) {
+        ((ShopSave *)&Game)->coins -= items[index].price;
+    }
+    items[index].unlocked = 1;
+    shop->bought_timer = g_unk0091a4e8;
+    if (charge != 0) {
+        Shop_BuyCheatFx();
+    }
+    return 1;
+}
+
+static i32 FUN_004ee6a0(SHOP_s *shop, shopitem_s *items, i32 index) {
+    i32 bought = 0;
+    shopitem_s *item = &items[index];
+    i32 id;
+    switch (item->type) {
+        case 1:
+            if (item->unlocked == 1) {
+                return 0;
+            }
+            id = item->item_id;
+            if (id < 0 || id >= CHARCOUNT) {
+                return 0;
+            }
+            if (!FUN_004ebb00(id)) {
+                GameAudio_PlaySfx(0x3b, 0, 0, 0);
+                g_unk009c4930 = 1.5f;
+                return 0;
+            }
+            if (!FUN_004ee4e0(items, index)) {
+                CoinTotalScale = 1.5f;
+                return -1;
+            }
+            bought = AddToCollection(id);
+            if (bought != 0) {
+                AddToCompletionPoints(g_unk00aab2a4);
+            }
+            break;
+        case 0: {
+            id = item->item_id;
+            if (item->unlocked == 1 || item->price == 0) {
+                break;
+            }
+            if (((ShopSave *)&Game)->coins < item->price) {
+                CoinTotalScale = 1.5f;
+                return -1;
+            }
+            AddToCompletionPoints(g_unk00aab2d0);
+            ShopHint *hint = (ShopHint *)Hint_FindHint(g_unk0091a494[id]);
+            if (hint != 0) {
+                hint->flags |= 2;
+            }
+            bought = 1;
+            break;
+        }
+        case 2: {
+            id = item->item_id;
+            if (item->unlocked == 1 || CheatUnlocked(id) != 0) {
+                return 0;
+            }
+            char area = ((ShopCheatSystem *)CheatSystem)->cheats[id].area;
+            if (area != -1 && (((ShopSave *)&Game)->areas[area].flags7 & 1) == 0) {
+                GameAudio_PlaySfx(0x3b, 0, 0, 0);
+                g_unk009c4930 = 1.5f;
+                return 0;
+            }
+            if (!FUN_004ee4e0(items, index)) {
+                CoinTotalScale = 1.5f;
+                return -1;
+            }
+            UnlockCheat(id);
+            AddToCompletionPoints(g_unk00aab2cc);
+            bought = 1;
+            break;
+        }
+        case 4:
+            if (item->unlocked == 1 || item->price == 0) {
+                return 0;
+            }
+            if (((ShopSave *)&Game)->play_time < (f32)(index * 3600)) {
+                GameAudio_PlaySfx(0x3b, 0, 0, 0);
+                g_unk009c4930 = 1.5f;
+                return 0;
+            }
+            if (((ShopSave *)&Game)->coins < item->price) {
+                CoinTotalScale = 1.5f;
+                return -1;
+            }
+            AddToCompletionPoints(g_unk00aab2d4);
+            AddToGoldBricks();
+            bought = 1;
+            break;
+        case 5:
+            if (FUN_005ff220(index) == 0) {
+                PlaySfx("MenuNoEntry", 0);
+                g_unk009c4930 = 1.5f;
+                return 0;
+            }
+            id = index;
+            g_unk00ace83c = 1;
+            g_unk009c493c = (i32)g_unk009c4940;
+            for (i32 i = 0; i < 3; i++) {
+                g_unk009c4944[i] = (i32)g_unk009c4978[i];
+                g_unk009c495c[i] = (i32)g_unk009c4920[i];
+            }
+            g_unk009c4988 = (i32)ShopDrawPanelFn;
+            g_unk009c4914 = g_unk009c4918;
+            g_unk009c492c = g_unk009c4958;
+            g_unk009c4954 = g_unk009c496c;
+            g_unk009c4938 = g_unk009c4970;
+            shop->f1280 = shop->category_scale[5];
+            shop->f1284 = shop->category_push[5];
+            g_unk009c4940 = 0;
+            g_unk009c4920[0] = 0;
+            g_unk009c4978[0] = 0;
+            g_unk009c4920[1] = 0;
+            g_unk009c4978[1] = 0;
+            g_unk009c4920[2] = 0;
+            g_unk009c4978[2] = 0;
+            g_unk009c4958 = 0;
+            g_unk009c496c = 0;
+            SHOPACTIVE = 0;
+            FUN_004ee500(shop, items, id, 0);
+            shop->bought_timer = 0.0f;
+            g_unk00995770.play_time = ((ShopSave *)&Game)->play_time;
+            if (memcmp(&g_unk00995770, &Game, sizeof(ShopSave)) != 0) {
+                g_unk009c26e4 = 1;
+            }
+            FUN_005ff2e0(id);
+            return 1;
+        case 6: {
+            id = item->item_id;
+            if (item->unlocked == 1 || CheatUnlocked(id) != 0) {
+                return 0;
+            }
+            char area = ((ShopCheatSystem *)CheatSystem)->cheats[id].area;
+            if (area != -1 && (((ShopSave *)&Game)->areas[area].flags7 & 1) == 0) {
+                GameAudio_PlaySfx(0x3b, 0, 0, 0);
+                g_unk009c4930 = 1.5f;
+                return 0;
+            }
+            if (!FUN_004ee4e0(items, index)) {
+                CoinTotalScale = 1.5f;
+                return -1;
+            }
+            UnlockCheat(id);
+            AddToCompletionPoints(g_unk00aab2cc);
+            bought = 1;
+            break;
+        }
+        default:
+            return -1;
+    }
+    if (bought != 0) {
+        FUN_004ee500(shop, items, index, 1);
+    }
+    return 1;
+}
+
+extern i16 g_unk009c50e4;
+extern i16 g_unk009c5160;
+extern i16 g_unk009c51e8;
+extern i16 g_unk009c52e8;
+extern i16 g_unk009c52ec;
+extern i16 g_unk009c52f0;
+extern i16 g_unk009c52f4;
+
+static void FUN_004eeb90(void) {
+    if (g_unk009c48ec > 0.0f) {
+        i32 text;
+        if (g_unk009c4970 == 0) {
+            text = g_unk009c52e8;
+        } else if (g_unk009c4970 == 1) {
+            text = g_unk009c50e4;
+        } else if (g_unk009c4970 == 2) {
+            text = g_unk009c52f0;
+        } else if (g_unk009c4970 == 4) {
+            text = g_unk009c5160;
+        } else if (g_unk009c4970 == 5) {
+            text = g_unk009c51e8;
+        } else if (g_unk009c4970 == 6) {
+            text = g_unk009c52f4;
+        } else {
+            text = g_unk009c52ec;
+        }
+        SmartTextEx(TTab[text], 0.0f, (f32)((HubEpisodeTitleY + HubEpisodeSubtitleY) * 0.5), 1.0f, 0.8f, 0.8f, 0.8f, 0, 255, 255, 255, 1.7f,
+                    1, 0, 0, (i32)(g_unk009c48ec * 128.0));
+    }
+}
+
+extern i16 g_unk009c50e0;
+extern i16 g_unk009c5130;
+extern i16 g_unk009c515c;
+extern i16 tUNKNOWN;
+extern "C" i32 NuSPrintf(char *buffer, const char *format, ...);
+void FUN_005ff380(i32 index, char *title, char *subtitle, i32 available);
+extern "C" void CoinTotal_Draw(u32 coins, f32 y, f32 scale, i32 x, f32 alpha, u8 red, u8 green, u8 blue);
+
+// The name of the chosen item, and its price or why it cannot be bought yet
+static void DrawSubItemMenu2D(void) {
+    char title[128];
+    char subtitle[128];
+    f32 y;
+    f32 scale;
+    i32 buyable = 0;
+    i32 show_name = 0;
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    if (s == 0) {
+        return;
+    }
+    shopitem_s *item = 0;
+    char *name = 0;
+    if (g_unk009c4970 == 1) {
+        item = &s->characters[g_unk009c49a8];
+        name = item->name;
+        if (item->unlocked == 1) {
+            show_name = 1;
+            buyable = 0;
+        } else if (FUN_004ebb00(item->item_id)) {
+            show_name = 1;
+            buyable = 1;
+        } else {
+            scale = g_unk009c4930 * 0.7f;
+            y = (f32)((HubEpisodeTitleY + HubEpisodeSubtitleY) * 0.5);
+            SmartTextEx(TTab[g_unk009c50e0], 0.0f, y, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1, 0, 0, (i32)(g_unk009c48ec * 128.0));
+        }
+    } else if (g_unk009c4970 == 0) {
+        item = &s->hints[s->hint_ring[3]];
+        name = item->name;
+        show_name = 0;
+        if (item->unlocked == 1) {
+            buyable = 0;
+        } else {
+            buyable = item->price > 0;
+        }
+    } else if (g_unk009c4970 == 2) {
+        item = &s->cheats[g_unk009c49a4];
+        i32 id = item->item_id;
+        NuStrCpy(subtitle,
+                 TTab[((ShopCheatSystem *)CheatSystem)->cheats[id].data->text ? *((ShopCheatSystem *)CheatSystem)->cheats[id].data->text
+                                                                              : tUNKNOWN]);
+        name = subtitle;
+        if (item->unlocked == 1) {
+            show_name = 1;
+            buyable = 0;
+        } else {
+            i8 area = ((ShopCheatSystem *)CheatSystem)->cheats[id].area;
+            if (area != -1 && !(((ShopSave *)&Game)->areas[area].flags7 & 1)) {
+                NuSPrintf(title, "%s %i", TTab[g_unk009c5130], ((ShopCheatSystem *)CheatSystem)->cheats[id].number + 1);
+                scale = g_unk009c4930 * 0.6f;
+                SmartTextEx(title, 0.0f, HubEpisodeTitleY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, 0, 0,
+                            (i32)(g_unk009c48ec * 128.0));
+                SmartTextEx(TTab[g_unk009c50e0], 0.0f, HubEpisodeSubtitleY, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1, 0, 0,
+                            (i32)(g_unk009c48ec * 128.0));
+                show_name = 0;
+                buyable = 0;
+            } else {
+                show_name = 1;
+                buyable = 1;
+            }
+        }
+    } else if (g_unk009c4970 == 4) {
+        item = &s->gold_bricks[s->gold_brick_ring[3]];
+        i32 id = item->item_id;
+        NuSPrintf(title, "%s %i", TTab[g_unk009c515c], id + 1);
+        name = title;
+        if (item->unlocked == 1) {
+            show_name = 1;
+            buyable = 0;
+        } else if (((ShopSave *)&Game)->play_time < (f32)(id * 3600)) {
+            SmartTextEx(title, 0.0f, HubEpisodeTitleY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, 0, 0,
+                        (i32)(g_unk009c48ec * 128.0));
+            scale = g_unk009c4930 * 0.6f;
+            SmartTextEx(TTab[g_unk009c50e0], 0.0f, HubEpisodeSubtitleY, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1, 0, 0,
+                        (i32)(g_unk009c48ec * 128.0));
+            show_name = 0;
+            buyable = 0;
+        } else {
+            show_name = 1;
+            buyable = 1;
+        }
+    } else if (g_unk009c4970 == 5) {
+        i32 id = g_unk009c49ac;
+        i32 available = FUN_005ff220(id);
+        FUN_005ff380(id, title, subtitle, available);
+        SmartTextEx(title, 0.0f, HubEpisodeTitleY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, 0, 0, (i32)(g_unk009c48ec * 128.0));
+        if (available && s->cutscene_player != 0) {
+            SmartTextEx(subtitle, 0.0f, HubEpisodeSubtitleY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 191, 0, 1.7f, 1, 0, 0,
+                        (i32)(g_unk009c48ec * 128.0));
+        } else {
+            scale = g_unk009c4930 * 0.6f;
+            SmartTextEx(TTab[g_unk009c50e0], 0.0f, HubEpisodeSubtitleY, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1, 0, 0,
+                        (i32)(g_unk009c48ec * 128.0));
+        }
+        show_name = 0;
+        buyable = 0;
+    } else if (g_unk009c4970 == 6) {
+        item = &s->suits[s->suit_ring[3]];
+        i32 id = item->item_id;
+        NuStrCpy(subtitle,
+                 TTab[((ShopCheatSystem *)CheatSystem)->cheats[id].data->text ? *((ShopCheatSystem *)CheatSystem)->cheats[id].data->text
+                                                                              : tUNKNOWN]);
+        name = subtitle;
+        if (item->unlocked == 1) {
+            show_name = 1;
+            buyable = 0;
+        } else {
+            i8 area = ((ShopCheatSystem *)CheatSystem)->cheats[id].area;
+            if (area != -1 && !(((ShopSave *)&Game)->areas[area].flags7 & 1)) {
+                NuSPrintf(title, "%s %i", TTab[g_unk009c5130], ((ShopCheatSystem *)CheatSystem)->cheats[id].number + 1);
+                scale = g_unk009c4930 * 0.6f;
+                SmartTextEx(title, 0.0f, HubEpisodeTitleY, 1.0f, 0.6f, 0.6f, 0.6f, 0, 255, 255, 255, 1.7f, 1, 0, 0,
+                            (i32)(g_unk009c48ec * 128.0));
+                SmartTextEx(TTab[g_unk009c50e0], 0.0f, HubEpisodeSubtitleY, 1.0f, scale, scale, scale, 0, 255, 0, 0, 1.7f, 1, 0, 0,
+                            (i32)(g_unk009c48ec * 128.0));
+                show_name = 0;
+                buyable = 0;
+            } else {
+                show_name = 1;
+                buyable = 1;
+            }
+        }
+    }
+    if (g_unk009c48ec > 0.0f) {
+        if (show_name) {
+            if (buyable) {
+                y = HubEpisodeTitleY;
+                scale = 0.6f;
+            } else {
+                y = (f32)((HubEpisodeTitleY + HubEpisodeSubtitleY) * 0.5);
+                scale = 0.8f;
+            }
+            SmartTextEx(name, 0.0f, y, 1.0f, scale, scale, scale, 0, 255, 255, 255, 1.7f, 1, 0, 0, (i32)(g_unk009c48ec * 128.0));
+        }
+        if (buyable && item) {
+            CoinTotal_Draw(item->price, HubEpisodeSubtitleY, 1.2f, 0, g_unk009c48ec, 255, 191, 0);
+        }
+    }
+}
 
 // from lb1 legogame/shop_unk.cpp
 // Shifts the sub-shelf one item right and slides the items across
@@ -1012,6 +2061,613 @@ static i32 FUN_004f1150(char *shop, char *pos, char *grid) {
     return 0;
 }
 
+// from lb1 legogame/shop_unk.cpp
+void FUN_004f1a50(SHOP_s *s) {
+    shopitem_s *items;
+    i32 index;
+    switch (g_unk009c4970) {
+        case 1:
+            items = s->characters;
+            index = g_unk009c49a8;
+            break;
+        case 2:
+            items = s->cheats;
+            index = g_unk009c49a4;
+            break;
+        case 5:
+            items = s->cutscenes;
+            index = g_unk009c49ac;
+            break;
+        case 0:
+            items = s->hints;
+            index = s->hint_ring[3];
+            break;
+        case 4:
+            items = s->gold_bricks;
+            index = s->gold_brick_ring[3];
+            break;
+        case 6:
+            items = s->suits;
+            index = s->suit_ring[3];
+            break;
+        default:
+            return;
+    }
+    if (items == 0 || index == -1) {
+        return;
+    }
+    i32 result = FUN_004ee6a0(s, items, index);
+    if (result == -1) {
+        PlaySfx("Shop_NotEnufMuny", 0);
+        return;
+    }
+    if (result == 1) {
+        g_unk009c48ec = 0.0f;
+    }
+}
+
+struct ShopStickIn {
+    u8 p0, p1, p2, p3, h0, h1, h2, h3, a, b;
+};
+
+struct APIDEBRISSYS_s;
+void GameCam_Blend(struct GAMECAMERA_s *cam, f32 duration, f32 curve, i32 mode);
+extern struct GAMECAMERA_s *GameCam;
+void Hint_ResetHint(i32 id, i32 x);
+extern "C" void Hint_SetHintFromId(i32 id, i32 x, i32 y);
+extern "C" i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+extern i32 g_unk009383b8;
+extern i16 g_unk009383bc[];
+
+#define DEBRIS_ID g_unk009383bc[qrand() / (0xffff / g_unk009383b8 + 1)]
+
+static i32 FUN_004f1b60(i32 x) {
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    shopitem_s *items;
+    i32 *grid;
+    nuvec_s *pos;
+    i32 *cnt;
+    f32 factor;
+    f32 scale = 0.0f;
+    i32 moved = 0;
+    i32 left = 0;
+    i32 right = 0;
+    i32 up = 0;
+    i32 down = 0;
+    i32 confirm = 0;
+    i32 cancel = 0;
+    ShopStickIn in;
+    nuvec_s v;
+    if (s == 0) {
+        return 1;
+    }
+    ShopStickEdges_Get((ShopStickEdges *)&in);
+    if (s->hint_delay > 0.0f) {
+        s->hint_delay = s->hint_delay - FRAMETIME;
+        g_unk009c48ec = 0.0f;
+    }
+    if (s->leaving != 0) {
+        g_unk009c48ec = 0.0f;
+    }
+    if (g_unk009c4970 == 0) {
+        grid = s->hint_ring;
+        items = s->hints;
+        pos = &s->hint_pos[0];
+        cnt = &g_unk009c4968;
+        if (s->hint_delay <= 0.0f && (items[grid[3]].unlocked == 1 || items[grid[3]].price == 0)) {
+            Hint_ResetHint(g_unk0091a494[items[grid[3]].item_id], 0);
+            Hint_SetHintFromId(g_unk0091a494[items[grid[3]].item_id], 1, 0);
+        } else {
+            Hint_CancelCurrent();
+        }
+        scale = s->normal_push;
+    } else if (g_unk009c4970 == 1) {
+        grid = s->character_ring;
+        pos = &s->character_pos[0];
+        items = s->characters;
+        cnt = &s->character_count;
+        scale = s->normal_push;
+    } else if (g_unk009c4970 == 2) {
+        grid = s->cheat_ring;
+        pos = &s->cheat_pos[0];
+        items = s->cheats;
+        cnt = &s->cheat_count;
+        scale = s->normal_push;
+    } else if (g_unk009c4970 == 4) {
+        grid = s->gold_brick_ring;
+        pos = &s->gold_brick_pos[0];
+        items = s->gold_bricks;
+        cnt = &g_unk00aab2dc;
+        scale = s->normal_push;
+    } else if (g_unk009c4970 == 5) {
+        grid = s->cutscene_ring;
+        pos = &s->cutscene_pos[0];
+        items = s->cutscenes;
+        cnt = &g_unk0091a4e4;
+        scale = s->normal_push;
+    } else if (g_unk009c4970 == 6) {
+        grid = s->suit_ring;
+        pos = &s->suit_pos[0];
+        items = s->suits;
+        cnt = &s->suit_count;
+        scale = s->normal_push;
+    } else {
+        grid = 0;
+        items = 0;
+        pos = 0;
+        cnt = 0;
+    }
+    if (s->move_time >= 0.0f) {
+        s->move_time -= FRAMETIME;
+        if (s->move_time < 0.0f) {
+            g_unk009c48ec = 0.0f;
+        }
+    }
+    if (s->fade_direction != 0) {
+        factor = 1.0f - s->move_time / s->move_duration;
+        factor = 1.0f - (NuSinApprox(0x4000 - (i32)((f64)factor * -32768.0)) + 1.0f) * 0.5f;
+        if (s->fade_direction == 1) {
+            factor = MAX(0.0f, MIN(factor, 1.0f));
+            g_unk009c48e8 = 0.0f + factor;
+        } else if (s->fade_direction == -1) {
+            factor = MAX(0.0f, MIN(factor, 1.0f));
+            g_unk009c48e8 = (f32)(1.0f + (factor * -1.0));
+        }
+    }
+    if (g_unk009c48e0 != 0) {
+        if (g_unk009c48e0 == 1) {
+            moved = FUN_004effb0((char *)s, (char *)pos, (char *)grid, *cnt);
+            if (s->move_time == 0.0f) {
+                GameAudio_PlaySfx(0x38, 0, 0, 0);
+                if (moved != 0 && items != 0 && items[grid[3]].type == 0 && items[grid[3]].unlocked == 1) {
+                    FUN_004f1a50(s);
+                }
+                if (g_unk009c4970 == 2) {
+                    g_unk009c49a4--;
+                    GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
+                } else if (g_unk009c4970 == 1) {
+                    g_unk009c49a8--;
+                    if (g_unk009c49a8 < 0) {
+                        g_unk009c49a8 = s->character_count - 1;
+                    }
+                    GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
+                }
+            }
+        } else if (g_unk009c48e0 == 2) {
+            moved = FUN_004ef720((char *)s, (char *)pos, (char *)grid, *cnt);
+            if (s->move_time == 0.0f) {
+                GameAudio_PlaySfx(0x38, 0, 0, 0);
+                if (moved != 0 && items != 0 && items[grid[3]].type == 0 && items[grid[3]].unlocked == 1) {
+                    FUN_004f1a50(s);
+                }
+                if (g_unk009c4970 == 2) {
+                    g_unk009c49a4++;
+                    GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
+                } else if (g_unk009c4970 == 1) {
+                    if (++g_unk009c49a8 >= s->character_count) {
+                        g_unk009c49a8 = 0;
+                    }
+                    GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
+                }
+            }
+        } else if (g_unk009c48e0 == 4) {
+            if (g_unk009c4970 == 2) {
+                moved = FUN_004f0840((char *)s, (char *)pos, (char *)grid, *cnt);
+            } else if (g_unk009c4970 == 5) {
+                moved = FUN_004effb0((char *)s, (char *)pos, (char *)grid, *cnt);
+            }
+            if (s->move_time == 0.0f) {
+                GameAudio_PlaySfx(0x38, 0, 0, 0);
+                if (moved != 0 && items != 0 && items[grid[3]].type == 0 && items[grid[3]].unlocked == 1) {
+                    FUN_004f1a50(s);
+                }
+                if (g_unk009c4970 == 2) {
+                    g_unk009c49a4 += 6;
+                    GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
+                } else if (g_unk009c4970 == 5) {
+                    g_unk009c49ac--;
+                    if (g_unk009c49ac < 0) {
+                        g_unk009c49ac = g_unk0091a4e4 - 1;
+                    }
+                    GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
+                }
+            }
+        } else if (g_unk009c48e0 == 3) {
+            if (g_unk009c4970 == 2) {
+                moved = FUN_004f1150((char *)s, (char *)pos, (char *)grid);
+            } else if (g_unk009c4970 == 5) {
+                moved = FUN_004ef720((char *)s, (char *)pos, (char *)grid, *cnt);
+            }
+            if (s->move_time == 0.0f) {
+                GameAudio_PlaySfx(0x38, 0, 0, 0);
+                if (moved != 0 && items != 0 && items[grid[3]].type == 0 && items[grid[3]].unlocked == 1) {
+                    FUN_004f1a50(s);
+                }
+                if (g_unk009c4970 == 2) {
+                    g_unk009c49a4 -= 6;
+                    GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
+                } else if (g_unk009c4970 == 5) {
+                    if (++g_unk009c49ac >= g_unk0091a4e4) {
+                        g_unk009c49ac = 0;
+                    }
+                    GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
+                }
+            }
+        }
+    }
+    if (s->move_time < 0.0f) {
+        s->fade_direction = 0;
+        if (in.h0) {
+            if (g_unk009c4970 == 2) {
+                // the grid is six items wide
+                switch (g_unk009c49a4) {
+                    case 0:
+                    case 6:
+                    case 12:
+                    case 18:
+                        left = 0;
+                        break;
+                    default:
+                        left = 1;
+                        break;
+                }
+            } else if (g_unk009c4970 != 5) {
+                left = 1;
+            }
+        } else if (in.h1) {
+            if (g_unk009c4970 == 2) {
+                switch (g_unk009c49a4) {
+                    case 5:
+                    case 11:
+                    case 17:
+                    case 23:
+                        right = 0;
+                        break;
+                    default:
+                        right = 1;
+                        break;
+                }
+            } else if (g_unk009c4970 != 5) {
+                right = 1;
+            }
+        } else if (in.h3) {
+            if ((g_unk009c4970 == 2 && g_unk009c49a4 + 6 < s->cheat_count) || g_unk009c4970 == 5) {
+                down = 1;
+            }
+        } else if (in.h2) {
+            if ((g_unk009c4970 == 2 && g_unk009c49a4 - 6 >= 0) || g_unk009c4970 == 5) {
+                up = 1;
+            }
+        } else if (in.a) {
+            confirm = 1;
+        } else if (in.b) {
+            cancel = 1;
+        }
+    }
+    if (s->leaving == 0) {
+        if (left) {
+            g_unk009c48f0 = 0.0f;
+            g_unk009c4908 = 1.0f;
+            g_unk009c48f4 = 0.4f;
+            g_unk009c48f8 = 0.8f;
+            g_unk009c4900 = 0.8f;
+            g_unk009c4904 = 0.4f;
+            v = s->sub_pos[0];
+            v.y += scale;
+            AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, DEBRIS_ID, &v);
+            v = s->sub_pos[6];
+            v.y += scale;
+            AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, DEBRIS_ID, &v);
+            g_unk009c48e0 = 1;
+            s->move_time = s->move_duration = 0.125f;
+            s->move_direction = 2;
+            s->hint_delay = 0.2f;
+        } else if (right) {
+            g_unk009c48f0 = 1.0f;
+            g_unk009c4908 = 0.0f;
+            g_unk009c48f4 = 0.4f;
+            g_unk009c48f8 = 0.8f;
+            g_unk009c4900 = 0.8f;
+            g_unk009c4904 = 0.4f;
+            v = s->sub_pos[6];
+            v.y += scale;
+            AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, DEBRIS_ID, &v);
+            v = s->sub_pos[0];
+            v.y += scale;
+            AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, DEBRIS_ID, &v);
+            g_unk009c48e0 = 2;
+            s->move_duration = 0.125f;
+            s->move_direction = 1;
+            s->move_time = 0.125f;
+            s->hint_delay = 0.2f;
+        } else if (down) {
+            g_unk009c48e0 = 4;
+            s->move_direction = 0;
+            s->move_duration = 0.125f;
+            s->move_time = 0.125f;
+            s->hint_delay = 0.2f;
+        } else if (up) {
+            g_unk009c48e0 = 3;
+            s->move_direction = 0;
+            s->move_duration = 0.125f;
+            s->move_time = 0.125f;
+            s->hint_delay = 0.2f;
+        }
+        if (cancel) {
+            s->move_duration = 0.125f;
+            s->move_time = 0.125f;
+            s->fade_direction = -1;
+            s->move_direction = 0;
+            s->leaving = 1;
+            GameAudio_PlaySfx(0x3a, 0, 0, 0);
+        }
+        if (confirm) {
+            FUN_004f1a50(s);
+        }
+    }
+    if (s->leaving != 0 && s->move_time < 0.0f) {
+        s->move_duration = 0.125f;
+        s->move_time = 0.125f;
+        s->leaving = 0;
+        s->fade_direction = -1;
+        s->move_direction = 0;
+        g_unk009c4994 = -1;
+        GameCam_Blend(GameCam, 0.6f, 0.0f, 1);
+        g_unk009c48ec = 0.0f;
+        return 1;
+    }
+    return 2;
+}
+
+struct ShopClip { // size 0x44
+    i16 level_id;
+    u8 pad2[0x44 - 2];
+};
+
+struct CUT_PLAYER_ACTIVE {
+    ShopClip *clips;
+};
+
+struct ShopArea {
+    u8 pad0[0x80];
+    u8 b80;
+};
+
+extern "C" LEVELDATA_s *LDataList;
+extern ShopArea *g_unk009c3cd8;
+extern ShopArea *g_unk009c3ce0;
+extern i32 g_unk0091a698;
+static f32 g_unk0091a4ec = 0.5f;
+
+static void FUN_004f2a90(void) {
+    f32 bing = 0.0f;
+    f32 bing_scale;
+    f32 item_scale = 0.0f;
+    f32 normal_push = 0.0f;
+    f32 scale;
+    f32 ypush;
+    shopitem_s *items = 0;
+    i32 *ids = 0;
+    nuvec_s *positions = 0;
+    u16 rotation = 0;
+    i32 slot;
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    if (s == 0) {
+        return;
+    }
+    if (s->bought_timer > 0.0f) {
+        bing = s->bought_timer / g_unk0091a4e8;
+        s->bought_timer = s->bought_timer - FRAMETIME;
+    } else {
+        s->bought_timer = 0.0f;
+    }
+    bing_scale = (f32)(1.0 - ((f64)NuSinApprox(0x4000 - (i32)((f64)s->bought_timer * -32768.0)) + 1.0) * 0.5);
+    switch (g_unk009c4970) {
+        case 0:
+            items = s->hints;
+            item_scale = g_unk0091a4f0;
+            ids = s->hint_ring;
+            positions = &s->hint_pos[0];
+            normal_push = s->normal_push;
+            break;
+        case 4:
+            items = s->gold_bricks;
+            item_scale = g_unk0091a4fc;
+            ids = s->gold_brick_ring;
+            positions = &s->gold_brick_pos[0];
+            normal_push = s->normal_push;
+            break;
+        case 5:
+            items = s->cutscenes;
+            item_scale = g_unk0091a500;
+            ids = s->cutscene_ring;
+            positions = &s->cutscene_pos[0];
+            normal_push = s->normal_push;
+            break;
+        case 6:
+            items = s->suits;
+            item_scale = g_unk0091a504;
+            ids = s->suit_ring;
+            positions = &s->suit_pos[0];
+            normal_push = s->normal_push;
+            break;
+    }
+    for (slot = 0; slot < 7; slot++) {
+        shopitem_s *item;
+        if ((g_unk009c48e0 == 1 && slot == 6) || (g_unk009c48e0 == 2 && slot == 0)) {
+            continue;
+        }
+        rotation = 0;
+        if (slot == 0) {
+            scale = g_unk009c48e8 * item_scale * g_unk009c48f0;
+            ypush = normal_push * g_unk009c48f0;
+        } else if (slot == 6) {
+            scale = g_unk009c48e8 * item_scale * g_unk009c4908;
+            ypush = normal_push * g_unk009c4908;
+        } else if (g_unk009c48e0 == 1 && slot == 5) {
+            scale = g_unk009c48e8 * item_scale * g_unk009c4908;
+            ypush = normal_push * g_unk009c4908;
+        } else if (g_unk009c48e0 == 2 && slot == 1) {
+            scale = g_unk009c48e8 * item_scale * g_unk009c48f0;
+            ypush = normal_push * g_unk009c48f0;
+        } else if (slot == 2) {
+            scale = g_unk009c490c * item_scale * g_unk009c48e8;
+            ypush = s->left_push;
+        } else if (slot == 3) {
+            if (s->bought_timer >= 0.0f) {
+                rotation = (u16)(i32)((f64)(-bing) * 65536.0);
+            }
+            scale = g_unk009c4984 * item_scale * g_unk009c48e8 + g_unk0091a4ec * bing_scale;
+            ypush = s->middle_push;
+        } else if (slot == 4) {
+            scale = g_unk009c48d8 * item_scale * g_unk009c48e8;
+            ypush = s->right_push;
+        } else {
+            scale = g_unk009c48e8 * item_scale;
+            ypush = normal_push;
+        }
+        item = &items[ids[slot]];
+        switch (g_unk009c4970) {
+            case 0:
+                if (item->unlocked == 1) {
+                    if (s->bought_timer > 0.0f) {
+                        if (slot == 3) {
+                            rotation += (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
+                        } else {
+                            rotation = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
+                        }
+                    } else {
+                        rotation = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
+                    }
+                }
+                if (item->unlocked != 1) {
+                    rotation = 0;
+                }
+                rotation += s->shelf_angle;
+                if (items[ids[slot]].unlocked == 1) {
+                    FUN_004ecf20((void *)&s->categories[0].special, (f32 *)&positions[slot], scale, ypush, 0, rotation, 0, 0.0f);
+                } else {
+                    FUN_004ecf20((void *)&s->info_blank, (f32 *)&positions[slot], scale, ypush, 0, rotation, 0, 0.0f);
+                    FUN_004ecf20((void *)&s->categories[3].special, (f32 *)&positions[slot], scale, ypush, 0, rotation, 0, 0.0f);
+                }
+                break;
+            case 4:
+                if (item->unlocked == 1) {
+                    if (s->bought_timer > 0.0f) {
+                        if (slot == 3) {
+                            rotation += (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
+                        } else {
+                            rotation = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
+                        }
+                    } else {
+                        rotation = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
+                    }
+                    rotation += (u16)(items[ids[slot]].item_id * 0x1249) + (g_unk0091a698 << 16) / 360;
+                }
+                if (item->unlocked != 1) {
+                    rotation = 0;
+                }
+                FUN_004ece70(&items[ids[slot]], &positions[slot], scale, ypush, 0, rotation + s->shelf_angle, 0);
+                break;
+            case 5: {
+                i32 id = item->item_id;
+                nuhspecial_s *blank;
+                nuhspecial_s *film;
+                if (s->cutscene_player != 0 && FUN_005ff220(id) != 0) {
+                    i32 level = s->cutscene_player->clips[id].level_id;
+                    i32 area = LDataList[level].area_index;
+                    i32 episode = LDataList[level].dfs_mode;
+                    if (episode != -1) {
+                        if (episode & 1) {
+                            blank = &s->code_blank;
+                        } else {
+                            blank = &s->tool_blank;
+                        }
+                    } else if (area != -1 && g_unk009c3ce0 != 0 && area == g_unk009c3ce0->b80) {
+                        blank = &s->code_blank;
+                    } else if (area != -1 && g_unk009c3cd8 != 0 && area == g_unk009c3cd8->b80) {
+                        blank = &s->tool_blank;
+                    } else {
+                        blank = &s->tool_blank;
+                    }
+                    film = &s->film;
+                    rotation = (u16)(id * 0x1555 - (u16)(i32)((f64)(NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25f) * -65536.0));
+                } else {
+                    blank = &s->fmv_blank;
+                    film = &s->film_locked;
+                }
+                if (item->unlocked != 1) {
+                    rotation = 0;
+                }
+                rotation += s->shelf_angle;
+                FUN_004ecf20(blank, (f32 *)&positions[slot], scale, ypush, 0, rotation, 0, 0.0f);
+                FUN_004ecf20(film, (f32 *)&positions[slot], scale, ypush, 0, rotation, 0, 0.0f);
+                break;
+            }
+            case 6:
+                if (items[ids[slot]].unlocked == 1) {
+                    if (s->bought_timer > 0.0f) {
+                        if (slot == 3) {
+                            rotation += (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
+                        } else {
+                            rotation = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
+                        }
+                    } else {
+                        rotation = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
+                    }
+                    if (item->unlocked != 1) {
+                        rotation = 0;
+                    }
+                    rotation += s->shelf_angle;
+                    FUN_004ecf20((void *)&s->tool_blank, (f32 *)&positions[slot], scale, ypush, 0, rotation, 0, 0.0f);
+                    Shop_DrawItem((char *)&items[ids[slot]], (f32 *)&positions[slot], scale, 1.0f, 1, ypush, 0, rotation, 0);
+                } else {
+                    if (item->unlocked != 1) {
+                        rotation = 0;
+                    }
+                    rotation += s->shelf_angle;
+                    FUN_004ecf20((void *)&s->tool_blank, (f32 *)&positions[slot], scale, ypush, 0, rotation, 0, 0.0f);
+                    i32 id = items[ids[slot]].item_id;
+                    i8 area;
+                    i32 owned;
+                    owned = CheatUnlocked(id) != 0 || (area = ((ShopCheatSystem *)CheatSystem)->cheats[id].area) == -1 ||
+                            (((ShopSave *)&Game)->areas[area].flags7 & 1) != 0;
+                    if (owned) {
+                        Shop_DrawItem((char *)&items[ids[slot]], (f32 *)&positions[slot], scale, 1.0f, 1, ypush, 0, rotation, 0);
+                    } else if (NuSpecialExistsFn(&s->cheat_blanks[ids[slot]]) != 0) {
+                        FUN_004ecf20((void *)&s->cheat_blanks[ids[slot]], (f32 *)&positions[slot], scale, ypush, 0, rotation, 0, 0.0f);
+                    }
+                }
+                break;
+        }
+    }
+}
+
+static void FUN_004f3820(void) {
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    if (s != 0 && s->cutscenes_spline != 0) {
+        nuvec_s pos = *s->cutscenes_spline->pts;
+        i32 n = g_unk009c49ac;
+        pos.z = (f32)(pos.z - (f64)4.4838f);
+        pos.y = (f32)(pos.y - (f64)0.1f);
+        n++;
+        FUN_004ecf20(&s->cutscene_base, (f32 *)&pos, 1.375f, 0.0f, 0, 0x8000, 0, 0.201f);
+        if (n < 10) {
+            if (n == 1) {
+                pos.x = (f32)(pos.x + (f64)0.04f);
+                FUN_004ecf20(&s->cutscene_digits[n], (f32 *)&pos, 1.375f, 0.0f, 0, 0x8000, 0, 0.0f);
+            } else {
+                FUN_004ecf20(&s->cutscene_digits[n], (f32 *)&pos, 1.375f, 0.0f, 0, 0x8000, 0, 0.0f);
+            }
+        } else {
+            pos.x = (f32)(pos.x - (f64)0.23f);
+            FUN_004ecf20(&s->cutscene_digits[n % 10], (f32 *)&pos, 1.375f, 0.0f, 0, 0x8000, 0, 0.0f);
+            pos.x = (f32)(pos.x + (f64)0.5f);
+            FUN_004ecf20(&s->cutscene_digits[n / 10], (f32 *)&pos, 1.375f, 0.0f, 0, 0x8000, 0, 0.0f);
+        }
+    }
+}
+
 extern i32 g_unk009ccd38;
 
 extern i32 g_unk009ccce8;
@@ -1107,7 +2763,45 @@ void FUN_004f39e0(void) {
     }
 }
 
-void FUN_004f2a90(void);
+extern i32 SHOPACTIVE;
+
+// from lb1 legogame/shop_unk.cpp
+static void FUN_004f3c10(void) {
+    SHOP_s *p = (SHOP_s *)WORLD->shop;
+    if (p != 0 && p->characters_spline != 0) {
+        i32 cur = (p->character_count + g_unk009c49a8 - 3) % p->character_count;
+        for (i32 i = 0; i < 7; i++, cur = (cur + 1) % p->character_count) {
+            nuvec_s *c = &p->characters_spline->pts[i];
+            nuvec_s pos = *c;
+            i32 mode;
+            if (SHOPACTIVE != 0 && p->move_time > 0.0f && ((mode = p->move_direction) == 1 || mode == 2)) {
+                i32 t = (i32)(p->move_time / p->move_duration * -32768.0);
+                f32 k = (f32)(1.0 - (1.0 - ((f64)NuSinApprox(0x4000 - t) + 1.0) * 0.5));
+                if (mode == 1) {
+                    if (i == 0) {
+                        continue;
+                    }
+                    nuvec_s *o = &p->characters_spline->pts[i - 1];
+                    pos.x = (p->characters_spline->pts[i - 1].x - c->x) * k + c->x;
+                    pos.y = (o->y - c->y) * k + c->y;
+                    pos.z = (o->z - c->z) * k + c->z;
+                } else {
+                    if (i == 6) {
+                        continue;
+                    }
+                    nuvec_s *o = &p->characters_spline->pts[i + 1];
+                    pos.x = (p->characters_spline->pts[i + 1].x - c->x) * k + c->x;
+                    pos.y = (o->y - c->y) * k + c->y;
+                    pos.z = (o->z - c->z) * k + c->z;
+                }
+            } else if (i == 0 || i == 6) {
+                continue;
+            }
+            FUN_004ecbe0((char *)&p->characters[cur], (f32 *)&pos, 0.4f, 0.0f, 0, p->characters_angle, 0);
+        }
+    }
+}
+
 void FUN_004f3820(void);
 void FUN_004f39e0(void);
 void FUN_004f3c10(void);
@@ -1173,122 +2867,435 @@ void FUN_004f3ee0(ShopArg *a) {
     }
 }
 
-struct ShopStickIn {
-    u8 p0, p1, p2, p3, h0, h1, h2, h3, a, b;
-};
-
-struct ShopStickEdges {
-    u8 pressed[4];
-    u8 held[4];
-    u8 menu_a;
-    u8 menu_b;
-};
-
-void ShopStickEdges_Get(ShopStickEdges *out);
-extern f32 g_unk009ccdac;
-extern i32 g_unk009ccda8;
-extern f32 g_unk009ccbe0;
-extern i32 g_unk009ccd24;
-extern i32 g_unk009ccc08;
-extern f32 g_unk00943e88;
-extern char g_unk00943d74[8];
-extern i32 g_unk009ccd2c;
-extern char g_unk00943d3c[37];
-void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
-extern i32 g_unk009ccd20;
-extern const f32 wait;
-extern "C" u32 CRC_ProcessStringIgnoreCase(const char *str);
-extern u8 *Game_CharacterSave;
-i32 AddToCollection(i32 id);
-void AddToCompletionPoints(u32 points);
-extern i32 g_unk00ab08d0;
-extern char **TTab;
-extern i32 g_unk00ab08f8;
-extern i32 g_unk00ab08f0;
-extern i16 tUNKNOWN;
-extern f32 g_unk00943cd8;
-extern f32 g_unk009ccbe4;
-void GameCam_Blend(GAMECAMERA_s *cam, f32 duration, f32 curve, i32 mode);
-extern GAMECAMERA_s *GameCam;
-
-extern f32 g_unk00943d64;
-extern f32 g_unk00943d68;
-extern f32 g_unk00943d70;
-extern i32 g_unk009ccd14;
-extern Unk4ecaa0Fn g_unk009ccc38;
-i32 FUN_004ee0a0(void);
-extern i32 menu_flash;
-extern f32 g_unk00943d6c;
-
-extern i32 g_unk009ccdb4;
-void Hint_CancelCurrent(void);
-extern i32 g_unk009ccdb0;
-extern i32 g_unk009ccc2c;
-extern Unk4ecaa0Fn g_unk009ccd00[3];
-extern int g_unk009ccc90;
-extern void (*g_unk009ccc18[3])();
-extern int g_unk009ccca4;
-extern void (*g_unk009ccc88)();
-extern i32 g_unk009ccc10;
-void FUN_004eebe0(void);
-i32 FUN_004ed2d0(void);
-void DrawSubItemMenu2D(void);
-void FUN_004ec990(void);
-
-extern i32 g_unk009c4970;
-extern i32 g_unk009ccd20;
-extern f32 g_unk009ccd1c;
-extern f32 g_unk009ccbe0;
-extern int g_unk009c4958;
-extern Unk4ecaa0Fn g_unk009c4978[3];
-extern int g_unk009c496c;
-extern void (*g_unk009c4920[3])();
+extern i32 g_unk0091a584;
+extern f32 g_unk0091a574;
+extern f32 g_unk0091a578;
+extern f32 g_unk0091a580;
 extern Unk4ecaa0Fn g_unk009c4940;
-i32 FUN_004ee0a0(void);
-extern i32 g_unk009c4918;
-void FUN_004f4960(void);
-extern void (*g_unk009c4950)();
-i32 FUN_004ed2d0(void);
-void FUN_004ec990(void);
-void DrawSubItemMenu2D(void);
+extern "C" i32 menu_flash;
+extern f32 g_unk0091a57c;
+
+static char g_unk0091a54c[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+static f32 g_unk0091a69c = 0.125f;
+extern u8 *Game_CharacterSave;
+
+static i32 FUN_004f3fa0(i32 x) {
+    ShopStickIn in;
+    char code[7];
+    i32 i;
+    i32 down = 0;
+    i32 up = 0;
+    i32 right = 0;
+    i32 left = 0;
+    i32 confirm = 0;
+    i32 cancel = 0;
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    if (s == 0) {
+        return 1;
+    }
+    ShopStickEdges_Get((ShopStickEdges *)&in);
+    if (s->move_time >= 0.0f) {
+        s->move_time -= FRAMETIME;
+    }
+    if (s->bought_timer > 0.0f) {
+        s->bought_timer -= FRAMETIME;
+    }
+    if (g_unk009c49f0 >= 0.0f) {
+        g_unk009c49f0 -= FRAMETIME;
+    }
+    g_unk009c49ec = 0;
+    i32 ease = s->fade_direction;
+    if (ease != 0) {
+        f32 factor = 1.0f - s->move_time / s->move_duration;
+        factor = 1.0f - (NuSinApprox(0x4000 - (i32)((f64)factor * -32768.0)) + 1.0f) * 0.5f;
+        if (ease == 1) {
+            factor = MAX(0.0f, MIN(factor, 1.0f));
+            g_unk009c48e8 = 0.0f + factor;
+        } else if (ease == -1) {
+            factor = MAX(0.0f, MIN(factor, 1.0f));
+            g_unk009c48e8 = (f32)(1.0f + (factor * -1.0));
+        }
+    }
+    if (s->move_time <= 0.0f) {
+        g_unk009c4998 = 0;
+        s->fade_direction = 0;
+        if (in.h0) {
+            left = 1;
+        } else if (in.h1) {
+            right = 1;
+        } else if (in.h3) {
+            if (g_unk009c49f0 <= 0.0f || in.p3) {
+                down = 1;
+            }
+        } else if (in.h2) {
+            if (g_unk009c49f0 <= 0.0f || in.p2) {
+                up = 1;
+            }
+        }
+        if (in.a) {
+            confirm = 1;
+        } else if (in.b) {
+            cancel = 1;
+        }
+        if (down) {
+            g_unk009c4910--;
+            g_unk009c49f0 = g_unk0091a69c;
+            if (g_unk009c4910 < 0) {
+                g_unk009c4910 = 35;
+            }
+            g_unk009c4998 = 0;
+            ((char *)&g_unk0091a584)[g_unk009c49a0] = g_unk0091a54c[g_unk009c4910];
+            GameAudio_PlaySfx(0x38, 0, 0, 0);
+        } else if (up) {
+            g_unk009c4910++;
+            g_unk009c49f0 = g_unk0091a69c;
+            if (g_unk009c4910 >= 36) {
+                g_unk009c4910 = 0;
+            }
+            g_unk009c4998 = 0;
+            ((char *)&g_unk0091a584)[g_unk009c49a0] = g_unk0091a54c[g_unk009c4910];
+            GameAudio_PlaySfx(0x38, 0, 0, 0);
+        } else if (left) {
+            g_unk009c4994 = g_unk009c49a0;
+            g_unk009c49a0--;
+            if (g_unk009c49a0 < 0) {
+                g_unk009c49a0 = 0;
+            }
+            char c = ((char *)&g_unk0091a584)[g_unk009c49a0];
+            g_unk009c4998 = 0;
+            if (c == 0) {
+                g_unk009c4910 = 0;
+            } else {
+                for (i = 0; i < 36; i++) {
+                    if (c == g_unk0091a54c[i]) {
+                        g_unk009c4910 = i;
+                        break;
+                    }
+                }
+            }
+            if (g_unk009c4994 != g_unk009c49a0) {
+                s->move_direction = 1;
+                s->move_duration = 0.125f;
+                s->move_time = 0.125f;
+                GameAudio_PlaySfx(0x38, 0, 0, 0);
+            }
+        } else if (right) {
+            g_unk009c4994 = g_unk009c49a0;
+            g_unk009c49a0++;
+            if (g_unk009c49a0 >= 6) {
+                g_unk009c49a0 = 5;
+            }
+            char c = ((char *)&g_unk0091a584)[g_unk009c49a0];
+            g_unk009c4998 = 0;
+            if (c == 0) {
+                g_unk009c4910 = 0;
+            } else {
+                for (i = 0; i < 36; i++) {
+                    if (c == g_unk0091a54c[i]) {
+                        g_unk009c4910 = i;
+                        break;
+                    }
+                }
+            }
+            if (g_unk009c4994 != g_unk009c49a0) {
+                s->move_direction = 2;
+                s->move_duration = 0.125f;
+                s->move_time = 0.125f;
+                GameAudio_PlaySfx(0x38, 0, 0, 0);
+            }
+        }
+        if (cancel) {
+            s->move_duration = 0.125f;
+            s->move_time = 0.125f;
+            g_unk009c4998 = 0;
+            g_unk009c4910 = 0;
+            s->fade_direction = -1;
+            s->move_direction = 0;
+            s->leaving = 1;
+            GameAudio_PlaySfx(0x3a, 0, 0, 0);
+        } else if (confirm) {
+            u32 crc;
+            i32 accepted;
+            ((char *)&g_unk0091a584)[g_unk009c49a0] = g_unk0091a54c[g_unk009c4910];
+            memcpy(code, &g_unk0091a584, 6);
+            code[6] = 0;
+            crc = CRC_ProcessStringIgnoreCase(code);
+            for (i = 0; i < 181; i++) {
+                if (s->codes[i] && crc == s->codes[i]) {
+                    g_unk009c4998 = 1;
+                    break;
+                }
+            }
+            if (i >= 181) {
+                PlaySfx("Shop_NotEnufMuny", 0);
+                s->unlocked_name = 0;
+                accepted = 0;
+            } else {
+                if (i < s->characters_end) {
+                    if (Game_CharacterSave != 0 && (Game_CharacterSave[s->characters[i].item_id] & 2) == 0) {
+                        Game_CharacterSave[s->characters[i].item_id] |= 2;
+                        AddToCompletionPoints(g_unk00aab2a4);
+                        PlaySfx("Shop_BuyCheat", 0);
+                        GameCam_HitJudder();
+                        NewRumbleAllPlayers(0.0f, 0.0f, 2, 1);
+                    } else {
+                        PlaySfx("Shop_NotEnufMuny", 0);
+                    }
+                    i32 id = s->characters[i].item_id;
+                    s->unlocked_name = TTab[((ShopCharacterData *)CDataList)[id].name_id];
+                } else if (i < s->cheats_end) {
+                    i32 id = s->cheats[i - s->characters_end].item_id;
+                    if (CheatUnlocked(id) == 0) {
+                        UnlockCheat(id);
+                        s->cheats[i - s->characters_end].unlocked = 1;
+                        AddToCompletionPoints(g_unk00aab2cc);
+                        if (((ShopCheatSystem *)CheatSystem)->cheats[id].area != -1 &&
+                            (((ShopSave *)&Game)->areas[((ShopCheatSystem *)CheatSystem)->cheats[id].area].flags7 & 1) == 0) {
+                            ((ShopSave *)&Game)->areas[((ShopCheatSystem *)CheatSystem)->cheats[id].area].flags7 |= 1;
+                            AddToCompletionPoints(g_unk00aab2c4);
+                        }
+                        ((ShopSave *)&Game)->shop_cheats[(i - s->characters_end) / 32] |= (u32)((u64)1 << ((i - s->characters_end) % 32));
+                        PlaySfx("Shop_BuyCheat", 0);
+                        GameCam_HitJudder();
+                        NewRumbleAllPlayers(0.0f, 0.0f, 2, 1);
+                    } else {
+                        PlaySfx("Shop_NotEnufMuny", 0);
+                    }
+                    i16 *text = ((ShopCheatSystem *)CheatSystem)->cheats[id].data->text;
+                    if (text) {
+                        s->unlocked_name = TTab[*text];
+                    } else {
+                        s->unlocked_name = TTab[tUNKNOWN];
+                    }
+                }
+                accepted = 1;
+            }
+            if (accepted) {
+                s->bought_timer = g_unk0091a4e8;
+                s->unlocked_timer = 3.1499999f;
+            }
+        }
+    }
+    if (s->leaving != 0 && s->move_time < 0.0f) {
+        s->move_duration = 0.125f;
+        s->move_time = 0.125f;
+        s->leaving = 0;
+        s->fade_direction = -1;
+        s->move_direction = 0;
+        g_unk009c48ec = 0.0f;
+        g_unk009c4994 = -1;
+        GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+        return 1;
+    }
+    return 2;
+}
 
 // from lb1 legogame/shop_unk.cpp
-i32 FUN_004f5500(i32 a) {
-    char *p = (char *)WORLD->shop;
-    if (p == 0) {
+static void FUN_004f4960(void) {
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    if (s != 0 && s->codes_spline != 0) {
+        i32 i;
+        i32 idx[6];
+        for (i = 0; i < 6; i++) {
+            f32 f;
+            nuvec_s pos;
+            if (((char *)&g_unk0091a584)[i] <= 'Z' && ((char *)&g_unk0091a584)[i] >= 'A') {
+                idx[i] = ((char *)&g_unk0091a584)[i] - 'A';
+            } else if (((char *)&g_unk0091a584)[i] <= '9' && ((char *)&g_unk0091a584)[i] >= '0') {
+                idx[i] = ((char *)&g_unk0091a584)[i] - 0x16;
+            } else {
+                idx[i] = 0;
+            }
+            f = g_unk0091a574 + s->letter_lift[i] * (g_unk0091a578 - g_unk0091a574);
+            pos = s->codes_spline->pts[i];
+            f32 p = s->letter_lift[i];
+            pos.y = p * g_unk0091a580 + pos.y;
+            FUN_004ecf20(&s->code_blank, (f32 *)&pos, f, 0.0f, 0, s->codes_angle, 0, 0.0f);
+            FUN_004ecf20(&s->code_symbols[idx[i]], (f32 *)&pos, f, 0.0f, 0, s->codes_angle, 0, 0.0f);
+            if (SHOPACTIVE != 0 && i == g_unk009c49a0 && g_unk009c4940 == (Unk4ecaa0Fn)FUN_004f3fa0 && s->leaving == 0) {
+                nuvec_s pos2 = pos;
+                f32 t = s->move_duration == 0.0f ? 1.0f : 1.0f - s->move_time / s->move_duration;
+                t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+                if (t > 0.0f) {
+                    pos.y = (f32)(pos.y + (f64)0.1f + (menu_flash != 0 ? 0.005f : 0.0f));
+                    FUN_004ecf20(&s->up_arrow, (f32 *)&pos, g_unk0091a57c, 0.0f, 0, s->codes_angle, 0, 0.0f);
+                    pos.y = (f32)(pos2.y - (f64)0.12f - (menu_flash != 0 ? 0.005f : 0.0f));
+                    FUN_004ecf20(&s->up_arrow, (f32 *)&pos, g_unk0091a57c, 0.0f, 0, (u16)(s->codes_angle + 0x8000), 0x8000, 0.0f);
+                }
+            }
+        }
+    }
+}
+
+static i32 FUN_004f4cd0(i32 x) {
+    i32 entry = g_unk009c4970;
+    i32 picked = g_unk009c4970;
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    i32 selection = -1;
+    i32 cancel = 0;
+    if (s == 0) {
         return 0;
     }
-    *(i32 *)(p + 0x11d4) = a;
+    ShopStickIn in;
+    ShopStickEdges_Get((ShopStickEdges *)&in);
+    if (s->move_time >= 0.0f) {
+        s->move_time -= FRAMETIME;
+        g_unk009c48ec = 0.0f;
+    }
+    if (s->leaving != 0) {
+        g_unk009c48ec = 0.0f;
+    }
+    g_unk009c49f8 = 0;
+    Hint_CancelCurrent();
+    s->hint_delay = 0.2f;
+    if (s->move_time < 0.0f) {
+        if (in.p0 && g_unk009c4970 > 0) {
+            picked = g_unk009c4970 - 1;
+        } else if (in.p1 && g_unk009c4970 < 6) {
+            picked = g_unk009c4970 + 1;
+        } else if (in.a) {
+            selection = g_unk009c4970;
+        } else if (in.b) {
+            cancel = 1;
+        }
+    }
+    if (picked != entry) {
+        g_unk009c49f4 = 0;
+        g_unk009c4994 = g_unk009c4970;
+        g_unk009c4970 = picked;
+        if (picked < 0) {
+            g_unk009c4970 = 0;
+        } else if (picked > 6) {
+            g_unk009c4970 = 6;
+        }
+        s->move_duration = 0.125f;
+        s->move_time = 0.125f;
+        s->move_direction = 0;
+        GameAudio_PlaySfx(0x38, 0, 0, 0);
+        g_unk009c48ec = 0.0f;
+        GameCam_Blend(GameCam, 0.3f, 0.0f, 1);
+    }
+    if (selection != -1) {
+        if (selection != g_unk009c4970) {
+            g_unk009c4970 = selection;
+            GameAudio_PlaySfx(0x38, 0, 0, 0);
+            g_unk009c48ec = 0.0f;
+        }
+        s->move_duration = 0.125f;
+        s->move_time = 0.125f;
+        s->move_direction = 0;
+        g_unk009c4994 = g_unk009c4970;
+        g_unk009c4970 = -1;
+        g_unk009c49f4 = 1;
+        GameAudio_PlaySfx(0x39, 0, 0, 0);
+        GameCam_Blend(GameCam, 0.6f, 0.0f, 1);
+        g_unk009c48ec = 0.0f;
+    }
+    if (cancel != 0) {
+        s->move_duration = 0.125f;
+        s->leaving = 1;
+        s->move_time = 0.125f;
+        s->move_direction = 0;
+        g_unk009c4994 = g_unk009c4970;
+        g_unk009c4970 = -1;
+        GameAudio_PlaySfx(0x3a, 0, 0, 0);
+    }
+    if (s->move_time >= 0.0f) {
+        i32 last = g_unk009c4994;
+        if ((last != g_unk009c4970 || g_unk009c4934 != 0) && g_unk009c49f4 == 0) {
+            f32 forward = s->move_time / s->move_duration;
+            f32 t = 1.0f - forward;
+            f32 factor = 1.0f - (NuSinApprox(0x4000 - (i32)(t * -32768.0)) + 1.0f) * 0.5;
+            forward = 1.0f - (NuSinApprox(0x4000 - (i32)(forward * -32768.0)) + 1.0f) * 0.5;
+            if (last != -1 && last <= 7) {
+                factor = MAX(0.0f, MIN(factor, 1.0f));
+                s->category_scale[last] =
+                    (s->category_normal_scale[last] - s->category_selected_scale[last]) * factor + s->category_selected_scale[last];
+                forward = MAX(0.0f, MIN(forward, 1.0f));
+                s->category_push[last] =
+                    (s->category_selected_push[last] - s->category_normal_push[last]) * forward + s->category_normal_push[last];
+            }
+            if (g_unk009c4970 != -1 && last != -1) {
+                factor = MAX(0.0f, MIN(factor, 1.0f));
+                s->category_scale[g_unk009c4970] =
+                    (s->category_selected_scale[g_unk009c4970] - s->category_normal_scale[g_unk009c4970]) * factor +
+                    s->category_normal_scale[g_unk009c4970];
+                forward = MAX(0.0f, MIN(forward, 1.0f));
+                s->category_push[g_unk009c4970] =
+                    (s->category_normal_push[g_unk009c4970] - s->category_selected_push[g_unk009c4970]) * forward +
+                    s->category_selected_push[g_unk009c4970];
+            }
+        }
+    } else {
+        g_unk009c4934 = 0;
+    }
+    if (g_unk009c49f4 != 0 && s->move_time <= 0.0f) {
+        g_unk009c48e8 = 0.0f;
+        g_unk009c4970 = g_unk009c4994;
+        g_unk009c49f4 = 0;
+        if (s->categories[g_unk009c4970].type == 3) {
+            g_unk009c4978[++g_unk009c4958] = g_unk009c4940;
+            s->move_duration = 0.125f;
+            s->move_time = 0.125f;
+            s->fade_direction = 1;
+            s->move_direction = 0;
+            s->unlocked_name = 0;
+            g_unk009c4994 = -1;
+            g_unk009c4940 = FUN_004f3fa0;
+            g_unk009c4920[++g_unk009c496c] = ShopDrawPanelFn;
+            ShopDrawPanelFn = Unk004ecaa0;
+            g_unk009c4918 = (i32)FUN_004f4960;
+        } else {
+            s->move_duration = 0.125f;
+            s->fade_direction = 1;
+            s->move_time = 0.125f;
+            s->move_direction = 0;
+            g_unk009c4978[++g_unk009c4958] = g_unk009c4940;
+            g_unk009c4940 = FUN_004f1b60;
+            g_unk009c4920[++g_unk009c496c] = ShopDrawPanelFn;
+            ShopDrawPanelFn = DrawSubItemMenu2D;
+            g_unk009c4918 = (i32)FUN_004f3e90;
+        }
+    }
+    if (s->leaving != 0 && s->move_time < 0.0f) {
+        g_unk009c4940 = 0;
+        return 0;
+    }
+    return 2;
+}
+
+i32 FUN_004f5500(i32 a) {
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    if (s == 0) {
+        return 0;
+    }
+    s->mode = a;
     if (a == -1) {
         return 0;
     }
     g_unk009c4970 = a;
-    g_unk009ccd20 = a;
-    g_unk009ccd1c = 0.25f;
-    g_unk009ccbe0 = 0.0f;
-    i32 i = g_unk009c4958 + 1;
-    *(f32 *)(p + 0x11c8) = 0.0f;
-    *(i32 *)(p + 0x1288) = 0;
-    g_unk009c4978[i] = 0;
-    g_unk009c4958 = i;
-    i = g_unk009c496c + 1;
-    g_unk009c4920[i] = 0;
-    g_unk009c496c = i;
+    g_unk009c4994 = a;
+    g_unk009c4990 = 0.25f;
+    g_unk009c48e8 = 0.0f;
+    s->move_time = 0.0f;
+    s->fade_direction = 0;
+    g_unk009c4978[++g_unk009c4958] = 0;
+    g_unk009c4920[++g_unk009c496c] = 0;
     g_unk009c48e0 = 0;
-    if (*(u8 *)(p + g_unk009c4970 * 0x74 + 0x86e) == 3) {
-        if (*(i32 *)(p + 0xfc) == 0) {
+    if (s->categories[g_unk009c4970].type == 3) {
+        if (s->codes_spline == 0) {
             return 0;
         }
-        *(i32 *)(p + 0x11c0) = 0;
-        g_unk009ccd20 = -1;
-        g_unk009c4940 = (Unk4ecaa0Fn)FUN_004ee0a0;
+        s->unlocked_name = 0;
+        g_unk009c4994 = -1;
+        g_unk009c4940 = FUN_004f3fa0;
         g_unk009c4918 = (i32)FUN_004f4960;
-        g_unk009c4950 = Unk004ecaa0;
+        ShopDrawPanelFn = Unk004ecaa0;
         return 1;
     }
-    g_unk009c4940 = (Unk4ecaa0Fn)FUN_004ed2d0;
-    g_unk009c4918 = (i32)FUN_004ec990;
-    g_unk009c4950 = DrawSubItemMenu2D;
+    g_unk009c4940 = FUN_004f1b60;
+    g_unk009c4918 = (i32)FUN_004f3e90;
+    ShopDrawPanelFn = DrawSubItemMenu2D;
     return 1;
 }
 
@@ -1310,7 +3317,7 @@ static int FUN_004f5640(int x, char *p) {
                 if (g_unk009c4958 < 0) {
                     g_unk009c4958 = 0;
                 }
-                g_unk009c4950 = g_unk009c4920[g_unk009c496c];
+                ShopDrawPanelFn = g_unk009c4920[g_unk009c496c];
                 g_unk009c4920[g_unk009c496c] = 0;
                 g_unk009c4918 = 0;
                 --g_unk009c496c;
@@ -1323,8 +3330,59 @@ static int FUN_004f5640(int x, char *p) {
     return 0;
 }
 
-int Unk_InlineUser_004f5640(int x, char *p) {
-    return FUN_004f5640(x, p);
+i32 FUN_004f56f0(i32 x) {
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    if (s == 0) {
+        return 1;
+    }
+    FUN_004ebfe0(s);
+    g_unk009c48f0 = 0.0f;
+    g_unk009c48f4 = 0.4f;
+    g_unk009c48f8 = 0.8f;
+    g_unk009c4900 = 0.8f;
+    g_unk009c4904 = 0.4f;
+    g_unk009c4908 = 0.0f;
+    if (g_unk009c48ec < 1.0f) {
+        g_unk009c48ec += FRAMETIME * 2.0f;
+        if (g_unk009c48ec > 1.0f) {
+            g_unk009c48ec = 1.0f;
+        }
+    }
+    g_unk009c4930 = SeekLinearF(g_unk009c4930, 1.0f, (f32)(FRAMETIME * 3.0));
+    s->normal_push = g_unk0091a544;
+    s->selected_push = g_unk0091a548;
+    if (g_unk009c4940 == 0) {
+        if (g_unk00ace83c != 0) {
+            g_unk00ace83c = 0;
+            g_unk009c4940 = (Unk4ecaa0Fn)g_unk009c493c;
+            for (i32 i = 0; i < 3; i++) {
+                g_unk009c4920[i] = (void (*)())g_unk009c495c[i];
+                g_unk009c4978[i] = (Unk4ecaa0Fn)g_unk009c4944[i];
+            }
+            ShopDrawPanelFn = (void (*)())g_unk009c4988;
+            g_unk009c4918 = g_unk009c4914;
+            g_unk009c4958 = g_unk009c492c;
+            g_unk009c496c = g_unk009c4954;
+            g_unk009c4970 = g_unk009c4938;
+            s->category_scale[5] = s->f1280;
+            s->category_push[5] = s->f1284;
+        } else {
+            s->move_duration = 0.125f;
+            s->leaving = 0;
+            s->move_time = 0.125f;
+            s->move_direction = 0;
+            g_unk009c4940 = FUN_004f4cd0;
+            g_unk009c4934 = 1;
+            g_unk009c4970 = 0;
+            g_unk009c4994 = 0;
+            ShopDrawPanelFn = FUN_004eeb90;
+            g_unk009c4958 = 0;
+            g_unk009c496c = 0;
+            g_unk009c4978[0] = 0;
+            g_unk009c4920[0] = 0;
+        }
+    }
+    return FUN_004f5640(x, (char *)s) != 0;
 }
 
 struct InteractiveDisplayManager {
@@ -1332,7 +3390,6 @@ struct InteractiveDisplayManager {
 };
 
 extern i32 SHOPACTIVE;
-void FUN_004ed110(char *p, i32 a);
 extern i32 g_unk0091a48c;
 
 // TCS layout, from saga-pc legoapi/props/system/socksys.h
@@ -1441,7 +3498,7 @@ void FUN_004f59a0(char *w) {
         if (g_unk009c4918 != 0) {
             ((void (*)())g_unk009c4918)();
         }
-        FUN_004ed110(p, g_unk009c4970);
+        FUN_004ed110((SHOP_s *)p, g_unk009c4970);
     } else if (g_unk0091a48c != -1 && GameCam->sock_position.sock_index == g_unk0091a48c) {
         FUN_004f4960();
     } else if (g_unk0091a490 != -1 && GameCam->sock_position.sock_index == g_unk0091a490) {
@@ -1464,17 +3521,165 @@ void DrawShopPanel(void) {
     }
 }
 
-i32 FUN_004eef50(i32 x);
+// Whether the chosen item can be bought
+static i32 FUN_004f5ab0(SHOP_s *s) {
+    shopitem_s *item;
+    u32 id;
+    i32 index;
+    switch (g_unk009c4970) {
+        case 1:
+            index = s->character_ring[3];
+            item = &s->characters[index];
+            if (FUN_004ee4e0(s->characters, index) && FUN_004ebb00(item->item_id) && item->unlocked != 1) {
+                return 1;
+            }
+            break;
+        case 0:
+            index = s->hint_ring[3];
+            item = &s->hints[index];
+            if (FUN_004ee4e0(s->hints, index) && item->unlocked != 1) {
+                return 1;
+            }
+            break;
+        case 2:
+            index = s->cheat_ring[3];
+            item = &s->cheats[index];
+            if (FUN_004ee4e0(s->cheats, index)) {
+                char area = ((ShopCheatSystem *)CheatSystem)->cheats[item->item_id].area;
+                if (area == -1 || (((ShopSave *)&Game)->areas[area].flags7 & 1)) {
+                    if (CheatUnlocked(item->item_id) || item->unlocked == 1) {
+                        return 0;
+                    }
+                    return 1;
+                }
+            }
+            break;
+        case 4:
+            index = s->gold_brick_ring[3];
+            if (FUN_004ee4e0(s->gold_bricks, index) && !(((ShopSave *)&Game)->play_time < (f32)(index * 3600))) {
+                return 1;
+            }
+            break;
+        case 5:
+            index = s->cutscene_ring[3];
+            if (FUN_005ff220(index)) {
+                return 1;
+            }
+            break;
+        case 6:
+            index = s->suit_ring[3];
+            item = &s->suits[index];
+            if (FUN_004ee4e0(s->suits, index)) {
+                char area = ((ShopCheatSystem *)CheatSystem)->cheats[item->item_id].area;
+                if (area == -1 || (((ShopSave *)&Game)->areas[area].flags7 & 1)) {
+                    if (CheatUnlocked(item->item_id) || item->unlocked == 1) {
+                        return 0;
+                    }
+                    return 1;
+                }
+            }
+            break;
+    }
+    return 0;
+}
+
 extern "C" i16 g_unk009c5228;
 extern i16 g_unk009c526c;
-extern i16 g_unk009cd8f4;
+extern i16 g_unk009c52a4;
 extern i16 g_unk009c52a8;
-i32 __fastcall FUN_004ecb80(char *s);
 extern i16 tBACK;
 void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0, i32 back0, i32 alternate0, i32 selecting0, i32 active1,
                            i32 select1, f32 alpha1, i32 other1, i32 back1, i32 alternate1, i32 selecting1);
-extern u8 MissionPacket[];
 extern i16 g_unk009c58ac;
+
+void FUN_004f5d10(void) {
+    i32 select = -1;
+    i32 back = -1;
+    f32 alpha = 1.0f;
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    if (s == 0) {
+        return;
+    }
+    if (g_unk009c4940 == FUN_004f4cd0) {
+        back = g_unk009c5228;
+        select = g_unk009c526c;
+    } else if (g_unk009c4940 == FUN_004f1b60) {
+        if (g_unk009c4970 == 5) {
+            select = g_unk009c52a4;
+        } else {
+            select = g_unk009c52a8;
+        }
+        if (!FUN_004f5ab0(s)) {
+            alpha = 0.25f;
+        }
+        back = tBACK;
+    } else if (g_unk009c4940 == FUN_004f3fa0) {
+        back = tBACK;
+        select = g_unk009c526c;
+    }
+    if (select != -1 || back != -1) {
+        DrawPlayerIconPrompts(MissionPacket[0], select, alpha, -1, back, -1, g_unk009c58ac, MissionPacket[1], select, alpha, -1, back, -1,
+                              g_unk009c58ac);
+    }
+}
+
+// The camera of the shop and what it looks at
+i32 FUN_004f5e10(nuvec_s *pos, nuvec_s *target) {
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    if (s == 0) {
+        return 0;
+    }
+    i32 mode = s->mode;
+    if (mode != -1) {
+        nugspline_s *cam = 0;
+        if (mode == 1) {
+            cam = s->characters_cam;
+        } else if (mode == 5) {
+            cam = s->cutscenes_cam;
+        } else if (mode == 2) {
+            cam = s->cheats_cam;
+            nugspline_s *points = s->cheats_points;
+            if (points != 0 && g_unk009c49a4 < points->length) {
+                if (target != 0) {
+                    *target = points->pts[g_unk009c49a4];
+                }
+                if (pos != 0) {
+                    *pos = *cam->pts;
+                }
+                return 1;
+            }
+        } else if (mode == 3) {
+            cam = s->codes_cam;
+        }
+        if (cam == 0) {
+            return 0;
+        }
+        if (pos != 0) {
+            *pos = cam->pts[0];
+        }
+        if (target != 0) {
+            *target = cam->pts[1];
+        }
+        return 1;
+    }
+    if (s->cam_from != 0 && s->cam_to != 0) {
+        if (pos != 0) {
+            *pos = *s->cam_from;
+            pos->x += NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 9.321f) / 9.321f * 65536.0)) * 0.1f;
+            pos->y += NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 5.792f) / 5.792f * 65536.0)) * 0.05f;
+            pos->z += NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 7.183f) / 7.183f * 65536.0)) * 0.05f;
+        }
+        if (target != 0) {
+            if (g_unk009c4940 == FUN_004f4cd0 && s->shelf_top != 0 && g_unk009c4970 != -1) {
+                *target = s->shelf_top->pts[g_unk009c4970];
+            } else {
+                *target = *s->cam_to;
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
 
 void Unk004f61a0() {
     g_unk009c49a0 = 0;
@@ -1525,6 +3730,29 @@ void FUN_004f62e0(i32 i) {
     }
 }
 
+void FUN_004f6310(void) {
+    for (i32 i = 0; i < g_unk009c4968; i++) {
+        ShopHint *hint = (ShopHint *)Hint_FindHint(g_unk0091a494[i]);
+        if (hint != 0 && hint->price > 0) {
+            hint->flags |= 2;
+        }
+        SHOP_s *s = (SHOP_s *)WORLD->shop;
+        if (s != 0) {
+            s->hints[i].unlocked = 1;
+        }
+    }
+    ((ShopSave *)&Game)->shop_hints[0] = -1;
+    ((ShopSave *)&Game)->shop_hints[1] = -1;
+    ((ShopSave *)&Game)->shop_hints[2] = -1;
+}
+
+void FUN_004f63a0(i32 i) {
+    SHOP_s *s = (SHOP_s *)WORLD->shop;
+    if (s != 0) {
+        s->gold_bricks[i].unlocked = 1;
+    }
+}
+
 // from lb1 legogame/shop_unk.cpp
 void Unk_004f63d0(void) {
 }
@@ -1560,7 +3788,11 @@ typedef struct SIGNAL_s {
     u16 saa;
     u16 sac;
     i16 sae;
-    struct GIZMOBLOWUP_s *blowups[(0x3d0 - 0xb0) / 4];
+
+    union {
+        struct GIZMOBLOWUP_s *blowups[(0x3d0 - 0xb0) / 4];
+        struct GIZMOBLOWUP_s *blowups_b0[4];
+    };
 } SIGNAL;
 
 extern "C" void EdFileRead(void *buf, i32 len);
@@ -1568,35 +3800,6 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 extern "C" char EdFileReadChar(void);
 extern "C" i16 EdFileReadShort(void);
 extern "C" u8 EdFileReadUnsignedChar(void);
-
-struct PickupHolder_s {
-    u8 gap0[0x5164 - 0x0];
-    char *items;
-    i32 count;
-};
-
-extern "C" i16 NewPlatPickupInst(void *object, i32 type);
-
-// from lb1 legogame/unk_004efef0.cpp
-void Signals_InitTerrain(PickupHolder_s *w) {
-    i32 i;
-    for (i = 0; i < w->count; i++) {
-        *(i16 *)(w->items + i * 0x3d0 + 0xa8) = NewPlatPickupInst(w->items + i * 0x3d0 + 0x10, 2);
-    }
-}
-
-// from lb1 legogame/unk_004efef0.cpp
-void *Signals_ReserveBufferSpace(void *world_info) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_info;
-    world->signals = NULL;
-    world->signal_count = 0;
-    if (world->current_level->max_signals > 0) {
-        world->buf104.addr = (world->buf104.addr + 3) & ~3;
-        world->signals = (SIGNAL *)world->buf104.void_ptr;
-        world->buf104.addr += world->current_level->max_signals * sizeof(SIGNAL);
-    }
-    return world->signals;
-}
 
 // The auto-repeat delay; its constructor gives the guarded static init.
 struct ShopRepeatDelay {

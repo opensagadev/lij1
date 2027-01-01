@@ -51,6 +51,31 @@ extern "C" void GizActions_SetVisibility(GIZFLOW *unused0, FLOWBOX *unused1, cha
     }
 }
 
+// from lb1 batman/unk_00481b80.cpp
+void GizAction_SetGizmoVisibility(void **sys, void *b, char **args, i32 count) {
+    i32 i = 0;
+    char *name = 0;
+    i32 visible = 1;
+    i32 type_id = -1;
+    for (; i < count; i++) {
+        char *s = NuStrIStr(args[i], "name=");
+        if (s != 0) {
+            name = s + 5;
+        } else if ((s = NuStrIStr(args[i], "type=")) != 0) {
+            s += 5;
+            type_id = GizmoGetTypeIDByName((gizmosys_s *)(*sys), s);
+        } else if (NuStrIStr(args[i], "FALSE") != 0) {
+            visible = 0;
+        }
+    }
+    if (name != 0) {
+        gizmo_s *gizmo = (gizmo_s *)GizmoFindByName((gizmosys_s *)(*sys), type_id, name);
+        if (gizmo != 0) {
+            GizmoSetVisibility((gizmosys_s *)(*sys), gizmo, visible, 1);
+        }
+    }
+}
+
 extern "C" void GizActions_SetPickupVisibility(GIZFLOW *flow, FLOWBOX *box, char **params, i32 count) {
     i32 i;
     i32 id = -1;
@@ -87,13 +112,85 @@ extern "C" void GizActions_SetPickupVisibility(GIZFLOW *flow, FLOWBOX *box, char
     }
 }
 
+struct FlowBox47d540 {
+    u8 pad0[0xa];
+    u16 enabled : 1; // 0x0a
+    u16 : 7;
+    u16 started : 1;
+    u16 : 7;
+    u8 padc[0x1c - 0xc];
+    char *name; // 0x1c
+};
+
+struct Flow47d540 {
+    i32 a;
+    i32 count;            // 0x04
+    FlowBox47d540 *boxes; // 0x08
+};
+
+// from lb1 batman/unk_00481b80.cpp
+void GizAction_EnableFlowBox(Flow47d540 *flow, void *box, char **params, i32 count) {
+    i32 i = 0;
+    char *name = NULL;
+    i32 enable = 1;
+    for (; i < count; ++i) {
+        char *value = NuStrIStr(params[i], "name=");
+        if (value != NULL) {
+            name = value + 5;
+        } else if (NuStrICmp(params[i], "FALSE") == 0) {
+            enable = 0;
+        }
+    }
+    if (flow != NULL && name != NULL) {
+        for (i32 j = 0; j < flow->count; ++j) {
+            if (flow->boxes[j].name != NULL && NuStrICmp(flow->boxes[j].name, name) == 0) {
+                flow->boxes[j].enabled = enable;
+                if (enable == 0) {
+                    flow->boxes[j].started = 0;
+                }
+            }
+        }
+    }
+}
+
+// from lb1 batman/unk_00481b80.cpp
+void GizAction_ActivateGizmo(void **sys, void *b, char **args, i32 count) {
+    i32 i = 0;
+    char *name = 0;
+    i32 active = 1;
+    i32 type_id = -1;
+    for (; i < count; i++) {
+        char *s = NuStrIStr(args[i], "name=");
+        if (s != 0) {
+            name = s + 5;
+        } else if ((s = NuStrIStr(args[i], "type=")) != 0) {
+            s += 5;
+            type_id = GizmoGetTypeIDByName((gizmosys_s *)(*sys), s);
+        } else if (NuStrIStr(args[i], "FALSE") != 0) {
+            active = 0;
+        }
+    }
+    if (name != 0) {
+        gizmo_s *gizmo = (gizmo_s *)GizmoFindByName((gizmosys_s *)(*sys), type_id, name);
+        if (gizmo != 0) {
+            GizmoActivate((gizmosys_s *)(*sys), gizmo, active, 1);
+        }
+    }
+}
+
 typedef void (*GIZMOADDGIZMOSFN)(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *data);
 extern i32 buildit_gizmotype_id;
 extern i32 dig_gizmotype_id;
 void GizBuildIt_KillParts(struct GIZBUILDIT_s *buildit);
 
 struct GameObject_s {
-    u8 pad0[0x9a8 - 0x0];
+    u8 pad0[0x1fc - 0x0];
+    u32 flags1fc;
+    u8 pad200[0x257 - 0x200];
+    char b257;
+    u8 pad258[0x3c8 - 0x258];
+    u8 b3c8;
+    u8 pad3c9[0x9a8 - 0x3c9];
     struct TECHNO_s *techno; // 0x9a8
     u8 pad9ac[0x15b0 - 0x9ac];
 };
@@ -101,7 +198,7 @@ struct GameObject_s {
 void ReleaseTakeOver(GameObject_s *obj, i32 a);
 
 // from lb1 legogame/unk_00481b80.cpp
-static void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count) {
+void GizAction_ActivateChar(void **flow, void *b, char **params, i32 count) {
     char *name = 0;
     i32 activate = 1;
     i32 has_roty = 0;
@@ -112,25 +209,25 @@ static void GizAction_ActivateChar(void **flow, void *b, char **params, i32 coun
     for (i32 i = 0; i < count; i++) {
         char *value = NuStrIStr(params[i], "name=");
         if (value != 0) {
-            name = value + NuStrLen("name=");
+            name = value + sizeof("name=") - 1;
         } else if (NuStrICmp(params[i], "TRUE") == 0) {
             activate = 1;
         } else if (NuStrICmp(params[i], "FALSE") == 0) {
             activate = 0;
         } else if ((value = NuStrIStr(params[i], "buildit=")) != 0) {
-            value += NuStrLen("buildit=");
+            value += sizeof("buildit=") - 1;
             void **gizmo = (void **)GizmoFindByName((GIZMOSYS *)(*flow), buildit_gizmotype_id, value);
             if (gizmo != 0 && *gizmo != 0) {
                 buildit = (char *)*gizmo;
             }
         } else if ((value = NuStrIStr(params[i], "mechanic=")) != 0) {
-            value += NuStrLen("mechanic=");
+            value += sizeof("mechanic=") - 1;
             void **gizmo = (void **)GizmoFindByName((GIZMOSYS *)(*flow), dig_gizmotype_id, value);
             if (gizmo != 0 && *gizmo != 0) {
                 mechanic = (char *)*gizmo;
             }
         } else if ((value = NuStrIStr(params[i], "roty=")) != 0) {
-            value += NuStrLen("roty=");
+            value += sizeof("roty=") - 1;
             roty = (i32)(NuAToI(value) * 182.04444885253906);
             has_roty = 1;
         }
@@ -141,14 +238,13 @@ static void GizAction_ActivateChar(void **flow, void *b, char **params, i32 coun
             if (buildit != 0) {
                 pos = buildit + 0x34;
                 if (has_roty == 0) {
-                    roty = *(u16 *)(buildit + 0x78);
-                    has_roty = 1;
+                    roty = *(u16 *)(buildit + 0x74);
                 }
             }
             if (mechanic != 0) {
                 pos = mechanic + 0x10;
             }
-            if (ActivateCharacter(name, (NUVEC *)pos, has_roty) == 0 && buildit != 0) {
+            if (ActivateCharacter(name, (NUVEC *)pos, roty) == 0 && buildit != 0) {
                 GizBuildIt_KillParts((struct GIZBUILDIT_s *)buildit);
             }
         }
@@ -169,10 +265,6 @@ static void GizAction_ActivateChar(void **flow, void *b, char **params, i32 coun
         }
         DeactivateCharacter(name);
     }
-}
-
-void Unk_InlineUser_0047d730(void **flow, void *b, char **params, i32 count) {
-    GizAction_ActivateChar(flow, b, params, count);
 }
 
 extern "C" void GizActions_ChangeObstTriggerType(GIZFLOW *flow, FLOWBOX *unused1, char **params, int count) {

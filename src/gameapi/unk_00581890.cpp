@@ -371,6 +371,10 @@ Unk0057f5a0::~Unk0057f5a0() {
 void Unk0057f5b0::Fn(i32 a) {
 }
 
+void Unk_InlineUser_0057f160(f32 *dst, f32 *src, f32 s) {
+    NuVecScaleInline(dst, src, s);
+}
+
 void __stdcall Unk_0057f5c0(i32 a) {
 }
 
@@ -1549,6 +1553,17 @@ void Unk_00581ab0(i32 type) {
     }
 }
 
+// Removes an entry from the set's fog table.
+void FUN_00581b30(RTL_FOG_MIGRATION *fog) {
+    fog->type = 0;
+    RTL_FOG_MIGRATION *next = fog + 1;
+    while (fog < &curr_set->fog[32]) {
+        *fog = *next;
+        ++fog;
+        ++next;
+    }
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
 RTL_FOG_MIGRATION *fogAlloc(void) {
@@ -2400,7 +2415,7 @@ static void FUN_00582d70(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *v
                                 distance = NuFsqrt(distance_sq);
                                 strength =
                                     1.0f -
-                                    MAX(0.0f, MIN(1.0f, NuFdiv(distance - light->inner_radius, light->outer_radius - light->inner_radius)));
+                                    MAX(0.0f, MIN(1.0f, (distance - light->inner_radius) / (light->outer_radius - light->inner_radius)));
                             }
                             if (light->next_index == -1 && light->previous_index == -1) {
                                 strength *= modifiers[light->modifier];
@@ -2466,8 +2481,8 @@ static void FUN_00582d70(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *v
                                                   (position->y - light->position.y) * (position->y - light->position.y) +
                                                   (position->z - light->position.z) * (position->z - light->position.z);
                                     distance = NuFsqrt(distance_sq);
-                                    strength = 1.0f - MAX(0.0f, MIN(1.0f, NuFdiv(distance - light->inner_radius,
-                                                                                 light->outer_radius - light->inner_radius)));
+                                    strength = 1.0f - MAX(0.0f, MIN(1.0f, (distance - light->inner_radius) /
+                                                                              (light->outer_radius - light->inner_radius)));
                                     NuVecSub(&to_object, position, &light->position);
                                     NuVecNorm(&to_object, &to_object);
                                     dot = NuVecDot(&to_object, &light->direction);
@@ -2479,7 +2494,7 @@ static void FUN_00582d70(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *v
                                 distance = NuFsqrt(distance_sq);
                                 strength =
                                     1.0f -
-                                    MAX(0.0f, MIN(1.0f, NuFdiv(distance - light->inner_radius, light->outer_radius - light->inner_radius)));
+                                    MAX(0.0f, MIN(1.0f, (distance - light->inner_radius) / (light->outer_radius - light->inner_radius)));
                             }
 
                             if (light->next_index == -1 && light->previous_index == -1) {
@@ -2569,7 +2584,7 @@ static void FUN_00582d70(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *v
                                 distance = NuFsqrt(distance_sq);
                                 strength =
                                     1.0f -
-                                    MAX(0.0f, MIN(1.0f, NuFdiv(distance - light->inner_radius, light->outer_radius - light->inner_radius)));
+                                    MAX(0.0f, MIN(1.0f, (distance - light->inner_radius) / (light->outer_radius - light->inner_radius)));
                             }
                             if (light->next_index == -1 && light->previous_index == -1) {
                                 strength *= modifiers[light->modifier];

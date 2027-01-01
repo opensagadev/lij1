@@ -23,6 +23,10 @@ struct Unk5b4d80Slot {
 
 extern Unk5b4d80Slot g_unk00ab89d4[128];
 
+f32 Unk_InlineUser_005b4d50(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 extern "C" void ResetGameMessages(void) {
     Unk5b4d80Slot *p;
     for (p = g_unk00ab89d4; (i32)p < (i32)(g_unk00ab89d4 + 128); p++) {

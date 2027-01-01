@@ -451,8 +451,8 @@ static void AttractoStartSuction(GAMEOBJECT *object) {
     object->player.context_timer = 0.0f;
     object->player.context_animation = ACTION_ATTRACT;
     object->player.context_duration = 0.2f;
-    object->player.external_force.x = object->player.camera_screen_position.x;
-    object->player.external_force.y = object->player.camera_screen_position.y;
+    object->player.external_force.x = object->player.screen_position.x;
+    object->player.external_force.y = object->player.screen_position.y;
     object->player.external_force.z = 1.0f;
     object->player.launch_origin = v000;
 }
@@ -574,7 +574,7 @@ void Attracto_MoveCode(WORLDINFO *world, GAMEOBJECT *object) {
                     return;
                 }
             }
-            if (object->model_draw_result != 0 && object->player.camera_screen_position.z > 0.0f &&
+            if (object->model_draw_result != 0 && object->player.screen_position.z > 0.0f &&
                 (object->player.pad->buttons_held & GAMEPAD_SPECIAL) != 0) {
                 AttractoStartSuction(object);
             }

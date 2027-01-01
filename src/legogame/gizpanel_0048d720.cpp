@@ -13,6 +13,97 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+extern i32 editor_active;
+
+// One panel model's objects and sounds, at this game's offsets.
+struct GizPanelModelInfo { // size 0x38
+    i32 base;              // 0x00
+    i32 i4;                // 0x04
+    i32 lid;               // 0x08
+    i32 handle;            // 0x0c
+    i32 animated;          // 0x10
+    i32 i14;               // 0x14
+    i32 transition;        // 0x18
+    i32 state_on;          // 0x1c
+    i32 state_off;         // 0x20
+    i32 target;            // 0x24
+    i32 arm;               // 0x28
+    f32 arm_y;             // 0x2c
+    f32 arm_z;             // 0x30
+    char *sfx;             // 0x34
+};
+
+// The moving part of a panel, at this game's offsets.
+struct GizPanelArm { // size 0x94
+    u8 pad0[0x50];
+    nuvec_s position; // 0x50
+    u16 y_rotation;   // 0x5c
+    u8 pad5e[0x61 - 0x5e];
+    u8 model_variant; // 0x61
+    u8 b62_0 : 1;     // 0x62
+    u8 output : 1;
+    u8 b62_2 : 1;
+    u8 b62_3 : 1;
+    u8 b62_4 : 1;
+    u8 hide_base : 1;
+    u8 hide_target : 1;
+    u8 : 1;
+    u8 : 1; // 0x63
+    u8 casts_shadow : 1;
+    u8 pad64[0x70 - 0x64];
+    nuvec_s target_offset; // 0x70
+    u16 arm_pitch;         // 0x7c
+    u16 arm_roll;          // 0x7e
+    u16 arm_x_rotation;    // 0x80
+    u16 target_pitch;      // 0x82
+    u16 target_roll;       // 0x84
+    u8 pad86[0x88 - 0x86];
+    f32 active_time;     // 0x88
+    f32 target_scale;    // 0x8c
+    f32 activation_time; // 0x90
+};
+
+typedef struct GIZPANEL_s GIZPANEL;
+extern GizPanelModelInfo g_unk00911114[1];
+
+struct LEVEL_OBJECT_RUNTIME_s {
+    nuhspecial_s special; // 0x00
+    i16 platform_id;      // 0x0c
+    u8 active;            // 0x0e
+    u8 padf;              // 0x0f
+};
+
+nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *special);
+struct nugscn_s;
+f32 NuGScnInstanceAnimEndFrame(nugscn_s *scene, nuinstanim_s *anim);
+struct nugscn_s;
+void PlaySfx(char *name, nuvec_s *position);
+void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
+u16 SeekRot(u16 current, u16 target, f32 rate);
+
+struct GizPanelDrawInfo {
+    i32 base;       // 0x00
+    i32 i4;         // 0x04
+    i32 lid;        // 0x08
+    i32 handle;     // 0x0c
+    i32 animated;   // 0x10
+    i32 i14;        // 0x14
+    i32 transition; // 0x18
+    i32 state_on;   // 0x1c
+    i32 state_off;  // 0x20
+    i32 target;     // 0x24
+    i32 arm;        // 0x28
+    f32 arm_y;      // 0x2c
+    f32 arm_z;      // 0x30
+    char *use_sfx;  // 0x34
+    char *sfx;      // 0x38
+};
+
+struct nugscn_s;
+
+extern nugscn_s *things_scene;
+extern f32 FRAMETIME;
+
 /* Terrain helper private to these callers (panel arrives in ESI). */
 static void GizPanel_CreateTerrain(PANEL_MOVEMENT *panel) {
     if (panel == NULL) {
@@ -217,7 +308,13 @@ struct SwOther {
 };
 
 struct GameObject_s {
-    u8 pad0[0x15b0 - 0x0];
+    u8 pad0[0x80 - 0x0];
+    nuvec_s collision_position;
+    u8 pad8c[0x1fc - 0x8c];
+    u32 flags1fc;
+    u8 pad200[0x257 - 0x200];
+    char b257;
+    u8 pad258[0x15b0 - 0x258];
 };
 
 i32 SuperWeirdo(GameObject_s *object);
@@ -288,26 +385,291 @@ extern "C" PANEL_MOVEMENT *GizPanel_FindNearest(WORLDINFO *world, NUVEC *positio
     return nearest;
 }
 
-struct GizPanelDrawInfo {
-    i32 base;       // 0x00
-    i32 i4;         // 0x04
-    i32 lid;        // 0x08
-    i32 handle;     // 0x0c
-    i32 animated;   // 0x10
-    i32 i14;        // 0x14
-    i32 transition; // 0x18
-    i32 state_on;   // 0x1c
-    i32 state_off;  // 0x20
-    i32 target;     // 0x24
-    i32 arm;        // 0x28
-    f32 arm_y;      // 0x2c
-    f32 arm_z;      // 0x30
-    char *use_sfx;  // 0x34
-    char *sfx;      // 0x38
+void EnableShadowMapRendering(i32 mode);
+void ResetShadowMapRendering(void);
+void GizPanel_GetAbsTargetPos(struct GIZPANEL_s *panel, nuvec_s *position, i32 alternate);
+void EvalAnim(nuhspecial_s *special, float frame, numtx_s *matrix, i32 include_instance_translation);
+i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
+extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
+                                                  numtx_s *particle_orientation);
+extern "C" f32 NuAtanf(i32 dx, i32 dy);
+static f32 panel_picture_z = -0.123f;
+static f32 panel_picture_y = 0.0775f;
+
+struct PanelDebris { // size 0x14
+    i32 effect;
+    u8 pad4[0x14 - 0x4];
 };
 
+struct PanelDebrisSys {
+    u8 pad0[0x8];
+    PanelDebris *entries; // 0x08
+};
+
+// from lb1 batman/unk_0048eee0.cpp
+void GizPanels_Draw(void *world_pointer, void *unused, f32 unused_time) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;
+    if (world == NULL) {
+        return;
+    }
+    GIZPANELSYS *system = ((struct GIZPANELSYS_s *)world->giz_panel_sys);
+    if (system == NULL || system->count == 0) {
+        return;
+    }
+    u16 target_spin = (u16)((f64)NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0 * 65536.0);
+    f32 target_alpha =
+        (f64)NuSinApprox((i32)((f64)NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0)) * (f64)0.2f + (f64)0.8f;
+    numtx_s base_matrix;
+    for (i32 i = 0; i < system->count; i++) {
+        GizPanelArm *panel = &((GizPanelArm *)system->panels)[i];
+        GizPanelModelInfo *info = &g_unk00911114[panel->model_variant];
+        if (!panel->b62_2 && editor_active == 0) {
+            continue;
+        }
+        if (!panel->casts_shadow) {
+            EnableShadowMapRendering(0);
+        } else {
+            ResetShadowMapRendering();
+        }
+        NuMtxSetRotationY(&base_matrix, panel->y_rotation);
+        NuMtxTranslate(&base_matrix, &panel->position);
+        if (!panel->hide_base && info->base != -1 && ((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->base].active) {
+            NuSpecialDrawAt(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->base].special, &base_matrix);
+        }
+        if (!panel->hide_base) {
+            i32 state = panel->output ? info->state_on : info->state_off;
+            if (state != -1 && ((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[state].active) {
+                NuSpecialDrawAt(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[state].special, &base_matrix);
+            }
+        }
+        if (!panel->hide_base && (panel->active_time > 0.0f || editor_active != 0) && info->animated != -1 &&
+            ((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->animated].active) {
+            nuvec_s picture_offset;
+            nuvec_s transition_offset;
+            numtx_s transition_base;
+            numtx_s animated_matrix;
+            f32 frame;
+            picture_offset.x = 0.0f;
+            picture_offset.y = panel_picture_y;
+            picture_offset.z = panel_picture_z;
+            transition_offset.x = 0.0f;
+            transition_offset.y = panel_picture_y;
+            transition_offset.z = (f64)panel_picture_z - (f64)0.0005f;
+            NuVecRotateY(&picture_offset, &picture_offset, panel->y_rotation);
+            NuVecRotateY(&transition_offset, &transition_offset, panel->y_rotation);
+            transition_base = base_matrix;
+            NuMtxTranslate(&base_matrix, &picture_offset);
+            NuMtxTranslate(&transition_base, &transition_offset);
+            if (panel->active_time < 1.2f && editor_active == 0 && info->transition != -1 &&
+                ((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->transition].active) {
+                f32 progress = panel->active_time / 1.2f;
+                frame = panel->active_time / 1.2f * 23.0 + 1.0;
+                EvalAnim(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->transition].special, frame, &animated_matrix, 0);
+                animated_matrix.m32 = 0.0f;
+                animated_matrix.m31 = 0.0f;
+                animated_matrix.m30 = 0.0f;
+                NuMtxMulVU0(&animated_matrix, &animated_matrix, &transition_base);
+                f32 alpha = 1.0f - progress;
+                NuSpecialDrawAtAlpha(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->transition].special, &animated_matrix, alpha);
+                frame = (f64)panel->active_time / (f64)0.8f * 24.0 + 1.0;
+                EvalAnim(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->animated].special, frame, &animated_matrix, 0);
+                animated_matrix.m32 = 0.0f;
+                animated_matrix.m31 = 0.0f;
+                animated_matrix.m30 = 0.0f;
+                NuMtxMulVU0(&animated_matrix, &animated_matrix, &base_matrix);
+                NuSpecialDrawAtAlpha(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->animated].special, &animated_matrix, 1.0f);
+            } else {
+                frame = (f64)panel->active_time / (f64)0.8f * 24.0 + 1.0;
+                EvalAnim(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->animated].special, frame, &animated_matrix, 0);
+                animated_matrix.m32 = 0.0f;
+                animated_matrix.m31 = 0.0f;
+                animated_matrix.m30 = 0.0f;
+                NuMtxMulVU0(&animated_matrix, &animated_matrix, &base_matrix);
+                NuSpecialDrawAtAlpha(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->animated].special, &animated_matrix, 1.0f);
+            }
+        }
+        if (!panel->hide_target && panel->b62_3 && panel->target_offset.y != 2000000.0 && info->target != -1 &&
+            ((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->target].active) {
+            nuvec_s target_position;
+            GizPanel_GetAbsTargetPos((struct GIZPANEL_s *)panel, &target_position, 0);
+            NuMtxSetRotationY(&base_matrix, target_spin);
+            if (panel->target_roll != 0) {
+                NuMtxRotateZ(&base_matrix, panel->target_roll);
+            }
+            if (panel->target_pitch != 0) {
+                NuMtxRotateX(&base_matrix, panel->target_pitch);
+            }
+            NuMtxTranslate(&base_matrix, &target_position);
+            NuMtxPreScaleU(&base_matrix, panel->target_scale);
+            NuSpecialDrawAtAlpha(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->target].special, &base_matrix,
+                                 panel->b62_0 ? 0.0f : target_alpha);
+        }
+        if (!panel->hide_base && info->arm != -1 && ((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->arm].active) {
+            nuvec_s arm_offset;
+            arm_offset.x = 0.0f;
+            arm_offset.y = info->arm_y;
+            arm_offset.z = info->arm_z;
+            NuVecRotateX(&arm_offset, &arm_offset, panel->arm_x_rotation);
+            NuVecRotateY(&arm_offset, &arm_offset, panel->y_rotation);
+            NuMtxSetRotationX(&base_matrix, panel->arm_x_rotation);
+            NuMtxRotateY(&base_matrix, panel->y_rotation);
+            NuMtxPreRotateX(&base_matrix, panel->arm_pitch);
+            NuMtxRotateY(&base_matrix, panel->arm_roll);
+            NuMtxTranslate(&base_matrix, &panel->position);
+            NuMtxTranslate(&base_matrix, &arm_offset);
+            NuSpecialDrawAt(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->arm].special, &base_matrix);
+        }
+        if (!panel->hide_base && info->lid != -1 && ((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->lid].active) {
+            nuvec_s offset;
+            offset.x = 0.0381f;
+            offset.y = 0.2438f;
+            offset.z = 0.0f;
+            if (NuSpecialGetInstAnim(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->lid].special) != NULL) {
+                nuvec_s position;
+                nuvec_s spark;
+                i32 angle;
+                EvalAnim(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->lid].special, panel->activation_time, &base_matrix, 0);
+                position = v010;
+                NuVecMtxTranslate(&position, &position, &base_matrix);
+                angle = (i32)NuAtanf((i32)position.y, (i32)position.z);
+                NuMtxTranslate(&base_matrix, &offset);
+                NuMtxRotateY(&base_matrix, panel->y_rotation);
+                NuMtxTranslate(&base_matrix, &panel->position);
+                NuSpecialDrawAt(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->lid].special, &base_matrix);
+                NuMtxGetTranslation(&base_matrix, &position);
+                f32 radius = (f64)NuFmod(GameTimer.time_elapsed, 3.0f) / 3.0 * (f64)0.15f;
+                spark.x = NuSinApprox(angle) * radius;
+                spark.y = NuSinApprox(angle + 0x4000) * radius;
+                spark.z = 0.0f;
+                NuVecRotateY(&spark, &spark, panel->y_rotation);
+                NuVecAdd(&position, &position, &spark);
+                AddVariableShotDebrisEffectTimed1(((PanelDebrisSys *)WORLD->game_debris_sys)->entries[171].effect, &position, 40, FRAMETIME,
+                                                  0, 0, NULL);
+                NuMtxPreRotateZ(&base_matrix, 0x1555);
+                NuVecNeg(&offset, &offset);
+                NuMtxPreTranslate(&base_matrix, &offset);
+            }
+        }
+        if (!panel->hide_base && info->handle != -1 && ((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->handle].active) {
+            nuvec_s offset;
+            nuvec_s position;
+            nuvec_s spark;
+            offset.x = -0.0381f;
+            offset.y = 0.2438f;
+            offset.z = 0.0f;
+            NuSpecialGetInstAnim(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->handle].special);
+            EvalAnim(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->handle].special, panel->activation_time, &base_matrix, 0);
+            NuMtxTranslate(&base_matrix, &offset);
+            NuMtxRotateY(&base_matrix, panel->y_rotation);
+            NuMtxTranslate(&base_matrix, &panel->position);
+            NuSpecialDrawAt(&((LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[info->handle].special, &base_matrix);
+            NuMtxGetTranslation(&base_matrix, &position);
+            f32 radius = (f64)NuFmod(GameTimer.time_elapsed, 3.0f) / 3.0 * (f64)0.15f;
+            spark.x = NuSinApprox(-0x1555) * radius;
+            spark.y = NuSinApprox(-0x1555 + 0x4000) * radius;
+            spark.z = 0.0f;
+            NuVecRotateY(&spark, &spark, panel->y_rotation);
+            NuVecAdd(&position, &position, &spark);
+            AddVariableShotDebrisEffectTimed1(((PanelDebrisSys *)WORLD->game_debris_sys)->entries[171].effect, &position, 40, FRAMETIME, 0,
+                                              0, NULL);
+        }
+    }
+    ResetShadowMapRendering();
+}
+
+// from lb1 batman/unk_0048eee0.cpp
+extern "C" void GizPanel_Update(void *world_pointer, void *unused, f32 delta_time) {
+    nuvec_s position;
+    nuvec_s direction;
+    u16 target_x;
+    u16 target_y;
+    WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;
+    GIZPANELSYS *system = ((struct GIZPANELSYS_s *)world->giz_panel_sys);
+    GameObject_s *nearest_player = NULL;
+    nuvec_s nearest_direction;
+    i32 index;
+    if (system == NULL) {
+        return;
+    }
+    for (index = 0; index < system->count; ++index) {
+        GizPanelArm *panel = &((GizPanelArm *)system->panels)[index];
+        nuinstanim_s *anim =
+            NuSpecialGetInstAnim(&((struct LEVEL_OBJECT_RUNTIME_s *)world->level_objects)[g_unk00911114[panel->model_variant].lid].special);
+        if (anim != NULL) {
+            f32 end = NuGScnInstanceAnimEndFrame(things_scene, anim);
+            f32 t = anim->tfactor * delta_time + panel->activation_time;
+            panel->activation_time = t;
+            if (end < t) {
+                panel->activation_time = 1.0f;
+            }
+        }
+        if (panel->b62_3) {
+            f32 nearest_distance = 1000000000.0f;
+            f32 maximum_distance;
+            i32 player_index;
+            nearest_player = NULL;
+            maximum_distance = panel->b62_4 ? 1.21f : 0.80999994f;
+            for (player_index = 0; player_index < 8; ++player_index) {
+                GameObject_s *player = ((struct GameObject_s **)Player)[player_index];
+                if (player != NULL && (player->flags1fc & 0x1000) != 0 && player->b257 == 0) {
+                    f32 distance;
+                    position = panel->position;
+                    distance = NuVecDistSqr(&position, &player->collision_position, &direction);
+                    if (distance < nearest_distance && distance < maximum_distance) {
+                        nearest_distance = distance;
+                        nearest_direction = direction;
+                        nearest_player = ((struct GameObject_s **)Player)[player_index];
+                    }
+                }
+            }
+        }
+        if (nearest_player != NULL) {
+            u16 previous_x = panel->arm_pitch;
+            u16 previous_y = panel->arm_roll;
+            FindAnglesXY(&nearest_direction, &target_x, &target_y);
+            target_y -= panel->y_rotation;
+            if (previous_y <= 0x4000 && target_y > 0x4000 && target_y < 0xc000) {
+                target_y = 0x4000;
+            } else if (previous_y >= 0xc000 && target_y > 0x4000 && target_y < 0xc000) {
+                target_y = 0xc000;
+            }
+            if (previous_x <= 0x4000 && target_x > 0x4000 && target_x < 0xc000) {
+                target_x = (u16)(panel->y_rotation + 0x4000);
+            } else if (previous_x >= 0xc000 && target_x > 0x4000 && target_x < 0xc000) {
+                target_x = 0xc000;
+            }
+            panel->arm_pitch = SeekRot(panel->arm_pitch, target_x, 5.0f);
+            panel->arm_roll = SeekRot(panel->arm_roll, target_y, 5.0f);
+            if (!panel->b62_4) {
+                panel->active_time = 0.0f;
+                panel->b62_4 = 1;
+                PlaySfx("DPanelAct", &panel->position);
+            } else {
+                f32 time = panel->active_time + FRAMETIME;
+                panel->active_time = time;
+                if ((f64)time > (f64)0.8f) {
+                    panel->active_time = 0.8f;
+                }
+            }
+        } else {
+            panel->arm_pitch = SeekRot(panel->arm_pitch, 0xe000, 10.0f);
+            panel->arm_roll = SeekRot(panel->arm_roll, 0, 10.0f);
+            if (panel->b62_4) {
+                PlaySfx("DPanelDis", &panel->position);
+            }
+            panel->b62_4 = 0;
+            if (panel->active_time > 0.0f) {
+                f32 time = panel->active_time - delta_time;
+                panel->active_time = time;
+                if (time < 0.0f) {
+                    panel->active_time = 0.0f;
+                }
+            }
+        }
+    }
+}
+
 extern GizPanelDrawInfo g_unk0093e714[1];
-extern i32 editor_active;
 void EnableShadowMapRendering(i32 mode);
 void ResetShadowMapRendering(void);
 extern f32 g_unk0093e708;
@@ -382,12 +744,10 @@ struct nugscn_s {
 };
 
 f32 NuGScnInstanceAnimEndFrame(nugscn_s *scene, nuinstanim_s *anim);
-extern nugscn_s *things_scene;
 extern i32 g_unk00960e90;
 void PlaySfx(char *name, nuvec_s *position);
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 u16 SeekRot(u16 current, u16 target, f32 rate);
-extern f32 FRAMETIME;
 
 typedef struct GIZPANEL_s_48dd50 {
     u8 pad0[0x40];

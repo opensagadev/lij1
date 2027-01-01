@@ -14,6 +14,7 @@
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/nucore/numem.h"
+#include "lb1/gameapi/anim_unk.h"
 
 void GizFlock_ActivateAntinode(char *p, int on) {
     if (p) {
@@ -73,19 +74,44 @@ i32 GizFlock_GetMaxGizmos(void *world_ptr) {
 extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 typedef struct GIZFLOCKCREATURE_s {
-    u8 pad0[0x24];
+    nuvec_s pos; // 0x00
+    nuvec_s dir; // 0x0c
+    f32 angle;   // 0x18
+    f32 turn;    // 0x1c
+    f32 climb;   // 0x20
 } GIZFLOCKCREATURE;
 
 // Editor waypoints of a flock, 0x60 bytes each.
 typedef struct GIZFLOCKPOINT_s {
-    nuvec_s pos;    // 0x00
-    nuvec_s v0c;    // 0x0c
-    f32 f18;        // 0x18
-    u8 type;        // 0x1c
-    u8 flags;       // 0x1d, 1 moved to the end
+    nuvec_s pos; // 0x00
+    nuvec_s v0c; // 0x0c
+    f32 f18;     // 0x18
+    u8 type;     // 0x1c
+
+    union {
+        u8 flags; // 0x1d, 1 moved to the end
+
+        struct {
+            u8 moved : 1;
+            u8 start_active : 1;
+            u8 active : 1;
+        };
+    };
+
     u16 pad1e;      // 0x1e
     u32 name[0x10]; // 0x20
 } GIZFLOCKPOINT;
+
+struct SPLINEPOS_s {            // size 0x20
+    struct nugspline_s *spline; // 0x00
+    i16 segment;                // 0x04
+    i8 looping;                 // 0x06
+    u8 finished;                // 0x07
+    f32 distance;               // 0x08
+    f32 segment_length;         // 0x0c
+    nuvec_s position;           // 0x10
+    f32 along;                  // 0x1c
+};
 
 typedef struct sGizFlock {
     char name[0x10]; // 0x00
@@ -93,15 +119,22 @@ typedef struct sGizFlock {
     GIZFLOCKCREATURE *creatures; // 0x40
     u16 creature_count;          // 0x44
     u16 pad16;
-    u32 flags_lo : 16;     // 0x48
-    u32 extra_special : 1; // 0x48 bit 16
-    u32 char_special : 1;  // 0x48 bit 17
-    u32 flags_hi : 14;
-    nuvec_s position; // 0x4c
-    u8 pad58[0x5c - 0x58];
-    f32 f2c; // 0x5c
-    u8 pad60[0x64 - 0x60];
-    f32 f34[4]; // 0x64
+
+    union {
+        u32 flags; // 0x48
+
+        struct {
+            u32 flags_lo : 16;
+            u32 extra_special : 1; // bit 16
+            u32 char_special : 1;  // bit 17
+            u32 flags_hi : 14;
+        };
+    };
+
+    nuvec_s position;  // 0x4c
+    f32 area_radius;   // 0x58
+    nuvec_s area_size; // 0x5c
+    f32 f68[3];        // 0x68
     u8 pad74[0x78 - 0x74];
     u16 w54; // 0x78
     u16 pad56;
@@ -113,27 +146,37 @@ typedef struct sGizFlock {
     GIZFLOCKPOINT *points; // 0xb0
     u16 point_count;       // 0xb4
     u16 padaa;
-    void *pac; // 0xb8
-    u8 padbc[0xd8 - 0xbc];
-    f32 fb4; // 0xd8
-    u8 paddc[0xe0 - 0xdc];
-    f32 fb8;              // 0xe0
-    nuhspecial_s special; // 0xe4
-    f32 anim_speed;       // 0xf0
-    u8 padf4[0xf8 - 0xf4];
+    SPLINEPOS_s spline_pos; // 0xb8
+    f32 fb4;                // 0xd8
+    f32 fdc;                // 0xdc
+    f32 fb8;                // 0xe0
+
+    union {
+        struct {
+            nuhspecial_s special; // 0xe4
+            f32 anim_speed;       // 0xf0
+            f32 anim_time;        // 0xf4
+        };
+
+        struct {
+            u8 pade4_ec[0x8];
+            nuhspecial_s special_ec;
+        };
+    };
+
     u16 char_id; // 0xf8
-    u8 padfa[0x168 - 0xfa];
-    f32 f188; // 0x168
-    f32 f18c; // 0x16c
-    u8 b190;  // 0x170
-    u8 b191;  // 0x171
+    u8 padfa[0xfc - 0xfa];
+    MINIANIMPACKET_s packets[3]; // 0xfc
+    f32 f188;                    // 0x168
+    f32 f18c;                    // 0x16c
+    u8 trigger_type;             // 0x170
+    u8 b191;                     // 0x171
     u8 pad172[0x174 - 0x172];
-    nuvec_s v194; // 0x174
-    f32 f1a0;     // 0x180
-    nuvec_s v1a4; // 0x184
-    nuvec_s v1b0; // 0x190
-    u16 w1bc;     // 0x19c
-    u8 pad19e[0x1a8 - 0x19e];
+    nuvec_s trigger_offset;   // 0x174
+    f32 trigger_radius;       // 0x180
+    nuvec_s trigger_size;     // 0x184
+    nuvec_s center;           // 0x190
+    nuvec_s trigger_position; // 0x19c
     u16 b0 : 1;
     u16 active : 1;    // 0x1a8 bit 1
     u16 triggered : 1; // 0x1a8 bit 2
@@ -251,6 +294,22 @@ i32 GizFlock_GetNumOutputs(GIZMO *gizmo) {
 }
 
 // from lb1 gameapi/gizflock_unk.cpp
+void GizFlock_Activate(GIZMO *gizmo, i32 active) {
+    if (gizmo != NULL && gizmo->object != NULL) {
+        GIZFLOCK *flock = (GIZFLOCK *)gizmo->object;
+        if (active != 0) {
+            flock->b0 = 1;
+            flock->active = 1;
+            flock->triggered = 0;
+        } else {
+            flock->b0 = 0;
+            flock->active = 0;
+            flock->triggered = 1;
+        }
+    }
+}
+
+// from lb1 gameapi/gizflock_unk.cpp
 nuvec_s *GizFlock_GetPos(GIZMO *gizmo) {
     if (gizmo != NULL && gizmo->object != NULL) {
         return &((GIZFLOCK *)gizmo->object)->position;
@@ -269,6 +328,55 @@ typedef struct GIZOBSTACLEPROGRESS_s {
 // from lb1 gameapi/unk_005b6c50.cpp
 void *GizObstacles_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(GIZOBSTACLEPROGRESS));
+}
+
+struct WHIPPERPROGRESS_s {
+    u32 visible[1]; // 0x00
+    u32 active[1];  // 0x04
+    u32 whipped[1]; // 0x08
+};
+typedef struct WHIPPERPROGRESS_s WHIPPERPROGRESS;
+
+// from lb1 gameapi/unk_00605610.cpp
+void Whippers_ClearProgress_0063e3c0(void *world, void *progress_ptr) {
+    WHIPPERPROGRESS *progress = (WHIPPERPROGRESS *)progress_ptr;
+    if (progress != NULL) {
+        progress->active[0] = 0xffffffff;
+        progress->visible[0] = 0xffffffff;
+        progress->whipped[0] = 0;
+    }
+}
+
+// from lb1 gameapi/gizflock_unk.cpp
+void GizFlock_StoreProgress(i32 enable, sGizFlockSys *set, u32 *bits) {
+    GIZFLOCK *flock;
+    i32 i;
+    if (bits == NULL) {
+        return;
+    }
+    if (set == NULL) {
+        return;
+    }
+    bits[1] = 0xffffffff;
+    bits[0] = 0xffffffff;
+    bits[2] = 0;
+    if (enable == 0 || set->count == 0) {
+        return;
+    }
+    flock = set->flocks;
+    for (i = 0; i < set->count; ++i, ++flock) {
+        i32 word = i / 32;
+        u32 mask = 1 << (i & 31);
+        if (!flock->active) {
+            bits[word] &= ~mask;
+        }
+        if (!flock->b0) {
+            bits[word + 1] &= ~mask;
+        }
+        if (flock->triggered) {
+            bits[word + 2] |= mask;
+        }
+    }
 }
 
 void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count, sGizFlockSys *sys);
@@ -324,10 +432,6 @@ none:
     return NULL;
 }
 
-GIZFLOCKCREATURE *Unk_InlineUser_00640270(GizFlockAllocOwner *owner, u16 *out) {
-    return FUN_00640270(owner, out);
-}
-
 // from lb1 gameapi/gizflock_unk.cpp
 static i32 GizFlock_FindExtraSpecial(WORLDINFO_s *world, nuhspecial_s *special, char *name, f32 *anim_speed) {
     sGizFlockSys *sys;
@@ -364,7 +468,7 @@ struct Set00667340 {
     u16 count;
 };
 
-void GizFlock_StoreProgress(i32 enable, Set00667340 *set, u32 *bits);
+void GizFlock_StoreProgress(i32 enable, sGizFlockSys *set, u32 *bits);
 void GizFlock_Reset(void *world, void *unused, void *progress);
 sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world);
 i32 GizFlock_Load(void *world_ptr, void *sys_ptr);
@@ -524,16 +628,14 @@ i32 Unk_InlineUser_006401c0(WORLDINFO_s *world) {
     return GizFlock_AssignCreatures(world);
 }
 
-GIZFLOCKCREATURE *FUN_0066b8b0(GizFlockAllocOwner *owner, u16 *out);
-
 // from lb1 gameapi/gizflock_unk.cpp
-static char *FUN_006402e0(GizFlockAllocOwner *owner, u16 value) {
+char *FUN_006402e0(GizFlockAllocOwner *owner, u16 value) {
     GizFlockAlloc *a = owner->alloc;
     GIZFLOCK *item = NULL;
     u16 idx = a->next;
     if (idx < a->capacity) {
         item = a->items + idx;
-        GIZFLOCKCREATURE *r = FUN_0066b8b0(owner, &value);
+        GIZFLOCKCREATURE *r = FUN_00640270(owner, &value);
         item->creatures = r;
         if (r == 0) {
             return NULL;
@@ -579,10 +681,6 @@ sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world) {
     sys->w2c = 0;
     world->gizflock_sys = sys;
     return sys;
-}
-
-char *Unk_InlineUser_006402e0(GizFlockAllocOwner *owner, u16 value) {
-    return FUN_006402e0(owner, value);
 }
 
 void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);

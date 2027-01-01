@@ -358,43 +358,6 @@ extern "C" void *GizmoPickups_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_en
 
 extern "C" void GizmoPickups_ClearProgress(void *world, void *progress_ptr);
 
-void GizmoPickups_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    GIZMOPICKUPPROGRESS *progress = (GIZMOPICKUPPROGRESS *)progress_ptr;
-    if (progress == NULL) {
-        return;
-    }
-    memset(progress->visible, -1, sizeof(progress->visible));
-    memset(progress->enabled, -1, sizeof(progress->enabled));
-    memset(progress->collected, 0, sizeof(progress->collected));
-    memset(progress->activated, 0, sizeof(progress->activated));
-    if (world == NULL) {
-        return;
-    }
-    Unk_WorldInfo5220Entry *pickup = world->p5220->list;
-    if (pickup != NULL) {
-        for (i32 i = 0; i < world->p5220->count; i++, pickup++) {
-            if (i >= 512) {
-                break;
-            }
-            i32 word = i / 32;
-            u32 bit = 1 << (i & 31);
-            if (!pickup->visible) {
-                progress->visible[word] &= ~bit;
-            }
-            if (!pickup->enabled) {
-                progress->enabled[word] &= ~bit;
-            }
-            if (pickup->collected) {
-                progress->collected[word] |= bit;
-            }
-            if (pickup->activated) {
-                progress->activated[word] |= bit;
-            }
-        }
-    }
-}
-
 void GizmoPickups_Draw(void *world, void *unused, f32 dt);
 
 extern "C" void GizmoPickups_Update(void *world, void *unused, f32 dt);
@@ -530,6 +493,8 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 extern "C" i32 GizmoPickups_Load(void *world_ptr, void *unused);
 
 void GizmoPickups_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused);
+
+void GizmoPickups_StoreProgress(void *world_ptr, void *unused, void *progress_ptr);
 
 ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id) {
     static char *name = "GizmoPickup";

@@ -69,9 +69,18 @@ struct SIGNAL_s {          // size 0x3d0
     u8 unknown_0081[0xb];                 // 0x0081
     struct SUIT_INITIALIZER_RECORD *suit; // 0x8c
     NUVEC target_position;                // 0x90
-    u8 unknown_009c[0xc];                 // 0x009c
-    i16 platform_id;                      // 0xa8
-    u16 pad_92;                           // 0xaa
+
+    union {
+        u8 unknown_009c[0xc];
+
+        struct {
+            u8 pada0_a8[0x8];
+            i16 platform_id_a8;
+        };
+    }; // 0x009c
+
+    i16 platform_id; // 0xa8
+    u16 pad_92;      // 0xaa
     u8 padb0[0x3d0 - 0xb0];
     f32 f3d0; // 0x3d0               // 0x00ac
 };

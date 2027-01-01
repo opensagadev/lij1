@@ -1099,7 +1099,8 @@ typedef struct PLAYERPACKET {        // size 0xa04
     f32 current_speed_mul;                             // 0x7f8
     f32 current_speed_bias;                            // 0x7fc
     f32 socket_current_speed;                          // 0x800
-    u8 unknown_0804[0x18];                             // 0x0804
+    u8 unknown_0804[0xc];                              // 0x0804
+    NUVEC screen_position;                             // 0x810
 
     NUVEC camera_saved_position; // 0x81c
 

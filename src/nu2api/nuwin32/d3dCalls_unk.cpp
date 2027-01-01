@@ -275,14 +275,257 @@ PC_DEVICE_STATE_CACHE::PC_DEVICE_STATE_CACHE() {
     Invalidate();
 }
 
+struct CpuVendorWords {
+    i32 word0;
+    i32 word1;
+    i32 word2;
+};
+
+extern i32 CpuBasicLeafMax;
+extern u8 CpuBrandIndex;
+extern u32 CpuExtendedFeatures;
+extern u32 CpuExtendedLeafMax;
+extern u32 CpuFamily;
 extern i32 CpuFeaturesDetected;
-extern "C" void CpuDetectFeatures(void);
+extern u32 CpuHas3dNow;
+extern u32 CpuHasApic;
+extern u32 CpuHasCmov;
+extern i32 CpuHasCpuid;
+extern u32 CpuHasCx8;
+extern u32 CpuHasDe;
+extern u32 CpuHasFpu;
+extern u32 CpuHasMca;
+extern u32 CpuHasMce;
+extern u32 CpuHasMmx;
+extern u32 CpuHasMsr;
+extern u32 CpuHasMtrr;
+extern u32 CpuHasPae;
+extern u32 CpuHasPge;
+extern u32 CpuHasPse;
+extern i32 CpuHasSse;
+extern u32 CpuHasSse2;
+extern u32 CpuHasTsc;
+extern u32 CpuHasVme;
+extern u32 CpuModel;
+extern u32 CpuProcessorType;
+extern u32 CpuStepping;
+extern i32 CpuVendor;
+extern CpuVendorWords CpuVendorAmd;
+extern CpuVendorWords CpuVendorCyrix;
+extern CpuVendorWords CpuVendorIntel;
+extern CpuVendorWords CpuVendorName;
+extern CpuVendorWords CpuVendorNoCpuid;
+
+extern "C" void CpuDetectFeatures(void) {
+    __asm {
+    pushfd
+    pop eax
+    mov ecx, eax
+    xor eax, 0x200000
+    push eax
+    popfd
+    pushfd
+    pop eax
+    xor eax, ecx
+    jne has_cpuid
+    mov CpuHasCpuid, 0
+    mov CpuBasicLeafMax, 0
+    mov ebx, CpuVendorNoCpuid.word0
+    mov edx, CpuVendorNoCpuid.word1
+    mov ecx, CpuVendorNoCpuid.word2
+    mov CpuVendorName.word0, ebx
+    mov CpuVendorName.word1, edx
+    mov CpuVendorName.word2, ecx
+    jmp done
+  has_cpuid:
+    mov CpuHasCpuid, 1
+    mov eax, 0
+    cpuid
+    mov CpuBasicLeafMax, eax
+    mov CpuVendorName.word0, ebx
+    mov CpuVendorName.word1, edx
+    mov CpuVendorName.word2, ecx
+    cmp ebx, CpuVendorIntel.word0
+    jne not_intel
+    cmp edx, CpuVendorIntel.word1
+    jne not_intel
+    cmp ecx, CpuVendorIntel.word2
+    jne not_intel
+    mov CpuVendor, 1
+    jmp vendor_known
+  not_intel:
+    cmp ebx, CpuVendorAmd.word0
+    jne not_amd
+    cmp edx, CpuVendorAmd.word1
+    jne not_amd
+    cmp ecx, CpuVendorAmd.word2
+    jne not_amd
+    mov CpuVendor, 2
+    jmp vendor_known
+  not_amd:
+    cmp ebx, CpuVendorCyrix.word0
+    jne not_cyrix
+    cmp edx, CpuVendorCyrix.word1
+    jne not_cyrix
+    cmp ecx, CpuVendorCyrix.word2
+    jne not_cyrix
+    mov CpuVendor, 3
+    jmp vendor_known
+  not_cyrix:
+    mov CpuVendor, 0
+  vendor_known:
+    cmp eax, 0
+    je done
+    mov eax, 1
+    cpuid
+    mov edi, eax
+    and edi, 0x3000
+    shr edi, 12
+    mov CpuProcessorType, edi
+    mov edi, eax
+    and edi, 0xf00
+    shr edi, 8
+    mov CpuFamily, edi
+    mov edi, eax
+    and edi, 0xf0
+    shr edi, 4
+    mov CpuModel, edi
+    mov edi, eax
+    and edi, 0xf
+    shr edi, 0
+    mov CpuStepping, edi
+    mov CpuBrandIndex, bl
+    mov edi, edx
+    and edi, 0x1
+    shr edi, 0
+    mov CpuHasFpu, edi
+    mov edi, edx
+    and edi, 0x2
+    shr edi, 1
+    mov CpuHasVme, edi
+    mov edi, edx
+    and edi, 0x1
+    shr edi, 0
+    mov CpuHasFpu, edi
+    mov edi, edx
+    and edi, 0x4
+    shr edi, 2
+    mov CpuHasDe, edi
+    mov edi, edx
+    and edi, 0x8
+    shr edi, 3
+    mov CpuHasPse, edi
+    mov edi, edx
+    and edi, 0x10
+    shr edi, 4
+    mov CpuHasTsc, edi
+    mov edi, edx
+    and edi, 0x20
+    shr edi, 5
+    mov CpuHasMsr, edi
+    mov edi, edx
+    and edi, 0x40
+    shr edi, 6
+    mov CpuHasPae, edi
+    mov edi, edx
+    and edi, 0x80
+    shr edi, 7
+    mov CpuHasMce, edi
+    mov edi, edx
+    and edi, 0x100
+    shr edi, 8
+    mov CpuHasCx8, edi
+    mov edi, edx
+    and edi, 0x200
+    shr edi, 9
+    mov CpuHasApic, edi
+    mov edi, edx
+    and edi, 0x1000
+    shr edi, 12
+    mov CpuHasMtrr, edi
+    mov edi, edx
+    and edi, 0x2000
+    shr edi, 13
+    mov CpuHasPge, edi
+    mov edi, edx
+    and edi, 0x4000
+    shr edi, 14
+    mov CpuHasMca, edi
+    mov edi, edx
+    and edi, 0x8000
+    shr edi, 15
+    mov CpuHasCmov, edi
+    mov edi, edx
+    and edi, 0x800000
+    shr edi, 23
+    mov CpuHasMmx, edi
+    mov eax, CpuVendor
+    cmp eax, 1
+    je intel_features
+    cmp eax, 2
+    je amd_features
+    cmp eax, 3
+    je cyrix_features
+    jmp done
+  intel_features:
+    mov edi, edx
+    and edi, 0x2000000
+    shr edi, 25
+    mov CpuHasSse, edi
+    mov edi, edx
+    and edi, 0x4000000
+    shr edi, 26
+    mov CpuHasSse2, edi
+    jmp done
+  amd_features:
+    mov edi, edx
+    and edi, 0x2000000
+    shr edi, 25
+    mov CpuHasSse, edi
+    mov eax, 0x80000000
+    cpuid
+    mov CpuExtendedLeafMax, eax
+    test eax, eax
+    je done
+    mov eax, 0x80000001
+    cpuid
+    mov CpuExtendedFeatures, edx
+    mov edi, edx
+    and edi, 0x80000000
+    shr edi, 31
+    mov CpuHas3dNow, edi
+    jmp done
+  cyrix_features:
+    mov eax, 0x80000000
+    cpuid
+    mov CpuExtendedLeafMax, eax
+    cmp eax, 0x80000000
+    jl done
+    mov eax, 0x80000001
+    cmp eax, CpuExtendedLeafMax
+    ja done
+    cpuid
+    mov CpuExtendedFeatures, edx
+    jmp done
+  done:
+    }
+    // The OS must also save the SSE registers: probe with an SSE instruction that
+    // faults without that support.
+    if (CpuVendor == 2 && CpuHasSse != 0) {
+        __try {
+            __asm orps xmm0, xmm0
+        } __except (1) { // EXCEPTION_EXECUTE_HANDLER
+            CpuHasSse = 0;
+        }
+    }
+    CpuFeaturesDetected = 1;
+}
+
 #define CPU_ENSURE_DETECTED()                                                                                                              \
     if (!CpuFeaturesDetected) {                                                                                                            \
         CpuDetectFeatures();                                                                                                               \
         CpuFeaturesDetected = 1;                                                                                                           \
     }
-extern i32 CpuHasCpuid;
 
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 i32 Unk_00529ce0(void) {
@@ -290,15 +533,11 @@ i32 Unk_00529ce0(void) {
     return CpuHasCpuid;
 }
 
-extern u32 CpuFamily;
-
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529d00(void) {
     CPU_ENSURE_DETECTED();
     return CpuFamily;
 }
-
-extern u32 CpuProcessorType;
 
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529d20(void) {
@@ -306,15 +545,11 @@ u32 Unk_00529d20(void) {
     return CpuProcessorType;
 }
 
-extern u32 CpuModel;
-
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529d40(void) {
     CPU_ENSURE_DETECTED();
     return CpuModel;
 }
-
-extern u32 CpuStepping;
 
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529d60(void) {
@@ -330,8 +565,6 @@ u32 Unk_00529d80(void) {
     return CpuUnk9d6c78;
 }
 
-extern i32 CpuBasicLeafMax;
-
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 i32 Unk_00529da0(void) {
     CPU_ENSURE_DETECTED();
@@ -346,15 +579,11 @@ u32 Unk_00529dc0(void) {
     return CpuUnk9d6c98;
 }
 
-extern u32 CpuHasFpu;
-
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529de0(void) {
     CPU_ENSURE_DETECTED();
     return CpuHasFpu;
 }
-
-extern u32 CpuHasMmx;
 
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529e00(void) {
@@ -362,15 +591,11 @@ u32 Unk_00529e00(void) {
     return CpuHasMmx;
 }
 
-extern u32 CpuHasTsc;
-
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529e20(void) {
     CPU_ENSURE_DETECTED();
     return CpuHasTsc;
 }
-
-extern u32 CpuHasDe;
 
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529e40(void) {
@@ -378,15 +603,11 @@ u32 Unk_00529e40(void) {
     return CpuHasDe;
 }
 
-extern u32 CpuHasApic;
-
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529e60(void) {
     CPU_ENSURE_DETECTED();
     return CpuHasApic;
 }
-
-extern u32 CpuHasCmov;
 
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529e80(void) {
@@ -394,15 +615,11 @@ u32 Unk_00529e80(void) {
     return CpuHasCmov;
 }
 
-extern u32 CpuHasVme;
-
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529ea0(void) {
     CPU_ENSURE_DETECTED();
     return CpuHasVme;
 }
-
-extern u32 CpuHasPse;
 
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529ec0(void) {
@@ -410,15 +627,11 @@ u32 Unk_00529ec0(void) {
     return CpuHasPse;
 }
 
-extern u32 CpuHasMsr;
-
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529ee0(void) {
     CPU_ENSURE_DETECTED();
     return CpuHasMsr;
 }
-
-extern u32 CpuHasPae;
 
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529f00(void) {
@@ -426,15 +639,11 @@ u32 Unk_00529f00(void) {
     return CpuHasPae;
 }
 
-extern u32 CpuHasMce;
-
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529f20(void) {
     CPU_ENSURE_DETECTED();
     return CpuHasMce;
 }
-
-extern u32 CpuHasCx8;
 
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529f40(void) {
@@ -442,23 +651,17 @@ u32 Unk_00529f40(void) {
     return CpuHasCx8;
 }
 
-extern u32 CpuHasMtrr;
-
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529f60(void) {
     CPU_ENSURE_DETECTED();
     return CpuHasMtrr;
 }
 
-extern u32 CpuHasPge;
-
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529f80(void) {
     CPU_ENSURE_DETECTED();
     return CpuHasPge;
 }
-
-extern u32 CpuHasMca;
 
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_00529fa0(void) {
@@ -498,8 +701,6 @@ u32 Unk_0052a020(void) {
     return CpuUnk9d6ce4;
 }
 
-extern u32 CpuHas3dNow;
-
 // from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
 u32 Unk_0052a040(void) {
     CPU_ENSURE_DETECTED();
@@ -514,16 +715,16 @@ u32 Unk_0052a060(void) {
     return PCClipUseSSE;
 }
 
+// from lb1 nu2api/nuwin32/d3dCalls_unk.cpp
+u32 Unk_0052a080(void) {
+    CPU_ENSURE_DETECTED();
+    return CpuHasSse2;
+}
+
 // from lb1 legogame/pc/openautomate_unk.cpp
 int NuSoundAbs(int value) {
     return abs(value);
 }
-
-struct CpuVendorWords {
-    i32 word0;
-    i32 word1;
-    i32 word2;
-};
 
 // from lb1 legogame/pc/openautomate_unk.cpp
 float Unk_0052a0d0(float value) {

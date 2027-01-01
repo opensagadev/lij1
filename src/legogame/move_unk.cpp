@@ -11,6 +11,8 @@
 #include "lb1/gameapi/anim_unk.h"
 #include "lb1/nu2api/numath/nurand.h"
 #include "lb1/gameapi/sfx_unk.h"
+#define UAT(p, o, T) (*(T *)((char *)(p) + (o)))
+
 struct nupad_s;
 struct GameObject_s;
 // JOBJ-BEGIN
@@ -618,6 +620,40 @@ static JObj *BlockFindSpecialAttack(JObj *object) {
     return NULL;
 }
 
+extern i16 g_unk009087b0;
+extern i16 g_unk009087ac;
+extern i16 g_unk009087b8;
+
+// from lb1 legogame/move_unk.cpp
+static JObj *BlockFindAttack(JObj *object) {
+    i32 i;
+    JObj *candidate;
+    JModelData *animations;
+    if ((object->character_data->model_flags & 8) == 0 && UAT(object, 0x150c, i16) != g_unk009087b0 &&
+        UAT(object, 0x150c, i16) != g_unk009087ac) {
+        return NULL;
+    }
+    animations = object->character_model->model_data_b;
+    if (animations->anim68 == NULL && animations->anim6c == NULL && animations->anim70 == NULL) {
+        return NULL;
+    }
+    candidate = (JObj *)Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; ++i, ++candidate) {
+        if (candidate != object && (candidate->flags_1fc & 0x1000) != 0 && candidate->dead == 0 && candidate->character_context == 0x26 &&
+            candidate->force_target == object) {
+            if (UAT(candidate, 0x150c, i16) != g_unk009087b8 || candidate->context_animation != 0x56 ||
+                (candidate->context_flags & 0x40) == 0) {
+                return candidate;
+            }
+        }
+    }
+    return NULL;
+}
+
+JObj *Unk_InlineUser_004bfd10(JObj *object) {
+    return BlockFindAttack(object);
+}
+
 JObj *Unk_InlineUser_004bfc80(JObj *object) {
     return BlockFindSpecialAttack(object);
 }
@@ -1185,6 +1221,41 @@ i32 FUN_004c07c0() {
     return 0;
 }
 
+extern i16 g_unk009089d8;
+extern i16 g_unk00908730;
+extern i16 g_unk0090872c;
+extern i16 g_unk00908a44;
+extern f32 g_unk00935574;
+extern f32 g_unk00935578;
+struct CHARACTER_MODEL_LAYERS;
+CHARACTER_MODEL_LAYERS *APICharacterLoaded(i32 character_id);
+
+static void FUN_004c0850(GameObject_s *object, f32 *low, f32 *high) {
+    if (UAT(object, 0x150c, i16) == g_unk009089d8) {
+        CHARACTER_MODEL_LAYERS *model = APICharacterLoaded(g_unk00908730);
+        if (model != NULL && UAT(UAT(model, 0xc, char *), 0xb8, i32) != 0) {
+            *low = 0.6f;
+            *high = 0.6f;
+            return;
+        }
+    }
+    if (UAT(object, 0x150c, i16) == g_unk0090872c) {
+        *low = 1.0f;
+        *high = 1.0f;
+    } else if (UAT(object, 0x150c, i16) == g_unk00908a44) {
+        *low = 0.0f;
+        *high = 0.0f;
+    } else {
+        *low = g_unk00935574;
+        *high = g_unk00935578;
+    }
+}
+
+void Unk_InlineUser_004c0850(GameObject_s *object, f32 *low, f32 *high) {
+    FUN_004c0850(object, low, high);
+    FUN_004c0850(object + 1, low + 1, high + 1);
+}
+
 #define CLS (*(char **)(*(char **)(o + 0x54) + 0x24))
 
 #undef O
@@ -1267,6 +1338,62 @@ i32 Unk_JumpSlotFromId(i32 id, i32 *next_out) {
     return slot;
 }
 
+struct WeaponEffect {
+    i16 effect; // 0x00
+    u8 unk_02[14];
+};
+
+extern WeaponEffect g_unk009167ac[];
+extern i16 g_unk0090889c;
+struct CHEAT_s;
+struct APIDEBRISSYS_s;
+i32 Cheat_IsOn(CHEAT_s *cheat);
+extern "C" i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+extern i16 g_unk009087b4;
+extern CHEAT_s g_unk00909b20;
+struct Unk426f80Obj;
+i32 FUN_00422bb0(Unk426f80Obj *object);
+
+void FUN_004c1f20(GameObject_s *object) {
+    i32 effect = UAT(object, 0x12a9, i8) != -1 ? g_unk009167ac[UAT(object, 0x12a9, i8)].effect : -1;
+    i32 count;
+    if (UAT(object, 0x150c, i16) == g_unk0090889c) {
+        count = 4;
+    } else {
+        count = UAT(object, 0x150c, i16) == g_unk009087b4 ? 2 : 1;
+    }
+    for (i32 i = 0; i < count; i++) {
+        i32 type = effect;
+        if (UAT(object, 0x150c, i16) == g_unk0090889c && !(UAT(object, 0x24c, i8) != -1 && Cheat_IsOn(&g_unk00909b20)) &&
+            !(UAT(object, 0x24c, i8) != -1 && FUN_00422bb0((Unk426f80Obj *)object))) {
+            if (i == 0 || i == 3) {
+                type = 3;
+            } else {
+                type = 2;
+            }
+        } else if (effect == -1) {
+            continue;
+        }
+        if (UAT(object, 0x258, u8) != 0 && UAT(object, 0x1288, u32) & 0x10000000) {
+            char *data = UAT(UAT(object, 0x54, char *), 0x24, char *);
+            i32 a = UAT(data, 0x188 + i * 2, i8);
+            if (a != -1 && UAT(UAT(object, 0x50, char *), 0x14 + a * 4, i32) != 0) {
+                i32 b = UAT(data, 0x189 + i * 2, i8);
+                if (b != -1 && UAT(UAT(object, 0x50, char *), 0x14 + b * 4, i32) != 0) {
+                    nuvec_s pos[3];
+                    pos[0] = UAT(object, 0xbb0 + a * 0x40, nuvec_s);
+                    pos[2] = UAT(object, 0xbb0 + b * 0x40, nuvec_s);
+                    NuVecAdd(&pos[1], &pos[0], &pos[2]);
+                    NuVecScale(&pos[1], &pos[1], 0.5f);
+                    for (i32 j = 0; j < 3; j++) {
+                        AddGameDebris(UAT(WORLD, 0x138, APIDEBRISSYS_s *), type, &pos[j]);
+                    }
+                }
+            }
+        }
+    }
+}
+
 i32 rtlDynamicEnable(i32 id, i32 enabled);
 i32 rtlDynamicSetRadii(i32 id, f32 inner, f32 outer);
 i32 rtlDynamicSetColours(i32 id, nuvec_s *colour, nuvec_s *secondary);
@@ -1347,6 +1474,8 @@ struct BladeColour {
 
 extern i16 g_unk00941770[4][8];
 
+extern i16 g_unk0090889c;
+
 // from lb1 legogame/move_unk.cpp
 static void FUN_004c3850(GameObject_s *go) {
     char *o = (char *)go;
@@ -1374,6 +1503,7 @@ static void FUN_004c3850(GameObject_s *go) {
             i32 point_count;
             f32 radius;
             f32 brightness;
+            f32 blend;
             i32 blade;
             position = v000;
             point_count = 0;
@@ -1410,6 +1540,21 @@ static void FUN_004c3850(GameObject_s *go) {
                 blade = 0;
             } else if (*(i8 *)(o + 0x24c) != -1 && FUN_00422bb0((Unk426f80Obj *)go)) {
                 blade = 3;
+            } else if (*(i16 *)(o + 0x150c) == g_unk0090889c) {
+                nuvec_s end_colour;
+                colour.x = ((BladeColour *)((i16(*)[8]) & g_unk00941770[0][2]))[1].colour[0];
+                colour.y = ((BladeColour *)((i16(*)[8]) & g_unk00941770[0][2]))[1].colour[1];
+                colour.z = ((BladeColour *)((i16(*)[8]) & g_unk00941770[0][2]))[1].colour[2];
+                end_colour.x = ((BladeColour *)((i16(*)[8]) & g_unk00941770[0][2]))[2].colour[0];
+                end_colour.y = ((BladeColour *)((i16(*)[8]) & g_unk00941770[0][2]))[2].colour[1];
+                end_colour.z = ((BladeColour *)((i16(*)[8]) & g_unk00941770[0][2]))[2].colour[2];
+                blend = (f32)((NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 2.0f) * 0.5 * 65536.0)) + 1.0) * 0.5);
+                colour.x = (end_colour.x - colour.x) * blend + colour.x;
+                colour.y = (end_colour.y - colour.y) * blend + colour.y;
+                colour.z = (end_colour.z - colour.z) * blend + colour.z;
+                colour.x *= brightness;
+                colour.y *= brightness;
+                colour.z *= brightness;
             } else {
                 blade = *(i8 *)(*(char **)(*(char **)(o + 0x54) + 0x24) + 0x1a1);
             }
@@ -1423,6 +1568,55 @@ static void FUN_004c3850(GameObject_s *go) {
             rtlDynamicSetPos(*(i32 *)(o + 0x1264), &position);
         }
     }
+}
+
+void FUN_004c3e70(GameObject_s *object) {
+    if (object != NULL) {
+        UAT(object, 0x1268, i32) = 0;
+        UAT(object, 0x126c, i32) = 0;
+    }
+}
+
+extern f32 g_unk009187d8;
+extern f32 g_unk009187d4;
+extern "C" GameObject_s *Player[8];
+struct Unklb1x_5f2_880Set;
+void Unk_005d68d0(Unklb1x_5f2_880Set *set, f32 *pos, f32 radius, u32 color);
+
+static void FUN_004c3e90(GameObject_s *object) {
+    char *world = (char *)WorldInfo_CurrentlyActive();
+    for (i32 i = 0; i < 2; i++) {
+        nuvec_s direction = v001;
+        if (UAT(UAT(UAT(object, 0x54, char *), 0x24, char *), 0x1aa + i, i8) != -1) {
+            if (object != Player[0] && object != Player[1]) {
+                return;
+            }
+            direction.z = 1.0f;
+            NuVecRotateX(&direction, &direction, UAT(object, 0x1594, i32));
+            NuVecRotateY(&direction, &direction, UAT(object, 0x246, u16));
+            f32 cosine = UAT(object, 0x1590, f32);
+            u16 angle = 0x4000 - NuASin(cosine);
+            f32 slope = NuSinApprox(angle) / NuSinApprox(angle + 0x4000);
+            i32 locator = UAT(UAT(UAT(object, 0x54, char *), 0x24, char *), 0x1aa + i, i8);
+            f32 distance = g_unk009187d8 / slope;
+            while (distance < g_unk009187d4) {
+                nuvec_s position;
+                f32 radius = distance * slope;
+                distance = distance + radius;
+                NuVecScale(&position, &direction, distance);
+                NuVecAdd(&position, &position, &UAT(object, 0xbb0 + locator * 0x40, nuvec_s));
+                Unk_005d68d0(UAT(world, 0x5324, Unklb1x_5f2_880Set *), &position.x, radius,
+                             0xff000000 | ((u32)UAT(object, 0x158c, f32) * 255 & 0xff) << 16 |
+                                 ((u32)UAT(object, 0x1588, f32) * 255 & 0xff) << 8 | ((u32)UAT(object, 0x1584, f32) * 255 & 0xff));
+                distance = distance + radius;
+            }
+        }
+    }
+}
+
+void Unk_InlineUser_004c3e90(GameObject_s *object) {
+    FUN_004c3e90(object);
+    FUN_004c3e90(object + 1);
 }
 
 void Unk_InlineUser_004c3850(GameObject_s *go) {

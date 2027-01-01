@@ -1057,6 +1057,50 @@ extern "C" i32 NuSoundGetStereoStreamStatus(i32 stream) {
     return NuSound3GetStereoStreamStatus(PCStereoChannel1A);
 }
 
+struct UnkNuSoundRequest {
+    i32 option11;
+    i32 reserved;
+    i32 stream_index;
+    i32 first_sample;
+    i32 last_sample;
+    i32 volume_left;
+    i32 volume_right;
+    i32 option9_mode;
+    f32 start_offset;
+};
+
+extern "C" {
+    i32 PCStereoChannel0B = 1;
+}
+
+// from lb1 batman/pc/nusound.cpp
+void NuSoundUnk0052bc30(UnkNuSoundRequest *req) {
+    i32 left;
+    i32 right;
+    if (req->stream_index) {
+        left = PCStereoChannel1A;
+        right = PCStereoChannel1B;
+    } else {
+        left = PCStereoChannel0A;
+        right = PCStereoChannel0B;
+    }
+    if (req->last_sample == -1) {
+        req->last_sample = req->first_sample + 1;
+    }
+    if (left != -1 && right != -1) {
+        u32 flags = 0;
+        if (req->option9_mode == 0) {
+            flags = 2;
+        }
+        if (PCStereoSampleMetadata[req->first_sample].static_sample == 0) {
+            flags |= 1;
+        }
+        NuSound3StereoStreams[req->stream_index]->Stop();
+        NuSound3StereoStreams[req->stream_index]->SetStreamFile(SoundVoiceManager.samples[req->first_sample].file_name, req->start_offset);
+        NuSound3StereoStreams[req->stream_index]->SetStreamFlags(flags);
+    }
+}
+
 extern "C" {
     void fun_006985e0(void) {
         PCSoundAlreadyPlayingHook();

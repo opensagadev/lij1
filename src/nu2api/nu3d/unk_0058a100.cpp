@@ -175,10 +175,11 @@ struct NuFmvRefCountedObject {
 // vtable 0x8686f4; the other members are in unk_0058b090.cpp.
 struct NuFmvBuffer : public NuFmvRefCountedObject {
     NuFmvBuffer();
-    virtual ~NuFmvBuffer();
+    virtual bool Init(struct Unk58b050Varip *buffer, char *buffer_end, i32 unused);
     virtual void Unlock();
     virtual void *Alloc(i32 size, i32 align);
     virtual void Free(void *ptr);
+    u8 pad08[0x18 - 0x8];
 };
 
 class NuFmvStream : public NuFmvRefCountedObject {
@@ -229,19 +230,15 @@ class NuFmvStreamPCBink : public NuFmvStream {
     u8 pad31d[0x320 - 0x31d];
 };
 
-extern u8 g_unk00a8ea98;                   // video resources released
-extern u8 g_unk00a8ea99;                   // video resources restored
-static u8 g_unk00a8ea9a;                   // paused while inactive
-extern NuFmvStreamPCBink g_unk00a8eaa0[2]; // the PC FMV streams
+extern u8 g_unk00a8ea98;            // video resources released
+extern u8 g_unk00a8ea99;            // video resources restored
+static u8 g_unk00a8ea9a;            // paused while inactive
+NuFmvStreamPCBink g_unk00a8eaa0[2]; // the PC FMV streams
 i32 NuFmvStreamPCBink::ms_OpenCriticalSection = -1;
 
-struct FmvSlot18 {
-    u32 u0;
-    u8 used;
-    u8 pad[0x18 - 5];
-};
+struct FmvSlot18;
 
-extern FmvSlot18 g_unk00a8f0e0[2];
+NuFmvBuffer g_unk00a8f0e0[2];
 
 struct Unk_0058a030_s {
     u8 value; // 0x0
@@ -283,16 +280,16 @@ bool NuFmvAllocSlots(i32 unused, NuFmvStreamPCBink **stream, FmvSlot18 **slot) {
     if (slot) {
         *slot = 0;
         i32 i = 0;
-        u8 *p = &g_unk00a8f0e0[0].used;
+        u8 *p = &g_unk00a8f0e0[0].open;
         do {
             if (*p != 1) {
                 *p = 1;
-                *slot = &g_unk00a8f0e0[i];
+                *slot = (FmvSlot18 *)&g_unk00a8f0e0[i];
                 break;
             }
             p += 0x18;
             i++;
-        } while (p != &g_unk00a8f0e0[2].used);
+        } while (p != &g_unk00a8f0e0[2].open);
     }
     return true;
 }

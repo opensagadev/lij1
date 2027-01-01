@@ -155,16 +155,16 @@ struct HIAREADATA_s {
     u8 index; // 0x80
 };
 
-// 0x40 bytes, terminated by a NULL area name.
+// 0x4c bytes, terminated by a NULL area name.
 typedef struct HUBAREAINFO_s {
     char *area;    // 0x00
     char *gizmo;   // 0x04
     char *special; // 0x08
     char *gizmo2;  // 0x0c
     char *camera;  // 0x10
-    u8 pad14[0x18 - 0x14];
-    f32 f18; // 0x18
-    u8 b1c;  // 0x1c
+    char *spline;  // 0x14
+    f32 f18;       // 0x18
+    u8 b1c;        // 0x1c
     u8 pad1d[0x21 - 0x1d];
     u8 b21; // 0x21
     u8 pad22[0x2c - 0x22];
@@ -193,6 +193,35 @@ void HubAreaInfo_Set(HUBAREAINFO *info) {
 // from lb1 gameapi/hubareainfo_unk.cpp
 HUBAREAINFO *HubAreaInfo_Get() {
     return g_unk00ace86c;
+}
+
+nugspline_s *NuSplineFind(nugscn_s *scene, char *name);
+AREADATA_s *Area_FindByName(char *name, i32 *index);
+GIZMO_s *GizmoFindByName(struct GIZMOSYS_s *sys, i32 type, char *name);
+extern "C" i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
+
+void FUN_005fa4c0(WORLDINFO_s *world) {
+    HUBAREAINFO *list = g_unk00ace86c;
+    if (list == NULL) {
+        return;
+    }
+    HUBAREAINFO *info = list;
+    while (info->area != NULL) {
+        info->gizmo_ptr = info->gizmo != NULL ? GizmoFindByName(world->gizmoSys2b0c, -1, info->gizmo) : NULL;
+        info->gizmo2_ptr = info->gizmo2 != NULL ? GizmoFindByName(world->gizmoSys2b0c, -1, info->gizmo2) : NULL;
+        info->camera_gizmo = info->camera != NULL ? GizmoFindByName(world->gizmoSys2b0c, -1, info->camera) : NULL;
+        info->camera_spline = info->spline != NULL ? NuSplineFind(world->scn140, info->spline) : NULL;
+        if (info->camera_spline != NULL && *(i16 *)info->camera_spline < 2) {
+            info->camera_spline = NULL;
+        }
+        info->areadata = (HIAREADATA_s *)Area_FindByName(info->area, NULL);
+        if (info->special != NULL) {
+            NuSpecialFind(world->scn140, (nuhspecial_s *)info->sp_dummy, info->special, 1);
+        } else {
+            memset(info->sp_dummy, 0, sizeof(info->sp_dummy));
+        }
+        info++;
+    }
 }
 
 extern HUBAREAINFO *g_unk00acb6e4;

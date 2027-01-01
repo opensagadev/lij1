@@ -136,6 +136,30 @@ extern "C" GAMECAMERA *GameCam;
 #include "lb1/nu2api/nufile/nufpar.h"
 #include "lb1/gameapi/gamemsg_unk.h"
 
+struct LEVELDATA_s;
+struct AREADATA_s;
+
+struct World_00431910 {
+    u8 pad0[0x12c];
+    LEVELDATA_s *level; // 0x12c
+    AREADATA_s *area;   // 0x130
+    u8 pad134[0x138 - 0x134];
+    struct APIDEBRISSYS_s *debris_sys;       // 0x138
+    struct partdebrissys_s *part_debris_sys; // 0x13c
+};
+
+struct BlowupType_00432000 {
+    u8 pad0[0x30];
+    i32 special; // 0x30
+};
+
+struct Blowup_00432000 {
+    u8 pad0[0x30];
+    nuvec_s position; // 0x30
+    u8 pad3c[0xb0 - 0x3c];
+    BlowupType_00432000 *type; // 0xb0
+};
+
 // TCS layout, from saga-pc legogame/game.h
 struct EPISODESAVE_s {           // size 0xc
     f32 superstory_time_limit;   // 0x0
@@ -178,6 +202,88 @@ void Game_KillPart(char *obj, i32 mode) {
             }
         }
     }
+}
+
+struct PART_s;
+
+struct Part_00431910 {
+    u8 pad0[0x30];
+    nuvec_s position; // 0x30
+};
+
+extern LEVELDATA_s *g_unk009c3b30;
+extern "C" WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+extern "C" i32 AddGameDebris(struct APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+void AddPartDebris(struct partdebrissys_s *system, i32 type, nuvec_s *position);
+extern "C" void NewRumbleAllPlayers(f32 strength, f32 duration, i32 a, i32 b);
+extern "C" void GameCam_Judder(GAMECAMERA *camera, f32 amount, i32 axis, nuvec_s *position);
+extern "C" void GameCam_NewShake(GAMECAMERA *camera, f32 a, f32 b, f32 c);
+extern "C" GAMECAMERA *GameCam;
+
+// from lb1 batman/unk_00431950.cpp
+void PartKill_ForceThrow(PART_s *part_, i32 reason) {
+    Part_00431910 *part = (Part_00431910 *)part_;
+    if (((World_00431910 *)WorldInfo_CurrentlyActive())->level == g_unk009c3b30) {
+        AddGameDebris(((World_00431910 *)WORLD)->debris_sys, 0x78, &part->position);
+        AddPartDebris(((World_00431910 *)WORLD)->part_debris_sys, 8, &part->position);
+    }
+    NewRumbleAllPlayers(0.7f, 0.0f, 0, 0);
+    f32 amount = qrand() < 0x8000 ? 0.4f : -0.4f;
+    GameCam_Judder(GameCam, amount, 2, 0);
+    GameCam_NewShake(GameCam, 0.6f, 0.6f, 1.0f);
+    GameAudio_PlaySfx(0x70, &part->position, 0, 0);
+}
+
+struct AreaSave_00431a20 { // size 0x10
+    u8 done[2];
+    u8 open;             // 0x02
+    u8 area_complete;    // 0x03
+    u8 minikit_order;    // 0x04
+    u8 minikit_count;    // 0x05
+    u8 minikit_complete; // 0x06
+    u8 flags;            // 0x07
+    u8 pad8[0xc - 0x8];
+    f32 challenge_trial_time; // 0x0c
+};
+
+struct AreaData_00431a20 { // size 0xac
+    u8 pad0[0x88];
+    u16 challenge_trial_time; // 0x88
+    u8 pad8a[0xac - 0x8a];
+};
+
+struct LevelData_00431a20 {
+    u8 pad0[0x64];
+    u32 flags; // 0x64
+};
+
+extern AreaSave_00431a20 g_unk009aceb4[];
+extern u8 g_unk009a568b;
+struct AREADATA_s;
+extern AREADATA_s *ADataList;
+extern i32 AREACOUNT;
+void Unk_00494cb0(WORLDINFO_s *world);
+
+// from lb1 batman/unk_00431950.cpp
+void Areas_OpenAll(i32 flag) {
+    i32 i;
+    for (i = 0; i < AREACOUNT; i++) {
+        g_unk009aceb4[i].open = 1;
+        g_unk009aceb4[i].area_complete = 1;
+        u16 time = ((AreaData_00431a20 *)ADataList)[i].challenge_trial_time;
+        if (time > 0) {
+            g_unk009aceb4[i].challenge_trial_time = (f32)((f64)time - 0.5);
+        }
+        if (flag != 0) {
+            g_unk009aceb4[i].flags |= 2;
+        }
+    }
+    g_unk009a568b = 1;
+    if (WORLD != NULL && ((World_00431910 *)WORLD)->level != NULL &&
+        (((LevelData_00431a20 *)((World_00431910 *)WORLD)->level)->flags & 0x1000000) != 0) {
+        Unk_00494cb0(WORLD);
+    }
+    ReCalculateCompletionPoints();
 }
 
 // from saga-pc legogame/game.cpp
@@ -311,6 +417,73 @@ i32 Unk_00431fe0(void) {
 
 i32 Unk_00431ff0(void) {
     return 0;
+}
+
+extern "C" char *NuSpecialGetName(nuhspecial_s *special);
+extern "C" i32 netclient;
+extern AREADATA_s *g_unk009c3bac;
+extern u8 aicreature_sets_alive[];
+extern i16 g_unk00908a14;
+
+struct AreaFlags_00432180 {
+    u8 pad0[0x7c];
+    u32 flags; // 0x7c
+};
+
+extern AREADATA_s *g_unk009c3c60;
+extern AREADATA_s *g_unk009c3c64;
+
+// from lb1 batman/unk_00431950.cpp
+void FUN_00432180(Blowup_00432000 *blowup) {
+    char *name;
+    if (blowup != NULL && blowup->type != NULL) {
+        if (((World_00431910 *)WORLD)->area != NULL && netclient == 0) {
+            if (((World_00431910 *)WORLD)->area == g_unk009c3c64 ||
+                (((AreaFlags_00432180 *)((World_00431910 *)WORLD)->area)->flags & 0x40) != 0) {
+                name = NuSpecialGetName((nuhspecial_s *)&blowup->type->special);
+                if (name != NULL && NuStrIStr(name, "bin_lid") == NULL) {
+                    NuStrIStr(name, "bin");
+                }
+            } else if (((World_00431910 *)WORLD)->area == g_unk009c3c60) {
+                NuSpecialGetName((nuhspecial_s *)&blowup->type->special);
+            } else if (((World_00431910 *)WORLD)->area == g_unk009c3bac && aicreature_sets_alive[15] < 5) {
+                name = NuSpecialGetName((nuhspecial_s *)&blowup->type->special);
+                if (name != NULL && (NuStrIStr(name, "bush") != NULL || NuStrIStr(name, "web") != NULL)) {
+                    AddDynamicCreature(g_unk00908a14, &blowup->position, 0, "blowup_spider", NULL, NULL, 1, NULL, NULL, 0, 0x10, NULL);
+                }
+            }
+        }
+    }
+}
+
+extern AREADATA_s *g_unk009c3bac;
+extern LEVELDATA_s *g_unk009c38c4;
+extern "C" i32 netclient;
+extern u8 aicreature_sets_alive[];
+extern i16 g_unk00908a14;
+
+extern "C" char *NuSpecialGetName(nuhspecial_s *special);
+
+// from lb1 batman/unk_00431950.cpp
+void FUN_00432000(Blowup_00432000 *blowup) {
+    char *name;
+    if (blowup != NULL && blowup->type != NULL) {
+        if (((World_00431910 *)WORLD)->area != NULL && netclient == 0) {
+            if (g_unk009c3bac != NULL && ((World_00431910 *)WORLD)->area == g_unk009c3bac) {
+                if (aicreature_sets_alive[15] < 5) {
+                    name = NuSpecialGetName((nuhspecial_s *)&blowup->type->special);
+                    if (name != NULL && (NuStrIStr(name, "bush") != NULL || NuStrIStr(name, "web") != NULL)) {
+                        AddDynamicCreature(g_unk00908a14, &blowup->position, 0, "spider", NULL, NULL, 1, NULL, NULL, 0, 0x10, NULL);
+                    }
+                }
+            } else if (((World_00431910 *)WORLD)->level == g_unk009c38c4 && aicreature_sets_alive[15] < 5) {
+                name = NuSpecialGetName((nuhspecial_s *)&blowup->type->special);
+                if (name != NULL && NuStrIStr(name, "_plant4_") != NULL) {
+                    AddDynamicCreature(g_unk00908a14, &blowup->position, 0, "spider", NULL, NULL, 1, NULL, NULL, 0, 0x10, NULL);
+                }
+            }
+        }
+    }
 }
 
 // from lb1 legogame/unk_00431950.cpp
@@ -1373,7 +1546,7 @@ extern i16 g_unk009cd7b8;
 extern i16 *g_unk00a95830;
 extern i16 g_unk009cd768;
 extern i16 *g_unk00a95834;
-extern i16 g_unk009cd8dc;
+extern i16 g_unk009c528c;
 extern i16 *g_unk00a95838;
 extern i16 g_unk009cd74c;
 extern void *g_unk00a9583c;
@@ -1703,6 +1876,69 @@ void FUN_00434d40(char *obj) {
                 n--;
             } while (n > 0);
         }
+    }
+}
+
+struct Object_004350d0 {
+    u8 pad0[0x80];
+    nuvec_s collision_position; // 0x80
+    u8 pad8c[0x220 - 0x8c];
+    f32 water_height; // 0x220
+    u8 pad224[0x1114 - 0x224];
+    nupad_s **pad; // 0x1114
+};
+
+struct World_004350d0 {
+    u8 pad0[0x138];
+    struct APIDEBRISSYS_s *debris_sys; // 0x138
+};
+
+i32 AddGameDebrisXYZ(struct APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z);
+extern "C" void NewBuzzFrames(nupad_s *pad, i32 frames, i32 a);
+
+// from lb1 batman/unk_004395a0.cpp
+void FUN_004350d0(Object_004350d0 *obj, nuvec_s *pos) {
+    AddGameDebrisXYZ(((World_004350d0 *)WORLD)->debris_sys, 0xd, pos->x, obj->water_height, pos->z);
+    GameAudio_PlaySfx(0x55, &obj->collision_position, 0, 0);
+    NewRumble(*obj->pad, 0.5f, 0);
+    NewBuzzFrames(*obj->pad, 1, 0);
+}
+
+struct gameobject_s;
+struct EXPLOSION;
+
+struct Explosion_00435170 {
+    u8 pad0[0x32];
+    u8 b32; // 0x32
+};
+
+void FindSlamOrigin(gameobject_s *obj, nuvec_s *start, nuvec_s *end);
+i32 Cheat_IsOn(CHEAT_s *cheat);
+extern CHEAT_s g_unk00909afc;
+EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength, GameObject_s *object, i32 effect, i32 flags);
+
+// from lb1 batman/unk_004395a0.cpp
+void FUN_00435170(GameObject_s *obj) {
+    nuvec_s pos;
+    f32 radius;
+    f32 strength;
+    i32 flags;
+    i32 b;
+    FindSlamOrigin((gameobject_s *)obj, &pos, NULL);
+    flags = 0x17;
+    if ((*(u8 *)((char *)obj + 0x1fc) & 0x80) && Cheat_IsOn(&g_unk00909afc)) {
+        radius = 1.0f;
+        flags = 0x37;
+        b = flags - 0x35;
+        strength = 0.5f;
+    } else {
+        radius = 0.6f;
+        b = 1;
+        strength = 0.3f;
+    }
+    Explosion_00435170 *explosion = (Explosion_00435170 *)AddExplosion(&pos, radius, strength, obj, *(i8 *)((char *)obj + 0x12a6), flags);
+    if (explosion != NULL) {
+        explosion->b32 = b;
     }
 }
 struct GameObject_s;

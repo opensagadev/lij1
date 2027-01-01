@@ -65,6 +65,7 @@
 #include "nu2api/numath/nurand.h"
 #include "nu2api/numath/nutrig.h"
 #include "nu2api/numath/nuvec.h"
+#include "nu2api/numusic/numusic.h"
 #include "nu2api/numusic/sfx.h"
 #include "nu2api/nusound/nusound.h"
 #include "nu2api/nuwin32/Stubs.h"
@@ -82,6 +83,127 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+struct Unk0042d6d0Obj {
+    char pad0[0x7c];
+    f32 pos[3];
+    char pad88[0x94 - 0x88];
+    f32 f94;
+    f32 f98;
+    f32 f9c;
+    char pada0[0xdc - 0xa0];
+    u32 cdc;
+    char pade0[0xfd - 0xe0];
+    u8 bfd;
+    char padfe[0x102 - 0xfe];
+    u8 b102;
+};
+
+extern "C" int qrand(void);
+
+struct LEVELDATA_s;
+struct AREADATA_s;
+
+typedef struct CHEAT_s {
+    u8 pad0[0x8 - 0x0];
+    u32 flags;
+    u8 padc[0x10 - 0xc];
+} CHEAT_s;
+
+struct CHEATENTRY_s {
+    CHEAT_s *cheat;
+    i32 price;
+    char code[7];
+    i8 b0f;
+    char *name;
+    u8 enabled;
+    i8 b19;
+    u8 pad16[0x18 - 0x16];
+};
+
+typedef struct CHEATSYSTEM_s {
+    CHEATENTRY_s *cheats; // 0x00
+    i32 cheats_count;     // 0x04
+    i32 i08;              // 0x08
+    u32 pad0c;
+    u64 flags; // 0x10
+} CHEATSYSTEM_s;
+
+extern CHEATSYSTEM_s *CheatSystem;
+
+struct GameFnConfig { // GCDataList entry
+    u8 pad0[0xf0];
+    u32 flags; // 0xf0
+    u32 extra; // 0xf4
+    u8 padf8[0x1a0 - 0xf8];
+    u8 weapon_type; // 0x1a0
+};
+
+struct GameFnCharacter { // CDataList entry, size 0x48
+    i32 name_id;
+    u32 model_flags; // 0x04
+    u8 pad8[0x24 - 0x8];
+    GameFnConfig *game_character; // 0x24
+    u8 pad28[0x48 - 0x28];
+};
+
+struct GameFnObject {
+    GameFnObject *link; // 0x0
+    u8 pad4[0x54 - 0x4];
+    GameFnCharacter *character_data; // 0x54
+    u8 pad58[0x5c - 0x58];
+    nuvec_s position; // 0x5c
+    u8 pad68[0x80 - 0x68];
+    nuvec_s collision_position; // 0x80
+    u8 pad8c[0xa8 - 0x8c];
+    f32 scale; // 0xa8
+    u8 padac[0x17c - 0xac];
+    f32 f17c;
+    u8 pad180[0x1e0 - 0x180];
+    f32 f1e0;
+    u8 pad1e4[0x1fc - 0x1e4];
+    u32 flags1fc;
+    u8 pad200[0x220 - 0x200];
+    f32 water_height; // 0x220
+    u8 pad224[0x24c - 0x224];
+    i8 player_index; // 0x24c
+    i8 ground_flags; // 0x24d
+    u8 pad24e;
+    i8 ground_layer; // 0x24f
+    u8 pad250;
+    i8 surface; // 0x251
+    u8 pad252;
+    i8 b253;
+    u8 pad254[0x257 - 0x254];
+    i8 dead; // 0x257
+    u8 pad258[0x364 - 0x258];
+    GameFnObject *target; // 0x364
+    f32 target_distance;  // 0x368
+    u8 pad36c[0x374 - 0x36c];
+    GameFnObject *attacker; // 0x374
+    u8 pad378[0x9c5 - 0x378];
+    i8 context; // 0x9c5
+    u8 pad9c6[0x1378 - 0x9c6];
+    u32 flags1378;
+    u8 pad137c[0x1488 - 0x137c];
+    f32 f1488;
+    u8 pad148c[0x14ac - 0x148c];
+    f32 reflection_height; // 0x14ac
+    u8 pad14b0[0x150c - 0x14b0];
+    i16 character_id; // 0x150c
+    u8 pad150e[0x151f - 0x150e];
+    u8 reflection_enabled; // 0x151f
+    u8 pad1520[0x15a0 - 0x1520];
+    i16 s15a0;
+    i16 s15a2;
+};
+
+struct GameFnWorld {
+    u8 pad0[0x12c];
+    LEVELDATA_s *level; // 0x12c
+    u8 pad130[0x2ac0 - 0x130];
+    struct cutsys_s *cutscene_sys; // 0x2ac0
+};
 
 extern "C" { /* character id fixed up from "PenguinBomb" */
 }
@@ -105,20 +227,171 @@ i32 GizBuildit_AutoBuildPos_Game(void *context, NUVEC *position, NUVEC *result, 
     return 0;
 }
 
-struct Unk0042d6d0Obj {
-    char pad0[0x7c];
-    f32 pos[3];
-    char pad88[0x94 - 0x88];
-    f32 f94;
-    f32 f98;
-    f32 f9c;
-    char pada0[0xdc - 0xa0];
-    u32 cdc;
-    char pade0[0xfd - 0xe0];
-    u8 bfd;
-    char padfe[0x102 - 0xfe];
-    u8 b102;
+struct SUIT_s;
+struct SuitRouteList;
+
+struct GameFnSuit { // size 0x44
+    u8 pad0[0x40];
+    i16 character_id; // 0x40
+    u8 pad42[0x44 - 0x42];
 };
+
+struct GameFnSuitTable {
+    GameFnSuit *items;
+    i32 count;
+};
+
+struct GameFnSuitObject {
+    u8 pad0[0x80];
+    nuvec_s collision_position; // 0x80
+    u8 pad8c[0x112c - 0x8c];
+    GameFnSuit *suit; // 0x112c
+    u8 pad1130[0x150c - 0x1130];
+    i16 character_id; // 0x150c
+};
+struct GameObject_s;
+extern SuitRouteList *g_itemTable;
+extern u32 g_unk00acc690;
+i32 Unk_FindItemIndex(char *item);
+void InitPlayerAI(GameObject_s *object);
+
+// from lb1 batman/unk_00431950.cpp
+i32 FUN_0042d820(GameFnSuitObject *object, i32 reverse, i32 play_sfx) {
+    i32 first;
+    i32 i;
+    if (object->suit != NULL) {
+        i = Unk_FindItemIndex((char *)object->suit);
+        first = i;
+        do {
+            if (reverse != 0) {
+                i--;
+            } else {
+                i++;
+            }
+            if (i < 0 || i == 10) {
+                return 0;
+            }
+            if (((GameFnSuitTable *)g_itemTable)->items[i].character_id != object->character_id) {
+                return 0;
+            }
+            if (i == first) {
+                return 0;
+            }
+        } while ((g_unk00acc690 & (1 << i)) == 0);
+        if (i != -1) {
+            NewPlayerCharacter((GAMEOBJECT *)object, object->character_id, -1, 1);
+            if (play_sfx != 0) {
+                if (reverse != 0) {
+                    GameAudio_PlaySfx(0x2c, &object->collision_position, 0, 0);
+                } else {
+                    GameAudio_PlaySfx(0x2d, &object->collision_position, 0, 0);
+                }
+            }
+            object->suit = &((GameFnSuitTable *)g_itemTable)->items[i];
+            InitPlayerAI((GameObject_s *)object);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+struct GameFnPathInfo { // size 0x1c
+    i32 values[7];
+};
+
+struct GameFnAiObject {
+    u8 pad0[0x3cc];
+    u8 b3cc;
+    u8 b3cd;
+    u8 pad3ce[0x3e8 - 0x3ce];
+    GameFnPathInfo path_info; // 0x3e8
+    u8 pad404[0x490 - 0x404];
+    u32 u490;
+    u8 pad494[0x112c - 0x494];
+    char *suit; // 0x112c
+    u8 pad1130[0x1374 - 0x1130];
+    u32 flags1374_0 : 23;
+    u32 b1374_23 : 1;
+    u32 flags1374_24 : 8;
+    u8 pad1378[0x138c - 0x1378];
+    u32 u138c;
+    u8 pad1390[0x13a0 - 0x1390];
+    void *doomed_escape_locator; // 0x13a0
+    u8 pad13a4[0x150c - 0x13a4];
+    i16 character_id; // 0x150c
+};
+struct GameObject_s;
+extern i16 g_unk00908708;
+extern "C" i16 ID_DEFAULTCHARACTER_B;
+char *FUN_00618b50(i32 id, i32 a);
+char *Unk_FindItemByIds(i32 id);
+void InitPlayerAI(GameObject_s *object);
+
+// from lb1 batman/unk_00431950.cpp
+void FUN_0042d970(GameFnAiObject *obj, i32 flag) {
+    char *old = obj->suit;
+    if (obj->character_id == g_unk00908708 || obj->character_id == ID_DEFAULTCHARACTER_B) {
+        if (flag != 0) {
+            obj->suit = FUN_00618b50(obj->character_id, 1);
+            if (obj->suit == NULL) {
+                obj->suit = Unk_FindItemByIds(obj->character_id);
+            }
+        } else {
+            obj->suit = Unk_FindItemByIds(obj->character_id);
+        }
+    } else {
+        obj->suit = NULL;
+    }
+    if (old != obj->suit) {
+        void *c = obj->doomed_escape_locator;
+        u8 a = obj->b3cc;
+        u32 bit = obj->b1374_23;
+        u8 b = obj->b3cd;
+        GameFnPathInfo path_info = obj->path_info;
+        u32 d = obj->u138c;
+        u32 e = obj->u490;
+        InitPlayerAI((GameObject_s *)obj);
+        obj->doomed_escape_locator = c;
+        obj->b1374_23 = bit;
+        obj->b3cc = a;
+        obj->b3cd = b;
+        obj->path_info = path_info;
+        obj->u138c = d;
+        obj->u490 = e;
+    }
+}
+
+void FUN_0042d6d0(Unk0042d6d0Obj *obj) {
+    if (obj->cdc > 0) {
+        if (VehicleArea != 0) {
+            DrawBuildUpTime = COINMSGTIME + 1.0;
+            return;
+        }
+        if (obj->b102 == 1) {
+            AddGameDebris(WORLD->game_debris_sys, 0x38, (nuvec_s *)obj->pos);
+            if (WORLD->area != NULL && (WORLD->area->flags & 0x100) != 0) {
+                obj->f94 += qrand() * (1.0f / 65535.0f) * 0.2f - 0.1f;
+                obj->f98 += qrand() * (1.0f / 65535.0f) * 0.2f - 0.1f;
+                obj->f9c += qrand() * (1.0f / 65535.0f) * 0.2f - 0.1f;
+                obj->bfd = 0;
+            }
+        }
+    }
+}
+
+i32 FUN_0042d6a0(GameFnObject *object) {
+    if (object->character_data->game_character->weapon_type == 0 && (object->character_data->model_flags & 0x80) != 0) {
+        return 0x7f;
+    }
+    return object->s15a2;
+}
+
+i32 FUN_0042d670(GameFnObject *object) {
+    if (object->character_data->game_character->weapon_type == 0 && (object->character_data->model_flags & 0x80) != 0) {
+        return 0x7e;
+    }
+    return object->s15a0;
+}
 
 i32 FUN_006338d0(struct PickV *o);
 extern f32 g_unk009652c8;
@@ -128,7 +401,6 @@ struct APIDEBRISSYS_s {
 };
 
 extern i32 g_unk00aca57c;
-extern "C" int qrand(void);
 
 struct AnimSfxObj {
     char pad0[0x50];
@@ -153,6 +425,21 @@ void AnimSfxPlay_0042db00(AnimSfxObj *obj, void *position) {
             GameAudio_PlaySfx(0x5f, (nuvec_s *)obj->position, 0, 0);
         }
     }
+}
+
+struct CHEAT_s;
+i32 Cheat_IsOn(CHEAT_s *cheat);
+extern CHEAT_s g_unk00909a84;
+
+extern "C" void GameCam_NewShake(GAMECAMERA *camera, f32 a, f32 b, f32 c);
+
+i32 FUN_0042db60(GameFnObject *object, GameFnObject *other) {
+    if ((object->flags1378 & 0x1000) != 0 && Cheat_IsOn(&g_unk00909a84) != 0) {
+        GameAudio_PlaySfx(0x5b, other != NULL ? &other->collision_position : &object->collision_position, 0, 0);
+        GameCam_NewShake(NULL, 0.75f, 0.75f, 1.0f);
+        return -1;
+    }
+    return 1;
 }
 
 struct WORLDINFO_s;
@@ -193,7 +480,52 @@ void FUN_0042dc50(void) {
     Hub_ResetPanel();
 }
 
+extern LEVELDATA_s *g_unk009c387c;
+extern LEVELDATA_s *g_unk009c38d4;
+extern i32 g_unk009c8cf4;
+extern i32 g_unk009c9cdc;
+
+struct cutinfo_s *FUN_0042dc60(GameFnWorld *world) {
+    if (world->level == g_unk009c387c) {
+        if (g_unk009c8cf4 != 0) {
+            return CutScene_Find(world->cutscene_sys, "LostTemple_OutroLose");
+        }
+    } else if (world->level == g_unk009c38d4 && g_unk009c9cdc != 0) {
+        return CutScene_Find(world->cutscene_sys, "BattleOnTheBridge_MidtroLose");
+    }
+    return NULL;
+}
+
 i32 Unk_0042dcd0(void) {
+    return 0;
+}
+
+extern i32 g_unk009b55d4;
+extern LEVELDATA_s *g_unk009c386c;
+extern LEVELDATA_s *g_unk009c391c;
+extern LEVELDATA_s *g_unk009c38a0;
+i32 FUN_0050b380(WORLDINFO_s *world);
+i32 FUN_0050cfe0(void);
+
+i32 FUN_0042dce0(void) {
+    i32 handle;
+    if (g_unk009b55d4 != 0) {
+        handle = music_man.GetTrackHandle(8, "RA_LostTemple_B_Spiders");
+        if (handle != -1) {
+            music_man.SelectTrackByHandle(8, handle);
+            music_man.PlayTrack(8);
+        }
+        g_unk009b55d4 = 0;
+    }
+    if (((GameFnWorld *)WORLD)->level == g_unk009c386c && FUN_0050b380(WORLD) != 0) {
+        return 1;
+    }
+    if (((GameFnWorld *)WORLD)->level == g_unk009c391c && GameCam->sock_position.sock_index != 1) {
+        return 1;
+    }
+    if (((GameFnWorld *)WORLD)->level == g_unk009c38a0 && FUN_0050cfe0() != 0) {
+        return 1;
+    }
     return 0;
 }
 
@@ -263,6 +595,64 @@ int ReturnZero_0042dfc0(i32 unused) {
     return 0;
 }
 
+extern f32 g_unk009b55d8;
+extern LEVELDATA_s *g_unk009c38b0;
+extern "C" i32 Arcade;
+extern "C" i32 DoubleScore;
+extern "C" i32 Cheat_PowerUpActive(i32 player);
+i32 FUN_0050b710(WORLDINFO_s *world);
+i32 FUN_00513cf0(WORLDINFO_s *world);
+i32 FUN_00507240(WORLDINFO_s *world);
+i32 FUN_005072a0(WORLDINFO_s *world);
+i32 FUN_0042dfd0(i32 id);
+
+i32 FUN_0042e000(void) {
+    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+    i32 i;
+    if (g_unk009b55d8 > 0.0f) {
+        g_unk009b55d8 -= FRAMETIME;
+        if (g_unk009b55d8 < 0.0f) {
+            g_unk009b55d8 = 0.0f;
+        }
+    }
+    if (FUN_0050b380(WORLD) != 0) {
+        return 1;
+    }
+    if (Arcade != 0 || DoubleScore != 0 || Cheat_PowerUpActive(-1) != 0 || ((GameFnWorld *)world)->level == g_unk009c38b0 ||
+        FUN_0050b710(world) != 0 || FUN_00513cf0(WORLD) != 0) {
+        return 1;
+    }
+    if (FUN_00507240(WORLD) != 0) {
+        return 0;
+    }
+    if (FUN_005072a0(WORLD) != 0 || g_unk009b55d8 > 0.0f) {
+        return 1;
+    }
+    for (i = 0; i < 2; i++) {
+        GameFnObject *object = ((GameFnObject **)Player)[i];
+        if (object != NULL && (object->flags1fc & 0x80) != 0) {
+            if (object->attacker != NULL && object->attacker->link != NULL && FUN_0042dfd0(object->attacker->link->character_id) == 0) {
+                return 1;
+            }
+            if (object->target != NULL && object->target->dead == 0 && object->target_distance < 3.0f && object->target->link != NULL &&
+                FUN_0042dfd0(object->target->link->character_id) == 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+extern i16 g_unk00908a14;
+extern i16 g_unk00908a18;
+
+i32 FUN_0042dfd0(i32 id) {
+    if (id == g_unk00908a18 || id == g_unk00908a14) {
+        return 1;
+    }
+    return 0;
+}
+
 i32 PauseRenderOff(void) {
     GetMenuID();
     return 0;
@@ -286,6 +676,27 @@ i32 Unk_0042e240(void) {
 
 i32 Unk_0042e250(void) {
     return 0;
+}
+
+extern LEVELDATA_s *g_unk009c3ab8;
+extern LEVELDATA_s *g_unk009c398c;
+
+void FUN_0042e260(GameFnObject *object) {
+    if (((GameFnWorld *)WORLD)->level == g_unk009c3ab8) {
+        if (object->position.z > 20.75f) {
+            object->reflection_enabled = 3;
+            object->reflection_height = 22.4f;
+        }
+        if (object->position.x < -20.75f) {
+            object->reflection_enabled = 1;
+            object->reflection_height = -22.4f;
+        }
+    }
+    if (((GameFnWorld *)WORLD)->level == g_unk009c398c && object->position.x > -56.0 && object->position.x < -50.0 &&
+        object->position.z > -5.4f && object->position.z < -4.0f) {
+        object->reflection_enabled = 3;
+        object->reflection_height = -4.128f;
+    }
 }
 
 extern f32 minikittime;
@@ -346,6 +757,79 @@ void FUN_0042e3f0(i16 *ids) {
     }
 }
 
+extern LEVELDATA_s *g_unk009c3938;
+extern LEVELDATA_s *g_unk009c393c;
+extern LEVELDATA_s *g_unk009c3940;
+struct GIZAIMESSAGE_s;
+struct GIZAIMESSAGESYS_s;
+struct GameObject_s;
+
+struct GameFnLevel {
+    u8 pad0[0x62];
+    i16 index; // 0x62
+};
+
+struct GameFnCutScene {
+    char name[0x2c];
+    i16 s2c; // 0x2c
+};
+
+i32 FUN_0048bf00(GameObject_s *obj, i32 kind);
+void FUN_0043a0b0(GameObject_s *obj, i32 a, f32 b);
+extern "C" GIZAIMESSAGE_s *SetGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name, f32 value, GIZAIMESSAGE_s *out);
+void AddPickups(i32 type, i32 a, i32 b, i32 c, nuvec_s *pos, nuvec_s *vel, f32 f, i32 d, f32 g, f32 h, GameObject_s *obj, i32 e, i32 k);
+
+void FUN_0042e4e0(GameFnCutScene *cut, GameFnObject *object, u32 flags) {
+    i32 count;
+    if (((GameFnWorld *)WORLD)->level != g_unk009c3938) {
+        return;
+    }
+    if (cut != NULL && NuStrICmp(cut->name, "Grail") == 0) {
+        if ((flags & 0x80) != 0) {
+            if ((object->flags1fc & 0x80) != 0) {
+                count = FUN_0048bf00((GameObject_s *)object, 1);
+                if (count > 0) {
+                    AddPickups(count, 0, 0, 0, &object->collision_position, NULL, 2.0f, object->player_index, 1.0f, 2000000.0f, NULL, 1, 0);
+                }
+            }
+            FUN_0043a0b0((GameObject_s *)object, 1, 0.0f);
+            KillPlayer((GAMEOBJECT *)object, 3, 1, NULL);
+            SetGizAIMessage((GIZAIMESSAGESYS_s *)gizaimessagesys, "KnightAttack", 1.0f, NULL);
+            cut->s2c = 0;
+            return;
+        }
+        if ((flags & 0x100) != 0) {
+            if (FreePlay != 0) {
+                if (g_unk009c393c != NULL) {
+                    GoToNewLevel(((GameFnLevel *)g_unk009c393c)->index);
+                }
+            } else if (g_unk009c3940 != NULL) {
+                GoToNewLevel(((GameFnLevel *)g_unk009c3940)->index);
+            }
+        }
+    }
+}
+
+void FUN_0042e490(char *name, i32 type) {
+    if (name == NULL) {
+        return;
+    }
+    if (type == 0xf) {
+        sprintf(name, "Plug ID Torch");
+    } else if (type == 0x10) {
+        sprintf(name, "Plug ID Sword");
+    }
+}
+
+extern LEVELDATA_s *g_unk009c3aac;
+
+i32 FUN_0042e650(GameFnWorld *world) {
+    if (world->level == g_unk009c3aac && GameCam->sock_position.sock_index == 2) {
+        return 1;
+    }
+    return 0;
+}
+
 // from lb1 legogame/unk_00431950.cpp
 void FUN_0042e680(i32 a, void *position) {
     GameAudio_PlaySfx(0x3c, (nuvec_s *)position, 0, 0);
@@ -365,6 +849,202 @@ void Unk_0042e6d0(void) {
 void Unk_0042e6e0(void) {
 }
 
+struct GameFnArea { // ADataList entry, size 0xac
+    u8 pad0[0x7c];
+    u32 flags; // 0x7c
+    u8 pad80[0xac - 0x80];
+};
+struct GameFnHubArea;
+extern GameFnHubArea *g_unk009c3bf4;
+extern LEVELDATA_s *g_unk009c3858;
+
+extern LEVELDATA_s *g_unk009c385c;
+
+LEVELDATA_s *FUN_0042e9b0(u8 *object) {
+    i8 area = object[0xab];
+    if (area != -1) {
+        if (&((GameFnArea *)ADataList)[area] == (GameFnArea *)g_unk009c3bf4) {
+            return g_unk009c385c;
+        }
+        if ((((GameFnArea *)ADataList)[area].flags & 4) != 0) {
+            return g_unk009c385c;
+        }
+    }
+    return g_unk009c3858;
+}
+
+struct GameFnHubArea {
+    u8 pad0[0x80];
+    u8 index; // 0x80
+};
+
+struct GameFnStoryArea { // ADataList entry, size 0xac
+    u8 pad0[0x8a];
+    i8 episode; // 0x8a
+    u8 pad8b[0xac - 0x8b];
+};
+
+extern i32 g_unk00935f14;
+extern i32 g_unk00acc650;
+extern GameFnHubArea *g_unk009c3bf4;
+extern GameFnHubArea *g_unk009c3bf8;
+extern GameFnHubArea *g_unk009c3bfc;
+extern LEVELDATA_s *g_unk009c3858;
+extern "C" i32 Arcade;
+extern i32 g_unk0090a268[5];
+
+i32 FUN_0042ea00(void) {
+    i32 area;
+    i32 episode;
+    if (Arcade != 0 || g_unk00935f14 == -1) {
+        return 0;
+    }
+    area = g_unk00935f14;
+    episode = ((GameFnStoryArea *)ADataList)[area].episode;
+    if (episode == -1 && (g_unk009c3bfc == NULL || area != g_unk009c3bfc->index) &&
+        (g_unk009c3bf8 == NULL || area != g_unk009c3bf8->index) && (g_unk009c3bf4 == NULL || area != g_unk009c3bf4->index) &&
+        g_unk00acc650 != -1) {
+        episode = ((GameFnStoryArea *)ADataList)[g_unk00acc650].episode;
+        area = g_unk00acc650;
+    }
+    if (episode == 0 || (g_unk009c3bfc != NULL && area == g_unk009c3bfc->index)) {
+        return g_unk0090a268[qrand() / (0xffff / 3 + 1)];
+    }
+    if (episode == 1 || (g_unk009c3bf8 != NULL && area == g_unk009c3bf8->index)) {
+        return g_unk0090a268[3];
+    }
+    if (episode == 2 || (g_unk009c3bf4 != NULL && area == g_unk009c3bf4->index)) {
+        return g_unk0090a268[4];
+    }
+    if (LastLData == TITLES_LDATA && NewLData == (LEVELDATA *)g_unk009c3858) {
+        return g_unk0090a268[qrand() / (0xffff / 3 + 1)];
+    }
+    return 0;
+}
+
+struct GameFnItemType {
+    u8 pad0[0x30];
+    u32 flags; // 0x30
+};
+
+struct GameFnConfigFull { // GCDataList entry, size 0x1cc
+    u8 pad0[0xf0];
+    u32 flags;  // 0xf0
+    u32 extra;  // 0xf4
+    u32 flags2; // 0xf8
+    u8 padfc[0x16e - 0xfc];
+    i16 item_type; // 0x16e
+    u8 pad170[0x1c9 - 0x170];
+    i8 security_door_type; // 0x1c9
+    u8 pad1ca[0x1cc - 0x1ca];
+};
+
+extern u32 g_unk00ace85c;
+extern u32 g_unk00ace990;
+i32 SecurityDoor_FindTypeIX(char *name);
+struct PLAYERITEMTYPE_s;
+PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
+
+void FUN_0042e7b0(void) {
+    i32 enemy;
+    i32 thuggee;
+    GameFnConfigFull *config;
+    GameFnCharacter *character;
+    i32 i;
+    g_unk00ace990 |= 0x1ff;
+    g_unk00ace85c |= 0x15e;
+    enemy = SecurityDoor_FindTypeIX("Enemy");
+    thuggee = SecurityDoor_FindTypeIX("Thuggee");
+    config = (GameFnConfigFull *)GCDataList;
+    character = (GameFnCharacter *)CDataList;
+    for (i = 0; i < CHARCOUNT; i++, character++, config++) {
+        u32 flags;
+        if ((config->flags2 & 0x80000000) != 0) {
+            config->extra |= 1;
+        }
+        if ((config->flags & 0x20000) != 0) {
+            config->extra |= 4;
+        }
+        flags = 0;
+        if (config->item_type != -1) {
+            GameFnItemType *item = (GameFnItemType *)PlayerItemType_FindFromIx(config->item_type);
+            if (item != NULL) {
+                flags = item->flags;
+            }
+        }
+        if ((flags & 0x100000) != 0) {
+            config->extra |= 8;
+        }
+        if ((flags & 0x10) != 0) {
+            config->extra |= 0x10;
+        }
+        if ((flags & 0x20) != 0) {
+            config->extra |= 0x20;
+        }
+        if (config->security_door_type >= 0) {
+            if (config->security_door_type == enemy) {
+                config->extra |= 0x80;
+                if ((flags & 0x800000) != 0) {
+                    config->extra |= 2;
+                }
+            } else if (config->security_door_type == thuggee) {
+                config->extra |= 0x40;
+            }
+        }
+        if ((character->model_flags & 0x40000) != 0) {
+            config->extra |= 0x100;
+        }
+    }
+}
+
+i32 FUN_0042e990(GameFnObject *object) {
+    if ((object->character_data->model_flags & 0x20) != 0) {
+        return SetProtocolDroidFallAnim((GAMEOBJECT *)object);
+    }
+    return -1;
+}
+
+extern u32 g_unk00ace990;
+
+void FUN_0042e700(void) {
+    GameFnCharacter *character = (GameFnCharacter *)CDataList;
+    GameFnConfig *config = (GameFnConfig *)GCDataList;
+    i32 i;
+    g_unk00ace990 |= 0x1ffff;
+    for (i = 0; i < CHARCOUNT; i++, character++) {
+        if ((character->model_flags & 0x400000) != 0) {
+            config->extra |= 0x100;
+        }
+        if ((character->model_flags & 0x2000000) != 0) {
+            config->extra |= 0x200;
+        }
+        if ((character->model_flags & 0x4000000) != 0) {
+            config->extra |= 0x400;
+        }
+        if ((config->flags & 0x800000) != 0) {
+            config->extra |= 0x800;
+        }
+    }
+}
+
+struct GameFnAreaState { // size 0x10
+    u8 complete;
+    u8 pad1[0xf];
+};
+
+extern AREADATA_s *g_unk009c3bac;
+extern u8 g_unk009aceb7[];
+extern LEVELDATA_s *g_unk009c3878;
+
+i32 FUN_0042e910(char *object, i32 flag) {
+    if (g_unk009c3bac != NULL && g_unk009aceb7[((u8 *)g_unk009c3bac)[0x80] * 0x10] == 0) {
+        if (((GameFnWorld *)WORLD)->level != g_unk009c3878 || flag != 0 || NuStrICmp(object + 0xfe, "big_crate1") != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 extern i32 g_unk0090a280;
 
 i32 Unk_0042ebb0(void) {
@@ -379,6 +1059,55 @@ extern i32 g_unk0090a284;
 
 i32 Unk_0042ebd0(void) {
     return g_unk0090a284;
+}
+
+extern LEVELDATA_s *g_unk009c386c;
+extern nuvec_s g_unk0090a288;
+
+i32 FUN_0042ed70(GameFnObject *object) {
+    if (g_unk009c386c != NULL && ((GameFnWorld *)WORLD)->level == g_unk009c386c &&
+        NuVecDistSqr(&object->collision_position, &g_unk0090a288, NULL) < 2.25f) {
+        return 1;
+    }
+    return 0;
+}
+
+extern LEVELDATA_s *g_unk009c38fc;
+
+i32 FUN_0042ec70(GameFnObject *object) {
+    if ((object->character_data->model_flags & 0x2000) == 0 && object->ground_flags != 0 && object->context == -1) {
+        if ((object->b253 != 0 || (object->ground_layer == 4 && object->f17c < object->water_height)) &&
+            object->water_height - (object->f1488 * object->scale + object->position.y) > object->f1e0 * 0.5) {
+            return 1;
+        }
+        if (StartupGameFlag0 != 0 && g_unk009c38fc != NULL && ((GameFnWorld *)WORLD)->level == g_unk009c38fc &&
+            object->position.y < 1.25f && (object->surface == 0x11 || object->ground_layer == 8)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+extern LEVELDATA_s *g_unk009c3958;
+
+i32 FUN_0042ec40(void) {
+    if (WORLD != NULL && ((GameFnWorld *)WORLD)->level == g_unk009c3958) {
+        return 1;
+    }
+    return 0;
+}
+
+extern LEVELDATA_s *g_unk009c3868;
+
+i32 FUN_0042ebe0(i32 unused, nuvec_s *direction) {
+    direction->x = 0.0f;
+    direction->z = 0.0f;
+    if (((GameFnWorld *)WORLD)->level == g_unk009c3868 && GameCam->sock_position.sock_index == 2) {
+        direction->x = 0.0f;
+        direction->z = -0.2f;
+        return 1;
+    }
+    return 0;
 }
 
 struct EpisodeCheckObj {
@@ -409,6 +1138,158 @@ struct EpisodeCheckEntry {
 i32 EpisodeObjMatchesFirst(EpisodeCheckObj *obj) {
     if (g_unk00909924 != 0 && (((u8 *)&Game)[0x7d4a] & 1) == 0 && obj->active != 0 && EPISODECOUNT > 0 &&
         obj->id == ((EpisodeCheckEntry *)EDataList)->id) {
+        return 1;
+    }
+    return 0;
+}
+
+extern u8 g_unk009acebb[];
+extern i32 g_unk009ad398[2];
+void UnlockCheat(i32 cheat);
+void Unk004f6280(i32 n);
+
+// from lb1 batman/unk_00431950.cpp
+void FUN_0042fab0() {
+    i32 n = 0;
+    i32 i;
+    for (i = 0; i < CheatSystem->cheats_count; i++) {
+        CHEAT_s *cheat = CheatSystem->cheats[i].cheat;
+        if (cheat != NULL && (cheat->flags & 0x1000000) == 0) {
+            UnlockCheat(i);
+            Unk004f6280(n);
+            if (CheatSystem->cheats[i].b0f != -1) {
+                if ((g_unk009acebb[CheatSystem->cheats[i].b0f * 0x10] & 1) == 0) {
+                    g_unk009acebb[CheatSystem->cheats[i].b0f * 0x10] |= 1;
+                }
+            }
+            n++;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        g_unk009ad398[i] = -1;
+    }
+}
+
+struct GameFnLevelFull { // LDataList entry, size 0x148
+    u8 pad0[0x62];
+    i16 index; // 0x62
+    u32 flags; // 0x64
+    u8 pad68[0x148 - 0x68];
+};
+
+struct GameFnWorldFull {
+    u8 pad0[0x120];
+    i32 level_index; // 0x120
+    u8 pad124[0x12c - 0x124];
+    GameFnLevelFull *level;   // 0x12c
+    struct area_data_s *area; // 0x130
+};
+
+struct GameFnMessage { // size 0x118
+    u8 pad0[0xdc];
+    u32 count; // 0xdc
+    u8 pade0[0xfc - 0xe0];
+    i8 active; // 0xfc
+    u8 padfd[0x101 - 0xfd];
+    i8 state; // 0x101
+    u8 pad102[0x114 - 0x102];
+    i32 u114; // 0x114
+};
+struct GAMEMESSAGE_s;
+extern GAMEMESSAGE_s GameMsgs[];
+extern LEVELDATA_s *g_unk009c3858;
+extern GameFnLevelFull *g_unk009c3860;
+extern GameFnLevelFull *g_unk009c38f4;
+extern GameFnLevelFull *g_unk009c38f8;
+extern i32 g_unk00937004;
+extern i16 g_unk00908818;
+extern i16 g_unk0090881c;
+extern f32 g_unk00acce08;
+extern "C" i32 g_unk00aae250;
+struct DOOR_s;
+i32 Door_DestinationLevel(DOOR_s *door);
+
+i32 FUN_0042ee90(GameFnWorldFull *world, DOOR_s *door) {
+    i32 level;
+    i32 i;
+    if ((world->level->flags & 0x1000000) != 0) {
+        level = Door_DestinationLevel(door);
+        if (level != -1 && level != world->level_index && (((GameFnLevelFull *)LDataList)[level].flags & 0x1000000) != 0 &&
+            g_unk00937004 != -1) {
+            g_unk00acce08 = 0.5f;
+            return 1;
+        }
+    }
+    if (world->level == (GameFnLevelFull *)g_unk009c3858) {
+        if ((g_unk009c3860 != NULL && Door_DestinationLevel(door) == g_unk009c3860->index &&
+             (APICharacterLoaded(g_unk00908818) == NULL || APICharacterLoaded(g_unk0090881c) == NULL)) ||
+            (Door_DestinationLevel(door) != world->level->index && bgGetProcActive() != 0 &&
+             (waiting_for_level != -1 || g_unk00aae250 != 0))) {
+            g_unk00acce08 = 0.5f;
+            return 1;
+        }
+    } else if (world->level == g_unk009c38f8) {
+        if (g_unk009c38f4 != NULL) {
+            level = g_unk009c38f4->index;
+            if (Door_DestinationLevel(door) == level) {
+                if (waiting_for_level == level) {
+                    return 1;
+                }
+                if (g_unk00aae250 != 0) {
+                    return 1;
+                }
+            }
+        }
+    } else if (world->area != NULL && (world->area->flags & 0x100) != 0) {
+        GameFnMessage *message = (GameFnMessage *)GameMsgs;
+        for (i = 0; i < 0x80; i++, message++) {
+            if (message->active != 0 && message->count > 0 && (message->state == 0 || message->state == 1) && message->u114 != 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+extern i16 g_unk009089e4;
+extern i16 g_unk009089fc;
+extern i16 g_unk00908a00;
+extern i16 g_unk00908a7c;
+extern i16 g_unk00908abc;
+extern i16 g_unk00908a48;
+extern i16 g_unk00908a3c;
+extern i16 g_unk00908a08;
+extern i16 g_unk00908a28;
+
+extern "C" i32 AddToCollection(i32 id);
+extern "C" void CollectAllCharacters(i32 mode);
+
+void FUN_0042f080(void) {
+    if (StartupGameFlag0 != 0) {
+        AddToCollection(g_unk009089e4);
+        AddToCollection(g_unk009089fc);
+        AddToCollection(g_unk00908a00);
+        AddToCollection(g_unk00908a7c);
+        AddToCollection(g_unk00908abc);
+        AddToCollection(g_unk00908a48);
+        AddToCollection(g_unk00908a3c);
+        AddToCollection(g_unk00908a08);
+        AddToCollection(g_unk00908a28);
+    } else {
+        CollectAllCharacters(0);
+    }
+}
+
+extern LEVELDATA_s *g_unk009c394c;
+extern i16 g_unk00908a98;
+
+struct GameFnCutInfo {
+    u8 pad0[0x8];
+    char name[0x8]; // 0x08
+};
+
+i32 FUN_0042ee30(GameFnWorld *world, GameFnCutInfo *cut, i32 id) {
+    if (g_unk009c394c != NULL && world->level == g_unk009c394c && id == g_unk00908a98 && NuStrICmp(cut->name, "canyon_midtro2") == 0) {
         return 1;
     }
     return 0;
@@ -512,33 +1393,6 @@ struct CheatSysView434e90 {
     i32 count;
 };
 
-typedef struct CHEAT_s {
-    u8 pad0[0x8 - 0x0];
-    u32 flags;
-    u8 padc[0x10 - 0xc];
-} CHEAT_s;
-
-struct CHEATENTRY_s {
-    CHEAT_s *cheat;
-    i32 price;
-    char code[7];
-    i8 b0f;
-    char *name;
-    u8 enabled;
-    i8 b19;
-    u8 pad16[0x18 - 0x16];
-};
-
-typedef struct CHEATSYSTEM_s {
-    CHEATENTRY_s *cheats; // 0x00
-    i32 cheats_count;     // 0x04
-    i32 i08;              // 0x08
-    u32 pad0c;
-    u64 flags; // 0x10
-} CHEATSYSTEM_s;
-
-extern CHEATSYSTEM_s *CheatSystem;
-
 struct CheatDef00434630 {
     char pad0[8];
     u64 flags;
@@ -620,7 +1474,25 @@ extern "C" i32 GetRandomCoinType();
 extern "C" int qrand(void);
 
 struct GameObject_s {
-    u8 pad0[0x1fc - 0x0];
+    u8 pad0[0x54 - 0x0];
+    CHARACTERDATA *p54;
+    u8 pad58[0x5a - 0x58];
+    u16 movement_facing_angle;
+    nuvec_s position;
+    nuvec_s velocity;
+    u8 pad74[0x80 - 0x74];
+    nuvec_s collision_position;
+    u8 pad8c[0xa4 - 0x8c];
+    f32 scaled_radius;
+    u8 pada8[0xac - 0xa8];
+    f32 collision_radius;
+    u8 padb0[0x178 - 0xb0];
+    nuvec_s collision_min;
+    nuvec_s collision_max;
+    u8 pad190[0x1e0 - 0x190];
+    f32 height;
+    u8 pad1e4[0x1f8 - 0x1e4];
+    u32 flags1f8;
 
     union {
         u32 flags1fc;
@@ -638,7 +1510,44 @@ struct GameObject_s {
         u8 b1fc;
     }; // 0x1fc
 
-    u8 pad200[0x1374 - 0x200];
+    nuvec_s v200;
+    u8 pad20c[0x24c - 0x20c];
+    char b24c;
+    u8 pad24d[0x257 - 0x24d];
+    char b257;
+    u8 pad258[0x259 - 0x258];
+    u8 object_id;
+    u8 pad25a[0x290 - 0x25a];
+    u32 u290;
+    u8 pad294[0x3cc - 0x294];
+    u8 b3cc;
+    u8 b3cd;
+    u8 pad3ce[0x3e8 - 0x3ce];
+    AIPATHINFO path_info;
+    u8 pad404[0x490 - 0x404];
+    u32 u490;
+    u8 pad494[0x9c5 - 0x494];
+    char character_context;
+    u8 pad9c6[0x1114 - 0x9c6];
+    struct GAMEPAD_s *p1114;
+    u8 pad1118[0x112c - 0x1118];
+    struct SUIT_s *p112c;
+    u8 pad1130[0x1134 - 0x1130];
+    struct TORPEDOPACKET_s *torpedo;
+    u8 pad1138[0x1140 - 0x1138];
+    struct GameObject_s *p1140;
+    u8 pad1144[0x1198 - 0x1144];
+    f32 f1198;
+    u8 pad119c[0x1288 - 0x119c];
+    u8 b1288;
+    u8 pad1289[0x129d - 0x1289];
+    u8 shield_hitpoints;
+    u8 shield_state;
+    u8 pad129f[0x12a9 - 0x129f];
+    i8 blade_12a9;
+    u8 pad12aa[0x12ae - 0x12aa];
+    i8 blade;
+    u8 pad12af[0x1374 - 0x12af];
 
     union {
         u32 flags1410;
@@ -656,9 +1565,25 @@ struct GameObject_s {
             u32 : 1;
             u32 not_with_party : 1;
         };
+
+        struct {
+            u32 : 25;
+            u32 b1410_25_1374 : 1;
+        };
     }; // 0x1374
 
-    u8 pad1378[0x15b0 - 0x1378];
+    u8 pad1378[0x138c - 0x1378];
+    u32 u138c;
+    u8 pad1390[0x13a0 - 0x1390];
+    struct AILOCATOR_s *doomed_escape_locator;
+    u8 pad13a4[0x1498 - 0x13a4];
+    f32 f1498;
+    u8 pad149c[0x150c - 0x149c];
+    i16 character_id;
+    u8 pad150e[0x1522 - 0x150e];
+    u8 hitpoints;
+    i8 current_hp;
+    u8 pad1524[0x15b0 - 0x1524];
 };
 struct UnkShadowObj;
 extern "C" void ConfigureComplexShadow(UnkShadowObj *object);
@@ -706,6 +1631,317 @@ void FUN_0042fb60() {
 
 i32 Game_IgnoreInput(void) {
     return newgamecam != 0;
+}
+
+struct PART_s;
+struct GIZMOBLOWUP_s;
+
+struct BLOWUPREF_s {
+    u32 flags;      // 0x00
+    u32 plug_flags; // 0x04
+};
+struct PLAYERITEMTYPE_s;
+
+struct PART_s {
+    union {
+        numtx_s transform; // 0x00
+
+        struct {
+            u8 pad0[0x30];
+            nuvec_s position; // 0x30
+        };
+    }; // 0x00
+
+    numtx_s previous_transform; // 0x40
+    nuvec_s velocity;           // 0x80
+    nuvec_s collision_min;      // 0x8c
+    nuvec_s collision_max;      // 0x98
+    nuvec_s impact_position;    // 0xa4
+    nuvec_s impact_normal;      // 0xb0
+    nuvec_s guided_target;      // 0xbc
+    nuvec_s previous_position;  // 0xc8
+    GameObject_s *owner;        // 0xd4
+    GameObject_s *recipient;    // 0xd8
+    f32 radius;                 // 0xdc
+    f32 glow_radius;            // 0xe0
+    f32 collision_radius;       // 0xe4
+    f32 gravity;                // 0xe8
+    f32 bounce;                 // 0xec
+    f32 cutoff_height;          // 0xf0
+    f32 time_of_impact;         // 0xf4
+    f32 time_step;              // 0xf8
+    f32 scale_time;             // 0xfc
+    f32 time_remaining;         // 0x100
+    f32 initial_time;           // 0x104
+    f32 f108;                   // 0x108
+
+    union {
+        u32 flags10c; // 0x10c, KillPart: 0x20000 = owns debris
+
+        struct {
+            u32 : 10;
+            u32 ignore_terrain : 1; // bit 10
+            u32 : 8;
+            u32 record_platform_impact : 1; // bit 19
+            u32 : 12;
+        };
+    }; // 0x10c
+
+    union {
+        struct {
+            i32 pickup_data;  // 0x110
+            i32 pickup_flags; // 0x114
+            i32 i118;         // 0x118
+        };
+
+        i32 rotation_parameters[6]; // values, then ranges
+    }; // 0x110
+
+    union {
+        struct {
+            i32 rotation[3]; // 0x128
+            i32 spin_rate;   // 0x134
+        };
+
+        i32 spin_rates[5]; // [3] and [4] about rotation_axes
+    }; // 0x128
+
+    u16 rotation_x;      // 0x13c
+    u16 rotation_y;      // 0x13e
+    u16 rotation_z;      // 0x140
+    i16 type;            // 0x142
+    u16 u144;            // 0x144
+    u8 rotation_axes[2]; // 0x146
+
+    union {
+        u32 flags148; // 0x148
+        u8 b148;      // 0x148 low byte
+
+        struct {
+            u32 : 1;
+            u32 stopped : 1;        // bit 1
+            u32 impact_pending : 1; // bit 2
+            u32 : 1;
+            u32 impact_on_platform : 1; // bit 4
+            u32 : 27;
+        };
+    }; // 0x148
+    struct nuhspecial_s *source_special;                    // 0x14c
+    nuhspecial_s special;                                   // 0x150
+    nuvec_s lighting[7];                                    // 0x15c
+    void (*callback1b0)(struct PART_s *part);               // 0x1b0
+    void *move_callback;                                    // 0x1b4
+    void (*deflect_callback)(struct PART_s *part);          // 0x1b8
+    void *impact_callback;                                  // 0x1bc
+    void (*collision_callback)(struct PART_s *part);        // 0x1c0
+    void (*kill_callback)(struct PART_s *part, i32 reason); // 0x1c4
+    void (*callback1c8)(struct PART_s *part);               // 0x1c8
+    void (*update_callback)(struct PART_s *part);           // 0x1cc
+    void (*stop_callback)(struct PART_s *part);             // 0x1d0
+    void (*destroy_callback)(struct PART_s *part);          // 0x1d4
+    i32 (*draw_callback)(struct PART_s *part);              // 0x1d8
+    i32 inline_debris_handle;                               // 0x1dc
+    i32 *debris_key;                                        // 0x1e0
+    i32 *lighting_template;                                 // 0x1e4
+    i32 trail_effects[2];                                   // 0x1e8
+    f32 trail_rates[2];                                     // 0x1f0
+    i32 impact_effect;                                      // 0x1f8
+    i32 kill_effect;                                        // 0x1fc
+    i32 impact_part;                                        // 0x200
+    i32 i204;                                               // 0x204
+    i32 i208;                                               // 0x208
+    f32 kill_effect_scale;                                  // 0x20c
+    u32 platform_id;                                        // 0x210
+    u16 damage;                                             // 0x214
+    i8 force_player_mask;                                   // 0x216
+    i8 hostility;                                           // 0x217
+    u8 first_frame;                                         // 0x218
+    u8 surface219;                                          // 0x219
+    u8 b21a;                                                // 0x21a
+    i8 effect_slot;                                         // 0x21b
+    f32 item_lifetime;                                      // 0x21c
+    struct GIZMOBLOWUP_s *carried_blowup;                   // 0x220
+    f32 f224;                                               // 0x224
+
+    union {
+        i32 force_flags;                     // 0x228
+        struct GIZMOBLOWUP_s *thrown_blowup; // 0x228, what a super carry throws (FUN_lb1x00643e90)
+    }; // 0x228
+
+    union {
+        f32 reflection_height; // 0x22c
+        f32 f22c;              // 0x22c, PartImpact_Brick counts up to a limit
+    }; // 0x22c
+
+    BLOWUPREF_s blowup; // 0x230
+    void *target;       // 0x238
+    u8 target_kind;     // 0x23c
+    u8 b23d;            // 0x23d
+    u8 pad23e[0x240 - 0x23e];
+    CHARACTERDATA *hat;          // 0x240
+    PLAYERITEMTYPE_s *item_type; // 0x244
+    f32 item_timer;              // 0x248
+    u8 pad24c[0x250 - 0x24c];
+};
+struct AddPartLightData;
+
+struct AddPartParams {
+    NUMTX *matrix;                   // 0x00
+    NUVEC *position;                 // 0x04
+    NUVEC *velocity;                 // 0x08
+    struct GameObject_s *owner;      // 0x0c
+    struct GameObject_s *recipient;  // 0x10
+    f32 start_radius;                // 0x14
+    f32 end_radius;                  // 0x18
+    f32 gravity;                     // 0x1c
+    f32 bounce;                      // 0x20
+    nuhspecial_s *special;           // 0x24
+    i32 part_id;                     // 0x28
+    u32 flags;                       // 0x2c
+    PART_ACTION callback_30;         // 0x30
+    PART_MOVE move_fn;               // 0x34
+    PART_ACTION deflect_fn;          // 0x38
+    PART_ACTION impact_fn;           // 0x3c
+    PART_ACTION collision_fn;        // 0x40
+    PART_KILL kill_fn;               // 0x44
+    PART_ACTION unknown_fn_48;       // 0x48
+    PART_ACTION update_fn;           // 0x4c
+    PART_ACTION stop_fn;             // 0x50
+    PART_ACTION destroy_fn;          // 0x54
+    PART_DRAW draw_fn;               // 0x58
+    i32 effect_id_5c;                // 0x5c
+    i32 *debris_handle;              // 0x60
+    i32 trail_effect_a;              // 0x64
+    i32 trail_effect_b;              // 0x68
+    f32 trail_rate_a;                // 0x6c
+    f32 trail_rate_b;                // 0x70
+    i32 impact_effect;               // 0x74
+    i32 impact_part;                 // 0x78
+    i32 kill_effect;                 // 0x7c
+    f32 effect_scale;                // 0x80
+    i32 word_84;                     // 0x84
+    i32 word_88;                     // 0x88
+    f32 float_8c;                    // 0x8c
+    i32 *lighting_handle;            // 0x90
+    i32 lighting_id;                 // 0x94
+    f32 lifetime;                    // 0x98
+    f32 time_step;                   // 0x9c
+    u32 hostility_group;             // 0xa0
+    AddPartLightData *lighting_data; // 0xa4
+    f32 lighting_scale_x;            // 0xa8
+    f32 lighting_scale_y;            // 0xac
+    f32 lighting_scale_z;            // 0xb0
+    f32 fade_time;                   // 0xb4
+    u32 rotation_parameters[6];      // 0xb8
+    f32 model_scale;                 // 0xd0
+    u8 flicker_flags;                // 0xd4
+};
+
+void Jump_CalcLaunchVel(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel, f32 spd, f32 grav);
+i32 ObjHitObj_Flags(GameObject_s *object);
+i32 NewBlockAction(GameObject_s *obj);
+struct nupad_s;
+void NewRumble(struct nupad_s *pad, float strength, i32);
+
+struct GAMEPAD_s {
+    union {
+        struct FRAME_PAD *bound_pad; // 0x00
+        struct nupad_s *pad;         // 0x00, the same pad: what NewRumble takes
+    }; // 0x00
+
+    u32 buttons_held;              // 0x04
+    u32 buttons_pressed;           // 0x08
+    u32 left_held;                 // 0x0c
+    u32 left_pressed;              // 0x10
+    u32 left_previous;             // 0x14
+    u32 right_held;                // 0x18
+    u32 right_pressed;             // 0x1c
+    u32 right_previous;            // 0x20
+    u8 input_ready;                // 0x24
+    u8 input_mode;                 // 0x25
+    u16 input_angle;               // 0x26
+    f32 input_magnitude;           // 0x28
+    f32 input_direction_z;         // 0x2c
+    f32 input_direction_x;         // 0x30
+    f32 animation_input_magnitude; // 0x34
+    f32 previous_input_magnitude;  // 0x38
+    f32 waggle_magnitude;          // 0x3c
+    RUMBLE_PACKET_RESOURCE rumble; // 0x40
+    struct nuvec_s *operator_data; // 0x54
+    u16 previous_input_angle;      // 0x58
+
+    union { // size 0x2
+        u16 runtime_flags;
+        u8 b5a; // 0x5a low byte
+
+        struct {                       // size 0x2
+            u16 allocated : 1;         // 0x5a:0 (GamePad_Allocate)
+            u16 : 2;                   // 0x5a:1
+            u16 waggle : 1;            // 0x5a:3 (GAMEPAD_WAGGLE)
+            u16 forced : 1;            // 0x5a:4, ForcePushed_MoveCode
+            u16 : 1;                   // 0x5a:5
+            u16 magnitude_changed : 1; // 0x5a:6
+            u16 : 9;                   // 0x5a:7
+        };
+    }; // 0x5a
+
+    u16 animation_input_angle; // 0x5c
+};
+
+void GameCam_Judder(gamecamera_s *camera, f32 amount, i32 axis, nuvec_s *source);
+void FUN_004c1f20(GameObject_s *p);
+
+// from lb1 batman/unk_00431950.cpp
+extern "C" void DeflectPart(struct PART *part_, struct gameobject_s *object_, f32 speed, f32 gravity, i32 deflect, i32 debris) {
+    struct PART_s *part = (struct PART_s *)part_;
+    struct GameObject_s *object = (struct GameObject_s *)object_;
+    NUMTX matrix = part->transform;
+    u32 flags = part->flags10c;
+    i32 type = part->type;
+    GameObject_s *owner = part->owner;
+    nuhspecial_s *special = part->source_special;
+    f32 radius = part->collision_radius;
+    nuvec_s velocity;
+    AddPartParams params;
+    KillPart((struct PART *)part, 0);
+    if (deflect != 0 && owner != 0) {
+        if ((object->flags1fc & 0x80) != 0 && owner->b24c == -1) {
+            Jump_CalcLaunchVel(&velocity, (nuvec_s *)&matrix.m30, &owner->collision_position, &owner->velocity, speed, gravity);
+        } else {
+            velocity.x = velocity.y = 0.0f;
+            velocity.z = 2.0f;
+            NuVecRotateX(&velocity, &velocity, (i32)(qrand() * (1.0f / 65535.0f) * -5461.0f));
+            NuVecRotateY(&velocity, &velocity, (i32)(qrand() * (1.0f / 65535.0f) * 10922.0f + (object->movement_facing_angle - 0x1555)));
+        }
+        params = (*(struct AddPartParams *)&Default_ADDPART);
+        params.matrix = &matrix;
+        params.velocity = &velocity;
+        params.start_radius = radius;
+        params.gravity = gravity;
+        params.part_id = type;
+        params.special = special;
+        params.flags = flags;
+        params.owner = object;
+        params.collision_fn = (PART_ACTION)(void (*)(PART_s *))PartCollide_3D;
+        params.time_step = FRAMETIME;
+        PART_s *deflected = (struct PART_s *)AddPart((struct ADDPART *)&params);
+        if (deflected != 0) {
+            deflected->force_flags = ObjHitObj_Flags(object);
+            if (part->deflect_callback != 0) {
+                part->deflect_callback(deflected);
+            }
+        }
+    }
+    if (object != 0) {
+        if (object->character_context == 0x18) {
+            NewBlockAction(object);
+        }
+        NewRumble((struct nupad_s *)object->p1114->bound_pad, 0.75f, 0);
+        GameCam_Judder(((struct gamecamera_s *)GameCam), -0.2f, 0, 0);
+        if (debris != -1) {
+            FUN_004c1f20(object);
+        }
+    }
 }
 
 extern f32 g_unk009c5a14;

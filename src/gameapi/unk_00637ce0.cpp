@@ -276,6 +276,43 @@ void FUN_00638340(char *obj) {
     }
 }
 
+struct EDSPLINE_s;
+
+// from lb1 gameapi/unk_0065e640.cpp
+static void Unk_00637c60(...) {
+}
+
+struct nugspline_s {
+    i16 length;          // 0x00
+    i16 pt_size;         // 0x02
+    char *name;          // 0x04
+    struct nuvec_s *pts; // 0x08
+};
+
+struct EDSPLINE_s {
+    nugspline_s *src;     // 0x00
+    nugspline_s *dst;     // 0x04
+    nuhspecial_s special; // 0x08
+    i16 index;            // 0x14
+    u16 always_update : 1;
+};
+
+// from lb1 gameapi/unk_0065e640.cpp
+void FUN_006383b0(WORLDINFO_s *world) {
+    nugscn_s *scene = world->scene;
+    if (((struct EDSPLINE_s *)world->splines) != 0) {
+        for (i32 i = 0; i < world->spline_count; i++) {
+            Unk_00637c60(i, ((struct EDSPLINE_s *)world->splines)[i].src->name);
+        }
+    }
+    if (scene != 0) {
+        nugspline_s *spline = ((struct nugspline_s *)scene->splines);
+        for (i32 i = 0; i < scene->spline_count; i++, spline++) {
+            Unk_00637c60(i, spline->name);
+        }
+    }
+}
+
 // from lb1 gameapi/unk_0065e670.cpp
 i32 FUN_00638500(WORLDINFO_s *world, char *substring, VtxSet0065e720 **out, i32 max) {
     nugscn_s *scene = world->scene;

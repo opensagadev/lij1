@@ -1,5 +1,6 @@
 // legogame/unk_004e4950.cpp: ported from lb1.
 #include "nu2api/numath/numtx.h"
+#include "lb1/nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/gameapi/sfx_unk.h"
@@ -11,6 +12,23 @@ void Unk_Shift_004e4950(void) {
     g_Unk_009c475c_bytes[0] = g_Unk_009c475c_bytes[1];
     g_Unk_009c475c_bytes[1] = 0;
 }
+
+struct PLAYERITEMTYPE_s {
+    char name[0x20];      // 0x00
+    char bolt_type[0x10]; // 0x20
+    u64 flags;            // 0x30
+    u8 pad38[0x40 - 0x38];
+    f32 lifetime;           // 0x40
+    nuvec_s special_offset; // 0x44
+    u8 pad50[0xbc - 0x50];
+    i16 level_object; // 0xbc
+    u8 padbe[0xe0 - 0xbe];
+    i16 sfx_smash;  // 0xe0
+    i16 sfx_update; // 0xe2
+    u8 pade4[0x100 - 0xe4];
+    i16 gdeb_kill[3]; // 0x100
+    i16 pdeb_kill[3]; // 0x106
+};
 
 void AddFiniteShotDebrisEffect(i32 *handle, i32 effect, nuvec_s *position, i32 count);
 i32 AddFiniteShotPART(i32 effect, nuvec_s *position, i32 count);
@@ -155,6 +173,27 @@ void FUN_004e4b40(Unk_004e4b40_Obj *obj) {
     }
 }
 
+extern struct LEVELDATA_s *TITLES_LDATA;
+extern "C" i32 NuStrICmp(const char *a, const char *b);
+
+struct PlayerItemType_004e58c0 {
+    u8 pad0[0x8];
+    char *name; // 0x8
+};
+
+struct GameObject_004e58c0 {
+    u8 pad0[0xb08];
+    PlayerItemType_004e58c0 *item; // 0xb08
+};
+
+i32 FUN_004e58c0(GameObject_004e58c0 *object) {
+    if (WORLD->current_level == TITLES_LDATA && object != NULL && object->item != NULL &&
+        NuStrICmp(object->item->name, "diamond_p_up") == 0) {
+        return 1;
+    }
+    return 0;
+}
+
 __int64 PlayerItems_GetField64(char *p);
 void AddVariableShotDebrisEffectTimed5(i32 effect, nuvec_s *position, nuvec_s *momentum, nuvec_s *delta, i32 count, f32 duration,
                                        numtx_s *emitter, numtx_s *particle, u16 priority, i8 flags);
@@ -171,3 +210,297 @@ extern f32 g_unk009439d4;
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count, i16 z_rotation, i16 y_rotation);
 
 #define DEBRIS_FX(off) (*(i32 *)(*(char **)(*(char **)(((char *)WORLD) + 0x138) + 8) + (off)))
+
+void FUN_004a44e0(GameObject_s *object, nuvec_s *position, f32 radius);
+
+// from lb1 batman/unk_004e26d0.cpp
+void FUN_004e4970(PLAYERITEMTYPE_s *desc, PART_s *target, GameObject_s *owner) {
+    if (desc != NULL && target != NULL) {
+        i32 i;
+        for (i = 0; i < 3; i++) {
+            u16 e = (u16)desc->gdeb_kill[i];
+            i32 handle = -1;
+            if (e != 0xffff) {
+                AddFiniteShotDebrisEffect(&handle, (i16)e, &target->pos, 1);
+            }
+            e = (u16)desc->pdeb_kill[i];
+            if (e != 0xffff) {
+                AddFiniteShotPART((i16)e, &target->pos, 1);
+            }
+        }
+        u16 s = (u16)desc->sfx_smash;
+        if (s != 0xffff) {
+            GameAudio_PlaySfxById((i16)s, &target->pos, 0, 0);
+        } else if ((desc->flags & 0x100) == 0) {
+            GameAudio_PlaySfx(0x47, &target->pos, 0, 0);
+        }
+        if ((u16)desc->level_object == 0x7e) {
+            FUN_004a44e0(owner, &target->pos, 2.0f);
+            return;
+        }
+        if ((desc->flags & 0x1000) != 0) {
+            i32 flags = 0;
+            if ((u16)desc->level_object == 0x6f) {
+                if (owner != NULL) {
+                    flags = 0x200;
+                    if ((owner->flags1fc & 0x80) && Cheat_IsOn(&g_unk009099e8[CHEAT_SUPERTHERMALDETONATOR])) {
+                        flags = 0x1200;
+                    }
+                } else {
+                    flags = 0x200;
+                }
+            }
+            if (owner != NULL) {
+                flags |= ObjHitObj_Flags(owner);
+            }
+            u8 *r = (u8 *)Detonate(&target->pos, flags, 0.5f);
+            if (r != NULL && owner != NULL) {
+                u8 c = (u8)owner->b24c;
+                if (c == 0 || c == 1) {
+                    r[0x33] = c;
+                }
+            }
+        }
+    }
+}
+
+extern i32 g_unk00918c64;
+extern i32 g_unk00918c68;
+extern i32 g_unk00918c6c;
+extern i32 g_unk00918c70;
+extern f32 g_unk00918c74;
+
+// from lb1 batman/unk_004e26d0.cpp
+void FUN_004e4cc0(GameObject_s *owner, numtx_s *src, PLAYERITEMTYPE_s *hit, f32 scale) {
+    numtx_s m;
+    if (hit == NULL || src == NULL) {
+        return;
+    }
+    u64 fl = hit->flags;
+    if ((fl & 0x80) != 0) {
+        if (!(scale > 0.0f)) {
+            return;
+        }
+        m = *src;
+        NuMtxPreTranslate(&m, &hit->special_offset);
+        if (owner != NULL) {
+            if ((PlayerItems_GetField64((char *)owner) & 0x80) != 0) {
+                AddVariableShotDebrisEffectTimed5(((APIDEBRISSYS_s *)WORLD->p138)->entries[164].effect, (nuvec_s *)&m.m30, &owner->velocity,
+                                                  NULL, g_unk00918c64, FRAMETIME, NULL, NULL, 0, 0);
+                AddVariableShotDebrisEffectTimed5(((APIDEBRISSYS_s *)WORLD->p138)->entries[165].effect, (nuvec_s *)&m.m30, &owner->velocity,
+                                                  NULL, g_unk00918c68, FRAMETIME, NULL, NULL, 0, 0);
+            }
+        } else {
+            AddVariableShotDebrisEffectTimed1(((APIDEBRISSYS_s *)WORLD->p138)->entries[164].effect, (nuvec_s *)&m.m30, g_unk00918c64,
+                                              FRAMETIME, 0, 0, 0);
+            AddVariableShotDebrisEffectTimed1(((APIDEBRISSYS_s *)WORLD->p138)->entries[165].effect, (nuvec_s *)&m.m30, g_unk00918c68,
+                                              FRAMETIME, 0, 0, 0);
+        }
+        AddVariableShotDebrisEffectTimed1(((APIDEBRISSYS_s *)WORLD->p138)->entries[166].effect, (nuvec_s *)&m.m30, g_unk00918c6c, FRAMETIME,
+                                          0, 0, 0);
+        return;
+    }
+    u16 type = (u16)hit->level_object;
+    if (type == 0x80) {
+        if (!(scale > 0.0f) || !(scale < 1e9)) {
+            return;
+        }
+        m = *src;
+        NuMtxPreTranslate(&m, &hit->special_offset);
+        if (owner != NULL) {
+            if (scale > 2.0f) {
+                AddVariableShotDebrisEffectTimed5(((APIDEBRISSYS_s *)WORLD->p138)->entries[164].effect, (nuvec_s *)&m.m30, &owner->velocity,
+                                                  NULL, g_unk00918c64, FRAMETIME, NULL, NULL, 0, 0);
+                AddVariableShotDebrisEffectTimed5(((APIDEBRISSYS_s *)WORLD->p138)->entries[165].effect, (nuvec_s *)&m.m30, &owner->velocity,
+                                                  NULL, g_unk00918c68, FRAMETIME, NULL, NULL, 0, 0);
+            } else {
+                AddVariableShotDebrisEffectTimed1(((APIDEBRISSYS_s *)WORLD->p138)->entries[166].effect, (nuvec_s *)&m.m30, g_unk00918c6c,
+                                                  FRAMETIME, 0, 0, 0);
+            }
+        } else {
+            if (scale > 2.0f) {
+                AddVariableShotDebrisEffectTimed1(((APIDEBRISSYS_s *)WORLD->p138)->entries[164].effect, (nuvec_s *)&m.m30, g_unk00918c64,
+                                                  FRAMETIME, 0, 0, 0);
+                AddVariableShotDebrisEffectTimed1(((APIDEBRISSYS_s *)WORLD->p138)->entries[165].effect, (nuvec_s *)&m.m30, g_unk00918c68,
+                                                  FRAMETIME, 0, 0, 0);
+            } else {
+                AddVariableShotDebrisEffectTimed1(((APIDEBRISSYS_s *)WORLD->p138)->entries[166].effect, (nuvec_s *)&m.m30, g_unk00918c6c,
+                                                  FRAMETIME, 0, 0, 0);
+            }
+        }
+        return;
+    }
+    if (type == 0x7e) {
+        m = *src;
+        NuMtxPreTranslate(&m, &hit->special_offset);
+        if (g_unk00918c70 == 0) {
+            return;
+        }
+        AddVariableShotDebrisEffectTimed1(((APIDEBRISSYS_s *)WORLD->p138)->entries[152].effect, (nuvec_s *)&m.m30, g_unk00918c70, FRAMETIME,
+                                          0, 0, 0);
+        return;
+    }
+    if ((fl & 0x4000000000ULL) == 0) {
+        return;
+    }
+    if (hit->gdeb_kill[0] == -1) {
+        return;
+    }
+    i32 n = ParticlesPerSecond(g_unk00918c74, FRAMETIME);
+    m = *src;
+    NuMtxPreTranslate(&m, &hit->special_offset);
+    AddVariableShotDebrisEffect(hit->gdeb_kill[0], (nuvec_s *)&m.m30, n, 0, 0);
+}
+
+struct GameObject_s;
+u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
+extern "C" GameObject_s *player;
+extern "C" GameObject_s *player2;
+extern "C" i32 MAXPARTS;
+extern i32 g_playeritem_lb1x_960_550;
+extern i16 id_MONKEY;
+extern struct LEVELDATA_s *TITLES_LDATA;
+extern "C" i32 NuStrICmp(const char *a, const char *b);
+
+struct HudIcon_004e5740 {
+    u8 pad0[0x28];
+    f32 alpha; // 0x28
+};
+
+extern GameObject_s *g_unk009c9c38[4];
+extern HudIcon_004e5740 *g_unk009c9c48[4];
+extern "C" PART_s *Part;
+
+i32 FUN_004e5740(GameObject_s *object, GameObject_s *target) {
+    if (WORLD->current_level == TITLES_LDATA && object != NULL && object->current_item != NULL) {
+        if (NuStrICmp(object->current_item->type->name, "diamond_p_up") != 0) {
+            return 0;
+        }
+        for (i32 i = 0; i < 4; i++) {
+            if (g_unk009c9c48[i]->alpha == 1.0f && g_unk009c9c38[i] == target) {
+                GameObject_s *other = object == player ? player2 : player;
+                if (other != NULL && other->b9db == g_playeritem_lb1x_960_550 && other->b9d9 == 2 && other->force_target == target) {
+                    return 1;
+                }
+                for (i32 k = 0; k < MAXPARTS; k++) {
+                    if ((Part[k].flags148 & 1) != 0 && *(GameObject_s **)((u8 *)&Part[k] + 0xd8) == g_unk009c9c38[i] &&
+                        target == *(GameObject_s **)((u8 *)&Part[k] + 0xd8)) {
+                        return 1;
+                    }
+                }
+                return 0;
+            }
+        }
+        return 1;
+    }
+    if (object != NULL && (PlayerItems_GetAllCarriedItemFlags(object) & 0x100) != 0 && target->type15b0 != id_MONKEY) {
+        return 1;
+    }
+    return 0;
+}
+
+extern "C" GameObject_s *Obj;
+extern "C" f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *delta);
+extern "C" f32 NuFmin(f32 a, f32 b);
+u32 FUN_005d6ac0(i32 index);
+void Unk_005d68d0(Unk5f3600Set *set, f32 *position, f32 radius, u32 color);
+void FUN_0060cd40(f32 *position, f32 radius);
+void FUN_004b76b0(GameObject_s *object, GameObject_s *thrower);
+void KillPart(PART_s *part, i32 unk);
+void Hint_SetComplete(i32 id);
+
+struct PartItemView {
+    u8 pad0[0x214];
+    i16 s214; // 0x214
+    u8 pad216[0x230 - 0x216];
+    u32 blowup_id; // 0x230
+    u8 pad234[0x23c - 0x234];
+    u8 b23c; // 0x23c
+};
+
+struct GizmoBlowupFlagsView { // size 0x128
+    u8 pad0[0x11f];
+    u8 pad11f : 5;
+    u8 hidden : 1; // 0x11f bit 5
+    u8 pad120[0x128 - 0x120];
+};
+
+void PlayerItem_Update(GameObject_s *object, PLAYERITEM_s *item, numtx_s *matrix, PLAYERITEMTYPE_s *type, f32 time, PART_s *part,
+                       i32 index) {
+    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+    nuvec_s delta;
+    if (type == NULL) {
+        return;
+    }
+    if (matrix != NULL && type->sfx_update != -1 && (time > 0.0f || type->lifetime == 0.0f)) {
+        GameAudio_PlaySfxById(type->sfx_update, (nuvec_s *)&matrix->m30, 0, 0);
+    }
+    if ((type->flags & 0x2000000) != 0) {
+        g_Unk_009c475c_bytes[1]++;
+        return;
+    }
+    if ((type->flags & 0x80) != 0) {
+        f32 timer = part != NULL && part->f100 > 0.0f ? NuFmin(part->f100, time) : time;
+        f32 scale;
+        if (timer < 2.0f) {
+            scale = NuCosApprox((i32)(timer * 0.5 * 16384.0 + 49152.0));
+        } else {
+            scale = 1.0f;
+        }
+        if (object != NULL && item != NULL) {
+            if ((item->flags & 4) == 0 && item->state != 0) {
+                i32 locator = *((i8 *)object->p54->p24 + 0x190);
+                if (locator != -1 && object->p50->locator_present[locator] != 0) {
+                    Unk_005d68d0(world->f5324, &((numtx_s *)object->locator_mtx)[locator].m30, scale, FUN_005d6ac0((object - Obj) % 4));
+                } else {
+                    Unk_005d68d0(world->f5324, &object->v80.x, scale, FUN_005d6ac0((object - Obj) % 4));
+                }
+                return;
+            }
+            item->flags &= ~4;
+        } else if (matrix != NULL) {
+            FUN_0060cd40(&matrix->m30, 1.0f);
+            if (item != NULL && (item->flags & 4) != 0) {
+                item->flags &= ~4;
+                return;
+            }
+            Unk_005d68d0(world->f5324, &matrix->m30, scale, FUN_005d6ac0(index % 4));
+        }
+        return;
+    }
+    if ((type->flags & 0x100) != 0) {
+        if (part != NULL) {
+            GameObject_s *recipient = part->recipient;
+            if (recipient != NULL && ((PartItemView *)part)->b23c == 1) {
+                ((PartItemView *)part)->s214 = 0;
+                if (recipient->type15b0 == id_MONKEY) {
+                    f32 distance = NuVecXZDistSqr(&part->pos, &recipient->v80, &delta);
+                    f32 reach = recipient->radius + part->collision_radius + 0.25;
+                    if (distance < reach * reach) {
+                        FUN_004b76b0(recipient, part->objd4);
+                        Hint_SetComplete(0x398);
+                        KillPart(part, 0);
+                    }
+                }
+            }
+        }
+        return;
+    }
+    if (part != NULL && WORLD->current_level == TITLES_LDATA && NuStrICmp(type->name, "diamond_p_up") == 0) {
+        for (i32 i = 0; i < 4; i++) {
+            GameObject_s *recipient;
+            if (g_unk009c9c48[i]->alpha == 1.0f && (recipient = part->recipient) != NULL && recipient == g_unk009c9c38[i]) {
+                if (NuVecXZDistSqr(&part->pos, &recipient->v80, &delta) < 4.0f) {
+                    g_unk009c9c48[i]->alpha = 2.0f;
+                    i32 blowup = (((PartItemView *)part)->blowup_id >> 10) & 0x3ff;
+                    if (blowup != -1) {
+                        GizmoBlowupFlagsView *view = (GizmoBlowupFlagsView *)WORLD->gizmo_blowups + blowup;
+                        view->hidden = 0;
+                        KillPart(part, 0);
+                    }
+                }
+                return;
+            }
+        }
+    }
+}

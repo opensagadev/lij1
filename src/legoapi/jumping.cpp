@@ -31,43 +31,143 @@ extern "C" i16 LEGOACT_FALL;
 struct GameObject_s {
     u8 pad0[0x8 - 0x0];
     char anim_packet[0x39 - 8];
-    u8 pad39[0x54 - 0x39];
+    u8 pad39[0x50 - 0x39];
+    struct CHARACTERMODEL_s *p50;
     struct Unk_GameObject54 *p54;
     u16 yaw58;
-    u8 pad5a[0x5c - 0x5a];
+    u16 movement_facing_angle;
     nuvec_s position;
-    u8 gap68[0xa8 - 0x68];
+    nuvec_s velocity;
+    u8 pad74[0x80 - 0x74];
+    nuvec_s collision_position;
+    nuvec_s start_position;
+    u8 pad98[0xa8 - 0x98];
     f32 scale;
-    u8 gapac[0x246 - 0xac];
+    u8 padac[0x178 - 0xac];
+    nuvec_s collision_min;
+    u8 pad184[0x1d8 - 0x184];
+    f32 respawn_timer;
+    u8 pad1dc[0x1e0 - 0x1dc];
+    f32 height;
+    u8 pad1e4[0x1fc - 0x1e4];
+
+    union {
+        u32 flags1fc;
+        u8 b1fc;
+    };
+
+    u8 pad200[0x220 - 0x200];
+    f32 water_height;
+    u8 pad224[0x246 - 0x224];
     u16 u246;
-    u8 pad248[0x418 - 0x248];
+    u8 pad248[0x24d - 0x248];
+    i8 ground_flags;
+    u8 pad24e[0x24f - 0x24e];
+    i8 ground_layer;
+    u8 pad250[0x251 - 0x250];
+    i8 surface;
+    u8 is_underwater;
+    u8 intersects_water;
+    u8 pad254[0x290 - 0x254];
+    u32 u290;
+    u8 pad294[0x418 - 0x294];
     u32 u418;
     u8 pad41c[0x480 - 0x41c];
     u32 flags480;
     u8 pad484[0x94c - 0x484];
-    nuvec_s external_force;
-    nuvec_s v958;
-    u8 pad964[0x980 - 0x964];
+
+    union {
+        struct {
+            nuvec_s external_force;
+            nuvec_s v958;
+            u8 pad964[0x978 - 0x964];
+        };
+
+        nuvec_s carry_basis[3];
+    };
+
+    f32 jump_press_timer;
+    u8 pad97c[0x980 - 0x97c];
     f32 f98c;
     u8 pad984[0x988 - 0x984];
     f32 f998;
-    u8 gap98c[0x9a8 - 0x98c];
+    u8 pad98c[0x990 - 0x98c];
+    f32 jump_start_height;
+    struct GameObject_s *force_target;
+    struct GIZMOBLOWUP_s *blowup_target;
+    void *p99c;
+    u8 pad9a0[0x9a8 - 0x9a0];
     struct TECHNO_s *techno;
     u8 pad9ac[0x9ba - 0x9ac];
     i16 s9d0;
-    u8 pad9bc[0x9c3 - 0x9bc];
+    u8 pad9bc[0x9c1 - 0x9bc];
+    u8 landing_followup;
+    u8 pad9c2[0x9c3 - 0x9c2];
     u8 b9d9;
     u8 b9da;
     char b9db;
-    u8 pad9c6[0x9cc - 0x9c6];
+    u8 pad9c6[0x9c7 - 0x9c6];
+    char special_move;
+    u8 action_movement_state;
+    u8 jump_sequence;
+    u8 pad9ca[0x9cc - 0x9ca];
     u32 flags9e4;
-    u8 pad9d0[0x1374 - 0x9d0];
+    u8 pad9d0[0x9e0 - 0x9d0];
+    char mini_anim_packet[280];
+    u8 padaf8[0x1114 - 0xaf8];
+    struct GAMEPAD_s *p1114;
+    u8 pad1118[0x112c - 0x1118];
+    struct SUIT_s *p112c;
+    u8 pad1130[0x1184 - 0x1130];
+    struct GameObject_s *airborne_collision_target;
+    u8 pad1188[0x118c - 0x1188];
+    f32 ground_contact_grace_timer;
+    f32 jump_reentry_timer;
+    f32 airborne_input_timer;
+    u8 pad1198[0x11a0 - 0x1198];
+    f32 communicate_blend;
+    u8 pad11a4[0x11b0 - 0x11a4];
+    f32 delayed_turn_timer;
+    u8 pad11b4[0x11c0 - 0x11b4];
+    f32 quick_shoot_timer;
+    u8 pad11c4[0x11cc - 0x11c4];
+    f32 jump_variant_timer;
+    f32 jump_chain_timer;
+    u8 pad11d4[0x11fc - 0x11d4];
+    f32 fall_animation_timer;
+    u8 pad1200[0x1240 - 0x1200];
+    f32 f1240;
+    u8 pad1244[0x1274 - 0x1244];
+    u16 current_input_angle;
+    u8 pad1276[0x1288 - 0x1276];
+    u32 flags1288;
+    u32 flags128c;
+    u8 pad1290[0x1298 - 0x1290];
+    u8 jump_variant_state;
+    u8 pad1299[0x12a0 - 0x1299];
+    u8 action_suppressed;
+    u8 pad12a1[0x12a6 - 0x12a1];
+    u8 slam_effect;
+    u8 pad12a7[0x1370 - 0x12a7];
+    u32 flags1370;
     u32 flags1410;
-    u8 pad1378[0x1488 - 0x1378];
+    u32 flags1378;
+    u32 flags137c;
+    u8 pad1380[0x1398 - 0x1380];
+    f32 big_jump_height;
+    u8 pad139c[0x1488 - 0x139c];
     f32 bottom1524;
-    u8 gap148c[0x150c - 0x148c];
+    u8 pad148c[0x14d4 - 0x148c];
+    f32 fall_acceleration_timer;
+    u8 pad14d8[0x14f8 - 0x14d8];
+    i16 terrain_contact_mask;
+    u8 pad14fa[0x150c - 0x14fa];
     i16 type15b0;
-    u8 pad150e[0x15b0 - 0x150e];
+    u8 pad150e[0x151c - 0x150e];
+    u8 contact_count;
+    u8 pad151d[0x15ac - 0x151d];
+    i16 jump_animation;
+    i16 land_animation;
 };
 
 void SuperCarry_Release(struct GameObject_s *object);
@@ -145,6 +245,36 @@ extern i32 g_unk00acc2cc;
 nuvec_s *FUN_005de5e0(struct Unk63a750Obj *attacker, struct Unk63a750Obj *target, f32 unused, f32 gap);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 c);
 extern f32 g_unk00935578;
+
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+f32 Unk_InlineUser_005b5db0(i32 angle) {
+    return NuSinApprox(angle);
+}
 
 // from lb1 gameapi/unk_005cf5c0.cpp
 static void Unk005b5e70(char *obj) {
@@ -541,6 +671,31 @@ i32 FUN_005b6a20(char *obj, f32 a) {
     return 0;
 }
 
+extern "C" i32 LookupDebrisEffect(char *name);
+extern "C" i32 DebrisFindAllOfType(i32 effect_index, NUVEC *positions, i32 *handles, i32 capacity, i32 skip, i32 active_only);
+extern "C" GameObject_s *player;
+extern "C" GameObject_s *player2;
+
+// The players stand on a flower.
+i32 FUN_005b6ad0(void) {
+    i32 type = LookupDebrisEffect("FLOWER1");
+    if (type != -1) {
+        NUVEC position;
+        i32 handle;
+        i32 i = 0;
+        while (DebrisFindAllOfType(type, &position, &handle, 1, i, 0) > 0) {
+            if (player != NULL && NuVecDistSqr((NUVEC *)((u8 *)player + 0x19c), &position, NULL) < 1.0f) {
+                return 1;
+            }
+            if (player2 != NULL && NuVecDistSqr((NUVEC *)((u8 *)player2 + 0x19c), &position, NULL) < 1.0f) {
+                return 1;
+            }
+            i++;
+        }
+    }
+    return 0;
+}
+
 extern "C" i32 LEGOCONTEXT_JUMP;
 
 struct ClimbTypeEnt {
@@ -552,7 +707,9 @@ struct ClimbType_s;
 struct TERRSURFACE_s {
     u8 pad0[0x4 - 0x0];
     u32 flags; // 0x4
-    u8 pad8[0x1c - 0x8];
+    u8 pad8[0x14 - 0x8];
+    u32 flags_14;
+    u8 pad18[0x1c - 0x18];
 };
 extern struct TERRSURFACE_s TerSurface[32];
 // The terrain code addresses the surface flags on their own (0x009623cc).
@@ -601,7 +758,9 @@ extern i32 g_unk009604dc;
 extern i16 g_unk00934aa4;
 
 struct CHARACTERMODEL_s {
-    u8 pad0[0x6c - 0x0];
+    u8 pad0[0xc - 0x0];
+    void **animations;
+    u8 pad10[0x6c - 0x10];
 };
 
 extern f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
@@ -739,7 +898,7 @@ void FUN_005b8cf0(char *obj) {
                     *(f32 *)(obj + 0x988) = 1.0f;
                 }
                 *(f32 *)(obj + 0x980) = 0.0f;
-                if ((*(u32 *)(obj + 0x1370) & 0x20000000) || (*(u32 *)(obj + 0x1374) & 0x20000)) {
+                if ((*(u32 *)(obj + 0x1370) & 0x20000000) || (*(u32 *)(obj + 0x1374) & 0x8000)) {
                     GameCam_Judder(GameCam, -0.3f, 0, (nuvec_s *)(obj + 0x80));
                     PlayLandSfx((gameobject_s *)obj, 3, 0);
                     NewRumbleAllPlayers(0.6f, 0.0f, 0, 0);
@@ -751,7 +910,7 @@ void FUN_005b8cf0(char *obj) {
                 }
                 *(V3_5d0400 *)(obj + 0x94c) = *(V3_5d0400 *)(obj + 0x5c);
                 *(f32 *)(obj + 0x68) = *(f32 *)(obj + 0x6c) = *(f32 *)(obj + 0x70) = 0.0f;
-                if (*(u32 *)(obj + 0x1374) & 0x20000) {
+                if (*(u32 *)(obj + 0x1374) & 0x8000) {
                     FUN_005cfc30((GameObject_s *)obj, (nuvec_s *)origin, 0);
                     AddExplosion((nuvec_s *)origin, 2.0f, 0.4f, (GameObject_s *)obj, *(i8 *)(obj + 0x12a6), 0x19);
                 }

@@ -87,7 +87,9 @@ typedef struct WORLDINFO_s { // size 0x5330
     u8 pad4780[0x518c - 0x4780];
     PORTALDOOR *portal_doors; // 0x518c
     i32 portal_door_count;    // 0x5190
-    u8 pad5194[0x52d4 - 0x5194];
+    u8 pad5194[0x5288 - 0x5194];
+    i32 belt_active_5288;
+    u8 pad528c[0x52d4 - 0x528c];
     i32 belt_active; // 0x52d4
     u32 ripple_mtls; // 0x52d8
     u8 gap52dc[0x5304 - 0x52dc];
@@ -113,6 +115,8 @@ extern "C" WORLDINFO WorldInfo[]; // 0xa660 bytes in all
 #include "lb1/gameapi/gameobject_unk.h"
 #include "lb1/gameapi/menu_unk.h"
 #include "lb1/gameapi/timer_unk.h"
+
+class InteractiveDisplay;
 
 struct DOOR_s {
     unsigned char pad0[0xd4];
@@ -215,6 +219,231 @@ i32 FUN_005b41d0(WORLDINFO *world, i32 level_index) {
     return 1;
 }
 
+class InteractiveDisplayManager {
+  public:
+    InteractiveDisplayManager();
+    static void AddDisplay(InteractiveDisplay *display);
+    static void InitializeLevel(WORLDINFO_s *world);
+    static void ActivateLevel(WORLDINFO_s *world);
+    static void DumpLevel(WORLDINFO_s *world);
+    void UpdateInputs();
+    void UpdateInternal(f32 dt);
+    static InteractiveDisplay *GetTransitioningDisplay();
+    static InteractiveDisplay *GetCameraTarget();
+    void UpdateCamera_Internal(nuvec_s &pos, nuvec_s &target);
+    static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
+    static i32 NumDisplaysOfClassRegistered(char const *name);
+    static InteractiveDisplay *GetDisplayOfClass(char const *name, i32 index);
+    static InteractiveDisplay *IsDisplayOfClassPresent(char const *name);
+    static void Render(i32 scene);
+    static void InitializePerm(variptr_u *buf, variptr_u *end);
+    static InteractiveDisplay *IsDisplayOfClassRegistered(char const *name);
+
+    // Defined in credits_unk.cpp.
+    // GLOBAL: LEGOBATMAN 0x00aca638
+    static InteractiveDisplayManager m_oSingleton;
+
+    InteractiveDisplay *displays[16]; // 0x00
+    i32 count;                        // 0x40
+    f32 time;                         // 0x44
+    f32 f48;                          // 0x48
+    f32 f4c;                          // 0x4c
+    f32 f50;                          // 0x50
+    i32 i54;                          // 0x54, confirm pressed
+    i32 i58;                          // 0x58, cancel pressed
+    i32 level_load_render;            // 0x5c
+    i32 i60;                          // 0x60
+};
+
+extern f32 g_unk00a8f1a8;
+extern i32 disable_narrow_socks;
+extern nugspline_s *script_spline_selected;
+extern i32 g_unk009c4ac4;
+extern APIOBJECTSYS_s *g_unk009c4ac0;
+struct ShadowObjView;
+void ShadowLightSetFlag(ShadowObjView *obj);
+struct ShadowObjView;
+struct ShadowObjView;
+extern "C" void SfxBitsCopyGlobalToGlobal(void);
+void SetLevelSfxBits(WORLDINFO_s *a);
+extern u32 ResetBits;
+extern "C" i32 NOSOUND;
+void NuSound3Update();
+extern "C" void SetUnk00a23770(void *value);
+void Unk_00556ef0(void);
+extern "C" void SetUnk00a23778(void *value);
+extern "C" void edppStartPage(i32 page);
+void edpartStartPage(char page);
+extern "C" void noterraininit(void);
+extern "C" void TerrainSetCur(void *terrain);
+extern "C" void TerrSetPlatScanDist(f32 dist);
+void edgraStartPage(i8 page);
+extern "C" void TerrainPlatformOldUpdate(void);
+extern "C" void TerrainPlatformNewUpdate(void);
+extern "C" void TerrainSetWallDeflectYScale(f32 scale);
+void LevObj_FixUpPlatIDs(WORLDINFO_s *scene);
+void Unk_006c36e0(void);
+void NuGScnUpdate(void *scene, f32 t);
+void FUN_0063c4b0(void);
+struct GizForceBoltSys;
+extern GizForceBoltSys *BoltSys;
+struct BTWorld_s;
+void BoltSys_FixUpBoltTypes(BTWorld_s *world);
+struct BTWorld_s;
+void Doors_Init(WORLDINFO_s *world);
+void Players_InitPositions(WORLDINFO_s *world);
+struct Unk_AIPacketObj;
+void ClearGameObjects(APIOBJECTSYS_s *api_object_sys);
+void FUN_005d20b0(BTWorld_s *world);
+void Players_Init(void);
+i32 rtlResetDynamic(void);
+void SetPartRTLSet(u32 rtl_set);
+struct RTL_SET;
+void FUN_005df910(WORLDINFO_s *obj);
+extern void *g_unk00ab88c8;
+extern "C" i32 g_unk0093645c;
+extern "C" i32 g_unk00acc980;
+extern i32 NextArea_FreePlay;
+extern i32 FreePlay;
+void MenuReset(void);
+extern menu_s *NewMenuBatte(i32 a, i32 b, i32 c);
+extern LEVELDATA *PrevLevelData;
+void ResetTimer(TIMER_s *timer, f32 reset_time);
+extern struct TIMER_s g_unk00a90ca8;
+void WorldInfo_LoadObjectAnimFile(WORLDINFO *world);
+extern "C" i32 reset_restart;
+void InitGameObjectLights(void);
+extern void *g_unk00ab88cc;
+struct InteractiveDisplay;
+
+// from lb1 gameapi/terrain_unk.cpp
+extern "C" void WorldInfo_Init(WORLDINFO_s *world) {
+    i32 menu_id = -1;
+    i32 menu_y = -1;
+    world->reset_flags = 0;
+    g_unk00a8f1a8 = 0.0f;
+    disable_narrow_socks = 0;
+    script_spline_selected = 0;
+    if (world->current_level != NULL) {
+        g_unk00a8f1a8 = world->current_level->char_clip_dist;
+    }
+    if (g_unk009c4ac4 == 0) {
+        world->object_sys = g_unk009c4ac0;
+    }
+    if ((i32)world->current_level == (int)(*(struct LEVELDATA_s **)&TITLES_LDATA)) {
+        world->current_level->shadowtype = 2;
+    }
+    ShadowLightSetFlag((struct ShadowObjView *)world);
+    SfxBitsCopyGlobalToGlobal();
+    SetLevelSfxBits(world);
+    ResetBits |= 1;
+    if (NOSOUND == 0) {
+        NuSound3Update();
+    }
+    SetUnk00a23770(((struct nugscn_s *)world->current_gscn));
+    ((void (*)(void *))Unk_00556ef0)(((struct nugscn_s *)world->current_gscn));
+    SetUnk00a23778(world->terrain);
+    if (world->page_pp != -1) {
+        edppStartPage((u8)world->page_pp);
+    }
+    if (world->page_part != -1) {
+        edpartStartPage((u8)world->page_part);
+    }
+    noterraininit();
+    TerrainSetCur(world->terrain);
+    TerrSetPlatScanDist((f32)world->current_level->plat_scan_dist);
+    if (world->page_grass != -1) {
+        edgraStartPage((u8)world->page_grass);
+    }
+    TerrainPlatformOldUpdate();
+    TerrainPlatformNewUpdate();
+    TerrainSetWallDeflectYScale(1.0f);
+    LevObj_FixUpPlatIDs(world);
+    if (NOSOUND == 0) {
+        NuSound3Update();
+    }
+    Unk_006c36e0();
+    TerrainPlatformOldUpdate();
+    if (((struct nugscn_s *)world->current_gscn) != NULL) {
+        NuGScnUpdate(((struct nugscn_s *)world->current_gscn), 0.0f);
+    }
+    TerrainPlatformNewUpdate();
+    if (NOSOUND == 0) {
+        NuSound3Update();
+    }
+    if (world->level_progress != NULL && (world->level_progress->flags & 1) == 0) {
+        memcpy(world->level_progress->scene_progress, world->scene_progress, sizeof(world->scene_progress));
+        world->level_progress->flags |= 1;
+    }
+    FUN_0063c4b0();
+    Doors_Init(world);
+    Players_InitPositions(world);
+    Obj = (GameObject_s *)(((struct Unk_AIPacketObj *)world->object_sys->objects));
+    ClearGameObjects(world->object_sys);
+    FUN_005d20b0((BTWorld_s *)world);
+    Players_Init();
+    if (NOSOUND == 0) {
+        NuSound3Update();
+    }
+    rtlResetDynamic();
+    SetPartRTLSet((u32)((struct RTL_SET *)world->rtl_set));
+    if (NOSOUND == 0) {
+        NuSound3Update();
+    }
+    world->room_visibility_flag = 1;
+    world->rooms_visible_ptr = world->rooms_visible;
+    memset(world->rooms_visible, 0, sizeof(world->rooms_visible));
+    FUN_005df910(world);
+    void (*init_fn)(WORLDINFO_s *) = (void (*)(WORLDINFO_s *))world->current_level->fns[1];
+    if (init_fn != NULL) {
+        init_fn(world);
+    }
+    if (NOSOUND == 0) {
+        NuSound3Update();
+    }
+    if ((*(void (*(*))(WORLDINFO_s *, i32 *, i32 *)) & g_unk00ab88c8) != NULL) {
+        (*(void (*(*))(WORLDINFO_s *, i32 *, i32 *)) & g_unk00ab88c8)(world, &menu_id, &menu_y);
+    }
+    if (g_unk0093645c != -1) {
+        menu_id = g_unk0093645c;
+        menu_y = g_unk00acc980;
+        g_unk0093645c = -1;
+        g_unk00acc980 = -1;
+    }
+    if (world->area != NULL) {
+        if (world->area->flags & 4) {
+            NextArea_FreePlay = 1;
+            FreePlay = 1;
+        } else if (world->area->flags & 0x40) {
+            NextArea_FreePlay = 0;
+            FreePlay = 0;
+        }
+    }
+    MenuReset();
+    NewMenuBatte(menu_id, menu_y, -1);
+    if (NOSOUND == 0) {
+        NuSound3Update();
+    }
+    ResetTimer(&g_unk00a90ca8, 0.0f);
+    if ((world->current_level->flags & 0xe0) == 0) {
+        WorldInfo_LoadObjectAnimFile(world);
+    }
+    world->initialized = 1;
+    reset_restart = 1;
+    InitGameObjectLights();
+    world->belt_active_5288 = 1;
+    (*(struct nuvec_s *)&world->unk5304).x = 0.0f;
+    (*(struct nuvec_s *)&world->unk5304).y = 0.0f;
+    (*(struct nuvec_s *)&world->unk5304).z = 0.0f;
+    world->unk5310 = 1.0f;
+    if ((*(void (*(*))(WORLDINFO_s *)) & g_unk00ab88cc) != NULL) {
+        (*(void (*(*))(WORLDINFO_s *)) & g_unk00ab88cc)(world);
+    }
+    if (NOSOUND == 0) {
+        NuSound3Update();
+    }
+}
+
 extern f32 g_unk00a94738;
 extern i32 g_unk00a9637c;
 extern nugspline_s *script_spline_selected;
@@ -273,42 +502,6 @@ extern i32 g_unk009c5a58;
 void InitGameObjectLights(void);
 extern void *g_unk00abe17c;
 class InteractiveDisplay;
-
-class InteractiveDisplayManager {
-  public:
-    InteractiveDisplayManager();
-    static void AddDisplay(InteractiveDisplay *display);
-    static void InitializeLevel(WORLDINFO_s *world);
-    static void ActivateLevel(WORLDINFO_s *world);
-    static void DumpLevel(WORLDINFO_s *world);
-    void UpdateInputs();
-    void UpdateInternal(f32 dt);
-    static InteractiveDisplay *GetTransitioningDisplay();
-    static InteractiveDisplay *GetCameraTarget();
-    void UpdateCamera_Internal(nuvec_s &pos, nuvec_s &target);
-    static InteractiveDisplay *IsDisplayOfClassInteractiveMode(char const *name);
-    static i32 NumDisplaysOfClassRegistered(char const *name);
-    static InteractiveDisplay *GetDisplayOfClass(char const *name, i32 index);
-    static InteractiveDisplay *IsDisplayOfClassPresent(char const *name);
-    static void Render(i32 scene);
-    static void InitializePerm(variptr_u *buf, variptr_u *end);
-    static InteractiveDisplay *IsDisplayOfClassRegistered(char const *name);
-
-    // Defined in credits_unk.cpp.
-    // GLOBAL: LEGOBATMAN 0x00aca638
-    static InteractiveDisplayManager m_oSingleton;
-
-    InteractiveDisplay *displays[16]; // 0x00
-    i32 count;                        // 0x40
-    f32 time;                         // 0x44
-    f32 f48;                          // 0x48
-    f32 f4c;                          // 0x4c
-    f32 f50;                          // 0x50
-    i32 i54;                          // 0x54, confirm pressed
-    i32 i58;                          // 0x58, cancel pressed
-    i32 level_load_render;            // 0x5c
-    i32 i60;                          // 0x60
-};
 
 extern "C" int LastLData;
 extern int g_unk00935f14;

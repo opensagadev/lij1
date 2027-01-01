@@ -296,6 +296,70 @@ static i32 ClimbTypeAllowed(u32 type, void *obj) {
 }
 
 extern i32 g_unk00933c74;
+extern "C" i32 VehicleArea;
+extern i32 g_unk00933c08;
+extern i32 g_unk00933c20;
+void Player_ClearContext(GameObject_s *obj, i32 mode);
+extern i16 g_unk00934bc0;
+struct NUHGOBJ_EVAL;
+struct CHARACTERANIM_s;
+
+struct CHARACTERMODEL_s {
+    i16 model_id; // 0x00
+
+    union {
+        u8 flags; // 0x02
+        u8 area : 1;
+    }; // 0x02
+
+    u8 load_state;                       // 0x03
+    struct NUHGOBJ_EVAL *hierarchy;      // 0x04
+    CHARACTERANIM_s **animation_configs; // 0x08
+    void **animations;                   // 0x0c
+    void **model_data_c;                 // 0x10
+    void *points_of_interest[20];        // 0x14
+    i32 geometry_size;                   // 0x64
+    i32 animation_size;                  // 0x68
+};
+
+extern "C" i16 LEGOACT_FALL;
+
+// from lb1 gameapi/unk_005f8a10.cpp
+i32 FUN_005df9d0(GameObject_s *obj, i32 flag) {
+    if (g_unk00933c74 == -1) {
+        return 0;
+    }
+    i32 ret = 0;
+    if ((VehicleArea != 0) || (obj->flags1414 & 0x800) != 0 || (g_unk00933c08 != -1 && obj->b9db == g_unk00933c08) ||
+        (g_unk00933c20 != -1 && obj->b9db == g_unk00933c20)) {
+        return 0;
+    }
+    f32 lim = (obj->collision_max.y - obj->collision_min.y) * 0.3330000042915344;
+    f32 base = obj->bottom1524 * obj->scale + obj->position.y;
+    f32 sum = base + lim;
+    if ((flag == 0 || ((u8)obj->b24d & 2)) && ClimbTypeAllowed(obj->surface, obj)) {
+        ret = 1;
+    } else if (obj->contact_count != 0 && sum > obj->contact_position.y && ClimbTypeAllowed(obj->contact_material[0], obj) &&
+               (!(((u8)obj->b24d & 2) || (obj->f21c != 2000000.0 && base - obj->f21c < lim)) || ClimbTypeAllowed(obj->surface, obj))) {
+        ret = 1;
+    }
+    if (ret) {
+        Player_ClearContext(obj, 0);
+        obj->b9db = (u8)g_unk00933c74;
+        i16 s;
+        if (g_unk00934bc0 != -1 && ((struct CHARACTERMODEL_s *)obj->p50)->animations[g_unk00934bc0] != 0) {
+            s = g_unk00934bc0;
+        } else {
+            s = LEGOACT_FALL;
+        }
+        obj->f998 = 0.25f;
+        obj->s9d0 = s;
+        obj->b131c = 0;
+    }
+    return ret;
+}
+
+extern i32 g_unk00933c74;
 extern i32 VehicleArea;
 extern i32 g_unk00aca588;
 extern i32 g_unk00933c08;
@@ -369,6 +433,317 @@ void FUN_005dfdd0(struct JObj *object, f32 *vec) {
             vec[0] *= s;
             vec[2] *= s;
         }
+    }
+}
+
+extern f32 g_unk0081dfe4;
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
+extern "C" f32 _real;
+void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields, f32 floor_height);
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+extern f32 g_unk0081dfe4;
+extern u16 temp_xrot;
+extern i16 temp_zrot;
+i32 FUN_lb1x005f9030(GameObject_s *o);
+struct CHARACTERMODEL_s;
+struct CHARLAYER_s;
+
+struct GAMECHARACTERDATA_s {
+    i32 (*make_layer_list)(struct CHARACTERMODEL_s *model, i16 *layers,
+                           u32 mask); // 0x00
+    CHARLAYER_s *layers;              // 0x04
+    char *layer_lookup;               // 0x08
+    char *names;                      // 0x0c
+    i32 name_count;                   // 0x10
+    u32 icon_special[3];              // 0x14
+    f32 wheel_front_x;                // 0x20
+    f32 wheel_front_z;                // 0x24
+    f32 wheel_back_x;                 // 0x28
+    f32 wheel_back_z;                 // 0x2c
+    i8 awkward_locator[4];            // 0x30
+    u8 awkward_type[4];               // 0x34
+    f32 awkward_radius[3];            // 0x38
+    u8 pad44[0x48 - 0x44];
+    f32 stop_speed;            // 0x48
+    f32 idle_speed;            // 0x4c
+    f32 tiptoe_speed;          // 0x50
+    f32 walk_speed;            // 0x54
+    f32 run_speed;             // 0x58
+    f32 backwards_factor;      // 0x5c
+    f32 air_gravity;           // 0x60
+    f32 hover_height;          // 0x64
+    f32 jump_speed;            // 0x68
+    f32 jump_duration;         // 0x6c
+    f32 jump_height;           // 0x70
+    f32 jump_2_speed;          // 0x74
+    f32 jump_2_duration;       // 0x78
+    f32 jump_2_height;         // 0x7c
+    f32 acceleration;          // 0x80
+    f32 hover_time;            // 0x84
+    f32 collision_radius;      // 0x88
+    f32 maxheadturn;           // 0x8c
+    f32 maxheadtilt;           // 0x90
+    f32 headrotrate;           // 0x94
+    f32 cloak_up_angle;        // 0x98
+    f32 cloak_down_angle;      // 0x9c
+    f32 viewrange;             // 0xa0
+    f32 heardistance;          // 0xa4
+    f32 max_viewheight;        // 0xa8
+    f32 min_viewheight;        // 0xac
+    f32 turn_rate;             // 0xb0
+    f32 high_speed_turn_rate;  // 0xb4
+    f32 speed_up_time;         // 0xb8
+    f32 slow_down_time;        // 0xbc
+    f32 jump_move_speed_scale; // 0xc0
+    f32 loop_height;           // 0xc4
+    f32 blobshadow_size;       // 0xc8
+    f32 weight;                // 0xcc
+    f32 stun_die_chance;       // 0xd0
+    f32 die_air_punch_chance;  // 0xd4
+    f32 banking;               // 0xd8
+    f32 banking2;              // 0xdc
+    f32 thrust_draw_scale;     // 0xe0
+    u8 pade4[0xf0 - 0xe4];
+
+    union {
+        u32 flags13c; // 0x13c, ability bits (Condition_HasAbility)
+        u8 b13c;      // 0x13c low byte
+
+        struct {
+            u32 : 3;
+            u32 no_tiptoe : 1; // 0x13c bit 3
+            u32 : 3;
+            u32 dont_move_character : 1; // 0x13c bit 7
+            u32 : 4;
+            u32 b13c_12 : 1; // 0x13c bit 12
+            u32 : 8;
+            u32 four_point_suspension : 1; // 0x13c bit 21
+            u32 : 9;
+            u32 b13c_31 : 1; // 0x13c bit 31
+        };
+    }; // 0xf0
+
+    u32 abilities; // 0xf4
+
+    union {
+        u32 flags144; // 0x144
+        u8 b144;      // 0x144 low byte
+
+        struct {
+            u8 pad144[2];
+            u8 b146; // 0x146
+        };
+
+        struct {
+            u32 : 3;
+            u32 b144_3 : 1; // 0x144 bit 3
+        };
+    }; // 0xf8
+
+    union {
+        u32 flags148; // 0x148
+        u8 b148;      // 0x148 low byte
+
+        struct {
+            u32 : 29;
+            u32 on_rails : 1; // 0x148 bit 29
+        };
+    }; // 0xfc
+
+    union {
+        u32 flags14c; // 0x14c, 0x10000000 = Condition_GotGun override
+        u8 b14c;      // 0x14c low byte
+
+        struct {
+            u32 : 13;
+            u32 floating : 1; // 0x14c bit 13
+            u32 flying : 1;   // 0x14c bit 14
+            u32 : 1;
+            u32 b14c_16 : 1; // 0x14c bit 16
+            u32 : 4;
+            u32 b14c_21 : 1; // 0x14c bit 21
+            u32 : 3;
+            u32 b14c_25 : 1; // 0x14c bit 25
+        };
+    }; // 0x100
+
+    u32 layer_mask_special;    // 0x104
+    u32 layer_mask;            // 0x108
+    u32 layer_mask_medium;     // 0x10c
+    u32 layer_mask_low;        // 0x110
+    u32 layer_mask_dead;       // 0x114
+    u32 ride_layers_off;       // 0x118
+    f32 mediumres_swapdist;    // 0x11c
+    f32 lowres_swapdist;       // 0x120
+    u32 shadow_locators;       // 0x124
+    u32 thrust_locators;       // 0x128
+    u32 splat_locators;        // 0x12c
+    f32 ai_update_distance[4]; // 0x130
+    u8 ai_update_interval[4];  // 0x140
+    i16 sfx_misc[6];           // 0x144
+    i16 sfx_die;               // 0x150
+    i16 sfx_hurt;              // 0x152
+    i16 sfx_doomed;            // 0x154
+    i16 sfx_grunt;             // 0x156
+    i16 sfx_engine;            // 0x158
+    i16 sfx_shoot;             // 0x15a
+    u16 sfx_footstep;          // 0x15c
+    i16 sfx_chatter;           // 0x15e
+    i16 sfx_sabre;             // 0x160
+    i16 sfx_punch_hit;         // 0x162
+    i16 sfx_beepbeep;          // 0x164
+    i16 sfx_phobia;            // 0x166
+    i16 sfx_land_normal;       // 0x168
+    i16 s16a;                  // 0x16a
+    i16 weapon_model;          // 0x16c
+    i16 default_items[5];      // 0x16e
+    i16 rider_action;          // 0x178
+    u16 coin_value;            // 0x17a
+    u8 blobshadow_alpha;       // 0x17c
+    i8 grapple_gun_locator;    // 0x17d
+    u8 pad17e[0x180 - 0x17e];
+    i8 weapon_locator[4];       // 0x180
+    i8 weapon_shoot_locator[4]; // 0x184
+    i8 streak_joints[4][2];     // 0x188
+    i8 hand_locators[2];        // 0x190
+    i8 grapple_locator[2];      // 0x192
+    i8 pivot_locator_1;         // 0x194
+    i8 shield_locator;          // 0x195
+    i8 head_locator;            // 0x196
+    i8 collision_locator;       // 0x197
+    i8 thingy_locator;          // 0x198
+    i8 helmet_locator;          // 0x199
+    i8 hat_locator;             // 0x19a
+    i8 throw_locator;           // 0x19b
+    i8 ride_locator;            // 0x19c
+    i8 poo_locator;             // 0x19d
+    u8 pad19e[0x21c - 0x19e];
+    i8 boost_locator; // 0x21c
+    u8 pad21d[0x220 - 0x21d];
+    i8 place_locator; // 0x220
+    u8 pad221[0x224 - 0x221];
+    i8 attracto_count_locator; // 0x224
+
+    union {
+        i8 movement_type; // 0x22b
+        u8 hover_fall_mode;
+    }; // 0x225
+
+    u8 wheel_pivot;    // 0x226
+    u8 pad227;         // 0x227
+    u8 phobias;        // 0x228
+    u8 chatter_delay;  // 0x229
+    i8 security_guard; // 0x22a
+    u8 layer_count;    // 0x22b
+};
+struct CHARACTERANIM_s;
+
+struct CHARACTERDATA {
+    i32 name_id; // 0x00
+
+    union {
+        u32 model_flags; // 0x04
+        u8 b4;           // 0x04 low byte
+
+        struct {
+            u32 : 5;
+            u32 protocol : 1; // 0x04 bit 5
+            u32 : 7;
+            u32 vehicle : 1; // 0x04 bit 13
+            u32 : 5;
+            u32 untargetable : 1; // 0x04 bit 19
+        };
+    }; // 0x04
+
+    char *dir;                             // 0x08
+    char *file;                            // 0x0c
+    CHARACTERANIM_s *animations;           // 0x10
+    i16 animation_count;                   // 0x14
+    i16 icon_model;                        // 0x16
+    void (*move_fn)(GameObject_s *object); // 0x18
+    void *animate_fn;                      // 0x1c
+    void *post_animate_fn;                 // 0x20
+    GAMECHARACTERDATA_s *game_character;   // 0x24
+    void *effects;                         // 0x28
+    f32 scaled_radius;                     // 0x2c
+    f32 collision_radius;                  // 0x30
+    f32 bottom;                            // 0x34
+    f32 top;                               // 0x38
+    f32 model_scale;                       // 0x3c
+    u32 ai_path_capabilities;              // 0x40
+    u32 extra_flags;                       // 0x44
+};
+
+f32 FindReflectionNoPlatforms(nuvec_s *position);
+extern void *g_unk00acc318;
+
+// from lb1 gameapi/unk_005f8a10.cpp
+static inline i32 Obj_CheckSurfaceHeight(GameObject_s *obj) {
+    if ((obj->b24f == 1 || obj->b24f == 9) && obj->v80.y <= obj->f220) {
+        return 1;
+    }
+    return 0;
+}
+
+// from lb1 gameapi/unk_005f8a10.cpp
+static inline i32 Unk_005dfe50_IntersectsWater(GameObject_s *obj) {
+    if (obj->b24f == 1 || obj->b24f == 9) {
+        if (obj->collision_max.y < obj->f220) {
+            return 0;
+        }
+        if (obj->collision_min.y > obj->f220) {
+            return 0;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// from lb1 gameapi/unk_005f8a10.cpp
+void InitSurfaceInfo(GameObject_s *game_object) {
+    GameObject_s *object = game_object;
+
+    object->f21c = GameShadow(game_object, &object->position, g_unk0081dfe4, -1);
+    if (object->f21c != 2000000.0) {
+        GetSurfaceInfo(game_object, 1, object->f21c);
+        if (ClimbTypes[object->surface][0] & 8) {
+            object->f11d4_11d4 = 1.0f;
+        } else {
+            object->f11d4_11d4 = 0.0f;
+        }
+        FindAnglesZX(&object->surface_normal, 0, 0);
+        (*(u16 *)((u8 *)object + 0x14fe)) = temp_xrot;
+        object->shadow_pitch = temp_xrot;
+        (*(u16 *)((u8 *)object + 0x1500)) = temp_zrot;
+        object->shadow_roll = temp_zrot;
+    } else {
+        GetSurfaceInfo(game_object, 0, object->f21c);
+        object->f11d4_11d4 = 0.0f;
+        object->surface = 0;
+        object->b12a8 = 0;
+        object->surface_normal = v010;
+    }
+
+    object->is_underwater = Obj_CheckSurfaceHeight(object);
+    object->intersects_water = Unk_005dfe50_IntersectsWater(object);
+
+    object->f220 = 2000000.0f;
+    object->f224 = 2000000.0f;
+    object->b24f = -1;
+    object->b250 = -1;
+    GetSurfaceInfo(game_object, 1, object->f21c);
+
+    if ((((struct CHARACTERDATA *)object->p54)->game_character->flags13c & 0x8000) == 0 && object->f1548 == 2000000.0 &&
+        object->s15b8 != -1) {
+        f32 reflection = FindReflectionNoPlatforms(&object->position);
+        if (reflection != 2000000.0) {
+            object->f1548 = reflection;
+            object->reflection_enabled = 2;
+        }
+    }
+
+    if ((*(void (*(*))(GameObject_s *obj)) & g_unk00acc318) != 0) {
+        (*(void (*(*))(GameObject_s *obj)) & g_unk00acc318)(game_object);
     }
 }
 

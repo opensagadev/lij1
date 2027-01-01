@@ -195,93 +195,78 @@ struct NuMainFilter : NuMainFilterGen {
 
 extern PC_WINDOW_OPTIONS PcWindowOptions;
 
-struct Unk6f3d80Tex {
-    void *tex;
-    char pad4[0x1c];
-    u32 sampler[2];
-};
-
-extern CD3DCoreGrab g_d3dCoreGrab;
-i32 Unk006fc310(i32 count, ...);
-extern u32 g_unk00877448[];
-extern u32 g_unk00878668[];
-extern u32 g_unk00877540[];
-extern u32 g_unk00878890[];
-extern u32 g_unk00877810[];
-extern u32 g_unk00875a00[];
-extern u32 g_unk00876b78[];
-extern u32 g_unk00876d38[];
-extern u32 g_unk00876fe0[];
-extern u32 g_unk008771a0[];
-extern u32 g_unk00878138[];
-extern u32 g_unk00878360[];
-extern u32 g_unk008763c8[];
-extern u32 g_unk00876548[];
-extern u32 g_unk008767a0[];
-extern u32 g_unk00876920[];
-extern u32 g_unk00877c08[];
-extern u32 g_unk00877e30[];
-extern u32 g_unk00875af8[];
-extern u32 g_unk00875cb8[];
-extern u32 g_unk00875f60[];
-extern u32 g_unk00876120[];
-void Unk_006e40d0(...);
-extern u32 g_unk008736f0[];
-extern u32 g_unk00878b98[];
-extern u32 g_unk00874418[];
-extern u32 g_unk008746b8[];
-extern u32 g_unk008749b0[];
-extern u32 g_unk00874890[];
-extern u32 g_unk00874dc8[];
-extern u32 g_unk00874ea8[];
-extern u32 g_unk00873120[];
-extern u32 g_unk00875000[];
-extern u32 g_unk00875118[];
-extern u32 g_unk008753c8[];
-extern u32 g_unk008755e0[];
-extern u32 g_unk008754f0[];
+extern u32 g_unk00841990[];
+extern u32 g_unk008427b8[];
+extern u32 g_unk00841a88[];
+extern u32 g_unk008429e0[];
+extern u32 g_unk0083ff48[];
+extern u32 g_unk008410c0[];
+extern u32 g_unk00841280[];
+extern u32 g_unk00841528[];
+extern u32 g_unk008416e8[];
+extern u32 g_unk00842288[];
+extern u32 g_unk008424b0[];
+extern u32 g_unk00840910[];
+extern u32 g_unk00840a90[];
+extern u32 g_unk00840ce8[];
+extern u32 g_unk00840e68[];
+extern u32 g_unk00841d58[];
+extern u32 g_unk00841f80[];
+extern u32 g_unk00840040[];
+extern u32 g_unk00840200[];
+extern u32 g_unk008404a8[];
+extern u32 g_unk00840668[];
+extern u32 g_unk00842ce8[];
+extern u32 g_unk0083e960[];
+extern u32 g_unk0083ec00[];
+extern u32 g_unk0083eef8[];
+extern u32 g_unk0083edd8[];
+extern u32 g_unk0083f310[];
+extern u32 g_unk0083f3f0[];
+extern u32 g_unk0083f548[];
+extern u32 g_unk0083f660[];
+extern u32 g_unk0083f910[];
+extern u32 g_unk0083fb28[];
+extern u32 g_unk0083fa38[];
 
 // from lb1 nu2api/nu3d/unk_006e8ec0.cpp
 void NuMainFilter::initResources() {
     NuMainFilterGen::initResources();
     if (PcWindowOptions.usehires) {
-        if (((Unk6f3d80Tex *)((u32 *)((u8 *)(&g_d3dCoreGrab) + 0x720))[2]) != 0) {
-            if (!(*(char *)((u8 *)(&g_d3dCoreGrab) + 0x751))) {
-                f1c = Unk006fc310(2, g_unk00877448, g_unk00878668);
-                f24 = Unk006fc310(2, g_unk00877540, g_unk00878890);
-                f2c = Unk006fc310(2, g_unk00877810, g_unk00878890);
-                program = Unk006fc310(2, g_unk00875a00, g_unk00876b78);
-                f10 = Unk006fc310(2, g_unk00875a00, g_unk00876d38);
-                f14 = Unk006fc310(2, g_unk00875a00, g_unk00876fe0);
-                f18 = Unk006fc310(2, g_unk00875a00, g_unk008771a0);
+        if (g_unk009cc3f8 != 0) {
+            if (!g_unk009cc421) {
+                f1c = Unk006d3c00(2, g_unk00841990, g_unk008427b8);
+                f24 = Unk006d3c00(2, g_unk00841a88, g_unk008429e0);
+                program = Unk006d3c00(2, g_unk0083ff48, g_unk008410c0);
+                f10 = Unk006d3c00(2, g_unk0083ff48, g_unk00841280);
+                f14 = Unk006d3c00(2, g_unk0083ff48, g_unk00841528);
+                f18 = Unk006d3c00(2, g_unk0083ff48, g_unk008416e8);
             } else {
-                f1c = Unk006fc310(2, g_unk00877448, g_unk00878138);
-                f24 = Unk006fc310(2, g_unk00877540, g_unk00878360);
-                f2c = Unk006fc310(2, g_unk00877810, g_unk00878360);
-                program = Unk006fc310(2, g_unk00875a00, g_unk008763c8);
-                f10 = Unk006fc310(2, g_unk00875a00, g_unk00876548);
-                f14 = Unk006fc310(2, g_unk00875a00, g_unk008767a0);
-                f18 = Unk006fc310(2, g_unk00875a00, g_unk00876920);
+                f1c = Unk006d3c00(2, g_unk00841990, g_unk00842288);
+                f24 = Unk006d3c00(2, g_unk00841a88, g_unk008424b0);
+                program = Unk006d3c00(2, g_unk0083ff48, g_unk00840910);
+                f10 = Unk006d3c00(2, g_unk0083ff48, g_unk00840a90);
+                f14 = Unk006d3c00(2, g_unk0083ff48, g_unk00840ce8);
+                f18 = Unk006d3c00(2, g_unk0083ff48, g_unk00840e68);
             }
-        } else if (!PcWindowOptions.allowvendorextensions || !(*(char *)((u8 *)(&g_d3dCoreGrab) + 0x751))) {
-            f1c = Unk006fc310(2, g_unk00877448, g_unk00877c08);
-            f24 = Unk006fc310(2, g_unk00877540, g_unk00877e30);
-            f2c = Unk006fc310(2, g_unk00877810, g_unk00877e30);
-            program = Unk006fc310(2, g_unk00875a00, g_unk00875af8);
-            f10 = Unk006fc310(2, g_unk00875a00, g_unk00875cb8);
-            f14 = Unk006fc310(2, g_unk00875a00, g_unk00875f60);
-            f18 = Unk006fc310(2, g_unk00875a00, g_unk00876120);
+        } else if (!PcWindowOptions.allowvendorextensions || !g_unk009cc421) {
+            f1c = Unk006d3c00(2, g_unk00841990, g_unk00841d58);
+            f24 = Unk006d3c00(2, g_unk00841a88, g_unk00841f80);
+            program = Unk006d3c00(2, g_unk0083ff48, g_unk00840040);
+            f10 = Unk006d3c00(2, g_unk0083ff48, g_unk00840200);
+            f14 = Unk006d3c00(2, g_unk0083ff48, g_unk008404a8);
+            f18 = Unk006d3c00(2, g_unk0083ff48, g_unk00840668);
         } else {
-            Unk_006e40d0();
+            PCGraphicsError();
         }
-        f44 = Unk006fc310(2, g_unk008736f0, g_unk00878b98);
+        f44 = Unk006d3c00(2, g_unk0083dc38, g_unk00842ce8);
         if (PcWindowOptions.usehires) {
-            f20 = Unk006fc310(2, g_unk00874418, g_unk008746b8);
-            f28 = Unk006fc310(2, g_unk008749b0, g_unk008746b8);
-            f150 = Unk006fc310(2, g_unk00874418, g_unk00874890);
-            f154 = Unk006fc310(2, g_unk008749b0, g_unk00874890);
-            f50 = Unk006fc310(2, g_unk00874dc8, g_unk00874ea8);
-            f48 = Unk006fc310(2, g_unk00873120, g_unk00875000);
+            f20 = Unk006d3c00(2, g_unk0083e960, g_unk0083ec00);
+            f28 = Unk006d3c00(2, g_unk0083eef8, g_unk0083ec00);
+            f150 = Unk006d3c00(2, g_unk0083e960, g_unk0083edd8);
+            f154 = Unk006d3c00(2, g_unk0083eef8, g_unk0083edd8);
+            f50 = Unk006d3c00(2, g_unk0083f310, g_unk0083f3f0);
+            f48 = Unk006d3c00(2, g_unk0083d668, g_unk0083f548);
             f158 = 0x82;
             f15c = 0x88;
             f160 = 0x89;
@@ -289,10 +274,10 @@ void NuMainFilter::initResources() {
             return;
         }
     }
-    f20 = Unk006fc310(2, g_unk00875118, g_unk008753c8);
-    f28 = Unk006fc310(2, g_unk008755e0, g_unk008753c8);
-    f150 = Unk006fc310(2, g_unk00875118, g_unk008754f0);
-    f154 = Unk006fc310(2, g_unk008755e0, g_unk008754f0);
+    f20 = Unk006d3c00(2, g_unk0083f660, g_unk0083f910);
+    f28 = Unk006d3c00(2, g_unk0083fb28, g_unk0083f910);
+    f150 = Unk006d3c00(2, g_unk0083f660, g_unk0083fa38);
+    f154 = Unk006d3c00(2, g_unk0083fb28, g_unk0083fa38);
     f158 = 0;
     f15c = 1;
     f160 = 2;

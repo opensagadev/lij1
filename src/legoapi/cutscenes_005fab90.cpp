@@ -63,6 +63,24 @@ extern "C" {
         value = v;
     }
 
+    class WorldMapBase {
+      public:
+        int GetLocationId(int location) const;
+    };
+
+    class CutsceneMap005fab40 : public WorldMapBase {
+      public:
+        u8 pad0[0x670];
+        i32 from; // 0x670
+        i32 to;   // 0x674
+        void SetRoute(i32 a, i32 b, i32 locations);
+    };
+
+    void CutsceneMap005fab40::SetRoute(i32 a, i32 b, i32 locations) {
+        from = locations ? GetLocationId(a) : a;
+        to = locations ? GetLocationId(b) : b;
+    }
+
     void CutScenes_ConfigureList(char *filename, VARIPTR *buffer, VARIPTR end) {
         CUT_LOAD_LIST_ENTRY entries[1000];
         char file[128];

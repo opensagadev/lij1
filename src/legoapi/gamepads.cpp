@@ -212,6 +212,18 @@ void DieRumble(GAMEOBJECT *object) {
     }
 }
 
+// from lb1 gameapi/gamepads_unk.cpp
+void PlayerRumblePulse(GAMEOBJECT *object) {
+    FRAME_PAD *pad;
+    if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
+        NewRumble(object->player.pad->bound_pad, 0.7f, 0);
+        pad = object->player.pad->bound_pad;
+        if (pad != NULL) {
+            NuSound3AddRumble(pad, 0.1f, 0, 0.0f, 0.0f);
+        }
+    }
+}
+
 void HitRumble(GAMEOBJECT *object) {
     FRAME_PAD *pad;
     if (object != NULL && (object->flags_1fc & APIOBJECT_FLAG_PLAYER_ACTIVE) != 0) {
@@ -361,14 +373,14 @@ extern GAMEPAD_s GamePad[64];
 extern i32 g_unk00963088;
 extern i32 g_unk00963094;
 extern i32 NewMode;
-extern i32 (*g_unk00a97bb4)(void *);
+extern i32 (*GamePads_IgnoreInputFn)(void);
 extern i32 g_unk00acb788;
 
 int CutScene_IsSkippable(struct CUTINFO_s *cut);
 extern void *g_unk00ace880;
 
 // from lb1 gameapi/gamepads_unk.cpp
-static void FUN_005986c0(i32 pad, PlrView *plr) {
+void FUN_005986c0(i32 pad, PlrView *plr) {
     if (Paused != 0) {
         return;
     }
@@ -392,7 +404,7 @@ static void FUN_005986c0(i32 pad, PlrView *plr) {
     if (FadeSys.fade != 0.0f) {
         return;
     }
-    if (g_unk00a97bb4 != 0 && g_unk00a97bb4(plr) != 0) {
+    if (GamePads_IgnoreInputFn != 0 && GamePads_IgnoreInputFn() != 0) {
         return;
     }
     if (MiniCutCam != 0 && MiniCutCam != 3) {

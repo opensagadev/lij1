@@ -289,65 +289,7 @@ extern "C" nuvec_s v010;
 extern i32 g_unk00936948;
 extern "C" Unklb1x_661_d60Player *Player[];
 
-extern "C" i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position, i32 player, i32 damage) {
-    f32 judder;
-    Unklb1x_661_d60Obj *object;
-    nuvec_s centre;
-    nuvec_s position;
-    nuvec_s direction;
-    char *t = (char *)turret;
-    if ((i8)t[0x12e] > 0) {
-        if (damage == -1) {
-            t[0x12e] = 0;
-        } else {
-            t[0x12e] = (u8)(t[0x12e] - (u8)damage);
-        }
-    } else {
-        return 0;
-    }
-    if ((i8)t[0x12e] <= 0) {
-        t[0x12e] = 0;
-        judder = FUN_005a0050() < 0x8000 ? 0.4f : -0.4f;
-        GameCam_Judder(GameCam, judder, 2, NULL);
-        NewRumbleAllPlayers(1.0f, 0.0f, 0, 0);
-        if (*(u32 *)(t + 0x108) & 0x2000) {
-            *(u16 *)(t + 0x13a) |= 0x10;
-        } else {
-            *(u16 *)(t + 0x13a) |= 0x20;
-            GameAnimSet_SetVisibility(*(void **)(t + 0x18), 0);
-            Unklb1x_661_d60Set *set = *(Unklb1x_661_d60Set **)(t + 0x18);
-            if (set != NULL) {
-                for (object = set->objects; object != NULL; object = object->next) {
-                    if (object->data[1] == 3) {
-                        NuSpecialSetVisibility((char *)object + 4, 1);
-                    }
-                }
-            }
-        }
-        if (*(i16 *)(t + 0x124) != -1) {
-            GizmoBlowUpTypeBlowUp((WORLDINFO_s *)world, *(i16 *)(t + 0x124),
-                                  NuSpecialGetDrawPos((nuhspecial_s *)(*(char **)(t + 0x1c) + 4)));
-        }
-        centre = *(nuvec_s *)(t + 0x24);
-        GameAnimSet_GetCentreAndRadius((GAMEANIMSET_s *)(*(void **)(t + 0x18)), &centre, NULL, 0, 2, 1, 1);
-        if (*(u16 *)(t + 0x138) != 0xffff) {
-            GameAudio_PlaySfxById(*(i16 *)(t + 0x138), &centre, 0, 0);
-        }
-        if (*(u16 *)(t + 0x10c) != 0 && ((*(u16 *)(t + 0x13a) & 0x400) == 0 || (*(u32 *)(t + 0x108) & 0x40000) != 0)) {
-            NuVecAdd(&position, &centre, (nuvec_s *)(t + 0x114));
-            NuVecRotateX(&direction, &v010, *(u16 *)(t + 0x110));
-            NuVecRotateY(&direction, &direction, *(u16 *)(t + 0x112));
-            AddPickups(*(u16 *)(t + 0x10c), 0, 0, 0, &position, &direction, 2.0f, -1, *(f32 *)(t + 0x120), 2000000.0f, NULL, 1, 0);
-            *(u16 *)(t + 0x13a) |= 0x400;
-        }
-        if ((*(u32 *)(t + 0x108) & 0x4000) && !(*(u32 *)(t + 0x108) & 0x10) && g_unk00936948 != -1) {
-            Hint_SetComplete(g_unk00936948);
-        }
-    } else if (player != -1 && (Player[player]->flags & 0x80) != 0) {
-        NewBuzz((nupad_s *)Player[player]->pad->bound_pad, 0.1f, 0);
-    }
-    return 1;
-}
+extern "C" i32 GizTurrets_Hit(void *world, GIZTURRET_s *turret, nuvec_s *hit_position, i32 player, i32 damage);
 
 struct TurretTargetSet {
     i32 pad0;

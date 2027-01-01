@@ -9,26 +9,15 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-void DestroyCable(CABLE_s *cable) {
-    if (cable != NULL) {
-        if (cable->source != NULL && cable->source->cable == cable) {
-            cable->source->cable = NULL;
-        }
-        memset(cable, 0, sizeof(*cable));
-    }
+f32 Unk_InlineUser_00413620(f32 a, f32 b) {
+    return NuFdiv(a, b);
 }
 
-struct Unk_GameObject54_24 {
-    u8 pad0[0xf8 - 0x0];
-    u32 flags144; // 0xf8
-    u8 padfc[0x19c - 0xfc];
-};
+f32 Unk_InlineUser_00413670(i32 angle) {
+    return NuSinApprox(angle);
+}
 
-struct Unk_GameObject54 {
-    u8 pad0[0x24 - 0x0];
-    Unk_GameObject54_24 *p24; // 0x24
-    u8 pad28[0x3c - 0x28];
-};
+struct Unk_GameObject54;
 
 struct GameObject_s {
     u8 pad0[0x54 - 0x0];
@@ -88,6 +77,79 @@ struct GameObject_s {
     u8 pad137c[0x150c - 0x137c];
     i16 type15b0; // 0x150c
     u8 pad150e[0x15b0 - 0x150e];
+};
+
+extern CABLE_s g_unk00994310[8];
+struct GAMECAMERA_s;
+void GameCam_Blend(GAMECAMERA_s *cam, f32 time, f32 delay, i32 flags);
+void PlaySfx(char *name, nuvec_s *pos);
+
+extern "C" void *memset(void *, int, unsigned int);
+extern f32 g_unk00908370[4];
+extern f32 g_unk00908380[4];
+extern struct area_data_s *g_unk009c3c04;
+
+void Cables_Reset(WORLDINFO_s *world) {
+    memset(g_unk00994310, 0, sizeof(g_unk00994310));
+    g_unk00908380[0] = g_unk00908370[0];
+    g_unk00908380[1] = g_unk00908370[1];
+    g_unk00908380[2] = g_unk00908370[2];
+    g_unk00908380[3] = g_unk00908370[3];
+    if (GUNSHIP_ADATA != 0 && world != 0 && world->area == GUNSHIP_ADATA) {
+        g_unk00908380[0] = 4.0f;
+        g_unk00908380[2] = 10.0f;
+        g_unk00908380[3] = 0.0f;
+    }
+    if (g_unk009c3c04 != 0 && world != 0 && world->area == g_unk009c3c04) {
+        g_unk00908380[0] = 8.0f;
+    }
+}
+
+// from lb1 batman/cable_unk.cpp
+CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx, u8 flags) {
+    if (source && target) {
+        CABLE_s *cable = g_unk00994310;
+        i32 i = 0;
+        do {
+            if (!((*(u8 *)((u8 *)cable + 0x1ee)) & 1)) {
+                (*(u8 *)((u8 *)cable + 0x1ee)) |= 1;
+                (*(struct GameObject_s **)&cable->source) = source;
+                (*(struct GameObject_s **)&cable->target) = target;
+                if (source == ((struct GameObject_s *)player) || source == ((struct GameObject_s *)player2)) {
+                    GameCam_Blend(((struct GAMECAMERA_s *)GameCam), 1.0f, 0.0f, 1);
+                }
+                if (sfx) {
+                    PlaySfx("TowCable_Fire", &source->v80);
+                }
+                (*(u8 *)&cable->unknown_01ed) = flags;
+                return cable;
+            }
+            i++;
+            cable++;
+        } while (i < 8);
+    }
+    return 0;
+}
+
+void DestroyCable(CABLE_s *cable) {
+    if (cable != NULL) {
+        if (cable->source != NULL && cable->source->cable == cable) {
+            cable->source->cable = NULL;
+        }
+        memset(cable, 0, sizeof(*cable));
+    }
+}
+
+struct Unk_GameObject54_24 {
+    u8 pad0[0xf8 - 0x0];
+    u32 flags144; // 0xf8
+    u8 padfc[0x19c - 0xfc];
+};
+
+struct Unk_GameObject54 {
+    u8 pad0[0x24 - 0x0];
+    Unk_GameObject54_24 *p24; // 0x24
+    u8 pad28[0x3c - 0x28];
 };
 
 extern GameObject_s *Obj;

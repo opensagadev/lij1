@@ -237,6 +237,32 @@ extern "C" void CreateFadeMaterials(void) {
     NuMtlUpdate(ScreenFadeMtl);
 }
 
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
 extern "C" {
     static f32 RenderBackdropTargetTopR = 0.0f;
     static f32 RenderBackdropTargetTopG = 0.0f;
@@ -368,6 +394,150 @@ extern "C" {
         GameFogTime = 0.0f;
     }
 
+    struct FogSet_unk;
+
+    struct FogSet_unk {
+        f32 start;               // 0x00
+        f32 end;                 // 0x04
+        u32 colour;              // 0x08
+        i32 low_quality_density; // 0x0c
+        u32 low_quality_colour;  // 0x10
+        u8 pad14[0x18 - 0x14];
+        u8 depth_of_field_fstop; // 0x18
+        u8 b19;                  // 0x19
+        u8 pad1a[0x2c - 0x1a];
+        f32 density; // 0x2c
+        f32 f30;     // 0x30
+        u8 pad34[0x44 - 0x34];
+        f32 f44; // 0x44
+    };
+    struct RtlLightView;
+    RtlLightView *rtlFindNearestLight(char *base, NUVEC *pos);
+
+    struct GameFog_unk {
+        f32 colour_channels[4];             // 0x00
+        f32 start;                          // 0x10
+        f32 end;                            // 0x14
+        f32 density;                        // 0x18
+        u32 colour;                         // 0x1c
+        f32 low_quality_density;            // 0x20
+        f32 low_quality_colour_channels[4]; // 0x24
+        u32 low_quality_colour;             // 0x34
+    };
+
+    static GameFog_unk GameFogOld;
+    static GameFog_unk GameFogNew;
+    extern f32 g_unk00ac1580;
+    extern f32 GameFogDefaultFStop;
+
+    // from lb1 gameapi/screen_unk.cpp
+    extern "C" void GameFog_Update(WORLDINFO_s *world) {
+        FogSet_unk *previous = (FogSet_unk *)GameFogSet;
+        FogSet_unk *fog;
+        f32 blend;
+        if (world->rtl_set != NULL && !(CUTSTOPGAME != 0 && (cutinfo_s *)((struct cutinfo_s *)CutStopInfo) != NULL &&
+                                        (((cutinfo_s *)((struct cutinfo_s *)CutStopInfo))->flags & 4) != 0)) {
+            fog = (FogSet_unk *)rtlFindNearestLight((char *)world->rtl_set, (NUVEC *)&pNuCam->mtx.m30);
+        } else {
+            fog = NULL;
+        }
+        GameFogSet = fog;
+        if (GameFogSnap == 0 && fog != previous) {
+            GameFogTime = 0.0f;
+            GameFogDuration = 3.0f;
+            GameFogOld = (*(struct GameFog_unk *)&GameFog);
+        }
+        if (GameFogSnap != 0 || fog != previous) {
+            if (fog != NULL) {
+                GameFogNew.colour_channels[0] = (f32)(fog->colour >> 24 & 0xff);
+                GameFogNew.colour_channels[1] = (f32)(fog->colour >> 16 & 0xff);
+                GameFogNew.colour_channels[2] = (f32)(fog->colour >> 8 & 0xff);
+                GameFogNew.colour_channels[3] = (f32)(fog->colour & 0xff);
+                GameFogNew.start = fog->start;
+                GameFogNew.end = fog->end;
+                GameFogNew.density = fog->density;
+                GameFogNew.low_quality_density = (f32)fog->low_quality_density;
+                GameFogNew.low_quality_colour_channels[0] = (f32)(fog->low_quality_colour >> 24 & 0xff);
+                GameFogNew.low_quality_colour_channels[1] = (f32)(fog->low_quality_colour >> 16 & 0xff);
+                GameFogNew.low_quality_colour_channels[2] = (f32)(fog->low_quality_colour >> 8 & 0xff);
+                GameFogNew.low_quality_colour_channels[3] = (f32)(fog->low_quality_colour & 0xff);
+            } else {
+                GameFogNew.colour_channels[0] = GameFogNew.colour_channels[1] = GameFogNew.colour_channels[2] =
+                    GameFogNew.colour_channels[3] = 0.0f;
+                GameFogNew.start = 5.0f;
+                GameFogNew.end = 20.0f;
+                GameFogNew.density = 0.0f;
+                GameFogNew.low_quality_density = 0.0f;
+                GameFogNew.low_quality_colour_channels[0] = GameFogNew.low_quality_colour_channels[1] =
+                    GameFogNew.low_quality_colour_channels[2] = GameFogNew.low_quality_colour_channels[3] = 0.0f;
+            }
+        }
+        if (fog != NULL) {
+            g_unk00ac1580 = (f32)((f64)fog->depth_of_field_fstop / 10.0);
+            if (g_unk00ac1580 == 0.0f) {
+                g_unk00ac1580 = GameFogDefaultFStop;
+            }
+        } else {
+            g_unk00ac1580 = GameFogDefaultFStop;
+        }
+        if (GameFogSnap != 0) {
+            (*(struct GameFog_unk *)&GameFog) = GameFogNew;
+            GameFogDuration = 0.0f;
+            GameFogTime = 0.0f;
+        } else {
+            if (GameFogTime < GameFogDuration) {
+                GameFogTime += FRAMETIME;
+                if (GameFogTime > GameFogDuration) {
+                    GameFogTime = GameFogDuration;
+                }
+            }
+            if (GameFogTime >= GameFogDuration) {
+                (*(struct GameFog_unk *)&GameFog) = GameFogNew;
+            } else {
+                blend = (f32)(1.0 - ((f64)NuSinApprox(0x4000 - (i32)((f64)(GameFogTime / GameFogDuration) * -32768.0)) + 1.0) * 0.5);
+                (*(struct GameFog_unk *)&GameFog).colour_channels[0] =
+                    GameFogOld.colour_channels[0] + (GameFogNew.colour_channels[0] - GameFogOld.colour_channels[0]) * blend;
+                (*(struct GameFog_unk *)&GameFog).colour_channels[1] =
+                    GameFogOld.colour_channels[1] + (GameFogNew.colour_channels[1] - GameFogOld.colour_channels[1]) * blend;
+                (*(struct GameFog_unk *)&GameFog).colour_channels[2] =
+                    GameFogOld.colour_channels[2] + (GameFogNew.colour_channels[2] - GameFogOld.colour_channels[2]) * blend;
+                (*(struct GameFog_unk *)&GameFog).colour_channels[3] =
+                    GameFogOld.colour_channels[3] + (GameFogNew.colour_channels[3] - GameFogOld.colour_channels[3]) * blend;
+                (*(struct GameFog_unk *)&GameFog).start = GameFogOld.start + (GameFogNew.start - GameFogOld.start) * blend;
+                (*(struct GameFog_unk *)&GameFog).end = GameFogOld.end + (GameFogNew.end - GameFogOld.end) * blend;
+                (*(struct GameFog_unk *)&GameFog).density = GameFogOld.density + (GameFogNew.density - GameFogOld.density) * blend;
+                (*(struct GameFog_unk *)&GameFog).low_quality_density =
+                    GameFogOld.low_quality_density + (GameFogNew.low_quality_density - GameFogOld.low_quality_density) * blend;
+                (*(struct GameFog_unk *)&GameFog).low_quality_colour_channels[0] =
+                    GameFogOld.low_quality_colour_channels[0] +
+                    (GameFogNew.low_quality_colour_channels[0] - GameFogOld.low_quality_colour_channels[0]) * blend;
+                (*(struct GameFog_unk *)&GameFog).low_quality_colour_channels[1] =
+                    GameFogOld.low_quality_colour_channels[1] +
+                    (GameFogNew.low_quality_colour_channels[1] - GameFogOld.low_quality_colour_channels[1]) * blend;
+                (*(struct GameFog_unk *)&GameFog).low_quality_colour_channels[2] =
+                    GameFogOld.low_quality_colour_channels[2] +
+                    (GameFogNew.low_quality_colour_channels[2] - GameFogOld.low_quality_colour_channels[2]) * blend;
+                (*(struct GameFog_unk *)&GameFog).low_quality_colour_channels[3] =
+                    GameFogOld.low_quality_colour_channels[3] +
+                    (GameFogNew.low_quality_colour_channels[3] - GameFogOld.low_quality_colour_channels[3]) * blend;
+            }
+        }
+        GameFogSnap = 0;
+        (*(struct GameFog_unk *)&GameFog).colour =
+            ((((u32)(*(struct GameFog_unk *)&GameFog).colour_channels[0] << 8) + (u32)(*(struct GameFog_unk *)&GameFog).colour_channels[1]
+              << 8) +
+                 (u32)(*(struct GameFog_unk *)&GameFog).colour_channels[2]
+             << 8) +
+            (u32)(*(struct GameFog_unk *)&GameFog).colour_channels[3];
+        (*(struct GameFog_unk *)&GameFog).low_quality_colour =
+            ((((u32)(*(struct GameFog_unk *)&GameFog).low_quality_colour_channels[0] << 8) +
+                  (u32)(*(struct GameFog_unk *)&GameFog).low_quality_colour_channels[1]
+              << 8) +
+                 (u32)(*(struct GameFog_unk *)&GameFog).low_quality_colour_channels[2]
+             << 8) +
+            (u32)(*(struct GameFog_unk *)&GameFog).low_quality_colour_channels[3];
+    }
+
     f32 ScreenPauseFadeSpeed = 2.0f;
     i32 ScreenStillX = -32;
     i32 ScreenStillY = -12;
@@ -409,32 +579,6 @@ void FUN_00408c20(void);
 extern f32 g_unk00ac15e8;
 
 extern f32 g_unk00ac15ec;
-
-static f32 NuSinApprox(i32 angle) {
-    f32 x;
-    f64 x2;
-    f64 x3;
-    f64 x5;
-    f64 x7;
-    f64 x9;
-
-    angle &= 0xffff;
-    if (angle > 0xc000) {
-        angle -= 0xc000;
-    } else if (angle > 0x4000) {
-        angle = 0xc000 - angle;
-    } else {
-        angle += 0x4000;
-    }
-    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
-    x = x - 3.1415927f / 2.0;
-    x2 = x * x;
-    x3 = x * x2;
-    x5 = x3 * x2;
-    x7 = x5 * x2;
-    x9 = x7 * x2;
-    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
-}
 
 extern nuhspecial_s RenderBackdropSpecials[4];
 
@@ -527,7 +671,7 @@ struct LEVEL_DISPLAY_unk {
 struct WorldArea_unk {
     u8 pad0[0x7c];
     u8 flags; // 0x7c
-    u8 pad7d[0xbc - 0x7d];
+    u8 pad7d[0xac - 0x7d];
 };
 
 struct WorldLevel_unk {
@@ -1117,6 +1261,85 @@ extern "C" void DrawPauseFade(void) {
 extern "C" void PauseStateClear() {
     Paused = 0;
     old_pause_state = 0;
+}
+
+extern i32 g_unk0093416c;
+
+struct StreamState00ab39d0 {
+    i32 abort;            // 0x00
+    f32 timer;            // 0x04
+    i32 target;           // 0x08
+    volatile i32 current; // 0x0c
+};
+
+extern StreamState00ab39d0 g_unk00aae250;
+extern i32 g_unk00accd60;
+extern i32 g_unk00ace908;
+struct AREADATA_s;
+extern i32 GAMEDEMO;
+extern i32 (*g_unk00ac1698)(void);
+
+// from lb1 gameapi/screen_unk.cpp
+extern "C" void HandleStillRender(void) {
+    if (pause_rndr_on != 0 && (*(i32 *)((u8 *)&FadeSys + 0x30)) == -1) {
+        NuRndrBeginScene(1);
+        if (MainRenderTime < 1.0f) {
+            if (back_rgba[0] == back_rgba[1]) {
+                NuRndrClear(0xf00, back_rgba[0], 1.0f);
+            } else {
+                NuRndrGradClear(0xf00, back_rgba[0], back_rgba[1], 1.0f);
+            }
+            BackDrop_Draw(1.0f - MainRenderTime, 0);
+        } else {
+            NuRndrClear(0x300, 0, 1.0f);
+        }
+        NuRndrEndScene();
+    }
+    if ((*(i32 *)&LevelCompletionFallbackFlagPC) != 2 && pause_rndr_on != 0 && g_unk00ac1688 != 0 &&
+        (*(i32 *)((u8 *)&FadeSys + 0x30)) == -1) {
+        DrawStillScreen(g_unk0093416c);
+    }
+    if (Paused != 0) {
+        if (old_pause_state == 0 && (*(i32 *)((u8 *)&FadeSys + 0x30)) == -1) {
+            ScreenGrabNeeded = 1;
+        }
+    } else if (old_pause_state != 0) {
+        pause_rndr_on = 0;
+    }
+    old_pause_state = Paused;
+    if (g_unk00aae250.current != -1 && (g_unk00accd60 != 0 || g_unk00ace908 != 0 || waiting_for_new_level != 0)) {
+        pause_rndr_on = 1;
+    } else if (((struct level_data_s *)NewLData) != NULL && ((struct level_data_s *)NewLData) == ((struct level_data_s *)CREDITS_LDATA) &&
+               ((struct level_data_s *)LastLData) == ((struct level_data_s *)STATUS_LDATA)) {
+        pause_rndr_on = 1;
+    } else if (((struct level_data_s *)NewLData) != NULL && ((struct level_data_s *)NewLData) == ((struct level_data_s *)STATUS_LDATA) &&
+               WORLD->area_index != -1 && (((WorldArea_unk *)((struct AREADATA_s *)WORLD->area))[WORLD->area_index].flags & 2) != 0) {
+        pause_rndr_on = 1;
+    } else if (((struct level_data_s *)NewLData) != NULL &&
+               ((((struct level_data_s *)NewLData) == ((struct level_data_s *)STATUS_LDATA) && GAMEDEMO != 0) ||
+                ((struct level_data_s *)NewLData) == ((struct level_data_s *)CREDITS_LDATA))) {
+        pause_rndr_on = 1;
+    } else if (((struct level_data_s *)NewLData) != NULL && (((struct level_data_s *)NewLData)->flags & 0x1000000) != 0 &&
+               WORLD->area_index != -1 && (((WorldArea_unk *)((struct AREADATA_s *)WORLD->area))[WORLD->area_index].flags & 2) != 0) {
+        pause_rndr_on = 1;
+    } else if (MainRenderTime > 0.0f && MainRenderTime < 1.0f) {
+        pause_rndr_on = 1;
+    } else if (Paused != 0 && ScreenGrabNeeded == 0) {
+        if (g_unk00ac1698 != NULL && g_unk00ac1698() != 0) {
+            pause_rndr_on = 0;
+        } else {
+            pause_rndr_on = 1;
+        }
+    } else if ((*(i32 *)&LevelCompletionFallbackFlagPC) == 0 || (*(i32 *)&LevelCompletionFallbackFlagPC) == 1) {
+        pause_rndr_on = 0;
+    } else {
+        pause_rndr_on = 1;
+    }
+    if (screendump != 0) {
+        pause_rndr_on = 0;
+    }
+    (*(i32 *)&LevelCompletionFallbackFlagPC) = 0;
+    g_unk0093416c = 1;
 }
 
 void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);

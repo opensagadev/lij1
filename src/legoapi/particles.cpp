@@ -136,10 +136,28 @@ struct Unk649e40Mtl {
     u16 tex_id;
 };
 
-extern Unk649e40Mtl *g_unk00ad11d4;
+static Unk649e40Mtl *g_unk00ad2920;
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
 extern "C" f32 FRAMETIME;
+
+// from lb1 gameapi/unk_00649780.cpp
+void FUN_0062f9b0(void *a, u32 *cursor, i32 *c) {
+    g_unk00ad2920 = 0;
+    if (a != 0) {
+        *cursor = (*cursor + 15) & ~15;
+        i32 tex = ((i32(*)(void *, u32 *, i32))NuTexRead)(a, cursor, *c);
+        if (tex == 0) {
+            g_unk00ad2920 = 0;
+            return;
+        }
+        g_unk00ad2920 = (Unk649e40Mtl *)NuMtlCreate3D(1);
+        g_unk00ad2920->f70 = 1.0f;
+        g_unk00ad2920->attrib = (g_unk00ad2920->attrib & 0xfffe20d0) | 0x22010;
+        g_unk00ad2920->tex_id = (u16)tex;
+        NuMtlUpdate((numtl_s *)g_unk00ad2920);
+    }
+}
 
 // from lb1 gameapi/unk_00649780.cpp
 void TightRopes_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
@@ -175,6 +193,17 @@ void TightRope_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         ((TIGHTROPE *)gizmo->object)->visible = visible != 0;
     }
+}
+
+#include "lb1/legogame/leveldata_unk.h"
+
+// from lb1 gameapi/unk_00649750.cpp
+i32 TightRopes_GetMaxGizmos(void *world_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    if (world != NULL) {
+        return ((struct LEVELDATA_s *)world->current_level)->max_tightropes;
+    }
+    return 0;
 }
 
 i32 NuStrLen(const char *str);
@@ -568,4 +597,49 @@ void Particles_DumpAreaPage() {
         edppClearPage((i8)(DEBPAGE_AREA));
         DEBPAGE_AREA = -1;
     }
+}
+
+extern "C" void TightRopes_Reset(void *world_ptr, void *unused, void *progress_ptr);
+extern "C" void *TightRopes_ReserveBufferSpace(void *world_ptr);
+extern "C" i32 TightRopes_Load(void *world_ptr, void *unused);
+void FUN_0062faa0(void *world_ptr, void *unused, f32 dt);
+extern char *g_unk00939900;
+
+// from lb1 gameapi/unk_00649750.cpp
+ADDGIZMOTYPE *TightRopes_RegisterGizmo(i32 type_id) {
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = g_unk00939900;
+    addtype.prefix = "";
+    addtype.fns.options = sizeof(TIGHTROPEPROGRESS);
+    addtype.fns.get_max_gizmos_fn = TightRopes_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = (void *)TightRopes_AddGizmos;
+    addtype.fns.early_update_fn = TightRopes_EarlyUpdate;
+    addtype.fns.late_update_fn = NULL;
+    addtype.fns.draw_fn = FUN_0062faa0;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = TightRope_GetGizmoName;
+    addtype.fns.get_output_fn = TightRope_GetOutput;
+    addtype.fns.get_output_name_fn = TightRope_GetOutputName;
+    addtype.fns.get_num_outputs_fn = (void *)TightRope_GetNumOutputs;
+    addtype.fns.activate_fn = TightRope_Activate;
+    addtype.fns.activate_rev_fn = NULL;
+    addtype.fns.set_visibility_fn = TightRope_SetVisibility;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = NULL;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.allocate_progress_data_fn = TightRopes_AllocateProgressData;
+    addtype.fns.clear_progress_fn = TightRopes_ClearProgress;
+    addtype.fns.store_progress_fn = TightRopes_StoreProgress;
+    addtype.fns.reset_fn = TightRopes_Reset;
+    addtype.fns.reserve_buffer_space_fn = TightRopes_ReserveBufferSpace;
+    addtype.fns.load_fn = TightRopes_Load;
+    addtype.fns.pre_load_fn = NULL;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = TightRopes_AddLevelSfx;
+    return &addtype;
 }

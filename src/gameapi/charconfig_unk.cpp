@@ -354,7 +354,7 @@ i32 FindGameDebris(APIDEBRISSYS_s *debris_sys, char *name);
 extern "C" i32 NuFParGetInt(NUFPAR *parser);
 extern "C" i32 GetSfxId(const char *name);
 static f32 NuFabs(f32 f);
-extern u32 g_unkaca1e8;
+extern u32 g_unkacc30c;
 
 // from lb1 gameapi/charconfig_unk.cpp
 static void CC_anim_start(NUFPAR *parser, CCEntry00621e10 *animation, i32 character_id, CCEffect00602650 *effects, i32 *effect_count) {
@@ -370,9 +370,7 @@ static void CC_anim_start(NUFPAR *parser, CCEntry00621e10 *animation, i32 charac
     effect->rumble = 0;
     effect->buzz = 0;
     effect->judder = 0;
-    effect->aim_up = 0;
-    effect->if_not_blending = 0;
-    effect->flags = 0x0;
+    effect->flags = 0x8000;
     effect->locators = 0;
     effect->random = 0;
     effect->particle_count = 0;
@@ -422,15 +420,12 @@ static void CC_anim_start(NUFPAR *parser, CCEntry00621e10 *animation, i32 charac
             }
         } else if (NuStrICmp(parser->word_buf, "aim_particles") == 0 || NuStrICmp(parser->word_buf, "aim_particle") == 0) {
             effect->flags |= 0x8000000;
-            if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "up") == 0) {
-                effect->aim_up = 1;
-            }
         } else if (NuStrICmp(parser->word_buf, "frame") == 0 || NuStrICmp(parser->word_buf, "frame1") == 0) {
             effect->frame[0] = NuFParGetFloat(parser);
         } else if (NuStrICmp(parser->word_buf, "frame2") == 0) {
             effect->frame[1] = NuFParGetFloat(parser);
         } else if (NuStrICmp(parser->word_buf, "random") == 0) {
-            effect->random = (u8)(NuFParGetFloat(parser) * 255.0f);
+            effect->random = (u8)(NuFParGetFloat(parser) * 255.0);
         } else if (NuStrICmp(parser->word_buf, "rumble") == 0) {
             effect->rumble = 1;
         } else if (NuStrICmp(parser->word_buf, "buzz") == 0) {
@@ -438,13 +433,11 @@ static void CC_anim_start(NUFPAR *parser, CCEntry00621e10 *animation, i32 charac
         } else if (NuStrICmp(parser->word_buf, "judder") == 0) {
             effect->judder = 1;
         } else if (NuStrICmp(parser->word_buf, "timing") == 0) {
-            while (NuFParGetWord(parser) != 0) {
+            if (NuFParGetWord(parser) != 0) {
                 if (NuStrICmp(parser->word_buf, "constant") == 0) {
                     effect->flags |= 4;
                 } else if (NuStrICmp(parser->word_buf, "between") == 0) {
                     effect->flags |= 8;
-                } else if (NuStrICmp(parser->word_buf, "if_not_blending") == 0) {
-                    effect->if_not_blending = 1;
                 }
             }
         } else if (NuStrICmp(parser->word_buf, "particles_per_frame") == 0) {
@@ -473,13 +466,13 @@ static void CC_anim_start(NUFPAR *parser, CCEntry00621e10 *animation, i32 charac
                 effect->sound_id = (i16)GetSfxId(parser->word_buf);
             }
         } else if (NuStrICmp(parser->word_buf, "sfx_2d") == 0) {
-            effect->flags &= ~0x0;
+            effect->flags &= ~0x8000;
         } else if (NuStrICmp(parser->word_buf, "volume") == 0) {
             effect->minimum = NuFabs(NuFParGetFloat(parser));
             effect->flags |= 0x10000;
         } else if (NuStrICmp(parser->word_buf, "surfaces") == 0) {
             if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "non_solid") == 0) {
-                effect->surfaces = ~g_unkaca1e8;
+                effect->surfaces = ~g_unkacc30c;
             }
         } else if (NuStrICmp(parser->word_buf, "at_ter_surface") == 0) {
             effect->flags |= 0x2000;
@@ -534,10 +527,6 @@ static void CC_anim_start(NUFPAR *parser, CCEntry00621e10 *animation, i32 charac
             }
         } else if (NuStrICmp(parser->word_buf, "hair_layer_on") == 0) {
             effect->flags |= 0x10000000;
-        } else if (NuStrICmp(parser->word_buf, "hair_layer_off") == 0) {
-            effect->flags |= 0x20000000;
-        } else if (NuStrICmp(parser->word_buf, "hat_layer_off") == 0) {
-            effect->flags |= 0x40000000;
         } else if (NuStrICmp(parser->word_buf, "effect_end") == 0) {
             ++*effect_count;
             break;
@@ -601,7 +590,7 @@ struct CCState00628a70 {
         u32 flags;
 
         struct {
-            u32 flags_low : 7;
+            u32 flags_low : 6;
             u32 permanent : 1;
         };
     }; // 0x14
@@ -620,8 +609,7 @@ struct CCState00628a70 {
 
 #define CCS (*(CCState00628a70 *)&g_unk00ace9b8)
 
-static void CharConfigLimitDiagnostic(...) {
-}
+void Unk_00601a20(...);
 
 extern i32 g_unk00acd758;
 extern i32 g_unk00acd75c;
@@ -1258,8 +1246,8 @@ void CC_weapon(NUFPAR *parser) {
 }
 
 void CC_default_item(NUFPAR *parser) {
-    if (!charconfig.default_items_set) {
-        charconfig.default_items_set = 1;
+    if (!((i32)g_unk00ace9cc & 0x80)) {
+        g_unk00ace9cc |= 0x80;
         for (i32 i = 0; i < 5; i++) {
             charconfig.runtime->default_items[i] = -1;
         }
@@ -2067,3 +2055,1048 @@ struct CharData00629270 {
     char *name;
     char pad10[0x48 - 0x10];
 };
+
+NUFPAR *NuFParCreate(char *filename);
+void NuFParDestroy(NUFPAR *parser);
+extern "C" i32 NuFileLoadBuffer(char *filepath, void *buf, i32 buf_size);
+extern char ConfigBuffer[];
+i32 Text_StripComments(char *text, char *destination, i32 separators);
+struct CHARACTERANIM_s;
+
+struct CHARACTERANIM_s {
+    char *name; // 0x00
+
+    union {
+        u32 flags; // 0x04
+        u8 b4;     // 0x04 low byte
+    }; // 0x04
+
+    i16 animation_id;       // 0x08
+    u8 locator;             // 0x0a
+    u8 stop_frame;          // 0x0b
+    u8 minimum_repetitions; // 0x0c
+    u8 maximum_repetitions; // 0x0d
+    i8 playback_rate;       // 0x0e
+    i8 movement_rate_cap;   // 0x0f
+    f32 blend_in_time;      // 0x10
+    f32 blend_out_time;     // 0x14
+    f32 movement_speed;     // 0x18
+    f32 speed_x;            // 0x1c
+    f32 action_speed;       // 0x20
+    u8 event_frames[4];     // 0x24
+};
+
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+void FUN_006031b0(NUFPAR *parser);
+
+#define CCS (*(CCState00628a70 *)&g_unk00ace9b8)
+
+// from lb1 gameapi/charconfig_unk.cpp
+void AnimInclude_Init(char *filename, VARIPTR *mem, VARIPTR *mem2) {
+    char names[0x31][0x20];
+    char path[0x60];
+    AnimIncEntry list[0x30];
+    void *ptrs[0x30];
+    AlignCharConfigBuffer(mem, mem2, 0);
+    g_unk00ad08b8 = 0;
+    g_unk00ace9b0 = 0;
+    if (filename == 0) {
+        return;
+    }
+    NUFPAR *fp = NuFParCreate(filename);
+    if (fp == 0) {
+        return;
+    }
+    i32 n = 0;
+    while (NuFParGetLine(fp)) {
+        if (n >= 0x30) {
+            break;
+        }
+        if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 0x20) {
+            NuStrCpy(names[n], fp->word_buf);
+            n++;
+        }
+    }
+    NuFParDestroy(fp);
+    if (n < 1) {
+        return;
+    }
+    names[n][0] = 0;
+    i32 k = 0;
+    while (names[k][0] != 0) {
+        NuStrCpy(path, "chars\\");
+        NuStrCat(path, names[k]);
+        i32 len = NuFileLoadBuffer(path, ConfigBuffer, 0x10000);
+        if (len > 0) {
+            ConfigBuffer[len] = 0;
+            if (Text_StripComments(ConfigBuffer, ConfigBuffer, 1) > 0) {
+                AnimIncEntry *e = &list[g_unk00ace9b0];
+                NuStrCpy(e->name, names[k]);
+                AlignCharConfigBuffer(mem, mem2, 0);
+                list[g_unk00ace9b0].data = mem->void_ptr;
+                list[g_unk00ace9b0].count = 0;
+                CCState00628a70 *state = &CCS;
+                memset(state, 0, sizeof(CCState00628a70));
+                CCS.flags |= 0x21;
+                CCS.animation_count = 0;
+                (*(struct CHARACTERANIM_s **)&CCS.animations) = (CHARACTERANIM_s *)list[g_unk00ace9b0].data;
+                CCS.arena = mem;
+                CCS.arena_end = mem2;
+                CCS.source_id = 0xffff;
+                NUFPAR *sub = NuFParCreateMem("animinclude", ConfigBuffer, 0xffff);
+                if (sub != 0) {
+                    while (NuFParGetLine(sub)) {
+                        if (NuFParGetWord(sub) && NuStrICmp(sub->word_buf, "anim_start") == 0) {
+                            FUN_006031b0(sub);
+                        }
+                    }
+                    NuFParDestroy(sub);
+                    if (CCS.animation_count > 0) {
+                        for (i32 j = 0; j < CCS.animation_count; j++) {
+                            NuStrCpy(mem->char_ptr, CCS.animation_names[j]);
+                            ((AnimIncSlot *)list[g_unk00ace9b0].data)[j].name = mem->char_ptr;
+                            mem->addr += NuStrLen(((AnimIncSlot *)list[g_unk00ace9b0].data)[j].name) + 1;
+                        }
+                        list[g_unk00ace9b0].count = CCS.animation_count;
+                        g_unk00ace9b0++;
+                    }
+                }
+            }
+        }
+        k++;
+    }
+    if (g_unk00ace9b0 > 0) {
+        AlignCharConfigBuffer(mem, mem2, 0);
+        for (i32 i = 0; i < g_unk00ace9b0; i++) {
+            ptrs[i] = mem->void_ptr;
+            NuMemCpy(mem->void_ptr, &list[i], 0x28);
+            mem->addr += 0x28;
+        }
+        g_unk00ad08b8 = mem->void_ptr;
+        for (i32 i = 0; i < g_unk00ace9b0; i++) {
+            ((void **)g_unk00ad08b8)[i] = ptrs[i];
+        }
+        mem->addr += g_unk00ace9b0 * 4;
+    }
+}
+
+struct nufpcomjmp_s {
+    char *name;                 // 0x00
+    void (*fn)(NUFPAR *parser); // 0x04
+};
+typedef struct nufpcomjmp_s NUFPCOMJMP;
+
+// from lb1 gameapi/charconfig_unk.cpp
+static i32 CC_ReadOnOff(NUFPAR *parser) {
+    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buf, "off") == 0) {
+        return 0;
+    }
+    return 1;
+}
+
+extern i32 g_unk00937304;
+extern "C" variptr_u superbuffer_end;
+void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end, i32 alignment);
+struct CHARACTERDATA;
+struct CHARACTERANIM_s;
+struct GameObject_s;
+
+struct CHARACTERDATA {
+    i32 name_id; // 0x00
+
+    union {
+        u32 model_flags; // 0x04
+        u8 b4;           // 0x04 low byte
+
+        struct {
+            u32 : 5;
+            u32 protocol : 1; // 0x04 bit 5
+            u32 : 7;
+            u32 vehicle : 1; // 0x04 bit 13
+            u32 : 5;
+            u32 untargetable : 1; // 0x04 bit 19
+        };
+    }; // 0x04
+
+    char *dir;                             // 0x08
+    char *file;                            // 0x0c
+    CHARACTERANIM_s *animations;           // 0x10
+    i16 animation_count;                   // 0x14
+    i16 icon_model;                        // 0x16
+    void (*move_fn)(GameObject_s *object); // 0x18
+    void *animate_fn;                      // 0x1c
+    void *post_animate_fn;                 // 0x20
+    GAMECHARACTERDATA_s *game_character;   // 0x24
+    void *effects;                         // 0x28
+    f32 scaled_radius;                     // 0x2c
+    f32 collision_radius;                  // 0x30
+    f32 bottom;                            // 0x34
+    f32 top;                               // 0x38
+    f32 model_scale;                       // 0x3c
+    u32 ai_path_capabilities;              // 0x40
+    u32 extra_flags;                       // 0x44
+};
+
+extern CHARACTERDATA *CDataList;
+struct CHARACTERMODEL_s;
+struct APIANIMATION_s;
+
+struct APICHARSYS_s {
+    i32 character_count;        // 0x00
+    i32 model_capacity;         // 0x04
+    i32 model_id_capacity;      // 0x08
+    i32 permanent_model_count;  // 0x0c
+    i32 loaded_model_count;     // 0x10
+    i32 animation_capacity;     // 0x14
+    CHARACTERMODEL_s *models;   // 0x18
+    i16 *playermodelids;        // 0x1c
+    CHARACTERDATA *char_data;   // 0x20
+    APIANIMATION_s *animations; // 0x24
+    i32 i28;                    // 0x28
+    i32 animation_count;        // 0x2c
+    i32 i30;                    // 0x30
+    void *set_creature_lights;  // 0x34
+};
+
+extern APICHARSYS_s *apicharsys;
+extern "C" i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
+extern "C" i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size);
+i32 CharIDFromName(char *name);
+
+// from lb1 gameapi/charconfig_unk.cpp
+static i32 RedirectTextFile(char *text, char *filename, i32 name_size, i32 *char_id) {
+    i32 result = 0;
+    NUFPAR *parser = NuFParCreateMem("redirect", text, 0xffff);
+    if (parser != 0) {
+        while (NuFParGetLine(parser) != 0) {
+            if (Text_StripComments(parser->line_buf, parser->line_buf, 1) == 0) {
+                continue;
+            }
+            if (NuFParGetWord(parser) == 0) {
+                continue;
+            }
+            if (NuStrICmp(parser->word_buf, "txt_file") == 0) {
+                if (result == 0 && NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < name_size) {
+                    NuStrCpy(filename, parser->word_buf);
+                    result = 1;
+                    *char_id = CharIDFromName(filename);
+                }
+            } else if (result != 0) {
+                NuFParDestroy(parser);
+                return 2;
+            }
+        }
+        NuFParDestroy(parser);
+    }
+    return result;
+}
+
+struct CCEffectlb1x00628a40 {
+    i16 character_id; // 0x00
+    i16 f2;           // 0x02
+    i32 f4[10];       // 0x04
+};
+
+struct CHARLAYER_s {
+    char name[0x18];           // 0x00
+    i16 mask_bit;              // 0x18
+    i16 hierarchy_layer_index; // 0x1a
+};
+
+extern char MiniBuffer[32768];
+
+struct GAMECHARACTERDATA_s {
+    i32 (*make_layer_list)(struct CHARACTERMODEL_s *model, i16 *layers,
+                           u32 mask); // 0x00
+    CHARLAYER_s *layers;              // 0x04
+    char *layer_lookup;               // 0x08
+    char *names;                      // 0x0c
+    i32 name_count;                   // 0x10
+    u32 icon_special[3];              // 0x14
+    f32 wheel_front_x;                // 0x20
+    f32 wheel_front_z;                // 0x24
+    f32 wheel_back_x;                 // 0x28
+    f32 wheel_back_z;                 // 0x2c
+    i8 awkward_locator[4];            // 0x30
+    u8 awkward_type[4];               // 0x34
+    f32 awkward_radius[3];            // 0x38
+    u8 pad44[0x48 - 0x44];
+    f32 stop_speed;            // 0x48
+    f32 idle_speed;            // 0x4c
+    f32 tiptoe_speed;          // 0x50
+    f32 walk_speed;            // 0x54
+    f32 run_speed;             // 0x58
+    f32 backwards_factor;      // 0x5c
+    f32 air_gravity;           // 0x60
+    f32 hover_height;          // 0x64
+    f32 jump_speed;            // 0x68
+    f32 jump_duration;         // 0x6c
+    f32 jump_height;           // 0x70
+    f32 jump_2_speed;          // 0x74
+    f32 jump_2_duration;       // 0x78
+    f32 jump_2_height;         // 0x7c
+    f32 acceleration;          // 0x80
+    f32 hover_time;            // 0x84
+    f32 collision_radius;      // 0x88
+    f32 maxheadturn;           // 0x8c
+    f32 maxheadtilt;           // 0x90
+    f32 headrotrate;           // 0x94
+    f32 cloak_up_angle;        // 0x98
+    f32 cloak_down_angle;      // 0x9c
+    f32 viewrange;             // 0xa0
+    f32 heardistance;          // 0xa4
+    f32 max_viewheight;        // 0xa8
+    f32 min_viewheight;        // 0xac
+    f32 turn_rate;             // 0xb0
+    f32 high_speed_turn_rate;  // 0xb4
+    f32 speed_up_time;         // 0xb8
+    f32 slow_down_time;        // 0xbc
+    f32 jump_move_speed_scale; // 0xc0
+    f32 loop_height;           // 0xc4
+    f32 blobshadow_size;       // 0xc8
+    f32 weight;                // 0xcc
+    f32 stun_die_chance;       // 0xd0
+    f32 die_air_punch_chance;  // 0xd4
+    f32 banking;               // 0xd8
+    f32 banking2;              // 0xdc
+    f32 thrust_draw_scale;     // 0xe0
+    u8 pade4[0xf0 - 0xe4];
+
+    union {
+        u32 flags13c; // 0x13c, ability bits (Condition_HasAbility)
+        u8 b13c;      // 0x13c low byte
+
+        struct {
+            u32 : 3;
+            u32 no_tiptoe : 1; // 0x13c bit 3
+            u32 : 3;
+            u32 dont_move_character : 1; // 0x13c bit 7
+            u32 : 4;
+            u32 b13c_12 : 1; // 0x13c bit 12
+            u32 : 8;
+            u32 four_point_suspension : 1; // 0x13c bit 21
+            u32 : 9;
+            u32 b13c_31 : 1; // 0x13c bit 31
+        };
+    }; // 0xf0
+
+    u32 abilities; // 0xf4
+
+    union {
+        u32 flags144; // 0x144
+        u8 b144;      // 0x144 low byte
+
+        struct {
+            u8 pad144[2];
+            u8 b146; // 0x146
+        };
+
+        struct {
+            u32 : 3;
+            u32 b144_3 : 1; // 0x144 bit 3
+        };
+    }; // 0xf8
+
+    union {
+        u32 flags148; // 0x148
+        u8 b148;      // 0x148 low byte
+
+        struct {
+            u32 : 29;
+            u32 on_rails : 1; // 0x148 bit 29
+        };
+    }; // 0xfc
+
+    union {
+        u32 flags14c; // 0x14c, 0x10000000 = Condition_GotGun override
+        u8 b14c;      // 0x14c low byte
+
+        struct {
+            u32 : 13;
+            u32 floating : 1; // 0x14c bit 13
+            u32 flying : 1;   // 0x14c bit 14
+            u32 : 1;
+            u32 b14c_16 : 1; // 0x14c bit 16
+            u32 : 4;
+            u32 b14c_21 : 1; // 0x14c bit 21
+            u32 : 3;
+            u32 b14c_25 : 1; // 0x14c bit 25
+        };
+    }; // 0x100
+
+    u32 layer_mask_special;    // 0x104
+    u32 layer_mask;            // 0x108
+    u32 layer_mask_medium;     // 0x10c
+    u32 layer_mask_low;        // 0x110
+    u32 layer_mask_dead;       // 0x114
+    u32 ride_layers_off;       // 0x118
+    f32 mediumres_swapdist;    // 0x11c
+    f32 lowres_swapdist;       // 0x120
+    u32 shadow_locators;       // 0x124
+    u32 thrust_locators;       // 0x128
+    u32 splat_locators;        // 0x12c
+    f32 ai_update_distance[4]; // 0x130
+    u8 ai_update_interval[4];  // 0x140
+    i16 sfx_misc[6];           // 0x144
+    i16 sfx_die;               // 0x150
+    i16 sfx_hurt;              // 0x152
+    i16 sfx_doomed;            // 0x154
+    i16 sfx_grunt;             // 0x156
+    i16 sfx_engine;            // 0x158
+    i16 sfx_shoot;             // 0x15a
+    u16 sfx_footstep;          // 0x15c
+    i16 sfx_chatter;           // 0x15e
+    i16 sfx_sabre;             // 0x160
+    i16 sfx_punch_hit;         // 0x162
+    i16 sfx_beepbeep;          // 0x164
+    i16 sfx_phobia;            // 0x166
+    i16 sfx_land_normal;       // 0x168
+    i16 s16a;                  // 0x16a
+    i16 weapon_model;          // 0x16c
+    i16 default_items[5];      // 0x16e
+    i16 rider_action;          // 0x178
+    u16 coin_value;            // 0x17a
+    u8 blobshadow_alpha;       // 0x17c
+    i8 grapple_gun_locator;    // 0x17d
+    u8 pad17e[0x180 - 0x17e];
+    i8 weapon_locator[4];       // 0x180
+    i8 weapon_shoot_locator[4]; // 0x184
+    i8 streak_joints[4][2];     // 0x188
+    i8 hand_locators[2];        // 0x190
+    i8 grapple_locator[2];      // 0x192
+    i8 pivot_locator_1;         // 0x194
+    i8 shield_locator;          // 0x195
+    i8 head_locator;            // 0x196
+    i8 collision_locator;       // 0x197
+    i8 thingy_locator;          // 0x198
+    i8 helmet_locator;          // 0x199
+    i8 hat_locator;             // 0x19a
+    i8 throw_locator;           // 0x19b
+    i8 ride_locator;            // 0x19c
+    i8 poo_locator;             // 0x19d
+    i8 boost_locator;           // 0x19e
+    i8 head_joint;              // 0x19f
+
+    union {
+        i8 movement_type; // 0x22b
+        u8 hover_fall_mode;
+    }; // 0x1a0
+
+    i8 backpack_layers[4]; // 0x1a1
+    u8 pad1a5[0x1c4 - 0x1a5];
+    u8 wheel_pivot;     // 0x1c4
+    u8 pad1c5;          // 0x1c5
+    u8 phobias;         // 0x1c6
+    u8 chatter_delay;   // 0x1c7
+    i8 security_guard;  // 0x1c8
+    i8 security_access; // 0x1c9
+    i8 detonator_type;  // 0x1ca
+    u8 layer_count;     // 0x1cb
+};
+
+extern "C" i32 NuFParPushCom2(NUFPAR *parser, void *commands, void *commands2);
+extern NUFPCOMJMP ConfigChar_Keywords[];
+i32 NuFParInterpretWord(NUFPAR *parser);
+extern f32 vehicle_timebase_dist[4];
+extern i32 vehicle_timebase_nframes[4];
+void CharConfig_CalculateJumpStats(float jump_speed, float gravity, float *duration, float *height);
+char *GCData_FindName(char *name);
+extern i32 g_unk00ad08ac;
+
+// from lb1 gameapi/charconfig_unk.cpp
+static i32 FUN_006088d0(i32 character_id, i32 source_id, char *directory, char *filename, VARIPTR *arena, VARIPTR *arena_end, i32 permanent,
+                        char *text, i32 text_length, i32 redirect, NUFPCOMJMP *game_keywords) {
+    i32 copy_id = source_id;
+    i32 redirected = 0;
+    CHARACTERDATA *character = &CDataList[character_id];
+    char redirected_name[64];
+    char path[128];
+    CCEffectlb1x00628a40 effects[33];
+    CHARLAYER_s layers[32];
+    NUFPAR *parser;
+    char *buffer;
+    i32 length;
+    i32 i;
+    i32 bit;
+    i32 layer;
+    if (text != NULL) {
+        buffer = text;
+        length = text_length;
+    } else {
+        if (directory == NULL) {
+            goto done;
+        }
+        NuStrCpy(path, directory);
+        NuStrCat(path, filename);
+        buffer = MiniBuffer;
+        length = NuFileLoadBuffer(path, buffer, 0x8000);
+        if (length <= 0) {
+            goto done;
+        }
+        MiniBuffer[length] = 0;
+        length = Text_StripComments(MiniBuffer, MiniBuffer, 1);
+        if (length <= 0) {
+            goto done;
+        }
+        if (redirect != 0) {
+            redirected = RedirectTextFile(MiniBuffer, redirected_name, sizeof(redirected_name), &copy_id);
+            if (redirected != 0) {
+                NuStrCpy(path, directory);
+                NuStrCat(path, redirected_name);
+                NuStrCat(path, ".txt");
+                length = NuFileLoadBuffer(path, MiniBuffer, 0x8000);
+                if (length > 0) {
+                    MiniBuffer[length] = 0;
+                    length = Text_StripComments(MiniBuffer, MiniBuffer, 1);
+                } else {
+                    redirected = 0;
+                }
+            }
+        }
+    }
+    if (length <= 0) {
+        goto done;
+    }
+
+    CCState00628a70 *state = &CCS;
+    memset(state, 0, sizeof(CCState00628a70));
+    CCS.character_id = (i16)character_id;
+    CCS.source_id = -1;
+    (*(struct CHARACTERDATA **)&CCS.character) = character;
+    (*(struct GAMECHARACTERDATA_s **)&CCS.runtime) = character->game_character;
+    CCS.permanent = permanent;
+    (*(struct CCEffectlb1x00628a40 **)&CCS.effect_scratch) = effects;
+    CCS.arena = arena;
+    CCS.arena_end = arena_end;
+    memset(effects, 0, sizeof(effects));
+    CCS.named_layers = 0;
+    (*(struct CHARLAYER_s **)&CCS.layer_scratch) = layers;
+    if (((GAMECHARACTERDATA_s *)CCS.runtime)->layers == NULL && (character->model_flags & 1) == 0 && arena != NULL && arena_end != NULL) {
+        ((GAMECHARACTERDATA_s *)CCS.runtime)->layers = layers;
+        ((GAMECHARACTERDATA_s *)CCS.runtime)->layer_count = 0;
+        CCS.flags |= 2;
+    } else {
+        CCS.named_layers = ((GAMECHARACTERDATA_s *)CCS.runtime)->layer_count > 0;
+    }
+    if (((CHARACTERDATA *)CCS.character)->animations == NULL && CCS.arena != NULL && CCS.arena_end != NULL) {
+        if (copy_id != -1 && CDataList[copy_id].animations != NULL) {
+            CCS.source_id = (i16)copy_id;
+            ((CHARACTERDATA *)CCS.character)->animations = CDataList[copy_id].animations;
+            ((CHARACTERDATA *)CCS.character)->animation_count = CDataList[copy_id].animation_count;
+            ((CHARACTERDATA *)CCS.character)->effects = (void *)CDataList[copy_id].effects;
+            CCS.flags &= ~0x20;
+        } else {
+            CCS.arena->addr = (CCS.arena->addr + 3) & ~3u;
+            ((CHARACTERDATA *)CCS.character)->animations = (CHARACTERANIM_s *)CCS.arena->addr;
+            CCS.flags |= 0x20;
+        }
+    }
+    (*(struct CHARACTERANIM_s **)&CCS.animations) = ((CHARACTERDATA *)CCS.character)->animations;
+    for (i = 0; i < 4; ++i) {
+        ((GAMECHARACTERDATA_s *)CCS.runtime)->awkward_locator[i] = -1;
+    }
+    parser = NuFParCreateMem("character", buffer, 0xffff);
+    if (parser != NULL) {
+        NuFParPushCom2(parser, ConfigChar_Keywords, game_keywords);
+        while (NuFParGetLine(parser) != 0) {
+            if (NuFParGetWord(parser) != 0) {
+                NuFParInterpretWord(parser);
+            }
+        }
+        NuFParDestroy(parser);
+    }
+    ((CHARACTERDATA *)CCS.character)->model_flags |= 1;
+    if ((CCS.flags & 4) != 0 && (CCS.flags & 0x8) == 0) {
+        ((GAMECHARACTERDATA_s *)CCS.runtime)->high_speed_turn_rate = ((GAMECHARACTERDATA_s *)CCS.runtime)->turn_rate;
+    }
+    if ((CCS.flags & 0x10) == 0 && (((CHARACTERDATA *)CCS.character)->model_flags & 0x2000) != 0) {
+        for (i = 0; i < 4; ++i) {
+            ((GAMECHARACTERDATA_s *)CCS.runtime)->ai_update_distance[i] = vehicle_timebase_dist[i];
+            ((GAMECHARACTERDATA_s *)CCS.runtime)->ai_update_interval[i] = (u8)vehicle_timebase_nframes[i];
+        }
+    }
+    CharConfig_CalculateJumpStats(((GAMECHARACTERDATA_s *)CCS.runtime)->jump_speed, ((GAMECHARACTERDATA_s *)CCS.runtime)->air_gravity,
+                                  &((GAMECHARACTERDATA_s *)CCS.runtime)->jump_duration, &((GAMECHARACTERDATA_s *)CCS.runtime)->jump_height);
+    CharConfig_CalculateJumpStats(((GAMECHARACTERDATA_s *)CCS.runtime)->jump_2_speed, ((GAMECHARACTERDATA_s *)CCS.runtime)->air_gravity,
+                                  &((GAMECHARACTERDATA_s *)CCS.runtime)->jump_2_duration,
+                                  &((GAMECHARACTERDATA_s *)CCS.runtime)->jump_2_height);
+    if ((CCS.flags & 0x20) != 0) {
+        ((CHARACTERDATA *)CCS.character)->animation_count = CCS.animation_count;
+        ((CHARACTERDATA *)CCS.character)->animations[CCS.animation_count].name = NULL;
+        ((CHARACTERDATA *)CCS.character)->animations[CCS.animation_count].animation_id = -1;
+        CCS.animation_count++;
+        CCS.arena->addr = (u32)(character->animations + CCS.animation_count);
+        for (i = 0; i < CCS.animation_count - 1; ++i) {
+            if (((GAMECHARACTERDATA_s *)CCS.runtime)->names == NULL) {
+                ((GAMECHARACTERDATA_s *)CCS.runtime)->names = (char *)CCS.arena->addr;
+                ((GAMECHARACTERDATA_s *)CCS.runtime)->name_count = 0;
+            }
+            char *name = GCData_FindName(CCS.animation_names[i]);
+            if (name != NULL) {
+                ((CHARACTERDATA *)CCS.character)->animations[i].name = name;
+            } else {
+                NuStrCpy((char *)CCS.arena->addr, CCS.animation_names[i]);
+                ((CHARACTERDATA *)CCS.character)->animations[i].name = (char *)CCS.arena->addr;
+                i32 size = NuStrLen(((CHARACTERDATA *)CCS.character)->animations[i].name) + 1;
+                CCS.arena->addr += size;
+                ((GAMECHARACTERDATA_s *)CCS.runtime)->name_count++;
+            }
+        }
+        if (CCS.effect_count > 0) {
+            effects[CCS.effect_count++].character_id = -1;
+            CCS.arena->addr = (CCS.arena->addr + 3) & ~3u;
+            ((CHARACTERDATA *)CCS.character)->effects = (void *)((CCEffectlb1x00628a40 *)CCS.arena->addr);
+            NuMemCpy((CCEffectlb1x00628a40 *)((CHARACTERDATA *)CCS.character)->effects, effects,
+                     CCS.effect_count * sizeof(CCEffectlb1x00628a40));
+            CCS.arena->addr += CCS.effect_count * sizeof(CCEffectlb1x00628a40);
+        }
+    }
+    if ((CCS.flags & 2) != 0) {
+        if (((GAMECHARACTERDATA_s *)CCS.runtime)->layer_count <= 0) {
+            ((GAMECHARACTERDATA_s *)CCS.runtime)->layers = NULL;
+            ((GAMECHARACTERDATA_s *)CCS.runtime)->layer_count = 0;
+        } else {
+            CCS.arena->addr = (CCS.arena->addr + 3) & ~3u;
+            ((GAMECHARACTERDATA_s *)CCS.runtime)->layers = (CHARLAYER_s *)CCS.arena->addr;
+            CCS.arena->addr += ((GAMECHARACTERDATA_s *)CCS.runtime)->layer_count * sizeof(CHARLAYER_s);
+            NuMemCpy(((GAMECHARACTERDATA_s *)CCS.runtime)->layers, ((CHARLAYER_s *)CCS.layer_scratch),
+                     ((GAMECHARACTERDATA_s *)CCS.runtime)->layer_count * sizeof(CHARLAYER_s));
+            ((GAMECHARACTERDATA_s *)CCS.runtime)->layer_lookup = (char *)((i8 *)CCS.arena->addr);
+            CCS.arena->addr += 32;
+            for (bit = 0; bit < 32; ++bit) {
+                for (layer = 0; layer < ((GAMECHARACTERDATA_s *)CCS.runtime)->layer_count; ++layer) {
+                    if (((GAMECHARACTERDATA_s *)CCS.runtime)->layers[layer].mask_bit == bit) {
+                        ((i8 *)((GAMECHARACTERDATA_s *)CCS.runtime)->layer_lookup)[bit] = (i8)layer;
+                    }
+                }
+            }
+        }
+    }
+    if (CCS.arena != NULL && CCS.arena_end != NULL && CCS.arena->addr >= CCS.arena_end->addr) {
+        Unk_00601a20();
+    }
+done:
+    g_unk00ad08ac = 0;
+    return redirected;
+}
+
+extern "C" variptr_u permbuffer_ptr;
+extern "C" variptr_u permbuffer_end;
+extern i32 g_unk00ad08bc;
+
+// from lb1 gameapi/charconfig_unk.cpp
+void CharConfig_ConfigureAll(i32 permanent, NUFPCOMJMP *game_keywords) {
+    i32 size;
+    void *address;
+    void *pak;
+    char path[256];
+    char filename[256];
+    char directory[256];
+    char original_path[256];
+    g_unk00ace9b4 = permanent;
+    if (g_unk00937304 != 0) {
+        if (permanent != 0) {
+            VARIPTR cursor;
+            cursor.addr = superbuffer_end.addr - 0x180000;
+            pak = NuFilePakLoad("chars\\charstxt.fpk", &cursor, superbuffer_end, 4);
+        } else {
+            pak = NULL;
+        }
+    } else {
+        pak = NULL;
+    }
+    CHARACTERDATA *character = CDataList;
+    for (i32 id = 0; id < CHARCOUNT; ++id, ++character) {
+        i32 item;
+        i32 result;
+        i32 end;
+        char saved;
+        if (permanent == 0 && apicharsys->playermodelids[id] == -1) {
+            continue;
+        }
+        NuStrCpy(path, "chars\\");
+        NuStrCat(path, character->dir);
+        NuStrCat(path, "\\");
+        NuStrCpy(directory, path);
+        NuStrCat(path, character->file);
+        NuStrCat(path, ".txt");
+        NuStrCpy(filename, character->file);
+        NuStrCat(filename, ".txt");
+        NuStrCpy(original_path, path);
+        i32 redirect_id = -1;
+        if (pak != NULL) {
+            CharConfigWordDiagnostic(path);
+            item = NuFilePakGetItem(pak, path);
+            if (item != 0) {
+                CharConfigWordDiagnostic();
+                if (NuFilePakGetItemInfo(pak, item, &address, &size) != 0 && size > 0) {
+                    end = size;
+                    saved = ((char *)address)[end];
+                    ((char *)address)[end] = 0;
+                    size = Text_StripComments((char *)address, ConfigBuffer, 1);
+                    ((char *)address)[end] = saved;
+                    if (size <= 0) {
+                        continue;
+                    }
+                    result = RedirectTextFile((char *)address, filename, 64, &redirect_id);
+                    if (result != 0) {
+                        NuStrCat(filename, ".txt");
+                        NuStrCpy(path, directory);
+                        NuStrCat(path, filename);
+                        item = NuFilePakGetItem(pak, path);
+                        if (item == 0 || NuFilePakGetItemInfo(pak, item, &address, &size) == 0 || size <= 0) {
+                            result = 0;
+                        } else {
+                            end = size;
+                            saved = ((char *)address)[end];
+                            ((char *)address)[end] = 0;
+                            size = Text_StripComments((char *)address, ConfigBuffer, 1);
+                            ((char *)address)[end] = saved;
+                            if (size <= 0) {
+                                result = 0;
+                            }
+                        }
+                    }
+                    if (size > 0) {
+                        FUN_006088d0(id, redirect_id, NULL, NULL, &permbuffer_ptr, &permbuffer_end, 1, ConfigBuffer, size, 0,
+                                     game_keywords);
+                    }
+                } else {
+                    CharConfigWordDiagnostic();
+                    continue;
+                }
+            } else {
+                CharConfigWordDiagnostic(path);
+                continue;
+            }
+        } else {
+            if (permanent != 0) {
+                result = FUN_006088d0(id, -1, directory, filename, &permbuffer_ptr, &permbuffer_end, 1, NULL, 0, 1, game_keywords);
+            } else {
+                result = FUN_006088d0(id, -1, directory, filename, NULL, NULL, 0, NULL, 0, 1, game_keywords);
+            }
+        }
+        if (result != 2) {
+            continue;
+        }
+        if (pak != NULL) {
+            item = NuFilePakGetItem(pak, original_path);
+            if (item == 0 || NuFilePakGetItemInfo(pak, item, &address, &size) == 0 || size <= 0) {
+                continue;
+            }
+            end = size;
+            saved = ((char *)address)[end];
+            ((char *)address)[end] = 0;
+            size = Text_StripComments((char *)address, ConfigBuffer, 1);
+            ((char *)address)[end] = saved;
+            if (size <= 0) {
+                continue;
+            }
+            g_unk00ad08ac = 1;
+            FUN_006088d0(id, redirect_id, NULL, NULL, &permbuffer_ptr, &permbuffer_end, 0, ConfigBuffer, size, 0, game_keywords);
+        } else {
+            g_unk00ad08ac = 1;
+            if (permanent != 0) {
+                FUN_006088d0(id, redirect_id, directory, filename, &permbuffer_ptr, &permbuffer_end, 1, NULL, 0, 0, game_keywords);
+            } else {
+                FUN_006088d0(id, redirect_id, directory, filename, NULL, NULL, 0, NULL, 0, 0, game_keywords);
+            }
+        }
+    }
+    if (g_unk00ad08bc > 0) {
+        Unk_00601a20(g_unk00ad08bc);
+    }
+}
+
+struct CCData00628a70;
+struct CCAnimlb1x00628a70;
+struct CCEffectlb1x00628a70;
+struct CHARACTERDATA;
+struct CHARACTERANIM_s;
+struct GameObject_s;
+struct GAMECHARACTERDATA_s;
+extern i32 g_unk00ad08b0;
+extern i32 g_unk00ad08b4;
+extern i32 g_unk00937328;
+extern i32 g_unk00ad08bc;
+void NuMemCpy(void *destination, const void *source, u32 count);
+i32 ActionFromName(const char *name);
+u32 ParseAnimStance(char *name, i32 alternate);
+struct CCEffectlb1x00621390;
+
+struct CCEffectlb1x00621390 {
+    i16 character_id; // 0x00
+    i16 debris_id;    // 0x02
+    i16 action_id;    // 0x04
+    u8 bits_on;       // 0x06
+    u8 bits_off;      // 0x07
+    f32 frame[2];     // 0x08
+    u8 particle_rate; // 0x10
+    u8 rumble : 1;
+    u8 buzz : 1;
+    u8 judder : 1;
+    u8 aim_up : 1;
+    u8 if_not_blending : 1;
+    u8 pad12[0x14 - 0x12];
+    u32 flags;         // 0x14
+    u32 locators;      // 0x18
+    u32 surfaces;      // 0x1c
+    u8 random;         // 0x20
+    u8 particle_count; // 0x21
+    i16 sound_id;      // 0x22
+    f32 minimum;       // 0x24
+    f32 maximum;       // 0x28
+};
+struct CCEffectlb1x00628a40;
+extern i32 g_unklb1x00962fe8;
+
+// from lb1 gameapi/charconfig_unk.cpp
+void FUN_006031b0(NUFPAR *parser) {
+    char name[0x20];
+    u32 st;
+    i32 n;
+
+    if (CCS.animation_count >= 0xf6) {
+        Unk_00601a20(0xf6, ((CHARACTERDATA *)CCS.character) != 0 ? ((CHARACTERDATA *)CCS.character)->file : "NULL");
+        return;
+    }
+    if (NuFParGetWord(parser) == 0) {
+        return;
+    }
+    n = NuStrLen(parser->word_buf);
+    if (n > g_unk00ad08b0) {
+        g_unk00ad08b0 = n;
+    }
+    g_unk00ad08b4++;
+    if (n >= 0x20) {
+        CharConfigWordDiagnostic(parser->word_buf, 0x20);
+        g_unk00ad08bc++;
+        NuMemCpy(name, parser->word_buf, n + 1);
+    } else {
+        NuStrLwr(name, parser->word_buf);
+    }
+    CHARACTERANIM_s e = {0};
+    e.animation_id = -1;
+    e.flags = 6;
+    if ((CCS.flags & 1) && g_unk00937328 != 0) {
+        e.flags |= 8;
+    }
+    e.playback_rate = 0x1e;
+    e.locator = 0xff;
+    e.blend_in_time = 0.2f;
+    e.blend_out_time = 0.2f;
+    while (NuFParGetLine(parser) != 0) {
+        if (NuFParGetWord(parser) == 0) {
+            continue;
+        }
+        if (NuStrICmp(W, "action") == 0) {
+            if (NuFParGetWord(parser) != 0) {
+                e.animation_id = ActionFromName(W);
+            }
+            if (e.animation_id == -1) {
+                return;
+            }
+            continue;
+        } else if (NuStrICmp(W, "bsa") == 0 && g_unk00937328 != 0) {
+            if (NuFParGetWord(parser) == 0) {
+                continue;
+            }
+            if (NuStrICmp(W, "on") == 0) {
+                e.flags |= 8;
+            } else if (NuStrICmp(W, "off") == 0) {
+                e.flags &= ~8;
+            } else {
+                continue;
+            }
+        } else if (NuStrICmp(W, "cycle") == 0) {
+            if (NuFParGetWord(parser) == 0) {
+                continue;
+            }
+            if (NuStrICmp(W, "on") == 0) {
+                e.flags |= 2;
+            } else if (NuStrICmp(W, "off") == 0) {
+                e.flags &= ~2;
+            } else {
+                continue;
+            }
+        } else if (NuStrICmp(W, "type") == 0) {
+            if (NuFParGetWord(parser) == 0) {
+                continue;
+            }
+            if (NuStrICmp(W, "idle") == 0) {
+                e.flags |= 0x10;
+            } else {
+                e.flags &= ~0x10;
+            }
+        } else if (NuStrICmp(W, "fpsec") == 0) {
+            n = NuFParGetInt(parser);
+            if (n < -127) {
+                n = -127;
+            } else if (n > 127) {
+                n = 127;
+            }
+            e.playback_rate = n;
+            continue;
+        } else if (NuStrICmp(W, "blend_in") == 0) {
+            e.blend_in_time = NuFParGetFloat(parser);
+            continue;
+        } else if (NuStrICmp(W, "blend_out") == 0) {
+            e.blend_out_time = NuFParGetFloat(parser);
+            continue;
+        } else if (NuStrICmp(W, "speedmul_speed") == 0) {
+            e.movement_speed = NuFParGetFloat(parser);
+            continue;
+        } else if (NuStrICmp(W, "speedmul_maxfps") == 0) {
+            n = NuFParGetInt(parser);
+            if (n < -127) {
+                n = -127;
+            } else if (n > 127) {
+                n = 127;
+            }
+            e.movement_rate_cap = n;
+            continue;
+        } else if (NuStrICmp(W, "translate") == 0) {
+            ParseFlagOnOff((FlagTarget *)&e, 0x20, parser);
+            continue;
+        } else if (NuStrICmp(W, "can_play_backwards") == 0) {
+            ParseFlagOnOff((FlagTarget *)&e, 0x80, parser);
+            continue;
+        } else if (NuStrICmp(W, "footsteps") == 0) {
+            e.flags |= 0x100;
+            while (NuFParGetWord(parser) != 0) {
+                if (NuStrICmp(W, "off") == 0) {
+                    e.flags &= 0xffffc6ff;
+                    break;
+                } else if (NuStrICmp(W, "4frames") == 0) {
+                    e.flags |= 0x800;
+                } else if (NuStrICmp(W, "judder") == 0) {
+                    e.flags |= 0x1000;
+                } else if (NuStrICmp(W, "shake") == 0) {
+                    e.flags |= 0x2000;
+                }
+            }
+        } else if (NuStrICmp(W, "no_headturn") == 0 || NuStrICmp(W, "headturn_off") == 0) {
+            e.flags |= 0x40;
+        } else if (NuStrICmp(W, "headturn") == 0) {
+            if (NuFParGetWord(parser) != 0 && NuStrICmp(W, "off") == 0) {
+                e.flags |= 0x40;
+            } else {
+                e.flags &= ~0x40;
+            }
+        } else if (NuStrICmp(W, "minreps") == 0) {
+            n = NuFParGetInt(parser);
+            e.minimum_repetitions = abs(n);
+            continue;
+        } else if (NuStrICmp(W, "maxreps") == 0) {
+            n = NuFParGetInt(parser);
+            e.maximum_repetitions = abs(n);
+            continue;
+        } else if (NuStrICmp(W, "speed") == 0 || NuStrICmp(W, "speed_z") == 0 || NuStrICmp(W, "z_speed") == 0) {
+            e.action_speed = NuFParGetFloat(parser);
+            continue;
+        } else if (NuStrICmp(W, "speed_x") == 0 || NuStrICmp(W, "x_speed") == 0) {
+            e.speed_x = NuFParGetFloat(parser);
+            continue;
+        } else if (NuStrICmp(W, "frame") == 0 || NuStrICmp(W, "frame1") == 0 || NuStrICmp(W, "frame_hit") == 0) {
+            e.event_frames[0] = (u8)CC_get_abs_byte_float(parser);
+            continue;
+        } else if (NuStrICmp(W, "frame2") == 0 || NuStrICmp(W, "frame_end") == 0) {
+            e.event_frames[1] = (u8)CC_get_abs_byte_float(parser);
+            continue;
+        } else if (NuStrICmp(W, "frame3") == 0 || NuStrICmp(W, "frame_breakout") == 0 || NuStrICmp(W, "breakout_frame") == 0) {
+            e.event_frames[2] = (u8)CC_get_abs_byte_float(parser);
+            continue;
+        } else if (NuStrICmp(W, "frame4") == 0 || NuStrICmp(W, "frame_settle") == 0) {
+            e.event_frames[3] = (u8)CC_get_abs_byte_float(parser);
+            continue;
+        } else if (NuStrICmp(W, "frame_stop") == 0 || NuStrICmp(W, "stopframe") == 0 || NuStrICmp(W, "stop_frame") == 0) {
+            e.stop_frame = (u8)CC_get_abs_byte_float(parser);
+            continue;
+        } else if (NuStrICmp(W, "put_items_away") == 0) {
+            e.flags |= 0x100000;
+        } else if (NuStrICmp(W, "gun_off") == 0) {
+            e.flags |= 0x100000;
+        } else if (NuStrICmp(W, "gun_on") == 0) {
+            e.flags |= 0x200000;
+        } else if (NuStrICmp(W, "gun") == 0) {
+            if (NuFParGetWord(parser) == 0) {
+                continue;
+            }
+            if (NuStrICmp(W, "on") == 0) {
+                e.flags |= 0x200000;
+            } else if (NuStrICmp(W, "off") == 0) {
+                e.flags |= 0x100000;
+            } else {
+                continue;
+            }
+        } else if (NuStrICmp(W, "locator") == 0) {
+            if (NuFParGetWord(parser) != 0) {
+                n = NuAToI(W);
+                if ((u32)n <= 0x13) {
+                    e.locator = n;
+                }
+            }
+            continue;
+        } else if (NuStrICmp(W, "is_punch") == 0) {
+            ParseFlagOnOff((FlagTarget *)&e, 0x400000, parser);
+            continue;
+        } else if (NuStrICmp(W, "is_kick") == 0) {
+            ParseFlagOnOff((FlagTarget *)&e, 0x800000, parser);
+            continue;
+        } else if (NuStrICmp(W, "is_whip") == 0) {
+            ParseFlagOnOff((FlagTarget *)&e, 0x1000000, parser);
+            continue;
+        } else if (NuStrICmp(W, "extra_character_off") == 0) {
+            ParseFlagOnOff((FlagTarget *)&e, 0x2000000, parser);
+            continue;
+        } else if (NuStrICmp(W, "high") == 0 || NuStrICmp(W, "high_hit") == 0 || NuStrICmp(W, "hit_high") == 0) {
+            ParseFlagOnOff((FlagTarget *)&e, 0x4000000, parser);
+            continue;
+        } else if (NuStrICmp(W, "low") == 0 || NuStrICmp(W, "low_hit") == 0 || NuStrICmp(W, "hit_low") == 0) {
+            ParseFlagOnOff((FlagTarget *)&e, 0x8000000, parser);
+            continue;
+        } else if (NuStrICmp(W, "medium") == 0 || NuStrICmp(W, "medium_hit") == 0 || NuStrICmp(W, "hit_medium") == 0) {
+            e.flags &= ~0x8000000;
+        } else if (NuStrICmp(W, "start_stance") == 0 || NuStrICmp(W, "stance_start") == 0) {
+            if (NuFParGetWord(parser) == 0) {
+                continue;
+            }
+            st = ParseAnimStance(W, 1);
+            if (NuFParGetWord(parser) != 0 && NuStrICmp(W, "off") == 0) {
+                e.flags &= ~st;
+            } else {
+                e.flags |= st;
+            }
+        } else if (NuStrICmp(W, "end_stance") == 0 || NuStrICmp(W, "stance_end") == 0) {
+            if (NuFParGetWord(parser) == 0) {
+                continue;
+            }
+            st = ParseAnimStance(W, 0);
+            if (NuFParGetWord(parser) != 0 && NuStrICmp(W, "off") == 0) {
+                e.flags &= ~st;
+            } else {
+                e.flags |= st;
+            }
+        } else if (NuStrICmp(W, "effect_start") == 0) {
+            if ((CCS.flags & 0x40) && (CCS.flags & 0x20)) {
+                if (CCS.effect_count < 0x20) {
+                    CC_anim_start(parser, (CCEntry00621e10 *)&e, CCS.character_id, (CCEffect00602650 *)CCS.effect_scratch,
+                                  &CCS.effect_count);
+                }
+            } else {
+                while (NuFParGetLine(parser) != 0) {
+                    if (NuFParGetWord(parser) != 0 && NuStrICmp(W, "effect_end") == 0) {
+                        break;
+                    }
+                }
+            }
+            continue;
+        } else if (NuStrICmp(W, "anim_end") == 0) {
+            if (e.animation_id == -1) {
+                return;
+            }
+            FUN_00602ff0((CCEntry00602ff0 *)&e, name);
+            return;
+        }
+    }
+}

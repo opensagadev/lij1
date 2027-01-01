@@ -147,6 +147,57 @@ static void Unk_00632dd0(Unk66e8b0Ent *e) {
     e->f28 = -1;
 }
 
+// from lb1 gameapi/unk_0066e460.cpp
+PLUG_s *Plug_FindNearest(PLUGSYS_s *list, nuvec_s *pos, f32 *out_dist, i32 filter, u32 mask, PLUG_s *only) {
+    if (0) {
+        // Something in this object calls these and the call is optimised out: the
+        // original has a copy of each. Which function it is isn't known.
+        Unk_00632dd0((struct Unk66e8b0Ent *)0);
+    }
+    f32 best = 1e9f;
+    PLUG_s *result = 0;
+    if (list != 0) {
+        PLUG_s *p = list->plugs;
+        i32 i = 0;
+        if (list->count > 0) {
+            do {
+                if (only != 0) {
+                    p = only;
+                    i = list->count;
+                }
+                if (filter) {
+                    if (p->w2c != 0) {
+                        goto next;
+                    }
+                    if (!((*(u8 *)((u8 *)p + 0x26)) & 1)) {
+                        goto next;
+                    }
+                    if (!((*(u8 *)((u8 *)p + 0x26)) & 2)) {
+                        goto next;
+                    }
+                    if (p->s22 != -1 && (u16)(p->s22 & mask) == 0) {
+                        goto next;
+                    }
+                }
+                {
+                    f32 d = NuVecDistSqr(pos, &p->position, 0);
+                    if (d < best) {
+                        best = d;
+                        result = p;
+                    }
+                }
+            next:
+                i++;
+                p++;
+            } while (i < list->count);
+        }
+    }
+    if (out_dist) {
+        *out_dist = best;
+    }
+    return result;
+}
+
 // Keeps Unk_00632dd0 alive and static until its caller is in this file.
 void Unk_InlineUser_00632dd0(Unk66e8b0Ent *e) {
     Unk_00632dd0(e);
@@ -533,4 +584,91 @@ ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id) {
     addtype.fns.add_level_sfx_fn = NULL;
     plug_gizmotype_id = type_id;
     return &addtype;
+}
+
+extern "C" i32 EdFileReadInt(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+extern "C" u16 EdFileReadUnsignedShort(void);
+extern "C" u8 EdFileReadUnsignedChar(void);
+extern "C" char EdFileReadChar(void);
+extern "C" f32 EdFileReadFloat(void);
+
+// from lb1 gameapi/unk_0066e460.cpp
+i32 Plugs_Load(void *world_ptr, void *unused) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    if (world == NULL || world->plug_sys == NULL || world->plug_sys->count != 0) {
+        return 0;
+    }
+    i32 version = EdFileReadInt();
+    i32 count = EdFileReadInt();
+    world->plug_sys->count = count;
+    PLUG *plug = world->plug_sys->plugs;
+    i32 i = 0;
+    if (i >= world->plug_sys->count) {
+        return 1;
+    }
+    do {
+        plug->b3 = 0;
+        plug->s20 = 0;
+        plug->s24 = 0;
+        u8 c;
+        switch (version) {
+            case 1:
+                EdFileRead(plug->name, 0x10);
+                EdFileReadNuVec(&plug->position);
+                plug->s1c = EdFileReadUnsignedShort();
+                plug->s1e = EdFileReadUnsignedShort();
+                c = EdFileReadUnsignedChar();
+                if ((i8)c <= 0) {
+                    plug->s22 = 0;
+                } else {
+                    plug->s22 = 1 << (c - 1);
+                }
+                break;
+            case 2:
+                EdFileRead(plug->name, 0x10);
+                EdFileReadNuVec(&plug->position);
+                plug->s1c = EdFileReadUnsignedShort();
+                plug->s1e = EdFileReadUnsignedShort();
+                c = EdFileReadUnsignedChar();
+                if ((i8)c <= 0) {
+                    plug->s22 = 0;
+                } else {
+                    plug->s22 = 1 << (c - 1);
+                }
+                plug->s20 = EdFileReadUnsignedShort();
+                break;
+            case 3:
+                EdFileRead(plug->name, 0x10);
+                EdFileReadNuVec(&plug->position);
+                plug->s1c = EdFileReadUnsignedShort();
+                plug->s1e = EdFileReadUnsignedShort();
+                plug->s22 = EdFileReadUnsignedShort();
+                plug->s20 = EdFileReadUnsignedShort();
+                break;
+            case 4:
+                EdFileRead(plug->name, 0x10);
+                EdFileReadNuVec(&plug->position);
+                plug->s1c = EdFileReadUnsignedShort();
+                plug->s1e = EdFileReadUnsignedShort();
+                plug->s22 = EdFileReadUnsignedShort();
+                plug->s20 = EdFileReadUnsignedShort();
+                plug->b3 = EdFileReadChar();
+                break;
+            case 5:
+                EdFileRead(plug->name, 0x10);
+                EdFileReadNuVec(&plug->position);
+                plug->s1c = EdFileReadUnsignedShort();
+                plug->s1e = EdFileReadUnsignedShort();
+                plug->s22 = EdFileReadUnsignedShort();
+                plug->s24 = EdFileReadUnsignedShort();
+                plug->s20 = EdFileReadUnsignedShort();
+                plug->b3 = EdFileReadChar();
+                break;
+        }
+        i++;
+        plug++;
+    } while (i < world->plug_sys->count);
+    return 1;
 }

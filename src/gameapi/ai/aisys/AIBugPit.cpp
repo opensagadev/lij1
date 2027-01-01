@@ -21,6 +21,10 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+f32 Unk_InlineUser_006789c0(f32 *v) {
+    return NuVecMagInline(v);
+}
+
 static i32 NuVecInBoxInline(f32 *p, f32 *min, f32 *max) {
     if (p[0] > min[0] && p[0] < max[0] && p[1] > min[1] && p[1] < max[1] && p[2] > min[2] && p[2] < max[2]) {
         return 1;
@@ -4080,6 +4084,275 @@ void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius, f32 below
         antinode->radius = radius;
         antinode->min_y = antinode->position.y - below;
         antinode->max_y = antinode->position.y + above;
+    }
+}
+
+extern f32 g_unk0096f780;
+extern f32 g_unk0096f784;
+extern "C" f32 ai_moveradius;
+
+// from lb1 gameapi/ai/aisys/AIBugPit.cpp
+void AISysCheckAntinode_Circle(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f32 radius) {
+    i32 angle;
+    i32 turn;
+    f32 turn_fraction;
+    i32 max_turn;
+    f32 squared_distance;
+    squared_distance = difference->x * difference->x + difference->z * difference->z;
+    if (squared_distance < radius * radius) {
+        difference->x = object->position.x - antinode->position.x;
+        difference->z = object->position.z - antinode->position.z;
+        angle = NuAtan2D(difference->x, difference->z);
+        difference->x = object->ai->movement_destination.x - antinode->position.x;
+        difference->z = object->ai->movement_destination.z - antinode->position.z;
+        turn = NuAtan2D(difference->x, difference->z);
+        turn = NuAngSub(turn, angle);
+        if (object->ai->antinode_timer > 0.0f) {
+            if (((!object->ai->path_info.on_path && object->ai->path_info.was_on_path) || object->respawn_timer > 1.0f) &&
+                object->ai->antinode_timer < g_unk0096f780) {
+                object->ai->antinode_clockwise = !object->ai->antinode_clockwise;
+                object->ai->antinode_timer = g_unk0096f780 + g_unk0096f784;
+            }
+            if (object->ai->antinode_clockwise) {
+                if (turn < 0) {
+                    turn += 0x10000;
+                }
+            } else if (turn > 0) {
+                turn -= 0x10000;
+            }
+        } else {
+            if (turn > 0) {
+                object->ai->antinode_clockwise = 1;
+            } else {
+                object->ai->antinode_clockwise = 0;
+            }
+        }
+        if ((antinode->game_flags & 2) == 0 && object->ai->antinode_timer < g_unk0096f780) {
+            object->ai->antinode_timer = g_unk0096f780;
+        }
+        turn_fraction = ai_moveradius / radius;
+        max_turn = (i32)(turn_fraction * (f64)10430.378f);
+        if (turn > max_turn) {
+            turn = max_turn;
+        } else if (turn < -max_turn) {
+            turn = -max_turn;
+        }
+        angle = NuAngAdd(angle, turn);
+        difference->x = 0.0f;
+        difference->y = 0.0f;
+        difference->z = radius;
+        NuVecRotateY(difference, difference, angle);
+        object->ai->movement_position.x = difference->x + antinode->position.x;
+        object->ai->movement_position.y = object->ai->movement_destination.y;
+        object->ai->movement_position.z = difference->z + antinode->position.z;
+        object->flags_low |= 0x40000;
+    }
+}
+
+extern f32 g_unk0096f780;
+extern f32 g_unk0096f784;
+
+// from lb1 gameapi/ai/aisys/AIBugPit.cpp
+void FUN_0067f090(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f32 radius) {
+    f32 distance_squared;
+    f32 aspect;
+    NUVEC local_position;
+    NUVEC boundary;
+    i32 angle;
+    NUVEC local_object;
+    NUVEC object_boundary;
+    NUVEC local_destination;
+    i32 object_angle;
+    i32 turn;
+    NUVEC gradient;
+    i32 absolute_turn;
+    f32 scale;
+    f32 outer_distance;
+    distance_squared = (difference->x * difference->x) + (difference->z * difference->z);
+    if (distance_squared < radius * radius) {
+        aspect = antinode->base_height / antinode->base_radius;
+        difference->y = 0.0f;
+        NuVecRotateY(&local_position, difference, -antinode->rotation);
+        angle = NuAtan2D(aspect * local_position.x, local_position.z);
+        boundary.x = NuSinApprox(angle) * antinode->base_radius;
+        boundary.y = 0.0f;
+        boundary.z = NuCosApprox(angle) * antinode->base_height;
+        NuVecNorm(difference, &boundary);
+        NuVecScale(difference, difference, object->ai->mover_height);
+        NuVecAdd(&boundary, &boundary, difference);
+        outer_distance = boundary.x * boundary.x + boundary.z * boundary.z;
+        if (distance_squared < outer_distance) {
+            difference->x = object->position.x - antinode->position.x;
+            difference->y = 0.0f;
+            difference->z = object->position.z - antinode->position.z;
+            NuVecRotateY(&local_object, difference, -antinode->rotation);
+            object_angle = NuAtan2D(aspect * local_object.x, local_object.z);
+            object_boundary.x = NuSinApprox(object_angle) * antinode->base_radius;
+            object_boundary.y = 0.0f;
+            object_boundary.z = NuCosApprox(object_angle) * antinode->base_height;
+            NuVecNorm(difference, &object_boundary);
+            NuVecScale(difference, difference, object->ai->mover_height);
+            NuVecAdd(&object_boundary, &object_boundary, difference);
+            difference->x = object->ai->movement_destination.x - antinode->position.x;
+            difference->y = 0.0f;
+            difference->z = object->ai->movement_destination.z - antinode->position.z;
+            NuVecRotateY(&local_destination, difference, -antinode->rotation);
+            turn = NuAtan2D(aspect * local_destination.x, local_destination.z);
+            turn = NuAngSub(turn, object_angle);
+            if (object->ai->antinode_timer > 0.0f) {
+                if (((!object->ai->path_info.on_path && object->ai->path_info.was_on_path) || object->respawn_timer > 1.0f) &&
+                    object->ai->antinode_timer < g_unk0096f780) {
+                    object->ai->antinode_clockwise = !object->ai->antinode_clockwise;
+                    object->ai->antinode_timer = g_unk0096f780 + g_unk0096f784;
+                }
+                if (object->ai->antinode_clockwise) {
+                    if (turn < 0) {
+                        turn += 0x10000;
+                    }
+                } else if (turn > 0) {
+                    turn -= 0x10000;
+                }
+            } else if (turn > 0) {
+                object->ai->antinode_clockwise = 1;
+            } else {
+                object->ai->antinode_clockwise = 0;
+            }
+            if ((antinode->game_flags & 2) == 0 && object->ai->antinode_timer < g_unk0096f780) {
+                object->ai->antinode_timer = g_unk0096f780;
+            }
+            gradient.x = NuCosApprox(object_angle) * antinode->base_radius;
+            gradient.z = -NuSinApprox(object_angle) * antinode->base_height;
+            if (turn < 0) {
+                gradient.x = -gradient.x;
+                gradient.z = -gradient.z;
+            }
+            absolute_turn = abs(turn);
+            if (absolute_turn < 1820) {
+                scale = absolute_turn / 1820.0;
+                gradient.x *= scale;
+                gradient.z *= scale;
+            }
+            object->ai->movement_position.x = object_boundary.x + gradient.x;
+            object->ai->movement_position.y = 0.0f;
+            object->ai->movement_position.z = object_boundary.z + gradient.z;
+            NuVecRotateY(&object->ai->movement_position, &object->ai->movement_position, antinode->rotation);
+            NuVecAdd(&object->ai->movement_position, &object->ai->movement_position, &antinode->position);
+            object->flags_low |= 0x40000;
+        }
+    }
+}
+
+extern f32 g_unk0096f780;
+extern f32 g_unk0096f784;
+
+// from lb1 gameapi/ai/aisys/AIBugPit.cpp
+void FUN_0067f480(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f32 radius) {
+    i32 corner_angle;
+    NUVEC local_object;
+    f32 scale;
+    i32 object_angle;
+    i32 angle;
+    i32 turn;
+    i32 turn_offset = 0;
+    NUVEC gradient;
+    i32 absolute_turn;
+    f32 distance_x;
+    f32 base_radius;
+    difference->x = object->ai->movement_position.x - antinode->position.x;
+    if (difference->x > radius || difference->x < -radius) {
+        return;
+    }
+    difference->z = object->ai->movement_position.z - antinode->position.z;
+    if (difference->z > radius || difference->z < -radius || object->collision_min_y > antinode->max_y ||
+        antinode->min_y > object->collision_max_y) {
+        return;
+    }
+    NuVecRotateY(difference, difference, -antinode->rotation);
+    distance_x = NuFabs(difference->x);
+    base_radius = antinode->base_radius;
+    if (distance_x < base_radius + object->ai->mover_height && NuFabs(difference->z) < antinode->base_height + object->ai->mover_height) {
+        NUVEC local_destination;
+        f32 antinode_z;
+        u8 game_flags;
+        difference->x = object->position.x - antinode->position.x;
+        difference->y = 0.0f;
+        difference->z = object->position.z - antinode->position.z;
+        NuVecRotateY(&local_object, difference, -antinode->rotation);
+        object_angle = NuAtan2D(local_object.x, local_object.z);
+        difference->x = object->ai->movement_destination.x - antinode->position.x;
+        difference->y = 0.0f;
+        antinode_z = antinode->position.z;
+        difference->z = object->ai->movement_destination.z - antinode_z;
+        NuVecRotateY(&local_destination, difference, -antinode->rotation);
+        turn = NuAtan2D(local_destination.x, local_destination.z);
+        turn = NuAngSub(turn, object_angle);
+        if (object->ai->antinode_timer > 0.0f) {
+            if (((!object->ai->path_info.on_path && object->ai->path_info.was_on_path) || object->respawn_timer > 1.0f) &&
+                object->ai->antinode_timer < g_unk0096f780) {
+                object->ai->antinode_clockwise = !object->ai->antinode_clockwise;
+                object->ai->antinode_timer = g_unk0096f780 + g_unk0096f784;
+            }
+            if (object->ai->antinode_clockwise) {
+                if (turn < 0) {
+                    turn_offset = 0x10000;
+                }
+            } else if (turn > 0) {
+                turn_offset = -0x10000;
+            }
+        } else if (turn > 0) {
+            object->ai->antinode_clockwise = 1;
+        } else {
+            object->ai->antinode_clockwise = 0;
+        }
+        game_flags = antinode->game_flags;
+        if ((game_flags & 2) == 0 && object->ai->antinode_timer < g_unk0096f780) {
+            object->ai->antinode_timer = g_unk0096f780;
+        }
+        corner_angle = NuAtan2D(antinode->base_radius, antinode->base_height);
+        angle = NuAngAdd(object_angle, 0);
+
+        if (angle > 0x8000 - corner_angle) {
+            gradient.x = -1.0f;
+            gradient.z = 0.0f;
+            object->ai->movement_position.x = (object->ai->mover_height + antinode->base_radius) * NuSinApprox(angle);
+            object->ai->movement_position.z = -(object->ai->mover_height + antinode->base_height);
+        } else if (angle > corner_angle) {
+            gradient.x = 0.0f;
+            gradient.z = -1.0f;
+            object->ai->movement_position.x = object->ai->mover_height + antinode->base_radius;
+            object->ai->movement_position.z = NuCosApprox(angle) * (object->ai->mover_height + antinode->base_height);
+        } else if (angle > -corner_angle) {
+            gradient.x = 1.0f;
+            gradient.z = 0.0f;
+            object->ai->movement_position.x = (object->ai->mover_height + antinode->base_radius) * NuSinApprox(angle);
+            object->ai->movement_position.z = object->ai->mover_height + antinode->base_height;
+        } else if (angle > corner_angle - 0x8000) {
+            gradient.x = 0.0f;
+            gradient.z = 1.0f;
+            object->ai->movement_position.x = -(object->ai->mover_height + antinode->base_radius);
+            object->ai->movement_position.z = NuCosApprox(angle) * (object->ai->mover_height + antinode->base_height);
+        } else {
+            gradient.x = -1.0f;
+            gradient.z = 0.0f;
+            object->ai->movement_position.x = (object->ai->mover_height + antinode->base_radius) * NuSinApprox(angle);
+            object->ai->movement_position.z = -(object->ai->mover_height + antinode->base_height);
+        }
+        if (turn + turn_offset < 0) {
+            gradient.x = -gradient.x;
+            gradient.z = -gradient.z;
+        }
+        absolute_turn = abs(turn);
+        if (absolute_turn < 1820) {
+            scale = absolute_turn / 1820.0;
+            gradient.x *= scale;
+            gradient.z *= scale;
+        }
+        object->ai->movement_position.x += gradient.x;
+        object->ai->movement_position.y = 0.0f;
+        object->ai->movement_position.z += gradient.z;
+        NuVecRotateY(&object->ai->movement_position, &object->ai->movement_position, antinode->rotation);
+        NuVecAdd(&object->ai->movement_position, &object->ai->movement_position, &antinode->position);
+        object->flags_low |= 0x40000;
     }
 }
 
@@ -11214,6 +11487,19 @@ void FUN_0068fe60(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks
     } else {
         AIRetreatFromDestinationPath(system, packet, object, checks);
     }
+}
+
+Unk00686350 *FUN_006900b0(VARIPTR *buf, VARIPTR *buf_end, i32 count) {
+    Unk00686350 *list = (Unk00686350 *)AISysBufferAlloc(buf, buf_end, sizeof(Unk00686350));
+    if (list != NULL) {
+        memset(list, 0, sizeof(Unk00686350));
+        list->items = (char *)AISysBufferAlloc(buf, buf_end, count * 0x30);
+        if (list->items != NULL) {
+            list->count = count;
+            FUN_00686350(list);
+        }
+    }
+    return list;
 }
 
 void AISysCharacterMovement(AISYS *a_, AIPACKET *self_, APIOBJECT *tgt_, f32 d) {

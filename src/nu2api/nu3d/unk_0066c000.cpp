@@ -288,6 +288,37 @@ void PCShaderObjectInitHLSLPc(NUSHADEROBJECT *shader, const u32 *key, i32 index,
     }
 }
 
+struct Objlb1x00694630;
+
+struct Objlb1x00694630 {
+    u8 pad0[0x5b0 - 0x0];
+    IDirect3DVertexShader9 *a; // 0x5b0
+    IDirect3DPixelShader9 *b;  // 0x5b4
+};
+
+struct IDirect3DVertexShader9 : public D3dxUnknown {};
+
+// from lb1 nu2api/nu3d/unk_006949d0.cpp
+static void ReleaseCom(IDirect3DVertexShader9 **p) {
+    if (*p) {
+        (*p)->Release();
+        *p = 0;
+    }
+}
+
+struct IDirect3DPixelShader9 : public D3dxUnknown {};
+
+void FUN_0066d6e0(void *p);
+
+// from lb1 nu2api/nu3d/unk_006949d0.cpp
+void FUN_0066bc60(Objlb1x00694630 *o) {
+    NudxFw_D3DBeginCriticalSection();
+    ReleaseCom(&o->a);
+    ReleaseCom((IDirect3DVertexShader9 **)&o->b);
+    NudxFw_D3DEndCriticalSection();
+    FUN_0066d6e0(o);
+}
+
 struct Obj0066bc60_66bc60 {
     u8 gap0[0x5b0 - 0x0];
     IDirect3DVertexShader9 *a;
@@ -328,6 +359,28 @@ void ShaderParamSetValuesByIndex(ShaderParamTableView *t, i32 index, i32 first_e
                 break;
             case 3:
                 p->SetMatrixValues(first_element, count, values);
+                break;
+            case 4:
+                return;
+            default:
+                break;
+        }
+    }
+}
+
+// from lb1 nu2api/nu3d/unk_006949d0.cpp
+void FUN_0066bd40(ShaderParamTableView *t, i32 index, i32 first_element, i32 count, const f32 *values) {
+    PC_SHADER_PARAMETER_LOCAL *p = &t->params[index];
+    if (p->register_index >= 0) {
+        switch ((i32)(p->metadata << 4) >> 28) {
+            case 1:
+                p->SetValues(first_element, count, values);
+                break;
+            case 2:
+                p->SetClassValues(first_element, count, values);
+                break;
+            case 3:
+                p->SetTransposedMatrixValues(first_element, count, values);
                 break;
             case 4:
                 return;
@@ -517,7 +570,9 @@ void FUN_0066b860(char *shader);
 struct NuShaderObject {
     i32 unk_00;
     i32 refs; // 0x04
-    u8 pad8[0x5bc - 0x8];
+    u32 key;
+    u8 padc[0x5b8 - 0xc];
+    u32 flags;
     NuShaderObject();
     ~NuShaderObject();
     void InitHLSL(const u32 *key, i32 index, const char *vertex_source, i32 vertex_length, const char *pixel_source, i32 pixel_length,
@@ -558,6 +613,14 @@ class HLSLShaderBuilder : public Unk671b40Obj {
     virtual void SetSaveDirectory(const char *dir);
     virtual void SetProfile(i32 profile, i32 major, i32 minor);
     virtual void SetForceMode(i32 force);
+    void buildShaderCode(ShaderMtlDescFilter *filter, ShaderCompilerBufferAllocator *vertex, ShaderCompilerBufferAllocator *pixel);
+    bool compileInto(const char *source, i32 length);
+
+    u8 pad4[0x20c - 0x4];
+    UnkNameList names; // 0x20c
+    u8 padnames[0xc70 - 0x20c - sizeof(UnkNameList)];
+    i32 profile; // 0xc70
+    u8 padc74[0xcc0 - 0xc74];
 };
 
 HLSLShaderBuilder::HLSLShaderBuilder(VirtualStackAllocator &a) : Unk671b40Obj((Unk671b40VSA &)a, 0) {
@@ -833,8 +896,6 @@ i32 Unk_0066c1d0(void) {
     return PCDeviceHardwareVertexProcessingPC;
 }
 
-void NuShaderObjectIncRef(NuShaderObject *shader);
-
 // The slots of the shader manager; the derived class compiles into them.
 template <class T> class ShaderManagerTemplate {
   public:
@@ -845,7 +906,7 @@ template <class T> class ShaderManagerTemplate {
     ShaderManagerTemplate() {
         f163788 = 0;
         current = -1;
-        NuShaderObjectIncRef(&slots[0]);
+        slots[0].AddRef();
     }
 
     virtual ~ShaderManagerTemplate() {
@@ -897,7 +958,7 @@ void ShaderManagerHLSL::AdaptDescriptor(nushadermtldesc_s *shader_desc, numtl_s 
     }
     desc->flags &= 0xffbfffff;
     desc->layer_flags &= 0xfffdffff;
-    switch (*(i32 *)((char *)compiler + 0xc70)) {
+    switch (compiler->profile) {
         case 3:
             desc->flags &= 0xff77dffb;
             desc->layer_flags &= 0xe7fadffb;
@@ -1019,6 +1080,68 @@ void ShaderManagerHLSL::AdaptDescriptor(nushadermtldesc_s *shader_desc, numtl_s 
 
 struct Obj00694660;
 void FUN_0066bc60(Obj00694660 *o) throw();
+void FUN_0066b270(u32 *out, ShaderMtlDescFilter *filter, i32 pixel_stage);
+
+bool ShaderManagerHLSL::CreateShader(ShaderMtlDescFilter *filter, bool c, NuShaderObject *slot, u32 key) {
+    u32 key2 = 0;
+    char *f = (char *)filter;
+    FUN_0066b270(&key2, filter, c != 0);
+    a.Clear();
+    b.Clear();
+    compiler->buildShaderCode(filter, &a, &b);
+    // The original tests the pixel text here: VC8 removes the branch late, but
+    // the text stays in ebp and is loaded before the first push.
+    i32 pixel_length = b.GetLength();
+    PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)slot, &key2, key, a.GetData(), a.GetLength(), b.GetData() != NULL ? b.GetData() : NULL,
+                             pixel_length, compiler->profile);
+
+    struct Bits {
+        u32 b0 : 1;
+        u32 b1 : 1;
+        u32 b2 : 1;
+        u32 b3 : 1;
+        u32 b4 : 1;
+        u32 b5 : 1;
+        u32 b6 : 1;
+    };
+
+    Bits *bits = (Bits *)&slot->flags;
+    bits->b0 = f[0x10] == 0;
+    bits->b1 = f[0x12] != 0;
+    u8 v2;
+    if (f[0x10]) {
+        v2 = 0;
+    } else {
+        v2 = *(u8 *)(*(char **)f + 0x1ba) & 1;
+    }
+    bits->b2 = v2;
+    bits->b3 = f[0x15] != 0;
+    bits->b4 = f[0x14] != 0;
+    bits->b5 = f[0x10] != 0;
+    bits->b6 = f[0x17] != 0;
+    return true;
+}
+
+inline void *operator new(size_t size, VirtualStackAllocator &a, i32 = 0) throw() {
+    return a.Alloc(size);
+}
+
+void operator delete(void *, VirtualStackAllocator &, i32);
+
+extern u8 g_unk009cc4c8;
+extern char g_unk0093c2a0[0x2fb7d];
+
+// from lb1 nu2api/nu3d/unk_00695180.cpp
+ShaderManagerHLSL::ShaderManagerHLSL(VirtualStackAllocator &allocator) : a(0x10000, true), b(0x10000, true) {
+    compiler = new (allocator) HLSLShaderBuilder(allocator);
+    compiler->SetSaveDirectory("C:\\genShaders");
+    compiler->SetIncludeDirectories("./shaders;../nu2api/shaderBuilder;C:\\projects\\nu2api\\shaderBuilder");
+    compiler->compileInto(g_unk0093c2a0, sizeof(g_unk0093c2a0) - 1);
+    compiler->SetProfile(PCDeviceHardwareVertexProcessingPC, 8, 2);
+    compiler->names.FUN_0066f440("skinMatrix", 8);
+    compiler->names.FUN_0066f440("blendShapes", 8);
+    compiler->SetForceMode(g_unk009cc4c8);
+}
 
 // from lb1 nu2api/nu3d/unk_006951b0.cpp
 ShaderManagerHLSL::~ShaderManagerHLSL() {
@@ -1029,32 +1152,236 @@ ShaderManagerHLSL::~ShaderManagerHLSL() {
     }
 }
 
-struct Unk6954e0Ent {
-    char pad0[8];
-    i32 count;
-    i32 kind;
-    u32 flags;
-    u32 reg;
-    i32 mode;
-    char data[0x40];
+// The declaration the other files have; the caller sees that `out_index` does not escape.
+struct Unk00692f20Mgr {
+    char pad0[4];
+    NuShaderObject slots[1000];
+    int cur; // 0x166664
+    Obj00694660 *Alloc(int *out_index);
 };
+
+inline Obj00694660 *Unk00692f20Mgr::Alloc(int *out_index) {
+    i32 i;
+    for (i = cur + 1; i < 1000; ++i) {
+        if (slots[i].refs <= 0) {
+            cur = i;
+            FUN_0066bc60((Obj00694660 *)&slots[i]);
+            *out_index = i;
+            return (Obj00694660 *)&slots[i];
+        }
+    }
+    for (i = 0; i < cur; ++i) {
+        if (slots[i].refs <= 0) {
+            cur = i;
+            FUN_0066bc60((Obj00694660 *)&slots[i]);
+            *out_index = i;
+            return (Obj00694660 *)&slots[i];
+        }
+    }
+    return 0;
+}
+
+void ShaderManagerHLSL::BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length,
+                                               const char *pixel_text, i32 pixel_length) {
+    u32 key = 0;
+    FUN_0066b110(&key, layers.flags, layers.selectors);
+    NuShaderObject *shader = NULL;
+    for (i32 i = 0; i < 1000; i++) {
+        if (key == slots[i].key) {
+            shader = &slots[i];
+            break;
+        }
+    }
+    i32 index;
+    if (shader != NULL) {
+        index = shader->unk_00;
+        FUN_0066bc60((Obj00694660 *)shader);
+    } else {
+        shader = (NuShaderObject *)((Unk00692f20Mgr *)this)->Alloc(&index);
+    }
+    PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)shader, &key, index, vertex_text, vertex_length, pixel_text, pixel_length,
+                             compiler->profile);
+}
+
+struct ShaderUniformEntry {
+    u8 pad0[0x8];
+    i32 count;       // 0x08
+    i32 kind;        // 0x0c
+    u32 flags;       // 0x10
+    u32 reg;         // 0x14
+    i32 mode;        // 0x18
+    char data[0x40]; // 0x1c
+};
+
 struct ShaderUniformRecord;
 extern ShaderUniformRecord ShaderUniformRecords[118];
-char *FUN_006930a0(void);
+char *FUN_0066a6a0(void);
 
+// What is left of a report on uniforms of more than four registers.
 template <class T> void Unk_006951a0(T *shader) {
 }
 
-struct Unk_00694b60_s {
-    u8 unk_00[0x1c];
-    Unk_00694b60Elem elems[1]; // 0x1c
-};
+static i32 ShaderParamIsBound(ShaderParamTableView *table, i32 index) {
+    return table->params[index].register_index >= 0;
+}
 
-i32 Unk_00694b60(Unk_00694b60_s *p, i32 index);
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 count);
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
+void NuMtxTranspose(numtx_s *out, numtx_s *in);
 
-void FUN_00694740(struct ShaderParamTableView *t, i32 index, i32 first_element, i32 count, const f32 *values);
+void ShaderManagerHLSL::FUN_0066cae0(u32 idx, f32 *data) {
+    ShaderUniformEntry *uniform = &((ShaderUniformEntry *)ShaderUniformRecords)[idx];
+    if (compiler->profile != 4) {
+        if (uniform->mode != 0 || FUN_0066a6a0() == NULL) {
+            if (uniform->count <= 4) {
+                memcpy(uniform->data, data, uniform->count * 16);
+            } else {
+                Unk_006951a0(FUN_0066a6a0());
+            }
+        }
+        if ((uniform->mode == 0 || uniform->mode == 2) && FUN_0066a6a0() != NULL) {
+            char *bound = FUN_0066a6a0();
+            if (ShaderParamIsBound((ShaderParamTableView *)bound, idx)) {
+                ShaderParamSetValuesByIndex((ShaderParamTableView *)FUN_0066a6a0(), idx, 0, 1, data);
+            }
+        }
+        return;
+    }
+    f32 transposed[16];
+    const f32 *submitted;
+    if (uniform->kind == 4) {
+        NuMtxTranspose((numtx_s *)transposed, (numtx_s *)data);
+        submitted = transposed;
+    } else {
+        submitted = data;
+    }
+    switch (uniform->flags & 3) {
+        case 3:
+            PCDeviceSetVertexShaderConstantsF(uniform->reg, submitted, uniform->count);
+            PCDeviceSetPixelShaderConstantsF(uniform->reg, submitted, uniform->count);
+            break;
+        case 2:
+            PCDeviceSetPixelShaderConstantsF(uniform->reg, submitted, uniform->count);
+            break;
+        case 1:
+            PCDeviceSetVertexShaderConstantsF(uniform->reg, submitted, uniform->count);
+            break;
+    }
+}
+
+void ShaderManagerHLSL::FUN_0066cc10(u32 idx, u32 off, f32 *data) {
+    ShaderUniformEntry *e = &((ShaderUniformEntry *)ShaderUniformRecords)[idx];
+    f32 tmp[16];
+    if (compiler->profile != 4) {
+        if (e->mode != 0 || FUN_0066a6a0() == 0) {
+            if (e->count <= 4) {
+                memcpy(e->data, data, e->count << 4);
+            } else {
+                Unk_006951a0(FUN_0066a6a0());
+            }
+        }
+        if (e->mode == 0 || e->mode == 2) {
+            if (FUN_0066a6a0() != 0 && ShaderParamIsBound((ShaderParamTableView *)FUN_0066a6a0(), idx)) {
+                ShaderParamSetValuesByIndex((ShaderParamTableView *)FUN_0066a6a0(), idx, off, 1, data);
+            }
+        }
+        return;
+    }
+    f32 *src;
+    if (e->kind == 4) {
+        NuMtxTranspose((numtx_s *)tmp, (numtx_s *)data);
+        src = tmp;
+    } else {
+        src = data;
+    }
+    switch (e->flags & 3) {
+        case 1:
+            PCDeviceSetVertexShaderConstantsF(e->reg + off, src, e->kind);
+            break;
+        case 2:
+            PCDeviceSetPixelShaderConstantsF(e->reg + off, src, e->kind);
+            break;
+        case 3:
+            PCDeviceSetVertexShaderConstantsF(e->reg + off, src, e->kind);
+            PCDeviceSetPixelShaderConstantsF(e->reg + off, src, e->kind);
+            break;
+    }
+}
+
+void ShaderManagerHLSL::FUN_0066cd60(u32 idx, u32 first, i32 count, f32 *data) {
+    ShaderUniformEntry *e = &((ShaderUniformEntry *)ShaderUniformRecords)[idx];
+    f32 tmp[16][16];
+    if (compiler->profile != 4) {
+        if (e->mode != 0 || FUN_0066a6a0() == 0) {
+            if (e->count <= 4) {
+                memcpy(e->data, data, e->count << 4);
+            } else {
+                Unk_006951a0(FUN_0066a6a0());
+            }
+        }
+        if (e->mode == 0 || e->mode == 2) {
+            if (FUN_0066a6a0() != 0 && ShaderParamIsBound((ShaderParamTableView *)FUN_0066a6a0(), idx)) {
+                ShaderParamSetValuesByIndex((ShaderParamTableView *)FUN_0066a6a0(), idx, first, count, data);
+            }
+        }
+        return;
+    }
+    f32 *src;
+    if (e->kind == 4) {
+        f32 *matrices = data;
+        for (i32 i = 0; i < count; i++) {
+            NuMtxTranspose((numtx_s *)tmp[i], (numtx_s *)matrices);
+            matrices += 16;
+        }
+        first *= 4;
+        src = tmp[0];
+    } else {
+        src = data;
+    }
+    switch (e->flags & 3) {
+        case 1:
+            PCDeviceSetVertexShaderConstantsF(e->reg + first, src, e->kind * count);
+            break;
+        case 2:
+            PCDeviceSetPixelShaderConstantsF(e->reg + first, src, e->kind * count);
+            break;
+        case 3:
+            PCDeviceSetVertexShaderConstantsF(e->reg + first, src, e->kind * count);
+            PCDeviceSetPixelShaderConstantsF(e->reg + first, src, e->kind * count);
+            break;
+    }
+}
+
+void ShaderManagerHLSL::FUN_0066cf20(u32 idx, u32 first, i32 count, f32 *data) {
+    ShaderUniformEntry *e = &((ShaderUniformEntry *)ShaderUniformRecords)[idx];
+    if (compiler->profile != 4) {
+        if (e->mode != 0 || FUN_0066a6a0() == 0) {
+            if (e->count <= 4) {
+                memcpy(e->data, data, e->count << 4);
+            } else {
+                Unk_006951a0(FUN_0066a6a0());
+            }
+        }
+        if (e->mode == 0 || e->mode == 2) {
+            if (FUN_0066a6a0() != 0 && ShaderParamIsBound((ShaderParamTableView *)FUN_0066a6a0(), idx)) {
+                FUN_0066bd40((ShaderParamTableView *)FUN_0066a6a0(), idx, first, count, data);
+            }
+        }
+        return;
+    }
+    switch (e->flags & 3) {
+        case 1:
+            PCDeviceSetVertexShaderConstantsF(e->reg + first, data, e->kind * count);
+            break;
+        case 2:
+            PCDeviceSetPixelShaderConstantsF(e->reg + first, data, e->kind * count);
+            break;
+        case 3:
+            PCDeviceSetVertexShaderConstantsF(e->reg + first, data, e->kind * count);
+            PCDeviceSetPixelShaderConstantsF(e->reg + first, data, e->kind * count);
+            break;
+    }
+}
 
 template <class T> struct ShaderManagerTemplate_66c740 {
     virtual bool CreateShader(const struct PC_SHADER_MATERIAL_FILTER *filter, bool a, T *shader, i32 b);

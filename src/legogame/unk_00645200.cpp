@@ -1,6 +1,7 @@
 // legogame/unk_00645200.cpp: ported from lb1.
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
+#include "lb1/nu2api/nu3d/numtl.h"
 #include <string.h>
 
 // Raw view of AREADATA_s.
@@ -90,6 +91,19 @@ struct WMCOLOUR_s {
     f32 r, g, b;
 };
 
+// One print of the trail between two locations.
+struct WorldMapFootstep { // size 0x40
+    WorldMapFootstep();
+    WorldMapFootstep(i32 id, VuVec *pos, VuVec *dir);
+    WorldMapFootstep &operator=(const WorldMapFootstep &o);
+    void Update(f32 dt);
+
+    i32 id;    // 0x00, -1 = free
+    VuVec pos; // 0x10
+    VuVec dir; // 0x20
+    f32 time;  // 0x30
+};
+
 void VuVec::SetOrigin() {
     x = 0.0f;
     y = 0.0f;
@@ -139,6 +153,20 @@ struct Unk_006452b0 {
 Unk_006452b0 *Unk_006452b0::Clear6c(void) {
     field_6c = -1;
     return this;
+}
+
+WorldMapFootstep::WorldMapFootstep(i32 id, VuVec *pos, VuVec *dir) {
+    this->id = id;
+    this->pos = *pos;
+    VuVec &d = this->dir;
+    d = *dir;
+    NuVecNorm((struct nuvec_s *)&d, (struct nuvec_s *)&d);
+    d.w = 1.0f;
+    time = 0.0f;
+}
+
+void WorldMapFootstep::Update(f32 dt) {
+    time += dt;
 }
 
 struct Unk_00645330_s {
@@ -232,6 +260,10 @@ i32 Unk_006453c0_s::Get() {
 struct nugscn_s;
 
 struct WORLDINFO_s;
+
+extern "C" void NuMtlUpdate(numtl_s *mtl);
+extern "C" void NuTexDestroy(i32 tid);
+extern "C" i32 NuTexRead(char *name, variptr_u *buffer, variptr_u buffer_end);
 
 typedef struct nufpar_s {
     char *file_buf;             // 0x00
@@ -360,43 +392,84 @@ class WorldMapBase {
     void FUN_00646cd0();
     void SetMap(i32 map);
     void Initialise(variptr_u *buf, variptr_u *end);
+    WorldMapBase();
+    void ResetFootsteps();
+    VuVec GetDefaultCameraPosition() const;
+    void ZoomFull(f32 duration);
+    void UpdatePointer(f32 dt);
+    void UpdatePlayback(f32 dt);
+    void UpdateCamera(f32 dt);
+    void UpdateFootsteps(f32 dt);
+    void Update(f32 dt);
+    void FUN_00652290();
+    void InitializePerm(variptr_u *buf, variptr_u *end);
+    void ToggleInteractive(i32 a, i32 b);
 
-    i32 i0;                            // 0x000
-    char *buffer_start;                // 0x004
-    char *buffer;                      // 0x008
-    char *buffer_end;                  // 0x00c
-    i32 textures[6];                   // 0x010
-    i32 i28;                           // 0x028
-    u32 texture_count;                 // 0x02c
-    i32 mode;                          // 0x030
-    u8 pad034[0x40 - 0x34];            //
-    WorldMapInfo maps[6];              // 0x040
-    i32 map;                           // 0x388
-    i32 map_count;                     // 0x38c
-    i32 fade_mode;                     // 0x390: 1 in, 2 out, 3 to a location, 4 full
-    f32 fade_from;                     // 0x394
-    f32 alpha;                         // 0x398
-    f32 fade_end;                      // 0x39c
-    f32 zoom_rate;                     // 0x3a0
-    f32 zoom_scale;                    // 0x3a4
-    VuVec zoom_from;                   // 0x3b0
-    VuVec zoom_to;                     // 0x3c0
-    f32 fade_target;                   // 0x3d0
-    f32 fade_duration;                 // 0x3d4
-    i32 i3d8;                          // 0x3d8
-    u8 pad3dc[0x3e4 - 0x3dc];          //
-    f32 f3e4;                          // 0x3e4
-    u8 pad3e8[0x400 - 0x3e8];          //
-    VuVec camera_pos;                  // 0x400
-    f32 f410;                          // 0x410
-    u8 pad414[0x680 - 0x414];          //
-    i32 i680;                          // 0x680
-    i32 i684;                          // 0x684
-    u8 pad688[0x6d0 - 0x688];          //
-    i32 hover_location;                // 0x6d0
-    u8 pad6d4[0x6f4 - 0x6d4];          //
-    numtl_s *materials[2];             // 0x6f4
-    u8 pad6fc[0x710 - 0x6fc];          //
+    i32 i0;                   // 0x000
+    char *buffer_start;       // 0x004
+    variptr_u buffer;         // 0x008
+    char *buffer_end;         // 0x00c
+    i32 textures[6];          // 0x010
+    i32 i28;                  // 0x028
+    u32 texture_count;        // 0x02c
+    i32 mode;                 // 0x030
+    i32 i34;                  // 0x034
+    f32 line_width;           // 0x038
+    f32 fade_time;            // 0x03c
+    WorldMapInfo maps[6];     // 0x040
+    i32 map;                  // 0x388
+    i32 map_count;            // 0x38c
+    i32 fade_mode;            // 0x390: 1 in, 2 out, 3 to a location, 4 full
+    f32 fade_from;            // 0x394
+    f32 alpha;                // 0x398
+    f32 fade_end;             // 0x39c
+    f32 zoom_rate;            // 0x3a0
+    f32 zoom_scale;           // 0x3a4
+    VuVec zoom_from;          // 0x3b0
+    VuVec zoom_to;            // 0x3c0
+    f32 fade_target;          // 0x3d0
+    f32 fade_duration;        // 0x3d4
+    i32 i3d8;                 // 0x3d8
+    u8 pad3dc[0x3e4 - 0x3dc]; //
+    f32 f3e4;                 // 0x3e4
+    u8 pad3e8[0x400 - 0x3e8]; //
+    VuVec camera_pos;         // 0x400
+    f32 f410;                 // 0x410
+    u8 pad414[0x41c - 0x414];
+    i32 footstep_count;          // 0x41c
+    i32 i420;                    // 0x420
+    WorldMapFootstep steps[8];   // 0x430
+    i32 i630;                    // 0x630
+    u8 pad634[0x640 - 0x634];    //
+    VuVec v640;                  // 0x640
+    f32 f650;                    // 0x650
+    f32 f654;                    // 0x654
+    f32 f658;                    // 0x658
+    u8 pad65c[0x674 - 0x65c];    //
+    i32 i674;                    // 0x674
+    f32 f678;                    // 0x678
+    f32 f67c;                    // 0x67c
+    i32 i680;                    // 0x680
+    i32 i684;                    // 0x684
+    f32 f688;                    // 0x688
+    f32 f68c;                    // 0x68c
+    VuVec v690;                  // 0x690
+    u8 pad6a0[0x6b0 - 0x6a0];    //
+    VuVec pointer_pos;           // 0x6b0
+    VuVec pointer_velocity;      // 0x6c0
+    i32 hover_location;          // 0x6d0
+    f32 input_y;                 // 0x6d4
+    f32 input_x;                 // 0x6d8
+    u8 pad6dc[0x6e0 - 0x6dc];    //
+    numtl_s *magnifier_material; // 0x6e0
+    numtl_s *m6e4;               // 0x6e4
+    numtl_s *m6e8;               // 0x6e8
+    numtl_s *m6ec;               // 0x6ec
+    numtl_s *m6f0;               // 0x6f0
+    numtl_s *materials[2];       // 0x6f4
+    numtl_s *m6fc;               // 0x6fc
+    i32 i700;                    // 0x700
+    u8 pad704[0x710 - 0x704];
     WorldMapLocation location_pool[1]; // 0x710, its length is not known
 };
 
@@ -613,6 +686,14 @@ void WorldMapBase::UpdateLocationNodesScale(f32 dt, i32 reset) {
     }
 }
 
+WorldMapFootstep &WorldMapFootstep::operator=(const WorldMapFootstep &o) {
+    id = o.id;
+    pos = o.pos;
+    dir = o.dir;
+    time = o.time;
+    return *this;
+}
+
 WorldMapLocation *WorldMapBase::GetLocation(WMAREA_s const *area, i32 *map) {
     for (i32 m = 0; m < map_count; m++) {
         for (u32 i = 0; i < (u32)maps[m].count; i++) {
@@ -807,8 +888,8 @@ void WorldMapBase::FUN_00646cd0() {
 }
 
 void WorldMapBase::SetMap(i32 index) {
-    i32 lo = index < 0 ? 0 : index;
-    i32 clamped = map_count - 1 < lo ? map_count - 1 : lo;
+    i32 clamped = index < 0 ? 0 : index;
+    clamped = map_count - 1 < clamped ? map_count - 1 : clamped;
     if (map != clamped) {
         map = clamped;
         LoadBackground();
@@ -825,12 +906,52 @@ void WorldMapBase::Initialise(variptr_u *buf, variptr_u *end) {
     textures[5] = 0;
     char *p = buf->char_ptr;
     buffer_start = p;
-    buffer = p;
+    buffer.char_ptr = p;
     p += 0x900000;
     buf->char_ptr = p;
     buffer_end = p;
     for (i32 i = 0; i < map_count; i++) {
         SetMap(i);
+    }
+}
+
+void WorldMapBase::ZoomFull(f32 duration) {
+    fade_duration = duration;
+    zoom_rate = 1.0f / f410;
+    zoom_scale = maps[map].zoom_interactive_max;
+    fade_mode = 4;
+    fade_target = 0.0f;
+    zoom_from = camera_pos;
+    zoom_to = GetDefaultCameraPosition();
+    g_unk00ad37ac = g_unk0093a3fc;
+    g_unk00ad37a8 = 0.0f;
+}
+
+extern i32 Paused;
+
+extern i32 Paused;
+
+void WorldMapBase::Update(f32 dt) {
+    if (i0 == 0) {
+        return;
+    }
+    if (mode == 1 || mode == 2 || alpha > 0.0f) {
+        if (Paused && mode != 2) {
+            dt = 0.0f;
+        }
+        FUN_00652290();
+        if (!IsZooming() && mode == 1) {
+            UpdatePlayback(dt);
+            UpdateCamera(dt);
+        }
+        if (mode == 2 && !IsFading() && i3d8 == 0 && f3e4 == 1.0f) {
+            UpdatePointer(dt);
+        } else {
+            hover_location = -1;
+        }
+        UpdateLocationNodesScale(dt, 0);
+        UpdateFootsteps(dt);
+        UpdateFade(dt);
     }
 }
 

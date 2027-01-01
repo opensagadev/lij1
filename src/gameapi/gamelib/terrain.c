@@ -455,6 +455,14 @@ void TerrainSetWallDeflectYScale(f32 scale) {
 i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 
 // from lb1 gameapi/gamelib/terrain.c
+// Stand-in for 0x54e1b0: the unit's debug report, its print
+// compiled out. The store to its own parameter emits nothing but keeps every
+// call and its arguments.
+static void Unk_0054e1b0(const void *context, ...) {
+    const void **out = &context;
+    *out = 0;
+}
+
 i32 ReadTerrain(unsigned char *base_path, i32 first_group, i16 **buffer, TERRSET *terrain) {
     char path[100];
     TERRAIN_FILE_CHUNK *chunk;
@@ -469,11 +477,11 @@ i32 ReadTerrain(unsigned char *base_path, i32 first_group, i16 **buffer, TERRSET
     f32 max_z;
 
     crashdata = NULL;
-    Unk_00557d10(buffer);
+    Unk_0054e1b0(buffer);
     strcpy(path, (char *)base_path);
     strcat(path, ".ter");
     i = NuFileLoadBuffer(path, *buffer, 0x7fffffff);
-    Unk_00557d10(path, i);
+    Unk_0054e1b0(path, i);
     if (i == 0) {
         return -1;
     }
@@ -483,7 +491,7 @@ i32 ReadTerrain(unsigned char *base_path, i32 first_group, i16 **buffer, TERRSET
     group_count = 0;
     for (i = 0; i < chunk->chunk_count; ++i) {
         if (chunk[i].field_0x16 == 0x1ca) {
-            Unk_00557d10(path);
+            Unk_0054e1b0(path);
         }
     }
     terrain->file_version = chunk->version;
@@ -551,14 +559,6 @@ i32 ReadTerrain(unsigned char *base_path, i32 first_group, i16 **buffer, TERRSET
         }
     }
     return group_count;
-}
-
-// Stand-in for 0x557d10 (lives in lsp.c): the unit's debug report, its print
-// compiled out. The store to its own parameter emits nothing but keeps every
-// call and its arguments.
-static void Unk_0054e1b0(const void *context, ...) {
-    const void **out = &context;
-    *out = 0;
 }
 
 void TerrFlush(void) {
@@ -6461,6 +6461,115 @@ i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius, f32 scale
     }
     NuScratchRelease();
     return TerI->hit_type;
+}
+
+// from lb1 gameapi/gamelib/terrain.c
+i32 NewRayCastMask(NUVEC *position, NUVEC *movement, f32 radius, u32 terrain_mask, i32 scan_flags) {
+    plathitid = -1;
+    TerrPolyObj = -1;
+    TerrPoly = NULL;
+    TerrWallInfo = 0;
+    castnum = -1;
+    if (CurrentTerrain == NULL) {
+        return 0;
+    }
+    TerI = NuScratchAlloc32(sizeof(TerrainQuery_s));
+    TerI->object_scale = 1.0f;
+    TerI->object_scale_sq = 1.0f;
+    TerrOverRideScan = NULL;
+    TerI->inverse_object_scale = 1.0f;
+    TerI->inverse_object_scale_sq = 1.0f;
+    TerI->collision_radius = radius;
+    if (radius == 0.0f) {
+        TerI->inverse_collision_radius = 0.0f;
+    } else {
+        TerI->inverse_collision_radius = NuFdiv(1.0f, radius);
+    }
+    TerI->collision_radius_sq = radius * radius;
+    TerI->start_position.x = TerI->position.x = position->x;
+    TerI->start_position.y = TerI->position.y = position->y;
+    TerI->start_position.z = TerI->position.z = position->z;
+    TerI->movement = *movement;
+    TerI->start_movement = *movement;
+    TerI->object_index = -1;
+    TerI->hit_flags = NULL;
+    TerI->scan_result = 1;
+    TerI->separation_epsilon = 0.01f;
+    TerI->compare_epsilon = 0.00001f;
+    if (scan_flags != 0) {
+        scan_flags = 0x40;
+    } else {
+        scan_flags = 0;
+    }
+    ScanTerrain(1, terrain_mask, scan_flags);
+    DerotateMovementVector();
+    HitTerrain();
+    if (TerI->hit_type != 0) {
+        RayImpact(movement);
+        TerrainImpactNorm();
+        ShadNorm = TerI->movement_normal;
+    }
+    NuScratchRelease();
+    return TerI->hit_type;
+}
+
+// from lb1 gameapi/debrisall_unk.c
+void TerrainPolyEdge(NUVEC *first, NUVEC *second) {
+    TERRAIN_GROUP *groups;
+
+    if ((TerI->hit_type & 0xf) != 2) {
+        return;
+    }
+
+    switch (TerI->hit_edge) {
+        case 1:
+            groups = CurrentTerrain->groups;
+            first->x = groups[TerI->terrain_group_index].origin.x + TerI->surface->vectors[0].x;
+            first->y = groups[TerI->terrain_group_index].origin.y + TerI->surface->vectors[0].y;
+            first->z = groups[TerI->terrain_group_index].origin.z + TerI->surface->vectors[0].z;
+            second->x = groups[TerI->terrain_group_index].origin.x + TerI->surface->vectors[1].x;
+            second->y = groups[TerI->terrain_group_index].origin.y + TerI->surface->vectors[1].y;
+            second->z = groups[TerI->terrain_group_index].origin.z + TerI->surface->vectors[1].z;
+            break;
+        case 2:
+            groups = CurrentTerrain->groups;
+            first->x = groups[TerI->terrain_group_index].origin.x + TerI->surface->vectors[1].x;
+            first->y = groups[TerI->terrain_group_index].origin.y + TerI->surface->vectors[1].y;
+            first->z = groups[TerI->terrain_group_index].origin.z + TerI->surface->vectors[1].z;
+            second->x = groups[TerI->terrain_group_index].origin.x + TerI->surface->vectors[2].x;
+            second->y = groups[TerI->terrain_group_index].origin.y + TerI->surface->vectors[2].y;
+            second->z = groups[TerI->terrain_group_index].origin.z + TerI->surface->vectors[2].z;
+            break;
+        case 3:
+            groups = CurrentTerrain->groups;
+            first->x = groups[TerI->terrain_group_index].origin.x + TerI->surface->vectors[2].x;
+            first->y = groups[TerI->terrain_group_index].origin.y + TerI->surface->vectors[2].y;
+            first->z = groups[TerI->terrain_group_index].origin.z + TerI->surface->vectors[2].z;
+            second->x = groups[TerI->terrain_group_index].origin.x + TerI->surface->vectors[0].x;
+            second->y = groups[TerI->terrain_group_index].origin.y + TerI->surface->vectors[0].y;
+            second->z = groups[TerI->terrain_group_index].origin.z + TerI->surface->vectors[0].z;
+            break;
+        case 4:
+            groups = CurrentTerrain->groups;
+            first->x = groups[TerI->terrain_group_index].origin.x + TerI->surface->vectors[1].x;
+            first->y = groups[TerI->terrain_group_index].origin.y + TerI->surface->vectors[1].y;
+            first->z = groups[TerI->terrain_group_index].origin.z + TerI->surface->vectors[1].z;
+            second->x = groups[TerI->terrain_group_index].origin.x + TerI->surface->vectors[3].x;
+            second->y = groups[TerI->terrain_group_index].origin.y + TerI->surface->vectors[3].y;
+            second->z = groups[TerI->terrain_group_index].origin.z + TerI->surface->vectors[3].z;
+            break;
+        case 5:
+            groups = CurrentTerrain->groups;
+            first->x = groups[TerI->terrain_group_index].origin.x + TerI->surface->vectors[3].x;
+            first->y = groups[TerI->terrain_group_index].origin.y + TerI->surface->vectors[3].y;
+            first->z = groups[TerI->terrain_group_index].origin.z + TerI->surface->vectors[3].z;
+            second->x = groups[TerI->terrain_group_index].origin.x + TerI->surface->vectors[2].x;
+            second->y = groups[TerI->terrain_group_index].origin.y + TerI->surface->vectors[2].y;
+            second->z = groups[TerI->terrain_group_index].origin.z + TerI->surface->vectors[2].z;
+            break;
+        default:
+            break;
+    }
 }
 
 i32 NewRayCastSet(NUVEC *position, NUVEC *movement, f32 radius, f32 separation_epsilon, f32 compare_epsilon, i32 scan_type,

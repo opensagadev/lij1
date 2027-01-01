@@ -22,6 +22,7 @@ extern Unk663db0Entry lbl_00ad2da8[4];
 #include "lb1/gameapi/anim_unk.h"
 #include "lb1/gameapi/gizobstacle_unk.h"
 #include "lb1/gameapi/ai/ai_types.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 void FUN_0063c4b0(void) {
     memset(lbl_00ad2da8, 0, 0xe0);
@@ -78,7 +79,7 @@ struct Unk663930Entry {
 };
 
 void Unk_0063c4d0(Unk63c4d0Ref *key, Unk63c4d0Ref *other, const char *name, const char *a0, const char *a1, const char *a2,
-                  Unk63c4d0Vec *off, u16 w, f32 range, u8 b) {
+                  Unk63c4d0Vec *off, i16 w, f32 range, u8 b) {
 #define T ((Unk663930Entry *)lbl_00ad2da8)
     for (i32 i = 0; i < 4; i++) {
         if (T[i].key == 0) {
@@ -808,6 +809,26 @@ void Unk_0063d560(void) {
 
 extern u8 g_unk00ad3220;
 
+f32 Unk_InlineUser_0063d570(f32 f) {
+    return NuFabs(f);
+}
+
+f32 Unk_InlineUser_0063d590(f32 f) {
+    return NuFsign(f);
+}
+
+i16 Unk_InlineUser_0063d5c0(f32 sine) {
+    return NuASin(sine);
+}
+
+static i16 NuACos(f32 cosine) {
+    return 0x4000 - NuASin(cosine);
+}
+
+i16 Unk_InlineUser_0063d700(f32 cosine) {
+    return NuACos(cosine);
+}
+
 // from lb1 gameapi/gizflock_unk.cpp
 void FUN_0063d750(u8 v) {
     g_unk00ad3220 = v;
@@ -863,11 +884,11 @@ void FUN_0063d780(Unk665f10 *o) {
 }
 
 typedef struct GIZFLOCKEXTRA_s {
-    u32 pad0;
+    u32 pad0_0;
     f32 anim_speed; // 0x04
 } GIZFLOCKEXTRA;
 
-extern GIZFLOCKEXTRA *g_unk00ad321c;
+static GIZFLOCKEXTRA *g_unk00ad321c;
 extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
 // from lb1 gameapi/gizflock_unk.cpp
@@ -967,9 +988,22 @@ struct sGizFlockSys {
     GIZFLOCKPOINT *points_top; // 0x28
     u16 w2c;                   // 0x2c
     u16 pad2e;
-    void *p30;                    // 0x30
-    GIZFLOCKEXTRASCENE extras[5]; // 0x34
-    u8 extra_count;               // 0x5c
+
+    union {
+        struct {
+            void *p30; // 0x30
+            GIZFLOCKEXTRASCENE extras[5];
+        };
+
+        GIZFLOCKEXTRASCENE extras_30[5];
+
+        struct {
+            u8 pad30_40[0x10];
+            u8 extra_count_40;
+        };
+    }; // 0x34
+
+    u8 extra_count; // 0x5c
     u8 pad5d;
     u16 dyn_flock_cap;    // 0x5e
     u16 dyn_creature_cap; // 0x60
@@ -1042,4 +1076,65 @@ struct sGizFlockAntinode *GizFlock_FindAntinodeByName(char *name) {
         }
     }
     return 0;
+}
+
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+i32 NuFParPushCom(NUFPAR *parser, void *commands);
+extern void *g_unk0093a198[4];
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+
+// from lb1 gameapi/gizflock_unk.cpp
+void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config) {
+    sGizFlockSys *sys;
+    NUFPAR *parser;
+    i32 inside;
+    char path[0x40];
+
+    if (world == 0) {
+        return;
+    }
+    sys = world->gizflock_sys;
+    if (sys == 0 || config == 0) {
+        return;
+    }
+    parser = NuFParCreateMem("flock_extras", (char *)config, 0xffff);
+    if (parser == 0) {
+        return;
+    }
+    inside = 0;
+    NuFParPushCom(parser, g_unk0093a198);
+    while (NuFParGetLine(parser)) {
+        if (NuFParGetWord(parser) == 0) {
+            continue;
+        }
+        g_unk00ad321c = (GIZFLOCKEXTRA *)&sys->extras_30[sys->extra_count_40].scene;
+        if (inside) {
+            if (NuStrICmp(parser->word_buf, "flock_extra_end") == 0) {
+                inside = 0;
+                ++sys->extra_count_40;
+                if (sys->extra_count_40 >= 2) {
+                    break;
+                }
+            } else if (NuStrICmp(parser->word_buf, "name") == 0) {
+                if (NuFParGetWord(parser) != 0) {
+                    NuStrCpy(path, "stuff\\extras\\");
+                    NuStrCat(path, parser->word_buf);
+                    NuStrCat(path, ".gsc");
+                    world->buf104.addr = (world->buf104.addr + 3) & ~3;
+                    *(nugscn_s **)g_unk00ad321c = NuGScnRead(&world->buf104, world->bufEnd108, path);
+                }
+            } else {
+                NuFParInterpretWord(parser);
+            }
+        } else if (NuStrICmp(parser->word_buf, "flock_extra_start") == 0) {
+            inside = 1;
+            GIZFLOCKEXTRA *e = g_unk00ad321c;
+            e->anim_speed = 0.0f;
+            (*(u32 *)((u8 *)e + 0x0)) = 0;
+        }
+    }
+    NuFParDestroy(parser);
 }

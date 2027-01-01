@@ -40,11 +40,22 @@ typedef struct techno_s {  // size 0xc4
     u16 y_rotation;        // 0x70
     u16 ground_x_rotation; // 0x72
     u16 ground_z_rotation; // 0x74
-    u8 unknown_0076[0x8];  // 0x0076
-    u8 movement;           // 0x7e
-    u8 target_mode;        // 0x7f
-    i32 output;            // 0x80
-    u8 unknown_0084[0x3];  // 0x0084
+
+    union {
+        u8 unknown_0076[0x8];
+
+        struct {
+            u8 pad76_78[0x2];
+            i16 s78;
+            u16 s7a;
+            u16 s7c;
+        };
+    }; // 0x0076
+
+    u8 movement;          // 0x7e
+    u8 target_mode;       // 0x7f
+    i32 output;           // 0x80
+    u8 unknown_0084[0x3]; // 0x0084
 
     union { // size 0x1
         u8 flags;
@@ -55,6 +66,11 @@ typedef struct techno_s {  // size 0xc4
             u8 used_this_frame : 1; // 0x87:2
             u8 complete : 1;        // 0x87:3
             u8 reserved_flags : 4;  // 0x87:4
+        };
+
+        struct {
+            u8 : 4;
+            u8 done : 1;
         };
     }; // 0x87
 
@@ -68,7 +84,15 @@ typedef struct techno_s {  // size 0xc4
         struct gizmo_s *controlled_gizmo;
     }; // 0xb4
 
-    u8 unknown_00b8[0xc]; // 0x00b8
+    union {
+        u8 unknown_00b8[0xc];
+
+        struct {
+            u8 padb8_bc[0x4];
+            f32 fc0;
+            i16 inst;
+        };
+    }; // 0x00b8
 } TECHNO;
 
 typedef struct techno_config_s { // size 0x4c

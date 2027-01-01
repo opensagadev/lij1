@@ -84,4 +84,28 @@ extern "C" {
         packet->gold_brick_enabled[packet->stage_count] = (u8)(gold_brick_enabled);
         ++packet->stage_count;
     }
+
+    // from lb1 gameapi/gamestatus_lsw_unk.cpp
+    void StatusPacket_Clear(STATUSPACKET_s *packet) {
+        struct STATUSPACKET_LSW_s *lsw_packet = packet->lsw_packet;
+        i32 (*init_callback)(struct WORLDINFO_s *arg0, struct STATUSPACKET_s *arg1) = packet->init_callback;
+        i32 (*finish_callback)(struct WORLDINFO_s *arg0, struct STATUSPACKET_s *arg1, i32 arg2) = packet->finish_callback;
+        f32 stage_delay = packet->stage_delay;
+        void (*draw_background_callback)(struct STATUSPACKET_s *arg0) = packet->draw_background_callback;
+        void (*area_callback)(struct area_data_s *area) = packet->area_callback;
+        void *completed_callback = packet->completed_callback;
+        void (*reset_callback)(struct STATUSPACKET_s *arg0) = packet->reset_callback;
+        if (reset_callback != NULL) {
+            reset_callback(packet);
+        }
+        memset(packet, 0, sizeof(*packet));
+        packet->lsw_packet = lsw_packet;
+        packet->init_callback = init_callback;
+        packet->finish_callback = finish_callback;
+        packet->draw_background_callback = draw_background_callback;
+        packet->area_callback = area_callback;
+        packet->completed_callback = completed_callback;
+        packet->reset_callback = reset_callback;
+        packet->stage_delay = stage_delay;
+    }
 }

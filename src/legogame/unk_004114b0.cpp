@@ -80,6 +80,15 @@ struct Flagslb1x00411d90 { // GameObject +0x140c
     u32 high : 15;
 };
 
+typedef struct climb_slot_s {     // size 0x20
+    nuvec_s normal;               // 0x00
+    f32 impact_x;                 // 0x0c
+    f32 impact_z;                 // 0x10
+    struct AIPATHCNX *connection; // 0x14
+    struct AIPATH *path;          // 0x18
+    u32 flags;                    // 0x1c
+} CLIMB_SLOT;
+
 struct Packetlb1x00411d90 {
     char pad0[0x104];
     nuvec_s movement_destination;
@@ -264,6 +273,62 @@ i32 FUN_004116d0(void *system, void *packet, Object00412f80 *object) {
     return 1;
 }
 
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
+CLIMB_SLOT *FindClimbObject(void *system, void *connection);
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004117b0(Packet00411d90 *packet, Object00412f80 *object) {
+    char *owner = (char *)object->owner;
+    CLIMB_SLOT *slot = UAT(owner, 0x1558, CLIMB_SLOT *);
+    if (slot == 0 || slot->connection != (struct AIPATHCNX *)packet->connection) {
+        UAT(owner, 0x1558, CLIMB_SLOT *) = FindClimbObject(UAT(WORLD, 0x4758, void *), packet->connection);
+    }
+    if (UAT(owner, 0x1558, CLIMB_SLOT *) != 0) {
+        PathNode00411d90 *destination = &packet->path->nodes[packet->connection->node_indices[packet->direction == 0]];
+        PathNode00411d90 *source = &packet->path->nodes[packet->connection->node_indices[packet->direction]];
+        if (FUN_00447e80((GameObject_s *)owner, (TeleportNodeView *)destination, 0, 0) != 0) {
+            return 1;
+        }
+        if ((packet->connection->traversal_flags[packet->direction] & 0x200000) != 0) {
+            if (UAT(owner, 0x9c5, u8) != 0x43) {
+                packet->movement_destination.x = UAT(owner, 0x1558, CLIMB_SLOT *)->impact_x - UAT(owner, 0x1558, CLIMB_SLOT *)->normal.x;
+                packet->movement_destination.y = UAT(owner, 0x60, f32);
+                packet->movement_destination.z = UAT(owner, 0x1558, CLIMB_SLOT *)->impact_z - UAT(owner, 0x1558, CLIMB_SLOT *)->normal.z;
+                UAT(owner, 0x3a0, f32) = 0.0f;
+                return 1;
+            }
+        } else {
+            if (destination->position.y > source->position.y) {
+                SetSpecialMove((UnkAIResetView *)owner, (u32)destination, (u32)source, 5);
+            } else {
+                if (UAT(owner, 0x24d, u8) != 0 && UAT(owner, 0x60, f32) < source->min_height) {
+                    return 0;
+                }
+                SetSpecialMove((UnkAIResetView *)owner, (u32)destination, (u32)source, 6);
+            }
+        }
+    }
+    return 1;
+}
+
+i32 FUN_004107d0(void *self, void *p2, void *p3);
+void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 b, f32 time);
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_00411940(Packet00411d90 *packet, Object00412f80 *object, void *p3) {
+    GameObject_s *owner = (GameObject_s *)object->owner;
+    u32 flags = packet->connection->traversal_flags[packet->direction];
+    if (flags & 0x2003) {
+        if (packet->capabilities & flags & 0x2003) {
+            return FUN_004107d0(packet, object, p3);
+        }
+        return 1;
+    }
+    GameObjectSetCanUse(owner, 0, 6, 0, 1.0f);
+    return 0;
+}
+
 extern "C" u32 GAMEPAD_JUMP;
 extern "C" void SetSpecialMove(UnkAIResetView *o, u32 a, u32 b, u8 c);
 void ClearSpecialMove(UnkAIResetView *o);
@@ -433,7 +498,7 @@ i32 FUN_00411db0(void *self, void *unused, void *p3) {
                     UnkAISet((UnkAIResetView *)go, UAT(go, 0x418, u32), 0, 0);
                     return 1;
                 } else {
-                    UAT(go, 0x15be, u8) = 1;
+                    UAT(UAT(go, 0x1114, char *), 4, u32) |= g_unk00933130;
                     UAT(go, 0x394, nuvec_s) = UAT(go, 0x5c, nuvec_s);
                     UAT(go, 0x3a0, f32) = 0.0f;
                     return 1;
@@ -445,7 +510,6 @@ i32 FUN_00411db0(void *self, void *unused, void *p3) {
                 UnkAISet((UnkAIResetView *)go, UAT(go, 0x418, u32), 0, 0);
                 return 1;
             } else {
-                UAT(go, 0x15be, u8) = 2;
                 UAT(go, 0x394, nuvec_s) = UAT(go, 0x5c, nuvec_s);
                 UAT(go, 0x3a0, f32) = 0.0f;
                 return 1;
@@ -455,15 +519,6 @@ i32 FUN_00411db0(void *self, void *unused, void *p3) {
     UnkAIReset((UnkAIResetView *)go);
     return 0;
 }
-
-typedef struct climb_slot_s {     // size 0x20
-    nuvec_s normal;               // 0x00
-    f32 impact_x;                 // 0x0c
-    f32 impact_z;                 // 0x10
-    struct AIPATHCNX *connection; // 0x14
-    struct AIPATH *path;          // 0x18
-    u32 flags;                    // 0x1c
-} CLIMB_SLOT;
 
 typedef struct climb_system_s CLIMB_SYSTEM;
 

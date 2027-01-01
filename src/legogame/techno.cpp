@@ -6,8 +6,83 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/gameapi/gameobject_unk.h"
 #include "legoapi/world/level.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
+
+struct TechnoConfig {
+    u8 pad0[0xe - 0x0];
+    u8 flags;     // 0x0e
+    i8 movement;  // 0x0f
+    i8 plat_type; // 0x10
+    u8 pad11[0x90 - 0x11];
+    char *sfx_name_90;
+    char *sfx_name_94;
+    i16 sfx_98;
+    i16 sfx_9a;
+};
+
+extern char *g_unk00933234;
+extern "C" i32 GetSfxId(char *name);
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+f32 Unk_InlineUser_00598ec0(f32 f) {
+    return NuFabs(f);
+}
+
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+f32 Unk_InlineUser_00598ee0(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+u8 Technos_CheckConfigFlags(u8 flags) {
+    if (g_unk00933234 != NULL) {
+        return ((TechnoConfig *)g_unk00933234)->flags & flags;
+    }
+    return 0;
+}
+
+void Technos_SetConfig(TechnoConfig *config) {
+    if (config != NULL) {
+        g_unk00933234 = (char *)config;
+        ((TechnoConfig *)g_unk00933234)->sfx_98 =
+            ((TechnoConfig *)g_unk00933234)->sfx_name_90 != NULL ? GetSfxId(((TechnoConfig *)g_unk00933234)->sfx_name_90) : -1;
+        ((TechnoConfig *)g_unk00933234)->sfx_9a =
+            ((TechnoConfig *)g_unk00933234)->sfx_name_94 != NULL ? GetSfxId(((TechnoConfig *)g_unk00933234)->sfx_name_94) : -1;
+    }
+}
+
+f32 Unk_InlineUser_00598f80(i32 angle) {
+    return NuCosApprox(angle);
+}
 
 TECHNO *Technos_FindControllingTechno(GAMEOBJECT *object) {
     TECHNO *techno;
@@ -58,7 +133,7 @@ struct TechnoWorld_s {
     AISYS_s *ai_sys;
 };
 
-void Unk_005a63b0(char *name);
+void Unk_00598eb0(char *name);
 
 // from lb1 gameapi/unk_005a63c0.cpp
 void *Technos_FindTgt(TechnoTarget_s *techno) {
@@ -74,7 +149,7 @@ void *Technos_FindTgt(TechnoTarget_s *techno) {
             techno->controlled = GetNamedGameObject(((TechnoWorld_s *)WORLD)->ai_sys, techno->target_name);
             if (techno->controlled == 0) {
                 techno->target_mode = 0;
-                Unk_005a63b0(techno->target_name);
+                Unk_00598eb0(techno->target_name);
                 return 0;
             }
             return techno->controlled;
@@ -83,7 +158,7 @@ void *Technos_FindTgt(TechnoTarget_s *techno) {
             if (NuSpecialFind((NUGSCN *)((TechnoWorld_s *)WORLD)->scene, (nuhspecial_s *)techno->special, techno->target_name, 0) == 0) {
                 techno->controlled = 0;
                 techno->target_mode = 0;
-                Unk_005a63b0(techno->target_name);
+                Unk_00598eb0(techno->target_name);
                 return 0;
             }
             return techno->controlled;
@@ -91,7 +166,7 @@ void *Technos_FindTgt(TechnoTarget_s *techno) {
             techno->controlled = GizmoFindByName(((TechnoWorld_s *)WORLD)->gizmo_sys, -1, techno->target_name);
             if (techno->controlled == 0) {
                 techno->target_mode = 0;
-                Unk_005a63b0(techno->target_name);
+                Unk_00598eb0(techno->target_name);
                 return 0;
             }
             return techno->controlled;
@@ -119,10 +194,9 @@ void *Technos_FindTgt(TechnoTarget_s *techno) {
             return target;
         default:
             techno->target_mode = 0;
-            Unk_005a63b0(0);
-            break;
+            Unk_00598eb0(0);
+            return 0;
     }
-    // NOLINTNEXTLINE(clang-diagnostic-return-type)
 }
 
 extern i32 obstacle_gizmotype_id;
@@ -244,6 +318,20 @@ void FUN_00599240(char *t, char *o) {
     }
 }
 
+extern "C" i16 NewPlatPickupInst(void *object, i32 type);
+extern "C" void PlatInstRotate(i32 plat, i32 rotate);
+
+// from lb1 batman/unk_005b9e10.cpp
+void Technos_InitTerrain(WORLDINFO_s *world) {
+    if (world->technos == NULL || g_unk00933234 == NULL || ((TechnoConfig *)g_unk00933234)->plat_type == -1) {
+        return;
+    }
+    for (i32 i = 0; i < world->techno_count; i++) {
+        world->technos[i].inst = NewPlatPickupInst(&world->technos[i], ((TechnoConfig *)g_unk00933234)->plat_type);
+        PlatInstRotate(world->technos[i].inst, 1);
+    }
+}
+
 // from lb1 gameapi/unk_005a63c0.cpp
 void *Technos_ReserveBufferSpace(WORLDINFO_s *world) {
     world->technos = NULL;
@@ -261,6 +349,96 @@ void Techno_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
         ((TECHNO *)gizmo->object)->active = active != 0;
     }
+}
+
+void NewTerrPlatformsOff(void);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
+extern "C" f32 _real;
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+int qrand(void);
+extern "C" i32 NuStrCpy(char *dst, const char *src);
+
+// from lb1 gameapi/unk_005a63a0.cpp
+static void FUN_00599840(TECHNO *t) {
+    t->ground_position = *(nuvec_s *)g_unk00933234;
+    NuVecRotateY(&t->ground_position, &t->ground_position, (u16)t->s78);
+    NuVecAdd(&t->ground_position, &t->ground_position, &t->position);
+    NewTerrPlatformsOff();
+    f32 h = GameShadow(NULL, &t->ground_position, 5.0f, -1);
+    t->ground_position.y = h;
+    if (h != 2000000.0f) {
+        t->ground_position.y = h + 0.005f;
+        FindAnglesZX(&ShadNorm, &t->s7a, &t->s7c);
+    }
+    t->ground_offset = 0.0f;
+    t->active = 1;
+    t->visible = 1;
+    t->used_this_frame = 0;
+    t->done = (t->output & 2) == 0;
+    (*(u16 *)&t->unknown_0084) = qrand();
+    NuStrCpy(t->target_name, (*(char(*)[28]) & t->unknown_0098));
+    (*(f32 *)&t->unknown_00b8) = 0.0f;
+    t->fc0 = 0.0f;
+    NuMtxSetRotationY((numtx_s *)t, (u16)t->s78);
+    NuMtxTranslate((numtx_s *)t, &t->position);
+}
+
+extern "C" i32 DeletePlatinst(i32 index);
+
+// from lb1 gameapi/unk_005a63a0.cpp
+void Techno_SetVisibility(GIZMO *gizmo, i32 visible) {
+    if (gizmo == NULL || gizmo->object == NULL) {
+        return;
+    }
+    TECHNO *t = (TECHNO *)gizmo->object;
+    i32 was_visible = t->visible;
+    t->visible = visible != 0;
+    if (g_unk00933234 != NULL && ((TechnoConfig *)g_unk00933234)->plat_type != -1) {
+        if (t->visible && !was_visible) {
+            t->inst = NewPlatPickupInst(t, ((TechnoConfig *)g_unk00933234)->plat_type);
+            PlatInstRotate(t->inst, 1);
+        } else if (!t->visible && was_visible) {
+            DeletePlatinst(t->inst);
+            t->inst = -1;
+        }
+    }
+}
+
+// from lb1 gameapi/unk_005a63a0.cpp
+void Technos_Reset(WORLDINFO_s *world, i32 unused, u32 *mask) {
+    if (world) {
+        TECHNO *t = ((struct techno_s *)world->technos);
+        if (t) {
+            for (i32 i = 0; i < world->techno_count; i++, t++) {
+                FUN_00599840(t);
+                if (mask && i < 0x20) {
+                    u32 bit = 1 << (i & 0x1f);
+                    i32 w = i / 32;
+                    t->visible = (mask[w + 1] & bit) != 0;
+                    t->active = (mask[w] & bit) != 0;
+                    i32 d = ((t->output & 2) && !(mask[w + 2] & bit)) ? 0 : 1;
+                    t->done = d;
+                }
+            }
+        }
+    }
+}
+
+struct TechnoPlayerView {
+    u8 pad0[0x112c];
+
+    struct {
+        u8 pad0[0xc];
+        u8 flags;   // 0x0c
+    } *pad_gamepad; // 0x112c
+};
+
+i32 FUN_00599af0(struct GameObject_s *object) {
+    if (!(((TechnoConfig *)g_unk00933234)->flags & 2) ||
+        ((TechnoPlayerView *)object)->pad_gamepad != NULL && (((TechnoPlayerView *)object)->pad_gamepad->flags & 0x20)) {
+        return 1;
+    }
+    return 0;
 }
 
 extern "C" TECHNO *Techno_FindNearest(WORLDINFO *world, NUVEC *position, GAMEOBJECT *object, f32 *distance) {

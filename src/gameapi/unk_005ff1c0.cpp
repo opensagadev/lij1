@@ -95,7 +95,7 @@ struct CUTINFO_s {
     f32 fade_down_time;  // 0x19c
 };
 
-static i32 g_unklb1x00acb75c;
+static i32 g_unk00ace8c0;
 extern "C" void *CutStopInfo;
 struct LEVELDATA_s;
 
@@ -410,7 +410,7 @@ struct CutResetInstance {
 
 void CutScene_ResetCharacters(CutResetInstance *instance);
 
-extern i32 g_unklb1x00acb7ac;
+extern i32 g_unk00ace910;
 struct GCutscene;
 
 typedef void (*GCutsceneCallback)(void *);
@@ -686,9 +686,10 @@ void FUN_005ff8f0(CutsceneOwner_s *o) {
 extern void (*g_unklb1x00acb7c4)(CUTINFO *);
 extern "C" f32 CutBorderScale;
 extern i32 g_unk00936d8c;
+extern i32 g_unk00ace8ec;
 extern i32 g_unk00ae05dc;
-static i32 g_unklb1x00acb784;
-extern i32 g_unklb1x00acb7a4;
+static i32 g_unk00ace8e8;
+extern i32 g_unk00ace908;
 
 void Panel_Clear(void);
 
@@ -740,11 +741,11 @@ static i32 CutScene_Start(CutWorld *world, CUTINFO *cut) {
         }
         cut->instance->rate = 0.0f;
         if ((cut->flags & 1) != 0 && status == 1) {
-            g_unklb1x00acb788 = 1;
+            g_unk00ace8ec = 1;
             PauseGameAudio(0);
-            g_unklb1x00acb75c = 1;
+            g_unk00ace8c0 = 1;
         } else {
-            g_unklb1x00acb75c = 0;
+            g_unk00ace8c0 = 0;
         }
     } else {
         PauseGameAudio(0);
@@ -754,15 +755,15 @@ static i32 CutScene_Start(CutWorld *world, CUTINFO *cut) {
         if ((cut->flags & 1) == 0) {
             return 1;
         }
-        g_unklb1x00acb788 = 0;
-        g_unklb1x00acb75c = 0;
+        g_unk00ace8ec = 0;
+        g_unk00ace8c0 = 0;
     }
     if ((cut->flags & 1) == 0) {
         return 1;
     }
     Panel_Clear();
     i32 i;
-    for (g_unklb1x00acb784 = i = 0; i < world->cutscene_sys->count; ++i) {
+    for (g_unk00ace8e8 = i = 0; i < world->cutscene_sys->count; ++i) {
         if ((world->cutscene_sys->records[i]->instance->flags88 & 2) != 0) {
             if (world->cutscene_sys->records[i] != cut && world->cutscene_sys->records[i]->instance != NULL &&
                 (world->cutscene_sys->records[i]->flags & 1) != 0) {
@@ -776,8 +777,8 @@ static i32 CutScene_Start(CutWorld *world, CUTINFO *cut) {
     }
     SetStopCutFlags(cut);
     CutBorderScale = 1.0f;
-    g_unklb1x00acb7ac = 1;
-    g_unklb1x00acb7a4 = 0;
+    g_unk00ace910 = 1;
+    g_unk00ace908 = 0;
     GameFog_Reset();
     CutSceneResetTextureAnimationsPrivate(cut);
     return 1;

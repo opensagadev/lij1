@@ -1814,6 +1814,30 @@ void Unk_005f8060() {
     }
 }
 
+struct HintEnt005f80a0 {
+    i16 id;
+    u8 b2_0 : 1;
+    u8 b2_1 : 1;
+    char pad3[0x11];
+    i16 f14;
+    u8 f16;
+    char pad17[5];
+};
+
+void Unk_005f80a0() {
+    HintEnt005f80a0 *e = (HintEnt005f80a0 *)g_unk00acce98;
+    g_unk009c3080 = 0;
+    g_unk009c307c = 0;
+    if (e != 0) {
+        while (e->id != -1) {
+            e->b2_1 = 0;
+            e->f16 = 0;
+            e->f14 = 0;
+            e++;
+        }
+    }
+}
+
 // from saga-pc legoapi/hint.cpp
 extern "C" void Hint_SaveBits(i32 index, i32 set) {
     i32 word = index / 32;
@@ -1984,5 +2008,98 @@ void Unk_005f8400(Unk005f8400View *h) {
     if (h != NULL && h->f16 == 0 && h->f14 != 0) {
         h->f16 = 1;
         Hint_SaveGameState((HINT *)h);
+    }
+}
+
+WORLDINFO_s *WorldInfo_CurrentlyActive();
+extern i32 g_unk00936944;
+extern i32 MiniCutCam;
+extern i32 SuperStory;
+extern "C" i32 GetMenuID();
+
+struct FADEINFO_s {
+    i32 mask;  // 0x00
+    f32 fade;  // 0x04
+    f32 rate;  // 0x08
+    i32 busy;  // 0x0c
+    u32 flags; // 0x10
+};
+class FadeBase;
+
+struct FadeSystem : FADEINFO_s {
+    void Init();
+    void Update();
+    void Draw();
+    void SetStage(char stage);
+    i32 AddFade(FadeBase *fade);
+    i32 SetFade(FADETYPE const &type, u32 frames);
+
+    FadeBase *fades[7]; // 0x14
+    i32 current;        // 0x30
+    i32 i34;            // 0x34
+};
+
+extern FadeSystem FadeSys;
+extern i32 (*g_unk00ace854)(void);
+extern i32 ChallengeMode;
+extern f32 g_unk00acc918;
+extern f32 (*g_unk00acceb8)(void);
+extern f32 FRAMETIME;
+float SeekLinearF(float current, float target, float step);
+
+// from lb1 gameapi/unk_005d4550.cpp
+void FUN_005f8430(f32 elapsed) {
+    i32 available = 1;
+    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+    HINT *hint;
+    f32 target;
+    f32 step;
+
+    if (((struct HINT *)(*(struct HINTSYS *)&g_unk00acce98).draw_fn) == NULL) {
+        return;
+    }
+
+    if (g_unk00936944 == 0 || CUTSTOPGAME != 0 || MiniCutCam == 1 || MiniCutCam == 2 || MiniCutCam == 3 || SuperStory != 0 ||
+        BonusArea != 0 || (world->area != NULL && (world->area->flags & 0x104) != 0) || GetMenuID() != -1 || FadeSys.fade != 0.0f ||
+        (world->area != NULL && (world->area->flags & 0x40) != 0 && g_unk00ace854 != NULL && g_unk00ace854() != 0)) {
+        available = 0;
+    }
+    if (ChallengeMode != 0) {
+        available = 0;
+    } else if (Mission_Active(NULL) != NULL) {
+        available = 0;
+    } else if (g_unk00acc918 > 0.0f) {
+        available = 0;
+    }
+    if (FadeSys.fade != 0.0f) {
+        available = 0;
+    }
+
+    hint = ((struct HINT *)(*(struct HINTSYS *)&g_unk00acce98).draw_fn);
+    while (hint->id != -1) {
+        if ((*(struct HINTSYS *)&g_unk00acce98).hints != hint && hint->cooldown > 0.0f) {
+            hint->cooldown -= elapsed;
+        }
+        if (available && (*(struct HINTSYS *)&g_unk00acce98).hints == NULL && hint->unknown_15[1] == 0 && hint->update_fn != NULL &&
+            hint->update_fn(hint) != 0) {
+            if (hint->cooldown > 0.0f || hint->unknown_15[1] == 1 ||
+                ((world->current_level->flags & 0x1000000) != 0 && (hint->flags & 8) == 0)) {
+                ++hint;
+                continue;
+            }
+            Hint_SetHint(hint, 0, 0);
+        }
+        ++hint;
+    }
+
+    target = g_unk00acc918 > 0.0f ? 0.0f : (g_unk00acceb8 != NULL ? g_unk00acceb8() : 1.0f);
+    step = FRAMETIME * 3.0;
+    (*(struct HINTSYS *)&g_unk00acce98).display_elapsed = SeekLinearF((*(struct HINTSYS *)&g_unk00acce98).display_elapsed, target, step);
+    hint = (*(struct HINTSYS *)&g_unk00acce98).hints;
+    if (hint != NULL) {
+        (*(f32 *)&(*(struct HINTSYS *)&g_unk00acce98).save_word_count) += elapsed;
+        if (hint->display_duration > 0.0f && (*(f32 *)&(*(struct HINTSYS *)&g_unk00acce98).save_word_count) >= hint->display_duration) {
+            (*(struct HINTSYS *)&g_unk00acce98).hints = NULL;
+        }
     }
 }

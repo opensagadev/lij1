@@ -1029,3 +1029,20 @@ struct BuildItMoveBoltSys {
 };
 
 #define BI_OFS(T, p, o) (*(T *)((u8 *)(p) + (o)))
+
+// from lb1 gameapi/unk_005caa20.cpp
+GIZBUILDIT *FUN_005cab70(WORLDINFO_s *obj, const char *name) {
+    GIZBUILDITSYS *t = obj->giz_buildit_sys;
+    if (t != NULL) {
+        GIZBUILDIT *p = t->buildits;
+        i32 i;
+        for (i = 0; i < t->count; i++) {
+            if (!NuStrICmp(p->name, name)) {
+                return p;
+            }
+            t = obj->giz_buildit_sys;
+            p++;
+        }
+    }
+    return NULL;
+}

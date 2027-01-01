@@ -28,11 +28,14 @@ struct APIDEBRISSYS_s {
 
 typedef struct AREASAVE_s {
     u8 done[2];
-    u8 pad2;
+    u8 open;
     u8 area_complete;
-    u8 pad_0x4[0x2];
+    u8 minikit_order;
+    u8 minikit_count;
     u8 minikit_complete;
-    u8 pad_0x7[0x9];
+    u8 flags7;
+    u8 pad8[0xc - 0x8];
+    f32 challenge_trial_time;
 } AREASAVE_s;
 
 typedef struct CHEAT_s {
@@ -108,7 +111,8 @@ struct GIZMOPICKUPTYPE_s {
     f32 f14;
     f32 f18;
     f32 f1c;
-    u8 pad_0x20[0xc];
+    u8 pad20[0x28 - 0x20];
+    void *collect;
     i16 debris;
     u8 pad_0x2e[0x6];
     f32 f34;
@@ -147,8 +151,17 @@ typedef struct HINTSYS { // size 0x20
         void (*draw_fn)(HINT *, i32);
     }; // 0x00
 
-    HINT *hints;         // 0x04
-    HINT *active_hint;   // 0x08
+    HINT *hints; // 0x04
+
+    union {
+        HINT *active_hint;
+
+        struct {
+            u8 pad8_9[0x1];
+            u8 state_9;
+        };
+    }; // 0x08
+
     u8 unknownc;         // 0x0c
     u8 state;            // 0x0d
     u8 unknowne[2];      // 0x0e
@@ -161,10 +174,22 @@ typedef struct HINTSYS { // size 0x20
 struct PLAYERITEM_s {
     NULISTLNK link;
     PLAYERITEMTYPE_s *type;
-    nuvec_s pos;
-    u8 pad_0x18[0xd];
+
+    union {
+        nuvec_s pos;
+
+        struct {
+            u8 padc_14[0x8];
+            struct PLAYERITEMPLACE_s *place;
+        };
+    };
+
+    f32 hold_timer;
+    f32 scale;
+    f32 lifetime;
+    u8 ammo;
     u8 flags25;
-    u8 pad_0x26[0x1];
+    u8 state;
     u8 flags;
 };
 
@@ -184,7 +209,15 @@ typedef struct SHARDSYS_s {
 struct TERRSURFACE_s {
     f32 f0;
     u32 flags; // 0x04
-    u32 pad8[5];
+
+    union {
+        u32 pad8[5];
+
+        struct {
+            u8 pad8_14[0xc];
+            u32 flags_14;
+        };
+    };
 };
 
 struct Unk5e7600Ent {

@@ -569,6 +569,10 @@ void Unk0040cf70(u8 *obj) {
 
 // from lb1 nu2api/numath/nuinline_scalar_unk.h
 // saga-pc's NuACos.
+f32 Unk_InlineUser_0040d010(f32 a, f32 b) {
+    return NuFdiv(a, b);
+}
+
 i16 NuACos(f32 cos) {
     return 0x4000 - NuASin(cos);
 }
@@ -608,6 +612,44 @@ struct Group0040d370 {   // size 0x11c
     u8 count; // 0x7c
     u8 pad7d[0x11c - 0x7d];
 };
+
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+f32 Unk_InlineUser_0040d260(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+static f32 NuCosApprox_0040d320(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_0040d320(i32 angle) {
+    return NuCosApprox_0040d320(angle);
+}
 
 static i32 FUN_0040d370(Group0040d370 *g, i32 id) {
     i32 n;
@@ -860,11 +902,14 @@ struct Unk_GameObject54 {
 };
 
 struct GameObject_s {
-    u8 pad0[0x54 - 0x0];
+    u8 pad0[0x50 - 0x0];
+    struct CHARACTERMODEL_s *p50;
     Unk_GameObject54 *p54; // 0x54
     u8 pad58[0x5a - 0x58];
     i16 facing_angle; // 0x5a
-    u8 pad5c[0x80 - 0x5c];
+    u8 pad5c[0x68 - 0x5c];
+    nuvec_s velocity;
+    u8 pad74[0x80 - 0x74];
     nuvec_s v80; // 0x80
     u8 pad8c[0x190 - 0x8c];
     nuvec_s upper_position; // 0x190
@@ -895,7 +940,16 @@ struct GameObject_s {
     char b257; // 0x257
     u8 pad258[0x9c5 - 0x258];
     char b9db; // 0x9c5
-    u8 pad9c6[0x1370 - 0x9c6];
+    u8 pad9c6[0xb7c - 0x9c6];
+    void *pb94;
+    numtx_s locator_matrices[20];
+    u8 pad1080[0x10d8 - 0x1080];
+    nuvec_s camera_screen_position;
+    u8 pad10e4[0x1130 - 0x10e4];
+    struct BATARANG_s *batarang;
+    u8 pad1134[0x128c - 0x1134];
+    u8 b128c;
+    u8 pad128d[0x1370 - 0x128d];
 
     union {
         u32 flags140c;
@@ -954,7 +1008,16 @@ struct Unk0040e190Obj {
 i32 Unk_SelectIndex_0040e190(Unk0040e190Obj *obj);
 
 struct WORLDINFO_s {
-    u8 pad0[0x5330 - 0x0];
+    u8 pad0[0x12c - 0x0];
+    struct LEVELDATA_s *current_level;
+    struct AREADATA_s *area;
+    u8 pad134[0x2ad0 - 0x134];
+    struct LEVEL_OBJECT_RUNTIME_s *lev_objs; // 0x2ad0
+    u8 pad2ad4[0x51b8 - 0x2ad4];
+    i32 gizmo_blowup_count;
+    u8 pad51bc[0x51c0 - 0x51bc];
+    struct GIZMOBLOWUP_s *gizmo_blowups;
+    u8 pad51c4[0x5330 - 0x51c4];
 };
 
 i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
@@ -962,13 +1025,54 @@ extern WORLDINFO_s *WORLD;
 
 void FUN_0040dd50(char *object, i32 mode);
 
+struct BATARANG_s {               // size 0x11c
+    BATARANG_TARGET_s targets[5]; // 0x00
+    nuvec_s position;             // 0x64
+    nuvec_s velocity;             // 0x70
+    u8 count;                     // 0x7c
+    u8 active;                    // 0x7d
+    u8 current;                   // 0x7e
+    u8 pad7f;
+    f32 flight_time;      // 0x80
+    GameObject_s *owner;  // 0x84
+    nuvec_s aim;          // 0x88
+    nuvec_s aim_trail[8]; // 0x94
+    nuvec_s aim_velocity; // 0xf4
+    nuvec_s normal;       // 0x100
+    i16 object;           // 0x10c
+    i8 bounces;           // 0x10e
+    u8 flags;             // 0x10f
+    f32 bounce_timer;     // 0x110
+    i32 ribbon;           // 0x114
+    i32 aim_trail_count;  // 0x118
+};
+
+struct LEVEL_OBJECT_RUNTIME_s { // size 0x10
+    nuhspecial_s special;       // 0x00
+    i16 platform_id;            // 0x0c
+    u8 active;                  // 0x0e
+    u8 pad0f;
+};
+
 struct Level40d7a0 {
     u8 pad0[0x7c];
     u8 b7c;
 };
 
 struct Blowup40d7a0 {
-    u8 gap0[0x10d8 - 0x0];
+    u8 pad0[0x4c - 0x0];
+    f32 screen_x_4c;
+    f32 screen_y_50;
+    u8 pad54[0x58 - 0x54];
+    nuvec_s mid_58;
+    u8 pad64[0xa0 - 0x64];
+    u32 status_a0;
+    u8 ba4;
+    u8 pada5[0x10e - 0xa5];
+    i16 platform_10e;
+    u8 pad110[0x123 - 0x110];
+    u8 b123;
+    u8 pad124[0x10d8 - 0x124];
     f32 screen_x;
     f32 screen_y;
     u8 pad10e0[0x10e4 - 0x10e0];
@@ -1088,21 +1192,58 @@ void FUN_0040e110(char *o) {
     *(f32 *)(o + 0x980) = AnimDuration(*(i16 *)(o + 0x150c), 0xb3, 0.0f, 0.0f, 1);
 }
 
-struct BatarangRicochet40eb80 {
-    u8 gap0[0x70 - 0x0];
-    nuvec_s velocity;
-    u8 pad7c[0x100 - 0x7c];
-    nuvec_s normal;
-    u8 pad10c[0x10e - 0x10c];
-    i8 count;
-    u8 flags;
-    u8 pad110[0x11c - 0x110];
-};
-
 void FUN_006858d0(numtx_s *m, i32 angle, nuvec_s *axis);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
-i32 FUN_0040e270(BatarangRicochet40eb80 *batarang, nuvec_s *normal);
+// from lb1 batman/unk_0040d270.cpp
+i32 FUN_0040e270(BATARANG_s *batarang, nuvec_s *normal) {
+    if (batarang == 0 || normal == 0) {
+        return 0;
+    }
+    if (batarang->bounces > 4) {
+        batarang->flags &= ~1u;
+        --batarang->bounces;
+        batarang->normal = v000;
+        return 0;
+    }
+    batarang->flags |= 1;
+    batarang->normal = *normal;
+    ++batarang->bounces;
+    batarang->bounce_timer = 0.0f;
+    nuvec_s original_velocity = batarang->velocity;
+    nuvec_s reflected_velocity = batarang->velocity;
+    nuvec_s axis;
+    NuVecCross(&axis, &batarang->normal, &reflected_velocity);
+    NuVecNorm(&axis, &axis);
+    f32 rotation[16];
+    NuMtxSetIdentity((numtx_s *)rotation);
+    f32 magnitudes = NuVecMag(&batarang->normal) * NuVecMag(&reflected_velocity);
+    f32 dot = NuVecDot(&batarang->normal, &reflected_velocity);
+    f32 cosine = NuFdiv(dot, magnitudes);
+    i32 angle = NuACos(cosine);
+    FUN_006858d0((numtx_s *)rotation, 0x8000 - angle * 2, &axis);
+    NuVecMtxRotate(&reflected_velocity, &reflected_velocity, (numtx_s *)rotation);
+    f32 speed = NuVecNorm(&original_velocity, &original_velocity);
+    NuVecNorm(&reflected_velocity, &reflected_velocity);
+    NuVecAdd(&reflected_velocity, &reflected_velocity, &original_velocity);
+    NuVecNorm(&reflected_velocity, &reflected_velocity);
+    NuVecScale(&reflected_velocity, &reflected_velocity, (f32)(speed * (f64)0.8f));
+    batarang->velocity.x = SeekLinearF(batarang->velocity.x, reflected_velocity.x, 10.0f);
+    batarang->velocity.y = SeekLinearF(batarang->velocity.y, reflected_velocity.y, 10.0f);
+    batarang->velocity.z = SeekLinearF(batarang->velocity.z, reflected_velocity.z, 10.0f);
+    return 1;
+}
+
+// from lb1 batman/unk_0040d270.cpp
+void Unk_0040e180(void) {
+    BATARANG_s *r = (BATARANG_s *)DAT_0098e930;
+    for (i32 i = 0; i < 8; i++) {
+        FUN_0040e0f0((char *)&r[i]);
+    }
+}
+
+void FUN_006858d0(numtx_s *m, i32 angle, nuvec_s *axis);
+f32 SeekLinearF(f32 current, f32 target, f32 step);
 
 struct Unk0040e540Obj {
     u8 gap0[0x100 - 0x0];
@@ -1155,6 +1296,50 @@ static i32 Unk_0040e5d0(char *o) {
         }
     }
     return 0;
+}
+
+extern "C" i16 ID_DEFAULTCHARACTER_B;
+
+i32 FUN_0040e870(i32 character_id) {
+    return character_id == ID_DEFAULTCHARACTER_B ? 0x36 : 0x35;
+}
+
+// from lb1 batman/unk_0040d270.cpp
+void FUN_0040e750(void *data) {
+    BATARANG_s *r = (BATARANG_s *)DAT_0098e930;
+    for (i32 i = 0; i < 8; ++i, ++r) {
+        if (r->owner == data) {
+            FUN_0040e0f0((char *)r);
+        } else if (r->count > 0) {
+            for (i32 j = 0; j < r->count; ++j) {
+                if (r->targets[j].object != data) {
+                    continue;
+                }
+                if (data == r->owner) {
+                    FUN_0040e0f0((char *)r);
+                } else if (r->active != 0) {
+                    r->targets[j].lost = 1;
+                } else {
+                    for (i32 k = j; k < r->count - 1; ++k) {
+                        r->targets[k] = r->targets[k + 1];
+                    }
+                    --r->count;
+                }
+            }
+        }
+    }
+}
+
+// from lb1 batman/unk_0040d270.cpp
+void FUN_0040e6c0(void) {
+    numtx_s mtx;
+    BATARANG_s *r = (BATARANG_s *)DAT_0098e930;
+    for (i32 i = 0; i < 8; i++, r++) {
+        if (r->active && WORLD->lev_objs[r->object].active) {
+            NuMtxSetTranslation(&mtx, &r->position);
+            NuSpecialDrawAt(&WORLD->lev_objs[r->object].special, &mtx);
+        }
+    }
 }
 
 i32 Unk_InlineUser_0040e5d0(char *o) {

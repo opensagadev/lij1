@@ -514,6 +514,11 @@ class ShaderBuildView {
     bool compileInto(void *a, void *b);
 };
 
+bool ShaderBuildView::compileInto(void *a, void *b) {
+    result = compile(a, b, buf_ca0, 0xf000, buf_cb0);
+    return result != 0;
+}
+
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/shader_compiler.cpp
 ShaderParserNode *ShaderBuilderGen::ParseFile(const char *filename, ShaderCompilerBufferAllocator *input, i32 offset,

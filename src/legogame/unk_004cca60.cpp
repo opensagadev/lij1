@@ -1557,16 +1557,19 @@ extern nuvec_s poopos[2];
 
 // from lb1 legogame/move_unk.cpp
 void FUN_004cca90(GameObject_s *object) {
-    if (g_unk00963240 != -1 && ((Unk4cd9a0World *)WORLD)->lev_objs[g_unk00963240].active != 0) {
+    i32 poo_object = 24;
+    nuvec_s *object_position = &object->v80;
+
+    if (((Unk4cd9a0World *)WORLD)->lev_objs[poo_object].active != 0) {
         nuvec_s position;
-        i32 locator = (*(i8 *)((u8 *)(object->p54->p24) + 0x21b));
+        i32 locator = (*(i8 *)((u8 *)(object->p54->p24) + 0x19d));
         if (locator != -1 && object->p50->locator_present[locator] != 0) {
             position = *(nuvec_s *)((f32 *)&object->locator_mtx[locator] + 12);
         } else {
             i32 angle = object->u246;
-            position.x = object->v80.x - NuSinApprox(angle) * object->radius;
-            position.y = object->v80.y;
-            position.z = object->v80.z - NuCosApprox(angle) * object->radius;
+            position.x = object_position->x - NuSinApprox(angle) * object->radius;
+            position.y = object_position->y;
+            position.z = object_position->z - NuCosApprox(angle) * object->radius;
         }
 
         if (object->b9db == 0x37) {
@@ -1599,12 +1602,12 @@ void FUN_004cca90(GameObject_s *object) {
                         NuMtxTranslate(&matrix, &position);
                         params.matrix = &matrix;
                         params.velocity = &velocity;
-                        NuSpecialGetRadius((nuhspecial_s *)(&((Unk4cd9a0World *)WORLD)->lev_objs[g_unk00963240].special), &center,
+                        NuSpecialGetRadius((nuhspecial_s *)(&((Unk4cd9a0World *)WORLD)->lev_objs[poo_object].special), &center,
                                            &params.radius);
                         params.radius2 = params.radius;
                         params.gravity = -6.0f;
-                        params.id = g_unk00963240;
-                        params.special = &((Unk4cd9a0World *)WORLD)->lev_objs[g_unk00963240].special;
+                        params.id = poo_object;
+                        params.special = &((Unk4cd9a0World *)WORLD)->lev_objs[poo_object].special;
                         params.time_step = FRAMETIME;
                         params.fb4 = 5.0f;
                         params.flags = 0x390;

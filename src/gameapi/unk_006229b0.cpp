@@ -132,6 +132,7 @@ struct StatusPacket64 {
 #include "lb1/gameapi/addpart_unk.h"
 #include "lb1/gameapi/gameobject_unk.h"
 #include "lb1/gameapi/gamemsg_unk.h"
+#include "lb1/legogame/worldinfo_unk.h"
 
 // The status screen packet, as InitStatusScreen (saga name) fills it.
 struct StatusAreaData64d2c0 {
@@ -549,11 +550,8 @@ extern i32 g_unk00ab08d0;
 // from lb1 gameapi/gamestatus_lsw_unk.cpp
 int FUN_006235b0(u8 *p) {
     int n = 0;
-    for (i16 *src = Area_PlayerIDList; *src != -1; src++) {
-        if (n >= 7) {
-            break;
-        }
-        i32 id = *src;
+    for (i32 i = 0; Area_PlayerIDList[i] != -1 && n < 7; i++) {
+        i32 id = Area_PlayerIDList[i];
         int k = 0;
         if (n > 0) {
             for (; k < n; k++) {
@@ -779,11 +777,101 @@ void FUN_0064e720(Obj64e720 *o, f32 a, f32 b);
 extern f32 g_unk00ad1258;
 extern f32 g_unk00966b44;
 
-// from lb1 gameapi/gamestatus_lsw_unk.cpp
+struct STATUSPACKET_s {
+    void *lsw_packet;
+    i32 (*init_callback)(void *world, STATUSPACKET_s *p);
+    void *callback_08;
+    void *callback_0c;
+    void (*draw_background_callback)(STATUSPACKET_s *packet);
+    struct AREADATA_s *area;
+    struct EDATA_s *episode;
+    u32 *score;
+    u8 pad20[0x28 - 0x20];
+    struct MISSIONDATA_s *mission;
+    char rumble0[0x14];
+    char rumble1[0x14];
+    f32 area_time;
+    f32 collected_score;
+    f32 true_hero_target;
+    f32 true_hero_percent;
+    f32 previous_best_time;
+    f32 new_best_time;
+    f32 elapsed_time;
+    f32 f70;
+    u32 previous_best_score;
+    u8 pad78[0x7c - 0x78];
+    u32 new_best_score;
+    u32 reward_score;
+    u32 time_reward_score;
+    u32 final_reward_score;
+    u32 coins_remaining[2];
+    u32 coins_collected[2];
+    i32 new_minikits;
+    i32 fa0;
+    u32 fa4;
+    i16 player_models[2];
+    u8 player_active[2];
+    u8 challenge_state;
+    u8 mission_state;
+    f32 superstory_time;
+    u32 superstory_score;
+
+    union {
+        struct {
+            u32 init : 1;
+            u32 f1 : 1;
+            u32 true_hero : 1;
+            u32 next_in_chapter : 1;
+            u32 minikit_gold : 1;
+            u32 bonus_winner : 1;
+            u32 free_play : 1;
+            u32 vehicle : 1;
+            u32 bonus : 1;
+            u32 super_bonus : 1;
+            u32 super_story : 1;
+            u32 paused : 1;
+            u32 f12 : 1;
+        } flags;
+
+        u32 flag_bits;
+    };
+
+    u8 status_flags;
+    u8 minikit_count;
+    u8 fc4;
+    u8 stage_count;
+    i8 current;
+    u8 padc1[0xc2 - 0xc1];
+    u8 choice;
+    u8 newly_completed;
+    u8 previous_completion;
+    u8 previous_gold_bricks;
+    u8 displayed_gold_bricks;
+    u8 completion_shown;
+    i8 pending_area;
+    u8 padc9[0xd0 - 0xc9];
+    i8 stage_types[0x28];
+    u8 stage_enabled[0x28];
+    i8 chapter;
+    u8 pad121[0x122 - 0x121];
+    i16 area_id;
+    i16 next_area;
+    i8 episode_id;
+    u8 gap127[0x128 - 0x127];
+    STATUS_STAGE_s *previous2;
+    STATUS_STAGE_s *previous;
+    STATUS_STAGE_s *stage;
+    STATUS_STAGE_s *next_stage;
+    i16 messages[16];
+};
+
+extern STATUSPACKET_s g_unk00ad18a8;
+extern struct TIMER_s g_unk00a95ff0;
+extern STATUS_STAGE_s *g_unk00ad1880;
+
+extern i32 g_unk00ad20f4;
+
 void DrawStatusScreen(void) {
-    if (g_unk0085ad44 != 0) {
-        return;
-    }
     g_unk00ad12a4 = -1.0f;
     memset(g_unk00ad15b0, 0, sizeof(StatusMiniKitCache64) * 10);
     if (GAMEDEMO != 0) {
@@ -829,15 +917,11 @@ void DrawStatusScreen(void) {
     if (FadeSys.fade > 0.0f) {
         return;
     }
-    StatusPacket64 &packet = *(StatusPacket64 *)&g_unk00ad23f8;
+    STATUSPACKET_s &packet = g_unk00ad18a8;
     if (packet.status_flags != 0) {
-        NuRndrEndScene();
-        NuRndrBeginScene(1);
         if (packet.draw_background_callback != NULL) {
             packet.draw_background_callback(&packet);
         }
-        NuRndrEndScene();
-        NuRndrBeginScene(1);
         if (g_unk00ad12bc != -1 && g_unk00ad12b8 != -1 && packet.stage->step == g_unk00ad12bc && packet.current == g_unk00ad12b8) {
             f32 duration;
             if (g_unk00ad12bc == 4) {
@@ -846,9 +930,9 @@ void DrawStatusScreen(void) {
                 }
                 duration = 5.5f;
             } else {
-                duration = packet.stage->f1c;
+                duration = packet.stage->step_duration;
             }
-            u16 rotation = (u16)(NuFmod(g_unk00a90c38.time_elapsed, 4.0f) * 0.25f * 65536.0f);
+            u16 rotation = (u16)(NuFmod(g_unk00a95ff0.time_elapsed, 4.0f) * 0.25f * 65536.0f);
             u16 tilt = (u16)(NuSinApprox(rotation * 2) * 1820.0f);
             f32 quarter = duration * 0.25f;
             f32 three_quarters = duration * 0.75f;
@@ -862,12 +946,12 @@ void DrawStatusScreen(void) {
             }
             f32 scale = g_unk00966b68 * alpha;
             DrawPanel3DObjectNoAlpha(g_unk00966b60, g_unk00966b64, 1.0f, scale, scale, scale, tilt, rotation, 0,
-                                     (nuhspecial_s *)&((StatusWorldObjects64 *)WORLD)->objects[g_unk0096772c], 2);
+                                     &WORLD->lev_objs[g_unk0096772c].special, 2);
             Text3DEx((char *)"+1", g_unk00966b60, g_unk00966b64 - 0.15f, 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, 0, 255, (u8)(alpha * 128.0f));
         }
     draw_stages:
-        for (i32 i = 0; ((StatusStage64 *)g_unk00ad23cc)[i].type != -1; i++) {
-            StatusStage64 *stage = &((StatusStage64 *)g_unk00ad23cc)[i];
+        for (i32 i = 0; -1 != g_unk00ad1880[i].type; i++) {
+            STATUS_STAGE_s *stage = &g_unk00ad1880[i];
             if (stage->draw_callback != NULL) {
                 if (stage == packet.stage) {
                     packet.stage->draw_callback(packet.stage, &packet, 1);
@@ -894,9 +978,9 @@ void DrawStatusScreen(void) {
             } else if (packet.stage->step_time < 1.0f) {
                 alpha = 1.0f - packet.stage->step_time;
             } else {
-                f32 fade_start = packet.stage->f1c - 1.0;
+                f32 fade_start = packet.stage->step_duration - 1.0;
                 if (packet.stage->step_time >= fade_start) {
-                    alpha = (packet.stage->step_time - fade_start) / (packet.stage->f1c - fade_start);
+                    alpha = (packet.stage->step_time - fade_start) / (packet.stage->step_duration - fade_start);
                 } else {
                     alpha = 0.0f;
                 }
@@ -904,7 +988,7 @@ void DrawStatusScreen(void) {
         } else {
             alpha = 1.0f;
         }
-        if (g_unk00ad127c > 0.0f) {
+        if (g_unk00ad20f4 != 0) {
             FUN_0064e720((Obj64e720 *)&packet, g_unk00ad1258, g_unk00ad12a4 >= 0.0f ? g_unk00ad12a4 : alpha);
         }
     } else {
@@ -990,9 +1074,143 @@ void FUN_00624840(Unk0064cdd0Entry *entry, i32 count, u32 *src) {
     g_unk00ad23f8.f70 = ((f32 *)src)[7];
 }
 
+struct EDATA_s {
+    i16 name_id;      // 0x00
+    i16 text_id;      // 0x02
+    i16 area_ids[10]; // 0x04
+    u8 area_count;    // 0x18
+    u8 regular_areas; // 0x19
+    u8 index;         // 0x1a
+    u8 flags;         // 0x1b
+};
+
+// from lb1 gameapi/gamestatus_lsw_unk.cpp
+void FUN_006248a0(AREADATA_s *o) {
+    if (Game_AreaSave != 0 && o != 0 && EPISODECOUNT > 0 && EDataList->area_ids[0] == o->index) {
+        for (i32 i = 1; i < EPISODECOUNT; i++) {
+            Game_AreaSave[EDataList[i].area_ids[0]].open = 1;
+        }
+    }
+}
+
 // from lb1 gameapi/gamestatus_lsw_unk.cpp
 void Unk_00624ca0(char *unused) {
 }
 
 struct StatusWorld64;
 struct WORLDINFO_s;
+
+struct EDATA_s;
+struct HUBMINIKITPIECE_s;
+
+struct MINIKIT {
+    nugscn_s *gscn;            // 0x00
+    HUBMINIKITPIECE_s *pieces; // 0x04
+    u8 piece_count;            // 0x08
+    i8 field_0x9;              // 0x09
+    i16 id;                    // 0x0a
+    nuhspecial_s shadow;       // 0x0c
+};
+
+struct HUBMINIKITPIECE_s {
+    nuhspecial_s special; // 0x00
+    numtx_s matrix;       // 0x0c
+    u8 pad4c[0x64 - 0x4c];
+    u8 direction;       // 0x64
+    u8 pad65;           // 0x65
+    u8 enabled;         // 0x66
+    u8 direction_index; // 0x67
+};
+
+extern f32 g_unk00938d14;
+extern f32 PANEL3DMULX;
+extern f32 PANEL3DMULY;
+extern StatusMiniKitCache64 g_unk00ad15b0[10];
+extern i32 g_unk00939790;
+i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix);
+
+// from lb1 gameapi/gamestatus_lsw_unk.cpp
+void FUN_00622b50(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale, i32 max_pieces, STATUSPACKET_s *packet, f32 phase) {
+    if ((*(struct MINIKIT *)&WORLD->minikit).gscn == 0 || (*(struct MINIKIT *)&WORLD->minikit).pieces == 0) {
+        return;
+    }
+    NUVEC offset = v000;
+    NUVEC done;
+    done.x = done.y = done.z = scale;
+    NUVEC growing;
+    growing.x = growing.y = growing.z = collected_scale;
+    switch ((i8)(*(struct MINIKIT *)&WORLD->minikit).pieces[currentminikit].direction) {
+        case 0:
+            offset.x += NuSinApprox((i32)(phase * 32768.0)) * g_unk00938d14;
+            break;
+        case 1:
+            offset.x -= NuSinApprox((i32)(phase * 32768.0)) * g_unk00938d14;
+            break;
+        case 2:
+            offset.y += NuSinApprox((i32)(phase * 32768.0)) * g_unk00938d14;
+            break;
+        case 3:
+            offset.y -= NuSinApprox((i32)(phase * 32768.0)) * g_unk00938d14;
+            break;
+        case 4:
+            offset.z -= NuSinApprox((i32)(phase * 32768.0)) * g_unk00938d14;
+            break;
+        case 5:
+            offset.z += NuSinApprox((i32)(phase * 32768.0)) * g_unk00938d14;
+            break;
+    }
+    for (i32 index = 0; index < packet->fc4; index++) {
+        if (index >= (*(struct MINIKIT *)&WORLD->minikit).piece_count || index >= max_pieces) {
+            break;
+        }
+        StatusMtx64 matrix = (*(StatusMtx64 *)&(*(struct MINIKIT *)&WORLD->minikit).pieces[index].matrix.m00);
+        if (index >= currentminikit) {
+            NuMtxScale((numtx_s *)&matrix, &growing);
+            f32 reveal = index == currentminikit ? slideseek : 1.0f;
+            reveal = NuCosApprox((i32)(reveal * 16384.0 + 49152.0));
+            StatusPiece64 *piece = &*(StatusPiece64 *)&(*(struct MINIKIT *)&WORLD->minikit).pieces[index].special.scene;
+            switch (piece->direction) {
+                case 0:
+                    matrix.m[3][0] -= (piece->direction_index * 0.025f + 0.25) * reveal;
+                    break;
+                case 1:
+                    matrix.m[3][0] += (piece->direction_index * 0.025f + 0.25) * reveal;
+                    break;
+                case 2:
+                    matrix.m[3][1] -= (piece->direction_index * 0.025f + 0.25) * reveal;
+                    break;
+                case 3:
+                    matrix.m[3][1] += (piece->direction_index * 0.025f + 0.25) * reveal;
+                    break;
+                case 4:
+                    matrix.m[3][2] += (piece->direction_index * 0.025f + 0.25) * reveal;
+                    break;
+                case 5:
+                    matrix.m[3][2] -= ((*(struct MINIKIT *)&WORLD->minikit).pieces[index].direction_index * 0.025f + 0.25) * reveal;
+                    break;
+            }
+        } else {
+            NuMtxScale((numtx_s *)&matrix, &done);
+        }
+        if (index <= currentminikit) {
+            matrix.m[3][0] += offset.x;
+            matrix.m[3][1] += offset.y;
+            matrix.m[3][2] += offset.z;
+        }
+        NuMtxRotateYInline(&matrix.m[0][0], (u16)(NuFmod(GameTimer.time_elapsed, 2.0f) * 0.5 * 65536.0));
+        NuMtxRotateZInline(&matrix.m[0][0], (u16)(NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 2.24f) / 2.24f * 65536.0)) * 2730.0));
+        NuMtxRotateXInline(&matrix.m[0][0],
+                           (u16)(NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 1.87f) / 1.87f * 65536.0)) * 2730.0 - 5461.0));
+        matrix.m[3][0] += PANEL3DMULX * x;
+        matrix.m[3][1] += PANEL3DMULY * y;
+        matrix.m[3][2] += z;
+        if (index < 10) {
+            g_unk00ad15b0[index].matrix = matrix;
+            g_unk00ad15b0[index].piece = &*(StatusPiece64 *)&(*(struct MINIKIT *)&WORLD->minikit).pieces[index].special.scene;
+            g_unk00ad15b0[index].active = 1;
+        }
+        if (WORLD->lev_objs[g_unk00939790].active != 0) {
+            DrawPanel3DObjectMtxNoAlpha(&(*(struct MINIKIT *)&WORLD->minikit).pieces[index].special, (numtx_s *)&matrix);
+        }
+    }
+}
