@@ -1,5 +1,5 @@
 // legogame/unk_0051f580.cpp: ported from lb1 (tools/mapping/port.py).
-#define _WIN32_WINNT 0x0501 // NOLINT(readability-identifier-naming): SDK-required Windows XP API selector.
+#define _WIN32_WINNT 0x0501
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
