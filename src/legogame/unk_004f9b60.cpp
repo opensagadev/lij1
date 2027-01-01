@@ -926,6 +926,468 @@ static void VuVecSet_004fd090(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
     output->w = w;
 }
 
+#include "lb1/gameapi/gamepads_unk.h"
+struct AIPATHCNX_s;
+
+struct AIPATHNODE_s {
+    char *name;                 // 0x00
+    NUVEC position;             // 0x04
+    f32 radius;                 // 0x10
+    f32 radius_squared;         // 0x14
+    f32 min_height;             // 0x18
+    f32 min_height_offset;      // 0x1c
+    f32 max_height;             // 0x20
+    f32 max_height_offset;      // 0x24
+    u8 connection_count;        // 0x28
+    u8 flags;                   // 0x29
+    u8 has_special;             // 0x2a
+    u8 runtime_flags;           // 0x2b
+    i16 path_flags;             // 0x2c
+    u8 distance_cache_nodes[2]; // 0x2e
+    u8 special_route_index;     // 0x30
+    u8 pad31[0x34 - 0x31];
+    AIPATHCNX_s **connections;   // 0x34
+    f32 distance_cache[2];       // 0x38
+    nuhspecial_s special_handle; // 0x40
+    NUVEC special_position;      // 0x4c
+    u16 route_membership_mask;   // 0x58
+    u16 route_boundary_mask;     // 0x5a
+};
+
+extern "C" void SetSpecialMove(GameObject_s *o, AIPATHNODE_s *target, AIPATHNODE_s *previous, u8 state);
+extern "C" u32 GAMEPAD_JUMP;
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004fd460(void *system, void *packet, GameObject_s *object) {
+    GameObject_s *owner = object->objptr;
+    if (owner->b9db == 0) {
+        SetSpecialMove(owner, (struct AIPATHNODE_s *)owner->u418, 0, 0);
+        owner->movement_destination = ((struct AIPATHNODE_s *)owner->u418)->position;
+        owner->movement_stopping_distance = 0.0f;
+    } else {
+        ((GAMEPAD_s *)owner->p112c)->buttons_pressed |= GAMEPAD_JUMP;
+        object->collision_priority |= 0x4000;
+    }
+    return 1;
+}
+
+struct AIPATHCNX_s {
+    u32 traversal_flags[2];          // 0x00
+    u32 original_traversal_flags[2]; // 0x08
+    u8 node_indices[2];              // 0x10
+    i16 rotation;                    // 0x12
+    u16 route_mask;                  // 0x14
+    u8 open;                         // 0x16
+    u8 last_search_checksum;         // 0x17
+    f32 distance;                    // 0x18
+    f32 horizontal_distance;         // 0x1c
+    f32 max_horizontal_distance;     // 0x20
+    f32 extra_cost;                  // 0x24
+};
+struct AIPATHROUTE_s;
+struct AIPATHNODELINK_s;
+
+struct AIPATH_s {
+    char name[0x10];                  // 0x00
+    u8 node_count;                    // 0x10
+    u8 flags;                         // 0x11
+    u16 connection_count;             // 0x12
+    u8 route_count;                   // 0x14
+    u8 index;                         // 0x15
+    u8 unknown_16[2];                 // 0x16
+    u8 updated_node_bits[0x20];       // 0x18
+    u8 previous_inside_node_bits[32]; // 0x38
+    u8 inside_node_bits[0x20];        // 0x58
+    u8 search_checksum;               // 0x78
+    u8 search_reset_node;             // 0x79
+    u8 special_route_count;           // 0x7a
+    u8 unknown_7b;                    // 0x7b
+    AIPATHNODE_s *nodes;              // 0x7c
+    AIPATHCNX_s *connections;         // 0x80
+    u8 **route_matrix;                // 0x84
+    AIPATHROUTE_s *routes;            // 0x88
+    AIPATHNODELINK_s *special_routes; // 0x8c
+    NUVEC bounds_min;                 // 0x90
+    NUVEC bounds_max;                 // 0x9c
+};
+
+i32 FUN_00447e80(GameObject_s *object, AIPATHNODE_s *node, i32 tightrope, i32 (*callback)(GameObject_s *));
+int FUN_005c81f0(GameObject_s *o);
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004fdaa0(AIPACKET_s *packet, GameObject_s *object) {
+    GameObject_s *owner = object->objptr;
+    AIPATHCNX_s *connection = packet->path_info.connection;
+    i32 from = connection->node_indices[packet->path_info.direction];
+    i32 to = connection->node_indices[packet->path_info.direction == 0];
+    AIPATHNODE_s *target = &packet->path_info.path->nodes[to];
+    packet->movement_destination = packet->path_info.path->nodes[from].position;
+    packet->movement_stopping_distance = 0.0f;
+    if ((connection->traversal_flags[packet->path_info.direction] & 0x200) == 0 &&
+        (packet->path_info.path->previous_inside_node_bits[to / 8] & (1 << (to % 8))) != 0) {
+        if (FUN_00447e80(owner, target, 0, 0) != 0) {
+            return 1;
+        }
+        packet->path_update_flag = 0;
+    } else {
+        if (packet->path_update_flag != 0 && FUN_00447e80(owner, target, 0, 0) != 0) {
+            return 1;
+        }
+        switch (packet->path_update_flag) {
+            case 0:
+                if (FUN_005c81f0(owner) == 0) {
+                    break;
+                }
+                packet->path_update_flag = 1;
+            case 1:
+                if (FUN_005c81f0(owner) != 0 &&
+                    !(owner->collision_min.y > (*(f32 *)((char *)owner->techno + 0x34)) && owner->velocity.y > 0.0f)) {
+                    break;
+                }
+                packet->path_update_flag = 2;
+            case 2:
+                packet->path_update_flag = 0;
+                SetSpecialMove(owner, target, 0, 0);
+                packet->movement_destination = target->position;
+                packet->movement_stopping_distance = 0.0f;
+                break;
+        }
+    }
+    object->collision_priority |= 0x2000;
+    return 1;
+}
+
+void ClearSpecialMove(GameObject_s *o);
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004fde00(void *system, void *packet, GameObject_s *object) {
+    GameObject_s *owner = object->objptr;
+    if (owner->b9db == 0x1f) {
+        owner->v958 = ((struct AIPATHNODE_s *)owner->u418)->position;
+        object->collision_priority |= 0x4000;
+        return 1;
+    }
+    ClearSpecialMove(owner);
+    return 0;
+}
+
+struct CHARACTERMODEL_s;
+struct CHARLAYER_s;
+
+struct GAMECHARACTERDATA_s {
+    i32 (*make_layer_list)(struct CHARACTERMODEL_s *model, i16 *layers,
+                           u32 mask); // 0x00
+    CHARLAYER_s *layers;              // 0x04
+    char *layer_lookup;               // 0x08
+    char *names;                      // 0x0c
+    i32 name_count;                   // 0x10
+    u32 icon_special[3];              // 0x14
+    f32 wheel_front_x;                // 0x20
+    f32 wheel_front_z;                // 0x24
+    f32 wheel_back_x;                 // 0x28
+    f32 wheel_back_z;                 // 0x2c
+    i8 awkward_locator[4];            // 0x30
+    u8 awkward_type[4];               // 0x34
+    f32 awkward_radius[3];            // 0x38
+    u8 pad44[0x50 - 0x44];
+    f32 tiptoe_speed;          // 0x50
+    f32 walk_speed;            // 0x54
+    f32 run_speed;             // 0x58
+    f32 backwards_factor;      // 0x5c
+    f32 air_gravity;           // 0x60
+    f32 hover_height;          // 0x64
+    f32 jump_speed;            // 0x68
+    f32 jump_duration;         // 0x6c
+    f32 jump_height;           // 0x70
+    f32 jump_2_speed;          // 0x74
+    f32 jump_2_duration;       // 0x78
+    f32 jump_2_height;         // 0x7c
+    f32 acceleration;          // 0x80
+    f32 hover_time;            // 0x84
+    f32 collision_radius;      // 0x88
+    f32 maxheadturn;           // 0x8c
+    f32 maxheadtilt;           // 0x90
+    f32 headrotrate;           // 0x94
+    f32 cloak_up_angle;        // 0x98
+    f32 cloak_down_angle;      // 0x9c
+    f32 viewrange;             // 0xa0
+    f32 heardistance;          // 0xa4
+    f32 max_viewheight;        // 0xa8
+    f32 min_viewheight;        // 0xac
+    f32 turn_rate;             // 0xb0
+    f32 high_speed_turn_rate;  // 0xb4
+    f32 speed_up_time;         // 0xb8
+    f32 slow_down_time;        // 0xbc
+    f32 jump_move_speed_scale; // 0xc0
+    f32 loop_height;           // 0xc4
+    f32 blobshadow_size;       // 0xc8
+    f32 weight;                // 0xcc
+    f32 stun_die_chance;       // 0xd0
+    f32 die_air_punch_chance;  // 0xd4
+    f32 banking;               // 0xd8
+    f32 banking2;              // 0xdc
+    f32 thrust_draw_scale;     // 0xe0
+    u8 pade4[0xf0 - 0xe4];
+
+    union {
+        u32 flags13c; // 0x13c, ability bits (Condition_HasAbility)
+        u8 b13c;      // 0x13c low byte
+
+        struct {
+            u32 : 3;
+            u32 no_tiptoe : 1; // 0x13c bit 3
+            u32 : 3;
+            u32 dont_move_character : 1; // 0x13c bit 7
+            u32 : 4;
+            u32 b13c_12 : 1; // 0x13c bit 12
+            u32 : 8;
+            u32 four_point_suspension : 1; // 0x13c bit 21
+            u32 : 9;
+            u32 b13c_31 : 1; // 0x13c bit 31
+        };
+    }; // 0xf0
+
+    u32 abilities; // 0xf4
+
+    union {
+        u32 flags144; // 0x144
+        u8 b144;      // 0x144 low byte
+
+        struct {
+            u8 pad144[2];
+            u8 b146; // 0x146
+        };
+
+        struct {
+            u32 : 3;
+            u32 b144_3 : 1; // 0x144 bit 3
+        };
+    }; // 0xf8
+
+    union {
+        u32 flags148; // 0x148
+        u8 b148;      // 0x148 low byte
+
+        struct {
+            u32 : 29;
+            u32 on_rails : 1; // 0x148 bit 29
+        };
+    }; // 0xfc
+
+    union {
+        u32 flags14c; // 0x14c, 0x10000000 = Condition_GotGun override
+        u8 b14c;      // 0x14c low byte
+
+        struct {
+            u32 : 13;
+            u32 floating : 1; // 0x14c bit 13
+            u32 flying : 1;   // 0x14c bit 14
+            u32 : 1;
+            u32 b14c_16 : 1; // 0x14c bit 16
+            u32 : 4;
+            u32 b14c_21 : 1; // 0x14c bit 21
+            u32 : 3;
+            u32 b14c_25 : 1; // 0x14c bit 25
+        };
+    }; // 0x100
+
+    u32 layer_mask_special;    // 0x104
+    u32 layer_mask;            // 0x108
+    u32 layer_mask_medium;     // 0x10c
+    u32 layer_mask_low;        // 0x110
+    u32 layer_mask_dead;       // 0x114
+    u32 ride_layers_off;       // 0x118
+    f32 mediumres_swapdist;    // 0x11c
+    f32 lowres_swapdist;       // 0x120
+    u32 shadow_locators;       // 0x124
+    u32 thrust_locators;       // 0x128
+    u32 splat_locators;        // 0x12c
+    f32 ai_update_distance[4]; // 0x130
+    u8 ai_update_interval[4];  // 0x140
+    i16 sfx_misc[6];           // 0x144
+    i16 sfx_die;               // 0x150
+    i16 sfx_hurt;              // 0x152
+    i16 sfx_doomed;            // 0x154
+    i16 sfx_grunt;             // 0x156
+    i16 sfx_engine;            // 0x158
+    i16 sfx_shoot;             // 0x15a
+    u16 sfx_footstep;          // 0x15c
+    i16 sfx_chatter;           // 0x15e
+    i16 sfx_sabre;             // 0x160
+    i16 sfx_punch_hit;         // 0x162
+    i16 sfx_beepbeep;          // 0x164
+    i16 sfx_phobia;            // 0x166
+    i16 sfx_land_normal;       // 0x168
+    i16 s16a;                  // 0x16a
+    i16 weapon_model;          // 0x16c
+    i16 default_items[5];      // 0x16e
+    i16 rider_action;          // 0x178
+    u16 coin_value;            // 0x17a
+    u8 blobshadow_alpha;       // 0x17c
+    i8 grapple_gun_locator;    // 0x17d
+    u8 pad17e[0x180 - 0x17e];
+    i8 weapon_locator[4];       // 0x180
+    i8 weapon_shoot_locator[4]; // 0x184
+    i8 streak_joints[4][2];     // 0x188
+    i8 hand_locators[2];        // 0x190
+    i8 grapple_locator[2];      // 0x192
+    i8 pivot_locator_1;         // 0x194
+    i8 shield_locator;          // 0x195
+    i8 head_locator;            // 0x196
+    i8 collision_locator;       // 0x197
+    i8 thingy_locator;          // 0x198
+    i8 helmet_locator;          // 0x199
+    i8 hat_locator;             // 0x19a
+    i8 throw_locator;           // 0x19b
+    i8 ride_locator;            // 0x19c
+    i8 poo_locator;             // 0x19d
+    i8 boost_locator;           // 0x19e
+    i8 head_joint;              // 0x19f
+
+    union {
+        i8 movement_type; // 0x22b
+        u8 hover_fall_mode;
+    }; // 0x1a0
+
+    i8 backpack_layers[4]; // 0x1a1
+    u8 pad1a5[0x1c4 - 0x1a5];
+    u8 wheel_pivot;     // 0x1c4
+    u8 pad1c5;          // 0x1c5
+    u8 phobias;         // 0x1c6
+    u8 chatter_delay;   // 0x1c7
+    i8 security_guard;  // 0x1c8
+    i8 security_access; // 0x1c9
+    i8 detonator_type;  // 0x1ca
+    u8 layer_count;     // 0x1cb
+};
+struct CHARACTERANIM_s;
+
+struct CHARACTERDATA {
+    i32 name_id; // 0x00
+
+    union {
+        u32 model_flags; // 0x04
+        u8 b4;           // 0x04 low byte
+
+        struct {
+            u32 : 5;
+            u32 protocol : 1; // 0x04 bit 5
+            u32 : 7;
+            u32 vehicle : 1; // 0x04 bit 13
+            u32 : 5;
+            u32 untargetable : 1; // 0x04 bit 19
+        };
+    }; // 0x04
+
+    char *dir;                             // 0x08
+    char *file;                            // 0x0c
+    CHARACTERANIM_s *animations;           // 0x10
+    i16 animation_count;                   // 0x14
+    i16 icon_model;                        // 0x16
+    void (*move_fn)(GameObject_s *object); // 0x18
+    void *animate_fn;                      // 0x1c
+    void *post_animate_fn;                 // 0x20
+    GAMECHARACTERDATA_s *game_character;   // 0x24
+    void *effects;                         // 0x28
+    f32 scaled_radius;                     // 0x2c
+    f32 collision_radius;                  // 0x30
+    f32 bottom;                            // 0x34
+    f32 top;                               // 0x38
+    f32 model_scale;                       // 0x3c
+    u32 ai_path_capabilities;              // 0x40
+    u32 extra_flags;                       // 0x44
+};
+
+void ReleaseTakeOver(GameObject_s *obj, i32 a);
+i32 StartBigJump(GameObject_s *, nuvec_s *, i32, f32, f32, i32, i32);
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004fde60(AIPACKET_s *packet, GameObject_s *object) {
+    GameObject_s *owner = object->objptr;
+    if (((struct CHARACTERDATA *)owner->p54)->game_character->b13c & 0x40) {
+        GameObject_s *participant = owner->p1158;
+        if (participant != 0) {
+            AIPATHNODE_s *destination =
+                &packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction == 0]];
+            ReleaseTakeOver(participant, 1);
+            StartBigJump(participant, &destination->position, 0, 0.5f, 1.0f, 0, 0);
+            SetSpecialMove(participant, destination, 0, 3);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+struct AIPATHNODE_s;
+
+extern "C" f32 ai_moveradius;
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004fdf10(AIPACKET_s *packet, GameObject_s *object) {
+    i32 far_index;
+    if (packet->path_info.dist > 0.5f) {
+        far_index = 0;
+    } else {
+        far_index = 1;
+    }
+    AIPATHNODE_s *near_node = &packet->path_info.path->nodes[packet->path_info.connection->node_indices[far_index == 0]];
+    AIPATHNODE_s *far_node = &packet->path_info.path->nodes[packet->path_info.connection->node_indices[far_index]];
+    nuvec_s offset;
+    offset.x = far_node->position.x - near_node->position.x;
+    offset.y = 0.0f;
+    offset.z = far_node->position.z - near_node->position.z;
+    f32 radius = near_node->radius - packet->mover_height;
+    if (radius < 0.0f) {
+        radius = 0.0f;
+    }
+    NuVecScale(&offset, &offset, radius / packet->path_info.connection->horizontal_distance);
+    NuVecAdd(&packet->movement_destination, &near_node->position, &offset);
+    offset.x = packet->path_info.width;
+    offset.y = 0.0f;
+    offset.z = 0.0f;
+    NuVecRotateY(&offset, &offset, packet->path_info.connection->rotation);
+    NuVecAdd(&packet->movement_destination, &packet->movement_destination, &offset);
+    packet->movement_stopping_distance = 0.0f;
+    f32 distance = NuVecXZDistSqr(&object->position, &packet->movement_destination, &offset);
+    if (distance < ai_moveradius * ai_moveradius) {
+        AIPATHCNX_s *current = packet->path_info.connection;
+        i32 reset = 0;
+        if (packet->fallback_path_info.connection == current) {
+            f32 edge = far_node->radius / current->horizontal_distance;
+            if (far_index != 0) {
+                if (packet->fallback_path_info.dist < 1.0f - edge) {
+                    reset = 1;
+                }
+            } else if (packet->fallback_path_info.dist > edge) {
+                reset = 1;
+            }
+        }
+        if (reset) {
+            packet->path_update_flag = 0;
+        } else {
+            if (packet->path_info.direction == far_index) {
+                return 0;
+            }
+            switch (packet->path_update_flag) {
+                case 0:
+                    if (current->open == 0) {
+                        packet->path_update_flag = 1;
+                    }
+                    break;
+                case 1:
+                    if (current->open != 0) {
+                        SetSpecialMove(object->objptr, far_node, 0, 0);
+                    }
+                    break;
+            }
+        }
+    } else {
+        packet->path_update_flag = 0;
+    }
+    object->collision_priority |= 0x2000;
+    return 1;
+}
+
 void Unk_InlineUser_004fd090(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
     VuVecSet_004fd090(v, x, y, z, w);
 }

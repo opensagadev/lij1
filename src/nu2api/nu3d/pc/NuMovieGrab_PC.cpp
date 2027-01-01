@@ -289,7 +289,7 @@ static f32 Nu3dPcIncludesVuVecLengthSq(const VuVec &v) {
     return v.x * v.x + v.y * v.y + v.z * v.z;
 }
 
-static void fun_lb1x005f7500(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
+static void FUN_0064f5c0(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
     difference.x = a.x - b.x;
     difference.y = a.y - b.y;
     difference.z = a.z - b.z;
@@ -449,7 +449,7 @@ extern PC_GEOMETRY_OUTPUT *g_nuInstSurfGeomUnk029f3b34;
 
 void NuMovieGrabRunThreads(i32 a, i32 b, i32 c, i32(__stdcall *fn)(void *));
 
-static void fun_lb1x005f74e0(NUVEC &result, const NUVEC &a, const NUVEC &b) {
+static void FUN_0064f5a0(NUVEC &result, const NUVEC &a, const NUVEC &b) {
     result.x = a.x + b.x;
     result.y = a.y + b.y;
     result.z = a.z + b.z;
@@ -489,8 +489,8 @@ i32 __stdcall FUN_006bfe80(void *arg) {
             PcVecScale(p02.xyz, *(NUVEC *)&m[2]->m00, input->basis_weights.z);
             PcVecScale(p01.xyz, *(NUVEC *)&m[1]->m00, weight_y);
             PcVecScale(p00.xyz, *(NUVEC *)&m[0]->m00, input->basis_weights.x);
-            fun_lb1x005f74e0(partial0.xyz, p00.xyz, p01.xyz);
-            fun_lb1x005f74e0(row0.xyz, partial0.xyz, p02.xyz);
+            FUN_0064f5a0(partial0.xyz, p00.xyz, p01.xyz);
+            FUN_0064f5a0(row0.xyz, partial0.xyz, p02.xyz);
             PC_GEOMETRY_BASIS_VECTOR p10;
             PC_GEOMETRY_BASIS_VECTOR p11;
             PC_GEOMETRY_BASIS_VECTOR p12;
@@ -499,8 +499,8 @@ i32 __stdcall FUN_006bfe80(void *arg) {
             PcVecScale(p12.xyz, *(NUVEC *)&m[2]->m10, input->basis_weights.z);
             PcVecScale(p11.xyz, *(NUVEC *)&m[1]->m10, input->basis_weights.y);
             PcVecScale(p10.xyz, *(NUVEC *)&m[0]->m10, input->basis_weights.x);
-            fun_lb1x005f74e0(partial1.xyz, p10.xyz, p11.xyz);
-            fun_lb1x005f74e0(row1.xyz, partial1.xyz, p12.xyz);
+            FUN_0064f5a0(partial1.xyz, p10.xyz, p11.xyz);
+            FUN_0064f5a0(row1.xyz, partial1.xyz, p12.xyz);
             PC_GEOMETRY_BASIS_VECTOR p20;
             PC_GEOMETRY_BASIS_VECTOR p21;
             PC_GEOMETRY_BASIS_VECTOR p22;
@@ -512,8 +512,8 @@ i32 __stdcall FUN_006bfe80(void *arg) {
             p21.y = m[1]->m21 * weight;
             p21.z = m[1]->m22 * weight;
             PcVecScale(p20.xyz, *(NUVEC *)&m[0]->m20, input->basis_weights.x);
-            fun_lb1x005f74e0(partial2.xyz, p20.xyz, p21.xyz);
-            fun_lb1x005f74e0(row2.xyz, partial2.xyz, p22.xyz);
+            FUN_0064f5a0(partial2.xyz, p20.xyz, p21.xyz);
+            FUN_0064f5a0(row2.xyz, partial2.xyz, p22.xyz);
             row2.x = -row2.x;
             row2.y = -row2.y;
             row2.z = -row2.z;
@@ -600,7 +600,7 @@ i32 PcUpdateGeometryDistances(PC_GEOMETRY_OUTPUT *output, PC_GEOMETRY_SORT_ITEM 
         PC_GEOMETRY_BASIS_VECTOR delta;
         NUVEC *position = &output[i].corners[2].position;
         NUVEC difference;
-        fun_lb1x005f7500(difference, origin.xyz, *position);
+        FUN_0064f5c0(difference, origin.xyz, *position);
         delta.xyz = difference;
         output[i].distance_squared = Nu3dPcIncludesVuVecLengthSq(delta);
     }
@@ -1589,11 +1589,44 @@ i32 Unk_006c1d20(void) {
 struct numtl_s;
 
 typedef struct nuglobalrndrstate_s {
-    u32 unknown_0000[2];           // 0x00
-    i32 mtl;                       // 0x08
-    u32 unknown_000c[2];           // 0x0c
-    i32 tex_id;                    // 0x14
-    i32 global_state_ptr;          // 0x18
+    union {
+        u32 unknown_0000[2];
+
+        struct {
+            u8 pad0_4[0x4];
+            i32 unknown_004;
+        };
+    }; // 0x00
+
+    union {
+        i32 mtl;
+
+        struct {
+            u8 pad8_a[0x2];
+            i16 konst_id_a;
+        };
+    }; // 0x08
+
+    union {
+        u32 unknown_000c[2];
+
+        struct {
+            u8 padc_10[0x4];
+            i16 lights_id_10;
+        };
+    }; // 0x0c
+
+    i32 tex_id; // 0x14
+
+    union {
+        i32 global_state_ptr;
+
+        struct {
+            u8 pad18_1a[0x2];
+            i16 fog_id_1a;
+        };
+    }; // 0x18
+
     u16 texture_slots;             // 0x1c
     i16 konst_id;                  // 0x1e
     i32 global_id;                 // 0x20
@@ -1628,7 +1661,14 @@ typedef struct nuglobalrndrstate_s {
     f32 projection_m22;            // 0x15c
     f32 projection_0160;           // 0x160
     f32 projection_0164;           // 0x164
-    u8 pad168[0x260 - 0x168];
+    u8 pad168[0x1d9 - 0x168];
+    u8 const_alpha_enabled_1d9;
+    u8 const_tint_enabled;
+    u8 pad1db[0x1f0 - 0x1db];
+    void *camera_packet_cache_1f0;
+    u8 pad1f4[0x24c - 0x1f4];
+    void *fog_packet_cache_24c;
+    u8 pad250[0x260 - 0x250];
     void *fog_packet_cache;        // 0x260
     u32 fog_state_word;            // 0x264
     f32 fog_value_0170;            // 0x268
@@ -1887,6 +1927,32 @@ void FUN_006c20b0(MovieInitBlock *p) {
     p->camera_packet_cache = 0;
     p->light_packet_cache = 0;
     p->konst_packet_cache = 0;
+}
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void FUN_006c20e0(char *p) {
+    NUGLOBALRNDRSTATE *state = (NUGLOBALRNDRSTATE *)p;
+    state->const_alpha_enabled_1d9 = 0;
+    state->const_tint_enabled = 0;
+    state->fog_packet_cache_24c = NULL;
+    (*(void **)&state->lights_id) = NULL;
+    state->camera_packet_cache_1f0 = NULL;
+    (*(void **)&state->fog_state_word) = NULL;
+    (*(void **)&state->viewport_x) = NULL;
+
+    (*(i32 *)&(*(struct nuglobalrndrstate_s *)&DAT_00b10650).unknown_0000) = 0;
+    (*(struct nuglobalrndrstate_s *)&DAT_00b10650).unknown_004 = -1;
+    (*(i32 *)&(*(struct nuglobalrndrstate_s *)&DAT_00b10650).unknown_000c) = -1;
+    memset(&(*(struct nuglobalrndrstate_s *)&DAT_00b10650).lights_id_10, 0xff,
+           sizeof((*(struct nuglobalrndrstate_s *)&DAT_00b10650).lights_id_10));
+    memset(&(*(i16 *)&(*(struct nuglobalrndrstate_s *)&DAT_00b10650).global_state_ptr), 0xff,
+           sizeof((*(i16 *)&(*(struct nuglobalrndrstate_s *)&DAT_00b10650).global_state_ptr)));
+    memset(&(*(struct nuglobalrndrstate_s *)&DAT_00b10650).fog_id_1a, 0xff,
+           sizeof((*(struct nuglobalrndrstate_s *)&DAT_00b10650).fog_id_1a));
+    memset(&(*(struct nuglobalrndrstate_s *)&DAT_00b10650).konst_id_a, 0xff,
+           sizeof((*(struct nuglobalrndrstate_s *)&DAT_00b10650).konst_id_a));
+    memset(&(*(i16 *)&(*(struct nuglobalrndrstate_s *)&DAT_00b10650).global_id), 0xff,
+           sizeof((*(i16 *)&(*(struct nuglobalrndrstate_s *)&DAT_00b10650).global_id)));
 }
 
 extern u8 DAT_00b10829;

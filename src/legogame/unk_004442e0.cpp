@@ -371,7 +371,83 @@ void oneAtOnce_SetAttackersPerRow(i32 attackers) {
 // TCS layout, from saga-pc nu2api/nucore/nulist.h
 typedef struct ai_control_slot_s { // size 0xa8
     NULISTLNK links;               // 0x00
-    u8 unknown_08[0xa0];           // 0x08
+
+    union {
+        u8 unknown_08[0xa0];
+
+        struct {
+            u8 pad8_c[0x4];
+            f32 xz_range;
+            u8 pad10_18[0x8];
+            i32 gizmo_output;
+            u32 on_flags;
+            u32 off_flags;
+            i32 on_frames[32];
+            u8 target_type;
+            u8 pada5_a6[0x1];
+            u16 flags_word;
+        };
+
+        struct {
+            u8 pad8_c_2[0x4];
+            i32 fake_animation_id;
+        };
+
+        struct {
+            u8 pad8_c_3[0x4];
+            struct FLOWBOX *flowbox;
+        };
+
+        struct {
+            u8 pad8_c_4[0x4];
+            struct GIZBUILDIT_s *buildit;
+        };
+
+        struct {
+            u8 pad8_c_5[0x4];
+            struct GIZDIG_s *dig;
+        };
+
+        struct {
+            u8 pad8_c_6[0x4];
+            struct GIZFORCE_s *force;
+        };
+
+        struct {
+            u8 pad8_c_7[0x4];
+            struct GIZMOBLOWUP_s *blowup;
+        };
+
+        struct {
+            u8 pad8_c_8[0x4];
+            struct GIZMO_s *gizmo;
+        };
+
+        struct {
+            u8 pad8_c_9[0x4];
+            struct GIZOBSTACLE_s *obstacle;
+        };
+
+        struct {
+            u8 pad8_c_10[0x4];
+            struct GRAPPLE_s *grapple;
+        };
+
+        struct {
+            u8 pad8_c_11[0x4];
+            struct ZIPUP_s *zipup;
+        };
+
+        struct {
+            u8 pad8_c_12[0x4];
+            struct instnugcutscene_s *cutscene;
+        };
+
+        struct {
+            u8 pad8_c_13[0x4];
+            nuhspecial_s special;
+        };
+    }; // 0x08
 } AI_CONTROL_SLOT;
 
 // TCS layout, from saga-pc legoapi/ai/core/gameai.h
@@ -505,6 +581,35 @@ void *AIPathCnxControlSysCreate(VARIPTR *buffer, VARIPTR *end, i32 count) {
 }
 
 void Unk_00448220(void) {
+}
+
+#define NUSINAPPROX_LINKAGE static
+
+// from lb1 batman/aiactions_unk.cpp
+f32 NuSinApprox_004482a0(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
 }
 
 i32 GameAIActionParseSpeed(char *str, u8 *out);

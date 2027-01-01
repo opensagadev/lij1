@@ -409,6 +409,80 @@ extern "C" f32 LightLerp(f32 *from, f32 *to, f32 *t) {
     return (*to - *from) * *t + *from;
 }
 
+extern NUVEC g_unk029f265c;
+extern i32 g_unk029f2668;
+extern NUVEC4 g_unklb1x029f0bec;
+extern i32 g_unk029f267c;
+i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
+
+// from lb1 gameapi/lighting_unk.cpp
+static __forceinline i32 LightingSetSpecularLight(NUVEC *direction, NUVEC4 *intensity) {
+    if (direction != NULL) {
+        g_unk029f265c = *direction;
+        g_unk029f2668 = 0;
+    } else {
+        g_unk029f2668 = 1;
+    }
+    if (intensity != NULL) {
+        g_unklb1x029f0bec = *intensity;
+        g_unk029f267c = 1;
+    } else {
+        g_unk029f267c = 0;
+    }
+    return NuRndrSetSpecularLightPS(direction, intensity);
+}
+
+// from lb1 gameapi/lighting_unk.cpp
+static void FUN_0063daa0(NUVEC *direction, NUVEC4 *intensity) {
+    LightingSetSpecularLight(direction, intensity);
+}
+
+// from lb1 nu2api/numath/nuinline_fn_unk.h
+static void NuVec4NormInline(f32 *out, f32 *v) {
+    NuVecNorm((struct nuvec_s *)out, (struct nuvec_s *)v);
+    out[3] = 1.0f;
+}
+
+struct RtlUpdView;
+void FUN_00584610(struct RtlUpdView *view, f32 v);
+extern f32 FRAMETIME;
+struct LgoObj;
+void LightGameObject(LgoObj *object, void *set);
+
+struct LgoObj {
+    u8 pad0[0x80 - 0x0];
+    nuvec_s pos; // 0x80
+    u8 pad8c[0x530 - 0x8c];
+    char packet[0xb0];       // 0x530
+    nuvec_s pk_intensity[3]; // 0x5e0
+    nuvec_s pk_direction[3]; // 0x604
+    nuvec_s pk_ambient;      // 0x628
+    u8 pad634[0x81c - 0x634];
+    nuvec_s st_ambient;      // 0x81c
+    nuvec_s st_intensity[3]; // 0x828
+    nuvec_s st_direction[3]; // 0x84c
+    u8 pad870[0x1374 - 0x870];
+    u32 flags; // 0x1374
+};
+
+// from lb1 gameapi/lighting_unk.cpp
+void FUN_00614770(void *set) {
+    if (0) {
+        // Something in this object calls these and the call is optimised out: the
+        // original has a copy of each. Which function it is isn't known.
+        FUN_0063daa0(0, 0);
+        NuVec4NormInline(0, 0);
+    }
+    FUN_00584610((struct RtlUpdView *)set, FRAMETIME);
+    GameObject_s *object = Obj;
+    for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+        if ((object->flags1fc & 1) && (object->flags1fc & 0x1000)) {
+            object->flags1410 |= 0x200;
+            LightGameObject((LgoObj *)object, set);
+        }
+    }
+}
+
 // from lb1 gameapi/lighting_unk.cpp
 void CollectionConfigDiagnostic(void) {
 }

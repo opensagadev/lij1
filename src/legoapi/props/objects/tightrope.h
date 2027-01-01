@@ -68,11 +68,25 @@ struct TIGHTROPE_s { // size 0x64
         u8 post_variant[2];
     }; // 0x20
 
-    i8 show_start_post;    // 0x22
-    u8 pad_33;             // 0x23
-    u8 unknown_0024[0xc];  // 0x0024
-    NUVEC direction;       // 0x30
-    u8 unknown_003c[0x1c]; // 0x003c
+    i8 show_start_post;   // 0x22
+    u8 pad_33;            // 0x23
+    u8 unknown_0024[0xc]; // 0x0024
+    NUVEC direction;      // 0x30
+
+    union {
+        u8 unknown_003c[0x1c];
+
+        struct {
+            char name[16];
+            u16 s4c;
+            u16 s4e;
+            u16 s50;
+            u16 s52;
+            u8 b54;
+            u8 b55;
+            i8 b56;
+        };
+    }; // 0x003c
 
     union { // size 0x4
         f32 length;
@@ -88,6 +102,12 @@ struct TIGHTROPE_s { // size 0x64
     union { // size 0x1
         u8 visible;
         u8 enabled;
+
+        struct {
+            u8 visible_5e : 1;
+            u8 active_5e : 1;
+            u8 steep : 1;
+        };
     }; // 0x5e
 
     union { // size 0x1

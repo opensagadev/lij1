@@ -21,7 +21,10 @@ void ActivatePlayer(GAMEOBJECT *object) {
 }
 
 struct GameObject_s {
-    u8 pad0[0x1fc - 0x0];
+    u8 pad0[0x50 - 0x0];
+    struct CHARACTERMODEL_s *p50;
+    CHARACTERDATA *p54;
+    u8 pad58[0x1fc - 0x58];
 
     union {
         u32 flags1fc;
@@ -39,7 +42,9 @@ struct GameObject_s {
         u8 b1fc;
     }; // 0x1fc
 
-    u8 pad200[0x11a4 - 0x200];
+    u8 pad200[0x257 - 0x200];
+    char b257;
+    u8 pad258[0x11a4 - 0x258];
     f32 weapon_scale; // 0x11a4
     u8 pad11a8[0x1288 - 0x11a8];
     u32 flags1288_0 : 18; // 0x1288
@@ -47,7 +52,15 @@ struct GameObject_s {
     u32 flags1288_19 : 13;
     u8 pad128c[0x134c - 0x128c];
     f32 f13e4; // 0x134c
-    u8 pad1350[0x15b0 - 0x1350];
+    u8 pad1350[0x14b4 - 0x1350];
+    f32 camera_distance;
+    f32 shadow_opacity;
+    u8 pad14bc[0x14e8 - 0x14bc];
+    u32 u14e8;
+    u32 u14ec;
+    u32 u14f0;
+    u8 b14f4;
+    u8 pad14f5[0x15b0 - 0x14f5];
 };
 
 GameObject_s *Player_FindByID(i32 id);

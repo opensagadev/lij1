@@ -20,18 +20,33 @@
 typedef struct TELEPORT_s {
     char name[0x10]; // 0x00
     u8 pad10[0x40 - 0x10];
-    nuvec_s v40; // 0x40
-    nuvec_s v4c; // 0x4c
-    nuvec_s v58; // 0x58
-    nuvec_s v64; // 0x64
-    nuvec_s v70; // 0x70
-    nuvec_s v7c; // 0x7c
-    f32 f88;     // 0x88
-    f32 f8c;     // 0x8c
-    f32 f90;     // 0x90
-    f32 f94;     // 0x94
-    f32 f98;     // 0x98
-    f32 f9c;     // 0x9c
+
+    union {
+        struct {
+            nuvec_s v40; // 0x40
+            nuvec_s v4c; // 0x4c
+            nuvec_s v58; // 0x58
+            nuvec_s v64;
+        };
+
+        nuvec_s points[4];
+    }; // 0x64
+
+    union {
+        struct {
+            nuvec_s v70; // 0x70
+            nuvec_s v7c;
+        };
+
+        nuvec_s ends[2];
+    }; // 0x7c
+
+    f32 f88; // 0x88
+    f32 f8c; // 0x8c
+    f32 f90; // 0x90
+    f32 f94; // 0x94
+    f32 f98; // 0x98
+    f32 f9c; // 0x9c
     u8 pada0[0xaa - 0xa0];
     u16 saa;        // 0xaa
     u16 sac;        // 0xac
@@ -42,15 +57,31 @@ typedef struct TELEPORT_s {
     u8 padb1[0xb4 - 0xb1];
     nuhspecial_s special_b4; // 0xb4
     nuhspecial_s special_c0; // 0xc0
-    nuhspecial_s special_cc; // 0xcc
-    nuhspecial_s special_d8; // 0xd8
-    u16 rot[4];              // 0xe4
-    numtx_s mtx[2];          // 0xec
-    u16 s16c;                // 0x16c
-    u16 s16e;                // 0x16e
-    u16 s170;                // 0x170
-    u16 s172;                // 0x172
-    f32 f174;                // 0x174
+
+    union {
+        struct {
+            nuhspecial_s special_cc; // 0xcc
+            nuhspecial_s special_d8;
+        };
+
+        nuhspecial_s doors[2];
+    }; // 0xd8
+
+    union {
+        u16 rot[4];
+
+        struct {
+            u16 rot_e4[2];
+            u16 door_targets[2];
+        };
+    }; // 0xe4
+
+    numtx_s mtx[2]; // 0xec
+    u16 s16c;       // 0x16c
+    u16 s16e;       // 0x16e
+    u16 s170;       // 0x170
+    u16 s172;       // 0x172
+    f32 f174;       // 0x174
 } TELEPORT;
 
 typedef struct TELEPORTPROGRESS_s {
@@ -592,4 +623,33 @@ ADDGIZMOTYPE *Teleport_RegisterGizmo(i32 type_id) {
 
 // from lb1 legogame/unk_00679840.cpp
 void Unk_00644f90(void) {
+}
+
+#define NUSINAPPROX_LINKAGE static
+
+// from lb1 batman/aiactions_unk.cpp
+f32 NuSinApprox_00645000(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
 }

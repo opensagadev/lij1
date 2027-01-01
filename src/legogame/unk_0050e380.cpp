@@ -450,7 +450,7 @@ void FUN_0050e960(WORLDINFO_s *world) {
 
 static i32 OutOfArea_0050eaf0(GameObject_s *obj, AIAREA_s *area) {
     if (area != NULL) {
-        unsigned __int64 mask = obj->area_mask;
+        u64 mask = obj->area_mask;
         AIAreaOwner_s *owner;
         if (mask != 0 && (owner = (AIAreaOwner_s *)area->owner) != NULL && owner->areas != NULL) {
             return (mask & (1i64 << (area - owner->areas))) == 0;

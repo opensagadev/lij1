@@ -112,16 +112,216 @@ i32 Unk0041a800(void) {
 }
 
 struct GameObject_s {
-    u8 gap0[0x54 - 0x0];
+    u8 pad0[0x8 - 0x0];
+    f32 anim_time;
+    u8 padc[0x50 - 0xc];
+    struct CHARACTERMODEL_s *p50;
     struct Unk_GameObject54 *p54;
-    u8 pad58[0x128c - 0x58];
+    u16 facing_angle;
+    u16 movement_facing_angle;
+    nuvec_s position;
+    nuvec_s velocity;
+    nuvec_s previous_velocity;
+    nuvec_s collision_position;
+    nuvec_s start_position;
+    nuvec_s v98;
+    u8 pada4[0x19c - 0xa4];
+    nuvec_s lower_position;
+    u8 pad1a8[0x1f8 - 0x1a8];
+
+    union {
+        u32 flags1f8;
+
+        struct {
+            u32 : 10;
+            u32 creature : 1;
+        };
+    };
+
+    union {
+        struct {
+            u8 b1fc;
+            u8 pad1fd[0x218 - 0x1fd];
+        };
+
+        struct {
+            u32 : 7;
+            u32 player_active : 1;
+            u32 ai_override_control : 1;
+            u32 : 7;
+            u32 b1fc_16 : 1;
+        };
+    };
+
+    f32 previous_floor_height;
+    f32 f21c;
+    f32 water_height;
+    f32 f224;
+    u8 pad228[0x244 - 0x228];
+    u16 pitch_angle;
+    u16 movement_angle;
+    u8 pad248[0x24c - 0x248];
+    char b24c;
+    i8 ground_flags;
+    u8 previous_ground_flags;
+    i8 ground_layer;
+    i8 b250;
+    i8 surface;
+    u8 pad252[0x254 - 0x252];
+    u8 b254;
+    u8 pad255[0x257 - 0x255];
+    char b257;
+    u8 pad258[0x290 - 0x258];
+    u32 u290;
+    u8 pad294[0x3a4 - 0x294];
+    nuvec_s movement_position;
+    u8 pad3b0[0x3b4 - 0x3b0];
+    i16 s3b4;
+    i16 s3b6;
+    i16 s3b8;
+    u8 pad3ba[0x3cc - 0x3ba];
+    u8 b3cc;
+    u8 b3cd;
+    u8 pad3ce[0x3cf - 0x3ce];
+    u8 goal_speed_mode;
+    u8 control_rotational;
+    u8 pad3d1[0x3e8 - 0x3d1];
+    struct AIPATH_s *path;
+    u8 pad3ec[0x418 - 0x3ec];
+    struct AIPATHNODE_s *path_target;
+    u8 pad41c[0x424 - 0x41c];
+    void *p424;
+    void *p428;
+    u8 pad42c[0x47c - 0x42c];
+    struct nuvec_s *look_target;
+    u32 : 3;
+    u32 ai_following_formation : 1;
+    u32 : 1;
+    u32 b480_5 : 1;
+    u32 b480_6 : 1;
+    u32 : 2;
+    u32 b480_9 : 1;
+    u32 : 8;
+    u32 zero_acceleration : 1;
+    u32 ai_intermediate_target : 1;
+    u8 pad484[0x490 - 0x484];
+    u32 u490;
+    u8 pad494[0x958 - 0x494];
+    nuvec_s launch_origin;
+    u8 pad964[0x980 - 0x964];
+    f32 context_timer;
+    u8 pad984[0x9a8 - 0x984];
+    void *context_object;
+    u8 pad9ac[0x9b6 - 0x9ac];
+    u16 start_angle;
+    u8 pad9b8[0x9ba - 0x9b8];
+    i16 context_animation;
+    u8 pad9bc[0x9c5 - 0x9bc];
+    char character_context;
+    u8 b9c6;
+    u8 pad9c7[0x9d5 - 0x9c7];
+    u8 : 1;
+    u8 tag_disabled : 1;
+    u8 pad9d6[0xb00 - 0x9d6];
+    nulisthdr_s items;
+    u8 padb08[0xb14 - 0xb08];
+    nuvec_s hand_position;
+    u8 padb20[0xb80 - 0xb20];
+    numtx_s locator_matrices[20];
+    u8 pad1080[0x1114 - 0x1080];
+    struct GAMEPAD_s *p1114;
+    u8 pad1118[0x112c - 0x1118];
+    struct SUIT_s *p112c;
+    u8 pad1130[0x1198 - 0x1130];
+    f32 f1198;
+    f32 f119c;
+    u8 pad11a0[0x11b0 - 0x11a0];
+    f32 delayed_turn_timer;
+    u8 pad11b4[0x121c - 0x11b4];
+    f32 thrust_effect_scale;
+    u8 pad1220[0x1280 - 0x1220];
+    u16 movement_lean_angle;
+    u8 pad1282[0x1288 - 0x1282];
+    u32 flags1288;
     u32 flags1310;
-    u8 pad1290[0x14b0 - 0x1290];
+    u8 thrust_noise[4];
+    u8 pad1294[0x129d - 0x1294];
+    u8 shield_hitpoints;
+    u8 shield_state;
+    u8 pad129f[0x12a8 - 0x129f];
+    u8 raw_surface_id;
+    u8 pad12a9[0x12e4 - 0x12a9];
+    SPLINEPOS_s movement_spline_position;
+    nuvec_s movement_spline_offset;
+    f32 movement_spline_lateral_speed;
+    u8 pad1314[0x132c - 0x1314];
+    struct nuvec_s *context_target_position;
+    u8 pad1330[0x1354 - 0x1330];
+    f32 run_speed_override;
+    f32 walk_speed_override;
+    u8 pad135c[0x1370 - 0x135c];
+    u32 : 29;
+    u32 catch_up_forbidden : 1;
+
+    union {
+        u32 flags1374;
+
+        struct {
+            u32 : 8;
+            u32 dont_move : 1;
+            u32 : 5;
+            u32 catch_up : 1;
+            u32 : 10;
+            u32 b1410_25 : 1;
+        };
+    };
+
+    union {
+        u32 flags1378;
+
+        struct {
+            u32 : 28;
+            u32 b1414_28 : 1;
+        };
+    };
+
+    u32 : 2;
+    u32 can_move_when_deactivated : 1;
+    u32 u1380;
+    u8 pad1384[0x138c - 0x1384];
+    u32 u138c;
+    u8 pad1390[0x139c - 0x1390];
+    f32 offscreen_time;
+    u8 pad13a0[0x13b0 - 0x13a0];
+    nuvec_s surface_normal;
+    u8 pad13bc[0x14ac - 0x13bc];
+    f32 f14ac;
     f32 flicker_time;
-    u8 pad14b4[0x1522 - 0x14b4];
+    u8 pad14b4[0x14dc - 0x14b4];
+    void *p14dc;
+    u8 pad14e0[0x14e8 - 0x14e0];
+    u32 u14e8;
+    u8 pad14ec[0x14f8 - 0x14ec];
+    i16 terrain_contact_mask;
+    u8 pad14fa[0x1506 - 0x14fa];
+    u16 previous_movement_angle;
+    u8 pad1508[0x1514 - 0x1508];
+    i16 s1514;
+    i16 excluded_platform_id;
+    u8 pad1518[0x151e - 0x1518];
+    u8 b151e;
+    u8 reflection_enabled;
+    u8 pad1520[0x1522 - 0x1520];
     u8 hitpoints;  // 0x1522
     i8 current_hp; // 0x1523
-    u8 pad1524[0x15b0 - 0x1524];
+    u8 pad1524[0x152a - 0x1524];
+    u8 b152a;
+    u8 b152b;
+    u8 b152c;
+    u8 pad152d[0x1530 - 0x152d];
+    struct AIPATHCNXHELPER_s *path_helper;
+    f32 f1534;
+    u8 pad1538[0x15b0 - 0x1538];
 };
 
 // from lb1 legogame/unk_005be5b0.cpp
@@ -1159,6 +1359,11 @@ struct GAMEPAD_s {
             u16 : 2;
             u16 waggle : 1;
             u16 : 12;
+        };
+
+        struct {
+            u16 : 6;
+            u16 magnitude_changed : 1;
         };
     }; // 0x5a
 

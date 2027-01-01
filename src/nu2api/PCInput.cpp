@@ -1,5 +1,5 @@
 // nu2api/PCInput.cpp: from saga-pc's file of that name (tools/mapping/port.py).
-#define _WIN32_WINNT 0x0501 // NOLINT(readability-identifier-naming): SDK-required Windows XP API selector.
+#define _WIN32_WINNT 0x0501 // SDK-required Windows XP API selector.
 #include <WbemIdl.h>
 #include <stdio.h>
 #include <string.h>
@@ -1808,9 +1808,22 @@ struct AssignBindingCommand {
 
 struct Fwd521f40View {
     u8 gap0[0x4e2c - 0x0];
-    AssignBindingDevice devices[14];
-    u8 pad62f4[0x635c - 0x62f4];
-    AssignBindingBinding auxiliary_bindings[4][32];
+
+    union {
+        struct {
+            AssignBindingDevice devices[14];
+            u8 pad62f4[0x635c - 0x62f4];
+            AssignBindingBinding auxiliary_bindings[4][32];
+        };
+
+        struct {
+            u8 pad4e2c_4e34[0x8];
+            AssignBindingDevice devices_4e34[14];
+            u8 pad62fc_6358[0x5c];
+            AssignBindingBinding auxiliary_bindings_6358[4][32];
+        };
+    };
+
     u8 pad655c[0x66dc - 0x655c];
     AssignBindingCommand commands[32];
     void AssignBinding(i32 action, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded);
@@ -2754,6 +2767,14 @@ u32 PC_INPUT_RUNTIME::MergeKeyMouseButton(i32 port, u32 buttons, i32 key, i32 mo
     return buttons;
 }
 
+// from lb1 batman/unk_0051e8d0.cpp
+void PC_INPUT_RUNTIME::AddInputRecord(i32 a, i32 b, i32 c, u16 d) {
+    if (shutdown_state < 32) {
+        ((PC_INPUT_RUNTIME_CMDVIEW *)this)->InsertInputRecord(shutdown_state, a, b, c, d);
+        shutdown_state++;
+    }
+}
+
 extern char g_pcInputName[];
 
 class InputRemapClass;
@@ -2786,6 +2807,35 @@ extern "C" u8 PcInput_SafeGetMapping(i32 port, i32 key, i32 auxiliary_index) {
 // from lb1 legogame/unk_0051e910.cpp
 void PcInput_Call520220(i32 a, i32 b) {
     ((Unk0051a640View *)g_inputRemap)->Fn(a, b);
+}
+
+// from lb1 batman/unk_0051e8d0.cpp
+void PC_INPUT_RUNTIME::InitializeDefaultRecords() {
+    ResetInputRecords();
+    AddInputRecord(1, 0, -1, 0);
+    AddInputRecord(2, 0, -1, 0);
+    AddInputRecord(1, 1, -1, 0);
+    AddInputRecord(2, 1, -1, 0);
+    AddInputRecord(1, 2, -1, 0);
+    AddInputRecord(2, 2, -1, 0);
+    AddInputRecord(1, 3, -1, 0);
+    AddInputRecord(2, 3, -1, 0);
+    AddInputRecord(3, -1, 12, 0);
+    AddInputRecord(3, -1, 13, 0);
+    AddInputRecord(3, -1, 14, 0);
+    AddInputRecord(3, -1, 15, 0);
+    AddInputRecord(3, -1, 4, 0);
+    AddInputRecord(3, -1, 5, 0);
+    AddInputRecord(3, -1, 6, 0);
+    AddInputRecord(3, -1, 7, 0);
+    AddInputRecord(2, 4, 2, 0);
+    AddInputRecord(2, 5, 0, 0);
+    AddInputRecord(2, 6, 3, 0);
+    AddInputRecord(2, 7, 1, 0);
+    AddInputRecord(3, -1, 9, 0);
+    AddInputRecord(3, -1, 10, 0);
+    AddInputRecord(3, -1, 8, 0);
+    AddInputRecord(3, -1, 11, 0);
 }
 
 i32 PC_INPUT_RUNTIME::HasConfig(i32 port, u8 mask) {

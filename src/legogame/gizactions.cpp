@@ -93,7 +93,13 @@ extern i32 dig_gizmotype_id;
 void GizBuildIt_KillParts(struct GIZBUILDIT_s *buildit);
 
 struct GameObject_s {
-    u8 pad0[0x9a8 - 0x0];
+    u8 pad0[0x1fc - 0x0];
+    u32 flags1fc;
+    u8 pad200[0x257 - 0x200];
+    char b257;
+    u8 pad258[0x3c8 - 0x258];
+    u8 b3c8;
+    u8 pad3c9[0x9a8 - 0x3c9];
     struct TECHNO_s *techno; // 0x9a8
     u8 pad9ac[0x15b0 - 0x9ac];
 };

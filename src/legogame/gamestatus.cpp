@@ -46,6 +46,37 @@ f32 getFinishedStatusAlpha(STATUSPACKET_s *packet) {
     return 1.0f;
 }
 
+void PlaySfx(char *name, nuvec_s *pos);
+
+// from lb1 batman/unk_004782f0.cpp
+void FUN_004775a0(STATUS_STAGE_s *stage, void *packet, f32 elapsed) {
+    switch (stage->step) {
+        case 0:
+            stage->step = 1;
+            stage->step_time = 0.0f;
+            stage->step_duration = 6.5f;
+            break;
+        case 1: {
+            f32 previous = stage->step_time;
+            stage->step_time = stage->step_time + elapsed;
+            if (stage->step_time >= stage->step_duration) {
+                NextStatusStage((STATUSPACKET_s *)packet);
+            } else if (previous < 0.5f && stage->step_time >= 0.5f) {
+                GameAudio_PlaySfx(0x34, 0, 0, 0);
+                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+            } else if (previous < 4.0f && stage->step_time >= 4.0f) {
+                PlaySfx("Char_Icon_App", 0);
+            }
+            break;
+        }
+    }
+}
+
+// from lb1 batman/unk_004782f0.cpp
+void FUN_00477d70(i32 unused, STATUSPACKET_s *packet) {
+    NextStatusStage(packet);
+}
+
 f32 iconalphaoverride = 0;
 f32 StatusAllMiniKitsY = -0.5f;
 f32 StatusIconY = 0;
@@ -174,7 +205,9 @@ void CollectCharcters_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
 }
 
 typedef struct AREADATA_s {
-    u8 pad0[0xac - 0x0];
+    u8 pad0[0x7c - 0x0];
+    u32 flags;
+    u8 pad80[0xac - 0x80];
 } AREADATA;
 
 COLLECTION_s *VehicleArea_GetCollection(AREADATA *area);
@@ -289,6 +322,17 @@ void CollectCharactersOff_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i3
         alpha = 1.0f - ratio;
     }
     Collection_Draw(collection, 0.0f, StatusCollectionY, collection->scale, NULL, alpha, 0);
+}
+
+// from lb1 batman/unk_004782f0.cpp
+void FUN_00479e90(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+    if (stage->type == 0x1a && packet->mission_state == 2) {
+        *packet->score = packet->reward_score;
+    }
+    if (stage->type == 0x17 && packet->challenge_state == 2) {
+        *packet->score = packet->reward_score;
+    }
+    NextStatusStage(packet);
 }
 
 // from lb1 legogame/unk_004782f0.cpp
@@ -454,5 +498,69 @@ void ChallangeCash_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 curre
     }
     if (stage->step == CHALLENGE_CASH_STEP_COUNT) {
         AddGameMessage(TTab[dat_008806e8], &position, 0.7f, &position, 0.7f, 255, 0, 127, GAMEMSG_DRAW_SCALE | GAMEMSG_FADE, 2.0f);
+    }
+}
+
+// from lb1 batman/unk_004782f0.cpp
+void FUN_0047cc10(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+    if (stage->step >= 0) {
+        stage->step_time = (f64)elapsed + (f64)stage->step_time;
+    }
+    if (stage->step_time >= stage->step_duration) {
+        NextStatusStage(packet);
+        if (packet->current_gold_brick < packet->stage_count - 1) {
+            stage->step_duration = 0.1f;
+        } else {
+            FinishStatusPacket(packet->prompt_choice);
+        }
+    }
+}
+
+i32 MenuAutosaveBusyCheck(void);
+void Text_FillInExtendedSaveInfo(void);
+i32 TriggerAutoSave(void);
+
+// from lb1 batman/unk_004782f0.cpp
+void FUN_0047cc90(STATUS_STAGE_s *s, STATUSPACKET_s *p, f32 dt) {
+    f32 x;
+    switch (s->step) {
+        case 0:
+            s->step = 1;
+            s->step_time = 0.0f;
+            s->step_duration = 0.5f;
+            return;
+        case 1:
+            x = dt + s->step_time;
+            s->step_time = x;
+            if (s->step_duration < x) {
+                if (MenuAutosaveBusyCheck() == 0) {
+                    s->step = 2;
+                    Text_FillInExtendedSaveInfo();
+                    if (TriggerAutoSave() == 0) {
+                        s->step = 3;
+                        NewMenu(1000, -1, -1);
+                    }
+                }
+            }
+            return;
+        case 2:
+        case 3:
+            if (MenuAutosaveBusyCheck() == 0) {
+                s->step = 4;
+                s->step_time = 0.0f;
+                s->step_duration = 1.0f;
+            }
+            return;
+        case 4:
+            x = dt + s->step_time;
+            s->step_time = x;
+            if (s->step_duration <= x) {
+                u32 f = p->flags_word;
+                if (!(f & 0x400) && p->prompt_choice == 0 && !(f & 0x40) && p->mission_state == 0 && p->challenge_state == 0) {
+                    p->flags_word = f | 0x1000;
+                }
+                NextStatusStage(p);
+            }
+            return;
     }
 }

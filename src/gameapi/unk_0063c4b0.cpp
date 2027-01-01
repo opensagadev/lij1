@@ -884,7 +884,7 @@ void FUN_0063d780(Unk665f10 *o) {
 }
 
 typedef struct GIZFLOCKEXTRA_s {
-    u32 pad0;
+    u32 pad0_0;
     f32 anim_speed; // 0x04
 } GIZFLOCKEXTRA;
 
@@ -988,9 +988,22 @@ struct sGizFlockSys {
     GIZFLOCKPOINT *points_top; // 0x28
     u16 w2c;                   // 0x2c
     u16 pad2e;
-    void *p30;                    // 0x30
-    GIZFLOCKEXTRASCENE extras[5]; // 0x34
-    u8 extra_count;               // 0x5c
+
+    union {
+        struct {
+            void *p30; // 0x30
+            GIZFLOCKEXTRASCENE extras[5];
+        };
+
+        GIZFLOCKEXTRASCENE extras_30[5];
+
+        struct {
+            u8 pad30_40[0x10];
+            u8 extra_count_40;
+        };
+    }; // 0x34
+
+    u8 extra_count; // 0x5c
     u8 pad5d;
     u16 dyn_flock_cap;    // 0x5e
     u16 dyn_creature_cap; // 0x60

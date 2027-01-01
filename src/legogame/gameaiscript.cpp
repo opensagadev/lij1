@@ -756,7 +756,9 @@ struct AILOCATOR_s {      // size 0x44
 };
 
 struct GameObject_s {
-    u8 pad0[0x80 - 0x0];
+    u8 pad0[0x5a - 0x0];
+    u16 movement_facing_angle;
+    u8 pad5c[0x80 - 0x5c];
     nuvec_s v80; // 0x80
     u8 pad8c[0x15b0 - 0x8c];
 };

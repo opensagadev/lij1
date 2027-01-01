@@ -81,9 +81,55 @@ struct WORLDINFO_s {
 extern WORLDINFO_s *WORLD;
 
 struct GameObject_s {
-    u8 pad0[0x128c - 0x0];
+    u8 pad0[0x50 - 0x0];
+    struct CHARACTERMODEL_s *p50;
+    struct CHARACTERDATA *p54;
+    u16 facing_angle;
+    u16 movement_facing_angle;
+    nuvec_s position;
+    nuvec_s velocity;
+    u8 pad74[0x80 - 0x74];
+    nuvec_s collision_position;
+    u8 pad8c[0x1dc - 0x8c];
+    f32 radius;
+    u8 pad1e0[0x1fc - 0x1e0];
+    u32 flags1fc;
+    u8 pad200[0x246 - 0x200];
+    u16 movement_angle;
+    u8 pad248[0x24c - 0x248];
+    char b24c;
+    i8 ground_flags;
+    u8 pad24e[0x254 - 0x24e];
+    u8 b254;
+    u8 pad255[0x257 - 0x255];
+    char b257;
+    u8 pad258[0x980 - 0x258];
+    f32 context_timer;
+    u8 pad984[0x988 - 0x984];
+    f32 context_duration;
+    u8 pad98c[0x994 - 0x98c];
+    struct GameObject_s *force_target;
+    u8 pad998[0x9ba - 0x998];
+    i16 context_animation;
+    u8 pad9bc[0x9c3 - 0x9bc];
+    u8 context_phase;
+    u8 pad9c4[0x9c5 - 0x9c4];
+    char character_context;
+    u8 pad9c6[0x1114 - 0x9c6];
+    struct GAMEPAD_s *p1114;
+    u8 pad1118[0x11b0 - 0x1118];
+    f32 delayed_turn_timer;
+    u8 pad11b4[0x128c - 0x11b4];
     u32 flags1310; // 0x128c
-    u8 pad1290[0x15b0 - 0x1290];
+    u8 pad1290[0x1298 - 0x1290];
+    u8 jump_variant_state;
+    u8 pad1299[0x1370 - 0x1299];
+    u32 flags1370;
+    u8 pad1374[0x13c8 - 0x1374];
+    nuvec_s facing_direction;
+    u8 pad13d4[0x15ac - 0x13d4];
+    i16 jump_animation;
+    u8 pad15ae[0x15b0 - 0x15ae];
 };
 
 extern GameObject_s *Player[8];

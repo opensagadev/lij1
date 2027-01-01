@@ -840,6 +840,28 @@ bool IsByte9e1NotEight(Byte9e1View *p) {
     return p->v != 8;
 }
 
+struct WhipObjView {
+    u8 pad0[0x994 - 0x0];
+    i32 f9a8;
+    u8 pad998[0x9a8 - 0x998];
+    i32 f9bc;
+    u8 pad9ac[0x9c5 - 0x9ac];
+    i8 f9db;
+    u8 pad9c6[0x9c7 - 0x9c6];
+    i8 f9c7;
+    u8 pad9c8[0x9ca - 0x9c8];
+    u8 f9e1;
+    u8 pad9cb[0x9cd - 0x9cb];
+};
+
+// from lb1 gameapi/unk_00605610.cpp
+i32 WhipObjCheck(WhipObjView *o) {
+    if (g_unk00933cb0 != -1 && o->f9db == g_unk00933cb0 && o->f9e1 == 2 && o->f9a8 == 0 && o->f9bc == 0) {
+        return 1;
+    }
+    return 0;
+}
+
 struct Unk005e6620Inner {
     char pad0[0x1c];
     i32 v[3];
@@ -960,18 +982,6 @@ i32 FUN_005e6690(WhipTargetObj *obj) {
 
 // write it here
 
-struct WhipObjView {
-    u8 pad0[0x994 - 0x0];
-    i32 f9a8;
-    u8 pad998[0x9a8 - 0x998];
-    i32 f9bc;
-    u8 pad9ac[0x9c5 - 0x9ac];
-    i8 f9db;
-    u8 pad9c6[0x9ca - 0x9c6];
-    u8 f9e1;
-    u8 pad9cb[0x9cd - 0x9cb];
-};
-
 struct Unklb1x00606ea0Inner {
     char pad0[0x1c];
     i32 v[3];
@@ -993,6 +1003,57 @@ extern i32 g_unk00acc3c0;
 
 i32 FUN_005e6890(void) {
     return g_unk00acc3bc != 0 && (g_unk00acc3c4 == NULL || g_unk00acc3c4(g_unk00acc3bc, g_unk00acc3c0) != 0);
+}
+
+struct WhipDrawInner {
+    numtx_s mtx; // 0x00, rotation part used; translation at 0x30
+    char pad40[0xb0 - 0x40];
+    char *special; // 0xb0, +0x30 is the special handle
+};
+
+void FUN_0061aa70(GameObject_s *obj, void *m, nuvec_s *out);
+void FUN_0061ace0(GameObject_s *obj, f32 *out, f32 offset);
+void QuatInterpolateRotationMatrix(NUMTX *result, NUMTX *first, NUMTX *second, f32 fraction);
+
+// from lb1 gameapi/unk_00605610.cpp
+void FUN_005e6910(GameObject_s *o) {
+    numtx_s scratch;
+    numtx_s rotY;
+    numtx_s res;
+    numtx_s A;
+    nuvec_s add;
+    nuvec_s start;
+    nuvec_s off;
+    if (o->b9d9 == 6 && ((*(u8 *)&o->flags9e4) & 0x40) != 0 && (WhipDrawInner *)o->techno != NULL) {
+        FUN_0061aa70(o, &scratch, &add);
+        start = *(nuvec_s *)&((WhipDrawInner *)o->techno)->mtx.m30;
+        NuMtxSetIdentity(&A);
+        u32 *src = (u32 *)&((WhipDrawInner *)o->techno)->mtx;
+        u32 *dst = (u32 *)&A.m00;
+        dst[0] = src[0];
+        dst[1] = src[1];
+        dst[2] = src[2];
+        dst[4] = src[4];
+        dst[5] = src[5];
+        dst[6] = src[6];
+        dst[8] = src[8];
+        dst[9] = src[9];
+        dst[10] = src[10];
+        FUN_0061ace0(o, &off.x, 0.0f);
+        NuVecAdd(&off, &off, &add);
+        NuMtxSetRotationY(&rotY, o->start_angle + o->u246);
+        f32 t;
+        if (o->f998 > o->f988) {
+            t = (o->f98c - o->f988) / (o->f998 - o->f988);
+        } else {
+            t = 1.0f;
+        }
+        QuatInterpolateRotationMatrix(&res, &A, &rotY, t);
+        res.m30 = t * (off.x - start.x) + start.x;
+        res.m31 = t * (off.y - start.y) + start.y + NuSinApprox((i32)(t * 32768.0)) * 0.25;
+        res.m32 = start.z + (off.z - start.z) * t;
+        NuSpecialDrawAt((nuhspecial_s *)(((WhipDrawInner *)o->techno)->special + 0x30), &res);
+    }
 }
 
 void FUN_00643d10(char *obj, f32 *out, f32 offset);
@@ -1104,12 +1165,6 @@ struct Unklb1x00607140Obj {
     i8 b9e1;
     char pad9e2[2];
     u8 b9e4;
-};
-
-struct WhipDrawInner {
-    numtx_s mtx; // 0x00, rotation part used; translation at 0x30
-    char pad40[0xb0 - 0x40];
-    char *special; // 0xb0, +0x30 is the special handle
 };
 
 struct WhipDrawObj {

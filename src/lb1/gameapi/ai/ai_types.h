@@ -14,7 +14,8 @@ struct AIAREA_s {
 };
 
 struct AICREATURE_s {
-    u8 pad_0x0[0x20];
+    char name[16];
+    u8 pad10[0x20 - 0x10];
     nuvec_s pos;
     u16 y_rot;
     u8 pad_0x2e[0x2];

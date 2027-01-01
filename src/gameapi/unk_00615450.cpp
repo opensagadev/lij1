@@ -22,7 +22,15 @@ struct COLLECTION_s {       // size 0x18
     void *unknown_8;        // 0x08
     void *field_c;          // 0x0c
     f32 unknown_10;         // 0x10
-    f32 unknown_14;         // 0x14
+
+    union {
+        f32 unknown_14;
+
+        struct {
+            u8 pad14_16[0x2];
+            u8 flags;
+        };
+    }; // 0x14
 };
 
 struct CollectEntry_s {
@@ -771,6 +779,76 @@ static i32 FindPickupTypeIndex(u8 type_code) {
         }
     }
     return 0;
+}
+
+struct GIZMOPICKUP_s;
+
+struct GIZMOPICKUP_s {
+    char name[8];     // 0x00
+    nuvec_s position; // 0x08
+    char type_code;   // 0x14
+    u8 b15;           // 0x15
+
+    union {
+        struct {
+            u8 model_variant; // 0x16
+            u8 b17;
+        };
+
+        struct {
+            u16 : 10;
+            u16 visible_16 : 1;
+            u16 collected_16 : 1;
+        };
+    }; // 0x17
+
+    union {
+        struct {
+            u16 state_bit0 : 1;  // 0x18
+            u16 enabled : 1;     // bit 1
+            u16 visible : 1;     // bit 2
+            u16 collected : 1;   // bit 3
+            u16 state_bits4 : 3; //
+            u16 activated : 1;   // bit 7
+            u16 state_hi : 8;    //
+        };
+
+        u16 state; // 0x18
+    }; // 0x18
+
+    u8 pad1a[0x1c - 0x1a];
+    f32 shadow_y;  // 0x1c
+    u16 rot_x;     // 0x20
+    u16 rot_z;     // 0x22
+    u8 b24;        // 0x24
+    u8 type_index; // 0x25
+    u16 rotation;  // 0x26
+    f32 timer;     // 0x28
+};
+
+// from lb1 gameapi/unk_006334c0.cpp
+GIZMOPICKUP_s *FUN_00616160(WORLDINFO_s *world, nuvec_s *position, f32 *distance_squared) {
+    if (0) {
+        // Something in this object calls these and the call is optimised out: the
+        // original has a copy of each. Which function it is isn't known.
+        FindPickupTypeIndex(0);
+    }
+    GIZMOPICKUP_s *pickup = (GIZMOPICKUP_s *)world->p51b0->list;
+    GIZMOPICKUP_s *nearest = NULL;
+    f32 best_distance = 1000000000.0f;
+    f32 distance;
+    i32 index;
+    for (index = 0; index < world->p51b0->count; ++index, ++pickup) {
+        distance = NuVecDistSqr(position, &pickup->position, NULL);
+        if (distance < best_distance) {
+            best_distance = distance;
+            nearest = pickup;
+        }
+    }
+    if (distance_squared != NULL) {
+        *distance_squared = best_distance;
+    }
+    return nearest;
 }
 
 void EnableShadowMapRendering(i32 enable);

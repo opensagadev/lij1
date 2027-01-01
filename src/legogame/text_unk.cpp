@@ -85,7 +85,15 @@ extern "C" PC_WINDOW_OPTIONS PcWindowOptions;
 extern CD3DCoreGrab g_d3dCoreGrab;
 
 struct OPTIONSSAVE_s {
-    i32 field_0;
+    union {
+        i32 field_0;
+
+        struct {
+            u8 pad0_3[0x3];
+            u8 sfx_volume;
+        };
+    };
+
     u8 music_volume;
     u8 master_volume;
     u8 music_enabled;

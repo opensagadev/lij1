@@ -53,11 +53,17 @@ struct NuDeferredFilterGen : NuPostFilterGen {
     u8 b1c;                  // 0x1c
     nueffecttex_s *tex20[2]; // 0x20
     nueffecttex_s *tex28[2]; // 0x28
-    i32 i38;                 // 0x30
 
     union {
-        i32 i3c; // 0x34, zeroed as an int in resetAll
-        f32 f3c; // and as a float in the ctor
+        struct {
+            i32 i38; // 0x30
+
+            union {
+                i32 i3c; // 0x34, zeroed as an int in resetAll
+                f32 f3c; // and as a float in the ctor
+            };
+        };
+        struct nueffecttex_s *tex30[2];
     };
 
     i32 i40;                     // 0x38

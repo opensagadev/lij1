@@ -363,7 +363,11 @@ struct Unk_0066a250_s {
 struct NuShaderObject {
     i32 marker;    // 0x0
     i32 ref_count; // 0x4
-    u8 pad8[0x5bc - 0x8];
+    u32 key;
+    u8 padc[0x5b0 - 0xc];
+    void *vertex_shader;
+    void *pixel_shader;
+    u8 pad5b8[0x5bc - 0x5b8];
     void IncRefCount();
     void DecRefCount();
 };
@@ -494,6 +498,36 @@ void Unk_0066a4c0(f32 value) {
 
 f32 Unk_0066a4d0(void) {
     return g_unk0093c0a0;
+}
+
+struct Objlb1x00694630;
+
+struct Unklb1x00692ef0Mgr {
+    char pad0[4];
+    NuShaderObject slots[1000];
+    int cur;               // 0x163784
+    NuShaderObject *bound; // 0x163788
+    Objlb1x00694630 *Alloc(int *out_index);
+    void DestroyShaders();
+    void BindShader(NuShaderObject *slot);
+    NuShaderObject *FindShader(const u32 *key);
+    void DestroyShader(u32 index);
+    NuShaderObject *GetShader(u32 index);
+};
+
+// from lb1 nu2api/nu3d/unk_00692f70.cpp
+static i32 Unk_00692970(i32 *a, i32 *b) {
+    return *a == *b;
+}
+
+// from lb1 nu2api/nu3d/unk_00692f70.cpp
+NuShaderObject *Unklb1x00692ef0Mgr::FindShader(const u32 *key) {
+    for (i32 i = 0; i < 1000; ++i) {
+        if (Unk_00692970((i32 *)key, (i32 *)&slots[i].key)) {
+            return &slots[i];
+        }
+    }
+    return 0;
 }
 
 static __declspec(noinline) void Unk_0066a5a0(NUVEC4 *out, f32 x, f32 y, f32 z, f32 w) {

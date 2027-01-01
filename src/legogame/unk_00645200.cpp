@@ -361,35 +361,41 @@ class WorldMapBase {
     void SetMap(i32 map);
     void Initialise(variptr_u *buf, variptr_u *end);
 
-    i32 i0;                            // 0x000
-    char *buffer_start;                // 0x004
-    char *buffer;                      // 0x008
-    char *buffer_end;                  // 0x00c
-    i32 textures[6];                   // 0x010
-    i32 i28;                           // 0x028
-    u32 texture_count;                 // 0x02c
-    i32 mode;                          // 0x030
-    u8 pad034[0x40 - 0x34];            //
-    WorldMapInfo maps[6];              // 0x040
-    i32 map;                           // 0x388
-    i32 map_count;                     // 0x38c
-    i32 fade_mode;                     // 0x390: 1 in, 2 out, 3 to a location, 4 full
-    f32 fade_from;                     // 0x394
-    f32 alpha;                         // 0x398
-    f32 fade_end;                      // 0x39c
-    f32 zoom_rate;                     // 0x3a0
-    f32 zoom_scale;                    // 0x3a4
-    VuVec zoom_from;                   // 0x3b0
-    VuVec zoom_to;                     // 0x3c0
-    f32 fade_target;                   // 0x3d0
-    f32 fade_duration;                 // 0x3d4
-    i32 i3d8;                          // 0x3d8
-    u8 pad3dc[0x3e4 - 0x3dc];          //
-    f32 f3e4;                          // 0x3e4
-    u8 pad3e8[0x400 - 0x3e8];          //
-    VuVec camera_pos;                  // 0x400
-    f32 f410;                          // 0x410
-    u8 pad414[0x680 - 0x414];          //
+    i32 i0;                   // 0x000
+    char *buffer_start;       // 0x004
+    char *buffer;             // 0x008
+    char *buffer_end;         // 0x00c
+    i32 textures[6];          // 0x010
+    i32 i28;                  // 0x028
+    u32 texture_count;        // 0x02c
+    i32 mode;                 // 0x030
+    u8 pad034[0x40 - 0x34];   //
+    WorldMapInfo maps[6];     // 0x040
+    i32 map;                  // 0x388
+    i32 map_count;            // 0x38c
+    i32 fade_mode;            // 0x390: 1 in, 2 out, 3 to a location, 4 full
+    f32 fade_from;            // 0x394
+    f32 alpha;                // 0x398
+    f32 fade_end;             // 0x39c
+    f32 zoom_rate;            // 0x3a0
+    f32 zoom_scale;           // 0x3a4
+    VuVec zoom_from;          // 0x3b0
+    VuVec zoom_to;            // 0x3c0
+    f32 fade_target;          // 0x3d0
+    f32 fade_duration;        // 0x3d4
+    i32 i3d8;                 // 0x3d8
+    u8 pad3dc[0x3e4 - 0x3dc]; //
+    f32 f3e4;                 // 0x3e4
+    u8 pad3e8[0x400 - 0x3e8]; //
+    VuVec camera_pos;         // 0x400
+    f32 f410;                 // 0x410
+    u8 pad414[0x420 - 0x414];
+    u8 v420[0x10];
+    u8 pad430[0x558 - 0x430];
+    i32 location_count;
+    u8 pad55c[0x56c - 0x55c];
+    f32 zoom_interactive_max;
+    u8 pad570[0x680 - 0x570];          //
     i32 i680;                          // 0x680
     i32 i684;                          // 0x684
     u8 pad688[0x6d0 - 0x688];          //

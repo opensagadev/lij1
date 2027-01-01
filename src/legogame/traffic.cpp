@@ -194,14 +194,20 @@ struct Unk_GameObject112c {
 };
 
 struct GameObject_s {
-    u8 pad0[0x5a - 0x0];
+    u8 pad0[0x50 - 0x0];
+    struct CHARACTERMODEL_s *p50;
+    u8 pad54[0x5a - 0x54];
     i16 facing_angle; // 0x5a
     u8 pad5c[0x24c - 0x5c];
     char b24c; // 0x24c
     u8 pad24d[0x8b4 - 0x24d];
     nuvec_s contact_normal; // 0x8b4
     i8 contact_material[4]; // 0x8c0
-    u8 pad8c4[0x9ba - 0x8c4];
+    u8 pad8c4[0x988 - 0x8c4];
+    f32 context_duration;
+    u8 pad98c[0x9a8 - 0x98c];
+    void *context_object;
+    u8 pad9ac[0x9ba - 0x9ac];
     i16 s9d0; // 0x9ba
     u8 pad9bc[0x9c5 - 0x9bc];
     char b9db; // 0x9c5
@@ -209,7 +215,9 @@ struct GameObject_s {
     u8 b9df; // 0x9c8
     u8 pad9c9[0x1114 - 0x9c9];
     Unk_GameObject112c *p112c; // 0x1114
-    u8 pad1118[0x1378 - 0x1118];
+    u8 pad1118[0x1214 - 0x1118];
+    f32 f1214;
+    u8 pad1218[0x1378 - 0x1218];
 
     union {
         u32 flags1414;
@@ -233,7 +241,9 @@ struct GameObject_s {
         };
     }; // 0x1378
 
-    u8 pad137c[0x151c - 0x137c];
+    u8 pad137c[0x13a4 - 0x137c];
+    nuvec_s target_velocity;
+    u8 pad13b0[0x151c - 0x13b0];
     u8 contact_count; // 0x151c
     u8 pad151d[0x15b0 - 0x151d];
 };
@@ -252,7 +262,9 @@ struct ClimbType_s;
 struct TERRSURFACE_s {
     u8 pad0[0x4 - 0x0];
     u32 flags; // 0x4
-    u8 pad8[0x1c - 0x8];
+    u8 pad8[0x14 - 0x8];
+    u32 flags_14;
+    u8 pad18[0x1c - 0x18];
 };
 extern struct TERRSURFACE_s SurfaceTypes[32];
 // The terrain code addresses the surface flags on their own (0x009623cc).
@@ -425,6 +437,79 @@ static void FUN_0062dd20(Unk659d40Obj *obj) {
         obj->f5a = obj->f58 = obj->f246 = obj->f5a + 0x8000;
     }
     obj->b9c5 = (i8)0xff;
+}
+
+static f32 NuCosApprox(i32 angle);
+f32 PushingTowardsAngle(u16 input_angle, u16 direction);
+extern i16 g_unk00934a1c;
+
+struct CHARACTERMODEL_s {
+    u8 pad0[0xc - 0x0];
+    void **animations;
+    u8 pad10[0x6c - 0x10];
+};
+
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
+extern i16 g_unk00934a18;
+extern i16 g_unk00934a14;
+extern "C" i32 ZipUpWallShuffleContext;
+
+// from lb1 gameapi/unk_00659900.cpp
+i32 FUN_0062dd60(GameObject_s *obj, u16 input) {
+    u16 ang = (*(u16 *)&obj->facing_angle);
+    obj->target_velocity.x = NuSinApprox(ang);
+    obj->target_velocity.z = NuCosApprox(ang);
+    u16 side = (u16)(ang + 0x4000);
+    f32 a = PushingTowardsAngle(input, side);
+    f32 b = PushingTowardsAngle(input, (*(u16 *)&obj->facing_angle));
+    f32 speed;
+    if (((struct GAMEPAD_s *)obj->p112c)->input_magnitude != 0.0f) {
+        f32 lim = NuSinApprox(0x6aaa);
+        if (a > lim) {
+            if (g_unk00934a1c != -1 && obj->p50->animations[g_unk00934a1c] != 0) {
+                obj->s9d0 = g_unk00934a1c;
+                speed = AnimSpeedZ(obj->p50, g_unk00934a1c);
+            } else {
+                speed = 0.5f;
+            }
+            obj->context_duration = 0.0f;
+        } else if (a < -lim) {
+            if (g_unk00934a18 != -1 && obj->p50->animations[g_unk00934a18] != 0) {
+                obj->s9d0 = g_unk00934a18;
+                speed = -AnimSpeedZ(obj->p50, g_unk00934a18);
+            } else {
+                speed = (-0.5f);
+            }
+            obj->context_duration = 0.0f;
+        } else {
+            if ((f64)b < NuSinApprox(0x5555)) {
+                speed = 0.0f;
+                obj->s9d0 = g_unk00934a14;
+                obj->context_duration = obj->context_duration + FRAMETIME;
+                if (obj->context_duration > 0.075f) {
+                    FUN_0062dd20((struct Unk659d40Obj *)obj);
+                    obj->context_duration = 0.0f;
+                    return 0;
+                }
+            } else {
+                speed = 0.0f;
+                obj->s9d0 = g_unk00934a14;
+                obj->context_duration = 0.0f;
+            }
+        }
+    } else {
+        speed = 0.0f;
+        obj->s9d0 = g_unk00934a14;
+        obj->context_duration = 0.0f;
+    }
+    if (obj->b9db == ZipUpWallShuffleContext && obj->contact_count == 0) {
+        FUN_0062dd20((struct Unk659d40Obj *)obj);
+    }
+    if (speed != 0.0f) {
+        obj->target_velocity.x = NuSinApprox(side) * speed + obj->target_velocity.x;
+        obj->target_velocity.z = NuCosApprox(side) * speed + obj->target_velocity.z;
+    }
+    return 0;
 }
 
 struct PushCharacter {
@@ -662,10 +747,6 @@ extern i16 g_unk00961938;
 extern i16 g_unk0096193c;
 extern u32 g_unk00933130;
 extern i16 g_unk00961940;
-
-struct CHARACTERMODEL_s {
-    u8 pad0[0x6c - 0x0];
-};
 
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 void GameCam_NewShake(GAMECAMERA *camera, f32 amount, f32 duration, f32 unk);

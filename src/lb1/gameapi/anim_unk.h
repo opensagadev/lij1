@@ -79,7 +79,9 @@ struct CHARACTERMODEL_s {
     struct NUHGOBJ *hierarchy; // 0x04
     void **model_data_a;       // 0x08
     void **model_data_b;       // 0x0c
-    u8 pad10[0x6c - 0x10];
+    void **model_data_c;
+    void *points_of_interest[20];
+    u8 pad64[0x6c - 0x64];
 };
 
 // 0x59b3c0

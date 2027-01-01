@@ -708,7 +708,8 @@ typedef struct AREADATA_s {
     i16 minikit_id;
     u8 pad94[0x98 - 0x94];
     i32 true_hero_targets[2];
-    u8 pada0[0xac - 0xa0];
+    u8 pada0[0xa8 - 0xa0];
+    struct PLAYERITEMTYPESYS_s *player_item_types;
 } AREADATA;
 
 extern "C" AREADATA *ADataList;
@@ -2001,6 +2002,74 @@ NULISTLNK *FUN_005d5090(Unk5f1000Obj *obj, u64 required, u64 excluded, i32 skip_
     return 0;
 }
 
+struct PLAYERITEMTYPE_s {
+    union {
+        u32 pad0[0x30 / 4];
+
+        struct {
+            char name[32];
+            char bolt_type[16];
+        };
+    };
+
+    u64 flags; // 0x30
+    f32 hold_time;
+    f32 respawn_time;
+    f32 lifetime;
+    nuvec_s special_offset;
+    u8 hold[0x24];
+    u8 putaway[0x48];
+    i16 level_object;
+    i16 throw_action;
+    i16 bash_action;
+    i16 idle_action;
+    i16 in_action;
+    i16 out_action;
+    i16 shoot_action;
+    i16 shootback_action;
+    i16 shootleft_action;
+    i16 shootright_action;
+    i16 run_action;
+    i16 walk_action;
+    i16 tiptoe_action;
+    i16 jump_action;
+    i16 land_action;
+    i16 sfx_pickup;
+    i16 sfx_putdown;
+    i16 sfx_shoot;
+    i16 sfx_smash;
+    i16 sfx_update;
+    i16 sfx_putaway;
+    i16 sfx_takeout;
+    i16 sfx_bash;
+    u16 plug_mask;
+    i16 wec; // 0xec
+    u8 max_ammo;
+    u8 bolt_id;
+    i8 rating;
+    i8 putaway_count;
+    u8 index;
+    u8 padf3[0xf4 - 0xf3];
+    nuhspecial_s special;
+};
+
+// from lb1 gameapi/playeritems_unk.cpp
+i32 GetUnk5f1090(GameObject_s *p) {
+    if (p != 0 && p->current_item != 0 && p->current_item->type != 0) {
+        return (i8)p->current_item->type->bolt_id;
+    }
+    return -1;
+}
+
+// from lb1 gameapi/playeritems_unk.cpp
+__int64 FUN_005d5180(GameObject_s *p_) {
+    GameObject_s *p = p_;
+    if (p != 0 && p->current_item != 0 && p->current_item->type != 0) {
+        return p->current_item->type->flags;
+    }
+    return 0;
+}
+
 // from lb1 gameapi/playeritems_unk.cpp
 u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object) {
     if (object != 0) {
@@ -2008,14 +2077,6 @@ u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *object) {
     }
     return 0;
 }
-
-struct PLAYERITEMTYPE_s {
-    u32 pad0[0x30 / 4];
-    u64 flags; // 0x30
-    u8 pad38[0xec - 0x38];
-    i16 wec; // 0xec
-    u8 padee[0x100 - 0xee];
-};
 
 NULISTLNK *NuLinkedListGetHead(NULISTHDR *list);
 extern "C" NULISTLNK *NuLinkedListGetNext(NULISTHDR *list, NULISTLNK *node);
@@ -3354,7 +3415,12 @@ struct Unk00492cb0 {
     u32 f0;
     u8 f4;
     u8 f5;
-    char pad6[0x30 - 6];
+    u8 pad6[0x10 - 0x6];
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+    u8 pad20[0x30 - 0x20];
     f32 f30;
     f32 f34;
     char pad38[0x48 - 0x38];
@@ -3375,7 +3441,12 @@ struct Unklb1x00492cb0 {
     u32 f0;
     u8 f4;
     u8 f5;
-    char pad6[0x30 - 6];
+    u8 pad6[0x10 - 0x6];
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 w;
+    u8 pad20[0x30 - 0x20];
     f32 f30;
     f32 f34;
     char pad38[0x48 - 0x38];
@@ -5401,6 +5472,33 @@ static i32 FUN_005d7b70(u8 *obj, u8 *item, i32 a) {
         *(u8 **)(obj + 0xb08) = 0;
     }
     return 1;
+}
+
+// from lb1 gameapi/playeritems_unk.cpp
+void FUN_005d7c40(GameObject_s *obj) {
+    PLAYERITEM_s *item;
+    if (obj->b9db != g_playeritem_lb1x_960_550) {
+        return;
+    }
+    u8 t = obj->b9d9;
+    if (t == 4) {
+        item = (PLAYERITEM_s *)obj->techno;
+        if (item != NULL && (item->flags & 1)) {
+            if (FUN_005d7b70((u8 *)obj, (u8 *)item, (char)obj->b9e1) == 0) {
+                FUN_005d7480((u8 *)obj, (u8 *)obj->techno, 2);
+            }
+            (*(void **)&obj->techno) = (void *)NULL;
+        }
+        obj->b9db = -1;
+        ResetAnimPacket((ANIMPACKET_s *)&(*(f32 *)&obj->anim_packet), -1);
+    } else if (t == 5) {
+        if ((void *)obj->techno != NULL) {
+            ((u8 *)obj->techno)[0x26] = 2;
+            FUN_005d5270((u8 *)obj);
+            obj->b9db = -1;
+            ResetAnimPacket((ANIMPACKET_s *)&(*(f32 *)&obj->anim_packet), -1);
+        }
+    }
 }
 
 extern i32 g_unk00960550;

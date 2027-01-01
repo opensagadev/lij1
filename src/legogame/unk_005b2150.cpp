@@ -402,7 +402,16 @@ struct BoltTypeKw_s {
     i8 reflect_type;
     u8 pad3e[0x40 - 0x3e];
     i32 rand_angle;
-    void (*fn[5])(struct bolt_s *);
+
+    union {
+        void (*fn[5])(struct bolt_s *);
+
+        struct {
+            u8 pad44_48[0x4];
+            u16 target_deg_near;
+        };
+    };
+
     u8 pad58[0x60 - 0x58];
     u64 flags;
     i16 sfx_shoot;
@@ -798,7 +807,9 @@ struct RememberGameCharData_s {
 // Mac: GAMECHARACTERDATA_s, 0x240 bytes. CanPullLevers gates on flags13c
 // bit 4; AvailableToPlayer tests flags13c bit 31 and the weapon byte.
 typedef struct GAMECHARACTERDATA_s {
-    u8 pad0[0xf0 - 0x0];
+    u8 pad0[0x64 - 0x0];
+    f32 hover_height;
+    u8 pad68[0xf0 - 0x68];
     u32 flags13c; // 0xf0
     u8 padf4[0x1df - 0xf4];
     i8 weapon22b; // 0x1df
@@ -1020,7 +1031,10 @@ void Player_ResetContexts(GameObject_s *object) {
 }
 
 struct GAMECAMERA_s {
-    u8 pad0[0x1fc];
+    u8 pad0[0x1bc - 0x0];
+    f32 blend_time;
+    f32 blend_duration;
+    u8 pad1c4[0x1fc - 0x1c4];
     u16 input_yaw; // 0x1fc
 };
 struct GAMECHARACTERDATA_s;

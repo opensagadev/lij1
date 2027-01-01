@@ -318,6 +318,11 @@ struct GameObject_s {
             u32 : 1;
             u32 not_with_party : 1;
         };
+
+        struct {
+            u32 : 16;
+            u32 still_do_take_hit_anim_1374 : 1;
+        };
     }; // 0x1374
 
     u8 pad1378[0x1390 - 0x1378];

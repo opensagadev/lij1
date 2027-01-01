@@ -162,11 +162,51 @@ struct Object00412f80 {
 };
 
 struct GameObject_s {
-    u8 pad0[0x5c - 0x0];
+    struct GameObject_s *objptr;
+    struct AIPACKET_s *p4;
+    u8 pad8[0x54 - 0x8];
+    struct CHARACTERDATA *p54;
+    u8 pad58[0x5c - 0x58];
     nuvec_s position; // 0x5c
-    u8 pad68[0x1dc - 0x68];
+    nuvec_s velocity;
+    u8 pad74[0x80 - 0x74];
+    nuvec_s collision_position;
+    nuvec_s start_position;
+    nuvec_s v98;
+    u8 pada4[0x1dc - 0xa4];
     f32 radius; // 0x1dc
-    u8 pad1e0[0x15b0 - 0x1e0];
+    u8 pad1e0[0x25e - 0x1e0];
+    u16 collision_priority;
+    u8 pad260[0x290 - 0x260];
+    u32 u290;
+    u8 pad294[0x360 - 0x294];
+    struct GameObject_s *ai_owner;
+
+    union {
+        struct {
+            u8 pad364[0x3f0 - 0x364];
+            u8 path_direction;
+            u8 pad3f1[0x418 - 0x3f1];
+        };
+
+        struct {
+            u8 pad364_3e8[0x84];
+            AIPATHINFO path_info;
+        };
+    };
+    struct AIPATHNODE_s *path_target;
+    u8 pad41c[0x9c5 - 0x41c];
+    char character_context;
+    u8 pad9c6[0x9d5 - 0x9c6];
+    u8 tag_flags;
+    u8 pad9d6[0x1324 - 0x9d6];
+    struct GameObject_s *takeover_target;
+    u8 pad1328[0x152a - 0x1328];
+    u8 b152a;
+    u8 pad152b[0x1530 - 0x152b];
+    struct AIPATHCNXHELPER_s *path_helper;
+    f32 f1534;
+    u8 pad1538[0x15b0 - 0x1538];
 };
 struct TeleportNodeView;
 i32 FUN_00447e80(GameObject_s *object, TeleportNodeView *node, i32 tightrope, i32 (*callback)(GameObject_s *));

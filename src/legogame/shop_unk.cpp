@@ -592,7 +592,8 @@ extern TIMER_s GameTimer;
 
 struct COLLECTID {
     i16 id; // 0x0
-    u8 pad2[0x1c - 0x2];
+    u8 pad2[0xc - 0x2];
+    char cheat_code[16];
 };
 
 COLLECTID *CollectIDUnlocked(i32 id);
@@ -3787,7 +3788,11 @@ typedef struct SIGNAL_s {
     u16 saa;
     u16 sac;
     i16 sae;
-    struct GIZMOBLOWUP_s *blowups[(0x3d0 - 0xb0) / 4];
+
+    union {
+        struct GIZMOBLOWUP_s *blowups[(0x3d0 - 0xb0) / 4];
+        struct GIZMOBLOWUP_s *blowups_b0[4];
+    };
 } SIGNAL;
 
 extern "C" void EdFileRead(void *buf, i32 len);

@@ -20,85 +20,6 @@ struct AILOCALMESSAGE_s;
 // first, position at +0x5c.
 struct AISCRIPTPROCESS_s;
 
-struct Unk_AIPacketObj {
-    GameObject_s *obj;            // 0x00
-    struct AISCRIPTPROCESS_s *ai; // 0x04
-    u8 pad0[0x50 - 8];
-    struct AICHARMODEL_s *character_model; // 0x50, model id (i16) first
-    struct Unk_GameObject54 *character;    // 0x54
-    u8 pad58[0x5c - 0x58];
-    nuvec_s pos5c; // 0x5c
-    u8 pad68[0x1b4 - 0x68];
-    nuvec_s last_safe_pos; // 0x1b4
-    u8 pad1c0[0x1cc - 0x1c0];
-    nuvec_s respawn_pos; // 0x1cc
-    u8 pad1d8[0x1f8 - 0x1d8];
-    u32 flags1f8; // 0x1f8, Condition_Side
-    u32 flags1fc; // 0x1fc, bit 0: in use
-    u8 pad200[0x230 - 0x200];
-    f32 viewdistance;  // 0x230
-    f32 heardistance;  // 0x234
-    f32 maxviewheight; // 0x238
-    f32 minviewheight; // 0x23c
-    u8 pad240[0x24c - 0x240];
-    char b24c; // 0x24c, Action_SetLocator "indexed" suffix (0xff = none)
-    u8 pad24d[0x257 - 0x24d];
-    char b257; // 0x257
-    u8 pad258[0x259 - 0x258];
-    u8 b259; // 0x259, line-of-sight index
-};
-
-struct AIPACKET_s {
-    u8 pad0[0xa8];
-
-    union {
-        char *locator_name;          // 0xa8, EngageLocator default
-        struct AILOCATOR_s *locator; // 0xa8, Action_SetLocator
-    };
-
-    u8 padac[0xd0 - 0xac];
-    Unk_AIPacketObj *pd0; // 0xd0
-    Unk_AIPacketObj *pd4; // 0xd4
-    u8 pad1[0xe4 - 0xd8];
-    Unk_AIPacketObj *pe4; // 0xe4
-    u8 pade8[0x120 - 0xe8];
-    f32 mover_height; // 0x120
-    u8 pad124[0x138 - 0x124];
-    u8 origin_index; // 0x138, into AISYS_s +0x224 (0xa8-byte entries)
-    u8 pad139[0x13f - 0x139];
-    u8 goal_speed_mode; // 0x13f
-    u8 pad140[0x144 - 0x140];
-    struct AIGROUP_s *group; // 0x144
-    u8 group_member_index;   // 0x148
-    u8 group_column;         // 0x149
-    u8 group_row;            // 0x14a
-    u8 pad14b[0x14c - 0x14b];
-    nuvec_s pos14c;                 // 0x14c, Action_SetLocator nearest origin
-    struct AIPATHSET_s *path_set;   // 0x158
-    struct AIPATHNODE_s *path_node; // 0x15c, node byte 0x10 = index
-    u8 pad160[0x174 - 0x160];
-    nuvec_s last_path_position; // 0x174, AIMoveInstruction target
-    u8 pad180[0x184 - 0x180];
-    f32 movement_param; // 0x184
-    u8 pad188[0x1ec - 0x188];
-    nuvec_s *look_target; // 0x1ec
-
-    union {
-        u32 movement_event_flags; // 0x1f0
-
-        struct {
-            u32 movement_mode : 3; // 0x1f0 bits 0-2, AIMoveInstruction
-            u32 : 6;
-            u32 circle_clockwise : 1; // 0x1f0 bit 9, Action_CircleLocator
-            u32 : 1;
-            u32 got_opponent : 1; // 0x1f0 bit 11, Action_SetSide clears it with pe4
-        };
-    };
-
-    u8 pad1f4[0x1fc - 0x1f4];
-    u32 cnx_capabilities; // 0x1fc
-};
-
 // Per-character route cursor. This type is shared by the AI runtime packet,
 // creature spawn records, and formation rows.
 typedef struct AIPATHINFO_s {
@@ -127,6 +48,130 @@ typedef struct AIPATHINFO_s {
     f32 width;
     u32 unk_0x18;
 } AIPATHINFO;
+
+struct Unk_AIPacketObj {
+    GameObject_s *obj;            // 0x00
+    struct AISCRIPTPROCESS_s *ai; // 0x04
+    u8 pad0[0x50 - 8];
+    struct AICHARMODEL_s *character_model; // 0x50, model id (i16) first
+    struct Unk_GameObject54 *character;    // 0x54
+    u8 pad58[0x5c - 0x58];
+    nuvec_s pos5c; // 0x5c
+    u8 pad68[0x80 - 0x68];
+    nuvec_s collision_position;
+    u8 pad8c[0x178 - 0x8c];
+    nuvec_s collision_min;
+    nuvec_s collision_max;
+    u8 pad190[0x1b4 - 0x190];
+    nuvec_s last_safe_pos; // 0x1b4
+    u8 pad1c0[0x1cc - 0x1c0];
+    nuvec_s respawn_pos; // 0x1cc
+    f32 respawn_timer;
+    u8 pad1dc[0x1f8 - 0x1dc];
+    u32 flags1f8; // 0x1f8, Condition_Side
+
+    union {
+        u32 flags1fc;
+
+        struct {
+            u32 : 7;
+            u32 player_controlled : 1;
+        };
+    }; // 0x1fc, bit 0: in use
+
+    u8 pad200[0x230 - 0x200];
+    f32 viewdistance;  // 0x230
+    f32 heardistance;  // 0x234
+    f32 maxviewheight; // 0x238
+    f32 minviewheight; // 0x23c
+    u8 pad240[0x24c - 0x240];
+    char b24c; // 0x24c, Action_SetLocator "indexed" suffix (0xff = none)
+    u8 pad24d[0x257 - 0x24d];
+    char b257; // 0x257
+    u8 pad258[0x259 - 0x258];
+    u8 b259; // 0x259, line-of-sight index
+};
+
+struct AIPACKET_s {
+    union {
+        struct {
+            u8 pad0[0xa8];
+
+            union {
+                char *locator_name;          // 0xa8, EngageLocator default
+                struct AILOCATOR_s *locator; // 0xa8, Action_SetLocator
+            };
+
+            u8 padac[0xd0 - 0xac];
+        };
+    };
+
+    Unk_AIPacketObj *pd0; // 0xd0
+    Unk_AIPacketObj *pd4; // 0xd4
+    f32 nearest_opponent_range;
+    u8 paddc[0xe0 - 0xdc];
+    f32 pending_nearest_opponent_range;
+    Unk_AIPacketObj *pe4; // 0xe4
+    f32 opponent_range;
+    u8 padec[0xf0 - 0xec];
+    f32 pending_opponent_range;
+    u8 padf4[0x104 - 0xf4];
+    nuvec_s movement_destination;
+    f32 movement_stopping_distance;
+    nuvec_s movement_position;
+    f32 mover_height; // 0x120
+    i16 inside_path_node;
+    u8 pad126[0x138 - 0x126];
+    u8 origin_index; // 0x138, into AISYS_s +0x224 (0xa8-byte entries)
+    u8 path_update_flag;
+    u8 pad13a[0x13f - 0x13a];
+    u8 goal_speed_mode; // 0x13f
+    u8 pad140[0x144 - 0x140];
+    struct AIGROUP_s *group; // 0x144
+    u8 group_member_index;   // 0x148
+    u8 group_column;         // 0x149
+    u8 group_row;            // 0x14a
+    u8 pad14b[0x14c - 0x14b];
+    nuvec_s pos14c; // 0x14c, Action_SetLocator nearest origin
+
+    union {
+        AIPATHINFO path_info; // 0x158
+
+        struct {
+            struct AIPATHSET_s *path_set;   // 0x158
+            struct AIPATHNODE_s *path_node; // 0x15c, node byte 0x10 = index
+        };
+    };
+
+    nuvec_s last_path_position; // 0x174, AIMoveInstruction target
+    u8 pad180[0x184 - 0x180];
+    f32 movement_param; // 0x184
+    u8 pad188[0x190 - 0x188];
+    f32 antinode_timer;
+    u8 pad194[0x1d0 - 0x194];
+    AIPATHINFO fallback_path_info;
+    nuvec_s *look_target; // 0x1ec
+
+    union {
+        u32 movement_event_flags; // 0x1f0
+
+        struct {
+            u32 movement_mode : 3; // 0x1f0 bits 0-2, AIMoveInstruction
+            u32 : 6;
+            u32 circle_clockwise : 1; // 0x1f0 bit 9, Action_CircleLocator
+            u32 : 1;
+            u32 got_opponent : 1; // 0x1f0 bit 11, Action_SetSide clears it with pe4
+        };
+
+        struct {
+            u32 : 15;
+            u32 antinode_clockwise : 1;
+        };
+    };
+
+    u8 pad1f4[0x1fc - 0x1f4];
+    u32 cnx_capabilities; // 0x1fc
+};
 
 typedef struct AISCRIPTPARAMS_s {
     char *name;

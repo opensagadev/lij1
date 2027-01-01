@@ -255,7 +255,15 @@ extern "C" {
     }
 
     struct OPTIONSSAVE_s {
-        i32 field_0;
+        union {
+            i32 field_0;
+
+            struct {
+                u8 pad0_3[0x3];
+                u8 sfx_volume;
+            };
+        };
+
         u8 music_volume;
         u8 master_volume;
         u8 music_enabled;
@@ -493,12 +501,14 @@ extern "C" {
     }
 
     struct GAMEPAD_s {
-        u8 pad0[0x4 - 0x0];
+        struct FRAME_PAD *bound_pad;
         u32 buttons_held;    // 0x4
         u32 buttons_pressed; // 0x8
         u32 left_held;       // 0xc
         u32 left_pressed;    // 0x10
-        u8 pad14[0x60 - 0x14];
+        u8 pad14[0x24 - 0x14];
+        u8 input_ready;
+        u8 pad25[0x60 - 0x25];
     };
 
     void FUN_004b1c60();
@@ -528,7 +538,10 @@ extern "C" {
     };
 
     struct GameObject_s {
-        u8 pad0[0x1114 - 0x0];
+        u8 pad0[0x1f8 - 0x0];
+        u32 flags1f8;
+        u32 flags1fc;
+        u8 pad200[0x1114 - 0x200];
         Unk_GameObject112c *p112c; // 0x1114
         u8 pad1118[0x1374 - 0x1118];
 

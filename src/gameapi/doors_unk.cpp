@@ -179,6 +179,54 @@ static f32 NuSinApprox(i32 angle) {
     return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
 }
 
+i32 FUN_005fd4f0(i32 *key);
+extern i32 g_unk00accd5c;
+
+// from lb1 gameapi/doors_unk.cpp
+static void *Door_UnplayedCutScene(DOOR_s *door) {
+    if (door->cutscene != NULL && FUN_005fd4f0((i32 *)door->cutscene) == 0) {
+        return door->cutscene;
+    }
+    g_unk00accd5c = 0;
+    return NULL;
+}
+
+typedef struct nugspline_s { // size 0xc
+    i16 length;              // 0x0
+    i16 pt_size;             // 0x2
+    char *name;              // 0x4
+    NUVEC *pts;              // 0x8
+} NUGSPLINE;
+
+// from lb1 gameapi/doors_unk.cpp
+void D_spline(NUFPAR *parser) {
+    if (0) {
+        // Something in this object calls these and the call is optimised out: the
+        // original has a copy of each. Which function it is isn't known.
+        Door_UnplayedCutScene(0);
+    }
+    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) < 64) {
+        NuStrCpy(D_door->name, parser->word_buf);
+        (*(struct nugspline_s **)&D_door->spline) = NuSplineFind(D_worldinfo->scn140, D_door->name);
+        if ((struct nugspline_s *)D_door->spline == 0 || ((struct nugspline_s *)D_door->spline)->length < 4) {
+            (*(struct nugspline_s **)&D_door->spline) = 0;
+        } else {
+            i32 i;
+            for (i = 0; i < D_worldinfo->door_count; i++) {
+                if ((struct nugspline_s *)D_worldinfo->doors[i].spline == (struct nugspline_s *)D_door->spline) {
+                    break;
+                }
+            }
+            if (i < D_worldinfo->door_count) {
+                (*(struct nugspline_s **)&D_door->spline) = 0;
+            }
+        }
+        if ((struct nugspline_s *)D_door->spline == 0) {
+            D_door->name[0] = '\0';
+        }
+    }
+}
+
 f32 Unk_InlineUser_005f62d0(i32 angle) {
     return NuSinApprox(angle);
 }
@@ -415,12 +463,6 @@ void D_use_as_start(NUFPAR *parser) {
 #define MINICAM_COMMAND_MODE 6
 
 // TCS layout, from saga-pc nu2api/nu3d/nuspline.h
-typedef struct nugspline_s { // size 0xc
-    i16 length;              // 0x0
-    i16 pt_size;             // 0x2
-    char *name;              // 0x4
-    NUVEC *pts;              // 0x8
-} NUGSPLINE;
 
 #define MINICAM_MODE_SPLINE 2
 

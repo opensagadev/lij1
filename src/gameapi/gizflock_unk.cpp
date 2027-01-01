@@ -73,7 +73,10 @@ i32 GizFlock_GetMaxGizmos(void *world_ptr) {
 extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 typedef struct GIZFLOCKCREATURE_s {
-    u8 pad0[0x24];
+    nuvec_s pos;
+    u8 padc[0x18 - 0xc];
+    f32 angle;
+    u8 pad1c[0x24 - 0x1c];
 } GIZFLOCKCREATURE;
 
 // Editor waypoints of a flock, 0x60 bytes each.
@@ -117,12 +120,26 @@ typedef struct sGizFlock {
     u8 padbc[0xd8 - 0xbc];
     f32 fb4; // 0xd8
     u8 paddc[0xe0 - 0xdc];
-    f32 fb8;              // 0xe0
-    nuhspecial_s special; // 0xe4
-    f32 anim_speed;       // 0xf0
-    u8 padf4[0xf8 - 0xf4];
+    f32 fb8; // 0xe0
+
+    union {
+        struct {
+            nuhspecial_s special; // 0xe4
+            f32 anim_speed;       // 0xf0
+            u8 padf4[0xf8 - 0xf4];
+        };
+
+        struct {
+            u8 pade4_ec[0x8];
+            nuhspecial_s special_ec;
+        };
+    };
+
     u16 char_id; // 0xf8
-    u8 padfa[0x168 - 0xfa];
+    u8 padfa[0xfc - 0xfa];
+    f32 anim_time;
+    u16 char_id_100;
+    u8 pad102[0x168 - 0x102];
     f32 f188; // 0x168
     f32 f18c; // 0x16c
     u8 b190;  // 0x170
@@ -269,6 +286,23 @@ typedef struct GIZOBSTACLEPROGRESS_s {
 // from lb1 gameapi/unk_005b6c50.cpp
 void *GizObstacles_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
     return GizmoBufferAlloc(buf, buf_end, sizeof(GIZOBSTACLEPROGRESS));
+}
+
+struct WHIPPERPROGRESS_s {
+    u32 visible[1]; // 0x00
+    u32 active[1];  // 0x04
+    u32 whipped[1]; // 0x08
+};
+typedef struct WHIPPERPROGRESS_s WHIPPERPROGRESS;
+
+// from lb1 gameapi/unk_00605610.cpp
+void Whippers_ClearProgress_0063e3c0(void *world, void *progress_ptr) {
+    WHIPPERPROGRESS *progress = (WHIPPERPROGRESS *)progress_ptr;
+    if (progress != NULL) {
+        progress->active[0] = 0xffffffff;
+        progress->visible[0] = 0xffffffff;
+        progress->whipped[0] = 0;
+    }
 }
 
 void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count, sGizFlockSys *sys);

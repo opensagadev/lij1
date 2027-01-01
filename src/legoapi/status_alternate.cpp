@@ -30,6 +30,43 @@ extern "C" {
     void Unk_00473c10(void) {
     }
 
+    // from lb1 batman/unk_004782f0.cpp
+    void FUN_00473c20(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
+        if (stage->type == 0x1a && packet->mission_state == 2) {
+            *packet->score = packet->reward_score;
+        }
+        if (stage->type == 0x17 && packet->challenge_state == 2) {
+            *packet->score = packet->reward_score;
+        }
+        NextStatusStage(packet);
+    }
+
+    extern i32 g_unk00ad20f4;
+
+    // from lb1 batman/unk_004782f0.cpp
+    void FUN_00474ab0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        switch (stage->step) {
+            case 0:
+                stage->step_time = 0.0f;
+                stage->step = 1;
+                stage->step_duration = packet->newly_completed != 0 ? 4.0f : 0.5f;
+                g_unk00ad20f4 = 1;
+                break;
+            case 1: {
+                f32 previous = stage->step_time;
+                f32 now = stage->step_time + elapsed;
+                stage->step_time = now;
+                if (stage->step_duration <= now) {
+                    NextStatusStage(packet);
+                } else if (packet->newly_completed != 0 && previous < 0.5f && now >= 0.5f) {
+                    GameAudio_PlaySfx(0x34, 0, 0, 0);
+                    NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+                }
+                break;
+            }
+        }
+    }
+
     static f32 StatusAltTextScale = StatusAltScale;
 
     /* Stage type 6. */
@@ -63,6 +100,49 @@ extern "C" {
         }
     }
 
+#define NUSINAPPROX_LINKAGE static
+
+    // from lb1 batman/aiactions_unk.cpp
+    f32 NuSinApprox(i32 angle) {
+        f32 x;
+        f64 x2;
+        f64 x3;
+        f64 x5;
+        f64 x7;
+        f64 x9;
+
+        angle &= 0xffff;
+        if (angle > 0xc000) {
+            angle -= 0xc000;
+        } else if (angle > 0x4000) {
+            angle = 0xc000 - angle;
+        } else {
+            angle += 0x4000;
+        }
+        x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+        x = x - 3.1415927f / 2.0;
+        x2 = x * x;
+        x3 = x * x2;
+        x5 = x3 * x2;
+        x7 = x5 * x2;
+        x9 = x7 * x2;
+        return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+    }
+
+    // from lb1 batman/aiactions_unk.cpp
+    f32 NuFdiv(f32 a, f32 b) {
+        if (a == 0.0f || b == 0.0f) {
+            return 0.0f;
+        }
+        return a / b;
+    }
+
+    // from lb1 batman/aiactions_unk.cpp
+    f32 NuFabs(f32 f) {
+        u32 bits = *(u32 *)&f & 0x7fffffff;
+        return *(f32 *)&bits;
+    }
+
     /* Stage type 3. */
     void Coins_Alt_Skip(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
         u32 remaining;
@@ -70,6 +150,11 @@ extern "C" {
         IncreaseScore(packet->score, remaining, 0);
         packet->coins_remaining[0] = 0;
         packet->coins_remaining[1] = 0;
+        NextStatusStage(packet);
+    }
+
+    // from lb1 batman/unk_004782f0.cpp
+    void FUN_00474aa0(i32 unused, STATUSPACKET_s *packet) {
         NextStatusStage(packet);
     }
 
@@ -91,6 +176,70 @@ extern "C" {
                 SmartTextEx(TTab[dat_00880728], 0.0f, StatusAltTitleY, 1.0f, StatusAltTextScale, StatusAltTextScale, StatusAltTextScale, 0,
                             (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, (u32)opacity);
             }
+        }
+    }
+
+    // from lb1 batman/unk_004782f0.cpp
+    void FUN_00474d50(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+        if (stage->step >= 0) {
+            stage->step_time = (f64)elapsed + (f64)stage->step_time;
+        }
+        if (stage->step_time >= stage->step_duration) {
+            NextStatusStage(packet);
+            if (packet->current_gold_brick < packet->stage_count - 1) {
+                stage->step_duration = 0.1f;
+            } else {
+                FinishStatusPacket(packet->prompt_choice);
+            }
+        }
+    }
+
+    i32 MenuAutosaveBusyCheck(void);
+    void Text_FillInExtendedSaveInfo(void);
+    i32 TriggerAutoSave(void);
+
+    // from lb1 batman/unk_004782f0.cpp
+    void FUN_00474dd0(STATUS_STAGE_s *s, STATUSPACKET_s *p, f32 dt) {
+        f32 x;
+        switch (s->step) {
+            case 0:
+                s->step = 1;
+                s->step_time = 0.0f;
+                s->step_duration = 0.5f;
+                return;
+            case 1:
+                x = dt + s->step_time;
+                s->step_time = x;
+                if (s->step_duration < x) {
+                    if (MenuAutosaveBusyCheck() == 0) {
+                        s->step = 2;
+                        Text_FillInExtendedSaveInfo();
+                        if (TriggerAutoSave() == 0) {
+                            s->step = 3;
+                            NewMenu(1000, -1, -1);
+                        }
+                    }
+                }
+                return;
+            case 2:
+            case 3:
+                if (MenuAutosaveBusyCheck() == 0) {
+                    s->step = 4;
+                    s->step_time = 0.0f;
+                    s->step_duration = 1.0f;
+                }
+                return;
+            case 4:
+                x = dt + s->step_time;
+                s->step_time = x;
+                if (s->step_duration <= x) {
+                    u32 f = p->flags_word;
+                    if (!(f & 0x400) && p->prompt_choice == 0 && !(f & 0x40) && p->mission_state == 0 && p->challenge_state == 0) {
+                        p->flags_word = f | 0x1000;
+                    }
+                    NextStatusStage(p);
+                }
+                return;
         }
     }
 }

@@ -10,6 +10,13 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" { /* Fairground party split locator. */
     static AILOCATOR *FairgroundSplitPartyLocator;
 
+    AILOCATOR *AIPathFindLocator(AISYS *sys, char *name);
+
+    // from lb1 batman/unk_00511810.cpp
+    void fairgroundBad_a_Init(WORLDINFO *world) {
+        FairgroundSplitPartyLocator = AIPathFindLocator(world->ai_sys, "Split_Party");
+    }
+
     /* Moves the split-party locator onto the one player standing in the split area; two or more players there
        leave it alone. */
     void FairgroundbadA_Update(WORLDINFO *world) {

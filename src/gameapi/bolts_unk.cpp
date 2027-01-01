@@ -21,18 +21,30 @@ typedef struct nufpar_s NUFPAR;
 
 // The keyword parsers' view of a bolt type (PC layout).
 struct BoltTypeKw_s {
-    char name[16];                  // 0x00
-    f32 speed;                      // 0x10
-    f32 duration;                   // 0x14
-    f32 gravity;                    // 0x18
-    f32 radius;                     // 0x1c
-    f32 scale;                      // 0x20
-    f32 scaletime;                  // 0x24
-    i16 debris_shoot;               // 0x28
-    i16 debris_hit[3];              // 0x2a
-    i16 debris_moving[2];           // 0x30
-    u16 debris_moving_count[2];     // 0x34
-    i16 part_hit;                   // 0x38
+    char name[16];     // 0x00
+    f32 speed;         // 0x10
+    f32 duration;      // 0x14
+    f32 gravity;       // 0x18
+    f32 radius;        // 0x1c
+    f32 scale;         // 0x20
+    f32 scaletime;     // 0x24
+    i16 debris_shoot;  // 0x28
+    i16 debris_hit[3]; // 0x2a
+
+    union {
+        struct {
+            i16 debris_moving[2];       // 0x30
+            u16 debris_moving_count[2]; // 0x34
+            i16 part_hit;
+        };
+
+        struct {
+            u8 pad30_32[0x2];
+            i16 debris_moving_32[2];
+            u16 debris_moving_count_36[2];
+        };
+    }; // 0x38
+
     u8 damage;                      // 0x3a
     i8 reflect_type;                // 0x3b
     i32 rand_angle;                 // 0x3c
@@ -42,16 +54,38 @@ struct BoltTypeKw_s {
     i16 sfx_shoot;        // 0x60
     i16 sfx_hit;          // 0x62
     f32 target_dist_near; // 0x64, squared
-    f32 target_dist_mid;  // 0x68, squared
-    u16 target_deg_near;  // 0x6c
-    u16 target_deg_mid;   // 0x6e
-    u16 target_deg_far;   // 0x70
+
+    union {
+        f32 target_dist_mid;
+
+        struct {
+            u8 pad68_6a[0x2];
+            i16 sfx_hit_6a;
+        };
+    }; // 0x68, squared
+
+    u16 target_deg_near; // 0x6c
+    u16 target_deg_mid;  // 0x6e
+    u16 target_deg_far;  // 0x70
     u8 pad72[0x74 - 0x72];
-    nuhspecial_s obj;          // 0x74
-    nuhspecial_s glow_obj;     // 0x80
-    nuhspecial_s ref_obj;      // 0x8c
-    nuhspecial_s ref_glow_obj; // 0x98
-    nuhspecial_s shadow_obj;   // 0xa4
+
+    union {
+        struct {
+            nuhspecial_s obj;          // 0x74
+            nuhspecial_s glow_obj;     // 0x80
+            nuhspecial_s ref_obj;      // 0x8c
+            nuhspecial_s ref_glow_obj; // 0x98
+            nuhspecial_s shadow_obj;
+        };
+
+        struct {
+            u8 pad74_78[0x4];
+            nuhspecial_s glow_obj_78;
+            nuhspecial_s ref_obj_84;
+            nuhspecial_s ref_glow_obj_90;
+            nuhspecial_s shadow_obj_9c;
+        };
+    }; // 0xa4
 };
 struct BoltTypeKw_s;
 struct BoltObj_s;
@@ -224,10 +258,22 @@ struct BTWorld_s {
     i32 i138; // 0x138
     u8 pad13c[0x140 - 0x13c];
     nugscn_s *current_gscn; // 0x140
-    u8 pad144[0x2b0c - 0x144];
+    u8 pad144[0x2ad8 - 0x144];
+    struct GIZMOSYS_s *gizmo_sys_2ad8;
+    u8 pad2adc[0x2b0c - 0x2adc];
     struct GIZMOSYS_s *gizmo_sys; // 0x2b0c
-    u8 pad2b10[0x4c28 - 0x2b10];
-    BoltTypeKw_s bolt_types[8]; // 0x4c28
+
+    union {
+        struct {
+            u8 pad2b10[0x4c28 - 0x2b10];
+            BoltTypeKw_s bolt_types[8];
+        };
+
+        struct {
+            u8 pad2b10_4bf8[0x20e8];
+            BoltTypeKw_s bolt_types_4bf8[8];
+        };
+    }; // 0x4c28
 };
 
 // The bolt system's view used by the BoltType lookups.
@@ -369,7 +415,9 @@ struct BoltBlowup_s {
 struct BoltOwner_s {
     u8 pad0[0x1114 - 0x0];
     BoltPad_s *pad1114; // 0x1114
-    u8 pad1118[0x1140 - 0x1118];
+    u8 pad1118[0x112c - 0x1118];
+    struct GAMEPAD_s *pad112c;
+    u8 pad1130[0x1140 - 0x1130];
     i32 f1140; // 0x1140
 };
 

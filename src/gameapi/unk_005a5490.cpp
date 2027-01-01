@@ -76,13 +76,24 @@ typedef struct SPINNER_s {
 
     i16 platform_id; // 0xac
     u8 padae[0xb0 - 0xae];
-    SPINNERARM arms[8];               // 0xb0
-    f32 f2d0;                         // 0x2d0
-    f32 f2d4;                         // 0x2d4
-    f32 f2d8;                         // 0x2d8, spring-back speed
-    f32 output_frames[8];             // 0x2dc
-    struct SpinnerAntiNode *antinode; // 0x2fc
-    nuhspecial_s special308;          // 0x300
+    SPINNERARM arms[8]; // 0xb0
+    f32 f2d0;           // 0x2d0
+    f32 f2d4;           // 0x2d4
+    f32 f2d8;           // 0x2d8, spring-back speed
+
+    union {
+        struct {
+            f32 output_frames[8]; // 0x2dc
+            struct SpinnerAntiNode *antinode;
+        };
+
+        struct {
+            u8 pad2dc_2e0[0x4];
+            f32 output_frames_2e0[8];
+        };
+    }; // 0x2fc
+
+    nuhspecial_s special308; // 0x300
 } SPINNER;
 
 extern char Spinner_OutputNameBuf[];

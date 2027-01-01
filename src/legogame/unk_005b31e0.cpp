@@ -673,9 +673,13 @@ void Flight_Init(WORLDINFO *world) {
 // Mac: GAMECHARACTERDATA_s, 0x240 bytes. CanPullLevers gates on flags13c
 // bit 4; AvailableToPlayer tests flags13c bit 31 and the weapon byte.
 typedef struct GAMECHARACTERDATA_s {
-    u8 pad0[0xf0 - 0x0];
+    u8 pad0[0x64 - 0x0];
+    f32 hover_height;
+    u8 pad68[0xf0 - 0x68];
     u32 flags13c; // 0xf0
-    u8 padf4[0x1df - 0xf4];
+    u8 padf4[0xfc - 0xf4];
+    u32 flags0fc;
+    u8 pad100[0x1df - 0x100];
     i8 weapon22b; // 0x1df
     u8 pad1e0[0x1f4 - 0x1e0];
 } GCDATA;

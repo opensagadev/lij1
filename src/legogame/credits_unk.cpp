@@ -88,6 +88,63 @@ f32 Unk_InlineUser_004a7da0(i32 angle) {
     return NuCosApprox(angle);
 }
 
+struct Unk4a84c0Vec;
+
+struct Unk4a84c0Vec {
+    f32 x; // 0x00
+    f32 y; // 0x04
+    f32 z; // 0x08
+};
+
+struct PcGlobalLightingState {
+    NUVEC ambient;      // 0x00
+    NUVEC direction[3]; // 0x0c
+    NUVEC intensity[3]; // 0x30
+};
+
+extern "C" PcGlobalLightingState PCGlobalLightingState;
+void NuRndrSetAmbientLightPS(NUVEC *colour);
+
+// from lb1 batman/credits_unk.cpp
+static i32 Unk_004a6440(Unk4a84c0Vec *colour) {
+    (*(Unk4a84c0Vec *)&PCGlobalLightingState.ambient.x) = *colour;
+    return ((i32(*)(nuvec_s *))NuRndrSetAmbientLightPS)((nuvec_s *)colour);
+}
+
+extern variptr_u characterbuffer_ptr;
+extern variptr_u characterbuffer_base;
+
+// from lb1 batman/credits_unk.cpp
+i32 Unk_004a7df0(void) {
+    if (0) {
+        // Something in this object calls these and the call is optimised out: the
+        // original has a copy of each. Which function it is isn't known.
+        Unk_004a6440(0);
+    }
+    return characterbuffer_ptr.addr - characterbuffer_base.addr;
+}
+
+// from lb1 batman/credits_unk.cpp
+static i32 Unk_004a64a0(void) {
+    if (0) {
+        // Something in this object calls these and the call is optimised out: the
+        // original has a copy of each. Which function it is isn't known.
+        Unk_004a6440(0);
+    }
+    return characterbuffer_ptr.addr - characterbuffer_base.addr;
+}
+
+extern variptr_u characterbuffer_end;
+
+// from lb1 batman/credits_unk.cpp
+i32 Unk_004a7e00(void) {
+    if (0) {
+        // Called somewhere in this object and optimised out; where isn't known.
+        Unk_004a64a0();
+    }
+    return characterbuffer_end.addr - characterbuffer_base.addr;
+}
+
 // from lb1 legogame/credits_unk.cpp
 i32 Unk_004a7e10(void) {
     return CHARACTERBUFFERSIZE;

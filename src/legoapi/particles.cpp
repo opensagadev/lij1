@@ -195,6 +195,17 @@ void TightRope_SetVisibility(GIZMO *gizmo, i32 visible) {
     }
 }
 
+#include "lb1/legogame/leveldata_unk.h"
+
+// from lb1 gameapi/unk_00649750.cpp
+i32 TightRopes_GetMaxGizmos(void *world_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    if (world != NULL) {
+        return ((struct LEVELDATA_s *)world->current_level)->max_tightropes;
+    }
+    return 0;
+}
+
 i32 NuStrLen(const char *str);
 
 // from lb1 gameapi/gizmoblowups_unk.cpp

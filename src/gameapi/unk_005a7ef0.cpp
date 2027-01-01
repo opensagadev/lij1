@@ -302,6 +302,13 @@ static void GizObstacle_SetVisibilityUnk005a8470(GIZOBSTACLE *obstacle, i32 visi
     }
 }
 
+// from lb1 gameapi/unk_005b6c30.cpp
+void GizmoObstacle_SetVisibility(GIZMO *gizmo, i32 visible) {
+    if (gizmo != NULL) {
+        GizObstacle_SetVisibilityUnk005a8470((GIZOBSTACLE *)gizmo->object, visible);
+    }
+}
+
 void Unk_InlineUser_005a8470(GIZOBSTACLE *obstacle, i32 visible) {
     GizObstacle_SetVisibilityUnk005a8470(obstacle, visible);
 }
@@ -462,6 +469,15 @@ extern "C" void GizObstacle_PlayBackwards(GIZOBSTACLE *obstacle) {
     } else {
         GameAnimSet_Play(obstacle->parts, -obstacle->control * obstacle->f64, 0);
     }
+}
+
+// from lb1 gameapi/unk_005b6c30.cpp
+void GizObstacle_StopLooping(GIZOBSTACLE *obstacle, i32 looping) {
+    if (obstacle == NULL) {
+        return;
+    }
+    obstacle->b20 = looping;
+    GameAnimSet_SetRepeating(obstacle->parts, looping == 0);
 }
 
 // from lb1 gameapi/unk_005b6c50.cpp
@@ -846,7 +862,9 @@ typedef struct bolt_s {
     struct BoltObj_s *owner;   // 0x4
     u8 pad8[0x88 - 0x8];
     NUVEC position; // 0x88
-    u8 pad94[0x106 - 0x94];
+    u8 pad94[0xac - 0x94];
+    NUVEC direction;
+    u8 padb8[0x106 - 0xb8];
     u8 active;  // 0x106
     u8 type_id; // 0x107
     u8 pad108[0x140 - 0x108];
@@ -870,7 +888,16 @@ struct BoltTypeKw_s {
     i8 reflect_type;
     u8 pad3e[0x40 - 0x3e];
     i32 rand_angle;
-    void (*fn[5])(struct bolt_s *);
+
+    union {
+        void (*fn[5])(struct bolt_s *);
+
+        struct {
+            u8 pad44_48[0x4];
+            u16 target_deg_near;
+        };
+    };
+
     u8 pad58[0x60 - 0x58];
     u64 flags;
     i16 sfx_shoot;

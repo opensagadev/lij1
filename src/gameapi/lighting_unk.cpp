@@ -344,7 +344,7 @@ extern i32 g_unk029f267c;
 
 extern "C" i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 
-static __forceinline i32 LightingSetSpecularLight(NUVEC *direction, NUVEC4 *intensity) {
+static inline i32 LightingSetSpecularLight(NUVEC *direction, NUVEC4 *intensity) {
     if (direction != NULL) {
         g_unk029f265c = *direction;
         g_unk029f2668 = 0;

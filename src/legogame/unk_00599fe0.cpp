@@ -55,7 +55,11 @@ typedef struct TECHNOTYPE_s {
     u8 pad4[0xf - 0x4];
     u8 b0f;   // 0x0f
     char b10; // 0x10, pickup platform type, -1 for none
-    u8 pad11[0x9b - 0x11];
+    u8 pad11[0x12 - 0x11];
+    u16 flags;
+    u8 pad14[0x16 - 0x14];
+    i16 rest_angle;
+    u8 pad18[0x9b - 0x18];
 } TECHNOTYPE;
 
 struct PickupTypeView {

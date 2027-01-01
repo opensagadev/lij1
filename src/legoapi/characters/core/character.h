@@ -52,9 +52,20 @@ struct numtx_s;
 #define CHARACTER_MODEL_BEAST 0x40000000                       /* beast */
 #define CHARACTER_MODEL_PREFERS_BRAWLING 0x80000000            /* prefers_brawling */
 
-typedef struct characterdata_s {                    // size 0x58
-    i32 name_id;                                    // 0x00
-    u32 model_flags;                                // 0x04
+typedef struct characterdata_s { // size 0x58
+    i32 name_id;                 // 0x00
+
+    union {
+        u32 model_flags;
+
+        struct {
+            u32 : 5;
+            u32 protocol : 1;
+            u32 : 7;
+            u32 vehicle : 1;
+        };
+    }; // 0x04
+
     char *dir;                                      // 0x08
     char *name;                                     // 0x0c
     struct CHARACTERANIM_CONFIG *animations;        // 0x10

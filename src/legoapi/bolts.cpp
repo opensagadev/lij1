@@ -286,6 +286,120 @@ extern "C" void Bolt_Reflect(NUVEC *normal, NUVEC *incoming, NUVEC *out) {
     out->z = incoming->z - normal->z * twice_dot;
 }
 
+struct BoltTypeKw_s {
+    char name[16];
+    f32 speed;
+    f32 duration;
+    f32 gravity;
+    f32 radius;
+    f32 scale;
+    f32 scaletime;
+    i16 debris_shoot;
+    i16 debris_hit[3];
+    u8 pad30[0x32 - 0x30];
+    i16 debris_moving[2];
+    u16 debris_moving_count[2];
+    i16 part_hit;
+    u8 damage;
+    i8 reflect_type;
+    u8 pad3e[0x40 - 0x3e];
+    i32 rand_angle;
+    void (*fn[5])(struct bolt_s *);
+    u8 pad58[0x60 - 0x58];
+    u64 flags;
+    i16 sfx_shoot;
+    i16 sfx_hit;
+    nuhspecial_s obj;
+    nuhspecial_s glow_obj;
+    nuhspecial_s ref_obj;
+    nuhspecial_s ref_glow_obj;
+    nuhspecial_s shadow_obj;
+};
+
+struct TERRSURFACE_s {
+    char name[16]; // 0x00
+    f32 f0;        // 0x10
+    u32 flags;     // 0x14
+    i16 sfx;       // 0x18
+    i16 padA;      // 0x1a
+};
+
+extern TERRSURFACE_s SurfaceTypes[32];
+
+// from lb1 gameapi/bolts_unk.cpp
+static inline void BoltsMtxSetRotationXY(NUMTX *m, i32 x, i32 y) {
+    i32 a[3];
+    a[0] = x;
+    a[1] = y;
+    NuMtxSetRotationXYVU0(m, (struct NUANGVEC *)a);
+}
+
+struct BTFixUp_s;
+struct GameObject_s;
+
+struct GizForceBoltSys {
+    BoltTypeKw_s *types; // 0x00
+    BTFixUp_s *fixups;   // 0x04
+    i32 count;           // 0x08
+    void (*stop_targeting)(GameObject_s *object, nuvec_s *points,
+                           i32 flag);                                                            // 0x0c
+    void (*debris)(struct bolt_s *bolt, nuvec_s *points, i32 point, nuvec_s *normal, i32 count); // 0x10
+    void (*shoot_origin)(GameObject_s *object, nuvec_s *origin);                                 // 0x14
+    i32 (*shoot_direction)(GameObject_s *object, nuvec_s *direction,
+                           BoltTypeKw_s *bolt);            // 0x18
+    i32 (*hit_part)(struct bolt_s *bolt, void *part);      // 0x1c
+    i32 (*alternate_fire)(GameObject_s *object, i32 flag); // 0x20
+};
+
+extern i32 g_unk00acbd84;
+
+// from lb1 gameapi/bolts_unk.cpp
+extern "C" void Bolt_AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal, u8 *processed) {
+    if (0) {
+        // Something in this object calls these and the call is optimised out: the
+        // original has a copy of each. Which function it is isn't known.
+        NuVec4Copy(0, 0);
+    }
+    BoltTypeKw_s *type = (struct BoltTypeKw_s *)bolt->type;
+    NUVEC reflected;
+    NUVEC position;
+    NUMTX matrix;
+    i32 type_id;
+    f64 offset;
+    if (type->flags & 0x100000) {
+        return;
+    }
+    f32 twice_dot = (normal->x * incoming->x + normal->y * incoming->y + normal->z * incoming->z) * 2.0f;
+    reflected.x = incoming->x - normal->x * twice_dot;
+    reflected.y = incoming->y - normal->y * twice_dot;
+    reflected.z = incoming->z - normal->z * twice_dot;
+    NuVecNorm(&reflected, &reflected);
+    FindAnglesXY(&reflected, NULL, NULL);
+    if (bolt->impact_surface < 0 || bolt->impact_surface >= 32 || !(SurfaceTypes[bolt->impact_surface].flags & 0x800)) {
+        i_temp_xrot += (i32)((f64)qrand() * (f64)(1.0f / 65535.0f) * 10922.0 - 5461.0);
+        temp_yrot += (i16)(u16)((f64)qrand() * (f64)(1.0f / 65535.0f) * 10922.0 - 5461.0);
+    }
+    BoltsMtxSetRotationXY(&matrix, i_temp_xrot, temp_yrot);
+    if (type->reflect_type < 0 || type->reflect_type >= BoltSys->count) {
+        type_id = bolt->type_id;
+    } else {
+        type_id = type->reflect_type;
+    }
+    offset = (f64)1.01f * bolt->ray_radius;
+    position = bolt->position;
+    position.x = (f32)(position.x + reflected.x * offset);
+    position.y = (f32)(position.y + reflected.y * offset);
+    position.z = (f32)(position.z + reflected.z * offset);
+    g_unk00acbd84 = 1;
+    BOLT *created = Bolt_Add((struct gameobject_s *)NULL, &position, &matrix, type_id, (*(u32 *)&bolt->hit_flags));
+    if (created) {
+        created->flags |= 0x10000000;
+        if (processed) {
+            processed[created->index] = 1;
+        }
+    }
+}
+
 extern "C" {
     BOLT *FindIncomingBolt(GAMEOBJECT *object, i32 check_owner, i32 mark_hit) {
         f32 radius;
@@ -349,6 +463,17 @@ extern "C" {
             }
         }
         return nearest;
+    }
+
+    // from lb1 gameapi/bolts_unk.cpp
+    extern "C" void Bolt_End(BOLT *bolt, i32 run_callback) {
+        bolt->active = 0;
+        if (run_callback != 0 && (struct BoltTypeKw_s *)bolt->type != 0) {
+            void (*end_callback)(BOLT *) = ((struct BoltTypeKw_s *)bolt->type)->fn[2];
+            if (end_callback != 0) {
+                end_callback(bolt);
+            }
+        }
     }
 }
 extern "C" {
@@ -589,36 +714,6 @@ extern "C" {
 
     struct nugscn_s {
         u8 pad0[0x114 - 0x0];
-    };
-
-    struct BoltTypeKw_s {
-        char name[16];
-        f32 speed;
-        f32 duration;
-        f32 gravity;
-        f32 radius;
-        f32 scale;
-        f32 scaletime;
-        i16 debris_shoot;
-        i16 debris_hit[3];
-        u8 pad30[0x32 - 0x30];
-        i16 debris_moving[2];
-        u16 debris_moving_count[2];
-        i16 part_hit;
-        u8 damage;
-        i8 reflect_type;
-        u8 pad3e[0x40 - 0x3e];
-        i32 rand_angle;
-        void (*fn[5])(struct bolt_s *);
-        u8 pad58[0x60 - 0x58];
-        u64 flags;
-        i16 sfx_shoot;
-        i16 sfx_hit;
-        nuhspecial_s obj;
-        nuhspecial_s glow_obj;
-        nuhspecial_s ref_obj;
-        nuhspecial_s ref_glow_obj;
-        nuhspecial_s shadow_obj;
     };
 
     struct BTWorld_s {

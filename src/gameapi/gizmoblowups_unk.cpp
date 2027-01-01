@@ -183,7 +183,9 @@ struct Unk5d87d0Vec {
 };
 
 struct PLAYERITEMTYPE_s {
-    u8 gap0[0xf4 - 0x0];
+    u8 pad0[0x30 - 0x0];
+    u64 flags;
+    u8 pad38[0xf4 - 0x38];
     Unk5d87d0Vec v0f4;
     u8 pad100[0x10c - 0x100];
 };

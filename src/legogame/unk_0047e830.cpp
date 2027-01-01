@@ -762,6 +762,135 @@ void GizActions_GoThroughDoor(GIZFLOW_s *unused0, FLOWBOX_s *unused1, char **par
     }
 }
 
+struct GIZMO_s;
+
+struct GIZMO_s {
+    void *object;   // 0x00
+    i16 user_index; // 0x04
+    u8 type_id;     // 0x06
+    u8 pad7;        // 0x07
+};
+
+extern "C" i32 obstacle_gizmotype_id;
+struct GIZOBSTACLE_s;
+
+struct GIZOBSTACLE_s {
+    char name[0x10];        // 0x00
+    nuvec_s position;       // 0x10
+    nuvec_s position2;      // 0x1c
+    nuvec_s v28;            // 0x28
+    GAMEANIMSET *parts;     // 0x34
+    GameObject_s *pusher;   // 0x38
+    GameObject_s *object3c; // 0x3c
+    char name40[0x10];      // 0x40
+    f32 f50;                // 0x50
+    f32 f54;                // 0x54
+    f32 trigger_radius;     // 0x58
+    f32 control;            // 0x5c
+    f32 f60;                // 0x60
+    f32 f64;                // 0x64
+    f32 f68;                // 0x68
+    f32 f6c;                // 0x6c
+    f32 f70;                // 0x70
+    f32 f74;                // 0x74
+    f32 f78;                // 0x78
+    f32 f7c;                // 0x7c
+    nuvec_s v80;            // 0x80
+    u32 flags8c;            // 0x8c
+    i32 i90;                // 0x90
+    u32 u94;                // 0x94
+    u32 i98;                // 0x98
+    u32 ia0;                // 0x9c
+    nuvec_s va4;            // 0xa0
+    f32 fb0;                // 0xac
+    i16 sb4;                // 0xb0
+    i16 sb6;                // 0xb2
+    i16 sb8;                // 0xb4
+    i16 sba;                // 0xb6
+    i16 sbc;                // 0xb8
+    i16 sbe;                // 0xba
+    i16 sfx[2];             // 0xbc
+    u8 bc4;                 // 0xc0
+    u8 mode;                // 0xc1
+    u8 bc6;                 // 0xc2
+    u8 padc3[0xc4 - 0xc3];
+
+    union {
+        u32 flags; // 0xc8
+
+        struct {
+            u32 active : 1;            // bit 0
+            u32 visible : 1;           // bit 1
+            u32 techno_controlled : 1; // bit 2
+            u32 push_controlled : 1;   // bit 3
+            u32 b4 : 7;
+            u32 b11 : 1; // bit 11
+            u32 b12 : 1;
+            u32 stay_open : 1; // bit 13
+            u32 stay_shut : 1; // bit 14
+            u32 b15 : 1;       // bit 15
+            u32 b16 : 1;       // bit 16
+            u32 b17 : 1;       // bit 17
+            u32 b18 : 1;       // bit 18
+            u32 b19 : 1;       // bit 19
+            u32 b20 : 1;       // bit 20
+            u32 b21 : 1;
+            u32 b22 : 1; // bit 22
+        };
+    }; // 0xc4
+};
+
+void GizObstacle_JumpToEnd(GIZOBSTACLE *obstacle);
+void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle);
+void GizObstacle_JumpToStart(GIZOBSTACLE *obstacle);
+void GizObstacle_PlayBackwards(GIZOBSTACLE *obstacle);
+
+// from lb1 batman/unk_00481b80.cpp
+void GizActions_PlayObstacle(GIZFLOW *flow, FLOWBOX *box, char **params, int count) {
+    i32 forwards = 1;
+    i32 snap = 0;
+    i32 stay_open = 0;
+    char *name = 0;
+    i32 stay_shut = 0;
+    for (i32 index = 0; index < count; ++index) {
+        char *value = NuStrIStr(params[index], "Name");
+        if (value != 0) {
+            name = value + NuStrLen("Name") + 1;
+        } else if (NuStrICmp(params[index], "BACKWARD") == 0) {
+            forwards = 0;
+        } else if (NuStrICmp(params[index], "FORWARD") == 0) {
+            forwards = 1;
+        } else if (NuStrICmp(params[index], "SNAP") == 0) {
+            snap = 1;
+        } else if (NuStrICmp(params[index], "STAYOPEN") == 0) {
+            stay_open = 1;
+        } else if (NuStrICmp(params[index], "STAYSHUT") == 0) {
+            stay_shut = 1;
+        }
+    }
+    if (name == 0) {
+        return;
+    }
+    GIZMO_s *gizmo = (struct GIZMO_s *)GizmoFindByName((struct gizmosys_s *)flow->gizmo_sys, obstacle_gizmotype_id, name);
+    GIZOBSTACLE_s *obstacle = gizmo != 0 ? (GIZOBSTACLE_s *)gizmo->object : 0;
+    if (obstacle == 0) {
+        return;
+    }
+    if (forwards != 0) {
+        if (snap != 0) {
+            GizObstacle_JumpToEnd((struct gizobstacle_s *)obstacle);
+        } else {
+            GizObstacle_PlayForwards((struct gizobstacle_s *)obstacle);
+        }
+    } else if (snap != 0) {
+        GizObstacle_JumpToStart((struct gizobstacle_s *)obstacle);
+    } else {
+        GizObstacle_PlayBackwards((struct gizobstacle_s *)obstacle);
+    }
+    obstacle->stay_open = stay_open;
+    obstacle->stay_shut = stay_shut;
+}
+
 extern "C" i32 obstacle_gizmotype_id;
 void GizObstacle_JumpToEnd(GIZOBSTACLE *obstacle);
 void GizObstacle_PlayForwards(GIZOBSTACLE *obstacle);

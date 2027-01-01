@@ -217,7 +217,13 @@ struct SwOther {
 };
 
 struct GameObject_s {
-    u8 pad0[0x15b0 - 0x0];
+    u8 pad0[0x80 - 0x0];
+    nuvec_s collision_position;
+    u8 pad8c[0x1fc - 0x8c];
+    u32 flags1fc;
+    u8 pad200[0x257 - 0x200];
+    char b257;
+    u8 pad258[0x15b0 - 0x258];
 };
 
 i32 SuperWeirdo(GameObject_s *object);

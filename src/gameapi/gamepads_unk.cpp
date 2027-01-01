@@ -176,7 +176,11 @@ struct LEVELSFXENTRY_s {
 #include "lb1/legogame/leveldata_unk.h"
 
 typedef struct WORLDINFO_s {
-    u8 pad0[0x12c - 0x0];
+    u8 pad0[0x100 - 0x0];
+    variptr_u buffer_start;
+    variptr_u buffer_ptr;
+    variptr_u buffer_end;
+    u8 pad10c[0x12c - 0x10c];
     LEVELDATA_s *current_level; // 0x12c
     u8 pad130[0x299c - 0x130];
     struct SOCKSYS_s *sock_sys; // 0x299c

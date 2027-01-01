@@ -290,6 +290,12 @@ void BugPitLevel_0064ed50::FUN_0064f2a0(WORLDINFO_s *world) {
     }
 }
 
+// from lb1 batman/aiactions_unk.cpp
+f32 NuFabs_0064f490(f32 f) {
+    u32 bits = *(u32 *)&f & 0x7fffffff;
+    return *(f32 *)&bits;
+}
+
 Unk0064f750Vec4 &Unk0064f750Vec4::operator/=(f32 s) {
     return *this *= 1.0f / s;
 }

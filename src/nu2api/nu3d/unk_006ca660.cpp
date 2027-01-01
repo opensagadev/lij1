@@ -489,11 +489,37 @@ typedef struct numtx_s_6c6a20 { // size 0x40
 } NUMTX_6c6a20;
 
 typedef struct nuglobalrndrstate_s {
-    u32 unknown_0000[2];             // 0x00
-    i32 mtl;                         // 0x08
-    u32 unknown_000c[2];             // 0x0c
-    i32 tex_id;                      // 0x14
-    i32 global_state_ptr;            // 0x18
+    u32 unknown_0000[2]; // 0x00
+
+    union {
+        i32 mtl;
+
+        struct {
+            u8 pad8_a[0x2];
+            i16 konst_id_a;
+        };
+    }; // 0x08
+
+    union {
+        u32 unknown_000c[2];
+
+        struct {
+            u8 padc_10[0x4];
+            i16 lights_id_10;
+        };
+    }; // 0x0c
+
+    i32 tex_id; // 0x14
+
+    union {
+        i32 global_state_ptr;
+
+        struct {
+            u8 pad18_1a[0x2];
+            i16 fog_id_1a;
+        };
+    }; // 0x18
+
     u16 texture_slots;               // 0x1c
     i16 konst_id;                    // 0x1e
     i32 global_id;                   // 0x20
@@ -528,15 +554,33 @@ typedef struct nuglobalrndrstate_s {
     f32 projection_m22;              // 0x15c
     f32 projection_0160;             // 0x160
     f32 projection_0164;             // 0x164
-    u8 pad168[0x260 - 0x168];
-    void *fog_packet_cache;        // 0x260
-    u32 fog_state_word;            // 0x264
-    f32 fog_value_0170;            // 0x268
-    f32 fog_value_0174;            // 0x26c
-    u32 fog_pointer_0178;          // 0x270
-    f32 fog_density;               // 0x274
-    void *konst_packet_cache;      // 0x278
-    f32 viewport_x;                // 0x27c
+    u8 pad168[0x1f0 - 0x168];
+    void *camera_packet_cache_1f0;
+    f32 camera_matrix_1f4[16];
+    f32 projection_m00;
+    f32 projection_m11;
+    f32 projection_m22_23c;
+    f32 projection_m23;
+    f32 projection_m32;
+    f32 projection_m33;
+    void *fog_packet_cache_24c;
+    u8 pad250[0x260 - 0x250];
+    void *fog_packet_cache; // 0x260
+    u32 fog_state_word;     // 0x264
+    f32 fog_value_0170;     // 0x268
+    f32 fog_value_0174;     // 0x26c
+
+    union {
+        struct {
+            u32 fog_pointer_0178;     // 0x270
+            f32 fog_density;          // 0x274
+            void *konst_packet_cache; // 0x278
+            f32 viewport_x;
+        };
+
+        f32 viewport[4];
+    }; // 0x27c
+
     f32 viewport_y;                // 0x280
     f32 viewport_width;            // 0x284
     f32 viewport_height;           // 0x288

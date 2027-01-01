@@ -63,7 +63,7 @@ struct fileinfo_s { // size 0x40
     i64 buf_start;  // 0x20
     i32 buf_len;    // 0x28
     i32 use_buf;    // 0x2c
-    i32 unused;     // 0x30
+    int unused;     // 0x30
     i32 mode;       // 0x34
     FILEBUFF *buf;  // 0x38
 };

@@ -517,7 +517,9 @@ void FUN_0066b860(char *shader);
 struct NuShaderObject {
     i32 unk_00;
     i32 refs; // 0x04
-    u8 pad8[0x5bc - 0x8];
+    u32 key;
+    u8 padc[0x5b8 - 0xc];
+    u32 flags;
     NuShaderObject();
     ~NuShaderObject();
     void InitHLSL(const u32 *key, i32 index, const char *vertex_source, i32 vertex_length, const char *pixel_source, i32 pixel_length,

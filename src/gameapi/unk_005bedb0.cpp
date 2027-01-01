@@ -204,6 +204,18 @@ i32 Blowup_GetMaxGizmos(void *world_ptr) {
     return world != NULL ? world->current_level->max_gizmoblowups : 0;
 }
 
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+
+// from lb1 gameapi/gizmoblowups_unk.cpp
+void Blowup_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    for (i32 index = 0; index < world->gizmo_blowup_count; index++) {
+        if (NuStrLen(world->gizmo_blowups[index].name) != 0) {
+            AddGizmo(gizmo_sys, type_id, NULL, &world->gizmo_blowups[index]);
+        }
+    }
+}
+
 char *Blowup_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZMOBLOWUP_s *)gizmo->object)->name : NULL;
 }

@@ -256,17 +256,25 @@ struct Unk_GameObject112c {
 struct GameObject_s {
     u8 pad0[0x5c - 0x0];
     nuvec_s position;
-    u8 pad68[0x2fc - 0x68];
+    u8 pad68[0x80 - 0x68];
+    nuvec_s collision_position;
+    u8 pad8c[0x2fc - 0x8c];
     void *action_data_3;
     u8 pad300[0x330 - 0x300];
     f32 action_timer;
     u8 pad334[0x3e8 - 0x334];
     struct AIPATH_s *path;
-    u8 pad3ec[0x9a8 - 0x3ec];
+    u8 pad3ec[0x48c - 0x3ec];
+    u32 capabilities;
+    u8 pad490[0x9a8 - 0x490];
     TECHNO *techno;
-    u8 pad9ac[0x9c5 - 0x9ac];
+    u8 pad9ac[0x9c3 - 0x9ac];
+    u8 context_phase;
+    u8 pad9c4[0x9c5 - 0x9c4];
     char character_context;
-    u8 pad9c6[0x1114 - 0x9c6];
+    u8 pad9c6[0x9cc - 0x9c6];
+    u32 context_variant_flags;
+    u8 pad9d0[0x1114 - 0x9d0];
     Unk_GameObject112c *p112c;
     u8 pad1118[0x1374 - 0x1118];
 
@@ -300,7 +308,14 @@ typedef Unk_AIPacketObj APIOBJECT_s;
 
 struct AIPACKET_s {
     AISCRIPTPROCESS process; // 0x0
-    u8 padcc[0x1f0 - 0xcc];
+    u8 padc8[0xd0 - 0xc8];
+    APIOBJECT_s *owner;
+    u8 padd4[0x14c - 0xd4];
+    nuvec_s terrain_origin;
+    AIPATHINFO path_info;
+    u8 pad174[0x184 - 0x174];
+    f32 movement_instruction_parameter;
+    u8 pad188[0x1ec - 0x188];
     u32 flags; // 0x1f0
     u8 pad1f4[0x200 - 0x1f4];
 };

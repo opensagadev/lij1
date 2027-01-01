@@ -319,7 +319,16 @@ struct PC_INPUT_MOUSE_RUNTIME { // size 0x68
     u8 clear_end;               // 0x48
     u8 unknown_49;              // 0x49
     u8 unknown_4a[2];           // 0x4a
-    i32 unknown_4c[6];          // 0x4c
+
+    union {
+        i32 unknown_4c[6];
+
+        struct {
+            u8 pad4c_58[0xc];
+            i32 custom_bindings_active_58;
+        };
+    }; // 0x4c
+
     i32 custom_bindings_active; // 0x64
 };
 

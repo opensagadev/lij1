@@ -109,25 +109,97 @@ GAMEOBJECT *AddGameObject(void) {
 }
 
 struct GameObject_s {
-    u8 pad0[0x5c - 0x0];
+    u8 pad0[0x50 - 0x0];
+    struct CHARACTERMODEL_s *p50;
+    struct characterdata_s *p54;
+    u8 pad58[0x5c - 0x58];
     nuvec_s position; // 0x5c
-    u8 pad68[0x8c - 0x68];
+    u8 pad68[0x74 - 0x68];
+    nuvec_s previous_velocity;
+    nuvec_s collision_position;
     nuvec_s v8c; // 0x8c
-    u8 pad98[0x1b4 - 0x98];
+    u8 pad98[0xa8 - 0x98];
+    f32 scale;
+    u8 padac[0xb4 - 0xac];
+    f32 scaled_height;
+    numtx_s world;
+    u8 padf8[0x178 - 0xf8];
+    nuvec_s collision_min;
+    nuvec_s collision_max;
+    nuvec_s upper_position;
+    nuvec_s lower_position;
+    nuvec_s collision_origin;
     nuvec_s last_safe_position; // 0x1b4
-    u8 pad1c0[0x1e0 - 0x1c0];
+    u8 pad1c0[0x1dc - 0x1c0];
+    f32 radius;
     f32 height; // 0x1e0
-    u8 gap1e4[0x1fc - 0x1e4];
+    u8 pad1e4[0x1f8 - 0x1e4];
+    u32 flags1f8;
     u32 flags1fc;
-    u8 gap200[0x257 - 0x200];
+    u8 pad200[0x21c - 0x200];
+    f32 f21c;
+    u8 pad220[0x244 - 0x220];
+    u16 pitch_angle;
+    u16 movement_angle;
+    u16 roll_angle;
+    u8 pad24a[0x24c - 0x24a];
+    char b24c;
+    i8 ground_flags;
+    u8 pad24e[0x24f - 0x24e];
+    i8 ground_layer;
+    u8 pad250[0x251 - 0x250];
+    i8 surface;
+    u8 pad252[0x257 - 0x252];
     char b257;
-    u8 pad258[0x9c5 - 0x258];
+    u8 b258;
+    u8 pad259[0x3dc - 0x259];
+    nuvec_s v3dc;
+    u8 pad3e8[0x92c - 0x3e8];
+    PLAYERSUSPENSION suspension[4];
+    nuvec_s external_force;
+    nuvec_s launch_origin;
+    u8 pad964[0x9a8 - 0x964];
+    struct TECHNO_s *techno;
+    u8 pad9ac[0x9b4 - 0x9ac];
+    u16 saved_pitch;
+    u8 pad9b6[0x9b8 - 0x9b6];
+    u16 saved_roll;
+    i16 context_animation;
+    u8 pad9bc[0x9c3 - 0x9bc];
+    u8 context_phase;
+    u8 pad9c4[0x9c5 - 0x9c4];
     char b9db;
-    u8 pad9c6[0x1288 - 0x9c6];
+    u8 b9c6;
+    u8 pad9c7[0x9cc - 0x9c7];
+    u32 context_variant_flags;
+    u8 pad9d0[0xb80 - 0x9d0];
+    numtx_s locator_matrices[20];
+    u8 pad1080[0x1108 - 0x1080];
+    nuvec_s suspension_normal;
+    u8 pad1114[0x1198 - 0x1114];
+    f32 f1198;
+    u8 pad119c[0x11e4 - 0x119c];
+    f32 terrain_origin_floor_offset;
+    u8 pad11e8[0x1288 - 0x11e8];
     u32 flags130c;
     u8 gap128c[0x1370 - 0x128c];
     u32 flags140c;
-    u8 pad1374[0x152e - 0x1374];
+    u8 pad1374[0x13b0 - 0x1374];
+    nuvec_s surface_normal;
+    u8 pad13bc[0x1488 - 0x13bc];
+    f32 bottom1488;
+    f32 top148c;
+    u8 pad1490[0x14fa - 0x1490];
+    u16 shadow_pitch;
+    u16 shadow_roll;
+    u16 surface_pitch;
+    u16 surface_roll;
+    u16 tilt_target_pitch;
+    u16 tilt_target_roll;
+    u8 pad1506[0x151d - 0x1506];
+    u8 b151d;
+    u8 b151e;
+    u8 pad151f[0x152e - 0x151f];
     i16 safe_platform_id; // 0x152e
     u8 pad1530[0x1560 - 0x1530];
     nuvec_s saved_position; // 0x1560

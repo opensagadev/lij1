@@ -250,6 +250,44 @@ void GizDigSFX_completesfx(NUFPAR *parser) {
 void GizDigSFX_returnsfx(NUFPAR *parser) {
 }
 
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+i32 NuFParPushCom(nufpar_s *parser, void *commands);
+extern NUFPCOMJMP GizDigSFX_ConfigKeywords[5];
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
+extern "C" void NuFParPopCom(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+
+// from lb1 gameapi/gizdig_unk.cpp
+void GizDigSFX_Configure(WORLDINFO_s *world, char *config) {
+    if (GizDigSFX_load_version >= 1 || world == 0 || world->giz_dig_sys == 0 || world->giz_dig_sys->count == 0) {
+        return;
+    }
+    GizDigSFX_dig = 0;
+    g_unk009bd2fc = world;
+    NUFPAR *parser = NuFParCreateMem("digSFX", config, 0xffff);
+    if (parser == 0) {
+        return;
+    }
+    NuFParPushCom(parser, GizDigSFX_ConfigKeywords);
+    i32 inside = 0;
+    while (NuFParGetLine(parser)) {
+        while (NuFParGetWord(parser)) {
+            if (inside) {
+                if (NuStrICmp(parser->word_buf, "digsfx_end") == 0) {
+                    inside = 0;
+                } else {
+                    NuFParInterpretWord(parser);
+                }
+            } else if (NuStrICmp(parser->word_buf, "digsfx_start") == 0) {
+                inside = 1;
+            }
+        }
+    }
+    NuFParPopCom(parser);
+    NuFParDestroy(parser);
+}
+
 // The gizmo callbacks (Mac GizDigs_* / GizmoDig_*), named by their
 // RegisterGizmo 0x63c750 slot.
 
@@ -1226,6 +1264,21 @@ char *FUN_00482810(Unk00482810Obj *obj, const char *name) {
     return NULL;
 }
 
+// from lb1 gameapi/gizdig_unk.cpp
+u32 GizDig_TotalScore(WORLDINFO_s *world) {
+    u32 total = 0;
+    GIZDIGSYS_s *sys = world->giz_dig_sys;
+    if (sys != NULL) {
+        GIZDIG_s *dig = sys->digs;
+        if (dig != NULL) {
+            for (i32 i = 0; i < sys->count; i++, dig++) {
+                total += dig->score;
+            }
+        }
+    }
+    return total;
+}
+
 void GizDigs_Reset(void *world, void *sys, void *progress);
 
 void GizDigs_LateUpdate(void *world, void *sys, f32 dt);
@@ -1512,6 +1565,221 @@ static void FUN_00482bb0(Unklb1x_63c_a10Obj *o, i32 debris, i32 part) {
     }
 }
 
+#include "lb1/gameapi/timer_unk.h"
+struct Unklb1x0063d1c0Sys;
+struct Unklb1x0063d1c0Pool;
+
+struct Unklb1x0063d1c0Sys {
+    void *p0;           // 0x00
+    GIZDIG_s **visible; // 0x04
+    u8 pad8[0x10 - 0x8];
+    u16 visible_count; // 0x10
+    u8 pad12[0x14 - 0x12];
+    Unklb1x0063d1c0Pool *pool; // 0x14
+};
+struct Unklb1x0063d1c0Object;
+struct Unklb1x0063d1c0Los;
+
+struct Unklb1x0063d1c0Object {
+    u8 pad0[0x5a - 0x0];
+    u16 angle; // 0x5a
+    u8 pad5c[0x80 - 0x5c];
+    nuvec_s position; // 0x80
+    u8 pad8c[0xb78 - 0x8c];
+    Unklb1x0063d1c0Los *los; // 0xb78
+    u8 padb7c[0x1574 - 0xb7c];
+    GIZDIG_s *target;             // 0x1574
+    GAMEANIMOBJ_s *target_object; // 0x1578
+};
+
+// from lb1 gameapi/gizdig_unk.cpp
+static void FUN_0063d8e0(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up) {
+    NuMtxLookAtD3D(mtx, eye, center, up);
+}
+
+struct Unklb1x0063d1c0Target;
+
+struct Unklb1x0063d1c0Target {
+    GIZDIG_s *dig;       // 0x00
+    GAMEANIMOBJ_s *anim; // 0x04
+    f32 distance;        // 0x08
+    i32 index;           // 0x0c
+};
+struct Unklb1x0063c2b0A;
+struct Unklb1x0063c2b0Anim;
+
+struct Unklb1x0063c2b0A {
+    u8 pad0[0x34 - 0x0];
+    Unklb1x0063c2b0Anim *anim; // 0x34
+    u8 pad38[0x9c - 0x38];
+    u32 flags; // 0x9c
+};
+struct Unklb1x0063c2b0B;
+
+struct Unklb1x0063c2b0B {
+    u8 pad0[0x15b8 - 0x0];
+    u16 id; // 0x15b8
+};
+
+extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+extern Unklb1x0063d1c0Target g_unk009bd618[384];
+
+struct Unklb1x0063d1c0Pool {
+    u8 pad0[0x8 - 0x0];
+    GAMEANIMOBJ_s *objects; // 0x08
+};
+
+struct Unklb1x0063d1c0Los {
+    u32 clear_bits[0x30 / 4]; // 0x00
+    u32 queried_at[1];        // 0x30
+};
+
+extern TIMER_s g_unk00a90ca8;
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask);
+extern "C" i32 TerrainPlatId(void);
+
+struct Unklb1x0063c2b0Data {
+    u8 pad0[0x2 - 0x0];
+    u16 id; // 0x02
+};
+
+// from lb1 gameapi/gizdig_unk.cpp
+i32 FUN_004836a0(Unklb1x0063d1c0Sys *system, Unklb1x0063d1c0Object *object) {
+    if (0) {
+        // Called somewhere in this object and optimised out; where isn't known.
+        FUN_0063d8e0(0, 0, 0, 0);
+    }
+    Unklb1x0063d1c0Target *best = NULL;
+    Unklb1x0063d1c0Target *oldest = NULL;
+    Unklb1x0063d1c0Target *record;
+    f32 best_distance = 1000000000.0f;
+    f32 oldest_time = 1000000000.0f;
+    f32 distance;
+    i32 count = 0;
+    i32 i;
+    nuvec_s delta;
+    nuvec_s direction;
+    nuvec_s facing;
+
+    if (system == NULL) {
+        return 0;
+    }
+    if (object == NULL) {
+        return 0;
+    }
+    object->target = NULL;
+    object->target_object = NULL;
+    facing.x = NuSinApprox(object->angle);
+    facing.z = NuCosApprox(object->angle);
+
+    for (i = 0; i < system->visible_count; ++i) {
+        GIZDIG_s *dig = system->visible[i];
+        if (!dig->visible || !dig->active || dig->u70 != 0 || dig->anim_set == NULL || dig->p3c != NULL || dig->p40 != NULL) {
+            continue;
+        }
+        if (GizDig_ObjAnimComplete((DigUserView_s *)dig)) {
+            continue;
+        }
+        if (Unk_HasMatchingListId((UnkIdObj *)(Unklb1x0063c2b0A *)dig, (UnkIdSrc *)(Unklb1x0063c2b0B *)object)) {
+            continue;
+        }
+        distance = NuVecDistSqr(&dig->v28, &object->position, &delta);
+        if (distance > dig->f44 * dig->f44) {
+            continue;
+        }
+        if (dig->flags58 & 0x400) {
+            GAMEANIMOBJ_s *animation;
+            for (animation = dig->anim_set->objects; animation != NULL; animation = animation->next) {
+                if (animation->flags20 & 1) {
+                    continue;
+                }
+                nuvec_s *draw_position = NuSpecialGetDrawPos(&animation->special);
+                distance = NuVecDistSqr(draw_position, &object->position, &delta);
+                if (delta.x * facing.x + delta.z * facing.z < 0.0) {
+                    continue;
+                }
+                g_unk009bd618[count].distance = distance;
+                g_unk009bd618[count].dig = dig;
+                g_unk009bd618[count].anim = animation;
+                g_unk009bd618[count].index = animation - system->pool->objects;
+                ++count;
+            }
+        } else {
+            if (delta.x * facing.x + delta.z * facing.z < 0.0) {
+                continue;
+            }
+            g_unk009bd618[count].distance = distance;
+            g_unk009bd618[count].dig = dig;
+            g_unk009bd618[count].anim = NULL;
+            if (dig->anim_set->objects != NULL) {
+                g_unk009bd618[count].index = dig->anim_set->objects - system->pool->objects;
+            } else {
+                g_unk009bd618[count].index = -1;
+            }
+            ++count;
+        }
+    }
+
+    if (object->los != NULL) {
+        i32 i = 0;
+        for (record = g_unk009bd618; i < count; ++i, ++record) {
+            if ((f32)object->los->queried_at[record->index] < oldest_time) {
+                oldest_time = (f32)object->los->queried_at[record->index];
+                oldest = record;
+            }
+        }
+        if (oldest != NULL) {
+            object->los->queried_at[oldest->index] = (*(u32 *)&g_unk00a90ca8.update_count);
+            if (oldest->dig->flags58 & 0x800) {
+                object->los->clear_bits[oldest->index >> 5] &= ~(1u << (oldest->index & 31));
+                if (oldest->anim != NULL) {
+                    nuvec_s *draw_position = NuSpecialGetDrawPos(&oldest->anim->special);
+                    NuVecSub(&direction, draw_position, &object->position);
+                    if (NewRayCastScaleYMask(&object->position, &direction, 0.0f, 1.0f, 0, 0) != 0) {
+                        if (TerrainPlatId() != -1 && (i16)((Unklb1x0063c2b0Data *)oldest->anim->object_data)->id == TerrainPlatId()) {
+                            object->los->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+                        }
+                    } else {
+                        object->los->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+                    }
+                } else {
+                    GAMEANIMOBJ_s *animation;
+                    NuVecSub(&direction, &oldest->dig->position, &object->position);
+                    if (NewRayCastScaleYMask(&object->position, &direction, 0.0f, 1.0f, 0, 0) != 0) {
+                        if ((oldest->dig->flags & 0x200) && TerrainPlatId() != -1) {
+                            for (animation = oldest->dig->anim_set->objects; animation != NULL; animation = animation->next) {
+                                if ((i16)((Unklb1x0063c2b0Data *)animation->object_data)->id == TerrainPlatId()) {
+                                    object->los->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+                                    break;
+                                }
+                            }
+                        }
+                    } else {
+                        object->los->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+                    }
+                }
+            } else {
+                object->los->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+            }
+        }
+    }
+    record = g_unk009bd618;
+    for (i = 0; i < count; ++i, ++record) {
+        if (object->los != NULL && record->index != -1 && !(object->los->clear_bits[record->index >> 5] & (1u << (record->index & 31)))) {
+            continue;
+        }
+        if (record->distance < best_distance) {
+            best_distance = record->distance;
+            best = record;
+        }
+    }
+    if (best != NULL) {
+        object->target = best->dig;
+        object->target_object = best->anim;
+    }
+    return 0;
+}
+
 struct Unk63ca10Model {
     char pad0[0xc];
     i32 *anims; // 0x0c
@@ -1595,7 +1863,9 @@ void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 struct CHARACTERMODEL_s {
     u8 pad0[0x2 - 0x0];
     u8 flags; // 0x2
-    u8 pad3[0x6c - 0x3];
+    u8 pad3[0xc - 0x3];
+    void **animations;
+    u8 pad10[0x6c - 0x10];
 };
 
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);

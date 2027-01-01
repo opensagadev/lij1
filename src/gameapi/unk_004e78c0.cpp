@@ -19,7 +19,7 @@
 #include <string.h>
 
 typedef struct SECURITYDOOR_s {
-    u8 pad0[0x140];
+    numtx_s parts[5];
     char name[0x10];  // 0x140
     nuvec_s position; // 0x150
     u8 pad15c[0x160 - 0x15c];
@@ -35,12 +35,28 @@ typedef struct SECURITYDOOR_s {
     u16 b7 : 1; // 0x16c bit 7, cleared every frame
     u16 b8 : 1; // 0x16c bit 8, cleared every frame
     u16 state;  // 0x16e, 8 = fully open
-    u8 pad170[0x1a6 - 0x170];
+    u16 target_y_rotation;
+    u8 pad172[0x174 - 0x172];
+    nuvec_s target_position;
+
+    union {
+        nuvec_s guard_head;
+
+        struct {
+            u8 pad180_182[0x2];
+            u16 target_z_rotation;
+        };
+    };
+
+    u8 pad18c[0x1a6 - 0x18c];
     i16 s1a6; // 0x1a6
     i16 s1a8; // 0x1a8
-    u8 pad1aa[0x1ae - 0x1aa];
+    u8 pad1aa[0x1ac - 0x1aa];
+    i16 guard_id;
     char type; // 0x1ae
-    u8 pad1af[0x1b8 - 0x1af];
+    u8 pad1af[0x1b0 - 0x1af];
+    f32 target_alpha;
+    f32 target_frame;
     nuhspecial_s special; // 0x1b8
 } SECURITYDOOR;
 
@@ -67,7 +83,16 @@ extern "C" void PlatOnOff(i32 index, i32 enabled);
 
 typedef struct SECURITYDOORTYPE_s {
     char *name;
-    u8 pad4[0x80 - 4];
+    u8 pad4[0x6 - 0x4];
+    u8 parts[0x14];
+    u8 pad1a[0x34 - 0x1a];
+    nuvec_s guard_offset;
+    u8 pad40[0x52 - 0x40];
+    i16 target_object;
+    nuvec_s target_offset;
+    u8 pad60[0x64 - 0x60];
+    void *layer_callback;
+    u8 pad68[0x80 - 0x68];
 } SECURITYDOORTYPE;
 
 SECURITYDOORTYPE *SecurityDoorTypes = 0;

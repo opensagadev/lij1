@@ -280,7 +280,7 @@ typedef struct GRAPPLE_s {
     char name[0x10];         // 0x00
     nuvec_s position;        // 0x10
     u8 has_terrain_platform; // 0x1c
-    u8 pad1d;
+    u8 b1d;
     u16 active : 1;                  // 0x1e
     u16 visible : 1;                 // 0x1e bit 1
     u16 disabled : 1;                // 0x1e bit 2
@@ -1083,7 +1083,7 @@ GRAPPLE *DynamicGrapple_Attach(void *object, u8 value) {
             DynamicGrapple[i].visible = 1;
             DynamicGrapple[i].b4 = 1;
             DynamicGrapple[i].attached_object = object;
-            DynamicGrapple[i].pad1d = value;
+            DynamicGrapple[i].b1d = value;
             return &DynamicGrapple[i];
         }
     }

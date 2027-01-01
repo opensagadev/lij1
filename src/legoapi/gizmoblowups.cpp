@@ -49,7 +49,7 @@ struct GIZMOBLOWUPTYPE_s {
     f32 f94;                   // 0x94
     f32 f98;                   // 0x98
     f32 f9c;                   // 0x9c
-    u8 pada0[0xa4 - 0xa0];
+    u8 pada0_a0[4];
     i16 particle_types[9];          // 0xa4
     u16 count;                      // 0xb6
     u8 anti_node_data[0xdc - 0xb8]; // 0xb8
@@ -160,8 +160,18 @@ struct GIZMOBLOWUP_s {
     u8 b11d;       // 0x11d
     u8 b11e;       // 0x11e
     u8 b11f;       // 0x11f
-    u8 b120;       // 0x120
-    i8 b121;       // 0x121
+
+    union {
+        struct {
+            u8 b120; // 0x120
+            i8 b121;
+        };
+
+        struct {
+            u16 : 2;
+            u16 b122_10_120 : 1;
+        };
+    }; // 0x121
 
     union {
         struct {

@@ -110,7 +110,7 @@ typedef struct SUPERCOUNTER {
     u8 field_20c;  // 0x20c
     u8 field_20d;  // 0x20d
     u8 field_20e;  // 0x20e
-    u8 pad20f;
+    u8 processed_flags;
 } SUPERCOUNTER;
 
 // from lb1 gameapi/supercounter_unk.cpp
@@ -334,7 +334,7 @@ struct AreaExtraModel {
 struct APICHARACTERMODELLIST_s {
     i16 model_id; // 0x0
     u8 load;      // 0x2
-    u8 pad3[0x4 - 0x3];
+    u8 pad3_3;
 };
 
 extern APICHARACTERMODELLIST_s Area_StoryModelList[49];
@@ -354,8 +354,16 @@ struct AreaConfigView {
     i16 area_music;
     u8 pad8e[0x94 - 0x8e];
     i32 story_coins;
-    u8 pad98[0x9b - 0x98];
-    u8 alternative_count;
+
+    union {
+        struct {
+            u8 pad98[0x9b - 0x98];
+            u8 alternative_count;
+        };
+
+        i32 freeplay_coins;
+    };
+
     void *alternatives;
     u8 pada0[0xa8 - 0xa0];
     f32 icon_scale;

@@ -62,3 +62,11 @@ u32 FUN_0042d120(Unk432290Obj *obj) {
     }
     return (obj->chr->data->flags & 0x800000) != 0;
 }
+
+// from lb1 batman/unk_00431950.cpp
+i32 Unk_0042d160(Unk432200Obj *obj) {
+    if (obj->data1144 != 0 && (obj->data1144->flags14 & 0x2) != 0) {
+        return 1;
+    }
+    return 0;
+}

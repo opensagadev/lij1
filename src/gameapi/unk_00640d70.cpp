@@ -1042,6 +1042,23 @@ void Puzzles_Draw(void *world_ptr, void *unused, f32 dt) {
     }
 }
 
+struct Unk678140Target;
+
+struct Unk678140Target {
+    u8 pad0[0x34 - 0x0];
+    f32 f34; // 0x34
+    u8 pad38[0x3c - 0x38];
+    f32 f3c; // 0x3c
+};
+
+// from lb1 gameapi/unk_006763a0.cpp
+i32 FUN_00642a10(GameObject_s *o) {
+    Unk678140Target *t = (Unk678140Target *)o->techno;
+    o->v13a4.x = (t->f34 - o->position.x) * 5.0;
+    o->v13a4.z = (t->f3c - o->position.z) * 5.0;
+    return 0;
+}
+
 typedef struct PUZZLEPROGRESS_s {
     u32 active[1];  // 0x00
     u32 visible[1]; // 0x04

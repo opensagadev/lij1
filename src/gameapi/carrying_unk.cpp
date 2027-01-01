@@ -415,12 +415,12 @@ void CollectAllMiniKits(AREASAVE_s *save, u8 *count) {
         for (i32 i = 0; i < AREACOUNT; i++) {
             if (((AreaData006477f0 *)ADataList)[i].flags & 0x10) {
                 save[i].minikit_complete = 1;
-                save[i].pad_0x4[1] = 10;
+                save[i].minikit_count = 10;
                 if (count != NULL) {
-                    save[i].pad_0x4[0] = *count;
+                    save[i].minikit_order = *count;
                     *count += 1;
                 } else {
-                    save[i].pad_0x4[0] = 0;
+                    save[i].minikit_order = 0;
                 }
             }
         }

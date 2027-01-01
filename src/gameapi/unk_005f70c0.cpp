@@ -111,15 +111,26 @@ struct GameObject_s {
     u8 packet[1]; // 0x290
     u8 pad291[0x3dc - 0x291];
     nuvec_s pos3dc; // 0x3dc
-    u8 pad3e8[0x9db - 0x3e8];
+    u8 pad3e8[0x9c5 - 0x3e8];
+    char character_context;
+    u8 pad9c6[0x9db - 0x9c6];
     i8 context; // 0x9db
-    u8 pad9dc[0x131c - 0x9dc];
+    u8 pad9dc[0x1298 - 0x9dc];
+    u8 jump_variant_state;
+    u8 pad1299[0x129e - 0x1299];
+    u8 shield_state;
+    u8 pad129f[0x131c - 0x129f];
     u8 b131c; // 0x131c
     u8 pad131d[5];
     u8 b1322; // 0x1322
-    u8 pad1323[0x1418 - 0x1323];
+    u8 pad1323[0x137c - 0x1323];
+    u32 flags137c;
+    u8 pad1380[0x1418 - 0x1380];
     u32 flags1418; // 0x1418
-    u8 pad141c[0x1524 - 0x141c];
+    u8 pad141c[0x1488 - 0x141c];
+    f32 bottom1488;
+    f32 top148c;
+    u8 pad1490[0x1524 - 0x1490];
     f32 bottom; // 0x1524
     f32 top;    // 0x1528
 };

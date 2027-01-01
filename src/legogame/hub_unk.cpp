@@ -1775,7 +1775,7 @@ struct HubMiniKit {
     nuvec_s position;
     f32 scale;
     f32 scale_target;
-    u8 pad14[0x18 - 0x14];
+    i32 phase_x_14;
     i32 phase_x;
     i32 rate_x;
     i32 phase_y;
@@ -1783,18 +1783,49 @@ struct HubMiniKit {
     i32 phase_z;
     i32 rate_z;
     i32 phase_rotation;
-    i32 rate_rotation;
+
+    union {
+        i32 rate_rotation;
+
+        struct {
+            u8 pad34_36[0x2];
+            u16 rotation_velocity_36;
+        };
+    };
+
     u16 rotation;
     u16 rotation_velocity;
-    u16 tilt;
+
+    union {
+        u16 tilt;
+
+        struct {
+            u8 pad3c_3d[0x1];
+            u8 target_count_3d;
+        };
+    };
+
     u16 target_rotation;
     u8 displayed_count;
     u8 target_count;
     i8 shadow_surface;
     u8 pad43[0x44 - 0x43];
-    nuvec_s center;
-    nuvec_s min;
-    nuvec_s max;
+
+    union {
+        struct {
+            nuvec_s center;
+            nuvec_s min;
+            nuvec_s max;
+        };
+
+        struct {
+            u8 pad44_4c[0x8];
+            nuvec_s min_4c;
+            nuvec_s max_58;
+            f32 radius_64;
+        };
+    };
+
     f32 radius;
     f32 height;
     f32 offset_x;
@@ -2268,7 +2299,10 @@ i32 Unk_00496330(HINT *hint) {
 struct EDATA_s {
     i16 name_id; // 0x00
     i16 text_id; // 0x02
-    u8 pad4[0x20 - 0x4];
+    i16 area_ids[10];
+    u8 pad18[0x19 - 0x18];
+    u8 regular_areas;
+    u8 pad1a[0x20 - 0x1a];
 };
 
 extern i32 EpCompleteCount;
@@ -3178,6 +3212,88 @@ void FUN_0049f5e0(void) {
     }
 }
 
+#include "legoapi/actions/movement/climbing.h"
+struct climb_slot_s;
+struct AIPATHCNX_s;
+
+struct AIPATHNODE_s {
+    char *name;                 // 0x00
+    NUVEC position;             // 0x04
+    f32 radius;                 // 0x10
+    f32 radius_squared;         // 0x14
+    f32 min_height;             // 0x18
+    f32 min_height_offset;      // 0x1c
+    f32 max_height;             // 0x20
+    f32 max_height_offset;      // 0x24
+    u8 connection_count;        // 0x28
+    u8 flags;                   // 0x29
+    u8 has_special;             // 0x2a
+    u8 runtime_flags;           // 0x2b
+    i16 path_flags;             // 0x2c
+    u8 distance_cache_nodes[2]; // 0x2e
+    u8 special_route_index;     // 0x30
+    u8 pad31[0x34 - 0x31];
+    AIPATHCNX_s **connections;   // 0x34
+    f32 distance_cache[2];       // 0x38
+    nuhspecial_s special_handle; // 0x40
+    NUVEC special_position;      // 0x4c
+    u16 route_membership_mask;   // 0x58
+    u16 route_boundary_mask;     // 0x5a
+};
+
+void ClearSpecialMove(GameObject_s *o);
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004a1240(void *system, AIPACKET_s *packet, GameObject_s *object) {
+    GameObject_s *owner = object->objptr;
+    climb_slot_s *zip = (climb_slot_s *)(*(char **)&owner->u1558);
+    if (zip != 0 && (AIPATHCNX_s *)zip->connection == packet->path_info.connection) {
+        if ((u8)owner->b9db == 0x43) {
+            packet->movement_destination.x = zip->impact_x + zip->normal.x;
+            packet->movement_destination.y = owner->position.y;
+            climb_slot_s *zip2 = (climb_slot_s *)(*(char **)&owner->u1558);
+            packet->movement_destination.z = zip2->impact_z + zip2->normal.z;
+            packet->movement_stopping_distance = 0.0f;
+            return 1;
+        }
+        u8 b = (u8)owner->b24d;
+        if (b != 0 && owner->position.y < owner->previous_path_target->min_height) {
+            goto reset;
+        }
+        if (owner->b24d != 0) {
+            owner->movement_destination = ((struct AIPATHNODE_s *)owner->u418)->position;
+            owner->movement_stopping_distance = 0.0f;
+            return 1;
+        }
+        AIPATHNODE_s *node = (struct AIPATHNODE_s *)owner->u418;
+        owner->movement_destination.x = zip->impact_x;
+        owner->movement_destination.y = node->position.y;
+        owner->movement_destination.z = zip->impact_z;
+        owner->movement_stopping_distance = 0.0f;
+        return 1;
+    }
+reset:
+    ClearSpecialMove(owner);
+    return 0;
+}
+
+struct UnkAIResetView;
+extern "C" void SetSpecialMove(UnkAIResetView *o, u32 a, u32 b, u8 c);
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004a1d30(void *system, void *packet, GameObject_s *object) {
+    GameObject_s *owner = object->objptr;
+    if (owner->b9db == 0) {
+        SetSpecialMove((struct UnkAIResetView *)owner, (u32)(struct AIPATHNODE_s *)owner->u418, (u32)0, 0);
+        owner->movement_destination = ((struct AIPATHNODE_s *)owner->u418)->position;
+        owner->movement_stopping_distance = 0.0f;
+    } else {
+        ((struct GAMEPAD_s *)owner->p112c)->buttons_pressed |= g_unk00933128;
+        object->collision_priority |= 0x4000;
+    }
+    return 1;
+}
+
 extern u32 g_unk0095f778;
 extern u32 g_unk0095f77c;
 extern u32 g_unk0095f740;
@@ -3285,6 +3401,151 @@ i32 FUN_004a27b0(AISYS_s *system, Packet00411d90 *packet, Object00412f80 *object
     UAT(owner, 0x48c, u32) = flags;
     ((void (*)(UnkAIResetView *o))ClearSpecialMove)((UnkAIResetView *)owner);
     return 0;
+}
+
+struct AIPATHROUTE_s;
+struct AIPATHNODELINK_s;
+
+struct AIPATH_s {
+    char name[0x10];                  // 0x00
+    u8 node_count;                    // 0x10
+    u8 flags;                         // 0x11
+    u16 connection_count;             // 0x12
+    u8 route_count;                   // 0x14
+    u8 index;                         // 0x15
+    u8 unknown_16[2];                 // 0x16
+    u8 updated_node_bits[0x20];       // 0x18
+    u8 previous_inside_node_bits[32]; // 0x38
+    u8 inside_node_bits[0x20];        // 0x58
+    u8 search_checksum;               // 0x78
+    u8 search_reset_node;             // 0x79
+    u8 special_route_count;           // 0x7a
+    u8 unknown_7b;                    // 0x7b
+    AIPATHNODE_s *nodes;              // 0x7c
+    AIPATHCNX_s *connections;         // 0x80
+    u8 **route_matrix;                // 0x84
+    AIPATHROUTE_s *routes;            // 0x88
+    AIPATHNODELINK_s *special_routes; // 0x8c
+    NUVEC bounds_min;                 // 0x90
+    NUVEC bounds_max;                 // 0x9c
+};
+
+struct AIPATHCNX_s {
+    u32 traversal_flags[2];          // 0x00
+    u32 original_traversal_flags[2]; // 0x08
+    u8 node_indices[2];              // 0x10
+    i16 rotation;                    // 0x12
+    u16 route_mask;                  // 0x14
+    u8 open;                         // 0x16
+    u8 last_search_checksum;         // 0x17
+    f32 distance;                    // 0x18
+    f32 horizontal_distance;         // 0x1c
+    f32 max_horizontal_distance;     // 0x20
+    f32 extra_cost;                  // 0x24
+};
+struct TeleportNodeView;
+i32 FUN_00447e80(GameObject_s *object, TeleportNodeView *node, i32 tightrope, i32 (*callback)(GameObject_s *));
+i32 StartBigJump(GameObject_s *, nuvec_s *, i32, f32, f32, i32, i32);
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004a2880(AIPACKET_s *packet, GameObject_s *object) {
+    GameObject_s *owner = object->objptr;
+    AIPATHNODE_s *destination =
+        &packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction == 0]];
+    if ((packet->path_info.connection->traversal_flags[packet->path_info.direction] & 0x80) != 0) {
+        packet->movement_destination =
+            packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction]].position;
+        packet->movement_event_flags |= 0x800000;
+        packet->movement_stopping_distance = 0.0f;
+        object->collision_priority |= 0x2000;
+        return 1;
+    }
+    if (FUN_00447e80(owner, (struct TeleportNodeView *)destination, 0, 0) != 0) {
+        return 1;
+    }
+    StartBigJump(owner, &destination->position, 0, 0.5f, 1.0f, 0, 0);
+    SetSpecialMove((struct UnkAIResetView *)owner, (u32)destination, (u32)0, 2);
+    return 0;
+}
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004a2990(void *system, void *packet, GameObject_s *object) {
+    GameObject_s *owner = object->objptr;
+    if (owner->b9db == 0x1f) {
+        owner->v958 = ((struct AIPATHNODE_s *)owner->u418)->position;
+        object->collision_priority |= 0x4000;
+        return 1;
+    }
+    ClearSpecialMove(owner);
+    return 0;
+}
+
+extern "C" f32 ai_moveradius;
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004a29f0(AIPACKET_s *packet, GameObject_s *object) {
+    i32 far_index;
+    if (packet->path_info.dist > 0.5f) {
+        far_index = 0;
+    } else {
+        far_index = 1;
+    }
+    AIPATHNODE_s *near_node = &packet->path_info.path->nodes[packet->path_info.connection->node_indices[far_index == 0]];
+    AIPATHNODE_s *far_node = &packet->path_info.path->nodes[packet->path_info.connection->node_indices[far_index]];
+    nuvec_s offset;
+    offset.x = far_node->position.x - near_node->position.x;
+    offset.y = 0.0f;
+    offset.z = far_node->position.z - near_node->position.z;
+    f32 radius = near_node->radius - packet->mover_height;
+    if (radius < 0.0f) {
+        radius = 0.0f;
+    }
+    NuVecScale(&offset, &offset, radius / packet->path_info.connection->horizontal_distance);
+    NuVecAdd(&packet->movement_destination, &near_node->position, &offset);
+    offset.x = packet->path_info.width;
+    offset.y = 0.0f;
+    offset.z = 0.0f;
+    NuVecRotateY(&offset, &offset, packet->path_info.connection->rotation);
+    NuVecAdd(&packet->movement_destination, &packet->movement_destination, &offset);
+    packet->movement_stopping_distance = 0.0f;
+    f32 distance = NuVecXZDistSqr(&object->position, &packet->movement_destination, &offset);
+    if (distance < ai_moveradius * ai_moveradius) {
+        AIPATHCNX_s *current = packet->path_info.connection;
+        i32 reset = 0;
+        if (packet->fallback_path_info.connection == current) {
+            f32 edge = far_node->radius / current->horizontal_distance;
+            if (far_index != 0) {
+                if (packet->fallback_path_info.dist < 1.0f - edge) {
+                    reset = 1;
+                }
+            } else if (packet->fallback_path_info.dist > edge) {
+                reset = 1;
+            }
+        }
+        if (reset) {
+            packet->path_update_flag = 0;
+        } else {
+            if (packet->path_info.direction == far_index) {
+                return 0;
+            }
+            switch (packet->path_update_flag) {
+                case 0:
+                    if (current->open == 0) {
+                        packet->path_update_flag = 1;
+                    }
+                    break;
+                case 1:
+                    if (current->open != 0) {
+                        SetSpecialMove((struct UnkAIResetView *)object->objptr, (u32)far_node, (u32)0, 0);
+                    }
+                    break;
+            }
+        }
+    } else {
+        packet->path_update_flag = 0;
+    }
+    object->collision_priority |= 0x2000;
+    return 1;
 }
 
 void HubDrawSelectMode(void);
@@ -3404,6 +3665,42 @@ i32 FUN_004a3080(Packet00411d90 *packet, void *p2, void *p3) {
     }
     packet->movement_destination = *(nuvec_s *)((char *)p2 + 0x5c);
     STOP004a3080(packet, p2);
+}
+
+struct AIPATHNODE_s;
+
+extern "C" u32 GAMEPAD_SPECIAL;
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004a3520(AIPACKET_s *packet, GameObject_s *object) {
+    GameObject_s *owner = object->objptr;
+    if (owner->f15d4 <= 0.0f) {
+        AIPATHNODE_s *destination =
+            &packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction == 0]];
+        if ((u8)owner->b9db == 0xf) {
+            packet->movement_destination = destination->position;
+            packet->movement_stopping_distance = 0.0f;
+            SetSpecialMove((UnkAIResetView *)owner, (u32)destination, (u32)0, 9);
+            object->collision_priority |= 0x2000;
+            return 1;
+        }
+        if (FUN_00447e80(owner, (TeleportNodeView *)destination, 0, 0) != 0) {
+            return 1;
+        }
+        packet->movement_destination =
+            packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction]].position;
+        packet->movement_stopping_distance = 0.0f;
+        ((GAMEPAD_s *)owner->p112c)->buttons_held |= GAMEPAD_SPECIAL;
+        ((GAMEPAD_s *)owner->p112c)->buttons_pressed |= GAMEPAD_SPECIAL;
+        GameObjectSetCanUse(owner, 0, 3, 1, 0.0f);
+        object->collision_priority |= 0x2000;
+        return 1;
+    } else {
+        packet->movement_destination = object->position;
+        packet->movement_stopping_distance = 0.0f;
+        object->collision_priority |= 0x2000;
+        return 1;
+    }
 }
 
 struct AIPATHCNXHELPER_s *AIPathCnxHelperSys_AddHelper(Unk5e2220Table *t, i32 id, u8 b, i32 c, u8 d);

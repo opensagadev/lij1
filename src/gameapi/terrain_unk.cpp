@@ -87,7 +87,9 @@ typedef struct WORLDINFO_s { // size 0x5330
     u8 pad4780[0x518c - 0x4780];
     PORTALDOOR *portal_doors; // 0x518c
     i32 portal_door_count;    // 0x5190
-    u8 pad5194[0x52d4 - 0x5194];
+    u8 pad5194[0x5288 - 0x5194];
+    i32 belt_active_5288;
+    u8 pad528c[0x52d4 - 0x528c];
     i32 belt_active; // 0x52d4
     u32 ripple_mtls; // 0x52d8
     u8 gap52dc[0x5304 - 0x52dc];

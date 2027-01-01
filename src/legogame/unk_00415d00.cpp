@@ -672,7 +672,9 @@ typedef struct GAMECAMERA_s {
     };
 
     i32 roll;
-    u8 pad204[0x21c - 0x204];
+    u16 blend_start_pitch_204;
+    u8 pad206[0x218 - 0x206];
+    f32 adjusted_yaw_offset_218;
     u16 blend_start_pitch;
     u16 desired_pitch;
     u16 blend_start_yaw;

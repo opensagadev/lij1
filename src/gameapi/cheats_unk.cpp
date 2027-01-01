@@ -7,7 +7,9 @@ typedef struct CHEATENTRY_s {
     CHEAT_s *cheat; // 0x00
     u8 pad4[0xf - 4];
     i8 b0f; // 0x0f
-    u8 pad10[0x18 - 0x10];
+    u8 pad10[0x15 - 0x10];
+    i8 b15;
+    u8 pad16[0x18 - 0x16];
     u8 enabled; // 0x18
     i8 b19;     // 0x19
     u8 pad1a[2];

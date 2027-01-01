@@ -160,6 +160,15 @@ void *Levers_ReserveBufferSpace(void *world_ptr) {
     return world->levers;
 }
 
+extern i32 g_unk00933cbc;
+
+// from lb1 batman/unk_005b9e10.cpp
+void Lever_Release(GameObject_s *obj) {
+    if (obj->b9db == g_unk00933cbc && obj->techno != NULL && !((LEVER *)obj->techno)->being_pulled) {
+        ((LEVER *)obj->techno)->b0 = 0;
+    }
+}
+
 extern "C" void DeletePlatinst(i32 index);
 
 void Lever_SetVisibility(GIZMO *gizmo, i32 visible) {

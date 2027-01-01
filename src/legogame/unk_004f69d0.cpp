@@ -28,9 +28,16 @@
 #include "nu2api/nucore/nuvuvectype.h"
 
 typedef struct SIGNAL_s {
-    u8 pad0[0x30 - 0x0];
-    nuvec_s v30; // 0x30
-    u32 pad3c;
+    union {
+        struct {
+            u8 pad0[0x30 - 0x0];
+            nuvec_s v30; // 0x30
+            u32 pad3c;
+        };
+
+        numtx_s mtx;
+    };
+
     char name[0x10];  // 0x40
     nuvec_s position; // 0x50
     u32 special5c[3]; // 0x5c, nuhspecial_s
@@ -56,7 +63,16 @@ typedef struct SIGNAL_s {
     u16 saa;         // 0xaa
     u16 sac;         // 0xac
     i16 sae;         // 0xae
-    struct GIZMOBLOWUP_s *blowups[(0x3d0 - 0xb0) / 4];
+
+    union {
+        struct GIZMOBLOWUP_s *blowups[(0x3d0 - 0xb0) / 4];
+
+        struct {
+            struct GIZMOBLOWUP_s *blowups_b0[4];
+            u8 padc0_3ac[0x2ec];
+            MINIANIMPACKET_s anim;
+        };
+    };
 } SIGNAL;
 
 typedef struct SIGNALPROGRESS_s {

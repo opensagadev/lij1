@@ -846,6 +846,20 @@ void PartImpact_Coin(PART_s *part) {
     NuVecAdd(&p->velocity, &g_unk0099d6fc, &p->velocity);
 }
 
+// from lb1 batman/powerup_unk.cpp
+void FUN_0048cf20(PART_s *part) {
+    if (part->flags148 & 0x200) {
+        FUN_00489f20(0x38, &part->pos);
+    }
+}
+
+// from lb1 batman/powerup_unk.cpp
+void FUN_0048cf50(PART_s *part) {
+    if (part->flags148 & 0x200) {
+        FUN_00489f20(0x39, &part->pos);
+    }
+}
+
 void FUN_0048af20(PART_s *part, f32 timestep) {
     f32 gain;
     if (*(f32 *)((char *)part + 0x104) == 0.0f) {

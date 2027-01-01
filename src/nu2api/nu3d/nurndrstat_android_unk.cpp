@@ -266,6 +266,120 @@ void Unk_006c25b0(Unk006c25b0Prim *p) {
     }
 }
 
+struct Unk6ebe50Mat;
+
+struct Unk6ebe50Mat {
+    u8 pad0[0x40 - 0x0];
+    u32 attribs; // 0x40
+};
+struct Unklb1x006eff70Dev;
+static f32 NuFabs(f32 f);
+extern f32 g_unk00972e20;
+
+struct PC_DEVICE_STATE_CACHE {
+    void *vertex_declaration;
+    void *index_buffer;
+    void *vertex_buffer;
+    u32 stream_stride;
+    u32 stream_number;
+    u32 stream_offset;
+    void *textures[5];
+    i32 sampler_states[8][14];
+    i32 state_key;
+    i32 render_states[12];
+    PC_DEVICE_STATE_CACHE();
+    void Invalidate();
+};
+
+extern PC_DEVICE_STATE_CACHE g_unk009d1d50;
+
+// from lb1 nu2api/nu3d/pc/nutex_pc.cpp
+static void FUN_006e5b80(i32 mode, u32 arg) {
+    if (PCDeviceStateCacheEnabled != 0 && g_unk009d1d50.state_key == mode && mode != 10) {
+        return;
+    }
+    PCDeviceSetRenderState(0xce, 0);
+    switch (mode) {
+        case 0:
+        case 15:
+            PCDeviceSetRenderState(0x1b, 0);
+            break;
+        case 1:
+            PCDeviceSetRenderState(0x1b, 1);
+            PCDeviceSetRenderState(0xab, 1);
+            PCDeviceSetRenderState(0x13, 5);
+            PCDeviceSetRenderState(0x14, 6);
+            break;
+        case 2:
+            PCDeviceSetRenderState(0x1b, 1);
+            PCDeviceSetRenderState(0xab, 1);
+            PCDeviceSetRenderState(0x13, 5);
+            PCDeviceSetRenderState(0x14, 2);
+            break;
+        case 3:
+            PCDeviceSetRenderState(0x1b, 1);
+            PCDeviceSetRenderState(0xab, 3);
+            PCDeviceSetRenderState(0x13, 5);
+            PCDeviceSetRenderState(0x14, 2);
+            break;
+        case 10:
+            PCDeviceSetRenderState(0x1b, 0);
+            PCDeviceSetRenderState(0xf, 1);
+            PCDeviceSetRenderState(0x18, arg);
+            PCDeviceSetRenderState(0x19, 7);
+            break;
+    }
+    g_unk009d1d50.state_key = mode;
+}
+
+void SetDepthMode(i32 mode);
+extern i32 g_rndr_29dcc5c;
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void FUN_006c2720(f32 a, RndrQ4 q) {
+    Unk6ebe50Mat *m = (Unk6ebe50Mat *)(i32)(struct Unklb1x006eff70Dev *)g_unk029ddcd0;
+    f32 *alpha = (f32 *)&q.d;
+    if ((m->attribs & 0xf) == 0xf) {
+        *alpha = (f32)(0.5 + a * 0.5);
+        if (NuFabs(g_unk00972e20 - *alpha) > 0.001f) {
+            NuShaderManagerSetfv(0x38, &q);
+            g_unk00972e20 = *alpha;
+        }
+        FUN_006e5b80(0, 0);
+        PCDeviceSetRenderState(0xf, 1);
+        PCDeviceSetRenderState(0x18, 0x80);
+        PCDeviceSetRenderState(0x19, 5);
+        return;
+    }
+    if (a < 1.0f) {
+        *alpha = a * *alpha;
+        PCDisplayHandlerSetZMode(1);
+        u32 attribs = m->attribs;
+        u32 mode = attribs & 0xf;
+        if (mode == 0 || mode == 10) {
+            FUN_006e5b80(1, 0);
+        }
+        PCDeviceSetRenderState(0xf, 1);
+        PCDeviceSetRenderState(0x18, 0);
+        PCDeviceSetRenderState(0x19, 5);
+    } else {
+        if (!(*alpha < 1.0f) || g_rndr_29dcc5c != 1) {
+            PCDisplayHandlerSetZMode((m->attribs >> 14) & 3);
+            FUN_006e5b80(m->attribs & 0xf, (m->attribs >> 23) & 0xff);
+        } else {
+            PCDisplayHandlerSetZMode(1);
+            u32 mode = m->attribs & 0xf;
+            if (mode == 0 || mode == 10) {
+                FUN_006e5b80(1, 0);
+            }
+        }
+    }
+    if (NuFabs(g_unk00972e20 - *alpha) > 0.001f) {
+        g_unk00972e20 = *alpha;
+        NuShaderManagerSetfv(0x38, &q);
+    }
+}
+
 struct Unk6ebe80Mat {
     char pad0[0x40];
     u32 attribs;

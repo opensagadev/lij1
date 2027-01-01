@@ -30,7 +30,8 @@ typedef struct AREASAVE_s {
     u8 done[2];
     u8 pad2;
     u8 area_complete;
-    u8 pad_0x4[0x2];
+    u8 minikit_order;
+    u8 minikit_count;
     u8 minikit_complete;
     u8 pad_0x7[0x9];
 } AREASAVE_s;

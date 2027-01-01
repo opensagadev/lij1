@@ -88,9 +88,12 @@ extern i32 g_unk00935184;
 extern "C" f32 SeekLinearF(f32 current, f32 target, f32 step);
 
 struct GameObject_s {
-    u8 pad0[0x1c - 0x0];
+    u8 pad0[0x8 - 0x0];
+    f32 anim_time;
+    u8 padc[0x1c - 0xc];
     f32 blend_target_time;
-    u8 pad20[0x39 - 0x20];
+    u8 pad20[0x38 - 0x20];
+    u8 anim_flags;
     u8 anim_blending;
     u8 gap3a[0x3c - 0x3a];
     i16 blend_target_animation;
@@ -100,26 +103,56 @@ struct GameObject_s {
     u8 pad44[0x50 - 0x44];
     struct Unk_GameObject50 *p50;
     struct Unk_GameObject54 *p54;
-    u8 pad58[0x80 - 0x58];
+    u8 pad58[0x5a - 0x58];
+    u16 movement_facing_angle;
+    nuvec_s position;
+    nuvec_s velocity;
+    u8 pad74[0x80 - 0x74];
     nuvec_s v80;
-    u8 pad8c[0x24c - 0x8c];
+    u8 pad8c[0xa4 - 0x8c];
+    f32 scaled_radius;
+    u8 pada8[0xac - 0xa8];
+    f32 collision_radius;
+    u8 padb0[0x178 - 0xb0];
+    nuvec_s collision_min;
+    nuvec_s collision_max;
+    u8 pad190[0x1dc - 0x190];
+    f32 radius;
+    u8 pad1e0[0x1fc - 0x1e0];
+    u32 flags1fc;
+    u8 pad200[0x24c - 0x200];
     char b24c;
-    u8 pad24d[0x980 - 0x24d];
+    u8 pad24d[0x257 - 0x24d];
+    char b257;
+    u8 pad258[0x980 - 0x258];
     f32 f98c;
-    u8 pad984[0x9ba - 0x984];
+    u8 pad984[0x994 - 0x984];
+    struct GameObject_s *force_target;
+    struct GIZMOBLOWUP_s *blowup_target;
+    u8 pad99c[0x9ba - 0x99c];
     i16 s9d0;
-    u8 pad9bc[0x9c5 - 0x9bc];
+    u8 pad9bc[0x9c4 - 0x9bc];
+    u8 big_jump_animation;
     char b9db;
-    u8 gap9c6[0x1114 - 0x9c6];
+    u8 pad9c6[0x9c8 - 0x9c6];
+    u8 action_movement_state;
+    u8 pad9c9[0x9cc - 0x9c9];
+    u32 context_variant_flags;
+    u8 pad9d0[0xb70 - 0x9d0];
+    struct COINPACKET_s *coin_packet;
+    u8 padb74[0x1114 - 0xb74];
     struct Unk_GameObject112c *p112c;
     u8 pad1118[0x11a4 - 0x1118];
     f32 weapon_scale; // 0x11a4
     f32 weapon_scale_rate;
     u8 pad11ac[0x1288 - 0x11ac];
     u32 flags130c; // 0x1288
-    u8 pad128c[0x1299 - 0x128c];
+    u32 flags128c;
+    u8 pad1290[0x1299 - 0x1290];
     u8 weapon_scale_state; // 0x1299
-    u8 pad129a[0x1370 - 0x129a];
+    u8 pad129a[0x12a3 - 0x129a];
+    u8 attack_locator;
+    u8 pad12a4[0x1370 - 0x12a4];
 
     union {
         u32 flags140c;
@@ -142,7 +175,11 @@ struct GameObject_s {
         };
     }; // 0x1370
 
-    u8 gap1374[0x150c - 0x1374];
+    u8 pad1374[0x13a4 - 0x1374];
+    nuvec_s target_velocity;
+    u8 pad13b0[0x1498 - 0x13b0];
+    f32 f1498;
+    u8 pad149c[0x150c - 0x149c];
     i16 type15b0;
     u8 gap150e[0x1598 - 0x150e];
     i16 s162c;
@@ -172,7 +209,9 @@ extern "C" void FastWeaponOut(GameObject_s *object, i32 force_sound);
 struct CHARACTERMODEL_s {
     u8 pad0[0x2 - 0x0];
     u8 flags; // 0x2
-    u8 pad3[0x6c - 0x3];
+    u8 pad3[0x8 - 0x3];
+    struct CHARACTERANIM_s **animation_configs;
+    u8 padc[0x6c - 0xc];
 };
 
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);

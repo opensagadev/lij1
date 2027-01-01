@@ -68,7 +68,8 @@ struct Unk_GameObject54 {
 };
 
 struct GameObject_s {
-    u8 pad0[0x54 - 0x0];
+    struct GameObject_s *objptr;
+    u8 pad4[0x54 - 0x4];
     Unk_GameObject54 *p54; // 0x54
     u8 pad58[0x1fc - 0x58];
 
@@ -102,10 +103,14 @@ struct GameObject_s {
     nuvec_s old_light_direction[3]; // 0x84c
     u8 pad870[0x11c8 - 0x870];
     f32 f120c; // 0x11c8
-    u8 pad11cc[0x1260 - 0x11cc];
+    u8 pad11cc[0x1224 - 0x11cc];
+    f32 f1224;
+    u8 pad1228[0x1260 - 0x1228];
     f32 f1260; // 0x1260
     i32 dynamic_light_id;
-    u8 pad1268[0x14b0 - 0x1268];
+    u8 pad1268[0x1498 - 0x1268];
+    f32 f1498;
+    u8 pad149c[0x14b0 - 0x149c];
     f32 flicker_time; // 0x14b0
     u8 pad14b4[0x1522 - 0x14b4];
     u8 hitpoints;  // 0x1522

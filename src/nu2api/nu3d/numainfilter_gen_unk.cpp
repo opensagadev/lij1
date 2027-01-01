@@ -798,7 +798,12 @@ u32 __fastcall Unk_006d5650(nueffecttex_s *tex) {
     return NuEffectTexGetLevels(tex);
 }
 
-// 56-byte effect texture; layout unknown here.
+struct Unk_lb1x006fdde0_s {
+    void SetLowNibbles(u32 low, u32 high);
+};
+
+void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture, u32 low, u32 high);
+
 struct nueffecttex_s {
     u8 pad[0x30];
     i32 GetWidth() const;
@@ -806,6 +811,13 @@ struct nueffecttex_s {
     void SetFilter(i32 first, i32 second, i32 third);
     void SetWrap(i32 first, i32 second);
 };
+
+// from lb1 nu2api/nu3d/nu3dall_unk.cpp
+void Unk_lb1x006fdde0_s::SetLowNibbles(u32 low, u32 high) {
+    PCGraphicsEffectTextureSetLowNibbles((struct UnkGraphicsRenderTexture *)(nueffecttex_s *)this, low, high);
+}
+
+// 56-byte effect texture; layout unknown here.
 
 void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 first, i32 second);
 

@@ -902,11 +902,14 @@ struct Unk_GameObject54 {
 };
 
 struct GameObject_s {
-    u8 pad0[0x54 - 0x0];
+    u8 pad0[0x50 - 0x0];
+    struct CHARACTERMODEL_s *p50;
     Unk_GameObject54 *p54; // 0x54
     u8 pad58[0x5a - 0x58];
     i16 facing_angle; // 0x5a
-    u8 pad5c[0x80 - 0x5c];
+    u8 pad5c[0x68 - 0x5c];
+    nuvec_s velocity;
+    u8 pad74[0x80 - 0x74];
     nuvec_s v80; // 0x80
     u8 pad8c[0x190 - 0x8c];
     nuvec_s upper_position; // 0x190
@@ -937,7 +940,16 @@ struct GameObject_s {
     char b257; // 0x257
     u8 pad258[0x9c5 - 0x258];
     char b9db; // 0x9c5
-    u8 pad9c6[0x1370 - 0x9c6];
+    u8 pad9c6[0xb7c - 0x9c6];
+    void *pb94;
+    numtx_s locator_matrices[20];
+    u8 pad1080[0x10d8 - 0x1080];
+    nuvec_s camera_screen_position;
+    u8 pad10e4[0x1130 - 0x10e4];
+    struct BATARANG_s *batarang;
+    u8 pad1134[0x128c - 0x1134];
+    u8 b128c;
+    u8 pad128d[0x1370 - 0x128d];
 
     union {
         u32 flags140c;
@@ -996,7 +1008,14 @@ struct Unk0040e190Obj {
 i32 Unk_SelectIndex_0040e190(Unk0040e190Obj *obj);
 
 struct WORLDINFO_s {
-    u8 pad0[0x5330 - 0x0];
+    u8 pad0[0x12c - 0x0];
+    struct LEVELDATA_s *current_level;
+    struct AREADATA_s *area;
+    u8 pad134[0x51b8 - 0x134];
+    i32 gizmo_blowup_count;
+    u8 pad51bc[0x51c0 - 0x51bc];
+    struct GIZMOBLOWUP_s *gizmo_blowups;
+    u8 pad51c4[0x5330 - 0x51c4];
 };
 
 i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
@@ -1010,7 +1029,19 @@ struct Level40d7a0 {
 };
 
 struct Blowup40d7a0 {
-    u8 gap0[0x10d8 - 0x0];
+    u8 pad0[0x4c - 0x0];
+    f32 screen_x_4c;
+    f32 screen_y_50;
+    u8 pad54[0x58 - 0x54];
+    nuvec_s mid_58;
+    u8 pad64[0xa0 - 0x64];
+    u32 status_a0;
+    u8 ba4;
+    u8 pada5[0x10e - 0xa5];
+    i16 platform_10e;
+    u8 pad110[0x123 - 0x110];
+    u8 b123;
+    u8 pad124[0x10d8 - 0x124];
     f32 screen_x;
     f32 screen_y;
     u8 pad10e0[0x10e4 - 0x10e0];

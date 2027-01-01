@@ -273,11 +273,19 @@ typedef struct EDGIZSHADOW_s {
     f32 f1c;           // 0x1c
     f32 f20;           // 0x20
     f32 f24;           // 0x24
-    f32 f28;           // 0x28
-    f32 f2c;           // 0x2c
-    f32 f30;           // 0x30
-    f32 f34;           // 0x34
-    i32 preset;        // 0x38
+
+    union {
+        struct {
+            f32 f28; // 0x28
+            f32 f2c; // 0x2c
+            f32 f30;
+        };
+
+        f32 coefficients[3];
+    }; // 0x30
+
+    f32 f34;    // 0x34
+    i32 preset; // 0x38
 } EDGIZSHADOW;
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);

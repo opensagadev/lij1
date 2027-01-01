@@ -926,7 +926,9 @@ struct Flags1fc {
 };
 
 struct GAMECAMERA_s {
-    u8 pad0[0x1fc];
+    u8 pad0[0x11c - 0x0];
+    NUVEC position;
+    u8 pad128[0x1fc - 0x128];
     u16 input_yaw; // 0x1fc
 };
 
@@ -1024,9 +1026,36 @@ typedef struct BOLT_s {
 // Mac: GAMECHARACTERDATA_s, 0x240 bytes. CanPullLevers gates on flags13c
 // bit 4; AvailableToPlayer tests flags13c bit 31 and the weapon byte.
 typedef struct GAMECHARACTERDATA_s {
-    u8 pad0[0xf0 - 0x0];
+    u8 pad0[0x58 - 0x0];
+    f32 run_speed;
+    u8 pad5c[0xd0 - 0x5c];
+    f32 stun_die_chance;
+    f32 die_air_punch_chance;
+    u8 padd8[0xf0 - 0xd8];
     u32 flags13c; // 0xf0
-    u8 padf4[0x1df - 0xf4];
+    u8 padf4[0xf8 - 0xf4];
+    u8 b0f8;
+    u8 padf9[0x100 - 0xf9];
+
+    union {
+        u32 flags100;
+
+        struct {
+            u32 : 25;
+            u32 b14c_25 : 1;
+        };
+    };
+
+    u8 pad104[0x130 - 0x104];
+    f32 ai_update_distance[4];
+    u8 ai_update_interval[4];
+    u8 pad144[0x19c - 0x144];
+    i8 ride_locator;
+    u8 pad19d[0x1a0 - 0x19d];
+    u8 hover_fall_mode;
+    u8 pad1a1[0x1cb - 0x1a1];
+    u8 transformatron_type;
+    u8 pad1cc[0x1df - 0x1cc];
     i8 weapon22b; // 0x1df
     u8 pad1e0[0x1f4 - 0x1e0];
 } GCDATA;

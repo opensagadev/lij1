@@ -85,35 +85,6 @@ HRESULT OggReader::Open(char *name, WAVEFORMATEX *wfx) {
     return E_FAIL;
 }
 
-// from lb1 lib/libvorbis/lib/floor0.c
-void Unk_0054d3f0(void) {
-}
-
-// from lb1 lib/libvorbis/lib/floor0.c
-void Unk_0054d400(void) {
-}
-
-extern float FUN_00931888_table[33];
-
-extern float FUN_00931888_table[33];
-
-extern float FUN_00931888_table[33];
-
-extern float FUN_00931888_table[33];
-
-// from lb1 lib/libvorbis/lib/floor0.c
-float FUN_0054d4c0(int i) {
-    return FUN_00931888_table[i];
-}
-
-// from lb1 lib/libvorbis/lib/lsp.c
-void Unk_0054e190(void) {
-}
-
-// from lb1 lib/libvorbis/lib/lsp.c
-void Unk_0054e1a0(const char *fmt, ...) {
-}
-
 u32 OggReader::GetSize() {
     if (!flag) {
         return WavReader::GetSize();

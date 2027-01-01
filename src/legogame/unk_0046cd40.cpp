@@ -159,6 +159,36 @@ static void VuVecSet_0046d720(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
     output->w = w;
 }
 
+static void Unk_lb1x00478190(void) {
+}
+struct IndexEntryView;
+void edSpline_RegisterSplineTypes(struct IndexEntryView *entries);
+
+struct IndexEntryView {
+    char *name; // 0x00
+    i32 *idx;   // 0x04
+};
+
+extern IndexEntryView dat_lb1x0093c674[5];
+extern i32 g_unk00ad2c74;
+extern i32 dat_lb1x009c51d8[4];
+extern i32 dat_00ad2c68;
+extern i32 g_unk00ad2c70;
+extern i32 g_unklb1x00ad0fd4;
+
+// from lb1 batman/status_unk.cpp
+void Status_LoadVec(void) {
+    if (0) {
+        // Called somewhere in this object and optimised out; where isn't known.
+        Unk_lb1x00478190();
+    }
+    edSpline_RegisterSplineTypes(dat_lb1x0093c674);
+    g_unk00ad2c74 = dat_lb1x009c51d8[1];
+    dat_00ad2c68 = dat_lb1x009c51d8[2];
+    g_unk00ad2c70 = dat_lb1x009c51d8[0];
+    g_unklb1x00ad0fd4 = dat_lb1x009c51d8[3];
+}
+
 void Unk_InlineUser_0046d720(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
     VuVecSet_0046d720(v, x, y, z, w);
 }
@@ -249,6 +279,123 @@ void FUN_0046e0b0(Unk478810Obj *obj) {
             }
         }
     }
+}
+
+struct STATUSPACKET_s;
+typedef struct STATUSPACKET_s STATUSPACKET_s;
+struct MISSIONDATA_s;
+
+struct STATUS_STAGE_s {                                                                          // size 0x20
+    void (*draw_callback)(struct STATUS_STAGE_s *arg0, struct STATUSPACKET_s *arg1, i32 arg2);   // 0x00
+    void (*update_callback)(struct STATUS_STAGE_s *arg0, struct STATUSPACKET_s *arg1, f32 arg2); // 0x04
+    void (*skip_callback)(struct STATUS_STAGE_s *arg0, struct STATUSPACKET_s *arg1);             // 0x08
+    i32 type;                                                                                    // 0x0c
+    i16 panel_object;  // 0x10 level object drawn on the background grid
+    u8 shown;          // 0x12
+    u8 pad_13;         // 0x13
+    i32 step;          // 0x14
+    f32 step_time;     // 0x18
+    f32 step_duration; // 0x1c
+};
+
+struct STATUSPACKET_s {
+    void *lsw_packet;                                         // 0x00
+    i32 (*init_callback)(void *world, STATUSPACKET_s *p);     // 0x04
+    void *callback_8;                                         // 0x08
+    void *callback_c;                                         // 0x0c
+    void (*draw_background_callback)(STATUSPACKET_s *packet); // 0x10
+    void (*area_callback)(struct AREADATA_s *area);           // 0x14
+    void (*completed_callback)(STATUSPACKET_s *p);            // 0x18
+    void (*final_callback)(STATUSPACKET_s *p);                // 0x1c
+    struct AREADATA_s *area;                                  // 0x20
+    struct EDATA_s *episode;                                  // 0x24
+    u32 *score;                                               // 0x28
+    struct MISSIONDATA_s *mission;                            // 0x2c
+    char rumble0[0x14];                                       // 0x30
+    char rumble1[0x14];                                       // 0x44
+    f32 area_time;                                            // 0x58
+    f32 collected_score;                                      // 0x5c
+    f32 true_hero_target;                                     // 0x60
+    f32 true_hero_percent;                                    // 0x64
+    f32 previous_best_time;                                   // 0x68
+    f32 new_best_time;                                        // 0x6c
+    f32 elapsed_time;                                         // 0x70
+    f32 f74;                                                  // 0x74
+    u32 previous_best_score;                                  // 0x78
+    u32 new_best_score;                                       // 0x7c
+    u32 original_score;                                       // 0x80
+    u32 reward_score;                                         // 0x84
+    u32 time_reward_score;                                    // 0x88
+    u32 final_reward_score;                                   // 0x8c
+    u32 coins_remaining[2];                                   // 0x90
+    u32 coins_collected[2];                                   // 0x98
+    i32 new_minikits;                                         // 0xa0
+    i32 fa4;                                                  // 0xa4
+    u32 fa8;                                                  // 0xa8
+    i16 player_models[2];                                     // 0xac
+    u8 player_active[2];                                      // 0xb0
+    u8 challenge_state;                                       // 0xb2
+    u8 mission_state;                                         // 0xb3
+    f32 superstory_time;                                      // 0xb4
+    u32 superstory_score;                                     // 0xb8
+
+    union { // 0xbc
+
+        struct {
+            u32 init : 1;
+            u32 f1 : 1;
+            u32 true_hero : 1;
+            u32 next_in_chapter : 1;
+            u32 minikit_gold : 1;
+            u32 bonus_winner : 1;
+            u32 free_play : 1;
+            u32 vehicle : 1;
+            u32 bonus : 1;
+            u32 super_bonus : 1;
+            u32 super_story : 1;
+            u32 paused : 1;
+            u32 f12 : 1;
+        } flags;
+
+        u32 flag_bits;
+    }; // 0xbc
+
+    u8 status_flags;          // 0xc0
+    u8 minikit_count;         // 0xc1
+    u8 minikit_current;       // 0xc2
+    u8 minikit_max;           // 0xc3
+    u8 fc4;                   // 0xc4
+    u8 stage_count;           // 0xc5
+    i8 current;               // 0xc6
+    char padc7;               // 0xc7
+    u8 choice;                // 0xc8
+    u8 newly_completed;       // 0xc9
+    u8 previous_completion;   // 0xca
+    u8 previous_gold_bricks;  // 0xcb
+    u8 displayed_gold_bricks; // 0xcc
+    u8 completion_shown;      // 0xcd
+    i8 pending_area;          // 0xce
+    u8 padcf[0xd0 - 0xcf];
+    i8 stage_types[0x28];   // 0xd0
+    u8 stage_enabled[0x28]; // 0xf8
+    i8 chapter;             // 0x120
+    char pad121;            // 0x121
+    i16 area_id;            // 0x122
+    i16 next_area;          // 0x124
+    i8 episode_id;          // 0x126
+    u8 pad127[0x12a - 0x127];
+    STATUS_STAGE_s *previous2;  // 0x12a
+    STATUS_STAGE_s *previous;   // 0x12e
+    STATUS_STAGE_s *stage;      // 0x132
+    STATUS_STAGE_s *next_stage; // 0x136
+    i16 messages[16];           // 0x13a
+};
+struct StatusPacket64;
+extern "C" void NextStatusStage(StatusPacket64 *packet);
+
+// from lb1 batman/unk_004782f0.cpp
+void FUN_0046e6c0(i32 unused, STATUSPACKET_s *packet) {
+    NextStatusStage((struct StatusPacket64 *)packet);
 }
 
 struct Unk478900Sel {
@@ -587,19 +734,6 @@ void FUN_00470730(Unk47e300State *stage, void *packet, f32 elapsed) {
             break;
     }
 }
-
-struct STATUS_STAGE_s {                                                                          // size 0x20
-    void (*draw_callback)(struct STATUS_STAGE_s *arg0, struct STATUSPACKET_s *arg1, i32 arg2);   // 0x00
-    void (*update_callback)(struct STATUS_STAGE_s *arg0, struct STATUSPACKET_s *arg1, f32 arg2); // 0x04
-    void (*skip_callback)(struct STATUS_STAGE_s *arg0, struct STATUSPACKET_s *arg1);             // 0x08
-    i32 type;                                                                                    // 0x0c
-    i16 panel_object;  // 0x10 level object drawn on the background grid
-    u8 shown;          // 0x12
-    u8 pad_13;         // 0x13
-    i32 step;          // 0x14
-    f32 step_time;     // 0x18
-    f32 step_duration; // 0x1c
-};
 
 typedef struct STATUS_STAGE_s STATUS_STAGE_s;
 

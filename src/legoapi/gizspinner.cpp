@@ -447,7 +447,16 @@ struct BoltTypeKw_s {
     i8 reflect_type;
     u8 pad3e[0x40 - 0x3e];
     i32 rand_angle;
-    void (*fn[5])(struct bolt_s *);
+
+    union {
+        void (*fn[5])(struct bolt_s *);
+
+        struct {
+            u8 pad44_48[0x4];
+            u16 target_deg_near;
+        };
+    };
+
     u8 pad58[0x60 - 0x58];
     u64 flags;
     i16 sfx_shoot;
@@ -469,12 +478,32 @@ struct Unk_GameObject112c {
 };
 
 struct GameObject_s {
-    u8 pad0[0x5c - 0x0];
+    u8 pad0[0x54 - 0x0];
+    struct CHARACTERDATA *p54;
+    u16 facing_angle;
+    u8 pad5a[0x5c - 0x5a];
     nuvec_s position; // 0x5c
     nuvec_s velocity; // 0x68
-    u8 pad74[0x1114 - 0x74];
+    u8 pad74[0x178 - 0x74];
+    nuvec_s collision_min;
+    nuvec_s collision_max;
+    u8 pad190[0x1dc - 0x190];
+    f32 radius;
+    u8 pad1e0[0x1fc - 0x1e0];
+    u32 flags1fc;
+    u8 pad200[0x257 - 0x200];
+    char b257;
+    u8 pad258[0x9a8 - 0x258];
+    struct TECHNO_s *techno;
+    u8 pad9ac[0x9c5 - 0x9ac];
+    char character_context;
+    u8 pad9c6[0x1114 - 0x9c6];
     struct Unk_GameObject112c *p112c; // 0x1114
-    u8 pad1118[0x15b0 - 0x1118];
+    u8 pad1118[0x112c - 0x1118];
+    struct SUIT_s *p112c_112c;
+    u8 pad1130[0x1288 - 0x1130];
+    u32 flags1288;
+    u8 pad128c[0x15b0 - 0x128c];
 };
 
 struct bolt {

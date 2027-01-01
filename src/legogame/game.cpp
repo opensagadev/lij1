@@ -620,7 +620,25 @@ extern "C" i32 GetRandomCoinType();
 extern "C" int qrand(void);
 
 struct GameObject_s {
-    u8 pad0[0x1fc - 0x0];
+    u8 pad0[0x54 - 0x0];
+    CHARACTERDATA *p54;
+    u8 pad58[0x5a - 0x58];
+    u16 movement_facing_angle;
+    nuvec_s position;
+    nuvec_s velocity;
+    u8 pad74[0x80 - 0x74];
+    nuvec_s collision_position;
+    u8 pad8c[0xa4 - 0x8c];
+    f32 scaled_radius;
+    u8 pada8[0xac - 0xa8];
+    f32 collision_radius;
+    u8 padb0[0x178 - 0xb0];
+    nuvec_s collision_min;
+    nuvec_s collision_max;
+    u8 pad190[0x1e0 - 0x190];
+    f32 height;
+    u8 pad1e4[0x1f8 - 0x1e4];
+    u32 flags1f8;
 
     union {
         u32 flags1fc;
@@ -638,7 +656,42 @@ struct GameObject_s {
         u8 b1fc;
     }; // 0x1fc
 
-    u8 pad200[0x1374 - 0x200];
+    nuvec_s v200;
+    u8 pad20c[0x24c - 0x20c];
+    char b24c;
+    u8 pad24d[0x257 - 0x24d];
+    char b257;
+    u8 pad258[0x259 - 0x258];
+    u8 object_id;
+    u8 pad25a[0x290 - 0x25a];
+    u32 u290;
+    u8 pad294[0x3cc - 0x294];
+    u8 b3cc;
+    u8 b3cd;
+    u8 pad3ce[0x3e8 - 0x3ce];
+    AIPATHINFO path_info;
+    u8 pad404[0x490 - 0x404];
+    u32 u490;
+    u8 pad494[0x9c5 - 0x494];
+    char character_context;
+    u8 pad9c6[0x1114 - 0x9c6];
+    struct GAMEPAD_s *p1114;
+    u8 pad1118[0x112c - 0x1118];
+    struct SUIT_s *p112c;
+    u8 pad1130[0x1134 - 0x1130];
+    struct TORPEDOPACKET_s *torpedo;
+    u8 pad1138[0x1140 - 0x1138];
+    struct GameObject_s *p1140;
+    u8 pad1144[0x1198 - 0x1144];
+    f32 f1198;
+    u8 pad119c[0x1288 - 0x119c];
+    u8 b1288;
+    u8 pad1289[0x129d - 0x1289];
+    u8 shield_hitpoints;
+    u8 shield_state;
+    u8 pad129f[0x12ae - 0x129f];
+    i8 blade;
+    u8 pad12af[0x1374 - 0x12af];
 
     union {
         u32 flags1410;
@@ -656,9 +709,25 @@ struct GameObject_s {
             u32 : 1;
             u32 not_with_party : 1;
         };
+
+        struct {
+            u32 : 25;
+            u32 b1410_25_1374 : 1;
+        };
     }; // 0x1374
 
-    u8 pad1378[0x15b0 - 0x1378];
+    u8 pad1378[0x138c - 0x1378];
+    u32 u138c;
+    u8 pad1390[0x13a0 - 0x1390];
+    struct AILOCATOR_s *doomed_escape_locator;
+    u8 pad13a4[0x1498 - 0x13a4];
+    f32 f1498;
+    u8 pad149c[0x150c - 0x149c];
+    i16 character_id;
+    u8 pad150e[0x1522 - 0x150e];
+    u8 hitpoints;
+    i8 current_hp;
+    u8 pad1524[0x15b0 - 0x1524];
 };
 struct UnkShadowObj;
 extern "C" void ConfigureComplexShadow(UnkShadowObj *object);
