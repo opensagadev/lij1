@@ -2935,6 +2935,7 @@ struct NuDeferredFilterGen : NuPostFilterGen {
     virtual void render();
     virtual void resetAll();
     virtual bool isEnabled();
+    virtual void template_blurLuminanceMap();
 
     NuDeferredFilterGen();
 
