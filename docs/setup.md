@@ -20,14 +20,14 @@ make setup                                                 # everything else, on
 ```
 
 `make setup` turns on the git hooks (`make hooks`), gets the compiler and wibo (`make vc8`), and installs the pinned
-Python packages of `tools/requirements.txt`, clang-format and clang-tidy among them, into `.venv/`. In an active
+Python packages of `tools/decomp-tools/requirements.txt`, clang-format and clang-tidy among them, into `.venv/`. In an active
 virtual environment it uses that one. Keep the environment active when you commit: the hooks run Python.
 
 Only for some tools:
 
 | tool | version | why |
 |---|---|---|
-| gdb | any | `tools/decomp.py c2trace` only |
+| gdb | any | `tools/decomp-tools/decomp.py c2trace` only |
 | lld | 17 or later | `make ghidra-import` only |
 | Ghidra and a JDK | 12.x, 25 | optional: the easiest way to read the original |
 
@@ -47,7 +47,7 @@ To keep them elsewhere, run `make vc8 TOOLCHAIN=FOLDER`, set `VC8`, `WINSDK6` an
 
 ### Flags
 
-`CFLAGS` in `tools/match.py` is the one place: `/O2 /Oy /GS /EHsc /MT /Gd /Gy /Z7`. C files have no
+`CFLAGS` in `tools/settings.py` is the one place: `/O2 /Oy /GS /EHsc /MT /Gd /Gy /Z7`. C files have no
 `/EHsc`, and most of libvorbis is built with `/GS-` ([below](#ogg-and-vorbis)). Do not use
 `/Zi`: it needs a helper process wibo cannot run.
 
@@ -61,7 +61,7 @@ the pin here.
 
 `make reference` fetches the newest [saga-pc](https://github.com/opensagadev/saga-pc) (TCS for PC) and
 [saga](https://github.com/opensagadev/saga) (TCS for Android), both GPL-3.0, into `build/reference/`. Run it again to
-update them. Set `SAGA_PC` or `SAGA` to use a checkout you already have. `tools/decomp.py saga NAME|0xADDR` prints a
+update them. Set `SAGA_PC` or `SAGA` to use a checkout you already have. `tools/decomp-tools/decomp.py saga NAME|0xADDR` prints a
 body, and `make new` inserts it; without them, both only know LIJ1. Copy, never include: our version has to
 follow LIJ1's layouts.
 
@@ -80,8 +80,8 @@ has the commits and the hash of every file.
 The exe names its version itself: `Xiph.Org libVorbis I 20070622` is 1.2.0. The licenses are in each folder's `COPYING`.
 
 The libvorbis core is compiled with `/GS-`; `vorbisfile.c` and libogg use the game's flags
-(`NO_GS` in `tools/match.py`). `lib/os.h` holds the one piece of inline assembly the checks allow,
-pinned by hash in `tools/manifest.py`.
+(`EXCEPTIONS` in `tools/settings.py`). `lib/os.h` holds the one piece of inline assembly the checks allow,
+pinned by hash in `tools/settings.py`.
 
 ## Editor
 

@@ -1,2 +1,2 @@
 # Function starts nothing in the exe points at, and the few it gets wrong. One
-# per line; tools/manifest.py starts() reads them.
+# per line; tools/decomp-tools/decomp.py manifest starts() reads them.
