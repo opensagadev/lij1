@@ -1,4 +1,4 @@
-// gameapi/bolts_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/bolts_unk.cpp: ported from lb1.
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>

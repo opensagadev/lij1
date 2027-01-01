@@ -1,4 +1,4 @@
-// legoapi/ripples.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/ripples.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/misc/gamemain.h"
 #include "legoapi/world/world_shared.h"

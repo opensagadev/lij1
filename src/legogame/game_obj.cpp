@@ -1,4 +1,4 @@
-// legogame/game_obj.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/game_obj.cpp: ported from saga-pc.
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/motion/gameanim.h"
 #include <string.h>

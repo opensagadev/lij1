@@ -1,4 +1,4 @@
-// nu2api/nu3d/numotionaccumfilter_gen_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/numotionaccumfilter_gen_unk.cpp: ported from lb1.
 // nu2api/nu3d: NuMotionAccumFilterGen (RTTI vtable 0x897cac; saga
 // nupostfilter_generic.cpp). File name by analogy with the
 // nuprocesscolourfilter_gen.cpp anchor at 0x701e80; unproven.

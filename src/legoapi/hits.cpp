@@ -1,4 +1,4 @@
-// legoapi/hits.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/hits.cpp: ported from saga-pc.
 #include "legoapi/characters/core/character.h"
 #include "legoapi/items/objects/gameobjects.h"
 #include <stdlib.h>

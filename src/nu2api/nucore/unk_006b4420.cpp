@@ -1,4 +1,4 @@
-// nu2api/nucore/unk_006b4420.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nucore/unk_006b4420.cpp: ported from lb1.
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>

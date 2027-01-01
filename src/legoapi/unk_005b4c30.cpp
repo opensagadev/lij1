@@ -1,4 +1,4 @@
-// legoapi/worldinfo.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/worldinfo.cpp: from saga-pc's file of that name.
 #include <new>
 #include "decomp.h"
 #include "legoapi/world/world_shared.h"

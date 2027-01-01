@@ -1,4 +1,4 @@
-// legoapi/charconfig.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/charconfig.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/characters/core/charconfig.h"
 #include "legoapi/characters/motion/move.h"

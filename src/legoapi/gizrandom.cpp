@@ -1,4 +1,4 @@
-// legoapi/gizrandom.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/gizrandom.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/characters/motion/move.h"
 #include "legoapi/core/input/qrand.h"

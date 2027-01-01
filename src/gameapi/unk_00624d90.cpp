@@ -1,4 +1,4 @@
-// gameapi/unk_00624d90.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_00624d90.cpp: ported from lb1.
 // gameapi/unk_lb1x00651200.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 

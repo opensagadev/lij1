@@ -1,4 +1,4 @@
-// gameapi/unk_005eb0c0.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_005eb0c0.cpp: ported from lb1.
 
 #include "lb1/gameapi/area_unk.h"
 #include "lb1/gameapi/gameapi_types.h"

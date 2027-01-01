@@ -1,4 +1,4 @@
-// legogame/batman_gameai.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/batman_gameai.cpp: ported from saga-pc.
 #include "legoapi/world/levels/levels.h"
 #include "nu2api/nucore/nuvuvec.h"
 

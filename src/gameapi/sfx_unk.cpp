@@ -1,4 +1,4 @@
-// gameapi/sfx_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/sfx_unk.cpp: ported from lb1.
 #include "lb1/nu2api/numusic/sfx_id.h"
 #include "lb1/gameapi/gameapi_types.h"
 #include <stdio.h>

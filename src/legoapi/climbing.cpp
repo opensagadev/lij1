@@ -1,4 +1,4 @@
-// legoapi/climbing.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/climbing.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/characters/motion.h"
 #include "legoapi/characters/motion/animation_ids.h"

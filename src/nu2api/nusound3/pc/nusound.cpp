@@ -1,4 +1,4 @@
-// nu2api/nusound3/pc/nusound.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// nu2api/nusound3/pc/nusound.cpp: from saga-pc's file of that name.
 #include "decomp.h"
 #include "gameapi/edtools/edui.h"
 #include "nu2api/nu3d/nu3d_includes.h"

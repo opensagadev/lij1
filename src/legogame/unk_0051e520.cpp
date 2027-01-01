@@ -1,4 +1,4 @@
-// legogame/unk_0051e520.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/unk_0051e520.cpp: ported from lb1.
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>

@@ -1,4 +1,4 @@
-// nu2api/numaths.c: from saga-pc's file of that name (tools/mapping/port.py).
+// nu2api/numaths.c: from saga-pc's file of that name.
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/nuwin32/d3dCalls.h"
 #include <xmmintrin.h>

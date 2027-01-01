@@ -1,4 +1,4 @@
-// legoapi/camera.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/camera.cpp: from saga-pc's file of that name.
 #include "legoapi/ai/game/creature.h"
 #include "legoapi/characters/motion.h"
 #include "legoapi/core/input/qrand.h"

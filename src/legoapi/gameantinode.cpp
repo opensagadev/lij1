@@ -1,4 +1,4 @@
-// legoapi/gameantinode.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/gameantinode.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/ai/game/gameantinode.h"

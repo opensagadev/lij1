@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_00673ec0.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_00673ec0.cpp: ported from lb1.
 #include "lb1/nu2api/numath/nutrig_unk.h"
 extern f32 PCShaderWaterThetaStep;
 

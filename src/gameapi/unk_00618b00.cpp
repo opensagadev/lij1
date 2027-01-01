@@ -1,4 +1,4 @@
-// gameapi/unk_00618b00.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_00618b00.cpp: ported from lb1.
 #include "lb1/nu2api/numath/nuvec_api.h"
 extern u32 g_unk00acc690;
 extern u32 *g_unk00ad17f4;

@@ -1,4 +1,4 @@
-// legogame/techno.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/techno.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/props/objects/techno.h"
 #include "legoapi/world/world_shared.h"

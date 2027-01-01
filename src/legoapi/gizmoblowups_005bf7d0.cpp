@@ -1,4 +1,4 @@
-// legoapi/gizmoblowups_005bf7d0.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/gizmoblowups_005bf7d0.cpp: ported from saga-pc.
 #include <new>
 #include "gamelib/util/Utilities.h"
 #include "legoapi/characters/motion.h"

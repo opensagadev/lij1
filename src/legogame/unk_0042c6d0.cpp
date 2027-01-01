@@ -1,4 +1,4 @@
-// legogame/unk_0042c6d0.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/unk_0042c6d0.cpp: ported from lb1.
 #include "lb1/legogame/game_types.h"
 struct WORLDINFO_s;
 

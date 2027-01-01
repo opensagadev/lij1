@@ -1,4 +1,4 @@
-// gameapi/edtoolsall.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// gameapi/edtoolsall.cpp: from saga-pc's file of that name.
 #include "gameapi/edtools/edfile.h"
 #include "nu2api/nufile/nufilepak.h"
 #include "nu2api/nucore/nupad.h"

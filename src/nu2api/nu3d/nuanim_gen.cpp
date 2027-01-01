@@ -1,4 +1,4 @@
-// nu2api/nu3d/nuanim_gen.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/nuanim_gen.cpp: ported from lb1.
 #include <xmmintrin.h>
 #include "lb1/nu2api/nucore/nufile.h"
 #include "lb1/nu2api/numath/numath_types.h"

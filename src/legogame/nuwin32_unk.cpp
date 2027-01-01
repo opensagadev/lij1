@@ -1,4 +1,4 @@
-// legogame/nuwin32_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/nuwin32_unk.cpp: ported from lb1.
 #include "lb1/nu2api/nucore/numem.h"
 #include <stddef.h>
 #include <stdio.h>

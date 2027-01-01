@@ -1,4 +1,4 @@
-// legogame/unk_004b5c40.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/unk_004b5c40.cpp: ported from lb1.
 #include "lb1/gameapi/gamepads_unk.h"
 #include "lb1/gameapi/menu_unk.h"
 #include "lb1/legogame/game_types.h"

@@ -1,4 +1,4 @@
-// legoapi/gamepads.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/gamepads.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/characters/core/players.h"
 #include "legoapi/core/input/gamepads.h"

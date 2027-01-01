@@ -1,4 +1,4 @@
-// legoapi/missions.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/missions.cpp: from saga-pc's file of that name.
 #include <new>
 #include "legoapi/items/base/collection.h"
 #include "legoapi/items/objects/gameobjects.h"

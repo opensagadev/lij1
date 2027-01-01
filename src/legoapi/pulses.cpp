@@ -1,4 +1,4 @@
-// legoapi/pulses.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/pulses.cpp: ported from saga-pc.
 #include "legoapi/items/fx/pulses.h"
 #include "legoapi/render/fx.h"
 #include "legoapi/world/world_shared.h"

@@ -1,4 +1,4 @@
-// gameapi/lighting_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/lighting_unk.cpp: ported from lb1.
 
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/nu2api/numath/numtx_api.h"

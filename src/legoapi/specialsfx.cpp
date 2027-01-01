@@ -1,4 +1,4 @@
-// legoapi/specialsfx.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/specialsfx.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/core/config/cheats.h"

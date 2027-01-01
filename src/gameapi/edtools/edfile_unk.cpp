@@ -1,4 +1,4 @@
-// gameapi/edtools/edfile_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/edtools/edfile_unk.cpp: ported from lb1.
 
 #include "lb1/nu2api/numath/nuvec.h"
 #include <stdarg.h>

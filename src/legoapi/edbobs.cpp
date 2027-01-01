@@ -1,4 +1,4 @@
-// legoapi/edbobs.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/edbobs.cpp: from saga-pc's file of that name.
 #include <new>
 #include "legoapi/legoapi_types.h"
 #include "nu2api/nu3d/nurndr.h"

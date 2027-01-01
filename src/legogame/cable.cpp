@@ -1,4 +1,4 @@
-// legogame/cable.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/cable.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/world/levels/levels.h"
 #include <math.h>

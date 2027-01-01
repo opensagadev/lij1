@@ -1,4 +1,4 @@
-// legogame/missions.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/missions.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/edptl.h"
 #include "legoapi/characters/core/players.h"

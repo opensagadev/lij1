@@ -1,4 +1,4 @@
-// nu2api/nusound_music.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// nu2api/nusound_music.cpp: from saga-pc's file of that name.
 #include "legoapi/items/collect/bolts.h"
 #include "nu2api/nu3d/nuqfnt.h"
 #include "nu2api/nucore/nustring.h"

@@ -1,4 +1,4 @@
-// legogame/torpedo.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/torpedo.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/gizmo/object/gizmoblowups.h"
 #include "legoapi/gizmos/object/gizobstacles.h"

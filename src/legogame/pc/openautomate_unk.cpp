@@ -1,4 +1,4 @@
-// legogame/pc/openautomate_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/pc/openautomate_unk.cpp: ported from lb1.
 
 #include <math.h>
 #include <stdio.h>

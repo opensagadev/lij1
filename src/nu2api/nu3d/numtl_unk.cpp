@@ -1,4 +1,4 @@
-// nu2api/nu3d/numtl_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/numtl_unk.cpp: ported from lb1.
 #include "lb1/nu2api/nucore/nuthread.h"
 #include "lb1/nu2api/numath/nufloat.h"
 #include "lb1/nu2api/numath/nutrig.h"

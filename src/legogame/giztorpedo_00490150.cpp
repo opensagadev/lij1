@@ -1,4 +1,4 @@
-// legogame/giztorpedo_00490150.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/giztorpedo_00490150.cpp: ported from saga-pc.
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/gizmo/object/giztorpedo.h"
 #include "legoapi/misc/gamemain.h"

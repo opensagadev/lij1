@@ -1,4 +1,4 @@
-// legogame/gizactions_0047ec70.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/gizactions_0047ec70.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "legoapi/audio/radio.h"

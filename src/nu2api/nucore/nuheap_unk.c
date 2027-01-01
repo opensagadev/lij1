@@ -1,4 +1,4 @@
-// nu2api/nucore/nuheap_unk.c: ported from lb1 (tools/mapping/port.py).
+// nu2api/nucore/nuheap_unk.c: ported from lb1.
 
 #include "lb1/nu2api/nucore/common.h"
 #include <stddef.h>

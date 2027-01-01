@@ -1,4 +1,4 @@
-// nu2api/nuwin32/d3dApiCalls.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// nu2api/nuwin32/d3dApiCalls.cpp: from saga-pc's file of that name.
 #include "nu2api/nucore/nuapi.h"
 #include "nu2api/nucore/nuthread.h"
 #include "nu2api/numath/nufloat.h"

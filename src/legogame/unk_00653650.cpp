@@ -1,4 +1,4 @@
-// legogame/unk_00653650.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/unk_00653650.cpp: ported from lb1.
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "nu2api/nucore/nuvuvec.h"

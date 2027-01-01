@@ -1,4 +1,4 @@
-// legoapi/particles.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/particles.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/edptl.h"
 #include "legoapi/render/fx.h"

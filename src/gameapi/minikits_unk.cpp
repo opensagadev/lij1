@@ -1,4 +1,4 @@
-// gameapi/minikits_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/minikits_unk.cpp: ported from lb1.
 #include "lb1/gameapi/gamemsg_unk.h"
 #include <stddef.h>
 

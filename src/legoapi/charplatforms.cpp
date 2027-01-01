@@ -1,4 +1,4 @@
-// legoapi/charplatforms.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/charplatforms.cpp: from saga-pc's file of that name.
 #include <new>
 #include "legoapi/world/world_shared.h"
 #include "nu2api/nucore/nuvuvec.h"

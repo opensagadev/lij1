@@ -1,4 +1,4 @@
-// nu2api/numusic/sfx_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/numusic/sfx_unk.cpp: ported from lb1.
 
 #include "lb1/nu2api/gamelib/crc_unk.h"
 #include "lb1/nu2api/nucore/numem.h"

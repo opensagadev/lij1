@@ -1,4 +1,4 @@
-// legoapi/worldinfo.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/worldinfo.cpp: ported from saga-pc.
 #include <new>
 #include "decomp.h"
 #include "gameapi/edtools/edanim_internal.h"

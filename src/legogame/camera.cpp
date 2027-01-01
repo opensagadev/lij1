@@ -1,4 +1,4 @@
-// legogame/camera.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/camera.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/misc/utilities.h"
 #include "nu2api/nucore/nuvuvec.h"

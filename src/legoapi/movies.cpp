@@ -1,4 +1,4 @@
-// legoapi/movies.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/movies.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/menus/screens/movies.h"
 #include "nu2api/nucore/nustring.h"

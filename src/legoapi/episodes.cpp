@@ -1,4 +1,4 @@
-// legoapi/episodes.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/episodes.cpp: from saga-pc's file of that name.
 #include <new>
 #include "legoapi/world/levels/episode.h"
 #include "nu2api/nucore/nuvuvec.h"

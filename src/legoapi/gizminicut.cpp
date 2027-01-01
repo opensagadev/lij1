@@ -1,4 +1,4 @@
-// legoapi/gizminicut.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/gizminicut.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/gizmo/base/gizmo.h"

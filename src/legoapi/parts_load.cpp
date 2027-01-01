@@ -1,4 +1,4 @@
-// legoapi/parts_load.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/parts_load.cpp: ported from saga-pc.
 #include "gameapi/edpart.h"
 #include "legoapi/world/level.h"
 #include "legoapi/world/world_shared.h"

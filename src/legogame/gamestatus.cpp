@@ -1,4 +1,4 @@
-// legogame/gamestatus.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/gamestatus.cpp: ported from saga-pc.
 #include <new>
 #include <stdio.h>
 #include "legoapi/gizmo/object/gizmopickup.h"

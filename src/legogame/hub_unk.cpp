@@ -1,4 +1,4 @@
-// legogame/hub_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/hub_unk.cpp: ported from lb1.
 #include "lb1/gameapi/gameapi_types.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"

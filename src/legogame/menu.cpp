@@ -1,4 +1,4 @@
-// legogame/menu.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legogame/menu.cpp: from saga-pc's file of that name.
 #include "gameapi/edptl.h"
 #include "gameframework/saveload.h"
 #include "legoapi/lib/text.h"

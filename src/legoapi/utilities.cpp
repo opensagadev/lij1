@@ -1,4 +1,4 @@
-// legoapi/utilities.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/utilities.cpp: from saga-pc's file of that name.
 #include "legoapi/core/config/cheat.h"
 #include "legoapi/gizmos/transport/grapples.h"
 #include "legoapi/misc/gamemain.h"

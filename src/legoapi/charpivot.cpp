@@ -1,4 +1,4 @@
-// legoapi/charpivot.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/charpivot.cpp: from saga-pc's file of that name.
 #include <new>
 #include "legoapi/characters/core/character.h"
 #include "nu2api/nucore/nuvuvec.h"

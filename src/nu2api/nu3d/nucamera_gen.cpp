@@ -1,4 +1,4 @@
-// nu2api/nu3d/nucamera_gen.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/nucamera_gen.cpp: ported from lb1.
 
 #include "lb1/nu2api/nu2api_types.h"
 #include "lb1/nu2api/numath/numtx_api.h"

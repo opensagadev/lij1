@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_00673d10.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_00673d10.cpp: ported from lb1.
 // nu2api/nu3d, file unknown: HLSLShaderBuilder (RTTI vtable 0x86f85c; Mac
 // HLSLShaderBuilder::*), buildHeader overloads.
 

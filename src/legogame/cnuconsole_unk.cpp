@@ -1,4 +1,4 @@
-// legogame/cnuconsole_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/cnuconsole_unk.cpp: ported from lb1.
 
 #include <d3d9.h>
 

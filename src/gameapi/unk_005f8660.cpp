@@ -1,4 +1,4 @@
-// gameapi/unk_005f8660.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_005f8660.cpp: ported from lb1.
 #include <stddef.h>
 #include "lb1/nu2api/numath/nuplane.h"
 

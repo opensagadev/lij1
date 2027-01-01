@@ -1,4 +1,4 @@
-// legoapi/grapples.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/grapples.cpp: ported from saga-pc.
 #include <new>
 #include <stdio.h>
 #include "legoapi/gizmos/transport/grapples.h"

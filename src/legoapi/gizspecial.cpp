@@ -1,4 +1,4 @@
-// legoapi/gizspecial.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/gizspecial.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/characters/motion/gameanim.h"
 #include "legoapi/gizmos/trigger/gizspecial.h"

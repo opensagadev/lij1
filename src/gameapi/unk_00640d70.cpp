@@ -1,4 +1,4 @@
-// gameapi/unk_00640d70.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_00640d70.cpp: ported from lb1.
 // gameapi/unk_lb1x006763d0.cpp: the Mac's Puzzle file (Puzzle_PreLoad ..
 // Puzzle_Draw), real name unknown. It starts at 0x676300 with this file's
 // copies of the header statics and ends at 0x678b90.

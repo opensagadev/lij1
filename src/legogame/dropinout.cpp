@@ -1,4 +1,4 @@
-// legogame/dropinout.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/dropinout.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/actions/character/legoapi_tag.h"
 #include "legoapi/characters/core/character.h"

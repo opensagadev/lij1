@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_006db8f0.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_006db8f0.cpp: ported from lb1.
 // nu2api/nu3d: NuSSAOFilterGen (RTTI vtable 0x897dc4; saga
 // nupostfilter_generic.cpp). File boundary unproven.
 

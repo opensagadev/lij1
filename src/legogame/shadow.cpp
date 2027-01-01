@@ -1,4 +1,4 @@
-// legogame/shadow.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/shadow.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/actions/character/suit.h"
 #include "legoapi/characters/core/players.h"

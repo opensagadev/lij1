@@ -1,4 +1,4 @@
-// legogame/pc/d3dCore.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/pc/d3dCore.cpp: ported from lb1.
 #include <d3d9.h>
 
 #include "lb1/nu2api/nucore/numem.h"

@@ -1,4 +1,4 @@
-// nu2api/nu3d/nuprocesscolourfilter_gen.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/nuprocesscolourfilter_gen.cpp: ported from lb1.
 // nu2api/nu3d/nuprocesscolourfilter_gen.cpp: leaked __FILE__ at 0x701e80.
 // NuProcessColourFilterGen (RTTI vtable 0x897cfc; saga
 // nupostfilter_generic.cpp).

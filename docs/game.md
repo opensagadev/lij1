@@ -6,8 +6,8 @@ from [saga-pc](https://github.com/opensagadev/saga-pc), its decompilation, and f
 
 ## Port whole files first
 
-`tools/mapping/port.py --list` ranks saga-pc's source files by how much of LIJ1 they already reproduce, and
-`tools/mapping/port.py FILE` ports one: every function in it that compiles to LIJ1's bytes, with the types, globals and headers they
+`tools/decomp-tools/decomp.py port --list` ranks saga-pc's source files by how much of LIJ1 they already reproduce, and
+`tools/decomp-tools/decomp.py port FILE` ports one: every function in it that compiles to LIJ1's bytes, with the types, globals and headers they
 need. It reads the original. The steps of [the workflow](https://github.com/opensagadev/decomp-tools/blob/main/docs/workflow.md#one-function) are for what is left.
 
 saga-pc's bodies are for another game with the same compiler, [saga](https://github.com/opensagadev/saga)'s for another compiler too:

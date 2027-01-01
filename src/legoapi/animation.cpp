@@ -1,4 +1,4 @@
-// legoapi/animation.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/animation.cpp: ported from saga-pc.
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/motion/animation_ids.h"
 #include "legoapi/core/input/qrand.h"

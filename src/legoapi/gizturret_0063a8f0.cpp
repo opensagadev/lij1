@@ -1,4 +1,4 @@
-// legoapi/gizturret_0063a8f0.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/gizturret_0063a8f0.cpp: ported from saga-pc.
 #include <stdio.h>
 #include "gamelib/util/Utilities.h"
 #include "legoapi/characters/core/character.h"

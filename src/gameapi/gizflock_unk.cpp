@@ -1,4 +1,4 @@
-// gameapi/gizflock_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/gizflock_unk.cpp: ported from lb1.
 
 #define POW2(x) ((x) * (x))
 #define POW3(x) ((x) * POW2(x))

@@ -1,4 +1,4 @@
-// legoapi/text.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/text.cpp: from saga-pc's file of that name.
 #include <new>
 #include "gameapi/apitext.h"
 #include "legoapi/gizmos/transport/grapples.h"

@@ -1,4 +1,4 @@
-// legoapi/status_alternate.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/status_alternate.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/menus/core/text.h"
 #include "legoapi/misc/utilities.h"

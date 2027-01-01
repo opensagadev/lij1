@@ -1,4 +1,4 @@
-// legoapi/gamestructure.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/gamestructure.cpp: from saga-pc's file of that name.
 #include <new>
 #include "batman.h"
 #include "gameframework/saveload.h"

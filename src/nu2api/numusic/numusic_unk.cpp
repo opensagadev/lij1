@@ -1,4 +1,4 @@
-// nu2api/numusic/numusic_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/numusic/numusic_unk.cpp: ported from lb1.
 #include "lb1/nu2api/nufile/nufpar.h"
 #include "lb1/nu2api/numusic/numusic_types.h"
 #include <float.h>

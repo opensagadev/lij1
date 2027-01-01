@@ -1,4 +1,4 @@
-// gameapi/unk_0062ce40.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_0062ce40.cpp: ported from lb1.
 
 #include "lb1/nu2api/nu3d/nuspecial.h"
 

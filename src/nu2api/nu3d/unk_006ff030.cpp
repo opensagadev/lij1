@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_006ff030.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_006ff030.cpp: ported from lb1.
 #include <stdlib.h>
 #include "lb1/nu2api/numath/nuvec4.h"
 #include "lb1/nu2api/nu3d/nu3d_types.h"

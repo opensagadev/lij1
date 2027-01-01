@@ -1,4 +1,4 @@
-// legoapi/cheats.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/cheats.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/characters/core/players.h"
 #include "nu2api/nucore/nuvuvec.h"

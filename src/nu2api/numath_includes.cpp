@@ -1,5 +1,4 @@
-// nu2api/numath_includes.cpp: from saga-pc's file of that name
-// (tools/mapping/port.py).
+// nu2api/numath_includes.cpp: from saga-pc's file of that name.
 #include "nu2api/numath/numath_includes.h"
 #include "legoapi/items/collect/bolts.h"
 #include "legoapi/legoapi_types.h"

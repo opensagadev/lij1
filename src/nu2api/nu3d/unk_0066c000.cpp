@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_0066c000.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_0066c000.cpp: ported from lb1.
 // nu2api/nu3d, file unknown: ShaderBuilderGen (RTTI vtable 0x86f83c; Mac
 // ShaderBuilderGen::*).
 

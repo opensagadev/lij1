@@ -1,4 +1,4 @@
-// nu2api/nualloc.c: from saga-pc's file of that name (tools/mapping/port.py).
+// nu2api/nualloc.c: from saga-pc's file of that name.
 #include "nu2api/huffdecode.h"
 #include "nu2api/nualloc.h"
 #include "nu2api/nucore/numem.h"

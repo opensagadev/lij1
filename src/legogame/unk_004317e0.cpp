@@ -1,4 +1,4 @@
-// legogame/game.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/game.cpp: ported from saga-pc.
 #include "legoapi/actions/combat/hits.h"
 #include "legoapi/actions/movement/pushing.h"
 #include "legoapi/ai/core/gameai.h"

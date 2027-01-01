@@ -1,4 +1,4 @@
-// legoapi/pushblocks_005ee980.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/pushblocks_005ee980.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/actions/movement/pushblocks.h"
 #include "legoapi/characters/motion/contexts.h"

@@ -1,4 +1,4 @@
-// gameapi/ai/aisys/AIBugPit.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/ai/aisys/AIBugPit.cpp: ported from lb1.
 
 #include "lb1/gameapi/ai/aisys/AIBugPit.h"
 #include "lb1/nu2api/nucore/numem.h"

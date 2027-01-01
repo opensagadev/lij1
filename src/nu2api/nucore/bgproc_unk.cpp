@@ -1,4 +1,4 @@
-// nu2api/nucore/bgproc_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nucore/bgproc_unk.cpp: ported from lb1.
 struct nulst_s;
 struct nulstnode_s;
 

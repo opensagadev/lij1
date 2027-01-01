@@ -1,4 +1,4 @@
-// legoapi/giztimers.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/giztimers.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/core/input/qrand.h"

@@ -1,4 +1,4 @@
-// legoapi/fighting.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/fighting.cpp: ported from saga-pc.
 #include "legoapi/characters/motion/contexts.h"
 #include "legoapi/core/input/gamepads.h"
 #include "legoapi/core/input/qrand.h"

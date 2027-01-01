@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_00673f50.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_00673f50.cpp: ported from lb1.
 // nu2api/nu3d/unk_lb1x0069c890.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 

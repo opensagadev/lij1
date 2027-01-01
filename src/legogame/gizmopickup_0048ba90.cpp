@@ -1,4 +1,4 @@
-// legogame/gizmopickup_0048ba90.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/gizmopickup_0048ba90.cpp: ported from saga-pc.
 #include <new>
 #include <stdio.h>
 #include "gameapi/edptl.h"

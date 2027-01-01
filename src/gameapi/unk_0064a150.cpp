@@ -1,4 +1,4 @@
-// gameapi/unk_0064a150.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_0064a150.cpp: ported from lb1.
 #include <math.h>
 #include <new>
 #include <stdio.h>
