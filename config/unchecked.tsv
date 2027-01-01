@@ -1,5 +1,5 @@
 # kind	digest	file	name   what src/ compiles that nothing compares with the original; docs/manifest.md
-# regenerate: tools/manifest.py allow (never automatically: a new line is a maintainer's word for it)
+# regenerate: tools/decomp-tools/decomp.py manifest allow (never automatically: a new line is a maintainer's word for it)
 pp	e610976634c5d213aa81157aad90bc5e	src/debug/diagnostics.h	else
 pp	37b7ef10b5754a926b6d897e89223caf	src/debug/diagnostics.h	ifdef SAGA_DEBUG
 pp	20d97dd90fb298c9d23a570f16874023	src/debug/diagnostics.h	ifndef STUBBED

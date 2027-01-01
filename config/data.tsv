@@ -1,4 +1,4 @@
-# globals whose address in the original is known: from a matched function's operand, data that points at it, or a // GLOBAL (tools/decomp.py linkstat, make refresh)
+# globals whose address in the original is known: from a matched function's operand, data that points at it, or a // GLOBAL (tools/decomp-tools/decomp.py linkstat, make refresh)
 # addr	size (- unless src/ defines it)	name	section	source
 0081dfd0	-	_PCAtan2RadianScale	.rdata	-
 0081dfe4	-	?g_unklb1x009ca98c@@3MA	.rdata	-
