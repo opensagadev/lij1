@@ -51,12 +51,12 @@ make match FUNC=0x0044bf40       # until it says matched
 make proof                       # format, match, check, README numbers: one verdict
 ```
 
-The details are in [setup](docs/setup.md) and [the workflow](docs/workflow.md).
+The details are in [setup](https://github.com/opensagadev/decomp-tools/blob/main/docs/setup.md) and [the workflow](https://github.com/opensagadev/decomp-tools/blob/main/docs/workflow.md).
 
 ## Contributing
 
-Read the [rules for a contribution](docs/workflow.md#rules-for-a-contribution) and the
-[source rules](docs/source-rules.md) before your first change. They also apply to AI agents.
+Read the [rules for a contribution](https://github.com/opensagadev/decomp-tools/blob/main/docs/workflow.md#rules-for-a-contribution) and the
+[source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md) before your first change. They also apply to AI agents.
 All other pages are listed in [docs/README.md](docs/README.md).
 
 A function that is close but not exact is welcome too: `make proof` records it as such in
@@ -76,4 +76,4 @@ distribute the original game or its assets, which remain the property of their r
 is not affiliated with or endorsed by TT Games, Lucasfilm, or the LEGO Group.
 
 The game has the open-source Ogg/Vorbis audio decoder built into it. Those sources are
-downloaded into the ignored `src/lib/`, under their own license; see [where they come from](docs/setup.md#ogg-and-vorbis).
+downloaded into the ignored `src/lib/`, under their own license; see [where they come from](docs/game.md#ogg-and-vorbis).
