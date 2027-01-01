@@ -1,4 +1,4 @@
-// legoapi/cutscenes_005fab90.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/cutscenes_005fab90.cpp: ported from saga-pc.
 #include <new>
 #include "batman.h"
 #include "legoapi/characters/core/character.h"

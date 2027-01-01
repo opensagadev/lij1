@@ -1,4 +1,4 @@
-// legogame/lsw_hub_ai.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/lsw_hub_ai.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/ai/game/lsw_hub_ai.h"
 #include "legoapi/gizmo/base/gizmessage.h"

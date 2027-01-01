@@ -1,4 +1,4 @@
-// nu2api/nucore/implode_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nucore/implode_unk.cpp: ported from lb1.
 // nu2api/nucore/implode.cpp (saga): ImplodeError..ImplodeHufDecodeStart, Mac
 // order.
 

@@ -1,4 +1,4 @@
-// gameapi/saveload_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/saveload_unk.cpp: ported from lb1.
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>

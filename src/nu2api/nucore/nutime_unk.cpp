@@ -1,4 +1,4 @@
-// nu2api/nucore/nutime_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nucore/nutime_unk.cpp: ported from lb1.
 // nu2api/nucore/nutime.cpp (saga), between the gcutscn.cpp and nupad_gen.cpp
 // anchors; identified by saga's bodies (no Mac symbols).
 

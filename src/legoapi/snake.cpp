@@ -1,4 +1,4 @@
-// legoapi/snake.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/snake.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/actions/character/snake.h"
 #include "legoapi/characters/motion.h"

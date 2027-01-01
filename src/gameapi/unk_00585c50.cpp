@@ -1,4 +1,4 @@
-// gameapi/unk_00585c50.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_00585c50.cpp: ported from lb1.
 #include "gameapi/job_unk.h"
 
 // This file was built without optimisation, the header's inline functions included.

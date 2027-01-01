@@ -1,4 +1,4 @@
-// legoapi/gizbuildit.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/gizbuildit.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/edtools/edfile.h"
 #include "gamelib/util/Utilities.h"

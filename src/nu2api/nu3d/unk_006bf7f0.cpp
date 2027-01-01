@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_006bf7f0.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_006bf7f0.cpp: ported from lb1.
 #include "lb1/nu2api/nu3d/nu3d_types.h"
 struct nueffecttex_s;
 extern nueffecttex_s *g_unk029ddcf8; // the back buffer's effect texture

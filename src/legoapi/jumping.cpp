@@ -1,4 +1,4 @@
-// legoapi/jumping.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/jumping.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/motion/animation_ids.h"

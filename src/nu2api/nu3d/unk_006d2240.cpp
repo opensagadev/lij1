@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_006d2240.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_006d2240.cpp: ported from lb1.
 #include "nu2api/numath/numtx.h"
 
 typedef struct nucamera_s { // size 0x6c

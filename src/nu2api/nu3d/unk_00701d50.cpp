@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_00701d50.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_00701d50.cpp: ported from lb1.
 #include "lb1/nu2api/nu3d/nu3d_types.h"
 #include <string.h>
 #include "lb1/nu2api/nu3d/nutex.h"

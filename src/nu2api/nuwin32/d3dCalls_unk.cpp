@@ -1,4 +1,4 @@
-// nu2api/nuwin32/d3dCalls_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nuwin32/d3dCalls_unk.cpp: ported from lb1.
 #include <d3d9.h>
 
 #include "lb1/nu2api/nucore/nufile.h"

@@ -1,4 +1,4 @@
-// nu2api/shader_parser_util.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// nu2api/shader_parser_util.cpp: from saga-pc's file of that name.
 /* The small out-of-line members of the shader lexer and parser: the slice and buffer helpers, the
  * operator precedence table, the declaration flags and semantics, and the include path. Retail keeps the
  * out-of-line copies of the parser header's inline helpers in this unit too. The file name is descriptive. */

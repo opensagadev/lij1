@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_00675040.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_00675040.cpp: ported from lb1.
 #include "lb1/nu2api/nu3d/shader_alloc_unk.h"
 #include <new>
 #include <stddef.h>

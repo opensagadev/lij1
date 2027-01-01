@@ -1,4 +1,4 @@
-// legogame/gizactions.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legogame/gizactions.cpp: from saga-pc's file of that name.
 #include <new>
 #include "legoapi/audio/radio.h"
 #include "legoapi/characters/motion/gameanim.h"

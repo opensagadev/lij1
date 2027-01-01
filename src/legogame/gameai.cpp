@@ -1,4 +1,4 @@
-// legogame/gameai.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/gameai.cpp: ported from saga-pc.
 #include "legoapi/ai/game/aipathcnxhelper.h"
 #include "legoapi/ai/game/starwars_gameai.h"
 #include "legoapi/characters/core/character.h"

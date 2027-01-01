@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_0058a100.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_0058a100.cpp: ported from lb1.
 // nu2api/nu3d, file unknown: NuFmvStreamPCBink (RTTI vtable 0x86873c; Mac
 // NuFmvStreamPCBink::*). Bink is called through function pointers.
 

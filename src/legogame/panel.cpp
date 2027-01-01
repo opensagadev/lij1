@@ -1,4 +1,4 @@
-// legogame/panel.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/panel.cpp: ported from saga-pc.
 #include "legoapi/characters/motion.h"
 #include "legoapi/gizmo/base/gizmo.h"
 #include "legoapi/menus/core/panel.h"

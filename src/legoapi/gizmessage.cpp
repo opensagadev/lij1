@@ -1,4 +1,4 @@
-// legoapi/gizmessage.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/gizmessage.cpp: from saga-pc's file of that name.
 #include <new>
 #include <stdio.h>
 #include "legoapi/gizmo/base/gizmessage.h"

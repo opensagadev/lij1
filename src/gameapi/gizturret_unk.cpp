@@ -1,4 +1,4 @@
-// gameapi/gizturret_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/gizturret_unk.cpp: ported from lb1.
 
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/legogame/worldinfo_unk.h"

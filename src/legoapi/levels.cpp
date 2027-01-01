@@ -1,4 +1,4 @@
-// legoapi/levels.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/levels.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/gizmos/fx/gizmopickups.h"
 #include "legoapi/render/core/screen.h"

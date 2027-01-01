@@ -1,4 +1,4 @@
-// legoapi/bolts.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/bolts.cpp: ported from saga-pc.
 #include "legoapi/core/input/qrand.h"
 #include "legoapi/items/collect/torpedo.h"
 #include "legoapi/lib/camera.h"

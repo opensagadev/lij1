@@ -1,4 +1,4 @@
-// legoapi/characters.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/characters.cpp: from saga-pc's file of that name.
 #include <stdio.h>
 #include <string.h>
 #include "legoapi/characters/core/character.h"

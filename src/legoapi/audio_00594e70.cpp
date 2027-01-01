@@ -1,4 +1,4 @@
-// legoapi/audio_00594e70.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/audio_00594e70.cpp: ported from saga-pc.
 #include "batman.h"
 #include "gameapi/edptl.h"
 #include "legoapi/characters/core/players.h"

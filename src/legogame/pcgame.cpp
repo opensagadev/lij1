@@ -1,4 +1,4 @@
-// legogame/pcgame.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/pcgame.cpp: ported from lb1.
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "nu2api/nucore/nuvuvec.h"

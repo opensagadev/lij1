@@ -1,4 +1,4 @@
-// nu2api/nuportal_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nuportal_unk.cpp: ported from lb1.
 #include <stddef.h>
 
 #include "lb1/nu2api/numath/numtx_api.h"

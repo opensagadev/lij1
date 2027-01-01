@@ -1,4 +1,4 @@
-// nu2api/nucore/nulist_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nucore/nulist_unk.cpp: ported from lb1.
 
 #include "lb1/nu2api/nucore/nulist.h"
 

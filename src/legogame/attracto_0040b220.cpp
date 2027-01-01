@@ -1,4 +1,4 @@
-// legogame/attracto_0040b220.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/attracto_0040b220.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/actions/character/suit.h"

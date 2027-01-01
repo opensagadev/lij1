@@ -1,4 +1,4 @@
-// gameapi/parts_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/parts_unk.cpp: ported from lb1.
 #include "lb1/gameapi/gamelib/terrain_init.h"
 #include <stddef.h>
 

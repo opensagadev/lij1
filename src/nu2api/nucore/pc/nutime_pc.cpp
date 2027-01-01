@@ -1,4 +1,4 @@
-// nu2api/nucore/pc/nutime_pc.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nucore/pc/nutime_pc.cpp: ported from lb1.
 // nu2api/nucore/pc/nutime_pc.cpp: the QueryPerformanceCounter layer under
 // nutime.cpp (saga's nutime_android.c names the *PS entry points).
 

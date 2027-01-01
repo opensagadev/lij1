@@ -1,4 +1,4 @@
-// legogame/game.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/game.cpp: ported from saga-pc.
 #include "batman.h"
 #include "legoapi/characters/core/character.h"
 #include "legoapi/gizmos/object/gizbuildits.h"

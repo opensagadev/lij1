@@ -1,4 +1,4 @@
-// legogame/starwars_gameai.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/starwars_gameai.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/core/input/gamepads.h"
 #include "gameapi/ai/aisys/gameaiscript.h"

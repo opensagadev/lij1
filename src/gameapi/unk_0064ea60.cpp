@@ -1,4 +1,4 @@
-// gameapi/unk_0064ea60.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_0064ea60.cpp: ported from lb1.
 #include "lb1/gameapi/gameapi_types.h"
 #include "nu2api/nucore/nuvuvec.h"
 

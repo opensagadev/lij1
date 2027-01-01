@@ -1,4 +1,4 @@
-// legogame/creature_004239a0.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/creature_004239a0.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "legoapi/actions/character/legoapi_tag.h"

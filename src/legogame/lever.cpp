@@ -1,4 +1,4 @@
-// legogame/lever.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/lever.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/gizmos/object/lever.h"
 #include "nu2api/nucore/nuvuvec.h"

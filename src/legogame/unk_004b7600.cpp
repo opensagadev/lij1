@@ -1,4 +1,4 @@
-// legogame/unk_004b7600.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/unk_004b7600.cpp: ported from lb1.
 #include <new>
 struct WORLDINFO_s;
 #include "lb1/nu2api/nu3d/numtl.h"

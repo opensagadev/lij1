@@ -1,4 +1,4 @@
-// nu2api/nu3d/nurndrstat_android_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/nurndrstat_android_unk.cpp: ported from lb1.
 #include "lb1/nu2api/numath/nufloat.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/nu2api/numath/nuvec4_state.h"

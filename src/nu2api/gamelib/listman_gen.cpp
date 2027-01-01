@@ -1,4 +1,4 @@
-// nu2api/gamelib/listman_gen.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/gamelib/listman_gen.cpp: ported from lb1.
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/gamelib/listman.h"
 #include <stddef.h>

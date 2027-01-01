@@ -1,4 +1,4 @@
-// legoapi/shovesys.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/shovesys.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/items/base/apiobject.h"
 #include "nu2api/nuanimation_gen.h"

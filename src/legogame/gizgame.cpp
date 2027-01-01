@@ -1,4 +1,4 @@
-// legogame/gizgame.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/gizgame.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/characters/core/character.h"
 #include "legoapi/characters/motion.h"

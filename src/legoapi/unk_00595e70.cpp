@@ -1,4 +1,4 @@
-// legoapi/audio.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/audio.cpp: from saga-pc's file of that name.
 #include "gameapi/edptl.h"
 #include "legoapi/characters/core/players.h"
 #include "legoapi/core/input/gamepads.h"

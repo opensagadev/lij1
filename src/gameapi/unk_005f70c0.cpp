@@ -1,4 +1,4 @@
-// gameapi/unk_005f70c0.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_005f70c0.cpp: ported from lb1.
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nutrig.h"
 #include "lb1/nu2api/numath/nuvec_api.h"

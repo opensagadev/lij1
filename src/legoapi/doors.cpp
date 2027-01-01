@@ -1,4 +1,4 @@
-// legoapi/doors.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/doors.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/characters/core/players.h"
 #include "legoapi/props/doors/door.h"

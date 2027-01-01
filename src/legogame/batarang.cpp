@@ -1,4 +1,4 @@
-// legogame/batarang.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/batarang.cpp: ported from saga-pc.
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
 

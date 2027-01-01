@@ -1,4 +1,4 @@
-// gameapi/backdrop_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/backdrop_unk.cpp: ported from lb1.
 #include <stddef.h>
 #include <string.h>
 #include <math.h>

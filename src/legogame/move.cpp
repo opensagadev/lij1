@@ -1,4 +1,4 @@
-// legogame/move.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/move.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/edptl.h"
 #include "legoapi/actions/character/tagging.h"

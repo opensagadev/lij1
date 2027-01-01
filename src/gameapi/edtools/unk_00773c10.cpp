@@ -1,4 +1,4 @@
-// gameapi/edtools/unk_00773c10.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/edtools/unk_00773c10.cpp: ported from lb1.
 #include <d3d9.h>
 
 #include "lb1/nu2api/nucore/numem.h"

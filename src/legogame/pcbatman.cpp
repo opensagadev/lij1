@@ -1,4 +1,4 @@
-// legogame/pcbatman.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/pcbatman.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/misc/buffers.h"
 #include "legoapi/core/input/gamepads.h"

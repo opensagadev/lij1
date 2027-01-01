@@ -1,4 +1,4 @@
-// legoapi/streaks.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/streaks.cpp: from saga-pc's file of that name.
 #include <new>
 #include "legoapi/actions/character/streaks.h"
 #include "legoapi/misc/gamemain.h"

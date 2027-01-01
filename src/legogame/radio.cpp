@@ -1,4 +1,4 @@
-// legogame/radio.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/radio.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/audio/radio.h"
 #include "legoapi/gizmo/base/gizmo.h"

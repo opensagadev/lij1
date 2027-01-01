@@ -1,4 +1,4 @@
-// nu2api/gamelib/crc_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/gamelib/crc_unk.cpp: ported from lb1.
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 #include <string.h>

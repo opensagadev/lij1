@@ -1,4 +1,4 @@
-// legoapi/gizbuildit.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// legoapi/gizbuildit.cpp: from saga-pc's file of that name.
 #include <new>
 #include "legoapi/characters/motion.h"
 #include "legoapi/characters/motion/gameanim.h"

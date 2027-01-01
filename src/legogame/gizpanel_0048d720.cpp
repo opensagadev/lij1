@@ -1,4 +1,4 @@
-// legogame/gizpanel_0048d720.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/gizpanel_0048d720.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/gizmos/object/gizpanel.h"

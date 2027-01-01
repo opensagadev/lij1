@@ -1,4 +1,4 @@
-// nu2api/nu3d_includes.cpp: ported from saga-pc (tools/mapping/port.py).
+// nu2api/nu3d_includes.cpp: ported from saga-pc.
 #include "nu2api/nucore/NuDynamicLight.h"
 
 #include <xmmintrin.h>

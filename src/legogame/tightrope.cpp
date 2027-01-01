@@ -1,4 +1,4 @@
-// legogame/tightrope.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/tightrope.cpp: ported from saga-pc.
 #include "legoapi/props/objects/tightrope.h"
 #include "nu2api/nucore/nuvuvec.h"
 

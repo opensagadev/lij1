@@ -1,4 +1,4 @@
-// legogame/traffic_0062d1c0.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/traffic_0062d1c0.cpp: ported from saga-pc.
 #include <new>
 #include "gamelib/util/Utilities.h"
 #include "legoapi/characters/motion/gameanim.h"

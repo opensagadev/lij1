@@ -1,4 +1,4 @@
-// nu2api/nucore_pc_includes.cpp: ported from saga-pc (tools/mapping/port.py).
+// nu2api/nucore_pc_includes.cpp: ported from saga-pc.
 #include <string.h>
 #include <stdarg.h>
 #include <stdio.h>

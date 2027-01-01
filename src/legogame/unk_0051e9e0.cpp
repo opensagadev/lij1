@@ -1,4 +1,4 @@
-// legogame/unk_0051e9e0.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/unk_0051e9e0.cpp: ported from lb1.
 #include "nu2api/nuwin32/pcapi.h"
 #include <float.h>
 #include <stddef.h>

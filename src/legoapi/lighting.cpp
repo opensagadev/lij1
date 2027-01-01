@@ -1,4 +1,4 @@
-// legoapi/lighting.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/lighting.cpp: ported from saga-pc.
 #include "legoapi/misc/gamemain.h"
 #include "legoapi/render/light/lighting.h"
 #include "legoapi/world/world_shared.h"

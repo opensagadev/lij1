@@ -1,4 +1,4 @@
-// nu2api/nu3d/pc/nutex_pc.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/pc/nutex_pc.cpp: ported from lb1.
 
 #include <d3d9.h>
 

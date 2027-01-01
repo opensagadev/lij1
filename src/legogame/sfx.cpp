@@ -1,4 +1,4 @@
-// legogame/sfx.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/sfx.cpp: ported from saga-pc.
 #include "legoapi/audio/sfx.h"
 #include "legoapi/world/levels.h"
 #include "legoapi/world/levels/levels.h"

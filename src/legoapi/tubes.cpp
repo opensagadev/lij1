@@ -1,4 +1,4 @@
-// legoapi/tubes.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/tubes.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/characters/motion/contexts.h"
 #include "legoapi/gizmo/base/gizmo.h"

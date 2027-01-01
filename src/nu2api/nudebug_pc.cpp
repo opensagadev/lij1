@@ -1,4 +1,4 @@
-// nu2api/nudebug_pc.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// nu2api/nudebug_pc.cpp: from saga-pc's file of that name.
 #include "nu2api/nudebug_pc.h"
 #include "nu2api/nuwin32/d3dCore.h"
 #include <stdarg.h>

@@ -1,4 +1,4 @@
-// gameapi/edtools/unk_0076b500.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/edtools/unk_0076b500.cpp: ported from lb1.
 // gameapi/edtools/unk_lb1x00795900.cpp: TU of unknown name between
 // job_occlusion.cpp and edstring.cpp, found by its header-static copies (the
 // functions after them are not matched yet).

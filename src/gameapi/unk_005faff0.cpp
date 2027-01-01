@@ -1,4 +1,4 @@
-// gameapi/unk_005faff0.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_005faff0.cpp: ported from lb1.
 // gameapi/, file unknown: HubAreaInfo_* / HubEpisodeInfo_* (Mac order:
 // HubAreaInfo_Set, _Get, _Init, _FindFromAreaIndex, _IsAreaOpen,
 // HubEpisodeInfo_Set, _Get, _Init, _FindFromEpisodeIndex).

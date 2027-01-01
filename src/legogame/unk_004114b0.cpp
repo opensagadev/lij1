@@ -1,4 +1,4 @@
-// legogame/unk_004114b0.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/unk_004114b0.cpp: ported from lb1.
 
 #define UAT(p, o, T) (*(T *)((char *)(p) + (o)))
 struct GameObject_s;

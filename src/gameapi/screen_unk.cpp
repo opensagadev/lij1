@@ -1,4 +1,4 @@
-// gameapi/screen_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/screen_unk.cpp: ported from lb1.
 // gameapi/, file unknown: saga legoapi/render/core/screen.cpp
 // (NeedScreenGrab, DrawStillScreen), 0x5a5990..
 

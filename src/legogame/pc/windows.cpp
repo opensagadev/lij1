@@ -1,4 +1,4 @@
-// legogame/pc/windows.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/pc/windows.cpp: ported from lb1.
 
 #include "lb1/nu2api/nucore/common.h"
 #include <string.h>

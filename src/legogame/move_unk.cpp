@@ -1,4 +1,4 @@
-// legogame/move_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/move_unk.cpp: ported from lb1.
 #include "lb1/gameapi/timer_unk.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/numtx_api.h"

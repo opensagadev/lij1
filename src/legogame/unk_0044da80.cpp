@@ -1,4 +1,4 @@
-// legogame/unk_0044da80.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/unk_0044da80.cpp: ported from lb1.
 
 #include "lb1/gameapi/ai/ai_types.h"
 #include "lb1/gameapi/ai/aisys_alloc.h"

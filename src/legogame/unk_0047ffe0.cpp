@@ -1,4 +1,4 @@
-// legogame/gizbombgen.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/gizbombgen.cpp: ported from saga-pc.
 #include <new>
 #include "legoapi/characters/motion/gameanim.h"
 #include "legoapi/gizmos/traps/gizbombgen.h"

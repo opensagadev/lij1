@@ -1,4 +1,4 @@
-// gameapi/definedlocators_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/definedlocators_unk.cpp: ported from lb1.
 #include "lb1/nu2api/nucore/nufile.h"
 #include "lb1/nu2api/nucore/nustring.h"
 extern char **DefinedLocatorNames;

@@ -1,4 +1,4 @@
-// nu2api/pc_options.cpp: ported from saga-pc (tools/mapping/port.py).
+// nu2api/pc_options.cpp: ported from saga-pc.
 #include "nu2api/nuwin32/pcapi.h"
 #include <stdio.h>
 #include <shlobj.h>

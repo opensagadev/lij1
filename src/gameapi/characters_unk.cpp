@@ -1,4 +1,4 @@
-// gameapi/characters_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/characters_unk.cpp: ported from lb1.
 #include "lb1/gameapi/gameapi_types.h"
 #include <stddef.h>
 #include <string.h>

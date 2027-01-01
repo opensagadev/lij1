@@ -1,4 +1,4 @@
-// legogame/gameaiscript_0044ebc0.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/gameaiscript_0044ebc0.cpp: ported from saga-pc.
 #define _CRT_SECURE_NO_DEPRECATE
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "gameapi/part.h"

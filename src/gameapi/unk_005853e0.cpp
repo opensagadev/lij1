@@ -1,4 +1,4 @@
-// gameapi/unk_005853e0.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_005853e0.cpp: ported from lb1.
 #include "lb1/gameapi/gameapi_types.h"
 #include <stddef.h>
 struct RTL_LIGHT;

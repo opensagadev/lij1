@@ -1,4 +1,4 @@
-// gameapi/unk_0063ac10.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/unk_0063ac10.cpp: ported from lb1.
 
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/legogame/worldinfo_unk.h"

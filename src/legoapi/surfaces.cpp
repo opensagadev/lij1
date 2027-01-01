@@ -1,4 +1,4 @@
-// legoapi/surfaces.cpp: ported from saga-pc (tools/mapping/port.py).
+// legoapi/surfaces.cpp: ported from saga-pc.
 #include "legoapi/items/objects/gameobjects.h"
 #include "legoapi/world/levels/levels.h"
 #include <string.h>

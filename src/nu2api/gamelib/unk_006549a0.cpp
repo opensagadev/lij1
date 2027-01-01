@@ -1,4 +1,4 @@
-// nu2api/gamelib/unk_006549a0.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/gamelib/unk_006549a0.cpp: ported from lb1.
 // nu2api/gamelib/unk_lb1x0067d2d0.cpp: TU of unknown name, found by its
 // header-static copies (the functions after them are not matched yet).
 

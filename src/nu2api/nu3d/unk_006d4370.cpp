@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_006d4370.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_006d4370.cpp: ported from lb1.
 // nu2api/nu3d, file unknown (between nugscn_dlist.cpp and numtl_dlist.cpp):
 // the PC post filters' initResources, which create their shader programs.
 // Classes and slot order from RTTI (NuPostFilterGen vtable 0x89766c) and

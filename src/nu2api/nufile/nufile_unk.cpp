@@ -1,4 +1,4 @@
-// nu2api/nufile/nufile_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nufile/nufile_unk.cpp: ported from lb1.
 // nu2api/nufile/nufile.cpp (saga): the typed readers over NuFileRead. PC
 // order is float, int, uint, short, ushort, char, uchar, wchar; the twins
 // (int/uint, short/ushort) compile identically, so which is which follows

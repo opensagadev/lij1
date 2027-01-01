@@ -1,4 +1,4 @@
-// legogame/legoapi_status.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/legoapi_status.cpp: ported from saga-pc.
 #include <new>
 #include <stdio.h>
 #include "batman.h"

@@ -1,4 +1,4 @@
-// nu2api/nucore/numemblk_gen.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nucore/numemblk_gen.cpp: ported from lb1.
 
 #include "lb1/nu2api/nucore/common.h"
 #include <string.h>

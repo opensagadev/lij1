@@ -1,4 +1,4 @@
-// nu2api/nu3d/unk_0058b2c0.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nu3d/unk_0058b2c0.cpp: ported from lb1.
 #include <d3d9.h>
 
 #include "lb1/nu2api/numath/nutrig_unk.h"

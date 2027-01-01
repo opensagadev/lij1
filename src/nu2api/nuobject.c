@@ -1,4 +1,4 @@
-// nu2api/nuobject.c: from saga-pc's file of that name (tools/mapping/port.py).
+// nu2api/nuobject.c: from saga-pc's file of that name.
 #include "nu2api/nu3d/nugeom.h"
 #include "nu2api/nuobject.h"
 

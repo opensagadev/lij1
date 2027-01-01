@@ -1,4 +1,4 @@
-// gameapi/gamepads_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// gameapi/gamepads_unk.cpp: ported from lb1.
 #include "lb1/gameapi/timer_unk.h"
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"

@@ -1,4 +1,4 @@
-// nu2api/nucore/nuerror_unk.cpp: ported from lb1 (tools/mapping/port.py).
+// nu2api/nucore/nuerror_unk.cpp: ported from lb1.
 #include "lb1/nu2api/nu2api_types.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include <stdarg.h>

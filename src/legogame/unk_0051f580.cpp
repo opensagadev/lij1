@@ -1,4 +1,4 @@
-// legogame/unk_0051f580.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/unk_0051f580.cpp: ported from lb1.
 #define _WIN32_WINNT 0x0501
 #include <stddef.h>
 #include <stdio.h>

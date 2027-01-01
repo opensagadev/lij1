@@ -1,4 +1,4 @@
-// legogame/pursuit.cpp: ported from saga-pc (tools/mapping/port.py).
+// legogame/pursuit.cpp: ported from saga-pc.
 #include <new>
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "legoapi/characters/motion/gameanim.h"

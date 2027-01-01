@@ -1,4 +1,4 @@
-// nu2api/platform_files.cpp: from saga-pc's file of that name (tools/mapping/port.py).
+// nu2api/platform_files.cpp: from saga-pc's file of that name.
 #include "nu2api/pc_options.h"
 #include <shlobj.h>
 #include <stdio.h>

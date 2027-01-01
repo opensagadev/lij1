@@ -1,4 +1,4 @@
-// legogame/unk_005fa270.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/unk_005fa270.cpp: ported from lb1.
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
 #include <string.h>

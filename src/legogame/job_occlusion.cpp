@@ -1,4 +1,4 @@
-// legogame/job_occlusion.cpp: ported from lb1 (tools/mapping/port.py).
+// legogame/job_occlusion.cpp: ported from lb1.
 #include "nu2api/nucore/nuvuvec.h"
 
 #pragma optimize("", off)
