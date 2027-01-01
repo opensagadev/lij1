@@ -35,6 +35,12 @@
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+f32 Fabs_005faaf0(f32 f) {
+    f32 result;
+    *(i32 *)&result = *(i32 *)&f & 0x7fffffff;
+    return result;
+}
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     CUT_LOAD_LIST_ENTRY *CutList = 0;
