@@ -74,7 +74,9 @@ struct GameObject_s { // size 0x1648
     i8 b9db; // 0x9db
     u8 pad9dc[0x112c - 0x9dc];
     AreaPadView *p112c; // 0x112c
-    u8 pad1130[0x1144 - 0x1130];
+    u8 gap1130[0x1138 - 0x1130];
+    struct GameObject_s *target1150;
+    u8 pad113c[0x1144 - 0x113c];
     AreaDeflectView *p1144; // 0x1144
     u8 pad1148[0x11cc - 0x1148];
     f32 f11cc; // 0x11cc
@@ -122,6 +124,8 @@ struct EXPLOSION {
 
 #include <string.h>
 #include "lb1/nu2api/numath/nutrig_unk.h"
+#include "lb1/nu2api/nu3d/nuhspecial.h"
+#include "lb1/nu2api/numath/nutrig.h"
 
 struct WORLDINFO_s {
     u8 pad0[0x80 - 0x0];
@@ -349,6 +353,115 @@ void MakePartVector(nuvec_s *out, nuvec_s *normal, f32 scale) {
         out->z = (f32)(random + random - 1.0);
         NuVecScale(out, out, AreaPickupScale);
     }
+}
+
+struct BoltTypeKw_s {
+    char name[16];
+    f32 speed;
+    f32 duration;
+    f32 gravity;
+    f32 radius;
+    f32 scale;
+    f32 scaletime;
+    i16 debris_shoot;
+    i16 debris_hit[3];
+    u8 pad30[0x32 - 0x30];
+    i16 debris_moving[2];
+    u16 debris_moving_count[2];
+    i16 part_hit;
+    u8 damage;
+    i8 reflect_type;
+    u8 pad3e[0x40 - 0x3e];
+    i32 rand_angle;
+    void (*fn[5])(struct bolt_s *);
+    u8 pad58[0x60 - 0x58];
+    unsigned __int64 flags;
+    i16 sfx_shoot;
+    i16 sfx_hit;
+    nuhspecial_s obj;
+    nuhspecial_s glow_obj;
+    nuhspecial_s ref_obj;
+    nuhspecial_s ref_glow_obj;
+    nuhspecial_s shadow_obj;
+};
+struct BTWorld_s;
+BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
+extern WORLDINFO_s *WORLD;
+
+// from lb1 gameapi/unk_005f7790.cpp
+extern f32 g_unk009c31e0;
+extern u16 g_unk009c3214;
+extern f32 g_unk009c3314;
+extern u16 g_unk009c30ec;
+extern u16 g_unk009c30f0;
+
+Part8380 *FUN_005dc0c0(GameObject_s *object_, nuvec_s *position, nuvec_s *direction, f32 radius, f32 range_squared, i32 directional,
+                       i32 bolt_id) {
+    GameObject_s *object = object_;
+    Part8380 *previous = 0;
+    nuvec_s aim = *direction;
+    nuvec_s delta;
+    nuvec_s minimum;
+    nuvec_s maximum;
+    BoltTypeKw_s *bolt = BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
+    Part8380 *part = (Part8380 *)Part;
+    Part8380 *best = 0;
+    f32 nearest_distance = range_squared;
+    f32 distance;
+    f32 dot;
+    u16 angle;
+    i32 i;
+    minimum.x = position->x - radius;
+    minimum.z = position->z - radius;
+    maximum.x = position->x + radius;
+    maximum.z = position->z + radius;
+    if (directional != 0) {
+        aim = *direction;
+        if ((bolt->flags & 0x20000) != 0) {
+            aim.y = 0.0f;
+            NuVecNorm(&aim, &aim);
+        }
+    }
+    for (i = 0; i < MAXPARTS; ++i, ++part) {
+        if ((part->flags148 & 1) == 0 || ((part->flags10c & 0x8000000) == 0 && (part->flags10c & 0xa) != 0xa)) {
+            continue;
+        }
+        if (part->position.x < minimum.x || part->position.x > maximum.x || part->position.z < minimum.z || part->position.z > maximum.z) {
+            continue;
+        }
+        distance = NuVecDistSqr(&part->position, position, &delta);
+        if (!(distance < range_squared)) {
+            continue;
+        }
+        if (directional == 0) {
+            NuVecRotateY(&aim, &v001, NuAtan2D(part->position.x - position->x, part->position.z - position->z));
+        }
+        if ((bolt->flags & 0x20000) != 0) {
+            delta.y = 0.0f;
+        }
+        NuVecNorm(&delta, &delta);
+        dot = NuVecDot(&delta, &aim);
+        if (distance < g_unk009c31e0 && directional != 0) {
+            angle = g_unk009c3214;
+        } else if (distance < g_unk009c3314) {
+            angle = g_unk009c30ec;
+        } else {
+            angle = g_unk009c30f0;
+        }
+        if (!(dot > NuCosApprox(angle)) || !(distance < nearest_distance)) {
+            continue;
+        }
+        if (part == (Part8380 *)object->target1150) {
+            previous = part;
+        } else {
+            nearest_distance = distance;
+            best = part;
+        }
+    }
+    if (best == 0 && previous != 0) {
+        best = previous;
+    }
+    return best;
 }
 
 struct BoltTypeTargetView {

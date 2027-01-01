@@ -692,11 +692,11 @@ void ResetPlayerAI(GameObject_s *obj) {
     memset(&obj->u141c, 0, 12);
     obj->u490 = 0;
     obj->u1428 = 0;
-    memset((u8 *)obj + 0x3e8, 0, 0x1c);
+    memset(&obj->path, 0, 0x1c);
     obj->b3cd = 0;
     obj->s3b4 = -1;
     obj->b3cc = 0xff;
-    AISysGetCharacterPathPos(WORLD->aiSys2bf8, obj, (AIPACKET_s *)obj->process290, 0xff, 1);
+    AISysGetCharacterPathPos(WORLD->aiSys2bf8, obj, (AIPACKET_s *)&obj->process290, 0xff, 1);
 }
 
 extern variptr_u characterbuffer_end;

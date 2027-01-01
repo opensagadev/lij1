@@ -149,6 +149,10 @@ typedef struct sGizFlock {
     u8 pad1d2[0x1d4 - 0x1d2];
 } GIZFLOCK;
 
+f32 Unk_InlineUser_00640ba0(f32 f) {
+    return NuFabs(f);
+}
+
 void Puzzle_PreLoad(void *world_ptr, void *unused) {
     char name[0x20];
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
@@ -1315,6 +1319,40 @@ i32 Puzzle_GetVisibility(GIZMO *gizmo) {
     return 0;
 }
 
+struct Unk00643140Item {
+    i16 type; // 0x00
+    char pad2[0x16 - 2];
+    u8 b16; // 0x16
+};
+
+extern GameObject_s *Player[8];
+
+// from lb1 gameapi/unk_006763d0.cpp
+i32 Unk_00643140(Unk00643140Item *item) {
+    if (item->b16 != 0 || item->type == -1) {
+        return 0;
+    }
+    for (i32 i = 0; i < 8; i++) {
+        GameObject_s *o = Player[i];
+        if (o != NULL && (o->b1fc & 0x80) != 0) {
+            if (g_unk00960564 != -1 && o->b9db == g_unk00960564) {
+                if (item->type == g_unk00960e28) {
+                    return 1;
+                }
+            } else if (o->flags1310 & 0x80) {
+                if (PlayerItems_GetAllCarriedItemFlags(o) & 0x100000) {
+                    if (item->type == g_unk00960e24) {
+                        return 1;
+                    }
+                } else if (item->type == g_unk00960e20) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 struct Unklb1x006788a0Item {
     i16 type; // 0x00
     char pad2[0x16 - 2];
@@ -1450,6 +1488,26 @@ typedef struct TELEPORT_s {
     u16 s172;                // 0x172
     f32 f174;                // 0x174
 } TELEPORT;
+
+static f32 NuFabs_00643440(f32 f) {
+    u32 bits = *(u32 *)&f & 0x7fffffff;
+    return *(f32 *)&bits;
+}
+
+f32 Unk_InlineUser_00643440(f32 f) {
+    return NuFabs_00643440(f);
+}
+
+static void VuVecSet_00643460(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_00643460(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_00643460(v, x, y, z, w);
+}
 
 // from lb1 gameapi/unk_0066c280.cpp
 TELEPORT *Teleport_FindNearest(char *world, nuvec_s *pos, f32 *out_dist, nuvec_s *out_pos) {

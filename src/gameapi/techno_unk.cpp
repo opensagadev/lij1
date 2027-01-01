@@ -455,6 +455,10 @@ extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
 
+f32 Unk_InlineUser_0059b420(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 i32 Grapples_Load(void *world_ptr, void *unused) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     char special_name[256];

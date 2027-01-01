@@ -195,7 +195,9 @@ struct WORLDINFO_s { // size 0x5330, the stride of WorldInfo[]
     struct GAMEANTINODESYS_s *game_antinode_sys;      // 0x5210
     struct EDGIZSHADOW_s *shadow_editor;              // 0x5214
     struct GIZBOMBGENSYS_s *giz_bombgen_sys;          // 0x5218
-    u8 pad528c[0x5280 - 0x521c];
+    struct RAILSYS_s *rail_sys;                       // 0x521c
+    class BugPitLevel_0064ed50 *bug_pits;             // 0x5220
+    u8 pad5224[0x5280 - 0x5224];
     struct PLUGSYS_s *plug_sys;     // 0x5280
     struct PUZZLESYS_s *puzzle_sys; // 0x5284
     u8 pad5288[0x5328 - 0x5288];

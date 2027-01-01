@@ -26,7 +26,7 @@ extern "C" {
     i32 StartSlide(GAMEOBJECT *, i32);
     void Move_BEAST(GAMEOBJECT *);
     i32 objInNetWaitContext(GAMEOBJECT *, i32);
-    GIZMOBLOWUP *GizmoBlowUpOpponent(GAMEOBJECT *, f32, f32, f32, i32, u32, u32, u32);
+    GIZMOBLOWUP *GizmoBlowUpOpponent(GAMEOBJECT *, f32, f32, f32, i32, i32, i32, i32, i32, i32, i32);
     GAMEOBJECT *ObjOpponent(GAMEOBJECT *, f32, f32, i32, i32, i32);
 
     void Move_VEHICLE(GAMEOBJECT *);

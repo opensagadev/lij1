@@ -32,6 +32,7 @@
 #include "legoapi/gizmos/object/gizobstacle.h"
 #include "legoapi/gizmos/traps/gizturret.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "lb1/gameapi/gizmoblowup_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern GIZMO_PICKUP_TYPE GizmoPickupType[10];
@@ -65,6 +66,306 @@ void PartStop_Coin(PART *part) {
     pickup->shadow_z = 0;
     pickup->flags = (pickup->flags | GIZMOPICKUP_STATE_DRAW_VISIBLE) & ~GIZMOPICKUP_STATE_ALTERNATE_TYPE;
     part->active &= ~PART_IN_USE;
+}
+
+struct Unk48d2c0Add {
+    u32 pad0;
+    void *matrix;
+    void *velocity;
+    u32 padc[(0x14 - 0xc) / 4];
+    f32 f14;
+    f32 f18;
+    f32 gravity;
+    u32 pad20;
+    void *special;
+    i32 f28;
+    u32 flags;
+    u32 f30;
+    u32 f34;
+    u32 pad38;
+    void *f3c;
+    void *f40;
+    u32 pad44[(0x4c - 0x44) / 4];
+    u32 f4c;
+    void *f50;
+    u32 f54;
+    void *f58;
+    u32 pad5c[(0x98 - 0x5c) / 4];
+    f32 f98;
+    f32 time_step;
+    u32 pada0[(0xb4 - 0xa0) / 4];
+    f32 fade_time;
+    u32 padb8[(0xd0 - 0xb8) / 4];
+    f32 fd0;
+    u32 padd4;
+};
+
+struct Unk0093e348 {
+    char *name;
+    char *model_name;
+    char *appear_sfx;
+    u8 code;
+    u8 random_model_count;
+    u8 flags;
+    u8 disabled;
+    i16 first_model_id;
+    u16 score;
+    f32 radius;
+    f32 f18;
+    f32 f1c;
+    f32 f20;
+    void *f24;
+    void *collect;
+    i16 f2c;
+    i16 f2e;
+    i16 f30;
+    i16 pad32;
+    f32 height;
+    u32 f38;
+};
+
+extern Unk0093e348 g_unk0093e348[10];
+void FUN_0048cf20(char *part);
+void FUN_0048cf50(char *part);
+void FUN_0048e510(char *obj);
+extern f32 FRAMETIME;
+
+struct CoinPartView {
+    char pad0[0x30];
+    nuvec_s position; // 0x30
+    char pad3c[0x142 - 0x3c];
+    i16 part_id; // 0x142
+    char pad144[4];
+    u32 active; // 0x148
+};
+
+void FUN_0048e620(CoinPartView *part);
+
+struct GameObject_s {
+    u8 pad0[0x5c - 0x0];
+    nuvec_s position; // 0x5c
+    nuvec_s velocity; // 0x68
+    u8 pad74[0xa8 - 0x74];
+    f32 scale; // 0xa8
+    u8 padac[0x15b0 - 0xac];
+};
+
+// The blow-up an item was picked up from (FUN_005edb90, FUN_005edc20).
+struct BLOWUPREF_s { // size 0x8
+    u32 flags;       // 0x0, level 10 bits, index 10 bits, 0x100000 = set
+    u32 plug_flags;  // 0x4
+};
+
+// Where an item sits on the character: in the hand or put away.
+struct PLAYERITEMPLACE_s {
+    i16 id;
+    u16 mask;
+    f32 off0, off1, off2;
+    i32 rot0, rot1, rot2;
+    f32 scale;
+    u8 flags;
+    u8 pad21, pad22, pad23;
+};
+
+// One "item_type" of the items file (PlayerItemTypeSys_Load).
+struct PLAYERITEMTYPE_s {
+    char name[0x20];              // 0x00
+    char bolt_type[0x10];         // 0x20
+    u64 flags;                    // 0x30
+    f32 hold_time;                // 0x38
+    f32 respawn_time;             // 0x3c
+    f32 lifetime;                 // 0x40
+    nuvec_s special_offset;       // 0x44
+    nuvec_s shoot_offset;         // 0x50
+    PLAYERITEMPLACE_s hold;       // 0x5c
+    PLAYERITEMPLACE_s putaway[2]; // 0x80
+    i16 level_object;             // 0xc8
+    i16 throw_action;
+    i16 bash_action;
+    i16 idle_action;
+    i16 in_action;
+    i16 out_action;
+    i16 shoot_action;
+    i16 shootback_action;
+    i16 shootleft_action;
+    i16 shootright_action;
+    i16 run_action;
+    i16 walk_action;
+    i16 tiptoe_action;
+    i16 jump_action;
+    i16 land_action; // 0xe4
+    i16 sfx_pickup;
+    i16 sfx_putdown;
+    i16 sfx_shoot;
+    i16 sfx_smash;
+    i16 sfx_update;
+    i16 sfx_putaway;
+    i16 sfx_takeout;
+    i16 sfx_bash;     // 0xf4
+    u16 plug_mask;    // 0xf6
+    i16 terrain_id;   // 0xf8
+    u8 max_ammo;      // 0xfa
+    u8 bolt_id;       // 0xfb
+    i8 rating;        // 0xfc
+    i8 putaway_count; // 0xfd
+    u8 index;         // 0xfe
+    u8 padff;
+    nuhspecial_s special; // 0x100
+    i16 gdeb_kill[3];     // 0x10c
+    i16 pdeb_kill[3];     // 0x112
+};
+
+// PART_s: +0x30 position, +0x80 vector passed to NuVecMag, +0xd4 owner.
+struct PART_s {
+    union {
+        numtx_s transform; // 0x00
+
+        struct {
+            u8 pad0[0x30];
+            nuvec_s position; // 0x30
+        };
+    };
+
+    numtx_s previous_transform; // 0x40
+    nuvec_s velocity;           // 0x80
+    nuvec_s collision_min;      // 0x8c
+    nuvec_s collision_max;      // 0x98
+    nuvec_s impact_position;    // 0xa4
+    nuvec_s impact_normal;      // 0xb0
+    nuvec_s guided_target;      // 0xbc
+    nuvec_s previous_position;  // 0xc8
+    GameObject_s *owner;        // 0xd4
+    GameObject_s *recipient;    // 0xd8
+    f32 radius;                 // 0xdc
+    f32 glow_radius;            // 0xe0
+    f32 collision_radius;       // 0xe4
+    f32 gravity;                // 0xe8
+    f32 bounce;                 // 0xec
+    f32 cutoff_height;          // 0xf0
+    f32 time_of_impact;         // 0xf4
+    f32 time_step;              // 0xf8
+    f32 scale_time;             // 0xfc
+    f32 time_remaining;         // 0x100, ThermalDetonator: beep while in (0, 1)
+    f32 initial_time;           // 0x104
+    u8 pad108[0x10c - 0x108];
+    u32 flags10c;     // 0x10c, KillPart: 0x20000 = owns debris
+    i32 pickup_data;  // 0x110
+    i32 pickup_flags; // 0x114
+    u8 pad118[0x134 - 0x118];
+    i32 spin_rate; // 0x134
+    u8 pad138[0x13c - 0x138];
+    u16 rotation_x; // 0x13c
+    u16 rotation_y; // 0x13e
+    u16 rotation_z; // 0x140
+    i16 type;       // 0x142
+    u8 pad144[0x148 - 0x144];
+
+    union {
+        u32 flags148; // 0x148
+        u8 b148;      // 0x148 low byte
+    };
+    struct nuhspecial_s *source_special; // 0x14c
+    nuhspecial_s special;                // 0x150
+    u8 pad15c[0x1b4 - 0x15c];
+    void *move_callback;                                    // 0x1b4
+    void (*deflect_callback)(struct PART_s *part);          // 0x1b8
+    void *impact_callback;                                  // 0x1bc
+    i32 i1c0;                                               // 0x1c0
+    void (*kill_callback)(struct PART_s *part, i32 reason); // 0x1c4
+    u8 pad1c8[0x1d0 - 0x1c8];
+    void (*stop_callback)(struct PART_s *part); // 0x1d0
+    u8 pad1d4[0x1e0 - 0x1d4];
+    void *debris_key;       // 0x1e0
+    i32 *lighting_template; // 0x1e4
+    u8 pad1e8[0x1fc - 0x1e8];
+    i32 kill_effect; // 0x1fc
+    u8 pad200[0x20c - 0x200];
+    f32 kill_effect_scale; // 0x20c
+    u8 pad210[0x214 - 0x210];
+    u16 damage;           // 0x214
+    i8 force_player_mask; // 0x216
+    i8 hostility;         // 0x217
+    u8 pad218[0x219 - 0x218];
+    u8 surface219; // 0x219, terrain surface hit (0x1c = kill)
+    u8 b21a;       // 0x21a, PartDraw_Flickerer: bits 0 and 1
+    u8 pad21b;
+    f32 item_lifetime;                    // 0x21c
+    struct GIZMOBLOWUP_s *carried_blowup; // 0x220, dropped by a grabber
+    u8 pad224[0x228 - 0x224];
+
+    union {
+        i32 force_flags;                     // 0x228
+        struct GIZMOBLOWUP_s *thrown_blowup; // 0x228, what a super carry throws (FUN_00643ec0)
+    };
+
+    union {
+        f32 reflection_height; // 0x22c
+        f32 f22c;              // 0x22c, PartImpact_Brick counts up to a limit
+    };
+
+    BLOWUPREF_s blowup; // 0x230, of a dropped item
+    void *target;       // 0x238
+    u8 target_kind;     // 0x23c, 1 character, 2 blow-up, 3 plug
+    u8 b23d;            // 0x23d
+    u8 pad23e[0x244 - 0x23e];
+    PLAYERITEMTYPE_s *item_type; // 0x244
+    f32 item_timer;              // 0x248
+    u8 pad24c[0x250 - 0x24c];
+};
+
+void PartImpact_Coin(PART_s *part);
+struct AddPartParams;
+void FUN_0048cf80(PART_s *part, f32 timestep);
+
+// from lb1 legogame/powerup_unk.cpp
+void FUN_0048c6f0(i32 type_id, void *position, nuvec_s *velocity, f32 lifetime, f32 scale, i32 unused) {
+    Unk48d2c0Add params;
+    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+    Unk0093e348 *type = &g_unk0093e348[type_id];
+    i32 model = type->first_model_id;
+    if (type->random_model_count > 0) {
+        model += qrand() / (0xffff / type->random_model_count + 1);
+    }
+    if (world->level_objects[model].active == 0) {
+        return;
+    }
+    params = (*(Unk48d2c0Add *)&Default_ADDPART);
+    params.matrix = position;
+    params.velocity = velocity;
+    params.f28 = model;
+    params.f14 = type->radius * scale;
+    params.f18 = type->height * scale;
+    params.gravity = AreaPickupGravity;
+    params.special = &world->level_objects[model].special;
+    params.flags = 0x56;
+    if (params.f28 >= 0x102 && params.f28 <= 0x105) {
+        params.flags = 0x256;
+    } else if (params.f28 >= 0xf1 && params.f28 <= 0xf4) {
+        params.flags = 0x256;
+        params.f30 = (u32)FUN_0048cf20;
+    } else if (params.f28 >= 0x102 && params.f28 <= 0x105) {
+        params.flags = 0x256;
+        params.f30 = (u32)FUN_0048cf50;
+    } else {
+        params.f54 = (u32)FUN_0048e510;
+    }
+    params.f98 = lifetime;
+    params.f40 = (void *)PartCollide_2D;
+    if (VehicleArea == 0) {
+        params.f40 = (void *)PartCollide_3D;
+    }
+    params.time_step = FRAMETIME;
+    params.f50 = (void *)FUN_0048e620;
+    params.fd0 = scale;
+    params.f3c = (void *)PartImpact_Coin;
+    PART_s *part = (PART_s *)AddPart((ADDPART *)&params);
+    if (part != 0) {
+        part->time_remaining = 30.0f;
+        if (params.gravity == 0.0f) {
+            part->move_callback = (void *)FUN_0048cf80;
+            part->initial_time = (f32)(qrand() * (f64)(1.0f / 65535.0f) + 4.0);
+        }
+    }
 }
 
 f32 AddCoinDelay[2] = {0};
@@ -173,15 +474,6 @@ void AddCoinsToPanel(i32 coins, NUVEC *position, i32 player, f32 unused, GAMEOBJ
         }
     }
 }
-
-struct GameObject_s {
-    u8 pad0[0x5c - 0x0];
-    nuvec_s position; // 0x5c
-    nuvec_s velocity; // 0x68
-    u8 pad74[0xa8 - 0x74];
-    f32 scale; // 0xa8
-    u8 padac[0x15b0 - 0xac];
-};
 
 struct PickV1 {
     char pad0[0x64];

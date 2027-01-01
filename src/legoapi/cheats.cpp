@@ -3,6 +3,7 @@
 #include "legoapi/characters/core/players.h"
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/nu2api/nucore/nupad.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 static f32 Cheat_PowerUpTime = 0;
@@ -34,6 +35,10 @@ typedef struct CHEATSYSTEM_s {
 } CHEATSYSTEM_s;
 
 extern CHEATSYSTEM_s *CheatSystem;
+
+f32 Unk_InlineUser_005dc3e0(f32 f) {
+    return NuFabs(f);
+}
 
 // from lb1 gameapi/cheats_unk.cpp
 void CheatSys_Init(CHEATENTRY_s *list) {

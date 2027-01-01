@@ -136,10 +136,28 @@ struct Unk649e40Mtl {
     u16 tex_id;
 };
 
-extern Unk649e40Mtl *g_unk00ad11d4;
+static Unk649e40Mtl *g_unk00ad2920;
 int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
 
 extern "C" f32 FRAMETIME;
+
+// from lb1 gameapi/unk_00649780.cpp
+void FUN_0062f9b0(void *a, u32 *cursor, i32 *c) {
+    g_unk00ad2920 = 0;
+    if (a != 0) {
+        *cursor = (*cursor + 15) & ~15;
+        i32 tex = ((i32(*)(void *, u32 *, i32))NuTexRead)(a, cursor, *c);
+        if (tex == 0) {
+            g_unk00ad2920 = 0;
+            return;
+        }
+        g_unk00ad2920 = (Unk649e40Mtl *)NuMtlCreate3D(1);
+        g_unk00ad2920->f70 = 1.0f;
+        g_unk00ad2920->attrib = (g_unk00ad2920->attrib & 0xfffe20d0) | 0x22010;
+        g_unk00ad2920->tex_id = (u16)tex;
+        NuMtlUpdate((numtl_s *)g_unk00ad2920);
+    }
+}
 
 // from lb1 gameapi/unk_00649780.cpp
 void TightRopes_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {

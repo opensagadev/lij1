@@ -14,6 +14,7 @@
 #include <string.h>
 #include "lb1/nu2api/numath/nurand.h"
 #include "lb1/gameapi/sfx_unk.h"
+#include "lb1/nu2api/numath/numtx_inline_unk.h"
 
 typedef struct SPINNERARM_s {
     numtx_s mtx;     // 0x00
@@ -90,6 +91,12 @@ extern "C" char *NuIToA(i32 value, char *buffer, i32 radix);
 
 extern i32 g_unk00933c34;
 extern GameObject_s *Player[8];
+
+extern i32 g_unk00933c34;
+
+void Unk_InlineUser_005a4300(f32 *m, i32 a) {
+    NuMtxRotateYInline(m, a);
+}
 
 // from lb1 gameapi/unk_005b2ce0.cpp
 static GameObject_s *FUN_005a43d0(void *key) {

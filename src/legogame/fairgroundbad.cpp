@@ -48,3 +48,6 @@ extern "C" { /* Fairground party split locator. */
                          &FairgroundSplitPartyLocator->position, NULL, 0xff);
     }
 }
+
+void Unk_0050aef0(void) {
+}

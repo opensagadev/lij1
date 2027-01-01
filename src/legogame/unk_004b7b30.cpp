@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
+#include "lb1/nu2api/numath/numtx_inline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 struct nupad_s;
@@ -416,6 +417,26 @@ inline void VuVec_4b7b30::NormaliseXYZ() {
 struct ThisRet {
     void *Self();
 };
+
+f32 Unk_InlineUser_004b7bf0(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+void Unk_InlineUser_004b7c10(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
+
+void Unk_InlineUser_004b7d20(f32 *m, i32 a) {
+    NuMtxRotateXInline(m, a);
+}
+
+void Unk_InlineUser_004b7e20(f32 *m, i32 a) {
+    NuMtxRotateYInline(m, a);
+}
+
+void Unk_InlineUser_004b7f20(f32 *m, i32 a) {
+    NuMtxRotateZInline(m, a);
+}
 
 f32 InverseLerpFactor(f32 a, f32 b, f32 c) {
     if (b != c) {

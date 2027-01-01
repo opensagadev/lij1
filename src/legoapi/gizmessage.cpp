@@ -8,6 +8,17 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+static void VuVecSet_00625ca0(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_00625ca0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_00625ca0(v, x, y, z, w);
+}
+
 void ResetGizAIMessageSys(GIZAIMESSAGESYS *sys) {
     i32 i;
     if (sys == NULL) {

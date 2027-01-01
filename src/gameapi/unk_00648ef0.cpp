@@ -218,6 +218,17 @@ ADDGIZMOTYPE *Portal_RegisterGizmo(i32 type_id) {
     return &addtype;
 }
 
+static void VuVecSet_006492e0(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_006492e0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_006492e0(v, x, y, z, w);
+}
+
 // from lb1 gameapi/unk_0066f570.cpp
 i32 edGizShadow_GetMaxGizmos(void *world) {
     return 1;

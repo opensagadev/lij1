@@ -424,7 +424,9 @@ struct JObj {
     f32 thrust_effect_scale; // 0x1224
     u32 plb1x_ad1_25c[3];
     f32 boundary_turn_timer; // 0x1234
-    u8 pad1238[0x127a - 0x1238];
+    u8 gap1238[0x1274 - 0x1238];
+    u16 current_input_angle;
+    u8 pad1276[0x127a - 0x1276];
     u16 alternate_animation; // 0x127a
     u32 pad1300[1];
     u16 lean_angle_1304; // 0x1280
@@ -1028,8 +1030,24 @@ struct List004babe0 {
     i16 count;
 };
 
+struct Entry004babe0_4babe0 {
+    char pad0[0xa60];
+    u32 a;
+    u32 b;
+    u32 c;
+    u32 d;
+    char pad70[0x10];
+    i32 flag : 1;
+};
+
+struct List004babe0_4babe0 {
+    Entry004babe0_4babe0 *entries;
+    char pad4[2];
+    i16 count;
+};
+
 // from lb1 gameapi/unk_006320d0.cpp
-void Rail_Reset(List004babe0 *list) {
+void Rail_Reset(List004babe0_4babe0 *list) {
     i32 i;
     if (list == 0) {
         return;
@@ -1038,13 +1056,13 @@ void Rail_Reset(List004babe0 *list) {
         u32 cd[2];
         u32 a;
         u32 b;
-        i32 flag;
+        i8 flag;
         cd[0] = list->entries[i].c;
         cd[1] = list->entries[i].d;
         b = list->entries[i].b;
         a = list->entries[i].a;
         flag = list->entries[i].flag;
-        memset(&list->entries[i], 0, sizeof(Entry004babe0));
+        memset(&list->entries[i], 0, sizeof(Entry004babe0_4babe0));
         list->entries[i].c = cd[0];
         list->entries[i].d = cd[1];
         list->entries[i].b = b;
@@ -2112,6 +2130,78 @@ void EatVictim(GameObject_s *o_) {
             o->f9cc &= ~0x40;
         }
     }
+}
+
+extern i32 g_unk00acc978;
+extern f32 g_unk009c460c;
+extern f32 g_unk00ac9384;
+JObj *FUN_004be840(JObj *object, f32 range, i32 arc);
+extern f32 g_unk009c45fc;
+
+// from lb1 legogame/move_unk.cpp
+static i32 FUN_004beb20(JObj *object, f32 range, i32 update_heading, i32 mode) {
+    i32 searched = 0;
+    i32 result = 0;
+    object->force_target = NULL;
+    object->blowup_target = 0;
+    object->b9b0 = 0;
+    if ((object->flags_1fc & 0x80) != 0 && mode == 0 && object->pad->input_magnitude > 0.0f) {
+        object->force_target = (JObj *)ObjOpponent((GAMEOBJECT *)object, range, 0.0f, 0, 0, 1);
+        if (object->force_target != NULL) {
+            result = 1;
+        }
+        searched = 1;
+    }
+    if (g_unk00acc978 == 0 && object->force_target == NULL && object->nearest_opponent != NULL && object->nearest_opponent_metric < range) {
+        object->force_target = object->nearest_opponent->owner;
+        g_unk009c460c = object->nearest_opponent_metric;
+        result = 1;
+        goto finished;
+    }
+    if ((object->flags_1fc & 0x80) != 0) {
+        if (!searched) {
+            object->force_target = (JObj *)ObjOpponent((GAMEOBJECT *)object, range, 0.0f, 0, 0, 1);
+            if (object->force_target != NULL) {
+                result = 1;
+            }
+        }
+        if (object->force_target == NULL) {
+            object->blowup_target = (u32)GizmoBlowUpOpponent((GAMEOBJECT *)object, range, 0.0f, 0.0f, mode, 0, 0, 0, 0x42, 1, 0);
+            if (object->blowup_target != 0) {
+                g_unk009c460c = g_unk00ac9384;
+                result = 4;
+                goto finished;
+            }
+            object->force_target = FUN_004be840(object, range, 0x2000);
+            if (object->force_target != NULL) {
+                g_unk009c460c = g_unk009c45fc;
+                result = 2;
+                goto finished;
+            }
+        }
+        if (!result && !searched) {
+            object->force_target = (JObj *)ObjOpponent((GAMEOBJECT *)object, range, 0.0f, 0, 0, 1);
+            if (object->force_target != NULL) {
+                result = 1;
+            }
+        }
+    } else if ((object->flags_140c & 0x100) != 0 || object->use_action == 5) {
+        object->blowup_target = (u32)GizmoBlowUpOpponent((GAMEOBJECT *)object, range, 0.0f, 0.0f, mode, 0, 0, 0, 0x42, 1, 0);
+        if (object->blowup_target != 0) {
+            g_unk009c460c = g_unk00ac9384;
+            result = 4;
+        }
+    }
+finished:
+    if (update_heading != 0 && object->force_target == NULL && object->pad->input_magnitude > 0.0f &&
+        (object->flags_130c & 0x400000) != 0) {
+        object->facing_angle = object->current_input_angle;
+    }
+    return result;
+}
+
+i32 Unk_InlineUser_004beb20(JObj *object, f32 range, i32 update_heading, i32 mode) {
+    return FUN_004beb20(object, range, update_heading, mode);
 }
 
 extern i32 g_unk00acc978;

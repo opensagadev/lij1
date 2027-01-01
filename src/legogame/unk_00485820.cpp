@@ -348,12 +348,14 @@ extern f32 g_unk00910c2c;
 
 extern f32 g_unk00910c2c;
 
+extern f32 g_unk00910c2c;
+
 // from lb1 legogame/gizactions_unk.cpp
 static f32 ForceUpdateSpeed(GIZFORCE_s *force, GameObject_s *object) {
     f32 target = 1.0f;
     if (force != NULL) {
         target = 1.0f;
-        if (object != NULL && (Cheats_CheckFlags(0x400000) != 0 || *(f32 *)((u8 *)object + 0x123c) > 0.0f)) {
+        if (object != NULL && (Cheats_CheckFlags(0x400000) != 0 || object->f1278 > 0.0f)) {
             target = 3.0f;
         }
     }

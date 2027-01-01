@@ -1,6 +1,6 @@
-// gameapi/unk_0064abc0.cpp: ported from lb1.
-// gameapi/unk_lb1x00671b30.cpp: TU of unknown name, found by its header-static
-// copies (the functions after them are not matched yet).
+// gameapi/unk_0064abc0.cpp: the customiser menu. TU of unknown name, found by its header-static copies.
+
+#include <stdlib.h>
 
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nurand.h"
@@ -14,10 +14,16 @@
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 #include "lb1/gameapi/gamepads_unk.h"
 #include "lb1/gameapi/sfx_unk.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
+#include "lb1/nu2api/numath/numtx_inline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 // 23 bytes, m in ecx, v in eax.
+void Unk_InlineUser_0064ab40(f32 *dst, f32 *src) {
+    NuMtxCopyInline(dst, src);
+}
+
 static void NuMtxSetDiagInline(f32 *m, f32 *v) {
     m[0] = v[0];
     m[5] = v[1];
@@ -39,12 +45,27 @@ struct NuVecAng_s {
     i16 ax, ay, az;
 };
 
-struct Mtxlb1x00671fe0 {
-    f32 m[16];
-    Mtxlb1x00671fe0 *FUN_lb1x00671fe0(f32 *src);
-};
-
 extern char g_unk008394e8[];
+
+f32 Unk_InlineUser_0064aa00(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+void Unk_InlineUser_0064aa10(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
+
+void Unk_InlineUser_0064aa50(f32 *out, f32 *a, f32 *b) {
+    NuVecAddInline(out, a, b);
+}
+
+void Unk_InlineUser_0064aa70(f32 *out, f32 *a, f32 *b) {
+    NuVecSubInline(out, a, b);
+}
+
+void Unk_InlineUser_0064aa90(f32 *dst, f32 *src, f32 s) {
+    NuVecScaleInline(dst, src, s);
+}
 
 static void MtxCopy_0064aae0(f32 *dst, f32 *src) {
     dst[0] = src[0];
@@ -222,92 +243,250 @@ void __stdcall Obj_ApplyNameFlags(Out0064b030 *out, Obj0064b030 *obj) {
     }
 }
 
-struct Unklb1x_672_520View {
-    char pad0[0x4c];
-    i32 vals[8];
-    f32 weights[8];
-    i32 Get(i32 i);
-};
-
-struct Unklb1x_672_3b0View {
-    char pad0[0x80];
-    i32 v[16];
-    i32 Sum();
-    i32 FindNth(i32 n);
-};
-
-struct Unklb1x_672_310Inner {
-    char pad0[0x2c];
-    char *tbl[11];
-    char pad1[0x17c - 0x58];
-    u8 ids[11];
-};
-
-struct Unklb1x_672_310View {
-    char pad0[4];
-    Unklb1x_672_310Inner *inner;
-    u32 Mask(u16 *idx, i32 sel, i32 unused, i32 mode);
-};
-
 extern "C" i32 GAMEDEMO;
-
 extern "C" i32 Game_100PercentComplete();
-
 i32 InCollectList_Index(i32 id, struct CollectEntry_s *list, i32 count);
-
 extern "C" i32 Collection_Got(i32 id);
-
 i32 FUN_00615650(i32 a, u32 mask);
+extern "C" GameObject_s *Player[8];
+extern "C" i32 FreePlay;
+extern "C" i32 StartupGameFlag0;
+extern char HubMissionActive0;
+extern char HubMissionActive1;
+extern i16 HubFreePlayModel[2];
+extern f32 HubBlipL[8];
+extern GAMEPAD_s GamePad[64];
+extern "C" u32 GAMEPAD_DUP;
+extern "C" u32 GAMEPAD_DDOWN;
+extern "C" u32 GAMEPAD_DLEFT;
+extern "C" u32 GAMEPAD_DRIGHT;
+extern u32 g_unk00933178;
+extern u32 g_unk0093317c;
+extern "C" f32 ICONX;
+extern "C" f32 STATSPOSY;
+extern "C" f32 MissionPlayerIconSize;
+extern "C" i32 menu_flash;
+extern "C" WORLDINFO_s *WORLD;
+extern char *g_unk0090995c[];
+extern char *g_unk00909960;
+extern char *g_unk0093a9d4[15]; // "MenuIcon_Hat", ...
+extern nuvec_s g_unk00936724[2];
+extern u16 g_unk00936740[2];
+extern i32 g_unk009361e8;
+extern i32 g_unk009361f8;
 
-struct Entry64b080 {
-    char pad0[4];
-    u16 id;
-    char pad6[0xb];
-    u8 b11;
-    u16 f12;
-    u32 f14;
+extern "C" f32 g_unk00a90c38; // seconds since the level started
+
+struct GAMECAMERA_s {
+    u8 pad0[0xb8];
+    f32 render_mtx[16]; // 0xb8
+    u8 padf8[0x11c - 0xf8];
+    nuvec_s position; // 0x11c
 };
 
-struct Entlb1x00672d90 {
+extern "C" GAMECAMERA_s *GameCam;
+
+struct CHARACTERDATA { // size 0x48
+    u8 pad0[0x16];
+    i16 icon_model;
+    u8 pad18[0x48 - 0x18];
+};
+
+extern "C" CHARACTERDATA *CDataList;
+
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+i32 Customiser_GetSlotState_005f2af0(i32 i);
+void Unk_005f2ad0(i32 i, i32 state);
+u8 *Unk_005f2b40(i32 idx, i32 saved);
+void FUN_005f4b40(i32 a, i32 b);
+void FUN_005f5bd0(void);
+void FUN_005b29e0(GameObject_s *object, i32 direction, i32 a3);
+char *FUN_005b1990(i32 model, GameObject_s *object, char *buffer, i32 a4);
+i16 PlayerItemType_FindIXFromName(char *name);
+struct PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
+extern "C" WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+i32 NuVideoGetAspect(void);
+i32 NuSpecialExistsFn(nuhspecial_s *special);
+extern "C" f32 NuAtan2(f32 y, f32 x);
+extern "C" void NewBuzzFrames(struct nupad_s *pad, i32 frames, i32 ignored);
+extern "C" void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 a4);
+extern "C" struct GAMEMESSAGE_s *AddGameMessage(char *text, nuvec_s *position, f32 scale, nuvec_s *target_position, f32 target_scale,
+                                                u8 red, u8 green, u8 blue, u32 flags, f32 duration);
+extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 align, u8 red, u8 green, u8 blue,
+                            f32 a12, i32 a13, void *a14, i32 a15, i32 a16);
+extern "C" i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y, f32 scale_z, u16 xrot, u16 yrot, u16 zrot,
+                                 nuhspecial_s *special, i32 a11, f32 alpha);
+extern "C" i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, struct numtx_s *matrix, f32 alpha);
+
+struct __declspec(align(16)) MenuVec {
+    f32 x, y, z, w;
+};
+
+struct CustomiserWorld {
+    u8 pad0[0x130];
+    char *p130;
+    u8 pad134[0x5224 - 0x134];
+    char *arr5224[10];
+};
+
+struct Unk6723e0Player {
+    char pad0[0x1fc];
+    u32 flags1fc;
+
+    u32 Bit7() const {
+        return (flags1fc >> 7) & 1;
+    }
+};
+
+static f32 g_unk0093ab20 = 5.0f;
+static f32 g_unk0093ab24 = 10.0f;
+static f32 g_unk0093ab28 = 1.0f;
+
+struct MenuAcceleration {
+    f32 v[2];
+
+    MenuAcceleration() {
+        v[0] = g_unk0093ab28;
+        v[1] = g_unk0093ab28;
+    }
+};
+
+enum MenuItemType {
+    MENUITEM_HAT,
+    MENUITEM_HAIR,
+    MENUITEM_HEAD,
+    MENUITEM_WEAPON,
+    MENUITEM_ARMS,
+    MENUITEM_HANDS,
+    MENUITEM_CAPE,
+    MENUITEM_BODY,
+    MENUITEM_UNDERPANTS,
+    MENUITEM_LEGS,
+    MENUITEM_RANDOM,
+    MENUITEM_NAME,
+    MENUITEM_SWAP,
+    MENUITEM_TEST,
+    MENUITEM_EXIT
+};
+
+static __inline i32 GetPadSlot(i32 pad, i32 swapped) {
+    if ((!HubMissionActive0 || !HubMissionActive1) && swapped != 0) {
+        return (pad + 1) % 2;
+    }
+    return pad;
+}
+
+struct CustomiserPiece { // size 0x28
     char *name;
-    char pad4[0xe];
-    u16 f12;
+    i16 id4;
+    i16 id6;
+    u8 pad8[0x11 - 0x8];
+    u8 b11;
+    u16 flags12;
+    u32 f14;
+    u8 pad18[0x28 - 0x18];
 };
 
-struct Tab00672d90 {
-    char pad0[0x2c];
-    Entlb1x00672d90 *t[1];
-};
-struct Unklb1x_672_c00View;
-
-struct Clslb1x00672d90 {
+struct CustomiserCategory {
     char pad0[4];
-    Tab00672d90 *p4;
-
-    Tab00672d90 *GetTab() {
-        return p4;
-    }
-
-    i32 Fn(i32 a, i32 b);
-    i32 Check(Unklb1x_672_c00View *p);
-    i32 Available(Entry64b080 *e);
+    char b4;
 };
 
-i32 Clslb1x00672d90::Available(Entry64b080 *e) {
+struct CustomiserPieces {
+    CustomiserCategory *categories[10];
+    CustomiserPiece *lists[10]; // 0x28
+    i32 counts[10];             // 0x50
+    i16 character_ids[2];       // 0x78
+};
+
+struct CustomiserSelection { // size 0x38
+    u16 pieces[10];
+    char name[0x22];
+    u8 use_hat; // 0x36
+};
+
+struct CustomiserRecord { // size 0x30
+    i32 free_play;
+    i32 character_id;
+    u8 pad8[0x10 - 0x8];
+    f32 position[4];
+    i32 angle;
+    i32 f24;
+    u8 pad28[0x30 - 0x28];
+};
+
+struct CustomiserInternal {
+    CustomiserPieces *pieces;
+    u8 pad4[0x14 - 0x4];
+    f32 f14[2];
+    u8 pad1c[0x24 - 0x1c];
+    f32 alpha;     // 0x24
+    i32 cursor[2]; // 0x28
+    u8 pad30[0x3c - 0x30];
+    i32 category[2]; // 0x3c
+    i32 active;      // 0x44
+    i32 item[2];     // 0x48
+    f32 target[2];   // 0x50
+    f32 current[2];  // 0x58
+    f32 speed[2];    // 0x60
+    f32 move[2];     // 0x68
+    i32 swapped;     // 0x70
+    i32 enabled[15]; // 0x74
+    i32 leaving[2];  // 0xb0
+    i32 testing[2];  // 0xb8
+    i32 has_hair;    // 0xc0
+    u8 padc4[0xf0 - 0xc4];
+    CustomiserRecord records[2]; // 0xf0
+
+    CustomiserPieces *Pieces() {
+        return pieces;
+    }
+
+    i32 Available(CustomiserPiece *piece);
+    i32 FindNth(i32 n);
+    i32 Sum();
+    i32 Select(i32 arg);
+    void FUN_0064b380(i32 i);
+    void FUN_0064b430(i32 i, i32 wanted);
+    i32 FUN_0064b4c0(i32 i);
+    void FUN_0064b4e0(i32 i);
+    char *MenuGetItemName(MenuItemType type);
+    void FUN_0064b800(VuVec *pos, VuVec *forward, VuVec *right, VuVec *up);
+    void FUN_0064b930(VuVec *pos, f32 scale, i32 type);
+    void GetModes(i32 *a, i32 *b);
+    void FUN_0064bb30(i32 i, i32 step);
+    i32 FUN_0064bc00(i32 category, i32 index);
+    i32 FUN_0064bc80(CustomiserPiece *piece);
+    i32 FindSetFromName(char *name);
+    i32 FUN_0064bdb0(i32 category, i32 index);
+    i32 FUN_0064be70(i32 start, i32 category, i32 step);
+    i32 FUN_0064bef0(i32 i);
+    void FUN_0064bfa0(i32 i);
+    void FUN_0064c0f0();
+    void MenuDrawItem(nuvec_s *pos, f32 scale, i32 type);
+    void MenuDrawNames();
+    void FUN_0064c900(i32 i);
+    void RandomizeCharacter(i32 i);
+    void FUN_0064ccf0(i32 i);
+    void FUN_0064ce10(i32 i, i32 step);
+    void FUN_0064d020();
+};
+
+i32 CustomiserInternal::Available(CustomiserPiece *e) {
     if (GAMEDEMO) {
-        if (!(e->f12 & 0x10)) {
+        if (!(e->flags12 & 0x10)) {
             goto ok;
         }
         return 0;
     }
-    if ((e->f12 & 0x180) && !Game_100PercentComplete()) {
+    if ((e->flags12 & 0x180) && !Game_100PercentComplete()) {
         return 0;
     }
-    if (e->id != 0xffff) {
-        if (InCollectList_Index((i16)e->id, 0, 0) == -1) {
+    if ((u16)e->id4 != 0xffff) {
+        if (InCollectList_Index(e->id4, 0, 0) == -1) {
             goto ok;
         }
-        if (!Collection_Got((i16)e->id)) {
+        if (!Collection_Got(e->id4)) {
             return 0;
         }
     }
@@ -324,18 +503,10 @@ ok:
     return 1;
 }
 
-struct Unk6723b0View {
-    char pad0[0x74];
-    i32 v[15];
-    i32 Sum();
-    i32 FindNth(i32 n);
-};
-
-// from lb1 gameapi/unk_00671b30.cpp
-i32 Unk6723b0View::FindNth(i32 n) {
+i32 CustomiserInternal::FindNth(i32 n) {
     i32 count = 0;
     for (i32 i = 0; i < 15; i++) {
-        if (v[i] != 0) {
+        if (enabled[i] != 0) {
             if (count == n) {
                 return i;
             }
@@ -345,34 +516,25 @@ i32 Unk6723b0View::FindNth(i32 n) {
     return 15;
 }
 
-// from lb1 gameapi/unk_00671b30.cpp
-i32 Unk6723b0View::Sum() {
+i32 CustomiserInternal::Sum() {
     i32 s = 0;
     for (i32 i = 0; i < 15; i++) {
-        s += v[i];
+        s += enabled[i];
     }
     return s;
 }
 
-struct Unk6723e0View {
-    char pad0[0x70];
-    i32 f7c;
-    i32 Select(i32 arg);
-};
-
-struct Unk6723e0Player {
-    char pad0[0x1fc];
-    u32 flags1fc;
-
-    u32 Bit7() const {
-        return (flags1fc >> 7) & 1;
+i32 FUN_0064b290(i32 player, i32 character_id) {
+    for (i32 i = 0; i <= CHARCOUNT; i++) {
+        if (Player[player]->type15b0 == character_id) {
+            break;
+        }
+        FUN_005b29e0(Player[player], -1, 0);
     }
-};
+    return Player[player]->type15b0 == character_id;
+}
 
-extern "C" GameObject_s *Player[8];
-
-// from lb1 gameapi/unk_00671b30.cpp
-i32 Unk6723e0View::Select(i32 arg) {
+i32 CustomiserInternal::Select(i32 arg) {
     u32 p1 = ((Unk6723e0Player *)Player[0])->Bit7();
     Unk6723e0Player *q = (Unk6723e0Player *)Player[1];
 
@@ -380,162 +542,213 @@ i32 Unk6723e0View::Select(i32 arg) {
         return arg;
     }
     if (((Unk6723e0Player *)Player[0])->Bit7()) {
-        if (f7c && arg == 1) {
+        if (swapped && arg == 1) {
             return 0;
         }
-        if (!f7c && arg == 0) {
+        if (!swapped && arg == 0) {
             return 0;
         }
     }
     if (((Unk6723e0Player *)Player[1])->Bit7()) {
-        if (f7c && arg == 0) {
+        if (swapped && arg == 0) {
             return 1;
         }
-        if (!f7c && arg == 1) {
+        if (!swapped && arg == 1) {
             return 1;
         }
     }
     return -1;
 }
 
-struct Unk672520View {
-    char pad0[0x48];
-    i32 vals[6];
-    f32 weights[6];
-    i32 Get(i32 i);
-};
+// Puts the player back where the test drive began.
+void CustomiserInternal::FUN_0064b380(i32 i) {
+    i32 player = Select(i);
+    if (player < 0) {
+        return;
+    }
+    FreePlay = 1;
+    FUN_0064b290(player, records[i].character_id);
+    Player[player]->position = *(nuvec_s *)records[i].position;
+    Player[player]->yaw58 = (u16)records[i].angle;
+    Player[player]->facing_angle = Player[player]->yaw58;
+    FreePlay = records[i].free_play;
+    testing[i] = 0;
+    Unk_005f2ad0(i, 0);
+}
 
-// from lb1 gameapi/unk_00671b30.cpp
-i32 Unk672520View::Get(i32 i) {
-    if (weights[i] == 0.0f) {
-        return vals[i];
+// Moves the wheel of player i to an item.
+void CustomiserInternal::FUN_0064b430(i32 i, i32 wanted) {
+    i32 total = Sum();
+    for (i32 n = 0; n < total; n++) {
+        if (FindNth(n) == wanted) {
+            item[i] = wanted;
+            target[i] = current[i] = (f32)n;
+        }
+    }
+}
+
+// The item in front, or 15 while the wheel turns.
+i32 CustomiserInternal::FUN_0064b4c0(i32 i) {
+    if (speed[i] == 0.0f) {
+        return item[i];
     }
     return 0xf;
 }
 
-struct Cls0064b4e0 {
-    char pad0[0x40];
-    i32 f40[2];
-    char pad48[4];
-    i32 f4c[2];
-    f32 f54[2];
-    f32 f5c[2];
-    f32 f64[2];
-    f32 f6c[2];
-    f32 f74[2];
-    void Fn(i32 i);
-};
-
-struct Acc00672540 {
-    f32 v[2];
-
-    Acc00672540() {
-        v[0] = 1.0f;
-        v[1] = 1.0f;
+// Turns the wheel.
+void CustomiserInternal::FUN_0064b4e0(i32 i) {
+    f32 previous = current[i];
+    if (move[i] != 0.0f) {
+        i32 step;
+        if (move[i] > 0.0f) {
+            step = 1;
+        } else {
+            step = -1;
+        }
+        target[i] = (f32)((i32)(current[i] + 0.5) + step);
     }
-};
-
-extern const f32 kAcc;
-extern const f32 kMax;
-f32 SeekLinearF(f32 current, f32 target, f32 step);
-extern const f32 kMin;
-
-struct Unk672490View {
-    u8 pad0[0x48 - 0x0];
-    i32 f48[2];
-    f32 f50[2];
-    u8 pad58[0x60 - 0x58];
-    f32 f60[2];
-    void Fn(i32 a, i32 b);
-};
-
-struct Unklb1x_672_460View {
-    char pad0[0x1bc];
-    f32 f1bc[1];
-    i32 Check(i32 i);
-};
-
-struct Unklb1x_672_3e0Player {
-    char pad0[0x1fc];
-    u32 flags1fc;
-
-    u32 Bit7() const {
-        return (flags1fc >> 7) & 1;
+    static MenuAcceleration acceleration;
+    f64 wanted;
+    if (move[i] != 0.0f) {
+        f32 v = FRAMETIME * g_unk0093ab24 + acceleration.v[i];
+        acceleration.v[i] = v;
+        acceleration.v[i] = v < g_unk0093ab20 ? v : g_unk0093ab20;
+        if (move[i] != 0.0f) {
+            wanted = current[i] + move[i];
+        } else {
+            wanted = target[i];
+        }
+    } else {
+        wanted = target[i];
     }
-};
+    f32 *p = &current[i];
+    *p = SeekLinearF(*p, wanted, acceleration.v[i] * FRAMETIME);
+    speed[i] = (*p - previous) / FRAMETIME;
+    if (current[i] == target[i] && move[i] == 0.0f) {
+        acceleration.v[i] = g_unk0093ab28;
+        speed[i] = 0.0f;
+        i32 n = Sum();
+        while (current[i] < 0.0f) {
+            current[i] += (f32)n;
+        }
+        while (current[i] >= (f32)n) {
+            current[i] -= (f32)n;
+        }
+        target[i] = current[i];
+        FUN_0064b430(i, FindNth((i32)current[i] % n));
+        if (speed[i] == 0.0f && item[i] < 10) {
+            category[i] = speed[i] != 0.0f ? 0xf : item[i];
+        }
+    }
+}
 
-struct Unklb1x_672_3e0View {
-    char pad0[0x7c];
-    i32 f7c;
-    i32 Select(i32 arg);
-};
+char *CustomiserInternal::MenuGetItemName(MenuItemType type) {
+    switch (type) {
+        case MENUITEM_HAT:
+            return "Hat";
+        case MENUITEM_HAIR:
+            return "Hair";
+        case MENUITEM_HEAD:
+            return "Head";
+        case MENUITEM_WEAPON:
+            return "Weapon";
+        case MENUITEM_ARMS:
+            return "Arms";
+        case MENUITEM_HANDS:
+            return "Hands";
+        case MENUITEM_CAPE:
+            return "Cape";
+        case MENUITEM_BODY:
+            return "Body";
+        case MENUITEM_UNDERPANTS:
+            return "Underpants";
+        case MENUITEM_LEGS:
+            return "Legs";
+        case MENUITEM_RANDOM:
+            return "[Random]";
+        case MENUITEM_NAME:
+            return "[Name]";
+        case MENUITEM_SWAP:
+            return "[Swap]";
+        case MENUITEM_TEST:
+            return "[Test]";
+        case MENUITEM_EXIT:
+            return "[Exit]";
+    }
+    return "!UNKNOWN!";
+}
 
-struct Unklb1x_672_490View {
-    char pad0[0x4c];
-    i32 f4c[2];
-    f32 f54[2];
-    char pad5c[0x64 - 0x5c];
-    f32 f64[2];
-    void Fn(i32 a, i32 b);
-};
+void CustomiserInternal::FUN_0064b800(VuVec *pos, VuVec *forward, VuVec *right, VuVec *up) {
+    MenuVec r;
+    MenuVec camera;
+    MenuVec cross;
+    camera.x = GameCam->position.x;
+    camera.y = GameCam->position.y;
+    camera.z = GameCam->position.z;
+    r.x = camera.x - pos->x;
+    r.y = camera.y - pos->y;
+    r.z = camera.z - pos->z;
+    forward->x = r.x;
+    forward->y = r.y;
+    forward->z = r.z;
+    forward->w = r.w;
+    f32 slope = forward->x / forward->z;
+    f32 length = NuFsqrt(1.0f / (slope * slope + 1.0f));
+    right->x = length;
+    right->y = 0.0f;
+    right->z = -length * slope;
+    NuVecCross((nuvec_s *)&cross, (nuvec_s *)forward, (nuvec_s *)right);
+    up->x = cross.x;
+    up->y = cross.y;
+    up->z = cross.z;
+    up->w = cross.w;
+    NuVecNorm((nuvec_s *)up, (nuvec_s *)up);
+    up->w = 1.0f;
+    if (up->y < 0.0f) {
+        right->x *= -1.0;
+        right->y *= -1.0;
+        right->z *= -1.0;
+        up->x *= -1.0;
+        up->y *= -1.0;
+        up->z *= -1.0;
+    }
+}
 
-struct Clslb1x00672540 {
-    char pad0[0x40];
-    i32 f40[2];
-    char pad48[4];
-    i32 f4c[2];
-    f32 f54[2];
-    f32 f5c[2];
-    f32 f64[2];
-    f32 f6c[2];
-    f32 f74[2];
-    void Fn(i32 i);
-};
+static f32 g_unk0093ab2c = 2.1f;
+static f32 g_unk0093ab30 = 0.75f;
 
-enum MenuItemType {
-    MENUITEM_HAT,
-    MENUITEM_HAIR,
-    MENUITEM_HEAD,
-    MENUITEM_WEAPON,
-    MENUITEM_SPECIAL,
-    MENUITEM_ARMS,
-    MENUITEM_HANDS,
-    MENUITEM_CAPE,
-    MENUITEM_BODY,
-    MENUITEM_UNDERPANTS,
-    MENUITEM_LEGS,
-    MENUITEM_RANDOM,
-    MENUITEM_NAME,
-    MENUITEM_SWAP,
-    MENUITEM_TEST,
-    MENUITEM_EXIT
-};
-struct Unklb1x_672_870Vec;
+void CustomiserInternal::FUN_0064b930(VuVec *pos, f32 scale, i32 type) {
+    if (type <= 9) {
+        VuVec forward;
+        VuVec right;
+        VuVec up;
+        FUN_0064b800(pos, &forward, &right, &up);
+        f32 uy = up.y;
+        f32 s = scale * g_unk0093ab30 * g_unk0093ab2c;
+        MenuVec d;
+        f32 ux = up.x;
+        f32 uz = up.z;
+        d.x = ux * s;
+        d.y = uy * s;
+        d.z = uz * s;
+        MenuVec p;
+        p.x = pos->x + d.x;
+        p.y = pos->y + d.y;
+        p.z = pos->z + d.z;
+        AddGameMessage(g_unk0090995c[0], (nuvec_s *)&p, g_unk0093ab30, 0, g_unk0093ab30, 255, 255, 255, 0x87, 0.0f);
+        MenuVec q;
+        q.x = pos->x - d.x;
+        q.y = pos->y - d.y;
+        q.z = pos->z - d.z;
+        p.x = q.x;
+        p.y = q.y;
+        p.z = q.z;
+        p.w = q.w;
+        AddGameMessage(g_unk00909960, (nuvec_s *)&p, g_unk0093ab30, 0, g_unk0093ab30, 255, 255, 255, 0x87, 0.0f);
+    }
+}
 
-struct CustomiserInternal {
-    void FUN_lb1x00672980(Unklb1x_672_870Vec *pos, f32 value, i32 count);
-    void FUN_lb1x00672870(Unklb1x_672_870Vec *pos, Unklb1x_672_870Vec *fwd, Unklb1x_672_870Vec *right, Unklb1x_672_870Vec *up);
-    static char *__stdcall MenuGetItemName(MenuItemType type);
-    i32 FindSetFromName(char *name);
-};
-
-extern char HubMissionActive0;
-extern char HubMissionActive1;
-
-struct Unklb1x_672_870Vec {
-    f32 x, y, z, w;
-};
-
-struct __declspec(align(16)) Unk672870Al {
-    f32 x, y, z, w;
-};
-struct nuvec_s;
-
-struct Obj0064ba80 {
-    void GetModes(i32 *a, i32 *b);
-};
-
-void Obj0064ba80::GetModes(i32 *a, i32 *b) {
+void CustomiserInternal::GetModes(i32 *a, i32 *b) {
     if (HubMissionActive0) {
         if (!HubMissionActive1) {
             *a = 0;
@@ -551,13 +764,77 @@ void Obj0064ba80::GetModes(i32 *a, i32 *b) {
     *b = 2;
 }
 
-i32 Customiser_GetSlotState_005f2af0(i32 i);
-
 i32 __stdcall Unk_NextSlotState_0064bae0(i32 i) {
     return (Customiser_GetSlotState_005f2af0(i) + 1) % 3;
 }
 
-// from lb1 gameapi/unk_00671b30.cpp
+static f32 g_unk0093ab34 = 0.25f;
+static f32 g_unk00ad4a50;
+
+static i32 FUN_0064bb00(void) {
+    if (g_unk00a90c38 - g_unk00ad4a50 < g_unk0093ab34) {
+        return 0;
+    }
+    g_unk00ad4a50 = g_unk00a90c38;
+    return 1;
+}
+
+static f32 g_unk0093ab38 = 1.0f;
+
+// Left and right.
+void CustomiserInternal::FUN_0064bb30(i32 i, i32 step) {
+    if (Customiser_GetSlotState_005f2af0(i) == 0) {
+        move[i] = 0.0f;
+        if (abs(step) < 10 && step != 0) {
+            testing[i] = 0;
+            leaving[i] = 0;
+            move[i] = step > 0 ? g_unk0093ab38 : -g_unk0093ab38;
+        }
+        return;
+    }
+    if (step == 0) {
+        return;
+    }
+    if (!FUN_0064bb00()) {
+        return;
+    }
+    cursor[i] += step;
+    while (cursor[i] < 0) {
+        cursor[i] += 15;
+    }
+    cursor[i] %= 15;
+}
+
+i32 CustomiserInternal::FUN_0064bc00(i32 a, i32 b) {
+    if (a == 3) {
+        return 1;
+    }
+    CustomiserWorld *w = (CustomiserWorld *)WorldInfo_CurrentlyActive();
+    if (w == 0 || w->p130 == 0 || !(w->p130[0x7c] & 0x40)) {
+        return 1;
+    }
+    char *base = w->arr5224[a];
+    if (base == 0) {
+        return 0;
+    }
+    char *sp = base + b * 0x24;
+    if (pieces->categories[a]->b4 != 0) {
+        if (NuSpecialExistsFn((nuhspecial_s *)(sp + 4)) == 0) {
+            return 0;
+        }
+    } else if (*(i32 *)(sp + 0x14) == 0) {
+        return 0;
+    }
+    return 1;
+}
+
+i32 CustomiserInternal::FUN_0064bc80(CustomiserPiece *piece) {
+    if ((piece->flags12 & 0x180) && !Game_100PercentComplete()) {
+        return 0;
+    }
+    return 1;
+}
+
 i32 CustomiserInternal::FindSetFromName(char *name) {
     if (NuStrICmp(name, "hat") == 0) {
         return 0;
@@ -592,521 +869,476 @@ i32 CustomiserInternal::FindSetFromName(char *name) {
     return -1;
 }
 
-struct Cls0064be70 {
-    struct {
-        char pad[0x50];
-        i32 cnt[1];
-    } *p4;
-
-    i32 Fn(i32 start, i32 cat, i32 step);
-};
-
-struct Unk672c00View {
-    char pad0[0x12];
-    u16 flags12;
-    char pad14[0x14];
-    i32 mode28;
-};
-
-struct Entry672270 {
-    u16 id;
-    u8 pad2[0xd - 0x2];
-    u8 b0d;
-    u16 f0e;
-    u32 f10;
-};
-
-struct Cls00672d90 {
-    Tab00672d90 *p4;
-
-    Tab00672d90 *GetTab() {
-        return p4;
+// Whether a piece can be chosen.
+i32 CustomiserInternal::FUN_0064bdb0(i32 a, i32 b) {
+    if (StartupGameFlag0 != 0) {
+        if (a == 6) {
+            return 0;
+        }
+        if (a == 3) {
+            CustomiserPiece *piece = &Pieces()->lists[a][b];
+            i32 ix = PlayerItemType_FindIXFromName(piece->name);
+            return PlayerItemType_FindFromIx(ix) != 0;
+        }
     }
-
-    i32 Fn(i32 a, i32 b);
-    i32 Check(Unk672c00View *p);
-    i32 Available(Entry672270 *e);
-};
-
-struct Cls0064d020 {
-    char pad0[0x6c];
-    f32 f6c[2];
-    f32 f74[2];
-    i32 f7c;
-    char pad80[0xc0 - 0x80];
-    i32 fc0[2];
-    i32 fc8[2];
-    void Fn();
-};
-
-extern u32 g_unk0093312c;
-extern f32 HubBlipL[8];
-extern GAMEPAD_s GamePad[64];
-extern u8 MissionPacket[];
-
-static __inline i32 Unk_Slot0064d020(i32 k, i32 solo) {
-    if ((!MissionPacket[0] || !MissionPacket[1]) && solo != 0) {
-        return (k + 1) % 2;
+    i32 exists = FUN_0064bc00(a, b);
+    i32 checked = FUN_0064bc80(&Pieces()->lists[a][b]);
+    i32 available = Available(&Pieces()->lists[a][b]);
+    if (exists && checked && available) {
+        return 1;
     }
-    return k;
+    return 0;
 }
 
-i32 Customiser_GetSlotState_00610300(i32 i);
-extern i16 HubFreePlayModel[2];
-extern u32 g_unk0095f740;
-
-struct Cls00674230 {
-    char pad0[4];
-
-    struct {
-        char pad[0x58];
-        i32 cnt[11];
-    } *p4;
-
-    char pad8[0x2c - 8];
-    i32 f2c[2];
-    i32 f34[3];
-    i32 f40[2];
-    char pad48[0x4c - 0x48];
-    i32 f4c[2];
-    char pad54[0x6c - 0x54];
-    f32 f6c[2];
-    char pad74[0x188 - 0x74];
-    f32 f188[2];
-    void Fn(i32 i, i32 d);
-};
-
-extern u32 g_unk0095f744;
-extern u32 g_unk0095f748;
-
-struct Cls00674140 {
-    char pad0[0x2c];
-    i32 f2c[1];
-    char pad1[0x54 - 0x30];
-    f32 f54[2];
-    f32 f5c[6];
-    f32 f74[6];
-    char pad2[0xc0 - 0x8c];
-    i32 fc0[2];
-    i32 fc8[1];
-    void Fn(i32 i, i32 d);
-};
-
-extern u32 g_unk0095f74c;
-extern u32 g_unk0095f778;
-
-struct Cls00674010 {
-    char pad0[0x4c];
-    i32 f4c[2];
-    char pad1[0x6c - 0x54];
-    f32 f6c[2];
-    char pad2[0x7c - 0x74];
-    i32 f7c;
-    char pad3[0xc0 - 0x80];
-    i32 fc0[2];
-    i32 fc8[2];
-
-    i32 GetOption(i32 i) {
-        if (f6c[i] == 0.0f) {
-            return f4c[i];
+// The next usable piece.
+i32 CustomiserInternal::FUN_0064be70(i32 start, i32 cat, i32 step) {
+    i32 n = pieces->counts[cat];
+    if (pieces != 0) {
+        i32 i = 0;
+        if (n > 0) {
+            i32 cur = start;
+            do {
+                cur += step;
+                if (step > 0 && cur >= n) {
+                    cur = 0;
+                } else if (step < 0 && cur < 0) {
+                    cur = n - 1;
+                }
+                if (FUN_0064bdb0(cat, cur) != 0) {
+                    break;
+                }
+                i++;
+            } while (i < n);
+            return cur;
         }
-        return 0x10;
+        return start;
     }
-
-    void Fn(i32 i);
-
-    i32 State(i32 i) const {
-        if (f6c[i] == 0.0f) {
-            return f4c[i];
-        }
-        return 0x10;
-    }
-};
-
-extern u32 g_unk0093317c;
-void Unk_0060ff20(i32 i, i32 v);
-
-struct Vec00674140 {
-    char pad[0x40];
-};
-struct Unk00acad34;
-
-struct CustomiserRecord00acaec0 {
-    i32 unknown_00[9];
-    i32 active;
-    f32 f2c;
-    u8 pad2c[0x30 - 0x2c];
-    f32 position[3];
-    i32 unknown_3c[5];
-    i32 angle;
-    i32 unknown_54[3];
-};
-
-struct Cust006130b0Obj {
-    u8 *saved;
-    Unk00acad34 *chars;
-    i32 unknown_08[8];
-    f32 f28;
-    i32 f2c[2];
-    u8 pad34[0x40 - 0x34];
-    i32 f34;
-    f32 f38[2];
-    i32 f40[2];
-    i32 f48;
-    u8 pad58[0x88 - 0x58];
-    i32 f7c;
-    u8 pad8c[0xd4 - 0x8c];
-    i32 fc8[2];
-    f32 mtx[32];
-    f32 f150[2][4];
-    i32 rot[6];
-    f32 f188[2];
-    CustomiserRecord00acaec0 records[2];
-    void *material;
-    u32 buffer_start;
-    u32 buffer;
-    u32 buffer_end;
-    u32 load_state;
-    u8 pad270[0x27c - 0x270];
-    f32 f27c;
-    i32 f280;
-    Cust006130b0Obj();
-};
-
-extern "C" Cust006130b0Obj g_obj00909c84;
-
-extern f32 g_unklb1x0086ede8[];
-extern f32 g_unklb1x00ad2a20[];
-
-static __declspec(noinline) i32 FUN_lb1x00672b50(i32 index) {
-    if (g_unklb1x00a95ff0 - g_unklb1x00ad2a20[index] < g_unklb1x0086ede8[index]) {
-        return 0;
-    }
-    g_unklb1x00ad2a20[index] = g_unklb1x00a95ff0;
-    return 1;
+    return start;
 }
 
-struct Unklb1x_672_c00View {
-    char pad0[0x12];
-    u16 flags12;
-    char pad14[0x14];
-    i32 mode28;
-};
+i32 CustomiserInternal::FUN_0064bef0(i32 i) {
+    CustomiserSelection *e = (CustomiserSelection *)Unk_005f2b40(i, 0);
+    i32 v = -1;
+    if (e->use_hat != 0 && !(pieces->lists[0][e->pieces[0]].flags12 & 0x20) && !(pieces->lists[2][e->pieces[2]].flags12 & 1)) {
+        v = pieces->lists[0][e->pieces[0]].id6;
+        if (v == -1) {
+            v = pieces->lists[0][e->pieces[0]].id4;
+        }
+    }
+    if (v == -1) {
+        v = pieces->lists[1][e->pieces[1]].id6;
+        if (v == -1) {
+            v = pieces->lists[1][e->pieces[1]].id4;
+        }
+    }
+    if (v != -1) {
+        return CDataList[v].icon_model;
+    }
+    return g_unk009361f8;
+}
 
-struct Unklb1x_672_b80World {
-    char pad0[0x14];
-    i32 f14;
-    char pad18[0x130 - 0x18];
-    char *p130;
-    char pad134[0x5294 - 0x134];
-    char *arr5294[1];
-};
-
-struct Unk672b80Entry {
-    char pad0[4];
-    char b4;
-};
-
-struct Unklb1x_672_b80View {
-    char pad0[4];
-    Unk672b80Entry **p4;
-    i32 Exists(i32 a, i32 b);
-};
-
-struct Entlb1x00672ed0 {
-    u16 w0;
-    u16 w2;
-    u16 w4;
-    char pad6[0x3a - 6];
-    u8 b3a;
-};
-
-struct Rec00672ed0 {
-    char pad0[4];
-    i16 s4;
-    i16 s6;
-    char pad8[0x12 - 8];
-    u8 f12;
-    char pad13[0x2c - 0x13];
-};
-
-struct Tab00672ed0 {
-    char pad0[0x2c];
-    Rec00672ed0 *t2c;
-    Rec00672ed0 *t30;
-    Rec00672ed0 *t34;
-};
-
-struct Cd00672ed0 {
-    char pad0[0x16];
-    i16 s16;
-    char pad18[0x48 - 0x18];
-};
-
-struct Clslb1x00672ed0 {
-    char pad0[4];
-    Tab00672ed0 *p4;
-    i32 Fn(i32 x);
-};
-
-struct Clslb1x00672e50 {
-    char pad0[4];
-
-    struct {
-        char pad[0x58];
-        i32 cnt[1];
-    } *p4;
-
-    i32 Fn(i32 start, i32 cat, i32 step);
-};
-
-struct Mtxlb1x00672f60 {
+struct Mtx_0064bf80 {
     f32 m[16];
-    void FUN_lb1x00672f60();
+    void FUN_0064bf80();
 };
 
-#include <stdlib.h>
+void Mtx_0064bf80::FUN_0064bf80() {
+    MtxCopy_0064aae0(m, (f32 *)&vumtx_identity);
+}
 
-struct Slotlb1x00672f80 {
-    char pad0[0x1bc];
-    f32 timer;
-    f32 pos[4];
-    f32 tgt[4];
-    i32 pad24;
-    i32 val;
-};
+u16 *FUN_0064bf90(i32 i) {
+    return &g_unk00936740[i];
+}
 
-struct Clslb1x00672f80 {
-    char pad0[0x150];
-    f32 f150[4][4];
-    char pad190[0x1bc - 0x190];
-    void Fn(f32 dt, i32 i);
-};
-
-struct Clslb1x00674140 {
-    char pad0[0x2c];
-    i32 f2c[1];
-    char pad1[0x54 - 0x30];
-    f32 f54[2];
-    f32 f5c[6];
-    f32 f74[6];
-    char pad2[0xc0 - 0x8c];
-    i32 fc0[2];
-    i32 fc8[1];
-    void Fn(i32 i, i32 d);
-};
-
-struct Entlb1x00673ef0 {
-    char pad0[0x3a];
-    u8 b3a;
-};
-
-struct Clslb1x00673ef0 {
-    char pad0[4];
-
-    struct {
-        char pad[0x58];
-        i32 cnt[11];
-    } *p4;
-
-    char pad8[0x7c - 8];
-    i32 f7c;
-    char pad80[0x188 - 0x80];
-    f32 f188[1];
-    void RandomizeCharacter(i32 i);
-};
-
-struct Slotlb1x00673130 {
-    i32 f190;
-    char pad4[0x10 - 4];
-    nuvec_s v1a0;
-    char pad1c[4];
-    u16 f1b0;
-    char pad22[0x2c - 0x22];
-    f32 timer;
-    f32 pos[4];
-    f32 tgt[4];
-    i32 yaw;
-    i32 val;
-    char pad58[0x60 - 0x58];
-};
-
-struct Clslb1x00673370 {
-    char pad0[4];
-
-    struct {
-        char pad[0x58];
-        i32 cnt[11];
-    } *p4;
-
-    char pad8[0x80 - 8];
-    i32 f80[13];
-    i32 fb4;
-    i32 fb8;
-    i32 fbc;
-    i32 fc0;
-    i32 fc4;
-    i32 fc8;
-    i32 fcc;
-    char padd0[0x190 - 0xd0];
-    Slotlb1x00673130 slots[2];
-    void FUN_lb1x00673130(i32 a, i32 b);
-    void Fn();
-};
-
-struct Pllb1x00673130 {
-    char pad0[0x58];
-    u16 a58;
-    u16 a5a;
-    nuvec_s pos;
-    char pad68[0x15b0 - 0x68];
-    i16 f15b0;
-};
-
-typedef struct numtx_s numtx_s;
-
-struct Itemlb1x00673420 {
-    char pad0[0x12];
-    u8 bits0 : 6;
-    u8 none : 1;
-    u8 bit7 : 1;
-    char pad13[0x2c - 0x13];
-};
-
-struct Tab00673420 {
-    char pad[0x2c];
-    Itemlb1x00673420 *tab[11];
-};
-
-struct Clslb1x00673420 {
-    char pad0[4];
-    Tab00673420 *p4;
-    char *MenuGetItemName(i32 type);
-    void MenuDrawItem(nuvec_s *pos, f32 scale, i32 type, i32 pl);
-};
-
-struct Clslb1x00673610 {
-    char pad0[4];
-    char *p4;
-    char pad8[0x18 - 8];
-    f32 f18[2];
-    char pad20[0x28 - 0x20];
-    f32 f28;
-    i32 f2c[2];
-    char pad34[0x7c - 0x34];
-    i32 f7c;
-    char pad80[0xc0 - 0x80];
-    i32 fc0[2];
-    i32 fc8[2];
-    void MenuDrawNames();
-};
-
-struct Clslb1x00673be0 {
-    char pad0[0x48];
-    i32 f48;
-    char pad4c[0x64 - 0x4c];
-    f32 f64[2];
-    char pad6c[0x80 - 0x6c];
-    i32 f80[16];
-    void Fn(i32 a);
-};
-
-struct Clslb1x00674010 {
-    char pad0[0x4c];
-    i32 f4c[2];
-    char pad1[0x6c - 0x54];
-    f32 f6c[2];
-    char pad2[0x7c - 0x74];
-    i32 f7c;
-    char pad3[0xc0 - 0x80];
-    i32 fc0[2];
-    i32 fc8[2];
-
-    i32 GetOption(i32 i) {
-        if (f6c[i] == 0.0f) {
-            return f4c[i];
-        }
-        return 0x10;
+// Starts the test drive.
+void CustomiserInternal::FUN_0064bfa0(i32 i) {
+    i32 player = Select(i);
+    if (player < 0) {
+        return;
     }
-
-    void FUN_lb1x00672490(i32 a, i32 b);
-    void Fn(i32 i);
-
-    i32 State(i32 i) const {
-        if (f6c[i] == 0.0f) {
-            return f4c[i];
-        }
-        return 0x10;
+    Unk_005f2ad0(i, 2);
+    records[i].free_play = FreePlay;
+    records[i].character_id = Player[player]->type15b0;
+    nuvec_s *v = &Player[player]->position;
+    NuVec4Set(records[i].position, v->x, v->y, v->z, 1.0f);
+    records[i].angle = (u16)Player[player]->facing_angle;
+    records[i].f24 = 0;
+    FUN_005f5bd0();
+    FreePlay = 1;
+    i32 character_id = pieces->character_ids[i];
+    if (FUN_0064b290(player, character_id) == 0) {
+        FUN_0064b380(i);
+        return;
     }
-};
+    FreePlay = 0;
+    Player[player]->position = g_unk00936724[i];
+    Player[player]->facing_angle = g_unk00936740[i];
+    Player[player]->yaw58 = Player[player]->facing_angle;
+    leaving[player] = 1;
+}
 
-struct Clslb1x00674230 {
-    char pad0[4];
+void CustomiserInternal::FUN_0064c0f0() {
+    for (i32 i = 0; i < 2; i++) {
+        if (Customiser_GetSlotState_005f2af0(i) == 2) {
+            FUN_0064b380(i);
+        }
+    }
+    for (i32 i = 0; i < 15; i++) {
+        enabled[i] = 1;
+    }
+    if (has_hair != 0) {
+        enabled[1] = 0;
+    }
+    enabled[14] = 0;
+    if (StartupGameFlag0 != 0) {
+        enabled[6] = 0;
+    }
+    if ((HubMissionActive0 && HubMissionActive1) || (!HubMissionActive0 && !HubMissionActive1)) {
+        enabled[12] = 0;
+    }
+    leaving[1] = 0;
+    leaving[0] = 0;
+    testing[1] = 0;
+    testing[0] = 0;
+}
 
-    struct {
-        char pad[0x58];
-        i32 cnt[11];
-    } *p4;
+static f32 g_unk0093ab3c = 0.15f;
 
-    char pad8[0x2c - 8];
-    i32 f2c[2];
-    i32 f34[3];
-    i32 f40[2];
-    char pad48[0x4c - 0x48];
-    i32 f4c[2];
-    char pad54[0x6c - 0x54];
-    f32 f6c[2];
-    char pad74[0x188 - 0x74];
-    f32 f188[2];
-    void Fn(i32 i, i32 d);
-};
+void CustomiserInternal::MenuDrawItem(nuvec_s *pos, f32 scale, i32 type) {
+    __declspec(align(16)) f32 cam[16];
+    __declspec(align(16)) f32 m1[16];
+    __declspec(align(16)) f32 m3[16];
+    nuhspecial_s special;
+    NuMtxCopyInline(cam, GameCam->render_mtx);
+    NuMtxSetTransInline(cam, (f32 *)&VuVec_Zero);
+    if (NuSpecialFind(*(nugscn_s **)((char *)WORLD + 0x5274), &special, g_unk0093a9d4[type], 1) != 0) {
+        MtxCopy_0064aae0(m1, (f32 *)&vumtx_identity);
+        m1[0] = scale;
+        m1[5] = scale;
+        m1[10] = scale;
+        m1[15] = 1.0f;
+        MtxMul_0064abe0(m3, m1, cam);
+        MtxCopy_0064aae0(m1, m3);
+        NuMtxSetTransInline(m1, (f32 *)pos);
+        NuSpecialDrawAtAlpha(&special, (numtx_s *)m1, 1.0f);
+        return;
+    }
+    AddGameMessage(MenuGetItemName((MenuItemType)type), pos, g_unk0093ab3c, 0, 0.0f, 255, 255, 255, 0x87, 0.0f);
+}
 
-struct Clslb1x00674420 {
-    char pad0[0x6c];
-    f32 f6c[2];
-    f32 f74[2];
-    i32 f7c;
-    char pad80[0xc0 - 0x80];
-    i32 fc0[2];
-    i32 fc8[2];
-    void Fn();
-};
+static f32 g_unk0093ab40 = 0.07f;
+static f32 g_unk0093ab44 = 0.25f;
+static f32 g_unk0093ab48 = 0.9f;
+static f32 g_unk0093ab4c = 0.7f;
+static f32 g_unk0093ab50 = 0.075f;
+static f32 g_unk0093ab54 = 0.05f;
+static f32 g_unk0093ab58 = 0.5f;
 
-struct Pllb1x00674610 {
-    char pad0[8];
-    char anim[0x58 - 8];
-    u16 a58;
-    u16 a5a;
-    f32 pos[3];
-    f32 vel[3];
-    char pad74[0x98c - 0x74];
-    f32 f98c;
-    char pad990[0x9d0 - 0x990];
-    i16 f9d0;
-    char pad9d2[0x15b0 - 0x9d2];
-    i16 f15b0;
-};
+void CustomiserInternal::MenuDrawNames() {
+    static f32 sx = ICONX + 0.07f;
+    static f32 sy = -STATSPOSY;
+    static f32 sx2 = ICONX;
+    static f32 sy2 = sy + 0.205f;
+    static f32 sc = g_unk0093ab58 * 0.75f;
+    i32 red[2] = {0, 0x7f};
+    i32 green[2] = {0xbf, 0xff};
+    i32 blue[2] = {0xff, 0};
+    if (pieces == 0 || alpha <= 0.0f) {
+        return;
+    }
+    i32 pl;
+    i32 count;
+    GetModes(&pl, &count);
+    if (count == 1 && swapped != 0) {
+        pl = (pl == 0);
+    }
+    f32 step = g_unk0093ab54;
+    if (NuVideoGetAspect() != 0) {
+        step *= 0.8f;
+    }
+    for (i32 n = 0; n < count; n++) {
+        f32 tx;
+        f32 px;
+        if (pl == 0) {
+            tx = -sx;
+            px = -sx2;
+        } else {
+            tx = sx;
+            px = sx2;
+        }
+        f32 cx = tx;
+        u32 align = (pl != 0 ? 6 : 0) + 2;
+        if (Customiser_GetSlotState_005f2af0(pl) == 1) {
+            char c[2] = {0, 0};
+            i32 last = 15;
+            do {
+                if (((CustomiserSelection *)Unk_005f2b40(pl, 0))->name[last - 1] != ' ') {
+                    break;
+                }
+                last--;
+            } while (last > 0);
+            i32 rev = 15;
+            while (rev != 0) {
+                i32 ci = pl != 0 ? rev - 1 : 15 - rev;
+                c[0] = ((CustomiserSelection *)Unk_005f2b40(pl, 0))->name[ci];
+                if (ci == cursor[pl]) {
+                    u32 sh = menu_flash != 0 ? 0xff - 0x40 : 0xff;
+                    SmartTextEx(g_unk0090995c[0], cx, sy + g_unk0093ab50, 1.0f, sc, sc, sc, align, sh, sh, sh, 1.0f, 1, 0, 0, 0x80);
+                    SmartTextEx(g_unk00909960, cx, sy - g_unk0093ab50, 1.0f, sc, sc, sc, align, sh, sh, sh, 1.0f, 1, 0, 0, 0x80);
+                } else if (ci > cursor[pl] && ci >= last && c[0] == ' ') {
+                    c[0] = '.';
+                }
+                f32 wide = c[0] == 'W' ? g_unk0093ab4c : 1.0f;
+                f32 sz = wide * g_unk0093ab58;
+                f32 narrow = c[0] == 'M' ? g_unk0093ab48 : 1.0f;
+                SmartTextEx(c, cx, sy, 1.0f, sz * narrow, g_unk0093ab58, g_unk0093ab58, align, (u8)red[pl], (u8)green[pl], (u8)blue[pl],
+                            0.75f, 2, 0, 0, (i32)(alpha * 128.0));
+                rev--;
+                cx += pl != 0 ? -step : step;
+            }
+        } else {
+            char name[16];
+            FUN_005b1990(pieces->character_ids[pl], 0, name, 0);
+            SmartTextEx(name, tx, sy, 1.0f, g_unk0093ab58, g_unk0093ab58, g_unk0093ab58, align, (u8)red[pl], (u8)green[pl], (u8)blue[pl],
+                        0.75f, 2, 0, 0, (i32)(alpha * 128.0));
+            if (leaving[pl] != 0 || testing[pl] != 0) {
+                SmartTextEx("waiting...", tx, sy + g_unk0093ab40, 1.0f, g_unk0093ab44, g_unk0093ab44, g_unk0093ab44, align, (u8)red[pl],
+                            (u8)green[pl], (u8)blue[pl], 0.75f, 2, 0, 0, (i32)(alpha * 128.0));
+            }
+        }
+        f32 fade = (1.0f - f14[pl]) * alpha;
+        DrawPanel3DObject(px, sy2, 1.0f, MissionPlayerIconSize, MissionPlayerIconSize, MissionPlayerIconSize, 0, 0, 0,
+                          (nuhspecial_s *)(g_unk009361e8 * 0x10 + *(i32 *)((char *)WORLD + 0x2ad0)), 0, fade);
+        i32 icon = FUN_0064bef0(pl);
+        if (icon != -1) {
+            if (icon != g_unk009361f8) {
+                icon++;
+            }
+            DrawPanel3DObject(px, sy2, 1.0f, MissionPlayerIconSize, MissionPlayerIconSize, MissionPlayerIconSize, 0, 0, 0,
+                              (nuhspecial_s *)(icon * 0x10 + *(i32 *)((char *)WORLD + 0x2ad0)), 0, fade);
+        }
+        pl++;
+    }
+}
 
-struct Slotlb1x00674610 {
-    char pad0[0x190];
-    i32 f190;
-    char pad194[0x1a0 - 0x194];
-    f32 v1a0[4];
-    i32 f1b0;
-    i32 f1b4;
-    f32 f1b8;
-};
+static f32 g_unk0093ab5c = 0.03f;
+static f32 g_unk0093ab60 = 0.15f;
+static f32 g_unk0093ab64 = 0.8f;
+static f32 g_unk0093ab68 = 1.5f;
+static f32 g_unk0093ab6c = 8.0f;
+static f32 g_unk0093ab70 = 0.05f;
+static f32 g_unk0093ab74 = 0.2f;
 
-struct Clslb1x00674610 {
-    char pad0[4];
-    char *p4;
-    char pad8[0xc0 - 8];
-    i32 fc0[2];
-    char padc8[0x150 - 0xc8];
-    f32 v150[2][4];
-    void FUN_lb1x00673130(i32 a, i32 b);
-    void Fn(i32 a);
-};
+// Draws the wheel.
+void CustomiserInternal::FUN_0064c900(i32 a) {
+    if (active == 0) {
+        return;
+    }
+    FUN_0064b4e0(a);
+    i32 n = Sum();
+    MenuVec centre;
+    MenuVec pos;
+    MenuVec dir;
+    f32 *src = &g_unk00936724[a].x;
+    f32 *dst = &centre.x;
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    pos.x = GameCam->position.x;
+    pos.z = GameCam->position.z;
+    dir.x = pos.x - centre.x;
+    dir.z = pos.z - centre.z;
+    f32 ang = (f32)(NuAtan2(dir.x, dir.z) * 180.0 / 3.1415927410125732);
+    f32 base = (f32)(ang + current[a] * 360.0 / n);
+    for (i32 j = 0; j < n; j++) {
+        i32 ang1 = (i32)(base * 182.04444885253906) - j * 0x10000 / n;
+        pos.x = NuSinApprox(ang1) * g_unk0093ab74;
+        pos.z = NuCosApprox(ang1) * g_unk0093ab74;
+        pos.x = centre.x + pos.x;
+        pos.y = g_unk0093ab70 + centre.y;
+        pos.z = centre.z + pos.z;
+        i32 type = FindNth(j);
+        i32 d = -((i32)(ang * -182.04444885253906) + ang1) & 0xffff;
+        if (d >= 0x8000) {
+            d -= 0x10000;
+        }
+        f32 t = d * (1.0f / 65536.0f);
+        t = t * g_unk0093ab6c;
+        t = t + 0.5;
+        t = !(t > 0.0f) ? 0.0f : t < 1.0f ? t : 1.0f;
+        f32 w = NuFabs(NuSinApprox(0x4000 - (i32)(t * -32768.0f)));
+        f32 s = 1.0f - w;
+        s = (g_unk0093ab68 - g_unk0093ab64) * s + g_unk0093ab64;
+        MenuDrawItem((nuvec_s *)&pos, g_unk0093ab60 * s, type);
+        if (FUN_0064b4c0(a) == type && Customiser_GetSlotState_005f2af0(a) == 0) {
+            FUN_0064b930((VuVec *)&pos, g_unk0093ab5c * s, type);
+        }
+    }
+}
+
+void CustomiserInternal::RandomizeCharacter(i32 i) {
+    PlaySfx("ToggleChar", &g_unk00936724[i]);
+    i32 j;
+    if (swapped != 0) {
+        j = (i + 1) % 2;
+    } else {
+        j = i;
+    }
+    NewBuzzFrames((nupad_s *)GamePad[j].bound_pad, 1, 0);
+    for (i32 k = 0; k < 10; k++) {
+        i32 n = pieces->counts[k];
+        if (n >= 1) {
+            i32 steps = qrand() / (0xffff / (n - 1) + 1);
+            i32 cur = 0;
+            while (steps > 0) {
+                cur = FUN_0064be70(cur, k, 1);
+                steps--;
+            }
+            ((CustomiserSelection *)Unk_005f2b40(i, 0))->pieces[k] = (u16)cur;
+        }
+    }
+    u8 hat = qrand() / 0x8000 != 0;
+    ((CustomiserSelection *)Unk_005f2b40(i, 0))->use_hat = hat;
+    FUN_005f4b40(i, 1);
+}
+
+// The jump button.
+void CustomiserInternal::FUN_0064ccf0(i32 i) {
+    if (Customiser_GetSlotState_005f2af0(i) != 0) {
+        return;
+    }
+    if (speed[i] != 0.0f) {
+        return;
+    }
+    switch (FUN_0064b4c0(i)) {
+        case MENUITEM_RANDOM:
+            RandomizeCharacter(i);
+            break;
+        case MENUITEM_NAME:
+            Unk_005f2ad0(i, 1);
+            break;
+        case MENUITEM_SWAP:
+            swapped = (swapped + 1) % 2;
+            FUN_0064b430(0, MENUITEM_SWAP);
+            FUN_0064b430(1, MENUITEM_SWAP);
+            GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+            NewBuzzFrames((nupad_s *)Player[i]->p112c->pad, 1, 0);
+            break;
+        case MENUITEM_TEST:
+            testing[i] = 1;
+            break;
+        case MENUITEM_EXIT:
+            leaving[i] = 1;
+            break;
+    }
+}
+
+// Up and down.
+void CustomiserInternal::FUN_0064ce10(i32 i, i32 step) {
+    if (step == 0) {
+        return;
+    }
+    if (!FUN_0064bb00()) {
+        return;
+    }
+    if (Customiser_GetSlotState_005f2af0(i) == 0) {
+        if (speed[i] != 0.0f) {
+            return;
+        }
+        if (item[i] >= 10) {
+            return;
+        }
+        if (speed[i] != 0.0f) {
+            return;
+        }
+        u8 *use_hat = &((CustomiserSelection *)Unk_005f2b40(i, 0))->use_hat;
+        i32 cat = category[i];
+        if (cat == 0 && has_hair != 0 && *use_hat == 0) {
+            cat = 1;
+        }
+        if (pieces->counts[cat] == 0) {
+            return;
+        }
+        i32 old = ((CustomiserSelection *)Unk_005f2b40(i, 0))->pieces[cat];
+        i32 now = FUN_0064be70(old, cat, step);
+        if ((cat == 0 || cat == 1) && has_hair != 0) {
+            i32 wrapped = step > 0 ? now < old : now > old;
+            if (wrapped) {
+                *use_hat = !*use_hat;
+                cat = *use_hat != 0 ? 0 : 1;
+                i32 count = pieces->counts[cat];
+                now = FUN_0064be70(count, cat, step);
+            }
+        } else if (cat == 0) {
+            ((CustomiserSelection *)Unk_005f2b40(i, 0))->use_hat = 1;
+        } else if (cat == 1) {
+            ((CustomiserSelection *)Unk_005f2b40(i, 0))->use_hat = 0;
+        }
+        i16 *selected = (i16 *)Unk_005f2b40(i, 0);
+        selected[cat] = (i16)now;
+    } else {
+        char *p = (char *)Unk_005f2b40(i, 0) + cursor[i] + 0x14;
+        char character = *p;
+        i32 j;
+        for (j = 0; j < 38; j++) {
+            if ("- ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[j] == character) {
+                break;
+            }
+        }
+        i32 letter;
+        if (j < 38) {
+            letter = j;
+        } else {
+            letter = 0;
+        }
+        letter += step;
+        while (letter < 0) {
+            letter += 38;
+        }
+        letter %= 38;
+        *p = "- ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[letter];
+    }
+}
+
+// Reads the pads.
+void CustomiserInternal::FUN_0064d020() {
+    HubBlipL[7] = 0.0f;
+    HubBlipL[6] = 0.0f;
+    HubBlipL[5] = 0.0f;
+    HubBlipL[4] = 0.0f;
+    HubBlipL[3] = 0.0f;
+    HubBlipL[2] = 0.0f;
+    HubBlipL[1] = 0.0f;
+    HubBlipL[0] = 0.0f;
+    for (i32 k = 0; k < 2; k++) {
+        u32 held = GamePad[k].left_held | GamePad[k].buttons_held;
+        u32 pressed = GamePad[k].left_pressed | GamePad[k].buttons_pressed;
+        i32 slot = GetPadSlot(k, swapped);
+        if (Customiser_GetSlotState_005f2af0(slot) == 0) {
+            move[slot] = 0.0f;
+        }
+        // HubMissionActive0 and 1 lie right after HubFreePlayModel[2].
+        if (((u8 *)&HubFreePlayModel[2])[k] != 0) {
+            if ((pressed & GAMEPAD_DUP) != 0 || (held & GAMEPAD_DUP) != 0) {
+                FUN_0064ce10(slot, 1);
+            } else if ((pressed & GAMEPAD_DDOWN) != 0 || (held & GAMEPAD_DDOWN) != 0) {
+                FUN_0064ce10(slot, -1);
+            } else if ((pressed & GAMEPAD_DLEFT) != 0 || (held & GAMEPAD_DLEFT) != 0) {
+                FUN_0064bb30(slot, -1);
+            } else if ((pressed & GAMEPAD_DRIGHT) != 0 || (held & GAMEPAD_DRIGHT) != 0) {
+                FUN_0064bb30(slot, 1);
+            } else if ((g_unk00933178 & GamePad[k].buttons_pressed) != 0) {
+                FUN_0064ccf0(slot);
+            } else if ((GamePad[k].buttons_pressed & g_unk0093317c) != 0) {
+                if (Customiser_GetSlotState_005f2af0(slot) == 1) {
+                    Unk_005f2ad0(slot, 0);
+                } else {
+                    leaving[slot] = 1;
+                }
+            }
+        }
+    }
+}
 
 void Unk_InlineUser_0064abc0(f32 *v) {
     NuMtxSetDiagInline(v + 16, v);

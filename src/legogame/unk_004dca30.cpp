@@ -42,6 +42,33 @@ extern f32 g_unk009c1f34[];
 extern variptr_u characterbuffer_ptr;
 extern VARIPTR characterbuffer_base;
 
+f32 Unk_InlineUser_004dcaf0(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+static void VuVecSet_004dcb10(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_004dcb10(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_004dcb10(v, x, y, z, w);
+}
+
+void Unk_InlineUser_004dcb40(u32 c) {
+    NuPrim2DAddCLR(c);
+}
+
+void Unk_InlineUser_004dcbd0(i32 cs) {
+    NuPrimPushCoordSystemInline(cs);
+}
+
+void Unk_InlineUser_004dcbf0(void) {
+    NuPrimPopCoordSystemInline();
+}
+
 // from lb1 legogame/unk_004dbbc0.cpp
 i32 Unk_004dcc20(void) {
     return (*(i32 *)&characterbuffer_ptr) - (*(i32 *)&characterbuffer_base);
@@ -408,6 +435,70 @@ extern i32 SuperStoryScore;
 extern f32 g_unk0094385c;
 extern i32 g_unk00aab248;
 
+// TCS layout, from saga-pc legogame/game.h
+struct EPISODESAVE_s {           // size 0xc
+    f32 superstory_time_limit;   // 0x0
+    i32 superstory_score_target; // 0x4
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                    // size 0x4
+            u8 superstory_complete; // 0x8
+            u8 reserved_0x9[3];     // 0x9
+        };
+    }; // 0x8
+};
+
+struct OPTIONSSAVE_s { // size 0xd
+    u8 rumble[2];
+    u8 dolby_surround;
+    u8 sfx_volume;    // 0x3
+    u8 music_volume;  // 0x4
+    u8 master_volume; // 0x5
+    u8 music_enabled; // 0x6
+    u8 option7[4];    // 0x7
+    u8 widescreen;    // 0xb
+    u8 brightness;    // 0xc
+};
+
+struct SC_LEVELSAVE { // size 0x54, the minikits picked up in a level
+    char minikit_names[10][8];
+    u8 minikit_count; // 0x50
+    u8 pad51[3];
+};
+
+struct GAMESAVE_s { // size 0x7e4c
+    u8 b0;
+    u8 adaptive_difficulty; // 0x01
+    u8 b2;
+    u8 b3;
+    OPTIONSSAVE_s options;          // 0x04
+    u8 pad11[3];                    // 0x11
+    SC_LEVELSAVE levels[366];       // 0x14
+    AREASAVE_s areas[72];           // 0x782c
+    EPISODESAVE_s episodes[6];      // 0x7cac
+    u32 shop_hints[3];              // 0x7cf4
+    u32 shop_characters[4];         // 0x7d00
+    u32 shop_cheats[2];             // 0x7d10
+    u32 shop_gold_bricks[1];        // 0x7d18
+    u8 pad7d1c[0x7d38 - 0x7d1c];    // 0x7d1c
+    u32 coins;                      // 0x7d38
+    u16 completion_points;          // 0x7d3c
+    u8 gold_bricks;                 // 0x7d3e
+    u8 pad7d3f;                     // 0x7d3f
+    u8 hub_flags;                   // 0x7d40
+    u8 b7bd9;                       // 0x7d41
+    u8 pad7d42[2];                  // 0x7d42
+    f32 game_time;                  // 0x7d44
+    u8 customiser[2][0x38];         // 0x7d48
+    u8 missions[0x64];              // 0x7db8
+    u8 characters[0x7e4c - 0x7e1c]; // 0x7e1c
+};
+
+extern "C" GAMESAVE_s Game;
+extern i32 g_unk00ab0870;
+
 // from lb1 legogame/unk_004dbbc0.cpp
 static i32 FUN_004de810(i32 source, i32 hide_target) {
     char text[64];
@@ -429,27 +520,27 @@ static i32 FUN_004de810(i32 source, i32 hide_target) {
     if (source == 1) {
         f32 neg = -y;
         PanelAddWobble(&neg);
-        char *ep = (char *)Game_ + SuperStoryEpisode * 12;
-        FUN_004dd510(neg, (*(f32 *)&SuperStoryTimer), *(f32 *)(ep + 0x7b38), 0, 1);
+        EPISODESAVE_s *ep = &Game.episodes[SuperStoryEpisode];
+        FUN_004dd510(neg, SuperStoryTimer.time_elapsed, ep->superstory_time_limit, 0, 1);
         total = SuperStoryScore;
-        u32 target = *(u32 *)((char *)Game_ + SuperStoryEpisode * 12 + 0x7b3c);
+        u32 target = (u32)Game.episodes[SuperStoryEpisode].superstory_score_target;
         if (target > 0) {
             if (hide_target == 0) {
                 Text_MakeScore(target, auxiliary);
                 NuStrCpy(text, "(");
                 NuStrCat(text, auxiliary);
                 NuStrCat(text, ")");
-                f32 s = g_unk00965308 * (f64)0.7f;
+                f32 s = 0.35f;
                 Text3DEx(text, 0.0f, y + g_unk0094385c, 1.0f, s, s, s, 0, 255, 255, 255, 48);
             }
-            if (SuperStoryScore > *(u32 *)((char *)Game_ + SuperStoryEpisode * 12 + 0x7b3c)) {
+            if (SuperStoryScore > (u32)Game.episodes[SuperStoryEpisode].superstory_score_target) {
                 red = 63;
                 green = 255;
                 blue = 31;
             }
         }
     } else {
-        total = source == 2 ? g_unk00aab248 : *(i32 *)((char *)Game_ + 0x7bd0);
+        total = source == 2 ? g_unk00ab0870 : (i32)Game.coins;
     }
     CoinTotal_Draw(total, y, CoinTotalScale, 1, 1.0f, red, green, blue);
     return 1;
@@ -531,7 +622,7 @@ struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
 extern f32 g_unk009606b4;
 extern f32 PANEL3DMULY;
-extern struct TIMER_s g_unk00a95ff0;
+extern struct TIMER_s g_unk00a90c38;
 extern HeartSlot_004ded10 g_unk009606c8;
 extern HeartSlot_004ded10 g_unk009606e0;
 extern HeartSlot_004ded10 g_unk009606f8;

@@ -28,6 +28,24 @@
 #include "nu2api/numath/nuvec.h"
 #include "nu2api/numusic/sfx.h"
 
+static f32 NuFdiv(f32 a, f32 b) {
+    if (a == 0.0f || b == 0.0f) {
+        return 0.0f;
+    }
+    return a / b;
+}
+
+static void NuVec4Copy(f32 *dst, f32 *src) {
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+}
+
+f32 Unk_InlineUser_005cc3c0(f32 a, f32 b) {
+    return NuFdiv(a, b);
+}
+
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;
@@ -165,6 +183,14 @@ extern "C" {
 }
 
 extern i32 g_unk00acbd80;
+
+void Unk_InlineUser_005cc4d0(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
+
+void Unk_InlineUser_005cc4f0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet(v, x, y, z, w);
+}
 
 i32 Unk_005cc750(i32 a, i32 b) {
     return b;

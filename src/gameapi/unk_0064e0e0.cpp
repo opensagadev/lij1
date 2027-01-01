@@ -120,6 +120,17 @@ struct IdListInit {
     char *buf47b8;
 };
 
+static void VuVecSet_0064e1f0(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_0064e1f0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_0064e1f0(v, x, y, z, w);
+}
+
 // from lb1 gameapi/unk_00674d10.cpp
 int Unk_InitIdList(IdListInit *o) {
     if (o == 0) {

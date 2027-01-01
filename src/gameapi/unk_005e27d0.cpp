@@ -8,10 +8,15 @@
 #include "lb1/gameapi/gizmo_unk.h"
 #include <stdlib.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern f32 g_unk0093b7f0[8];
+
+void Unk_InlineUser_005e02f0(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
 
 static void NuMtxSetRotationZInline(f32 *m, i32 a) {
     f32 cosx = NuSinApprox(a + 0x4000);

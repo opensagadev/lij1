@@ -215,6 +215,14 @@ i32 Unk_004e2c60(void) {
 
 extern char g_Unk_009c475c_bytes[2];
 
+f32 Unk_InlineUser_004e4830(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+f32 Unk_InlineUser_004e48f0(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 // from lb1 legogame/unk_004e26d0.cpp
 void Unk_ClearShort_004e4940(void) {
     (*(i16 *)g_Unk_009c475c_bytes) = 0;

@@ -35,7 +35,12 @@ struct Unk_GameObject50 {
 };
 
 struct Unk_GameObject54_24 {
-    u8 pad0[0x50];
+    u8 pad0[0x20];
+    f32 f20; // 0x20, where the hooks and tail lights are: x, then z
+    f32 f24; // 0x24
+    f32 f28; // 0x28
+    f32 f2c; // 0x2c
+    u8 pad30[0x50 - 0x30];
     f32 tiptoe_speed; // 0x50
     f32 walk_speed;   // 0x54
     f32 run_speed;    // 0x58
@@ -55,8 +60,8 @@ struct Unk_GameObject54_24 {
 struct Unk_GameObject54 {
     i32 name_id;     // 0x00, GameObj_GetName (saga character_data->name_id)
     u32 model_flags; // 0x04
-    u8 pad8[0xc - 8];
-    char *file; // 0x0c
+    char *name;      // 0x08
+    char *file;      // 0x0c
     u8 pad10[0x24 - 0x10];
     Unk_GameObject54_24 *p24; // 0x24
     u8 pad28[0x2c - 0x28];
@@ -103,6 +108,10 @@ struct BlowupTarget_s {
 
 struct NuDynamicLight;
 
+struct AIOPPONENT_s {
+    struct GameObject_s *object; // 0x00
+};
+
 // FreeGameObjectLights: two 0x2c-byte entries at +0x129c, light first.
 struct GameObjectLight_s {
     NuDynamicLight *light;
@@ -131,7 +140,8 @@ struct GameObject_s {
     f32 collision_radius;      // 0xac, ScaleGameObject
     f32 collision_height;      // 0xb0, ScaleGameObject
     f32 scaled_height;         // 0xb4, ScaleGameObject
-    u8 pad2[0x178 - 0xb8];
+    u8 mtxb8[0x40];            // 0xb8, numtx_s: turns the character's hooks to world space
+    u8 pad2[0x178 - 0xf8];
     // GameObjectOrigin: v80 -/+ radius and height, then the three points below
     // (saga names).
     nuvec_s collision_min;      // 0x178
@@ -205,7 +215,9 @@ struct GameObject_s {
         struct {
             u8 pad290[0x360 - 0x290];
             GameObject_s *ai_owner; // 0x360 (process290 + 0xd0), AddGameObject
-            u8 pad364[0x3b4 - 0x364];
+            u8 pad364[0x374 - 0x364];
+            struct AIOPPONENT_s *p374; // 0x374, the object the AI fights
+            u8 pad378[0x3b4 - 0x378];
             i16 s3b4; // 0x3b4, ResetPlayerAI: -1
             i16 s3b6; // 0x3b6, ResetPlayerAI: -1
             i16 s3b8; // 0x3b8, ResetPlayerAI: -1
@@ -300,7 +312,9 @@ struct GameObject_s {
     i16 s9d0; // 0x9ba
     i16 s9d2; // 0x9bc
     u8 b9d4;  // 0x9be
-    u8 pad9bf[0x9c2 - 0x9bf];
+    u8 pad9bf;
+    u8 b9c0; // 0x9c0
+    u8 pad9c1;
     u8 b9d8;           // 0x9c2
     u8 b9d9;           // 0x9c3
     u8 b9da;           // 0x9c4
@@ -408,8 +422,17 @@ struct GameObject_s {
     u16 secondary_lean_angle; // 0x1282
     u16 tertiary_lean_angle;  // 0x1284
     u16 looping_sfx;          // 0x1286
-    u32 flags130c;            // 0x1288
-    u32 flags1310;            // 0x128c
+
+    union {
+        u32 flags130c; // 0x1288
+
+        struct {
+            u32 : 31;
+            u32 weapon_out : 1; // 0x1288 bit 31
+        };
+    };
+
+    u32 flags1310; // 0x128c
     u8 pad14b[0x1298 - 0x1290];
     u8 b131c;              // 0x1298
     u8 weapon_scale_state; // 0x1299
@@ -551,7 +574,8 @@ struct GameObject_s {
     u8 pad1398[0x139c - 0x1398];
     f32 off_screen_timer;                      // 0x139c, Condition_OffScreenTimer
     struct AILOCATOR_s *doomed_escape_locator; // 0x13a0
-    u8 pad13a4[0x13c8 - 0x13a4];
+    nuvec_s v13a4;                             // 0x13a4
+    u8 pad13b0[0x13c8 - 0x13b0];
     nuvec_s facing_direction; // 0x13c8
     u8 pad13d4[0x1488 - 0x13d4];
     f32 bottom1524;        // 0x1488, GetTopBot

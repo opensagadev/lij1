@@ -13,6 +13,7 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 typedef struct MINICUTPART_s {
     char name[0x20];            // 0x00
@@ -238,6 +239,14 @@ void GizMiniCut_Activate(GIZMO *gizmo, i32 active) {
 
 // from lb1 gameapi/unk_00671b30.cpp
 // A second copy of NuAngSubInline's body; the header it came from is unknown.
+f32 Unk_InlineUser_0064a900(f32 f) {
+    return NuFabs(f);
+}
+
+i32 Unk_InlineUser_0064a920(i32 a, i32 b) {
+    return NuAngSubInline(a, b);
+}
+
 static i32 NuRotDiffInline(i32 a, i32 b) {
     i32 d = (a - b) & 0xffff;
     if (d >= 0x8000) {

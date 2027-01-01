@@ -30,6 +30,7 @@ void FUN_00489870(char *world, nuvec_s *pos) {
 #include "lb1/gameapi/menu_unk.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/gameapi/addpart_unk.h"
+#include "lb1/nu2api/gamelib/sock_unk.h"
 extern "C" ADDGAMEMSG AddGameMsg_Default;
 extern "C" f32 g_unk00918a6c, STATSPOSY;
 
@@ -531,17 +532,276 @@ void CollectRedBrick(nuvec_s *pos) {
 }
 
 extern f32 g_unk0096681c, g_unk00966820, g_unk00966830, g_unk0096682c;
-void MiniKit_Tick(Unk00647b60Obj *o);
+
+// One message on the screen, GameMsgs[128].
+struct GAMEMESSAGE_s {
+    char *text;              // 0x00, NULL: text_buffer
+    char text_buffer[0x78];  // 0x04
+    nuvec_s position_a;      // 0x7c
+    nuvec_s target_position; // 0x88
+    nuvec_s position;        // 0x94
+    nuvec_s start_position;  // 0xa0
+    f32 scale_initial;       // 0xac
+    f32 target_scale;        // 0xb0
+    f32 scale_start;         // 0xb4
+    f32 scale_current;       // 0xb8
+    f32 elapsed;             // 0xbc
+    f32 duration;            // 0xc0
+    f32 c4;                  // 0xc4
+    f32 c8;                  // 0xc8
+    f32 scale_multiplier;    // 0xcc
+    f32 delay;               // 0xd0
+    f32 clamp;               // 0xd4, how far from the centre it may be drawn
+    u32 flags;               // 0xd8
+    u32 score;               // 0xdc
+    u16 rotation_x;          // 0xe0
+    u16 rotation_y;          // 0xe2
+    u16 rotation_z;          // 0xe4
+    u16 icon;                // 0xe6
+    nuhspecial_s special;    // 0xe8
+    u8 red;                  // 0xf4
+    u8 green;                // 0xf5
+    u8 blue;                 // 0xf6
+    u8 alpha;                // 0xf7
+    u8 start_alpha;          // 0xf8
+    u8 pad_f9;
+    u16 rotation_speed;                               // 0xfa
+    u8 active;                                        // 0xfc
+    u8 has_start;                                     // 0xfd
+    u8 expired;                                       // 0xfe
+    u8 behind_camera;                                 // 0xff
+    u8 alignment;                                     // 0x100
+    i8 player_index;                                  // 0x101, 0/1 = that player's pad, else all players
+    i8 type;                                          // 0x102
+    u8 temporary;                                     // 0x103
+    void (*delay_fn)(GAMEMESSAGE_s *);                // 0x104
+    void (*tick_fn)(GAMEMESSAGE_s *);                 // 0x108
+    void (*update_fn)(GAMEMESSAGE_s *);               // 0x10c
+    void (*draw_fn)(GAMEMESSAGE_s *, nuvec_s *, f32); // 0x110
+    void (*end_fn)(GAMEMESSAGE_s *);                  // 0x114
+};
 struct Unk00647c10Msg;
 void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale);
-extern struct TIMER_s g_unk00a90c38;
+extern struct TIMER_s g_unk00a95ff0;
 
 struct Unk48cae0Piece {
     char name[8];
     i16 level;
     i16 pad;
-    u8 padc[0x13 - 0xc];
 };
+struct SC_MINI;
+extern SC_MINI g_unk00ad10e0[];
+extern i32 g_unk00aca428;
+extern "C" i32 g_unk00aca424, GAMEDEMO;
+void Hint_SetHintFromId(i32 id, i32 force, i32 allow_completed);
+
+struct OPTIONSSAVE_s { // size 0xd
+    u8 rumble[2];
+    u8 dolby_surround;
+    u8 sfx_volume;    // 0x3
+    u8 music_volume;  // 0x4
+    u8 master_volume; // 0x5
+    u8 music_enabled; // 0x6
+    u8 option7[4];    // 0x7
+    u8 widescreen;    // 0xb
+    u8 brightness;    // 0xc
+};
+
+struct SC_LEVELSAVE { // size 0x54, the minikits picked up in a level
+    char minikit_names[10][8];
+    u8 minikit_count; // 0x50
+    u8 pad51[3];
+};
+
+// TCS layout, from saga-pc legogame/game.h
+struct EPISODESAVE_s {           // size 0xc
+    f32 superstory_time_limit;   // 0x0
+    i32 superstory_score_target; // 0x4
+
+    union { // size 0x4
+        u32 flags;
+
+        struct {                    // size 0x4
+            u8 superstory_complete; // 0x8
+            u8 reserved_0x9[3];     // 0x9
+        };
+    }; // 0x8
+};
+
+struct GAMESAVE_s { // size 0x7e4c
+    u8 b0;
+    u8 adaptive_difficulty; // 0x01
+    u8 b2;
+    u8 b3;
+    OPTIONSSAVE_s options;          // 0x04
+    u8 pad11[3];                    // 0x11
+    SC_LEVELSAVE levels[366];       // 0x14
+    AREASAVE_s areas[72];           // 0x782c
+    EPISODESAVE_s episodes[6];      // 0x7cac
+    u32 shop_hints[3];              // 0x7cf4
+    u32 shop_characters[4];         // 0x7d00
+    u32 shop_cheats[2];             // 0x7d10
+    u32 shop_gold_bricks[1];        // 0x7d18
+    u8 pad7d1c[0x7d38 - 0x7d1c];    // 0x7d1c
+    u32 coins;                      // 0x7d38
+    u16 completion_points;          // 0x7d3c
+    u8 gold_bricks;                 // 0x7d3e
+    u8 pad7d3f;                     // 0x7d3f
+    u8 hub_flags;                   // 0x7d40
+    u8 b7bd9;                       // 0x7d41
+    u8 pad7d42[2];                  // 0x7d42
+    f32 game_time;                  // 0x7d44
+    u8 customiser[2][0x38];         // 0x7d48
+    u8 missions[0x64];              // 0x7db8
+    u8 characters[0x7e4c - 0x7e1c]; // 0x7e1c
+};
+
+// TCS layout, from saga-pc legoapi/props/system/socksys.h
+typedef struct SOCKPOSITION_s { // size 0x38
+    u8 unknown_00;              // 0x00
+    i8 sock_index;              // 0x01
+    i16 segment;                // 0x02
+    f32 ratio;                  // 0x04
+    NUVEC midpoint;             // 0x08
+    NUVEC camera_position;      // 0x14
+    SOCKROT camera_rotation;    // 0x20
+    SOCKROT midpoint_rotation;  // 0x24
+    i16 next_segment;           // 0x28
+    i8 candidate_count;         // 0x2a
+    u8 flags;                   // 0x2b
+    f32 distance;               // 0x2c
+    f32 normalized_distance;    // 0x30
+    u32 candidate_mask;         // 0x34
+} SOCKPOSITION;
+
+typedef struct GAMECAMERA_s {
+    SOCKPOSITION sock_position;
+    NUMTX mtx;
+    NUMTX target_mtx;
+    NUMTX render_mtx;
+    NUVEC shaken_right;
+    NUVEC shaken_up;
+    NUVEC dir;
+    NUVEC position;
+    NUVEC target;
+    NUVEC blend_start_position;
+    NUVEC desired_position;
+    NUVEC blend_end_position;
+    NUVEC blend_destination_position;
+    NUVEC blend_start_target;
+    u8 pad170[0x17c - 0x170];
+    NUVEC blend_end_target;
+    NUVEC blend_destination_target;
+    NUVEC shake_offset;
+    NUVEC shake_direction;
+    NUVEC shake_target;
+    i32 seek_override;
+    f32 blend_time;
+    f32 blend_duration;
+    f32 blend_curve;
+    f32 judder_time;
+    f32 judder_duration;
+    f32 shake_amplitude;
+    f32 shake_intensity;
+    f32 shake_decay;
+    f32 shake_freq;
+    f32 position_seek;
+    f32 angle_seek;
+    f32 pullback_target;
+    f32 pullback;
+    f32 lateral_target;
+    f32 lateral;
+    i32 pitch;
+
+    union {
+        i32 yaw;
+        i32 input_yaw;
+    };
+
+    i32 roll;
+    u8 pad204[0x21c - 0x204];
+    u16 blend_start_pitch;
+    u16 desired_pitch;
+    u16 blend_start_yaw;
+    u16 desired_yaw;
+    u16 blend_start_roll;
+    u16 desired_roll;
+    u8 judder_reverse;
+    u8 judder_axis;
+    u8 reset_blend;
+    u8 blend_mode;
+    i8 mode;
+    i8 previous_mode;
+    i8 previous_camera_mode;
+    u8 pad22f[0x230 - 0x22f];
+    f32 unknown_218[4];
+    f32 look_pitch_target;
+    f32 look_yaw_target;
+    f32 look_pitch;
+    f32 look_yaw;
+    f32 adjusted_pitch_offset;
+    f32 adjusted_yaw_offset;
+} GAMECAMERA;
+
+// from lb1 legogame/powerup_unk.cpp
+void FUN_0048aa80(nuvec_s *position, char *name, u16 rotation) {
+    ADDGAMEMSG msg;
+    nuvec_s target;
+    i32 area_id;
+    if (WORLD->lev_objs[248].active == 0) {
+        return;
+    }
+    target.x = g_unk0096681c;
+    target.y = g_unk00966820 + g_unk00966830;
+    target.z = 1.0f;
+    area_id = WORLD->i124;
+    msg = AddGameMsg_Default;
+    msg.position = position;
+    msg.target_position = &target;
+    msg.scale = AreaPickupScale;
+    msg.target_scale = g_unk0096682c;
+    msg.flags = 0x2112d;
+    msg.duration = 1.0f;
+    msg.icon = 0xf8;
+    msg.special = &WORLD->lev_objs[248].special;
+    msg.tick_fn = (void (*)(GAMEMESSAGE_s *))MiniKit_Tick;
+    msg.draw_fn = (void *)FUN_00647c10;
+    msg.end_fn = (void(__cdecl *)(GAMEMESSAGE_s *))MiniKit_End;
+    msg.allow_temp = 1;
+    GAMEMESSAGE_s *queued = AddGameMsg(&msg);
+    if (queued != 0) {
+        queued->type = 6;
+        queued->rotation_y = RotDiff(*(u16 *)&GameCam->input_yaw, rotation);
+        queued->rotation_speed = RotDiff(queued->rotation_y, (u16)(NuFmod(g_unk00a95ff0.time_elapsed, 4.0f) * 0.25 * 65536.0));
+    }
+    DrawMiniKitTime = 2.0f;
+    if (area_id != -1 && (*(u8 *)((u8 *)(&Game.areas[area_id]) + 0x5)) < 10) {
+        if (NuStrLen(name) <= 8) {
+            NuStrCpy(((Unk48cae0Piece *)g_unk00ad10e0)[g_unk00aca428].name, name);
+        } else {
+            ((Unk48cae0Piece *)g_unk00ad10e0)[g_unk00aca428].name[0] = 0;
+        }
+        ((Unk48cae0Piece *)g_unk00ad10e0)[g_unk00aca428].level = *(i16 *)&WORLD->level_idx;
+        ++g_unk00aca428;
+        ++g_unk00aca424;
+        if (GAMEDEMO != 0) {
+            if (g_unk00aca424 == 1) {
+                Hint_SetHintFromId(0x26d, 0, 0);
+            } else if (g_unk00aca424 == 10) {
+                Hint_SetHintFromId(0x26e, 0, 0);
+            }
+        }
+    }
+    AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 0x13, position);
+    GameAudio_PlaySfxById(GetSfxId("MK-Pickup"), position, 3, 0);
+}
+
+extern f32 g_unk0096681c, g_unk00966820, g_unk00938a90, g_unk00938a8c;
+void MiniKit_Tick(Unk00647b60Obj *o);
+struct Unk00647c10Msg;
+void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale);
+extern struct TIMER_s g_unk00a90c38;
+
 struct SC_MINI;
 extern SC_MINI g_unk00ad1cc0[];
 extern i32 g_unk00acc668;

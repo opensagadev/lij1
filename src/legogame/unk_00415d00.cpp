@@ -263,6 +263,10 @@ void Unk_InlineUser_00413940(CABLE_s *cable, int snap) {
     ReleaseCable(cable, snap);
 }
 
+i32 Unk_InlineUser_00415ce0(i32 a, i32 b) {
+    return NuAngSubInline(a, b);
+}
+
 static f32 NuSinApprox(i32 angle) {
     f32 x;
     f64 x2;
@@ -290,6 +294,14 @@ static f32 NuSinApprox(i32 angle) {
 }
 
 // Where the camera looks for one player: between the player and whatever they use.
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_00415dc0(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 // from lb1 legogame/unk_00416600.cpp, with LIJ1's offsets and states
 static void Unk415e20(u8 *obj, nuvec_s *out, i32 arg) {
     nuvec_s mid;

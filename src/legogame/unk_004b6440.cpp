@@ -51,6 +51,14 @@ __declspec(noinline) void EndMissionsMenu() {
     ResetTimer(&JoinInTimer, 0.0f);
 }
 
+f32 Unk_InlineUser_004b63f0(f32 f) {
+    return NuFabs(f);
+}
+
+void Unk_InlineUser_004b6410(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet(v, x, y, z, w);
+}
+
 // from saga-pc legogame/missions.cpp
 static void UpdateMissionIconX(MISSIONSYS *system, i32 initialize) {
     i32 index;

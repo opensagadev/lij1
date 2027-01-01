@@ -83,6 +83,7 @@ struct UnkCharSysView {
 typedef struct nupad_s nupad_s;
 
 #include "lb1/gameapi/gamepads_unk.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 struct GruntCharacterData_s;
 
 typedef struct GameObject_s {
@@ -128,6 +129,10 @@ typedef struct APIOBJECT_s {
     u8 pad1fd[0x24c - 0x1fd];
     i8 player_index; // 0x24c
 } APIOBJECT;
+
+f32 Unk_InlineUser_00594db0(f32 f) {
+    return NuFabs(f);
+}
 
 i32 GameAudio_GetPlrSfxBits(void *object_ptr) {
     APIOBJECT *object = (APIOBJECT *)object_ptr;

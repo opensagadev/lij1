@@ -133,6 +133,52 @@ extern WORLDINFO_s *WORLD;
 
 extern Unk4166b0Player *Player[2];
 
+f32 Unk_InlineUser_0041a240(f32 f) {
+    return NuFabs(f);
+}
+
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+f32 Unk_InlineUser_0041a260(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_0041a320(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+void Unk_InlineUser_0041a370(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
+
 // from lb1 legogame/unk_00421f90.cpp
 static void NuMtxCopyInline(f32 *dst, f32 *src) {
     dst[0] = src[0];

@@ -1,6 +1,7 @@
 // legogame/batarang.cpp: ported from saga-pc.
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {}
@@ -1147,6 +1148,10 @@ struct TeleportNodeView;
 i32 FUN_00447e80(GameObject_s *object, TeleportNodeView *node, i32 tightrope, i32 (*callback)(GameObject_s *));
 extern "C" u32 GAMEPAD_SPECIAL;
 void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 b, f32 time);
+
+f32 Unk_InlineUser_004102e0(f32 f) {
+    return NuFabs(f);
+}
 
 // from lb1 legogame/unk_004117f0.cpp
 i32 FUN_004111c0(Packet00411d90 *packet, Object00412f80 *object) {

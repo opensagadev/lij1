@@ -12,6 +12,7 @@
 #include "lb1/nu2api/numath/nutrig.h"
 #include "lb1/gameapi/sfx_unk.h"
 #include "lb1/gameapi/anim_unk.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -96,6 +97,7 @@ f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 te
 extern f32 g_unk0081dfe4;
 extern "C" i32 ShadowInfo(void);
 extern TERRSURFACE_s SurfaceTypes[32];
+extern TERRSURFACE_s TerSurface[32];
 extern "C" f32 EShadY;
 extern "C" i32 EShadowInfo(void);
 extern TERRSURFACE_s LayerTypes[17];
@@ -182,6 +184,88 @@ void Text_LoadStrings(variptr_u *buf, variptr_u *buf_end) {
         IntroText_SetTextID(g_unk009c5934);
     }
     MenuLoadTechnicalStrings("stuff\\text\\trc.csv", language, buf, *buf_end);
+}
+
+void KillPart(PART_s *part, i32 unk);
+extern f32 g_unk009ca98c;
+extern f32 brickimpactwait;
+void PartImpact_Brick(PART_s *part);
+i32 AddGameDebris(APIDEBRISSYS_s *page, i32 id, nuvec_s *pos);
+
+f32 Unk_InlineUser_004ff5c0(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+f32 Unk_InlineUser_004ff680(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+static void VuVecSet_004ff6a0(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_004ff6a0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_004ff6a0(v, x, y, z, w);
+}
+
+// from lb1 legogame/thermaldetonators_unk.cpp
+void PartImpact_ThermalDetonator(PART_s *part) {
+    i32 stuck = 0;
+    u32 shadow;
+    i32 layer;
+    f32 water;
+    void (*stop)(PART_s *);
+    nuvec_s trail;
+    if ((part->flags148 & 0x8000) != 0) {
+        KillPart(part, 0);
+    } else if (part->surface219 == 0x1c) {
+        KillPart(part, 0);
+    } else {
+        if ((i8)part->surface219 >= 0 && (i8)part->surface219 < 32 && (TerSurface[(i8)part->surface219].flags & 0x1000) != 0) {
+            stuck = 2;
+        } else {
+            GameShadow(0, &part->pos, g_unk009ca98c, -1);
+            shadow = ShadowInfo();
+            if (shadow <= 31) {
+                if ((TerSurface[shadow].flags & 0x1000) != 0) {
+                    stuck = 2;
+                } else {
+                    water = EShadY;
+                    if ((f64)water != 2000000.0) {
+                        layer = EShadowInfo();
+                        if ((layer == 1 || layer == 9) && part->pos.y < water) {
+                            stuck = 1;
+                        }
+                    }
+                }
+            }
+        }
+        if (stuck != 0) {
+            if (stuck == 2) {
+                PlaySfx("imp_thermalDet_attach", &part->pos);
+            } else {
+                GameAudio_PlaySfx(0x55, &part->pos, 0, 0);
+            }
+            stop = part->stop_callback;
+            part->flags148 |= 2;
+            if (stop != 0) {
+                stop(part);
+            }
+        }
+        if (stuck != 2 && brickimpactwait <= 0.0f) {
+            PartImpact_Brick(part);
+            PlaySfx("ThermalDet_Bnce", &part->pos);
+        }
+        if ((part->flags148 & 1) != 0 && (part->flags148 & 2) == 0) {
+            trail.x = part->impact_position.x - part->impact_normal.x * part->radius;
+            trail.y = part->impact_position.y - part->impact_normal.y * part->radius;
+            trail.z = part->impact_position.z - part->impact_normal.z * part->radius;
+            AddGameDebris((APIDEBRISSYS_s *)WORLD->p138, 1, &trail);
+        }
+    }
 }
 
 i32 PartDraw_Flickerer(PART_s *part);
@@ -380,6 +464,60 @@ void Unk_00500970(void) {
 }
 
 void FUN_006697e0(numtx_s *m, i32 *a);
+
+f32 Unk_InlineUser_005009f0(f32 f) {
+    return NuFsign(f);
+}
+
+i16 Unk_InlineUser_00500a30(f32 sine) {
+    return NuASin(sine);
+}
+
+static i16 NuACos(f32 cosine) {
+    return 0x4000 - NuASin(cosine);
+}
+
+i16 Unk_InlineUser_00500bc0(f32 cosine) {
+    return NuACos(cosine);
+}
+
+static f32 NuSinApprox_00500bf0(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+f32 Unk_InlineUser_00500bf0(i32 angle) {
+    return NuSinApprox_00500bf0(angle);
+}
+
+static f32 NuCosApprox_00500cb0(i32 angle) {
+    return NuSinApprox_00500bf0(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_00500cb0(i32 angle) {
+    return NuCosApprox_00500cb0(angle);
+}
 
 // from lb1 legogame/unk_004fbc90.cpp
 static void FUN_00500cd0(numtx_s *m, i32 x, i32 y) {

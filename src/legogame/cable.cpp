@@ -9,6 +9,14 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+f32 Unk_InlineUser_00413620(f32 a, f32 b) {
+    return NuFdiv(a, b);
+}
+
+f32 Unk_InlineUser_00413670(i32 angle) {
+    return NuSinApprox(angle);
+}
+
 void DestroyCable(CABLE_s *cable) {
     if (cable != NULL) {
         if (cable->source != NULL && cable->source->cable == cable) {

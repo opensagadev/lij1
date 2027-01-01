@@ -1373,7 +1373,7 @@ extern i16 g_unk009cd7b8;
 extern i16 *g_unk00a95830;
 extern i16 g_unk009cd768;
 extern i16 *g_unk00a95834;
-extern i16 g_unk009cd8dc;
+extern i16 g_unk009c528c;
 extern i16 *g_unk00a95838;
 extern i16 g_unk009cd74c;
 extern void *g_unk00a9583c;

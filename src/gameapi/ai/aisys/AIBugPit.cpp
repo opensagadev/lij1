@@ -21,6 +21,10 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+f32 Unk_InlineUser_006789c0(f32 *v) {
+    return NuVecMagInline(v);
+}
+
 static i32 NuVecInBoxInline(f32 *p, f32 *min, f32 *max) {
     if (p[0] > min[0] && p[0] < max[0] && p[1] > min[1] && p[1] < max[1] && p[2] > min[2] && p[2] < max[2]) {
         return 1;

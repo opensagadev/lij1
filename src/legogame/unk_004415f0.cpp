@@ -14,6 +14,7 @@
 #include "lb1/nu2api/numath/nurand.h"
 #include <stddef.h>
 #include <string.h>
+#include "lb1/nu2api/nucore/numem.h"
 
 // TCS layout, from saga-pc legoapi/characters/core/characters.h
 typedef struct apicharactermodellist_s { // size 0x4
@@ -703,6 +704,112 @@ static void GameAIUpdateArea(Unk4467c0Area *area) {
             } else {
                 o->mask &= ~((u64)1 << idx);
             }
+        }
+    }
+}
+
+struct Ai446990Path {
+    u8 pad0[0x12];
+    u16 connection_count; // 0x12
+    u8 pad14[0x18 - 0x14];
+    u32 updated_node_bits[8];    // 0x18
+    u32 previous_inside_bits[8]; // 0x38
+    u32 inside_bits[8];          // 0x58
+    u8 pad78[0x7c - 0x78];
+    u8 *nodes;       // 0x7c, stride 0x5c
+    u8 *connections; // 0x80, stride 0x28, node indices at +0x10/+0x11
+};
+
+struct Ai446990PathSys {
+    u8 count;
+    u8 pad1[3];
+    Ai446990Path **paths; // 0x4
+};
+
+struct Ai446990Sys {
+    u8 pad0[0x21c];
+    Ai446990PathSys *path_sys; // 0x21c
+    u8 pad220[0x240 - 0x220];
+    i32 area_count;  // 0x240
+    AIAREA_s *areas; // 0x244
+    u8 pad248[0x1690 - 0x248];
+    u8 next_area_check; // 0x1690
+};
+
+struct AIPATHNODE_s {            // size 0x5c
+    char *name;                  // 0x00
+    NUVEC position;              // 0x04
+    f32 radius;                  // 0x10
+    f32 radius_squared;          // 0x14
+    f32 min_height;              // 0x18
+    f32 min_height_offset;       // 0x1c
+    f32 max_height;              // 0x20
+    f32 max_height_offset;       // 0x24
+    u8 connection_count;         // 0x28
+    u8 flags;                    // 0x29
+    u8 has_special;              // 0x2a
+    u8 runtime_flags;            // 0x2b
+    i16 path_flags;              // 0x2c
+    u8 distance_cache_nodes[2];  // 0x2e
+    u8 special_route_index;      // 0x30
+    u8 pad_31[3];                // 0x31
+    AIPATHCNX_s **connections;   // 0x34
+    f32 distance_cache[2];       // 0x38
+    nuhspecial_s special_handle; // 0x40
+    NUVEC special_position;      // 0x4c
+    u16 route_membership_mask;   // 0x58
+    u16 route_boundary_mask;     // 0x5a
+};
+
+void NuMemCpy(void *destination, const void *source, u32 count);
+void AIPathNodeUpdatePos(AISYS_s *system, AIPATH_s *path, AIPATHNODE_s *node);
+extern f32 FRAMETIME;
+
+// from lb1 legogame/gameai_unk.cpp
+void GameAISysStartFrame(Ai446990Sys *system) {
+    i32 path_index;
+    i32 connection_index;
+    i32 script_index;
+    Ai446990Path *path;
+    u8 *connection;
+    AIPATHNODE_s *node;
+
+    if (system == NULL || netclient != 0) {
+        return;
+    }
+    if (system->path_sys != NULL) {
+        for (path_index = 0; path_index < system->path_sys->count; ++path_index) {
+            memset(system->path_sys->paths[path_index]->updated_node_bits, 0, 0x20);
+            NuMemCpy(system->path_sys->paths[path_index]->previous_inside_bits, system->path_sys->paths[path_index]->inside_bits, 0x20);
+            memset(system->path_sys->paths[path_index]->inside_bits, 0, 0x20);
+        }
+        for (path_index = 0; path_index < system->path_sys->count; ++path_index) {
+            for (connection_index = 0; connection_index < system->path_sys->paths[path_index]->connection_count; ++connection_index) {
+                path = system->path_sys->paths[path_index];
+                connection = path->connections + connection_index * 0x28;
+                node = (AIPATHNODE_s *)(system->path_sys->paths[path_index]->nodes + connection[0x10] * 0x5c);
+                if (node->has_special != 0) {
+                    AIPathNodeUpdatePos((AISYS_s *)system, (AIPATH_s *)system->path_sys->paths[path_index], node);
+                }
+                path = system->path_sys->paths[path_index];
+                node = (AIPATHNODE_s *)(path->nodes + connection[0x11] * 0x5c);
+                if (node->has_special != 0) {
+                    AIPathNodeUpdatePos((AISYS_s *)system, (AIPATH_s *)path, node);
+                }
+            }
+        }
+    }
+    if (system->next_area_check < system->area_count) {
+        GameAIUpdateArea((Unk4467c0Area *)&system->areas[system->next_area_check]);
+        ++system->next_area_check;
+        if (system->next_area_check >= system->area_count) {
+            system->next_area_check = 0;
+        }
+    }
+    for (script_index = 0; script_index < WORLD->processor_count; ++script_index) {
+        u8 *processor = WORLD->processors + script_index * 0xdc;
+        if ((processor[0x60] & 2) == 0) {
+            AIScriptProcess((AISYS_s *)system, NULL, NULL, (AISCRIPTPROCESS_s *)(processor + 0x10), FRAMETIME);
         }
     }
 }

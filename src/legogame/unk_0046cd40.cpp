@@ -43,7 +43,7 @@ f32 CurrentHintAlpha(void) {
     return alpha * hintsys.alpha;
 }
 
-extern i32 TerrShapeAdjCnt;
+extern u32 g_unk009bc550;
 
 extern i32 FreePlay;
 extern "C" WORLDINFO_s *WorldInfo_CurrentlyActive(void);
@@ -74,7 +74,7 @@ extern GameObject_s *player2;
 
 // from lb1 gameapi/gamelib/terrain.c
 void Unk_0046d0e0(void) {
-    TerrShapeAdjCnt = 0;
+    g_unk009bc550 = 0;
 }
 
 extern f32 g_unk009c61ec;
@@ -151,6 +151,44 @@ extern i32 g_unk009631e4;
 extern i32 g_unk009631e8;
 i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y, f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                              nuhspecial_s *special, i32 rotate_order);
+
+static void VuVecSet_0046d720(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_0046d720(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_0046d720(v, x, y, z, w);
+}
+
+f32 Unk_InlineUser_0046d7f0(f32 f) {
+    return NuFabs(f);
+}
+
+f32 Unk_InlineUser_0046d810(f32 a, f32 b) {
+    return NuFdiv(a, b);
+}
+
+f32 Unk_InlineUser_0046d860(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+f32 Unk_InlineUser_0046d920(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+static void VuVecSet_0046d940(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_0046d940(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_0046d940(v, x, y, z, w);
+}
 
 // from lb1 legogame/unk_004782f0.cpp
 i32 Unk_0046d9f0(void) {
@@ -288,8 +326,8 @@ extern i32 g_unk00966b58;
 void FUN_0064c5d0(void *text, u16 angle, f32 x, f32 y, f32 scale, u32 colour, i32 mode);
 extern f32 g_unk009c6204;
 extern f32 g_unk00966b50;
-extern i16 g_unk009cd8dc;
-extern i16 g_unk009cd8d8;
+extern i16 g_unk009c528c;
+extern i16 g_unk009c5288;
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 
 struct Unk47e300Char {
@@ -315,7 +353,7 @@ extern const f32 kPanelZ;
 extern i32 g_unk00ad12b4;
 extern i16 g_unk009cd908;
 extern i16 g_unk009cd90c;
-void FUN_004dda50(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, u16 d);
+void FUN_004deae0(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, u16 d);
 
 void TrueHero_Draw(Unk47e300State *stage, void *pkt, i32 current);
 

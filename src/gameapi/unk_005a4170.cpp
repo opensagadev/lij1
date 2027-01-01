@@ -13,6 +13,7 @@
 #include <stddef.h>
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -110,6 +111,14 @@ struct Unk5a4460Obj {
 extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
 extern "C" void *things_scene;
+
+f32 Unk_InlineUser_005a4210(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+void Unk_InlineUser_005a4220(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
 
 // from lb1 gameapi/unk_005a4410.cpp
 static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special, char *name) {

@@ -25,6 +25,7 @@
 #include "lb1/gameapi/anim_unk.h"
 #include "lb1/gameapi/sfx_unk.h"
 #include "lb1/nu2api/numath/nutrig.h"
+#include "nu2api/nucore/nuvuvectype.h"
 
 typedef struct SIGNAL_s {
     u8 pad0[0x30 - 0x0];
@@ -73,6 +74,10 @@ struct PickupHolder_s {
 };
 
 extern "C" i16 NewPlatPickupInst(void *object, i32 type);
+
+void Unk_InlineUser_004f64c0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet(v, x, y, z, w);
+}
 
 void Signal_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL) {
@@ -189,7 +194,62 @@ struct APICHARSYS_s;
 extern APICHARSYS_s *apicharsys;
 void UpdateMiniAnimPacket(CHARACTERMODEL_s *model, MINIANIMPACKET_s *mini_packet, f32 frame_step, f32 movement_speed, f32 blend_step);
 
-void FUN_004f0700(SIGNAL *s);
+// The item list's first entry stands in for a letter it does not have.
+struct SignalItem {
+    u8 pad0[0x10];
+    char type; // 0x10
+    char key;  // 0x11
+};
+
+extern "C" WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+void ResetMiniAnimPacket(MINIANIMPACKET_s *mini_packet, i32 animation);
+
+static void FUN_004f6b50(SIGNAL *signal) {
+    if (NuSpecialExistsFn((nuhspecial_s *)signal->special5c) == 0) {
+        NewTerrPlatformsOff();
+        f32 y = GameShadow(NULL, &signal->position, g_unk0081dfe4, -1);
+        if (y != 2000000.0) {
+            signal->position.y = y;
+            FindAnglesZX(&ShadNorm, &signal->ang6a, &signal->ang6c);
+        }
+    }
+    signal->f78 = 0.85f;
+    signal->f7c = 1.0f;
+    NuVecRotateZ(&signal->v80, &v010, signal->ang6c);
+    NuVecRotateX(&signal->v80, &signal->v80, signal->ang6a);
+    NuVecScale(&signal->v90, &signal->v80, 0.6f);
+    NuVecAdd(&signal->v90, &signal->v90, &signal->position);
+    signal->item8c = Unk_FindItemByByte19(signal->b75);
+    if (signal->item8c == NULL) {
+        signal->item8c = *(char **)g_itemTable;
+    }
+    signal->b74 = ((SignalItem *)signal->item8c)->type;
+    signal->b75 = ((SignalItem *)signal->item8c)->key;
+    if (signal->b74 == 'r') {
+        signal->s6e = 0x3d;
+        signal->s70 = 0x3e;
+        signal->s72 = 0x3f;
+    } else {
+        signal->s6e = 0x3a;
+        signal->s70 = 0x3b;
+        signal->s72 = 0x3c;
+    }
+    signal->visible = 1;
+    signal->active = 1;
+    signal->b77_2 = 0;
+    if (signal->saa & 1) {
+        signal->has_platform = 0;
+    } else {
+        signal->has_platform = 1;
+    }
+    NuMtxSetRotationY((numtx_s *)((u8 *)signal + 0x10), (u16)signal->s68);
+    NuMtxRotateZ((numtx_s *)((u8 *)signal + 0x10), signal->ang6c);
+    NuMtxRotateX((numtx_s *)((u8 *)signal + 0x10), signal->ang6a);
+    NuMtxTranslate((numtx_s *)((u8 *)signal + 0x10), &signal->position);
+    FUN_00613220(&signal->position, (u8 *)signal + 0xc0, *(void **)((u8 *)WorldInfo_CurrentlyActive() + 0x2ac4));
+    ResetMiniAnimPacket((MINIANIMPACKET_s *)((u8 *)signal + 0x3ac), 1);
+}
+
 extern char *Unk_FindItemByByte19(char key);
 
 struct Unk4f0970Sig {
@@ -210,7 +270,7 @@ void Signals_Reset(PickupHolder_s *w, i32 unused, char *data) {
         return;
     }
     for (i = 0; i < w->count; i++, s += 0x3d0) {
-        FUN_004f0700((SIGNAL *)s);
+        FUN_004f6b50((SIGNAL *)s);
         if (data != NULL && i < 32) {
             i32 idx = i / 32;
             u32 mask = 1 << (i & 0x1f);
@@ -888,6 +948,55 @@ void FUN_004f3370(u32 index);
 extern i32 g_unk00ac9394;
 extern "C" GameObject_s *Player[8];
 extern i32 g_unk00933c3c;
+
+static f32 NuSinApprox_004f84e0(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+f32 Unk_InlineUser_004f84e0(i32 angle) {
+    return NuSinApprox_004f84e0(angle);
+}
+
+static f32 NuCosApprox_004f85a0(i32 angle) {
+    return NuSinApprox_004f84e0(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_004f85a0(i32 angle) {
+    return NuCosApprox_004f85a0(angle);
+}
+
+static void VuVecSet_004f85c0(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_004f85c0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_004f85c0(v, x, y, z, w);
+}
 
 // from lb1 legogame/unk_004f28c0.cpp
 i32 FUN_004f9910(void) {

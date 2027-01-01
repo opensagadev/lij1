@@ -40,6 +40,17 @@ ShaderUniformRecord *NuShaderUniformGetByString(const char *name) {
     return NULL;
 }
 
+static void VuVecSet_00673e70(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_00673e70(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_00673e70(v, x, y, z, w);
+}
+
 // from lb1 nu2api/nu3d/unk_0069c950.cpp
 static void Unk_00673e90(i32 *p) {
     *p = 0;

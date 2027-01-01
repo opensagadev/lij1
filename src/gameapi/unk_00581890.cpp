@@ -371,6 +371,10 @@ Unk0057f5a0::~Unk0057f5a0() {
 void Unk0057f5b0::Fn(i32 a) {
 }
 
+void Unk_InlineUser_0057f160(f32 *dst, f32 *src, f32 s) {
+    NuVecScaleInline(dst, src, s);
+}
+
 void __stdcall Unk_0057f5c0(i32 a) {
 }
 

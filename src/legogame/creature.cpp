@@ -86,12 +86,25 @@
 #include "legoapi/actions/movement/carrying.h"
 #include "legoapi/characters/motion/camera.h"
 #include "legoapi/gizmos/transport/grapples.h"
+#include "lb1/nu2api/numath/numtx_inline_unk.h"
 
 typedef struct SPECIAL_LAYER_s {
     i16 *character_id;
     const char *name;
     u32 mask;
 } SPECIAL_LAYER;
+
+void Unk_InlineUser_0041a500(f32 *m, i32 a) {
+    NuMtxRotateXInline(m, a);
+}
+
+void Unk_InlineUser_0041a600(f32 *m, i32 a) {
+    NuMtxRotateYInline(m, a);
+}
+
+void Unk_InlineUser_0041a700(f32 *m, i32 a) {
+    NuMtxRotateZInline(m, a);
+}
 
 // from lb1 legogame/unk_0041d1c0.cpp
 i32 Unk0041a800(void) {

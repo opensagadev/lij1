@@ -919,6 +919,17 @@ typedef struct nusound_filename_info_s nusound_filename_info_s;
 struct vufnt_s;
 extern "C" i32 NuStrICmp(const char *a, const char *b);
 
+static void VuVecSet_004fd090(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_004fd090(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_004fd090(v, x, y, z, w);
+}
+
 u32 AIPathParseStarWarsFlag(char *name) {
     if (NuStrICmp(name, "DBLJUMP") == 0) {
         return 2;

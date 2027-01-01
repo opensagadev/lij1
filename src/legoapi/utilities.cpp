@@ -1802,15 +1802,6 @@ struct DcoModel {
     void *points_of_interest[1]; // 0x14
 };
 
-struct DcoObject {
-    u8 gap0[0x50 - 0x0];
-    DcoModel *model;
-    u8 gap54[0x14ac - 0x54];
-    f32 reflection_height;
-    u8 pad14b0[0x151f - 0x14b0];
-    u8 reflection_enabled;
-};
-
 extern i32 dco_locatorposonly;
 extern i32 dco_normalize;
 
@@ -1830,6 +1821,146 @@ struct DcoObjTab {
     u8 use_alpha;
     u8 pad2[6];
 };
+
+extern "C" void NuRndrStartReflectionRender(i32 value);
+extern "C" void NuRndrEndReflectionRender(void);
+
+// from lb1 gameapi/utilities_unk.cpp
+void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj, i32 object_id, nuhspecial_s *special, i32 locator, i32 second_locator,
+                           numtx_s *joints, i32 reflect, u32 layers, numtx_s *rotation, nuvec_s *translation, f32 alpha, f32 scale,
+                           i32 extra, numtx_s *out) {
+    GameObject_s *object = gobj;
+    f32 plane;
+    i32 axis;
+    i32 use_alpha;
+
+    DcoModel *model;
+    i32 position_only;
+    numtx_s local;
+    nuvec_s adjustment = v000;
+    numtx_s reflected;
+    nuvec_s offset = v000;
+    numtx_s *mp = out;
+    if (mp == NULL) {
+        mp = &local;
+    }
+
+    position_only = dco_locatorposonly;
+    i32 prerotatez = (u16)dco_prerotatez;
+    dco_locatorposonly = 0;
+    dco_prerotatez = 0;
+    if (object != NULL) {
+        model = (DcoModel *)object->p50;
+        plane = object->f1548;
+        axis = (*((u8 *)(object) + 0x151f));
+    } else {
+        if (-1 == dco_id || dco_gcdata == NULL || (model = (DcoModel *)dco_cmodel) == NULL) {
+            return;
+        }
+        plane = dco_reflectcoord;
+        axis = dco_reflectaxis;
+    }
+    dco_id = -1;
+    dco_reflectcoord = 2000000.0f;
+    dco_cmodel = NULL;
+    dco_reflectaxis = 0;
+    dco_gcdata = NULL;
+    if (NULL == world) {
+        world = WorldInfo_CurrentlyActive();
+    }
+    if (object_id != -1) {
+        if (!world->level_objects[object_id].active) {
+            return;
+        }
+    } else if (!special || !NuSpecialExistsFn(special)) {
+        return;
+    }
+    if (locator == -1 || NULL == model->points_of_interest[locator]) {
+        return;
+    }
+    if (position_only) {
+        NuMtxSetTranslation(mp, (nuvec_s *)&joints[locator].m30);
+    } else {
+        *mp = joints[locator];
+    }
+    if (-1 != second_locator && NULL != model->points_of_interest[second_locator]) {
+        nuvec_s position = *(nuvec_s *)&mp->m30;
+        if (!position_only) {
+            numtx_s first = *mp;
+            numtx_s second;
+            first.m30 = first.m31 = first.m32 = 0.0f;
+            second = joints[second_locator];
+            second.m30 = second.m31 = second.m32 = 0.0f;
+            QuatInterpolateRotationMatrix(mp, &first, &second, 0.5f);
+        }
+        mp->m30 = 0.5 * (f64)(position.x + joints[second_locator].m30);
+        mp->m31 = (f64)(joints[second_locator].m31 + position.y) * 0.5;
+        mp->m32 = (f64)(joints[second_locator].m32 + position.z) * 0.5;
+    }
+    if (0 != (u16)prerotatez) {
+        NuMtxPreRotateZ(mp, (u16)prerotatez);
+    }
+    if (object_id != -1 && object_id == CutSceneSys->object_id && DisguiseAdjustFn != 0) {
+        if (adjustment.x != 1.0f || adjustment.y != 1.0f || adjustment.z != 1.0) {
+            NuMtxPreScale(mp, &adjustment);
+        }
+        if (offset.x != 0.0f || offset.y != 0.0f || offset.z != 0.0f) {
+            NuMtxPreTranslate(mp, &offset);
+        }
+    }
+    if (translation != NULL && 0 != extra) {
+        NuMtxPreTranslate(mp, translation);
+    }
+    if (rotation != NULL) {
+        nuvec_s position = *(nuvec_s *)&mp->m30;
+        NuMtxMulR(mp, rotation, mp);
+        *(nuvec_s *)&mp->m30 = position;
+    }
+    if (translation != NULL) {
+        if (extra == 0) {
+            NuMtxTranslate(mp, translation);
+        }
+    }
+    use_alpha = 0;
+    if (object_id != -1) {
+        special = &world->level_objects[object_id].special;
+        if (NULL != (DcoObjTab *)ObjTabList) {
+            use_alpha = ((DcoObjTab *)ObjTabList)[object_id].use_alpha;
+        }
+    }
+    if (scale != 1.0f) {
+        NuMtxPreScaleU(mp, scale);
+    }
+    if (use_alpha) {
+        NuSpecialDrawAtAlpha(special, mp, alpha);
+    } else {
+        NuSpecialDrawAt(special, mp);
+    }
+    if (reflect && MatrixReflection(mp, axis, plane, world->current_level->reflection_y, &reflected)) {
+        NuRndrStartReflectionRender(0);
+        if (use_alpha) {
+            NuSpecialDrawAtAlpha(special, &reflected, alpha);
+        } else {
+            NuSpecialDrawAt(special, &reflected);
+        }
+        NuRndrEndReflectionRender();
+    }
+}
+
+struct DcoObject {
+    u8 gap0[0x50 - 0x0];
+    DcoModel *model;
+    u8 gap54[0x14ac - 0x54];
+    f32 reflection_height;
+    u8 pad14b0[0x151f - 0x14b0];
+    u8 reflection_enabled;
+};
+
+extern i32 dco_locatorposonly;
+extern i32 dco_normalize;
+
+extern DcoCutScene *CutSceneSys;
+extern i32 DisguiseAdjustFn;
 
 struct DcoLevel {
     u8 pad0[0xd0];

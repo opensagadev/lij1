@@ -426,6 +426,10 @@ void Unk_005d1c90_s::Set(const nuvec_s *v) {
     value = *v;
 }
 
+void Unk_InlineUser_005d1b90(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
+
 // from lb1 gameapi/playeritems_unk.cpp
 static i32 Unk_005d1cb0(Unk5d1cf0Item *item) {
     if (g_playeritem_935188 > 0.0f && (item->type->flags & 1) != 0 && (item->f25 & 1) == 0 && item->f24 == 0) {
@@ -1779,6 +1783,10 @@ struct Unk5d4940Obj {
     char pad23d[0x244 - 0x23d];
     Unk5d4940Type *type;
 };
+
+f32 Unk_InlineUser_005d1a80(f32 f) {
+    return NuFabs(f);
+}
 
 static __inline f32 PlayerItems_Fdiv(f32 a, f32 b) {
     if (a == 0.0f || b == 0.0f) {

@@ -2,6 +2,7 @@
 #include <new>
 struct WORLDINFO_s;
 #include "lb1/nu2api/nu3d/numtl.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 // Raw view of the WORLDINFO_s level buffer (0x104).
 struct HTWORLD_s {
@@ -52,6 +53,14 @@ i32 DynamicMaterialManager::IsDynamicMaterial(numtl_s *mtl) {
 }
 
 void Unk_004b7900(void) {
+}
+
+f32 Unk_InlineUser_004b7910(f32 f) {
+    return NuFabs(f);
+}
+
+f32 Unk_InlineUser_004b7930(f32 f) {
+    return NuFsign(f);
 }
 
 static f32 NuSinApprox(i32 angle) {

@@ -99,6 +99,8 @@
 #include "nu2api/nu3d/nurndr.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+i32 FUN_00599af0(struct GameObject_s *object);
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 struct AISYS_s;
@@ -485,4 +487,57 @@ i32 Action_UsePanel(AISYS_s *sys, AISCRIPTPROCESS *process, AIPACKET_s *packet, 
         }
     }
     return object->character_context == 0xb && object->techno == (TECHNO *)panel;
+}
+
+extern f32 g_unk009ca98c;
+extern u32 g_unk0093313c;
+
+// from lb1 legogame/aiactions_unk.cpp
+i32 Action_UseTechno(AISYS_s *sys, AISCRIPTPROCESS *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
+    if (packet == 0 || *(GameObject_s ***)((u8 *)packet + 0xd0) == 0 || (**(GameObject_s ***)((u8 *)packet + 0xd0)) == 0) {
+        return 1;
+    }
+    GameObject_s *obj = (**(GameObject_s ***)((u8 *)packet + 0xd0));
+    if (flags != 0) {
+        for (i32 i = 0; i < argc; i++) {
+            WORLDINFO_s *s = (WORLDINFO_s *)NuStrIStr(args[i], "name=");
+            if (s == 0) {
+                continue;
+            }
+            GIZMO *gizmo = GizmoFindByName(WORLD->gizmo_sys, techno_gizmotype_id, (char *)s + 5);
+            if (gizmo == 0 || gizmo->object == 0) {
+                continue;
+            }
+            TECHNO *techno = (TECHNO *)gizmo->object;
+            process->action_data_3 = techno;
+            process->action_pos = techno->ground_position;
+            f32 height = GameShadow(0, &process->action_pos, 5.0f, -1);
+            if (height != 2000000.0) {
+                process->action_pos.y = height;
+            }
+            AISysGetPathPos2((AISYS *)sys, &process->action_pos, &process->path_info, &process->action_pos,
+                             ((AIPACKET *)packet)->path_info.path, 0xff);
+        }
+    }
+    TECHNO *techno = (TECHNO *)process->action_data_3;
+    if (techno == 0 || !techno->active || !techno->visible || techno->complete) {
+        return 1;
+    }
+    AIMoveInstruction((AIPACKET *)packet, &process->action_pos, 0.0f, &process->path_info, 1, 0.0f);
+    if (FUN_00599af0(obj) == 0) {
+        if (FreePlay != 0) {
+            process->action_timer -= time;
+            if (process->action_timer < 0.0f) {
+                process->action_timer = 0.5f;
+                obj->p112c->buttons_pressed |= g_unk0093313c;
+            }
+        }
+    } else {
+        f32 dist = NuVecDistSqr((nuvec_s *)((u8 *)packet + 0x14c), &process->action_pos, 0);
+        if (dist < ai_moveradius * ai_moveradius) {
+            *(nuvec_s **)((u8 *)packet + 0x1ec) = &techno->position;
+            GameObjectSetCanUse((GAMEOBJECT *)obj, techno, 2, 1, 0.0f);
+        }
+    }
+    return 0;
 }

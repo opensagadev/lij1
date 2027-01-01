@@ -193,6 +193,10 @@ PC_CONTROL_SCREEN::PC_CONTROL_SCREEN() {
 
 #define PC_CONTROL_FADE_OUT 3
 
+f32 Unk_InlineUser_00403e10(i32 angle) {
+    return NuSinApprox(angle);
+}
+
 void Unk_00404170(void) {
 }
 

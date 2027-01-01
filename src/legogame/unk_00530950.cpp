@@ -1268,8 +1268,30 @@ HRESULT WavReader::Read(u8 *buf, u32 size, u32 *read) {
     return E_FAIL;
 }
 
+static void VuVecSet_00530930(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_00530930(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_00530930(v, x, y, z, w);
+}
+
 // from lb1 legogame/unk_0053a4b0.cpp
 void Unk_00530fa0(void) {
+}
+
+static void VuVecSet_00530fb0(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_00530fb0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_00530fb0(v, x, y, z, w);
 }
 
 // from lb1 legogame/unk_0053ac00.cpp

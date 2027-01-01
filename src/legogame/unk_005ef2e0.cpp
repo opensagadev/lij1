@@ -413,9 +413,9 @@ struct Unk60c770World {
     i32 position_count;
 };
 
-extern i32 g_unk00aca780;
-extern i32 g_unk00aca784;
-void PushBlocks_ResetUnk00608d30(void *world, void *progress);
+extern i32 g_unk00acc80c;
+extern i32 g_unk00acc810;
+void PushBlocks_ResetUnk005ebb30(void *world, void *progress);
 
 struct Unk60c770Anim {
     char pad0[0x50];
@@ -437,35 +437,15 @@ struct Unk60c770Special {
 
 void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
-void PushBlock_ActivateUnk00608c40(WORLDINFO_s *world, PUSHBLOCK *block, i32 index);
-extern f32 g_unk0096307c;
-extern f32 g_unk00963078;
+void PushBlock_ActivateUnk005eba40(WORLDINFO_s *world, PUSHBLOCK *block, i32 index);
+static f32 g_unk009360bc = -0.006f;
+extern f32 g_unk009360b8;
 void PlatOnOff(i32 index, i32 enabled);
 void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
 i32 ShadowInfo(void);
 i32 EShadowInfo(void);
 extern f32 g_unk0081dfe4;
-
-struct Unk60c6f0Pos {
-    char pad0[4];
-    f32 f4;
-};
-
-struct Unk60c6f0Obj {
-    f32 f0;
-    f32 f4;
-    char pad8[0x1c - 8];
-    Unk60c6f0Obj *p1c;
-    char pad20[0x58 - 0x20];
-    Unk60c6f0Pos *p58;
-    char pad5c[0xcc - 0x5c];
-    f32 fcc;
-    char padd0[0xd8 - 0xd0];
-    f32 fd8;
-};
-
-void FUN_0060c6f0(void *a, Unk60c6f0Obj *o, void *c);
 
 // from lb1 legogame/unk_00608b00.cpp
 void FUN_005ef480(Unk60c770World *opaque, void *progress) {
@@ -474,13 +454,13 @@ void FUN_005ef480(Unk60c770World *opaque, void *progress) {
     nuvec_s centre;
     nuvec_s corners[4];
     world->position_count = 0;
-    g_unk00aca780 = 0;
-    g_unk00aca784 = 0;
+    g_unk00acc80c = 0;
+    g_unk00acc810 = 0;
     variptr_u *buffer = &world->buffer;
     world->positions = (nuvec_s *)buffer->void_ptr;
     world->buffer.addr = (buffer->addr + world->level->max_endpos * sizeof(nuvec_s) + 3) & ~3u;
     PUSHBLOCK *block = world->blocks;
-    PushBlocks_ResetUnk00608d30(opaque, progress);
+    PushBlocks_ResetUnk005ebb30(opaque, progress);
     i32 part;
     for (i32 index = 0; index < world->block_count; ++block, ++index) {
         block->anim_count = 0;
@@ -491,14 +471,14 @@ void FUN_005ef480(Unk60c770World *opaque, void *progress) {
             block->num_outputs = static_cast<u8>(block->anim_count);
             i32 required = world->position_count + block->anim_count;
             if (required > world->level->max_endpos) {
-                if (g_unk00aca780 != 0) {
-                    g_unk00aca784 += block->anim_count;
+                if (g_unk00acc80c != 0) {
+                    g_unk00acc810 += block->anim_count;
                 } else {
-                    g_unk00aca780 = 1;
-                    g_unk00aca784 += required - world->level->max_endpos;
+                    g_unk00acc80c = 1;
+                    g_unk00acc810 += required - world->level->max_endpos;
                 }
             }
-            if (block->anim_count > 0 && g_unk00aca780 == 0) {
+            if (block->anim_count > 0 && g_unk00acc80c == 0) {
                 block->snap_positions = &world->positions[world->position_count];
                 f32 frame = 1.0f;
                 for (part = 0; part < (i32)block->anim_count; ++part, frame += 1.0) {
@@ -512,7 +492,7 @@ void FUN_005ef480(Unk60c770World *opaque, void *progress) {
                 }
             }
         }
-        PushBlock_ActivateUnk00608c40((WORLDINFO_s *)opaque, block, index);
+        PushBlock_ActivateUnk005eba40((WORLDINFO_s *)opaque, block, index);
     }
     block = world->blocks;
     for (i32 index = 0; index < world->block_count; ++index, ++block) {
@@ -531,12 +511,12 @@ void FUN_005ef480(Unk60c770World *opaque, void *progress) {
         block->velocity = v000;
         block->target_velocity = v000;
         block->snap_origin = centre;
-        f32 left = PushblocksFabs(block->bounds.min.x) + g_unk0096307c;
-        f32 right = PushblocksFabs(block->bounds.max.x) + g_unk0096307c;
-        f32 back = PushblocksFabs(block->bounds.min.z) + g_unk0096307c;
-        f32 front = PushblocksFabs(block->bounds.max.z) + g_unk0096307c;
+        f32 left = PushblocksFabs(block->bounds.min.x) + g_unk009360bc;
+        f32 right = PushblocksFabs(block->bounds.max.x) + g_unk009360bc;
+        f32 back = PushblocksFabs(block->bounds.min.z) + g_unk009360bc;
+        f32 front = PushblocksFabs(block->bounds.max.z) + g_unk009360bc;
         corners[1] = corners[2] = corners[3] = corners[0] = centre;
-        corners[0].y = (corners[0].y - PushblocksFabs(block->bounds.min.y)) - g_unk00963078;
+        corners[0].y = (corners[0].y - PushblocksFabs(block->bounds.min.y)) - g_unk009360b8;
         corners[1].y = corners[2].y = corners[3].y = corners[0].y;
         for (i32 corner = 0; corner < 4; ++corner) {
             corners[corner].y += 0.025f;
@@ -580,6 +560,6 @@ void FUN_005ef480(Unk60c770World *opaque, void *progress) {
         block->previous_extra_terrain_info = block->extra_terrain_info.word;
     }
     for (i32 index = 0; index < world->block_count; ++index) {
-        FUN_0060c6f0(opaque, (Unk60c6f0Obj *)&world->blocks[index], (void *)index);
+        FUN_005ef400(opaque, (Unk5ef400Obj *)&world->blocks[index], (void *)index);
     }
 }

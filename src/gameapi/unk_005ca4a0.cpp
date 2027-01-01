@@ -522,6 +522,7 @@ struct Unk5e0970Cam {
 #include "lb1/gameapi/anim_unk.h"
 #include "lb1/gameapi/bolt_unk.h"
 #include "lb1/gameapi/gameapi_types.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 struct Unklb1x_5e0_870Obj {
     char pad0[0x5a];
@@ -1008,8 +1009,10 @@ void Unk_005cc3b0(void) {
 
 void FUN_006697e0(NUMTX *m, i32 *a);
 
+void FUN_006697e0(NUMTX *m, i32 *a);
+
 // from lb1 gameapi/bolts_unk.cpp
-static void BoltsMtxSetRotationXY(NUMTX *m, i32 x, i32 y) {
+static inline void BoltsMtxSetRotationXY(NUMTX *m, i32 x, i32 y) {
     i32 a[3];
     a[0] = x;
     a[1] = y;
@@ -1065,6 +1068,10 @@ static i32 Bolt_RayCastPrivate(BOLT *bolt, NUVEC *start, NUVEC *movement) {
 
 i32 Unk_InlineUser_005cc7a0(BOLT *bolt, NUVEC *start, NUVEC *movement) {
     return Bolt_RayCastPrivate(bolt, start, movement);
+}
+
+f32 Unk_InlineUser_005ca040(f32 f) {
+    return NuFabs(f);
 }
 
 static f32 NuSinApprox(i32 angle) {

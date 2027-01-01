@@ -89,6 +89,10 @@ struct Unk486120View {
     void *buf;
 };
 
+f32 Unk_InlineUser_00480b20(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 // from lb1 legogame/gizactions_unk.cpp
 void FUN_00480b70(GameObject_s *p_) {
     Unk486120View *p = (Unk486120View *)p_;

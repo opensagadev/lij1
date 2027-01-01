@@ -666,6 +666,7 @@ struct AILOCATORSET_s {
 struct AIAREA_s {
     u8 pad0[0x40 - 0x0];
 };
+struct AILOCALMESSAGE_s;
 
 struct Unk_AIPacketObj {
     u8 pad0[0x4 - 0x0];
@@ -746,6 +747,119 @@ struct AISYS_s {                  // size 0x16a4
     APIOBJECT_s *player_2; // 0x169c
     nugscn_s *scene;       // 0x16a0
 };
+
+void *CutScene_FindInst(cutsys_s *system, char *name);
+struct Unk005cab70Obj;
+char *FUN_005cab70(Unk005cab70Obj *obj, const char *name);
+struct GIZDIG_s;
+GIZDIG_s *GizDigs_FindDig(WORLDINFO_s *world, char *name);
+extern i32 grapple_gizmotype_id;
+NULISTLNK *NuListGetHead(NULISTHDR *list);
+struct NuListHdrView;
+struct NuListLnkView;
+extern "C" void NuListRemove(NuListHdrView *list, NuListLnkView *node);
+extern "C" void NuListAppend(NuListHdrView *list, NuListLnkView *node);
+
+// from lb1 legogame/gameai_unk.cpp
+Ai447fb0Controller *FUN_00443eb0(Ai447fb0System *system, Ai447fb0Ai *ai, AIPATH_s *path, char *from, char *to, i32 target_type,
+                                 char *target_name, i32 fake_animation_id, i32 gizmo_output) {
+    nuhspecial_s special;
+    Ai447fb0Controller *controller = NULL;
+    void *target = NULL;
+    void *connection;
+    GIZMO *gizmo;
+    i32 direction;
+    u8 index;
+
+    memset(&special, 0, sizeof(special));
+    if (system != NULL && from != NULL && to != NULL) {
+        connection = AIPAthFindPathCnx((AISYS *)ai, (AIPATH *)path, from, to, &direction);
+        if (connection != NULL) {
+            switch (target_type) {
+                case 0:
+                    if (target_name != NULL) {
+                        NuSpecialFind((NUGSCN *)ai->scene, &special, target_name, 1);
+                    }
+                    break;
+                case 1:
+                    target = CutScene_FindInst((cutsys_s *)WORLD->cutscene_sys, target_name);
+                    break;
+                case 2:
+                    target = FUN_005cab70((Unk005cab70Obj *)WORLD, target_name);
+                    break;
+                case 11:
+                    target = GizDigs_FindDig(WORLD, target_name);
+                    break;
+                case 3:
+                    target = GizmoFindByName(WORLD->gizmo_sys, -1, target_name);
+                    break;
+                case 4:
+                    gizmo = GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, target_name);
+                    if (gizmo != NULL) {
+                        target = gizmo->object;
+                    }
+                    break;
+                case 5:
+                    if (fake_animation_id < 0 || fake_animation_id >= 1) {
+                        return NULL;
+                    }
+                    break;
+                case 6:
+                    target = (void *)FlowBoxFindByName((struct GIZFLOW *)WORLD->giz_flow, target_name);
+                    break;
+                case 7:
+                    gizmo = GizmoFindByName(WORLD->gizmo_sys, force_gizmotype_id, target_name);
+                    if (gizmo != NULL) {
+                        target = gizmo->object;
+                    }
+                    break;
+                case 8:
+                    gizmo = GizmoFindByName(WORLD->gizmo_sys, obstacle_gizmotype_id, target_name);
+                    if (gizmo != NULL) {
+                        target = gizmo->object;
+                    }
+                    break;
+                case 9:
+                    gizmo = GizmoFindByName(WORLD->gizmo_sys, zipup_gizmotype_id, target_name);
+                    if (gizmo != NULL) {
+                        target = gizmo->object;
+                    }
+                    break;
+                case 10:
+                    gizmo = GizmoFindByName(WORLD->gizmo_sys, grapple_gizmotype_id, target_name);
+                    if (gizmo != NULL) {
+                        target = gizmo->object;
+                    }
+                    break;
+            }
+        }
+        if (target != NULL || NuSpecialExistsFn(&special) != 0 || target_type == 5) {
+            controller = (Ai447fb0Controller *)NuListGetHead(&system->available);
+            if (controller != NULL) {
+                NuListRemove((NuListHdrView *)&system->available.head, (NuListLnkView *)controller);
+                NuListAppend((NuListHdrView *)&system->active.head, (NuListLnkView *)controller);
+                for (index = 0; index < ai->path_sys->count; ++index) {
+                    if (ai->path_sys->paths[index] == (void *)path) {
+                        controller->path_index = index;
+                        break;
+                    }
+                }
+                controller->connection = connection;
+                controller->direction = direction;
+                controller->gizmo_output = gizmo_output;
+                if (target != NULL) {
+                    controller->target = target;
+                } else if (NuSpecialExistsFn(&special) != 0) {
+                    controller->special = special;
+                } else {
+                    controller->fake_animation_id = fake_animation_id;
+                }
+                controller->target_type = (u8)target_type;
+            }
+        }
+    }
+    return controller;
+}
 
 void *CutScene_FindInst(cutsys_s *system, char *name);
 struct Unk005cab70Obj;

@@ -212,6 +212,8 @@ struct GIZMOPICKUPTYPE_s {
     u8 padf[0x3c - 0xf];
 };
 
+typedef void (*GIZMOADDGIZMOSFN)(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *data);
+
 // from lb1 gameapi/unk_006334f0.cpp
 void SpecialMiniKits_Draw(MiniKitWorld *world) {
     MiniKit *item;
@@ -233,32 +235,32 @@ void SpecialMiniKits_Draw(MiniKitWorld *world) {
             if (item->at_gizmo == NULL) {
                 continue;
             }
-            if (GizmoGetVisibility(*(GIZMOSYS **)((u8 *)world + 0x2ad8), (GIZMO *)item->at_gizmo) == 0) {
+            if (GizmoGetVisibility(*(GIZMOSYS_s **)((u8 *)world + 0x2ad8), (GIZMO *)item->at_gizmo) == 0) {
                 continue;
             }
-            position = (nuvec_s *)GizmoGetPos(*(GIZMOSYS **)((u8 *)world + 0x2ad8), (GIZMO *)item->at_gizmo);
+            position = (nuvec_s *)GizmoGetPos((gizmosys_s *)*(GIZMOSYS_s **)((u8 *)world + 0x2ad8), (GIZMO *)item->at_gizmo);
             if (position == NULL) {
                 continue;
             }
             NuMtxSetScale(&matrix, &scale);
             NuMtxTranslate(&matrix, position);
         } else {
-            if (NuSpecialGetVisibilityFn((nuhspecial_s *)&item->special) == 0) {
+            if (NuSpecialGetVisibilityFn((nuhspecial_s *)item) == 0) {
                 continue;
             }
             if ((item->flags & 1) == 0 && item->inst_anim != NULL && item->anim_data != NULL) {
-                u8 *animation = (u8 *)item->inst_anim;
-                if (!(((item->flags & 2) != 0 && (animation[0x50] & 8) == 0 && *(f32 *)(animation + 0x4c) <= 1.0f) ||
-                      ((item->flags & 8) != 0 && (animation[0x50] & 8) == 0 && *(f32 *)(animation + 0x4c) >= item->end_frame) ||
-                      ((item->flags & 4) != 0 && (animation[0x50] & 1) != 0))) {
+                nuinstanim_s *animation = (nuinstanim_s *)item->inst_anim;
+                if (!(((item->flags & 2) != 0 && (animation->flags & 8) == 0 && animation->ltime <= 1.0f) ||
+                      ((item->flags & 8) != 0 && (animation->flags & 8) == 0 && animation->ltime >= item->end_frame) ||
+                      ((item->flags & 4) != 0 && (animation->flags & 1) != 0))) {
                     continue;
                 }
             }
-            position = NuSpecialGetDrawPos((nuhspecial_s *)&item->special);
-            matrix = *NuSpecialGetDrawMtx((nuhspecial_s *)&item->special);
+            position = NuSpecialGetDrawPos((nuhspecial_s *)item);
+            matrix = *NuSpecialGetDrawMtx((nuhspecial_s *)item);
             NuVecNorm((nuvec_s *)&matrix, (nuvec_s *)&matrix);
-            NuVecNorm((nuvec_s *)((f32 *)&matrix + 4), (nuvec_s *)((f32 *)&matrix + 4));
-            NuVecNorm((nuvec_s *)((f32 *)&matrix + 8), (nuvec_s *)((f32 *)&matrix + 8));
+            NuVecNorm((nuvec_s *)&matrix.m10, (nuvec_s *)&matrix.m10);
+            NuVecNorm((nuvec_s *)&matrix.m20, (nuvec_s *)&matrix.m20);
             NuMtxPreScale(&matrix, &scale);
         }
         if (item->pickup == NULL) {

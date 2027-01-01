@@ -132,6 +132,7 @@ struct StatusPacket64 {
 #include "lb1/gameapi/addpart_unk.h"
 #include "lb1/gameapi/gameobject_unk.h"
 #include "lb1/gameapi/gamemsg_unk.h"
+#include "lb1/legogame/worldinfo_unk.h"
 
 // The status screen packet, as InitStatusScreen (saga name) fills it.
 struct StatusAreaData64d2c0 {
@@ -779,11 +780,101 @@ void FUN_0064e720(Obj64e720 *o, f32 a, f32 b);
 extern f32 g_unk00ad1258;
 extern f32 g_unk00966b44;
 
-// from lb1 gameapi/gamestatus_lsw_unk.cpp
+struct STATUSPACKET_s {
+    void *lsw_packet;
+    i32 (*init_callback)(void *world, STATUSPACKET_s *p);
+    void *callback_08;
+    void *callback_0c;
+    void (*draw_background_callback)(STATUSPACKET_s *packet);
+    struct AREADATA_s *area;
+    struct EDATA_s *episode;
+    u32 *score;
+    u8 pad20[0x28 - 0x20];
+    struct MISSIONDATA_s *mission;
+    char rumble0[0x14];
+    char rumble1[0x14];
+    f32 area_time;
+    f32 collected_score;
+    f32 true_hero_target;
+    f32 true_hero_percent;
+    f32 previous_best_time;
+    f32 new_best_time;
+    f32 elapsed_time;
+    f32 f70;
+    u32 previous_best_score;
+    u8 pad78[0x7c - 0x78];
+    u32 new_best_score;
+    u32 reward_score;
+    u32 time_reward_score;
+    u32 final_reward_score;
+    u32 coins_remaining[2];
+    u32 coins_collected[2];
+    i32 new_minikits;
+    i32 fa0;
+    u32 fa4;
+    i16 player_models[2];
+    u8 player_active[2];
+    u8 challenge_state;
+    u8 mission_state;
+    f32 superstory_time;
+    u32 superstory_score;
+
+    union {
+        struct {
+            u32 init : 1;
+            u32 f1 : 1;
+            u32 true_hero : 1;
+            u32 next_in_chapter : 1;
+            u32 minikit_gold : 1;
+            u32 bonus_winner : 1;
+            u32 free_play : 1;
+            u32 vehicle : 1;
+            u32 bonus : 1;
+            u32 super_bonus : 1;
+            u32 super_story : 1;
+            u32 paused : 1;
+            u32 f12 : 1;
+        } flags;
+
+        u32 flag_bits;
+    };
+
+    u8 status_flags;
+    u8 minikit_count;
+    u8 fc4;
+    u8 stage_count;
+    i8 current;
+    u8 padc1[0xc2 - 0xc1];
+    u8 choice;
+    u8 newly_completed;
+    u8 previous_completion;
+    u8 previous_gold_bricks;
+    u8 displayed_gold_bricks;
+    u8 completion_shown;
+    i8 pending_area;
+    u8 padc9[0xd0 - 0xc9];
+    i8 stage_types[0x28];
+    u8 stage_enabled[0x28];
+    i8 chapter;
+    u8 pad121[0x122 - 0x121];
+    i16 area_id;
+    i16 next_area;
+    i8 episode_id;
+    u8 gap127[0x128 - 0x127];
+    STATUS_STAGE_s *previous2;
+    STATUS_STAGE_s *previous;
+    STATUS_STAGE_s *stage;
+    STATUS_STAGE_s *next_stage;
+    i16 messages[16];
+};
+
+extern STATUSPACKET_s g_unk00ad18a8;
+extern struct TIMER_s g_unk00a95ff0;
+extern STATUS_STAGE_s *g_unk00ad1880;
+
+extern i32 g_unk00ad20f4;
+
 void DrawStatusScreen(void) {
-    if (g_unk0085ad44 != 0) {
-        return;
-    }
     g_unk00ad12a4 = -1.0f;
     memset(g_unk00ad15b0, 0, sizeof(StatusMiniKitCache64) * 10);
     if (GAMEDEMO != 0) {
@@ -829,15 +920,11 @@ void DrawStatusScreen(void) {
     if (FadeSys.fade > 0.0f) {
         return;
     }
-    StatusPacket64 &packet = *(StatusPacket64 *)&g_unk00ad23f8;
+    STATUSPACKET_s &packet = g_unk00ad18a8;
     if (packet.status_flags != 0) {
-        NuRndrEndScene();
-        NuRndrBeginScene(1);
         if (packet.draw_background_callback != NULL) {
             packet.draw_background_callback(&packet);
         }
-        NuRndrEndScene();
-        NuRndrBeginScene(1);
         if (g_unk00ad12bc != -1 && g_unk00ad12b8 != -1 && packet.stage->step == g_unk00ad12bc && packet.current == g_unk00ad12b8) {
             f32 duration;
             if (g_unk00ad12bc == 4) {
@@ -846,9 +933,9 @@ void DrawStatusScreen(void) {
                 }
                 duration = 5.5f;
             } else {
-                duration = packet.stage->f1c;
+                duration = packet.stage->step_duration;
             }
-            u16 rotation = (u16)(NuFmod(g_unk00a90c38.time_elapsed, 4.0f) * 0.25f * 65536.0f);
+            u16 rotation = (u16)(NuFmod(g_unk00a95ff0.time_elapsed, 4.0f) * 0.25f * 65536.0f);
             u16 tilt = (u16)(NuSinApprox(rotation * 2) * 1820.0f);
             f32 quarter = duration * 0.25f;
             f32 three_quarters = duration * 0.75f;
@@ -862,12 +949,12 @@ void DrawStatusScreen(void) {
             }
             f32 scale = g_unk00966b68 * alpha;
             DrawPanel3DObjectNoAlpha(g_unk00966b60, g_unk00966b64, 1.0f, scale, scale, scale, tilt, rotation, 0,
-                                     (nuhspecial_s *)&((StatusWorldObjects64 *)WORLD)->objects[g_unk0096772c], 2);
+                                     &WORLD->lev_objs[g_unk0096772c].special, 2);
             Text3DEx((char *)"+1", g_unk00966b60, g_unk00966b64 - 0.15f, 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, 0, 255, (u8)(alpha * 128.0f));
         }
     draw_stages:
-        for (i32 i = 0; ((StatusStage64 *)g_unk00ad23cc)[i].type != -1; i++) {
-            StatusStage64 *stage = &((StatusStage64 *)g_unk00ad23cc)[i];
+        for (i32 i = 0; -1 != g_unk00ad1880[i].type; i++) {
+            STATUS_STAGE_s *stage = &g_unk00ad1880[i];
             if (stage->draw_callback != NULL) {
                 if (stage == packet.stage) {
                     packet.stage->draw_callback(packet.stage, &packet, 1);
@@ -894,9 +981,9 @@ void DrawStatusScreen(void) {
             } else if (packet.stage->step_time < 1.0f) {
                 alpha = 1.0f - packet.stage->step_time;
             } else {
-                f32 fade_start = packet.stage->f1c - 1.0;
+                f32 fade_start = packet.stage->step_duration - 1.0;
                 if (packet.stage->step_time >= fade_start) {
-                    alpha = (packet.stage->step_time - fade_start) / (packet.stage->f1c - fade_start);
+                    alpha = (packet.stage->step_time - fade_start) / (packet.stage->step_duration - fade_start);
                 } else {
                     alpha = 0.0f;
                 }
@@ -904,7 +991,7 @@ void DrawStatusScreen(void) {
         } else {
             alpha = 1.0f;
         }
-        if (g_unk00ad127c > 0.0f) {
+        if (g_unk00ad20f4 != 0) {
             FUN_0064e720((Obj64e720 *)&packet, g_unk00ad1258, g_unk00ad12a4 >= 0.0f ? g_unk00ad12a4 : alpha);
         }
     } else {

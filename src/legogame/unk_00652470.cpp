@@ -228,6 +228,17 @@ void FUN_006f5cc0(u32 primitive_type, u32 vertex_format, struct PrimMtl *materia
 i32 FUN_005c4c60(f32 *pa, f32 *pb);
 void NuPrimFlushCount2(void);
 
+static void VuVecSet_00652450(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_00652450(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_00652450(v, x, y, z, w);
+}
+
 char *slotname(i32 slot) {
     sprintf(g_saveGameName, "SaveGame%d.%s_SavedGame", slot, (const char *)PcProductName);
     return g_saveGameName;

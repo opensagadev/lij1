@@ -378,6 +378,60 @@ static __forceinline u32 Unk_Pack(i32 r, i32 g, i32 b, i32 a) {
     return ((((a & 0xff) << 8 | (b & 0xff)) << 8 | (g & 0xff)) << 8) | (r & 0xff);
 }
 
+static void VuVecSet_0064f470(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_0064f470(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_0064f470(v, x, y, z, w);
+}
+
+f32 Unk_InlineUser_0064f490(f32 f) {
+    return NuFabs(f);
+}
+
+f32 Unk_InlineUser_0064f4b0(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+f32 Unk_InlineUser_0064f550(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+void Unk_InlineUser_0064f560(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
+
+static void VuVecSet_0064f580(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_0064f580(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_0064f580(v, x, y, z, w);
+}
+
+void Unk_InlineUser_0064f5a0(f32 *out, f32 *a, f32 *b) {
+    NuVecAddInline(out, a, b);
+}
+
+void Unk_InlineUser_0064f5c0(f32 *out, f32 *a, f32 *b) {
+    NuVecSubInline(out, a, b);
+}
+
+void Unk_InlineUser_0064f5e0(f32 *dst, f32 *src, f32 s) {
+    NuVecScaleInline(dst, src, s);
+}
+
+f32 Unk_InlineUser_0064f620(f32 *v) {
+    return NuVecMagInline(v);
+}
+
 void Unk_0064f7f0(void) {
 }
 
@@ -447,6 +501,26 @@ struct Unk_0064f940 {
 // from lb1 legogame/unk_00679840.cpp
 f32 Unk_0064f940::FUN_0064f940() {
     return f3c * f38;
+}
+
+void Unk_InlineUser_0064f800(u32 c) {
+    NuPrim2DAddCLR(c);
+}
+
+void Unk_InlineUser_0064f870(f32 u, f32 v) {
+    NuPrim2DAddUVInline(u, v);
+}
+
+void Unk_InlineUser_0064f890(f32 x, f32 y, f32 z) {
+    NuPrim2DAddXYZInline(x, y, z);
+}
+
+void Unk_InlineUser_0064f8d0(i32 cs) {
+    NuPrimPushCoordSystemInline(cs);
+}
+
+void Unk_InlineUser_0064f8e0(void) {
+    NuPrimPopCoordSystemInline();
 }
 
 u32 __stdcall Unk_0064f970(f32 r, f32 g, f32 b, u8 a) {

@@ -84,6 +84,10 @@ struct Unk_004a7e20_s {
 
 extern i32 CHARACTERBUFFERSIZE;
 
+f32 Unk_InlineUser_004a7da0(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 // from lb1 legogame/credits_unk.cpp
 i32 Unk_004a7e10(void) {
     return CHARACTERBUFFERSIZE;

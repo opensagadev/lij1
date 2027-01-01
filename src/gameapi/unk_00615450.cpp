@@ -49,6 +49,10 @@ struct CDATA48_s {
 
 extern "C" CDATA48_s *CDataList;
 
+f32 Unk_InlineUser_00614d80(i32 angle) {
+    return NuSinApprox(angle);
+}
+
 // from lb1 gameapi/unk_0063feb0.cpp
 i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count) {
     if (id == -1) {
@@ -650,6 +654,103 @@ void Unk_00615d40(void) {
 }
 
 void PickupSetRotationX(f32 *matrix, i32 angle);
+
+static f32 NuSinApprox_00615d50(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+f32 Unk_InlineUser_00615d50(i32 angle) {
+    return NuSinApprox_00615d50(angle);
+}
+
+static f32 NuCosApprox_00615df0(i32 angle) {
+    return NuSinApprox_00615d50(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_00615df0(i32 angle) {
+    return NuCosApprox_00615df0(angle);
+}
+
+void Unk_InlineUser_00615e00(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
+
+static void VuVecSet_00615e20(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_00615e20(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_00615e20(v, x, y, z, w);
+}
+
+static void NuMtxRotateYInline_00615f70(f32 *m, i32 a) {
+    f32 cosx = NuCosApprox_00615df0(a);
+    f32 sinx = NuSinApprox_00615d50(a);
+    f32 m00 = m[0];
+    f32 m10 = m[4];
+    f32 m20 = m[8];
+    f32 m30 = m[12];
+
+    m[0] = m00 * cosx + m[2] * sinx;
+    m[2] = m[2] * cosx - m00 * sinx;
+    m[4] = m10 * cosx + m[6] * sinx;
+    m[6] = m[6] * cosx - m10 * sinx;
+    m[8] = m20 * cosx + m[10] * sinx;
+    m[10] = m[10] * cosx - m20 * sinx;
+    m[12] = m30 * cosx + m[14] * sinx;
+    m[14] = m[14] * cosx - m30 * sinx;
+}
+
+void Unk_InlineUser_00615f70(f32 *m, i32 a) {
+    NuMtxRotateYInline_00615f70(m, a);
+}
+
+static void NuMtxRotateZInline_00616040(f32 *m, i32 a) {
+    f32 cosx = NuCosApprox_00615df0(a);
+    f32 sinx = NuSinApprox_00615d50(a);
+    f32 m00 = m[0];
+    f32 m10 = m[4];
+    f32 m20 = m[8];
+    f32 m30 = m[12];
+
+    m[0] = -(m[1] * sinx) + m00 * cosx;
+    m[1] = m00 * sinx + m[1] * cosx;
+    m[4] = m10 * cosx - m[5] * sinx;
+    m[5] = m10 * sinx + m[5] * cosx;
+    m[8] = m20 * cosx - m[9] * sinx;
+    m[9] = m20 * sinx + m[9] * cosx;
+    m[12] = m30 * cosx - m[13] * sinx;
+    m[13] = m30 * sinx + m[13] * cosx;
+}
+
+void Unk_InlineUser_00616040(f32 *m, i32 a) {
+    NuMtxRotateZInline_00616040(m, a);
+}
 
 // from lb1 gameapi/unk_006334f0.cpp
 void Unk_00616110(GIZMOPICKUPSYS_s *value) {

@@ -22,6 +22,7 @@ extern Unk663db0Entry lbl_00ad2da8[4];
 #include "lb1/gameapi/anim_unk.h"
 #include "lb1/gameapi/gizobstacle_unk.h"
 #include "lb1/gameapi/ai/ai_types.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 void FUN_0063c4b0(void) {
     memset(lbl_00ad2da8, 0, 0xe0);
@@ -78,7 +79,7 @@ struct Unk663930Entry {
 };
 
 void Unk_0063c4d0(Unk63c4d0Ref *key, Unk63c4d0Ref *other, const char *name, const char *a0, const char *a1, const char *a2,
-                  Unk63c4d0Vec *off, u16 w, f32 range, u8 b) {
+                  Unk63c4d0Vec *off, i16 w, f32 range, u8 b) {
 #define T ((Unk663930Entry *)lbl_00ad2da8)
     for (i32 i = 0; i < 4; i++) {
         if (T[i].key == 0) {
@@ -807,6 +808,26 @@ void Unk_0063d560(void) {
 }
 
 extern u8 g_unk00ad3220;
+
+f32 Unk_InlineUser_0063d570(f32 f) {
+    return NuFabs(f);
+}
+
+f32 Unk_InlineUser_0063d590(f32 f) {
+    return NuFsign(f);
+}
+
+i16 Unk_InlineUser_0063d5c0(f32 sine) {
+    return NuASin(sine);
+}
+
+static i16 NuACos(f32 cosine) {
+    return 0x4000 - NuASin(cosine);
+}
+
+i16 Unk_InlineUser_0063d700(f32 cosine) {
+    return NuACos(cosine);
+}
 
 // from lb1 gameapi/gizflock_unk.cpp
 void FUN_0063d750(u8 v) {

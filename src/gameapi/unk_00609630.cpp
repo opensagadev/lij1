@@ -27,6 +27,10 @@ struct Unk00609630 {
     f32 f24;
 };
 
+f32 Unk_InlineUser_00609570(i32 angle) {
+    return NuSinApprox(angle);
+}
+
 void Unk00609630_Init(Unk00609630 *p) {
     p->f14 = 0.0f;
     p->f18 = 0.0f;

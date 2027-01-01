@@ -23,6 +23,44 @@ i32 GameAnimSet_Stop(GAMEANIMSET_s *parts);
 
 extern "C" i16 EdFileReadShort(void);
 
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+f32 Unk_InlineUser_005a7e20(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_005a7ec0(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 void Gizobstacle_ReadAnimSetData(GAMEANIMOBJ *object, u8 version) {
     if (object == NULL) {
         return;
@@ -49,6 +87,143 @@ typedef struct GIZOBSTACLESYS_s {
     u8 pade[0x10 - 0xe];
     void *pool; // 0x10
 } GIZOBSTACLESYS;
+
+extern "C" char EdFileReadChar(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" i32 EdFileReadInt(void);
+i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world, void (*read_data)(GAMEANIMOBJ *, u8), u8 version, char *prefix, char *suffix);
+i32 GizmoBlowupGetNameTableId(char *name);
+i32 GizmoFileReadName(char *name);
+extern void (*g_unk00ab06e0)();
+extern void *g_unk00ab06e8;
+
+// from lb1 gameapi/unk_005b6c50.cpp
+i32 GizObstacles_Load(void *world_ptr, void *sys_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    GIZOBSTACLESYS *sys = (GIZOBSTACLESYS *)sys_ptr;
+    char blowup_name[32];
+    char sfx_name[64];
+    u8 version = EdFileReadChar();
+    sys->count = EdFileReadShort();
+    if (sys->count != 0) {
+        GIZOBSTACLE *obs = sys->obstacles;
+        for (i32 i = 0; i < sys->count; i++, obs++) {
+            EdFileRead(obs->name, 0x10);
+            EdFileReadNuVec(&obs->position);
+            if (version > 1) {
+                EdFileReadNuVec(&obs->position2);
+            } else {
+                obs->position2 = obs->position;
+            }
+            obs->f50 = EdFileReadFloat();
+            obs->trigger_radius = EdFileReadFloat();
+            if (version > 2) {
+                EdFileReadNuVec(&obs->v84);
+                obs->sb4 = EdFileReadShort();
+            } else {
+                obs->v84.x = 0.25f;
+                obs->v84.y = 0.25f;
+                obs->v84.z = 0.25f;
+            }
+            obs->flags90 = EdFileReadInt();
+            if (version >= 12) {
+                obs->i94 = EdFileReadInt();
+            }
+            if (version == 6) {
+                EdFileReadShort();
+                EdFileReadChar();
+            }
+            obs->bc4 = EdFileReadChar();
+            obs->mode = EdFileReadChar();
+            if (version >= 15) {
+                obs->f74 = EdFileReadFloat();
+                obs->f70 = EdFileReadFloat();
+            }
+            if (version >= 17) {
+                obs->f78 = EdFileReadFloat();
+            }
+            if (version >= 18) {
+                obs->f7c = EdFileReadFloat();
+            } else {
+                obs->f7c = 1.0f;
+            }
+            if (version >= 7) {
+                obs->bc6 = EdFileReadChar();
+            } else {
+                obs->bc6 = 0xff;
+            }
+            GizmoFileReadGameAnimSet(obs->parts, (char *)world, Gizobstacle_ReadAnimSetData, version, "GizObstacle", obs->name);
+            if (version >= 4) {
+                obs->f60 = EdFileReadFloat();
+            } else {
+                obs->f60 = 1.0f;
+            }
+            if (version >= 5) {
+                obs->f64 = EdFileReadFloat();
+            } else {
+                obs->f64 = obs->f60;
+            }
+            if (version >= 8) {
+                obs->f68 = EdFileReadFloat();
+            }
+            obs->sb8 = -1;
+            if (version >= 9) {
+                if (version >= 10) {
+                    i32 len = EdFileReadChar();
+                    if (len != 0) {
+                        EdFileRead(blowup_name, len);
+                        obs->sb8 = GizmoBlowupGetNameTableId(blowup_name);
+                        if (obs->sb8 != -1) {
+                            obs->flags |= 0x1000;
+                        }
+                    }
+                } else {
+                    obs->sb8 = EdFileReadShort();
+                }
+                obs->sba = EdFileReadShort();
+                (*(i16 *)((u8 *)(obs) + 0xb0)) = EdFileReadShort();
+                (*(i16 *)((u8 *)(obs) + 0xb2)) = EdFileReadShort();
+                EdFileReadNuVec((nuvec_s *)&obs->ia0);
+            }
+            if (version >= 11) {
+                (*(f32 *)((u8 *)(obs) + 0xac)) = EdFileReadFloat();
+            } else if (world->area != NULL && (world->area->flags & 1)) {
+                (*(f32 *)((u8 *)(obs) + 0xac)) = 12.0f;
+            } else {
+                (*(f32 *)((u8 *)(obs) + 0xac)) = 1.75f;
+            }
+            obs->sfx[0] = -1;
+            obs->sfx[1] = -1;
+            if (version >= 13) {
+                if (GizmoFileReadName(sfx_name)) {
+                    obs->sfx[0] = GetSfxId(sfx_name);
+                }
+            } else if ((*(void (*(*))(void *world, GIZOBSTACLE *obstacle)) & g_unk00ab06e0) != NULL) {
+                (*(void (*(*))(void *world, GIZOBSTACLE *obstacle)) & g_unk00ab06e0)(world, obs);
+            }
+            if (version >= 14) {
+                if (GizmoFileReadName(sfx_name)) {
+                    obs->sfx[1] = GetSfxId(sfx_name);
+                }
+            }
+            if (version >= 16) {
+                GizmoFileReadName(obs->name40);
+                if (obs->name40 != NULL) {
+                    obs->flags |= 0x200000;
+                }
+            }
+            if (version >= 19) {
+                (*(u32 *)((u8 *)(obs) + 0x98)) = EdFileReadInt();
+                obs->i9c = EdFileReadInt();
+            } else {
+                (*(u32 *)((u8 *)(obs) + 0x98)) = obs->i9c = 1;
+            }
+        }
+    }
+    return 1;
+}
 
 extern "C" char EdFileReadChar(void);
 extern "C" void EdFileRead(void *buf, i32 len);
@@ -597,6 +772,52 @@ extern "C" void GizObstacle_JumpToEnd(GIZOBSTACLE *obstacle) {
     if (obstacle != NULL && obstacle->parts != NULL) {
         GameAnimSet_JumpToEnd(obstacle->parts);
     }
+}
+
+extern "C" GameObject_s *player;
+extern GameObject_s *Player[8];
+void NewBuzz(nupad_s *pad, f32 duration, i32 flags);
+extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index, nuvec_s *pos);
+void GizObstacle_Unk005a8500(GIZOBSTACLE *obstacle, i32 mode);
+
+// from lb1 gameapi/unk_005b6c50.cpp
+i32 GizObstacles_Hit(WORLDINFO_s *world, GIZOBSTACLE *obstacle, nuvec_s *position, i32 player, i32 unk) {
+    if (!obstacle->visible || !obstacle->active || obstacle->b18) {
+        return 0;
+    }
+    if (obstacle->flags90 & 0x800) {
+        obstacle->b17 = 1;
+        if (player != -1 && (Player[player]->b1fc & 0x80)) {
+            NewBuzz((nupad_s *)Player[player]->p112c->pad, 0.1f, 0);
+        }
+        return 1;
+    }
+    if (obstacle->flags90 & 0x1000) {
+        if (obstacle->sb8 != -1) {
+            if (obstacle->flags90 & 0x200) {
+                if (obstacle->parts != NULL) {
+                    for (GAMEANIMOBJ_s *obj = obstacle->parts->objects; obj != NULL; obj = obj->next) {
+                        nuvec_s *pos = NuSpecialGetDrawPos(&obj->special);
+                        if (pos != NULL) {
+                            GizmoBlowUpTypeBlowUp(world, obstacle->sb8, pos);
+                        }
+                    }
+                }
+            } else {
+                GizmoBlowUpTypeBlowUp(world, obstacle->sb8, &obstacle->v28);
+            }
+        }
+        GameAnimSet_JumpToEnd(obstacle->parts);
+        GizObstacle_Unk005a8500(obstacle, 2);
+        GameAnimSet_SetVisibility(obstacle->parts, 0);
+        obstacle->b18 = 1;
+        if (player != -1 && (Player[player]->b1fc & 0x80)) {
+            NewBuzz((nupad_s *)Player[player]->p112c->pad, 0.1f, 0);
+        }
+        return 1;
+    }
+    return 0;
 }
 
 typedef struct bolt {

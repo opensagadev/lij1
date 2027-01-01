@@ -71,8 +71,29 @@ struct NuPostFilterGen {
 };
 
 #include "lb1/nu2api/numath/numtx_api.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 
 // name is a pairing hint (saga-pc-guess): verify
+f32 Unk_InlineUser_006babe0(f32 f) {
+    return NuFabs(f);
+}
+
+f32 Unk_InlineUser_006baca0(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+void Unk_InlineUser_006bacd0(f32 *out, f32 *a, f32 *b) {
+    NuVecAddInline(out, a, b);
+}
+
+void Unk_InlineUser_006bacf0(f32 *out, f32 *a, f32 *b) {
+    NuVecSubInline(out, a, b);
+}
+
+void Unk_InlineUser_006bad10(f32 *dst, f32 *src, f32 s) {
+    NuVecScaleInline(dst, src, s);
+}
+
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 static void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
     f32 saved;
@@ -202,6 +223,10 @@ struct PrimVertex_6bafb0 {
     f32 u; // 0x10
     f32 v; // 0x14
 };
+
+void Unk_InlineUser_006baf40(u32 c) {
+    NuPrim2DAddCLR(c);
+}
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 void NuPrimSetVertexUV(f32 u, f32 v) {

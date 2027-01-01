@@ -717,6 +717,17 @@ extern "C" i32 NuFParGetWord(NUFPAR *parser);
 extern "C" i32 CharIDFromName(char *name);
 extern "C" void NuFParDestroy(NUFPAR *parser);
 
+static void VuVecSet_0060e690(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_0060e690(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_0060e690(v, x, y, z, w);
+}
+
 // from lb1 gameapi/unk_00638f70.cpp
 void CharPlatforms_Configure(WORLDINFO_s *world, char *config) {
     world->char_platform_sys = NULL;

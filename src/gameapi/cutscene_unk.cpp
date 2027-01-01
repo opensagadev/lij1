@@ -41,7 +41,8 @@ struct CUTINFO_s {
     char name[0x40];                    // 0x08
     CUTSCENEPLAYEROBJ_s *state_entries; // 0x48
     u8 state_count;                     // 0x4c
-    u8 pad4d[0x4f - 0x4d];
+    u8 unknown_4d;
+    u8 pad4e;
     u8 end_flags;          // 0x4f
     u32 flags;             // 0x50
     f32 instance_frame;    // 0x54: the instance's frame at the last update
@@ -188,6 +189,108 @@ void CS_cutsceneplayerobj(NUFPAR *fp) {
         }
     }
     CS_CutInfo->state_count++;
+}
+
+extern VARIPTR *CS_buffend;
+extern i32 g_unk00ace940;
+NUFPAR *NuFParCreate(char *filename);
+void Unk_00618700(char *, char *, char *);
+extern i32 CS_texanimcount;
+extern i32 g_unk00ace900;
+i32 NuFParPushCom(NUFPAR *parser, void *commands);
+
+// A script keyword and the parser it runs.
+typedef struct nufpcomjmp_s {
+    char *name;
+    void (*fn)(NUFPAR *parser);
+} nufpcomjmp_s, NUFPCOMJMP;
+
+extern NUFPCOMJMP CutScene_ConfigKeywords[];
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+void NuMemCpy(void *destination, const void *source, u32 count);
+
+// from lb1 gameapi/cutscene_unk.cpp
+static void CutScene_Configure(CUTINFO_s *cut, char *name, VARIPTR *buf, VARIPTR *buf_end) {
+    struct StateSlot {
+        u32 a, b, c, d;
+    } states[32];
+
+    CS_buffend = buf_end;
+    CS_CutInfo = cut;
+    CS_buffptr = buf;
+    for (i32 i = 0; i < 6; ++i) {
+        cut->sfx[i].id = -1;
+    }
+    cut->frames_per_second = 30.0f;
+    cut->state_entries = (CUTSCENEPLAYEROBJ_s *)states;
+    cut->burnout_threshold = 1.0f;
+    cut->state_count = 0;
+    cut->burnout_intensity = 0.0f;
+    cut->burnout_flare = 0.0f;
+    cut->music_handle = -1;
+    cut->linked_audio = 0;
+    cut->blob_shadow_alpha = 0xff;
+    cut->render_group = 2;
+    cut->goto_level = -1;
+    cut->blob_shadow_fadenear = 0xff;
+    cut->blob_shadow_fadefar = 0xff;
+    cut->reflect_range = 0xff;
+    cut->door_name[0] = 0;
+    cut->next_cutscene[0] = 0;
+    cut->flags = 3;
+    if (g_unk00ace940 != 0) {
+        cut->flags = 0x8003;
+    }
+    cut->end_flags &= 0xfc;
+    cut->near_clip = 0.0f;
+    cut->far_clip = 0;
+    for (i32 i = 0; i < 4; ++i) {
+        cut->texture_animations[i].index = -1;
+    }
+    for (i32 i = 0; i < 2; ++i) {
+        cut->fades[i].b = 0.0f;
+        cut->fades[i].g = 0.0f;
+        cut->fades[i].r = 0.0f;
+        cut->fades[i].time = 0.0f;
+    }
+    cut->subtitle_data = NULL;
+    cut->fade_down_time = 0.0f;
+    cut->subtitle_count = 0;
+    cut->map_overlays = NULL;
+    cut->map_overlay_count = 0;
+    cut->unknown_4d = 0;
+    NUFPAR *fp = NuFParCreate(name);
+    if (fp == NULL) {
+        ((void (*)(char *))Unk_00618700)(name);
+        return;
+    }
+    CS_texanimcount = 0;
+    g_unk00ace900 = 0;
+    NuFParPushCom(fp, CutScene_ConfigKeywords);
+    while (NuFParGetLine(fp) != 0) {
+        if (NuFParGetWord(fp) != 0) {
+            NuFParInterpretWord(fp);
+        }
+    }
+    NuFParDestroy(fp);
+    CUTINFO_s *current = CS_CutInfo;
+    if (current->blob_shadow_fadenear > current->blob_shadow_fadefar) {
+        current->blob_shadow_fadenear = current->blob_shadow_fadefar;
+    }
+    if (current->subtitle_data != NULL && current->subtitle_count <= 0) {
+        current->subtitle_data = NULL;
+    }
+    if (current->state_count > 0) {
+        buf->addr = (buf->addr + 3) & ~3U;
+        current->state_entries = (CUTSCENEPLAYEROBJ_s *)buf->void_ptr;
+        u32 bytes = current->state_count * sizeof(CUTSCENEPLAYEROBJ_s);
+        NuMemCpy(current->state_entries, states, bytes);
+        buf->addr += bytes;
+    } else {
+        current->state_entries = NULL;
+    }
 }
 
 typedef CUTINFO_s CUTINFO;
@@ -372,9 +475,6 @@ static void CutScene_FindCharacters(CutLoadSys *scene) {
     }
 }
 
-extern i32 CS_area;
-extern i32 g_unk00acb7f8;
-
 struct CutNameEntry_unk {
     char *directory;
     const char *name;
@@ -382,21 +482,231 @@ struct CutNameEntry_unk {
     i16 pad2;
 };
 
-extern CutNameEntry_unk *g_unk00acb7f4;
-void CutScene_Configure(CUTINFO_s *cut, char *name, VARIPTR *buf, VARIPTR *buf_end);
-i32 InStory(void);
+extern "C" CutNameEntry_unk *CutList;
+extern "C" i32 CUTCOUNT;
+static CUTSYS *CutScenesLoadListed(struct nugscn_s *gscn1, struct nugscn_s *gscn2, i32 fixup_mode, VARIPTR *buf, VARIPTR *buf_end, i32 area,
+                                   i32 level, WORLDINFO_s *world);
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
+static i32 CS_area;
+extern void (*g_unk00ace93c)(char *, i32, i32);
+extern "C" i32 InStory(void);
 extern LEVELDATA_s *LDataList;
-void *FUN_006ce9a0(char *path, VARIPTR *buf, VARIPTR *buf_end, i32 zero);
+void *FUN_006a59e0(char *path, VARIPTR *buf, VARIPTR *buf_end, i32 zero);
 void NuGCutSceneFixUp(void *asset, void *gscene, void *extra, i32 mode);
 void NuGCutSceneFixUpExtra(void *asset, nugscn_s *gscene);
 extern nugscn_s *area_scene;
-struct instnugcutscene_s *FUN_006ceef0(void *scene, i32 a, i32 b, char *name, VARIPTR *buf, i32 c, i32 d);
-extern f32 g_unk00a95fe4;
+struct instnugcutscene_s *FUN_006a5f30(void *scene, i32 a, i32 b, char *name, VARIPTR *buf, i32 c, i32 d);
+extern f32 g_unk00a90c2c;
+
+// from lb1 gameapi/cutscene_unk.cpp
+CUTSYS *CutScenes_Load(char *config, struct nugscn_s *gscn1, struct nugscn_s *gscn2, i32 param1, VARIPTR *buf, VARIPTR *buf_end, i32 param2,
+                       i32 param3, WORLDINFO_s *world) {
+    NUFPAR *fp;
+    CUTSYS *sys;
+    void *initial;
+    CUTINFO_s *cut;
+    char name[128];
+    char full_path[128];
+    char config_name[128];
+    CUTINFO_s *entries[32];
+
+    if (CutList != NULL && CUTCOUNT > 0) {
+        return CutScenesLoadListed(gscn1, gscn2, param1, buf, buf_end, param2, param3, world);
+    }
+    if (config == NULL) {
+        return NULL;
+    }
+
+    fp = NuFParCreateMem("cutscenes", config, 0xffff);
+    if (fp == NULL) {
+        return NULL;
+    }
+
+    initial = buf->void_ptr;
+    sys = (CUTSYS *)((buf->addr + 3) & ~3U);
+    buf->addr = ((u32)sys + 15) & ~3U;
+    sys->character_bits = buf->u32_ptr;
+    CS_area = param2;
+    CS_worldinfo = (CS_WORLDINFO_s *)world;
+    CS_cutsys = sys;
+    buf->addr = (buf->addr + ((CHARCOUNT + 31) / 32) * 4 + 3) & ~3U;
+
+    while (NuFParGetLine(fp) != 0) {
+        if (NuFParGetWord(fp) == 0 || NuStrICmp(fp->word_buf, "cutscene") != 0 || sys->count >= 32 || NuFParGetWord(fp) == 0) {
+            continue;
+        }
+
+        void *mark = buf->void_ptr;
+        entries[sys->count] = (CUTINFO_s *)buf->void_ptr;
+        buf->addr = (buf->addr + sizeof(CUTINFO_s) + 3) & ~3U;
+        cut = entries[sys->count];
+        NuStrLwr(name, fp->word_buf);
+        i32 dot = NuStrLen(name) - 1;
+        while (dot > 0 && name[dot] != '.') {
+            --dot;
+        }
+        if (name[dot] == '.') {
+            name[dot] = '\0';
+        }
+
+        if (name[0] == 'c' && name[1] == 'u' && name[2] == 't' && name[3] == '\\') {
+            NuStrCpy(name, name + 4);
+        }
+        NuStrCpy(config_name, name);
+        if (g_unk00ace93c != NULL) {
+            g_unk00ace93c(config_name, param2, param3);
+        }
+        NuStrCpy(full_path, "cut\\");
+        NuStrCat(full_path, config_name);
+        NuStrCat(full_path, ".txt");
+        CutScene_Configure(cut, full_path, buf, buf_end);
+        NuStrCpy(full_path, "cut\\");
+        NuStrCat(full_path, name);
+        NuStrCat(full_path, ".txt");
+
+        if ((cut->flags & 0x10800) != 0 || InStory() != 0 || (LDataList[param3].flags & 0xe0) != 0) {
+            buf->addr = (buf->addr + 63) & ~63U;
+            NuStrCpy(full_path, "cut\\");
+            NuStrCat(full_path, name);
+            NuStrCat(full_path, ".cu2");
+            cut->scene = FUN_006a59e0(full_path, buf, buf_end, 0);
+            if (cut->scene == NULL) {
+                NuStrCpy(full_path, "cut\\");
+                NuStrCat(full_path, name);
+                NuStrCat(full_path, ".cut");
+                cut->scene = FUN_006a59e0(full_path, buf, buf_end, 0);
+            }
+            if (cut->scene != NULL) {
+                i32 separator = NuStrLen(name) - 1;
+                while (separator >= 0 && name[separator] != '\\') {
+                    --separator;
+                }
+                if (separator < 0) {
+                    NuStrCpy(cut->name, name);
+                } else {
+                    NuStrCpy(cut->name, name + separator + 1);
+                }
+                NuGCutSceneFixUp(cut->scene, gscn1, 0, param1);
+                NuGCutSceneFixUpExtra(cut->scene, gscn2);
+                NuGCutSceneFixUpExtra(cut->scene, area_scene);
+                cut->instance = FUN_006a5f30(cut->scene, 0, 0, name, buf, 0, 0);
+                if (cut->instance != NULL) {
+                    cut->instance->rate = cut->frames_per_second * g_unk00a90c2c;
+                    buf->addr = (buf->addr + 15) & ~15U;
+                }
+                sys->count++;
+                continue;
+            }
+        }
+        buf->void_ptr = mark;
+    }
+    NuFParDestroy(fp);
+    if (sys->count > 0) {
+        sys->records = (CUTINFO_s **)buf->void_ptr;
+        u32 size = sys->count * sizeof(CUTINFO_s *);
+        NuMemCpy(sys->records, entries, size);
+        buf->addr = buf->addr + sys->count * size + 3;
+        buf->addr &= ~3U;
+        return sys;
+    }
+    buf->void_ptr = initial;
+    return NULL;
+}
+
+extern i32 CUTCOUNT;
+
+extern CutNameEntry_unk *CutList;
+i32 InStory(void);
+extern LEVELDATA_s *LDataList;
+void *FUN_006a59e0(char *path, VARIPTR *buf, VARIPTR *buf_end, i32 zero);
+void NuGCutSceneFixUp(void *asset, void *gscene, void *extra, i32 mode);
+void NuGCutSceneFixUpExtra(void *asset, nugscn_s *gscene);
+extern nugscn_s *area_scene;
+struct instnugcutscene_s *FUN_006a5f30(void *scene, i32 a, i32 b, char *name, VARIPTR *buf, i32 c, i32 d);
+extern f32 g_unk00a90c2c;
+
+// from lb1 gameapi/cutscene_unk.cpp
+static CUTSYS *CutScenesLoadListed(struct nugscn_s *gscn1, struct nugscn_s *gscn2, i32 fixup_mode, VARIPTR *buf, VARIPTR *buf_end, i32 area,
+                                   i32 level, WORLDINFO_s *world) {
+    CUTSYS *sys;
+    void *initial;
+    CUTINFO_s *cut;
+    CUTINFO_s *entries[32];
+    char path[128];
+    char config_path[128];
+    initial = buf->void_ptr;
+    sys = (CUTSYS *)((buf->addr + 3) & ~3U);
+    CS_area = area;
+    buf->addr = ((u32)sys + 15) & ~3U;
+    CS_worldinfo = (CS_WORLDINFO_s *)world;
+    sys->count = 0;
+    sys->character_bits = buf->u32_ptr;
+    buf->addr = (buf->addr + ((CHARCOUNT + 31) / 32) * 4 + 3) & ~3U;
+    CS_cutsys = sys;
+    for (i32 i = 0; i < CUTCOUNT; ++i) {
+        if (CutList[i].id != level) {
+            continue;
+        }
+        void *mark = buf->void_ptr;
+        entries[sys->count] = (CUTINFO_s *)buf->void_ptr;
+        buf->addr = (buf->addr + sizeof(CUTINFO_s) + 3) & ~3U;
+        cut = entries[sys->count];
+        NuStrCpy(path, "cut\\");
+        NuStrCat(path, CutList[i].directory);
+        NuStrCat(path, "\\");
+        NuStrCat(path, (char *)CutList[i].name);
+        NuStrCpy(config_path, path);
+        NuStrCat(config_path, ".txt");
+        CutScene_Configure(cut, config_path, buf, buf_end);
+        if ((cut->flags & 0x10800) != 0 || InStory() != 0 || (LDataList[level].flags & 0xe0) != 0) {
+            NuStrCpy(config_path, path);
+            NuStrCat(config_path, ".cu2");
+            cut->scene = FUN_006a59e0(config_path, buf, buf_end, 0);
+            if (cut->scene != NULL) {
+                NuStrCpy(cut->name, (char *)CutList[i].name);
+                NuGCutSceneFixUp(cut->scene, gscn1, 0, fixup_mode);
+                NuGCutSceneFixUpExtra(cut->scene, gscn2);
+                NuGCutSceneFixUpExtra(cut->scene, area_scene);
+                cut->instance = FUN_006a5f30(cut->scene, 0, 0, (char *)CutList[i].name, buf, 0, 0);
+                if (cut->instance != NULL) {
+                    cut->instance->rate = cut->frames_per_second * g_unk00a90c2c;
+                    buf->addr = (buf->addr + 15) & ~15U;
+                }
+                ++sys->count;
+                continue;
+            }
+        }
+        buf->void_ptr = mark;
+    }
+    if (sys->count > 0) {
+        sys->records = (CUTINFO_s **)buf->void_ptr;
+        i32 size = sys->count * sizeof(CUTINFO_s *);
+        NuMemCpy(sys->records, entries, size);
+        buf->addr = buf->addr + sys->count * size + 3;
+        buf->addr &= ~3U;
+        return sys;
+    }
+    buf->void_ptr = initial;
+    return NULL;
+}
+
+extern i32 CUTCOUNT;
+
+extern CutNameEntry_unk *CutList;
+static void CutScene_Configure(CUTINFO_s *cut, char *name, VARIPTR *buf, VARIPTR *buf_end);
+i32 InStory(void);
+extern LEVELDATA_s *LDataList;
+void *FUN_006a59e0(char *path, VARIPTR *buf, VARIPTR *buf_end, i32 zero);
+void NuGCutSceneFixUp(void *asset, void *gscene, void *extra, i32 mode);
+void NuGCutSceneFixUpExtra(void *asset, nugscn_s *gscene);
+extern nugscn_s *area_scene;
+struct instnugcutscene_s *FUN_006a5f30(void *scene, i32 a, i32 b, char *name, VARIPTR *buf, i32 c, i32 d);
+extern f32 g_unk00a90c2c;
 void NuMemCpy(void *destination, const void *source, u32 count);
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
 i32 NuFParGetLine(NUFPAR *parser);
-extern void (*g_unk00acb7dc)(char *, i32, i32);
+extern void (*g_unk00ace93c)(char *, i32, i32);
 void NuFParDestroy(NUFPAR *parser);
 
 // from saga-pc legoapi/cutscenes.cpp
@@ -699,9 +1009,9 @@ i32 FUN_005fd4f0(i32 *key) {
     return 0;
 }
 
-extern CutStopInfo_unk *g_unk00acb71c;
-extern i32 g_unk00acb798;
-extern i32 g_unk00acb728;
+extern CutStopInfo_unk *g_unk00ace880;
+extern i32 g_unk00ace8fc;
+extern i32 g_unk00ace88c;
 void SetUnk00a28cd0(i32 v);
 extern f32 g_unk00aca83c;
 extern f32 g_unk00aca890;
@@ -710,9 +1020,9 @@ void PcSetFlag009d58f8(u8 v);
 // from lb1 gameapi/cutscene_unk.cpp
 void SetStopCutFlags(CUTINFO *cut) {
     CUTSTOPGAME = 1;
-    (*(void **)&g_unk00acb71c) = cut;
-    g_unk00acb798 = cut->flags & 2;
-    g_unk00acb728 = cut->flags & 4;
+    (*(void **)&g_unk00ace880) = cut;
+    g_unk00ace8fc = cut->flags & 2;
+    g_unk00ace88c = cut->flags & 4;
     SetUnk00a28cd0(cut->render_group);
     g_unk00aca83c = 0.0f;
     g_unk00aca890 = 0.0f;
@@ -888,20 +1198,56 @@ struct CutDrawWorld {
     void *rtl_set;
 };
 
-extern i32 g_unk00acb7ac;
+extern i32 g_unk00ace910;
 void SetLevelLights(void *set, f32 scale);
 struct CutStopInfo_unk;
-extern u8 g_unk00acb724;
-extern f32 g_unk00acb780;
-extern f32 g_unk00acb7a0;
-extern f32 g_unk00acb734;
-extern f32 g_unk00acb730;
+static u8 g_unk00ace888;
+static f32 g_unk00ace8e4;
+static f32 g_unk00ace904;
+extern f32 g_unk00ace898;
+extern f32 g_unk00ace894;
 void NuGCutSceneSysRender(i32 paused);
-extern i32 g_unk00acb798;
-void FUN_006f04f0(nugscn_s *scene);
+extern i32 g_unk00ace8fc;
+void FUN_006c6fd0(nugscn_s *scene);
 
 void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time);
 extern f32 FRAMETIME;
+
+// from lb1 gameapi/cutscene_unk.cpp
+void FUN_005fd7e0(WORLDINFO_s *w) {
+    WORLDINFO_s *world = w;
+    if (world->cutscene_sys == NULL || g_unk00ace910 <= 0) {
+        return;
+    }
+    SetLevelLights(world->rtl_set, 1.0f);
+    CUTINFO_s *cut = (CUTINFO_s *)(*(void **)&g_unk00ace880);
+    if (cut != NULL) {
+        const i32 fade_near = cut->blob_shadow_fadenear;
+        const u8 alpha = cut->blob_shadow_alpha;
+        const i32 reflection = cut->reflect_range;
+        g_unk00ace888 = alpha;
+        const i32 fade_far = cut->blob_shadow_fadefar;
+        g_unk00ace8e4 = static_cast<f32>(fade_near);
+        g_unk00ace904 = static_cast<f32>(fade_far);
+        g_unk00ace898 = static_cast<f32>(reflection);
+    } else {
+        LEVELDATA *level = world->current_level;
+        const i32 fade_near = level->blob_shadow_fade_near;
+        const u8 alpha = level->blobshadow_alpha;
+        const i32 reflection = level->reflect_range;
+        g_unk00ace888 = alpha;
+        const i32 fade_far = level->blob_shadow_fade_far;
+        g_unk00ace8e4 = static_cast<f32>(fade_near);
+        g_unk00ace904 = static_cast<f32>(fade_far);
+        g_unk00ace898 = static_cast<f32>(reflection);
+    }
+    g_unk00ace894 = g_unk00ace898 * g_unk00ace898;
+    NuGCutSceneSysRender(Paused);
+    if (g_unk00ace8fc != 0 && world->scn140 != NULL) {
+        SetLevelLights(world->rtl_set, 1.0f);
+        FUN_006c6fd0(world->scn140);
+    }
+}
 
 // from lb1 gameapi/cutscene_unk.cpp
 void CutScene_DrawGizmos(char *world) {
@@ -1234,7 +1580,7 @@ void NuHGobjEvalAnim2(struct NUHGOBJ_EVAL *object, struct ANI3_HEADER *animation
 void NuHGobjEval(NUHGOBJ_EVAL *hierarchy, i32 override_count, void *overrides, numtx_s *matrices);
 void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, struct DwaAnim *animation_a, f32 frame_a, struct DwaAnim *animation_b, f32 frame_b,
                             f32 blend);
-extern CutStopInfo_unk *g_unk00acb71c;
+extern CutStopInfo_unk *g_unk00ace880;
 extern i32 g_unk00acb788;
 f32 AnimEndFrame(CHARACTERMODEL_s *model, i32 animation);
 void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, struct DwaAnim *animation, f32 frame);
