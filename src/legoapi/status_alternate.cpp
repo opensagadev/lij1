@@ -94,3 +94,9 @@ extern "C" {
         }
     }
 }
+
+f32 Fabs_00475060(f32 f) {
+    f32 result;
+    *(i32 *)&result = *(i32 *)&f & 0x7fffffff;
+    return result;
+}

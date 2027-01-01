@@ -139,3 +139,9 @@ char *GizTorp_GetOutputName(GIZMO *gizmo, i32 output_index) {
 i32 GizTorp_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
+
+f32 Fabs_00490810(f32 f) {
+    f32 result;
+    *(i32 *)&result = *(i32 *)&f & 0x7fffffff;
+    return result;
+}

@@ -93,3 +93,9 @@ int FUN_00633aa0(Unk675ab0Obj *obj, void **out, int *flags, f32 *vals, int count
     } while (off < 0x48);
     return n;
 }
+
+f32 Fabs_00633f40(f32 f) {
+    f32 result;
+    *(i32 *)&result = *(i32 *)&f & 0x7fffffff;
+    return result;
+}

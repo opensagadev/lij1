@@ -1183,6 +1183,7 @@ address,symbol,size,ctype,unit
 0x00473c10,_Unk_00473c10,1,,legoapi/status_alternate.cpp
 0x00474c00,_BonusComplete_Alt_Draw,260,,legoapi/status_alternate.cpp
 0x00474f60,_Fade_Alt_Update,90,,legoapi/status_alternate.cpp
+0x00475060,?Fabs_00475060@@YAMM@Z,18,,legoapi/status_alternate.cpp
 0x004751b0,legoapi/status_alternate.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x004751e0,?FUN_004751e0@@YAPBDXZ,6,,legogame/gamestatus.cpp
 0x00475210,_oaInitMessage,14,,legogame/gamestatus.cpp
@@ -1480,6 +1481,7 @@ address,symbol,size,ctype,unit
 0x00490690,?GizTorp_GetOutput@@YAHPAUgizmo_s@@HH@Z,3,,legogame/giztorpedo_00490150.cpp
 0x004906a0,_GizTorp_GetOutputName,16,,legogame/giztorpedo_00490150.cpp
 0x004906c0,?GizTorp_GetNumOutputs@@YAHPAUgizmo_s@@@Z,6,,legogame/giztorpedo_00490150.cpp
+0x00490810,?Fabs_00490810@@YAMM@Z,18,,legogame/giztorpedo_00490150.cpp
 0x004908f0,legogame/giztorpedo_00490150.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x00490920,?FUN_00490920@@YAXPAD@Z,128,,gameapi/losehat_unk.cpp
 0x004909c0,?FUN_004909c0@@YAXPAX@Z,,,
@@ -6563,6 +6565,7 @@ address,symbol,size,ctype,unit
 0x005faad0,?Unk_005faad0@@YAXXZ,1,,gameapi/hubareainfo_unk.cpp
 0x005faae0,?CutSceneConfigMissing@@YAHPAD@Z,,,
 0x005faae0,_CutSceneConfigMissing,1,,gameapi/hubareainfo_unk.cpp
+0x005faaf0,?Fabs_005faaf0@@YAMM@Z,18,,legoapi/cutscenes_005fab90.cpp
 0x005fab10,legoapi/cutscenes_005fab90.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x005fab30,?Set@Unk_005fab30_s@@QAEXH@Z,10,,legoapi/cutscenes_005fab90.cpp
 0x005fab90,_CutScenes_ConfigureList,1074,,legoapi/cutscenes_005fab90.cpp
@@ -7015,6 +7018,7 @@ address,symbol,size,ctype,unit
 0x0060c120,?FUN_0060c120@@YAHPAUGameObject_s@@@Z,,,
 0x0060c1b0,?SpecialMove_Cancel@@YAXPAUGameObject_s@@@Z,,,
 0x0060c1b0,?SpecialMove_Cancel@@YAXPAUgameobject_s@@@Z,132,,legoapi/specialmoves.cpp
+0x0060c8d0,?Fabs_0060c8d0@@YAMM@Z,18,,legoapi/specialmoves.cpp
 0x0060c8f0,legoapi/specialmoves.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x0060c910,?ResetShoveSystem@@YAXXZ,11,,gameapi/unk_0060c920.cpp
 0x0060c920,?AddShoveObject@@YAXPAUnuhspecial_s@@F@Z,135,,gameapi/unk_0060c920.cpp
@@ -7545,6 +7549,7 @@ address,symbol,size,ctype,unit
 0x0062dd20,legogame/traffic.cpp:?FUN_0062dd20@@YAXPAUUnk659d40Obj@@@Z,50,,
 0x0062dfd0,?FUN_0062dfd0@@YAXPAUGameObject_s@@@Z,,,
 0x0062f2d0,?Unk_0062f2d0@@YAXXZ,1,,legogame/traffic.cpp
+0x0062f2e0,?Fabs_0062f2e0@@YAMM@Z,18,,legogame/tightrope.cpp
 0x0062f300,legoapi/particles.cpp:?NuSinApprox@@YAMH@Z,,,
 0x0062f3c0,legogame/tightrope.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x0062f700,_TightRope_FindNearest,178,,legogame/tightrope.cpp
@@ -7620,6 +7625,7 @@ address,symbol,size,ctype,unit
 0x00633680,legoapi/charpivot.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x006336a0,?CharPivot_Init@@YAXPAUCHARPIVOT@@@Z,45,,legoapi/charpivot.cpp
 0x00633aa0,?FUN_00633aa0@@YAHPAUUnk675ab0Obj@@PAPAXPAHPAMH@Z,176,,legoapi/charpivot.cpp
+0x00633f40,?Fabs_00633f40@@YAMM@Z,18,,legoapi/charpivot.cpp
 0x00634030,legoapi/simpletons.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x00634150,gameapi/unk_00581890.cpp:?fun_00634150@@YAXAAUVuMtx@@ABUVuVec@@@Z,,,
 0x00634250,legoapi/simpletons.cpp:_GenerateTrooperTeamShape,1130,,

@@ -21,3 +21,9 @@ void SpecialMove_Cancel(GAMEOBJECT *object) {
         }
     }
 }
+
+f32 Fabs_0060c8d0(f32 f) {
+    f32 result;
+    *(i32 *)&result = *(i32 *)&f & 0x7fffffff;
+    return result;
+}

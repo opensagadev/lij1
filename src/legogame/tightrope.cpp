@@ -4,6 +4,13 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
+f32 Fabs_0062f2e0(f32 f) {
+    f32 result;
+    *(i32 *)&result = *(i32 *)&f & 0x7fffffff;
+    return result;
+}
+
 extern "C" {
     TIGHTROPE_s *TightRope_FindNearest(NUVEC *position, WORLDINFO *world, i32 *endpoint, f32 *distance_squared) {
         TIGHTROPE_s *rope = world->tightropes;
@@ -34,5 +41,3 @@ extern "C" {
         return nearest;
     }
 }
-
-/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
