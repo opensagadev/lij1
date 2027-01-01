@@ -1107,6 +1107,32 @@ void FUN_004f39e0(void) {
     }
 }
 
+void FUN_004f2a90(void);
+void FUN_004f3820(void);
+void FUN_004f39e0(void);
+void FUN_004f3c10(void);
+extern i32 g_unk009c4970;
+
+// from lb1 legogame/shop_unk.cpp
+void FUN_004f3e90(void) {
+    if (WORLD->shop != 0) {
+        switch (g_unk009c4970) {
+            default:
+                FUN_004f2a90();
+                break;
+            case 5:
+                FUN_004f3820();
+                break;
+            case 2:
+                FUN_004f39e0();
+                break;
+            case 1:
+                FUN_004f3c10();
+                break;
+        }
+    }
+}
+
 struct Unk004f3c10Spline {
     i32 pad0[2];
     nuvec_s *pts;

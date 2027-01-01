@@ -6,6 +6,7 @@
 #include "nu2api/numath/nufloat.h"
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/nu2api/nucore/nupad.h"
+#include "lb1/nu2api/numath/nutrig.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -28,7 +29,45 @@ extern "C" i32 LEGOCONTEXT_JUMP;
 extern "C" i16 LEGOACT_FALL;
 
 struct GameObject_s {
-    u8 pad0[0x15b0 - 0x0];
+    u8 pad0[0x8 - 0x0];
+    char anim_packet[0x39 - 8];
+    u8 pad39[0x54 - 0x39];
+    struct Unk_GameObject54 *p54;
+    u16 yaw58;
+    u8 pad5a[0x5c - 0x5a];
+    nuvec_s position;
+    u8 gap68[0xa8 - 0x68];
+    f32 scale;
+    u8 gapac[0x246 - 0xac];
+    u16 u246;
+    u8 pad248[0x418 - 0x248];
+    u32 u418;
+    u8 pad41c[0x480 - 0x41c];
+    u32 flags480;
+    u8 pad484[0x94c - 0x484];
+    nuvec_s external_force;
+    nuvec_s v958;
+    u8 pad964[0x980 - 0x964];
+    f32 f98c;
+    u8 pad984[0x988 - 0x984];
+    f32 f998;
+    u8 gap98c[0x9a8 - 0x98c];
+    struct TECHNO_s *techno;
+    u8 pad9ac[0x9ba - 0x9ac];
+    i16 s9d0;
+    u8 pad9bc[0x9c3 - 0x9bc];
+    u8 b9d9;
+    u8 b9da;
+    char b9db;
+    u8 pad9c6[0x9cc - 0x9c6];
+    u32 flags9e4;
+    u8 pad9d0[0x1374 - 0x9d0];
+    u32 flags1410;
+    u8 pad1378[0x1488 - 0x1378];
+    f32 bottom1524;
+    u8 gap148c[0x150c - 0x148c];
+    i16 type15b0;
+    u8 pad150e[0x15b0 - 0x150e];
 };
 
 void SuperCarry_Release(struct GameObject_s *object);
@@ -212,6 +251,58 @@ i32 Unk005b61b0(char *obj) {
         return a;
     }
     return *(i16 *)(obj + 0x15ae);
+}
+
+extern i32 g_unk00933c20;
+extern i16 (*g_unk00934084)(GameObject_s *);
+extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out);
+extern i16 g_unk009349c0;
+
+struct Unk_GameObject54 {
+    u8 pad0[0x4 - 0x0];
+    u32 model_flags; // 0x4
+    u8 pad8[0x3c - 0x8];
+};
+
+// from lb1 gameapi/unk_005cf5c0.cpp
+i32 StartBigJump(GameObject_s *object, nuvec_s *destination, i32 mode, f32 height, f32 duration_scale, i32 animation, i32 use_dest) {
+    if (g_unk00933c20 == -1) {
+        return 0;
+    }
+    if ((object->p54->model_flags & 0x200000) != 0) {
+        return 0;
+    }
+    Player_ClearContext((GAMEOBJECT *)object, 0);
+    Player_ResetContexts((PLAYERPACKET *)object);
+    object->b9da = (u8)animation;
+    object->b9db = (i8)g_unk00933c20;
+    object->b9d9 = 1;
+    object->s9d0 = (i16)g_unk00934084(object);
+    object->f998 = AnimDuration((i16)object->type15b0, object->s9d0, 0.0f, 0.0f, 0);
+    if (object->f998 == 0.0f) {
+        object->f998 = 1.0f;
+        object->s9d0 = g_unk009349c0;
+    } else {
+        ResetAnimPacket((ANIMPACKET_s *)&object->anim_packet, -1);
+    }
+    object->f998 *= duration_scale;
+    object->external_force = object->position;
+    object->f98c = 0.0f;
+    object->v958 = *destination;
+    object->techno = (TECHNO_s *)(use_dest ? destination : 0);
+    object->v958.y -= object->bottom1524 * object->scale;
+    object->u246 = object->yaw58 = *(u16 *)((u8 *)object + 0x5a) =
+        NuAtan2D(destination->x - object->external_force.x, destination->z - object->external_force.z);
+    object->flags1410 = (object->flags1410 & ~0x8000) | ((mode & 1) << 15);
+    PlayJumpSfx((gameobject_s *)object, 2);
+    object->flags480 |= 0x2000000;
+    object->u418 = 0;
+    (*(f32 *)((u8 *)(object) + 0x1398)) = height;
+    if (height < 0.0f) {
+        (*(f32 *)((u8 *)(object) + 0x1398)) = 0.0f;
+    }
+    object->flags9e4 &= ~0x200;
+    return 1;
 }
 
 void FindSlamOrigin(GAMEOBJECT *object, NUVEC *start, NUVEC *end) {

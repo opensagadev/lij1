@@ -750,30 +750,38 @@ enum CheatIndex {
 extern f32 g_unk0090ca0c;
 extern f32 g_unk0090ca08;
 
+extern CHEAT_s g_unk009099ac[71];
+extern f32 g_unk0090ca0c;
+extern f32 g_unk0090ca08;
+
+extern CHEAT_s g_unk009099ac[71];
+extern f32 g_unk0090ca0c;
+extern f32 g_unk0090ca08;
+
 // from lb1 legogame/unk_00431950.cpp
-f32 FUN_0042c7e0(Unk431ac0Ctr *c) {
+f32 FUN_0042c7e0(ADAPTIVEDIFFICULTY *c) {
     if (c != 0) {
-        if (Cheat_IsOn(&g_unk009098d8[CHEAT_ADAPTIVEDIFFICULTY]) && BonusArea == 0 && GAMEDEMO == 0) {
+        if (Cheat_IsOn(&g_unk009099ac[CHEAT_ADAPTIVEDIFFICULTY]) && BonusArea == 0 && GAMEDEMO == 0) {
             i32 inc;
-            if (c->f < 1.0f && c->f > 1.0f - g_unk0090ca0c) {
+            if (c->accumulator < 1.0f && c->accumulator > 1.0f - g_unk0090ca0c) {
                 inc = 1;
             } else {
                 inc = 0;
-                if (!(c->f > 0.0f && c->f < g_unk0090ca0c + 0.0)) {
-                    return c->f;
+                if (!(c->accumulator > 0.0f && c->accumulator < g_unk0090ca0c + 0.0)) {
+                    return c->accumulator;
                 }
             }
-            c->g += FRAMETIME;
-            if (c->g >= g_unk0090ca08) {
-                c->f = 0.5f;
+            c->time_elapsed += FRAMETIME;
+            if (c->time_elapsed >= g_unk0090ca08) {
+                c->accumulator = 0.5f;
                 if (inc) {
-                    c->i += 1;
+                    c->level += 1;
                 } else {
-                    c->i += -1;
+                    c->level += -1;
                 }
-                c->g = 0.0f;
+                c->time_elapsed = 0.0f;
             }
         }
-        return c->f;
+        return c->accumulator;
     }
 }

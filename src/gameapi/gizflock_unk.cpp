@@ -346,6 +346,69 @@ static i32 GizFlock_FindExtraSpecial(WORLDINFO_s *world, nuhspecial_s *special, 
     return 0;
 }
 
+extern i32 flock_gizmotype_id;
+void GizFlock_UpdateAllBoids(void *unused, sGizFlockSys *sys);
+void GizFlock_Draw(void *unused, u8 *sys);
+void GizFlock_Activate(GIZMO *gizmo, i32 active);
+void *GizObstacles_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end);
+void GizFlock_ClearProgress(void *world, void *progress_ptr);
+
+struct Rec00667340 {
+    char pad0[0x1d0];
+    u8 mask;
+    char pad1d1[0x1d4 - 0x1d1];
+};
+
+struct Set00667340 {
+    Rec00667340 *recs;
+    u16 count;
+};
+
+void GizFlock_StoreProgress(i32 enable, Set00667340 *set, u32 *bits);
+void GizFlock_Reset(void *world, void *unused, void *progress);
+sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world);
+i32 GizFlock_Load(void *world_ptr, void *sys_ptr);
+
+// from lb1 gameapi/gizflock_unk.cpp
+ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id) {
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.progress_size = 0;
+    addtype.fns.late_update_fn = NULL;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.activate_rev_fn = NULL;
+    addtype.fns.set_visibility_fn = NULL;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.pre_load_fn = NULL;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = NULL;
+    flock_gizmotype_id = type_id;
+    addtype.name = "GizFlock";
+    addtype.prefix = "";
+    addtype.fns.get_max_gizmos_fn = GizFlock_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = GizFlock_AddGizmos;
+    addtype.fns.early_update_fn = ((void (*)(void *, void *, f32))GizFlock_UpdateAllBoids);
+    addtype.fns.draw_fn = ((void (*)(void *, void *, f32))GizFlock_Draw);
+    addtype.fns.get_gizmo_name_fn = GizFlock_GetGizmoName;
+    addtype.fns.get_output_fn = GizFlock_GetOutput;
+    addtype.fns.get_output_name_fn = GizFlock_GetOutputName;
+    addtype.fns.get_num_outputs_fn = GizFlock_GetNumOutputs;
+    addtype.fns.activate_fn = GizFlock_Activate;
+    addtype.fns.get_pos_fn = GizFlock_GetPos;
+    addtype.fns.allocate_progress_data_fn = GizObstacles_AllocateProgressData;
+    addtype.fns.clear_progress_fn = GizFlock_ClearProgress;
+    addtype.fns.store_progress_fn = ((void (*)(void *, void *, void *))GizFlock_StoreProgress);
+    addtype.fns.reset_fn = GizFlock_Reset;
+    addtype.fns.reserve_buffer_space_fn = ((void *(*)(void *))GizFlock_ReserveBufferSpace);
+    addtype.fns.load_fn = GizFlock_Load;
+    return &addtype;
+}
+
 i32 Unk_InlineUser_006405b0(WORLDINFO_s *world, nuhspecial_s *special, char *name, f32 *anim_speed) {
     return GizFlock_FindExtraSpecial(world, special, name, anim_speed);
 }
@@ -479,6 +542,43 @@ static char *FUN_006402e0(GizFlockAllocOwner *owner, u16 value) {
         a->next += 1;
     }
     return (char *)item;
+}
+
+extern u8 g_unk00ad3221;
+extern u8 g_unk00ad3220;
+extern u16 g_unk00ad3224;
+
+// from lb1 gameapi/gizflock_unk.cpp
+sGizFlockSys *GizFlock_ReserveBufferSpace(WORLDINFO_s *world) {
+    sGizFlockSys *sys;
+    sys = (sGizFlockSys *)GameBufferAlloc(&world->buf104, &world->bufEnd108, 0x48);
+    if (world->current_level->max_flocks > 0) {
+        sys->flocks = (GIZFLOCK *)GameBufferAlloc(&world->buf104, &world->bufEnd108, world->current_level->max_flocks * 0x1ac);
+    }
+    if ((u16)world->current_level->max_flock_creatures > 0) {
+        sys->creatures =
+            (GIZFLOCKCREATURE *)GameBufferAlloc(&world->buf104, &world->bufEnd108, (u16)world->current_level->max_flock_creatures * 0x24);
+    }
+    i32 points = world->current_level->max_dynamic_flock_antinodes + world->current_level->max_flock_antinodes + g_unk00ad3221;
+    if (points != 0) {
+        sys->points = (GIZFLOCKPOINT *)GameBufferAlloc(&world->buf104, &world->bufEnd108, points * 0x60);
+        sys->points_top = &sys->points[world->current_level->max_flock_antinodes];
+    }
+    sys->dyn_point_cap = world->current_level->max_dynamic_flock_antinodes + g_unk00ad3221;
+    sys->dyn_flock_cap = world->current_level->max_dynamic_flocks + g_unk00ad3220;
+    if (sys->dyn_flock_cap != 0) {
+        sys->dyn_flocks = (GIZFLOCK *)GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->dyn_flock_cap * 0x1ac);
+    }
+    sys->dyn_creature_cap = world->current_level->max_dynamic_flock_creatures + g_unk00ad3224;
+    if (sys->dyn_creature_cap != 0) {
+        sys->dyn_creatures = (GIZFLOCKCREATURE *)GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->dyn_creature_cap * 0x24);
+    }
+    sys->count = 0;
+    sys->dyn_count = 0;
+    sys->point_count = 0;
+    sys->w2c = 0;
+    world->gizflock_sys = sys;
+    return sys;
 }
 
 char *Unk_InlineUser_006402e0(GizFlockAllocOwner *owner, u16 value) {

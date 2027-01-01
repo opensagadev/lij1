@@ -56,19 +56,19 @@ u32 SurfaceBit_FindByName(char *name) {
     if (NuStrICmp(name, "kill") == 0) {
         return 1;
     }
-    if (NuStrICmp(name, "water") == 0) {
+    if (NuStrICmp(name, "reflect") == 0) {
         return 2;
     }
-    if (NuStrICmp(name, "reflect") == 0) {
+    if (NuStrICmp(name, "dust") == 0) {
         return 4;
     }
-    if (NuStrICmp(name, "dust") == 0) {
+    if (NuStrICmp(name, "shadow") == 0) {
         return 8;
     }
     if (NuStrICmp(name, "ripple") == 0) {
         return 0x10;
     }
-    if (NuStrICmp(name, "hot") == 0) {
+    if (NuStrICmp(name, "upkill") == 0) {
         return 0x20;
     }
     if (NuStrICmp(name, "unsafe") == 0) {
@@ -409,7 +409,7 @@ struct SurfaceObjView {
 };
 
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
-extern f32 g_unk009ca98c;
+extern f32 g_unk0081dfe4;
 void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields, f32 floor_height);
 void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 extern u16 temp_xrot;

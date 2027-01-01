@@ -567,6 +567,12 @@ void Unk0040cf70(u8 *obj) {
     }
 }
 
+// from lb1 nu2api/numath/nuinline_scalar_unk.h
+// saga-pc's NuACos.
+i16 NuACos(f32 cos) {
+    return 0x4000 - NuASin(cos);
+}
+
 struct Slot40d5f0 {
     i32 id;
     char pad4[0x14 - 4];

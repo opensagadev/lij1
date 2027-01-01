@@ -1953,6 +1953,38 @@ int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode) {
     return 0;
 }
 
+// ids 0x800..0xfff
+struct NuFileUnk0ae3f80 {
+    int *p0;
+    int i4;
+    __int64 i8;
+    __int64 i10;
+    int i18;
+    int i1c;
+    int i20;
+    volatile int i24; // is_used
+    int i28;
+    unsigned char pad[0x30 - 0x2c];
+};
+
+extern "C" void NuFree(void *ptr, const char *file, int line);
+#define SOURCE_DIR "c:\\projects\\indy_branch"
+
+// from lb1 nu2api/nucore/nufile_gen.cpp
+void NuDatClose(NUDATHDR *header) {
+    for (int index = 0; index < 8; ++index) {
+        if (header->open_files[index].dat_file != 0) {
+            NuFileClose(header->open_files[index].dat_file);
+        }
+        if (header->open_files[index].info_idx >= 0) {
+            ((NuFileUnk0ae3f80 *)&g_nuFileUnkae4ed0)[header->open_files[index].info_idx].i24 = 0;
+        }
+    }
+    if (header->unknown != 0) {
+        NuFree(header, SOURCE_DIR "\\nu2api\\nucore\\nufile_gen.cpp", 0xd91);
+    }
+}
+
 int NuFileWriteInt(int file, int value);
 
 typedef struct _nugenericpad_s {

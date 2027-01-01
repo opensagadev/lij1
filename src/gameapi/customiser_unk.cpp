@@ -1537,6 +1537,25 @@ void FUN_005f60b0(CustOwner005f60b0 *owner) {
     }
 }
 
+extern u8 *g_unk00909c80;
+u8 *Unk_005f2b40(i32 idx, i32 saved);
+void FUN_005f4b40(i32 a, i32 b);
+
+// from lb1 gameapi/customiser_unk.cpp
+void Customiser_UpperNames_005f61c0(void) {
+    i32 i;
+    i32 len;
+    for (i = 0; i < 2; i++) {
+        NuStrUpr((*(char **)&g_unk00909c80) + i * 0x38 + 0x14, (*(char **)&g_unk00909c80) + i * 0x38 + 0x14);
+        len = NuStrLen((*(char **)&g_unk00909c80) + i * 0x38 + 0x14);
+        for (; len < 0xf; len++) {
+            Unk_005f2b40(i, 0)[len + 0x14] = ' ';
+        }
+        (*(char **)&g_unk00909c80)[i * 0x38 + 0x23] = 0;
+        FUN_005f4b40(i, 0);
+    }
+}
+
 extern u8 *g_unk009c59d0;
 void Customiser_UpperNames_005f61c0(void);
 

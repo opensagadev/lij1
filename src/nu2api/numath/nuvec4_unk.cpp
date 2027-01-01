@@ -502,6 +502,18 @@ static __declspec(noinline) void Unk_0066a5a0(NUVEC4 *out, f32 x, f32 y, f32 z, 
     out->w = w;
 }
 
+struct PcShaderSlotsView {
+    void *Retrieve(const void *desc, const void *mtl, i32 a, i32 b, bool c);
+};
+
+extern PcShaderSlotsView *PCShaderSlots;
+
+// from lb1 nu2api/nu3d/unk_00692fa0.cpp
+void FUN_0066a5c0(void) {
+    ((Unk00692f20Mgr *)(ShaderManagerHLSL *)PCShaderSlots)->DestroyShaders();
+    PCShaderSlots = 0;
+}
+
 // Keeps Unk_0066a5a0 alive and static: it has no direct caller in the exe.
 void Unk_InlineUser_0066a5a0(NUVEC4 *out, f32 *v) {
     Unk_0066a5a0(out, v[0], v[1], v[2], v[3]);
@@ -515,9 +527,12 @@ void NuShaderManagerReleaseShader(Unk0066a610Shader *shader) {
     --shader->ref_count;
 }
 
-struct PcShaderSlotsView {
-    void *Retrieve(const void *desc, const void *mtl, i32 a, i32 b, bool c);
-};
+extern PcShaderSlotsView *PCShaderSlots;
+
+// from lb1 nu2api/nu3d/unk_00692fa0.cpp
+void FUN_0066a620(void) {
+    ((Unk00692f20Mgr *)(ShaderManagerHLSL *)PCShaderSlots)->DestroyShaders();
+}
 
 extern PcShaderSlotsView *PCShaderSlots;
 struct Obj00694660;

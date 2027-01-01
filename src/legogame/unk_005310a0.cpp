@@ -99,6 +99,8 @@ extern float FUN_00931888_table[33];
 
 extern float FUN_00931888_table[33];
 
+extern float FUN_00931888_table[33];
+
 // from lb1 lib/libvorbis/lib/floor0.c
 float FUN_0054d4c0(int i) {
     return FUN_00931888_table[i];

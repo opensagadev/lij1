@@ -1373,20 +1373,7 @@ struct NuFileUnk0ae3f80 {
 extern NuFileUnkae4ed0 g_nuFileUnkae4ed0[20];
 extern "C" void NuFree(void *ptr, const char *file, int line);
 
-// from lb1 nu2api/nucore/nufile_gen.cpp
-void NuDatClose(NUDATHDR *header) {
-    for (int index = 0; index < 8; ++index) {
-        if (header->open_files[index].dat_file != 0) {
-            NuFileClose(header->open_files[index].dat_file);
-        }
-        if (header->open_files[index].info_idx >= 0) {
-            ((NuFileUnk0ae3f80 *)&g_nuFileUnkae4ed0)[header->open_files[index].info_idx].i24 = 0;
-        }
-    }
-    if (header->unknown != 0) {
-        NuFree(header, SOURCE_DIR "\\nu2api\\nucore\\nufile_gen.cpp", 0xd91);
-    }
-}
+void NuDatClose(NUDATHDR *header);
 
 typedef struct _nugenericpad_s {
     unsigned char is_valid;

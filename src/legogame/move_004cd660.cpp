@@ -114,6 +114,7 @@
 #include "legoapi/items/collect/detonator.h"
 #include "legoapi/actions/character/transform.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "lb1/nu2api/numath/nutrig_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -580,7 +581,17 @@ struct GameObject_s {
     u8 pad44[0x50 - 0x44];
     struct Unk_GameObject50 *p50;
     struct Unk_GameObject54 *p54;
-    u8 pad58[0x24d - 0x58];
+    u8 gap58[0x5c - 0x58];
+    nuvec_s position;
+    nuvec_s velocity;
+    u8 gap74[0x80 - 0x74];
+    nuvec_s v80;
+    u8 pad8c[0x1dc - 0x8c];
+    f32 radius;
+    u8 pad1e0[0x1fc - 0x1e0];
+    u32 flags1fc;
+    u8 gap200[0x24c - 0x200];
+    char b24c;
     i8 b24d;
     u8 pad24e[0x251 - 0x24e];
     i8 surface;
@@ -588,11 +599,19 @@ struct GameObject_s {
     i16 s9d0;
     u8 pad9bc[0x9c5 - 0x9bc];
     char b9db;
-    u8 pad9c6[0x11fc - 0x9c6];
+    u8 gap9c6[0x1114 - 0x9c6];
+    struct Unk_GameObject112c *p112c;
+    u8 pad1118[0x11fc - 0x1118];
     f32 f123c;
-    u8 pad1200[0x128c - 0x1200];
+    u8 gap1200[0x123c - 0x1200];
+    f32 f1278;
+    u8 pad1240[0x128c - 0x1240];
     u32 flags1310;
-    u8 pad1290[0x1598 - 0x1290];
+    u8 pad1290[0x1370 - 0x1290];
+    u32 flags140c;
+    u8 pad1374[0x137c - 0x1374];
+    u32 flags1418;
+    u8 pad1380[0x1598 - 0x1380];
     i16 s162c; // 0x1598
     u8 pad159a[0x15b0 - 0x159a];
 };
@@ -617,6 +636,103 @@ static void FUN_004cdc90(GameObject_s *obj) {
     } else {
         obj->requested_anim = obj->s162c;
     }
+}
+
+struct Unk4cd9a0Area {
+    u8 pad0[0x7c];
+    u8 flags; // 0x7c, bit 0: vehicle area
+};
+
+typedef struct CHEAT_s {
+    char *name;
+    i16 *text_id; // the menu name
+    unsigned __int64 flags;
+} CHEAT_s;
+
+extern CHEAT_s g_unk00909960[71];
+
+enum { CHEAT_TRACTORBEAM = 31 };
+
+typedef struct nupad_s {
+    u8 pad0[0xa4 - 0x0];
+} NUPAD;
+
+struct Unk4cd9a0Ent {
+    u8 gap0[0x1e0 - 0x0];
+    i32 f12c;
+    u8 pad1e4[0xa3c - 0x1e4];
+    i32 fa3c;
+};
+
+struct Unk4cd9a0Sys {
+    char pad0[8];
+    Unk4cd9a0Ent *ent;
+};
+
+void DisorientateCode(GAMEOBJECT *object, NUVEC *target, f32 distance);
+
+struct Unk_GameObject112c {
+    nupad_s *pad; // 0x0
+    u8 pad4[0x5c - 0x4];
+};
+
+// from lb1 legogame/move_unk.cpp
+void TractorBeamCode(GameObject_s *object) {
+    f32 range;
+    f32 range_squared;
+    i32 index;
+    if (object == 0 || WORLD->area == 0 || (((Unk4cd9a0Area *)WORLD->area)->flags & 1) == 0) {
+        return;
+    }
+    if ((object->flags1fc & 0x80) == 0) {
+        return;
+    }
+    if (!Cheat_IsOn((i32)&g_unk00909960[CHEAT_TRACTORBEAM]) && !(object->f1278 > 0.0f)) {
+        return;
+    }
+    if ((object->p54->model_flags & 0x2000) == 0) {
+        return;
+    }
+    range = object->radius * 10.0;
+    range_squared = range * range;
+    for (index = 0; index < HIGHGAMEOBJECT; ++index) {
+        GameObject_s *candidate = (GameObject_s *)&Obj[index];
+        nuvec_s direction;
+        f32 distance;
+        f32 collision_range;
+        f32 collision_squared;
+        if (candidate == 0 || (candidate->flags1fc & 1) == 0 || (candidate->flags1fc & 0x1000) == 0 ||
+            (candidate->p54->model_flags & 4) == 0 || (candidate->flags1418 & 0x8) != 0 || (candidate->flags140c & 0x20000000) != 0 ||
+            candidate->b24c != -1 || candidate->b24d != 0) {
+            continue;
+        }
+        distance = NuVecDistSqr(&(*(nuvec_s *)((u8 *)(candidate) + 0x80)), &(*(nuvec_s *)((u8 *)(object) + 0x80)), &direction);
+        collision_range = candidate->radius + object->radius;
+        collision_squared = collision_range * collision_range;
+        if (distance <= collision_squared) {
+            ObjHitObj(0, (GAMEOBJECT *)candidate, -1, 0, 0, 1);
+            NewRumble((nupad_s *)object->p112c->pad, 0.5f, 0);
+            NewBuzz((nupad_s *)object->p112c->pad, 0.1f, 0);
+            continue;
+        }
+        if (range_squared > distance) {
+            u16 z;
+            u16 y;
+            f32 seek_rate;
+            GetRotationAngles(&direction, &z, &y);
+            AddVariableShotDebrisEffectTimed1(((Unk4cd9a0Sys *)WORLD->game_debris_sys)->ent->fa3c, &object->position, 90, FRAMETIME, z, y,
+                                              0);
+            seek_rate = (1.0 + NuCosApprox((i32)((1.0 - distance / range_squared) * 16384.0 + 32768.0))) * 25.0;
+            NuVecNeg(&direction, &direction);
+            NuVecAdd(&direction, &direction, &object->velocity);
+            SeekVec(&candidate->velocity, &candidate->velocity, &direction, seek_rate);
+            direction.x = 1.0e9f;
+            direction.y = 1.0e9f;
+            direction.z = 1.0e9f;
+            ((void (*)(GameObject_s *obj, u32 *pos, f32 range))DisorientateCode)(candidate, (u32 *)&direction.x, range);
+        }
+    }
+    PlaySfx("env_tractorbeam_lp", &(*(nuvec_s *)((u8 *)(object) + 0x80)));
 }
 
 void Unk_InlineUser_004cdc90(GameObject_s *obj) {
@@ -1517,10 +1633,6 @@ void Unk_InlineUser_004d7ce0(char *object, i32 action_pressed, i32 jump_pressed)
 struct NetCharView;
 i32 NetCharMatches(struct NetCharView *p, i32 v);
 
-typedef struct nupad_s {
-    u8 pad0[0xa4 - 0x0];
-} NUPAD;
-
 extern f32 g_unk00918148;
 extern f32 g_unk0091814c;
 struct HeadObj;
@@ -2281,6 +2393,47 @@ void Move_REPUBLICGUNSHIP(GAMEOBJECT *object) {
     FireCode(object, object->player.pad->buttons_pressed & GAMEPAD_ACTION, object->player.pad->buttons_held & GAMEPAD_ACTION, 0.3f, 0);
     if ((object->character_data->game_character->flags_090 & CHARACTER_RUNTIME_CAN_DRAG_BOMBS) != 0) {
         CableCode(object, pad->buttons_pressed & GAMEPAD_SPECIAL, 0.5f);
+    }
+}
+
+struct Unk4d9290Cfg {
+    u8 gap0[0x15c - 0x0];
+    i16 f15c;
+    u8 pad15e[0x1c7 - 0x15e];
+    u8 f1c7;
+};
+
+struct Unk4d9290A {
+    char pad0[0x18];
+    i32 f18;
+    char pad1[0x24 - 0x1c];
+    Unk4d9290Cfg *c;
+};
+
+struct Unk4d9290 {
+    u8 gap0[0x54 - 0x0];
+    Unk4d9290A *a;
+    u8 pad58[0x1284 - 0x58];
+    u16 f1284;
+    u8 pad1286[0x128c - 0x1286];
+    u8 f128c;
+    u8 pad128d[0x1529 - 0x128d];
+    u8 f1529;
+    u8 pad152a[0x152c - 0x152a];
+};
+
+void FUN_00609f50(GameObject_s *arg);
+
+// from lb1 legogame/move_unk.cpp
+void FUN_004dc920(GameObject_s *o_) {
+    Unk4d9290 *o = (Unk4d9290 *)o_;
+    FUN_00609f50((GameObject_s *)o);
+    o->f1529 = 0;
+    if (o->a->c->f15c != -1) {
+        ChatterSfx((GAMEOBJECT *)o, o->a->c->f15c, (f32)o->a->c->f1c7);
+    }
+    if (o->a->f18 != (i32)Move_VEHICLE && o->f1284 != 0 && !(*(u32 *)&o->f128c & 0x8000)) {
+        o->f1284 = 0;
     }
 }
 

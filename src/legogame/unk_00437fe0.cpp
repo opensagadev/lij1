@@ -1734,6 +1734,43 @@ i32 KillPlayer(GameObject_s *obj, i32 a, i32 force, nuvec_s *pos) {
 void Unk_0043fa10(void) {
 }
 
+extern i32 party_under_cover;
+
+struct Unk443cf0World {
+    u8 gap0[0x29a0 - 0x0];
+
+    struct {
+        u32 a;
+        u32 b;
+        u64 mask;
+    } *f29a0;
+};
+
+// from lb1 legogame/gameai_unk.cpp
+i32 FUN_0043fb30(GameObject_s *a, GameObject_s *b, f32 dist, u64 mask, f32 dx, f32 dz) {
+    if (party_under_cover != 0 && !(a->p54->p24->flags14c & 4) && !(b->p54->p24->flags14c & 4) && !(a->objptr->flags140c & 0x20000000) &&
+        !(b->objptr->flags140c & 0x20000000) && (!(a->flags1f8 & 0x400) || !(b->flags1f8 & 0x400))) {
+        return 0;
+    }
+    if (((1ULL << b->b259) & mask) != 0) {
+        return 1;
+    }
+    if ((((u64 *)((Unk443cf0World *)WORLD)->f29a0)[a->b259 + 1] & (1ULL << b->b259)) == 0) {
+        return 0;
+    }
+    if (a->flags1fc & 0x800) {
+        return 1;
+    }
+    f32 dot = a->objptr->facing_direction.x * dx + a->objptr->facing_direction.z * dz;
+    if (dot >= 0.0f) {
+        return 1;
+    }
+    if (dist < a->hear_distance && (b->objptr->flags140c & 0x2000)) {
+        return 1;
+    }
+    return 0;
+}
+
 struct AiSelectSys {
     char pad0[0x1691];
     u8 goody_idx;    // 0x1691

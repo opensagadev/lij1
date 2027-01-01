@@ -16,6 +16,9 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern f32 LevTime[16];
 
+extern i32 g_unk00ad33f0;
+extern f32 g_unk00ad3758;
+
 extern f32 g_unk_00acc8cc;
 
 extern "C" void NuSpecialSetVisibility(nuhspecial_s *special, i32 visible);
@@ -1220,7 +1223,7 @@ extern char *(*g_unk00a95d88)(void);
 void Credits_Init(void);
 void Credits_Init_Game(WORLDINFO_s *world);
 extern f32 g_unk0093fc68;
-extern __declspec(align(16)) numtx_s g_unk009ca720;
+extern __declspec(align(16)) numtx_s g_unk009c37d8;
 extern f32 g_unk009ca9a8;
 extern f32 g_unk0093fc6c;
 extern i32 g_unk009686d4;
@@ -1241,6 +1244,74 @@ void Credits_Update_Game(void) {
     Credits_GetInfo(0, &flag, 0);
     g_unk_00acc8cc = (flag == 0) ? 1.0f : 0.0f;
     LevTime[0] = SeekLinearF(LevTime[0], g_unk_00acc8cc, FRAMETIME * 2.0f);
+}
+
+extern i32 Credits_SpecialCount;
+extern i32 CreditsFlag;
+extern f32 CreditsTime;
+extern f32 g_unk00914664;
+extern nuhspecial_s g_unk009c33b8[88];
+extern "C" i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
+
+// from lb1 legogame/credits_unk.cpp
+void Credits_Draw_Game(WORLDINFO_s *world) {
+    if (Credits_SpecialCount > 0 && LevTime[0] > 0.0f && CreditsFlag == 0) {
+        f32 time = CreditsTime;
+        f32 duration;
+        f32 alpha;
+        Credits_GetInfo(&duration, NULL, &alpha);
+        alpha = g_unk00914664 * LevTime[0] * alpha;
+        duration -= 1.0f;
+        f32 interval = (f32)(((f64)duration - 1.0) / Credits_SpecialCount);
+        f32 picture_duration = interval + 1.0f;
+        for (i32 i = 0; i < Credits_SpecialCount; ++i) {
+            f64 hold_duration = (f64)picture_duration - 1.0;
+            f32 start = interval * i + 1.0;
+            f32 hold_end = start + hold_duration;
+            f32 end = start + picture_duration;
+            if (time > start) {
+                f32 fade;
+                f32 fade_in_end = start + 1.0f;
+                if (time < fade_in_end) {
+                    fade = time - start;
+                } else if (time < hold_end) {
+                    fade = 1.0f;
+                } else if (time < end) {
+                    fade = 1.0f - (time - hold_end);
+                } else {
+                    fade = 0.0f;
+                }
+                fade *= alpha;
+                if (fade > 0.0f && NuSpecialExistsFn(&g_unk009c33b8[20 + i]) != 0) {
+                    f32 progress = (f32)(((f64)time - start) / ((f64)end - start));
+                    NUMTX matrix = g_unk009c37d8;
+                    NUVEC scale;
+                    scale.x = scale.y = scale.z = progress * 0.2f + 1.1f;
+                    NuMtxPreScale(&matrix, &scale);
+                    NuMtxPreRotateZ(&matrix, (i32)(546.0 - progress * 1092.0));
+                    matrix.m31 = progress * 0.15f - 0.075f;
+                    NuSpecialDrawAtAlpha(&g_unk009c33b8[20 + i], &matrix, fade);
+                }
+            }
+        }
+    }
+}
+
+extern nuhspecial_s g_unk009c33b8[88];
+extern "C" i32 GAMEDEMO;
+
+// from lb1 legogame/credits_unk.cpp
+void Level_StatusUpdate2(WORLDINFO_s *world) {
+    char name[64];
+    memset(&g_unk009c33b8[0], 0, sizeof(g_unk009c33b8[0]));
+    if (world->scn148 != 0) {
+        DemoLevelPath(name);
+        NuSpecialFind(world->scn148, g_unk009c33b8, name, 1);
+    }
+    if (GAMEDEMO != 0) {
+        LevTime[0] = g_unk00ad3758 = 0.0f;
+        g_unk00ad33f0 = 0;
+    }
 }
 
 extern "C" i32 GAMEDEMO;

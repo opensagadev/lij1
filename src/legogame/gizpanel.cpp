@@ -83,6 +83,18 @@ void GizPanels_StoreProgress(void *world_ptr, void *data, void *progress_ptr) {
     }
 }
 
+extern char *g_unklb1x0093e748;
+
+void GizPanels_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    if (world->giz_panel_sys == NULL || world->giz_panel_sys->count == 0) {
+        return;
+    }
+    if (g_unklb1x0093e748 != NULL) {
+        AddLevelSfxFromName(g_unklb1x0093e748, sfx_ids, sfx_count, max_sfx);
+    }
+}
+
 extern "C" void GizPanel_PlaySfx(char *name, NUVEC *position, i32 player_bits) {
     i16 sfx_id;
     if (name == NULL || position == NULL) {

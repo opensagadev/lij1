@@ -3256,7 +3256,14 @@ void Unk0058f050::CopyFromGlobal2() {
     NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
 }
 
-static void Unk_00514520(f32 *dst, f32 *src);
+void Unk_0057f180(f32 *dst, f32 *src);
+
+// from lb1 legogame/levels_unk.cpp
+void __fastcall Unk_00584f90(f32 *m) {
+    Unk_0057f180(m, (&vumtx_identity.m00));
+}
+
+static void Unk_0057f180(f32 *dst, f32 *src);
 
 struct Unk00584f70 {
     f32 m[16];
@@ -3264,7 +3271,7 @@ struct Unk00584f70 {
     void CopyFromGlobal2();
 };
 
-static void Unk_00514520(f32 *dst, f32 *src) {
+static void Unk_0057f180(f32 *dst, f32 *src) {
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];

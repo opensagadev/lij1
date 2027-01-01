@@ -93,7 +93,7 @@ void Text_FillInExtendedSaveInfo(void) {
 
 extern "C" void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
-extern f32 g_unk009ca98c;
+extern f32 g_unk0081dfe4;
 extern "C" i32 ShadowInfo(void);
 extern TERRSURFACE_s SurfaceTypes[32];
 extern "C" f32 EShadY;
@@ -119,13 +119,13 @@ void PartUpdate_ThermalDetonator(PART_s *part) {
 
     part->flags148 &= ~0x20000;
     NewTerrPlatformsOff();
-    f32 height = GameShadow(0, &part->pos, g_unk009ca98c, -1);
+    f32 height = GameShadow(0, &part->pos, g_unk0081dfe4, -1);
     if (height == 2000000.0) {
         return;
     }
     if (part->pos.y > height) {
         i32 surface = ShadowInfo();
-        if (surface >= -1 && surface <= 16 && (SurfaceTypes[surface].flags & 2)) {
+        if (surface >= -1 && surface <= 16 && (((u32 *)&SurfaceTypes[surface])[5] & 2)) {
             part->reflection_height = height;
             part->flags148 |= 0x20000;
         }

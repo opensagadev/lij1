@@ -78,6 +78,40 @@ void NeedScreenGrab(i32 needed);
 extern i32 g_unk009360d0;
 
 // from lb1 legogame/unk_005bd720.cpp
+i32 Customiser_GetSlotState_005f2af0(i32 slot);
+
+extern i32 g_unk009360cc;
+
+void PauseGame(i32 pad_index) {
+    Paused = 1;
+    NuPause(1);
+    music_man.SetFader(0.0f, 0.5f);
+    music_man.PauseTrack(0x10);
+    NuSound3StopRumble();
+    if (memcard_autosaveenabled != 0 && memcard_autosavedisabled != 0) {
+        NewMenuBatte(0x3f3, 0, -1);
+    } else if (Customiser_GetSlotState_005f2af0(0) != 2 && Customiser_GetSlotState_005f2af0(1) != 2) {
+        NewMenuBatte(g_unk009360cc, 0, -1);
+    }
+    ResetTimer(&PauseTimer, 0.0f);
+    GameAudio_PlaySfx(0x3f, NULL, 0, 0);
+    DoubleScoreTime = 0.0f;
+    ResetTimer(&JoinInTimer, 0.0f);
+    pause_i_pad = pad_index;
+    PcInput_SetCtrlStringPlayer(pad_index);
+    for (i32 i = 0; i < 8; i++) {
+        if (Player[i] != NULL) {
+            Player[i]->f120c = 0.0f;
+            Player[i]->f1234 = TOGGLEHOLDTIME;
+            Player[i]->f1400 = 0.0f;
+        }
+    }
+    if ((*(void (*(*))(void)) & PauseGame_ExtraCodeFn) != NULL) {
+        (*(void (*(*))(void)) & PauseGame_ExtraCodeFn)();
+    }
+}
+
+// from lb1 legogame/unk_005bd720.cpp
 void NetworkSyncPause() {
     if (Paused == 0) {
         NeedScreenGrab(1);
@@ -207,6 +241,21 @@ i32 Game_Exit(i32 last_area) {
         return last_area;
     }
     return 0;
+}
+
+extern i32 GAMEDEMO;
+extern i32 g_unk00acc670;
+extern i32 g_unk00acc67c;
+extern "C" LEVELDATA_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
+
+// from lb1 legogame/unk_005bd720.cpp
+struct level_data_s *CanSaveAndExit(WORLDINFO_s *world) {
+    if (GAMEDEMO == 0 && SuperStory == 0 && world->area != NULL && (world->area->flags & 0x146) == 0 && Mission_Active(NULL) == NULL &&
+        ChallengeMode == 0 && Arcade == 0 && CutScenePlayer_Active() == 0 && Game_AreaSave != NULL &&
+        Game_AreaSave[world->area_index].area_complete != 0 && (g_unk00acc670 > 0 || g_unk00acc67c != 0)) {
+        return (level_data_s *)Area_FindStatusLevel((AREADATA_s *)world->area, NULL);
+    }
+    return NULL;
 }
 
 extern i32 GAMEDEMO;

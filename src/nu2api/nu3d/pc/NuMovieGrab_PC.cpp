@@ -1913,7 +1913,7 @@ u8 *Unk_006c2150(void) {
     return g_unk00b10650;
 }
 
-void FUN_006eb340(void);
+void FUN_006c1c10(void);
 extern i32 g_unk00b108a0;
 
 // from lb1 nu2api/nu3d/pc/NuMovieGrab_PC.cpp
@@ -1926,7 +1926,7 @@ void FUN_006c2160(void) {
     g_unk00b1066a += 1;
     g_unk00b108a0 = 0;
     g_unk00b1089c = 0;
-    FUN_006eb340();
+    FUN_006c1c10();
 }
 
 void RndrStateSetConstAlphaTint(u8 a, u8 b, f32 c, nuvec_s *v_) {

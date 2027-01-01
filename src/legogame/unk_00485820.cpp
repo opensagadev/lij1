@@ -346,6 +346,8 @@ extern f32 g_unklb1x0093e24c;
 
 extern f32 g_unk00910c2c;
 
+extern f32 g_unk00910c2c;
+
 // from lb1 legogame/gizactions_unk.cpp
 static f32 ForceUpdateSpeed(GIZFORCE_s *force, GameObject_s *object) {
     f32 target = 1.0f;

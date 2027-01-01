@@ -374,6 +374,45 @@ void *edGizShadow_ReserveBufferSpace(void *world_ptr) {
     return world->shadow_editor;
 }
 
+extern i32 edGizShadow_gizmotype_id;
+
+// from lb1 gameapi/unk_0066f570.cpp
+ADDGIZMOTYPE *EdGizShadowMachine_RegisterGizmo(i32 type_id) {
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = "ShadowEditor";
+    addtype.prefix = "";
+    addtype.progress_size = 0;
+    addtype.fns.get_max_gizmos_fn = edGizShadow_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = edGizShadow_AddGizmos;
+    addtype.fns.early_update_fn = NULL;
+    addtype.fns.late_update_fn = NULL;
+    addtype.fns.draw_fn = NULL;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = edGizShadow_GetGizmoName;
+    addtype.fns.get_output_fn = edGizShadow_GetOutput;
+    addtype.fns.get_output_name_fn = edGizShadow_GetOutputName;
+    addtype.fns.get_num_outputs_fn = edGizShadow_GetNumOutputs;
+    addtype.fns.activate_fn = NULL;
+    addtype.fns.activate_rev_fn = NULL;
+    addtype.fns.set_visibility_fn = NULL;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = NULL;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.allocate_progress_data_fn = NULL;
+    addtype.fns.clear_progress_fn = NULL;
+    addtype.fns.store_progress_fn = NULL;
+    addtype.fns.reset_fn = NULL;
+    addtype.fns.reserve_buffer_space_fn = edGizShadow_ReserveBufferSpace;
+    addtype.fns.load_fn = edGizShadow_Load;
+    edGizShadow_gizmotype_id = type_id;
+    return &addtype;
+}
+
 // from lb1 gameapi/unk_0066f570.cpp
 void Unk_006497f0(void) {
 }

@@ -16,6 +16,7 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
+#include "lb1/nu2api/nucore/numem.h"
 
 typedef struct LEVER_s {
     u8 pad0[0x40 - 0x0];
@@ -66,6 +67,75 @@ extern i32 g_unk009337cc;
 extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
+extern "C" i32 EdFileReadInt(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+extern "C" i16 EdFileReadShort(void);
+extern "C" char EdFileReadChar(void);
+extern "C" f32 EdFileReadFloat(void);
+extern f32 g_unk009337c4;
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
+
+i32 Levers_Load(void *world_ptr, void *unused) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    char name[0x100];
+    if (world->lever_count == 0) {
+        i32 version = EdFileReadInt();
+        world->lever_count = EdFileReadInt();
+        for (i32 i = 0; i < world->lever_count; i++) {
+            EdFileRead(world->levers[i].name, 0x10);
+            EdFileReadNuVec(&world->levers[i].pos68);
+            world->levers[i].rot_y = EdFileReadShort();
+            world->levers[i].colour_code = EdFileReadChar();
+            if (version >= 2) {
+                world->levers[i].b5 = EdFileReadChar() & 1;
+            }
+            if (version >= 3) {
+                world->levers[i].f80 = EdFileReadFloat();
+            } else {
+                world->levers[i].f80 = 2.0f;
+            }
+            if (version >= 4) {
+                world->levers[i].b8 = EdFileReadChar() & 1;
+            } else {
+                world->levers[i].b8 = 0;
+            }
+            if (version >= 5) {
+                EdFileReadNuVec(&world->levers[i].v4c);
+                world->levers[i].f84 = EdFileReadFloat();
+            } else {
+                world->levers[i].v4c.x = world->levers[i].v4c.y = 0.0f;
+                world->levers[i].v4c.z = -g_unk009337c4;
+                world->levers[i].f84 = 1.0f;
+            }
+            if (version >= 6) {
+                world->levers[i].b9 = EdFileReadChar() & 1;
+            } else {
+                world->levers[i].b9 = 0;
+            }
+            if (version >= 7) {
+                i32 len = EdFileReadChar();
+                if (len != 0) {
+                    memset(name, 0, sizeof(name));
+                    EdFileRead(name, len);
+                    NuSpecialFind(world->scn140, &world->levers[i].special, name, 0);
+                    if (!NuSpecialExistsFn(&world->levers[i].special)) {
+                        memset(&world->levers[i].special, 0, sizeof(nuhspecial_s));
+                    }
+                }
+            }
+            if (version >= 8) {
+                world->levers[i].b13 = EdFileReadChar() & 1;
+            } else {
+                world->levers[i].b13 = 0;
+            }
+            world->levers[i].plat = -1;
+        }
+        return 1;
+    }
+    return 0;
+}
+
 // from lb1 legogame/unk_005b9e30.cpp
 void Levers_InitTerrain(WORLDINFO_s *world) {
     if (world->levers == NULL || g_unk009337cc == -1) {
@@ -88,6 +158,25 @@ void *Levers_ReserveBufferSpace(void *world_ptr) {
         world->buf104.addr += world->current_level->max_levers * sizeof(LEVER);
     }
     return world->levers;
+}
+
+extern "C" void DeletePlatinst(i32 index);
+
+void Lever_SetVisibility(GIZMO *gizmo, i32 visible) {
+    if (gizmo != NULL && gizmo->object != NULL) {
+        LEVER *lever = (LEVER *)gizmo->object;
+        i32 was_visible = lever->visible;
+        lever->visible = visible != 0;
+        if (g_unk009337cc != -1) {
+            if (lever->visible && !was_visible) {
+                lever->plat = NewPlatPickupInst(lever, g_unk009337cc);
+                PlatInstRotate(lever->plat, 1);
+            } else if (!lever->visible && was_visible) {
+                DeletePlatinst(lever->plat);
+                lever->plat = -1;
+            }
+        }
+    }
 }
 
 extern i32 g_unk0096055c;

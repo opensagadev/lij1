@@ -235,14 +235,7 @@ struct AttractoEntry_0040ae30 {
     u8 pad10[0x74 - 0x10];
 };
 
-void Attractos_AddGizmos(GIZMOSYS *gizmo_sys, i32 type, void *context, void *unused) {
-    WORLDINFO_s *world = (WORLDINFO_s *)context;
-    for (i32 i = 0; i < world->attracto_count; i++) {
-        if (NuStrLen(((AttractoEntry_0040ae30 *)world->attractos)[i].name) != 0) {
-            AddGizmo(gizmo_sys, type, NULL, &((AttractoEntry_0040ae30 *)world->attractos)[i]);
-        }
-    }
-}
+void Attractos_AddGizmos(GIZMOSYS *gizmo_sys, i32 type, void *context, void *unused);
 
 char *Attracto_GetGizmoName(GIZMO *gizmo);
 

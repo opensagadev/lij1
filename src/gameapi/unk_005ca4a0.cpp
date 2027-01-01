@@ -1025,13 +1025,7 @@ extern f32 BoltOverridePlayerSpeed;
 extern f32 BoltOverridePlayerDuration;
 extern i32 g_unk00acbd78;
 
-// from lb1 gameapi/bolts_unk.cpp
-extern "C" void Bolts_Reset() {
-    memset(Bolt, 0, sizeof(Bolt));
-    BoltOverridePlayerSpeed = 0.0f;
-    BoltOverridePlayerDuration = 0.0f;
-    g_unk00acbd78 = 0;
-}
+extern "C" void Bolts_Reset();
 
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask);

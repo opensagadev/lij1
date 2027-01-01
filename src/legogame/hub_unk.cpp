@@ -735,7 +735,8 @@ struct HubMenuLevel {
 };
 
 struct HubMenuAreaSave { // size 16
-    u8 pad0[3];
+    u8 pad0[2];
+    u8 open;
     u8 area_complete;
     u8 pad4[12];
 };
@@ -840,6 +841,138 @@ struct HubArcadeMode {
     u32 target;
     u32 unk8;
 };
+
+extern HubArcadeMode Arcade_Mode[7];
+extern "C" void Text_MakeScore(u32 score, char *text);
+extern i32 HubArcadePointGoals[5];
+extern "C" i16 tOFF;
+extern "C" int sprintf(char *buf, const char *fmt, ...);
+extern i16 g_unk009c51e0;
+extern "C" i16 g_unk009c5258;
+extern "C" i16 g_unk009c5248;
+extern i32 HubArcadeScore[2];
+struct ArcLevel;
+ArcLevel *FUN_0061f110(int *out, ArcLevel **tbl[]);
+extern i32 g_unk009c2144;
+
+struct OPTIONSSAVE_s { // size 0xd
+    u8 rumble[2];
+    u8 dolby_surround;
+    u8 sfx_volume;    // 0x3
+    u8 music_volume;  // 0x4
+    u8 master_volume; // 0x5
+    u8 music_enabled; // 0x6
+    u8 option7[4];    // 0x7
+    u8 widescreen;    // 0xb
+    u8 brightness;    // 0xc
+};
+
+// from lb1 legogame/hub_unk.cpp
+void HubDrawArcadeMenu(i32 selected, f32 alpha) {
+    const i32 full_opacity = (i32)(alpha * 128.0);
+    f32 y = (f32)(HubArcadeMenuY - -0.3499999940395355);
+    for (i32 i = 0; i < 5; ++i, y = (f32)(y - 0.17499999701976776)) {
+        i32 opacity = full_opacity;
+        char text[100];
+        char number[32];
+        if (HubArcadeEntries[i].text != NULL) {
+            NuStrCpy(text, TTab[*HubArcadeEntries[i].text]);
+        } else {
+            text[0] = 0;
+        }
+        switch (i) {
+            case 0: {
+                if (text[0] != 0) {
+                    NuStrCat(text, ": ");
+                }
+                char *area = *HubArcadeLevels[HubArcadeEntries[i].index];
+                if (area != NULL && *(u16 *)(area + 0x78) != 0 && TTab[*(i16 *)(area + 0x78)] != NULL) {
+                    NuStrCat(text, TTab[*(i16 *)(area + 0x78)]);
+                } else {
+                    NuStrCat(text, "?");
+                }
+                if (((HubMenuGame *)&Game)->area_save[*(u8 *)(area + 0x80)].open == 0) {
+                    opacity /= 3;
+                }
+                break;
+            }
+            case 1: {
+                if (text[0] != 0) {
+                    NuStrCat(text, ": ");
+                }
+                char *mode_name = TTab[*Arcade_Mode[HubArcadeEntries[i].index].text];
+                if (mode_name != NULL) {
+                    NuStrCat(text, mode_name);
+                } else {
+                    NuStrCat(text, "?");
+                }
+                if (Arcade_Mode[HubArcadeEntries[i].index].target > 0) {
+                    NuStrCat(text, " (");
+                    Text_MakeScore(Arcade_Mode[HubArcadeEntries[i].index].target, number);
+                    NuStrCat(text, number);
+                    NuStrCat(text, ")");
+                }
+                break;
+            }
+            case 2: {
+                NuStrCat(text, ": ");
+                const i32 target = HubArcadePointGoals[HubArcadeEntries[i].index];
+                if (target == 0) {
+                    NuStrCat(text, TTab[tOFF]);
+                } else {
+                    sprintf(number, "%i", target);
+                    NuStrCat(text, number);
+                    if (TTab[g_unk009c51e0] != NULL) {
+                        NuStrCat(text, " ");
+                        NuStrCat(text, TTab[g_unk009c51e0]);
+                    }
+                }
+                break;
+            }
+            case 3:
+                NuStrCat(text, ": ");
+                NuStrCat(text, TTab[HubArcadeEntries[i].index == 0 ? g_unk009c5258 : g_unk009c5248]);
+                if (HubArcadeScore[0] == 0 && HubArcadeScore[1] == 0) {
+                    opacity /= 3;
+                }
+                break;
+            case 4:
+                if (((void *(*)(int *, char ***))FUN_0061f110)(NULL, HubArcadeLevels) == NULL) {
+                    opacity /= 3;
+                }
+                break;
+        }
+        i32 red;
+        i32 green;
+        i32 blue;
+        if (selected != 0 && g_unk009c2144 == i) {
+            if (menu_flash != 0) {
+                red = MENUFLASH0R;
+                green = MENUFLASH0G;
+                blue = MENUFLASH0B;
+            } else {
+                red = MENUFLASH1R;
+                green = MENUFLASH1G;
+                blue = MENUFLASH1B;
+            }
+            if (menu_pulsate > 0.0f) {
+                red = (i32)(MENUFLASH0R * menu_pulsate + MENUFLASH1R * (1.0f - menu_pulsate));
+                green = (i32)(MENUFLASH0G * menu_pulsate + MENUFLASH1G * (1.0f - menu_pulsate));
+                blue = (i32)(MENUFLASH0B * menu_pulsate + MENUFLASH1B * (1.0f - menu_pulsate));
+            }
+        } else {
+            red = MENUENTRYR;
+            green = MENUENTRYG;
+            blue = MENUENTRYB;
+        }
+        SmartTextEx(text, 0.0f, y, 1.0f, .7f, .7f, .7f, 0, red, green, blue, 1.7f, 1, NULL, 0, opacity);
+    }
+}
+
+extern f32 HubArcadeMenuY;
+
+extern HubArcadeEntry HubArcadeEntries[5];
+extern char **HubArcadeLevels[];
 
 extern HubArcadeMode HubArcadeModes[7];
 void Text_MakeScore(u32 score, char *text);

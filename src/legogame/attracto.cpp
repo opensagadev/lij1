@@ -207,6 +207,23 @@ i32 Attractos_GetMaxGizmos(void *context) {
     return world != NULL ? world->current_level->max_attractos : 0;
 }
 
+struct AttractoEntry_0040ae30 {
+    char name[0x10]; // 0x00
+    u8 pad10[0x74 - 0x10];
+};
+
+typedef void (*GIZMOADDGIZMOSFN)(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *data);
+
+// from lb1 gameapi/techno_unk.cpp
+void Attractos_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    for (i32 i = 0; i < world->attracto_count; i++) {
+        if (NuStrLen(world->attractos[i].name) != 0) {
+            AddGizmo(gizmo_sys, type_id, NULL, &world->attractos[i]);
+        }
+    }
+}
+
 // LIJ1 keeps the name and the position in front of the matrix.
 typedef struct ATTRACTO_40aeb0 {
     char name[16]; // 0x00

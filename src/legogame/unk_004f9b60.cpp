@@ -411,7 +411,7 @@ struct PC_DEVICE_BACKEND {
     f32 GetActiveAspect();
 };
 
-extern CD3DCoreGrab g_d3dCoreGrab;
+extern "C" PC_DEVICE_BACKEND PCDeviceBackend;
 
 extern void *g_unk009c4ae4;
 
@@ -423,7 +423,7 @@ static int FUN_004fa6c0(SpecialMtx *mtx, SpecialSlot *out) {
         Legal_GetName(name);
         if (NuSpecialFind((nugscn_s *)g_unk009c4ae4, (SpecialSlot *)out, name, 1) != 0) {
             *mtx = *(SpecialMtx *)NuSpecialGetDrawMtx((nuhspecial_s *)out);
-            ((f32 *)mtx)[0] *= (4.0f / 3.0f) / (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).GetActiveAspect();
+            ((f32 *)mtx)[0] *= (4.0f / 3.0f) / PCDeviceBackend.GetActiveAspect();
             return 1;
         }
     }
@@ -459,7 +459,7 @@ static int FindSpecialMtx_004fa7e0(SpecialSlot *out, SpecialMtx *mtx) {
     memset(out, 0, sizeof(*out));
     if (g_unk009c4aec != 0 && NuSpecialFind((nugscn_s *)g_unk009c4aec, (SpecialSlot *)out, g_unk0091a898, 1) != 0) {
         *mtx = *(SpecialMtx *)NuSpecialGetDrawMtx((nuhspecial_s *)out);
-        ((f32 *)mtx)[0] *= (4.0f / 3.0f) / (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).GetActiveAspect();
+        ((f32 *)mtx)[0] *= (4.0f / 3.0f) / PCDeviceBackend.GetActiveAspect();
         return 1;
     }
     return 0;

@@ -595,6 +595,10 @@ void Move_CHARACTER(GameObject_s *);
 void Animate_CHARACTER(GameObject_s *);
 i32 CharIDFromName(char *name);
 
+extern GCDATA g_unk00937080;
+
+extern GCDATA g_unk00937080;
+
 // from lb1 legogame/unk_0041d1c0.cpp
 void FixUpCharacters(CHARFIXUP *fixup) {
     i32 i;
@@ -665,11 +669,7 @@ extern i16 id_DRAGBOMBWATER;
 extern i16 id_DRAGBOMBBONUS;
 extern i16 id_DRAGBOMBBONUS2;
 
-// from lb1 legogame/unk_005be5b0.cpp
-void SetFlicker(GameObject_s *object, float duration) {
-    object->flicker_time = duration;
-    object->flags1310 &= ~0x1c0000;
-}
+void SetFlicker(GameObject_s *object, float duration);
 
 void AISysGetCharacterPathPos(AISYS_s *sys, GameObject_s *obj, AIPACKET_s *ai, i32 a, i32 b);
 

@@ -5,6 +5,7 @@
 #include "legoapi/gizmos/trigger/giztimer.h"
 #include "legoapi/world/world.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "lb1/nu2api/nucore/nustring.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -64,6 +65,38 @@ void GizTimer_Activate(GIZMO *gizmo, i32 active) {
     } else {
         timer->flags &= (u8)~1;
     }
+}
+
+// from lb1 gameapi/unk_0066fe30.cpp
+void *GizTimer_ReserveBufferSpace(void *world_info) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_info;
+    world->giz_timers = NULL;
+    world->giz_timers_count = 0;
+    if (((u8 *)world->current_level)[0xfd] > 0) {
+        world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3;
+        world->giz_timers = (GIZTIMER *)world->giz_buffer.void_ptr;
+        world->giz_buffer.addr += ((u8 *)world->current_level)[0xfd] * sizeof(GIZTIMER);
+    }
+    return world->giz_timers;
+}
+
+// from lb1 gameapi/unk_0066fe30.cpp
+struct GizTimerFlagBits {
+    u8 active : 1;      // 0x0:0
+    u8 random_time : 1; // 0x0:1
+};
+
+GIZMO *createGizTimer(void *unused, f32 time, i32 random_time, char *name) {
+    WORLDINFO_s *world = WorldInfo_CurrentlyLoading();
+    if (world == NULL || world->giz_timers == NULL || world->giz_timers_count == ((u8 *)world->current_level)[0xfd]) {
+        return NULL;
+    }
+    GIZTIMER *timer = &world->giz_timers[world->giz_timers_count];
+    timer->start_time = time;
+    ((GizTimerFlagBits *)&timer->flags)->random_time = random_time;
+    NuStrNCpy(timer->name, name, sizeof(timer->name));
+    world->giz_timers_count++;
+    return AddGizmo(world->gizmo_sys, giztimer_gizmotype_id, NULL, timer);
 }
 
 i32 GizTimer_Load(void *world_info, void *unused1) {

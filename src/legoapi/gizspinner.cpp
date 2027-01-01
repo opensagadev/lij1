@@ -169,31 +169,6 @@ static void SpinnerResetEntry(GIZSPINNER_s *spinner, SpinnerProgressEntry *progr
     }
 }
 
-typedef struct SPINNERPROGRESS_s {
-    u8 data[0x100];
-} SPINNERPROGRESS;
-
-void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
-
-void *GizSpinner_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
-    return GizmoBufferAlloc(buf, buf_end, sizeof(SPINNERPROGRESS));
-}
-
-void GizSpinner_ClearProgress(void *world, void *progress_ptr) {
-    SPINNERPROGRESS *progress = (SPINNERPROGRESS *)progress_ptr;
-    if (progress != NULL) {
-        memset(progress, 0, sizeof(SPINNERPROGRESS));
-    }
-}
-
-extern "C" NUVEC *GizSpinner_GetPos(GIZMO *gizmo_pointer) {
-    GIZMO *gizmo = gizmo_pointer;
-    if (gizmo == NULL || gizmo->object == NULL) {
-        return NULL;
-    }
-    return &gizmo->spinner->position;
-}
-
 struct nugscn_s {
     u8 pad0[0x114 - 0x0];
 };
@@ -282,6 +257,44 @@ typedef struct SPINNER_s {
     struct SpinnerAntiNode *antinode; // 0x2fc
     nuhspecial_s_5a6430 special308;   // 0x300
 } SPINNER;
+
+void GizSpinner_Activate(GIZMO *gizmo, i32 active) {
+    if (gizmo == NULL) {
+        return;
+    }
+    SPINNER *spinner = (SPINNER *)gizmo->object;
+    if (active) {
+        spinner->flagsaa &= ~0x22;
+        spinner->flags84 &= ~0x20;
+    } else {
+        spinner->paused = 1;
+    }
+}
+
+typedef struct SPINNERPROGRESS_s {
+    u8 data[0x100];
+} SPINNERPROGRESS;
+
+void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+
+void *GizSpinner_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
+    return GizmoBufferAlloc(buf, buf_end, sizeof(SPINNERPROGRESS));
+}
+
+void GizSpinner_ClearProgress(void *world, void *progress_ptr) {
+    SPINNERPROGRESS *progress = (SPINNERPROGRESS *)progress_ptr;
+    if (progress != NULL) {
+        memset(progress, 0, sizeof(SPINNERPROGRESS));
+    }
+}
+
+extern "C" NUVEC *GizSpinner_GetPos(GIZMO *gizmo_pointer) {
+    GIZMO *gizmo = gizmo_pointer;
+    if (gizmo == NULL || gizmo->object == NULL) {
+        return NULL;
+    }
+    return &gizmo->spinner->position;
+}
 
 extern nuhspecial_s thingsSceneBase;
 void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position, f32 radius, f32 extent_x, f32 extent_z, u16 angle, i32 shape,

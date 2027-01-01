@@ -61,7 +61,7 @@ typedef i32 (*GIZMO_BOLT_HIT_PLAT_FN)(void *world, void *data, struct bolt_s *bo
 typedef i32 (*GIZMO_BOLT_HIT_FN)(void *world, void *data, struct gameobject_s *owner, NUVEC *points, i32 mode, f32 radius, NUVEC *minimum,
                                  NUVEC *maximum, struct bolt_s *bolt, i32 hit_type, u8 *hit_flags);
 
-typedef struct gizmofns_s {                                                     // size 0x70
+typedef struct gizmofns_s {                                                     // size 0x74
     i16 options;                                                                // 0x00
     u16 padding;                                                                // 0x02
     i32 (*get_max_gizmos_fn)(void *world);                                      // 0x04
@@ -90,16 +90,16 @@ typedef struct gizmofns_s {                                                     
     void (*reset_fn)(void *world, void *data, void *progress);                             // 0x5c
     void *(*reserve_buffer_space_fn)(void *world);                                         // 0x60
     i32 (*load_fn)(void *world, void *data);                                               // 0x64
-    void (*post_load_fn)(void *world, void *data);                                         // 0x68
-    void (*add_level_sfx_fn)(void *world, void *data, i32 *ids, i32 *count, i32 capacity); // 0x6c
+    void (*pre_load_fn)(void *world, void *data);                                          // 0x68
+    void (*post_load_fn)(void *world, void *data);                                         // 0x6c
+    void (*add_level_sfx_fn)(void *world, void *data, i32 *ids, i32 *count, i32 capacity); // 0x70
 } GIZMOFNS;
 
 typedef struct gizmotype_s { // size 0xa0
     char name[32];           // 0x00
     char prefix[8];          // 0x20
     GIZMOFNS fns;            // 0x28
-    void **progress;         // 0x98
-    u8 unknown_009c[0x4];    // 0x009c
+    void **progress;         // 0x9c
 } GIZMOTYPE;
 
 typedef struct gizmotypes_s { // size 0xc
@@ -123,7 +123,7 @@ typedef struct gizmosys_s {
     u16 padding;
 } GIZMOSYS;
 
-typedef struct addgizmotype_s { // size 0x78
+typedef struct addgizmotype_s { // size 0x7c
     char *name;                 // 0x00
     char *prefix;               // 0x04
     GIZMOFNS fns;               // 0x08
