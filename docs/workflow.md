@@ -54,7 +54,7 @@ with a `.map` beside it. A function that is not written yet stops the program an
 counts both, so it says what a complete program still lacks. Nothing in it comes from the original executable, and
 nothing is at the original's address.
 
-It needs the game's `binkw32.dll` beside it to start. CI uploads the program of every run as `lij1-matching`.
+It needs the game's `binkw32.dll` beside it to start.
 
 ## When something bigger changes
 
