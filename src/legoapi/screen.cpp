@@ -34,31 +34,133 @@ extern "C" i32 ScreenStillWidth;
 extern "C" i32 ScreenStillHeight;
 extern "C" f32 ScreenPauseFadeSpeed;
 
+FadeBase::FadeBase() : info(NULL) {
+}
+
+Fade::Fade() {
+}
+
 extern "C" {
 
     i32 Unk_005b9320(void) {
         return 0;
     }
+}
+
+class BlackWipe : public FadeBase {
+  public:
+    BlackWipe();
+    void Init(FADEINFO_s *state);
+    void InitFade();
+    void UpdateFade();
+    void DrawFade();
+    FADETYPE_VALUE GetFadeType() const;
+};
+
+BlackWipe::BlackWipe() {
+}
+
+extern "C" {
 
     i32 Unk_005b9370(void) {
         return 1;
     }
+}
+
+class StillScreenWipe : public FadeBase {
+  public:
+    StillScreenWipe();
+    void Init(FADEINFO_s *state);
+    void InitFade();
+    void UpdateFade();
+    void DrawFade();
+    FADETYPE_VALUE GetFadeType() const;
+};
+
+StillScreenWipe::StillScreenWipe() {
+}
+
+extern "C" {
 
     i32 Unk_005b93c0(void) {
         return 2;
     }
+}
+
+class CrossFade : public FadeBase {
+  public:
+    CrossFade();
+    void Init(FADEINFO_s *state);
+    void InitFade();
+    void UpdateFade();
+    void DrawFade();
+    FADETYPE_VALUE GetFadeType() const;
+};
+
+CrossFade::CrossFade() {
+}
+
+extern "C" {
 
     i32 Unk_005b9410(void) {
         return 5;
     }
+}
+
+class BlackCrossFade : public FadeBase {
+  public:
+    BlackCrossFade();
+    void Init(FADEINFO_s *state);
+    void InitFade();
+    void UpdateFade();
+    void DrawFade();
+    FADETYPE_VALUE GetFadeType() const;
+};
+
+BlackCrossFade::BlackCrossFade() {
+}
+
+extern "C" {
 
     i32 Unk_005b9460(void) {
         return 6;
     }
+}
+
+class SpinWipe : public FadeBase {
+  public:
+    SpinWipe();
+    void Init(FADEINFO_s *state);
+    void InitFade();
+    void UpdateFade();
+    void DrawFade();
+    FADETYPE_VALUE GetFadeType() const;
+};
+
+SpinWipe::SpinWipe() {
+}
+
+extern "C" {
 
     i32 Unk_005b94b0(void) {
         return 4;
     }
+}
+
+class StillScreen : public FadeBase {
+  public:
+    StillScreen();
+    void Init(FADEINFO_s *state);
+    void InitFade();
+    void UpdateFade();
+    void DrawFade();
+    FADETYPE_VALUE GetFadeType() const;
+};
+
+StillScreen::StillScreen() {
+}
+
+extern "C" {
 
     i32 Unk_005b9500(void) {
         return 3;
