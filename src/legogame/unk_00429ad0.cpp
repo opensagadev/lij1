@@ -674,6 +674,52 @@ nuvec_s *FUN_0042b020(GameObject_s *o) {
     return &o->v80;
 }
 
+struct Unk0042f410Obj;
+
+struct Model_0042b090 {
+    u8 pad0[0xc];
+    void **animations; // 0x0c
+};
+
+struct CharacterData_0042b090 {
+    i32 name_id;
+    u32 model_flags; // 0x04
+};
+
+struct Object_0042b090 {
+    u8 pad0[0x50];
+    Model_0042b090 *model;        // 0x50
+    CharacterData_0042b090 *data; // 0x54
+    u8 pad58[0x1fc - 0x58];
+    u32 flags1fc;
+    u8 pad200[0x257 - 0x200];
+    i8 dead; // 0x257
+    u8 pad258[0x9c5 - 0x258];
+    i8 context; // 0x9c5
+};
+
+// from lb1 batman/unk_0042f290.cpp
+i32 FUN_0042b090(Unk0042f410Obj *object_) {
+    Object_0042b090 *object = (Object_0042b090 *)object_;
+    if ((object->flags1fc & 1) && (object->flags1fc & 0x1000) && object->dead == 0 && (object->data->model_flags & 0x10)) {
+        void **animations = object->model->animations;
+        if (animations[0x41] != 0) {
+            i8 context = object->context;
+            if ((CInfo[context].flags & 0x8000) == 0) {
+                if (object->data->model_flags & 0x20) {
+                    if (animations[0x42] == 0 || animations[0x43] == 0 || animations[0x44] == 0) {
+                        return 0;
+                    }
+                }
+                if (context != 0x15 && context != 0x17 && context != 0x41 && context != 0x33 && context != 0x3b && context != 0x39) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
 f32 Unk_InlineUser_0042af10(i32 angle) {
     return NuSinApprox_0042af10(angle);
 }
@@ -743,6 +789,53 @@ void FUN_0042baa0(Unk42fec0Obj *obj) {
         obj->f68 = obj->f13a4 = 0.0f;
         obj->f6c = obj->f13a8 = 0.0f;
         obj->f70 = obj->f13ac = 0.0f;
+    }
+}
+
+struct NUHSPECIAL_0042c450;
+
+struct LevelObject_0042c450 { // size 0x10
+    i32 special[3];
+    u8 pad0c[0x2];
+    u8 active; // 0x0e
+    u8 pad0f;
+};
+
+struct World_0042c450 {
+    u8 pad0[0x2ad0];
+    LevelObject_0042c450 *level_objects; // 0x2ad0
+};
+
+struct Object_0042c450 {
+    u8 pad0[0x8];
+    f32 anim_time; // 0x08
+    u8 padc[0x80 - 0xc];
+    nuvec_s collision_position; // 0x80
+    u8 pad8c[0x246 - 0x8c];
+    u16 movement_angle; // 0x246
+    u8 pad248[0x9c5 - 0x248];
+    i8 context; // 0x9c5
+    u8 pad9c6[0x9cc - 0x9c6];
+    u8 flags9cc;
+};
+struct nuhspecial_s;
+extern i32 g_unk00909844[3];
+extern "C" void EvalAnim(nuhspecial_s *special, f32 time, numtx_s *matrix, i32 mode);
+extern "C" void NuMtxRotateY(numtx_s *m, i32 a);
+extern "C" void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+extern "C" i32 NuSpecialDrawAtAlpha(nuhspecial_s *special, numtx_s *matrix, f32 alpha);
+
+// from lb1 batman/unk_0042f290.cpp
+void FUN_0042c450(Object_0042c450 *obj) {
+    if (obj != NULL && obj->context == 0x16 && ((World_0042c450 *)WORLD)->level_objects[0x178].active != 0 && (obj->flags9cc & 1) != 0) {
+        nuvec_s position = *(nuvec_s *)g_unk00909844;
+        numtx_s matrix;
+        EvalAnim((nuhspecial_s *)&((World_0042c450 *)WORLD)->level_objects[0x178], obj->anim_time, &matrix, 0);
+        NuMtxRotateY(&matrix, obj->movement_angle + 0x8000);
+        NuVecRotateY(&position, &position, obj->movement_angle);
+        NuVecAdd(&position, &position, &obj->collision_position);
+        NuMtxTranslate(&matrix, &position);
+        NuSpecialDrawAtAlpha((nuhspecial_s *)&((World_0042c450 *)WORLD)->level_objects[0x178], &matrix, 0.5f);
     }
 }
 
@@ -1108,29 +1201,26 @@ extern f32 g_unk0090ca08;
 
 // from lb1 legogame/unk_00431950.cpp
 f32 FUN_0042c7e0(ADAPTIVEDIFFICULTY *c) {
-    if (c != 0) {
-        if (Cheat_IsOn(&g_unk009099ac[CHEAT_ADAPTIVEDIFFICULTY]) && BonusArea == 0 && GAMEDEMO == 0) {
-            i32 inc;
-            if (c->accumulator < 1.0f && c->accumulator > 1.0f - g_unk0090ca0c) {
-                inc = 1;
-            } else {
-                inc = 0;
-                if (!(c->accumulator > 0.0f && c->accumulator < g_unk0090ca0c + 0.0)) {
-                    return c->accumulator;
-                }
-            }
-            c->time_elapsed += FRAMETIME;
-            if (c->time_elapsed >= g_unk0090ca08) {
-                c->accumulator = 0.5f;
-                if (inc) {
-                    c->level += 1;
-                } else {
-                    c->level += -1;
-                }
-                c->time_elapsed = 0.0f;
+    if (c != 0 && Cheat_IsOn(&g_unk009099ac[CHEAT_ADAPTIVEDIFFICULTY]) && BonusArea == 0 && GAMEDEMO == 0) {
+        i32 inc;
+        if (c->accumulator < 1.0f && c->accumulator > 1.0f - g_unk0090ca0c) {
+            inc = 1;
+        } else {
+            inc = 0;
+            if (!(c->accumulator > 0.0f && c->accumulator < g_unk0090ca0c + 0.0)) {
+                return c->accumulator;
             }
         }
-        return c->accumulator;
+        c->time_elapsed += FRAMETIME;
+        if (c->time_elapsed >= g_unk0090ca08) {
+            c->accumulator = 0.5f;
+            if (inc) {
+                c->level += 1;
+            } else {
+                c->level += -1;
+            }
+            c->time_elapsed = 0.0f;
+        }
     }
-    // NOLINTNEXTLINE(clang-diagnostic-return-type)
+    return c->accumulator;
 }

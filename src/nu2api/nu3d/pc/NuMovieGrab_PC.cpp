@@ -762,6 +762,34 @@ extern u32 g_rndr_2996860;
 void Unk_006c0d00(void) {
 }
 
+void PCDeviceClear(u32 count, const void *rectangles, u32 flags, u32 colour, f32 depth, u32 stencil);
+struct Unk006c0e40Surface;
+extern i32 g_unk029ddd10;
+extern Unk006c0e40Surface *g_unk_029ddd14;
+extern void *g_unk029ddd18;
+
+// Clears the current render target, with the NuRndrClear flags and an ABGR colour.
+void FUN_006c0d10(u32 flags, u32 colour, f32 depth) {
+    u32 targets = 0;
+    if (g_unk029ddd10 != 4 || g_unk_029ddd14 != NULL) {
+        if (flags & 0x100) {
+            targets = 1;
+        }
+    }
+    if (g_unk029ddd10 != 4 || g_unk029ddd18 != NULL) {
+        if (flags & 0x200) {
+            targets |= 6;
+        }
+        if (flags & 0x800) {
+            targets |= 4;
+        }
+    }
+    if (flags != 0) {
+        PCDeviceClear(0, NULL, targets, ((colour >> 16) & 0xff) + ((colour & 0xff) << 16) + (colour & 0xff000000) + (colour & 0xff00),
+                      depth, 0);
+    }
+}
+
 extern i32 g_unk029dcc24;
 
 struct Unk006ea580Surface {
@@ -859,6 +887,25 @@ struct Unklb1x006ea4b0Grab {
     void FUN_00525400(Unklb1x006ea520Obj *obj);
     void FUN_005254e0(Unklb1x006ea520Obj *obj);
 };
+
+// Resolves the current render target into the texture.
+void FUN_006c0da0(Unk006c0df0Obj *obj) {
+    switch (g_unk029ddd10) {
+        case 1:
+        case 2:
+            ((Unklb1x006ea4b0Grab *)&g_d3dCoreGrab)->FUN_00525400((Unklb1x006ea520Obj *)obj);
+            break;
+        case 3:
+            ((Unklb1x006ea4b0Grab *)&g_d3dCoreGrab)->FUN_005254e0((Unklb1x006ea520Obj *)obj);
+            break;
+        case 4:
+            PCGraphicsError();
+            break;
+        default:
+            PCGraphicsError();
+            break;
+    }
+}
 
 void FUN_006c0e20(char flag) {
     PCDeviceBackend.FUN_00523ee0(flag, flag, 0);
@@ -1101,6 +1148,12 @@ void FUN_006c1270() {
 
 void FUN_006c1410() {
     PCDeviceReleaseTexture(&g_unk029ddd30);
+}
+
+void FUN_006c1420(void) {
+    PCDeviceReleaseTexture(&g_unk029ddd30);
+    PCDeviceCreateVertexBuffer(0x30000, 0x208, 0, 0, &g_unk029ddd30);
+    MovieGrab_CreateQuadVB();
 }
 
 void FUN_006c1450(i32 v) {

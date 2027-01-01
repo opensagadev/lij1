@@ -1651,15 +1651,47 @@ extern i32 g_unk00931fe4;
 extern u32 debris_trash_space;
 
 struct CopyMtl {
-    char pad0[0x40];
-    u32 attr;
-    u32 flags;
-    char pad48[0xc];
-    f32 dx, dy, dz;
-    char pad60[0x10];
-    f32 opacity;
-    u16 tex;
-    u16 prio;
+    u8 pad0[0x40];
+
+    union {
+        u32 attr;
+
+        struct {
+            u32 alpha_mode : 4;
+            u32 filter_mode : 2;
+            u32 attrib6 : 2;
+            u32 u_address : 2;
+            u32 v_address : 2;
+            u32 cull_mode : 2;
+            u32 z_mode : 2;
+            u32 lighting : 2;
+            u32 vertex_colour : 1;
+            u32 attrib19 : 1;
+            u32 alpha_test : 3;
+            u32 attrib23 : 9;
+        };
+    };
+
+    union {
+        u32 flags;
+
+        struct {
+            u32 alpha_fail : 2;
+            u32 flags2 : 30;
+        };
+    };
+
+    u8 pad48[0x54 - 0x48];
+    f32 dx, dy, dz;      // 0x54
+    f32 transform_scale; // 0x60
+    u8 pad64[0x70 - 0x64];
+    f32 opacity; // 0x70
+    i16 tex;     // 0x74
+    u16 prio;    // 0x76
+    u8 pad78[0x99 - 0x78];
+    u8 material_kind; // 0x99
+    u8 pad9a[0x1f0 - 0x9a];
+    u32 vertex_format; // 0x1f0
 };
 struct numtl_s;
 
@@ -1816,11 +1848,6 @@ static CopyMtl *FUN_005534a0(char *path, VARIPTR *buffer, VARIPTR buffer_end, i3
     material->prio = (u16)sort_priority;
     NuMtlUpdate((numtl_s *)material);
     return material;
-}
-
-// Keeps FUN_005534a0 alive and static until its caller is in this file.
-CopyMtl *Unk_InlineUser_005534a0(char *path, VARIPTR *buffer, VARIPTR buffer_end, i32 a, i32 b, i32 c, i32 d) {
-    return FUN_005534a0(path, buffer, buffer_end, a, b, c, d);
 }
 
 void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK **stack) {
@@ -3167,4 +3194,180 @@ i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore) {
         }
     }
     return -1;
+}
+
+struct DebCollEntry {
+    i32 key_index;
+    i32 flags;
+};
+
+struct DebScale {
+    i32 base_effect_index;   // 0x0
+    i32 scaled_effect_index; // 0x4
+    f32 scale;               // 0x8
+};
+
+struct DdMaterial;
+extern i32 DebrisArenaInitialized;
+extern DEBRIS_INFO *effecttypes;
+extern DebCollEntry *spherecolldata;
+extern DebCollEntry *toruscolldata;
+extern i32 numspherecolldata;
+extern i32 numtoruscolldata;
+extern DebScale *debscale;
+extern i32 EDPP_SCALE_TYPES;
+extern i32 edpp_types_used;
+extern DEBRIS_INFO DebrisNullEffect;
+extern DdMaterial *DebMat[20];
+extern i32 debris_suspended;
+extern __declspec(align(16)) NUMTX xzfacingmtx;
+void NuRegisterEndFrameCallBackFn(void (*callback)(void));
+struct numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
+
+#define DEBRIS_MTL ((CopyMtl **)DebMat)
+
+// from lb1 gameapi/debrisall_unk.c
+void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer, VARIPTR trash_end, char *texture_name, i32 chunk_count,
+                  i32 glass_chunk_count, i32 key_count, i32 effect_count) {
+    i32 i;
+    i32 texture_id;
+    if (debris_trash_space == 0) {
+        g_unk00931fe4 = chunk_count;
+        g_unk00931fe8 = glass_chunk_count;
+    }
+    debris_setup_called = 1;
+    maxdebkeys = key_count;
+    debinf_count = effect_count;
+    DebrisArenaInitialized = 1;
+    NuRegisterEndFrameCallBackFn(DebrisProcessTimeSlip);
+    buffer->addr = (buffer->addr + 15) & ~15;
+    debris_chunk_controls = (DEBRIS_CHUNK_CONTROL *)buffer->addr;
+    buffer->addr += (g_unk00931fe4 + g_unk00931fe8) * 2 * sizeof(DEBRIS_CHUNK_CONTROL);
+    g_unk009e5918 = (DEBRIS_CHUNK_CONTROL **)buffer->addr;
+    buffer->addr += (g_unk00931fe4 + g_unk00931fe8) * 2 * sizeof(DEBRIS_CHUNK_CONTROL *);
+    freedebchunks = (struct debris_particle_chunk_s **)buffer->addr;
+    buffer->addr += g_unk00931fe4 * sizeof(struct debris_particle_chunk_s *);
+    freedebchunksglass = (struct debris_particle_chunk_s **)buffer->addr;
+    buffer->addr += g_unk00931fe8 * sizeof(struct debris_particle_chunk_s *);
+    g_unk00a23584 = (DEBRIS_RENDER_CHUNK *)buffer->addr;
+    buffer->addr += (g_unk00931fe4 + g_unk00931fe8) * sizeof(DEBRIS_RENDER_CHUNK);
+    buffer->addr = (buffer->addr + 15) & ~15;
+    debkeydata = (DEBRISKEY *)buffer->addr;
+    buffer->addr += maxdebkeys * sizeof(DEBRISKEY);
+    freedebkeys = (i16 *)buffer->addr;
+    buffer->addr += maxdebkeys * sizeof(i16);
+    effecttypes = (DEBRIS_INFO *)buffer->addr;
+    buffer->addr += debinf_count * sizeof(DEBRIS_INFO);
+    debtab = (DEBRIS_INFO **)buffer->addr;
+    buffer->addr += debinf_count * sizeof(DEBRIS_INFO *);
+    DmaDebTypes = (struct debris_part_header_s **)buffer->addr;
+    buffer->addr += EDPP_MAX_DMADEBTYPES * sizeof(void *);
+    spherecolldata = (DebCollEntry *)buffer->addr;
+    buffer->addr += maxdebkeys * sizeof(DebCollEntry);
+    toruscolldata = (DebCollEntry *)buffer->addr;
+    buffer->addr += maxdebkeys * sizeof(DebCollEntry);
+    debscale = (DebScale *)buffer->addr;
+    buffer->addr += EDPP_SCALE_TYPES * 12;
+    memset(freedebkeys, 0, maxdebkeys * sizeof(i16));
+    memset(debkeydata, 0, maxdebkeys * sizeof(DEBRISKEY));
+    memset(effecttypes, 0, debinf_count * sizeof(DEBRIS_INFO));
+    memset(debtab, 0, debinf_count * sizeof(DEBRIS_INFO *));
+    memset(debscale, 0, EDPP_SCALE_TYPES * sizeof(u32));
+    for (i = 0; i < maxdebkeys; ++i) {
+        spherecolldata[i].key_index = i;
+        spherecolldata[i].flags = 3;
+        toruscolldata[i].key_index = i;
+        toruscolldata[i].flags = 3;
+    }
+    effecttypes[0] = DebrisNullEffect;
+    debtab[0] = effecttypes;
+    numspherecolldata = maxdebkeys;
+    numtoruscolldata = maxdebkeys;
+    edpp_types_used = 1;
+    DEBRIS_MTL[0] = FUN_005534a0(texture_name, buffer, buffer_end, 1, 2, 256, 0);
+    texture_id = DEBRIS_MTL[0]->tex;
+    DEBRIS_MTL[0]->z_mode = 1;
+    DEBRIS_MTL[0]->alpha_test = 1;
+    NuMtlUpdate((numtl_s *)DEBRIS_MTL[0]);
+    DEBRIS_MTL[1] = CreateCopyMat(DEBRIS_MTL[0], 0, 0, 3, 0);
+    DEBRIS_MTL[2] = CreateCopyMat(DEBRIS_MTL[0], 1, 1, 1, 1);
+    DEBRIS_MTL[3] = CreateCopyMat(DEBRIS_MTL[0], 1, 3, 1, 1);
+    DEBRIS_MTL[4] = CreateCopyMat(DEBRIS_MTL[0], 0, 1, 1, 1);
+    DEBRIS_MTL[5] = CreateCopyMat(DEBRIS_MTL[0], 0, 2, 1, 1);
+    DEBRIS_MTL[6] = CreateCopyMat(DEBRIS_MTL[0], 0, 0, 0, 1);
+    DEBRIS_MTL[0]->vertex_format |= 0x100000;
+    DEBRIS_MTL[1]->vertex_format |= 0x100000;
+    DEBRIS_MTL[2]->vertex_format |= 0x100000;
+    DEBRIS_MTL[3]->vertex_format |= 0x100000;
+    DEBRIS_MTL[4]->vertex_format |= 0x100000;
+    DEBRIS_MTL[5]->vertex_format |= 0x100000;
+    DEBRIS_MTL[6]->vertex_format |= 0x100000;
+    DEBRIS_MTL[6]->tex = texture_id;
+    DEBRIS_MTL[5]->tex = texture_id;
+    DEBRIS_MTL[4]->tex = texture_id;
+    DEBRIS_MTL[3]->tex = texture_id;
+    DEBRIS_MTL[2]->tex = texture_id;
+    DEBRIS_MTL[1]->tex = texture_id;
+    DEBRIS_MTL[0]->tex = texture_id;
+    DEBRIS_MTL[7] = (CopyMtl *)NuMtlCreateEx3D(1, 2);
+    DEBRIS_MTL[7]->dx = 1.0f;
+    DEBRIS_MTL[7]->dy = 1.0f;
+    DEBRIS_MTL[7]->dz = 1.0f;
+    DEBRIS_MTL[7]->cull_mode = 2;
+    DEBRIS_MTL[7]->z_mode = 1;
+    DEBRIS_MTL[7]->filter_mode = 0;
+    DEBRIS_MTL[7]->lighting = 2;
+    DEBRIS_MTL[7]->vertex_colour = 1;
+    DEBRIS_MTL[7]->u_address = 1;
+    DEBRIS_MTL[7]->v_address = 1;
+    DEBRIS_MTL[7]->opacity = 0.999f;
+    DEBRIS_MTL[7]->alpha_mode = 1;
+    DEBRIS_MTL[7]->alpha_fail = 1;
+    DEBRIS_MTL[7]->tex = 1;
+    DEBRIS_MTL[7]->prio = 128;
+    DEBRIS_MTL[7]->vertex_format |= 0x100000;
+    DEBRIS_MTL[7]->transform_scale = 0.25f;
+    DEBRIS_MTL[7]->material_kind = 0x97;
+    NuMtlUpdate((numtl_s *)DEBRIS_MTL[7]);
+    DEBRIS_MTL[8] = CreateCopyMat(DEBRIS_MTL[0], 0, 6, 0, 1);
+    DEBRIS_MTL[10] = CreateCopyMat(DEBRIS_MTL[2], 0, 1, 1, 1);
+    DEBRIS_MTL[11] = CreateCopyMat(DEBRIS_MTL[3], 0, 3, 1, 1);
+    for (i = 0; debtab[i] != NULL; ++i) {
+        if (debtab[i]->frame_divisor == 0) {
+            debtab[i]->frame_divisor = 1;
+        }
+        debtab[i]->animation_rate.rate = (f32)(debtab[i]->texture_frames * 60.0 / debtab[i]->frame_divisor);
+        debtab[i]->animation_rate.packed_rate = (debtab[i]->animation_rate.packed_rate & 0xfffff800) +
+                                                (((u16)debtab[i]->texture_frames * (debtab[i]->texture_rows - 1)) & 0x3ff);
+        debtab[i]->alpha_keys[0].value /= debtab[i]->particle_lifetime;
+        debtab[i]->texture_u0 += 524288.0;
+        debtab[i]->texture_u1 += 524288.0;
+        debtab[i]->texture_v0 += 524288.0;
+        debtab[i]->texture_v1 += 524288.0;
+    }
+    for (i = 0; i < debinf_count; ++i) {
+        effecttypes[i].native_data = NULL;
+    }
+    freeDmaDebType = 0;
+    if (debris_suspended == 0) {
+        if (trash_buffer != NULL) {
+            DebrisTrashableSetup(trash_buffer, &trash_end);
+        } else {
+            DebrisTrashableSetup(buffer, &buffer_end);
+        }
+    }
+    for (i = 0; i < maxdebkeys; ++i) {
+        freedebkeys[i] = (i16)i;
+    }
+    for (i = 0; i < maxdebkeys; ++i) {
+        debkeydata[i].finite = 0;
+        debkeydata[i].particle_cursor = 0;
+        debkeydata[i].emitter_rotation_x = 0;
+        debkeydata[i].emitter_rotation_y = 0;
+        debkeydata[i].finite_count = 0;
+        debkeydata[i].effect_index = 0;
+        debkeydata[i].allocation_index = -1;
+    }
+    NuMtxSetIdentity(&xzfacingmtx);
+    NuMtxRotateX(&xzfacingmtx, -0x4000);
 }

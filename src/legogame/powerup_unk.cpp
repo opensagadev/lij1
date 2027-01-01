@@ -6,6 +6,7 @@
 #include "lb1/nu2api/numath/nurand.h"
 #include "lb1/legogame/game_types.h"
 #include "lb1/legogame/worldinfo_unk.h"
+#include <stdio.h>
 #include <string.h>
 
 extern "C" f32 AreaPickupScale;
@@ -31,6 +32,103 @@ void FUN_00489870(char *world, nuvec_s *pos) {
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/gameapi/addpart_unk.h"
 #include "lb1/nu2api/gamelib/sock_unk.h"
+
+struct GAMEMESSAGE_s {
+    char *text;              // 0x00, NULL: text_buffer
+    char text_buffer[0x78];  // 0x04
+    nuvec_s position_a;      // 0x7c
+    nuvec_s target_position; // 0x88
+    nuvec_s position;        // 0x94
+    nuvec_s start_position;  // 0xa0
+    f32 scale_initial;       // 0xac
+    f32 target_scale;        // 0xb0
+    f32 scale_start;         // 0xb4
+    f32 scale_current;       // 0xb8
+    f32 elapsed;             // 0xbc
+    f32 duration;            // 0xc0
+    f32 c4;                  // 0xc4
+    f32 c8;                  // 0xc8
+    f32 scale_multiplier;    // 0xcc
+    f32 delay;               // 0xd0
+    f32 clamp;               // 0xd4, how far from the centre it may be drawn
+    u32 flags;               // 0xd8
+    u32 score;               // 0xdc
+    u16 rotation_x;          // 0xe0
+    u16 rotation_y;          // 0xe2
+    u16 rotation_z;          // 0xe4
+    u16 icon;                // 0xe6
+    nuhspecial_s special;    // 0xe8
+    u8 red;                  // 0xf4
+    u8 green;                // 0xf5
+    u8 blue;                 // 0xf6
+    u8 alpha;                // 0xf7
+    u8 start_alpha;          // 0xf8
+    u8 pad_f9;
+    u16 rotation_speed;                               // 0xfa
+    u8 active;                                        // 0xfc
+    u8 has_start;                                     // 0xfd
+    u8 expired;                                       // 0xfe
+    u8 behind_camera;                                 // 0xff
+    u8 alignment;                                     // 0x100
+    i8 player_index;                                  // 0x101, 0/1 = that player's pad, else all players
+    i8 type;                                          // 0x102
+    u8 temporary;                                     // 0x103
+    void (*delay_fn)(GAMEMESSAGE_s *);                // 0x104
+    void (*tick_fn)(GAMEMESSAGE_s *);                 // 0x108
+    void (*update_fn)(GAMEMESSAGE_s *);               // 0x10c
+    void (*draw_fn)(GAMEMESSAGE_s *, nuvec_s *, f32); // 0x110
+    void (*end_fn)(GAMEMESSAGE_s *);                  // 0x114
+};
+
+struct Unk48d2c0Add {
+    u32 pad0;
+    void *matrix;
+    void *velocity;
+    u32 padc[(0x14 - 0xc) / 4];
+    f32 f14;
+    f32 f18;
+    f32 gravity;
+    u32 pad20;
+    void *special;
+    i32 f28;
+    u32 flags;
+    u32 f30;
+    u32 f34;
+    u32 pad38;
+    void *f3c;
+    void *f40;
+    u32 pad44[(0x4c - 0x44) / 4];
+    u32 f4c;
+    void *f50;
+    u32 f54;
+    void *f58;
+    u32 pad5c[(0x98 - 0x5c) / 4];
+    f32 f98;
+    f32 time_step;
+    u32 pada0[(0xb4 - 0xa0) / 4];
+    f32 fade_time;
+    u32 padb8[(0xd0 - 0xb8) / 4];
+    f32 fd0;
+    u32 padd4;
+};
+
+struct Unk0048d210Obj {
+    char pad0[0x100];
+    f32 f100;
+    char pad104[0x148 - 0x104];
+    u32 flags148;
+    char pad14c[4];
+    char special150[4];
+};
+
+extern AddPartParams Default_ADDPART;
+extern f32 AreaPickupGravity;
+void PartStop_Flickerer(PART_s *part);
+void PartCollide_2D(PART_s *part);
+void PartCollide_3D(PART_s *part);
+PART_s *AddPart(AddPartParams *part);
+void PartUpdate_Heart(struct Unk00636080Obj *o);
+i32 PartDraw_Flickerer(PART_s *part);
 extern "C" ADDGAMEMSG AddGameMsg_Default;
 extern "C" f32 g_unk00918a6c, STATSPOSY;
 
@@ -468,6 +566,153 @@ void EndScoreMessage(Unk48bf70Msg *message) {
     }
 }
 
+struct GAMEPAD_s;
+extern "C" f32 COINMSGTIME;
+extern "C" f32 COINTOTAL_COINSIZE;
+
+struct Unklb1x0093d348 {
+    char *name;            // 0x00
+    char *model_name;      // 0x04
+    char *appear_sfx;      // 0x08
+    u8 code;               // 0x0c
+    u8 random_model_count; // 0x0d
+    u8 flags;              // 0x0e
+    u8 disabled;           // 0x0f
+    i16 first_model_id;    // 0x10
+    u16 score;             // 0x12
+    f32 radius;            // 0x14
+    f32 f18;               // 0x18
+    f32 f1c;               // 0x1c
+    f32 f20;               // 0x20
+    void *f24;             // 0x24
+    void *collect;         // 0x28
+    i16 f2c;               // 0x2c
+    i16 f2e;               // 0x2e
+    i16 f30;               // 0x30
+    i16 pad32;             // 0x32
+    f32 height;            // 0x34
+    u32 f38;               // 0x38
+};
+
+extern "C" i32 DoubleScore;
+extern i32 g_unklb1x0095fb0c;
+extern CHEAT_s g_unklb1x00935f10[71];
+extern f32 g_unk00918a40;
+
+// from lb1 batman/powerup_unk.cpp
+extern "C" void GizmoPickup_CollectCoin(WORLDINFO_s *world, nuvec_s *position, i32 type_index, i32 model_variant, GameObject_s *object,
+                                        i32 ignored) {
+    i32 player_index;
+    i32 player0_active;
+    i32 player1_active;
+    i32 main_total;
+    i32 model_id;
+    i32 multiplier;
+    nuvec_s target;
+    f32 target_scale;
+    ADDGAMEMSG message;
+    if (object != 0) {
+        player_index = object->b24c;
+    } else {
+        player0_active = ((CoinPlayerView **)Player)[0] != 0 && (((CoinPlayerView **)Player)[0]->flags_1fc & 0x80) != 0;
+        player1_active = ((CoinPlayerView **)Player)[1] != 0 && (((CoinPlayerView **)Player)[1]->flags_1fc & 0x80) != 0;
+        if (player0_active && player1_active) {
+            player_index = qrand() / 32768;
+        } else if (player0_active) {
+            player_index = 0;
+        } else if (player1_active) {
+            player_index = 1;
+        } else {
+            return;
+        }
+    }
+    if (player_index != 0 && player_index != 1) {
+        return;
+    }
+    switch (type_index) {
+        case 2:
+        case 3:
+            if (object != 0) {
+                if (world->area != 0 && (world->area->flags & 0x104) == 4) {
+                    NewBuzzFrames((nupad_s *)(*(void **)((struct GAMEPAD_s *)object->p112c)), 1, 0);
+                } else {
+                    NewBuzz((nupad_s *)(*(void **)((struct GAMEPAD_s *)object->p112c)), 0.1f, 0);
+                }
+            }
+            break;
+    }
+    if (DoubleScoreTime > 0.0f || type_index == 2 || type_index == 3) {
+        PlaySfx("PickupCoinB", position);
+    } else {
+        PlaySfx("PickupCoin", position);
+    }
+    if (CoinsGoToMainTotal()) {
+        target.x = g_unk009c472c[player_index];
+        main_total = 1;
+        target.y = STATSPOSY;
+        DrawCoinTotalTime = (f32)(COINMSGTIME + 1.0);
+        target_scale = COINTOTAL_COINSIZE;
+    } else {
+        target.x = player_index == 1 ? PANEL_COINX : -PANEL_COINX;
+        main_total = 0;
+        target.y = PANEL_COINY + STATSPOSY;
+        DrawBuildUpTime = (f32)(COINMSGTIME + 1.0);
+        target_scale = PANEL_COINSCALE_END;
+    }
+    target.z = 1.0f;
+    model_id = ((struct Unklb1x0093d348 *)g_unk00910d28)[type_index].first_model_id + model_variant;
+    if (model_id == -1 || world->lev_objs[model_id].active == 0) {
+        return;
+    }
+    multiplier = 0;
+    message = AddGameMsg_Default;
+    message.icon = (i16)model_id;
+    message.special = &world->lev_objs[message.icon].special;
+    message.player = (i8)player_index;
+    message.score = ((struct Unklb1x0093d348 *)g_unk00910d28)[type_index].score;
+    if (object != 0 && ((struct COINPACKET_s *)object->score_multiplier) != 0) {
+        if (DoubleScore & (1 << player_index)) {
+            if (StartupGameFlag1 != 0) {
+                message.score = message.score + message.score;
+            } else {
+                multiplier = ((struct COINPACKET_s *)object->score_multiplier)->active;
+                message.score *= ((struct COINPACKET_s *)object->score_multiplier)->active;
+                if (((struct COINPACKET_s *)object->score_multiplier)->active < 10) {
+                    ++((struct COINPACKET_s *)object->score_multiplier)->active;
+                }
+                ((struct COINPACKET_s *)object->score_multiplier)->double_score_timer = 0.5f;
+            }
+        }
+        if (object->f1278 > 0.0f) {
+            message.score = message.score + message.score;
+        }
+    }
+    if (main_total) {
+        message.update_fn = (void (*)(struct GAMEMESSAGE_s *))GameMsg_DrawAdjustNewPos_CoinToTotal;
+    }
+    message.scale = g_unk00918a40 * AreaPickupScale;
+    message.position = position;
+    message.target_position = &target;
+    message.target_scale = target_scale;
+    message.flags = 0x2012d;
+    message.duration = COINMSGTIME;
+    message.end_fn = (void (*)(GAMEMESSAGE_s *))EndScoreMessage;
+    AddGameMsg(&message);
+    if (multiplier > 0) {
+        char text[8];
+        sprintf(text, "x%i", multiplier);
+        message = AddGameMsg_Default;
+        message.scale = 2.0f;
+        message.target_scale = 2.0f;
+        message.duration = 0.25f;
+        message.text = text;
+        message.position = position;
+        message.target_position = position;
+        message.flags = 0x8007;
+        AddGameMsg(&message);
+    }
+}
+
 extern i32 g_unk00acc660;
 extern f32 RedBrickScale;
 extern "C" void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
@@ -534,52 +779,6 @@ void CollectRedBrick(nuvec_s *pos) {
 extern f32 g_unk0096681c, g_unk00966820, g_unk00966830, g_unk0096682c;
 
 // One message on the screen, GameMsgs[128].
-struct GAMEMESSAGE_s {
-    char *text;              // 0x00, NULL: text_buffer
-    char text_buffer[0x78];  // 0x04
-    nuvec_s position_a;      // 0x7c
-    nuvec_s target_position; // 0x88
-    nuvec_s position;        // 0x94
-    nuvec_s start_position;  // 0xa0
-    f32 scale_initial;       // 0xac
-    f32 target_scale;        // 0xb0
-    f32 scale_start;         // 0xb4
-    f32 scale_current;       // 0xb8
-    f32 elapsed;             // 0xbc
-    f32 duration;            // 0xc0
-    f32 c4;                  // 0xc4
-    f32 c8;                  // 0xc8
-    f32 scale_multiplier;    // 0xcc
-    f32 delay;               // 0xd0
-    f32 clamp;               // 0xd4, how far from the centre it may be drawn
-    u32 flags;               // 0xd8
-    u32 score;               // 0xdc
-    u16 rotation_x;          // 0xe0
-    u16 rotation_y;          // 0xe2
-    u16 rotation_z;          // 0xe4
-    u16 icon;                // 0xe6
-    nuhspecial_s special;    // 0xe8
-    u8 red;                  // 0xf4
-    u8 green;                // 0xf5
-    u8 blue;                 // 0xf6
-    u8 alpha;                // 0xf7
-    u8 start_alpha;          // 0xf8
-    u8 pad_f9;
-    u16 rotation_speed;                               // 0xfa
-    u8 active;                                        // 0xfc
-    u8 has_start;                                     // 0xfd
-    u8 expired;                                       // 0xfe
-    u8 behind_camera;                                 // 0xff
-    u8 alignment;                                     // 0x100
-    i8 player_index;                                  // 0x101, 0/1 = that player's pad, else all players
-    i8 type;                                          // 0x102
-    u8 temporary;                                     // 0x103
-    void (*delay_fn)(GAMEMESSAGE_s *);                // 0x104
-    void (*tick_fn)(GAMEMESSAGE_s *);                 // 0x108
-    void (*update_fn)(GAMEMESSAGE_s *);               // 0x10c
-    void (*draw_fn)(GAMEMESSAGE_s *, nuvec_s *, f32); // 0x110
-    void (*end_fn)(GAMEMESSAGE_s *);                  // 0x114
-};
 struct Unk00647c10Msg;
 void FUN_00647c10(Unk00647c10Msg *msg, NUVEC *pos, f32 scale);
 extern struct TIMER_s g_unk00a95ff0;
@@ -910,46 +1109,90 @@ void FUN_0048b0c0(char *o) {
     *(f32 *)(o + 0x38) = a.z + (*(f32 *)(t + 0x88) - a.z) * s;
 }
 
-struct Unk48d2c0Add {
-    u32 pad0;
-    void *matrix;
-    void *velocity;
-    u32 padc[(0x14 - 0xc) / 4];
-    f32 f14;
-    f32 f18;
-    f32 gravity;
-    u32 pad20;
-    void *special;
-    i32 f28;
-    u32 flags;
-    u32 f30;
-    u32 f34;
-    u32 pad38;
-    void *f3c;
-    void *f40;
-    u32 pad44[(0x4c - 0x44) / 4];
-    u32 f4c;
-    void *f50;
-    u32 f54;
-    void *f58;
-    u32 pad5c[(0x98 - 0x5c) / 4];
-    f32 f98;
-    f32 time_step;
-    u32 pada0[(0xb4 - 0xa0) / 4];
-    f32 fade_time;
-    u32 padb8[(0xd0 - 0xb8) / 4];
-    f32 fd0;
-    u32 padd4;
+extern AREADATA_s *BONUS_GUNSHIP_ADATA;
+extern AREADATA_s *GUNSHIP_ADATA;
+extern f32 g_unk00910fa0;
+extern f32 g_unk00910fa4;
+extern f32 g_unk00910fa8;
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+
+// from lb1 batman/powerup_unk.cpp
+i32 FUN_0048b200(Unk0048d210Obj *o) {
+    nuvec_s v;
+    if (g_unk009c3cd4 != NULL && WORLD->area == g_unk009c3cd4) {
+        v.x = g_unk00910fa0;
+    } else if ((BONUS_GUNSHIP_ADATA != NULL && WORLD->area == BONUS_GUNSHIP_ADATA) ||
+               (GUNSHIP_ADATA != NULL && WORLD->area == GUNSHIP_ADATA)) {
+        v.x = g_unk00910fa4;
+    } else {
+        v.x = g_unk00910fa8;
+    }
+    v.x = (1.0f - o->f100 / g_unk00910f94) * v.x;
+    if (v.x > 0.0f) {
+        numtx_s m = *(numtx_s *)o;
+        v.z = v.x;
+        v.y = v.x;
+        NuMtxPreScale(&m, &v);
+        if (NuSpecialDrawAt((nuhspecial_s *)o->special150, &m)) {
+            o->flags148 |= 0x600;
+        }
+    }
+    return 0;
+}
+
+int Unk_005028a0(numtx_s *mtx);
+
+struct PowerupMachineSys {
+    void *machines;
+    i32 count;
+    f32 scale; // 0x08
 };
 
-extern AddPartParams Default_ADDPART;
-extern f32 AreaPickupGravity;
-void PartStop_Flickerer(PART_s *part);
-void PartCollide_2D(PART_s *part);
-void PartCollide_3D(PART_s *part);
+struct PowerupWorld {
+    u8 pad0[0x5204];
+    PowerupMachineSys *machines; // 0x5204
+};
+
+// from lb1 batman/powerup_unk.cpp
+void FUN_0048b320(void *a, void *b, f32 c, f32 d, i32 unused) {
+    AddPartParams p;
+    WORLDINFO_s *w = WorldInfo_CurrentlyActive();
+    p = Default_ADDPART;
+    p.position = (nuvec_s *)a;
+    p.velocity = (nuvec_s *)b;
+    p.start_radius = ((PowerupWorld *)WORLD)->machines->scale * 4.0f * g_unk00910d28[8].radius;
+    p.end_radius = ((PowerupWorld *)WORLD)->machines->scale * 4.0f * g_unk00910d28[8].height;
+    p.part_id = 0xa3;
+    p.special = &w->lev_objs[163].special;
+    p.gravity = AreaPickupGravity;
+    if (p.gravity == 0.0f) {
+        p.fade_time = 5.0f;
+    } else {
+        p.stop_fn = PartStop_Flickerer;
+    }
+    p.lifetime = d;
+    p.collision_fn = PartCollide_2D;
+    if (VehicleArea == 0) {
+        p.collision_fn = PartCollide_3D;
+    }
+    p.draw_fn = (PART_DRAW)Unk_005028a0;
+    p.update_fn = 0;
+    p.flags = 0x256;
+    if (p.gravity == 0.0f) {
+        p.move_fn = FUN_0048af20;
+    }
+    p.time_step = FRAMETIME;
+    p.model_scale = c;
+    PART_s *r = AddPart(&p);
+    if (r != 0) {
+        r->rotation_y = qrand();
+        r->force_player_mask = 3;
+        *(f32 *)((u8 *)r + 0x224) = NuSinApprox(0x4000) * (((PowerupWorld *)WORLD)->machines->scale * 4.0f);
+    }
+}
+
 int Unk_004fdf00(numtx_s *mtx);
 void FUN_0048cf80(PART_s *part, f32 timestep);
-PART_s *AddPart(AddPartParams *part);
 
 struct PART_s;
 
@@ -958,21 +1201,61 @@ void AddOffsetToVec80(char *obj) {
     NuVecAdd(v, &g_unk0099d6fc, v);
 }
 
-void PartUpdate_Heart(struct Unk00636080Obj *o);
+struct Pup48b510Level {
+    u8 pad0[0x64];
+    u32 flags; // 0x64
+};
+
+i32 FUN_0048b200(Unk0048d210Obj *o);
+
+// from lb1 batman/powerup_unk.cpp
+void FUN_0048b510(void *a, void *b, void *c, f32 d, f32 e, i32 unused) {
+    AddPartParams p;
+    WORLDINFO_s *w = WorldInfo_CurrentlyActive();
+    if (a == 0) {
+        return;
+    }
+    p = Default_ADDPART;
+    p.start_radius = g_unk00910d28[5].radius * d;
+    p.end_radius = d * g_unk00910d28[5].height;
+    p.gravity = AreaPickupGravity;
+    p.position = (nuvec_s *)b;
+    p.velocity = (nuvec_s *)c;
+    p.part_id = 0xf5;
+    p.special = &w->lev_objs[245].special;
+    p.lifetime = e;
+    p.collision_fn = PartCollide_2D;
+    if (VehicleArea == 0) {
+        p.collision_fn = PartCollide_3D;
+    }
+    p.update_fn = (PART_ACTION)PartUpdate_Heart;
+    p.impact_fn = (PART_ACTION)AddOffsetToVec80;
+    p.flags = 0x256;
+    if (((Pup48b510Level *)w->current_level)->flags & 0x80000) {
+        p.move_fn = (PART_MOVE)FUN_0048b0c0;
+        p.recipient = (GameObject_s *)a;
+        p.fade_time = g_unk00910f94;
+        p.draw_fn = (PART_DRAW)FUN_0048b200;
+        p.flags |= 0x400;
+    } else {
+        p.stop_fn = PartStop_Flickerer;
+        p.draw_fn = PartDraw_Flickerer;
+        if (p.gravity == 0.0f) {
+            p.move_fn = FUN_0048af20;
+        }
+    }
+    p.time_step = FRAMETIME;
+    p.model_scale = d;
+    PART_s *r = AddPart(&p);
+    if (r != 0) {
+        r->rotation_y = qrand();
+    }
+}
+
 i32 FUN_006338d0(struct PickV *o);
 void FUN_0048d120(char *o);
 
-struct Unk0048d210Obj {
-    char pad0[0x100];
-    f32 f100;
-    char pad104[0x148 - 0x104];
-    u32 flags148;
-    char pad14c[4];
-    char special150[4];
-};
-
 i32 FUN_0048d210(Unk0048d210Obj *o);
-i32 PartDraw_Flickerer(PART_s *part);
 
 struct numtx_s;
 struct PART_s;

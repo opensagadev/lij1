@@ -197,3 +197,53 @@ i32 TrueHeroBarActive() {
 typedef struct SUPERCOUNTER {
     u8 pad0[0x210 - 0x0];
 } SUPERCOUNTER;
+
+#include "lb1/nu2api/numath/nuinline_unk.h"
+union variptr_u;
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
+i32 SuperCounterConfig_ParseLine(SUPERCOUNTER *counter, NUFPAR *parser);
+void SuperCounterConfig_Reset(SUPERCOUNTER *counter);
+extern SUPERCOUNTER *g_unk00aab334;
+extern i32 g_unk00aab37c;
+extern f32 g_unk00938258;
+
+// from lb1 batman/unk_005bd700.cpp
+void Game_Configure(char *file, variptr_u *buf, variptr_u buf_end, i32 max_supercounters) {
+    NUFPAR *parser = NuFParCreate(file);
+    i32 in_supercounter = 0;
+    if (parser != NULL) {
+        i32 supercounter_count = 0;
+        g_unk00aab334 = NULL;
+        g_unk00aab37c = max_supercounters;
+        if (max_supercounters > 0) {
+            buf->addr = (buf->addr + 3) & ~3;
+            g_unk00aab334 = (SUPERCOUNTER *)buf->addr;
+            i32 size = g_unk00aab37c * sizeof(SUPERCOUNTER);
+            memset(g_unk00aab334, 0, size);
+            buf->addr += size;
+        }
+        while (NuFParGetLine(parser) != 0) {
+            if (NuFParGetWord(parser) == 0) {
+                continue;
+            }
+            if (in_supercounter) {
+                i32 result = SuperCounterConfig_ParseLine(&g_unk00aab334[supercounter_count], parser);
+                if (result != 0) {
+                    if (result == 2) {
+                        supercounter_count++;
+                    }
+                    in_supercounter = 0;
+                }
+            } else if (NuStrICmp(parser->word_buf, "supercounter_start") == 0) {
+                if (g_unk00aab334 != NULL && supercounter_count < g_unk00aab37c) {
+                    SuperCounterConfig_Reset(&g_unk00aab334[supercounter_count]);
+                    in_supercounter = 1;
+                }
+            } else if (NuStrICmp(parser->word_buf, "buck_clearance") == 0) {
+                g_unk00938258 = NuFabs(NuFParGetFloat(parser));
+            }
+        }
+        NuFParDestroy(parser);
+    }
+}

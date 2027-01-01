@@ -370,7 +370,7 @@ void FUN_0048c6f0(i32 type_id, void *position, nuvec_s *velocity, f32 lifetime, 
 
 f32 AddCoinDelay[2] = {0};
 
-void AddCoinsToPanel(i32 coins, NUVEC *position, i32 player, f32 unused, GAMEOBJECT *owner, i32 random_types) {
+void AddCoinsToPanel(i32 coins, NUVEC *position, i32 player, f32 unused, GAMEOBJECT *owner, i32 random_types, i32 panel) {
     WORLDINFO *world = WorldInfo_CurrentlyActive();
     i32 remainder;
     i32 remaining;
@@ -471,6 +471,159 @@ void AddCoinsToPanel(i32 coins, NUVEC *position, i32 player, f32 unused, GAMEOBJ
             }
             AddGameMsg(&message);
             AddCoinDelay[player] = (f32)(AddCoinDelay[player] + 0.10000000149011612);
+        }
+    }
+}
+
+struct PICKUPOWNER_s {
+    u8 pad0[0x1fc];
+    u32 flags1fc; // 0x1fc
+};
+
+i32 Arcade_GetMode(u32 *flags);
+extern "C" i32 netclient;
+extern i32 VehicleArea;
+extern "C" f32 AreaPickupScale;
+void FUN_0048b510(void *recipient, void *position, void *velocity, f32 scale, f32 lifetime, i32 unused);
+void FUN_0048b320(void *position, void *velocity, f32 scale, f32 lifetime, i32 unused);
+void FUN_0048b8e0(void *position, void *velocity, f32 scale, f32 lifetime, i32 unused);
+
+// from lb1 gameapi/unk_006334c0.cpp
+void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *position, nuvec_s *direction, f32 unused, i32 player_id,
+                f32 speed, f32 lifetime, GameObject_s *owner, i32 random_types, i32 panel) {
+    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+    f32 scale = AreaPickupScale;
+    u32 arcade_flags;
+    Arcade_GetMode(&arcade_flags);
+    if (arcade_flags & 0x10) {
+        coins = torpedoes = 0;
+    }
+    if (world->area && (world->area->flags & 0x104) == 4) {
+        random_types = 0;
+    }
+    i32 to_panel;
+    if (world->current_level->flags & 0x80000) {
+        to_panel = 1;
+        if (player_id == -1) {
+            if (player2) {
+                player_id = qrand() / 32768;
+            } else if (Player[0] && (((PICKUPOWNER_s *)Player[0])->flags1fc & 0x80)) {
+                player_id = 0;
+            } else {
+                player_id = 1;
+            }
+        }
+    } else if (world->area && (world->area->flags & 0x100)) {
+        player_id = qrand() / 32768;
+        to_panel = 1;
+    } else {
+        to_panel = player_id == -1 ? 0 : panel;
+    }
+    if (ChallengeMode || Mission_Active(NULL)) {
+        coins = 0;
+    }
+    if (speed == 1.0f) {
+        speed *= scale;
+    }
+    u8 counts[10];
+    memset(counts, 0, sizeof(counts));
+    if (netclient) {
+        return;
+    }
+    i32 remainder = coins % 10;
+    if (remainder > 0) {
+        coins -= remainder;
+    }
+    if (coins > 512000) {
+        coins = 512000;
+    }
+    if (coins > 0) {
+        PlaySfx("CoinsLand", position);
+    }
+    i32 remaining = coins;
+    i32 type;
+    i32 score;
+    i32 left;
+    i32 i;
+    if (random_types) {
+        while (remaining > 0) {
+            do {
+                type = CoinTab[qrand() / 16384];
+                score = GizmoPickupType[type].score;
+            } while (remaining - score < 0);
+            ++counts[type];
+            remaining -= score;
+        }
+    } else {
+        for (i = 3; remaining > 0; --i) {
+            type = CoinTab[i];
+            score = GizmoPickupType[type].score;
+            for (left = remaining - score; left >= 0; left -= score) {
+                remaining = left;
+                ++counts[type];
+            }
+        }
+    }
+    if (player_id != 0 && player_id != 1) {
+        player_id = -1;
+    }
+    nuvec_s velocity;
+    if (to_panel) {
+        if (coins > 0) {
+            DrawBuildUpTime = (f32)(COINMSGTIME + 1.0);
+        }
+        AddCoinsToPanel(coins, (NUVEC *)position, player_id, speed, (GAMEOBJECT *)owner, random_types, 1);
+    } else {
+        for (i = 0; i < 4; i++) {
+            type = CoinTab[i];
+            for (i32 j = 0; j < counts[type]; j++) {
+                MakePartVector((NUVEC *)&velocity, (NUVEC *)direction, speed);
+                FUN_0048c6f0(type, position, &velocity, lifetime, scale, 1);
+            }
+        }
+    }
+    i32 both_players;
+    if (hearts > 0 && VehicleArea && Player[0] && (((PICKUPOWNER_s *)Player[0])->flags1fc & 0x80) && Player[1] &&
+        (((PICKUPOWNER_s *)Player[1])->flags1fc & 0x80)) {
+        hearts = 2;
+        both_players = 1;
+    } else {
+        both_players = 0;
+    }
+    for (i = 0; i < hearts; i++) {
+        if (to_panel) {
+            velocity = *(nuvec_s *)&v000;
+        } else {
+            MakePartVector((NUVEC *)&velocity, (NUVEC *)direction, speed);
+        }
+        void *recipient = NULL;
+        if (both_players) {
+            recipient = i == 0 ? Player[0] : Player[1];
+        } else if (owner) {
+            recipient = owner;
+        } else {
+            void *eligible[2];
+            i32 count = 0;
+            if (Player[0] && (((PICKUPOWNER_s *)Player[0])->flags1fc & 0x80)) {
+                eligible[count++] = Player[0];
+            }
+            if (Player[1] && (((PICKUPOWNER_s *)Player[1])->flags1fc & 0x80)) {
+                eligible[count++] = Player[1];
+            }
+            if (count > 0) {
+                recipient = eligible[count == 1 ? 0 : qrand() / 32768];
+            }
+        }
+        FUN_0048b510(recipient, position, &velocity, scale, lifetime, 1);
+    }
+    for (i = 0; i < torpedoes; i++) {
+        MakePartVector((NUVEC *)&velocity, (NUVEC *)direction, speed);
+        FUN_0048b320(position, &velocity, scale, lifetime, 1);
+    }
+    if (!(world->current_level->flags & 0x80000)) {
+        for (i = 0; i < powerups; i++) {
+            MakePartVector((NUVEC *)&velocity, (NUVEC *)direction, speed);
+            FUN_0048b8e0(position, &velocity, scale, lifetime, 1);
         }
     }
 }

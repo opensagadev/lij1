@@ -319,9 +319,8 @@ extern "C" {
     typedef struct GAMEAUDIO {                                   // size 0x200
         i32 (*override_footstep_fn)(struct gameobject_s *, i32); // 0x000
         i32 (*check_reverb_fn)(void);                            // 0x004
-        char *sfx_names[84];                                     // 0x008
-        u8 pad158[0x254 - 0x158];
-        i16 sfx_ids[84]; // 0x254
+        char *sfx_names[147];                                    // 0x008
+        i16 sfx_ids[84];                                         // 0x254
     } GAMEAUDIO;
 
     extern struct area_data_s *UTAPAU_ADATA;

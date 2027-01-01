@@ -351,6 +351,115 @@ void GameAISysSetGame(void) {
     }
 }
 
+struct AIACTIONENTRY_s;
+struct AICONDITIONENTRY_s;
+void RegisterAIScriptActions(AIACTIONENTRY_s *);
+char FindStoryCharByName(char *name);
+char SpecialRouteCharacterTypeID(char *name);
+i32 LevelCharacterGlobalID(u8 index);
+i16 FindCharItemByName(i32 a, const char *name);
+extern AIACTIONENTRY_s g_unk0090e040[];
+extern AICONDITIONENTRY_s g_unk0090d6b8[];
+void FUN_00678ea0(AICONDITIONENTRY_s *entries);
+void FUN_0067d570(u8 (*function)(char *));
+void FUN_0067d580(void *function);
+void FUN_0067d590(void *function);
+void FUN_0067d5a0(void *function);
+void FUN_0067d5b0(void *function);
+void FUN_0067d5c0(void *function);
+void FUN_0067d5d0(void *function);
+void FUN_0067d5f0(void *function);
+void FUN_0067d600(void *function);
+void FUN_0067d610(void *function);
+void FUN_0067d6a0(void *function);
+void FUN_0067d6b0(void *function);
+void FUN_0067d6c0(void *function);
+void FUN_0067d6d0(void *function);
+void FUN_0067d640(void *function);
+void FUN_0067d670(void *function);
+void FUN_0067d680(void *function);
+void FUN_0067d690(void *function);
+void FUN_0067d620(void *function);
+void FUN_0067d630(void *function);
+void SetUnk00ad78b8(i32 function);
+void SetUnk00ad78bc(i32 function);
+extern "C" void Indy_GameAISysInit(void);
+extern "C" void StarWars_GameAISysInit(void);
+extern "C" void Batman_GameAISysInit(void);
+char *FUN_00442d90(u8 index);
+char *FUN_00442de0(u8 index);
+i32 FUN_00443050(char *name);
+char *FUN_004431d0(i32 id);
+void *FUN_00443200(i32 id);
+extern "C" void ClearAICreatures(void);
+f32 FUN_00443360(i32 id);
+f32 FUN_00443390(i32 id);
+f32 FUN_004433c0(i32 id);
+f32 FUN_004433f0(i32 id);
+const char *FUN_00442f30(i32 a, i16 b);
+extern const char *(*g_unk00ad78a4)(i32, i16);
+extern i32 (*g_unk00ad78a8)(i32, char *);
+extern i32 g_unk009b5598;
+extern i32 g_unk00935184;
+extern "C" f32 default_path_heighttol;
+extern u8 AiLoadActivationDifficulty;
+extern f32 AiLoadMinimumRespawnTime;
+extern f32 AiLoadMaximumRespawnTime;
+
+void FUN_004e6fc0(void);
+extern "C" void SetScriptErrorLevel(u32);
+
+void FUN_00443bb0(void) {
+    RegisterAIScriptActions(g_unk0090e040);
+    FUN_00678ea0(g_unk0090d6b8);
+    FUN_0067d570((u8(*)(char *))FindStoryCharByName);
+    if (g_unk009b5598 != 0) {
+        FUN_0067d580(SpecialRouteCharacterTypeID);
+    }
+    FUN_0067d590(FUN_00442d90);
+    if (g_unk009b5598 != 0) {
+        FUN_0067d5a0(FUN_00442de0);
+    }
+    FUN_0067d5b0(LevelCharacterGlobalID);
+    FUN_0067d5c0(FUN_00443050);
+    FUN_0067d5d0(FUN_004431d0);
+    FUN_0067d5f0(FUN_00443200);
+    FUN_0067d600(ClearAICreatures);
+    FUN_0067d610(GetCharacterGoalSpeed);
+    FUN_0067d6a0(FUN_00443360);
+    FUN_0067d6b0(FUN_00443390);
+    FUN_0067d6c0(FUN_004433c0);
+    FUN_0067d6d0(FUN_004433f0);
+    FUN_0067d640(FUN_00443710);
+    FUN_0067d670(GameAIActionParseSpeed);
+    FUN_0067d680(FUN_00443850);
+    FUN_0067d690(AIBigJumpToDestination);
+    FUN_0067d620(GameFindAlternativeSpecialObject);
+    FUN_0067d630(GameAPIOBJECTFromObjID);
+    SetUnk00ad78b8((i32)GetNamedAPIObject);
+    SetUnk00ad78bc((i32)FUN_00443600);
+    if (g_unk00935184 != 0) {
+        g_unk00ad78a4 = FUN_00442f30;
+        g_unk00ad78a8 = (i32(*)(i32, char *))FindCharItemByName;
+    }
+    default_path_heighttol = 0.2f;
+    AiLoadActivationDifficulty = 1;
+    AiLoadMinimumRespawnCount = 0;
+    AiLoadMinimumRespawnTime = 0.0f;
+    AiLoadMaximumRespawnCount = 0;
+    AiLoadMaximumRespawnTime = 0.0f;
+    SetScriptErrorLevel(1);
+    AIPathCnxHelperSysInitFn = NULL;
+    if (StartupGameFlag0 != 0) {
+        Indy_GameAISysInit();
+    } else if (StartupGameFlag1 != 0) {
+        StarWars_GameAISysInit();
+    } else {
+        Batman_GameAISysInit();
+    }
+    FUN_004e6fc0();
+}
+
 typedef struct AIACTIONENTRY_s {
     char *name;    // 0x0
     void *eval_fn; // 0x4

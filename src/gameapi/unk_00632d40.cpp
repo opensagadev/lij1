@@ -585,3 +585,90 @@ ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id) {
     plug_gizmotype_id = type_id;
     return &addtype;
 }
+
+extern "C" i32 EdFileReadInt(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+extern "C" u16 EdFileReadUnsignedShort(void);
+extern "C" u8 EdFileReadUnsignedChar(void);
+extern "C" char EdFileReadChar(void);
+extern "C" f32 EdFileReadFloat(void);
+
+// from lb1 gameapi/unk_0066e460.cpp
+i32 Plugs_Load(void *world_ptr, void *unused) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    if (world == NULL || world->plug_sys == NULL || world->plug_sys->count != 0) {
+        return 0;
+    }
+    i32 version = EdFileReadInt();
+    i32 count = EdFileReadInt();
+    world->plug_sys->count = count;
+    PLUG *plug = world->plug_sys->plugs;
+    i32 i = 0;
+    if (i >= world->plug_sys->count) {
+        return 1;
+    }
+    do {
+        plug->b3 = 0;
+        plug->s20 = 0;
+        plug->s24 = 0;
+        u8 c;
+        switch (version) {
+            case 1:
+                EdFileRead(plug->name, 0x10);
+                EdFileReadNuVec(&plug->position);
+                plug->s1c = EdFileReadUnsignedShort();
+                plug->s1e = EdFileReadUnsignedShort();
+                c = EdFileReadUnsignedChar();
+                if ((i8)c <= 0) {
+                    plug->s22 = 0;
+                } else {
+                    plug->s22 = 1 << (c - 1);
+                }
+                break;
+            case 2:
+                EdFileRead(plug->name, 0x10);
+                EdFileReadNuVec(&plug->position);
+                plug->s1c = EdFileReadUnsignedShort();
+                plug->s1e = EdFileReadUnsignedShort();
+                c = EdFileReadUnsignedChar();
+                if ((i8)c <= 0) {
+                    plug->s22 = 0;
+                } else {
+                    plug->s22 = 1 << (c - 1);
+                }
+                plug->s20 = EdFileReadUnsignedShort();
+                break;
+            case 3:
+                EdFileRead(plug->name, 0x10);
+                EdFileReadNuVec(&plug->position);
+                plug->s1c = EdFileReadUnsignedShort();
+                plug->s1e = EdFileReadUnsignedShort();
+                plug->s22 = EdFileReadUnsignedShort();
+                plug->s20 = EdFileReadUnsignedShort();
+                break;
+            case 4:
+                EdFileRead(plug->name, 0x10);
+                EdFileReadNuVec(&plug->position);
+                plug->s1c = EdFileReadUnsignedShort();
+                plug->s1e = EdFileReadUnsignedShort();
+                plug->s22 = EdFileReadUnsignedShort();
+                plug->s20 = EdFileReadUnsignedShort();
+                plug->b3 = EdFileReadChar();
+                break;
+            case 5:
+                EdFileRead(plug->name, 0x10);
+                EdFileReadNuVec(&plug->position);
+                plug->s1c = EdFileReadUnsignedShort();
+                plug->s1e = EdFileReadUnsignedShort();
+                plug->s22 = EdFileReadUnsignedShort();
+                plug->s24 = EdFileReadUnsignedShort();
+                plug->s20 = EdFileReadUnsignedShort();
+                plug->b3 = EdFileReadChar();
+                break;
+        }
+        i++;
+        plug++;
+    } while (i < world->plug_sys->count);
+    return 1;
+}

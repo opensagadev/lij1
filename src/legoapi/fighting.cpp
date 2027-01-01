@@ -44,10 +44,6 @@ static f32 NuCosApprox_005dd2b0(i32 angle) {
     return NuSinApprox(angle + 0x4000);
 }
 
-struct Unk_GameObject50;
-struct Unk_GameObject54;
-struct Unk_GameObject112c;
-
 struct GameObject_s {
     u8 pad0[0x8 - 0x0];
     f32 anim_time;
@@ -136,7 +132,9 @@ struct GameObject_s {
         };
     }; // 0x1370
 
-    u32 flags1374;
+    u32 : 24;
+    u32 invulnerable : 1; // 0x1374 bit 24
+    u32 : 7;
     u8 pad1378[0x13a4 - 0x1378];
     nuvec_s target_velocity;
     u8 pad13b0[0x1498 - 0x13b0];
@@ -147,7 +145,6 @@ struct GameObject_s {
     i16 s162c;
     u8 pad159a[0x15b0 - 0x159a];
 };
-struct GIZMOBLOWUPTYPE_s;
 
 struct GIZMOBLOWUP_s {
     union {
@@ -256,6 +253,62 @@ struct GIZMOBLOWUP_s {
     u16 torpedo_type : 3;
     f32 scale; // 0x124
 };
+
+struct CHARACTERMODEL_s {
+    u8 pad0[0x2 - 0x0];
+    u8 flags; // 0x2
+    u8 pad3[0x8 - 0x3];
+    struct CHARACTERANIM_s **animation_configs;
+    u8 padc[0x6c - 0xc];
+};
+
+struct Unk_GameObject50;
+struct Unk_GameObject54;
+struct GIZMOBLOWUP_s;
+struct Unk_GameObject112c;
+struct GIZMOBLOWUPTYPE_s;
+
+struct CONTEXTOPPONENT_s {
+    GameObject_s *object;  // 0x00
+    GIZMOBLOWUP_s *blowup; // 0x04
+    u8 pad8[0x10 - 0x8];
+};
+typedef struct CONTEXTOPPONENT_s CONTEXTOPPONENT;
+extern "C" struct GameObject_s *ObjOpponent(struct GameObject_s *object, f32 range, f32 extra_radius, i32 allow_untargeted, i32 mode,
+                                            i32 player_filter);
+extern "C" GIZMOBLOWUP_s *GizmoBlowUpOpponent(GameObject_s *obj, f32 range, f32 extra_radius, f32 c, i32 type, i32 e, i32 f, i32 g, i32 h,
+                                              i32 i, i32 j);
+struct CHARACTERANIM_s;
+struct CHARLAYER_s;
+
+struct GameCharData005dd2e0 {
+    u8 pad0[0xf8];
+    u32 flags; // 0xf8
+};
+
+// from lb1 gameapi/unk_00639300.cpp
+void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode, i32 gizmo_first, CONTEXTOPPONENT *ctx) {
+    memset(ctx, 0, sizeof(*ctx));
+    if (gizmo_first == 0) {
+        ctx->object = ObjOpponent(obj, range, extra_radius, 1, mode, 1);
+    }
+    if (ctx->object != NULL) {
+        return;
+    }
+    if ((obj->flags1fc & 0x80) != 0 || gizmo_first != 0) {
+        ctx->blowup = GizmoBlowUpOpponent(obj, range, extra_radius, 0.0f, 4, 0, 0, 0, 0, 1, 0);
+    }
+    if (ctx->blowup == NULL && gizmo_first == 0 &&
+        !(mode == 2 && (((GameCharData005dd2e0 *)((CHARACTERDATA *)obj->p54)->game_character)->flags & 0x80000000) != 0)) {
+        ctx->object = ObjOpponent(obj, range, extra_radius, 1, mode, 2);
+    }
+}
+
+struct Unk_GameObject50;
+struct Unk_GameObject54;
+struct Unk_GameObject112c;
+
+struct GIZMOBLOWUPTYPE_s;
 
 extern "C" i32 NuAtan2D(f32 dx, f32 dy);
 
@@ -415,14 +468,6 @@ struct ANIMPACKET_s {
     }; // 0x42
 
     f32 field_0x44; // 0x44
-};
-
-struct CHARACTERMODEL_s {
-    u8 pad0[0x2 - 0x0];
-    u8 flags; // 0x2
-    u8 pad3[0x8 - 0x3];
-    struct CHARACTERANIM_s **animation_configs;
-    u8 padc[0x6c - 0xc];
 };
 
 struct CHARACTERANIM_s {
@@ -751,6 +796,49 @@ void FUN_005ddea0(GameObject_s *object) {
     object->weapon_scale_state = 0;
 }
 
+// from lb1 gameapi/unk_00639300.cpp
+void FUN_005dded0(GameObject_s *object) {
+    if (g_unk00935184 != 0) {
+        return;
+    }
+    char context = object->b9db;
+    if (context != -1 && (context == LEGOCONTEXT_WEAPONOUT || context == LEGOCONTEXT_WEAPONIN)) {
+        return;
+    }
+    i32 anim = CurrentAnim((ANIMPACKET_s *)&object->anim_time);
+    if (anim == -1) {
+        return;
+    }
+    u32 f = ((struct CHARACTERMODEL_s *)object->p50)->animation_configs[anim]->flags;
+    if (f & 0x100000) {
+        if (!(object->weapon_scale > 0.0f)) {
+            return;
+        }
+        if (object->anim_flags & 4) {
+            if (object->anim_blending != 0) {
+                FastWeaponIn(object, 0);
+                return;
+            }
+        } else if (object->weapon_scale_state == 2) {
+            return;
+        }
+        SetWeaponIn(object);
+    } else if (f & 0x200000) {
+        if (!(object->weapon_scale < 1.0f)) {
+            return;
+        }
+        if (object->anim_flags & 4) {
+            if (object->anim_blending != 0) {
+                FastWeaponOut(object, 0);
+                return;
+            }
+        } else if (object->weapon_scale_state == 1) {
+            return;
+        }
+        SetWeaponOut(object);
+    }
+}
+
 // from lb1 gameapi/unk_00639330.cpp
 void FUN_005ddfb0(Obj005ddfb0 *o) {
     if (g_unk00935184 != 0) {
@@ -827,6 +915,70 @@ i32 CanStepBack(GAMEOBJECT *object) {
         return 1;
     }
     return 0;
+}
+
+struct CHARLAYER_s;
+
+struct GameCharData005de200 {
+    u8 pad0[0xf0];
+    u32 flags; // 0xf0
+};
+
+f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
+extern "C" f32 NuFsqrt(f32 f);
+static f32 NuCosApprox(i32 angle);
+
+// from lb1 gameapi/unk_00639300.cpp
+i32 StepBackFromTarget(GameObject_s *object) {
+    nuvec_s *target_position;
+    GIZMOBLOWUP_s *blowup = object->blowup_target;
+    f32 inner_distance;
+    f32 outer_distance;
+    f32 speed;
+    f32 distance_squared;
+    f32 blend;
+    if (blowup != 0) {
+        target_position = &blowup->mid_position;
+        if ((LEGOCONTEXT_COMBO != -1 && object->b9db == LEGOCONTEXT_COMBO) ||
+            (LEGOCONTEXT_JUMP != -1 && object->b9db == LEGOCONTEXT_JUMP && object->action_movement_state == 3)) {
+            inner_distance = object->collision_radius * 1.75 + blowup->fb4;
+            outer_distance = object->collision_radius * 2.25 + blowup->fb4;
+        } else {
+            inner_distance = object->collision_radius * 0.75 + blowup->fb4;
+            outer_distance = object->collision_radius * 1.25 + blowup->fb4;
+        }
+    } else {
+        if ((((GameCharData005de200 *)((CHARACTERDATA *)object->p54)->game_character)->flags & 0x8000) == 0 || object->force_target == 0) {
+            return 0;
+        }
+        if ((LEGOCONTEXT_COMBO == -1 || object->b9db != LEGOCONTEXT_COMBO) &&
+            (LEGOCONTEXT_JUMP == -1 || object->b9db != LEGOCONTEXT_JUMP || object->action_movement_state != 3)) {
+            return 0;
+        }
+        target_position = &object->force_target->v80;
+        inner_distance = object->radius * 1.75 + object->force_target->radius;
+        outer_distance = object->radius * 2.25 + object->force_target->radius;
+    }
+    if (target_position == 0) {
+        return 0;
+    }
+    speed = AnimSpeedZ(((struct CHARACTERMODEL_s *)object->p50), object->s9d0);
+    if (speed == 0.0f) {
+        return 0;
+    }
+    distance_squared = NuVecXZDistSqr(&object->v80, target_position, 0);
+    if (distance_squared >= outer_distance * outer_distance) {
+        return 0;
+    }
+    if (inner_distance * inner_distance >= distance_squared) {
+        blend = 1.0f;
+    } else {
+        blend = 1.0f - (NuFsqrt(distance_squared) - inner_distance) / (outer_distance - inner_distance);
+    }
+    speed = (-speed - speed) * blend + speed;
+    object->target_velocity.x = NuSinApprox(object->movement_facing_angle) * speed;
+    object->target_velocity.z = speed * NuCosApprox(object->movement_facing_angle);
+    return 1;
 }
 
 struct Unk0063a2f0Def {
@@ -948,4 +1100,206 @@ void FUN_005de580(char *obj) {
             *(i8 *)(obj + 0x9c5) = -1;
         }
     }
+}
+
+extern i32 g_unk00933c2c;
+extern i32 g_unk00acc2f4;
+extern void (*g_unk00acc300)(GameObject_s *, GameObject_s *);
+extern i32 (*g_unk00acc2f8)(GameObject_s *, GameObject_s *);
+u32 Cheats_CheckFlags(u32 flags);
+struct CHARLAYER_s;
+
+struct GAMECHARACTERDATA_s {
+    u8 pad0[0x58];
+    f32 run_speed; // 0x58
+    u8 pad5c[0xf0 - 0x5c];
+    u32 flags13c; // 0xf0
+    u8 padf4[0xfc - 0xf4];
+    u32 flags148; // 0xfc
+    u8 pad100[0x162 - 0x100];
+    u16 sfx_punch_hit; // 0x162
+};
+
+struct CHARCONTEXTINFO_s {
+    u8 pad0[0x8 - 0x0];
+    u64 flags; // 0x08
+};
+struct Objlb1x005dfb30;
+i32 CannotKill(Objlb1x005dfb30 *obj);
+extern i32 g_unk00acc2cc;
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 flags, i32 probe, i32 ignored);
+i32 ObjHitObj_Flags(GameObject_s *object);
+extern i32 g_unk00acc304;
+extern i32 g_unk00acc308;
+
+struct COINPACKET_s {
+    u32 coins;              // 0x00
+    f32 scale;              // 0x04
+    u16 lastcoin;           // 0x08
+    u8 active;              // 0x0a
+    u8 field_0xb;           // 0x0b
+    f32 double_score_timer; // 0x0c
+};
+
+extern u8 *g_unk00aae224;
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage, GameObject_s *obj, i32 c);
+struct nupad_s;
+
+struct GAMEPAD_s {
+    union {
+        struct FRAME_PAD *bound_pad; // 0x00
+        struct nupad_s *pad;         // 0x00, the same pad: what NewRumble takes
+    }; // 0x00
+
+    u32 buttons_held;              // 0x04
+    u32 buttons_pressed;           // 0x08
+    u32 left_held;                 // 0x0c
+    u32 left_pressed;              // 0x10
+    u32 left_previous;             // 0x14
+    u32 right_held;                // 0x18
+    u32 right_pressed;             // 0x1c
+    u32 right_previous;            // 0x20
+    u8 input_ready;                // 0x24
+    u8 input_mode;                 // 0x25
+    u16 input_angle;               // 0x26
+    f32 input_magnitude;           // 0x28
+    f32 input_direction_z;         // 0x2c
+    f32 input_direction_x;         // 0x30
+    f32 animation_input_magnitude; // 0x34
+    f32 previous_input_magnitude;  // 0x38
+    f32 waggle_magnitude;          // 0x3c
+    RUMBLE_PACKET_RESOURCE rumble; // 0x40
+    struct nuvec_s *operator_data; // 0x54
+    u16 previous_input_angle;      // 0x58
+
+    union { // size 0x2
+        u16 runtime_flags;
+        u8 b5a; // 0x5a low byte
+
+        struct {                       // size 0x2
+            u16 allocated : 1;         // 0x5a:0 (GamePad_Allocate)
+            u16 : 2;                   // 0x5a:1
+            u16 waggle : 1;            // 0x5a:3 (GAMEPAD_WAGGLE)
+            u16 forced : 1;            // 0x5a:4, ForcePushed_MoveCode
+            u16 : 1;                   // 0x5a:5
+            u16 magnitude_changed : 1; // 0x5a:6
+            u16 : 9;                   // 0x5a:7
+        };
+    }; // 0x5a
+
+    u16 animation_input_angle; // 0x5c
+};
+
+extern "C" void GameCam_HitJudder(void);
+extern void *g_unk00acc2fc;
+
+// from lb1 gameapi/unk_00639300.cpp
+nuvec_s *FUN_005de5e0(GameObject_s *attacker, GameObject_s *target, f32 unused, f32 gap) {
+    nuvec_s *hit_position = NULL;
+    i32 hit_flag = 0;
+    attacker->context_variant_flags |= 0x40;
+    if (g_unk00acc2f4 && (attacker->flags1fc & 0x80) && g_unk00933c2c != -1 && attacker->b9db == g_unk00933c2c &&
+        ((struct CHARACTERMODEL_s *)attacker->p50)->animation_configs[attacker->s9d0] != NULL) {
+        attacker->attack_locator = ((struct CHARACTERMODEL_s *)attacker->p50)->animation_configs[attacker->s9d0]->locator;
+    }
+
+    if (target != NULL) {
+        if ((target->flags1fc & 1) && (target->flags1fc & 0x1000) && (u8)target->b257 == 0 &&
+            !(attacker->collision_max.y < target->collision_min.y) && !(attacker->collision_min.y > target->collision_max.y)) {
+            if (LEGOCONTEXT_HOLD != -1 && target->b9db == LEGOCONTEXT_HOLD) {
+                NewBlockAction((struct gameobject_s *)target);
+                hit_position = &target->v80;
+                if (g_unk00acc300 != NULL) {
+                    g_unk00acc300(attacker, target);
+                }
+            } else if ((target->flags1fc & 0x80) &&
+                       ((g_unk00933c2c != -1 && target->b9db == g_unk00933c2c &&
+                         !(((CHARACTERDATA *)attacker->p54)->model_flags & 0x40000000)) ||
+                        (LEGOCONTEXT_JUMP != -1 && target->b9db == LEGOCONTEXT_JUMP && attacker->action_movement_state == 3))) {
+            } else if (ObjOpponentStillThere((struct gameobject_s *)attacker, (struct gameobject_s *)target, gap)) {
+                i32 damage = 1;
+                if (g_unk00acc2f8 != NULL) {
+                    damage = g_unk00acc2f8(attacker, target);
+                }
+                if (damage != -1 && Cheats_CheckFlags(0x800) != 0) {
+                    damage *= 2;
+                }
+                if (((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)attacker->p54)->game_character)->flags13c & 0x800000) {
+                    damage = -1;
+                }
+                if (!(((struct CHARCONTEXTINFO_s *)CInfo)[target->b9db].flags & 0x80)) {
+                    if (!ObjBlocking(target) && !CannotKill((Objlb1x005dfb30 *)target)) {
+                        if (((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)attacker->p54)->game_character)->sfx_punch_hit != 0xffff) {
+                            GameAudio_PlaySfxById(
+                                (i16)((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)attacker->p54)->game_character)->sfx_punch_hit,
+                                &target->v80, 0, 0);
+                            g_unk00acc2cc = 1;
+                        }
+                        ObjHitObj(attacker, target, damage, ObjHitObj_Flags(attacker) | 0x40, 0, 1);
+                    } else {
+                        NewRumble((nupad_s *)((struct GAMEPAD_s *)attacker->p112c)->bound_pad, 0.5f, 0);
+                        NewRumble((nupad_s *)((struct GAMEPAD_s *)target->p112c)->bound_pad, 0.5f, 0);
+                        if (!(((struct CHARCONTEXTINFO_s *)CInfo)[target->b9db].flags & 0x80000000)) {
+                            target->movement_facing_angle = NuAtan2D(attacker->v80.x - target->v80.x, attacker->v80.z - target->v80.z);
+                        }
+                    }
+                    hit_position = &target->v80;
+                }
+                if (!(target->flags1fc & 2)) {
+                    f32 impulse = ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)target->p54)->game_character)->run_speed;
+                    if (attacker->scaled_radius > 1.0f) {
+                        impulse /= attacker->scaled_radius;
+                    }
+                    u16 angle = attacker->movement_facing_angle;
+                    if (attacker->context_variant_flags & 0x80) {
+                        angle += 0x8000;
+                    }
+                    target->velocity.x += NuSinApprox(angle) * impulse;
+                    target->velocity.z += NuCosApprox(angle) * impulse;
+                }
+                if (attacker->big_jump_animation < 0xff && attacker->action_movement_state == 1 && (attacker->flags1fc & 0x80) &&
+                    target->b24c == -1 && !(target->f1498 > 0.0f) && !(target->invulnerable) &&
+                    ((g_unk00acc304 &&
+                      (((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)attacker->p54)->game_character)->flags148 & 0x400)) ||
+                     (g_unk00acc308 &&
+                      (((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)attacker->p54)->game_character)->flags148 & 0x800)))) {
+                    attacker->big_jump_animation++;
+                    hit_flag = 1;
+                    if (g_unk00aae224 != NULL && attacker->big_jump_animation > *g_unk00aae224) {
+                        *g_unk00aae224 = attacker->big_jump_animation;
+                    }
+                }
+            } else if (((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)attacker->p54)->game_character)->sfx_punch_hit != 0xffff) {
+                GameAudio_PlaySfxById((i16)((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)attacker->p54)->game_character)->sfx_punch_hit,
+                                      &attacker->v80, 0, 0);
+            }
+        }
+    } else {
+        GIZMOBLOWUP_s *blowup = attacker->blowup_target;
+        if (blowup != NULL && !(blowup->flags & 1) && (blowup->flags & 0x4000) && (blowup->flags & 0x800000) &&
+            !(attacker->collision_max.y < blowup->bounds_min.y) && !(attacker->collision_min.y > blowup->bounds_max.y)) {
+            AlertSurroundingCreatures((struct gameobject_s *)attacker, &attacker->v80);
+            hit_position = &attacker->blowup_target->mid_position;
+            if (GizmoBlowupBlowup(attacker->blowup_target, 1, 1, 1, NULL, 1)) {
+                NewBuzz((nupad_s *)((struct GAMEPAD_s *)attacker->p112c)->bound_pad, 0.1f, 0);
+            }
+            NewRumble((nupad_s *)((struct GAMEPAD_s *)attacker->p112c)->bound_pad, 0.5f, 0);
+        }
+    }
+
+    if (attacker->action_movement_state == 1 && hit_flag == 0) {
+        attacker->big_jump_animation = 0;
+    }
+    if (hit_position != NULL) {
+        attacker->flags128c |= 0x400;
+        if (attacker->flags1fc & 0x80) {
+            GameCam_HitJudder();
+        }
+    } else {
+        attacker->flags128c &= ~0x400;
+    }
+    if ((*(void (*(*))(GameObject_s *, nuvec_s *)) & g_unk00acc2fc) != NULL) {
+        (*(void (*(*))(GameObject_s *, nuvec_s *)) & g_unk00acc2fc)(attacker, hit_position);
+    }
+    return hit_position;
 }

@@ -1006,6 +1006,7 @@ static __inline Unk00ad1080 *SCSlot_Alloc() {
 }
 
 extern i32 g_unk00966720;
+extern i32 g_unk009c48d4;
 extern i16 g_unk0096197c;
 extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out);
 extern i16 LEGOACT_SUPERCARRY_IDLE;
@@ -1042,11 +1043,12 @@ static char *FUN_0061baf0(GameObject_s *obj, char *w, char *p2) {
             }
             u32 fl = OF(e, u32, 0xa0);
             if ((fl & 1) == 0 && (fl & 0x800000) != 0 && (fl & 0x4000) != 0 && (fl & 0x8000) != 0 && (OF(e, u16, 0xa8) & 5) != 0 &&
+                ((OF(e, u32, 0xa4) & 0x20) == 0 || g_unk009c48d4 != 0) &&
                 (OF(e, i16, 0x10e) == -1 || OF(obj, i16, 0x1514) != OF(e, i16, 0x10e))) {
-                u32 pf = OF(OF(OF(obj, void *, 0x54), void *, 0x24), u32, 0x148);
+                void *character = OF(OF(obj, void *, 0x54), void *, 0x24);
                 void *it;
-                if (((pf & 0x80000000) == 0 || (OF(e, u16, 0xa8) & 4) == 0) &&
-                    ((pf & 0x200) == 0 || (OF(obj, u32, 0x137c) & 0x100000) != 0 ||
+                if (((OF(character, u32, 0xfc) & 0x800000) == 0 || (OF(e, u16, 0xa8) & 4) == 0) &&
+                    ((OF(character, u32, 0xf8) & 0x80000000) == 0 || (OF(obj, u32, 0x137c) & 0x100000) != 0 ||
                      (it = PlayerItemType_FindFromIx(OF(OF(e, char *, 0xb0), i8, 0x106))) == 0 || (OF(it, u64, 0x30) & 0x200000) == 0) &&
                     ((OF(e, u8, 0xa8) & 4) == 0 || (it = PlayerItemType_FindFromIx(OF(OF(e, char *, 0xb0), i8, 0x106))) == 0 ||
                      PlayerItems_DontPickUpItemType(obj, (PLAYERITEMTYPE_s *)it) == 0) &&
@@ -1076,7 +1078,7 @@ static char *FUN_0061baf0(GameObject_s *obj, char *w, char *p2) {
     }
     if (Player[0] != 0 && Player[1] != 0 && ((void *)obj == Player[0] || (void *)obj == (void *)Player[1])) {
         void *o = (void *)Player[OF(obj, i8, 0x24c) == 0];
-        if (OF(o, i8, 0x9db) == LEGOCONTEXT_SUPERCARRY) {
+        if (OF(o, i8, 0x9c5) == LEGOCONTEXT_SUPERCARRY) {
             e = OF(o, char *, 0x9a8);
             if ((OF(e, u8, 0xa8) & 2) != 0) {
                 f32 d = NuVecDistSqr((nuvec_s *)(e + 0x58), (nuvec_s *)((char *)obj + 0x80), &dv);
@@ -1098,12 +1100,6 @@ char *Unk_InlineUser_0061baf0(GameObject_s *obj, char *w, char *p2) {
 }
 
 #define OF(o, T, off) (*(T *)((char *)(o) + (off)))
-
-static i32 SuperCarry_Walk(GameObject_s *obj, u16 angle, f32 speed) {
-    OF(obj, nuvec_s, 0x13a4).x = NuSinApprox(angle) * speed;
-    OF(obj, nuvec_s, 0x13a4).z = NuCosApprox(angle) * speed;
-    return 0;
-}
 
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 extern i16 LEGOACT_SUPERCARRY_WALK;
@@ -1129,9 +1125,15 @@ i32 FUN_0061be20(GameObject_s *obj, f32 speed, u16 target) {
                 half = OF(OF(OF(obj, void *, 0x54), void *, 0x24), f32, 0x58) * 0.5f;
                 if (speed > 0.0f) {
                     if (dist > s->f4 + 0.12f) {
-                        return SuperCarry_Walk(obj, NuAtan2D(-d.x, -d.z), half);
+                        u16 angle = NuAtan2D(-d.x, -d.z);
+                        OF(obj, nuvec_s, 0x13a4).x = NuSinApprox(angle) * half;
+                        OF(obj, nuvec_s, 0x13a4).z = NuCosApprox(angle) * half;
+                        return 0;
                     } else if (s->f4 + 0.1f > dist) {
-                        return SuperCarry_Walk(obj, NuAtan2D(d.x, d.z), half);
+                        u16 angle = NuAtan2D(d.x, d.z);
+                        OF(obj, nuvec_s, 0x13a4).x = NuSinApprox(angle) * half;
+                        OF(obj, nuvec_s, 0x13a4).z = NuCosApprox(angle) * half;
+                        return 0;
                     } else {
                         OF(obj, nuvec_s, 0x13a4).x = NuSinApprox(OF(obj, GAMEPAD_s *, 0x1114)->input_angle) * half;
                         OF(obj, nuvec_s, 0x13a4).z = NuCosApprox(OF(obj, GAMEPAD_s *, 0x1114)->input_angle) * half;
@@ -1147,9 +1149,15 @@ i32 FUN_0061be20(GameObject_s *obj, f32 speed, u16 target) {
                 dist = NuFabs(NuVecDist((nuvec_s *)((char *)obj + 0x80), (nuvec_s *)((char *)other + 0x80), &d));
                 half = OF(OF(OF(obj, void *, 0x54), void *, 0x24), f32, 0x58) * 0.5f;
                 if (dist > s->f4 + 0.12f) {
-                    return SuperCarry_Walk(obj, NuAtan2D(-d.x, -d.z), half);
+                    u16 angle = NuAtan2D(-d.x, -d.z);
+                    OF(obj, nuvec_s, 0x13a4).x = NuSinApprox(angle) * half;
+                    OF(obj, nuvec_s, 0x13a4).z = NuCosApprox(angle) * half;
+                    return 0;
                 } else if (s->f4 + 0.1f > dist) {
-                    return SuperCarry_Walk(obj, NuAtan2D(d.x, d.z), half);
+                    u16 angle = NuAtan2D(d.x, d.z);
+                    OF(obj, nuvec_s, 0x13a4).x = NuSinApprox(angle) * half;
+                    OF(obj, nuvec_s, 0x13a4).z = NuCosApprox(angle) * half;
+                    return 0;
                 } else if (OF(other, GAMEPAD_s *, 0x1114)->input_magnitude == 0.0f) {
                     OF(obj, nuvec_s, 0x13a4).x = 0.0f;
                     OF(obj, nuvec_s, 0x13a4).y = 0.0f;
@@ -1508,4 +1516,245 @@ i32 FUN_0061def0(Unk646ee0Obj *obj) {
         }
     }
     return 0;
+}
+
+struct GIZMOBLOWUPTYPE_s {
+    nuhspecial_s emit_specials[4]; // 0x00
+    nuhspecial_s animated_special; // 0x30
+    nuhspecial_s decal_special;    // 0x3c
+    nuhspecial_s shadow_special;   // 0x48
+    nuhspecial_s burst_special;    // 0x54
+    u8 pad60[0x78 - 0x60];
+    f32 f78;                   // 0x78
+    u32 animation_flags;       // 0x7c
+    i32 effect_flags;          // 0x80
+    f32 f84;                   // 0x84
+    f32 animation_start_frame; // 0x88
+    f32 animation_end_frame;   // 0x8c
+    f32 animation_base_frame;  // 0x90
+    f32 f94;                   // 0x94
+    f32 f98;                   // 0x98
+    f32 f9c;                   // 0x9c
+    u8 pada0[0xa4 - 0xa0];
+    i16 particle_types[9];          // 0xa4
+    u16 count;                      // 0xb6
+    u8 anti_node_data[0xdc - 0xb8]; // 0xb8
+    char name[0x20];                // 0xdc
+    u8 bfc;                         // 0xfc
+    u8 bfd;                         // 0xfd
+    u8 bfe;                         // 0xfe
+    i8 bff;                         // 0xff
+    u8 b100;                        // 0x100
+    u8 pad101[0x102 - 0x101];
+    i16 sfx0; // 0x102
+    i16 sfx1; // 0x104
+    i8 b106;  // 0x106
+    u8 pad107[0x10c - 0x107];
+};
+
+extern u32 g_unk00ad1ca0;
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask);
+extern u32 g_unk00935634;
+
+// from lb1 gameapi/unk_00642660.cpp
+void FUN_0061c6b0(GameObject_s *obj, i32 unused) {
+    GIZMOBLOWUP_s *item = ((GIZMOBLOWUP_s *)obj->techno);
+    nuvec_s out;
+    nuvec_s add;
+    nuvec_s diff;
+    nuvec_s mx;
+    nuvec_s mn;
+    nuvec_s pt;
+    if (LEGOCONTEXT_SUPERCARRY == -1) {
+        return;
+    }
+    if (obj->b9db != LEGOCONTEXT_SUPERCARRY) {
+        return;
+    }
+    if (item == 0) {
+        return;
+    }
+    if (obj->b9d9 == 0) {
+        return;
+    }
+    nuvec_s *pos = &obj->v80;
+    FUN_0061adf0((char *)obj, &out.x, &add.x);
+    NuSpecialGetBounds(&item->type->animated_special, &mn, &mx);
+    pt.y = mn.y;
+    if (obj->start_angle != 0 && obj->start_angle != 0x8000) {
+        f32 t;
+        NuVecRotateY(&mn, &mn, 0x4000);
+        NuVecRotateY(&mx, &mx, 0x4000);
+        t = mn.z;
+        mn.z = mx.z;
+        mx.z = t;
+    }
+    g_unk00ad1ca0 = g_unk00ad1ca0 + 1;
+    switch (g_unk00ad1ca0 % 3) {
+        case 0:
+            pt.x = mn.x;
+            pt.z = (mx.z - mn.x) * (f64)0.65f + mn.z;
+            break;
+        case 1:
+            pt.x = mx.x;
+            pt.z = (mx.z - mn.x) * (f64)0.65f + mn.z;
+            break;
+        case 2:
+            pt.x = (mx.x - mn.x) * 0.5 + mn.x;
+            pt.z = mx.z * (f64)1.2f;
+            break;
+    }
+    NuVecRotateY(&pt, &pt, -obj->start_angle);
+    NuVecMtxTransform(&pt, &pt, (numtx_s *)item);
+    NuVecAdd(&pt, &pt, &add);
+    PushAway(&add, 0.1f, 0, 0, 0, (i32)obj, 10.0f, 5);
+    if (obj->flags1fc & 0x80) {
+        NuVecSub(&diff, &pt, pos);
+        NuVecMag(&diff);
+        if (NewRayCastScaleYMask(&obj->v80, &diff, 0.0f, 1.0f, 0, g_unk00935634 | 0x1f) != 0) {
+            NuVecAdd(&diff, pos, &diff);
+            PushAway(&diff, 10.0f, 0, 0, (i32)obj, 0, 10.0f, 1);
+        }
+    }
+}
+
+struct CHARLAYER_s;
+struct CHARACTERANIM_s;
+extern GameObject_s *player;
+extern GameObject_s *player2;
+struct Unk5f5320TgtA;
+struct Unk5f5320TgtB;
+i32 FUN_005d9390(GameObject_s *obj, struct Unk5f5320TgtA *a, struct Unk5f5320TgtB *b);
+static __inline Unk00ad1080 *SCSlot_Alloc();
+extern i16 g_unk00934a64;
+extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out);
+extern i16 LEGOACT_SUPERCARRY_IDLE;
+
+#include "lb1/legogame/worldinfo_unk.h"
+extern "C" i32 NuStrICmp(char *a, char *b);
+extern struct LEVELDATA_s *g_unk009c38b8;
+
+typedef struct BLOWUPPLUG_s {
+    u8 gap0[0x28 - 0x0];
+    i32 blowup_ix; // 0x28
+    u8 gap2c[0x40 - 0x2c];
+} BLOWUPPLUG;
+
+struct PLUGSYS_s {
+    BLOWUPPLUG *plugs; // 0x00
+    i32 count;         // 0x04
+};
+
+// from lb1 gameapi/unk_00642660.cpp
+void SuperCarry_Start(GameObject_s *obj, GIZMOBLOWUP_s *blowup, i32 immediate) {
+    f32 f = 0.0f;
+    Unk00ad1080 *s = 0;
+    i32 idx = -1;
+    i32 angle;
+    if ((obj->p54->p24->flags148 & 0x800000) && (blowup->sa8 & 4)) {
+        return;
+    }
+    obj->flags9e4 &= 0xbfffffff;
+    GameObject_s *other = player;
+    if (other == obj) {
+        other = player2;
+    }
+    if (!(blowup->sa8 & 2) && other && other->b9db == LEGOCONTEXT_SUPERCARRY && (GIZMOBLOWUP_s *)other->techno == blowup) {
+        return;
+    }
+    if (FUN_005d9390(obj, (Unk5f5320TgtA *)blowup, 0)) {
+        return;
+    }
+    if (blowup->sa8 & 2) {
+        s = (Unk00ad1080 *)Unk_00619a40(blowup);
+        if (s) {
+            if (s->p[0]) {
+                if (s->p[1]) {
+                    return;
+                }
+            }
+            idx = (s->p[0] == 0);
+        } else {
+            s = (Unk00ad1080 *)SCSlot_Alloc();
+            if (s == 0) {
+                return;
+            }
+            s->active = 1;
+            s->p[0] = obj;
+            s->blowup = (void *)blowup;
+        }
+    }
+    if (idx != -1) {
+        angle = s->p[idx]->start_angle;
+    } else {
+        angle = (u16)NuAtan2D(((numtx_s *)blowup)->m20, ((numtx_s *)blowup)->m22);
+    }
+    if (g_unk00938980) {
+        u16 r = FUN_00619b80((char *)obj, &blowup->type->animated_special, angle, &obj->external_force.x, &obj->v958.x,
+                             (i16 *)&obj->start_angle, &f);
+        if (idx == -1) {
+            (*(u16 *)&obj->facing_angle) = r - obj->start_angle;
+        } else {
+            (*(u16 *)&obj->facing_angle) = -(*(u16 *)&s->p[idx]->facing_angle);
+            obj->start_angle = -s->p[idx]->start_angle;
+        }
+    } else {
+        NuMtxRotateY((numtx_s *)blowup, 0x8000 - (*(u16 *)&obj->facing_angle));
+        obj->external_force = *(nuvec_s *)&((numtx_s *)blowup)->m00;
+        obj->v958 = *(nuvec_s *)&((numtx_s *)blowup)->m10;
+        obj->v964 = *(nuvec_s *)&((numtx_s *)blowup)->m20;
+    }
+    if (s) {
+        if (idx != -1) {
+            s->p[idx == 0] = obj;
+            s->busy = 1;
+        } else {
+            s->f4 = f;
+        }
+    }
+    obj->b9db = (u8)LEGOCONTEXT_SUPERCARRY;
+    obj->flags9e4 &= 0xff7fffbf;
+    obj->force_target = 0;
+    obj->b9df = 0;
+    obj->techno = (struct TECHNO_s *)blowup;
+    blowup->flags &= 0xefffffff;
+    if (WORLD->current_level == g_unk009c38b8 && NuStrICmp(blowup->name, "woodenbucket7") == 0 && WORLD != NULL &&
+        WORLD->plug_sys != NULL) {
+        BLOWUPPLUG *plug = WORLD->plug_sys->plugs;
+        if (plug != NULL) {
+            i32 i;
+            for (i = 0; i < WORLD->plug_sys->count; i++, plug++) {
+                if (plug->blowup_ix != -1 && plug->blowup_ix < WORLD->gizmo_blowup_count &&
+                    blowup == &WORLD->gizmo_blowups[plug->blowup_ix]) {
+                    plug->blowup_ix = -1;
+                    break;
+                }
+            }
+        }
+    }
+    f32 *pos = &((GIZMOBLOWUP_s *)obj->techno)->mid_position.x;
+    if (immediate == 0 && g_unk00934a64 != -1 && ((CHARACTERMODEL_s *)obj->p50)->model_data_b[g_unk00934a64] != 0) {
+        obj->b9d9 = 0;
+        obj->s9d0 = g_unk00934a64;
+        f32 d = AnimDuration(obj->type15b0, obj->s9d0, 0.0f, 0.0f, 1);
+        obj->f98c = d;
+        if (d <= 0.0f) {
+            obj->f98c = 0.5f;
+        }
+        (*(u16 *)&obj->facing_angle) = NuAtan2D(pos[0] - obj->v80.x, pos[2] - obj->v80.z);
+    } else {
+        obj->b9d9 = 2;
+        obj->s9d0 = LEGOACT_SUPERCARRY_IDLE;
+        obj->f98c = 0.0f;
+        if (immediate == 0) {
+            if (!(blowup->sa8 & 2) || idx != -1) {
+                SuperCarry_PickUpBlowUp(obj);
+            }
+        }
+    }
+    if (obj->p54->p24->flags13c & 0x100) {
+        obj->f988 = obj->p54->p24->turn_rate;
+    } else {
+        obj->f988 = 0.5f;
+    }
 }

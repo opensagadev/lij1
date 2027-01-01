@@ -506,6 +506,349 @@ i32 NewPlayerCharacter(char *object, i32 id, i32 old_id, i32 unused);
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
 extern void (*Player_ToggledCharacterFn)(GameObject_s *, i32);
 
+typedef struct GAMECHARACTERDATA_s {
+    u8 pad0[0x64 - 0x0];
+    f32 hover_height;
+    u8 pad68[0xf0 - 0x68];
+    u32 flags13c; // 0xf0
+    u8 padf4[0xf8 - 0xf4];
+    u32 flags144; // 0xf8
+    u32 flags148; // 0xfc
+    u8 pad100[0x1cc - 0x100];
+} GCDATA;
+
+i32 Customiser_GetSlotState_005f2af0(i32 i);
+struct CHARACTERANIM_s;
+
+struct CHARACTERDATA {
+    i32 name_id; // 0x00
+
+    union {
+        u32 model_flags; // 0x04
+        u8 b4;           // 0x04 low byte
+
+        struct {
+            u32 : 5;
+            u32 protocol : 1; // 0x04 bit 5
+            u32 : 7;
+            u32 vehicle : 1; // 0x04 bit 13
+            u32 : 5;
+            u32 untargetable : 1; // 0x04 bit 19
+        };
+    }; // 0x04
+
+    char *dir;                             // 0x08
+    char *file;                            // 0x0c
+    CHARACTERANIM_s *animations;           // 0x10
+    i16 animation_count;                   // 0x14
+    i16 icon_model;                        // 0x16
+    void (*move_fn)(GameObject_s *object); // 0x18
+    void *animate_fn;                      // 0x1c
+    void *post_animate_fn;                 // 0x20
+    GAMECHARACTERDATA_s *game_character;   // 0x24
+    void *effects;                         // 0x28
+    f32 scaled_radius;                     // 0x2c
+    f32 collision_radius;                  // 0x30
+    f32 bottom;                            // 0x34
+    f32 top;                               // 0x38
+    f32 model_scale;                       // 0x3c
+    u32 ai_path_capabilities;              // 0x40
+    u32 extra_flags;                       // 0x44
+};
+struct GAMEPAD_s;
+i32 GetUnk009084e0(void);
+extern u32 g_unk0093313c;
+
+typedef struct RUMBLE_PACKET_RESOURCE { // size 0x14
+
+    union { // size 0x4
+        u8 unknown_00[4];
+        f32 intensity;
+    }; // 0x00
+
+    f32 amount; // 0x04
+
+    union { // size 0x4
+        u8 unknown_08[4];
+        f32 decay_duration;
+    }; // 0x08
+
+    f32 duration; // 0x0c
+    u8 active;    // 0x10
+} RUMBLE_PACKET_RESOURCE;
+
+struct GAMEPAD_s {
+    union {
+        struct FRAME_PAD *bound_pad; // 0x00
+        struct nupad_s *pad;         // 0x00, the same pad: what NewRumble takes
+    }; // 0x00
+
+    u32 buttons_held;              // 0x04
+    u32 buttons_pressed;           // 0x08
+    u32 left_held;                 // 0x0c
+    u32 left_pressed;              // 0x10
+    u32 left_previous;             // 0x14
+    u32 right_held;                // 0x18
+    u32 right_pressed;             // 0x1c
+    u32 right_previous;            // 0x20
+    u8 input_ready;                // 0x24
+    u8 input_mode;                 // 0x25
+    u16 input_angle;               // 0x26
+    f32 input_magnitude;           // 0x28
+    f32 input_direction_z;         // 0x2c
+    f32 input_direction_x;         // 0x30
+    f32 animation_input_magnitude; // 0x34
+    f32 previous_input_magnitude;  // 0x38
+    f32 waggle_magnitude;          // 0x3c
+    RUMBLE_PACKET_RESOURCE rumble; // 0x40
+    struct nuvec_s *operator_data; // 0x54
+    u16 previous_input_angle;      // 0x58
+
+    union { // size 0x2
+        u16 runtime_flags;
+        u8 b5a; // 0x5a low byte
+
+        struct {                       // size 0x2
+            u16 allocated : 1;         // 0x5a:0 (GamePad_Allocate)
+            u16 : 2;                   // 0x5a:1
+            u16 waggle : 1;            // 0x5a:3 (GAMEPAD_WAGGLE)
+            u16 forced : 1;            // 0x5a:4, ForcePushed_MoveCode
+            u16 : 1;                   // 0x5a:5
+            u16 magnitude_changed : 1; // 0x5a:6
+            u16 : 9;                   // 0x5a:7
+        };
+    }; // 0x5a
+
+    u16 animation_input_angle; // 0x5c
+};
+struct CHARACTERMODEL_s;
+struct APIANIMATION_s;
+
+struct APICHARSYS_s {
+    i32 character_count;        // 0x00
+    i32 model_capacity;         // 0x04
+    i32 model_id_capacity;      // 0x08
+    i32 permanent_model_count;  // 0x0c
+    i32 loaded_model_count;     // 0x10
+    i32 animation_capacity;     // 0x14
+    CHARACTERMODEL_s *models;   // 0x18
+    i16 *playermodelids;        // 0x1c
+    CHARACTERDATA *char_data;   // 0x20
+    APIANIMATION_s *animations; // 0x24
+    i32 i28;                    // 0x28
+    i32 animation_count;        // 0x2c
+    i32 i30;                    // 0x30
+    void *set_creature_lights;  // 0x34
+};
+struct NUHGOBJ_EVAL;
+
+struct CHARACTERMODEL_s {
+    i16 model_id; // 0x00
+
+    union {
+        u8 flags; // 0x02
+        u8 area : 1;
+    }; // 0x02
+
+    u8 load_state;                       // 0x03
+    struct NUHGOBJ_EVAL *hierarchy;      // 0x04
+    CHARACTERANIM_s **animation_configs; // 0x08
+    void **animations;                   // 0x0c
+    void **model_data_c;                 // 0x10
+    void *points_of_interest[20];        // 0x14
+    i32 geometry_size;                   // 0x64
+    i32 animation_size;                  // 0x68
+};
+
+struct Unklb1x005c2230FreePlay {
+    i16 id;   // 0x00
+    i16 pad2; // 0x02
+};
+
+extern TERRSURFACE_s g_unk009359b8[17];
+
+// from lb1 gameapi/unk_005c1260.cpp
+void FUN_005b29e0(GameObject_s *object, i32 direction, i32 sound) {
+    f32 hold_time = object->f1234;
+    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+    i32 old_id;
+    i32 left;
+    i32 right;
+    i32 index;
+    i32 attempts;
+    i32 id;
+    i32 collected;
+    i32 area;
+    i32 allowed;
+    u32 left_mask;
+    u32 right_mask;
+
+    FULLDEBUGTOGGLE = 0;
+    if ((world->area != NULL && (world->area->flags & 0x40) && Customiser_GetSlotState_005f2af0(0) != 2 &&
+         Customiser_GetSlotState_005f2af0(1) != 2) ||
+        FadeSys.fade != 0.0f || (CInfo[object->b9db].flags & 0x100) != 0 || object->p1158 != NULL ||
+        (((struct CHARACTERDATA *)object->p54)->game_character->flags148 & 0x200000) != 0 || FreePlay == 0) {
+        return;
+    }
+    if ((MiniCutCam != 0 && (object->flags1fc & 0x80) && !(object->flags1fc & 0x100)) || object->b257 != 0 ||
+        (i32)((struct GAMEPAD_s *)object->p112c) == GetUnk009084e0()) {
+        object->f1234 = TOGGLEHOLDTIME;
+        return;
+    }
+    if (LEGOCONTEXT_SUPERCARRY != -1 && object->b9db == LEGOCONTEXT_SUPERCARRY &&
+        (object->b9d9 == 1 || object->b9d9 == 0 || object->b9d9 == 4)) {
+        return;
+    }
+    old_id = object->type15b0;
+    if (direction != 0) {
+        left = 0;
+        right = 0;
+        if (direction >= 1) {
+            right = 1;
+        } else {
+            left = 1;
+        }
+    } else {
+        left_mask = GAMEPAD_TOGGLELEFT;
+        right_mask = g_unk0093313c;
+        if (LIFTPLAYER != 0) {
+            left_mask &= ~GAMEPAD_LIFT;
+            right_mask &= ~GAMEPAD_LIFT;
+        }
+        left = ((struct GAMEPAD_s *)object->p112c)->buttons_pressed & left_mask;
+        right = ((struct GAMEPAD_s *)object->p112c)->buttons_pressed & right_mask;
+        if (left != 0 && right != 0) {
+            right = 0;
+            left = 0;
+        }
+        if (left == 0 && right == 0 && (object->flags1fc & 0x80)) {
+            left = ((struct GAMEPAD_s *)object->p112c)->buttons_held & left_mask;
+            right = ((struct GAMEPAD_s *)object->p112c)->buttons_held & right_mask;
+            if (left != 0 && right != 0) {
+                right = 0;
+                left = 0;
+            }
+            if (left == 0 && right == 0) {
+                object->f1234 = TOGGLEHOLDTIME;
+            } else {
+                hold_time = object->f1234 - FRAMETIME;
+                object->f1234 = hold_time;
+                if (object->f1234 <= 0.0f) {
+                    object->f1234 = TOGGLEREPEATTIME;
+                } else {
+                    right = 0;
+                    left = 0;
+                }
+            }
+        }
+        hold_time = object->f1234;
+        if (left == 0 && right == 0) {
+            return;
+        }
+    }
+    allowed = 0;
+    if (Player_ToggleSubCharacterFn != NULL && Player_ToggleSubCharacterFn(object, left, sound) != 0) {
+        return;
+    }
+    for (index = 0; index < apicharsys->loaded_model_count; ++index) {
+        if (object->type15b0 == apicharsys->models[index].model_id) {
+            break;
+        }
+    }
+    if (index == apicharsys->loaded_model_count) {
+        return;
+    }
+    attempts = 0;
+    do {
+        if (left != 0) {
+            if (--index == -1) {
+                index = apicharsys->loaded_model_count - 1;
+            }
+        } else if (++index == apicharsys->loaded_model_count) {
+            index = 0;
+        }
+        id = apicharsys->models[index].model_id;
+        ++attempts;
+        collected = InCollectList_Index(id, (struct CollectEntry_s *)NULL, 0);
+        if (!(apicharsys->models[index].flags & 1)) {
+            continue;
+        }
+        if (collected == -1 && !(GCDataList[id].flags13c & 0x80000000) && !(GCDataList[id].flags144 & 0x4000000) &&
+            !(VehicleArea != 0 && BonusArea != 0 && Cheats_CheckFlags(0x100) != 0 && (GCDataList[id].flags144 & 0x8000000))) {
+            continue;
+        }
+        if (VehicleArea != 0) {
+            if (!(CDataList[id].model_flags & 0x2000) && !(BonusArea != 0 && (CDataList[id].model_flags & 0x4000000)) &&
+                !(GCDataList[id].flags13c & 0x80000000) &&
+                !(BonusArea != 0 && Cheats_CheckFlags(0x100) != 0 && (GCDataList[id].flags144 & 0x8000000))) {
+                continue;
+            }
+            if (BonusArea != 0) {
+                area = AreaFromMiniKitID(id);
+                if (area != -1) {
+                    if (Game_AreaSave == NULL || Game_AreaSave[area].minikit_complete == 0) {
+                        continue;
+                    }
+                } else if (!(GCDataList[id].flags13c & 0x80000000) &&
+                           !(BonusArea != 0 && Cheats_CheckFlags(0x100) != 0 && (GCDataList[id].flags144 & 0x8000000))) {
+                    continue;
+                }
+                if (object->b24f >= 0 && object->b24f < 17 && (g_unk009359b8[object->b24f].flags_14 & 1) &&
+                    GCDataList[id].hover_height <= 0.0f) {
+                    continue;
+                }
+            }
+        } else if ((CDataList[id].model_flags & 0x2000) || (GCDataList[id].flags13c & 0x40)) {
+            continue;
+        }
+        if (BonusArea == 0 || VehicleArea == 0) {
+            if (GCDataList[id].flags13c & 0x80000000) {
+                if (!(object->flags1fc & 0x80)) {
+                    continue;
+                }
+                if (Cheats_CheckFlags(0x100) == 0) {
+                    continue;
+                }
+            } else {
+                if (!(object->flags1fc & 0x80) && collected == -1 && !(GCDataList[id].flags144 & 0x4000000)) {
+                    continue;
+                }
+                if (!(GCDataList[id].flags144 & 0x4000000) && (collected == -1 || Collection_Got(id) == 0)) {
+                    continue;
+                }
+            }
+        }
+        if (object->f21c != 2000000.0f && object->f224 != 2000000.0f && ((struct CHARACTERDATA *)object->p54)->move_fn != Move_DEFAULT &&
+            CDataList[id].top - CDataList[id].bottom >= (f32)((f64)object->f224 - object->f21c)) {
+            GameAudio_PlaySfx(0x3b, &object->v80, 0, 0);
+            continue;
+        }
+        allowed = 1;
+    } while (attempts <= apicharsys->loaded_model_count && allowed == 0 && id != object->type15b0);
+    if (attempts >= apicharsys->loaded_model_count || allowed == 0) {
+        return;
+    }
+    if (object->flags1fc & 0x80) {
+        Hint_SetComplete(LEGOHINT_FREEPLAYTOGGLE);
+        if (VehicleArea == 0) {
+            GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+        }
+    }
+    NewPlayerCharacter((char *)object, id, old_id, 1);
+    RememberPlayerIDs(0, Player[0] != NULL ? Player[0]->type15b0 : -1, Player[1] != NULL ? Player[1]->type15b0 : -1);
+    if (Player_ToggledCharacterFn != NULL) {
+        Player_ToggledCharacterFn(object, left);
+    }
+    object->f1234 = hold_time;
+    if (sound != 0) {
+        if (left != 0) {
+            GameAudio_PlaySfx(0x2c, &object->v80, 0, 0);
+        } else if (right != 0) {
+            GameAudio_PlaySfx(0x2d, &object->v80, 0, 0);
+        }
+    }
+}
+
 // from lb1 gameapi/unk_005c1280.cpp
 i32 PlayerToggle_UpdateHint(HINT_s *hint) {
     if ((WORLD->area != NULL && (WORLD->area->flags & 0x40)) || hint->b16 != 0 || FreePlay == 0 ||
@@ -551,6 +894,20 @@ i32 FUN_005b32d0(GameObject_s *obj) {
         return 1;
     }
     return 0;
+}
+
+// from lb1 gameapi/unk_005c1260.cpp
+i32 Player_HasDoubleBoltDamage_FromBolt(BOLT_s *bolt) {
+    i32 player;
+    u64 flags = *(u64 *)((u8 *)bolt + 0xf0);
+    if (flags & 1) {
+        player = 0;
+    } else if (flags & 2) {
+        player = 1;
+    } else {
+        return 0;
+    }
+    return FUN_005b32d0(Player[player]);
 }
 
 i32 FUN_005b3290(GameObject_s *obj) {
@@ -610,6 +967,107 @@ i32 ActivePlayerInRange(nuvec_s *position, float range_squared, float *distance_
                 *distance_squared = distance;
             }
             return 1;
+        }
+    }
+    return 0;
+}
+
+struct CHARFILTER_s {
+    u8 pad0[4];
+    u32 flags4; // 0x04
+    u8 pad8[0x24 - 8];
+    u8 *game_character; // 0x24
+};
+
+extern "C" GameObject_s *Player[8];
+
+struct FilterCharSys {
+    i32 count; // 0x00
+    u8 pad4[0x1c - 4];
+    i16 *ids; // 0x1c
+};
+
+struct FilterGameChar {
+    u8 pad0[0xf0];
+    u32 flags; // 0xf0
+    u8 padf4[0x1a0 - 0xf4];
+    i8 movement_type; // 0x1a0
+    u8 pad1a1[0x1cc - 0x1a1];
+};
+
+struct FilterChar {
+    u8 pad0[4];
+    u32 flags; // 0x04
+    u8 pad8[0x48 - 8];
+};
+
+i32 Players_HaveCharacter(u32 model_flags, u32 flags, u32 carry_flags, i32 movement_type, i32 unused, i32 all) {
+    for (i32 i = 0; i < 8; i++) {
+        GameObject_s *player = Player[i];
+        if (player != 0 && player->p54 != 0) {
+            CHARFILTER_s *data = (CHARFILTER_s *)player->p54;
+            if (carry_flags != 0) {
+                u8 *carry = *(u8 **)((u8 *)player + 0x112c);
+                if (carry != 0 && (*(u32 *)(carry + 0xc) & carry_flags) == carry_flags) {
+                    if (all == 0) {
+                        return 1;
+                    }
+                } else if (all != 0) {
+                    continue;
+                }
+            }
+            if (model_flags != 0) {
+                if ((data->flags4 & model_flags) == model_flags) {
+                    if (all == 0) {
+                        return 1;
+                    }
+                } else if (all != 0) {
+                    continue;
+                }
+            }
+            if (flags != 0) {
+                if ((*(u32 *)(data->game_character + 0xf0) & flags) == flags) {
+                    if (all == 0) {
+                        return 1;
+                    }
+                } else if (all != 0) {
+                    continue;
+                }
+            }
+            if (movement_type == -1 || *(i8 *)(data->game_character + 0x1a0) == movement_type || all == 0) {
+                return 1;
+            }
+        }
+    }
+    if (FreePlay != 0) {
+        for (i32 i = 0; i < ((FilterCharSys *)apicharsys)->count; i++) {
+            if (((FilterCharSys *)apicharsys)->ids[i] == -1) {
+                continue;
+            }
+            if ((((FilterGameChar *)GCDataList)[i].flags & 0x80000000) && !Cheats_CheckFlags(0x100)) {
+                continue;
+            }
+            if (model_flags != 0) {
+                if ((((FilterChar *)CDataList)[i].flags & model_flags) == model_flags) {
+                    if (all == 0) {
+                        return 1;
+                    }
+                } else if (all != 0) {
+                    continue;
+                }
+            }
+            if (flags != 0) {
+                if ((((FilterGameChar *)GCDataList)[i].flags & flags) == flags) {
+                    if (all == 0) {
+                        return 1;
+                    }
+                } else if (all != 0) {
+                    continue;
+                }
+            }
+            if (movement_type == -1 || ((FilterGameChar *)GCDataList)[i].movement_type == movement_type) {
+                return 1;
+            }
         }
     }
     return 0;
@@ -732,17 +1190,6 @@ void Flight_Init(WORLDINFO *world) {
 
 // Mac: GAMECHARACTERDATA_s, 0x240 bytes. CanPullLevers gates on flags13c
 // bit 4; AvailableToPlayer tests flags13c bit 31 and the weapon byte.
-typedef struct GAMECHARACTERDATA_s {
-    u8 pad0[0x64 - 0x0];
-    f32 hover_height;
-    u8 pad68[0xf0 - 0x68];
-    u32 flags13c; // 0xf0
-    u8 padf4[0xfc - 0xf4];
-    u32 flags0fc;
-    u8 pad100[0x1df - 0x100];
-    i8 weapon22b; // 0x1df
-    u8 pad1e0[0x1f4 - 0x1e0];
-} GCDATA;
 
 struct GAMEMESSAGE_s {
     u8 pad000[0x101];

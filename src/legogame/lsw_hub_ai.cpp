@@ -2,6 +2,9 @@
 #include <new>
 #include "legoapi/ai/game/lsw_hub_ai.h"
 #include "legoapi/gizmo/base/gizmessage.h"
+#include "legoapi/characters/core/players.h"
+#include "legoapi/items/collect/torpedo.h"
+#include "legoapi/items/objects/gameobjects.h"
 #include "legoapi/world/levels/levels.h"
 #include <stdio.h>
 #include <string.h>
@@ -46,6 +49,28 @@ void LSW_Hub_InitAI(WORLDINFO *world) {
     for (index = 0; index < 8; ++index) {
         HubAiMusicState.table_locators[index] = NULL;
     }
+}
+
+struct GIZOBSTACLESYS_s;
+struct gizobstacle_s *GizObstacle_FindByName(GIZOBSTACLESYS_s *system, char *name);
+
+void HubAiMusic_LevelInit(WORLDINFO_s *world) {
+    HubAiMusicState.area = -1;
+    LevGizObst[0] = GizObstacle_FindByName(*(GIZOBSTACLESYS_s **)((char *)world + 0x4780), "BandDoor_Open");
+}
+
+i32 HubAiMusic_GetArea(void) {
+    if (*(u32 *)(*(char **)((char *)WORLD + 0x12c) + 0x64) & 0x1000000) {
+        return HubAiMusicState.area;
+    }
+    return -1;
+}
+
+i32 HubAiMusic_InBandArea(void) {
+    if (HubAiMusic_GetArea() == 7) {
+        return 1;
+    }
+    return 0;
 }
 
 class DynamicMaterialManager {
@@ -241,4 +266,160 @@ i32 InteractiveDisplay::GetUsesWhiteNoise() const {
 
 // from lb1 legogame/unk_004b18d0.cpp
 void Unk_004aeea0(void) {
+}
+
+extern "C" i32 CHARCOUNT;
+extern "C" i32 HIGHGAMEOBJECT;
+extern char *g_unklb1x00ab364c;
+extern i16 g_unk00908830;
+extern i16 g_unk00908818;
+extern i16 g_unk0090881c;
+extern i16 g_unk00908910;
+extern i16 g_unk00908730;
+
+static void HubAiMusic_GetFreeCharacters(i16 *list) {
+    i32 i;
+    for (i = 0; i < CHARCOUNT; i++) {
+        list[i] = (*(i16 **)((char *)apicharsys + 0x1c))[i];
+    }
+    char *object = g_unklb1x00ab364c;
+    for (i = 0; i < HIGHGAMEOBJECT; i++, object += 0x15b0) {
+        if (object[0x1fc] & 1) {
+            list[*(i16 *)(object + 0x150c)] = -1;
+        }
+    }
+    if (g_unk00908830 != -1) {
+        list[g_unk00908830] = -1;
+    }
+    if (g_unk00908818 != -1) {
+        list[g_unk00908818] = -1;
+    }
+    if (g_unk0090881c != -1) {
+        list[g_unk0090881c] = -1;
+    }
+    if (g_unk00908910 != -1) {
+        list[g_unk00908910] = -1;
+    }
+    if (g_unk00908730 != -1) {
+        list[g_unk00908730] = -1;
+    }
+}
+
+u32 NuRandInt(void);
+
+static i32 HubAiMusic_PickCharacter(i16 *list) {
+    i32 candidates[340];
+    i32 count = 0;
+    for (i32 i = 0; i < CHARCOUNT; i++) {
+        if (list[i] != -1) {
+            candidates[count++] = i;
+        }
+    }
+    if (count != 0) {
+        return candidates[NuRandInt() % count];
+    }
+    return -1;
+}
+
+i32 HubAiMusic_ChooseCharacter(void) {
+    i16 list[340];
+    HubAiMusic_GetFreeCharacters(list);
+    return HubAiMusic_PickCharacter(list);
+}
+
+i32 CheckPosAIArea(struct UnkAIArea *area, nuvec_s *position, f32 tolerance);
+
+static void HubAiMusic_UpdateArea(WORLDINFO_s *world) {
+    i32 area;
+    i32 i;
+    char name[32];
+    i16 list[340];
+    if (player != NULL) {
+        area = -1;
+        for (i = 0; i < 10; i++) {
+            if (CheckPosAIArea((UnkAIArea *)HubAiMusicState.areas[i], PlayerStart[((i8 *)player)[0x24c]].position, 0.0f) != 0) {
+                area = i;
+                break;
+            }
+        }
+        if (area != -1 && area != HubAiMusicState.area) {
+            HubAiMusicState.area = area;
+            if (HubAiMusicState.paths[(i16)area] != NULL &&
+                AISysSetLevelPath(world->ai_sys, (char *)HubAiMusicState.paths[(i16)area]) != 0) {
+                for (i = 0; i < 8; i++) {
+                    char *object = (char *)Player[i];
+                    if (object != NULL && object[0x1fc] & 1) {
+                        AIPACKET *packet = (AIPACKET *)(object + 0x290);
+                        AISysCharacterSetPath(packet, *(AIPATH **)(*(char **)((char *)world->ai_sys + 0x21c) + 8));
+                        AISysGetCharacterPathPos(world->ai_sys, (APIOBJECT *)object, packet, 0xff, *(i8 *)(object + 0x24d));
+                    }
+                }
+            }
+            HubAiMusic_GetFreeCharacters(list);
+            char *object = g_unklb1x00ab364c;
+            for (i = 0; i < HIGHGAMEOBJECT; i++, object += 0x15b0) {
+                if (object[0x1fc] & 1 && *(i8 *)(object + 0x24c) == -1 && *(i8 *)(object + 0x3c8) == -1) {
+                    *(i32 *)(object + 0x1328) = 0;
+                    FreeTorpedoPacket((TORPEDOPACKET **)(object + 0x1134));
+                    RemoveGameObject((GAMEOBJECT *)object, 1);
+                }
+            }
+            HubAiMusicState.door_state = 0;
+            HubAiMusicState.customer = 0;
+            HubAiMusicState.serving_object = 0;
+            SetGizAIMessage(gizaimessagesys, "ServingCustomer", 0.0f, HubAiMusicState.serving_customer_message);
+            if (HubAiMusicState.area_message != NULL) {
+                *(f32 *)((char *)HubAiMusicState.area_message + 0x28) = HubAiMusicState.area;
+            }
+            HubAiMusicState.table_count = 0;
+            for (i = 0; i < 8; i++) {
+                if (HubAiMusicState.area != 0) {
+                    sprintf(name, "Table%d_%d", HubAiMusicState.area, i);
+                } else {
+                    sprintf(name, "Table_%d", i);
+                }
+                HubAiMusicState.table_locators[i] = AIPathFindLocator(world->ai_sys, name);
+                if (HubAiMusicState.table_locators[i] == NULL) {
+                    break;
+                }
+                HubAiMusicState.table_count++;
+            }
+        }
+    }
+}
+
+extern i32 g_unk00909308;
+void FUN_004ea1b0(WORLDINFO_s *world);
+extern "C" i32 netclient;
+extern u8 aicreature_sets_alive[];
+
+void HubAiMusic_Update(WORLDINFO_s *world) {
+    if (g_unk00909308 != -1) {
+        FUN_004ea1b0(world);
+        g_unk00909308 = -1;
+    }
+    if (netclient == 0 && HubAiMusicState.area == -1) {
+        HubAiMusic_UpdateArea(world);
+    }
+    if (netclient == 0 && LevGizObst[0] != NULL) {
+        if (aicreature_sets_alive[2] != 0) {
+            *(u32 *)((char *)LevGizObst[0] + 0xc4) |= 0x2000;
+            *(u32 *)((char *)LevGizObst[0] + 0xc4) &= ~0x4000;
+        } else {
+            *(u32 *)((char *)LevGizObst[0] + 0xc4) &= ~0x2000;
+            *(u32 *)((char *)LevGizObst[0] + 0xc4) |= 0x4000;
+        }
+    }
+}
+
+void Unk_InlineUser_004af070(WORLDINFO_s *world) {
+    HubAiMusic_UpdateArea(world);
+}
+
+i32 Unk_InlineUser_004aefc0(i16 *list) {
+    return HubAiMusic_PickCharacter(list);
+}
+
+void Unk_InlineUser_004aeeb0(i16 *list) {
+    HubAiMusic_GetFreeCharacters(list);
 }

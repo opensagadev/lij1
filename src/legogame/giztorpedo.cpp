@@ -108,3 +108,47 @@ void GizTorp_Activate(void *input, i32 active) {
         machine->active = active != 0;
     }
 }
+
+void EnableShadowMapRendering(i32 enable);
+extern i32 editor_active;
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+i32 Draw3DObject(WORLDINFO_s *world, i32 idx, nuvec_s *pos, u16 a, u16 b, u16 c, f32 x, f32 y, f32 z, i32 d);
+void ResetShadowMapRendering();
+extern f32 g_unk00a90c70;
+
+f32 NuFmod(f32 value, f32 divisor);
+
+// The torpedo machines: the body, its lit top and the glow of a fresh torpedo.
+void FUN_00490300(void *world_ptr, void *unused, f32 elapsed) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    numtx_s mtx;
+    if (world != NULL) {
+        TORPEDO_MACHINE_SYS *system = world->torpedo_machine_sys;
+        if (system != NULL && system->count != 0 && world->level_objects[348].active && world->level_objects[349].active) {
+            EnableShadowMapRendering(0);
+            for (i32 i = 0; i < system->count; ++i) {
+                TORPEDO_MACHINE *machine = &((TORPEDO_MACHINE *)system->machines)[i];
+                if (machine->visible || editor_active) {
+                    NuMtxSetRotationY(&mtx, machine->y_rotation);
+                    NuMtxTranslate(&mtx, &machine->position);
+                    NuMtxPreScaleU(&mtx, system->scale);
+                    if (!machine->alternate && world->level_objects[348].active) {
+                        NuSpecialDrawAt(&world->level_objects[348].special, &mtx);
+                    } else if (machine->alternate == 1 && world->level_objects[349].active) {
+                        NuSpecialDrawAt(&world->level_objects[349].special, &mtx);
+                    }
+                    if (machine->active && machine->activation_time > 0.0f) {
+                        f32 ratio = machine->activation_time * 2.0f;
+                        if (ratio >= 0.3f) {
+                            f32 scale = NuSinApprox((i32)((ratio - 0.3f) / 0.7f * 16384.0f)) * (WORLD->torpedo_machine_sys->scale * 4.0f);
+                            scale *= NuSinApprox((i32)(NuFmod(g_unk00a90c70, 0.2f) / 0.2f * 65536.0f)) * 0.1f + 1.0f;
+                            Draw3DObject(world, 0xa3, &machine->position, 0, 0, 0, scale, scale, scale, 2);
+                            Draw3DObject(world, 0xa5, &machine->position, 0, 0, 0, scale, scale, scale, 2);
+                        }
+                    }
+                }
+            }
+            ResetShadowMapRendering();
+        }
+    }
+}

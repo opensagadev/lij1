@@ -598,3 +598,48 @@ void Particles_DumpAreaPage() {
         DEBPAGE_AREA = -1;
     }
 }
+
+extern "C" void TightRopes_Reset(void *world_ptr, void *unused, void *progress_ptr);
+extern "C" void *TightRopes_ReserveBufferSpace(void *world_ptr);
+extern "C" i32 TightRopes_Load(void *world_ptr, void *unused);
+void FUN_0062faa0(void *world_ptr, void *unused, f32 dt);
+extern char *g_unk00939900;
+
+// from lb1 gameapi/unk_00649750.cpp
+ADDGIZMOTYPE *TightRopes_RegisterGizmo(i32 type_id) {
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = g_unk00939900;
+    addtype.prefix = "";
+    addtype.fns.options = sizeof(TIGHTROPEPROGRESS);
+    addtype.fns.get_max_gizmos_fn = TightRopes_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = (void *)TightRopes_AddGizmos;
+    addtype.fns.early_update_fn = TightRopes_EarlyUpdate;
+    addtype.fns.late_update_fn = NULL;
+    addtype.fns.draw_fn = FUN_0062faa0;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = TightRope_GetGizmoName;
+    addtype.fns.get_output_fn = TightRope_GetOutput;
+    addtype.fns.get_output_name_fn = TightRope_GetOutputName;
+    addtype.fns.get_num_outputs_fn = (void *)TightRope_GetNumOutputs;
+    addtype.fns.activate_fn = TightRope_Activate;
+    addtype.fns.activate_rev_fn = NULL;
+    addtype.fns.set_visibility_fn = TightRope_SetVisibility;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = NULL;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.allocate_progress_data_fn = TightRopes_AllocateProgressData;
+    addtype.fns.clear_progress_fn = TightRopes_ClearProgress;
+    addtype.fns.store_progress_fn = TightRopes_StoreProgress;
+    addtype.fns.reset_fn = TightRopes_Reset;
+    addtype.fns.reserve_buffer_space_fn = TightRopes_ReserveBufferSpace;
+    addtype.fns.load_fn = TightRopes_Load;
+    addtype.fns.pre_load_fn = NULL;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = TightRopes_AddLevelSfx;
+    return &addtype;
+}

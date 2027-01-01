@@ -92,10 +92,6 @@ static void AquireFileBuffer(FILEINFO_6a9fa0 *info) {
     }
 }
 
-void Unk_InlineUser_006a9fa0(FILEINFO_6a9fa0 *info) {
-    AquireFileBuffer(info);
-}
-
 void Unk_006aa0c0(void) {
 }
 
@@ -414,9 +410,30 @@ int NuFileExtGetExt(char *dst, int dst_size, int type) {
     return 0;
 }
 
-__int64 NuMemFileSeek(int file, __int64 offset, int whence);
+__int64 NuDatFileSeek(int file, __int64 offset, int whence);
+
+inline __int64 NuMemFileSeek(int file, __int64 offset, int whence);
 
 __int64 NuDatFileSeek(int file, __int64 offset, int whence);
+
+__int64 NuMemFileSeek(int file, __int64 offset, int whence) {
+    if (file >= 0x800) {
+        return NuDatFileSeek(file, offset, whence);
+    }
+    file -= 0x400;
+    switch (whence) {
+        default:
+            memfiles[file].i8 = memfiles[file].start + (int)offset;
+            break;
+        case 1:
+            memfiles[file].i8 = memfiles[file].i8 + (int)offset;
+            break;
+        case 2:
+            memfiles[file].i8 = memfiles[file].end - (int)offset;
+            break;
+    }
+    return memfiles[file].i8 - memfiles[file].start;
+}
 
 inline __int64 NuFileSeek(int file, __int64 offset, int whence) {
     FILEINFO *info;
@@ -989,73 +1006,64 @@ int NuFileStatus(int file) {
     return _unused;
 }
 
-int NuFileOpenDF(char *filepath, int mode, NUDATHDR *header, int quiet) {
-    char buf[256];
-    __int64 len;
-    NUFILEDEVICE *device;
-    int file_index;
-    int file_handle;
+int NuMemFileRead(int file, void *buf, int size);
 
-    device = NuFileGetDeviceFromPath(filepath);
-    if (device == NULL) {
-        if (header != NULL && mode != 1 && mode != 2) {
-            file_handle = NuDatFileOpen(header, filepath, mode);
-            if (file_handle != 0) {
-                return file_handle;
-            }
-        }
-        device = g_unk00970768;
-    }
+// from lb1 nu2api/nucore/nucore_includes.cpp
+extern "C" int NuFileRead(int file, void *buf, int size) {
+    FILEINFO_6a9fa0 *info;
+    int bytes_read;
+    char *char_buf;
+    int available;
 
-    device->format_name_fn(device, buf, filepath, 0x100);
-
-    if (device->id == 1) {
-        return 0x1000;
-    }
-
-    file_index = NuPSFileOpen(buf, mode);
-    if (file_index < 0) {
+    if (file >= 0x1000) {
         return 0;
     }
-
-    memset(&file_info[file_index], 0, sizeof(FILEINFO));
-    file_info[file_index].handle = file_index;
-    file_info[file_index].mode = mode;
-
-    if (mode != 1) {
-        if (file_index <= 16) {
-            do {
-                len = NuFileSeek(file_index + 1, 0, 2);
-                if (len < 0 && !quiet) {
-                    Unk_006a9510();
-                }
-            } while (len < 0);
-            file_info[file_index].file_len = len;
-            if (mode == 3) {
-                while (NuFileStatus(file_index + 1) != 0) {
-                }
-            }
-            do {
-                len = NuFileSeek(file_index + 1, 0, 0);
-                if (len < 0 && !quiet) {
-                    Unk_006a9510();
-                }
-            } while (len < 0);
-            if (mode == 3) {
-                while (NuFileStatus(file_index + 1) != 0) {
-                }
-            }
+    if (file >= 0x400) {
+        return NuMemFileRead(file, buf, size);
+    }
+    file -= 1;
+    info = (FILEINFO_6a9fa0 *)&file_info[file];
+    if (info->use_buf) {
+        if (info->buf == 0) {
+            AquireFileBuffer(info);
         }
-    } else {
-        file_info[file_index].file_len = 0;
-    }
+        bytes_read = 0;
+        char_buf = (char *)buf;
+        while (size > 0) {
+            if (info->pos >= info->file_len) {
+                return bytes_read;
+            }
+            if (info->pos < info->buf_start || info->pos >= info->buf_start + info->buf_len) {
+                if (info->pos != info->file_pos) {
+                    NuPSFileLSeek(info->handle, info->pos, 0);
+                    info->file_pos = info->pos;
+                }
+                info->buf_len = NuPSFileRead(info->handle, info->buf->data, 0x400);
+                info->buf_start = info->file_pos;
+                info->file_pos += info->buf_len;
+            }
+            available =
+                info->buf_len + (int)(info->buf_start - info->pos) < size ? info->buf_len + (int)(info->buf_start - info->pos) : size;
 
-    if (mode == 0) {
-        file_info[file_index].use_buf = nufile_buffering_enabled;
+            if (available != 0) {
+                memcpy(char_buf, info->buf->data + (int)(info->pos - info->buf_start), available);
+            }
+            char_buf += available;
+            bytes_read += available;
+            size -= available;
+            info->pos += available;
+        }
+        return bytes_read;
     }
-    file_info[file_index].unused = 0;
-    return file_index + 1;
+    return NuPSFileRead(file, buf, size);
 }
+
+extern int nufile_lasterror;
+int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode);
+int NuFileStatus(int file);
+int NuDatFileRead(int file, void *buf, int size);
+extern "C" void Unk_006a9510(...);
+__int64 NuDatFileSeek(int file, __int64 offset, int whence);
 
 static unsigned int NameToHash(char *name) {
     unsigned int hash = 0x811c9dc5;
@@ -1355,6 +1363,10 @@ static int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode) {
     }
 
     return 0;
+}
+
+int Unk_InlineUser_006b3aa0(NUDATHDR *header, char *name, int mode) {
+    return NuDatFileOpen(header, name, mode);
 }
 
 // ids 0x800..0xfff

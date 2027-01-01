@@ -9,6 +9,12 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+void EnableShadowMapRendering(i32 enable);
+extern i32 editor_active;
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
+extern i32 Draw3DObject(WORLDINFO_s *world, i32 idx, nuvec_s *pos, u16 a, u16 b, u16 c, f32 x, f32 y, f32 z, i32 d);
+void ResetShadowMapRendering();
+
 /* Back to visible and active. */
 static void GizTorpReset(TORPEDO_MACHINE *torp) {
     torp->flags |= 3;
@@ -74,12 +80,7 @@ void GizTorp_Update(void *world_ptr, void *unused, f32 elapsed) {
     }
 }
 
-void EnableShadowMapRendering(i32 enable);
-extern i32 editor_active;
-i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 extern i32 g_unk00aca584;
-extern i32 Draw3DObject(WORLDINFO_s *world, i32 idx, nuvec_s *pos, u16 a, u16 b, u16 c, f32 x, f32 y, f32 z, i32 d);
-void ResetShadowMapRendering();
 
 typedef struct GIZTORPMACHINE_s_490300 {
     char name[0x10];
@@ -140,7 +141,50 @@ i32 GizTorp_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-#define NUSINAPPROX_LINKAGE static
+void FUN_00490300(void *world_ptr, void *unused, f32 elapsed);
+extern "C" i32 GizTorp_Load(void *world_ptr, void *unused);
+
+ADDGIZMOTYPE *GizTorpMachine_RegisterGizmo(i32 type_id) {
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = "Torp Machine";
+    addtype.prefix = "";
+    addtype.fns.options = 0;
+    addtype.fns.get_max_gizmos_fn = GizTorp_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = GizTorp_AddGizmos;
+    addtype.fns.late_update_fn = GizTorp_Update;
+    addtype.fns.draw_fn = FUN_00490300;
+    addtype.fns.get_gizmo_name_fn = GizTorp_GetGizmoName;
+    addtype.fns.get_output_fn = GizTorp_GetOutput;
+    addtype.fns.get_output_name_fn = GizTorp_GetOutputName;
+    addtype.fns.get_num_outputs_fn = (void *)(i32(*)(GIZMO *))GizTorp_GetNumOutputs;
+    addtype.fns.activate_fn = (void(__cdecl *)(gizmo_s *, i32))GizTorp_Activate;
+    addtype.fns.set_visibility_fn = (void(__cdecl *)(gizmo_s *, i32))GizTorp_SetVisibility;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = NULL;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.allocate_progress_data_fn = NULL;
+    addtype.fns.clear_progress_fn = NULL;
+    addtype.fns.store_progress_fn = NULL;
+    addtype.fns.reset_fn = GizTorps_Reset;
+    addtype.fns.reserve_buffer_space_fn = GizTorps_ReserveBufferSpace;
+    addtype.fns.load_fn = GizTorp_Load;
+    addtype.fns.pre_load_fn = NULL;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = NULL;
+    giztorpmachine_gizmotype_id = type_id;
+    return &addtype;
+}
+
+f32 Fabs_00490810(f32 f) {
+    f32 result;
+    *(i32 *)&result = *(i32 *)&f & 0x7fffffff;
+    return result;
+}
 
 // from lb1 batman/aiactions_unk.cpp
 f32 NuSinApprox_00490830(i32 angle) {

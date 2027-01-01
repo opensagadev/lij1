@@ -237,6 +237,56 @@ void GizMiniCut_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
+i32 GizMiniCut_GetMaxGizmos(void *world_ptr);
+void GizMiniCut_AddGizmos(GIZMOSYS_s *system, i32 type_id, void *world_ptr, void *data);
+void GizMiniCut_Update(void *world_ptr, void *data, f32 delta_time);
+char *GizMiniCut_GetGizmoName(GIZMO *gizmo);
+i32 GizMiniCut_GetOutput(GIZMO *gizmo, i32 output_index, i32 b);
+char *GizMiniCut_GetOutputName(GIZMO *gizmo, i32 output);
+i32 GizMiniCut_GetNumOutputs(GIZMO *gizmo);
+nuvec_s *GizMiniCut_GetPos(GIZMO *gizmo);
+i32 GizMiniCut_UsingSpecial(void *results, void *world_ptr, i32 capacity, char *name);
+void *GizMiniCut_ReserveBufferSpace(void *world);
+extern "C" i32 GizMiniCut_Load(void *world_ptr, void *data);
+
+ADDGIZMOTYPE *GizMiniCut_RegisterGizmo(i32 type_id) {
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = "MiniCut";
+    addtype.prefix = "";
+    addtype.progress_size = 0;
+    addtype.fns.get_max_gizmos_fn = GizMiniCut_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = GizMiniCut_AddGizmos;
+    addtype.fns.early_update_fn = NULL;
+    addtype.fns.late_update_fn = GizMiniCut_Update;
+    addtype.fns.draw_fn = NULL;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = GizMiniCut_GetGizmoName;
+    addtype.fns.get_output_fn = GizMiniCut_GetOutput;
+    addtype.fns.get_output_name_fn = GizMiniCut_GetOutputName;
+    addtype.fns.get_num_outputs_fn = GizMiniCut_GetNumOutputs;
+    addtype.fns.activate_fn = GizMiniCut_Activate;
+    addtype.fns.activate_rev_fn = NULL;
+    addtype.fns.set_visibility_fn = NULL;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = GizMiniCut_GetPos;
+    addtype.fns.using_special_fn = GizMiniCut_UsingSpecial;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.allocate_progress_data_fn = NULL;
+    addtype.fns.clear_progress_fn = NULL;
+    addtype.fns.store_progress_fn = NULL;
+    addtype.fns.reset_fn = GizMiniCut_ResetAll;
+    addtype.fns.reserve_buffer_space_fn = GizMiniCut_ReserveBufferSpace;
+    addtype.fns.load_fn = GizMiniCut_Load;
+    addtype.fns.pre_load_fn = NULL;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = NULL;
+    return &addtype;
+}
+
 // from lb1 gameapi/unk_00671b30.cpp
 // A second copy of NuAngSubInline's body; the header it came from is unknown.
 f32 Unk_InlineUser_0064a900(f32 f) {

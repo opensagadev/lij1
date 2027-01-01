@@ -888,7 +888,7 @@ typedef struct GIZFLOCKEXTRA_s {
     f32 anim_speed; // 0x04
 } GIZFLOCKEXTRA;
 
-extern GIZFLOCKEXTRA *g_unk00ad321c;
+static GIZFLOCKEXTRA *g_unk00ad321c;
 extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
 // from lb1 gameapi/gizflock_unk.cpp
@@ -1076,4 +1076,65 @@ struct sGizFlockAntinode *GizFlock_FindAntinodeByName(char *name) {
         }
     }
     return 0;
+}
+
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+i32 NuFParPushCom(NUFPAR *parser, void *commands);
+extern void *g_unk0093a198[4];
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+
+// from lb1 gameapi/gizflock_unk.cpp
+void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config) {
+    sGizFlockSys *sys;
+    NUFPAR *parser;
+    i32 inside;
+    char path[0x40];
+
+    if (world == 0) {
+        return;
+    }
+    sys = world->gizflock_sys;
+    if (sys == 0 || config == 0) {
+        return;
+    }
+    parser = NuFParCreateMem("flock_extras", (char *)config, 0xffff);
+    if (parser == 0) {
+        return;
+    }
+    inside = 0;
+    NuFParPushCom(parser, g_unk0093a198);
+    while (NuFParGetLine(parser)) {
+        if (NuFParGetWord(parser) == 0) {
+            continue;
+        }
+        g_unk00ad321c = (GIZFLOCKEXTRA *)&sys->extras_30[sys->extra_count_40].scene;
+        if (inside) {
+            if (NuStrICmp(parser->word_buf, "flock_extra_end") == 0) {
+                inside = 0;
+                ++sys->extra_count_40;
+                if (sys->extra_count_40 >= 2) {
+                    break;
+                }
+            } else if (NuStrICmp(parser->word_buf, "name") == 0) {
+                if (NuFParGetWord(parser) != 0) {
+                    NuStrCpy(path, "stuff\\extras\\");
+                    NuStrCat(path, parser->word_buf);
+                    NuStrCat(path, ".gsc");
+                    world->buf104.addr = (world->buf104.addr + 3) & ~3;
+                    *(nugscn_s **)g_unk00ad321c = NuGScnRead(&world->buf104, world->bufEnd108, path);
+                }
+            } else {
+                NuFParInterpretWord(parser);
+            }
+        } else if (NuStrICmp(parser->word_buf, "flock_extra_start") == 0) {
+            inside = 1;
+            GIZFLOCKEXTRA *e = g_unk00ad321c;
+            e->anim_speed = 0.0f;
+            (*(u32 *)((u8 *)e + 0x0)) = 0;
+        }
+    }
+    NuFParDestroy(parser);
 }

@@ -108,6 +108,42 @@ static f32 NuCosApprox(i32 angle) {
     return NuSinApprox(angle + 0x4000);
 }
 
+// from lb1 gameapi/unk_005e4da0.cpp
+i32 Tubes_Load(void *world_ptr, void *unused) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    i32 i = 0;
+    if (world->tube_count == 0) {
+        i32 version = EdFileReadInt();
+        world->tube_count = EdFileReadInt();
+        TUBE *tube = ((struct TUBE *)world->tubes);
+        for (i = 0; i < world->tube_count; i++, tube++) {
+            EdFileRead(tube->name, 0x10);
+            EdFileReadNuVec(&tube->position);
+            tube->height = EdFileReadFloat();
+            tube->radius = EdFileReadFloat();
+            if (version >= 2) {
+                tube->b2 = EdFileReadChar() != 0;
+            } else {
+                tube->b2 = 0;
+            }
+            tube->momentum_y = 1.25f;
+            if (version >= 3) {
+                i32 len = EdFileReadChar();
+                if (len != 0) {
+                    char name[0x100] = {0};
+                    EdFileRead(name, len);
+                    NuSpecialFind(world->current_gscn, (nuhspecial_s *)&((struct TUBE *)world->tubes)[i].unknown_0010, name, 0);
+                    if (!NuSpecialExistsFn((nuhspecial_s *)&((struct TUBE *)world->tubes)[i].unknown_0010)) {
+                        memset(&((struct TUBE *)world->tubes)[i].unknown_0010, 0, 0xc);
+                    }
+                }
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
 f32 Unk_InlineUser_005c7860(i32 angle) {
     return NuCosApprox(angle);
 }

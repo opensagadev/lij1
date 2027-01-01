@@ -316,6 +316,127 @@ void CreateCrateDebrisPart(GameObject_s *obj, f32 y_offset, f32 arg3) {
     obj->b3ce = 3;
 }
 
+struct ANIMPACKET_s;
+
+struct HitModel_00437890 {
+    u8 pad0[0xc];
+    void **animations; // 0x0c
+};
+
+struct HitObject_00437890 {
+    u8 pad0[0x8];
+    i32 anim_packet; // 0x08
+    u8 padc[0x50 - 0xc];
+    HitModel_00437890 *model; // 0x50
+    u8 pad54[0x58 - 0x54];
+    u16 facing_angle;          // 0x58
+    u16 movement_facing_angle; // 0x5a
+    u8 pad5c[0x80 - 0x5c];
+    nuvec_s collision_position; // 0x80
+    u8 pad8c[0x246 - 0x8c];
+    u16 movement_angle; // 0x246
+    u8 pad248[0x24c - 0x248];
+    i8 player_index; // 0x24c
+    u8 pad24d[0x980 - 0x24d];
+    f32 context_timer; // 0x980
+    u8 pad984[0x994 - 0x984];
+    HitObject_00437890 *force_target; // 0x994
+    u8 pad998[0x9ba - 0x998];
+    i16 context_animation; // 0x9ba
+    u8 pad9bc[0x9c5 - 0x9bc];
+    i8 context; // 0x9c5
+    u8 pad9c6[0x1298 - 0x9c6];
+    u8 jump_variant; // 0x1298
+    u8 pad1299[0x1370 - 0x1299];
+    u32 flags1370;
+    u8 pad1374[0x137c - 0x1374];
+    u32 flags137c;
+    u8 pad1380[0x150c - 0x1380];
+    i16 character_id; // 0x150c
+};
+struct GameObject_s;
+extern i32 g_unk00933cf0;
+void Player_ClearContext(GameObject_s *object, i32 mode);
+void Player_ResetContexts(GameObject_s *object);
+void SetFlicker(GameObject_s *object, float duration);
+extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+extern "C" f32 AnimDuration(i32 id, i32 animation, f32 a, f32 b, i32 c);
+extern "C" i32 NuAtan2D(f32 y, f32 x);
+
+// from lb1 batman/players_unk.cpp
+void PlayerTakeHit(GameObject_s *obj, GameObject_s *attacker_) {
+    HitObject_00437890 *object = (HitObject_00437890 *)obj;
+    HitObject_00437890 *attacker = (HitObject_00437890 *)attacker_;
+    i32 animation;
+    if (object->player_index != -1) {
+        return;
+    }
+    animation = -1;
+    if (object->jump_variant == 1 && object->model->animations[0x3e] != NULL) {
+        animation = 0x3e;
+    } else if (object->jump_variant != 1 && object->model->animations[0x3d] != NULL) {
+        animation = 0x3d;
+    }
+    if (animation != -1 && (object->flags137c & 0x1000) == 0 && (g_unk00933cf0 == -1 || object->context != g_unk00933cf0)) {
+        i32 saved = object->jump_variant;
+        f32 duration;
+        if (object->context == 0x1b && object->force_target != NULL && object->force_target->context == 0x1c) {
+            object->force_target->context = -1;
+        }
+        Player_ClearContext(obj, 1);
+        Player_ResetContexts(obj);
+        object->context = 0x15;
+        object->context_animation = (i16)animation;
+        ResetAnimPacket((ANIMPACKET_s *)&object->anim_packet, animation);
+        duration = AnimDuration(object->character_id, object->context_animation, 0.0f, 0.0f, 1);
+        object->context_timer = duration;
+        if (duration <= 0.0f) {
+            object->context_timer = 1.0f;
+        }
+        object->jump_variant = saved;
+        SetFlicker(obj, 0.4f);
+        if (attacker != NULL) {
+            object->facing_angle = object->movement_facing_angle = object->movement_angle =
+                NuAtan2D(attacker->collision_position.x - object->collision_position.x,
+                         attacker->collision_position.z - object->collision_position.z);
+        }
+    } else if ((object->flags1370 & 0x20000000) != 0) {
+        Player_ClearContext(obj, 1);
+        Player_ResetContexts(obj);
+    }
+}
+
+struct GameObject_s;
+extern "C" nuvec_s v000;
+extern "C" void ReleaseTakeOver(GameObject_s *obj, i32 mode);
+extern i32 g_unk00933cf0;
+
+struct Object_00437aa0 {
+    u8 pad0[0x68];
+    nuvec_s velocity; // 0x68
+    u8 pad74[0x97c - 0x74];
+    f32 f97c;
+    u8 pad980[0x9c5 - 0x980];
+    i8 context; // 0x9c5
+    u8 pad9c6[0x137c - 0x9c6];
+    u32 flags137c;
+};
+
+i32 FUN_00437aa0(Object_00437aa0 *object) {
+    object->velocity = v000;
+    if ((object->flags137c & 0x1000) == 0 && (g_unk00933cf0 == -1 || object->context != g_unk00933cf0)) {
+        ReleaseTakeOver((GameObject_s *)object, 1);
+        object->flags137c |= 0x1000;
+        object->context = 0x1e;
+        object->f97c = 10.0f;
+        return 1;
+    }
+    if (object->f97c < 9.25f) {
+        object->f97c = 9.25f;
+    }
+    return 1;
+}
+
 struct CC_AddPart_s {
     numtx_s *matrix;
     u32 pad4;

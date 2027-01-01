@@ -14,6 +14,8 @@ class CRC16 {
 };
 
 extern u32 CRC16TablePC[256];
+// Constructed at start-up to fill the table.
+CRC16 g_unk00ad5d10;
 
 class ShaderBuilderGen {
   public:

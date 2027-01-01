@@ -215,10 +215,10 @@ static i16 g_unk0091cc5c = 5;
 static i16 g_unk0091cc60 = 10;
 static i16 g_unk0091cc64 = 5;
 static char *g_unk0091cd38[4] = {
-    "BattleOnTheBridge_a_Art:chasing_water",
     "chasing_water1",
-    "BattleOnTheBridge_a_Art:chasing_water_LG",
+    "BattleOnTheBridge_a_Art:chasing_water",
     "chasing_water_LG1",
+    "BattleOnTheBridge_a_Art:chasing_water_LG",
 };
 static f32 g_unk0091cd48 = 2.0f;
 static f32 g_unk0091cd4c = 2.0f;
@@ -366,13 +366,8 @@ void FUN_0050e5d0(WORLDINFO_s *world) {
     if (object_2 == NULL) {
         done_2 = 1;
     }
-    if (g_unk00920825) {
-        name_1 = g_unk0091cd38[3];
-        name_2 = g_unk0091cd38[2];
-    } else {
-        name_1 = g_unk0091cd38[1];
-        name_2 = g_unk0091cd38[0];
-    }
+    name_1 = g_unk00920825 ? g_unk0091cd38[3] : g_unk0091cd38[1];
+    name_2 = g_unk00920825 ? g_unk0091cd38[2] : g_unk0091cd38[0];
     while (!hidden_1 && !done_1) {
         if (NuStrCmp(NuSpecialGetName(&object_1->special), name_1) == 0) {
             NuSpecialSetVisibility(&object_1->special, 0);
@@ -684,20 +679,19 @@ GIZMOBLOWUP_s *FUN_0050f9a0(GameObject_s *obj, u16 angle, nuvec_s *position, f32
         i32 skip = 0;
         nuvec_s delta;
         f32 distance;
-        f32 reach;
         if ((blowup->flags & 1) || !(blowup->flags & 0x4000) || !(blowup->flags & 0x800000) || !(blowup->flags & 0x8000) ||
             ((blowup->draw_flags & 0x20) && !ShadowMode)) {
             continue;
         }
         distance = NuVecDistSqr(position, &blowup->mid_position, &delta);
         if (extra > 0.0f) {
-            reach = extra + blowup->fb4;
+            f32 reach = extra + blowup->fb4;
             if (distance < reach * reach) {
                 continue;
             }
         }
         if (spline != NULL) {
-            reach = FUN_0050f7a0(position, &blowup->mid_position, spline, obj->radius, &delta, &side);
+            f32 reach = FUN_0050f7a0(position, &blowup->mid_position, spline, obj->radius, &delta, &side);
             if (side != 1) {
                 if (spline == g_unk009c9ca4) {
                     i32 other_side;

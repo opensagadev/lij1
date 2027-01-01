@@ -564,8 +564,8 @@ struct Unk006d5db0Shaders;
 struct Unk006fe5bloom { // bloom parameters, only the fields used here
     u32 pad0[7];
     f32 iterations; // 0x1c
-    u32 pad20;
-    f32 threshold; // 0x24
+    f32 blend;      // 0x20
+    f32 threshold;  // 0x24
 };
 
 struct NU_POST_DOF_PARAMETERS {
@@ -664,6 +664,8 @@ void Unk_006d53e0_s::Push(i32 v, i32 k) {
     key = k;
 }
 
+Unk_006d53e0_s g_unk029f7f40[0x100]; // the ports of the data port manager
+
 struct Unk_006d5420_s {
     u8 unk_00[0x8];
     i32 value; // 0x8
@@ -759,6 +761,14 @@ void NuMainFilterGen::SetDofParameters(const NU_POST_DOF_PARAMETERS *parameters)
     dof_far = parameters->far_distance;
     dof_bias = parameters->bias;
     dof_mode = parameters->mode;
+}
+
+void NuMainFilterGen::SetBloomParameters(Unk006fe5bloom *parameters) {
+    bloom = parameters;
+    bloom->blend /= 10.0;
+    if (bloom->iterations <= 1.0f) {
+        bloom->iterations = 1.0f;
+    }
 }
 
 void NuMainFilterGen::SetMotion(const NUMTX *previous, const NUMTX *current, f32 scale, f32 maximum, f32 falloff) {
@@ -1926,6 +1936,24 @@ i32 Unk_006d6770_s::Get(i32 which) {
     return 0;
 }
 
+struct Unk_006d67b0_elem {
+    u8 unk_00[0x2ac];
+    i32 items[8]; // 0x2ac
+    i32 count;    // 0x2cc
+};
+
+struct Unk_006d67b0_s {
+    u8 unk_00[0x180];
+    Unk_006d67b0_elem elems[1]; // 0x180
+    void Add(i32 index, i32 item);
+};
+
+void Unk_006d67b0_s::Add(i32 index, i32 item) {
+    Unk_006d67b0_elem *elem = &elems[index];
+    elem->items[elem->count] = item;
+    elem->count++;
+}
+
 struct Unk_006d67e0_s {
     u8 unk_00[0x12e0];
     i32 value; // 0x12e0
@@ -2242,6 +2270,115 @@ i32 NuPostEffectIsInitialised(u32 mask) {
     return (NuPostEffectInitialisedFlags & mask) != 0;
 }
 
+extern NuPostFilterGen *g_filterParams;
+struct Unk006ff7c0Filter18;
+extern NuPostFilterGen *g_unk029f3a74;
+extern Unk006ff7c0Filter18 *g_unk029f3a78;
+extern NuPostFilterGen *g_unk029f3a7c;
+
+// from lb1 nu2api/nu3d/nu3dall_unk.cpp
+i32 FUN_006d6bf0(i32 effect) {
+    if ((NuPostEffectInitialisedFlags & effect) == 0) {
+        return 0;
+    }
+    switch (effect) {
+        case 4:
+            return ((bool *)&((NuMainFilterGen *)g_filterParams)->u54)[1] != false;
+        case 8:
+            return ((bool *)&((NuMainFilterGen *)g_filterParams)->u54)[0] != false;
+        case 0x10:
+            return g_unk029f3a6c->isEnabled() ? 1 : 0;
+        case 1:
+        case 2:
+            return 1;
+        case 0x20:
+            return g_unk029f3a68->isEnabled() ? 1 : 0;
+        case 0x40:
+            return g_unk029f3a70->isEnabled() ? 1 : 0;
+        case 0x80:
+            return g_unk029f3a74->isEnabled() ? 1 : 0;
+        case 0x100:
+            return g_unk029f3a7c->isEnabled() ? 1 : 0;
+        case 0x200:
+            return ((NuPostFilterGen *)g_unk029f3a78)->isEnabled() ? 1 : 0;
+    }
+    return 0;
+}
+
+extern NuPostFilterGen *g_filterParams;
+struct Unk006ff7c0Filter18;
+extern NuPostFilterGen *g_unk029f3a74;
+extern Unk006ff7c0Filter18 *g_unk029f3a78;
+extern NuPostFilterGen *g_unk029f3a7c;
+
+void FUN_006d6b20(i32 effect) {
+    switch (effect) {
+        case 4:
+            ((NuMainFilterGen *)g_filterParams)->SetFilterEnabled(1, false);
+            break;
+        case 8:
+            ((NuMainFilterGen *)g_filterParams)->SetFilterEnabled(0, false);
+            break;
+        case 0x20:
+            g_unk029f3a68->enabled = false;
+            break;
+        case 0x10:
+            g_unk029f3a6c->enabled = false;
+            break;
+        case 0x40:
+            g_unk029f3a6c->enabled = false; // the 0x10 filter again
+            break;
+        case 0x80:
+            g_unk029f3a74->enabled = false;
+            break;
+        case 0x100:
+            g_unk029f3a7c->enabled = false;
+            break;
+        case 0x200:
+            ((NuPostFilterGen *)g_unk029f3a78)->enabled = false;
+            break;
+    }
+}
+
+extern NuPostFilterGen *g_filterParams;
+struct Unk006ff7c0Filter18;
+extern NuPostFilterGen *g_unk029f3a74;
+extern Unk006ff7c0Filter18 *g_unk029f3a78;
+extern NuPostFilterGen *g_unk029f3a7c;
+
+// from lb1 nu2api/nu3d/nu3dall_unk.cpp
+void FUN_006d6a40(i32 effect) {
+    if ((NuPostEffectInitialisedFlags & effect) == 0) {
+        return;
+    }
+    switch (effect) {
+        case 4:
+            ((NuMainFilterGen *)g_filterParams)->SetFilterEnabled(1, true);
+            break;
+        case 8:
+            ((NuMainFilterGen *)g_filterParams)->SetFilterEnabled(0, true);
+            break;
+        case 0x20:
+            g_unk029f3a68->enabled = true;
+            break;
+        case 0x10:
+            g_unk029f3a6c->enabled = true;
+            break;
+        case 0x40:
+            g_unk029f3a70->enabled = true;
+            break;
+        case 0x80:
+            g_unk029f3a74->enabled = true;
+            break;
+        case 0x100:
+            g_unk029f3a7c->enabled = true;
+            break;
+        case 0x200:
+            ((NuPostFilterGen *)g_unk029f3a78)->enabled = true;
+            break;
+    }
+}
+
 static __inline void Unmark6ff290(char *base, char *b) {
     if (*b != 0) {
         *(i32 *)(base + 0x58) -= 1;
@@ -2340,6 +2477,12 @@ i32 Unk_006d6d70(void) {
         return *(i32 *)((char *)g_unk029f3a68 + 0x44);
     }
     return 0;
+}
+
+void FUN_006d6d80(Unk006fe5bloom *parameters) {
+    if (g_filterParams != 0) {
+        ((NuMainFilterGen *)g_filterParams)->SetBloomParameters(parameters);
+    }
 }
 
 struct Unk_006ff540Arg {
@@ -3189,4 +3332,117 @@ void NuCopyFilter::destroyResources() {
 
 // from lb1 nu2api/nu3d/numainfilter_gen_unk.cpp
 void NuCopyFilter::reset() {
+}
+
+struct Unk714ef0Cam;
+
+struct Unk714ef0Cam {
+    u8 pad0[0x40 - 0x0];
+    u32 flags; // 0x40
+    u8 pad44[0x268 - 0x44];
+    u8 lightBits; // 0x268
+};
+
+extern i32 g_unk029ddd10;
+i32 Unk_006d6d60(void);
+struct Unk714ef0Light;
+
+struct Unk714ef0Col {
+    u32 r; // 0x00
+    u32 g; // 0x04
+    u32 b; // 0x08
+    f32 a; // 0x0c
+};
+
+struct Unk714ef0Light {
+    i32 type;  // 0x00
+    u8 active; // 0x04
+    u8 pad5[0x20 - 0x5];
+    Unk714ef0Col col; // 0x20
+    u8 pad30[0x40 - 0x30];
+    f32 nearDist; // 0x40
+    f32 farDist;  // 0x44
+    u8 pad48[0x9c - 0x48];
+    f32 pos[3]; // 0x9c
+    f32 spot;   // 0xa8
+    u8 padac[0xe4 - 0xac];
+    numtx_s mtx; // 0xe4
+};
+
+i32 Unk_006d6d70(void);
+
+struct Unk714ef0Vec {
+    f32 x; // 0x00
+    f32 y; // 0x04
+    f32 z; // 0x08
+    f32 w; // 0x0c
+};
+
+struct Unk714ef0Spot {
+    Unk714ef0Vec pos; // 0x00
+    Unk714ef0Col col; // 0x10
+    f32 extra[4];     // 0x20
+    numtx_s mtx;      // 0x30
+};
+
+struct Unk714ef0Buf {
+    Unk714ef0Vec pointPos[4]; // 0x00
+    Unk714ef0Col pointCol[4]; // 0x40
+    f32 pointExtra[4];        // 0x80
+    Unk714ef0Spot spot;       // 0x90
+};
+
+extern Unk714ef0Buf g_unk02a106b0;
+void NuShaderManagerSetfv(i32 id, void *data);
+
+// from lb1 nu2api/nu3d/nu3dall_unk.cpp
+void FUN_006ec8b0(i32 a, f32 *v) {
+    Unk714ef0Cam *cam = (Unk714ef0Cam *)a;
+    if (cam != NULL && g_unk029ddd10 == 1 && (cam->flags & 0xf) != 0) {
+        u32 mode = (cam->flags >> 14) & 3;
+        if (mode != 0 && mode != 2) {
+            i32 count = Unk_006d6d60();
+            Unk714ef0Light **lights = (Unk714ef0Light **)Unk_006d6d70();
+            i32 i;
+            i32 nPoint = 0;
+            i32 nSpot = 0;
+            i32 maxPoint = (cam->lightBits >> 4) & 7;
+            u8 spotBit = cam->lightBits & 0x80;
+            i32 maxSpot = 0 < spotBit;
+            memset(&g_unk02a106b0, 0, sizeof(g_unk02a106b0));
+            for (i = 0; i != count; i++) {
+                Unk714ef0Light *l = lights[i];
+                if (l != 0 && l->active != 0) {
+                    if (l->type == 1) {
+                        if (nPoint < maxPoint) {
+                            g_unk02a106b0.pointPos[nPoint].x = l->pos[0];
+                            g_unk02a106b0.pointPos[nPoint].y = l->pos[1];
+                            g_unk02a106b0.pointPos[nPoint].z = l->pos[2];
+                            g_unk02a106b0.pointPos[nPoint].w = l->nearDist;
+                            g_unk02a106b0.pointCol[nPoint] = l->col;
+                            g_unk02a106b0.pointCol[nPoint].a = 1.0f / (l->farDist - l->nearDist);
+                            g_unk02a106b0.pointExtra[nPoint] = l->spot;
+                            nPoint++;
+                        }
+                    } else if (l->type == 2 && nSpot < maxSpot) {
+                        g_unk02a106b0.spot.pos.x = l->pos[0];
+                        g_unk02a106b0.spot.pos.y = l->pos[1];
+                        g_unk02a106b0.spot.pos.z = l->pos[2];
+                        g_unk02a106b0.spot.pos.w = l->nearDist;
+                        g_unk02a106b0.spot.col = l->col;
+                        g_unk02a106b0.spot.col.a = 1.0f / (l->farDist - l->nearDist);
+                        g_unk02a106b0.spot.extra[0] = l->spot;
+                        g_unk02a106b0.spot.mtx = l->mtx;
+                        nSpot++;
+                    }
+                }
+            }
+            if (nPoint != 0) {
+                NuShaderManagerSetfv(0x66, &g_unk02a106b0);
+            }
+            if (nSpot != 0) {
+                NuShaderManagerSetfv(0x6a, &g_unk02a106b0.spot);
+            }
+        }
+    }
 }

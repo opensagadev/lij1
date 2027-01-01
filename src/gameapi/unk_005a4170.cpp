@@ -188,6 +188,174 @@ static void FUN_005a4460(Unk5a4460Obj *o) {
     o->f98 = 0.0f;
 }
 
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+extern "C" i16 EdFileReadShort(void);
+extern "C" f32 EdFileReadFloat(void);
+void GameAnimSet_RemoveAllObjects(GAMEANIMSET_s *set);
+i32 GizmoFileReadGameAnimSet(GAMEANIMSET *set, char *world, void (*read_data)(GAMEANIMOBJ *, u8), u8 version, char *prefix, char *suffix);
+GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET_s *set, nuhspecial_s *sp, f32 start, f32 end, i32 append, i32 update_range);
+void Unk_005a4140(char *name, char *special_name);
+
+// from lb1 gameapi/unk_005b2cc0.cpp
+i32 GizSpinner_Load(void *world_ptr, void *unused) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    f32 longest = 0.0f;
+    if (world->spinners != NULL) {
+        NuSpecialFind(((struct nugscn_s *)things_scene), &thingsSceneBase, "Spinner_default_Base", 0);
+        NuSpecialFind(((struct nugscn_s *)things_scene), &g_unk00aaafd8, "Spinner_default_Arm", 0);
+        if (world->spinner_count == 0) {
+            i32 version = EdFileReadInt();
+            world->spinner_count = EdFileReadInt();
+            for (i32 index = 0; index < world->spinner_count; ++index) {
+                nuhspecial_s special;
+                GAMEANIMOBJ *object;
+                i32 length;
+                i32 point;
+                f32 anim_speed = 1.0f;
+                i32 special_missing = 0;
+                i32 type = 4;
+                u32 state_flags = 0;
+                i32 flags = 0;
+                char special_name[128] = {0};
+                void *parts = world->spinners[index].parts;
+                memset(&world->spinners[index], 0, sizeof(SPINNER));
+                world->spinners[index].parts = parts;
+                length = EdFileReadChar();
+                EdFileRead(world->spinners[index].name, length);
+                EdFileReadNuVec(&world->spinners[index].position);
+                world->spinners[index].s82 = EdFileReadShort();
+                memset(special_name, 0, sizeof(special_name));
+                length = EdFileReadChar();
+                EdFileRead(special_name, length);
+                NuSpecialFind(world->scn140, &special, special_name, 0);
+                if (NuSpecialExistsFn(&special) == 0) {
+                    NuSpecialFind(((struct nugscn_s *)things_scene), &special, special_name, 0);
+                    if (NuSpecialExistsFn(&special) == 0) {
+                        special_missing = 1;
+                    }
+                }
+                world->spinners[index].special = special;
+                i32 num_outputs = EdFileReadChar();
+                if (version >= 2) {
+                    type = EdFileReadChar();
+                    if (version >= 3) {
+                        state_flags = (u32)EdFileReadInt() & ~0x360u;
+                        world->spinners[index].f2d4 = EdFileReadFloat();
+                        if (version >= 4) {
+                            anim_speed = EdFileReadFloat();
+                            if (version >= 11) {
+                                flags = EdFileReadShort();
+                            } else if (version >= 6) {
+                                flags = EdFileReadChar();
+                            }
+                        }
+                    }
+                }
+                GameAnimSet_RemoveAllObjects((GAMEANIMSET_s *)world->spinners[index].parts);
+                if (version >= 5) {
+                    GizmoFileReadGameAnimSet((GAMEANIMSET_s *)world->spinners[index].parts, (char *)world, NULL, (u8)version, "Spinner",
+                                             world->spinners[index].name);
+                    for (object = ((GAMEANIMSET_s *)world->spinners[index].parts)->objects; object != NULL; object = object->next) {
+                        if (world->spinners[index].anim_obj == NULL) {
+                            if (object != NULL && object->animation != NULL) {
+                                world->spinners[index].anim_obj = object;
+                                longest = NuFabs(object->end_frame - object->start_frame);
+                            }
+                        } else if (object != NULL && object->animation != NULL) {
+                            f32 duration = NuFabs(object->end_frame - object->start_frame);
+                            if (duration > longest) {
+                                longest = duration;
+                                world->spinners[index].anim_obj = object;
+                            }
+                        }
+                    }
+                } else {
+                    i32 object_count = EdFileReadChar();
+                    for (i32 i = 0; i < object_count; ++i) {
+                        f32 start = 1.0f;
+                        f32 end = 1.0e9f;
+                        length = EdFileReadChar();
+                        memset(special_name, 0, sizeof(special_name));
+                        EdFileRead(special_name, length);
+                        SpinnerFindSpecial(world, &special, special_name);
+                        if (version >= 3) {
+                            start = EdFileReadFloat();
+                            end = EdFileReadFloat();
+                        }
+                        object = GameAnimSet_AddObject((GAMEANIMSET_s *)world->spinners[index].parts, &special, start, end, 0, 1);
+                        if (world->spinners[index].anim_obj == NULL) {
+                            if (object != NULL && object->animation != NULL) {
+                                world->spinners[index].anim_obj = object;
+                                longest = NuFabs(object->end_frame - object->start_frame);
+                            }
+                        } else if (object != NULL && object->animation != NULL) {
+                            f32 duration = NuFabs(object->end_frame - object->start_frame);
+                            if (duration > longest) {
+                                longest = duration;
+                                world->spinners[index].anim_obj = object;
+                            }
+                        }
+                    }
+                }
+                if (version >= 7) {
+                    for (point = 0; point < num_outputs; ++point) {
+                        world->spinners[index].output_frames[point] = EdFileReadFloat();
+                    }
+                    for (point = num_outputs; point < 8; ++point) {
+                        world->spinners[index].output_frames[point] = -1.0f;
+                    }
+                } else if (world->spinners[index].parts != NULL && world->spinners[index].anim_obj != NULL) {
+                    object = world->spinners[index].anim_obj;
+                    f32 start = object->start_frame;
+                    f32 duration = object->end_frame - start;
+                    for (point = 0; point < num_outputs; ++point) {
+                        f32 frame = (i32)(point * (duration / (num_outputs - 1))) + object->start_frame;
+                        world->spinners[index].output_frames[point] = frame;
+                    }
+                    for (point = num_outputs; point < 8; ++point) {
+                        world->spinners[index].output_frames[point] = -1.0f;
+                    }
+                }
+                f32 height = version >= 8 ? EdFileReadFloat() : 0.0f;
+                f32 return_speed = version >= 9 ? EdFileReadFloat() : anim_speed;
+                if (version >= 10) {
+                    length = EdFileReadChar();
+                    if (length != 0) {
+                        memset(special_name, 0, sizeof(special_name));
+                        EdFileRead(special_name, length);
+                        NuSpecialFind(world->scn140, &world->spinners[index].special308, special_name, 0);
+                        if (NuSpecialExistsFn(&world->spinners[index].special308) == 0) {
+                            memset(&world->spinners[index].special308, 0, sizeof(nuhspecial_s));
+                        }
+                    }
+                }
+                if (special_missing) {
+                    world->spinners[index].flagsaa &= ~1; // add_gizmo
+                    Unk_005a4140(world->spinners[index].name, special_name);
+                    --world->spinner_count;
+                    --index;
+                    continue;
+                }
+                FUN_005a4460((struct Unk5a4460Obj *)&world->spinners[index]);
+                world->spinners[index].type = (u8)type;
+                world->spinners[index].f78 = anim_speed;
+                world->spinners[index].f2d8 = return_speed;
+                world->spinners[index].num_outputs = (u8)num_outputs;
+                world->spinners[index].flags84 = state_flags;
+                world->spinners[index].flagsaa = (i16)flags;
+                world->spinners[index].f98 = height;
+                world->spinners[index].add_gizmo = 1;
+                world->spinners[index].flagsaa &= ~0x22; // paused, baa_5
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
 extern "C" GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
 extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 extern "C" GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *anim_sys);

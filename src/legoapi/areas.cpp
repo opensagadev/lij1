@@ -52,6 +52,262 @@ void Areas_FixUp(AREAFIXUP *fixup) {
     }
 }
 
+extern i32 g_unk00acc7b0;
+extern i32 g_unk00acc7b4;
+
+i32 FUN_005e83a0(i32 area) {
+    if (g_unk00acc7b0 != 0 && FreePlay != 0) {
+        return 0;
+    }
+    if (g_unk00acc7b4 != 0 && area > -1 && (ADataList[area].flags & 0x40) != 0) {
+        return 0;
+    }
+    return 1;
+}
+
+void Unk_005e8370(char *path);
+i32 CharIDFromName(char *name);
+i32 Cheat_FindByName(char *name);
+extern i16 g_unk00935f18;
+extern i16 g_unk00935f1c;
+void Cheat_SetArea(i32 cheat, i32 area_id);
+
+// from lb1 gameapi/unk_005fa110.cpp
+extern "C" struct area_data_s *Areas_ConfigureList(char *path, variptr_u *buffer, variptr_u *buffer_end, i32 max_count, i32 *count_out) {
+    NUFPAR *parser;
+    i32 index;
+    i32 area_count;
+    i32 in_area;
+    AREADATA_s *area_base;
+    AREADATA_s *area;
+
+    parser = NuFParCreate(path);
+    if (parser == 0) {
+        Unk_005e8370(path);
+        if (count_out != 0) {
+            *count_out = 0;
+        }
+        return 0;
+    }
+
+    area_base = (AREADATA_s *)((buffer->addr + 3) & ~3u);
+    buffer->void_ptr = (void *)area_base;
+    area = area_base;
+    area_count = 0;
+    in_area = 0;
+
+    while (NuFParGetLine(parser) != 0) {
+        NuFParGetWord(parser);
+        if (parser->word_buffer_ptr[0] == '\0') {
+            continue;
+        }
+
+        if (in_area != 0) {
+            if (NuStrICmp(parser->word_buffer_ptr, "area_end") == 0) {
+                in_area = 0;
+                if (area->dir[0] != '\0' && area->file[0] != '\0' && area->level_count > 0 && (area->flags & 0x20) == 0) {
+                    ++area_count;
+                    ++area;
+                }
+            } else if (NuStrICmp(parser->word_buffer_ptr, "dir") == 0) {
+                if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buffer_ptr) < 0x40) {
+                    NuStrCpy(area->dir, parser->word_buffer_ptr);
+                }
+            } else if (NuStrICmp(parser->word_buffer_ptr, "file") == 0) {
+                if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buffer_ptr) < 0x20) {
+                    NuStrCpy(area->file, parser->word_buffer_ptr);
+                }
+            } else if (NuStrICmp(parser->word_buffer_ptr, "level") == 0) {
+                if (area->level_count >= 12 || NuFParGetWord(parser) == 0) {
+                    continue;
+                }
+                Level_FindByName(parser->word_buffer_ptr, &index);
+                if (index != -1) {
+                    i32 slot;
+
+                    for (slot = 0; slot < area->level_count; ++slot) {
+                        if (area->levels_60[slot] == index) {
+                            break;
+                        }
+                    }
+                    if (slot == area->level_count) {
+                        area->levels_60[area->level_count] = (i16)index;
+                        ++area->level_count;
+                    }
+                }
+            } else if (NuStrICmp(parser->word_buffer_ptr, "single_buffer") == 0) {
+                area->flags |= 8;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "minikit") == 0) {
+                area->flags |= 0x10;
+                if (NuFParGetWord(parser) != 0) {
+                    area->minikit_id = (i16)CharIDFromName(parser->word_buffer_ptr);
+                }
+            } else if (NuStrICmp(parser->word_buffer_ptr, "test_area") == 0) {
+                area->flags |= 0x20;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "hub_area") == 0) {
+                area->flags |= 0x40;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "override_things_scene") == 0) {
+                area->flags |= 0x400;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "vehicle_area") == 0) {
+                area->flags |= 0x1;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "ending_area") == 0) {
+                area->flags |= 2;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "bonus_area") == 0) {
+                area->flags |= 4;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "super_bonus_area") == 0) {
+                area->flags |= 0x104;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "nocharactercollision") == 0 ||
+                       NuStrICmp(parser->word_buffer_ptr, "nocharactercollisions") == 0 ||
+                       NuStrICmp(parser->word_buffer_ptr, "no_character_collision") == 0 ||
+                       NuStrICmp(parser->word_buffer_ptr, "no_character_collisions") == 0) {
+                area->flags |= 0x80;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "nopickupgravity") == 0 ||
+                       NuStrICmp(parser->word_buffer_ptr, "no_pickup_gravity") == 0) {
+                area->flags |= 0x200;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "no_gold_brick") == 0) {
+                area->flags |= 0x800;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "no_completion_points") == 0) {
+                area->flags |= 0x2000;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "no_freeplay") == 0) {
+                area->flags |= 0x1000;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "hero_area") == 0 || NuStrICmp(parser->word_buffer_ptr, "hero") == 0) {
+                area->flags |= 0x4000;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "villain_area") == 0 || NuStrICmp(parser->word_buffer_ptr, "villain") == 0) {
+                area->flags |= 0x8000;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "enable_characterbuffergrow") == 0) {
+                area->flags |= 0x10000;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "disable_characterbuffershrink") == 0) {
+                area->flags &= 0xfffdffff;
+            } else if (NuStrICmp(parser->word_buffer_ptr, "name_id") == 0 || NuStrICmp(parser->word_buffer_ptr, "name") == 0) {
+                area->name_id = (i16)NuFParGetInt(parser);
+            } else if (NuStrICmp(parser->word_buffer_ptr, "text_id") == 0 || NuStrICmp(parser->word_buffer_ptr, "text") == 0) {
+                area->text_id = (i16)NuFParGetInt(parser);
+                if (NuFParGetWord(parser) != 0) {
+                    area->text_line_count = (u8)abs(NuAToI(parser->word_buffer_ptr));
+                }
+            } else if (NuStrICmp(parser->word_buffer_ptr, "timetrial_time") == 0) {
+                area->challenge_trial_time = (u16)NuFParGetInt(parser);
+            } else if (NuStrICmp(parser->word_buffer_ptr, "redbrick_cheat") == 0 ||
+                       NuStrICmp(parser->word_buffer_ptr, "redbrick_extra") == 0) {
+                if (NuFParGetWord(parser) != 0) {
+                    area->cheat = (i8)Cheat_FindByName(parser->word_buffer_ptr);
+                }
+            } else if (NuStrICmp(parser->word_buffer_ptr, "minikits_required") == 0) {
+                (*(u8 *)&area->hub_model_list) = (u8)abs(NuFParGetInt(parser));
+            }
+            continue;
+        }
+
+        if (NuStrICmp(parser->word_buffer_ptr, "area_start") == 0 && area_count < max_count) {
+            in_area = 1;
+            area->dir[0] = '\0';
+            area->file[0] = '\0';
+            area->levels_60[0] = -1;
+            area->name_id = -1;
+            area->flags = 0x20000;
+            area->index = (u8)area_count;
+            area->level_count = 0;
+            area->cheat = -1;
+            area->super_counter_count = 0;
+            area->super_counters = 0;
+            area->cutscene_character_count = 0;
+            area->cutscene_characters = 0;
+            area->challenge_trial_time = 0;
+            area->episode_index = 0xff;
+            area->area_index = 0xff;
+            area->s8c = -1;
+            area->minikit_id = -1;
+            area->true_hero_targets[0] = 0;
+            area->true_hero_targets[1] = 0;
+            area->text_id = -1;
+            area->text_line_count = 1;
+            area->player_model_list = 0;
+        }
+    }
+
+    NuFParDestroy(parser);
+    if (area_count > 0) {
+        buffer->void_ptr = (void *)area;
+        if (count_out != 0) {
+            *count_out = area_count;
+        }
+        for (index = 0; index < area_count; ++index) {
+            if (area_base[index].challenge_trial_time == 0) {
+                if ((area_base[index].flags & 0x104) == 4) {
+                    area_base[index].challenge_trial_time = g_unk00935f18;
+                } else if ((area_base[index].flags & 0x10) != 0) {
+                    area_base[index].challenge_trial_time = g_unk00935f1c;
+                }
+            }
+            if (area_base[index].cheat != -1) {
+                Cheat_SetArea(area_base[index].cheat, index);
+            }
+        }
+        return (area_data_s *)area_base;
+    }
+    Unk_005e8370(path);
+    return 0;
+}
+
+struct AreaResident005e8c90 {
+    i16 character_id; // 0x00
+    u8 b2;            // 0x02
+    u8 flags;         // 0x03
+};
+
+extern "C" i32 AREACOUNT;
+i32 CharIDFromName(char *name);
+
+void FUN_005e8c90(variptr_u *buffer) {
+    char path[0x100];
+    i32 i;
+    AREADATA_s *area;
+    if (ADataList == NULL) {
+        return;
+    }
+    buffer->addr = (buffer->addr + 3) & ~3u;
+    area = (AREADATA_s *)ADataList;
+    for (i = 0; i < AREACOUNT; i++, area++) {
+        area->player_model_list = NULL;
+        if (area->flags & 2) {
+            continue;
+        }
+        NuStrCpy(path, "levels\\");
+        NuStrCat(path, area->dir);
+        NuStrCat(path, "\\");
+        NuStrCat(path, area->file);
+        NuStrCat(path, ".txt");
+        NUFPAR *parser = NuFParCreate(path);
+        if (parser == NULL) {
+            continue;
+        }
+        i32 count = 0;
+        while (NuFParGetLine(parser) != 0) {
+            if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buffer_ptr, "character") == 0 && NuFParGetWord(parser) != 0) {
+                i32 id = CharIDFromName(parser->word_buffer_ptr);
+                if (id != -1 && NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buffer_ptr, "resident") == 0) {
+                    if (area->player_model_list == NULL) {
+                        area->player_model_list = (struct APICHARACTERMODELLIST_s *)buffer->void_ptr;
+                    }
+                    ((AreaResident005e8c90 *)area->player_model_list)[count].character_id = id;
+                    ((AreaResident005e8c90 *)area->player_model_list)[count].b2 = 1;
+                    ((AreaResident005e8c90 *)area->player_model_list)[count].flags = 0;
+                    if (NuFParGetWord(parser) != 0 && NuStrICmp(parser->word_buffer_ptr, "expendable") == 0) {
+                        ((AreaResident005e8c90 *)area->player_model_list)[count].flags |= 1;
+                    }
+                    count++;
+                }
+            }
+        }
+        NuFParDestroy(parser);
+        if (count > 0) {
+            ((AreaResident005e8c90 *)area->player_model_list)[count].character_id = -1;
+            buffer->void_ptr = &((AreaResident005e8c90 *)area->player_model_list)[count + 1];
+        }
+    }
+    buffer->addr = (buffer->addr + 3) & ~3u;
+}
+
 // from lb1 gameapi/unk_005fa140.cpp
 struct area_data_s *Area_FindByName(char *name, i32 *indexDest) {
     if (name != 0) {
@@ -123,6 +379,58 @@ void SuperCounterConfig_Reset(SUPERCOUNTER *counter) {
 
 i32 CharIDFromName(char *name);
 
+// from lb1 gameapi/supercounter_unk.cpp
+i32 SuperCounterConfig_ParseLine(SUPERCOUNTER *counter, NUFPAR *parser) {
+    i32 index;
+    if (NuStrICmp(parser->word_buffer_ptr, "supercounter_end") == 0) {
+        return (counter->count > 0) + 1;
+    }
+    if (NuStrICmp(parser->word_buffer_ptr, "pickup") == 0) {
+        if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buffer_ptr) < 8) {
+            NuStrCpy((*(SUPERCOUNTER_PICKUP(*)[25]) & counter->pickups)[counter->count].name, parser->word_buffer_ptr);
+            (*(SUPERCOUNTER_PICKUP(*)[25]) & counter->pickups)[counter->count].level = -1;
+            (*(SUPERCOUNTER_PICKUP(*)[25]) & counter->pickups)[counter->count].character = -1;
+            (*(SUPERCOUNTER_PICKUP(*)[25]) & counter->pickups)[counter->count].gizmo[0] = 0;
+            (*(SUPERCOUNTER_PICKUP(*)[25]) & counter->pickups)[counter->count].at_object = 1;
+            while (NuFParGetWord(parser) != 0) {
+                if (NuStrICmp(parser->word_buffer_ptr, "in_level") == 0) {
+                    if (NuFParGetWord(parser) != 0 && (struct LEVELDATA_s *)Level_FindByName(parser->word_buffer_ptr, &index) != 0) {
+                        (*(SUPERCOUNTER_PICKUP(*)[25]) & counter->pickups)[counter->count].level = index;
+                    }
+                } else if (NuStrICmp(parser->word_buffer_ptr, "draw_at_gizmo") == 0) {
+                    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buffer_ptr) < 16) {
+                        NuStrCpy((*(SUPERCOUNTER_PICKUP(*)[25]) & counter->pickups)[counter->count].gizmo, parser->word_buffer_ptr);
+                        (*(SUPERCOUNTER_PICKUP(*)[25]) & counter->pickups)[counter->count].at_object = 0;
+                    }
+                } else if (NuStrICmp(parser->word_buffer_ptr, "draw_at_obj") == 0) {
+                    if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buffer_ptr) < 16) {
+                        NuStrCpy((*(SUPERCOUNTER_PICKUP(*)[25]) & counter->pickups)[counter->count].gizmo, parser->word_buffer_ptr);
+                        (*(SUPERCOUNTER_PICKUP(*)[25]) & counter->pickups)[counter->count].at_object = 1;
+                    }
+                } else if (NuStrICmp(parser->word_buffer_ptr, "character") == 0) {
+                    if (NuFParGetWord(parser) != 0) {
+                        (*(SUPERCOUNTER_PICKUP(*)[25]) & counter->pickups)[counter->count].character =
+                            CharIDFromName(parser->word_buffer_ptr);
+                    }
+                }
+            }
+            if ((*(SUPERCOUNTER_PICKUP(*)[25]) & counter->pickups)[counter->count].level == -1) {
+                return 0;
+            }
+            counter->count++;
+        }
+    } else if (NuStrICmp(parser->word_buffer_ptr, "colour") == 0) {
+        counter->field_20c = NuFParGetInt(parser);
+        counter->field_20d = NuFParGetInt(parser);
+        counter->field_20e = NuFParGetInt(parser);
+    } else if (NuStrICmp(parser->word_buffer_ptr, "all_together") == 0) {
+        counter->processed_flags |= 1;
+    }
+    return 0;
+}
+
+i32 CharIDFromName(char *name);
+
 typedef struct SUPERCOUNTER_5e91a0 {
     SUPERCOUNTER_PICKUP pickups[25];
     u16 count;
@@ -173,6 +481,65 @@ void SuperCounters_ResetProcessed(WORLDINFO *world) {
     if (world->area != NULL && world->area->super_counters != NULL) {
         for (index = 0; index < world->area->super_counter_count; ++index) {
             world->area->super_counters[index].processed_flags &= (u8)~2;
+        }
+    }
+}
+
+struct Area005e9a90 { // size 0x210
+    u8 pad0[0x208];
+    u16 max;   // 0x208
+    u16 count; // 0x20a
+    u8 pad20c[0x210 - 0x20c];
+};
+
+struct AreaSave005e9a90 {
+    u16 found; // 0x00
+    u8 complete : 1;
+    u8 pad3;
+};
+
+void FUN_005e9a90(Area005e9a90 *area, AreaSave005e9a90 *save, i32 count) {
+    if (area == NULL || save == NULL || count < 1) {
+        return;
+    }
+    for (i32 i = 0; i < count; i++, area++, save++) {
+        if (save->complete) {
+            area->count = area->max;
+        } else {
+            area->count = 0;
+            if (save->found & 1) {
+                area->count = 1;
+            }
+            if (save->found & 2) {
+                area->count++;
+            }
+            if (save->found & 4) {
+                area->count++;
+            }
+            if (save->found & 8) {
+                area->count++;
+            }
+            if (save->found & 0x10) {
+                area->count++;
+            }
+            if (save->found & 0x20) {
+                area->count++;
+            }
+            if (save->found & 0x40) {
+                area->count++;
+            }
+            if (save->found & 0x80) {
+                area->count++;
+            }
+            if (save->found & 0x100) {
+                area->count++;
+            }
+            if (save->found & 0x200) {
+                area->count++;
+            }
+            if (area->count > area->max) {
+                area->count = area->max;
+            }
         }
     }
 }
@@ -325,19 +692,73 @@ void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save, 
     }
 }
 
-struct AreaExtraModel {
-    i16 *model_list; // 0x0
-    i32 type;        // 0x4
-    i16 *extra_id;   // 0x8
-};
-
 struct APICHARACTERMODELLIST_s {
     i16 model_id; // 0x0
     u8 load;      // 0x2
     u8 pad3;
 };
 
-extern APICHARACTERMODELLIST_s Area_StoryModelList[49];
+struct EXTRAMODEL_s;
+
+struct EXTRAMODEL_s {
+    i16 *required; // 0x00
+    i32 type;      // 0x04
+    i16 *list;     // 0x08
+};
+struct CHARACTERMODEL_s;
+struct CHARLAYER_s;
+
+struct GameCharData005ea090 { // size 0x1cc
+    u8 pad0[0x1a0];
+    i8 movement_type; // 0x1a0
+    u8 pad1a1[0x1cc - 0x1a1];
+};
+
+// from lb1 gameapi/unk_005fa110.cpp
+extern void *GCDataList;
+
+static void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max, i32 id, i32 type, EXTRAMODEL_s *extra, u8 flag) {
+    i32 index;
+    i32 sel;
+    i16 *m;
+    i16 *e;
+    i16 v;
+
+    if (InModelList((struct apicharactermodellist_s *)list, id, &index) != 0) {
+        if (type == 2) {
+            list[index].load = (u8)type;
+        }
+    } else if (*count < max) {
+        list[*count].model_id = (i16)id;
+        list[*count].load = (u8)type;
+        (*(u8 *)((u8 *)&list[*count] + 0x3)) = flag;
+        *count = *count + 1;
+        list[*count].model_id = -1;
+    }
+    if (extra != 0 && list != ((struct APICHARACTERMODELLIST_s *)Area_PlayerModelList) && type != 0) {
+        sel = -1;
+        for (; (m = extra->required) != 0 || extra->type != -1; extra++) {
+            if ((e = extra->list) != 0 && (v = *e) != -1) {
+                if (m != 0) {
+                    if (*m != -1 && id == *m) {
+                        sel = v;
+                    }
+                } else if (((GameCharData005ea090 *)GCDataList)[id].movement_type == extra->type) {
+                    sel = v;
+                }
+                if (sel != -1 && *count < max) {
+                    if (InModelList((struct apicharactermodellist_s *)list, sel, 0) == 0) {
+                        list[*count].model_id = (i16)sel;
+                        list[*count].load = (u8)type;
+                        (*(u8 *)((u8 *)&list[*count] + 0x3)) = 2;
+                        *count = *count + 1;
+                        list[*count].model_id = -1;
+                    }
+                }
+            }
+        }
+    }
+}
 
 struct AreaConfigView {
     char dir[0x40];
@@ -349,54 +770,22 @@ struct AreaConfigView {
     u8 pad82[0x83 - 0x82];
     u8 super_counter_count;
     void *super_counters;
-    u16 challenge_trial_time;
+    u16 timetrial_time; // 0x88
     u8 pad8a[0x8c - 0x8a];
     i16 area_music;
     u8 pad8e[0x90 - 0x8e];
-    i32 freeplay_coins_90;
-    i32 story_coins;
-
-    union {
-        struct {
-            u8 pad98[0x9b - 0x98];
-            u8 alternative_count;
-        };
-
-        i32 freeplay_coins;
-    };
-
+    i32 story_coins;    // 0x90
+    i32 freeplay_coins; // 0x94
+    u8 pad98[0x9b - 0x98];
+    u8 alternative_count;
     void *alternatives;
-    u8 pada0[0xa8 - 0xa0];
-    f32 icon_scale;
+    u8 pada0[0xac - 0xa0];
 };
-
-#define AreaList ((AreaConfigView *)ADataList)
-struct MISSIONDATA_s *Mission_Active(MISSIONSYS *ms);
-extern MISSIONSYS *MissionSys;
-
-struct AreaMissionData {
-    i16 find_character;
-};
-
-struct AreaMissionSys {
-    u32 pad0;
-    struct AreaMissionData *mission; // 0x4
-    u8 pad8[0x1f - 8];
-    u8 party_count; // 0x1f
-    i16 party[1];   // 0x20
-};
-
-void NuMemCpy(void *destination, const void *source, u32 count);
-int qrand(void);
-extern i16 Area_PlayerIDList[10];
 
 struct AreaAlternative {
     i16 character;
     i16 alternative;
 };
-
-void AddToModelList(APICHARACTERMODELLIST_s *list, i32 *count, i32 max, i32 id, i32 type, AreaExtraModel *extra, u8 flag);
-extern i32 g_unk00acb7e4;
 
 struct NuMusic {
     struct Track {
@@ -567,6 +956,414 @@ struct NuMusic {
     void NoMusic(i32 no_music);
 };
 
+typedef struct AreaModelEntry {
+    i16 id;
+    u8 flag;
+    u8 attr;
+} AreaModelEntry;
+
+struct EXTRAMODEL_s;
+extern APICHARACTERMODELLIST_s Area_StoryModelList[49];
+
+struct AreaLevelLoad {
+    i16 level;  // 0x00
+    i16 first;  // 0x02
+    i16 second; // 0x04
+    u8 story : 1;
+    u8 freeplay : 1;
+};
+struct MISSIONDATA_s;
+struct MISSIONDATA_s *Mission_Active(MISSIONSYS *ms);
+extern MISSIONSYS *MissionSys;
+void NuMemCpy(void *destination, const void *source, u32 count);
+int qrand(void);
+
+struct MISSIONDATA_s {
+    i16 find_character;   // 0x00
+    i16 level;            // 0x02
+    i16 name_id;          // 0x04
+    i16 text_id;          // 0x06
+    i32 bounty;           // 0x08
+    i32 alternate_bounty; // 0x0c
+    u16 time;             // 0x10
+    i8 index;             // 0x12
+    u8 unknown_13[5];     // 0x13
+};
+typedef struct MISSIONDATA_s MISSIONDATA;
+extern i16 Area_PlayerIDList[10];
+i32 SuperCounterConfig_ParseLine(SUPERCOUNTER *counter, NUFPAR *parser);
+extern i32 g_unk00ace944;
+extern NuMusic music_man;
+
+struct GIZAIMESSAGE_s {
+    NULISTLNK links;     // 0x00
+    char name[0x20];     // 0x08
+    f32 value;           // 0x28
+    i8 output_values[8]; // 0x2c
+    i8 output_count;     // 0x34
+    u8 field_0x35;       // 0x35
+    u16 flags;           // 0x36
+};
+
+// from lb1 gameapi/unk_005fa110.cpp
+
+extern variptr_u characterbuffer_ptr;
+
+// from lb1 gameapi/unk_005fa110.cpp
+extern "C" void Area_Configure(i32 area, i32 param, struct AREA_EXTRA_MODEL *extra_models, i16 *s) {
+    struct EXTRAMODEL_s *models = (struct EXTRAMODEL_s *)extra_models;
+    i32 index;
+    i32 level_index;
+    Area_PlayerModelCount = 0;
+    ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)->model_id = -1;
+    Area_StoryModelCount = 0;
+    Area_StoryModelList->model_id = -1;
+    Area_FreePlayModelCount = 0;
+    ((APICHARACTERMODELLIST_s *)Area_FreePlayModelList)->model_id = -1;
+    Area_MissionModelCount = 0;
+    ((APICHARACTERMODELLIST_s *)Area_MissionModelList)->model_id = -1;
+    ((AreaLevelLoad *)LevelLoad)->level = -1;
+    LevelLoadCount = 0;
+
+    if (area != -1) {
+        AreaMusic = ((AreaConfigView *)ADataList)[area].area_music;
+        ((AreaConfigView *)ADataList)[area].super_counters = 0;
+        ((AreaConfigView *)ADataList)[area].super_counter_count = 0;
+        ((AreaConfigView *)ADataList)[area].alternatives = 0;
+        ((AreaConfigView *)ADataList)[area].alternative_count = 0;
+    } else {
+        AreaMusic = -1;
+    }
+
+    if (Mission_Active(MissionSys) != 0 && ((struct mission_sys_s *)MissionSys)->character_count > 0) {
+        i16 mission_characters[48];
+        NuMemCpy(mission_characters, ((struct mission_sys_s *)MissionSys)->character_ids,
+                 ((struct mission_sys_s *)MissionSys)->character_count * sizeof(i16));
+        const u8 shuffle_count = ((struct mission_sys_s *)MissionSys)->character_count;
+        if (shuffle_count > 2) {
+            for (index = 0; index < shuffle_count * 3; ++index) {
+                const i32 first = qrand() / (0xffff / ((struct mission_sys_s *)MissionSys)->character_count + 1);
+                const i32 second = (qrand() / (0xffff / (((struct mission_sys_s *)MissionSys)->character_count - 1) + 1) + first) %
+                                   ((struct mission_sys_s *)MissionSys)->character_count;
+                const i16 held = mission_characters[first];
+                mission_characters[first] = mission_characters[second];
+                mission_characters[second] = held;
+            }
+        }
+        for (index = 0; index < ((struct mission_sys_s *)MissionSys)->character_count; ++index) {
+            if (Area_MissionModelCount < 0x30) {
+                ((APICHARACTERMODELLIST_s *)Area_MissionModelList)[Area_MissionModelCount].model_id = mission_characters[index];
+                ((APICHARACTERMODELLIST_s *)Area_MissionModelList)[Area_MissionModelCount].load = 1;
+                ++Area_MissionModelCount;
+            }
+            if (Area_PlayerModelCount < 8) {
+                ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[Area_PlayerModelCount].model_id = mission_characters[index];
+                ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[Area_PlayerModelCount].load = 1;
+                ++Area_PlayerModelCount;
+            }
+        }
+        if (Area_MissionModelCount < 0x30) {
+            ((APICHARACTERMODELLIST_s *)Area_MissionModelList)[Area_MissionModelCount].model_id =
+                ((struct MISSIONDATA_s *)((struct mission_sys_s *)MissionSys)->active_mission)->find_character;
+            ((APICHARACTERMODELLIST_s *)Area_MissionModelList)[Area_MissionModelCount].load = 1;
+            ++Area_MissionModelCount;
+        }
+        ((APICHARACTERMODELLIST_s *)Area_MissionModelList)[Area_MissionModelCount].model_id = -1;
+    }
+
+    char path[128];
+    if (area != -1) {
+        NuStrCpy(path, "levels\\");
+        NuStrCat(path, ((AreaConfigView *)ADataList)[area].dir);
+        NuStrCat(path, "\\");
+        NuStrCat(path, ((AreaConfigView *)ADataList)[area].file);
+        NuStrCat(path, ".txt");
+    } else {
+        NuStrCpy(path, "levels\\");
+        NuStrCat(path, ((struct level_data_s *)LDataList)[param].dir);
+        NuStrCat(path, "\\");
+        NuStrCat(path, ((struct level_data_s *)LDataList)[param].name);
+        NuStrCat(path, ".txt");
+    }
+
+    NUFPAR *fp = NuFParCreate(path);
+    if (fp == 0) {
+        ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)->model_id = s[0];
+        ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)->load = 1;
+        ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[1].model_id = s[1];
+        ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[1].load = 1;
+        ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[2].model_id = -1;
+        Area_PlayerModelCount = 2;
+        Area_StoryModelList->model_id = ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)->model_id;
+        Area_StoryModelList->load = 1;
+        Area_StoryModelList[1].model_id = ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[1].model_id;
+        Area_StoryModelList[1].load = 1;
+        Area_StoryModelList[2].model_id = -1;
+        Area_StoryModelCount = 2;
+        Area_PlayerIDList[0] = ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)->model_id;
+        Area_PlayerIDList[1] = ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[1].model_id;
+        Area_PlayerIDList[2] = -1;
+        return;
+    }
+
+    SUPERCOUNTER counters[10];
+    AreaAlternative alternatives[16];
+    i32 in_counter = 0;
+    i32 counter_count = 0;
+    i32 alternative_count = 0;
+    while (NuFParGetLine(fp) != 0) {
+        if (NuFParGetWord(fp) == 0) {
+            continue;
+        }
+        if (in_counter != 0) {
+            i32 result = SuperCounterConfig_ParseLine(&counters[counter_count], fp);
+            if (result != 0) {
+                if (result == 2) {
+                    ++counter_count;
+                }
+                in_counter = 0;
+            }
+        } else if (NuStrICmp(fp->word_buffer_ptr, "supercounter_start") == 0) {
+            if (counter_count < 10) {
+                SuperCounterConfig_Reset(&counters[counter_count]);
+                in_counter = 1;
+            }
+        } else if (NuStrICmp(fp->word_buffer_ptr, "character") == 0) {
+            if (NuFParGetWord(fp) == 0) {
+                continue;
+            }
+            const i32 character_id = CharIDFromName(fp->word_buffer_ptr);
+            if (character_id == -1 || NuFParGetWord(fp) == 0) {
+                continue;
+            }
+            if (NuStrICmp(fp->word_buffer_ptr, "player") == 0) {
+                if (Area_MissionModelCount == 0) {
+                    AddToModelList(((APICHARACTERMODELLIST_s *)Area_PlayerModelList), &Area_PlayerModelCount, 8, character_id, 1, models,
+                                   0);
+                }
+                AddToModelList(Area_StoryModelList, &Area_StoryModelCount, 0x30, character_id, 1, models, 0);
+            } else if (NuStrICmp(fp->word_buffer_ptr, "resident") == 0) {
+                u8 flags = 0;
+                if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buffer_ptr, "expendable") == 0) {
+                    flags = 1;
+                }
+                AddToModelList(Area_StoryModelList, &Area_StoryModelCount, 0x30, character_id, 1, models, 0);
+                AddToModelList(((APICHARACTERMODELLIST_s *)Area_FreePlayModelList), &Area_FreePlayModelCount, 0x30, character_id, 1, models,
+                               flags);
+                AddToModelList(((APICHARACTERMODELLIST_s *)Area_MissionModelList), &Area_MissionModelCount, 0x30, character_id, 1, models,
+                               0);
+            } else if (NuStrICmp(fp->word_buffer_ptr, "cutscene") == 0) {
+                i32 add = 1;
+                i32 load_type = 0;
+                while (NuFParGetWord(fp) != 0) {
+                    if (NuStrICmp(fp->word_buffer_ptr, "load_anims_anyway") == 0) {
+                        load_type = 2;
+                    } else if (g_unk00ace944 != 0 && NuStrICmp(fp->word_buffer_ptr, "alternative") == 0) {
+                        if (NuFParGetWord(fp) != 0) {
+                            const i32 other = CharIDFromName(fp->word_buffer_ptr);
+                            if (other != -1 && InModelList((struct apicharactermodellist_s *)Area_StoryModelList, other, 0) != 0 &&
+                                alternative_count < 16) {
+                                alternatives[alternative_count].character = (i16)character_id;
+                                alternatives[alternative_count].alternative = (i16)other;
+                                ++alternative_count;
+                                add = 0;
+                            }
+                        }
+                    }
+                }
+                if (add != 0) {
+                    AddToModelList(Area_StoryModelList, &Area_StoryModelCount, 0x30, character_id, load_type, models, 0);
+                }
+            }
+        } else if (NuStrICmp(fp->word_buffer_ptr, "streaming") == 0) {
+            if (LevelLoadCount >= 12 || NuFParGetWord(fp) == 0) {
+                continue;
+            }
+            i32 have_level = 0;
+            if (NuStrICmp(fp->word_buffer_ptr, "story_only") == 0) {
+                ((AreaLevelLoad *)LevelLoad)[LevelLoadCount].story = 1;
+                ((AreaLevelLoad *)LevelLoad)[LevelLoadCount].freeplay = 0;
+                if (NuFParGetWord(fp) != 0) {
+                    have_level = 1;
+                }
+            }
+            if (NuStrICmp(fp->word_buffer_ptr, "freeplay_only") == 0) {
+                ((AreaLevelLoad *)LevelLoad)[LevelLoadCount].story = 0;
+                ((AreaLevelLoad *)LevelLoad)[LevelLoadCount].freeplay = 1;
+                if (NuFParGetWord(fp) != 0) {
+                    have_level = 1;
+                }
+            } else {
+                ((AreaLevelLoad *)LevelLoad)[LevelLoadCount].story = 1;
+                ((AreaLevelLoad *)LevelLoad)[LevelLoadCount].freeplay = 1;
+                have_level = 1;
+            }
+            if (have_level == 0) {
+                continue;
+            }
+            Level_FindByName(fp->word_buffer_ptr, &level_index);
+            if (level_index == -1 || ((struct level_data_s *)LDataList)[level_index].area_index != area) {
+                continue;
+            }
+            for (index = 0; index < LevelLoadCount; ++index) {
+                if (((AreaLevelLoad *)LevelLoad)[index].level == level_index) {
+                    break;
+                }
+            }
+            if (index != LevelLoadCount) {
+                continue;
+            }
+            ((AreaLevelLoad *)LevelLoad)[LevelLoadCount].level = (i16)level_index;
+            if (NuFParGetWord(fp) == 0) {
+                continue;
+            }
+            Level_FindByName(fp->word_buffer_ptr, &level_index);
+            if (level_index == -1 || ((struct level_data_s *)LDataList)[level_index].area_index != area) {
+                continue;
+            }
+            ((AreaLevelLoad *)LevelLoad)[LevelLoadCount].first = (i16)level_index;
+            ((AreaLevelLoad *)LevelLoad)[LevelLoadCount].second = -1;
+            if (NuFParGetWord(fp) != 0) {
+                Level_FindByName(fp->word_buffer_ptr, &level_index);
+                if (level_index != -1 && ((struct level_data_s *)LDataList)[level_index].area_index == area) {
+                    ((AreaLevelLoad *)LevelLoad)[LevelLoadCount].second = (i16)level_index;
+                }
+            }
+            if (((AreaLevelLoad *)LevelLoad)[LevelLoadCount].second == -1) {
+                ((AreaLevelLoad *)LevelLoad)[LevelLoadCount].second = ((AreaLevelLoad *)LevelLoad)[LevelLoadCount].first;
+            }
+            ++LevelLoadCount;
+        } else if (area != -1 && NuStrICmp(fp->word_buffer_ptr, "music") == 0) {
+            if (NuFParGetWord(fp) != 0) {
+                AreaConfigView *area_data = &((AreaConfigView *)ADataList)[area];
+                const i32 quiet = music_man.GetTrackHandle(1, fp->word_buffer_ptr);
+                const i32 action = music_man.GetTrackHandle(2, fp->word_buffer_ptr);
+                const i32 silence = music_man.GetTrackHandle(32, fp->word_buffer_ptr);
+                for (index = 0; index < area_data->level_count; ++index) {
+                    if ((((struct level_data_s *)LDataList)[area_data->levels[index]].flags & 0xe2) == 2) {
+                        ((struct level_data_s *)LDataList)[area_data->levels[index]].music_tracks[0][0] = quiet;
+                        ((struct level_data_s *)LDataList)[area_data->levels[index]].music_tracks[1][0] = action;
+                        ((struct level_data_s *)LDataList)[area_data->levels[index]].music_tracks[2][0] = silence;
+                        ((struct level_data_s *)LDataList)[area_data->levels[index]].music_tracks[0][1] = quiet;
+                        ((struct level_data_s *)LDataList)[area_data->levels[index]].music_tracks[1][1] = action;
+                        ((struct level_data_s *)LDataList)[area_data->levels[index]].music_tracks[2][1] = silence;
+                    }
+                }
+            }
+        } else if (NuStrICmp(fp->word_buffer_ptr, "AIMessage") == 0) {
+            if (NuFParGetWord(fp) != 0) {
+                GIZAIMESSAGE_s *message = CheckGizAIMessage(((struct GIZAIMESSAGESYS_s *)gizaimessagesys), fp->word_buffer_ptr, 0);
+                if (message != 0) {
+                    message->flags |= 1;
+                    while (NuFParGetWord(fp) != 0) {
+                        WORLDINFO_s *output = (WORLDINFO_s *)NuStrIStr(fp->word_buffer_ptr, "output");
+                        if (output != 0) {
+                            i32 slot = NuAToI((char *)output + 6);
+                            if (NuFParGetWord(fp) != 0 && (u32)slot <= 7) {
+                                message->output_values[slot] = (i8)NuAToI(fp->word_buffer_ptr);
+                                if (slot + 1 > message->output_count) {
+                                    message->output_count = (i8)(slot + 1);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (area != -1 && NuStrICmp(fp->word_buffer_ptr, "story_coins") == 0) {
+            ((AreaConfigView *)ADataList)[area].story_coins = NuFParGetInt(fp);
+        } else if (area != -1 && NuStrICmp(fp->word_buffer_ptr, "freeplay_coins") == 0) {
+            ((AreaConfigView *)ADataList)[area].freeplay_coins = NuFParGetInt(fp);
+        } else if (area != -1 && NuStrICmp(fp->word_buffer_ptr, "timetrial_time") == 0) {
+            ((AreaConfigView *)ADataList)[area].timetrial_time = (u16)NuFParGetInt(fp);
+        }
+    }
+    NuFParDestroy(fp);
+
+    if (Area_PlayerModelCount == 0) {
+        i32 player_id;
+        if (Area_StoryModelList->model_id != -1) {
+            player_id = Area_StoryModelList->model_id;
+        } else if (((APICHARACTERMODELLIST_s *)Area_FreePlayModelList)->model_id != -1) {
+            player_id = ((APICHARACTERMODELLIST_s *)Area_FreePlayModelList)->model_id;
+        } else {
+            player_id = s[0];
+        }
+        if (player_id != -1) {
+            ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)->model_id = (i16)player_id;
+            ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)->load = 0;
+            ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[1].model_id = (i16)player_id;
+            ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[1].load = 0;
+            ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[2].model_id = -1;
+            Area_PlayerModelCount = 2;
+        }
+    } else if (Area_PlayerModelCount == 1) {
+        ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[1].model_id = ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)->model_id;
+        ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[1].load = 1;
+        Area_PlayerModelCount = 2;
+    }
+
+    ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[Area_PlayerModelCount].model_id = -1;
+    Area_StoryModelList[Area_StoryModelCount].model_id = -1;
+    ((APICHARACTERMODELLIST_s *)Area_FreePlayModelList)[Area_FreePlayModelCount].model_id = -1;
+    ((APICHARACTERMODELLIST_s *)Area_MissionModelList)[Area_MissionModelCount].model_id = -1;
+    for (index = 0; index < Area_PlayerModelCount; ++index) {
+        Area_PlayerIDList[index] = ((APICHARACTERMODELLIST_s *)Area_PlayerModelList)[index].model_id;
+    }
+    Area_PlayerIDList[index] = -1;
+
+    if (area != -1) {
+        if (counter_count > 0) {
+            characterbuffer_ptr.addr = (characterbuffer_ptr.addr + 3) & ~3u;
+            ((AreaConfigView *)ADataList)[area].super_counters = (void *)characterbuffer_ptr.addr;
+            NuMemCpy(((AreaConfigView *)ADataList)[area].super_counters, counters, counter_count * sizeof(SUPERCOUNTER));
+            ((AreaConfigView *)ADataList)[area].super_counter_count = (u8)counter_count;
+            characterbuffer_ptr.addr += counter_count * sizeof(SUPERCOUNTER);
+        }
+        if (alternative_count > 0) {
+            characterbuffer_ptr.addr = (characterbuffer_ptr.addr + 3) & ~3u;
+            ((AreaConfigView *)ADataList)[area].alternatives = (void *)characterbuffer_ptr.addr;
+            NuMemCpy(((AreaConfigView *)ADataList)[area].alternatives, alternatives, alternative_count * sizeof(AreaAlternative));
+            ((AreaConfigView *)ADataList)[area].alternative_count = (u8)alternative_count;
+            characterbuffer_ptr.addr += alternative_count * sizeof(AreaAlternative);
+        }
+    }
+}
+
+void Unk_InlineUser_005ea090(APICHARACTERMODELLIST_s *list, i32 *count, i32 max, i32 id, i32 type, EXTRAMODEL_s *extra, u8 flag) {
+    AddToModelList(list, count, max, id, type, extra, flag);
+    AddToModelList(list, count, max, id + 1, type + 1, extra, flag + 1);
+}
+
+struct AreaExtraModel {
+    i16 *model_list; // 0x0
+    i32 type;        // 0x4
+    i16 *extra_id;   // 0x8
+};
+
+extern APICHARACTERMODELLIST_s Area_StoryModelList[49];
+
+#define AreaList ((AreaConfigView *)ADataList)
+struct MISSIONDATA_s *Mission_Active(MISSIONSYS *ms);
+extern MISSIONSYS *MissionSys;
+
+struct AreaMissionData {
+    i16 find_character;
+};
+
+struct AreaMissionSys {
+    u32 pad0;
+    struct AreaMissionData *mission; // 0x4
+    u8 pad8[0x1f - 8];
+    u8 party_count; // 0x1f
+    i16 party[1];   // 0x20
+};
+
+void NuMemCpy(void *destination, const void *source, u32 count);
+int qrand(void);
+extern i16 Area_PlayerIDList[10];
+
+extern i32 g_unk00acb7e4;
+
 extern NuMusic music_man;
 
 struct gizaimessage_s {
@@ -579,12 +1376,6 @@ struct gizaimessage_s {
     u16 flags; // 0x36, bit 0 add as gizmo, bit 1 gizmo added
 };
 struct NuPadUnk006dd5b0;
-
-typedef struct AreaModelEntry {
-    i16 id;
-    u8 flag;
-    u8 attr;
-} AreaModelEntry;
 
 void Area_ShuffleModelList(AreaModelEntry *list, i32 count);
 extern variptr_u characterbuffer_ptr;

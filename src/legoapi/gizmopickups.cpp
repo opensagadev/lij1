@@ -144,6 +144,44 @@ extern "C" void GizmoPickups_ClearProgress(void *owner, void *progress_ptr) {
     memset(progress->reserved, 0, sizeof(progress->reserved));
 }
 
+// from lb1 gameapi/unk_006334c0.cpp
+void GizmoPickups_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    PICKUP_RESET_PROGRESS *progress = (PICKUP_RESET_PROGRESS *)progress_ptr;
+    if (progress == NULL) {
+        return;
+    }
+    memset(progress->visible, -1, sizeof(progress->visible));
+    memset(progress->enabled, -1, sizeof(progress->enabled));
+    memset(progress->collected, 0, sizeof(progress->collected));
+    memset(progress->activated, 0, sizeof(progress->activated));
+    if (world == NULL) {
+        return;
+    }
+    GIZMOPICKUP *pickup = world->pickup_runtime_sys->pickups;
+    if (pickup != NULL) {
+        for (i32 i = 0; i < world->pickup_runtime_sys->pickup_count; i++, pickup++) {
+            if (i >= 512) {
+                break;
+            }
+            i32 word = i / 32;
+            u32 bit = 1 << (i & 31);
+            if (!pickup->state_visible) {
+                progress->visible[word] &= ~bit;
+            }
+            if (!pickup->state_enabled) {
+                progress->enabled[word] &= ~bit;
+            }
+            if (pickup->state_collected) {
+                progress->collected[word] |= bit;
+            }
+            if (pickup->state_activated) {
+                progress->activated[word] |= bit;
+            }
+        }
+    }
+}
+
 static void SetAreaPickupScale(i32 area) {
     u32 flags;
     AreaPickupScale = 1.0f;
@@ -169,6 +207,19 @@ static void AdjustPickupDrawDistance(i32 version, i32 area, f32 *distance) {
     }
     if (area >= 0 && area < AREACOUNT && (ADataList[area].flags & AREAFLAG_VEHICLE_AREA) != 0 && (f64)*distance < 100.0) {
         *distance = 100.0f;
+    }
+}
+
+// from lb1 gameapi/unk_006334c0.cpp
+extern "C" void SetAreaPickupGravity(i32 area, i32 level) {
+    AreaPickupGravity = -6.0f;
+    if (area >= 0 && area < AREACOUNT) {
+        u32 flags = ADataList[area].flags;
+        if ((flags & 0x200) && !(LDataList[level].flags & 0x400000)) {
+            AreaPickupGravity = 0.0f;
+        } else if (flags & 1) {
+            AreaPickupGravity = -20.0f;
+        }
     }
 }
 
@@ -384,6 +435,20 @@ GIZMOPICKUP *GizmoPickup_FindByName(WORLDINFO *world, char *name) {
         }
     }
     return NULL;
+}
+
+// from lb1 gameapi/unk_006334c0.cpp
+extern "C" void GizmoPickup_TurnOnPickup(GIZMOPICKUP *pickup, i32 on) {
+    if (pickup != NULL) {
+        if (on != 0) {
+            pickup->state_enabled = 1;
+            pickup->state_visible = 1;
+            pickup->state_activated = 1;
+        } else {
+            pickup->state_enabled = 0;
+            pickup->state_visible = 0;
+        }
+    }
 }
 
 i32 GizmoPickup_BeenTurnedOn(GIZMOPICKUP *pickup) {

@@ -15,6 +15,20 @@ typedef void (*NUDEBUGTTYFUNCTION)(i32 channel, char *format, ...);
 
 extern "C" {
 
+    struct Unk_006b9150_s {
+        u8 unk_00[0x404];
+        i32 value; // 0x404
+        i32 Get();
+    };
+
+    i32 Unk_006b9150_s::Get() {
+        return value;
+    }
+
+    void FUN_006b9160(char *text) {
+        PCNativeErrorPrint(&PCNativeWarningDebugState, "%s", text);
+    }
+
     void NuErrorPrint(char *text) {
         PCNativeErrorPrint(&PCNativeWarningDebugState, "%s", text);
     }

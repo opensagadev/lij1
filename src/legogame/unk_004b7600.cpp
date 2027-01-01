@@ -52,6 +52,69 @@ i32 DynamicMaterialManager::IsDynamicMaterial(numtl_s *mtl) {
     return 0;
 }
 
+struct SuperCarrySlot {
+    i32 active;   // 0x00
+    char *object; // 0x04
+    i32 value;    // 0x08
+    char *blowup; // 0x0c
+};
+
+extern SuperCarrySlot SuperCarrySlots[2];
+
+SuperCarrySlot *FUN_004b7630(char *object) {
+    for (i32 i = 0; i < 2; i++) {
+        if (object == SuperCarrySlots[i].object) {
+            return &SuperCarrySlots[i];
+        }
+    }
+    return 0;
+}
+
+struct GameObject_s;
+
+i32 FUN_004b7670(GameObject_s *object) {
+    for (i32 i = 0; i < 2; i++) {
+        if (SuperCarrySlots[i].object == (char *)object) {
+            return SuperCarrySlots[i].active != 0;
+        }
+    }
+    return 0;
+}
+
+void FUN_004b76b0(char *object, i32 value) {
+    for (i32 i = 0; i < 2; i++) {
+        if (SuperCarrySlots[i].object == object) {
+            SuperCarrySlots[i].active = 1;
+            SuperCarrySlots[i].value = value;
+            return;
+        }
+    }
+}
+
+i32 FUN_004b7700(char *object) {
+    for (i32 i = 0; i < 2; i++) {
+        if (SuperCarrySlots[i].object == object) {
+            return SuperCarrySlots[i].value;
+        }
+    }
+    return 0;
+}
+
+extern f32 g_unk00916654;
+struct nuvec_s;
+i32 ActivePlayerInRange(nuvec_s *pos, f32 range, f32 *out);
+
+i32 FUN_004b78a0(void) {
+    f32 dist;
+    for (i32 i = 0; i < 2; i++) {
+        if (SuperCarrySlots[i].object != 0 &&
+            ActivePlayerInRange((nuvec_s *)(SuperCarrySlots[i].object + 0x80), g_unk00916654, &dist) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 void Unk_004b7900(void) {
 }
 

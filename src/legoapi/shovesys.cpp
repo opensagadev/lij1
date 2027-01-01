@@ -105,8 +105,6 @@ void ShoveSystemCheckGameObject(GAMEOBJECT *object) {
     }
 }
 
-#define NUSINAPPROX_LINKAGE static
-
 // from lb1 batman/aiactions_unk.cpp
 f32 NuSinApprox_0060cc70(i32 angle) {
     f32 x;

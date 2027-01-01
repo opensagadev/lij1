@@ -5,6 +5,7 @@
 #include "lb1/nu2api/numath/nurand.h"
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/legogame/worldinfo_unk.h"
+#include "lb1/nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
@@ -254,6 +255,75 @@ i32 BitsObj005e57f0Test(BitsObj005e57f0 *o, i32 idx) {
     return (o->bits[idx / 32] & (1 << (idx & 0x1f))) != 0;
 }
 
+struct CHARCONTEXTINFO_5c7f00 { // size 0x10
+    void *p0;
+    void *p4;
+    u64 flags; // 0x08
+};
+
+extern CHARCONTEXTINFO_5c7f00 *CInfo;
+extern i32 g_unk00933bf4;
+extern i32 g_unk00933bf8;
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void Player_ClearContext(GameObject_s *object, i32 a);
+
+void FUN_005c7f00(GameObject_s *object, WORLDINFO_s *world) {
+    if (g_unk00933bf8 != -1 && object->b9db == g_unk00933bf8 && object->techno != NULL) {
+        if (FUN_005c7d90((Unk005e54c0A *)object, (Unk005e54c0B *)object->techno, NULL, 0) == 0) {
+            object->techno = NULL;
+        }
+        return;
+    }
+    if (g_unk00933bf4 == -1) {
+        return;
+    }
+    if (object->b9db == g_unk00933bf4) {
+        if (object->techno == NULL || FUN_005c7d90((Unk005e54c0A *)object, (Unk005e54c0B *)object->techno, NULL, 0) == 0) {
+            object->b9db = -1;
+        }
+        return;
+    }
+    if (CInfo[object->b9db].flags & 0x400000) {
+        return;
+    }
+    TUBE *tube = world->tubes;
+    if (tube == NULL) {
+        return;
+    }
+    for (i32 i = 0; i < world->tube_count; i++, tube++) {
+        if (tube->visible && tube->active && !tube->b2 &&
+            (FUN_005c7d90((Unk005e54c0A *)object, (Unk005e54c0B *)tube, NULL, 0) != 0 || (object->i9ac == 5 && object->p9b0_9b0 != NULL))) {
+            if (g_unk00933bf8 != -1 && object->b9db == g_unk00933bf8) {
+                object->techno = (struct TECHNO_s *)tube;
+            } else {
+                Player_ClearContext(object, 0);
+                object->techno = (struct TECHNO_s *)tube;
+                object->b9db = g_unk00933bf4;
+                object->b131c = 0;
+                if ((object->flags1fc & 0x80) && tube->radius_sq == 0.0f) {
+                    tube->radius_sq = 4.0f;
+                    GameAudio_PlaySfx(6, &object->v80, 0, 0);
+                }
+            }
+            return;
+        }
+    }
+}
+
+extern i32 g_unk00933bf4;
+extern i32 g_unk00933bf8;
+
+// from lb1 gameapi/unk_005e4da0.cpp
+i32 FUN_005c81f0(GameObject_s *o) {
+    if (g_unk00933bf4 != -1 && o->b9db == g_unk00933bf4) {
+        return 1;
+    }
+    if (g_unk00933bf8 != -1 && o->b9db == g_unk00933bf8 && o->techno != 0) {
+        return 1;
+    }
+    return 0;
+}
+
 int NuSpecialExistsFn(nuhspecial_s *sp);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
@@ -267,11 +337,6 @@ struct GAMECHARACTERDATA_s {
 extern GAMECHARACTERDATA_s *GCDataList;
 i32 FUN_005e5570(Unk5e5570Obj *player, TUBE *tube, f32 *out, i32 force);
 i32 NuAtan2D(f32 dx, f32 dy);
-f32 NuSinApprox(i32 angle);
-
-static f32 NuCosApprox(i32 angle) {
-    return NuSinApprox(angle + 0x4000);
-}
 
 static f32 NuFabs(f32 f) {
     u32 bits = *(u32 *)&f & 0x7fffffff;
@@ -336,10 +401,10 @@ static void Tubes_Update(void *world_ptr, void *unused, f32 dt) {
                     !(object->p54->model_flags & 0x10) || (GCDataList[object->type15b0].flags144 & 0x400)) {
                     continue;
                 }
-                if (FUN_005e5570((Unk5e5570Obj *)object, (TUBE *)tube, &distance, 0) == 0) {
+                nuvec_s *object_pos = &object->v80;
+                if (FUN_005c7d90((Unk005e54c0A *)object, (Unk005e54c0B *)tube, &distance, 0) == 0) {
                     continue;
                 }
-                nuvec_s *object_pos = &object->v80;
                 tx = tube->position.x - object_pos->x;
                 tz = tube->position.z - object_pos->z;
                 angle = (u16)NuAtan2D(tx, tz);

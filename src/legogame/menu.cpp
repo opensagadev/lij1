@@ -32,6 +32,8 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/gameapi/gizmoblowup_unk.h"
 
+#define UAT(p, o, T) (*(T *)((char *)(p) + (o)))
+
 void DrawCharIcon(i32 id, f32 x, f32 y, f32 z, f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
                   nuhspecial_s *special);
 void NuPadSetConnected(i32 port, char connected);
@@ -194,6 +196,100 @@ extern "C" {
         }
     }
 
+    extern f32 g_unk0091601c;
+    extern "C" f32 FRAMETIME;
+    extern i32 g_unk009c43bc;
+    extern i32 g_unk00ad511c;
+    extern i32 g_unk009207e0;
+    extern i32 g_unk009cc2fc;
+    extern "C" i32 pause_i_pad;
+    extern "C" int memcmp(const void *a, const void *b, unsigned int n);
+    extern "C" MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
+
+    struct PCSettingsManager {
+        u8 pad0[0x43c];
+        i32 sfx_volume;    // 0x43c
+        i32 music_volume;  // 0x440
+        i32 master_volume; // 0x444
+        u8 music_enabled;  // 0x448
+
+        void SetVolumes(i32 sfx, i32 second, i32 third, i32 enabled) {
+            sfx_volume = sfx;
+            music_volume = second;
+            master_volume = third;
+            music_enabled = enabled;
+        }
+
+        void FUN_0051ca30();
+    };
+
+    extern PCSettingsManager g_PCSettings;
+
+    static inline i32 GetWidescreenMode(void) {
+        return g_unk009207e0 == 3 ? g_unk009cc2fc : g_unk009207e0;
+    }
+
+    // from lb1 batman/unk_004b18d0.cpp
+    void FUN_004b27f0(MENU *menu) {
+        OPTIONSSAVE *options = &TempOptions;
+
+        GameSetSoundVolume(options);
+        if (*(LEVELDATA **)((char *)WORLD + 0x12c) == TITLES_LDATA) {
+            f64 volume = (options->music_enabled == 0 ? 0.0f : GameGetMusicVolume(&TempOptions));
+            legoSetMusicVolume(volume);
+        } else {
+            GameSetMusicVolume(options);
+        }
+
+        g_unk0091601c -= FRAMETIME;
+        if (g_unk0091601c <= 0.0f) {
+            g_unk0091601c += 1.5;
+            g_unk009c43bc++;
+            if (g_unk009c43bc == 1) {
+                g_unk009c43bc = 0;
+            }
+        }
+
+        if (menu->cancel_pressed != 0) {
+            BackupMenu();
+            MenuSFX = GameAudio_GetSfxId(0x3a);
+        } else if (menu->selected_item == 0) {
+            menu->selected_item_column = options->master_volume;
+            if (menu->left_pressed != 0 && options->master_volume > 0) {
+                --options->master_volume;
+            } else if (menu->right_pressed != 0 && options->master_volume < 10) {
+                ++options->master_volume;
+            }
+        } else if (menu->selected_item == 1) {
+            if (menu->confirm_pressed != 0) {
+                options->music_enabled = options->music_enabled == 0;
+                MenuSFX = GameAudio_GetSfxId(0x39);
+            }
+        } else if (menu->selected_item == 2) {
+            if (menu->confirm_pressed != 0) {
+                NewMenuBatte(0x17, 0, -1);
+            }
+        } else if (menu->selected_item == 3 && menu->confirm_pressed != 0) {
+            NewMenuBatte(0x401, 0, -1);
+        } else if (menu->selected_item == 4 && menu->confirm_pressed != 0) {
+            NewMenuBatte(0x402, 0, -1);
+        } else if (menu->selected_item == 5 && menu->confirm_pressed != 0) {
+            i32 sound = GameAudio_GetSfxId(memcmp(options, &Game.options_save, 13) == 0 ? 0x3a : 0x39);
+            Game.options_save = *options;
+            g_unk00ad511c = TempOptions.rumble[pause_i_pad] == 0;
+            g_PCSettings.sfx_volume = TempOptions.sound_volume;
+            g_PCSettings.music_volume = TempOptions.music_volume;
+            g_PCSettings.master_volume = TempOptions.master_volume;
+            g_PCSettings.music_enabled = TempOptions.music_enabled != 0;
+            g_PCSettings.FUN_0051ca30();
+            BackupMenu();
+            MenuSFX = sound;
+        }
+
+        Game.options_save.widescreen = GetWidescreenMode() != 0;
+        TempOptions.widescreen = GetWidescreenMode() != 0;
+    }
+
     extern i16 tOPT_EXTRA;
     extern i32 g_pcStringsInit;
     void PCInitStrings(void);
@@ -317,67 +413,74 @@ extern "C" {
     struct Unk5a0960Flag;
     void FUN_005a0960(Unk5a08a0Obj *o, i32 same, Unk5a0960Flag *f, i32 flag);
 
+    struct TrailerEntry {
+        char *name;
+        i16 *text_id;
+        i32 unk8;
+    };
+
+    extern TrailerEntry g_unk00915eb4[];
+    extern f32 g_unk009c4350;
+    extern f32 newgamealpha;
+    extern i32 g_unk009c43d4;
+    extern f32 g_unk00a90c2c;
+    extern i32 NOSOUND;
+    void FUN_00551170(void);
+    void FUN_0064eb00(char *name, variptr_u *buffer, variptr_u *buffer_end, f32 f, i32 a, f32 volume);
+
     // from lb1 legogame/unk_004b18d0.cpp
     static i32 FUN_004b2f00(MENU *menu) {
         f32 music_volume;
-        if (((char *)Game_)[0xb] == 0) {
+        if (((u8 *)&Game)[0xa] == 0) {
             music_volume = 0.0f;
         } else {
             music_volume = GameGetMusicVolume((OPTIONSSAVE *)((char *)&TempOptions));
         }
         if (g_unk009c4230 != 0) {
             if (g_unk009c4230 == 1) {
-                if (g_unk009cace4 > 0.0f) {
-                    g_unk009cace4 -= FRAMETIME;
+                if (g_unk009c4350 > 0.0f) {
+                    g_unk009c4350 -= FRAMETIME;
                 } else {
-                    g_unk009cadec += FRAMETIME * 2.0f;
-                    if (g_unk009cadec > 1.0f) {
-                        g_unk009cadec = 1.0f;
+                    newgamealpha += FRAMETIME * 2.0f;
+                    if (newgamealpha > 1.0f) {
+                        newgamealpha = 1.0f;
                         g_unk009c4230 = 0;
                     }
                 }
-            } else if (g_unk009cace4 > 0.0f) {
+            } else if (g_unk009c4350 > 0.0f) {
                 music_volume = 0.0f;
-                g_unk009cace4 -= FRAMETIME;
-                if (g_unk009cace4 <= 0.0f) {
-                    if (g_unk00a28b4c == 0) {
+                g_unk009c4350 -= FRAMETIME;
+                if (g_unk009c4350 <= 0.0f) {
+                    if (NOSOUND == 0) {
                         music_man.StopAll(0);
                         MusicClearAll();
-                        FUN_0055acd0();
+                        FUN_00551170();
                     }
-                    FUN_00674a00((const char *)(((Unk004b2f00Trailer *)g_unk00936e80)[g_unk009cae68].name), &characterbuffer_ptr,
-                                 (void **)&characterbuffer_end, g_unk00a95fe4, 0, (f32)(u8)((char *)Game_)[0xa] / 10.0f,
-                                 (u8)((char *)Game_)[0x10]);
+                    FUN_0064eb00(g_unk00915eb4[g_unk009c43d4].name, &characterbuffer_ptr, &characterbuffer_end, g_unk00a90c2c, 0,
+                                 (f32)(((u8 *)&Game)[9] / 10.0));
                     FinishLoop(2);
-                    g_unk009cae68 = 0;
+                    g_unk009c43d4 = 0;
                     ResetTimer(&GameTimer, 0.0f);
-                    CUTINFO_s *cut = CutScene_Find(*(cutsys_s **)(((char *)WORLD) + 0x2af0), "titles");
-                    if (cut != 0 && cut->object != 0 && (cut->object->flags & 2) != 0) {
-                        cut->object->speed = 1.0f;
-                        cut->speed = cut->object->speed;
-                        cut->time = 0.0f;
-                        cut->object->rate = cut->frames * g_unk00a95fe4;
-                    }
                     menu->menu_time = 0.0f;
                     menu->time_04 = 0.0f;
                     if (GetMenuID() == 1) {
                         BackupMenu();
                     }
-                    g_unk009cadec = 0.0f;
+                    newgamealpha = 0.0f;
                     g_unk009c4230 = 1;
-                    g_unk009cace4 = 0.5f;
-                    if (g_unk00a28b4c == 0 && NOMUSIC == 0) {
+                    g_unk009c4350 = 0.5f;
+                    if (NOSOUND == 0 && NOMUSIC == 0) {
                         music_man.StopAll(0);
-                        FUN_005a0960(*(Unk5a08a0Obj **)(((char *)WORLD) + 0x12c), 0, (Unk5a0960Flag *)((char *)Game_ + 4), 0);
+                        GamePlayMusic(*(LEVELDATA **)((char *)WORLD + 0x12c), 0, (OPTIONSSAVE *)((u8 *)&Game + 4));
                     }
                 }
             } else if (g_unk009c4230 == 2) {
-                g_unk009cadec -= FRAMETIME * 2.0f;
-                if (g_unk009cadec <= 0.0f) {
-                    g_unk009cadec = 0.0f;
-                    g_unk009cace4 = 0.1f;
+                newgamealpha -= FRAMETIME * 2.0f;
+                if (newgamealpha <= 0.0f) {
+                    newgamealpha = 0.0f;
+                    g_unk009c4350 = 0.1f;
                 }
-                music_volume *= g_unk009cadec;
+                music_volume *= newgamealpha;
             }
             legoSetMusicVolume(music_volume);
             return 1;
@@ -423,6 +526,159 @@ extern "C" {
     void MenuEnterNewGame(MENU *menu) {
         if (MenuLoadOccurred == 0 && startnewgame_initiated == 0 && startnewgame == 0) {
             saveload_autosave = -1;
+        }
+    }
+
+    struct SUPERCOUNTER;
+    extern LEVELDATA *g_unk00acc930;
+    extern LEVELDATA *g_unk00acc934;
+    extern LEVELDATA *g_unk009c3884;
+    extern i32 UsePlayerList;
+    extern f32 g_unk009c43c8;
+    extern "C" i32 newgamecam;
+    extern i32 g_unk00933a90;
+    extern u32 GAMEPAD_TOGGLELEFT;
+    extern u32 g_unk0093313c;
+
+    struct GAMEPAD_s {
+        struct FRAME_PAD *bound_pad;
+        u32 buttons_held;    // 0x4
+        u32 buttons_pressed; // 0x8
+        u32 left_held;       // 0xc
+        u32 left_pressed;    // 0x10
+        u8 pad14[0x24 - 0x14];
+        u8 input_ready;
+        u8 pad25[0x60 - 0x25];
+    };
+
+    extern "C" GAMEPAD_s GamePad[64];
+    extern "C" u32 GAMEPAD_START;
+
+    typedef struct PLAYERPROGRESS_s { // size 0x14
+        i32 coins;                    // 0x00
+        u16 helmet;                   // 0x04
+        u8 active;                    // 0x06
+        u8 weapon_out;                // 0x07
+        u8 hitpoints;                 // 0x08
+        u8 saved_hitpoints;           // 0x09
+        u8 jump_variant;              // 0x0a
+        u8 pad0b;
+        f32 powerup_time;  // 0x0c
+        i32 attract_count; // 0x10
+    } PLAYERPROGRESS;
+
+    extern "C" PLAYERPROGRESS PlayerProgress[8];
+    extern "C" u32 GAMEPAD_DUP;
+    extern "C" u32 GAMEPAD_DDOWN;
+    extern "C" u32 GAMEPAD_DLEFT;
+    extern "C" u32 GAMEPAD_DRIGHT;
+    extern "C" i32 GAMEPAD_JUMP;
+    extern "C" i32 GAMEPAD_ACTION;
+    extern "C" i32 GAMEPAD_SPECIAL;
+    extern "C" i32 GAMEPAD_TAG;
+    extern "C" i32 GAMEDEMO;
+    extern "C" i32 g_unk00916020;
+    void Unk_005f8210();
+    void SuperCounters_SetFromSave(SUPERCOUNTER *obj, u16 *mask, i32 n);
+    extern SUPERCOUNTER *g_unk00aab334;
+    void FUN_0042f130(void);
+
+    static inline void StartNewGameCam(void) {
+        g_unk009c43c8 = 0.0f;
+        NewLData = g_unk00acc930;
+        UsePlayerList = 2;
+        newgamecam = 1;
+    }
+
+    // from lb1 batman/unk_004b18d0.cpp
+    void FUN_004b3380(MENU *menu) {
+        if (MenuLoadOccurred != 0) {
+            MenuLoadOccurred = 0;
+            NewLData = g_unk00acc934;
+            UsePlayerList = 2;
+            GameSetSoundVolume((OPTIONSSAVE *)((u8 *)&Game + 4));
+            f32 volume = ((u8 *)&Game)[0xa] == 0 ? 0.0f : GameGetMusicVolume((OPTIONSSAVE *)((char *)&TempOptions));
+            legoSetMusicVolume(volume);
+            Unk_005f8210();
+            newgamealpha = 0.0f;
+            if (((u8 *)&Game)[0x10] > 20) {
+                ((u8 *)&Game)[0x10] = 10;
+            }
+            f32 brightness = (f32)(((u8 *)&Game)[0x10] / 10.0);
+            NuVideoSetBrightness(brightness);
+            SuperCounters_SetFromSave(g_unk00aab334, (u16 *)((u8 *)&Game + 0x7f7c), 1);
+            return;
+        }
+        if (FUN_004b2f00(menu)) {
+            return;
+        }
+        if (menu->time_04 >= 30.0) {
+            g_unk009c4230 = 2;
+            return;
+        }
+        if (GameTimer.time_elapsed < 4.0f) {
+            return;
+        }
+
+        for (i32 player = 0; player < 2; ++player) {
+            if ((GamePad[player].buttons_held & GAMEPAD_START) != 0) {
+                NuPadSetStatus(GamePad[player].bound_pad->device, 1);
+            }
+            if (GamePad[player].input_ready == 0 || (GamePad[player].bound_pad->flags & 4) == 0) {
+                PlayerProgress[player].active = 0;
+            } else if ((GamePad[player].buttons_held & (GAMEPAD_DUP | GAMEPAD_DDOWN | GAMEPAD_DLEFT | GAMEPAD_DRIGHT | GAMEPAD_START |
+                                                        (*(u32 *)&GAMEPAD_JUMP) | (*(u32 *)&GAMEPAD_ACTION) | (*(u32 *)&GAMEPAD_SPECIAL) |
+                                                        (*(u32 *)&GAMEPAD_TAG) | GAMEPAD_TOGGLELEFT | g_unk0093313c)) != 0 ||
+                       (GamePad[player].left_held & (GAMEPAD_DUP | GAMEPAD_DDOWN | GAMEPAD_DLEFT | GAMEPAD_DRIGHT)) != 0) {
+                PlayerProgress[player].active = 1;
+            }
+        }
+        startnewgame = 0;
+        if (startnewgame_initiated != 0) {
+            startnewgame = 1;
+            startnewgame_initiated = 0;
+        }
+        if (menu->confirm_pressed != 0 && startnewgame == 0) {
+            MenuSFX = GameAudio_GetSfxId(0x39);
+            i32 index = 1;
+            if (menu->selected_item == 0) {
+                if (GAMEDEMO == 0) {
+                    NewMenu(0x3fe, -1, -1);
+                    startnewgame_initiated = 1;
+                } else {
+                    startnewgame = 1;
+                }
+            } else {
+                if (GAMEDEMO == 0) {
+                    if (menu->selected_item == index++) {
+                        NewMenu(0x3f4, -1, -1);
+                        goto done;
+                    }
+                    if (g_unk00916020 != -1) {
+                        if (menu->selected_item == index++) {
+                            g_unk009c43d4 = g_unk00916020;
+                            g_unk009c4230 = 2;
+                            goto done;
+                        }
+                    }
+                }
+                if (menu->selected_item == index) {
+                    NewMenu(4, -1, -1);
+                } else if (menu->selected_item == ++index) {
+                    if (GAMEDEMO != 0 && g_unk00933a90 != 0) {
+                        GAMEDEMO = 2;
+                        NewLData = g_unk009c3884;
+                    } else {
+                        NewMenu(0x405, -1, -1);
+                    }
+                }
+            }
+        }
+    done:
+        if (startnewgame != 0) {
+            startnewgame = 0;
+            FUN_0042f130();
+            StartNewGameCam();
         }
     }
 
@@ -500,16 +756,187 @@ extern "C" {
         }
     }
 
-    struct GAMEPAD_s {
-        struct FRAME_PAD *bound_pad;
-        u32 buttons_held;    // 0x4
-        u32 buttons_pressed; // 0x8
-        u32 left_held;       // 0xc
-        u32 left_pressed;    // 0x10
-        u8 pad14[0x24 - 0x14];
-        u8 input_ready;
-        u8 pad25[0x60 - 0x25];
+    extern "C" i32 Menu_InSaveFlow;
+    extern i32 g_unk00ad8244;
+    extern i32 g_unk00995618;
+    extern u32 g_unk00933154;
+    i32 Unk_00496bd0();
+    extern u8 g_unk009c4493;
+    extern "C" i32 g_unk009c439c;
+
+    struct GAMEMENU_s {
+        u8 pad0[0x14 - 0x0];
+        i16 menu; // 0x14
+        u8 pad16[0xe0 - 0x16];
     };
+    struct GameObject_s;
+    extern "C" GameObject_s *Player[8];
+    struct Unk_GameObject112c;
+    struct GameObject_s;
+
+    struct CUSTOMISERSLOT_s {
+        u8 pad0[0x14 - 0x0];
+        char name[0x20];   // 0x14
+        u8 use_saved_name; // 0x34
+        u8 b35;            // 0x35
+        u8 b36;            // 0x36
+        u8 b37;            // 0x37
+    };
+
+    struct MISSIONSAVE_s {
+        f32 best_times[20]; // 0x00
+        u8 completed[20];   // 0x50
+    };
+
+    extern "C" i32 readpads_always;
+    extern "C" i32 editor_active;
+    extern i32 g_unklb1x00935284;
+    extern "C" i32 NewMode;
+    i32 FUN_00696e30(u32 held, u32 pressed, u32 alternate_held, u32 alternate_pressed, f32 frametime, u32 select, u32 cancel, u32 start,
+                     u32 back);
+    extern u32 g_unk00933178;
+    extern u32 g_unk0093317c;
+    extern u32 g_unklb1x0095e754;
+    extern i32 g_unk00accd60;
+    extern i32 g_unk00acc7a8;
+
+    // from lb1 batman/unk_004b18d0.cpp
+    void FUN_004b39e0(GAMEPAD_s *pad, i32 check_buttons) {
+        MENU *menu;
+        i32 menu_id = GetMenuID();
+        i32 menu_active;
+        i32 both_pads;
+        i32 second_active;
+        i32 first_active;
+        i32 previous_item;
+        i32 previous_column;
+        i32 result;
+        i32 previous_menu;
+        i32 widescreen;
+        if (check_buttons != 0 && WORLD != 0) {
+            MenuUpdateButtonHistory();
+        }
+        menu_active = GetMenuID() != -1;
+        if (WORLD != 0 && (UAT(UAT(WORLD, 0x12c, char *), 0x64, u32) & 0x400) != 0) {
+            menu_active = 1;
+        }
+        if (Unk_00496bd0() != 0) {
+            menu_active = 0;
+        }
+        if (Menu_InSaveFlow != 0 || g_unk00ad8244 != 0) {
+            menu_active = 1;
+        }
+        if (menu_active != 0) {
+            if (g_unk009c4493 == 0) {
+                TextInputSetKeyboardOverride(1);
+                g_unk009c4493 = 1;
+            }
+        } else if (g_unk009c4493 != 0) {
+            PcInput_SetCtrlStringPlayer(-1);
+            TextInputSetKeyboardOverride(0);
+            g_unk009c4493 = 0;
+            g_unk009c439c = 0;
+        }
+        menu = (MENU *)&((struct GAMEMENU_s *)GameMenu)[GameMenuLevel];
+        previous_menu = menu->menu;
+        both_pads = 0;
+        if ((Paused != 0 || NetPaused != 0) && pause_i_pad != -1) {
+            pad = &GamePad[pause_i_pad];
+        } else if (WORLD == 0) {
+            both_pads = 1;
+        } else if (menu_id != -1 && UAT(WORLD, 0x12c, LEVELDATA *) == TITLES_LDATA) {
+            both_pads = 0;
+        } else if ((menu_id == 0x14 && PlayerProgress->active != 0 && PlayerProgress[1].active != 0) ||
+                   (Player[0] != 0 && (UAT(Player[0], 0x1fc, u32) & 0x80) != 0 && Player[1] != 0 &&
+                    (UAT(Player[1], 0x1fc, u32) & 0x80) != 0)) {
+            both_pads = 1;
+        } else if (pad == GamePad) {
+            if (UAT(WORLD, 0x12c, LEVELDATA *) == CREDITS_LDATA) {
+                first_active = PlayerProgress->active;
+                second_active = PlayerProgress[1].active;
+                if (second_active != 0 && first_active == 0) {
+                    pad = &GamePad[1];
+                }
+            } else if (Player[0] != 0 && Player[1] != 0) {
+                first_active = (UAT(Player[0], 0x1fc, u32) >> 7) & 1;
+                second_active = (UAT(Player[1], 0x1fc, u32) >> 7) & 1;
+                if ((UAT(Player[0], 0x1f8, u32) & 0x40000) != 0) {
+                    first_active = 0;
+                }
+                if ((UAT(Player[1], 0x1f8, u32) & 0x40000) != 0) {
+                    second_active = 0;
+                }
+                if (second_active != 0 && first_active == 0) {
+                    pad = UAT(Player[1], 0x1114, GAMEPAD_s *);
+                }
+            } else {
+                first_active = 0;
+                second_active = 0;
+            }
+            if (first_active == 0 && second_active == 0) {
+                both_pads = 1;
+                readpads_always = 1;
+            }
+            if (GameMenuLevel != 0) {
+                if (first_active == 0 && both_pads == 0) {
+                    PcInput_SetCtrlStringPlayer(1);
+                } else {
+                    PcInput_SetCtrlStringPlayer(0);
+                }
+            }
+        }
+        if (editor_active == 0) {
+            widescreen = Game.options_save.widescreen;
+            if (g_unk00995618 != 0 && saveload_status != 1) {
+                loadsaveCallEachFrame();
+                if (saveload_status == 1) {
+                    Game.options_save.rumble[1] = 0;
+                    Game.options_save.rumble[0] = 0;
+                }
+            } else {
+                loadsaveCallEachFrame();
+            }
+            Game.options_save.widescreen = widescreen;
+        }
+        if (!(FadeSys.fade > 0.0f) && NewMode == 0 && NewLData == 0 && editor_active == 0) {
+            u32 held;
+            u32 pressed;
+            u32 alternate_held;
+            u32 alternate_pressed;
+            if (menu_id == 1 && GameTimer.time_elapsed < 4.0f) {
+                pressed = 0;
+                held = 0;
+                alternate_pressed = 0;
+                alternate_held = 0;
+            } else if (both_pads != 0) {
+                held = GamePad->buttons_held | GamePad[1].buttons_held;
+                pressed = GamePad->buttons_pressed | GamePad[1].buttons_pressed;
+                alternate_held = GamePad->left_held | GamePad[1].left_held;
+                alternate_pressed = GamePad->left_pressed | GamePad[1].left_pressed;
+            } else {
+                GAMEPAD_s *input = pad;
+                held = input->buttons_held;
+                pressed = input->buttons_pressed;
+                alternate_held = input->left_held;
+                alternate_pressed = input->left_pressed;
+            }
+            previous_item = menu->selected_item;
+            previous_column = menu->selected_item_column;
+            result = FUN_00696e30(held, pressed, alternate_held, alternate_pressed, FRAMETIME, g_unk00933178, g_unk0093317c, GAMEPAD_START,
+                                  g_unk00933154);
+            if (MenuSFX == -1 && menu->selected_item != -1 && menu->selected_item_column != -1 && previous_item != -1 &&
+                previous_column != -1 && (menu->selected_item != previous_item || menu->selected_item_column != previous_column) &&
+                GetMenuID() == menu_id) {
+                GameAudio_PlaySfx(0x38, 0, 0, 0);
+            }
+            if (result == 1 && Paused != 0) {
+                ResumeGame(1);
+            }
+        }
+        if (previous_menu != -1 && NewLData != 0 && g_unk00accd60 == 0) {
+            g_unk00acc7a8 = 1;
+        }
+    }
 
     void FUN_004b1c60();
     i32 Unk_00499190();
@@ -517,19 +944,6 @@ extern "C" {
     extern "C" i32 g_unk009cae30;
     extern i32 g_unk0099e384;
     extern GAMEPAD_s GamePad[64];
-
-    typedef struct PLAYERPROGRESS_s { // size 0x14
-        i32 coins;                    // 0x00
-        u16 helmet;                   // 0x04
-        u8 active;                    // 0x06
-        u8 weapon_out;                // 0x07
-        u8 hitpoints;                 // 0x08
-        u8 saved_hitpoints;           // 0x09
-        u8 jump_variant;              // 0x0a
-        u8 pad0b;
-        f32 powerup_time;  // 0x0c
-        i32 attract_count; // 0x10
-    } PLAYERPROGRESS;
 
     extern PLAYERPROGRESS PlayerProgress[8];
 
@@ -593,6 +1007,24 @@ extern "C" {
     void Hub_UpdateKit(void);
 
     void Unk_004b4060(void) {
+    }
+
+    struct MenuPlayerSlot {
+        u8 unk_00[6];
+        u8 b6; // 0x06
+        u8 unk_07[0x14 - 7];
+    };
+
+    extern MenuPlayerSlot g_unk00aadef0[8];
+    void NuPadResetState(i32 pad);
+    extern "C" void NuPadInit(void);
+
+    void FUN_004b4070(void) {
+        NuPadResetState(1);
+        for (i32 i = 0; i < 8; i++) {
+            g_unk00aadef0[i].b6 = 0;
+        }
+        NuPadInit();
     }
 
     i32 FUN_004b2a10(MENU *menu);

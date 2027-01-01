@@ -11,6 +11,27 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+extern GAMECAMERA_s *GameCam;
+
+struct CHARACTERMODEL_s {
+    u8 pad0[0x2 - 0x0];
+    u8 flags; // 0x2
+    u8 pad3[0xc - 0x3];
+    void **animations;
+    u8 pad10[0x6c - 0x10];
+};
+
+struct ANIMPACKET_s {
+    u8 pad0[0x30 - 0x0];
+
+    union {
+        u8 flags;
+        u8 field_0x30;
+    }; // 0x30
+
+    u8 pad31[0x48 - 0x31];
+};
+
 extern "C" void *memset(void *dst, int value, unsigned int size);
 
 struct Unklb1x0063af50Obj {
@@ -795,13 +816,6 @@ i32 GizDig_UpdateHint(HINT_s *hint) {
     return 0;
 }
 
-extern i32 g_unk00966630;
-extern i32 g_unk00966634;
-extern i32 g_unk00966608;
-extern i32 g_unk0096660c;
-extern i32 g_unk00966610;
-extern i32 g_unk00966600;
-extern i32 g_unk0096663c;
 extern i32 dig_gizmotype_id;
 f32 GameAnimSet_GetStartFrame(GAMEANIMSET_s *set);
 f32 GameAnimSet_GetCurrentFrame(GAMEANIMSET_s *set);
@@ -811,8 +825,15 @@ i32 ReleaseHearts(void);
 void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *position, nuvec_s *direction, f32 unused, i32 player_id,
                 f32 speed, f32 lifetime, GameObject_s *owner, i32 random_types, i32 panel);
 extern GameObject_s *player;
-extern f32 g_unk009657c4;
-extern f32 g_unk009657c0;
+// Particles per second, by particle set.
+static f32 dig_long_rate = 25.0f;
+static f32 dig_short_rate = 5.0f;
+extern i32 g_unk00939928;
+extern i32 g_unk00939930;
+extern i32 g_unk00939934;
+extern i32 g_unk00939938;
+struct LEVELDATA_s;
+extern LEVELDATA_s *g_unk009c38ec;
 i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *centre, f32 *radius, f32 *radius_xz, i32 frame_selection,
                                    i32 include_animated, i32 include_static);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
@@ -833,14 +854,12 @@ struct DigDebrisSys {
 void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count, i16 z_rotation, i16 y_rotation);
 void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
                                        struct numtx_s *particle_orientation);
-extern i32 g_unk00966640;
 
 // from lb1 gameapi/gizdig_unk.cpp
 void GizDigs_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
-    static i16 s_long_effects[16] = {g_unk00966630, g_unk00966630, g_unk00966630, g_unk00966630, g_unk00966630, g_unk00966630,
-                                     g_unk00966634, g_unk00966634, g_unk00966634, g_unk00966634, g_unk00966634, g_unk00966634,
-                                     g_unk00966608, g_unk0096660c, g_unk00966610, g_unk00966600};
-    static i16 s_short_effects[3] = {g_unk0096663c, g_unk0096663c, g_unk0096663c};
+    static i16 s_long_effects[16] = {167, 167, 167, 167, 167,           167,           168,           168,
+                                     168, 168, 168, 168, g_unk00939930, g_unk00939934, g_unk00939938, g_unk00939928};
+    static i16 s_short_effects[3] = {169, 169, 169};
 
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZDIGSYS_s *sys = (GIZDIGSYS_s *)sys_ptr;
@@ -913,11 +932,11 @@ void GizDigs_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         i32 count;
         f32 rate;
         if (dig->u72 == 0) {
-            rate = g_unk009657c4;
+            rate = dig_long_rate;
             effects = s_long_effects;
             count = 16;
         } else if (dig->u72 == 1) {
-            rate = g_unk009657c0;
+            rate = dig_short_rate;
             effects = s_short_effects;
             count = 3;
         } else {
@@ -940,7 +959,7 @@ void GizDigs_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
             offset.y = GameShadow(NULL, &offset, 1.0f, 0x1f);
             if (offset.y != 2000000.0) {
                 f32 height = NuFabs(offset.y - centre.y);
-                if (height < radius) {
+                if (height < radius || (WORLD->current_level == g_unk009c38ec && dig->u72 == 1)) {
                     if (effects == s_short_effects) {
                         handle = -1;
                         AddFiniteShotDebrisEffect(
@@ -955,8 +974,7 @@ void GizDigs_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
         }
 
         if (effects == s_short_effects) {
-            AddVariableShotDebrisEffectTimed1(((DigDebrisSys *)world->p138)->entries[g_unk00966640].effect, &centre, 0x1e, FRAMETIME, 0, 0,
-                                              NULL);
+            AddVariableShotDebrisEffectTimed1(((DigDebrisSys *)world->p138)->entries[170].effect, &centre, 0x1e, FRAMETIME, 0, 0, NULL);
         }
     }
 }
@@ -1565,6 +1583,267 @@ static void FUN_00482bb0(Unklb1x_63c_a10Obj *o, i32 debris, i32 part) {
     }
 }
 
+struct FRAME_PAD;
+
+struct GAMEPAD_s {
+    struct FRAME_PAD *bound_pad; // 0x00
+    u32 buttons_held;            // 0x04
+    u32 buttons_pressed;         // 0x08
+};
+
+extern "C" u32 GAMEPAD_SPECIAL;
+
+struct CHARACTERDATA {
+    i32 name_id;     // 0x00
+    u32 model_flags; // 0x04
+};
+
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+struct ANIMPACKET_s;
+f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
+void PlayGruntSfx(GameObject_s *object);
+extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out);
+u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
+u8 *Unk_005d8120(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+void GameCam_HitJudder(void);
+void Hint_SetComplete(i32 id);
+extern f32 g_unk009109fc;
+extern f32 g_unk009109c4;
+struct Unk0062bf50;
+bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
+void FUN_00609ef0(GameObject_s *obj, i32 item, i32 flag);
+struct Unklb1x0062c390Target;
+struct Unklb1x0062c390Obj;
+Unklb1x0062c390Target *FUN_00609a50(Unklb1x0062c390Obj *o);
+struct NetCharView;
+i32 NetCharMatches(struct NetCharView *p, i32 v);
+struct NetCharView;
+i32 ObjLandReady(GameObject_s *obj);
+struct NetCharView;
+struct NetCharView;
+extern i16 g_unk00934a38;
+
+// from lb1 gameapi/gizdig_unk.cpp
+void FUN_00482c50(GameObject_s *o_) {
+    GameObject_s *o = o_;
+    i32 anim_hit = 0;
+    u32 held = ((struct GAMEPAD_s *)o->p112c)->buttons_held & GAMEPAD_SPECIAL;
+    u32 pressed = ((struct GAMEPAD_s *)o->p112c)->buttons_pressed & GAMEPAD_SPECIAL;
+    u32 b;
+    if (g_unk00933c48 == -1 || (((struct CHARACTERDATA *)o->p54)->model_flags & 0x2010)) {
+        return;
+    }
+    b = (o->flags1418 >> 0x11) & 1;
+    o->flags1418 &= ~0x20000;
+    if (o->b9db == g_unk00933c48) {
+        GIZDIG_s *p;
+        i32 mask;
+        if (((struct GIZDIG_s *)o->techno)->u72 == 1) {
+            GameAudio_PlaySfx(0x88, &o->v80, 0, 0);
+            if (ParticlesPerSecond(5.0f, FRAMETIME) > 0) {
+                NewBuzzFrames((nupad_s *)((struct GAMEPAD_s *)o->p112c)->bound_pad, 1, 0);
+            }
+        } else if (((struct GIZDIG_s *)o->techno)->u72 == 0) {
+            if (((struct CHARACTERMODEL_s *)o->p50)->animations[o->s9d0] != 0 &&
+                AnimListFrame(((struct CHARACTERMODEL_s *)o->p50), o->s9d0, 1) > 0.0f &&
+                AnimPlaying((ANIMPACKET_s *)&o->anim_packet, o->s9d0, 1, 0) != NULL) {
+                anim_hit = 1;
+                if (o->b48 & 1) {
+                    GameAudio_PlaySfx(0x83, &o->lower_position, 0, 0);
+                    NewBuzzFrames((nupad_s *)((struct GAMEPAD_s *)o->p112c)->bound_pad, 2, 0);
+                    FUN_00482bb0((struct Unklb1x_63c_a10Obj *)o, 0xba, -1);
+                }
+                if (o->b48 & 2) {
+                    GameAudio_PlaySfx(0x84, &o->lower_position, 0, 0);
+                    PlayGruntSfx(o);
+                    NewBuzzFrames((nupad_s *)((struct GAMEPAD_s *)o->p112c)->bound_pad, 1, 0);
+                    FUN_00482bb0((struct Unklb1x_63c_a10Obj *)o, -1, 0x12);
+                }
+            }
+        }
+        f32 dur = GizDig_GetSpeed((struct DigObjView *)o);
+        dur = AnimDuration(o->type15b0, o->s9d0, 0.0f, 0.0f, 1) / dur;
+        mask = 0;
+        if (((struct GIZDIG_s *)o->techno)->u72 == 1) {
+            mask = 0x20;
+        } else if (((struct GIZDIG_s *)o->techno)->u72 == 0) {
+            mask = 0x10;
+        }
+        if (mask != 0) {
+            if (PlayerItems_GetAllCarriedItemFlags(o) & mask) {
+                if (Unk_005d8120((u8 *)o, mask, 0, 1, 0) == NULL) {
+                    o->b9db = -1;
+                    GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+                    return;
+                }
+                p = ((struct GIZDIG_s *)o->techno);
+                if (p->u76 >= p->u74) {
+                    GameCam_HitJudder();
+                    GameCam_Blend(g_unk00933024, 1.0f, 0.0f, 1);
+                    GameAudio_PlaySfx(0x43, &((struct GIZDIG_s *)o->techno)->position, 0, 0);
+                    NewBuzzFrames((nupad_s *)((struct GAMEPAD_s *)o->p112c)->bound_pad, 2, 0);
+                    o->b9db = -1;
+                    ((struct GIZDIG_s *)o->techno)->u70 = 1;
+                    if (o->b1fc & 0x80) {
+                        if (((struct GIZDIG_s *)o->techno)->u72 == 1) {
+                            Hint_SetComplete(g_unk00936994);
+                        } else {
+                            Hint_SetComplete(g_unk00936990);
+                        }
+                    }
+                    return;
+                }
+                if (((struct GIZDIG_s *)o->techno) != NULL) {
+                    if (!(o->b9d9 & 1)) {
+                        o->f98c = dur;
+                    }
+                    o->b9d9 |= 1;
+                    f32 t = o->f98c - FRAMETIME;
+                    o->f98c = t;
+                    if ((anim_hit && (o->b48 & 2)) || (!anim_hit && t < 0.0f)) {
+                        p->u76 += 1;
+                    }
+                    if (o->f98c < 0.0f) {
+                        o->b9d9 &= ~1;
+                        if (!(o->b9d9 & 2) && !held) {
+                            o->b9db = -1;
+                            GameCam_Blend(g_unk00933024, 1.0f, 0.0f, 1);
+                        } else {
+                            o->f98c = dur;
+                            o->b9d9 &= ~2;
+                            if (((struct GIZDIG_s *)o->techno)->u72 == 1) {
+                                FUN_00482a40((struct Unk63c870Obj *)o);
+                            }
+                        }
+                        if (pressed && o->f98c < g_unk009109fc) {
+                            o->b9d9 |= 2;
+                        }
+                    }
+                    if (held) {
+                        g_unk009bd2f0 -= 0.02f;
+                        if (g_unk009bd2f0 < 0.0f) {
+                            g_unk009bd2f0 = 0.0f;
+                        }
+                        g_unk009109c4 = 2.0f;
+                    } else {
+                        g_unk009109c4 -= 0.4f;
+                        g_unk009bd2f0 = g_unk009109c4;
+                        if (g_unk009bd2f0 < 0.0f) {
+                            g_unk009bd2f0 = 0.0f;
+                        }
+                    }
+                    if ((((struct GAMEPAD_s *)o->p112c)->buttons_pressed & GAMEPAD_SPECIAL) && o->f98c < g_unk009109fc) {
+                        o->b9d9 |= 2;
+                    }
+                }
+            } else {
+                o->b9db = -1;
+                GameCam_Blend(g_unk00933024, 1.0f, 0.0f, 1);
+            }
+        } else {
+            o->b9db = -1;
+            GameCam_Blend(g_unk00933024, 1.0f, 0.0f, 1);
+        }
+        return;
+    }
+    if (o->b24d == 0) {
+        return;
+    }
+    {
+        i32 has_a = 0;
+        i32 has_b = 0;
+        i32 sel;
+        if (PlayerItems_GetAllCarriedItemFlags(o) & 0x10) {
+            has_a = 1;
+        }
+        if (PlayerItems_GetAllCarriedItemFlags(o) & 0x20) {
+            has_b = 1;
+        }
+        if (has_a) {
+            sel = has_b ? 2 : 0;
+        } else if (has_b) {
+            sel = 1;
+        } else {
+            return;
+        }
+        if (((i32(*)(Unk0062bf50 *, i32))IsUnk0062bf50Clear)((Unk0062bf50 *)o, 0x1c)) {
+            GIZDIG_s *r = (struct GIZDIG_s *)GizDig_FindNearest((struct Unk00481800Obj *)o, (struct Unk0063b970Ctx *)WORLD, 1, sel);
+            if (r != NULL) {
+                FUN_00609ef0(o, (i32)r, 0x1c);
+            }
+        }
+        GIZDIG_s *tg = NULL;
+        if (o->glow_object != 0 && o->glow_kind == 0x1c) {
+            tg = (GIZDIG_s *)FUN_00609a50((Unklb1x0062c390Obj *)o);
+        }
+        if (NetCharMatches((struct NetCharView *)o, g_unk00933c48)) {
+            f32 t = o->f98c - FRAMETIME;
+            o->f98c = t;
+            if (t <= 0.0f) {
+                o->b9db = -1;
+                o->p9b0_9b0 = 0;
+            }
+        }
+        if (tg == NULL) {
+            return;
+        }
+        if (tg->u76 >= tg->u74) {
+            tg->u70 = 1;
+        }
+        o->flags1418 |= 0x20000;
+        if (!b) {
+            if (tg->u72 == 0) {
+                Unk_005d8120((u8 *)o, 0x10, 0, 1, 0);
+            } else if (tg->u72 == 1) {
+                Unk_005d8120((u8 *)o, 0x20, 0, 1, 0);
+            }
+        }
+        if (o->b1fc & 0x80) {
+            if (ObjLandReady(o) == 0 && !NetCharMatches((struct NetCharView *)o, g_unk00933c48)) {
+                return;
+            }
+            tg->flags |= 0x200000;
+            if (!pressed) {
+                if (!NetCharMatches((struct NetCharView *)o, g_unk00933c48)) {
+                    return;
+                }
+                if (!held) {
+                    return;
+                }
+            }
+            if (tg->u72 == 0) {
+                if (Unk_005d8120((u8 *)o, 0x10, 0, 1, 1) == NULL) {
+                    return;
+                }
+            } else if (tg->u72 == 1) {
+                if (Unk_005d8120((u8 *)o, 0x20, 0, 1, 1) == NULL) {
+                    return;
+                }
+            }
+            if (tg->u72 == 0) {
+                o->b9db = (i8)g_unk00933c48;
+                o->s9d0 = g_unk00934a38;
+            } else if (tg->u72 == 1) {
+                o->b9db = (i8)g_unk00933c48;
+                FUN_00482a40((struct Unk63c870Obj *)o);
+            } else {
+                ((struct GIZDIG_s *)o->techno)->flags &= ~0x200000;
+            }
+            if (o->b9db == g_unk00933c48) {
+                o->flags130c &= ~0x8000;
+                o->flags9e4 &= ~0x40;
+                o->techno = (struct TECHNO_s *)tg;
+                o->b9da = 0;
+                o->b9d9 = 0;
+                GameCam_Blend(g_unk00933024, 1.0f, 0.0f, 1);
+            }
+        }
+    }
+}
+
 #include "lb1/gameapi/timer_unk.h"
 struct Unklb1x0063d1c0Sys;
 struct Unklb1x0063d1c0Pool;
@@ -1860,26 +2139,7 @@ extern i32 g_unk009604cc;
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
 
-struct CHARACTERMODEL_s {
-    u8 pad0[0x2 - 0x0];
-    u8 flags; // 0x2
-    u8 pad3[0xc - 0x3];
-    void **animations;
-    u8 pad10[0x6c - 0x10];
-};
-
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
-
-struct ANIMPACKET_s {
-    u8 pad0[0x30 - 0x0];
-
-    union {
-        u8 flags;
-        u8 field_0x30;
-    }; // 0x30
-
-    u8 pad31[0x48 - 0x31];
-};
 
 f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
 void FUN_0063c990(Unk63ca10Obj *o, i32 debris, i32 part);
@@ -1890,7 +2150,6 @@ extern f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 en
 u64 PlayerItems_GetAllCarriedItemFlags(GameObject_s *obj);
 u8 *Unk_005d8120(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
-extern GAMECAMERA_s *GameCam;
 void GameCam_HitJudder(void);
 void Hint_SetComplete(i32 id);
 extern i32 g_unk00960df4;

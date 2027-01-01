@@ -532,7 +532,7 @@ void NuFParDestroy(nufpar_s *p);
 struct NuPadUnk006dd5b0;
 
 // from lb1 nu2api/nu3d/nutexanm_gen.cpp
-i32 NuTexAnimProgReadCFG(char *path, VARIPTR *buffer, VARIPTR end) {
+void NuTexAnimProgReadCFG(char *path, VARIPTR *buffer, VARIPTR end) {
     VARIPTR cursor;
     if (g_nuTexAnimUsePakFile != 0) {
         char filename[128];
@@ -543,8 +543,8 @@ i32 NuTexAnimProgReadCFG(char *path, VARIPTR *buffer, VARIPTR end) {
         }
         NuStrCat(filename, ".pak");
         i32 size = (i32)NuFileSize(filename);
-        if (size == -1 || size == 0) {
-            return -1;
+        if (size == 0) {
+            return;
         }
         VARIPTR list;
         list.addr = (end.addr - size) & ~15;
@@ -565,15 +565,7 @@ i32 NuTexAnimProgReadCFG(char *path, VARIPTR *buffer, VARIPTR end) {
 
             i32 item = NuFilePakGetItem(pak, filename);
             if (item == 0) {
-                extension = NuStrRChr(filename, '.');
-                if (extension != NULL) {
-                    *extension = '\0';
-                }
-                NuStrCat(filename, ".txt");
-                item = NuFilePakGetItem(pak, filename);
-                if (item == 0) {
-                    NuErrorUnk006fceb0(filename);
-                }
+                NuErrorUnk006fceb0(filename);
             }
             void *data;
             NuFilePakGetItemInfo(pak, item, &data, &size);
@@ -614,7 +606,7 @@ i32 NuTexAnimProgReadCFG(char *path, VARIPTR *buffer, VARIPTR end) {
                     NuDebugUnk006fced0(cursor.char_ptr);
                 }
             }
-            return 0;
+            return;
         }
         if (g_unk029f3f54 != 0) {
             NuErrorUnk006fceb0(path);
@@ -645,7 +637,6 @@ i32 NuTexAnimProgReadCFG(char *path, VARIPTR *buffer, VARIPTR end) {
         }
     }
     buffer->addr = (buffer->addr + 15) & ~15;
-    return 0;
 }
 
 struct TexAnmDataB712620 {
@@ -1366,6 +1357,60 @@ void **NuHGobjEvalDwa(i32 render_count, i16 *render_indices, NUANIM_LEGACY_HEADE
         }
     }
     return weights_by_render;
+}
+
+namespace {
+    int NuAnimNumNodes(void *animation);
+}
+
+// from lb1 nu2api/nu3d/nu3dall_unk.cpp
+void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation, f32 frame) {
+    DwaTime time;
+    void **result = NULL;
+    i32 render;
+    if (animation != NULL && count != 0) {
+        NuAnimData2CalcTime(animation, frame, &time);
+        if (indices == NULL) {
+            count = 1;
+        }
+        result = NuRndrCreateBlendShapeDWAPointers(count);
+        memset(result, 0, ((u32)count * 4 + 15u) >> 4);
+        if (result != NULL) {
+            for (render = 0; render < count; ++render) {
+                i32 node;
+                i32 curve_count;
+                i32 curve;
+                DwaWeightBlock *weights;
+                DwaCell *cells;
+                signed char *types;
+                if (indices != NULL) {
+                    node = indices[render];
+                    if (node < 0) {
+                        continue;
+                    }
+                    if (node >= NuAnimNumNodes(animation)) {
+                        result[render] = NuRndrCreateBlendShapeDeformerWeightsArray(0);
+                        continue;
+                    }
+                } else {
+                    node = 0;
+                }
+                curve_count = animation->curve_count;
+                weights = (DwaWeightBlock *)NuRndrCreateBlendShapeDeformerWeightsArray(curve_count);
+                result[render] = weights;
+                cells = &animation->curves[animation->curve_count * node];
+                types = &animation->types[animation->curve_count * node];
+                if (weights == NULL) {
+                    continue;
+                }
+                for (curve = 0; curve < curve_count; ++curve) {
+                    f32 value = types[curve] == 0 ? cells[curve].constant : NuAnimCurve2CalcValEx(&cells[curve], &time, types[curve]);
+                    weights->values[curve] = value;
+                }
+            }
+        }
+    }
+    return result;
 }
 
 namespace {

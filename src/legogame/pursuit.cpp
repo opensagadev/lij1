@@ -77,6 +77,13 @@ extern "C" void BountyHunterPursuitA_Reset(WORLDINFO *world) {
 void Unk_004e5c70(void) {
 }
 
+GAMEOBJECT *GetNamedGameObject(struct AISYS *sys, char *name);
+
+void BountyHunterPursuitB_Init(WORLDINFO *world) {
+    memset(&zamarrow, 0, sizeof(zamarrow));
+    zamarrow.object = GetNamedGameObject(world->ai_sys, "ai_zam");
+}
+
 void Unk_004e5cd0(void) {
 }
 

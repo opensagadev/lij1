@@ -4,6 +4,13 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
+f32 Fabs_0062f2e0(f32 f) {
+    f32 result;
+    *(i32 *)&result = *(i32 *)&f & 0x7fffffff;
+    return result;
+}
+
 extern "C" {
 
 #include "lb1/legogame/leveldata_unk.h"
@@ -20,6 +27,24 @@ extern "C" {
             world->giz_buffer.addr += ((struct LEVELDATA_s *)world->current_level)->max_tightropes * sizeof(TIGHTROPE);
         }
         return world->tightropes;
+    }
+
+    struct TightRopeWalker {
+        u8 pad0[0x9a8 - 0x0];
+        TIGHTROPE *tightrope; // 0x9a8
+        u8 pad9ac[0x9c5 - 0x9ac];
+        i8 context; // 0x9c5
+    };
+
+    extern i32 g_unk00933c68;
+    extern i32 g_unk00933c6c;
+    extern i32 g_unk00933c70;
+
+    void TightRope_Release(TightRopeWalker *obj) {
+        if ((g_unk00933c68 != -1 || g_unk00933c6c != -1 || g_unk00933c70 != -1) &&
+            (obj->context == g_unk00933c68 || obj->context == g_unk00933c6c || obj->context == g_unk00933c70) && obj->tightrope != NULL) {
+            obj->tightrope->active--;
+        }
     }
 
     struct TIGHTROPEPROGRESS_s {
@@ -48,8 +73,6 @@ extern "C" {
         rope->active = 0;
         if (NuFabs(rope->direction.y) > 0.3f) {
             rope->steep = 1;
-        } else {
-            rope->steep = 0;
         }
     }
 
@@ -151,5 +174,3 @@ extern "C" {
         return nearest;
     }
 }
-
-/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */

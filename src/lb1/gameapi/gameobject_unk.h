@@ -44,15 +44,21 @@ struct Unk_GameObject54_24 {
     f32 tiptoe_speed; // 0x50
     f32 walk_speed;   // 0x54
     f32 run_speed;    // 0x58
-    u8 pad5c[0x68 - 0x5c];
+    u8 pad5c[0x60 - 0x5c];
+    f32 air_gravity; // 0x60
+    u8 pad64[0x68 - 0x64];
     f32 jump_speed; // 0x68
-    u8 pad6c[0xf0 - 0x6c];
+    u8 pad6c[0xb0 - 0x6c];
+    f32 turn_rate; // 0xb0
+    u8 padb4[0xf0 - 0xb4];
     u32 flags13c; // 0xf0, ability bits (Condition_HasAbility)
     u8 padf4[0xf8 - 0xf4];
     u32 flags144; // 0xf8
     u32 flags148; // 0xfc
     u32 flags14c; // 0x100
-    u8 pad104[0x199 - 0x104];
+    u8 pad104[0x192 - 0x104];
+    i8 grapple_locator[2]; // 0x192
+    u8 pad194[0x199 - 0x194];
     i8 hat_locator2; // 0x199, LoseHat fallback locator
     i8 hat_locator;  // 0x19a
 };
@@ -447,9 +453,11 @@ struct GameObject_s {
             u32 : 1;
             u32 b9e4_8 : 1;
             u32 grabbing : 1;
-            u32 : 10;
+            u32 b9e4_10 : 1;
+            u32 b9e4_11 : 1;
+            u32 : 8;
             u32 placed : 1;
-            u32 : 2;
+            u32 : 3;
             u32 end_right : 1;
             u32 end_left : 1;
         };
@@ -570,7 +578,9 @@ struct GameObject_s {
             f32 f1208; // 0x11c4
             f32 f120c; // 0x11c8, PauseGame clears
             f32 f11cc_11cc;
-            u8 pad11d0[0x11e0 - 0x11d0];
+            u8 pad11d0[0x11d4 - 0x11d0];
+            f32 f11d4_11d4;
+            u8 pad11d8[0x11e0 - 0x11d8];
         };
 
         f32 hit_cooldown[5];
@@ -646,7 +656,8 @@ struct GameObject_s {
         };
 
         struct {
-            u32 : 23;
+            u32 : 22;
+            u32 b1310_22 : 1;
             u32 b1310_23 : 1;
         };
     }; // 0x128c
@@ -668,7 +679,8 @@ struct GameObject_s {
     u8 b12a5;
     u8 slam_effect;
     u8 b132b; // 0x12a7
-    u8 pad12a8[0x12aa - 0x12a8];
+    u8 b12a8; // 0x12a8
+    u8 b12a9;
     i8 blade_states[4];
     u8 pad12ae[0x12b4 - 0x12ae];
     f32 seek_scale133c;
@@ -829,7 +841,8 @@ struct GameObject_s {
             u32 can_be_mind_controlled : 1; // 0x137c bit 11
             u32 : 3;
             u32 woozy : 1; // 0x137c bit 15
-            u32 : 4;
+            u32 : 3;
+            u32 near_techno : 1;   // 0x137c bit 19
             u32 whip_disabled : 1; // 0x137c bit 20
         };
 

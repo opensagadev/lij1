@@ -25,6 +25,42 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
    conversions. */
 
 extern "C" {
+
+    struct CameraWall {
+        u8 pad0[0x8 - 0x0];
+        f32 *line; // 0x08
+    };
+
+    extern i32 g_unk009361d0;
+    extern i32 g_unk00933e9c;
+    i32 Players_AveragePos(struct nuvec_s *position, struct sockposition_s *socket_position);
+    i32 StreamingInsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1);
+
+    // from lb1 gameapi/terrain_unk.cpp
+    static i32 WorldInfo_SelectScene(WORLDINFO_s *world, nuvec_s *in_pos, i32 a, i32 b) {
+        CameraWall *wall;
+        nuvec_s pos;
+        if (g_unk009361d0 != -1 && (wall = ((CameraWall **)*(void **)((u8 *)world + 0x2ad4))[g_unk009361d0]) != NULL) {
+            if (in_pos != NULL) {
+                pos = *in_pos;
+            } else if (!Players_AveragePos(&pos, NULL)) {
+                return 0;
+            }
+            f32 *l = wall->line;
+            if (StreamingInsideLineXZ(pos.x, pos.z, l[0], l[2], l[3], l[5])) {
+                g_unk00933e9c = a;
+            } else {
+                g_unk00933e9c = b;
+            }
+            return 1;
+        }
+        return 0;
+    }
+
+    i32 Unk_InlineUser_005b3b40(WORLDINFO_s *world, nuvec_s *in_pos, i32 a, i32 b) {
+        return WorldInfo_SelectScene(world, in_pos, a, b);
+    }
+
     void PortalDoors_Configure(WORLDINFO *world, char *config) {
         PORTALDOOR_s *cursor;
         NUFPAR *parser;

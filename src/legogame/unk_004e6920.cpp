@@ -10,6 +10,15 @@
 #include "lb1/nu2api/nu3d/numtl.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+typedef struct SECURITYDOORTYPE_s {
+    char *name;
+    u8 gap4[0x44 - 0x4];
+    u8 flags; // 0x44
+    u8 pad45[0x80 - 0x45];
+} SECURITYDOORTYPE;
+
+extern SECURITYDOORTYPE *SecurityDoorTypes;
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 struct Unk004e6920 {
@@ -112,6 +121,22 @@ void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count, i32 unu
 void Unk_004e6ec0(void) {
 }
 
+extern SECURITYDOORTYPE g_unk00919088[5];
+extern SECURITYDOORTYPE g_unk00919308[];
+static i32 g_unk00919064 = -1;
+extern "C" i32 StartupGameFlag0;
+
+void SecurityDoors_InitTypes(void) {
+    SecurityDoorTypes = StartupGameFlag0 ? g_unk00919088 : g_unk00919308;
+    g_unk00919064 = -1;
+    for (i32 i = 0; SecurityDoorTypes[i].name != NULL; i++) {
+        if ((SecurityDoorTypes[i].flags & 2) != 0) {
+            g_unk00919064 = i;
+            return;
+        }
+    }
+}
+
 typedef struct SECURITYDOOR_s {
     u8 gap0[0x140 - 0x0];
     char name[0x10];
@@ -134,13 +159,6 @@ typedef struct SECURITYDOOR_s {
     u8 pad1af[0x1b8 - 0x1af];
     u32 special1c4[3];
 } SECURITYDOOR;
-
-typedef struct SECURITYDOORTYPE_s {
-    char *name;
-    u8 gap4[0x18 - 0x4];
-} SECURITYDOORTYPE;
-
-extern SECURITYDOORTYPE *SecurityDoorTypes;
 
 extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 

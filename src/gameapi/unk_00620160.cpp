@@ -151,7 +151,7 @@ void Unk_00620160(MENU_s *menu) {
 
 extern i32 g_unk00ad1da4;
 extern i32 g_unk00935f14;
-extern i32 g_unk00ad1da8;
+static i32 g_unk00ad1da8;
 
 struct Unk00649250World {
     char pad0[0x120];
@@ -230,7 +230,6 @@ void MenuDrawGotoEpisodeArea(MENU_s *menu) {
 }
 
 extern "C" AREADATA_s *ADataList;
-extern i32 g_unk00ad1da8;
 extern i32 g_unk00935f14;
 extern "C" i32 ChallengeMode;
 void FUN_005f1d80(LEVELDATA *cur, i32 b, i32 c, i32 d);

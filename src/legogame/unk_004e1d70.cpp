@@ -41,7 +41,7 @@ struct WorldViewlb1x_04d_e700 {
     } *splines;
 };
 struct WORLDINFO_s;
-extern WORLDINFO_s *WORLD;
+extern "C" WORLDINFO_s *WORLD;
 
 extern "C" f32 FRAMETIME;
 
@@ -129,7 +129,8 @@ struct FadeSystem : FADEINFO_s {
 };
 
 extern FadeSystem FadeSys;
-void FUN_004e2000(char *obj, i32 alpha);
+struct GameObject_s;
+void FUN_004e2000(GameObject_s *object, i32 alpha);
 struct AISYS_s;
 
 struct Unk432480World {
@@ -143,6 +144,18 @@ struct Unk432480World {
 extern i32 (*g_unk00ad1098)(void *obj);
 extern f32 g_unk00a90cc0;
 
+void FUN_004e2780(char *obj) {
+    if (VehicleArea == 0 && g_unk00ac16a0 == 0.0f) {
+        if ((*(u8 *)(obj + 0x1fc) & 0x80) && !(*(u32 *)(((Unk432480World *)WORLD)->level + 0x64) & 0x800000) &&
+            (g_unk00ad1098 == 0 || !g_unk00ad1098(obj))) {
+            if ((*(u32 *)(obj + 0x1374) & 0x400000) ||
+                (*(f32 *)(obj + 0x11c8) > 0.0f && (*(f32 *)(obj + 0x11c8) >= 2.0f || NuFmod(*(f32 *)(obj + 0x11c8), 0.4f) >= (f64)0.2f))) {
+                FUN_004e2000((GameObject_s *)obj, (i32)((g_unk00a90cc0 * (f64)0.2f + (f64)0.8f) * 128.0 * *(f32 *)(obj + 0x1368)));
+            }
+        }
+    }
+}
+
 // from lb1 legogame/unk_00431950.cpp
 void FUN_004e28b0(char *obj) {
     if (VehicleArea != 0) {
@@ -151,13 +164,13 @@ void FUN_004e28b0(char *obj) {
     if (g_unk00ac16a0 == 0.0f && (*(u8 *)(obj + 0x1fc) & 0x80)) {
         if (*(f32 *)(obj + 0x11c8) > 0.0f) {
             if (*(f32 *)(obj + 0x11c8) >= 2.0f || NuFmod(*(f32 *)(obj + 0x11c8), 0.4f) >= (f64)0.2f) {
-                FUN_004e2000(obj, 0x80);
+                FUN_004e2000((GameObject_s *)obj, 0x80);
                 return;
             }
         }
         if (*(f32 *)(obj + 0x1368) > 0.0f && !(*(u32 *)(((Unk432480World *)WORLD)->level + 0x64) & 0x800000) &&
             (g_unk00ad1098 == 0 || !g_unk00ad1098(obj))) {
-            FUN_004e2000(obj, (i32)((g_unk00a90cc0 * (f64)0.2f + (f64)0.8f) * 128.0 * *(f32 *)(obj + 0x1368)));
+            FUN_004e2000((GameObject_s *)obj, (i32)((g_unk00a90cc0 * (f64)0.2f + (f64)0.8f) * 128.0 * *(f32 *)(obj + 0x1368)));
         }
     }
 }
@@ -247,3 +260,161 @@ struct Unklb1x004e0d90Level {
 #define PLAYER(object) ((Unklb1x004e0d90Player *)(object))
 #define LEVEL (*(Unklb1x004e0d90Level **)((char *)WORLD + 0x12c))
 #define ACTIVE_MISSION (MissionSys->missions[MissionSys->active_mission->index])
+
+#include "lb1/gameapi/gameobject_unk.h"
+#include "lb1/gameapi/gamemsg_unk.h"
+#include "lb1/legogame/worldinfo_unk.h"
+#include "lb1/legogame/leveldata_unk.h"
+
+struct CHARDATA_004e29f0 { // size 0x48
+    u8 pad0[0x16];
+    i16 icon; // 0x16
+    u8 pad18[0x48 - 0x18];
+};
+
+struct CHARSYS_004e29f0 {
+    u8 pad0[0x20];
+    CHARDATA_004e29f0 *char_data; // 0x20
+};
+
+struct GCDATA_004e29f0 { // size 0x1cc
+    u8 pad0[0x1a0];
+    u8 b1a0;
+    u8 pad1a1[0x1cc - 0x1a1];
+};
+
+extern "C" CHARSYS_004e29f0 *apicharsys;
+extern "C" GCDATA_004e29f0 *GCDataList;
+extern f32 MissionPlayerIconSize;
+extern i32 g_unk009361f8;
+extern ADDGAMEMSG AddGameMsg_Default;
+GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
+
+void FUN_004e29f0(GameObject_s *object) {
+    nuvec_s position;
+    ADDGAMEMSG message;
+
+    if (VehicleArea != 0 || FadeSys.fade != 0.0f) {
+        return;
+    }
+    if ((object->flags1fc & 0x80) == 0 || (WORLD->current_level->flags & 0x800000) != 0 ||
+        (g_unk00ad1098 != NULL && g_unk00ad1098(object))) {
+        return;
+    }
+    if ((object->flags1410 & 0x400000) != 0 ||
+        (object->f120c > 0.0f && (object->f120c >= 2.0f || NuFmod(object->f120c, 0.4f) >= (f64)0.2f))) {
+        position.x = object->v80.x;
+        position.y = object->top1528 * object->scale + object->position.y + 0.1f;
+        position.z = object->v80.z;
+        message = AddGameMsg_Default;
+        message.position = &position;
+        message.scale = MissionPlayerIconSize * 2.0f;
+        message.c8 = 0.0f;
+        message.b4e = 2;
+        message.flags = 0x87;
+        if (object->b24c == 1) {
+            message.c8 += 0.002f;
+        }
+        message.icon = apicharsys->char_data[object->type15b0].icon;
+        if (message.icon != -1 && GCDataList[object->type15b0].b1a0 == 0 && message.icon != g_unk009361f8) {
+            message.icon++;
+        }
+        message.special = &WORLD->lev_objs[message.icon].special;
+        AddGameMsg(&message);
+        message.icon = object->b24c != 0 ? 0xcf : 0xd0;
+        message.special = &WORLD->lev_objs[message.icon].special;
+        AddGameMsg(&message);
+    }
+}
+
+extern "C" CHARDATA_004e29f0 *CDataList;
+extern char *g_unk00909960;
+
+void FUN_004e2000(GameObject_s *object, i32 alpha) {
+    nuvec_s position;
+    nuvec_s total;
+    nuvec_s min;
+    nuvec_s max;
+    ADDGAMEMSG message = AddGameMsg_Default;
+    i32 icon;
+    i32 red;
+    i32 green;
+    i32 blue;
+    i32 count;
+    i32 i;
+    f32 depth;
+    f32 scale;
+
+    if (object->b24c == 0) {
+        depth = 0.002f;
+        red = 0;
+        green = 0x7f;
+        blue = 0xff;
+        icon = 0xd0;
+    } else {
+        depth = 0.0f;
+        red = 0x3f;
+        green = 0xff;
+        blue = 0;
+        icon = 0xcf;
+    }
+    if (object->p1158 != NULL && object->p1158->b9db == 0x3b) {
+        object = object->p1158;
+    }
+    position.x = object->upper_position.x;
+    position.y = object->top1528 * object->scale + object->position.y + 0.05f;
+    position.z = object->upper_position.z;
+    if (object->flags1310 & 0x10) {
+        min.x = object->collision_min.x - 1.0f;
+        min.y = object->collision_min.y - 1.0f;
+        min.z = object->collision_min.z - 1.0f;
+        max.x = object->collision_min.x + 1.0f;
+        max.y = object->collision_min.y + 1.0f;
+        max.z = object->collision_min.z + 1.0f;
+        total.z = 0.0f;
+        total.x = 0.0f;
+        total.y = object->v80.y;
+        count = 0;
+        for (i = 0; i < 20; i++) {
+            if (object->p50->locator_present[i] != NULL &&
+                !(total.x < min.x || total.x > max.x || total.y < min.y || total.y > max.y || total.z < min.z || total.z > max.z)) {
+                count++;
+                total.x += object->locator_mtx[i].m[12];
+                total.z += object->locator_mtx[i].m[14];
+                if (object->locator_mtx[i].m[13] > total.y) {
+                    total.y = object->locator_mtx[i].m[13];
+                }
+            }
+        }
+        if (count > 0) {
+            scale = 1.0f / count;
+            position.x = (total.x * scale + position.x) * 0.5f;
+            position.z = (total.z * scale + position.z) * 0.5f;
+            position.y = (total.y + 0.05f + position.y) * 0.5f;
+        }
+    }
+    message = AddGameMsg_Default;
+    message.position = &position;
+    message.red = red;
+    message.green = green;
+    message.blue = blue;
+    message.c8 = depth;
+    message.scale = 2.0f;
+    message.b4e = 2;
+    message.alpha = alpha;
+    message.text = g_unk00909960;
+    message.flags = 0x1087;
+    AddGameMsg(&message);
+    position.y += 0.1175f;
+    message.text = NULL;
+    message.flags = 0x11087;
+    message.scale = MissionPlayerIconSize * 2.0f;
+    message.icon = CDataList[object->type15b0].icon;
+    if (message.icon != -1) {
+        message.special = &WORLD->lev_objs[message.icon].special;
+        AddGameMsg(&message);
+    }
+    message.icon = icon;
+    message.special = &WORLD->lev_objs[message.icon].special;
+    AddGameMsg(&message);
+}

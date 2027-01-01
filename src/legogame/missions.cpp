@@ -73,6 +73,25 @@ void CheckMissionEnd(MISSIONSYS *system) {
     }
 }
 
+struct SuperCarrySlot {
+    i32 active;   // 0x00
+    void *object; // 0x04
+    i32 value;    // 0x08
+    void *blowup; // 0x0c
+};
+
+extern SuperCarrySlot SuperCarrySlots[2];
+
+void FUN_004b7500(void *object) {
+    for (i32 i = 0; i < 2; i++) {
+        if (object == SuperCarrySlots[i].object) {
+            SuperCarrySlots[i].value = 0;
+            SuperCarrySlots[i].active = 0;
+            return;
+        }
+    }
+}
+
 struct Unk6addf0Ent {
     char pad0[4];
     nuvec_s pos;
@@ -128,4 +147,15 @@ void Unk_004b7550(void) {
     g_unk009c45d4 = 0;
     g_unk009c45e0 = 0;
     g_unk009c45e8 = 0;
+}
+
+i32 FUN_004b75a0(void *object, void *blowup) {
+    for (i32 i = 0; i < 2; i++) {
+        if (SuperCarrySlots[i].object == 0 || SuperCarrySlots[i].object == object) {
+            SuperCarrySlots[i].object = object;
+            SuperCarrySlots[i].blowup = blowup;
+            return 1;
+        }
+    }
+    return 0;
 }

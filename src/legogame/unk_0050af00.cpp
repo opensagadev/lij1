@@ -203,9 +203,10 @@ void FUN_0050af80(WORLDINFO_s *world) {
         NuVecAdd(&g_unk009c8c4c->position, &g_unk009c8c4c->position, &offset);
         g_unk009c8c4c->path_info = *(AIPATHINFO *)&g_unk009c8c50->path;
         if (!(((u8 *)g_unk009c8c50)[0x3f6] & 1)) {
-            g_unk009c8c50->flags1414 |= 8;
-            if (g_unk009c8c50->p1158 != NULL) {
-                g_unk009c8c50->p1158->flags1414 |= 8;
+            GameObject_s *raft = g_unk009c8c50;
+            raft->flags1414 |= 8;
+            if (raft->p1158 != NULL) {
+                raft->p1158->flags1414 |= 8;
             }
         }
     }

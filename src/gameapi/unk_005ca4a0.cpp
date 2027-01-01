@@ -249,6 +249,51 @@ void Ledges_Reset(void *world_ptr, void *unused, void *progress_ptr) {
     }
 }
 
+struct Attracto005ca5e0 { // size 0x54
+    u8 pad0[8];
+    nuvec_s position; // 0x08
+    u8 pad14[0x47 - 0x14];
+    u8 active : 1;  // 0x47
+    u8 visible : 1; // 0x47 bit 1
+    u8 pad48;
+    u8 b49_0 : 1; // 0x49
+    u8 pad4a[0x54 - 0x4a];
+};
+
+struct World005ca5e0 {
+    u8 pad0[0x51a4];
+    Attracto005ca5e0 *attractos; // 0x51a4
+    i32 attracto_count;          // 0x51a8
+};
+
+extern i32 g_unk009c48d4;
+
+// from lb1 batman/unk_0040a860.cpp
+Attracto005ca5e0 *Attracto_FindNearest(World005ca5e0 *world, nuvec_s *position, GameObject_s *object, f32 *distance) {
+    Attracto005ca5e0 *attracto = world->attractos;
+    Attracto005ca5e0 *nearest = NULL;
+    f32 best = 1.0e9f;
+    for (i32 i = 0; i < world->attracto_count; i++, attracto++) {
+        f32 candidate;
+        if (object != NULL) {
+            if (!attracto->visible || !attracto->active || (attracto->b49_0 && g_unk009c48d4 == 0)) {
+                continue;
+            }
+            candidate = NuVecDistSqr(position, &attracto->position, NULL);
+        } else {
+            candidate = NuVecDistSqr(position, &attracto->position, NULL);
+        }
+        if (candidate < best) {
+            best = candidate;
+            nearest = attracto;
+        }
+    }
+    if (distance != NULL) {
+        *distance = best;
+    }
+    return nearest;
+}
+
 void Ledges_Update(void *world_ptr, void *unused, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     numtx_s mtx;
@@ -288,10 +333,8 @@ void Ledges_Draw(void *world_ptr, void *unused, f32 dt) {
             if (NuSpecialExistsFn(&LedgeTypes[ledge->type].special)) {
                 NuMtxSetRotationY(&mtx, ledge->angle);
                 NuMtxTranslate(&mtx, &ledge->position);
-                if (ledge->hot) {
-                    if (ShadowMode == 0) {
-                        NuSpecialDrawAt(&LedgeTypes[ledge->type].special, &mtx);
-                    }
+                if (ledge->hot && ShadowMode == 0) {
+                    NuSpecialDrawAt(&LedgeTypes[ledge->type].special, &mtx);
                 } else {
                     NuSpecialDrawAt(&LedgeTypes[ledge->type].special, &mtx);
                 }
@@ -1035,40 +1078,6 @@ extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius
 extern "C" i32 TerrainPlatId(void);
 extern "C" i32 NewRayCastGetImpactTerrainType(void);
 extern "C" void NewRayCastGetImpactNormal(NUVEC *normal);
-
-// from lb1 gameapi/bolts_unk.cpp
-static i32 Bolt_RayCastPrivate(BOLT *bolt, NUVEC *start, NUVEC *movement) {
-    NUVEC end;
-    NuVecAdd(&end, start, movement);
-    GameObject_s *owner = (GameObject_s *)bolt->owner;
-    i32 platform = -1;
-    if (owner && owner->platform_id != -1) {
-        platform = owner->platform_id;
-        PlatOnOff(platform, 0);
-    }
-    i32 hit;
-    if (NewRayCastScaleYMask(start, movement, 0.0f, 1.0f, 0, 0) != 0) {
-        bolt->hit_platform = (i16)TerrainPlatId();
-        bolt->impact_surface = (i8)NewRayCastGetImpactTerrainType();
-        NuVecAdd(&bolt->dogfight_hit_position, start, movement);
-        NewRayCastGetImpactNormal(&bolt->hit_normal);
-        hit = 1;
-    } else {
-        bolt->hit_platform = -1;
-        bolt->impact_surface = -1;
-        hit = 0;
-    }
-    if (platform != -1) {
-        PlatOnOff(platform, 1);
-    }
-    bolt->ray_end = end;
-    IgnoreWallSplines = 0;
-    return hit;
-}
-
-i32 Unk_InlineUser_005cc7a0(BOLT *bolt, NUVEC *start, NUVEC *movement) {
-    return Bolt_RayCastPrivate(bolt, start, movement);
-}
 
 f32 Unk_InlineUser_005ca040(f32 f) {
     return NuFabs(f);

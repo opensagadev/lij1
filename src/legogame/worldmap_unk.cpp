@@ -36,12 +36,33 @@ struct __declspec(align(16)) VuVec {
         return *this;
     }
 
+    VuVec operator-(const VuVec &v) const {
+        return VuVec(x - v.x, y - v.y, z - v.z);
+    }
+
+    VuVec operator+(const VuVec &v) const {
+        return VuVec(x + v.x, y + v.y, z + v.z);
+    }
+
+    VuVec operator*(f32 s) const {
+        return VuVec(x * s, y * s, z * s);
+    }
+
+    VuVec &operator*=(f32 s) {
+        x *= s;
+        y *= s;
+        z *= s;
+        return *this;
+    }
+
     f32 Length() const {
         return NuFsqrt(x * x + y * y + z * z);
     }
 
     VuVec DividedBy(f32 s) const;
     VuVec &operator-=(const VuVec &v);
+    void Abs();
+    void Transform(f32 *m);
 };
 
 struct WMLOCATION_s {
@@ -82,14 +103,10 @@ struct WMCDATA_s {
     u8 pad18[0x48 - 0x18];
 };
 
-class WorldMapBase {
-  public:
-    void InitializePerm(char *name, variptr_u *buf, variptr_u *end);
-    void InitializeLevel(WORLDINFO_s *world);
-    void DumpLevel(WORLDINFO_s *world);
-    void SetAreaOpenComplete(i32 area, i32 open, i32 complete);
-    void Update(f32 dt);
-};
+struct numtl_s;
+
+#include "legogame/worldmapbase.h"
+
 struct numtl_s;
 
 class DynamicMaterialManager {
@@ -270,6 +287,10 @@ Mtx0064f7c0 *Mtx0064f7c0::FUN_0064f7c0(f32 *src) {
     return this;
 }
 
+void VuVec::Transform(f32 *m) {
+    NuVecMtxTransformInline(&x, &x, m);
+}
+
 VuVec &VuVec::operator-=(const VuVec &v) {
     x -= v.x;
     y -= v.y;
@@ -429,6 +450,17 @@ static void VuVecSet_0064f580(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
     output->w = w;
 }
 
+static void NuVec4AbsInline(f32 *out, const f32 *in) {
+    out[0] = NuFabs(in[0]);
+    out[1] = NuFabs(in[1]);
+    out[2] = NuFabs(in[2]);
+    out[3] = NuFabs(in[3]);
+}
+
+void VuVec::Abs() {
+    NuVec4AbsInline(&x, &x);
+}
+
 void Unk_InlineUser_0064f580(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
     VuVecSet_0064f580(v, x, y, z, w);
 }
@@ -450,6 +482,15 @@ f32 Unk_InlineUser_0064f620(f32 *v) {
 }
 
 void Unk_0064f7f0(void) {
+}
+
+extern "C" char **TTab;
+
+char *WorldMapLocation::GetName() {
+    if (area == NULL) {
+        return NULL;
+    }
+    return TTab[area->name_id];
 }
 
 struct Unk_0064f920_s {
@@ -520,6 +561,10 @@ f32 Unk_0064f940::FUN_0064f940() {
     return f3c * f38;
 }
 
+f32 WorldMapBase::GetMagnification() {
+    return maps[map].magnification;
+}
+
 void Unk_InlineUser_0064f800(u32 c) {
     NuPrim2DAddCLR(c);
 }
@@ -542,6 +587,24 @@ void Unk_InlineUser_0064f8e0(void) {
 
 u32 __stdcall Unk_0064f970(f32 r, f32 g, f32 b, u8 a) {
     return Unk_Pack((i32)(r * 255.0), (i32)(g * 255.0), (i32)(b * 255.0), a);
+}
+
+u32 WorldMapBase::GetFootstepsColour(u8 alpha) {
+    WMCOLOUR_s c = maps[map].colour_footsteps;
+    return ((((alpha & 0xff) << 8 | (((i32)(c.b * 255.0)) & 0xff)) << 8 | (((i32)(c.g * 255.0)) & 0xff)) << 8) |
+           (((i32)(c.r * 255.0)) & 0xff);
+}
+
+u32 WorldMapBase::GetNextLocationColour(u8 alpha) {
+    WMCOLOUR_s c = maps[map].colour_nextlocation;
+    return ((((alpha & 0xff) << 8 | (((i32)(c.b * 255.0)) & 0xff)) << 8 | (((i32)(c.g * 255.0)) & 0xff)) << 8) |
+           (((i32)(c.r * 255.0)) & 0xff);
+}
+
+u32 WorldMapBase::GetMainlineColour(u8 alpha) {
+    WMCOLOUR_s c = maps[map].colour_mainline;
+    return ((((alpha & 0xff) << 8 | (((i32)(c.b * 255.0)) & 0xff)) << 8 | (((i32)(c.g * 255.0)) & 0xff)) << 8) |
+           (((i32)(c.r * 255.0)) & 0xff);
 }
 
 struct Unklb1x00514b50 {
@@ -650,13 +713,6 @@ typedef f32(__thiscall *WMVFn)(WorldMap *self);
 
 struct WMVec2 {
     f32 x, y;
-};
-
-struct WMAREA_s {
-    u8 pad00[0x78];
-    i16 name; // 0x78, string index
-    u8 pad7a[0x84 - 0x7a];
-    u8 id; // 0x84
 };
 
 // One area's progress in the save block (g_unklb1x009c59cc + 0x77d8).

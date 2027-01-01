@@ -114,6 +114,13 @@ extern "C" i32 Attractos_Load(WORLDINFO *world, void *unused) {
     return 0;
 }
 
+// from lb1 batman/unk_004efef0.cpp
+void Attractos_InitTerrain(WORLDINFO_s *world) {
+    for (i32 i = 0; i < world->attracto_count; i++) {
+        world->attractos[i].platform_id = NewPlatPickupInst(&world->attractos[i].transform, 4);
+    }
+}
+
 // from lb1 legogame/unk_0040a860.cpp
 void *Attractos_ReserveBufferSpace(void *context) {
     WORLDINFO_s *world = (WORLDINFO_s *)context;
@@ -247,6 +254,44 @@ ATTRACTO *Attracto_FindNearest(WORLDINFO *world, NUVEC *position, GAMEOBJECT *ob
         *distance = best;
     }
     return nearest;
+}
+
+// from lb1 batman/unk_0040a860.cpp
+void Attractos_Draw(WORLDINFO *world, void *unused, f32 delta_time) {
+    GAMEOBJECT *nearest_player = NULL;
+    f32 distance;
+    if (!world->level_objects[75].active) {
+        return;
+    }
+    ATTRACTO *attracto = world->attractos;
+    if (attracto == NULL) {
+        return;
+    }
+    u16 spin = (u16)(NuFmod(GameTimer.time_elapsed, 5.0f) / 5.0 * 65536.0);
+    f32 pulse = NuSinApprox((i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0 * 65536.0)) * (f64)0.2f + (f64)0.8f;
+    for (i32 i = 0; i < world->attracto_count; i++, attracto++) {
+        attracto->drawn = 0;
+        if (!attracto->visible) {
+            continue;
+        }
+        NUMTX matrix = attracto->transform;
+        attracto->drawn = NuSpecialDrawAt(&world->level_objects[75].special, &matrix);
+        if (attracto->filled || !attracto->active || !world->level_objects[95].active) {
+            continue;
+        }
+        NuMtxSetRotationY(&matrix, spin);
+        if (attracto->ground_angle_x != 0) {
+            NuMtxRotateZ(&matrix, attracto->ground_angle_x);
+        }
+        if (attracto->ground_angle_z != 0) {
+            NuMtxRotateX(&matrix, attracto->ground_angle_z);
+        }
+        NuMtxTranslate(&matrix, &attracto->active_position);
+        if (FindNearestPlayerToVec(&attracto->position, &nearest_player, &distance, 0, 0)) {
+            f32 alpha = pulse - NuCosApprox((i32)(MIN(distance / 6.0, 1.0) * 16384.0 + 49152.0));
+            NuSpecialDrawAtAlpha(&world->level_objects[95].special, &matrix, alpha);
+        }
+    }
 }
 
 i32 Attractos_GetMaxGizmos(void *context) {

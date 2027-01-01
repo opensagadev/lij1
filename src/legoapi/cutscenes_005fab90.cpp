@@ -35,6 +35,12 @@
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+f32 Fabs_005faaf0(f32 f) {
+    f32 result;
+    *(i32 *)&result = *(i32 *)&f & 0x7fffffff;
+    return result;
+}
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     CUT_LOAD_LIST_ENTRY *CutList = 0;
@@ -55,6 +61,24 @@ extern "C" {
     // from lb1 gameapi/cutscene_unk.cpp
     void Unk_005fab30_s::Set(i32 v) {
         value = v;
+    }
+
+    class WorldMapBase {
+      public:
+        int GetLocationId(int location) const;
+    };
+
+    class CutsceneMap005fab40 : public WorldMapBase {
+      public:
+        u8 pad0[0x670];
+        i32 from; // 0x670
+        i32 to;   // 0x674
+        void SetRoute(i32 a, i32 b, i32 locations);
+    };
+
+    void CutsceneMap005fab40::SetRoute(i32 a, i32 b, i32 locations) {
+        from = locations ? GetLocationId(a) : a;
+        to = locations ? GetLocationId(b) : b;
     }
 
     void CutScenes_ConfigureList(char *filename, VARIPTR *buffer, VARIPTR end) {

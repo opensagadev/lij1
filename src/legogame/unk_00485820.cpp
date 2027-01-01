@@ -772,14 +772,8 @@ struct bolt_s;
 void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal, u8 *hit_flags);
 
 struct GizForceBoltType {
-    u8 pad0[0x58];
-    u64 flags; // 0x58
-    u8 pad60[4];
-    f32 near_dist2; // 0x64
-    f32 mid_dist2;  // 0x68
-    u16 near_angle; // 0x6c
-    u16 mid_angle;  // 0x6e
-    u16 far_angle;  // 0x70
+    u8 pad0[0x60];
+    u64 flags; // 0x60
 };
 
 struct GizForceSetRef {
@@ -860,10 +854,21 @@ i32 GizForce_TotalScore(Unk5b9aaObj *obj) {
     return total;
 }
 
+extern f32 g_unk009c31e0;
+extern u16 g_unk009c3214;
+extern f32 g_unk009c3314;
+extern u16 g_unk009c30ec;
+extern u16 g_unk009c30f0;
+
 GIZMO_s *GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance, nuvec_s *result_position, nuvec_s *result_velocity,
                                      GameObject_s *object_ptr, nuvec_s *position, nuvec_s *direction, f32 radius, f32 range_squared,
                                      i32 directional, i32 planar, i32 bolt_id) {
     GizForceBoltType *type = (GizForceBoltType *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
+    f32 near_dist2 = g_unk009c31e0;
+    u16 near_angle = g_unk009c3214;
+    f32 mid_dist2 = g_unk009c3314;
+    u16 mid_angle = g_unk009c30ec;
+    u16 far_angle = g_unk009c30f0;
     GizForceHitSys *system;
     nuvec_s aim;
     nuvec_s min;
@@ -919,12 +924,12 @@ GIZMO_s *GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance, 
             }
             NuVecNorm(&delta, &delta);
             dot = NuVecDot(&delta, &aim);
-            if (distance < type->near_dist2 && directional) {
-                angle = type->near_angle;
-            } else if (type->mid_dist2 > distance) {
-                angle = type->mid_angle;
+            if (distance < near_dist2 && directional) {
+                angle = near_angle;
+            } else if (mid_dist2 > distance) {
+                angle = mid_angle;
             } else {
-                angle = type->far_angle;
+                angle = far_angle;
             }
             if (!(dot > NuSinApprox(angle + 0x4000))) {
                 continue;
@@ -958,6 +963,129 @@ GIZMO_s *GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance, 
         }
     }
     return NULL;
+}
+
+typedef struct RUMBLE_PACKET_RESOURCE { // size 0x14
+
+    union { // size 0x4
+        u8 unknown_00[4];
+        f32 intensity;
+    }; // 0x00
+
+    f32 amount; // 0x04
+
+    union { // size 0x4
+        u8 unknown_08[4];
+        f32 decay_duration;
+    }; // 0x08
+
+    f32 duration; // 0x0c
+    u8 active;    // 0x10
+} RUMBLE_PACKET_RESOURCE;
+
+struct GAMEPAD_s {
+    union {
+        struct FRAME_PAD *bound_pad; // 0x00
+        struct nupad_s *pad;         // 0x00, the same pad: what NewRumble takes
+    }; // 0x00
+
+    u32 buttons_held;              // 0x04
+    u32 buttons_pressed;           // 0x08
+    u32 left_held;                 // 0x0c
+    u32 left_pressed;              // 0x10
+    u32 left_previous;             // 0x14
+    u32 right_held;                // 0x18
+    u32 right_pressed;             // 0x1c
+    u32 right_previous;            // 0x20
+    u8 input_ready;                // 0x24
+    u8 input_mode;                 // 0x25
+    u16 input_angle;               // 0x26
+    f32 input_magnitude;           // 0x28
+    f32 input_direction_z;         // 0x2c
+    f32 input_direction_x;         // 0x30
+    f32 animation_input_magnitude; // 0x34
+    f32 previous_input_magnitude;  // 0x38
+    f32 waggle_magnitude;          // 0x3c
+    RUMBLE_PACKET_RESOURCE rumble; // 0x40
+    struct nuvec_s *operator_data; // 0x54
+    u16 previous_input_angle;      // 0x58
+
+    union { // size 0x2
+        u16 runtime_flags;
+        u8 b5a; // 0x5a low byte
+
+        struct {                       // size 0x2
+            u16 allocated : 1;         // 0x5a:0 (GamePad_Allocate)
+            u16 : 2;                   // 0x5a:1
+            u16 waggle : 1;            // 0x5a:3 (GAMEPAD_WAGGLE)
+            u16 forced : 1;            // 0x5a:4, ForcePushed_MoveCode
+            u16 : 1;                   // 0x5a:5
+            u16 magnitude_changed : 1; // 0x5a:6
+            u16 : 9;                   // 0x5a:7
+        };
+    }; // 0x5a
+
+    u16 animation_input_angle; // 0x5c
+};
+
+i32 Player_HasDoubleBoltDamage_FromBolt(GizForceBolt *bolt);
+
+// from lb1 batman/gizactions_unk.cpp
+i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys, GameObject_s *object, nuvec_s *points, i32 point_count, f32 radius,
+                      nuvec_s *minimum, nuvec_s *maximum, GizForceBolt *bolt, i32 hit_type, u8 *hit_flags) {
+    GIZFORCE_s *best = NULL;
+    f32 best_distance = 1000000000.0f;
+    if (sys != NULL) {
+        for (i32 index = 0; index < sys->count; ++index) {
+            GIZFORCE_s *force = (GIZFORCE_s *)sys->gizmos[index]->object;
+            if (!(force->flags & 2) || !(force->flags & 1) || (force->flags & 0x10000)) {
+                continue;
+            }
+            // The z bound is read through the gizmo, not `force`: it fixes the
+            // operand order of the next addition.
+            if (maximum->x < force->position.x - force->f68 || minimum->x > force->position.x + force->f68 ||
+                maximum->z < ((GIZFORCE_s *)sys->gizmos[index]->object)->position.z - force->f68 ||
+                minimum->z > force->position.z + force->f68 || maximum->y < force->position.y - force->f68 ||
+                minimum->y > force->position.y + force->f68) {
+                continue;
+            }
+            for (i32 point = point_count - 1; point >= 0; --point) {
+                if (SphereSphereOverlap(&force->position, force->f68, &points[point], radius) != 0) {
+                    nuvec_s *origin = object != NULL ? &object->v80 : &points[point];
+                    f32 distance = NuVecDistSqr(origin, &force->position, NULL);
+                    if (distance < best_distance) {
+                        best_distance = distance;
+                        best = force;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    if (best != NULL) {
+        if (hit_type != 2 && hit_type != 7 && bolt != NULL) {
+            BoltType_FindByID(bolt->type_id, (BTWorld_s *)WORLD);
+            Player_HasDoubleBoltDamage_FromBolt(bolt);
+        }
+        BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
+        if (GizUnk00485c10(best, world, bolt->owner != NULL ? bolt->owner->player_index : -1)) {
+            if (object != NULL) {
+                NewRumble((nupad_s *)((struct GAMEPAD_s *)object->p112c)->bound_pad, 0.4f, 0);
+                GameCam_HitJudder();
+            }
+        } else {
+            nuvec_s normal;
+            NuVecSub(&normal, &best->position, &bolt->position);
+            NuVecNorm(&normal, &normal);
+            GameAudio_PlaySfx(0x32, &bolt->position, 0, 0);
+            Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->direction, &normal, hit_flags);
+        }
+        if (BoltSys->stop_targeting != NULL) {
+            ((void (*)(GameObject_s *, nuvec_s *))BoltSys->stop_targeting)(object, points);
+        }
+        return 1;
+    }
+    return 0;
 }
 
 i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys, GameObject_s *object, nuvec_s *points, i32 point_count, f32 radius,
@@ -1365,11 +1493,11 @@ static void GizForces_Update(void *world_pointer, void *system_pointer, f32 unus
                     NuVecAdd(&centre, &centre, &particle_offset);
                     if ((force->flags74 & 0x10) != 0) {
                         if ((force->flags & 0x20000) == 0) {
-                            AddVariableShotDebrisEffectTimed1(((GizForceDebrisSys *)WORLD->p138)->entries[60].effect, &centre,
+                            AddVariableShotDebrisEffectTimed1(((GizForceDebrisSys *)WORLD->p138)->entries[113].effect, &centre,
                                                               (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
                         }
                     } else if ((force->flags & 0x20000) == 0) {
-                        AddVariableShotDebrisEffectTimed1(((GizForceDebrisSys *)WORLD->p138)->entries[59].effect, &centre,
+                        AddVariableShotDebrisEffectTimed1(((GizForceDebrisSys *)WORLD->p138)->entries[112].effect, &centre,
                                                           (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
                     }
                 }
@@ -1389,10 +1517,10 @@ static void GizForces_Update(void *world_pointer, void *system_pointer, f32 unus
                 NuVecRotateY(&particle_offset, &particle_offset, angle);
                 NuVecAdd(&centre, &centre, &particle_offset);
                 if ((force->flags74 & 0x10) != 0) {
-                    AddVariableShotDebrisEffectTimed1(((GizForceDebrisSys *)WORLD->p138)->entries[60].effect, &centre,
+                    AddVariableShotDebrisEffectTimed1(((GizForceDebrisSys *)WORLD->p138)->entries[113].effect, &centre,
                                                       (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
                 } else {
-                    AddVariableShotDebrisEffectTimed1(((GizForceDebrisSys *)WORLD->p138)->entries[59].effect, &centre,
+                    AddVariableShotDebrisEffectTimed1(((GizForceDebrisSys *)WORLD->p138)->entries[112].effect, &centre,
                                                       (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
                 }
             }
@@ -1740,6 +1868,74 @@ typedef ADDGIZMOTYPE *(*REGISTERGIZMOTYPEFN)(i32 type_id);
 ADDGIZMOTYPE *GizObstacles_RegisterGizmo(i32 type_id);
 ADDGIZMOTYPE *GizBuildIts_RegisterGizmo(i32 type_id);
 ADDGIZMOTYPE *NewBlowup_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizDig_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Grapples_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Ledges_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Levers_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Spinner_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *SecurityDoors_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizMiniCut_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Tubes_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *ZipUps_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Whippers_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *AIProcessor_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizTimer_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizRandom_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizSpecial_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Door_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizAIMessage_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *PushBlocks_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *EdGizShadowMachine_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Portal_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Teleport_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Puzzle_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizFlock_RegisterGizmo(i32 type_id);
+void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end, REGISTERGIZMOTYPEFN *functions, i32 count);
+
+// from lb1 batman/unk_0048a7c0.cpp
+void FUN_004887e0(variptr_u *buffer, variptr_u *buffer_end) {
+    REGISTERGIZMOTYPEFN functions[30];
+    functions[0] = GizObstacles_RegisterGizmo;
+    functions[1] = GizBuildIts_RegisterGizmo;
+    functions[2] = NewBlowup_RegisterGizmo;
+    functions[3] = GizDig_RegisterGizmo;
+    functions[4] = GizmoPickups_RegisterGizmo;
+    functions[5] = Grapples_RegisterGizmo;
+    functions[6] = Ledges_RegisterGizmo;
+    functions[7] = Levers_RegisterGizmo;
+    functions[8] = Spinner_RegisterGizmo;
+    functions[9] = Technos_RegisterGizmo;
+    functions[10] = SecurityDoors_RegisterGizmo;
+    functions[11] = GizMiniCut_RegisterGizmo;
+    functions[12] = Tubes_RegisterGizmo;
+    functions[13] = ZipUps_RegisterGizmo;
+    functions[14] = Whippers_RegisterGizmo;
+    functions[15] = GizTurrets_RegisterGizmo;
+    functions[16] = AIProcessor_RegisterGizmo;
+    functions[17] = GizTimer_RegisterGizmo;
+    functions[18] = GizRandom_RegisterGizmo;
+    functions[19] = GizSpecial_RegisterGizmo;
+    functions[20] = Door_RegisterGizmo;
+    functions[21] = Plugs_RegisterGizmo;
+    functions[22] = GizAIMessage_RegisterGizmo;
+    functions[23] = PushBlocks_RegisterGizmo;
+    functions[24] = EdGizShadowMachine_RegisterGizmo;
+    functions[25] = Portal_RegisterGizmo;
+    functions[26] = Teleport_RegisterGizmo;
+    functions[27] = Puzzle_RegisterGizmo;
+    functions[28] = GizFlock_RegisterGizmo;
+    functions[29] = NULL;
+    RegisterGizmoTypes(buffer, buffer_end, functions, 12);
+}
+
+typedef ADDGIZMOTYPE *(*REGISTERGIZMOTYPEFN)(i32 type_id);
+ADDGIZMOTYPE *GizObstacles_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizBuildIts_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *NewBlowup_RegisterGizmo(i32 type_id);
 ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id);
 ADDGIZMOTYPE *Shards_RegisterGizmo(i32 type_id);
 ADDGIZMOTYPE *Signals_RegisterGizmo(i32 type_id);
@@ -1805,6 +2001,70 @@ void RegisterLswGizmoTypes(variptr_u *buffer, variptr_u *buffer_end) {
     functions[28] = Plugs_RegisterGizmo;
     functions[29] = GizPanel_RegisterGizmo;
     functions[30] = NULL;
+    RegisterGizmoTypes(buffer, buffer_end, functions, 12);
+}
+
+typedef ADDGIZMOTYPE *(*REGISTERGIZMOTYPEFN)(i32 type_id);
+ADDGIZMOTYPE *GizObstacles_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizBuildIts_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizForce_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *NewBlowup_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizmoPickups_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Levers_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Spinner_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizMiniCut_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Tubes_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *ZipUps_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizBombGen_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *AIProcessor_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizSpecial_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizAIMessage_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizTimer_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizRandom_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *GizPanel_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *PushBlocks_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Door_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Teleport_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *FUN_004906d0(i32 type_id);
+ADDGIZMOTYPE *EdGizShadowMachine_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Portal_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Grapples_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Plugs_RegisterGizmo(i32 type_id);
+ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id);
+void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end, REGISTERGIZMOTYPEFN *functions, i32 count);
+
+// from lb1 batman/unk_0048a7c0.cpp
+void FUN_00488ab0(variptr_u *buffer, variptr_u *buffer_end) {
+    REGISTERGIZMOTYPEFN functions[28];
+    functions[0] = GizObstacles_RegisterGizmo;
+    functions[1] = GizBuildIts_RegisterGizmo;
+    functions[2] = GizForce_RegisterGizmo;
+    functions[3] = NewBlowup_RegisterGizmo;
+    functions[4] = GizmoPickups_RegisterGizmo;
+    functions[5] = Levers_RegisterGizmo;
+    functions[6] = Spinner_RegisterGizmo;
+    functions[7] = GizMiniCut_RegisterGizmo;
+    functions[8] = Tubes_RegisterGizmo;
+    functions[9] = ZipUps_RegisterGizmo;
+    functions[10] = GizTurrets_RegisterGizmo;
+    functions[11] = GizBombGen_RegisterGizmo;
+    functions[12] = AIProcessor_RegisterGizmo;
+    functions[13] = GizSpecial_RegisterGizmo;
+    functions[14] = GizAIMessage_RegisterGizmo;
+    functions[15] = GizTimer_RegisterGizmo;
+    functions[16] = GizRandom_RegisterGizmo;
+    functions[17] = GizPanel_RegisterGizmo;
+    functions[18] = PushBlocks_RegisterGizmo;
+    functions[19] = Door_RegisterGizmo;
+    functions[20] = Teleport_RegisterGizmo;
+    functions[21] = FUN_004906d0;
+    functions[22] = EdGizShadowMachine_RegisterGizmo;
+    functions[23] = Portal_RegisterGizmo;
+    functions[24] = Grapples_RegisterGizmo;
+    functions[25] = Plugs_RegisterGizmo;
+    functions[26] = Technos_RegisterGizmo;
+    functions[27] = NULL;
     RegisterGizmoTypes(buffer, buffer_end, functions, 12);
 }
 

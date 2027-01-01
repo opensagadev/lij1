@@ -263,6 +263,30 @@ void gizmoblowup_PreLoad(void *world_ptr, f32 value) {
     *(f32 *)((u8 *)world_ptr + 0x124) = value;
 }
 
+void GameAntinode_UnregisterAntiNode(void *system, void *node);
+
+void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible) {
+    blowup->visible = visible != 0;
+    if (blowup->platform_id != -1) {
+        PlatOnOff(blowup->platform_id, visible);
+    }
+    if (!blowup->visible && blowup->antinode != NULL) {
+        GameAntinode_UnregisterAntiNode(WORLD->game_antinode_sys, blowup->antinode);
+        blowup->antinode = NULL;
+    } else if (blowup->visible && blowup->antinode == NULL) {
+        blowup->b16 = 1;
+    }
+}
+
+// from lb1 gameapi/unk_005b2cc0.cpp
+void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible);
+
+void GizmoBlowup_GizmoSetVisibility(GIZMO *gizmo, i32 visible) {
+    if (gizmo != NULL) {
+        GizmoBlowup_SetVisibility((GIZMOBLOWUP_s *)gizmo->object, visible);
+    }
+}
+
 i32 Blowup_GetVisibility(GIZMO *gizmo) {
     if (gizmo != NULL && ((GIZMOBLOWUP_s *)gizmo->object)->visible) {
         return 1;

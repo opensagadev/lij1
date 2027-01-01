@@ -1086,7 +1086,7 @@ static void FUN_006d46b0(...) {
 
 extern void *FUN_006d46d0(...);
 
-i32 FUN_lb1x006f0520(u32 *buf, u32 end, i32 file, char *path, void *scene);
+i32 FUN_006c7000(u32 *buf, u32 end, i32 file, char *path, void *scene);
 struct nunativetex_s;
 
 i32 NuTexCreateNative(nunativetex_s *tex);
@@ -1194,7 +1194,7 @@ static __forceinline void QfntTexAnimAddList(Unk00731b70Anim *anims) {
     NuThreadCriticalSectionEnd(nutexanm_critical_section);
 }
 
-static Unklb1x00731b70Scene *FUN_lb1x00731b70(char *path, u32 *buf, variptr_u end, u32 *data) {
+static Unklb1x00731b70Scene *FUN_00707b80(u32 *data, u32 *buf, variptr_u end, char *path) {
     char converted_path[1024 + 1];
     Unklb1x00731b70Scene *scene;
     i32 file;
@@ -1204,14 +1204,11 @@ static Unklb1x00731b70Scene *FUN_lb1x00731b70(char *path, u32 *buf, variptr_u en
     i32 i;
     u32 start;
     u32 data_start;
-    g_unklb1x029f4004 = 0;
     start = 0;
-    // Exact, but this spelling is a guess: `size` is 0 on both paths and the
-    // compiler only sees that late, so it keeps the zero in edi for the open.
-    size = data != 0 ? (i32)start : 0;
+    size = 0;
     if (data == 0) {
         u32 magic;
-        u32 file_version;
+        i32 remaining;
         u32 gfx_offset;
         NuFileExtConvert(converted_path, path, sizeof(converted_path) - 1);
         if (*buf >= end.addr || *buf == 0 || end.addr == 0) {
@@ -1219,28 +1216,22 @@ static Unklb1x00731b70Scene *FUN_lb1x00731b70(char *path, u32 *buf, variptr_u en
         }
         start = *buf;
         file = NuFileOpen(converted_path, 0);
-        if (file == size) { // a guess too: 0, compared in edi
-            FUN_006d46d0(converted_path);
-            file = 0;
+        if (file == 0) {
             goto fail;
         }
         magic = NuFileReadUnsignedInt(file);
-        size = -NuFileReadInt(file);
-        file_version = NuFileReadUnsignedInt(file);
+        remaining = -NuFileReadInt(file);
+        version = NuFileReadUnsignedInt(file);
         gfx_offset = NuFileReadUnsignedInt(file);
         if (magic != 0x3032554e) {
-            i32 remaining;
             i32 uploaded;
-            i32 done;
-            i32 chunk;
-            char *dest;
             u32 *header;
             NuFileClose(file);
             file = NuFileOpen(converted_path, 0);
             remaining = (i32)NuFileOpenSize(file);
             *buf = (*buf + 31) & ~31u;
             data_start = *buf;
-            uploaded = FUN_lb1x006f0520(buf, end.addr, file, converted_path, 0);
+            uploaded = FUN_006c7000(buf, end.addr, file, converted_path, 0);
             if (uploaded < 0) {
                 goto fail;
             }
@@ -1249,72 +1240,40 @@ static Unklb1x00731b70Scene *FUN_lb1x00731b70(char *path, u32 *buf, variptr_u en
             header = (u32 *)*buf;
             *buf += remaining;
             if (*buf > end.addr) {
-                FUN_006d46b0(converted_path);
                 goto fail;
             }
-            done = 0;
-            dest = (char *)header;
-            for (i = 0; i < remaining; i += 0x100000) {
-                chunk = 0x100000;
-                if (done + 0x100000 > remaining) {
-                    chunk = remaining - done;
-                }
-                NuFileRead(file, dest, chunk);
-                dest += chunk;
-                done += chunk;
-                if (g_unklb1x029f4004 != 0) {
-                    goto fail;
-                }
-            }
+            NuFileRead(file, header, remaining);
             size = remaining;
             header += 2;
             version = header[0];
             header += 4;
             scene = *(Unklb1x00731b70Scene **)NuPtrBlockFix(header);
         } else {
-            i32 done;
-            i32 chunk;
-            i32 remaining;
-            char *dest;
             if (gfx_offset == 0) {
-                size = (i32)NuFileOpenSize(file);
+                remaining = (i32)NuFileOpenSize(file);
             }
-            data_start = (*buf + 31) & ~31u;
-            *buf = data_start + size;
+            *buf = (*buf + 31) & ~31u;
+            data_start = *buf;
+            *buf += remaining;
             if (*buf > end.addr) {
-                FUN_006d46b0(converted_path);
                 goto fail;
             }
             ((u32 *)data_start)[0] = 0x3032554e;
-            ((u32 *)data_start)[1] = size;
-            ((u32 *)data_start)[2] = file_version;
+            ((u32 *)data_start)[1] = remaining;
+            ((u32 *)data_start)[2] = version;
             ((u32 *)data_start)[3] = gfx_offset;
-            dest = (char *)data_start + 16;
-            remaining = size - 16;
-            done = 0;
-            for (i = 0; i < remaining; i += 0x100000) {
-                chunk = 0x100000;
-                if (done + 0x100000 > remaining) {
-                    chunk = size - done - 16;
-                }
-                NuFileRead(file, dest, chunk);
-                dest += chunk;
-                done += chunk;
-                if (g_unklb1x029f4004 != 0) {
-                    goto fail;
-                }
-            }
+            NuFileRead(file, (u32 *)data_start + 4, remaining - 16);
             version = ((u32 *)data_start)[2];
+            size = remaining;
             scene = *(Unklb1x00731b70Scene **)NuPtrBlockFix((u32 *)data_start + 6);
             if (gfx_offset != 0) {
                 *buf = (*buf + 31) & ~31u;
-                if (FUN_lb1x006f0520(buf, end.addr, file, converted_path, scene) < 0) {
+                if (FUN_006c7000(buf, end.addr, file, converted_path, scene) < 0) {
                     goto fail;
                 }
             }
         }
         NuFileClose(file);
-        file = -1;
     } else {
         data_start = (u32)data;
         version = data[2];
@@ -1335,12 +1294,11 @@ static Unklb1x00731b70Scene *FUN_lb1x00731b70(char *path, u32 *buf, variptr_u en
         scene->legacy = 1;
     }
     scene->dl->local_state = (*buf + 15) & ~15u;
-    *buf = ((*buf + 15) & ~15u) + 0x29c;
+    *buf = ((*buf + 15) & ~15u) + 0x294;
     if (*buf > end.addr) {
-        FUN_006d46b0(converted_path);
         goto fail;
     }
-    memset((void *)scene->dl->local_state, 0, 0x29c);
+    memset((void *)scene->dl->local_state, 0, 0x294);
     scene->f1d4 = data_start;
     if (data == 0) {
         scene->f1d8 = size;
@@ -1357,16 +1315,11 @@ static Unklb1x00731b70Scene *FUN_lb1x00731b70(char *path, u32 *buf, variptr_u en
         } else {
             scene->tids[i] = NuTexCreateNative((nunativetex_s *)texture);
             if (scene->tids[i] == 0) {
-                FUN_006d46b0(converted_path);
                 goto fail;
             }
         }
     }
-    if (version < 2) {
-        FUN_007077e0((Unk007077e0Scene *)scene);
-    } else {
-        FUN_007077e0((Unk007077e0Scene *)scene);
-    }
+    FUN_007077e0((Unk007077e0Scene *)scene);
     {
         i32 texture_count = 0;
         i32 last;
@@ -1412,20 +1365,8 @@ static Unklb1x00731b70Scene *FUN_lb1x00731b70(char *path, u32 *buf, variptr_u en
     scene->f1d8 = *buf - data_start;
     scene->f40 = 0;
     scene->f44 = 0;
-    for (i = 0; i != scene->dl->vcount; i++) {
-        if (DAT_lb1x00adf6d4 != 0) {
-            if (g_unk00ae0628 != 0) {
-                scene->dl->vis[i] |= 0x20;
-            }
-        } else {
-            scene->dl->vis[i] &= ~0x20;
-        }
-    }
     return scene;
 fail:
-    if (file > 0) {
-        NuFileClose(file);
-    }
     if (start != 0) {
         i32 used = *buf - start;
         if (used > 0) {
@@ -1433,8 +1374,37 @@ fail:
         }
         *buf = start;
     }
-    g_unklb1x029f4004 = 0;
     return 0;
+}
+
+struct nugscn_s;
+
+nugscn_s *NuGScnRead(variptr_u *buf, variptr_u buf_end, char *path) {
+    return (nugscn_s *)FUN_00707b80(NULL, &buf->addr, buf_end, path);
+}
+
+extern i32 g_unk00ae0624;
+
+NUHGOBJ_EVAL *NuGHGRead(char *path, variptr_u *buf, variptr_u buf_end) {
+    g_unk00ae0624 = 1;
+    Unklb1x00731b70Scene *scene = FUN_00707b80(NULL, &buf->addr, buf_end, path);
+    if (scene != NULL && g_unk00ae0628 != 0) {
+        for (i32 i = 0; i != scene->dl->vcount; i++) {
+            scene->dl->vis[i] |= 0x20;
+        }
+    }
+    g_unk00ae0624 = 0;
+    return (NUHGOBJ_EVAL *)scene;
+}
+
+void FUN_00708500(u32 *data) {
+    variptr_u end;
+    end.addr = 0;
+    FUN_00707b80(data, NULL, end, NULL);
+}
+
+void *FUN_00708520(u32 *data, variptr_u *buf, variptr_u buf_end) {
+    return FUN_00707b80(data, &buf->addr, buf_end, NULL);
 }
 
 void FUN_006ea730(i32 key);
@@ -1501,8 +1471,8 @@ static inline i32 QfntTexCreateNative(Unk00707960Tex *tex) {
     return 0;
 }
 
-Unklb1x00731b70Scene *FUN_lb1x00732220(Unklb1x00731b70Scene *scene, u32 *buf) {
-    u32 saved[0xa7];
+Unklb1x00731b70Scene *FUN_007080b0(Unklb1x00731b70Scene *scene, u32 *buf) {
+    u32 saved[0xa5];
     u32 size;
     u8 *source;
     i32 delta;
@@ -1515,7 +1485,7 @@ Unklb1x00731b70Scene *FUN_lb1x00732220(Unklb1x00731b70Scene *scene, u32 *buf) {
         Unk_006d46c0();
         return 0;
     }
-    PCByteCopy((unsigned char *)saved, (unsigned char *)scene->dl->local_state, 0x29c);
+    PCByteCopy((unsigned char *)saved, (unsigned char *)scene->dl->local_state, 0x294);
     FUN_00707a60((Unk00707960List *)scene);
     FUN_006ea730((i32)scene->anims);
     FUN_006f8250((i32)scene->dl);
@@ -1546,8 +1516,8 @@ Unklb1x00731b70Scene *FUN_lb1x00732220(Unklb1x00731b70Scene *scene, u32 *buf) {
     FUN_007077e0((Unk007077e0Scene *)moved);
     QfntTexAnimAddList(moved->anims);
     moved->dl->local_state = (*buf + 0xf) & 0xfffffff0;
-    *buf = ((*buf + 0xf) & 0xfffffff0) + 0x29c;
-    PCByteCopy((unsigned char *)moved->dl->local_state, (unsigned char *)saved, 0x29c);
+    *buf = ((*buf + 0xf) & 0xfffffff0) + 0x294;
+    PCByteCopy((unsigned char *)moved->dl->local_state, (unsigned char *)saved, 0x294);
     moved->f40 = 0;
     moved->f44 = 0;
     if (moved->dl != 0) {
@@ -1864,10 +1834,6 @@ struct Unk00731b70Scene {
     char pad1dc[0x1f4 - 0x1dc];
     i32 legacy; // 0x1f4
 };
-
-Unk00731b70Scene *FUN_00731b70(char *path, u32 *buf, variptr_u end, u32 *data);
-
-Unk00731b70Scene *FUN_00707b80(char *path, u32 *buf, u32 *data);
 
 void NuVpSetPosition(f32 x, f32 y) {
     f32 pixel_height = (f32)PS2_REZ_H;
@@ -2677,7 +2643,7 @@ Scene733170 *NuDisplaySceneClone(Scene733170 *source, VARIPTR *buffer, VARIPTR b
     buffer->addr += sizeof(Animlb1x_733_170);
     scene->local_state = (void *)AlignUp(buffer->addr, 4);
     buffer->addr = AlignUp(buffer->addr, 4);
-    buffer->addr += 0x29c;
+    buffer->addr += 0x294;
     if (buffer->addr > buffer_end.addr) {
         buffer->addr = original;
         NuThreadCriticalSectionEnd(g_unk029f424c);
@@ -2754,7 +2720,7 @@ Scene733170 *NuDisplaySceneClone(Scene733170 *source, VARIPTR *buffer, VARIPTR b
         scene->material_anims->next = g_unk029f4250;
         g_unk029f4250 = (int)scene->material_anims;
     }
-    memset(scene->local_state, 0, 0x29c);
+    memset(scene->local_state, 0, 0x294);
     if (!Unk006c8650((Unk006c8650Obj *)source, (Unk006c8650Obj *)scene, &buffer->addr, buffer_end.addr)) {
         goto fail;
     }
@@ -4535,6 +4501,29 @@ void FUN_0070db90(i32 a, u32 *b, f32 c, i32 d, f32 e, f32 f, i32 g, i32 h, i32 i
     Unk_006d46c0();
 }
 
+// The render scene being built, only the fields used here.
+struct Unk70dbf0Scene {
+    i32 scene_id; // 0x000
+    char pad4[0x240 - 0x4];
+};
+
+extern i32 g_ShadowDirty;
+extern Unk70dbf0Scene currentScene;
+extern Unk70dbf0Scene g_unk029e4e98[];
+extern i32 g_unk029e0a68;
+i32 NuDisplayListAddRenderScene();
+
+// from lb1 nu2api/nu3d/nu3dall_unk.cpp
+extern "C" void NuRndrEndScene(void) {
+    i32 scene_id = NuDisplayListAddRenderScene();
+    currentScene.scene_id = scene_id;
+    if (g_ShadowDirty != 0 && scene_id != -1) {
+        currentScene.scene_id = -1;
+    }
+    g_unk029e4e98[g_unk029e0a68] = currentScene;
+    g_unk029e0a68 += 1;
+}
+
 void FUN_0070dc40(i32 unused) {
     NuRndrEndScene();
 }
@@ -4898,7 +4887,7 @@ struct Unk78_733170 {
 // from lb1 nu2api/nulgt_unk.cpp
 Gscn738510 *FUN_0070e340(VARIPTR *buf, VARIPTR end, char *name, i32 count) {
     u32 original = buf->addr;
-    Gscn738510 *scene = (Gscn738510 *)FUN_00731b70(name, &buf->addr, end, 0);
+    Gscn738510 *scene = (Gscn738510 *)FUN_00707b80(NULL, &buf->addr, end, name);
     if (scene == 0 || count == 1) {
         return scene;
     }
@@ -4950,7 +4939,7 @@ struct Unk00708420Obj;
 
 Gscnlb1x_738_510 *FUN_lb1x00738510(VARIPTR *buf, VARIPTR end, char *name, i32 count) {
     u32 original = buf->addr;
-    Gscnlb1x_738_510 *scene = (Gscnlb1x_738_510 *)FUN_lb1x00731b70(name, &buf->addr, end, 0);
+    Gscnlb1x_738_510 *scene = (Gscnlb1x_738_510 *)FUN_00707b80(NULL, &buf->addr, end, name);
     if (scene == 0 || count == 1) {
         return scene;
     }
@@ -5090,13 +5079,13 @@ struct NuSpeedBlurFilter : NuPostFilterBase {
 };
 
 struct NuDeferredFilterBase7386e0 : NuPostFilterBase {
-    NuDeferredFilterBase7386e0() : f38(0), f3c(0.0f) {
+    NuDeferredFilterBase7386e0() : f30(0), f34(0.0f) {
     }
 
-    u8 pad08[0x38 - 0x8];
-    i32 f38;
-    f32 f3c;
-    u8 pad40[0x54 - 0x40];
+    u8 pad08[0x30 - 0x8];
+    i32 f30;
+    f32 f34;
+    u8 pad38[0x4c - 0x38];
 };
 
 struct NuDeferredFilter : NuDeferredFilterBase7386e0 {
@@ -5111,8 +5100,146 @@ inline void *operator new(size_t, void *p) {
     return p;
 }
 
-#define PFPTR g_unklb1x029f464c
+#define PFPTR g_unk029f42a4
 #define PFALIGN (PFPTR = (PFPTR + 15) & ~15u)
+
+extern u32 g_unk029f42a4; // NuPostFilterAllocator's cursor
+extern u32 NuPostEffectInitialisedFlags;
+extern NuPostFilterBase *g_filterParams;
+extern NuPostFilterBase *g_unk029f3a68;
+extern NuPostFilterBase *g_unk029f3a6c;
+extern NuPostFilterBase *g_unk029f3a70;
+extern NuPostFilterBase *g_unk029f3a74;
+extern NuPostFilterBase *g_unk029f3a78;
+extern NuPostFilterBase *g_unk029f3a7c;
+extern NuPostFilterBase *g_unk029f3a80;
+extern u32 g_unk029f3a84;
+extern u32 g_unk029e0a64;
+extern u32 g_unk029f29fc;
+extern i32 NuPostEffectsRan;
+extern u8 NuPostLastFrameEffect;
+void Unk_006bb340(i32 a, i32 b);
+void FUN_006cec70(u32 a, u32 b);
+i32 Unk_006bb350(void);
+void InitPostFilterPrograms(u32 *a, i32 b, u32 w, u32 h);
+
+// from lb1 nu2api/nu3d/nu3dall_unk.cpp
+void FUN_0070e510(u32 flags, u32 *time, i32 arg2) {
+    u32 w = PS2_REZ_W;
+    u32 h = PS2_REZ_H;
+    NuPostEffectInitialisedFlags = flags;
+    if (flags & 0xc) {
+        PFALIGN;
+        void *m = (void *)PFPTR;
+        PFPTR += 0x168;
+        NuPostFilterBase *r = m ? new (m) NuMainFilter() : 0;
+        g_filterParams = r;
+    }
+    if (flags & 0x10) {
+        PFALIGN;
+        void *m = (void *)PFPTR;
+        PFPTR += 0xbc;
+        NuPostFilterBase *r = m ? new (m) NuMotionFilter() : 0;
+        g_unk029f3a6c = r;
+        g_unk029f3a84 |= 0x20;
+    }
+    if (flags & 0x40) {
+        PFALIGN;
+        void *m = (void *)PFPTR;
+        PFPTR += 0xb0;
+        NuPostFilterBase *r = m ? new (m) NuMotionAccumFilter() : 0;
+        g_unk029f3a70 = r;
+    }
+    if (flags & 0x80) {
+        PFALIGN;
+        void *m = (void *)PFPTR;
+        PFPTR += 0x20;
+        NuPostFilterBase *r = m ? new (m) NuSpeedBlurFilter() : 0;
+        g_unk029f3a74 = r;
+    }
+    if (flags & 0x200) {
+        PFALIGN;
+        void *m = (void *)PFPTR;
+        PFPTR += 0x1c;
+        NuPostFilterBase *r = m ? new (m) NuProcessColourFilter() : 0;
+        g_unk029f3a78 = r;
+    }
+    if (flags & 0x100) {
+        PFALIGN;
+        void *m = (void *)PFPTR;
+        PFPTR += 0x28;
+        NuPostFilterBase *r = m ? new (m) Unk6ff3e0() : 0;
+        g_unk029f3a7c = r;
+    }
+    if (flags & 0x20) {
+        PFALIGN;
+        void *m = (void *)PFPTR;
+        PFPTR += 0x4c;
+        NuPostFilterBase *r = m ? new (m) NuDeferredFilter() : 0;
+        g_unk029f3a68 = r;
+        g_unk029f3a84 |= 0x10;
+    }
+    PFALIGN;
+    void *m = (void *)PFPTR;
+    PFPTR += 0x10;
+    NuPostFilterBase *r = m ? new (m) Unk897c70Filter() : 0;
+    g_unk029f3a80 = r;
+    g_unk029e0a64 = *time;
+    Unk_006bb340((i32)time, arg2);
+    FUN_006cec70(w, h);
+    if (flags & 0xc) {
+        g_filterParams->initTextureResources(w, h);
+    }
+    if (flags & 0x10) {
+        g_unk029f3a6c->initTextureResources(w, h);
+    }
+    if (flags & 0x40) {
+        g_unk029f3a70->initTextureResources(w, h);
+    }
+    if (flags & 0x80) {
+        g_unk029f3a74->initTextureResources(w, h);
+    }
+    if (flags & 0x200) {
+        g_unk029f3a78->initTextureResources(w, h);
+    }
+    if (flags & 0x100) {
+        g_unk029f3a7c->initTextureResources(w, h);
+    }
+    if (flags & 0x20) {
+        g_unk029f3a68->initTextureResources(w, h);
+    }
+    g_unk029f3a80->initTextureResources(w, h);
+    Unk_006bb350();
+    u32 now = *time;
+    g_unk029f29fc = now;
+    now -= g_unk029e0a64;
+    FUN_006d46e0((f32)now * 9.5367431640625e-7);
+    InitPostFilterPrograms(time, arg2, w, h);
+    if (flags & 0xc) {
+        g_filterParams->initResources();
+    }
+    if (flags & 0x10) {
+        g_unk029f3a6c->initResources();
+    }
+    if (flags & 0x40) {
+        g_unk029f3a70->initResources();
+    }
+    if (flags & 0x80) {
+        g_unk029f3a74->initResources();
+    }
+    if (flags & 0x200) {
+        g_unk029f3a78->initResources();
+    }
+    if (flags & 0x100) {
+        g_unk029f3a7c->initResources();
+    }
+    if (flags & 0x20) {
+        g_unk029f3a68->initResources();
+    }
+    g_unk029f3a80->initResources();
+    NuPostEffectsRan = 0;
+    NuPostLastFrameEffect = 0;
+}
 
 struct Unk70e950 {
     void FUN_0070ac50();

@@ -350,14 +350,12 @@ i32 FUN_006018e0(u32 mask, i32 want) {
 }
 
 // from lb1 gameapi/characters_unk.cpp
-void Unk_00601a20(void) {
+void Unk_00601a20(...) {
 }
 
 // from lb1 gameapi/characters_unk.cpp
 void Unk_00601a30(void) {
 }
-
-#define NUSINAPPROX_LINKAGE static
 
 // from lb1 batman/aiactions_unk.cpp
 f32 NuSinApprox_00601aa0(i32 angle) {

@@ -100,7 +100,30 @@ extern "C" {
         }
     }
 
-#define NUSINAPPROX_LINKAGE static
+    struct Unk0064cdd0Entry;
+    extern "C++" void FUN_00624840(Unk0064cdd0Entry *entry, i32 count, u32 *src);
+    extern "C++" i32 FUN_0046d990(i32 unused, struct Unk0046d970Value **entry);
+    extern "C++" i32 Unk_0046d9f0(void);
+    extern "C++" i32 FUN_0046d970(struct Unk0046d970Flags **entry);
+    extern "C++" void FUN_0046e0b0(struct Unk478810Obj *obj);
+    extern "C++" i32 FUN_0046e1a0(struct Unk0046d970Value **entry);
+    extern "C++" void FUN_0046e1f0(STATUSPACKET_s *packet);
+    extern u8 g_unk009bc5ac[];
+    extern Unk0064cdd0Entry g_unk0090faf0;
+
+    void FUN_00474fd0(void) {
+        u32 buf[11];
+        memset(buf, 0, sizeof(buf));
+        *(f32 *)&buf[7] = 2.0f;
+        buf[0] = (u32)g_unk009bc5ac;
+        buf[1] = (u32)FUN_0046d990;
+        buf[3] = (u32)FUN_0046d970;
+        buf[2] = (u32)Unk_0046d9f0;
+        buf[5] = (u32)FUN_0046e0b0;
+        buf[6] = (u32)FUN_0046e1a0;
+        buf[4] = (u32)FUN_0046e1f0;
+        FUN_00624840(&g_unk0090faf0, 0, buf);
+    }
 
     // from lb1 batman/aiactions_unk.cpp
     f32 NuSinApprox(i32 angle) {
@@ -151,6 +174,88 @@ extern "C" {
         packet->coins_remaining[0] = 0;
         packet->coins_remaining[1] = 0;
         NextStatusStage(packet);
+    }
+
+    struct GAMEPAD_s { // size 0x60
+        u8 pad0[0x8 - 0x0];
+        u32 buttons_pressed; // 0x8
+        u8 padc[0x10 - 0xc];
+        u32 left_pressed; // 0x10
+        u8 pad14[0x60 - 0x14];
+    };
+
+    typedef struct AREADATA_s {
+        u8 pad0[0x7c - 0x0];
+        u32 flags;
+        u8 pad80[0xac - 0x80];
+    } AREADATA;
+
+    extern "C++" GAMEPAD_s GamePad[64];
+    extern "C++" u32 g_unk00933178;
+    extern "C" i32 status_prompt;
+    extern "C" u32 GAMEPAD_DUP;
+    extern "C" u32 GAMEPAD_DDOWN;
+
+    struct Unk009aceb4AreaSave { // size 0x10
+        u8 pad00[2];
+        u8 complete; // 0x02
+        u8 pad03[0xd];
+    };
+
+    extern "C++" Unk009aceb4AreaSave g_unk009aceb4[];
+
+    // from lb1 batman/unk_004782f0.cpp
+    void FUN_00472ac0(STATUS_STAGE_s *ctx, STATUSPACKET_s *packet, f32 elapsed) {
+        i32 selected = 0;
+        i32 moved_up = 0;
+        i32 moved_down = 0;
+        f32 t;
+        if (ctx->step == 0) {
+            t = elapsed + ctx->step_time;
+            ctx->step_time = t;
+            if (t >= 0.5f) {
+                for (i32 i = 0; i < 2 && selected == 0 && moved_up == 0 && moved_down == 0; i++) {
+                    GAMEPAD_s *pad = &GamePad[i];
+                    if (packet->player_active[i] != 0) {
+                        if (pad->buttons_pressed & g_unk00933178) {
+                            selected = 1;
+                        } else if ((!(packet->flags_word & 0x40) && (packet->flags_word & 8) &&
+                                    (packet->next_area == -1 || (((struct AREADATA_s *)packet->area)->flags & 2) != 0 ||
+                                     g_unk009aceb4[packet->next_area].complete != 0)) ||
+                                   (packet->flags_word & 0x100) || packet->challenge_state != 0 || packet->mission_state != 0) {
+                            if (status_prompt > 0 && ((pad->left_pressed & GAMEPAD_DUP) || (pad->buttons_pressed & GAMEPAD_DUP))) {
+                                GameAudio_PlaySfx(0x38, NULL, 0, 0);
+                                status_prompt--;
+                                moved_up = 1;
+                            } else if (status_prompt < 1 &&
+                                       ((pad->left_pressed & GAMEPAD_DDOWN) || (pad->buttons_pressed & GAMEPAD_DDOWN))) {
+                                GameAudio_PlaySfx(0x38, NULL, 0, 0);
+                                status_prompt++;
+                                moved_down = 1;
+                            }
+                        }
+                    }
+                }
+                if (selected != 0) {
+                    if ((packet->flags_word & 8) && packet->next_area != -1 && !(((struct AREADATA_s *)packet->area)->flags & 2) &&
+                        g_unk009aceb4[packet->next_area].complete == 0) {
+                        packet->prompt_choice = 1;
+                    } else {
+                        packet->prompt_choice = (u8)status_prompt;
+                    }
+                    GameAudio_PlaySfx(0x39, NULL, 0, 0);
+                    ctx->step_time = 0.0f;
+                    ctx->step = 1;
+                    ctx->step_duration = 0.5f;
+                }
+            }
+        } else if (ctx->step == 1) {
+            t = elapsed + ctx->step_time;
+            ctx->step_time = t;
+            if (t > ctx->step_duration) {
+                NextStatusStage(packet);
+            }
+        }
     }
 
     // from lb1 batman/unk_004782f0.cpp

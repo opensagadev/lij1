@@ -1814,6 +1814,30 @@ void Unk_005f8060() {
     }
 }
 
+struct HintEnt005f80a0 {
+    i16 id;
+    u8 b2_0 : 1;
+    u8 b2_1 : 1;
+    char pad3[0x11];
+    i16 f14;
+    u8 f16;
+    char pad17[5];
+};
+
+void Unk_005f80a0() {
+    HintEnt005f80a0 *e = (HintEnt005f80a0 *)g_unk00acce98;
+    g_unk009c3080 = 0;
+    g_unk009c307c = 0;
+    if (e != 0) {
+        while (e->id != -1) {
+            e->b2_1 = 0;
+            e->f16 = 0;
+            e->f14 = 0;
+            e++;
+        }
+    }
+}
+
 // from saga-pc legoapi/hint.cpp
 extern "C" void Hint_SaveBits(i32 index, i32 set) {
     i32 word = index / 32;

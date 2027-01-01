@@ -487,6 +487,10 @@ class Unk671b40Obj {
     Unk671b40Pool mcb0;
 };
 
+Unk671b40Obj::Unk671b40Obj(Unk671b40VSA &a, int lang) : f204(0), f208(0), m20c(a, lang), mca0(&a, 0x4b000), mcb0((int *)&a, 0x3e800) {
+    save_dir[0] = 0;
+}
+
 struct BSGSym {
     char pad0[0x20];
     i32 f20;
@@ -684,6 +688,121 @@ bool ShaderNextDirectory(const char *list, i32 *position, char *entry) {
         ++*position;
     }
     return true;
+}
+
+struct Unk_lb1x0069aa20_Material;
+
+struct Unk_lb1x0069aa20_Material {
+    u8 pad0[0x14 - 0x0];
+    u32 colour14; // 0x14
+    u32 colour18; // 0x18
+    u32 colour1c; // 0x1c
+    u32 colour20; // 0x20
+    f32 f24;      // 0x24
+    f32 f28;      // 0x28
+    f32 f2c;      // 0x2c
+    f32 f30;      // 0x30
+    u8 pad34[0x3c - 0x34];
+    f32 f3c; // 0x3c
+    u8 pad40[0x47 - 0x40];
+    u8 flag47; // 0x47
+    u8 pad48[0x64 - 0x48];
+    f32 f64_;     // 0x64
+    u32 colour68; // 0x68
+    u8 r;         // 0x6c
+    u8 g;         // 0x6d
+    u8 b;         // 0x6e
+    u8 pad6f;     // 0x6f
+    u32 colour70; // 0x70
+    u32 colour74; // 0x74
+    f32 f78;      // 0x78
+    f32 f7c;      // 0x7c
+    f32 f80;      // 0x80
+    f32 f84;      // 0x84
+    f32 f88;      // 0x88
+    f32 f8c;      // 0x8c
+    f32 f90;      // 0x90
+    f32 f94;      // 0x94
+    f32 f98;      // 0x98
+    f32 f9c;      // 0x9c
+    u8 pada0[0x100 - 0xa0];
+    f32 f100; // 0x100
+    f32 f104; // 0x104
+    f32 f108; // 0x108
+    u8 pad10c[0x11c - 0x10c];
+    f32 v11c[2]; // 0x11c
+    f32 v124[2]; // 0x124
+    f32 v12c[2]; // 0x12c
+    f32 v134[2]; // 0x134
+};
+
+// from lb1 nu2api/nu3d/unk_00699ed0.cpp
+void __stdcall FUN_00671f80(Unk_lb1x0069aa20_Material *m, u32 id, char *buf, i32 size) {
+    switch (id) {
+        case 0:
+            FormatColour4(m->colour68, buf);
+            break;
+        case 2:
+            FormatFloat4(buf, ((f32)m->r) / 255.0f, ((f32)m->g) / 255.0f, ((f32)m->b) / 255.0f, m->f100);
+            break;
+        case 9:
+            FUN_00671a30(buf, m->flag47 ? 1.0f : 0.0f);
+            break;
+        case 10:
+            FormatFloat4(buf, m->f80, 0.0f, m->f84, m->f98);
+            break;
+        case 11:
+            FormatFloat4(buf, m->f3c, 0.0f, 0.0f, 0.0f);
+            break;
+        case 12:
+            FormatFloat4(buf, m->f7c, m->f78, m->f90, m->f94);
+            break;
+        case 13:
+            FormatFloat4(buf, m->f88, m->f8c, 0.0f, 0.0f);
+            break;
+        case 15:
+            FUN_00671a30(buf, m->f64_);
+            break;
+        case 51:
+            FormatColour4(m->colour14, buf);
+            break;
+        case 52:
+            FormatColour4(m->colour18, buf);
+            break;
+        case 53:
+            FormatColour4(m->colour1c, buf);
+            break;
+        case 54:
+            FormatColour4(m->colour20, buf);
+            break;
+        case 55:
+            FormatFloat4(buf, m->f24, m->f28, m->f2c, m->f30);
+            break;
+        case 57:
+            FormatColour4(m->colour74, buf);
+            break;
+        case 59:
+            FormatColour4(m->colour70, buf);
+            break;
+        case 60:
+            FUN_00671a30(buf, (m->f9c - 1.0f) * 0.1f);
+            break;
+        case 64:
+            FormatFloat2(buf, m->v11c);
+            break;
+        case 65:
+            FormatFloat2(buf, m->v124);
+            break;
+        case 66:
+            FormatFloat2(buf, m->v12c);
+            break;
+        case 67:
+            FormatFloat2(buf, m->v134);
+            break;
+        case 16:
+            FormatFloat4(buf, m->f104, m->f108, 0.0f, 0.0f);
+            break;
+    }
 }
 
 struct Unk_00671f80_Material {

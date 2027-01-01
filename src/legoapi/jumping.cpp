@@ -671,6 +671,31 @@ i32 FUN_005b6a20(char *obj, f32 a) {
     return 0;
 }
 
+extern "C" i32 LookupDebrisEffect(char *name);
+extern "C" i32 DebrisFindAllOfType(i32 effect_index, NUVEC *positions, i32 *handles, i32 capacity, i32 skip, i32 active_only);
+extern "C" GameObject_s *player;
+extern "C" GameObject_s *player2;
+
+// The players stand on a flower.
+i32 FUN_005b6ad0(void) {
+    i32 type = LookupDebrisEffect("FLOWER1");
+    if (type != -1) {
+        NUVEC position;
+        i32 handle;
+        i32 i = 0;
+        while (DebrisFindAllOfType(type, &position, &handle, 1, i, 0) > 0) {
+            if (player != NULL && NuVecDistSqr((NUVEC *)((u8 *)player + 0x19c), &position, NULL) < 1.0f) {
+                return 1;
+            }
+            if (player2 != NULL && NuVecDistSqr((NUVEC *)((u8 *)player2 + 0x19c), &position, NULL) < 1.0f) {
+                return 1;
+            }
+            i++;
+        }
+    }
+    return 0;
+}
+
 extern "C" i32 LEGOCONTEXT_JUMP;
 
 struct ClimbTypeEnt {
@@ -873,7 +898,7 @@ void FUN_005b8cf0(char *obj) {
                     *(f32 *)(obj + 0x988) = 1.0f;
                 }
                 *(f32 *)(obj + 0x980) = 0.0f;
-                if ((*(u32 *)(obj + 0x1370) & 0x20000000) || (*(u32 *)(obj + 0x1374) & 0x20000)) {
+                if ((*(u32 *)(obj + 0x1370) & 0x20000000) || (*(u32 *)(obj + 0x1374) & 0x8000)) {
                     GameCam_Judder(GameCam, -0.3f, 0, (nuvec_s *)(obj + 0x80));
                     PlayLandSfx((gameobject_s *)obj, 3, 0);
                     NewRumbleAllPlayers(0.6f, 0.0f, 0, 0);
@@ -885,7 +910,7 @@ void FUN_005b8cf0(char *obj) {
                 }
                 *(V3_5d0400 *)(obj + 0x94c) = *(V3_5d0400 *)(obj + 0x5c);
                 *(f32 *)(obj + 0x68) = *(f32 *)(obj + 0x6c) = *(f32 *)(obj + 0x70) = 0.0f;
-                if (*(u32 *)(obj + 0x1374) & 0x20000) {
+                if (*(u32 *)(obj + 0x1374) & 0x8000) {
                     FUN_005cfc30((GameObject_s *)obj, (nuvec_s *)origin, 0);
                     AddExplosion((nuvec_s *)origin, 2.0f, 0.4f, (GameObject_s *)obj, *(i8 *)(obj + 0x12a6), 0x19);
                 }

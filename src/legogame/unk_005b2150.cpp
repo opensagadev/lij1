@@ -796,9 +796,11 @@ struct RememberCharData_s {
 };
 
 struct CHARACTERDATA_s {
-    u8 pad0[4];
+    i32 name_id;     // 0x00
     u32 model_flags; // 0x04
-    u8 pad8[0x16 - 8];
+    u8 pad8[0xc - 8];
+    char *file; // 0x0c
+    u8 pad10[0x16 - 0x10];
     i16 icon_special; // 0x16
     u8 pad18[0x48 - 0x18];
 };
@@ -1041,6 +1043,122 @@ void Player_ResetContexts(GameObject_s *object) {
     object->f1274 = 0.0f;
 }
 
+struct Flags1fc {
+    u32 pad : 7;
+    u32 active : 1;
+};
+
+struct SetControlObject {
+    u8 pad0[0x1fc];
+    Flags1fc flags; // 0x1fc
+};
+
+extern "C" void (*SetPlayerControlFn)(GameObject_s *object);
+
+// from lb1 gameapi/unk_005c1260.cpp
+void SetPlayerControl(GameObject_s *object, i32 on) {
+    ((SetControlObject *)object)->flags.active = on;
+    if (SetPlayerControlFn != 0) {
+        SetPlayerControlFn(object);
+    }
+}
+
+extern GameObject_s *Obj;
+extern i32 HIGHGAMEOBJECT;
+extern CHARCONTEXTINFO_s *CInfo;
+i32 NuAtan2D(f32 dx, f32 dy);
+f32 SeekValF(f32 current, f32 target, f32 rate);
+
+// from lb1 gameapi/unk_005c1260.cpp
+void PushAway(nuvec_s *position, f32 radius, nuvec_s *minimum, nuvec_s *maximum, GameObject_s *object, GameObject_s *excluded,
+              f32 speed_multiplier, u32 flags) {
+    i32 count;
+    nuvec_s bounds_min;
+    nuvec_s bounds_max;
+    nuvec_s target;
+    if (object == NULL) {
+        object = Obj;
+        count = HIGHGAMEOBJECT;
+    } else {
+        count = 1;
+    }
+    if (minimum == NULL || maximum == NULL) {
+        bounds_min.x = position->x - radius;
+        bounds_min.y = position->y - radius;
+        bounds_min.z = position->z - radius;
+        bounds_max.x = position->x + radius;
+        bounds_max.y = position->y + radius;
+        bounds_max.z = position->z + radius;
+        minimum = &bounds_min;
+        maximum = &bounds_max;
+    }
+    for (i32 i = 0; i < count; ++i, ++object) {
+        if (object == excluded) {
+            continue;
+        }
+        u32 state = object->flags1fc;
+        if (!(state & 1) || !(state & 0x1000) || object->b257 != 0 || (object->flags130c & 0x20) != 0) {
+            continue;
+        }
+        if (flags & 4) {
+            if (!(state & 0x80)) {
+                continue;
+            }
+        } else if (flags & 8) {
+            if (state & 0x80) {
+                continue;
+            }
+        }
+        if (flags & 0x10) {
+            if (object->b24c == -1) {
+                continue;
+            }
+        } else if (flags & 0x20) {
+            if (object->b24c != -1) {
+                continue;
+            }
+        }
+        if ((flags & 2) && object->b24d == 0) {
+            continue;
+        }
+        if (CInfo[object->b9db].flags & 0x40000000) {
+            continue;
+        }
+        if (object->p54->p24->flags13c & 0x8000) {
+            continue;
+        }
+        if (minimum->x > object->collision_max.x || maximum->x < object->collision_min.x || minimum->z > object->collision_max.z ||
+            maximum->z < object->collision_min.z) {
+            continue;
+        }
+        if ((flags & 1) && (minimum->y > object->collision_max.y || maximum->y < object->collision_min.y)) {
+            continue;
+        }
+        f32 combined_radius = object->radius + radius;
+        f32 dx = object->position.x - position->x;
+        f32 dz = object->position.z - position->z;
+        combined_radius *= combined_radius;
+        if (dx * dx + dz * dz < combined_radius) {
+            u16 angle;
+            if (dx == 0.0f && dz == 0.0f) {
+                angle = qrand();
+            } else {
+                angle = NuAtan2D(dx, dz);
+            }
+            f32 speed = object->p54->p24->run_speed * speed_multiplier;
+            if (speed < 1.0f) {
+                speed = 1.0f;
+            } else if (speed > 3.0f) {
+                speed = 3.0f;
+            }
+            target.x = speed * NuSinApprox(angle);
+            target.z = speed * NuCosApprox(angle);
+            object->velocity.x = SeekValF(object->velocity.x, target.x, 10.0f);
+            object->velocity.z = SeekValF(object->velocity.z, target.z, 10.0f);
+        }
+    }
+}
+
 struct GAMECAMERA_s {
     u8 pad0[0x1bc - 0x0];
     f32 blend_time;
@@ -1156,3 +1274,228 @@ struct __declspec(align(16)) Unklb1x005c63c0V {
 
 // A 16-byte vector member viewed as the class.
 #define IDV(v) (*(VuVec *)(v))
+
+#include "lb1/legogame/leveldata_unk.h"
+extern i32 g_unk00933c08;
+extern i32 g_unk00933c3c;
+extern TERRSURFACE_s SurfaceTypes[32];
+extern TERRSURFACE_s g_unk009359b8[17];
+extern i32 VehicleArea;
+
+struct CHARACTERDATA {
+    i32 name_id; // 0x00
+
+    union {
+        u32 model_flags; // 0x04
+        u8 b4;           // 0x04 low byte
+
+        struct {
+            u32 : 5;
+            u32 protocol : 1; // 0x04 bit 5
+            u32 : 7;
+            u32 vehicle : 1; // 0x04 bit 13
+            u32 : 5;
+            u32 untargetable : 1; // 0x04 bit 19
+        };
+    }; // 0x04
+
+    char *dir;                             // 0x08
+    char *file;                            // 0x0c
+    struct CHARACTERANIM_s *animations;    // 0x10
+    i16 animation_count;                   // 0x14
+    i16 icon_model;                        // 0x16
+    void (*move_fn)(GameObject_s *object); // 0x18
+    void *animate_fn;                      // 0x1c
+    void *post_animate_fn;                 // 0x20
+    GAMECHARACTERDATA_s *game_character;   // 0x24
+    void *effects;                         // 0x28
+    f32 scaled_radius;                     // 0x2c
+    f32 collision_radius;                  // 0x30
+    f32 bottom;                            // 0x34
+    f32 top;                               // 0x38
+    f32 model_scale;                       // 0x3c
+    u32 ai_path_capabilities;              // 0x40
+    u32 extra_flags;                       // 0x44
+};
+
+extern CHARCONTEXTINFO *CInfo;
+extern i32 g_unk00933ca0;
+extern i32 g_unk00933c40;
+extern i32 g_unk00933cec;
+extern i32 LevSafePlatID[2];
+extern i32 (*LastSafePosExtraFn)(GameObject_s *object);
+
+struct AIPATHCNX_s {
+    u32 traversal_flags[2];          // 0x00
+    u32 original_traversal_flags[2]; // 0x08
+    u8 node_indices[2];              // 0x10
+    i16 rotation;                    // 0x12
+    u16 route_mask;                  // 0x14
+    u8 open;                         // 0x16
+    u8 last_search_checksum;         // 0x17
+    f32 distance;                    // 0x18
+    f32 horizontal_distance;         // 0x1c
+    f32 max_horizontal_distance;     // 0x20
+    f32 extra_cost;                  // 0x24
+};
+
+i32 NoLayerKill(GameObject_s *object);
+extern f32 FRAMETIME;
+
+// from lb1 batman/unk_005be590.cpp
+void UpdateLastSafePosition(GameObject_s *object) {
+    object->flags1414 &= ~0x400000;
+    if (object->b257 == 0 && (g_unk00933c08 == -1 || object->b9db != g_unk00933c08) && !(object->b1fc & 4)) {
+        object->v1c0 = object->position;
+        GameObject_s *terrain_object =
+            object->p1158 != NULL && g_unk00933c3c != -1 && object->b9db == g_unk00933c3c ? object->p1158 : object;
+        i8 surface = terrain_object->surface;
+        i32 unsafe;
+        if (surface != -1 && (SurfaceTypes[surface].flags_14 & 0x8e041)) {
+            unsafe = 1;
+        } else {
+            i8 layer = terrain_object->b24f;
+            if (layer != -1 && ((g_unk009359b8[layer].flags_14 & 1) || layer == 9 || layer == 7)) {
+                unsafe = 1;
+            } else if (g_unk009359b8[layer].flags_14 & 0x700000) {
+                unsafe = 1;
+            } else {
+                unsafe = 0;
+            }
+        }
+        if (unsafe && VehicleArea != 0 && BonusArea != 0 &&
+            ((struct CHARACTERDATA *)terrain_object->p54)->game_character->hover_height > 0.0f) {
+            unsafe = 0;
+        }
+        i16 platform;
+        if (!(object->flags1414 & 0x8) && !(CInfo[(char)object->b9db].flags & 0x800000000) &&
+            (object->b24d != 0 ||
+             (object->b9db != -1 && (object->b9db == g_unk00933c3c || object->b9db == g_unk00933ca0 || object->b9db == g_unk00933c40 ||
+                                     object->b9db == g_unk00933cec)) ||
+             VehicleArea != 0 ||
+             ((((struct CHARACTERDATA *)object->p54)->model_flags & 0x2000) &&
+              ((struct CHARACTERDATA *)object->p54)->game_character->hover_height > 0.0f) ||
+             ((((struct CHARACTERDATA *)object->p54)->model_flags & 0x8000) && object->b131c == 1)) &&
+            object->f21c != 2000000.0f &&
+            ((((platform = object->s15b8) == -1 || platform == LevSafePlatID[0] || platform == LevSafePlatID[1]) &&
+              ((platform = object->supporting_platform_id) == -1 || platform == LevSafePlatID[0] || platform == LevSafePlatID[1])) ||
+             (LastSafePosExtraFn != NULL && LastSafePosExtraFn(object))) &&
+            object->lower_position.y > object->f21c - 0.1f && !unsafe) {
+            object->flags1414 |= 0x400000;
+            object->last_safe_position = object->position;
+            object->fall_recovery_timer = 0.0f;
+            if (((*(struct AIPATHINFO_s *)&object->path).flags & 1) &&
+                (object->path_connection->traversal_flags[1] | object->path_connection->traversal_flags[0]) == 0) {
+                if (object->last_takeover != NULL && !(object->flags1580 & 8) && (g_unk00933c40 == -1 || object->b9db != g_unk00933c40) &&
+                    (g_unk00933c3c == -1 || object->b9db != g_unk00933c3c)) {
+                    object->last_takeover = NULL;
+                }
+                object->respawn_position = object->position;
+                object->flags1fc |= 0x2000;
+            }
+            if ((object->b24c == 0 || object->b24c == 1) && object->f1238 <= 0.0f &&
+                g_unk00933024->blend_time >= g_unk00933024->blend_duration &&
+                (*(struct SOCKPOSITION_s *)&object->sock_pos870).sock_index != -1) {
+                if (object->last_takeover != NULL && !(object->flags1580 & 8) && (g_unk00933c40 == -1 || object->b9db != g_unk00933c40) &&
+                    (g_unk00933c3c == -1 || object->b9db != g_unk00933c3c)) {
+                    object->last_takeover = NULL;
+                }
+                object->last_safe_camera_position = object->position;
+            }
+        } else {
+            i8 edge_layer;
+            if ((object->b1fc & 0x80) && (edge_layer = object->b24f) != -1 && (g_unk009359b8[edge_layer].flags_14 & 1) &&
+                !NoLayerKill(object)) {
+                if (object->fall_recovery_timer <= 0.0f) {
+                    object->fall_hover_height = object->position.y;
+                }
+                object->fall_recovery_timer = object->fall_recovery_timer + FRAMETIME;
+            } else {
+                object->fall_recovery_timer = 0.0f;
+            }
+            if (WORLD->current_level->flags & 0x40000) {
+                object->last_safe_position = object->position;
+            }
+        }
+    }
+    if (!(object->flags1414 & 0x1000000) && !(object->flags1fc & 0x80) && (g_unk00933ca0 == -1 || object->b9db != g_unk00933ca0) &&
+        (object->flags1fc & 0x2000)) {
+        if ((*(struct AIPATHINFO_s *)&object->path).flags & 1) {
+            if (object->last_takeover != NULL && !(object->flags1580 & 8) && (g_unk00933c40 == -1 || object->b9db != g_unk00933c40) &&
+                (g_unk00933c3c == -1 || object->b9db != g_unk00933c3c)) {
+                object->last_takeover = NULL;
+            }
+        }
+        object->last_safe_position = object->respawn_position;
+    }
+    object->flags1414 &= ~0x8;
+}
+
+extern char *txt_UNKNOWN;
+
+struct CustomiserChars {
+    u8 pad0[0x78];
+    i16 id_weirdo1; // 0x78
+    i16 id_weirdo2; // 0x7a
+};
+
+struct CUSTOMISERSLOT_s {
+    u8 pad0[0x14];
+    char name[0x20];   // 0x14
+    u8 use_saved_name; // 0x34
+};
+
+extern CustomiserChars *g_unk00936660;
+u8 *Unk_005f2b40(i32 index, i32 b);
+extern "C" CHARACTERDATA_s *CDataList;
+extern "C" i32 Text_GetMaxOverallStrings(void);
+extern char **TTab;
+extern i16 *g_unk00a9028c;
+
+// from lb1 batman/unk_005be590.cpp
+char *FUN_005b1990(i32 model, GameObject_s *object, char *buffer, i32 use_file_name) {
+    if (object != NULL) {
+        if (object->p1158 != NULL && ((struct CHARACTERDATA *)object->p1158->p54)->name_id != -1) {
+            model = object->p1158->type15b0;
+        } else {
+            model = object->type15b0;
+        }
+    } else if (model == -1) {
+        return txt_UNKNOWN;
+    }
+    if (buffer != NULL && g_unk00936660 != NULL) {
+        i32 index = -1;
+        if (model == g_unk00936660->id_weirdo1) {
+            if (((CUSTOMISERSLOT_s *)Unk_005f2b40(0, 0))->use_saved_name) {
+                index = 0;
+            }
+        } else if (model == g_unk00936660->id_weirdo2) {
+            if (((CUSTOMISERSLOT_s *)Unk_005f2b40(1, 0))->use_saved_name) {
+                index = 1;
+            }
+        }
+        if (index != -1) {
+            NuStrCpy(buffer, ((CUSTOMISERSLOT_s *)Unk_005f2b40(index, 0))->name);
+            i32 i = 14;
+            while (i >= 0 && buffer[i] == ' ') {
+                buffer[i] = '\0';
+                --i;
+            }
+            if (i < 0) {
+                NuStrCpy(buffer, "?");
+            }
+            return buffer;
+        }
+    }
+    if (use_file_name && buffer != NULL) {
+        if (CDataList[model].name_id < 0 || CDataList[model].name_id >= Text_GetMaxOverallStrings() ||
+            TTab[CDataList[model].name_id] == NULL || (g_unk00a9028c != NULL && CDataList[model].name_id == *g_unk00a9028c)) {
+            NuStrCpy(buffer, CDataList[model].file);
+            return buffer;
+        }
+    }
+    if (CDataList[model].name_id < 0 || CDataList[model].name_id >= Text_GetMaxOverallStrings() || TTab[CDataList[model].name_id] == NULL) {
+        return txt_UNKNOWN;
+    }
+    return TTab[CDataList[model].name_id];
+}

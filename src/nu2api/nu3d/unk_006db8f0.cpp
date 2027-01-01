@@ -114,11 +114,6 @@ struct Obj_lb1x007040d0 {
     i32 v;
 };
 
-struct Zero5_006dba30 {
-    i32 a, b, c, d, e;
-    Zero5_006dba30();
-};
-
 struct Unk_006db980_s {
     u8 unk_00[0xc];
     i32 value; // 0xc
@@ -171,12 +166,6 @@ void Unk_006dba10_s::Set(u8 v) {
 void Unk_006dba20(void) {
 }
 
-Zero5_006dba30::Zero5_006dba30() : a(0), b(0), c(0), d(0), e(0) {
-}
-
-void Unk_006dba50(void) {
-}
-
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 struct OccluderSet { // size 0xa0
     OccluderSet();
@@ -225,6 +214,12 @@ static inline void OccluderVertexSet(VuVec_6db8f0 *v, f32 x, f32 y, f32 z, f32 w
     v->y = y;
     v->z = z;
     v->w = w;
+}
+
+OccluderSet::OccluderSet() : occluders(NULL), indices(NULL), capacity(0), count(0), valid_count(0) {
+}
+
+OccluderSet::~OccluderSet() {
 }
 
 void OccluderSet::Clear() {
@@ -573,6 +568,26 @@ i32 Unk_006dcc30(i32 *p, i32 which) {
             return 0;
     }
     return 0;
+}
+
+struct Unk_006dcc50_elem {
+    u8 unk_00[0x2ac];
+    i32 items[8]; // 0x2ac
+    i32 count;    // 0x2cc
+
+    void Add(i32 item) {
+        items[count] = item;
+        count++;
+    }
+};
+
+struct Unk_006dcc50_s {
+    u8 unk_00[0x180];
+    Unk_006dcc50_elem elems[1]; // 0x180
+};
+
+void FUN_006dcc50(Unk_006dcc50_s *object, i32 index, i32 item) {
+    object->elems[index].Add(item);
 }
 
 typedef struct Unk_006dcc80_s {
@@ -2032,7 +2047,10 @@ Unk_006db8f0_buf *FUN_006db8f0(Unk_006db8f0_src *src, VARIPTR *buf) {
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 struct OcclusionManager { // size 0x170
     OcclusionManager();
-    ~OcclusionManager();
+
+    ~OcclusionManager() {
+    }
+
     void Init(u32, VARIPTR *, VARIPTR);
     bool initialized;              // 0x000
     bool enabled;                  // 0x001
@@ -2628,6 +2646,8 @@ inline OcclusionManager::OcclusionManager() : initialized(false), enabled(true) 
     occluder_screen_threshold = -1.0f;
 }
 
+OcclusionManager g_OcclusionManager;
+
 struct ShadowSlotView {
     char pad0[6];
     char flag;
@@ -2915,9 +2935,24 @@ struct NuDeferredFilterGen : NuPostFilterGen {
     virtual void render();
     virtual void resetAll();
     virtual bool isEnabled();
+
+    NuDeferredFilterGen();
+
+    u8 pad0c[0x30 - 0xc];
+    i32 i30; // 0x30
+    f32 f34; // 0x34
+    u8 pad38[0x40 - 0x38];
+    i32 i40; // 0x40
+    u8 pad44[0x48 - 0x44];
+    i32 i48; // 0x48
 };
 
-// Constructing it emits the vtable, and with it the deleting destructor.
-NuPostFilterGen *Unk_InlineUser_006df8f0() {
-    return new NuDeferredFilterGen;
+NuDeferredFilterGen::NuDeferredFilterGen() {
+    enabled = false;
+    i30 = 0;
+    f34 = 0.0f;
+}
+
+bool NuDeferredFilterGen::isEnabled() {
+    return enabled && (i40 != 0 || i48 > 0);
 }

@@ -497,6 +497,75 @@ i32 Action_SetWoozy(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet
     return 1;
 }
 
+extern "C" i32 StartupGameFlag0;
+extern "C" i32 StartupGameFlag1;
+extern "C" u32 LEGO_AIPATHCNX_BIGJUMP;
+extern u32 LEGO_AIPATHCNX_NO_DESTINATION_CHECK;
+extern u32 LEGO_AIPATHCNX_REQUIRESPERMISSION;
+u32 AIPathParseIndyFlag(char *name);
+u32 AIPathParseStarWarsFlag(char *name);
+u32 AIPathParseBatmanFlag(char *name);
+
+static u32 ParseAIPathCnxFlag(char *name) {
+    u32 flag;
+    if (StartupGameFlag0 != 0) {
+        flag = AIPathParseIndyFlag(name);
+    } else if (StartupGameFlag1 != 0) {
+        flag = AIPathParseStarWarsFlag(name);
+    } else {
+        flag = AIPathParseBatmanFlag(name);
+    }
+    if (flag != 0) {
+        return flag;
+    }
+    if (NuStrICmp(name, "BLOCK") == 0) {
+        return 0x80000000;
+    }
+    if (NuStrICmp(name, "BIGJUMP") == 0) {
+        return LEGO_AIPATHCNX_BIGJUMP;
+    }
+    if (NuStrICmp(name, "REQUIRESPERMISSION") == 0) {
+        return LEGO_AIPATHCNX_REQUIRESPERMISSION;
+    }
+    if (NuStrICmp(name, "NO_DESTINATION_CHECK") == 0) {
+        return LEGO_AIPATHCNX_NO_DESTINATION_CHECK;
+    }
+    return 0;
+}
+
+// from lb1 batman/aiactions_unk.cpp
+i32 Action_SetCapability(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
+    GameObject_s *obj = 0;
+    i32 on = 1;
+    if (argc != 0) {
+        if (packet != 0 && packet->pd0 != 0 && packet->pd0->obj != 0) {
+            obj = packet->pd0->obj;
+        }
+        u32 caps = 0;
+        for (i32 i = 0; i < argc; i++) {
+            char *s = NuStrIStr(args[i], "character");
+            if (s != 0) {
+                obj = GetNamedGameObjectInl(sys, s + 10);
+            } else {
+                u32 cap = ParseAIPathCnxFlag(args[i]);
+                if (cap != 0) {
+                    caps |= cap;
+                } else if (NuStrICmp(args[i], "FALSE") == 0) {
+                    on = 0;
+                }
+            }
+        }
+        if (obj != 0 && caps != 0) {
+            if (on != 0) {
+                obj->capabilities |= caps;
+            } else {
+                obj->capabilities &= ~caps;
+            }
+        }
+    }
+    return 1;
+}
+
 void SuperCarry_Release(GameObject_s *object);
 
 i32 Action_ForceDropSuperCarryItems(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags,
@@ -684,6 +753,13 @@ i32 Action_IgnorePhobia(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *pa
     return 1;
 }
 
+void FUN_004b7500(GameObject_s *object);
+
+i32 FUN_0046a690(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
+    FUN_004b7500(packet->pd0->obj);
+    return 1;
+}
+
 struct AIPATHNODE_s {
     char *name;  // 0x00
     nuvec_s pos; // 0x04
@@ -860,6 +936,45 @@ i32 Action_SetDontDrawNumFrames(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACK
         }
     }
     obj->dont_draw_frames = frames;
+    return 1;
+}
+
+struct HEADLIGHT_s {
+    f32 red;   // 0x00
+    f32 green; // 0x04
+    f32 blue;  // 0x08
+    f32 arc;   // 0x0c
+    i32 x_ang; // 0x10
+};
+
+// from lb1 legogame/aiactions_unk.cpp
+i32 Action_SetHeadlights(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time) {
+    if (flags != 0 && packet != NULL && packet->pd0 != NULL && packet->pd0->obj != NULL) {
+        GameObject_s *obj = packet->pd0->obj;
+        if (obj == NULL) {
+            return 1;
+        }
+        HEADLIGHT_s *light = (HEADLIGHT_s *)((u8 *)obj + 0x1584);
+        for (i32 i = 0; i < argc; i++) {
+            char *s;
+            if ((s = NuStrIStr(args[i], "red")) != NULL) {
+                s += NuStrLen("red") + 1;
+                light->red = AIParamToFloatEx(packet, process, s);
+            } else if ((s = NuStrIStr(args[i], "green")) != NULL) {
+                s += NuStrLen("green") + 1;
+                light->green = AIParamToFloatEx(packet, process, s);
+            } else if ((s = NuStrIStr(args[i], "blue")) != NULL) {
+                s += NuStrLen("blue") + 1;
+                light->blue = AIParamToFloatEx(packet, process, s);
+            } else if ((s = NuStrIStr(args[i], "arc")) != NULL) {
+                s += NuStrLen("arc") + 1;
+                light->arc = NuCosApprox(((i32)(u16)AIParamToFloatEx(packet, process, s) * 0x10000) / 0x168);
+            } else if ((s = NuStrIStr(args[i], "x_ang")) != NULL) {
+                s += NuStrLen("x_ang") + 1;
+                light->x_ang = (i32)AIParamToFloatEx(packet, process, s);
+            }
+        }
+    }
     return 1;
 }
 

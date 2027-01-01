@@ -183,6 +183,94 @@ void DrawGameObjects() {
     CameraMtx.far_clip_override = saved_far_clip;
     NuCameraSet(&CameraMtx);
 }
+
+struct Character_00428c00 {
+    u8 pad0[0x58];
+    u16 facing_angle;          // 0x58
+    u16 movement_facing_angle; // 0x5a
+    nuvec_s position;          // 0x5c
+    nuvec_s velocity;          // 0x68
+    u8 pad74[0x80 - 0x74];
+    nuvec_s collision_position;          // 0x80
+    nuvec_s previous_collision_position; // 0x8c
+    nuvec_s previous_position;           // 0x98
+    u8 pada4[0x1b4 - 0xa4];
+    nuvec_s respawn_position; // 0x1b4
+    u8 pad1c0[0x1cc - 0x1c0];
+    nuvec_s last_safe_position; // 0x1cc
+    u8 pad1d8[0x1f8 - 0x1d8];
+    u32 flags1f8;
+    u32 flags1fc;
+    u8 pad200[0x246 - 0x200];
+    u16 movement_angle; // 0x246
+    u8 pad248[0x290 - 0x248];
+    i32 ai_packet; // 0x290
+    u8 pad294[0x3c8 - 0x294];
+    u8 creature_index; // 0x3c8
+    u8 pad3c9[0x1258 - 0x3c9];
+    nuvec_s reset_velocity; // 0x1258
+    u8 pad1264[0x1560 - 0x1264];
+    nuvec_s saved_position; // 0x1560
+};
+
+struct World_00428c00 {
+    u8 pad0[0x2ac4];
+    void *rtl_set; // 0x2ac4
+    u8 pad2ac8[0x2bc4 - 0x2ac8];
+    struct AISYS_s *ai_sys; // 0x2bc4
+};
+struct LgoObj;
+struct MISSIONDATA_s;
+struct MISSIONSYS_s;
+struct AIPACKET_s;
+struct AISCRIPTPROCESS_s;
+extern "C" MISSIONDATA_s *Mission_Active(MISSIONSYS_s *ms);
+extern "C" GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
+extern "C" i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS_s *process, char *name);
+extern "C" void ResetAICreature(GameObject_s *object, AISYS_s *sys);
+extern "C" void AISysGetCharacterPathPos(AISYS_s *sys, GameObject_s *obj, AIPACKET_s *ai, i32 a, i32 b);
+void InitSurfaceInfo(GameObject_s *obj);
+i32 SetObjOnSurface(GameObject_s *o, i32 mode);
+void LightGameObject(LgoObj *object, void *rtl_set);
+extern "C" i32 FreePlay;
+extern "C" nuvec_s plr_lastpos;
+extern "C" nuvec_s v000;
+
+// from lb1 batman/unk_0041d1c0.cpp
+GameObject_s *ActivateCharacter(char *name, nuvec_s *position, i32 angle) {
+    Character_00428c00 *object;
+    if (Mission_Active((MISSIONSYS_s *)0) != NULL) {
+        return NULL;
+    }
+    if (name != NULL && (object = (Character_00428c00 *)GetNamedGameObject(((World_00428c00 *)WORLD)->ai_sys, name)) != NULL &&
+        (object->flags1fc & 0x1000) == 0 && (FreePlay == 0 || (object->flags1f8 & 0x400) != 0)) {
+        if (object->creature_index == 0xff) {
+            object->flags1fc |= 0x1000;
+            AIScriptSetBaseScriptStateByName((AISCRIPTPROCESS_s *)&object->ai_packet, "Base");
+        } else {
+            ResetAICreature((GameObject_s *)object, ((World_00428c00 *)WORLD)->ai_sys);
+        }
+        if (position != NULL) {
+            object->position = *position;
+            object->movement_facing_angle = object->facing_angle = object->movement_angle = angle;
+            AISysGetCharacterPathPos(((World_00428c00 *)WORLD)->ai_sys, (GameObject_s *)object, (AIPACKET_s *)&object->ai_packet, 0xff, 1);
+            object->collision_position = object->position;
+            object->previous_position = object->position;
+            plr_lastpos = object->collision_position;
+            object->previous_collision_position = object->collision_position;
+            object->last_safe_position = object->position;
+            object->respawn_position = object->position;
+            object->saved_position = object->position;
+            object->reset_velocity = v000;
+            object->velocity = object->reset_velocity;
+            InitSurfaceInfo((GameObject_s *)object);
+            SetObjOnSurface((GameObject_s *)object, 0);
+        }
+        LightGameObject((LgoObj *)object, ((World_00428c00 *)WORLD)->rtl_set);
+        return (GameObject_s *)object;
+    }
+    return NULL;
+}
 struct GameObject_s;
 struct AISYS_s;
 

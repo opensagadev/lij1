@@ -140,7 +140,7 @@ extern "C" {
     GIZMOPICKUP *GizmoPickup_InBox(struct WORLDINFO_s *world, i32 type_index, NUVEC *minimum, NUVEC *maximum);
     i32 GizmoPickup_BeenTurnedOn(GIZMOPICKUP *);
     u32 GizmoPickups_TotalScore(struct WORLDINFO_s *world);
-    void GizmoPickup_TurnOnPickup(GIZMOPICKUP *);
+    void GizmoPickup_TurnOnPickup(GIZMOPICKUP *, i32);
     void PartUpdate_Heart(struct PART *part);
 #ifdef __cplusplus
 }

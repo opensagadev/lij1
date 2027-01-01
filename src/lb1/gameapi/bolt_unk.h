@@ -28,18 +28,11 @@ typedef struct bolt_s {        // size 0x140
     u64 flags;                 // 0x0f0
     u32 hit_flags;             // 0x0f8
 
-    union {
-        u32 unknown_0fc;
-
-        struct {
-            u8 padfc_fe[0x2];
-            u16 surface_z_rotation_fe;
-        };
-    }; // 0x0fc
-
-    u16 surface_x_rotation;      // 0x100
-    u16 surface_z_rotation;      // 0x102
-    i16 hit_platform;            // 0x104
+    u16 surface_x_rotation;      // 0x0fc
+    u16 surface_z_rotation;      // 0x0fe
+    i16 hit_platform;            // 0x100
+    i16 debris_hit;              // 0x102
+    i16 part_hit;                // 0x104
     u8 active;                   // 0x106
     u8 type_id;                  // 0x107
     u8 drawn;                    // 0x108

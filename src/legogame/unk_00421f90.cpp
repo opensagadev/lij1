@@ -599,6 +599,18 @@ extern GCDATA g_unk00937080;
 
 extern GCDATA g_unk00937080;
 
+void SetMoveAndAnimateFunctions(u32 a, u32 b, u32 c, u32 d, i32 type, void *move, void *animate, void *postanimate);
+void Move_JEDI(GameObject_s *);
+void Animate_JEDI(GameObject_s *);
+void Move_CANNON(GameObject_s *);
+void Animate_CANNON(GameObject_s *obj);
+void Move_VEHICLE(GameObject_s *go);
+void Animate_VEHICLE(GameObject_s *);
+void Move_BEAST(GameObject_s *);
+void Animate_BEAST(GameObject_s *);
+void Move_CRITTER(GameObject_s *);
+void Animate_CRITTER(GameObject_s *);
+
 // from lb1 legogame/unk_0041d1c0.cpp
 void FixUpCharacters(CHARFIXUP *fixup) {
     i32 i;
@@ -626,6 +638,37 @@ void FixUpCharacters(CHARFIXUP *fixup) {
     }
 }
 
+void Move_DROIDGENERIC(GameObject_s *);
+void Animate_PROTOCOL(GameObject_s *);
+void Animate_ASTROMECH(GameObject_s *);
+extern "C" void PostAnimate_ASTROMECH(GameObject_s *);
+void Move_BARMAN(GameObject_s *);
+void Animate_SpecialHalf(GameObject_s *);
+void FUN_004dc100(GameObject_s *);
+void FUN_004ceb10(GameObject_s *);
+extern "C" i16 id_BARMAN;
+extern i16 g_unk00908a44;
+
+// from lb1 batman/unk_0041d1c0.cpp
+void ExtraCharacterFixUpAfterConfig(void) {
+    SetMoveAndAnimateFunctions(8, 8, 0, 0, -1, (void *)Move_JEDI, (void *)Animate_JEDI, NULL);
+    SetMoveAndAnimateFunctions(0x30, 0x30, 0, 0, -1, (void *)Move_DROIDGENERIC, (void *)Animate_PROTOCOL, NULL);
+    SetMoveAndAnimateFunctions(0x50, 0x50, 0, 0, -1, (void *)Move_DROIDGENERIC, (void *)Animate_ASTROMECH, (void *)PostAnimate_ASTROMECH);
+    SetMoveAndAnimateFunctions(0, 0, 0x800, 0x800, -1, (void *)Move_CANNON, (void *)Animate_CANNON, NULL);
+    SetMoveAndAnimateFunctions(0x2000, 0x2000, 0, 0, -1, (void *)Move_VEHICLE, (void *)Animate_VEHICLE, NULL);
+    SetMoveAndAnimateFunctions(0x40000000, 0x40000000, 0, 0, -1, (void *)Move_BEAST, (void *)Animate_BEAST, NULL);
+    SetMoveAndAnimateFunctions(0, 0, 0, 0, 0x12, (void *)Move_CRITTER, (void *)Animate_CRITTER, NULL);
+    SetMoveAndAnimateFunctions(0, 0, 0, 0, 0x12, (void *)Move_CRITTER, (void *)Animate_CRITTER, NULL);
+    if (id_BARMAN != -1) {
+        CDataList[id_BARMAN].move_fn = (void *)Move_BARMAN;
+        CDataList[id_BARMAN].animate_fn = (void *)Animate_SpecialHalf;
+    }
+    if (g_unk00908a44 != -1) {
+        CDataList[g_unk00908a44].move_fn = (void *)FUN_004dc100;
+        CDataList[g_unk00908a44].animate_fn = (void *)FUN_004ceb10;
+    }
+}
+
 template <class T> static inline T &At(void *base, int off) {
     return *(T *)((char *)base + off);
 }
@@ -648,17 +691,6 @@ void CharShadows_Reset(CHARACTER_SHADOW_PACKET *packet);
 struct Unk0062bf20;
 void Unk0062bf20_Init(Unk0062bf20 *p);
 
-void SetMoveAndAnimateFunctions(u32 a, u32 b, u32 c, u32 d, i32 type, void *move, void *animate, void *postanimate);
-void Move_JEDI(GameObject_s *);
-void Animate_JEDI(GameObject_s *);
-void Move_CANNON(GameObject_s *);
-void Animate_CANNON(GameObject_s *obj);
-void Move_VEHICLE(GameObject_s *go);
-void Animate_VEHICLE(GameObject_s *);
-void Move_BEAST(GameObject_s *);
-void Animate_BEAST(GameObject_s *);
-void Move_CRITTER(GameObject_s *);
-void Animate_CRITTER(GameObject_s *);
 extern i16 id_DRAGBOMBGROUND;
 struct CHARACTERANIM_s;
 
@@ -791,6 +823,62 @@ extern CHEAT_s g_unk009099e8[53];
 
 static void Unk_00422bf0(f32 *dst) {
     NuMtxCopyInline(dst, (f32 *)&vumtx_identity);
+}
+
+void FUN_00420080(GameObject_s *object, i32 a);
+void FUN_0041aac0(GameObject_s *object, void *data);
+void FUN_004b89d0(GameObject_s *object, i32 a);
+struct CHARACTERMODEL_s;
+struct ANIMPACKET_s;
+struct COINPACKET_s;
+struct gameobject_s;
+
+struct Model_00422c00 {
+    u8 pad0[0xc];
+    void **animations; // 0x0c
+};
+
+extern "C" void ResetCharacterIdle(gameobject_s *object, i32 mode, i32 animation);
+extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+extern "C" void SetAnimTimeRandom(CHARACTERMODEL_s *model, ANIMPACKET_s *packet);
+extern "C" void ScaleGameObject(GameObject_s *object);
+void ResetCoinPacket(COINPACKET_s *packet);
+extern f32 TOGGLEHOLDTIME;
+extern "C" nuvec_s v000;
+
+// from lb1 batman/unk_0041d1c0.cpp
+void ResetPlayerMoves(GameObject_s *object) {
+    CHARACTERDATA *character_data;
+    FUN_00420080(object, 1);
+    FUN_0041aac0(object, OF(CHARACTERDATA *, object, 0x54));
+    OF(f32, object, 0x14d4) = 0.0f;
+    OF(nuvec_s, object, 0x200) = v000;
+    OF(f32, object, 0x11c8) = 0.0f;
+    OF(f32, object, 0x11f4) = TOGGLEHOLDTIME;
+    OF(u32, object, 0x1374) |= 0x200;
+    ResetCharacterIdle((gameobject_s *)object, 2, OF(i16, object, 0x1598));
+    if (OF(Model_00422c00 *, object, 0x50)->animations[OF(i16, object, 0x1598)] != NULL) {
+        ResetAnimPacket(&OF(ANIMPACKET_s, object, 0x8), OF(i16, object, 0x1598));
+        SetAnimTimeRandom(OF(CHARACTERMODEL_s *, object, 0x50), &OF(ANIMPACKET_s, object, 0x8));
+    } else {
+        ResetAnimPacket(&OF(ANIMPACKET_s, object, 0x8), -1);
+    }
+    character_data = OF(CHARACTERDATA *, object, 0x54);
+    OF(u8, object, 0x24e) = 0;
+    OF(u8, object, 0x24d) = 0;
+    OF(f32, object, 0xa8) = character_data->model_scale;
+    OF(f32, object, 0x1494) = character_data->collision_radius;
+    OF(f32, object, 0x1488) = character_data->bottom;
+    OF(f32, object, 0x148c) = character_data->top;
+    ScaleGameObject(object);
+    OF(f32, object, 0x1498) = 0.0f;
+    OF(f32, object, 0x14b0) = 0.0f;
+    OF(u32, object, 0x128c) &= ~0x1c0000;
+    ResetCoinPacket(OF(COINPACKET_s *, object, 0xb70));
+    OF(u32, object, 0x1fc) &= ~0x2000;
+    OF(f32, object, 0x1d8) = 0.0f;
+    FUN_004b89d0(object, 1);
+    OF(i32, object, 0x14f4) = 0;
 }
 
 void BuildObjectStateFlags(void *object);

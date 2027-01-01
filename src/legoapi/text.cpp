@@ -14,6 +14,14 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 char **TTab = 0;
+extern char *g_unk0096f8c8;
+extern char *g_unk0096f8cc;
+extern char *g_unk0096f8d0;
+extern char *g_unk0096f8d4;
+extern char *g_unk0096f8d8;
+extern char *g_unk0096f8dc;
+LANGUAGEDATA Text_LanguageList_Default[7] = {{2, g_unk0096f8c8}, {5, g_unk0096f8cc},  {4, g_unk0096f8d0}, {7, g_unk0096f8d4},
+                                             {6, g_unk0096f8d8}, {10, g_unk0096f8dc}, {-1, NULL}};
 LANGUAGEDATA *Text_LanguageList = Text_LanguageList_Default;
 i32 LANGUAGECOUNT = 6;
 i32 INTROTEXT_ID = -1;

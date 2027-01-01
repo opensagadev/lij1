@@ -397,6 +397,8 @@ struct CustomiserPieces {
     CustomiserPiece *lists[10]; // 0x28
     i32 counts[10];             // 0x50
     i16 character_ids[2];       // 0x78
+    u8 pad7c[0x168 - 0x7c];
+    i8 locators[10]; // 0x168
 };
 
 struct CustomiserSelection { // size 0x38
@@ -442,7 +444,9 @@ struct CustomiserInternal {
         return pieces;
     }
 
+    CustomiserInternal();
     i32 Available(CustomiserPiece *piece);
+    u32 FUN_0064b120(CustomiserSelection *selection, i32 category, void *character, i32 mode);
     i32 FindNth(i32 n);
     i32 Sum();
     i32 Select(i32 arg);
@@ -471,6 +475,17 @@ struct CustomiserInternal {
     void FUN_0064ce10(i32 i, i32 step);
     void FUN_0064d020();
 };
+
+inline CustomiserInternal::CustomiserInternal() {
+    FUN_0064b430(0, 0xe);
+    FUN_0064b430(1, 0xe);
+    swapped = 0;
+    alpha = 0.0f;
+    category[0] = category[1] = 0;
+    cursor[0] = cursor[1] = 0;
+}
+
+CustomiserInternal g_unk00936660;
 
 i32 CustomiserInternal::Available(CustomiserPiece *e) {
     if (GAMEDEMO) {
@@ -501,6 +516,19 @@ i32 CustomiserInternal::Available(CustomiserPiece *e) {
     }
 ok:
     return 1;
+}
+
+// The layers that the locators of the categories use: without one category, or with it alone.
+u32 CustomiserInternal::FUN_0064b120(CustomiserSelection *selection, i32 category, void *character, i32 mode) {
+    u32 mask = 0;
+    for (i32 i = 0; i < 10; i++) {
+        if (pieces->locators[i] != -1) {
+            if ((mode == 0 && i != category) || (mode == 1 && i == category)) {
+                mask |= 1 << pieces->locators[i];
+            }
+        }
+    }
+    return mask;
 }
 
 i32 CustomiserInternal::FindNth(i32 n) {

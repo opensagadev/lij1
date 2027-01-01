@@ -84,6 +84,27 @@ struct GAMECAMERA_s;
 void GameCam_Blend(GAMECAMERA_s *cam, f32 time, f32 delay, i32 flags);
 void PlaySfx(char *name, nuvec_s *pos);
 
+extern "C" void *memset(void *, int, unsigned int);
+extern f32 g_unk00908370[4];
+extern f32 g_unk00908380[4];
+extern struct area_data_s *g_unk009c3c04;
+
+void Cables_Reset(WORLDINFO_s *world) {
+    memset(g_unk00994310, 0, sizeof(g_unk00994310));
+    g_unk00908380[0] = g_unk00908370[0];
+    g_unk00908380[1] = g_unk00908370[1];
+    g_unk00908380[2] = g_unk00908370[2];
+    g_unk00908380[3] = g_unk00908370[3];
+    if (GUNSHIP_ADATA != 0 && world != 0 && world->area == GUNSHIP_ADATA) {
+        g_unk00908380[0] = 4.0f;
+        g_unk00908380[2] = 10.0f;
+        g_unk00908380[3] = 0.0f;
+    }
+    if (g_unk009c3c04 != 0 && world != 0 && world->area == g_unk009c3c04) {
+        g_unk00908380[0] = 8.0f;
+    }
+}
+
 // from lb1 batman/cable_unk.cpp
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx, u8 flags) {
     if (source && target) {

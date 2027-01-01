@@ -397,6 +397,8 @@ void CharacterMiniKits_Dump(Unk647660Obj *o) {
     }
 }
 
+void FUN_005eb880(i32 v);
+
 struct AreaData006477f0 {
     u8 pad0[0x7c - 0x0];
     u32 flags;
@@ -404,7 +406,6 @@ struct AreaData006477f0 {
 };
 
 extern "C" AREADATA_s *ADataList;
-void FUN_005eb880(i32 v);
 
 // from lb1 gameapi/carrying_unk.cpp
 void CollectAllMiniKits(AREASAVE_s *save, u8 *count) {
@@ -428,6 +429,18 @@ void CollectAllMiniKits(AREASAVE_s *save, u8 *count) {
             FUN_005eb880(*count);
         }
     }
+}
+
+i32 HaveAllMiniKits(AREASAVE_s *save) {
+    if (save == NULL) {
+        return 1;
+    }
+    for (i32 i = 0; i < AREACOUNT; i++) {
+        if ((((AreaData006477f0 *)ADataList)[i].flags & 0x10) && save[i].minikit_complete == 0) {
+            return 0;
+        }
+    }
+    return 1;
 }
 
 extern "C" i32 ChallengeMode;

@@ -18,17 +18,15 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/gameapi/ai/aisys_unk.h"
 
-typedef struct GIZBOMBGEN_s {
-    char name[0x10];    // 0x00
-    nuvec_s position;   // 0x10
-    nuvec_s v1c;        // 0x1c, position at the last reset
-    void *anim_set;     // 0x28
-    i32 interval;       // 0x2c
-    GameObject_s *bomb; // 0x30
-    f32 f34;            // 0x34
-    u8 pad38[0x3a - 0x38];
-    u16 active : 1;  // 0x3a
-    u16 visible : 1; // 0x3a bit 1
+typedef struct GIZBOMBGEN_s { // size 0x2c
+    char name[0x10];          // 0x00
+    nuvec_s position;         // 0x10
+    void *anim_set;           // 0x1c
+    i32 interval;             // 0x20
+    GameObject_s *bomb;       // 0x24
+    u8 pad28[0x2a - 0x28];
+    u16 active : 1;  // 0x2a
+    u16 visible : 1; // 0x2a bit 1
 } GIZBOMBGEN;
 
 typedef struct GIZBOMBGENSYS_s {
@@ -117,13 +115,12 @@ i32 GameAnimSet_GetAveragePos(GAMEANIMSET_s *set, nuvec_s *position, i32 frame_s
 
 i32 KillGameObject(GameObject_s *obj, i32 a, i32 b);
 
-static __forceinline void Unk_BombGeneratorReset(GIZBOMBGEN *generator, GIZBOMBGENSYS *system) {
+// from lb1 legogame/unk_00485150.cpp
+static void FUN_00480080(GIZBOMBGENSYS *system, GIZBOMBGEN *generator) {
     generator->active = 1;
     generator->visible = 1;
     if (generator->anim_set != NULL) {
         GameAnimSet_EvaluateState((GAMEANIMSET_s *)generator->anim_set);
-        generator->v1c = generator->position;
-        GameAnimSet_GetAveragePos((GAMEANIMSET_s *)generator->anim_set, &generator->v1c, 0, 1, 1);
     }
     if (generator->bomb != NULL && system->kill_bombs_on_reset) {
         KillGameObject(generator->bomb, 4, 0);
@@ -149,20 +146,6 @@ static void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr, void *pr
     system->progress = progress_ptr;
 }
 
-#define BOMBGENRESET00485460(generator, system)                                                                                            \
-    {                                                                                                                                      \
-        (generator)->active = 1;                                                                                                           \
-        (generator)->visible = 1;                                                                                                          \
-        if ((generator)->anim_set != NULL) {                                                                                               \
-            GameAnimSet_EvaluateState((GAMEANIMSET_s *)(generator)->anim_set);                                                             \
-            (generator)->v1c = (generator)->position;                                                                                      \
-            GameAnimSet_GetAveragePos((GAMEANIMSET_s *)(generator)->anim_set, &(generator)->v1c, 0, 1, 1);                                 \
-        }                                                                                                                                  \
-        if ((generator)->bomb != NULL && (system)->kill_bombs_on_reset) {                                                                  \
-            KillGameObject((generator)->bomb, 4, 0);                                                                                       \
-        }                                                                                                                                  \
-        (generator)->bomb = NULL;                                                                                                          \
-    }
 extern void *BombGenerator_PlayerBomb[2];
 
 struct CABLE_s {
@@ -181,32 +164,13 @@ struct Unk485540CharSys {
 };
 
 extern "C" Unk485540CharSys *apicharsys;
-#define HASMODEL00480130(id) (((Unk485540CharSys *)apicharsys)->playermodelids[id] != -1)
-extern i16 id_DRAGBOMBGROUND;
-extern i16 id_DRAGBOMBAIR;
-extern i16 id_DRAGBOMBWATER;
-extern i16 id_DRAGBOMBBONUS;
-extern i16 id_DRAGBOMBBONUS2;
-// Sets model to the first drag bomb that has one.
-#define PICKDRAGBOMB00485540(model)                                                                                                        \
-    if (HASMODEL00480130(id_DRAGBOMBGROUND))                                                                                               \
-        model = id_DRAGBOMBGROUND;                                                                                                         \
-    else if (HASMODEL00480130(id_DRAGBOMBAIR))                                                                                             \
-        model = id_DRAGBOMBAIR;                                                                                                            \
-    else if (HASMODEL00480130(id_DRAGBOMBWATER))                                                                                           \
-        model = id_DRAGBOMBWATER;                                                                                                          \
-    else if (HASMODEL00480130(id_DRAGBOMBBONUS))                                                                                           \
-        model = id_DRAGBOMBBONUS;                                                                                                          \
-    else if (HASMODEL00480130(id_DRAGBOMBBONUS2))                                                                                          \
-        model = id_DRAGBOMBBONUS2;                                                                                                         \
-    else                                                                                                                                   \
-        model = id_DRAGBOMBGROUND
 struct DynGroup;
 struct PLAYERITEMTYPE_s;
 GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle, char *script_name, struct AIPATHINFO_s *path_info_, DynGroup *group,
                                  i32 set_on_surface, struct nugspline_s *spline, NUVEC *spline_offset, i32 spline_mode, i32 creature_set,
                                  struct PLAYERITEMTYPE_s *item);
 CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx, u8 flags);
+extern i16 g_unk00908850; // the drag bomb's character
 
 // from lb1 legogame/unk_00485150.cpp
 static void FUN_00480130(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
@@ -214,7 +178,7 @@ static void FUN_00480130(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
     i32 index;
     i32 shared_bomb;
     for (index = 0; index < system->count; ++index, ++generator) {
-        BOMBGENRESET00485460(generator, system);
+        FUN_00480080(system, generator);
         if (progress != NULL && index < 96) {
             i32 word = index / 32;
             u32 mask = 1u << (index & 31);
@@ -227,12 +191,17 @@ static void FUN_00480130(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
         GameObject_s *player;
         CABLE_s *cable;
         GameObject_s *bomb;
+        if (Player[index] != NULL && BombGenerator_PlayerBomb[index] != NULL && Player[index]->cable157c != NULL &&
+            Player[index]->cable157c->target != NULL && Player[index]->cable157c->target->type15b0 == g_unk00908850) {
+            KillGameObject(Player[index]->cable157c->target, 4, 0);
+            Player[index]->cable157c = NULL;
+        }
         player = Player[index];
         if (player == NULL || (player->b1fc & 0x80) == 0 || BombGenerator_PlayerBomb[index] == NULL || player->cable157c != NULL) {
             continue;
         }
         if (index != 0 && shared_bomb != 0 && Player[0]->cable157c != NULL && Player[0]->cable157c->target != NULL &&
-            (Player[0]->cable157c->target->p54->p24->flags144 & 8)) {
+            Player[0]->cable157c->target->type15b0 == g_unk00908850) {
             bomb = Player[0]->cable157c->target;
         } else {
             nuvec_s position;
@@ -241,13 +210,7 @@ static void FUN_00480130(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
             position.z = -2.0f;
             NuVecRotateY(&position, &position, Player[index]->u246);
             NuVecAdd(&position, &position, &Player[index]->v80);
-            i32 model;
-            PICKDRAGBOMB00485540(model);
-            if (model == id_DRAGBOMBBONUS2) {
-                bomb = AddDynamicCreature(model, &position, 0, "dragbombbonus", NULL, NULL, 0, NULL, NULL, 0, 0, NULL);
-            } else {
-                bomb = AddDynamicCreature(model, &position, 0, "dragbomb", NULL, NULL, 0, NULL, NULL, 0, 0, NULL);
-            }
+            bomb = AddDynamicCreature(g_unk00908850, &position, 0, "dragbomb", NULL, NULL, 0, NULL, NULL, 0, 0, NULL);
         }
         if (bomb != NULL) {
             Player[index]->cable157c = CreateCable(Player[index], bomb, 0, 0);
@@ -259,135 +222,22 @@ static void FUN_00480130(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
     }
 }
 
-void Unk_InlineUser_00480130(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
-    FUN_00480130(system, progress);
-}
-
-extern "C" Unk485540CharSys *apicharsys;
-extern i16 id_DRAGBOMBGROUND;
-extern i16 id_DRAGBOMBAIR;
-extern i16 id_DRAGBOMBWATER;
-extern i16 id_DRAGBOMBLAND;
-extern i16 id_DRAGBOMBSPACE;
-extern "C" GameObject_s *Player[8];
-extern void *BombGenerator_PlayerBomb[2];
-struct DynPathInfo;
-struct DynGroup;
-struct nugspline_s;
-struct PLAYERITEMTYPE_s;
-
-GameObject_s *FUN_lb1x00448f80(i32 model, NUVEC *position, i32 angle, char *script_name, DynPathInfo *path_info, DynGroup *group,
-                               i32 set_on_surface, struct nugspline_s *spline, NUVEC *spline_offset, i32 spline_mode, i32 creature_set,
-                               struct PLAYERITEMTYPE_s *item);
-
-CABLE_s *CreateCable(GameObject_s *source, GameObject_s *target, i32 sfx, u8 flags);
 extern "C" i32 netclient;
-extern "C" i32 PLAYERCOUNT;
 struct CHEAT_s;
-extern CHEAT_s g_unklb1x00936f60;
+extern CHEAT_s g_unk00909a24;
 struct APIDEBRISSYS_s;
 
 i32 Cheat_IsOn(CHEAT_s *cheat);
 
 extern "C" i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
 
-extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
-
-static __forceinline i32 Unk_DragBombModel() {
-    if (apicharsys->playermodelids[id_DRAGBOMBGROUND] != -1) {
-        return id_DRAGBOMBGROUND;
-    }
-    if (apicharsys->playermodelids[id_DRAGBOMBAIR] != -1) {
-        return id_DRAGBOMBAIR;
-    }
-    if (apicharsys->playermodelids[id_DRAGBOMBWATER] != -1) {
-        return id_DRAGBOMBWATER;
-    }
-    if (apicharsys->playermodelids[id_DRAGBOMBLAND] != -1) {
-        return id_DRAGBOMBLAND;
-    }
-    if (apicharsys->playermodelids[id_DRAGBOMBSPACE] != -1) {
-        return id_DRAGBOMBSPACE;
-    }
-    return id_DRAGBOMBGROUND;
-}
-
-static void FUN_lb1x00485540(GIZBOMBGENSYS *system, GIZBOMBGENPROGRESS *progress) {
-    GIZBOMBGEN *generator = system->bomb_generators;
-    i32 index;
-    i32 shared_bomb;
-    for (index = 0; index < system->count; ++index, ++generator) {
-        Unk_BombGeneratorReset(generator, system);
-        if (progress != NULL && index < 96) {
-            i32 word = index / 32;
-            u32 mask = 1u << (index & 31);
-            generator->visible = (progress->visible_masks[word] & mask) != 0;
-            generator->active = (progress->active_masks[word] & mask) != 0;
-        }
-    }
-    shared_bomb = BombGenerator_PlayerBomb[0] != NULL && BombGenerator_PlayerBomb[0] == BombGenerator_PlayerBomb[1];
-    for (index = 0; index < 2; ++index) {
-        GameObject_s *player;
-        CABLE_s *cable;
-        GameObject_s *bomb;
-        player = Player[index];
-        if (player == NULL || (player->b1fc & 0x80) == 0 || BombGenerator_PlayerBomb[index] == NULL || player->cable157c != NULL) {
-            continue;
-        }
-        if (index != 0 && shared_bomb != 0 && Player[0]->cable157c != NULL && Player[0]->cable157c->target != NULL &&
-            (Player[0]->cable157c->target->p54->p24->flags144 & 8)) {
-            bomb = Player[0]->cable157c->target;
-        } else {
-            nuvec_s position;
-            position.x = 0.0f;
-            position.y = 0.0f;
-            position.z = -2.0f;
-            NuVecRotateY(&position, &position, Player[index]->u246);
-            NuVecAdd(&position, &position, &Player[index]->v80);
-            i32 model = Unk_DragBombModel();
-            if (model == id_DRAGBOMBSPACE) {
-                bomb = FUN_lb1x00448f80(model, &position, 0, "dragbombbonus", NULL, NULL, 0, NULL, NULL, 0, 0, NULL);
-            } else {
-                bomb = FUN_lb1x00448f80(model, &position, 0, "dragbomb", NULL, NULL, 0, NULL, NULL, 0, 0, NULL);
-            }
-        }
-        if (bomb != NULL) {
-            Player[index]->cable157c = CreateCable(Player[index], bomb, 0, 0);
-            cable = Player[index]->cable157c;
-            if (cable != NULL) {
-                cable->max_length = 1000000000.0f;
-            }
-        }
-    }
-}
-
-static __forceinline void Unk_SetAnimSetVisibility(GAMEANIMSET_s *set, i32 visible) {
-    GAMEANIMOBJ *obj;
-    for (obj = set->objects; obj != NULL; obj = obj->next) {
-        if (visible || !(*(i16 *)obj->object_data & 1)) {
-            NuSpecialSetVisibility(&obj->special, visible);
-        }
-    }
-}
-
-static __forceinline i32 Unk_PlayerNearBombGenerator(GIZBOMBGEN *generator) {
-    f32 range = generator->f34 * generator->f34;
-    for (i32 i = 0; i < PLAYERCOUNT; i++) {
-        GameObject_s *player = Player[i];
-        if (player != NULL && (player->flags1fc & 1) && (player->flags1fc & 0x1000) &&
-            NuVecXZDistSqr(&generator->v1c, &player->v80, NULL) < range) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
+// from lb1 legogame/unk_00485150.cpp
 void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
     if (system != NULL) {
         if (system->reset) {
-            FUN_lb1x00485540(system, (GIZBOMBGENPROGRESS *)system->progress);
+            FUN_00480130(system, (GIZBOMBGENPROGRESS *)system->progress);
             system->reset = 0;
         }
         GIZBOMBGEN *generator = system->bomb_generators;
@@ -396,7 +246,7 @@ void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
                 continue;
             }
             if (generator->bomb != NULL) {
-                Unk_SetAnimSetVisibility((GAMEANIMSET_s *)generator->anim_set, 0);
+                GameAnimSet_SetVisibility((GAMEANIMSET_s *)generator->anim_set, 0);
                 if (generator->bomb->b257 != 0 || !(generator->bomb->flags1fc & 0x1000)) {
                     generator->bomb = NULL;
                     GameAnimSet_ResetUnk005e3f70((GAMEANIMSET_s *)generator->anim_set);
@@ -404,20 +254,14 @@ void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
                     GameAnimSet_SetVisibility((GAMEANIMSET_s *)generator->anim_set, 1);
                 }
             } else {
-                if (!(generator->f34 > 0.0f) || Unk_PlayerNearBombGenerator(generator)) {
-                    GameAnimSet_Play((GAMEANIMSET_s *)generator->anim_set, 1.0f, 1);
-                }
+                GameAnimSet_Play((GAMEANIMSET_s *)generator->anim_set, 1.0f, 1);
                 if (((GAMEANIMSET_s *)generator->anim_set)->state == 2) {
                     nuvec_s position;
                     GameAnimSet_GetAveragePos((GAMEANIMSET_s *)generator->anim_set, &position, 2, 1, 1);
                     if (netclient == 0) {
-                        i32 model = Unk_DragBombModel();
-                        if (model == id_DRAGBOMBSPACE) {
-                            generator->bomb = FUN_lb1x00448f80(model, &position, 0, "dragbombbonus", NULL, NULL, 1, NULL, NULL, 0, 0, NULL);
-                        } else {
-                            generator->bomb = FUN_lb1x00448f80(model, &position, 0, "dragbomb", NULL, NULL, 1, NULL, NULL, 0, 0, NULL);
-                        }
-                        if (Cheat_IsOn(&g_unklb1x00936f60)) {
+                        generator->bomb =
+                            AddDynamicCreature(g_unk00908850, &position, 0, "dragbomb", NULL, NULL, 1, NULL, NULL, 0, 0, NULL);
+                        if (Cheat_IsOn(&g_unk00909a24)) {
                             AddGameDebris((APIDEBRISSYS_s *)world->p138, 0x80, &position);
                             AddGameDebris((APIDEBRISSYS_s *)world->p138, 0x81, &position);
                         }
@@ -430,7 +274,7 @@ void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
         BombGenerator_PlayerBomb[i] = NULL;
         GameObject_s *player = Player[i];
         if (player != NULL && player->cable157c != NULL && player->cable157c->target != NULL &&
-            (player->cable157c->target->p54->p24->flags144 & 8)) {
+            player->cable157c->target->type15b0 == g_unk00908850) {
             BombGenerator_PlayerBomb[i] = player->cable157c->target;
         }
     }

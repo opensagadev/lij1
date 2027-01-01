@@ -346,10 +346,17 @@ struct ShaderManagerHLSL {
     ShaderManagerHLSL(NuPadUnk006ae2e0 &a) throw();
     void BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length, const char *pixel_text,
                                 i32 pixel_length);
-    u8 data[0x1637b0];
+    u8 data[0x166690];
 };
 
 extern ShaderManagerHLSL *g_unk00ad58fc_sm;
+
+inline void *operator new(size_t size, NuPadUnk006ae2e0 &memory) throw() {
+    memory.cur = (char *)((u32)(memory.cur + 0xf) & 0xfffffff0);
+    char *block = memory.cur;
+    memory.cur += size;
+    return block;
+}
 
 void Unk_0066a220(void) {
 }
@@ -368,9 +375,19 @@ struct NuShaderObject {
     void *vertex_shader;
     void *pixel_shader;
     u8 pad5b8[0x5bc - 0x5b8];
+    void Bind();
     void IncRefCount();
     void DecRefCount();
 };
+
+static void NuShaderObjectBind(NuShaderObject *shader) {
+    PCDeviceSetVertexShader(shader->vertex_shader);
+    PCDeviceSetPixelShader(shader->pixel_shader);
+}
+
+void NuShaderObject::Bind() {
+    NuShaderObjectBind(this);
+}
 
 void NuShaderObject::IncRefCount() {
     ref_count++;
@@ -392,6 +409,18 @@ struct Unk_0066a260_s {
 
 i32 *Unk_0066a260_s::Get() {
     return &value;
+}
+
+struct PcShaderSlotsView;
+extern PcShaderSlotsView *PCShaderSlots;
+
+// from lb1 nu2api/nu3d/unk_00692f70.cpp
+void FUN_0066a270(char **mem, char *end) {
+    NuPadUnk006ae2e0 memory;
+    memory.setExternalMemoryPool(*mem, end - *mem);
+    ShaderManagerHLSL *manager = new (memory) ShaderManagerHLSL(memory);
+    *mem += memory.cur - memory.start;
+    PCShaderSlots = (PcShaderSlotsView *)manager;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -427,6 +456,16 @@ struct Unk00692f20Mgr {
     void DestroyShader(u32 index);
     NuShaderObject *GetShader(u32 index);
 };
+
+void Unk00692f20Mgr::BindShader(NuShaderObject *slot) {
+    if (bound == slot) {
+        return;
+    }
+    bound = slot;
+    if (slot != 0) {
+        slot->Bind();
+    }
+}
 
 void FUN_0066bc60(Obj00694660 *o);
 

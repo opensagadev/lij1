@@ -802,6 +802,41 @@ struct GameObject_s {
     u8 pad1644[0x1648 - 0x1644];
 };
 
+struct WORLDINFO_s {
+    u8 pad0[0x138 - 0x0];
+    struct APIDEBRISSYS_s *debris_sys; // 0x138
+    u8 pad13c[0x2ad0 - 0x13c];
+    struct LEVEL_OBJECT_RUNTIME_s *lev_objs; // 0x2ad0
+    u8 pad2ad4[0x4750 - 0x2ad4];
+    void *ai_path_cnx_helper_sys;
+    u8 pad4754[0x51b8 - 0x4754];
+    i32 gizmo_blowup_count;
+    u8 pad51bc[0x51c0 - 0x51bc];
+    struct GIZMOBLOWUP_s *gizmo_blowups;
+    u8 pad51c4[0x5330 - 0x51c4];
+};
+
+struct Unk40f480Obj {
+    u8 gap0[0x80 - 0x0];
+    char pos[12];
+    u8 gap8c[0xb7c - 0x8c];
+    u32 *mask;
+};
+
+struct TIMER_s {
+    union {
+        struct {
+            f32 time_elapsed;
+            f32 last_time_elapsed;
+            f32 time_elapsed_mod_seconds;
+        };
+
+        nuvec_s elapsed_components;
+    };
+
+    i32 update_count;
+};
+
 struct Obj0040e910 {
     u8 pad0[0xb74 - 0x0];
     i32 fb8c;
@@ -819,22 +854,184 @@ void FUN_0040e910(GameObject_s *o_) {
     }
 }
 
-struct WORLDINFO_s {
-    u8 pad0[0x4750 - 0x0];
-    void *ai_path_cnx_helper_sys;
-    u8 pad4754[0x51b8 - 0x4754];
-    i32 gizmo_blowup_count;
-    u8 pad51bc[0x51c0 - 0x51bc];
-    struct GIZMOBLOWUP_s *gizmo_blowups;
-    u8 pad51c4[0x5330 - 0x51c4];
+struct BATARANGTARGET_s { // size 0x14
+    void *object;         // 0x00
+    u8 type;              // 0x04
+    u8 lost;              // 0x05
+    u8 pad6[2];
+    nuvec_s fallback; // 0x08
 };
 
-struct Unk40f480Obj {
-    u8 gap0[0x80 - 0x0];
-    char pos[12];
-    u8 gap8c[0xb7c - 0x8c];
-    u32 *mask;
+struct BATARANG_s {              // size 0x11c
+    BATARANGTARGET_s targets[5]; // 0x00
+    nuvec_s position;            // 0x64
+    nuvec_s velocity;            // 0x70
+    u8 count;                    // 0x7c
+    u8 active;                   // 0x7d
+    u8 current;                  // 0x7e
+    u8 pad7f;
+    f32 flight_time;      // 0x80
+    GameObject_s *owner;  // 0x84
+    nuvec_s aim;          // 0x88
+    nuvec_s aim_trail[8]; // 0x94
+    nuvec_s aim_velocity; // 0xf4
+    nuvec_s normal;       // 0x100
+    i16 object;           // 0x10c
+    i8 bounces;           // 0x10e
+    u8 flags;             // 0x10f
+    f32 bounce_timer;     // 0x110
+    i32 ribbon;           // 0x114
+    i32 aim_trail_count;  // 0x118
 };
+
+struct LEVEL_OBJECT_RUNTIME_s { // size 0x10
+    i32 special[3];             // 0x00
+    i16 platform_id;            // 0x0c
+    u8 active;                  // 0x0e
+    u8 pad0f;
+};
+
+struct Obj0040eb40 {
+    u8 pad0[0x54];
+    struct CHARACTERDATA *data; // 0x54
+    u8 pad58[0x980 - 0x58];
+    f32 context_timer; // 0x980
+    u8 pad984[0x9ba - 0x984];
+    i16 context_animation; // 0x9ba
+    u8 pad9bc[0x9c1 - 0x9bc];
+    u8 landing_followup; // 0x9c1
+    u8 pad9c2;
+    u8 context_phase; // 0x9c3
+    u8 pad9c4;
+    u8 character_context; // 0x9c5
+    u8 pad9c6[0x9cc - 0x9c6];
+    u32 context_variant_flags; // 0x9cc
+    u8 pad9d0[0x10d8 - 0x9d0];
+    nuvec_s camera_screen_position; // 0x10d8
+    u8 pad10e4[0x1130 - 0x10e4];
+    BATARANG_s *batarang; // 0x1130
+    u8 pad1134[0x150c - 0x1134];
+    i16 character_id; // 0x150c
+};
+
+struct Character0040eb40 {
+    u8 pad0[0xf0];
+    u32 abilities; // 0xf0
+};
+
+struct CHARACTERDATA {
+    u8 pad0[0x24];
+    Character0040eb40 *game_character; // 0x24
+};
+
+extern WORLDINFO_s *WORLD;
+void KeepPointOnScreen(nuvec_s *position, nuvec_s *velocity);
+
+static inline i32 SelectObject(i32 character_id) {
+    if (character_id == ID_DEFAULTCHARACTER_B) {
+        return 0x36;
+    }
+    return 0x35;
+}
+
+// from lb1 batman/unk_0040d270.cpp
+i32 Unk_0040eb40(GameObject_s *object) {
+    Obj0040eb40 *obj = (Obj0040eb40 *)object;
+    if (!(obj->data->game_character->abilities & 0x20000000)) {
+        return 0;
+    }
+    obj->batarang->object = SelectObject(obj->character_id);
+    if (WORLD->lev_objs[obj->batarang->object].active) {
+        if (obj->character_context == 0x46 || obj->character_context == 0x6b || obj->character_context == 0x6c ||
+            obj->character_context == 0x6e || obj->character_context == 0x44 || obj->character_context == 0x6f) {
+            if (obj->character_context == 0x6e || obj->character_context == 0x44) {
+                obj->character_context = 0x6e;
+            } else {
+                obj->character_context = 0x6b;
+            }
+        } else {
+            obj->character_context = 0x4d;
+        }
+        if (obj->character_context != 0x6e && obj->character_context != 0x6f) {
+            obj->context_animation = 0x90;
+        }
+        obj->context_timer = 0.0f;
+        obj->context_variant_flags |= 0x40000;
+        obj->context_phase = 0;
+        obj->landing_followup = 0;
+        obj->batarang->owner = object;
+        obj->batarang->count = 0;
+        obj->batarang->aim.x = obj->camera_screen_position.x;
+        obj->batarang->aim.y = obj->camera_screen_position.y;
+        obj->batarang->aim.z = 1.0f;
+        obj->batarang->aim_velocity.x = obj->batarang->aim_velocity.y = obj->batarang->aim_velocity.z = 0.0f;
+        obj->batarang->aim_trail_count = 0;
+        memset(obj->batarang->aim_trail, 0, sizeof(obj->batarang->aim_trail));
+        KeepPointOnScreen(&obj->batarang->aim, &obj->batarang->aim_velocity);
+        return 1;
+    }
+    return 0;
+}
+
+struct GIZMOBLOWUP_s { // size 0x128
+    u8 pad0[0x58];
+    nuvec_s mid_position; // 0x58
+    u8 pad64[0xa0 - 0x64];
+
+    union {
+        u32 flags; // 0xa0
+        u8 output_flags;
+    };
+
+    u32 draw_flags; // 0xa4
+    u8 pada8[0x10e - 0xa8];
+    i16 platform_id; // 0x10e
+    u8 pad110[0x128 - 0x110];
+};
+
+extern struct TIMER_s g_unk00a90ca8;
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask);
+extern "C" i32 TerrainPlatId(void);
+
+// from lb1 batman/unk_0040d270.cpp
+void Unk_0040e940(WORLDINFO_s *sys, Unk40f480Obj *obj) {
+    f32 best = 1e9f;
+    GIZMOBLOWUP_s *bestEnt = 0;
+    i32 bestIdx = -1;
+    u32 *mask = obj->mask;
+    if (mask != 0) {
+        GIZMOBLOWUP_s *e = sys->gizmo_blowups;
+        if (e != 0) {
+            for (i32 i = 0; i < sys->gizmo_blowup_count; i++, e++) {
+                u32 fl = e->flags;
+                if (!(fl & 1) && (fl & 0x800000) && (fl & 0x4000)) {
+                    if ((fl & 0x8000) && (e->draw_flags & 1)) {
+                        u32 u = obj->mask[i + 0x10];
+                        f32 v = (f32)u;
+                        if (v < best) {
+                            best = v;
+                            bestEnt = e;
+                            bestIdx = i;
+                        }
+                    }
+                } else {
+                    mask[i >> 5] &= ~(1 << (i & 0x1f));
+                }
+            }
+            if (bestEnt != 0) {
+                nuvec_s tmp;
+
+                mask[bestIdx + 0x10] = g_unk00a90ca8.update_count;
+                mask[bestIdx >> 5] &= ~(1 << (bestIdx & 0x1f));
+                NuVecSub(&tmp, &bestEnt->mid_position, (nuvec_s *)obj->pos);
+                if (!NewRayCastScaleYMask((nuvec_s *)obj->pos, &tmp, 0.0f, 1.0f, 0, 0) ||
+                    (bestEnt->platform_id != -1 && TerrainPlatId() == bestEnt->platform_id)) {
+                    mask[bestIdx >> 5] |= 1 << (bestIdx & 0x1f);
+                }
+            }
+        }
+    }
+}
 
 struct Unk40f480Sys {
     u8 gap0[0x51b8 - 0x0];
@@ -843,19 +1040,6 @@ struct Unk40f480Sys {
     char *ents;
 };
 
-struct TIMER_s {
-    union {
-        struct {
-            f32 time_elapsed;
-            f32 last_time_elapsed;
-            f32 time_elapsed_mod_seconds;
-        };
-
-        nuvec_s elapsed_components;
-    };
-
-    i32 update_count;
-};
 extern struct TIMER_s g_unk00a96060;
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask);
 extern "C" i32 TerrainPlatId(void);
@@ -930,9 +1114,9 @@ struct nuhspecial_s {
 int NuSpecialCompare(nuhspecial_s *a, nuhspecial_s *b);
 
 struct Flags00411d90 { // GameObject +0x140c
-    u32 low : 16;
+    u32 low : 14;
     u32 jump_pending : 1;
-    u32 high : 15;
+    u32 high : 17;
 };
 
 extern GameObject_s *Obj;

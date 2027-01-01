@@ -16,6 +16,19 @@
 #include <string.h>
 #include "lb1/nu2api/nucore/numem.h"
 
+struct SuitRouteRecord {
+    u8 pad0[0x4 - 0x0];
+    char *name;
+    u8 pad8[0x44 - 0x8];
+};
+
+struct SuitRouteList {
+    SuitRouteRecord *items;
+    i32 count;
+};
+
+extern SuitRouteList *g_itemTable;
+
 // TCS layout, from saga-pc legoapi/characters/core/characters.h
 typedef struct apicharactermodellist_s { // size 0x4
     i16 model_id;                        // 0x0
@@ -588,6 +601,107 @@ static i32 GameAIWallShuffle(GameObject_s *object) {
     return 1;
 }
 
+struct CLIMBSLOT_s {
+    f32 impact_x; // 0x00
+    u8 pad4[0x8 - 0x4];
+    f32 impact_z;                  // 0x08
+    f32 normal_x;                  // 0x0c
+    f32 normal_z;                  // 0x10
+    struct CLIMBCNX_s *connection; // 0x14
+};
+
+struct CLIMBNODE_s {
+    u8 pad0[4];
+    nuvec_s position; // 0x04
+    u8 pad10[0x5c - 0x10];
+};
+
+struct CLIMBPATH_s {
+    u8 pad0[0x7c];
+    CLIMBNODE_s *nodes; // 0x7c
+};
+
+struct CLIMBSPLINE_s {
+    i16 length; // 0x00
+    u8 pad2[0x8 - 0x2];
+    nuvec_s *pts; // 0x08
+};
+
+struct CLIMBCNX_s {
+    u8 pad0[0x10];
+    u8 node_indices[2]; // 0x10
+};
+
+struct CLIMBOBJ_s {
+    u8 pad0[0x60];
+    f32 f60; // 0x60
+    u8 pad64[0x80 - 0x64];
+    nuvec_s collision_position; // 0x80
+    u8 pad8c[0x394 - 0x8c];
+    nuvec_s goal;     // 0x394
+    f32 f3a0;         // 0x3a0
+    nuvec_s goal_3a4; // 0x3a4
+    u8 pad3b0[0x3e8 - 0x3b0];
+    CLIMBPATH_s *path;      // 0x3e8
+    CLIMBCNX_s *connection; // 0x3ec
+    u8 direction;           // 0x3f0
+    u8 pad3f1[0x14dc - 0x3f1];
+    CLIMBSPLINE_s **spline; // 0x14dc
+    u8 pad14e0[0x1558 - 0x14e0];
+    CLIMBSLOT_s *climb; // 0x1558
+};
+
+CLIMBSLOT_s *FindClimbObject(void *system, CLIMBCNX_s *connection);
+f32 FUN_00638800(CLIMBSPLINE_s *spline, nuvec_s *point, nuvec_s *nearest, i32 *point_1, i32 *point_2);
+
+struct CLIMBWORLD_s {
+    u8 pad0[0x4758];
+    void *climb_sys; // 0x4758
+};
+
+// from lb1 legogame/gameai_unk.cpp
+static void FUN_004422f0(CLIMBOBJ_s *o) {
+    i32 near_a;
+    i32 near_b;
+    i32 near_from;
+    nuvec_s *p;
+    if (o->climb == NULL || o->climb->connection != o->connection) {
+        o->climb = FindClimbObject(((CLIMBWORLD_s *)WORLD)->climb_sys, o->connection);
+        return;
+    }
+    if (o->spline != NULL) {
+        CLIMBNODE_s *an = &o->path->nodes[o->connection->node_indices[o->direction == 0]];
+        CLIMBNODE_s *bn = &o->path->nodes[o->connection->node_indices[o->direction]];
+        FUN_00638800(*o->spline, &an->position, NULL, &near_a, NULL);
+        FUN_00638800(*o->spline, &bn->position, NULL, &near_b, NULL);
+        FUN_00638800(*o->spline, &o->collision_position, NULL, &near_from, NULL);
+        p = NULL;
+        if (near_a > near_b) {
+            if (near_from < (*o->spline)->length - 1) {
+                p = &(*o->spline)->pts[near_from + 1];
+            }
+        } else if (near_from > 0) {
+            p = &(*o->spline)->pts[near_from - 1];
+        }
+        if (p != NULL) {
+            o->goal_3a4.x = p->x;
+            o->goal_3a4.y = p->y;
+            o->goal_3a4.z = p->z;
+            o->f3a0 = 0.0f;
+        }
+    } else {
+        nuvec_s *d = &o->goal;
+        d->x = o->climb->normal_x + o->climb->impact_x;
+        d->y = o->f60;
+        d->z = o->climb->normal_z + o->climb->impact_z;
+        o->f3a0 = 0.0f;
+    }
+}
+
+void Unk_InlineUser_004422f0(CLIMBOBJ_s *o) {
+    FUN_004422f0(o);
+}
+
 i32 Unk_InlineUser_00441f00(GameObject_s *object) {
     return GameAIWallShuffle(object);
 }
@@ -895,18 +1009,37 @@ static i32 IsSpecialRouteCharacterSkipped(char *name) {
     return 0;
 }
 
-struct SuitRouteRecord {
-    u8 pad0[0x4 - 0x0];
-    char *name;
-    u8 pad8[0x44 - 0x8];
-};
-
-struct SuitRouteList {
-    SuitRouteRecord *items;
-    i32 count;
-};
-
+extern char *g_unk0090d524[];
 extern SuitRouteList *g_itemTable;
+
+// from lb1 batman/gameai_unk.cpp
+char SpecialRouteCharacterTypeID(char *name) {
+    i32 skipped = 0;
+    if (NuStrICmp(name, "Everyone") == 0) {
+        return 0x40;
+    }
+    if (g_itemTable->items != NULL) {
+        for (i32 suit = 0; suit < g_itemTable->count; ++suit) {
+            if (NuStrICmp(name, g_itemTable->items[suit].name) == 0) {
+                return (char)suit;
+            }
+        }
+    }
+    if (CurrentStoryCList != NULL) {
+        i32 route = 0;
+        while (CurrentStoryCList[route].model_id != -1 && route < 0x40) {
+            if (IsSpecialRouteCharacterSkipped(((CharSysNameView *)apicharsys)->chars[CurrentStoryCList[route + skipped].model_id].name)) {
+                ++skipped;
+            } else {
+                if (NuStrICmp(name, ((CharSysNameView *)apicharsys)->chars[CurrentStoryCList[route + skipped].model_id].name) == 0) {
+                    return (char)(route + 10);
+                }
+                ++route;
+            }
+        }
+    }
+    return -1;
+}
 
 i32 Unk_InlineUser_00442bb0(char *a, char *b, char *c) {
     return IsSpecialRouteCharacterSkipped(a) + IsSpecialRouteCharacterSkipped(b) + IsSpecialRouteCharacterSkipped(c);
@@ -1002,6 +1135,48 @@ i16 FindCharItemByName(i32 charidx, const char *name) {
         } while (i < 5);
     }
     return 0;
+}
+
+extern "C" i32 StartupGameFlag0;
+
+struct Unk443050Character {
+    u8 pad0[0xc];
+    char *file; // 0x0c
+    u8 pad10[0x48 - 0x10];
+};
+
+struct Unk443050CharSys {
+    i32 count; // 0x00
+    u8 pad4[0x20 - 0x4];
+    Unk443050Character *characters; // 0x20
+};
+
+i32 FUN_00443050(char *name) {
+    i32 i;
+    if (StartupGameFlag0 != 0) {
+        char *aliases[][2] = {
+            {"GermanGoon_Cairo", "EnemyGoon_Cairo"},
+            {"Arab_Digger", "Desert_Digger"},
+            {"Arab_Masked", "Desert_Masked"},
+            {"Arab_Monkeyman", "Desert_MonkeyMan"},
+            {"Arab_Swordsman", "Desert_Swordsman"},
+            {"Salah_Arab", "Salah_Desert"},
+            {"IndianaJones_Arab", "IndianaJones_Disguised"},
+            {"indianajones_GermanArmy", "indianajones_EnemyArmy"},
+            {NULL, NULL},
+        };
+        for (i = 0; aliases[i][0] != NULL && aliases[i][1] != NULL; ++i) {
+            if (NuStrICmp(aliases[i][0], name) == 0) {
+                return FUN_00443050(aliases[i][1]);
+            }
+        }
+    }
+    for (i = 0; i < ((Unk443050CharSys *)apicharsys)->count; ++i) {
+        if (NuStrICmp(name, ((Unk443050CharSys *)apicharsys)->characters[i].file) == 0) {
+            return i;
+        }
+    }
+    return -1;
 }
 struct GameObject_s;
 

@@ -26,8 +26,9 @@ struct CUTSCENEPLAYEROBJ_s {
 
 struct instnugcutscene_s {
     u8 pad0[0x18];
-    NUMTX matrix; // 0x18
-    u8 pad58[0x88 - 0x58];
+    NUMTX matrix;                      // 0x18
+    struct cut_scene_load_s *cutscene; // 0x58
+    u8 pad5c[0x88 - 0x5c];
     u32 flags88; // 0x88: 2 playing, 8 loop
     u8 pad8c[0x90 - 0x8c];
     f32 current_frame; // 0x90

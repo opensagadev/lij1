@@ -307,6 +307,54 @@ extern "C" i32 fun_lb1x006decf0(i32 *value) {
     return 0;
 }
 
+struct PCStringEntry {
+    i32 id;          // 0x00
+    const char *str; // 0x04
+};
+
+extern PCStringEntry g_pcStrings_default[39];
+i32 NuLanguageGet(void);
+extern PCStringEntry g_pcStrings_lang3[39];
+extern PCStringEntry g_pcStrings_lang5[39];
+extern PCStringEntry g_pcStrings_lang4[39];
+extern PCStringEntry g_pcStrings_lang7[39];
+extern PCStringEntry g_pcStrings_lang6[39];
+extern PCStringEntry g_pcStrings_lang10[39];
+extern const char *g_pcStringTable[38];
+extern i32 g_pcStringsInit;
+
+// from lb1 nu2api/nu3d/unk_00528c90.cpp
+void PCInitStrings(void) {
+    PCStringEntry *e = g_pcStrings_default;
+
+    switch (NuLanguageGet()) {
+        case 3:
+            e = g_pcStrings_lang3;
+            break;
+        case 5:
+            e = g_pcStrings_lang5;
+            break;
+        case 4:
+            e = g_pcStrings_lang4;
+            break;
+        case 7:
+            e = g_pcStrings_lang7;
+            break;
+        case 6:
+            e = g_pcStrings_lang6;
+            break;
+        case 10:
+            e = g_pcStrings_lang10;
+            break;
+    }
+    memset(g_pcStringTable, 0, sizeof(g_pcStringTable));
+    while (e->str != 0) {
+        g_pcStringTable[e->id] = e->str;
+        e++;
+    }
+    g_pcStringsInit = 1;
+}
+
 // from lb1 nu2api/nu3d/unk_00528cb0.cpp
 void Unk_00521350(void) {
 }

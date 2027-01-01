@@ -49,6 +49,9 @@ struct NuSpeedBlurFilterGen : NuPostFilterGen {
     NUVEC4 computeBlurVec();
 };
 
+NuSpeedBlurFilterGen::NuSpeedBlurFilterGen() {
+}
+
 void NuSpeedBlurFilterGen::initResources() {
 }
 

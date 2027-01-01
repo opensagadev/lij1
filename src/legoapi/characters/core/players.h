@@ -161,7 +161,7 @@ extern "C" {
     PLAYER_ITEM_TYPE_RESET *PlayerItemType_Find(i32);
     void SetPlayer(void);
 
-    void APILoadCharacterModels(APICHARACTERMODELLIST *, i32, VARIPTR *, VARIPTR, i32);
+    void APILoadCharacterModels(APICHARACTERMODELLIST *, i32, VARIPTR *, VARIPTR, i32, void *, void *, i32);
     struct CUT_PLAYER_ACTIVE *CutScenePlayer_Available(void);
     i32 CanWearHatsInFreePlay(i32);
     extern i32 bonusmodearcade;

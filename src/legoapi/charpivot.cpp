@@ -6,15 +6,6 @@
 SAGA_DEFINE_VUVEC_CONSTANTS()
 static CHARPIVOT *CharPivot = 0;
 
-void CharPivot_Init(CHARPIVOT *table) {
-    CharPivot = table;
-    if (table != NULL) {
-        for (; table->name != NULL; ++table) {
-            table->character_id = (i16)CharIDFromName(table->name);
-        }
-    }
-}
-
 struct Unk6757a0Ctx {
     u8 gap0[0x50 - 0x0];
     f32 f50;
@@ -35,23 +26,145 @@ struct Unk6757a0Data {
     Unk6757a0Ctx *ctx;
 };
 
-void Unk631040(struct Unk631040Obj *obj, f32 *m, nuvec_s *out);
+void Unk636440(struct Unk636440Obj *obj, f32 *m, nuvec_s *out);
 extern "C" f32 NuFsqrt(f32 f);
-void Unk_006756d0(char *obj, NUVEC *in, NUVEC *out);
-
-struct ANIMPACKET_s {
-    u8 pad0[0x30 - 0x0];
-
-    union {
-        u8 flags;
-        u8 field_0x30;
-    }; // 0x30
-
-    u8 pad31[0x48 - 0x31];
-};
 
 i32 RotDiff(u16 current, u16 target);
 extern f32 FRAMETIME;
+
+void CharPivot_Init(CHARPIVOT *table) {
+    CharPivot = table;
+    if (table != NULL) {
+        for (; table->name != NULL; ++table) {
+            table->character_id = (i16)CharIDFromName(table->name);
+        }
+    }
+}
+
+struct Unk6757a0Model {
+    u8 pad0[0x14];
+    void *points_of_interest[1]; // 0x14
+};
+
+struct Unk6757a0Obj {
+    u8 pad0[0x8];
+    u8 animation[0x50 - 0x8];  // 0x08
+    Unk6757a0Model *model;     // 0x50
+    Unk6757a0Data *data;       // 0x54
+    u16 movement_facing_angle; // 0x58
+    u16 facing_angle;          // 0x5a
+    NUVEC position;            // 0x5c
+    NUVEC velocity;            // 0x68
+    u8 pad74[0x8c - 0x74];
+    NUVEC start_position; // 0x8c
+    u8 pad98[0x246 - 0x98];
+    u16 movement_angle; // 0x246
+    u8 pad248[0xb80 - 0x248];
+    NUMTX locators[21]; // 0xb80
+    u8 pad10c0[0x128c - 0x10c0];
+    u32 flags128c; // 0x128c, 0x10 = locators are valid
+    u8 pad1290[0x1506 - 0x1290];
+    u16 previous_movement_angle; // 0x1506
+    u8 pad1508[0x150c - 0x1508];
+    i16 character_id; // 0x150c
+};
+
+// from lb1 gameapi/unk_00675470.cpp
+static void CharPivot_Apply(Unk6757a0Obj *obj, NUVEC *pivot, NUVEC *out) {
+    NUVEC a;
+    NUVEC b;
+    NUVEC c;
+    i32 d = RotDiff(obj->previous_movement_angle, obj->movement_angle);
+    a = *pivot;
+    NuVecSub(&b, &a, &obj->position);
+    NuVecRotateY(&c, &b, -d);
+    NuVecAdd(&c, &c, &obj->start_position);
+    NuVecSub(&b, &a, &c);
+    NuVecScale(&b, &b, 1.0f / FRAMETIME);
+    out->x -= b.x;
+    out->z -= b.z;
+}
+
+// from lb1 gameapi/unk_00675470.cpp
+void FUN_006337a0(Unk6757a0Obj *obj, NUVEC *out) {
+    NUVEC a;
+    NUVEC b;
+    NUVEC corners[4];
+    i32 state;
+    f32 t;
+    i32 k;
+    if (obj->movement_angle == obj->previous_movement_angle) {
+        return;
+    }
+    state = 0;
+    if (obj->data->ctx->state != 0 && (obj->data->ctx->flags & 0x200000) != 0) {
+        Unk636440((struct Unk636440Obj *)obj, 0, corners);
+        b.x = (corners[0].x + corners[1].x) * 0.5;
+        state = obj->data->ctx->state;
+        b.z = (corners[0].z + corners[1].z) * 0.5;
+        a.x = (corners[2].x + corners[3].x) * 0.5;
+        a.z = (corners[2].z + corners[3].z) * 0.5;
+    } else {
+        k = obj->data->ctx->loc0;
+        if (k != -1) {
+            if (obj->model->points_of_interest[k] == 0) {
+                return;
+            }
+            if ((obj->flags128c & 0x10) == 0) {
+                return;
+            }
+            a.x = obj->locators[k].m30;
+            state = 2;
+            a.z = obj->locators[k].m32;
+            b = a;
+            k = obj->data->ctx->loc1;
+            if (k != -1 && obj->model->points_of_interest[k] != 0) {
+                b.x = obj->locators[k].m30;
+                state = 4;
+                b.z = obj->locators[k].m32;
+            }
+        }
+    }
+    if (state != 0) {
+        if (state == 1) {
+            t = 0.5f;
+        } else if (state == 2) {
+            t = 0.0f;
+        } else if (state == 3) {
+            t = 1.0f;
+        } else {
+            t = (NuFsqrt(obj->velocity.x * obj->velocity.x + obj->velocity.z * obj->velocity.z) - obj->data->ctx->f50) /
+                (obj->data->ctx->f58 - obj->data->ctx->f50);
+            t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+            if (state == 5) {
+                t = 1.0f - t;
+            }
+        }
+        a.x = t * (b.x - a.x) + a.x;
+        a.z = a.z + (b.z - a.z) * t;
+        CharPivot_Apply(obj, &a, out);
+    }
+    if (state == 0 && CharPivot != NULL) {
+        for (CHARPIVOT *e = CharPivot; e->name != NULL; e++) {
+            f32 *frame;
+            if (obj->character_id == e->character_id &&
+                (e->animation == -1 || ((frame = AnimPlaying((ANIMPACKET *)obj->animation, e->animation, 1, 1)) != NULL &&
+                                        *frame >= e->start_frame && *frame <= e->end_frame))) {
+                if (e->point_of_interest == -1) {
+                    u16 angle = obj->previous_movement_angle;
+                    obj->movement_angle = angle;
+                    obj->facing_angle = angle;
+                    obj->movement_facing_angle = angle;
+                    return;
+                }
+                if (obj->model->points_of_interest[e->point_of_interest] != 0 && (obj->flags128c & 0x10) != 0) {
+                    CharPivot_Apply(obj, (NUVEC *)&obj->locators[e->point_of_interest].m30, out);
+                }
+                return;
+            }
+        }
+    }
+}
 
 struct Unk675ab0B {
     char pad0[0x24];
@@ -94,7 +207,11 @@ int FUN_00633aa0(Unk675ab0Obj *obj, void **out, int *flags, f32 *vals, int count
     return n;
 }
 
-#define NUSINAPPROX_LINKAGE static
+f32 Fabs_00633f40(f32 f) {
+    f32 result;
+    *(i32 *)&result = *(i32 *)&f & 0x7fffffff;
+    return result;
+}
 
 // from lb1 batman/aiactions_unk.cpp
 f32 NuSinApprox_00633f60(i32 angle) {

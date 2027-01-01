@@ -152,6 +152,19 @@ i32 Unk_0042d270(Unk432200Obj *obj) {
     }
     return 0;
 }
+
+struct GameObject_s;
+void FUN_004c5b50(GameObject_s *obj, i32 arg);
+extern "C" void ReleaseEat(GameObject_s *object);
+extern "C" void ReleaseTakeOver(GameObject_s *obj, i32 mode);
+
+void FUN_0042d2a0(GameObject_s *obj, i32 take_over) {
+    FUN_004c5b50(obj, 0);
+    ReleaseEat(obj);
+    if (take_over != 0) {
+        ReleaseTakeOver(obj, 1);
+    }
+}
 struct GameObject_s;
 struct AISYS_s;
 

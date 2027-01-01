@@ -211,6 +211,48 @@ extern "C" void Bolts_Reset() {
     g_unk00acbd78 = 0;
 }
 
+extern "C" nuvec_s ShadNorm;
+extern "C" i32 IgnoreWallSplines;
+
+struct BoltOwner_s {
+    u8 pad0[0x1518];
+    i16 platform_id; // 0x1518
+};
+
+// from lb1 gameapi/bolts_unk.cpp
+static i32 Bolt_RayCastPrivate(BOLT *bolt, NUVEC *start, NUVEC *movement) {
+    NUVEC end;
+    NuVecAdd(&end, start, movement);
+    BoltOwner_s *owner = (BoltOwner_s *)bolt->owner;
+    i32 platform = -1;
+    if (owner && owner->platform_id != -1) {
+        platform = owner->platform_id;
+        PlatOnOff(platform, 0);
+    }
+    i32 hit;
+    if (NewRayCastScaleYMask(start, movement, 0.0f, 1.0f, 0, 0) != 0) {
+        bolt->hit_platform = TerrainPlatId();
+        bolt->impact_surface = NewRayCastGetImpactTerrainType();
+        NuVecAdd(&bolt->dogfight_hit_position, start, movement);
+        bolt->hit_normal = ShadNorm;
+        hit = 1;
+    } else {
+        bolt->hit_platform = -1;
+        bolt->impact_surface = -1;
+        hit = 0;
+    }
+    if (platform != -1) {
+        PlatOnOff(platform, 1);
+    }
+    bolt->ray_end = end;
+    IgnoreWallSplines = 0;
+    return hit;
+}
+
+i32 Unk_InlineUser_005cc7a0(BOLT *bolt, NUVEC *start, NUVEC *movement) {
+    return Bolt_RayCastPrivate(bolt, start, movement);
+}
+
 // from lb1 gameapi/bolts_unk.cpp
 static void Bolt_GeneratePointsPrivate(BOLT *bolt, NUVEC *points) {
     points[1] = bolt->position;
@@ -398,6 +440,16 @@ extern "C" void Bolt_AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal
             processed[created->index] = 1;
         }
     }
+}
+
+// from lb1 gameapi/bolts_unk.cpp
+extern "C" void Bolt_PlayHitSfx(BOLT *bolt) {
+    i16 sfx = ((struct BoltTypeKw_s *)bolt->type)->sfx_hit;
+    if (sfx != -1) {
+        GameAudio_PlaySfxById(sfx, &bolt->position, 0, 0);
+        return;
+    }
+    GameAudio_PlaySfx(0x31, &bolt->position, 0, 0);
 }
 
 extern "C" {

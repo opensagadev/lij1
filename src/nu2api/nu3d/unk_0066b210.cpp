@@ -58,7 +58,6 @@ class PC_SHADER_MATERIAL_FILTER {
             ((u32 *)&flags)[0] |= 0x1000;
         } else {
             memcpy(&flags, &desc->flags1b8, sizeof(flags));
-            ((u32 *)&flags)[1] &= 0xffbfffff;
             ((u32 *)&flags)[0] &= 0xfffffe3f;
         }
         return flags;

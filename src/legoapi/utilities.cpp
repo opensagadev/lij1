@@ -2137,9 +2137,9 @@ void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj, i32 object_id
     }
     dco_id = -1;
     dco_reflectcoord = 2000000.0f;
+    dco_gcdata = NULL;
     dco_cmodel = NULL;
     dco_reflectaxis = 0;
-    dco_gcdata = NULL;
     if (NULL == world) {
         world = WorldInfo_CurrentlyActive();
     }

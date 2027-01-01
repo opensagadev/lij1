@@ -731,10 +731,6 @@ static i32 FUN_004b8080(JObj_4b8080 *object) {
     return delta_x * direction.z + delta_z * direction.x > 0.0;
 }
 
-i32 Unk_InlineUser_004b8080(JObj_4b8080 *object) {
-    return FUN_004b8080(object);
-}
-
 // from lb1 legogame/move_unk.cpp
 i32 FUN_004b8270(JObj *object) {
     if (object->character_context == 0x42) {
@@ -3736,6 +3732,132 @@ static i32 IsAFallAnim(i32 animation) {
         return 1;
     }
     return animation == ACTION_EXTRA_FALL;
+}
+
+#define UAT(p, o, T) (*(T *)((char *)(p) + (o)))
+extern AREADATA_s *g_unk009c3c1c;
+
+f32 FUN_004b82f0(GameObject_s *object) {
+    f32 t;
+    if (UAT(object, 0x9c5, u8) == 0x2a) {
+        t = 1.0f - UAT(object, 0x980, f32) / UAT(object, 0x988, f32);
+        t = 1.0f - NuSinApprox(0x4000 - (i32)(t * -65536.0));
+        t *= 0.5;
+        return t * UAT(UAT(UAT(object, 0x54, char *), 0x24, char *), 0xc4, f32) * 0.5;
+    }
+    if (UAT(object, 0x9c5, u8) == 0x36) {
+        t = 1.0f - UAT(object, 0x980, f32) / UAT(object, 0x988, f32);
+        t = 1.0f - NuSinApprox(0x4000 - (i32)(t * -65536.0));
+        t *= 0.5;
+        return t * UAT(UAT(UAT(object, 0x54, char *), 0x24, char *), 0xc4, f32);
+    }
+    if (UAT(object, 0x9c5, u8) == 0x3a && UAT(object, 0x1fc, u8) & 0x80 && g_unk009c3c1c != 0 &&
+        UAT(WORLD, 0x130, AREADATA_s *) == g_unk009c3c1c) {
+        t = 1.0f - UAT(object, 0x980, f32) / UAT(object, 0x988, f32);
+        return NuSinApprox((i32)(t * 32768.0)) * UAT(UAT(UAT(object, 0x54, char *), 0x24, char *), 0xc4, f32);
+    }
+    return 0.0f;
+}
+
+i32 qrand(void);
+extern "C" f32 FRAMETIME;
+i32 rtlDynamicEnable(i32 id, i32 on);
+i32 Cheat_IsOn(i32 *cheat);
+extern i32 g_unk00909b20;
+f32 FUN_004b8490(GameObject_s *o);
+struct Unk426f80Obj;
+i32 FUN_00422bb0(Unk426f80Obj *obj);
+void FUN_004b89d0(GameObject_s *object, i32 reset);
+void GameObjectNearFloor(GameObject_s *o, f32 range, f32 *distance);
+extern u32 g_unk0093312c;
+
+struct MoveFlags128c {
+    u32 low : 23;
+    u32 airborne : 1;
+    u32 high : 8;
+};
+
+// from lb1 batman/move_unk.cpp
+void FUN_004b8c70(GameObject_s *go) {
+    GameObject_s *o = go;
+    UAT(o, 0x1288, u32) &= 0xf07fffef;
+    UAT(o, 0x128c, u32) &= 0xfefebf1f;
+    UAT(o, 0x1378, u32) &= 0xdfffffff;
+    UAT(o, 0x12a4, i8) = -1;
+    UAT(o, 0x12a5, i8) = -1;
+    UAT(o, 0x12a6, i8) = -1;
+    UAT(o, 0x12a2, u8) = 0;
+    UAT(o, 0x12a3, i8) = -1;
+    FUN_004b89d0(go, 0);
+    if ((UAT(o, 0x1378, u8) & 0x10) == 0) {
+        return;
+    }
+    UAT(o, 0x1288, u32) &= 0xffefffff;
+    UAT(o, 0x10cc, f32) = (f32)qrand() * (f64)(1.0f / 65535.0f) * 0.03f - 0.015f;
+    UAT(o, 0x10d0, f32) = (f32)qrand() * (f64)(1.0f / 65535.0f) * 0.03f - 0.015f;
+    UAT(o, 0x10d4, f32) = (f32)qrand() * (f64)(1.0f / 65535.0f) * 0.03f - 0.015f;
+    UAT(o, 0x1288, u32) &= 0xfffffffb;
+    UAT(o, 0x1174, void *) = NULL;
+    UAT(o, 0x116c, void *) = NULL;
+    UAT(o, 0x1170, void *) = NULL;
+    UAT(o, 0x1120, void *) = NULL;
+    if (UAT(o, 0x9c5, u8) != 0xa) {
+        UAT(o, 0x1288, u32) &= 0xfffff7ff;
+    }
+    UAT(o, 0x1288, u32) &= 0xfff7dfff;
+    UAT(o, 0x11e4, f32) = 0.0f;
+    UAT(o, 0x129a, u8) = 1;
+    UAT(o, 0xb50, void *) = NULL;
+    UAT(o, 0x12ad, i8) = -1;
+    UAT(o, 0x12ac, i8) = -1;
+    UAT(o, 0x12ab, i8) = -1;
+    UAT(o, 0x12aa, i8) = -1;
+    UAT(o, 0x4a, i16) = -1;
+    if ((UAT(UAT(o, 0x54, char *), 4, u32) & 0x8040) == 0) {
+        UAT(o, 0x1298, u8) = 0;
+    }
+    UAT(o, 0x128c, u32) &= 0xfffffffe;
+    if (UAT(o, 0x1264, i32) != -1) {
+        rtlDynamicEnable(UAT(o, 0x1264, i32), 0);
+    }
+    UAT(o, 0x128c, u32) &= 0xfffff6ff;
+    UAT(o, 0x1521, u8) = 0;
+    UAT(o, 0x128c, MoveFlags128c).airborne = UAT(o, 0x1240, f32) > 0.0f;
+    if (UAT(o, 0x9c5, u8) == 0x33) {
+        UAT(o, 0x118c, f32) = 0.0f;
+    } else if (UAT(o, 0x24d, u8) != 0) {
+        UAT(o, 0x118c, f32) = 0.2f;
+    } else if (UAT(o, 0x118c, f32) > 0.0f) {
+        UAT(o, 0x118c, f32) -= FRAMETIME;
+    }
+    if ((UAT(o, 0x1fc, u8) & 0x80) != 0 && FUN_004b8080((JObj_4b8080 *)o) != 0) {
+        UAT(o, 0x14d4, f32) = 0.1f;
+    } else if (UAT(o, 0x14d4, f32) > 0.0f) {
+        UAT(o, 0x14d4, f32) -= FRAMETIME;
+    }
+    GameObjectNearFloor(go, 1.0f, &UAT(o, 0x11f0, f32));
+    UAT(o, 0x1208, f32) = FUN_004b8490(o);
+    if (UAT(UAT(UAT(o, 0x54, char *), 0x24, char *), 0x1a1, i8) != -1) {
+        if (UAT(o, 0x24c, i8) != -1 && Cheat_IsOn(&g_unk00909b20)) {
+            UAT(o, 0x12a9, u8) = 0;
+        } else if (UAT(o, 0x24c, i8) != -1 && FUN_00422bb0((Unk426f80Obj *)go)) {
+            UAT(o, 0x12a9, u8) = 3;
+        } else {
+            UAT(o, 0x12a9, i8) = UAT(UAT(UAT(o, 0x54, char *), 0x24, char *), 0x1a1, i8);
+        }
+    } else {
+        UAT(o, 0x12a9, i8) = -1;
+    }
+    if ((UAT(UAT(o, 0x1114, char *), 4, u32) & g_unk0093312c) != 0) {
+        UAT(o, 0x1234, f32) += FRAMETIME;
+        UAT(o, 0x128c, u32) &= 0xfffd7fff;
+    } else {
+        if (UAT(o, 0x1234, f32) > 0.0f && UAT(o, 0x1234, f32) < 0.25f) {
+            UAT(o, 0x128c, u32) |= 0x100;
+        }
+        UAT(o, 0x128c, u32) &= 0xfffd7fff;
+        UAT(o, 0x1234, f32) = 0.0f;
+    }
 }
 
 i32 Unk_InlineUser_004b82c0(i32 animation) {

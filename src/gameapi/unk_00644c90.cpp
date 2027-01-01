@@ -253,6 +253,35 @@ TELEPORT *FUN_00643de0(TpFindObj *object, f32 range, TELEPORT *only) {
 
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 
+// from lb1 gameapi/unk_0066c250.cpp
+static void FUN_00643ff0(GameObject_s *o, i32 *a, i32 *b) {
+    if (((TELEPORT *)o->techno)->sae & 4) {
+        if (o->flags9e4 & 0x800) {
+            *a = 0;
+            *b = 3;
+        } else {
+            *a = 3;
+            *b = 0;
+        }
+    } else if (o->flags9e4 & 0x800) {
+        if (o->b9da > 0) {
+            *a = 2;
+            *b = 3;
+        } else {
+            *a = 0;
+            *b = 1;
+        }
+    } else {
+        if (o->b9da > 0) {
+            *a = 1;
+            *b = 0;
+        } else {
+            *a = 3;
+            *b = 2;
+        }
+    }
+}
+
 // from lb1 gameapi/unk_0066c280.cpp
 static void FUN_00644080(char *o, i32 to, i32 from) {
     if ((*(i32 ***)(o + 0x50))[3][*(i16 *)(o + 0x9ba)] != 0) {
@@ -269,10 +298,6 @@ static void FUN_00644080(char *o, i32 to, i32 from) {
     } else {
         *(f32 *)(o + 0x988) = 1.0f;
     }
-}
-
-void Unk_InlineUser_00644080(char *o, i32 to, i32 from) {
-    FUN_00644080(o, to, from);
 }
 
 struct TeleportE8 {
@@ -425,10 +450,8 @@ struct Obj0066ce30 {
     u32 f9cc;
 };
 
-void FUN_0066ce30(Obj0066ce30 *o, i32 *a, i32 *b);
-void FUN_0066cec0(char *o, i32 to, i32 from);
 i32 CurrentAnim(ANIMPACKET_s *packet);
-void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos, int flag);
+void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *pos);
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 extern GAMECAMERA_s *GameCam;
@@ -437,7 +460,7 @@ i32 ObjLandReady(GameObject_s *obj);
 extern i32 g_unk009604a4;
 i32 NetCharMatches(struct NetCharView *p, i32 v);
 struct Unk0062bf50;
-bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
+i32 IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
 TELEPORT *FUN_00643de0(TpFindObj *object, f32 range, TELEPORT *only);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 struct Unk0062c540Obj;
@@ -463,6 +486,223 @@ void ClearInnerFlag4(GameObject_s *object) {
 
 extern i32 g_unk00aae218;
 extern GameObject_s *Player[8];
+
+extern "C" i32 ZipUpWallShuffleContext;
+
+struct Unk_GameObject1144 {
+    u8 pad0[0xc];
+    u32 flagsc; // 0x0c
+};
+
+// from lb1 gameapi/unk_0066c250.cpp
+void FUN_00644350(GameObject_s *o, i32 arg2) {
+    i32 start;
+    i32 end;
+    f32 blend;
+    if (!(o->p54->model_flags & 0x40000)) {
+        if (o->p1144 == NULL || !(o->p1144->flagsc & 0x400)) {
+            if (SuperWeirdo(o) == 0) {
+                return;
+            }
+        }
+    }
+    if (o->b9db == g_unk00933cc0) {
+        if (o->b9d9 == 0) {
+            u32 rot = (~(o->flags9e4 << 4) & 0x8000) | 0x4000;
+            i32 i;
+            for (i = 0; i < 2; i++) {
+                if (NuSpecialExistsFn(&((TELEPORT *)o->techno)->doors[i]) != 0) {
+                    f32 height = o->lower_position.y - ((TELEPORT *)o->techno)->ends[i].y;
+                    f32 dy = NuFabs(height);
+                    if ((f64)dy < (f64)0.4f && (f64)NuVecXZDistSqr(&o->v80, &((TELEPORT *)o->techno)->ends[i], 0) < (f64)(0.35f * 0.35f)) {
+                        ((TELEPORT *)o->techno)->door_targets[i] = i == 0 ? -(u16)rot : (u16)rot;
+                        if (!(o->saved_pitch & (1 << i))) {
+                            o->saved_pitch |= (u16)(1 << i);
+                            GameAudio_PlaySfx(0x81, &o->v80, 0, 0);
+                            NewBuzzFrames((nupad_s *)o->p112c->pad, 2, 0);
+                        }
+                    } else if ((o->saved_pitch & (1 << i)) && !(o->saved_roll & (1 << i))) {
+                        o->saved_roll |= (u16)(1 << i);
+                        GameAudio_PlaySfx(0x82, &o->v80, 0, 0);
+                        NewBuzzFrames((nupad_s *)o->p112c->pad, 1, 0);
+                    }
+                }
+            }
+        }
+        switch (o->b9d9) {
+            case 1: {
+                blend = o->f98c - FRAMETIME;
+                o->f98c = blend;
+                if (blend <= 0.0f) {
+                    TELEPORT *t;
+                    nuvec_s *pa;
+                    nuvec_s *pb;
+                    blend = 1.0f;
+                    o->b9d9 = 0;
+                    FUN_00643ff0(o, &start, &end);
+                    FUN_00644080((char *)o, start, end);
+                    o->f98c = o->f998;
+                    t = (TELEPORT *)o->techno;
+                    pa = &t->points[start];
+                    pb = &t->points[end];
+                    (*(u16 *)&o->facing_angle) = o->yaw58 = o->u246 = (u16)NuAtan2D(pb->x - pa->x, pb->z - pa->z);
+                } else {
+                    blend = (f32)(1.0 - (f64)blend * 0.5);
+                }
+                {
+                    i32 ia;
+                    i32 ib;
+                    if (o->flags9e4 & 0x800) {
+                        ia = 1;
+                        ib = ia + 1;
+                    } else {
+                        ia = 2;
+                        ib = 1;
+                    }
+                    TELEPORT *t = (TELEPORT *)o->techno;
+                    nuvec_s *pa = &t->points[ia];
+                    nuvec_s *pb = &t->points[ib];
+                    o->position.x = (pb->x - pa->x) * blend + pa->x;
+                    o->position.y = (pb->y - pa->y) * blend + pa->y;
+                    o->position.z = (pb->z - pa->z) * blend + pa->z;
+                    o->velocity = v000;
+                }
+                break;
+            }
+            case 0: {
+                i32 done = 0;
+                TELEPORT *t;
+                nuvec_s *pa;
+                nuvec_s *pb;
+                nuvec_s tgt;
+                if (((i32 **)((struct CHARACTERMODEL_s *)o->p50)->model_data_b)[o->s9d0] == 0 ||
+                    CurrentAnim((ANIMPACKET_s *)o->anim_packet) == o->s9d0) {
+                    blend = o->f98c - FRAMETIME;
+                    o->f98c = blend;
+                    if (blend <= 0.0f) {
+                        o->f98c = 0.0f;
+                        o->b9db = (i8)0xff;
+                        done = 1;
+                        AlertSurroundingCreatures(o, &o->v80);
+                    }
+                }
+                blend = 1.0f - o->f98c / o->f998;
+                FUN_00643ff0(o, &start, &end);
+                t = (TELEPORT *)o->techno;
+                pa = &t->points[start];
+                pb = &t->points[end];
+                tgt.x = (pb->x - pa->x) * blend + pa->x;
+                tgt.y = (pb->y - pa->y) * blend + pa->y;
+                tgt.z = (pb->z - pa->z) * blend + pa->z;
+                SeekVec(&o->position, &o->position, &tgt, 10.0f);
+                o->velocity = v000;
+                o->position.y += blend * 0.0025f;
+                if (done) {
+                    t = (TELEPORT *)o->techno;
+                    if (!(t->sae & 4) && o->b9da == 0) {
+                        i32 idx = (o->flags9e4 & 0x800) ? 1 : 2;
+                        u32 m;
+                        o->b9da = 1;
+                        o->b9db = (i8)g_unk00933cc0;
+                        o->b9d9 = 1;
+                        o->f98c = 2.0f;
+                        pa = &t->points[idx];
+                        o->v8c = *pa;
+                        o->position = *pa;
+                        GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+                        m = ~(o->flags9e4 >> 11) & 1;
+                        if (o->saved_roll & (1 << m)) {
+                            return;
+                        }
+                        o->saved_roll |= 1 << m;
+                    } else {
+                        o->b24d = 0;
+                        o->velocity.y = -0.1f;
+                        t->active = 0;
+                        if (o->saved_roll == 3) {
+                            return;
+                        }
+                    }
+                    GameAudio_PlaySfx(0x82, &o->v80, 0, 0);
+                    NewBuzzFrames((nupad_s *)o->p112c->pad, 1, 0);
+                }
+                break;
+            }
+        }
+    } else {
+        TELEPORT *tgt;
+        Unk0062c540Target *target;
+        if (o->b24d == 0 || o->b257 != 0) {
+            return;
+        }
+        if (!(o->b1fc & 0x80) && o->use_action != 3) {
+            return;
+        }
+        if (!ObjLandReady(o)) {
+            if (ZipUpWallShuffleContext == -1 || o->b9db != ZipUpWallShuffleContext) {
+                if (!NetCharMatches((NetCharView *)o, g_unk00933cc0)) {
+                    return;
+                }
+            }
+        }
+        if (IsUnk0062bf50Clear((Unk0062bf50 *)o, 0x21)) {
+            TELEPORT *r = FUN_00643de0((TpFindObj *)o, 0.0f, 0);
+            if (r) {
+                FUN_0062c880((char *)o, (i32)(char *)r, 0x21);
+            }
+        }
+        target = FUN_0062c540((Unk0062c540Obj *)o);
+        if (!target) {
+            return;
+        }
+        tgt = FUN_00643de0((TpFindObj *)o, 0.0f, (TELEPORT *)target);
+        if (!tgt) {
+            return;
+        }
+        if (NetCharMatches((NetCharView *)o, g_unk00933cc0)) {
+            f32 rem = o->f98c - FRAMETIME;
+            o->f98c = rem;
+            if (rem <= 0.0f) {
+                o->b9db = (i8)0xff;
+                o->p9b0_9b0 = 0;
+            }
+        }
+        if (!arg2 && !(NetCharMatches((NetCharView *)o, g_unk00933cc0) && o->p9b0_9b0)) {
+            if (o->b1fc & 0x80) {
+                o->flags1310 |= 0x40;
+            }
+            return;
+        }
+        {
+            TELEPORT *t;
+            nuvec_s *pa;
+            nuvec_s *pb;
+            o->b9db = (i8)g_unk00933cc0;
+            o->techno = (struct TECHNO_s *)tgt;
+            tgt->active = 1;
+            o->b9e4_11 = g_unk00ad333c == 0;
+            PlayGruntSfx(o);
+            GameCam_Blend(0, 0.5f, 0.0f, 1);
+            if (o->b1fc & 0x80) {
+                Hint_SetComplete(g_unk00960dc0);
+                Hint_SetComplete(g_unk00936964);
+            }
+            o->s9d0 = g_unk00961a48;
+            o->b9d9 = 0;
+            o->b9da = 0;
+            FUN_00643ff0(o, &start, &end);
+            FUN_00644080((char *)o, start, end);
+            o->f98c = o->f998;
+            t = (TELEPORT *)o->techno;
+            pa = &t->points[start];
+            pb = &t->points[end];
+            (*(u16 *)&o->facing_angle) = (u16)NuAtan2D(pb->x - pa->x, pb->z - pa->z);
+            o->velocity = v000;
+            o->saved_pitch = 0;
+            o->saved_roll = 0;
+        }
+    }
+}
 
 // from lb1 gameapi/unk_0066c280.cpp
 i32 FUN_00644bc0(i16 *id) {
@@ -625,8 +865,6 @@ ADDGIZMOTYPE *Teleport_RegisterGizmo(i32 type_id) {
 void Unk_00644f90(void) {
 }
 
-#define NUSINAPPROX_LINKAGE static
-
 // from lb1 batman/aiactions_unk.cpp
 f32 NuSinApprox_00645000(i32 angle) {
     f32 x;
@@ -652,4 +890,56 @@ f32 NuSinApprox_00645000(i32 angle) {
     x7 = x5 * x2;
     x9 = x7 * x2;
     return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+extern "C" nuvec_s ShadNorm;
+
+void NewTerrPlatformsOff(void);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+
+#define TELEPORT_RESET_INLINE(pos, mid, side, angle, x_rot, z_rot)                                                                         \
+    {                                                                                                                                      \
+        v.x = v.y = 0.0f;                                                                                                                  \
+        v.z = 0.3f;                                                                                                                        \
+        NuVecRotateY(&v, &v, angle);                                                                                                       \
+        NuVecAdd(&side, &mid, &v);                                                                                                         \
+        NuVecSub(&pos, &mid, &v);                                                                                                          \
+        NewTerrPlatformsOff();                                                                                                             \
+        f32 h = GameShadow(NULL, &pos, 0.2f, -1);                                                                                          \
+        f32 d;                                                                                                                             \
+        if (h != 2000000.0f && (d = NuFabs(h - pos.y)) < 0.2f) {                                                                           \
+            pos.y = h + 0.005f;                                                                                                            \
+            FindAnglesZX(&ShadNorm, &x_rot, &z_rot);                                                                                       \
+        } else {                                                                                                                           \
+            x_rot = z_rot = 0;                                                                                                             \
+        }                                                                                                                                  \
+    }
+
+// from lb1 gameapi/unk_0066c250.cpp
+void Teleports_Reset(void *world_ptr, void *unused, void *progress_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    TELEPORTPROGRESS *progress = (TELEPORTPROGRESS *)progress_ptr;
+    TELEPORT *t = world->teleports;
+    nuvec_s v;
+    if (t == NULL) {
+        return;
+    }
+    for (i32 i = 0; i < world->teleport_count; i++, t++) {
+        t->active = 0;
+        t->visible = 1;
+        t->enabled = 1;
+        for (i32 k = 0; k < 2; k++) {
+            t->rot_e4[k] = t->rot_e4[k + 2] = 0;
+        }
+        TELEPORT_RESET_INLINE(t->points[0], t->ends[0], t->points[1], t->saa, t->s16c, t->s170);
+        TELEPORT_RESET_INLINE(t->points[3], t->ends[1], t->points[2], t->sac, t->s16e, t->s172);
+        t->f174 = 0.0f;
+        if (progress != NULL && i < 32) {
+            i32 word = i / 32;
+            u32 bit = 1 << (i % 32);
+            t->visible = (progress->visible[word] & bit) != 0;
+            t->enabled = (progress->enabled[word] & bit) != 0;
+        }
+    }
 }

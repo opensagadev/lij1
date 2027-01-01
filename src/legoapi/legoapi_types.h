@@ -1831,7 +1831,7 @@ struct STATUSPACKET_s {                                                         
         u8 unknown_0014[0x8];
 
         struct {
-            u8 pad14_18[0x4];
+            void (*area_callback)(struct area_data_s *area);
             void *completed_callback;
         };
     }; // 0x0014
@@ -2355,27 +2355,32 @@ struct GIZSPINNER_s {                       // size 0x30c
         };
     }; // 0x070
 
-    f32 animation_speed;            // 0x078
-    u16 rotation;                   // 0x07c
-    u16 target_rotation;            // 0x07e
-    u16 previous_rotation;          // 0x080
-    u16 initial_rotation;           // 0x082
-    u32 state_flags;                // 0x084
-    u8 unknown_088;                 // 0x088
-    i8 room_index;                  // 0x089
-    u8 state;                       // 0x08a
-    u8 type;                        // 0x08b
-    u16 angle_offset;               // 0x08c
-    u8 unknown_008e[0x2];           // 0x008e
-    f32 spin_timer;                 // 0x090
-    f32 radius;                     // 0x094
-    f32 height_offset;              // 0x098
-    f32 half_extent;                // 0x09c
-    f32 ground_height;              // 0x0a0
-    u8 unknown_00a4[0x4];           // 0x00a4
-    u8 output_count;                // 0x0a8
-    u8 unknown_00a9[0x1];           // 0x00a9
-    u16 flags;                      // 0x0aa
+    f32 animation_speed;   // 0x078
+    u16 rotation;          // 0x07c
+    u16 target_rotation;   // 0x07e
+    u16 previous_rotation; // 0x080
+    u16 initial_rotation;  // 0x082
+    u32 state_flags;       // 0x084
+    u8 unknown_088;        // 0x088
+    i8 room_index;         // 0x089
+    u8 state;              // 0x08a
+    u8 type;               // 0x08b
+    u16 angle_offset;      // 0x08c
+    u8 unknown_008e[0x2];  // 0x008e
+    f32 spin_timer;        // 0x090
+    f32 radius;            // 0x094
+    f32 height_offset;     // 0x098
+    f32 half_extent;       // 0x09c
+    f32 ground_height;     // 0x0a0
+    u8 unknown_00a4[0x4];  // 0x00a4
+    u8 output_count;       // 0x0a8
+    u8 unknown_00a9[0x1];  // 0x00a9
+
+    union {
+        u16 flags;        // 0x0aa
+        i16 signed_flags; // 0x0aa
+    };
+
     i16 platform_id;                // 0x0ac
     u8 unknown_00ae[0x2];           // 0x00ae
     struct GIZSPINNERARM_s arms[8]; // 0x0b0
@@ -2388,7 +2393,7 @@ struct GIZSPINNER_s {                       // size 0x30c
     f32 output_pause_duration;        // 0x2d4
     f32 animation_points[9];          // 0x2d8
     struct GAMEANTINODE_s *anti_node; // 0x2fc
-    u8 unknown_0300[0xc];             // 0x0300
+    struct nuhspecial_s own_special;  // 0x300
 };
 
 struct GAMEANTINODE_s {          // size 0x38

@@ -1139,13 +1139,8 @@ struct Unklb1x006f6410Obj;
 
 void FUN_0066da50(char *, Unklb1x006f6410Obj *);
 
-static __declspec(noinline) void FUN_006bbfa0(char *p, Unklb1x006f6410Obj *o) {
+static void FUN_006bbfa0(char *p, Unklb1x006f6410Obj *o) {
     FUN_0066da50(p, o);
-}
-
-// Keeps FUN_006bbfa0 alive and static: its callers are not known.
-void Unk_InlineUser_006bbfa0(char *p, Unklb1x006f6410Obj *o) {
-    FUN_006bbfa0(p, o);
 }
 
 static __declspec(noinline) i32 FUN_006bbfb0(i32 *value) {
@@ -1172,7 +1167,7 @@ i32 Unk_006bbfd0(void) {
     return PCDeviceHardwareVertexProcessingPC;
 }
 
-static __declspec(noinline) void FUN_006bbfe0(i32 value) {
+static void FUN_006bbfe0(i32 value) {
     NuShaderManagerSetfv(0x11, (void *)value);
 }
 
@@ -1313,13 +1308,6 @@ static void FUN_006bc190(i32 *s) {
     dat_00b10e1c = s[9];
     dat_00b10e20 = s[10];
     dat_00b10e24 = s[11];
-}
-
-void Unk_InlineUser_006bc040(f32 *p) {
-    FUN_006bc040((i32 *)(p + 0x10));
-    FUN_006bc0b0((i32 *)(p + 4));
-    FUN_006bc120((i32 *)(p + 0x28));
-    FUN_006bc190((i32 *)(p + 0x1c));
 }
 
 struct NuTexMat16 {
@@ -1537,14 +1525,8 @@ void Unk_InlineUser_006bc380(u32 mode) {
     FUN_006bc380(mode + 1);
 }
 
-static __declspec(noinline) void PcDisplaySetHandlerMaterial(i32 material) {
+static void PcDisplaySetHandlerMaterial(i32 material) {
     g_unk029ddcd0 = material;
-}
-
-// Keeps PcDisplaySetHandlerMaterial alive and static: its callers are not
-// known.
-void Unk_InlineUser_006bc620(i32 material) {
-    PcDisplaySetHandlerMaterial(material);
 }
 
 i32 Unk_006bc630(void) {
@@ -1623,7 +1605,9 @@ static void FUN_006bc6d0(i32 mode, u32 arg) {
 struct Unk6bc810 {
     i32 enabled;
     i32 color;
-    f32 f8, fc, f10, f14;
+    f32 f8;
+    f32 fc;
+    f32 f10;
 };
 
 void Unk_006bc7f0(void) {
@@ -1656,29 +1640,23 @@ static void FUN_006bc810(Unk6bc810 *t, i32 zero) {
 
 struct Unklb1x006e5de0State {
     Unk6bc810 tex;
-    i32 f18;
 };
 
 extern i32 g_unk00972da8;
 extern Unklb1x006e5de0State g_unk029ddcd4;
 
-static __declspec(noinline) void Unk_lb1x006e5de0(const Unklb1x006e5de0State *src) {
+static void FUN_006bc900(const Unklb1x006e5de0State *src) {
     g_unk029ddcd4 = *src;
     if (g_unk00972da8 == 0) {
         FUN_006bc810(&g_unk029ddcd4.tex, 0);
     }
 }
 
-static __declspec(noinline) void Unk_006bc950(i32 value) {
+static void Unk_006bc950(i32 value) {
     if (g_unk00972da8 != value) {
         g_unk00972da8 = value;
         FUN_006bc810(&g_unk029ddcd4.tex, value);
     }
-}
-
-// Keeps Unk_006bc950 alive and static: its callers are not known.
-void Unk_InlineUser_006bc950(i32 value) {
-    Unk_006bc950(value);
 }
 
 void Unk_006bc970(void) {
@@ -3339,6 +3317,300 @@ VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline, i32 key_col
         NuQFntAtlasReadPS(font, texture_id, flags, plane, buffer, end);
     }
     return font;
+}
+
+#define RNDR_MAX(a, b) ((a) > (b) ? (a) : (b))
+
+struct NuRndrMtlLightFlags {
+    u8 pad0[0x26c];
+    u32 flags; // 0x26c
+};
+
+i32 NuTexAnm_GetUnk00978324(void);
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void FUN_006c2dd0(f32 *p) {
+    f32 col[4];
+    f32 vec[4];
+    f32 *light = 0;
+    f32(*lights)[4] = (f32(*)[4])g_unk00b10d98;
+    FUN_006bc040((i32 *)(p + 0x10));
+    FUN_006bc0b0((i32 *)(p + 4));
+    FUN_006bc120((i32 *)(p + 0x28));
+    FUN_006bc190((i32 *)(p + 0x1c));
+    if ((((NuRndrMtlLightFlags *)g_unk029ddcd0)->flags & 0x1000) > 0) {
+        if (PCDeviceHardwareVertexProcessingPC >= 4) {
+            NuShaderManagerSetfv(0x76, lights[6]);
+        }
+    } else {
+        light = lights[3];
+        if (PCDeviceHardwareVertexProcessingPC >= 4) {
+            NuShaderManagerSetfv(0x23, lights[0]);
+        } else {
+            NuShaderManagerSetfv(3, lights[0]);
+            NuShaderManagerSetfv(4, lights[1]);
+            NuShaderManagerSetfv(5, lights[2]);
+            NuShaderManagerSetfv(6, lights[3]);
+            NuShaderManagerSetfv(7, lights[4]);
+            NuShaderManagerSetfv(8, lights[5]);
+        }
+        f32 *extra = NuTexAnm_GetUnk00978324() != 0 ? lights[6] : lights[0];
+        if (PCDeviceHardwareVertexProcessingPC >= 4) {
+            NuShaderManagerSetfv(0x76, extra);
+        }
+    }
+    if (light != 0) {
+        col[0] = RNDR_MAX(lights[0][0], RNDR_MAX(lights[1][0], lights[2][0]));
+        col[1] = RNDR_MAX(lights[0][1], RNDR_MAX(lights[1][1], lights[2][1]));
+        col[2] = RNDR_MAX(lights[0][2], RNDR_MAX(lights[1][2], lights[2][2]));
+        col[3] = 1.0f;
+    } else {
+        col[0] = col[1] = col[2] = col[3] = 1.0f;
+    }
+    p[3] = (f32)(col[0] * (f64)0.3f + col[1] * (f64)0.59f + col[2] * (f64)0.11f);
+    NuShaderManagerSetfv(1, p);
+    NuShaderManagerSetfv(0x49, p + 0x34);
+    if (PCDeviceHardwareVertexProcessingPC != 4 && light != 0) {
+        NuVec4Add((NUVEC4 *)vec, (NUVEC4 *)light, (NUVEC4 *)(light + 4));
+        NuVec4Add((NUVEC4 *)vec, (NUVEC4 *)vec, (NUVEC4 *)(light + 8));
+        NuVecNorm((NUVEC *)vec, (NUVEC *)vec);
+        NuShaderManagerSetfv(0x4c, vec);
+        NuShaderManagerSetfv(0x4b, col);
+    }
+}
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void FUN_006c30e0(const Unklb1x006e5de0State *src) {
+    FUN_006bc900(src);
+}
+
+struct Unk006c63a0Obj {
+    i32 Get();
+};
+
+struct RndrMaterial6cc840 {
+    u8 pad0[0x3c];
+    i32 f3c; // 0x3c
+    u32 f40; // 0x40
+    u8 pad44[0x74 - 0x44];
+    i16 f74; // 0x74
+    u8 pad76[0x80 - 0x76];
+    f32 f80; // 0x80
+    f32 f84; // 0x84
+    f32 f88; // 0x88
+    f32 f8c; // 0x8c
+    u8 pad90[0x99 - 0x90];
+    u8 f99; // 0x99
+    u8 pad9a[0xb8 - 0x9a];
+    i32 fb8; // 0xb8
+    i32 fbc; // 0xbc
+    i32 fc0; // 0xc0
+    u8 padc4[0xe8 - 0xc4];
+    i32 fe8; // 0xe8
+    u8 padec[0x1f0 - 0xec];
+    u32 f1f0; // 0x1f0
+    i16 f1f4; // 0x1f4
+    u8 pad1f6[0x268 - 0x1f6];
+    u32 f268; // 0x268
+    u32 f26c; // 0x26c
+    u32 f270; // 0x270
+    u8 pad274[0x2bc - 0x274];
+    IDirect3DVertexDeclaration9 *f2bc; // 0x2bc
+};
+
+struct ShaderUniformRecord {
+    const char *vertex_name;   // 0x00
+    const char *fragment_name; // 0x04
+    u32 pad08[2];
+    u32 stage_mask;     // 0x10
+    i32 register_index; // 0x14
+    i32 binding_scope;  // 0x18
+    f32 values[16];     // 0x1c
+};
+
+struct RndrTexState006ec890;
+struct ShaderPair;
+extern i32 g_unk00972e24;
+struct nueffecttex_s;
+struct Unk006c0df0Obj;
+struct Unklb1x006efb70Mtl;
+extern ShaderUniformRecord ShaderUniformRecords[119];
+extern RndrTexState006ec890 *g_rndr_tex_state_last;
+extern void *g_unk00b1bd00;
+extern i32 g_unk029dde44;
+extern i32 g_unk029dde48;
+extern i32 g_unk029dde4c;
+extern i32 g_unk029dde50;
+extern i32 g_unk029dde54;
+extern i32 g_unk029dde58;
+extern i32 g_unk029dde60;
+extern i32 g_unk029dde64;
+extern void *g_unk029dde74;
+extern void *g_unk029dde78;
+extern void *g_unk029dde7c;
+extern i32 g_unk029dde80;
+extern i32 g_unk029dde88;
+extern nueffecttex_s *g_unk029ddcf8;
+extern u8 g_unk00920825;
+extern i32 g_unk009cc3c0;
+extern NUVEC4 g_unk009732e0;
+char *Unk_0066a6b0(i32 index);
+void NuShaderManagerBindShader(ShaderPair *shader);
+void FUN_006c0da0(Unk006c0df0Obj *tex);
+void FUN_006c63c0(Unklb1x006efb70Mtl *mtl);
+struct Unk6c6510Obj;
+void FUN_006c6510(Unk6c6510Obj *mtl);
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void FUN_006cc840(RndrMaterial6cc840 *o) {
+    f32(*lights)[4] = (f32(*)[4])g_unk00b10d98;
+    char *p = Unk_0066a6b0(o->f1f4);
+    g_unk00b1bd00 = o;
+    PcDisplaySetHandlerMaterial((i32)o);
+    g_rndr_tex_state_last = (RndrTexState006ec890 *)-1;
+    g_unk00972e24 = -1;
+    bool generic = false;
+    if (o->f1f0 & 0x100000) {
+        NuShaderManagerBindShader(0);
+        PCDeviceSetVertexDeclaration((IDirect3DVertexDeclaration9 *)g_unk029dde74);
+        void **sh = (void **)g_unk029dde48;
+        if (o->f99 != 0x97) {
+            sh = (void **)g_unk029dde44;
+        }
+        FUN_006bdb60(sh);
+        if (g_unk00920825 == 0 || PCDeviceHardwareVertexProcessingPC != 4) {
+            NUMTX transposed;
+            NuMtxTranspose(&transposed, &PcGeometryViewProjectionMatrix);
+            PCDeviceSetVertexShaderConstantsF(0, &transposed.m00, 4);
+            NuMtxTranspose(&transposed, &PcGeometryViewMatrix);
+            PCDeviceSetVertexShaderConstantsF(0xc, &transposed.m00, 4);
+            PCDeviceSetVertexShaderConstantsF(0x30, ShaderUniformRecords[69].values, 1);
+        }
+        PCDeviceSetPixelShaderConstantsF(0, ShaderUniformRecords[68].values, 1);
+        if (o->f99 == 0x97) {
+            FUN_006c0da0((Unk006c0df0Obj *)g_unk029ddcf8);
+            if (g_unk029ddcf8) {
+                PCDeviceSetTexture(0, *(void **)g_unk029ddcf8);
+            } else {
+                PCDeviceSetTexture(0, 0);
+            }
+            PCDeviceSetSamplerState(0, 1, 3);
+            PCDeviceSetSamplerState(0, 2, 3);
+            PCDeviceSetSamplerState(0, 7, 0);
+            PCDeviceSetTexture(1, NuTextureGetDimensions(g_unk029dde80)->d3dtex);
+        } else {
+            i32 id = o->f74 ? (i32)o->f74 : o->fb8;
+            if (id) {
+                PCDeviceSetTexture(0, NuTextureGetDimensions(o->f74 ? (i32)o->f74 : o->fb8)->d3dtex);
+            }
+        }
+    } else if (o->f1f0 & 0x200000) {
+        FUN_006bbfa0(p, (Unklb1x006f6410Obj *)o);
+        NuShaderManagerBindShader(0);
+        PCDeviceSetVertexShader(0);
+        PCDeviceSetPixelShader(0);
+        g_nutex_029ddcc8 = 0;
+        g_nutex_029ddccc = 0;
+        PCDeviceSetVertexDeclaration((IDirect3DVertexDeclaration9 *)g_unk029dde78);
+        void **sh = g_unk009cc3c0 && (o->f268 & 0xf) ? (void **)g_unk029dde4c : (void **)g_unk029dde50;
+        FUN_006bdb60(sh);
+        if (PCDeviceHardwareVertexProcessingPC != 4) {
+            NUMTX transposed;
+            NuMtxTranspose(&transposed, &PcGeometryViewProjectionMatrix);
+            PCDeviceSetVertexShaderConstantsF(0, &transposed.m00, 4);
+            NuMtxTranspose(&transposed, &PcGeometryViewMatrix);
+            PCDeviceSetVertexShaderConstantsF(0xc, &transposed.m00, 4);
+            PCDeviceSetVertexShaderConstantsF(0x30, ShaderUniformRecords[69].values, 1);
+        }
+        PCDeviceSetPixelShaderConstantsF(0, ShaderUniformRecords[68].values, 1);
+        i32 id = o->f74 ? (i32)o->f74 : o->fb8;
+        if (id) {
+            PCDeviceSetTexture(0, NuTextureGetDimensions(o->f74 ? (i32)o->f74 : o->fb8)->d3dtex);
+        }
+    } else if (o->f270 & 0x2000) {
+        PCDeviceSetVertexDeclaration(o->f2bc);
+        if (PCDeviceHardwareVertexProcessingPC != 4) {
+            PcUpdateGeometryCameraOrigin(&PcGeometryViewMatrix, &PcGeometryProjectionMatrix);
+            PCDeviceSetVertexShaderConstantsF(0x10, ShaderUniformRecords[17].values, 4);
+        }
+        NuShaderManagerBindShader(0);
+        FUN_006bdb60((void **)g_unk029dde60);
+    } else if (o->f99 == 0xab) {
+        NuShaderManagerBindShader(0);
+        g_nutex_029ddcc8 = 0;
+        g_nutex_029ddccc = 0;
+        FUN_006bdb60((void **)g_unk029dde64);
+        PCDeviceSetVertexDeclaration((IDirect3DVertexDeclaration9 *)g_unk029dde7c);
+        f32 c[4];
+        c[0] = o->f80;
+        c[1] = o->f84;
+        c[2] = o->f88;
+        c[3] = o->f8c;
+        PCDeviceSetVertexShaderConstantsF(0x5f, c, 1);
+        i32 id = o->f74 ? (i32)o->f74 : o->fb8;
+        if (id) {
+            PCDeviceSetTexture(0, NuTextureGetDimensions(((Unk006c63a0Obj *)o)->Get())->d3dtex);
+        }
+        if (NuTextureGetDimensions(o->fe8)) {
+            PCDeviceSetTexture(1, NuTextureGetDimensions(o->fe8)->d3dtex);
+        }
+    } else if (o->f3c != 0) {
+        PCDeviceSetVertexDeclaration(o->f2bc);
+        if (o->f99 == 0xa8) {
+            NuShaderManagerBindShader(0);
+            FUN_006bdb60((void **)g_unk029dde54);
+            if (PCDeviceHardwareVertexProcessingPC != 4) {
+                PcUpdateGeometryCameraOrigin(&PcGeometryViewMatrix, &PcGeometryProjectionMatrix);
+                PCDeviceSetVertexShaderConstantsF(0x10, ShaderUniformRecords[17].values, 4);
+            }
+        } else {
+            generic = true;
+        }
+    } else {
+        PCDeviceSetVertexDeclaration(o->f2bc);
+        if (o->f99 == 0xa8) {
+            NuShaderManagerBindShader(0);
+            FUN_006bdb60((void **)g_unk029dde58);
+        } else {
+            generic = true;
+        }
+    }
+    if (generic) {
+        NuShaderManagerBindShader((ShaderPair *)p);
+        FUN_006bbfa0(p, (Unklb1x006f6410Obj *)o);
+    }
+    if (o->f99 == 0xa8) {
+        PCDeviceSetTexture(0, NuTextureGetDimensions(o->fb8)->d3dtex);
+        if (PCDeviceHardwareVertexProcessingPC >= 4) {
+            PCDeviceSetTexture(1, NuTextureGetDimensions(o->fbc)->d3dtex);
+            PCDeviceSetTexture(2, NuTextureGetDimensions(o->fc0)->d3dtex);
+        }
+    }
+    if ((o->f26c & 0x1000) > 0u) {
+        if (PCDeviceHardwareVertexProcessingPC >= 4) {
+            NuShaderManagerSetfv(0x76, lights[6]);
+        }
+    } else {
+        if (PCDeviceHardwareVertexProcessingPC >= 4) {
+            NuShaderManagerSetfv(0x23, lights[0]);
+        } else {
+            NuShaderManagerSetfv(3, lights[0]);
+            NuShaderManagerSetfv(4, lights[1]);
+            NuShaderManagerSetfv(5, lights[2]);
+            NuShaderManagerSetfv(6, lights[3]);
+            NuShaderManagerSetfv(7, lights[4]);
+            NuShaderManagerSetfv(8, lights[5]);
+        }
+        f32 *extra = NuTexAnm_GetUnk00978324() != 0 ? lights[6] : lights[0];
+        if (PCDeviceHardwareVertexProcessingPC >= 4) {
+            NuShaderManagerSetfv(0x76, extra);
+        }
+    }
+    g_unk029dde88 = 0;
+    NuShaderManagerSetfv(0x4a, &g_unk009732e0.x);
+    Unk_006bc950((o->f40 & 0xf) == 2);
+    FUN_006c63c0((Unklb1x006efb70Mtl *)o);
+    FUN_006c6510((Unk6c6510Obj *)o);
 }
 
 struct PcEffectTextureInfo {

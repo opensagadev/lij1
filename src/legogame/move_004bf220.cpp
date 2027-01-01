@@ -115,6 +115,8 @@
 #include "legoapi/actions/character/transform.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+#define UAT(p, o, T) (*(T *)((char *)(p) + (o)))
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 i32 Glide_Start(GAMEOBJECT *object) {

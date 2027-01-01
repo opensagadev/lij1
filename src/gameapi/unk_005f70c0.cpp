@@ -155,6 +155,147 @@ void Doors_SetLastDoor(DOOR_s *door) {
     }
 }
 
+struct HIDOORLEVEL_s {
+    u8 pad0[0x64 - 0x0];
+    u32 flags; // 0x64
+    u8 pad68[0xab - 0x68];
+    i8 area_index; // 0xab
+};
+
+extern i32 g_unk00933c08;
+struct HIDOORLEVEL_s;
+extern LEVELDATA *NewLData;
+extern i32 g_unk00933cc0;
+extern i32 g_unk00933cc4;
+extern GameObject_s *Player[8];
+struct MISSIONDATA_s;
+typedef struct MISSIONDATA_s MISSIONDATA;
+struct MISSIONSYS_s;
+typedef struct MISSIONSYS_s MISSIONSYS;
+MISSIONDATA *Mission_Active(MISSIONSYS *ms);
+
+// from lb1 nu2api/numath/nuinline_scalar_unk.h
+static f32 NuFabs(f32 f) {
+    u32 bits = *(u32 *)&f & 0x7fffffff;
+    return *(f32 *)&bits;
+}
+
+extern "C" i32 NuPtInPoly(NUVEC *pnt, NUVEC *t0, NUVEC *t1, NUVEC *t2, NUPLANE *plane);
+extern DoorCheckCallback g_unklb1x00aca074;
+void FUN_005f7430(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object, i32 mode);
+
+// from lb1 nu2api/numath/nutrig_unk.h
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+// from lb1 gameapi/doors_unk.cpp
+void Doors_Check(WORLDINFO_s *world, GameObject_s *object) {
+    DOOR_s *door;
+    NUVEC previous;
+    NUVEC current;
+    NUVEC previous_offset;
+    NUVEC current_offset;
+    NUVEC intersection;
+    NUVEC block_normal;
+    f32 centre_height;
+    f32 previous_distance;
+    f32 current_distance;
+    f32 ratio;
+    i32 index;
+    i32 direction;
+    i32 two_players;
+    if ((*(char *)&object->b257) != 0 || (g_unk00933c08 != -1 && object->character_context == g_unk00933c08) || NewLData != NULL ||
+        (g_unk00933cc0 != -1 && object->character_context == g_unk00933cc0) ||
+        (g_unk00933cc4 != -1 && object->character_context == g_unk00933cc4)) {
+        return;
+    }
+    door = WORLD->doors;
+    if (door == NULL || (object->flags1f8 & 0x40000) != 0) {
+        return;
+    }
+    two_players = Player[0] != NULL && (Player[0]->flags1fc & 0x80) != 0 && Player[1] != NULL && (Player[1]->flags1fc & 0x80) != 0;
+    centre_height = (object->bottom1488 + object->top148c) * object->origin_scale * 0.5;
+    previous.x = object->start_pos.x;
+    previous.y = object->start_pos.y + centre_height;
+    previous.z = object->start_pos.z;
+    current.x = object->pos.x;
+    current.y = object->pos.y + centre_height;
+    current.z = object->pos.z;
+    for (index = 0; index < WORLD->door_count; ++index, ++door) {
+        if ((door->flags & 4) != 0 || door->active != 0) {
+            continue;
+        }
+        if (Mission_Active(NULL) != NULL && door->level != world->level_idx) {
+            continue;
+        }
+        NuVecSub(&previous_offset, &previous, &door->pos);
+        NuVecSub(&current_offset, &current, &door->pos);
+        previous_distance = NuVecDot(&door->normal, &previous_offset);
+        current_distance = NuVecDot(&door->normal, &current_offset);
+        if (previous_distance < 0.0f && current_distance >= 0.0f) {
+            direction = 1;
+        } else if ((door->flags & 1) == 0 && previous_distance >= 0.0f && current_distance < 0.0f) {
+            direction = 2;
+        } else {
+            continue;
+        }
+        previous_distance = NuFabs(previous_distance);
+        current_distance = NuFabs(current_distance);
+        ratio = previous_distance / (current_distance + previous_distance);
+        intersection.x = previous.x + (current.x - previous.x) * ratio;
+        intersection.y = previous.y + (current.y - previous.y) * ratio;
+        intersection.z = previous.z + (current.z - previous.z) * ratio;
+        if (NuPtInPoly(&intersection, &door->point0, &door->point1, &door->point3, &door->plane) == 0 &&
+            NuPtInPoly(&intersection, &door->point1, &door->opposite_midpoint, &door->point3, &door->plane) == 0) {
+            continue;
+        }
+        if ((object->flags1fc & 0x80) != 0 || ((door->flags & 0x20) != 0 && ((door->flags & 0x10) == 0 || two_players))) {
+            i32 blocked = 0;
+            if (g_unklb1x00aca074 != NULL) {
+                blocked = g_unklb1x00aca074(world, door, object);
+            }
+            if (!blocked) {
+                FUN_005f7430(world, door, object, 1);
+                return;
+            }
+        }
+        if (!(NuFabs(door->normal.y) < NuSinApprox(0x1555))) {
+            return;
+        }
+        object->pos = object->start_pos;
+        block_normal = door->normal;
+        if (direction == 2) {
+            NuVecRotateY(&block_normal, &block_normal, 0x8000);
+        }
+        (*(struct nuvec_s *)&object->move_x).x = (*(struct nuvec_s *)&object->move_x).x - block_normal.x * 10.0;
+        (*(struct nuvec_s *)&object->move_x).z = (*(struct nuvec_s *)&object->move_x).z - block_normal.z * 10.0;
+        return;
+    }
+}
+
 extern "C" i32 Text_ExpandButtonString(char *input, char *output);
 
 void FUN_005f7d30(char *input, char *output);
@@ -221,6 +362,48 @@ void Door_Activate(GIZMO *gizmo, i32 value) {
     door->active = value == 0;
 }
 
+i8 door_gizmotype_id = -1;
+
+// from lb1 gameapi/doors_unk.cpp
+ADDGIZMOTYPE *Door_RegisterGizmo(i32 type_id) {
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = "Door";
+    addtype.prefix = "";
+    addtype.progress_size = 0;
+    addtype.fns.get_max_gizmos_fn = Door_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = Door_AddGizmos;
+    addtype.fns.early_update_fn = NULL;
+    addtype.fns.late_update_fn = NULL;
+    addtype.fns.draw_fn = NULL;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = Door_GetGizmoName;
+    addtype.fns.get_output_fn = Door_GetOutput;
+    addtype.fns.get_output_name_fn = Door_GetOutputName;
+    addtype.fns.get_num_outputs_fn = Door_GetNumOutputs;
+    addtype.fns.activate_fn = Door_Activate;
+    addtype.fns.activate_rev_fn = NULL;
+    addtype.fns.set_visibility_fn = NULL;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = NULL;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = NULL;
+    addtype.fns.get_best_bolt_target_fn = NULL;
+    addtype.fns.bolt_hit_fn = NULL;
+    addtype.fns.allocate_progress_data_fn = NULL;
+    addtype.fns.clear_progress_fn = NULL;
+    addtype.fns.store_progress_fn = NULL;
+    addtype.fns.reset_fn = NULL;
+    addtype.fns.reserve_buffer_space_fn = NULL;
+    addtype.fns.load_fn = NULL;
+    addtype.fns.pre_load_fn = NULL;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = NULL;
+    door_gizmotype_id = type_id;
+    return &addtype;
+}
+
 // Partial view of a menu; only the fields this file touches.
 struct MENU_s {
     u8 pad0[0xa];
@@ -264,6 +447,155 @@ void MenuDrawGotoDoor(MENU_s *menu) {
     }
 }
 
+typedef struct nugspline_s { // size 0xc
+    i16 length;              // 0x0
+    i16 pt_size;             // 0x2
+    char *name;              // 0x4
+    NUVEC *pts;              // 0x8
+} NUGSPLINE;
+
+struct HIDOORLEVEL_s;
+
+extern GameObject_s *Player[8];
+extern LEVELDATA *NewLData;
+struct AIPACKET_s;
+void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *obj, struct AIPACKET_s *packet, i32 checks, i32 ground);
+void Player_ClearContext(GameObject_s *object, i32 mode);
+void Player_ResetContexts(GameObject_s *object);
+i32 SetObjOnSurface(GameObject_s *o, i32 mode);
+int qrand(void);
+struct GAMECAMERA_s;
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+i32 FUN_005fd4f0(i32 *key);
+extern i32 g_unk00accd5c;
+struct CUTINFO_s;
+struct cutsys_s;
+void *NewCutScene(CUTINFO_s *info, struct cutsys_s *system, char *name);
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+extern void *g_unk00ace90c;
+extern "C" void NewGameMode(void);
+i32 Door_DestinationLevel(DOOR_s *door);
+extern i32 FreePlay;
+extern "C" LEVELDATA_s *Area_FindStatusLevel(AREADATA_s *area, i32 *index);
+extern i32 ChallengeMode;
+
+struct PLAYERPROGRESS_s {
+    i32 coins;          // 0x00
+    u16 helmet;         // 0x04
+    u8 active;          // 0x06
+    u8 weapon_out;      // 0x07
+    u8 hitpoints;       // 0x08
+    u8 saved_hitpoints; // 0x09
+    u8 jump_variant;    // 0x0a
+    u8 padb;            // 0x0b
+    f32 powerup_time;   // 0x0c
+    i32 attract_count;  // 0x10
+};
+typedef struct PLAYERPROGRESS_s PLAYERPROGRESS;
+extern PLAYERPROGRESS PlayerProgress[8];
+extern i32 g_unk00acce00;
+extern i32 Door_NextSock;
+void Door_SetCutCam(DOOR_s *door);
+extern u32 ResetBits;
+void Hub_ActivateDoorMenu(WORLDINFO_s *world, DOOR_s *door, HIDOORLEVEL_s **level);
+extern i32 g_unk00accd60;
+extern DoorCallback g_unk00acce14;
+
+// from lb1 gameapi/doors_unk.cpp
+void FUN_005f7430(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object, i32 mode) {
+    HIDOORLEVEL_s *level;
+    void *cutscene;
+    i32 dest;
+    i32 i;
+
+    if (door->flags & 0x10) {
+        if (Player[0] == NULL || !(Player[0]->flags1fc & 0x80) || Player[1] == NULL || !(Player[1]->flags1fc & 0x80)) {
+            return;
+        }
+    }
+    if ((*(HIDOORLEVEL_s **)&NewLData) != NULL) {
+        return;
+    }
+    if ((u16)door->level != 0xffff) {
+        if (object != NULL && door->level == world->level_idx && (door->flags & 0x20) &&
+            ((struct nugspline_s *)door->spline)->length >= 6) {
+            nuvec_s *pts = ((struct nugspline_s *)door->spline)->pts;
+            object->pos = ((struct nugspline_s *)door->spline)->pts[4];
+            (*(struct nuvec_s *)&object->vel_x).z = (*(struct nuvec_s *)&object->vel_x).x = 0.0f;
+            if (door->teleport_out == 1) {
+                (*(u16 *)&object->angle5a) = (*(u16 *)&object->angle58) = (*(u16 *)&object->angle246) =
+                    NuAtan2D(pts[5].x - pts[4].x, pts[5].z - pts[4].z);
+                Player_ClearContext(object, 1);
+                Player_ResetContexts(object);
+                SetObjOnSurface(object, 0);
+            } else {
+                (*(u16 *)&object->angle5a) = (*(u16 *)&object->angle58) = (*(u16 *)&object->angle246) = qrand();
+                (*(struct nuvec_s *)&object->vel_x).y = 0.0f;
+                (*(i8 *)&object->b24d) = 0;
+            }
+            return;
+        }
+        NuStrCpy(DoorExitName, door->name);
+        cutscene = NULL;
+        if (door->cutscene != NULL && FUN_005fd4f0((i32 *)door->cutscene) == 0) {
+            cutscene = door->cutscene;
+        } else {
+            g_unk00accd5c = 0;
+        }
+        if (cutscene != NULL) {
+            if (g_unk00accd5c != 0) {
+                ((void *(*)(void *, void *, char *, i32))NewCutScene)(
+                    cutscene, ((struct cutsys_s *)WorldInfo_CurrentlyActive()->cutscene_sys), NULL, 0);
+            } else {
+                g_unk00ace90c = cutscene;
+                StartDoorPositions();
+                NewGameMode();
+            }
+            goto done;
+        }
+        dest = Door_DestinationLevel(door);
+        if (dest != world->level_idx) {
+            (*(HIDOORLEVEL_s **)&NewLData) = (HIDOORLEVEL_s *)&LDataList[dest];
+            if (FreePlay != 0 && ((*(HIDOORLEVEL_s **)&NewLData)->flags & 0x80)) {
+                (*(HIDOORLEVEL_s **)&NewLData) = (HIDOORLEVEL_s *)Area_FindStatusLevel(WORLD->area, NULL);
+                if ((*(HIDOORLEVEL_s **)&NewLData) != NULL) {
+                    if (ChallengeMode != 0) {
+                        ChallengeMode = 4;
+                    }
+                } else {
+                    (*(HIDOORLEVEL_s **)&NewLData) = (HIDOORLEVEL_s *)&LDataList[dest];
+                }
+            }
+        } else {
+            StartDoorPositions();
+            NewGameMode();
+            for (i = 0; i < 8; i++) {
+                if (Player[i] != NULL) {
+                    PlayerProgress[i].jump_variant = Player[i]->jump_variant_state == 1;
+                    PlayerProgress[i].saved_hitpoints = (*(char *)&Player[i]->b257) ? 4 : Player[i]->shield_state;
+                }
+            }
+            g_unk00acce00 = 1;
+        }
+    done:
+        Door_NextSock = door->next_sock;
+        Door_SetCutCam(door);
+    }
+    ResetBits |= 8;
+    level = (*(HIDOORLEVEL_s **)&NewLData);
+    if (level != NULL && (void *)level != (void *)world->current_level) {
+        if (world->area != NULL && ((*(u32 *)&world->area->flags7c) & 0x40) && !(level->flags & 0x1000000)) {
+            Hub_ActivateDoorMenu(world, door, (HIDOORLEVEL_s **)&NewLData);
+        } else if (level->area_index == world->area_idx) {
+            g_unk00accd60 = 1;
+        }
+    }
+    Door_Last = door;
+    if (g_unk00acce14 != NULL) {
+        g_unk00acce14(world, door);
+    }
+}
+
 #define MINICAM_COMMAND_SPLINE 17
 
 #define MINICAM_COMMAND_ROLL_RATE 15
@@ -297,12 +629,6 @@ void MenuDrawGotoDoor(MENU_s *menu) {
 #define MINICAM_COMMAND_MODE 6
 
 // TCS layout, from saga-pc nu2api/nu3d/nuspline.h
-typedef struct nugspline_s { // size 0xc
-    i16 length;              // 0x0
-    i16 pt_size;             // 0x2
-    char *name;              // 0x4
-    NUVEC *pts;              // 0x8
-} NUGSPLINE;
 
 #define MINICAM_MODE_SPLINE 2
 

@@ -221,6 +221,23 @@ i32 FadeSystem::AddFade(FadeBase *fade) {
     return 1;
 }
 
+extern i32 g_unk00ad33f0;
+extern f32 g_unk00ad3758;
+
+i32 FadeSystem::SetFade(FADETYPE const &type, u32 frames) {
+    FADETYPE fade = type;
+    if (fade.type != -1 && fades[fade.type] != NULL) {
+        if (g_unk00ad33f0 == 1 || g_unk00ad33f0 == 2 || g_unk00ad3758 > 0.0f) {
+            fade.type = 3;
+        }
+        current = fade.type;
+        mask = frames;
+        return 1;
+    }
+    current = -1;
+    return 0;
+}
+
 void Fade::Init(FADEINFO_s *info) {
     this->info = info;
 }

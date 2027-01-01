@@ -1185,7 +1185,8 @@ struct ClassObject { // size 0xc
 struct SplineObjectList : public CSList<SplineObject> {};
 
 struct EdClassInterface {
-    EdClassInterface();
+    EdClassInterface() : object_class(NULL) {
+    }
 
     virtual ~EdClassInterface() {
     }
@@ -1197,7 +1198,9 @@ struct EdClassInterface {
 };
 
 struct SplineHelper : public EdClassInterface { // size 0x20
-    SplineHelper();
+
+    SplineHelper() : unknown_08(-1), auto_generate_points(1) {
+    }
 
     virtual ~SplineHelper() {
     }
@@ -1239,14 +1242,16 @@ struct SplineHelper : public EdClassInterface { // size 0x20
     i32 Unk_00775890(char *name, SplineObject **found, i32 capacity);
 };
 
-struct KnotHelper { // size 0x14
-    virtual void Unk00();
+struct KnotHelper : public EdClassInterface { // size 0x14
+
+    KnotHelper() {
+    }
+
     virtual void Unk04();
     virtual i32 GetObjectCount();
     virtual void Unk0c();
     virtual void Unk10();
     virtual void Unk14();
-    EdClass *object_class;
     EdRef *position_member;    // 0x08
     EdRef *in_tangent_member;  // 0x0c
     EdRef *out_tangent_member; // 0x10
@@ -1255,8 +1260,8 @@ struct KnotHelper { // size 0x14
     virtual void DestroyObject(void *object, i32 flags);
 };
 
-extern SplineHelper theSplineHelper;
-extern KnotHelper theKnotHelper;
+SplineHelper theSplineHelper;
+KnotHelper theKnotHelper;
 
 void Unk76c430(void);
 
@@ -2284,9 +2289,6 @@ Unk00776180::Unk00776180() : unknown_0c(0), unknown_10(0), unknown_14(0), unknow
 
 void SplineHelper::Unk54(i32 a, i32 b) {
     GeneratePoints(a, b);
-}
-
-SplineHelper::SplineHelper() {
 }
 
 SceneObjectHelper::SceneObjectHelper() : show_hidden_wire(1) {
@@ -3892,6 +3894,303 @@ Unk007a4660Entry *Unk_00779fa0(const Unk007a4660Entry *key, Unk007a4660Entry *fi
     }
     *found = 0;
     return first;
+}
+
+struct Unklb1x007a4590Value {
+    Unklb1x007a4590Value() : unknown_04(0), unknown_08(0) {
+    }
+
+    u32 unknown_04;
+    u32 unknown_08;
+};
+
+struct Unklb1x007a4590Entry {
+    Unklb1x007a4590Entry(u32 k, const Unklb1x007a4590Value &v) : key(k), value(v) {
+    }
+
+    u32 key;
+    Unklb1x007a4590Value value;
+};
+
+extern Unklb1x007a4590Entry g_unk02a13df0[0x100];
+extern i32 g_unk02a13de8;
+
+// from lb1 gameapi/edtools/edtoolsall_unk.cpp
+static inline Unklb1x007a4590Entry *Unk007a4600Find(const Unklb1x007a4590Entry &key, u8 *found) {
+    return (struct Unklb1x007a4590Entry *)Unk_00779fa0((struct Unk007a4660Entry *)&key, (struct Unk007a4660Entry *)g_unk02a13df0,
+                                                       g_unk02a13de8, found);
+}
+
+extern "C" void NudxFw_D3DBeginCriticalSection(void);
+extern "C" void PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements, IDirect3DVertexDeclaration9 **decl);
+extern "C" void NudxFw_D3DEndCriticalSection(void);
+
+// from lb1 gameapi/edtools/edtoolsall_unk.cpp
+i32 FUN_0077a010(i32 a, i32 b) {
+    u32 descriptor = a;
+    i32 *stride = (i32 *)b;
+    u8 found = 0;
+    Unklb1x007a4590Entry key(descriptor, Unklb1x007a4590Value());
+    Unklb1x007a4590Entry *record = Unk007a4600Find(key, &found);
+    if (!found) {
+        D3DVERTEXELEMENT9 elements[24];
+        i32 position;
+        i32 normal;
+        i32 tangent;
+        i32 binormal;
+        i32 diffuse;
+        i32 specular;
+        i32 texture_mode;
+        i32 half_texture_mode;
+        i32 weights;
+        i32 colour2;
+        i32 skinned;
+        i32 instanced;
+        i32 element_count;
+        i32 offset;
+        i32 offset1;
+        PCByteCopy(record + 1, record, (g_unk02a13de8 - (record - g_unk02a13df0)) * sizeof(*record));
+        ++g_unk02a13de8;
+        if (descriptor & 0x10000000) {
+            position = 2;
+        } else {
+            position = descriptor & 1;
+        }
+        if ((descriptor & 8) != 0 || (descriptor & 0x880000) != 0) {
+            normal = 2;
+        } else {
+            normal = (descriptor >> 2) & 1;
+        }
+        if ((descriptor & 0x20) != 0 || (descriptor & 0x1000000) != 0) {
+            tangent = 2;
+        } else {
+            tangent = (descriptor >> 4) & 1;
+        }
+        if ((descriptor & 0x80) != 0 || (descriptor & 0x2000000) != 0) {
+            binormal = 2;
+        } else {
+            binormal = (descriptor >> 6) & 1;
+        }
+        diffuse = (descriptor >> 8) & 1;
+        specular = (descriptor & 0x600) != 0;
+        if ((descriptor >> 27) & 1) {
+            texture_mode = 0;
+        } else {
+            texture_mode = (descriptor >> 11) & 7;
+        }
+        if ((descriptor >> 27) & 1) {
+            half_texture_mode = (descriptor >> 11) & 7;
+        } else {
+            half_texture_mode = 0;
+        }
+        weights = (descriptor & 0x8000) ? 2 : (descriptor >> 14) & 1;
+        colour2 = (descriptor & 0x20000) ? 2 : (descriptor >> 16) & 1;
+        instanced = (descriptor >> 22) & 1;
+        skinned = (descriptor >> 26) & 1;
+        element_count = 0;
+        offset = 0;
+        offset1 = 0;
+        switch (position) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 0);
+                ++element_count;
+                offset += 12;
+                break;
+            case 2:
+                PCVertexElementFill(&elements[element_count], 1, offset, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 0);
+                ++element_count;
+                offset1 = 12;
+                PCVertexElementFill(&elements[element_count], 2, 0, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 1);
+                ++element_count;
+                break;
+        }
+        switch (normal) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_NORMAL, 0);
+                ++element_count;
+                offset += 12;
+                break;
+            case 2:
+                if (PCDeviceHardwareVertexProcessingPC > 1) {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_UBYTE4N, 0, D3DDECLUSAGE_NORMAL, 0);
+                    ++element_count;
+                    offset += 4;
+                } else {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_NORMAL, 0);
+                    ++element_count;
+                    offset += 4;
+                }
+                break;
+        }
+        switch (tangent) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_TANGENT, 0);
+                ++element_count;
+                offset += 12;
+                break;
+            case 2:
+                if (PCDeviceHardwareVertexProcessingPC > 1) {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_UBYTE4N, 0, D3DDECLUSAGE_TANGENT, 0);
+                    ++element_count;
+                    offset += 4;
+                } else {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_TANGENT, 0);
+                    ++element_count;
+                    offset += 4;
+                }
+                break;
+        }
+        switch (binormal) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_TANGENT, 1);
+                ++element_count;
+                offset += 12;
+                break;
+            case 2:
+                if (PCDeviceHardwareVertexProcessingPC > 1) {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_UBYTE4N, 0, D3DDECLUSAGE_TANGENT, 1);
+                    ++element_count;
+                    offset += 4;
+                } else {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_TANGENT, 1);
+                    ++element_count;
+                    offset += 4;
+                }
+                break;
+        }
+        if (diffuse) {
+            PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_COLOR, 0);
+            ++element_count;
+            offset += 4;
+        }
+        if (specular) {
+            PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_COLOR, 1);
+            ++element_count;
+            offset += 4;
+        }
+        switch (texture_mode) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 8;
+                break;
+            case 2:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 16;
+                break;
+            case 3:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 16;
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 1);
+                ++element_count;
+                offset += 8;
+                break;
+            case 4:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 16;
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_TEXCOORD, 1);
+                ++element_count;
+                offset += 16;
+                break;
+        }
+        switch (half_texture_mode) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT16_2, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 4;
+                break;
+            case 2:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT16_4, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 8;
+                break;
+            case 3:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT16_4, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 8;
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT16_2, 0, D3DDECLUSAGE_TEXCOORD, 1);
+                ++element_count;
+                offset += 4;
+                break;
+            case 4:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT16_4, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 8;
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT16_4, 0, D3DDECLUSAGE_TEXCOORD, 1);
+                ++element_count;
+                offset += 8;
+                break;
+        }
+        switch (weights) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_BLENDWEIGHT, 0);
+                ++element_count;
+                offset += 8;
+                break;
+            case 2:
+                if (PCDeviceHardwareVertexProcessingPC > 1) {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_UBYTE4N, 0, D3DDECLUSAGE_BLENDWEIGHT, 0);
+                    ++element_count;
+                    offset += 4;
+                } else {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_BLENDWEIGHT, 0);
+                    ++element_count;
+                    offset += 4;
+                }
+                break;
+        }
+        switch (colour2) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_BLENDINDICES, 0);
+                ++element_count;
+                offset += 12;
+                break;
+            case 2:
+                if (PCDeviceHardwareVertexProcessingPC > 1) {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_UBYTE4, 0, D3DDECLUSAGE_BLENDINDICES, 0);
+                    ++element_count;
+                    offset += 4;
+                } else {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_BLENDINDICES, 0);
+                    ++element_count;
+                    offset += 4;
+                }
+                break;
+        }
+        if (skinned) {
+            if (PCDeviceHardwareVertexProcessingPC > 1) {
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_UBYTE4N, 0, D3DDECLUSAGE_TEXCOORD, 6);
+                ++element_count;
+                offset += 4;
+            } else {
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_TEXCOORD, 6);
+                ++element_count;
+                offset += 4;
+            }
+            PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_TEXCOORD, 7);
+            ++element_count;
+            offset += 4;
+        }
+        switch (instanced) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 1, offset1, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 1);
+                ++element_count;
+                break;
+        }
+        PCVertexElementFill(&elements[element_count], 0xff, 0, D3DDECLTYPE_UNUSED, 0, 0, 0);
+        record->key = descriptor;
+        NudxFw_D3DBeginCriticalSection();
+        PCDeviceCreateVertexDeclaration(elements, (IDirect3DVertexDeclaration9 **)&record->value.unknown_04);
+        NudxFw_D3DEndCriticalSection();
+        record->value.unknown_08 = offset;
+    }
+    if (stride != NULL) {
+        *stride = record->value.unknown_08;
+    }
+    return record->value.unknown_04;
 }
 
 LevelEditor theLevelEditor;

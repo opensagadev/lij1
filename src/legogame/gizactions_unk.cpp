@@ -491,20 +491,25 @@ static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
     GameAnimSet_EvaluateState(force->anim_set);
 }
 
-u64 Cheats_CheckFlags(u64 flags);
+i32 Cheats_CheckFlags(u32 flags);
 
 extern "C" f32 SeekValF(f32 current, f32 target, f32 rate);
-extern f32 g_unklb1x0093e24c;
+extern f32 g_unk00910c2c;
+
+struct ForceUser {
+    u8 pad0[0x123c];
+    f32 power_time; // 0x123c
+};
 
 static f32 ForceUpdateSpeed(GIZFORCE_s *force, GameObject_s *object) {
     f32 target = 1.0f;
     if (force != NULL) {
         target = 1.0f;
-        if (object != NULL && (Cheats_CheckFlags(0x400000) != 0 || *(f32 *)((u8 *)object + 0x1278) > 0.0f)) {
+        if (object != NULL && (Cheats_CheckFlags(0x400000) != 0 || ((ForceUser *)object)->power_time > 0.0f)) {
             target = 3.0f;
         }
     }
-    return SeekValF(force->animation_speed, target, g_unklb1x0093e24c);
+    return SeekValF(force->animation_speed, target, g_unk00910c2c);
 }
 
 static void GizForce_PlayForwardsFn(GIZFORCE_s *force) {

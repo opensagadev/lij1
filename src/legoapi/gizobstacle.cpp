@@ -216,7 +216,6 @@ typedef struct GIZOBSTACLEPROGRESS_s {
     u32 a60[4];     // 0x60, flags bit 18
     u32 a70[4];     // 0x70, flags bit 19
     u32 a80[4];     // 0x80, flags bit 20
-    u32 a90[4];     // 0x90, flags90 bit 21 and f80 > 0
 } GIZOBSTACLEPROGRESS;
 
 i32 GizObstacles_GetMaxGizmos(void *world_ptr);
@@ -1589,8 +1588,6 @@ struct addgizmotype_s *GizObstacles_RegisterGizmo(i32 type_id) {
 // from lb1 gameapi/unk_005b6c50.cpp
 void Unk_005aac90(void) {
 }
-
-#define NUSINAPPROX_LINKAGE static
 
 // from lb1 batman/aiactions_unk.cpp
 f32 NuSinApprox_005aacc0(i32 angle) {

@@ -380,6 +380,41 @@ void FUN_006c2720(f32 a, RndrQ4 q) {
     }
 }
 
+void FUN_006ec8b0(i32 mtl, f32 *centre);
+void FUN_0066a370(i32 a, i32 b, i32 c, void *d);
+struct FaceOnVec_6c2c90;
+extern FaceOnVec_6c2c90 NuDisplayHandlerTint; // the tint
+extern i32 g_unk00972e24;
+extern f32 g_unk029df418;
+
+// Tells the shaders whether the lighting is switched off.
+static void SetUnlit(i32 unlit) {
+    if (unlit != g_unk00972e24) {
+        g_unk029df418 = unlit == 1 ? 1.0f : 0.0f;
+        NuShaderManagerSetfv(0x63, &g_unk029df418);
+        g_unk00972e24 = unlit;
+    }
+}
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void NuRndrSetFaceOnState(f32 *p) {
+    RndrQ4 tint = *(RndrQ4 *)&NuDisplayHandlerTint;
+    f32 a = p[15];
+    f32 b = p[14];
+    f32 centre[3];
+    FUN_006c2720(a, tint);
+    SetUnlit((i32)b != 1);
+    centre[0] = p[3];
+    centre[1] = p[7];
+    centre[2] = p[11];
+    FUN_006ec8b0((i32)g_unk029ddcd0, centre);
+    p[15] = 1.0f;
+    p[14] = 0.0f;
+    FUN_0066a370(0x11, 0, 1, p);
+    p[15] = a;
+    p[14] = b;
+}
+
 struct Unk6ebe80Mat {
     char pad0[0x40];
     u32 attribs;
@@ -1682,6 +1717,92 @@ extern f32 g_unk009737c4;
 
 f32 Unk_006c4640(void) {
     return g_unk009737c4;
+}
+
+struct ShadowSceneSlot { // size 0x240
+    u8 pad0[0x3c];
+    i32 has_shadow_lights; // 0x3c
+    u8 pad40[0x4c - 0x40];
+    void *first_light;   // 0x4c
+    u32 *dynamic_lights; // 0x50
+    i32 dynamic_count;   // 0x54
+    u8 pad58[0x240 - 0x58];
+};
+
+struct Unk710380Light;
+
+class NuShadowLightManagerUnk {
+  public:
+    Unk710380Light *first;
+    Unk710380Light *items[32];
+    i32 count;
+};
+
+extern u32 *NuDisplayListStreamCursor;
+extern i32 g_unk029f2300;
+extern i32 g_unk029e0a68;
+extern ShadowSceneSlot g_unk029e4e98[];
+extern NuShadowLightManagerUnk nuspecial_shadow_manager;
+extern i32 g_unk00920814;
+extern u8 g_shadowsEnabled;
+extern i32 g_shadowMethod;
+extern u32 g_unk029ddc08[32];
+extern u8 g_unk029ddd02;
+void FUN_00710380(Unk710380Light *light, char **cursor, i32 arg, void **arr, i32 *out);
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void Unk_006c4650(void) {
+    i32 idx;
+    i32 i;
+    i32 n;
+    u32 *mem;
+    u32 extra;
+
+    *NuDisplayListStreamCursor = (*NuDisplayListStreamCursor + 0xf) & 0xfffffff0;
+    mem = NuDisplayListStreamCursor;
+    extra = g_unk029f2300;
+    idx = -1;
+    for (i = 0; i != g_unk029e0a68; i++) {
+        if (g_unk029e4e98[i].has_shadow_lights) {
+            idx = i;
+            break;
+        }
+    }
+    if (idx == -1 && g_unk00920814 < 2) {
+        idx = 0;
+    }
+    if (idx != -1) {
+        i32 any = nuspecial_shadow_manager.first != 0 || nuspecial_shadow_manager.count != 0;
+        if (any) {
+            n = 0;
+            for (i = 0; i != nuspecial_shadow_manager.count; i++) {
+                i32 count = 0;
+                FUN_00710380(nuspecial_shadow_manager.items[i], (char **)mem, extra, (void **)&g_unk029ddc08[n], &count);
+                n += count;
+            }
+            if (nuspecial_shadow_manager.first && g_shadowsEnabled && g_shadowMethod == 2) {
+                i32 count = 0;
+                FUN_00710380(nuspecial_shadow_manager.first, (char **)mem, extra, &g_unk029e4e98[idx].first_light, &count);
+                if (count == 0) {
+                    g_unk029e4e98[idx].first_light = 0;
+                }
+            } else {
+                g_unk029e4e98[idx].first_light = 0;
+            }
+            g_unk029e4e98[idx].dynamic_lights = g_unk029ddc08;
+            g_unk029e4e98[idx].dynamic_count = n;
+            g_unk029e4e98[idx].has_shadow_lights = (n > 0 || g_unk029e4e98[idx].first_light != 0) ? 1 : 0;
+        } else {
+            g_unk029e4e98[idx].has_shadow_lights = 0;
+        }
+    }
+    if (g_unk00920814 == 1 && idx != -1) {
+        g_unk029ddd02 = 1;
+        if (g_unk029e4e98[idx].dynamic_count > 0) {
+            return;
+        }
+    }
+    g_unk029ddd02 = 0;
 }
 
 int Unk_ReturnZero_006c47f0(void) {

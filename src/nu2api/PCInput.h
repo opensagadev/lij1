@@ -327,6 +327,15 @@ struct PC_INPUT_MOUSE_RUNTIME { // size 0x68
             u8 pad4c_58[0xc];
             i32 custom_bindings_active_58;
         };
+
+        struct { // the scan for any input, unknown_49 is its kinds
+            u32 scan_excluded;
+            i32 scan_skip_active;
+            i32 scan_value;
+            i32 scan_kind;
+            i32 scan_port;
+            i32 scan_cooldown;
+        };
     }; // 0x4c
 
     i32 custom_bindings_active; // 0x64

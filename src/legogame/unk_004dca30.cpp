@@ -16,6 +16,7 @@
 #include "lb1/gameapi/gameapi_types.h"
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/nu2api/nucore/numem.h"
+#include "lb1/legogame/leveldata_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -79,6 +80,13 @@ extern variptr_u characterbuffer_end;
 // from lb1 legogame/unk_004dbbc0.cpp
 i32 Unk_004dcc30(void) {
     return (*(i32 *)&characterbuffer_end) - (*(i32 *)&characterbuffer_base);
+}
+
+extern i32 g_unk00ad33f0;
+extern i32 g_unk00ad33f4;
+
+i32 FUN_004dcc40(void) {
+    return g_unk00ad33f0 == 1 && g_unk00ad33f4 == 1;
 }
 
 f32 FUN_004dcc60(i32 index) {
@@ -369,7 +377,7 @@ struct Unk004de2f0Obj {
     u8 padf;
 };
 
-extern i32 g_unk00918acc[1];
+extern i32 g_unk00918acc[2];
 extern f32 text3d_width;
 extern f32 g_unk00965310;
 extern f32 g_unk00acd9c4[2];
@@ -782,3 +790,599 @@ struct Unklb1x004e0d90Level {
 #define PLAYER(object) ((Unklb1x004e0d90Player *)(object))
 #define LEVEL (*(Unklb1x004e0d90Level **)((char *)WORLD + 0x12c))
 #define ACTIVE_MISSION (MissionSys->missions[MissionSys->active_mission->index])
+
+extern "C" f32 COINTOTAL_COINSIZE;
+extern f32 g_unk00918abc;
+extern f32 g_unk00918a38;
+extern f32 g_unk00918ac4;
+extern f32 g_unk009c472c[2];
+
+// from lb1 gameapi/unk_006334c0.cpp
+void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember_positions, f32 icon_phase, i32 red, i32 green, i32 blue) {
+    char text[32];
+    f32 size;
+    f32 x;
+    Text_MakeScore((u32)total, text);
+    size = g_unk00918abc * scale;
+    Text3DEx(text, 0.0f, y + g_unk00918a38, 1.0f, size, size, size, 0, red, green, blue, (u8)(i32)(icon_phase * 128.0));
+    size = COINTOTAL_COINSIZE * scale * NuSinApprox((i32)(icon_phase * 16384.0));
+    if (WORLD->lev_objs[g_unk00918acc[0]].active != 0) {
+        x = -(text3d_width * 0.5) - g_unk00918ac4 * scale;
+        if (remember_positions != 0) {
+            g_unk009c472c[0] = x;
+        }
+        DrawPanel3DObject(x, y, 1.0f, size, size, size, 0, 0, 0, &WORLD->lev_objs[g_unk00918acc[0]].special, 0, 1.0f);
+    }
+    i32 object = g_unk00918acc[1];
+    if (WORLD->lev_objs[object].active != 0) {
+        x = g_unk00918ac4 * scale + text3d_width * 0.5;
+        if (remember_positions != 0) {
+            g_unk009c472c[1] = x;
+        } else {
+            object = 0xe5;
+        }
+        DrawPanel3DObject(x, y, 1.0f, size, size, size, 0, 0, 0, &WORLD->lev_objs[object].special, 0, 1.0f);
+    }
+}
+
+extern "C" GameObject_s *g_unk00aae220;
+extern i32 g_unk009c4734;
+extern f32 g_unk00918a58;
+extern f32 g_unk00918a5c;
+extern f32 g_unk00918aec;
+extern u8 g_unk009b5593;
+i32 GetMenuID(void);
+i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *mtx, f32 alpha);
+
+// Draws the hearts of a character, in two rows after a boss icon.
+static void Panel_DrawHearts(GameObject_s *object, f32 x, f32 y, f32 scale, f32 size_factor, i32 alignment, f32 alpha, i32 pulse) {
+    i32 rows;
+    if (object->flags140c & 0x20000000) {
+        rows = g_unk009c4734 != 0;
+        g_unk009c4734 = 0;
+    } else {
+        rows = 0;
+    }
+    i32 icon = (object->p1158 != NULL) + 0xf6;
+    if (WORLD->lev_objs[icon].active == 0) {
+        return;
+    }
+    i32 current;
+    i32 count;
+    if (object->hitpoints > 0) {
+        current = object->current_hp;
+        count = object->hitpoints;
+        if (g_unk00aae220 != NULL && (object->flags1fc & 0x80)) {
+            i32 odd = count & 1;
+            current = current / 2 + (odd && count == current ? 0 : current & 1);
+            count = odd ? count / 2 + 1 : count / 2;
+        }
+    } else {
+        count = 1;
+        current = 1;
+    }
+    i32 dying = 0;
+    if (rows != 0 && count < 2) {
+        rows = 0;
+    }
+    if ((object->b24c == 0 || object->b24c == 1) && count > 1 && object->b257 != 0 && object->f1544 > 0.0f && object->f1544 < 1.0f) {
+        dying = 1;
+        current = (i32)((1.0f - object->f1544) * object->hitpoints);
+    }
+    f32 step = g_unk00918a58 * scale;
+    if (GetMenuID() == 4) {
+        if (g_unk009b5593 != 0) {
+            step = g_unk00918aec * step;
+        }
+    } else if (Game_OptionsSave != NULL && Game_OptionsSave->widescreen != 0) {
+        step = g_unk00918aec * step;
+    }
+    if (alignment == 0) {
+        if (rows != 0) {
+            x -= (count / 2 - 1) * step * 0.5;
+        } else {
+            x -= (count - 1) * step * 0.5;
+        }
+    } else if (alignment == 8) {
+        step = -step;
+    }
+    nuvec_s position;
+    nuvec_s size;
+    nuvec_s scaled;
+    numtx_s matrix;
+    position.y = PANEL3DMULY * y;
+    size.z = scaled.z = scale;
+    f32 start_x = x;
+    for (i32 i = 0; i < count; i++) {
+        f32 heart_alpha;
+        if (rows == 1 && i >= count / 2) {
+            rows = 2;
+            position.y -= g_unk00918a5c * scale;
+            x = start_x;
+        }
+        position.z = 1.001f;
+        size.x = size.y = scale;
+        if (i < current) {
+            heart_alpha = 1.0f;
+            if (pulse != 0 && dying == 0 && current > 0 && i == current - 1) {
+                f32 beat = i == 0 && current == 1 ? 0.5f : 0.2f;
+                beat = beat - NuFmod(g_unk00a90c38.time_elapsed, 0.5f) * 2.0 * beat;
+                beat = beat + 1.0;
+                size.x *= beat;
+                size.y *= beat;
+                position.z = 0.999f;
+            }
+        } else {
+            heart_alpha = 0.5f;
+        }
+        if (size_factor != 1.0f) {
+            scaled.x = size.x * size_factor;
+            scaled.y = size.y * size_factor;
+            NuMtxSetScale(&matrix, &scaled);
+        } else {
+            NuMtxSetScale(&matrix, &size);
+        }
+        position.x = PANEL3DMULX * x;
+        NuMtxTranslate(&matrix, &position);
+        heart_alpha = heart_alpha * alpha > (f64)0.99f ? (f64)0.99f : heart_alpha * alpha;
+        DrawPanel3DObjectMtx(&WORLD->lev_objs[icon].special, &matrix, heart_alpha);
+        x += step;
+    }
+}
+
+extern f32 g_unk00ac16a0;
+extern f32 g_unk00918af0;
+extern f32 g_unk00918af4;
+extern f32 g_unk00918af8;
+extern f32 g_unk00918afc;
+void DrawCharIcon(i32 id, f32 x, f32 y, f32 z, f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon, i32 unused);
+
+static i32 Panel_DrawBossHearts(GameObject_s *object) {
+    if (object != NULL && object->b257 == 0 && !(object->flags1fc & 0x80)) {
+        if (g_unk00ac16a0 == 0.0f) {
+            f32 alpha = statstime;
+            DrawCharIcon(object->type15b0, 0.0f, g_unk00918af8, 0.0f, g_unk00918afc, 0xd1, alpha, alpha, 1, 0);
+            Panel_DrawHearts(object, 0.0f, g_unk00918af0, g_unk00918af4, 1.0f, 0, alpha, 1);
+            return 1;
+        }
+        g_unk009c4734 = 0;
+    }
+    return 0;
+}
+
+i32 Unk_InlineUser_004e0cd0(GameObject_s *object) {
+    return Panel_DrawBossHearts(object);
+}
+
+extern f32 g_unk00918b08;
+extern f32 g_unk00938a80;
+
+void Panel_DrawCharIconRow(i16 *ids, u8 *dimmed, i32 count, i32 flags) {
+    if (g_unk00ac16a0 == 0.0f && count > 0) {
+        f32 alpha = statstime;
+        f32 scale = g_unk00918afc;
+        f32 spacing = g_unk00918b08;
+        f32 time = SuperStory != 0 ? 1.0f : minikittime;
+        i32 half = (count + 1) / 2;
+        f32 columns = (f32)half;
+        f32 left;
+        f32 right;
+        i32 angle = (i32)(time * -32768.0);
+        if (count & 1) {
+            f64 hidden = 1.0 - (NuCosApprox(-angle) + 1.0) * 0.5;
+            left = 0.0f - (g_unk00918b08 * 0.5 + (f64)0.4f - columns * (f64)0.05f) * hidden;
+            f32 steps = columns - 1.0f;
+            right = ((f64)0.4f - g_unk00918b08 * 0.5 - steps * (f64)0.05f) * hidden + g_unk00918b08;
+        } else {
+            f64 offset = ((f64)0.4f - columns * (f64)0.05f) * (1.0 - (NuCosApprox(-angle) + 1.0) * 0.5);
+            f32 centre = -g_unk00918b08 * 0.5;
+            left = centre - offset;
+            centre = g_unk00918b08 * 0.5;
+            right = offset + centre;
+        }
+        alpha = (1.0f - CurrentHintAlpha()) * alpha;
+        for (i32 i = 0; i < count; i++) {
+            f32 icon_alpha = (dimmed[i] != 0 ? 0.25f : 1.0f) * alpha;
+            if (i < half) {
+                DrawCharIcon(ids[i], left, g_unk00938a80, 0.0f, scale, 0xd1, icon_alpha, icon_alpha, 1, flags);
+                left -= spacing;
+            } else {
+                DrawCharIcon(ids[i], right, g_unk00938a80, 0.0f, scale, 0xd1, icon_alpha, icon_alpha, 1, flags);
+                right += spacing;
+            }
+        }
+    }
+}
+
+struct AREADATA_s {
+    u8 pad0[0x7c];
+    u32 flags; // 0x7c
+    u8 pad80[0x90 - 0x80];
+    u32 true_hero_targets[2]; // 0x90
+};
+
+extern i32 newgamecam;
+extern i32 g_unk00acc660;
+extern i32 g_unk00aab244;
+extern i16 g_unk009c50b0;
+extern u16 g_unk009c1f3c[2];
+
+void FUN_004dcd00(void) {
+    f32 target;
+    i32 freeplay;
+    u32 maximum;
+    i32 i;
+    if ((WORLD->current_level->flags & 2) == 0) {
+        return;
+    }
+    if (FadeSys.fade == 0.0f && CUTSTOPGAME == 0 && newgamecam == 0 &&
+        !(WORLD->area != 0 && (WORLD->area->flags & 0x40) != 0 && GameCam->mode == 4)) {
+        target = 1.0f;
+    } else {
+        target = 0.0f;
+    }
+    statstime = SeekLinearF(statstime, target, FRAMETIME);
+    if (SuperStory != 0) {
+        DrawMiniKitTime = 0.0f;
+        MiniKitScale = 1.0f;
+        BuildUpScale = 1.0f;
+        RedBrickScale = 1.0f;
+        DrawBuildUpTime = 0.0f;
+        builduptime = 0.0f;
+        redbrickslidetime = 0.0f;
+        DrawRedBrickTime = 0.0f;
+    } else {
+        if (ChallengeMode != 0) {
+            DrawMiniKitTime = 2.0f;
+        }
+        if (DrawMiniKitTime > 0.0f) {
+            DrawMiniKitTime -= FRAMETIME;
+        }
+        if (FadeSys.fade == 0.0f && CUTSTOPGAME == 0 && (Paused != 0 || NetPaused != 0 || DrawMiniKitTime > 0.0f) && screendump == 0) {
+            target = 1.0f;
+        } else {
+            target = 0.0f;
+        }
+        if (ChallengeMode != 0) {
+            f32 hint_alpha = CurrentHintAlpha();
+            if (hint_alpha > 0.0f) {
+                target *= 1.0f - hint_alpha;
+            }
+        }
+        minikittime = SeekLinearF(minikittime, target, FRAMETIME);
+        MiniKitScale = SeekLinearF(MiniKitScale, 1.0f, (f32)(5.0 * (f64)FRAMETIME));
+        if (ChallengeMode != 0) {
+            DrawBuildUpTime = 0.0f;
+            builduptime = 0.0f;
+            BuildUpScale = 1.0f;
+            RedBrickScale = 1.0f;
+            redbrickslidetime = 0.0f;
+            DrawRedBrickTime = 0.0f;
+        } else {
+            if (DrawRedBrickTime > 0.0f) {
+                DrawRedBrickTime -= FRAMETIME;
+            }
+            if (FadeSys.fade == 0.0f && CUTSTOPGAME == 0 &&
+                (Paused != 0 || (NetPaused != 0 && (g_unk00acc660 != 0 || (WORLD->i124 != -1 && Game.areas[WORLD->i124].flags7 & 1))) ||
+                 DrawRedBrickTime > 0.0f) &&
+                screendump == 0) {
+                target = 1.0f;
+            } else {
+                target = 0.0f;
+            }
+            redbrickslidetime = SeekLinearF(redbrickslidetime, target, FRAMETIME);
+            RedBrickScale = SeekLinearF(RedBrickScale, 1.0f, (f32)(5.0 * (f64)FRAMETIME));
+            if (DrawBuildUpTime > 0.0f) {
+                DrawBuildUpTime -= FRAMETIME;
+            }
+            if (FadeSys.fade == 0.0f && CUTSTOPGAME == 0 &&
+                (Paused != 0 || NetPaused != 0 || DrawBuildUpTime > 0.0f || g_unk00aab22c != 0) && screendump == 0) {
+                target = 1.0f;
+            } else {
+                target = 0.0f;
+            }
+            builduptime = SeekLinearF(builduptime, target, FRAMETIME);
+            freeplay = GAMEDEMO != 0 ? 0 : FreePlay;
+            if (WORLD->area != 0 && (WORLD->area->flags & 0x10) != 0) {
+                if ((g_unk00aab2e0 != 0 && Game.areas[WORLD->i124].done[freeplay] == 0) ||
+                    (g_unk00aab2e0 == 0 && Game.areas[WORLD->i124].done[0] == 0 && Game.areas[WORLD->i124].done[1] == 0)) {
+                    maximum = WORLD->area->true_hero_targets[freeplay];
+                    if (maximum > 0) {
+                        if (g_unk00aab22c == 0) {
+                            g_unk00aab244 = 0;
+                            if (Player[0] != 0 && ((struct COINPACKET_s *)Player[0]->score_multiplier) != 0) {
+                                g_unk00aab244 = (i32)((struct COINPACKET_s *)Player[0]->score_multiplier)->coins;
+                            }
+                            if (Player[1] != 0 && ((struct COINPACKET_s *)Player[1]->score_multiplier) != 0) {
+                                g_unk00aab244 += (i32)((struct COINPACKET_s *)Player[1]->score_multiplier)->coins;
+                            }
+                            if ((u32)g_unk00aab244 >= maximum) {
+                                BuildUpScale = 2.5f;
+                                g_unk00aab22c = 1;
+                                AddFancyMessage(TTab[g_unk009c50b0], 0.0f, 0.0f, 1.0f, 1.0f, 1, 0);
+                            }
+                        }
+                        BuildUpScale = SeekLinearF(BuildUpScale, 1.0f, (f32)(3.0 * (f64)FRAMETIME));
+                    }
+                }
+            }
+        }
+    }
+    if (SuperStory != 0 && (WORLD->current_level->flags & 0x2000) != 0) {
+        DrawCoinTotalTime = 1.0f;
+    }
+    if (DrawCoinTotalTime > 0.0f) {
+        DrawCoinTotalTime -= FRAMETIME;
+    }
+    if (FadeSys.fade == 0.0f && CUTSTOPGAME == 0 && (Paused != 0 || NetPaused != 0 || DrawCoinTotalTime > 0.0f) && screendump == 0) {
+        target = 1.0f;
+    } else {
+        target = 0.0f;
+    }
+    cointotaltime = SeekLinearF(cointotaltime, target, FRAMETIME);
+    CoinTotalScale = SeekLinearF(CoinTotalScale, 1.0f, (f32)(3.0 * (f64)FRAMETIME));
+    if (WORLD->area != 0 && (WORLD->area->flags & 0x40) != 0) {
+        target = (Paused != 0 || NetPaused != 0) && MenuAutosaveBusyCheck() == 0 ? 1.0f : 0.0f;
+        goldbricktime = SeekLinearF(goldbricktime, target, FRAMETIME);
+    } else {
+        goldbricktime = 0.0f;
+    }
+    Arcade_UpdatePanel(Paused != 0 || NetPaused != 0);
+    if (Paused == 0 && NetPaused == 0) {
+        g_unk009c1f3c[0] = (u16)(i32)((f64)g_unk009c1f3c[0] + (f64)FRAMETIME * 16384.0);
+        g_unk009c1f3c[1] = (u16)(i32)((f64)g_unk009c1f3c[1] + (f64)FRAMETIME * 16384.0);
+    }
+    for (i = 0; i < 2; ++i) {
+        target = 0.0f;
+        if (Paused == 0 && Player[i] != 0 && Player[i]->f120c <= 0.0f) {
+            target = 1.0f;
+        }
+        g_unk009c1f34[i] = SeekLinearF(g_unk009c1f34[i], target, FRAMETIME + FRAMETIME);
+    }
+}
+
+extern f32 g_unk00918aac;
+extern f32 g_unk00918ab0;
+extern f32 g_unk00918ab4;
+extern f32 g_unk00918ab8;
+
+void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0, i32 back0, i32 alternate0, i32 selecting0, i32 active1,
+                           i32 select1, f32 alpha1, i32 other1, i32 back1, i32 alternate1, i32 selecting1) {
+    if (FadeSys.fade != 0.0f) {
+        return;
+    }
+    const i32 active[2] = {active0, active1};
+    const i32 select[2] = {select0, select1};
+    const i32 other[2] = {other0, other1};
+    const i32 back[2] = {back0, back1};
+    const i32 alternate[2] = {alternate0, alternate1};
+    const f32 alpha[2] = {alpha0, alpha1};
+    GetMenuID();
+    const f32 max_width = g_unk00918ab8;
+    const i32 selecting[2] = {-1, -1};
+    const f32 spacing = g_unk00918ab0;
+    const i32 last_device = PcInput_GetCtrlStringPlayer();
+    for (i32 player = 0; player < 2; ++player) {
+        const i32 is_uc = (u32)NuPadGetPort(player) <= 3;
+        PcInput_SetCtrlStringPlayer(player);
+        f32 y = STATSPOSY;
+        i32 count = 0;
+        if (select[player] != -1) {
+            count = 1;
+        }
+        if (other[player] != -1) {
+            count++;
+        }
+        if (back[player] != -1) {
+            count++;
+        }
+        if (alternate[player] != -1) {
+            count++;
+        }
+        if (selecting[player] != -1) {
+            count++;
+        }
+        if (count == 5) {
+            y = (f32)(spacing * 3.5 + y);
+        } else if (count == 4) {
+            y = (f32)(spacing * 2.5 + y);
+        } else if (count == 3) {
+            y = (f32)(spacing * 1.5 + y);
+        } else if (count == 2) {
+            y = (f32)(spacing * 0.5 + y);
+        }
+        f32 x;
+        f32 x2;
+        i32 align;
+        if (player == 0) {
+            x = -g_unk00918aac;
+            align = 2;
+            x2 = -g_unk00918ab4;
+        } else {
+            x = g_unk00918aac;
+            align = 8;
+            x2 = g_unk00918ab4;
+        }
+        const f32 scale =
+            (f32)(NuSinApprox((u16)(i32)(NuFmod(g_unk00a90c38.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0)) * (f64)0.05f + 0.5);
+        if (active[player] == 0) {
+            continue;
+        }
+        y += spacing;
+        char text[256];
+        char label[256];
+        if (select[player] != -1) {
+            const i32 green = menu_flash != 0 ? 191 : 255;
+            y -= spacing;
+            NuStrCpy(text, "[[accept]]");
+            if (!is_uc) {
+                NuSPrintf(label, "%s ~0%s", TTab[select[player]], text);
+                SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, 0, green, 0, max_width, 1, NULL, 0,
+                            (u8)(i32)(alpha[player] * 128.0));
+            } else {
+                Text3DEx(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255, (u8)(i32)(alpha[player] * 128.0));
+                SmartTextEx(TTab[select[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f, align, 0, green, 0, max_width, 1, NULL, 0,
+                            (u8)(i32)(alpha[player] * 128.0));
+            }
+        }
+        if (alternate[player] != -1) {
+            y -= spacing;
+            i32 red;
+            i32 green;
+            i32 blue;
+            red = menu_flash != 0 ? g_unk00918aa0 : g_unk00918a94;
+            green = menu_flash != 0 ? g_unk00918aa4 : g_unk00918a98;
+            blue = menu_flash != 0 ? g_unk00918aa8 : g_unk00918a9c;
+            Text_ExpandButtonString("[O]", text);
+            if (!is_uc) {
+                NuSPrintf(label, "%s ~0%s", TTab[alternate[player]], text);
+                SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, red, green, blue, max_width, 1, NULL, 0,
+                            (u8)(i32)(alpha[player] * 128.0));
+            } else {
+                Text3D(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255);
+                SmartTextEx(TTab[alternate[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f, align, red, green, blue, max_width, 1, NULL, 0, 128);
+            }
+        }
+        if (other[player] != -1) {
+            y -= spacing;
+            const i32 red = menu_flash != 0 ? 192 : 255;
+            const i32 green = menu_flash != 0 ? 143 : 191;
+            Text_ExpandButtonString("[S]", text);
+            if (!is_uc) {
+                NuSPrintf(label, "%s ~0%s", TTab[other[player]], text);
+                SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, red, green, 0, max_width, 1, NULL, 0,
+                            (u8)(i32)(alpha[player] * 128.0));
+            } else {
+                Text3D(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255);
+                SmartTextEx(TTab[other[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f, align, red, green, 0, max_width, 1, NULL, 0,
+                            (u8)(i32)(alpha[player] * 128.0));
+            }
+        }
+        if (back[player] != -1) {
+            const i32 red = menu_flash != 0 ? 191 : 255;
+            y -= spacing;
+            NuStrCpy(text, "[[back]]");
+            if (!is_uc) {
+                NuSPrintf(label, "%s ~0%s", TTab[back[player]], text);
+                SmartTextEx(label, x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, red, 0, 0, max_width, 1, NULL, 0, (u8)(i32)(alpha[player] * 128.0));
+            } else {
+                Text3D(text, x, y, 1.0f, scale, scale, scale, 0, 255, 255, 255);
+                SmartTextEx(TTab[back[player]], x2, y, 1.0f, 0.4f, 0.4f, 0.4f, align, red, 0, 0, max_width, 1, NULL, 0, 128);
+            }
+        }
+        if (selecting[player] != -1) {
+            y -= spacing;
+            SmartTextEx(TTab[selecting[player]], x, y, 1.0f, 0.4f, 0.4f, 0.4f, align, menu_flash != 0 ? 196 : 255, 0,
+                        menu_flash != 0 ? 196 : 255, max_width, 1, NULL, 0, 128);
+        }
+    }
+    PcInput_SetCtrlStringPlayer(last_device);
+}
+
+struct SfxThingManager_004e4550 {
+    virtual void v00();
+    virtual void v04();
+    virtual void v08();
+    virtual void v0c();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1c();
+    virtual void v20();
+    virtual void v24();
+    virtual void Render(i32 pass); // 0x28
+};
+
+struct AREADATA_s;
+
+// The WorldMapBase of legogame/unk_00645200.cpp.
+struct WorldMapBase_004e4550 {
+    void FUN_006486c0(AREADATA_s *from, AREADATA_s *to, f32 time, i32 flags);
+    void FUN_00647de0(f32 dt);
+
+    u8 pad0[0x30];
+    i32 mode; // 0x30
+    i32 i34;  // 0x34
+    u8 pad38[0x390 - 0x38];
+    i32 fade_mode; // 0x390
+    u8 pad394[0x3e8 - 0x394];
+    f32 f3e8; // 0x3e8
+    f32 f3ec; // 0x3ec
+    u8 pad3f0[0x700 - 0x3f0];
+    i32 i700; // 0x700
+};
+
+extern WorldMapBase_004e4550 g_unk00ad33c0;
+extern "C" i32 g_unk0099561c;
+extern i32 g_unk00915eb0;
+extern "C" i32 StartupGameFlag0;
+extern "C" LEVELDATA_s *STATUS_LDATA;
+extern "C" LEVELDATA_s *TITLES_LDATA;
+extern i32 g_unk00ace83c;
+extern "C" f32 newgamealpha;
+extern struct PrimMtl *g_unk00ac161c;
+extern SfxThingManager_004e4550 *g_sfxThingManager;
+extern "C" i32 NuRndrBeginScene(i32 flags);
+extern "C" void NuRndrEndScene(void);
+extern "C" void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
+extern "C" void SetQFont2D(void);
+extern "C" void DrawPauseFade(void);
+void FUN_00613100(f32 scale);
+void DrawPanel(void);
+void FUN_006cc500(u32 type, u32 flags, PrimMtl *material);
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
+void NuPrimFlushCount(void);
+
+static i32 WorldMapActive(void) {
+    return g_unk0099561c == 0 && g_unk00915eb0 != 0;
+}
+
+static i32 WorldMapAllowed(void) {
+    return WorldMapActive() && StartupGameFlag0 != 0;
+}
+
+// from lb1 batman/unk_004dbbc0.cpp
+void FUN_004e4550(void) {
+    bool show = WorldMapAllowed() && (WORLD->current_level == STATUS_LDATA || (WORLD->current_level->flags & 0x400) != 0);
+    if (show && g_unk00ad33c0.mode != 1) {
+        g_unk00ad33c0.FUN_006486c0(WORLD->area, WORLD->area, 0.0f, 0);
+        f32 alpha = GAMEDEMO != 0 ? 1.0f : 0.8f;
+        g_unk00ad33c0.f3ec = 0.0f;
+        g_unk00ad33c0.f3e8 = alpha;
+    }
+    if (WorldMapActive() || WorldMapAllowed()) {
+        if (((g_unk00ad33c0.mode == 1 && g_unk00ad33c0.fade_mode != 2 && g_unk00ad33c0.i34 != 1) ? show : true) &&
+            (g_unk00ace83c == 0 || (g_unk00ad33c0.mode == 1 && g_unk00ad33c0.i34 == 1))) {
+            NuRndrBeginScene(1);
+            SetQFont2D();
+            FUN_00613100(1.0f);
+            g_unk00ad33c0.i700 = 0;
+            g_unk00ad33c0.FUN_00647de0(FRAMETIME);
+            NuRndrEndScene();
+        }
+    }
+    NuRndrBeginScene(1);
+    SetQFont2D();
+    FUN_00613100(1.0f);
+    NuRndrClear(0xe00, 0xff000000, 1.0f);
+    DrawPauseFade();
+    DrawPanel();
+    FadeSys.Update();
+    g_sfxThingManager->Render(0);
+    NuRndrEndScene();
+    FadeSys.Draw();
+    if (WORLD != NULL && WORLD->current_level == TITLES_LDATA) {
+        i32 colour = (i32)((1.0f - newgamealpha) * 255.0);
+        NuRndrBeginScene(1);
+        NuPrimPushCoordSystemInline(2);
+        FUN_006cc500(16, 5, g_unk00ac161c);
+        colour <<= 24;
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(0.0f, 0.0f, 0.0f);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(1.0f, 1.0f, 0.0f);
+        NuPrimFlushCount();
+        NuPrimPopCoordSystemInline();
+        NuRndrEndScene();
+    }
+}

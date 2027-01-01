@@ -91,6 +91,20 @@ struct Unk00648d80Area {
 
 extern "C" AREADATA_s *ADataList;
 
+struct AreaSaveEntry00648de0 {
+    u8 story_complete;
+    u8 freeplay_complete;
+    u8 complete;
+    char done;
+    u8 pad4[0x5 - 0x4];
+    u8 minikit_count;
+    u8 minikit_complete;
+    u8 red_brick_complete : 1;
+    u8 challenge_complete : 1;
+    u8 pad8[0xc - 0x8];
+    f32 time_trial_time; // 0xc
+};
+
 // from lb1 gameapi/unk_00648950.cpp
 i32 FUN_0061fcd0(Unk0061fcd0Obj *o, u32 mask, u32 value) {
     i32 i;
@@ -101,6 +115,25 @@ i32 FUN_0061fcd0(Unk0061fcd0Obj *o, u32 mask, u32 value) {
         }
     }
     return -1;
+}
+
+extern struct AREASAVE_s *Game_AreaSave;
+
+// from lb1 gameapi/unk_00648920.cpp
+extern "C" i32 Episode_IsComplete(EPISODEDATA *episode, i32 *count_out) {
+    i32 count = 0;
+    if (episode != NULL && Game_AreaSave != NULL) {
+        for (i32 i = 0; i < episode->regular_areas; i++) {
+            if (((AreaSaveEntry00648de0 *)Game_AreaSave)[episode->area_ids[i]].done != 0) {
+                count++;
+            }
+        }
+        if (count_out != NULL) {
+            *count_out = count;
+        }
+        return count == episode->regular_areas;
+    }
+    return 0;
 }
 
 extern "C" {}
@@ -115,20 +148,6 @@ extern "C" i32 Episode_FindByArea(i32 area) {
     }
     return -1;
 }
-
-struct AreaSaveEntry00648de0 {
-    u8 story_complete;
-    u8 freeplay_complete;
-    u8 complete;
-    char done;
-    u8 pad4[0x5 - 0x4];
-    u8 minikit_count;
-    u8 minikit_complete;
-    u8 red_brick_complete : 1;
-    u8 challenge_complete : 1;
-    u8 pad8[0xc - 0x8];
-    f32 time_trial_time; // 0xc
-};
 
 typedef struct AREASAVE_s {
     u8 done[2]; // 0x0

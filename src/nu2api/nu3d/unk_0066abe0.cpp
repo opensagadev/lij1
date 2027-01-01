@@ -365,6 +365,18 @@ i32 PC_SHADER_MATERIAL_FILTER::Unk_0066b050() {
     return (desc->flags1bc >> 11) & 1;
 }
 
+PC_SHADER_MATERIAL_FILTER::LayerWord PC_SHADER_MATERIAL_FILTER::GetLayerWord() {
+    LayerWord layers;
+    if (filtered) {
+        memset(&layers, 0, sizeof(layers));
+        layers.flags |= 0x1000;
+    } else {
+        memcpy(&layers, &desc->flags1b8, sizeof(layers));
+        layers.flags &= ~0x1c0;
+    }
+    return layers;
+}
+
 struct Unk0066b0a0Pair {
     u32 lo, hi;
 };

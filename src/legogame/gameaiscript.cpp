@@ -58,6 +58,248 @@
 #include "legoapi/render/core/gameliball.h"
 #include "legoapi/render/core/terrain.h"
 #include "legoapi/render/fx.h"
+
+struct GameObject_s;
+struct AIPATHCNX_s;
+struct AIPATHSYS_s;
+struct AICREATURE_s;
+struct AILOCATORSET_s;
+struct AIAREA_s;
+
+struct AILOCATOR_s {      // size 0x44
+    char name[0x10];      // 0x00
+    nuvec_s position;     // 0x10
+    i32 rotation;         // 0x1c
+    AIPATHINFO path_info; // 0x20
+    i32 rotation_offset;  // 0x3c
+    u8 pad40[4];          // 0x40
+};
+
+struct Unk_AIPacketObj {
+    GameObject_s *obj; // 0x0
+    u8 pad4[0x80 - 0x4];
+    nuvec_s collision_position; // 0x80
+    u8 pad8c[0x25c - 0x8c];
+};
+
+struct AIROW_s {
+    AIPATHINFO path_info;         // 0x00
+    nuvec_s position;             // 0x1c
+    i32 rotation;                 // 0x28
+    AIPATHCNX_s *next_connection; // 0x2c
+    u8 next_direction;            // 0x30
+    u8 is_alive;                  // 0x31
+    u8 pad32[0x34 - 0x32];
+
+    union {
+        u32 flags; // 0x34
+
+        struct {
+            u32 is_clockwise : 1;
+            u32 is_turning : 1;
+        };
+    }; // 0x34
+};
+
+struct Unk_AIPacketObj;
+typedef Unk_AIPacketObj APIOBJECT_s;
+
+struct AIGROUP_s {
+    APIOBJECT_s *leader; // 0x00
+    i16 rotation_speed;  // 0x04
+    u8 row_count;        // 0x06
+    u8 member_count;     // 0x07
+    u8 count_across;     // 0x08
+    u8 pad9[0xc - 0x9];
+    APIOBJECT_s *members[16]; // 0x0c
+    i32 member_is_alive;      // 0x4c
+
+    union {
+        u32 flags; // 0x050
+
+        struct {
+            u32 flags_bits_0_1 : 2;
+            u32 is_reversed : 1;
+            u32 is_in_formation : 1;
+            u32 is_row_turning : 1;
+        };
+    }; // 0x50
+
+    AIROW_s rows[4]; // 0x54
+    f32 radius;      // 0x134
+    f32 x_spacing;   // 0x138
+    f32 z_spacing;   // 0x13c
+    f32 max_speed;   // 0x140
+};
+
+struct AISYS_s {
+    void *storage;                // 0x00
+    VARIPTR storage_end;          // 0x04
+    VARIPTR storage_cursor;       // 0x08
+    i32 storage_size;             // 0x0c
+    VARIPTR script_buffer;        // 0x10
+    VARIPTR script_buffer_end;    // 0x14
+    VARIPTR script_buffer_start;  // 0x18
+    char *script_names[0x80];     // 0x1c
+    AIPATHSYS_s *path_sys;        // 0x21c
+    i32 creature_count;           // 0x220
+    AICREATURE_s *creatures;      // 0x224
+    NULISTHDR scripts;            // 0x228
+    i32 locator_count;            // 0x230
+    AILOCATOR_s *locators;        // 0x234
+    i32 locator_set_count;        // 0x238
+    AILOCATORSET_s *locator_sets; // 0x23c
+    i32 area_count;               // 0x240
+    AIAREA_s *areas;              // 0x244
+    AIGROUP_s groups[16];         // 0x248
+    i32 antinode_count;           // 0x1688
+    AIANTINODE *antinodes;        // 0x168c
+    u8 pad1690[0x1692 - 0x1690];
+    u8 flags1692; // 0x1692
+    u8 pad1693[0x1698 - 0x1693];
+    APIOBJECT_s *player_1; // 0x1698
+    APIOBJECT_s *player_2; // 0x169c
+    NUGSCN_s *scene;       // 0x16a0
+};
+
+struct AIPACKET_s {
+    u8 pad0[0xa8 - 0x0];
+
+    union {
+        char *locator_name;
+        struct AILOCATOR_s *locator;
+    }; // 0xa8
+
+    u8 padac[0xd0 - 0xac];
+    Unk_AIPacketObj *pd0; // 0xd0
+    u8 padd4[0x1f0 - 0xd4];
+    u32 flags; // 0x1f0
+    u8 pad1f4[0x200 - 0x1f4];
+};
+
+struct GameObject_s {
+    u8 pad0[0x5a - 0x0];
+    u16 movement_facing_angle;
+    u8 pad5c[0x80 - 0x5c];
+    nuvec_s v80; // 0x80
+    u8 pad8c[0x15b0 - 0x8c];
+};
+
+struct CameraCutMtx_s {
+    u8 pad0[0x30];
+    nuvec_s translation; // 0x30
+};
+
+struct GIZMOBLOWUP_s {
+    union {
+        numtx_s matrix; // 0x00
+
+        struct {
+            u8 pad0[0x30];
+            nuvec_s position; // 0x30
+        };
+    }; // 0x00
+
+    nuvec_s initial_position; // 0x40
+    nuvec_s screen_pos;       // 0x4c
+    nuvec_s mid_position;     // 0x58
+    nuvec_s bounds_min;       // 0x64
+    nuvec_s bounds_max;       // 0x70
+    nuvec_s decal_offset;     // 0x7c
+    nuvec_s f88;              // 0x88
+    nuvec_s shadow_offset;    // 0x94
+
+    union {
+        struct {
+            u32 blown_up : 1;     // 0xa0
+            u32 punched : 1;      // 0xa0 bit 1
+            u32 bits2 : 12;       // 0xa0 bits 2-13
+            u32 visible : 1;      // 0xa0 bit 14
+            u32 b15 : 1;          // 0xa0 bit 15
+            u32 b16 : 1;          // 0xa0 bit 16
+            u32 b17 : 1;          // 0xa0 bit 17
+            u32 b18 : 1;          // 0xa0 bit 18
+            u32 b19 : 1;          // 0xa0 bit 19
+            u32 anim_playing : 1; // 0xa0 bit 20
+            u32 b21 : 1;          // 0xa0 bit 21
+            u32 b22 : 1;          // 0xa0 bit 22
+            u32 activated : 1;    // 0xa0 bit 23
+            u32 b24 : 1;          // 0xa0 bit 24
+            u32 bits25 : 3;       // 0xa0 bits 25-27
+            u32 secondary : 1;    // 0xa0 bit 28
+            u32 b29 : 1;          // 0xa0 bit 29
+            u32 bits30 : 2;       // 0xa0 bits 30-31
+        };
+
+        u32 flags;       // 0xa0
+        u8 output_flags; // 0xa0, bit 0: already blown up
+    }; // 0xa0
+
+    u32 draw_flags;                 // 0xa4
+    u16 sa8;                        // 0xa8
+    u16 saa;                        // 0xaa
+    i32 score;                      // 0xac
+    struct GIZMOBLOWUPTYPE_s *type; // 0xb0
+    f32 fb4;                        // 0xb4
+    f32 fb8;                        // 0xb8
+    f32 fbc;                        // 0xbc
+    f32 fc0;                        // 0xc0
+    f32 fc4;                        // 0xc4
+    f32 fc8;                        // 0xc8
+    f32 decal_scale;                // 0xcc
+    f32 fd0;                        // 0xd0
+    f32 fd4;                        // 0xd4
+    f32 respawn_timer;              // 0xd8
+    f32 fdc;                        // 0xdc
+    f32 reflect_y;                  // 0xe0
+    void *antinode;                 // 0xe4
+    u16 decal_rot_x;                // 0xe8
+    u16 decal_rot_y;                // 0xea
+    u16 decal_rot_z;                // 0xec
+    u16 shadow_rot_x;               // 0xee
+    u16 shadow_rot_y;               // 0xf0
+    u16 shadow_rot_z;               // 0xf2
+    u16 rot_x;                      // 0xf4
+    u16 rot_y;                      // 0xf6
+    u16 rot_z;                      // 0xf8
+    u16 pickup_x_rotation;          // 0xfa
+    u16 pickup_y_rotation;          // 0xfc
+    char name[0x10];                // 0xfe
+    i16 platform_id;                // 0x10e
+    i16 platform_id2;               // 0x110
+    u8 pad112[0x118 - 0x112];
+    u8 b118;         // 0x118
+    i8 score_mult;   // 0x119
+    u8 b11a;         // 0x11a
+    u8 b11b;         // 0x11b
+    i8 b11c;         // 0x11c
+    u8 b11d;         // 0x11d
+    i8 throw_spin_x; // 0x11e
+
+    union {
+        struct {
+            u16 b122_0 : 1;         // 0x122
+            u16 transform_type : 2; // 0x122 bits 1-2
+            u16 b122_3 : 1;         // 0x122 bit 3
+            u16 b122_4 : 1;         // 0x122 bit 4
+            u16 b122_5 : 1;         // 0x122 bit 5
+            u16 b122_6 : 1;         // 0x122 bit 6
+            u16 b122_7 : 1;         // 0x122 bit 7
+            u16 b122_8 : 1;         // 0x122 bit 8
+            u16 b122_9 : 1;         // 0x122 bit 9
+            u16 b122_10 : 1;        // 0x122 bit 10
+        };
+
+        u16 b122; // 0x122
+    }; // 0x11f
+
+    u8 b121; // 0x121
+    u16 torpedo_type : 3;
+    f32 scale; // 0x124
+};
+
+struct GameObject_s;
+
 #include "legoapi/render/fx/edsplines.h"
 #include "legoapi/render/fx/parts.h"
 #include "legoapi/render/light/surfaces.h"
@@ -577,6 +819,82 @@ extern "C" i32 Action_TriggerBlowUp(AISYS *sys, AISCRIPTPROCESS *processor, AIPA
     return 1;
 }
 
+struct FORCEPUSHPAD_s {
+    u8 pad0[0x5a];
+    u16 runtime_flags; // 0x5a
+};
+
+struct FORCEPUSHOBJ_s {
+    u8 pad0[0x994];
+    GAMEOBJECT *force_target; // 0x994
+    u8 pad998[0x9c5 - 0x998];
+    i8 character_context; // 0x9c5
+    u8 pad9c6[0x1114 - 0x9c6];
+    FORCEPUSHPAD_s *pad; // 0x1114
+    u8 pad1118[0x1188 - 0x1118];
+    GAMEOBJECT *force_action_target; // 0x1188
+    u8 pad118c[0x1288 - 0x118c];
+
+    union {
+        u32 force_flags; // 0x1288
+
+        struct {
+            u32 : 10;
+            u32 highlight_only : 1;
+        };
+    };
+};
+
+void FindForcePushTarget(FORCEPUSHOBJ_s *object, i32 activate, i32 target_filter);
+
+// from lb1 legogame/aiactions_unk.cpp
+extern "C" i32 Action_ForcePush(AISYS *sys, AISCRIPTPROCESS *process, AIPACKET *packet, char **args, i32 argc, i32 flags, f32 time) {
+    if (packet == 0 || packet->owner == 0 || packet->owner->objptr == 0) {
+        return 1;
+    }
+    FORCEPUSHOBJ_s *obj = (FORCEPUSHOBJ_s *)packet->owner->objptr;
+    if (flags != 0) {
+        process->action_data_3 = 0;
+        for (i32 i = 0; i < argc; i++) {
+            if (NuStrICmp(args[i], "target=opponent") == 0) {
+                process->action_data_3 = packet->opponent;
+                if (process->action_data_3 == 0) {
+                    return 1;
+                }
+            } else {
+                char *value = NuStrIStr(args[i], "target=");
+                if (value != 0) {
+                    process->action_data_3 = GetNamedGameObject(sys, value + 7);
+                    if (process->action_data_3 == 0) {
+                        return 1;
+                    }
+                } else if (NuStrICmp(args[i], "forcepush_highlight_only") == 0) {
+                    process->action_data_1 = 1;
+                }
+            }
+        }
+        if (obj->character_context == 0x1b && process->action_data_1 == 0 && obj->force_target != 0 && process->action_data_3 == 0) {
+            obj->pad->runtime_flags |= 0x10;
+            obj->force_action_target = obj->force_target;
+            obj->highlight_only = process->action_data_1;
+            obj->character_context = -1;
+            obj->force_flags &= ~0x80000;
+            FindForcePushTarget(obj, 0, 0);
+        }
+    }
+    obj->pad->runtime_flags |= 0x10;
+    obj->force_action_target = (GAMEOBJECT *)process->action_data_3;
+    obj->highlight_only = process->action_data_1;
+    if (*(GAMEOBJECT **)&process->action_data_4 != 0) {
+        if (*(GAMEOBJECT **)&process->action_data_4 != obj->force_target) {
+            return 1;
+        }
+    } else if (obj->character_context == 0x1b && obj->force_target != 0) {
+        *(GAMEOBJECT **)&process->action_data_4 = obj->force_target;
+    }
+    return 0;
+}
+
 extern "C" i32 Action_DeflectPlayersPart(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, char **params, i32 param_count,
                                          i32 first_time, f32 elapsed) {
     i32 index;
@@ -746,49 +1064,243 @@ i32 Action_PlaySfx(AISYS *sys, AISCRIPTPROCESS *processor, AIPACKET *packet, cha
     return 1;
 }
 
-struct AILOCATOR_s {      // size 0x44
-    char name[0x10];      // 0x00
-    nuvec_s position;     // 0x10
-    i32 rotation;         // 0x1c
-    AIPATHINFO path_info; // 0x20
-    i32 rotation_offset;  // 0x3c
-    u8 pad40[4];          // 0x40
-};
+struct AIPATHSYS_s;
+struct AICREATURE_s;
+struct AILOCATORSET_s;
+struct AIAREA_s;
+struct GameObject_s;
+struct AIPATHCNX_s;
+void Door_SetCamState(nuvec_s *camera, nuvec_s *target, i32 zero, f32 start, f32 end, f32 blend_in, f32 blend_out, i32 follow, i32 zero2,
+                      i32 borders);
+struct GIZMOPICKUP_s;
 
-struct GameObject_s {
-    u8 pad0[0x5a - 0x0];
-    u16 movement_facing_angle;
-    u8 pad5c[0x80 - 0x5c];
-    nuvec_s v80; // 0x80
-    u8 pad8c[0x15b0 - 0x8c];
-};
-
-struct Unk_AIPacketObj {
-    GameObject_s *obj; // 0x0
-    u8 pad4[0x80 - 0x4];
-    nuvec_s collision_position; // 0x80
-    u8 pad8c[0x25c - 0x8c];
-};
-
-struct AIPACKET_s {
-    u8 pad0[0xa8 - 0x0];
+struct GIZMOPICKUP_s {
+    char name[8];     // 0x00
+    nuvec_s position; // 0x08
+    char type_code;   // 0x14
+    u8 b15;           // 0x15
+    u8 model_variant; // 0x16
 
     union {
-        char *locator_name;
-        struct AILOCATOR_s *locator;
-    }; // 0xa8
+        struct {
+            u16 state_bit0 : 1;  // 0x18
+            u16 enabled : 1;     // bit 1
+            u16 visible : 1;     // bit 2
+            u16 collected : 1;   // bit 3
+            u16 state_bits4 : 3; //
+            u16 activated : 1;   // bit 7
+            u16 state_hi : 8;    //
+        };
 
-    u8 padac[0xd0 - 0xac];
-    Unk_AIPacketObj *pd0; // 0xd0
-    u8 padd4[0x1f0 - 0xd4];
-    u32 flags; // 0x1f0
-    u8 pad1f4[0x200 - 0x1f4];
-};
+        u16 state; // 0x18
+    }; // 0x17
 
-struct CameraCutMtx_s {
-    u8 pad0[0x30];
-    nuvec_s translation; // 0x30
+    u8 pad19[0x1c - 0x19];
+    f32 shadow_y;  // 0x1c
+    u16 rot_x;     // 0x20
+    u16 rot_z;     // 0x22
+    u8 b24;        // 0x24
+    u8 type_index; // 0x25
+    u16 rotation;  // 0x26
+    f32 timer;     // 0x28
 };
+struct GIZMOBLOWUPTYPE_s;
+
+// from lb1 batman/aiactions_unk.cpp
+extern "C" i32 Action_CameraCut(struct AISYS *sys_, struct AISCRIPTPROCESS *process_, struct AIPACKET *packet_, char **params,
+                                i32 param_count, i32 first_time, f32 elapsed) {
+    struct AISYS_s *sys = (struct AISYS_s *)sys_;
+    struct AISCRIPTPROCESS *process = (struct AISCRIPTPROCESS *)process_;
+    struct AIPACKET_s *packet = (struct AIPACKET_s *)packet_;
+    nuvec_s target_position;
+    nuvec_s camera_position;
+    nuvec_s camera_delta;
+    f32 range;
+    i32 rotation_x;
+    i32 rotation_y;
+    i32 relative_rotation;
+    i16 relative_yrot;
+    char *target_locator;
+    char *target_character;
+    char *target_object;
+    char *target_blowup;
+    char *camera_locator;
+    i32 follow_target;
+    i32 borders;
+    i32 use_current_camera;
+    f32 start;
+    f32 end;
+    f32 blend_in;
+    f32 blend_out;
+    char *value;
+    nuvec_s *target;
+    AILOCATOR_s *locator;
+    GameObject_s *object;
+    nuhspecial_s special;
+    CameraCutMtx_s *matrix;
+    i32 index;
+
+    start = 0.0f;
+    end = 1e+09f;
+    blend_in = 0.0f;
+    blend_out = 0.0f;
+    target_position.x = 1000000000.0f;
+    target_position.y = 1000000000.0f;
+    target_position.z = 1000000000.0f;
+    camera_position.x = 1000000000.0f;
+    camera_position.y = 1000000000.0f;
+    camera_position.z = 1000000000.0f;
+    camera_delta.x = 0.0f;
+    camera_delta.y = 0.0f;
+    camera_delta.z = 0.0f;
+    range = 1.0f;
+    follow_target = 0;
+    use_current_camera = 0;
+    borders = 1;
+    target_locator = NULL;
+    target_character = NULL;
+    target_object = NULL;
+    target_blowup = NULL;
+    camera_locator = NULL;
+    rotation_y = 0;
+    rotation_x = 0;
+    object = NULL;
+    relative_rotation = 0;
+    relative_yrot = 0;
+    if (first_time != 0) {
+        for (index = 0; index < param_count; ++index) {
+            if (NuStrICmp("Reset", params[index]) == 0) {
+                Door_SetCamState(NULL, NULL, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+                return 1;
+            } else if (NuStrICmp("use_current_campos", params[index]) == 0) {
+                use_current_camera = 1;
+            } else if ((value = NuStrIStr(params[index], "start_time=")) != NULL) {
+                start = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 11);
+            } else if (NuStrICmp("end_time=infinite", params[index]) == 0) {
+                end = 1000000000.0f;
+            } else if ((value = NuStrIStr(params[index], "end_time=")) != NULL) {
+                end = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 9);
+            } else if ((value = NuStrIStr(params[index], "blend_in_time=")) != NULL) {
+                blend_in = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 14);
+            } else if ((value = NuStrIStr(params[index], "blend_out_time=")) != NULL) {
+                blend_out = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 15);
+            } else if ((value = NuStrIStr(params[index], "tgt_locator=")) != NULL) {
+                target_locator = value + 12;
+            } else if ((value = NuStrIStr(params[index], "tgt_character=")) != NULL) {
+                target_character = value + 14;
+            } else if ((value = NuStrIStr(params[index], "tgt_obj=")) != NULL) {
+                target_object = value + 8;
+            } else if ((value = NuStrIStr(params[index], "tgt_blowup=")) != NULL) {
+                target_blowup = value + 11;
+            } else if ((value = NuStrIStr(params[index], "cam_locator=")) != NULL) {
+                camera_locator = value + 12;
+            } else if ((value = NuStrIStr(params[index], "range=")) != NULL) {
+                range = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 6);
+            } else if ((value = NuStrIStr(params[index], "roty=")) != NULL) {
+                rotation_y = (i32)AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 5) * (65536 / 360.0f);
+            } else if ((value = NuStrIStr(params[index], "rotx=")) != NULL) {
+                rotation_x = -(i32)AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 5) * (65536 / 360.0f);
+            } else if ((value = NuStrIStr(params[index], "relative_yrot=")) != NULL) {
+                relative_rotation = 1;
+                relative_yrot = (i16)(-(i32)AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 14)) * (65536 / 360.0f);
+            } else if (NuStrICmp(params[index], "FollowTgt") == 0) {
+                follow_target = 1;
+            } else if ((value = NuStrIStr(params[index], "dcampos_x=")) != NULL) {
+                camera_delta.x = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 10);
+            } else if ((value = NuStrIStr(params[index], "dcampos_y=")) != NULL) {
+                camera_delta.y = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 10);
+            } else if ((value = NuStrIStr(params[index], "dcampos_z=")) != NULL) {
+                camera_delta.z = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 10);
+            } else if ((value = NuStrIStr(params[index], "campos_x=")) != NULL) {
+                camera_position.x = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 9);
+            } else if ((value = NuStrIStr(params[index], "campos_y=")) != NULL) {
+                camera_position.y = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 9);
+            } else if ((value = NuStrIStr(params[index], "campos_z=")) != NULL) {
+                camera_position.z = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 9);
+            } else if ((value = NuStrIStr(params[index], "tgtpos_x=")) != NULL) {
+                target_position.x = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 9);
+            } else if ((value = NuStrIStr(params[index], "tgtpos_y=")) != NULL) {
+                target_position.y = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 9);
+            } else if ((value = NuStrIStr(params[index], "tgtpos_z=")) != NULL) {
+                target_position.z = AIParamToFloat((struct AISCRIPTPROCESS *)process, value + 9);
+            } else if (NuStrICmp("no_borders", params[index]) == 0) {
+                borders = 0;
+            }
+        }
+
+        target = NULL;
+        if (target_locator != NULL) {
+            locator = (struct AILOCATOR_s *)AIPathFindLocator((struct AISYS *)sys, target_locator);
+            if (locator == NULL) {
+                return 1;
+            }
+            target = &locator->position;
+        } else if (target_character != NULL) {
+            if (packet != NULL && packet->pd0 != NULL && NuStrICmp(target_character, "myself") == 0) {
+                object = packet->pd0->obj;
+            } else if (((APIOBJECT_s * (*)(AISYS_s *, char *)) GetNamedGameObjectCallback) != NULL) {
+                APIOBJECT_s *named =
+                    (struct Unk_AIPacketObj *)((APIOBJECT_s * (*)(AISYS_s *, char *)) GetNamedGameObjectCallback)(sys, target_character);
+                if (named != NULL) {
+                    object = named->obj;
+                }
+            }
+            if (object == NULL) {
+                return 1;
+            }
+            target = &object->v80;
+        } else if (target_object != NULL) {
+            if (NuSpecialFind(WORLD->current_gscn, &special, target_object, 1) == 0) {
+                return 1;
+            }
+            target = NuSpecialGetDrawPos(&special);
+        } else if (target_blowup != NULL) {
+            gizmo_s *gizmo = (struct gizmo_s *)GizmoFindByName(WORLD->gizmo_sys, blowup_gizmotype_id, target_blowup);
+            if (gizmo == NULL) {
+                return 1;
+            }
+            target = &((GIZMOBLOWUP_s *)gizmo->object)->mid_position;
+        } else {
+            if (target_position.x == 1000000000.0f || target_position.y == 1000000000.0f || target_position.z == 1000000000.0f) {
+                return 1;
+            }
+            target = &target_position;
+        }
+        if (target != NULL) {
+            if (use_current_camera != 0) {
+                matrix = (CameraCutMtx_s *)NuCameraGetMtx();
+                if (matrix != NULL) {
+                    camera_position = matrix->translation;
+                    NuVecAdd(&camera_position, &camera_position, &camera_delta);
+                    goto camera_ready;
+                }
+            } else {
+                if (camera_position.x != 1000000000.0f && camera_position.y != 1000000000.0f && camera_position.z != 1000000000.0f) {
+                    goto camera_ready;
+                }
+                if (camera_locator != NULL) {
+                    locator = (struct AILOCATOR_s *)AIPathFindLocator((struct AISYS *)sys, camera_locator);
+                    if (locator != NULL) {
+                        camera_position = locator->position;
+                        goto camera_ready;
+                    }
+                }
+            }
+            if (object != NULL && relative_rotation != 0) {
+                rotation_y = (u16)object->movement_facing_angle + relative_yrot;
+            }
+            camera_position.x = 0.0f;
+            camera_position.y = 0.0f;
+            camera_position.z = range;
+            NuVecRotateX(&camera_position, &camera_position, rotation_x);
+            NuVecRotateY(&camera_position, &camera_position, rotation_y);
+            NuVecAdd(&camera_position, &camera_position, target);
+        camera_ready:
+            Door_SetCamState(&camera_position, target, 0, start, end, blend_in, blend_out, follow_target, 0, borders);
+        }
+    }
+    return 1;
+}
 
 // from lb1 legogame/aiactions_unk.cpp
 // The game measures "spline_dist_offset=" with the length of

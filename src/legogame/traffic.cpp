@@ -287,6 +287,7 @@ struct GAMEPAD_s {
 u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 NuAtan2D(f32 dx, f32 dy);
 i32 RotDiff(u16 current, u16 target);
+extern TERRSURFACE_s TerSurface[32];
 extern i16 g_unk0096192c;
 extern i16 g_unk00961928;
 
@@ -297,16 +298,14 @@ i32 FUN_0062dad0(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff, 
     i32 difference;
     u16 input_angle;
     u16 angle;
-    if ((g_unk009604bc != -1 && obj->b9db == g_unk009604bc) || (g_unk009604b8 != -1 && obj->b9db == g_unk009604b8) ||
-        (g_unk00933c1c != -1 && obj->b9db == g_unk00933c1c && obj->b9df == 9)) {
+    if ((g_unk009604bc != -1 && obj->b9db == g_unk009604bc) || (g_unk00933c1c != -1 && obj->b9db == g_unk00933c1c && obj->b9df == 9)) {
         pushing_obstacle = 1;
     } else {
         pushing_obstacle = 0;
     }
     if (((u8)obj->b24c != 0xff || (obj->flags1414 & 0x30000)) && (obj->p112c->input_magnitude > 0.0f || pushing_obstacle) &&
         obj->contact_count && ClimbType_Allowed(obj, obj->contact_material[0]) == 0 &&
-        !(obj->contact_material[0] >= 0 && obj->contact_material[0] < 0x20 &&
-          (((Unk659a20Climb *)ClimbTypes)[obj->contact_material[0]].flags & 0x800000)) &&
+        !(obj->contact_material[0] >= 0 && obj->contact_material[0] < 0x20 && (TerSurface[obj->contact_material[0]].flags & 0x800000)) &&
         NuFabs(obj->contact_normal.y) < NuSinApprox(0x78e3)) {
         input_angle = pushing_obstacle ? obj->facing_angle : GamePad_InputAngle((GameObject_s *)obj, (GAMEPAD_s *)obj->p112c);
         angle = NuAtan2D(obj->contact_normal.x, obj->contact_normal.z);
@@ -661,7 +660,6 @@ struct PushObj {
 };
 
 extern i32 g_unk009604a4;
-void FUN_00659c90(Unk659d40Obj *obj);
 i32 FUN_00659a20(Unk659c10Obj *obj, i32 *out_angle, i32 *out_type, i32 *out_diff, i32 force);
 void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 b, f32 time);
 i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance);
@@ -778,7 +776,6 @@ f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 extern i16 g_unk00961924;
-void FUN_00659c90(Unk659d40Obj *obj);
 extern i32 g_unk009604a4;
 
 i32 FUN_0062dd60(Unk659d40Obj *obj, u16 input);
@@ -802,8 +799,6 @@ void GameCam_Blend(GAMECAMERA *camera, f32 duration, f32 curve, i32 mode);
 extern i32 g_unk00933c34;
 extern i32 g_unk009604a4;
 
-void FUN_00659c90(Unk659d40Obj *obj);
-
 // from lb1 gameapi/unk_00659930.cpp
 void FUN_0062dfd0(GameObject_s *object) {
     Unk659fb0Obj *obj = (Unk659fb0Obj *)object;
@@ -816,7 +811,7 @@ void FUN_0062dfd0(GameObject_s *object) {
                 GameCam_Blend(0, 1.0f, 0.0f, 1);
             }
         } else if (g_unk009604a4 != -1 && id == g_unk009604a4) {
-            FUN_00659c90((Unk659d40Obj *)obj);
+            FUN_0062dd20((Unk659d40Obj *)obj);
         }
         obj->f1214 = 0.0f;
         obj->b9c5 = -1;

@@ -550,11 +550,8 @@ extern i32 g_unk00ab08d0;
 // from lb1 gameapi/gamestatus_lsw_unk.cpp
 int FUN_006235b0(u8 *p) {
     int n = 0;
-    for (i16 *src = Area_PlayerIDList; *src != -1; src++) {
-        if (n >= 7) {
-            break;
-        }
-        i32 id = *src;
+    for (i32 i = 0; Area_PlayerIDList[i] != -1 && n < 7; i++) {
+        i32 id = Area_PlayerIDList[i];
         int k = 0;
         if (n > 0) {
             for (; k < n; k++) {
@@ -1077,9 +1074,143 @@ void FUN_00624840(Unk0064cdd0Entry *entry, i32 count, u32 *src) {
     g_unk00ad23f8.f70 = ((f32 *)src)[7];
 }
 
+struct EDATA_s {
+    i16 name_id;      // 0x00
+    i16 text_id;      // 0x02
+    i16 area_ids[10]; // 0x04
+    u8 area_count;    // 0x18
+    u8 regular_areas; // 0x19
+    u8 index;         // 0x1a
+    u8 flags;         // 0x1b
+};
+
+// from lb1 gameapi/gamestatus_lsw_unk.cpp
+void FUN_006248a0(AREADATA_s *o) {
+    if (Game_AreaSave != 0 && o != 0 && EPISODECOUNT > 0 && EDataList->area_ids[0] == o->index) {
+        for (i32 i = 1; i < EPISODECOUNT; i++) {
+            Game_AreaSave[EDataList[i].area_ids[0]].open = 1;
+        }
+    }
+}
+
 // from lb1 gameapi/gamestatus_lsw_unk.cpp
 void Unk_00624ca0(char *unused) {
 }
 
 struct StatusWorld64;
 struct WORLDINFO_s;
+
+struct EDATA_s;
+struct HUBMINIKITPIECE_s;
+
+struct MINIKIT {
+    nugscn_s *gscn;            // 0x00
+    HUBMINIKITPIECE_s *pieces; // 0x04
+    u8 piece_count;            // 0x08
+    i8 field_0x9;              // 0x09
+    i16 id;                    // 0x0a
+    nuhspecial_s shadow;       // 0x0c
+};
+
+struct HUBMINIKITPIECE_s {
+    nuhspecial_s special; // 0x00
+    numtx_s matrix;       // 0x0c
+    u8 pad4c[0x64 - 0x4c];
+    u8 direction;       // 0x64
+    u8 pad65;           // 0x65
+    u8 enabled;         // 0x66
+    u8 direction_index; // 0x67
+};
+
+extern f32 g_unk00938d14;
+extern f32 PANEL3DMULX;
+extern f32 PANEL3DMULY;
+extern StatusMiniKitCache64 g_unk00ad15b0[10];
+extern i32 g_unk00939790;
+i32 DrawPanel3DObjectMtxNoAlpha(nuhspecial_s *special, numtx_s *matrix);
+
+// from lb1 gameapi/gamestatus_lsw_unk.cpp
+void FUN_00622b50(f32 x, f32 y, f32 z, f32 scale, f32 collected_scale, i32 max_pieces, STATUSPACKET_s *packet, f32 phase) {
+    if ((*(struct MINIKIT *)&WORLD->minikit).gscn == 0 || (*(struct MINIKIT *)&WORLD->minikit).pieces == 0) {
+        return;
+    }
+    NUVEC offset = v000;
+    NUVEC done;
+    done.x = done.y = done.z = scale;
+    NUVEC growing;
+    growing.x = growing.y = growing.z = collected_scale;
+    switch ((i8)(*(struct MINIKIT *)&WORLD->minikit).pieces[currentminikit].direction) {
+        case 0:
+            offset.x += NuSinApprox((i32)(phase * 32768.0)) * g_unk00938d14;
+            break;
+        case 1:
+            offset.x -= NuSinApprox((i32)(phase * 32768.0)) * g_unk00938d14;
+            break;
+        case 2:
+            offset.y += NuSinApprox((i32)(phase * 32768.0)) * g_unk00938d14;
+            break;
+        case 3:
+            offset.y -= NuSinApprox((i32)(phase * 32768.0)) * g_unk00938d14;
+            break;
+        case 4:
+            offset.z -= NuSinApprox((i32)(phase * 32768.0)) * g_unk00938d14;
+            break;
+        case 5:
+            offset.z += NuSinApprox((i32)(phase * 32768.0)) * g_unk00938d14;
+            break;
+    }
+    for (i32 index = 0; index < packet->fc4; index++) {
+        if (index >= (*(struct MINIKIT *)&WORLD->minikit).piece_count || index >= max_pieces) {
+            break;
+        }
+        StatusMtx64 matrix = (*(StatusMtx64 *)&(*(struct MINIKIT *)&WORLD->minikit).pieces[index].matrix.m00);
+        if (index >= currentminikit) {
+            NuMtxScale((numtx_s *)&matrix, &growing);
+            f32 reveal = index == currentminikit ? slideseek : 1.0f;
+            reveal = NuCosApprox((i32)(reveal * 16384.0 + 49152.0));
+            StatusPiece64 *piece = &*(StatusPiece64 *)&(*(struct MINIKIT *)&WORLD->minikit).pieces[index].special.scene;
+            switch (piece->direction) {
+                case 0:
+                    matrix.m[3][0] -= (piece->direction_index * 0.025f + 0.25) * reveal;
+                    break;
+                case 1:
+                    matrix.m[3][0] += (piece->direction_index * 0.025f + 0.25) * reveal;
+                    break;
+                case 2:
+                    matrix.m[3][1] -= (piece->direction_index * 0.025f + 0.25) * reveal;
+                    break;
+                case 3:
+                    matrix.m[3][1] += (piece->direction_index * 0.025f + 0.25) * reveal;
+                    break;
+                case 4:
+                    matrix.m[3][2] += (piece->direction_index * 0.025f + 0.25) * reveal;
+                    break;
+                case 5:
+                    matrix.m[3][2] -= ((*(struct MINIKIT *)&WORLD->minikit).pieces[index].direction_index * 0.025f + 0.25) * reveal;
+                    break;
+            }
+        } else {
+            NuMtxScale((numtx_s *)&matrix, &done);
+        }
+        if (index <= currentminikit) {
+            matrix.m[3][0] += offset.x;
+            matrix.m[3][1] += offset.y;
+            matrix.m[3][2] += offset.z;
+        }
+        NuMtxRotateYInline(&matrix.m[0][0], (u16)(NuFmod(GameTimer.time_elapsed, 2.0f) * 0.5 * 65536.0));
+        NuMtxRotateZInline(&matrix.m[0][0], (u16)(NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 2.24f) / 2.24f * 65536.0)) * 2730.0));
+        NuMtxRotateXInline(&matrix.m[0][0],
+                           (u16)(NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed, 1.87f) / 1.87f * 65536.0)) * 2730.0 - 5461.0));
+        matrix.m[3][0] += PANEL3DMULX * x;
+        matrix.m[3][1] += PANEL3DMULY * y;
+        matrix.m[3][2] += z;
+        if (index < 10) {
+            g_unk00ad15b0[index].matrix = matrix;
+            g_unk00ad15b0[index].piece = &*(StatusPiece64 *)&(*(struct MINIKIT *)&WORLD->minikit).pieces[index].special.scene;
+            g_unk00ad15b0[index].active = 1;
+        }
+        if (WORLD->lev_objs[g_unk00939790].active != 0) {
+            DrawPanel3DObjectMtxNoAlpha(&(*(struct MINIKIT *)&WORLD->minikit).pieces[index].special, (numtx_s *)&matrix);
+        }
+    }
+}

@@ -627,8 +627,8 @@ void FUN_00508500(WORLDINFO_s *world) {
 }
 
 void FUN_00508660(WORLDINFO_s *world) {
-    g_unk009c6ba0[0] = g_unk009c6ba0[1] = 0.0f;
-    g_unk009c6b20[0] = g_unk009c6b20[1] = NULL;
+    g_unk009c6ba0[1] = g_unk009c6ba0[0] = 0.0f;
+    g_unk009c6b20[1] = g_unk009c6b20[0] = NULL;
     LevGameObject[0] = GetNamedGameObject(world->aiSys2bf8, "bikeNside_1");
     LevGameObject[1] = GetNamedGameObject(world->aiSys2bf8, "motorbike_2");
     LevAIMessage[0] = CheckGizAIMessage(gizaimessagesys, "Init_A", NULL);
@@ -1085,10 +1085,9 @@ void FUN_00509ff0(WORLDINFO_s *world) {
                 ResetAnimPacket((ANIMPACKET_s *)vogel->anim_packet, g_unk009c6aa0.get_out_action);
                 vogel->b9db = g_unk00933c40;
                 vogel->s9d0 = g_unk009c6aa0.get_out_action;
-                f32 duration = AnimDuration(vogel->type15b0, g_unk009c6aa0.get_out_action, 0.0f, 0.0f, 1);
+                vogel->f98c = AnimDuration(vogel->type15b0, g_unk009c6aa0.get_out_action, 0.0f, 0.0f, 1);
+                vogel->facing_angle = vogel->yaw58 = vogel->u246 = 0x4000;
                 vogel->flags1418 |= 0x4000;
-                vogel->f98c = duration;
-                vogel->u246 = vogel->yaw58 = vogel->facing_angle = 0x4000;
                 vogel->velocity = v000;
             }
             break;

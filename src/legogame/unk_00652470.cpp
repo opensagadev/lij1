@@ -23,7 +23,79 @@ i32 saveload_slotused[6] = {0};
 #include "lb1/gameapi/bolt_unk.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
+#include "lb1/nu2api/numath/numtx_inline_unk.h"
 extern char g_saveGameName[];
+
+inline VuVec &VuVec::operator=(const VuVec &other) {
+    x = other.x;
+    y = other.y;
+    z = other.z;
+    w = other.w;
+    return *this;
+}
+
+inline VuVec &VuVec::operator*=(f32 scale) {
+    x *= scale;
+    y *= scale;
+    z *= scale;
+    return *this;
+}
+
+inline VuVec &VuVec::operator+=(const VuVec &other) {
+    x += other.x;
+    y += other.y;
+    z += other.z;
+    return *this;
+}
+
+inline VuVec &VuVec::operator-=(const VuVec &other) {
+    x -= other.x;
+    y -= other.y;
+    z -= other.z;
+    return *this;
+}
+
+inline VuVec VuVec::operator*(f32 scale) const {
+    VuVec product;
+    product.x = x * scale;
+    product.y = y * scale;
+    product.z = z * scale;
+    return product;
+}
+
+inline VuVec VuVec::operator+(const VuVec &other) const {
+    VuVec sum;
+    sum.x = x + other.x;
+    sum.y = y + other.y;
+    sum.z = z + other.z;
+    return sum;
+}
+
+inline VuVec VuVec::operator-(const VuVec &other) const {
+    VuVec difference;
+    difference.x = x - other.x;
+    difference.y = y - other.y;
+    difference.z = z - other.z;
+    return difference;
+}
+
+#include "legogame/worldmapbase.h"
+
+void FUN_006cc500(i32 type, i32 format, numtl_s *mtl);
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
+void NuPrimFlushCount(void);
+extern "C" void NuRndrRect(f32 x, f32 y, f32 z, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, numtl_s *mtl);
+extern "C" void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
+extern "C" i32 NuRndrBeginScene(i32 flags);
+extern "C" void NuRndrEndScene(void);
+struct nucamera_s;
+nucamera_s *NuCameraGetAxes(void);
+extern f32 FRAMETIME;
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+
+static i16 g_unk0093b024 = 1;
+static f32 g_unk0093b0f0 = 1.4f;
+static f32 g_unk0093b0f4 = 0.5f;
 
 struct Depth_0064fb80 {
     u8 pad0[0x6dc - 0x0];
@@ -77,6 +149,11 @@ struct Unk_0064fba0_s {
 
 f32 Unk_0064fba0_s::Get() {
     return value;
+}
+
+f32 WorldMapLocation::GetPulse() {
+    f32 peak = g_unk00ad33c0.line_width * g_unk00ad33c0.pulse_scale;
+    return g_unk00ad33c0.line_width + (peak - g_unk00ad33c0.line_width) * (1.0f - (NuCosApprox((i32)(scale * 32768.0f)) + 1.0f) * 0.5f);
 }
 
 struct PCSettingsManager {
@@ -313,6 +390,139 @@ f32 PcInputAspectRatio(void) {
             break;
     }
     return r;
+}
+
+// The next location after this one with an area.
+i32 WorldMapBase::GetNextAreaLocation(i32 from) {
+    for (i32 i = from + 1; i < maps[map].count; i++) {
+        if (maps[map].locations[i].area != NULL) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void WorldMapBase::DrawFadeOverlay() {
+    static f32 alpha;
+    if (overlay_duration == 0.0f) {
+        alpha = overlay_target;
+    } else {
+        alpha = SeekLinearF(alpha, overlay_target, FRAMETIME / overlay_duration);
+    }
+    NuRndrRect(-1.0f, -1.0f, 0.0f, 2.0f, 2.0f, 0.0f, 0.0f, 1.0f, 1.0f, (i16)(alpha * 128.0f) << 24, overlay_mtl);
+}
+
+void WorldMapBase::WorldToScreen(VuVec *v) {
+    *v -= camera_pos;
+    *v *= 2.0f;
+    *v *= f410;
+    v->y *= -PcInputAspectRatio();
+    v->x *= maps[map].aspect_ratio;
+}
+
+void WorldMapBase::ScreenToWorld(VuVec *v) {
+    v->x /= maps[map].aspect_ratio;
+    v->y /= -PcInputAspectRatio();
+    *v *= 1.0f / f410;
+    *v *= 0.5f;
+    *v += camera_pos;
+}
+
+void WorldMapBase::DrawCircle(VuVec *centre, f32 radius, i32 segments, numtl_s *mtl, u32 colour) {
+    if (segments < 3) {
+        segments = 3;
+    }
+    FUN_006cc500(0xc, 5, mtl);
+    i32 step = 0x10000 / segments;
+    for (i32 angle = 0; angle < 0x10000; angle += step) {
+        VuVec middle;
+        VuVec from;
+        VuVec to;
+        middle = *centre;
+        from = *centre;
+        to = *centre;
+        from.x += NuCosApprox(angle) * radius / maps[map].aspect_ratio;
+        from.y += NuSinApprox(angle) * radius;
+        to.x += NuCosApprox(angle + step) * radius / maps[map].aspect_ratio;
+        to.y += NuSinApprox(angle + step) * radius;
+        WorldToScreen(&middle);
+        WorldToScreen(&from);
+        WorldToScreen(&to);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(middle.x, middle.y, depth);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(from.x, from.y, depth);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(to.x, to.y, depth);
+    }
+    NuPrimFlushCount();
+    depth -= 0.001f;
+}
+
+void WorldMapBase::DrawBackground() {
+    VuVec top_left(0.0f, 0.0f, 0.0f, 1.0f);
+    VuVec bottom_right(1.0f, 1.0f, 0.0f, 1.0f);
+    WorldToScreen(&top_left);
+    WorldToScreen(&bottom_right);
+    FUN_006cc500(0x10, 7, background_mtl);
+    u32 colour = ((u8)(alpha * 128.0f) / g_unk0093b024) << 24 | 0x808080;
+    f32 width = (bottom_right.x - top_left.x) * 0.1f;
+    f32 height = (bottom_right.y - top_left.y) * 0.1f;
+    f32 x = top_left.x;
+    for (f32 u = 0.0f; u <= 1.0f; u += 0.1f) {
+        f32 y = top_left.y;
+        for (f32 v = 0.0f; v <= 1.0f; v += 0.1f) {
+            NuPrim2DAddUVInline(u, v);
+            NuPrim2DAddCLR(colour);
+            NuPrim2DAddXYZ(x, y, depth);
+            y += height;
+            NuPrim2DAddUVInline(u + 0.1f, v + 0.1f);
+            NuPrim2DAddCLR(colour);
+            NuPrim2DAddXYZ(x + width, y, depth);
+        }
+        x += width;
+    }
+    NuPrimFlushCount();
+    depth -= 0.001f;
+}
+
+void WorldMapBase::DrawPointerFrame(f32 opacity) {
+    VuVec top_left = pointer_position;
+    top_left.x -= maps[map].pointer_radius * g_unk0093b0f0 / maps[map].aspect_ratio;
+    top_left.y += maps[map].pointer_radius * g_unk0093b0f0;
+    VuVec bottom_right = pointer_position;
+    bottom_right.x += maps[map].pointer_radius * g_unk0093b0f0 / maps[map].aspect_ratio;
+    bottom_right.y -= maps[map].pointer_radius * g_unk0093b0f0;
+    WorldToScreen(&top_left);
+    WorldToScreen(&bottom_right);
+    VuVec size = bottom_right - top_left;
+    size.x = NuFabs(size.x);
+    size.y = NuFabs(size.y);
+    NuRndrRect(top_left.x, top_left.y, 0.0f, size.x, size.y, 0.0f, 1.0f, 1.0f, 0.0f,
+               ((i16)(opacity * 128.0f) / g_unk0093b024) << 24 | 0x808080, frame_mtl);
+}
+
+void WorldMapBase::DrawFootstep(i32 left, VuVec *position, VuVec *direction, f32 size, numtl_s *mtl, u32 colour) {
+    f32 length = size / 1.618034f;
+    VuVec side = *direction;
+    f32 x = side.x;
+    f32 y = side.y * -1.0f;
+    side.x = y;
+    side.y = x;
+    if (left) {
+        side *= -1.0f;
+    }
+    VuVec points[2];
+    points[0] = *position + side * length * 0.8f - *direction * (size * 0.5f);
+    points[1] = *position + side * length + *direction * (size * 0.5f);
+    DrawPolyline(points, 2, 1, length * 0.5f, 1.0f, mtl, colour);
+}
+
+void WorldMapBase::DrawMap(i32 interactive, f32 opacity) {
+    DrawBackground();
+    DrawPath(opacity);
+    DrawLocations(interactive, opacity);
+    DrawFootsteps();
 }
 
 class DynamicMaterialManager {

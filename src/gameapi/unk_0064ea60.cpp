@@ -87,8 +87,13 @@ struct GameCam_0064ef90 {
 };
 
 extern "C" GameCam_0064ef90 *GameCam;
-// The spline type of the "Bug=" splines.
-extern i32 g_unk00ad2c78;
+// Spline type ids, unset until edSpline_RegisterSplineTypes runs.
+extern i32 g_unk00939ebc;
+i32 g_unk00ad2c70 = g_unk00939ebc;
+i32 g_unk00ad2c74 = g_unk00939ebc;
+i32 dat_00ad2c68 = g_unk00939ebc;
+i32 g_unklb1x00ad0fd4 = g_unk00939ebc;
+i32 g_unk00ad2c78 = g_unk00939ebc; // "Bug="
 i32 edSpline_SplineFindType(WORLDINFO_s *world, i32 type, nugspline_s **out, i32 max);
 void Unk_00687c70(nugspline_s *spline, nuvec_s *min, nuvec_s *max);
 biospline_s *GenerateBioSpline(nugspline_s *spline, i32 a2, i32 loop, i32 points_only, f32 pad_height, i32 flags);

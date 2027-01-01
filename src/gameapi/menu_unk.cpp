@@ -279,6 +279,143 @@ i32 Unk_00696210_s::Get() {
     return value;
 }
 
+struct PCSettingsManager {
+    i32 file_version;
+    char path[0x400];
+    const char *p404;
+    u8 f408;
+    u8 gap409[0x40c - 0x409];
+    i32 screen_width;
+    i32 screen_height;
+    i32 window_width;
+    i32 window_height;
+    i32 window_left;
+    i32 window_top;
+    i32 screen_refresh_rate;
+    u8 vertical_sync;
+    u8 gap429[0x42c - 0x429];
+    i32 fsaa;
+    i32 widescreen;
+    i32 texture_quality;
+    bool force_multithreaded_d3_d;
+    bool ignore_vendor_presets;
+    u8 gap43a[0x43c - 0x43a];
+    i32 f43c;
+    i32 sfxvolume;
+    i32 music_volume;
+    i32 master_volume;
+    bool music_enabled;
+    u8 gap44d[0x450 - 0x44d];
+    bool invert_y;
+    bool vibration;
+    bool f452;
+    bool bloom_enabled;
+    bool f454;
+    u8 f455;
+    bool dof_enabled;
+    u8 pad457[0x458 - 0x457];
+    i32 f458;
+    i32 desired_shadow_method;
+    bool shadows_enabled;
+    u8 pad461[0x464 - 0x461];
+    i32 f464;
+    i32 desired_dynamic_light_quality;
+    u8 f46c;
+    u8 f46d;
+    bool speed_blur_enabled;
+    u8 f46f;
+    bool process_colour_enabled;
+    u8 f471;
+    bool edge_aaenabled;
+    u8 f473;
+    bool allow_vendor_extensions;
+    u8 use_hires;
+    u8 use_hires_pending;
+    u8 f477;
+    u8 f478;
+
+    i32 FUN_00696100();
+    i32 FUN_00696120();
+    void FUN_0051ca30();
+    void SetV(i32 v);
+};
+
+extern PCSettingsManager g_PCSettings;
+
+// from lb1 gameapi/menu_unk.cpp
+bool Unk696310::Differs() {
+    i32 both97;
+    i32 both9a;
+    if (f0 != g_PCSettings.widescreen) {
+        return true;
+    }
+    if ((f4 == 1) != g_PCSettings.shadows_enabled) {
+        return true;
+    }
+    if (f8 != g_PCSettings.f464) {
+        return true;
+    }
+    if ((fc == 1) != (u8)(both97 = g_PCSettings.bloom_enabled && g_PCSettings.f452)) {
+        return true;
+    }
+    if ((f10 == 1) != (u8)(both9a = g_PCSettings.dof_enabled && g_PCSettings.f455)) {
+        return true;
+    }
+    if ((f14 == 1) != (u8)g_PCSettings.FUN_00696100()) {
+        return true;
+    }
+    if ((f18 == 1) != g_PCSettings.use_hires_pending) {
+        return true;
+    }
+    if (f1c != g_PCSettings.texture_quality) {
+        return true;
+    }
+    if ((f20 == 1) != (u8)g_PCSettings.FUN_00696120()) {
+        return true;
+    }
+    return false;
+}
+
+// from lb1 gameapi/menu_unk.cpp
+void Unk696310::Fill() {
+    f0 = g_PCSettings.widescreen;
+    f4 = g_PCSettings.shadows_enabled != 0;
+    f8 = g_PCSettings.f464;
+    i32 v = g_PCSettings.bloom_enabled && g_PCSettings.f452;
+    fc = (u8)v != 0;
+    v = g_PCSettings.dof_enabled && g_PCSettings.f455;
+    f10 = (u8)v != 0;
+    v = g_PCSettings.speed_blur_enabled && g_PCSettings.f46d;
+    f14 = (u8)v != 0;
+    f18 = g_PCSettings.use_hires_pending != 0;
+    f1c = g_PCSettings.texture_quality;
+    v = g_PCSettings.edge_aaenabled && g_PCSettings.f471;
+    f20 = (u8)v;
+}
+
+extern i32 g_unk009cc2fc;
+extern i32 g_unk00ae05a8;
+
+// from lb1 gameapi/menu_unk.cpp
+void Unk696310::Apply() {
+    g_PCSettings.SetV(f0);
+    g_PCSettings.FUN_0051ca30();
+    i32 t = g_PCSettings.widescreen;
+    if (t == 3) {
+        t = g_unk009cc2fc;
+    }
+    g_unk00ae05a8 = t;
+    g_PCSettings.shadows_enabled = f4 == 1;
+    g_PCSettings.f464 = f8;
+    g_PCSettings.bloom_enabled = fc == 1;
+    g_PCSettings.dof_enabled = f10 == 1;
+    g_PCSettings.speed_blur_enabled = f14 == 1;
+    g_PCSettings.use_hires_pending = f18 == 1;
+    g_PCSettings.texture_quality = f1c;
+    g_PCSettings.edge_aaenabled = f20 == 1;
+    g_PCSettings.FUN_0051ca30();
+}
+
 struct Unk6befa0 {
     i32 f0, f4, f8, fc, f10, f14, f18, f1c, f20, f24;
     void Fill();
