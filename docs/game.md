@@ -23,8 +23,6 @@ order and [the link map](mapping/linkmap.md).
 
 ## Names and types
 
-These add to [the source rules](https://github.com/opensagadev/decomp-tools/blob/main/docs/source-rules.md):
-
 - `lb1x<address>` in a name is an address in *LEGO Batman*, for something ported from lb1 whose place in LIJ1 is not known. Once it
   is, rename it to the LIJ1 address or, with evidence, to a real name.
 - Code ported from lb1 can carry that game's names (`Batman_...`). They say where the body is from, not what LIJ1 called it.
