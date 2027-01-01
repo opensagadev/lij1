@@ -2,6 +2,6 @@
 !/res/README.md
 /ghidra/
 .venv/
-/src/lib/
 /build/
 __pycache__/
+/src/lib/

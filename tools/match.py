@@ -6,10 +6,10 @@
     (ADDR with or without 0x; NAME = function name. Colour unless piped or NO_COLOR.)
 
 config/symbols.csv says which address each function in src/**/*.c, *.cpp has. The ones that
-matching.json calls `different` are left out. Each TU is compiled with the VC8 flag set (cflags() below) under wibo into
+matching.json calls `different` are left out. Each TU is compiled with the flag set (cflags() below) under wibo into
 build/, on all cores, and reused until something it was built from changes
 (compile_tu). The function is located in the .obj by its linker name, its bytes
-are compared against res/orig/LEGOIndy.exe at its address, with the 4
+are compared against the original at its address, with the 4
 bytes at every relocation masked (the .obj does not know final addresses). What the
 mask hides is then checked for each function whose bytes match
 (tools/reloccheck.py): a wrong global or callee is a DIFF too. That needs the
@@ -23,34 +23,36 @@ from pathlib import Path
 import pefile
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE / d) for d in (".", "mapping", "decomp-tools")]
-if not (HERE / "decomp-tools/vc8/coff.py").is_file():
-    sys.exit("tools/decomp-tools is empty or old: run git submodule update --init tools/decomp-tools")
-import dependencies  # noqa: E402
-import progress  # noqa: E402  (puts wibo on PATH)
+sys.path.insert(0, str(HERE))
+import progress  # noqa: E402  (puts wibo and the shared tools on their paths)
+import settings  # noqa: E402
+from vc8 import compilers, setup  # noqa: E402
 
 ROOT = HERE.parent
-EXE = Path(os.environ.get("EXE", ROOT / "res/orig/LEGOIndy.exe"))
+EXE = progress.EXE
 SRC = ROOT / "src"
 BUILD = ROOT / "build"
-VC8 = Path(os.environ.get("VC8", ROOT / progress.TOOLCHAIN / "msvc8"))
-WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / progress.TOOLCHAIN / "msvc8/PlatformSDK"))
+COMPILER = compilers.get(settings.COMPILER)
+VC8 = Path(os.environ.get("VC8", ROOT / progress.TOOLCHAIN / COMPILER.folder))
+WINSDK6 = Path(os.environ.get("WINSDK6", ROOT / progress.TOOLCHAIN / COMPILER.sdk))
 DXSDK = Path(os.environ.get("DXSDK", ROOT / progress.TOOLCHAIN / "dxsdk"))
-MODULE = "LEGOINDY"
+MODULE = settings.NAME
 FUNCTIONS, ENDS = ROOT / "config/functions.tsv", ROOT / "config/retail-hashes.csv"
 COMPLETE = False  # most functions are not written yet
 LABEL = ""
 
-# The starting flag set (docs/setup.md#flags). /Gy only changes packaging: one
-# COMDAT section per function, so each function's size is exact.
-CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", "/MT", "/Gd", "/Gy", "/Z7"]
+# The flags of most games of the time; /Gy only changes packaging: one COMDAT section per function, so each function's
+# size is exact. docs/setup.md#flags says how to tell which flags the original had.
+CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", settings.CRT, "/Gd", "/Gy", "/Z7",
+          "/D_WIN32_WINNT=0x0501"]  # Windows XP: the headers hide its newer functions otherwise
 
-# Per-TU exceptions, proven by matching: the libvorbis core library was built
-# with /GS- (29 alloca/array functions match only that way); libvorbisfile
+# Files and folders of src/ that need other flags, proven by matching: {"legogame/x.cpp": {"/GS": "/GS-"}} replaces
+# one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
+# The libvorbis core was built with /GS- (29 alloca and array functions match only that way); libvorbisfile
 # (vorbisfile.c, its own library upstream) and libogg use the game's flags.
-NO_GS = [("lib/libvorbis/lib", {"vorbisfile.c"})]
-LIBRARIES = SRC / "lib"  # what tools/dependencies.py fetches
-dependencies.ready()
+EXCEPTIONS = {"lib/libvorbis/lib": {"/GS": "/GS-"},
+              "lib/libvorbis/lib/vorbisfile.c": {"/GS-": "/GS"}}
+LIBRARIES = setup.sources(SRC / "lib", *settings.LIBRARIES)
 
 
 def vc8_bin(src):
@@ -58,14 +60,14 @@ def vc8_bin(src):
 
 
 def cflags(src):
-    """The flag set for one TU (C has no /EHsc; see NO_GS), and the include folders."""
+    """The flag set for one TU (C has no /EHsc; see EXCEPTIONS), and the include folders."""
     src = Path(src).resolve()
-    f = [x for x in CFLAGS if not (src.suffix == ".c" and x == "/EHsc")]
-    for d, keep in NO_GS:
-        if (SRC / d).resolve() in src.parents and src.name not in keep:
-            f = ["/GS-" if x == "/GS" else x for x in f]
-    own = [LIBRARIES / "libogg/include", LIBRARIES / "libvorbis/include"] if LIBRARIES in src.parents else []
-    return f + [f"/IZ:{d}" for d in (*own, SRC, VC8 / "include", DXSDK / "Include", WINSDK6 / "Include")]
+    flags = [x for x in CFLAGS if not (src.suffix == ".c" and x == "/EHsc")]
+    for place, other in EXCEPTIONS.items():
+        if src.is_relative_to((SRC / place).resolve()):
+            flags = [new for x in flags for new in other.get(x, x).split()]
+    own = (*sorted(LIBRARIES.glob("*/include")), SRC)
+    return flags + [f"/IZ:{d}" for d in (*own, VC8 / "include", DXSDK / "Include", WINSDK6 / "Include")]
 
 
 def open_exe():
@@ -73,9 +75,8 @@ def open_exe():
 
 
 def game_names():
-    """{address: name} of config/confirmed.txt"""
-    lines = (ROOT / "config/confirmed.txt").read_text().splitlines()
-    return {int(line.split()[0], 16): line.split()[1] for line in lines if line.strip() and not line.startswith("#")}
+    """{address: name} of the functions whose name something in config/ knows"""
+    return progress.read_names()
 
 
 def corrected(sizes):

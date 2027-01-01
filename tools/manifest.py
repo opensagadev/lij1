@@ -3,11 +3,11 @@
 
     tools/manifest.py verify [-s] [file...] compile src/ and compare every function and
                                             variable with config/retail-hashes.csv
-                                            (needs VC8, not the exe); -s also reports
+                                            (needs the compiler, not the exe); -s also reports
                                             the inexact ones. Exit code = number of
                                             problems.
     tools/manifest.py generate              the same as tools/decomp.py retail: write
-                                            that file (needs the exe and VC8)
+                                            that file (needs the exe and the compiler)
     tools/manifest.py allow                 rewrite config/unchecked.tsv: a
                                             maintainer's word for what src/ compiles
                                             unchecked
@@ -38,30 +38,21 @@ STARTS = ROOT / "config/starts.txt"
 UNCHECKED = ROOT / "config/unchecked.tsv"
 NOTES = ONLY_NOTES = ROOT / "docs/functions"
 PRAGMAS = {"push_macro", "pop_macro"}
-# Third-party code the game really was built from, asm and all. Pinned by
+# Third-party code the game really was built from, asm and all, and its license: {path: sha256 of the file}. Pinned by
 # content: an edit to one of these files is checked like any other file.
-ALLOWED = {
-    "src/lib/libvorbis/lib/os.h":  # libvorbis 1.2.0 vorbis_ftoi (x87 fistp)
-        "cb8ecc2fb374d421915d6749492e099aee0461d6383bad5bc85893b504dbb32e",
-    # the licenses of both libraries
-    "src/lib/libogg/COPYING": "d2ab5758336489da61c12cc5bb757da5339c4ae9001f9bb0562b4370249af814",
-    "src/lib/libvorbis/COPYING": "045268414de7e90eb43968f749e99b9d463d64a4c3b2029087043e2686eccec6",
-}
+ALLOWED = {}
 # The game's own functions that were asm in its source. Each entry pins one
 # function, from its first line to the closing brace, so asm can neither
 # grow nor sit in an inexact function, and adding one needs the maintainer. What an entry needs: docs/manifest.md, "Asm".
-# LIJ1 has no pinned asm function yet; each one it finds gets an entry here
-# (address: the digest of its pinned text).
+# {address: the digest of its pinned text}
 ASM = {}
 
 # Files whose matched functions are not one contiguous run of the exe, though
-# the linker lays a translation unit out contiguously: the file name came from
-# a sibling game and holds functions of several originals, or functions filed
-# in the wrong place (measured by the first `make check` of this rule; the
-# reason says how bad). Inlines and templates the linker folded away can land
-# elsewhere too, and would be listed here with what they are. Each entry is
-# debt: split the file, delete the entry (one that no longer interleaves with a
-# file outside this table is an error, so the table only shrinks).
+# the linker lays a translation unit out contiguously: {file: why}. Inlines and
+# templates the linker folded away can land elsewhere, and are listed here with
+# what they are. Any other entry is debt: split the file, delete the entry (one
+# that no longer interleaves with a file outside this table is an error, so the
+# table only shrinks).
 LAYOUT_EXEMPT = {}
 
 from annotated.verifying import *  # noqa: E402,F403

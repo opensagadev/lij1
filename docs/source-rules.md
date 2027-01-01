@@ -24,7 +24,7 @@ address,symbol,size,ctype,unit
 - After a rename, a changed signature or a move to another file, run `tools/decomp.py symbols`: it updates the rows.
 - Search the file for the address before you write a function.
 - `matching.json` says which functions are exact. `make proof` writes it; never edit it by hand.
-- A body that does not compile yet stays in `#if 0` below `// TODO LEGOINDY 0x...`. It has no linker name, so it gets
+- A body that does not compile yet stays in `#if 0` below `// TODO LIJ1 0x...`. It has no linker name, so it gets
   no row.
 - A function without a row has no known address in LIJ1: a helper that the functions around it need.
 - A body ported from another project says so above it: `// from saga-pc legogame/hub.cpp`.

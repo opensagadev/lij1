@@ -1,4 +1,4 @@
-# Format and source checks, then compile src/ with VC8 and compare it with config/retail-hashes.csv
+# Format and source checks, then compile src/ and compare it with config/retail-hashes.csv
 # (make check, docs/manifest.md), check matching.json and the numbers README.md shows, and link
 # it. There is no game exe here, ever.
 name: Build
@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2 # a pull request's first parent is the current main
           persist-credentials: false # else the token sits in .git/config, where a build could read it
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -45,26 +46,21 @@ jobs:
           path: |
             build/tools
             build/downloads
-          key: matching-tools-${{ hashFiles('tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py', 'config/ogg-vorbis.json') }}
+          key: matching-tools-${{ hashFiles('tools/settings.py', 'tools/decomp-tools/vc8/toolchain.json', 'tools/decomp-tools/vc8/setup.py') }}
 
-      - name: fetch or verify the compiler, Ogg and Vorbis
-        run: make vc8 dependencies
+      - name: fetch or verify the compiler
+        run: make vc8
 
       - name: source
         run: make check-source
 
       - name: matches
         # On a pull request, main's hashes of the original must also be unchanged.
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           base=
-          if [ -n "$BASE_SHA" ]; then
-            git fetch --no-tags --no-recurse-submodules --depth=1 origin "$BASE_SHA"
-            if git cat-file -e "$BASE_SHA:config/retail-hashes.csv"; then
-              base="$RUNNER_TEMP/retail-hashes.csv"
-              git show "$BASE_SHA:config/retail-hashes.csv" > "$base"
-            fi
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git cat-file -e "HEAD^1:config/retail-hashes.csv"; then
+            base="$RUNNER_TEMP/retail-hashes.csv"
+            git show "HEAD^1:config/retail-hashes.csv" > "$base"
           fi
           make check BASE="$base"
 
@@ -80,6 +76,6 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: lij1-matching
-          path: build/LEGOIndy.exe
+          name: matching
+          path: build/*.exe
           if-no-files-found: error

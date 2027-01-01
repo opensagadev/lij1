@@ -6,30 +6,29 @@
     tools/progress.py --todo     write build/todo.md: every named function that
                                  is not matched yet (make todo)
     tools/progress.py --refresh  (make refresh) first re-measure sizes.tsv
-                                 against the exe, with VC8. The only thing that
+                                 against the exe, with its compiler. The only thing that
                                  writes it
     tools/progress.py --functions DUMP   (make refresh) rewrite functions.tsv
                                  from ghidra's dump (make ghidra-import, make
                                  fid): its rows in GAME
 
 Inputs (all tracked, so this works on a fresh clone, without the exe):
-  config/functions.tsv      every function ghidra found in game code (GAME)
-  config/sizes.tsv          sizes of written functions where ghidra has none
+  config/functions.tsv      every function found in game code (make init), or
+                            by ghidra (make ghidra-import)
+  config/sizes.tsv          sizes of written functions where that list has none
                             or not the real one
   config/retail-hashes.csv  the least length each function can have
   config/symbols.csv        the address of every function and variable in src/
   matching.json             which functions are written but not exact, and
                             how close they are (tools/decomp.py results)
   config/confirmed.txt      names checked by hand
-  config/sagapc-names.csv   names saga-pc's byte matches give the rest
-                            (tools/decomp.py sagapc_match --names)
-  config/link.tsv           how much of the whole exe src/ produces, per area
-                            (tools/decomp.py linkstat)
-  docs/mapping/linkmap.md   leaked source-file anchors
-  build/reference/ (optional) saga and saga-pc (make reference): marks todo items
-                            that have a body there
+  config/sagapc-names.csv   may be missing: names saga-pc's byte matches give the
+                            rest (tools/decomp.py sagapc_match --names)
+  docs/mapping/linkmap.md   source files the exe names
+  build/reference/          may be missing: saga and saga-pc (make reference);
+                            marks todo items that have a body there
 
-Library functions (FID/EH-named by ghidra) are excluded from the denominator.
+Library functions, those with a name in functions.tsv, are excluded from the denominator.
 """
 import csv
 import os
@@ -37,49 +36,45 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE / d) for d in (".", "mapping", "decomp-tools")]
+sys.path[:0] = [str(HERE), str(HERE / "decomp-tools")]
 if not (HERE / "decomp-tools/annotated/counting.py").is_file():
     sys.exit("tools/decomp-tools is empty or old: run git submodule update --init tools/decomp-tools")
 
+import settings  # noqa: E402
+
 ROOT = HERE.parent
 TOOLCHAIN = "build/tools"  # from make setup
+COMPILER = settings.COMPILER
 os.environ["PATH"] = f"{ROOT / TOOLCHAIN / 'bin'}{os.pathsep}{os.environ['PATH']}"  # wibo
-MODULE = "LEGOINDY"
-# Game code in .text (docs/mapping/recon.md), measured from the first Ghidra pass:
-# game code up to 0x7126AA, then the CRT block (FID named 681 of its
-# functions; the ~166 unnamed ones are CRT helpers too), a padding gap, then
-# game code again to the end of the section - which holds ~512 KB of int3
-# padding at 0x780000..0x810000 and a run of small stubs at
-# 0x816710..0x81D000. The complement of these two ranges is the static
-# libraries; the bounds get tighter as passes prove them. An
-# function outside the bounds is not counted, and main() says so.
-GAME = ((0x00401000, 0x007126AA), (0x007518F2, 0x0081D000))
+MODULE = settings.NAME
+GAME = settings.CODE
 FUNCS = ROOT / "config/functions.tsv"
 LINKMAP = ROOT / "docs/mapping/linkmap.md"
-EXE = Path(os.environ.get("EXE", ROOT / "res/orig/LEGOIndy.exe"))
+EXE = Path(os.environ.get("EXE", ROOT / "res/orig" / settings.EXE))
 SIZES = ROOT / "config/sizes.tsv"
 MANIFEST = ROOT / "config/retail-hashes.csv"
 SYMBOL_FILE = ROOT / "config/symbols.csv"
-LIBRARY = frozenset()  # all library code in GAME has a name from Ghidra
+LIBRARY = frozenset()  # addresses of library functions in GAME that have no name in functions.tsv
 
 METHOD = {}                   # addr -> where its name is from: confirmed, saga-pc, saga-pc-guess
 WEAK = ("saga-pc-guess",)
 SAGAPC_NAMES = ROOT / "config/sagapc-names.csv"
 
 # Only tools/decomp-tools reads these: its annotated/__init__.py says what they are.
-THUNKS = (0x401005, 0x402707)  # the exe's 1178 incremental-link jmp thunks
-DATA_LO = 0x81D000  # docs/mapping/recon.md
-BUILT_AT = "c:\\projects\\indy_branch\\"
+THUNKS = settings.THUNKS
+DATA_LO = settings.DATA
+BUILT_AT = settings.BUILT_AT
 SYMBOLS = ROOT / "config"
 REFERENCE = ROOT / "build/reference"  # make reference: saga-pc and saga
 NOTES = ROOT / "docs/functions"
 COMPILER_NOTES = "tools/decomp-tools/notes/spots"
 UNPROVEN = ""
 GAME_FOLDER = "legogame"
+HEADER = "common.h"  # what a new source file includes
 AFTERWARDS = ""
-BESIDE_BADGES = ("[![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/build.yml"
+BESIDE_BADGES = (f"[![build](https://img.shields.io/github/actions/workflow/status/{settings.REPOSITORY}/build.yml"
                  "?branch=main&style=for-the-badge&label=build)]"
-                 "(https://github.com/opensagadev/lij1/actions/workflows/build.yml)")
+                 f"(https://github.com/{settings.REPOSITORY}/actions/workflows/build.yml)") if settings.REPOSITORY else ""
 FOUND_BY = {"confirmed": "checked by hand", "saga-pc": "from saga-pc's byte match", "saga-pc-guess": "from saga-pc's byte match"}
 
 
@@ -103,24 +98,7 @@ def read_names():
 
 sys.modules.setdefault("progress", sys.modules[__name__])  # one copy for both, also as a command
 from annotated.counting import *  # noqa: E402,F403
-from annotated.counting import MATCHED, UNKNOWN, start, write_todo  # noqa: E402
-
-
-# --- the whole exe: link.tsv --------------------------------------------------
-LINK = ROOT / "config/link.tsv"
-
-
-def exe_bytes(by):
-    """(bytes of LEGOIndy.exe that come out of src/, its size). Game code is
-    counted now, the rest is as of the last make refresh."""
-    done = size = 0
-    for line in LINK.read_text().splitlines():
-        kind, *row = line.split("\t")
-        if kind == "bytes" and row[0] != ".bss":  # zeroed globals take no room in the file
-            n = int(row[2])
-            size += n
-            done += min(by[MATCHED][1], n) if row[:2] == [".text", "game"] else int(row[3])
-    return done, size
+from annotated.counting import UNKNOWN, start, write_todo  # noqa: E402
 
 
 def write_todo_list(funcs, state, names, by):
@@ -129,7 +107,7 @@ def write_todo_list(funcs, state, names, by):
         "# todo",
         "",
         "Generated by `make todo` from `src/`. Only functions whose name is known",
-        f"(through saga-pc, or by hand) and inexact ones are listed; the other {by[UNKNOWN][0]:,} are in",
+        f"and inexact ones are listed; the other {by[UNKNOWN][0]:,} are in",
         "`config/functions.tsv`.",
         "",
         "Smallest first inside each group. **saga-pc** = opensagadev/saga-pc (TCS PC,",
@@ -144,7 +122,7 @@ def write_todo_list(funcs, state, names, by):
 
 
 def main(argv):
-    funcs, _, names, state, _, by, _ = start(argv, lambda funcs, lib, by: [(EXE.name, *exe_bytes(by))])
+    funcs, _, names, state, _, by, _ = start(argv, lambda funcs, lib, by: [])
     if "--todo" in argv:
         write_todo_list(funcs, state, names, by)
 
