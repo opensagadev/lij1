@@ -13,13 +13,13 @@
     "void-cast": 0,
     "do-while0": 6,
     "format-off": 0,
-    "unused-edx": 0
+    "unused-edx": 0,
+    "noinline": 188,
+    "forceinline": 156
   },
   "report": [
     "pragma-pack",
     "pragma-macro",
-    "noinline",
-    "forceinline",
     "inline-keyword",
     "volatile-other",
     "fastcall",
