@@ -334,7 +334,7 @@ struct AreaExtraModel {
 struct APICHARACTERMODELLIST_s {
     i16 model_id; // 0x0
     u8 load;      // 0x2
-    u8 pad3_3;
+    u8 pad3;
 };
 
 extern APICHARACTERMODELLIST_s Area_StoryModelList[49];
@@ -352,7 +352,8 @@ struct AreaConfigView {
     u16 challenge_trial_time;
     u8 pad8a[0x8c - 0x8a];
     i16 area_music;
-    u8 pad8e[0x94 - 0x8e];
+    u8 pad8e[0x90 - 0x8e];
+    i32 freeplay_coins_90;
     i32 story_coins;
 
     union {

@@ -578,6 +578,30 @@ extern "C" void NuDisplayListFaceOnTransform(void *arg) {
     }
 }
 
+struct nuvec4_s;
+typedef nuvec4_s NUVEC4;
+
+struct nuvec4_s {
+    f32 x, y, z, w;
+};
+
+// from lb1 nu2api/nu3d/pc/nutex_pc.cpp
+static void PcDisplaySetTint(const NUVEC4 *tint) {
+    *(NUVEC4 *)((u8 *)&(*(struct nuvec4_s *)&NuDisplayHandlerTint)) = *tint;
+    NuShaderManagerSetfv(0x38, (NUVEC4 *)tint);
+}
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void NuRndrSetVec006ec7f0(RndrVec5View *p) {
+    f32 v[4];
+    v[0] = p->w8;
+    v[1] = p->wc;
+    g_rndr_29dcc5c = p->w0;
+    v[2] = p->w10;
+    v[3] = p->w4;
+    PcDisplaySetTint((NUVEC4 *)v);
+}
+
 typedef nuvec4_s NUVEC4;
 void PcDisplaySetTint(const NUVEC4 *tint);
 
@@ -1670,10 +1694,6 @@ void Unk_006c4800(void) {
 extern i32 g_unk_029dddf8;
 
 #include "lb1/nu2api/numath/nuvec.h"
-
-struct nuvec4_s {
-    f32 x, y, z, w;
-};
 
 struct numtx_s {
     f32 m00, m01, m02, m03, m10, m11, m12, m13, m20, m21, m22, m23, m30, m31, m32, m33;

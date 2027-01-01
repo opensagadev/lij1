@@ -56,6 +56,17 @@ void Unk_0051d6f0_s::Set(u8 v) {
     value = v;
 }
 
+struct Unk_lb1x00525e60_s {
+    u8 unk_00[0x46e];
+    u8 value; // 0x600
+    void Set(u8 v);
+};
+
+// from lb1 batman/nuwin32_unk.cpp
+void Unk_lb1x00525e60_s::Set(u8 v) {
+    value = v;
+}
+
 struct Unk_0051d710_s {
     u8 unk_00[0x475];
     u8 value47b; // 0x475

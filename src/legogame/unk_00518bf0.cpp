@@ -924,6 +924,65 @@ struct PCSettingsManager {
     static void xReadUseHires(NUFPAR *parser);
     static void xReadUseHiresPending(NUFPAR *parser);
     static void xReadForceShaderModel(NUFPAR *parser);
+
+    i32 file_version;
+    char path[1024];
+    char *p404;
+    u8 f408;
+    u8 pad409[0x40c - 0x409];
+    i32 screen_width;
+    i32 screen_height;
+    i32 window_width;
+    i32 window_height;
+    i32 window_left;
+    i32 window_top;
+    i32 screen_refresh_rate;
+    u8 vertical_sync;
+    u8 pad429[0x42c - 0x429];
+    i32 fsaa;
+    i32 widescreen;
+    i32 texture_quality;
+    bool force_multithreaded_d3_d;
+    bool ignore_vendor_presets;
+    u8 pad43a[0x43c - 0x43a];
+    i32 sfxvolume;
+    i32 music_volume;
+    i32 master_volume;
+    bool invert_y;
+    u8 pad449[0x44c - 0x449];
+    i32 mouse_sensitivity;
+    bool vibration;
+    bool bloom_enabled;
+    u8 pad452[0x453 - 0x452];
+    u8 f453;
+    u8 f454;
+    u8 pad455[0x456 - 0x455];
+    bool dof_enabled;
+    u8 pad457[0x45c - 0x457];
+    i32 desired_shadow_method;
+    i32 f460;
+    u8 pad464[0x468 - 0x464];
+    i32 desired_dynamic_light_quality;
+    u8 f46c;
+    u8 f46d;
+    bool process_colour_enabled;
+    bool f46f;
+    bool edge_aaenabled;
+    u8 f471;
+    bool ssaoenabled;
+    u8 f473;
+    bool allow_vendor_extensions;
+    u8 use_hires;
+    u8 use_hires_pending;
+    bool f477;
+    u8 f478;
+    u8 pad479[0x47c - 0x479];
+    i32 force_shader_model;
+    u8 f480;
+    void FUN_0051d490();
+    void FUN_0051c830();
+    void FUN_0051ca30();
+    void Validate();
 };
 
 #define SET_TEXT_INPUT_TABLES(names, labels)                                                                                               \
@@ -1348,6 +1407,107 @@ struct PcCfgLoadView {
 
 bool IsUnk00920825Set(void) {
     return g_unk00920825 != 0;
+}
+
+NUFPAR *NuFParCreate(char *filename);
+extern "C" void NuFileGetAppDirectory(char *dest);
+i32 NuFParPushCom(NUFPAR *parser, void *commands);
+
+struct nufpcomjmp_s {
+    char *name;                 // 0x00
+    void (*fn)(NUFPAR *parser); // 0x04
+};
+typedef struct nufpcomjmp_s NUFPCOMJMP;
+extern NUFPCOMJMP g_pcConfigKeywords[];
+i32 NuFParGetLine(NUFPAR *parser);
+struct nufpcomjump_s;
+
+struct nufpar_s {
+    char *file_buf;             // 0x00
+    int file_handle;            // 0x04
+    char file_name[0x100];      // 0x08
+    char line_buf_store[0x402]; // 0x108
+    char word_buf_store[0x402]; // 0x50a
+    char *line_buf;             // 0x90c
+    char *word_buf;             // 0x910
+    int line_buf_size;          // 0x914
+    int word_buf_size;          // 0x918
+    int line_num;               // 0x91c
+    int line_pos;               // 0x920
+    int char_pos;               // 0x924
+    int buf_start;              // 0x928
+    int buf_end;                // 0x92c
+
+    union {
+        void *jump[8];
+        struct nufpcomjump_s *jump_ctx[8];
+    }; // 0x930
+
+    union {
+        void *jump2[8];
+        struct nufpcomjump_s *jump_ctx2[8];
+    }; // 0x950
+
+    int command_pos; // 0x970
+    int size;        // 0x974
+    char is_utf16;   // 0x978
+    char is_utf8;    // 0x979
+    u8 pad97a[0x97c - 0x97a];
+    void *separator_list;   // 0x97c
+    void *separator_tokens; // 0x980
+};
+
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+extern "C" i32 NuStrCpy(char *dst, const char *src);
+extern "C" void NuStrCat(char *str, const char *ext);
+
+// from lb1 batman/pcsettings_unk.cpp
+void PCSettingsManager::FUN_0051d490() {
+    char buf[0x104];
+    HKEY key;
+    DWORD size;
+    u32 value;
+    NUFPAR *fp;
+    if (f408 != 0) {
+        return;
+    }
+    fp = NuFParCreate(path);
+    if (fp == 0) {
+        NuFileGetAppDirectory(buf);
+        strcat(buf, "pcconfig.txt");
+        fp = NuFParCreate(buf);
+        if (fp == 0) {
+            FUN_0051c830();
+            FUN_0051ca30();
+            return;
+        }
+    }
+    NuFParPushCom(fp, g_pcConfigKeywords);
+    NuFParGetLine(fp);
+    while (*fp->line_buf != 0) {
+        NuFParGetWord(fp);
+        NuFParInterpretWord(fp);
+        NuFParGetLine(fp);
+    }
+    NuFParDestroy(fp);
+    if (use_hires_pending != use_hires) {
+        use_hires = use_hires_pending;
+    }
+    if (p404 != 0 && f478 != 0) {
+        NuStrCpy(buf, "SOFTWARE\\");
+        NuStrCat(buf, p404);
+        if (RegOpenKeyExA((HKEY)0x80000001, buf, 0, 1, &key) == 0) {
+            size = 4;
+            if (RegQueryValueExA(key, "Hires", 0, 0, (unsigned char *)&value, &size) == 0) {
+                use_hires = value == 1;
+                use_hires_pending = value == 1;
+            }
+            RegCloseKey(key);
+        }
+    }
+    Validate();
 }
 
 // from lb1 legogame/unk_0051e910.cpp

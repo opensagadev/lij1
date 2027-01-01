@@ -35,8 +35,15 @@ typedef struct PC_WINDOW_OPTIONS { // size 0x480
     u8 bloomenabled;               // 0x453
     u8 unknown_454;                // 0x454
     u8 unknown_455;                // 0x455
-    u8 dofenabled;                 // 0x456
-    u8 unknown_457;                // 0x457
+
+    union {
+        struct {
+            u8 dofenabled; // 0x456
+            u8 unknown_457;
+        };
+
+        u8 unknown_456[2];
+    }; // 0x457
 
     union {
         i32 shadowmethod;

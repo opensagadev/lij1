@@ -652,7 +652,9 @@ struct GameObject_s {
     f32 airborne_input_timer;
     u8 pad1198[0x11a0 - 0x1198];
     f32 communicate_blend;
-    u8 pad11a4[0x11d0 - 0x11a4];
+    u8 pad11a4[0x11c0 - 0x11a4];
+    f32 quick_shoot_timer_11c0;
+    u8 pad11c4[0x11d0 - 0x11c4];
     f32 quick_shoot_timer;
     u8 pad11d4[0x11f0 - 0x11d4];
     f32 nearby_floor_distance;

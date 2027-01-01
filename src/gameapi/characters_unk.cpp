@@ -137,7 +137,9 @@ struct HOSEPARTS_s {
 };
 
 struct HOSECHARDATA_s {
-    u8 pad0[0x204];
+    u8 pad0[0x1ae - 0x0];
+    u8 hose_locator_1ae;
+    u8 pad1af[0x204 - 0x1af];
     u8 hose_locator; // 0x204, 0xff = none
 };
 

@@ -306,6 +306,58 @@ void Techno_Activate(GIZMO *gizmo, i32 active) {
     }
 }
 
+void NewTerrPlatformsOff(void);
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
+extern "C" f32 _real;
+void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+int qrand(void);
+extern "C" i32 NuStrCpy(char *dst, const char *src);
+
+// from lb1 gameapi/unk_005a63a0.cpp
+static void FUN_00599840(TECHNO *t) {
+    t->ground_position = *(nuvec_s *)&(*(struct TECHNOTYPE **)&t->s78)->i04;
+    NuVecRotateY(&t->ground_position, &t->ground_position, (u16)t->s78);
+    NuVecAdd(&t->ground_position, &t->ground_position, &t->position);
+    NewTerrPlatformsOff();
+    f32 h = GameShadow(NULL, &t->ground_position, _real, -1);
+    t->ground_position.y = h;
+    if (h != 2000000.0f) {
+        t->ground_position.y = h + 0.005f;
+        FindAnglesZX(&ShadNorm, &t->s7a, &t->s7c);
+    }
+    t->ground_offset = 0.0f;
+    t->active = 1;
+    t->visible = 1;
+    t->used_this_frame = 0;
+    t->done = (t->output & 2) == 0;
+    (*(u16 *)&t->unknown_0084) = qrand();
+    NuStrCpy(t->target_name, (*(char(*)[28]) & t->unknown_0098));
+    (*(f32 *)&t->unknown_00b8) = 0.0f;
+    t->fc0 = 0.0f;
+    NuMtxSetRotationY((numtx_s *)t, (u16)t->s78);
+    NuMtxTranslate((numtx_s *)t, &t->position);
+}
+
+// from lb1 gameapi/unk_005a63a0.cpp
+void Technos_Reset(WORLDINFO_s *world, i32 unused, u32 *mask) {
+    if (world) {
+        TECHNO *t = ((struct techno_s *)world->technos);
+        if (t) {
+            for (i32 i = 0; i < world->techno_count; i++, t++) {
+                FUN_00599840(t);
+                if (mask && i < 0x20) {
+                    u32 bit = 1 << (i & 0x1f);
+                    i32 w = i / 32;
+                    t->visible = (mask[w + 1] & bit) != 0;
+                    t->active = (mask[w] & bit) != 0;
+                    i32 d = ((t->output & 2) && !(mask[w + 2] & bit)) ? 0 : 1;
+                    t->done = d;
+                }
+            }
+        }
+    }
+}
+
 extern "C" TECHNO *Techno_FindNearest(WORLDINFO *world, NUVEC *position, GAMEOBJECT *object, f32 *distance) {
     TECHNO *nearest = NULL;
     TECHNO *techno = world->technos;

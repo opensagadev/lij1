@@ -37,7 +37,8 @@ struct GameObject_s {
     u16 yaw58;
     u16 movement_facing_angle;
     nuvec_s position;
-    u8 pad68[0x80 - 0x68];
+    nuvec_s velocity;
+    u8 pad74[0x80 - 0x74];
     nuvec_s collision_position;
     nuvec_s start_position;
     u8 pad98[0xa8 - 0x98];
@@ -127,7 +128,9 @@ struct GameObject_s {
     f32 communicate_blend;
     u8 pad11a4[0x11b0 - 0x11a4];
     f32 delayed_turn_timer;
-    u8 pad11b4[0x11cc - 0x11b4];
+    u8 pad11b4[0x11c0 - 0x11b4];
+    f32 quick_shoot_timer;
+    u8 pad11c4[0x11cc - 0x11c4];
     f32 jump_variant_timer;
     f32 jump_chain_timer;
     u8 pad11d4[0x11fc - 0x11d4];

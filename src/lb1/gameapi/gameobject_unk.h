@@ -561,7 +561,8 @@ struct GameObject_s {
     f32 f11f0;              // 0x11ac
     f32 delayed_turn_timer; // 0x11b0
     f32 combo_input_timer;
-    u8 pad11b8[0x11c0 - 0x11b8];
+    u8 pad11b8[0x11bc - 0x11b8];
+    f32 f11bc;
 
     union {
         struct {
@@ -897,7 +898,8 @@ struct GameObject_s {
     CABLE_s *cable157c; // 0x14e0
     u32 flags1580;      // 0x14e4, 4 = can shoot off screen
     u32 u1584;          // 0x14e8, AddGameObject: 1
-    u8 pad14ec[0x14f4 - 0x14ec];
+    u8 pad14ec[0x14f0 - 0x14ec];
+    i32 shadow_joint_mask;
     u32 u14f4;
     i16 terrain_contact_mask;
     u16 shadow_pitch;

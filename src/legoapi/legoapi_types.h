@@ -708,6 +708,12 @@ struct GIZPANEL_s {   // size 0x9c
             u8 : 1;
             u8 no_shadow_reset : 1;
         };
+
+        struct {
+            u8 pad62_63[0x1];
+            u8 : 1;
+            u8 no_shadow_reset_63 : 1;
+        };
     }; // 0x62
 
     f32 flash_timer; // 0x64
@@ -1857,11 +1863,22 @@ struct STATUSPACKET_s {                                                         
     u32 reward_score;        // 0x080
     u32 time_reward_score;   // 0x084
     u32 final_reward_score;  // 0x088
-    u32 coins_remaining[2];  // 0x08c
-    u32 coins_collected[2];  // 0x094
-    i32 new_minikits;        // 0x09c
-    u32 unknown_98;          // 0x0a0
-    u8 unknown_00a4[0x4];    // 0x00a4
+
+    union {
+        struct {
+            u32 coins_remaining[2]; // 0x08c
+            u32 coins_collected[2];
+        };
+
+        struct {
+            u8 pad8c_90[0x4];
+            u32 coins_collected_90[2];
+        };
+    }; // 0x094
+
+    i32 new_minikits;     // 0x09c
+    u32 unknown_98;       // 0x0a0
+    u8 unknown_00a4[0x4]; // 0x00a4
 
     union { // size 0x4
         i16 player_models[2];

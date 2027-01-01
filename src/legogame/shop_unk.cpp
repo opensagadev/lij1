@@ -3801,35 +3801,6 @@ extern "C" char EdFileReadChar(void);
 extern "C" i16 EdFileReadShort(void);
 extern "C" u8 EdFileReadUnsignedChar(void);
 
-struct PickupHolder_s {
-    u8 gap0[0x5164 - 0x0];
-    char *items;
-    i32 count;
-};
-
-extern "C" i16 NewPlatPickupInst(void *object, i32 type);
-
-// from lb1 legogame/unk_004efef0.cpp
-void Signals_InitTerrain(PickupHolder_s *w) {
-    i32 i;
-    for (i = 0; i < w->count; i++) {
-        *(i16 *)(w->items + i * 0x3d0 + 0xa8) = NewPlatPickupInst(w->items + i * 0x3d0 + 0x10, 2);
-    }
-}
-
-// from lb1 legogame/unk_004efef0.cpp
-void *Signals_ReserveBufferSpace(void *world_info) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_info;
-    world->signals = NULL;
-    world->signal_count = 0;
-    if (world->current_level->max_signals > 0) {
-        world->buf104.addr = (world->buf104.addr + 3) & ~3;
-        world->signals = (SIGNAL *)world->buf104.void_ptr;
-        world->buf104.addr += world->current_level->max_signals * sizeof(SIGNAL);
-    }
-    return world->signals;
-}
-
 // The auto-repeat delay; its constructor gives the guarded static init.
 struct ShopRepeatDelay {
     f32 time;

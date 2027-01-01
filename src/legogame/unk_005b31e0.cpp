@@ -523,6 +523,66 @@ i32 Players_BothActive() {
     return 0;
 }
 
+i32 FUN_005b33c0(GameObject_s *obj) {
+    if (Cheats_CheckFlags(0x8000000)) {
+        return 1;
+    }
+    if (obj != NULL && obj->f1278 > 0.0f) {
+        return 1;
+    }
+    return 0;
+}
+
+i32 FUN_005b3380(GameObject_s *obj) {
+    if (Cheats_CheckFlags(0x400)) {
+        return 1;
+    }
+    if (obj != NULL && obj->f1278 > 0.0f) {
+        return 1;
+    }
+    return 0;
+}
+
+i32 FUN_005b32d0(GameObject_s *obj) {
+    if (Cheats_CheckFlags(2)) {
+        return 1;
+    }
+    if (obj != NULL && obj->f1278 > 0.0f) {
+        return 1;
+    }
+    return 0;
+}
+
+i32 FUN_005b3290(GameObject_s *obj) {
+    if (Cheats_CheckFlags(0x80000)) {
+        return 1;
+    }
+    if (obj != NULL && obj->f1278 > 0.0f) {
+        return 1;
+    }
+    return 0;
+}
+
+i32 FUN_005b3250(GameObject_s *obj) {
+    if (Cheats_CheckFlags(0x4000)) {
+        return 1;
+    }
+    if (obj != NULL && obj->f1278 > 0.0f) {
+        return 1;
+    }
+    return 0;
+}
+
+i32 FUN_005b3210(GameObject_s *obj) {
+    if (Cheats_CheckFlags(0x80)) {
+        return 1;
+    }
+    if (obj != NULL && obj->f1278 > 0.0f) {
+        return 1;
+    }
+    return 0;
+}
+
 typedef struct bolt {
     u8 pad0[0xf0];
     u64 flags; // 0xf0

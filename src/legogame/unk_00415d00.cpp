@@ -628,12 +628,31 @@ typedef struct SOCKPOSITION_s { // size 0x38
 } SOCKPOSITION;
 
 typedef struct GAMECAMERA_s {
-    SOCKPOSITION sock_position;
+    union {
+        SOCKPOSITION sock_position;
+
+        struct {
+            u8 pad0_24[0x24];
+            NUVEC desired_position_24;
+        };
+    };
+
     NUMTX mtx;
     NUMTX target_mtx;
     NUMTX render_mtx;
-    NUVEC shaken_right;
-    NUVEC shaken_up;
+
+    union {
+        struct {
+            NUVEC shaken_right;
+            NUVEC shaken_up;
+        };
+
+        struct {
+            u8 padf8_100[0x8];
+            NUVEC shaken_up_100;
+        };
+    };
+
     NUVEC dir;
     NUVEC position;
     NUVEC target;
@@ -673,7 +692,8 @@ typedef struct GAMECAMERA_s {
 
     i32 roll;
     u16 blend_start_pitch_204;
-    u8 pad206[0x218 - 0x206];
+    u8 pad206[0x214 - 0x206];
+    f32 adjusted_pitch_offset_214;
     f32 adjusted_yaw_offset_218;
     u16 blend_start_pitch;
     u16 desired_pitch;

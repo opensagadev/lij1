@@ -591,11 +591,11 @@ struct GameObject_s {
     u8 pad44[0x50 - 0x44];
     struct Unk_GameObject50 *p50;
     struct Unk_GameObject54 *p54;
-    u8 pad58[0x5a - 0x58];
+    u16 facing_angle;
     u16 movement_facing_angle;
     nuvec_s position;
     nuvec_s velocity;
-    u8 gap74[0x80 - 0x74];
+    nuvec_s previous_velocity;
     nuvec_s v80;
     nuvec_s start_position;
     nuvec_s v98;
@@ -776,7 +776,9 @@ struct GameObject_s {
     u8 pad129b[0x12a0 - 0x129b];
     u8 action_suppressed;
     u8 in_narrow_socket;
-    u8 pad12a2[0x12ae - 0x12a2];
+    u8 pad12a2[0x12a9 - 0x12a2];
+    i8 blade_12a9;
+    u8 pad12aa[0x12ae - 0x12aa];
     i8 blade;
     u8 pad12af[0x1370 - 0x12af];
     u32 flags140c;

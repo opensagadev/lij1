@@ -28,6 +28,15 @@ typedef struct TUBE {     // size 0x4c
             u8 reversed : 1; // 0x40:3
             u8 unused : 4;   // 0x40:4
         } bits;
+
+        struct {
+            u8 active_40 : 1;
+            u8 visible_40 : 1;
+            u8 b2 : 1;
+            u8 : 1;
+            u8 b4 : 1;
+            u8 b5 : 1;
+        };
     }; // 0x40
 
     u8 unknown_0041[0x3];         // 0x0041

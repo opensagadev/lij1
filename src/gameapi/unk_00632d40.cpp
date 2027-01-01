@@ -147,6 +147,57 @@ static void Unk_00632dd0(Unk66e8b0Ent *e) {
     e->f28 = -1;
 }
 
+// from lb1 gameapi/unk_0066e460.cpp
+PLUG_s *Plug_FindNearest(PLUGSYS_s *list, nuvec_s *pos, f32 *out_dist, i32 filter, u32 mask, PLUG_s *only) {
+    if (0) {
+        // Something in this object calls these and the call is optimised out: the
+        // original has a copy of each. Which function it is isn't known.
+        Unk_00632dd0((struct Unk66e8b0Ent *)0);
+    }
+    f32 best = 1e9f;
+    PLUG_s *result = 0;
+    if (list != 0) {
+        PLUG_s *p = list->plugs;
+        i32 i = 0;
+        if (list->count > 0) {
+            do {
+                if (only != 0) {
+                    p = only;
+                    i = list->count;
+                }
+                if (filter) {
+                    if (p->w2c != 0) {
+                        goto next;
+                    }
+                    if (!((*(u8 *)((u8 *)p + 0x26)) & 1)) {
+                        goto next;
+                    }
+                    if (!((*(u8 *)((u8 *)p + 0x26)) & 2)) {
+                        goto next;
+                    }
+                    if (p->s22 != -1 && (u16)(p->s22 & mask) == 0) {
+                        goto next;
+                    }
+                }
+                {
+                    f32 d = NuVecDistSqr(pos, &p->position, 0);
+                    if (d < best) {
+                        best = d;
+                        result = p;
+                    }
+                }
+            next:
+                i++;
+                p++;
+            } while (i < list->count);
+        }
+    }
+    if (out_dist) {
+        *out_dist = best;
+    }
+    return result;
+}
+
 // Keeps Unk_00632dd0 alive and static until its caller is in this file.
 void Unk_InlineUser_00632dd0(Unk66e8b0Ent *e) {
     Unk_00632dd0(e);

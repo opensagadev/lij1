@@ -504,7 +504,12 @@ struct Objlb1x00694630;
 
 struct Unklb1x00692ef0Mgr {
     char pad0[4];
-    NuShaderObject slots[1000];
+
+    union {
+        NuShaderObject slots[1000];
+        NuShaderObject slots_4[1000];
+    };
+
     int cur;               // 0x163784
     NuShaderObject *bound; // 0x163788
     Objlb1x00694630 *Alloc(int *out_index);
@@ -525,6 +530,28 @@ NuShaderObject *Unklb1x00692ef0Mgr::FindShader(const u32 *key) {
     for (i32 i = 0; i < 1000; ++i) {
         if (Unk_00692970((i32 *)key, (i32 *)&slots[i].key)) {
             return &slots[i];
+        }
+    }
+    return 0;
+}
+
+// from lb1 nu2api/nu3d/unk_00692f70.cpp
+Objlb1x00694630 *Unklb1x00692ef0Mgr::Alloc(int *out_index) {
+    i32 i;
+    for (i = cur + 1; i < 1000; ++i) {
+        if ((*(NuShaderObject(*)[1000]) & slots)[i].ref_count <= 0) {
+            cur = i;
+            FUN_0066bc60((struct Obj0066bc60 *)&(*(NuShaderObject(*)[1000]) & slots)[i]);
+            *out_index = i;
+            return (Objlb1x00694630 *)&(*(NuShaderObject(*)[1000]) & slots)[i];
+        }
+    }
+    for (i = 0; i < cur; ++i) {
+        if ((*(NuShaderObject(*)[1000]) & slots)[i].ref_count <= 0) {
+            cur = i;
+            FUN_0066bc60((struct Obj0066bc60 *)&(*(NuShaderObject(*)[1000]) & slots)[i]);
+            *out_index = i;
+            return (Objlb1x00694630 *)&(*(NuShaderObject(*)[1000]) & slots)[i];
         }
     }
     return 0;

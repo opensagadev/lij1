@@ -517,6 +517,10 @@ typedef struct GIZBUILDIT {              // size 0x7c
             u16 unknown_bit_8 : 1;   // 0x7a:8
             u16 reward_released : 1; // 0x7a:9
         } availability;
+
+        struct {
+            u16 active_7a : 1;
+        };
     }; // 0x7a
 } GIZBUILDIT;
 
@@ -3546,6 +3550,41 @@ i32 FUN_004a29f0(AIPACKET_s *packet, GameObject_s *object) {
     }
     object->collision_priority |= 0x2000;
     return 1;
+}
+
+extern "C" u32 GAMEPAD_SPECIAL;
+void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 b, f32 time);
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_004a2c50(AIPACKET_s *packet, GameObject_s *object) {
+    GameObject_s *owner = object->objptr;
+    if (owner->f15d4 <= 0.0f) {
+        AIPATHNODE_s *destination =
+            &packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction == 0]];
+        if (((u8)owner->b9db) == 0x47) {
+            packet->movement_destination = destination->position;
+            packet->movement_stopping_distance = 0.0f;
+            SetSpecialMove((struct UnkAIResetView *)owner, (u32)destination, (u32)0, 8);
+            object->collision_priority |= 0x2000;
+            return 1;
+        }
+        if (FUN_00447e80(owner, (struct TeleportNodeView *)destination, 0, 0) != 0) {
+            return 1;
+        }
+        packet->movement_destination =
+            packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction]].position;
+        packet->movement_stopping_distance = 0.0f;
+        ((struct GAMEPAD_s *)owner->p112c)->buttons_held |= GAMEPAD_SPECIAL;
+        ((struct GAMEPAD_s *)owner->p112c)->buttons_pressed |= GAMEPAD_SPECIAL;
+        GameObjectSetCanUse(owner, 0, 4, 1, 0.0f);
+        object->collision_priority |= 0x2000;
+        return 1;
+    } else {
+        packet->movement_destination = object->position;
+        packet->movement_stopping_distance = 0.0f;
+        object->collision_priority |= 0x2000;
+        return 1;
+    }
 }
 
 void HubDrawSelectMode(void);

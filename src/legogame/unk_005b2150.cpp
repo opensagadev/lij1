@@ -416,7 +416,18 @@ struct BoltTypeKw_s {
     u64 flags;
     i16 sfx_shoot;
     i16 sfx_hit;
-    nuhspecial_s obj;
+
+    union {
+        nuhspecial_s obj;
+
+        struct {
+            u8 pad6c_70[0x4];
+            f32 target_dist_mid;
+            u16 target_deg_near_74;
+            u16 target_deg_mid;
+        };
+    };
+
     nuhspecial_s glow_obj;
     nuhspecial_s ref_obj;
     nuhspecial_s ref_glow_obj;

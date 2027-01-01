@@ -73,7 +73,10 @@ GAME_FOLDER = "legogame"
 # the game's own functions that were asm in its source: {address: the digest of its text}. Each entry pins one function, from
 # its first line to the closing brace, so asm can neither grow nor sit in an inexact function. Adding one needs the
 # maintainer; what it needs: tools/decomp-tools/docs/manifest.md, "Asm"
-ASM = {}
+ASM = {
+    0x00529970: "e0ed67ad969de29eb20b184373e4ed1f516a7e9b2a86ef4bbe63c3c02ad24b4f",  # CpuDetectFeatures: pushfd/popfd, a flag stored twice
+    0x006C8DC0: "84042754e367feccb614a646cd1d77a3730cf475368fc790576ab4af560c31f2",  # PCVecMtxTransformClipBlocks: SSE, saves registers in its body
+}
 
 # headers whose macros are asm of the game's own source: {file: sha256}. Only the functions in ASM may use them
 ASM_MACROS = {}

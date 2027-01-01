@@ -154,6 +154,11 @@ extern "C" {
     }
 
     // from lb1 batman/unk_004782f0.cpp
+    void FUN_00472ea0(i32 unused, STATUSPACKET_s *packet) {
+        NextStatusStage(packet);
+    }
+
+    // from lb1 batman/unk_004782f0.cpp
     void FUN_00474aa0(i32 unused, STATUSPACKET_s *packet) {
         NextStatusStage(packet);
     }

@@ -125,6 +125,13 @@ void *Tubes_ReserveBufferSpace(void *world_ptr) {
     return world->tubes;
 }
 
+// from lb1 gameapi/unk_005e4da0.cpp
+void Tube_Activate(GIZMO *gizmo, i32 active) {
+    if (gizmo != NULL) {
+        ((TUBE *)gizmo->object)->active_40 = active != 0;
+    }
+}
+
 i32 Tube_ActivateRev(GIZMO *gizmo, i32 reverse, i32 check_only) {
     TUBE *tube;
     if (gizmo == NULL || gizmo->object == NULL) {
@@ -140,6 +147,13 @@ i32 Tube_ActivateRev(GIZMO *gizmo, i32 reverse, i32 check_only) {
         tube->flags = (u8)((tube->flags & ~TUBE_REVERSED) | TUBE_ACTIVE);
     }
     return 1;
+}
+
+// from lb1 gameapi/unk_005e4da0.cpp
+void Tube_SetVisibility(GIZMO *gizmo, i32 visible) {
+    if (gizmo != NULL) {
+        ((TUBE *)gizmo->object)->visible_40 = visible != 0;
+    }
 }
 
 /* Derived cylinder values; an out-of-line copy is kept before Tubes_Reset. */

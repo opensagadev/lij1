@@ -44,48 +44,9 @@ static f32 NuCosApprox_005dd2b0(i32 angle) {
     return NuSinApprox(angle + 0x4000);
 }
 
-f32 Unk_InlineUser_005dd2b0(i32 angle) {
-    return NuCosApprox_005dd2b0(angle);
-}
-
-i32 ObjOpponentStillThere(GAMEOBJECT *object, GAMEOBJECT *opponent, f32 gap) {
-    NUVEC forward;
-    NUVEC difference;
-    f32 distance;
-    f32 dot;
-    f32 radius;
-    f32 radius_squared;
-    if (object->player.force_target == NULL) {
-        return 0;
-    }
-    NuVecRotateY(&forward, &v001, object->movement_angle);
-    distance = NuVecDistSqr(&opponent->position, &object->position, &difference);
-    dot = forward.x * difference.x + forward.z * difference.z;
-    if ((!((object->player.context_variant_flags >> 7) & 1) && dot >= 0.0f) ||
-        (((object->player.context_variant_flags >> 7) & 1) && dot <= 0.0f)) {
-        radius = object->bounds_radius + opponent->bounds_radius;
-        radius += gap;
-        radius_squared = radius * radius;
-        if (distance < radius_squared) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-struct Obj005ddfb0 {
-    u8 pad0[0x11a4 - 0x0];
-    f32 f11a4;
-    f32 f11a8;
-    u8 pad11ac[0x1288 - 0x11ac];
-    u32 f1288;
-    u8 pad128c[0x1299 - 0x128c];
-    u8 f1299;
-    u8 pad129a[0x129c - 0x129a];
-};
-
-extern i32 g_unk00935184;
-extern "C" f32 SeekLinearF(f32 current, f32 target, f32 step);
+struct Unk_GameObject50;
+struct Unk_GameObject54;
+struct Unk_GameObject112c;
 
 struct GameObject_s {
     u8 pad0[0x8 - 0x0];
@@ -175,7 +136,8 @@ struct GameObject_s {
         };
     }; // 0x1370
 
-    u8 pad1374[0x13a4 - 0x1374];
+    u32 flags1374;
+    u8 pad1378[0x13a4 - 0x1378];
     nuvec_s target_velocity;
     u8 pad13b0[0x1498 - 0x13b0];
     f32 f1498;
@@ -185,6 +147,187 @@ struct GameObject_s {
     i16 s162c;
     u8 pad159a[0x15b0 - 0x159a];
 };
+struct GIZMOBLOWUPTYPE_s;
+
+struct GIZMOBLOWUP_s {
+    union {
+        numtx_s matrix; // 0x00
+
+        struct {
+            u8 pad0[0x30];
+            nuvec_s position; // 0x30
+        };
+    }; // 0x00
+
+    nuvec_s initial_position; // 0x40
+    nuvec_s screen_pos;       // 0x4c
+    nuvec_s mid_position;     // 0x58
+    nuvec_s bounds_min;       // 0x64
+    nuvec_s bounds_max;       // 0x70
+    nuvec_s decal_offset;     // 0x7c
+    nuvec_s f88;              // 0x88
+    nuvec_s shadow_offset;    // 0x94
+
+    union {
+        struct {
+            u32 blown_up : 1;     // 0xa0
+            u32 punched : 1;      // 0xa0 bit 1
+            u32 bits2 : 12;       // 0xa0 bits 2-13
+            u32 visible : 1;      // 0xa0 bit 14
+            u32 b15 : 1;          // 0xa0 bit 15
+            u32 b16 : 1;          // 0xa0 bit 16
+            u32 b17 : 1;          // 0xa0 bit 17
+            u32 b18 : 1;          // 0xa0 bit 18
+            u32 b19 : 1;          // 0xa0 bit 19
+            u32 anim_playing : 1; // 0xa0 bit 20
+            u32 b21 : 1;          // 0xa0 bit 21
+            u32 b22 : 1;          // 0xa0 bit 22
+            u32 activated : 1;    // 0xa0 bit 23
+            u32 b24 : 1;          // 0xa0 bit 24
+            u32 bits25 : 3;       // 0xa0 bits 25-27
+            u32 secondary : 1;    // 0xa0 bit 28
+            u32 b29 : 1;          // 0xa0 bit 29
+            u32 bits30 : 2;       // 0xa0 bits 30-31
+        };
+
+        u32 flags;       // 0xa0
+        u8 output_flags; // 0xa0, bit 0: already blown up
+    }; // 0xa0
+
+    u32 draw_flags;                 // 0xa4
+    u16 sa8;                        // 0xa8
+    u16 saa;                        // 0xaa
+    i32 score;                      // 0xac
+    struct GIZMOBLOWUPTYPE_s *type; // 0xb0
+    f32 fb4;                        // 0xb4
+    f32 fb8;                        // 0xb8
+    f32 fbc;                        // 0xbc
+    f32 fc0;                        // 0xc0
+    f32 fc4;                        // 0xc4
+    f32 fc8;                        // 0xc8
+    f32 decal_scale;                // 0xcc
+    f32 fd0;                        // 0xd0
+    f32 fd4;                        // 0xd4
+    f32 respawn_timer;              // 0xd8
+    f32 fdc;                        // 0xdc
+    f32 reflect_y;                  // 0xe0
+    void *antinode;                 // 0xe4
+    u16 decal_rot_x;                // 0xe8
+    u16 decal_rot_y;                // 0xea
+    u16 decal_rot_z;                // 0xec
+    u16 shadow_rot_x;               // 0xee
+    u16 shadow_rot_y;               // 0xf0
+    u16 shadow_rot_z;               // 0xf2
+    u16 rot_x;                      // 0xf4
+    u16 rot_y;                      // 0xf6
+    u16 rot_z;                      // 0xf8
+    u16 pickup_x_rotation;          // 0xfa
+    u16 pickup_y_rotation;          // 0xfc
+    char name[0x10];                // 0xfe
+    i16 platform_id;                // 0x10e
+    i16 platform_id2;               // 0x110
+    u8 pad112[0x118 - 0x112];
+    u8 b118;         // 0x118
+    i8 score_mult;   // 0x119
+    u8 b11a;         // 0x11a
+    u8 b11b;         // 0x11b
+    i8 b11c;         // 0x11c
+    u8 b11d;         // 0x11d
+    i8 throw_spin_x; // 0x11e
+
+    union {
+        struct {
+            u16 b122_0 : 1;         // 0x122
+            u16 transform_type : 2; // 0x122 bits 1-2
+            u16 b122_3 : 1;         // 0x122 bit 3
+            u16 b122_4 : 1;         // 0x122 bit 4
+            u16 b122_5 : 1;         // 0x122 bit 5
+            u16 b122_6 : 1;         // 0x122 bit 6
+            u16 b122_7 : 1;         // 0x122 bit 7
+            u16 b122_8 : 1;         // 0x122 bit 8
+            u16 b122_9 : 1;         // 0x122 bit 9
+            u16 b122_10 : 1;        // 0x122 bit 10
+        };
+
+        u16 b122; // 0x122
+    }; // 0x11f
+
+    u8 b121; // 0x121
+    u16 torpedo_type : 3;
+    f32 scale; // 0x124
+};
+
+extern "C" i32 NuAtan2D(f32 dx, f32 dy);
+
+// from lb1 gameapi/unk_00639300.cpp
+extern "C" i32 FaceOpponent(struct gameobject_s *object_, nuvec_s *position) {
+    struct GameObject_s *object = (struct GameObject_s *)object_;
+    if (position == 0) {
+        GameObject_s *target = object->force_target;
+        if (target != 0) {
+            if (!(target->flags1fc & 1) || !(target->flags1fc & 0x1000)) {
+                return 0;
+            }
+            if (target->b257 != 0) {
+                return 0;
+            }
+            position = &target->position;
+        } else {
+            if (object->blowup_target == 0) {
+                return 0;
+            }
+            position = &object->blowup_target->mid_position;
+        }
+    }
+    if (position != 0) {
+        object->movement_facing_angle = NuAtan2D(position->x - object->position.x, position->z - object->position.z);
+        return 1;
+    }
+    return 0;
+}
+
+f32 Unk_InlineUser_005dd2b0(i32 angle) {
+    return NuCosApprox_005dd2b0(angle);
+}
+
+i32 ObjOpponentStillThere(GAMEOBJECT *object, GAMEOBJECT *opponent, f32 gap) {
+    NUVEC forward;
+    NUVEC difference;
+    f32 distance;
+    f32 dot;
+    f32 radius;
+    f32 radius_squared;
+    if (object->player.force_target == NULL) {
+        return 0;
+    }
+    NuVecRotateY(&forward, &v001, object->movement_angle);
+    distance = NuVecDistSqr(&opponent->position, &object->position, &difference);
+    dot = forward.x * difference.x + forward.z * difference.z;
+    if ((!((object->player.context_variant_flags >> 7) & 1) && dot >= 0.0f) ||
+        (((object->player.context_variant_flags >> 7) & 1) && dot <= 0.0f)) {
+        radius = object->bounds_radius + opponent->bounds_radius;
+        radius += gap;
+        radius_squared = radius * radius;
+        if (distance < radius_squared) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+struct Obj005ddfb0 {
+    u8 pad0[0x11a4 - 0x0];
+    f32 f11a4;
+    f32 f11a8;
+    u8 pad11ac[0x1288 - 0x11ac];
+    u32 f1288;
+    u8 pad128c[0x1299 - 0x128c];
+    u8 f1299;
+    u8 pad129a[0x129c - 0x129a];
+};
+
+extern i32 g_unk00935184;
+extern "C" f32 SeekLinearF(f32 current, f32 target, f32 step);
 
 extern i32 g_unk00935184;
 
@@ -203,8 +346,76 @@ void SetWeaponOut(GameObject_s *object) {
     }
 }
 
-extern i32 g_unk00935184;
-extern "C" void FastWeaponOut(GameObject_s *object, i32 force_sound);
+struct ANIMPACKET_s;
+i32 CurrentAnim(ANIMPACKET_s *packet);
+
+struct ANIMPACKET_s {
+    union {
+        f32 current_time;
+        f32 field_0x00;
+    }; // 0x00
+
+    union {
+        f32 previous_time;
+        f32 field_0x04;
+    }; // 0x04
+
+    f32 blend_elapsed;  // 0x08
+    f32 blend_duration; // 0x0c
+
+    union {
+        f32 blend_source_time;
+        f32 time;
+    }; // 0x10
+
+    union {
+        f32 blend_target_time;
+        f32 time2;
+    }; // 0x14
+
+    u8 pad18[0x20 - 0x18];
+
+    union {
+        f32 field_0x20;
+        f32 time_secondary;
+    }; // 0x20
+
+    u8 pad24[0x30 - 0x24];
+
+    union {
+        u8 flags;
+        u8 field_0x30;
+    }; // 0x30
+
+    u8 blending;           // 0x31
+    i16 blend_animation_a; // 0x32
+    i16 blend_animation_b; // 0x34
+    i16 animation_index;   // 0x36
+
+    union {
+        i16 previous_animation;
+        i16 field_0x38;
+    }; // 0x38
+
+    union {
+        i16 requested_animation;
+        i16 field_0x3a;
+    }; // 0x3a
+
+    u8 blend_source_reversed; // 0x3c
+    u8 blend_target_reversed; // 0x3d
+    u8 current_reversed;      // 0x3e
+    u8 pad_0x3f;              // 0x3f
+    u8 event_mask;            // 0x40
+    u8 pad_0x41;              // 0x41
+
+    union {
+        i16 overlay_animation; // -1 when no overlay is active
+        u16 frame;
+    }; // 0x42
+
+    f32 field_0x44; // 0x44
+};
 
 struct CHARACTERMODEL_s {
     u8 pad0[0x2 - 0x0];
@@ -213,6 +424,58 @@ struct CHARACTERMODEL_s {
     struct CHARACTERANIM_s **animation_configs;
     u8 padc[0x6c - 0xc];
 };
+
+struct CHARACTERANIM_s {
+    char *name; // 0x00
+
+    union {
+        u32 flags; // 0x04
+        u8 b4;     // 0x04 low byte
+    }; // 0x04
+
+    i16 animation_id;       // 0x08
+    u8 locator;             // 0x0a
+    u8 stop_frame;          // 0x0b
+    u8 minimum_repetitions; // 0x0c
+    u8 maximum_repetitions; // 0x0d
+    i8 playback_rate;       // 0x0e
+    i8 movement_rate_cap;   // 0x0f
+    f32 blend_in_time;      // 0x10
+    f32 blend_out_time;     // 0x14
+    f32 movement_speed;     // 0x18
+    f32 speed_x;            // 0x1c
+    f32 action_speed;       // 0x20
+    u8 event_frames[4];     // 0x24
+};
+
+// from lb1 gameapi/unk_00639300.cpp
+extern "C" void FastWeaponOut(GameObject_s *object, i32 force_sound) {
+    if (g_unk00935184 == 0) {
+        char context = object->b9db;
+        if (context != -1 && (context == LEGOCONTEXT_WEAPONIN || context == LEGOCONTEXT_WEAPONOUT)) {
+            object->b9db = -1;
+        }
+        if (force_sound != 0 && object->weapon_scale == 0.0f && object->weapon_scale_state != 1) {
+            i32 current_animation = CurrentAnim((ANIMPACKET_s *)((u8 *)object + 8));
+            if (current_animation == -1 || ((struct CHARACTERMODEL_s *)object->p50)->animation_configs[current_animation] == 0 ||
+                (((struct CHARACTERMODEL_s *)object->p50)->animation_configs[current_animation]->flags & 0x100000) == 0) {
+                u32 model_flags = ((CHARACTERDATA *)object->p54)->model_flags;
+                if ((model_flags & 8) != 0) {
+                    if (object->b24c != -1 || WeaponInOut_NoAIJediSfx == 0) {
+                        GameAudio_PlaySfx(0x49, &object->v80, GameAudio_GetPlrSfxBits(object), 1);
+                    }
+                } else if ((model_flags & 0x80) != 0) {
+                    GameAudio_PlaySfx(0x51, &object->v80, 0, 1);
+                }
+            }
+        }
+        object->weapon_scale_rate = 5.0f;
+        object->weapon_scale_state = 1;
+    }
+}
+
+extern i32 g_unk00935184;
+extern "C" void FastWeaponOut(GameObject_s *object, i32 force_sound);
 
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
@@ -351,6 +614,32 @@ void SetWeaponIn(GameObject_s *object) {
         object->weapon_scale = 0.0f;
         object->flags130c &= ~0x40000;
         object->weapon_scale_state = 0;
+    }
+}
+
+// from lb1 gameapi/unk_00639300.cpp
+extern "C" void FastWeaponIn(GameObject_s *object, i32 force_sound) {
+    if (g_unk00935184 == 0) {
+        char context = object->b9db;
+        if (context != -1 && (context == LEGOCONTEXT_WEAPONIN || context == LEGOCONTEXT_WEAPONOUT)) {
+            object->b9db = -1;
+        }
+        if (force_sound != 0 && object->weapon_scale == 1.0f && object->weapon_scale_state != 2) {
+            i32 current_animation = CurrentAnim((ANIMPACKET_s *)((u8 *)object + 8));
+            if (current_animation == -1 || ((struct CHARACTERMODEL_s *)object->p50)->animation_configs[current_animation] == 0 ||
+                (((struct CHARACTERMODEL_s *)object->p50)->animation_configs[current_animation]->flags & 0x200000) == 0) {
+                u32 model_flags = ((CHARACTERDATA *)object->p54)->model_flags;
+                if ((model_flags & 8) != 0) {
+                    if (object->b24c != -1 || WeaponInOut_NoAIJediSfx == 0) {
+                        GameAudio_PlaySfx(0x48, &object->v80, GameAudio_GetPlrSfxBits(object), 1);
+                    }
+                } else if ((model_flags & 0x80) != 0) {
+                    GameAudio_PlaySfx(0x50, &object->v80, 0, 1);
+                }
+            }
+        }
+        object->weapon_scale_rate = 5.0f;
+        object->weapon_scale_state = 2;
     }
 }
 

@@ -92,7 +92,9 @@ typedef struct SECURITYDOORTYPE_s {
     nuvec_s target_offset;
     u8 pad60[0x64 - 0x60];
     void *layer_callback;
-    u8 pad68[0x80 - 0x68];
+    u8 pad68[0x78 - 0x68];
+    f32 target_end_frame;
+    u8 pad7c[0x80 - 0x7c];
 } SECURITYDOORTYPE;
 
 SECURITYDOORTYPE *SecurityDoorTypes = 0;

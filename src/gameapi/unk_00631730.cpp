@@ -144,6 +144,33 @@ f32 Unk_00631a70(struct JObj *object) {
     return g_unk00939a10;
 }
 
+struct Objlb1x0065c5b0 {
+    u8 pad0[0x60];
+    f32 f60;
+    u8 pad64[0xa8 - 0x64];
+    f32 fa8;
+    u8 padac[0x220 - 0xac];
+    f32 f220;
+    u8 pad224[0x1488 - 0x224];
+    f32 f1524;
+    f32 f1528;
+    i32 Check();
+};
+
+// from lb1 gameapi/unk_0065c470.cpp
+i32 Objlb1x0065c5b0::Check() {
+    f32 x = f1524 * fa8 + f60;
+    f32 y = f1528 * fa8 + f60;
+    f32 d = f220 - x;
+    if (d > 0.0f) {
+        f32 s = Unk_00631a70((struct JObj *)this);
+        y = (y - x) * s;
+        y = y + (f64)0.0125f;
+        return y < d;
+    }
+    return 0;
+}
+
 extern f32 g_unk00939a0c;
 extern f32 g_unk00939a10;
 

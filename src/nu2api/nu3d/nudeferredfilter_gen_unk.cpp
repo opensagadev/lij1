@@ -46,9 +46,16 @@ struct NuDeferredFilterGen : NuPostFilterGen {
     virtual void template_blurLuminanceMap(); // 9
     void FUN_lb1x007082f0(struct DeferredLightlb1x_708_2f0 *light, bool first, nueffecttex_s *normal, nueffecttex_s *depth);
 
-    nueffecttex_s *tex0c;    // 0x0c
-    nueffecttex_s *i10;      // 0x10
-    nueffecttex_s *i14;      // 0x14
+    nueffecttex_s *tex0c; // 0x0c
+
+    union {
+        struct {
+            nueffecttex_s *i10; // 0x10
+            nueffecttex_s *i14;
+        };
+        struct nueffecttex_s *tex10[2];
+    }; // 0x14
+
     nueffecttex_s *tex18;    // 0x18
     u8 b1c;                  // 0x1c
     nueffecttex_s *tex20[2]; // 0x20
@@ -149,7 +156,9 @@ struct DeferredItem {
 };
 
 struct DeferredItemList {
-    char pad0[0x4c];
+    u8 pad0[0x44 - 0x0];
+    struct DeferredItem **items_44;
+    i32 count_48;
     DeferredItem **items;
     i32 count;
     void FUN_lb1x00708c80(i32 a, i32 b, i32 c);

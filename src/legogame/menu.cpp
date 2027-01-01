@@ -303,7 +303,7 @@ extern "C" {
     };
 
     struct CUTINFO_s {
-        char pad0[4];
+        f32 previous_frame;
         Unk004b2a10CutObj *object; // 0x4
         char pad8[0x54 - 8];
         f32 speed; // 0x54

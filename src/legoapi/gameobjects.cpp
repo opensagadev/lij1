@@ -182,7 +182,8 @@ struct GameObject_s {
     f32 terrain_origin_floor_offset;
     u8 pad11e8[0x1288 - 0x11e8];
     u32 flags130c;
-    u8 gap128c[0x1370 - 0x128c];
+    u32 flags128c;
+    u8 pad1290[0x1370 - 0x1290];
     u32 flags140c;
     u8 pad1374[0x13b0 - 0x1374];
     nuvec_s surface_normal;

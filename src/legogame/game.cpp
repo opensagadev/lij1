@@ -689,7 +689,9 @@ struct GameObject_s {
     u8 pad1289[0x129d - 0x1289];
     u8 shield_hitpoints;
     u8 shield_state;
-    u8 pad129f[0x12ae - 0x129f];
+    u8 pad129f[0x12a9 - 0x129f];
+    i8 blade_12a9;
+    u8 pad12aa[0x12ae - 0x12aa];
     i8 blade;
     u8 pad12af[0x1374 - 0x12af];
 
@@ -775,6 +777,317 @@ void FUN_0042fb60() {
 
 i32 Game_IgnoreInput(void) {
     return newgamecam != 0;
+}
+
+struct PART_s;
+struct GIZMOBLOWUP_s;
+
+struct BLOWUPREF_s {
+    u32 flags;      // 0x00
+    u32 plug_flags; // 0x04
+};
+struct PLAYERITEMTYPE_s;
+
+struct PART_s {
+    union {
+        numtx_s transform; // 0x00
+
+        struct {
+            u8 pad0[0x30];
+            nuvec_s position; // 0x30
+        };
+    }; // 0x00
+
+    numtx_s previous_transform; // 0x40
+    nuvec_s velocity;           // 0x80
+    nuvec_s collision_min;      // 0x8c
+    nuvec_s collision_max;      // 0x98
+    nuvec_s impact_position;    // 0xa4
+    nuvec_s impact_normal;      // 0xb0
+    nuvec_s guided_target;      // 0xbc
+    nuvec_s previous_position;  // 0xc8
+    GameObject_s *owner;        // 0xd4
+    GameObject_s *recipient;    // 0xd8
+    f32 radius;                 // 0xdc
+    f32 glow_radius;            // 0xe0
+    f32 collision_radius;       // 0xe4
+    f32 gravity;                // 0xe8
+    f32 bounce;                 // 0xec
+    f32 cutoff_height;          // 0xf0
+    f32 time_of_impact;         // 0xf4
+    f32 time_step;              // 0xf8
+    f32 scale_time;             // 0xfc
+    f32 time_remaining;         // 0x100
+    f32 initial_time;           // 0x104
+    f32 f108;                   // 0x108
+
+    union {
+        u32 flags10c; // 0x10c, KillPart: 0x20000 = owns debris
+
+        struct {
+            u32 : 10;
+            u32 ignore_terrain : 1; // bit 10
+            u32 : 8;
+            u32 record_platform_impact : 1; // bit 19
+            u32 : 12;
+        };
+    }; // 0x10c
+
+    union {
+        struct {
+            i32 pickup_data;  // 0x110
+            i32 pickup_flags; // 0x114
+            i32 i118;         // 0x118
+        };
+
+        i32 rotation_parameters[6]; // values, then ranges
+    }; // 0x110
+
+    union {
+        struct {
+            i32 rotation[3]; // 0x128
+            i32 spin_rate;   // 0x134
+        };
+
+        i32 spin_rates[5]; // [3] and [4] about rotation_axes
+    }; // 0x128
+
+    u16 rotation_x;      // 0x13c
+    u16 rotation_y;      // 0x13e
+    u16 rotation_z;      // 0x140
+    i16 type;            // 0x142
+    u16 u144;            // 0x144
+    u8 rotation_axes[2]; // 0x146
+
+    union {
+        u32 flags148; // 0x148
+        u8 b148;      // 0x148 low byte
+
+        struct {
+            u32 : 1;
+            u32 stopped : 1;        // bit 1
+            u32 impact_pending : 1; // bit 2
+            u32 : 1;
+            u32 impact_on_platform : 1; // bit 4
+            u32 : 27;
+        };
+    }; // 0x148
+    struct nuhspecial_s *source_special;                    // 0x14c
+    nuhspecial_s special;                                   // 0x150
+    nuvec_s lighting[7];                                    // 0x15c
+    void (*callback1b0)(struct PART_s *part);               // 0x1b0
+    void *move_callback;                                    // 0x1b4
+    void (*deflect_callback)(struct PART_s *part);          // 0x1b8
+    void *impact_callback;                                  // 0x1bc
+    void (*collision_callback)(struct PART_s *part);        // 0x1c0
+    void (*kill_callback)(struct PART_s *part, i32 reason); // 0x1c4
+    void (*callback1c8)(struct PART_s *part);               // 0x1c8
+    void (*update_callback)(struct PART_s *part);           // 0x1cc
+    void (*stop_callback)(struct PART_s *part);             // 0x1d0
+    void (*destroy_callback)(struct PART_s *part);          // 0x1d4
+    i32 (*draw_callback)(struct PART_s *part);              // 0x1d8
+    i32 inline_debris_handle;                               // 0x1dc
+    i32 *debris_key;                                        // 0x1e0
+    i32 *lighting_template;                                 // 0x1e4
+    i32 trail_effects[2];                                   // 0x1e8
+    f32 trail_rates[2];                                     // 0x1f0
+    i32 impact_effect;                                      // 0x1f8
+    i32 kill_effect;                                        // 0x1fc
+    i32 impact_part;                                        // 0x200
+    i32 i204;                                               // 0x204
+    i32 i208;                                               // 0x208
+    f32 kill_effect_scale;                                  // 0x20c
+    u32 platform_id;                                        // 0x210
+    u16 damage;                                             // 0x214
+    i8 force_player_mask;                                   // 0x216
+    i8 hostility;                                           // 0x217
+    u8 first_frame;                                         // 0x218
+    u8 surface219;                                          // 0x219
+    u8 b21a;                                                // 0x21a
+    i8 effect_slot;                                         // 0x21b
+    f32 item_lifetime;                                      // 0x21c
+    struct GIZMOBLOWUP_s *carried_blowup;                   // 0x220
+    f32 f224;                                               // 0x224
+
+    union {
+        i32 force_flags;                     // 0x228
+        struct GIZMOBLOWUP_s *thrown_blowup; // 0x228, what a super carry throws (FUN_lb1x00643e90)
+    }; // 0x228
+
+    union {
+        f32 reflection_height; // 0x22c
+        f32 f22c;              // 0x22c, PartImpact_Brick counts up to a limit
+    }; // 0x22c
+
+    BLOWUPREF_s blowup; // 0x230
+    void *target;       // 0x238
+    u8 target_kind;     // 0x23c
+    u8 b23d;            // 0x23d
+    u8 pad23e[0x240 - 0x23e];
+    CHARACTERDATA *hat;          // 0x240
+    PLAYERITEMTYPE_s *item_type; // 0x244
+    f32 item_timer;              // 0x248
+    u8 pad24c[0x250 - 0x24c];
+};
+struct AddPartLightData;
+
+struct AddPartParams {
+    NUMTX *matrix;                   // 0x00
+    NUVEC *position;                 // 0x04
+    NUVEC *velocity;                 // 0x08
+    struct GameObject_s *owner;      // 0x0c
+    struct GameObject_s *recipient;  // 0x10
+    f32 start_radius;                // 0x14
+    f32 end_radius;                  // 0x18
+    f32 gravity;                     // 0x1c
+    f32 bounce;                      // 0x20
+    nuhspecial_s *special;           // 0x24
+    i32 part_id;                     // 0x28
+    u32 flags;                       // 0x2c
+    PART_ACTION callback_30;         // 0x30
+    PART_MOVE move_fn;               // 0x34
+    PART_ACTION deflect_fn;          // 0x38
+    PART_ACTION impact_fn;           // 0x3c
+    PART_ACTION collision_fn;        // 0x40
+    PART_KILL kill_fn;               // 0x44
+    PART_ACTION unknown_fn_48;       // 0x48
+    PART_ACTION update_fn;           // 0x4c
+    PART_ACTION stop_fn;             // 0x50
+    PART_ACTION destroy_fn;          // 0x54
+    PART_DRAW draw_fn;               // 0x58
+    i32 effect_id_5c;                // 0x5c
+    i32 *debris_handle;              // 0x60
+    i32 trail_effect_a;              // 0x64
+    i32 trail_effect_b;              // 0x68
+    f32 trail_rate_a;                // 0x6c
+    f32 trail_rate_b;                // 0x70
+    i32 impact_effect;               // 0x74
+    i32 impact_part;                 // 0x78
+    i32 kill_effect;                 // 0x7c
+    f32 effect_scale;                // 0x80
+    i32 word_84;                     // 0x84
+    i32 word_88;                     // 0x88
+    f32 float_8c;                    // 0x8c
+    i32 *lighting_handle;            // 0x90
+    i32 lighting_id;                 // 0x94
+    f32 lifetime;                    // 0x98
+    f32 time_step;                   // 0x9c
+    u32 hostility_group;             // 0xa0
+    AddPartLightData *lighting_data; // 0xa4
+    f32 lighting_scale_x;            // 0xa8
+    f32 lighting_scale_y;            // 0xac
+    f32 lighting_scale_z;            // 0xb0
+    f32 fade_time;                   // 0xb4
+    u32 rotation_parameters[6];      // 0xb8
+    f32 model_scale;                 // 0xd0
+    u8 flicker_flags;                // 0xd4
+};
+
+void Jump_CalcLaunchVel(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel, f32 spd, f32 grav);
+i32 ObjHitObj_Flags(GameObject_s *object);
+i32 NewBlockAction(GameObject_s *obj);
+struct nupad_s;
+void NewRumble(struct nupad_s *pad, float strength, i32);
+
+struct GAMEPAD_s {
+    union {
+        struct FRAME_PAD *bound_pad; // 0x00
+        struct nupad_s *pad;         // 0x00, the same pad: what NewRumble takes
+    }; // 0x00
+
+    u32 buttons_held;              // 0x04
+    u32 buttons_pressed;           // 0x08
+    u32 left_held;                 // 0x0c
+    u32 left_pressed;              // 0x10
+    u32 left_previous;             // 0x14
+    u32 right_held;                // 0x18
+    u32 right_pressed;             // 0x1c
+    u32 right_previous;            // 0x20
+    u8 input_ready;                // 0x24
+    u8 input_mode;                 // 0x25
+    u16 input_angle;               // 0x26
+    f32 input_magnitude;           // 0x28
+    f32 input_direction_z;         // 0x2c
+    f32 input_direction_x;         // 0x30
+    f32 animation_input_magnitude; // 0x34
+    f32 previous_input_magnitude;  // 0x38
+    f32 waggle_magnitude;          // 0x3c
+    RUMBLE_PACKET_RESOURCE rumble; // 0x40
+    struct nuvec_s *operator_data; // 0x54
+    u16 previous_input_angle;      // 0x58
+
+    union { // size 0x2
+        u16 runtime_flags;
+        u8 b5a; // 0x5a low byte
+
+        struct {                       // size 0x2
+            u16 allocated : 1;         // 0x5a:0 (GamePad_Allocate)
+            u16 : 2;                   // 0x5a:1
+            u16 waggle : 1;            // 0x5a:3 (GAMEPAD_WAGGLE)
+            u16 forced : 1;            // 0x5a:4, ForcePushed_MoveCode
+            u16 : 1;                   // 0x5a:5
+            u16 magnitude_changed : 1; // 0x5a:6
+            u16 : 9;                   // 0x5a:7
+        };
+    }; // 0x5a
+
+    u16 animation_input_angle; // 0x5c
+};
+
+void GameCam_Judder(gamecamera_s *camera, f32 amount, i32 axis, nuvec_s *source);
+void FUN_004c1f20(GameObject_s *p);
+
+// from lb1 batman/unk_00431950.cpp
+extern "C" void DeflectPart(struct PART *part_, struct gameobject_s *object_, f32 speed, f32 gravity, i32 deflect, i32 debris) {
+    struct PART_s *part = (struct PART_s *)part_;
+    struct GameObject_s *object = (struct GameObject_s *)object_;
+    NUMTX matrix = part->transform;
+    u32 flags = part->flags10c;
+    i32 type = part->type;
+    GameObject_s *owner = part->owner;
+    nuhspecial_s *special = part->source_special;
+    f32 radius = part->collision_radius;
+    nuvec_s velocity;
+    AddPartParams params;
+    KillPart((struct PART *)part, 0);
+    if (deflect != 0 && owner != 0) {
+        if ((object->flags1fc & 0x80) != 0 && owner->b24c == -1) {
+            Jump_CalcLaunchVel(&velocity, (nuvec_s *)&matrix.m30, &owner->collision_position, &owner->velocity, speed, gravity);
+        } else {
+            velocity.x = velocity.y = 0.0f;
+            velocity.z = 2.0f;
+            NuVecRotateX(&velocity, &velocity, (i32)(qrand() * (1.0f / 65535.0f) * -5461.0f));
+            NuVecRotateY(&velocity, &velocity, (i32)(qrand() * (1.0f / 65535.0f) * 10922.0f + (object->movement_facing_angle - 0x1555)));
+        }
+        params = (*(struct AddPartParams *)&Default_ADDPART);
+        params.matrix = &matrix;
+        params.velocity = &velocity;
+        params.start_radius = radius;
+        params.gravity = gravity;
+        params.part_id = type;
+        params.special = special;
+        params.flags = flags;
+        params.owner = object;
+        params.collision_fn = (PART_ACTION)(void (*)(PART_s *))PartCollide_3D;
+        params.time_step = FRAMETIME;
+        PART_s *deflected = (struct PART_s *)AddPart((struct ADDPART *)&params);
+        if (deflected != 0) {
+            deflected->force_flags = ObjHitObj_Flags(object);
+            if (part->deflect_callback != 0) {
+                part->deflect_callback(deflected);
+            }
+        }
+    }
+    if (object != 0) {
+        if (object->character_context == 0x18) {
+            NewBlockAction(object);
+        }
+        NewRumble((struct nupad_s *)object->p1114->bound_pad, 0.75f, 0);
+        GameCam_Judder(((struct gamecamera_s *)GameCam), -0.2f, 0, 0);
+        if (debris != -1) {
+            FUN_004c1f20(object);
+        }
+    }
 }
 
 extern f32 g_unk009c5a14;

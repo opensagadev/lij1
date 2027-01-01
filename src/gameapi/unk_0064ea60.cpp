@@ -94,19 +94,6 @@ void Unk_00687c70(nugspline_s *spline, nuvec_s *min, nuvec_s *max);
 biospline_s *GenerateBioSpline(nugspline_s *spline, i32 a2, i32 loop, i32 points_only, f32 pad_height, i32 flags);
 void Unk_006880d0(f32 time_scale, f32 dt, f32 max_dt, f32 min_dt);
 
-struct Unk0064f750Vec4 {
-    f32 x, y, z, w;
-
-    Unk0064f750Vec4 &operator*=(f32 s) {
-        x *= s;
-        y *= s;
-        z *= s;
-        return *this;
-    }
-
-    Unk0064f750Vec4 &operator/=(f32 s);
-};
-
 struct Unk_0064ed20_s {
     u8 unk_00[0x4ac];
     u8 value; // 0x4ac
@@ -288,14 +275,4 @@ void BugPitLevel_0064ed50::FUN_0064f2a0(WORLDINFO_s *world) {
             bugs[index] = out;
         }
     }
-}
-
-// from lb1 batman/aiactions_unk.cpp
-f32 NuFabs_0064f490(f32 f) {
-    u32 bits = *(u32 *)&f & 0x7fffffff;
-    return *(f32 *)&bits;
-}
-
-Unk0064f750Vec4 &Unk0064f750Vec4::operator/=(f32 s) {
-    return *this *= 1.0f / s;
 }

@@ -1236,12 +1236,31 @@ void ResetGizFlowPointers(GIZFLOW *system) {
 }
 
 struct FLOWPROGRESS {
-    i32 valid;            // 0x000
-    u32 enabled[20];      // 0x004
-    u32 triggered[20];    // 0x054
-    u32 finished[20];     // 0x0a4
-    u32 latched[20];      // 0x0f4
-    u32 output_state[20]; // 0x144
+    i32 valid; // 0x000
+
+    union {
+        struct {
+            u32 enabled[20];   // 0x004
+            u32 triggered[20]; // 0x054
+            u32 finished[20];  // 0x0a4
+            u32 latched[20];   // 0x0f4
+            u32 output_state[20];
+        };
+
+        struct {
+            u8 pad4_44[0x40];
+            u32 triggered_44[20];
+            u8 pad94_c4[0x30];
+            u32 latched_c4[20];
+        };
+
+        struct {
+            u8 pad4_84b[0x80];
+            u32 finished_84[20];
+            u8 padd4_104b[0x30];
+            u32 output_state_104[20];
+        };
+    }; // 0x144
 };
 
 // from saga-pc legoapi/gizflow.cpp

@@ -233,6 +233,23 @@ class WorldMap : public InteractiveDisplay {
     void *icons[8];       // 0x9c4
 };
 
+struct Unk0064f750Vec4 {
+    f32 x, y, z, w;
+
+    Unk0064f750Vec4 &operator*=(f32 s) {
+        x *= s;
+        y *= s;
+        z *= s;
+        return *this;
+    }
+
+    Unk0064f750Vec4 &operator/=(f32 s);
+};
+
+Unk0064f750Vec4 &Unk0064f750Vec4::operator/=(f32 s) {
+    return *this *= 1.0f / s;
+}
+
 VuVec VuVec::DividedBy(f32 s) const {
     VuVec r;
     f32 inv = 1.0f / s;
@@ -525,6 +542,18 @@ void Unk_InlineUser_0064f8e0(void) {
 
 u32 __stdcall Unk_0064f970(f32 r, f32 g, f32 b, u8 a) {
     return Unk_Pack((i32)(r * 255.0), (i32)(g * 255.0), (i32)(b * 255.0), a);
+}
+
+struct Unklb1x00514b50 {
+    char pad0[0x398];
+    f32 v;
+    u8 ScaledByte();
+};
+
+// from lb1 batman/unk_00514310.cpp
+u8 Unklb1x00514b50::ScaledByte() {
+    f32 dummy = 0.0f;
+    return (u8)(v * 128.0f);
 }
 
 struct Depth_0064fb80 {

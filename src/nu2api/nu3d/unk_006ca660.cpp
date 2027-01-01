@@ -334,6 +334,169 @@ i32 Unk006c63a0Obj::Get() {
     return f_b8;
 }
 
+struct Unklb1x006efb70Mtl;
+
+struct Unklb1x006efb70Mtl {
+    u8 pad0[0x40 - 0x0];
+    u32 attribs; // 0x40
+    u8 pad44[0x1f0 - 0x44];
+    u32 f1f0; // 0x1f0
+};
+
+extern i32 g_unk00973300;
+extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
+
+// from lb1 nu2api/nu3d/pc/nutex_pc.cpp
+static void SetDepthMode(i32 mode) {
+    g_unk00973300 = mode;
+    switch (mode) {
+        case 0:
+            PCDeviceSetRenderState(7, 1);
+            PCDeviceSetRenderState(0xe, 1);
+            PCDeviceSetRenderState(0x17, 4);
+            break;
+        case 1:
+            PCDeviceSetRenderState(7, 1);
+            PCDeviceSetRenderState(0xe, 0);
+            PCDeviceSetRenderState(0x17, 4);
+            break;
+        case 2:
+            PCDeviceSetRenderState(7, 1);
+            PCDeviceSetRenderState(0xe, 1);
+            PCDeviceSetRenderState(0x17, 8);
+            break;
+        case 3:
+            PCDeviceSetRenderState(7, 0);
+            break;
+    }
+}
+
+extern u8 PCDeviceStateCacheEnabled;
+
+struct PC_DEVICE_STATE_CACHE {
+    void *vertex_declaration;
+    void *index_buffer;
+    void *vertex_buffer;
+    u32 stream_stride;
+    u32 stream_number;
+    u32 stream_offset;
+    void *textures[5];
+    i32 sampler_states[8][14];
+    i32 state_key;
+    i32 render_states[12];
+    PC_DEVICE_STATE_CACHE();
+    void Invalidate();
+};
+
+extern PC_DEVICE_STATE_CACHE g_unk009d1d50;
+
+// from lb1 nu2api/nu3d/pc/nutex_pc.cpp
+static void FUN_006e5b80(i32 mode, u32 arg) {
+    if (PCDeviceStateCacheEnabled != 0 && g_unk009d1d50.state_key == mode && mode != 10) {
+        return;
+    }
+    PCDeviceSetRenderState(0xce, 0);
+    switch (mode) {
+        case 0:
+        case 15:
+            PCDeviceSetRenderState(0x1b, 0);
+            break;
+        case 1:
+            PCDeviceSetRenderState(0x1b, 1);
+            PCDeviceSetRenderState(0xab, 1);
+            PCDeviceSetRenderState(0x13, 5);
+            PCDeviceSetRenderState(0x14, 6);
+            break;
+        case 2:
+            PCDeviceSetRenderState(0x1b, 1);
+            PCDeviceSetRenderState(0xab, 1);
+            PCDeviceSetRenderState(0x13, 5);
+            PCDeviceSetRenderState(0x14, 2);
+            break;
+        case 3:
+            PCDeviceSetRenderState(0x1b, 1);
+            PCDeviceSetRenderState(0xab, 3);
+            PCDeviceSetRenderState(0x13, 5);
+            PCDeviceSetRenderState(0x14, 2);
+            break;
+        case 10:
+            PCDeviceSetRenderState(0x1b, 0);
+            PCDeviceSetRenderState(0xf, 1);
+            PCDeviceSetRenderState(0x18, arg);
+            PCDeviceSetRenderState(0x19, 7);
+            break;
+    }
+    g_unk009d1d50.state_key = mode;
+}
+
+extern i32 g_unk029dde88;
+extern __declspec(align(16)) nuvec4_s NuDisplayHandlerTint;
+void NuShaderManagerSetfv(i32 a, void *b);
+
+// from lb1 nu2api/nu3d/pc/nutex_pc.cpp
+static void PcDisplaySetTint(const NUVEC4 *tint) {
+    *(NUVEC4 *)((u8 *)&NuDisplayHandlerTint) = *tint;
+    NuShaderManagerSetfv(0x38, (NUVEC4 *)tint);
+}
+
+extern u32 g_unk00973684[4];
+extern f32 g_unk00972e20;
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void FUN_006c63c0(Unklb1x006efb70Mtl *m) {
+    SetDepthMode((m->attribs >> 14) & 3);
+    if (m->f1f0 & 0x100000) {
+        PCDeviceSetRenderState(0xf, 1);
+        PCDeviceSetRenderState(0x18, 2);
+        PCDeviceSetRenderState(0x19, 5);
+    } else {
+        switch ((m->attribs >> 20) & 7) {
+            case 5: {
+                PCDeviceSetRenderState(0xf, 1);
+                u32 a = ((m->attribs >> 23) & 0xff) * 2;
+                if (a >= 0xff) {
+                    a = 0xff;
+                }
+                PCDeviceSetRenderState(0x18, a);
+                PCDeviceSetRenderState(0x19, 7);
+                break;
+            }
+            case 0:
+            case 1:
+                PCDeviceSetRenderState(0xf, 0);
+                break;
+            default:
+                PCDeviceSetRenderState(0xf, 1);
+                PCDeviceSetRenderState(0x18, 0);
+                PCDeviceSetRenderState(0x19, 5);
+                break;
+        }
+    }
+    u32 flags = m->attribs;
+    FUN_006e5b80(flags & 0xf, (flags >> 23) & 0xff);
+    switch ((m->attribs >> 12) & 3) {
+        case 2:
+            PCDeviceSetRenderState(0x16, 1);
+            break;
+        case 1:
+            if (g_unk029dde88 != 0) {
+                PCDeviceSetRenderState(0x16, 3);
+            } else {
+                PCDeviceSetRenderState(0x16, 2);
+            }
+            break;
+        case 0:
+            if (g_unk029dde88 != 0) {
+                PCDeviceSetRenderState(0x16, 2);
+            } else {
+                PCDeviceSetRenderState(0x16, 3);
+            }
+            break;
+    }
+    PcDisplaySetTint((NUVEC4 *)g_unk00973684);
+    g_unk00972e20 = -1.0f;
+}
+
 struct PS {
     u32 d[9];
 };
@@ -567,18 +730,25 @@ typedef struct nuglobalrndrstate_s {
     u8 pad250[0x260 - 0x250];
     void *fog_packet_cache; // 0x260
     u32 fog_state_word;     // 0x264
-    f32 fog_value_0170;     // 0x268
-    f32 fog_value_0174;     // 0x26c
 
     union {
         struct {
-            u32 fog_pointer_0178;     // 0x270
-            f32 fog_density;          // 0x274
-            void *konst_packet_cache; // 0x278
-            f32 viewport_x;
+            f32 fog_value_0170; // 0x268
+            f32 fog_value_0174; // 0x26c
+
+            union {
+                struct {
+                    u32 fog_pointer_0178;     // 0x270
+                    f32 fog_density;          // 0x274
+                    void *konst_packet_cache; // 0x278
+                    f32 viewport_x;
+                };
+
+                f32 viewport[4];
+            };
         };
 
-        f32 viewport[4];
+        f32 viewport_268[4];
     }; // 0x27c
 
     f32 viewport_y;                // 0x280
@@ -2087,6 +2257,141 @@ void NuVecMtxTransformBlock(NUVEC *out, NUVEC *vectors, NUMTX *matrix, i32 count
         out->z = (vectors->x * matrix->m02) + (vectors->y * matrix->m12) + (vectors->z * matrix->m22) + matrix->m32;
         out++;
         vectors++;
+    }
+}
+
+extern u32 ClipOutcodeMask32[4];
+extern u32 ClipOutcodeMask16[4];
+extern u32 ClipOutcodeMask1[4];
+extern u32 ClipOutcodeMask2[4];
+extern u32 ClipOutcodeMask8[4];
+extern u32 ClipOutcodeMask4[4];
+extern f32 ClipOutcodeMinusOne[4];
+
+void PCVecMtxTransformClipBlocks(NUVEC4BLOCK *destination, NUVEC4BLOCK *source, NUMTX *matrix, i32 count, u32 *outcodes) {
+    count = (count + 3) >> 2;
+    if (count <= 0) {
+        return;
+    }
+    __asm {
+    push esi
+    push edi
+    push ebx
+    push ecx
+    push edx
+    mov edi, destination
+    mov esi, source
+    mov ebx, outcodes
+    mov ecx, matrix
+    mov edx, count
+    movaps xmm4, [ecx]
+    movaps xmm5, [ecx + 0x10]
+    movaps xmm6, [ecx + 0x20]
+    movaps xmm7, [ecx + 0x30]
+  next_block:
+    movaps xmm0, [esi]
+    movaps xmm1, xmm4
+    shufps xmm1, xmm1, 0x0
+    mulps xmm1, xmm0
+    movaps xmm0, [esi + 0x10]
+    movaps xmm2, xmm5
+    shufps xmm2, xmm2, 0x0
+    mulps xmm2, xmm0
+    movaps xmm0, [esi + 0x20]
+    movaps xmm3, xmm6
+    shufps xmm3, xmm3, 0x0
+    mulps xmm3, xmm0
+    movaps xmm0, xmm7
+    shufps xmm0, xmm0, 0x0
+    addps xmm0, xmm1
+    addps xmm0, xmm2
+    addps xmm0, xmm3
+    movaps [edi], xmm0
+    add edi, 0x10
+    movaps xmm0, [esi]
+    movaps xmm1, xmm4
+    shufps xmm1, xmm1, 0x55
+    mulps xmm1, xmm0
+    movaps xmm0, [esi + 0x10]
+    movaps xmm2, xmm5
+    shufps xmm2, xmm2, 0x55
+    mulps xmm2, xmm0
+    movaps xmm0, [esi + 0x20]
+    movaps xmm3, xmm6
+    shufps xmm3, xmm3, 0x55
+    mulps xmm3, xmm0
+    movaps xmm0, xmm7
+    shufps xmm0, xmm0, 0x55
+    addps xmm0, xmm1
+    addps xmm0, xmm2
+    addps xmm0, xmm3
+    movaps [edi], xmm0
+    add edi, 0x10
+    movaps xmm0, [esi]
+    movaps xmm1, xmm4
+    shufps xmm1, xmm1, 0xaa
+    mulps xmm1, xmm0
+    movaps xmm0, [esi + 0x10]
+    movaps xmm2, xmm5
+    shufps xmm2, xmm2, 0xaa
+    mulps xmm2, xmm0
+    movaps xmm0, [esi + 0x20]
+    movaps xmm3, xmm6
+    shufps xmm3, xmm3, 0xaa
+    mulps xmm3, xmm0
+    movaps xmm0, xmm7
+    shufps xmm0, xmm0, 0xaa
+    addps xmm0, xmm1
+    addps xmm0, xmm2
+    addps xmm0, xmm3
+    movaps [edi], xmm0
+    add edi, 0x10
+    movaps xmm3, xmm0
+    movss xmm1, global_camera.near_clip
+    shufps xmm1, xmm1, 0x0
+    cmpltps xmm0, xmm1
+    andps xmm0, ClipOutcodeMask32
+    movaps xmm2, xmm0
+    movaps xmm0, xmm3
+    cmpnleps xmm0, ClipFarLimits
+    andps xmm0, ClipOutcodeMask16
+    orps xmm2, xmm0
+    movss xmm1, zx
+    shufps xmm1, xmm1, 0x0
+    mulps xmm1, xmm3
+    mulps xmm1, ClipOutcodeMinusOne
+    movaps xmm0, [edi - 0x30]
+    cmpltps xmm0, xmm1
+    andps xmm0, ClipOutcodeMask1
+    orps xmm2, xmm0
+    mulps xmm1, ClipOutcodeMinusOne
+    movaps xmm0, [edi - 0x30]
+    cmpnleps xmm0, xmm1
+    andps xmm0, ClipOutcodeMask2
+    orps xmm2, xmm0
+    movss xmm1, zy
+    shufps xmm1, xmm1, 0x0
+    mulps xmm1, xmm3
+    mulps xmm1, ClipOutcodeMinusOne
+    movaps xmm0, [edi - 0x20]
+    cmpltps xmm0, xmm1
+    andps xmm0, ClipOutcodeMask8
+    orps xmm2, xmm0
+    mulps xmm1, ClipOutcodeMinusOne
+    movaps xmm0, [edi - 0x20]
+    cmpnleps xmm0, xmm1
+    andps xmm0, ClipOutcodeMask4
+    orps xmm2, xmm0
+    movaps [ebx], xmm2
+    add ebx, 0x10
+    add esi, 0x30
+    dec edx
+    jne next_block
+    pop edx
+    pop ecx
+    pop ebx
+    pop edi
+    pop esi
     }
 }
 
@@ -4009,7 +4314,24 @@ i32 NuRndrSetAmbientLightSpecular(const NUVEC4 *colour) {
     PCRndrAmbientFlag = 0;
     return 0;
 }
-struct PartList_s;
+
+struct PartScene_s;
+
+struct PartList_s {
+    PartScene_s *scene;
+    i32 material_id;
+    u8 pad0[0x14 - 8];
+    Unk006f16d0Cmd *mtl_last;
+    u8 *dynamic_geometry;
+    u8 pad1[0x24 - 0x1c];
+    u8 *items;
+};
+struct RndrListState;
+
+struct RndrList {
+    u8 pad0[8];
+    RndrListState *state; // 0x08
+};
 
 struct RndrListState {
     u8 pad0[0xa];
@@ -4024,10 +4346,200 @@ struct RndrListState {
     u16 id20;
 };
 
-struct RndrList {
-    u8 pad0[8];
-    RndrListState *state; // 0x08
+void *FUN_006c1d80(NUGLOBALRNDRSTATE *g);
+struct Unklb1x006f1620List;
+struct Unklb1x006f16a0Cmd;
+
+struct Unklb1x006f1620List {
+    u8 pad0[0x14 - 0x0];
+    Unklb1x006f16a0Cmd *mtl_last; // 0x14
+    u8 *dynamic_geometry;         // 0x18
 };
+struct Unklb1x006f16a0Cursor;
+
+struct Unklb1x006f16a0Cursor {
+    u8 *p; // 0x00
+};
+
+struct DLVertexGroupCursor {
+    union {
+        u32 addr;
+        u32 *u32_ptr;
+        f32 *f32_ptr;
+        void *void_ptr;
+    }; // 0x00
+};
+
+struct nutime_s {
+    u32 low;  // 0x00
+    i32 high; // 0x04
+};
+typedef struct nutime_s NUTIME;
+
+struct nupadrec_s {
+    i32 mode;               // 0x00
+    u8 *buf_start;          // 0x04
+    u8 *buf_end;            // 0x08
+    VARIPTR record;         // 0x0c
+    i32 buf_size;           // 0x10
+    char *filepath;         // 0x14
+    i32 should_end;         // 0x18
+    i32 end_record_buttons; // 0x1c
+    i32 end_play_buttons;   // 0x20
+    i32 is_recording;       // 0x24
+};
+typedef struct nupadrec_s NUPADREC;
+
+struct nuapi_s {
+    i32 language;          // 0x00
+    i32 unk4;              // 0x04
+    i32 video_mode;        // 0x08
+    i32 video_swap_mode;   // 0x0c
+    i32 video_aspect;      // 0x10
+    i32 screen_width;      // 0x14
+    i32 screen_height;     // 0x18
+    f32 fps;               // 0x1c
+    i32 nuframe_begin_cnt; // 0x20
+    u32 pad24;             // 0x24
+    NUTIME time;           // 0x28
+    u8 pad30[0x38 - 0x30];
+    NUTIME time2;          // 0x38
+    f32 frametime;         // 0x40
+    i32 frame_count;       // 0x44
+    f32 forced_frame_time; // 0x48
+    f32 unk4c;             // 0x4c
+    volatile i32 unk50;    // 0x50
+    NUPADREC pad_record;   // 0x54
+    u8 pad7c[0x84 - 0x7c];
+    void *wind;                      // 0x84
+    i32 reversible_characters;       // 0x88
+    i32 loading_hgobj;               // 0x8c
+    i32 force_shadows_on_characters; // 0x90
+    i32 disable_os_menu_freeze;      // 0x94
+    f32 video_brightness;            // 0x98
+    u8 pad9c[0xa4 - 0x9c];
+    i32 unka4;               // 0xa4
+    i32 unka8;               // 0xa8
+    i32 multi_thread_render; // 0xac
+    u32 padb0;               // 0xb0
+    volatile i32 unkb4;      // 0xb4
+    f32 unkb8[4];            // 0xb8
+    void *current_gscene;    // 0xc8
+    i32 unkcc;               // 0xcc
+    i32 unkd0;               // 0xd0
+    i32 unkd4;               // 0xd4
+    u8 padd8[0xe0 - 0xd8];
+    i32 unke0[4]; // 0xe0
+    f32 unkf0;    // 0xf0
+};
+typedef struct nuapi_s NUAPI;
+extern "C" NUAPI nuapi;
+void *FUN_006c1f40(NUGLOBALRNDRSTATE *o);
+void *FUN_006c1e80(NUGLOBALRNDRSTATE *o_);
+void *FUN_006c1f10(NUGLOBALRNDRSTATE *o_);
+void *DisplayListBuildVertexGroupPacket(void *unused);
+
+struct Unklb1x006f4d30Blk {
+    u32 w[8]; // 0x00
+};
+struct Blk8;
+extern Blk8 g_unk029f23a8;
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void FUN_006cb7a0(PartList_s *list_in, void *global_in) {
+    RndrList *list = (RndrList *)list_in;
+    NUGLOBALRNDRSTATE *global = (NUGLOBALRNDRSTATE *)global_in;
+    if (global == 0) {
+        return;
+    }
+    if (list->state->global_id == (*(i32 *)&global->unknown_000c)) {
+        return;
+    }
+    if ((*(i16 *)&list->state->id10) != global->lights_id_10) {
+        if ((*(void **)&global->lights_id) == 0) {
+            (*(void **)&global->lights_id) = FUN_006c1d80(global);
+        }
+        (struct Unklb1x006f16a0Cursor *)NuDisplayListLinkItem((struct Unk006c8130List *)list, 0x94, (*(void **)&global->lights_id));
+        (*(i16 *)&list->state->id10) = global->lights_id_10;
+    }
+    if ((*(i16 *)&list->state->id18) != (*(i16 *)&global->global_state_ptr)) {
+        if (global->camera_packet_cache_1f0 == 0) {
+            DLMtx projection;
+            Unklb1x006f16a0Cursor *cursor;
+            f32 *viewport;
+            memset(&projection.m[1], 0, sizeof(projection) - sizeof(f32));
+            projection.m[0] = global->projection_m00;
+            projection.m[5] = global->projection_m11;
+            projection.m[10] = global->projection_m22_23c;
+            projection.m[11] = global->projection_m23;
+            projection.m[14] = global->projection_m32;
+            projection.m[15] = global->projection_m33;
+            (*(Unklb1x006f16a0Cursor **)&NuDisplayListStreamCursor)->p =
+                (u8 *)(((u32)(*(Unklb1x006f16a0Cursor **)&NuDisplayListStreamCursor)->p + 15) & ~15u);
+            cursor = (*(Unklb1x006f16a0Cursor **)&NuDisplayListStreamCursor);
+            global->camera_packet_cache_1f0 = cursor->p;
+            *(i32 *)cursor->p = ((i16)(*(i16 *)&global->global_state_ptr) + 5) * ((*(i32 *)&global->unknown_000c) + 13) + nuapi.frame_count;
+            cursor->p += 4;
+            *(DLMtx *)cursor->p = *(DLMtx *)&(*(struct numtx_s *)&global->camera_matrix_1f4);
+            cursor->p += 0x40;
+            *(DLMtx *)cursor->p = projection;
+            cursor->p += 0x40;
+            viewport = (f32 *)cursor->p;
+            *viewport++ = global->viewport_268[0];
+            cursor->p = (u8 *)viewport;
+            *viewport++ = global->viewport_268[1];
+            cursor->p = (u8 *)viewport;
+            *viewport++ = global->viewport_268[2];
+            cursor->p = (u8 *)viewport;
+            *viewport++ = global->viewport_268[3];
+            cursor->p = (u8 *)viewport;
+        }
+        (struct Unklb1x006f16a0Cursor *)NuDisplayListLinkItem((struct Unk006c8130List *)list, 0x9a, global->camera_packet_cache_1f0);
+        (*(i16 *)&list->state->id18) = (*(i16 *)&global->global_state_ptr);
+    }
+    if ((*(i16 *)&list->state->id1a) != global->fog_id_1a) {
+        if (global->fog_packet_cache_24c == 0) {
+            global->fog_packet_cache_24c = FUN_006c1f40(global);
+        }
+        (struct Unklb1x006f16a0Cursor *)NuDisplayListLinkItem((struct Unk006c8130List *)list, 0xa6, global->fog_packet_cache_24c);
+        (*(i16 *)&list->state->id1a) = global->fog_id_1a;
+    }
+    if ((*(i16 *)&list->state->id0a) != global->konst_id_a) {
+        if (((void *)global->fog_state_word) == 0) {
+            (*(void **)&global->fog_state_word) = FUN_006c1e80(global);
+        }
+        (struct Unklb1x006f16a0Cursor *)NuDisplayListLinkItem((struct Unk006c8130List *)list, 0xa5, ((void *)global->fog_state_word));
+        (*(i16 *)&list->state->id0a) = global->konst_id_a;
+    }
+    if ((*(i16 *)&list->state->id1e) != global->konst_id) {
+        if ((*(void **)&global->viewport_x) == 0) {
+            (*(void **)&global->viewport_x) = FUN_006c1f10(global);
+        }
+        (struct Unklb1x006f16a0Cursor *)NuDisplayListLinkItem((struct Unk006c8130List *)list, 0xab, (*(void **)&global->viewport_x));
+        (*(i16 *)&list->state->id1e) = global->konst_id;
+    }
+    if ((*(i16 *)&list->state->id1c) != (*(i16 *)&global->texture_slots)) {
+        void *packet = DisplayListBuildVertexGroupPacket(global);
+        if (packet != 0) {
+            (struct Unklb1x006f16a0Cursor *)NuDisplayListLinkItem((struct Unk006c8130List *)list, 0xa9, packet);
+        }
+        (*(i16 *)&list->state->id1c) = (*(i16 *)&global->texture_slots);
+    }
+    if ((*(i16 *)&list->state->id20) != (*(i16 *)&global->global_id)) {
+        if (global->reflection_packet_cache == 0) {
+            (*(Unklb1x006f16a0Cursor **)&NuDisplayListStreamCursor)->p =
+                (u8 *)(((u32)(*(Unklb1x006f16a0Cursor **)&NuDisplayListStreamCursor)->p + 15) & ~15u);
+            Unklb1x006f16a0Cursor *cursor = (*(Unklb1x006f16a0Cursor **)&NuDisplayListStreamCursor);
+            global->reflection_packet_cache = (void *)(((u32)cursor->p + 3) & ~3u);
+            cursor->p = (u8 *)((((u32)cursor->p + 3) & ~3u) + 0x20);
+            *(Unklb1x006f4d30Blk *)global->reflection_packet_cache = (*(Unklb1x006f4d30Blk *)&g_unk029f23a8);
+        }
+        (struct Unklb1x006f16a0Cursor *)NuDisplayListLinkItem((struct Unk006c8130List *)list, 0xb1, global->reflection_packet_cache);
+        (*(i16 *)&list->state->id20) = (*(i16 *)&global->global_id);
+    }
+    list->state->global_id = (*(i32 *)&global->unknown_000c);
+}
+struct PartList_s;
 
 struct RndrGlobal {
     u8 pad0[0xa];
@@ -4239,16 +4751,6 @@ struct PartScene_s {
     u8 *material_used[2];
     u8 pad1[0x74 - 0x60];
     u32 render_flags;
-};
-
-struct PartList_s {
-    PartScene_s *scene;
-    i32 material_id;
-    u8 pad0[0x14 - 8];
-    Unk006f16d0Cmd *mtl_last;
-    u8 *dynamic_geometry;
-    u8 pad1[0x24 - 0x1c];
-    u8 *items;
 };
 
 struct PartPacket_s {

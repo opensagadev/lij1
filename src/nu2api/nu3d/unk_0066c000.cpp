@@ -288,6 +288,37 @@ void PCShaderObjectInitHLSLPc(NUSHADEROBJECT *shader, const u32 *key, i32 index,
     }
 }
 
+struct Objlb1x00694630;
+
+struct Objlb1x00694630 {
+    u8 pad0[0x5b0 - 0x0];
+    IDirect3DVertexShader9 *a; // 0x5b0
+    IDirect3DPixelShader9 *b;  // 0x5b4
+};
+
+struct IDirect3DVertexShader9 : public D3dxUnknown {};
+
+// from lb1 nu2api/nu3d/unk_006949d0.cpp
+static void ReleaseCom(IDirect3DVertexShader9 **p) {
+    if (*p) {
+        (*p)->Release();
+        *p = 0;
+    }
+}
+
+struct IDirect3DPixelShader9 : public D3dxUnknown {};
+
+void FUN_0066d6e0(void *p);
+
+// from lb1 nu2api/nu3d/unk_006949d0.cpp
+void FUN_0066bc60(Objlb1x00694630 *o) {
+    NudxFw_D3DBeginCriticalSection();
+    ReleaseCom(&o->a);
+    ReleaseCom((IDirect3DVertexShader9 **)&o->b);
+    NudxFw_D3DEndCriticalSection();
+    FUN_0066d6e0(o);
+}
+
 struct Obj0066bc60_66bc60 {
     u8 gap0[0x5b0 - 0x0];
     IDirect3DVertexShader9 *a;

@@ -69,7 +69,7 @@ typedef struct SIGNAL_s {
 
         struct {
             struct GIZMOBLOWUP_s *blowups_b0[4];
-            u8 padc0_3ac[0x2ec];
+            u8 rtl[0x2ec];
             MINIANIMPACKET_s anim;
         };
     };
@@ -93,6 +93,27 @@ extern "C" i16 NewPlatPickupInst(void *object, i32 type);
 
 void Unk_InlineUser_004f64c0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
     VuVecSet(v, x, y, z, w);
+}
+
+// from lb1 legogame/unk_004efef0.cpp
+void Signals_InitTerrain(PickupHolder_s *w) {
+    i32 i;
+    for (i = 0; i < w->count; i++) {
+        *(i16 *)(w->items + i * 0x3d0 + 0xa8) = NewPlatPickupInst(w->items + i * 0x3d0 + 0x10, 2);
+    }
+}
+
+// from lb1 legogame/unk_004efef0.cpp
+void *Signals_ReserveBufferSpace(void *world_info) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_info;
+    world->signals = NULL;
+    world->signal_count = 0;
+    if (world->current_level->max_signals > 0) {
+        world->buf104.addr = (world->buf104.addr + 3) & ~3;
+        world->signals = (SIGNAL *)world->buf104.void_ptr;
+        world->buf104.addr += world->current_level->max_signals * sizeof(SIGNAL);
+    }
+    return world->signals;
 }
 
 void Signal_Activate(GIZMO *gizmo, i32 active) {
