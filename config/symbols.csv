@@ -14498,7 +14498,7 @@ address,symbol,size,ctype,unit
 0x006df780,nu2api/nu3d/unk_006db8f0.cpp:?PostShadowProjectBounds@@YAXPBUVuVec_6db8f0@@HPAUnuvec_s@@MPAM222@Z,247,,
 0x006df780,nu2api/nu3d/unk_00701180.cpp:?PostShadowProjectBounds@@YAXPBUVuVec_701180@@HPAUnuvec_s@@MPAM222@Z,,,
 0x006df880,nu2api/nu3d/unk_006db8f0.cpp:?FUN_006df880@@YA_NPAUUnk_006df880_s@@@Z,47,,
-0x006df8b0,??0NuDeferredFilterGen@@QAE@XZ,,,
+0x006df8b0,??0NuDeferredFilterGen@@QAE@XZ,22,,nu2api/nu3d/unk_006db8f0.cpp
 0x006df8d0,?isEnabled@NuDeferredFilterGen@@UAE_NXZ,27,,nu2api/nu3d/unk_006db8f0.cpp
 0x006df8f0,??_GNuDeferredFilterGen@@UAEPAXI@Z,31,,nu2api/nu3d/unk_006db8f0.cpp
 0x006df910,?initResources@NuDeferredFilterGen@@UAEXXZ,7,,nu2api/nu3d/nudeferredfilter_gen_unk.cpp
@@ -21561,7 +21561,7 @@ address,symbol,size,ctype,unit
 0x00869848,__real@c9742400,4,,
 0x0086984c,__real@42dc0000,4,,
 0x00869850,?g_unklb1x00897df0@@3Unumtx_s@@A,,,
-0x00869894,??_7NuDeferredFilterGen@@6B@,36,,nu2api/nu3d/unk_006db8f0.cpp
+0x00869894,??_7NuDeferredFilterGen@@6B@,40,,nu2api/nu3d/unk_006db8f0.cpp
 0x008698bc,??_C@_0CA@HJBFAHHP@Failed?5to?5write?5TGA?5to?5path?5?$CFs?$CB?$AA@,32,,
 0x008698dc,??_C@_04NPHJJIEH@movi?$AA@,5,,
 0x008698e4,??_C@_04LOMEIBJO@JUNK?$AA@,5,,
