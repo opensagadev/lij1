@@ -3,6 +3,8 @@
 struct WORLDINFO_s;
 #include "lb1/nu2api/nu3d/numtl.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
+#include "lb1/nu2api/nucore/nulist.h"
+extern WORLDINFO_s *WORLD;
 f32 g_unk00916654 = 7.0f;
 
 // Raw view of the WORLDINFO_s level buffer (0x104).
@@ -101,6 +103,49 @@ i32 FUN_004b7700(char *object) {
     return 0;
 }
 
+struct GIZMOBLOWUP_s;
+struct Unk5edc20World;
+extern char *g_unk009c45e4[2];
+char *FUN_005d1dd0(Unk5edc20World *world, u32 *id);
+void Blowup_Reset(GIZMOBLOWUP_s *blowup);
+void SuperCarry_Start(GameObject_s *obj, GIZMOBLOWUP_s *blowup, i32 immediate);
+
+void FUN_004b7740(void) {
+    for (i32 i = 0; i < 2; i++) {
+        char *object = SuperCarrySlots[i].object;
+        if (object != NULL && SuperCarrySlots[i].blowup != NULL) {
+            if ((*(u32 *)(object + 0x1fc) & 0x1000) == 0) {
+                g_unk009c45e4[i] = object;
+                Blowup_Reset((GIZMOBLOWUP_s *)SuperCarrySlots[i].blowup);
+                SuperCarrySlots[i].blowup = NULL;
+                SuperCarrySlots[i].active = 0;
+            }
+            if (*(u8 *)(object + 0x9c5) == 0x66 && *(u8 *)(object + 0x9c3) == 0 &&
+                *(char **)(object + 0x9a8) == SuperCarrySlots[i].blowup) {
+                SuperCarrySlots[i].active = 0;
+            } else {
+                NULISTHDR *list = (NULISTHDR *)(object + 0xb00);
+                NULISTLNK *link;
+                for (link = NuLinkedListGetHead(list); link != NULL; link = NuLinkedListGetNext(list, link)) {
+                    if (FUN_005d1dd0((Unk5edc20World *)WORLD, (u32 *)((char *)link + 0xc)) == SuperCarrySlots[i].blowup) {
+                        break;
+                    }
+                }
+                if (link == NULL && SuperCarrySlots[i].blowup != NULL && (*(u32 *)(SuperCarrySlots[i].blowup + 0xa0) & 0x20000000) == 0 &&
+                    (*(u8 *)(SuperCarrySlots[i].blowup + 0x11f) & 0x20) != 0) {
+                    Blowup_Reset((GIZMOBLOWUP_s *)SuperCarrySlots[i].blowup);
+                    *(f32 *)(SuperCarrySlots[i].blowup + 0xd8) = 0.0f;
+                    *(u32 *)(SuperCarrySlots[i].blowup + 0xa0) |= 0x800000;
+                    SuperCarry_Start((GameObject_s *)SuperCarrySlots[i].object, (GIZMOBLOWUP_s *)SuperCarrySlots[i].blowup, 1);
+                }
+                if (link == NULL) {
+                    SuperCarrySlots[i].active = 0;
+                }
+            }
+        }
+    }
+}
+
 struct nuvec_s;
 i32 ActivePlayerInRange(nuvec_s *pos, f32 range, f32 *out);
 
@@ -116,47 +161,4 @@ i32 FUN_004b78a0(void) {
 }
 
 void Unk_004b7900(void) {
-}
-
-// from lb1 batman/hub_unk.cpp
-i16 NuACos(f32 cos) {
-    return 0x4000 - NuASin(cos);
-}
-
-f32 Unk_InlineUser_004b7910(f32 f) {
-    return NuFabs(f);
-}
-
-f32 Unk_InlineUser_004b7930(f32 f) {
-    return NuFsign(f);
-}
-
-static f32 NuSinApprox(i32 angle) {
-    f32 x;
-    f64 x2;
-    f64 x3;
-    f64 x5;
-    f64 x7;
-    f64 x9;
-
-    angle &= 0xffff;
-    if (angle > 0xc000) {
-        angle -= 0xc000;
-    } else if (angle > 0x4000) {
-        angle = 0xc000 - angle;
-    } else {
-        angle += 0x4000;
-    }
-    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
-    x = x - 3.1415927f / 2.0;
-    x2 = x * x;
-    x3 = x * x2;
-    x5 = x3 * x2;
-    x7 = x5 * x2;
-    x9 = x7 * x2;
-    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
-}
-
-f32 Unk_InlineUser_004b7b30(i32 angle) {
-    return NuSinApprox(angle);
 }
