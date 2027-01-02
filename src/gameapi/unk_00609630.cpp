@@ -714,6 +714,35 @@ int Unk_InlineUser_00609d00(int target, int idx, char *obj) {
 
 int FUN_0062c690(int target, int idx, char *obj);
 
+// from lb1 gameapi/unk_0062bf20.cpp
+i32 FUN_00609e80(Unk00609670Obj *o) {
+    if (o->target != 0) {
+        switch (((Unk_0062c5b0Entry *)g_unk00937c84Table)[o->index].v[0]) {
+            case 1:
+                if (FUN_00609670((struct MoveObj *)o)) {
+                    return 1;
+                }
+                break;
+            case 2:
+                if (FUN_00609700((Unk00609700Obj *)o)) {
+                    return 1;
+                }
+                break;
+            case 3:
+                if (FUN_006097f0((Unk006097f0Obj *)o)) {
+                    return 1;
+                }
+                break;
+            case 4:
+                if (FUN_00609780((Unk00609780Obj *)o)) {
+                    return 1;
+                }
+                break;
+        }
+    }
+    return 0;
+}
+
 // from lb1 gameapi/unk_0062bf50.cpp
 void FUN_00609ef0(char *obj, int a, int b) {
     if (a != 0 && *(int *)(obj + 0xb50) == 0) {

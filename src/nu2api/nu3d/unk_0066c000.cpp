@@ -76,6 +76,16 @@ struct Unk_0066bdd0_s {
     i32 Get();
 };
 
+struct Unk_lb1x006947c0_s {
+    u8 unk_00[0x15];
+    u8 value; // 0x15
+    i32 Get();
+};
+
+i32 Unk_lb1x006947c0_s::Get() {
+    return value != 0;
+}
+
 i32 Unk_0066bdd0_s::Get() {
     if (disabled != 0) {
         return 0;

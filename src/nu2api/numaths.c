@@ -57,6 +57,10 @@ void Unk_InlineUser_006692d0(f32 *v, f32 x, f32 y, f32 z, f32 w) {
     NuVec4Set(v, x, y, z, w);
 }
 
+i32 NuPlnLineVU0(NUPLANE *plane, NUVEC *start, NUVEC *end, NUVEC *out) {
+    return NuPlnLine(plane, start, end, out);
+}
+
 // The PS2 VU0 clip test has no PC body; every point reports as unclipped.
 i32 NuVecClipTestPointVU0(NUVEC *point, NUMTX *matrix) {
     return 0;

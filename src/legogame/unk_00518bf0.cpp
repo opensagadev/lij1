@@ -1,6 +1,5 @@
 // legogame/unk_00518bf0.cpp: ported from lb1.
 #include "lb1/legogame/windowoptions_unk.h"
-#include "lb1/nu2api/numath/nuinline_unk.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <wchar.h>
@@ -1267,12 +1266,6 @@ void PCSettingsView2::SetV(i32 v) {
     g_unk00ae05a8 = t;
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_pcsettingsmanager_unk(f32 *v, f32 a, i32 i) {
-    NuVec4Set(v, a, a, a, a);
-}
-
 void PCSettingsView::SetFlag(bool v) {
     flag452 = v;
     if (!v) {
@@ -1717,6 +1710,19 @@ void PCSettingsManager::FUN_0051d490() {
         }
     }
     Validate();
+}
+
+// from lb1 batman/pcsettings_unk.cpp
+static void FUN_0051d660(f32 *out, f32 x, f32 y, f32 z, f32 w) {
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+    out[3] = w;
+}
+
+// Keeps the static copy above, whose real caller is not known.
+void Unk_InlineUser_0051d660(f32 *out, f32 a) {
+    FUN_0051d660(out, a, a, a, a);
 }
 
 // from lb1 legogame/unk_0051e910.cpp

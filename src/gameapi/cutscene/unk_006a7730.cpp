@@ -1503,5 +1503,9 @@ void NuGCutSceneSysRender(i32 paused) {
     }
 }
 
+char *FUN_006a94e0(char *text, i32 character) {
+    return strrchr(text, character);
+}
+
 void InitPadPlayRecord(void) {
 }

@@ -1522,6 +1522,13 @@ void NuSoundMgrUnk0052c5e0() {
     ((UnkNuSoundMgr3 *)&g_nuSoundMgr)->Unk0052c360();
 }
 
+// from lb1 batman/pc/nusound.cpp
+void NuSoundMgrUnk0052c600() {
+    g_nuSoundObjs[0]->Unk0052fd70();
+    g_nuSoundObjs[1]->Unk0052fd70();
+    ((UnkNuSoundMgr3 *)&g_nuSoundMgr)->Unk0052c360();
+}
+
 extern "C" void NuSound3StopSFX(void) {
     SoundVoiceManager.StopAllVoices();
 }
@@ -1543,6 +1550,10 @@ extern "C" void NuSound3SuspendForFocus(void) {
         NuSound3StereoStreams[0]->SuspendForFocus();
         NuSound3StereoStreams[1]->SuspendForFocus();
     }
+}
+
+SoundVoiceManagerPC::~SoundVoiceManagerPC() {
+    Release();
 }
 
 extern "C" void fun_00698620(void) {

@@ -249,6 +249,12 @@ i32 Unk_lb1x00717a50(i32 set, i32 slot) {
     return (i32)(TimeUnitsToValue(b->buffers[2 + b->current[slot]][slot], slot, set) * 262.5);
 }
 
+i32 FUN_006ef410(i32 set, i32 slot) {
+    NUTIMEBAR *b;
+    b = (NUTIMEBAR *)g_timeBarTable[set + 1];
+    return b->buffers[2 + b->current[slot]][slot];
+}
+
 extern i32 g_unk029f3c34;
 
 void Unk_006ef430(void) {

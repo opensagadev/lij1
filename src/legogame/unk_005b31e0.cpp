@@ -1130,6 +1130,16 @@ struct Cust006130b0Obj {
 
 extern "C" Cust006130b0Obj g_obj0093665c;
 
+i32 CanPullLevers(i32 character_id);
+
+// from lb1 gameapi/unk_005c1260.cpp
+i32 FUN_005b3650(i32 character_id) {
+    if (GCDataList[character_id].flags13c & 0x10) {
+        return 0;
+    }
+    return CanPullLevers(character_id) != 0;
+}
+
 // from lb1 gameapi/unk_005c1280.cpp
 i32 SuperWeirdo(GameObject_s *object) {
     if (g_unk00aae248 != 0 && (object->b1fc & 0x80) && CustomiserCompletionSave != NULL && (CustomiserCompletionSave->flags & 1) &&

@@ -409,6 +409,7 @@ class WorldMapBase {
     WMAREA_s *FUN_00646850();
     void FUN_006468a0();
     void LoadSettings();
+    void FUN_00646ca0(char *from, char *to);
     void FUN_00646cd0();
     void SetMap(i32 map);
     void Initialise(variptr_u *buf, variptr_u *end);
@@ -1061,6 +1062,11 @@ void WorldMapBase::LoadSettings() {
         }
     }
     NuFParDestroy(fp);
+}
+
+void WorldMapBase::FUN_00646ca0(char *from, char *to) {
+    path_from = GetLocationId(from);
+    path_to = GetLocationId(to);
 }
 
 void WorldMapBase::FUN_00646cd0() {

@@ -1,6 +1,7 @@
 // nu2api/nu3d/unk_00521210.cpp: ported from lb1's unk_00528c90.cpp.
 #include "lb1/nu2api/nu3d/nu3d_types.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "nu2api/nuwin32/d3dxmatrix.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
@@ -332,6 +333,9 @@ void PCInitStrings(void) {
     }
     g_pcStringsInit = 1;
 }
+
+// from lb1 nu2api/nu3d/unk_00528c90.cpp: never read, so that only the constructor is left of it
+static D3DXMATRIX identity(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
 
 // from lb1 nu2api/nu3d/unk_00528cb0.cpp
 void Unk_00521350(void) {

@@ -20,6 +20,15 @@ NULNKHDR *NuLstGetFree(NULSTHDR *list) {
     return list->free + 1;
 }
 
+typedef struct nulst_s NULST;
+typedef struct nulstnode_s NULSTNODE;
+NULSTNODE *NuLstAllocHead(NULST *list);
+
+// from lb1 nu2api/gamelib/listman_gen.cpp
+NULSTNODE *NuLstAlloc(NULST *list) {
+    return NuLstAllocHead(list);
+}
+
 void Unk_00655830(void) {
 }
 

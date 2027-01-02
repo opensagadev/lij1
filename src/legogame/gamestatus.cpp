@@ -1649,6 +1649,12 @@ void CollectCharactersOff_Draw(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i3
     Collection_Draw(collection, 0.0f, StatusCollectionY, collection->scale, NULL, alpha, 0);
 }
 
+void FUN_006248a0(struct AREADATA_s *area);
+
+void FUN_00479e80(struct AREADATA_s *area) {
+    FUN_006248a0(area);
+}
+
 // from lb1 batman/unk_004782f0.cpp
 void FUN_00479e90(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     if (stage->type == 0x1a && packet->mission_state == 2) {
@@ -2678,7 +2684,6 @@ struct Unk0064cdd0Entry;
 void FUN_00624840(Unk0064cdd0Entry *entry, i32 count, u32 *src);
 i32 FUN_006235b0(u8 *p);
 void FUN_00475250(STATUSPACKET_s *packet);
-void FUN_00479e80(void);
 extern u8 g_unk009bc5dc[];
 
 void FUN_0047cf30(void) {
