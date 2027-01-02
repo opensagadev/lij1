@@ -69,16 +69,6 @@ extern "C" GAMECAMERA *GameCam;
 
 extern "C" i32 qrand(void);
 
-extern "C" void TorpedoHitTarget(BOLT *bolt);
-
-void Torpedo_EndBolt(BOLT *bolt) {
-    f32 judder;
-    TorpedoHitTarget(bolt);
-    judder = qrand() < 0x8000 ? 0.4f : -0.4f;
-    GameCam_Judder(GameCam, judder, 2, NULL);
-    NewRumbleAllPlayers(0.7f, 0.0f, 0, 0);
-}
-
 void Transform_DrawTarget(i32 type, i32 flag, nuvec_s *pos, f32 a, f32 b);
 
 static f32 NuSinApprox(i32 angle) {

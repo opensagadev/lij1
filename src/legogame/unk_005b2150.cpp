@@ -107,7 +107,7 @@ i32 g_unk00933d04 = -1;
 i32 g_unk00933d08 = -1;
 i32 g_unk00933d0c = -1;
 i32 g_unk00933d10 = -1;
-i32 PlayerID[2] = {-1, -1};
+extern i32 PlayerID[2];
 struct GAMECAMERA_s;
 
 extern "C" GameObject_s *Player[8];
@@ -741,126 +741,6 @@ typedef struct SOCKPOSITION_s { // size 0x38
 
 extern "C" void ComplexSockPosition(SOCKSYS *sock_sys, NUVEC *position, i32 prior_sock, i32 prior_segment, SOCKPOSITION *result);
 
-f32 Unk_InlineUser_005b1b30(i32 angle) {
-    return NuSinApprox(angle);
-}
-
-f32 Unk_InlineUser_005b1bd0(i32 angle) {
-    return NuCosApprox(angle);
-}
-
-static void VuVecSet_005b1be0(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
-    output->x = x;
-    output->y = y;
-    output->z = z;
-    output->w = w;
-}
-
-void Unk_InlineUser_005b1be0(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
-    VuVecSet_005b1be0(v, x, y, z, w);
-}
-
-// from lb1 gameapi/unk_005c1280.cpp
-void Players_InitPositions(WORLDINFO_s *world) {
-    i32 bonus = world->area != NULL && (world->area->flags & 4) != 0;
-    nugspline_s *spline;
-    i32 first_pair;
-    i32 index;
-    for (index = 0; index < 8; ++index) {
-        PlayerStart[index].pos = &v000;
-        PlayerStart[index].angle = 0;
-    }
-    if (world->start_door != NULL && !bonus) {
-        spline = world->start_door->spline;
-        first_pair = 2;
-    } else {
-        if (PlayerStartSplineIndex != -1) {
-            spline = world->camera_splines[PlayerStartSplineIndex];
-        } else {
-            spline = NULL;
-        }
-        first_pair = 0;
-    }
-    if (spline != NULL) {
-        i32 pair = first_pair;
-        for (index = 0; index < 8; ++index) {
-            nuvec_s direction;
-            i32 point = pair * 2;
-            PlayerStart[index].pos = &spline->pts[point];
-            NuVecSub(&direction, &spline->pts[point + 1], PlayerStart[index].pos);
-            PlayerStart[index].angle = NuAtan2D(direction.x, direction.z);
-            ++pair;
-            if (pair * 2 + 2 > spline->length) {
-                pair = first_pair;
-            }
-        }
-        if (bonus && spline->length >= 4) {
-            i32 count = spline->length / 4;
-            i32 start = qrand() / (65535 / count + 1) * 4;
-            PlayerStart->pos = &spline->pts[start];
-            PlayerStart->angle = NuAtan2D(spline->pts[start + 1].x - PlayerStart->pos->x, spline->pts[start + 1].z - PlayerStart->pos->z);
-            PlayerStart[1].pos = &spline->pts[start + 2];
-            PlayerStart[1].angle =
-                NuAtan2D(spline->pts[start + 3].x - PlayerStart->pos->x, spline->pts[start + 3].z - PlayerStart[1].pos->z);
-        }
-    }
-    if ((world->area != NULL && (world->area->flags & 0x40) != 0 && g_unk00acc650 != world->i124 && RenderHubFromCutscenePlayer == 0) ||
-        g_unk00ace83c != 0) {
-        void *door = NULL;
-        if (hub_from_superstory != -1) {
-            i32 area = FUN_0061fcd0(&EDataList[hub_from_superstory], 5, 5);
-            door = Door_FindByIndex(world, area, -1, NULL);
-        } else if (g_unk00936ca0 != -1) {
-            door = Door_FindByName(world, "mission_door");
-        } else if (hub_from_arcade != -1) {
-            door = Door_FindByName(world, "door_to_network");
-        } else if (hub_startoutsidebonusdoor_area != -1) {
-            door = Door_FindByIndex(world, hub_startoutsidebonusdoor_area, -1, NULL);
-        } else if (g_unk00ace83c != 0) {
-            door = Door_FindByName(world, "door_from_cutscene");
-        } else if (g_unk00acc650 != -1) {
-            i32 area;
-            i32 episode;
-            if ((ADataList[g_unk00acc650].flags & 4) != 0 && (episode = (i8)ADataList[g_unk00acc650].episode_index) != -1) {
-                area = FUN_0061fcd0(&EDataList[episode], 5, 5);
-                if (area == -1) {
-                    area = g_unk00acc650;
-                }
-            } else {
-                area = g_unk00acc650;
-            }
-            door = Door_FindByIndex(world, area, -1, NULL);
-        }
-        if (door != NULL) {
-            NuStrCpy(DoorExitName, (const char *)door);
-        }
-    }
-    StartDoorPositions();
-    Door_CutSpline = NULL;
-    if (Door_ExitCameraSplineName[0] != '\0') {
-        nugspline_s *camera = NuSplineFind(world->scn140, Door_ExitCameraSplineName);
-        Door_CutSpline = camera;
-        if (camera != NULL) {
-            Door_CutCamPos0 = camera->pts[0];
-            Door_CutCamPos1 = camera->pts[1];
-        } else {
-            Door_UseCutCam = 0;
-        }
-    }
-    Door_ExitCameraSplineName[0] = '\0';
-    for (index = 0; index < 8; ++index) {
-        PLAYER_POSITION_SOCK position;
-        ComplexSockPosition(world->sock_sys, PlayerStart[index].pos, -1, -1, (SOCKPOSITION *)&position);
-        *(PLAYER_SOCK_START *)PlayerStart[index].pad_0x4 = position.start;
-    }
-    if (world->area != NULL && (world->area->flags & 0x40) != 0) {
-        hub_from_superstory = -1;
-        g_unk00936ca0 = -1;
-        hub_from_arcade = -1;
-        RenderHubFromCutscenePlayer = 0;
-    }
-}
-
 extern i32 g_unk00acb6c0;
 extern i32 VehicleArea;
 extern i32 GAMEDEMO;
@@ -913,87 +793,7 @@ extern GAMECHARACTERDATA_s *GCDataList;
 extern i32 g_unk00960684[2];
 extern i32 g_unk0096068c[2];
 
-// from lb1 gameapi/unk_005c1280.cpp
-void RememberPlayerIDs(i32 a, i32 b, i32 c) {
-    if (VehicleArea != 0 || GAMEDEMO != 0) {
-        return;
-    }
-    if (a == 0) {
-        u32 flags = ((RememberLevelData_s *)WORLD->current_level)->flags;
-        if (!(flags & 2) || (flags & 0x4e0)) {
-            return;
-        }
-    }
-    i32 ids[2];
-    ids[0] = b;
-    ids[1] = c;
-    for (i32 i = 0; i < 2; i++) {
-        i32 id = ids[i];
-        if (id != -1 && !(((RememberCharData_s *)CDataList)[id].model_flags & 0x2000) && id != PlayerID[i]) {
-            i32 got = Collection_Got(id);
-            if (got != 0 && got == 1) {
-                if (((RememberGameCharData_s *)GCDataList)[id].b22b != 0 && id != PlayerID[(i - 1) & 1]) {
-                    PlayerID[i] = id;
-                }
-            }
-        }
-    }
-    if (b != c && b == PlayerID[1] && c == PlayerID[0]) {
-        i32 tmp = PlayerID[0];
-        PlayerID[0] = PlayerID[1];
-        PlayerID[1] = tmp;
-    }
-}
-
-// from lb1 gameapi/unk_005c1280.cpp
-GameObject_s *Player_FindByID(i32 id) {
-    for (i32 i = 0; i < 8; i++) {
-        GameObject_s *object = Player[i];
-        if (object != 0 && (object->flags1fc & 1) && (object->flags1fc & 0x1000) && object->type15b0 == id) {
-            return object;
-        }
-    }
-    return 0;
-}
-
-nuvec_s *Player_StartPos(GameObject_s *obj) {
-    i32 index;
-    if (obj->b24c >= 0 && obj->b24c < 8) {
-        index = obj->b24c;
-    } else {
-        index = obj->b259;
-    }
-    index %= 8;
-    return PlayerStart[index].pos != 0 ? PlayerStart[index].pos : PlayerStart[0].pos;
-}
-
 extern "C" void ComplexSockPosition(SOCKSYS *sock_sys, NUVEC *position, i32 prior_sock, i32 prior_segment, SOCKPOSITION *result);
-
-// from lb1 gameapi/unk_005c1280.cpp
-i32 Players_AveragePos(nuvec_s *position, SOCKPOSITION_s *socket_position) {
-    nuvec_s total = {0.0f, 0.0f, 0.0f};
-    f32 player_count = 0.0f;
-
-    for (i32 i = 0; i < 2; i++) {
-        if (Player[i] != 0 && (Player[i]->flags1fc & 0x80)) {
-            NuVecAdd(&total, &total, &Player[i]->position);
-            player_count += 1.0f;
-        }
-    }
-
-    if (player_count > 0.0f) {
-        NuVecScale(position, &total, 1.0f / player_count);
-        if (socket_position != 0) {
-            ComplexSockPosition(WORLD->sock_sys, position, -1, -1, socket_position);
-        }
-        return 1;
-    }
-
-    if (socket_position != 0) {
-        socket_position->sock_index = -1;
-    }
-    return 0;
-}
 
 extern "C" CHARACTERDATA_s *CDataList;
 
@@ -1016,40 +816,6 @@ extern i16 g_unk00934b34;
 extern "C" GameObject_s *player;
 extern "C" GameObject_s *player2;
 
-// from saga-pc legoapi/players.cpp
-extern "C" void SetPlayer(void) {
-    if (Player[0] != NULL && (Player[0]->flags1fc & 0x80) != 0) {
-        player = Player[0];
-        if (Player[1] != NULL && (Player[1]->flags1fc & 0x80) != 0) {
-            player2 = Player[1];
-            return;
-        }
-    } else if (Player[1] != NULL && (Player[1]->flags1fc & 0x80) != 0) {
-        player = Player[1];
-    } else {
-        player = NULL;
-        return;
-    }
-    player2 = NULL;
-}
-
-i32 CanPullLevers(i32 character_id) {
-    u32 flags = CDataList[character_id].model_flags;
-    if ((flags & 0x01000010) == 0x01000010) {
-        return 0;
-    }
-    if (flags & 0x00040088) {
-        return 1;
-    }
-    if (g_unk00934b34 != 0) {
-        i16 entry = apicharsys->character_entry[character_id];
-        if (entry != -1 && apicharsys->entries[entry].abilities[g_unk00934b34] != 0) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
 void ReleaseBuildIt(GameObject_s *object, i32 a);
 void FUN_0062dfd0(GameObject_s *object);
 extern void (*Player_ClearContextFn)(GameObject_s *object, i32 mode);
@@ -1061,66 +827,7 @@ void Unk005d5fe0(GameObject_s *object);
 void Lever_Release(GameObject_s *object);
 void ZipUp_Release(GameObject_s *object);
 
-// from lb1 gameapi/unk_005c1280.cpp
-void Player_ClearContext(GameObject_s *object, i32 mode) {
-    ReleaseBuildIt(object, 0);
-    FUN_0062dfd0(object);
-    if (Player_ClearContextFn != 0) {
-        Player_ClearContextFn(object, mode);
-    }
-    FUN_005e64a0(object);
-    SuperCarry_Release(object);
-    FUN_0060c120(object);
-    object->flags1310 &= ~0x3000;
-    ClearInnerFlag4(object);
-    Unk005d5fe0(object);
-}
-
 void ReleaseTakeOver(GameObject_s *object, i32 unk);
-
-// from lb1 gameapi/unk_005c1280.cpp
-void Player_ResetContexts(GameObject_s *object) {
-    object->f9e8 = 0.0f;
-    object->b9ec = -1;
-    if (object->flags130c & 0x40000) {
-        object->weapon_scale = 1.0f;
-    } else {
-        object->weapon_scale = 0.0f;
-    }
-    object->weapon_scale_rate = 5.0f;
-    object->f11cc = 0.0f;
-    object->weapon_scale_state = 0;
-    object->f11d4 = 0.0f;
-    object->b9db = -1;
-    object->f11c4 = 0.0f;
-    object->b9e0 = 0;
-    object->b9df = 0;
-    object->p112c->runtime_flags &= ~4;
-    object->p112c->runtime_flags &= ~0x10;
-    object->flags130c &= ~0x400;
-    object->i11bc = 0;
-    object->i11b0 = 0;
-    i32 r = qrand();
-    object->f1204 = 0.0f;
-    object->f1208 = 0.0f;
-    object->f11d0 = 0.0f;
-    object->b132b = r / 0x8000;
-    object->f1228 = 0.0f;
-    object->f123c = 0.0f;
-    object->s12fc = -1;
-    object->s1300 = -1;
-    object->s1302 = -1;
-    object->s9d2 = 0;
-    object->b9d8 = 0;
-    object->b131c = 0;
-    if (object->b9db == g_unk00933c3c) {
-        ReleaseTakeOver(object, 1);
-    }
-    object->f1250 = 0.0f;
-    object->f1264 = 0.0f;
-    object->f1270 = 0.0f;
-    object->f1274 = 0.0f;
-}
 
 struct Flags1fc {
     u32 pad : 7;
@@ -1134,109 +841,11 @@ struct SetControlObject {
 
 extern "C" void (*SetPlayerControlFn)(GameObject_s *object);
 
-// from lb1 gameapi/unk_005c1260.cpp
-void SetPlayerControl(GameObject_s *object, i32 on) {
-    ((SetControlObject *)object)->flags.active = on;
-    if (SetPlayerControlFn != 0) {
-        SetPlayerControlFn(object);
-    }
-}
-
 extern GameObject_s *Obj;
 extern i32 HIGHGAMEOBJECT;
 extern CHARCONTEXTINFO_s *CInfo;
 i32 NuAtan2D(f32 dx, f32 dy);
 f32 SeekValF(f32 current, f32 target, f32 rate);
-
-// from lb1 gameapi/unk_005c1260.cpp
-void PushAway(nuvec_s *position, f32 radius, nuvec_s *minimum, nuvec_s *maximum, GameObject_s *object, GameObject_s *excluded,
-              f32 speed_multiplier, u32 flags) {
-    i32 count;
-    nuvec_s bounds_min;
-    nuvec_s bounds_max;
-    nuvec_s target;
-    if (object == NULL) {
-        object = Obj;
-        count = HIGHGAMEOBJECT;
-    } else {
-        count = 1;
-    }
-    if (minimum == NULL || maximum == NULL) {
-        bounds_min.x = position->x - radius;
-        bounds_min.y = position->y - radius;
-        bounds_min.z = position->z - radius;
-        bounds_max.x = position->x + radius;
-        bounds_max.y = position->y + radius;
-        bounds_max.z = position->z + radius;
-        minimum = &bounds_min;
-        maximum = &bounds_max;
-    }
-    for (i32 i = 0; i < count; ++i, ++object) {
-        if (object == excluded) {
-            continue;
-        }
-        u32 state = object->flags1fc;
-        if (!(state & 1) || !(state & 0x1000) || object->b257 != 0 || (object->flags130c & 0x20) != 0) {
-            continue;
-        }
-        if (flags & 4) {
-            if (!(state & 0x80)) {
-                continue;
-            }
-        } else if (flags & 8) {
-            if (state & 0x80) {
-                continue;
-            }
-        }
-        if (flags & 0x10) {
-            if (object->b24c == -1) {
-                continue;
-            }
-        } else if (flags & 0x20) {
-            if (object->b24c != -1) {
-                continue;
-            }
-        }
-        if ((flags & 2) && object->b24d == 0) {
-            continue;
-        }
-        if (CInfo[object->b9db].flags & 0x40000000) {
-            continue;
-        }
-        if (object->p54->p24->flags13c & 0x8000) {
-            continue;
-        }
-        if (minimum->x > object->collision_max.x || maximum->x < object->collision_min.x || minimum->z > object->collision_max.z ||
-            maximum->z < object->collision_min.z) {
-            continue;
-        }
-        if ((flags & 1) && (minimum->y > object->collision_max.y || maximum->y < object->collision_min.y)) {
-            continue;
-        }
-        f32 combined_radius = object->radius + radius;
-        f32 dx = object->position.x - position->x;
-        f32 dz = object->position.z - position->z;
-        combined_radius *= combined_radius;
-        if (dx * dx + dz * dz < combined_radius) {
-            u16 angle;
-            if (dx == 0.0f && dz == 0.0f) {
-                angle = qrand();
-            } else {
-                angle = NuAtan2D(dx, dz);
-            }
-            f32 speed = object->p54->p24->run_speed * speed_multiplier;
-            if (speed < 1.0f) {
-                speed = 1.0f;
-            } else if (speed > 3.0f) {
-                speed = 3.0f;
-            }
-            target.x = speed * NuSinApprox(angle);
-            target.z = speed * NuCosApprox(angle);
-            object->velocity.x = SeekValF(object->velocity.x, target.x, 10.0f);
-            object->velocity.z = SeekValF(object->velocity.z, target.z, 10.0f);
-        }
-    }
-}
 
 struct GAMECAMERA_s {
     u8 pad0[0x1bc - 0x0];

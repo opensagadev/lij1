@@ -34,7 +34,6 @@ char *g_unk0090ca28[400] = {
 char *g_unk0090d068[64] = {"TRAINING_P", "PART_MOUSE", "PART_BLACK_3", "DRAG_PART_1", "SMALL_PART_2", "RAT_PART", "BOULDER_PART",
                            "POPCORN",    "PART_THROW", "ENG_POP",      "DOOKU_PART",  "MAUL_P_1",     "MAUL_P_2", "MAUL_P_3",
                            "SPEAR_HIT",  "RED_BRICK",  "POD_ROCK",     "BROWN_2",     "DIG_OUT"};
-f32 g_unk00909918 = 3.0f;
 f32 g_unk0090991c = 32768.0f;
 extern "C" {
     i32 StartupGameFlag0 = 1;
@@ -3016,6 +3015,418 @@ void FUN_00435430(void *view) {
         NuRndrSetShadowCoefficient(1, ((ShadowEd00439fd0 *)((ShadowWorld_s *)WORLD)->shadow_editor)->c1);
         NuRndrSetShadowCoefficient(2, ((ShadowEd00439fd0 *)((ShadowWorld_s *)WORLD)->shadow_editor)->c2);
         UpdateShadowFlag();
+    }
+}
+
+typedef struct RUMBLE_PACKET_RESOURCE { // size 0x14
+
+    union { // size 0x4
+        u8 unknown_00[4];
+        f32 intensity;
+    }; // 0x00
+
+    f32 amount; // 0x04
+
+    union { // size 0x4
+        u8 unknown_08[4];
+        f32 decay_duration;
+    }; // 0x08
+
+    f32 duration; // 0x0c
+    u8 active;    // 0x10
+} RUMBLE_PACKET_RESOURCE;
+
+struct GAMEPAD_s {
+    union {
+        struct FRAME_PAD *bound_pad; // 0x00
+        struct nupad_s *pad;         // 0x00, the same pad: what NewRumble takes
+    }; // 0x00
+
+    u32 buttons_held;              // 0x04
+    u32 buttons_pressed;           // 0x08
+    u32 left_held;                 // 0x0c
+    u32 left_pressed;              // 0x10
+    u32 left_previous;             // 0x14
+    u32 right_held;                // 0x18
+    u32 right_pressed;             // 0x1c
+    u32 right_previous;            // 0x20
+    u8 input_ready;                // 0x24
+    u8 input_mode;                 // 0x25
+    u16 input_angle;               // 0x26
+    f32 input_magnitude;           // 0x28
+    f32 input_direction_z;         // 0x2c
+    f32 input_direction_x;         // 0x30
+    f32 animation_input_magnitude; // 0x34
+    f32 previous_input_magnitude;  // 0x38
+    f32 waggle_magnitude;          // 0x3c
+    RUMBLE_PACKET_RESOURCE rumble; // 0x40
+    struct nuvec_s *operator_data; // 0x54
+    u16 previous_input_angle;      // 0x58
+
+    union { // size 0x2
+        u16 runtime_flags;
+        u8 b5a; // 0x5a low byte
+
+        struct {                       // size 0x2
+            u16 allocated : 1;         // 0x5a:0 (GamePad_Allocate)
+            u16 : 2;                   // 0x5a:1
+            u16 waggle : 1;            // 0x5a:3 (GAMEPAD_WAGGLE)
+            u16 forced : 1;            // 0x5a:4, ForcePushed_MoveCode
+            u16 : 1;                   // 0x5a:5
+            u16 magnitude_changed : 1; // 0x5a:6
+            u16 : 9;                   // 0x5a:7
+        };
+    }; // 0x5a
+
+    u16 animation_input_angle; // 0x5c
+};
+struct CHARLAYER_s;
+
+struct GAMECHARACTERDATA_s {
+    i32 (*make_layer_list)(struct CHARACTERMODEL_s *model, i16 *layers,
+                           u32 mask); // 0x00
+    CHARLAYER_s *layers;              // 0x04
+    char *layer_lookup;               // 0x08
+    char *names;                      // 0x0c
+    i32 name_count;                   // 0x10
+    u32 icon_special[3];              // 0x14
+    f32 wheel_front_x;                // 0x20
+    f32 wheel_front_z;                // 0x24
+    f32 wheel_back_x;                 // 0x28
+    f32 wheel_back_z;                 // 0x2c
+    i8 awkward_locator[4];            // 0x30
+    u8 awkward_type[4];               // 0x34
+    f32 awkward_radius[3];            // 0x38
+    u8 pad44[0x48 - 0x44];
+    f32 stop_speed;            // 0x48
+    f32 idle_speed;            // 0x4c
+    f32 tiptoe_speed;          // 0x50
+    f32 walk_speed;            // 0x54
+    f32 run_speed;             // 0x58
+    f32 backwards_factor;      // 0x5c
+    f32 air_gravity;           // 0x60
+    f32 hover_height;          // 0x64
+    f32 jump_speed;            // 0x68
+    f32 jump_duration;         // 0x6c
+    f32 jump_height;           // 0x70
+    f32 jump_2_speed;          // 0x74
+    f32 jump_2_duration;       // 0x78
+    f32 jump_2_height;         // 0x7c
+    f32 acceleration;          // 0x80
+    f32 hover_time;            // 0x84
+    f32 collision_radius;      // 0x88
+    f32 maxheadturn;           // 0x8c
+    f32 maxheadtilt;           // 0x90
+    f32 headrotrate;           // 0x94
+    f32 cloak_up_angle;        // 0x98
+    f32 cloak_down_angle;      // 0x9c
+    f32 viewrange;             // 0xa0
+    f32 heardistance;          // 0xa4
+    f32 max_viewheight;        // 0xa8
+    f32 min_viewheight;        // 0xac
+    f32 turn_rate;             // 0xb0
+    f32 high_speed_turn_rate;  // 0xb4
+    f32 speed_up_time;         // 0xb8
+    f32 slow_down_time;        // 0xbc
+    f32 jump_move_speed_scale; // 0xc0
+    f32 loop_height;           // 0xc4
+    f32 blobshadow_size;       // 0xc8
+    f32 weight;                // 0xcc
+    f32 stun_die_chance;       // 0xd0
+    f32 die_air_punch_chance;  // 0xd4
+    f32 banking;               // 0xd8
+    f32 banking2;              // 0xdc
+    f32 thrust_draw_scale;     // 0xe0
+    u8 pade4[0xf0 - 0xe4];
+
+    union {
+        u32 flags13c; // 0x13c, ability bits (Condition_HasAbility)
+        u8 b13c;      // 0x13c low byte
+
+        struct {
+            u32 : 3;
+            u32 no_tiptoe : 1; // 0x13c bit 3
+            u32 : 3;
+            u32 dont_move_character : 1; // 0x13c bit 7
+            u32 : 4;
+            u32 b13c_12 : 1; // 0x13c bit 12
+            u32 : 8;
+            u32 four_point_suspension : 1; // 0x13c bit 21
+            u32 : 9;
+            u32 b13c_31 : 1; // 0x13c bit 31
+        };
+    }; // 0xf0
+
+    u32 abilities; // 0xf4
+
+    union {
+        u32 flags144; // 0x144
+        u8 b144;      // 0x144 low byte
+
+        struct {
+            u8 pad144[2];
+            u8 b146; // 0x146
+        };
+
+        struct {
+            u32 : 3;
+            u32 b144_3 : 1; // 0x144 bit 3
+        };
+    }; // 0xf8
+
+    union {
+        u32 flags148; // 0x148
+        u8 b148;      // 0x148 low byte
+
+        struct {
+            u32 : 29;
+            u32 on_rails : 1; // 0x148 bit 29
+        };
+    }; // 0xfc
+
+    union {
+        u32 flags14c; // 0x14c, 0x10000000 = Condition_GotGun override
+        u8 b14c;      // 0x14c low byte
+
+        struct {
+            u32 : 13;
+            u32 floating : 1; // 0x14c bit 13
+            u32 flying : 1;   // 0x14c bit 14
+            u32 : 1;
+            u32 b14c_16 : 1; // 0x14c bit 16
+            u32 : 4;
+            u32 b14c_21 : 1; // 0x14c bit 21
+            u32 : 3;
+            u32 b14c_25 : 1; // 0x14c bit 25
+        };
+    }; // 0x100
+
+    u32 layer_mask_special;    // 0x104
+    u32 layer_mask;            // 0x108
+    u32 layer_mask_medium;     // 0x10c
+    u32 layer_mask_low;        // 0x110
+    u32 layer_mask_dead;       // 0x114
+    u32 ride_layers_off;       // 0x118
+    f32 mediumres_swapdist;    // 0x11c
+    f32 lowres_swapdist;       // 0x120
+    u32 shadow_locators;       // 0x124
+    u32 thrust_locators;       // 0x128
+    u32 splat_locators;        // 0x12c
+    f32 ai_update_distance[4]; // 0x130
+    u8 ai_update_interval[4];  // 0x140
+    i16 sfx_misc[6];           // 0x144
+    i16 sfx_die;               // 0x150
+    i16 sfx_hurt;              // 0x152
+    i16 sfx_doomed;            // 0x154
+    i16 sfx_grunt;             // 0x156
+    i16 sfx_engine;            // 0x158
+    i16 sfx_shoot;             // 0x15a
+    u16 sfx_footstep;          // 0x15c
+    i16 sfx_chatter;           // 0x15e
+    i16 sfx_sabre;             // 0x160
+    i16 sfx_punch_hit;         // 0x162
+    i16 sfx_beepbeep;          // 0x164
+    i16 sfx_phobia;            // 0x166
+    i16 sfx_land_normal;       // 0x168
+    i16 s16a;                  // 0x16a
+    i16 weapon_model;          // 0x16c
+    i16 default_items[5];      // 0x16e
+    i16 rider_action;          // 0x178
+    u16 coin_value;            // 0x17a
+    u8 blobshadow_alpha;       // 0x17c
+    i8 grapple_gun_locator;    // 0x17d
+    u8 pad17e[0x1dc - 0x17e];
+    i8 defined_locators[0x10];  // 0x1dc
+    i8 weapon_locator[4];       // 0x1ec
+    i8 weapon_shoot_locator[4]; // 0x1f0
+    i8 streak_joints[4][2];     // 0x1f4
+    i8 hand_locators[2];        // 0x1fc
+    i8 grapple_locator[2];      // 0x1fe
+    i8 shield_locator;          // 0x200
+    i8 head_locator;            // 0x201
+    i8 collision_locator;       // 0x202
+    i8 thingy_locator;          // 0x203
+    i8 helmet_locator;          // 0x204
+    i8 hat_locator;             // 0x205
+    i8 throw_locator;           // 0x206
+    i8 ride_locator;            // 0x207
+    i8 poo_locator;             // 0x208
+    u8 pad209[0x220 - 0x209];
+    i8 place_locator; // 0x220
+
+    union {
+        i8 movement_type; // 0x22b
+        u8 hover_fall_mode;
+    }; // 0x221
+
+    u8 wheel_pivot;    // 0x222
+    u8 pad223;         // 0x223
+    u8 phobias;        // 0x224
+    u8 chatter_delay;  // 0x225
+    i8 security_guard; // 0x226
+    u8 layer_count;    // 0x227
+};
+struct CHARACTERANIM_s;
+
+struct CHARACTERDATA {
+    i32 name_id; // 0x00
+
+    union {
+        u32 model_flags; // 0x04
+        u8 b4;           // 0x04 low byte
+
+        struct {
+            u32 : 5;
+            u32 protocol : 1; // 0x04 bit 5
+            u32 : 7;
+            u32 vehicle : 1; // 0x04 bit 13
+            u32 : 5;
+            u32 untargetable : 1; // 0x04 bit 19
+        };
+    }; // 0x04
+
+    char *dir;                             // 0x08
+    char *file;                            // 0x0c
+    CHARACTERANIM_s *animations;           // 0x10
+    i16 animation_count;                   // 0x14
+    i16 icon_model;                        // 0x16
+    void (*move_fn)(GameObject_s *object); // 0x18
+    void *animate_fn;                      // 0x1c
+    void *post_animate_fn;                 // 0x20
+    GAMECHARACTERDATA_s *game_character;   // 0x24
+    void *effects;                         // 0x28
+    f32 scaled_radius;                     // 0x2c
+    f32 collision_radius;                  // 0x30
+    f32 bottom;                            // 0x34
+    f32 top;                               // 0x38
+    f32 model_scale;                       // 0x3c
+    u32 ai_path_capabilities;              // 0x40
+    u32 extra_flags;                       // 0x44
+};
+
+extern "C" void VecRotateAxis(nuvec_s *vector, u16 angle, nuvec_s *axis);
+struct RIPPLE_SET;
+union RIPPLECOLOR;
+void AddRipple(struct RIPPLE_SET *set, NUMTX *matrix, f32 size, f32 growth, f32 lifetime, f32 delay, RIPPLECOLOR start_color,
+               RIPPLECOLOR end_color, i32 flags, void *material, NUVEC *velocity);
+extern RIPPLE_SET *g_unk009bbccc;
+
+union RIPPLECOLOR {
+    u8 rgba[4];
+    u32 value;
+};
+
+struct RIPPLEEFFECT_s {
+    RIPPLECOLOR start_color; // 0x00
+    RIPPLECOLOR end_color;   // 0x04
+    f32 lifetime;            // 0x08
+    f32 initial_size;        // 0x0c
+    f32 end_size;            // 0x10
+    char texture_name[0x10]; // 0x14
+    void *material;          // 0x24
+};
+
+extern "C" f32 NuFsqrt(f32 f);
+extern f32 g_unk0090d3a8;
+extern f32 g_unk0090d3ac;
+extern f32 g_unk0090d3b0;
+
+// from lb1 batman/unk_004395a0.cpp
+void FUN_00435570(GameObject_s *obj) {
+    GameObject_s *object = obj;
+    NUVEC position;
+    NUVEC normal;
+    NUVEC seed;
+    NUVEC velocity;
+    NUMTX matrix;
+    if (WORLD->ripple_effects == NULL || object->b257 != 0) {
+        return;
+    }
+    if (object->contact_count == 1) {
+        if (object->contact_material[0] == 0xd || object->contact_material[0] == 0xc) {
+            f32 rate = ((struct GAMEPAD_s *)object->p112c)->input_magnitude /
+                       ((struct CHARACTERDATA *)object->p54)->game_character->run_speed * g_unk0090d3b0;
+            if (rate < 0.5f) {
+                rate = 0.5f;
+            }
+            i32 count = ParticlesPerSecond(rate, FRAMETIME);
+            if (count > 0) {
+                position = object->contact_position;
+                normal = object->contact_normal;
+                BuildRippleMtx(&matrix, &normal, &position, 0, 0);
+                seed = normal;
+                seed.x = FRAMETIME * seed.x;
+                seed.y = FRAMETIME * seed.y;
+                seed.z = FRAMETIME * seed.z;
+                f32 swap_y = seed.y;
+                seed.y = -seed.z;
+                f32 swap_x = seed.x;
+                seed.x = swap_y;
+                seed.z = -swap_x;
+                for (i32 i = 0; i < count; ++i) {
+                    u16 angle = (u16)qrand();
+                    velocity = seed;
+                    VecRotateAxis(&velocity, angle, &normal);
+                    AddRipple(g_unk009bbccc, &matrix, WORLD->ripple_effects[WORLD->sabre_ripple_effect].initial_size,
+                              WORLD->ripple_effects[WORLD->sabre_ripple_effect].end_size,
+                              WORLD->ripple_effects[WORLD->sabre_ripple_effect].lifetime, 0.0f,
+                              WORLD->ripple_effects[WORLD->sabre_ripple_effect].start_color,
+                              WORLD->ripple_effects[WORLD->sabre_ripple_effect].end_color, 15,
+                              WORLD->ripple_effects[WORLD->sabre_ripple_effect].material, &velocity);
+                }
+            }
+            // The position stays unwritten when no particles are emitted.
+            if (object->ripple_sfx_timer <= 0.0f) {
+                PlaySfx("SabFField", &position);
+                object->ripple_sfx_timer = g_unk0090d3ac;
+            }
+        }
+        if (object->ripple_sfx_timer > 0.0f) {
+            object->ripple_sfx_timer -= FRAMETIME;
+        }
+    } else {
+        if (object->intersects_water == 0 || object->b254 == 0) {
+            return;
+        }
+        f32 speed = NuFsqrt(object->velocity.x * object->velocity.x + object->velocity.z * object->velocity.z) /
+                    ((struct CHARACTERDATA *)object->p54)->game_character->run_speed;
+        if (speed > 1.0f) {
+            speed = 1.0f;
+        }
+        f32 rate = speed * 7.5;
+        if (rate < 1.0f) {
+            rate = 1.0f;
+        }
+        i32 count = ParticlesPerSecond(rate, FRAMETIME);
+        if (count <= 0) {
+            return;
+        }
+        position.x = 0.0f;
+        position.y = 0.0f;
+        position.z = 0.0f;
+        BuildRippleMtx(&matrix, &v010, &position, 0, 0);
+        for (i32 i = 0; i < count; ++i) {
+            f32 size;
+            f32 growth;
+            matrix.m30 = (qrand() * (f64)(1.0f / 65535.0f) - 0.5) * g_unk0090d3a8 + object->v80.x;
+            matrix.m31 = object->f220 + (f64)0.001f;
+            matrix.m32 = (qrand() * (f64)(1.0f / 65535.0f) - 0.5) * g_unk0090d3a8 + object->v80.z;
+            f32 offset = object->radius * 0.75 * speed;
+            matrix.m30 += NuSinApprox(object->u246) * offset;
+            matrix.m32 += NuCosApprox(object->u246) * offset;
+            size = (qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 0.0) * object->radius;
+            if (size < (f64)0.2f) {
+                size = qrand() * (f64)(1.0f / 65535.0f) * (f64)0.1f + (f64)0.15f;
+            }
+            growth = (qrand() * (f64)(1.0f / 65535.0f) * 0.5 + 1.25) * object->radius;
+            if (growth < 0.3f) {
+                growth = qrand() * (f64)(1.0f / 65535.0f) * (f64)0.1f + 0.25;
+            }
+            AddRipple(g_unk009bbccc, &matrix, size, growth, WORLD->ripple_effects[(*(i32 *)&WORLD->ripple_effect_indices)].lifetime, 0.0f,
+                      WORLD->ripple_effects[(*(i32 *)&WORLD->ripple_effect_indices)].start_color,
+                      WORLD->ripple_effects[(*(i32 *)&WORLD->ripple_effect_indices)].end_color, 7,
+                      WORLD->ripple_effects[(*(i32 *)&WORLD->ripple_effect_indices)].material, NULL);
+        }
     }
 }
 

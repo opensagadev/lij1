@@ -1903,14 +1903,18 @@ extern "C" i32 PCGlobalLightingState;
 extern "C" i32 dat_029f25c4;
 extern "C" i32 dat_029f25c8;
 
-void FUN_005825b0(char *obj) {
-    FUN_0057eec0((nuvec_s *)(obj + 0xd4), (nuvec_s *)(obj + 0xb0), (nuvec_s *)(obj + 0xe0), (nuvec_s *)(obj + 0xbc),
-                 (nuvec_s *)(obj + 0xec), (nuvec_s *)(obj + 0xc8));
-    i32 *amb = (i32 *)(obj + 0xf8);
+static i32 SetAmbientLightPrivate(NUVEC *ambient) {
+    i32 *amb = (i32 *)ambient;
     PCGlobalLightingState = amb[0];
     dat_029f25c4 = amb[1];
     dat_029f25c8 = amb[2];
-    NuRndrSetAmbientLightPS((NUVEC *)amb);
+    return NuRndrSetAmbientLightPS(ambient);
+}
+
+void FUN_005825b0(char *obj) {
+    FUN_0057eec0((nuvec_s *)(obj + 0xd4), (nuvec_s *)(obj + 0xb0), (nuvec_s *)(obj + 0xe0), (nuvec_s *)(obj + 0xbc),
+                 (nuvec_s *)(obj + 0xec), (nuvec_s *)(obj + 0xc8));
+    SetAmbientLightPrivate((NUVEC *)(obj + 0xf8));
 }
 
 void FUN_00582620(char *obj) {
@@ -3085,6 +3089,10 @@ struct Unk0058f050 {
     void CopyFromGlobal2();
 };
 
+static void NuMtxSetIdentityInline(f32 *m) {
+    NuMtxCopyInline(m, (f32 *)&vumtx_identity);
+}
+
 // from lb1 gameapi/unk_0058b6d0.cpp
 void Unk0058f050::CopyFromGlobal2() {
     NuMtxCopyInline(m, ((f32 *)&vumtx_identity));
@@ -3139,7 +3147,7 @@ void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data, i32) 
             break;
         case 0x80000003: {
             f32 *matrix = static_cast<f32 *>(data);
-            NuMtxCopyInline(matrix, (f32 *)&vumtx_identity);
+            NuMtxSetIdentityInline(matrix);
             *reinterpret_cast<nuvec_s *>(matrix + 12) = light->position;
             NuMtxAlignZ((numtx_s *)matrix, &light->direction);
             break;

@@ -131,9 +131,22 @@ extern "C" i32 Episode_IsComplete(EPISODEDATA *episode, i32 *count_out) {
         if (count_out != NULL) {
             *count_out = count;
         }
-        return count == episode->regular_areas;
+        if (count != episode->regular_areas) {
+            return 0;
+        }
+        return 1;
     }
     return 0;
+}
+
+i32 Episodes_CountComplete(void) {
+    i32 count = 0;
+    for (i32 i = 0; i < EPISODECOUNT; ++i) {
+        if (Episode_IsComplete(&EDataList[i], NULL) != 0) {
+            ++count;
+        }
+    }
+    return count;
 }
 
 extern "C" {}

@@ -799,6 +799,268 @@ void FUN_0042baa0(Unk42fec0Obj *obj) {
     }
 }
 
+struct ShockConfig_0042bbb0 {
+    u8 pad0[0xfc - 0x0];
+    u32 flagsfc; // 0xfc
+    u8 pad100[0x190 - 0x100];
+    i8 hand_locator; // 0x190
+    u8 pad191[0x1a0 - 0x191];
+    u8 b1a0; // 0x1a0
+};
+
+struct ShockCharacter_0042bbb0 {
+    u8 pad0[0x4 - 0x0];
+    u32 model_flags; // 0x4
+    u8 pad8[0x24 - 0x8];
+    ShockConfig_0042bbb0 *game_character; // 0x24
+};
+
+struct ShockModel_0042bbb0 {
+    u8 pad0[0xc - 0x0];
+    void **animations; // 0xc
+};
+
+struct ShockPad_0042bbb0 {
+    struct nupad_s *bound_pad; // 0x0
+    u8 pad4[0x28 - 0x4];
+    f32 input_magnitude; // 0x28
+};
+
+struct ShockDebris_0042bbb0 {
+    u8 pad0[0x8 - 0x0];
+    i32 *entries; // 0x8
+};
+
+struct ShockWorld_0042bbb0 {
+    u8 pad0[0x138 - 0x0];
+    ShockDebris_0042bbb0 *debris; // 0x138
+    u8 pad13c[0x2ad0 - 0x13c];
+    u8 *level_objects; // 0x2ad0
+};
+
+struct ShockObject_0042bbb0 {
+    u8 pad0[0x8 - 0x0];
+    u8 anim_packet[0x48];
+    ShockModel_0042bbb0 *model;         // 0x50
+    ShockCharacter_0042bbb0 *character; // 0x54
+    u8 pad58[0x5a - 0x58];
+    u16 facing_angle; // 0x5a
+    u8 pad5c[0x80 - 0x5c];
+    nuvec_s collision_position; // 0x80
+    u8 pad8c[0x1fc - 0x8c];
+    u32 flags1fc; // 0x1fc
+    u8 pad200[0x246 - 0x200];
+    u16 movement_angle; // 0x246
+    u8 pad248[0x24d - 0x248];
+    i8 ground_flags; // 0x24d
+    u8 pad24e[0x257 - 0x24e];
+    u8 dead; // 0x257
+    u8 pad258[0x94c - 0x258];
+    nuvec_s force_right;    // 0x94c
+    nuvec_s force_up;       // 0x958
+    nuvec_s force_forward;  // 0x964
+    nuvec_s force_position; // 0x970
+    f32 shake_timer;        // 0x97c
+    f32 context_timer;      // 0x980
+    u8 pad984[0x994 - 0x984];
+    ShockObject_0042bbb0 *force_target; // 0x994
+    u8 pad998[0x99c - 0x998];
+    u32 u99c; // 0x99c
+    u8 pad9a0[0x9ba - 0x9a0];
+    i16 context_animation; // 0x9ba
+    u8 pad9bc[0x9c5 - 0x9bc];
+    i8 context; // 0x9c5
+    u8 pad9c6[0x9cc - 0x9c6];
+    u32 flags9cc; // 0x9cc
+    u8 pad9d0[0xb80 - 0x9d0];
+    numtx_s locators[20]; // 0xb80
+    u8 pad1080[0x1114 - 0x1080];
+    ShockPad_0042bbb0 *pad; // 0x1114
+    u8 pad1118[0x1288 - 0x1118];
+    u32 flags1288; // 0x1288
+    u8 pad128c[0x1299 - 0x128c];
+    u8 weapon_scale_state; // 0x1299
+    u8 pad129a[0x1370 - 0x129a];
+    u32 flags1370; // 0x1370
+    u8 pad1374[0x15a0 - 0x1374];
+    i16 weapon_in_animation; // 0x15a0
+    u8 pad15a2[0x15a4 - 0x15a2];
+    i16 shock_animation; // 0x15a4
+    u8 pad15a6[0x15b0 - 0x15a6];
+};
+
+struct ANIMPACKET_s;
+struct Obj005dfb50;
+struct GAMECAMERA_s;
+extern "C" WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+extern "C" f32 *AnimPlaying(ANIMPACKET_s *packet, i32 animation, i32 target, i32 source);
+extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count, f32 time, i16 x_angle, i16 y_angle,
+                                                  numtx_s *matrix);
+extern "C" GAMECAMERA_s *GameCam;
+extern "C" void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 speed);
+extern "C" void GameCam_HitJudder(void);
+extern "C" void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
+extern "C" i32 GetSfxId(const char *name);
+extern "C" i32 GameAudio_GetPlrSfxBits(void *object);
+extern "C" i32 GameAudio_PlaySfxById(i32 sfx, nuvec_s *position, i32 bits, i32 mode);
+extern "C" void KillParts(GameObject_s *object, i32 a, i32 b, i32 c, f32 d, i32 e, i32 f, f32 g);
+extern "C" i32 KillGameObject(GameObject_s *object, i32 a, i32 b);
+void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target, i32 mode, f32 a, f32 b, f32 c);
+extern "C" i32 ObjLandReady(GameObject_s *object);
+i32 CannotKill(Obj005dfb50 *object);
+extern "C" f32 NuVecDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *delta);
+void SlowWeaponIn(GameObject_s *object);
+extern "C" void FastWeaponIn(GameObject_s *object, i32 force_sound);
+extern "C" i32 qrand(void);
+extern "C" void NuMtxSetIdentity(numtx_s *matrix);
+extern "C" nuvec_s v001;
+extern "C" GameObject_s *Obj;
+extern "C" i32 HIGHGAMEOBJECT;
+static f32 g_unk00909918 = 3.0f;
+extern f32 g_unk0090991c;
+
+// from lb1 batman/unk_0042f290.cpp
+void ElectricShock_MoveCode(GameObject_s *object_, i32 unused, i32 pressed) {
+    ShockObject_0042bbb0 *object = (ShockObject_0042bbb0 *)object_;
+    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+    f32 best;
+    f32 distance;
+    ShockObject_0042bbb0 *target;
+    nuvec_s forward;
+    nuvec_s delta;
+    if (object->context == 0x16) {
+        object->context_timer -= FRAMETIME;
+        if (object->context_timer <= 0.0f) {
+            object->context = -1;
+        }
+        if (AnimPlaying((ANIMPACKET_s *)object->anim_packet, object->context_animation, 0, 0) == NULL) {
+            return;
+        }
+        target = object->force_target;
+        nuvec_s *hand = (nuvec_s *)FUN_0042ba10((Unk42fe30 *)object);
+        AddVariableShotDebrisEffectTimed1(((ShockWorld_0042bbb0 *)WORLD)->debris->entries[0xd5c / 4],
+                                          (nuvec_s *)&object->locators[object->character->game_character->hand_locator].m30, 0x1e,
+                                          FRAMETIME, 0, 0, NULL);
+        if ((object->flags9cc & 0x40) == 0) {
+            numtx_s matrix;
+            forward = g_unk00909844;
+            NuVecRotateY(&forward, &forward, object->movement_angle);
+            NuVecAdd(&forward, &forward, &object->collision_position);
+            NuMtxSetIdentity(&matrix);
+            NuMtxTranslate(&matrix, &forward);
+            object->force_right = *(nuvec_s *)&matrix.m00;
+            object->force_up = *(nuvec_s *)&matrix.m10;
+            object->force_forward = *(nuvec_s *)&matrix.m20;
+            object->force_position = *(nuvec_s *)&matrix.m30;
+            object->flags9cc |= 0x40;
+        } else {
+            if (target != NULL && ((ShockWorld_0042bbb0 *)WORLD)->level_objects[0x178e] != 0) {
+                object->shake_timer -= FRAMETIME;
+                if (object->shake_timer < 0.0f) {
+                    object->shake_timer = 0.1f;
+                    if ((f32)qrand() < g_unk0090991c) {
+                        target->flags9cc |= 1;
+                        object->flags9cc |= 1;
+                        GameCam_NewShake(GameCam, 1.0f, 0.5f, 1.0f);
+                    } else {
+                        target->flags9cc &= ~1;
+                        object->flags9cc &= ~1;
+                    }
+                }
+            }
+            if (object->context_timer <= 0.0f) {
+                object->context = -1;
+                AddGameDebris((APIDEBRISSYS_s *)((ShockWorld_0042bbb0 *)WORLD)->debris, 3, hand);
+                NewBuzz(object->pad->bound_pad, 0.1f, 0);
+                GameAudio_PlaySfxById(GetSfxId("Joker_Elec_Hand_end"), &object->collision_position, GameAudio_GetPlrSfxBits(object), 1);
+                if (target != NULL) {
+                    target->flags9cc &= ~1;
+                    KillParts((GameObject_s *)target, -1, -1, 0, 0.0f, 0, 0, 0.0f);
+                    KillGameObject((GameObject_s *)target, 2, 0);
+                    if ((object->flags1fc & 0x80) != 0) {
+                        GameCam_HitJudder();
+                    }
+                } else {
+                    AddGameDebris((APIDEBRISSYS_s *)((ShockWorld_0042bbb0 *)WORLD)->debris, 0x5b, hand);
+                }
+            } else {
+                GameAudio_PlaySfxById(GetSfxId("Joker_Elec_Hand_Loop"), &object->collision_position, GameAudio_GetPlrSfxBits(object), 1);
+            }
+        }
+        SetObjAsHeadTarget((GameObject_s *)object, (GameObject_s *)target, 3, 1.0f, 0.0f, 0.0f);
+        return;
+    }
+    if (object->context == 0x71) {
+        target = object->force_target;
+        if (target != NULL && (target->flags1fc & 0x1000) != 0 && target->dead == 0 && target->context == 0x16 &&
+            target->force_target == object) {
+            return;
+        }
+        object->context = -1;
+        return;
+    }
+    if ((object->flags1fc & 0x80) == 0 || pressed == 0 || (object->character->game_character->flagsfc & 8) == 0) {
+        return;
+    }
+    if (ObjLandReady((GameObject_s *)object) == 0 || object->model->animations[object->shock_animation] == NULL ||
+        object->ground_flags == 0 || ObjLandReady((GameObject_s *)object) == 0) {
+        return;
+    }
+    best = 0.36f;
+    object->force_target = NULL;
+    object->u99c = 0;
+    NuVecRotateY(&forward, &v001, object->facing_angle);
+    object->force_target = NULL;
+    ShockObject_0042bbb0 *candidate = (ShockObject_0042bbb0 *)Obj;
+    i32 index;
+    for (index = 0; index < HIGHGAMEOBJECT; index++, candidate++) {
+        if ((candidate->flags1fc & 0x1000) == 0 || candidate->dead != 0 || (candidate->flags1370 & 0x20000000) != 0 ||
+            (candidate->character->model_flags & 0x2000) != 0) {
+            continue;
+        }
+        if (CannotKill((Obj005dfb50 *)candidate) != 0 || candidate == object) {
+            continue;
+        }
+        if (FUN_0042b090((Unk0042f410Obj *)candidate) == 0 &&
+            ((object->flags1fc & 0x80) == 0 || (candidate->flags1fc & 1) == 0 || (candidate->flags1fc & 0x1000) == 0 ||
+             candidate->dead != 0 || candidate->context == 0x17)) {
+            continue;
+        }
+        distance = NuVecDistSqr(&candidate->collision_position, &object->collision_position, &delta);
+        if (distance < best && delta.x * forward.x + delta.z * forward.z > 0.0) {
+            best = distance;
+            object->force_target = candidate;
+        }
+    }
+    if (object->force_target == NULL) {
+        return;
+    }
+    object->context_timer = g_unk00909918;
+    object->context = 0x16;
+    object->context_animation = 0x171;
+    if (object->context_timer == 0.0f) {
+        object->context_timer = 2.0f;
+    }
+    object->flags9cc &= 0xffffffbe;
+    object->shake_timer = 0.0f;
+    object->force_target->context = 0x71;
+    object->force_target->force_target = object;
+    object->force_target->context_animation = 0x171;
+    object->force_target->flags9cc &= ~1;
+    if ((object->flags1288 & 0x40000) != 0 && object->weapon_scale_state == 0 && object->context != 6 && object->context != 7) {
+        if (object->ground_flags != 0 && object->pad->input_magnitude == 0.0f &&
+            object->model->animations[object->character->game_character->b1a0 == 0 && (object->character->model_flags & 0x80) != 0
+                                          ? 0x7e
+                                          : object->weapon_in_animation] != NULL) {
+            if (object->context == -1 || (CInfo[object->context].flags & 4) != 0) {
+                SlowWeaponIn((GameObject_s *)object);
+                return;
+            }
+        }
+        FastWeaponIn((GameObject_s *)object, 1);
+    }
+}
+
 struct NUHSPECIAL_0042c450;
 
 struct LevelObject_0042c450 { // size 0x10

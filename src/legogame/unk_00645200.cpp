@@ -1,12 +1,50 @@
 // legogame/unk_00645200.cpp: ported from lb1.
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
+#include "lb1/nu2api/numath/nurand.h"
 #include "lb1/nu2api/nu3d/numtl.h"
 #include <string.h>
-f32 g_unk0093a3f4 = 0.5f;
-f32 g_unk0093a3f8 = 0.4f;
-f32 g_unk0093a3fc = 2.0f;
-f32 g_unk0093a540 = 0.075f;
+
+// from lb1 batman/aiactions_unk.cpp
+static f32 NuSinApprox_00645000(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+static f32 g_unk0093a3f4 = 0.5f;
+static f32 g_unk0093a3f8 = 0.4f;
+static f32 g_unk0093a3fc = 2.0f;
+static f32 g_unk0093a400 = 1.0f;
+static f32 g_unk0093a404 = 0.05f;
+static f32 g_unk0093a408 = 1.0f;
+static f32 g_unk0093a40c = 0.5f;
+static f32 g_unk0093a410 = 10.0f;
+static f32 g_unk0093a414 = 0.6f;
+static f32 g_unk0093a418 = 0.2f;
+static f32 g_unk0093a41c = 0.5f;
+static f32 g_unk0093a420 = 0.2f;
+static f32 g_unk0093a424 = 1.0f;
 
 // Raw view of AREADATA_s.
 struct WMAREA_s {
@@ -26,12 +64,20 @@ struct __declspec(align(16)) VuVec {
     VuVec(f32 x, f32 y, f32 z) : x(x), y(y), z(z) {
     }
 
+    VuVec(f32 x, f32 y, f32 z, f32 w) : x(x), y(y), z(z), w(w) {
+    }
+
     VuVec &operator=(const VuVec &v) {
         x = v.x;
         y = v.y;
         z = v.z;
         w = v.w;
         return *this;
+    }
+
+    VuVec operator+(const VuVec &v) const {
+        VuVec r(x + v.x, y + v.y, z + v.z);
+        return r;
     }
 
     VuVec operator-(const VuVec &v) const {
@@ -406,40 +452,47 @@ class WorldMapBase {
     void UpdateFootsteps(f32 dt);
     void Update(f32 dt);
     void FUN_00652290();
+    void ScreenToWorld(VuVec *v);
     void InitializePerm(variptr_u *buf, variptr_u *end);
-    void ToggleInteractive(i32 a, i32 b);
+    void ToggleInteractive(i32 a);
+    void FUN_00647ee0(f32 duration, f32 zoom, f32 fade, i32 flags);
+    void FUN_006486c0(WMAREA_s *from, WMAREA_s *to, f32 time, i32 flags);
 
-    i32 i0;                   // 0x000
-    char *buffer_start;       // 0x004
-    variptr_u buffer;         // 0x008
-    char *buffer_end;         // 0x00c
-    i32 textures[6];          // 0x010
-    i32 i28;                  // 0x028
-    u32 texture_count;        // 0x02c
-    i32 mode;                 // 0x030
-    i32 i34;                  // 0x034
-    f32 line_width;           // 0x038
-    f32 fade_time;            // 0x03c
-    WorldMapInfo maps[6];     // 0x040
-    i32 map;                  // 0x388
-    i32 map_count;            // 0x38c
-    i32 fade_mode;            // 0x390: 1 in, 2 out, 3 to a location, 4 full
-    f32 fade_from;            // 0x394
-    f32 alpha;                // 0x398
-    f32 fade_end;             // 0x39c
-    f32 zoom_rate;            // 0x3a0
-    f32 zoom_scale;           // 0x3a4
-    VuVec zoom_from;          // 0x3b0
-    VuVec zoom_to;            // 0x3c0
-    f32 fade_target;          // 0x3d0
-    f32 fade_duration;        // 0x3d4
-    i32 i3d8;                 // 0x3d8
-    u8 pad3dc[0x3e4 - 0x3dc]; //
-    f32 f3e4;                 // 0x3e4
-    u8 pad3e8[0x400 - 0x3e8]; //
-    VuVec camera_pos;         // 0x400
-    f32 f410;                 // 0x410
-    u8 pad414[0x41c - 0x414];
+    i32 i0;                      // 0x000
+    char *buffer_start;          // 0x004
+    variptr_u buffer;            // 0x008
+    char *buffer_end;            // 0x00c
+    i32 textures[6];             // 0x010
+    i32 i28;                     // 0x028
+    u32 texture_count;           // 0x02c
+    i32 mode;                    // 0x030
+    i32 i34;                     // 0x034
+    f32 line_width;              // 0x038
+    f32 fade_time;               // 0x03c
+    WorldMapInfo maps[6];        // 0x040
+    i32 map;                     // 0x388
+    i32 map_count;               // 0x38c
+    i32 fade_mode;               // 0x390: 1 in, 2 out, 3 to a location, 4 full
+    f32 fade_from;               // 0x394
+    f32 alpha;                   // 0x398
+    f32 fade_end;                // 0x39c
+    f32 zoom_rate;               // 0x3a0
+    f32 zoom_scale;              // 0x3a4
+    VuVec zoom_from;             // 0x3b0
+    VuVec zoom_to;               // 0x3c0
+    f32 fade_target;             // 0x3d0
+    f32 fade_duration;           // 0x3d4
+    i32 i3d8;                    // 0x3d8
+    f32 f3dc;                    // 0x3dc
+    f32 f3e0;                    // 0x3e0
+    f32 f3e4;                    // 0x3e4
+    f32 f3e8;                    // 0x3e8
+    f32 f3ec;                    // 0x3ec
+    VuVec v3f0;                  // 0x3f0
+    VuVec camera_pos;            // 0x400
+    f32 f410;                    // 0x410
+    i32 show_footsteps;          // 0x414
+    i32 i418;                    // 0x418
     i32 footstep_count;          // 0x41c
     i32 i420;                    // 0x420
     WorldMapFootstep steps[8];   // 0x430
@@ -449,8 +502,9 @@ class WorldMapBase {
     f32 f650;                    // 0x650
     f32 f654;                    // 0x654
     f32 f658;                    // 0x658
-    u8 pad65c[0x674 - 0x65c];    //
-    i32 i674;                    // 0x674
+    VuVec v660;                  // 0x660
+    i32 path_from;               // 0x670
+    i32 path_to;                 // 0x674
     f32 f678;                    // 0x678
     f32 f67c;                    // 0x67c
     i32 i680;                    // 0x680
@@ -458,7 +512,7 @@ class WorldMapBase {
     f32 f688;                    // 0x688
     f32 f68c;                    // 0x68c
     VuVec v690;                  // 0x690
-    u8 pad6a0[0x6b0 - 0x6a0];    //
+    VuVec v6a0;                  // 0x6a0
     VuVec pointer_pos;           // 0x6b0
     VuVec pointer_velocity;      // 0x6c0
     i32 hover_location;          // 0x6d0
@@ -497,10 +551,19 @@ i32 *WorldMapBase::FUN_006453d0() {
     return &i28;
 }
 
+static const VuVec VuVec_X(1.0f, 0.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Y(0.0f, 1.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Zero(0.0f, 0.0f, 0.0f, 1.0f);
+static VuVec g_unk0093a530(1.0f, 1.0f, 0.0f, 1.0f);
+static f32 g_unk0093a540 = 0.075f;
+static f32 g_unk0093a544 = 4.0f;
 static f32 g_unk0093a548 = 0.075f;
-extern const f32 g_unk008391f8;
+static f32 g_unk0093a54c = 15.0f;
+static f32 g_unk0093a550 = 50.0f;
 
 // from lb1 batman/unk_00679840.cpp, but for the array of maps
+extern const f32 g_unk008391f8;
+
 WorldMapInfo::WorldMapInfo() {
     zoom_playback_min = g_unk0093a3f8;
     zoom_playback_max = g_unk0093a3f4;
@@ -538,6 +601,21 @@ i32 WorldMapBase::IsZoomingFull() {
 
 i32 WorldMapBase::IsZooming() {
     return fade_mode == 3 || fade_mode == 4;
+}
+
+inline WorldMapFootstep::WorldMapFootstep() {
+    id = -1;
+}
+
+WorldMapBase::WorldMapBase() {
+    f3e4 = 1.0f;
+    i34 = 0;
+    i0 = 0;
+    i700 = 0;
+    buffer_end = 0;
+    buffer_start = 0;
+    map = -1;
+    i3d8 = 0;
 }
 
 f32 WorldMapBase::GetPointerRadius() {
@@ -684,6 +762,65 @@ void WorldMapBase::UpdateFade(f32 dt) {
     }
 }
 
+static f32 g_unk00ad33bc;
+
+// from lb1 batman/unk_00679810.cpp
+void WorldMapBase::UpdatePointer(f32 dt) {
+    if ((input_x < 0.0f && pointer_pos.x < (f64)0.05f) || (input_x > 0.0f && pointer_pos.x > 1.0 - 0.05f)) {
+        input_x = 0.0f;
+    }
+    if ((input_y > 0.0f && pointer_pos.y < (f64)0.05f) || (input_y < 0.0f && pointer_pos.y > 1.0 - 0.05f)) {
+        input_y = 0.0f;
+    }
+    VuVec target;
+    target.x = input_x;
+    target.y = -input_y;
+    target -= pointer_velocity * g_unk0093a408;
+    target = target * g_unk0093a410;
+    pointer_velocity += target * dt;
+    pointer_velocity.z = 0.0f;
+    f32 len = pointer_velocity.Length();
+    if (len > g_unk0093a40c) {
+        pointer_velocity *= g_unk0093a40c / len;
+    }
+    pointer_pos += pointer_velocity * dt;
+    VuVec limit = VuVec_Zero;
+    NuVecMax((struct nuvec_s *)&pointer_pos, (struct nuvec_s *)&pointer_pos, (struct nuvec_s *)&limit);
+    limit = g_unk0093a530;
+    NuVecMin((struct nuvec_s *)&pointer_pos, (struct nuvec_s *)&pointer_pos, (struct nuvec_s *)&limit);
+    f32 best = 2.0f;
+    hover_location = -1;
+    for (i32 i = 0; i <= path_to; i++) {
+        if (maps[map].locations[i].area == 0 || i == maps[map].current) {
+            continue;
+        }
+        VuVec d = maps[map].locations[i].pos - pointer_pos;
+        d.z = 0.0f;
+        f32 dist2 = d.LengthSq();
+        f32 radius2 = maps[map].pointer_radius * maps[map].pointer_radius;
+        if (dist2 > radius2) {
+            continue;
+        }
+        if (dist2 < best) {
+            best = dist2;
+        }
+        if (dist2 == best) {
+            hover_location = i;
+        }
+    }
+    g_unk00ad33bc += dt;
+    if (input_x != 0.0f || input_y != 0.0f) {
+        g_unk00ad33bc = 0.0f;
+    }
+    if (g_unk00ad33bc > 1.0f || fade_mode == 3 || fade_mode == 4) {
+        if (hover_location >= 0) {
+            VuVec p = maps[map].locations[hover_location].pos;
+            VuVec d = p - pointer_pos;
+            pointer_pos += d * 0.02f;
+        }
+    }
+}
+
 void WorldMapBase::UpdateLocationNodesScale(f32 dt, i32 reset) {
     for (i32 i = 0; i < maps[map].count; i++) {
         f32 *s = &maps[map].locations[i].scale;
@@ -704,6 +841,14 @@ WorldMapFootstep &WorldMapFootstep::operator=(const WorldMapFootstep &o) {
     dir = o.dir;
     time = o.time;
     return *this;
+}
+
+void WorldMapBase::ResetFootsteps() {
+    for (i32 i = 0; i < 8; i++) {
+        i420 = 0;
+        footstep_count = 0;
+        steps[i].id = -1;
+    }
 }
 
 WorldMapLocation *WorldMapBase::GetLocation(WMAREA_s const *area, i32 *map) {
@@ -749,6 +894,25 @@ i32 WorldMapBase::GetLocationId(char *name) const {
         }
     }
     return -1;
+}
+
+f32 PcInputAspectRatio();
+
+static inline f32 WMBlend(f32 x, f32 t) {
+    f32 p = (f32)((1.0 - t * 2.0) * x);
+    return p + t;
+}
+
+VuVec WorldMapBase::GetDefaultCameraPosition() const {
+    f32 zmax = maps[map].zoom_interactive_max;
+    VuVec v = g_unk0093a530 * 0.5f * zmax;
+    v.x = v.x / maps[map].aspect_ratio;
+    v.y /= PcInputAspectRatio();
+    VuVec r = pointer_pos;
+    r.x = (f32)((1.0 - v.x * 2.0) * r.x) + v.x;
+    r.y = (f32)((1.0 - v.y * 2.0) * r.y) + v.y;
+    r.z += v.z;
+    return r;
 }
 
 void WorldMapBase::GetBounds(VuVec *mn, VuVec *mx) {
@@ -927,6 +1091,124 @@ void WorldMapBase::Initialise(variptr_u *buf, variptr_u *end) {
     }
 }
 
+extern "C" numtl_s *NuMtlCreate(i32 count);
+extern "C" numtl_s *NuMtlCreate3D(i32 count);
+extern "C" i32 StartupGameFlag0;
+
+void WorldMapBase::InitializePerm(variptr_u *buf, variptr_u *end) {
+    m6ec = NuMtlCreate(1);
+    m6ec->attribs.z_mode = 0;
+    m6ec->attribs.alpha_mode = 1;
+    NuMtlUpdate(m6ec);
+    m6e8 = NuMtlCreate(1);
+    m6e8->attribs.z_mode = 0;
+    m6e8->attribs.alpha_mode = 2;
+    NuMtlUpdate(m6e8);
+    m6e4 = NuMtlCreate(1);
+    m6e4->attribs.z_mode = 2;
+    m6e4->attribs.alpha_mode = 1;
+    NuMtlUpdate(m6e4);
+    magnifier_material = NuMtlCreate(1);
+    magnifier_material->diffuse_r = 0.0f;
+    magnifier_material->diffuse_g = 0.0f;
+    magnifier_material->diffuse_b = 0.0f;
+    magnifier_material->attribs.z_mode = 2;
+    magnifier_material->attribs.alpha_mode = 1;
+    magnifier_material->attribs.filter_mode = 2;
+    magnifier_material->tex_id = NuTexRead("stuff/maps/magnifier", buf, *end);
+    NuMtlUpdate(magnifier_material);
+    m6f0 = NuMtlCreate(1);
+    m6f0->attribs.z_mode = 1;
+    m6f0->attribs.alpha_mode = 1;
+    NuMtlUpdate(m6f0);
+    materials[0] = NuMtlCreate(1);
+    materials[0]->diffuse_r = 0.0f;
+    materials[0]->diffuse_g = 0.0f;
+    materials[0]->diffuse_b = 0.0f;
+    materials[0]->attribs.z_mode = 1;
+    materials[0]->attribs.alpha_mode = 1;
+    materials[0]->attribs.filter_mode = 2;
+    materials[0]->tex_id = 0;
+    NuMtlUpdate(materials[0]);
+    materials[1] = NuMtlCreate3D(1);
+    materials[1]->diffuse_r = 0.0f;
+    materials[1]->diffuse_g = 0.0f;
+    materials[1]->diffuse_b = 0.0f;
+    materials[1]->attribs.z_mode = 1;
+    materials[1]->attribs.alpha_mode = 1;
+    materials[1]->attribs.filter_mode = 2;
+    materials[1]->tex_id = 0;
+    NuMtlUpdate(materials[1]);
+    m6fc = NuMtlCreate(1);
+    m6fc->attribs.z_mode = 2;
+    m6fc->attribs.alpha_mode = 1;
+    NuMtlUpdate(m6fc);
+    fade_end = 1.0f;
+    mode = 0;
+    fade_mode = 0;
+    alpha = 0.0f;
+    fade_duration = g_unk0093a3fc;
+    pointer_pos.y = 0.5f;
+    pointer_pos.x = 0.5f;
+    pointer_pos.z = 0.0f;
+    LoadSettings();
+    Initialise(buf, end);
+    SetMap(0);
+    line_width = 0.005f;
+    if (StartupGameFlag0 != 0) {
+        fade_time = g_unk0093a544;
+    } else {
+        fade_time = g_unk0093a544 * 0.5;
+    }
+    i420 = 0;
+    i0 = 1;
+}
+
+extern i32 g_unk00ad33f0;
+extern i32 g_unk00ad33f4;
+
+struct CutStopInfo_unk {
+    u8 pad0[0x58];
+    f32 f58; // 0x58
+};
+
+extern CutStopInfo_unk *g_unk00ace880;
+
+static inline f32 WMMax(f32 a, f32 b) {
+    return a > b ? a : b;
+}
+
+void WorldMapBase::UpdatePlayback(f32 dt) {
+    dt = f688 + dt;
+    f688 = dt;
+    dt = f678 > f688 ? f688 : f678;
+    f688 = dt;
+    if (i630 == 0 && dt == f678) {
+        if (g_unk00ad33f0 == 1 && g_unk00ad33f4 == 1) {
+            FadeOut(g_unk0093a400);
+        }
+        i630 = 1;
+        f68c = f67c;
+        f658 = 0.0f;
+        f654 = 0.0f;
+        v640 = v690;
+        f650 = 2.0f;
+        return;
+    }
+    if (f68c != f67c) {
+        f32 start = (1.0 - (NuSinApprox_00645000(0x4ccc) + 1.0) * 0.5) * f67c;
+        dt = dt / f678;
+        dt = dt * (1.0 - 0.1f) + 0.05f;
+        dt = (1.0 - (NuSinApprox_00645000(0x4000 - (i32)(dt * -32768.0)) + 1.0) * 0.5) * f67c;
+        dt = dt - start * 0.5;
+        dt = dt / (1.0 - start);
+        f68c = dt;
+        dt = f67c > f68c ? f68c : f67c;
+        f68c = dt;
+        f68c = WMMax(f68c, 0.0f);
+    }
+}
+
 void WorldMapBase::ZoomFull(f32 duration) {
     fade_duration = duration;
     zoom_rate = 1.0f / f410;
@@ -939,9 +1221,97 @@ void WorldMapBase::ZoomFull(f32 duration) {
     g_unk00ad37a8 = 0.0f;
 }
 
-extern i32 Paused;
+void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
+
+static inline f32 WMRecip(f32 a) {
+    return 1.0f / a;
+}
+
+void WorldMapBase::UpdateFootsteps(f32 dt) {
+    if (IsZooming()) {
+        fade_target += dt;
+        if (IsZoomingFull()) {
+            zoom_to = GetDefaultCameraPosition();
+        }
+        f32 rate = zoom_rate;
+        f32 scale = zoom_scale;
+        VuVec from = zoom_from;
+        VuVec to = zoom_to;
+        if (fade_target > fade_duration) {
+            fade_mode = 0;
+            fade_target = fade_duration;
+        }
+        f32 t = fade_target / fade_duration;
+        t = (1.0 - (NuSinApprox_00645000(0x4000 - (i32)(t * -32768.0)) + 1.0) * 0.5);
+        t = (1.0 - (NuSinApprox_00645000(0x4000 - (i32)(t * -32768.0)) + 1.0) * 0.5);
+        f410 = WMRecip(rate * (1.0f - t) + scale * t);
+        camera_pos = from * (1.0f - t) + to * t;
+    } else if (mode == 1) {
+        VuVec *target = i630 != 0 ? &v640 : &v690;
+        SeekVec((struct nuvec_s *)&camera_pos, (struct nuvec_s *)&camera_pos, (struct nuvec_s *)target,
+                i630 != 0 ? g_unk0093a54c * dt : g_unk0093a550 * dt);
+        f32 t = NuFdiv(f688, f678);
+        f410 = 1.0f - NuFabs(NuSinApprox_00645000(0x4000 - (i32)(t * -32768.0)));
+        f410 = f410 * (maps[map].zoom_playback_max - maps[map].zoom_playback_min);
+        f410 = WMRecip(f410 + maps[map].zoom_playback_min);
+    } else if (mode == 2) {
+        if (f410 == 1.0f / maps[map].zoom_interactive_max) {
+            camera_pos = GetDefaultCameraPosition();
+        }
+    }
+    VuVec top_left = VuVec_X * -1.0f + VuVec_Y;
+    VuVec bottom_right = VuVec_Y * -1.0f + VuVec_X;
+    ScreenToWorld(&top_left);
+    ScreenToWorld(&bottom_right);
+    camera_pos.x -= top_left.x < 0.0f ? top_left.x : 0.0f;
+    camera_pos.x -= bottom_right.x > 1.0f ? bottom_right.x - 1.0f : 0.0f;
+    camera_pos.y -= top_left.y < 0.0f ? top_left.y : 0.0f;
+    camera_pos.y -= bottom_right.y > 1.0f ? bottom_right.y - 1.0f : 0.0f;
+}
 
 extern i32 Paused;
+
+static inline void WMNormalise(VuVec *v) {
+    NuVecNorm((struct nuvec_s *)v, (struct nuvec_s *)v);
+    v->w = 1.0f;
+}
+
+void WorldMapBase::UpdateCamera(f32 dt) {
+    for (i32 i = 0; i < 8; i++) {
+        steps[i].Update(dt);
+    }
+    if (i630 != 0 && (g_unk00ace880 == 0 || g_unk00ace880->f58 == 0.0f)) {
+        f32 t = f650 * 0.5;
+        if (t >= 1.0f) {
+            f650 = 0.0f;
+            f654 = f658;
+            f32 r = NuRandFloat() * 2.0f - 1.0;
+            r = r * 3.142f;
+            f32 turn = (NuFabs(r) > 1.571f ? NuFabs(r) : 1.571f) * NuFabs(r) / r;
+            f658 += turn;
+        }
+        f32 angle = f654 + (f658 - f654) * (1.0 - (NuSinApprox_00645000(0x4000 - (i32)(t * -32768.0)) + 1.0) * 0.5);
+        i32 a = (i32)(angle * 32768.0 / 3.142f);
+        v6a0 = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
+        v6a0.x = NuSinApprox_00645000(a);
+        v6a0.y = NuSinApprox_00645000(a + 0x4000);
+        v660 = v690 + v6a0 * g_unk0093a404;
+        VuVec target = v660;
+        v6a0 = target - v640;
+        WMNormalise(&v6a0);
+        f32 step = 0.02f * dt;
+        v640 += v6a0 * step;
+        f650 += dt;
+    } else if (show_footsteps != 1) {
+        return;
+    }
+    VuVec *pos = i630 != 0 ? &v640 : &v690;
+    if ((*pos - steps[i420].pos).Length() > 0.005f) {
+        footstep_count = i420;
+        i420 = (i420 + 1) % 8;
+        steps[i420] = WorldMapFootstep(i420 % 2, pos, &v6a0);
+    }
+}
 
 void WorldMapBase::Update(f32 dt) {
     if (i0 == 0) {
@@ -965,6 +1335,110 @@ void WorldMapBase::Update(f32 dt) {
         UpdateFootsteps(dt);
         UpdateFade(dt);
     }
+}
+
+extern "C" i32 FreePlay;
+
+void WorldMapBase::FUN_00647ee0(f32 duration, f32 end, f32 fade, i32 flags) {
+    if (i0 == 0) {
+        return;
+    }
+    if (path_from == path_to && path_from == -1) {
+        path_from = path_to = maps[map].current;
+    }
+    path_from = path_from == -1 ? maps[map].current : path_from;
+    path_to = path_to == -1 ? maps[map].current : path_to;
+    ResetFootsteps();
+    UpdateLocationNodesScale(0.0f, 1);
+    if (!FreePlay && path_from < path_to && g_unk00ace880 == 0) {
+        for (i32 i = path_from; i < path_to; i++) {
+            if (maps[map].locations[i].i2c == path_to) {
+                path_to = i;
+                break;
+            }
+        }
+    }
+    f67c = GetTotalDistance(path_from, path_to);
+    f68c = 0.0f;
+    f688 = 0.0f;
+    f678 = path_from == path_to ? 0.0f : maps[map].locations[path_to].f24;
+    f678 = duration > 0.0f ? duration : f678;
+    v690 = maps[map].locations[path_from].pos;
+    v3f0 = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
+    fade_mode = 0;
+    if (path_from == maps[map].current && mode == 2) {
+        ZoomToLocation(maps[map].current, g_unk0093a3fc, maps[map].zoom_playback_min);
+    } else {
+        fade_end = end > 0.0f ? end : fade_end;
+        FadeIn(fade, 0.0f);
+        camera_pos = v690;
+    }
+    mode = 1;
+    i630 = 0;
+    i680 = -1;
+    i684 = -1;
+    i34 = flags != 0;
+    UpdatePlayback(0.0f);
+    UpdateFootsteps(0.0f);
+    g_unk00ad37ac = g_unk0093a3fc;
+    g_unk00ad37a8 = 0.0f;
+}
+
+extern i32 g_unk00915eb0;
+
+static inline f32 WMMin(f32 a, f32 b) {
+    return a < b ? a : b;
+}
+
+// from lb1 batman/unk_00679810.cpp
+void WorldMapBase::ToggleInteractive(i32 a) {
+    if (g_unk0099561c != 0 || g_unk00915eb0 == 0) {
+        return;
+    }
+    hover_location = -1;
+    if (mode == 2) {
+        if (a != 0) {
+            FadeOut(g_unk0093a414);
+            fade_target = fade_target - g_unk0093a418;
+            if (i3d8 == 1) {
+                f32 t = 1.0f < f3dc / f3e0 ? 1.0f : f3dc / f3e0;
+                t = 0.0 > t ? 0.0f : t;
+                f3dc = (1.0f - t) * g_unk0093a420;
+            } else {
+                f3dc = 0.0f;
+            }
+            f3e0 = g_unk0093a420;
+            i3d8 = 2;
+            return;
+        }
+        mode = 0;
+        return;
+    }
+    ResetFootsteps();
+    UpdateLocationNodesScale(0.0f, 1);
+    path_from = 0;
+    i32 id;
+    if (GetLastCompletedLocationId() < 0) {
+        id = 0;
+    } else {
+        id = GetLastCompletedLocationId();
+    }
+    path_to = id;
+    f68c = GetTotalDistance(0, path_to);
+    pointer_velocity.SetOrigin();
+    pointer_pos = maps[map].locations[path_to].pos;
+    camera_pos = GetDefaultCameraPosition();
+    v3f0.SetOrigin();
+    f410 = 1.0f / maps[map].zoom_interactive_max;
+    mode = 2;
+    fade_end = 1.0f;
+    FadeIn(g_unk0093a414, 0.0f);
+    i3d8 = 1;
+    f3ec = 0.0f;
+    f3e8 = 0.0f;
+    f3dc = -g_unk0093a424;
+    f3e0 = g_unk0093a41c;
+    UpdateFootsteps(0.0f);
 }
 
 void WorldMapBase::parse_location(NUFPAR *fp) {
@@ -1013,4 +1487,45 @@ void WorldMapBase::parse_location(NUFPAR *fp) {
             loc->id = NuFParGetInt(fp);
         }
     }
+}
+
+i32 CutScenePlayer_Active();
+
+void WorldMapBase::FUN_006486c0(WMAREA_s *from, WMAREA_s *to, f32 time, i32 flags) {
+    if (i0 == 0) {
+        return;
+    }
+    i32 new_map = 0;
+    WMAREA_s *area = maps[map].locations[maps[map].current].area;
+    if (from == 0 || CutScenePlayer_Active()) {
+        from = area;
+    }
+    if (to == 0 || CutScenePlayer_Active()) {
+        to = area;
+    }
+    if (from != area) {
+        new_map = from->episode;
+    }
+    if (to != area) {
+        new_map = to->episode;
+    }
+    bool bonus = true;
+    if (FUN_006464f0(from)) {
+        area = from;
+    } else if (FUN_006464f0(to)) {
+        area = to;
+    } else {
+        bonus = false;
+    }
+    if (bonus) {
+        i32 found;
+        if (GetLocation(area, &found) != 0) {
+            new_map = found;
+            from = to = area;
+        }
+    }
+    SetMap(new_map);
+    path_from = GetLocationId(from->name);
+    path_to = GetLocationId(to->name);
+    FUN_00647ee0(-1.0f, -1.0f, time, flags);
 }

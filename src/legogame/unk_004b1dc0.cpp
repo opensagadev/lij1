@@ -29,7 +29,7 @@ extern "C" void FUN_004b40a0(menu_s *);
 extern "C" void MenuEnterNewGame(menu_s *);
 extern "C" void FUN_004b3750(menu_s *);
 extern "C" void FUN_004b3380(menu_s *);
-void FUN_004b4530(menu_s *);
+extern "C" void FUN_004b4530(menu_s *);
 extern "C" void FUN_004b42c0(menu_s *);
 extern "C" void MenuDrawPauseRestart(menu_s *);
 extern "C" void FUN_004b4730(menu_s *);

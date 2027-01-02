@@ -223,7 +223,8 @@ typedef struct PART { // size 0x250
     f32 effect_scale;         // 0x200
     u32 platform_id;          // 0x204
     u16 damage;               // 0x208
-    u8 unknown_020a[0xc];     // 0x020a
+    u8 unknown_020a[0xa];     // 0x020a
+    u16 hit_damage;           // 0x214
     i8 player_mask;           // 0x216
     u8 hostility_group;       // 0x217
     u8 first_frame;           // 0x218

@@ -50,36 +50,36 @@ void FUN_00408cc0(char *p) {
 #include "lb1/gameapi/gameapi_types.h"
 struct AISYS_s;
 
-struct Gizmolb1x004092e0 {
+struct Gizmo004092e0 {
     void *object;
     u8 pad4[2];
     u8 type_id; // 0x6
 };
 
-struct PathInfolb1x004092e0 {
+struct PathInfo004092e0 {
     void *path;
     void *connection;
 };
 
-struct Locatorlb1x004092e0 { // size 0x44
+struct Locator004092e0 { // size 0x44
     u8 pad0[0x10];
-    nuvec_s position;               // 0x10
-    i32 angle;                      // 0x1c
-    PathInfolb1x004092e0 path_info; // 0x20
+    nuvec_s position;           // 0x10
+    i32 angle;                  // 0x1c
+    PathInfo004092e0 path_info; // 0x20
     u8 pad28[0x44 - 0x28];
 };
 
-struct TriggerSetlb1x004092e0 {
+struct TriggerSet004092e0 {
     u32 f0;
-    Gizmolb1x004092e0 *gizmos[8];    // 0x4
-    Locatorlb1x004092e0 locators[8]; // 0x24
+    Gizmo004092e0 *gizmos[8];    // 0x4
+    Locator004092e0 locators[8]; // 0x24
     u8 pad244[8];
     u8 trigger_count; // 0x24c
     u8 pad24d[3];
     u8 flags; // 0x250
 };
 
-struct Leverlb1x004092e0 {
+struct Lever004092e0 {
     u8 pad0[0x40];
     nuvec_s floor_position; // 0x40
     u8 pad4c[0x68 - 0x4c];
@@ -108,22 +108,6 @@ struct Grapple004092e0 {
     u8 pad0[0x24];
     nuvec_s ground_position; // 0x24
 };
-
-#define SET_LOCATOR (set->locators[set->trigger_count])
-#define GET_PATH_POS AISysGetPathPos2(system, &SET_LOCATOR.position, (AIPATHINFO_s *)&SET_LOCATOR.path_info, &SET_LOCATOR.position, 0, 0xff)
-#define ADD_TRIGGER                                                                                                                        \
-    if (SET_LOCATOR.path_info.connection == 0)                                                                                             \
-        return 0;                                                                                                                          \
-    ++set->trigger_count;                                                                                                                  \
-    return 1;
-#define SHADOW_SNAP                                                                                                                        \
-    f32 height = GameShadow(0, &SET_LOCATOR.position, g_unklb1x009ca98c, -1);                                                              \
-    if (height != 2000000.0 && height > SET_LOCATOR.position.y)                                                                            \
-        SET_LOCATOR.position.y = height;
-#undef SET_LOCATOR
-#undef GET_PATH_POS
-#undef ADD_TRIGGER
-#undef SHADOW_SNAP
 
 struct LeverFlagslb1x004098e0 {
     u8 pad0[0x94];
@@ -279,7 +263,7 @@ extern "C" void FUN_00408cc0(void *p);
 struct FlowBoxData0040a6b0 {
     i32 gizmo_count;
     u8 pad4[4];
-    Gizmolb1x004092e0 ***gizmos; // 0x8, each points to a {gizmo, ...} record
+    Gizmo004092e0 ***gizmos; // 0x8, each points to a {gizmo, ...} record
 };
 
 struct FlowBoxlb1x0040a6b0 { // size 0x20
@@ -317,11 +301,115 @@ static AITriggerSetView00408cc0 *FUN_00408d30(AITriggerSetSys00408cc0 *system, i
     return 0;
 }
 
-struct Gizmo004092e0 {
-    void *object;
-    u8 pad4[2];
-    u8 type_id; // 0x6
-};
+struct AIPATHINFO_s;
+struct AIPATH_s;
+char *GizmoGetName(Gizmo004092e0 *gizmo);
+extern "C" Locator004092e0 *AIPathFindLocator(AISYS_s *sys, char *name);
+extern "C" void AISysGetPathPos2(AISYS_s *sys, nuvec_s *pos, AIPATHINFO_s *info, nuvec_s *out, AIPATH_s *path, i32 a);
+i32 NuAtan2D(f32 dx, f32 dy);
+extern i32 lever_gizmotype_id, obstacle_gizmotype_id, spinner_gizmotype_id, force_gizmotype_id, grapple_gizmotype_id, techno_gizmotype_id;
+f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
+#define SET_LOCATOR (set->locators[set->trigger_count])
+#define GET_PATH_POS AISysGetPathPos2(system, &SET_LOCATOR.position, (AIPATHINFO_s *)&SET_LOCATOR.path_info, &SET_LOCATOR.position, 0, 0xff)
+#define ADD_TRIGGER                                                                                                                        \
+    if (SET_LOCATOR.path_info.connection == 0)                                                                                             \
+        return 0;                                                                                                                          \
+    ++set->trigger_count;                                                                                                                  \
+    return 1;
+#define SHADOW_SNAP                                                                                                                        \
+    f32 height = GameShadow(0, &SET_LOCATOR.position, 5.0f, -1);                                                                           \
+    if (height != 2000000.0 && height > SET_LOCATOR.position.y)                                                                            \
+        SET_LOCATOR.position.y = height;
+
+// from lb1 batman/unk_00409200.cpp
+i32 FUN_00408d70(AISYS_s *system, TriggerSet004092e0 *set, Gizmo004092e0 *gizmo) {
+    Locator004092e0 *locator = 0;
+    if (system == 0 || set == 0 || (set->flags & 1) == 0 || set->trigger_count >= 8 || gizmo == 0) {
+        return 0;
+    }
+
+    char *name = GizmoGetName(gizmo);
+    if (name != 0) {
+        locator = AIPathFindLocator(system, name);
+    }
+
+    if (gizmo->type_id == lever_gizmotype_id) {
+        Lever004092e0 *lever = (Lever004092e0 *)gizmo->object;
+        set->gizmos[set->trigger_count] = gizmo;
+        if (locator != 0) {
+            SET_LOCATOR = *locator;
+        } else {
+            SET_LOCATOR.position = lever->floor_position;
+            GET_PATH_POS;
+            SET_LOCATOR.angle = NuAtan2D(lever->position.x - lever->floor_position.x, lever->position.z - lever->floor_position.z);
+        }
+        ADD_TRIGGER
+    } else if (gizmo->type_id == obstacle_gizmotype_id) {
+        Obstacle004092e0 *obstacle = (Obstacle004092e0 *)gizmo->object;
+        if (obstacle->mode != 1 && obstacle->mode != 2 && obstacle->mode != 5 && obstacle->mode != 6 && obstacle->mode != 7) {
+            return 0;
+        }
+        set->gizmos[set->trigger_count] = gizmo;
+        if (locator != 0) {
+            SET_LOCATOR = *locator;
+        } else {
+            SET_LOCATOR.position = obstacle->secondary_position;
+            GET_PATH_POS;
+        }
+        ADD_TRIGGER
+    } else if (gizmo->type_id == spinner_gizmotype_id) {
+        Spinnerlb1x004092e0 *spinner = (Spinnerlb1x004092e0 *)gizmo->object;
+        set->gizmos[set->trigger_count] = gizmo;
+        if (locator != 0) {
+            SET_LOCATOR = *locator;
+        } else {
+            SET_LOCATOR.position = spinner->position;
+            GET_PATH_POS;
+        }
+        ADD_TRIGGER
+    } else if (gizmo->type_id == force_gizmotype_id) {
+        Force004092e0 *force = (Force004092e0 *)gizmo->object;
+        set->gizmos[set->trigger_count] = gizmo;
+        if (locator != 0) {
+            SET_LOCATOR = *locator;
+        } else {
+            SET_LOCATOR.position = force->file_position;
+            SHADOW_SNAP
+            GET_PATH_POS;
+        }
+        ADD_TRIGGER
+    } else if (gizmo->type_id == grapple_gizmotype_id) {
+        Grapple004092e0 *grapple = (Grapple004092e0 *)gizmo->object;
+        set->gizmos[set->trigger_count] = gizmo;
+        if (locator != 0) {
+            SET_LOCATOR = *locator;
+        } else {
+            SET_LOCATOR.position = grapple->ground_position;
+            SHADOW_SNAP
+            GET_PATH_POS;
+            set->gizmos[set->trigger_count] = gizmo;
+        }
+        ADD_TRIGGER
+    } else if (gizmo->type_id == techno_gizmotype_id) {
+        Spinnerlb1x004092e0 *object = (Spinnerlb1x004092e0 *)gizmo->object;
+        set->gizmos[set->trigger_count] = gizmo;
+        if (locator != 0) {
+            SET_LOCATOR = *locator;
+        } else {
+            SET_LOCATOR.position = object->position;
+            SHADOW_SNAP
+            GET_PATH_POS;
+            set->gizmos[set->trigger_count] = gizmo;
+        }
+        ADD_TRIGGER
+    }
+    return 0;
+}
+
+#undef SET_LOCATOR
+#undef GET_PATH_POS
+#undef ADD_TRIGGER
+#undef SHADOW_SNAP
 
 struct LeverFlags00409370 {
     u8 pad0[0x94];
@@ -428,6 +516,7 @@ struct Spinner004094b0 {
     u16 b0 : 1; // 0xaa
     u16 b1 : 1;
     u16 b2 : 1;
+    u16 b3 : 1;
 };
 struct TriggerSet004094b0;
 
@@ -534,10 +623,10 @@ i32 GizForce_Complete(struct GIZFORCE_s *force);
 extern i32 g_unk00933c5c;
 extern i32 g_unk00933c60;
 extern i32 g_unk00933c64;
-i32 FUN_004098e0(Gizmo004092e0 *gizmo);
 extern i32 FreePlay;
 extern u32 LEGO_AIPATHCNX_UNK8;
-i32 GizTechno_CanUseTechno(GameObject_s *obj, struct TECHNO_s *techno_);
+i32 FUN_00599af0(struct GameObject_s *object);
+extern i32 g_unk009c48d4;
 
 // from lb1 legogame/unk_00409200.cpp
 // Per frame update of the AI trigger sets (32 sets of up to 8 trigger
@@ -604,8 +693,7 @@ static void FUN_004094b0(char *sys) {
                     } else if ((set->occupied & (1 << index)) != 0) {
                         if (set->gizmos[index]->obstacle->anim_set != 0 &&
                             (set->gizmos[index]->obstacle->anim_set->state == 0 || set->gizmos[index]->obstacle->anim_set->state == 3 ||
-                             set->gizmos[index]->obstacle->anim_set->state == 4 ||
-                             (set->gizmos[index]->obstacle->progress_flags & 0x2000))) {
+                             set->gizmos[index]->obstacle->anim_set->state == 4)) {
                             set->occupied &= ~(1 << index);
                         }
                     } else if ((set->gizmos[index]->obstacle->progress_flags & 2) == 0 ||
@@ -618,7 +706,8 @@ static void FUN_004094b0(char *sys) {
                     }
                 } else if (set->gizmos[index]->type_id == spinner_gizmotype_id) {
                     Spinner004094b0 *spinner = set->gizmos[index]->spinner;
-                    if (spinner->b1 || spinner->b2 || spinner->progress == 1.0f || (spinner->state_flags & 0x20) != 0) {
+                    if (spinner->b1 || spinner->b2 || (spinner->b3 && g_unk009c48d4 == 0) || spinner->progress == 1.0f ||
+                        (spinner->state_flags & 0x20) != 0) {
                         set->occupied &= ~(1 << index);
                     } else if (((Object004094b0 *)player)->character_context == 0x28 && ((Object004094b0 *)player)->grapple == spinner) {
                         set->occupied |= 1 << index;
@@ -647,13 +736,13 @@ static void FUN_004094b0(char *sys) {
                 } else if (set->gizmos[index]->type_id == grapple_gizmotype_id) {
                     void *grapple = set->gizmos[index]->object;
                     object = assigned != -1 ? &((Object004094b0 *)Obj)[assigned] : 0;
-                    if (((Object004094b0 *)player)->character_context != -1 &&
+                    if (g_unk00933c5c != -1 &&
                         (((Object004094b0 *)player)->character_context == g_unk00933c5c ||
                          ((Object004094b0 *)player)->character_context == g_unk00933c60 ||
                          ((Object004094b0 *)player)->character_context == g_unk00933c64) &&
                         ((Object004094b0 *)player)->grapple == grapple) {
                         set->occupied |= 1 << index;
-                    } else if ((struct Object004094b0 *)player2 != 0 && ((struct Object004094b0 *)player2)->character_context != -1 &&
+                    } else if ((struct Object004094b0 *)player2 != 0 && g_unk00933c5c != -1 &&
                                (((struct Object004094b0 *)player2)->character_context == g_unk00933c5c ||
                                 ((struct Object004094b0 *)player2)->character_context == g_unk00933c60 ||
                                 ((struct Object004094b0 *)player2)->character_context == g_unk00933c64) &&
@@ -712,7 +801,7 @@ static void FUN_004094b0(char *sys) {
             count = 0;
             for (index = 0; index < set->trigger_count && set->trigger_count > count + player_count; ++index) {
                 if ((set->occupied & (1 << index)) == 0 && set->trigger_indices[index] == -1 &&
-                    FUN_004098e0((Gizmo004092e0 *)set->gizmos[index])) {
+                    FUN_00409370((Gizmo004092e0 *)set->gizmos[index])) {
                     u16 routes = set->locators[index].path_info.connection->route_mask;
                     Locator004094b0 *locator = &set->locators[index];
                     f32 best_distance = 1e9f;
@@ -761,7 +850,7 @@ static void FUN_004094b0(char *sys) {
                                         continue;
                                     }
                                 } else if (set->gizmos[index]->type_id == techno_gizmotype_id) {
-                                    if (!GizTechno_CanUseTechno((GameObject_s *)object, (struct TECHNO_s *)set->gizmos[index]->techno)) {
+                                    if (!FUN_00599af0((GameObject_s *)object)) {
                                         continue;
                                     }
                                 }
@@ -799,29 +888,6 @@ static void FUN_004094b0(char *sys) {
 void Unk_InlineUser_004094b0(char *sys) {
     FUN_004094b0(sys);
 }
-
-struct PathInfo004092e0 {
-    void *path;
-    void *connection;
-};
-
-struct Locator004092e0 { // size 0x44
-    u8 pad0[0x10];
-    nuvec_s position;           // 0x10
-    i32 angle;                  // 0x1c
-    PathInfo004092e0 path_info; // 0x20
-    u8 pad28[0x44 - 0x28];
-};
-
-struct TriggerSet004092e0 {
-    u32 f0;
-    Gizmo004092e0 *gizmos[8];    // 0x4
-    Locator004092e0 locators[8]; // 0x24
-    u8 pad244[8];
-    u8 trigger_count; // 0x24c
-    u8 pad24d[3];
-    u8 flags; // 0x250
-};
 
 struct FlowBox0040a150 { // size 0x20
     u8 pad0[3];

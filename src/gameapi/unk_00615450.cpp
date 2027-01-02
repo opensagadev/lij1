@@ -53,7 +53,9 @@ struct CollectEntry_s {
 };
 
 struct GCDataView_s {
-    char pad0[0x13c];
+    char pad0[0xf0];
+    u32 flags; // 0xf0
+    char padf4[0x13c - 0xf4];
     u32 f13c;
     char pad140[0x16a - 0x140];
     i16 s16a;
@@ -92,6 +94,69 @@ i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count) {
         return -1;
     }
     return ((GCDataView_s *)GCDataList)[id].s16a;
+}
+
+extern i32 g_unk00ad1740;
+
+// from lb1 gameapi/unk_0063fe80.cpp
+void Collection_Init(void *a, void *b, COLLECTION_s *c, u16 count, f32 f) {
+    i32 i;
+    i32 n;
+    c->unknown_10 = f;
+    c->list = (COLLECTID *)g_unk00ad1744;
+    c->count_x = count;
+    c->field_c = (char *)a;
+    n = g_unk00ad1740;
+    c->unknown_8 = b;
+    c->count_y = n;
+    for (i = 0; i < c->count_y; i++) {
+        GCDataList[c->list[i].id].s16a = i;
+    }
+}
+
+struct CollectCharList {
+    u8 pad0[0x20];
+    CDATA48_s *data; // 0x20
+};
+
+extern "C" CollectCharList *apicharsys;
+extern "C" i32 CHARCOUNT;
+extern i32 g_unk00ad1740;
+
+void FUN_00615280(char *name, void *list, COLLECTION_s *collection, i32 model_flags, i32 exclude_flags, i32 character_flags, i32 shop_only,
+                  i32 count, VARIPTR *buffer, VARIPTR *end, i32 all, f32 f) {
+    i32 i;
+    collection->list = (COLLECTID *)((buffer->addr + 3) & ~3);
+    collection->count_x = count;
+    collection->unknown_10 = f;
+    collection->count_y = 0;
+    collection->field_c = name;
+    collection->unknown_8 = list;
+    if (all == 0) {
+        i32 total = g_unk00ad1740;
+        for (i = 0; i < total; i++) {
+            COLLECTID *entry = &((COLLECTID *)g_unk00ad1744)[i];
+            i32 id = entry->id;
+            if ((exclude_flags == 0 || (apicharsys->data[id].model_flags & exclude_flags) == 0) &&
+                (shop_only == 0 || ((u8 *)entry)[8] != 0) &&
+                (character_flags == 0 || (GCDataList[id].flags & character_flags) == character_flags) &&
+                (model_flags == 0 || (CDataList[id].model_flags & model_flags) == model_flags)) {
+                collection->list[collection->count_y] = *entry;
+                collection->count_y++;
+            }
+        }
+    } else {
+        for (i = 0; i < CHARCOUNT; i++) {
+            if ((exclude_flags == 0 || (apicharsys->data[i].model_flags & exclude_flags) == 0) &&
+                (character_flags == 0 || (GCDataList[i].flags & character_flags) == character_flags) &&
+                (model_flags == 0 || (CDataList[i].model_flags & model_flags) == model_flags)) {
+                memset(&collection->list[collection->count_y], 0, sizeof(COLLECTID));
+                collection->list[collection->count_y].id = i;
+                collection->count_y++;
+            }
+        }
+    }
+    buffer->void_ptr = &collection->list[collection->count_y];
 }
 
 // from saga-pc legoapi/collection.cpp

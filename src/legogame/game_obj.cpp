@@ -10,6 +10,123 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+struct DeactivateConfig_00437b50 {
+    u8 pad0[0x1a0 - 0x0];
+    u8 b1a0; // 0x1a0
+};
+
+struct DeactivateCharacter_00437b50 {
+    u8 pad0[0x4 - 0x0];
+    u32 model_flags; // 0x4
+    u8 pad8[0x24 - 0x8];
+    DeactivateConfig_00437b50 *game_character; // 0x24
+};
+
+struct DeactivateAnimConfig_00437b50 {
+    u8 pad0[0x4 - 0x0];
+    u32 flags; // 0x4
+};
+
+struct DeactivateModel_00437b50 {
+    u8 pad0[0x8 - 0x0];
+    DeactivateAnimConfig_00437b50 **animation_configs; // 0x8
+    void **animations;                                 // 0xc
+};
+
+struct DeactivatePad_00437b50 {
+    struct nupad_s *pad; // 0x0
+};
+
+struct DeactivateWorld_00437b50 {
+    u8 pad0[0x2bc4 - 0x0];
+    struct AISYS *ai_system; // 0x2bc4
+};
+
+struct DeactivateObject_00437b50 {
+    u8 pad0[0x50 - 0x0];
+    DeactivateModel_00437b50 *model;         // 0x50
+    DeactivateCharacter_00437b50 *character; // 0x54
+    u8 pad58[0x290 - 0x58];
+    u8 ai_script[4]; // 0x290
+    u8 pad294[0x97c - 0x294];
+    f32 f97c;          // 0x97c
+    f32 context_timer; // 0x980
+    u8 pad984[0x988 - 0x984];
+    f32 context_duration; // 0x988
+    u8 pad98c[0x9ba - 0x98c];
+    i16 context_animation; // 0x9ba
+    u8 pad9bc[0x9c5 - 0x9bc];
+    u8 character_context; // 0x9c5
+    u8 pad9c6[0x9c8 - 0x9c6];
+    u8 b9c8; // 0x9c8
+    u8 pad9c9[0x1114 - 0x9c9];
+    DeactivatePad_00437b50 *pad; // 0x1114
+    u8 pad1118[0x1198 - 0x1118];
+    f32 shield_scale; // 0x1198
+    u8 pad119c[0x1598 - 0x119c];
+    i16 idle_animation; // 0x1598
+};
+
+struct GameObject_s;
+struct AISYS;
+struct APIOBJECT;
+struct AIPACKET;
+struct AISCRIPTPROCESS;
+struct gameobject_s;
+struct PLAYERPACKET;
+struct WORLDINFO_s;
+extern WORLDINFO_s *WORLD;
+extern "C" void Player_ClearContext(gameobject_s *object, i32 a);
+extern "C" void Player_ResetContexts(PLAYERPACKET *packet);
+extern "C" i32 AIScriptSetBaseScriptStateByName(AISCRIPTPROCESS *process, char *name);
+extern "C" void AIScriptProcess(AISYS *system, APIOBJECT *object, AIPACKET *packet, AISCRIPTPROCESS *process, f32 time);
+extern "C" void NewBuzz(nupad_s *pad, f32 time, i32 a);
+void SetProtocolDroidDeactivatedAction(gameobject_s *object);
+extern "C" f32 FRAMETIME;
+
+// from lb1 batman/players_unk.cpp
+i32 DeactivatePlayer(GameObject_s *object_, f32 time, GameObject_s *by_) {
+    DeactivateObject_00437b50 *object = (DeactivateObject_00437b50 *)object_;
+    DeactivateObject_00437b50 *by = (DeactivateObject_00437b50 *)by_;
+    f32 saved;
+    u8 *process;
+    if (object->character_context != 0x17 || object->context_timer < time) {
+        saved = object->shield_scale;
+        Player_ClearContext((gameobject_s *)object, 1);
+        if (object->character_context != 0x3e) {
+            Player_ResetContexts((PLAYERPACKET *)object);
+            object->shield_scale = saved;
+            process = object->ai_script;
+            object->character_context = 0x17;
+            if (AIScriptSetBaseScriptStateByName((AISCRIPTPROCESS *)process, (char *)"BeenDeactivated")) {
+                AIScriptProcess(((DeactivateWorld_00437b50 *)WORLD)->ai_system, (APIOBJECT *)object, (AIPACKET *)process,
+                                (AISCRIPTPROCESS *)process, FRAMETIME);
+            }
+            if (by != NULL && (by->character->model_flags & 0x40) != 0 && object->character->game_character->b1a0 == 1 &&
+                object->model->animations[0x62] != NULL) {
+                object->context_animation = 0x62;
+                time = 4.0f;
+            } else if (object->model->animations[0x81] != NULL && !(object->model->animation_configs[0x81]->flags & 2)) {
+                object->context_animation = 0x81;
+            } else if (object->model->animations[0x41] != NULL) {
+                object->context_animation = 0x41;
+            } else {
+                object->context_animation = object->idle_animation;
+            }
+            if (object->character->model_flags & 0x20) {
+                SetProtocolDroidDeactivatedAction((gameobject_s *)object);
+            }
+            object->context_timer = time;
+            object->context_duration = 0.0f;
+            object->b9c8 = 0;
+            object->f97c = 0.0f;
+            NewBuzz(object->pad->pad, 0.1f, 0);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 void ActivatePlayer(GAMEOBJECT *object) {
     object->player.character_context = CHARACTER_CONTEXT_NONE;
     if (object->character_model->model_data_b[0x80] != NULL) {

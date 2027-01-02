@@ -417,3 +417,110 @@ void FUN_004e2000(GameObject_s *object, i32 alpha) {
     message.special = &WORLD->lev_objs[message.icon].special;
     AddGameMsg(&message);
 }
+
+struct SfxThingManager_004e4550 {
+    virtual void v00();
+    virtual void v04();
+    virtual void v08();
+    virtual void v0c();
+    virtual void v10();
+    virtual void v14();
+    virtual void v18();
+    virtual void v1c();
+    virtual void v20();
+    virtual void v24();
+    virtual void Render(i32 pass); // 0x28
+};
+
+// The WorldMapBase of legogame/unk_00645200.cpp.
+struct WorldMapBase_004e4550 {
+    void FUN_006486c0(AREADATA_s *from, AREADATA_s *to, f32 time, i32 flags);
+    void FUN_00647de0(f32 dt);
+
+    u8 pad0[0x30];
+    i32 mode; // 0x30
+    i32 i34;  // 0x34
+    u8 pad38[0x390 - 0x38];
+    i32 fade_mode; // 0x390
+    u8 pad394[0x3e8 - 0x394];
+    f32 f3e8; // 0x3e8
+    f32 f3ec; // 0x3ec
+    u8 pad3f0[0x700 - 0x3f0];
+    i32 i700; // 0x700
+};
+
+extern i32 GAMEDEMO;
+extern WorldMapBase_004e4550 g_unk00ad33c0;
+extern "C" i32 g_unk0099561c;
+extern i32 g_unk00915eb0;
+extern "C" i32 StartupGameFlag0;
+extern "C" LEVELDATA_s *STATUS_LDATA;
+extern "C" LEVELDATA_s *TITLES_LDATA;
+extern i32 g_unk00ace83c;
+extern "C" f32 newgamealpha;
+extern struct PrimMtl *g_unk00ac161c;
+extern SfxThingManager_004e4550 *g_sfxThingManager;
+extern "C" i32 NuRndrBeginScene(i32 flags);
+extern "C" void NuRndrEndScene(void);
+extern "C" void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
+extern "C" void SetQFont2D(void);
+extern "C" void DrawPauseFade(void);
+void FUN_00613100(f32 scale);
+void DrawPanel(void);
+void FUN_006cc500(u32 type, u32 flags, PrimMtl *material);
+void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
+void NuPrimFlushCount(void);
+
+static i32 WorldMapActive(void) {
+    return g_unk0099561c == 0 && g_unk00915eb0 != 0;
+}
+
+static i32 WorldMapAllowed(void) {
+    return WorldMapActive() && StartupGameFlag0 != 0;
+}
+
+// from lb1 batman/unk_004dbbc0.cpp
+void FUN_004e4550(void) {
+    bool show = WorldMapAllowed() && (WORLD->current_level == STATUS_LDATA || (WORLD->current_level->flags & 0x400) != 0);
+    if (show && g_unk00ad33c0.mode != 1) {
+        g_unk00ad33c0.FUN_006486c0(WORLD->area, WORLD->area, 0.0f, 0);
+        f32 alpha = GAMEDEMO != 0 ? 1.0f : 0.8f;
+        g_unk00ad33c0.f3ec = 0.0f;
+        g_unk00ad33c0.f3e8 = alpha;
+    }
+    if (WorldMapActive() || WorldMapAllowed()) {
+        if (((g_unk00ad33c0.mode == 1 && g_unk00ad33c0.fade_mode != 2 && g_unk00ad33c0.i34 != 1) ? show : true) &&
+            (g_unk00ace83c == 0 || (g_unk00ad33c0.mode == 1 && g_unk00ad33c0.i34 == 1))) {
+            NuRndrBeginScene(1);
+            SetQFont2D();
+            FUN_00613100(1.0f);
+            g_unk00ad33c0.i700 = 0;
+            g_unk00ad33c0.FUN_00647de0(FRAMETIME);
+            NuRndrEndScene();
+        }
+    }
+    NuRndrBeginScene(1);
+    SetQFont2D();
+    FUN_00613100(1.0f);
+    NuRndrClear(0xe00, 0xff000000, 1.0f);
+    DrawPauseFade();
+    DrawPanel();
+    FadeSys.Update();
+    g_sfxThingManager->Render(0);
+    NuRndrEndScene();
+    FadeSys.Draw();
+    if (WORLD != NULL && WORLD->current_level == TITLES_LDATA) {
+        i32 colour = (i32)((1.0f - newgamealpha) * 255.0);
+        NuRndrBeginScene(1);
+        NuPrimPushCoordSystemInline(2);
+        FUN_006cc500(16, 5, g_unk00ac161c);
+        colour <<= 24;
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(0.0f, 0.0f, 0.0f);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(1.0f, 1.0f, 0.0f);
+        NuPrimFlushCount();
+        NuPrimPopCoordSystemInline();
+        NuRndrEndScene();
+    }
+}

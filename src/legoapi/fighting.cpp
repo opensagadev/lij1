@@ -1308,3 +1308,11 @@ nuvec_s *FUN_005de5e0(GameObject_s *attacker, GameObject_s *target, f32 unused, 
     }
     return hit_position;
 }
+
+struct Unk5c9e20Obj;
+struct Unk5e7600Ent;
+i32 CollectMatching(Unk5c9e20Obj *obj, Unk5e7600Ent *ents, i32 n, u32 mask, i16 *out, i32 max);
+
+i32 FUN_005deb40(Unk5c9e20Obj *obj, i32 unused, Unk5e7600Ent *ents, i32 n, i16 *out, i32 max) {
+    return CollectMatching(obj, ents, n, 0x10, out, max);
+}

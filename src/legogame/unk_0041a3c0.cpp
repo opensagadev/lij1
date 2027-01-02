@@ -741,6 +741,18 @@ static f32 NuCosApprox(i32 angle) {
     return NuSinApprox(angle + 0x4000);
 }
 
+// from lb1 batman/unk_0041d1c0.cpp
+static void MtxSetRotationXY_lb1x0041d2c0(NUMTX *m, i32 x, i32 y) {
+    i32 a[3];
+    a[0] = x;
+    a[1] = y;
+    NuMtxSetRotationXYVU0(m, (struct NUANGVEC *)a);
+}
+
+void Unk_InlineUser_0041a340(NUMTX *m, i32 x, i32 y) {
+    MtxSetRotationXY_lb1x0041d2c0(m, x, y);
+}
+
 f32 Unk_InlineUser_0041a320(i32 angle) {
     return NuCosApprox(angle);
 }
@@ -767,6 +779,35 @@ static void NuMtxCopyInline(f32 *dst, f32 *src) {
     dst[13] = src[13];
     dst[14] = src[14];
     dst[15] = src[15];
+}
+
+extern struct numtx_s vumtx_identity;
+
+// from lb1 batman/hub_unk.cpp
+static void NuMtxSetRotationYInline(f32 *m, i32 a) {
+    f32 *id = (f32 *)&vumtx_identity;
+    f32 c = NuCosApprox(a);
+    f32 s = NuSinApprox(a);
+    m[0] = c;
+    m[1] = 0.0f;
+    m[2] = -s;
+    m[3] = 0.0f;
+    m[4] = id[4];
+    m[5] = id[5];
+    m[6] = id[6];
+    m[7] = id[7];
+    m[8] = s;
+    m[9] = 0.0f;
+    m[11] = 0.0f;
+    m[10] = c;
+    m[12] = id[12];
+    m[13] = id[13];
+    m[14] = id[14];
+    m[15] = id[15];
+}
+
+void Unk_InlineUser_0041a440(f32 *m, i32 a) {
+    NuMtxSetRotationYInline(m, a);
 }
 
 void Unk_InlineUser_0041a3c0(f32 *dst, f32 *src) {

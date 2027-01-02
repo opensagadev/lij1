@@ -125,6 +125,15 @@ extern f32 ForceGlowTime;
 void FUN_00619160(struct SnakeObject_s *object);
 void ResetShadowMapRendering(void);
 
+// from lb1 batman/unk_0041d1c0.cpp
+static void FUN_00426c30(Unk42a990Obj *obj, i32 ci, i32 locator, numtx_s *joints, i32 a4, numtx_s *override_matrix, i32 a6) {
+    FUN_00426ae0(locator, override_matrix, obj, ci, joints, a4, a6, -1);
+}
+
+void Unk_InlineUser_00426c30(Unk42a990Obj *obj, i32 ci, i32 locator, numtx_s *joints, i32 a4, numtx_s *override_matrix, i32 a6) {
+    FUN_00426c30(obj, ci, locator, joints, a4, override_matrix, a6);
+}
+
 // from lb1 legogame/unk_0041d1c0.cpp
 extern "C" void DrawGameObjectsDraw(i32 pass) {
     char *object;
@@ -405,6 +414,313 @@ GameObject_s *AddCreature(i32 id, void *parameter) {
     }
     InitCreature(object, id, parameter);
     return object;
+}
+
+struct InitPlayersLevel_00428ef0 {
+    u8 pad0[0x64 - 0x0];
+    u8 flags; // 0x64
+};
+
+struct InitPlayersArea_00428ef0 {
+    u8 pad0[0x7c - 0x0];
+    u32 flags; // 0x7c
+};
+
+struct InitPlayersWorld_00428ef0 {
+    u8 pad0[0x12c - 0x0];
+    InitPlayersLevel_00428ef0 *current_level; // 0x12c
+    InitPlayersArea_00428ef0 *area;           // 0x130
+};
+
+struct InitPlayersConfig_00428ef0 {
+    u8 pad0[0xa0 - 0x0];
+    f32 view_range;      // 0xa0
+    f32 hear_distance;   // 0xa4
+    f32 max_view_height; // 0xa8
+    f32 min_view_height; // 0xac
+};
+
+struct InitPlayersCharacter_00428ef0 {
+    u8 pad0[0x24 - 0x0];
+    InitPlayersConfig_00428ef0 *game_character; // 0x24
+    u8 pad28[0x48 - 0x28];
+};
+
+struct InitPlayersCharSys_00428ef0 {
+    u8 pad0[0x1c - 0x0];
+    i16 *playermodelids;                      // 0x1c
+    InitPlayersCharacter_00428ef0 *char_data; // 0x20
+};
+
+struct InitPlayersCoins_00428ef0 { // size 0x10
+    i32 coins;                     // 0x0
+    i32 pad4;
+    i16 last_coin; // 0x8
+    u8 pada[0x10 - 0xa];
+};
+
+struct InitPlayersSock_00428ef0 {
+    u8 pad0[0x38];
+};
+
+struct InitPlayersBatarang_00428ef0 {
+    u8 pad0[0x11c];
+};
+
+struct InitPlayersLos_00428ef0 {
+    u8 pad0[0x630];
+};
+
+struct InitPlayersTrail_00428ef0 {
+    u8 pad0[0x840];
+};
+
+struct InitPlayersStory_00428ef0 {
+    u16 model_id; // 0x0
+    u16 pad2;
+};
+
+struct InitPlayersProgress_00428ef0 { // size 0x14
+    i32 coins;                        // 0x0
+    u16 helmet;                       // 0x4
+    u8 active;                        // 0x6
+    u8 weapon_out;                    // 0x7
+    i8 hitpoints;                     // 0x8
+    u8 pad9[0xc - 0x9];
+    f32 powerup_time; // 0xc
+    void *hat;        // 0x10
+};
+
+struct InitPlayersObject_00428ef0 {
+    u8 pad0[0x230 - 0x0];
+    f32 view_distance;   // 0x230
+    f32 hear_distance;   // 0x234
+    f32 max_view_height; // 0x238
+    f32 min_view_height; // 0x23c
+    u8 pad240[0x24c - 0x240];
+    i8 player_index; // 0x24c
+    u8 pad24d[0x259 - 0x24d];
+    u8 index; // 0x259
+    u8 pad25a[0x270 - 0x25a];
+    u64 mask270; // 0x270
+    u8 pad278[0x364 - 0x278];
+    u32 alert_target; // 0x364
+    u8 pad368[0x36c - 0x368];
+    u32 nearest_opponent; // 0x36c
+    f32 nearest_metric;   // 0x370
+    u32 pending_opponent; // 0x374
+    u8 pad378[0x37c - 0x378];
+    u32 opponent;        // 0x37c
+    f32 opponent_metric; // 0x380
+    u8 pad384[0x420 - 0x384];
+    f32 alert_target_timer; // 0x420
+    u8 pad424[0x480 - 0x424];
+    u32 flags480; // 0x480
+    u8 pad484[0xb70 - 0x484];
+    InitPlayersCoins_00428ef0 *coins;  // 0xb70
+    InitPlayersLos_00428ef0 *los_info; // 0xb74
+    u8 padb78[0xb7c - 0xb78];
+    InitPlayersTrail_00428ef0 *trail; // 0xb7c
+    u8 padb80[0x1118 - 0xb80];
+    InitPlayersSock_00428ef0 *previous_sock; // 0x1118
+    u8 pad111c[0x112c - 0x111c];
+    u32 suit;                               // 0x112c
+    InitPlayersBatarang_00428ef0 *batarang; // 0x1130
+    Unklb1x_42d_220Torpedo *torpedo;        // 0x1134
+    u8 pad1138[0x123c - 0x1138];
+    f32 powerup_time; // 0x123c
+    u8 pad1240[0x1288 - 0x1240];
+
+    union {
+        u32 flags1288;
+
+        struct {
+            u32 : 18;
+            u32 weapon_out : 1;
+        };
+    }; // 0x1288
+
+    u8 pad128c[0x1330 - 0x128c];
+    u64 mask1330; // 0x1330
+    u64 mask1338; // 0x1338
+    u32 u1340;    // 0x1340
+    f32 f1344;    // 0x1344
+    u8 pad1348[0x134c - 0x1348];
+    f32 f134c; // 0x134c
+    u8 pad1350[0x1370 - 0x1350];
+    u32 flags1370; // 0x1370
+    u8 pad1374[0x1378 - 0x1374];
+    u32 flags1378; // 0x1378
+    u8 pad137c[0x14d8 - 0x137c];
+    void *hat; // 0x14d8
+    u8 pad14dc[0x14e4 - 0x14dc];
+    u32 flags14e4; // 0x14e4
+    u8 pad14e8[0x1508 - 0x14e8];
+    u16 helmet; // 0x1508
+    u8 pad150a[0x150c - 0x150a];
+    i16 character_id; // 0x150c
+    u8 pad150e[0x1522 - 0x150e];
+    u8 hitpoints;  // 0x1522
+    i8 current_hp; // 0x1523
+    u8 pad1524[0x1548 - 0x1524];
+    u32 last_attacker; // 0x1548
+    u32 u154c;         // 0x154c
+};
+
+#define INIT_PLAYER(i) (((InitPlayersObject_00428ef0 **)Player)[i])
+
+extern "C" i32 netclient;
+extern i32 g_unk00aae218;
+extern "C" i32 UsePlayerList;
+extern i16 PlayerList[8];
+extern i16 Area_PlayerIDList[10];
+extern InitPlayersStory_00428ef0 Area_StoryModelList[49];
+extern "C" InitPlayersProgress_00428ef0 PlayerProgress[8];
+extern i32 g_unk009c3d18;
+extern i32 g_unk00935f14;
+extern i32 g_unk00acc650;
+extern i32 g_unk00936214;
+extern u8 g_unk00933dc4;
+extern u32 g_unk00995628[8];
+extern u8 g_unk009c5e68[8];
+extern InitPlayersSock_00428ef0 g_unk00aae030[8];
+extern InitPlayersBatarang_00428ef0 DAT_0098e930[8];
+extern InitPlayersCoins_00428ef0 g_unk009956dc[2];
+extern InitPlayersLos_00428ef0 g_unk009bf2e8[2];
+extern InitPlayersTrail_00428ef0 g_unk0098f210[2];
+extern "C" Unklb1x_42d_220Torpedo *GetTorpedoPacket(void);
+void FUN_004b8c70(GameObject_s *object);
+void FUN_004dc920(GameObject_s *object);
+void SetPlayerControl(GameObject_s *object, i32 on);
+void RememberPlayerIDs(i32 a, i32 b, i32 c);
+
+// from lb1 batman/unk_0041d1c0.cpp
+void Players_Init(void) {
+    i16 *list;
+    i32 index;
+    memset(Player, 0, sizeof(Player));
+    if (netclient != 0) {
+        return;
+    }
+    g_unk00aae218 = 0;
+    if ((((InitPlayersWorld_00428ef0 *)WORLD)->current_level->flags & 2) != 0) {
+        if (FreePlay == 0 &&
+            (((InitPlayersWorld_00428ef0 *)WORLD)->area == 0 || (((InitPlayersWorld_00428ef0 *)WORLD)->area->flags & 0x40) == 0)) {
+            if (UsePlayerList == 1) {
+                list = PlayerList;
+                if (PlayerList[0] != -1) {
+                    if (((InitPlayersCharSys_00428ef0 *)apicharsys)->playermodelids[PlayerList[0]] == -1) {
+                        list = Area_PlayerIDList;
+                    } else if (PlayerList[1] != -1 && ((InitPlayersCharSys_00428ef0 *)apicharsys)->playermodelids[PlayerList[1]] == -1) {
+                        list = Area_PlayerIDList;
+                    }
+                }
+            } else {
+                list = Area_PlayerIDList;
+            }
+        } else {
+            list = PlayerList;
+        }
+        if (g_unk009c3d18 == 0 && UsePlayerList != 0 && PlayerProgress[0].active == 0 && PlayerProgress[1].active != 0 && FreePlay == 0 &&
+            (((InitPlayersWorld_00428ef0 *)WORLD)->area->flags & 5) == 1 && list[0] != -1 &&
+            (u16)list[0] == Area_StoryModelList[0].model_id && list[1] != -1 && (u16)list[1] == Area_StoryModelList[1].model_id &&
+            list[0] != list[1]) {
+            i16 first = list[0];
+            list[0] = list[1];
+            list[1] = first;
+        }
+        for (index = 0; list[index] != -1 && index < 8; ++index) {
+            i32 id = list[index];
+            if ((u32)id > 0x153 || ((InitPlayersCharSys_00428ef0 *)apicharsys)->playermodelids[id] == -1) {
+                continue;
+            }
+            InitPlayersObject_00428ef0 *object = (InitPlayersObject_00428ef0 *)AddGameObject();
+            if (object == 0) {
+                continue;
+            }
+            InitCreature((GameObject_s *)object, id, (void *)1);
+            FUN_004b8c70((GameObject_s *)object);
+            FUN_004dc920((GameObject_s *)object);
+            INIT_PLAYER(g_unk00aae218) = object;
+            object->previous_sock = &g_unk00aae030[g_unk00aae218];
+            INIT_PLAYER(g_unk00aae218)->player_index = (i8)g_unk00aae218;
+            INIT_PLAYER(g_unk00aae218)->batarang = &DAT_0098e930[g_unk00aae218];
+            INIT_PLAYER(g_unk00aae218)->torpedo = GetTorpedoPacket();
+            ++g_unk00aae218;
+            object->flags14e4 |= 1;
+            object->hitpoints = g_unk00933dc4;
+            object->hat = 0;
+            if (UsePlayerList != 0) {
+                SetPlayerControl((GameObject_s *)object, PlayerProgress[object->player_index].active);
+                if (g_unk00935f14 != g_unk00acc650) {
+                    object->weapon_out = 0;
+                    object->helmet = 0;
+                } else if (UsePlayerList == 1) {
+                    i32 slot = object->player_index;
+                    object->weapon_out = PlayerProgress[slot].weapon_out;
+                    object->current_hp = PlayerProgress[slot].hitpoints;
+                    if (object->current_hp > object->hitpoints) {
+                        object->current_hp = object->hitpoints;
+                    }
+                    object->hat = PlayerProgress[slot].hat;
+                    object->helmet = PlayerProgress[slot].helmet;
+                    object->powerup_time = PlayerProgress[slot].powerup_time;
+                    object->suit = g_unk00995628[slot];
+                    if (object->torpedo != 0) {
+                        object->torpedo->count = g_unk009c5e68[slot];
+                    }
+                }
+            } else {
+                if (object->index == 0) {
+                    SetPlayerControl((GameObject_s *)object, 1);
+                } else {
+                    SetPlayerControl((GameObject_s *)object, 0);
+                }
+                PlayerProgress[object->index].hitpoints = object->current_hp;
+                object->helmet = 0;
+            }
+            object->view_distance = ((InitPlayersCharSys_00428ef0 *)apicharsys)->char_data[object->character_id].game_character->view_range;
+            object->hear_distance =
+                ((InitPlayersCharSys_00428ef0 *)apicharsys)->char_data[object->character_id].game_character->hear_distance;
+            object->max_view_height =
+                ((InitPlayersCharSys_00428ef0 *)apicharsys)->char_data[object->character_id].game_character->max_view_height;
+            object->min_view_height =
+                ((InitPlayersCharSys_00428ef0 *)apicharsys)->char_data[object->character_id].game_character->min_view_height;
+            object->flags480 &= ~0x5000;
+            object->flags1370 &= 0xffffdff8;
+            object->flags1378 |= 0x80;
+            object->nearest_metric = 1.0e9f;
+            object->opponent_metric = 1.0e9f;
+            object->alert_target = 0;
+            object->nearest_opponent = 0;
+            object->pending_opponent = 0;
+            object->opponent = 0;
+            object->f1344 = 0.0f;
+            object->alert_target_timer = 0.0f;
+            object->mask270 = 0;
+            object->mask1330 = 0;
+            object->last_attacker = 0;
+            object->u154c = 0;
+            object->u1340 = 0;
+            object->mask1338 = 0;
+            object->f134c = 0.0f;
+        }
+    }
+    UsePlayerList = 0;
+    for (index = 0; index < 2; ++index) {
+        if (INIT_PLAYER(index) != 0) {
+            INIT_PLAYER(index)->coins = &g_unk009956dc[index];
+            INIT_PLAYER(index)->coins->last_coin = g_unk00936214;
+            if (g_unk00935f14 == g_unk00acc650) {
+                INIT_PLAYER(index)->coins->coins = PlayerProgress[index].coins;
+            } else {
+                INIT_PLAYER(index)->coins->coins = 0;
+            }
+            INIT_PLAYER(index)->los_info = &g_unk009bf2e8[index];
+            INIT_PLAYER(index)->trail = &g_unk0098f210[index];
+        }
+    }
+    RememberPlayerIDs(0, INIT_PLAYER(0) != 0 ? INIT_PLAYER(0)->character_id : -1, INIT_PLAYER(1) != 0 ? INIT_PLAYER(1)->character_id : -1);
 }
 
 struct Unk0042AiSys {

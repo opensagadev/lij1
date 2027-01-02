@@ -221,6 +221,111 @@ class NuMainFilterGen : public NuPostFilter {
     f32 f120; // 0x120
 };
 
+// Shader program pools: 240 entries of 0x30 or 0x10 bytes, then one occupied
+// bit per entry.
+struct Unk_006fe7b0_s {
+    u8 entries[240][0x30]; // 0x0
+    u8 occupied[240 / 8];  // 0x2d00
+    i32 f2d20;             // 0x2d20
+    Unk_006fe7b0_s();
+    i32 IsOccupied(i32 index);
+    void SetOccupied(i32 index, bool set);
+};
+
+struct Unk_006fe7f0_s {
+    u8 entries[240][0x10]; // 0x0
+    u8 occupied[240 / 8];  // 0xf00
+    i32 ff20;              // 0xf20
+    Unk_006fe7f0_s();
+};
+
+Unk_006fe7b0_s::Unk_006fe7b0_s() {
+    memset(occupied, 0, sizeof(occupied));
+    f2d20 = 0;
+}
+
+Unk_006fe7f0_s::Unk_006fe7f0_s() {
+    memset(occupied, 0, sizeof(occupied));
+    ff20 = 0;
+}
+
+// Copied float by float (fld/fstp), not as dwords.
+struct Vec4Copy006fe830 {
+    f32 x, y, z, w;
+
+    Vec4Copy006fe830 &operator=(const Vec4Copy006fe830 &o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+        w = o.w;
+        return *this;
+    }
+};
+
+void FUN_006fe830(Vec4Copy006fe830 *dst, Vec4Copy006fe830 *src, i32 n) {
+    Vec4Copy006fe830 *end = src + n;
+    while (src < end) {
+        *dst++ = *src++;
+    }
+}
+
+struct Unk_006fe900_s {
+    i32 value; // 0x0
+    i32 Get();
+};
+
+i32 Unk_006fe900_s::Get() {
+    return value >= 0;
+}
+
+struct Unk_006fe910_s {
+    i32 value; // 0x0
+    i32 Get();
+};
+
+i32 Unk_006fe910_s::Get() {
+    return value >= 0;
+}
+
+i32 Unk_006fe7b0_s::IsOccupied(i32 index) {
+    return ((i8)occupied[index >> 3] >> (index & 7)) & 1;
+}
+
+// from saga-pc nu3d_pc_includes.cpp POST_SHADER_PROGRAM_POOL
+void Unk_006fe7b0_s::SetOccupied(i32 index, bool set) {
+    i32 bit = index & 7;
+    if (set) {
+        occupied[index >> 3] |= 1 << bit;
+    } else {
+        occupied[index >> 3] &= ~(1 << bit);
+    }
+}
+
+static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+    dst[4] = src[4];
+    dst[5] = src[5];
+    dst[6] = src[6];
+    dst[7] = src[7];
+    dst[8] = src[8];
+    dst[9] = src[9];
+    dst[10] = src[10];
+    dst[11] = src[11];
+    dst[12] = src[12];
+    dst[13] = src[13];
+    dst[14] = src[14];
+    dst[15] = src[15];
+}
+
+extern f32 vumtx_identity[16];
+
+void __fastcall FUN_006fe970(f32 *dst) {
+    NuMtxCopyRaw(dst, vumtx_identity);
+}
+
 NuMainFilterGen::NuMainFilterGen() {
     f80 = 1.0f;
     f84 = 1.0f;

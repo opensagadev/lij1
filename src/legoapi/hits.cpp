@@ -81,6 +81,31 @@ void _DrawMenuEntryEx(MENU *menu, char *text, u8 alpha);
 
 void MenuDrawExtras(MENU *menu);
 
+// Raw view of GAMEOBJECT_s.
+struct HitObj005dd080 {
+    u8 pad0[0x1f8];
+    u32 flags1f8; // 0x1f8
+    u32 flags1fc; // 0x1fc
+    u8 pad200[0x12c4 - 0x200];
+    f32 f12c4; // 0x12c4
+};
+
+i32 FUN_005dd080(GAMEOBJECT *obj_) {
+    HitObj005dd080 *obj = (HitObj005dd080 *)obj_;
+    i32 flags = 0;
+    if (obj != NULL) {
+        flags = (obj->flags1fc & 0x80) != 0 || obj->f12c4 > 0.0f ? 0x804 : 2;
+        if ((obj->flags1f8 & 0x10001) != 0) {
+            flags |= 0x10;
+        } else if ((obj->flags1f8 & 4) != 0) {
+            flags |= 0x20;
+        } else {
+            flags |= 8;
+        }
+    }
+    return flags;
+}
+
 // from lb1 gameapi/unk_005dfa40.cpp
 void RegenerateHearts(Obj005dd0d0 *obj) {
     if (obj->b1523 > 0 && obj->b1523 < obj->b1522 && obj->f14b0 <= 0.0f && obj->f1498 <= 0.0f) {

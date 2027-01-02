@@ -596,9 +596,10 @@ struct GameObject_s {
     f32 f123c; // 0x11fc
     f32 panel_delay;
     f32 fall_hover_height; // 0x1204, UpdateLastSafePosition (saga name)
-    u8 pad1248[0x1214 - 0x1208];
-    f32 f1250; // 0x1214
-    f32 f1254; // 0x1218, Action_SetCurrentSpeed sets 1 for RUN
+    u8 pad1248[0x1210 - 0x1208];
+    f32 ripple_sfx_timer; // 0x1210
+    f32 f1250;            // 0x1214
+    f32 f1254;            // 0x1218, Action_SetCurrentSpeed sets 1 for RUN
 
     union {
         u8 plb1x_ad1_258[0x1228 - 0x121c];

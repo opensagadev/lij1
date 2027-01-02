@@ -238,7 +238,7 @@ struct PcGlobalLightingState {
 
 extern "C" PcGlobalLightingState PCGlobalLightingState;
 
-void NuRndrSetAmbientLightPS(NUVEC *colour);
+i32 NuRndrSetAmbientLightPS(NUVEC *colour);
 
 i32 NuRndrSetDirectionalLightsPS(const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *, const NUVEC *);
 
@@ -252,6 +252,11 @@ static void PartRuntimeDirectionalLightsPrivate(NUVEC *direction0, NUVEC *colour
     PCGlobalLightingState.intensity[1] = *colour1;
     PCGlobalLightingState.intensity[2] = *colour2;
     NuRndrSetDirectionalLightsPS(direction0, colour0, direction1, colour1, direction2, colour2);
+}
+
+static i32 PartRuntimeAmbientLightPrivate(NUVEC *ambient) {
+    PCGlobalLightingState.ambient = *ambient;
+    return NuRndrSetAmbientLightPS(ambient);
 }
 
 void AddScaledFiniteShotDebrisEffect(i32 *key, i32 effect, NUVEC *position, NUVEC *orientation, NUVEC *momentum, i32 count, f32 scale);
@@ -2366,11 +2371,9 @@ void DrawParts(i32 keep_offscreen) {
         if ((part->active & PART_STATE_LIT) != 0) {
             PartRuntimeDirectionalLightsPrivate(&part->lighting[3], &part->lighting[0], &part->lighting[4], &part->lighting[1],
                                                 &part->lighting[5], &part->lighting[2]);
-            PCGlobalLightingState.ambient = part->lighting[6];
-            NuRndrSetAmbientLightPS(&part->lighting[6]);
+            PartRuntimeAmbientLightPrivate(&part->lighting[6]);
         } else if ((part->active & PART_STATE_LIGHT_SCALE) != 0) {
-            PCGlobalLightingState.ambient = part->lighting[6];
-            NuRndrSetAmbientLightPS(&part->lighting[6]);
+            PartRuntimeAmbientLightPrivate(&part->lighting[6]);
         }
         part->active &= ~PART_STATE_DRAWN;
         matrix = &part->transform;

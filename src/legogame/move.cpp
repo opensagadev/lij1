@@ -157,6 +157,108 @@ i16 id_STAP2 = -1;
 i16 id_ZAMSSPEEDER = -1;
 u8 TractorBeamEnabled = 0;
 
+struct GameObject_s;
+struct AREADATA_s;
+extern i32 VehicleArea;
+extern AREADATA_s *g_unk009c3c1c;
+
+// from lb1 legogame/move_unk.cpp
+static i32 FUN_004b8080(GameObject_s *object) {
+    nuvec_s direction;
+    f32 delta;
+    f32 threshold;
+    f32 delta_x;
+    f32 delta_z;
+    if (VehicleArea != 0 || (UAT(object, 0x1fc, u8) & 0x80) == 0) {
+        return 0;
+    }
+    if (UAT(object, 0x9c5, u8) == 0 && UAT(object, 0x980, f32) < UAT(UAT(UAT(object, 0x54, char *), 0x24, char *), 0x6c, f32) * 0.5) {
+        return 0;
+    }
+    if (!(UAT(UAT(object, 0x1114, char *), 0x28, f32) > 0.0f) && UAT(object, 0x68, f32) == 0.0f && UAT(object, 0x70, f32) == 0.0f) {
+        return 0;
+    }
+    if ((UAT(object, 0x24d, u8) & 2) != 0 || UAT(object, 0x151c, u8) == 0) {
+        return 0;
+    }
+    if (!(UAT(object, 0x8b8, f32) > NuSinApprox(0x8000)) || !(UAT(object, 0x8b8, f32) < NuSinApprox(0x6000))) {
+        return 0;
+    }
+    delta = UAT(object, 0x17c, f32) - UAT(object, 0x21c, f32);
+    threshold = UAT(object, 0x1e0, f32) / (f64)0.21f;
+    if (!(delta > threshold * (f64)0.035f)) {
+        return 0;
+    }
+    if (UAT(UAT(object, 0x1114, char *), 0x28, f32) > 0.0f) {
+        NuVecRotateY(&direction, &v001, UAT(object, 0x5a, u16));
+    } else {
+        direction.x = UAT(object, 0x68, f32);
+        direction.y = 0.0f;
+        direction.z = UAT(object, 0x70, f32);
+        NuVecNorm(&direction, &direction);
+    }
+    delta_x = UAT(object, 0x8b0, f32) - UAT(object, 0x64, f32);
+    delta_z = UAT(object, 0x8a8, f32) - UAT(object, 0x5c, f32);
+    return delta_x * direction.z + delta_z * direction.x > 0.0;
+}
+
+// from lb1 legogame/move_unk.cpp
+i32 FUN_004b8270(GameObject_s *object) {
+    if (UAT(object, 0x9c5, u8) == 0x42) {
+        return 1;
+    }
+    if (UAT(object, 0x9c5, u8) == 0x1c) {
+        GameObject_s *holder = UAT(object, 0x994, GameObject_s *);
+        if (holder != NULL && (UAT(holder, 0x1288, u32) & 0x100) != 0) {
+            return 1;
+        }
+    }
+    return UAT(object, 0x9c5, u8) == 0x71;
+}
+
+// from lb1 legogame/move_unk.cpp
+static i32 IsAFallAnim(i32 animation) {
+    if (animation == ACTION_FALL) {
+        return 1;
+    }
+    if (animation == ACTION_FALL2) {
+        return 1;
+    }
+    if (animation == ACTION_FALL3) {
+        return 1;
+    }
+    if (animation == ACTION_FALL4) {
+        return 1;
+    }
+    return animation == ACTION_EXTRA_FALL;
+}
+
+i32 Unk_InlineUser_004b82c0(i32 animation) {
+    return IsAFallAnim(animation);
+}
+
+f32 FUN_004b82f0(GameObject_s *object) {
+    f32 t;
+    if (UAT(object, 0x9c5, u8) == 0x2a) {
+        t = 1.0f - UAT(object, 0x980, f32) / UAT(object, 0x988, f32);
+        t = 1.0f - NuSinApprox(0x4000 - (i32)(t * -65536.0));
+        t *= 0.5;
+        return t * UAT(UAT(UAT(object, 0x54, char *), 0x24, char *), 0xc4, f32) * 0.5;
+    }
+    if (UAT(object, 0x9c5, u8) == 0x36) {
+        t = 1.0f - UAT(object, 0x980, f32) / UAT(object, 0x988, f32);
+        t = 1.0f - NuSinApprox(0x4000 - (i32)(t * -65536.0));
+        t *= 0.5;
+        return t * UAT(UAT(UAT(object, 0x54, char *), 0x24, char *), 0xc4, f32);
+    }
+    if (UAT(object, 0x9c5, u8) == 0x3a && UAT(object, 0x1fc, u8) & 0x80 && g_unk009c3c1c != 0 &&
+        UAT(WORLD, 0x130, AREADATA_s *) == g_unk009c3c1c) {
+        t = 1.0f - UAT(object, 0x980, f32) / UAT(object, 0x988, f32);
+        return NuSinApprox((i32)(t * 32768.0)) * UAT(UAT(UAT(object, 0x54, char *), 0x24, char *), 0xc4, f32);
+    }
+    return 0.0f;
+}
+
 f32 GetHoverPosY(GAMEOBJECT *object) {
     f32 offset;
     f32 height;
@@ -229,6 +331,102 @@ void FUN_004b89d0(GameObject_s *object, i32 reset) {
     NuVecNorm(&delta, &delta);
     NuVecScale(&delta, &delta, step);
     NuVecAdd(&UAT(object, 0x1314, nuvec_s), &UAT(object, 0x1314, nuvec_s), &delta);
+}
+
+struct Unk426f80Obj;
+i32 FUN_00422bb0(Unk426f80Obj *obj);
+void GameObjectNearFloor(GameObject_s *o, f32 range, f32 *distance);
+extern i32 g_unk00909b20;
+extern u32 g_unk0093312c;
+f32 FUN_004b8490(GameObject_s *object);
+
+struct MoveFlags128c {
+    u32 low : 23;
+    u32 airborne : 1;
+    u32 high : 8;
+};
+
+// from lb1 batman/move_unk.cpp
+void FUN_004b8c70(GameObject_s *go) {
+    GameObject_s *o = go;
+    UAT(o, 0x1288, u32) &= 0xf07fffef;
+    UAT(o, 0x128c, u32) &= 0xfefebf1f;
+    UAT(o, 0x1378, u32) &= 0xdfffffff;
+    UAT(o, 0x12a4, i8) = -1;
+    UAT(o, 0x12a5, i8) = -1;
+    UAT(o, 0x12a6, i8) = -1;
+    UAT(o, 0x12a2, u8) = 0;
+    UAT(o, 0x12a3, i8) = -1;
+    FUN_004b89d0(go, 0);
+    if ((UAT(o, 0x1378, u8) & 0x10) == 0) {
+        return;
+    }
+    UAT(o, 0x1288, u32) &= 0xffefffff;
+    UAT(o, 0x10cc, f32) = (f32)qrand() * (f64)(1.0f / 65535.0f) * 0.03f - 0.015f;
+    UAT(o, 0x10d0, f32) = (f32)qrand() * (f64)(1.0f / 65535.0f) * 0.03f - 0.015f;
+    UAT(o, 0x10d4, f32) = (f32)qrand() * (f64)(1.0f / 65535.0f) * 0.03f - 0.015f;
+    UAT(o, 0x1288, u32) &= 0xfffffffb;
+    UAT(o, 0x1174, void *) = NULL;
+    UAT(o, 0x116c, void *) = NULL;
+    UAT(o, 0x1170, void *) = NULL;
+    UAT(o, 0x1120, void *) = NULL;
+    if (UAT(o, 0x9c5, u8) != 0xa) {
+        UAT(o, 0x1288, u32) &= 0xfffff7ff;
+    }
+    UAT(o, 0x1288, u32) &= 0xfff7dfff;
+    UAT(o, 0x11e4, f32) = 0.0f;
+    UAT(o, 0x129a, u8) = 1;
+    UAT(o, 0xb50, void *) = NULL;
+    UAT(o, 0x12ad, i8) = -1;
+    UAT(o, 0x12ac, i8) = -1;
+    UAT(o, 0x12ab, i8) = -1;
+    UAT(o, 0x12aa, i8) = -1;
+    UAT(o, 0x4a, i16) = -1;
+    if ((UAT(UAT(o, 0x54, char *), 4, u32) & 0x8040) == 0) {
+        UAT(o, 0x1298, u8) = 0;
+    }
+    UAT(o, 0x128c, u32) &= 0xfffffffe;
+    if (UAT(o, 0x1264, i32) != -1) {
+        rtlDynamicEnable(UAT(o, 0x1264, i32), 0);
+    }
+    UAT(o, 0x128c, u32) &= 0xfffff6ff;
+    UAT(o, 0x1521, u8) = 0;
+    UAT(o, 0x128c, MoveFlags128c).airborne = UAT(o, 0x1240, f32) > 0.0f;
+    if (UAT(o, 0x9c5, u8) == 0x33) {
+        UAT(o, 0x118c, f32) = 0.0f;
+    } else if (UAT(o, 0x24d, u8) != 0) {
+        UAT(o, 0x118c, f32) = 0.2f;
+    } else if (UAT(o, 0x118c, f32) > 0.0f) {
+        UAT(o, 0x118c, f32) -= FRAMETIME;
+    }
+    if ((UAT(o, 0x1fc, u8) & 0x80) != 0 && FUN_004b8080(o) != 0) {
+        UAT(o, 0x14d4, f32) = 0.1f;
+    } else if (UAT(o, 0x14d4, f32) > 0.0f) {
+        UAT(o, 0x14d4, f32) -= FRAMETIME;
+    }
+    GameObjectNearFloor(go, 1.0f, &UAT(o, 0x11f0, f32));
+    UAT(o, 0x1208, f32) = FUN_004b8490(o);
+    if (UAT(UAT(UAT(o, 0x54, char *), 0x24, char *), 0x1a1, i8) != -1) {
+        if (UAT(o, 0x24c, i8) != -1 && Cheat_IsOn((i32)&g_unk00909b20)) {
+            UAT(o, 0x12a9, u8) = 0;
+        } else if (UAT(o, 0x24c, i8) != -1 && FUN_00422bb0((Unk426f80Obj *)go)) {
+            UAT(o, 0x12a9, u8) = 3;
+        } else {
+            UAT(o, 0x12a9, i8) = UAT(UAT(UAT(o, 0x54, char *), 0x24, char *), 0x1a1, i8);
+        }
+    } else {
+        UAT(o, 0x12a9, i8) = -1;
+    }
+    if ((UAT(UAT(o, 0x1114, char *), 4, u32) & g_unk0093312c) != 0) {
+        UAT(o, 0x1234, f32) += FRAMETIME;
+        UAT(o, 0x128c, u32) &= 0xfffd7fff;
+    } else {
+        if (UAT(o, 0x1234, f32) > 0.0f && UAT(o, 0x1234, f32) < 0.25f) {
+            UAT(o, 0x128c, u32) |= 0x100;
+        }
+        UAT(o, 0x128c, u32) &= 0xfffd7fff;
+        UAT(o, 0x1234, f32) = 0.0f;
+    }
 }
 
 struct GameObject_s {
@@ -3167,6 +3365,60 @@ void EatVictim(GameObject_s *o_) {
             o->f9cc &= ~0x40;
         }
     }
+}
+
+extern i32 g_unk00935584;
+extern f32 g_unk009c45fc;
+extern i16 g_unk009087b8;
+extern nuvec_s g_unk009334bc;
+u16 GamePad_InputAngle(GameObject_s *object, struct GAMEPAD_s *pad);
+
+// from lb1 batman/move_unk.cpp
+JObj *FUN_004be840(JObj *object, f32 range, i32 arc) {
+    f32 range2 = range * range;
+    nuvec_s forward;
+    nuvec_s delta;
+    f32 nearest_distance;
+    JObj *nearest;
+    JObj *target;
+    i32 i;
+    if (UAT(UAT(object, 0x1114, char *), 0x28, f32) > 0.0f) {
+        NuVecRotateY(&forward, &v001, GamePad_InputAngle((GameObject_s *)object, UAT(object, 0x1114, struct GAMEPAD_s *)));
+    }
+    nearest_distance = 1.0e8f;
+    nearest = NULL;
+    target = (JObj *)Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; ++i, target = (JObj *)((char *)target + 0x15b0)) {
+        if (target == object || (UAT(target, 0x1fc, u32) & 1) == 0 || (UAT(target, 0x1fc, u32) & 0x1000) == 0 ||
+            UAT(target, 0x257, u8) != 0 || (UAT(target, 0x1f8, u8) & 1) != 0 || UAT(target, 0x9c5, i8) == 0x3b ||
+            UAT(target, 0x9c5, i8) == 0x39 || UAT(target, 0x9c5, i8) == 0x3c ||
+            (UAT(UAT(UAT(target, 0x54, char *), 0x24, char *), 0xf0, u32) & 0x8000) != 0 ||
+            (CInfo[UAT(target, 0x9c5, i8)].flags & 0x8000) != 0 ||
+            (UAT(object, 0x1140, JObj *) != NULL && target == UAT(object, 0x1140, JObj *))) {
+            continue;
+        }
+        if (g_unk00935584 == 0 && (UAT(object, 0x1378, u32) & 0x1000) == 0 && (UAT(target, 0x1378, u32) & 0x1000) != 0 &&
+            UAT(object, 0x150c, i16) != g_unk009087b8) {
+            continue;
+        }
+        range = NuVecDistSqr(&UAT(target, 0x5c, nuvec_s), &UAT(object, 0x5c, nuvec_s), &delta);
+        if (range < range2 && !(UAT(UAT(object, 0x1114, char *), 0x28, f32) > 0.0f && forward.x * delta.x + forward.z * delta.z < 0.0f)) {
+            if (arc != 0) {
+                u16 angle = NuAtan2D(UAT(target, 0x5c, nuvec_s).x - UAT(object, 0x5c, nuvec_s).x,
+                                     UAT(target, 0x5c, nuvec_s).z - UAT(object, 0x5c, nuvec_s).z);
+                i32 difference = RotDiff(UAT(object, 0x5a, u16), angle);
+                if (difference < -arc || difference > arc) {
+                    continue;
+                }
+            }
+            if (range < nearest_distance) {
+                nearest = target;
+                nearest_distance = range;
+            }
+        }
+    }
+    g_unk009c45fc = nearest_distance;
+    return nearest;
 }
 
 extern i32 g_unk00acc978;

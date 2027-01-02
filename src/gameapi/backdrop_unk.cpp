@@ -587,7 +587,7 @@ f32 Unk_InlineUser_0040d010(f32 a, f32 b) {
     return NuFdiv(a, b);
 }
 
-i16 NuACos(f32 cos) {
+static i16 NuACos(f32 cos) {
     return 0x4000 - NuASin(cos);
 }
 
@@ -906,7 +906,10 @@ static f32 NuCosApprox(i32 angle) {
 }
 
 struct Unk_GameObject54_24 {
-    u8 pad0[0x19c - 0x0];
+    u8 pad0[0xf0 - 0x0];
+    u32 abilities; // 0xf0
+    u8 padf4[0x19b - 0xf4];
+    i8 throw_locator; // 0x19b
 };
 
 struct Unk_GameObject54 {
@@ -916,7 +919,8 @@ struct Unk_GameObject54 {
 };
 
 struct GameObject_s {
-    u8 pad0[0x50 - 0x0];
+    u8 pad0[0x8 - 0x0];
+    ANIMPACKET_s anim_packet; // 0x08
     struct CHARACTERMODEL_s *p50;
     Unk_GameObject54 *p54; // 0x54
     u8 pad58[0x5a - 0x58];
@@ -947,23 +951,48 @@ struct GameObject_s {
     }; // 0x1fc
 
     u8 pad200[0x24c - 0x200];
-    char b24c; // 0x24c
-    u8 pad24d[0x254 - 0x24d];
+    char b24c;       // 0x24c
+    u8 ground_flags; // 0x24d
+    u8 pad24e[0x254 - 0x24e];
     u8 b254; // 0x254
     u8 pad255[0x257 - 0x255];
     char b257; // 0x257
-    u8 pad258[0x9c5 - 0x258];
+    u8 pad258[0x980 - 0x258];
+    f32 context_timer; // 0x980
+    u8 pad984[0x988 - 0x984];
+    f32 context_duration; // 0x988
+    u8 pad98c[0x9ba - 0x98c];
+    i16 context_animation; // 0x9ba
+    u8 pad9bc[0x9c1 - 0x9bc];
+    u8 landing_followup; // 0x9c1
+    u8 pad9c2;
+    u8 context_phase; // 0x9c3
+    u8 pad9c4;
     char b9db; // 0x9c5
-    u8 pad9c6[0xb7c - 0x9c6];
+    u8 pad9c6[0x9cc - 0x9c6];
+    u32 context_variant_flags; // 0x9cc
+    u8 pad9d0[0xb7c - 0x9d0];
     void *pb94;
     numtx_s locator_matrices[20];
     u8 pad1080[0x10d8 - 0x1080];
     nuvec_s camera_screen_position;
-    u8 pad10e4[0x1130 - 0x10e4];
+    u8 pad10e4[0x1114 - 0x10e4];
+    struct GamePad_0040dd50 *pad; // 0x1114
+    u8 pad1118[0x1130 - 0x1118];
     struct BATARANG_s *batarang;
-    u8 pad1134[0x128c - 0x1134];
-    u8 b128c;
-    u8 pad128d[0x1370 - 0x128d];
+    u8 pad1134[0x1234 - 0x1134];
+    f32 f1234;
+    u8 pad1238[0x1288 - 0x1238];
+    u32 flags1288;
+
+    union {
+        u8 b128c;
+        u32 flags128c;
+    }; // 0x128c
+
+    u8 pad1290[0x12a2 - 0x1290];
+    u8 batarang_mode; // 0x12a2
+    u8 pad12a3[0x1370 - 0x12a3];
 
     union {
         u32 flags140c;
@@ -988,7 +1017,9 @@ struct GameObject_s {
 
     u8 pad1374[0x150c - 0x1374];
     i16 type15b0; // 0x150c
-    u8 pad150e[0x15b0 - 0x150e];
+    u8 pad150e[0x151d - 0x150e];
+    u8 batarang_count; // 0x151d
+    u8 pad151e[0x15b0 - 0x151e];
 };
 
 void HitRumble(GameObject_s *object);
@@ -1036,8 +1067,6 @@ struct WORLDINFO_s {
 
 i32 FUN_0040d7a0(WORLDINFO_s *w, char *obj, i32 a);
 extern WORLDINFO_s *WORLD;
-
-void FUN_0040dd50(char *object, i32 mode);
 
 struct BATARANG_s {               // size 0x11c
     BATARANG_TARGET_s targets[5]; // 0x00
@@ -1182,6 +1211,269 @@ DETONATOR_s *DetonatorSys_GetList(int *count);
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask);
 extern "C" i32 TerrainPlatId(void);
 i32 FUN_0040d670(Batarang40d670 *b, void *selected, i32 type);
+
+extern i32 g_unk009c48d4;
+
+struct Blowup_0040dff0 {
+    u8 pad0[0x4c];
+    nuvec_s screen_position; // 0x4c
+    nuvec_s mid_position;    // 0x58
+    u8 pad64[0xa0 - 0x64];
+    u32 flagsa0; // 0xa0
+    u32 flagsa4; // 0xa4
+    u8 pada8[0x10e - 0xa8];
+    i16 platform; // 0x10e
+    u8 pad110[0x128 - 0x110];
+};
+
+// from lb1 batman/unk_0040d270.cpp
+static i32 FUN_0040d4d0(WORLDINFO_s *world, GameObject_s *object, i32 automatic) {
+    nuvec_s delta;
+    BATARANG_s *batarang = object->batarang;
+    i32 selected_type = -1;
+    i32 platform = -1;
+    nuvec_s forward;
+    nuvec_s selected_position;
+    nuvec_s origin;
+    nuvec_s ray;
+    void *selected;
+    f32 selected_distance;
+    f32 nearest_distance;
+    f32 distance;
+    GameObject_s *first_object;
+    GameObject_s *nearest_object;
+    GameObject_s *candidate;
+    i32 i;
+    i32 count;
+    NuVecRotateY(&forward, &v001, (u16)object->facing_angle);
+    selected = 0;
+    selected_distance = 64.0f;
+    first_object = 0;
+    nearest_object = 0;
+    nearest_distance = 16.0f;
+    candidate = Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; ++i, ++candidate) {
+        i8 context;
+        if (!(candidate->flags1fc & 1) || !(candidate->flags1fc & 0x1000) || candidate->b257 != 0 ||
+            (CInfo[context = candidate->b9db].flags & 0x8000) || candidate->b254 == 0 || candidate == object || candidate->b24c != -1 ||
+            context == 0x3b || context == 0x39 || context == 0x3c) {
+            continue;
+        }
+        if ((object->flags1f8 & 0x10004) || !((candidate->flags1f8 ^ object->flags1f8) & 1)) {
+            continue;
+        }
+        if (FUN_0040d370((Group0040d370 *)batarang, (i32)candidate)) {
+            continue;
+        }
+        if (automatic != 0) {
+            distance = NuVecDistSqr(&candidate->v80, &object->v80, &delta);
+            if (!(delta.x * forward.x + delta.z * forward.z > 0.0)) {
+                continue;
+            }
+            if (distance < nearest_distance) {
+                nearest_distance = distance;
+                nearest_object = candidate;
+            }
+        } else {
+            if (Unk_Fabs_0040d4d0(candidate->camera_screen_position.x - batarang->aim.x) < 0.1f &&
+                Unk_Fabs_0040d4d0(candidate->camera_screen_position.y - batarang->aim.y) < 0.2f &&
+                NuVecDistSqr(&candidate->v80, &object->v80, &delta) < 64.0f) {
+                first_object = candidate;
+                break;
+            }
+        }
+    }
+    if (nearest_object != 0 && nearest_distance < 64.0f) {
+        selected_distance = nearest_distance;
+        first_object = nearest_object;
+    }
+    if (first_object != 0) {
+        selected = first_object;
+        selected_position.x = first_object->v80.x;
+        selected_type = 0;
+        platform = -1;
+        selected_position.y = (first_object->upper_position.y + first_object->v80.y) * 0.5;
+        selected_position.z = first_object->v80.z;
+    }
+    if (automatic == 0) {
+        DETONATOR_s *detonator = DetonatorSys_GetList(&count);
+        if (detonator != 0) {
+            for (i = 0; i < count; ++i, ++detonator) {
+                if (!(detonator->flags & 1) || !(detonator->flags & 2) || detonator->timer == 0.0f) {
+                    continue;
+                }
+                if (FUN_0040d370((Group0040d370 *)batarang, (i32)detonator)) {
+                    continue;
+                }
+                if (Unk_Fabs_0040d4d0(detonator->screen_x - batarang->aim.x) < 0.1f &&
+                    Unk_Fabs_0040d4d0(detonator->screen_y - batarang->aim.y) < 0.1f) {
+                    distance = NuVecDistSqr(&detonator->v0c, &object->v80, 0);
+                    if (distance < selected_distance) {
+                        selected_distance = distance;
+                        selected = detonator;
+                        selected_type = 1;
+                        selected_position = detonator->v0c;
+                        platform = -1;
+                    }
+                }
+            }
+        }
+    }
+    Blowup_0040dff0 *blowup = 0;
+    Blowup_0040dff0 *nearest_blowup = 0;
+    Blowup_0040dff0 *candidate_blowup = (Blowup_0040dff0 *)world->gizmo_blowups;
+    nearest_distance = 16.0f;
+    for (i = 0; i < world->gizmo_blowup_count; ++i, ++candidate_blowup) {
+        // the original tests the object-loop pointer here, not `object`
+        if (candidate->pb94) {
+            if (!(((u32 *)candidate->pb94)[i >> 5] & (1 << (i & 0x1f)))) {
+                continue;
+            }
+        } else {
+            if ((candidate_blowup->flagsa0 & 1) || !(candidate_blowup->flagsa0 & 0x800000) || !(candidate_blowup->flagsa0 & 0x4000) ||
+                !(candidate_blowup->flagsa0 & 0x8000) || !(candidate_blowup->flagsa4 & 1) ||
+                ((candidate_blowup->flagsa4 & 0x20) && g_unk009c48d4 == 0)) {
+                continue;
+            }
+        }
+        if (FUN_0040d370((Group0040d370 *)batarang, (i32)candidate_blowup)) {
+            continue;
+        }
+        if (automatic != 0) {
+            distance = NuVecDistSqr(&candidate_blowup->mid_position, &object->v80, &delta);
+            if (!(delta.x * forward.x + delta.z * forward.z > 0.0)) {
+                continue;
+            }
+            if (distance < nearest_distance) {
+                nearest_distance = distance;
+                nearest_blowup = candidate_blowup;
+            }
+        } else {
+            if (Unk_Fabs_0040d4d0(candidate_blowup->screen_position.x - batarang->aim.x) < 0.1f &&
+                Unk_Fabs_0040d4d0(candidate_blowup->screen_position.y - batarang->aim.y) < 0.1f &&
+                NuVecDistSqr(&candidate_blowup->mid_position, &object->v80, &delta) < selected_distance) {
+                blowup = candidate_blowup;
+                break;
+            }
+        }
+    }
+    if (nearest_blowup != 0 && nearest_distance < selected_distance) {
+        blowup = nearest_blowup;
+    }
+    if (blowup != 0) {
+        selected_position = blowup->mid_position;
+        selected = blowup;
+        selected_type = 2;
+        platform = blowup->platform;
+    }
+    if (selected != 0) {
+        origin.x = object->v80.x;
+        origin.y = (object->upper_position.y + object->v80.y) * 0.5;
+        origin.z = object->v80.z;
+        NuVecSub(&ray, &selected_position, &origin);
+        if (NewRayCastScaleYMask(&origin, &ray, 0.0f, 1.0f, 0, 0x1f) != 0 && (platform == -1 || TerrainPlatId() != platform)) {
+            return 0;
+        }
+        if (selected_type == -1) {
+            return 0;
+        }
+        if (BatarangAppendTarget((BATARANG_NATIVE *)batarang, selected, selected_type) == 2) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+i32 Unk_InlineUser_0040d4d0(WORLDINFO_s *world, GameObject_s *object, i32 automatic) {
+    return FUN_0040d4d0(world, object, automatic);
+}
+
+struct nupad_s;
+
+struct GamePad_0040dd50 {
+    nupad_s *pad;
+    u32 buttons_held;    // 0x04
+    u32 buttons_pressed; // 0x08
+    u8 pad0c[0x28 - 0xc];
+    f32 input_magnitude; // 0x28
+    f32 input_x;         // 0x2c
+    f32 input_y;         // 0x30
+};
+
+extern "C" void NewRumble(nupad_s *pad, f32 strength, i32 frames);
+
+// from lb1 batman/unk_0040d270.cpp
+void FUN_0040dd50(GameObject_s *object, i32 mode) {
+    object->batarang->owner = object;
+    object->batarang->active = 1;
+    object->batarang->current = 0;
+    object->batarang->flight_time = 0.0f;
+    object->batarang->velocity.x = NuSinApprox((u16)object->facing_angle) * 4.0;
+    object->batarang->velocity.y = object->velocity.y * 0.5;
+    object->batarang->velocity.z = NuCosApprox((u16)object->facing_angle) * 4.0;
+    NewRumble(object->pad->pad, 0.5f, 0);
+    object->batarang->position = object->v80;
+    if (object->b128c & 0x10) {
+        i32 joint = object->p54->p24->throw_locator;
+        if (joint != -1 && object->p50->points_of_interest[joint] != 0) {
+            object->batarang->position = *(nuvec_s *)&object->locator_matrices[joint].m30;
+        }
+    }
+    if (object->batarang->count == 0 && mode == 2) {
+        FUN_0040d4d0(WORLD, object, 1);
+        if (object->batarang->count == 0) {
+            object->batarang->targets[object->batarang->count].fallback_position.x =
+                NuSinApprox((u16)object->facing_angle) * 2.0f + object->v80.x;
+            object->batarang->targets[object->batarang->count].fallback_position.y = object->v80.y;
+            object->batarang->targets[object->batarang->count].fallback_position.z =
+                NuCosApprox((u16)object->facing_angle) * 2.0f + object->v80.z;
+            object->batarang->targets[object->batarang->count].object =
+                &object->batarang->targets[object->batarang->count].fallback_position;
+            object->batarang->targets[object->batarang->count].type = 3;
+            object->batarang->targets[object->batarang->count].lost = 0;
+            object->batarang->count++;
+        }
+    }
+}
+
+// from lb1 batman/unk_0040d270.cpp
+static i32 FUN_0040dff0(BATARANG_s *batarang, i32 index, nuvec_s *out) {
+    if (batarang->active != 0 && batarang->count > 0 && index == batarang->count) {
+        *out = batarang->owner->v80;
+        GameObject_s *owner = batarang->owner;
+        if (owner->b128c & 0x10) {
+            i32 joint = owner->p54->p24->throw_locator;
+            if (joint != -1 && owner->p50->points_of_interest[joint] != 0) {
+                *out = *(nuvec_s *)&owner->locator_matrices[joint].m30;
+            }
+        }
+        return 1;
+    }
+    if (index < batarang->count) {
+        BATARANG_TARGET_s *target = &batarang->targets[index];
+        if (target->type == 0) {
+            *out = ((GameObject_s *)target->object)->v80;
+            return 1;
+        }
+        if (target->type == 1) {
+            *out = ((DETONATOR_s *)target->object)->v0c;
+            return 1;
+        }
+        if (target->type == 2) {
+            *out = ((Blowup_0040dff0 *)target->object)->mid_position;
+            return 1;
+        }
+        if (target->type == 3) {
+            *out = *(nuvec_s *)target->object;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+i32 Unk_InlineUser_0040dff0(BATARANG_s *batarang, i32 index, nuvec_s *out) {
+    return FUN_0040dff0(batarang, index, out);
+}
 
 // from lb1 legogame/unk_0040d270.cpp
 static void FUN_0040e0f0(char *p) {

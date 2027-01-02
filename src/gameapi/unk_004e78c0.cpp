@@ -96,8 +96,8 @@ typedef struct SECURITYDOORTYPE_s {
     u8 parts[0x14];
     u8 pad1a[0x34 - 0x1a];
     nuvec_s guard_offset;
-    u8 pad40[0x44 - 0x40];
-    u32 flags; // 0x44
+    char *item_name; // 0x40, name of the player item that opens the door
+    u32 flags;       // 0x44
     u8 pad48[0x50 - 0x48];
     u16 use_animation; // 0x50
     i16 target_object;
@@ -139,6 +139,22 @@ i32 SecurityDoor_FindTypeIX(char *name) {
         }
     }
     return -1;
+}
+
+char *FUN_004e7110(i32 index) {
+    SECURITYDOORTYPE *type = SecurityDoorTypes;
+    for (i32 i = 0; type->name != NULL; type++, i++) {
+        if (i == index) {
+            SecurityDoorAlias aliases[] = {{"German", "Enemy"}, {"Arab", "Desert"}, {NULL}};
+            for (i32 a = 0; aliases[a].name != NULL; a++) {
+                if (NuStrICmp(type->name, aliases[a].name) == 0) {
+                    return aliases[a].type_name;
+                }
+            }
+            return type->name;
+        }
+    }
+    return NULL;
 }
 
 struct PosRotView {
@@ -630,6 +646,35 @@ void SecurityDoors_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
                     }
                 }
                 SecurityDoor_PlatsOnOff(door, door->visible);
+            }
+        }
+    }
+}
+
+struct PLAYERITEMTYPE_s;
+i16 PlayerItemType_FindIXFromName(char *name);
+PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
+i32 FUN_005d5550(nuvec_s *a, nuvec_s *b, nuvec_s *out);
+struct Unklb1x_5f3_520Res;
+Unklb1x_5f3_520Res *FUN_005d6dd0(i32 a, void *b, nuvec_s *c, void *d, void *e, i32 f, i32 g, void *h, f32 i);
+
+void FUN_004e8180(SECURITYDOOR_s *door) {
+    if (door != NULL) {
+        char **item = &SecurityDoorTypes[door->type].item_name;
+        if (SecurityDoorTypes[door->type].item_name != NULL) {
+            PLAYERITEMTYPE_s *type = PlayerItemType_FindFromIx(PlayerItemType_FindIXFromName(*item));
+            if (type != NULL) {
+                nuvec_s position;
+                nuvec_s direction;
+                numtx_s matrix;
+                i16 rotation;
+                SecurityDoor_GetCurrentPosAndYRot((PosRotView *)door, &position.x, &rotation);
+                NuMtxSetTranslation(&matrix, &position);
+                NuMtxPreRotateY(&matrix, (u16)rotation);
+                if (FUN_005d5550(&position, &door->target_position, &direction) == 0) {
+                    NuVecRotateY(&direction, &v001, (u16)rotation);
+                }
+                FUN_005d6dd0(0, &matrix, &direction, type, NULL, 2, 0, NULL, *(f32 *)((char *)type + 0x40));
             }
         }
     }

@@ -585,7 +585,7 @@ static void FUN_0058ce30(Unk58ce30Obj *a, Unk58ce30Obj *b) {
     if (a->bit1 && !b->bit1) {
         u = NuSinApprox(angle) * 4.0;
         b->f68 = u;
-        v = NuSinApprox(angle + 0x4000) * 4.0;
+        v = NuCosApprox(angle) * 4.0;
         b->f70 = v;
         b->f200 = u;
         b->f208 = v;
@@ -594,7 +594,7 @@ static void FUN_0058ce30(Unk58ce30Obj *a, Unk58ce30Obj *b) {
     } else if (!a->bit1 && b->bit1) {
         u = NuSinApprox(angle) * 4.0;
         a->f68 = u;
-        v = NuSinApprox(angle + 0x4000) * 4.0;
+        v = NuCosApprox(angle) * 4.0;
         a->f70 = v;
         a->f200 = u;
         a->f208 = v;
@@ -603,7 +603,7 @@ static void FUN_0058ce30(Unk58ce30Obj *a, Unk58ce30Obj *b) {
     } else {
         v = NuSinApprox(angle) * 2.0f;
         a->f68 = v;
-        u = NuSinApprox(angle + 0x4000) * 2.0f;
+        u = NuCosApprox(angle) * 2.0f;
         a->f70 = u;
         a->f200 = v;
         a->f208 = u;
@@ -850,7 +850,7 @@ i32 FUN_lb1x00597080(APIOBJECT_s *first_api, APIOBJECT_s *second_api) {
         u16 angle = (u16)(i32)((dx == 0.0f && dz == 0.0f) ? NuRandFloat() * 65536.0 : NuAtan2D(dx, dz));
         NUVEC push;
         push.x = NuSinApprox(angle) * 1.5;
-        push.z = NuSinApprox(angle + 0x4000) * 1.5;
+        push.z = NuCosApprox(angle) * 1.5;
         if (!second->dont_push) {
             second->velocity.x = g_unklb1x00a9473c(second->velocity.x, push.x, 10.0f);
             second->velocity.z = g_unklb1x00a9473c(second->velocity.z, push.z, 10.0f);

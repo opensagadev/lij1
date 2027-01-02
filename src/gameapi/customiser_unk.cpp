@@ -1080,6 +1080,177 @@ void FUN_005f3c50(CustModelRef005f3c50 *list, variptr_u *buf, variptr_u buf_end)
     g_unk00accd1c = 1;
 }
 
+struct CustomiserPiece005f3f00 { // size 0x28
+    char *name;
+    i16 character_id;
+    i16 icon_character_id;
+    i16 weapon_model;
+    i16 part_slots[3];
+    i8 bonus_group;
+    i8 variant;
+    u16 flags; // 0x12
+    u32 name_flags_a;
+    u32 name_flags_b;
+    u8 pad1c[0x28 - 0x1c];
+};
+
+struct CustomiserAnim005f3f00 { // size 0x48, ANIMPACKET_s
+    u8 pad0[0x36];
+    i16 animation;           // 0x36
+    i16 previous_animation;  // 0x38
+    i16 requested_animation; // 0x3a
+    u8 pad3c[0x48 - 0x3c];
+};
+
+// What g_unk00936660 points at.
+struct CustomiserData005f3f00 { // size 0xe00
+    CustCategory005f3c50 *categories[10];
+    CustomiserPiece005f3f00 *piece_sets[10]; // 0x28
+    i32 piece_counts[10];                    // 0x50
+    i16 character_ids[2];                    // 0x78
+    CustomiserAnim005f3f00 animations[2];    // 0x7c
+    i32 texture_ids[2][10];                  // 0x10c
+    i8 locator_indices[12];                  // 0x15c
+    i8 layer_indices[12];                    // 0x168
+    numtx_s locators[2][20];                 // 0x174
+    u8 states[2];                            // 0xb74
+    u8 padb76[0xb78 - 0xb76];
+    f32 times[2]; // 0xb78
+    u8 padb80[0xd60 - 0xb80];
+    i16 default_pieces[2][10]; // 0xd60
+    f32 x_offsets[10];         // 0xd88
+    f32 y_offsets[10];         // 0xdb0
+    f32 z_offsets[10];         // 0xdd8
+};
+
+struct CustomiserSlot005f3f00 { // size 0x38, CUSTOMISERSLOT_s
+    u16 pieces[10];
+    u8 pad14[0x36 - 0x14];
+    u8 has_hat; // 0x36
+    u8 pad37;
+};
+
+struct CharConfig005f3f00 {
+    u8 pad0[0x196];
+    i8 head_locator; // 0x196
+    u8 pad197[0x19a - 0x197];
+    i8 hat_locator; // 0x19a
+};
+
+struct CharEntry005f3f00 {
+    u8 pad0[0x24];
+    CharConfig005f3f00 *config; // 0x24
+};
+
+struct CharModel005f3f00 {
+    u8 pad0[0x14];
+    i32 points_of_interest[1]; // 0x14
+};
+
+struct Object005f3f00 {
+    u8 pad0[0x50];
+    CharModel005f3f00 *model; // 0x50
+    CharEntry005f3f00 *entry; // 0x54
+    u8 pad58[0xb80 - 0x58];
+    numtx_s locator_matrices[1]; // 0xb80
+    u8 padbc0[0x14ac - 0xbc0];
+    f32 reflect_plane; // 0x14ac
+    u8 pad14b0[0x14d8 - 0x14b0];
+    void *hat; // 0x14d8
+    u8 pad14dc[0x150c - 0x14dc];
+    i16 character_id; // 0x150c
+    u8 pad150e[0x151f - 0x150e];
+    u8 reflection_axis;   // 0x151f
+    u8 reflection_active; // 0x1520
+};
+
+struct Level005f3f00 {
+    u8 pad0[0xd0];
+    f32 reflect_y; // 0xd0
+};
+
+struct World005f3f00 {
+    u8 pad0[0x12c];
+    Level005f3f00 *level; // 0x12c
+    u8 pad130[0x2ac4 - 0x130];
+    void *rtl_set; // 0x2ac4
+    u8 pad2ac8[0x5224 - 0x2ac8];
+    CustResource005f3c50 *resources[10]; // 0x5224
+};
+
+i32 Hub_AnyCustomiserSlotState2(void);
+i32 NuSpecialExistsFn(nuhspecial_s *special);
+i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *mtx);
+i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane, numtx_s *out);
+extern "C" void NuRndrStartReflectionRender(i32 value);
+extern "C" void NuRndrEndReflectionRender(void);
+
+// from lb1 gameapi/customiser_unk.cpp
+void FUN_005f3f00(GameObject_s *object, numtx_s *matrices) {
+    Object005f3f00 *obj = (Object005f3f00 *)object;
+    CharConfig005f3f00 *config = obj->entry->config;
+    i32 side;
+    i32 cat;
+    CustomiserData005f3f00 *chars = (CustomiserData005f3f00 *)g_unk00936660;
+    if (chars != NULL) {
+        side = obj->character_id != chars->character_ids[0];
+        for (cat = 0; cat < 10; cat++) {
+            i32 joint;
+            CustResource005f3c50 *res;
+            if (Hub_AnyCustomiserSlotState2()) {
+                res = &((World005f3f00 *)WORLD)->resources[cat][((CustomiserSlot005f3f00 *)Unk_005f2b40(side, 0))->pieces[cat]];
+            } else {
+                res = (CustResource005f3c50 *)&g_unk00acc9f8[side][cat];
+            }
+            if (cat == 0) {
+                joint = config->hat_locator;
+            } else if (cat == 2 || cat == 1) {
+                joint = config->head_locator;
+            } else {
+                continue;
+            }
+            if ((joint == -1 || obj->model->points_of_interest[joint] != 0) && chars->piece_counts[cat] > 0 && cat != 3) {
+                if (cat == 0) {
+                    CustomiserSlot005f3f00 *slot = (CustomiserSlot005f3f00 *)Unk_005f2b40(side, 0);
+                    if (slot->has_hat == 0) {
+                        continue;
+                    }
+                    if ((chars->piece_sets[0][slot->pieces[0]].flags & 0x20) != 0) {
+                        continue;
+                    }
+                    if ((chars->piece_sets[2][slot->pieces[2]].flags & 1) != 0) {
+                        continue;
+                    }
+                    if (obj->hat != NULL) {
+                        continue;
+                    }
+                } else if (cat == 1) {
+                    if (((CustomiserSlot005f3f00 *)Unk_005f2b40(side, 0))->has_hat != 0) {
+                        continue;
+                    }
+                }
+                if (NuSpecialExistsFn(&res->special) != 0) {
+                    numtx_s draw;
+                    numtx_s reflection;
+                    if (matrices != NULL) {
+                        draw = matrices[joint];
+                    } else {
+                        draw = obj->locator_matrices[joint];
+                    }
+                    NuSpecialDrawAt(&res->special, &draw);
+                    if (obj->reflection_active != 0 && MatrixReflection(&draw, obj->reflection_axis, obj->reflect_plane,
+                                                                        ((World005f3f00 *)WORLD)->level->reflect_y, &reflection) != 0) {
+                        NuRndrStartReflectionRender(0);
+                        NuSpecialDrawAt(&res->special, &reflection);
+                        NuRndrEndReflectionRender();
+                    }
+                }
+                chars = (CustomiserData005f3f00 *)g_unk00936660;
+            }
+        }
+    }
+}
+
 struct CustApiChars611070 {
     char pad0[0x1c];
     i16 *tab;
@@ -1570,6 +1741,202 @@ i32 FUN_005f4eb0(void) {
     return near_stand[0] || near_stand[1];
 }
 
+struct CustomiserInternal005f5050 {
+    void GetModes(i32 *side, i32 *count);
+    void UpdateCustomPieceAnim(void *anim, u16 minimum, u16 maximum);
+};
+
+struct CharModel005f5050 {
+    u8 pad0[3];
+    u8 loaded;                        // 0x03
+    CustMaterials005f3c50 *hierarchy; // 0x04
+    u8 pad8[0x14 - 0x8];
+    i32 points_of_interest[1]; // 0x14
+};
+
+struct CustomiserItem005f5050 { // PLAYERITEMTYPE_s
+    u8 pad0[0x50];
+    i16 locator; // 0x50
+    u8 pad52[0x60 - 0x52];
+    i32 rotation[3]; // 0x60, NuAngVecUnk
+    u8 pad6c[0xc2 - 0x6c];
+    i16 animation; // 0xc2
+    u8 padc4[0xf4 - 0xc4];
+    nuhspecial_s special; // 0xf4
+};
+
+extern u16 g_unk0093673c[2];
+extern u16 g_unk00936744[2];
+extern f32 g_unk00936684;
+extern nuvec_s g_unk00accd28[2];
+extern nuvec_s g_unk00accd40[2];
+extern "C" f32 SeekLinearF(f32 value, f32 target, f32 rate);
+extern "C" f32 SeekValF(f32 value, f32 target, f32 rate);
+extern "C" i32 UpdateAnimPacket(void *model, void *packet, f32 a, f32 b, f32 c, f32 d);
+i32 Unk_JumpSlotFromId(i32 id, i32 *out);
+extern "C" f32 FRAMETIME;
+extern "C" i32 GetMenuID(void);
+void PushAway(nuvec_s *position, f32 radius, i32 a, i32 b, i32 c, i32 d, f32 strength, i32 flags);
+
+// from lb1 gameapi/customiser_unk.cpp
+void FUN_005f5050(CustomiserOwnerView *world) {
+    CustomiserData005f3f00 *chars = (CustomiserData005f3f00 *)g_unk00936660;
+    i32 x_step = (i32)(FRAMETIME * 12379.0);
+    i32 z_step = (i32)(FRAMETIME * 10376.0);
+    i32 active_side;
+    i32 active_count;
+    i32 side;
+    i32 cat;
+    i32 i;
+    if (g_unk00accd1c != 2 || chars == NULL) {
+        return;
+    }
+    if (CustomiserEntryLoaded(world) == 0) {
+        return;
+    }
+    ((CustomiserInternal005f5050 *)&g_unk00936660)->GetModes(&active_side, &active_count);
+    for (side = 0; side < 2; side++) {
+        CharModel005f5050 *model;
+        g_unk0093673c[side] += x_step;
+        g_unk00936744[side] += z_step;
+        ((CustomiserInternal005f5050 *)&g_unk00936660)->UpdateCustomPieceAnim(&g_unk00acccf0[side], 0xd556, 0x2aaa);
+        ((CustomiserInternal005f5050 *)&g_unk00936660)->UpdateCustomPieceAnim(&g_unk00acc9d0[side], 0x1555, 0x4000);
+        ((CustomiserInternal005f5050 *)&g_unk00936660)->UpdateCustomPieceAnim(&g_unk00acccc8[side], 0xe000, 0x4000);
+        g_unk00accd28[side].x =
+            SeekValF(g_unk00accd28[side].x,
+                     ((CustomiserSlot005f3f00 *)g_unk00909c80)[side].has_hat != 0 ? g_unk009365a0 * (2.0 * 0.4f) : 0.0, 10.0f);
+        g_unk00accd40[side].x =
+            SeekValF(g_unk00accd40[side].x,
+                     ((CustomiserSlot005f3f00 *)g_unk00909c80)[side].has_hat == 0 ? g_unk009365ac * (2.0 * 0.4f) : 0.0, 10.0f);
+        g_unk00936694[side] += FRAMETIME;
+        model = (CharModel005f5050 *)APICharacterLoaded(chars->character_ids[side]);
+        if (model != NULL && model->loaded != 0) {
+            Unk_JumpSlotFromId(chars->piece_sets[3][((CustomiserSlot005f3f00 *)g_unk00909c80)[side].pieces[3]].weapon_model, 0);
+            if (chars->states[side] > 0) {
+                chars->states[side]--;
+            }
+            ((CustomiserData005f3f00 *)g_unk00936660)->animations[side].previous_animation =
+                ((CustomiserData005f3f00 *)g_unk00936660)->animations[side].animation;
+            CustomiserItem005f5050 *item = (CustomiserItem005f5050 *)FUN_005f3320(side);
+            if (item != NULL) {
+                ((CustomiserData005f3f00 *)g_unk00936660)->animations[side].requested_animation = item->animation;
+            }
+            UpdateAnimPacket(model, &chars->animations[side], FRAMETIME * 30.0, 0.0f, FRAMETIME, 0.0f);
+            for (cat = 0; cat < 10; cat++) {
+                CustResource005f3c50 *resource = ((World005f3f00 *)world)->resources[cat];
+                if (resource == NULL || chars->piece_counts[cat] <= 0) {
+                    continue;
+                }
+                if (chars->categories[cat]->uses_special != 0 || chars->categories[cat]->material_tag == -1) {
+                    continue;
+                }
+                resource += ((CustomiserSlot005f3f00 *)Unk_005f2b40(side, 0))->pieces[cat];
+                if (resource->tex == 0) {
+                    continue;
+                }
+                for (i = 0; i < model->hierarchy->material_count; i++) {
+                    if (model->hierarchy->materials[i]->tag == chars->categories[cat]->material_tag &&
+                        model->hierarchy->materials[i]->tex_id != resource->tex) {
+                        if (chars->texture_ids[side][cat] == -1) {
+                            chars->texture_ids[side][cat] = model->hierarchy->materials[i]->tex_id;
+                        }
+                        model->hierarchy->materials[i]->tex_id = (i16)resource->tex;
+                        NuMtlUpdate((numtl_s *)model->hierarchy->materials[i]);
+                    }
+                }
+            }
+        }
+        if (g_unk_936664[side] != 2) {
+            PushAway(&g_unk00936724[side], 0.5f, 0, 0, 0, 0, 2.5f, 5);
+        }
+    }
+    g_unk00936684 = SeekLinearF(g_unk00936684, GetMenuID() == g_unk00936514 && g_unk00936690 == 0 ? 1.0f : 0.0f, FRAMETIME * 1.5);
+}
+
+struct CharConfig005f5bd0 {
+    u8 pad0[0xf0];
+    u32 special_flags; // 0xf0
+    u8 padf4[0xf8 - 0xf4];
+    u32 flagsf8; // 0xf8
+    u8 padfc[0x104 - 0xfc];
+    u32 layer_mask;         // 0x104
+    u32 layer_mask_medium;  // 0x108
+    u32 layer_mask_low;     // 0x10c
+    u32 layer_mask_special; // 0x110
+    u32 layer_mask_dead;    // 0x114
+    u8 pad118[0x16e - 0x118];
+    i16 default_item; // 0x16e
+    u8 pad170[0x1c9 - 0x170];
+    i8 security_access; // 0x1c9
+};
+
+struct CharData005f5bd0 { // size 0x48, CHARACTERDATA
+    u8 pad0[4];
+    u32 model_flags; // 0x04
+    u8 pad8[0x16 - 0x8];
+    i16 icon_model; // 0x16
+    u8 pad18[0x24 - 0x18];
+    CharConfig005f5bd0 *config; // 0x24
+    u8 pad28[0x48 - 0x28];
+};
+
+struct CustomiserInternal005f5bd0 {
+    u32 FUN_0064b120(CustomiserSlot005f3f00 *slot, i32 selected, void *config, i32 pass);
+};
+
+// from lb1 gameapi/customiser_unk.cpp
+void FUN_005f5bd0(void) {
+    CustomiserData005f3f00 *chars = (CustomiserData005f3f00 *)g_unk00936660;
+    CustomiserSlot005f3f00 *slot = (CustomiserSlot005f3f00 *)g_unk00909c80;
+    i32 side;
+    if (chars != NULL) {
+        for (side = 0; side < 2; side++, slot++) {
+            i32 id = chars->character_ids[side];
+            if (id != -1) {
+                CharData005f5bd0 *data = &((CharData005f5bd0 *)CDataList)[id];
+                CharConfig005f5bd0 *config = data->config;
+                i32 cat;
+                i32 base;
+                config->flagsf8 |= 0x80000000;
+                config->special_flags = 0;
+                base = chars->piece_sets[0][slot->pieces[0]].icon_character_id;
+                config->security_access = base >= 0 ? ((CharData005f5bd0 *)CDataList)[base].config->security_access : -1;
+                u32 mask = ((CustomiserInternal005f5bd0 *)&g_unk00936660)->FUN_0064b120(slot, -1, config, 0);
+                config->layer_mask |= mask;
+                config->layer_mask_medium |= mask;
+                config->layer_mask_low |= mask;
+                config->layer_mask_special |= mask;
+                config->layer_mask_dead |= mask;
+                data->model_flags &= 3;
+                for (cat = 0; cat < 10; cat++) {
+                    if (chars->piece_counts[cat] > 0) {
+                        if (cat != 0 || (chars->piece_sets[2][slot->pieces[2]].flags & 1) == 0) {
+                            data->model_flags |= chars->piece_sets[cat][slot->pieces[cat]].name_flags_a;
+                        }
+                        if ((data->model_flags & 0x80) != 0) {
+                            data->model_flags |= 0x10000000;
+                        }
+                        config->special_flags |= chars->piece_sets[cat][slot->pieces[cat]].name_flags_b | 0x10000000;
+                    }
+                }
+                if ((chars->piece_sets[2][slot->pieces[2]].flags & 1) != 0) {
+                    config->special_flags |= 0x10;
+                }
+                CustomiserPiece005f3f00 *piece =
+                    &((CustomiserData005f3f00 *)g_unk00936660)->piece_sets[3][((CustomiserSlot005f3f00 *)g_unk00909c80)[side].pieces[3]];
+                config->default_item = PlayerItemType_FindIXFromName(piece->name);
+            }
+        }
+        for (side = 0; side < 2; side++) {
+            CustomiserData005f3f00 *icons = (CustomiserData005f3f00 *)g_unk00936660;
+            if (icons != NULL) {
+                ((CharData005f5bd0 *)CDataList)[icons->character_ids[side]].icon_model =
+                    ((CustomiserInternal005f4b40 *)&g_unk00936660)->FUN_0064bef0(side);
+            }
+        }
+    }
+}
+
 struct CustomiserModel {
     char pad0[3];
     u8 loaded;
@@ -2032,6 +2399,42 @@ void Customiser::MenuSaveAndExit() {
         return;
     }
     MenuEnd();
+}
+
+extern f32 g_unk009367d8;
+
+struct CustomiserInternal005f5fe0 {
+    void FUN_0064bfa0(i32 i);
+    void FUN_0064d020();
+};
+
+struct CustomiserTail005f5fe0 {
+    u8 pad0[0xb0];
+    i32 quit[2];   // 0xb0
+    i32 select[2]; // 0xb8
+};
+
+// from lb1 gameapi/customiser_unk.cpp
+void FUN_005f5fe0(f32 *timer) {
+    CustomiserTail005f5fe0 *obj = (CustomiserTail005f5fe0 *)&g_unk00936660;
+    if (*timer > g_unk009367d8) {
+        ((CustomiserInternal005f5fe0 *)obj)->FUN_0064d020();
+    }
+    i32 quit1 = obj->quit[1];
+    i32 quit0 = obj->quit[0];
+    if ((FUN_005f2a60() && quit0 == 1 && quit1 == 1) || (!FUN_005f2a60() && (quit0 || quit1))) {
+        Customiser::MenuSaveAndExit();
+    }
+    if ((FUN_005f2a60() && obj->select[0] == 1 && obj->select[1] == 1) || (!FUN_005f2a60() && (obj->select[0] || obj->select[1]))) {
+        if (obj->select[0] != 0 && g_unk_936664[0] != 2) {
+            obj->select[0] = 0;
+            ((CustomiserInternal005f5fe0 *)obj)->FUN_0064bfa0(0);
+        }
+        if (obj->select[1] != 0 && g_unk_936664[1] != 2) {
+            obj->select[1] = 0;
+            ((CustomiserInternal005f5fe0 *)obj)->FUN_0064bfa0(1);
+        }
+    }
 }
 
 struct CustItem005f60b0 {

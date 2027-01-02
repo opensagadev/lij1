@@ -664,6 +664,424 @@ struct MGO_Obj_s {
 
 #define MGO_SYS ((MGO_Sys_s *)WORLD->aiSys2bf8)
 
+struct RemoveRow_004360e0 { // size 0x38
+    u8 pad0[0x31];
+    u8 is_alive; // 0x31
+    u8 pad32[0x38 - 0x32];
+};
+
+struct RemoveGroup_004360e0 {
+    GameObject_s **leader; // 0x0
+    u8 pad4[0x7 - 0x4];
+    u8 member_count; // 0x7
+    u8 pad8[0xc - 0x8];
+    GameObject_s **members[16]; // 0xc
+    u32 member_is_alive;        // 0x4c
+    u32 flags;                  // 0x50
+    RemoveRow_004360e0 rows[4]; // 0x54
+};
+
+struct ProcessConfig_004360e0 {
+    u8 pad0[0x14 - 0x0];
+    u8 icon_special[0xc]; // 0x14
+    u8 pad20[0x17d - 0x20];
+    u8 shield_hit_points; // 0x17d
+};
+
+struct ProcessCharacter_004360e0 {
+    u8 pad0[0x24 - 0x0];
+    ProcessConfig_004360e0 *game_character; // 0x24
+};
+
+struct ProcessObject_004360e0 {
+    u8 pad0[0x54 - 0x0];
+    ProcessCharacter_004360e0 *character; // 0x54
+    u16 yaw58;                            // 0x58
+    u16 facing_angle;                     // 0x5a
+    nuvec_s position;                     // 0x5c
+    nuvec_s velocity;                     // 0x68
+    u8 pad74[0x1e8 - 0x74];
+    u64 collide_mask; // 0x1e8
+    u64 collide_with; // 0x1f0
+    u32 flags1f8;     // 0x1f8
+
+    union {
+        u32 flags1fc;
+
+        struct {
+            u32 : 13;
+            u32 b1fc_13 : 1;
+        };
+    }; // 0x1fc
+
+    u8 pad200[0x246 - 0x200];
+    u16 u246; // 0x246
+    u8 pad248[0x24c - 0x248];
+    i8 player_index; // 0x24c
+    u8 pad24d[0x257 - 0x24d];
+    u8 dead; // 0x257
+    u8 pad258;
+    u8 index; // 0x259
+    u8 pad25a[0x270 - 0x25a];
+    u64 mask270;   // 0x270
+    u64 area_mask; // 0x278
+    u8 pad280[0x290 - 0x280];
+    u8 process290[0xa8]; // 0x290
+    void *ai_locator;    // 0x338
+    u8 pad33c[0x344 - 0x33c];
+    u8 creature_set; // 0x344
+    u8 pad345[0x3c8 - 0x345];
+    u8 creature_index; // 0x3c8
+    u8 pad3c9[0x3ce - 0x3c9];
+    u8 reset_mode; // 0x3ce
+    u8 pad3cf[0x3d4 - 0x3cf];
+    RemoveGroup_004360e0 *group; // 0x3d4
+    u8 group_member_index;       // 0x3d8
+    u8 pad3d9[0x444 - 0x3d9];
+    void *respawn_locator; // 0x444
+    u8 pad448[0x494 - 0x448];
+    u32 respawn_count; // 0x494
+    f32 spawn_delay;   // 0x498
+    u8 pad49c[0x9c5 - 0x49c];
+    i8 context; // 0x9c5
+    u8 pad9c6[0x1134 - 0x9c6];
+    struct TORPEDOPACKET_s *torpedo; // 0x1134
+    u8 pad1138[0x1140 - 0x1138];
+    ProcessObject_004360e0 *rider;         // 0x1140
+    ProcessObject_004360e0 *last_takeover; // 0x1144
+    u8 pad1148[0x129d - 0x1148];
+    u8 shield_hitpoints; // 0x129d
+    u8 shield_state;     // 0x129e
+    u8 pad129f[0x1328 - 0x129f];
+    void (*tag_callback)(ProcessObject_004360e0 *); // 0x1328
+    u8 pad132c[0x1330 - 0x132c];
+    u64 mask1330; // 0x1330
+    u64 mask1338; // 0x1338
+    u8 pad1340[0x1370 - 0x1340];
+
+    union {
+        u32 flags1370;
+
+        struct {
+            u32 : 22;
+            u32 respawnable : 1;
+            u32 respawn_at_origin : 1;
+        };
+    }; // 0x1370
+
+    u32 flags1374; // 0x1374
+    u8 pad1378[0x1498 - 0x1378];
+    f32 f1498; // 0x1498
+    u8 pad149c[0x14a0 - 0x149c];
+    f32 death_timer;        // 0x14a0
+    f32 death_delay;        // 0x14a4
+    f32 invulnerable_timer; // 0x14a8
+    u8 pad14ac[0x14d8 - 0x14ac];
+    ProcessCharacter_004360e0 *hat; // 0x14d8
+    u8 pad14dc[0x1522 - 0x14dc];
+    u8 hitpoints;  // 0x1522
+    u8 current_hp; // 0x1523
+    u8 pad1524[0x15b0 - 0x1524];
+};
+
+struct ProcessWorld_004360e0 {
+    u8 pad0[0x12c];
+    struct LEVELDATA_s *current_level; // 0x12c
+    u8 pad130[0x2bc4 - 0x130];
+    MGO_Sys_s *ai_sys; // 0x2bc4
+};
+
+struct AIPACKET_s;
+struct AISCRIPTPROCESS_s;
+struct GAMECAMERA_s;
+struct TORPEDOPACKET_s;
+extern "C" i32 HIGHGAMEOBJECT;
+extern u8 aicreature_sets_alive[16];
+extern "C" GameObject_s *player;
+extern u8 g_unk009a5689;
+extern i32 g_unk00acd53c;
+extern LEVELDATA_s *g_unk009c3b3c;
+extern i32 disable_narrow_socks;
+void AiClear144(void *group);
+void FreeTorpedoPacket(TORPEDOPACKET_s **packet);
+void RemoveGameObject(GameObject_s *object, i32 mode);
+void AIScriptProcess(AISYS_s *system, GameObject_s *object, AIPACKET_s *packet, AISCRIPTPROCESS_s *process, f32 elapsed);
+extern "C" void ResetAICreature(GameObject_s *object, AISYS_s *system);
+void SetToLastSafePos(GameObject_s *object);
+void GameObjectOrigin(GameObject_s *object);
+extern "C" void ResetPlayerMoves(GameObject_s *object);
+void AISysGetCharacterPathPos(AISYS_s *system, GameObject_s *object, AIPACKET_s *packet, i32 checks, i32 ground);
+void Obj_GetSlotPos_004a5e10(GameObject_s *object, nuvec_s *position);
+void TakeOverGameObject(GameObject_s *rider, GameObject_s *vehicle, i32 blend_camera, i32 immediate);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+
+// from lb1 batman/players_unk.cpp
+void FUN_004360e0(void) {
+    i32 i;
+    i32 j;
+    ProcessObject_004360e0 *object = (ProcessObject_004360e0 *)Obj;
+    memset(aicreature_sets_alive, 0, sizeof(aicreature_sets_alive));
+    for (i = 0; i < HIGHGAMEOBJECT; ++i) {
+        ProcessObject_004360e0 *candidate = &object[i];
+        if ((candidate->flags1fc & 0x1000) != 0 && candidate->dead == 0 && candidate->creature_set != 0) {
+            ++aicreature_sets_alive[candidate->creature_set - 1];
+        }
+    }
+    for (i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+        if ((object->flags1fc & 1) == 0) {
+            continue;
+        }
+        if ((object->flags1f8 & 0x40000) == 0) {
+            if ((object->flags1fc & 0x1000) == 0) {
+                if (object->creature_index == 0xff) {
+                    if (object->reset_mode == 1) {
+                        object->spawn_delay -= FRAMETIME;
+                        if (object->spawn_delay <= 0.0f) {
+                            object->flags1fc |= 0x1000;
+                            object->spawn_delay = 0.0f;
+                            object->reset_mode = 2;
+                        }
+                    } else if (object->reset_mode != 3) {
+                        if ((object->flags1f8 & 0x4000) == 0) {
+                            if (object->group) {
+                                i32 alive = 0;
+                                i32 j;
+                                for (j = 0; j < 4; ++j) {
+                                    if (object->group->rows[j].is_alive) {
+                                        alive = 1;
+                                        break;
+                                    }
+                                }
+                                if (!alive) {
+                                    AiClear144(object->group);
+                                } else {
+                                    for (j = 0; j < object->group->member_count; ++j) {
+                                        if (object->group->members[j] == (GameObject_s **)object) {
+                                            object->group->members[j] = 0;
+                                        }
+                                    }
+                                }
+                            }
+                            FreeTorpedoPacket(&object->torpedo);
+                            RemoveGameObject((GameObject_s *)object, 1);
+                        } else {
+                            AIScriptProcess((AISYS_s *)((ProcessWorld_004360e0 *)WORLD)->ai_sys, (GameObject_s *)object,
+                                            (AIPACKET_s *)object->process290, (AISCRIPTPROCESS_s *)object->process290, FRAMETIME);
+                        }
+                    }
+                } else {
+                    MGO_Sys_s *system = ((ProcessWorld_004360e0 *)WORLD)->ai_sys;
+                    MGO_Creature_s *creature = &system->creatures[object->creature_index];
+                    switch (object->reset_mode) {
+                        case 0:
+                            switch (creature->activation_type) {
+                                case 0:
+                                    if (g_unk009a5689 >= creature->activation_difficulty) {
+                                        ResetAICreature((GameObject_s *)object, (AISYS_s *)system);
+                                    } else {
+                                        object->reset_mode = 4;
+                                    }
+                                    break;
+                                case 1:
+                                    if (creature->activate_area != 0) {
+                                        if (player != 0) {
+                                            i32 area = creature->activate_area - system->areas;
+                                            u64 mask = (u64)1 << area;
+                                            if ((((ProcessObject_004360e0 *)player)->area_mask & mask) != 0) {
+                                                if (g_unk009a5689 >= creature->activation_difficulty) {
+                                                    if (creature->count > 1 && creature->start_stagger > 0.0f &&
+                                                        object->group_member_index != 0) {
+                                                        object->spawn_delay = (f32)object->group_member_index * creature->start_stagger;
+                                                        object->reset_mode = 1;
+                                                    } else {
+                                                        ResetAICreature((GameObject_s *)object, (AISYS_s *)system);
+                                                    }
+                                                } else {
+                                                    object->reset_mode = 4;
+                                                }
+                                            }
+                                        }
+                                    } else {
+                                        creature->activation_type = 0;
+                                    }
+                                    break;
+                                case 2:
+                                    if (g_unk009a5689 >= creature->activation_difficulty) {
+                                        AIScriptProcess((AISYS_s *)system, (GameObject_s *)object, (AIPACKET_s *)object->process290,
+                                                        (AISCRIPTPROCESS_s *)object->process290, FRAMETIME);
+                                    }
+                                    break;
+                            }
+                            break;
+                        case 1: {
+                            RemoveGroup_004360e0 *group = object->group;
+                            if (group != 0 && (group->flags & 2) == 0) {
+                                break;
+                            }
+                            i32 alive = 1;
+                            if (creature->activation_type == 1) {
+                                if (player == 0 ||
+                                    (((ProcessObject_004360e0 *)player)->area_mask &
+                                     ((u64)1 << (i32)(creature->activate_area - system->areas))) == 0 ||
+                                    g_unk009a5689 < creature->activation_difficulty) {
+                                    alive = 0;
+                                }
+                            }
+                            if (alive) {
+                                object->spawn_delay -= FRAMETIME;
+                                if (object->spawn_delay <= 0.0f) {
+                                    if (group != 0) {
+                                        void *locator = object->ai_locator;
+                                        void *respawn_locator = object->respawn_locator;
+                                        for (j = 0; j < object->group->member_count; ++j) {
+                                            if (object->group->members[j] != 0) {
+                                                ProcessObject_004360e0 *target = (ProcessObject_004360e0 *)*object->group->members[j];
+                                                target->spawn_delay = 0.0f;
+                                                target->ai_locator = locator;
+                                                target->respawn_locator = respawn_locator;
+                                                ResetAICreature((GameObject_s *)target,
+                                                                (AISYS_s *)((ProcessWorld_004360e0 *)WORLD)->ai_sys);
+                                                if (object->group->leader == 0) {
+                                                    object->group->leader = object->group->members[j];
+                                                }
+                                            }
+                                        }
+                                        object->group->flags &= ~8;
+                                        object->group->flags &= ~4;
+                                    } else {
+                                        object->spawn_delay = 0.0f;
+                                        ResetAICreature((GameObject_s *)object, (AISYS_s *)((ProcessWorld_004360e0 *)WORLD)->ai_sys);
+                                    }
+                                }
+                            } else if (creature->count > 1 && creature->start_stagger > 0.0f) {
+                                object->spawn_delay = (f32)object->group_member_index * creature->start_stagger;
+                            }
+                            break;
+                        }
+                    }
+                }
+            } else if (object->dead != 0) {
+                if (object->tag_callback != 0) {
+                    object->tag_callback(object);
+                    object->tag_callback = 0;
+                }
+                if (object->invulnerable_timer > 0.0f) {
+                    object->invulnerable_timer -= FRAMETIME;
+                    if (object->invulnerable_timer <= 0.0f) {
+                        object->invulnerable_timer = 0.0f;
+                        SetToLastSafePos((GameObject_s *)object);
+                        GameObjectOrigin((GameObject_s *)object);
+                        object->velocity.x = object->velocity.z = 0.0f;
+                        object->velocity.y = -0.1f;
+                        object->u246 = object->yaw58 = object->facing_angle;
+                        u32 saved_flags = object->b1fc_13;
+                        ResetPlayerMoves((GameObject_s *)object);
+                        object->dead = 0;
+                        object->b1fc_13 = saved_flags;
+                        object->current_hp = object->hitpoints;
+                        object->shield_hitpoints = object->character->game_character->shield_hit_points;
+                        object->shield_state = 4;
+                        object->hat = 0;
+                        if (NuSpecialExistsFn((nuhspecial_s *)object->character->game_character->icon_special)) {
+                            object->hat = object->character;
+                        }
+                        object->flags1374 |= 0x200;
+                        object->context = -1;
+                        if (object->player_index != -1) {
+                            object->f1498 = 2.5f;
+                        }
+                        AISysGetCharacterPathPos((AISYS_s *)((ProcessWorld_004360e0 *)WORLD)->ai_sys, (GameObject_s *)object,
+                                                 (AIPACKET_s *)object->process290, 0xff, 1);
+                        ProcessObject_004360e0 *vehicle = object->last_takeover;
+                        if (vehicle != 0 && (vehicle->rider == 0 || vehicle->rider == object) && (vehicle->flags1fc & 0x1000) != 0 &&
+                            vehicle->context != 0x2b && vehicle->dead == 0) {
+                            Obj_GetSlotPos_004a5e10((GameObject_s *)vehicle, &object->position);
+                            TakeOverGameObject((GameObject_s *)object, (GameObject_s *)object->last_takeover, 0, 1);
+                        }
+                        if ((object->flags1fc & 0x80) != 0 && ((ProcessWorld_004360e0 *)WORLD)->current_level == g_unk009c3b3c &&
+                            disable_narrow_socks == 0) {
+                            GameCam_Blend((GAMECAMERA_s *)GameCam, 0.5f, 0.0f, 0);
+                        }
+                    }
+                } else {
+                    if ((object->death_timer += FRAMETIME) >= object->death_delay) {
+                        object->death_timer = object->death_delay;
+                        ProcessObject_004360e0 *other = (ProcessObject_004360e0 *)Obj;
+                        for (j = 0; j < HIGHGAMEOBJECT; ++j, ++other) {
+                            other->collide_with &= ~object->collide_mask;
+                            other->mask270 &= ~((u64)1 << object->index);
+                            other->mask1330 &= ~((u64)1 << object->index);
+                            other->mask1338 &= ~((u64)1 << object->index);
+                        }
+                        if ((object->flags1f8 & 0x4000) != 0) {
+                            if ((object->flags1f8 & 0x400) == 0) {
+                                object->invulnerable_timer = 2.0f;
+                            } else {
+                                MGO_Creature_s *creature = &((ProcessWorld_004360e0 *)WORLD)->ai_sys->creatures[object->creature_index];
+                                u32 persistent = object->respawnable;
+                                u32 respawn = object->respawn_at_origin;
+                                if (!persistent) {
+                                    u32 limit;
+                                    if (creature->max_respawn_count != -1 && object->respawn_locator == 0) {
+                                        limit = creature->min_respawn_count +
+                                                (g_unk009a5689 - 1) * (creature->max_respawn_count - creature->min_respawn_count) / 9 + 1;
+                                    } else {
+                                        limit = object->respawn_count + 1;
+                                    }
+                                    if (object->respawn_count < limit) {
+                                        persistent = 1;
+                                        respawn = 1;
+                                    }
+                                }
+                                if (!persistent) {
+                                    object->flags1fc &= ~0x1000;
+                                    object->reset_mode = 4;
+                                } else if (respawn) {
+                                    object->flags1fc &= ~0x1000;
+                                    object->reset_mode = 1;
+                                    object->spawn_delay = 1.0 - ((f64)g_unk009a5689 - 1.0) / 9.0;
+                                    object->spawn_delay = creature->max_respawn_time * object->spawn_delay +
+                                                          creature->min_respawn_time * (1.0f - object->spawn_delay);
+                                } else {
+                                    object->invulnerable_timer = 1.0f;
+                                }
+                            }
+                        } else if (object->respawnable) {
+                            object->invulnerable_timer = 1.0f;
+                        } else {
+                            if (object->group) {
+                                i32 alive = 0;
+                                i32 j;
+                                for (j = 0; j < 4; ++j) {
+                                    if (object->group->rows[j].is_alive) {
+                                        alive = 1;
+                                        break;
+                                    }
+                                }
+                                if (!alive) {
+                                    AiClear144(object->group);
+                                } else {
+                                    for (j = 0; j < object->group->member_count; ++j) {
+                                        if (object->group->members[j] == (GameObject_s **)object) {
+                                            object->group->members[j] = 0;
+                                        }
+                                    }
+                                }
+                            }
+                            FreeTorpedoPacket(&object->torpedo);
+                            RemoveGameObject((GameObject_s *)object, 1);
+                        }
+                    }
+                }
+            }
+        } else if (g_unk00acd53c != 0 && (object->flags1fc & 0x1000) == 0 && object->creature_index == 0xff && object->reset_mode != 1 &&
+                   object->reset_mode != 3 && (object->flags1f8 & 0x4000) != 0) {
+            AIScriptProcess((AISYS_s *)((ProcessWorld_004360e0 *)WORLD)->ai_sys, (GameObject_s *)object, (AIPACKET_s *)object->process290,
+                            (AISCRIPTPROCESS_s *)object->process290, FRAMETIME);
+        }
+    }
+}
+
 struct TORPEDOPACKET {
     u8 count; // 0x00
     u8 pad1[0x3c - 1];
