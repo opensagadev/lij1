@@ -131,6 +131,15 @@ Unk_005f2980_s *Unk_005f2980_s::Get() {
     return this;
 }
 
+// from saga-pc nu2api/numath/nuvumath.h
+VuVec operator*(f32 scale, const VuVec &v) {
+    VuVec result;
+    result.x = v.x * scale;
+    result.y = v.y * scale;
+    result.z = v.z * scale;
+    return result;
+}
+
 struct Unk_005f2a20_s {
     u8 unk_00[0xc0];
     i32 value; // 0xc0
@@ -379,19 +388,19 @@ void FUN_005f2b70(nuvec_s *position, nuvec_s *target) {
 extern "C" u8 *g_obj00909c84;
 extern u8 *g_unk00909c80;
 
-static i32 Unk_BytesDiffer005f2f20(const void *a, const void *b, u32 size) {
-    return memcmp(a, b, size) != 0;
-}
-
 // from lb1 gameapi/customiser_unk.cpp
+// Exact, but this spelling is a guess: each byte comparison checks changed separately.
 i32 Customiser::HasChangedSinceSave() {
+    i32 changed = 0;
     u8 *saved = g_obj00909c84;
     u8 *cur = g_unk00909c80;
-    i32 changed = 0;
-    if (Unk_BytesDiffer005f2f20(cur, saved, 0x70) != 0 || Unk_BytesDiffer005f2f20(cur + 0x14, saved + 0x14, 0x20) != 0) {
+    if (memcmp(cur, saved, 0x70) != 0 || memcmp(cur + 0x14, saved + 0x14, 0x20) != 0) {
         changed = 1;
     }
-    if (changed == 0 && (cur[0x34] != saved[0x34] || cur[0x6c] != saved[0x6c])) {
+    if (changed == 0 && cur[0x34] != saved[0x34]) {
+        changed = 1;
+    }
+    if (changed == 0 && cur[0x6c] != saved[0x6c]) {
         changed = 1;
     }
     return changed;

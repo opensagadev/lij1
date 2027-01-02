@@ -7972,6 +7972,7 @@ address,symbol,size,ctype,unit
 0x005f2940,?Unk005f2940@JobOccVecB@@QAEAAU1@PAU1@PBU1@@Z,,,
 0x005f2970,?Get@Unk_005f2970_s@@QAEPAU1@XZ,3,,gameapi/customiser_unk.cpp
 0x005f2980,?Get@Unk_005f2980_s@@QAEPAU1@XZ,3,,gameapi/customiser_unk.cpp
+0x005f29f0,??D@YA?AUVuVec@@MABU0@@Z,43,,gameapi/customiser_unk.cpp
 0x005f2a20,?Get@Unk_005f2a20_s@@QAEHXZ,7,,gameapi/customiser_unk.cpp
 0x005f2a30,?Set@Unk_005f2a30_s@@QAEXH@Z,10,,gameapi/customiser_unk.cpp
 0x005f2a40,?Get@Unk_005f2a40_s@@QAEHXZ,4,,gameapi/customiser_unk.cpp
@@ -7988,7 +7989,7 @@ address,symbol,size,ctype,unit
 0x005f2b00,?CustomiserEntryLoaded@@YAHPAUCustomiserOwnerView@@@Z,53,,gameapi/customiser_unk.cpp
 0x005f2b40,?Unk_005f2b40@@YAPAEHH@Z,36,,gameapi/customiser_unk.cpp
 0x005f2b70,?FUN_005f2b70@@YAXPAUnuvec_s@@0@Z,937,,gameapi/customiser_unk.cpp
-0x005f2f20,?HasChangedSinceSave@Customiser@@SAHXZ,88,,gameapi/customiser_unk.cpp
+0x005f2f20,?HasChangedSinceSave@Customiser@@SAHXZ,332,,gameapi/customiser_unk.cpp
 0x005f3070,?Unk_005f3070@@YAXXZ,49,,gameapi/customiser_unk.cpp
 0x005f30b0,?Unk_005f30b0@@YAXXZ,1,,gameapi/customiser_unk.cpp
 0x005f30c0,?FUN_005f30c0@@YAXXZ,389,,gameapi/customiser_unk.cpp
