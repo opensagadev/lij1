@@ -418,7 +418,10 @@ i32 Customiser::HasChangedSinceSave() {
     if (memcmp(cur, saved, 0x70) != 0 || memcmp(cur + 0x14, saved + 0x14, 0x20) != 0) {
         changed = 1;
     }
-    if (changed == 0 && (cur[0x34] != saved[0x34] || cur[0x6c] != saved[0x6c])) {
+    if (changed == 0 && cur[0x34] != saved[0x34]) {
+        changed = 1;
+    }
+    if (changed == 0 && cur[0x6c] != saved[0x6c]) {
         changed = 1;
     }
     return changed;
