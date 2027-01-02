@@ -1,6 +1,9 @@
 // nu2api/nuobject.c: from saga-pc's file of that name.
 #include "nu2api/nu3d/nugeom.h"
 #include "nu2api/nuobject.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static void (*NuFadeObjGlobalSetLightsFn)(void);
 

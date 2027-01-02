@@ -1,4 +1,5 @@
 // legoapi/areas.cpp: ported from saga-pc.
+#include <new>
 #include "legoapi/gizmo/base/gizmo.h"
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "legoapi/world/area.h"

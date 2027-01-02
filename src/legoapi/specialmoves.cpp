@@ -8,6 +8,7 @@
 #include "lb1/gameapi/gameobject_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00938024 = -1;
 
 struct SPECIALMOVE_s {
     i16 attacker_action;

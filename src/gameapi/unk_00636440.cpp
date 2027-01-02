@@ -1,4 +1,5 @@
 // gameapi/unk_00636440.cpp: ported from lb1.
+#include <new>
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
 #include "nu2api/nucore/nuvuvec.h"

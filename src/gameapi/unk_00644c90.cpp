@@ -1,4 +1,5 @@
 // gameapi/unk_00644c90.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/gizmo_unk.h"
 
 // The rest of this TU is the Mac's Teleport file (saga

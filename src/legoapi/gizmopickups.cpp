@@ -62,6 +62,11 @@ typedef struct PICKUP_RESET_PROGRESS { // size 0x100
 
 f32 COINMAGNETSCALE = 3.0f;
 static PICKUP_TYPE_SYSTEM *GizmoPickupSys = &GizmoPickupSys_Game;
+char g_unk009386d4[4] = "sgb";
+char g_unk009386d8[3] = "hm";
+char g_unk009386dc[8] = "sgbhmrp";
+char g_unk009386e4[4] = "\0c";
+i32 g_unk009386e8 = 1;
 
 static i32 FindPickupTypeIndex(u8 type_code) {
     i32 index;

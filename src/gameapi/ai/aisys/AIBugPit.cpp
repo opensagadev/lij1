@@ -1,5 +1,6 @@
 // gameapi/ai/aisys/AIBugPit.cpp: ported from lb1.
 
+#include <new>
 #include "lb1/gameapi/ai/aisys/AIBugPit.h"
 #include "lb1/nu2api/nucore/numem.h"
 #include "lb1/nu2api/nucore/nustring.h"
@@ -191,7 +192,8 @@ i32 Action_AndIf(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s
 i32 Action_OrIf(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
 i32 Action_EndIf(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
 
-AIACTIONENTRY ai_builtin_actions[60] = {{"Idle", (void *)Action_Idle},
+i32 g_unk0096f47c = 21;
+AIACTIONENTRY ai_builtin_actions[61] = {{"Idle", (void *)Action_Idle},
                                         {"SetState", (void *)Action_SetState},
                                         {"ResetTimer", (void *)Action_ResetTimer},
                                         {"RetreatFromNearestOpponent", (void *)Action_RetreatFromNearestOpponent},
@@ -4577,6 +4579,7 @@ f32 AIMovementInstructionNegativeThreshold = -0.5f;
 i32 new_retreat = 1;
 i32 g_aiSysNextGen = 1;
 i32 g_unk0096f7a8 = 5;
+f32 g_bugPitFarDist = 225.0f;
 i32 AIPathDefaultChecks = 1;
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
@@ -11833,7 +11836,6 @@ void Unk006903a0::FUN_006903a0(int a, float b, float c) {
 struct nucamera_s;
 
 nucamera_s *NuCameraGetAxes(void);
-extern f32 g_bugPitFarDist;
 
 void __stdcall Unk_006903d0(i32 a) {
 }

@@ -1,4 +1,5 @@
 // gameapi/unk_00631730.cpp: ported from lb1.
+#include <new>
 #include "lb1/nu2api/nu3d/nuspecial.h"
 #include <stdio.h>
 #include <string.h>

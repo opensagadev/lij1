@@ -424,9 +424,6 @@ class CRC16 {
     static u32 hashInverse(const unsigned char *, i32);
 };
 
-extern u32 g_unk0096be1c;
-extern u32 g_unk0096be20;
-
 struct Unk66b110Key {
     u32 w0;
     u8 b4[8];
@@ -440,8 +437,8 @@ void FUN_0066b110(u32 *out, u32 a, u32 b) {
     u32 tmp[2];
     Unk66b110Key key;
     memset(&key, 0, sizeof(key));
-    key.wc = g_unk0096be1c;
-    key.w10 = g_unk0096be20;
+    key.wc = ShaderProgramHashPC[0];
+    key.w10 = ShaderProgramHashPC[1];
     tmp[0] = a;
     key.b14 = 1;
     tmp[1] = b;

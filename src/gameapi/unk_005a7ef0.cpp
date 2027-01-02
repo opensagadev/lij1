@@ -1,4 +1,5 @@
 // gameapi/unk_005a7ef0.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/gizmo_unk.h"
 #include "lb1/gameapi/gizobstacle_unk.h"
 

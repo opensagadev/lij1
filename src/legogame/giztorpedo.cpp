@@ -1,4 +1,6 @@
 // legogame/giztorpedo.cpp: ported from saga-pc.
+#include <new>
+
 #include "gameapi/edtools/edfile.h"
 #include "legoapi/gizmo/object/giztorpedo.h"
 #include "legoapi/misc/gamemain.h"

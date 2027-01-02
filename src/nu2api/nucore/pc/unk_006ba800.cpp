@@ -100,6 +100,9 @@ struct NUFILEDEVICE {
 extern struct nudev_s g_unk00970980;
 
 NUFILEDEVICE *nudir_default_device = (NUFILEDEVICE *)&g_unk00970980;
+i32 g_unk00970bb8 = 1;
+i32 g_unk00970bbc = 1;
+i32 g_unk00970bc0[4] = {0, 1, 2, 3};
 volatile i32 g_nuPSFileCritSec = -1;
 
 NUFILEDEVICE *NuFileGetDeviceFromPath(char *path);

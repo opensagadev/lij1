@@ -9,6 +9,7 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 static f32 ShoveMaximumSpeed = 2.0f;
 static f32 ShoveMaximumPenetration = 0.1f;
 static f32 ShoveCollisionExpansion = 0.1f;
+f32 g_unk009380e0 = 0.1f;
 
 typedef struct shove_object_s { // size 0x18
     nuhspecial_s *special;      // 0x00

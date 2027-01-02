@@ -1,4 +1,5 @@
 // gameapi/backdrop_unk.cpp: ported from lb1.
+#include <new>
 #include <stddef.h>
 #include <string.h>
 #include <math.h>
@@ -8,6 +9,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00905994 = 1;
+f32 g_unk00905998 = 3.0f;
+f32 g_unk0090599c = 2.0f;
 
 typedef struct nufpar_s NUFPAR;
 
@@ -1756,8 +1760,6 @@ extern i32 g_unk00933c64;
 extern "C" i32 g_unk00933c6c;
 extern "C" i32 g_unk00933c70;
 extern char *g_unk00909960;
-extern i32 g_unk00905994;
-extern f32 g_unk00905998;
 
 // The colours of a character's batarang sight as bytes.
 static inline void Batarang_GetSightColour(i32 character, u8 *red, u8 *green, u8 *blue, char *text) {
@@ -2031,8 +2033,6 @@ extern "C" i32 qrand(void);
 extern ADDGAMEMSG AddGameMsg_Default;
 extern u32 g_unk0093312c;
 extern char *g_unk00909960;
-extern f32 g_unk00905998;
-extern f32 g_unk0090599c;
 extern i16 g_unk0090872c;
 extern struct LEVELDATA_s *g_unk009c396c;
 extern i32 g_unk00993410;

@@ -462,8 +462,6 @@ class ShaderCompilerParser { // size 0x45c
     u8 data[0x45c];
 };
 
-extern const char s_ShaderBuilderDebug[];
-
 ShaderBuilderGen::ShaderBuilderGen(VirtualStackAllocator &alloc, i32 lang)
     : f204(0), parsed_source(0), interp(alloc, lang), source_buffer(alloc, 0x4b000), parser_memory(alloc, 0x3e800) {
     save_dir[0] = 0;
@@ -505,7 +503,7 @@ void ShaderBuilderGen::buildShaderCode(const ShaderMtlDescFilter *filter, Shader
     in->Expand(parsed_source, 0);
     temp4 = parsed_source;
     in->Expand(temp4, 0);
-    in->addSymbol(s_ShaderBuilderDebug, 0, false);
+    in->addSymbol("_SHADERBUILDER_DEBUG", 0, false);
     if (vs2 != 0) {
         vs2->length = 0;
         interp.output_stage = 0;

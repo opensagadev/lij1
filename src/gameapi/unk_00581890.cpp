@@ -1,4 +1,5 @@
 // gameapi/unk_00581890.cpp: ported from lb1.
+#include <new>
 #include "lb1/nu2api/nucore/numem.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/numtx_api.h"

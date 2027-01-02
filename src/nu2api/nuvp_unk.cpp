@@ -784,7 +784,9 @@ struct __declspec(align(16)) BoxCorner {
     f32 x, y, z, w;
 };
 
-extern u16 g_unk008695a0[36];
+// The triangles of the six faces of a box.
+extern const u16 g_unk008695a0[36] = {0, 1, 2, 2, 3, 0, 3, 2, 6, 6, 7, 3, 7, 6, 5, 5, 4, 7,
+                                      4, 5, 1, 1, 0, 4, 1, 5, 6, 6, 2, 1, 4, 0, 3, 3, 7, 4};
 extern void *g_unk029e4d38;
 
 void FUN_006f3cd0(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
@@ -847,7 +849,7 @@ void FUN_006f3cd0(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
     u32 alpha = colour & 0xff000000;
     i32 off = 0;
     do {
-        u16 idx = *(u16 *)((u8 *)g_unk008695a0 + off);
+        u16 idx = *(const u16 *)((const u8 *)g_unk008695a0 + off);
         if (g_unk029ddd03) {
             *(u32 *)&NuPrimStreamBufferPointer->vertex_ptr->c =
                 ((colour & 0xff) << 16) + alpha + ((colour >> 16) & 0xff) + (colour & 0xff00);
@@ -862,7 +864,7 @@ void FUN_006f3cd0(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
     FUN_006cc6a0(14, 5, g_unk029e4d38, 0);
     off = 0;
     do {
-        u16 idx = *(u16 *)((u8 *)cubeEdgeIndices + off);
+        u16 idx = *(const u16 *)((const u8 *)cubeEdgeIndices + off);
         if (g_unk029ddd03) {
             *(u32 *)&NuPrimStreamBufferPointer->vertex_ptr->c = 0xffffffff;
         } else {
@@ -874,8 +876,9 @@ void FUN_006f3cd0(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
     NuPrim3DEnd();
 }
 
-extern u16 g_unk00869c58[36];
-extern u16 g_unk00869c28[24];
+extern const u16 g_unk00869c58[36] = {0, 1, 3, 3, 1, 2, 4, 0, 7, 7, 0, 3, 3, 2, 7, 7, 2, 6,
+                                      6, 2, 5, 5, 2, 1, 5, 1, 4, 4, 1, 0, 4, 7, 5, 5, 7, 6};
+extern const u16 g_unk00869c28[24] = {0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 1, 5, 2, 6, 0, 4, 3, 7};
 
 static __forceinline void ScaleCornerTo(BoxCorner *out, const BoxCorner *v, f32 s) {
     BoxCorner t;
@@ -942,7 +945,7 @@ void FUN_006f4010(numtx_s *matrix, f32 fov, f32 aspect, f32 near_dist, f32 far_d
     u32 alpha = colour & 0xff000000;
     off = 0;
     do {
-        u16 idx = *(u16 *)((u8 *)g_unk00869c58 + off);
+        u16 idx = *(const u16 *)((const u8 *)g_unk00869c58 + off);
         if (g_unk029ddd03) {
             *(u32 *)&NuPrimStreamBufferPointer->vertex_ptr->c =
                 ((colour & 0xff) << 16) + alpha + ((colour >> 16) & 0xff) + (colour & 0xff00);
@@ -957,7 +960,7 @@ void FUN_006f4010(numtx_s *matrix, f32 fov, f32 aspect, f32 near_dist, f32 far_d
     FUN_006cc6a0(14, 5, g_unk029e4d38, 0);
     off = 0;
     do {
-        u16 idx = *(u16 *)((u8 *)g_unk00869c28 + off);
+        u16 idx = *(const u16 *)((const u8 *)g_unk00869c28 + off);
         if (g_unk029ddd03) {
             *(u32 *)&NuPrimStreamBufferPointer->vertex_ptr->c = 0xffffffff;
         } else {

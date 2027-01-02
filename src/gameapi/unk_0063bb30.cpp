@@ -1,4 +1,5 @@
 // gameapi/unk_0063bb30.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/gizmo_unk.h"
 
 // The rest of this TU is the Mac's GizSpecial file (saga

@@ -1,4 +1,5 @@
 // legogame/unk_00645200.cpp: ported from lb1.
+#include <new>
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/nurand.h"
@@ -6,13 +7,11 @@
 #include "lb1/nu2api/nu3d/numtl.h"
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "legogame/worldmapdefaults.h"
+#include "legogame/worldmaptunables.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-static f32 g_unk0093a3f4 = 0.5f;
-static f32 g_unk0093a3f8 = 0.4f;
-static f32 g_unk0093a3fc = 2.0f;
-static f32 g_unk0093a400 = 1.0f;
 static f32 g_unk0093a404 = 0.05f;
 static f32 g_unk0093a408 = 1.0f;
 static f32 g_unk0093a40c = 0.5f;
@@ -522,24 +521,21 @@ i32 *WorldMapBase::FUN_006453d0() {
     return &i28;
 }
 
-static VuVec g_unk0093a530(1.0f, 1.0f, 0.0f, 1.0f);
-static f32 g_unk0093a540 = 0.075f;
-static f32 g_unk0093a544 = 4.0f;
 static f32 g_unk0093a548 = 0.075f;
 static f32 g_unk0093a54c = 15.0f;
 static f32 g_unk0093a550 = 50.0f;
 
 // from lb1 batman/unk_00679840.cpp, but for the array of maps
-const f32 g_unk008391f8 = 0.75f;
-const f32 g_unk008391fc = 0.005f;
+extern const f32 g_unk00839200 = 0.005f;
+extern const f32 g_unk00839204 = 2.0f;
 
 WorldMapInfo::WorldMapInfo() {
-    zoom_playback_min = g_unk0093a3f8;
-    zoom_playback_max = g_unk0093a3f4;
+    zoom_playback_min = WorldMapZoomPlaybackMin;
+    zoom_playback_max = WorldMapZoomPlaybackMax;
     zoom_interactive_min = 0.6f;
-    zoom_interactive_max = g_unk008391f8;
+    zoom_interactive_max = WORLDMAP_ZOOM_MAX;
     aspect_ratio = 1.0f;
-    pointer_radius = g_unk0093a540;
+    pointer_radius = WorldMapPointerRadius;
     magnification = 1.6f;
     colour_mainline.r = 1.0f;
     colour_mainline.g = 0.0f;
@@ -700,7 +696,7 @@ void WorldMapBase::ZoomToLocation(i32 id, f32 duration, f32 scale) {
     fade_target = 0.0f;
     zoom_from = camera_pos;
     zoom_to = maps[map].locations[id].pos;
-    g_unk00ad37ac = g_unk0093a3fc;
+    g_unk00ad37ac = WorldMapZoomTime;
     g_unk00ad37a8 = 0.8f;
 }
 
@@ -787,7 +783,7 @@ void WorldMapBase::UpdatePointer(f32 dt) {
     pointer_pos += pointer_velocity * dt;
     VuVec limit = VuVec_Zero;
     NuVecMax((struct nuvec_s *)&pointer_pos, (struct nuvec_s *)&pointer_pos, (struct nuvec_s *)&limit);
-    limit = g_unk0093a530;
+    limit = WorldMapScreenLimit;
     NuVecMin((struct nuvec_s *)&pointer_pos, (struct nuvec_s *)&pointer_pos, (struct nuvec_s *)&limit);
     f32 best = 2.0f;
     hover_location = -1;
@@ -906,7 +902,7 @@ static inline f32 WMBlend(f32 x, f32 t) {
 
 VuVec WorldMapBase::GetDefaultCameraPosition() const {
     f32 zmax = maps[map].zoom_interactive_max;
-    VuVec v = g_unk0093a530 * 0.5f * zmax;
+    VuVec v = WorldMapScreenLimit * 0.5f * zmax;
     v.x = v.x / maps[map].aspect_ratio;
     v.y /= PcInputAspectRatio();
     VuVec r = pointer_pos;
@@ -1104,7 +1100,6 @@ void WorldMapBase::Initialise(variptr_u *buf, variptr_u *end) {
 extern "C" numtl_s *NuMtlCreate(i32 count);
 extern "C" numtl_s *NuMtlCreate3D(i32 count);
 extern "C" i32 StartupGameFlag0;
-extern f32 g_unk0093a544;
 
 void WorldMapBase::InitializePerm(variptr_u *buf, variptr_u *end) {
     m6ec = NuMtlCreate(1);
@@ -1158,18 +1153,18 @@ void WorldMapBase::InitializePerm(variptr_u *buf, variptr_u *end) {
     mode = 0;
     alpha = 0.0f;
     fade_mode = 0;
-    fade_duration = g_unk0093a3fc;
+    fade_duration = WorldMapZoomTime;
     pointer_pos.y = 0.5f;
     pointer_pos.x = 0.5f;
     pointer_pos.z = 0.0f;
     LoadSettings();
     Initialise(buf, end);
     SetMap(0);
-    line_width = g_unk008391fc;
+    line_width = WORLDMAP_LINE_WIDTH;
     if (StartupGameFlag0 != 0) {
-        fade_time = g_unk0093a544;
+        fade_time = WorldMapFadeTime;
     } else {
-        fade_time = g_unk0093a544 * 0.5;
+        fade_time = WorldMapFadeTime * 0.5;
     }
     i420 = 0;
     i0 = 1;
@@ -1196,7 +1191,7 @@ void WorldMapBase::UpdatePlayback(f32 dt) {
     f688 = dt;
     if (i630 == 0 && dt == f678) {
         if (g_unk00ad33f0 == 1 && g_unk00ad33f4 == 1) {
-            FadeOut(g_unk0093a400);
+            FadeOut(WorldMapFadeOutTime);
         }
         i630 = 1;
         f68c = f67c;
@@ -1228,7 +1223,7 @@ void WorldMapBase::ZoomFull(f32 duration) {
     fade_target = 0.0f;
     zoom_from = camera_pos;
     zoom_to = GetDefaultCameraPosition();
-    g_unk00ad37ac = g_unk0093a3fc;
+    g_unk00ad37ac = WorldMapZoomTime;
     g_unk00ad37a8 = 0.0f;
 }
 
@@ -1319,7 +1314,7 @@ void WorldMapBase::UpdateCamera(f32 dt) {
         return;
     }
     VuVec *pos = i630 != 0 ? &v640 : &v690;
-    if ((*pos - steps[i420].pos).Length() > g_unk008391fc) {
+    if ((*pos - steps[i420].pos).Length() > WORLDMAP_LINE_WIDTH) {
         footstep_count = i420;
         i420 = (i420 + 1) % 8;
         steps[i420] = WorldMapFootstep(i420 % 2, pos, &v6a0);
@@ -1380,7 +1375,7 @@ void WorldMapBase::FUN_00647ee0(f32 duration, f32 end, f32 fade, i32 flags) {
     v3f0 = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
     fade_mode = 0;
     if (path_from == maps[map].current && mode == 2) {
-        ZoomToLocation(maps[map].current, g_unk0093a3fc, maps[map].zoom_playback_min);
+        ZoomToLocation(maps[map].current, WorldMapZoomTime, maps[map].zoom_playback_min);
     } else {
         fade_end = end > 0.0f ? end : fade_end;
         FadeIn(fade, 0.0f);
@@ -1393,7 +1388,7 @@ void WorldMapBase::FUN_00647ee0(f32 duration, f32 end, f32 fade, i32 flags) {
     i34 = flags != 0;
     UpdatePlayback(0.0f);
     UpdateFootsteps(0.0f);
-    g_unk00ad37ac = g_unk0093a3fc;
+    g_unk00ad37ac = WorldMapZoomTime;
     g_unk00ad37a8 = 0.0f;
 }
 

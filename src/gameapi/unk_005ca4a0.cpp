@@ -2,6 +2,7 @@
 // gameapi/unk_lb1x005dfcf0.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include <new>
 #include "lb1/nu2api/nucore/numem.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nutrig.h"
@@ -25,8 +26,9 @@ i16 g_unk009349e8 = -1;
 i16 g_unk00934ab4 = -1;
 
 typedef struct LEDGETYPE_s {
-    char *name; // 0x00
-    u8 pad4[0xa - 0x4];
+    char *name;           // 0x00
+    char *key;            // 0x04
+    i16 id;               // 0x08
     char code;            // 0x0a
     u8 straight;          // 0x0b
     nuvec_s v0c;          // 0x0c
@@ -36,14 +38,14 @@ typedef struct LEDGETYPE_s {
     nuhspecial_s special; // 0x28
 } LEDGETYPE;
 
-LEDGETYPE LedgeTypes[8] = {{"ledge_5", {172, 248, 130, 0, 255, 255}, '8', 1, {-0.3048f}, {0.3048f}},
-                           {"ledge_1", {188, 248, 130, 0, 255, 255}, '4', 1, {-0.1524f}, {0.1524f}},
-                           {"ledge_2", {196, 248, 130, 0, 255, 255}, '2', 1, {-0.0762f}, {0.0762f}},
-                           {"ledge_3", {80, 86, 131, 0, 255, 255}, 'i', 0, {-0.1524f}, {0.0f, 0.0f, -0.1524f}, 0x4000, 8192},
-                           {"ledge_4", {64, 86, 131, 0, 255, 255}, 'o', 0, {-0.1524f}, {0.0f, 0.0f, 0.1524f}, 0xc000, 0x6000},
-                           {"ledge_6", {252, 69, 131, 0, 255, 255}, 'e', 1, {-0.03048f}, {0.03048f}},
-                           {"ledge_7", {192, 248, 130, 0, 255, 255}, '3', 1, {-0.1143f}, {0.1143f}},
-                           {"ledge_8", {200, 248, 130, 0, 255, 255}, '1', 1, {-0.0381f}, {0.0381f}}};
+LEDGETYPE LedgeTypes[8] = {{"ledge_5", "8", -1, '8', 1, {-0.3048f}, {0.3048f}},
+                           {"ledge_1", "4", -1, '4', 1, {-0.1524f}, {0.1524f}},
+                           {"ledge_2", "2", -1, '2', 1, {-0.0762f}, {0.0762f}},
+                           {"ledge_3", "inner", -1, 'i', 0, {-0.1524f}, {0.0f, 0.0f, -0.1524f}, 0x4000, 8192},
+                           {"ledge_4", "outer", -1, 'o', 0, {-0.1524f}, {0.0f, 0.0f, 0.1524f}, 0xc000, 0x6000},
+                           {"ledge_6", "end", -1, 'e', 1, {-0.03048f}, {0.03048f}},
+                           {"ledge_7", "3", -1, '3', 1, {-0.1143f}, {0.1143f}},
+                           {"ledge_8", "1", -1, '1', 1, {-0.0381f}, {0.0381f}}};
 f32 g_unk00934e50 = 2.0f;
 i32 g_unk00934e54 = 1;
 

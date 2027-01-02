@@ -1,5 +1,6 @@
 // nu2api/nu3d/nu3d_pc_includes.cpp: the PC renderer files that the game compiles as one.
 
+#include <new>
 #include <d3d9.h>
 
 #include <math.h>
@@ -40,6 +41,11 @@ static void PCGraphicsError(...) {
 }
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern const i32 g_unk0083d654 = 144;
+extern const i32 g_unk0083d658 = 16;
+extern const i32 g_unk0083d65c = 16;
+extern const i32 g_unk0083d660 = 64;
+extern const i32 g_unk0083d664 = 0;
 extern u8 g_nutex_unresolved_bits[];
 
 i32 g_unk00972d90 = 1065353216;
@@ -6029,9 +6035,8 @@ i32 DwaBlockCapacity = 8192;
 i32 rndr_blend_shape_deformer_wt_cnt = 61184;
 i32 g_dwa_count = 2048;
 i32 DwaEnabled = 1;
-i32 g_unk00972e40[2] = {0};
 
-f32 g_unk00972e48[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+f32 g_unk00972e40[6] = {0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f};
 f32 g_unk00972e58[3] = {0.0f, 1.0f, 1.0f};
 
 i32 g_unk00972e64[3] = {1, 640, 480};
@@ -12140,6 +12145,8 @@ u32 ClipOutcodeMask4[4] = {4, 4, 4, 4};
 f32 ClipOutcodeMinusOne[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
 f32 g_unk00973550[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 f32 ClipFarLimits[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+f32 g_unk00973570[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+f32 g_unk00973580[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 
 i32 FrameShaderMaterialFirstCall = 1;
 
@@ -12147,6 +12154,7 @@ f32 g_unk00973684[4] = {1.0f, 1.0f, 1.0f, 1.0f};
 
 i32 g_unk00973694 = -1;
 
+f32 g_unk00973700 = 1.0f;
 f32 g_unk00973704 = 0.99f;
 f32 g_unk00973708 = 12.0f;
 f32 g_unk0097370c = 0.5f;
@@ -12211,7 +12219,7 @@ class CD3DCoreB {
     void FUN_005235f0();
 };
 
-extern f32 g_unk0097370c, g_unk00973708, g_unk00973704, g_unk00973700;
+extern f32 g_unk0097370c, g_unk00973708, g_unk00973704;
 extern char g_unk029df4b0;
 extern void *g_nutex_029ddcc8;
 extern void *g_nutex_029ddccc;

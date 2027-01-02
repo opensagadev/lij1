@@ -249,17 +249,3 @@ class ShopComputer : public InteractiveDisplay {
 i32 ShopComputer::IsCameraTransitioning() const {
     return 0;
 }
-
-extern i32 g_unk009ce990;
-void StreetsChase_Reset(WORLDINFO_s *world);
-
-static void VuVecSet_00505120(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
-    output->x = x;
-    output->y = y;
-    output->z = z;
-    output->w = w;
-}
-
-void Unk_InlineUser_00505120(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
-    VuVecSet_00505120(v, x, y, z, w);
-}

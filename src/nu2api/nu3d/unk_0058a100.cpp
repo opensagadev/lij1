@@ -8,6 +8,9 @@
 #include "lb1/nu2api/nucore/nuthread.h"
 #include "nu2api/nu3d/nufmv_unk.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 // Bink is imported from binkw32.dll (IAT 0x2a17c6c..0x2a17ca4).
 struct FMVBINK_s;
 extern "C" {

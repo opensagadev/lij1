@@ -1,5 +1,7 @@
 // gameapi/gizdig_unk.cpp: ported from lb1.
 
+#include <new>
+
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/nufile/nufpar.h"

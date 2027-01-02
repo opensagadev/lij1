@@ -6,6 +6,7 @@
 
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "legogame/worldmapdefaults.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 i32 g_unk0093af64 = 40;

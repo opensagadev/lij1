@@ -1,4 +1,6 @@
 // legogame/powerup_unk.cpp: ported from lb1.
+#include <new>
+
 #include "lb1/gameapi/gamemsg_unk.h"
 #include "lb1/gameapi/sfx_unk.h"
 #include "lb1/gameapi/timer_unk.h"

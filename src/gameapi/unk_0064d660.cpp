@@ -1,10 +1,13 @@
 // gameapi/unk_0064d660.cpp: ported from lb1.
+#include <new>
 #include "lb1/nu2api/numath/nurand.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/gameapi/gameapi_types.h"
 
 #include "lb1/gameapi/fade_unk.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "legogame/worldmapdefaults.h"
+#include "legogame/worldmaptunables.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 f32 g_unk0093ab20 = 5.0f;
@@ -17,10 +20,6 @@ f32 g_unk0093ab68 = 1.5f;
 f32 g_unk0093ab6c = 8.0f;
 f32 g_unk0093ab70 = 0.05f;
 f32 g_unk0093ab74 = 0.2f;
-f32 g_unk0093ab84 = 0.5f;
-f32 g_unk0093ab88 = 0.4f;
-f32 g_unk0093ab8c = 2.0f;
-f32 g_unk0093ab90 = 1.0f;
 i32 FRAMES_TO_WAIT = 1;
 i32 g_unk0093ab98 = 1;
 i32 g_unk0093ab9c = 20;

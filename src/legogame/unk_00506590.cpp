@@ -1,8 +1,11 @@
 // legogame/unk_00506590.cpp: the plane bombing, take-over and rat levels.
+#include <new>
 #include "legogame/levels_unk.h"
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+const f32 g_unk0082db98 = 5.412f;
+const f32 g_unk0082db9c = 0.1f;
 
 void GizmoBlowup_SetVisibility(GIZMOBLOWUP_s *blowup, i32 visible);
 void Blowup_Reset(GIZMOBLOWUP_s *blowup);
@@ -192,7 +195,7 @@ static void FUN_00506860(WORLDINFO_s *world, i32 area_count, f32 radius, f32 del
                 nuvec_s *position = NuSpecialGetDrawPos(&flare->set->objects->special);
                 if (position != NULL) {
                     position->x = locator->position.x;
-                    position->y = locator->position.y + 5.41200018f + 0.1f;
+                    position->y = locator->position.y + g_unk0082db98 + g_unk0082db9c;
                     position->z = locator->position.z;
                     NuSpecialSetDrawPos(&flare->set->objects->special, position);
                 }
@@ -200,7 +203,7 @@ static void FUN_00506860(WORLDINFO_s *world, i32 area_count, f32 radius, f32 del
                 position = NuSpecialGetDrawPos(&bomb->set->objects->special);
                 if (position != NULL) {
                     position->x = locator->position.x;
-                    position->y = locator->position.y + 5.41200018f + 0.1f;
+                    position->y = locator->position.y + g_unk0082db98 + g_unk0082db9c;
                     position->z = locator->position.z;
                     NuSpecialSetDrawPos(&bomb->set->objects->special, position);
                 }
@@ -214,7 +217,7 @@ static void FUN_00506860(WORLDINFO_s *world, i32 area_count, f32 radius, f32 del
                     GizmoBlowup_SetVisibility(LevBlowUp[i], 0);
                 }
                 g_unk009c6a94[i] = 5.0f;
-                g_unk009c6a80.y = locator->position.y + 5.41200018f + 0.1f;
+                g_unk009c6a80.y = locator->position.y + g_unk0082db98 + g_unk0082db9c;
                 g_unk009c6a80.x = g_unk009c6a80.z = -30.0f;
             }
             g_unk009c6b90[i] = 1;

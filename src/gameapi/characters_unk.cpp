@@ -1,4 +1,5 @@
 // gameapi/characters_unk.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/gameapi_types.h"
 #include <stddef.h>
 #include <string.h>

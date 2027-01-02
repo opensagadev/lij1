@@ -1,4 +1,5 @@
 // legoapi/hits.cpp: ported from saga-pc.
+#include <new>
 #include "legoapi/characters/core/character.h"
 #include "legoapi/items/objects/gameobjects.h"
 #include <stdlib.h>

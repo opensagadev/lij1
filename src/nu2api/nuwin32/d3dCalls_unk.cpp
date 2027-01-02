@@ -5,6 +5,10 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <windows.h>
+
+const i32 g_unk008332a4 = 0;
+const i32 *g_unk00922a10 = &g_unk008332a4;
+
 extern "C" {
     u8 PCDeviceStateCacheEnabled = 1;
 }

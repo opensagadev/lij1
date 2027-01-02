@@ -1,5 +1,7 @@
 // legoapi/status_alternate.cpp: ported from saga-pc and lb1.
 
+#include <new>
+
 #include "lb1/gameapi/gameapi_types.h"
 #include <stddef.h>
 #include "lb1/gameapi/sfx_unk.h"

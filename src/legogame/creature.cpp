@@ -96,6 +96,9 @@
 extern "C" NUANG NuAtan2D(f32 dx, f32 dy);
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+const f32 g_unk0081f830 = 10.0f;
+const f32 g_unk0081f834 = 0.75f;
+i32 g_unk009093d0 = 2;
 
 struct APICHARACTERMODELLIST_s {
     i16 model_id;
@@ -5393,7 +5396,6 @@ extern i16 g_unk00908ab0;
 extern i16 g_unk00908708;
 extern "C" i16 ID_DEFAULTCHARACTER_B;
 extern i16 g_unk00908a30;
-extern i32 g_unk009093d0;
 i32 FUN_005c9ed0(Unk5e76b0Obj *object);
 i32 FUN_004b7670(GameObject_s *object);
 
@@ -8580,7 +8582,7 @@ static void FUN_004273c0(void *object_) {
             matrix2 = object->world;
             if (object->context_time > 9.25f) {
                 nuvec_s offset;
-                offset.x = offset.y = offset.z = (10.0f - object->context_time) / 0.75f;
+                offset.x = offset.y = offset.z = (g_unk0081f830 - object->context_time) / g_unk0081f834;
                 NuMtxPreScale(&matrix2, &offset);
             }
             NuSpecialDrawAt(&((World_004273c0 *)WORLD)->level_objects[106].special, &matrix2);

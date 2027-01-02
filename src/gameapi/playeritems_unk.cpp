@@ -1,5 +1,6 @@
 // gameapi/playeritems_unk.cpp: ported from lb1.
 
+#include <new>
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/nu2api/numath/nurand.h"

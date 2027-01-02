@@ -11,6 +11,8 @@
 #include "lb1/gameapi/gameapi_types.h"
 
 #include <stddef.h>
+#include "nu2api/nucore/nuvuvec.h"
+#include "legogame/worldmaptunables.h"
 
 typedef struct nufpar_s NUFPAR;
 
@@ -1115,9 +1117,10 @@ struct DcoCutScene {
     u8 pad0[4];
     i16 blaster_object_0; // 0x4
     i16 blaster_object_1; // 0x6
+    i16 unk_08;           // 0x8
 };
 
-DcoCutScene g_unk00936d68 = {{0}, -1, -1};
+DcoCutScene g_unk00936d68 = {{0}, -1, -1, -1};
 DcoCutScene *CutSceneSys = &g_unk00936d68;
 
 extern "C" void CS_fpsec(nufpar_s *);
@@ -2272,7 +2275,6 @@ struct WorldMap005fead0 {
 extern WorldMap005fead0 g_unk00ad33c0;
 extern i32 g_unk0099561c;
 extern i32 g_unk00915eb0;
-extern f32 g_unk00936d5c;
 extern WORLDINFO_s *WORLD;
 extern "C" {
     CUTINFO *CutStopInfo = 0;
@@ -2291,7 +2293,7 @@ void FUN_005fead0(void) {
                     end = overlay->end_location;
                     g_unk00ad33c0.start_location = g_unk00ad33c0.GetLocationId(start);
                     g_unk00ad33c0.end_location = g_unk00ad33c0.GetLocationId(end);
-                    g_unk00ad33c0.FUN_00647ee0(overlay->end_time - overlay->start_time, overlay->max_alpha, g_unk00936d5c, 1);
+                    g_unk00ad33c0.FUN_00647ee0(overlay->end_time - overlay->start_time, overlay->max_alpha, WorldMapZoomTime, 1);
                 }
             }
         }

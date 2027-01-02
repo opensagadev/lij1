@@ -1,4 +1,5 @@
 // legogame/menu.cpp: from saga-pc's file of that name.
+#include <new>
 #include "gameapi/edptl.h"
 #include "gameframework/saveload.h"
 #include "legoapi/lib/text.h"
@@ -1008,7 +1009,9 @@ void FUN_004b3ef0(menu_s *menu) {
 }
 
 extern "C" {
+    f32 g_unk00916010 = 0.5f;
     f32 MenuSaveSlotsWidth = 0.5f;
+    const char *g_unk00916018 = "PickupCoinB";
 
     // from lb1 legogame/unk_004b1dc0.cpp
     void Unk_004b3f20(void) {

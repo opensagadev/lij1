@@ -1,4 +1,5 @@
 // legogame/unk_005efbb0.cpp: ported from lb1.
+#include <new>
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
@@ -13,6 +14,9 @@ extern "C" {
 }
 i32 g_unk009360cc = -1;
 i32 g_unk009360d0 = -1;
+i32 g_unk009360d8 = -1;
+i32 g_unk009360dc = -1;
+i32 g_unk009360e0 = -1;
 i32 g_unk009360e4 = -1;
 i32 g_unk009360e8 = -1;
 i32 g_unk009360ec = -1;

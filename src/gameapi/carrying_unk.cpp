@@ -1,4 +1,5 @@
 // gameapi/carrying_unk.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/gameapi_types.h"
 #include "lb1/gameapi/gamemsg_unk.h"
 #include "lb1/gameapi/gameobject_unk.h"

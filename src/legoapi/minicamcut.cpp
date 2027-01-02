@@ -741,18 +741,3 @@ void GameCameraMakeMiniCut3(i32 flags, f32 distance, i32 pitch, i32 yaw, i32 rol
         ObstacleCamBlendOutTime = blend_out_time;
     }
 }
-
-static void VuVecSet_005fa240(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
-    output->x = x;
-    output->y = y;
-    output->z = z;
-    output->w = w;
-}
-
-void Unk_InlineUser_005fa240(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
-    VuVecSet_005fa240(v, x, y, z, w);
-}
-
-// from lb1 legogame/unk_004db8b0.cpp
-void Unk_005fa260(void) {
-}

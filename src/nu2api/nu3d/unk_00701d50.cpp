@@ -484,7 +484,7 @@ Unk00586900Obj *Unk_00586890(i32 key);
 extern i32 g_unk029f3af4;
 extern i32 g_unk029f51d4;
 extern f32 g_unk029f7f00[16];
-extern i32 g_unk00869690;
+extern const i32 g_unk00869690 = 1;
 
 struct Unk00701d50Obj {
     u8 pad0[0x10];
@@ -553,7 +553,7 @@ void FUN_00701d50(Unk00701d50Obj *obj) {
         o->Add((i32)obj->buf30[(obj->flags74 >> 15) & 1], sz, 0, &obj->f3c, 4, 1, 1);
         o->Add((i32)obj->p78->f12c, n, 0, &obj->count, 4, 1, 0);
         o->Add((i32)obj->f44, obj->f3c << 5, 0x100, &m, 0x40, 1, 0);
-        o->Add((i32)g_unk029f7f00, 0x40, 0, &g_unk00869690, 4, 1, 0);
+        o->Add((i32)g_unk029f7f00, 0x40, 0, (i32 *)&g_unk00869690, 4, 1, 0);
         ((Unk005868d0Obj *)o)->Fn();
     }
 }

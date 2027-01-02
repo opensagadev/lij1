@@ -1,5 +1,7 @@
 // legogame/unk_004442e0.cpp: ported from lb1.
 
+#include <new>
+
 #include "lb1/gameapi/ai/ai_types.h"
 #include "lb1/gameapi/ai/aisys_alloc.h"
 #include "lb1/gameapi/area_unk.h"

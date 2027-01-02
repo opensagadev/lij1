@@ -109,8 +109,6 @@ typedef struct nudisplay_scene_view_s {
 extern f64 g_unk0081e050;
 extern f64 g_unk0081e0c0;
 extern f64 g_unk00829d10;
-extern f64 g_unk00869ca0;
-extern f64 g_unk00869ca8;
 
 // Vertex-colour/normal lookup: reads the 256x256 table at +0x40 (+0x44 in
 // the twin below) bilinearly at the wrapped (a, b) position.
@@ -135,8 +133,8 @@ static __forceinline void Unk6f6d40Lookup(f32 *table, f32 *out, f32 u, f32 v) {
     f32 cell;
     f64 t;
     f64 t2;
-    i32 iy = (i32)(v * g_unk00869ca8);
-    i32 ix = (i32)(u * g_unk00869ca8);
+    i32 iy = (i32)(v * -256.0);
+    i32 ix = (i32)(u * -256.0);
     f32 *p = table - (((iy << 8) + ix) << 2);
     cell = *p++;
     c0.x = NuFloor(cell);
@@ -154,13 +152,13 @@ static __forceinline void Unk6f6d40Lookup(f32 *table, f32 *out, f32 u, f32 v) {
     c3.x = NuFloor(cell);
     c3.z = ((cell - c3.x) - g_unk0081e050) * 2.0f;
     c3.x = c3.x * g_unk00829d10 - g_unk0081e0c0;
-    t = u * g_unk00869ca0;
+    t = u * 256.0;
     f32 fu = t - NuFloor(t);
     r0.x = c0.x * (1.0f - fu) + c1.x * fu;
     r0.z = c0.z * (1.0f - fu) + c1.z * fu;
     r1.x = c2.x * (1.0f - fu) + c3.x * fu;
     r1.z = c2.z * (1.0f - fu) + c3.z * fu;
-    t2 = v * g_unk00869ca0;
+    t2 = v * 256.0;
     cell = t2 - NuFloor(t2);
     ((nuvec_s *)out)->x = r0.x * (1.0f - cell) + r1.x * cell;
     ((nuvec_s *)out)->z = r0.z * (1.0f - cell) + r1.z * cell;

@@ -1,5 +1,6 @@
 // legogame/unk_0047d0d0.cpp: ported from lb1.
 
+#include <new>
 #include <string.h>
 
 #include "lb1/nu2api/nucore/nustring.h"

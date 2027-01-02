@@ -1,4 +1,5 @@
 // gameapi/customiser_unk.cpp: ported from lb1.
+#include <new>
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/nuvec.h"
 #include "lb1/nu2api/nufile/nufpar.h"
@@ -716,8 +717,8 @@ CustomSet00936520 g_unk00936520[10] = {{"hat", 130817, "chars\\weirdo\\all\\hat_
                                        {"under_pants", 67072},
                                        {"leg", 0x20500}};
 i32 g_unk00936598 = 1;
-f32 g_unk009365a0 = 0.21f;
-f32 g_unk009365ac = 0.21f;
+nuvec_s g_unk009365a0 = {0.21f, 0.0f, 0.0f};
+nuvec_s g_unk009365ac = {0.21f, 0.0f, 0.0f};
 f32 g_unk009367b0 = 0.6f;
 f32 g_unk009367b4 = 0.2f;
 f32 g_unk009367b8 = 0.48f;
@@ -2105,10 +2106,10 @@ void FUN_005f5050(CustomiserOwnerView *world) {
         ((CustomiserInternal005f5050 *)&g_unk00936660)->UpdateCustomPieceAnim(&g_unk00acccc8[side], 0xe000, 0x4000);
         g_unk00accd28[side].x =
             SeekValF(g_unk00accd28[side].x,
-                     ((CustomiserSlot005f3f00 *)g_unk00909c80)[side].has_hat != 0 ? g_unk009365a0 * (2.0 * 0.4f) : 0.0, 10.0f);
+                     ((CustomiserSlot005f3f00 *)g_unk00909c80)[side].has_hat != 0 ? g_unk009365a0.x * (2.0 * 0.4f) : 0.0, 10.0f);
         g_unk00accd40[side].x =
             SeekValF(g_unk00accd40[side].x,
-                     ((CustomiserSlot005f3f00 *)g_unk00909c80)[side].has_hat == 0 ? g_unk009365ac * (2.0 * 0.4f) : 0.0, 10.0f);
+                     ((CustomiserSlot005f3f00 *)g_unk00909c80)[side].has_hat == 0 ? g_unk009365ac.x * (2.0 * 0.4f) : 0.0, 10.0f);
         g_unk00936694[side] += FRAMETIME;
         model = (CharModel005f5050 *)APICharacterLoaded(chars->character_ids[side]);
         if (model != NULL && model->loaded != 0) {

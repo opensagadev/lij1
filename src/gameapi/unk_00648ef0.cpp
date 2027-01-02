@@ -1,4 +1,5 @@
 // gameapi/unk_00648ef0.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/gizmo_unk.h"
 
 // The rest of this TU is the Mac's Portal gizmo file (saga
@@ -15,6 +16,7 @@
 SAGA_DEFINE_VUVEC_CONSTANTS()
 char *g_unk0093a614 = "portal_";
 char *edGizShadow_Name = "ShadowDirection";
+char *edGizShadow_OutputName = "Dont Use Me!";
 
 typedef struct NUPORTAL_s {
     u8 pad0[0x1a];
@@ -249,8 +251,6 @@ char *edGizShadow_GetGizmoName(GIZMO *gizmo) {
 i32 edGizShadow_GetOutput(GIZMO *gizmo, i32 a, i32 b) {
     return 0;
 }
-
-extern char *edGizShadow_OutputName;
 
 // from lb1 gameapi/unk_0066f570.cpp
 char *edGizShadow_GetOutputName(GIZMO *gizmo, i32 output_index) {

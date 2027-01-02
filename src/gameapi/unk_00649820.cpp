@@ -1,4 +1,5 @@
 // gameapi/unk_00649820.cpp: ported from lb1.
+#include <new>
 #include "lb1/nu2api/numath/nurand.h"
 #include "lb1/gameapi/gizmo_unk.h"
 

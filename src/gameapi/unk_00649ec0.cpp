@@ -35,6 +35,7 @@ extern "C" u16 EdFileReadUnsignedShort(void);
 extern "C" void EdFileRead(void *buf, i32 len);
 
 extern "C" void EdFileReadNuVec(nuvec_s *out);
+i32 g_unk0093a874 = 1;
 i32 giztimer_gizmotype_id = -1;
 
 i32 GizTimer_GetMaxGizmos(void *world_info);

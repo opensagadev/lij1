@@ -10,6 +10,17 @@
 #include "nu2api/nu3d/shader_source_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern const i32 g_unk00839d78 = 0x1021;
+extern const u8 g_unk00839dd3[5] = {1, 2, 4, 8, 16};
+extern const i32 g_unk00839dd8 = 350;
+extern const i32 g_unk00839ddc = 260;
+extern const i32 g_unk00839de0 = 8;
+extern const i32 g_unk00839de4 = 0x4000;
+extern const i32 g_unk00839de8 = 0x4800;
+extern const i32 g_unk00839dec = 0xf000;
+extern const i32 g_unk00839df0 = 0x3c000;
+extern const i32 g_unk00839df4 = 0x3e800;
+u32 ShaderProgramHashPC[4] = {0x42f5390a, 0xfaf8b03c, 0x6288ac74, 0x9a998d7a};
 struct nushadermtldesc_s;
 
 struct PC_SHADER_PARAMETER_LOCAL {

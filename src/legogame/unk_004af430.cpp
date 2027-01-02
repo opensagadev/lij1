@@ -1,4 +1,5 @@
 // legogame/unk_004af430.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/timer_unk.h"
 #include "lb1/nu2api/nu3d/nuspecial.h"
 #include "lb1/nu2api/nucore/nustring.h"
@@ -31,6 +32,7 @@ extern "C" {
     TrailerEntry g_unk00915eb4[4] = {{"demointro", &g_unk009c51f0}, {"batman"}, {"indy", &g_unk009c5a78}, {"tt"}};
 }
 i32 g_unk00915ee8 = 1;
+u32 g_unk00915eec[8] = {0x01872a38, 0xc18f0933, 0x3f092173, 0x77e3afbc, 0x76191a02, 0xc9d9e45f, 0x6a95b2bb, 0x47f003c6};
 
 struct Unk4a6580Coll {
     u8 *list;

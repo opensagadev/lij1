@@ -1,4 +1,5 @@
 // legogame/unk_0050af00.cpp: the raft, idol, boulder, bar, truck and disco levels.
+#include <new>
 #include <stdio.h>
 #include <string.h>
 #include "legogame/levels_unk.h"

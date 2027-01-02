@@ -1,5 +1,6 @@
 // legogame/unk_0050e380.cpp: the chasing water, Mola Ram, truck chase, vial
 // deal and motorbike levels, and fighting from a rail creature.
+#include <new>
 #include <string.h>
 #include "legogame/levels_unk.h"
 #include "lb1/gameapi/gameapi_types.h"

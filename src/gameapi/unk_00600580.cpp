@@ -1,4 +1,5 @@
 // gameapi/unk_00600580.cpp: ported from lb1.
+#include <new>
 #include "lb1/nu2api/nucore/nustring.h"
 #include <stddef.h>
 #include <string.h>

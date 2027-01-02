@@ -5,6 +5,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk0093bd90[4] = {-1, -1, -1, 0};
+f32 g_unk0093bda0[4] = {0.0f, 0.0f, 0.0f, 1.0f};
+u32 g_unk0093bdb0[4] = {0x7fffffff, 0x7fffffff, 0x7fffffff, 0x7fffffff};
 
 extern "C" f32 NuFsqrt(f32 f) {
     if (f < 0.0f) {

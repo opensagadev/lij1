@@ -7,10 +7,6 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-f32 g_unk0093a530[4] = {1.0f, 1.0f, 0.0f, 1.0f};
-f32 g_unk0093a544 = 4.0f;
-f32 g_unk0093a54c = 15.0f;
-f32 g_unk0093a550 = 50.0f;
 
 extern "C" i32 GetAnimDirection(NUINSTANIM *animation) {
     f32 tfactor;

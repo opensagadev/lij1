@@ -1,5 +1,7 @@
 // legogame/unk_00408cc0.cpp: ported from lb1.
 
+#include <new>
+
 #include "lb1/gameapi/ai/aisys_alloc.h"
 #include "lb1/nu2api/nucore/numem.h"
 #include "nu2api/nucore/nuvuvec.h"

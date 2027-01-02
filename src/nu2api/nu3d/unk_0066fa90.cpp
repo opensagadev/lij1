@@ -33,9 +33,6 @@ struct NuPadUnk006ae2e0 {
 };
 
 extern "C" void ShaderLexicalClassesInit(void) throw(...);
-extern const char g_str0083a150[];
-extern const char g_str0083a0c8[];
-extern const char g_str0083a148[];
 
 struct PreInterpretorEntry {
     u8 flag;
@@ -97,14 +94,14 @@ PreInterpretor::PreInterpretor(VirtualStackAllocator &alloc, i32 lang)
             fa57 = 1;
             fa58 = 1;
             fa59 = 1;
-            fa5c = g_str0083a150;
-            fa78 = g_str0083a0c8;
+            fa5c = ": register(c%d)";
+            fa78 = "_centroid";
             break;
         case 1:
             fa57 = 0;
             fa58 = 0;
             fa59 = 0;
-            fa5c = g_str0083a148;
+            fa5c = ": c%d";
             fa78 = g_str0081e3b1;
             break;
     }
@@ -338,7 +335,6 @@ struct Unk670ef0Node {
     };
 };
 
-extern const char g_strlb1x0086fbc8[];
 extern const char g_strlb1x0085cd2c[];
 
 struct Named698350 {
@@ -457,7 +453,7 @@ void Unk670c80Interp::printUniforms(Unk670c80Out *out) {
         out->FUN_00671460(separator);
         out->FUN_00671460(semantic);
         out->FUN_00671460(register_suffix);
-        out->FUN_00671460(g_strlb1x0086fbc8);
+        out->FUN_00671460(";\r\n");
     }
 }
 
@@ -485,7 +481,7 @@ void Unk670c80Interp::printAttributes(Unk670c80Out *out) {
             out->FUN_00671460(array_suffix);
             out->FUN_00671460(": ");
             out->FUN_00671460(v->getSemanticString());
-            out->FUN_00671460(g_strlb1x0086fbc8);
+            out->FUN_00671460(";\r\n");
         }
     }
     out->FUN_00671460("};\r\n");
@@ -538,7 +534,7 @@ void Unk670c80Interp::printVaryings(Unk670c80Out *out) {
                     out->FUN_00671460(v->text);
                     out->FUN_00671460(": COLOR");
                     out->FUN_00671490(colors++);
-                    out->FUN_00671460(g_strlb1x0086fbc8);
+                    out->FUN_00671460(";\r\n");
                     addSymbol(v->text, v->text, false);
                     ++allocated;
                     break;
@@ -647,7 +643,7 @@ void Unk670c80Interp::printVaryings(Unk670c80Out *out) {
             out->FUN_00671460(": TEXCOORD");
             out->FUN_00671490(i);
             out->FUN_00671460(profile_name);
-            out->FUN_00671460(g_strlb1x0086fbc8);
+            out->FUN_00671460(";\r\n");
         }
     }
     out->FUN_00671460("};\r\n");
@@ -665,7 +661,7 @@ void Unk670c80Interp::Emit(Unk670c80Out *out) {
             out->FUN_00671460(g_unk0096c0b0[v->index]);
             out->FUN_00671460(g_str00828734);
             out->FUN_00671460(v->text);
-            out->FUN_00671460(g_strlb1x0086fbc8);
+            out->FUN_00671460(";\r\n");
         }
     }
 }
@@ -695,7 +691,7 @@ void Unk670c80Interp::EmitDefines(Unk670c80Out *out) {
                 out->FUN_00671460(g_strlb1x0085cd2c);
                 out->FUN_00671460(v->getSemanticString());
             }
-            out->FUN_00671460(g_strlb1x0086fbc8);
+            out->FUN_00671460(";\r\n");
         }
     }
 }

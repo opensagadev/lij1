@@ -1,4 +1,5 @@
 // gameapi/gamestatus_lsw_unk.cpp: ported from lb1.
+#include <new>
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/gameapi/gameapi_types.h"
@@ -7,6 +8,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
+#include "legogame/worldmapdefaults.h"
+#include "legogame/worldmaptunables.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {

@@ -10,6 +10,8 @@
 #include <string.h>
 #include "lb1/nu2api/nucore/nufile.h"
 
+extern const i32 g_unk0083d1d0 = 100;
+
 struct NuPad {
     unsigned char connected;
     unsigned char pad0[3];

@@ -52,6 +52,7 @@ typedef struct TECHNOPROGRESS_s {
 } TECHNOPROGRESS;
 
 static char *Techno_OutputNames[3] = {"Active", "Special Button Down", "Got Handle"};
+i32 g_unk009332d4 = 1;
 
 typedef struct TECHNOTYPE_s {
     char *name; // 0x00

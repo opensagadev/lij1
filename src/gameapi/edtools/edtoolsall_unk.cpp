@@ -4,6 +4,7 @@
 // This file has its own VuVec and VuMtx, with a NUVEC member.
 #define VuVec EdVuVec
 #define VuMtx EdVuMtx
+#include <new>
 #include "lb1/nu2api/nu3d/nucamera.h"
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 #include "lb1/nu2api/nu3d/numtl.h"
@@ -310,6 +311,9 @@ struct __declspec(align(16)) VuVec { // size 0x10
     VuVec() {
     }
 
+    VuVec(f32 x, f32 y, f32 z, f32 w) : x(x), y(y), z(z), w(w) {
+    }
+
     VuVec &operator=(const VuVec &other) {
         x = other.x;
         y = other.y;
@@ -339,6 +343,15 @@ struct __declspec(align(16)) VuVec { // size 0x10
     VuVec operator-(const VuVec &other) const;
     VuVec operator*(f32 scale) const;
 };
+
+// The vector constants of nuvuvec.h, with this file's VuVec.
+static const VuVec VuVec_X(1.0f, 0.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Y(0.0f, 1.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Z(0.0f, 0.0f, 1.0f, 1.0f);
+static const VuVec VuVec_Up(0.0f, 1.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Down(0.0f, -1.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Zero(0.0f, 0.0f, 0.0f, 1.0f);
+static NUMTX VuMtx_Identity = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
 
 struct Unk_0076b580_s {
     u8 unk_00[0x30];
@@ -6900,6 +6913,7 @@ i32 FUN_0077a010(i32 a, i32 b) {
 }
 
 f32 g_unk0097a6b4 = 0.1f; // saga: SplineMinStep
+f32 g_unk0097a6b8 = 0.25f;
 
 extern const char *PcControlText[670];
 

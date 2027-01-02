@@ -4,6 +4,9 @@
 #include "legoapi/items/objects/gameobjects.h"
 #include "legoapi/world/mission.h"
 #include "lb1/gameapi/gameobject_unk.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 void Mission_Clear(MISSIONSYS *ms) {
     if (ms == NULL) {

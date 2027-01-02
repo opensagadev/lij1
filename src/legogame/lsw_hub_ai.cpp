@@ -16,6 +16,7 @@ u32 g_unk00915d50 = 1;
 HUB_AI_STATE HubAiMusicState = {0};
 const char *HubAreaNames[10] = {"MAINROOM", "EPISODE1", "EPISODE2", "EPISODE3", "EPISODE4",
                                 "EPISODE5", "EPISODE6", "JUNKYARD", "BONUS",    "BOUNTY"};
+f32 g_unk00915d8c = 5.0f;
 
 void LSW_Hub_InitAI(WORLDINFO *world) {
     i32 area;
