@@ -1,5 +1,6 @@
 // legoapi/gizspinner.cpp: ported from saga-pc.
 #include <new>
+#include "gameapi/edtools/edfile.h"
 #include "legoapi/characters/motion/contexts.h"
 #include "legoapi/characters/motion/gameanim.h"
 #include "legoapi/core/input/gamepads.h"
@@ -34,141 +35,9 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-/* One saved entry per spinner; the gizmo progress block holds eight of them. */
-typedef struct SpinnerProgressEntry { // size 0x8
-    f32 position;                     // 0x0
-    u16 rotation;                     // 0x4
-    u8 saved : 1;                     // 0x6:0
-    u8 visible : 1;                   // 0x6:1
-    u8 active : 1;                    // 0x6:2
-    u8 : 5;                           // 0x6:3
-    u8 unused;                        // 0x7
-} SpinnerProgressEntry;
-
-/* Takes these absolute values through the float's bit pattern. */
-static f32 SpinnerFabs(f32 value) {
-    i32 bits = *(i32 *)&value & 0x7fffffff;
-    f32 result = *(f32 *)&bits;
-    return result;
-}
-
-static GAMEOBJECT *SpinnerOwner(GIZSPINNER_s *spinner) {
-    if (LEGOCONTEXT_PUSHSPINNER == -1) {
-        return NULL;
-    }
-    for (i32 index = 0; index < 8; ++index) {
-        if (Player[index] != NULL && Player[index]->player.character_context == LEGOCONTEXT_PUSHSPINNER &&
-            Player[index]->player.grapple == spinner) {
-            return Player[index];
-        }
-    }
-    return NULL;
-}
-
-static i32 GizSpinner_WithinOutput(GIZSPINNER_s *spinner) {
-    NUINSTANIM *instance;
-    if (spinner != NULL && spinner->anim_set != NULL && spinner->primary_anim_obj != NULL &&
-        (instance = spinner->primary_anim_obj->instance_animation) != NULL) {
-        f32 length = (f64)spinner->primary_anim_obj->end_frame - spinner->primary_anim_obj->start_frame + 1.0;
-        f32 margin = length / 40.0;
-        for (i32 output = 0; output < spinner->output_count - 1; ++output) {
-            f32 point = spinner->animation_points[output + 1];
-            if (instance->ltime < (f64)point + margin && instance->ltime > (f64)point - margin) {
-                return output;
-            }
-        }
-        if (instance->ltime < (f64)length + margin && instance->ltime > (f64)length - margin) {
-            return spinner->output_count - 1;
-        }
-    }
-    return -1;
-}
-
-static void SpinnerSeekOutput(GIZSPINNER_s *spinner, i32 output) {
-    GAMEANIMOBJ *object;
-    NUINSTANIM *instance;
-    if (spinner == NULL || spinner->anim_set == NULL || (object = spinner->primary_anim_obj) == NULL ||
-        (instance = object->instance_animation) == NULL || output == -1 || (spinner->state_flags & SPINNER_STATE_PUSHED) != 0) {
-        return;
-    }
-    f32 rate = instance->fparam1;
-    u32 flags = spinner->state_flags;
-    i32 direction = ((flags & SPINNER_STATE_POSITIVE) != 0 && (flags & SPINNER_STATE_REVERSED) == 0) ||
-                            ((flags & SPINNER_STATE_POSITIVE) == 0 && (flags & SPINNER_STATE_REVERSED) != 0)
-                        ? 1
-                        : -1;
-    f32 length = (f64)object->end_frame - object->start_frame + 1.0;
-    f32 target;
-    if (spinner->output_count == 1) {
-        target = 1.0f;
-    } else {
-        target = ((f64)spinner->animation_points[output + 1] - object->start_frame) / ((f64)length - 1.0);
-    }
-    target = target < 0.0f ? 0.0f : (target > 100.0 ? 100.0f : target);
-    f32 duration = SpinnerFabs(length / ((f64)spinner->animation_speed * rate * 60.0));
-    f32 frequency = SpinnerFabs(60.0 * spinner->animation_speed * rate / length);
-    f32 difference = SpinnerFabs((f64)target - spinner->progress);
-    if (difference < 0.001f) {
-        GameAnimSet_Stop(spinner->anim_set);
-        GameAnimSet_JumpToAnimPos(spinner->anim_set, target);
-        f32 rotation = (f64)duration * 30.0;
-        rotation = rotation / length;
-        rotation = rotation * (length / 100.0);
-        spinner->rotation = (u16)((i32)(direction * ((f64)target * 100.0 * rotation * 65536.0 / 360.0)) + spinner->initial_rotation);
-    } else if (spinner->progress > target) {
-        GameAnimSet_Play(spinner->anim_set, -0.25f, 1);
-        spinner->rotation -= (i32)(direction * ((f64)frequency * difference * 5461.0));
-    } else if (target > spinner->progress) {
-        GameAnimSet_Play(spinner->anim_set, 0.25f, 1);
-        spinner->rotation += (i32)(direction * ((f64)frequency * difference * 5461.0));
-    }
-}
-
-extern "C" {
-    i16 GizSpinnerGDeb_Fail[3] = {-1, -1, -1};
-}
-
-static void SpinnerResetEntry(GIZSPINNER_s *spinner, SpinnerProgressEntry *progress) {
-    if (progress != NULL && progress->saved != 0) {
-        spinner->rotation = progress->rotation;
-        if (progress->position == 1.0f) {
-            GameAnimSet_JumpToEnd(spinner->anim_set);
-        } else {
-            GameAnimSet_JumpToAnimPos(spinner->anim_set, progress->position);
-        }
-        if (progress->active != 0) {
-            spinner->signed_flags &= ~GIZSPINNER_FLAG_INACTIVE;
-        } else {
-            spinner->signed_flags |= GIZSPINNER_FLAG_INACTIVE;
-        }
-        if (progress->visible != 0) {
-            spinner->signed_flags &= ~GIZSPINNER_FLAG_HIDDEN;
-        } else {
-            spinner->signed_flags |= GIZSPINNER_FLAG_HIDDEN;
-        }
-    } else {
-        spinner->rotation = spinner->initial_rotation;
-        GameAnimSet_JumpToAnimPos(spinner->anim_set, 0.0f);
-    }
-    spinner->spin_timer = 0.0f;
-    spinner->target_rotation = spinner->rotation;
-    spinner->previous_rotation = spinner->rotation;
-    spinner->room_index = -1;
-    spinner->state = GameAnimSet_IsAnimationReset(spinner->anim_set) != 0 ? 0 : (spinner->anim_set->state == GAMEANIMSET_STATE_AT_END) + 1;
-    spinner->state_flags =
-        (spinner->state_flags & ~(SPINNER_STATE_NUDGE_POSITIVE | SPINNER_STATE_NUDGE_NEGATIVE)) | SPINNER_STATE_NO_JUDDER;
-    NuMtxSetRotationY(&spinner->matrix, spinner->initial_rotation);
-    NuMtxTranslate(&spinner->matrix, &spinner->position);
-    NewTerrPlatformsOff();
-    if (NuSpecialGetMtx(&spinner->special) != NULL) {
-        spinner->ground_height = GameShadow(NULL, &NuSpecialGetMtx(&spinner->special)->translation, 5.0f, -1);
-    } else {
-        spinner->ground_height = LevelConfigFarDistance;
-    }
-    if ((f64)spinner->ground_height != GameObjectNearFloorNoFloorHeight && ShadowInfo() == 2) {
-        spinner->state_flags |= SPINNER_STATE_SHADOW;
-    }
-}
+extern i32 editor_active;
+extern nuhspecial_s g_unk00aaafd8;
+char Spinner_OutputNameBuf[16] = "100% Complete";
 
 struct nugscn_s {
     u8 pad0[0x114 - 0x0];
@@ -184,12 +53,6 @@ struct NUDISPLAYSPECIAL {
     u8 pad0[0xd0 - 0x0];
 };
 
-struct nuhspecial_s_5a6430 {
-    nugscn_s *scene;
-    nuspecial_s *special;
-    NUDISPLAYSPECIAL *display_special;
-};
-
 typedef struct SPINNERARM_s {
     numtx_s mtx;     // 0x00
     i16 platform_id; // 0x40
@@ -202,13 +65,13 @@ struct SpinnerAntiNode {
 };
 
 typedef struct SPINNER_s {
-    numtx_s mtx;                 // 0x00
-    char name[0x10];             // 0x40
-    nuhspecial_s_5a6430 special; // 0x50
-    nuvec_s position;            // 0x5c
-    void *parts;                 // 0x68
-    GAMEANIMOBJ *anim_obj;       // 0x6c
-    f32 f70;                     // 0x70
+    numtx_s mtx;           // 0x00
+    char name[0x10];       // 0x40
+    nuhspecial_s special;  // 0x50
+    nuvec_s position;      // 0x5c
+    void *parts;           // 0x68
+    GAMEANIMOBJ *anim_obj; // 0x6c
+    f32 f70;               // 0x70
     u8 pad74[0x78 - 0x74];
     f32 f78;     // 0x78
     u16 s7c;     // 0x7c
@@ -256,19 +119,936 @@ typedef struct SPINNER_s {
     f32 f2d8;                         // 0x2d8, spring-back speed
     f32 output_frames[8];             // 0x2dc
     struct SpinnerAntiNode *antinode; // 0x2fc
-    nuhspecial_s_5a6430 special308;   // 0x300
+    nuhspecial_s special308;          // 0x300
 } SPINNER;
 
-void GizSpinner_Activate(GIZMO *gizmo, i32 active) {
-    if (gizmo == NULL) {
+typedef struct nupad_s {
+    u8 pad0[0xa4 - 0x0];
+} NUPAD;
+
+struct Unk_GameObject112c {
+    nupad_s *pad; // 0x0
+    u8 pad4[0x5c - 0x4];
+};
+
+struct GameObject_s {
+    u8 pad0[0x54 - 0x0];
+    struct CHARACTERDATA *p54;
+    u16 facing_angle;
+    u8 pad5a[0x5c - 0x5a];
+    nuvec_s position; // 0x5c
+    nuvec_s velocity; // 0x68
+    u8 pad74[0x178 - 0x74];
+    nuvec_s collision_min;
+    nuvec_s collision_max;
+    u8 pad190[0x1dc - 0x190];
+    f32 radius;
+    u8 pad1e0[0x1fc - 0x1e0];
+    u32 flags1fc;
+    u8 pad200[0x257 - 0x200];
+    char b257;
+    u8 pad258[0x9a8 - 0x258];
+    struct TECHNO_s *techno;
+    u8 pad9ac[0x9c5 - 0x9ac];
+    char character_context;
+    u8 pad9c6[0x1114 - 0x9c6];
+    struct Unk_GameObject112c *p112c; // 0x1114
+    u8 pad1118[0x112c - 0x1118];
+    struct SUIT_s *p112c_112c;
+    u8 pad1130[0x1288 - 0x1130];
+    u32 flags1288;
+    u8 pad128c[0x15b0 - 0x128c];
+};
+
+/* One saved entry per spinner; the gizmo progress block holds eight of them. */
+typedef struct SpinnerProgressEntry { // size 0x8
+    f32 position;                     // 0x0
+    u16 rotation;                     // 0x4
+    u8 saved : 1;                     // 0x6:0
+    u8 visible : 1;                   // 0x6:1
+    u8 active : 1;                    // 0x6:2
+    u8 : 5;                           // 0x6:3
+    u8 unused;                        // 0x7
+} SpinnerProgressEntry;
+
+// from lb1 nu2api/numath/nuinline_scalar_unk.h
+static f32 NuFabs(f32 f) {
+    u32 bits = *(u32 *)&f & 0x7fffffff;
+    return *(f32 *)&bits;
+}
+
+// from lb1 nu2api/numath/nutrig_unk.h
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+// from lb1 nu2api/numath/nutrig_unk.h
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+// from lb1 nu2api/numath/nuinline_unk.h
+static void NuVec4Copy(f32 *dst, f32 *src) {
+    dst[0] = src[0];
+    dst[1] = src[1];
+    dst[2] = src[2];
+    dst[3] = src[3];
+}
+
+extern struct numtx_s vumtx_identity;
+
+// from lb1 nu2api/numath/numtx_inline_unk.h
+static void NuMtxSetRotationYInline(f32 *m, i32 a) {
+    f32 *id = (f32 *)&vumtx_identity;
+    f32 c = NuCosApprox(a);
+    f32 s = NuSinApprox(a);
+    m[0] = c;
+    m[1] = 0.0f;
+    m[2] = -s;
+    m[3] = 0.0f;
+    m[4] = id[4];
+    m[5] = id[5];
+    m[6] = id[6];
+    m[7] = id[7];
+    m[8] = s;
+    m[9] = 0.0f;
+    m[11] = 0.0f;
+    m[10] = c;
+    m[12] = id[12];
+    m[13] = id[13];
+    m[14] = id[14];
+    m[15] = id[15];
+}
+
+// from lb1 nu2api/numath/numtx_inline_unk.h
+static void NuMtxRotateYInline(f32 *m, i32 a) {
+    f32 cosx = NuCosApprox(a);
+    f32 sinx = NuSinApprox(a);
+    f32 m00 = m[0];
+    f32 m10 = m[4];
+    f32 m20 = m[8];
+    f32 m30 = m[12];
+
+    m[0] = m00 * cosx + m[2] * sinx;
+    m[2] = m[2] * cosx - m00 * sinx;
+    m[4] = m10 * cosx + m[6] * sinx;
+    m[6] = m[6] * cosx - m10 * sinx;
+    m[8] = m20 * cosx + m[10] * sinx;
+    m[10] = m[10] * cosx - m20 * sinx;
+    m[12] = m30 * cosx + m[14] * sinx;
+    m[14] = m[14] * cosx - m30 * sinx;
+}
+
+f32 Unk_InlineUser_005a4210(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+void Unk_InlineUser_005a4220(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
+
+void Unk_InlineUser_005a4300(f32 *m, i32 a) {
+    NuMtxRotateYInline(m, a);
+}
+
+static GAMEOBJECT *SpinnerOwner(GIZSPINNER_s *spinner) {
+    if (LEGOCONTEXT_PUSHSPINNER == -1) {
+        return NULL;
+    }
+    for (i32 index = 0; index < 8; ++index) {
+        if (Player[index] != NULL && Player[index]->player.character_context == LEGOCONTEXT_PUSHSPINNER &&
+            Player[index]->player.grapple == spinner) {
+            return Player[index];
+        }
+    }
+    return NULL;
+}
+
+GAMEOBJECT *Unk_InlineUser_005a43d0(GIZSPINNER_s *spinner) {
+    return SpinnerOwner(spinner);
+}
+
+// from lb1 gameapi/unk_005a4410.cpp
+static i32 SpinnerFindSpecial(WORLDINFO_s *world, nuhspecial_s *special, char *name) {
+    NuSpecialFind(world->current_gscn, special, name, 0);
+    if (NuSpecialExistsFn(special) != 0) {
+        return 1;
+    }
+    NuSpecialFind(things_scene, special, name, 0);
+    return NuSpecialExistsFn(special) != 0;
+}
+
+void Unk_InlineUser_005a4410(WORLDINFO_s *world, nuhspecial_s *special, char *name, i32 *out) {
+    out[0] = SpinnerFindSpecial(world, special, name);
+    out[1] = SpinnerFindSpecial(world, special + 1, name);
+    out[2] = SpinnerFindSpecial(world, special + 2, name);
+}
+
+extern "C" {
+    static nuhspecial_s thingsSceneBase = {0};
+}
+extern "C" {
+    i32 LEGOTHINGSSCENE_TER_SPINBASE = -1;
+    i32 LEGOTHINGSSCENE_TER_SPINARM = -1;
+}
+
+// from lb1 gameapi/unk_005a4410.cpp
+static void FUN_005a4460(GIZSPINNER_s *o) {
+    nuvec_s min;
+    nuvec_s max;
+    nuvec_s min2;
+    nuvec_s max2;
+    f32 a;
+    f32 b;
+    NuSpecialGetBounds(&o->special, &min, &max);
+    if (NuSpecialCompare(&thingsSceneBase, &o->special) != 0) {
+        NuSpecialGetBounds(&g_unk00aaafd8, &min2, &max2);
+        NuVecAdd(&min, &min, &min2);
+        NuVecAdd(&max, &max, &max2);
+    }
+    a = max.x - min.x;
+    b = max.z - min.z;
+    if (a > b) {
+        o->radius = a;
+    } else {
+        o->radius = b;
+    }
+    o->state_flags |= 8;
+    o->animation_speed = 1.0f;
+    o->type = 4;
+    o->animation_points[0] = 1.0f;
+    o->angle_offset = 0;
+    o->rotation = o->initial_rotation;
+    o->output_count = 1;
+    o->half_extent = o->radius * 0.5;
+    o->radius = o->radius * 0.4f;
+    o->height_offset = 0.0f;
+}
+
+GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *sp, f32 start, f32 end, i32 append, i32 update_range);
+void Unk_005a4140(char *name, char *special_name);
+
+// from lb1 gameapi/unk_005b2cc0.cpp
+i32 GizSpinner_Load(void *world_ptr, void *unused) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    f32 longest = 0.0f;
+    if (world->spinners != NULL) {
+        NuSpecialFind(things_scene, &thingsSceneBase, "Spinner_default_Base", 0);
+        NuSpecialFind(things_scene, &g_unk00aaafd8, "Spinner_default_Arm", 0);
+        if (world->spinner_count == 0) {
+            i32 version = EdFileReadInt();
+            world->spinner_count = EdFileReadInt();
+            for (i32 index = 0; index < world->spinner_count; ++index) {
+                nuhspecial_s special;
+                GAMEANIMOBJ *object;
+                i32 length;
+                i32 point;
+                f32 anim_speed = 1.0f;
+                i32 special_missing = 0;
+                i32 type = 4;
+                u32 state_flags = 0;
+                i32 flags = 0;
+                char special_name[128] = {0};
+                GAMEANIMSET *parts = world->spinners[index].anim_set;
+                memset(&world->spinners[index], 0, sizeof(GIZSPINNER_s));
+                world->spinners[index].anim_set = parts;
+                length = EdFileReadChar();
+                EdFileRead(world->spinners[index].name, length);
+                EdFileReadNuVec(&world->spinners[index].position);
+                world->spinners[index].initial_rotation = EdFileReadShort();
+                memset(special_name, 0, sizeof(special_name));
+                length = EdFileReadChar();
+                EdFileRead(special_name, length);
+                NuSpecialFind(world->current_gscn, &special, special_name, 0);
+                if (NuSpecialExistsFn(&special) == 0) {
+                    NuSpecialFind(things_scene, &special, special_name, 0);
+                    if (NuSpecialExistsFn(&special) == 0) {
+                        special_missing = 1;
+                    }
+                }
+                world->spinners[index].special = special;
+                i32 num_outputs = EdFileReadChar();
+                if (version >= 2) {
+                    type = EdFileReadChar();
+                    if (version >= 3) {
+                        state_flags = (u32)EdFileReadInt() & ~0x360u;
+                        world->spinners[index].output_pause_duration = EdFileReadFloat();
+                        if (version >= 4) {
+                            anim_speed = EdFileReadFloat();
+                            if (version >= 11) {
+                                flags = EdFileReadShort();
+                            } else if (version >= 6) {
+                                flags = EdFileReadChar();
+                            }
+                        }
+                    }
+                }
+                GameAnimSet_RemoveAllObjects(world->spinners[index].anim_set);
+                if (version >= 5) {
+                    GizmoFileReadGameAnimSet(world->spinners[index].anim_set, (char *)world, NULL, (u8)version, "Spinner",
+                                             world->spinners[index].name);
+                    for (object = (world->spinners[index].anim_set)->objects; object != NULL; object = object->next) {
+                        if (world->spinners[index].primary_anim_obj == NULL) {
+                            if (object != NULL && object->animation != NULL) {
+                                world->spinners[index].primary_anim_obj = object;
+                                longest = NuFabs(object->end_frame - object->start_frame);
+                            }
+                        } else if (object != NULL && object->animation != NULL) {
+                            f32 duration = NuFabs(object->end_frame - object->start_frame);
+                            if (duration > longest) {
+                                longest = duration;
+                                world->spinners[index].primary_anim_obj = object;
+                            }
+                        }
+                    }
+                } else {
+                    i32 object_count = EdFileReadChar();
+                    for (i32 i = 0; i < object_count; ++i) {
+                        f32 start = 1.0f;
+                        f32 end = 1.0e9f;
+                        length = EdFileReadChar();
+                        memset(special_name, 0, sizeof(special_name));
+                        EdFileRead(special_name, length);
+                        SpinnerFindSpecial(world, &special, special_name);
+                        if (version >= 3) {
+                            start = EdFileReadFloat();
+                            end = EdFileReadFloat();
+                        }
+                        object = GameAnimSet_AddObject(world->spinners[index].anim_set, &special, start, end, 0, 1);
+                        if (world->spinners[index].primary_anim_obj == NULL) {
+                            if (object != NULL && object->animation != NULL) {
+                                world->spinners[index].primary_anim_obj = object;
+                                longest = NuFabs(object->end_frame - object->start_frame);
+                            }
+                        } else if (object != NULL && object->animation != NULL) {
+                            f32 duration = NuFabs(object->end_frame - object->start_frame);
+                            if (duration > longest) {
+                                longest = duration;
+                                world->spinners[index].primary_anim_obj = object;
+                            }
+                        }
+                    }
+                }
+                if (version >= 7) {
+                    for (point = 0; point < num_outputs; ++point) {
+                        world->spinners[index].animation_points[point + 1] = EdFileReadFloat();
+                    }
+                    for (point = num_outputs; point < 8; ++point) {
+                        world->spinners[index].animation_points[point + 1] = -1.0f;
+                    }
+                } else if (world->spinners[index].anim_set != NULL && world->spinners[index].primary_anim_obj != NULL) {
+                    object = world->spinners[index].primary_anim_obj;
+                    f32 start = object->start_frame;
+                    f32 duration = object->end_frame - start;
+                    for (point = 0; point < num_outputs; ++point) {
+                        f32 frame = (i32)(point * (duration / (num_outputs - 1))) + object->start_frame;
+                        world->spinners[index].animation_points[point + 1] = frame;
+                    }
+                    for (point = num_outputs; point < 8; ++point) {
+                        world->spinners[index].animation_points[point + 1] = -1.0f;
+                    }
+                }
+                f32 height = version >= 8 ? EdFileReadFloat() : 0.0f;
+                f32 return_speed = version >= 9 ? EdFileReadFloat() : anim_speed;
+                if (version >= 10) {
+                    length = EdFileReadChar();
+                    if (length != 0) {
+                        memset(special_name, 0, sizeof(special_name));
+                        EdFileRead(special_name, length);
+                        NuSpecialFind(world->current_gscn, &world->spinners[index].own_special, special_name, 0);
+                        if (NuSpecialExistsFn(&world->spinners[index].own_special) == 0) {
+                            memset(&world->spinners[index].own_special, 0, sizeof(nuhspecial_s));
+                        }
+                    }
+                }
+                if (special_missing) {
+                    world->spinners[index].signed_flags &= ~1; // add_gizmo
+                    Unk_005a4140(world->spinners[index].name, special_name);
+                    --world->spinner_count;
+                    --index;
+                    continue;
+                }
+                FUN_005a4460(&world->spinners[index]);
+                world->spinners[index].type = (u8)type;
+                world->spinners[index].animation_speed = anim_speed;
+                world->spinners[index].animation_points[0] = return_speed;
+                world->spinners[index].output_count = (u8)num_outputs;
+                world->spinners[index].state_flags = state_flags;
+                world->spinners[index].signed_flags = (i16)flags;
+                world->spinners[index].height_offset = height;
+                world->spinners[index].flags |= GIZSPINNER_FLAG_VALID;
+                world->spinners[index].signed_flags &= ~0x22; // paused, baa_5
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// from lb1 gameapi/unk_005b2ce0.cpp
+extern "C" void *GameBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+
+void *GizSpinner_ReserveBufferSpace(void *world_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    world->spinners = NULL;
+    world->spinner_count = 0;
+    if (world->current_level->max_spinners != 0) {
+        world->spinner_anim_pool =
+            GameAnimSet_CreateObjectPool(&world->giz_buffer, &world->buffer_end, 4, world->current_level->max_spinner_anim_objs);
+        world->spinners = (GIZSPINNER_s *)GameBufferAlloc(&world->giz_buffer, &world->buffer_end,
+                                                          world->current_level->max_spinners * sizeof(GIZSPINNER_s));
+        for (i32 i = 0; i < world->current_level->max_spinners; i++) {
+            world->spinners[i].anim_set =
+                GameAnimSet_Create(&world->giz_buffer, &world->buffer_end, world->spinner_anim_pool, world->game_anim_sys);
+        }
+        world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3;
+    }
+    return world->spinners;
+}
+
+void Unk_InlineUser_005a4460(GIZSPINNER_s *o) {
+    FUN_005a4460(o);
+}
+
+extern "C" void GizSpinners_InitTerrain(WORLDINFO *world) {
+    i32 index;
+    i32 use_default_terrain = 0;
+    if (world->spinners == NULL) {
         return;
     }
+    for (index = 0; index < world->current_level->max_spinners; ++index) {
+        if ((world->spinners[index].flags & GIZSPINNER_FLAG_VALID) != 0) {
+            NUMTX matrix;
+            i32 instance = NuSpecialGetInstanceix(&world->spinners[index].special);
+            FindPlatInst(instance);
+            NuMtxSetIdentity(&matrix);
+            NuMtxSetRotationY(&matrix, 0);
+            NuMtxRotateY(&matrix, world->spinners[index].rotation);
+            NuMtxTranslate(&matrix, &world->spinners[index].position);
+            world->spinners[index].matrix = matrix;
+
+            if (NuSpecialCompare(&world->spinners[index].special, &thingsSceneBase) != 0) {
+                use_default_terrain = 1;
+            }
+            if (use_default_terrain != 0) {
+                i32 arm;
+                if (LEGOTHINGSSCENE_TER_SPINBASE != -1) {
+                    world->spinners[index].platform_id = NewPlatPickupInst(&world->spinners[index].matrix, LEGOTHINGSSCENE_TER_SPINBASE);
+                } else {
+                    world->spinners[index].platform_id = -1;
+                }
+                for (arm = 0; arm < world->spinners[index].type; ++arm) {
+                    if (LEGOTHINGSSCENE_TER_SPINARM != -1) {
+                        world->spinners[index].arms[arm].platform_id =
+                            NewPlatPickupInst(&world->spinners[index].arms[arm].matrix, LEGOTHINGSSCENE_TER_SPINARM);
+                    } else {
+                        world->spinners[index].arms[arm].platform_id = -1;
+                    }
+                    PlatInstRotate(world->spinners[index].arms[arm].platform_id, 1);
+                }
+            } else {
+                i32 arm;
+                world->spinners[index].platform_id = (i16)(NewPlatInst(&world->spinners[index].matrix, instance));
+                for (arm = 0; arm < world->spinners[index].type; ++arm) {
+                    world->spinners[index].arms[arm].platform_id = -1;
+                }
+            }
+        }
+    }
+}
+
+extern "C" GIZSPINNER_s *GizSpinner_FindBySpecialName(WORLDINFO *world_ptr, char *name) {
+    WORLDINFO *world = world_ptr;
+    if (world == NULL || name == NULL) {
+        return NULL;
+    }
+    for (i32 index = 0; index < world->current_level->max_spinners; ++index) {
+        GIZSPINNER_s *spinner = &world->spinners[index];
+        if (spinner != NULL && (spinner->flags & GIZSPINNER_FLAG_VALID) != 0 && NuStrCmp(NuSpecialGetName(&spinner->special), name) == 0) {
+            return spinner;
+        }
+    }
+    return NULL;
+}
+
+// from lb1 gameapi/unk_005b2ce0.cpp
+void GizSpinner_Draw(void *world_ptr, void *unused, f32 dt) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    numtx_s reflection;
+    if (world->spinners == NULL) {
+        return;
+    }
+    for (i32 i = 0; i < world->current_level->max_spinners; i++) {
+        EnableShadowMapRendering(0);
+        SPINNER *spinner = (SPINNER *)&world->spinners[i];
+        if (!spinner->add_gizmo || (spinner->baa_2 && editor_active == 0)) {
+            continue;
+        }
+        numtx_s *mtx;
+        if (NuSpecialExistsFn(&spinner->special308)) {
+            mtx = NuSpecialGetDrawMtx(&spinner->special308);
+        } else {
+            mtx = &spinner->mtx;
+        }
+        if (NuSpecialExistsFn(&spinner->special)) {
+            NuSpecialDrawAt(&spinner->special, mtx);
+            if (spinner->type > 0 && NuSpecialCompare(&spinner->special, &thingsSceneBase) != 0 && NuSpecialExistsFn(&g_unk00aaafd8)) {
+                for (i32 arm = 0; arm < spinner->type; arm++) {
+                    NuSpecialDrawAt(&g_unk00aaafd8, &spinner->arms[arm].mtx);
+                }
+            }
+        }
+        ResetShadowMapRendering();
+        if (!(spinner->flags84 & 0x800) || !NuSpecialExistsFn(&spinner->special) || !NuSpecialGetVisibilityFn(&spinner->special)) {
+            continue;
+        }
+        f32 ground_height = spinner->fa0;
+        if (!MatrixReflectionVU0_AXISY(mtx, ground_height, WORLD->current_level->reflection_y, &reflection)) {
+            continue;
+        }
+        NuRndrStartReflectionRender(0);
+        NuSpecialDrawAt(&spinner->special, &reflection);
+        if (spinner->type > 0 && NuSpecialCompare(&spinner->special, &thingsSceneBase) != 0 && NuSpecialExistsFn(&g_unk00aaafd8)) {
+            for (i32 arm = 0; arm < spinner->type; arm++) {
+                NuSpecialDrawAt(&g_unk00aaafd8, &spinner->arms[arm].mtx);
+            }
+        }
+        NuRndrEndReflectionRender();
+    }
+}
+
+void GizSpinner_PanelDraw(void *world, void *unused, f32 dt) {
+}
+
+i32 GizSpinner_GetMaxGizmos(void *world_ptr) {
+    return ((WORLDINFO_s *)world_ptr)->current_level->max_spinners;
+}
+
+extern "C" void GizSpinner_AddGizmos(GIZMOSYS *giz, i32 type, WORLDINFO *world_ptr, void *data) {
+    WORLDINFO *w = world_ptr;
+    i32 i;
+    if (w->spinners == NULL) {
+        return;
+    }
+    for (i = 0; i < w->current_level->max_spinners; ++i) {
+        if ((w->spinners[i].flags & GIZSPINNER_FLAG_VALID) && NuStrLen(w->spinners[i].name) != 0) {
+            AddGizmo(giz, type, NULL, &w->spinners[i]);
+        }
+    }
+}
+
+char *GizSpinner_GetGizmoName(GIZMO *gizmo) {
+    return gizmo != NULL ? ((SPINNER *)gizmo->object)->name : NULL;
+}
+
+char *GizSpinner_GetOutputName(GIZMO *gizmo, i32 output) {
     SPINNER *spinner = (SPINNER *)gizmo->object;
-    if (active) {
-        spinner->flagsaa &= ~0x22;
+    if (output < 0 || output > spinner->num_outputs) {
+        return NULL;
+    }
+    if (spinner->num_outputs >= 2) {
+        f32 pct = (f32)output / (spinner->num_outputs - 1);
+        pct *= 100.0f;
+        NuIToA((i32)pct, Spinner_OutputNameBuf, 10);
+        NuStrCat(Spinner_OutputNameBuf, "%% Complete");
+        return Spinner_OutputNameBuf;
+    }
+    if (spinner->num_outputs != 0) {
+        NuStrCpy(Spinner_OutputNameBuf, "100%% Complete");
+        return Spinner_OutputNameBuf;
+    }
+    NuStrCpy(Spinner_OutputNameBuf, "");
+    return Spinner_OutputNameBuf;
+}
+
+i32 GizSpinner_GetNumOutputs(void *gizmo) {
+    return ((SPINNER *)((GIZMO *)gizmo)->object)->num_outputs;
+}
+
+static i32 GizSpinner_WithinOutput(GIZSPINNER_s *spinner) {
+    NUINSTANIM *instance;
+    if (spinner != NULL && spinner->anim_set != NULL && spinner->primary_anim_obj != NULL &&
+        (instance = spinner->primary_anim_obj->instance_animation) != NULL) {
+        f32 length = (f64)spinner->primary_anim_obj->end_frame - spinner->primary_anim_obj->start_frame + 1.0;
+        f32 margin = length / 40.0;
+        for (i32 output = 0; output < spinner->output_count - 1; ++output) {
+            f32 point = spinner->animation_points[output + 1];
+            if (instance->ltime < (f64)point + margin && instance->ltime > (f64)point - margin) {
+                return output;
+            }
+        }
+        if (instance->ltime < (f64)length + margin && instance->ltime > (f64)length - margin) {
+            return spinner->output_count - 1;
+        }
+    }
+    return -1;
+}
+
+static void SpinnerSeekOutput(GIZSPINNER_s *spinner, i32 output) {
+    GAMEANIMOBJ *object;
+    NUINSTANIM *instance;
+    if (spinner == NULL || spinner->anim_set == NULL || (object = spinner->primary_anim_obj) == NULL ||
+        (instance = object->instance_animation) == NULL || output == -1 || (spinner->state_flags & SPINNER_STATE_PUSHED) != 0) {
+        return;
+    }
+    f32 rate = instance->fparam1;
+    u32 flags = spinner->state_flags;
+    i32 direction = ((flags & SPINNER_STATE_POSITIVE) != 0 && (flags & SPINNER_STATE_REVERSED) == 0) ||
+                            ((flags & SPINNER_STATE_POSITIVE) == 0 && (flags & SPINNER_STATE_REVERSED) != 0)
+                        ? 1
+                        : -1;
+    f32 length = (f64)object->end_frame - object->start_frame + 1.0;
+    f32 target;
+    if (spinner->output_count == 1) {
+        target = 1.0f;
+    } else {
+        target = ((f64)spinner->animation_points[output + 1] - object->start_frame) / ((f64)length - 1.0);
+    }
+    target = target < 0.0f ? 0.0f : (target > 100.0 ? 100.0f : target);
+    f32 duration = NuFabs(length / ((f64)spinner->animation_speed * rate * 60.0));
+    f32 frequency = NuFabs(60.0 * spinner->animation_speed * rate / length);
+    f32 difference = NuFabs((f64)target - spinner->progress);
+    if (difference < 0.001f) {
+        GameAnimSet_Stop(spinner->anim_set);
+        GameAnimSet_JumpToAnimPos(spinner->anim_set, target);
+        f32 rotation = (f64)duration * 30.0;
+        rotation = rotation / length;
+        rotation = rotation * (length / 100.0);
+        spinner->rotation = (u16)((i32)(direction * ((f64)target * 100.0 * rotation * 65536.0 / 360.0)) + spinner->initial_rotation);
+    } else if (spinner->progress > target) {
+        GameAnimSet_Play(spinner->anim_set, -0.25f, 1);
+        spinner->rotation -= (i32)(direction * ((f64)frequency * difference * 5461.0));
+    } else if (target > spinner->progress) {
+        GameAnimSet_Play(spinner->anim_set, 0.25f, 1);
+        spinner->rotation += (i32)(direction * ((f64)frequency * difference * 5461.0));
+    }
+}
+
+i32 GizSpinner_GetState(SPINNER *spinner) {
+    if (GameAnimSet_IsAnimationReset((GAMEANIMSET *)spinner->parts)) {
+        return 0;
+    }
+    return (((GAMEANIMSET *)spinner->parts)->state == 2) + 1;
+}
+
+extern "C" {
+    i16 GizSpinnerGDeb_Fail[3] = {-1, -1, -1};
+}
+
+// from lb1 gameapi/unk_005b2ce0.cpp
+i32 FUN_005a5940(GameObject_s *object, nuvec_s *position) {
+    if (object == NULL || position == NULL) {
+        return 0;
+    }
+    if (object->character_context != LEGOCONTEXT_PUSHSPINNER) {
+        return 0;
+    }
+    SPINNER *spinner = (SPINNER *)object->techno;
+    if (spinner == NULL || !spinner->baa_7) {
+        return 0;
+    }
+    return GameAnimSet_GetAveragePos((GAMEANIMSET *)spinner->parts, position, 2, 1, 1);
+}
+
+// from lb1 gameapi/unk_005b2ce0.cpp
+void GizSpinner_PushFail(GameObject_s *object, SPINNER *unused) {
+    nuvec_s position;
+    NewBuzzFrames(object->p112c->pad, 1, 0);
+    position.x = ((SPINNER *)object->techno)->position.x;
+    position.y = ((SPINNER *)object->techno)->position.y + (qrand() * (1.0f / 65535.0f) * 0.25f + 0.15f);
+    position.z = ((SPINNER *)object->techno)->position.z;
+    AddGameDebris(WORLD->game_debris_sys, GizSpinnerGDeb_Fail[1], &position);
+    AddGameDebris(WORLD->game_debris_sys, GizSpinnerGDeb_Fail[2], &position);
+    GameAudio_PlaySfx(0x42, &position, 0, 0);
+}
+
+i32 FUN_005a5a50(SPINNER *spinner, i32 context) {
+    f32 frame_time = FRAMETIME;
+    i32 rotation_step = (i32)((f64)frame_time * 5461.0);
+    i32 result = 0;
+    if ((spinner->flags84 & 8) == 0) {
+        return 0;
+    }
+    spinner->flags84 &= ~(0x100 | 0x200);
+
+    if ((spinner->flags84 & 0x20) != 0) {
         spinner->flags84 &= ~0x20;
     } else {
-        spinner->paused = 1;
+        i32 at_start = GameAnimSet_IsAnimationReset((GAMEANIMSET *)spinner->parts);
+        i32 at_end = ((GAMEANIMSET *)spinner->parts)->state == 2;
+        u32 flags = spinner->flags84;
+        i32 clear_context = 0;
+        i32 stop = 0;
+        i32 at_limit = 0;
+        u32 end_flag = flags & 0x400;
+
+        if (context == 0x1e) {
+            if ((flags & 4) != 0) {
+                if (at_start != 0) {
+                    at_limit = 1;
+                } else if (at_end && end_flag != 0) {
+                    clear_context = 1;
+                    stop = 1;
+                }
+            } else if (at_end) {
+                at_limit = 1;
+            }
+            if (at_limit && ((GAMEANIMSET *)spinner->parts)->object_count != 0) {
+                stop = 1;
+            }
+            if (!stop) {
+                if ((flags & 2) != 0) {
+                    spinner->s7c += rotation_step;
+                } else {
+                    spinner->s7c -= rotation_step;
+                }
+                spinner->flags84 = flags | 0x40;
+                result = 1;
+            } else {
+                flags &= ~0x40;
+                spinner->flags84 = flags;
+                if ((flags & 2) != 0) {
+                    flags |= 0x100;
+                } else {
+                    flags |= 0x200;
+                }
+                spinner->flags84 = flags;
+                if (clear_context != 0) {
+                    context = -1;
+                }
+            }
+        } else {
+            if ((flags & 4) != 0) {
+                if (at_end) {
+                    at_limit = 1;
+                }
+            } else if (at_start != 0) {
+                at_limit = 1;
+            } else if (at_end && end_flag != 0) {
+                clear_context = 1;
+                stop = 1;
+            }
+            if (at_limit && ((GAMEANIMSET *)spinner->parts)->object_count != 0) {
+                stop = 1;
+            }
+            if (!stop) {
+                if ((flags & 2) != 0) {
+                    spinner->s7c -= rotation_step;
+                } else {
+                    spinner->s7c += rotation_step;
+                }
+                spinner->flags84 = flags | 0x40;
+                result = 1;
+            } else {
+                flags &= ~0x40;
+                spinner->flags84 = flags;
+                if ((flags & 2) != 0) {
+                    flags |= 0x200;
+                } else {
+                    flags |= 0x100;
+                }
+                spinner->flags84 = flags;
+                if (clear_context != 0) {
+                    context = -1;
+                }
+            }
+        }
+    }
+
+    if (RotDiff(spinner->s7c, spinner->s80) >= 0) {
+        spinner->flags84 &= ~1;
+    } else {
+        spinner->flags84 |= 1;
+    }
+    spinner->s7e = spinner->s7c;
+    spinner->f90 = 0.0f;
+    spinner->s80 = spinner->s7c;
+    spinner->b89 = context;
+    return result;
+}
+
+struct SpinnerAnimObj5a5c20 {
+    char pad0[0x68];
+    GAMEANIMSET *set;
+    char pad6c[0x78 - 0x6c];
+    f32 f78;
+
+    i16 s7c;
+    i16 s7e;
+    i16 s80;
+    char pad82[2];
+    u32 flags;
+    char pad88;
+    u8 b89;
+    char pad8a;
+    u8 b8b;
+    char pad8c[4];
+    f32 f90;
+};
+
+i32 FUN_005a5c20(SpinnerAnimObj5a5c20 *p, i32 dir) {
+    if ((p->flags & 0x4000) != 0 && dir != 0x1e) {
+        return 2;
+    }
+    if ((p->flags & 0x8000) != 0 && dir != 0x1f) {
+        return 2;
+    }
+    if (p->s7c != p->s7e || p->f90 > 0.0f || p->set == 0 || p->b89 != 0xff) {
+        return 0;
+    }
+    if (GameAnimSet_GetVisibility(p->set) != 2) {
+        return 1;
+    }
+
+    f32 speed;
+    if ((dir == 0x1e && (p->flags & 4) == 0) || (dir != 0x1e && (p->flags & 4) != 0)) {
+        if (p->set->state == 2) {
+            return 2;
+        }
+        speed = p->f78;
+        if (dir == 0x1e) {
+            if ((p->flags & 2) != 0) {
+                p->flags |= 1;
+            } else {
+                p->flags &= ~1;
+            }
+        } else {
+            if ((p->flags & 2) == 0) {
+                p->flags |= 1;
+            } else {
+                p->flags &= ~1;
+            }
+        }
+    } else {
+        if (GameAnimSet_IsAnimationReset(p->set) != 0) {
+            return 2;
+        }
+        speed = -p->f78;
+        if (dir == 0x1f) {
+            if ((p->flags & 2) == 0) {
+                p->flags |= 1;
+            } else {
+                p->flags &= ~1;
+            }
+        } else {
+            if ((p->flags & 2) != 0) {
+                p->flags |= 1;
+            } else {
+                p->flags &= ~1;
+            }
+        }
+    }
+
+    i32 step = 0x10000 / p->b8b;
+    if (p->flags & 1) {
+        p->s7e = p->s7c + step;
+    } else {
+        p->s7e = p->s7c - step;
+    }
+    GameAnimSet_Play(p->set, speed, 1);
+    p->f90 = 0.25f;
+    p->s80 = p->s7c;
+    return 3;
+}
+
+extern "C" i32 GizSpinner_GetTargetPoints(GIZSPINNER_s *obj_, nuvec_s *out_, nuvec_s *out2_) {
+    char *obj = (char *)obj_;
+    f32 *out = (f32 *)out_;
+    f32 *out2 = (f32 *)out2_;
+    if (obj == NULL) {
+        return 0;
+    }
+    i32 mode = *(u32 *)(obj + 0x84) & 6;
+    if (*(u8 *)(obj + 0x8b) == 0) {
+        return 0;
+    }
+    f32 h = *(f32 *)(obj + 0x98) + *(f32 *)(obj + 0x60);
+    i32 step = 0x10000 / *(u8 *)(obj + 0x8b);
+    u16 a = *(u16 *)(obj + 0x8c) + *(u16 *)(obj + 0x82) + *(u16 *)(obj + 0x7c) + 0x8000;
+    i32 ang = a;
+    i32 ang2;
+    if (mode != 0 && mode != 6) {
+        ang2 = (u16)(ang - 0x4000);
+    } else {
+        ang2 = (u16)(ang + 0x4000);
+    }
+    i32 i;
+    for (i = 0; i < *(u8 *)(obj + 0x8b); i++, ang += step) {
+        if (out2 != NULL) {
+            out2[i * 3] = NuSinApprox((u16)ang2);
+            out2[i * 3 + 1] = 0.0f;
+            out2[i * 3 + 2] = NuSinApprox((u16)ang2 + 0x4000);
+        }
+        if (out != NULL) {
+            out[i * 3] = NuSinApprox((u16)ang) * *(f32 *)(obj + 0x94) + *(f32 *)(obj + 0x5c);
+            out[i * 3 + 1] = h;
+            out[i * 3 + 2] = NuSinApprox((u16)ang + 0x4000) * *(f32 *)(obj + 0x94) + *(f32 *)(obj + 0x64);
+        }
+        ang2 += step;
+    }
+    return i;
+}
+
+typedef struct SPINNERSAVE_s {
+    f32 anim_pos;  // 0x00
+    u16 s7e;       // 0x04
+    u8 stored : 1; // 0x06
+    u8 b6_1 : 1;
+    u8 b6_2 : 1;
+    u8 b6_3 : 5;
+    u8 pad7;
+} SPINNERSAVE;
+
+// from lb1 gameapi/unk_005b2ce0.cpp
+void GizSpinner_StoreProgressData(void *world_ptr, void *unused, void *progress_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    SPINNERSAVE *progress = (SPINNERSAVE *)progress_ptr;
+    SPINNER *spinner;
+    i32 index;
+    if (progress == NULL) {
+        return;
+    }
+    if (world->spinners == NULL) {
+        return;
+    }
+    for (index = 0; index < world->current_level->max_spinners; ++index) {
+        if (world->spinners[index].signed_flags & 1) {
+            spinner = (SPINNER *)&world->spinners[index];
+            progress[index].stored = 1;
+            progress[index].s7e = spinner->s7e;
+            progress[index].b6_2 = (spinner->flagsaa & 2) == 0;
+            progress[index].b6_1 = (spinner->flagsaa & 4) == 0;
+            if (GameAnimSet_IsAnimationReset((GAMEANIMSET *)spinner->parts)) {
+                progress[index].anim_pos = 0.0f;
+            }
+            if (((GAMEANIMSET *)spinner->parts)->state == 2) {
+                progress[index].anim_pos = 1.0f;
+            } else if (spinner->parts != NULL) {
+                progress[index].anim_pos = GameAnimSet_GetAnimPos(spinner->anim_obj);
+            }
+        }
     }
 }
 
@@ -289,6 +1069,61 @@ void GizSpinner_ClearProgress(void *world, void *progress_ptr) {
     }
 }
 
+static void SpinnerResetEntry(GIZSPINNER_s *spinner, SpinnerProgressEntry *progress) {
+    if (progress != NULL && progress->saved != 0) {
+        spinner->rotation = progress->rotation;
+        if (progress->position == 1.0f) {
+            GameAnimSet_JumpToEnd(spinner->anim_set);
+        } else {
+            GameAnimSet_JumpToAnimPos(spinner->anim_set, progress->position);
+        }
+        if (progress->active != 0) {
+            spinner->signed_flags &= ~GIZSPINNER_FLAG_INACTIVE;
+        } else {
+            spinner->signed_flags |= GIZSPINNER_FLAG_INACTIVE;
+        }
+        if (progress->visible != 0) {
+            spinner->signed_flags &= ~GIZSPINNER_FLAG_HIDDEN;
+        } else {
+            spinner->signed_flags |= GIZSPINNER_FLAG_HIDDEN;
+        }
+    } else {
+        spinner->rotation = spinner->initial_rotation;
+        GameAnimSet_JumpToAnimPos(spinner->anim_set, 0.0f);
+    }
+    spinner->spin_timer = 0.0f;
+    spinner->target_rotation = spinner->rotation;
+    spinner->previous_rotation = spinner->rotation;
+    spinner->room_index = -1;
+    spinner->state = GameAnimSet_IsAnimationReset(spinner->anim_set) != 0 ? 0 : (spinner->anim_set->state == GAMEANIMSET_STATE_AT_END) + 1;
+    spinner->state_flags =
+        (spinner->state_flags & ~(SPINNER_STATE_NUDGE_POSITIVE | SPINNER_STATE_NUDGE_NEGATIVE)) | SPINNER_STATE_NO_JUDDER;
+    NuMtxSetRotationY(&spinner->matrix, spinner->initial_rotation);
+    NuMtxTranslate(&spinner->matrix, &spinner->position);
+    NewTerrPlatformsOff();
+    if (NuSpecialGetMtx(&spinner->special) != NULL) {
+        spinner->ground_height = GameShadow(NULL, &NuSpecialGetMtx(&spinner->special)->translation, 5.0f, -1);
+    } else {
+        spinner->ground_height = LevelConfigFarDistance;
+    }
+    if ((f64)spinner->ground_height != GameObjectNearFloorNoFloorHeight && ShadowInfo() == 2) {
+        spinner->state_flags |= SPINNER_STATE_SHADOW;
+    }
+}
+
+void GizSpinner_Activate(GIZMO *gizmo, i32 active) {
+    if (gizmo == NULL) {
+        return;
+    }
+    SPINNER *spinner = (SPINNER *)gizmo->object;
+    if (active) {
+        spinner->flagsaa &= ~0x22;
+        spinner->flags84 &= ~0x20;
+    } else {
+        spinner->paused = 1;
+    }
+}
+
 extern "C" NUVEC *GizSpinner_GetPos(GIZMO *gizmo_pointer) {
     GIZMO *gizmo = gizmo_pointer;
     if (gizmo == NULL || gizmo->object == NULL) {
@@ -297,7 +1132,6 @@ extern "C" NUVEC *GizSpinner_GetPos(GIZMO *gizmo_pointer) {
     return &gizmo->spinner->position;
 }
 
-extern nuhspecial_s thingsSceneBase;
 void *GameAntinode_RegisterAntiNode(void *opaque_system, NUVEC *position, f32 radius, f32 extent_x, f32 extent_z, u16 angle, i32 shape,
                                     f32 duration);
 void GameAntinode_UnregisterAntiNode(void *system, void *node);
@@ -367,17 +1201,8 @@ struct nugscn_s;
 
 struct SpinnerAntiNode;
 
-typedef struct GIZMO_s_5a6430 {
-    void *object;   // 0x00, the type's own record (TECHNO_s, GIZOBSTACLE_s, ...)
-    i16 user_index; // 0x04
-    u8 type_id;     // 0x06
-    u8 pad7;
-} GIZMO_5a6430;
-
-void SpinnerSetVisibilityUnk005a61d0(SPINNER *spinner, i32 visible);
-
 // from lb1 gameapi/unk_005a4410.cpp
-void GizSpinner_SetVisibility(GIZMO_5a6430 *gizmo, i32 visible) {
+void GizSpinner_SetVisibility(GIZMO *gizmo, i32 visible) {
     if (gizmo != NULL) {
         SpinnerSetVisibilityUnk005a61d0((SPINNER *)gizmo->object, visible);
     }
@@ -487,44 +1312,6 @@ struct BoltTypeKw_s {
     nuhspecial_s ref_obj;
     nuhspecial_s ref_glow_obj;
     nuhspecial_s shadow_obj;
-};
-
-typedef struct nupad_s {
-    u8 pad0[0xa4 - 0x0];
-} NUPAD;
-
-struct Unk_GameObject112c {
-    nupad_s *pad; // 0x0
-    u8 pad4[0x5c - 0x4];
-};
-
-struct GameObject_s {
-    u8 pad0[0x54 - 0x0];
-    struct CHARACTERDATA *p54;
-    u16 facing_angle;
-    u8 pad5a[0x5c - 0x5a];
-    nuvec_s position; // 0x5c
-    nuvec_s velocity; // 0x68
-    u8 pad74[0x178 - 0x74];
-    nuvec_s collision_min;
-    nuvec_s collision_max;
-    u8 pad190[0x1dc - 0x190];
-    f32 radius;
-    u8 pad1e0[0x1fc - 0x1e0];
-    u32 flags1fc;
-    u8 pad200[0x257 - 0x200];
-    char b257;
-    u8 pad258[0x9a8 - 0x258];
-    struct TECHNO_s *techno;
-    u8 pad9ac[0x9c5 - 0x9ac];
-    char character_context;
-    u8 pad9c6[0x1114 - 0x9c6];
-    struct Unk_GameObject112c *p112c; // 0x1114
-    u8 pad1118[0x112c - 0x1118];
-    struct SUIT_s *p112c_112c;
-    u8 pad1130[0x1288 - 0x1130];
-    u32 flags1288;
-    u8 pad128c[0x15b0 - 0x128c];
 };
 
 struct bolt {
@@ -955,82 +1742,6 @@ struct CHARACTERDATA {
     u32 extra_flags;                       // 0x44
 };
 
-// from lb1 nu2api/numath/nutrig_unk.h
-static f32 NuSinApprox(i32 angle) {
-    f32 x;
-    f64 x2;
-    f64 x3;
-    f64 x5;
-    f64 x7;
-    f64 x9;
-
-    angle &= 0xffff;
-    if (angle > 0xc000) {
-        angle -= 0xc000;
-    } else if (angle > 0x4000) {
-        angle = 0xc000 - angle;
-    } else {
-        angle += 0x4000;
-    }
-    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
-    x = x - 3.1415927f / 2.0;
-    x2 = x * x;
-    x3 = x * x2;
-    x5 = x3 * x2;
-    x7 = x5 * x2;
-    x9 = x7 * x2;
-    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
-}
-
-// from lb1 nu2api/numath/nutrig_unk.h
-static f32 NuCosApprox(i32 angle) {
-    return NuSinApprox(angle + 0x4000);
-}
-
-extern struct numtx_s vumtx_identity;
-
-// from lb1 nu2api/numath/numtx_inline_unk.h
-static void NuMtxSetRotationYInline(f32 *m, i32 a) {
-    f32 *id = (f32 *)&vumtx_identity;
-    f32 c = NuCosApprox(a);
-    f32 s = NuSinApprox(a);
-    m[0] = c;
-    m[1] = 0.0f;
-    m[2] = -s;
-    m[3] = 0.0f;
-    m[4] = id[4];
-    m[5] = id[5];
-    m[6] = id[6];
-    m[7] = id[7];
-    m[8] = s;
-    m[9] = 0.0f;
-    m[11] = 0.0f;
-    m[10] = c;
-    m[12] = id[12];
-    m[13] = id[13];
-    m[14] = id[14];
-    m[15] = id[15];
-}
-
-// from lb1 nu2api/numath/numtx_inline_unk.h
-static void NuMtxRotateYInline(f32 *m, i32 a) {
-    f32 cosx = NuCosApprox(a);
-    f32 sinx = NuSinApprox(a);
-    f32 m00 = m[0];
-    f32 m10 = m[4];
-    f32 m20 = m[8];
-    f32 m30 = m[12];
-
-    m[0] = m00 * cosx + m[2] * sinx;
-    m[2] = m[2] * cosx - m00 * sinx;
-    m[4] = m10 * cosx + m[6] * sinx;
-    m[6] = m[6] * cosx - m10 * sinx;
-    m[8] = m20 * cosx + m[10] * sinx;
-    m[10] = m[10] * cosx - m20 * sinx;
-    m[12] = m30 * cosx + m[14] * sinx;
-    m[14] = m[14] * cosx - m30 * sinx;
-}
-
 void GameCam_Judder(struct gamecamera_s *camera, f32 amount, i32 axis, nuvec_s *source);
 
 // from lb1 gameapi/unk_005b2cc0.cpp
@@ -1332,12 +2043,6 @@ extern f32 g_unk009c3314;
 extern u16 g_unk009c30ec;
 extern u16 g_unk009c30f0;
 
-// from lb1 nu2api/numath/nuinline_scalar_unk.h
-static f32 NuFabs(f32 f) {
-    u32 bits = *(u32 *)&f & 0x7fffffff;
-    return *(f32 *)&bits;
-}
-
 // from lb1 gameapi/unk_005b2cc0.cpp
 extern "C" i32 *GizSpinner_GetBestBoltTarget(struct gizmoset_s *unused_set, f32 *unused_point, nuvec_s *result_position,
                                              nuvec_s *result_velocity, void *unused, nuvec_s *position, nuvec_s *direction, f32 radius,
@@ -1422,4 +2127,75 @@ extern "C" i32 *GizSpinner_GetBestBoltTarget(struct gizmoset_s *unused_set, f32 
         }
     }
     return (i32 *)result;
+}
+
+struct HINT_s;
+
+// from lb1 gameapi/unk_005b2ce0.cpp
+i32 Spinners_UpdateHint(HINT_s *hint) {
+    f32 distance;
+    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+    if (world->spinner_count < 1) {
+        return 0;
+    }
+    for (i32 i = 0; i < 8; i++) {
+        if (Player[i] != NULL && (((GameObject_s *)Player[i])->flags1fc & 0x80)) {
+            SPINNER *spinner = GizSpinner_FindNearest(&((GameObject_s *)Player[i])->position, world, &distance);
+            if (spinner != NULL && (spinner->flags84 & 8) && distance < 2.25f) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+i32 GizSpinner_HasBoltHit(void *world, void *a, void *b, nuvec_s *position, i32 c, f32 d, nuvec_s *e, nuvec_s *f, bolt_s *bolt, u32 g,
+                          u8 *h) {
+    return 0;
+}
+
+i32 spinner_gizmotype_id = -1;
+
+typedef GIZMO *(*SPINNERBESTBOLTTARGETFN)(GIZMOSET *, f32 *, NUVEC *, NUVEC *, void *, NUVEC *, NUVEC *, f32, f32, i32, i32, i32);
+
+ADDGIZMOTYPE *Spinner_RegisterGizmo(i32 type_id) {
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.fns.late_update_fn = NULL;
+    addtype.fns.activate_rev_fn = NULL;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.pre_load_fn = NULL;
+    addtype.fns.post_load_fn = NULL;
+    addtype.fns.add_level_sfx_fn = NULL;
+    spinner_gizmotype_id = type_id;
+    addtype.name = "Spinner";
+    addtype.prefix = "";
+    addtype.fns.options = sizeof(SPINNERPROGRESS);
+    addtype.fns.get_max_gizmos_fn = GizSpinner_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = (void *)GizSpinner_AddGizmos;
+    addtype.fns.early_update_fn = (void (*)(void *, void *, f32))GizSpinners_Update;
+    addtype.fns.draw_fn = GizSpinner_Draw;
+    addtype.fns.panel_draw_fn = GizSpinner_PanelDraw;
+    addtype.fns.get_gizmo_name_fn = GizSpinner_GetGizmoName;
+    addtype.fns.get_output_fn = GizSpinner_GetOutput;
+    addtype.fns.get_output_name_fn = GizSpinner_GetOutputName;
+    addtype.fns.get_num_outputs_fn = (void *)GizSpinner_GetNumOutputs;
+    addtype.fns.activate_fn = GizSpinner_Activate;
+    addtype.fns.set_visibility_fn = GizSpinner_SetVisibility;
+    addtype.fns.get_pos_fn = (void *)GizSpinner_GetPos;
+    addtype.fns.using_special_fn = (void *)GizSpinner_UsingSpecial;
+    addtype.fns.bolt_hit_plat_fn = (GIZMO_BOLT_HIT_PLAT_FN)GizSpinner_BoltHitPlat;
+    addtype.fns.get_best_bolt_target_fn = (SPINNERBESTBOLTTARGETFN)GizSpinner_GetBestBoltTarget;
+    addtype.fns.bolt_hit_fn = (GIZMO_BOLT_HIT_FN)GizSpinner_HasBoltHit;
+    addtype.fns.allocate_progress_data_fn = GizSpinner_AllocateProgressData;
+    addtype.fns.clear_progress_fn = GizSpinner_ClearProgress;
+    addtype.fns.store_progress_fn = GizSpinner_StoreProgressData;
+    addtype.fns.reset_fn = (void (*)(void *, void *, void *))GizSpinner_ResetAll;
+    addtype.fns.reserve_buffer_space_fn = GizSpinner_ReserveBufferSpace;
+    addtype.fns.load_fn = GizSpinner_Load;
+    return &addtype;
+}
+
+void Unk_005a7e10(void) {
 }

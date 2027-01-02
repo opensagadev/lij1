@@ -1,98 +1,747 @@
-// legogame/gizforce.cpp: ported from saga-pc.
-#include <new>
-#include "gameapi/edtools/edfile.h"
-#include "legoapi/characters/motion/gameanim.h"
-#include "legoapi/misc/utilities.h"
-#include "legoapi/render/light/shadow.h"
-#include "legoapi/text_tables.h"
-#include "legoapi/world/area.h"
-#include "legoapi/world/level.h"
-#include "legoapi/world/levels.h"
-#include "legoapi/world/levels/episodeIII.h"
-#include "legoapi/world/world.h"
-#include "legoapi/world/world_shared.h"
-#include "legogame/game.h"
-#include "legogame/gamestatus.h"
-#include "nu2api/nu3d/nu3d_includes.h"
-#include "nu2api/nu3d/nucamera.h"
-#include "nu2api/nu3d/nugscn.h"
-#include "nu2api/nu3d/nuhspecial.h"
-#include "nu2api/nu3d/nuportal.h"
-#include "nu2api/nu3d/nurndr.h"
-#include "nu2api/nuanimation_gen.h"
-#include "nu2api/nucore/nustring.h"
-#include "nu2api/nufile/nufpar.h"
-#include "nu2api/numath/nuang.h"
-#include "nu2api/numath/numath_includes.h"
-#include "nu2api/numath/numtx.h"
-#include "nu2api/numath/nutrig.h"
-#include "nu2api/numath/nuvec.h"
-#include "nu2api/numusic/sfx.h"
-#include "legoapi/gizmo/base/gizactions.h"
-#include "legoapi/gizmo/base/gizmessage.h"
-#include "legoapi/gizmo/object/giztorpedo.h"
-#include "legoapi/gizmos/object/gizpanel.h"
-#include "legoapi/gizmos/traps/attracto.h"
-#include "legoapi/gizmos/traps/gizbombgen.h"
-#include "legoapi/gizmos/trigger/gizrandom.h"
-#include "legoapi/gizmos/trigger/giztimer.h"
-#include "legoapi/props/doors/doors.h"
-#include "legoapi/gizmos/door/securitydoors.h"
-#include "legoapi/gizmos/transport/teleport.h"
-#include "legoapi/gizmos/traps/gizturret.h"
-#include "legoapi/gizmo/object/gizbuildit.h"
-#include "legoapi/gizmos/fx/guidelines.h"
-#include "legoapi/gizmos/transport/grapples.h"
-#include "legoapi/props/objects/legoapi_signal.h"
-#include "legoapi/props/objects/tightrope.h"
+// legogame/gizforce.cpp: ported from lb1.
+#include "lb1/gameapi/addpart_unk.h"
+#include "lb1/gameapi/area_unk.h"
+#include "lb1/gameapi/gameapi_types.h"
+#include "lb1/gameapi/gizmo_unk.h"
+#include "lb1/gameapi/gizobstacle_unk.h"
+#include "lb1/gameapi/sfx_unk.h"
+#include "lb1/nu2api/nucore/nustring.h"
+#include "lb1/nu2api/numath/nutrig.h"
+#include "lb1/nu2api/numath/nuvec_api.h"
+#include "lb1/legogame/worldinfo_unk.h"
+#include <stddef.h>
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern f32 g_unk00910c2c;
+struct GIZFLOW_s;
 
-extern "C" void GizForces_Draw(void *world_pointer, void *system_pointer, f32 unused) {
-    WORLDINFO *world = (WORLDINFO *)world_pointer;
-    GIZFORCESYS *system = (GIZFORCESYS *)system_pointer;
-    GIZFORCE *force;
-    GAMEANIMOBJ *object;
-    NUMTX *draw_matrix;
-    NUMTX reflection;
-    f32 reflection_height;
-    i32 index;
-    if (system == NULL) {
-        return;
+struct GIZFLOW_s {
+    GIZMOSYS_s *gizmo_sys; // 0x00
+};
+
+extern "C" nuvec_s v000;
+struct GAMEANIMSET_s;
+
+extern "C" i32 GameAnimSet_JumpToStart(GAMEANIMSET_s *set);
+
+extern "C" i32 GameAnimSet_JumpToEnd(GAMEANIMSET_s *set);
+
+i32 GameAnimSet_Play(GAMEANIMSET_s *set, f32 speed, i32 a);
+
+i32 GameAnimSet_SetRepeating(GAMEANIMSET_s *set, i32 repeating);
+extern "C" i32 force_gizmotype_id;
+i32 force_gizmotype_id = -1;
+
+#include "lb1/nu2api/nufile/nufpar.h"
+#include "lb1/nu2api/numath/nutrig_unk.h"
+struct Unklb1x00487280Player;
+extern "C" Unklb1x00487280Player *Player[];
+
+extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
+
+struct GameAnimObjectData {
+    u16 flags;       // 0x00
+    i16 platform_id; // 0x02
+    u32 glow_flags;  // 0x04
+};
+
+struct GIZFORCE_s {
+    char name[0x10];            // 0x00
+    nuvec_s v10;                // 0x10
+    nuvec_s position;           // 0x1c
+    GAMEANIMSET_s *anim_set;    // 0x28
+    u32 special2c[3];           // 0x2c, nuhspecial_s
+    GameObject_s *using_object; // 0x38
+    i32 reset_word;             // 0x3c
+    struct GfGroup *group;      // 0x40
+    f32 f44;                    // 0x44
+    f32 f48;                    // 0x48
+    f32 f4c;                    // 0x4c
+    f32 f50;                    // 0x50
+    f32 f54;                    // 0x54
+    f32 animation_speed;        // 0x58
+    f32 start_frame;            // 0x5c
+    f32 end_frame;              // 0x60
+    f32 f64;                    // 0x64
+    f32 f68;                    // 0x68
+    f32 f6c;                    // 0x6c
+    f32 f70;                    // 0x70
+    u32 flags74;                // 0x74
+    u8 pad78[0x7c - 0x78];
+    u8 b7c; // 0x7c
+    u8 b7d; // 0x7d
+    u8 b7e; // 0x7e
+    u8 pad7f;
+    i16 room_id;      // 0x80
+    i16 sfx_process;  // 0x82
+    i16 sfx_complete; // 0x84
+    i16 sfx_return;   // 0x86
+    i16 s88;          // 0x88, resolved in PostLoad when flags bit 10 is set
+    u16 score;        // 0x8a
+    u16 s8c;          // 0x8c
+    u16 s8e;          // 0x8e
+    nuvec_s v90;      // 0x90
+    f32 f9c;          // 0x9c
+
+    union {
+        u32 flags; // 0xa0
+
+        struct {
+            u32 active : 1;  // bit 0
+            u32 visible : 1; // bit 1
+            u32 flags_lo : 2;
+            u32 bit4 : 1;
+            u32 in_stack : 1;
+            u32 bit6 : 1;
+            u32 on_screen : 1;
+            u32 bit8 : 1;
+            u32 bit9 : 1;
+            u32 bit10 : 1;
+            u32 bit11 : 1;
+            u32 bit12 : 1;
+            u32 bit13 : 1;
+            u32 bit14 : 1;
+            u32 bit15 : 1;
+            u32 bit16 : 1;
+            u32 flags_17 : 4;
+            u32 being_used : 1; // bit 21
+        };
+    };
+};
+struct GfForce;
+
+struct GfGroup {
+    GfForce *forces[8]; // 0x00
+    f32 height;         // 0x20
+    u16 flags24;        // 0x24
+    u8 count;           // 0x26
+    u8 configured;      // 0x27
+};
+
+struct GIZFORCESYS_s {
+    GIZFORCE_s *forces; // 0x00
+    GIZFORCE_s **p4;    // 0x04
+    GIZMO_s **p8;       // 0x08
+    u16 max;            // 0x0c
+    u16 count;          // 0x0e
+    u16 count_visible;  // 0x10
+    u16 count_hit_test; // 0x12
+    void *pool;         // 0x14
+    GfGroup groups[8];  // 0x18
+};
+
+char *NuSpecialGetName(nuhspecial_s *sp);
+
+#include <string.h>
+
+// The gizmo callbacks (Mac GizForces_* / GizmoForce_*), named by their
+// RegisterGizmo 0x48a620 slot.
+
+#include "lb1/legogame/leveldata_unk.h"
+#include "lb1/gameapi/timer_unk.h"
+
+typedef struct GIZFORCEPROGRESS_s {
+    u32 a0[4];    // 0x00
+    u32 a10[4];   // 0x10
+    u32 a20[4];   // 0x20
+    u32 a30[4];   // 0x30
+    u32 a40[4];   // 0x40
+    u32 a50[4];   // 0x50
+    u32 a60[4];   // 0x60
+    u8 a70[0x40]; // 0x70
+} GIZFORCEPROGRESS;
+
+GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+
+extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
+
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+
+void GameAnimSet_SetVisibility(void *parts, i32 visible);
+struct GAMEANIMOBJPOOL_s;
+union variptr_u;
+
+extern "C" GAMEANIMOBJPOOL_s *GameAnimSet_CreateObjectPool(variptr_u *buf, variptr_u *buf_end, i32 a, i32 count);
+
+extern "C" GAMEANIMSET_s *GameAnimSet_Create(variptr_u *buf, variptr_u *buf_end, GAMEANIMOBJPOOL_s *pool, GAMEANIMSYS_s *anim_sys);
+
+i32 GizmoBlowupGetTypeFromNameTableId(WORLDINFO_s *world, i32 id);
+
+extern "C" i32 EdFileReadInt(void);
+
+extern "C" char EdFileReadChar(void);
+
+extern "C" i16 EdFileReadShort(void);
+
+extern "C" f32 EdFileReadFloat(void);
+
+extern "C" void EdFileRead(void *buf, i32 len);
+
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+
+void GizmoFileReadGameAnimSet(GAMEANIMSET_s *set, void *world, void (*fn)(GAMEANIMOBJ_s *, u8), u8 version, char *type_name, char *name);
+
+i32 GizmoBlowupGetNameTableId(char *name);
+
+i32 GizmoFileReadName(char *name);
+
+typedef struct nufpcomjmp_s {
+    char *fn_name;
+    void (*fn)(NUFPAR *parser);
+} NUFPCOMJMP;
+
+extern "C" i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParGetLine(NUFPAR *parser);
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+i32 NuFParPushCom(nufpar_s *parser, void *commands);
+extern "C" void NuFParPopCom(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+
+struct Unk00484090Obj {
+    u8 pad0[0xb74 - 0x0];
+    void *fb90;
+};
+
+// from lb1 gameapi/gizdig_unk.cpp
+void Unk_00484090(Unk00484090Obj *obj) {
+    if (obj->fb90) {
+        memset(obj->fb90, 0, 0x630);
     }
-    force = system->forces;
-    for (index = 0; index < system->count; ++index, ++force) {
-        if (!(force->runtime_flags & GIZFORCE_VISIBLE) || !(force->runtime_flags & GIZFORCE_ON_SCREEN) ||
-            (force->room_id >= 0 && world->rooms_visible_ptr[force->room_id] == 0)) {
-            continue;
-        }
-        ResetShadowMapRendering();
-        if (force->config_flags & GIZFORCE_CONFIG_REFLECTION) {
-            GameAnimSet_DrawReflection(force->anim_set, 2, force->vertical_range, NULL);
-        }
-        if (!(force->config_flags & GIZFORCE_CONFIG_SHADOW)) {
-            EnableShadowMapRendering(0);
-        }
-        if (!(force->config_flags & GIZFORCE_CONFIG_BASE_SOCKET) || !(force->runtime_flags & GIZFORCE_SOCKET_HIDDEN)) {
-            continue;
-        }
-        object = force->anim_set->objects;
-        if (object == NULL) {
-            continue;
-        }
-        draw_matrix = NuSpecialGetDrawMtx(&object->special);
-        NuSpecialDrawAt(&force->along_socket, draw_matrix);
-        if (force->config_flags & GIZFORCE_CONFIG_REFLECTION) {
-            reflection_height = force->vertical_range + draw_matrix->m31;
-            if (MatrixReflection(draw_matrix, 2, reflection_height, WORLD->current_level->reflection_y, &reflection)) {
-                NuRndrStartReflectionRender(0);
-                NuSpecialDrawAt(&force->along_socket, &reflection);
-                NuRndrEndReflectionRender();
+}
+
+static GIZFORCE_s *GizForceSFX_force = 0;
+static WORLDINFO_s *GizForceSFX_worldinfo = 0;
+
+static GIZFORCE_s *FindForceForSfx(WORLDINFO_s *world, char *name) {
+    GIZFORCESYS_s *system = world->giz_force_sys;
+    GIZFORCE_s *force;
+    i32 i;
+    if (system != NULL) {
+        force = system->forces;
+        for (i = 0; i < system->count; ++i, ++force) {
+            GAMEANIMOBJ_s *object;
+            if (force->anim_set == NULL) {
+                continue;
+            }
+            for (object = force->anim_set->objects; object != NULL; object = object->next) {
+                char *special_name = NuSpecialGetName(&object->special);
+                if (special_name != NULL && NuStrICmp(name, special_name) == 0) {
+                    return force;
+                }
             }
         }
     }
-    ResetShadowMapRendering();
+    return NULL;
+}
+
+static void GizForceSFX_forcename(NUFPAR *parser) {
+    GizForceSFX_force = NULL;
+    if (NuFParGetWord(parser) != 0) {
+        GizForceSFX_force = FindForceForSfx(GizForceSFX_worldinfo, parser->word_buf);
+    }
+}
+
+static void GizForceSFX_processsfx(NUFPAR *parser) {
+    if (GizForceSFX_force != NULL && NuFParGetWord(parser) != 0 && GizForceSFX_force->sfx_process == -1) {
+        GizForceSFX_force->sfx_process = (i16)GetSfxId(parser->word_buf);
+    }
+}
+
+static void GizForceSFX_completesfx(NUFPAR *parser) {
+    if (GizForceSFX_force != NULL && NuFParGetWord(parser) != 0 && GizForceSFX_force->sfx_complete == -1) {
+        GizForceSFX_force->sfx_complete = (i16)GetSfxId(parser->word_buf);
+    }
+}
+
+static void GizForceSFX_returnsfx(NUFPAR *parser) {
+    if (GizForceSFX_force != NULL && NuFParGetWord(parser) != 0 && GizForceSFX_force->sfx_return == -1) {
+        GizForceSFX_force->sfx_return = (i16)GetSfxId(parser->word_buf);
+    }
+}
+
+static i32 GizForceSFX_load_version = 99999;
+static NUFPCOMJMP GizForceSFX_ConfigKeywords[] = {{"forcename", GizForceSFX_forcename},
+                                                  {"processsfx", GizForceSFX_processsfx},
+                                                  {"completesfx", GizForceSFX_completesfx},
+                                                  {"returnsfx", GizForceSFX_returnsfx},
+                                                  {NULL, NULL}};
+
+extern "C" void GizForceSFX_Configure(WORLDINFO_s *world, char *config) {
+    NUFPAR *parser;
+    i32 inside;
+    if (GizForceSFX_load_version >= 16 || world == NULL || world->giz_force_sys == NULL || world->giz_force_sys->count == 0) {
+        return;
+    }
+    GizForceSFX_force = NULL;
+    GizForceSFX_worldinfo = world;
+    parser = NuFParCreateMem("ForceSFX", config, 0xffff);
+    if (parser == NULL) {
+        return;
+    }
+    NuFParPushCom(parser, GizForceSFX_ConfigKeywords);
+    inside = 0;
+    while (NuFParGetLine(parser) != 0) {
+        while (NuFParGetWord(parser) != 0) {
+            if (inside) {
+                if (NuStrICmp(parser->word_buf, "forcesfx_end") == 0) {
+                    inside = 0;
+                } else {
+                    NuFParInterpretWord(parser);
+                }
+            } else if (NuStrICmp(parser->word_buf, "forcesfx_start") == 0) {
+                inside = 1;
+            }
+        }
+    }
+    NuFParPopCom(parser);
+    NuFParDestroy(parser);
+}
+
+// No Mac symbol; strncpy order (dst, src, size) is the one whose caller
+// matches (src before dst loads the argument registers the other way round).
+static char *GizForceUnk00484410(char *dst, char *src, i32 size) {
+    i32 i = 0;
+    char *ret = dst;
+    if (dst == NULL || src == NULL) {
+        return NULL;
+    }
+    do {
+        if (i++ >= size - 1) {
+            break;
+        }
+        char c = *src;
+        *dst++ = c;
+        src++;
+        if (c == '_') {
+            break;
+        }
+    } while (*src != 0);
+    return ret;
+}
+
+static void GizForceUnk00484460(GIZFORCE_s *force) {
+    char name[0x40];
+    if (force == NULL) {
+        return;
+    }
+    memset(force->special2c, 0, sizeof(force->special2c));
+    if (!(force->flags74 & 0x40)) {
+        return;
+    }
+    for (GAMEANIMOBJ_s *obj = force->anim_set->objects; obj != NULL; obj = obj->next) {
+        char *special_name = NuSpecialGetName(&obj->special);
+        if (special_name != NULL) {
+            memset(name, 0, sizeof(name));
+            if (GizForceUnk00484410(name, special_name, sizeof(name))) {
+                NuStrCat(name, "b");
+                if (NuSpecialFind((nugscn_s *)(*(void **)&obj->special), (nuhspecial_s *)force->special2c, name, 1)) {
+                    return;
+                }
+            }
+        }
+    }
+}
+
+static void edgizforce_ReadAnimSetData(GAMEANIMOBJ_s *object, u8 version) {
+    if (object == NULL) {
+        return;
+    }
+    u32 fallback[2];
+    u16 *data = (u16 *)object->object_data;
+    if (data == NULL) {
+        data = (u16 *)fallback;
+    }
+    if (version > 8) {
+        data[0] = EdFileReadShort();
+    }
+}
+
+i32 GizForces_Load(void *world_ptr, void *sys_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    GIZFORCESYS_s *sys = (GIZFORCESYS_s *)sys_ptr;
+    nuvec_s tmp;
+    char sfx_name[64];
+    char blowup_name[32];
+    u8 version = EdFileReadChar();
+    GizForceSFX_load_version = version;
+    sys->count = EdFileReadShort();
+    if (sys->count == 0) {
+        return 1;
+    }
+    GIZFORCE_s *force = sys->forces;
+    for (i32 i = 0; i < sys->count; i++, force++) {
+        EdFileRead(force->name, 0x10);
+        EdFileReadNuVec(&force->v10);
+        if (version == 1) {
+            EdFileReadNuVec(&tmp);
+        }
+        force->f44 = EdFileReadFloat();
+        if (version >= 8) {
+            force->f4c = EdFileReadFloat();
+        }
+        force->f54 = EdFileReadFloat();
+        if (version == 1) {
+            EdFileReadNuVec(&tmp);
+            EdFileReadShort();
+        }
+        force->flags74 = EdFileReadInt();
+        if (version <= 12) {
+            force->flags74 |= 0x800;
+        }
+        force->b7c = EdFileReadChar();
+        if (version >= 11) {
+            force->b7d = EdFileReadChar();
+            if (version == 11 && force->b7d) {
+                force->b7d = 1 << (force->b7d - 1);
+            }
+        }
+        force->b7e = EdFileReadChar();
+        if (version == 1) {
+            EdFileReadChar();
+        }
+        GizmoFileReadGameAnimSet(force->anim_set, world, edgizforce_ReadAnimSetData, version, "GizForce", force->name);
+        force->start_frame = EdFileReadFloat();
+        force->end_frame = EdFileReadFloat();
+        if (version >= 6) {
+            force->f64 = EdFileReadFloat();
+        }
+        if (version >= 7) {
+            force->f70 = EdFileReadFloat();
+        } else {
+            force->f70 = 1.0f;
+        }
+        if (version >= 3) {
+            force->f6c = EdFileReadFloat();
+        }
+        force->s88 = -1;
+        if (version >= 4) {
+            if (version >= 5) {
+                i32 len = EdFileReadChar();
+                if (len != 0) {
+                    EdFileRead(blowup_name, len);
+                    force->s88 = GizmoBlowupGetNameTableId(blowup_name);
+                    if (force->s88 != -1) {
+                        force->flags |= 0x400;
+                    }
+                }
+            } else {
+                force->s88 = EdFileReadShort();
+            }
+            force->score = EdFileReadShort();
+            force->s8c = EdFileReadShort();
+            force->s8e = EdFileReadShort();
+            EdFileReadNuVec(&force->v90);
+        }
+        if (version >= 10) {
+            force->f9c = EdFileReadFloat();
+        } else if (world->area != NULL && (world->area->flags & 1)) {
+            force->f9c = 12.0f;
+        } else {
+            force->f9c = 1.75f;
+        }
+        force->sfx_process = -1;
+        force->sfx_complete = -1;
+        force->sfx_return = -1;
+        if (version >= 14) {
+            if (GizmoFileReadName(sfx_name)) {
+                force->sfx_process = GetSfxId(sfx_name);
+            }
+            if (GizmoFileReadName(sfx_name)) {
+                force->sfx_complete = GetSfxId(sfx_name);
+            }
+            if (GizmoFileReadName(sfx_name)) {
+                force->sfx_return = GetSfxId(sfx_name);
+            }
+        }
+        if (version <= 14) {
+            force->sfx_process = -1;
+            force->sfx_complete = -1;
+            force->sfx_return = -1;
+        }
+        if (force->flags74 & 0x40) {
+            GizForceUnk00484460(force);
+        }
+    }
+    return 1;
+}
+
+void GizForces_PostLoad(void *world, void *sys_ptr) {
+    GIZFORCESYS_s *sys = (GIZFORCESYS_s *)sys_ptr;
+    if (sys == NULL) {
+        return;
+    }
+    GIZFORCE_s *force = sys->forces;
+    for (i32 i = 0; i < sys->count; i++, force++) {
+        if (force->flags & 0x400) {
+            force->s88 = GizmoBlowupGetTypeFromNameTableId((WORLDINFO_s *)world, force->s88);
+            force->flags &= ~0x400;
+        }
+    }
+}
+
+void AddLevelSfxFromId(i32 sfx_id, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx);
+
+void GizForces_AddLevelSfx(void *, void *data, i32 *sfx_ids, i32 *sfx_count, i32 max_sfx) {
+    GIZFORCESYS_s *force_sys = static_cast<GIZFORCESYS_s *>(data);
+    if (force_sys == NULL) {
+        return;
+    }
+    GIZFORCE_s *force = force_sys->forces;
+    for (i32 index = 0; index < force_sys->count; ++index, ++force) {
+        if (force->sfx_process != -1) {
+            AddLevelSfxFromId(force->sfx_process, sfx_ids, sfx_count, max_sfx);
+        }
+        if (force->sfx_complete != -1) {
+            AddLevelSfxFromId(force->sfx_complete, sfx_ids, sfx_count, max_sfx);
+        }
+        if (force->sfx_return != -1) {
+            AddLevelSfxFromId(force->sfx_return, sfx_ids, sfx_count, max_sfx);
+        }
+    }
+}
+
+// from lb1 legogame/gizactions_unk.cpp
+void *GizForces_ReserveBufferSpace(void *world_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    GIZFORCESYS_s *sys = (GIZFORCESYS_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108, sizeof(GIZFORCESYS_s));
+    sys->max = world->current_level->max_force;
+    sys->forces = (GIZFORCE_s *)GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max * sizeof(GIZFORCE_s));
+    sys->p8 = (GIZMO_s **)GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max * 4);
+    sys->p4 = (GIZFORCE_s **)GameBufferAlloc(&world->buf104, &world->bufEnd108, sys->max * 4);
+    sys->pool = GameAnimSet_CreateObjectPool(&world->buf104, &world->bufEnd108, 8, (u16)world->current_level->max_force_objects);
+    for (i32 i = 0; i < sys->max; i++) {
+        sys->forces[i].anim_set =
+            (GAMEANIMSET_s *)GameAnimSet_Create(&world->buf104, &world->bufEnd108, (GAMEANIMOBJPOOL_s *)sys->pool, world->game_anim_sys);
+    }
+    world->giz_force_sys = sys;
+    return sys;
+}
+
+void GizForce_SetVisibility(GIZFORCE_s *force, i32 visible) {
+    if (force != NULL) {
+        GameAnimSet_SetVisibility(force->anim_set, visible);
+        force->visible = visible != 0;
+    }
+}
+
+void GizmoForce_SetVisibility(GIZMO_s *gizmo, i32 visible) {
+    if (gizmo != NULL) {
+        GizForce_SetVisibility((GIZFORCE_s *)gizmo->object, visible);
+    }
+}
+
+nuvec_s *GizmoForce_GetPos(GIZMO_s *gizmo) {
+    if (gizmo != NULL && gizmo->object != NULL) {
+        return &((GIZFORCE_s *)gizmo->object)->position;
+    }
+    return NULL;
+}
+
+struct Unklb1x00487280Player {
+    char pad0[0x1fc];
+    u8 flags;
+    char pad1fd[0xb64 - 0x1fd];
+    i32 b64;
+    char padb68[4];
+    f32 b6c;
+    char padb70[0xb82 - 0xb70];
+    u8 b82;
+};
+
+struct Unk00485020Node {
+    Unk00485020Node *next;
+    char special[4];
+};
+
+struct Unk00485020Inner {
+    char pad0[0x24];
+    Unk00485020Node *list;
+};
+
+struct Unk00485020Obj {
+    char pad0[0x28];
+    Unk00485020Inner *inner;
+};
+
+extern "C" void NuSpecialGetBounds(void *special, nuvec_s *min, nuvec_s *max);
+
+void GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *centre, f32 *radius, i32 a, i32 frames, i32 b, i32 c);
+
+static void FUN_00484c90(GIZFORCE_s *force, i32 frames) {
+    force->position = force->v10;
+    force->f68 = 1.0f;
+    GameAnimSet_GetCentreAndRadius(force->anim_set, &force->position, &force->f68, 0, frames, 1, 1);
+}
+
+struct GizForceAnimData {
+    u8 flags; // 0x00
+    u8 pad1;
+    i16 platform_id; // 0x02
+};
+
+extern "C" i32 NuSpecialGetInstanceix(nuhspecial_s *handle);
+
+extern "C" i32 FindPlatInst(i32 instance);
+struct NUGSCN_s;
+struct nuvec_s;
+
+extern "C" i16 NuPortalWhichRoom(NUGSCN_s *scene, nuvec_s *position);
+
+void GameAnimSet_SetOffset(GAMEANIMSET_s *set, nuvec_s *offset);
+
+void GameAnimSet_EvaluateState(GAMEANIMSET_s *set);
+
+static void ForceResetSingle(WORLDINFO_s *world, GIZFORCE_s *force) {
+    force->flags = (force->flags & 0xffe2049f) | 3;
+    force->animation_speed = 1.0f;
+    force->f48 = 0.0f;
+    force->f50 = 0.0f;
+    force->reset_word = 0;
+    if (force->anim_set == NULL) {
+        return;
+    }
+    for (GAMEANIMOBJ_s *object = force->anim_set->objects; object != NULL; object = object->next) {
+        GizForceAnimData *data = (GizForceAnimData *)object->object_data;
+        data->platform_id = -1;
+        if (world->terrain != NULL && (data->flags & 1) == 0 && NuSpecialExistsFn(&object->special) != 0) {
+            data->platform_id = (i16)FindPlatInst(NuSpecialGetInstanceix(&object->special));
+            if (data->platform_id != -1) {
+                force->flags |= 0x100;
+            }
+        }
+    }
+    force->room_id = world->scn140 != NULL ? NuPortalWhichRoom((NUGSCN_s *)world->scn140, &force->v10) : -1;
+    GameAnimSet_SetOffset(force->anim_set, &v000);
+    FUN_00484c90(force, 2);
+    GameAnimSet_EvaluateState(force->anim_set);
+}
+
+i32 Cheats_CheckFlags(u32 flags);
+
+extern "C" f32 SeekValF(f32 current, f32 target, f32 rate);
+extern f32 g_unklb1x0093e24c;
+
+// from lb1 legogame/gizactions_unk.cpp
+static f32 ForceUpdateSpeed(GIZFORCE_s *force, GameObject_s *object) {
+    f32 target = 1.0f;
+    if (force != NULL) {
+        target = 1.0f;
+        if (object != NULL && (Cheats_CheckFlags(0x400000) != 0 || object->f1278 > 0.0f)) {
+            target = 3.0f;
+        }
+    }
+    return SeekValF(force->animation_speed, target, g_unk00910c2c);
+}
+
+static void GizForce_PlayForwardsFn(GIZFORCE_s *force) {
+    f32 speed;
+    if (force != NULL) {
+        GameAnimSet_SetRepeating(force->anim_set, 0);
+        if (force->animation_speed < 0.0f) {
+            speed = force->end_frame * force->animation_speed;
+            GameAnimSet_Play(force->anim_set, speed, 0);
+        } else {
+            speed = force->start_frame * force->animation_speed;
+            GameAnimSet_Play(force->anim_set, speed, 0);
+        }
+    }
+}
+
+static void GizForce_PlayBackwardsFn(GIZFORCE_s *force) {
+    f32 speed;
+    if (force != NULL) {
+        GameAnimSet_SetRepeating(force->anim_set, 0);
+        if (force->animation_speed < 0.0f) {
+            speed = force->start_frame * -force->animation_speed;
+            GameAnimSet_Play(force->anim_set, speed, 0);
+        } else {
+            speed = force->end_frame * -force->animation_speed;
+            GameAnimSet_Play(force->anim_set, speed, 0);
+        }
+    }
+}
+
+extern "C" void GizForce_PlayForwards(GIZFORCE_s *force) {
+    if (force != 0) {
+        if (force->flags & 0x40) {
+            GizForce_PlayBackwardsFn(force);
+        } else {
+            GizForce_PlayForwardsFn(force);
+        }
+    }
+}
+
+// Saga's GizForce_PlayBackwards; named FUN_ for the same reason as 0x487050.
+extern "C" void GizForce_PlayBackwards(GIZFORCE_s *force) {
+    if (force != 0) {
+        if (force->flags & 0x40) {
+            GizForce_PlayForwardsFn(force);
+        } else {
+            GizForce_PlayBackwardsFn(force);
+        }
+    }
+}
+
+static f32 GizForce_GetHeight(Unk00485020Obj *o) {
+    if (o != 0 && o->inner != 0) {
+        f32 lo = 1e9f;
+        f32 hi = -1e9f;
+        for (Unk00485020Node *n = o->inner->list; n != 0; n = n->next) {
+            nuvec_s mn;
+            nuvec_s mx;
+            NuSpecialGetBounds(n->special, &mn, &mx);
+            if (mn.y < lo) {
+                lo = mn.y;
+            }
+            if (mx.y > hi) {
+                hi = mx.y;
+            }
+        }
+        return hi - lo;
+    }
+    return 0.0f;
+}
+
+struct GfForce {
+    u8 pad0[0x28];
+    GAMEANIMSET_s *anim_set; // 0x28
+    u8 pad2c[0x40 - 0x2c];
+    GfGroup *group; // 0x40
+    u8 pad44[0xa0 - 0x44];
+    u32 flags; // 0xa0
+};
+
+static void GizForce_AddToStack(GfForce *force) {
+    if ((force->flags & 0x20) == 0 && force->group != 0 && force->group->count < 8) {
+        if (force->group->count != 0) {
+            GfForce *previous = force->group->forces[force->group->count - 1];
+            force->group->height += GizForce_GetHeight((Unk00485020Obj *)previous);
+        }
+        force->group->forces[force->group->count] = force;
+        ++force->group->count;
+        force->flags |= 0x20;
+    }
+}
+
+// from saga-pc legogame/gizforce.cpp; the slot_words view of the group
+// aliases the forces array (slot 8 is combined_height).
+void GameAnimSet_SetOffset(GAMEANIMSET_s *set, nuvec_s *offset);
+
+static void ForceGroupPop(GfForce *force) {
+    if ((force->flags & 0x20) != 0 && force->group != NULL && force->group->count != 0 &&
+        force->group->forces[force->group->count - 1] == force) {
+        /* Clears slot COUNT (not COUNT-1). */
+        ((u32 *)force->group)[force->group->count] = 0;
+        --force->group->count;
+        if (force->group->count != 0) {
+            GfForce *top = force->group->forces[force->group->count - 1];
+            force->group->height -= GizForce_GetHeight((Unk00485020Obj *)top);
+        }
+        force->flags &= ~0x20;
+        GameAnimSet_SetOffset(force->anim_set, &v000);
+    }
 }
 
 struct Unk00487280Cam {
@@ -138,1373 +787,706 @@ i32 FUN_004851f0() {
     return 0;
 }
 
-i32 GizForce_StoodOnForce(GIZFORCE *force, GAMEOBJECT *object) {
-    GAMEANIMOBJ *animation;
-    if (!(force->runtime_flags & GIZFORCE_ON_PLATFORM) || object->terrain_platform_id == -1) {
+void ResetShadowMapRendering(void);
+
+void EnableShadowMapRendering(i32);
+
+void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, f32 offset, struct numtx_s *matrix);
+
+extern "C" struct numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+
+int NuSpecialDrawAt(nuhspecial_s *sp, struct numtx_s *mtx);
+
+i32 MatrixReflection(struct numtx_s *matrix, i32 axis, f32 plane, f32 override_plane, struct numtx_s *result);
+
+extern "C" void NuRndrStartReflectionRender(i32 value);
+
+extern "C" void NuRndrEndReflectionRender(void);
+
+extern "C" void GizForces_Draw(void *world_ptr, void *system_ptr, f32 dt) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    GIZFORCESYS_s *system = (GIZFORCESYS_s *)system_ptr;
+    GIZFORCE_s *force;
+    GAMEANIMOBJ_s *object;
+    numtx_s *draw_matrix;
+    numtx_s reflection;
+    f32 reflection_height;
+    i32 index;
+    if (system == NULL) {
+        return;
+    }
+    force = system->forces;
+    for (index = 0; index < system->count; ++index, ++force) {
+        if (!(force->flags & 2) || !(force->flags & 0x80) || (force->room_id >= 0 && world->p2ad8[force->room_id] == 0)) {
+            continue;
+        }
+        ResetShadowMapRendering();
+        if (force->flags74 & 4) {
+            GameAnimSet_DrawReflection(force->anim_set, 2, force->f6c, NULL);
+        }
+        if (!(force->flags74 & 0x1000)) {
+            EnableShadowMapRendering(0);
+        }
+        if (!(force->flags74 & 0x40) || !(force->flags & 0x800)) {
+            continue;
+        }
+        object = force->anim_set->objects;
+        if (object == NULL) {
+            continue;
+        }
+        draw_matrix = NuSpecialGetDrawMtx(&object->special);
+        NuSpecialDrawAt((nuhspecial_s *)force->special2c, draw_matrix);
+        if (force->flags74 & 4) {
+            reflection_height = force->f6c + draw_matrix->m31;
+            if (MatrixReflection(draw_matrix, 2, reflection_height, WORLD->current_level->reflect_y, &reflection)) {
+                NuRndrStartReflectionRender(0);
+                NuSpecialDrawAt((nuhspecial_s *)force->special2c, &reflection);
+                NuRndrEndReflectionRender();
+            }
+        }
+    }
+    ResetShadowMapRendering();
+}
+
+struct UnkIdData {
+    u8 pad0[2];
+    u16 id; // 0x02
+};
+
+struct UnkIdNode {
+    UnkIdNode *next; // 0x00
+    u8 pad4[0x24 - 4];
+    UnkIdData *data; // 0x24
+};
+
+struct UnkIdOwner {
+    u8 pad0[0x24];
+    UnkIdNode *head; // 0x24
+};
+
+struct UnkIdObj {
+    u8 pad0[0x28];
+    UnkIdOwner *owner; // 0x28
+    u8 pad2c[0xa0 - 0x2c];
+    u32 flags; // 0xa0
+};
+
+struct UnkIdSrc {
+    u8 gap0[0x1514 - 0x0];
+    u16 id;
+};
+
+extern "C" i32 GizForce_StoodOnForce(UnkIdObj *obj, UnkIdSrc *src) {
+    if ((obj->flags & 0x100) == 0 || (i16)src->id == -1) {
         return 0;
     }
-    for (animation = force->anim_set->objects; animation != NULL; animation = animation->next) {
-        if (animation->force_data->platform_id == object->terrain_platform_id) {
+    for (UnkIdNode *node = obj->owner->head; node != NULL; node = node->next) {
+        if (node->data->id == src->id) {
             return 1;
         }
     }
     return 0;
 }
 
-u16 GizForces_AngleToForce(NUVEC *position, GIZFORCE *force) {
-    f32 dz = force->position.z - position->z;
-    return NuAtan2D(force->position.x - position->x, dz);
+extern "C" u16 GizForces_AngleToForce(nuvec_s *position, GIZFORCE_s *force) {
+    return NuAtan2D(force->position.x - position->x, force->position.z - position->z);
 }
 
-i32 GizForce_AnimComplete(char *o) {
-    if (o && *(char **)(o + 0x28)) {
-        char *p = *(char **)(o + 0x28);
-        if (*(u8 *)(o + 0xa0) & 0x40) {
-            if (*(i32 *)(p + 0x18) != 0) {
+i32 GizForce_AnimComplete(GIZFORCE_s *force) {
+    GIZFORCE_s *o = force;
+    if (o && o->anim_set) {
+        GAMEANIMSET_s *p = o->anim_set;
+        if (o->flags & 0x40) {
+            if (p->state != 0) {
                 return 0;
             }
-        } else if (*(i32 *)(p + 0x18) != 2) {
+        } else if (p->state != 2) {
             return 0;
         }
     }
     return 1;
 }
 
-struct Sub004875b0 {
-    char pad0[0x18];
-    i32 state;
-};
-
-struct Giz00485520 {
-    char pad0[0x28];
-    Sub004875b0 *sub;
-    char pad1[0x4c - 0x2c];
-    f32 f4c;
-    char pad2[0x74 - 0x50];
-    u32 f74;
-    char pad3[0xa0 - 0x78];
-    u32 fa0;
-};
-
-i32 GizForce_Complete(Giz00485520 *g) {
-    if (g->f74 & 2) {
+i32 GizForce_Complete(GIZFORCE_s *force) {
+    GIZFORCE_s *g = force;
+    if (g->flags74 & 2) {
         return 0;
     }
-    if (g->f4c > 0.0f && !(g->fa0 & 0x2000)) {
+    if (g->f4c > 0.0f && !(g->flags & 0x2000)) {
         return 0;
     }
-    if ((g->f74 & 0x40) && !(g->fa0 & 0x800)) {
+    if ((g->flags74 & 0x40) && !(g->flags & 0x800)) {
         return 0;
     }
-    if (g->sub == NULL) {
+    if (g->anim_set == NULL) {
         return 1;
     }
-    if (g->fa0 & 0x40) {
-        if (g->sub->state != 0) {
+    if (g->flags & 0x40) {
+        if (g->anim_set->state != 0) {
             return 0;
         }
-    } else if (g->sub->state != 2) {
+    } else if (g->anim_set->state != 2) {
         return 0;
     }
     return 1;
 }
 
-i32 GizForce_GameObjUsingForce(GAMEOBJECT *object, GIZFORCE *force) {
-    return force != NULL && object != NULL && object->player.character_context == CHARACTER_CONTEXT_FORCE &&
-           object->gizforce_target == force;
+extern "C" i32 GizForce_GameObjUsingForce(GameObject_s *o_, GIZFORCE_s *p_) {
+    GameObject_s *o = o_;
+    GIZFORCE_s *p = p_;
+    if (p != 0 && o != 0 && o->b9db == 8 && o->gizforce_target == p) {
+        return 1;
+    }
+    return 0;
 }
 
-struct PART_s;
-struct GameObject_s;
-struct GIZMOBLOWUP_s;
+extern "C" f32 FRAMETIME;
 
-struct BLOWUPREF_s {
-    u32 flags;      // 0x00
-    u32 plug_flags; // 0x04
-};
-struct CHARACTERDATA;
-struct PLAYERITEMTYPE_s;
+void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 
-struct PART_s {
-    union {
-        numtx_s transform; // 0x00
+void GameAnimSet_SetVisibility(GAMEANIMSET_s *set, i32 visibility);
 
-        struct {
-            u8 pad0[0x30];
-            nuvec_s position; // 0x30
-        };
-    }; // 0x00
-
-    numtx_s previous_transform; // 0x40
-    nuvec_s velocity;           // 0x80
-    nuvec_s collision_min;      // 0x8c
-    nuvec_s collision_max;      // 0x98
-    nuvec_s impact_position;    // 0xa4
-    nuvec_s impact_normal;      // 0xb0
-    nuvec_s guided_target;      // 0xbc
-    nuvec_s previous_position;  // 0xc8
-    GameObject_s *owner;        // 0xd4
-    GameObject_s *recipient;    // 0xd8
-    f32 radius;                 // 0xdc
-    f32 glow_radius;            // 0xe0
-    f32 collision_radius;       // 0xe4
-    f32 gravity;                // 0xe8
-    f32 bounce;                 // 0xec
-    f32 cutoff_height;          // 0xf0
-    f32 time_of_impact;         // 0xf4
-    f32 time_step;              // 0xf8
-    f32 scale_time;             // 0xfc
-    f32 time_remaining;         // 0x100
-    f32 initial_time;           // 0x104
-    f32 f108;                   // 0x108
-
-    union {
-        u32 flags10c; // 0x10c, KillPart: 0x20000 = owns debris
-
-        struct {
-            u32 : 10;
-            u32 ignore_terrain : 1; // bit 10
-            u32 : 8;
-            u32 record_platform_impact : 1; // bit 19
-            u32 : 12;
-        };
-    }; // 0x10c
-
-    union {
-        struct {
-            i32 pickup_data;  // 0x110
-            i32 pickup_flags; // 0x114
-            i32 i118;         // 0x118
-        };
-
-        i32 rotation_parameters[6]; // values, then ranges
-    }; // 0x110
-
-    union {
-        struct {
-            i32 rotation[3]; // 0x128
-            i32 spin_rate;   // 0x134
-        };
-
-        i32 spin_rates[5]; // [3] and [4] about rotation_axes
-    }; // 0x128
-
-    u16 rotation_x;      // 0x13c
-    u16 rotation_y;      // 0x13e
-    u16 rotation_z;      // 0x140
-    i16 type;            // 0x142
-    u16 u144;            // 0x144
-    u8 rotation_axes[2]; // 0x146
-
-    union {
-        u32 flags148; // 0x148
-        u8 b148;      // 0x148 low byte
-
-        struct {
-            u32 : 1;
-            u32 stopped : 1;        // bit 1
-            u32 impact_pending : 1; // bit 2
-            u32 : 1;
-            u32 impact_on_platform : 1; // bit 4
-            u32 : 27;
-        };
-    }; // 0x148
-    struct nuhspecial_s *source_special;                    // 0x14c
-    nuhspecial_s special;                                   // 0x150
-    nuvec_s lighting[7];                                    // 0x15c
-    void (*callback1b0)(struct PART_s *part);               // 0x1b0
-    void *move_callback;                                    // 0x1b4
-    void (*deflect_callback)(struct PART_s *part);          // 0x1b8
-    void *impact_callback;                                  // 0x1bc
-    void (*collision_callback)(struct PART_s *part);        // 0x1c0
-    void (*kill_callback)(struct PART_s *part, i32 reason); // 0x1c4
-    void (*callback1c8)(struct PART_s *part);               // 0x1c8
-    void (*update_callback)(struct PART_s *part);           // 0x1cc
-    void (*stop_callback)(struct PART_s *part);             // 0x1d0
-    void (*destroy_callback)(struct PART_s *part);          // 0x1d4
-    i32 (*draw_callback)(struct PART_s *part);              // 0x1d8
-    i32 inline_debris_handle;                               // 0x1dc
-    i32 *debris_key;                                        // 0x1e0
-    i32 *lighting_template;                                 // 0x1e4
-    i32 trail_effects[2];                                   // 0x1e8
-    f32 trail_rates[2];                                     // 0x1f0
-    i32 impact_effect;                                      // 0x1f8
-    i32 kill_effect;                                        // 0x1fc
-    i32 impact_part;                                        // 0x200
-    i32 i204;                                               // 0x204
-    i32 i208;                                               // 0x208
-    f32 kill_effect_scale;                                  // 0x20c
-    u32 platform_id;                                        // 0x210
-    u16 damage;                                             // 0x214
-    i8 force_player_mask;                                   // 0x216
-    i8 hostility;                                           // 0x217
-    u8 first_frame;                                         // 0x218
-    u8 surface219;                                          // 0x219
-    u8 b21a;                                                // 0x21a
-    i8 effect_slot;                                         // 0x21b
-    f32 item_lifetime;                                      // 0x21c
-    struct GIZMOBLOWUP_s *carried_blowup;                   // 0x220
-    f32 f224;                                               // 0x224
-
-    union {
-        i32 force_flags;                     // 0x228
-        struct GIZMOBLOWUP_s *thrown_blowup; // 0x228, what a super carry throws (FUN_lb1x00643e90)
-    }; // 0x228
-
-    union {
-        f32 reflection_height; // 0x22c
-        f32 f22c;              // 0x22c, PartImpact_Brick counts up to a limit
-    }; // 0x22c
-
-    BLOWUPREF_s blowup; // 0x230
-    void *target;       // 0x238
-    u8 target_kind;     // 0x23c
-    u8 b23d;            // 0x23d
-    u8 pad23e[0x240 - 0x23e];
-    CHARACTERDATA *hat;          // 0x240
-    PLAYERITEMTYPE_s *item_type; // 0x244
-    f32 item_timer;              // 0x248
-    u8 pad24c[0x250 - 0x24c];
-};
-struct AIPACKET_s;
-struct CHARACTERMODEL_s;
-struct AIGROUP_s;
-struct AIPATH_s;
-struct AIPATHCNX_s;
-struct AIPATHNODE_s;
-struct PLUG_s;
-struct ATTRACTO_s;
-struct GIZDIG_s;
-struct PLAYERITEM_s;
-struct SPINNER_s;
-struct GRAPPLE_s;
-struct TECHNO_s;
-struct TUBE_s;
-struct ZIPUP_s;
-struct COINPACKET_s;
-struct GAMEPAD_s;
-struct SUIT_s;
-struct BATARANG_s;
-struct TORPEDOPACKET_s;
-
-struct GameObjectLight_s {
-    NuDynamicLight *light; // 0x00
-    u8 pad4[0x2c - 0x4];
-};
-struct AILOCATOR_s;
-
-struct NUJOINTANIM_s {
-    f32 rx; // 0x00
-    f32 ry; // 0x04
-    f32 rz; // 0x08
-    u8 padc[0x24 - 0xc];
-    i16 rot_max[3]; // 0x24
-    i16 rot_min[3]; // 0x2a
-    u8 joint;       // 0x30
-    u8 flags;       // 0x31
-    u16 pad32;      // 0x32
-};
-struct AIPATHCNXHELPER_s;
-struct GIZFORCE_s;
-
-struct GameObject_s {
-    GameObject_s *objptr;  // 0x00
-    struct AIPACKET_s *p4; // 0x04
-
-    union {
-        char anim_packet[0x39 - 8]; // 0x08, ANIMPACKET_s
-
-        struct {
-            f32 anim_time;         // 0x08
-            f32 anim_time_b;       // 0x0c
-            f32 blend_elapsed;     // 0x10
-            f32 blend_duration;    // 0x14
-            f32 blend_source_time; // 0x18
-            f32 blend_target_time; // 0x1c
-            u8 pad20[0x28 - 0x20];
-            f32 anim_time_secondary; // 0x28
-            u8 pad2c[0x38 - 0x2c];
-            u8 anim_flags;              // 0x38
-            u8 anim_blending;           // 0x39
-            i16 blend_source_animation; // 0x3a
-        };
-    }; // 0x08
-
-    i16 blend_target_animation; // 0x3c
-    i16 animation_index;        // 0x3e
-    i16 previous_animation;     // 0x40
-    i16 requested_anim;         // 0x42
-    u8 blend_source_reversed;   // 0x44
-    u8 blend_target_reversed;   // 0x45
-    u8 current_reversed;        // 0x46
-    u8 pad47[0x48 - 0x47];
-    u8 b48; // 0x48
-    u8 pad49[0x4a - 0x49];
-    i16 overlay_animation;      // 0x4a
-    f32 f4c;                    // 0x4c
-    CHARACTERMODEL_s *p50;      // 0x50
-    CHARACTERDATA *p54;         // 0x54
-    u16 facing_angle;           // 0x58
-    u16 movement_facing_angle;  // 0x5a
-    nuvec_s position;           // 0x5c
-    nuvec_s velocity;           // 0x68
-    nuvec_s previous_velocity;  // 0x74
-    nuvec_s collision_position; // 0x80
-    nuvec_s start_position;     // 0x8c
-    nuvec_s v98;                // 0x98
-    f32 scaled_radius;          // 0xa4
-    f32 scale;                  // 0xa8
-    f32 collision_radius;       // 0xac
-    f32 collision_height;       // 0xb0
-    f32 scaled_height;          // 0xb4
-    numtx_s world;              // 0xb8
-    numtx_s shadow_matrix;      // 0xf8
-    numtx_s reflected_matrix;   // 0x138
-    nuvec_s collision_min;      // 0x178
-    nuvec_s collision_max;      // 0x184
-    nuvec_s upper_position;     // 0x190
-    nuvec_s lower_position;     // 0x19c
-    nuvec_s collision_origin;   // 0x1a8
-    nuvec_s last_safe_position; // 0x1b4
-    nuvec_s v1c0;               // 0x1c0
-    nuvec_s respawn_position;   // 0x1cc
-    f32 respawn_timer;          // 0x1d8
-    f32 radius;                 // 0x1dc
-    f32 height;                 // 0x1e0
-    u8 pad1e4[0x1e8 - 0x1e4];
-    u64 collide_mask; // 0x1e8
-    u64 collide_with; // 0x1f0
-
-    union {
-        u32 flags1f8; // 0x1f8
-        u8 b1f8;      // 0x1f8 low byte
-
-        struct {
-            u32 b1f8_0 : 1; // 0x1f8 bit 0
-            u32 : 9;
-            u32 creature : 1; // 0x1f8 bit 10
-            u32 b1f8_11 : 1;  // 0x1f8 bit 11
-            u32 : 6;
-            u32 network_controlled : 1; // 0x1f8 bit 18
-        };
-    }; // 0x1f8
-
-    union {
-        u32 flags1fc; // 0x1fc
-
-        struct {
-            u8 : 7;
-            u8 player_controlled : 1; // 0x1fc bit 7, tested as a byte
-        };
-
-        // low byte; bit 7 = active player (PlayerIdToGameObj)
-        u8 b1fc;
-
-        struct {
-            u32 b1fc_0 : 1;    // 0x1fc bit 0
-            u32 dont_push : 1; // 0x1fc bit 1
-            u32 b1fc_2 : 1;    // 0x1fc bit 2
-            u32 b1fc_3 : 1;    // 0x1fc bit 3
-            u32 b1fc_4 : 1;    // 0x1fc bit 4
-            u32 : 1;
-            u32 b1fc_6 : 1;              // 0x1fc bit 6
-            u32 player_active : 1;       // 0x1fc bit 7
-            u32 ai_override_control : 1; // 0x1fc bit 8
-            u32 b1fc_9 : 1;              // 0x1fc bit 9
-            u32 : 2;
-            u32 is_character : 1; // 0x1fc bit 12
-            u32 b1fc_13 : 1;      // 0x1fc bit 13
-            u32 jumping : 1;      // 0x1fc bit 14
-            u32 : 1;
-            u32 b1fc_16 : 1; // 0x1fc bit 16
-            u32 b1fc_17 : 1; // 0x1fc bit 17
-        };
-    }; // 0x1fc
-
-    nuvec_s v200; // 0x200
-    u8 pad20c[0x218 - 0x20c];
-    f32 previous_floor_height;         // 0x218
-    f32 f21c;                          // 0x21c
-    f32 water_height;                  // 0x220
-    f32 f224;                          // 0x224
-    f32 velocity_magnitude;            // 0x228
-    f32 horizontal_velocity_magnitude; // 0x22c
-    f32 view_distance;                 // 0x230
-    f32 hear_distance;                 // 0x234
-    f32 max_view_height;               // 0x238
-    f32 min_view_height;               // 0x23c
-    f32 ai_visibility_extension;       // 0x240
-    u16 pitch_angle;                   // 0x244
-    u16 movement_angle;                // 0x246
-    u16 roll_angle;                    // 0x248
-    i16 supporting_platform_id;        // 0x24a
-    char b24c;                         // 0x24c
-    i8 ground_flags;                   // 0x24d
-    u8 previous_ground_flags;          // 0x24e
-    i8 ground_layer;                   // 0x24f
-    i8 b250;                           // 0x250
-    i8 surface;                        // 0x251
-    u8 is_underwater;                  // 0x252
-    u8 intersects_water;               // 0x253
-    u8 b254;                           // 0x254
-    u8 effect_flags;                   // 0x255
-    u8 pad256[0x257 - 0x256];
-    char b257;    // 0x257
-    u8 b258;      // 0x258
-    u8 object_id; // 0x259
-    u8 pad25a[0x25e - 0x25a];
-    u16 collision_priority;          // 0x25e
-    u16 resolved_collision_priority; // 0x260
-    u8 pad262[0x264 - 0x262];
-    u32 u264;                     // 0x264
-    u64 collision_exclusion_bits; // 0x268
-
-    union {
-        u64 awareness; // 0x270, bit per object (RemoveGameObject)
-
-        struct {
-            i32 awareness_lo; // 0x270
-            i32 awareness_hi; // 0x274
-        };
-    }; // 0x270
-
-    u64 area_mask;           // 0x278
-    f32 idle_total_time;     // 0x280
-    f32 idle_time;           // 0x284
-    f32 idle_end_time;       // 0x288
-    i16 idle_animation;      // 0x28c
-    i16 last_idle_animation; // 0x28e
-
-    union {
-        u8 process290[0x3c8 - 0x290]; // 0x290  AISCRIPTPROCESS_s
-
-        struct {
-            u32 u290;          // 0x290
-            u8 *script294;     // 0x294
-            void *ai_state;    // 0x298
-            void *action_node; // 0x29c
-            void *next_state;  // 0x2a0
-            f32 f2a4;          // 0x2a4
-            u8 pad2a8[0x2b4 - 0x2a8];
-            f32 script_timer; // 0x2b4
-            u8 pad2b8[0x2e4 - 0x2b8];
-            u32 active_refs[4];                      // 0x2e4
-            u32 u2f4;                                // 0x2f4
-            u8 action_data_1;                        // 0x2f8
-            u8 action_data_2;                        // 0x2f9
-            u16 action_data_6;                       // 0x2fa
-            void *action_data_3;                     // 0x2fc
-            f32 action_data_4;                       // 0x300
-            f32 action_data_5;                       // 0x304
-            nuvec_s script_action_position;          // 0x308
-            AIPATHINFO script_destination_path_info; // 0x314
-            f32 action_timer;                        // 0x330
-            i32 ai_area;                             // 0x334
-            void *ai_locator;                        // 0x338
-            void *locator_set;                       // 0x33c
-            u8 pad340[0x344 - 0x340];
-            u8 creature_set; // 0x344
-            u8 pad345[0x358 - 0x345];
-            void *takeover_script_link;             // 0x358
-            void *alternate_processor;              // 0x35c
-            GameObject_s *ai_owner;                 // 0x360 (process290 + 0xd0), AddGameObject
-            GameObject_s *nearest_opponent;         // 0x364
-            f32 nearest_opponent_metric;            // 0x368
-            GameObject_s *pending_nearest_opponent; // 0x36c
-            f32 pending_nearest_metric;             // 0x370
-            GameObject_s *ai_opponent;              // 0x374
-            f32 ai_opponent_metric;                 // 0x378
-            GameObject_s *pending_opponent;         // 0x37c
-            f32 pending_opponent_metric;            // 0x380
-            GameObject_s *dont_avoid_character;     // 0x384
-            nuvec_s creature_origin;                // 0x388
-            nuvec_s movement_destination;           // 0x394
-            f32 movement_stopping_distance;         // 0x3a0
-            nuvec_s movement_position;              // 0x3a4
-            f32 mover_height;                       // 0x3b0
-            i16 s3b4;                               // 0x3b4, ResetPlayerAI: -1
-            i16 s3b6;                               // 0x3b6, ResetPlayerAI: -1
-            i16 s3b8;                               // 0x3b8, ResetPlayerAI: -1
-            u8 pad3ba[0x3c0 - 0x3ba];
-            u64 route_mask; // 0x3c0
-        };
-    }; // 0x290
-
-    u8 b3c8;             // 0x3c8
-    u8 path_update_flag; // 0x3c9
-    u8 pad3ca[0x3cc - 0x3ca];
-    u8 b3cc;               // 0x3cc
-    u8 b3cd;               // 0x3cd
-    u8 b3ce;               // 0x3ce
-    u8 goal_speed_mode;    // 0x3cf
-    u8 control_rotational; // 0x3d0
-    u8 pad3d1[0x3d4 - 0x3d1];
-    struct AIGROUP_s *group; // 0x3d4
-    u8 group_member_index;   // 0x3d8
-    u8 group_column;         // 0x3d9
-    u8 group_row;            // 0x3da
-    u8 pad3db[0x3dc - 0x3db];
-    nuvec_s v3dc; // 0x3dc
-
-    union {
-        struct {
-            struct AIPATH_s *path;               // 0x3e8
-            struct AIPATHCNX_s *path_connection; // 0x3ec
-            u8 path_direction;                   // 0x3f0
-            u8 pad3f1[0x3f6 - 0x3f1];
-            u16 path_flags3f6; // 0x3f6, bit 0: on path (SnapToOrigin clears)
-        };
-
-        AIPATHINFO path_info; // 0x3e8
-    }; // 0x3e8
-
-    nuvec_s last_path_position;         // 0x404
-    void *current_path_node;            // 0x410
-    f32 movement_instruction_parameter; // 0x414
-    struct AIPATHNODE_s *path_target;   // 0x418
-    void *movement_target;              // 0x41c
-    f32 antinode_timer;                 // 0x420
-    void *p424;                         // 0x424
-    void *p428;                         // 0x428
-    nuvec_s right_diversion;            // 0x42c
-    nuvec_s left_diversion;             // 0x438
-    void *respawn_locator;              // 0x444
-    nuvec_s fallback_destination;       // 0x448
-    f32 fallback_stopping_distance;     // 0x454
-    f32 movement_parameter;             // 0x458
-    u8 pad45c[0x460 - 0x45c];
-    AIPATHINFO fallback_path_info; // 0x460
-    nuvec_s *look_target;          // 0x47c
-
-    union {
-        u32 flags480; // 0x480
-
-        struct {
-            u32 b480_0 : 1; // 0x480 bit 0
-            u32 : 2;
-            u32 ai_following_formation : 1; // 0x480 bit 3
-            u32 b480_4 : 1;                 // 0x480 bit 4
-            u32 b480_5 : 1;                 // 0x480 bit 5
-            u32 b480_6 : 1;                 // 0x480 bit 6
-            u32 : 2;
-            u32 b480_9 : 1; // 0x480 bit 9
-            u32 : 1;
-            u32 b480_11 : 1; // 0x480 bit 11
-            u32 : 6;
-            u32 zero_acceleration : 1;      // 0x480 bit 18
-            u32 ai_intermediate_target : 1; // 0x480 bit 19
-            u32 b480_20 : 1;                // 0x480 bit 20
-            u32 : 5;
-            u32 move_range_type : 2; // 0x480 bit 26-27
-        };
-    }; // 0x480
-
-    u32 navigation_flags; // 0x484
-    f32 move_range;       // 0x488
-    u32 capabilities;     // 0x48c
-    u32 u490;             // 0x490
-    i32 respawn_count;    // 0x494
-    f32 spawn_delay;      // 0x498
-    u8 pad49c[0x4a0 - 0x49c];
-    f32 time_off_path; // 0x4a0
-    f32 turn_x;        // 0x4a4
-    f32 turn_z;        // 0x4a8
-    i32 route_count;   // 0x4ac
-    u8 pad4b0[0x530 - 0x4b0];
-    u8 lighting_packet; // 0x530
-    u8 pad531[0x5e0 - 0x531];
-    nuvec_s light_intensity[3]; // 0x5e0
-    nuvec_s light_direction[3]; // 0x604
-    nuvec_s light_ambient;      // 0x628
-    u8 pad634[0x81c - 0x634];
-    nuvec_s old_light_ambient;       // 0x81c
-    nuvec_s old_light_intensity[3];  // 0x828
-    nuvec_s old_light_direction[3];  // 0x84c
-    sockposition_s sock_position;    // 0x870
-    nuvec_s contact_position;        // 0x8a8
-    nuvec_s contact_normal;          // 0x8b4
-    i8 contact_material[4];          // 0x8c0
-    i32 contact_platform;            // 0x8c4
-    CHARACTER_SHADOW_PACKET shadows; // 0x8c8
-    PLAYERSUSPENSION suspension[4];  // 0x92c
-
-    union {
-        struct {
-            // 0x94c; y is the terrain origin's in GameObjectOrigin, for one context
-            nuvec_s external_force;
-            // 0x958; the terrain origin in GameObjectOrigin, for one context
-            nuvec_s launch_origin;
-            nuvec_s v964; // 0x964
-        };
-
-        nuvec_s carry_basis[3]; // 0x94c, the held character's axes
-    }; // 0x94c
-
-    union {
-        nuvec_s attach_offset; // 0x970, on a ledge or a zip line
-
-        struct {
-            u8 pad970[8];
-            f32 jump_press_timer; // 0x978
-        };
-    }; // 0x970
-
-    f32 f97c;                     // 0x97c
-    f32 context_timer;            // 0x980
-    f32 f984;                     // 0x984
-    f32 context_duration;         // 0x988
-    f32 airborne_action_timer;    // 0x98c
-    f32 jump_start_height;        // 0x990
-    GameObject_s *force_target;   // 0x994
-    GIZMOBLOWUP_s *blowup_target; // 0x998
-    void *p99c;                   // 0x99c
-    struct PLUG_s *plug_target;   // 0x9a0
-    void *p9a4;                   // 0x9a4
-
-    union {
-        void *context_object;           // 0x9bc, what the context is about
-        struct ATTRACTO_s *attracto;    // 0x9bc
-        struct DETONATOR_s *detonator;  // 0x9bc
-        struct GIZMOBLOWUP_s *blowup;   // 0x9bc
-        struct GIZPANEL_s *gizpanel;    // 0x9bc
-        struct GIZDIG_s *context_dig;   // 0x9bc
-        struct gizobstacle_s *obstacle; // 0x9bc
-        PLAYERITEM_s *item;             // 0x9bc
-        struct PART_s *part;            // 0x9bc
-        struct SPINNER_s *spinner;      // 0x9bc
-        struct GRAPPLE_s *grapple;      // 0x9bc
-        struct LEDGE_s *ledge;          // 0x9bc
-        struct LEVER_s *lever;          // 0x9bc
-        struct SIGNAL_s *signal;        // 0x9bc
-        struct TECHNO_s *techno;        // 0x9bc
-        struct TIGHTROPE_s *tightrope;  // 0x9bc
-        struct TUBE_s *tube;            // 0x9bc
-        struct ZIPUP_s *zipup;          // 0x9bc
-        nuvec_s *big_jump_destination;  // 0x9bc, StartBigJump
-    }; // 0x9a8
-
-    i32 i9ac;                 // 0x9ac
-    void *p9b0;               // 0x9b0
-    u16 saved_pitch;          // 0x9b4
-    u16 start_angle;          // 0x9b6
-    u16 saved_roll;           // 0x9b8
-    i16 context_animation;    // 0x9ba
-    i16 s9bc;                 // 0x9bc
-    u8 b9be;                  // 0x9be
-    u8 turn_direction;        // 0x9bf
-    u8 input_latched;         // 0x9c0
-    u8 landing_followup;      // 0x9c1
-    u8 b9c2;                  // 0x9c2
-    u8 context_phase;         // 0x9c3
-    u8 big_jump_animation;    // 0x9c4
-    char character_context;   // 0x9c5
-    u8 b9c6;                  // 0x9c6
-    char special_move;        // 0x9c7
-    u8 action_movement_state; // 0x9c8
-    u8 jump_sequence;         // 0x9c9
-    u8 b9ca;                  // 0x9ca
-    i8 hit_variant;           // 0x9cb
-
-    union {
-        u32 context_variant_flags; // 0x9e4
-        u8 b9e4;                   // 0x9e4 low byte
-
-        struct {
-            u8 pad9e4[2];
-            u8 b9e6; // 0x9e6
-        };
-
-        struct {
-            u32 b9e4_0 : 1; // 0x9e4 bit 0
-            u32 : 2;
-            u32 smashed : 1;         // 0x9e4 bit 3
-            u32 b9e4_4 : 1;          // 0x9e4 bit 4
-            u32 on_zipup : 1;        // 0x9e4 bit 5
-            u32 hit_done : 1;        // 0x9e4 bit 6
-            u32 facing_reversed : 1; // 0x9e4 bit 7
-            u32 b9e4_8 : 1;          // 0x9e4 bit 8
-            u32 grabbing : 1;        // 0x9e4 bit 9
-            u32 b9e4_10 : 1;         // 0x9e4 bit 10
-            u32 : 9;
-            u32 placed : 1;  // 0x9e4 bit 20
-            u32 b9e4_21 : 1; // 0x9e4 bit 21
-            u32 : 1;
-            u32 end_right : 1; // 0x9e4 bit 23
-            u32 end_left : 1;  // 0x9e4 bit 24
-            u32 b9e4_25 : 1;   // 0x9e4 bit 25
-            u32 : 4;
-            u32 b9e4_30 : 1; // 0x9e4 bit 30
-        };
-
-        struct {
-            u32 : 23;
-            u32 swing_forward : 1; // 0x9e4 bit 23, on a grapple
-        };
-    }; // 0x9cc
-
-    f32 f9d0;  // 0x9d0
-    char b9d4; // 0x9d4
-
-    union {
-        u8 tag_flags; // 0x9ed
-
-        struct {
-            u8 b9ed_lo : 1;
-            u8 tag_disabled : 1; // 0x9ed bit 1, Action_SetTaggable
-            u8 b9ed_2 : 1;       // 0x9ed bit 2, TagCode: a tag has started
-            u8 b9ed_3 : 1;       // 0x9ed bit 3
-        };
-    }; // 0x9d5
-
-    u8 pad9d6[0x9d7 - 0x9d6];
-    u8 b9d7;                              // 0x9d7
-    GameObject_s *pending_tag_target;     // 0x9d8
-    sockrot_s sock_angles;                // 0x9dc
-    char mini_anim_packet[0xb10 - 0x9f8]; // 0x9e0
-    nulisthdr_s free_items;               // 0xaf8
-    nulisthdr_s items;                    // 0xb00
-    PLAYERITEM_s *current_item;           // 0xb08
-    void *item_aim_target;                // 0xb0c
-    u8 item_aim_type;                     // 0xb10
-    u8 padb11[0xb14 - 0xb11];
-    nuvec_s hand_position;  // 0xb14
-    u64 carried_item_flags; // 0xb20
-    u64 held_item_flags;    // 0xb28
-
-    union {
-        u64 ub48; // 0xb48, Condition_GotGun
-
-        struct {
-            u32 ub48_lo; // 0xb48
-            u32 ub48_hi; // 0xb4c
-        };
-    }; // 0xb30
-
-    u16 plug_flags;                   // 0xb38
-    u16 sb52;                         // 0xb3a
-    i16 sb54;                         // 0xb3c
-    u8 bb56;                          // 0xb3e
-    u8 bb57;                          // 0xb3f
-    nuvec_s glow_position;            // 0xb40
-    void *glow_object;                // 0xb4c
-    void *glow_pending;               // 0xb50
-    f32 glow_alpha;                   // 0xb54
-    f32 glow_target;                  // 0xb58
-    f32 glow_recovery;                // 0xb5c
-    f32 glow_radius;                  // 0xb60
-    f32 glow_hold;                    // 0xb64
-    i16 glow_model;                   // 0xb68
-    u8 glow_kind;                     // 0xb6a
-    u8 glow_pending_kind;             // 0xb6b
-    f32 fb84;                         // 0xb6c
-    struct COINPACKET_s *coin_packet; // 0xb70
-    void *los_info;                   // 0xb74
-    u8 padb78[0xb7c - 0xb78];
-    void *pb94;                        // 0xb7c
-    numtx_s locator_matrices[20];      // 0xb80
-    numtx_s vehicle_orientation;       // 0x1080
-    f32 f10c0;                         // 0x10c0
-    f32 f10c4;                         // 0x10c4
-    f32 f10c8;                         // 0x10c8
-    nuvec_s weapon_shake;              // 0x10cc
-    nuvec_s camera_screen_position;    // 0x10d8
-    nuvec_s last_safe_camera_position; // 0x10e4
-    nuvec_s attack_target_position;    // 0x10f0
-    nuvec_s attack_target_velocity;    // 0x10fc
-    nuvec_s suspension_normal;         // 0x1108
-    GAMEPAD_s *p1114;                  // 0x1114
-    sockposition_s *previous_sock;     // 0x1118
-    u8 pad111c[0x1120 - 0x111c];
-    struct PART_s *incoming_part;    // 0x1120
-    struct PART_s *blocked_part;     // 0x1124
-    struct PART_s *force_throw_part; // 0x1128
-    struct SUIT_s *p112c;            // 0x112c
-    struct BATARANG_s *batarang;     // 0x1130
-    struct TORPEDOPACKET_s *torpedo; // 0x1134
-    GameObject_s *target1138;        // 0x1138
-    u8 pad113c[0x1140 - 0x113c];
-    GameObject_s *p1140;           // 0x1140
-    GameObject_s *last_takeover;   // 0x1144
-    GameObject_s *coupled_trailer; // 0x1148
-    i32 i114c;                     // 0x114c
-    i32 link_locator;              // 0x1150
-    i32 own_link_locator;          // 0x1154
-    u8 pad1158[0x1168 - 0x1158];
-    GameObject_s *block_attacker;            // 0x1168
-    GameObject_s *incoming_melee;            // 0x116c
-    GameObject_s *incoming_special;          // 0x1170
-    struct bolt_s *incoming_bolt;            // 0x1174
-    struct bolt_s *blocked_bolt;             // 0x1178
-    i32 i117c;                               // 0x117c
-    GameObject_s *force_throw_target;        // 0x1180
-    GameObject_s *airborne_collision_target; // 0x1184
-    GameObject_s *force_action_target;       // 0x1188
-    f32 ground_contact_grace_timer;          // 0x118c
-    f32 jump_reentry_timer;                  // 0x1190
-    f32 airborne_input_timer;                // 0x1194
-    f32 f1198;                               // 0x1198
-    f32 f119c;                               // 0x119c
-    f32 communicate_blend;                   // 0x11a0
-    f32 weapon_scale;                        // 0x11a4
-    f32 weapon_scale_rate;                   // 0x11a8
-    f32 sabre_collision_radius;              // 0x11ac
-    f32 delayed_turn_timer;                  // 0x11b0
-    f32 combo_input_timer;                   // 0x11b4
-    u8 pad11b8[0x11bc - 0x11b8];
-    f32 f11bc; // 0x11bc
-    u8 pad11c0[0x11c4 - 0x11c0];
-    f32 f11c4;              // 0x11c4
-    f32 f11c8;              // 0x11c8
-    f32 jump_variant_timer; // 0x11cc
-    f32 jump_chain_timer;   // 0x11d0
-    u8 pad11d4[0x11dc - 0x11d4];
-    f32 directional_seek_multiplier; // 0x11dc
-    u8 pad11e0[0x11e4 - 0x11e0];
-    f32 terrain_origin_floor_offset; // 0x11e4
-    f32 f11e8;                       // 0x11e8
-    f32 fall_recovery_timer;         // 0x11ec
-    f32 nearby_floor_distance;       // 0x11f0
-    f32 f11f4;                       // 0x11f4
-    f32 f11f8;                       // 0x11f8
-    f32 fall_animation_timer;        // 0x11fc
-    f32 panel_delay;                 // 0x1200
-    f32 fall_hover_height;           // 0x1204
-    f32 f1208;                       // 0x1208
-    f32 f120c;                       // 0x120c
-    u8 pad1210[0x1214 - 0x1210];
-    f32 f1214;               // 0x1214
-    f32 f1218;               // 0x1218
-    f32 thrust_effect_scale; // 0x121c
-    f32 takeover_timer;      // 0x1220
-    f32 f1224;               // 0x1224
-    f32 f1228;               // 0x1228
-    f32 boundary_turn_timer; // 0x122c
-    f32 f1230;               // 0x1230
-    f32 f1234;               // 0x1234
-    f32 f1238;               // 0x1238
-    f32 powerup_time;        // 0x123c
-    f32 f1240;               // 0x1240
-    f32 f1244;               // 0x1244
-    u8 pad1248[0x1250 - 0x1248];
-    f32 f1250;                   // 0x1250
-    f32 f1254;                   // 0x1254
-    nuvec_s reset_velocity;      // 0x1258
-    i32 dynamic_light_id;        // 0x1264
-    GameObjectLight_s lights[2]; // 0x1268
-    u16 force_heading;           // 0x12c0
-    u16 current_input_angle;     // 0x12c2
-    u16 previous_boundary_angle; // 0x12c4
-    i16 s12c6;                   // 0x12c6
-    i16 alternate_animation;     // 0x12c8
-    i16 s12ca;                   // 0x12ca
-    i16 s12cc;                   // 0x12cc
-    u16 movement_lean_angle;     // 0x12ce
-    i16 secondary_lean_angle;    // 0x12d0
-    u16 tertiary_lean_angle;     // 0x12d2
-    u16 looping_sfx;             // 0x12d4
-
-    union {
-        u32 flags130c; // 0x130c
-        u8 b130c;      // 0x130c low byte
-
-        struct {
-            u32 : 5;
-            u32 update_skipped : 1; // 0x130c bit 5
-            u32 : 1;
-            u32 force_choke : 1;     // 0x130c bit 7
-            u32 force_lightning : 1; // 0x130c bit 8
-            u32 force_take_over : 1; // 0x130c bit 9
-            u32 force_highlight : 1; // 0x130c bit 10
-            u32 : 8;
-            u32 weapon_animation : 1; // 0x130c bit 19
-            u32 force_glowing : 1;    // 0x130c bit 20
-        };
-    }; // 0x12d6
-
-    union {
-        u32 flags1310; // 0x1310
-        u8 b1310;      // 0x1310 low byte
-
-        struct {
-            u32 b1310_0 : 1; // 0x1310 bit 0
-            u32 b1310_1 : 1; // 0x1310 bit 1
-            u32 : 17;
-            u32 hit_side : 3; // 0x1310 bit 19-21
-            u32 : 1;
-            u32 b1310_23 : 1; // 0x1310 bit 23
-        };
-    }; // 0x12da
-
-    u8 thrust_noise[4];                      // 0x12de
-    u8 blocked_attack_stage;                 // 0x12e2
-    u8 block_latch;                          // 0x12e3
-    u8 b12e4;                                // 0x12e4
-    u8 shot_flags;                           // 0x12e5
-    u8 jump_variant_state;                   // 0x12e6
-    u8 weapon_scale_state;                   // 0x12e7
-    u8 sabre_flags;                          // 0x12e8
-    u8 sabre_damage;                         // 0x12e9
-    u8 shield_hitpoints;                     // 0x12ea
-    u8 shield_state;                         // 0x12eb
-    u8 gun_side;                             // 0x12ec
-    u8 action_suppressed;                    // 0x12ed
-    u8 in_narrow_socket;                     // 0x12ee
-    u8 batarang_mode;                        // 0x12ef
-    u8 attack_locator;                       // 0x12f0
-    u8 b12f1;                                // 0x12f1
-    u8 b12f2;                                // 0x12f2
-    u8 slam_effect;                          // 0x12f3
-    i8 combo_style;                          // 0x12f4
-    u8 raw_surface_id;                       // 0x12f5
-    i8 blade_states[4];                      // 0x12f6
-    f32 seek_scale133c;                      // 0x12fa
-    f32 f12fe;                               // 0x12fe
-    nuvec_s aim_target;                      // 0x1302
-    nuvec_s previous_script_target_position; // 0x130e
-
-    union {
-        struct {
-            void *movement_spline; // 0x137c
-            u8 pad1380[0x1383 - 0x1380];
-            u8 movement_spline_finished; // 0x1383
-        };
-
-        SPLINEPOS_s movement_spline_position; // 0x137c
-    }; // 0x131a
-
-    nuvec_s movement_spline_offset;             // 0x133a
-    f32 movement_spline_lateral_speed;          // 0x1346
-    nuvec_s render_offset;                      // 0x134a
-    GameObject_s *fire_target13b8;              // 0x1356
-    GameObject_s *takeover_target;              // 0x135a
-    void (*tag_callback)(GameObject_s *object); // 0x135e
-    nuvec_s *context_target_position;           // 0x1362
-
-    union {
-        u64 seen_opponents; // 0x13c8, bit per object (RemoveGameObject)
-
-        struct {
-            u32 seen_opponents_lo; // 0x13c8
-            u32 seen_opponents_hi; // 0x13cc
-        };
-    }; // 0x1366
-
-    union {
-        u64 excluded_opponents; // 0x13d0, bit per object (RemoveGameObject)
-
-        struct {
-            u32 excluded_opponents_lo; // 0x13d0
-            u32 excluded_opponents_hi; // 0x13d4
-        };
-    }; // 0x136e
-
-    GameObject_s *alert_target; // 0x1376
-    f32 alert_target_timer;     // 0x137a
-    f32 current_speed_mul;      // 0x137e
-    f32 f1382;                  // 0x1382
-    f32 f1386;                  // 0x1386
-    f32 run_speed_override;     // 0x138a
-    f32 walk_speed_override;    // 0x138e
-    f32 f1392;                  // 0x1392
-    f32 f1396;                  // 0x1396
-    u32 ignore_trigger_sets;    // 0x139a
-
-    union {
-        u32 flags140c; // 0x140c
-
-        struct {
-            u32 b140c_0 : 1; // 0x140c bit 0
-            u32 : 7;
-            u32 keep_weapon_out : 1; // 0x140c bit 8
-            u32 : 4;
-            u32 can_attack : 1; // 0x140c bit 13
-            u32 : 1;
-            u32 made_noise : 1; // 0x140c bit 15
-            u32 : 2;
-            u32 b140c_18 : 1; // 0x140c bit 18
-            u32 : 2;
-            u32 predictive_aim : 1; // 0x140c bit 21
-            u32 : 2;
-            u32 respawnable : 1;        // 0x140c bit 24
-            u32 respawn_at_origin : 1;  // 0x140c bit 25
-            u32 portal_enabled : 1;     // 0x140c bit 26
-            u32 portal_update_room : 1; // 0x140c bit 27
-            u32 players_only : 1;       // 0x140c bit 28
-            u32 catch_up_forbidden : 1; // 0x140c bit 29
-            u32 cannot_drop_in : 1;     // 0x140c bit 30
-            u32 sees_hidden : 1;        // 0x140c bit 31
-        };
-    }; // 0x139e
-
-    union {
-        u32 flags1410; // 0x1410
-        u8 b1410;      // 0x1410 low byte
-
-        struct {
-            u32 b1410_0 : 1; // 0x1410 bit 0
-            u32 : 1;
-            u32 prefers_players : 1; // 0x1410 bit 2
-            u32 : 2;
-            u32 cannot_be_seen : 1; // 0x1410 bit 5
-            u32 : 2;
-            u32 dont_move : 1;        // 0x1410 bit 8
-            u32 dont_set_stopped : 1; // 0x1410 bit 9
-            u32 : 4;
-            u32 catch_up : 1;               // 0x1410 bit 14
-            u32 doomed_take_damage : 1;     // 0x1410 bit 15
-            u32 still_do_take_hit_anim : 1; // 0x1410 bit 16
-            u32 : 6;
-            u32 out_of_view : 1;         // 0x1410 bit 23, the camera can't see it
-            u32 out_of_view_settled : 1; // 0x1410 bit 24
-            u32 b1410_25 : 1;            // 0x1410 bit 25
-            u32 invulnerable : 1;        // 0x1410 bit 26
-            u32 : 1;
-            u32 not_with_party : 1; // 0x1410 bit 28
-        };
-
-        struct {
-            u32 flags1410_lo : 15;
-        };
-    }; // 0x13a2
-
-    union {
-        u32 flags1414; // 0x1414
-        u8 b1414;      // 0x1414 low byte
-
-        struct {
-            u8 pad1414[2];
-            u8 b1416; // 0x1416
-        };
-
-        struct {
-            u32 b1414_0 : 1; // 0x1414 bit 0
-            u32 : 3;
-            u32 can_be_carried : 1;       // 0x1414 bit 4
-            u32 b1414_5 : 1;              // 0x1414 bit 5
-            u32 b1414_6 : 1;              // 0x1414 bit 6
-            u32 b1414_7 : 1;              // 0x1414 bit 7
-            u32 no_time_based_update : 1; // 0x1414 bit 8
-            u32 : 1;
-            u32 awkward_shape_override : 1; // 0x1414 bit 10
-            u32 b1414_11 : 1;               // 0x1414 bit 11
-            u32 : 1;
-            u32 ignore_slide_terrain : 1; // 0x1414 bit 13
-            u32 : 1;
-            u32 spline_follow_terrain : 1; // 0x1414 bit 15
-            u32 use_one_at_once : 1;       // 0x1414 bit 16
-            u32 : 7;
-            u32 b1414_24 : 1;                  // 0x1414 bit 24
-            u32 item_ignore_los : 1;           // 0x1414 bit 25
-            u32 ignore_last_safe_path_pos : 1; // 0x1414 bit 26
-            u32 no_idle_speed : 1;             // 0x1414 bit 27
-            u32 b1414_28 : 1;                  // 0x1414 bit 28
-            u32 b1414_29 : 1;                  // 0x1414 bit 29
-            u32 b1414_30 : 1;                  // 0x1414 bit 30
-        };
-    }; // 0x13a6
-
-    union {
-        u32 flags1418; // 0x1418
-
-        struct {
-            u32 b1418_0 : 1; // 0x1418 bit 0
-            u32 : 1;
-            u32 can_move_when_deactivated : 1; // 0x1418 bit 2
-            u32 process_when_deactivated : 1;  // 0x1418 bit 3
-            u32 : 3;
-            u32 dont_target_others_opponent : 1; // 0x1418 bit 7
-            u32 ignore_phobia : 1;               // 0x1418 bit 8
-            u32 can_be_targetted_by_cable : 1;   // 0x1418 bit 9
-            u32 deflect_bolts : 1;               // 0x1418 bit 10
-            u32 : 2;
-            u32 can_be_mind_controlled : 1; // 0x1418 bit 13
-            u32 b1418_14 : 1;               // 0x1418 bit 14
-            u32 : 1;
-            u32 b1418_16 : 1; // 0x1418 bit 16
-            u32 woozy : 1;    // 0x1418 bit 17
-            u32 : 3;
-            u32 near_techno : 1;         // 0x1418 bit 21
-            u32 whip_disabled : 1;       // 0x1418 bit 22
-            u32 b1418_23 : 1;            // 0x1418 bit 23
-            u32 no_object_collision : 1; // 0x1418 bit 24
-            u32 : 3;
-            u32 b1418_28 : 1; // 0x1418 bit 28
-        };
-    }; // 0x13aa
-
-    union {
-        u32 u141c;            // 0x141c, ResetPlayerAI: 0
-        void *can_use_object; // 0x141c, GameObjectSetCanUse
-    }; // 0x13ae
-
-    union {
-        u32 u1420; // 0x1420, ResetPlayerAI: 0
-
-        struct {
-            u8 use_action;  // 0x1420, GameObjectSetCanUse
-            u8 use_action2; // 0x1421, GameObjectSetCanUse 4th argument
-        };
-    }; // 0x13b2
-
-    union {
-        u32 u1424;                // 0x1424, ResetPlayerAI: 0
-        f32 use_action_parameter; // 0x1424, GameObjectSetCanUse
-    }; // 0x13b6
-
-    u32 u13ba;                                 // 0x13ba
-    u32 invulnerable_except;                   // 0x13be
-    u32 flags13c2;                             // 0x13c2
-    f32 big_jump_height;                       // 0x13c6
-    f32 offscreen_time;                        // 0x13ca
-    struct AILOCATOR_s *doomed_escape_locator; // 0x13ce
-    nuvec_s target_velocity;                   // 0x13d2
-    nuvec_s surface_normal;                    // 0x13de
-    nuvec_s water_normal;                      // 0x13ea
-    nuvec_s facing_direction;                  // 0x13f6
-    NUJOINTANIM_s joint_overrides[3];          // 0x1402
-    nuvec_s *p149e;                            // 0x149e
-    nuvec_s v14a2;                             // 0x14a2
-    f32 f14ae;                                 // 0x14ae
-    f32 f14b2;                                 // 0x14b2
-    f32 bottom14b6;                            // 0x14b6
-    f32 top14ba;                               // 0x14ba
-    f32 f14be;                                 // 0x14be
-    f32 f14c2;                                 // 0x14c2
-    f32 f14c6;                                 // 0x14c6
-    f32 collision_y_scale;                     // 0x14ca
-    f32 f14ce;                                 // 0x14ce
-    f32 death_delay;                           // 0x14d2
-    f32 f14d6;                                 // 0x14d6
-    f32 f14da;                                 // 0x14da
-    f32 flicker_time;                          // 0x14de
-    f32 camera_distance;                       // 0x14e2
-    f32 shadow_opacity;                        // 0x14e6
-    f32 shadow_radius;                         // 0x14ea
-    f32 hover_height_override;                 // 0x14ee
-    f32 scale_override;                        // 0x14f2
-    f32 terrain_impact_speed;                  // 0x14f6
-    f32 anim_speed_mul;                        // 0x14fa
-    f32 f14fe;                                 // 0x14fe
-    f32 fall_acceleration_timer;               // 0x1502
-    CHARACTERDATA *hat;                        // 0x1506
-    void *p150a;                               // 0x150a
-    CABLE_s *cable150e;                        // 0x150e
-
-    union {
-        u32 flags1580; // 0x1580, 4 = can shoot off screen
-        u8 b1580;      // 0x1580 low byte
-    }; // 0x1512
-
-    u32 u1516;             // 0x1516
-    i32 shadow_joint_mask; // 0x151a
-    u32 u151e;             // 0x151e
-
-    union {
-        i16 terrain_contact_mask; // 0x159c
-        u8 terrain_contact[2];    // 0x159c, NewTerrainScaleYMask's hit flags
-    }; // 0x1522
-
-    u16 shadow_pitch;            // 0x1524
-    u16 shadow_roll;             // 0x1526
-    u16 surface_pitch;           // 0x1528
-    u16 surface_roll;            // 0x152a
-    u16 tilt_target_pitch;       // 0x152c
-    u16 tilt_target_roll;        // 0x152e
-    u16 previous_movement_angle; // 0x1530
-    u16 s1532;                   // 0x1532
-    u8 b1534;                    // 0x1534
-    u8 b1535;                    // 0x1535
-    i16 character_id;            // 0x1536
-    i16 route_character_id;      // 0x1538
-    i16 route_item_index;        // 0x153a
-    i16 room;                    // 0x153c
-    i16 s153e;                   // 0x153e
-    i16 excluded_platform_id;    // 0x1540
-    i16 platform_id;             // 0x1542
-
-    union {
-        u8 ai_frame_event; // 0x15be
-
-        struct {
-            u8 b15be_0 : 1; // 0x15be bit 0
-            u8 b15be_1 : 1; // 0x15be bit 1
-        };
-    }; // 0x1544
-
-    u8 dont_draw_frames;                         // 0x1545
-    u8 contact_count;                            // 0x1546
-    u8 b1547;                                    // 0x1547
-    u8 b1548;                                    // 0x1548
-    u8 reflection_enabled;                       // 0x1549
-    u8 reflection_active;                        // 0x154a
-    u8 b154b;                                    // 0x154b
-    u8 hitpoints;                                // 0x154c
-    i8 current_hp;                               // 0x154d
-    u8 b154e;                                    // 0x154e
-    u8 attack_override;                          // 0x154f
-    u8 b1550;                                    // 0x1550
-    u8 b1551;                                    // 0x1551
-    u8 b1552;                                    // 0x1552
-    u8 route_search_index;                       // 0x1553
-    i16 safe_platform_id;                        // 0x1554
-    struct AIPATHCNXHELPER_s *path_helper;       // 0x1556
-    f32 f155a;                                   // 0x155a
-    struct AIPATHNODE_s *previous_path_target;   // 0x155e
-    nuvec_s v1562;                               // 0x1562
-    GameObject_s *opponent;                      // 0x156e
-    GameObject_s *last_attacker;                 // 0x1572
-    u32 u1576;                                   // 0x1576
-    void (*move_callback)(GameObject_s *object); // 0x157a
-    u32 u157e;                                   // 0x157e
-    f32 ai_elapsed_time;                         // 0x1582
-    nuvec_s saved_position;                      // 0x1586
-    f32 f1592;                                   // 0x1592
-    struct GIZFORCE_s *gizforce_target;          // 0x1596
-    struct GIZDIG_s *dig;                        // 0x159a
-    void *gizforce_target_object;                // 0x159e
-    struct AITRIGGERSET_s *active_trigger_set;   // 0x15a2
-    i16 idle_anim;                               // 0x15a6
-    i16 s15a8;                                   // 0x15a8
-    i16 walk_anim;                               // 0x15aa
-    i16 run_anim;                                // 0x15ac
-    i16 weapon_anim;                             // 0x15ae
-    i16 s15b0;                                   // 0x15b0
-    i16 shoot_anim;                              // 0x15b2
-    i16 s15b4;                                   // 0x15b4
-    i16 s15b6;                                   // 0x15b6
-    i16 s15b8;                                   // 0x15b8
-    i16 jump_animation;                          // 0x15ba
-    i16 land_animation;                          // 0x15bc
-    u16 s15be;                                   // 0x15be
-};
-struct GfGroup;
-
-struct GIZFORCE_s {
-    char name[0x10];            // 0x00
-    nuvec_s v10;                // 0x10
-    nuvec_s position;           // 0x1c
-    gameanimset_s *anim_set;    // 0x28
-    u32 special2c[3];           // 0x2c
-    GameObject_s *using_object; // 0x38
-    i32 reset_word;             // 0x3c
-    struct GfGroup *group;      // 0x40
-    f32 f44;                    // 0x44
-    f32 f48;                    // 0x48
-    f32 f4c;                    // 0x4c
-    f32 f50;                    // 0x50
-    f32 f54;                    // 0x54
-    f32 animation_speed;        // 0x58
-    f32 start_frame;            // 0x5c
-    f32 end_frame;              // 0x60
-    f32 f64;                    // 0x64
-    f32 f68;                    // 0x68
-    f32 f6c;                    // 0x6c
-    f32 f70;                    // 0x70
-    u32 flags74;                // 0x74
-    u8 pad78[0x7c - 0x78];
-    u8 b7c;           // 0x7c
-    u8 b7d;           // 0x7d
-    u8 b7e;           // 0x7e
-    u8 pad7f;         // 0x7f
-    i16 room_id;      // 0x80
-    i16 sfx_process;  // 0x82
-    i16 sfx_complete; // 0x84
-    i16 sfx_return;   // 0x86
-    i16 s88;          // 0x88
-    u16 score;        // 0x8a
-    u16 s8c;          // 0x8c
-    u16 s8e;          // 0x8e
-    nuvec_s v90;      // 0x90
-    f32 f9c;          // 0x9c
-
-    union {
-        u32 flags; // 0xa0
-
-        struct {
-            u32 active : 1;  // bit 0
-            u32 visible : 1; // bit 1
-            u32 flags_lo : 2;
-            u32 bit4 : 1;
-            u32 in_stack : 1;
-            u32 bit6 : 1;
-            u32 on_screen : 1;
-            u32 bit8 : 1;
-            u32 bit9 : 1;
-            u32 bit10 : 1;
-            u32 bit11 : 1;
-            u32 bit12 : 1;
-            u32 bit13 : 1;
-            u32 bit14 : 1;
-            u32 bit15 : 1;
-            u32 bit16 : 1;
-            u32 flags_17 : 4;
-            u32 being_used : 1; // bit 21
-        };
-    }; // 0xa0
+struct GizForceThrower {
+    u8 pad0[0x1180 - 0x0];
+    GameObject_s *force_throw_target; // 0x1180
 };
 
-void Jump_CalcLaunchVel(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel, f32 spd, f32 grav);
-struct AddPartLightData;
-
-struct AddPartParams {
-    NUMTX *matrix;                   // 0x00
-    NUVEC *position;                 // 0x04
-    NUVEC *velocity;                 // 0x08
-    struct GameObject_s *owner;      // 0x0c
-    struct GameObject_s *recipient;  // 0x10
-    f32 start_radius;                // 0x14
-    f32 end_radius;                  // 0x18
-    f32 gravity;                     // 0x1c
-    f32 bounce;                      // 0x20
-    nuhspecial_s *special;           // 0x24
-    i32 part_id;                     // 0x28
-    u32 flags;                       // 0x2c
-    PART_ACTION callback_30;         // 0x30
-    PART_MOVE move_fn;               // 0x34
-    PART_ACTION deflect_fn;          // 0x38
-    PART_ACTION impact_fn;           // 0x3c
-    PART_ACTION collision_fn;        // 0x40
-    PART_KILL kill_fn;               // 0x44
-    PART_ACTION unknown_fn_48;       // 0x48
-    PART_ACTION update_fn;           // 0x4c
-    PART_ACTION stop_fn;             // 0x50
-    PART_ACTION destroy_fn;          // 0x54
-    PART_DRAW draw_fn;               // 0x58
-    i32 effect_id_5c;                // 0x5c
-    i32 *debris_handle;              // 0x60
-    i32 trail_effect_a;              // 0x64
-    i32 trail_effect_b;              // 0x68
-    f32 trail_rate_a;                // 0x6c
-    f32 trail_rate_b;                // 0x70
-    i32 impact_effect;               // 0x74
-    i32 impact_part;                 // 0x78
-    i32 kill_effect;                 // 0x7c
-    f32 effect_scale;                // 0x80
-    i32 word_84;                     // 0x84
-    i32 word_88;                     // 0x88
-    f32 float_8c;                    // 0x8c
-    i32 *lighting_handle;            // 0x90
-    i32 lighting_id;                 // 0x94
-    f32 lifetime;                    // 0x98
-    f32 time_step;                   // 0x9c
-    u32 hostility_group;             // 0xa0
-    AddPartLightData *lighting_data; // 0xa4
-    f32 lighting_scale_x;            // 0xa8
-    f32 lighting_scale_y;            // 0xac
-    f32 lighting_scale_z;            // 0xb0
-    f32 fade_time;                   // 0xb4
-    u32 rotation_parameters[6];      // 0xb8
-    f32 model_scale;                 // 0xd0
-    u8 flicker_flags;                // 0xd4
-};
-
+extern "C" numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
+void PlaySfx(char *name, nuvec_s *position);
 extern AddPartParams Default_ADDPART;
-extern f32 FRAMETIME;
+void Jump_CalcLaunchVel(nuvec_s *out_, nuvec_s *from, nuvec_s *q_, nuvec_s *vel, f32 spd, f32 grav);
 void PartCollide_3D(PART_s *part);
 void PartKill_ForceThrow(PART_s *part, i32 reason);
 PART_s *AddPart(AddPartParams *params);
-struct nupad_s;
-void NewRumble(nupad_s *pad, f32 strength, i32 frames);
+
+extern "C" PART_s *GizForce_Throw(GameObject_s *object, GIZFORCE_s *force, f32 speed, f32 gravity, i32 unused) {
+    nuhspecial_s *special = &force->anim_set->objects->special;
+    numtx_s *matrix = NuSpecialGetMtx(special);
+    if (object == NULL || ((GizForceThrower *)object)->force_throw_target == NULL) {
+        return NULL;
+    }
+    nuvec_s velocity;
+    Jump_CalcLaunchVel(&velocity, (nuvec_s *)&matrix->m30, &((GizForceThrower *)object)->force_throw_target->v80, &v000, speed, gravity);
+    AddPartParams params = Default_ADDPART;
+    params.start_radius = params.end_radius = 0.15f;
+    params.gravity = gravity;
+    params.time_step = FRAMETIME;
+    params.matrix = matrix;
+    params.velocity = &velocity;
+    params.special = special;
+    params.flags = 0xc39b;
+    params.owner = object;
+    params.hostility_group = object->b259;
+    params.collision_fn = PartCollide_3D;
+    params.kill_fn = PartKill_ForceThrow;
+    PART_s *part = AddPart(&params);
+    NewRumble(object->p112c->pad, 0.5f, 0);
+    PlaySfx("JForcePush", &object->v80);
+    GameAnimSet_SetVisibility(force->anim_set, 0);
+    force->flags |= 0x10000;
+    return part;
+}
+
+i32 GizForces_GetMaxGizmos(void *world_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    if (world != NULL) {
+        return world->current_level->max_force;
+    }
+    return 0;
+}
+
+extern "C" void GizForces_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *sys_ptr) {
+    GIZFORCESYS_s *sys = (GIZFORCESYS_s *)sys_ptr;
+    if (sys == NULL) {
+        return;
+    }
+    for (i32 i = 0; i < sys->count; i++) {
+        if (NuStrLen(sys->forces[i].name) != 0) {
+            AddGizmo(gizmo_sys, type_id, NULL, &sys->forces[i]);
+        }
+    }
+}
+
+char *GizmoForce_GetGizmoName(GIZMO_s *gizmo) {
+    return gizmo != NULL ? ((GIZFORCE_s *)gizmo->object)->name : NULL;
+}
+
+i32 GizmoForce_GetOutput(GIZMO_s *gizmo, i32 output, i32 force_read) {
+    GIZFORCE_s *force = (GIZFORCE_s *)gizmo->object;
+    if (((!(force->flags & 2) && force->s88 == -1) || !(force->flags & 1)) && force_read == 0) {
+        return 0;
+    }
+    switch (output) {
+        case 0:
+            if (force->anim_set != NULL && force->anim_set->state == 2) {
+                return 1;
+            }
+            break;
+        case 1:
+            if (force->anim_set != NULL && force->anim_set->state != 0) {
+                return 1;
+            }
+            break;
+        case 2:
+            if (force->anim_set != NULL && force->anim_set->state == 0) {
+                return 1;
+            }
+            break;
+        case 3:
+            if (force->group != NULL && (force->group->flags24 & 2)) {
+                return 1;
+            }
+            break;
+        case 4:
+            if (force->group != NULL && (force->group->flags24 & 4)) {
+                return 1;
+            }
+            break;
+        case 5:
+            if (force->flags & 0x10000) {
+                return 1;
+            }
+            break;
+        case 6:
+            return GizForce_Complete(force);
+        case 7:
+            if (force->flags & 0x200000) {
+                return 1;
+            }
+            break;
+    }
+    return 0;
+}
+
+char *GizmoForce_GetOutputName(GIZMO_s *gizmo, i32 output) {
+    switch (output) {
+        case 0:
+            return "AtEnd";
+        case 1:
+            return "NotAtStart";
+        case 2:
+            return "AtStart";
+        case 3:
+            return "StackComplete";
+        case 4:
+            return "StackCompleteInOrder";
+        case 5:
+            return "Destroyed/Thrown";
+        case 6:
+            return "Complete";
+        case 7:
+            return "BeingUsed";
+    }
+    return NULL;
+}
+
+i32 GizmoForce_GetNumOutputs(GIZMO_s *gizmo) {
+    return 8;
+}
+
+void *GizForces_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
+    return GizmoBufferAlloc(buf, buf_end, sizeof(GIZFORCEPROGRESS));
+}
+
+void GizForces_ClearProgress(void *world, void *progress_ptr) {
+    GIZFORCEPROGRESS *progress = (GIZFORCEPROGRESS *)progress_ptr;
+    if (progress != NULL) {
+        memset(progress->a0, 0xff, sizeof(progress->a0));
+        memset(progress->a10, 0xff, sizeof(progress->a10));
+        memset(progress->a20, 0, sizeof(progress->a20));
+        memset(progress->a30, 0, sizeof(progress->a30));
+        memset(progress->a40, 0, sizeof(progress->a40));
+        memset(progress->a50, 0, sizeof(progress->a50));
+        memset(progress->a60, 0, sizeof(progress->a60));
+        memset(progress->a70, -1, sizeof(progress->a70));
+    }
+}
+
+void GizForces_StoreProgress(void *world, void *sys_ptr, void *progress_ptr) {
+    GIZFORCEPROGRESS *progress = (GIZFORCEPROGRESS *)progress_ptr;
+    GIZFORCESYS_s *sys = (GIZFORCESYS_s *)sys_ptr;
+    GIZFORCE_s *record;
+    GfGroup *group;
+    i32 index;
+    i32 g;
+    i32 slot;
+    i32 word;
+    u32 bit;
+    GizForces_ClearProgress(world, progress);
+    if (progress == NULL) {
+        return;
+    }
+    record = sys->forces;
+    for (index = 0; index < sys->count; ++index, ++record) {
+        if (index >= 128) {
+            break;
+        }
+        word = index / 32;
+        bit = 1u << (index & 31);
+        if (!record->visible) {
+            progress->a10[word] &= ~bit;
+        }
+        if (!record->active) {
+            progress->a0[word] &= ~bit;
+        }
+        if (record->bit9) {
+            progress->a20[word] |= bit;
+        }
+        if (record->bit11) {
+            progress->a30[word] |= bit;
+        }
+        if (record->bit14) {
+            progress->a40[word] |= bit;
+        }
+        if (record->bit15) {
+            progress->a50[word] |= bit;
+        }
+        if (record->bit16) {
+            progress->a60[word] |= bit;
+        }
+    }
+    for (g = 0; g < 8; ++g) {
+        group = &sys->groups[g];
+        for (slot = 0; slot < 8; ++slot) {
+            if (slot < group->count) {
+                progress->a70[g * 8 + slot] = (u8)((GIZFORCE_s *)group->forces[slot] - sys->forces);
+            } else {
+                progress->a70[g * 8 + slot] = 0xff;
+            }
+        }
+    }
+}
+
+extern "C" i32 force_gizmotype_id;
+
+struct Unklb1x_487_ca0Pad {
+    nupad_s *pad;
+};
+
+struct Unklb1x_487_ca0Player {
+    char pad0[0x1fc];
+    u8 flags;
+    char pad1fd[0x1114 - 0x1fd];
+    Unklb1x_487_ca0Pad *pads;
+};
+
+extern "C" void NewBuzz(nupad_s *pad, f32 duration, i32 frames);
+
+void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type, nuvec_s *pos);
+
+extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *special);
+
+static i32 GizUnk00485c10(GIZFORCE_s *force, WORLDINFO_s *world, i32 player_index) {
+    u32 flags = force->flags;
+    u32 config;
+    GAMEANIMOBJ_s *animation;
+    Unklb1x_487_ca0Player *player;
+    nuvec_s *position;
+    if ((flags & 2) == 0 || (flags & 1) == 0 || (flags & 0x10000) != 0) {
+        return 0;
+    }
+    config = force->flags74;
+    if ((config & 0x100) != 0) {
+        force->flags = flags | 0x8000;
+        if (player_index != -1) {
+            player = (Unklb1x_487_ca0Player *)Player[player_index];
+            if ((player->flags & 0x80) != 0) {
+                NewBuzz(player->pads->pad, 0.1f, 0);
+            }
+        }
+        return 1;
+    } else if ((config & 0x200) != 0) {
+        if (force->s88 != -1) {
+            if ((config & 0x20) != 0) {
+                if (force->anim_set != NULL) {
+                    animation = force->anim_set->objects;
+                    while (animation != NULL) {
+                        position = NuSpecialGetDrawPos(&animation->special);
+                        if (position != NULL) {
+                            GizmoBlowUpTypeBlowUp(world, force->s88, position);
+                        }
+                        animation = animation->next;
+                    }
+                }
+            } else {
+                GizmoBlowUpTypeBlowUp(world, force->s88, &force->position);
+            }
+        }
+        GameAnimSet_JumpToEnd(force->anim_set);
+        FUN_00484c90(force, 2);
+        GameAnimSet_SetVisibility(force->anim_set, 0);
+        force->flags |= 0x10000;
+        if (player_index != -1) {
+            player = (Unklb1x_487_ca0Player *)Player[player_index];
+            if ((player->flags & 0x80) != 0) {
+                NewBuzz(player->pads->pad, 0.1f, 0);
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
+
+struct GizForceBoltOwner {
+    u8 pad0[0x24c];
+    i8 player_index; // 0x24c
+};
+
+struct GizForceBolt {
+    u8 pad0[4];
+    GizForceBoltOwner *owner; // 0x04
+    u8 pad8[0x88 - 8];
+    nuvec_s position; // 0x88
+    u8 pad94[0xac - 0x94];
+    nuvec_s direction; // 0xac
+    u8 padb8[0x100 - 0xb8];
+    u16 hit_platform; // 0x100
+    u8 pad102[0x107 - 0x102];
+    u8 type_id; // 0x107
+};
+
+struct GizForceHitSys {
+    u8 pad0[8];
+    GIZMO_s **gizmos; // 0x08
+    u8 padc[0x12 - 0xc];
+    u16 count; // 0x12
+};
+
+struct GizForceBoltSys {
+    u8 pad0[0x8 - 0x0];
+    void (*stop_targeting)(GameObject_s *object, nuvec_s *points, i32 a);
+};
+
+extern GizForceBoltSys *BoltSys;
+struct BoltTypeKw_s;
+struct BTWorld_s;
+struct BOLT_s;
+
+typedef nuvec_s NUVEC;
+
+BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
+
+i32 Player_HasDoubleBoltDamage_FromBolt(BOLT_s *bolt);
+
+i32 SphereSphereOverlap(NUVEC *a, f32 radius_a, NUVEC *b, f32 radius_b);
+
+void GameCam_HitJudder(void);
+
+struct bolt_s;
+
+void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal, u8 *hit_flags);
+
+struct GizForceBoltType {
+    u8 pad0[0x60];
+    u64 flags; // 0x60
+};
+
+struct GizForceSetRef {
+    u8 pad0[0x10];
+    GizForceHitSys *sys; // 0x10
+};
+
+extern "C" nuvec_s v001;
+
+static i32 GizForces_BoltHitPlatAll(WORLDINFO_s *world, GizForceHitSys *sys, GizForceBolt *bolt, u8 *hit_flags) {
+    if (sys != NULL) {
+        i32 count = sys->count;
+        for (i32 index = 0; index < count; ++index) {
+            GIZFORCE_s *force = (GIZFORCE_s *)sys->gizmos[index]->object;
+            if (!(force->flags & 2) || !(force->flags & 1) || !(force->flags & 0x100) || (force->flags & 0x10000)) {
+                continue;
+            }
+            GAMEANIMOBJ_s *animation = force->anim_set->objects;
+            while (animation != NULL) {
+                if (((GameAnimObjectData *)animation->object_data)->platform_id == (i16)bolt->hit_platform) {
+                    BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
+                    GizUnk00485c10(force, world, bolt->owner != NULL ? bolt->owner->player_index : -1);
+                    return 1;
+                }
+                animation = animation->next;
+            }
+        }
+    }
+    return 0;
+}
+
+i32 GizUnk00487ca0(GIZFORCE_s *force, WORLDINFO_s *world, i32 player_index);
+
+// from lb1 legogame/gizactions_unk.cpp
+GIZFORCE_s *GizForces_FindForce(WORLDINFO_s *world, char *name) {
+    GIZMO_s *gizmo = GizmoFindByName(world->gizmoSys2b0c, force_gizmotype_id, name);
+    if (gizmo != NULL) {
+        return (GIZFORCE_s *)gizmo->object;
+    }
+    return NULL;
+}
+
+struct Unk5b9aaItem {
+    u8 pad0[0x8a - 0x0];
+    u16 v;
+    u8 pad8c[0xa4 - 0x8c];
+};
+
+struct Unk5b9aaList {
+    Unk5b9aaItem *items;
+    u8 pad4[0xe - 0x4];
+    u16 count;
+    u8 pad10[0x12 - 0x10];
+};
+
+struct Unk5b9aaObj {
+    u8 pad0[0x4788 - 0x0];
+    Unk5b9aaList *list;
+};
+
+// from lb1 gameapi/unk_005b6c50.cpp
+i32 GizForce_TotalScore(Unk5b9aaObj *obj) {
+    i32 total = 0;
+    Unk5b9aaList *list = obj->list;
+    if (list != 0) {
+        Unk5b9aaItem *it = list->items;
+        if (it != 0) {
+            i32 n = list->count;
+            if (n > 0) {
+                do {
+                    total += it->v;
+                    it++;
+                    n--;
+                } while (n != 0);
+            }
+        }
+    }
+    return total;
+}
+
+extern f32 g_unk009c31e0;
+extern u16 g_unk009c3214;
+extern f32 g_unk009c3314;
+extern u16 g_unk009c30ec;
+extern u16 g_unk009c30f0;
+
+GIZMO_s *GizForces_GetBestBoltTarget(GizForceSetRef *set, f32 *result_distance, nuvec_s *result_position, nuvec_s *result_velocity,
+                                     GameObject_s *object_ptr, nuvec_s *position, nuvec_s *direction, f32 radius, f32 range_squared,
+                                     i32 directional, i32 planar, i32 bolt_id) {
+    GizForceBoltType *type = (GizForceBoltType *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
+    f32 near_dist2 = g_unk009c31e0;
+    u16 near_angle = g_unk009c3214;
+    f32 mid_dist2 = g_unk009c3314;
+    u16 mid_angle = g_unk009c30ec;
+    u16 far_angle = g_unk009c30f0;
+    GizForceHitSys *system;
+    nuvec_s aim;
+    nuvec_s min;
+    nuvec_s max;
+    f32 nearest_distance;
+    GameObject_s *object;
+    nuvec_s *best_position;
+    nuvec_s *previous_position;
+    GIZMO_s *best;
+    GIZMO_s *previous;
+    i32 i;
+    if (set && set->sys && type) {
+        nearest_distance = 1.0e9f;
+        best = NULL;
+        previous = NULL;
+        previous_position = NULL;
+        best_position = NULL;
+        aim = *direction;
+        min.x = position->x - radius;
+        min.z = position->z - radius;
+        max.x = position->x + radius;
+        max.z = position->z + radius;
+        if (directional && (type->flags & 0x20000)) {
+            aim.y = 0.0f;
+            NuVecNorm(&aim, &aim);
+        }
+        system = set->sys;
+        object = object_ptr;
+        for (i = 0; i < system->count; ++i) {
+            GIZMO_s *gizmo = system->gizmos[i];
+            GIZFORCE_s *force = (GIZFORCE_s *)gizmo->object;
+            nuvec_s *target;
+            nuvec_s delta;
+            f32 distance;
+            f32 dot;
+            u16 angle;
+            if (!(force->flags & 2) || !(force->flags & 1) || (force->flags & 0x10000)) {
+                continue;
+            }
+            target = &force->position;
+            if (force->position.x < min.x || force->position.x > max.x || force->position.z < min.z || force->position.z > max.z) {
+                continue;
+            }
+            distance = !planar ? NuVecDistSqr(target, position, &delta) : NuVecXZDistSqr(target, position, &delta);
+            if (!(distance < range_squared)) {
+                continue;
+            }
+            if (!directional) {
+                NuVecRotateY(&aim, &v001, NuAtan2D(force->position.x - position->x, force->position.z - position->z));
+            }
+            if (type->flags & 0x20000) {
+                delta.y = 0.0f;
+            }
+            NuVecNorm(&delta, &delta);
+            dot = NuVecDot(&delta, &aim);
+            if (distance < near_dist2 && directional) {
+                angle = near_angle;
+            } else if (mid_dist2 > distance) {
+                angle = mid_angle;
+            } else {
+                angle = far_angle;
+            }
+            if (!(dot > NuSinApprox(angle + 0x4000))) {
+                continue;
+            }
+            if (distance < nearest_distance) {
+                if (object && gizmo == *(GIZMO_s **)((u8 *)object + 0x1138)) {
+                    previous = gizmo;
+                    previous_position = target;
+                } else {
+                    nearest_distance = distance;
+                    best = gizmo;
+                    best_position = target;
+                }
+            }
+        }
+        if (best) {
+            *result_position = *best_position;
+            *result_distance = nearest_distance;
+            result_velocity->x = 0.0f;
+            result_velocity->y = 0.0f;
+            result_velocity->z = 0.0f;
+            return best;
+        }
+        if (previous) {
+            *result_position = *previous_position;
+            *result_distance = 1.0e9f;
+            result_velocity->x = 0.0f;
+            result_velocity->y = 0.0f;
+            result_velocity->z = 0.0f;
+            return previous;
+        }
+    }
+    return NULL;
+}
+
+typedef struct RUMBLE_PACKET_RESOURCE { // size 0x14
+
+    union { // size 0x4
+        u8 unknown_00[4];
+        f32 intensity;
+    }; // 0x00
+
+    f32 amount; // 0x04
+
+    union { // size 0x4
+        u8 unknown_08[4];
+        f32 decay_duration;
+    }; // 0x08
+
+    f32 duration; // 0x0c
+    u8 active;    // 0x10
+} RUMBLE_PACKET_RESOURCE;
 
 struct GAMEPAD_s {
     union {
@@ -1551,56 +1533,809 @@ struct GAMEPAD_s {
     u16 animation_input_angle; // 0x5c
 };
 
-void PlaySfx(char *name, nuvec_s *position);
+i32 Player_HasDoubleBoltDamage_FromBolt(GizForceBolt *bolt);
 
 // from lb1 batman/gizactions_unk.cpp
-extern "C" struct PART *GizForce_Throw(struct gameobject_s *object_, struct gizforce_s *force_, f32 speed, f32 gravity, i32 unused) {
-    struct GameObject_s *object = (struct GameObject_s *)object_;
-    struct GIZFORCE_s *force = (struct GIZFORCE_s *)force_;
-    nuhspecial_s *special = &((struct gameanimobj_s *)force->anim_set->objects)->special;
-    numtx_s *matrix = NuSpecialGetMtx(special);
-    if (object == NULL || object->force_throw_target == NULL) {
-        return NULL;
+i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys, GameObject_s *object, nuvec_s *points, i32 point_count, f32 radius,
+                      nuvec_s *minimum, nuvec_s *maximum, GizForceBolt *bolt, i32 hit_type, u8 *hit_flags) {
+    GIZFORCE_s *best = NULL;
+    f32 best_distance = 1000000000.0f;
+    if (sys != NULL) {
+        for (i32 index = 0; index < sys->count; ++index) {
+            GIZFORCE_s *force = (GIZFORCE_s *)sys->gizmos[index]->object;
+            if (!(force->flags & 2) || !(force->flags & 1) || (force->flags & 0x10000)) {
+                continue;
+            }
+            // The z bound is read through the gizmo, not `force`: it fixes the
+            // operand order of the next addition.
+            if (maximum->x < force->position.x - force->f68 || minimum->x > force->position.x + force->f68 ||
+                maximum->z < ((GIZFORCE_s *)sys->gizmos[index]->object)->position.z - force->f68 ||
+                minimum->z > force->position.z + force->f68 || maximum->y < force->position.y - force->f68 ||
+                minimum->y > force->position.y + force->f68) {
+                continue;
+            }
+            for (i32 point = point_count - 1; point >= 0; --point) {
+                if (SphereSphereOverlap(&force->position, force->f68, &points[point], radius) != 0) {
+                    nuvec_s *origin = object != NULL ? &object->v80 : &points[point];
+                    f32 distance = NuVecDistSqr(origin, &force->position, NULL);
+                    if (distance < best_distance) {
+                        best_distance = distance;
+                        best = force;
+                    }
+                    break;
+                }
+            }
+        }
     }
-    nuvec_s velocity;
-    Jump_CalcLaunchVel(&velocity, (nuvec_s *)&matrix->m30, &object->force_throw_target->collision_position, &v000, speed, gravity);
-    AddPartParams params = Default_ADDPART;
-    params.start_radius = params.end_radius = 0.15f;
-    params.gravity = gravity;
-    params.time_step = FRAMETIME;
-    params.matrix = matrix;
-    params.velocity = &velocity;
-    params.special = special;
-    params.flags = 0xc39b;
-    params.owner = object;
-    params.hostility_group = object->object_id;
-    params.collision_fn = (PART_ACTION)PartCollide_3D;
-    params.kill_fn = (PART_KILL)PartKill_ForceThrow;
-    PART_s *part = AddPart(&params);
-    NewRumble((nupad_s *)object->p1114->bound_pad, 0.5f, 0);
-    PlaySfx("JForcePush", &object->collision_position);
-    GameAnimSet_SetVisibility((struct gameanimset_s *)force->anim_set, 0);
-    force->flags |= 0x10000;
-    return (PART *)part;
-}
-
-i32 GizForces_GetMaxGizmos(void *world_ptr) {
-    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
-    if (world != NULL) {
-        return world->current_level->max_force;
+    if (best != NULL) {
+        if (hit_type != 2 && hit_type != 7 && bolt != NULL) {
+            BoltType_FindByID(bolt->type_id, (BTWorld_s *)WORLD);
+            Player_HasDoubleBoltDamage_FromBolt(bolt);
+        }
+        BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
+        if (GizUnk00485c10(best, world, bolt->owner != NULL ? bolt->owner->player_index : -1)) {
+            if (object != NULL) {
+                NewRumble((nupad_s *)((struct GAMEPAD_s *)object->p112c)->bound_pad, 0.4f, 0);
+                GameCam_HitJudder();
+            }
+        } else {
+            nuvec_s normal;
+            NuVecSub(&normal, &best->position, &bolt->position);
+            NuVecNorm(&normal, &normal);
+            GameAudio_PlaySfx(0x32, &bolt->position, 0, 0);
+            Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->direction, &normal, hit_flags);
+        }
+        if (BoltSys->stop_targeting != NULL) {
+            ((void (*)(GameObject_s *, nuvec_s *))BoltSys->stop_targeting)(object, points);
+        }
+        return 1;
     }
     return 0;
 }
 
-extern "C" void GizForces_AddGizmos(GIZMOSYS *giz, i32 type, void *world, void *data) {
-    GIZFORCESYS *s = (GIZFORCESYS *)data;
-    i32 i;
-    if (s == NULL) {
+i32 GizForces_BoltHit(WORLDINFO_s *world, GizForceHitSys *sys, GameObject_s *object, nuvec_s *points, i32 point_count, f32 radius,
+                      nuvec_s *minimum, nuvec_s *maximum, GizForceBolt *bolt, i32 hit_type, u8 *hit_flags);
+
+f32 GameAnimSet_GetCompletionRatio(GAMEANIMSET_s *set);
+
+i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *centre, f32 *radius, f32 *radius_xz, i32 frame_selection,
+                                   i32 include_animated, i32 include_static);
+
+static void GizmoForce_Activate(GIZMO_s *gizmo, i32 active) {
+    if (gizmo == NULL) {
         return;
     }
-    for (i = 0; i < s->count; ++i) {
-        if (NuStrLen(s->forces[i].name) != 0) {
-            AddGizmo(giz, type, NULL, &s->forces[i]);
+    GIZFORCE_s *force = (GIZFORCE_s *)gizmo->object;
+    if (active != 0 && !(force->flags & 1)) {
+        GameAnimSet_JumpToStart(force->anim_set);
+    }
+    force->active = active != 0;
+    if (active != 0) {
+        force->f48 = 0.0f;
+        force->f50 = 0.0f;
+        force->flags &= 0xfffeffaf;
+        if (force->flags74 & 8) {
+            force->flags &= ~0x200;
+        }
+        force->flags &= 0xffff87ff;
+        GameAnimSet_EvaluateState(force->anim_set);
+        force->position = force->v10;
+        force->f68 = 1.0f;
+        GameAnimSet_GetCentreAndRadius(force->anim_set, &force->position, &force->f68, NULL, 2, 1, 1);
+    }
+}
+
+static i32 GizmoForce_ActivateRev(GIZMO_s *gizmo, i32 reverse, i32 mode) {
+    if (gizmo == NULL) {
+        return 0;
+    }
+    GIZFORCE_s *force = (GIZFORCE_s *)gizmo->object;
+    if (force == NULL) {
+        return 0;
+    }
+    if (mode & 1) {
+        return reverse != ((force->flags >> 4) & 1);
+    }
+    if (reverse != 0) {
+        GizForce_PlayBackwards(force);
+        force->flags = (force->flags & ~1) | 0x10;
+    } else {
+        GizForce_PlayForwards(force);
+        force->flags = (force->flags & ~0x10) | 1;
+    }
+    return 1;
+}
+
+void GizForces_Reset(void *world_ptr, void *sys_ptr, void *progress_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    GIZFORCESYS_s *sys = (GIZFORCESYS_s *)sys_ptr;
+    GIZFORCEPROGRESS *progress = (GIZFORCEPROGRESS *)progress_ptr;
+    memset(sys->groups, 0, sizeof(sys->groups));
+    GIZFORCE_s *force = sys->forces;
+    i32 index;
+    nuvec_s offset;
+    for (index = 0; index < sys->count; ++index, ++force) {
+        ForceResetSingle(world, force);
+        if (progress != NULL && index < 128) {
+            i32 word = index / 32;
+            u32 bit = 1 << (index & 31);
+            force->visible = (progress->a10[word] & bit) != 0;
+            force->active = (progress->a0[word] & bit) != 0;
+            force->bit9 = (progress->a20[word] & bit) != 0;
+            force->bit11 = (progress->a30[word] & bit) != 0;
+            force->bit14 = (progress->a40[word] & bit) != 0;
+            force->bit15 = (progress->a50[word] & bit) != 0;
+            force->bit16 = (progress->a60[word] & bit) != 0;
+        }
+        if ((i8)force->b7c >= 0 && (i8)force->b7c < 8) {
+            force->group = &sys->groups[(i8)force->b7c];
+            ++force->group->configured;
+        } else {
+            force->group = NULL;
         }
     }
+    if (progress != NULL) {
+        for (i32 group_index = 0; group_index < 8; ++group_index) {
+            for (i32 member = 0; member < 8; ++member) {
+                u8 force_index = progress->a70[group_index * 8 + member];
+                if (force_index >= sys->count) {
+                    continue;
+                }
+                force = sys->forces + force_index;
+                GizForce_AddToStack((GfForce *)force);
+                if (force->flags & 0x20) {
+                    offset.x = 0.0f;
+                    offset.y = GameAnimSet_GetCompletionRatio(force->anim_set) * force->group->height;
+                    offset.z = 0.0f;
+                    GameAnimSet_SetOffset(force->anim_set, &offset);
+                    FUN_00484c90(force, 2);
+                }
+            }
+        }
+    }
+}
+
+struct GizForceDebrisSys {
+    u8 pad0[8];
+
+    struct {
+        i32 effect; // 0x00
+        u8 pad4[0x14 - 4];
+    } *entries; // 0x08
+};
+
+extern "C" nuvec_s v010;
+
+extern "C" i32 qrand(void);
+
+extern "C" i32 NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
+
+f32 GameAnimSet_GetCurrentFrame(GAMEANIMSET_s *set);
+
+extern "C" i32 IsSfxLooping(i32 id);
+
+void AddShoveObject(nuhspecial_s *special, i16 platform_id);
+
+i32 ReleaseHearts(void);
+
+void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *position, nuvec_s *direction, f32 unused, i32 player_id,
+                f32 speed, f32 lifetime, GameObject_s *owner, i32 random_types, i32 panel);
+
+extern "C" void NuSpecialGetRadius(nuhspecial_s *sp, nuvec_s *center, f32 *radius);
+
+void FUN_00669ec0(nuvec_s *out, nuvec_s *v, numtx_s *m);
+
+extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
+                                                  numtx_s *particle_orientation);
+
+// from saga-pc legogame/gizforce.cpp
+static void GizForces_Update(void *world_pointer, void *system_pointer, f32 unused_time) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_pointer;
+    GIZFORCESYS_s *system = (GIZFORCESYS_s *)system_pointer;
+    nuvec_s offset;
+    nuvec_s particle_offset;
+    nuvec_s direction;
+    nuvec_s position;
+    nuvec_s centre;
+    f32 radius;
+    u16 angle;
+    GIZMOSET *set;
+    GIZMO_s *gizmo;
+    i32 index;
+    i32 group_index;
+    if (world == NULL || system == NULL) {
+        return;
+    }
+    GIZMOSYS_s *gizmo_sys = world->gizmoSys2b0c;
+    if (gizmo_sys == NULL || gizmo_sys->sets == NULL) {
+        return;
+    }
+    for (group_index = 0; group_index < 8; ++group_index) {
+        system->groups[group_index].flags24 &= ~0x1;
+    }
+    system->count_visible = 0;
+    system->count_hit_test = 0;
+    set = &gizmo_sys->sets[force_gizmotype_id];
+    gizmo = set->gizmos;
+    for (index = 0; index < set->count; ++index, ++gizmo) {
+        GIZFORCE_s *force = (GIZFORCE_s *)gizmo->object;
+        GameObject_s *user;
+        i32 was_moving;
+        i32 still_rising;
+        i32 playing_forwards;
+        i32 updating_animation;
+        i32 started_shaking;
+        GAMEANIMOBJ_s *object;
+        GfGroup *group;
+        if (force->using_object != NULL && force->group != NULL && !force->in_stack && (force->group->flags24 & 0x1) != 0 &&
+            force->using_object->b9db == 8) {
+            force->using_object->b9db = -1;
+            force->using_object->gizforce_target = NULL;
+            force->using_object = NULL;
+        }
+        user = force->using_object;
+        force->using_object = NULL;
+        started_shaking = 0;
+        playing_forwards = 0;
+        updating_animation = 0;
+        force->being_used = user != NULL;
+        was_moving = force->anim_set->stopped;
+        force->flags &= ~0x80;
+        if ((force->flags & 0x1000) != 0 && force->f50 == 0.0f) {
+            offset.x = 0.0f;
+            if (!force->in_stack) {
+                offset.y = 0.0f;
+            } else {
+                offset.y = GameAnimSet_GetCompletionRatio(force->anim_set) * force->group->height;
+            }
+            offset.z = 0.0f;
+            GameAnimSet_SetOffset(force->anim_set, &offset);
+            force->flags &= ~0x1000;
+        }
+        if ((force->flags & 0x2) == 0 || (force->flags & 0x1) == 0 || force->anim_set == NULL || (force->flags & 0x10) != 0 ||
+            (force->flags & 0x10000) != 0) {
+            continue;
+        }
+        if (NuCameraClipTestSphere(&force->position, force->f68, &numtx_identity) == 0) {
+            system->p4[system->count_visible++] = force;
+            force->flags |= 0x80;
+        }
+        still_rising = user == NULL && force->f64 > 1.0f && (force->flags74 & 2) == 0 && force->group == NULL &&
+                       GameAnimSet_GetCurrentFrame(force->anim_set) > force->f64 && !GizForce_AnimComplete(force);
+        force->animation_speed = ForceUpdateSpeed(force, user);
+        if (user == NULL && !still_rising && (force->flags & 0x8000) == 0) {
+            force->f50 = 0.0f;
+            if (GizForce_AnimComplete(force)) {
+                if (!force->in_stack && ((force->flags74 & 2) != 0 || force->f48 > 0.0f)) {
+                    f32 remaining = (f64)force->f48 - FRAMETIME;
+                    force->f48 = remaining;
+                    if (remaining <= 0.0f) {
+                        force->f48 = 0.0f;
+                    }
+                    if (force->f48 == 0.0f) {
+                        if ((force->flags74 & 0x40) != 0 && (force->flags & 0x800) != 0) {
+                            GameAnimSet_SetVisibility(force->anim_set, 1);
+                            force->flags &= ~0x800;
+                        }
+                        GizForce_PlayBackwards(force);
+                        force->flags &= ~0x2000;
+                    }
+                }
+            } else {
+                GizForce_PlayBackwards(force);
+            }
+        } else {
+            force->flags &= ~0x4000;
+            playing_forwards = 1;
+            GizForce_PlayForwards(force);
+            if ((force->flags & 0x40) != 0) {
+                force->f48 = 0.0f;
+                force->f50 = 0.0f;
+            } else {
+                force->f48 = force->f44;
+                if (force->f4c > 0.0f && (force->flags & 0x2000) == 0 && force->anim_set->state == 2) {
+                    if (force->f50 == 0.0f) {
+                        started_shaking = 1;
+                    }
+                    force->f50 += FRAMETIME;
+                    if (force->f50 >= force->f4c) {
+                        force->flags |= 0x2000;
+                        force->f50 = 0.0f;
+                    }
+                } else {
+                    force->f50 = 0.0f;
+                }
+                if ((force->flags74 & 0x40) != 0 && (force->flags & 0x800) == 0 && GizForce_AnimComplete(force) &&
+                    (force->f4c == 0.0f || (force->flags & 0x2000) != 0)) {
+                    GameAnimSet_SetVisibility(force->anim_set, 0);
+                    force->flags |= 0x800;
+                }
+            }
+        }
+        if (force->f50 > 0.0f) {
+            offset.x = (f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.05f - (f64)0.025f;
+            offset.y = force->in_stack ? GameAnimSet_GetCompletionRatio(force->anim_set) * force->group->height : 0.0f;
+            offset.y = (f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.05f - (f64)0.025f + offset.y;
+            offset.z = (f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.05f - (f64)0.025f;
+            GameAnimSet_SetOffset(force->anim_set, &offset);
+            force->flags |= 0x1000;
+            if (force->sfx_process != -1) {
+                if (started_shaking || IsSfxLooping(force->sfx_process)) {
+                    GameAudio_PlaySfxById(force->sfx_process, &force->position, 0, 0);
+                }
+            } else {
+                PlaySfx("LegShakeL", &force->position);
+            }
+        }
+        if (force->anim_set->playing || was_moving || force->anim_set->in_active_list) {
+            updating_animation = 1;
+            if (force->group != NULL) {
+                if (!force->in_stack) {
+                    GizForce_AddToStack((GfForce *)force);
+                }
+                if (force->in_stack) {
+                    force->group->flags24 |= 0x1;
+                    offset.x = 0.0f;
+                    offset.y = GameAnimSet_GetCompletionRatio(force->anim_set) * force->group->height;
+                    offset.z = 0.0f;
+                    GameAnimSet_SetOffset(force->anim_set, &offset);
+                }
+            }
+            FUN_00484c90(force, 2);
+            if (was_moving) {
+                if (GizForce_AnimComplete(force)) {
+                    if (force->sfx_complete != -1) {
+                        GameAudio_PlaySfxById(force->sfx_complete, &force->position, 0, 0);
+                    }
+                } else if (force->anim_set->state != 4 && force->sfx_return != -1) {
+                    GameAudio_PlaySfxById(force->sfx_return, &force->position, 0, 0);
+                }
+            } else if ((force->anim_set->playing || force->anim_set->in_active_list) && force->f50 == 0.0f && playing_forwards) {
+                if (force->sfx_process != -1) {
+                    if (force->anim_set->state == 0 || IsSfxLooping(force->sfx_process)) {
+                        GameAudio_PlaySfxById(force->sfx_process, &force->position, 0, 0);
+                    }
+                } else {
+                    PlaySfx("LegoForm", &force->position);
+                }
+            }
+            if ((force->flags74 & 0x2000) == 0) {
+                for (object = force->anim_set->objects; object != NULL; object = object->next) {
+                    GameAnimObjectData *data = (GameAnimObjectData *)object->object_data;
+                    if ((data->flags & 2) == 0 && data->platform_id != -1) {
+                        AddShoveObject(&object->special, data->platform_id);
+                    }
+                }
+            }
+        }
+        if (force->anim_set->state == 2) {
+            if (force->in_stack) {
+                if (GizForce_Complete(force) && user == NULL) {
+                    force->flags |= 0x40;
+                }
+            } else if (!(force->f4c > 0.0f && (force->flags & 0x2000) == 0) &&
+                       !((force->flags74 & 0x40) != 0 && (force->flags & 0x800) == 0) &&
+                       (force->anim_set->animated_count != 0 || force->f4c > 0.0f || (force->flags74 & 0x40) != 0) &&
+                       (force->flags & 0x4000) == 0) {
+                if (force->s88 != -1) {
+                    if ((force->flags74 & 0x20) != 0) {
+                        if (force->anim_set != NULL) {
+                            for (object = force->anim_set->objects; object != NULL; object = object->next) {
+                                nuvec_s *position = NuSpecialGetDrawPos(&object->special);
+                                if (position != NULL) {
+                                    GizmoBlowUpTypeBlowUp(world, force->s88, position);
+                                }
+                            }
+                        }
+                    } else {
+                        GizmoBlowUpTypeBlowUp(world, force->s88, &force->position);
+                    }
+                    GameAnimSet_SetVisibility(force->anim_set, 0);
+                    force->flags |= 0x10000;
+                }
+                if (force->score != 0 && (force->flags & 0x200) == 0) {
+                    i32 hearts = ReleaseHearts();
+                    NuVecAdd(&position, &force->position, &force->v90);
+                    NuVecRotateX(&direction, &v010, force->s8c);
+                    NuVecRotateY(&direction, &direction, force->s8e);
+                    AddPickups(force->score, hearts, 0, 0, &position, &direction, 2.0f, -1, force->f9c, 2000000.0f, NULL, 1, 0);
+                    force->flags |= 0x200;
+                }
+                force->flags |= 0x4000;
+            }
+        } else if (!updating_animation && force->anim_set->state == 0 && force->in_stack) {
+            ForceGroupPop((GfForce *)force);
+            force->flags &= ~0x40;
+        }
+        group = force->group;
+        if (group != NULL) {
+            if (force->anim_set->state == 2) {
+                if (was_moving && group->configured == group->count) {
+                    group->flags24 |= 0x2;
+                    force->group->flags24 |= 0x4;
+                    group = force->group;
+                    for (group_index = 0; group_index < force->group->configured; ++group_index) {
+                        const i8 mask = (i8)((GIZFORCE_s *)force->group->forces[group_index])->b7d;
+                        if (mask != 0 && (mask & (1 << group_index)) == 0) {
+                            group->flags24 &= ~0x4;
+                            break;
+                        }
+                    }
+                }
+            } else {
+                group->flags24 &= ~0x2;
+                force->group->flags24 &= ~0x4;
+            }
+        }
+        if ((force->flags & 0x8000) != 0 && GizForce_Complete(force)) {
+            force->flags &= ~0x8000;
+        }
+        if (!force->bit16 && (force->flags74 & 0x300) != 0) {
+            system->p8[system->count_hit_test++] = gizmo;
+        }
+        if ((force->flags & 0x80) && !GizForce_Complete(force)) {
+            if ((force->flags74 & 0x400) != 0) {
+                for (object = force->anim_set->objects; object != NULL; object = object->next) {
+                    GameAnimObjectData *data = (GameAnimObjectData *)object->object_data;
+                    if ((data->glow_flags & 0x1) != 0 || !NuSpecialExistsFn(&object->special)) {
+                        continue;
+                    }
+                    radius = 0.0f;
+                    NuSpecialGetRadius(&object->special, &centre, &radius);
+                    radius = (f64)force->f70 * (f64)1.2f * radius;
+                    numtx_s *mtx = NuSpecialGetDrawMtx(&object->special);
+                    FUN_00669ec0(&centre, &centre, mtx);
+                    particle_offset.x = 0.0f;
+                    if (radius == 0.0f) {
+                        particle_offset.y = 0.0f;
+                    } else {
+                        particle_offset.y = (f64)qrand() / (65535.0 / ((f64)radius * 0.5) + 1.0);
+                    }
+                    particle_offset.z = 0.0f;
+                    NuVecRotateZ(&particle_offset, &particle_offset, qrand());
+                    angle = qrand();
+                    NuVecRotateY(&particle_offset, &particle_offset, angle);
+                    NuVecAdd(&centre, &centre, &particle_offset);
+                    if ((force->flags74 & 0x10) != 0) {
+                        if ((force->flags & 0x20000) == 0) {
+                            AddVariableShotDebrisEffectTimed1(((GizForceDebrisSys *)WORLD->p138)->entries[113].effect, &centre,
+                                                              (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
+                        }
+                    } else if ((force->flags & 0x20000) == 0) {
+                        AddVariableShotDebrisEffectTimed1(((GizForceDebrisSys *)WORLD->p138)->entries[112].effect, &centre,
+                                                          (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
+                    }
+                }
+            } else if ((force->flags & 0x20000) == 0) {
+                radius = 0.0f;
+                GameAnimSet_GetCentreAndRadius(force->anim_set, &centre, &radius, NULL, 2, 1, 1);
+                radius = (f64)force->f70 * (f64)1.2f * radius;
+                particle_offset.x = 0.0f;
+                if (radius == 0.0f) {
+                    particle_offset.y = 0.0f;
+                } else {
+                    particle_offset.y = (f64)qrand() / (65535.0 / ((f64)radius * 0.5) + 1.0);
+                }
+                particle_offset.z = 0.0f;
+                NuVecRotateZ(&particle_offset, &particle_offset, qrand());
+                angle = qrand();
+                NuVecRotateY(&particle_offset, &particle_offset, angle);
+                NuVecAdd(&centre, &centre, &particle_offset);
+                if ((force->flags74 & 0x10) != 0) {
+                    AddVariableShotDebrisEffectTimed1(((GizForceDebrisSys *)WORLD->p138)->entries[113].effect, &centre,
+                                                      (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
+                } else {
+                    AddVariableShotDebrisEffectTimed1(((GizForceDebrisSys *)WORLD->p138)->entries[112].effect, &centre,
+                                                      (i32)((f64)radius * 90.0), FRAMETIME, 0, 0, NULL);
+                }
+            }
+        }
+        force->flags &= ~0x20000;
+        if ((force->flags74 & 0x400) != 0) {
+            for (object = force->anim_set->objects; object != NULL; object = object->next) {
+                ((GameAnimObjectData *)object->object_data)->glow_flags &= ~0x1;
+            }
+        }
+    }
+}
+
+struct Unk489c60CharData {
+    u8 pad0[4];
+    u8 flags; // 0x04
+};
+
+struct Unk489c60Los {
+    u32 clear_bits[12]; // 0x00
+    u32 queried_at[1];  // 0x30
+};
+
+struct Unk489c60Object {
+    u8 gap0[0x54 - 0x0];
+    Unk489c60CharData *character_data;
+    u8 gap58[0x5a - 0x58];
+    u16 facing_angle;
+    u8 gap5c[0x80 - 0x5c];
+    nuvec_s collision_position;
+    u8 gap8c[0x1fc - 0x8c];
+    u8 flags1fc;
+    u8 gap1fd[0xb74 - 0x1fd];
+    Unk489c60Los *los;
+    u8 padb78[0x1570 - 0xb78];
+    GIZFORCE_s *gizforce_target;
+    u8 pad1574[0x157c - 0x1574];
+    GAMEANIMOBJ_s *gizforce_target_object;
+};
+
+struct Unk489c60Target {
+    GIZFORCE_s *force;        // 0x00
+    GAMEANIMOBJ_s *animation; // 0x04
+    f32 distance;             // 0x08
+    i32 index;                // 0x0c
+};
+
+i32 SuperWeirdo(GameObject_s *object);
+i32 Cheat_IsOn(CHEAT_s *cheat);
+extern CHEAT_s g_unk009099e8[53];
+
+// The index of each cheat in the table at 0x9099e8, named after its text.
+enum CheatIndex {
+    CHEAT_EXTRATOGGLE,
+    CHEAT_POO,
+    CHEAT_DISGUISES,
+    CHEAT_DAISYCHAINS,
+    CHEAT_C3POBITS,
+    CHEAT_TOWDEATHSTAR,
+    CHEAT_SILHOUETTES,
+    CHEAT_BEEPBEEP,
+    CHEAT_ICERINK,
+    CHEAT_SUPERGONK,
+    CHEAT_POOMONEY,
+    CHEAT_WALKIETALKIEDISABLE,
+    CHEAT_POWERBRICKDETECTOR,
+    CHEAT_SUPERSLAP,
+    CHEAT_FORCEZIPUP,
+    CHEAT_COINMAGNET,
+    CHEAT_DISARMTROOPERS,
+    CHEAT_CHARACTERSTUDS,
+    CHEAT_PERFECTDEFLECT,
+    CHEAT_EXPLODINGBLASTERBOLTS,
+    CHEAT_FORCEPULL,
+    CHEAT_VEHICLESMARTBOMB,
+    CHEAT_SUPERASTROMECH,
+    CHEAT_SUPERJEDISLAM,
+    CHEAT_SUPERTHERMALDETONATOR,
+    CHEAT_DEFLECTBOLTS,
+    CHEAT_DARKSIDE,
+    CHEAT_SUPERBLASTERS,
+    CHEAT_FASTFORCE,
+    CHEAT_SUPERSABRES,
+    CHEAT_TRACTORBEAM,
+    CHEAT_INVINCIBILITY,
+    CHEAT_SCOREX2,
+    CHEAT_SELFDESTRUCT,
+    CHEAT_FASTBUILD,
+    CHEAT_SCOREX4,
+    CHEAT_REGENERATE,
+    CHEAT_MINIKITDETECTOR,
+    CHEAT_SCOREX6,
+    CHEAT_SUPERZAPPER,
+    CHEAT_ROCKETS,
+    CHEAT_SCOREX8,
+    CHEAT_SUPEREWOKCATAPULT,
+    CHEAT_INFINITETORPEDOS,
+    CHEAT_SCOREX10,
+    CHEAT_FASTDIG,
+    CHEAT_FASTMECHANIC,
+    CHEAT_SONARDISABLE,
+    CHEAT_ADAPTIVEDIFFICULTY,
+    CHEAT_SONAR360,
+    CHEAT_DETONATORSUIT,
+    CHEAT_GLIDESUIT,
+    CHEAT_MAGNETSUIT,
+};
+
+extern Unk489c60Target g_unk009c01d0[461];
+
+struct Unk489c60Pool {
+    u8 pad0[8];
+    GAMEANIMOBJ_s *objects; // 0x08
+};
+extern struct TIMER_s g_unk00a90ca8;
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius, f32 y_scale, i32 terrain_mask, i32 flags);
+extern "C" i32 TerrainPlatId(void);
+
+// from lb1 legogame/gizactions_unk.cpp
+i32 FUN_00487c50(GIZFORCESYS_s *system, GameObject_s *game_object) {
+    Unk489c60Object *object = (Unk489c60Object *)game_object;
+    Unk489c60Target *best = NULL;
+    Unk489c60Target *oldest = NULL;
+    Unk489c60Target *record;
+    f32 best_distance = 1000000000.0f;
+    f32 oldest_time = 1000000000.0f;
+    f32 distance;
+    i32 super_force;
+    i32 count = 0;
+    i32 i;
+    nuvec_s delta;
+    nuvec_s direction;
+    nuvec_s facing;
+
+    if (system == NULL) {
+        return 0;
+    }
+    if (object == NULL) {
+        return 0;
+    }
+    super_force = SuperWeirdo(game_object) || ((object->flags1fc & 0x80) && Cheat_IsOn(&g_unk009099e8[CHEAT_DARKSIDE]));
+    object->gizforce_target = NULL;
+    object->gizforce_target_object = NULL;
+    facing.x = NuSinApprox(object->facing_angle);
+    facing.z = NuCosApprox(object->facing_angle);
+    for (i = 0; i < system->count_visible; ++i) {
+        GIZFORCE_s *force = system->p4[i];
+        GIZFORCE_s *last;
+        GAMEANIMOBJ_s *animation;
+        nuvec_s *draw_position;
+        if (force->using_object != NULL || force->reset_word != 0) {
+            continue;
+        }
+        if ((force->flags74 & 0x10) && !(object->character_data->flags & 4) && !super_force) {
+            continue;
+        }
+        if (force->group != NULL) {
+            if (force->group->count != 0 && force != (GIZFORCE_s *)force->group->forces[force->group->count - 1]) {
+                if (force->group->flags24 & 1) {
+                    continue;
+                }
+                if (force->anim_set->state == 2) {
+                    continue;
+                }
+                last = (GIZFORCE_s *)force->group->forces[force->group->count - 1];
+                if (last != NULL && (last->anim_set->playing != 0 || last->anim_set->stopped != 0 || last->anim_set->in_active_list != 0 ||
+                                     last->using_object != NULL)) {
+                    continue;
+                }
+            }
+        } else if (GizForce_Complete(force)) {
+            continue;
+        }
+        if (GizForce_StoodOnForce((UnkIdObj *)force, (UnkIdSrc *)object)) {
+            continue;
+        }
+        distance = NuVecDistSqr(&force->position, &object->collision_position, &delta);
+        if (distance > force->f54 * force->f54) {
+            continue;
+        }
+        if (force->flags74 & 0x400) {
+            for (animation = force->anim_set->objects; animation != NULL; animation = animation->next) {
+                if (animation->flags20 & 1) {
+                    continue;
+                }
+                draw_position = NuSpecialGetDrawPos(&animation->special);
+                distance = NuVecDistSqr(draw_position, &object->collision_position, &delta);
+                if (delta.x * facing.x + delta.z * facing.z < 0.0) {
+                    continue;
+                }
+                g_unk009c01d0[count].distance = distance;
+                g_unk009c01d0[count].force = force;
+                g_unk009c01d0[count].animation = animation;
+                g_unk009c01d0[count].index = animation - ((Unk489c60Pool *)system->pool)->objects;
+                ++count;
+            }
+        } else {
+            if (delta.x * facing.x + delta.z * facing.z < 0.0) {
+                continue;
+            }
+            g_unk009c01d0[count].distance = distance;
+            g_unk009c01d0[count].force = force;
+            g_unk009c01d0[count].animation = NULL;
+            if (force->anim_set->objects != NULL) {
+                g_unk009c01d0[count].index = force->anim_set->objects - ((Unk489c60Pool *)system->pool)->objects;
+            } else {
+                g_unk009c01d0[count].index = -1;
+            }
+            ++count;
+        }
+    }
+    if (object->los != NULL) {
+        record = g_unk009c01d0;
+        for (i = 0; i < count; ++i, ++record) {
+            f32 time = (f32)object->los->queried_at[record->index];
+            if (time < oldest_time) {
+                oldest_time = time;
+                oldest = record;
+            }
+        }
+        if (oldest != NULL) {
+            object->los->queried_at[oldest->index] = g_unk00a90ca8.update_count;
+            if (oldest->force->flags74 & 0x800) {
+                object->los->clear_bits[oldest->index >> 5] &= ~(1u << (oldest->index & 31));
+                if (oldest->animation != NULL) {
+                    nuvec_s *draw_position = NuSpecialGetDrawPos(&oldest->animation->special);
+                    NuVecSub(&direction, draw_position, &object->collision_position);
+                    if (NewRayCastScaleYMask(&object->collision_position, &direction, 0.0f, 1.0f, 0, 0) != 0) {
+                        if (TerrainPlatId() != -1 &&
+                            ((GameAnimObjectData *)oldest->animation->object_data)->platform_id == TerrainPlatId()) {
+                            object->los->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+                        }
+                    } else {
+                        object->los->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+                    }
+                } else {
+                    GAMEANIMOBJ_s *animation;
+                    NuVecSub(&direction, &oldest->force->position, &object->collision_position);
+                    if (NewRayCastScaleYMask(&object->collision_position, &direction, 0.0f, 1.0f, 0, 0) != 0) {
+                        if ((oldest->force->flags & 0x100) && TerrainPlatId() != -1) {
+                            for (animation = oldest->force->anim_set->objects; animation != NULL; animation = animation->next) {
+                                if (((GameAnimObjectData *)animation->object_data)->platform_id == TerrainPlatId()) {
+                                    object->los->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+                                    break;
+                                }
+                            }
+                        }
+                    } else {
+                        object->los->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+                    }
+                }
+            } else {
+                object->los->clear_bits[oldest->index >> 5] |= 1u << (oldest->index & 31);
+            }
+        }
+    }
+    record = g_unk009c01d0;
+    for (i = 0; i < count; ++i, ++record) {
+        if (object->los != NULL && record->index != -1 && !(object->los->clear_bits[record->index >> 5] & (1u << (record->index & 31)))) {
+            continue;
+        }
+        if (record->distance < best_distance) {
+            best_distance = record->distance;
+            best = record;
+        }
+    }
+
+    if (best != NULL) {
+        object->gizforce_target = best->force;
+        object->gizforce_target_object = best->animation;
+    }
+    return 0;
+}
+
+ADDGIZMOTYPE *GizForce_RegisterGizmo(i32 type_id) {
+    static char *name = "GizForce";
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = name;
+    addtype.prefix = "";
+    addtype.progress_size = sizeof(GIZFORCEPROGRESS);
+    addtype.fns.get_max_gizmos_fn = GizForces_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = GizForces_AddGizmos;
+    addtype.fns.early_update_fn = NULL;
+    addtype.fns.late_update_fn = GizForces_Update;
+    addtype.fns.draw_fn = GizForces_Draw;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = GizmoForce_GetGizmoName;
+    addtype.fns.get_output_fn = GizmoForce_GetOutput;
+    addtype.fns.get_output_name_fn = GizmoForce_GetOutputName;
+    addtype.fns.get_num_outputs_fn = GizmoForce_GetNumOutputs;
+    addtype.fns.activate_fn = GizmoForce_Activate;
+    addtype.fns.activate_rev_fn = GizmoForce_ActivateRev;
+    addtype.fns.set_visibility_fn = GizmoForce_SetVisibility;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = GizmoForce_GetPos;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = (GIZMOBOLTHITPLATFN)GizForces_BoltHitPlatAll;
+    addtype.fns.get_best_bolt_target_fn = (void *)GizForces_GetBestBoltTarget;
+    addtype.fns.bolt_hit_fn = (void *)GizForces_BoltHit;
+    addtype.fns.allocate_progress_data_fn = GizForces_AllocateProgressData;
+    addtype.fns.clear_progress_fn = GizForces_ClearProgress;
+    addtype.fns.store_progress_fn = GizForces_StoreProgress;
+    addtype.fns.reset_fn = GizForces_Reset;
+    addtype.fns.reserve_buffer_space_fn = GizForces_ReserveBufferSpace;
+    addtype.fns.load_fn = GizForces_Load;
+    addtype.fns.pre_load_fn = NULL;
+    addtype.fns.post_load_fn = GizForces_PostLoad;
+    addtype.fns.add_level_sfx_fn = GizForces_AddLevelSfx;
+    force_gizmotype_id = type_id;
+    return &addtype;
 }

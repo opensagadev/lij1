@@ -17,6 +17,10 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
+#include "lb1/nu2api/numath/nutrig_unk.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 f32 g_unk00919068[7] = {17.0f, 25.0f, 30.0f, 35.0f, 44.0f, 59.0f, 68.0f};
 char *SecurityDoor_OutputName = "Opened";
 
@@ -89,30 +93,127 @@ extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 
 extern "C" void PlatOnOff(i32 index, i32 enabled);
 
+struct SECURITYDOORPART_s {
+    i16 object;
+    i16 i2;
+};
+
 typedef struct SECURITYDOORTYPE_s {
     char *name;
-    u8 locked; // 0x04, opens for one character type only
-    u8 pad5;
-    u8 parts[0x14];
-    u8 pad1a[0x34 - 0x1a];
-    nuvec_s guard_offset;
-    char *item_name; // 0x40, name of the player item that opens the door
-    u32 flags;       // 0x44
-    u8 pad48[0x50 - 0x48];
-    u16 use_animation; // 0x50
-    i16 target_object;
-    nuvec_s target_offset;
-    u8 pad60[0x64 - 0x60];
-    void *layer_callback;
-    u8 pad68[0x74 - 0x68];
-    u16 sfx; // 0x74
-    u8 pad76[0x78 - 0x76];
-    f32 target_end_frame;
-    u8 pad7c[0x80 - 0x7c];
+    u8 locked;                   // 0x04, opens for one character type only
+    SECURITYDOORPART_s parts[5]; // 0x06: frame, hatch, hatch closed, two leaves
+    u16 u1a;                     // 0x1a
+    nuvec_s hatch_offset;        // 0x1c
+    nuvec_s leaf_offset;         // 0x28, the second leaf's x is the negative
+    nuvec_s guard_offset;        // 0x34
+    char *item_name;             // 0x40, name of the player item that opens the door
+    u32 flags;                   // 0x44
+    char *sfx_name[2];           // 0x48, of sfx
+    u16 use_animation;           // 0x50
+    i16 target_object;           // 0x52
+    nuvec_s target_offset;       // 0x54
+    i16 item_id;                 // 0x60
+    void *layer_callback;        // 0x64
+    i32 i68[3];                  // 0x68
+    u16 sfx[2];                  // 0x74, set from sfx_name
+    f32 target_end_frame;        // 0x78
+    i32 i7c;                     // 0x7c
 } SECURITYDOORTYPE;
 
+SECURITYDOORTYPE g_unk00919088[5] = {{"Enemy",
+                                      1,
+                                      {{82, -1}, {84, -1}, {83, -1}, {-1, -1}, {-1, -1}},
+                                      0,
+                                      {0.1524f, 0.0f, 0.0457f},
+                                      {0},
+                                      {0.0f, -0.2f, 0.1f},
+                                      "Grenade",
+                                      0,
+                                      {"access_Enemy_Door_Open", "access_Enemy_Door_Shut"},
+                                      173,
+                                      -1,
+                                      {0},
+                                      942},
+                                     {"Thuggee",
+                                      1,
+                                      {{87, 11}, {-1, -1}, {-1, -1}, {-1, -1}, {-1, -1}},
+                                      0,
+                                      {0},
+                                      {0},
+                                      {0},
+                                      0,
+                                      5,
+                                      {"rumble_kali_worship", ""},
+                                      441,
+                                      -1,
+                                      {0},
+                                      941},
+                                     {"Desert",
+                                      1,
+                                      {{88, -1}, {90, -1}, {89, -1}, {-1, -1}, {-1, -1}},
+                                      0,
+                                      {0.1524f, 0.0f, 0.0457f},
+                                      {0},
+                                      {0.0f, -0.2f, 0.1f},
+                                      0,
+                                      0,
+                                      {"access_Desert_Door_Open", "access_Desert_Door_Shut"},
+                                      441,
+                                      -1,
+                                      {0},
+                                      -1},
+                                     {"PostBox",
+                                      1,
+                                      {{91, 3}, {-1, -1}, {92, -1}, {-1, -1}, {-1, -1}},
+                                      0,
+                                      {0.0f, 0.1143f, 0.0762f},
+                                      {0},
+                                      {0},
+                                      0,
+                                      2,
+                                      {"access_Desert_Door_Open", "access_Desert_Door_Shut"},
+                                      434,
+                                      255,
+                                      {0.0f, 0.265f, 0.28f},
+                                      -1},
+                                     {0}};
+SECURITYDOORTYPE g_unk00919308[3] = {
+    {"Default",
+     0,
+     {{-1, -1}, {-1, -1}, {78, -1}, {76, -1}, {77, -1}},
+     0,
+     {0.1143f, 0.4191f, -0.0229f},
+     {0.2667f},
+     {0},
+     0,
+     0,
+     {NULL},
+     0xffff,
+     -1,
+     {0},
+     -1},
+    {"NoDoor", 0, {{79, -1}, {81, -1}, {80, -1}, {-1, -1}, {-1, -1}}, 0, {0.15f, 0.0f, 0.05f}, {0}, {0}, 0, 0, {NULL}, 0xffff, -1, {0}, -1},
+    {0}};
+
 SECURITYDOORTYPE *SecurityDoorTypes = 0;
-extern i32 g_unk00919064;
+
+f32 Unk_InlineUser_004e6ed0(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+static i32 g_unk00919064 = -1;
+extern "C" i32 StartupGameFlag0;
+
+void SecurityDoors_InitTypes(void) {
+    SecurityDoorTypes = StartupGameFlag0 ? g_unk00919088 : g_unk00919308;
+    g_unk00919064 = -1;
+    for (i32 i = 0; SecurityDoorTypes[i].name != NULL; i++) {
+        if ((SecurityDoorTypes[i].flags & 2) != 0) {
+            g_unk00919064 = i;
+            return;
+        }
+    }
+}
 
 struct SecurityDoorAlias {
     char *name;
@@ -1300,7 +1401,7 @@ i32 SecurityDoors_UsesGuard(i16 *id) {
     if (world != NULL && world->security_doors != NULL) {
         SECURITYDOOR *door = world->security_doors->doors;
         for (i32 i = 0; i < world->security_doors->count; i++, door++) {
-            if (door->b7 && *id == *(i16 *)SecurityDoorTypes[door->type].pad60) {
+            if (door->b7 && *id == SecurityDoorTypes[door->type].item_id) {
                 return 1;
             }
         }
@@ -1453,8 +1554,8 @@ void FUN_004e9750(Unk4e8c10World *world, DoorUser *user) {
                 }
                 user->door->b6 = 1;
             }
-            if (type->sfx != 0xffff) {
-                GameAudio_PlaySfxById((i16)type->sfx, &user->door->position, 0, 0);
+            if (type->sfx[0] != 0xffff) {
+                GameAudio_PlaySfxById((i16)type->sfx[0], &user->door->position, 0, 0);
             }
             NewRumbleAllPlayers(0.0f, 0.0f, 2, 0);
         }

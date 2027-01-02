@@ -429,7 +429,8 @@ static void FUN_004ec0e0(SHOP_s *s) {
     i32 i;
     s->cheat_count = 0;
     for (i = 0; i < ((ShopCheatSystem *)CheatSystem)->count; i++) {
-        if ((((ShopCheatSystem *)CheatSystem)->cheats[i].data->flags & 0x3000000) == 0) {
+        u32 flags = ((ShopCheatSystem *)CheatSystem)->cheats[i].data->flags;
+        if ((flags & 0x1000000) == 0 && (flags & 0x2000000) == 0) {
             NuStrCpy(s->cheats[s->cheat_count].special_name, ((ShopCheatSystem *)CheatSystem)->cheats[i].name);
             NuSpecialFind(WORLD->scn140, &s->cheats[s->cheat_count].special, s->cheats[s->cheat_count].special_name, 1);
             s->cheats[s->cheat_count].item_id = (u16)i;
@@ -1476,8 +1477,8 @@ static i32 FUN_004ee6a0(SHOP_s *shop, shopitem_s *items, i32 index) {
             g_unk00ace83c = 1;
             g_unk009c493c = (i32)g_unk009c4940;
             for (i32 i = 0; i < 3; i++) {
-                g_unk009c4944[i] = (i32)g_unk009c4978[i];
                 g_unk009c495c[i] = (i32)g_unk009c4920[i];
+                g_unk009c4944[i] = (i32)g_unk009c4978[i];
             }
             g_unk009c4988 = (i32)ShopDrawPanelFn;
             g_unk009c4914 = g_unk009c4918;
@@ -1503,7 +1504,7 @@ static i32 FUN_004ee6a0(SHOP_s *shop, shopitem_s *items, i32 index) {
                 g_unk009c26e4 = 1;
             }
             FUN_005ff2e0(id);
-            return 1;
+            break;
         case 6: {
             id = item->item_id;
             if (item->unlocked == 1 || CheatUnlocked(id) != 0) {

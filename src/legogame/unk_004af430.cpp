@@ -1697,7 +1697,7 @@ void FUN_004aa320();
 void WorldInfo_ClearAllIfScreenFaded(void);
 i32 Game_Exit(i32 last_area);
 
-static inline void NuRndrSwapStreamBuffers004b0800(void) {
+static void NuDisplayListResetStream(void) {
     *(char **)&NuDisplayListStreamCursor = g_unk00b05f3c;
     g_unk029f2300 = g_unk029ddbe0;
 }
@@ -1928,7 +1928,7 @@ extern "C" i32 NuMain(i32 argc, char **argv) {
                 g_unk00936d64 = 0;
             }
             frame_flag = 0;
-            NuRndrSwapStreamBuffers004b0800();
+            NuDisplayListResetStream();
             // three reads of the vblank counter whose values nothing uses
             previous_vbcnt = g_unk009d0c24;
             previous_vbcnt = g_unk009d0c24;

@@ -8,6 +8,9 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stdio.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 f32 g_unk00910d24 = 5.0f;
 
 extern "C" f32 AreaPickupScale;

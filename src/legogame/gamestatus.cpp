@@ -14,6 +14,7 @@
 #include "legoapi/world/levels/levels.h"
 #include "legoapi/lib/hub.h"
 
+static f32 g_unk0090ff18 = 0.5f;
 static f32 g_unk0090ff20 = 0.3f;
 static f32 g_unk0090ff28 = 1.1f;
 static f32 g_unk0090ff30 = -0.7f;
@@ -535,6 +536,151 @@ void FUN_004753c0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     }
 }
 
+extern i32 g_unk00aab2e0;
+extern i16 g_unk009c5288;
+extern i16 g_unk009c528c;
+extern i16 g_unk009c5944;
+extern i16 g_unk009bc5d8;
+extern f32 g_unk00938cf0;
+void FUN_004deae0(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, u16 d);
+extern "C" i32 NuStrCpy(char *dst, const char *src);
+extern "C" void NuStrCat(char *str, const char *ext);
+
+void FUN_004757b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
+    f32 alpha = 1.0f;
+    if (draw != 0) {
+        char text[0x100];
+        f32 blend;
+        switch (stage->step) {
+            case 0:
+                alpha = 0.0f;
+                break;
+            case 1:
+                alpha = stage->step_time;
+                blend = 1.0 - (NuSinApprox(0x4000 - (i32)(NuFdiv(stage->step_time, stage->step_duration) * -32768.0)) + 1.0) * 0.5;
+                FUN_004deae0(0.0f, (g_unk0090ff04 - g_unk00918a64) * NuSinApprox((i32)(blend * 16384.0)) + g_unk00918a64, 0, 100, 1.0f,
+                             (g_unk0090ff00 - 1.0f) * blend + 1.0f, 1.0f, 0);
+                if (alpha < 0.0f) {
+                    alpha = 0.0f;
+                } else if (alpha > 1.0f) {
+                    alpha = 1.0f;
+                }
+                break;
+            case 2:
+                blend = stage->step_time;
+                if (blend > 1.0f) {
+                    blend = 1.0f;
+                }
+                FUN_004deae0(0.0f, g_unk0090ff04, (i32)packet->true_hero_percent, 100, 1.0f, g_unk0090ff00, 1.0f, 0);
+                sprintf(text, "%i%%", (i32)packet->true_hero_percent);
+                Text_SelectFont((TextFontView *)WORLD);
+                blend = 1.0 - (NuSinApprox(0x4000 - (i32)(blend * -32768.0)) + 1.0) * 0.5;
+                Text3DEx(text, 0.0f, g_unk0090ff0c, 1.0f, g_unk0090ff08, g_unk0090ff08, g_unk0090ff08, 0, 0xff, 0xbf, 0,
+                         (u8)(blend * 128.0));
+                TextResetState_0059ef00((TextResetView *)WORLD);
+                break;
+            case 3:
+                if (stage->step_time < 1.0f) {
+                    blend = stage->step_time;
+                } else if (stage->step_time < stage->step_duration) {
+                    blend = 1.0f;
+                } else {
+                    blend = 1.0f;
+                }
+                blend = 1.0 - (NuSinApprox(0x4000 - (i32)(blend * -32768.0)) + 1.0) * 0.5;
+                if (blend < 1.0f) {
+                    f32 grow = 1.0 + blend * 0.5;
+                    f32 shrink = 1.0 - blend * 0.5;
+                    Text_SelectFont((TextFontView *)WORLD);
+                    Text3DEx("100%", 0.0f, g_unk0090ff0c, 1.0f, g_unk0090ff08 * grow, g_unk0090ff08 * grow, g_unk0090ff08 * grow, 0, 0xff,
+                             0xbf, 0, (u8)((1.0 - blend) * 64.0));
+                    Text3DEx("100%", 0.0f, g_unk0090ff0c, 1.0f, g_unk0090ff08 * shrink, g_unk0090ff08 * shrink, g_unk0090ff08 * shrink, 0,
+                             0xff, 0xbf, 0, (u8)((1.0 - blend) * 64.0));
+                    TextResetState_0059ef00((TextResetView *)WORLD);
+                }
+                if (stage->step_time < 1.0f) {
+                    blend = 1.0 - stage->step_time;
+                } else {
+                    blend = 0.0f;
+                }
+                blend = 1.0 - (NuSinApprox(0x4000 - (i32)(blend * -32768.0)) + 1.0) * 0.5;
+                FUN_004deae0(0.0f, (g_unk0090ff04 - g_unk00918a64) * NuSinApprox((i32)(blend * 16384.0)) + g_unk00918a64,
+                             (i32)packet->true_hero_percent, 100, 1.0f, (g_unk0090ff00 - 1.0f) * blend + 1.0f, 1.0f, 0);
+                break;
+            case 4: {
+                if (stage->step_time < 1.0f) {
+                    blend = stage->step_time;
+                } else if (stage->step_time < stage->step_duration) {
+                    blend = 1.0f;
+                } else {
+                    blend = 1.0f;
+                }
+                blend = 1.0 - (NuSinApprox(0x4000 - (i32)(blend * -32768.0)) + 1.0) * 0.5;
+                f32 total;
+                if (FindGameMsgs(1, 0, -1, (GAMEMESSAGE_s *)NULL, (GAMEMESSAGE_s **)NULL) != 0) {
+                    total = 1.0f;
+                } else if (stage->step_time > stage->step_duration &&
+                           FindGameMsgs(1, 0, -1, (GAMEMESSAGE_s *)NULL, (GAMEMESSAGE_s **)NULL) == 0) {
+                    if (stage->step_time > stage->step_duration && g_unk009bc5d8 == 0) {
+                        stage->step_time = 1.01f;
+                        g_unk009bc5d8 = 1;
+                    }
+                    total = NuFdiv(stage->step_time, stage->step_duration);
+                } else {
+                    total = NuFdiv(stage->step_time, stage->step_duration);
+                }
+                f32 grow = 1.0 + blend * 0.5;
+                f32 shrink = 1.0 - blend * 0.5;
+                Text_SelectFont((TextFontView *)WORLD);
+                Text3DEx("100%", 0.0f, g_unk0090ff0c, 1.0f, g_unk0090ff08 * grow, g_unk0090ff08 * grow, g_unk0090ff08 * grow, 0, 0xff, 0xbf,
+                         0, (u8)((1.0 - blend) * 64.0));
+                Text3DEx("100%", 0.0f, g_unk0090ff0c, 1.0f, g_unk0090ff08 * shrink, g_unk0090ff08 * shrink, g_unk0090ff08 * shrink, 0, 0xff,
+                         0xbf, 0, (u8)((1.0 - blend) * 64.0));
+                sprintf(text, "%i%%", (i32)packet->true_hero_percent);
+                Text3DEx(text, 0.0f, g_unk0090ff0c, 1.0f, g_unk0090ff08, g_unk0090ff08, g_unk0090ff08, 0, 0xff, 0xbf, 0,
+                         (u8)(blend * 128.0));
+                TextResetState_0059ef00((TextResetView *)WORLD);
+                CoinTotal_Draw(*packet->score, (STATSPOSY - g_unk00918a64) * NuSinApprox((i32)(total * 16384.0)) + g_unk00918a64,
+                               CoinTotalScale, 1, 1.0f, 0xff, 0xbf, 0);
+                break;
+            }
+            case 6:
+                alpha = 1.0 - stage->step_time;
+                if (stage->type == 2 && alpha > 0.0f) {
+                    sprintf(text, "%i%%", (i32)packet->true_hero_percent);
+                    Text_SelectFont((TextFontView *)WORLD);
+                    Text3DEx(text, 0.0f, g_unk0090ff0c, 1.0f, g_unk0090ff08, g_unk0090ff08, g_unk0090ff08, 0, 0xff, 0xbf, 0,
+                             (u8)(alpha * 128.0));
+                    TextResetState_0059ef00((TextResetView *)WORLD);
+                }
+                if (stage->step_time < 1.0f) {
+                    blend = 1.0 - stage->step_time;
+                } else {
+                    blend = 0.0f;
+                }
+                blend = 1.0 - (NuSinApprox(0x4000 - (i32)(blend * -32768.0)) + 1.0) * 0.5;
+                FUN_004deae0(0.0f, (g_unk0090ff04 - g_unk00918a64) * NuSinApprox((i32)(blend * 16384.0)) + g_unk00918a64,
+                             (i32)packet->true_hero_percent, 100, 1.0f, (g_unk0090ff00 - 1.0f) * blend + 1.0f, 1.0f, 0);
+                if (alpha < 0.0f) {
+                    alpha = 0.0f;
+                } else if (alpha > 1.0f) {
+                    alpha = 1.0f;
+                }
+                break;
+        }
+        NuStrCpy(text, TTab[g_unk009c5944]);
+        if (g_unk00aab2e0 != 0) {
+            NuStrCat(text, " - ");
+            i16 mode = packet->free_play ? g_unk009c528c : g_unk009c5288;
+            NuStrCat(text, TTab[mode]);
+        }
+        Text_SelectFont((TextFontView *)WORLD);
+        SmartTextEx(text, 0.0f, g_unk00938cf0, 1.0f, g_unk0090ff18, g_unk0090ff18, g_unk0090ff18, 0, 0xff, 0xff, 0xff, 1.7f, 1, NULL, 0,
+                    (i32)(alpha * 128.0));
+        TextResetState_0059ef00((TextResetView *)WORLD);
+    }
+}
+
 extern i16 g_unk00908890;
 
 void FUN_00477570(i32 unused, STATUSPACKET_s *packet) {
@@ -916,7 +1062,6 @@ void FUN_00478ea0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
 
 static f32 g_unk0090ff10 = 0.3f;
 static f32 g_unk0090ff14 = 2.0f;
-static f32 g_unk0090ff18 = 0.5f;
 extern f32 g_unk00938cf0;
 extern i16 g_unk009c52b8;
 extern f32 g_unk00918a3c;
@@ -1385,7 +1530,7 @@ void FUN_00477e70(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw);
 void CollectCharactersOff_Draw(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
 void CollectCharactersOff_Update(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
 void CollectCharactersOff_Skip(struct STATUS_STAGE_s *, struct STATUSPACKET_s *);
-void FUN_004757b0(void);
+void FUN_004757b0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw);
 void FUN_00479820(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw);
 void FUN_00478ea0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw);
 void FUN_0047a160(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw);
@@ -1418,8 +1563,8 @@ StatusStageType g_unk0090ff50[34] = {
     {(void *)FUN_00479820, (void *)FUN_004796e0, (void *)CollectCharcters_Skip, 35, -1},
     {(void *)CollectCharactersOff_Draw, (void *)CollectCharactersOff_Update, (void *)CollectCharactersOff_Skip, 36, -1},
     {(void *)FUN_00478440, (void *)FUN_00478200, (void *)Coins_LSW_Skip, 3, -1},
-    {FUN_004757b0, (void *)FUN_004753c0, (void *)FUN_00475360, 1, -1},
-    {FUN_004757b0, (void *)FUN_004753c0, (void *)FUN_00475360, 2, -1},
+    {(void *)FUN_004757b0, (void *)FUN_004753c0, (void *)FUN_00475360, 1, -1},
+    {(void *)FUN_004757b0, (void *)FUN_004753c0, (void *)FUN_00475360, 2, -1},
     {(void *)FUN_00476990, (void *)FUN_00476510, (void *)FUN_00476490, 4, -1},
     {(void *)FUN_004776d0, (void *)FUN_004775a0, (void *)FUN_00477570, 17, -1},
     {(void *)FUN_00478ea0, (void *)FUN_00478a90, (void *)FUN_00478a70, 19, -1},
@@ -1510,6 +1655,190 @@ void FUN_00479e90(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
         *packet->score = packet->reward_score;
     }
     NextStatusStage(packet);
+}
+
+extern AREADATA_s *g_unk009c3cd4;
+extern i16 g_unk009c5120;
+extern i16 g_unk009c5110;
+extern i16 g_unk009c5a84;
+extern i16 g_unk009c5a88;
+extern i16 g_unk009c50ec;
+extern i16 g_unk009c50cc;
+extern i16 g_unk009c59b4;
+extern i16 g_unk009c50b8;
+extern i16 g_unk009c52c4;
+extern f32 iconalphaoverride;
+
+struct EDATA_s { // size 0x1c
+    i16 name_id; // 0x00
+    i16 text_id; // 0x02
+    u8 pad04[0x1c - 4];
+};
+
+extern EDATA_s *EDataList;
+extern "C" area_data_s *BONUS_GUNSHIP_ADATA;
+
+void FUN_0047a160(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
+    char text[0x100];
+    f32 alpha;
+    f32 value;
+    if (draw != 0) {
+        if (stage->step > 0) {
+            if (stage->step_time < 0.5f) {
+                alpha = stage->step_time * 2.0;
+            } else if (stage->step_time < 3.5) {
+                alpha = 1.0f;
+            } else {
+                alpha = 1.0 - (stage->step_time - 3.5) * 2.0;
+            }
+            if (alpha > 0.0f) {
+                Text_SelectFont((TextFontView *)WORLD);
+                i32 opacity = (i32)(alpha * 128.0);
+                if (stage->type == 0xe) {
+                    sprintf(text, "%s", TTab[EDataList[packet->chapter].text_id]);
+                    value = g_unk0090fee8 * 0.75;
+                    SmartTextEx(text, 0.0f, g_unk0090fee4, 1.0f, value, value, value, 0, (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue,
+                                1.7f, 1, NULL, 0, opacity);
+                    SmartTextEx(TTab[g_unk009c5120], 0.0f, g_unk0090feec, 1.0f, g_unk0090fee8, g_unk0090fee8, g_unk0090fee8, 0,
+                                (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
+                } else if (stage->type == 0xd) {
+                    if ((g_unk009c3cd4 != NULL && packet->area == (area_data_s *)g_unk009c3cd4) ||
+                        (BONUS_GUNSHIP_ADATA != NULL && packet->area == BONUS_GUNSHIP_ADATA)) {
+                        SmartTextEx(TTab[dat_00880728], 0.0f, (g_unk0090feec + g_unk0090fee4) * 0.5, 1.0f, g_unk0090fee8, g_unk0090fee8,
+                                    g_unk0090fee8, 0, (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
+                    } else {
+                        SmartTextEx(TTab[dat_00880728], 0.0f, g_unk0090fee4, 1.0f, g_unk0090fee8, g_unk0090fee8, g_unk0090fee8, 0,
+                                    (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
+                        SmartTextEx(TTab[g_unk009c5110], 0.0f, g_unk0090feec, 1.0f, g_unk0090fee8, g_unk0090fee8, g_unk0090fee8, 0,
+                                    (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
+                    }
+                } else if (stage->type == 8) {
+                    SmartTextEx(TTab[g_unk009c5a84], 0.0f, g_unk0090fee4, 1.0f, g_unk0090fee8, g_unk0090fee8, g_unk0090fee8, 0,
+                                (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
+                    SmartTextEx(TTab[g_unk009c5a88], 0.0f, g_unk0090feec, 1.0f, g_unk0090fee8, g_unk0090fee8, g_unk0090fee8, 0,
+                                (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
+                } else if (stage->type == 0x1c) {
+                    SmartTextEx(TTab[g_unk009c50ec], 0.0f, 0.0f, 1.0f, g_unk0090fee8, g_unk0090fee8, g_unk0090fee8, 0, (u8)StatusRed,
+                                (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
+                } else if (stage->type == 0x17) {
+                    i32 id;
+                    i32 red;
+                    i32 green;
+                    i32 blue;
+                    if (packet->challenge_state == 2) {
+                        id = dat_008806e8;
+                        red = green = blue = 0xff;
+                    } else {
+                        red = StatusRed;
+                        green = StatusGreen;
+                        blue = StatusBlue;
+                        if (packet->challenge_state == 3) {
+                            id = g_unk009c50cc;
+                        } else {
+                            id = g_unk009c59b4;
+                        }
+                    }
+                    SmartTextEx(TTab[id], 0.0f, 0.0f, 1.0f, g_unk0090fee8, g_unk0090fee8, g_unk0090fee8, 0, red, green, blue, 1.7f, 1, NULL,
+                                0, opacity);
+                } else if (stage->type == 0x1a) {
+                    i32 id;
+                    i32 red;
+                    i32 green;
+                    i32 blue;
+                    if (packet->mission_state == 2) {
+                        id = g_unk009c50b8;
+                        red = green = blue = 0xff;
+                    } else {
+                        red = StatusRed;
+                        green = StatusGreen;
+                        blue = StatusBlue;
+                        id = g_unk009c50cc;
+                    }
+                    SmartTextEx(TTab[id], 0.0f, 0.0f, 1.0f, g_unk0090fee8, g_unk0090fee8, g_unk0090fee8, 0, red, green, blue, 1.7f, 1, NULL,
+                                0, opacity);
+                } else {
+                    char *message;
+                    if (stage->type == 0x1d) {
+                        message = TTab[EDataList[0].text_id];
+                    } else if (stage->type == 0x1e) {
+                        message = TTab[EDataList[1].text_id];
+                    } else {
+                        message = TTab[EDataList[2].text_id];
+                    }
+                    SmartTextEx(message, 0.0f, g_unk0090fee4, 1.0f, g_unk0090fee8, g_unk0090fee8, g_unk0090fee8, 0, (u8)StatusRed,
+                                (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
+                    SmartTextEx(TTab[g_unk009c52c4], 0.0f, g_unk0090feec, 1.0f, g_unk0090fee8, g_unk0090fee8, g_unk0090fee8, 0,
+                                (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, opacity);
+                }
+                TextResetState_0059ef00((TextResetView *)WORLD);
+            }
+        }
+        if (stage->type == 0x17 || stage->type == 0x1a) {
+            if (stage->step == 0) {
+                iconalphaoverride = 0.0f;
+            } else {
+                value = stage->step_duration - 0.5;
+                if (stage->step_time < value) {
+                    iconalphaoverride = 0.0f;
+                } else {
+                    iconalphaoverride = (stage->step_time - value) * 2.0;
+                }
+            }
+            if (stage->type == 0x1a && packet->mission_state == 2) {
+                if (g_unk009ad3c6 > packet->previous_gold_bricks) {
+                    iconalphaoverride = 0.0f;
+                }
+            } else if (stage->type != 0x17 || packet->challenge_state != 2) {
+                return;
+            }
+            f32 shown;
+            f32 progress;
+            if (stage->step_time < 0.75f) {
+                shown = stage->step_time / 0.699999988079071;
+                progress = 0.0f;
+            } else {
+                value = stage->step_duration - 0.75;
+                if (stage->step_time < value) {
+                    shown = 1.0f;
+                    progress = (stage->step_time - 0.75) / (value - 0.75);
+                } else {
+                    shown = 1.0 - (stage->step_time - value) / 0.75;
+                    progress = 1.0f;
+                }
+            }
+            value = shown;
+            if (stage->step_time >= 0.75f) {
+                value = 1.0f;
+            }
+            u32 score = packet->original_score;
+            IncreaseScore(&score, (i32)((packet->reward_score - packet->original_score) * progress), 0);
+            CoinTotal_Draw(score, (STATSPOSY - g_unk00918a64) * NuSinApprox((i32)(value * 16384.0)) + g_unk00918a64, CoinTotalScale, 1,
+                           1.0f, 0xff, 0xbf, 0);
+            if (stage->type == 0x1a) {
+                value = *(u16 *)((char *)packet->mission + 0x10) - packet->elapsed_time;
+                if (value < 0.0f) {
+                    value = 0.0f;
+                }
+                Text_MakeTime(value * (1.0f - progress), 0, 1, 1, text);
+                Text3D(text, 0.0f, -((STATSPOSY - g_unk00918a64) * NuSinApprox((i32)(shown * 16384.0)) + g_unk00918a64), 1.0f, 0.6f, 0.6f,
+                       0.6f, 0, 0xff, 0xbf, 0);
+            }
+            if (stage->type == 0x17) {
+                value = *(u16 *)((char *)packet->area + 0x88) - packet->elapsed_time;
+                if (value < 0.0f) {
+                    value = 0.0f;
+                }
+                Text_MakeTime(value * (1.0f - progress), 0, 1, 1, text);
+                Text3D(text, 0.0f, -((STATSPOSY - g_unk00918a64) * NuSinApprox((i32)(shown * 16384.0)) + g_unk00918a64), 1.0f, 0.6f, 0.6f,
+                       0.6f, 0, 0xff, 0xbf, 0);
+            }
+        }
+    } else if (stage->shown != 0) {
+        alpha = getFinishedStatusAlpha(packet);
+        if ((stage->type == 0x1a && packet->mission_state == 2) || (stage->type == 0x17 && packet->challenge_state == 2)) {
+            CoinTotal_Draw(*packet->score, STATSPOSY, CoinTotalScale, 1, alpha, 0xff, 0xbf, 0);
+        }
+    }
 }
 
 // from lb1 legogame/unk_004782f0.cpp

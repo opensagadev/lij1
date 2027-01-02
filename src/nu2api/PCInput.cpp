@@ -3222,57 +3222,6 @@ const char *PcInputBindingKindNames[14] = {"NOTSET",          "PADDIGITAL",     
                                            "MOUSEMOVEPOS",    "MOUSEMOVENEG",    "KEYDIGITAL",     "KEYDIGITALPOS",  "KEYDIGITALNEG",
                                            "KEYANALOGUEPAIR", "PADANALOGUEPAIR", "FORCEDMOUSEX",   "FORCEDMOUSEY"};
 
-static inline void ExportAxisBinding(PC_INPUT_CONFIG *config, i32 axis, i32 active, i32 kind, const PC_INPUT_BINDING *binding) {
-    if (kind == 12 || kind == 13) {
-        config->axes[axis][0] = (u8)kind;
-        u8 value = (u8)binding->value;
-        config->axes[axis][1] = value;
-        config->axes[axis][2] = value;
-        return;
-    }
-    if (kind == PC_BINDING_JOYSTICK_AXIS || kind == PC_BINDING_JOYSTICK_AXIS_REVERSED) {
-        config->axes[axis][1] = (u8)binding->value;
-        config->axes[axis][2] = (u8)binding->value;
-        if (active == 3) {
-            config->axes[axis][0] = kind == PC_BINDING_JOYSTICK_AXIS ? 2 : 3;
-        } else if ((active == 2 && kind == PC_BINDING_JOYSTICK_AXIS) || (active == 1 && kind == PC_BINDING_JOYSTICK_AXIS_REVERSED)) {
-            config->axes[axis][0] = 2;
-        } else {
-            config->axes[axis][0] = 3;
-        }
-        return;
-    }
-    if (kind == PC_BINDING_MOUSE_AXIS || kind == PC_BINDING_MOUSE_AXIS_REVERSED) {
-        config->axes[axis][1] = (u8)binding->value;
-        config->axes[axis][2] = (u8)binding->value;
-        if (active == 3) {
-            config->axes[axis][0] = kind == PC_BINDING_MOUSE_AXIS ? 5 : 6;
-        } else if ((active == 2 && kind == PC_BINDING_MOUSE_AXIS) || (active == 1 && kind == PC_BINDING_MOUSE_AXIS_REVERSED)) {
-            config->axes[axis][0] = 5;
-        } else {
-            config->axes[axis][0] = 6;
-        }
-        return;
-    }
-    if (kind == PC_BINDING_JOYSTICK_BUTTON) {
-        config->axes[axis][0] = 11;
-        if (active == 2 || active == 3) {
-            config->axes[axis][2] = (u8)binding->value;
-            return;
-        }
-        config->axes[axis][1] = (u8)binding->value;
-        return;
-    }
-    if (kind == PC_BINDING_KEY) {
-        config->axes[axis][0] = 10;
-        if (active == 2 || active == 3) {
-            config->axes[axis][2] = (u8)binding->value;
-            return;
-        }
-        config->axes[axis][1] = (u8)binding->value;
-    }
-}
-
 void PC_INPUT_RUNTIME::FormatConfigText(char *destination, PC_INPUT_CONFIG *config) {
     char text[256];
     char part[256];
@@ -3342,6 +3291,111 @@ void PC_INPUT_RUNTIME::FormatConfigText(char *destination, PC_INPUT_CONFIG *conf
     }
     NuStrCat(text, "//lup,lright,ldown,lleft\n");
     NuStrCat(destination, text);
+}
+
+// from lb1 batman/unk_0051e8d0.cpp
+void PC_INPUT_RUNTIME::ExportConfig(i32 port, PC_INPUT_CONFIG *config, i32 auxiliary, i32 bank, i32 key) {
+    PC_INPUT_BINDING *bindings = auxiliary ? auxiliary_bindings[bank] : devices[port].bindings;
+    for (i32 i = 0; i < 8; ++i) {
+        config->axes[i][0] = 0;
+        config->axes[i][1] = 255;
+        config->axes[i][2] = 255;
+    }
+    for (i32 i = 0; i < 16; ++i) {
+        config->buttons[i][0] = 0;
+        config->buttons[i][1] = 0;
+    }
+    for (i32 action = 0; action < shutdown_state; ++action) {
+        i32 active = commands[action].active;
+        i32 axis = commands[action].axis;
+        i32 button = commands[action].button;
+        i32 kind = bindings[action].kind;
+        if (!kind) {
+            continue;
+        }
+        if (axis >= 0) {
+            if (kind == 12 || kind == 13) {
+                config->axes[axis][0] = (u8)kind;
+                u8 value = (u8)bindings[action].value;
+                config->axes[axis][1] = value;
+                config->axes[axis][2] = value;
+                goto next;
+            }
+            if (kind == PC_BINDING_JOYSTICK_AXIS || kind == PC_BINDING_JOYSTICK_AXIS_REVERSED) {
+                config->axes[axis][1] = (u8)bindings[action].value;
+                config->axes[axis][2] = (u8)bindings[action].value;
+                if (active == 3) {
+                    config->axes[axis][0] = kind == PC_BINDING_JOYSTICK_AXIS ? 2 : 3;
+                } else if ((active == 2 && kind == PC_BINDING_JOYSTICK_AXIS) ||
+                           (active == 1 && kind == PC_BINDING_JOYSTICK_AXIS_REVERSED)) {
+                    config->axes[axis][0] = 2;
+                } else {
+                    config->axes[axis][0] = 3;
+                }
+                goto next;
+            }
+            if (kind == PC_BINDING_MOUSE_AXIS || kind == PC_BINDING_MOUSE_AXIS_REVERSED) {
+                config->axes[axis][1] = (u8)bindings[action].value;
+                config->axes[axis][2] = (u8)bindings[action].value;
+                if (active == 3) {
+                    config->axes[axis][0] = kind == PC_BINDING_MOUSE_AXIS ? 5 : 6;
+                } else if ((active == 2 && kind == PC_BINDING_MOUSE_AXIS) || (active == 1 && kind == PC_BINDING_MOUSE_AXIS_REVERSED)) {
+                    config->axes[axis][0] = 5;
+                } else {
+                    config->axes[axis][0] = 6;
+                }
+                goto next;
+            }
+            if (kind == PC_BINDING_JOYSTICK_BUTTON) {
+                config->axes[axis][0] = 11;
+                if (active == 2 || active == 3) {
+                    config->axes[axis][2] = (u8)bindings[action].value;
+                    goto next;
+                }
+                config->axes[axis][1] = (u8)bindings[action].value;
+                goto next;
+            }
+            if (kind == PC_BINDING_KEY) {
+                config->axes[axis][0] = 10;
+                if (active == 2 || active == 3) {
+                    config->axes[axis][2] = (u8)bindings[action].value;
+                } else {
+                    config->axes[axis][1] = (u8)bindings[action].value;
+                }
+            }
+        }
+
+    next:
+        if (button >= 0 && (kind == PC_BINDING_JOYSTICK_AXIS || kind == PC_BINDING_JOYSTICK_AXIS_REVERSED ||
+                            kind == PC_BINDING_JOYSTICK_BUTTON || kind == PC_BINDING_KEY || kind == 4 || kind == PC_BINDING_MOUSE_AXIS ||
+                            kind == PC_BINDING_MOUSE_AXIS_REVERSED || kind == 12 || kind == 13)) {
+            config->buttons[button][0] = (u8)kind;
+            config->buttons[button][1] = (u8)bindings[action].value;
+        }
+    }
+    for (i32 i = 0; i < 8; ++i) {
+        if (config->axes[i][1] == 255 || config->axes[i][2] == 255) {
+            config->axes[i][0] = 0;
+            config->axes[i][2] = 0;
+            config->axes[i][1] = 0;
+        }
+    }
+    memset(config->name, 0, sizeof(config->name));
+    NuMemCpy(config->name, devices[port].name, NuStrLen(devices[port].name));
+    config->product_id = devices[port].product.Data1;
+    config->guid_data2 = devices[port].product.Data2;
+    config->guid_data3 = devices[port].product.Data3;
+    for (i32 i = 0; i < 8; ++i) {
+        config->guid_data4[i] = devices[port].product.Data4[i];
+    }
+    config->button_count = devices[port].button_count;
+    config->pov_count = devices[port].pov_count;
+    config->axis_count = devices[port].axis_count;
+    u16 deadzone = devices[port].deadzone;
+    i16 saved_key = (i16)key;
+    config->deadzone = deadzone;
+    config->alternate_deadzone = devices[port].alternate_deadzone;
+    config->key = saved_key;
 }
 
 extern "C" void PCByteCopy(void *destination, const void *source, u32 count);

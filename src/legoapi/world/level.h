@@ -205,7 +205,7 @@ typedef struct level_data_s { // size 0x148
     u8 unknown_0113[0x2];          // 0x0113
     u8 max_gizrandoms;             // 0x115
     u8 max_torpmachines;           // 0x116
-    u8 unknown_0117[0x1];          // 0x0117
+    u8 max_spinner_anim_objs;      // 0x117
     u8 max_turrets;                // 0x118
     u8 max_bombgens;               // 0x119
     u8 max_bridges;                // 0x11a
