@@ -329,3 +329,7 @@ i32 saveloadAutoSave(void *buffer, i32 size, u32 hash) {
     saveloadASSave(saveload_autosave, buffer, size, hash);
     return 1;
 }
+
+// from lb1 batman/unk_0067ae80.cpp
+void Unk_00652d50(void) {
+}
