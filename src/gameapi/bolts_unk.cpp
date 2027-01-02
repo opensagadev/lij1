@@ -1404,7 +1404,7 @@ extern "C" {
 
 i32 GizmoSys_BoltHitPlat(GIZMOSYS_s *gizmo_sys, void *world, bolt_s *bolt_, unsigned char *hit);
 GIZMOBLOWUP_s *GizmoBlowUp_FindFromPlatID(WORLDINFO_s *world, i32 platform_id);
-extern i32 g_unk00ac7390;
+extern i32 g_unk00ac9390;
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 damage, GameObject_s *obj, i32 flag);
 extern TERRSURFACE_s TerSurface[32];
 void Bolt_AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal, u8 *processed);
@@ -1434,7 +1434,7 @@ static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
     }
     blowup = (BoltBlowup_s *)GizmoBlowUp_FindFromPlatID((WORLDINFO_s *)WORLD, bolt->hit_platform);
     if (blowup != 0) {
-        if (g_unk00ac7390 == 0 && blowup->f0a8 != 0) {
+        if (g_unk00ac9390 == 0 && blowup->f0a8 != 0) {
             return 0;
         }
         tflags = blowup->flags;
@@ -2365,7 +2365,8 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
     i32 no_momentum = BoltNoObjectMomentum;
     BoltNoObjectMomentum = 0;
     g_unk00ac9554 = -1;
-    if (type == NULL || !NuSpecialExistsFn(&type->obj)) {
+    i32 missing = type == NULL || !NuSpecialExistsFn(&type->obj);
+    if (missing) {
         return;
     }
     if (bolt->active != 0) {
@@ -2374,7 +2375,8 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
     }
     bolt->type = type;
     bolt->type_id = type_id;
-    if (BoltOverridePlayerSpeed != 0.0f && BoltOverridePlayerDuration != 0.0f) {
+    bool override_speed = BoltOverridePlayerSpeed != 0.0f && BoltOverridePlayerDuration != 0.0f;
+    if (override_speed) {
         bolt->speed = BoltOverridePlayerSpeed;
         bolt->lifetime = BoltOverridePlayerDuration;
     } else {
@@ -2382,7 +2384,8 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
         bolt->lifetime = type->duration;
     }
     bolt->acceleration_y = type->gravity;
-    bolt->radius = type->radius;
+    f32 radius = type->radius;
+    bolt->radius = radius;
     bolt->scale = type->scale;
     bolt->debris_hit = type->debris_hit;
     bolt->part_hit = type->part_hit;
@@ -2399,7 +2402,8 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
     u64 flags = type->flags;
     i32 shoot_id = -1;
     if (owner != NULL) {
-        if ((owner->flags1fc & 0x80) != 0) {
+        i32 is_player = (owner->flags1fc & 0x80) != 0;
+        if (is_player) {
             flags |= 0x28;
             if ((u8)owner->b24c == 0) {
                 flags |= 1;
@@ -2555,17 +2559,19 @@ void Bolt_Init(BOLT *bolt, NETMESSAGE &message) {
             }
             if ((bolt->flags & 0x10000) == 0 &&
                 !Bolt_HitGameObjects(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, NULL)) {
-                if (!(((bolt->flags & 0x13) != 0 ||
-                       (((GameObject_s *)bolt->owner) != NULL && ((((GameObject_s *)bolt->owner)->flags140c & 0x40000000) != 0 ||
-                                                                  ((GameObject_s *)bolt->owner)->use_action == 5))) &&
-                      ((bolt->hit_platform != -1 && Bolt_HitPlatformPrivate(bolt, NULL)) ||
-                       GizmoSys_BoltHit(((BTWorld_s *)world)->gizmo_sys_2ad8, world, bolt, points, &bolt->bounds_min, &bolt->bounds_max,
-                                        bolt->collision_radius, NULL) ||
-                       Bolt_HitBlowupPrivate(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, NULL) ||
-                       Bolt_HitParts(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius,
-                                     Unk_005cd8f0((Unk5cd8f0Obj *)bolt)) != NULL))) {
-                    Bolt_PlayHitSfx(bolt);
+                if (((bolt->flags & 0x13) != 0 ||
+                     (((GameObject_s *)bolt->owner) != NULL &&
+                      ((((GameObject_s *)bolt->owner)->flags140c & 0x40000000) != 0 || ((GameObject_s *)bolt->owner)->use_action == 5))) &&
+                    ((bolt->hit_platform != -1 && Bolt_HitPlatformPrivate(bolt, NULL)) ||
+                     GizmoSys_BoltHit(((BTWorld_s *)world)->gizmo_sys_2ad8, world, bolt, points, &bolt->bounds_min, &bolt->bounds_max,
+                                      bolt->collision_radius, NULL) ||
+                     Bolt_HitBlowupPrivate(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius, NULL) ||
+                     Bolt_HitParts(bolt, points, &bolt->bounds_min, &bolt->bounds_max, bolt->collision_radius,
+                                   Unk_005cd8f0((Unk5cd8f0Obj *)bolt)) != NULL)) {
+                    goto hit;
                 }
+                Bolt_PlayHitSfx(bolt);
+            hit:
                 if (((GizForceBoltSys *)BoltSys)->stop_targeting != NULL && ((GameObject_s *)bolt->owner) != NULL &&
                     (((GameObject_s *)bolt->owner)->flags1fc & 0x80) != 0) {
                     ((GizForceBoltSys *)BoltSys)->stop_targeting(((GameObject_s *)bolt->owner), &bolt->position);

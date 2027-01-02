@@ -484,7 +484,7 @@ static f32 NuCosApprox(i32 angle) {
     return NuSinApprox(angle + 0x4000);
 }
 
-u16 DetonatorSys_RegisterType(f32 time, u16 flags, f32 speed, u16 object, i16 light, u16 object2, nuvec_s *offset, i16 a, i16 b,
+u16 DetonatorSys_RegisterType(f32 time, u16 flags, f32 speed, i16 object, i16 light, i16 object2, nuvec_s *offset, i16 a, i16 b,
                               char *name) {
     if (Detonator != 0 && Detonator->bomb_count < 2) {
         Detonator->bombs[Detonator->bomb_count].f00 = time;
@@ -557,6 +557,48 @@ void Detonators_Reset() {
     if (Detonator != 0) {
         memset(Detonator->detonators, 0, Detonator->count * sizeof(DETONATOR_s));
     }
+}
+
+struct CHEAT_s;
+
+struct CheatEntry {
+    u8 pad0[0xc];
+};
+
+extern CheatEntry g_unk009099e8[54];
+extern i32 g_unk00935400;
+i32 Cheat_IsOn(CHEAT_s *cheat);
+
+// from lb1 gameapi/unk_005d5570.cpp
+DETONATOR_s *Detonator_FindFreeSlot(GameObject_s *obj) {
+    if (Detonator != 0) {
+        g_unk00934430 = Cheat_IsOn((CHEAT_s *)&g_unk009099e8[g_unk00935400]) ? 6 : 3;
+        i32 limit = g_unk00934430;
+        i32 owned = 0;
+        i32 slot = -1;
+        // Filler: the copy through a branch gives up the register of obj, which is loaded again on each
+        // pass of the loop; the original isn't known.
+        GameObject_s *owner;
+        if (obj != NULL) {
+            owner = obj;
+        } else {
+            owner = NULL;
+        }
+        for (i32 i = 0; i < Detonator->count; i++) {
+            DETONATOR_s *det = &Detonator->detonators[i];
+            if ((det->flags & 1) && det->owner == owner) {
+                if (++owned == limit) {
+                    return 0;
+                }
+            } else if (slot == -1) {
+                slot = i;
+            }
+        }
+        if (slot != -1) {
+            return &Detonator->detonators[slot];
+        }
+    }
+    return 0;
 }
 
 // from lb1 gameapi/unk_005d5590.cpp

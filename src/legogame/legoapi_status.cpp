@@ -11,7 +11,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-static i32 goldbrickmsgcount = 0;
+i32 goldbrickmsgcount = 0;
 
 extern "C" {
     STATUS_STAGE_s *FindStatusStage(i32 type) {
@@ -71,9 +71,10 @@ extern "C" {
     }
 
     i32 AddGoldBrickMessage(STATUSPACKET_s *packet, i16 brick) {
-        if (goldbrickmsgcount < 16) {
-            packet->gold_brick_messages[goldbrickmsgcount] = brick;
-            ++goldbrickmsgcount;
+        i32 count = goldbrickmsgcount;
+        if (count < 16) {
+            packet->gold_brick_messages[count] = brick;
+            goldbrickmsgcount = count + 1;
         }
         AddToGoldBricks();
         return 1;

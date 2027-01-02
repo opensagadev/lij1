@@ -956,11 +956,11 @@ extern i32 PcInput_GetCtrlStringPlayer(void);
 
 void NuPadMapPlayerToPort(i32 player, i32 port);
 extern "C" i32 NuKeyboard(i32 key);
-extern "C" u32 PcControlPressed[2];
-extern "C" u32 PcControlHeld[2];
-extern "C" f32 PcControlRepeat[2];
-extern "C" i32 PcControlPulseAngle;
-extern "C" u32 PcControlButtons;
+static u32 PcControlButtons;
+static i32 PcControlPulseAngle;
+static f32 PcControlRepeat[2];
+static u32 PcControlHeld[2];
+static u32 PcControlPressed[2];
 extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
 void PcInput_SelectConfiguration(i32 a, i32 b, i32 c);
 void PcInput_Call520220(i32 a, i32 b);
@@ -973,6 +973,468 @@ extern "C" i32 PcInputCapturedPort(void);
 extern "C" i32 PcInputIsMouseDevice(i32 port);
 extern "C" void PcInputSetCapturedPort(i32 port);
 extern "C" struct PC_INPUT_CONFIG *PcInput_FindConfig(u8 mask, i32 port, i32 key);
+void PcInput_Call0051a230(i32 bank, i32 count);
+extern "C" i32 PcInputGetDeadzone(i32 port);
+extern "C" i32 PcInputGetAlternateDeadzone(i32 port);
+void PcInputForward00519260(i32 action, i32 port, i32 kind, i32 value, i32 unused, i32 auxiliary, i32 bank, u32 excluded);
+extern "C" void FUN_0051a250(i32 bank, i32 bank_count);
+
+// from lb1 batman/pccontrol_unk.cpp
+i32 PC_CONTROL_SCREEN::Update(FRAME_PAD *first, FRAME_PAD *second, f32 dt) {
+    PC_INPUT_RUNTIME *runtime = PcInputGetRuntime();
+    i32 player = PcInput_GetCtrlStringPlayer();
+    i32 device;
+    if (player >= 0) {
+        device = player;
+    } else {
+        // Keeps device in its stack slot, as in the original: a plain store gives it a register.
+        memset(&device, 0, sizeof(device));
+    }
+    elapsed = dt;
+    active = 1;
+    switch (phase) {
+        case 0:
+            active = 0;
+            return 0;
+        case 1:
+            fade = fade + dt;
+            if (fade > 1.0f) {
+                fade = 1.0f;
+                phase = 2;
+            }
+            opacity = fade;
+            break;
+        case 4:
+            phase = 3;
+            return 4;
+        case 3:
+            fade = fade - dt;
+            if (fade < 0.0f) {
+                PcInputSuppressKeyOne(0);
+                fade = 0.0f;
+                phase = 0;
+                active = 0;
+                for (i32 i = 0; i < player_count; ++i) {
+                    saved_ports[i] = ports[i];
+                }
+                if (result == 3) {
+                    if (config_hash != (u32)HashConfiguration()) {
+                        SaveConfiguration();
+                    }
+                    for (i32 i = 0; i < player_count; ++i) {
+                        if (original_ports[i] >= 0) {
+                            NuPadMapPlayerToPort(i, ports[i]);
+                        }
+                    }
+                }
+                return result;
+            }
+            opacity = fade;
+            break;
+        case 2: {
+            FRAME_PAD *pads[2] = {first, second};
+            u32 buttons[2];
+            i32 escape = NuKeyboard(1);
+            for (i32 i = 0; i < player_count; ++i) {
+                PcControlPressed[i] = 0;
+                if (!pads[i]) {
+                    continue;
+                }
+                buttons[i] = pads[i]->digital_buttons;
+                if (pads[i]->analog_left_y > 0xe0) {
+                    buttons[i] |= 0x4000;
+                }
+                if (pads[i]->analog_left_y < 0x20) {
+                    buttons[i] |= 0x1000;
+                }
+                if (pads[i]->analog_left_x > 0xe0) {
+                    buttons[i] |= 0x2000;
+                }
+                if (pads[i]->analog_left_x < 0x20) {
+                    buttons[i] |= 0x8000;
+                }
+                if (buttons[i] == PcControlHeld[i] && buttons[i]) {
+                    PcControlRepeat[i] = PcControlRepeat[i] - elapsed;
+                    if (PcControlRepeat[i] <= 0.0f) {
+                        PcControlPressed[i] = PcControlHeld[i];
+                        PcControlRepeat[i] = (f32)(PcControlRepeat[i] + 0.10000000149011612);
+                    }
+                } else {
+                    PcControlHeld[i] = buttons[i];
+                    PcControlRepeat[i] = 0.5f;
+                    PcControlPressed[i] = buttons[i];
+                }
+            }
+            PcControlPulseAngle += (i32)(elapsed * 65535.0);
+            pulse_level = (f32)((f32)(NuSinApprox(PcControlPulseAngle) + 1.0) * 0.5);
+            PcControlButtons = PcControlPressed[device];
+            if (!WaitForRelease()) {
+                return active;
+            }
+            PC_CONTROL_ROW *row = &rows[selected_row];
+            switch (capture_state) {
+                case 2:
+                    if (escape) {
+                        if (play_sound) {
+                            play_sound(0);
+                        }
+                        capture_state = 0;
+                        release_frames = release_reset = 3;
+                        PcInputResetMouseMotion();
+                    } else {
+                        i32 kind;
+                        i32 value;
+                        i32 port = PcInput_ScanForAnyInput(0, 0x1a, &kind, &value, 1);
+                        port = PcInput_RemapVirtualKeyboard(port, selected_player);
+                        if (port >= 0) {
+                            release_frames = release_reset = 3;
+                            PcInputResetMouseMotion();
+                            if (PortAllowed(selected_player, port, 1)) {
+                                if (play_sound) {
+                                    play_sound(2);
+                                }
+                                ports[selected_player] = port;
+                                PcInput_SafeGetMapping(port, selected_player, selected_player);
+                                if (port >= 10 && port <= 13) {
+                                    PcInput_Call0051a230(selected_player, player_count);
+                                }
+                                capture_state = 0;
+                                if (!HasMissingBindings()) {
+                                    missing_binding = 0;
+                                }
+                                deadzone[selected_player] = (f32)PcInputGetDeadzone(port);
+                                if (port >= 10 && port <= 13) {
+                                    keyboard_deadzone = (f32)PcInputGetAlternateDeadzone(port);
+                                }
+                                RefreshItems();
+                            } else if (play_sound) {
+                                play_sound(6);
+                            }
+                        }
+                    }
+                    break;
+                case 1:
+                    if (escape) {
+                        if (play_sound) {
+                            play_sound(0);
+                        }
+                        capture_state = 0;
+                        release_frames = release_reset = 3;
+                        PcInputResetMouseMotion();
+                    } else {
+                        i32 kind;
+                        i32 value;
+                        i32 port = PcInput_ScanForAnyInput(0, 0x13, &kind, &value, 1);
+                        port = PcInput_RemapVirtualKeyboard(port, selected_player);
+                        if (port >= 0 && port == ports[selected_player]) {
+                            if (PcInput_BindingAvailable(selected_player, player_count, kind, value)) {
+                                PcInputForward00519260(row->items[row->selected].command, port, kind, value, 1, 1, selected_player, 0);
+                                PcInput_Call0051a230(selected_player, player_count);
+                                FUN_0051a250(selected_player, player_count);
+                            }
+                            capture_state = 0;
+                            release_frames = release_reset = 3;
+                            PcInputResetMouseMotion();
+                            if (!HasMissingBindings()) {
+                                missing_binding = 0;
+                            }
+                        }
+                    }
+                    break;
+                case 4:
+                    if (PcControlButtons & 0x3000) {
+                        keyboard_deadzone = (f32)(keyboard_deadzone + 1.0);
+                        i32 sound = 5;
+                        if (keyboard_deadzone > 10.0f) {
+                            keyboard_deadzone = 10.0f;
+                            sound = 6;
+                            if (play_sound) {
+                                play_sound(sound);
+                            }
+                        } else {
+                            if (play_sound) {
+                                play_sound(sound);
+                            }
+                        }
+                    }
+                    if (PcControlButtons & 0xc000) {
+                        keyboard_deadzone = (f32)(keyboard_deadzone - 1.0);
+                        i32 sound = 5;
+                        if (keyboard_deadzone < 1.0f) {
+                            keyboard_deadzone = 1.0f;
+                            sound = 6;
+                            if (play_sound) {
+                                play_sound(sound);
+                            }
+                        } else {
+                            if (play_sound) {
+                                play_sound(sound);
+                            }
+                        }
+                    }
+                    if (escape) {
+                        if (play_sound) {
+                            play_sound(0);
+                        }
+                        keyboard_deadzone = saved_keyboard_deadzone;
+                        capture_state = 0;
+                        release_frames = release_reset = 3;
+                        PcInputResetMouseMotion();
+                    }
+                    if (PcControlButtons & 0x40) {
+                        if (play_sound) {
+                            play_sound(1);
+                        }
+                        capture_state = 0;
+                        release_frames = release_reset = 3;
+                        PcInputResetMouseMotion();
+                    }
+                    break;
+                case 3:
+                    if (PcControlButtons & 0x3000) {
+                        deadzone[selected_player] = (f32)(deadzone[selected_player] + 5.0);
+                        i32 sound = 4;
+                        if (deadzone[selected_player] > 100.0) {
+                            deadzone[selected_player] = 100.0f;
+                            sound = 6;
+                            if (play_sound) {
+                                play_sound(sound);
+                            }
+                        } else {
+                            if (play_sound) {
+                                play_sound(sound);
+                            }
+                        }
+                    }
+                    if (PcControlButtons & 0xc000) {
+                        deadzone[selected_player] = (f32)(deadzone[selected_player] - 5.0);
+                        i32 sound = 4;
+                        if (deadzone[selected_player] < 16.0f) {
+                            deadzone[selected_player] = 16.0f;
+                            sound = 6;
+                            if (play_sound) {
+                                play_sound(sound);
+                            }
+                        } else {
+                            if (play_sound) {
+                                play_sound(sound);
+                            }
+                        }
+                    }
+                    if (escape) {
+                        if (play_sound) {
+                            play_sound(0);
+                        }
+                        deadzone[selected_player] = saved_deadzone[selected_player];
+                        capture_state = 0;
+                        release_frames = release_reset = 3;
+                        PcInputResetMouseMotion();
+                    }
+                    if (PcControlButtons & 0x40) {
+                        if (play_sound) {
+                            play_sound(1);
+                        }
+                        capture_state = 0;
+                        release_frames = release_reset = 3;
+                        PcInputResetMouseMotion();
+                    }
+                    break;
+                case 0: {
+                    if (PcControlButtons & 0x2000) {
+                        i32 player = selected_player;
+                        if (play_sound) {
+                            play_sound(3);
+                        }
+                        if (++player >= player_count) {
+                            player = 0;
+                        }
+                        selected_player = player;
+                        RefreshItems();
+                        AdvanceSelection(row);
+                    }
+                    if (PcControlButtons & 0x8000) {
+                        i32 player = selected_player;
+                        if (play_sound) {
+                            play_sound(3);
+                        }
+                        if (--player < 0) {
+                            player = player_count - 1;
+                        }
+                        selected_player = player;
+                        RefreshItems();
+                        AdvanceSelection(row);
+                    }
+                    if (PcControlButtons & 0x4000) {
+                        if (play_sound) {
+                            play_sound(3);
+                        }
+                        if (++row->selected >= row->count) {
+                            row->selected = 0;
+                        }
+                        AdvanceSelection(row);
+                    }
+                    if (PcControlButtons & 0x1000) {
+                        if (play_sound) {
+                            play_sound(3);
+                        }
+                        do {
+                            if (--row->selected < 0) {
+                                row->selected = row->count - 1;
+                            }
+                        } while ((selected_player == 0 && (row->items[row->selected].flags & 0x20)) ||
+                                 (selected_player == 1 && (row->items[row->selected].flags & 0x40)) ||
+                                 (row->items[row->selected].flags & 0x80));
+                    }
+                    if ((PcControlButtons & 0x20) || escape) {
+                        if (play_sound) {
+                            play_sound(0);
+                        }
+                        phase = 3;
+                        result = 2;
+                    } else if (PcControlButtons & 0x40) {
+                        switch (row->items[row->selected].kind) {
+                            case 4:
+                                if (play_sound) {
+                                    play_sound(2);
+                                }
+                                switch (row->items[row->selected].label) {
+                                    case 43: {
+                                        i32 player = PcInputCapturedPort();
+                                        if (player >= 0 && (ports[player] == 10 || ports[player] == 12)) {
+                                            ++ports[player];
+                                            PcInput_SafeGetMapping(ports[player], player, player);
+                                        }
+                                        ++player;
+                                        if (player >= player_count) {
+                                            player = -1;
+                                        } else if (ports[player] >= 10 && ports[player] < 14) {
+                                            if (ports[player] != 10 && ports[player] != 12) {
+                                                --ports[player];
+                                            }
+                                            PcInput_SafeGetMapping(ports[player], player, player);
+                                        } else {
+                                            ++player;
+                                            if (player >= player_count) {
+                                                player = -1;
+                                            } else if (ports[player] >= 10 && ports[player] < 14) {
+                                                if (ports[player] != 10 && ports[player] != 12) {
+                                                    --ports[player];
+                                                }
+                                                PcInput_SafeGetMapping(ports[player], player, player);
+                                            }
+                                        }
+                                        PcInputSetCapturedPort(player);
+                                        RefreshItems();
+                                        break;
+                                    }
+                                    case 40: {
+                                        i32 key = selected_player;
+                                        for (i32 attempt = 0; attempt < 2; ++attempt) {
+                                            PC_INPUT_CONFIG *config = runtime->FindConfig(1, ports[selected_player], key);
+                                            if (config) {
+                                                runtime->InstallConfig(config, ports[selected_player], selected_player, 1, selected_player);
+                                                runtime->ResolveAuxiliaryConflicts(selected_player, player_count);
+                                                deadzone[selected_player] = (f32)PcInputGetDeadzone(ports[selected_player]);
+                                                break;
+                                            }
+                                            if (++key == 2) {
+                                                key = 0;
+                                            }
+                                        }
+                                        break;
+                                    }
+                                    case 3:
+                                        release_frames = release_reset = 3;
+                                        PcInputResetMouseMotion();
+                                        capture_state = 2;
+                                        break;
+                                    case 1:
+                                        if (play_sound) {
+                                            play_sound(0);
+                                        }
+                                        phase = 3;
+                                        result = 2;
+                                        break;
+                                    case 0:
+                                        if (ports[selected_player] == -1) {
+                                            if (play_sound) {
+                                                play_sound(1);
+                                            }
+                                            phase = 3;
+                                        }
+                                        missing_binding = HasMissingBindings();
+                                        if (!missing_binding) {
+                                            result = 3;
+                                            phase = 3;
+                                            if (play_sound) {
+                                                play_sound(1);
+                                            }
+                                        } else if (play_sound) {
+                                            play_sound(6);
+                                        }
+                                        break;
+                                }
+                                break;
+                            case 0:
+                                if (!ItemAllowsBinding(row, row->selected, selected_player)) {
+                                    if (play_sound) {
+                                        play_sound(6);
+                                    }
+                                    break;
+                                }
+                                if (play_sound) {
+                                    play_sound(2);
+                                }
+                                release_frames = release_reset = 3;
+                                PcInputResetMouseMotion();
+                                capture_state = 1;
+                                break;
+                            case 2:
+                                if (!ItemAllowsBinding(row, row->selected, selected_player)) {
+                                    if (play_sound) {
+                                        play_sound(6);
+                                    }
+                                    break;
+                                }
+                                if (play_sound) {
+                                    play_sound(2);
+                                }
+                                release_frames = release_reset = 3;
+                                PcInputResetMouseMotion();
+                                if (ports[selected_player] >= 10 && ports[selected_player] < 14) {
+                                    capture_state = 4;
+                                    saved_keyboard_deadzone = keyboard_deadzone;
+                                } else {
+                                    saved_deadzone[selected_player] = deadzone[selected_player];
+                                    capture_state = 3;
+                                }
+                                break;
+                        }
+                    }
+                    break;
+                }
+            }
+            break;
+        }
+    }
+    for (i32 r = 0; r < row_count; ++r) {
+        PC_CONTROL_ITEM *item = rows[r].items;
+        for (i32 i = 0; i < rows[r].count; ++i, ++item) {
+            if (r == selected_row && i == rows[r].selected) {
+                item->pulse = (f32)(item->pulse + elapsed * 8.0);
+                if (item->pulse > 1.0f) {
+                    item->pulse = 1.0f;
+                }
+            } else if (item->pulse > 0.0f) {
+                item->pulse = (f32)(item->pulse - elapsed * 8.0);
+                if (item->pulse < 0.0f) {
+                    item->pulse = 0.0f;
+                }
+            }
+        }
+    }
+    return active;
+}
 
 extern "C" i32 PcInputCapturedPort(void);
 

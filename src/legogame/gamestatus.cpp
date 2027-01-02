@@ -1657,6 +1657,59 @@ void FUN_00479e90(STATUS_STAGE_s *stage, STATUSPACKET_s *packet) {
     NextStatusStage(packet);
 }
 
+void FUN_00479ef0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
+    f32 previous;
+    f32 end;
+    switch (stage->step) {
+        case 0:
+            stage->step_time = 0.0f;
+            stage->step = 1;
+            stage->step_duration = 4.0f;
+            break;
+        case 1:
+            SetDrawGoldBrick(packet, packet->current_gold_brick);
+            previous = stage->step_time;
+            stage->step_time += elapsed;
+            if (stage->step_time >= stage->step_duration) {
+                if (stage->type == 0x1a && packet->mission_state == 2) {
+                    *packet->score = packet->reward_score;
+                }
+                if (stage->type == 0x17 && packet->challenge_state == 2) {
+                    *packet->score = packet->reward_score;
+                }
+                NextStatusStage(packet);
+            } else if (previous < 0.5f && stage->step_time >= 0.5f) {
+                if (stage->type == 0x17 && packet->challenge_state == 3) {
+                    GameAudio_PlaySfx(0x3b, 0, 0, 0);
+                } else if (stage->type == 0x1a && packet->mission_state == 3) {
+                    GameAudio_PlaySfx(0x3b, 0, 0, 0);
+                } else {
+                    GameAudio_PlaySfx(0x34, 0, 0, 0);
+                }
+                NewStatusRumbleBuzz(-1, 0.6f, 0.0f, 0);
+            } else if (stage->type == 0x1a && packet->mission_state == 2) {
+                end = stage->step_duration - 0.75;
+                if (previous < end && stage->step_time >= end) {
+                    CoinTotalScale = 1.5f;
+                    NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
+                    PlaySfx("Shop_BuyCheat", 0);
+                } else if (stage->step_time >= 0.75f && stage->step_time < end) {
+                    PlaySfx("PickupCoin", 0);
+                }
+            } else if (stage->type == 0x17 && packet->challenge_state == 2) {
+                end = stage->step_duration - 0.75;
+                if (previous < end && stage->step_time >= end) {
+                    CoinTotalScale = 1.5f;
+                    NewStatusRumbleBuzz(-1, 0.0f, 0.1f, 0);
+                    PlaySfx("Shop_BuyCheat", 0);
+                } else if (stage->step_time >= 0.75f && stage->step_time < end) {
+                    PlaySfx("PickupCoin", 0);
+                }
+            }
+            break;
+    }
+}
+
 extern AREADATA_s *g_unk009c3cd4;
 extern i16 g_unk009c5120;
 extern i16 g_unk009c5110;

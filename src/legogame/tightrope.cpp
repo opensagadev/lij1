@@ -283,6 +283,396 @@ void TightRopes_EarlyUpdate(void *world_ptr, void *unused, f32 dt) {
     }
 }
 
+struct Unk64a100Vtx {
+    nuvec_s p; // 0x00
+    nuvec_s n; // 0x0c
+    u32 col;   // 0x18
+    f32 u;     // 0x1c
+    f32 v;     // 0x20
+};
+
+extern u16 *g_unk00939858;
+
+struct LEVEL_OBJECT_RUNTIME_s {
+    nuhspecial_s special; // 0x00
+    i16 platform_id;      // 0x0c
+    u8 active;            // 0x0e
+    u8 padf;              // 0x0f
+};
+
+extern i32 g_unk00933c68;
+extern i16 g_unk00934b74;
+extern "C" i32 LEGOACT_FALL;
+struct CHARLAYER_s;
+
+struct GAMECHARACTERDATA_s {
+    i32 (*make_layer_list)(struct CHARACTERMODEL_s *model, i16 *layers,
+                           u32 mask); // 0x00
+    CHARLAYER_s *layers;              // 0x04
+    char *layer_lookup;               // 0x08
+    char *names;                      // 0x0c
+    i32 name_count;                   // 0x10
+    u32 icon_special[3];              // 0x14
+    f32 wheel_front_x;                // 0x20
+    f32 wheel_front_z;                // 0x24
+    f32 wheel_back_x;                 // 0x28
+    f32 wheel_back_z;                 // 0x2c
+    i8 awkward_locator[4];            // 0x30
+    u8 awkward_type[4];               // 0x34
+    f32 awkward_radius[3];            // 0x38
+    u8 pad44[0x48 - 0x44];
+    f32 stop_speed;            // 0x48
+    f32 idle_speed;            // 0x4c
+    f32 tiptoe_speed;          // 0x50
+    f32 walk_speed;            // 0x54
+    f32 run_speed;             // 0x58
+    f32 backwards_factor;      // 0x5c
+    f32 air_gravity;           // 0x60
+    f32 hover_height;          // 0x64
+    f32 jump_speed;            // 0x68
+    f32 jump_duration;         // 0x6c
+    f32 jump_height;           // 0x70
+    f32 jump_2_speed;          // 0x74
+    f32 jump_2_duration;       // 0x78
+    f32 jump_2_height;         // 0x7c
+    f32 acceleration;          // 0x80
+    f32 hover_time;            // 0x84
+    f32 collision_radius;      // 0x88
+    f32 maxheadturn;           // 0x8c
+    f32 maxheadtilt;           // 0x90
+    f32 headrotrate;           // 0x94
+    f32 cloak_up_angle;        // 0x98
+    f32 cloak_down_angle;      // 0x9c
+    f32 viewrange;             // 0xa0
+    f32 heardistance;          // 0xa4
+    f32 max_viewheight;        // 0xa8
+    f32 min_viewheight;        // 0xac
+    f32 turn_rate;             // 0xb0
+    f32 high_speed_turn_rate;  // 0xb4
+    f32 speed_up_time;         // 0xb8
+    f32 slow_down_time;        // 0xbc
+    f32 jump_move_speed_scale; // 0xc0
+    f32 loop_height;           // 0xc4
+    f32 blobshadow_size;       // 0xc8
+    f32 weight;                // 0xcc
+    f32 stun_die_chance;       // 0xd0
+    f32 die_air_punch_chance;  // 0xd4
+    f32 banking;               // 0xd8
+    f32 banking2;              // 0xdc
+    u8 pade0[0x138 - 0xe0];
+    f32 thrust_draw_scale; // 0x138
+
+    union {
+        u32 flags13c; // 0x13c, ability bits (Condition_HasAbility)
+        u8 b13c;      // 0x13c low byte
+
+        struct {
+            u32 : 3;
+            u32 no_tiptoe : 1; // 0x13c bit 3
+            u32 : 3;
+            u32 dont_move_character : 1; // 0x13c bit 7
+            u32 : 4;
+            u32 b13c_12 : 1; // 0x13c bit 12
+            u32 : 8;
+            u32 four_point_suspension : 1; // 0x13c bit 21
+            u32 : 9;
+            u32 b13c_31 : 1; // 0x13c bit 31
+        };
+    }; // 0x13c
+
+    u32 abilities; // 0x140
+
+    union {
+        u32 flags144; // 0x144
+        u8 b144;      // 0x144 low byte
+
+        struct {
+            u8 pad144[2];
+            u8 b146; // 0x146
+        };
+
+        struct {
+            u32 : 3;
+            u32 b144_3 : 1; // 0x144 bit 3
+        };
+    }; // 0x144
+
+    union {
+        u32 flags148; // 0x148
+        u8 b148;      // 0x148 low byte
+
+        struct {
+            u32 : 29;
+            u32 on_rails : 1; // 0x148 bit 29
+        };
+    }; // 0x148
+
+    u32 layer_mask_special;     // 0x14c
+    u32 layer_mask;             // 0x150
+    u32 layer_mask_medium;      // 0x154
+    u32 layer_mask_low;         // 0x158
+    u32 layer_mask_dead;        // 0x15c
+    u32 ride_layers_off;        // 0x160
+    f32 mediumres_swapdist;     // 0x164
+    f32 lowres_swapdist;        // 0x168
+    u32 shadow_locators;        // 0x16c
+    u32 thrust_locators;        // 0x170
+    u32 splat_locators;         // 0x174
+    f32 ai_update_distance[4];  // 0x178
+    u8 ai_update_interval[4];   // 0x188
+    i16 sfx_misc[6];            // 0x18c
+    i16 sfx_punch_hit;          // 0x198
+    i16 sfx_beepbeep;           // 0x19a
+    i16 sfx_phobia;             // 0x19c
+    i16 s19e;                   // 0x19e
+    i16 weapon_model;           // 0x1a0
+    i16 default_items[5];       // 0x1a2
+    i16 rider_action;           // 0x1ac
+    u16 coin_value;             // 0x1ae
+    i8 weapon_locator[4];       // 0x1b0
+    i8 weapon_shoot_locator[4]; // 0x1b4
+    i8 streak_joints[4][2];     // 0x1b8
+    i8 hand_locators[2];        // 0x1c0
+    i8 grapple_locator[2];      // 0x1c2
+    i8 shield_locator;          // 0x1c4
+    i8 head_locator;            // 0x1c5
+    i8 collision_locator;       // 0x1c6
+    i8 thingy_locator;          // 0x1c7
+    i8 helmet_locator;          // 0x1c8
+    i8 hat_locator;             // 0x1c9
+    i8 throw_locator;           // 0x1ca
+    i8 ride_locator;            // 0x1cb
+    i8 poo_locator;             // 0x1cc
+
+    union {
+        i8 movement_type; // 0x22b
+        u8 hover_fall_mode;
+    }; // 0x1cd
+
+    u8 wheel_pivot;    // 0x1ce
+    u8 pad1cf;         // 0x1cf
+    u8 phobias;        // 0x1d0
+    u8 chatter_delay;  // 0x1d1
+    i8 security_guard; // 0x1d2
+    u8 layer_count;    // 0x1d3
+};
+struct CHARACTERANIM_s;
+
+struct CHARACTERDATA {
+    i32 name_id; // 0x00
+
+    union {
+        u32 model_flags; // 0x04
+        u8 b4;           // 0x04 low byte
+
+        struct {
+            u32 : 5;
+            u32 protocol : 1; // 0x04 bit 5
+            u32 : 7;
+            u32 vehicle : 1; // 0x04 bit 13
+            u32 : 5;
+            u32 untargetable : 1; // 0x04 bit 19
+        };
+    }; // 0x04
+
+    char *dir;                             // 0x08
+    char *file;                            // 0x0c
+    CHARACTERANIM_s *animations;           // 0x10
+    i16 animation_count;                   // 0x14
+    i16 icon_model;                        // 0x16
+    void (*move_fn)(GameObject_s *object); // 0x18
+    void *animate_fn;                      // 0x1c
+    void *post_animate_fn;                 // 0x20
+    GAMECHARACTERDATA_s *game_character;   // 0x24
+    void *effects;                         // 0x28
+    f32 scaled_radius;                     // 0x2c
+    f32 collision_radius;                  // 0x30
+    f32 bottom;                            // 0x34
+    f32 top;                               // 0x38
+    f32 model_scale;                       // 0x3c
+    u32 ai_path_capabilities;              // 0x40
+    u32 extra_flags;                       // 0x44
+};
+
+void MtxCalcCheapFaceY(f32 *m, f32 *pos);
+extern nuvec_s g_unk0093b7a4;
+extern f32 g_unk0093985c;
+
+struct APIDEBRISENTRY_s {
+    i32 effect;      // 0x00
+    char name[0x10]; // 0x04
+};
+
+struct APIDEBRISSYS_s {
+    i32 named_count;           // 0x00
+    i32 capacity;              // 0x04
+    APIDEBRISENTRY_s *entries; // 0x08
+};
+
+extern i32 g_unk00939944;
+struct RndrVtx3d_s;
+extern "C" i32 NuRndrLine3d(struct RndrVtx3d_s *vertices, void *material, void *matrix);
+struct Unk649e10Mtl;
+extern "C" i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix, void *material);
+
+extern i32 g_unk00933c6c;
+extern i32 g_unk00933c70;
+extern i16 g_unk009349c0;
+
+// from lb1 gameapi/unk_00649750.cpp
+void FUN_0062faa0(void *world_ptr, void *unused0, f32 unused1) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    Unk64a100Vtx strip[132];
+    Unk64a100Vtx line[66];
+    nuvec_s *pos[64];
+    f32 dist[64];
+    numtx_s mtx;
+
+    nuvec_s d;
+    nuvec_s h;
+    i32 k;
+    i32 idx;
+    i32 draw_line = 0;
+    TIGHTROPE *rope = world->tightropes;
+    if (rope == NULL) {
+        return;
+    }
+    for (idx = 0; idx < 66; idx++) {
+        line[idx].col = 0xffffffff;
+    }
+    for (i32 i = 0; i < world->tightrope_count; i++, rope++) {
+        for (k = 0; k < 2; k++) {
+            if (rope->visible || (rope->b56 != 0 && k < 1)) {
+                i32 id = (i16)((&rope->b54)[k] != 0 ? g_unk00939858[1] : g_unk00939858[0]);
+                if (id != -1) {
+                    if (((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[id].active != 0) {
+                        NuMtxSetRotationX(&mtx, (&rope->s4c)[k]);
+                        NuMtxRotateY(&mtx, (&rope->s50)[k]);
+                        NuMtxTranslate(&mtx, &(&rope->position)[k]);
+                        NuSpecialDrawAt(&((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[id].special, &mtx);
+                    }
+                }
+            }
+        }
+        if (!(rope->active && rope->visible)) {
+            continue;
+        }
+        i32 n = 0;
+        if (g_unk00933c68 != -1 && g_unk00933c6c != -1 && g_unk00933c70 != -1) {
+            GameObject_s *o = Obj;
+            for (idx = 0; idx < HIGHGAMEOBJECT; idx++, o++) {
+                if ((o->flags1fc & 1) && (o->flags1fc & 0x1000) &&
+                    (o->b9db == g_unk00933c68 || o->b9db == g_unk00933c6c || o->b9db == g_unk00933c70) &&
+                    (g_unk00934b74 == -1 || o->s9d0 != g_unk00934b74) && (g_unk009349c0 == -1 || o->s9d0 != g_unk009349c0) &&
+                    ((struct TIGHTROPE_s *)o->techno) == rope) {
+                    pos[n] = (o->p54->p24->flags13c & 0x80000) ? &o->lower_position : &o->upper_position;
+                    dist[n] = NuVecDist(pos[n], &rope->position, NULL);
+                    n++;
+                    if (n == 64) {
+                        break;
+                    }
+                }
+            }
+        }
+        if (n > 1) {
+            for (i32 pass = 0; pass < n - 1; pass++) {
+                for (i32 k = 0; k < n - 1; k++) {
+                    if (dist[k] > dist[k + 1]) {
+                        nuvec_s *tp = pos[k];
+                        f32 td = dist[k];
+                        pos[k] = pos[k + 1];
+                        pos[k + 1] = tp;
+                        dist[k] = dist[k + 1];
+                        dist[k + 1] = td;
+                    }
+                }
+            }
+        }
+        NuVecSub(&d, &rope->end, &rope->position);
+        f32 u = 0.0f;
+        f32 step = NuVecMag(&d) / 0.1f;
+        NuVecScale(&h, &d, 0.5f);
+        NuVecNorm(&h, &h);
+        MtxCalcCheapFaceY(&mtx.m00, &h.x);
+        NuVecMtxTransform(&h, &g_unk0093b7a4, &mtx);
+        NuVecNorm(&h, &h);
+        NuVecScale(&d, &h, g_unk0093985c);
+
+        NuVecAdd(&strip->p, &(&rope->position)[rope->appear > 0.0 ? 1 : 0], &d);
+        strip->n.x = 0.0f;
+        strip->n.y = 0.0f;
+        strip->n.z = -1.0f;
+        strip->col = 0xffffffff;
+        strip->u = strip->v = 0.0f;
+        NuVecSub(&strip[1].p, &(&rope->position)[rope->appear > 0.0 ? 1 : 0], &d);
+        strip[1].n.x = 0.0f;
+        strip[1].n.y = 0.0f;
+        strip[1].n.z = -1.0f;
+        strip[1].col = 0xffffffff;
+        strip[1].u = 0.0f;
+        strip[1].v = 1.0f;
+        idx = 2;
+        for (k = 0; k < n; k++) {
+            u += step;
+            NuVecAdd(&strip[idx].p, pos[k], &d);
+            strip[idx].n.x = 0.0f;
+            strip[idx].n.y = 0.0f;
+            strip[idx].n.z = -1.0f;
+            strip[idx].u = u;
+            strip[idx].v = 0.0f;
+            strip[idx].col = 0xffffffff;
+            idx++;
+            NuVecSub(&strip[idx].p, pos[k], &d);
+            strip[idx].n.x = 0.0f;
+            strip[idx].n.y = 0.0f;
+            strip[idx].n.z = -1.0f;
+            strip[idx].u = u;
+            strip[idx].v = 1.0f;
+            strip[idx].col = 0xffffffff;
+            idx++;
+        }
+        u += step;
+        if (rope->appear > 0.0) {
+            NuVecSub(&h, &rope->position, &rope->end);
+            step = 1.0f - rope->appear;
+            NuVecAddScale(&h, &rope->end, &h, step);
+
+            NuVecAdd(&strip[idx].p, &h, &d);
+            NuVecSub(&strip[idx + 1].p, &h, &d);
+            AddVariableShotDebrisEffect(((struct APIDEBRISSYS_s *)WORLD->game_debris_sys)->entries[g_unk00939944].effect, &h, 8, 0, 0);
+        } else {
+            NuVecAdd(&strip[idx].p, &rope->end, &d);
+            NuVecSub(&strip[idx + 1].p, &rope->end, &d);
+        }
+        strip[idx].n.x = 0.0f;
+        strip[idx].n.y = 0.0f;
+        strip[idx].n.z = -1.0f;
+        strip[idx].col = 0xffffffff;
+        strip[idx].u = u;
+        strip[idx].v = 0.0f;
+        idx++;
+        strip[idx].n.x = 0.0f;
+        strip[idx].n.y = 0.0f;
+        strip[idx].n.z = -1.0f;
+        strip[idx].col = 0xffffffff;
+        strip[idx].u = u;
+        strip[idx].v = 1.0f;
+        // The line rope of older games is switched off here, which leaves its colour
+        // loop above and the stack space of `line`.
+        if (draw_line) {
+            line->p = rope->position;
+            for (k = 0; k < n; k++) {
+                line[k + 1].p = *pos[k];
+            }
+            line[n + 1].p = rope->end;
+            for (k = 0; k <= n; k++) {
+                NuRndrLine3d((struct RndrVtx3d_s *)&line[k], (struct Unk649e10Mtl *)g_unk00ad2920, NULL);
+            }
+        }
+        NuRndrTriStrip3dClip(strip, n * 2 + 4, &numtx_identity, (struct Unk649e10Mtl *)g_unk00ad2920);
+    }
+}
+
 // from lb1 gameapi/unk_00649780.cpp
 void TightRope_Activate(GIZMO *gizmo, i32 active) {
     if (gizmo != NULL && gizmo->object != NULL) {
