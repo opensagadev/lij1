@@ -798,6 +798,7 @@ address,symbol,size,ctype,unit
 0x00402077,@ILT+4210(?FUN_00513df0@@YAXPAUWORLDINFO_s@@@Z),5,,
 0x00402081,@ILT+4220(?FUN_00513c90@@YAXPAUWORLDINFO_s@@@Z),5,,
 0x00402086,@ILT+4225(?FUN_0042fd50@@YAXXZ),5,,
+0x0040208b,@ILT+4230(?FUN_004dcc40@@YAHXZ),5,,
 0x00402090,@ILT+4235(?FUN_00477d80@@YAXPAUSTATUS_STAGE_s@@PAUSTATUSPACKET_s@@M@Z),5,,
 0x00402095,@ILT+4240(?Signals_FindNearest@@YAPAUSIGNAL_s@@PAUWORLDINFO_s@@PAUnuvec_s@@PAUGameObject_s@@PAM@Z),5,,
 0x0040209a,@ILT+4245(?HatTimerUpdate@@YAXPAUGameObject_s@@@Z),5,,
@@ -7776,8 +7777,7 @@ address,symbol,size,ctype,unit
 0x005bb030,_HandleStillRender,621,,legoapi/screen.cpp
 0x005bb2a0,_DrawFadeScreenWipe,482,,legoapi/screen.cpp
 0x005bb490,_NoRender,159,,legoapi/screen.cpp
-0x005bb530,?FinishLoop@@YAXH@Z,,,
-0x005bb530,_FinishLoop,,,
+0x005bb530,?FinishLoop@@YAXH@Z,520,,gameapi/screen_unk.cpp
 0x005bb740,?FadeLoop@@YAXPADHMP6AXM@Z@Z,591,,gameapi/screen_unk.cpp
 0x005bb990,?Unk_005bb990@@YAXXZ,1,,gameapi/screen_unk.cpp
 0x005bb9a0,gameapi/unk_005bb9c0.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
@@ -8146,7 +8146,7 @@ address,symbol,size,ctype,unit
 0x005cdde0,??1NETMESSAGE_DATA@@QAE@XZ,1,,gameapi/bolts_unk.cpp
 0x005cddf0,?Write@NETMESSAGE@@QAEXPBXHH@Z,132,,gameapi/bolts_unk.cpp
 0x005cde80,?Read@NETMESSAGE@@QAEXPAXHH@Z,107,,gameapi/bolts_unk.cpp
-0x005cdef0,gameapi/bolts_unk.cpp:?Bolt_HitPlatformPrivate@@YAHPAUbolt_s@@PAE@Z,,,
+0x005cdef0,gameapi/bolts_unk.cpp:?Bolt_HitPlatformPrivate@@YAHPAUbolt_s@@PAE@Z,489,,
 0x005ce0e0,gameapi/bolts_unk.cpp:?Bolt_HitBlowupPrivate@@YAHPAUbolt_s@@PAUnuvec_s@@11MPAE@Z,228,,
 0x005ce1d0,?Bolt_HitGameObjectRC@@YAXAAUNETMESSAGE@@@Z,2674,,gameapi/bolts_unk.cpp
 0x005cec50,?Bolts_Draw@@YAXPAUWORLDINFO_s@@@Z,667,,gameapi/bolts_unk.cpp

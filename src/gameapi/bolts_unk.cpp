@@ -1402,7 +1402,7 @@ extern "C" {
     }
 }
 
-i32 GizmoSys_BoltHitPlat(GIZMOSYS_s *gizmo_sys, void *world, bolt_s *bolt_, unsigned char *hit);
+i32 GizmoSys_BoltHitPlat(GIZMOSYS_s *gizmo_sys, void *world, struct BOLT_s *bolt, unsigned char *hit);
 GIZMOBLOWUP_s *GizmoBlowUp_FindFromPlatID(WORLDINFO_s *world, i32 platform_id);
 extern i32 g_unk00ac9390;
 i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 damage, GameObject_s *obj, i32 flag);
@@ -1413,13 +1413,10 @@ void GameCam_HitJudder(void);
 extern "C" i32 StartupGameFlag0;
 
 // from lb1 gameapi/bolts_unk.cpp
-// from lb1 gameapi/bolts_unk.cpp
 static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
     BoltBlowup_s *blowup;
     BoltOwner_s *owner;
     i32 found = 0;
-    BoltTypeKw_s *type;
-    i32 dmg;
     u32 tflags;
     i16 sfx = bolt->type->sfx_hit;
 
@@ -1429,7 +1426,7 @@ static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
         GameAudio_PlaySfx(0x31, &bolt->position, 0, 0);
     }
     if ((bolt->hit_flags & 0x800) != 0 &&
-        GizmoSys_BoltHitPlat((GIZMOSYS_s *)(*(void **)((u8 *)WORLD + 0x2ad8)), ((BTWorld_s *)WORLD), (bolt_s *)bolt, processed) != 0) {
+        GizmoSys_BoltHitPlat(((BTWorld_s *)WORLD)->gizmo_sys_2ad8, WORLD, (BOLT_s *)bolt, processed) != 0) {
         return 1;
     }
     blowup = (BoltBlowup_s *)GizmoBlowUp_FindFromPlatID((WORLDINFO_s *)WORLD, bolt->hit_platform);
@@ -1446,14 +1443,13 @@ static i32 Bolt_HitPlatformPrivate(BOLT *bolt, u8 *processed) {
             if (StartupGameFlag0 != 0 && (tflags & 0x42) != 0 && (bolt->type->flags & 0x200000000ULL) == 0) {
                 return 0;
             }
-            type = bolt->type;
+            BoltTypeKw_s *type = bolt->type;
             if ((type->flags & 0x400000000ULL) != 0) {
-                dmg = type->damage;
-                GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 1, 0xe, dmg, 0, 1);
-            } else if (GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 1, 3, dmg = type->damage, 0, 1) == 0) {
-                return 1;
-            }
-            if (bolt->owner != 0) {
+                GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 1, 0xe, type->damage, 0, 1);
+                if (bolt->owner != 0) {
+                    NewRumble(*(nupad_s **)((BoltOwner_s *)bolt->owner)->pad1114, 0.4f, 0);
+                }
+            } else if (GizmoBlowupBlowup((GIZMOBLOWUP_s *)blowup, 1, 3, type->damage, 0, 1) != 0 && bolt->owner != 0) {
                 NewRumble(*(nupad_s **)((BoltOwner_s *)bolt->owner)->pad1114, 0.4f, 0);
             }
             return 1;
