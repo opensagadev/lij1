@@ -89,7 +89,7 @@ i32 NuSysDirRead(i32 dir, NUSYSDIRENTRY_s *entry);
 // --- NuFile directory API over NuSysDir
 // ---------------------------------------
 
-// The fields of nupad_gen.cpp's NUFILEDEVICE these use.
+// The fields of nucore_includes.cpp's NUFILEDEVICE these use.
 struct NUFILEDEVICE {
     i32 id; // 0x0, 1 = no directories (NuFileOpenDir returns 0x1000), 2 = ";1"
     u8 pad4[0x22c - 4];
