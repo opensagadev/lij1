@@ -1,12 +1,46 @@
-// legogame/game_deb_unk.cpp: ported from lb1.
+// legogame/game_deb_unk.c: ported from lb1.
 
-#include "lb1/gameapi/gameapi_types.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/numtx_api.h"
 #include <stddef.h>
 #include <string.h>
 
 #include "lb1/nu2api/numusic/debris_types.h"
+#include "lb1/nu2api/nu3d/nuhspecial.h"
+
+typedef struct nugscn_s NUGSCN;
+
+typedef struct edanim_param_s { // size 0x2d4
+    i32 instance_id;            // 0x000
+    i32 effect_count;           // 0x004
+    i32 sound_count;            // 0x008
+    i32 control_mode;           // 0x00c
+    i32 control_switch;         // 0x010
+    f32 control_distance;       // 0x014
+    f32 switch_delay;           // 0x018
+    char effect_names[8][16];   // 0x01c
+    i32 effect_ids[8];          // 0x09c
+    i32 effect_intervals[8];    // 0x0bc
+    i32 effect_flags[8];        // 0x0dc
+    f32 effect_positions[8][3]; // 0x0fc
+    i16 effect_angles[8];       // 0x15c
+    i16 effect_angle_ranges[8]; // 0x16c
+    f32 previous_time;          // 0x17c
+    char sound_names[8][16];    // 0x180
+    i32 sound_ids[8];           // 0x200
+    i32 sound_flags[8];         // 0x220
+    f32 sound_values[8];        // 0x240
+    NUVEC sound_positions[8];   // 0x260
+    i32 platform_id;            // 0x2c0
+    f32 bounce_impulse;         // 0x2c4
+    f32 bounce_spring;          // 0x2c8
+    f32 bounce_damping;         // 0x2cc
+    i8 page;                    // 0x2d0
+    u8 unknown_2d1[3];          // 0x2d1
+} EDANIM_PARAM;
+
+extern EDANIM_PARAM AnimParams[64];
+extern i32 edanim_nearest_param_id;
 
 typedef struct debris_info_s debinftype;
 
@@ -22,18 +56,22 @@ extern debinftype **debtab;
 extern i32 edpp_page_used[8];
 
 // from saga legoapi/render/fx/game_deb.cpp
-extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page) {
+i32 LookupDebrisEffectPageOnly(char *name, char page) {
+    i32 i;
+
     if (name == NULL) {
         return -1;
     }
     if ((u8)page <= 7 && edpp_page_used[page] != 0) {
-        for (i32 i = 1; i < debinf_count; ++i) {
+        i32 i;
+
+        for (i = 1; i < debinf_count; ++i) {
             if (debtab[i] != NULL && debtab[i]->page == (u8)page && NuStrICmp(debtab[i]->name, name) == 0) {
                 return i;
             }
         }
     }
-    for (i32 i = 1; i < debinf_count; ++i) {
+    for (i = 1; i < debinf_count; ++i) {
         if (debtab[i] != NULL && ((debtab[i]->page == 0 && edpp_page_used[0] != 0) || (debtab[i]->page == 1 && edpp_page_used[1] != 0)) &&
             NuStrICmp(debtab[i]->name, name) == 0) {
             return i;
@@ -42,20 +80,16 @@ extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page) {
     return -1;
 }
 
-#include "lb1/nu2api/nu3d/nuspecial.h"
-
-#include "lb1/nu2api/nu3d/nugscn_unk.h"
-
 // TCS layout, from saga-pc gameapi/edtools/edanim_internal.h
 
-extern "C" nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
+NUVEC *NuSpecialGetPos(struct nuhspecial_s *sp);
 
-extern "C" void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
+void NuGScnGetSpecial(struct nuhspecial_s *, NUGSCN *, i32);
 extern NUGSCN *edanim_page_scene[8];
 
 NUVEC *edmainQueryLocVec(void);
 extern struct debris_key_s *debkeydata;
-extern nuvec_s *g_cameraEmitterPos;
+extern NUVEC *g_cameraEmitterPos;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -63,13 +97,13 @@ i32 LookupDebrisEffect(char *name) {
     return LookupDebrisEffectPage(name, 0);
 }
 
-extern nuvec_s *g_cameraEmitterPos;
+extern NUVEC *g_cameraEmitterPos;
 
 void Unk_SetGlobal_005561a0(i32 v) {
-    g_cameraEmitterPos = (nuvec_s *)v;
+    g_cameraEmitterPos = (NUVEC *)v;
 }
 
-f32 CameraEmitterDistance(nuvec_s *pos) {
+f32 CameraEmitterDistance(NUVEC *pos) {
     if (g_cameraEmitterPos == NULL) {
         return 0.0f;
     }
@@ -272,13 +306,6 @@ i32 DebrisSingleTorusCollisionCheckScaleYFlag(i32 key_index, NUVEC *position, f3
     return (dy * dy) + (dx * dx) + dz * dz < (radius + horizontal_radius) * (radius + horizontal_radius);
 }
 
-struct TorusCollData {
-    i32 key_index;
-    u32 flags;
-};
-
-extern TorusCollData *toruscolldata;
-
 // from saga-pc gameapi/gameliball.cpp
 i32 DebrisTorusCollisionCheckScaleYFlag(NUVEC *position, f32 radius, f32 y_scale, u8 flags) {
     i32 i;
@@ -365,13 +392,6 @@ i32 DebrisSingleCollisionCheckScaleYFlag(i32 key_index, NUVEC *position, f32 rad
     return 0;
 }
 
-struct SphereCollEntry {
-    i32 key_index;
-    u32 flags;
-};
-
-extern SphereCollEntry *spherecolldata;
-
 i32 DebrisCollisionCheckScaleYFlag(NUVEC *position, f32 radius, f32 y_scale, u8 flags) {
     i32 i;
     for (i = 0; i < numspherecolldata; ++i) {
@@ -411,14 +431,15 @@ extern i32 g_unk00a0a434;
 i32 FUN_00556cf0(void) {
     return g_unk00a0a434 > 0;
 }
-struct DebrisGlassMtl;
+
+typedef struct DebrisGlassMtl DebrisGlassMtl;
 static DebrisGlassMtl *DebrisGlassCopyMaterial = 0;
 static i32 DebrisGlassInitialized = 0;
-struct MtlFlags;
+typedef struct MtlFlags MtlFlags;
 
-extern "C" void NuMtlDestroy(MtlFlags *material);
+void NuMtlDestroy(MtlFlags *material);
 
-extern "C" void NuTexDestroy(i32 tex_id);
+void NuTexDestroy(i32 tex_id);
 extern i32 debris_rt;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -445,7 +466,7 @@ void Unk_00556d60(void) {
 
 extern i32 debrisseed;
 
-struct DebrisGlassAttribs {
+typedef struct DebrisGlassAttribs {
     u32 alpha_mode : 4;    // 0x000:0
     u32 filter_mode : 2;   // 0x000:4
     u32 mip_mode : 2;      // 0x000:6
@@ -458,7 +479,7 @@ struct DebrisGlassAttribs {
     u32 alpha_write : 1;   // 0x000:19
     u32 alpha_test : 3;    // 0x000:20
     u32 alpha_ref : 8;     // 0x000:23
-};
+} DebrisGlassAttribs;
 
 struct DebrisGlassMtl {
     char pad0[0x40];
@@ -475,11 +496,11 @@ extern i32 PS2_REZ_H;
 extern f32 DebrisGlassU1;
 extern f32 DebrisGlassV1;
 
-extern "C" i32 NuPower2(i32 value);
+i32 NuPower2(i32 value);
 
-numtl_s *NuMtlCreateEx(i32 count, u32 plane);
+struct numtl_s *NuMtlCreateEx(i32 count, u32 plane);
 
-extern "C" void NuMtlUpdate(numtl_s *mtl);
+void NuMtlUpdate(struct numtl_s *mtl);
 
 void DebrisGlassInit(void) {
     DebrisGlassMtl *material;
@@ -508,12 +529,12 @@ void DebrisGlassInit(void) {
         material->attribs.lighting = 2; // NUMTL_LIGHTING_NONE
         material->attribs.vertex_colour = 1;
         material->texture_id = 1;
-        NuMtlUpdate((numtl_s *)material);
+        NuMtlUpdate((struct numtl_s *)material);
     }
     DebrisGlassInitialized = 1;
 }
 
-extern "C" void DebrisSetSeed(i32 v) {
+void DebrisSetSeed(i32 v) {
     debrisseed = v;
 }
 
@@ -556,16 +577,18 @@ void Unk_SetGlobal_00556ee0(i32 v) {
 void Unk_00556ef0(void) {
 }
 
-extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
+char *NuSpecialGetName(struct nuhspecial_s *sp);
 
-extern "C" int NuStrNICmp(const char *a, const char *b, int n);
+int NuStrNICmp(const char *a, const char *b, int n);
 
 i32 NuGScnNumSpecials(NUGSCN *);
 
 i32 NuGScnFindSpecialByName(char *name, NUGSCN *scene) {
     if (scene != NULL) {
-        for (i32 i = 0; i < NuGScnNumSpecials(scene); i++) {
-            nuhspecial_s special;
+        i32 i;
+
+        for (i = 0; i < NuGScnNumSpecials(scene); i++) {
+            struct nuhspecial_s special;
             NuGScnGetSpecial(&special, scene, i);
             if (NuStrNICmp(NuSpecialGetName(&special), name, 0x13) == 0) {
                 return i;
@@ -578,7 +601,7 @@ i32 NuGScnFindSpecialByName(char *name, NUGSCN *scene) {
 // from saga-pc gameapi/gameliball.cpp
 float edanimPlayerAnimDistance(i32 parameter_index) {
     if (edmainQueryLocVec() != NULL) {
-        nuhspecial_s special;
+        struct nuhspecial_s special;
         NuGScnGetSpecial(&special, edanim_page_scene[AnimParams[parameter_index].page], AnimParams[parameter_index].instance_id);
         return NuVecDist(NuSpecialGetPos(&special), edmainQueryLocVec(), NULL);
     }
@@ -592,7 +615,7 @@ extern NUVEC edanim_cam_pos;
 
 // from saga-pc gameapi/gameliball.cpp
 void edanimDetermineNearestAnim(f32 distance) {
-    nuhspecial_s special;
+    struct nuhspecial_s special;
     NUVEC delta;
     f32 candidate;
     i32 i;
@@ -632,8 +655,8 @@ extern i32 edanim_nearest_particle;
 
 // from saga-pc gameapi/gameliball.cpp (edanimDetermineNearestParticle)
 void edanimDetermineNearestParticle(f32 distance) {
-    nuhspecial_s special;
-    nuvec_s *base_position;
+    struct nuhspecial_s special;
+    NUVEC *base_position;
     NUVEC delta;
     NUVEC world_position;
     f32 length;
@@ -671,8 +694,8 @@ extern i32 edanim_nearest_sound;
 
 // from saga-pc gameapi/gameliball.cpp (edanimDetermineNearestSound)
 void edanimDetermineNearestSound(f32 distance) {
-    nuhspecial_s special;
-    nuvec_s *base_position;
+    struct nuhspecial_s special;
+    NUVEC *base_position;
     NUVEC delta;
     NUVEC world_position;
     f32 length;
@@ -719,7 +742,7 @@ void edanimFreeParam(i32 index) {
 
 // from saga-pc gameapi/gameliball.cpp
 void edanimSoundPlace(i32 sound_index, NUVEC *position) {
-    nuhspecial_s special;
+    struct nuhspecial_s special;
     NuGScnGetSpecial(&special, ((NUGSCN *)edbits_base_scene), edanim_nearest);
     NuVecSub(&AnimParams[edanim_nearest_param_id].sound_positions[sound_index], position, NuSpecialGetPos(&special));
 }
@@ -741,7 +764,7 @@ void edanimSoundDestroy(i32 parameter_index, i32 sound_index) {
 
 // from saga-pc gameapi/gameliball.cpp
 void edanimParticlePlace(i32 particle_index, NUVEC *position) {
-    nuhspecial_s special;
+    struct nuhspecial_s special;
     NuGScnGetSpecial(&special, ((NUGSCN *)edbits_base_scene), edanim_nearest);
     NuVecSub((NUVEC *)AnimParams[edanim_nearest_param_id].effect_positions[particle_index], position, NuSpecialGetPos(&special));
     AnimParams[edanim_nearest_param_id].effect_angles[particle_index] = edanim_emitrotz;
@@ -766,7 +789,7 @@ void edanimParticleCreate(NUVEC *position) {
 
 extern i32 edanim_page_on[8];
 
-extern "C" void edanimStopPage(i32 page) {
+void edanimStopPage(i32 page) {
     edanim_page_on[page] = 0;
 }
 
@@ -776,7 +799,9 @@ extern i32 g_unk00a0a33c[8];
 // name is a pairing hint (saga-pc-guess): verify
 // from saga legoapi/render/core/gameliball.cpp
 void edanimParticleDestroy(i32 parameter_index, i32 particle_index) {
-    for (i32 index = particle_index; index < AnimParams[parameter_index].effect_count - 1; ++index) {
+    i32 index;
+
+    for (index = particle_index; index < AnimParams[parameter_index].effect_count - 1; ++index) {
         AnimParams[parameter_index].effect_ids[index] = AnimParams[parameter_index].effect_ids[index + 1];
         AnimParams[parameter_index].effect_intervals[index] = AnimParams[parameter_index].effect_intervals[index + 1];
         AnimParams[parameter_index].effect_flags[index] = AnimParams[parameter_index].effect_flags[index + 1];
@@ -786,10 +811,10 @@ void edanimParticleDestroy(i32 parameter_index, i32 particle_index) {
     --AnimParams[parameter_index].effect_count;
 }
 
-struct EdSlotAtlb1x_561_450 {
+typedef struct EdSlotAtlb1x_561_450 {
     i32 id;
     char pad4[0x2d4 - 4];
-};
+} EdSlotAtlb1x_561_450;
 
 i32 edanim_page_on[8] = {0};
 
@@ -811,14 +836,14 @@ void edanimParamReset(void) {
     }
 }
 
-extern "C" void edanimStartPage(i32 page) {
+void edanimStartPage(i32 page) {
     if (edanim_page_used[page] != 0 && g_unk00a0a33c[page] != 0 && edanim_page_on[page] == 0) {
         edanim_page_on[page] = 1;
     }
 }
 
 // from saga-pc gameapi/gameliball.cpp
-extern "C" void edanimStartAllPages(void) {
+void edanimStartAllPages(void) {
     i32 page;
     for (page = 0; page < 8; ++page) {
         edanimStartPage(page);

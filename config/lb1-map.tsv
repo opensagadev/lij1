@@ -510,15 +510,15 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 00000000	358	none	0.000	00533a80			batman/pc/openautomate_unk.cpp	oaInit
 00000000	32	none	0.000	00536140			batman/pc/nusound.cpp	NuSoundMgrUnk00536140
 00000000	32	none	0.000	00536160			batman/pc/nusound.cpp	NuSoundMgrUnk00536160
-00000000	63	none	0.000	0055bb80			nu2api/numusic/sfx_unk.cpp	FUN_0055bb80
-00000000	25	none	0.000	0055bbc0			nu2api/numusic/sfx_unk.cpp	FUN_0055bbc0
-00000000	56	none	0.000	0055bbe0			nu2api/numusic/sfx_unk.cpp	DebrisInfoLock
-00000000	22	none	0.000	0055bc20			nu2api/numusic/sfx_unk.cpp	FUN_0055bc20
-00000000	83	none	0.000	0055d220			nu2api/numusic/sfx_unk.cpp	RemoveParticleChunkFromRenderStack
+00000000	63	none	0.000	0055bb80			nu2api/numusic/sfx_unk.c	FUN_0055bb80
+00000000	25	none	0.000	0055bbc0			nu2api/numusic/sfx_unk.c	FUN_0055bbc0
+00000000	56	none	0.000	0055bbe0			nu2api/numusic/sfx_unk.c	DebrisInfoLock
+00000000	22	none	0.000	0055bc20			nu2api/numusic/sfx_unk.c	FUN_0055bc20
+00000000	83	none	0.000	0055d220			nu2api/numusic/sfx_unk.c	RemoveParticleChunkFromRenderStack
 00000000	928	none	0.000	00572f70			gameapi/gamelib/terrain.c	TerrainPolyEdge
-00000000	1135	none	0.000	0057d8b0			gameapi/sfx_unk.cpp	AddDebrisEffect
-00000000	110	none	0.000	0057fa50			gameapi/parts_unk.cpp	FUN_0057fa50
-00000000	382	none	0.000	00581b20			gameapi/parts_unk.cpp	FUN_00581b20
+00000000	1135	none	0.000	0057d8b0			gameapi/sfx_unk.c	AddDebrisEffect
+00000000	110	none	0.000	0057fa50			gameapi/parts_unk.c	FUN_0057fa50
+00000000	382	none	0.000	00581b20			gameapi/parts_unk.c	FUN_00581b20
 00000000	384	none	0.000	0058a470			gameapi/unk_0058b6d0.cpp	EdRefFog::GetMemberData
 00000000	652	none	0.000	0058a5f0			gameapi/unk_0058b6d0.cpp	EdRefFog::SetMemberData
 00000000	81	none	0.000	0058b970			gameapi/unk_0058b6d0.cpp	FUN_0058b970
@@ -891,19 +891,19 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 00000000	237	none	0.000	00674140			gameapi/unk_00671b30.cpp	Cls00674140::Fn
 00000000	485	none	0.000	00674230			gameapi/unk_00671b30.cpp	Cls00674230::Fn
 00000000	547	none	0.000	00674610			gameapi/unk_00671b30.cpp	Cls00674610::Fn
-00000000	518	none	0.000	006754c0			gameapi/sfx_unk.cpp	CharPivot_Init
-00000000	1851	none	0.000	00675b60			gameapi/sfx_unk.cpp	FUN_00675b60
+00000000	518	none	0.000	006754c0			gameapi/sfx_unk.c	CharPivot_Init
+00000000	1851	none	0.000	00675b60			gameapi/sfx_unk.c	FUN_00675b60
 00000000	35	none	0.000	006762c0			gameapi/unk_006762a0.cpp	PlayerIdToGameObj
 00000000	76	none	0.000	00678e00			batman/unk_00679840.cpp	WorldMapBase::SetAreaOpenComplete
 00000000	157	none	0.000	00678e50			batman/unk_00679840.cpp	WorldMapBase::GetTotalDistance
-00000000	198	none	0.000	00678ef0			gameapi/sfx_unk.cpp	WorldMapBase::InitializeLevel
+00000000	198	none	0.000	00678ef0			gameapi/sfx_unk.c	WorldMapBase::InitializeLevel
 00000000	324	none	0.000	00679170			batman/unk_00679840.cpp	WorldMapBase::Unk00679170
 00000000	202	none	0.000	006793f0			batman/unk_00679840.cpp	WorldMapBase::UpdateLocationNodesScale
 00000000	36	none	0.000	00679510			batman/unk_00679840.cpp	IsBonusArea
 00000000	210	none	0.000	006796e0			batman/unk_00679840.cpp	WorldMapBase::GetBounds
 00000000	70	none	0.000	006797c0			batman/unk_00679840.cpp	WorldMapBase::GetLastCompletedLocationId
 00000000	39	none	0.000	00679810			batman/unk_00679840.cpp	WorldMapBase::parse_worldmap_start
-00000000	238	none	0.000	00679ca0			gameapi/sfx_unk.cpp	WorldMapBase::InitializePerm
+00000000	238	none	0.000	00679ca0			gameapi/sfx_unk.c	WorldMapBase::InitializePerm
 00000000	117	none	0.000	0067a360			batman/unk_00679840.cpp	WorldMapBase::Update
 00000000	400	none	0.000	0067a870			batman/unk_0067a810.cpp	DynamicMaterialManager::GetMaterial
 00000000	62	none	0.000	0067aaa0			batman/unk_0067a810.cpp	HiresTextureManager::DumpLevel
@@ -4610,207 +4610,207 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 0054f180	125	exact	1.000	00558ce0	1	0	nu2api/gamelib/crc_unk.c	GroupBuffer_GetSample
 0054f200	13	exact	1.000	00558d60	0	0	nu2api/gamelib/crc_unk.c	GroupBuffer_GetNumInGroup
 0054f210	25	exact	1.000	00558d70	0	0	nu2api/gamelib/crc_unk.c	GroupBuffer_GetSampleByIndex
-0054f230	137	exact	1.000	00558d90	2	0	nu2api/numusic/sfx_unk.cpp	GetSfxId
-0054f2c0	93	exact	1.000	00558e20	2	0	nu2api/numusic/sfx_unk.cpp	FindSfxByName
-0054f320	28	exact	1.000	00558e80	0	0	nu2api/numusic/sfx_unk.cpp	FUN_00558e80
-0054f340	11	exact	1.000	00558ea0	0	0	nu2api/numusic/sfx_unk.cpp	SetSfxGlobalF32
-0054f350	7	exact	1.000	00558eb0	0	0	nu2api/numusic/sfx_unk.cpp	Unk_00558eb0
-0054f360	11	exact	1.000	00558ec0	0	0	nu2api/numusic/sfx_unk.cpp	Unk_00558ec0
-0054f370	7	exact	1.000	00558ed0	0	0	nu2api/numusic/sfx_unk.cpp	Unk_00558ed0
-0054f380	37	exact	1.000	00558ee0	0	0	nu2api/numusic/sfx_unk.cpp	IsSfxLooping
-0054f3b0	1377	exact	1.000	00558f10	21	0	nu2api/numusic/sfx_unk.cpp	PlaySfxByIdEx
-0054f920	49	exact	1.000	00559480	2	0	nu2api/numusic/sfx_unk.cpp	PlaySfxAndSetVolume
-0054f960	49	exact	1.000	005594c0	2	0	nu2api/numusic/sfx_unk.cpp	PlaySfxAndSetPitch
-0054f9a0	51	exact	1.000	00559500	2	0	nu2api/numusic/sfx_unk.cpp	PlaySfxAndSetVolumeAndPitch
-0054f9e0	336	exact	1.000	00559540	0	0	nu2api/numusic/sfx_unk.cpp	SfxResetEntry
-0054fb30	20	exact	1.000	00559690	1	0	nu2api/numusic/sfx_unk.cpp	fnAudioAudio
-0054fb50	2469	exact	1.000	005596b0	69	0	nu2api/numusic/sfx_unk.cpp	fnAudioSample
-00550500	158	offsets	1.000	0055a060			nu2api/numusic/sfx_unk.cpp	fnAudioGroup
-005505a0	121	exact	1.000	0055a100	4	0	nu2api/numusic/sfx_unk.cpp	fnReverb
-00550620	30	exact	1.000	0055a180	0	0	nu2api/numusic/sfx_unk.cpp	FUN_0055a180
+0054f230	137	exact	1.000	00558d90	2	0	nu2api/numusic/sfx_unk.c	GetSfxId
+0054f2c0	93	exact	1.000	00558e20	2	0	nu2api/numusic/sfx_unk.c	FindSfxByName
+0054f320	28	exact	1.000	00558e80	0	0	nu2api/numusic/sfx_unk.c	FUN_00558e80
+0054f340	11	exact	1.000	00558ea0	0	0	nu2api/numusic/sfx_unk.c	SetSfxGlobalF32
+0054f350	7	exact	1.000	00558eb0	0	0	nu2api/numusic/sfx_unk.c	Unk_00558eb0
+0054f360	11	exact	1.000	00558ec0	0	0	nu2api/numusic/sfx_unk.c	Unk_00558ec0
+0054f370	7	exact	1.000	00558ed0	0	0	nu2api/numusic/sfx_unk.c	Unk_00558ed0
+0054f380	37	exact	1.000	00558ee0	0	0	nu2api/numusic/sfx_unk.c	IsSfxLooping
+0054f3b0	1377	exact	1.000	00558f10	21	0	nu2api/numusic/sfx_unk.c	PlaySfxByIdEx
+0054f920	49	exact	1.000	00559480	2	0	nu2api/numusic/sfx_unk.c	PlaySfxAndSetVolume
+0054f960	49	exact	1.000	005594c0	2	0	nu2api/numusic/sfx_unk.c	PlaySfxAndSetPitch
+0054f9a0	51	exact	1.000	00559500	2	0	nu2api/numusic/sfx_unk.c	PlaySfxAndSetVolumeAndPitch
+0054f9e0	336	exact	1.000	00559540	0	0	nu2api/numusic/sfx_unk.c	SfxResetEntry
+0054fb30	20	exact	1.000	00559690	1	0	nu2api/numusic/sfx_unk.c	fnAudioAudio
+0054fb50	2469	exact	1.000	005596b0	69	0	nu2api/numusic/sfx_unk.c	fnAudioSample
+00550500	158	offsets	1.000	0055a060			nu2api/numusic/sfx_unk.c	fnAudioGroup
+005505a0	121	exact	1.000	0055a100	4	0	nu2api/numusic/sfx_unk.c	fnReverb
+00550620	30	exact	1.000	0055a180	0	0	nu2api/numusic/sfx_unk.c	FUN_0055a180
 00550640	69	similar	0.897	00461220			batman/aiactions_unk.cpp	AIPathCnxTypeFromName
-00550640	70	exact	1.000	0055a1a0	1	0	nu2api/numusic/sfx_unk.cpp	FUN_0055a1a0
-005506a0	99	exact	1.000	0055a200	5	0	nu2api/numusic/sfx_unk.cpp	fnIfPlatform
-00550710	33	exact	1.000	0055a270	2	0	nu2api/numusic/sfx_unk.cpp	fnBasePath
-00550740	261	exact	1.000	0055a2a0	10	0	nu2api/numusic/sfx_unk.cpp	LoadAudioConfig
-00550850	587	exact	1.000	0055a3b0	5	0	nu2api/numusic/sfx_unk.cpp	InitSfx
-00550aa0	28	exact	1.000	0055a600	2	0	nu2api/numusic/sfx_unk.cpp	PauseGameAudio
-00550ac0	1	exact	1.000	0055a620	0	0	nu2api/numusic/sfx_unk.cpp	Unk_0055a620
-00550ad0	6	exact	1.000	0055a630	0	0	nu2api/numusic/sfx_unk.cpp	Unk_0055a630
-00550ae0	6	exact	1.000	0055a640	0	0	nu2api/numusic/sfx_unk.cpp	Unk_0055a640
-00550af0	72	exact	1.000	0055a650	1	0	nu2api/numusic/sfx_unk.cpp	SfxSetFileTable
-00550b40	105	exact	1.000	0055a6a0	3	0	nu2api/numusic/sfx_unk.cpp	MusicPlayStream
-00550bb0	96	similar	0.968	0055a710			nu2api/numusic/sfx_unk.cpp	PlayAMusic
-00550c20	8	exact	1.000	0055a780	0	0	nu2api/numusic/sfx_unk.cpp	Unk_0055a780
-00550c30	11	exact	1.000	0055a790	0	0	nu2api/numusic/sfx_unk.cpp	Unk_0055a790
-00550c40	90	exact	1.000	0055a7a0	1	0	nu2api/numusic/sfx_unk.cpp	SetMusicVolume
-00550ca0	11	exact	1.000	0055a800	0	0	nu2api/numusic/sfx_unk.cpp	Unk_0055a800
-00550cb0	8	exact	1.000	0055a810	0	0	nu2api/numusic/sfx_unk.cpp	Unk_0055a810
-00550cc0	51	exact	1.000	0055a820	0	0	nu2api/numusic/sfx_unk.cpp	ResetPreSeek
-00550d00	399	exact	1.000	0055a860	2	0	nu2api/numusic/sfx_unk.cpp	MusicPreSeek
-00550e90	187	exact	1.000	0055a9f0	3	0	nu2api/numusic/sfx_unk.cpp	MusicPreSeekNow
-00550f50	390	exact	1.000	0055aab0	2	0	nu2api/numusic/sfx_unk.cpp	MusicSeekOffset
-005510e0	131	exact	1.000	0055ac40	2	0	nu2api/numusic/sfx_unk.cpp	SoundStopMusic
-00551170	20	exact	1.000	0055acd0	3	0	nu2api/numusic/sfx_unk.cpp	FUN_0055acd0
-00551190	73	exact	1.000	0055acf0	1	0	nu2api/numusic/sfx_unk.cpp	PlayingCutMusic
-005511e0	27	exact	1.000	0055ad40	0	0	nu2api/numusic/sfx_unk.cpp	ClearLinkedCutSceneMusic
-00551200	55	exact	1.000	0055ad60	0	0	nu2api/numusic/sfx_unk.cpp	SetLinkedCutSceneMusic
-00551240	446	exact	1.000	0055ada0	7	0	nu2api/numusic/sfx_unk.cpp	PlayCutMusic
-00551400	119	exact	1.000	0055af60	3	0	nu2api/numusic/sfx_unk.cpp	PauseGameMusic
-00551480	122	exact	1.000	0055afe0	2	0	nu2api/numusic/sfx_unk.cpp	RestoreGameMusic
-00551500	247	exact	1.000	0055b060	6	0	nu2api/numusic/sfx_unk.cpp	PlayAltGameMusic
-00551600	74	exact	1.000	0055b160	3	0	nu2api/numusic/sfx_unk.cpp	StopAltGameMusic
-00551650	72	exact	1.000	0055b1b0	2	0	nu2api/numusic/sfx_unk.cpp	PauseGameCut
-005516a0	67	exact	1.000	0055b200	1	0	nu2api/numusic/sfx_unk.cpp	RestoreGameCut
-005516f0	19	exact	1.000	0055b250	3	0	nu2api/numusic/sfx_unk.cpp	PauseGameSfx
-00551710	673	exact	1.000	0055b270	8	0	nu2api/numusic/sfx_unk.cpp	PlayMusic
-005519c0	314	exact	1.000	0055b520	7	0	nu2api/numusic/sfx_unk.cpp	SwapMusic
-00551b00	942	exact	1.000	0055b660	25	0	nu2api/numusic/sfx_unk.cpp	SoundUpdate
-00551eb0	8	similar	1.000	0055a770			nu2api/numusic/sfx_unk.cpp	Unk_0055a770
-00551eb0	8	exact	1.000	0055ba10	0	0	nu2api/numusic/sfx_unk.cpp	Unk_0055ba10
-00551ec0	3	exact	1.000	0055ba20	0	0	nu2api/numusic/sfx_unk.cpp	Unk_0055ba20
-00551ed0	8	exact	1.000	0055ba30	0	0	nu2api/numusic/sfx_unk.cpp	Unk_0055ba30
-00551ee0	243	exact	1.000	0055ba40	2	0	nu2api/numusic/sfx_unk.cpp	SolveQuadratic
-00551fe0	42	exact	1.000	0055bb40	0	0	nu2api/numusic/sfx_unk.cpp	FUN_0055bb40
-00552010	11	exact	1.000	0055bb70	0	0	nu2api/numusic/sfx_unk.cpp	Unk_0055bb70
-00552020	722	exact	1.000	0055bc40	11	0	nu2api/numusic/sfx_unk.cpp	GenDebIndex
-00552300	750	exact	1.000	0055bf20	11	0	nu2api/numusic/sfx_unk.cpp	GenDebIndexRadial
-005525f0	811	exact	1.000	0055c210	11	0	nu2api/numusic/sfx_unk.cpp	GenDebIndexRadialRotor
-00552920	846	exact	1.000	0055c540	19	0	nu2api/numusic/sfx_unk.cpp	GenDebIndexImprovedRadial
-00552c70	860	exact	1.000	0055c890	13	0	nu2api/numusic/sfx_unk.cpp	GenDebIndexRadialStar
-00552fd0	27	exact	1.000	0055cbf0	1	0	nu2api/numusic/sfx_unk.cpp	FUN_0055cbf0
-00552ff0	26	exact	1.000	0055cc10	1	0	nu2api/numusic/sfx_unk.cpp	FUN_0055cc10
-00553010	34	exact	1.000	0055cc30	1	0	nu2api/numusic/sfx_unk.cpp	GenDebMomAdjFromPosAll
-00553040	20	exact	1.000	0055cc60	0	0	nu2api/numusic/sfx_unk.cpp	GenDebMomAdjFromPosRev
-00553060	26	exact	1.000	0055cc80	1	0	nu2api/numusic/sfx_unk.cpp	FUN_0055cc80
-00553080	26	exact	1.000	0055cca0	1	0	nu2api/numusic/sfx_unk.cpp	FUN_0055cca0
-005530a0	141	exact	1.000	0055ccc0	5	0	nu2api/numusic/sfx_unk.cpp	GenDebMomAdjFromPosRevTree
-00553130	162	exact	1.000	0055cd50	3	0	nu2api/numusic/sfx_unk.cpp	CreateCopyMat
-005531e0	93	exact	1.000	0055ce00	0	0	nu2api/numusic/sfx_unk.cpp	DebrisReserveTrashableSpace
-00553240	604	exact	1.000	0055ce60	2	0	gameapi/sfx_unk.cpp	DebrisTrashableSetup
-005534a0	140	exact	1.000	0055d0c0	4	0	nu2api/numusic/sfx_unk.cpp	FUN_0055d0c0
-00553530	128	exact	1.000	0055d150	0	0	nu2api/numusic/sfx_unk.cpp	AddChunkToRenderStack
-005535b0	70	exact	1.000	0055d1d0	0	0	nu2api/numusic/sfx_unk.cpp	RemoveChunkFromRenderStack
-00553600	161	exact	1.000	0055d280	2	0	nu2api/numusic/sfx_unk.cpp	SortDebrisRenderStack
-005536b0	258	exact	1.000	0055d330	3	0	nu2api/numusic/sfx_unk.cpp	UpdateDebrisRenderStackPriority
-005537c0	277	exact	1.000	0055d440	0	0	nu2api/numusic/sfx_unk.cpp	DebAlloc
-005538e0	51	exact	1.000	0055d560	0	0	nu2api/numusic/sfx_unk.cpp	AddChunkControlToStack
-00553920	52	exact	1.000	0055d5a0	0	0	nu2api/numusic/sfx_unk.cpp	RemoveChunkControlFromStack
-00553960	104	exact	1.000	0055d5e0	0	0	nu2api/numusic/sfx_unk.cpp	RemoveAnyChunkControls
-005539d0	32	exact	1.000	0055d650	0	0	nu2api/numusic/sfx_unk.cpp	DebrisStatusAlwaysOff
-005539f0	32	exact	1.000	0055d670	0	0	nu2api/numusic/sfx_unk.cpp	DebrisStatusAlwaysOn
-00553a10	32	exact	1.000	0055d690	0	0	nu2api/numusic/sfx_unk.cpp	DebrisStatusNormal
+00550640	70	exact	1.000	0055a1a0	1	0	nu2api/numusic/sfx_unk.c	FUN_0055a1a0
+005506a0	99	exact	1.000	0055a200	5	0	nu2api/numusic/sfx_unk.c	fnIfPlatform
+00550710	33	exact	1.000	0055a270	2	0	nu2api/numusic/sfx_unk.c	fnBasePath
+00550740	261	exact	1.000	0055a2a0	10	0	nu2api/numusic/sfx_unk.c	LoadAudioConfig
+00550850	587	exact	1.000	0055a3b0	5	0	nu2api/numusic/sfx_unk.c	InitSfx
+00550aa0	28	exact	1.000	0055a600	2	0	nu2api/numusic/sfx_unk.c	PauseGameAudio
+00550ac0	1	exact	1.000	0055a620	0	0	nu2api/numusic/sfx_unk.c	Unk_0055a620
+00550ad0	6	exact	1.000	0055a630	0	0	nu2api/numusic/sfx_unk.c	Unk_0055a630
+00550ae0	6	exact	1.000	0055a640	0	0	nu2api/numusic/sfx_unk.c	Unk_0055a640
+00550af0	72	exact	1.000	0055a650	1	0	nu2api/numusic/sfx_unk.c	SfxSetFileTable
+00550b40	105	exact	1.000	0055a6a0	3	0	nu2api/numusic/sfx_unk.c	MusicPlayStream
+00550bb0	96	similar	0.968	0055a710			nu2api/numusic/sfx_unk.c	PlayAMusic
+00550c20	8	exact	1.000	0055a780	0	0	nu2api/numusic/sfx_unk.c	Unk_0055a780
+00550c30	11	exact	1.000	0055a790	0	0	nu2api/numusic/sfx_unk.c	Unk_0055a790
+00550c40	90	exact	1.000	0055a7a0	1	0	nu2api/numusic/sfx_unk.c	SetMusicVolume
+00550ca0	11	exact	1.000	0055a800	0	0	nu2api/numusic/sfx_unk.c	Unk_0055a800
+00550cb0	8	exact	1.000	0055a810	0	0	nu2api/numusic/sfx_unk.c	Unk_0055a810
+00550cc0	51	exact	1.000	0055a820	0	0	nu2api/numusic/sfx_unk.c	ResetPreSeek
+00550d00	399	exact	1.000	0055a860	2	0	nu2api/numusic/sfx_unk.c	MusicPreSeek
+00550e90	187	exact	1.000	0055a9f0	3	0	nu2api/numusic/sfx_unk.c	MusicPreSeekNow
+00550f50	390	exact	1.000	0055aab0	2	0	nu2api/numusic/sfx_unk.c	MusicSeekOffset
+005510e0	131	exact	1.000	0055ac40	2	0	nu2api/numusic/sfx_unk.c	SoundStopMusic
+00551170	20	exact	1.000	0055acd0	3	0	nu2api/numusic/sfx_unk.c	FUN_0055acd0
+00551190	73	exact	1.000	0055acf0	1	0	nu2api/numusic/sfx_unk.c	PlayingCutMusic
+005511e0	27	exact	1.000	0055ad40	0	0	nu2api/numusic/sfx_unk.c	ClearLinkedCutSceneMusic
+00551200	55	exact	1.000	0055ad60	0	0	nu2api/numusic/sfx_unk.c	SetLinkedCutSceneMusic
+00551240	446	exact	1.000	0055ada0	7	0	nu2api/numusic/sfx_unk.c	PlayCutMusic
+00551400	119	exact	1.000	0055af60	3	0	nu2api/numusic/sfx_unk.c	PauseGameMusic
+00551480	122	exact	1.000	0055afe0	2	0	nu2api/numusic/sfx_unk.c	RestoreGameMusic
+00551500	247	exact	1.000	0055b060	6	0	nu2api/numusic/sfx_unk.c	PlayAltGameMusic
+00551600	74	exact	1.000	0055b160	3	0	nu2api/numusic/sfx_unk.c	StopAltGameMusic
+00551650	72	exact	1.000	0055b1b0	2	0	nu2api/numusic/sfx_unk.c	PauseGameCut
+005516a0	67	exact	1.000	0055b200	1	0	nu2api/numusic/sfx_unk.c	RestoreGameCut
+005516f0	19	exact	1.000	0055b250	3	0	nu2api/numusic/sfx_unk.c	PauseGameSfx
+00551710	673	exact	1.000	0055b270	8	0	nu2api/numusic/sfx_unk.c	PlayMusic
+005519c0	314	exact	1.000	0055b520	7	0	nu2api/numusic/sfx_unk.c	SwapMusic
+00551b00	942	exact	1.000	0055b660	25	0	nu2api/numusic/sfx_unk.c	SoundUpdate
+00551eb0	8	similar	1.000	0055a770			nu2api/numusic/sfx_unk.c	Unk_0055a770
+00551eb0	8	exact	1.000	0055ba10	0	0	nu2api/numusic/sfx_unk.c	Unk_0055ba10
+00551ec0	3	exact	1.000	0055ba20	0	0	nu2api/numusic/sfx_unk.c	Unk_0055ba20
+00551ed0	8	exact	1.000	0055ba30	0	0	nu2api/numusic/sfx_unk.c	Unk_0055ba30
+00551ee0	243	exact	1.000	0055ba40	2	0	nu2api/numusic/sfx_unk.c	SolveQuadratic
+00551fe0	42	exact	1.000	0055bb40	0	0	nu2api/numusic/sfx_unk.c	FUN_0055bb40
+00552010	11	exact	1.000	0055bb70	0	0	nu2api/numusic/sfx_unk.c	Unk_0055bb70
+00552020	722	exact	1.000	0055bc40	11	0	nu2api/numusic/sfx_unk.c	GenDebIndex
+00552300	750	exact	1.000	0055bf20	11	0	nu2api/numusic/sfx_unk.c	GenDebIndexRadial
+005525f0	811	exact	1.000	0055c210	11	0	nu2api/numusic/sfx_unk.c	GenDebIndexRadialRotor
+00552920	846	exact	1.000	0055c540	19	0	nu2api/numusic/sfx_unk.c	GenDebIndexImprovedRadial
+00552c70	860	exact	1.000	0055c890	13	0	nu2api/numusic/sfx_unk.c	GenDebIndexRadialStar
+00552fd0	27	exact	1.000	0055cbf0	1	0	nu2api/numusic/sfx_unk.c	FUN_0055cbf0
+00552ff0	26	exact	1.000	0055cc10	1	0	nu2api/numusic/sfx_unk.c	FUN_0055cc10
+00553010	34	exact	1.000	0055cc30	1	0	nu2api/numusic/sfx_unk.c	GenDebMomAdjFromPosAll
+00553040	20	exact	1.000	0055cc60	0	0	nu2api/numusic/sfx_unk.c	GenDebMomAdjFromPosRev
+00553060	26	exact	1.000	0055cc80	1	0	nu2api/numusic/sfx_unk.c	FUN_0055cc80
+00553080	26	exact	1.000	0055cca0	1	0	nu2api/numusic/sfx_unk.c	FUN_0055cca0
+005530a0	141	exact	1.000	0055ccc0	5	0	nu2api/numusic/sfx_unk.c	GenDebMomAdjFromPosRevTree
+00553130	162	exact	1.000	0055cd50	3	0	nu2api/numusic/sfx_unk.c	CreateCopyMat
+005531e0	93	exact	1.000	0055ce00	0	0	nu2api/numusic/sfx_unk.c	DebrisReserveTrashableSpace
+00553240	604	exact	1.000	0055ce60	2	0	gameapi/sfx_unk.c	DebrisTrashableSetup
+005534a0	140	exact	1.000	0055d0c0	4	0	nu2api/numusic/sfx_unk.c	FUN_0055d0c0
+00553530	128	exact	1.000	0055d150	0	0	nu2api/numusic/sfx_unk.c	AddChunkToRenderStack
+005535b0	70	exact	1.000	0055d1d0	0	0	nu2api/numusic/sfx_unk.c	RemoveChunkFromRenderStack
+00553600	161	exact	1.000	0055d280	2	0	nu2api/numusic/sfx_unk.c	SortDebrisRenderStack
+005536b0	258	exact	1.000	0055d330	3	0	nu2api/numusic/sfx_unk.c	UpdateDebrisRenderStackPriority
+005537c0	277	exact	1.000	0055d440	0	0	nu2api/numusic/sfx_unk.c	DebAlloc
+005538e0	51	exact	1.000	0055d560	0	0	nu2api/numusic/sfx_unk.c	AddChunkControlToStack
+00553920	52	exact	1.000	0055d5a0	0	0	nu2api/numusic/sfx_unk.c	RemoveChunkControlFromStack
+00553960	104	exact	1.000	0055d5e0	0	0	nu2api/numusic/sfx_unk.c	RemoveAnyChunkControls
+005539d0	32	exact	1.000	0055d650	0	0	nu2api/numusic/sfx_unk.c	DebrisStatusAlwaysOff
+005539f0	32	exact	1.000	0055d670	0	0	nu2api/numusic/sfx_unk.c	DebrisStatusAlwaysOn
+00553a10	32	exact	1.000	0055d690	0	0	nu2api/numusic/sfx_unk.c	DebrisStatusNormal
 00553a10	29	related	0.706	0062f170			gameapi/specialmove_unk.cpp	FUN_0062f170
-00553a30	23	exact	1.000	0055d6b0	0	0	nu2api/numusic/sfx_unk.cpp	DebrisTypeStatusAlwaysOff
-00553a50	23	exact	1.000	0055d6d0	0	0	nu2api/numusic/sfx_unk.cpp	DebrisTypeStatusAlwaysOn
-00553a70	23	exact	1.000	0055d6f0	0	0	nu2api/numusic/sfx_unk.cpp	DebrisTypeStatusNormal
-00553a90	109	exact	1.000	0055d710	0	0	nu2api/numusic/sfx_unk.cpp	DebrisTypesReleaseDmaData
-00553b00	805	exact	1.000	0055d780	2	0	nu2api/numusic/sfx_unk.cpp	DebFreeChunksInstantly
-00553e30	459	exact	1.000	0055dab0	1	0	nu2api/numusic/sfx_unk.cpp	DebFreeOrphansInstantly
-00554000	70	exact	1.000	0055dc80	1	0	nu2api/numusic/sfx_unk.cpp	DebFreeAllChunksInstantly
-00554050	82	exact	1.000	0055dcd0	0	0	nu2api/numusic/sfx_unk.cpp	DebrisEmitterPos
-005540b0	67	exact	1.000	0055dd30	0	0	nu2api/numusic/sfx_unk.cpp	DebrisEmitterMomentum
-00554100	67	exact	1.000	0055dd80	0	0	nu2api/numusic/sfx_unk.cpp	DebrisParticleMomentum
-00554150	136	exact	1.000	0055ddd0	0	0	nu2api/numusic/sfx_unk.cpp	DebrisPosOrientationMtx
-005541e0	86	exact	1.000	0055de60	0	0	nu2api/numusic/sfx_unk.cpp	DebrisOrientationMtx
-00554240	98	exact	1.000	0055dec0	0	0	nu2api/numusic/sfx_unk.cpp	DebrisEmitterOrientationMtx
-005542b0	88	exact	1.000	0055df30	0	0	nu2api/numusic/sfx_unk.cpp	DebrisReflectionOrientation
-00554310	33	exact	1.000	0055df90	0	0	nu2api/numusic/sfx_unk.cpp	DebrisGetParticleCount
-00554340	368	exact	1.000	0055dfc0	3	0	nu2api/numusic/sfx_unk.cpp	DebrisStartOffsetEx
-005544b0	34	exact	1.000	0055e130	1	0	nu2api/numusic/sfx_unk.cpp	DebrisStartOffset
-005544e0	67	exact	1.000	0055e160	0	0	nu2api/numusic/sfx_unk.cpp	DebrisSetTrigger
-00554530	35	exact	1.000	0055e1b0	0	0	nu2api/numusic/sfx_unk.cpp	DebrisSetGroupID
-00554560	56	exact	1.000	0055e1e0	0	0	nu2api/numusic/sfx_unk.cpp	DebrisSetPriority
-005545a0	104	exact	1.000	0055e220	9	0	nu2api/numusic/sfx_unk.cpp	DebrisQueryPriority
-00554610	33	exact	1.000	0055e290	0	0	nu2api/numusic/sfx_unk.cpp	DebrisSetDrawFlag
-00554640	135	exact	1.000	0055e2c0	1	0	nu2api/numusic/sfx_unk.cpp	DebrisSetRoomID
-005546d0	28	exact	1.000	0055e350	0	0	nu2api/numusic/sfx_unk.cpp	DebrisSetDetailLevels
-005546f0	38	exact	1.000	0055e370	0	0	nu2api/numusic/sfx_unk.cpp	AddDebrisEffectToStack
-00554720	100	exact	1.000	0055e3a0	0	0	nu2api/numusic/sfx_unk.cpp	RemoveDebrisEffectFromStack
-00554790	332	exact	1.000	0055e410	0	0	nu2api/numusic/sfx_unk.cpp	DebrisProcessSpheres
-005548e0	10	exact	1.000	0055e560	0	0	nu2api/numusic/sfx_unk.cpp	SetUnk00a28cd0
-005548f0	703	exact	1.000	0055e570	6	0	nu2api/numusic/sfx_unk.cpp	DebrisDrawCalculateClipBoxes
-00554bb0	44	exact	1.000	0055e830	0	0	nu2api/numusic/sfx_unk.cpp	FUN_0055e830
-00554be0	2338	similar	0.867	0055e860			nu2api/numusic/sfx_unk.cpp	DebrisProcessControlChunks
-005554d0	11	exact	1.000	0055f190	0	0	nu2api/numusic/sfx_unk.cpp	SetDebrisF32
-005554e0	963	exact	1.000	0055f1a0	1	0	nu2api/numusic/sfx_unk.cpp	DebrisTimeSlip
-005558b0	147	exact	1.000	0055f570	8	0	nu2api/numusic/sfx_unk.cpp	DebrisProcessTimeSlip
-00555950	575	exact	1.000	0055f610	0	0	nu2api/numusic/sfx_unk.cpp	DebrisFreeOldestDmaDebTypeTable
-00555b90	37	exact	1.000	0055f850	0	0	nu2api/numusic/sfx_unk.cpp	DebrisResetGlobalTime
-00555bc0	465	exact	1.000	0055f880	1	0	nu2api/numusic/sfx_unk.cpp	DebrisReScale
-00555da0	294	exact	1.000	0055fa60	2	0	nu2api/numusic/sfx_unk.cpp	DebrisReColour
-00555ed0	35	exact	1.000	0055fb90	0	0	nu2api/numusic/sfx_unk.cpp	DebrisGetInfo
-00555f00	55	exact	1.000	0055fbc0	0	0	nu2api/numusic/sfx_unk.cpp	DebrisGetCycleTime
-00555f40	307	exact	1.000	0055fc00	3	0	nu2api/numusic/sfx_unk.cpp	LookupDebrisEffectPageIgnore
-00556080	21	exact	1.000	0055fd40	1	0	batman/game_deb_unk.cpp	LookupDebrisEffectPage
-005560a0	212	exact	1.000	0055fd60	2	0	batman/game_deb_unk.cpp	LookupDebrisEffectPageOnly
-00556180	18	exact	1.000	0055fe40	1	0	batman/game_deb_unk.cpp	LookupDebrisEffect
-005561a0	10	exact	1.000	0055fe60	0	0	batman/game_deb_unk.cpp	Unk_SetGlobal_0055fe60
-005561b0	29	exact	1.000	0055fe70	1	0	batman/game_deb_unk.cpp	CameraEmitterDistance
-005561d0	238	exact	1.000	0055fe90	0	0	batman/game_deb_unk.cpp	DebrisFindAllOfType
-005562c0	202	exact	1.000	0055ff80	1	0	batman/game_deb_unk.cpp	DebrisGetRingProperties
-00556390	340	exact	1.000	00560050	3	0	batman/game_deb_unk.cpp	DebrisGetConeProperties
-005564f0	896	exact	1.000	005601b0	2	0	batman/game_deb_unk.cpp	DebrisSingleTorusCollisionCheckScaleYFlag
-00556870	112	exact	1.000	00560530	1	0	batman/game_deb_unk.cpp	DebrisTorusCollisionCheckScaleYFlag
-005568e0	34	exact	1.000	005605a0	1	0	batman/game_deb_unk.cpp	DebrisTorusCollisionCheck3
-00556910	35	exact	1.000	005605d0	1	0	batman/game_deb_unk.cpp	FUN_005605d0
-00556940	32	exact	1.000	00560600	1	0	batman/game_deb_unk.cpp	FUN_00560600
-00556960	585	exact	1.000	00560620	0	0	batman/game_deb_unk.cpp	DebrisSingleCollisionCheckScaleYFlag
-00556bb0	104	exact	1.000	00560870	1	0	batman/game_deb_unk.cpp	DebrisCollisionCheckScaleYFlag
-00556c20	34	exact	1.000	005608e0	1	0	batman/game_deb_unk.cpp	DebrisCollisionCheck3
+00553a30	23	exact	1.000	0055d6b0	0	0	nu2api/numusic/sfx_unk.c	DebrisTypeStatusAlwaysOff
+00553a50	23	exact	1.000	0055d6d0	0	0	nu2api/numusic/sfx_unk.c	DebrisTypeStatusAlwaysOn
+00553a70	23	exact	1.000	0055d6f0	0	0	nu2api/numusic/sfx_unk.c	DebrisTypeStatusNormal
+00553a90	109	exact	1.000	0055d710	0	0	nu2api/numusic/sfx_unk.c	DebrisTypesReleaseDmaData
+00553b00	805	exact	1.000	0055d780	2	0	nu2api/numusic/sfx_unk.c	DebFreeChunksInstantly
+00553e30	459	exact	1.000	0055dab0	1	0	nu2api/numusic/sfx_unk.c	DebFreeOrphansInstantly
+00554000	70	exact	1.000	0055dc80	1	0	nu2api/numusic/sfx_unk.c	DebFreeAllChunksInstantly
+00554050	82	exact	1.000	0055dcd0	0	0	nu2api/numusic/sfx_unk.c	DebrisEmitterPos
+005540b0	67	exact	1.000	0055dd30	0	0	nu2api/numusic/sfx_unk.c	DebrisEmitterMomentum
+00554100	67	exact	1.000	0055dd80	0	0	nu2api/numusic/sfx_unk.c	DebrisParticleMomentum
+00554150	136	exact	1.000	0055ddd0	0	0	nu2api/numusic/sfx_unk.c	DebrisPosOrientationMtx
+005541e0	86	exact	1.000	0055de60	0	0	nu2api/numusic/sfx_unk.c	DebrisOrientationMtx
+00554240	98	exact	1.000	0055dec0	0	0	nu2api/numusic/sfx_unk.c	DebrisEmitterOrientationMtx
+005542b0	88	exact	1.000	0055df30	0	0	nu2api/numusic/sfx_unk.c	DebrisReflectionOrientation
+00554310	33	exact	1.000	0055df90	0	0	nu2api/numusic/sfx_unk.c	DebrisGetParticleCount
+00554340	368	exact	1.000	0055dfc0	3	0	nu2api/numusic/sfx_unk.c	DebrisStartOffsetEx
+005544b0	34	exact	1.000	0055e130	1	0	nu2api/numusic/sfx_unk.c	DebrisStartOffset
+005544e0	67	exact	1.000	0055e160	0	0	nu2api/numusic/sfx_unk.c	DebrisSetTrigger
+00554530	35	exact	1.000	0055e1b0	0	0	nu2api/numusic/sfx_unk.c	DebrisSetGroupID
+00554560	56	exact	1.000	0055e1e0	0	0	nu2api/numusic/sfx_unk.c	DebrisSetPriority
+005545a0	104	exact	1.000	0055e220	9	0	nu2api/numusic/sfx_unk.c	DebrisQueryPriority
+00554610	33	exact	1.000	0055e290	0	0	nu2api/numusic/sfx_unk.c	DebrisSetDrawFlag
+00554640	135	exact	1.000	0055e2c0	1	0	nu2api/numusic/sfx_unk.c	DebrisSetRoomID
+005546d0	28	exact	1.000	0055e350	0	0	nu2api/numusic/sfx_unk.c	DebrisSetDetailLevels
+005546f0	38	exact	1.000	0055e370	0	0	nu2api/numusic/sfx_unk.c	AddDebrisEffectToStack
+00554720	100	exact	1.000	0055e3a0	0	0	nu2api/numusic/sfx_unk.c	RemoveDebrisEffectFromStack
+00554790	332	exact	1.000	0055e410	0	0	nu2api/numusic/sfx_unk.c	DebrisProcessSpheres
+005548e0	10	exact	1.000	0055e560	0	0	nu2api/numusic/sfx_unk.c	SetUnk00a28cd0
+005548f0	703	exact	1.000	0055e570	6	0	nu2api/numusic/sfx_unk.c	DebrisDrawCalculateClipBoxes
+00554bb0	44	exact	1.000	0055e830	0	0	nu2api/numusic/sfx_unk.c	FUN_0055e830
+00554be0	2338	similar	0.867	0055e860			nu2api/numusic/sfx_unk.c	DebrisProcessControlChunks
+005554d0	11	exact	1.000	0055f190	0	0	nu2api/numusic/sfx_unk.c	SetDebrisF32
+005554e0	963	exact	1.000	0055f1a0	1	0	nu2api/numusic/sfx_unk.c	DebrisTimeSlip
+005558b0	147	exact	1.000	0055f570	8	0	nu2api/numusic/sfx_unk.c	DebrisProcessTimeSlip
+00555950	575	exact	1.000	0055f610	0	0	nu2api/numusic/sfx_unk.c	DebrisFreeOldestDmaDebTypeTable
+00555b90	37	exact	1.000	0055f850	0	0	nu2api/numusic/sfx_unk.c	DebrisResetGlobalTime
+00555bc0	465	exact	1.000	0055f880	1	0	nu2api/numusic/sfx_unk.c	DebrisReScale
+00555da0	294	exact	1.000	0055fa60	2	0	nu2api/numusic/sfx_unk.c	DebrisReColour
+00555ed0	35	exact	1.000	0055fb90	0	0	nu2api/numusic/sfx_unk.c	DebrisGetInfo
+00555f00	55	exact	1.000	0055fbc0	0	0	nu2api/numusic/sfx_unk.c	DebrisGetCycleTime
+00555f40	307	exact	1.000	0055fc00	3	0	nu2api/numusic/sfx_unk.c	LookupDebrisEffectPageIgnore
+00556080	21	exact	1.000	0055fd40	1	0	batman/game_deb_unk.c	LookupDebrisEffectPage
+005560a0	212	exact	1.000	0055fd60	2	0	batman/game_deb_unk.c	LookupDebrisEffectPageOnly
+00556180	18	exact	1.000	0055fe40	1	0	batman/game_deb_unk.c	LookupDebrisEffect
+005561a0	10	exact	1.000	0055fe60	0	0	batman/game_deb_unk.c	Unk_SetGlobal_0055fe60
+005561b0	29	exact	1.000	0055fe70	1	0	batman/game_deb_unk.c	CameraEmitterDistance
+005561d0	238	exact	1.000	0055fe90	0	0	batman/game_deb_unk.c	DebrisFindAllOfType
+005562c0	202	exact	1.000	0055ff80	1	0	batman/game_deb_unk.c	DebrisGetRingProperties
+00556390	340	exact	1.000	00560050	3	0	batman/game_deb_unk.c	DebrisGetConeProperties
+005564f0	896	exact	1.000	005601b0	2	0	batman/game_deb_unk.c	DebrisSingleTorusCollisionCheckScaleYFlag
+00556870	112	exact	1.000	00560530	1	0	batman/game_deb_unk.c	DebrisTorusCollisionCheckScaleYFlag
+005568e0	34	exact	1.000	005605a0	1	0	batman/game_deb_unk.c	DebrisTorusCollisionCheck3
+00556910	35	exact	1.000	005605d0	1	0	batman/game_deb_unk.c	FUN_005605d0
+00556940	32	exact	1.000	00560600	1	0	batman/game_deb_unk.c	FUN_00560600
+00556960	585	exact	1.000	00560620	0	0	batman/game_deb_unk.c	DebrisSingleCollisionCheckScaleYFlag
+00556bb0	104	exact	1.000	00560870	1	0	batman/game_deb_unk.c	DebrisCollisionCheckScaleYFlag
+00556c20	34	exact	1.000	005608e0	1	0	batman/game_deb_unk.c	DebrisCollisionCheck3
 00556c50	37	related	0.833	00492e70			batman/hub_unk.cpp	Unk_00492e70
-00556c50	35	exact	1.000	00560910	1	0	batman/game_deb_unk.cpp	FUN_00560910
-00556c80	32	exact	1.000	00560940	1	0	batman/game_deb_unk.cpp	FUN_00560940
-00556ca0	77	exact	1.000	00560960	2	0	batman/game_deb_unk.cpp	DebrisAllCollisionCheckScaleYFlag
-00556cf0	12	exact	1.000	005609b0	0	0	batman/game_deb_unk.cpp	FUN_005609b0
-00556d00	76	exact	1.000	005609c0	2	0	batman/game_deb_unk.cpp	DebrisGlassClose
-00556d50	1	exact	1.000	00560a10	0	0	batman/game_deb_unk.cpp	Unk_00560a10
-00556d60	1	exact	1.000	00560a20	0	0	batman/game_deb_unk.cpp	Unk_00560a20
-00556d70	194	exact	1.000	00560a30	7	0	batman/game_deb_unk.cpp	DebrisGlassInit
-00556e40	10	exact	1.000	00560b00	0	0	batman/game_deb_unk.cpp	DebrisSetSeed
-00556e50	6	exact	1.000	00560b10	0	0	batman/game_deb_unk.cpp	Unk_00560b10
-00556e60	33	exact	1.000	00560b20	0	0	batman/game_deb_unk.cpp	DebrisSetUserData
-00556e90	10	exact	1.000	00560b50	0	0	batman/game_deb_unk.cpp	Unk_SetGlobal_00560b50
-00556ea0	33	exact	1.000	00560b60	0	0	batman/game_deb_unk.cpp	DebrisSetThinningLevel
-00556ed0	10	exact	1.000	00560b90	0	0	batman/game_deb_unk.cpp	Unk_00560b90
-00556ee0	10	exact	1.000	00560ba0	0	0	batman/game_deb_unk.cpp	Unk_SetGlobal_00560ba0
-00556ef0	1	exact	1.000	00560bb0	0	0	batman/game_deb_unk.cpp	Unk_00560bb0
-00556f00	112	exact	1.000	00560bc0	3	0	batman/game_deb_unk.cpp	NuGScnFindSpecialByName
-00556f70	16	offsets	1.000	00560c30			batman/game_deb_unk.cpp	edanimStopPage
-00556f80	97	exact	1.000	00560c40	5	0	batman/game_deb_unk.cpp	edanimPlayerAnimDistance
-00556ff0	368	exact	1.000	00560cb0	7	0	batman/game_deb_unk.cpp	edanimDetermineNearestAnim
-00557160	393	exact	1.000	00560e20	7	0	batman/game_deb_unk.cpp	edanimDetermineNearestParticle
-005572f0	393	exact	1.000	00560fb0	7	0	batman/game_deb_unk.cpp	edanimDetermineNearestSound
-00557480	39	exact	1.000	00561140	0	0	batman/game_deb_unk.cpp	edanimFreeParam
-005574b0	78	exact	1.000	00561170	3	0	batman/game_deb_unk.cpp	edanimSoundPlace
-00557500	172	exact	1.000	005611c0	0	0	batman/game_deb_unk.cpp	edanimSoundDestroy
-005575b0	126	exact	1.000	00561270	3	0	batman/game_deb_unk.cpp	edanimParticlePlace
-00557630	148	exact	1.000	005612f0	1	0	batman/game_deb_unk.cpp	edanimParticleCreate
-005576d0	185	exact	1.000	00561390	0	0	batman/game_deb_unk.cpp	edanimParticleDestroy
-00557790	171	related	0.781	00561450			batman/game_deb_unk.cpp	EdResetPages
-00557810	48	exact	1.000	00561500	0	0	batman/game_deb_unk.cpp	edanimStartPage
-00557840	47	exact	1.000	00561530	0	0	batman/game_deb_unk.cpp	edanimStartAllPages
-00557870	10	exact	1.000	00561560	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	SetUnk00a28d00
-00557880	10	exact	1.000	00561570	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	edbitsRegisterThingsScene
-00557890	10	exact	1.000	00561580	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	SetUnk00a28d08
-005578a0	4	exact	1.000	00561590	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	Unk_00561590
-005578b0	10	exact	1.000	005615a0	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	Unk_005615a0
-005578c0	1	exact	1.000	005615b0	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	Unk_005615b0
-005578d0	3	exact	1.000	005615c0	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	Unk_005615c0
-005578e0	112	exact	1.000	005615d0	3	0	gameapi/edtools/edtoolsall_plain_unk.cpp	edbitsFindSpecialByName
-00557950	50	exact	1.000	00561640	1	0	gameapi/edtools/edtoolsall_plain_unk.cpp	edbitsRegisterLevel
-00557990	185	exact	1.000	00561680	6	0	gameapi/edtools/edtoolsall_plain_unk.cpp	edbitsRegisterSaveFormat
-00557a50	31	exact	1.000	00561740	1	0	gameapi/edtools/edtoolsall_plain_unk.cpp	edbitsRegisterDataPath
-00557a70	24	exact	1.000	00561780	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	GetIndGrassClump
-00557a90	155	exact	1.000	005617a0	2	0	gameapi/edtools/edtoolsall_plain_unk.cpp	edgraSetup
-00557b30	2228	exact	1.000	00561840	57	0	gameapi/edtools/edtoolsall_plain_unk.cpp	edgraCalculatePage
-005583f0	202	exact	1.000	00562100	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	edgraClumpsReset
-005584c0	1	exact	1.000	005621d0	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	Unk_005621d0
-005584d0	1	exact	1.000	005621e0	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	Unk_005621e0
-005584e0	10	exact	1.000	005621f0	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	Unk_005621f0
-005584f0	10	exact	1.000	00562200	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	Unk_00562200
-00558500	2502	exact	1.000	00562210	144	0	gameapi/edtools/edtoolsall_plain_unk.cpp	FileLoadSingleEffectType
-00558ed0	165	exact	1.000	00562be0	0	0	gameapi/edtools/edtoolsall_plain_unk.cpp	FUN_00562be0
+00556c50	35	exact	1.000	00560910	1	0	batman/game_deb_unk.c	FUN_00560910
+00556c80	32	exact	1.000	00560940	1	0	batman/game_deb_unk.c	FUN_00560940
+00556ca0	77	exact	1.000	00560960	2	0	batman/game_deb_unk.c	DebrisAllCollisionCheckScaleYFlag
+00556cf0	12	exact	1.000	005609b0	0	0	batman/game_deb_unk.c	FUN_005609b0
+00556d00	76	exact	1.000	005609c0	2	0	batman/game_deb_unk.c	DebrisGlassClose
+00556d50	1	exact	1.000	00560a10	0	0	batman/game_deb_unk.c	Unk_00560a10
+00556d60	1	exact	1.000	00560a20	0	0	batman/game_deb_unk.c	Unk_00560a20
+00556d70	194	exact	1.000	00560a30	7	0	batman/game_deb_unk.c	DebrisGlassInit
+00556e40	10	exact	1.000	00560b00	0	0	batman/game_deb_unk.c	DebrisSetSeed
+00556e50	6	exact	1.000	00560b10	0	0	batman/game_deb_unk.c	Unk_00560b10
+00556e60	33	exact	1.000	00560b20	0	0	batman/game_deb_unk.c	DebrisSetUserData
+00556e90	10	exact	1.000	00560b50	0	0	batman/game_deb_unk.c	Unk_SetGlobal_00560b50
+00556ea0	33	exact	1.000	00560b60	0	0	batman/game_deb_unk.c	DebrisSetThinningLevel
+00556ed0	10	exact	1.000	00560b90	0	0	batman/game_deb_unk.c	Unk_00560b90
+00556ee0	10	exact	1.000	00560ba0	0	0	batman/game_deb_unk.c	Unk_SetGlobal_00560ba0
+00556ef0	1	exact	1.000	00560bb0	0	0	batman/game_deb_unk.c	Unk_00560bb0
+00556f00	112	exact	1.000	00560bc0	3	0	batman/game_deb_unk.c	NuGScnFindSpecialByName
+00556f70	16	offsets	1.000	00560c30			batman/game_deb_unk.c	edanimStopPage
+00556f80	97	exact	1.000	00560c40	5	0	batman/game_deb_unk.c	edanimPlayerAnimDistance
+00556ff0	368	exact	1.000	00560cb0	7	0	batman/game_deb_unk.c	edanimDetermineNearestAnim
+00557160	393	exact	1.000	00560e20	7	0	batman/game_deb_unk.c	edanimDetermineNearestParticle
+005572f0	393	exact	1.000	00560fb0	7	0	batman/game_deb_unk.c	edanimDetermineNearestSound
+00557480	39	exact	1.000	00561140	0	0	batman/game_deb_unk.c	edanimFreeParam
+005574b0	78	exact	1.000	00561170	3	0	batman/game_deb_unk.c	edanimSoundPlace
+00557500	172	exact	1.000	005611c0	0	0	batman/game_deb_unk.c	edanimSoundDestroy
+005575b0	126	exact	1.000	00561270	3	0	batman/game_deb_unk.c	edanimParticlePlace
+00557630	148	exact	1.000	005612f0	1	0	batman/game_deb_unk.c	edanimParticleCreate
+005576d0	185	exact	1.000	00561390	0	0	batman/game_deb_unk.c	edanimParticleDestroy
+00557790	171	related	0.781	00561450			batman/game_deb_unk.c	EdResetPages
+00557810	48	exact	1.000	00561500	0	0	batman/game_deb_unk.c	edanimStartPage
+00557840	47	exact	1.000	00561530	0	0	batman/game_deb_unk.c	edanimStartAllPages
+00557870	10	exact	1.000	00561560	0	0	gameapi/edtools/edtoolsall_plain_unk.c	SetUnk00a28d00
+00557880	10	exact	1.000	00561570	0	0	gameapi/edtools/edtoolsall_plain_unk.c	edbitsRegisterThingsScene
+00557890	10	exact	1.000	00561580	0	0	gameapi/edtools/edtoolsall_plain_unk.c	SetUnk00a28d08
+005578a0	4	exact	1.000	00561590	0	0	gameapi/edtools/edtoolsall_plain_unk.c	Unk_00561590
+005578b0	10	exact	1.000	005615a0	0	0	gameapi/edtools/edtoolsall_plain_unk.c	Unk_005615a0
+005578c0	1	exact	1.000	005615b0	0	0	gameapi/edtools/edtoolsall_plain_unk.c	Unk_005615b0
+005578d0	3	exact	1.000	005615c0	0	0	gameapi/edtools/edtoolsall_plain_unk.c	Unk_005615c0
+005578e0	112	exact	1.000	005615d0	3	0	gameapi/edtools/edtoolsall_plain_unk.c	edbitsFindSpecialByName
+00557950	50	exact	1.000	00561640	1	0	gameapi/edtools/edtoolsall_plain_unk.c	edbitsRegisterLevel
+00557990	185	exact	1.000	00561680	6	0	gameapi/edtools/edtoolsall_plain_unk.c	edbitsRegisterSaveFormat
+00557a50	31	exact	1.000	00561740	1	0	gameapi/edtools/edtoolsall_plain_unk.c	edbitsRegisterDataPath
+00557a70	24	exact	1.000	00561780	0	0	gameapi/edtools/edtoolsall_plain_unk.c	GetIndGrassClump
+00557a90	155	exact	1.000	005617a0	2	0	gameapi/edtools/edtoolsall_plain_unk.c	edgraSetup
+00557b30	2228	exact	1.000	00561840	57	0	gameapi/edtools/edtoolsall_plain_unk.c	edgraCalculatePage
+005583f0	202	exact	1.000	00562100	0	0	gameapi/edtools/edtoolsall_plain_unk.c	edgraClumpsReset
+005584c0	1	exact	1.000	005621d0	0	0	gameapi/edtools/edtoolsall_plain_unk.c	Unk_005621d0
+005584d0	1	exact	1.000	005621e0	0	0	gameapi/edtools/edtoolsall_plain_unk.c	Unk_005621e0
+005584e0	10	exact	1.000	005621f0	0	0	gameapi/edtools/edtoolsall_plain_unk.c	Unk_005621f0
+005584f0	10	exact	1.000	00562200	0	0	gameapi/edtools/edtoolsall_plain_unk.c	Unk_00562200
+00558500	2502	exact	1.000	00562210	144	0	gameapi/edtools/edtoolsall_plain_unk.c	FileLoadSingleEffectType
+00558ed0	165	exact	1.000	00562be0	0	0	gameapi/edtools/edtoolsall_plain_unk.c	FUN_00562be0
 00558f80	70	exact	1.000	00562c90	0	0	gameapi/gamelib/terrain.c	edppGetNewPage
 00558fd0	35	exact	1.000	00562ce0	0	0	gameapi/gamelib/terrain.c	TerrainSetImpactData
 00559000	11	exact	1.000	00562d10	0	0	gameapi/gamelib/terrain.c	TerrainSetPlatConnectTol
@@ -4969,86 +4969,86 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 0056f990	76	exact	1.000	005796a0	1	0	gameapi/gamelib/terrain.c	RegisterSounds
 0056f9e0	138	exact	1.000	005796f0	0	0	gameapi/gamelib/terrain.c	TerrainForEachSoundId
 0056fa70	111	exact	1.000	00579780	0	0	gameapi/gamelib/terrain.c	TerrainForSoundId
-0056fae0	31	exact	1.000	005797f0	1	0	gameapi/sfx_unk.cpp	PlaySfxById
-0056fb00	35	exact	1.000	00579810	1	0	gameapi/sfx_unk.cpp	PlaySfxByIdAndSetVolume
-0056fb30	35	exact	1.000	00579840	1	0	gameapi/sfx_unk.cpp	PlaySfxByIdAndSetPitch
-0056fb60	37	exact	1.000	00579870	1	0	gameapi/sfx_unk.cpp	PlaySfxByIdAndSetVolumeAndPitch
-0056fb90	45	exact	1.000	005798a0	2	0	gameapi/sfx_unk.cpp	PlaySfx
-0056fbc0	788	exact	1.000	005798d0	18	0	gameapi/sfx_unk.cpp	GenDebIndexSpheroid
-0056fee0	1025	exact	1.000	00579bf0	13	0	gameapi/sfx_unk.cpp	GenDebIndexBounceY
-005702f0	1093	exact	1.000	0057a000	16	0	gameapi/sfx_unk.cpp	GenDebIndexBounceXZ
-00570740	2770	none	0.659	0057a450			gameapi/sfx_unk.cpp	DebrisSetup2
-005711d0	43	exact	1.000	0057af30	0	0	gameapi/sfx_unk.cpp	DebrisSetup
-00571200	2321	exact	1.000	0057af60	9	0	gameapi/sfx_unk.cpp	DebReAlloc2
-00571b20	181	exact	1.000	0057b880	1	0	gameapi/sfx_unk.cpp	DebReAlloc
-00571be0	1245	similar	0.919	0057b940			gameapi/sfx_unk.cpp	DebFree
-005720c0	321	none	0.674	0057be20			gameapi/sfx_unk.cpp	DebFreeInstantly
-00572220	27	exact	1.000	0057bf70	0	0	gameapi/sfx_unk.cpp	DebrisKeyFree
-00572240	84	exact	1.000	0057bf90	0	0	gameapi/sfx_unk.cpp	DebFreeAllCreatedEffects
-005722a0	93	exact	1.000	0057bff0	0	0	gameapi/sfx_unk.cpp	DebFreeAllPanelEffects
-00572300	93	exact	1.000	0057c050	3	0	gameapi/sfx_unk.cpp	SfxResetEntryMtx
-00572360	125	exact	1.000	0057c0b0	4	0	gameapi/sfx_unk.cpp	SfxResetEntryMtx3
-005723e0	104	exact	1.000	0057c130	3	0	gameapi/sfx_unk.cpp	SfxSetEntryMtx
-00572450	1169	exact	1.000	0057c1a0	11	0	gameapi/sfx_unk.cpp	CreateScaledEffect
-005728f0	580	exact	1.000	0057c640	5	0	gameapi/sfx_unk.cpp	FUN_0057c640
-00572b40	3006	similar	0.935	0057c890			gameapi/sfx_unk.cpp	AddVariableShotDebrisEffectTimed5
-005736c0	70	exact	1.000	0057d450	0	0	gameapi/sfx_unk.cpp	AddVariableShotDebrisEffectMtx4
-00573710	115	exact	1.000	0057d4a0	0	0	gameapi/sfx_unk.cpp	AddVariableShotDebrisEffectTimed3
-00573790	126	exact	1.000	0057d520	0	0	gameapi/sfx_unk.cpp	AddVariableShotDebrisEffectMtx3
-00573810	89	exact	1.000	0057d5a0	4	0	gameapi/sfx_unk.cpp	AddVariableShotDebrisEffectTimed1
-00573870	81	exact	1.000	0057d600	4	0	gameapi/sfx_unk.cpp	AddVariableShotDebrisEffectRot
-005738d0	78	exact	1.000	0057d660	4	0	gameapi/sfx_unk.cpp	AddVariableShotDebrisEffect
-00573920	72	exact	1.000	0057d6b0	2	0	gameapi/sfx_unk.cpp	AddScaledVariableShotDebrisEffect
-00573970	75	exact	1.000	0057d700	2	0	gameapi/sfx_unk.cpp	AddScaledVariableShotDebrisEffect1
-005739c0	75	exact	1.000	0057d750	2	0	gameapi/sfx_unk.cpp	AddScaledVariableShotDebrisEffect2
-00573a10	75	exact	1.000	0057d7a0	2	0	gameapi/sfx_unk.cpp	AddScaledVariableShotDebrisEffect3
-00573a60	87	exact	1.000	0057d7f0	1	0	gameapi/sfx_unk.cpp	AddScaledVariableShotDebrisEffect4
-00573ac0	90	exact	1.000	0057d850	1	0	gameapi/sfx_unk.cpp	AddScaledVariableShotDebrisEffect5
-00573f30	67	exact	1.000	0057dd20	1	0	gameapi/parts_unk.cpp	AddRotatedDebrisEffect
-00573f80	596	exact	1.000	0057dd70	8	0	gameapi/parts_unk.cpp	FUN_0057dd70
-005741e0	502	exact	1.000	0057dfd0	5	0	gameapi/parts_unk.cpp	DebrisShift
-005743e0	1226	related	0.802	0057e1d0			gameapi/parts_unk.cpp	DebrisDraw
-005748b0	628	similar	0.922	0057e6a0			gameapi/parts_unk.cpp	DebrisProcessTriggers
-00574b20	55	exact	1.000	0057e920	1	0	gameapi/parts_unk.cpp	DebrisProcessAllocation
-00574b60	2252	similar	0.983	0057e960			gameapi/parts_unk.cpp	FUN_0057e960
-00575410	317	exact	1.000	0057f230	2	0	gameapi/parts_unk.cpp	DebrisPreCheckCollisions
-00575550	106	exact	1.000	0057f370	4	0	gameapi/parts_unk.cpp	FUN_0057f370
-005755c0	100	exact	1.000	0057f3e0	4	0	gameapi/parts_unk.cpp	FUN_0057f3e0
-00575630	1492	similar	0.993	0057f450			gameapi/parts_unk.cpp	edanimLoadPage
-00575c70	1640	similar	0.936	0057fac0			gameapi/parts_unk.cpp	edanimUpdateObjects
-005762d0	338	exact	1.000	00580130	4	0	gameapi/parts_unk.cpp	edanimParamCreate
-00576430	146	exact	1.000	00580290	2	0	gameapi/parts_unk.cpp	edanimSoundCreate
-005764d0	486	exact	1.000	00580330	4	0	gameapi/parts_unk.cpp	edgraStartPage
-005766c0	84	exact	1.000	00580520	3	0	gameapi/parts_unk.cpp	edgraStopPage
-00576720	158	exact	1.000	00580580	1	0	gameapi/parts_unk.cpp	edgraClearPage
-005767c0	107	exact	1.000	00580620	3	0	gameapi/parts_unk.cpp	edgraInitAllClumps
-00576830	1611	exact	1.000	00580690	59	0	gameapi/parts_unk.cpp	edgraLoadPage
-00576e80	325	exact	1.000	00580ce0	1	0	gameapi/parts_unk.cpp	UpdateTotalPtls
-00576fd0	1404	exact	1.000	00580e30	43	0	gameapi/parts_unk.cpp	edppLoadPage
-00577550	476	exact	1.000	005813b0	6	0	gameapi/parts_unk.cpp	FUN_005813b0
-00577730	403	exact	1.000	00581590	7	0	gameapi/parts_unk.cpp	edppStartSingleEffect
-005778d0	415	exact	1.000	00581730	2	0	gameapi/parts_unk.cpp	FUN_00581730
-00577a70	84	exact	1.000	005818d0	2	0	gameapi/parts_unk.cpp	FUN_005818d0
-00577ad0	34	exact	1.000	00581930	1	0	gameapi/parts_unk.cpp	Unk_00581930
-00577b00	49	exact	1.000	00581960	0	0	gameapi/parts_unk.cpp	edppPtlShelve
-00577b40	56	exact	1.000	005819a0	0	0	gameapi/parts_unk.cpp	edppPtlDestroy
-00577b80	315	exact	1.000	005819e0	1	0	gameapi/parts_unk.cpp	FUN_005819e0
-00577e20	303	exact	1.000	00581ca0	2	0	gameapi/parts_unk.cpp	FUN_00581ca0
-00577f50	59	exact	1.000	00581dd0	1	0	gameapi/parts_unk.cpp	terraininit
-00577f90	162	exact	1.000	00581e10	1	0	gameapi/parts_unk.cpp	TerrainPlatformOldUpdate
-00578040	2015	exact	1.000	00581ec0	27	0	gameapi/parts_unk.cpp	PlatformChecks
-00578820	790	exact	1.000	005826a0	1	0	gameapi/parts_unk.cpp	AddMSituExtraTerrRot
-00578b40	1984	exact	1.000	005829c0	31	0	gameapi/parts_unk.cpp	NewTerrainScaleYMask
-00579300	67	exact	1.000	00583180	1	0	gameapi/parts_unk.cpp	NewTerrainScaleY
-00579350	44	exact	1.000	005831d0	1	0	gameapi/parts_unk.cpp	NewRayCastScaleY
-00579380	747	similar	0.889	00583200			gameapi/parts_unk.cpp	AddFiniteShotDebrisEffect2
-00579660	33	exact	1.000	005834f0	0	0	gameapi/parts_unk.cpp	AddFiniteShotDebrisEffect
-00579690	61	exact	1.000	00583520	1	0	gameapi/parts_unk.cpp	AddScaledFiniteShotDebrisEffect
-005796d0	65	exact	1.000	00583560	0	0	gameapi/parts_unk.cpp	AddFiniteShotDebrisEffectUserData
-00579720	233	exact	1.000	005835b0	2	0	gameapi/parts_unk.cpp	FUN_005835b0
-00579810	184	exact	1.000	005836a0	3	0	gameapi/parts_unk.cpp	FUN_005836a0
-005798d0	71	exact	1.000	00583760	1	0	gameapi/parts_unk.cpp	NewTerrain
-00579920	1	exact	1.000	005837b0	0	0	gameapi/parts_unk.cpp	Unk_005837b0
+0056fae0	31	exact	1.000	005797f0	1	0	gameapi/sfx_unk.c	PlaySfxById
+0056fb00	35	exact	1.000	00579810	1	0	gameapi/sfx_unk.c	PlaySfxByIdAndSetVolume
+0056fb30	35	exact	1.000	00579840	1	0	gameapi/sfx_unk.c	PlaySfxByIdAndSetPitch
+0056fb60	37	exact	1.000	00579870	1	0	gameapi/sfx_unk.c	PlaySfxByIdAndSetVolumeAndPitch
+0056fb90	45	exact	1.000	005798a0	2	0	gameapi/sfx_unk.c	PlaySfx
+0056fbc0	788	exact	1.000	005798d0	18	0	gameapi/sfx_unk.c	GenDebIndexSpheroid
+0056fee0	1025	exact	1.000	00579bf0	13	0	gameapi/sfx_unk.c	GenDebIndexBounceY
+005702f0	1093	exact	1.000	0057a000	16	0	gameapi/sfx_unk.c	GenDebIndexBounceXZ
+00570740	2770	none	0.659	0057a450			gameapi/sfx_unk.c	DebrisSetup2
+005711d0	43	exact	1.000	0057af30	0	0	gameapi/sfx_unk.c	DebrisSetup
+00571200	2321	exact	1.000	0057af60	9	0	gameapi/sfx_unk.c	DebReAlloc2
+00571b20	181	exact	1.000	0057b880	1	0	gameapi/sfx_unk.c	DebReAlloc
+00571be0	1245	similar	0.919	0057b940			gameapi/sfx_unk.c	DebFree
+005720c0	321	none	0.674	0057be20			gameapi/sfx_unk.c	DebFreeInstantly
+00572220	27	exact	1.000	0057bf70	0	0	gameapi/sfx_unk.c	DebrisKeyFree
+00572240	84	exact	1.000	0057bf90	0	0	gameapi/sfx_unk.c	DebFreeAllCreatedEffects
+005722a0	93	exact	1.000	0057bff0	0	0	gameapi/sfx_unk.c	DebFreeAllPanelEffects
+00572300	93	exact	1.000	0057c050	3	0	gameapi/sfx_unk.c	SfxResetEntryMtx
+00572360	125	exact	1.000	0057c0b0	4	0	gameapi/sfx_unk.c	SfxResetEntryMtx3
+005723e0	104	exact	1.000	0057c130	3	0	gameapi/sfx_unk.c	SfxSetEntryMtx
+00572450	1169	exact	1.000	0057c1a0	11	0	gameapi/sfx_unk.c	CreateScaledEffect
+005728f0	580	exact	1.000	0057c640	5	0	gameapi/sfx_unk.c	FUN_0057c640
+00572b40	3006	similar	0.935	0057c890			gameapi/sfx_unk.c	AddVariableShotDebrisEffectTimed5
+005736c0	70	exact	1.000	0057d450	0	0	gameapi/sfx_unk.c	AddVariableShotDebrisEffectMtx4
+00573710	115	exact	1.000	0057d4a0	0	0	gameapi/sfx_unk.c	AddVariableShotDebrisEffectTimed3
+00573790	126	exact	1.000	0057d520	0	0	gameapi/sfx_unk.c	AddVariableShotDebrisEffectMtx3
+00573810	89	exact	1.000	0057d5a0	4	0	gameapi/sfx_unk.c	AddVariableShotDebrisEffectTimed1
+00573870	81	exact	1.000	0057d600	4	0	gameapi/sfx_unk.c	AddVariableShotDebrisEffectRot
+005738d0	78	exact	1.000	0057d660	4	0	gameapi/sfx_unk.c	AddVariableShotDebrisEffect
+00573920	72	exact	1.000	0057d6b0	2	0	gameapi/sfx_unk.c	AddScaledVariableShotDebrisEffect
+00573970	75	exact	1.000	0057d700	2	0	gameapi/sfx_unk.c	AddScaledVariableShotDebrisEffect1
+005739c0	75	exact	1.000	0057d750	2	0	gameapi/sfx_unk.c	AddScaledVariableShotDebrisEffect2
+00573a10	75	exact	1.000	0057d7a0	2	0	gameapi/sfx_unk.c	AddScaledVariableShotDebrisEffect3
+00573a60	87	exact	1.000	0057d7f0	1	0	gameapi/sfx_unk.c	AddScaledVariableShotDebrisEffect4
+00573ac0	90	exact	1.000	0057d850	1	0	gameapi/sfx_unk.c	AddScaledVariableShotDebrisEffect5
+00573f30	67	exact	1.000	0057dd20	1	0	gameapi/parts_unk.c	AddRotatedDebrisEffect
+00573f80	596	exact	1.000	0057dd70	8	0	gameapi/parts_unk.c	FUN_0057dd70
+005741e0	502	exact	1.000	0057dfd0	5	0	gameapi/parts_unk.c	DebrisShift
+005743e0	1226	related	0.802	0057e1d0			gameapi/parts_unk.c	DebrisDraw
+005748b0	628	similar	0.922	0057e6a0			gameapi/parts_unk.c	DebrisProcessTriggers
+00574b20	55	exact	1.000	0057e920	1	0	gameapi/parts_unk.c	DebrisProcessAllocation
+00574b60	2252	similar	0.983	0057e960			gameapi/parts_unk.c	FUN_0057e960
+00575410	317	exact	1.000	0057f230	2	0	gameapi/parts_unk.c	DebrisPreCheckCollisions
+00575550	106	exact	1.000	0057f370	4	0	gameapi/parts_unk.c	FUN_0057f370
+005755c0	100	exact	1.000	0057f3e0	4	0	gameapi/parts_unk.c	FUN_0057f3e0
+00575630	1492	similar	0.993	0057f450			gameapi/parts_unk.c	edanimLoadPage
+00575c70	1640	similar	0.936	0057fac0			gameapi/parts_unk.c	edanimUpdateObjects
+005762d0	338	exact	1.000	00580130	4	0	gameapi/parts_unk.c	edanimParamCreate
+00576430	146	exact	1.000	00580290	2	0	gameapi/parts_unk.c	edanimSoundCreate
+005764d0	486	exact	1.000	00580330	4	0	gameapi/parts_unk.c	edgraStartPage
+005766c0	84	exact	1.000	00580520	3	0	gameapi/parts_unk.c	edgraStopPage
+00576720	158	exact	1.000	00580580	1	0	gameapi/parts_unk.c	edgraClearPage
+005767c0	107	exact	1.000	00580620	3	0	gameapi/parts_unk.c	edgraInitAllClumps
+00576830	1611	exact	1.000	00580690	59	0	gameapi/parts_unk.c	edgraLoadPage
+00576e80	325	exact	1.000	00580ce0	1	0	gameapi/parts_unk.c	UpdateTotalPtls
+00576fd0	1404	exact	1.000	00580e30	43	0	gameapi/parts_unk.c	edppLoadPage
+00577550	476	exact	1.000	005813b0	6	0	gameapi/parts_unk.c	FUN_005813b0
+00577730	403	exact	1.000	00581590	7	0	gameapi/parts_unk.c	edppStartSingleEffect
+005778d0	415	exact	1.000	00581730	2	0	gameapi/parts_unk.c	FUN_00581730
+00577a70	84	exact	1.000	005818d0	2	0	gameapi/parts_unk.c	FUN_005818d0
+00577ad0	34	exact	1.000	00581930	1	0	gameapi/parts_unk.c	Unk_00581930
+00577b00	49	exact	1.000	00581960	0	0	gameapi/parts_unk.c	edppPtlShelve
+00577b40	56	exact	1.000	005819a0	0	0	gameapi/parts_unk.c	edppPtlDestroy
+00577b80	315	exact	1.000	005819e0	1	0	gameapi/parts_unk.c	FUN_005819e0
+00577e20	303	exact	1.000	00581ca0	2	0	gameapi/parts_unk.c	FUN_00581ca0
+00577f50	59	exact	1.000	00581dd0	1	0	gameapi/parts_unk.c	terraininit
+00577f90	162	exact	1.000	00581e10	1	0	gameapi/parts_unk.c	TerrainPlatformOldUpdate
+00578040	2015	exact	1.000	00581ec0	27	0	gameapi/parts_unk.c	PlatformChecks
+00578820	790	exact	1.000	005826a0	1	0	gameapi/parts_unk.c	AddMSituExtraTerrRot
+00578b40	1984	exact	1.000	005829c0	31	0	gameapi/parts_unk.c	NewTerrainScaleYMask
+00579300	67	exact	1.000	00583180	1	0	gameapi/parts_unk.c	NewTerrainScaleY
+00579350	44	exact	1.000	005831d0	1	0	gameapi/parts_unk.c	NewRayCastScaleY
+00579380	747	similar	0.889	00583200			gameapi/parts_unk.c	AddFiniteShotDebrisEffect2
+00579660	33	exact	1.000	005834f0	0	0	gameapi/parts_unk.c	AddFiniteShotDebrisEffect
+00579690	61	exact	1.000	00583520	1	0	gameapi/parts_unk.c	AddScaledFiniteShotDebrisEffect
+005796d0	65	exact	1.000	00583560	0	0	gameapi/parts_unk.c	AddFiniteShotDebrisEffectUserData
+00579720	233	exact	1.000	005835b0	2	0	gameapi/parts_unk.c	FUN_005835b0
+00579810	184	exact	1.000	005836a0	3	0	gameapi/parts_unk.c	FUN_005836a0
+005798d0	71	exact	1.000	00583760	1	0	gameapi/parts_unk.c	NewTerrain
+00579920	1	exact	1.000	005837b0	0	0	gameapi/parts_unk.c	Unk_005837b0
 00579930	54	exact	1.000	005837c0	0	0	gameapi/unk_00584780.cpp	NuFdiv
 00579970	183	exact	1.000	00583800	1	0	gameapi/unk_00584780.cpp	PartRuntimeDirectionalLightsPrivate
 00579a30	36	exact	1.000	005838c0	1	0	gameapi/unk_00584780.cpp	Unk_005838c0
@@ -7058,7 +7058,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 005ee700	141	exact	1.000	0060b9f0	0	0	batman/unk_00608b00.cpp	FUN_0060b9f0
 005ee790	77	offsets	1.000	006499d0			gameapi/unk_00649780.cpp	TightRopes_ReserveBufferSpace
 005ee7e0	21	similar	0.933	0052a590			batman/pc/d3dCore.cpp	FUN_0052a590
-005ee7e0	21	similar	0.933	0057fa30			gameapi/parts_unk.cpp	FUN_0057fa30
+005ee7e0	21	similar	0.933	0057fa30			gameapi/parts_unk.c	FUN_0057fa30
 005ee7e0	19	exact	1.000	0060bad0	0	0	batman/unk_00608b00.cpp	PushBlocks_Reset
 005ee800	117	offsets	1.000	0060baf0			batman/unk_00608b00.cpp	PushBlock_Activate
 005ee880	111	exact	1.000	0060bb70	2	0	batman/unk_00608b00.cpp	PushBlock_SetVisibility
@@ -8507,9 +8507,9 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 00633430	284	offsets	1.000	0066ef00			gameapi/unk_0066e490.cpp	Plugs_Reset
 00633550	298	exact	1.000	0066f020	12	0	gameapi/unk_0066e490.cpp	Plugs_RegisterGizmo
 00633680	28	exact	1.000	0066f160	0	0	gameapi/unk_0066f160.cpp	NuVec4Set
-006336d0	198	offsets	1.000	006756d0			gameapi/sfx_unk.cpp	Unk_006756d0
-006337a0	782	similar	0.960	006757a0			gameapi/sfx_unk.cpp	FUN_006757a0
-00633aa0	176	offsets	1.000	00675ab0			gameapi/sfx_unk.cpp	FUN_00675ab0
+006336d0	198	offsets	1.000	006756d0			gameapi/sfx_unk.c	Unk_006756d0
+006337a0	782	similar	0.960	006757a0			gameapi/sfx_unk.c	FUN_006757a0
+00633aa0	176	offsets	1.000	00675ab0			gameapi/sfx_unk.c	FUN_00675ab0
 00633f40	18	exact	1.000	005c3640	0	0	batman/unk_005c3640.cpp	NuFabs
 00633f60	147	exact	1.000	005c8060	6	0	gameapi/terrain_unk.cpp	NuSinApprox
 00634000	15	exact	1.000	0065c490	0	1	gameapi/unk_0065c3b0.cpp	NuCosApprox
@@ -8980,13 +8980,13 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 0064dfb0	170	exact	1.000	00671a20	3	0	gameapi/unk_006710d0.cpp	SpinWipe::InitFade
 0064e060	41	exact	1.000	00671ad0	0	0	gameapi/unk_006710d0.cpp	SpinWipe::UpdateFade
 0064e090	41	exact	1.000	00671b00	2	0	gameapi/unk_006710d0.cpp	SpinWipe::DrawFade
-0064e0c0	28	exact	1.000	00674bd0	0	0	gameapi/sfx_unk.cpp	NuVec4Set
-0064e0e0	24	exact	1.000	00674bf0	1	0	gameapi/sfx_unk.cpp	SfxThingManager::SfxThingManager
-0064e100	17	exact	1.000	00674c10	0	0	gameapi/sfx_unk.cpp	SfxThingManager::~SfxThingManager
-0064e120	1	exact	1.000	00674c30	0	0	gameapi/sfx_unk.cpp	Unk_00674c30
-0064e130	1	exact	1.000	00674c40	0	0	gameapi/sfx_unk.cpp	Unk_00674c40
-0064e140	121	exact	1.000	00674c50	1	0	gameapi/sfx_unk.cpp	SfxThingManager_Create
-0064e1c0	41	exact	1.000	00674cd0	0	0	gameapi/sfx_unk.cpp	SfxThingManager::`scalar deleting dtor'
+0064e0c0	28	exact	1.000	00674bd0	0	0	gameapi/sfx_unk.c	NuVec4Set
+0064e0e0	24	exact	1.000	00674bf0	1	0	gameapi/sfx_unk.c	SfxThingManager::SfxThingManager
+0064e100	17	exact	1.000	00674c10	0	0	gameapi/sfx_unk.c	SfxThingManager::~SfxThingManager
+0064e120	1	exact	1.000	00674c30	0	0	gameapi/sfx_unk.c	Unk_00674c30
+0064e130	1	exact	1.000	00674c40	0	0	gameapi/sfx_unk.c	Unk_00674c40
+0064e140	121	exact	1.000	00674c50	1	0	gameapi/sfx_unk.c	SfxThingManager_Create
+0064e1c0	41	exact	1.000	00674cd0	0	0	gameapi/sfx_unk.c	SfxThingManager::`scalar deleting dtor'
 0064e1f0	28	exact	1.000	00674d10	0	0	gameapi/unk_00674d10.cpp	NuVec4Set
 0064e210	142	offsets	1.000	00674d30			gameapi/unk_00674d10.cpp	Unk_InitIdList
 0064e2a0	1	exact	1.000	00674dc0	0	0	gameapi/unk_00674d10.cpp	Unk_00674dc0
@@ -8994,8 +8994,8 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 0064e510	147	offsets	1.000	00675030			gameapi/unk_00674d10.cpp	FUN_00675030
 0064e5b0	763	related	0.806	006750d0			gameapi/unk_00674d10.cpp	UpdateSpecialSfx
 0064e870	91	offsets	1.000	006753d0			gameapi/unk_00674d10.cpp	Unk_CollectEntryIds
-0064e8d0	103	exact	1.000	00675430	2	0	gameapi/sfx_unk.cpp	LoadSpecialSfxFile
-0064e940	1	exact	1.000	00674d00	0	0	gameapi/sfx_unk.cpp	Unk_00674d00
+0064e8d0	103	exact	1.000	00675430	2	0	gameapi/sfx_unk.c	LoadSpecialSfxFile
+0064e940	1	exact	1.000	00674d00	0	0	gameapi/sfx_unk.c	Unk_00674d00
 0064e950	28	exact	1.000	00674840	0	0	gameapi/unk_00674840.cpp	NuVec4Set
 0064e970	289	none	0.533	005e7980			batman/unk_005e4dd0.cpp	Unk_LoadActionIndex
 0064ea60	149	exact	1.000	00674960	1	0	gameapi/unk_00674840.cpp	FUN_00674960
@@ -14363,8 +14363,8 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 00772160	5	exact	1.000	0079c820	0	0	gameapi/edtools/unk_007994c0.cpp	PlaceableInlineView::Unk_0079c820
 00772170	1	similar	1.000	004dbac0			batman/unk_004db8b0.cpp	Unk_004dbac0
 00772170	1	similar	1.000	0052e4f0			batman/pc/d3dCore.cpp	Unk_0052e4f0
-00772170	1	similar	1.000	00561760			gameapi/edtools/edtoolsall_plain_unk.cpp	Unk_00561760
-00772170	1	similar	1.000	00561770			gameapi/edtools/edtoolsall_plain_unk.cpp	Unk_00561770
+00772170	1	similar	1.000	00561760			gameapi/edtools/edtoolsall_plain_unk.c	Unk_00561760
+00772170	1	similar	1.000	00561770			gameapi/edtools/edtoolsall_plain_unk.c	Unk_00561770
 00772170	1	similar	1.000	005c9ab0			gameapi/terrain_unk.cpp	Unk_005c9ab0
 00772170	1	similar	1.000	005fa130			gameapi/unk_005f8a40.cpp	Unk_005fa130
 00772170	1	similar	1.000	0060f8c0			batman/levels_unk.cpp	Unk_0060f8c0

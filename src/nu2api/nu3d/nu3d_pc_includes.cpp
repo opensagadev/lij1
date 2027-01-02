@@ -9065,6 +9065,230 @@ void Unk_006c6fe0(void) {
 void Unk_006c6ff0(void) {
 }
 
+struct PCGraphicsBufferList {
+    u16 count;
+    void **items;
+};
+
+struct PCGraphicsData {
+    PCGraphicsBufferList vertex_buffers;
+    PCGraphicsBufferList index_buffers;
+    PCGraphicsBufferList textures;
+};
+
+struct PCSceneTexture {
+    char pad0[0x2c];
+    u32 flags; // 0x2c
+    char pad30[0x44 - 0x30];
+    u32 size; // 0x44
+};
+
+struct PCSceneTextures {
+    char pad0[4];
+    u32 count;                // 0x04
+    PCSceneTexture **entries; // 0x08
+};
+
+struct PCTextureHeader {
+    i32 width;
+    i32 pad4[4];
+    u32 size; // 0x14
+};
+
+extern "C" i32 NuFileRead(i32 file, void *buf, i32 size);
+extern "C" void PCDeviceUnk005294a0(u32 data, u32 size, void **resource);
+extern "C" void PCDeviceCreateTextureFromMemoryEx(const void *data, u32 size, u32 width, u32 height, u32 levels, u32 usage, i32 format,
+                                                  i32 pool, u32 filter, u32 mip_filter, u32 colour_key, void *information, void *palette,
+                                                  void **resource);
+void FUN_006bd460(PCSceneTexture *info, void *tex, u32 size, void **out);
+extern i32 g_unk009207e4;
+extern i32 g_unk00973338;
+extern "C" void NudxFw_D3DBeginCriticalSection(void);
+extern "C" void NudxFw_D3DEndCriticalSection(void);
+extern PCGraphicsData g_pcSceneBuffers;
+extern u32 *g_unk029ddec4;
+extern u32 *g_unk029ddec8;
+extern u32 *g_unk029ddecc;
+
+void Unk_006baba0(char *path);
+
+// Uploads the textures and the vertex and index buffers of a scene file. Each part has a scope of its
+// own: their locals share one stack slot.
+i32 FUN_006c7000(u32 *buf, u32 end, i32 file, char *path, void *scene) {
+    i32 total = 0;
+    i32 end_bytes;
+    i32 bytes;
+    if (g_unk029ddec4 == 0) {
+        g_unk029ddec4 = (u32 *)NuAlloc(g_unk00973338, "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nugscn_dlist.cpp", 0x49);
+        g_unk029ddecc = (u32 *)((u32)g_unk029ddec4 + g_unk00973338);
+    }
+    g_unk029ddec8 = g_unk029ddec4;
+    memset(&g_pcSceneBuffers, 0, sizeof(g_pcSceneBuffers));
+    bytes = NuFileRead(file, &total, 4);
+    if (scene != NULL) {
+        PCSceneTextures *list = (PCSceneTextures *)scene;
+        g_pcSceneBuffers.textures.count = list->count;
+        g_pcSceneBuffers.textures.items = (void **)g_unk029ddec8;
+        g_unk029ddec8 += list->count;
+        memset(g_pcSceneBuffers.textures.items, 0, list->count * 4);
+        for (u32 i = 0; i != list->count; i++) {
+            PCSceneTexture *texture = list->entries[i];
+            u32 data = (u32)g_unk029ddec8;
+            g_unk029ddec8 = (u32 *)((u32)g_unk029ddec8 + texture->size);
+            bytes += NuFileRead(file, (void *)data, texture->size);
+            if (texture->flags & 8) {
+                g_pcSceneBuffers.textures.items[i] = NULL;
+                NudxFw_D3DBeginCriticalSection();
+                PCDeviceUnk005294a0(data, texture->size, &g_pcSceneBuffers.textures.items[i]);
+                NudxFw_D3DEndCriticalSection();
+                i += 5;
+            } else {
+                g_pcSceneBuffers.textures.items[i] = NULL;
+                FUN_006bd460(texture, (void *)data, texture->size, &g_pcSceneBuffers.textures.items[i]);
+            }
+            g_unk029ddec8 = (u32 *)((u32)g_unk029ddec8 - texture->size);
+        }
+    } else {
+        bytes += NuFileRead(file, &g_pcSceneBuffers.textures.count, 2);
+        g_pcSceneBuffers.textures.items = (void **)g_unk029ddec8;
+        g_unk029ddec8 += g_pcSceneBuffers.textures.count;
+        if (g_unk029ddec8 >= g_unk029ddecc) {
+            Unk_006baba0(path);
+            goto error;
+        }
+        memset(g_pcSceneBuffers.textures.items, 0, g_pcSceneBuffers.textures.count * 4);
+        for (u32 i = 0; i != g_pcSceneBuffers.textures.count; i++) {
+            PCTextureHeader header;
+            bytes += NuFileRead(file, &header, sizeof(header));
+            if (header.size == 0) {
+                g_pcSceneBuffers.textures.items[i] = NULL;
+                if (header.width < 0) {
+                    g_pcSceneBuffers.textures.items[i + 1] = NULL;
+                    g_pcSceneBuffers.textures.items[i + 2] = NULL;
+                    g_pcSceneBuffers.textures.items[i + 3] = NULL;
+                    g_pcSceneBuffers.textures.items[i + 4] = NULL;
+                    g_pcSceneBuffers.textures.items[i + 5] = NULL;
+                    i += 5;
+                }
+            } else if (header.width == 0) {
+                NuPtlDmaSlotsExhausted006e40e0();
+                g_pcSceneBuffers.textures.items[i] = NULL;
+            } else {
+                u32 data = (u32)g_unk029ddec8;
+                g_unk029ddec8 = (u32 *)((u32)g_unk029ddec8 + header.size);
+                if (g_unk029ddec8 >= g_unk029ddecc) {
+                    Unk_006baba0(path);
+                    goto error;
+                }
+                bytes += NuFileRead(file, (void *)data, header.size);
+                if (header.width < 0) {
+                    header.width = -header.width;
+                    NudxFw_D3DBeginCriticalSection();
+                    PCDeviceUnk005294a0(data, header.size, &g_pcSceneBuffers.textures.items[i]);
+                    NudxFw_D3DEndCriticalSection();
+                    g_pcSceneBuffers.textures.items[i + 1] = NULL;
+                    g_pcSceneBuffers.textures.items[i + 2] = NULL;
+                    g_pcSceneBuffers.textures.items[i + 3] = NULL;
+                    g_pcSceneBuffers.textures.items[i + 4] = NULL;
+                    g_pcSceneBuffers.textures.items[i + 5] = NULL;
+                    i += 5;
+                } else {
+                    u32 skip = 0;
+                    if (g_unk009207e4 == 0) {
+                        skip = 1;
+                    }
+                    g_pcSceneBuffers.textures.items[i] = NULL;
+                    NudxFw_D3DBeginCriticalSection();
+                    PCDeviceCreateTextureFromMemoryEx((void *)data, header.size, -3, -3, -1, 0, 0, 1, -1, (skip & 0x1f) << 26 | 5, 0, 0, 0,
+                                                      &g_pcSceneBuffers.textures.items[i]);
+                    NudxFw_D3DEndCriticalSection();
+                    if (g_pcSceneBuffers.textures.items[i] == NULL) {
+                        Unk_006baba0(path);
+                        goto error;
+                    }
+                }
+                g_unk029ddec8 = (u32 *)((u32)g_unk029ddec8 - header.size);
+            }
+        }
+    }
+    {
+        void *locked = NULL;
+        bytes += NuFileRead(file, &g_pcSceneBuffers.vertex_buffers.count, 2);
+        g_pcSceneBuffers.vertex_buffers.items = (void **)g_unk029ddec8;
+        g_unk029ddec8 += g_pcSceneBuffers.vertex_buffers.count;
+        if (g_unk029ddec8 >= g_unk029ddecc) {
+            Unk_006baba0(path);
+            goto error;
+        }
+        for (u32 i = 0; i != g_pcSceneBuffers.vertex_buffers.count; i++) {
+            u32 size = 0;
+            bytes += NuFileRead(file, &size, 4);
+            if (size == 0) {
+                NuPtlDmaSlotsExhausted006e40e0();
+                g_pcSceneBuffers.vertex_buffers.items[i] = NULL;
+            } else {
+                u32 data = (u32)g_unk029ddec8;
+                g_unk029ddec8 = (u32 *)((u32)g_unk029ddec8 + size);
+                if (g_unk029ddec8 >= g_unk029ddecc) {
+                    Unk_006baba0(path);
+                    goto error;
+                }
+                bytes += NuFileRead(file, (void *)data, size);
+                NudxFw_D3DBeginCriticalSection();
+                PCDeviceCreateVertexBuffer(size, 0, 0, 1, &g_pcSceneBuffers.vertex_buffers.items[i]);
+                ((IDirect3DVertexBuffer9 *)g_pcSceneBuffers.vertex_buffers.items[i])->Lock(0, 0, &locked, 0);
+                memcpy(locked, (void *)data, size);
+                ((IDirect3DVertexBuffer9 *)g_pcSceneBuffers.vertex_buffers.items[i])->Unlock();
+                NudxFw_D3DEndCriticalSection();
+                g_unk029ddec8 = (u32 *)((u32)g_unk029ddec8 - size);
+            }
+        }
+    }
+    {
+        void *locked = NULL;
+        bytes += NuFileRead(file, &g_pcSceneBuffers.index_buffers.count, 2);
+        g_pcSceneBuffers.index_buffers.items = (void **)g_unk029ddec8;
+        g_unk029ddec8 += g_pcSceneBuffers.index_buffers.count;
+        if (g_unk029ddec8 >= g_unk029ddecc) {
+            Unk_006baba0(path);
+            goto error;
+        }
+        for (u32 i = 0; i != g_pcSceneBuffers.index_buffers.count; i++) {
+            u32 size = 0;
+            bytes += NuFileRead(file, &size, 4);
+            if (size == 0) {
+                NuPtlDmaSlotsExhausted006e40e0();
+                g_pcSceneBuffers.index_buffers.items[i] = NULL;
+            } else {
+                u32 data = (u32)g_unk029ddec8;
+                g_unk029ddec8 = (u32 *)((u32)g_unk029ddec8 + size);
+                if (g_unk029ddec8 >= g_unk029ddecc) {
+                    Unk_006baba0(path);
+                    goto error;
+                }
+                bytes += NuFileRead(file, (void *)data, size);
+                NudxFw_D3DBeginCriticalSection();
+                PCDeviceCreateIndexBuffer(size, 0, 0x65, 1, &g_pcSceneBuffers.index_buffers.items[i], 0);
+                ((IDirect3DIndexBuffer9 *)g_pcSceneBuffers.index_buffers.items[i])->Lock(0, 0, &locked, 0);
+                memcpy(locked, (void *)data, size);
+                ((IDirect3DIndexBuffer9 *)g_pcSceneBuffers.index_buffers.items[i])->Unlock();
+                NudxFw_D3DEndCriticalSection();
+                g_unk029ddec8 = (u32 *)((u32)g_unk029ddec8 - size);
+            }
+        }
+    }
+    end_bytes = total + 4;
+    if (bytes < end_bytes) {
+        for (i32 i = 0; i != end_bytes - bytes; i++) {
+            char pad;
+            NuFileRead(file, &pad, 1);
+        }
+    }
+    return end_bytes;
+error:
+    return -1;
+}
+
 i32 NuInitItemLinks(Unk006c7690Obj *obj, u32 *unused0, u32 unused1, char *unused2) {
     u32 i;
     for (i = 0; i != obj->count; ++i) {
@@ -14433,6 +14657,229 @@ void NuLgtArcLaser(i32 type, NUVEC *start, NUVEC *end, NUVEC *bend, f32 width, f
     NuLgtArcLaserEx(type, start, end, bend, width, segment_length, wobble, bend_amount, colour, 0);
 }
 
+extern "C" void *NuScratchAlloc32(i32 size);
+extern "C" void NuScratchRelease(void);
+u8 *Unk_006edd80(void);
+i32 FUN_006eb450(i32 a, i32 b, i32 c);
+void FUN_0070dc40(i32 a);
+
+void NuLgtArcLaserDraw(i32 paused) {
+    i32 i;
+    f32 tex_v[4];
+    f32 tex_u[4];
+    NUVEC4 *vertices;
+    NUMTX *clip;
+    NUVEC offset;
+    NUVEC perpendicular;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 length;
+    f32 bend;
+    f32 width_scale;
+    f32 fraction;
+    f64 next_fraction;
+    f64 wobble_limit;
+    f32 wobble_x;
+    f32 wobble_y;
+    f32 arc;
+    NULGTVERTEX *vertex;
+    NUVEC4 *bow;
+
+    tex_v[0] = NuLgtArcMtl[0].v0;
+    tex_v[1] = NuLgtArcMtl[0].v0;
+    tex_v[2] = NuLgtArcMtl[0].v1;
+    tex_v[3] = NuLgtArcMtl[0].v1;
+    if (paused) {
+        NuLgtArcLaserCnt = NuLgtArcLaserOldCnt;
+    }
+    if (NuLgtArcMtl[0].material == NULL || NuLgtArcLaserCnt == 0) {
+        NuLgtArcLaserOldCnt = 0;
+        return;
+    }
+
+    vertices = (NUVEC4 *)NuScratchAlloc32(0xc0);
+    bow = &vertices[10];
+    clip = (NUMTX *)Unk_006edd80();
+    if (FUN_006eb450(1, 2, 0)) {
+        NuPrimPushCoordinateSystem2(0);
+        FUN_006cc500(12, 5, (PrimMtl *)NuLgtArcMtl[0].material);
+        for (i = 0; i < NuLgtArcLaserCnt; ++i) {
+            vertices[4].x = NuLgtArcLaserData[i].start.x;
+            vertices[4].y = NuLgtArcLaserData[i].start.y;
+            vertices[4].z = NuLgtArcLaserData[i].start.z;
+            vertices[4].w = 1.0f;
+            NuVec4MtxTransformVU0(&vertices[4], &vertices[4], clip);
+            vertices[5].x = NuLgtArcLaserData[i].end.x;
+            vertices[5].y = NuLgtArcLaserData[i].end.y;
+            vertices[5].z = NuLgtArcLaserData[i].end.z;
+            vertices[5].w = 1.0f;
+            NuVec4MtxTransformVU0(&vertices[5], &vertices[5], clip);
+            if (!(vertices[4].w >= 0.5f) && !(vertices[5].w >= 0.5f)) {
+                continue;
+            }
+
+            if (vertices[4].w < 0.5f) {
+                vertices[6].x =
+                    (NuLgtArcLaserData[i].start.x - NuLgtArcLaserData[i].end.x) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w) +
+                    NuLgtArcLaserData[i].end.x;
+                vertices[6].y =
+                    (NuLgtArcLaserData[i].start.y - NuLgtArcLaserData[i].end.y) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w) +
+                    NuLgtArcLaserData[i].end.y;
+                vertices[6].z =
+                    (NuLgtArcLaserData[i].start.z - NuLgtArcLaserData[i].end.z) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w) +
+                    NuLgtArcLaserData[i].end.z;
+            } else {
+                vertices[6].x = NuLgtArcLaserData[i].start.x;
+                vertices[6].y = NuLgtArcLaserData[i].start.y;
+                vertices[6].z = NuLgtArcLaserData[i].start.z;
+            }
+            vertices[6].w = 1.0f;
+            if (vertices[5].w < 0.5f) {
+                vertices[7].x =
+                    (NuLgtArcLaserData[i].end.x - NuLgtArcLaserData[i].start.x) * (vertices[4].w - 0.5) / (vertices[4].w - vertices[5].w) +
+                    NuLgtArcLaserData[i].start.x;
+                vertices[7].y =
+                    (NuLgtArcLaserData[i].end.y - NuLgtArcLaserData[i].start.y) * (vertices[4].w - 0.5) / (vertices[4].w - vertices[5].w) +
+                    NuLgtArcLaserData[i].start.y;
+                vertices[7].z =
+                    (NuLgtArcLaserData[i].end.z - NuLgtArcLaserData[i].start.z) * (vertices[4].w - 0.5) / (vertices[4].w - vertices[5].w) +
+                    NuLgtArcLaserData[i].start.z;
+            } else {
+                vertices[7].x = NuLgtArcLaserData[i].end.x;
+                vertices[7].y = NuLgtArcLaserData[i].end.y;
+                vertices[7].z = NuLgtArcLaserData[i].end.z;
+            }
+            vertices[7].w = 1.0f;
+            NuVec4MtxTransformVU0(&vertices[4], &vertices[6], clip);
+            NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], 1.0f / vertices[4].w);
+            NuVec4MtxTransformVU0(&vertices[5], &vertices[7], clip);
+            NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], 1.0f / vertices[5].w);
+
+            perpendicular.x = (vertices[5].y - vertices[4].y) * (PS2_REZ_W / 240.0);
+            perpendicular.y = vertices[4].x - vertices[5].x;
+            perpendicular.z = 0.0f;
+            NuVecNorm(&perpendicular, &perpendicular);
+            perpendicular.x = PS2_REZ_W * 150.0 / 240.0 * NuLgtArcLaserData[i].width * perpendicular.x;
+            perpendicular.y = 150.0 * NuLgtArcLaserData[i].width * perpendicular.y;
+            dx = vertices[7].x - vertices[6].x;
+            vertices[7].x = dx;
+            dy = vertices[7].y - vertices[6].y;
+            vertices[7].y = dy;
+            dz = vertices[7].z - vertices[6].z;
+            vertices[7].z = dz;
+            vertices[7].w -= vertices[6].w;
+            length = dx * dx + dy * dy + dz * dz;
+            length = NuFsqrt(length);
+            if (!(length > 0.0f)) {
+                continue;
+            }
+
+            bow->x = NuLgtArcLaserData[i].bend.x;
+            bow->y = NuLgtArcLaserData[i].bend.y;
+            bow->z = NuLgtArcLaserData[i].bend.z;
+            bend = bow->x * bow->x + bow->y * bow->y + bow->z * bow->z;
+            if (bend > 0.0f) {
+                bend = NuLgtArcLaserData[i].bend_amount / NuFsqrt(bend);
+            }
+            vertices[10].x *= bend;
+            vertices[10].y *= bend;
+            vertices[10].z *= bend;
+            NuLgtSeed = NuLgtArcLaserData[i].seed;
+            length = NuLgtArcLaserData[i].segment_length / length;
+            if (length > 1.0f) {
+                length = 1.0f;
+            }
+
+            tex_u[2] = NuLgtArcMtl[0].u0;
+            tex_u[3] = NuLgtArcMtl[0].u1;
+            vertices[4].x = vertices[6].x;
+            vertices[4].y = vertices[6].y;
+            vertices[4].z = vertices[6].z;
+            vertices[4].w = 1.0f;
+            NuVec4MtxTransformVU0(&vertices[4], &vertices[4], clip);
+            NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], 1.0f / vertices[4].w);
+            vertices[1].x = vertices[4].x;
+            vertices[1].y = vertices[4].y;
+            vertices[1].z = vertices[4].z;
+            vertices[3].x = vertices[4].x;
+            vertices[3].y = vertices[4].y;
+            vertices[3].z = vertices[4].z;
+
+            fraction = 0.0f;
+            wobble_limit = 1.0 - 1.5 * length;
+            while (fraction < 1.0f) {
+                next_fraction = fraction + length;
+                if (next_fraction >= 1.0f) {
+                    vertices[5].x = vertices[6].x + vertices[7].x;
+                    vertices[5].y = vertices[7].y + vertices[6].y;
+                    vertices[5].z = vertices[6].z + vertices[7].z;
+                    tex_u[2] = NuLgtArcMtl[0].u1 + (1.0f - fraction) * (NuLgtArcMtl[0].u0 - NuLgtArcMtl[0].u1) / length;
+                } else {
+                    arc = NuSinApprox((i32)(next_fraction * 32768.0));
+                    vertices[5].x = vertices[7].x * next_fraction + vertices[6].x + arc * bow->x;
+                    vertices[5].y = vertices[7].y * next_fraction + vertices[6].y + arc * bow->y;
+                    vertices[5].z = vertices[7].z * next_fraction + vertices[6].z + arc * bow->z;
+                }
+                vertices[5].w = 1.0f;
+                NuVec4MtxTransformVU0(&vertices[5], &vertices[5], clip);
+                width_scale = 1.0f / vertices[5].w;
+                NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], width_scale);
+
+                if (fraction < wobble_limit && NuLgtSeed != 0) {
+                    NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff;
+                    wobble_y = (f32)((NuLgtSeed & 0xff) - 128);
+                    wobble_x = wobble_y * perpendicular.x * NuLgtArcLaserData[i].wobble * width_scale;
+                    wobble_y = wobble_y * perpendicular.y * NuLgtArcLaserData[i].wobble * width_scale;
+                } else {
+                    wobble_x = 0.0f;
+                    wobble_y = 0.0f;
+                }
+                offset.x = width_scale * perpendicular.x;
+                offset.y = width_scale * perpendicular.y;
+                vertices[0].x = vertices[5].x - offset.x + wobble_x;
+                vertices[0].y = vertices[5].y - offset.y + wobble_y;
+                vertices[0].z = vertices[5].z;
+                vertices[2].x = vertices[5].x + offset.x + wobble_x;
+                vertices[2].y = vertices[5].y + offset.y + wobble_y;
+                vertices[2].z = vertices[5].z;
+                if (!(vertices[0].x < -50.0 && vertices[1].x < 50.0) && !(vertices[0].x > 700.0f && vertices[1].x > 700.0f) &&
+                    !(vertices[0].y < -50.0 && vertices[1].y < -50.0) && !(vertices[0].y > 530.0f && vertices[1].y > 530.0f)) {
+#define ARC_VERTEX(k)                                                                                                                      \
+    NuPrim2DAddCLR(NuLgtArcLaserData[i].colour);                                                                                           \
+    vertex = ((NUPRIM_SBP *)NuPrimStreamBufferPointer)->vertex_ptr;                                                                        \
+    vertex->u = tex_u[2 + (k & 1)];                                                                                                        \
+    vertex->v = tex_v[k];                                                                                                                  \
+    NuPrim2DAddXYZ(vertices[k].x, vertices[k].y, vertices[k].z)
+                    ARC_VERTEX(0);
+                    ARC_VERTEX(1);
+                    ARC_VERTEX(2);
+                    ARC_VERTEX(1);
+                    ARC_VERTEX(3);
+                    ARC_VERTEX(2);
+#undef ARC_VERTEX
+                }
+                vertices[1].x = vertices[0].x;
+                vertices[1].y = vertices[0].y;
+                vertices[1].z = vertices[0].z;
+                vertices[3].x = vertices[2].x;
+                vertices[3].y = vertices[2].y;
+                vertices[3].z = vertices[2].z;
+                fraction = (f32)next_fraction;
+            }
+        }
+        NuPrim3DEnd();
+        NuPrimPopCoordinateSystem2();
+        FUN_0070dc40(0);
+        NuLgtArcLaserOldCnt = NuLgtArcLaserCnt;
+        NuLgtArcLaserCnt = 0;
+        if (!paused) {
+            ++NuLgtArcLaserFrame;
+        }
+    }
+    NuScratchRelease();
+}
+
 void **Unk006ce5b0Iter::Deref() {
     if (container == 0) {
         _invalid_parameter_noinfo();
@@ -16254,7 +16701,7 @@ void FUN_006d08f0(Unk6f9030Obj *obj) {
     } else {
         peel = &g_unk00972dec;
     }
-    // As in lb1: the zeros are dead, but naming the colours and depth this early
+    // As in lb1: the zeros are dead, but naming the colours and the step this early
     // decides the order in which the peel loop reloads its floats.
     NUVEC v0 = {0.0f, 0.0f, 0.0f};
     NUVEC v1 = {0.0f, 0.0f, 0.0f};
@@ -16263,7 +16710,7 @@ void FUN_006d08f0(Unk6f9030Obj *obj) {
     NUVEC v4 = {0.0f, 0.0f, 0.0f};
     f32 ratio;
     f32 end;
-    f32 depth = 0.0f;
+    f32 depth;
     f32 step = 0.0f;
     bool layered;
     if (!NuInstSurfGeom_GetUnk009a2464()) {

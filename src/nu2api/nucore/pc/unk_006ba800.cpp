@@ -291,7 +291,7 @@ void NetStatCounters::Clear() {
     values[3] = 0;
 }
 
-void Unk_006baba0(void) {
+void Unk_006baba0(char *path) {
 }
 
 void PCGraphicsError(...) {

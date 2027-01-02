@@ -1,8 +1,9 @@
-// nu2api/numusic/sfx_unk.cpp: ported from lb1.
+// nu2api/numusic/sfx_unk.c: ported from lb1.
 
 #include "lb1/nu2api/gamelib/crc_unk.h"
 #include "lb1/nu2api/nucore/numem.h"
 #include "lb1/nu2api/nucore/nustring.h"
+#include "lb1/nu2api/nufile/nufpar.h"
 #include "lb1/nu2api/numath/nufloat.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
@@ -10,21 +11,21 @@
 #include "lb1/nu2api/numusic/numusic_types.h"
 #include <string.h>
 
-struct NUFPCOMJMP {
+typedef struct NUFPCOMJMP {
     char *keyword;
-    void (*callback)(struct nufpar_s *parser);
-};
+    void (*callback)(NUFPAR *parser);
+} NUFPCOMJMP;
 
-void Unk_00550690(struct nufpar_s *);
+void Unk_00550690(NUFPAR *);
 
 NUFPCOMJMP audioCom[2] = {{"EndIfPlatform", Unk_00550690}, {0}};
 
-void fnIfPlatform(struct nufpar_s *);
-void fnBasePath(struct nufpar_s *);
-void fnAudioAudio(struct nufpar_s *);
-void fnAudioSample(struct nufpar_s *);
-void fnAudioGroup(struct nufpar_s *);
-void fnReverb(struct nufpar_s *);
+void fnIfPlatform(NUFPAR *);
+void fnBasePath(NUFPAR *);
+void fnAudioAudio(NUFPAR *);
+void fnAudioSample(NUFPAR *);
+void fnAudioGroup(NUFPAR *);
+void fnReverb(NUFPAR *);
 
 NUFPCOMJMP g_audioCom2[7] = {{"IfPlatform", fnIfPlatform},
                              {"BasePath", fnBasePath},
@@ -35,44 +36,37 @@ NUFPCOMJMP g_audioCom2[7] = {{"IfPlatform", fnIfPlatform},
                              {0}};
 f32 MusicVolume = 1.0f;
 f32 g_unk00931a2c = 0.8f;
-extern "C" {
-    const char *SfxMusicExtension = ".vag";
-    u32 nusound_seed = 0x20558057;
-}
+const char *SfxMusicExtension = ".vag";
+u32 nusound_seed = 0x20558057;
 char g_sfxConfigFilename[256] = "Audio/audio.cfg";
 f32 g_masterVolume = 1.0f;
 f32 g_audioFadeLevel = 1.0f;
 
-typedef struct nusoundinfo_s {
-    char *sfx_name; // 0x00
-    u32 pad4[3];
-    i16 next; // 0x10
-    u16 pad12;
-    u32 pad14[(0x40 - 0x14) / 4];
-} NUSOUNDINFO;
-
-extern "C" i32 NuStrNICmp(const char *a, const char *b, i32 n);
+i32 NuStrNICmp(const char *a, const char *b, i32 n);
 extern i16 *g_soundMap;
-extern "C" NUSOUNDINFO *g_soundInfo;
 
 // close: block layout only; orig puts the map/flag "return -1" inline and
 // does not align the loop head, this moves it to the end and pads the loop.
-extern "C" i32 GetSfxId(const char *name) {
+i32 GetSfxId(const char *name) {
+    NUSOUNDINFO *info;
+    i16 *map;
+    i32 index;
+
     if (name == 0) {
         return -1;
     }
-    NUSOUNDINFO *info = g_soundInfo;
+    info = g_soundInfo;
     if (info == 0) {
         return -1;
     }
-    i16 *map = g_soundMap;
+    map = g_soundMap;
     if (map == 0) {
         return -1;
     }
     if (g_crc_table == 0) {
         return -1;
     }
-    i32 index = map[SfxNameHash(name) & 0xff];
+    index = map[CRC_ProcessStringIgnoreCase(name) & 0xff];
     if (index != -1) {
         do {
             if (NuStrNICmp(name, info[index].sfx_name, 32) == 0) {
@@ -85,18 +79,16 @@ extern "C" i32 GetSfxId(const char *name) {
     return -1;
 }
 
-#include "lb1/nu2api/nufile/nufpar.h"
-
-void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch);
+void PlaySfxByIdEx(i32 sfx_id, NUVEC *position, f32 volume, f32 pitch);
 extern f32 debris_render_global_time;
 
-void Unk_0054e1b0(const char *name);
-
 i32 FindSfxByName(const char *name, i32 n) {
+    i32 i;
+
     if (g_soundInfo == 0) {
         return -1;
     }
-    i32 i = 0;
+    i = 0;
     do {
         if (NuStrNICmp(name, g_soundInfo[i].sfx_name, n) == 0) {
             return i;
@@ -114,7 +106,7 @@ char *FUN_0054f320(i32 sfx_id) {
     return 0;
 }
 
-extern "C" void SetSoundVolume(f32 v) {
+void SetSoundVolume(f32 v) {
     g_masterVolume = v;
 }
 
@@ -130,14 +122,14 @@ f32 Unk_0054f370(void) {
     return g_audioFadeLevel;
 }
 
-extern "C" i32 IsSfxLooping(i32 id) {
+i32 IsSfxLooping(i32 id) {
     if (id == -1 || g_soundInfo == 0) {
         return -1;
     }
     return (g_soundInfo[id].pad4[0] >> 15) & 1;
 }
 
-struct SfxPlayInfo {
+typedef struct SfxPlayInfo {
     char *name; // 0x00
 
     union {
@@ -172,43 +164,43 @@ struct SfxPlayInfo {
     f32 rumble_sustain;  // 0x34
     f32 rumble_release;  // 0x38
     u8 pad3c[4];
-};
+} SfxPlayInfo;
 
-struct SfxListenerView {
+typedef struct SfxListenerView {
     u8 pad0[0x20];
-    nuvec_s forward; // 0x20
+    NUVEC forward; // 0x20
     f32 pad2c;
-    nuvec_s position; // 0x30
-};
+    NUVEC position; // 0x30
+} SfxListenerView;
 
-extern "C" i32 GroupBuffer_GetSample(i32 group_id, i32 sequential);
+i32 GroupBuffer_GetSample(i32 group_id, i32 sequential);
 
-extern "C" void *NuSound3GetListener(void);
+void *NuSound3GetListener(void);
 
-extern "C" f32 numusicGetDuckVolume();
+f32 numusicGetDuckVolume();
 
-extern "C" unsigned int NuRandIntSeeded(unsigned int *seed);
+unsigned int NuRandIntSeeded(unsigned int *seed);
 
-extern "C" float NuRandFloatSeeded(unsigned int *seed);
+float NuRandFloatSeeded(unsigned int *seed);
 
-extern "C" void PCSoundPlayPositionedLoop(const float *pos, int chan, int vol, int p4, int p5, float p6, int p7, float p8, float p9);
+void PCSoundPlayPositionedLoop(const float *pos, int chan, int vol, int p4, int p5, float p6, int p7, float p8, float p9);
 
-extern "C" void PCSoundPlayPositioned(const float *pos, int chan, int vol, int p4, int p5, float p6, int p7, float p8, float p9, int p10);
+void PCSoundPlayPositioned(const float *pos, int chan, int vol, int p4, int p5, float p6, int p7, float p8, float p9, int p10);
 
-extern "C" void PCSoundPlayPositionedWrapper(int p1, int p2, int p3, int p4, int p5, float p6, int p7, float p8, float p9);
+void PCSoundPlayPositionedWrapper(int p1, int p2, int p3, int p4, int p5, float p6, int p7, float p8, float p9);
 
-extern "C" void PCSoundPlayUnpositioned(int chan, int vol, int p3, int p4, float p5, int p6, float p7, float p8, int p9);
+void PCSoundPlayUnpositioned(int chan, int vol, int p3, int p4, float p5, int p6, float p7, float p8, int p9);
 
-extern "C" void PCSoundPlayUnpositionedWrapper(int p1, int p2, int p3, int p4, float p5, int p6, float p7, float p8);
-extern "C" f32 nusound_fade_start;
-extern "C" f32 nusound_fade_end;
-extern "C" f32 nusound_special_positions[];
-extern nuvec_s g_listenerLoopPosition;
+void PCSoundPlayUnpositionedWrapper(int p1, int p2, int p3, int p4, float p5, int p6, float p7, float p8);
+extern f32 nusound_fade_start;
+extern f32 nusound_fade_end;
+extern f32 nusound_special_positions[];
+extern NUVEC g_listenerLoopPosition;
 
 #define SFX_INFO(i) (((SfxPlayInfo *)g_soundInfo)[i])
 
 // from saga-pc gameapi/gameliball.cpp
-void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
+void PlaySfxByIdEx(i32 sfx_id, NUVEC *position, f32 volume, f32 pitch) {
     SfxListenerView *listener;
     i32 priority;
     i32 sample_id;
@@ -343,24 +335,24 @@ void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
 }
 
 // from saga legoapi/audio/sfx.cpp
-extern "C" void PlaySfxAndSetVolume(char *name, nuvec_s *position, f32 volume) {
+void PlaySfxAndSetVolume(char *name, NUVEC *position, f32 volume) {
     i32 id = GetSfxId(name);
     if (id != -1) {
         PlaySfxByIdEx(id, position, volume, 1.0f);
     }
 }
 
-extern "C" i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
 
-extern "C" f32 NuFParGetFloat(NUFPAR *parser);
+f32 NuFParGetFloat(NUFPAR *parser);
 
-extern "C" i32 NuFParPushCom(NUFPAR *parser, void *commands);
+i32 NuFParPushCom(NUFPAR *parser, void *commands);
 
-extern "C" i32 NuFParGetInt(NUFPAR *parser);
+i32 NuFParGetInt(NUFPAR *parser);
 
-extern "C" void *fun_00698b40(NUFPAR *parser, void *buffer, void *ptr);
+void *fun_00698b40(NUFPAR *parser, void *buffer, void *ptr);
 
-extern "C" void *fun_00698b10(void *buffer, void *ptr);
+void *fun_00698b10(void *buffer, void *ptr);
 
 typedef struct SoundGroup {
     i16 first_sample;
@@ -378,7 +370,7 @@ static f32 g_audioVersion;
 extern i32 num_reverb_defs;
 extern REVERBDEF reverb_defs[];
 extern char reverb_buffer[];
-extern char plathitid[];
+extern char g_reverbBase[];
 extern char g_audioBasePath[];
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -399,7 +391,7 @@ void PlaySfxAndSetVolumeAndPitch(char *name, NUVEC *position, f32 volume, f32 pi
     }
 }
 
-struct SfxEntryView {
+typedef struct SfxEntryView {
     char *name; // 0x00
     u32 flags;  // 0x04
     i32 f08;    // 0x08
@@ -419,7 +411,7 @@ struct SfxEntryView {
     f32 f34;         // 0x34
     f32 f38;         // 0x38
     const char *f3c; // 0x3c
-};
+} SfxEntryView;
 
 extern SfxEntryView *g_soundInfoDefaults;
 static i32 g_soundNameIndex = 0;
@@ -462,29 +454,11 @@ void fnAudioAudio(NUFPAR *fpar) {
 }
 
 extern SFX_FILE_INFO *g_sfxFileInfo;
-extern "C" i32 SfxFileCount;
+extern i32 SfxFileCount;
 static i32 g_numSfxNames = 0;
 extern char g_sfxFilenameSlots[][64];
 static i32 g_sfxEntIdx = 0;
 extern i32 g_sfxRefCounts[];
-
-__declspec(noinline) u32 SfxNameHash(const char *str) {
-    u32 reg = 0;
-    u32 i = 0;
-    u32 top;
-    char c;
-
-    while (str[i] != '\0') {
-        top = reg >> 24;
-        c = str[i++];
-        if (c >= 'a' && c <= 'z') {
-            c -= 'a' - 'A';
-        }
-        top ^= c;
-        reg = (reg << 8) ^ g_crc_table[top];
-    }
-    return reg;
-}
 
 void fnAudioSample(NUFPAR *fpar) {
     u32 hash;
@@ -518,7 +492,7 @@ void fnAudioSample(NUFPAR *fpar) {
             NuStrNCpy(g_soundNames + g_soundNameIndex * 32, fpar->word_buf, 0x20);
 
             SFXE.name = g_soundNames + g_soundNameIndex * 32;
-            hash = SfxNameHash(g_soundNames + g_soundNameIndex * 32) & 0xff;
+            hash = CRC_ProcessStringIgnoreCase(g_soundNames + g_soundNameIndex * 32) & 0xff;
 
             if (g_soundMap[hash] != -1) {
                 SFXE.f10 = g_soundMap[hash];
@@ -661,19 +635,7 @@ void fnAudioSample(NUFPAR *fpar) {
 #undef SFXE
 }
 
-extern "C" i32 GroupBuffer_MakeGroup(i32 sfx_id);
-extern "C" i32 NuSound3GroupSampleCount;
-extern "C" i16 NuSound3GroupSampleIds[1200];
-
-// TCS layout, from saga-pc legoapi/render/core/gameliball.h
-typedef struct SFX_GROUP { // size 0x8
-    i16 first_sample;      // 0x0
-    i16 sample_count;      // 0x2
-    i16 cursor;            // 0x4
-    i16 unknown_0006;      // 0x6
-} SFX_GROUP;
-
-extern "C" SFX_GROUP NuSound3Groups[240];
+i32 GroupBuffer_MakeGroup(i32 sfx_id);
 
 // from lb1 nu2api/numusic/sfx_unk.c
 void fnAudioGroup(NUFPAR *fpar) {
@@ -702,9 +664,11 @@ void fnAudioGroup(NUFPAR *fpar) {
 void fnReverb(NUFPAR *fpar) {
     NuFParGetWord(fpar);
     if (num_reverb_defs < 0x40) {
+        void *effect;
+
         NuStrNCpy(reverb_defs[num_reverb_defs].name, fpar->word_buf, 0x20);
-        void *effect = fun_00698b40(fpar, reverb_buffer, plathitid);
-        if (effect != 0 || (effect = fun_00698b10(reverb_buffer, plathitid)) != 0) {
+        effect = fun_00698b40(fpar, reverb_buffer, g_reverbBase + 0x1000);
+        if (effect != 0 || (effect = fun_00698b10(reverb_buffer, g_reverbBase + 0x1000)) != 0) {
             reverb_defs[num_reverb_defs++].effect = effect;
         }
     }
@@ -718,7 +682,9 @@ REVERBDEF *FUN_00550620(i32 index) {
 }
 
 void *FUN_00550640(const char *name) {
-    for (i32 i = 0; i < num_reverb_defs; i++) {
+    i32 i;
+
+    for (i = 0; i < num_reverb_defs; i++) {
         if (NuStrICmp(reverb_defs[i].name, name) == 0) {
             return reverb_defs[i].effect;
         }
@@ -726,7 +692,7 @@ void *FUN_00550640(const char *name) {
     return 0;
 }
 
-extern "C" void NuFParPopCom(NUFPAR *parser);
+void NuFParPopCom(NUFPAR *parser);
 
 void Unk_00550690(NUFPAR *fpar) {
     NuFParPopCom(fpar);
@@ -786,15 +752,15 @@ MUSICPLAYBACK Music = {0, -1, 0, -1, 0, -1, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0, -1}
 
 i32 NuSound3PlayStereoV(i32 token, ...);
 
-extern "C" void NuSound3Update(void);
+void NuSound3Update(void);
 
-extern "C" void NuSound3StopStereoStream(i32 index);
-extern "C" i32 NOMUSIC;
-extern "C" i32 NOSOUND;
+void NuSound3StopStereoStream(i32 index);
+extern i32 NOMUSIC;
+extern i32 NOSOUND;
 
-extern "C" void NuSound3SetSFXPitch(i32 pitch);
+void NuSound3SetSFXPitch(i32 pitch);
 
-extern "C" void NuSound3StopSFX(void);
+void NuSound3StopSFX(void);
 
 typedef struct sfxent_s {
     i32 a, b, c, d, e, f, g;
@@ -803,20 +769,20 @@ typedef struct sfxent_s {
 extern char g_reverbBase[];
 extern char *g_reverbBufPtr;
 extern i32 g_sfxEntIdx;
-extern "C" i32 NOSOUND;
+extern i32 NOSOUND;
 extern char g_sfxClear[];
 
-extern "C" NUFPAR *NuFParCreate(char *filename);
+NUFPAR *NuFParCreate(char *filename);
 
-extern "C" i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetLine(NUFPAR *parser);
 
-extern "C" i32 NuFParInterpretWord(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
 
-extern "C" void NuFParDestroy(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
 
-extern "C" void NuSound3SetSampleTable(SFX_FILE_INFO *e, i32 a, i32 b);
+void NuSound3SetSampleTable(SFX_FILE_INFO *e, i32 a, i32 b);
 
-extern "C" void NuSound3SetRequestTable(char *p, i32 n);
+void NuSound3SetRequestTable(char *p, i32 n);
 
 void LoadAudioConfig(char *filename, i32 a, i32 b) {
     NUFPAR *fpar;
@@ -848,8 +814,8 @@ void LoadAudioConfig(char *filename, i32 a, i32 b) {
 }
 
 extern SFX_FILE_INFO *SfxFileTable;
-extern "C" u16 g_globalSfxBits[];
-extern "C" u16 SfxBits[];
+extern u16 g_globalSfxBits[];
+extern u16 SfxBits[];
 
 void InitSfx(VARIPTR *cursor, VARIPTR end, const char *file) {
     i32 i;
@@ -910,7 +876,7 @@ void PauseGameAudio(i32 ignored) {
 #include <stddef.h>
 // TCS layout, from saga-pc legoapi/render/core/gameliball.h
 
-extern "C" i32 SfxFileCount;
+extern i32 SfxFileCount;
 extern SFX_FILE_INFO *SfxFileTable;
 
 void Unk_00550ac0(void) {
@@ -994,8 +960,8 @@ void Unk_00550c30(f32 value) {
     g_unk00931b9c = value;
 }
 
-extern "C" i32 NOSOUND;
-extern "C" i32 NOMUSIC;
+extern i32 NOSOUND;
+extern i32 NOMUSIC;
 
 void NuSoundUnk0052bb70(int which, int vol);
 
@@ -1148,9 +1114,9 @@ void SoundStopMusic(void) {
     }
 }
 
-extern "C" i32 NuSoundGetStereoStreamStatus(i32 stream);
+i32 NuSoundGetStereoStreamStatus(i32 stream);
 
-extern "C" void NuSound3FlushLoops(void);
+void NuSound3FlushLoops(void);
 
 void NuSoundMgrUnk0052c5e0(void);
 
@@ -1205,14 +1171,14 @@ void SetLinkedCutSceneMusic(void *context, i32 state) {
 
 #define MUSIC_PLAYBACK_SWAP_FADE 5
 
-extern "C" void NuSound3ResumeStereoStream(i32 index);
+void NuSound3ResumeStereoStream(i32 index);
 extern i32 PCStereoChannel1B;
 
-extern "C" void NuSound3PauseStereoStream(i32 index);
+void NuSound3PauseStereoStream(i32 index);
 
 int NuSoundUnk0052bb30(int which);
 
-extern "C" void NuSound3CancelCheckStereo(void);
+void NuSound3CancelCheckStereo(void);
 
 int NuSoundUnk0052bb50(int which);
 
@@ -1456,12 +1422,12 @@ void SwapMusic(i32 mode) {
     NuSound3Update();
 }
 
-extern "C" void NuSound3SetStreamVolume(i32 stream, i32 vol);
+void NuSound3SetStreamVolume(i32 stream, i32 vol);
 
-struct INSTNUGCUTSCENE {
+typedef struct INSTNUGCUTSCENE {
     char pad0[0x88];
     u32 flags_88;
-};
+} INSTNUGCUTSCENE;
 
 #define NUGCUTSCENE_INST_PLAYING 2
 
@@ -1609,7 +1575,7 @@ i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second) {
 #include "lb1/nu2api/numusic/debris_types.h"
 extern volatile i32 g_unk00a236e4;
 
-extern "C" __declspec(dllimport) void __stdcall Sleep(ULONG ms);
+__declspec(dllimport) void __stdcall Sleep(ULONG ms);
 
 void FUN_00551fe0() {
     while (g_unk00a236e4 != 0) {
@@ -1624,11 +1590,11 @@ void Unk_00552010(void) {
     g_unk00a236e4 = 0;
 }
 
-struct Unk0055bb80Entry {
+typedef struct Unk0055bb80Entry {
     char pad0[0x185];
     char flag;
     char pad1[0x330 - 0x186];
-};
+} Unk0055bb80Entry;
 
 void FUN_00552ff0(DEBRISKEY *key, DEBRIS_INFO *effect, DEBRISPARTICLE *particle) {
     particle->momentum.x = particle->position.x * (f64)2.0f;
@@ -1672,7 +1638,7 @@ extern i32 g_unk00931fe8;
 extern i32 g_unk00931fe4;
 extern u32 debris_trash_space;
 
-struct CopyMtl {
+typedef struct CopyMtl {
     u8 pad0[0x40];
 
     union {
@@ -1714,13 +1680,14 @@ struct CopyMtl {
     u8 material_kind; // 0x99
     u8 pad9a[0x1f0 - 0x9a];
     u32 vertex_format; // 0x1f0
-};
+} CopyMtl;
+
 struct numtl_s;
 
-extern "C" numtl_s *NuMtlCreate3D(i32 count);
+struct numtl_s *NuMtlCreate3D(i32 count);
 struct numtl_s;
 
-extern "C" void NuMtlUpdate(numtl_s *mtl);
+void NuMtlUpdate(struct numtl_s *mtl);
 
 CopyMtl *CreateCopyMat(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode, i32 depth_mode, i32 filter_mode) {
     CopyMtl *material;
@@ -1742,7 +1709,7 @@ CopyMtl *CreateCopyMat(CopyMtl *source, i32 enable_uv_mode, i32 alpha_mode, i32 
     material->tex = original->tex;
     material->prio = original->prio;
     material->flags = (material->flags & 0xfffffffd) | 1;
-    NuMtlUpdate((numtl_s *)material);
+    NuMtlUpdate((struct numtl_s *)material);
     return material;
 }
 
@@ -1759,6 +1726,7 @@ void DebrisReserveTrashableSpace(VARIPTR *buffer, VARIPTR end, i32 chunk_count, 
         debris_trash_size = buffer->addr - start;
     }
 }
+
 struct debris_particle_chunk_s;
 extern struct debris_particle_chunk_s **freedebchunks;
 extern struct debris_particle_chunk_s **freedebchunksglass;
@@ -1767,7 +1735,7 @@ extern i32 freedebchkptr;
 extern i32 g_unk00a0a434;
 extern struct debris_part_header_s **DmaDebTypes;
 
-extern "C" i32 NuTexRead(char *path, VARIPTR *buf, VARIPTR buf_end);
+i32 NuTexRead(char *path, VARIPTR *buf, VARIPTR buf_end);
 
 extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
 
@@ -1777,7 +1745,7 @@ extern DEBRIS_CHUNK_CONTROL *g_unk009f2320[2];
 
 // The trash space's overflow report, compiled out. The test in front of it is
 // what tells DebrisSetup2's compile that the end is read.
-static inline void DebrisTrashReport(u32 cursor, u32 end) {
+static void DebrisTrashReport(u32 cursor, u32 end) {
 }
 
 struct debris_part_header_s *CreateDmaPartEffectList(void *memory, i32 *size);
@@ -1809,8 +1777,8 @@ void DebrisTrashableSetup(VARIPTR *buffer, VARIPTR *end) {
     }
     memset(debris_chunk_controls, 0, (g_unk00931fe4 + g_unk00931fe8) * 2 * sizeof(DEBRIS_CHUNK_CONTROL));
     memset(g_unk009e5918, 0, (g_unk00931fe4 + g_unk00931fe8) * 2 * sizeof(DEBRIS_CHUNK_CONTROL *));
-    memset(freedebchunks, 0, g_unk00931fe4 * sizeof(debris_particle_chunk_s *));
-    memset(freedebchunksglass, 0, g_unk00931fe8 * sizeof(debris_particle_chunk_s *));
+    memset(freedebchunks, 0, g_unk00931fe4 * sizeof(struct debris_particle_chunk_s *));
+    memset(freedebchunksglass, 0, g_unk00931fe8 * sizeof(struct debris_particle_chunk_s *));
     memset(g_unk00a23584, 0, (g_unk00931fe4 + g_unk00931fe8) * sizeof(DEBRIS_RENDER_CHUNK));
     for (i = 0; i < g_unk00931fe4; ++i) {
         freedebchunks[i] = CreateDmaParticleSet((void *)cursor, &size);
@@ -1868,7 +1836,7 @@ static CopyMtl *FUN_005534a0(char *path, VARIPTR *buffer, VARIPTR buffer_end, i3
     }
     material->tex = (u16)texture_id;
     material->prio = (u16)sort_priority;
-    NuMtlUpdate((numtl_s *)material);
+    NuMtlUpdate((struct numtl_s *)material);
     return material;
 }
 
@@ -1926,42 +1894,45 @@ void RemoveChunkFromRenderStack(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK 
     chunk->next = NULL;
 }
 
-extern "C" void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
+void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 
 void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m);
 
-extern u32 debrisseed;
+extern i32 debrisseed;
 
 extern void FUN_006c5280(DEBRIS_INFO *);
 
 // from saga-pc gameapi/gameliball.cpp
 DEBRISPARTICLE *GenDebIndex(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
+    DEBRISPARTICLE *particle;
+    NUVEC random_position;
+    NUVEC displacement;
+    i32 trail;
+
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
     }
-    DEBRISPARTICLE *particle = effect->particle_type == 7
-                                   ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                   : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+    particle = effect->particle_type == 7 ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
+                                          : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
     key->particle_cursor++;
     particle->start_time = time;
     key->emission_epoch = time;
     particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
 
-    NUVEC random_position;
-    NUVEC displacement;
     NuVecScale(&displacement, &effect->emitter_velocity, time - key->emission_time);
 
-    random_position.x = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.x - effect->emitter_random_extent.x;
-    random_position.y = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.y - effect->emitter_random_extent.y;
-    random_position.z = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->emitter_random_extent.z - effect->emitter_random_extent.z;
+    random_position.x = NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->emitter_random_extent.x - effect->emitter_random_extent.x;
+    random_position.y = NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->emitter_random_extent.y - effect->emitter_random_extent.y;
+    random_position.z = NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->emitter_random_extent.z - effect->emitter_random_extent.z;
     FUN_00669ec0(&random_position, &random_position, &key->emitter_orientation);
     particle->position.x = random_position.x + displacement.x;
     particle->position.y = random_position.y + displacement.y;
     particle->position.z = random_position.z + displacement.z;
 
-    random_position.x = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x;
-    random_position.y = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_x - effect->rotor_speed_x) + effect->momentum_base;
-    random_position.z = NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_y - effect->rotor_speed_y;
+    random_position.x = NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x;
+    random_position.y =
+        (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->rotor_speed_x - effect->rotor_speed_x) + effect->momentum_base;
+    random_position.z = NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->rotor_speed_y - effect->rotor_speed_y;
     FUN_00669ec0(&random_position, &random_position, &key->emitter_orientation);
     particle->momentum.x = random_position.x;
     particle->momentum.y = random_position.y;
@@ -1976,16 +1947,18 @@ DEBRISPARTICLE *GenDebIndex(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     particle->momentum.y += key->momentum.y;
     particle->momentum.z += key->momentum.z;
 
-    for (i32 trail = 0; trail < effect->trail_count; ++trail) {
+    for (trail = 0; trail < effect->trail_count; ++trail) {
+        DEBRISPARTICLE *trail_particle;
+
         if (key->particle_cursor >= key->particle_count) {
             key->particle_cursor = 0;
         }
-        DEBRISPARTICLE *trail_particle = effect->particle_type == 7
-                                             ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
-                                             : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+        trail_particle = effect->particle_type == 7
+                             ? &key->particle_chunks[key->particle_cursor / 12]->particles[key->particle_cursor % 12]
+                             : &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         *trail_particle = *particle;
-        trail_particle->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
+        trail_particle->start_time += (f32)(trail + 1) * effect->trail_time;
     }
 
     if (effect->native_data == NULL) {
@@ -1994,27 +1967,32 @@ DEBRISPARTICLE *GenDebIndex(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     return particle;
 }
 
-extern "C" void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
+void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
 
-extern "C" void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
+void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
 DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
+    DEBRISPARTICLE *particle;
+    i32 angle_y;
+    i32 angle_z;
+    NUVEC vector;
+    i32 trail;
+
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
     }
     if (effect->particle_type == 7) {
         return NULL;
     }
-    DEBRISPARTICLE *particle = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+    particle = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
     key->particle_cursor++;
     particle->start_time = time;
     key->emission_epoch = time;
     particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
-    i32 angle_y = static_cast<i32>((NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_x - effect->rotor_speed_x) +
-                                   effect->emitter_random_extent.y);
-    i32 angle_z = static_cast<i32>((NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_y - effect->rotor_speed_y) +
-                                   effect->emitter_random_extent.z);
-    NUVEC vector;
+    angle_y = (i32)((NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->rotor_speed_x - effect->rotor_speed_x) +
+                    effect->emitter_random_extent.y);
+    angle_z = (i32)((NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->rotor_speed_y - effect->rotor_speed_y) +
+                    effect->emitter_random_extent.z);
     vector.y = effect->scale_in_time != 0.0f && effect->scale_in_time > globaltime - key->last_update_time
                    ? (globaltime - key->last_update_time) / effect->scale_in_time * effect->emitter_random_extent.x
                    : effect->emitter_random_extent.x;
@@ -2026,7 +2004,8 @@ DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect, float tim
     particle->position.x = vector.x;
     particle->position.y = vector.y;
     particle->position.z = vector.z;
-    vector.y = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x) + effect->momentum_base;
+    vector.y =
+        (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x) + effect->momentum_base;
     vector.z = 0.0f;
     vector.x = 0.0f;
     NuVecRotateZ(&vector, &vector, angle_z);
@@ -2044,14 +2023,16 @@ DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect, float tim
     particle->momentum.x += key->momentum.x;
     particle->momentum.y += key->momentum.y;
     particle->momentum.z += key->momentum.z;
-    for (i32 trail = 0; trail < effect->trail_count; ++trail) {
+    for (trail = 0; trail < effect->trail_count; ++trail) {
+        DEBRISPARTICLE *copy;
+
         if (key->particle_cursor >= key->particle_count) {
             key->particle_cursor = 0;
         }
-        DEBRISPARTICLE *copy = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+        copy = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         *copy = *particle;
-        copy->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
+        copy->start_time += (f32)(trail + 1) * effect->trail_time;
     }
     if (effect->native_data == NULL) {
         FUN_006c5280(effect);
@@ -2060,23 +2041,28 @@ DEBRISPARTICLE *GenDebIndexRadial(DEBRISKEY *key, DEBRIS_INFO *effect, float tim
 }
 
 DEBRISPARTICLE *GenDebIndexRadialRotor(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
+    DEBRISPARTICLE *particle;
+    NUVEC displacement;
+    i32 angle_y;
+    i32 angle_z;
+    NUVEC vector;
+    i32 trail;
+
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
     }
     if (effect->particle_type == 7) {
         return NULL;
     }
-    DEBRISPARTICLE *particle = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+    particle = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
     key->particle_cursor++;
     particle->start_time = time;
     key->emission_epoch = time;
     particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
-    NUVEC displacement;
     NuVecScale(&displacement, &effect->emitter_velocity, time - key->emission_time);
     NuVecAdd(&displacement, &displacement, &effect->emitter_random_extent);
-    i32 angle_y = static_cast<i32>(displacement.y + static_cast<f32>(key->emitter_rotation_x));
-    i32 angle_z = static_cast<i32>(displacement.z + static_cast<f32>(key->emitter_rotation_y));
-    NUVEC vector;
+    angle_y = (i32)(displacement.y + (f32)(key->emitter_rotation_x));
+    angle_z = (i32)(displacement.z + (f32)(key->emitter_rotation_y));
     vector.y = displacement.x;
     vector.z = 0.0f;
     vector.x = 0.0f;
@@ -2086,7 +2072,8 @@ DEBRISPARTICLE *GenDebIndexRadialRotor(DEBRISKEY *key, DEBRIS_INFO *effect, floa
     particle->position.x = vector.x;
     particle->position.y = vector.y;
     particle->position.z = vector.z;
-    vector.y = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x) + effect->momentum_base;
+    vector.y =
+        (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x) + effect->momentum_base;
     vector.z = 0.0f;
     vector.x = 0.0f;
     NuVecRotateZ(&vector, &vector, angle_z);
@@ -2104,14 +2091,16 @@ DEBRISPARTICLE *GenDebIndexRadialRotor(DEBRISKEY *key, DEBRIS_INFO *effect, floa
     particle->momentum.x += key->momentum.x;
     particle->momentum.y += key->momentum.y;
     particle->momentum.z += key->momentum.z;
-    for (i32 trail = 0; trail < effect->trail_count; ++trail) {
+    for (trail = 0; trail < effect->trail_count; ++trail) {
+        DEBRISPARTICLE *copy;
+
         if (key->particle_cursor >= key->particle_count) {
             key->particle_cursor = 0;
         }
-        DEBRISPARTICLE *copy = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+        copy = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         *copy = *particle;
-        copy->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
+        copy->start_time += (f32)(trail + 1) * effect->trail_time;
     }
     if (effect->native_data == NULL) {
         FUN_006c5280(effect);
@@ -2119,39 +2108,47 @@ DEBRISPARTICLE *GenDebIndexRadialRotor(DEBRISKEY *key, DEBRIS_INFO *effect, floa
     if (effect->rotor_speed_x == 0.0f) {
         key->emitter_rotation_x = 0;
     } else {
-        key->emitter_rotation_x += static_cast<i16>(static_cast<i32>(effect->rotor_speed_x));
+        key->emitter_rotation_x += (i16)((i32)(effect->rotor_speed_x));
     }
     if (effect->rotor_speed_y == 0.0f) {
         key->emitter_rotation_y = 0;
     } else {
-        key->emitter_rotation_y += static_cast<i16>(static_cast<i32>(effect->rotor_speed_y));
+        key->emitter_rotation_y += (i16)((i32)(effect->rotor_speed_y));
     }
     return particle;
 }
 
 DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
+    DEBRISPARTICLE *particle;
+    NUVEC displacement;
+    i32 random_angle;
+    f32 lower_sine;
+    f32 upper_sine;
+    f32 sine;
+    i32 angle_z;
+    i32 angle_y;
+    NUVEC vector;
+    i32 trail;
+
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
     }
     if (effect->particle_type == 7) {
         return NULL;
     }
-    DEBRISPARTICLE *particle = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+    particle = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
     key->particle_cursor++;
     particle->start_time = time;
     key->emission_epoch = time;
     particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
-    NUVEC displacement;
     NuVecScale(&displacement, &effect->emitter_velocity, time - key->emission_time);
     NuVecAdd(&displacement, &displacement, &effect->emitter_random_extent);
-    i32 random_angle = static_cast<i32>(NuRandFloatSeeded(&debrisseed) * 65536.0 - 32768.0);
-    f32 lower_sine = NuSinApprox(static_cast<i32>(displacement.z - effect->rotor_speed_y));
-    f32 upper_sine = NuSinApprox(static_cast<i32>(effect->rotor_speed_y + displacement.z));
-    f32 sine = NuRandFloatSeeded(&debrisseed) * (upper_sine - lower_sine) + lower_sine;
-    i32 angle_z = NuASin(sine);
-    i32 angle_y =
-        static_cast<i32>(displacement.y) + static_cast<i32>(static_cast<f32>(random_angle) * effect->rotor_speed_x * 0.000030517578125);
-    NUVEC vector;
+    random_angle = (i32)(NuRandFloatSeeded((u32 *)&debrisseed) * 65536.0 - 32768.0);
+    lower_sine = NuSinApprox((i32)(displacement.z - effect->rotor_speed_y));
+    upper_sine = NuSinApprox((i32)(effect->rotor_speed_y + displacement.z));
+    sine = NuRandFloatSeeded((u32 *)&debrisseed) * (upper_sine - lower_sine) + lower_sine;
+    angle_z = NuASin(sine);
+    angle_y = (i32)(displacement.y) + (i32)((f32)(random_angle)*effect->rotor_speed_x * 0.000030517578125);
     vector.x = displacement.x;
     vector.z = 0.0f;
     vector.y = 0.0f;
@@ -2161,7 +2158,8 @@ DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect, f
     particle->position.x = vector.x;
     particle->position.y = vector.y;
     particle->position.z = vector.z;
-    vector.x = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x) + effect->momentum_base;
+    vector.x =
+        (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x) + effect->momentum_base;
     vector.z = 0.0f;
     vector.y = 0.0f;
     NuVecRotateZ(&vector, &vector, angle_z);
@@ -2179,14 +2177,16 @@ DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect, f
     particle->momentum.x += key->momentum.x;
     particle->momentum.y += key->momentum.y;
     particle->momentum.z += key->momentum.z;
-    for (i32 trail = 0; trail < effect->trail_count; ++trail) {
+    for (trail = 0; trail < effect->trail_count; ++trail) {
+        DEBRISPARTICLE *copy;
+
         if (key->particle_cursor >= key->particle_count) {
             key->particle_cursor = 0;
         }
-        DEBRISPARTICLE *copy = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+        copy = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         *copy = *particle;
-        copy->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
+        copy->start_time += (f32)(trail + 1) * effect->trail_time;
     }
     if (effect->native_data == NULL) {
         FUN_006c5280(effect);
@@ -2195,30 +2195,38 @@ DEBRISPARTICLE *GenDebIndexImprovedRadial(DEBRISKEY *key, DEBRIS_INFO *effect, f
 }
 
 DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
+    DEBRISPARTICLE *particle;
+    NUVEC vector;
+    i32 angle_y;
+    i32 angle_z;
+    i32 segment_angle;
+    f32 fraction;
+    i32 phase;
+    i32 trail;
+
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
     }
     if (effect->particle_type == 7) {
         return NULL;
     }
-    DEBRISPARTICLE *particle = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+    particle = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
     key->particle_cursor++;
     particle->start_time = time;
     key->emission_epoch = time;
     particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
-    NUVEC vector;
-    i32 angle_y = static_cast<i32>((NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_x - effect->rotor_speed_x) +
-                                   effect->emitter_random_extent.y);
-    i32 angle_z = static_cast<i32>((NuRandFloatSeeded(&debrisseed) * 2.0f * effect->rotor_speed_y - effect->rotor_speed_y) +
-                                   effect->emitter_random_extent.z);
+    angle_y = (i32)((NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->rotor_speed_x - effect->rotor_speed_x) +
+                    effect->emitter_random_extent.y);
+    angle_z = (i32)((NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->rotor_speed_y - effect->rotor_speed_y) +
+                    effect->emitter_random_extent.z);
     if (effect->scale_in_time != 0.0f && effect->scale_in_time > globaltime - key->last_update_time) {
         vector.y = (globaltime - key->last_update_time) / effect->scale_in_time * effect->emitter_random_extent.x;
     } else {
         vector.y = effect->emitter_random_extent.x;
     }
-    i32 segment_angle = 0x10000 / effect->radial_segments;
-    f32 fraction = static_cast<f32>((angle_y + 0x10000) % segment_angle) / segment_angle;
-    i32 phase = static_cast<i32>(fraction * 32768.0);
+    segment_angle = 0x10000 / effect->radial_segments;
+    fraction = (f32)((angle_y + 0x10000) % segment_angle) / segment_angle;
+    phase = (i32)(fraction * 32768.0);
     fraction = 1.0f - NuSinApprox(phase);
     fraction = (1.0f - effect->radial_floor) * fraction + effect->radial_floor;
     vector.y = fraction * vector.y;
@@ -2230,7 +2238,8 @@ DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect, float
     particle->position.x = vector.x;
     particle->position.y = vector.y;
     particle->position.z = vector.z;
-    vector.y = (NuRandFloatSeeded(&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x) + effect->momentum_base;
+    vector.y =
+        (NuRandFloatSeeded((u32 *)&debrisseed) * 2.0f * effect->momentum_random_x - effect->momentum_random_x) + effect->momentum_base;
     vector.z = 0.0f;
     vector.x = 0.0f;
     NuVecRotateZ(&vector, &vector, angle_z);
@@ -2248,14 +2257,16 @@ DEBRISPARTICLE *GenDebIndexRadialStar(DEBRISKEY *key, DEBRIS_INFO *effect, float
     particle->momentum.x += key->momentum.x;
     particle->momentum.y += key->momentum.y;
     particle->momentum.z += key->momentum.z;
-    for (i32 trail = 0; trail < effect->trail_count; ++trail) {
+    for (trail = 0; trail < effect->trail_count; ++trail) {
+        DEBRISPARTICLE *copy;
+
         if (key->particle_cursor >= key->particle_count) {
             key->particle_cursor = 0;
         }
-        DEBRISPARTICLE *copy = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
+        copy = &key->particle_chunks[key->particle_cursor / 32]->particles[key->particle_cursor % 32];
         key->particle_cursor++;
         *copy = *particle;
-        copy->start_time += static_cast<f32>(trail + 1) * effect->trail_time;
+        copy->start_time += (f32)(trail + 1) * effect->trail_time;
     }
     if (effect->native_data == NULL) {
         FUN_006c5280(effect);
@@ -2356,6 +2367,7 @@ void UpdateDebrisRenderStackPriority(void) {
         }
     }
 }
+
 extern struct debris_key_s *debkeydata;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -2455,11 +2467,12 @@ void DebrisStatusNormal(i32 *handle) {
         debkeydata[*handle].status = 1;
     }
 }
+
 extern struct debris_info_s **debtab;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-extern "C" void DebrisTypeStatusAlwaysOff(i32 type) {
+void DebrisTypeStatusAlwaysOff(i32 type) {
     if (type != -1) {
         debtab[type]->status = 0;
     }
@@ -2467,7 +2480,7 @@ extern "C" void DebrisTypeStatusAlwaysOff(i32 type) {
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
-extern "C" void DebrisTypeStatusAlwaysOn(i32 type) {
+void DebrisTypeStatusAlwaysOn(i32 type) {
     if (type != -1) {
         debtab[type]->status = 2;
     }
@@ -2722,7 +2735,7 @@ void DebrisStartOffsetEx(DEBRISKEY *key, f32 offset) {
         key->emission_time = now;
     }
     key->emission_end_time =
-        NuRandFloatSeeded(&debrisseed) * effect->emission_period_random + (effect->emission_period + key->emission_time);
+        NuRandFloatSeeded((u32 *)&debrisseed) * effect->emission_period_random + (effect->emission_period + key->emission_time);
     key->previous_emission_time = -10.0f;
 }
 
@@ -2741,6 +2754,7 @@ void DebrisSetTrigger(i32 handle, i32 first, i32 second, f32 third) {
         debkeydata[handle].switch_variable = third;
     }
 }
+
 extern struct debris_key_s *debris_keystack;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -2795,9 +2809,10 @@ void DebrisSetDrawFlag(i32 handle, i8 draw_flag) {
         debkeydata[handle].draw_enabled = draw_flag;
     }
 }
-struct NUGSCN_s;
 
-extern "C" i16 NuPortalWhichRoom(NUGSCN_s *scene, NUVEC *pos);
+typedef struct NUGSCN_s NUGSCN_s;
+
+i16 NuPortalWhichRoom(NUGSCN_s *scene, NUVEC *pos);
 
 void DebrisSetRoomID(i32 handle, NUGSCN_s *scene) {
     if (scene != NULL) {
@@ -2874,12 +2889,12 @@ static __inline f32 DebrisFabs(f32 value) {
 #define DebrisMtxCopyPrivate(d, s) NuMtxCopyInline((f32 *)(d), (f32 *)(s))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
-extern "C" void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+void NuMtxTranslate(NUMTX *m, NUVEC *v);
 
-extern "C" void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
+void NuVecMtxRotate(NUVEC *out, NUVEC *v, NUMTX *m);
 extern i32 g_unk00a23740;
 
-extern "C" void DebrisSetRenderGroup(i32 v) {
+void DebrisSetRenderGroup(i32 v) {
     g_unk00a23740 = v;
 }
 
@@ -2935,7 +2950,9 @@ void DebrisDrawCalculateClipBoxes(DEBRIS_INFO *effect, DEBRISKEY *key) {
 }
 
 DEBRISKEY *FUN_00554bb0(i32 id) {
-    for (DEBRISKEY *key = debris_keystack; key != NULL; key = key->previous) {
+    DEBRISKEY *key;
+
+    for (key = debris_keystack; key != NULL; key = key->previous) {
         if (key->trigger_second != -1 && key->trigger_second == id) {
             return key;
         }
@@ -3150,22 +3167,22 @@ void SetDebrisF32(f32 v) {
     debris_time_increment = v;
 }
 
-struct debris_part_header_s {
+typedef struct debris_part_header_s {
     char pad0[0x14];
     f32 last_render_time; // 0x14
-};
+} debris_part_header_s;
 
-struct debris_glass_chunk_slip_s {
+typedef struct debris_glass_chunk_slip_s {
     char pad0[0x20];
     DEBRISPARTICLE particles[12];
-};
+} debris_glass_chunk_slip_s;
 
-union debris_chunk_pointer_slip_u {
+typedef union debris_chunk_pointer_slip_u {
     struct debris_particle_chunk_s *normal;
     struct debris_glass_chunk_slip_s *glass;
-};
+} debris_chunk_pointer_slip_u;
 
-struct debris_key_slip_s {
+typedef struct debris_key_slip_s {
     char pad0[0x100];
     union debris_chunk_pointer_slip_u particle_chunks[32]; // 0x100
     i16 allocated_chunk_count;                             // 0x180
@@ -3178,16 +3195,17 @@ struct debris_key_slip_s {
     f32 last_update_time; // 0x320
     f32 emission_epoch;   // 0x324
     char pad328[0x330 - 0x328];
-};
+} debris_key_slip_s;
 
 // from saga-pc gameapi/gameliball.cpp
 void DebrisTimeSlip(i32 group) {
-#define SLIP_KEYS ((struct debris_key_slip_s *)debkeydata)
-    DEBRIS_CHUNK_CONTROL *control;
     i32 i;
     i32 chunk_index;
     i32 particle_index;
     i32 glass;
+
+#define SLIP_KEYS ((struct debris_key_slip_s *)debkeydata)
+    DEBRIS_CHUNK_CONTROL *control;
     if (group == 0) {
         globaltime = debris_render_global_time;
         for (control = g_unk009f2320[0]; control != NULL; control = control->next) {
@@ -3333,10 +3351,10 @@ void DebrisReScale(i32 effect_index, f32 scale) {
     FUN_006c5280(effect);
 }
 
-struct DebColView {
+typedef struct DebColView {
     char pad0[0xc4];
     u8 col[8][8];
-};
+} DebColView;
 
 void DebrisReColour(i32 index, i32 r, i32 g, i32 b) {
     if (index >= 0 && index < debinf_count) {
@@ -3345,7 +3363,9 @@ void DebrisReColour(i32 index, i32 r, i32 g, i32 b) {
             f32 fr = (f32)r / 255.0;
             f32 fg = (f32)g / 255.0;
             f32 fb = (f32)b / 255.0;
-            for (i32 i = 0; i < 8; i++) {
+            i32 i;
+
+            for (i = 0; i < 8; i++) {
                 e->col[i][0] = (u8)(e->col[i][0] * fr);
                 e->col[i][1] = (u8)(e->col[i][1] * fg);
                 e->col[i][2] = (u8)(e->col[i][2] * fb);
@@ -3407,18 +3427,18 @@ i32 LookupDebrisEffectPageIgnore(char *name, i8 page, i32 ignore) {
     return -1;
 }
 
-struct DebCollEntry {
+typedef struct DebCollEntry {
     i32 key_index;
     i32 flags;
-};
+} DebCollEntry;
 
-struct DebScale {
+typedef struct DebScale {
     i32 base_effect_index;   // 0x0
     i32 scaled_effect_index; // 0x4
     f32 scale;               // 0x8
-};
+} DebScale;
 
-struct DdMaterial;
+typedef struct DdMaterial DdMaterial;
 extern i32 DebrisArenaInitialized;
 extern DEBRIS_INFO *effecttypes;
 extern DebCollEntry *spherecolldata;
@@ -3436,149 +3456,3 @@ void NuRegisterEndFrameCallBackFn(void (*callback)(void));
 struct numtl_s *NuMtlCreateEx3D(i32 count, u32 plane);
 
 #define DEBRIS_MTL ((CopyMtl **)DebMat)
-
-// from lb1 gameapi/debrisall_unk.c
-void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer, VARIPTR trash_end, char *texture_name, i32 chunk_count,
-                  i32 glass_chunk_count, i32 key_count, i32 effect_count) {
-    i32 i;
-    i32 texture_id;
-    if (debris_trash_space == 0) {
-        g_unk00931fe4 = chunk_count;
-        g_unk00931fe8 = glass_chunk_count;
-    }
-    debris_setup_called = 1;
-    maxdebkeys = key_count;
-    debinf_count = effect_count;
-    DebrisArenaInitialized = 1;
-    NuRegisterEndFrameCallBackFn(DebrisProcessTimeSlip);
-    buffer->addr = (buffer->addr + 15) & ~15;
-    debris_chunk_controls = (DEBRIS_CHUNK_CONTROL *)buffer->addr;
-    buffer->addr += (g_unk00931fe4 + g_unk00931fe8) * 2 * sizeof(DEBRIS_CHUNK_CONTROL);
-    g_unk009e5918 = (DEBRIS_CHUNK_CONTROL **)buffer->addr;
-    buffer->addr += (g_unk00931fe4 + g_unk00931fe8) * 2 * sizeof(DEBRIS_CHUNK_CONTROL *);
-    freedebchunks = (struct debris_particle_chunk_s **)buffer->addr;
-    buffer->addr += g_unk00931fe4 * sizeof(struct debris_particle_chunk_s *);
-    freedebchunksglass = (struct debris_particle_chunk_s **)buffer->addr;
-    buffer->addr += g_unk00931fe8 * sizeof(struct debris_particle_chunk_s *);
-    g_unk00a23584 = (DEBRIS_RENDER_CHUNK *)buffer->addr;
-    buffer->addr += (g_unk00931fe4 + g_unk00931fe8) * sizeof(DEBRIS_RENDER_CHUNK);
-    buffer->addr = (buffer->addr + 15) & ~15;
-    debkeydata = (DEBRISKEY *)buffer->addr;
-    buffer->addr += maxdebkeys * sizeof(DEBRISKEY);
-    freedebkeys = (i16 *)buffer->addr;
-    buffer->addr += maxdebkeys * sizeof(i16);
-    effecttypes = (DEBRIS_INFO *)buffer->addr;
-    buffer->addr += debinf_count * sizeof(DEBRIS_INFO);
-    debtab = (DEBRIS_INFO **)buffer->addr;
-    buffer->addr += debinf_count * sizeof(DEBRIS_INFO *);
-    DmaDebTypes = (struct debris_part_header_s **)buffer->addr;
-    buffer->addr += EDPP_MAX_DMADEBTYPES * sizeof(void *);
-    spherecolldata = (DebCollEntry *)buffer->addr;
-    buffer->addr += maxdebkeys * sizeof(DebCollEntry);
-    toruscolldata = (DebCollEntry *)buffer->addr;
-    buffer->addr += maxdebkeys * sizeof(DebCollEntry);
-    debscale = (DebScale *)buffer->addr;
-    buffer->addr += EDPP_SCALE_TYPES * 12;
-    memset(freedebkeys, 0, maxdebkeys * sizeof(i16));
-    memset(debkeydata, 0, maxdebkeys * sizeof(DEBRISKEY));
-    memset(effecttypes, 0, debinf_count * sizeof(DEBRIS_INFO));
-    memset(debtab, 0, debinf_count * sizeof(DEBRIS_INFO *));
-    memset(debscale, 0, EDPP_SCALE_TYPES * sizeof(u32));
-    for (i = 0; i < maxdebkeys; ++i) {
-        spherecolldata[i].key_index = i;
-        spherecolldata[i].flags = 3;
-        toruscolldata[i].key_index = i;
-        toruscolldata[i].flags = 3;
-    }
-    effecttypes[0] = DebrisNullEffect;
-    debtab[0] = effecttypes;
-    numspherecolldata = maxdebkeys;
-    numtoruscolldata = maxdebkeys;
-    edpp_types_used = 1;
-    DEBRIS_MTL[0] = FUN_005534a0(texture_name, buffer, buffer_end, 1, 2, 256, 0);
-    texture_id = DEBRIS_MTL[0]->tex;
-    DEBRIS_MTL[0]->z_mode = 1;
-    DEBRIS_MTL[0]->alpha_test = 1;
-    NuMtlUpdate((numtl_s *)DEBRIS_MTL[0]);
-    DEBRIS_MTL[1] = CreateCopyMat(DEBRIS_MTL[0], 0, 0, 3, 0);
-    DEBRIS_MTL[2] = CreateCopyMat(DEBRIS_MTL[0], 1, 1, 1, 1);
-    DEBRIS_MTL[3] = CreateCopyMat(DEBRIS_MTL[0], 1, 3, 1, 1);
-    DEBRIS_MTL[4] = CreateCopyMat(DEBRIS_MTL[0], 0, 1, 1, 1);
-    DEBRIS_MTL[5] = CreateCopyMat(DEBRIS_MTL[0], 0, 2, 1, 1);
-    DEBRIS_MTL[6] = CreateCopyMat(DEBRIS_MTL[0], 0, 0, 0, 1);
-    DEBRIS_MTL[0]->vertex_format |= 0x100000;
-    DEBRIS_MTL[1]->vertex_format |= 0x100000;
-    DEBRIS_MTL[2]->vertex_format |= 0x100000;
-    DEBRIS_MTL[3]->vertex_format |= 0x100000;
-    DEBRIS_MTL[4]->vertex_format |= 0x100000;
-    DEBRIS_MTL[5]->vertex_format |= 0x100000;
-    DEBRIS_MTL[6]->vertex_format |= 0x100000;
-    DEBRIS_MTL[6]->tex = texture_id;
-    DEBRIS_MTL[5]->tex = texture_id;
-    DEBRIS_MTL[4]->tex = texture_id;
-    DEBRIS_MTL[3]->tex = texture_id;
-    DEBRIS_MTL[2]->tex = texture_id;
-    DEBRIS_MTL[1]->tex = texture_id;
-    DEBRIS_MTL[0]->tex = texture_id;
-    DEBRIS_MTL[7] = (CopyMtl *)NuMtlCreateEx3D(1, 2);
-    DEBRIS_MTL[7]->dx = 1.0f;
-    DEBRIS_MTL[7]->dy = 1.0f;
-    DEBRIS_MTL[7]->dz = 1.0f;
-    DEBRIS_MTL[7]->cull_mode = 2;
-    DEBRIS_MTL[7]->z_mode = 1;
-    DEBRIS_MTL[7]->filter_mode = 0;
-    DEBRIS_MTL[7]->lighting = 2;
-    DEBRIS_MTL[7]->vertex_colour = 1;
-    DEBRIS_MTL[7]->u_address = 1;
-    DEBRIS_MTL[7]->v_address = 1;
-    DEBRIS_MTL[7]->opacity = 0.999f;
-    DEBRIS_MTL[7]->alpha_mode = 1;
-    DEBRIS_MTL[7]->alpha_fail = 1;
-    DEBRIS_MTL[7]->tex = 1;
-    DEBRIS_MTL[7]->prio = 128;
-    DEBRIS_MTL[7]->vertex_format |= 0x100000;
-    DEBRIS_MTL[7]->transform_scale = 0.25f;
-    DEBRIS_MTL[7]->material_kind = 0x97;
-    NuMtlUpdate((numtl_s *)DEBRIS_MTL[7]);
-    DEBRIS_MTL[8] = CreateCopyMat(DEBRIS_MTL[0], 0, 6, 0, 1);
-    DEBRIS_MTL[10] = CreateCopyMat(DEBRIS_MTL[2], 0, 1, 1, 1);
-    DEBRIS_MTL[11] = CreateCopyMat(DEBRIS_MTL[3], 0, 3, 1, 1);
-    for (i = 0; debtab[i] != NULL; ++i) {
-        if (debtab[i]->frame_divisor == 0) {
-            debtab[i]->frame_divisor = 1;
-        }
-        debtab[i]->animation_rate.rate = (f32)(debtab[i]->texture_frames * 60.0 / debtab[i]->frame_divisor);
-        debtab[i]->animation_rate.packed_rate = (debtab[i]->animation_rate.packed_rate & 0xfffff800) +
-                                                (((u16)debtab[i]->texture_frames * (debtab[i]->texture_rows - 1)) & 0x3ff);
-        debtab[i]->alpha_keys[0].value /= debtab[i]->particle_lifetime;
-        debtab[i]->texture_u0 += 524288.0;
-        debtab[i]->texture_u1 += 524288.0;
-        debtab[i]->texture_v0 += 524288.0;
-        debtab[i]->texture_v1 += 524288.0;
-    }
-    for (i = 0; i < debinf_count; ++i) {
-        effecttypes[i].native_data = NULL;
-    }
-    freeDmaDebType = 0;
-    if (debris_suspended == 0) {
-        if (trash_buffer != NULL) {
-            DebrisTrashableSetup(trash_buffer, &trash_end);
-        } else {
-            DebrisTrashableSetup(buffer, &buffer_end);
-        }
-    }
-    for (i = 0; i < maxdebkeys; ++i) {
-        freedebkeys[i] = (i16)i;
-    }
-    for (i = 0; i < maxdebkeys; ++i) {
-        debkeydata[i].finite = 0;
-        debkeydata[i].particle_cursor = 0;
-        debkeydata[i].emitter_rotation_x = 0;
-        debkeydata[i].emitter_rotation_y = 0;
-        debkeydata[i].finite_count = 0;
-        debkeydata[i].effect_index = 0;
-        debkeydata[i].allocation_index = -1;
-    }
-    NuMtxSetIdentity(&xzfacingmtx);
-    NuMtxRotateX(&xzfacingmtx, -0x4000);
-}

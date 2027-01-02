@@ -1,16 +1,14 @@
-// gameapi/sfx_unk.cpp: ported from lb1.
-#include "lb1/nu2api/numusic/sfx_id.h"
-#include "lb1/gameapi/gameapi_types.h"
+// gameapi/sfx_unk.c: ported from lb1.
 #include <stdio.h>
 #include <string.h>
 
 typedef struct WORLDINFO_s {
     u8 pad0[0x80 - 0x0];
     char config_file[0x84]; // 0x80
-    variptr_u buf104;       // 0x104
-    variptr_u bufEnd108;    // 0x108
+    VARIPTR buf104;         // 0x104
+    VARIPTR bufEnd108;      // 0x108
     u8 pad10c[0x140 - 0x10c];
-    struct nugscn_s *scn140; // 0x140
+    NUGSCN *scn140; // 0x140
     u8 pad144[0x2ac4 - 0x144];
     void *rtl_set; // 0x2ac4
     unsigned char p9c45e4[0x52fc - 0x2af8];
@@ -23,7 +21,7 @@ void AddVariableShotDebrisEffectTimed5(i32, NUVEC *, NUVEC *, NUVEC *, i32, f32,
 extern f32 debris_time_increment;
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 
-struct SfxMtxEntry {
+typedef struct SfxMtxEntry {
     char pad0[0x40];
     f32 mtx[16];
     char pad80[0xc0 - 0x80];
@@ -35,7 +33,7 @@ struct SfxMtxEntry {
     char pad2fa[0x300 - 0x2fa];
     f32 f300;
     char pad304[0x330 - 0x304];
-};
+} SfxMtxEntry;
 
 extern SfxMtxEntry *g_unk00a23730;
 
@@ -43,23 +41,24 @@ void DebFreeInstantly_sfx(i32 *handle);
 
 void DebrisSetup2(VARIPTR *, VARIPTR, VARIPTR *, VARIPTR, char *, i32, i32, i32, i32);
 
-struct SpVec3 {
+typedef struct SpVec3 {
     f32 x, y, z;
-};
+} SpVec3;
 
-struct SpPart {
+typedef struct SpPart {
     SpVec3 position;
     f32 start;
     SpVec3 momentum;
     f32 inv;
-};
+} SpPart;
 
-struct SpChunk {
+typedef struct SpChunk {
     char hdr[0x20];
     SpPart p[32];
-};
-struct SpKey;
-struct SpEff;
+} SpChunk;
+
+typedef struct SpKey SpKey;
+typedef struct SpEff SpEff;
 
 struct SpKey {
     char pad0[0x80];
@@ -95,15 +94,14 @@ struct SpEff {
     f32 trail_time;
 };
 
-extern "C" float NuRandFloatSeeded(unsigned int *seed);
+float NuRandFloatSeeded(unsigned int *seed);
 
-extern "C" void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
+void NuVecRotateZ(NUVEC *out, NUVEC *v, i32 a);
 
-extern "C" void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
+void NuVecRotateY(NUVEC *v, NUVEC *v0, i32 a);
 
 void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m);
 
-void FUN_006c5280(SpEff *);
 extern i32 debrisseed;
 
 #include "lb1/nu2api/numusic/debris_types.h"
@@ -185,7 +183,7 @@ SpPart *GenDebIndexSpheroid(SpKey *key, SpEff *effect, float time) {
     }
 
     if (effect->native_data == 0) {
-        FUN_006c5280(effect);
+        FUN_006c5280((DEBRIS_INFO *)effect);
     }
     return particle;
 }
@@ -198,54 +196,33 @@ extern DEBRIS_CHUNK_CONTROL *g_unk009f2320[2];
 extern i32 g_unk00931fe4;
 extern i32 g_unk00931fe8;
 
-extern "C" void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
+void NuVecSub(NUVEC *out, NUVEC *a, NUVEC *b);
 
-extern "C" void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
+void NuVecScale(NUVEC *out, NUVEC *v, f32 s);
 
 void AddChunkControlToStack(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CONTROL **stack);
-
-inline i32 SolveQuadratic(f32 a, f32 b, f32 c, f32 *first, f32 *second) {
-    f64 four_ac;
-    f64 b_squared;
-    f32 root;
-    if (a == 0.0f) {
-        if (b == 0.0f) {
-            return 0;
-        }
-        *first = *second = -c / b;
-        return 1;
-    }
-    four_ac = 4.0 * a * c;
-    b_squared = (f64)b * b;
-    if (four_ac > b_squared) {
-        return 0;
-    }
-    if (four_ac == b_squared) {
-        *first = *second = -b / (a * 2.0f);
-        return 1;
-    }
-    root = NuFsqrt(b_squared - four_ac);
-    *first = (-b - root) / (a * 2.0f);
-    *second = (root - b) / (a * 2.0f);
-    return 1;
-}
 
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 
 DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
+    struct debris_particle_chunk_s *chunk;
+    DEBRISPARTICLE *particle;
+    NUVEC vector;
+    f32 first;
+    f32 second;
+
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
     }
     if (effect->particle_type == 7) {
         return NULL;
     }
-    debris_particle_chunk_s *chunk = key->particle_chunks[key->particle_cursor / 32];
-    DEBRISPARTICLE *particle = &chunk->particles[key->particle_cursor % 32];
+    chunk = key->particle_chunks[key->particle_cursor / 32];
+    particle = &chunk->particles[key->particle_cursor % 32];
     particle->start_time = time;
     key->emission_epoch = time;
     particle->inverse_lifetime = 64.0 / effect->particle_lifetime;
 
-    NUVEC vector;
     vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f * effect->emitter_random_extent.x - effect->emitter_random_extent.x;
     vector.y = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f * effect->emitter_random_extent.y - effect->emitter_random_extent.y;
     vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f * effect->emitter_random_extent.z - effect->emitter_random_extent.z;
@@ -262,8 +239,6 @@ DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect, float ti
     particle->momentum.y = vector.y;
     particle->momentum.z = vector.z;
 
-    f32 first;
-    f32 second;
     if (SolveQuadratic(effect->gravity, particle->momentum.y, particle->position.y - key->collision_plane, &first, &second)) {
         if (MAX(first, second) > 0.0f && MAX(first, second) < effect->particle_lifetime) {
             FUN_00551fe0();
@@ -296,7 +271,7 @@ DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect, float ti
     particle->momentum.y += key->momentum.y;
     particle->momentum.z += key->momentum.z;
     if (effect->native_data == NULL) {
-        FUN_006c5280((SpEff *)effect);
+        FUN_006c5280((DEBRIS_INFO *)effect);
     }
     return particle;
 }
@@ -304,6 +279,17 @@ DEBRISPARTICLE *GenDebIndexBounceY(DEBRISKEY *key, DEBRIS_INFO *effect, float ti
 DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect, float time) {
     NUVEC normal = {1.0f, 0.0f, 0.0f};
     DEBRIS_INFO *effect_local = effect;
+    struct debris_particle_chunk_s *chunk;
+    DEBRISPARTICLE *particle;
+    NUVEC vector;
+    NUVEC plane_position;
+    NUVEC end_position;
+    NUVEC *mom;
+    NUVEC *pos;
+    NUVEC start_delta;
+    NUVEC end_delta;
+    f32 start_distance;
+    f32 end_distance;
 
     if (key->particle_cursor >= key->particle_count) {
         key->particle_cursor = 0;
@@ -311,13 +297,12 @@ DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect, float t
     if (effect->particle_type == 7) {
         return NULL;
     }
-    debris_particle_chunk_s *chunk = key->particle_chunks[key->particle_cursor / 32];
-    DEBRISPARTICLE *particle = &chunk->particles[key->particle_cursor % 32];
+    chunk = key->particle_chunks[key->particle_cursor / 32];
+    particle = &chunk->particles[key->particle_cursor % 32];
     particle->start_time = time;
     key->emission_epoch = time;
     particle->inverse_lifetime = 64.0 / effect_local->particle_lifetime;
 
-    NUVEC vector;
     vector.x = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f * effect->emitter_random_extent.x - effect->emitter_random_extent.x;
     vector.y = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f * effect->emitter_random_extent.y - effect->emitter_random_extent.y;
     vector.z = NuRandFloatSeeded((unsigned int *)&debrisseed) * 2.0f * effect->emitter_random_extent.z - effect->emitter_random_extent.z;
@@ -335,20 +320,16 @@ DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect, float t
     particle->momentum.z = vector.z;
 
     NuVecRotateY(&normal, &normal, key->reflection_y);
-    NUVEC plane_position;
     NuVecScale(&plane_position, &normal, key->collision_plane);
-    NUVEC end_position;
-    NUVEC *mom = &particle->momentum;
-    NUVEC *pos = &particle->position;
+    mom = &particle->momentum;
+    pos = &particle->position;
     end_position.x = pos->x + mom->x * effect->particle_lifetime;
     end_position.y = 0.0f;
     end_position.z = pos->z + mom->z * effect->particle_lifetime;
-    NUVEC start_delta;
-    NUVEC end_delta;
     NuVecSub(&start_delta, &plane_position, &particle->position);
     NuVecSub(&end_delta, &plane_position, &end_position);
-    f32 start_distance = start_delta.x * normal.x + start_delta.z * normal.z;
-    f32 end_distance = normal.x * end_delta.x + normal.z * end_delta.z;
+    start_distance = start_delta.x * normal.x + start_delta.z * normal.z;
+    end_distance = normal.x * end_delta.x + normal.z * end_delta.z;
     if ((start_distance < 0.0f && end_distance > 0.0f) || (start_distance > 0.0f && end_distance < 0.0f)) {
         f32 collision_time = (0.0f - start_distance) / (end_distance - start_distance) * effect->particle_lifetime;
         FUN_00551fe0();
@@ -380,74 +361,170 @@ DEBRISPARTICLE *GenDebIndexBounceXZ(DEBRISKEY *key, DEBRIS_INFO *effect, float t
     particle->momentum.y += key->momentum.y;
     particle->momentum.z += key->momentum.z;
     if (effect->native_data == NULL) {
-        FUN_006c5280((SpEff *)effect);
+        FUN_006c5280((DEBRIS_INFO *)effect);
     }
     return particle;
 }
 
-// Local view of the debris materials (NUMTL).
-struct CopyMtl {
-    u8 pad0[0x40];
-
-    union {
-        u32 attr;
-
-        struct {
-            u32 alpha_mode : 4;
-            u32 filter_mode : 2;
-            u32 attrib6 : 2;
-            u32 u_address : 2;
-            u32 v_address : 2;
-            u32 cull_mode : 2;
-            u32 z_mode : 2;
-            u32 lighting : 2;
-            u32 vertex_colour : 1;
-            u32 attrib19 : 1;
-            u32 alpha_test : 3;
-            u32 attrib23 : 9;
-        };
-    };
-
-    union {
-        u32 flags;
-
-        struct {
-            u32 alpha_fail : 2;
-            u32 flags2 : 30;
-        };
-    };
-
-    u8 pad48[0x54 - 0x48];
-    f32 dx, dy, dz;      // 0x54
-    f32 transform_scale; // 0x60
-    u8 pad64[0x70 - 0x64];
-    f32 opacity; // 0x70
-    i16 tex;     // 0x74
-    u16 prio;    // 0x76
-    u8 pad78[0x99 - 0x78];
-    u8 material_kind; // 0x99
-    u8 pad9a[0x1f0 - 0x9a];
-    u32 vertex_format; // 0x1f0
-};
-
-struct DebCollEntry {
-    i32 key_index;
-    i32 flags;
-};
-
 extern i32 debinf_count;
 extern DEBRISKEY *debkeydata;
 extern DEBRIS_INFO **debtab;
-struct DebScale;
+typedef struct DebScale DebScale;
 extern DebScale *debscale;
 extern i32 EDPP_SCALE_TYPES;
 extern i32 edpp_types_used;
 extern DEBRIS_RENDER_CHUNK *g_unk00a23584;
-extern debris_particle_chunk_s **freedebchunksglass;
-extern debris_particle_chunk_s **freedebchunks;
+extern struct debris_particle_chunk_s **freedebchunksglass;
+extern struct debris_particle_chunk_s **freedebchunks;
 extern i32 freedebchkptr;
 extern i32 g_unk00a0a434;
 extern DEBRIS_RENDER_CHUNK *ParticleChunkRenderStack[];
+
+// from lb1 gameapi/debrisall_unk.c
+void DebrisSetup2(VARIPTR *buffer, VARIPTR buffer_end, VARIPTR *trash_buffer, VARIPTR trash_end, char *texture_name, i32 chunk_count,
+                  i32 glass_chunk_count, i32 key_count, i32 effect_count) {
+    i32 i;
+    i32 texture_id;
+    if (debris_trash_space == 0) {
+        g_unk00931fe4 = chunk_count;
+        g_unk00931fe8 = glass_chunk_count;
+    }
+    debris_setup_called = 1;
+    maxdebkeys = key_count;
+    debinf_count = effect_count;
+    DebrisArenaInitialized = 1;
+    NuRegisterEndFrameCallBackFn(DebrisProcessTimeSlip);
+    buffer->addr = (buffer->addr + 15) & ~15;
+    debris_chunk_controls = (DEBRIS_CHUNK_CONTROL *)buffer->addr;
+    buffer->addr += (g_unk00931fe4 + g_unk00931fe8) * 2 * sizeof(DEBRIS_CHUNK_CONTROL);
+    g_unk009e5918 = (DEBRIS_CHUNK_CONTROL **)buffer->addr;
+    buffer->addr += (g_unk00931fe4 + g_unk00931fe8) * 2 * sizeof(DEBRIS_CHUNK_CONTROL *);
+    freedebchunks = (struct debris_particle_chunk_s **)buffer->addr;
+    buffer->addr += g_unk00931fe4 * sizeof(struct debris_particle_chunk_s *);
+    freedebchunksglass = (struct debris_particle_chunk_s **)buffer->addr;
+    buffer->addr += g_unk00931fe8 * sizeof(struct debris_particle_chunk_s *);
+    g_unk00a23584 = (DEBRIS_RENDER_CHUNK *)buffer->addr;
+    buffer->addr += (g_unk00931fe4 + g_unk00931fe8) * sizeof(DEBRIS_RENDER_CHUNK);
+    buffer->addr = (buffer->addr + 15) & ~15;
+    debkeydata = (DEBRISKEY *)buffer->addr;
+    buffer->addr += maxdebkeys * sizeof(DEBRISKEY);
+    freedebkeys = (i16 *)buffer->addr;
+    buffer->addr += maxdebkeys * sizeof(i16);
+    effecttypes = (DEBRIS_INFO *)buffer->addr;
+    buffer->addr += debinf_count * sizeof(DEBRIS_INFO);
+    debtab = (DEBRIS_INFO **)buffer->addr;
+    buffer->addr += debinf_count * sizeof(DEBRIS_INFO *);
+    DmaDebTypes = (struct debris_part_header_s **)buffer->addr;
+    buffer->addr += EDPP_MAX_DMADEBTYPES * sizeof(void *);
+    spherecolldata = (DebCollEntry *)buffer->addr;
+    buffer->addr += maxdebkeys * sizeof(DebCollEntry);
+    toruscolldata = (DebCollEntry *)buffer->addr;
+    buffer->addr += maxdebkeys * sizeof(DebCollEntry);
+    debscale = (DebScale *)buffer->addr;
+    buffer->addr += EDPP_SCALE_TYPES * 12;
+    memset(freedebkeys, 0, maxdebkeys * sizeof(i16));
+    memset(debkeydata, 0, maxdebkeys * sizeof(DEBRISKEY));
+    memset(effecttypes, 0, debinf_count * sizeof(DEBRIS_INFO));
+    memset(debtab, 0, debinf_count * sizeof(DEBRIS_INFO *));
+    memset(debscale, 0, EDPP_SCALE_TYPES * sizeof(u32));
+    for (i = 0; i < maxdebkeys; ++i) {
+        spherecolldata[i].key_index = i;
+        spherecolldata[i].flags = 3;
+        toruscolldata[i].key_index = i;
+        toruscolldata[i].flags = 3;
+    }
+    effecttypes[0] = DebrisNullEffect;
+    debtab[0] = effecttypes;
+    numspherecolldata = maxdebkeys;
+    numtoruscolldata = maxdebkeys;
+    edpp_types_used = 1;
+    DEBRIS_MTL[0] = FUN_005534a0(texture_name, buffer, buffer_end, 1, 2, 256, 0);
+    texture_id = DEBRIS_MTL[0]->tex;
+    DEBRIS_MTL[0]->z_mode = 1;
+    DEBRIS_MTL[0]->alpha_test = 1;
+    NuMtlUpdate((struct numtl_s *)DEBRIS_MTL[0]);
+    DEBRIS_MTL[1] = CreateCopyMat(DEBRIS_MTL[0], 0, 0, 3, 0);
+    DEBRIS_MTL[2] = CreateCopyMat(DEBRIS_MTL[0], 1, 1, 1, 1);
+    DEBRIS_MTL[3] = CreateCopyMat(DEBRIS_MTL[0], 1, 3, 1, 1);
+    DEBRIS_MTL[4] = CreateCopyMat(DEBRIS_MTL[0], 0, 1, 1, 1);
+    DEBRIS_MTL[5] = CreateCopyMat(DEBRIS_MTL[0], 0, 2, 1, 1);
+    DEBRIS_MTL[6] = CreateCopyMat(DEBRIS_MTL[0], 0, 0, 0, 1);
+    DEBRIS_MTL[0]->vertex_format |= 0x100000;
+    DEBRIS_MTL[1]->vertex_format |= 0x100000;
+    DEBRIS_MTL[2]->vertex_format |= 0x100000;
+    DEBRIS_MTL[3]->vertex_format |= 0x100000;
+    DEBRIS_MTL[4]->vertex_format |= 0x100000;
+    DEBRIS_MTL[5]->vertex_format |= 0x100000;
+    DEBRIS_MTL[6]->vertex_format |= 0x100000;
+    DEBRIS_MTL[6]->tex = texture_id;
+    DEBRIS_MTL[5]->tex = texture_id;
+    DEBRIS_MTL[4]->tex = texture_id;
+    DEBRIS_MTL[3]->tex = texture_id;
+    DEBRIS_MTL[2]->tex = texture_id;
+    DEBRIS_MTL[1]->tex = texture_id;
+    DEBRIS_MTL[0]->tex = texture_id;
+    DEBRIS_MTL[7] = (CopyMtl *)NuMtlCreateEx3D(1, 2);
+    DEBRIS_MTL[7]->dx = 1.0f;
+    DEBRIS_MTL[7]->dy = 1.0f;
+    DEBRIS_MTL[7]->dz = 1.0f;
+    DEBRIS_MTL[7]->cull_mode = 2;
+    DEBRIS_MTL[7]->z_mode = 1;
+    DEBRIS_MTL[7]->filter_mode = 0;
+    DEBRIS_MTL[7]->lighting = 2;
+    DEBRIS_MTL[7]->vertex_colour = 1;
+    DEBRIS_MTL[7]->u_address = 1;
+    DEBRIS_MTL[7]->v_address = 1;
+    DEBRIS_MTL[7]->opacity = 0.999f;
+    DEBRIS_MTL[7]->alpha_mode = 1;
+    DEBRIS_MTL[7]->alpha_fail = 1;
+    DEBRIS_MTL[7]->tex = 1;
+    DEBRIS_MTL[7]->prio = 128;
+    DEBRIS_MTL[7]->vertex_format |= 0x100000;
+    DEBRIS_MTL[7]->transform_scale = 0.25f;
+    DEBRIS_MTL[7]->material_kind = 0x97;
+    NuMtlUpdate((struct numtl_s *)DEBRIS_MTL[7]);
+    DEBRIS_MTL[8] = CreateCopyMat(DEBRIS_MTL[0], 0, 6, 0, 1);
+    DEBRIS_MTL[10] = CreateCopyMat(DEBRIS_MTL[2], 0, 1, 1, 1);
+    DEBRIS_MTL[11] = CreateCopyMat(DEBRIS_MTL[3], 0, 3, 1, 1);
+    for (i = 0; debtab[i] != NULL; ++i) {
+        if (debtab[i]->frame_divisor == 0) {
+            debtab[i]->frame_divisor = 1;
+        }
+        debtab[i]->animation_rate.rate = (f32)(debtab[i]->texture_frames * 60.0 / debtab[i]->frame_divisor);
+        debtab[i]->animation_rate.packed_rate = (debtab[i]->animation_rate.packed_rate & 0xfffff800) +
+                                                (((u16)debtab[i]->texture_frames * (debtab[i]->texture_rows - 1)) & 0x3ff);
+        debtab[i]->alpha_keys[0].value /= debtab[i]->particle_lifetime;
+        debtab[i]->texture_u0 += 524288.0;
+        debtab[i]->texture_u1 += 524288.0;
+        debtab[i]->texture_v0 += 524288.0;
+        debtab[i]->texture_v1 += 524288.0;
+    }
+    for (i = 0; i < debinf_count; ++i) {
+        effecttypes[i].native_data = NULL;
+    }
+    freeDmaDebType = 0;
+    if (debris_suspended == 0) {
+        if (trash_buffer != NULL) {
+            DebrisTrashableSetup(trash_buffer, &trash_end);
+        } else {
+            DebrisTrashableSetup(buffer, &buffer_end);
+        }
+    }
+    for (i = 0; i < maxdebkeys; ++i) {
+        freedebkeys[i] = (i16)i;
+    }
+    for (i = 0; i < maxdebkeys; ++i) {
+        debkeydata[i].finite = 0;
+        debkeydata[i].particle_cursor = 0;
+        debkeydata[i].emitter_rotation_x = 0;
+        debkeydata[i].emitter_rotation_y = 0;
+        debkeydata[i].finite_count = 0;
+        debkeydata[i].effect_index = 0;
+        debkeydata[i].allocation_index = -1;
+    }
+    NuMtxSetIdentity(&xzfacingmtx);
+    NuMtxRotateX(&xzfacingmtx, -0x4000);
+}
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -457,7 +534,7 @@ void DebrisSetup(VARIPTR *buffer, VARIPTR buffer_end, char *texture_name, i32 ch
 
 void AddChunkToRenderStack(DEBRIS_RENDER_CHUNK *chunk, DEBRIS_RENDER_CHUNK **stack);
 
-void LinkDmaParticalSets(debris_particle_chunk_s **chunks, i32 count);
+void LinkDmaParticalSets(struct debris_particle_chunk_s **chunks, i32 count);
 
 void DebReAlloc2(DEBRISKEY *key) {
     DEBRIS_INFO *effect = debtab[key->effect_index];
@@ -625,9 +702,9 @@ void DebReAlloc(DEBRISKEY *key, i32 particle_count) {
 
 void FUN_lb1x0055bb80(i32 index);
 
-extern "C" __declspec(dllimport) void __stdcall Sleep(ULONG ms);
+__declspec(dllimport) void __stdcall Sleep(ULONG ms);
 
-void RemoveAnyChunkControls(debris_particle_chunk_s *chunk);
+void RemoveAnyChunkControls(struct debris_particle_chunk_s *chunk);
 extern DEBRISKEY *debris_keystack;
 
 static __forceinline void DebGetLockInline() {
@@ -637,13 +714,13 @@ static __forceinline void DebGetLockInline() {
     g_unk00a236e4 = 1;
 }
 
-static inline void DebReleaseLockInline() {
+static void DebReleaseLockInline() {
     g_unk00a236e4 = 0;
 }
 
 // The bodies of AddChunkControlToStack and RemoveDebrisEffectFromStack as
 // DebFree inlines them.
-static inline void AddChunkControlInline(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CONTROL **stack) {
+static void AddChunkControlInline(DEBRIS_CHUNK_CONTROL *control, DEBRIS_CHUNK_CONTROL **stack) {
     while (*stack != NULL && control->expiry_time > (*stack)->expiry_time) {
         stack = &(*stack)->next;
     }
@@ -651,7 +728,7 @@ static inline void AddChunkControlInline(DEBRIS_CHUNK_CONTROL *control, DEBRIS_C
     *stack = control;
 }
 
-static inline void RemoveDebrisEffectInline(DEBRISKEY *key) {
+static void RemoveDebrisEffectInline(DEBRISKEY *key) {
     if (key->next == NULL) {
         debris_keystack = key->previous;
         if (debris_keystack != NULL) {
@@ -802,7 +879,7 @@ void DebrisKeyFree(DEBRISKEY *key) {
     DebFree(&handle);
 }
 
-extern "C" void DebFreeAllCreatedEffects(void) {
+void DebFreeAllCreatedEffects(void) {
     i32 i;
     for (i = 0; i < maxdebkeys; ++i) {
         SfxMtxEntry *key = &g_unk00a23730[i];
@@ -853,14 +930,6 @@ void DebrisSetFacing(i32 index, u8 val, i16 rot_x, i16 rot_y) {
 }
 
 extern DEBRIS_INFO *effecttypes;
-
-typedef struct DebScale {
-    i32 base_effect_index;   // 0x0
-    i32 scaled_effect_index; // 0x4
-    f32 scale;               // 0x8
-} DebScale;
-
-extern "C" void Unk_0054e1a0(const char *fmt, ...);
 
 void DebrisReScale(i32 effect_index, f32 scale);
 
@@ -1044,8 +1113,8 @@ i32 FUN_005728f0(i32 effect_index, i32 r, i32 g, i32 b) {
 
 extern i32 debris_suspended;
 extern i32 update_debris_enabled;
-extern "C" void DebrisInfoLock(i32 index);
-f32 CameraEmitterDistance(struct nuvec_s *pos);
+void DebrisInfoLock(i32 index);
+f32 CameraEmitterDistance(NUVEC *pos);
 extern i32 forced_debris_thinning;
 extern f32 debris_thinning_level;
 f32 NuFmin(f32 a, f32 b);
@@ -1329,12 +1398,12 @@ void AddVariableShotDebrisEffectMtx4(i32 effect, NUVEC *position, NUVEC *momentu
                                       particle_orientation, priority, flags);
 }
 
-extern "C" void AddVariableShotDebrisEffectTimed1(i32, NUVEC *, i32, f32, i16, i16, NUMTX *);
+void AddVariableShotDebrisEffectTimed1(i32, NUVEC *, i32, f32, i16, i16, NUMTX *);
 
-struct DebrisTabEntry {
+typedef struct DebrisTabEntry {
     char pad0[0x2e];
     i8 particle_type;
-};
+} DebrisTabEntry;
 
 extern DebrisTabEntry **g_unk00a23728;
 
@@ -1386,11 +1455,11 @@ void AddVariableShotDebrisEffectMtx3(i32 effect, NUVEC *position, NUVEC *momentu
                                       particle_orientation, priority, 0);
 }
 
-extern "C" nuvec_s APIObjectZeroMomentumPC;
+extern NUVEC APIObjectZeroMomentumPC;
 
 // from saga-pc gameapi/gameliball.cpp
-extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
-                                                  NUMTX *particle_orientation) {
+void AddVariableShotDebrisEffectTimed1(i32 effect, NUVEC *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
+                                       NUMTX *particle_orientation) {
     f32 m[16];
     NuMtxCopyInline(m, (f32 *)&vumtx_identity);
     NuMtxRotateZInline(m, z_rotation);
@@ -1407,7 +1476,7 @@ void AddVariableShotDebrisEffectRot(i32 effect, NUVEC *position, i32 count, i16 
 }
 
 // from saga-pc gameapi/gameliball.cpp
-extern "C" void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation) {
+void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation) {
     f32 m[16];
     NuMtxCopyInline(m, (f32 *)&vumtx_identity);
     NuMtxRotateZInline(m, z_rotation);
@@ -1477,40 +1546,40 @@ i32 AddScaledVariableShotDebrisEffect5(i32 effect, NUVEC *position, NUVEC *momen
     return scaled;
 }
 
-struct Unk675ab0B {
+typedef struct Unk675ab0B {
     char pad0[0x24];
     char *p24;
-};
+} Unk675ab0B;
 
-struct Unklb1x_675_ab0Obj {
+typedef struct Unklb1x_675_ab0Obj {
     char pad0[0x50];
     int *p50;
     Unk675ab0B *p54;
-};
+} Unklb1x_675_ab0Obj;
 
-void PlaySfxByIdEx(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch);
+void PlaySfxByIdEx(i32 sfx_id, NUVEC *position, f32 volume, f32 pitch);
 
 // from saga legoapi/audio/sfx.cpp
-extern "C" void PlaySfxById(i32 sfx_id, nuvec_s *position) {
+void PlaySfxById(i32 sfx_id, NUVEC *position) {
     PlaySfxByIdEx(sfx_id, position, 1.0f, 1.0f);
 }
 
 // PlaySfxByIdEx with pitch 1 (Mac PlaySfxByIdAndSetVolume)
-void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume) {
+void PlaySfxByIdAndSetVolume(i32 sfx_id, NUVEC *position, f32 volume) {
     PlaySfxByIdEx(sfx_id, position, volume, 1.0f);
 }
 
 // PlaySfxByIdEx with volume 1 (Mac PlaySfxByIdAndSetPitch)
-void PlaySfxByIdAndSetPitch(i32 sfx_id, nuvec_s *position, f32 pitch) {
+void PlaySfxByIdAndSetPitch(i32 sfx_id, NUVEC *position, f32 pitch) {
     PlaySfxByIdEx(sfx_id, position, 1.0f, pitch);
 }
 
-void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, nuvec_s *position, f32 volume, f32 pitch) {
+void PlaySfxByIdAndSetVolumeAndPitch(i32 sfx_id, NUVEC *position, f32 volume, f32 pitch) {
     PlaySfxByIdEx(sfx_id, position, volume, pitch);
 }
 
 // from saga legoapi/audio/sfx.cpp
-extern "C" void PlaySfx(char *name, struct nuvec_s *position) {
+void PlaySfx(char *name, NUVEC *position) {
     i32 sfx_id = GetSfxId(name);
     if (sfx_id != -1) {
         PlaySfxById(sfx_id, position);
@@ -1527,7 +1596,7 @@ typedef struct CHARPIVOT_s {
     u16 pad;
 } CHARPIVOT;
 
-struct Unk6757a0Ctx {
+typedef struct Unk6757a0Ctx {
     u8 pad0[0x50 - 0x0];
     f32 f50;
     u8 pad54[0x58 - 0x54];
@@ -1540,9 +1609,9 @@ struct Unk6757a0Ctx {
     u8 pad1aa[0x1c4 - 0x1aa];
     u8 state;
     u8 pad1c5[0x1c8 - 0x1c5];
-};
+} Unk6757a0Ctx;
 
-struct Unk6757a0Data {
+typedef struct Unk6757a0Data {
     char pad0[0x24];
     Unk6757a0Ctx *ctx;
-};
+} Unk6757a0Data;
