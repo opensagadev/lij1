@@ -1193,7 +1193,7 @@ void CustomiserInternal::FUN_0064c900(i32 a) {
         pos.x = NuSinApprox(ang1) * g_unk0093ab74;
         pos.z = NuCosApprox(ang1) * g_unk0093ab74;
         pos.x = centre.x + pos.x;
-        pos.y = g_unk0093ab70 + centre.y;
+        pos.y = dst[1] + g_unk0093ab70;
         pos.z = centre.z + pos.z;
         i32 type = FindNth(j);
         i32 d = -((i32)(ang * -182.04444885253906) + ang1) & 0xffff;
@@ -1204,8 +1204,7 @@ void CustomiserInternal::FUN_0064c900(i32 a) {
         t = t * g_unk0093ab6c;
         t = t + 0.5;
         t = !(t > 0.0f) ? 0.0f : t < 1.0f ? t : 1.0f;
-        f32 w = NuFabs(NuSinApprox(0x4000 - (i32)(t * -32768.0f)));
-        f32 s = 1.0f - w;
+        f32 s = 1.0f - NuFabs(NuSinApprox(0x4000 - (i32)(t * -32768.0f)));
         s = (g_unk0093ab68 - g_unk0093ab64) * s + g_unk0093ab64;
         MenuDrawItem((nuvec_s *)&pos, g_unk0093ab60 * s, type);
         if (FUN_0064b4c0(a) == type && Customiser_GetSlotState_005f2af0(a) == 0) {

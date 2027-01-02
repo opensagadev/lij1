@@ -48,6 +48,20 @@ struct Slot00ad1c60 {
 
 extern Slot00ad1c60 g_unk00ad1c60[1];
 
+extern f32 g_unk00a90c70;
+extern "C" f32 NuFmod(f32 value, f32 divisor);
+
+void FUN_006199a0(void) {
+    f32 phase = NuFmod(g_unk00a90c70, 0.5f);
+    for (i32 i = 0; i < 4; i++) {
+        g_unk00938994[i] = NuSinApprox((i32)((phase + phase) * 65536.0)) * 0.5 + 1.5;
+        phase += 0.125;
+        if (phase >= 0.5f) {
+            phase -= 0.5f;
+        }
+    }
+}
+
 Slot00ad1c60 *Unk_00619a40(void *p) {
     if (!p) {
         return 0;
@@ -201,7 +215,6 @@ static i32 FUN_00619dc0(f32 *from, char *inner, char *pos, u16 rot, char flag) {
 
 void KillPart(struct PART_s *part, i32 reason);
 extern "C" i32 GizmoBlowupBlowup(void *blowup, i32 effects, i32 hit_type, i32 a, void *b, i32 c);
-extern f32 g_unk0081dfe4;
 void NuMemCpy(void *destination, const void *source, u32 count);
 extern i32 g_unk00ad1c84;
 void GizmoBlowupAddDefaultExplosionDebris(nuvec_s *position);
@@ -315,7 +328,7 @@ void FUN_0061a040(char *obj) {
     } else if (inner != 0 && (*(u8 *)(inner + 0xa8) & 1)) {
         i32 info = -1;
         NewTerrPlatformsOff();
-        if (GameShadow(0, (nuvec_s *)(obj + 0x30), g_unk0081dfe4, -1) != 2000000.0) {
+        if (GameShadow(0, (nuvec_s *)(obj + 0x30), 5.0f, -1) != 2000000.0) {
             info = ShadowInfo();
             EShadowInfo();
         }
@@ -518,7 +531,7 @@ void FUN_0061a580(char *obj) {
     f32 shady = 2000000.0f;
     NewTerrPlatformsOff();
     nuvec_s *pos = (nuvec_s *)(obj + 0x30);
-    f32 ground = GameShadow(0, pos, g_unk0081dfe4, -1);
+    f32 ground = GameShadow(0, pos, 5.0f, -1);
     if (ground != 2000000.0) {
         shady = EShadY;
         if (shady != 2000000.0) {

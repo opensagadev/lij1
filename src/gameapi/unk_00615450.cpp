@@ -9,17 +9,9 @@
 #include "lb1/nu2api/nu3d/pc/pc_types.h"
 #include "lb1/gameapi/timer_unk.h"
 #include "lb1/nu2api/nu3d/nuhspecial.h"
+#include "lb1/nu2api/nu3d/nuspecial.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-f32 g_unk009385cc = 0.9f;
-f32 g_unk009385d0 = 5.0f;
-i32 g_unk009385d4 = 0;
-f32 g_unk009385d8 = 1.0f;
-f32 g_unk009385e0 = 1.5f;
-f32 g_unk009385e4 = 3.0f;
-f32 g_unk009385e8 = 5.0f;
-f32 g_unk009385ec = 20.0f;
-f32 g_unk009385f0 = -2.0f;
 f32 g_unk00938604 = 0.15f;
 f32 g_unk00938608 = -0.2f;
 f32 g_unk0093860c = 0.6f;
@@ -94,6 +86,143 @@ i32 InCollectList_Index(i32 id, CollectEntry_s *list, i32 count) {
         return -1;
     }
     return ((GCDataView_s *)GCDataList)[id].s16a;
+}
+
+struct nufpcomjump_s;
+
+struct nufpar_s {
+    char *file_buf;             // 0x00
+    int file_handle;            // 0x04
+    char file_name[0x100];      // 0x08
+    char line_buf_store[0x402]; // 0x108
+    char word_buf_store[0x402]; // 0x50a
+    char *line_buf;             // 0x90c
+    char *word_buf;             // 0x910
+    int line_buf_size;          // 0x914
+    int word_buf_size;          // 0x918
+    int line_num;               // 0x91c
+    int line_pos;               // 0x920
+    int char_pos;               // 0x924
+    int buf_start;              // 0x928
+    int buf_end;                // 0x92c
+
+    union {
+        void *jump[8];
+        struct nufpcomjump_s *jump_ctx[8];
+    }; // 0x930
+
+    union {
+        void *jump2[8];
+        struct nufpcomjump_s *jump_ctx2[8];
+    }; // 0x950
+
+    int command_pos; // 0x970
+    int size;        // 0x974
+    char is_utf16;   // 0x978
+    char is_utf8;    // 0x979
+    u8 pad97a[0x97c - 0x97a];
+    void *separator_list;   // 0x97c
+    void *separator_tokens; // 0x980
+};
+typedef struct nufpar_s NUFPAR;
+NUFPAR *NuFParCreate(char *filename);
+void Unk_00614d70(void);
+extern i32 g_unk00ad1748;
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuStrICmp(const char *a, const char *b);
+i32 CharIDFromName(char *name);
+struct AREADATA_s;
+AREADATA_s *Area_FindByName(char *name, i32 *indexDest);
+i32 NuFParGetInt(NUFPAR *parser);
+i32 NuStrLen(const char *str);
+extern "C" i32 NuStrCpy(char *dst, const char *src);
+void NuStrUpr(char *dst, const char *src);
+void NuFParDestroy(NUFPAR *parser);
+
+// from lb1 gameapi/unk_0063fe80.cpp
+void Collection_Configure(char *file, VARIPTR *buffer, VARIPTR *end) {
+    NUFPAR *parser = NuFParCreate(file);
+    COLLECTID *entry;
+    i32 area;
+    if (parser == 0) {
+        ((void (*)(char *, ...))Unk_00614d70)(file);
+        return;
+    }
+
+    entry = (COLLECTID *)((buffer->addr + 3) & ~3u);
+    buffer->void_ptr = entry;
+    g_unk00ad1744 = (CollectEntry_s *)entry;
+    g_unk00ad1740 = 0;
+    g_unk00ad1748 = 0;
+
+    while (NuFParGetLine(parser) != 0) {
+        if (NuFParGetWord(parser) == 0 || NuStrICmp(parser->word_buf, "collect") != 0 || NuFParGetWord(parser) == 0) {
+            continue;
+        }
+        entry->id = (i16)CharIDFromName(parser->word_buf);
+        if (entry->id == -1) {
+            continue;
+        }
+        if (InCollectList_Index(entry->id, g_unk00ad1744, g_unk00ad1740) != -1) {
+            ((void (*)(char *, ...))Unk_00614d70)(file, parser->word_buf);
+            continue;
+        }
+
+        entry->type = 0;
+        entry->area_index = 0xff;
+        entry->can_buy = 0;
+        entry->price = 0;
+        entry->gold_bricks = 0;
+        entry->counts_towards_completion = 0;
+        entry->cheat_code[0] = '\0';
+
+        while (NuFParGetWord(parser) != 0) {
+            if (NuStrICmp(parser->word_buf, "story") == 0) {
+                entry->type = 1;
+            } else if (NuStrICmp(parser->word_buf, "area_complete") == 0) {
+                if (NuFParGetWord(parser) != 0 && Area_FindByName(parser->word_buf, &area) != 0) {
+                    entry->type = 2;
+                    entry->area_index = (u8)area;
+                }
+            } else if (NuStrICmp(parser->word_buf, "supercounter_complete") == 0) {
+                entry->type = 0x8;
+                entry->area_index = (u8)NuFParGetInt(parser);
+            } else if (NuStrICmp(parser->word_buf, "all_episodes_complete") == 0) {
+                entry->type = 3;
+            } else if (NuStrICmp(parser->word_buf, "100_percent") == 0) {
+                entry->type = 7;
+            } else if (NuStrICmp(parser->word_buf, "gold_bricks") == 0) {
+                entry->type = 0x6;
+                entry->gold_bricks = (u16)abs(NuFParGetInt(parser));
+            } else if (NuStrICmp(parser->word_buf, "all_minikits_complete") == 0) {
+                entry->type = 4;
+            } else if (NuStrICmp(parser->word_buf, "minikit") == 0) {
+                entry->type = 5;
+            } else if (NuStrICmp(parser->word_buf, "buy_in_shop") == 0) {
+                entry->can_buy = 1;
+                entry->price = NuFParGetInt(parser);
+            } else if (NuStrICmp(parser->word_buf, "cheat_code") == 0) {
+                if (NuFParGetWord(parser) != 0 && NuStrLen(parser->word_buf) == 6) {
+                    NuStrCpy(entry->cheat_code, parser->word_buf);
+                    NuStrUpr(entry->cheat_code, entry->cheat_code);
+                }
+            }
+        }
+        if ((entry->type != 0 || entry->can_buy != 0) && entry->type != 0x7) {
+            entry->counts_towards_completion = 1;
+            ++g_unk00ad1748;
+        }
+        ++entry;
+        ++g_unk00ad1740;
+    }
+    NuFParDestroy(parser);
+    if (g_unk00ad1740 > 0) {
+        buffer->void_ptr = entry;
+    } else {
+        g_unk00ad1744 = (CollectEntry_s *)0;
+        ((void (*)(char *, ...))Unk_00614d70)(file);
+    }
 }
 
 extern i32 g_unk00ad1740;
@@ -674,14 +803,15 @@ struct WORLDINFO_s {
     u8 pad5140[0x514c - 0x5140];
     struct PORTALDOOR_s *portal_doors; // 0x514c
     i32 portal_door_count;             // 0x5150
-    u8 pad5154[0x515c - 0x5154];
-    struct TIGHTROPE_s *tightropes;     // 0x515c
-    i32 tightrope_count;                // 0x5160
-    struct SIGNAL_s *signals;           // 0x5164
-    i32 signal_count;                   // 0x5168
-    struct LEVER_s *levers;             // 0x516c
-    i32 lever_count;                    // 0x5170
-    struct GIZPANELSYS_s *gizpanel_sys; // 0x5174
+    u8 pad5154[0x5158 - 0x5154];
+    struct SPECIALMINIKITSYS_s *special_minikits; // 0x5158
+    struct TIGHTROPE_s *tightropes;               // 0x515c
+    i32 tightrope_count;                          // 0x5160
+    struct SIGNAL_s *signals;                     // 0x5164
+    i32 signal_count;                             // 0x5168
+    struct LEVER_s *levers;                       // 0x516c
+    i32 lever_count;                              // 0x5170
+    struct GIZPANELSYS_s *gizpanel_sys;           // 0x5174
     u8 pad5178[0x517c - 0x5178];
     struct TECHNO_s *technos;                     // 0x517c
     i32 techno_count;                             // 0x5180
@@ -740,8 +870,6 @@ struct GIZMOPICKUPSYS_s_616130 {
 void Unk_00615d40(void) {
 }
 
-void PickupSetRotationX(f32 *matrix, i32 angle);
-
 static f32 NuSinApprox_00615d50(i32 angle) {
     f32 x;
     f64 x2;
@@ -793,6 +921,50 @@ static void VuVecSet_00615e20(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
 
 void Unk_InlineUser_00615e20(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
     VuVecSet_00615e20(v, x, y, z, w);
+}
+
+static void PickupSetRotationX(f32 *m, i32 a) {
+    f32 *id = (f32 *)&vumtx_identity;
+    f32 c = NuCosApprox_00615df0(a);
+    f32 s = NuSinApprox_00615d50(a);
+    m[0] = id[0];
+    m[1] = id[1];
+    m[2] = id[2];
+    m[3] = id[3];
+    m[4] = 0.0f;
+    m[5] = c;
+    m[6] = s;
+    m[7] = 0.0f;
+    m[8] = 0.0f;
+    m[9] = -s;
+    m[10] = c;
+    m[11] = 0.0f;
+    m[12] = id[12];
+    m[13] = id[13];
+    m[14] = id[14];
+    m[15] = id[15];
+}
+
+static void NuMtxSetRotationYInline_00615ed0(f32 *m, i32 a) {
+    f32 *id = (f32 *)&vumtx_identity;
+    f32 c = NuCosApprox_00615df0(a);
+    f32 s = NuSinApprox_00615d50(a);
+    m[0] = c;
+    m[1] = 0.0f;
+    m[2] = -s;
+    m[3] = 0.0f;
+    m[4] = id[4];
+    m[5] = id[5];
+    m[6] = id[6];
+    m[7] = id[7];
+    m[8] = s;
+    m[9] = 0.0f;
+    m[11] = 0.0f;
+    m[10] = c;
+    m[12] = id[12];
+    m[13] = id[13];
+    m[14] = id[14];
+    m[15] = id[15];
 }
 
 static void NuMtxRotateYInline_00615f70(f32 *m, i32 a) {
@@ -875,11 +1047,16 @@ struct GIZMOPICKUP_s {
         };
 
         struct {
-            u16 : 10;
-            u16 visible_16 : 1;
-            u16 collected_16 : 1;
+            u8 : 8;
+            u8 flag_active : 1; // 0x17
+            u8 flag_1 : 1;
+            u8 flag_visible : 1;
+            u8 flag_collected : 1;
+            u8 flag_drawn : 1;
+            u8 flag_enabled : 1;
+            u8 flag_alternate : 1;
         };
-    }; // 0x17
+    }; // 0x16
 
     union {
         struct {
@@ -1067,12 +1244,6 @@ struct LEVEL_OBJECT_RUNTIME_s {
 extern "C" f32 AreaPickupScale;
 void ResetShadowMapRendering(void);
 
-struct Unk633ec0Bits {
-    u16 pad : 4;
-    u16 drawn : 1;
-    u16 rest : 11;
-};
-
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 void FUN_006f5710(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
 
@@ -1084,7 +1255,6 @@ static void FUN_006161e0(GIZMOPICKUP_s *pickup, WORLDINFO_s *world, i32 count) {
     f32 matrix[16];
     nuvec_s shadow_position;
     nuvec_s scale;
-    f32 draw_distance;
     f32 maximum_distance_squared;
     f32 shadow_distance_squared;
     f32 dx;
@@ -1095,25 +1265,19 @@ static void FUN_006161e0(GIZMOPICKUP_s *pickup, WORLDINFO_s *world, i32 count) {
         return;
     }
     NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f);
-    draw_distance = world->p51b0->draw_distance;
-    if (VehicleArea != 0 && draw_distance < 100.0) {
-        draw_distance = 100.0f;
-    }
-    maximum_distance_squared = draw_distance * draw_distance;
-    shadow_distance_squared = (f32)((draw_distance * 0.5) * (draw_distance * 0.5));
+    maximum_distance_squared = world->p51b0->draw_distance * world->p51b0->draw_distance;
+    shadow_distance_squared = (world->p51b0->draw_distance * 0.5) * (world->p51b0->draw_distance * 0.5);
     for (index = 0; index < count; ++index, ++pickup) {
-        if (!((*(u16 *)&pickup->b17) & 1)) {
+        if (!pickup->flag_active) {
             continue;
         }
-        (*(u16 *)&pickup->b17) &= ~0x10;
-        if (!pickup->visible_16 || pickup->collected_16 || !((*(u16 *)&pickup->b17) & 0x20) ||
+        pickup->flag_drawn = 0;
+        if (!pickup->flag_visible || pickup->flag_collected || !pickup->flag_enabled ||
             ((i8)pickup->b24 >= 0 && world->p2aa8[(i8)pickup->b24] == 0)) {
             continue;
         }
-        if (((*(u16 *)&pickup->b17) & 0x40) && GizmoPickupSys->type_c != -1) {
+        if (pickup->flag_alternate && GizmoPickupSys->type_c != -1) {
             type = &((Unk633ec0Type *)GizmoPickupSys->types)[GizmoPickupSys->type_c];
-        } else if (((*(u16 *)&pickup->b17) & 0x100) && GizmoPickupSys->type_e != -1) {
-            type = &((Unk633ec0Type *)GizmoPickupSys->types)[GizmoPickupSys->type_e];
         } else {
             type = &((Unk633ec0Type *)GizmoPickupSys->types)[pickup->type_index];
         }
@@ -1129,11 +1293,11 @@ static void FUN_006161e0(GIZMOPICKUP_s *pickup, WORLDINFO_s *world, i32 count) {
         model_index = type->first_model_id + pickup->model_variant;
         if (world->lev_objs[model_index].active != 0) {
             if (type->flags & 1) {
-                PickupSetRotationX(matrix, (i32)(NuSinApprox(pickup->rotation * 2) * 1820.0));
-                NuMtxRotateYInline(matrix, pickup->rotation);
+                PickupSetRotationX(matrix, (i32)(NuSinApprox_00615d50(pickup->rotation * 2) * 1820.0));
+                NuMtxRotateYInline_00615f70(matrix, pickup->rotation);
                 NuMtxTranslate((numtx_s *)matrix, &pickup->position);
             } else if (type->flags & 2) {
-                NuMtxSetRotationYInline(matrix, pickup->rotation);
+                NuMtxSetRotationYInline_00615ed0(matrix, pickup->rotation);
                 NuMtxTranslate((numtx_s *)matrix, &pickup->position);
             } else {
                 NuMtxSetTranslation((numtx_s *)matrix, &pickup->position);
@@ -1144,21 +1308,20 @@ static void FUN_006161e0(GIZMOPICKUP_s *pickup, WORLDINFO_s *world, i32 count) {
             if (pickup->b15 & 8) {
                 ResetShadowMapRendering();
             }
-            ((Unk633ec0Bits *)&(*(u16 *)&pickup->b17))->drawn =
-                NuSpecialDrawAt(&world->lev_objs[model_index].special, (numtx_s *)matrix) != 0;
-            if (((*(u16 *)&pickup->b17) & 0x10) && (type->overlay_model_id != -1 || type->overlay_model_id2 != -1)) {
+            pickup->flag_drawn = NuSpecialDrawAt(&world->lev_objs[model_index].special, (numtx_s *)matrix) != 0;
+            if (pickup->flag_drawn && (type->overlay_model_id != -1 || type->overlay_model_id2 != -1)) {
                 ResetShadowMapRendering();
                 scale.x = scale.y = scale.z = AreaPickupScale;
                 if (world->lev_objs[type->overlay_model_id].active != 0) {
                     NuMtxSetScale((numtx_s *)matrix, &scale);
-                    NuMtxRotateZInline(matrix, -(i32)(u16)(i32)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 * 65536.0));
+                    NuMtxRotateZInline_00616040(matrix, -(i32)(u16)(i32)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 * 65536.0));
                     NuMtxMulR((numtx_s *)matrix, (numtx_s *)matrix, &GameCam->render_mtx);
                     NuMtxTranslate((numtx_s *)matrix, &pickup->position);
                     NuSpecialDrawAt(&world->lev_objs[type->overlay_model_id].special, (numtx_s *)matrix);
                 }
                 if (world->lev_objs[type->overlay_model_id2].active != 0) {
                     NuMtxSetScale((numtx_s *)matrix, &scale);
-                    NuMtxRotateZInline(matrix, (u16)(i32)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 * 65536.0));
+                    NuMtxRotateZInline_00616040(matrix, (u16)(i32)(NuFmod(GameTimer.time_elapsed, 15.0f) / 15.0 * 65536.0));
                     NuMtxMulR((numtx_s *)matrix, (numtx_s *)matrix, &GameCam->render_mtx);
                     NuMtxTranslate((numtx_s *)matrix, &pickup->position);
                     NuSpecialDrawAt(&world->lev_objs[type->overlay_model_id2].special, (numtx_s *)matrix);

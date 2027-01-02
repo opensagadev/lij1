@@ -299,7 +299,9 @@ struct StatusPacket64 {
     u8 padc1[0xc3 - 0xc1];
     u8 newly_completed;
     u8 padc4[0xd0 - 0xc4];
-    i8 stage_types[0x128 - 0xd6];
+    i8 stage_types[0x28];
+    u8 stage_enabled[0x28];
+    u8 pad120[0x122 - 0x120];
     i16 area_id;
     i16 next_area;
     u8 pad126[0x128 - 0x126];
@@ -332,6 +334,37 @@ void Unk_UpdateAllRumble() {
             NuPadSetMotors(GamePadStorage[player].bound_pad, 0, 0);
         }
     }
+}
+
+extern i32 g_pcStringsInit;
+void PCInitStrings(void);
+extern const char *g_pcStringTable[40];
+
+// from lb1 batman/unk_004b18d0.cpp
+static const char *PCGetString(i32 index) {
+    if (g_pcStringsInit == 0) {
+        PCInitStrings();
+    }
+    return g_pcStringTable[index];
+}
+
+const char *Unk_InlineUser_00620a10(i32 index) {
+    return PCGetString(index);
+}
+
+extern i32 g_unk00ad12b8;
+extern i32 g_unk00ad12bc;
+
+// from lb1 gameapi/gamestatus_lsw_unk.cpp
+char *SetDrawGoldBrick(struct STATUSPACKET_s *packet, i32 unused) {
+    char *result = (char *)packet;
+    i32 index = ((StatusPacket64 *)packet)->current;
+    if (((StatusPacket64 *)packet)->stage_enabled[index] != 0) {
+        result = (char *)((StatusPacket64 *)packet)->stage;
+        g_unk00ad12b8 = index;
+        g_unk00ad12bc = ((StatusStage64 *)result)->step;
+    }
+    return result;
 }
 
 // The status screen packet, as InitStatusScreen (saga name) fills it.

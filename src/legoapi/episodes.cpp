@@ -31,7 +31,6 @@ struct EpNufpar {
 };
 
 NUFPAR *NuFParCreate(char *filename);
-void Unk_00648940(...);
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 
@@ -50,6 +49,114 @@ typedef struct AREADATA_s {
 AREADATA *Area_FindByName(char *name, i32 *indexDest);
 i32 NuFParGetInt(NUFPAR *parser);
 void NuFParDestroy(NUFPAR *parser);
+
+// from lb1 gameapi/unk_00648950.cpp
+// The empty report function: variadic, and its callers keep ecx across it.
+void Unk_0061f8e0(...) {
+}
+
+// from lb1 gameapi/unk_00648920.cpp
+EPISODEDATA *Episodes_ConfigureList(char *path, VARIPTR *buffer, VARIPTR *buffer_end, i32 max_count, i32 *count_out) {
+    nufpar_s *parser = NuFParCreate(path);
+    EPISODEDATA *episode_base;
+    EPISODEDATA *episode;
+    i32 episode_count;
+    i32 in_episode;
+
+    if (parser == 0) {
+        Unk_0061f8e0(path);
+        if (count_out != 0) {
+            *count_out = 0;
+        }
+        return 0;
+    }
+
+    buffer->addr = (buffer->addr + 3) & ~3u;
+    episode_base = (EPISODEDATA *)buffer->void_ptr;
+    episode = episode_base;
+    episode_count = 0;
+    in_episode = 0;
+
+    while (NuFParGetLine(parser) != 0) {
+        NuFParGetWord(parser);
+        if (parser->word_buf[0] == '\0') {
+            continue;
+        }
+
+        if (in_episode) {
+            if (NuStrICmp(parser->word_buf, "episode_end") == 0) {
+                in_episode = 0;
+                if (episode->area_count > 0) {
+                    episode_count++;
+                    episode++;
+                }
+            } else if (NuStrICmp(parser->word_buf, "area") == 0) {
+                if (episode->area_count < 10 && NuFParGetWord(parser) != 0) {
+                    AREADATA_s *area;
+                    i32 area_index;
+                    i32 i;
+                    i32 j;
+                    i32 found;
+
+                    area = Area_FindByName(parser->word_buf, &area_index);
+                    if (area_index != -1) {
+                        for (i = 0; i < episode->area_count; i++) {
+                            if (episode->area_ids[i] == area_index) {
+                                break;
+                            }
+                        }
+
+                        if (i == episode->area_count) {
+                            found = 0;
+                            for (i = 0; found == 0 && i < episode_count; i++) {
+                                for (j = 0; found == 0 && j < episode_base[i].area_count; j++) {
+                                    if (episode_base[i].area_ids[j] == area_index) {
+                                        found = 1;
+                                        break;
+                                    }
+                                }
+                            }
+
+                            if (found == 0) {
+                                episode->area_ids[episode->area_count] = (i16)area_index;
+                                episode->area_count++;
+                                if ((area->flags & 6) == 0) {
+                                    episode->regular_areas++;
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if (NuStrICmp(parser->word_buf, "name_id") == 0) {
+                episode->name_id = (i16)NuFParGetInt(parser);
+            } else if (NuStrICmp(parser->word_buf, "text_id") == 0) {
+                episode->text_id = (i16)NuFParGetInt(parser);
+            } else if (NuStrICmp(parser->word_buf, "hero_episode") == 0 || NuStrICmp(parser->word_buf, "hero") == 0) {
+                episode->unknown_001b |= 1;
+            } else if (NuStrICmp(parser->word_buf, "villain_episode") == 0 || NuStrICmp(parser->word_buf, "villain") == 0) {
+                episode->unknown_001b |= 2;
+            }
+        } else if (NuStrICmp(parser->word_buf, "episode_start") == 0 && episode_count < max_count) {
+            in_episode = 1;
+            episode->name_id = -1;
+            episode->text_id = -1;
+            episode->area_count = 0;
+            episode->index = (u8)episode_count;
+            episode->unknown_001b = 0;
+        }
+    }
+
+    NuFParDestroy(parser);
+    if (episode_count > 0) {
+        buffer->void_ptr = episode;
+        if (count_out != 0) {
+            *count_out = episode_count;
+        }
+        return episode_base;
+    }
+    Unk_0061f8e0(path);
+    return 0;
+}
 
 i32 Episode_ContainsArea(i32 area_id, i32 *area_index) {
     i32 i;

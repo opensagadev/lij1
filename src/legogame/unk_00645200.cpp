@@ -451,7 +451,7 @@ class WorldMapBase {
     void UpdateCamera(f32 dt);
     void UpdateFootsteps(f32 dt);
     void Update(f32 dt);
-    void FUN_00652290();
+    void Draw();
     void ScreenToWorld(VuVec *v);
     void InitializePerm(variptr_u *buf, variptr_u *end);
     void ToggleInteractive(i32 a);
@@ -684,6 +684,34 @@ f32 WorldMapBase::GetTotalDistance(int from, int to) {
         }
     }
     return total;
+}
+
+void WorldMapBase::LoadBackground() {
+    if (textures[map] == 0) {
+        u32 average = texture_count != 0 ? (u32)(buffer.char_ptr - buffer_start) / texture_count : 0;
+        variptr_u *free = &buffer;
+        if ((u32)(buffer_end - free->char_ptr) < average) {
+            materials[0]->tex_id = 0;
+            materials[1]->tex_id = 0;
+            NuMtlUpdate(materials[0]);
+            NuMtlUpdate(materials[1]);
+            for (i32 i = 0; i < map_count; i++) {
+                if (textures[i] != 0) {
+                    NuTexDestroy(textures[i]);
+                    textures[i] = 0;
+                    texture_count--;
+                }
+            }
+            free->char_ptr = buffer_start;
+        }
+        char *name = maps[map].background_name;
+        textures[map] = NuTexRead(name, free, *(variptr_u *)&buffer_end);
+        texture_count++;
+    }
+    materials[0]->tex_id = textures[map];
+    materials[1]->tex_id = materials[0]->tex_id;
+    NuMtlUpdate(materials[0]);
+    NuMtlUpdate(materials[1]);
 }
 
 i32 WorldMapBase::FUN_00645b70() {
@@ -1094,6 +1122,7 @@ void WorldMapBase::Initialise(variptr_u *buf, variptr_u *end) {
 extern "C" numtl_s *NuMtlCreate(i32 count);
 extern "C" numtl_s *NuMtlCreate3D(i32 count);
 extern "C" i32 StartupGameFlag0;
+extern f32 g_unk0093a544;
 
 void WorldMapBase::InitializePerm(variptr_u *buf, variptr_u *end) {
     m6ec = NuMtlCreate(1);
@@ -1145,8 +1174,8 @@ void WorldMapBase::InitializePerm(variptr_u *buf, variptr_u *end) {
     NuMtlUpdate(m6fc);
     fade_end = 1.0f;
     mode = 0;
-    fade_mode = 0;
     alpha = 0.0f;
+    fade_mode = 0;
     fade_duration = g_unk0093a3fc;
     pointer_pos.y = 0.5f;
     pointer_pos.x = 0.5f;
@@ -1299,7 +1328,8 @@ void WorldMapBase::UpdateCamera(f32 dt) {
         VuVec target = v660;
         v6a0 = target - v640;
         WMNormalise(&v6a0);
-        f32 step = 0.02f * dt;
+        f32 step = dt;
+        step *= 0.02f;
         v640 += v6a0 * step;
         f650 += dt;
     } else if (show_footsteps != 1) {
@@ -1321,7 +1351,7 @@ void WorldMapBase::Update(f32 dt) {
         if (Paused && mode != 2) {
             dt = 0.0f;
         }
-        FUN_00652290();
+        Draw();
         if (!IsZooming() && mode == 1) {
             UpdatePlayback(dt);
             UpdateCamera(dt);

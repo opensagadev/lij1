@@ -310,3 +310,49 @@ extern "C" void BlowUpSnakeBody(struct gameobject_s *object_) {
         object->snake_body = NULL;
     }
 }
+
+// from lb1 gameapi/unk_00641980.cpp
+extern "C" void SnakeBeenHit(struct gameobject_s *object_) {
+    struct SnakeObject_s *object = (struct SnakeObject_s *)object_;
+    i32 i;
+    NUMTX matrix;
+    NUVEC scale;
+    NUVEC momentum;
+    AddPartParams params;
+    if (object == NULL || object->snake_body == NULL || object->snake_body->segment_count <= 2) {
+        return;
+    }
+    for (i = 0; i < 2; ++i) {
+        i32 index = object->snake_body->segment_count - i - 1;
+        SnakeBody_s *body = object->snake_body;
+        Unk_00641960(&matrix, object->snake_body->segments[index].pitch, NuAngAdd(body->segments[index].yaw, 0x8000));
+        if (object->snake_body->scale != 1.0f) {
+            scale.x = scale.y = scale.z = object->snake_body->scale;
+            NuMtxPreScale(&matrix, &scale);
+        }
+        matrix.m30 += object->snake_body->segments[index].position.x;
+        matrix.m31 += object->snake_body->segments[index].position.y + object->snake_body->scale * SnakeSegmentHeight;
+        matrix.m32 += object->snake_body->segments[index].position.z;
+        i32 special_index = index == object->snake_body->segment_count - 1 ? 2 : index % 2;
+        nuhspecial_s *special = &snake_hspecials[special_index];
+        if (NuSpecialExistsFn(special)) {
+            SetKillPartMom(&momentum);
+            momentum.y += g_unk009388b4;
+            params = Default_ADDPART;
+            params.matrix = &matrix;
+            params.velocity = &momentum;
+            params.start_radius = 0.1f;
+            params.end_radius = 0.1f;
+            params.gravity = -5.0f;
+            params.special = special;
+            params.time_step = FRAMETIME;
+            params.lighting_data = (AddPartLightData *)object->lighting_packet;
+            params.flags = 0x90;
+            (*(PART_ACTION *)&params.stop_fn) = (PART_ACTION)PartStop_Flickerer;
+            (*(PART_DRAW *)&params.draw_fn) = (PART_DRAW)PartDraw_Flickerer;
+            (*(PART_ACTION *)&params.impact_fn) = (PART_ACTION)PartImpact_Brick;
+            AddPart(&params);
+        }
+    }
+    object->snake_body->segment_count -= 2;
+}

@@ -1611,3 +1611,43 @@ void Faders_Configure(WORLDINFO_s *world, char *config) {
         world->faders = NULL;
     }
 }
+
+#include "lb1/nu2api/nu3d/nucamera.h"
+extern "C" nucamera_s *pNuCam;
+extern "C" NUMTX *NuSpecialGetDrawMtx(nuhspecial_s *special);
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *special);
+extern "C" f32 NuSpecialGetAnimPos(nuhspecial_s *special);
+extern "C" i32 NuSpecialDrawAtAlpha(nuhspecial_s *special, NUMTX *mtx, f32 alpha);
+extern "C" f32 NuVecDist(NUVEC *v0, NUVEC *v1, NUVEC *dist);
+
+void DrawFaders(WORLDINFO_s *world) {
+    FADER_s *fader = world->faders;
+    if (fader == NULL) {
+        return;
+    }
+    for (i32 i = 0; i < world->fader_count; i++, fader++) {
+        NUMTX mtx;
+        if (NuSpecialExistsFn(&fader->draw_at)) {
+            mtx = *NuSpecialGetDrawMtx(&fader->draw_at);
+        } else {
+            mtx = *NuSpecialGetDrawMtx(&fader->special);
+        }
+        f32 alpha;
+        if (NuSpecialExistsFn(&fader->while_animating)) {
+            alpha = 1.0f - NuSpecialGetAnimPos(&fader->while_animating);
+        } else {
+            f32 dist = NuVecDist((NUVEC *)&mtx.m30, (NUVEC *)&pNuCam->mtx.m30, 0);
+            if (dist < 0.5f) {
+                continue;
+            }
+            if (dist < 2.0f) {
+                alpha = (dist - 0.5) / 1.5;
+            } else {
+                alpha = 1.0f;
+            }
+        }
+        if (alpha > 0.0f) {
+            NuSpecialDrawAtAlpha(&fader->special, &mtx, alpha);
+        }
+    }
+}
