@@ -1,5 +1,6 @@
 // gameapi/unk_0064abc0.cpp: the customiser menu. TU of unknown name, found by its header-static copies.
 
+#include <stdio.h>
 #include <stdlib.h>
 
 #include "lb1/nu2api/nucore/nustring.h"

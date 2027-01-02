@@ -11389,7 +11389,6 @@ struct Unk006ca1f0 {
 
 void NuPrimSetCoordinateSystem(i32 scale_mode);
 
-i32 NuPrimCSPos = 0;
 i32 NuPrimCoordSystemStack[2] = {0};
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -11402,6 +11401,8 @@ static void NuPrimPushCoordinateSystem2(i32 system) {
 void Unk_InlineUser_006ca1c0(i32 system) {
     NuPrimPushCoordinateSystem2(system);
 }
+
+i32 NuPrimCSPos = 0;
 
 void NuPrimPopCoordinateSystem2(void) {
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[--NuPrimCSPos]);
@@ -13964,6 +13965,295 @@ void NuRndrSetFog(f32 near_distance, f32 far_distance, u32 colour, u32 alpha, i3
     } else {
         PCFogSetMode(0, 0);
     }
+}
+
+extern i32 NuLgtLaserOldCnt;
+void NuCameraGetClipMtx(NUMTX *out, NUMTX *world);
+extern "C" void *NuScratchAlloc32(i32 size);
+extern "C" void NuScratchRelease(void);
+
+static i32 ColR(i32 colour) {
+    return colour & 0xff;
+}
+
+static i32 ColG(i32 colour) {
+    return (colour >> 8) & 0xff;
+}
+
+static i32 ColB(i32 colour) {
+    return (colour >> 16) & 0xff;
+}
+
+static i32 ColA(i32 colour) {
+    return (colour >> 24) & 0xff;
+}
+
+// from lsw2 nu2api/nu3d/pc/nulight.c
+void NuLgtLaserDraw(i32 paused) {
+    i32 i;
+    i32 k;
+    f32 tex_v[4];
+    f32 tex_u[4];
+    u32 saved_seed;
+    NUVEC4 *vertices;
+    f32 aspect;
+    i32 red;
+    i32 green;
+    i32 blue;
+    i32 alpha;
+    i32 blues[2];
+    i32 greens[2];
+    i32 reds[2];
+    i32 alphas[2];
+    NUVEC offset;
+    f32 dx;
+    f32 dy;
+    f32 dz;
+    f32 remaining;
+    f32 length;
+    f32 width_scale;
+    f32 fraction;
+    f64 next_fraction;
+    f64 wobble_limit;
+    NUVEC perpendicular;
+    f32 wobble_x;
+    f32 wobble_y;
+    NUMTX clip;
+    if (paused) {
+        NuLgtLaserCnt = NuLgtLaserOldCnt;
+    }
+    if (NuLgtArcMtl[0].material == NULL || NuLgtLaserCnt == 0) {
+        NuLgtLaserOldCnt = 0;
+        return;
+    }
+
+    tex_v[0] = NuLgtArcMtl[0].v0;
+    tex_v[1] = NuLgtArcMtl[0].v0;
+    tex_v[2] = NuLgtArcMtl[0].v1;
+    tex_v[3] = NuLgtArcMtl[0].v1;
+    saved_seed = NuLgtSeed;
+    vertices = (NUVEC4 *)NuScratchAlloc32(0x80);
+    NuCameraGetClipMtx(&clip, NULL);
+    aspect = (f32)PS2_REZ_W / PS2_REZ_H;
+
+    for (i = 0; i < NuLgtLaserCnt; ++i) {
+        vertices[4].x = NuLgtLaserData[i].start.x;
+        vertices[4].y = NuLgtLaserData[i].start.y;
+        vertices[4].z = NuLgtLaserData[i].start.z;
+        vertices[4].w = 1.0f;
+        NuVec4MtxTransformVU0(&vertices[4], &vertices[4], &clip);
+        vertices[5].x = NuLgtLaserData[i].end.x;
+        vertices[5].y = NuLgtLaserData[i].end.y;
+        vertices[5].z = NuLgtLaserData[i].end.z;
+        vertices[5].w = 1.0f;
+        NuVec4MtxTransformVU0(&vertices[5], &vertices[5], &clip);
+        if (!(vertices[4].w >= 0.5f) && !(vertices[5].w >= 0.5f)) {
+            continue;
+        }
+
+        if (vertices[4].w < 0.5f) {
+            if (NuLgtLaserData[i].arc == 0) {
+                red = ColR(NuLgtLaserData[i].colour);
+                green = ColG(NuLgtLaserData[i].colour);
+                blue = ColB(NuLgtLaserData[i].colour);
+                alpha = ColA(NuLgtLaserData[i].colour);
+            } else {
+                red = (i32)((i32)(NuLgtLaserData[i].colour & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+                green = (i32)((((i32)NuLgtLaserData[i].colour >> 8) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+                blue = (i32)((((i32)NuLgtLaserData[i].colour >> 16) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+                alpha = (i32)((((i32)NuLgtLaserData[i].colour >> 24) & 0xff) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w));
+            }
+            vertices[6].x =
+                (NuLgtLaserData[i].start.x - NuLgtLaserData[i].end.x) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w) +
+                NuLgtLaserData[i].end.x;
+            vertices[6].y =
+                (NuLgtLaserData[i].start.y - NuLgtLaserData[i].end.y) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w) +
+                NuLgtLaserData[i].end.y;
+            vertices[6].z =
+                (NuLgtLaserData[i].start.z - NuLgtLaserData[i].end.z) * (vertices[5].w - 0.5) / (vertices[5].w - vertices[4].w) +
+                NuLgtLaserData[i].end.z;
+        } else {
+            red = ColR(NuLgtLaserData[i].colour);
+            green = ColG(NuLgtLaserData[i].colour);
+            blue = ColB(NuLgtLaserData[i].colour);
+            alpha = ColA(NuLgtLaserData[i].colour);
+            vertices[6].x = NuLgtLaserData[i].start.x;
+            vertices[6].y = NuLgtLaserData[i].start.y;
+            vertices[6].z = NuLgtLaserData[i].start.z;
+        }
+        vertices[6].w = 1.0f;
+
+        remaining = ((vertices[6].x - NuLgtLaserData[i].end.x) * (vertices[6].x - NuLgtLaserData[i].end.x) +
+                     (vertices[6].y - NuLgtLaserData[i].end.y) * (vertices[6].y - NuLgtLaserData[i].end.y) +
+                     (vertices[6].z - NuLgtLaserData[i].end.z) * (vertices[6].z - NuLgtLaserData[i].end.z));
+        remaining = NuFsqrt(remaining);
+        if (vertices[5].w < 0.5f) {
+            vertices[7].x =
+                (NuLgtLaserData[i].end.x - NuLgtLaserData[i].start.x) * (vertices[4].w - 0.5) / (vertices[4].w - vertices[5].w) +
+                NuLgtLaserData[i].start.x;
+            vertices[7].y =
+                (NuLgtLaserData[i].end.y - NuLgtLaserData[i].start.y) * (vertices[4].w - 0.5) / (vertices[4].w - vertices[5].w) +
+                NuLgtLaserData[i].start.y;
+            vertices[7].z =
+                (NuLgtLaserData[i].end.z - NuLgtLaserData[i].start.z) * (vertices[4].w - 0.5) / (vertices[4].w - vertices[5].w) +
+                NuLgtLaserData[i].start.z;
+        } else {
+            vertices[7].x = NuLgtLaserData[i].end.x;
+            vertices[7].y = NuLgtLaserData[i].end.y;
+            vertices[7].z = NuLgtLaserData[i].end.z;
+        }
+        vertices[7].w = 1.0f;
+        NuVec4MtxTransformVU0(&vertices[4], &vertices[6], &clip);
+        width_scale = 1.0f / vertices[4].w;
+        NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], width_scale);
+        NuVec4MtxTransformVU0(&vertices[5], &vertices[7], &clip);
+        NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], 1.0f / vertices[5].w);
+        if (vertices[4].x < -1.0f && vertices[5].x < -1.0f) {
+            continue;
+        }
+        if (vertices[4].x > 1.0f && vertices[5].x > 1.0f) {
+            continue;
+        }
+        if (vertices[4].y < -1.0f && vertices[5].y < -1.0f) {
+            continue;
+        }
+        if (vertices[4].y > 1.0f && vertices[5].y > 1.0f) {
+            continue;
+        }
+
+        perpendicular.x = (vertices[5].y - vertices[4].y) * aspect;
+        perpendicular.y = vertices[4].x - vertices[5].x;
+        perpendicular.z = 0.0f;
+        NuVecNorm(&perpendicular, &perpendicular);
+        perpendicular.x = NuLgtLaserData[i].width * aspect * perpendicular.x;
+        perpendicular.y = NuLgtLaserData[i].width * perpendicular.y;
+        dx = vertices[7].x - vertices[6].x;
+        vertices[7].x = dx;
+        dy = vertices[7].y - vertices[6].y;
+        vertices[7].y = dy;
+        dz = vertices[7].z - vertices[6].z;
+        vertices[7].z = dz;
+        vertices[7].w -= vertices[6].w;
+        length = dx * dx + dy * dy + dz * dz;
+        length = NuFsqrt(length);
+        if (!(length > 0.0f)) {
+            continue;
+        }
+
+        length = NuLgtLaserData[i].segment_length / length;
+        NuLgtSeed = NuLgtLaserData[i].seed;
+        if (length > 1.0f) {
+            length = 1.0f;
+        }
+
+        tex_u[0] = tex_u[2] = NuLgtArcMtl[0].u0;
+        tex_u[1] = tex_u[3] = NuLgtArcMtl[0].u1;
+        vertices[4].x = vertices[6].x;
+        vertices[4].y = vertices[6].y;
+        vertices[4].z = vertices[6].z;
+        vertices[4].w = 1.0f;
+        NuVec4MtxTransformVU0(&vertices[4], &vertices[4], &clip);
+        width_scale = 1.0f / vertices[4].w;
+        NuVec4ScaleXYZVU0(&vertices[4], &vertices[4], width_scale);
+        if (remaining < NuLgtLaserData[i].length) {
+            if (remaining < 0.0f) {
+                width_scale *= NuLgtLaserData[i].end_width_ratio;
+            } else {
+                width_scale += (NuLgtLaserData[i].end_width_ratio * width_scale - width_scale) * (NuLgtLaserData[i].length - remaining) /
+                               NuLgtLaserData[i].length;
+            }
+        }
+        offset.x = width_scale * perpendicular.x;
+        offset.y = width_scale * perpendicular.y;
+        reds[0] = reds[1] = red;
+        greens[0] = greens[1] = green;
+        blues[0] = blues[1] = blue;
+        alphas[0] = alphas[1] = alpha;
+        vertices[1].x = vertices[4].x - offset.x;
+        vertices[1].y = vertices[4].y - offset.y;
+        vertices[3].x = vertices[4].x + offset.x;
+        vertices[3].y = vertices[4].y + offset.y;
+        vertices[1].z = vertices[4].z;
+        vertices[3].z = vertices[4].z;
+        remaining -= NuLgtLaserData[i].segment_length;
+
+        fraction = 0.0f;
+        wobble_limit = 1.0 - 1.5 * length;
+        while (fraction < 1.0f) {
+            next_fraction = fraction + length;
+            if (next_fraction >= 1.0f) {
+                if (NuLgtLaserData[i].arc) {
+                    alphas[1] = 0;
+                }
+                vertices[5].x = vertices[7].x + vertices[6].x;
+                vertices[5].y = vertices[6].y;
+                vertices[5].y += vertices[7].y;
+                vertices[5].z = vertices[7].z + vertices[6].z;
+                tex_u[0] = tex_u[2] = NuLgtArcMtl[0].u1 + (1.0f - fraction) * (NuLgtArcMtl[0].u0 - NuLgtArcMtl[0].u1) / length;
+            } else {
+                if (NuLgtLaserData[i].arc) {
+                    alphas[1] = (i32)((1.0f - fraction - length) * alpha);
+                }
+                vertices[5].x = vertices[7].x * next_fraction + vertices[6].x;
+                vertices[5].y = vertices[7].y * next_fraction + vertices[6].y;
+                vertices[5].z = vertices[7].z * next_fraction + vertices[6].z;
+            }
+            vertices[5].w = 1.0f;
+            NuVec4MtxTransformVU0(&vertices[5], &vertices[5], &clip);
+            width_scale = 1.0f / vertices[5].w;
+            NuVec4ScaleXYZVU0(&vertices[5], &vertices[5], width_scale);
+            if (remaining < NuLgtLaserData[i].length) {
+                if (remaining < 0.0f) {
+                    width_scale *= NuLgtLaserData[i].end_width_ratio;
+                } else {
+                    width_scale += (width_scale * NuLgtLaserData[i].end_width_ratio - width_scale) *
+                                   (NuLgtLaserData[i].length - remaining) / NuLgtLaserData[i].length;
+                }
+            }
+
+            if (fraction < wobble_limit && NuLgtLaserData[i].seed != 0) {
+                wobble_y = (f32)((NU_LGT_RAND() & 0xff) - 128);
+                wobble_x = wobble_y * perpendicular.x * NuLgtLaserData[i].width_wobble * width_scale;
+                wobble_y = wobble_y * perpendicular.y * NuLgtLaserData[i].width_wobble * width_scale;
+            } else {
+                wobble_x = 0.0f;
+                wobble_y = 0.0f;
+            }
+            offset.x = width_scale * perpendicular.x;
+            offset.y = width_scale * perpendicular.y;
+            vertices[0].x = vertices[5].x - offset.x + wobble_x;
+            vertices[0].y = vertices[5].y - offset.y + wobble_y;
+            vertices[2].x = vertices[5].x + offset.x + wobble_x;
+            vertices[2].y = vertices[5].y + offset.y + wobble_y;
+            vertices[0].z = vertices[5].z;
+            vertices[2].z = vertices[5].z;
+            NuPrimPushCoordinateSystem2(1);
+            FUN_006cc500(13, 7, (PrimMtl *)NuLgtArcMtl[0].material);
+            for (k = 0; k < 4; ++k) {
+                NuPrim2DAddCLR((alphas[1 - (k & 1)] << 24) | ((blues[1 - (k & 1)] & 0xff) << 16) | ((greens[1 - (k & 1)] & 0xff) << 8) |
+                               (reds[1 - (k & 1)] & 0xff));
+                NULGTVERTEX *vertex = ((NUPRIM_SBP *)NuPrimStreamBufferPointer)->vertex_ptr;
+                vertex->u = tex_u[k];
+                vertex->v = tex_v[k];
+                NuPrim2DAddXYZ(vertices[k].x, vertices[k].y * -1.0, vertices[k].z);
+            }
+            NuPrimFlushCount();
+            NuPrimPopCoordinateSystem2();
+            vertices[1].x = vertices[0].x;
+            vertices[1].y = vertices[0].y;
+            vertices[1].z = vertices[0].z;
+            vertices[3].x = vertices[2].x;
+            vertices[3].y = vertices[2].y;
+            vertices[3].z = vertices[2].z;
+            alphas[0] = alphas[1];
+            fraction = (f32)next_fraction;
+            remaining -= NuLgtLaserData[i].segment_length;
+        }
+    }
+    NuLgtSeed = saved_seed;
+    NuLgtLaserOldCnt = NuLgtLaserCnt;
+    NuLgtLaserCnt = 0;
+    NuScratchRelease();
 }
 
 extern i32 g_unk029e6408;

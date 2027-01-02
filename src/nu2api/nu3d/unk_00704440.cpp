@@ -534,6 +534,7 @@ struct QfVufnt {
     QfRender *platform_data;
 };
 
+extern i32 NuPrimCSPos; // coordinate-system stack depth
 extern QfDim **g_unk029f2308;
 
 #include "lb1/nu2api/numath/nuinline_unk.h"
