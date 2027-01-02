@@ -10,7 +10,6 @@
 #include "nu2api/nu3d/shader_source_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-extern const i32 g_unk00839d78 = 0x1021;
 extern const u8 g_unk00839dd3[5] = {1, 2, 4, 8, 16};
 extern const i32 g_unk00839dd8 = 350;
 extern const i32 g_unk00839ddc = 260;
@@ -21,6 +20,7 @@ extern const i32 g_unk00839dec = 0xf000;
 extern const i32 g_unk00839df0 = 0x3c000;
 extern const i32 g_unk00839df4 = 0x3e800;
 u32 ShaderProgramHashPC[4] = {0x42f5390a, 0xfaf8b03c, 0x6288ac74, 0x9a998d7a};
+
 struct nushadermtldesc_s;
 
 struct PC_SHADER_PARAMETER_LOCAL {
@@ -42,57 +42,11 @@ struct ShaderParamTableView {
     PC_SHADER_PARAMETER_LOCAL params[1];
 };
 
-void PC_SHADER_PARAMETER_LOCAL::SetValuesByType(i32 first_element, i32 count, const f32 *values) {
-    PC_SHADER_PARAMETER_LOCAL *p = this;
-    switch ((i32)(p->metadata << 4) >> 28) {
-        case 1:
-            p->SetValues(first_element, count, values);
-            return;
-        case 2:
-            p->SetClassValues(first_element, count, values);
-            return;
-        case 3:
-            p->SetMatrixValues(first_element, count, values);
-            return;
-        case 4:
-            return;
-    }
-}
-
-// from lb1 nu2api/nu3d/unk_00694a00.cpp
-void PC_SHADER_PARAMETER_LOCAL::FUN_0066b9b0(i32 first_element, i32 count, const f32 *values) {
-    switch ((i32)(metadata << 4) >> 28) {
-        case 1:
-            SetValues(first_element, count, values);
-            return;
-        case 2:
-            SetClassValues(first_element, count, values);
-            return;
-        case 3:
-            SetTransposedMatrixValues(first_element, count, values);
-            return;
-        case 4:
-            return;
-    }
-}
-
-extern "C" void NudxFw_D3DBeginCriticalSection(void);
-
-extern "C" void NudxFw_D3DEndCriticalSection(void);
-
-struct ComLike {
-    struct VT {
-        void *s0;
-        void *s1;
-        void(__stdcall *release)(ComLike *);
-    } *vt;
-};
-
-struct Obj0066bc60 {
-    char pad0[0x5b0];
-    ComLike *a;
-    ComLike *b;
-};
+struct NUSHADEROBJECT;
+void PCShaderObjectInitHLSLPc(NUSHADEROBJECT *shader, const u32 *key, i32 index, const char *vertex_source, i32 vertex_length,
+                              const char *pixel_source, i32 pixel_length, i32 version);
+void ShaderParamSetValuesByIndex(ShaderParamTableView *t, i32 index, i32 first_element, i32 count, const f32 *values);
+void FUN_0066bd40(ShaderParamTableView *t, i32 index, i32 first_element, i32 count, const f32 *values);
 
 struct D3dxUnknown {
     virtual i32 __stdcall QueryInterface(const void *iid, void **object);
@@ -100,185 +54,15 @@ struct D3dxUnknown {
     virtual u32 __stdcall Release();
 };
 
-struct D3dxBuffer : public D3dxUnknown {
-    virtual void *__stdcall GetBufferPointer();
-};
-
-struct ID3DXConstantTable : public D3dxUnknown {};
 struct NUSHADEROBJECT;
 struct IDirect3DVertexShader9;
 struct IDirect3DPixelShader9;
 
-struct PCShaderObjectView {
-    char pad0[0x5b0];
-    IDirect3DVertexShader9 *vertex_shader; // 0x5b0
-    IDirect3DPixelShader9 *pixel_shader;   // 0x5b4
-};
-
 extern "C" __declspec(dllimport) void __stdcall Sleep(ULONG ms);
-
-extern "C" void PCDeviceCreateVertexShader(const u32 *function, IDirect3DVertexShader9 **shader);
-
-extern "C" void PCDeviceCreatePixelShader(const u32 *function, IDirect3DPixelShader9 **shader);
-
-void NuShaderObjectInit(NUSHADEROBJECT *shader, const u32 *key, i32 index, const char *vertex_source, i32 vertex_length,
-                        const char *pixel_source, i32 pixel_length, i32 version);
-
-void PCShaderProbeHLSLConstants(NUSHADEROBJECT *shader, ID3DXConstantTable *vertex_constants, ID3DXConstantTable *pixel_constants);
-
-int bgProcIsBgThread(void);
-
-u8 PcGetFlag009d0cd0(void);
-
-void PCShaderObjectInitHLSLPc(NUSHADEROBJECT *shader, const u32 *key, i32 index, const char *vertex_source, i32 vertex_length,
-                              const char *pixel_source, i32 pixel_length, i32 version) {
-    NuShaderObjectInit(shader, key, index, vertex_source, vertex_length, pixel_source, pixel_length, version);
-    D3dxBuffer *vertex_code = NULL;
-    D3dxBuffer *pixel_code = NULL;
-    D3dxBuffer *errors = NULL;
-    ID3DXConstantTable *vertex_constants = NULL;
-    ID3DXConstantTable *pixel_constants = NULL;
-    const char *vertex_profile;
-    const char *pixel_profile;
-    u32 flags;
-    switch (version) {
-        case 1:
-            vertex_profile = "vs_1_1";
-            pixel_profile = "ps_1_1";
-            break;
-        case 2:
-            vertex_profile = "vs_2_0";
-            pixel_profile = "ps_2_0";
-            break;
-        case 3:
-            vertex_profile = "vs_2_a";
-            pixel_profile = "ps_2_a";
-            break;
-        default:
-            vertex_profile = "vs_3_0";
-            pixel_profile = "ps_3_0";
-            break;
-    }
-    flags = 0x200;
-    if (version < 2) {
-        flags = 0x10200;
-    }
-    if (D3DXCompileShader(vertex_source, vertex_length, NULL, NULL, "vertexProgram", vertex_profile, flags, (ID3DXBuffer **)&vertex_code,
-                          (ID3DXBuffer **)&errors, &vertex_constants) != 0) {
-        if (vertex_code != NULL) {
-            vertex_code->Release();
-            vertex_code = NULL;
-        }
-        if (errors != NULL) {
-            errors->Release();
-            errors = NULL;
-        }
-        if (vertex_constants != NULL) {
-            vertex_constants->Release();
-        }
-        return;
-    }
-    if (pixel_source != NULL) {
-        if (D3DXCompileShader(pixel_source, pixel_length, NULL, NULL, "fragmentProgram", pixel_profile, flags, (ID3DXBuffer **)&pixel_code,
-                              (ID3DXBuffer **)&errors, &pixel_constants) != 0) {
-            errors->GetBufferPointer();
-            if (vertex_code != NULL) {
-                vertex_code->Release();
-                vertex_code = NULL;
-            }
-            if (pixel_code != NULL) {
-                pixel_code->Release();
-                pixel_code = NULL;
-            }
-            if (errors != NULL) {
-                errors->Release();
-                errors = NULL;
-            }
-            if (pixel_constants != NULL) {
-                pixel_constants->Release();
-            }
-            return;
-        }
-    }
-    NudxFw_D3DBeginCriticalSection();
-    PCDeviceCreateVertexShader((const u32 *)vertex_code->GetBufferPointer(), &((PCShaderObjectView *)shader)->vertex_shader);
-    NudxFw_D3DEndCriticalSection();
-    if (pixel_source != NULL) {
-        if (bgProcIsBgThread() && PcGetFlag009d0cd0()) {
-            Sleep(10);
-        }
-        NudxFw_D3DBeginCriticalSection();
-        PCDeviceCreatePixelShader((const u32 *)pixel_code->GetBufferPointer(), &((PCShaderObjectView *)shader)->pixel_shader);
-        NudxFw_D3DEndCriticalSection();
-    }
-    PCShaderProbeHLSLConstants(shader, vertex_constants, pixel_constants);
-    if (vertex_code != NULL) {
-        vertex_code->Release();
-        vertex_code = NULL;
-    }
-    if (pixel_code != NULL) {
-        pixel_code->Release();
-        pixel_code = NULL;
-    }
-    if (errors != NULL) {
-        errors->Release();
-        errors = NULL;
-    }
-    if (vertex_constants != NULL) {
-        vertex_constants->Release();
-        vertex_constants = NULL;
-    }
-    if (pixel_constants != NULL) {
-        pixel_constants->Release();
-        pixel_constants = NULL;
-    }
-}
-
-struct Objlb1x00694630;
-
-struct Objlb1x00694630 {
-    u8 pad0[0x5b0 - 0x0];
-    IDirect3DVertexShader9 *a; // 0x5b0
-    IDirect3DPixelShader9 *b;  // 0x5b4
-};
 
 struct IDirect3DVertexShader9 : public D3dxUnknown {};
 
-// from lb1 nu2api/nu3d/unk_006949d0.cpp
-static void ReleaseCom(IDirect3DVertexShader9 **p) {
-    if (*p) {
-        (*p)->Release();
-        *p = 0;
-    }
-}
-
 struct IDirect3DPixelShader9 : public D3dxUnknown {};
-
-void FUN_0066d6e0(void *p);
-
-// from lb1 nu2api/nu3d/unk_006949d0.cpp
-void FUN_0066bc60(Objlb1x00694630 *o) {
-    NudxFw_D3DBeginCriticalSection();
-    ReleaseCom(&o->a);
-    ReleaseCom((IDirect3DVertexShader9 **)&o->b);
-    NudxFw_D3DEndCriticalSection();
-    FUN_0066d6e0(o);
-}
-
-struct Obj0066bc60_66bc60 {
-    u8 gap0[0x5b0 - 0x0];
-    IDirect3DVertexShader9 *a;
-    IDirect3DPixelShader9 *b;
-};
-
-void ReleaseCom(D3dxBuffer **p);
-void FUN_00696130(void *p);
-
-struct Unk_lb1x006947c0_s {
-    u8 unk_00[0x15];
-    u8 value; // 0x15
-    i32 Get();
-};
 
 struct Unk_0066bdd0Info {
     u8 unk_00[0x1ba];
@@ -291,50 +75,6 @@ struct Unk_0066bdd0_s {
     u8 disabled; // 0x10
     i32 Get();
 };
-
-// from lb1 nu2api/nu3d/unk_0066c000.cpp
-void ShaderParamSetValuesByIndex(ShaderParamTableView *t, i32 index, i32 first_element, i32 count, const f32 *values) {
-    PC_SHADER_PARAMETER_LOCAL *p = &t->params[index];
-    if (p->register_index >= 0) {
-        switch ((i32)(p->metadata << 4) >> 28) {
-            case 1:
-                p->SetValues(first_element, count, values);
-                break;
-            case 2:
-                p->SetClassValues(first_element, count, values);
-                break;
-            case 3:
-                p->SetMatrixValues(first_element, count, values);
-                break;
-            case 4:
-                return;
-            default:
-                break;
-        }
-    }
-}
-
-// from lb1 nu2api/nu3d/unk_006949d0.cpp
-void FUN_0066bd40(ShaderParamTableView *t, i32 index, i32 first_element, i32 count, const f32 *values) {
-    PC_SHADER_PARAMETER_LOCAL *p = &t->params[index];
-    if (p->register_index >= 0) {
-        switch ((i32)(p->metadata << 4) >> 28) {
-            case 1:
-                p->SetValues(first_element, count, values);
-                break;
-            case 2:
-                p->SetClassValues(first_element, count, values);
-                break;
-            case 3:
-                p->SetTransposedMatrixValues(first_element, count, values);
-                break;
-            case 4:
-                return;
-            default:
-                break;
-        }
-    }
-}
 
 i32 Unk_0066bdd0_s::Get() {
     if (disabled != 0) {
@@ -504,16 +244,6 @@ class NuShaderObject {
     }
 };
 
-class Unklb1x00695120Table {
-  public:
-    Unklb1x00695120Table();
-    virtual ~Unklb1x00695120Table();
-    Unklb1x00695120Table *Destroy(u32 flags);
-    NuShaderObject elems[1000];
-    i32 unk_163784;
-    i32 unk_163788;
-};
-
 struct Unk_0066c070_s {
     i32 value; // 0x0
     i32 Get();
@@ -667,11 +397,6 @@ struct AdaptMaterial {
     u32 attribs; // 0x40
 };
 
-struct Unk_lb1x00694bc0_s {
-    i32 value; // 0x0
-    i32 Get();
-};
-
 struct IDirect3DVertexShader9;
 struct IDirect3DPixelShader9;
 class NuShaderObject_66c1c0;
@@ -714,7 +439,6 @@ struct PC_SHADER_PARAMETER_LOCAL_66c1c0 { // size 0xc
 };
 
 extern "C" void PCShaderObjectCreateHLSLPc(NuShaderObject_66c1c0 *);
-
 extern "C" void PCShaderObjectDestroyHLSLPc(NuShaderObject_66c1c0 *);
 
 class NuShaderObject_66c1c0 { // size 0x4d8
@@ -959,6 +683,7 @@ void ShaderManagerHLSL::AdaptDescriptor(nushadermtldesc_s *shader_desc, numtl_s 
 }
 
 struct Obj00694660;
+
 void FUN_0066bc60(Obj00694660 *o) throw();
 void FUN_0066b270(u32 *out, ShaderMtlDescFilter *filter, i32 pixel_stage);
 
@@ -1094,6 +819,7 @@ struct ShaderUniformEntry {
 
 struct ShaderUniformRecord;
 extern ShaderUniformRecord ShaderUniformRecords[118];
+
 char *FUN_0066a6a0(void);
 
 // What is left of a report on uniforms of more than four registers.

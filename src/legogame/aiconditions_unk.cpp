@@ -13,6 +13,7 @@
 #include "lb1/legogame/game_types.h"
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/nu2api/numath/nurand.h"
+#include <new>
 #include <stddef.h>
 #include <string.h>
 #include "lb1/nu2api/nucore/numem.h"

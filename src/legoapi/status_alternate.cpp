@@ -1613,7 +1613,7 @@ struct Unk00473160Table {
 };
 struct SuitRouteList;
 extern SuitRouteList *g_itemTable;
-extern f32 g_unk0090fec8;
+f32 g_unk0090fec8 = 0.75f;
 
 // from lb1 batman/unk_004782f0.cpp
 void FUN_00473160(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {

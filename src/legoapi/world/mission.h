@@ -9,9 +9,10 @@ struct gameobject_s;
 struct mission_sys_s;
 
 #ifdef __cplusplus
+void InitChallenge(i32);
+void EndChallenge(i32, i32);
 extern "C" {
 #endif
-    void EndChallenge(i32, i32);
 
     struct mission_data_s {   // size 0x18
         i16 find_character;   // 0x00
@@ -31,7 +32,6 @@ extern "C" {
 #ifdef __cplusplus
 extern "C" {
 #endif
-    void InitChallenge(i32);
 #ifdef __cplusplus
 }
 #endif

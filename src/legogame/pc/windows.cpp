@@ -20,14 +20,6 @@
 #include <shlobj.h>
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-i32 g_unk00921c04 = 8;
-i32 g_unk00921c08 = 16;
-f32 g_unk00921c0c = 2.0f;
-f32 g_unk00921c10 = 10.0f;
-f32 g_unk00921c14 = 10.0f;
-f32 g_unk00921c18 = 0.05f;
-u32 g_unk00921c1c[17] = {0xffffffff, 0x88000000, 0x88444444, 0x88008800, 0x8800ff00, 0x88000088, 0x880000ff, 0x88008888, 0x8800ffff,
-                         0x88880000, 0x88ff0000, 0xff888800, 0xffffff00, 0xff880088, 0xffff00ff, 0xff888888, 0xffffffff};
 u32 g_unk00921b20 = 800;
 u32 g_unk00921b24 = 600;
 
@@ -1095,49 +1087,4 @@ void Unk_00520bd0(void) {
 
 // from lb1 legogame/pc/windows.cpp
 void Unk_00520be0(void) {
-}
-
-// from lb1 nu2api/nu3d/nuscratch_android_unk.cpp
-void Unk_00520c10(void) {
-}
-
-// from lb1 nu2api/nu3d/nuscratch_android_unk.cpp
-void Unk_00520c20(void) {
-}
-
-// from lb1 nu2api/nu3d/nuscratch_android_unk.cpp
-void Unk_00520c30(void) {
-}
-
-// from lb1 nu2api/nu3d/nuscratch_android_unk.cpp
-void Unk_00520c40(void) {
-}
-
-// from lb1 nu2api/nu3d/nuscratch_android_unk.cpp
-i32 Unk_00520c50(void) {
-    return 0;
-}
-
-// from lb1 nu2api/nu3d/nuscratch_android_unk.cpp
-void Unk_00520c60(void) {
-}
-
-// from lb1 nu2api/nu3d/nuscratch_android_unk.cpp
-void Unk_00520c70(void) {
-}
-
-// from lb1 nu2api/nu3d/nuscratch_android_unk.cpp
-void Unk_00520c80(void) {
-}
-
-// from lb1 nu2api/nu3d/nuscratch_android_unk.cpp
-void Unk_00520c90(void) {
-}
-
-// from lb1 nu2api/nu3d/nuscratch_android_unk.cpp
-void Unk_00520ca0(void) {
-}
-
-// from lb1 nu2api/nu3d/nuscratch_android_unk.cpp
-void Unk_00520cb0(void) {
 }

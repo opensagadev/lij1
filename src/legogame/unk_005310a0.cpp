@@ -6,6 +6,32 @@
 #include <stdio.h>
 #include <string.h>
 #include <windows.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+// from libvorbis vorbisfile.h
+struct ov_callbacks {
+    size_t (*read_func)(void *ptr, size_t size, size_t nmemb, void *datasource);
+    void *seek_func;
+    void *close_func;
+    void *tell_func;
+};
+
+// OV_CALLBACKS_DEFAULT, _NOCLOSE, _STREAMONLY and _STREAMONLY_NOCLOSE
+// from lb1 legogame/unk_0053ac00.cpp
+i32 Unk_00530fd0(void *f, __int64 offset, i32 whence) {
+    if (f == 0) {
+        return -1;
+    }
+    return fseek((FILE *)f, (LONG)offset, whence);
+}
+
+ov_callbacks g_unk00922ff0 = {(size_t(*)(void *, size_t, size_t, void *))fread, (void *)Unk_00530fd0, (void *)fclose, (void *)ftell};
+ov_callbacks g_unk00923000 = {(size_t(*)(void *, size_t, size_t, void *))fread, (void *)Unk_00530fd0, NULL, (void *)ftell};
+ov_callbacks g_unk00923010 = {(size_t(*)(void *, size_t, size_t, void *))fread, NULL, (void *)fclose};
+ov_callbacks g_unk00923020 = {(size_t(*)(void *, size_t, size_t, void *))fread};
+
 struct nudathdr_s;
 
 class WavReader {

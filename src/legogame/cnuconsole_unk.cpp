@@ -18,8 +18,6 @@ extern void *g_unk009cbcd8;
 static char g_error_msg[0x800];
 static char g_error_text[0x800];
 
-void PCNativeErrorHook(char *msg);
-
 struct Unk_lb1x0052e530_s {
     Unk_lb1x0052e530_s *Get();
 };

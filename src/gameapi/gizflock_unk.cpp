@@ -1,4 +1,5 @@
 // gameapi/gizflock_unk.cpp: ported from lb1.
+#include <new>
 
 #define POW2(x) ((x) * (x))
 #define POW3(x) ((x) * POW2(x))

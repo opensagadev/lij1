@@ -821,7 +821,7 @@ i32 FUN_004a1d30(void *system, void *packet, GameObject_s *object) {
 
 enum { AIJUMP_NONE, AIJUMP_APPROACH, AIJUMP_BACK_UP, AIJUMP_RUN_UP, AIJUMP_TAKE_OFF, AIJUMP_JUMP };
 
-extern f32 g_unk0090d50c;
+extern f32 jump_stuck_time;
 extern "C" f32 ai_moveradius;
 extern i32 g_unk00933c0c;
 struct BugPitCyl;
@@ -907,8 +907,8 @@ i32 FUN_004a1dd0(void *self, void *p2, void *p3) {
         if (UAT(owner, 0x9c5, i8) == 0x67) {
             packet->movement_destination = UAT(p2, 0x5c, nuvec_s);
             packet->movement_look_target = &destination->position;
-        } else if (p3 != 0 && (distance < ai_moveradius * ai_moveradius || UAT(owner, 0x1d8, f32) > g_unk0090d50c || (flags & 0x800) != 0 ||
-                               UAT(owner, 0x9c5, i8) == g_unk00933c0c || UAT(owner, 0x9c5, i8) == 0x44)) {
+        } else if (p3 != 0 && (distance < ai_moveradius * ai_moveradius || UAT(owner, 0x1d8, f32) > jump_stuck_time ||
+                               (flags & 0x800) != 0 || UAT(owner, 0x9c5, i8) == g_unk00933c0c || UAT(owner, 0x9c5, i8) == 0x44)) {
             ready = 1;
             packet->movement_destination = UAT(p2, 0x5c, nuvec_s);
         }

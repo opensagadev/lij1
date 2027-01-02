@@ -2232,7 +2232,6 @@ void Unk_InlineUser_d3dCore(f32 *v, f32 a, i32 i) {
     v[0] = NuSinApprox(i);
     v[1] = NuCosApprox(i);
     NuVec4Copy(v + 4, v);
-    NuVec4Set(v, a, a, a, a);
     NuVecScaleInline(v + 8, v, a);
 }
 
@@ -2915,41 +2914,4 @@ Unk_00526580_s *Unk_00526580_s::Set(f32 nx, f32 ny, f32 nz, f32 nw) {
     z = nz;
     w = nw;
     return this;
-}
-
-extern "C" void PCNativeErrorHook(char *unused) {
-}
-
-extern "C" void NuFileClose(int file);
-
-struct Unk_005265e0_s {
-    Unk_005265e0_s *Get();
-};
-
-Unk_005265e0_s *Unk_005265e0_s::Get() {
-    return this;
-}
-
-void CNuConsole::CloseOutputUnk005265f0() {
-    if (active) {
-        active = 0;
-        if (output_enabled) {
-            NuFileClose((int)output);
-        }
-    }
-}
-
-struct Unk_00526610_s {
-    u8 unk_00[0x1];
-    u8 value; // 0x1
-    void Set(u8 v);
-};
-
-// from lb1 legogame/cnuconsole_unk.cpp
-void Unk_00526610_s::Set(u8 v) {
-    value = v;
-}
-
-// from lb1 legogame/cnuconsole_unk.cpp
-void Unk_00526620(void) {
 }

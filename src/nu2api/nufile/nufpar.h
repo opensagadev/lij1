@@ -28,10 +28,9 @@ typedef struct nufpar_s {    // size 0x984
     char *file_buffer;       // 0x000
     NUFILE file_handle;      // 0x004
     char file_name[0x100];   // 0x008
-    char line_buffer[0x202]; // 0x108
-    char word_buffer[0x202]; // 0x30a
-    char *line_buffer_ptr;   // 0x50c
-    u8 unknown_0510[0x400];  // 0x0510
+    char line_buffer[0x402]; // 0x108
+    char word_buffer[0x402]; // 0x50a
+    char *line_buffer_ptr;   // 0x90c
 
     union { // size 0x4
         char *word_buffer_ptr;

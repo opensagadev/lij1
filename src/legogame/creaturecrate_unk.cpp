@@ -27,9 +27,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 const f32 g_unk00822bc8 = 10.0f;
-f32 g_unk0090d3a8 = 0.15f;
-f32 g_unk0090d3ac = 0.5f;
-f32 g_unk0090d3b0 = 1e+02f;
 f32 g_unk0090d3d0 = 0.7f;
 i32 g_unk0090d3d4 = 1;
 i32 g_unk0090d3dc = 3;

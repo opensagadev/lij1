@@ -956,7 +956,7 @@ u32 AIPathParseStarWarsFlag(char *name) {
 void Unk_004ff1c0(void) {
 }
 
-extern f32 g_unk0090d50c;
+extern f32 jump_stuck_time;
 extern GameObject_s *Obj;
 extern i32 HIGHGAMEOBJECT;
 extern GameObject_s *player;
@@ -1026,7 +1026,7 @@ i32 FUN_004fe880(AIPACKET_s *packet, GameObject_s *object, i32 checks) {
         NuVecScale(&offset, &offset, radius / packet->path_info.connection->horizontal_distance);
         NuVecAdd(&packet->movement_destination, &source->position, &offset);
         distance = NuVecXZDistSqr(&object->position, &packet->movement_destination, &offset);
-        if (checks != 0 && (distance < ai_moveradius * ai_moveradius || owner->respawn_timer > g_unk0090d50c || owner->b9db == 0x44)) {
+        if (checks != 0 && (distance < ai_moveradius * ai_moveradius || owner->respawn_timer > jump_stuck_time || owner->b9db == 0x44)) {
             ready = 1;
             packet->movement_destination = object->position;
         }

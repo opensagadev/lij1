@@ -15,6 +15,52 @@ extern "C" {
     char PCNativeDebugFormatBuffer[2048] = {0};
 }
 
+extern "C" void NuFileClose(int file);
+
+class CNuConsole {
+  public:
+    u8 active; // 0x000
+    u8 pad001[0x500 - 0x1];
+    void *output;      // 0x500
+    u8 output_enabled; // 0x504
+    void CloseOutputUnk005265f0();
+};
+
+extern "C" void PCNativeErrorHook(...) {
+}
+
+struct Unk_005265e0_s {
+    Unk_005265e0_s *Get();
+};
+
+Unk_005265e0_s *Unk_005265e0_s::Get() {
+    return this;
+}
+
+void CNuConsole::CloseOutputUnk005265f0() {
+    if (active) {
+        active = 0;
+        if (output_enabled) {
+            NuFileClose((int)output);
+        }
+    }
+}
+
+struct Unk_00526610_s {
+    u8 unk_00[0x1];
+    u8 value; // 0x1
+    void Set(u8 v);
+};
+
+// from lb1 legogame/cnuconsole_unk.cpp
+void Unk_00526610_s::Set(u8 v) {
+    value = v;
+}
+
+// from lb1 legogame/cnuconsole_unk.cpp
+void Unk_00526620(void) {
+}
+
 void PCNativeDebugPrint(PC_NATIVE_DEBUG_STATE *state, const char *format, ...) {
     va_list args;
     if (format != NULL) {
