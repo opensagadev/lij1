@@ -14,6 +14,11 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 
 extern f32 g_unk0093b7f0[8];
 
+// from lb1 gameapi/unk_005fcc40.cpp
+u16 FUN_005e0220(f32 cosine) {
+    return 0x4000 - NuASin(cosine);
+}
+
 void Unk_InlineUser_005e02f0(f32 *dst, f32 *src) {
     NuVec4Copy(dst, src);
 }

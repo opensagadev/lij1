@@ -13,6 +13,248 @@
 #include "lb1/gameapi/sfx_unk.h"
 #include "lb1/nu2api/numath/nutrig.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
+#include "lb1/legogame/leveldata_unk.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+u32 g_unk00935634 = 32;
+
+f32 Unk_InlineUser_005deb70(f32 f) {
+    return NuFabs(f);
+}
+
+f32 Unk_InlineUser_005deb90(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+f32 Unk_InlineUser_005dec30(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+void SurfaceMaskOn(u32 *surface_mask) {
+    *surface_mask = 0x20;
+}
+
+void SurfaceMaskOff(u32 *surface_mask) {
+    *surface_mask = 0;
+}
+
+extern u32 LAYER_HOVERIGNORE;
+extern u32 g_unkacc30c;
+extern u32 g_unkacc310;
+
+extern u32 ClimbTypes[][7];
+
+void FUN_005dec80() {
+    u32 i;
+    LAYER_HOVERIGNORE = 0x10;
+    g_unkacc30c = 0;
+    g_unkacc310 = 0;
+    for (i = 0; i < 32; ++i) {
+        i32 surface_bit = 1 << i;
+        if (ClimbTypes[i][0] & 4) {
+            g_unkacc30c |= surface_bit;
+        } else {
+            g_unkacc310 |= surface_bit;
+        }
+    }
+}
+
+struct SurfaceObjView {
+    u8 pad0[0x54 - 0x0];
+    char *character_data;
+    u8 pad58[0x5c - 0x58];
+    nuvec_s position;
+    u8 pad68[0x21c - 0x68];
+    f32 floor_height;
+    f32 water_height;
+    f32 roof_height;
+    u8 pad228[0x24f - 0x228];
+    i8 ground_layer;
+    i8 roof_surface_id;
+    u8 jump_animation_state;
+    u8 in_water;
+    u8 water_intersects;
+    u8 pad254[0x12a8 - 0x254];
+    u8 raw_surface_id;
+    u8 pad12a9[0x1394 - 0x12a9];
+    u32 flags1418_0 : 28;
+    u32 flag_surface6 : 1;
+    u32 flags1418_29 : 3;
+    u8 pad1398[0x13b0 - 0x1398];
+    nuvec_s surface_normal;
+    nuvec_s water_normal;
+    u8 pad13c8[0x14ac - 0x13c8];
+    f32 reflection_height;
+    u8 pad14b0[0x1500 - 0x14b0];
+    i16 shadow_pitch;
+    i16 tilt_target_pitch;
+    i16 tilt_target_roll;
+    u8 pad1506[0x1514 - 0x1506];
+    i16 terrain_platform_id;
+    u8 pad1516[0x151f - 0x1516];
+    u8 reflection_enabled;
+};
+
+extern "C" i32 ShadowInfo(void);
+
+extern "C" i32 NewShadowOnPlatform(void);
+extern "C" nuvec_s v010;
+extern "C" nuvec_s ShadNorm;
+extern "C" f32 EShadY;
+extern "C" i32 EShadowInfo(void);
+extern "C" i32 VehicleArea;
+extern u32 g_unk00acc314;
+extern u32 g_unk00935634;
+extern "C" void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
+extern "C" nuvec_s EShadNorm;
+extern u16 temp_xrot;
+extern i16 temp_zrot;
+extern "C" f32 ShadRoofY;
+extern "C" i32 ShadowRoofInfo(void);
+extern void *g_unk00acc318;
+
+// from lb1 gameapi/unk_005f8a40.cpp
+void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields, f32 floor_height) {
+    SurfaceObjView *object = (SurfaceObjView *)game_object;
+    i32 raw_surface;
+    i32 surface_index;
+
+    if (floor_height != 2000000.0) {
+        surface_index = ShadowInfo();
+        raw_surface = surface_index;
+        if (surface_index < 0 || surface_index >= 32) {
+            surface_index = 0;
+        }
+        object->reflection_enabled = 2;
+        if ((*(u32 *)(*(char **)(object->character_data + 0x24) + 0xf0) & 0x8000) == 0 && (ClimbTypes[surface_index][0] & 2) != 0) {
+            object->reflection_height = floor_height;
+        } else {
+            object->reflection_height = 2000000.0f;
+        }
+        object->terrain_platform_id = (i16)NewShadowOnPlatform();
+    } else {
+        surface_index = 0;
+        raw_surface = 0;
+        object->reflection_height = 2000000.0f;
+        object->reflection_enabled = 0;
+        object->terrain_platform_id = -1;
+    }
+
+    if (update_fields != 0) {
+        object->raw_surface_id = (u8)raw_surface;
+        if (object->floor_height == 2000000.0) {
+            object->jump_animation_state = (u8)surface_index;
+            object->surface_normal = v010;
+        } else {
+            object->jump_animation_state = (u8)surface_index;
+            object->surface_normal = ShadNorm;
+        }
+    }
+
+    object->water_height = EShadY;
+    if (object->water_height != 2000000.0) {
+        object->ground_layer = (i8)EShadowInfo();
+        if (VehicleArea != 0 && BonusArea != 0 && (object->ground_layer == 7 || object->ground_layer == 16)) {
+            object->water_height = 2000000.0f;
+            object->ground_layer = -1;
+            object->water_normal = v010;
+            object->tilt_target_pitch = 0;
+            object->tilt_target_roll = 0;
+        } else {
+            if (object->ground_layer < 0 || object->ground_layer >= 17) {
+                object->ground_layer = 0;
+            }
+            object->ground_layer &= ~((u8)g_unk00acc314 | (u8)g_unk00935634 | 0x40);
+            FindAnglesZX(&EShadNorm, 0, 0);
+            object->water_normal = EShadNorm;
+            FindAnglesZX(&object->water_normal, 0, 0);
+            object->tilt_target_pitch = temp_xrot;
+            object->tilt_target_roll = temp_zrot;
+        }
+    } else {
+        object->ground_layer = -1;
+        object->water_normal = v010;
+        object->tilt_target_pitch = 0;
+        object->tilt_target_roll = 0;
+    }
+
+    object->roof_height = ShadRoofY;
+    if (object->roof_height != 2000000.0) {
+        object->roof_surface_id = (i8)ShadowRoofInfo();
+        if (object->roof_surface_id < 0 || object->roof_surface_id >= 32) {
+            object->roof_surface_id = 0;
+        }
+    } else {
+        object->roof_surface_id = -1;
+    }
+
+    if ((*(void (*(*))(GameObject_s *obj)) & g_unk00acc318) != 0) {
+        (*(void (*(*))(GameObject_s *obj)) & g_unk00acc318)(game_object);
+    }
+}
+
+struct WORLDINFO_s;
+struct gameobject_s;
+
+struct WorldBelt {
+    u8 pad0[0x12c];
+    LEVELDATA_s *current_level; // 0x12c
+    u8 pad130[0x5288 - 0x130];
+    u32 belt_active; // 0x5288
+};
+
+extern "C" WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+
+extern "C" i32 SetObjOnSurface(GameObject_s *object, i32 mode) {
+    f32 y;
+    i32 placed = 0;
+    if (object->f21c != 2000000.0 && (((WorldBelt *)WorldInfo_CurrentlyActive())->current_level->flags & 0x40000) == 0) {
+        if (mode == 2) {
+            y = (f64)object->collision_min.y - (f64)object->bottom1524 * object->scale + 0.10000000149011612;
+            object->position.y = y;
+            object->v98.y = y;
+            object->v80.y = y;
+        }
+        if (mode == 0 || !((f64)object->position.y + (f64)object->bottom1524 * object->scale > (f64)object->f21c + 0.10000000149011612)) {
+            y = (f64)object->f21c - (f64)object->bottom1524 * object->scale + 0.10000000149011612;
+            object->position.y = y;
+            object->v98.y = y;
+            object->v80.y = y;
+            placed = 1;
+        }
+        object->velocity.y = -1.0f;
+    }
+    return placed;
+}
+
+i32 Conveyor_AdjustSpeed(NUVEC *velocity) {
+    WorldBelt *world = (WorldBelt *)WorldInfo_CurrentlyActive();
+    if (world != NULL && world->belt_active != 0) {
+        velocity->x += world->current_level->conveyor_x_speed;
+        velocity->z += world->current_level->conveyor_z_speed;
+    }
+    return 0;
+}
+
+i32 UnderWater(gameobject_s *object_) {
+    GameObject_s *object = (GameObject_s *)object_;
+    return (object->b24f == 1 || object->b24f == 9) && object->v80.y <= object->f220;
+}
+
+i32 IntersectWater(gameobject_s *object_) {
+    GameObject_s *object = (GameObject_s *)object_;
+    if (object->b24f != 1 && object->b24f != 9) {
+        return 0;
+    }
+    if (object->collision_max.y < object->f220) {
+        return 0;
+    }
+    if (object->collision_min.y > object->f220) {
+        return 0;
+    }
+    return 1;
+}
 
 // Named entries; the code that only needs friction and flags addresses the tables from there on (TERRSURFACE_s).
 struct TERRSURFACENAMED {
@@ -442,27 +684,6 @@ void FUN_005dfb80(char *obj) {
     }
 }
 
-struct Obj005dfc80 {
-    u8 gap0[0x5a - 0x0];
-    u16 ang;
-    u8 pad5c[0x1e0 - 0x5c];
-    f32 f1e0;
-    u8 pad1e4[0x24d - 0x1e4];
-    u8 b24d;
-    u8 pad24e[0x13b0 - 0x24e];
-    f32 vx;
-    u8 pad13b4[0x13b8 - 0x13b4];
-    f32 vz;
-    u8 pad13bc[0x1ea4 - 0x13bc];
-    f32 ox;
-    u8 pad1ea8[0x1eac - 0x1ea8];
-    f32 oz;
-};
-
-i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance);
-
-i32 FUN_005dfc80(Obj005dfc80 *o, u16 a2, f32 a3, f32 a4, f32 a5);
-
 extern u32 Cheats_CheckFlags(u32 flags);
 extern f32 g_unk009353fc;
 
@@ -794,93 +1015,8 @@ void InitSurfaceInfo(GameObject_s *game_object) {
     }
 }
 
-struct SurfaceObjView {
-    u8 pad0[0x54 - 0x0];
-    char *character_data;
-    u8 pad58[0x5c - 0x58];
-    nuvec_s position;
-    u8 pad68[0x21c - 0x68];
-    f32 floor_height;
-    f32 water_height;
-    f32 roof_height;
-    u8 pad228[0x250 - 0x228];
-    i8 ground_layer;
-    i8 roof_surface_id;
-    u8 jump_animation_state;
-    u8 in_water;
-    u8 water_intersects;
-    u8 pad255[0x12a9 - 0x255];
-    u8 raw_surface_id;
-    u8 pad12aa[0x137d - 0x12aa];
-    u32 flags1418_0 : 28;
-    u32 flag_surface6 : 1;
-    u32 flags1418_29 : 3;
-    u8 pad1381[0x13b4 - 0x1381];
-    nuvec_s surface_normal;
-    nuvec_s water_normal;
-    u8 pad13cc[0x14b0 - 0x13cc];
-    f32 reflection_height;
-    u8 pad14b4[0x1504 - 0x14b4];
-    i16 shadow_pitch;
-    i16 tilt_target_pitch;
-    i16 tilt_target_roll;
-    u8 pad150a[0x1518 - 0x150a];
-    i16 terrain_platform_id;
-    u8 pad151a[0x1523 - 0x151a];
-    u8 reflection_enabled;
-};
-
-f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
-extern f32 g_unk0081dfe4;
-void GetSurfaceInfo(GameObject_s *game_object, i32 update_fields, f32 floor_height);
-void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
-extern u16 temp_xrot;
-extern i16 temp_zrot;
-
-struct Unk5f9060View {
-    u8 pad0[0x60 - 0x0];
-    f32 f60;
-    u8 pad64[0x220 - 0x64];
-    f32 f220;
-    u8 pad224[0x250 - 0x224];
-    char f250;
-};
-
-i32 FUN_005f9060(Unk5f9060View *o);
-
-struct Obj005f8fb0 {
-    u8 pad0[0x84 - 0x0];
-    f32 a;
-    u8 pad88[0x220 - 0x88];
-    f32 b;
-    u8 pad224[0x250 - 0x224];
-    char surface;
-};
-
-i32 Obj_CheckSurfaceHeight(Obj005f8fb0 *obj);
-
-struct Unk5f9000View {
-    u8 pad0[0x17c - 0x0];
-    f32 f17c;
-    u8 pad180[0x188 - 0x180];
-    f32 f188;
-    u8 pad18c[0x220 - 0x18c];
-    f32 f220;
-    u8 pad224[0x250 - 0x224];
-    char f250;
-};
-
-i32 Unk_005f9000(Unk5f9000View *o);
-f32 FindReflectionNoPlatforms(nuvec_s *position);
-extern void *g_unk00aca1fc;
-
 // from lb1 gameapi/unk_005fa140.cpp
 void Unk_005e0080(void) {
-}
-
-// from lb1 gameapi/unk_005fcc40.cpp
-u16 FUN_005e0220(f32 cosine) {
-    return 0x4000 - NuASin(cosine);
 }
 
 i32 Unk_InlineUser_005df990(u32 type, void *obj) {

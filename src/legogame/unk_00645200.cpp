@@ -123,6 +123,19 @@ struct __declspec(align(16)) VuVec {
 
 // 0x40 bytes; WorldMapBase holds the pool of them.
 struct WorldMapLocation {
+    WorldMapLocation() {
+        pos.x = pos.y = pos.z = 0.0f;
+        v10.x = v10.y = v10.z = 0.0f;
+        area = NULL;
+        f24 = 20.0f;
+        type = 0;
+        i2c = -1;
+        complete = 0;
+        id = -1;
+        scale = 1.0f;
+        scaling = 0;
+    }
+
     WorldMapLocation &operator=(const WorldMapLocation &o);
 
     VuVec pos;      // 0x00
@@ -528,11 +541,11 @@ class WorldMapBase {
     numtl_s *m6fc;               // 0x6fc
     i32 i700;                    // 0x700
     u8 pad704[0x710 - 0x704];
-    WorldMapLocation location_pool[1]; // 0x710, its length is not known
 };
 
+WorldMapBase g_unk00ad33c0;
 // The locations of all maps share one pool.
-extern WorldMapBase g_unk00ad33c0;
+WorldMapLocation g_unk00ad3ad0[50];
 nufpcomjmp_s g_unk0093a428[13] = {{"worldmap_start", WorldMapBase::parse_worldmap_start},
                                   {"worldmap_end", WorldMapBase::parse_worldmap_end},
                                   {"mapimagefilename", WorldMapBase::parse_mapimagefilename},
@@ -997,7 +1010,7 @@ void WorldMapBase::parse_worldmap_start(NUFPAR *fp) {
     info->locations =
         g_unk00ad33c0.map_count != 0
             ? &g_unk00ad33c0.maps[g_unk00ad33c0.map_count - 1].locations[g_unk00ad33c0.maps[g_unk00ad33c0.map_count - 1].count]
-            : g_unk00ad33c0.location_pool;
+            : g_unk00ad3ad0;
 }
 
 void WorldMapBase::parse_worldmap_end(NUFPAR *fp) {

@@ -701,7 +701,3 @@ i32 GamePads_SkipMovie(void) {
 // from lb1 gameapi/screen_unk.cpp
 void Unk_00598ea0(char *unused) {
 }
-
-// from lb1 legogame/levels_unk.cpp
-void Unk_00598eb0(...) {
-}

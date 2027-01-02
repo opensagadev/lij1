@@ -119,7 +119,7 @@ NETMESSAGE::MessageData::MessageData() {
     references = 0;
 }
 
-// The static at 0x9cb360: its destructor drops every message's references.
+// The pool of the net messages: its destructor drops every message's references.
 struct MessageDataPool {
     NETMESSAGE::MessageData items[4];
 
@@ -128,7 +128,9 @@ struct MessageDataPool {
     ~MessageDataPool();
 };
 
-void Unk_005fa3c0(void) {
+MessageDataPool g_unk00acd560;
+
+NETMESSAGE::MessageData::~MessageData() {
 }
 
 MessageDataPool::MessageDataPool() {

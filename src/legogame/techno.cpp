@@ -23,6 +23,9 @@ struct TechnoConfig {
 extern char *g_unk00933234;
 extern "C" i32 GetSfxId(char *name);
 
+void Unk_00598eb0(...) {
+}
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     i32 techno_gizmotype_id = -1;
@@ -136,8 +139,6 @@ struct TechnoWorld_s {
     AISYS_s *ai_sys;
 };
 
-void Unk_00598eb0(char *name);
-
 // from lb1 gameapi/unk_005a63c0.cpp
 void *Technos_FindTgt(TechnoTarget_s *techno) {
     void *target;
@@ -153,7 +154,7 @@ void *Technos_FindTgt(TechnoTarget_s *techno) {
             if (techno->controlled == 0) {
                 techno->target_mode = 0;
                 Unk_00598eb0(techno->target_name);
-                return 0;
+                break;
             }
             return techno->controlled;
         case 2:
@@ -162,7 +163,7 @@ void *Technos_FindTgt(TechnoTarget_s *techno) {
                 techno->controlled = 0;
                 techno->target_mode = 0;
                 Unk_00598eb0(techno->target_name);
-                return 0;
+                break;
             }
             return techno->controlled;
         case 3:
@@ -170,7 +171,7 @@ void *Technos_FindTgt(TechnoTarget_s *techno) {
             if (techno->controlled == 0) {
                 techno->target_mode = 0;
                 Unk_00598eb0(techno->target_name);
-                return 0;
+                break;
             }
             return techno->controlled;
         case 0:
@@ -198,8 +199,9 @@ void *Technos_FindTgt(TechnoTarget_s *techno) {
         default:
             techno->target_mode = 0;
             Unk_00598eb0(0);
-            return 0;
+            break;
     }
+    return 0;
 }
 
 extern i32 obstacle_gizmotype_id;

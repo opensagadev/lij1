@@ -1058,6 +1058,153 @@ ADDGIZMOTYPE *Technos_RegisterGizmo(i32 type_id) {
     return &addtype;
 }
 
+u8 *Unk_005d8120(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
+extern "C" TECHNO *Techno_FindNearest(WORLDINFO_s *world, nuvec_s *position, GameObject_s *object, f32 *distance);
+struct Unk00609660;
+bool IsUnk0062bf50Clear(Unk00609660 *object, i32 kind);
+struct Unk00609b50Target;
+struct Unk00609b50Obj;
+Unk00609b50Target *FUN_00609b50(Unk00609b50Obj *object);
+void FUN_00609ef0(char *object, i32 glow_object, i32 kind);
+extern "C" i32 ObjLandReady(GameObject_s *object);
+void FUN_00599240(char *techno, char *object);
+struct GAMECAMERA_s;
+extern GAMECAMERA_s *GameCam;
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 start, i32 mode);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32, i32);
+f32 AnimDuration(i32 character, i32 animation, f32 start, f32 end, i32 mode);
+extern u32 g_unk00933134;
+extern i32 g_playeritem_lb1x_960_550;
+extern i16 g_unk00934bb8;
+extern f32 g_unk00a927f0[];
+
+// from lb1 gameapi/unk_005a63a0.cpp
+void FUN_0059adb0(WORLDINFO_s *world, GameObject_s *player) {
+    TECHNO *techno;
+    f32 dist;
+    f32 radius;
+    f32 near_radius;
+    i32 able = 0;
+    if (LEGOCONTEXT_TECHNO == -1) {
+        return;
+    }
+    u32 was_near = player->near_techno;
+    player->near_techno = 0;
+    if ((player->b1fc & 0x80) || player->use_action == 2) {
+        if (!(((TechnoConfigView *)g_unk00933234)->flags & 2) || (player->p1144 != NULL && (((u8 *)player->p1144)[0xc] & 0x20))) {
+            able = 1;
+        }
+    }
+    if (player->b9db == LEGOCONTEXT_TECHNO) {
+        if (player->techno != NULL) {
+            dist = NuVecDistSqr(&player->lower_position, &player->techno->v5c, 0);
+            radius = player->radius;
+            radius = (f32)(radius + 0.25);
+            if (dist > radius * radius) {
+                player->b9db = -1;
+                return;
+            }
+        }
+        player->techno->p70 = player;
+        player->techno->b2 = 1;
+        if (((void **)player->p50->p0c)[player->s9d0] != 0 && AnimPlaying((ANIMPACKET_s *)player->anim_packet, player->s9d0, 1, 0) == 0) {
+            return;
+        }
+        player->f98c = FRAMETIME + player->f98c;
+        if (!(((u32 *)player->p112c)[2] & g_unk00933134) && able && player->techno->active) {
+            FUN_00599240((char *)player->techno, (char *)player);
+            return;
+        }
+        if (player->techno->f6c > 0.0f) {
+            GameCam_Blend(GameCam, 0.75f, 0.0f, 1);
+        }
+        player->b9ed_lo = 1;
+        player->b9db = -1;
+        if (((TechnoConfigView *)g_unk00933234)->flags & 1) {
+            player->facing_angle += 0x8000;
+        }
+        FUN_00599240((char *)player->techno, 0);
+        return;
+    }
+    if (!able) {
+        return;
+    }
+    radius = (f32)(player->radius + 0.25);
+    near_radius = (f32)(radius * 2.5);
+    if (((i32(*)(Unk00609660 *, i32))IsUnk0062bf50Clear)((Unk00609660 *)player, 0x1e)) {
+        techno = Techno_FindNearest(world, &player->lower_position, player, &dist);
+        if (techno != NULL && dist < near_radius * near_radius) {
+            techno->b2 = 1;
+            player->near_techno = 1;
+            if (!techno->done && techno->b2 && (PlayerItems_GetAllCarriedItemFlags(player) & 0x200) && !was_near) {
+                Unk_005d8120((u8 *)player, 0x200, 0, 1, 0);
+            }
+            if (dist < radius * radius) {
+                if (techno->done) {
+                    if (Unk5a7b30((Unk5a7b30Obj *)techno)) {
+                        FUN_00609ef0((char *)player, (i32)techno, 0x1e);
+                    }
+                } else if (PlayerItems_GetAllCarriedItemFlags(player) & 0x200) {
+                    FUN_00609ef0((char *)player, (i32)techno, 0x1e);
+                }
+            }
+        }
+    }
+    if (player->glow_object != NULL && player->glow_kind == 0x1e) {
+        techno = (TECHNO *)FUN_00609b50((Unk00609b50Obj *)player);
+        if (techno != NULL) {
+            dist = NuVecDistSqr(&player->lower_position, &techno->v5c, 0);
+            if (player->b24d != 0 && ObjLandReady(player)) {
+                if (techno->done && dist < radius * radius && ((((u32 *)player->p112c)[2] & g_unk00933130) || player->use_action == 2)) {
+                    if (Unk5a7b30((Unk5a7b30Obj *)techno)) {
+                        player->b9db = (char)LEGOCONTEXT_TECHNO;
+                        player->techno = techno;
+                        player->s9d0 = ((TechnoConfigView *)g_unk00933234)->animation;
+                        player->f98c = 0.0f;
+                        player->techno->p70 = player;
+                        player->facing_angle = player->techno->s7c;
+                        if (player->techno->f6c > 0.0f) {
+                            GameCam_Blend(GameCam, 0.75f, 0.0f, 1);
+                        }
+                        if (player->b24c == 0 || player->b24c == 1) {
+                            g_unk00a927f0[player->b24c] = 0.0f;
+                        }
+                        player->f98c = 0.0f;
+                        player->flags9e4 &= ~0x400000;
+                        if (player->techno->b82 == 2) {
+                            if (player->b1fc & 0x80) {
+                                Hint_SetComplete(g_unk0093699c);
+                            }
+                            if (!(((TechnoConfigView *)g_unk00933234)->flags & 0x40) && (player->techno->i84 & 4)) {
+                                player->flags9e4 |= 0x400000;
+                            }
+                        }
+                    } else {
+                        GameAudio_PlaySfx(0x3b, &techno->position, 0, 0);
+                    }
+                } else if ((((u32 *)player->p112c)[2] & g_unk00933130) && !techno->done && techno->b2 &&
+                           (PlayerItems_GetAllCarriedItemFlags(player) & 0x200)) {
+                    TECHNO *item = (TECHNO *)Unk_005d8120((u8 *)player, 0x200, 0, 1, 1);
+                    if (item != NULL) {
+                        player->b9db = (char)g_playeritem_lb1x_960_550;
+                        player->b9d9 = 7;
+                        player->techno = item;
+                        player->p9a4 = techno;
+                        player->s9d0 = g_unk00934bb8;
+                        player->external_force = techno->v5c;
+                        player->facing_angle = techno->s7c;
+                        f32 duration = AnimDuration(player->type15b0, player->s9d0, 0.0f, 0.0f, 1);
+                        player->f98c = duration;
+                        if (duration <= 0.0f) {
+                            player->f98c = 0.5f;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 // from lb1 gameapi/unk_005a63c0.cpp
 void Unk_0059b350(void) {
 }

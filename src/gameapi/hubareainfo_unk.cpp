@@ -93,6 +93,25 @@ void HubEpisodeInfo_Init(WORLDINFO_s *world) {
     }
 }
 
+// from lb1 gameapi/hubareainfo_unk.cpp
+HUBEPISODEINFO *HubEpisodeInfo_FindFromEpisodeIndex(i32 index) {
+    HUBEPISODEINFO *info = g_unk00ace870;
+    if (info != NULL && info->episode != -1) {
+        HUBEPISODEINFO *e = info;
+        while (e->episode != -1) {
+            if (e->level != NULL) {
+                if (e->level->episode == e->episode) {
+                    return e;
+                }
+            } else if (e->episode >= EPISODECOUNT && e->episode == index) {
+                return e;
+            }
+            e++;
+        }
+    }
+    return NULL;
+}
+
 // nearest episode special to the given players (mask)
 HUBEPISODEINFO *HubEpisodeInfo_FindNearestMapToPlayers(u32 players) {
     HUBEPISODEINFO *best = NULL;

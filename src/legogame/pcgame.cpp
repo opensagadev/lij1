@@ -200,6 +200,7 @@ struct PC_CONTROL_SCREEN {                  // size 0xec4
     i32 GetSavedPort(i32);
     void SetPlaySoundFn(void (*)(i32));
     PC_CONTROL_SCREEN();
+    ~PC_CONTROL_SCREEN();
     void BeginFadeOut(i32);
     void PlaySoundCallback(i32);
     void ResetReleaseFrames(void);
@@ -272,7 +273,7 @@ f32 Unk_InlineUser_00403e10(i32 angle) {
     return NuSinApprox(angle);
 }
 
-void Unk_00404170(void) {
+PC_CONTROL_SCREEN::~PC_CONTROL_SCREEN() {
 }
 
 extern "C" void PcInputSetBlockedKeys(const char *keys);

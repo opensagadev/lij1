@@ -115,8 +115,8 @@ extern "C" void Shards_UpdateBeforeCharacters(void *world_ptr, void *unused, f32
 
 // The part of GameObject_s counted here.
 typedef struct SHARDCOLLECTOR_s {
-    u8 pad0[0x15ac];
-    u16 shards; // 0x15ac
+    u8 pad0[0x1508];
+    u16 shards; // 0x1508
 } SHARDCOLLECTOR;
 
 typedef struct SHARDEFFECT_s {
@@ -756,6 +756,176 @@ void Detonator_Explode(DETWORLD_s *world, DETONATOR_s *det) {
         if (det->character->flags1fc & 0x1000) {
             KillGameObject(det->character, 1, 1);
             det->character = 0;
+        }
+    }
+}
+
+struct DetAntiNode {
+    NUVEC pos;  // 0x00
+    f32 radius; // 0x0c
+    u8 pad10[0x33 - 0x10];
+    u8 c33;
+    u8 c34;
+    u8 c35;
+    u8 c36;
+};
+
+struct SPLINEPOS_s {            // size 0x20
+    struct nugspline_s *spline; // 0x00
+    i16 segment;                // 0x04
+    i8 looping;                 // 0x06
+    u8 finished;                // 0x07
+    f32 distance;               // 0x08
+    f32 segment_length;         // 0x0c
+    nuvec_s position;           // 0x10
+    f32 along;                  // 0x1c
+};
+
+// DETONATOR_s with its character, antinode and spline
+struct DetSpline {
+    NUVEC pos;           // 0x00
+    NUVEC pos2;          // 0x0c
+    NUVEC screen;        // 0x18
+    GameObject_s *owner; // 0x24
+    u8 type;             // 0x28
+    u8 flags;            // 0x29
+    u16 x_rotation;
+    u16 y_rotation;
+    u16 z_rotation;
+    f32 timer; // 0x30
+    f32 f34;
+    GameObject_s *character; // 0x38
+    DetAntiNode *node;       // 0x3c
+    SPLINEPOS_s spline;      // 0x40
+};
+
+void Unk005a22f0(nuvec_s *position, SPLINEPOS_s *out, nugspline_s *spline, i32 a, i16 b, i16 c);
+extern "C" void InitSplinePosition(SPLINEPOS_s *position, nugspline_s *spline, f32 distance, i32 looping);
+extern "C" void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
+extern "C" void SeekVec(NUVEC *result, NUVEC *current, NUVEC *target, f32 rate);
+extern "C" void FullReflect(NUVEC *normal, NUVEC *movement, NUVEC *result);
+void GameAntinode_FindGridPosition(void *system, nuvec_s *node, f32 a, f32 b, u8 *c, u8 *d, u8 *e, u8 *f);
+void *FUN_006389a0(WORLDINFO_s *world, nuvec_s *position, f32 *distance_out, nuvec_s *nearest_out, i32 type, void **entry_out);
+extern i32 g_unklb1x00ad0fd4;
+extern "C" i32 NuAtan2D(f32 x, f32 z);
+
+static void FUN_005bcc80(DetSpline *det, nugspline_s *spline) {
+    if (det->character != 0) {
+        NUVEC dir;
+        det->spline.spline = spline;
+        Unk005a22f0(&det->character->v80, &det->spline, spline, 0, -1, -1);
+        InitSplinePosition(&det->spline, det->spline.spline, det->spline.along, 0);
+        det->character->flags1418 |= 0x4000;
+        det->flags |= 4;
+        NuVecSub(&dir, &det->spline.position, &det->character->v80);
+        det->y_rotation = NuAtan2D(dir.x, dir.z);
+    }
+}
+
+// from lb1 gameapi/unk_005d5570.cpp
+void FUN_005bcd10(WORLDINFO_s *world) {
+    if (Detonator != 0) {
+        NUVEC v;
+        f32 dist;
+        DetSpline *d = (DetSpline *)Detonator->detonators;
+        for (i32 i = 0; i < Detonator->count; i++, d++) {
+            if (d->flags & 1) {
+                if (d->type > Detonator->bomb_count) {
+                    continue;
+                }
+                d->timer = FRAMETIME + d->timer;
+                NuCameraTransformScreenClip(&d->screen, &d->pos2, 1, 0);
+                if (d->timer >= Detonator->bombs[d->type].f00 + (f64)0.7f) {
+                    Detonator_Explode((DETWORLD_s *)world, (DETONATOR_s *)d);
+                } else {
+                    u16 flags = Detonator->bombs[d->type].u08;
+                    if ((flags & 1) && d->character != 0) {
+                        if (flags & 2) {
+                            v.x = v.y = 0.0f;
+                            v.z = Detonator->bombs[d->type].f04;
+                            NuVecRotateY(&v, &v, d->y_rotation);
+                            d->character->velocity.x = v.x;
+                            d->character->velocity.z = v.z;
+                            if (Detonator->bombs[d->type].u08 & 8) {
+                                if (d->spline.spline == 0) {
+                                    nugspline_s *hit = (nugspline_s *)FUN_006389a0(world, &d->pos2, &dist, &v, g_unklb1x00ad0fd4, 0);
+                                    if (hit != 0 && dist < 0.2f * 0.2f) {
+                                        NuVecSub(&v, &v, &d->character->v80);
+                                        if (NuVecMagSqr(&v) > 0.05f * 0.05f && NuVecDot(&d->character->velocity, &v) > 0.0f) {
+                                            FUN_005bcc80(d, hit);
+                                        }
+                                    }
+                                }
+                                if (d->spline.spline != 0) {
+                                    if (d->flags & 4) {
+                                        NuVecSub(&v, &d->spline.position, &d->character->v80);
+                                        if (NuVecMagSqr(&v) < 0.05f * 0.05f) {
+                                            d->flags &= 0xfb;
+                                        } else {
+                                            SeekVec(&d->character->v80, &d->character->v80, &d->spline.position, 3.0f);
+                                            d->character->position = d->character->v80;
+                                        }
+                                    }
+                                    if (!(d->flags & 4)) {
+                                        MoveSplinePosition(&d->spline, FRAMETIME);
+                                        d->character->position = d->spline.position;
+                                        if (d->spline.finished) {
+                                            d->spline.spline = 0;
+                                            d->character->flags1418 &= ~0x4000;
+                                        } else {
+                                            NuVecSub(&v, &d->spline.spline->pts[d->spline.segment + 1],
+                                                     &d->spline.spline->pts[d->spline.segment]);
+                                            d->y_rotation = NuAtan2D(v.x, v.z);
+                                        }
+                                    }
+                                    d->character->position.y -= d->character->collision_height;
+                                    d->character->saved_position = d->character->position;
+                                    NUVEC *velocity = &d->character->velocity;
+                                    velocity->x = velocity->y = velocity->z = 0.0f;
+                                    d->character->facing_angle = d->y_rotation;
+                                    d->character->u246 = d->character->facing_angle;
+                                }
+                            }
+                            if (d->spline.spline == 0 && d->character->contact_count != 0 && d->character->respawn_timer > 0.0f &&
+                                NuVecDot(&d->character->contact_normal, &d->character->velocity) < 0.0f) {
+                                FullReflect(&d->character->contact_normal, &d->character->velocity, &d->character->velocity);
+                                d->y_rotation = NuAtan2D(d->character->velocity.x, d->character->velocity.z);
+                                d->character->u246 = d->y_rotation;
+                                d->character->facing_angle = d->y_rotation;
+                            }
+                            d->character->v13a4 = d->character->velocity;
+                            d->pos = d->character->position;
+                            d->pos2 = d->character->position;
+                            d->pos2.y = d->pos2.y + (f64)0.0775f;
+                        }
+                        d->character->b9db = -1;
+                        d->character->s9d0 = Detonator->bombs[d->type].u20;
+                        d->character->animation_index = d->character->s9d0;
+                    }
+                    if (d->node != 0) {
+                        if (d->timer >= Detonator->bombs[d->type].f00 ||
+                            (d->owner != 0 && d->owner->b257 == 0 && *(f32 *)((u8 *)d->owner + 0x1230) >= 0.3f)) {
+                            d->node->radius = g_unk00934424;
+                        } else {
+                            d->node->radius = g_unk00934428;
+                        }
+                        if (Detonator->bombs[d->type].u08 & 2) {
+                            d->node->pos = d->pos2;
+                            GameAntinode_FindGridPosition(world, &d->node->pos, d->node->radius, d->node->radius, &d->node->c33,
+                                                          &d->node->c34, &d->node->c35, &d->node->c36);
+                        }
+                    }
+                }
+                if (d->timer > Detonator->bombs[d->type].f00 && d->f34 <= 0.0f) {
+                    d->f34 = 2.7f;
+                }
+            }
+            if (d->f34 > 0.0f) {
+                d->f34 -= FRAMETIME;
+                if (d->f34 < 0.0f) {
+                    d->f34 = 0.0f;
+                }
+            }
         }
     }
 }

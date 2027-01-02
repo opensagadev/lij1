@@ -1501,15 +1501,15 @@ static void GizBuildIts_LateUpdate(void *world_ptr, void *sys_ptr, f32 dt) {
                         u16 angle;
                         u16 step;
                         i32 i;
+                        angle = facing - 0x4000;
                         if (buildit->step_timer > 4.5f) {
-                            angle = facing - 0x4000;
                             step = NuFdiv(65536.0f, buildit->anim_object_count);
                             radius = 0.5f;
                         } else {
                             f32 ratio = (4.5 - buildit->step_timer) / 4.5;
                             f64 swing = NuCosApprox((i32)(ratio * 16384.0 + 32768.0)) + 1.0;
                             f32 turn = swing * 5.0;
-                            angle = (facing - 0x4000) + turn * 360.0 * 65536.0 / 360.0;
+                            angle = (f32)(facing - 0x4000) + turn * 360.0 * 65536.0 / 360.0;
                             step = NuFdiv(65536.0f, buildit->anim_object_count);
                             radius = 0.5 - swing * (f64)0.3f;
                         }

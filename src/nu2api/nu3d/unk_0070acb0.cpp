@@ -7202,23 +7202,23 @@ int NuDisplayListRndrSpecial(nuhspecial_s *sp, numtx_s *matrix, int skinned, int
     return clip;
 }
 
-struct Unk00710350 {
-    char pad[0x180];
-    char sub[6][0x2d0];
-    Unk00710350 *Init();
-};
-
 struct Unk0070ed90 {
     void Init();
 };
 
-Unk00710350 *Unk00710350::Init() {
+struct DynLight {
+    char pad[0x180];
+    char sub[6][0x2d0];
+    char pad1260[0x12f0 - 0x1260];
+    DynLight();
+};
+
+DynLight::DynLight() {
     char *p = sub[0];
     for (int i = 5; i >= 0; i--) {
         ((Unk0070ed90 *)p)->Init();
         p += 0x2d0;
     }
-    return this;
 }
 struct Src007395c0;
 struct Dst0070f4d0;
