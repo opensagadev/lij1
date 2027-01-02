@@ -3,6 +3,7 @@
 // Puzzle_Draw), real name unknown. It starts at 0x676300 with this file's
 // copies of the header statics and ends at 0x678b90.
 
+#include <new>
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
@@ -174,6 +175,7 @@ void Puzzle_PreLoad(void *world_ptr, void *unused) {
     }
 }
 
+i32 g_unk0093a258 = 4;
 static f32 g_unk0093a25c = 0.2f;
 
 struct Unk640d90Obj {

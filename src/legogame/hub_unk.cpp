@@ -1,4 +1,6 @@
 // legogame/hub_unk.cpp: ported from lb1.
+#include <new>
+
 #include "lb1/gameapi/gameapi_types.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
@@ -11,9 +13,16 @@
 #include "lb1/nu2api/nu3d/numtl.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+static VuVec g_unk00913ab0(1.0f, 1.0f, 0.0f, 1.0f);
+static f32 g_unk00913ac0 = 0.075f;
+static f32 g_unk00913ac4 = 4.0f;
 
 #include "lb1/gameapi/timer_unk.h"
 extern f32 g_unk00914290;
+f32 g_unk009113e4 = 0.5f;
+f32 g_unk009113e8 = 0.4f;
+f32 g_unk009113ec = 2.0f;
+f32 g_unk009113f0 = 1.0f;
 f32 HubEpisodeTitleY = -0.595f;
 f32 HubEpisodeTitleSize = 0.5f;
 f32 HubEpisodeSubtitleY = -0.745f;
@@ -5791,6 +5800,7 @@ void FUN_0049f5e0(void) {
     }
 }
 
+#include "legogame/worldmapdefaults.h"
 #include "lb1/legogame/leveldata_unk.h"
 extern "C" u32 GAMEPAD_DUP;
 extern "C" u32 GAMEPAD_DDOWN;

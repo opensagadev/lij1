@@ -1,5 +1,6 @@
 // gameapi/unk_005bedb0.cpp: ported from lb1.
 
+#include <new>
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/nu2api/nucore/nustring.h"

@@ -34,6 +34,7 @@
 #include <stdio.h>
 #include "legoapi/menus/screens/gamestatus_lsw.h"
 #include "nu2api/nucore/nuvuvec.h"
+#include "legogame/worldmapdefaults.h"
 
 f32 Fabs_005faaf0(f32 f) {
     f32 result;
@@ -42,8 +43,6 @@ f32 Fabs_005faaf0(f32 f) {
 }
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-f32 g_unk00936d5c = 2.0f;
-f32 g_unk00936d60 = 1.0f;
 i32 g_unk00936d64 = 1;
 i32 g_unk00936d8c = -1;
 extern "C" {

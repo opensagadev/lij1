@@ -2,6 +2,7 @@
 // nu2api/nu3d, file unknown: HLSLShaderBuilder (RTTI vtable 0x86f85c; Mac
 // HLSLShaderBuilder::*), buildHeader overloads.
 
+#include <new>
 #include "nu2api/nu3d/shader_builder_unk.h"
 #include "lb1/nu2api/nu2api_types.h"
 #include "lb1/nu2api/nucore/numem.h"

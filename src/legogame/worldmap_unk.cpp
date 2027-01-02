@@ -1,4 +1,5 @@
 // legogame/worldmap_unk.cpp: ported from lb1.
+#include <new>
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 struct WORLDINFO_s;
@@ -19,6 +20,9 @@ struct __declspec(align(16)) VuVec {
     }
 
     VuVec(f32 x, f32 y, f32 z) : x(x), y(y), z(z) {
+    }
+
+    VuVec(f32 x, f32 y, f32 z, f32 w) : x(x), y(y), z(z), w(w) {
     }
 
     VuVec &operator=(const VuVec &v) {
@@ -106,6 +110,16 @@ struct WMCDATA_s {
 struct numtl_s;
 
 #include "legogame/worldmapbase.h"
+#include "legogame/worldmaptunables.h"
+
+// The vector constants of nuvuvec.h, with this file's VuVec.
+static const VuVec VuVec_X(1.0f, 0.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Y(0.0f, 1.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Z(0.0f, 0.0f, 1.0f, 1.0f);
+static const VuVec VuVec_Up(0.0f, 1.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Down(0.0f, -1.0f, 0.0f, 1.0f);
+static const VuVec VuVec_Zero(0.0f, 0.0f, 0.0f, 1.0f);
+static NUMTX VuMtx_Identity = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
 
 struct numtl_s;
 

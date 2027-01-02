@@ -16,9 +16,7 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-i32 g_unk00939c54 = 1;
-i32 g_unk00939c58 = 2;
-i32 g_unk00939c5c = 1;
+i32 g_unk00939c54[4] = {1, 2, 1, 0};
 
 // The VuMtx helpers as this file has them: whole rows are copied with NuVec4Copy.
 extern numtx_s vumtx_identity;
@@ -801,7 +799,7 @@ extern "C" {
                     position.y = trooper->shot_position.y;
                 }
                 team->height = trooper->shot_position.y + team->height;
-                i32 model = (&g_unk00939c54)[trooper->step_frame];
+                i32 model = g_unk00939c54[trooper->step_frame];
                 NUMTX *matrix = next[model];
                 NuMtxSetRotationYInline(&matrix->m00, trooper->rotation + 0x8000);
                 f32 period = 1.0f / trooper->speed_divisor;

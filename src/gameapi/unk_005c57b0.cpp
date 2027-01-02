@@ -1,4 +1,5 @@
 // gameapi/unk_005c57b0.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/ai/aisys_alloc.h"
 #include "nu2api/nucore/nuvuvec.h"
 

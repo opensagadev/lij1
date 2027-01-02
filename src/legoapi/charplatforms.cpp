@@ -4,6 +4,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/gameapi/gameobject_unk.h"
 
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 i16 g_unk009383c8 = -1;
 
 GAMEOBJECT *CharPlatform_FindObjFromPlatID(CHARPLATFORMSYS_s *platforms, i32 id) {

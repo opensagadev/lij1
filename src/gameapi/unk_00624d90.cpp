@@ -2,6 +2,7 @@
 // gameapi/unk_lb1x00651200.cpp: TU of unknown name, found by its header-static
 // copies (the functions after them are not matched yet).
 
+#include <new>
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/nufile/nufpar.h"
 #include "lb1/gameapi/gameapi_types.h"

@@ -1,4 +1,5 @@
 // legoapi/pulses.cpp: ported from saga-pc.
+#include <new>
 #include "legoapi/items/fx/pulses.h"
 #include "legoapi/render/fx.h"
 #include "legoapi/world/world_shared.h"

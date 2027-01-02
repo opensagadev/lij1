@@ -1,4 +1,5 @@
 // legogame/unk_004e4950.cpp: ported from lb1.
+#include <new>
 #include "nu2api/numath/numtx.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include <stddef.h>

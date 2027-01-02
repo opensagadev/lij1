@@ -4005,7 +4005,7 @@ struct Src00737320 {
 void FUN_00701180(Out0070d150 *out, Src00737320 *src, Item0070d150 *in);
 
 extern "C" void NuMtxInvH(NUMTX *mi, const NUMTX *m0);
-extern NUMTX g_unklb1x00897df0;
+extern const NUMTX g_unklb1x00897df0;
 
 struct Unk6df570Mtx {
     f32 f[16];

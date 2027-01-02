@@ -621,6 +621,8 @@ bool SoundVoiceManagerPC::FindLoopVoice(NUVEC *position, i32 sample_id, i32 *voi
 extern "C" {
     f32 nusound_fade_end = 15.0f;
     f32 nusound_fade_start = 2.0f;
+    f32 g_unk00922bd0 = 0.1f;
+    f32 g_unk00922bd4 = 0.2f;
 
     static i32 PCSoundPositionVolume(NUVEC *relative, NUVEC *position, i32 volume) {
         f32 distance_squared;

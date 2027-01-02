@@ -1,4 +1,5 @@
 // legogame/credits_unk.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/timer_unk.h"
 #include "lb1/nu2api/nu3d/nuspecial.h"
 #include "lb1/nu2api/nucore/nustring.h"
@@ -11,8 +12,15 @@
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/nu2api/numusic/numusic_unk.h"
 #include "lb1/nu2api/numath/nurand.h"
+#include "legogame/worldmapdefaults.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+static VuVec g_unk00915960(1.0f, 1.0f, 0.0f, 1.0f);
+static f32 g_unk00915970 = 0.075f;
+static f32 g_unk00915974 = 4.0f;
+f32 g_unk00914654 = 0.5f;
+f32 g_unk00914658 = 0.4f;
+f32 g_unk0091465c = 2.0f;
 f32 g_unk00914660 = 1.0f;
 f32 g_unk00914664 = 0.5f;
 

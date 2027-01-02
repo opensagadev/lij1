@@ -1,4 +1,5 @@
 // gameapi/bolts_unk.cpp: ported from lb1.
+#include <new>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>

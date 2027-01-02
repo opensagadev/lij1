@@ -3,6 +3,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00932910 = 12;
+i32 g_unk00932914 = 8;
 
 extern "C" int NuStrCpy(char *dst, const char *src);
 

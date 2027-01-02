@@ -1,4 +1,5 @@
 // legogame/hubband_unk.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/gameapi_types.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
@@ -244,6 +245,7 @@ struct AIPATHNODELINK_s;
 struct AIPATHNODE_s;
 char *g_unk00914454[8] = {"MAINROOM", "LIBRARY", "THEATRE", "OFFICE", "CLASSROOM", "GARDEN", "MAILROOM", "HALL"};
 i32 g_unk00914474[9] = {-1, 2, 4, 8, 16, -1, 64, -1, 256};
+f32 g_unk00914498 = 5.0f;
 
 extern GIZOBSTACLE_s *LevGizObst[];
 

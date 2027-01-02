@@ -1,4 +1,5 @@
 // nu2api/nu3d/unk_00675630.cpp: ported from lb1.
+#include <new>
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/nu3d/shader_alloc_unk.h"
 #include <memory>

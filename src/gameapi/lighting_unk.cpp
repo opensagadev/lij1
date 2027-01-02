@@ -1,5 +1,6 @@
 // gameapi/lighting_unk.cpp: ported from lb1.
 
+#include <new>
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/gameapi/gameapi_types.h"
@@ -14,6 +15,9 @@
 #include "lb1/gameapi/timer_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00938484 = -0.5f;
+f32 g_unk00938488 = -0.5f;
+f32 g_unk0093848c = 0.5f;
 f32 g_unk00938490 = 1.0f;
 f32 g_unk00938494 = 1.0f;
 NUVEC PanelLightingColours[3] = {{1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};

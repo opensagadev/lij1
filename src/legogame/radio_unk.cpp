@@ -1,4 +1,5 @@
 // legogame/radio_unk.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/sfx_unk.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/numtx_api.h"

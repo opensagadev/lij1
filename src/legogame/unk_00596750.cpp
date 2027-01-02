@@ -1,4 +1,5 @@
 // legogame/unk_00596750.cpp: ported from lb1.
+#include <new>
 #include "lb1/legogame/windowoptions_unk.h"
 #include <stdio.h>
 #include <string.h>

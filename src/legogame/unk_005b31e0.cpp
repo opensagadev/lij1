@@ -1,4 +1,5 @@
 // legogame/unk_005b31e0.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/gizmo_unk.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/numtx_api.h"
@@ -9,6 +10,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "legogame/worldmaptunables.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 struct GameObject_s;

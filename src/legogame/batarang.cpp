@@ -1,4 +1,6 @@
 // legogame/batarang.cpp: ported from saga-pc.
+#include <new>
+
 #include "nu2api/nucore/nustring.h"
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"

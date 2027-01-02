@@ -705,8 +705,23 @@ void FUN_006e3b10(unsigned char *data, int quarter, int stride, float *scale, fl
 }
 
 extern u8 ForcePlayEndFrame;
-extern u8 CurveGroupMasks[];
-extern u8 KeyStructSizes[];
+extern const i32 g_unk00869678 = 0x400;
+extern const i32 g_unk0086967c = 0x400;
+extern const i32 g_unk00869680 = 0x400;
+extern const i32 g_unk00869684 = 0x400;
+extern const i32 g_unk00869688 = 2;
+extern const i32 g_unk0086968c = 128;
+extern const u8 CurveGroupMasks[4] = {2, 1, 8, 0};
+extern const u8 KeyStructSizes[16] = {3, 4, 4, 3, 4, 3, 4, 8, 4, 8, 4};
+extern const f32 g_unk008696a8 = 1.0f;
+extern const f32 g_unk008696ac = -1.0f;
+extern const f32 g_unk008696b0 = 1.0f;
+extern const f32 g_unk008696b4 = 0.9f;
+extern const f32 g_unk008696b8 = 1.0f;
+extern const i32 g_unk008696bc = 48;
+extern const i32 g_unk008696c0 = 240;
+extern const i32 g_unk008696c4 = 16;
+extern const i32 g_unk008696c8 = 240;
 
 void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az);
 

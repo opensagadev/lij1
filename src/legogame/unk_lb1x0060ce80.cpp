@@ -1,5 +1,6 @@
 // legogame/unk_lb1x0060ce80.cpp: ported from lb1.
 
+#include <new>
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "nu2api/nucore/nuvuvec.h"

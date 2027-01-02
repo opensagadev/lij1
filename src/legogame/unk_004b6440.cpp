@@ -1,5 +1,6 @@
 // legogame/unk_004b6440.cpp: ported from lb1.
 
+#include <new>
 #include "lb1/gameapi/gameapi_types.h"
 #include "lb1/gameapi/timer_unk.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"

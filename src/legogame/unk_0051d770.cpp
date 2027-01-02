@@ -10,6 +10,9 @@
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern const i32 g_unk00831bc0 = 1000;
+extern const i32 g_unk00831bc4 = 256;
+i32 g_unk009208e0[20] = {51, 50, 58, 60, 59, 0, 1, 0, 7, 9, 8, 0, 10, 11, 12, 13, 14, 0, 0, 0};
 char *g_unk009209d0 = "";
 char *g_unk009209d4 = "";
 

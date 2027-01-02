@@ -1,5 +1,6 @@
 // legogame/unk_00505150.cpp: the electric floor level, and the levels where a
 // helicopter lifts the police cars away.
+#include <new>
 #include <string.h>
 #include "legogame/levels_unk.h"
 #include "nu2api/nucore/nuvuvec.h"

@@ -1,4 +1,5 @@
 // legoapi/camera.cpp: from saga-pc's file of that name.
+#include <new>
 #include "gameapi/edtools/edui.h"
 #include "legoapi/ai/game/creature.h"
 #include "legoapi/characters/motion.h"

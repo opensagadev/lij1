@@ -1,4 +1,5 @@
 // legogame/, file unknown: one empty function between move.cpp and the panel code.
+#include <new>
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()

@@ -1,4 +1,5 @@
 // gameapi/unk_0064e0e0.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/gameapi_types.h"
 #include <stdio.h>
 #include <string.h>
@@ -74,12 +75,31 @@ typedef struct DebScale {
         return;                                                                                                                            \
     }
 
+class BaseThing;
+struct ThingRemoveData;
+struct ThingResetData;
+struct ThingLevelData;
+struct ThingProcessData;
+struct ThingRenderData;
+
 class ThingManager {
   public:
     ThingManager();
 
     virtual ~ThingManager() {
     }
+
+    virtual BaseThing *AddThing(BaseThing *thing);
+    virtual BaseThing *AddThingAfterThis(BaseThing *thing);
+    virtual void RemoveTemporaryThings();
+    virtual i32 RemoveDependanciesThings(ThingRemoveData *data);
+    virtual void ResetThings(ThingResetData *data);
+    virtual void EnterLevelThings(ThingLevelData *data);
+    virtual void ExitLevelThings(ThingLevelData *data);
+    virtual void ProcessThings(ThingProcessData *data);
+    virtual void RenderThings(ThingRenderData *data);
+    virtual void DisplayThings(ThingRenderData *data);
+    virtual void EffectsThings(ThingRenderData *data);
 
     char pad[0x114];
 };

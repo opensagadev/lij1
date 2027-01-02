@@ -1,4 +1,5 @@
 // gameapi/unk_00609630.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/timer_unk.h"
 #include "lb1/gameapi/gameobject_unk.h"
 #include "nu2api/nucore/nuvuvec.h"

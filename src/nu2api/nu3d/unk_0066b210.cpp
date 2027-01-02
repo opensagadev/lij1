@@ -5,6 +5,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+u32 g_unk0093c150[4] = {0xf453a813, 0x97e22ad2, 0x81f64b85, 0x0963ae07};
 
 // TCS layout, from saga-pc nu2api/nu3d/ShaderObjectKey.h: the parts the key
 // reads.
@@ -102,8 +103,7 @@ class CRC16 {
     static u32 hashInverse(const unsigned char *, i32);
 };
 
-extern u32 ShaderProgramHashPC;
-extern u32 g_unk0096be20;
+extern u32 ShaderProgramHashPC[4];
 
 union Unk66b270Key { // size 0x68
     u8 b[0x68];
@@ -132,8 +132,8 @@ void FUN_0066b270(u32 *out, PC_SHADER_MATERIAL_FILTER *filter, i32 pixel_stage) 
     if (pixel_stage) {
         memset(key.words.program_hash, 0, sizeof(key.words.program_hash));
     } else {
-        key.words.program_hash[0] = ShaderProgramHashPC;
-        key.words.program_hash[1] = g_unk0096be20;
+        key.words.program_hash[0] = ShaderProgramHashPC[0];
+        key.words.program_hash[1] = ShaderProgramHashPC[1];
     }
     layers = filter->LayerFlags();
     PCByteCopy(&key.b[4], &layers, 8);

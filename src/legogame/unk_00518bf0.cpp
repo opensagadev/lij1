@@ -958,13 +958,13 @@ struct PCSettingsManager {
     i32 sfxvolume;
     i32 music_volume;
     i32 master_volume;
-    bool invert_y;
+    bool music_enabled;
     u8 pad449[0x44c - 0x449];
     i32 mouse_sensitivity;
+    bool invert_y;
     bool vibration;
-    bool bloom_enabled;
     u8 f452;
-    u8 f453;
+    u8 bloom_enabled;
     u8 f454;
     u8 f455;
     bool dof_enabled;
@@ -977,11 +977,11 @@ struct PCSettingsManager {
     i32 desired_dynamic_light_quality;
     u8 f46c;
     u8 f46d;
-    bool process_colour_enabled;
+    bool speed_blur_enabled;
     bool f46f;
-    bool edge_aaenabled;
+    bool process_colour_enabled;
     u8 f471;
-    bool ssaoenabled;
+    bool edge_aaenabled;
     u8 f473;
     bool allow_vendor_extensions;
     u8 use_hires;
@@ -1162,19 +1162,19 @@ void PCSettingsManager::FUN_0051c830() {
     force_multithreaded_d3_d = 0;
     ignore_vendor_presets = 0;
     music_volume = 8;
-    invert_y = 1;
+    music_enabled = 1;
+    invert_y = 0;
     vibration = 0;
-    bloom_enabled = 0;
-    f453 = 1;
+    bloom_enabled = 1;
     dof_enabled = 1;
     f458 = 2;
     desired_shadow_method = 2;
     shadows_enabled = 1;
     f464 = 2;
     desired_dynamic_light_quality = 2;
+    speed_blur_enabled = 1;
     process_colour_enabled = 1;
-    edge_aaenabled = 1;
-    ssaoenabled = 0;
+    edge_aaenabled = 0;
     allow_vendor_extensions = 1;
     use_hires = 1;
     use_hires_pending = 1;
@@ -1224,18 +1224,18 @@ void PCSettingsManager::FUN_0051ca30() {
     fprintf(fp, "SFXVolume                   %d\n", sfxvolume);
     fprintf(fp, "MusicVolume                 %d\n", music_volume);
     fprintf(fp, "MasterVolume                %d\n", master_volume);
-    fprintf(fp, "MusicEnabled                %d\n", invert_y != 0);
+    fprintf(fp, "MusicEnabled                %d\n", music_enabled != 0);
     fprintf(fp, "MouseSensitivity            %d\n", mouse_sensitivity);
-    fprintf(fp, "InvertY                     %d\n", vibration);
-    fprintf(fp, "Vibration                   %d\n", bloom_enabled);
-    fprintf(fp, "BloomEnabled                %d\n", f453 != 0);
+    fprintf(fp, "InvertY                     %d\n", invert_y);
+    fprintf(fp, "Vibration                   %d\n", vibration);
+    fprintf(fp, "BloomEnabled                %d\n", bloom_enabled != 0);
     fprintf(fp, "DofEnabled                  %d\n", dof_enabled != 0);
     fprintf(fp, "DesiredShadowMethod         %d\n", desired_shadow_method);
     fprintf(fp, "ShadowsEnabled              %d\n", shadows_enabled != 0);
     fprintf(fp, "DesiredDynamicLightQuality  %d\n", desired_dynamic_light_quality);
-    fprintf(fp, "SpeedBlurEnabled            %d\n", process_colour_enabled != 0);
-    fprintf(fp, "ProcessColourEnabled        %d\n", edge_aaenabled != 0);
-    fprintf(fp, "EdgeAAEnabled               %d\n", ssaoenabled != 0);
+    fprintf(fp, "SpeedBlurEnabled            %d\n", speed_blur_enabled != 0);
+    fprintf(fp, "ProcessColourEnabled        %d\n", process_colour_enabled != 0);
+    fprintf(fp, "EdgeAAEnabled               %d\n", edge_aaenabled != 0);
     fprintf(fp, "AllowVendorExtensions       %d\n", allow_vendor_extensions != 0);
     fprintf(fp, "UseHires                    %d\n", use_hires != 0);
     fprintf(fp, "UseHiresPending             %d\n", use_hires_pending != 0);
@@ -1280,7 +1280,7 @@ void PCSettingsView::SetFlag(bool v) {
     }
 }
 
-extern "C" PC_WINDOW_OPTIONS PcWindowOptions;
+extern "C" PCSettingsManager PcWindowOptions;
 i32 NuFParGetIntRDP(NUFPAR *parser);
 
 // from lb1 batman/unk_0051e910.cpp
@@ -1289,55 +1289,55 @@ void PCSettingsManager::xReadFileVersion(NUFPAR *parser) {
 }
 
 void PCSettingsManager::xReadScreenWidth(NUFPAR *parser) {
-    PcWindowOptions.device_width = NuFParGetIntRDP(parser);
+    PcWindowOptions.screen_width = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadScreenHeight(NUFPAR *parser) {
-    PcWindowOptions.device_height = NuFParGetIntRDP(parser);
+    PcWindowOptions.screen_height = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadWindowWidth(NUFPAR *parser) {
-    PcWindowOptions.client_width = NuFParGetIntRDP(parser);
+    PcWindowOptions.window_width = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadWindowHeight(NUFPAR *parser) {
-    PcWindowOptions.client_height = NuFParGetIntRDP(parser);
+    PcWindowOptions.window_height = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadWindowLeft(NUFPAR *parser) {
-    PcWindowOptions.window_x = NuFParGetIntRDP(parser);
+    PcWindowOptions.window_left = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadWindowTop(NUFPAR *parser) {
-    PcWindowOptions.window_y = NuFParGetIntRDP(parser);
+    PcWindowOptions.window_top = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadScreenRefreshRate(NUFPAR *parser) {
-    PcWindowOptions.refresh_rate = NuFParGetIntRDP(parser);
+    PcWindowOptions.screen_refresh_rate = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadVerticalSync(NUFPAR *parser) {
-    PcWindowOptions.verticalsync = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.vertical_sync = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadFSAA(NUFPAR *parser) {
-    PcWindowOptions.multisample = NuFParGetIntRDP(parser);
+    PcWindowOptions.fsaa = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadWidescreen(NUFPAR *parser) {
-    PcWindowOptions.aspect_mode = NuFParGetIntRDP(parser);
+    PcWindowOptions.widescreen = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadTextureQuality(NUFPAR *parser) {
-    PcWindowOptions.texturequality = NuFParGetIntRDP(parser);
+    PcWindowOptions.texture_quality = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadForceMultithreadedD3D(NUFPAR *parser) {
-    PcWindowOptions.forcemultithreadedd3d = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.force_multithreaded_d3_d = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadIgnoreVendorPresets(NUFPAR *parser) {
-    PcWindowOptions.ignorevendorpresets = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.ignore_vendor_presets = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadSFXVolume(NUFPAR *parser) {
@@ -1345,23 +1345,23 @@ void PCSettingsManager::xReadSFXVolume(NUFPAR *parser) {
 }
 
 void PCSettingsManager::xReadMusicVolume(NUFPAR *parser) {
-    PcWindowOptions.musicvolume = NuFParGetIntRDP(parser);
+    PcWindowOptions.music_volume = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadMasterVolume(NUFPAR *parser) {
-    PcWindowOptions.mastervolume = NuFParGetIntRDP(parser);
+    PcWindowOptions.master_volume = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadMusicEnabled(NUFPAR *parser) {
-    PcWindowOptions.musicenabled = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.music_enabled = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadMouseSensitivity(NUFPAR *parser) {
-    PcWindowOptions.mousesensitivity = NuFParGetIntRDP(parser);
+    PcWindowOptions.mouse_sensitivity = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadInvertY(NUFPAR *parser) {
-    PcWindowOptions.inverty = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.invert_y = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadVibration(NUFPAR *parser) {
@@ -1369,51 +1369,51 @@ void PCSettingsManager::xReadVibration(NUFPAR *parser) {
 }
 
 void PCSettingsManager::xReadBloomEnabled(NUFPAR *parser) {
-    PcWindowOptions.bloomenabled = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.bloom_enabled = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadDofEnabled(NUFPAR *parser) {
-    PcWindowOptions.dofenabled = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.dof_enabled = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadDesiredShadowMethod(NUFPAR *parser) {
-    PcWindowOptions.desiredshadowmethod = NuFParGetIntRDP(parser);
+    PcWindowOptions.desired_shadow_method = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadShadowsEnabled(NUFPAR *parser) {
-    PcWindowOptions.shadowsenabled = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.shadows_enabled = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadDesiredDynamicLightQuality(NUFPAR *parser) {
-    PcWindowOptions.desireddynamiclightquality = NuFParGetIntRDP(parser);
+    PcWindowOptions.desired_dynamic_light_quality = NuFParGetIntRDP(parser);
 }
 
 void PCSettingsManager::xReadSpeedBlurEnabled(NUFPAR *parser) {
-    PcWindowOptions.speedblurenabled = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.speed_blur_enabled = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadProcessColourEnabled(NUFPAR *parser) {
-    PcWindowOptions.processcolourenabled = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.process_colour_enabled = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadEdgeAAEnabled(NUFPAR *parser) {
-    PcWindowOptions.edgeaaenabled = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.edge_aaenabled = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadAllowVendorExtensions(NUFPAR *parser) {
-    PcWindowOptions.allowvendorextensions = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.allow_vendor_extensions = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadUseHires(NUFPAR *parser) {
-    PcWindowOptions.usehires = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.use_hires = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadUseHiresPending(NUFPAR *parser) {
-    PcWindowOptions.usehirespending = NuFParGetIntRDP(parser) > 0;
+    PcWindowOptions.use_hires_pending = NuFParGetIntRDP(parser) > 0;
 }
 
 void PCSettingsManager::xReadForceShaderModel(NUFPAR *parser) {
-    PcWindowOptions.forceshadermodel = NuFParGetIntRDP(parser);
+    PcWindowOptions.force_shader_model = NuFParGetIntRDP(parser);
 }
 
 // Keywords the game does not use any more.
@@ -1478,11 +1478,9 @@ void PC_WINDOW_OPTIONS::Validate() {
     }
 }
 
-extern PCSettingsManager g_PCSettings;
-
 // from lb1 batman/pcsettings_unk.cpp
 void FUN_lb1x00524cc0(void) {
-    g_PCSettings.FUN_0051ca30();
+    PcWindowOptions.FUN_0051ca30();
 }
 
 struct PcCfgLoadView {
@@ -1568,6 +1566,8 @@ PCSettingsManager::PCSettingsManager() {
     timeout = 90;
     FUN_0051c830();
 }
+
+PCSettingsManager PcWindowOptions;
 
 void PcCreateUserFolder(char *path);
 

@@ -25,9 +25,9 @@ i32 g_unk00939798 = -1;
 i32 g_unk0093979c = -1;
 i32 g_unk009397a0 = -1;
 
-extern "C" u16 g_unk00939854;
+static u16 g_unk00939854[2] = {0xffff, 0xffff};
 
-u16 *g_unk00939858 = &g_unk00939854;
+u16 *g_unk00939858 = g_unk00939854;
 f32 g_unk0093985c = 0.004f;
 
 typedef struct TIGHTROPE_s {
@@ -865,14 +865,15 @@ void TightRopes_AddLevelSfx(void *world_ptr, void *unused, i32 *sfx_ids, i32 *sf
 }
 
 void FUN_0062faa0(void *world_ptr, void *unused, f32 dt);
-extern char *g_unk00939900;
+char *g_unk00939900 = "TightRope";
 
 // from lb1 gameapi/unk_00649750.cpp
 ADDGIZMOTYPE *TightRopes_RegisterGizmo(i32 type_id) {
     static ADDGIZMOTYPE addtype;
+    static char *name = "TightRope";
 
     addtype = Default_ADDGIZMOTYPE;
-    addtype.name = g_unk00939900;
+    addtype.name = name;
     addtype.prefix = "";
     addtype.fns.options = sizeof(TIGHTROPEPROGRESS);
     addtype.fns.get_max_gizmos_fn = TightRopes_GetMaxGizmos;

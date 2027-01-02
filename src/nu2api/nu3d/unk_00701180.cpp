@@ -662,7 +662,8 @@ struct ShadowSlotView {
 };
 
 extern i32 g_unk00ae0668;
-extern NUMTX g_unk00869d98;
+// Turns y into -z and z into y.
+extern const NUMTX g_unk00869d90 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 
 struct Vec4Copy006fe830 {
     f32 x, y, z, w;
@@ -928,5 +929,5 @@ void FUN_00701180(Out0070d150 *out_, Src00737320 *light_, Item0070d150 *set_) {
         NuMtxSetFrustumBlend(&frustum, -width * g_unk00978ca8 * 0.5, width * g_unk00978ca8 * 0.5, -height * g_unk00978cac * 0.5,
                              height * g_unk00978cac * 0.5, distance, far_distance);
     }
-    out->matrix = ShadowMtxMul(ShadowMtxMul(ShadowMtxMul(basis, translation), frustum), g_unk00869d98);
+    out->matrix = ShadowMtxMul(ShadowMtxMul(ShadowMtxMul(basis, translation), frustum), g_unk00869d90);
 }

@@ -1,4 +1,5 @@
 // legogame/unk_005b2150.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/gizmo_unk.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/numtx_api.h"

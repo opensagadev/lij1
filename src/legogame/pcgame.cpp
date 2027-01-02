@@ -7,6 +7,11 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern const i32 g_unk0081df6c = 5;
+extern const i32 g_unk0081df70 = 8;
+extern const i32 g_unk0081df74 = 14;
+extern const i32 g_unk0081df78 = 4;
+extern const i32 g_unk0081df7c = 12;
 
 extern "C" i16 tACCEPT;
 extern i16 g_unk009c5274;

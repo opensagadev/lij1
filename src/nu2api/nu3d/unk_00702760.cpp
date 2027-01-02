@@ -327,8 +327,8 @@ static f32 ANI_GetBlend2(u32 bits, i32 sub_key) {
     return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;
 }
 
-extern u8 CurveGroupMasks[];
-extern u8 KeyStructSizes[];
+extern const u8 CurveGroupMasks[4];
+extern const u8 KeyStructSizes[16];
 
 void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az);
 

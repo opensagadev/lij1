@@ -10,9 +10,10 @@
 i32 g_unk009737c8 = 10;
 f32 PostShadowPlaneExtrusion = 120.0f;
 
-extern u16 PostShadowCubeFaceIndices[6][4];
-extern u16 cubeEdgeIndices[12][2];
-extern i32 cubeEdgeTopologies[12][2];
+extern const u16 PostShadowCubeFaceIndices[6][4] = {{0, 1, 2, 3}, {3, 2, 6, 7}, {7, 6, 5, 4}, {4, 5, 1, 0}, {1, 5, 6, 2}, {4, 0, 3, 7}};
+extern const u16 cubeEdgeIndices[12][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 0}, {4, 5}, {5, 6}, {6, 7}, {7, 4}, {0, 4}, {1, 5}, {2, 6}, {3, 7}};
+extern const i32 cubeEdgeTopologies[12][2] = {{3, 0}, {4, 0}, {1, 0}, {5, 0}, {2, 3}, {2, 4},
+                                              {2, 1}, {2, 5}, {5, 3}, {3, 4}, {4, 1}, {1, 5}};
 
 static void OccluderVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
     difference.x = a.x - b.x;
@@ -1822,7 +1823,8 @@ void Unk_006df570_Caller(Unk6df570Mtx *in, char *out) {
     FUN_006df630(in, out);
 }
 
-extern NUMTX g_unklb1x00897df0;
+// Takes a position on the screen to one in its texture.
+extern const NUMTX g_unklb1x00897df0 = {0.5f, 0.0f, 0.0f, 0.0f, 0.0f, -0.5f, 0.0f, 0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.5f, 0.5f, 0.5f, 1.0f};
 
 static void FUN_006df6f0(char *light, char *out) {
     NUMTX inv;
@@ -2490,7 +2492,7 @@ OcclusionManager g_OcclusionManager;
 extern i32 g_unk00ae0668;
 extern f32 g_unk00978cac;
 extern f32 g_unk00978ca8;
-extern NUMTX g_unk00869d98;
+extern const NUMTX g_unk00869d90;
 
 // Copied float by float (fld/fstp), not as dwords.
 struct Vec4Copy006fe830 {
@@ -2763,7 +2765,7 @@ void FUN_00701180_6db8f0(Out0070d150 *out_, Src00737320 *light_, Item0070d150 *s
         NuMtxSetFrustumBlend(&frustum, -width * g_unk00978ca8 * 0.5, width * g_unk00978ca8 * 0.5, -height * g_unk00978cac * 0.5,
                              height * g_unk00978cac * 0.5, distance, far_distance);
     }
-    out->matrix = ShadowMtxMul(ShadowMtxMul(ShadowMtxMul(basis, translation), frustum), g_unk00869d98);
+    out->matrix = ShadowMtxMul(ShadowMtxMul(ShadowMtxMul(basis, translation), frustum), g_unk00869d90);
 }
 
 struct DeferredLightlb1x_708_2f0 {

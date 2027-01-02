@@ -1,4 +1,5 @@
 // nu2api/PCInput.cpp: from saga-pc's file of that name.
+#include <new>
 #define _WIN32_WINNT 0x0501
 #include <WbemIdl.h>
 #include <stdio.h>

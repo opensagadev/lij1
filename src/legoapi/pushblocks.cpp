@@ -25,6 +25,8 @@ extern "C" {
 }
 
 static f32 PushBlockGapEpsilon = 0.00999999978f;
+char *g_unk00935fc8[2] = {"Snap Radius", "Radius = "};
+i32 g_unk00935fd0[2] = {-1, -1};
 
 extern "C" {
     static __inline f32 PushblocksFabs(f32 value) {

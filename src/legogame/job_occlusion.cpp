@@ -3,6 +3,43 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+// The renderer's stacks of lights, from its header. Nothing here calls them, so only the texts are left in the object, which
+// is built without optimisation: what else the functions did is not known.
+static inline void NuRndrStackError(const char *) {
+}
+
+static inline void NuRndrPushDirectionalLights() {
+    NuRndrStackError("NuRndrPushDirectionalLights reached stack limit");
+}
+
+static inline void NuRndrPopDirectionalLights() {
+    NuRndrStackError("NuRndrPopDirectionalLights tried to pop an empty stack");
+}
+
+static inline void NuRndrPushAmbientLight() {
+    NuRndrStackError("NuRndrPushAmbientLight reached stack limit");
+}
+
+static inline void NuRndrPopAmbientLight() {
+    NuRndrStackError("NuRndrPopAmbientLight tried to pop an empty stack");
+}
+
+static inline void NuRndrPushSpecularLight() {
+    NuRndrStackError("NuRndrPushSpecularLight reached stack limit");
+}
+
+static inline void NuRndrPopSpecularLight() {
+    NuRndrStackError("NuRndrPopSpecularLight tried to pop an empty stack");
+}
+
+static inline void NuRndrPushLightingState() {
+    NuRndrStackError("NuRndrPushLightingState reached stack limit");
+}
+
+static inline void NuRndrPopLightingState() {
+    NuRndrStackError("NuRndrPopLightingState tried to pop an empty stack");
+}
+
 void JobOccVec4Set(float *v, float x, float y, float z, float w) {
     v[0] = x;
     v[1] = y;

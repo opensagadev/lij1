@@ -1,9 +1,19 @@
 // legogame/pcbatman.cpp: ported from saga-pc.
+#include <new>
+
 #include "lb1/gameapi/sfx_unk.h"
 #include "lb1/legogame/game_types.h"
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern const i32 g_unk0081e1b8 = 32;
+extern const i32 g_unk0081e1bc = 139;
+extern const i32 g_unk0081e1c0 = 4;
+extern const i32 g_unk0081e1c4 = 6;
+extern const i32 g_unk0081e1c8 = 20;
+extern const i32 g_unk0081e1cc = 32;
+char *g_unk00905464 = "Lego Starwars";
+char g_unk00905468[] = "d";
 i32 g_unk0090546c = 1;
 i32 g_unk00905470 = 0x140000;
 char *g_unk00905474 = "stuff\\pc_bits.gsc";

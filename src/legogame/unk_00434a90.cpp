@@ -159,6 +159,7 @@ typedef struct gamecamera_s { // size 0x230
 void NuLightSpeedBlurOldCameraPos(struct numtx_s *camera);
 extern "C" GAMECAMERA *GameCam;
 
+#include <exception>
 #include <stddef.h>
 #include "lb1/nu2api/nucore/nupad.h"
 #include "lb1/gameapi/gizobstacle_unk.h"

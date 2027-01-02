@@ -1,5 +1,6 @@
 // gameapi/unk_00628a50.cpp: the grabber, the grab machine some levels have.
 
+#include <new>
 #include "lb1/nu2api/nu3d/nuspecial.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/nu2api/numath/numtx_inline_unk.h"

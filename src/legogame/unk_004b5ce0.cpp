@@ -1,5 +1,6 @@
 // legogame/unk_004b5ce0.cpp: ported from lb1.
 
+#include <new>
 #include "lb1/gameapi/gameapi_types.h"
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/gameapi/gameobject_unk.h"

@@ -1,4 +1,5 @@
 // legogame/sfx.cpp: ported from saga-pc.
+#include <new>
 #include "legoapi/audio/sfx.h"
 #include "legoapi/world/levels.h"
 #include "legoapi/world/levels/levels.h"

@@ -9,6 +9,7 @@ struct WORLDINFO_s;
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/nu2api/nu3d/nuspecial.h"
 #include "lb1/nu2api/nufile/nufpar.h"
+#include "legogame/worldmapdefaults.h"
 
 typedef struct AREADATA_s { // size 0xac
     u8 pad0[0x7c];

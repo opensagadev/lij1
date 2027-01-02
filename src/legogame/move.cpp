@@ -2238,6 +2238,8 @@ void CurrentStart(GameObject_s *o_, i32 a, i32 b) {
 i32 VehicleGunshipAngleADefault = 8;
 i32 VehicleGunshipAngleAPlayer1 = 10;
 i32 VehicleGunshipAngleAPlayer2 = 5;
+i32 g_unk00918170 = 3;
+i32 g_unk00918174 = 4;
 i32 VehicleGunshipAngleBDefault = 3;
 i32 VehicleGunshipAngleBPlayer1 = 4;
 
@@ -6394,6 +6396,7 @@ extern i32 (*g_unk00939a14)(void *);
 void PlaySfxByIdAndSetVolume(i32 sfx_id, nuvec_s *position, f32 volume);
 extern i16 id_YODA_GHOST;
 static f32 GunshipHoverHeight = 2.0f;
+static f32 g_unk009181a0 = 1.25f;
 static f32 GunshipHoverOffset = 0.8f;
 
 static void ShieldCode(GAMEOBJECT *object) {
@@ -8526,6 +8529,7 @@ struct MoveUnk4cc9f0Obj {
     void Update();
 };
 
+f32 g_unk00916734 = 0.85f;
 f32 GameDeflectPartGravity = -2.5f;
 
 struct CanFireBolt_004cb680 {

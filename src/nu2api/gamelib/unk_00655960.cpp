@@ -394,6 +394,7 @@ f32 RatioBetweenPlanes(NUVEC *point, NUVEC *point_a, NUVEC *normal_a, NUVEC *poi
 typedef i32 NUANG;
 
 extern "C" int sprintf(char *, const char *, ...);
+extern const i32 g_unk00839bc0 = 10;
 static const char *tSockCAM = "sock_cam_";
 static const char *tSockA = "sock_a_";
 static const char *tSockB = "sock_b_";

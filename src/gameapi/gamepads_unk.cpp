@@ -1,4 +1,5 @@
 // gameapi/gamepads_unk.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/timer_unk.h"
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"

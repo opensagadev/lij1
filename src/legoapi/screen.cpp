@@ -16,12 +16,15 @@
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
+#include "legogame/worldmapdefaults.h"
+#include "legogame/worldmaptunables.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 i32 g_unk00934154 = 1;
 extern "C" {
     f32 GameFogDefaultFStop = 22.0f;
 }
+i32 g_unk00934168 = -1;
 i32 g_unk0093416c = 1;
 static NUMTL *pause_rndr_mtl = 0;
 extern "C" {

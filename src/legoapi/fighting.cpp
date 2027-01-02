@@ -1,4 +1,5 @@
 // legoapi/fighting.cpp: ported from saga-pc.
+#include <new>
 #include "legoapi/characters/motion/contexts.h"
 #include "legoapi/core/input/gamepads.h"
 #include "legoapi/core/input/qrand.h"

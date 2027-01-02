@@ -1,4 +1,5 @@
 // gameapi/arcade_unk.cpp: ported from lb1.
+#include <new>
 #include <stddef.h>
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"

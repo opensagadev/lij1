@@ -1,4 +1,6 @@
 // legogame/gizforce.cpp: ported from lb1.
+#include <new>
+
 #include "lb1/gameapi/addpart_unk.h"
 #include "lb1/gameapi/area_unk.h"
 #include "lb1/gameapi/gameapi_types.h"

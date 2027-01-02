@@ -15,6 +15,7 @@ void Unk_00695f40(void) {
 }
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern const f32 g_unk0083ca28 = 1.0f;
 extern "C" {
     i32 MenuSFX = -1;
 }
@@ -714,6 +715,7 @@ f32 MenuTopY = 0.8f;
 f32 MENUBOTY = -0.75f;
 f32 g_unk0096f89c = -0.8f;
 f32 g_unk0096f8a0 = 0.8f;
+f32 g_unk0096f8a8 = 0.8f;
 extern "C" {
     f32 dme_sx = 1.0f;
     f32 dme_sy = 1.0f;
@@ -2727,14 +2729,14 @@ extern f32 TextScaleY;
 extern f32 g_unk00ad81e8;
 extern f32 text3d_height;
 extern i32 followon_line;
-extern i32 g_unk00970504;
-extern u32 g_unk00970500;
+i32 g_unk00970504 = 1;
+u32 g_unk00970500 = 0x80808080;
 extern i32 Unk00970550;
 extern i32 g_unk00970554;
 extern i32 Unk00970558;
-extern u8 text_preset_r[12];
-extern u8 text_preset_g[12];
-extern u8 text_preset_b[12];
+u8 text_preset_r[10] = {0x80, 0x80, 0, 0, 0, 0x80, 0x80, 0x80, 0, 0};
+u8 text_preset_g[10] = {0x80, 0, 0x80, 0, 0x80, 0, 0x80, 0x60, 0, 0};
+u8 text_preset_b[10] = {0x80, 0, 0, 0x80, 0x80, 0x80, 0, 0, 0, 0};
 
 f32 NuQFntBaseline(VUFNT *font);
 

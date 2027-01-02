@@ -1,5 +1,6 @@
 // legogame/unk_004dca30.cpp: ported from lb1.
 
+#include <new>
 #include "lb1/gameapi/timer_unk.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
@@ -18,8 +19,16 @@
 #include "lb1/nu2api/nucore/numem.h"
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/gameapi/gamemsg_unk.h"
+#include "legogame/worldmapdefaults.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+static VuVec g_unk00918bd0(1.0f, 1.0f, 0.0f, 1.0f);
+static f32 g_unk00918be0 = 0.075f;
+static f32 g_unk00918be4 = 4.0f;
+f32 g_unk009189c4 = 0.5f;
+f32 g_unk009189c8 = 0.4f;
+f32 g_unk009189cc = 2.0f;
+f32 g_unk009189d0 = 1.0f;
 f32 HudNameScale = 0.35f;
 i32 HudNameBlue = 255;
 i32 HudNameRed = 255;
@@ -87,6 +96,7 @@ f32 g_unk00918b1c = 1.0f;
 f32 g_unk00918b20 = 740.0f;
 f32 g_unk00918b24 = 387.5f;
 f32 g_unk00918a0c = -0.5f;
+f32 g_unk00918a10 = 0.5f;
 f32 g_unk00918a18 = -0.335f;
 f32 g_unk00918a1c = -0.2f;
 f32 g_unk00918a38 = -0.006f;

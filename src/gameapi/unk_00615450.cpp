@@ -1,4 +1,5 @@
 // gameapi/unk_00615450.cpp: ported from lb1.
+#include <new>
 #include "lb1/gameapi/gameapi_types.h"
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"

@@ -13,6 +13,7 @@
 #include "legoapi/menus/core/panel.h"
 #include "legoapi/world/levels/levels.h"
 #include "legoapi/lib/hub.h"
+#include "legogame/worldmapdefaults.h"
 
 static f32 g_unk0090ff18 = 0.5f;
 static f32 g_unk0090ff20 = 0.3f;
@@ -75,6 +76,9 @@ static f32 NuFabs(f32 f) {
 }
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+static VuVec g_unk00910430(1.0f, 1.0f, 0.0f, 1.0f);
+static f32 g_unk00910440 = 0.075f;
+static f32 g_unk00910444 = 4.0f;
 f32 g_unk0090fec8 = 0.75f;
 f32 g_unk0090fed4 = 0.5f;
 f32 g_unk0090fed8 = 0.4f;

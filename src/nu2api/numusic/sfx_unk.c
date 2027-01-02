@@ -34,9 +34,21 @@ NUFPCOMJMP g_audioCom2[7] = {{"IfPlatform", fnIfPlatform},
                              {"Group", fnAudioGroup},
                              {"Reverb", fnReverb},
                              {0}};
+char g_unk00931a20[2] = "\n";
+char g_unk00931a24[2] = "\n";
 f32 MusicVolume = 1.0f;
 f32 g_unk00931a2c = 0.8f;
 const char *SfxMusicExtension = ".vag";
+const i32 g_unk00833cb8 = 16;
+const i32 g_unk00833cbc = 128;
+const i32 g_unk00833cc0 = 128;
+const i32 g_unk00833cc4 = 48;
+const i32 g_unk00833cc8 = 14;
+const i32 g_unk00833ccc = 15;
+const i32 g_unk00833cd0 = 12;
+const i32 g_unk00833cd4 = 12;
+const i32 g_unk00833cd8 = 12;
+const i32 g_unk00833cdc = 12;
 u32 nusound_seed = 0x20558057;
 char g_sfxConfigFilename[256] = "Audio/audio.cfg";
 f32 g_masterVolume = 1.0f;

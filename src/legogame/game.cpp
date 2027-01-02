@@ -1,4 +1,6 @@
 // legogame/game.cpp: ported from saga-pc.
+#include <new>
+
 #include "batman.h"
 #include "legoapi/characters/core/character.h"
 #include "legoapi/gizmos/object/gizbuildits.h"
