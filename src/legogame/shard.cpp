@@ -123,6 +123,69 @@ extern "C" void Shards_UpdateBeforeCharacters(void *data, void *unused, f32 delt
     }
 }
 
+typedef struct SHARDCOLLECTOR_s {
+    u8 pad0[0x1508];
+    u16 shards; // 0x1508
+} SHARDCOLLECTOR;
+
+extern "C" {
+    extern f32 FRAMETIME;
+    extern NUVEC v010;
+    f32 SeekValF(f32 current, f32 target, f32 rate);
+    void NuCameraTransformScreenClip(NUVEC *screen, NUVEC *world, i32 count, NUMTX *matrix);
+}
+
+void Shards_UpdateAfterCharacters(void *world_ptr, void *unused, f32 dt) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    SHARD_s *shard = world->shards;
+    nuvec_s target;
+    nuvec_s velocity;
+    nuvec_s offset;
+    for (i32 i = 0; i < world->shard_count; i++, shard++) {
+        if (shard->visible) {
+            NuCameraTransformScreenClip(&shard->screen_position, &shard->current_position, 1, NULL);
+        }
+        if (shard->collecting) {
+            if (shard->collector == NULL) {
+                shard->state_flags &= ~(SHARD_COLLECTING | SHARD_RANDOM_OFFSET | SHARD_COLLECTED);
+                shard->collection_time = 0.0f;
+                continue;
+            }
+            if (ShardSys->get_target != NULL) {
+                // where the collector sucks shards to
+                ShardSys->get_target(shard->collector, &target);
+            } else {
+                target = ((GameObject_s *)shard->collector)->v80;
+            }
+            NuVecSub(&velocity, &target, &shard->current_position);
+            NuVecScale(&velocity, &velocity, 3.0f);
+            shard->collection_time += FRAMETIME;
+            f32 rate = shard->collection_time < 1.0f   ? 5.0f
+                       : shard->collection_time < 2.0f ? (f32)((shard->collection_time - 1.0) * 5.0 + 5.0)
+                                                       : 10.0f;
+            shard->collection_velocity.x = SeekValF(shard->collection_velocity.x, velocity.x, rate);
+            shard->collection_velocity.y = SeekValF(shard->collection_velocity.y, velocity.y, rate);
+            shard->collection_velocity.z = SeekValF(shard->collection_velocity.z, velocity.z, rate);
+            shard->current_position.x += shard->collection_velocity.x * FRAMETIME;
+            shard->current_position.y += shard->collection_velocity.y * FRAMETIME;
+            shard->current_position.z += shard->collection_velocity.z * FRAMETIME;
+            if (NuVecDistSqr(&shard->current_position, &target, NULL) < 0.2f * 0.2f) {
+                shard->collecting = 0;
+                shard->collected = 1;
+                ((SHARDCOLLECTOR *)shard->collector)->shards++;
+                NewBuzzFrames(((GameObject_s *)shard->collector)->p112c->pad, 1, 0);
+            }
+        } else if (shard->random_offset) {
+            NuVecRotateZ(&offset, &v010, shard->angle_z);
+            NuVecRotateZ(&offset, &offset, shard->angle_x);
+            NuVecScale(&offset, &offset, (f32)qrand() * (1.0f / 65535.0f) * 0.0333f);
+            NuVecAdd(&shard->current_position, &shard->position, &offset);
+        } else {
+            shard->current_position = shard->position;
+        }
+    }
+}
+
 extern "C" SHARD_s *Shard_FindNearest(WORLDINFO *world, NUVEC *position, GAMEOBJECT *object, f32 *distance_squared) {
     SHARD_s *shard = world->shards;
     SHARD_s *nearest = NULL;

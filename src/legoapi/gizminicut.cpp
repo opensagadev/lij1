@@ -182,3 +182,31 @@ extern "C" i32 GizMiniCut_Load(void *world_ptr, void *data) {
 char *GizMiniCut_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? (char *)gizmo->object : NULL;
 }
+
+void GizMiniCut_Update(void *world_ptr, void *data, f32 delta_time) {
+    WORLDINFO *world = (WORLDINFO *)world_ptr;
+    i32 i;
+    if (world->minicuts == NULL) {
+        return;
+    }
+    for (i = 0; i < world->minicut_count; ++i) {
+        switch (world->minicuts[i].played) {
+            case 0:
+                break;
+            case 1:
+                if (MiniCutCam != 0) {
+                    world->minicuts[i].played = 2;
+                }
+                break;
+            case 2:
+                if (MiniCutCam == 0) {
+                    world->minicuts[i].played = 3;
+                }
+                break;
+            case 3:
+                break;
+            default:
+                continue;
+        }
+    }
+}

@@ -684,6 +684,35 @@ void FUN_005dfb80(char *obj) {
     }
 }
 
+struct Obj005dfc80;
+extern "C" i32 NuAtan2D(f32 x, f32 z);
+
+// moves the surface velocity sideways
+i32 FUN_005dfc80(Obj005dfc80 *object_, u16 angle, f32 amount) {
+    GameObject_s *object = (GameObject_s *)object_;
+    nuvec_s side;
+    u16 rotation;
+    u16 facing;
+    if (object->b24d != 0 && (NuFabs(object->surface_normal.x) > 0.001f || NuFabs(object->surface_normal.z) > 0.001f)) {
+        facing = NuAtan2D(object->surface_normal.x, object->surface_normal.z);
+    } else {
+        facing = object->facing_angle;
+    }
+    rotation = facing;
+    object->v13a4.x = NuSinApprox(rotation) * 1.2f;
+    object->v13a4.z = NuCosApprox(rotation) * 1.2f;
+    if (object->b24d != 0 && amount > 0.0f) {
+        side.x = NuSinApprox(angle) * amount;
+        side.z = NuCosApprox(angle) * amount;
+        NuVecRotateY(&side, &side, -rotation);
+        side.z = 0.0f;
+        NuVecRotateY(&side, &side, rotation);
+        object->v13a4.x += side.x;
+        object->v13a4.z += side.z;
+    }
+    return 0;
+}
+
 extern u32 Cheats_CheckFlags(u32 flags);
 extern f32 g_unk009353fc;
 

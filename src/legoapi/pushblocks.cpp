@@ -486,10 +486,8 @@ extern "C" {
         u8 gapef[0xf0 - 0xef];
     } PUSHBLOCK;
 
-    PUSHBLOCK *FUN_006096c0(void *world_ptr, void *block_ptr, i32 excluded, PUSHBLOCK **support);
-    void FUN_00609a00(void *world_ptr, void *block_ptr, i32 excluded, nuvec_s *delta);
-    extern f32 g_unk00963058;
-    extern f32 g_unk00963054;
+    extern f32 g_unk00936098;
+    extern f32 g_unk00936094;
     void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 
     struct Unk609cc0Pad {
@@ -522,12 +520,12 @@ extern "C" {
             translation->z = block->origins[j].z + position.z;
             NuSpecialUpdate(&block->parts[j]);
         }
-        if (FUN_006096c0(world_ptr, block_ptr, index, &block->supporting_block) != NULL) {
+        if (BlockInBlock((WORLDINFO *)world_ptr, (PUSH_BLOCK *)block_ptr, index, (PUSH_BLOCK **)&block->supporting_block) != NULL) {
             block->flags |= 0x400u;
         } else {
-            FUN_00609a00(world_ptr, block_ptr, index, &delta);
+            MoveBlocksOverBlock((WORLDINFO *)world_ptr, (PUSH_BLOCK *)block_ptr, index, &delta);
             if (block->pushing_object != NULL && (PushblocksFabs(delta.x) > 0.001f || PushblocksFabs(delta.z) > 0.001f) &&
-                NuFmod(GameTimer.time_elapsed, g_unk00963058) < g_unk00963054) {
+                NuFmod(GameTimer.time_elapsed, g_unk00936098) < g_unk00936094) {
                 NewRumble((nupad_s *)(((Unk609cc0Pl *)block->pushing_object)->p1114->pad0),
                           (f32)((f64)qrand() * 0.000015259021893143654 * (f64)0.05f), 0);
             }
@@ -538,13 +536,14 @@ extern "C" {
             delta.z = 0.0f;
             block->position->y -= delta.y;
             block->ground_offset -= delta.y;
-            hit = FUN_006096c0(world_ptr, block_ptr, index, &block->supporting_block);
+            hit =
+                (PUSHBLOCK *)BlockInBlock((WORLDINFO *)world_ptr, (PUSH_BLOCK *)block_ptr, index, (PUSH_BLOCK **)&block->supporting_block);
             if (hit != NULL) {
                 PUSHBLOCK *other = hit;
                 block->settled_height = other->position->y + other->bounds.max.y;
                 block->flags |= 0x800u;
             } else {
-                FUN_00609a00(world_ptr, block_ptr, index, &delta);
+                MoveBlocksOverBlock((WORLDINFO *)world_ptr, (PUSH_BLOCK *)block_ptr, index, &delta);
             }
             NuSpecialUpdate(&block->special);
         }

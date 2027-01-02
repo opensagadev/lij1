@@ -688,6 +688,145 @@ void LightGameObject(LgoObj *object, void *set) {
     object->flags &= ~0x200u;
 }
 
+i32 Cheats_CheckFlags(u32 flags);
+f32 NuFmod(f32 a, f32 b);
+i32 qrand(void);
+extern i32 g_unk00ad1714;
+extern i32 g_unk00ad1718;
+extern f32 g_unk00ad171c;
+extern f32 g_unk00ad1720;
+extern f32 g_unk00ad1724;
+extern i32 (*g_unk00ad1728)(GameObject_s *);
+
+// from lb1 gameapi/lighting_unk.cpp
+extern "C" void FUN_006139f0(Unk63e9b0Owner *object) {
+    LgoObj *lgo = (LgoObj *)object->owner;
+    GameObject_s *owner = object->owner;
+    nuvec_s ambient;
+    nuvec_s intensity[3];
+    nuvec_s direction[3];
+    f32 red;
+    f32 green;
+    f32 blue;
+    f32 scale;
+    f64 fade;
+    i32 index;
+    if (Cheats_CheckFlags(1) != 0) {
+        SetZeroLights();
+        return;
+    }
+    if (owner->b257 != 0) {
+        SetLights(&lgo->pk_intensity[0], &lgo->pk_direction[0], &lgo->pk_intensity[1], &lgo->pk_direction[1], &lgo->pk_intensity[2],
+                  &lgo->pk_direction[2], &lgo->pk_ambient);
+        return;
+    }
+    red = green = blue = 1.0f;
+    ambient = lgo->st_ambient;
+    intensity[0] = lgo->st_intensity[0];
+    direction[0] = lgo->st_direction[0];
+    intensity[1] = lgo->st_intensity[1];
+    direction[1] = lgo->st_direction[1];
+    intensity[2] = lgo->st_intensity[2];
+    direction[2] = lgo->st_direction[2];
+    if (g_unk00938510 == 1.0f && g_unk00938514 == 1.0f && g_unk00938518 == 1.0f) {
+        if (lgo->flicker_time > 0.0f) {
+            scale = (f32)(lgo->flicker_time / (f64)0.4f);
+            if (owner->p54->p24->flags144 & 0x40000) {
+                f32 white = (f32)(scale + 1.0);
+                red = white;
+                green = white;
+                blue = white;
+            } else {
+                red = (f32)(((f64)g_unk009384ec - 1.0) * scale + 1.0);
+                green = (f32)(((f64)g_unk00ad171c - 1.0) * scale + 1.0);
+                blue = (f32)(((f64)g_unk00ad1720 - 1.0) * scale + 1.0);
+            }
+        } else if (g_unk00ad1718 != 0 && (owner->b1fc & 0x80) && owner->f120c > 0.0f &&
+                   (owner->f120c >= 2.0f || (f64)NuFmod(owner->f120c, 0.4f) >= (f64)0.2f)) {
+            if (owner->b24c == 1) {
+                red = 1.7f;
+                green = 2.0f;
+                blue = 1.4f;
+            } else {
+                red = 1.4f;
+                green = 1.85f;
+                blue = 2.0f;
+            }
+        } else if ((owner->p54->p24->flags13c & 0x8000) && !(owner->b1fc & 0x80)) {
+            red = 1.4f;
+            green = 1.85f;
+            blue = 2.0f;
+        } else if (g_unk00ad1728 != NULL && g_unk00ad1728(owner) != 0) {
+            scale = qrand() < 0x8000 ? 1.0f : 0.25f;
+            if (owner->p54->p24->flags144 & 0x40000) {
+                red = green = blue = scale + scale;
+            } else {
+                red = g_unk00ad1724 * scale;
+                green = g_unk009384f0 * scale;
+                blue = g_unk009384f4 * scale;
+            }
+        } else if (lgo->f1224 > 0.0f) {
+            i32 angle = (i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0);
+            red = green = blue = (f32)(NuSinApprox(angle) * (lgo->f1224 * 0.5) + 1.0);
+        } else if (g_unk00ad1714 != 0 && (owner->b1fc & 0x80) && lgo->current_hp == 1 && lgo->hitpoints > 1 && lgo->flicker_time < -0.5f) {
+            scale = (f32)((1.0 - NuCosApprox(-(i32)(((1.0f - -lgo->flicker_time) + (1.0f - -lgo->flicker_time)) * -65536.0))) * 0.5 *
+                          (f64)0.333f);
+            red = (f32)(((f64)g_unk009384ec - 1.0) * scale + 1.0);
+            green = (f32)(((f64)g_unk00ad171c - 1.0) * scale + 1.0);
+            blue = (f32)(((f64)g_unk00ad1720 - 1.0) * scale + 1.0);
+        } else if (lgo->f1498 > 0.0f && owner->b24c != -1) {
+            u16 angle = (u16)(NuFmod((f32)(2.5 - lgo->f1498), 0.5f) * 2.0f * 65536.0);
+            red = green = blue = (f32)(NuSinApprox(angle) + 1.0);
+        }
+    } else {
+        red = g_unk00938510;
+        green = g_unk00938514;
+        blue = g_unk00938518;
+        g_unk00938510 = g_unk00938514 = g_unk00938518 = 1.0f;
+    }
+    if (lgo->ground_fade > 0.0f) {
+        fade = lgo->ground_fade * -0.334f;
+        scale = (f32)(fade + 1.0);
+        red *= scale;
+        green *= scale;
+        blue *= scale;
+    }
+    if (owner->p54->p24->flags13c & 0x8000) {
+        red *= g_unk00938490;
+        if (red > 2.0f) {
+            red = 2.0f;
+        }
+        green *= g_unk00938490;
+        if (green > 2.0f) {
+            green = 2.0f;
+        }
+        blue *= g_unk00938490;
+        if (blue > 2.0f) {
+            blue = 2.0f;
+        }
+    }
+    if (red != 1.0f) {
+        ambient.x *= red;
+        for (index = 0; index < 3; ++index) {
+            intensity[index].x *= red;
+        }
+    }
+    if (green != 1.0f) {
+        ambient.y *= green;
+        for (index = 0; index < 3; ++index) {
+            intensity[index].y *= green;
+        }
+    }
+    if (blue != 1.0f) {
+        ambient.z *= blue;
+        for (index = 0; index < 3; ++index) {
+            intensity[index].z *= blue;
+        }
+    }
+    ZeroLightSetupPrivate(&direction[0], &intensity[0], &direction[1], &intensity[1], &direction[2], &intensity[2]);
+    LightingSetAmbientLight(&ambient);
+}
+
 f32 g_unk009385c0 = 4.0f;
 f32 g_unk009385c4 = 0.004f;
 u32 g_unk009385c8 = 1;

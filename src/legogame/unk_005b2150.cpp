@@ -58,7 +58,7 @@ extern "C" {
     i32 LEGOCONTEXT_WEAPONOUT = -1;
 }
 i32 g_unk00933c54 = -1;
-u8 g_unk00933c58 = 255;
+i32 g_unk00933c58 = -1;
 i32 g_unk00933c5c = -1;
 i32 g_unk00933c60 = -1;
 i32 g_unk00933c64 = -1;
