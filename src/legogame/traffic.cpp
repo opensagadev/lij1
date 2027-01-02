@@ -289,8 +289,8 @@ u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
 i32 NuAtan2D(f32 dx, f32 dy);
 i32 RotDiff(u16 current, u16 target);
 extern TERRSURFACE_s TerSurface[32];
-extern i16 g_unk0096192c;
-extern i16 g_unk00961928;
+extern i16 g_unk00934a1c;
+extern i16 g_unk00934a18;
 
 // from lb1 gameapi/unk_00659930.cpp
 i32 FUN_0062dad0(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff, i32 force) {
@@ -316,7 +316,7 @@ i32 FUN_0062dad0(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff, 
         }
         if (force || (difference = abs(difference)) > 0x4e38 ||
             (difference > 0x1555 && (u16)obj->s9d0 != 0xffff &&
-             ((u16)obj->s9d0 == (u16)g_unk0096192c || (u16)obj->s9d0 == (u16)g_unk00961928))) {
+             ((u16)obj->s9d0 == (u16)g_unk00934a1c || (u16)obj->s9d0 == (u16)g_unk00934a18))) {
             if (out_angle != NULL) {
                 *(u16 *)out_angle = angle;
             }
@@ -659,7 +659,7 @@ struct PushObj {
     u8 pad150e[0x1510 - 0x150e];
 };
 
-extern i32 g_unk009604a4;
+extern "C" i32 ZipUpWallShuffleContext;
 i32 FUN_00659a20(Unk659c10Obj *obj, i32 *out_angle, i32 *out_type, i32 *out_diff, i32 force);
 void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 b, f32 time);
 i32 GameObjectNearFloor(GameObject_s *object, f32 height, f32 *distance);
@@ -776,7 +776,7 @@ f32 PushingTowardsAngle(u16 input_angle, u16 direction);
 
 f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 extern i16 g_unk00961924;
-extern i32 g_unk009604a4;
+extern "C" i32 ZipUpWallShuffleContext;
 
 i32 FUN_0062dd60(Unk659d40Obj *obj, u16 input);
 
@@ -797,7 +797,7 @@ struct Unk659fb0Obj {
 extern CHARCONTEXTINFO_s *CInfo;
 void GameCam_Blend(GAMECAMERA *camera, f32 duration, f32 curve, i32 mode);
 extern i32 g_unk00933c34;
-extern i32 g_unk009604a4;
+extern "C" i32 ZipUpWallShuffleContext;
 
 // from lb1 gameapi/unk_00659930.cpp
 void FUN_0062dfd0(GameObject_s *object) {
@@ -810,7 +810,7 @@ void FUN_0062dfd0(GameObject_s *object) {
             if (obj->f9a8 && (obj->f9a8->faa & 0x80)) {
                 GameCam_Blend(0, 1.0f, 0.0f, 1);
             }
-        } else if (g_unk009604a4 != -1 && id == g_unk009604a4) {
+        } else if (ZipUpWallShuffleContext != -1 && id == ZipUpWallShuffleContext) {
             FUN_0062dd20((Unk659d40Obj *)obj);
         }
         obj->f1214 = 0.0f;

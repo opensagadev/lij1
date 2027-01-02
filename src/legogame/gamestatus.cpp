@@ -626,8 +626,8 @@ void FUN_004776d0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
         }
         if (alpha > 0.0f) {
             Text_SelectFont((TextFontView *)WORLD);
-            Text3DEx(TTab[g_unk009c5124], 0.0f, 0.225f, 1.0f, 0.7f, 0.7f, 0.7f, 0, (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue,
-                     (u8)(alpha * 128.0));
+            Text3DEx(TTab[g_unk009c5124], 0.0f, 0.225f, 1.0f, g_unk0090fef0, g_unk0090fef0, g_unk0090fef0, 0, (u8)StatusRed,
+                     (u8)StatusGreen, (u8)StatusBlue, (u8)(alpha * 128.0));
             TextResetState_0059ef00((TextResetView *)WORLD);
         }
     } else if (stage->shown != 0) {

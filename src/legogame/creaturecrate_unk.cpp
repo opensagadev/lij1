@@ -1486,6 +1486,8 @@ extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 extern "C" f32 AnimDuration(i32 id, i32 animation, f32 a, f32 b, i32 c);
 extern "C" i32 NuAtan2D(f32 y, f32 x);
 
+const f32 g_unk00822bc8 = 10.0f;
+
 // from lb1 batman/players_unk.cpp
 void PlayerTakeHit(GameObject_s *obj, GameObject_s *attacker_) {
     HitObject_00437890 *object = (HitObject_00437890 *)obj;
@@ -1551,7 +1553,7 @@ i32 FUN_00437aa0(Object_00437aa0 *object) {
         ReleaseTakeOver((GameObject_s *)object, 1);
         object->flags137c |= 0x1000;
         object->context = 0x1e;
-        object->f97c = 10.0f;
+        object->f97c = g_unk00822bc8;
         return 1;
     }
     if (object->f97c < 9.25f) {

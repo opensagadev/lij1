@@ -350,13 +350,13 @@ i32 Action_AddItem(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
 }
 
 extern i32 FreePlay;
-extern i32 g_unk009c5830;
+extern i32 g_unk00995600;
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
 AIAREA_s *AISysFindArea(AISYS_s *sys, char *name);
 extern GameObject_s *player;
 extern GameObject_s *player2;
-extern char *g_unk00936e6c[5];
+extern char *g_unk0090995c[5];
 extern ADDGAMEMSG AddGameMsg_Default;
 struct GAMEMESSAGE_s;
 struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
@@ -377,7 +377,7 @@ i32 Action_TagHint(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
         }
         if (obj != 0) {
             if (FreePlay == 0) {
-                g_unk009c5830 = 2;
+                g_unk00995600 = 2;
                 GameCam_Blend(0, 0.7, 0.0f, 1);
             }
             if (argc != 0) {
@@ -409,7 +409,7 @@ i32 Action_TagHint(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                         use_two_player = 1;
                     }
                     if (0 != NuStrIStr(args[i], "dont_use_two_player_cam")) {
-                        g_unk009c5830 = 0;
+                        g_unk00995600 = 0;
                     }
                 }
             }
@@ -431,7 +431,7 @@ i32 Action_TagHint(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet,
                     (f32)(NuSinApprox((u16)(i32)(NuFmod(GameTimer.time_elapsed, 1.259f) / (f64)1.259f * 65536.0) + phase_base) * amplitude +
                           position.z);
                 char text[0x80];
-                NuStrCpy(text, g_unk00936e6c[1]);
+                NuStrCpy(text, g_unk0090995c[1]);
                 ADDGAMEMSG message;
                 message = AddGameMsg_Default;
                 message.text = text;

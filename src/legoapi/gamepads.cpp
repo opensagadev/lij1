@@ -398,11 +398,11 @@ struct PlrView {
 };
 
 extern GAMEPAD_s GamePad[64];
-extern i32 g_unk00963088;
-extern i32 g_unk00963094;
+extern "C" i32 LEGOMENU_NEWGAME;
+extern "C" i32 LEGOMENU_CREDITS;
 extern i32 NewMode;
 extern i32 (*GamePads_IgnoreInputFn)(void);
-extern i32 g_unk00acb788;
+extern i32 g_unk00ace8ec;
 
 int CutScene_IsSkippable(struct CUTINFO_s *cut);
 extern void *g_unk00ace880;
@@ -420,10 +420,10 @@ void FUN_005986c0(i32 pad, PlrView *plr) {
     if ((GamePad[pad].bound_pad->flags & 4) != 0) {
         return;
     }
-    if (g_unk00963088 != -1 && menu == g_unk00963088) {
+    if (LEGOMENU_NEWGAME != -1 && menu == LEGOMENU_NEWGAME) {
         return;
     }
-    if (g_unk00963094 != -1 && menu == g_unk00963094) {
+    if (LEGOMENU_CREDITS != -1 && menu == LEGOMENU_CREDITS) {
         return;
     }
     if (NewMode != 0 || NewLData != 0) {
@@ -450,7 +450,7 @@ void FUN_005986c0(i32 pad, PlrView *plr) {
     if (CUTSTOPGAME != 0 && CutScene_IsSkippable((CUTINFO_s *)g_unk00ace880) == 0) {
         return;
     }
-    if (g_unk00acb788 != 0) {
+    if (g_unk00ace8ec != 0) {
         return;
     }
     PauseGame(pad);

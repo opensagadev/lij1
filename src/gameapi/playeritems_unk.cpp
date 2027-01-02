@@ -1083,7 +1083,7 @@ struct ItemTypeDefs {
 };
 
 NUFPAR *NuFParOpen(int file_handle);
-void NuFParClose(NUFPAR *parser);
+extern "C" void NuFParClose(NUFPAR *parser);
 extern "C" void *GameBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 extern nugscn_s *things_scene;
@@ -5129,13 +5129,12 @@ struct Unk5f2ad0Obj {
 
 extern void *g_unk00acc0bc;
 extern i32 g_unk00933cfc;
-extern f32 g_unk0096214c;
-extern i32 g_unk00960550;
-extern void *g_unk00aca000;
+extern f32 g_unk0093518c;
+extern i32 g_playeritem_lb1x_960_550;
 i32 FUN_005f3b10(u8 *obj, u8 *item, i32 a);
 void FUN_005f11e0(u8 *obj);
 extern i32 g_unk00acc978;
-extern f32 g_playeritem_962148;
+extern f32 g_playeritem_935188;
 
 struct Unk63a200Ent {
     i32 a;
@@ -5485,7 +5484,7 @@ void FUN_005d7c40(GameObject_s *obj) {
     }
 }
 
-extern i32 g_unk00960550;
+extern i32 g_playeritem_lb1x_960_550;
 i32 FUN_005f3b10(u8 *obj, u8 *item, i32 a);
 void FUN_005f3420(u8 *obj, u8 *p, u8 v);
 void FUN_005f11e0(u8 *obj);
@@ -5624,10 +5623,10 @@ void FUN_005d8e50(GameObject_s *obj) {
                 continue;
             }
             if (*(i32 *)&g_unk00933cfc != -1 && (i32)ob->b9c5 == *(i32 *)&g_unk00933cfc && busy == 0) {
-                n->f1c = SeekLinearF(n->f1c, 0.0f, g_unk0096214c * FRAMETIME);
+                n->f1c = SeekLinearF(n->f1c, 0.0f, g_unk0093518c * FRAMETIME);
             } else {
                 i32 sel = ob->b9c5;
-                i32 act = *(i32 *)&g_unk00960550;
+                i32 act = *(i32 *)&g_playeritem_lb1x_960_550;
                 if (ob->b9c5 == act && ob->b9c3 == 4 && ob->p9a8 == n) {
                     goto seek_done;
                 }
@@ -5636,23 +5635,22 @@ void FUN_005d8e50(GameObject_s *obj) {
                 }
                 {
                     if (n->p14 != 0) {
-                        n->f1c = SeekLinearF(n->f1c, n->p14->f1c, g_unk0096214c * FRAMETIME);
+                        n->f1c = SeekLinearF(n->f1c, n->p14->f1c, g_unk0093518c * FRAMETIME);
                     } else {
-                        n->f1c = SeekLinearF(n->f1c, 0.0f, g_unk0096214c * FRAMETIME);
+                        n->f1c = SeekLinearF(n->f1c, 0.0f, g_unk0093518c * FRAMETIME);
                     }
                 }
             }
         seek_done:
-            if ((*(void (*(*))(i32, i32, void *, void *, f32, i32, i32)) & g_unk00aca000) != 0) {
-                (*(void (*(*))(i32, i32, void *, void *, f32, i32, i32)) & g_unk00aca000)((i32)obj, (i32)n, o + 0xb8, n->type, n->f20, 0,
-                                                                                          count);
+            if (g_unklb1x00aca000 != 0) {
+                g_unklb1x00aca000((i32)obj, (i32)n, o + 0xb8, n->type, n->f20, 0, count);
             }
             if (flag != 0) {
                 continue;
             }
             switch (n->b26) {
                 case 1:
-                    if ((i32)ob->b9c5 == *(i32 *)&g_unk00960550 && ob->b9c3 == 4 && ob->p9a8 == n) {
+                    if ((i32)ob->b9c5 == *(i32 *)&g_playeritem_lb1x_960_550 && ob->b9c3 == 4 && ob->p9a8 == n) {
                         break;
                     }
                     if (FUN_005d7b70((u8 *)obj, (u8 *)n, 1) == 0) {
@@ -5665,7 +5663,7 @@ void FUN_005d8e50(GameObject_s *obj) {
                         Unk_005d7cf0((GameObject_s *)obj, (PLAYERITEM_s *)n, 1, 1);
                         break;
                     }
-                    if (g_playeritem_962148 > 0.0f && (n->type->flags & 1) && !(n->b25 & 1) && n->b24 == 0) {
+                    if (g_playeritem_935188 > 0.0f && (n->type->flags & 1) && !(n->b25 & 1) && n->b24 == 0) {
                         n->f18 -= FRAMETIME;
                         if (n->f18 <= 0.0f) {
                             PlayerItems_DropItem(obj, (PLAYERITEM_s *)n, 0, 0);
@@ -5682,7 +5680,7 @@ void FUN_005d8e50(GameObject_s *obj) {
                     }
                     break;
                 case 3:
-                    if ((i32)ob->b9c5 == *(i32 *)&g_unk00960550 && ob->b9c3 == 5 && ob->p9a8 == n) {
+                    if ((i32)ob->b9c5 == *(i32 *)&g_playeritem_lb1x_960_550 && ob->b9c3 == 5 && ob->p9a8 == n) {
                         break;
                     }
                     n->b26 = 2;

@@ -181,7 +181,7 @@ void GizAction_ActivateGizmo(void **sys, void *b, char **args, i32 count) {
 typedef void (*GIZMOADDGIZMOSFN)(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *data);
 extern i32 buildit_gizmotype_id;
 extern i32 dig_gizmotype_id;
-void GizBuildIt_KillParts(struct GIZBUILDIT_s *buildit);
+extern "C" void GizBuildIt_KillParts(struct GIZBUILDIT_s *buildit);
 
 struct GameObject_s {
     u8 pad0[0x1fc - 0x0];
