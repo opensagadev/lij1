@@ -2915,3 +2915,6 @@ Unk_00526580_s *Unk_00526580_s::Set(f32 nx, f32 ny, f32 nz, f32 nw) {
     w = nw;
     return this;
 }
+
+void Unk_005265a0(void) {
+}

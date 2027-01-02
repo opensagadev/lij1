@@ -2192,6 +2192,10 @@ i32 FUN_005e8200(Unk005e8200Obj *o) {
     return 0;
 }
 
+// from lb1 gameapi/unk_005f8a10.cpp
+void Unk_005e8360(void) {
+}
+
 // from lb1 gameapi/unk_005f8a40.cpp
 void Unk_005e8370(void) {
 }

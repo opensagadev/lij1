@@ -88,6 +88,10 @@ void NuMemCopy128(void *dst, void *src, i32 count) {
     PCByteCopy((unsigned char *)dst, (unsigned char *)src, count << 4);
 }
 
+// from lb1 nu2api/nucore/numem_gen.cpp
+void NuMemCheck(void) {
+}
+
 NUMEMDISCARDABLE *NuMemCreateDiscardable(i32 size) {
     NUMEMDISCARDABLE *previous = NuMemSetDiscardable(0);
     NUMEMDISCARDABLE *pool = (NUMEMDISCARDABLE *)NuAlloc(size + sizeof(NUMEMDISCARDABLE), ".\\numem_gen.cpp", 0x7b);

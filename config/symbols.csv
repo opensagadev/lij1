@@ -4720,6 +4720,7 @@ address,symbol,size,ctype,unit
 0x00526530,?FUN_00526530@CD3DCoreGrab@@QAEXXZ,,,
 0x00526570,?Get@Unk_00526570_s@@QAEPAU1@XZ,3,,legogame/pc/d3dCore.cpp
 0x00526580,?Set@Unk_00526580_s@@QAEPAU1@MMMM@Z,32,,legogame/pc/d3dCore.cpp
+0x005265a0,?Unk_005265a0@@YAXXZ,1,,legogame/pc/d3dCore.cpp
 0x005265b0,_PCNativeErrorHook,1,,nu2api/nudebug_pc.cpp
 0x005265c0,nu2api/nudebug_pc.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x005265e0,?Get@Unk_005265e0_s@@QAEPAU1@XZ,3,,nu2api/nudebug_pc.cpp
@@ -8634,6 +8635,7 @@ address,symbol,size,ctype,unit
 0x005e6b00,?FUN_005e6b00@@YAXPAUGameObject_s@@H@Z,5880,,gameapi/unk_005e4f40.cpp
 0x005e6b00,?FUN_005e6b00@@YAXPAUgameobject_s@@H@Z,,,
 0x005e8200,?FUN_005e8200@@YAHPAUUnk005e8200Obj@@@Z,352,,gameapi/unk_005e4f40.cpp
+0x005e8360,?Unk_005e8360@@YAXXZ,1,,gameapi/unk_005e4f40.cpp
 0x005e8370,?Unk_005e8370@@YAXPAD@Z,,,
 0x005e8370,?Unk_005e8370@@YAXXZ,1,,gameapi/unk_005e4f40.cpp
 0x005e8380,legoapi/areas.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
@@ -11152,6 +11154,7 @@ address,symbol,size,ctype,unit
 0x00652cb0,?SaveGame_SetSlotName@@YAXH@Z,66,,legogame/unk_00652470.cpp
 0x00652d00,?saveloadInit@@YAXPATvariptr_u@@T1@HPBD22H@Z,26,,legogame/unk_00652470.cpp
 0x00652d20,?saveloadAutoSave@@YAHPAXHI@Z,48,,legogame/unk_00652470.cpp
+0x00652d50,?Unk_00652d50@@YAXXZ,1,,legogame/unk_00652470.cpp
 0x00652d60,nu2api/nuobject.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x00652d80,_NuFadeObjInit,187,,nu2api/nuobject.cpp
 0x00652e40,_NuFadeObjSet_SetLightsFn,20,,nu2api/nuobject.cpp
@@ -13939,6 +13942,7 @@ address,symbol,size,ctype,unit
 0x006b9020,?NuMemGetExternal@@YAPAUNUMEMEXTERNAL@@XZ,6,,nu2api/nucore/numem_unk.cpp
 0x006b9030,?NuMemSet128@@YAXPAXEH@Z,25,,nu2api/nucore/numem_unk.cpp
 0x006b9050,?NuMemCopy128@@YAXPAX0H@Z,16,,nu2api/nucore/numem_unk.cpp
+0x006b9060,?NuMemCheck@@YAXXZ,1,,nu2api/nucore/numem_unk.cpp
 0x006b9070,?NuMemCreateDiscardable@@YAPAUNUMEMDISCARDABLE@@H@Z,65,,nu2api/nucore/numem_unk.cpp
 0x006b90c0,?NuMemDestroyDiscardable@@YAXPAUNUMEMDISCARDABLE@@@Z,24,,nu2api/nucore/numem_unk.cpp
 0x006b90e0,?Unk_006b90e0@@YAXXZ,1,,nu2api/nucore/numem_unk.cpp
@@ -18455,6 +18459,7 @@ address,symbol,size,ctype,unit
 0x00773b40,?Serialise@EditorSettings@@QAEXAAVEdStream@@@Z,47,,gameapi/edtools/edtoolsall_unk.cpp
 0x00773b70,??0SpecialObject@@QAE@XZ,58,,gameapi/edtools/edtoolsall_unk.cpp
 0x00773bb0,?GetSpecial@SpecialObject@@UAEPAUnuhspecial_s@@XZ,4,,gameapi/edtools/edtoolsall_unk.cpp
+0x00773bc0,??1SpecialObject@@UAE@XZ,5,,gameapi/edtools/edtoolsall_unk.cpp
 0x00773bd0,??0EdRefSpecialObject@@QAE@PAD0HHHPAUEdControl@@@Z,54,,gameapi/edtools/edtoolsall_unk.cpp
 0x00773c10,?GetMemberData@EdRefSpecialObject@@UAEXPAXH0H@Z,121,,gameapi/edtools/edtoolsall_unk.cpp
 0x00773c90,?SetMemberData@EdRefSpecialObject@@UAEXPAXH0HPAF@Z,123,,gameapi/edtools/edtoolsall_unk.cpp
