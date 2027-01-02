@@ -53,3 +53,5 @@ checking the licence and the engine revision.
 
 - Ghidra (NSA), ReVa (cyberkaida), ghidra-delinker-extension (boricj),
   wibo (decompals), objdiff (encounter), reccmp (isledecomp).
+- `d3dx9_35.dll` and `d3dx9_31.dll` (DirectX End-User Runtimes, June 2010)
+  compile the shaders; pinned in decomp-tools, not linked.

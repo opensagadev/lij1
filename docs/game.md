@@ -35,6 +35,12 @@ version itself: `Xiph.Org libVorbis I 20070622` is 1.2.0. [Setup](https://github
 libvorbis core is compiled with `/GS-`; `vorbisfile.c` and libogg use the game's flags (`EXCEPTIONS` in `tools/settings.py`). The
 licenses are in each folder's `COPYING` in `src/lib/`.
 
+## Shaders
+
+The exe holds 120 compiled Direct3D shaders. Their HLSL is in `src/nu2api/nu3d/shaders/`, mostly as in lb1;
+`tools/decomp-tools/decomp.py shaders check` compiles it with Microsoft's compiler of the time (`d3dx9` in `LIBRARIES`) and
+compares the bytes. The text that the materials' shaders are built from at run time is `src/nu2api/nu3d/shader_source_unk.c`.
+
 ## The linked program
 
 `build/LEGOIndy.exe` needs the game's `binkw32.dll` beside it to start.

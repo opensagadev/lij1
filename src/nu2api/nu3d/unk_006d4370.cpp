@@ -13,16 +13,16 @@
 i32 Unk006d3a70(i32 count, va_list shaders);   // creates a program
 extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
 // Shader bytecode blobs.
-extern u8 g_unk0083d700[]; // shared fullscreen vertex shader
-extern u8 g_unk00863c40[];
-extern u8 g_unk00863d90[];
-extern u8 g_unk00864050[];
-extern u8 g_unk00864260[];
-extern u8 g_unk00864518[];
-extern u8 g_unk008646a8[];
-extern u8 g_unk00864740[];
-extern u8 g_unk008649c0[];
-extern u8 g_unk00864a68[];
+extern u32 g_unk0083d700[]; // shared fullscreen vertex shader
+extern u32 g_unk00863c40[];
+extern u32 g_unk00863d90[];
+extern u32 g_unk00864050[];
+extern u32 g_unk00864260[];
+extern u32 g_unk00864518[];
+extern u32 g_unk008646a8[];
+extern u32 g_unk00864740[];
+extern u32 g_unk008649c0[];
+extern u32 g_unk00864a68[];
 
 struct NuPostFilterGen {
     virtual ~NuPostFilterGen();
@@ -109,21 +109,21 @@ i32 Unk006d3c20(i32 count, ...) {
     return Unk006d3a70(count, args);
 }
 
-extern u8 g_unk0083d668[];
-extern u8 g_unk0083d7b0[];
-extern u8 g_unk0083d8f8[];
-extern u8 g_unk0083d9a0[];
-extern u8 g_unk0083dae0[];
-extern u8 g_unk0083db88[];
-extern u8 g_unk0083dc38[];
-extern u8 g_unk0083de78[];
-extern u8 g_unk0083e070[];
-extern u8 g_unk0083e140[];
-extern u8 g_unk0083e1f0[];
-extern u8 g_unk0083e2c0[];
-extern u8 g_unk0083e440[];
-extern u8 g_unk0083e648[];
-extern u8 g_unk0083e7a8[];
+extern u32 g_unk0083d668[];
+extern u32 g_unk0083d7b0[];
+extern u32 g_unk0083d8f8[];
+extern u32 g_unk0083d9a0[];
+extern u32 g_unk0083dae0[];
+extern u32 g_unk0083db88[];
+extern u32 g_unk0083dc38[];
+extern u32 g_unk0083de78[];
+extern u32 g_unk0083e070[];
+extern u32 g_unk0083e140[];
+extern u32 g_unk0083e1f0[];
+extern u32 g_unk0083e2c0[];
+extern u32 g_unk0083e440[];
+extern u32 g_unk0083e648[];
+extern u32 g_unk0083e7a8[];
 extern i32 g_unk029f3a88;
 extern i32 g_unk029f3a94;
 extern i32 g_unk029f3a98;
@@ -284,41 +284,41 @@ void NuMainFilter::initResources() {
     f164 = 3;
 }
 
-extern u8 g_unk00842fa8[];
-extern u8 g_unk00843110[];
-extern u8 g_unk00843378[];
-extern u8 g_unk00843608[];
-extern u8 g_unk00844aa8[];
-extern u8 g_unk00846000[];
-extern u8 g_unk00846b70[];
-extern u8 g_unk00847828[];
-extern u8 g_unk00848b40[];
-extern u8 g_unk00849f18[];
-extern u8 g_unk0084a9d8[];
-extern u8 g_unk0084b5e8[];
-extern u8 g_unk0084ca88[];
-extern u8 g_unk0084dfe0[];
-extern u8 g_unk0084eb50[];
-extern u8 g_unk0084f808[];
-extern u8 g_unk00850bf0[];
-extern u8 g_unk00852098[];
-extern u8 g_unk00852c08[];
-extern u8 g_unk008538c0[];
-extern u8 g_unk00854880[];
-extern u8 g_unk00855728[];
-extern u8 g_unk008566e8[];
-extern u8 g_unk00857660[];
-extern u8 g_unk008586c8[];
-extern u8 g_unk00859618[];
-extern u8 g_unk0085a680[];
-extern u8 g_unk0085b6a0[];
-extern u8 g_unk0085c758[];
-extern u8 g_unk0085d6f8[];
-extern u8 g_unk0085e7b0[];
-extern u8 g_unk0085f820[];
-extern u8 g_unk00860980[];
-extern u8 g_unk008619c8[];
-extern u8 g_unk00862b28[];
+extern u32 g_unk00842fa8[];
+extern u32 g_unk00843110[];
+extern u32 g_unk00843378[];
+extern u32 g_unk00843608[];
+extern u32 g_unk00844aa8[];
+extern u32 g_unk00846000[];
+extern u32 g_unk00846b70[];
+extern u32 g_unk00847828[];
+extern u32 g_unk00848b40[];
+extern u32 g_unk00849f18[];
+extern u32 g_unk0084a9d8[];
+extern u32 g_unk0084b5e8[];
+extern u32 g_unk0084ca88[];
+extern u32 g_unk0084dfe0[];
+extern u32 g_unk0084eb50[];
+extern u32 g_unk0084f808[];
+extern u32 g_unk00850bf0[];
+extern u32 g_unk00852098[];
+extern u32 g_unk00852c08[];
+extern u32 g_unk008538c0[];
+extern u32 g_unk00854880[];
+extern u32 g_unk00855728[];
+extern u32 g_unk008566e8[];
+extern u32 g_unk00857660[];
+extern u32 g_unk008586c8[];
+extern u32 g_unk00859618[];
+extern u32 g_unk0085a680[];
+extern u32 g_unk0085b6a0[];
+extern u32 g_unk0085c758[];
+extern u32 g_unk0085d6f8[];
+extern u32 g_unk0085e7b0[];
+extern u32 g_unk0085f820[];
+extern u32 g_unk00860980[];
+extern u32 g_unk008619c8[];
+extern u32 g_unk00862b28[];
 extern u8 g_unk009cc420;
 extern i32 g_unk029ddd04;
 extern i32 g_unk029f3acc;
@@ -417,11 +417,11 @@ void NuProcessColourFilter::initResources() {
     }
 }
 
-extern u8 g_unk0083d700[];
+extern u32 g_unk0083d700[];
 extern u32 g_unk00864bb8[];
 
 // from lb1 nu2api/nu3d/unk_006e8ec0.cpp
 void NuEdgeAAFilter::initResources() {
     NuEdgeAAFilterGen::initResources();
-    program = Unk006d3c00(2, ((u32 *)&g_unk0083d700), g_unk00864bb8);
+    program = Unk006d3c00(2, g_unk0083d700, g_unk00864bb8);
 }

@@ -7,6 +7,7 @@
 #include "lb1/nu2api/nu3d/shader_alloc_unk.h"
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/nu2api/nucore/numem.h"
+#include "nu2api/nu3d/shader_source_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 struct nushadermtldesc_s;
@@ -1129,14 +1130,13 @@ inline void *operator new(size_t size, VirtualStackAllocator &a, i32 = 0) throw(
 void operator delete(void *, VirtualStackAllocator &, i32);
 
 extern u8 g_unk009cc4c8;
-extern char g_unk0093c2a0[0x2fb7d];
 
 // from lb1 nu2api/nu3d/unk_00695180.cpp
 ShaderManagerHLSL::ShaderManagerHLSL(VirtualStackAllocator &allocator) : a(0x10000, true), b(0x10000, true) {
     compiler = new (allocator) HLSLShaderBuilder(allocator);
     compiler->SetSaveDirectory("C:\\genShaders");
     compiler->SetIncludeDirectories("./shaders;../nu2api/shaderBuilder;C:\\projects\\nu2api\\shaderBuilder");
-    compiler->compileInto(g_unk0093c2a0, sizeof(g_unk0093c2a0) - 1);
+    compiler->compileInto(g_unk0093c2a0.part1, sizeof(g_unk0093c2a0));
     compiler->SetProfile(PCDeviceHardwareVertexProcessingPC, 8, 2);
     compiler->names.FUN_0066f440("skinMatrix", 8);
     compiler->names.FUN_0066f440("blendShapes", 8);
