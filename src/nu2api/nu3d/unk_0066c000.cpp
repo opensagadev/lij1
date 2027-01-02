@@ -1086,7 +1086,7 @@ extern ShaderUniformRecord ShaderUniformRecords[118];
 char *FUN_0066a6a0(void);
 
 // What is left of a report on uniforms of more than four registers.
-template <class T> void Unk_006951a0(T *shader) {
+template <class T> void Unk_0066c7a0(T *shader) {
 }
 
 static i32 ShaderParamIsBound(ShaderParamTableView *table, i32 index) {
@@ -1104,7 +1104,7 @@ void ShaderManagerHLSL::FUN_0066cae0(u32 idx, f32 *data) {
             if (uniform->count <= 4) {
                 memcpy(uniform->data, data, uniform->count * 16);
             } else {
-                Unk_006951a0(FUN_0066a6a0());
+                Unk_0066c7a0(FUN_0066a6a0());
             }
         }
         if ((uniform->mode == 0 || uniform->mode == 2) && FUN_0066a6a0() != NULL) {
@@ -1145,7 +1145,7 @@ void ShaderManagerHLSL::FUN_0066cc10(u32 idx, u32 off, f32 *data) {
             if (e->count <= 4) {
                 memcpy(e->data, data, e->count << 4);
             } else {
-                Unk_006951a0(FUN_0066a6a0());
+                Unk_0066c7a0(FUN_0066a6a0());
             }
         }
         if (e->mode == 0 || e->mode == 2) {
@@ -1184,7 +1184,7 @@ void ShaderManagerHLSL::FUN_0066cd60(u32 idx, u32 first, i32 count, f32 *data) {
             if (e->count <= 4) {
                 memcpy(e->data, data, e->count << 4);
             } else {
-                Unk_006951a0(FUN_0066a6a0());
+                Unk_0066c7a0(FUN_0066a6a0());
             }
         }
         if (e->mode == 0 || e->mode == 2) {
@@ -1227,7 +1227,7 @@ void ShaderManagerHLSL::FUN_0066cf20(u32 idx, u32 first, i32 count, f32 *data) {
             if (e->count <= 4) {
                 memcpy(e->data, data, e->count << 4);
             } else {
-                Unk_006951a0(FUN_0066a6a0());
+                Unk_0066c7a0(FUN_0066a6a0());
             }
         }
         if (e->mode == 0 || e->mode == 2) {

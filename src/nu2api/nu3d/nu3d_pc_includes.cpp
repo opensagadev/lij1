@@ -103,6 +103,18 @@ void Unk_InlineUser_006bad10(f32 *dst, f32 *src, f32 s) {
     NuVecScaleInline(dst, src, s);
 }
 
+void Unk_InlineUser_006bad30(f32 *out, f32 *v) {
+    NuVec4NormInline(out, v);
+}
+
+void Unk_InlineUser_006bad50(f32 *out, f32 *a, f32 *b) {
+    NuVecCrossInline(out, a, b);
+}
+
+void Unk_InlineUser_006badf0(f32 *out, f32 *v, f32 *m) {
+    NuVecMtxTransformInline(out, v, m);
+}
+
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 static void PCSpecialTransposeMatrix(NUMTX *out, NUMTX *matrix) {
     f32 saved;

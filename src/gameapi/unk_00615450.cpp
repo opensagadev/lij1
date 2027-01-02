@@ -305,6 +305,66 @@ extern AREASAVE_s *Game_AreaSave;
 
 i32 AreaFromMiniKitID(i32 minikitId);
 
+struct STATUSCOLLECT_s;
+struct SUPERCOUNTER;
+extern "C" STATUSCOLLECT_s *CustomiserCompletionSave;
+extern SUPERCOUNTER *g_unk00aab334;
+extern u32 *g_unk00aab378;
+extern i32 g_unk00aab37c;
+i32 Episodes_CountComplete(void);
+extern "C" i32 Game_100PercentComplete(void);
+i32 HaveAllMiniKits(AREASAVE_s *save);
+
+COLLECTID *CollectIDUnlocked(i32 id) {
+    i32 index = InCollectList_Index(id, g_unk00ad1744, g_unk00ad1740);
+    if (index == -1) {
+        return 0;
+    }
+    i32 unlocked = 1;
+    if (Game_CharacterSave == 0 || (Game_CharacterSave[id] & 2) == 0) {
+        COLLECTID *entry = &((COLLECTID *)g_unk00ad1744)[index];
+        i32 number;
+        switch (entry->type) {
+            case 0:
+                break;
+            case 2:
+                number = (i8)entry->area_index;
+                unlocked = 0;
+                if (number != -1 && Game_AreaSave[number].area_complete != 0) {
+                    unlocked = 1;
+                }
+                break;
+            case 8:
+                number = (i8)entry->area_index;
+                if (g_unk00aab334 != 0 && g_unk00aab378 != 0 && number < g_unk00aab37c) {
+                    unlocked = ((u8 *)&g_unk00aab378[number])[2] & 1;
+                }
+                break;
+            case 3:
+                if (Episodes_CountComplete() != EPISODECOUNT) {
+                    unlocked = 0;
+                }
+                break;
+            case 6:
+                unlocked = 0;
+                if (CustomiserCompletionSave != 0 && ((u8 *)CustomiserCompletionSave)[2] >= entry->gold_bricks) {
+                    unlocked = 1;
+                }
+                break;
+            case 7:
+                unlocked = Game_100PercentComplete();
+                break;
+            case 4:
+                unlocked = HaveAllMiniKits(Game_AreaSave);
+                break;
+            default:
+                unlocked = 0;
+                break;
+        }
+    }
+    return unlocked ? &((COLLECTID *)g_unk00ad1744)[index] : 0;
+}
+
 static inline i32 Unk_InList(i32 id) {
     if (id == -1 || g_unk00ad1744 == 0) {
         return -1;

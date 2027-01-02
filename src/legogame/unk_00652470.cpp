@@ -513,6 +513,238 @@ void WorldMapBase::DrawCircle(VuVec *centre, f32 radius, i32 segments, numtl_s *
     depth -= 0.001f;
 }
 
+void WorldMapBase::DrawPath(f32 opacity) {
+    f32 distance = 0.0f;
+    if (path_to > path_from) {
+        for (i32 i = path_from; i < path_to; i++) {
+            if (DrawPathSegment(i, i + 1, &distance, opacity)) {
+                break;
+            }
+        }
+    } else {
+        for (i32 i = path_from; i > path_to; i--) {
+            if (DrawPathSegment(i, i - 1, &distance, opacity)) {
+                break;
+            }
+        }
+    }
+    if (mode == 2 || path_distance >= path_length) {
+        u32 colour;
+        if (mode == 2) {
+            colour = GetNextLocationColour((u8)(alpha * 128.0f));
+        } else {
+            colour = GetMainlineColour((u8)((u8)(alpha * 128.0f) * opacity));
+        }
+        VuVec position = maps[map].locations[path_to].pos;
+        maps[map].locations[path_to].scaling = 1;
+        DrawCircle(&position, maps[map].locations[path_to].GetPulse(), 0x20, line_mtl, colour);
+    }
+}
+
+extern "C" char **TTab;
+extern "C" char *NuIToA(i32 value, char *buffer, i32 radix);
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u8 red, u8 green, u8 blue, u8 alpha);
+
+#include "lb1/gameapi/timer_unk.h"
+extern TIMER_s g_unk00a90c38;
+
+struct Vec4_5f28e0 {
+    f32 Length() const;
+};
+
+// Names the areas of the path, or numbers them in the magnifier mode.
+void WorldMapBase::DrawLocations(i32 interactive, f32 opacity) {
+    i32 current = maps[map].current;
+    i32 number = 0;
+    for (i32 i = 0; i < maps[map].count; i++) {
+        if (i < (path_to < path_from ? path_to : path_from)) {
+            continue;
+        }
+        if (i > (path_to > path_from ? path_to : path_from)) {
+            break;
+        }
+        f32 scale = f410 * 0.2f;
+        WorldMapLocation *location = &maps[map].locations[i];
+        if (location->area == NULL || current == i) {
+            continue;
+        }
+        number++;
+        VuVec position;
+        position = location->v10 + location->pos;
+        char *text = TTab[location->area->name_id];
+        char buffer[3];
+        if (mode == 2) {
+            if (interactive == 0) {
+                VuVec offset = position - pointer_position;
+                f32 radius = maps[map].pointer_radius;
+                if (((Vec4_5f28e0 *)&offset)->Length() < radius) {
+                    continue;
+                }
+            }
+            text = buffer;
+            NuIToA(number, text, 10);
+            if (i == path_to) {
+                f64 pulse = NuSinApprox((i32)(g_unk00a90c38.time_elapsed * 65536.0f * g_unk0093b0ec)) * g_unk0093b0e8;
+                scale += pulse < 0.0f ? 0.0f : pulse;
+            }
+        }
+        WorldToScreen(&position);
+        Text3DEx(text, position.x, position.y, depth, scale, scale, 1.0f, 0, 0xff, 0xff, 0xff, (u8)((u8)(alpha * 128.0f) * opacity));
+    }
+    depth -= 0.001f;
+}
+
+struct nugspline_s;
+
+struct HILEVELDATA_s {
+    u8 pad00[0x1a];
+    u8 map; // 0x1a
+};
+
+struct HUBEPISODEINFO_s { // size 0x3c
+    i16 episode;          // 0x00, -1 = the last one
+    u8 pad02[0x18 - 0x2];
+    HILEVELDATA_s *level; // 0x18
+    u8 pad1c[0x2c - 0x1c];
+    nuhspecial_s special; // 0x2c
+    nugspline_s *spline;  // 0x38
+};
+
+HUBEPISODEINFO_s *HubEpisodeInfo_Get();
+extern "C" i32 NuSpecialExistsFn(nuhspecial_s *special);
+extern "C" numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *special);
+extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s *max);
+struct PrimMtl;
+void FUN_006cc6a0(u32 primitive_type, u32 vertex_format, PrimMtl *material, numtx_s *matrix);
+void NuPrim3DEnd();
+
+#define NuPrim3DAddCLR(c)                                                                                                                  \
+    if (g_unk029ddd03) {                                                                                                                   \
+        (*g_unk029dde20)->colour = (((c) & 0xff) << 16) + ((c) & 0xff000000) + (((c) >> 16) & 0xff) + ((c) & 0xff00);                      \
+    } else {                                                                                                                               \
+        (*g_unk029dde20)->colour = (((c) >> 17) & 0x7f) + ((c) & 0xff000000) + (((c) & 0xfe) << 15) + (((c) >> 1) & 0x7f00);               \
+    }
+
+// The map growing from its place in the hub to the screen, or shrinking back.
+void WorldMapBase::FUN_00650f90() {
+    HUBEPISODEINFO_s *info = HubEpisodeInfo_Get();
+    if (info == NULL) {
+        return;
+    }
+    for (; info->episode != -1; info++) {
+        if (NuSpecialExistsFn(&info->special) && info->level->map == map) {
+            VuVec corners[4];
+            VuVec screen[4];
+            NUMTX mtx;
+            NuMtxCopyInline((f32 *)&mtx, (f32 *)NuSpecialGetDrawMtx(&info->special));
+            NuSpecialGetBounds(&info->special, (nuvec_s *)&corners[3], (nuvec_s *)&corners[1]);
+            corners[2] = corners[1];
+            corners[2].y = corners[3].y;
+            corners[0] = corners[3];
+            corners[0].y = corners[1].y;
+            for (i32 i = 0; i < 4; i++) {
+                NUMTX transform;
+                NuMtxCopyInline((f32 *)&transform, (f32 *)&mtx);
+                NuVecMtxTransform((struct nuvec_s *)&corners[i], (struct nuvec_s *)&corners[i], (struct numtx_s *)&transform);
+            }
+            GetScreenCorners(screen);
+            zoom_time += FRAMETIME;
+            f32 t = 0.0f > zoom_time / zoom_duration ? 0.0f : zoom_time / zoom_duration;
+            if (1.0f < t) {
+                t = 1.0f;
+            }
+            if (i3d8 == 1) {
+                i3d8 = t >= 1.0f ? 0 : 1;
+            } else if (i3d8 == 2) {
+                t = 1.0f - t;
+                i3d8 = t <= 0.0f ? 0 : 2;
+            } else if (fade_mode == 2) {
+                t = 0.0f;
+            }
+            f32 rest = 1.0f - t;
+            for (i32 j = 0; j < 4; j++) {
+                corners[j] = screen[j] * t + corners[j] * (1.0f - t);
+            }
+            FUN_006cc6a0(12, 7, (PrimMtl *)mtl6f8, NULL);
+            u32 colour = ((u8)(alpha * 128.0f) / g_unk0093b024) << 24 | 0x808080;
+            NuPrim2DAddUVInline(0.0f, 0.0f);
+            NuPrim3DAddCLR(colour);
+            NuPrim2DAddXYZInline(corners[0].x, corners[0].y, corners[0].z);
+            NuPrim2DAddUVInline(1.0f, 0.0f);
+            NuPrim3DAddCLR(colour);
+            NuPrim2DAddXYZInline(corners[1].x, corners[1].y, corners[1].z);
+            NuPrim2DAddUVInline(0.0f, 1.0f);
+            NuPrim3DAddCLR(colour);
+            NuPrim2DAddXYZInline(corners[3].x, corners[3].y, corners[3].z);
+            NuPrim2DAddUVInline(1.0f, 0.0f);
+            NuPrim3DAddCLR(colour);
+            NuPrim2DAddXYZInline(corners[1].x, corners[1].y, corners[1].z);
+            NuPrim2DAddUVInline(1.0f, 1.0f);
+            NuPrim3DAddCLR(colour);
+            NuPrim2DAddXYZInline(corners[2].x, corners[2].y, corners[2].z);
+            NuPrim2DAddUVInline(0.0f, 1.0f);
+            NuPrim3DAddCLR(colour);
+            NuPrim2DAddXYZInline(corners[3].x, corners[3].y, corners[3].z);
+            NuPrim3DEnd();
+            return;
+        }
+    }
+}
+
+// One leg of the path; returns 1 when the path ends on it.
+i32 WorldMapBase::DrawPathSegment(i32 from, i32 to, f32 *distance, f32 opacity) {
+    VuVec points[2];
+    i32 last = 0;
+    points[0] = maps[map].locations[from].pos;
+    points[1] = maps[map].locations[to].pos;
+    f32 length = GetTotalDistance(from, to);
+    *distance += length;
+    if (path_distance < *distance) {
+        last = 1;
+        VuVec *direction = &path_direction;
+        *direction = points[1] - points[0];
+        NuVecNorm((NUVEC *)direction, (NUVEC *)direction);
+        direction->w = 1.0f;
+        f32 excess = *distance - path_distance;
+        points[1] -= *direction * excess;
+        if (i630 == 0) {
+            path_position = points[1];
+        }
+        path_type = maps[map].locations[from < to ? from : to].type;
+    }
+    i32 type = maps[map].locations[from < to ? from : to].type;
+    if ((mode == 2 && type == 1) || maps[map].locations[from < to ? from : to].type == 0) {
+        u8 fade = (u8)(alpha * 128.0f);
+        if (mode == 2 && GetNextAreaLocation(from) == path_to) {
+            fade >>= 2;
+        }
+        fade = (u8)(fade * opacity);
+        u32 colour;
+        if (type == 1) {
+            colour = (fade << 24) | 0x202020;
+        } else {
+            colour = GetMainlineColour(fade);
+        }
+        DrawPolyline(points, 2, 1, line_width, 1.0f, line_mtl, colour);
+        DrawCircle(&points[0], line_width, 0x20, line_mtl, colour);
+    }
+    if ((maps[map].locations[from].area != NULL && maps[map].current != from) || (mode != 2 && maps[map].locations[from].type == 2)) {
+        maps[map].locations[from].scaling = 1;
+        f32 radius;
+        if (from == path_from) {
+            radius = pulse_scale * line_width;
+        } else {
+            radius = maps[map].locations[from].GetPulse();
+        }
+        u32 colour = GetMainlineColour((u8)((u8)(alpha * 128.0f) * opacity));
+        DrawCircle(&points[0], radius, 0x20, line_mtl, colour);
+        if (maps[map].locations[from].type == 2) {
+            i680 = from;
+        }
+    }
+    return last;
+}
+
 void WorldMapBase::DrawBackground() {
     VuVec top_left(0.0f, 0.0f, 0.0f, 1.0f);
     VuVec bottom_right(1.0f, 1.0f, 0.0f, 1.0f);

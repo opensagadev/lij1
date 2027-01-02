@@ -2,35 +2,12 @@
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/nurand.h"
+#include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/nu2api/nu3d/numtl.h"
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
 
-// from lb1 batman/aiactions_unk.cpp
-static f32 NuSinApprox_00645000(i32 angle) {
-    f32 x;
-    f64 x2;
-    f64 x3;
-    f64 x5;
-    f64 x7;
-    f64 x9;
-
-    angle &= 0xffff;
-    if (angle > 0xc000) {
-        angle -= 0xc000;
-    } else if (angle > 0x4000) {
-        angle = 0xc000 - angle;
-    } else {
-        angle += 0x4000;
-    }
-    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
-    x = x - 3.1415927f / 2.0;
-    x2 = x * x;
-    x3 = x * x2;
-    x5 = x3 * x2;
-    x7 = x5 * x2;
-    x9 = x7 * x2;
-    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
-}
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static f32 g_unk0093a3f4 = 0.5f;
 static f32 g_unk0093a3f8 = 0.4f;
@@ -56,70 +33,55 @@ struct WMAREA_s {
     i8 episode; // 0x8a, the index of its map
 };
 
-// Mac: class VuVec.
-struct __declspec(align(16)) VuVec {
-    VuVec() {
-    }
+inline VuVec &VuVec::operator=(const VuVec &v) {
+    NuVec4Copy(&x, (f32 *)&v.x);
+    return *this;
+}
 
-    VuVec(f32 x, f32 y, f32 z) : x(x), y(y), z(z) {
-    }
+inline VuVec VuVec::operator+(const VuVec &v) const {
+    VuVec r;
+    NuVecAddInline(&r.x, (f32 *)&x, (f32 *)&v.x);
+    return r;
+}
 
-    VuVec(f32 x, f32 y, f32 z, f32 w) : x(x), y(y), z(z), w(w) {
-    }
+inline VuVec VuVec::operator-(const VuVec &v) const {
+    VuVec r;
+    NuVecSubInline(&r.x, (f32 *)&x, (f32 *)&v.x);
+    return r;
+}
 
-    VuVec &operator=(const VuVec &v) {
-        x = v.x;
-        y = v.y;
-        z = v.z;
-        w = v.w;
-        return *this;
-    }
+inline VuVec &VuVec::operator+=(const VuVec &v) {
+    NuVecAddInline(&x, &x, (f32 *)&v.x);
+    return *this;
+}
 
-    VuVec operator+(const VuVec &v) const {
-        VuVec r(x + v.x, y + v.y, z + v.z);
-        return r;
-    }
+inline VuVec &VuVec::operator-=(const VuVec &v) {
+    NuVecSubInline(&x, &x, (f32 *)&v.x);
+    return *this;
+}
 
-    VuVec operator-(const VuVec &v) const {
-        return VuVec(x - v.x, y - v.y, z - v.z);
-    }
+inline VuVec VuVec::operator*(f32 s) const {
+    VuVec r;
+    NuVecScaleInline(&r.x, (f32 *)&x, s);
+    return r;
+}
 
-    VuVec &operator+=(const VuVec &v) {
-        x += v.x;
-        y += v.y;
-        z += v.z;
-        return *this;
-    }
+inline VuVec VuVec::operator*(i32 s) const {
+    return *this * (f32)s;
+}
 
-    VuVec &operator-=(const VuVec &v) {
-        x -= v.x;
-        y -= v.y;
-        z -= v.z;
-        return *this;
-    }
+inline VuVec &VuVec::operator*=(f32 s) {
+    NuVecScaleInline(&x, &x, s);
+    return *this;
+}
 
-    VuVec operator*(f32 s) const {
-        return VuVec(x * s, y * s, z * s);
-    }
+inline f32 VuVec::LengthSq() const {
+    return NuVecMagSqrInline((f32 *)&x);
+}
 
-    VuVec &operator*=(f32 s) {
-        x *= s;
-        y *= s;
-        z *= s;
-        return *this;
-    }
-
-    f32 LengthSq() const {
-        return x * x + y * y + z * z;
-    }
-
-    f32 Length() const {
-        return NuFsqrt(LengthSq());
-    }
-
-    void SetOrigin();
-    f32 x, y, z, w;
-};
+inline f32 VuVec::Length() {
+    return NuVecMagInline(&x);
+}
 
 // 0x40 bytes; WorldMapBase holds the pool of them.
 struct WorldMapLocation {
@@ -168,10 +130,7 @@ struct WorldMapFootstep { // size 0x40
 };
 
 void VuVec::SetOrigin() {
-    x = 0.0f;
-    y = 0.0f;
-    z = 0.0f;
-    w = 1.0f;
+    NuVec4ZeroW1Inline(&x);
 }
 
 struct VecMinView {
@@ -181,11 +140,11 @@ struct VecMinView {
 };
 
 void VecMinView::Min(VecMinView *o) {
-    NuVecMin((struct nuvec_s *)this, (struct nuvec_s *)this, (struct nuvec_s *)o);
+    NuVecMinInline(&x, &x, &o->x);
 }
 
 void VecMinView::Max(VecMinView *o) {
-    NuVecMax((struct nuvec_s *)this, (struct nuvec_s *)this, (struct nuvec_s *)o);
+    NuVecMaxInline(&x, &x, &o->x);
 }
 
 struct NuVec {
@@ -204,7 +163,7 @@ NuVec &NuVec::operator-=(const NuVec &v) {
 
 // name is a pairing hint (saga-pc-guess): verify
 f32 NuVec::LengthSquared() const {
-    return x * x + y * y + z * z;
+    return NuVecMagSqrInline((f32 *)&x);
 }
 
 struct Unk_006452b0 {
@@ -223,8 +182,7 @@ WorldMapFootstep::WorldMapFootstep(i32 id, VuVec *pos, VuVec *dir) {
     this->pos = *pos;
     VuVec &d = this->dir;
     d = *dir;
-    NuVecNorm((struct nuvec_s *)&d, (struct nuvec_s *)&d);
-    d.w = 1.0f;
+    NuVec4NormInline(&d.x, &d.x);
     time = 0.0f;
 }
 
@@ -564,9 +522,6 @@ i32 *WorldMapBase::FUN_006453d0() {
     return &i28;
 }
 
-static const VuVec VuVec_X(1.0f, 0.0f, 0.0f, 1.0f);
-static const VuVec VuVec_Y(0.0f, 1.0f, 0.0f, 1.0f);
-static const VuVec VuVec_Zero(0.0f, 0.0f, 0.0f, 1.0f);
 static VuVec g_unk0093a530(1.0f, 1.0f, 0.0f, 1.0f);
 static f32 g_unk0093a540 = 0.075f;
 static f32 g_unk0093a544 = 4.0f;
@@ -838,7 +793,7 @@ void WorldMapBase::UpdatePointer(f32 dt) {
         }
         VuVec d = maps[map].locations[i].pos - pointer_pos;
         d.z = 0.0f;
-        f32 dist2 = d.LengthSq();
+        f32 dist2 = d.x * d.x + d.y * d.y + d.z * d.z;
         f32 radius2 = maps[map].pointer_radius * maps[map].pointer_radius;
         if (dist2 > radius2) {
             continue;
@@ -1239,10 +1194,10 @@ void WorldMapBase::UpdatePlayback(f32 dt) {
         return;
     }
     if (f68c != f67c) {
-        f32 start = (1.0 - (NuSinApprox_00645000(0x4ccc) + 1.0) * 0.5) * f67c;
+        f32 start = (1.0 - (NuSinApprox(0x4ccc) + 1.0) * 0.5) * f67c;
         dt = dt / f678;
         dt = dt * (1.0 - 0.1f) + 0.05f;
-        dt = (1.0 - (NuSinApprox_00645000(0x4000 - (i32)(dt * -32768.0)) + 1.0) * 0.5) * f67c;
+        dt = (1.0 - (NuSinApprox(0x4000 - (i32)(dt * -32768.0)) + 1.0) * 0.5) * f67c;
         dt = dt - start * 0.5;
         dt = dt / (1.0 - start);
         f68c = dt;
@@ -1285,8 +1240,8 @@ void WorldMapBase::UpdateFootsteps(f32 dt) {
             fade_target = fade_duration;
         }
         f32 t = fade_target / fade_duration;
-        t = (1.0 - (NuSinApprox_00645000(0x4000 - (i32)(t * -32768.0)) + 1.0) * 0.5);
-        t = (1.0 - (NuSinApprox_00645000(0x4000 - (i32)(t * -32768.0)) + 1.0) * 0.5);
+        t = (1.0 - (NuSinApprox(0x4000 - (i32)(t * -32768.0)) + 1.0) * 0.5);
+        t = (1.0 - (NuSinApprox(0x4000 - (i32)(t * -32768.0)) + 1.0) * 0.5);
         f410 = WMRecip(rate * (1.0f - t) + scale * t);
         camera_pos = from * (1.0f - t) + to * t;
     } else if (mode == 1) {
@@ -1294,7 +1249,7 @@ void WorldMapBase::UpdateFootsteps(f32 dt) {
         SeekVec((struct nuvec_s *)&camera_pos, (struct nuvec_s *)&camera_pos, (struct nuvec_s *)target,
                 i630 != 0 ? g_unk0093a54c * dt : g_unk0093a550 * dt);
         f32 t = NuFdiv(f688, f678);
-        f410 = 1.0f - NuFabs(NuSinApprox_00645000(0x4000 - (i32)(t * -32768.0)));
+        f410 = 1.0f - NuFabs(NuSinApprox(0x4000 - (i32)(t * -32768.0)));
         f410 = f410 * (maps[map].zoom_playback_max - maps[map].zoom_playback_min);
         f410 = WMRecip(f410 + maps[map].zoom_playback_min);
     } else if (mode == 2) {
@@ -1333,18 +1288,19 @@ void WorldMapBase::UpdateCamera(f32 dt) {
             f32 turn = (NuFabs(r) > 1.571f ? NuFabs(r) : 1.571f) * NuFabs(r) / r;
             f658 += turn;
         }
-        f32 angle = f654 + (f658 - f654) * (1.0 - (NuSinApprox_00645000(0x4000 - (i32)(t * -32768.0)) + 1.0) * 0.5);
+        f32 angle = f654 + (f658 - f654) * (1.0 - (NuSinApprox(0x4000 - (i32)(t * -32768.0)) + 1.0) * 0.5);
         i32 a = (i32)(angle * 32768.0 / 3.142f);
         v6a0 = VuVec(0.0f, 0.0f, 0.0f, 1.0f);
-        v6a0.x = NuSinApprox_00645000(a);
-        v6a0.y = NuSinApprox_00645000(a + 0x4000);
+        v6a0.x = NuSinApprox(a);
+        v6a0.y = NuCosApprox(a);
         v660 = v690 + v6a0 * g_unk0093a404;
         VuVec target = v660;
         v6a0 = target - v640;
         WMNormalise(&v6a0);
         f32 step = dt;
         step *= 0.02f;
-        v640 += v6a0 * step;
+        VuVec move = v6a0 * step;
+        NuVecAddInline(&v640.x, &v640.x, &move.x);
         f650 += dt;
     } else if (show_footsteps != 1) {
         return;

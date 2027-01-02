@@ -114,7 +114,8 @@ class WorldMapBase {
     f32 fade_target;                   // 0x3d0
     f32 fade_duration;                 // 0x3d4
     i32 i3d8;                          // 0x3d8
-    u8 pad3dc[0x3e4 - 0x3dc];          //
+    f32 zoom_time;                     // 0x3dc
+    f32 zoom_duration;                 // 0x3e0
     f32 f3e4;                          // 0x3e4
     f32 overlay_target;                // 0x3e8
     f32 overlay_duration;              // 0x3ec

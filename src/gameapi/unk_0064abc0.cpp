@@ -135,7 +135,7 @@ struct __declspec(align(16)) VuVec_64ada0 {
 // The cross product (Mac: VuVec::operator^).
 VuVec_64ada0 VuVec_64ada0::operator^(const VuVec_64ada0 &v) const {
     VuVec_64ada0 r;
-    NuVecCross((struct nuvec_s *)&r, (struct nuvec_s *)this, (struct nuvec_s *)&v);
+    NuVecCrossInline(&r.x, (f32 *)&x, (f32 *)&v.x);
     return r;
 }
 
@@ -735,13 +735,12 @@ void CustomiserInternal::FUN_0064b800(VuVec *pos, VuVec *forward, VuVec *right, 
     right->x = length;
     right->y = 0.0f;
     right->z = -length * slope;
-    NuVecCross((nuvec_s *)&cross, (nuvec_s *)forward, (nuvec_s *)right);
+    NuVecCrossInline(&cross.x, &forward->x, &right->x);
     up->x = cross.x;
     up->y = cross.y;
     up->z = cross.z;
     up->w = cross.w;
-    NuVecNorm((nuvec_s *)up, (nuvec_s *)up);
-    up->w = 1.0f;
+    NuVec4NormInline(&up->x, &up->x);
     if (up->y < 0.0f) {
         right->x *= -1.0;
         right->y *= -1.0;

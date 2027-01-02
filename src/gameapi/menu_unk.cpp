@@ -7,6 +7,13 @@
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
+// Empty and never called, like the debug reports of AIBugPit.cpp.
+void Unk_00695f30(void) {
+}
+
+void Unk_00695f40(void) {
+}
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 extern "C" {
     i32 MenuSFX = -1;
