@@ -770,7 +770,7 @@ i32 ObjHitObj_Flags(GameObject_s *object);
 // from lb1 gameapi/unk_00642690.cpp
 // Throws a part (hat/shield style) from the object, placing it on the matrix
 // of the object's first or second attach node and aiming it by mode.
-static void FUN_0061ae90(char *obj, i32 mode) {
+void FUN_0061ae90(char *obj, i32 mode) {
     Unk642e40Mtx A;
     Unk642e40Mtx B;
     Unk642e40Mtx C;

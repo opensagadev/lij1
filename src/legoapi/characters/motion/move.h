@@ -45,7 +45,8 @@ typedef struct GAMEPAD {           // size 0x60
             u16 allocated : 1; // 0x5a:0 (GamePad_Allocate)
             u16 : 2;           // 0x5a:1
             u16 waggle : 1;    // 0x5a:3 (GAMEPAD_WAGGLE)
-            u16 : 12;          // 0x5a:4
+            u16 forced : 1;    // 0x5a:4
+            u16 : 11;          // 0x5a:5
         };
     }; // 0x5a
 
