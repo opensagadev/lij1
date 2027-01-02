@@ -1,11 +1,22 @@
-// gameapi/edtools/edtoolsall_plain_unk.cpp: ported from lb1.
+// gameapi/edtools/edtoolsall_plain_unk.c: ported from lb1.
 #include "lb1/nu2api/nucore/nustring.h"
-#include "lb1/gameapi/gameapi_types.h"
+
+extern i32 *IndGrassClumpsUsed;
+extern i32 EdgraMaxClumps;
+extern i32 edgra_clumps_used;
+extern i32 edgra_ind_clumps_used;
+extern i32 edgra_page_on[8];
+extern i32 edgra_page_used[8];
+extern i32 g_unk009e3944[8];
+extern i32 g_unk009e3998;
+extern i32 g_unk00a0a48c[8];
+extern i32 edpp_instances_used;
+extern void *edgra_page_scene[8];
 struct nugscn_s;
 void *edbits_base_scene;
 void *unk_00a23778;
 
-extern "C" void SetUnk00a23770(void *value) {
+void SetUnk00a23770(void *value) {
     edbits_base_scene = value;
 }
 
@@ -15,7 +26,7 @@ void Unk_00557880(i32 value) {
     g_unk00a23774 = value;
 }
 
-extern "C" void SetUnk00a23778(void *value) {
+void SetUnk00a23778(void *value) {
     unk_00a23778 = value;
 }
 
@@ -35,18 +46,17 @@ extern PC_EDGRAINDIVIDUAL *IndGrassClumps;
 extern i8 edbits_what_game;
 extern char edbits_level_filename[256];
 
-struct SpecialBuf {
+typedef struct SpecialBuf {
     i32 b[3];
-};
+} SpecialBuf;
+
 struct nuhspecial_s;
 
-extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
+char *NuSpecialGetName(struct nuhspecial_s *sp);
 
-extern "C" int NuStrNICmp(const char *a, const char *b, int n);
+int NuStrNICmp(const char *a, const char *b, int n);
 
-i32 NuGScnNumSpecials(struct nugscn_s *scene);
-
-extern "C" void NuGScnGetSpecial(SpecialBuf *out, struct nugscn_s *scene, i32 idx);
+i32 NuGScnNumSpecials(NUGSCN *scene);
 
 i32 Unk_005578a0(void) {
     return -1;
@@ -65,12 +75,14 @@ i32 Unk_005578d0(void) {
     return 0;
 }
 
-i32 edbitsFindSpecialByName(char *name, struct nugscn_s *scene) {
+i32 edbitsFindSpecialByName(char *name, NUGSCN *scene) {
     if (scene != 0) {
-        for (i32 i = 0; i < NuGScnNumSpecials(scene); i++) {
+        i32 i;
+
+        for (i = 0; i < NuGScnNumSpecials(scene); i++) {
             SpecialBuf special;
-            NuGScnGetSpecial(&special, scene, i);
-            if (NuStrNICmp(NuSpecialGetName((nuhspecial_s *)&special), name, 0x13) == 0) {
+            NuGScnGetSpecial((struct nuhspecial_s *)&special, (NUGSCN *)scene, i);
+            if (NuStrNICmp(NuSpecialGetName((struct nuhspecial_s *)&special), name, 0x13) == 0) {
                 return i;
             }
         }
@@ -149,7 +161,7 @@ PC_EDGRAINDIVIDUAL *GetIndGrassClump(i32 clump, i32 element) {
     return &IndGrassClumps[clump * EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP + element];
 }
 
-struct PC_EDGRACLUMP { // size 0x50
+typedef struct PC_EDGRACLUMP { // size 0x50
     u32 unknown_00;
     i32 element_count;    // 0x04
     NUVEC position;       // 0x08
@@ -174,14 +186,14 @@ struct PC_EDGRACLUMP { // size 0x50
     f32 terrain_offset;   // 0x44
     NUMTX *matrices;      // 0x48
     NUVEC *vector_buffer; // 0x4c
-};
+} PC_EDGRACLUMP;
 
 extern i32 EdgraMaxIndividualClumps;
 extern PC_EDGRACLUMP *GrassClumps;
 
 void NuWindSetup(u8 **mem, i32 unused, i32 arg, i32 count);
 
-extern "C" void NuFadeObjSetup(VARIPTR *buffer, VARIPTR *buffer_end, i32 max_data, i32 max_groups);
+void NuFadeObjSetup(VARIPTR *buffer, VARIPTR *buffer_end, i32 max_data, i32 max_groups);
 
 void edgraSetup(VARIPTR *buffer, VARIPTR *end, i32 clumps, i32 individual_clumps, i32 units_per_clump) {
     EdgraMaxClumps = clumps;
@@ -201,24 +213,24 @@ void edgraSetup(VARIPTR *buffer, VARIPTR *end, i32 clumps, i32 individual_clumps
     NuFadeObjSetup(buffer, end, 0x3000, clumps);
 }
 
-struct EdgraSample {
+typedef struct EdgraSample {
     f32 x;
     f32 y;
     f32 z;
     f32 w;
-};
+} EdgraSample;
 
 extern NUMTX *edgra_page_matrix_stack[8];
 
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-extern "C" f32 NuFsqrt(f32 f);
+f32 NuFsqrt(f32 f);
 
-extern "C" u32 NuRandIntSeeded(u32 *seed);
+u32 NuRandIntSeeded(u32 *seed);
 
-extern "C" f32 NuRandFloatSeeded(u32 *seed);
+f32 NuRandFloatSeeded(u32 *seed);
 
-extern "C" f32 *FUN_00652f00(f32 *out, void *pos);
+f32 *FUN_00652f00(f32 *out, void *pos);
 
 // from saga-pc gameapi/gameliball.cpp (edgraCalculatePage)
 void edgraCalculatePage(i8 page, i32 calculate_vectors) {
@@ -455,17 +467,17 @@ void edgraClumpsReset(void) {
 
 #include "lb1/nu2api/numusic/debris_types.h"
 
-extern "C" void EdFileRead(void *buf, i32 len);
+void EdFileRead(void *buf, i32 len);
 
-extern "C" f32 EdFileReadFloat(void);
+f32 EdFileReadFloat(void);
 
-extern "C" i32 EdFileReadInt(void);
+i32 EdFileReadInt(void);
 
-extern "C" i16 EdFileReadShort(void);
+i16 EdFileReadShort(void);
 
-extern "C" char EdFileReadChar(void);
+char EdFileReadChar(void);
 
-extern "C" u8 EdFileReadUnsignedChar(void);
+u8 EdFileReadUnsignedChar(void);
 
 i32 FindSfxByName(const char *name, i32 n);
 
@@ -816,10 +828,10 @@ void FileLoadSingleEffectType(DEBRIS_INFO *destination, i32 version, i8 category
     }
 }
 
-struct Unk00562be0Entry {
+typedef struct Unk00562be0Entry {
     i32 first;
     char pad[0x54];
-};
+} Unk00562be0Entry;
 
 extern Unk00562be0Entry g_unk009e5998[512];
 extern i32 edpp_page_used[8];

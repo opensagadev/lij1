@@ -454,15 +454,6 @@ void TerrainSetWallDeflectYScale(f32 scale) {
 
 i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 
-// from lb1 gameapi/gamelib/terrain.c
-// Stand-in for 0x54e1b0: the unit's debug report, its print
-// compiled out. The store to its own parameter emits nothing but keeps every
-// call and its arguments.
-static void Unk_0054e1b0(const void *context, ...) {
-    const void **out = &context;
-    *out = 0;
-}
-
 i32 ReadTerrain(unsigned char *base_path, i32 first_group, i16 **buffer, TERRSET *terrain) {
     char path[100];
     TERRAIN_FILE_CHUNK *chunk;
@@ -527,7 +518,7 @@ i32 ReadTerrain(unsigned char *base_path, i32 first_group, i16 **buffer, TERRSET
 
     // Every block covers sixteen terrain cells and therefore seventeen boundary
     // points. The X/Z bounds go in the unused Y of the first four points.
-    for (node = terrain->spatial_nodes; node != NULL; node = ((TERRAIN_SPATIAL_NODE **)node)[-1]) {
+    for (node = (TERRAIN_SPATIAL_NODE *)terrain->spatial_nodes; node != NULL; node = ((TERRAIN_SPATIAL_NODE **)node)[-1]) {
         for (first = 0; first < node->point_count; first += 16) {
             if (node->points[first].y == 2147483648.0f) {
                 continue;
@@ -7351,7 +7342,7 @@ i16 *NewScanHandelFull(NUVEC *position, NUVEC *movement, f32 radius, i32 scan_ty
     scan_min_z -= 0.02f;
     scan_max_x += 0.02f;
     scan_max_z += 0.02f;
-    for (node = CurrentTerrain->spatial_nodes; node != NULL; node = ((TERRAIN_SPATIAL_NODE **)node)[-1]) {
+    for (node = (TERRAIN_SPATIAL_NODE *)CurrentTerrain->spatial_nodes; node != NULL; node = ((TERRAIN_SPATIAL_NODE **)node)[-1]) {
         i32 material[2];
         i32 first;
 
@@ -8885,14 +8876,6 @@ typedef struct TerrSndInfo40 {
     char pad16[0x40 - 0x16];
 } TerrSndInfo40;
 
-typedef struct TerrSndGroup8 {
-    i16 start;
-    i16 count;
-    i32 pad4;
-} TerrSndGroup8;
-
-extern TerrSndInfo40 *g_soundInfo;
-extern TerrSndGroup8 NuSound3Groups[];
 extern i16 NuSound3GroupSampleIds[];
 
 void TerrainForEachSoundId(i32 *list, void (*cb)(i32)) {
@@ -8911,11 +8894,11 @@ void TerrainForEachSoundId(i32 *list, void (*cb)(i32)) {
         list++;
         if (id >= 0) {
             cb(id);
-            g = g_soundInfo[id].group;
+            g = ((TerrSndInfo40 *)g_soundInfo)[id].group;
             if (g != -1) {
-                n = NuSound3Groups[g].count;
+                n = NuSound3Groups[g].sample_count;
                 for (i = 0; i < n; i++) {
-                    cb(NuSound3GroupSampleIds[NuSound3Groups[g].start + i]);
+                    cb(NuSound3GroupSampleIds[NuSound3Groups[g].first_sample + i]);
                 }
             }
         }
@@ -8934,12 +8917,12 @@ void TerrainForSoundId(i32 id, void (*cb)(i32)) {
         return;
     }
     cb(id);
-    g = g_soundInfo[id].group;
+    g = ((TerrSndInfo40 *)g_soundInfo)[id].group;
     if (g == -1) {
         return;
     }
-    n = NuSound3Groups[g].count;
+    n = NuSound3Groups[g].sample_count;
     for (i = 0; i < n; i++) {
-        cb(NuSound3GroupSampleIds[NuSound3Groups[g].start + i]);
+        cb(NuSound3GroupSampleIds[NuSound3Groups[g].first_sample + i]);
     }
 }
