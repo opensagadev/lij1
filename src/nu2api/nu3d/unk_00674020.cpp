@@ -12,6 +12,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk0096efc0 = 4.0f;
+f32 g_unk0096efc4 = 0.7f;
+i32 g_unk0096efc8 = -1;
 
 extern "C" float NuRandFloatSeeded(unsigned int *seed);
 extern "C" NUCAMERA CameraMtx;
@@ -38,9 +41,6 @@ struct Unk00674020Water {
     }
 };
 
-extern f32 g_unk0096efc0;
-extern f32 g_unk0096efc4;
-extern i32 g_unk0096efc8;
 extern f32 PCShaderWaterThetaStep;
 extern Unk00674020Material *g_unk00ad5f20;
 

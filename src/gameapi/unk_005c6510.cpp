@@ -12,6 +12,17 @@
 #include "lb1/nu2api/numath/nufloat.h"
 #include "lb1/gameapi/timer_unk.h"
 #include "lb1/gameapi/anim_unk.h"
+i32 g_unk0093482c = 8;
+i16 g_unk009349f8 = -1;
+i16 g_unk009349fc = -1;
+i16 g_unk00934a00 = -1;
+i16 g_unk00934a04 = -1;
+i16 g_unk00934a08 = -1;
+i16 g_unk00934a0c = -1;
+i16 g_unk00934a10 = -1;
+extern "C" {
+    i16 LEGOACT_MAGNET_WALK_METAL = -1;
+}
 
 // TCS layout, from saga-pc legoapi/actions/movement/climbing.h
 typedef struct climb_slot_s {     // size 0x20
@@ -306,9 +317,6 @@ extern f32 g_unklb1x00960720;
 extern "C" void Climb_SetMagnetAction(GameObject_s *obj);
 i32 RotDiff(u16 current, u16 target);
 u16 SeekRot(u16 current, u16 target, f32 rate);
-extern i16 g_unk00934a04;
-extern i16 g_unk00934a08;
-extern i16 g_unk00934a00;
 extern "C" i32 ZipUpWallShuffleContext;
 extern i32 g_unk00933cec;
 extern "C" i32 LEGOCONTEXT_JUMP;
@@ -485,11 +493,6 @@ try_enter:
 }
 
 extern "C" f32 NuFmod(f32 a, f32 b);
-extern "C" i16 LEGOACT_MAGNET_WALK_METAL;
-extern i16 g_unk00934a04;
-extern i16 g_unk00934a08;
-extern i16 g_unk00934a0c;
-extern i16 g_unk00934a10;
 extern i32 g_unk00935404;
 extern CHEAT_s g_unk009099e8[53];
 f32 AnimSpeedZ(struct CHARACTERMODEL_s *model, i32 animation);
@@ -595,8 +598,6 @@ struct SUIT_s {
 };
 
 extern "C" void Climb_SetMagnetAction(GameObject_s *obj);
-extern i16 g_unk009349fc;
-extern i16 g_unk009349f8;
 extern f32 FRAMETIME;
 i32 ClimbType_Allowed(void *obj, u32 type);
 extern i32 g_unk00960494;
@@ -660,8 +661,6 @@ void FUN_005c7060(GameObject_s *o) {
     o->b9dd = o->contact_material[0];
     (*(nuvec_s *)((u8 *)o + 0x94c)) = o->contact_normal;
 }
-
-extern i16 g_unk009349fc;
 
 f32 AnimSpeedZ(struct CHARACTERMODEL_s *model, i32 animation);
 
@@ -838,7 +837,6 @@ struct ClimbType_s {
 };
 
 extern ClimbType_s ClimbTypes[32];
-extern i32 g_unk0093482c;
 
 void ClimbObject_FindNormal(char *p) {
     u8 *info = *(u8 **)(p + 0x14);

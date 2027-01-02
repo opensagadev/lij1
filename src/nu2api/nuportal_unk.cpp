@@ -9,6 +9,10 @@
 #include "lb1/nu2api/numath/nufloat.h"
 #include "lb1/nu2api/numath/nuplane.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
+i32 g_timeBarEngineColours[10] = {2130706559, 2130738944, 2130739024, 2135981904, 2130706512, 2134917247, 2139029504, 2135949312};
+i32 g_timeBarDefaultColours[16] = {64,       572662336, 17472,   34880,   0x44000040, 0x88000040,  1140868160, -2013231040,
+                                   0x440040, 0x880040,  4473920, 8947776, 1145307200, -2004352960, 1145324608, -2004318144};
+i32 do_InstTree = 1;
 
 enum { NUPORTAL_FLAG_ACTIVE = 1 };
 
@@ -84,8 +88,6 @@ extern "C" void NuFree(void *addr, const char *file, int line);
 
 void AnimationDiagnosticNoOp(void);
 static TbView *g_timeBarTable[16] = {0};
-extern i32 g_timeBarEngineColours[];
-extern i32 g_timeBarDefaultColours[];
 
 #define TB_ALIGN(x) (((x) + 3) & ~3)
 #define TB_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutimebar_gen.cpp"
@@ -611,8 +613,6 @@ struct Unk6efd50Result {
         } bits;
     };
 };
-
-extern i32 do_InstTree;
 
 void NuVisiInstTree(Unk6efd50Result *result, void *scene) {
     i32 enabled = result->instance_tree != 0 && do_InstTree != 0;

@@ -11,6 +11,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk009388b4 = 1.0f;
 static nuhspecial_s snake_hspecials[3] = {0};
 SNAKE_BODY snakebodies[4] = {0};
 
@@ -255,7 +256,6 @@ static void Unk_00641960(NUMTX *m, i32 x, i32 y) {
 }
 
 void SetKillPartMom(NUVEC *momentum);
-extern f32 g_unk009388b4;
 extern AddPartParams Default_ADDPART;
 extern f32 FRAMETIME;
 struct PART_s;

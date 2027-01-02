@@ -17,6 +17,8 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
+f32 g_unk00919068[7] = {17.0f, 25.0f, 30.0f, 35.0f, 44.0f, 59.0f, 68.0f};
+char *SecurityDoor_OutputName = "Opened";
 
 typedef struct SECURITYDOOR_s {
     numtx_s parts[5];
@@ -78,8 +80,6 @@ typedef struct SECURITYDOORPROGRESS_s {
     u32 active[1];  // 0x04
     u32 open[1];    // 0x08
 } SECURITYDOORPROGRESS;
-
-extern char *SecurityDoor_OutputName;
 
 extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
@@ -1346,7 +1346,6 @@ extern i32 g_unk00933c7c;
 extern i32 g_unk00acc660;
 extern f32 DrawRedBrickTime;
 extern "C" u32 GAMEPAD_SPECIAL;
-extern f32 g_unk00919068[7];
 
 f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
 extern "C" void NewRumble(struct nupad_s *pad, f32 strength, i32 frames);

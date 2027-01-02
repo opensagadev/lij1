@@ -9,6 +9,7 @@
 #include "lb1/nu2api/numath/numath_types.h"
 #include <stdio.h>
 #include <string.h>
+extern char g_unk00973910[];
 
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuanim_gen.cpp"
@@ -1628,8 +1629,6 @@ struct QFntLoadResult {
     char pad0[0x24];
     f32 scale;
 };
-
-extern char g_unk00973910[];
 
 QFntLoadResult *FUN_00703b10(const char **path, i32 a, i32 b);
 

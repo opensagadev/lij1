@@ -10,6 +10,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 gizmoerrorlogsize = 2048;
 
 // TCS layout, from saga-pc nu2api/numath/nuang.h
 typedef i32 NUANG;
@@ -774,6 +775,13 @@ extern "C" void *GizmoBufferAlloc(variptr_u *buffer, variptr_u *buffer_end, i32 
 extern GIZMOTYPES *gizmotypes;
 
 typedef ADDGIZMOTYPE *(*REGISTERGIZMOTYPEFN)(i32 type_id);
+ADDGIZMOTYPE Default_ADDGIZMOTYPE = {
+    NULL,
+    NULL,
+    -1,
+    {NULL, NULL, NULL, NULL, NULL, NULL, NULL, (GIZMOGETOUTPUTFN)Unk_005ac850, DefaultGizmo_GetOutputName, DefaultGizmo_GetNumOutputs}};
+i32 GizmoInfoVersion = 4;
+u8 g_unk00933dd0[2][3] = {{0, 127, 255}, {0, 255, 0}};
 
 // from saga legoapi/gizmo/base/gizmo.cpp
 void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end, REGISTERGIZMOTYPEFN *register_gizmo_type_fns, i32 unknown) {
@@ -853,8 +861,6 @@ void RegisterGizmoTypes(variptr_u *buffer, variptr_u *buffer_end, REGISTERGIZMOT
         }
     }
 }
-
-extern i32 gizmoerrorlogsize;
 
 // from saga legoapi/gizmo/base/gizmo_sys.cpp
 GIZMOSYS_s *CreateGizmoSys(void *world, variptr_u *buf, variptr_u *buf_end) {
@@ -1292,7 +1298,6 @@ struct GIZACTIONDEFN_s {
 };
 
 extern "C" GIZACTIONDEFN_s *gizactiondefs;
-extern i32 GizmoInfoVersion;
 extern "C" i32 gizspecial_gizmotype_id;
 
 // from saga-pc legoapi/gizmo.cpp

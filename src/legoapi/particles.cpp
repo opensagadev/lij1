@@ -13,6 +13,19 @@
 #include "lb1/nu2api/numath/nutrig.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00939920 = -1;
+i32 g_unk00939924 = -1;
+i32 g_unk00939928 = -1;
+i32 g_unk0093992c = -1;
+i32 g_unk00939930 = -1;
+i32 g_unk00939934 = -1;
+i32 g_unk00939938 = -1;
+i32 g_unk0093993c = -1;
+i32 g_unk00939940 = -1;
+i32 g_unk00939944 = -1;
+i32 g_unk00939948 = -1;
+i32 g_unk0093994c = -1;
+i32 g_unk00939950 = -1;
 i32 DEBPAGE_GENERAL = -1;
 i32 DEBPAGE_CHARACTER = -1;
 i32 DEBPAGE_AREA = -1;

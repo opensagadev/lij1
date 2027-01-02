@@ -3,6 +3,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk0093273c = 0;
 
 struct Unk_lb1x005934a0_s {
     u8 flag; // 0x0

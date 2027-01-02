@@ -4,6 +4,14 @@
 #include "lb1/gameapi/gameapi_types.h"
 #include <stddef.h>
 #include <stdio.h>
+f32 g_unk00966b44 = 6.0f;
+f32 g_unk00966b60 = 0.715f;
+f32 g_unk00966b64 = -0.666f;
+f32 g_unk00966b68 = 0.6f;
+f32 g_unk00938d14 = 0.035f;
+f32 g_unk00938d24 = -0.5f;
+f32 g_unk00966b88 = 0.5f;
+f32 g_unk00966b8c = -0.425f;
 
 struct Unk0064cdd0Entry {
     char pad0[0xc];
@@ -579,7 +587,6 @@ int FUN_006235b0(u8 *p) {
     return n;
 }
 
-extern f32 g_unk00938d24;
 extern i16 *g_unk00a902b4;
 extern "C" char **TTab;
 extern i16 *g_unk00a902bc;
@@ -653,7 +660,6 @@ extern i16 *g_unk00a95834;
 extern i32 g_pcStringsInit;
 void PCInitStrings(void);
 extern const char *g_pcStringTable[40];
-extern f32 g_unk00966b8c;
 extern f32 MENUDY;
 extern i32 g_unk00ad1a10;
 extern i32 menu_flash;
@@ -668,7 +674,6 @@ extern u8 MENUENTRYR;
 extern u8 MENUENTRYG;
 extern u8 MENUENTRYB;
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue);
-extern f32 g_unk00966b88;
 extern f32 MenuTextScale;
 struct Unk432ff0Stage;
 
@@ -764,18 +769,14 @@ i32 NuRndrBeginScene(i32);
 extern i32 g_unk00ad12bc;
 extern i32 g_unk00ad12b8;
 extern struct TIMER_s g_unk00a90c38;
-extern f32 g_unk00966b68;
 i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y, f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                              nuhspecial_s *special, i32 rotate_order);
-extern f32 g_unk00966b60;
-extern f32 g_unk00966b64;
 
 extern i32 g_unk0096772c;
 extern Unk0064cdd0Entry *g_unk00ad23cc;
 extern f32 g_unk00ad127c;
 void FUN_0064e720(Obj64e720 *o, f32 a, f32 b);
 extern f32 g_unk00ad1258;
-extern f32 g_unk00966b44;
 
 struct STATUSPACKET_s {
     void *lsw_packet;
@@ -1122,7 +1123,6 @@ struct HUBMINIKITPIECE_s {
     u8 direction_index; // 0x67
 };
 
-extern f32 g_unk00938d14;
 extern f32 PANEL3DMULX;
 extern f32 PANEL3DMULY;
 extern StatusMiniKitCache64 g_unk00ad15b0[10];

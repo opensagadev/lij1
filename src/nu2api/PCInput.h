@@ -92,7 +92,7 @@ typedef struct GRAPHICS_ADAPTER_IDENTIFIER { // size 0x44c
 
 typedef struct TEXT_INPUT_LABELS TEXT_INPUT_LABELS;
 
-struct TEXT_INPUT_LABELS { // size 0xc0
+struct TEXT_INPUT_LABELS { // size 0xe0
 
     union { // size 0x94
         char *initializer_names[37];
@@ -114,6 +114,8 @@ struct TEXT_INPUT_LABELS { // size 0xc0
     char *hat_names[3];          // 0xac
     char *hat_format;            // 0xb8
     char *fallback_name;         // 0xbc
+    char *messages[4];           // 0xc0
+    char *pov_names[4];          // 0xd0
 };
 
 #ifdef __cplusplus

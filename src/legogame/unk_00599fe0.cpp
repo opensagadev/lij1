@@ -11,6 +11,7 @@
 #include "lb1/gameapi/timer_unk.h"
 #include "lb1/gameapi/gamepads_unk.h"
 #include "lb1/nu2api/nucore/nustring.h"
+
 struct Unklb1x_5a7_210Obj;
 
 typedef struct TECHNO_s {
@@ -268,17 +269,27 @@ struct TechnoConfigSlot {
 };
 
 struct TechnoConfigView {
-    u8 pad0[0xc - 0x0];
-    i16 animation; // 0x0c
-    u8 flags;      // 0x0e
-    u8 padf[0x12 - 0xf];
+    nuvec_s ground_position; // 0x00
+    i16 animation;           // 0x0c
+    u8 flags;                // 0x0e
+    i8 movement;             // 0x0f
+    i8 plat_type;            // 0x10
+    u8 pad11;
     i16 pulse_object; // 0x12
-    u8 pad14[0x16 - 0x14];
+    i16 s14;
     i16 rest_angle;            // 0x16
     TechnoConfigSlot slots[6]; // 0x18
+    char *sfx_name_90;
+    char *sfx_name_94;
+    i16 sfx_98;
+    i16 sfx_9a;
 };
 
-extern char *g_unk00933234;
+extern TechnoConfigView g_unk00933238;
+char *g_unk00933234 = (char *)&g_unk00933238;
+TechnoConfigView g_unk00933238 = {
+    {0.0f, 0.0f, 0.0f}, -1, 0, -1, 0, 0, -1, -1, 0, {{-1}, {-1}, {-1}, {-1}, {-1}, {-1, 9}}, NULL, NULL, -1, -1};
+
 extern f32 FRAMETIME;
 i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *mtx);
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *special, numtx_s *mtx, f32 alpha);
@@ -530,8 +541,6 @@ void PlaySfxById(i32 sfx_id, nuvec_s *position);
 i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
 extern f32 FRAMETIME;
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32);
-
-extern char *g_unk00933234;
 
 // from lb1 gameapi/unk_005a63c0.cpp
 i32 FUN_0059a1c0(Unk5a7970Obj *obj, i32 anim, f32 *out) {

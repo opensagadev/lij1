@@ -18,6 +18,28 @@
 #include "lb1/gameapi/area_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    i32 obstacle_gizmotype_id = -1;
+}
+f32 g_unk009336a8 = 0.01f;
+char *g_unk009336ac[6] = {"Play Once", "Open/Close", "Looping", "Play Once Then Reset", "Open/Close(Instant Reverse)"};
+char *g_unk009336c4[9] = {"AutoStart",   "Proximity", "ProximityGround",      "No Trigger",
+                          "Techno Only", "In Box",    "In Box and on ground", "Push Only"};
+
+void GizObstacleUpdate_AutoStart(struct gizobstacle_s *);
+void GizObstacleUpdate_Proximity(struct GIZOBSTACLE_s *);
+void GizObstacleUpdate_NoTrigger(struct GIZOBSTACLE_s *);
+void Unk_005a9350(void);
+void Unk_005a9360(void);
+
+void (*GizObstacleUpdateFns[8])(GIZOBSTACLE *obstacle) = {(void (*)(GIZOBSTACLE *))GizObstacleUpdate_AutoStart,
+                                                          GizObstacleUpdate_Proximity,
+                                                          GizObstacleUpdate_Proximity,
+                                                          GizObstacleUpdate_NoTrigger,
+                                                          (void (*)(GIZOBSTACLE *))Unk_005a9350,
+                                                          GizObstacleUpdate_Proximity,
+                                                          GizObstacleUpdate_Proximity,
+                                                          (void (*)(GIZOBSTACLE *))Unk_005a9360};
 
 i32 GameAnimSet_Stop(GAMEANIMSET_s *parts);
 
@@ -878,9 +900,7 @@ void GizObstacle_ShakeUnk005a9370(void) {
     GameCam_NewShake(g_unk00933024, 1.0f, 1.0f, 1.0f);
 }
 
-extern i32 obstacle_gizmotype_id;
 GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name);
-extern void (*GizObstacleUpdateFns[8])(GIZOBSTACLE *obstacle);
 void AddShoveObject(nuhspecial_s *special, i16 platform_id);
 extern "C" void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32);
 extern "C" i32 IsSfxLooping(i32 id);

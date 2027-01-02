@@ -4,6 +4,7 @@
 
 #include "lb1/nu2api/nucore/nuapi_unk.h"
 #include "lb1/nu2api/nucore/numem.h"
+int nuapi_padrec_buffersize = 0x500000;
 
 void NuTimeGetTicksPS(u32 *low, u32 *high);
 
@@ -94,7 +95,6 @@ f32 NuTimeScanlines(NUTIME *t) {
 }
 
 extern i32 nuapi_forced_frame_time;
-extern int nuapi_padrec_buffersize;
 
 // from lb1 nu2api/nucore/nuapi.cpp
 // The whole struct, for the memset (its fields are declared above).

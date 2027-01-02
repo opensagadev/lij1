@@ -3,6 +3,18 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk0093a0e4 = 0.4f;
+f32 g_unk0093a0e8 = 0.7f;
+i32 flock_gizmotype_id = -1;
+
+void GizFlock_Config_anim_speed(struct nufpar_s *);
+
+struct NUFPCOMJMP {
+    char *keyword;
+    void (*callback)(struct nufpar_s *parser);
+};
+
+NUFPCOMJMP g_unk0093a198[2] = {{"anim_speed", GizFlock_Config_anim_speed}, {0}};
 
 struct Unk663db0Entry {
     void *key;
@@ -494,9 +506,7 @@ void PlaySfxById(i32 sfx_id, nuvec_s *position);
 f32 SeekLinearF(f32 current, f32 target, f32 rate);
 void GizObstacle_SetTechnoControlled(GIZOBSTACLE_s *obstacle, f32 amount);
 f32 NuFmax(f32 a, f32 b);
-extern f32 g_unk0093a0e4;
 void ConstantRumble(GameObject_s *obj, f32 a, f32 b);
-extern f32 g_unk0093a0e8;
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 a, f32 b, f32 c);
 extern GAMECAMERA_s *GameCam;
 extern u32 g_unk00933134;
@@ -1080,7 +1090,6 @@ struct sGizFlockAntinode *GizFlock_FindAntinodeByName(char *name) {
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
 i32 NuFParPushCom(NUFPAR *parser, void *commands);
-extern void *g_unk0093a198[4];
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParGetWord(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);

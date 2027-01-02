@@ -16,6 +16,7 @@
 #include <stddef.h>
 #include <string.h>
 #include "lb1/nu2api/nu3d/nuspecial.h"
+f32 g_unk009360b8 = -0.001f;
 
 struct PUSHBOUNDS {
     nuvec_s min;
@@ -439,7 +440,6 @@ void EvalAnim(nuhspecial_s *special, f32 frame, numtx_s *matrix, i32 flags);
 numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
 void PushBlock_ActivateUnk005eba40(WORLDINFO_s *world, PUSHBLOCK *block, i32 index);
 static f32 g_unk009360bc = -0.006f;
-extern f32 g_unk009360b8;
 void PlatOnOff(i32 index, i32 enabled);
 void NewTerrPlatformsOff(void);
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);

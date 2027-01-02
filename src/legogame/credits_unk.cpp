@@ -13,6 +13,22 @@
 #include "lb1/nu2api/numath/nurand.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00914660 = 1.0f;
+f32 g_unk00914664 = 0.5f;
+nuvec_s g_unk00914668 = {0.0f, 4.0f};
+nuvec_s g_unk00914674 = {0.0f, 3.0f, 5.0f};
+nuvec_s g_unk00914680 = {0.0f, 0.0f, 2.5f};
+f32 g_unk0091468c = 3.0f;
+nuvec_s g_unk00914690 = {0.0f, 0.0f, -0.125f};
+f32 g_unk0091469c = 1.0f;
+f32 g_unk009146a0 = -0.15f;
+volatile i32 g_unk009146a4 = 1;
+i32 g_unk009146a8 = 1;
+f32 g_unk009146ac = 20.0f;
+f32 g_unk009146b0 = 45.0f;
+i32 g_unk009146b4 = 1;
+f32 g_unk009146b8 = 0.745f;
+f32 g_unk009146bc = 0.4f;
 
 extern f32 LevTime[16];
 
@@ -1159,6 +1175,661 @@ struct nugscn_s;
 
 typedef struct nufpar_s NUFPAR;
 
+struct LEVELDATA_s;
+
+struct nufpcomjmp_s {
+    char *name;
+    void (*fn)(nufpar_s *fpar);
+};
+
+void LC_BL_max_tightropes(struct nufpar_s *);
+void LC_BL_max_signals(struct nufpar_s *);
+void LC_BL_max_levers(struct nufpar_s *);
+void LC_BL_max_technos(struct nufpar_s *);
+void LC_BL_max_zipups(struct nufpar_s *);
+void LC_BL_max_grapples(struct nufpar_s *);
+void LC_BL_max_obstacles(struct nufpar_s *);
+void LC_BL_max_obstacle_objects(struct nufpar_s *);
+void LC_BL_maxdig(struct nufpar_s *);
+void LC_BL_maxdig_objects(struct nufpar_s *);
+void LC_BL_max_turrets(struct nufpar_s *);
+void LC_BL_max_buildits(struct nufpar_s *);
+void LC_BL_max_buildit_objects(struct nufpar_s *);
+void LC_BL_max_spinneranim_objs(struct nufpar_s *);
+void LC_BL_max_shards(struct nufpar_s *);
+void LC_BL_max_spinners(struct nufpar_s *);
+void LC_BL_max_minicuts(struct nufpar_s *);
+void LC_BL_max_minicutParts(struct nufpar_s *);
+void LC_BL_max_gizmoblowuptypes(struct nufpar_s *);
+void LC_BL_max_gizmoblowups(struct nufpar_s *);
+void LC_BL_max_climb_objects(struct nufpar_s *);
+void LC_BL_max_attractos(struct nufpar_s *);
+void LC_BL_max_timers(struct nufpar_s *);
+void LC_BL_max_ledges(struct nufpar_s *);
+void LC_BL_max_securitydoors(struct nufpar_s *);
+void LC_BL_max_tubes(struct nufpar_s *);
+void LC_BL_max_pickups(struct nufpar_s *);
+void LC_BL_max_gameantinodes(struct nufpar_s *);
+void LC_BL_max_gizpanels(struct nufpar_s *);
+void LC_BL_max_force(struct nufpar_s *);
+void LC_BL_max_force_objects(struct nufpar_s *);
+void LC_BL_max_pushblocks(struct nufpar_s *);
+void LC_BL_max_pushblock_endpos(struct nufpar_s *);
+void LC_BL_max_gizspecials(struct nufpar_s *);
+void LC_BL_max_doors(struct nufpar_s *);
+void LC_BL_max_teleports(struct nufpar_s *);
+void LC_BL_max_puzzles(struct nufpar_s *);
+void LC_BL_max_gizrandoms(struct nufpar_s *);
+void LC_BL_max_torpmachines(struct nufpar_s *);
+void LC_BL_max_plugs(struct nufpar_s *);
+void LC_BL_max_bombgen_objects(struct nufpar_s *);
+void LC_BL_max_bombgens(struct nufpar_s *);
+void LC_BL_max_railcreatures(struct nufpar_s *);
+void LC_BL_max_whippers(struct nufpar_s *);
+void LC_BL_max_flocks(struct nufpar_s *);
+void LC_BL_max_flock_creatures(struct nufpar_s *);
+void LC_BL_max_flock_antinodes(struct nufpar_s *);
+void LC_BL_max_dynamic_flocks(struct nufpar_s *);
+void LC_BL_max_dynamic_flock_creatures(struct nufpar_s *);
+void LC_BL_max_dynamic_flock_antinodes(struct nufpar_s *);
+void LC_BL_flock_extras(struct nufpar_s *);
+void LC_BL_wind_speed(struct nufpar_s *);
+void LC_BL_wind_size(struct nufpar_s *);
+
+nufpcomjmp_s g_unk009146c0[54] = {{"max_tightropes", LC_BL_max_tightropes},
+                                  {"max_signals", LC_BL_max_signals},
+                                  {"max_levers", LC_BL_max_levers},
+                                  {"max_technos", LC_BL_max_technos},
+                                  {"max_zipups", LC_BL_max_zipups},
+                                  {"max_grapples", LC_BL_max_grapples},
+                                  {"max_obstacles", LC_BL_max_obstacles},
+                                  {"max_obstacle_objects", LC_BL_max_obstacle_objects},
+                                  {"maxdig", LC_BL_maxdig},
+                                  {"maxdig_objects", LC_BL_maxdig_objects},
+                                  {"max_turrets", LC_BL_max_turrets},
+                                  {"max_buildits", LC_BL_max_buildits},
+                                  {"max_buildit_objects", LC_BL_max_buildit_objects},
+                                  {"max_spinneranim_objs", LC_BL_max_spinneranim_objs},
+                                  {"max_shards", LC_BL_max_shards},
+                                  {"max_spinners", LC_BL_max_spinners},
+                                  {"max_minicuts", LC_BL_max_minicuts},
+                                  {"max_minicut_stages", LC_BL_max_minicutParts},
+                                  {"maxgizmoblowuptypes", LC_BL_max_gizmoblowuptypes},
+                                  {"maxgizmoblowups", LC_BL_max_gizmoblowups},
+                                  {"max_climb_objects", LC_BL_max_climb_objects},
+                                  {"max_attractos", LC_BL_max_attractos},
+                                  {"max_timers", LC_BL_max_timers},
+                                  {"max_ledges", LC_BL_max_ledges},
+                                  {"max_securitydoors", LC_BL_max_securitydoors},
+                                  {"max_tubes", LC_BL_max_tubes},
+                                  {"max_pickups", LC_BL_max_pickups},
+                                  {"max_gameantinodes", LC_BL_max_gameantinodes},
+                                  {"max_gizpanels", LC_BL_max_gizpanels},
+                                  {"max_force", LC_BL_max_force},
+                                  {"max_force_objects", LC_BL_max_force_objects},
+                                  {"max_pushblocks", LC_BL_max_pushblocks},
+                                  {"max_pushblock_endpos", LC_BL_max_pushblock_endpos},
+                                  {"max_gizspecials", LC_BL_max_gizspecials},
+                                  {"max_doors", LC_BL_max_doors},
+                                  {"max_teleports", LC_BL_max_teleports},
+                                  {"max_puzzles", LC_BL_max_puzzles},
+                                  {"max_gizrandoms", LC_BL_max_gizrandoms},
+                                  {"max_torpmachines", LC_BL_max_torpmachines},
+                                  {"max_plugs", LC_BL_max_plugs},
+                                  {"max_bombgen_objects", LC_BL_max_bombgen_objects},
+                                  {"max_bombgens", LC_BL_max_bombgens},
+                                  {"max_railcreatures", LC_BL_max_railcreatures},
+                                  {"max_whippers", LC_BL_max_whippers},
+                                  {"max_flocks", LC_BL_max_flocks},
+                                  {"max_flock_creatures", LC_BL_max_flock_creatures},
+                                  {"max_flock_antinodes", LC_BL_max_flock_antinodes},
+                                  {"max_dynamic_flocks", LC_BL_max_dynamic_flocks},
+                                  {"max_dynamic_flock_creatures", LC_BL_max_dynamic_flock_creatures},
+                                  {"max_dynamic_flock_antinodes", LC_BL_max_dynamic_flock_antinodes},
+                                  {"flock_extras", LC_BL_flock_extras},
+                                  {"windspeed", LC_BL_wind_speed},
+                                  {"windsize", LC_BL_wind_size},
+                                  {0}};
+f32 g_unk00914870 = 2.5f;
+f32 g_unk00914874 = 1.0f;
+
+typedef void (*LEVELFIXUPFN)(void);
+
+typedef struct LEVELFIXUP { // size 0x30
+    char *name;             // 0x00
+    LEVELDATA_s **level;    // 0x04
+    LEVELFIXUPFN fns[10];   // 0x08
+} LEVELFIXUP;
+
+extern LEVELDATA_s *BatcaveLevelE;
+void FUN_00494630(struct WORLDINFO_s *, i32);
+void FUN_0049be60(struct WORLDINFO_s *);
+void FUN_0049c470(void);
+void FUN_0049c750(void);
+void Hub_Draw3D(struct WORLDINFO_s *);
+void Hub_DrawPanel(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3858;
+extern LEVELDATA_s *g_unk009c385c;
+struct GameFnLevelFull;
+struct Unk0042cdc0Level;
+extern GameFnLevelFull *g_unk009c3860;
+extern LEVELDATA_s *g_unk009c3864;
+extern LEVELDATA_s *g_unk009c3868;
+void FUN_0050af30(struct WORLDINFO_s *);
+void FUN_0050af80(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c386c;
+void FUN_0050b080(struct WORLDINFO_s *);
+void FUN_0050b0d0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3870;
+extern LEVELDATA_s *g_unk009c3874;
+void FUN_0050b130(struct WORLDINFO_s *);
+void FUN_0050b1a0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3878;
+extern LEVELDATA_s *g_unk009c387c;
+extern LEVELDATA_s *g_unk009c3880;
+extern "C" LEVELDATA *g_unk009c3884;
+extern LEVELDATA_s *g_unk009c3888;
+void FUN_0050b450(struct WORLDINFO_s *);
+void FUN_0050b4f0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c389c;
+extern LEVELDATA_s *g_unk009c38a0;
+void FUN_0050cff0(struct WORLDINFO_s *);
+void FUN_0050d590(struct WORLDINFO_s *);
+void FUN_0050daa0(struct WORLDINFO_s *);
+void FUN_0050e280(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c38a4;
+void FUN_0050bb10(struct WORLDINFO_s *);
+void FUN_0050bb30(struct WORLDINFO_s *);
+extern Unk0042cdc0Level *g_unk009c38a8;
+extern LEVELDATA_s *g_unk009c38ac;
+void FUN_0050bcc0(struct WORLDINFO_s *);
+void FUN_0050bdb0(struct WORLDINFO_s *);
+void FUN_0050bee0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c38b0;
+void FUN_0050c270(void);
+void FUN_0050c290(struct WORLDINFO_s *);
+void FUN_0050c5f0(struct WORLDINFO_s *);
+void Unk_0050cb00(void);
+extern LEVELDATA_s *g_unk009c38b4;
+void FUN_0050cce0(struct WORLDINFO_s *);
+void FUN_0050cd40(struct WORLDINFO_s *);
+extern struct LEVELDATA_s *g_unk009c38b8;
+void FUN_0050cef0(struct WORLDINFO_s *);
+void FUN_0050cf30(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c38bc;
+void FUN_005131d0(struct WORLDINFO_s *);
+void FUN_005133d0(void);
+void FUN_00513600(struct WORLDINFO_s *);
+void FUN_00513980(void);
+extern LEVELDATA_s *g_unk009c38c0;
+void FUN_005139e0(struct WORLDINFO_s *);
+void FUN_00513a30(void);
+extern LEVELDATA_s *g_unk009c38d4;
+extern LEVELDATA_s *g_unk009c38d8;
+void FUN_0050e5d0(struct WORLDINFO_s *);
+void FUN_0050e7d0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c38dc;
+extern void *g_unk009c38e0;
+void Unk_0050e950(void);
+void FUN_0050e960(struct WORLDINFO_s *);
+void FUN_0050eaf0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c388c;
+void FUN_0050b790(struct WORLDINFO_s *, union variptr_u *, union variptr_u *);
+void FUN_0050b7c0(struct WORLDINFO_s *);
+void FUN_0050b7e0(struct WORLDINFO_s *);
+void FUN_0050b880(struct WORLDINFO_s *);
+void Unk_0050b9b0(void);
+void FUN_0050b9c0(struct WORLDINFO_s *);
+void FUN_0050b9f0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3894;
+extern LEVELDATA_s *g_unk009c3890;
+void FUN_0050ba60(struct WORLDINFO_s *, union variptr_u *, union variptr_u *);
+void FUN_0050ba90(struct WORLDINFO_s *);
+void FUN_0050bab0(struct WORLDINFO_s *);
+void FUN_0050bad0(struct WORLDINFO_s *);
+void FUN_0050baf0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3898;
+void FUN_0050ba10(struct WORLDINFO_s *);
+void FUN_0050ba40(struct WORLDINFO_s *);
+void Unk_0050b9e0(void);
+extern LEVELDATA_s *g_unk009c38c4;
+void FUN_00513c40(struct WORLDINFO_s *, union variptr_u *, union variptr_u *);
+void FUN_00513c70(struct WORLDINFO_s *);
+void FUN_00513c90(struct WORLDINFO_s *);
+void FUN_00513cb0(struct WORLDINFO_s *);
+void FUN_00513cd0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c38c8;
+extern LEVELDATA_s *g_unk009c38cc;
+void FUN_00513d80(struct WORLDINFO_s *, union variptr_u *, union variptr_u *);
+void FUN_00513db0(struct WORLDINFO_s *);
+void FUN_00513dd0(struct WORLDINFO_s *);
+void FUN_00513df0(struct WORLDINFO_s *);
+void FUN_00513e10(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c38d0;
+void FUN_00513e30(struct WORLDINFO_s *);
+void FUN_00513e90(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c38e4;
+void Unk_005109e0(void);
+void FUN_005109f0(struct WORLDINFO_s *);
+void FUN_005110d0(struct WORLDINFO_s *);
+void FUN_00511980(void);
+void FUN_00511b30(void);
+void FUN_00511d80(void);
+extern LEVELDATA_s *g_unk009c38e8;
+void Unk_00511dc0(void);
+void FUN_00511dd0(struct WORLDINFO_s *);
+void FUN_00512580(struct WORLDINFO_s *);
+void FUN_00512e30(void);
+void FUN_00512fe0(void);
+void FUN_00513190(void);
+extern LEVELDATA_s *g_unk009c38ec;
+extern LEVELDATA_s *g_unk009c38f0;
+void FUN_0050e4a0(struct WORLDINFO_s *);
+void FUN_0050e4f0(void);
+extern GameFnLevelFull *g_unk009c38f4;
+void FUN_00509330(struct WORLDINFO_s *);
+void FUN_00509370(struct WORLDINFO_s *);
+extern GameFnLevelFull *g_unk009c38f8;
+extern LEVELDATA_s *g_unk009c38fc;
+void FUN_00509400(struct WORLDINFO_s *, union variptr_u *, union variptr_u *);
+void FUN_00509430(struct WORLDINFO_s *);
+void FUN_00509450(struct WORLDINFO_s *);
+void FUN_005094d0(struct WORLDINFO_s *);
+void FUN_00509570(struct WORLDINFO_s *);
+void FUN_00509590(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3900;
+void FUN_005095b0(struct WORLDINFO_s *);
+void FUN_00509640(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3904;
+extern LEVELDATA_s *g_unk009c3908;
+void FUN_00507300(struct WORLDINFO_s *);
+void FUN_005074b0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c390c;
+void FUN_005074e0(struct WORLDINFO_s *);
+void FUN_00507690(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3910;
+void FUN_005076c0(struct WORLDINFO_s *);
+void FUN_00507ac0(struct WORLDINFO_s *);
+void FUN_00507b10(struct WORLDINFO_s *);
+void FUN_00507c00(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3914;
+extern LEVELDATA_s *g_unk009c3918;
+extern LEVELDATA_s *g_unk009c3920;
+void FUN_005083d0(struct WORLDINFO_s *);
+void FUN_00508500(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3924;
+void FUN_00508660(struct WORLDINFO_s *);
+void FUN_00508910(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3928;
+void FUN_00508ef0(struct WORLDINFO_s *);
+void FUN_00508fb0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c392c;
+void FUN_00509020(struct WORLDINFO_s *);
+void FUN_005090f0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3944;
+void FUN_00509850(struct WORLDINFO_s *);
+void FUN_005098c0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3948;
+void FUN_00509be0(struct WORLDINFO_s *);
+void FUN_00509ff0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c394c;
+extern LEVELDATA_s *g_unk009c3930;
+void FUN_0050a940(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3934;
+void FUN_0050aa40(struct WORLDINFO_s *, union variptr_u *, union variptr_u *);
+void FUN_0050aa70(struct WORLDINFO_s *);
+void FUN_0050aab0(struct WORLDINFO_s *);
+void FUN_0050ab30(struct WORLDINFO_s *);
+void FUN_0050ab50(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3938;
+extern LEVELDATA_s *g_unk009c393c;
+extern LEVELDATA_s *g_unk009c3940;
+extern LEVELDATA_s *g_unk009c395c;
+void FUN_0050ab70(struct WORLDINFO_s *, union variptr_u *, union variptr_u *);
+void FUN_0050aba0(struct WORLDINFO_s *);
+void FUN_0050abc0(struct WORLDINFO_s *);
+void FUN_0050abe0(struct WORLDINFO_s *);
+void FUN_0050ac00(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3960;
+void FUN_0050ac20(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3964;
+void FUN_0050ac40(struct WORLDINFO_s *, union variptr_u *, union variptr_u *);
+void FUN_0050ac70(struct WORLDINFO_s *);
+void FUN_0050ac90(struct WORLDINFO_s *);
+void FUN_0050acb0(struct WORLDINFO_s *);
+void FUN_0050acd0(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3950;
+extern LEVELDATA_s *g_unk009c3954;
+void FUN_0050cb10(struct WORLDINFO_s *);
+void FUN_0050cbb0(struct WORLDINFO_s *);
+void FUN_0050cc20(struct WORLDINFO_s *);
+extern LEVELDATA_s *g_unk009c3958;
+
+LEVELFIXUP g_unk00914878[69] = {
+    {"hub_a",
+     &BatcaveLevelE,
+     {(LEVELFIXUPFN)FUN_00494630, (LEVELFIXUPFN)FUN_0049be60, FUN_0049c470, NULL, FUN_0049c750, NULL, (LEVELFIXUPFN)Hub_Draw3D,
+      (LEVELFIXUPFN)Hub_DrawPanel}},
+    {"hub_a",
+     &g_unk009c3858,
+     {(LEVELFIXUPFN)FUN_00494630, (LEVELFIXUPFN)FUN_0049be60, FUN_0049c470, NULL, FUN_0049c750, NULL, (LEVELFIXUPFN)Hub_Draw3D,
+      (LEVELFIXUPFN)Hub_DrawPanel}},
+    {"hub_b",
+     &g_unk009c385c,
+     {(LEVELFIXUPFN)FUN_00494630, (LEVELFIXUPFN)FUN_0049be60, FUN_0049c470, NULL, FUN_0049c750, NULL, (LEVELFIXUPFN)Hub_Draw3D,
+      (LEVELFIXUPFN)Hub_DrawPanel}},
+    {"hub_d",
+     (LEVELDATA_s **)&g_unk009c3860,
+     {(LEVELFIXUPFN)FUN_00494630, (LEVELFIXUPFN)FUN_0049be60, FUN_0049c470, NULL, FUN_0049c750, NULL, (LEVELFIXUPFN)Hub_Draw3D,
+      (LEVELFIXUPFN)Hub_DrawPanel}},
+    {"losttemple_a", &g_unk009c3864},
+    {"losttemple_b", &g_unk009c3868, {NULL, NULL, (LEVELFIXUPFN)FUN_0050af30, NULL, (LEVELFIXUPFN)FUN_0050af80}},
+    {"losttemple_d", &g_unk009c386c, {NULL, NULL, (LEVELFIXUPFN)FUN_0050b080, NULL, (LEVELFIXUPFN)FUN_0050b0d0}},
+    {"losttemple_e", &g_unk009c3870},
+    {"losttemple_f", &g_unk009c3874, {NULL, NULL, (LEVELFIXUPFN)FUN_0050b130, NULL, (LEVELFIXUPFN)FUN_0050b1a0}},
+    {"losttemple_g", &g_unk009c3878},
+    {"losttemple_outrowin", &g_unk009c387c},
+    {"losttemple_outrolose", &g_unk009c3880},
+    {"losttemple_status", &g_unk009c3884},
+    {"CafeRaven_a", &g_unk009c3888, {NULL, (LEVELFIXUPFN)FUN_0050b450, NULL, NULL, (LEVELFIXUPFN)FUN_0050b4f0}},
+    {"cairostreets_b", &g_unk009c389c},
+    {"cairostreets_e",
+     &g_unk009c38a0,
+     {NULL, (LEVELFIXUPFN)FUN_0050cff0, (LEVELFIXUPFN)FUN_0050d590, NULL, (LEVELFIXUPFN)FUN_0050daa0, NULL, (LEVELFIXUPFN)FUN_0050e280}},
+    {"rescuetheark_a", &g_unk009c38a4, {NULL, NULL, (LEVELFIXUPFN)FUN_0050bb10, NULL, (LEVELFIXUPFN)FUN_0050bb30}},
+    {"rescuetheark_b", (LEVELDATA_s **)&g_unk009c38a8},
+    {"rescuetheark_c", &g_unk009c38ac, {NULL, (LEVELFIXUPFN)FUN_0050bcc0, (LEVELFIXUPFN)FUN_0050bdb0, NULL, (LEVELFIXUPFN)FUN_0050bee0}},
+    {"rescuetheark_d",
+     &g_unk009c38b0,
+     {NULL, FUN_0050c270, (LEVELFIXUPFN)FUN_0050c290, NULL, (LEVELFIXUPFN)FUN_0050c5f0, NULL, NULL, Unk_0050cb00}},
+    {"openingtheark_a", &g_unk009c38b4, {NULL, NULL, (LEVELFIXUPFN)FUN_0050cce0, NULL, (LEVELFIXUPFN)FUN_0050cd40}},
+    {"openingtheark_b", &g_unk009c38b8, {NULL, NULL, (LEVELFIXUPFN)FUN_0050cef0, NULL, (LEVELFIXUPFN)FUN_0050cf30}},
+    {"shanghaishowdown_a",
+     (LEVELDATA_s **)&g_unk009c38bc,
+     {NULL, NULL, (LEVELFIXUPFN)FUN_005131d0, NULL, FUN_005133d0, NULL, (LEVELFIXUPFN)FUN_00513600, FUN_00513980}},
+    {"shanghaishowdown_d", &g_unk009c38c0, {NULL, NULL, (LEVELFIXUPFN)FUN_005139e0, NULL, FUN_00513a30}},
+    {"BattleOnTheBridge_midtroWin", &g_unk009c38d4},
+    {"BattleOnTheBridge_A", &g_unk009c38d8, {NULL, NULL, (LEVELFIXUPFN)FUN_0050e5d0, NULL, (LEVELFIXUPFN)FUN_0050e7d0}},
+    {"BattleOnTheBridge_B", &g_unk009c38dc},
+    {"BattleOnTheBridge_E",
+     (LEVELDATA_s **)&g_unk009c38e0,
+     {NULL, Unk_0050e950, (LEVELFIXUPFN)FUN_0050e960, NULL, (LEVELFIXUPFN)FUN_0050eaf0}},
+    {"WellOfSouls_A",
+     &g_unk009c388c,
+     {(LEVELFIXUPFN)FUN_0050b790, (LEVELFIXUPFN)FUN_0050b7c0, (LEVELFIXUPFN)FUN_0050b7e0, (LEVELFIXUPFN)FUN_0050b880, Unk_0050b9b0, NULL,
+      (LEVELFIXUPFN)FUN_0050b9c0, NULL, NULL, (LEVELFIXUPFN)FUN_0050b9f0}},
+    {"WellOfSouls_D", &g_unk009c3894},
+    {"WellOfSouls_A2",
+     &g_unk009c3890,
+     {(LEVELFIXUPFN)FUN_0050ba60, (LEVELFIXUPFN)FUN_0050ba90, NULL, (LEVELFIXUPFN)FUN_0050bab0, NULL, NULL, (LEVELFIXUPFN)FUN_0050bad0,
+      NULL, NULL, (LEVELFIXUPFN)FUN_0050baf0}},
+    {"WellOfSouls_Midtro",
+     &g_unk009c3898,
+     {NULL, (LEVELFIXUPFN)FUN_0050ba10, NULL, NULL, NULL, (LEVELFIXUPFN)FUN_0050ba40, (LEVELFIXUPFN)FUN_0050b9c0, Unk_0050b9e0}},
+    {"PankotSecrets_A",
+     &g_unk009c38c4,
+     {(LEVELFIXUPFN)FUN_00513c40, (LEVELFIXUPFN)FUN_00513c70, NULL, (LEVELFIXUPFN)FUN_00513c90, NULL, NULL, (LEVELFIXUPFN)FUN_00513cb0,
+      NULL, NULL, (LEVELFIXUPFN)FUN_00513cd0}},
+    {"PankotSecrets_B", &g_unk009c38c8},
+    {"PankotSecrets_C",
+     &g_unk009c38cc,
+     {(LEVELFIXUPFN)FUN_00513d80, (LEVELFIXUPFN)FUN_00513db0, NULL, (LEVELFIXUPFN)FUN_00513dd0, NULL, NULL, (LEVELFIXUPFN)FUN_00513df0,
+      NULL, NULL, (LEVELFIXUPFN)FUN_00513e10}},
+    {"KalisTemple_A", &g_unk009c38d0, {NULL, NULL, (LEVELFIXUPFN)FUN_00513e30, NULL, (LEVELFIXUPFN)FUN_00513e90}},
+    {"escapethemines_b",
+     &g_unk009c38e4,
+     {NULL, Unk_005109e0, (LEVELFIXUPFN)FUN_005109f0, NULL, (LEVELFIXUPFN)FUN_005110d0, NULL, FUN_00511980, FUN_00511b30, FUN_00511d80}},
+    {"escapethemines_c",
+     &g_unk009c38e8,
+     {NULL, Unk_00511dc0, (LEVELFIXUPFN)FUN_00511dd0, NULL, (LEVELFIXUPFN)FUN_00512580, NULL, FUN_00512e30, FUN_00512fe0, FUN_00513190}},
+    {"freetheslaves_b", &g_unk009c38ec},
+    {"FreeTheSlaves_d", &g_unk009c38f0, {NULL, NULL, (LEVELFIXUPFN)FUN_0050e4a0, FUN_0050e4f0}},
+    {"Venice_A", (LEVELDATA_s **)&g_unk009c38f4, {NULL, NULL, (LEVELFIXUPFN)FUN_00509330, NULL, (LEVELFIXUPFN)FUN_00509370}},
+    {"Venice_B", (LEVELDATA_s **)&g_unk009c38f8},
+    {"Venice_C",
+     &g_unk009c38fc,
+     {(LEVELFIXUPFN)FUN_00509400, (LEVELFIXUPFN)FUN_00509430, (LEVELFIXUPFN)FUN_00509450, (LEVELFIXUPFN)FUN_005094d0, NULL, NULL,
+      (LEVELFIXUPFN)FUN_00509570, NULL, NULL, (LEVELFIXUPFN)FUN_00509590}},
+    {"Venice_D", &g_unk009c3900, {NULL, NULL, (LEVELFIXUPFN)FUN_005095b0, NULL, (LEVELFIXUPFN)FUN_00509640}},
+    {"AirShip_A", &g_unk009c3904},
+    {"AirShip_B", &g_unk009c3908, {NULL, NULL, (LEVELFIXUPFN)FUN_00507300, NULL, (LEVELFIXUPFN)FUN_005074b0}},
+    {"AirShip_C", &g_unk009c390c, {NULL, NULL, (LEVELFIXUPFN)FUN_005074e0, NULL, (LEVELFIXUPFN)FUN_00507690}},
+    {"AirShip_D",
+     &g_unk009c3910,
+     {NULL, NULL, (LEVELFIXUPFN)FUN_005076c0, NULL, (LEVELFIXUPFN)FUN_00507ac0, (LEVELFIXUPFN)FUN_00507b10, NULL,
+      (LEVELFIXUPFN)FUN_00507c00}},
+    {"Airship_outro", &g_unk009c3914},
+    {"AirShip_status", &g_unk009c3918},
+    {"Escape_A", &g_unk009c3920, {NULL, NULL, (LEVELFIXUPFN)FUN_005083d0, NULL, (LEVELFIXUPFN)FUN_00508500}},
+    {"Escape_B", &g_unk009c3924, {NULL, NULL, (LEVELFIXUPFN)FUN_00508660, NULL, (LEVELFIXUPFN)FUN_00508910}},
+    {"Escape_C", &g_unk009c3928, {NULL, NULL, (LEVELFIXUPFN)FUN_00508ef0, NULL, (LEVELFIXUPFN)FUN_00508fb0}},
+    {"Escape_D", &g_unk009c392c, {NULL, NULL, (LEVELFIXUPFN)FUN_00509020, NULL, (LEVELFIXUPFN)FUN_005090f0}},
+    {"Canyon_B", &g_unk009c3944, {NULL, NULL, (LEVELFIXUPFN)FUN_00509850, NULL, (LEVELFIXUPFN)FUN_005098c0}},
+    {"Canyon_C", &g_unk009c3948, {NULL, NULL, (LEVELFIXUPFN)FUN_00509be0, NULL, (LEVELFIXUPFN)FUN_00509ff0}},
+    {"canyon_midtro", &g_unk009c394c},
+    {"Trials_B", &g_unk009c3930, {NULL, NULL, NULL, NULL, (LEVELFIXUPFN)FUN_0050a940}},
+    {"Trials_C",
+     &g_unk009c3934,
+     {(LEVELFIXUPFN)FUN_0050aa40, (LEVELFIXUPFN)FUN_0050aa70, NULL, (LEVELFIXUPFN)FUN_0050aab0, NULL, NULL, (LEVELFIXUPFN)FUN_0050ab30,
+      NULL, NULL, (LEVELFIXUPFN)FUN_0050ab50}},
+    {"Trials_E", &g_unk009c3938},
+    {"Trials_Status", &g_unk009c393c},
+    {"Trials_Outro1", &g_unk009c3940},
+    {"Prologue_A",
+     &g_unk009c395c,
+     {(LEVELFIXUPFN)FUN_0050ab70, (LEVELFIXUPFN)FUN_0050aba0, NULL, (LEVELFIXUPFN)FUN_0050abc0, NULL, NULL, (LEVELFIXUPFN)FUN_0050abe0,
+      NULL, NULL, (LEVELFIXUPFN)FUN_0050ac00}},
+    {"Prologue_B", &g_unk009c3960, {NULL, NULL, (LEVELFIXUPFN)FUN_0050ac20}},
+    {"Prologue_C",
+     &g_unk009c3964,
+     {(LEVELFIXUPFN)FUN_0050ac40, (LEVELFIXUPFN)FUN_0050ac70, NULL, (LEVELFIXUPFN)FUN_0050ac90, NULL, NULL, (LEVELFIXUPFN)FUN_0050acb0,
+      NULL, NULL, (LEVELFIXUPFN)FUN_0050acd0}},
+    {"Warehouse", &g_unk009c3950},
+    {"Bonus_City",
+     &g_unk009c3954,
+     {NULL, NULL, (LEVELFIXUPFN)FUN_0050cb10, NULL, (LEVELFIXUPFN)FUN_0050cbb0, NULL, (LEVELFIXUPFN)FUN_0050cc20}},
+    {"TTLEGOIdent", &g_unk009c3958},
+    {0}};
+LEVELFIXUP g_unk00915568[2] = {{"hub",
+                                &BatcaveLevelE,
+                                {(LEVELFIXUPFN)FUN_00494630, (LEVELFIXUPFN)FUN_0049be60, FUN_0049c470, NULL, FUN_0049c750, NULL,
+                                 (LEVELFIXUPFN)Hub_Draw3D, (LEVELFIXUPFN)Hub_DrawPanel}},
+                               {0}};
+
+struct AREAFIXUP_s {
+    char *name;
+    struct AREADATA_s **area;
+};
+
+extern AREADATA_s *g_unk00acc7a4;
+extern AREADATA_s *g_unk009c3c10;
+extern AREADATA_s *g_unk009c3c14;
+extern AREADATA_s *g_unk009c3c18;
+extern AREADATA_s *g_unk009c3c1c;
+extern AREADATA_s *g_unk009c3c20;
+extern AREADATA_s *g_unk009c3c24;
+extern AREADATA_s *g_unk009c3c28;
+extern AREADATA_s *g_unk009c3c2c;
+extern AREADATA_s *g_unk009c3c30;
+extern "C" struct AREA_DATA *JEDI_ADATA;
+extern struct AREA_DATA *GUNSHIP_ADATA;
+extern "C" struct AREA_DATA *DOOKU_ADATA;
+extern "C" struct area_data_s *DOGFIGHT_ADATA;
+extern AREADATA_s *g_unk009c3c44;
+extern AREADATA_s *g_unk009c3c48;
+extern AREADATA_s *g_unk009c3c4c;
+extern AREADATA_s *g_unk009c3c50;
+extern AREADATA_s *g_unk009c3c54;
+extern AREADATA_s *g_unk009c3c58;
+extern AREADATA_s *g_unk009c3c5c;
+extern AREADATA_s *g_unk009c3c60;
+extern AREADATA_s *g_unk009c3c64;
+extern "C" struct AREA_DATA *DEATHSTARRESCUE_ADATA;
+extern "C" struct area_data_s *DEATHSTARESCAPE_ADATA;
+extern AREADATA_s *g_unk009c3c70;
+extern AREADATA_s *g_unk009c3c74;
+extern "C" struct AREA_DATA *HOTHESCAPE_ADATA;
+extern AREADATA_s *g_unk009c3c7c;
+extern "C" struct area_data_s *DAGOBAH_ADATA;
+extern AREADATA_s *g_unk009c3c84;
+extern AREADATA_s *g_unk009c3c88;
+extern struct area_data_s *JABBASPALACE_ADATA;
+extern AREADATA_s *g_unk009c3c90;
+extern AREADATA_s *g_unk009c3c94;
+extern AREADATA_s *g_unk009c3c98;
+extern AREADATA_s *g_unk009c3c9c;
+extern AREADATA_s *g_unk009c3ca0;
+extern char *g_unk009c3ca4;
+extern char *g_unk009c3ca8;
+extern char *g_unk009c3cac;
+extern char *g_unk009c3cb0;
+extern char *g_unk009c3cb4;
+extern char *g_unk009c3cb8;
+extern AREADATA_s *g_unk009c3cbc;
+extern AREADATA_s *g_unk009c3cc0;
+extern AREADATA_s *g_unk009c3cc4;
+extern AREADATA_s *g_unk009c3cc8;
+extern AREADATA_s *g_unk009c3ccc;
+extern AREADATA_s *g_unk009c3cd0;
+extern AREADATA_s *g_unk009c3cd4;
+extern struct ShopArea *g_unk009c3cd8;
+extern AREADATA_s *BONUS_GUNSHIP_ADATA;
+extern struct ShopArea *g_unk009c3ce0;
+extern AREADATA_s *g_unk009c3ce4;
+extern AREADATA_s *g_unk009c3ce8;
+extern AREADATA_s *g_unk009c3bac;
+extern char *g_unk009c3cec;
+extern char *g_unk009c3cf0;
+extern char *g_unk009c3cf4;
+extern char *g_unk009c3cf8;
+extern char *g_unk009c3cfc;
+extern char *g_unk009c3d00;
+extern AREADATA_s *g_unk009c3d04;
+
+AREAFIXUP_s g_unk009155c8[65] = {{"map", &g_unk00acc7a4},
+                                 {"negotiations", &g_unk009c3c10},
+                                 {"Gungan", &g_unk009c3c14},
+                                 {"PalaceRescue", &g_unk009c3c18},
+                                 {"podsprint", &g_unk009c3c1c},
+                                 {"RetakePalace", &g_unk009c3c20},
+                                 {"Maul", &g_unk009c3c24},
+                                 {"pursuit", &g_unk009c3c28},
+                                 {"Kamino", &g_unk009c3c2c},
+                                 {"Factory", &g_unk009c3c30},
+                                 {"Jedi", (struct AREADATA_s **)&JEDI_ADATA},
+                                 {"gunship", (struct AREADATA_s **)&GUNSHIP_ADATA},
+                                 {"Dooku", (struct AREADATA_s **)&DOOKU_ADATA},
+                                 {"Dogfight", (struct AREADATA_s **)&DOGFIGHT_ADATA},
+                                 {"Dogfight", &g_unk009c3c44},
+                                 {"Cruiser", &g_unk009c3c48},
+                                 {"Grievous", &g_unk009c3c4c},
+                                 {"Kashyyyk", &g_unk009c3c50},
+                                 {"Temple", &g_unk009c3c54},
+                                 {"Vader", &g_unk009c3c58},
+                                 {"BlockadeRunner", &g_unk009c3c5c},
+                                 {"tatooine", &g_unk009c3c60},
+                                 {"moseisley", &g_unk009c3c64},
+                                 {"DeathStarRescue", (struct AREADATA_s **)&DEATHSTARRESCUE_ADATA},
+                                 {"DeathStarEscape", (struct AREADATA_s **)&DEATHSTARESCAPE_ADATA},
+                                 {"DeathStarBattle", &g_unk009c3c70},
+                                 {"HothBattle", &g_unk009c3c74},
+                                 {"HothEscape", (struct AREADATA_s **)&HOTHESCAPE_ADATA},
+                                 {"AsteroidChase", &g_unk009c3c7c},
+                                 {"Dagobah", (struct AREADATA_s **)&DAGOBAH_ADATA},
+                                 {"CloudCityTrap", &g_unk009c3c84},
+                                 {"CloudCityEscape", &g_unk009c3c88},
+                                 {"JabbasPalace", (struct AREADATA_s **)&JABBASPALACE_ADATA},
+                                 {"SarlaccPit", &g_unk009c3c90},
+                                 {"SpeederChase", &g_unk009c3c94},
+                                 {"EndorBattle", &g_unk009c3c98},
+                                 {"DeathStar2Battle", &g_unk009c3c9c},
+                                 {"emperorfight", &g_unk009c3ca0},
+                                 {"E1CharacterBonus", (struct AREADATA_s **)&g_unk009c3ca4},
+                                 {"E2CharacterBonus", (struct AREADATA_s **)&g_unk009c3ca8},
+                                 {"E3CharacterBonus", (struct AREADATA_s **)&g_unk009c3cac},
+                                 {"E4CharacterBonus", (struct AREADATA_s **)&g_unk009c3cb0},
+                                 {"E5CharacterBonus", (struct AREADATA_s **)&g_unk009c3cb4},
+                                 {"E6CharacterBonus", (struct AREADATA_s **)&g_unk009c3cb8},
+                                 {"E1CharacterBonus", &g_unk009c3cbc},
+                                 {"E2CharacterBonus", &g_unk009c3cc0},
+                                 {"E3CharacterBonus", &g_unk009c3cc4},
+                                 {"E4CharacterBonus", &g_unk009c3cc8},
+                                 {"E5CharacterBonus", &g_unk009c3ccc},
+                                 {"E6CharacterBonus", &g_unk009c3cd0},
+                                 {"PodRace", &g_unk009c3cd4},
+                                 {"AnakinsFlight", (struct AREADATA_s **)&g_unk009c3cd8},
+                                 {"Bonus_Gunship", &BONUS_GUNSHIP_ADATA},
+                                 {"ANewHope", (struct AREADATA_s **)&g_unk009c3ce0},
+                                 {"Bonus2", &g_unk009c3ce4},
+                                 {"Bonus", &g_unk009c3ce8},
+                                 {"LostTemple", &g_unk009c3bac},
+                                 {"senate", (struct AREADATA_s **)&g_unk009c3cec},
+                                 {"utapau", (struct AREADATA_s **)&g_unk009c3cf0},
+                                 {"hoth", (struct AREADATA_s **)&g_unk009c3cf4},
+                                 {"nb_dagobah", (struct AREADATA_s **)&g_unk009c3cf8},
+                                 {"nb_kamino", (struct AREADATA_s **)&g_unk009c3cfc},
+                                 {"nb_kashyyyk", (struct AREADATA_s **)&g_unk009c3d00},
+                                 {"JimTest", &g_unk009c3d04},
+                                 {0}};
+
+extern AREADATA_s *g_unk009c3bb0;
+extern AREADATA_s *g_unk009c3bb4;
+extern AREADATA_s *g_unk009c3bb8;
+extern struct AREADATA_s *g_unk009c3bbc;
+extern AREADATA_s *g_unk009c3bc0;
+extern AREADATA_s *g_unk009c3bc4;
+extern AREADATA_s *g_unk009c3bc8;
+extern AREADATA_s *g_unk009c3bcc;
+extern AREADATA_s *g_unk009c3bd0;
+extern AREADATA_s *g_unk009c3bd4;
+extern AREADATA_s *g_unk009c3bd8;
+extern AREADATA_s *g_unk009c3bdc;
+extern AREADATA_s *g_unk009c3be0;
+extern AREADATA_s *g_unk009c3be4;
+extern AREADATA_s *g_unk009c3be8;
+extern AREADATA_s *g_unk009c3bec;
+extern AREADATA_s *g_unk009c3bf0;
+extern struct GameFnHubArea *g_unk009c3bf4;
+extern struct GameFnHubArea *g_unk009c3bf8;
+extern struct GameFnHubArea *g_unk009c3bfc;
+
+AREAFIXUP_s g_unk009157d0[23] = {{"hub", &g_unk00acc7a4},
+                                 {"LostTemple", &g_unk009c3bac},
+                                 {"CafeRaven", &g_unk009c3bb0},
+                                 {"CairoStreets", &g_unk009c3bb4},
+                                 {"WellOfSouls", &g_unk009c3bb8},
+                                 {"RescueTheArk", &g_unk009c3bbc},
+                                 {"OpeningTheArk", &g_unk009c3bc0},
+                                 {"ShanghaiShowdown", &g_unk009c3bc4},
+                                 {"PankotSecrets", &g_unk009c3bc8},
+                                 {"KalisTemple", &g_unk009c3bcc},
+                                 {"FreeTheSlaves", &g_unk009c3bd0},
+                                 {"EscapeTheMines", &g_unk009c3bd4},
+                                 {"BattleOnTheBridge", &g_unk009c3bd8},
+                                 {"Venice", &g_unk009c3bdc},
+                                 {"Castle", &g_unk009c3be0},
+                                 {"Escape", &g_unk009c3be4},
+                                 {"Airship", &g_unk009c3be8},
+                                 {"Canyon", &g_unk009c3bec},
+                                 {"Trials", &g_unk009c3bf0},
+                                 {"Prologue", (struct AREADATA_s **)&g_unk009c3bf4},
+                                 {"bonus_city", (struct AREADATA_s **)&g_unk009c3bf8},
+                                 {"Warehouse", (struct AREADATA_s **)&g_unk009c3bfc},
+                                 {0}};
+
+extern AREADATA_s *g_unk009c3c00;
+extern struct Unk009cac90Area *g_unk009c3c08;
+extern AREADATA_s *g_unk009c3c0c;
+extern struct area_data_s *g_unk009c3c04;
+
+AREAFIXUP_s g_unk00915888[7] = {{"batcave", &g_unk00acc7a4},
+                                {"GothamStreets", &g_unk009c3c00},
+                                {"Rooftops", (struct AREADATA_s **)&g_unk009c3c08},
+                                {"Fairground", &g_unk009c3c0c},
+                                {"StreetsChase", (struct AREADATA_s **)&g_unk009c3c04},
+                                {0}};
+i32 g_unk00915ee4 = -1;
+
 extern "C" i32 NuFParGetInt(NUFPAR *parser);
 
 extern "C" f32 NuFParGetFloat(NUFPAR *parser);
@@ -1461,10 +2132,7 @@ void Credits_LoadImages(WORLDINFO_s *world) {
 #define UAT(p, o, T) (*(T *)((char *)(p) + (o)))
 extern char *(*g_unk00a909d0)(void);
 void Credits_Init(void);
-extern f32 g_unk00914870;
 extern f32 g_unk009c3d34;
-extern f32 g_unk00914874;
-extern i32 g_unk00915ee4;
 extern __declspec(align(16)) numtx_s g_unk009c37d8;
 static void Titles_InitLevelNames(WORLDINFO_s *world);
 
@@ -1540,7 +2208,6 @@ void Credits_Update_Game(void) {
 extern i32 Credits_SpecialCount;
 extern i32 CreditsFlag;
 extern f32 CreditsTime;
-extern f32 g_unk00914664;
 extern nuhspecial_s g_unk009c33b8[88];
 extern "C" i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 
@@ -1687,9 +2354,6 @@ struct AREAFIXUP_s;
 extern "C" void Areas_FixUp(AREAFIXUP_s *fix);
 extern i32 StartupGameFlag0;
 extern i32 StartupGameFlag1;
-extern AREAFIXUP_s g_unk009155c8[];
-extern AREAFIXUP_s g_unk009157d0[];
-extern AREAFIXUP_s g_unk00915888[];
 
 void FUN_004ad7f0(void) {
     if (StartupGameFlag1 != 0) {

@@ -19,6 +19,13 @@
 #include "nu2api/numath/nufloat.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+GAMEAUDIO *GameAudio = &GameAudioStorage;
+extern "C" {
+    f32 g_unk00932ea4 = 3.0f;
+}
+i32 g_unk00932ea8 = -1;
+i32 g_unk00932eac = -1;
+i32 g_unk00932eb0 = -1;
 extern "C" {
     void GameAudio_PlaySfxById(i32 sfx_id, NUVEC *position, i32 flags, i32 volume) {
         if (flags != 0) {
@@ -42,8 +49,6 @@ extern "C" {
         ActionMusicStickyTimeout[1] = hold_time;
     }
 }
-
-extern GAMEAUDIO *GameAudio;
 
 // from lb1 gameapi/unk_0059f140.cpp
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume) {
@@ -284,7 +289,6 @@ extern "C" {
     }
 
     extern i32 g_unk00933d00;
-    extern f32 g_unk00932ea4;
     extern "C" f32 SeekLinearF(f32 value, f32 target, f32 rate);
 
     static f32 NuFabs(f32 f) {
@@ -646,8 +650,7 @@ extern "C" {
             PlaySfxById(GameAudio->sfx_ids[90], &object->v80);
         }
     }
-}
-extern "C" {
+
     void AddLevelSfxFromName(char *name, i32 *ids, i32 *count, i32 capacity) {
         i32 id;
         i32 i;
@@ -666,8 +669,7 @@ extern "C" {
         ids[*count] = id;
         ++*count;
     }
-}
-extern "C" {
+
     f32 TerrainChatterWait = 0;
 }
 extern NuMusic music_man;

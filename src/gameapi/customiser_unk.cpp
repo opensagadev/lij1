@@ -18,6 +18,10 @@
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk009361f0 = -1;
+i32 g_unk00936514 = -1;
+i32 g_unk00936518 = -1;
+i32 g_unk0093651c = -1;
 
 struct nuvec_s;
 
@@ -179,8 +183,6 @@ i32 FUN_005f2a60(void) {
     return 0;
 }
 
-extern i32 g_unk00936514;
-
 void Unk_InlineUser_005f2540(f32 *dst, f32 *src) {
     NuVec4Copy(dst, src);
 }
@@ -261,7 +263,6 @@ struct CustomiserChars {
 
 extern CustomiserChars *g_unk00936660;
 extern i32 g_unk00995620;
-extern i32 g_unk00936518;
 
 // from lb1 gameapi/customiser_unk.cpp
 i32 CustomiserEntryLoaded(CustomiserOwnerView *o) {
@@ -308,7 +309,6 @@ struct Obj00672ad0 {
     void GetModes(i32 *a, i32 *b);
 };
 
-extern i32 g_unk0093651c;
 extern i32 g_unk009366d0;
 extern nuvec_s g_unk00936724[2];
 extern f32 g_unk009367b0;
@@ -436,7 +436,6 @@ extern f32 MissionDropInAlpha;
 extern f32 MissionPlayerIconSize;
 extern "C" f32 STATSPOSY;
 extern f32 ICONX;
-extern i32 g_unk009361f0;
 extern i16 tBACK;
 extern i16 g_unk009c526c;
 extern i16 g_unk009c58ac;
@@ -623,7 +622,26 @@ struct CustomSet00936520 {
     const char *scene_path;
 };
 
-extern CustomSet00936520 g_unk00936520[10];
+CustomSet00936520 g_unk00936520[10] = {{"hat", 130817, "chars\\weirdo\\all\\hat_all.gsc"},
+                                       {"hair", 130817, "chars\\weirdo\\all\\hair_all.gsc"},
+                                       {"head", 65281, "chars\\weirdo\\all\\head_all.gsc"},
+                                       {NULL, 65280},
+                                       {"arm", 66048},
+                                       {"hand", 1024},
+                                       {"cape", 0x20300},
+                                       {"body", 0x30100},
+                                       {"under_pants", 67072},
+                                       {"leg", 0x20500}};
+i32 g_unk00936598 = 1;
+f32 g_unk009365a0 = 0.21f;
+f32 g_unk009365ac = 0.21f;
+f32 g_unk009367b0 = 0.6f;
+f32 g_unk009367b4 = 0.2f;
+f32 g_unk009367b8 = 0.48f;
+f32 g_unk009367bc = 0.13f;
+f32 g_unk009367c0 = -0.4f;
+f32 g_unk009367c4 = 0.1f;
+
 i32 CharIDFromName(char *name);
 i32 CharVariant_Find(char *name);
 i32 NuFParGetInt(NUFPAR *parser);
@@ -1161,7 +1179,6 @@ struct Res005f4450 {
     i32 pad18[3];
 };
 
-extern i32 g_unk00936598;
 extern i32 g_unk00937304;
 void *NuFilePakLoad(char *path, variptr_u *buf, variptr_u buf_end, i32 align);
 void Unk_0060f8d0(char *path);
@@ -1408,7 +1425,6 @@ extern CustSpring005f4bd0 g_unk00acc9d0[2];
 extern CustSpring005f4bd0 g_unk00acccc8[2];
 extern nuvec_s g_unk00936724[2];
 extern u16 g_unk00936740[2];
-extern i32 g_unk0093651c;
 struct ANIMPACKET_s;
 extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 action);
 extern "C" i32 NuAtan2D(f32 x, f32 y);
@@ -1510,7 +1526,6 @@ struct __declspec(align(16)) VuVec_5f4eb0 {
 
 extern "C" GameObject_s *Player[8];
 extern CustSlotState005f4eb0 g_unk00936774[2];
-extern f32 g_unk009367c4;
 extern i32 g_unk00936718[2];
 extern u8 HubMissionActive0;
 extern u8 HubMissionActive1;

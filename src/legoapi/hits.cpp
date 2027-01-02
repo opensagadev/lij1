@@ -6,6 +6,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 Unk009354c4 = 8.0f;
 
 extern "C" i32 CannotKill(GAMEOBJECT *object) {
     if ((CInfo[object->player.character_context].flags & 0x02000000) != 0) {

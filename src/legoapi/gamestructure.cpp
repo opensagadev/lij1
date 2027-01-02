@@ -18,6 +18,14 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    i32 pause_i_pad = -1;
+}
+i32 g_unk0096030c = 1;
+extern "C" {
+    i32 g_unk00933a90 = 1;
+    i32 BonusWinner = -1;
+}
 
 extern "C" {
     i32 SuperStoryEpisode = -1;

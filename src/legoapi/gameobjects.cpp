@@ -13,6 +13,12 @@ static f32 NuFabs(f32 f) {
 }
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    i32 g_unk00933c68 = -1;
+    i32 g_unk00933c6c = -1;
+    i32 g_unk00933c70 = -1;
+}
+i32 g_unk00933cec = -1;
 
 /* A copy of the 33-DWORD script cohort (script processor plus takeover link), without extending the
    packet. Held as words so the copy is one block move and the local is not treated as a /GS buffer. */
@@ -690,7 +696,6 @@ struct GAMECHARACTERDATA_s {
 
 extern f32 FRAMETIME;
 void Unk636440(GameObject_s *obj, f32 *m, nuvec_s *out);
-extern i32 g_unk00933cec;
 struct ClimbType_s;
 
 struct TERRSURFACE_s {
@@ -708,9 +713,6 @@ void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 extern i32 g_unk00933c5c;
 extern i32 g_unk00933c60;
 extern i32 g_unk00933c64;
-extern i32 g_unk00933c68;
-extern i32 g_unk00933c6c;
-extern i32 g_unk00933c70;
 extern i16 g_unk009349c0;
 extern i16 g_unk00934b74;
 f32 FUN_004b85e0(GameObject_s *obj, f32 *out);

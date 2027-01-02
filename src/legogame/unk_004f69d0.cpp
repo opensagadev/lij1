@@ -26,6 +26,9 @@
 #include "lb1/gameapi/sfx_unk.h"
 #include "lb1/nu2api/numath/nutrig.h"
 #include "nu2api/nucore/nuvuvectype.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct SIGNAL_s {
     char name[0x10]; // 0x00

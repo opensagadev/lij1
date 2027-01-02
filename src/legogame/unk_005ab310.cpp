@@ -17,6 +17,8 @@
 #include <stddef.h>
 #include <string.h>
 #include "lb1/nu2api/nucore/numem.h"
+f32 g_unk009337c4 = 0.1441f;
+i32 g_unk009337cc = -1;
 
 typedef struct LEVER_s {
     u8 pad0[0x40 - 0x0];
@@ -63,7 +65,6 @@ typedef struct LEVER_s {
     f32 fac;              // 0xac
 } LEVER;
 
-extern i32 g_unk009337cc;
 extern "C" i32 NewPlatPickupInst(void *object, i32 type);
 extern "C" void PlatInstRotate(i32 id, i32 rotate);
 
@@ -73,7 +74,6 @@ extern "C" void EdFileReadNuVec(nuvec_s *out);
 extern "C" i16 EdFileReadShort(void);
 extern "C" char EdFileReadChar(void);
 extern "C" f32 EdFileReadFloat(void);
-extern f32 g_unk009337c4;
 extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 
 i32 Levers_Load(void *world_ptr, void *unused) {

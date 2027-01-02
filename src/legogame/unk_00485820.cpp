@@ -12,6 +12,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00910c2c = 5.0f;
 struct GIZFLOW_s;
 
 struct GIZFLOW_s {
@@ -343,12 +344,6 @@ i32 Cheats_CheckFlags(u32 flags);
 
 extern "C" f32 SeekValF(f32 current, f32 target, f32 rate);
 extern f32 g_unklb1x0093e24c;
-
-extern f32 g_unk00910c2c;
-
-extern f32 g_unk00910c2c;
-
-extern f32 g_unk00910c2c;
 
 // from lb1 legogame/gizactions_unk.cpp
 static f32 ForceUpdateSpeed(GIZFORCE_s *force, GameObject_s *object) {

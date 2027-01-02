@@ -8,6 +8,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+const char *g_unk0096c0b0[24] = {"undefined", "float",     "float",     "float2",    "float3",      "float4",  "float3x3", "float4x4",
+                                 "half",      "half",      "half2",     "half3",     "half4",       "half3x3", "half4x4",  "bool",
+                                 "int",       "sampler1D", "sampler2D", "sampler3D", "samplerCUBE", "hook"};
 
 struct ShaderConditionNode {
     ShaderConditionNode *left;
@@ -336,7 +339,6 @@ struct Unk670ef0Node {
 };
 
 extern const char g_strlb1x0086fbc8[];
-extern const char *g_unk0096c0b0[];
 extern const char g_strlb1x0085cd2c[];
 
 struct Named698350 {

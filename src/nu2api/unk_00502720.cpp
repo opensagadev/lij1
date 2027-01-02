@@ -32,6 +32,18 @@ struct TransformBlowupBits {
 };
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+struct TRANSFORMTYPENAME {
+    char *name;
+    i8 *type;
+};
+
+extern i8 Transform_Freeze;
+extern i8 Transform_Plant;
+TRANSFORMTYPENAME g_unk0091c614[3] = {{"Transform_Freeze", &Transform_Freeze}, {"Transform_Plant", &Transform_Plant}, {0}};
+f32 Transform_LaserWidth = 0.1f;
+f32 Transform_LaserSegment = 0.01f;
+f32 Transform_LaserWobble = 0.1f;
 // Uncompiled PC control-flow reconstruction. All indexed records require native initialized domains.
 extern u8 PcMouseAxisModes[8];
 extern "C" const char *PcKeyboardLayoutNames[256];
@@ -129,9 +141,6 @@ extern i8 Transform_Freeze;
 extern "C" f32 FRAMETIME;
 extern i8 Transform_Plant;
 extern i32 Transform_LaserType;
-extern f32 Transform_LaserWidth;
-extern f32 Transform_LaserSegment;
-extern f32 Transform_LaserWobble;
 extern f32 Transform_LaserEndWidth;
 
 void Transform_DrawBeam(GAMEOBJECT *object, NUVEC *target) {

@@ -24,6 +24,9 @@ extern char *g_unk00933234;
 extern "C" i32 GetSfxId(char *name);
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    i32 techno_gizmotype_id = -1;
+}
 
 f32 Unk_InlineUser_00598ec0(f32 f) {
     return NuFabs(f);

@@ -24,6 +24,7 @@ struct UnkStereoPacket {
 };
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00922cb0 = 1.0f;
 static NuMusic *the_music_player = 0;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1102,8 +1103,6 @@ i32 NuMusic::Voice::Play() {
     }
     return -6;
 }
-
-extern f32 g_unk00922cb0;
 
 // from lb1 nu2api/numusic/numusic_unk.cpp
 void NuMusic::Process(f32 delta) {

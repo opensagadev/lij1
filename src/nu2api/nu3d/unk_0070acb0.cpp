@@ -10,6 +10,18 @@
 extern void Unk_006d46c0(void);
 
 #include "lb1/nu2api/nu3d/numtl.h"
+i32 g_unk009737b4 = 1;
+f32 g_unk009737b8 = 0.02f;
+f32 g_unk009737bc = 0.005f;
+f32 g_unk009737c0 = 110.0f;
+i32 PCPortalsEnabled = 1;
+i32 NuPortalDebugDraw = -1;
+i32 g_unk0097869c = 1;
+i32 g_unk009786f0 = 1;
+char *g_unk00978cb0 = "Dynamic Material Display Scene";
+f32 g_unk00978cf8[3] = {0.0f, 1.0f};
+i16 g_unk00978d08[32] = {0,  1,  2,  3,  4,  5,  6,  7,  8,  9,  10, 11, 12, 13, 14, 15,
+                         16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31};
 
 typedef struct QFntFile_s {
     u8 pad0[6];
@@ -803,14 +815,12 @@ static void roomRecursive(PortalScene *scene, NUPORTAL_FRUSTUM *frustum, i16 roo
 }
 
 extern NUVEC *NuPortalOverrideCamera;
-extern i32 PCPortalsEnabled;
 extern i32 *NuPortalFrustumCount;
 extern NUPORTAL_FRUSTUM **NuPortalFrusta;
 extern NUCAMERA *NuPortalCamera;
 extern NUPLANE NuPortalNearPlane;
 extern NUVEC NuPortalBoundsMinusOne;
 extern NUVEC NuPortalBoundsOne;
-extern i32 NuPortalDebugDraw;
 
 extern "C" void Initialise_PS(void *state);
 struct SAIV_SCN;
@@ -1943,7 +1953,6 @@ void NuDisplayListResetStateCache(Unk6c17e0 *o);
 extern char g_unk029f4074[];
 static i32 g_unk009786e4 = 8;
 static i32 g_unk009786e8 = 6;
-extern char *g_unk00978cb0;
 extern DynItem708870 *g_unk029f407c;
 extern DynList708870 **g_unk029f40c8;
 extern i32 g_unk029f40d4;
@@ -3664,7 +3673,6 @@ extern f32 g_unk029f39c0;
 extern f32 g_unk029f39c8;
 extern f32 g_unk029f39d0;
 extern "C" NUMTX CameraMtx;
-extern f32 g_unk00978cf8[3];
 extern i32 g_unk00ae0668;
 extern i32 g_unk00ae066c;
 
@@ -3931,7 +3939,7 @@ struct ShadowMtx0070d240 {
 };
 
 extern u32 g_unk00973300;
-extern u32 g_unk0093b840[4];
+extern f32 g_unk0093b840[4];
 extern u32 NuDisplayHandlerTint[4];
 
 void PcUpdateGeometryCameraOrigin(numtx_s *dst, numtx_s *mtx);
@@ -4116,10 +4124,10 @@ go:
             PCDeviceSetRenderState(7, 1);
             PCDeviceSetRenderState(0xe, 1);
             PCDeviceSetRenderState(0x17, 4);
-            NuDisplayHandlerTint[0] = g_unk0093b840[0];
-            NuDisplayHandlerTint[1] = g_unk0093b840[1];
-            NuDisplayHandlerTint[2] = g_unk0093b840[2];
-            NuDisplayHandlerTint[3] = g_unk0093b840[3];
+            NuDisplayHandlerTint[0] = ((u32 *)g_unk0093b840)[0];
+            NuDisplayHandlerTint[1] = ((u32 *)g_unk0093b840)[1];
+            NuDisplayHandlerTint[2] = ((u32 *)g_unk0093b840)[2];
+            NuDisplayHandlerTint[3] = ((u32 *)g_unk0093b840)[3];
             NuShaderManagerSetfv(0x38, g_unk0093b840);
             NuDisplayListDrawItems(set->lists[i]->first);
             set->lists[i]->last = set->lists[i]->first;
@@ -5286,7 +5294,6 @@ extern f32 qfnt_rezscale_h;
 extern f32 qfnt_offscale_x;
 extern f32 qfnt_offscale_y;
 extern i32 nuqfnt_cs_mode;
-extern i32 g_unk009737b4;
 extern i32 NuRndrDoingScreenGrab;
 extern i32 NuQFntCSModeStack[16];
 extern i32 NuQFntCSModeStackIndex;
@@ -5471,9 +5478,6 @@ void NuMtxLookAtD3D(NUMTX *mtx, NUVEC *eye, NUVEC *center, NUVEC *up);
 
 extern "C" void NuMtxSetOrthoD3D(void *m, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f);
 
-extern f32 g_unk009737b8;
-extern f32 g_unk009737bc;
-
 extern "C" void NuVec4MtxTransform(nuvec4_s *out, const nuvec_s *v, const numtx_s *m);
 
 extern "C" void NuVec4MtxTransformH(nuvec4_s *out, const nuvec4_s *v, const numtx_s *m);
@@ -5481,7 +5485,6 @@ extern "C" void NuVec4MtxTransformH(nuvec4_s *out, const nuvec4_s *v, const numt
 void FUN_00660050(NUMTX *mtx, f32 w, f32 h, f32 n, f32 f);
 
 int FUN_006ee2c0(nuvec_s *pts, int count, numtx_s *m);
-extern f32 g_unk009737c0;
 
 static inline void ClipSubTo(NUVEC *r, const NUVEC *a, const NUVEC *b) {
     r->x = a->x - b->x;
@@ -7653,7 +7656,6 @@ struct Unk710ec0Local {
     i32 pad114[0x52];
 };
 
-extern i32 g_unk009786f0;
 extern i32 g_unk029f4270;
 struct DynLight70ebd0;
 
@@ -7963,8 +7965,6 @@ static inline void Unk73b470AppendItem(Unk711220List *list, u8 type, void *next)
 struct Unk73b440Eval {
     Unk7108d0Hier *hier;
 };
-
-extern i16 g_unk00978d08[];
 
 i32 FUN_007111f0(Unk73b440Eval *eval, NUMTX *world, NUMTX *joints) {
     return NuHGobjRndrMtxDwa(eval->hier, world, eval->hier->render_count, g_unk00978d08, joints, NULL, 0);

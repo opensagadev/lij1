@@ -139,8 +139,7 @@ struct GAMEAUDIO {
     i32 (*override_footstep_fn)(GameObject_s *, i32);
     i32 (*check_reverb_fn)(void);
     char *sfx_names[147]; // 0x8
-    i16 sfx_ids[201];
-    u8 pad3e6[0x3e8 - 0x3e6];
+    i16 sfx_ids[147];
 };
 
 typedef struct APIOBJECT_s {

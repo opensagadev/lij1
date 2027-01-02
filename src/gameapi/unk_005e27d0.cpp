@@ -124,6 +124,15 @@ typedef struct ZIPUPSTATE_s {
     i16 sfx; // 0x34
 } ZIPUPSTATE;
 
+ZIPUPSTATE_s g_unk00935c44 = {0xffff,     0xffff,    0xffff,  0xffff, 0xffff, 0xffff, {0.0f, -0.1143f, -0.0859f}, 0.0f, 0.0f,
+                              1.9236159f, 0.251503f, 0.9229f, 0.84f,  {1},    -1};
+
+ZIPUPSTATE *ZipUp_State = &g_unk00935c44;
+f32 g_unk00935c84 = 0.01f;
+f32 ZipUpSwingDuration = 1.5f;
+u32 g_unk00935d40 = 0xff505050;
+i32 g_unk00935d54 = 1;
+
 extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
@@ -141,7 +150,6 @@ extern "C" f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_hei
 extern "C" void FindAnglesZX(nuvec_s *normal, u16 *x_rotation, u16 *z_rotation);
 extern f32 g_unklb1x009ca98c;
 extern "C" nuvec_s ShadNorm; // C data in terrain.c (Mac: _ShadNorm)
-extern ZIPUPSTATE *ZipUp_State;
 static char *ZipUp_OutputNames[2] = {"Active", "InUse"};
 
 i32 ZipUp_ActivateRev(GIZMO *gizmo, i32 value, i32 query);
@@ -1096,7 +1104,6 @@ struct CharData005e0ce0 {
     u32 extra_flags;                       // 0x44
 };
 
-extern f32 ZipUpSwingDuration;
 static f32 ZipUpRiderHeight = 0.5f;
 i32 RotDiff(u16 current, u16 target);
 extern "C" i32 ObjLandReady(GameObject_s *obj);
@@ -1746,8 +1753,6 @@ struct Unk5e2c10Vtx {
     f32 u, v;
 };
 
-extern f32 g_unk00935c84;
-extern u32 g_unk00935d40;
 extern f32 g_unk00acc3a4;
 
 extern "C" i32 NuRndrTriStrip3dClip(void *vertices, i32 count, void *matrix, void *material);

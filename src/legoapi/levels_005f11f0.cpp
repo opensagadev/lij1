@@ -27,6 +27,66 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+void LC_AL_cam_look_rot_mul(struct nufpar_s *);
+void LC_AL_cam_look_rot_mul_x(struct nufpar_s *);
+void LC_AL_cam_look_rot_mul_y(struct nufpar_s *);
+
+extern "C" {
+    NUFPCOMJMP LevelConfig_AfterLoad_GenericKeywords[53] = {{"backr", LC_AL_backr},
+                                                            {"backg", LC_AL_backg},
+                                                            {"backb", LC_AL_backb},
+                                                            {"backr_top", LC_AL_backr_top},
+                                                            {"backg_top", LC_AL_backg_top},
+                                                            {"backb_top", LC_AL_backb_top},
+                                                            {"backr_bottom", LC_AL_backr_bottom},
+                                                            {"backg_bottom", LC_AL_backg_bottom},
+                                                            {"backb_bottom", LC_AL_backb_bottom},
+                                                            {"farclip_hack", LC_AL_farclip_hack},
+                                                            {"farclip", LC_AL_farclip},
+                                                            {"nearclip", LC_AL_nearclip},
+                                                            {"farclip_pc", LC_AL_farclip},
+                                                            {"nearclip_pc", LC_AL_nearclip},
+                                                            {"hover_height", LC_AL_hover_height},
+                                                            {"blobshadow_alpha", LC_AL_blobshadow_alpha},
+                                                            {"blobshadow_fadenear", LC_AL_blobshadow_fadenear},
+                                                            {"blobshadow_fadefar", LC_AL_blobshadow_fadefar},
+                                                            {"reflect_range", LC_AL_reflect_range},
+                                                            {"reflect_y", LC_AL_reflect_y},
+                                                            {"metal", LC_AL_metal},
+                                                            {"in_space", LC_AL_in_space},
+                                                            {"override_nopickupgravity", LC_AL_override_nopickupgravity},
+                                                            {"hidden_icons", LC_AL_hidden_icons},
+                                                            {"pickups_to_panel", LC_AL_pickups_to_panel},
+                                                            {"forget_takeovers", LC_AL_forget_takeovers},
+                                                            {"narrow_socks", LC_AL_narrow_socks},
+                                                            {"camera_rain", LC_AL_camera_rain},
+                                                            {"terrain_rain", LC_AL_terrain_rain},
+                                                            {"double_score", LC_AL_double_score},
+                                                            {"flat_terrain", LC_AL_flat_terrain},
+                                                            {"cam_tilt", LC_AL_cam_tilt},
+                                                            {"raycaststep", LC_AL_raycaststep},
+                                                            {"plat_scan_dist", LC_AL_plat_scan_dist},
+                                                            {"waterripple_startcol_r", LC_AL_waterripple_startcol_r},
+                                                            {"waterripple_startcol_g", LC_AL_waterripple_startcol_g},
+                                                            {"waterripple_startcol_b", LC_AL_waterripple_startcol_b},
+                                                            {"waterripple_startcol_a", LC_AL_waterripple_startcol_a},
+                                                            {"waterripple_endcol_r", LC_AL_waterripple_endcol_r},
+                                                            {"waterripple_endcol_g", LC_AL_waterripple_endcol_g},
+                                                            {"waterripple_endcol_b", LC_AL_waterripple_endcol_b},
+                                                            {"waterripple_endcol_a", LC_AL_waterripple_endcol_a},
+                                                            {"waterripple_life", LC_AL_waterripple_life},
+                                                            {"cam_pullback_dist", LC_AL_cam_pullback_dist},
+                                                            {"cam_lateral_dist", LC_AL_cam_lateral_dist},
+                                                            {"cam_look_rot_mul", LC_AL_cam_look_rot_mul},
+                                                            {"cam_look_rot_mul_x", LC_AL_cam_look_rot_mul_x},
+                                                            {"cam_look_rot_mul_y", LC_AL_cam_look_rot_mul_y},
+                                                            {"campos_seek", LC_AL_campos_seek},
+                                                            {"camang_seek", LC_AL_camang_seek},
+                                                            {"shadowtype", LC_AL_shadowtype},
+                                                            {"music", LC_AL_music},
+                                                            {"music_other", LC_AL_music_other}};
+}
+
 typedef void (*LEVELSETDEFAULTS)(LEVELDATA *level);
 
 void LevelConfig_AfterLoad(LEVELDATA *level, char *buffer, nufpcomjmp_s *keywords) {

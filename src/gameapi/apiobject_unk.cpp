@@ -12,6 +12,18 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 MINFORCEAPART = 0.333f;
+f32 MAXFORCEAPART = 0.666f;
+f32 g_unk0095ea48 = 0.2f;
+f32 g_unk0095ea4c = 2.0f;
+f32 g_unk0095ea50 = 0.3f;
+f32 g_unk0095ea54 = 0.75f;
+f32 g_unk0095ea58 = 3.0f;
+char RedirectAnimDir[64] = "chars\\commonanims\\";
+i32 MakeLayerList_Index(CHARACTERMODEL_s *model, i16 *layers, u32 mask);
+
+extern "C" i32 (*MakeLayerList)(struct CHARACTER_MODEL_LAYERS *, i16 *,
+                                u32) = (i32(*)(struct CHARACTER_MODEL_LAYERS *, i16 *, u32))MakeLayerList_Index;
 
 struct CHARACTERANIM_s {
     char *name;       // 0x00
@@ -420,9 +432,6 @@ void APIObjectVelocities(GameObject_s *object) {
         object->velocity_magnitude = NuFsqrt(object->velocity.y * object->velocity.y + horizontal_squared);
     }
 }
-
-extern f32 MINFORCEAPART;
-extern f32 MAXFORCEAPART;
 
 i32 APIObjectCollision(GameObject_s *first, GameObject_s *second) {
     f32 force;
@@ -1713,7 +1722,6 @@ static void *FUN_0058ecb0(char *name, i32 *block, i32 flag, i32 tag, i32 which) 
 
 extern i32 (*RedirectAnimFn)(char *dir, void *list, CHARACTERANIM_s *animation, char *path);
 extern void *RedirectAnimList;
-extern char RedirectAnimDir[];
 
 void APIObjectRegisterAnimRedirect(i32 (*callback)(char *dir, void *list, CHARACTERANIM_s *animation, char *path), void *list,
                                    char *directory) {
@@ -2333,7 +2341,6 @@ void StoreLocatorCoordinates(PoiLayersAt590010 *layers, NUMTX *world, NUMTX *joi
     }
 }
 struct DwaAnim;
-extern i32 (*MakeLayerList)(CHARACTER_MODEL_LAYERS *, i16 *, u32);
 
 void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a, f32 frame_a, DwaAnim *animation_b, f32 frame_b, f32 blend);
 
@@ -3095,12 +3102,7 @@ struct Unk59b990Hier {
 };
 
 #define SIZEMAX(a, b) ((a) > (b) ? (a) : (b))
-extern f32 g_unk0095ea48;
-extern f32 g_unk0095ea4c;
 extern f32 g_unk00a94738;
-extern f32 g_unk0095ea50;
-extern f32 g_unk0095ea58;
-extern f32 g_unk0095ea54;
 i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip, i32 clip_screen);
 extern i32 drawcharactermodel_nobsa;
 extern i32 drawcharactermodel_restpose;

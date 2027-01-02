@@ -891,7 +891,7 @@ extern GameFnHubArea *g_unk009c3bf8;
 extern GameFnHubArea *g_unk009c3bfc;
 extern LEVELDATA_s *g_unk009c3858;
 extern "C" i32 Arcade;
-extern i32 g_unk0090a268[5];
+extern char *g_unk0090a268[5];
 
 i32 FUN_0042ea00(void) {
     i32 area;
@@ -908,16 +908,16 @@ i32 FUN_0042ea00(void) {
         area = g_unk00acc650;
     }
     if (episode == 0 || (g_unk009c3bfc != NULL && area == g_unk009c3bfc->index)) {
-        return g_unk0090a268[qrand() / (0xffff / 3 + 1)];
+        return (i32)g_unk0090a268[qrand() / (0xffff / 3 + 1)];
     }
     if (episode == 1 || (g_unk009c3bf8 != NULL && area == g_unk009c3bf8->index)) {
-        return g_unk0090a268[3];
+        return (i32)g_unk0090a268[3];
     }
     if (episode == 2 || (g_unk009c3bf4 != NULL && area == g_unk009c3bf4->index)) {
-        return g_unk0090a268[4];
+        return (i32)g_unk0090a268[4];
     }
     if (LastLData == TITLES_LDATA && NewLData == (LEVELDATA *)g_unk009c3858) {
-        return g_unk0090a268[qrand() / (0xffff / 3 + 1)];
+        return (i32)g_unk0090a268[qrand() / (0xffff / 3 + 1)];
     }
     return 0;
 }
@@ -1045,20 +1045,20 @@ i32 FUN_0042e910(char *object, i32 flag) {
     return 1;
 }
 
-extern i32 g_unk0090a280;
+extern char *g_unk0090a280;
 
 i32 Unk_0042ebb0(void) {
-    return g_unk0090a280;
+    return (i32)g_unk0090a280;
 }
 
 i32 Unk_0042ebc0(void) {
     return 0;
 }
 
-extern i32 g_unk0090a284;
+extern char *g_unk0090a284;
 
 i32 Unk_0042ebd0(void) {
-    return g_unk0090a284;
+    return (i32)g_unk0090a284;
 }
 
 extern LEVELDATA_s *g_unk009c386c;
@@ -2136,7 +2136,6 @@ struct Obj00636110;
 void SetBonusCoinTarget(Obj00636110 *w);
 extern i32 g_unk009c5a5c;
 void Unk_0061b560(void);
-extern f32 g_unk00936944;
 struct FLOWPROGRESS;
 void CreditsClearDebris(char *obj);
 void Credits_FillFlags(char *p);

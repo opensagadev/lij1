@@ -127,6 +127,23 @@ static f32 NuFabs(f32 f) {
 }
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00918108 = 25.0f;
+f32 g_unk0091810c = 3.0f;
+f32 g_unk00918110 = 0.4f;
+f32 g_unk00918114 = 1.5f;
+f32 g_unk00918118 = 2.0f;
+i32 g_unk0091811c = 1;
+f32 g_unk00918120 = 1.3f;
+f32 g_unk00918124 = 0.7f;
+f32 g_unk00918128 = 1.0f;
+f32 g_unk0091812c = 1.5f;
+f32 g_00918130 = 0.95f;
+f32 g_unk009187bc = 0.6f;
+i32 g_unk009187c0 = 45;
+i32 g_unk009187c4 = 10;
+f32 g_unk009187c8 = 40.0f;
+i16 g_009187cc = 180;
+i32 g_009187d0 = 200;
 
 static f32 MoveFabs(f32 value) {
     u32 bits = *(u32 *)&value & 0x7fffffff;
@@ -930,9 +947,6 @@ extern AREADATA_s *g_unk009c3b3c;
 extern i16 g_unk0090887c;
 extern i16 g_unk009088a4;
 extern i16 g_unk00908950;
-extern i32 g_unk009187c4;
-extern i32 g_unk009187c0;
-extern f32 g_unk009187bc;
 extern f32 g_unk009c46b8;
 struct nupad_s;
 void NewBuzzFrames(nupad_s *pad, i32 frames, i32 flags);
@@ -1639,11 +1653,6 @@ struct Big006326e0 {
     char pad0[0x1648];
 };
 
-extern f32 g_unk00918108;
-extern f32 g_unk0091810c;
-extern f32 g_unk00918110;
-extern f32 g_unk009187c8;
-extern f32 g_unk00918114;
 void DrawRailSparks(List006326a0 *list, i32 index, char *obj);
 i32 FUN_005c3fb0(WORLDINFO_s *a, GameObject_s *b);
 
@@ -1793,9 +1802,6 @@ i32 MovePlayer_Rails(GameObject_s *object) {
     return 0;
 }
 
-extern i32 g_unk0091811c;
-extern f32 g_unk00918120;
-extern f32 g_unk00918124;
 extern f32 g_unk009c45f4;
 
 // from lb1 gameapi/unk_006320a0.cpp
@@ -1838,8 +1844,6 @@ void FUN_004bbf50(List006326a0 *list, nuvec_s *target, nuvec_s *pos, GameObject_
     }
 }
 
-extern f32 g_unk00918128;
-
 extern "C" void StartTurn(GAMEOBJECT *object) {
     UAT(object, 0x9c5, u8) = 0x2a;
     UAT(object, 0x9ba, i16) = UAT(object, 0x1598, i16);
@@ -1849,7 +1853,6 @@ extern "C" void StartTurn(GAMEOBJECT *object) {
     PlaySfx("XWing_LoopDeLoop", &UAT(object, 0x80, nuvec_s));
 }
 
-extern f32 g_unk0091812c;
 extern "C" void Hint_SetComplete(i32 hint);
 
 // from lb1 batman/move_unk.cpp
@@ -1972,10 +1975,7 @@ struct Unk631c30Obj;
 i32 FUN_00631c30(Unk631c30Obj *o);
 void Jump_StartSfx(GameObject_s *o);
 
-extern i32 g_009187d0;
 extern u16 g_009c46bc;
-extern f32 g_00918130;
-extern i16 g_009187cc;
 
 // from lb1 legogame/move_unk.cpp
 void Jump_ContextSway(JObj *o, numtx_s *m) {

@@ -12,11 +12,49 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    i32 blowup_gizmotype_id = -1;
+}
+i32 g_unk0093459c = 1;
+u32 flagremaptab[32][2] = {{1, 2},
+                           {2, 64},
+                           {4, 1},
+                           {8, 4},
+                           {16, 8},
+                           {32, 16},
+                           {64, 32},
+                           {128, 128},
+                           {256, 256},
+                           {512, 512},
+                           {1024, 1024},
+                           {2048, 2048},
+                           {4096, 4096},
+                           {8192, 0x20000000},
+                           {0x4000, 0x8000},
+                           {0x8000, 0x10000},
+                           {0x10000, 0x20000},
+                           {0x20000, 0x40000},
+                           {0x40000, 0x80000},
+                           {0x80000, 0x100000},
+                           {0x100000, 0x200000},
+                           {0x200000, 0x400000},
+                           {0x400000, 0x800000},
+                           {0x800000, 0x1000000},
+                           {0x1000000, 0x2000000},
+                           {0x2000000, 0x4000000},
+                           {0x4000000, 0x10000000},
+                           {0x8000000, 0x40000000},
+                           {0x10000000, 0x4000},
+                           {0x20000000, 0x8000000},
+                           {0x40000000, 8192},
+                           {0x80000000, 0x80000000}};
+char *Blowup_OutputName[4] = {"Blownup", "Punched", "Plugging", "BeenPickedUp"};
+f32 g_unk009346b4 = 10.0f;
+i32 g_unk009346b8 = 1;
 
 extern "C" void *GizmoBufferAlloc(variptr_u *buf, variptr_u *buf_end, i32 size);
 
 extern "C" void PlatOnOff(i32 id, i32 on);
-extern u32 flagremaptab[32][2];
 
 static f32 NuSinApprox(i32 angle) {
     f32 x;
@@ -247,8 +285,6 @@ i32 Blowup_GetOutput(GIZMO *gizmo, i32 output_index, i32 unused) {
     }
     return 0;
 }
-
-extern char *Blowup_OutputName[4];
 
 char *Blowup_GetOutputName(GIZMO *gizmo, i32 output_index) {
     return output_index >= 0 && output_index < 4 ? Blowup_OutputName[output_index] : NULL;

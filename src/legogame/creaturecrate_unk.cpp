@@ -11,6 +11,13 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk0090d3a8 = 0.15f;
+f32 g_unk0090d3ac = 0.5f;
+f32 g_unk0090d3b0 = 1e+02f;
+f32 g_unk0090d3d0 = 0.7f;
+i32 g_unk0090d3d4 = 1;
+i32 g_unk0090d3dc = 3;
+f32 g_unk0090d3e0 = 3.0f;
 
 struct CC_Part_s {
     u8 pad0[0x1b4];

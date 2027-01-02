@@ -8,6 +8,9 @@
 #include "lb1/gameapi/area_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    i32 drawcharicon_i_panel = -1;
+}
 
 typedef void (*CHARACTER_UPDATE_CALLBACK)(GAMEOBJECT *);
 

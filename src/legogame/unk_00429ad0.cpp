@@ -11,6 +11,17 @@
 #include "lb1/gameapi/gameapi_types.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk0090ca08 = 30.0f;
+f32 g_unk0090ca0c = 0.1f;
+i32 g_unk00909754 = 3;
+i32 g_unk00909758 = 1;
+extern "C" {
+    i8 DropInPendingPlayer = -1;
+    i8 DropInConfigurationPlayer = -1;
+}
+u8 g_unk00909824[2] = {5, 5};
+i16 g_unk00909828[2] = {-1, -1};
+nuvec_s g_unk00909844 = {0.075f, 0.0f, 0.4f};
 struct AISYS_s;
 
 struct Unk0042Area {
@@ -233,11 +244,9 @@ struct Unk0042Obj {
 };
 
 extern i32 FreePlay;
-extern i32 g_unk00909754;
 extern i32 VehicleArea;
 extern i32 g_unk00ab0938;
 extern i32 Arcade;
-extern i32 g_unk00909758;
 extern CHARCONTEXTINFO_s *CInfo;
 extern GameObject_s *player;
 i32 NuCameraClipTestSphere(nuvec_s *v, f32 r, numtx_s *m);
@@ -768,16 +777,14 @@ struct Unk42fec0Obj {
     f32 f13ac;
 };
 
-extern i32 g_unk00909844[3];
-
 // from lb1 legogame/unk_0042f290.cpp
 void FUN_0042baa0(Unk42fec0Obj *obj) {
     Unk42fec0Target *t = obj->f994;
     if (t != 0) {
         i32 iv[3];
-        iv[0] = g_unk00909844[0];
-        iv[1] = g_unk00909844[1];
-        iv[2] = g_unk00909844[2];
+        iv[0] = ((i32 *)&g_unk00909844)[0];
+        iv[1] = ((i32 *)&g_unk00909844)[1];
+        iv[2] = ((i32 *)&g_unk00909844)[2];
         f32 *v = (f32 *)iv;
         NuVecRotateY((nuvec_s *)v, (nuvec_s *)v, t->f246);
         NuVecAdd((nuvec_s *)v, (nuvec_s *)v, (nuvec_s *)((char *)t + 0x5c));
@@ -819,7 +826,6 @@ struct Object_0042c450 {
     u8 flags9cc;
 };
 struct nuhspecial_s;
-extern i32 g_unk00909844[3];
 extern "C" void EvalAnim(nuhspecial_s *special, f32 time, numtx_s *matrix, i32 mode);
 extern "C" void NuMtxRotateY(numtx_s *m, i32 a);
 extern "C" void NuMtxTranslate(numtx_s *m, nuvec_s *v);
@@ -828,7 +834,7 @@ extern "C" i32 NuSpecialDrawAtAlpha(nuhspecial_s *special, numtx_s *matrix, f32 
 // from lb1 batman/unk_0042f290.cpp
 void FUN_0042c450(Object_0042c450 *obj) {
     if (obj != NULL && obj->context == 0x16 && ((World_0042c450 *)WORLD)->level_objects[0x178].active != 0 && (obj->flags9cc & 1) != 0) {
-        nuvec_s position = *(nuvec_s *)g_unk00909844;
+        nuvec_s position = g_unk00909844;
         numtx_s matrix;
         EvalAnim((nuhspecial_s *)&((World_0042c450 *)WORLD)->level_objects[0x178], obj->anim_time, &matrix, 0);
         NuMtxRotateY(&matrix, obj->movement_angle + 0x8000);
@@ -1184,24 +1190,15 @@ enum CheatIndex {
     CHEAT_ARMOURPLATING,
 };
 
-extern f32 g_unk0090ca0c;
-extern f32 g_unk0090ca08;
+extern CHEAT_s g_unk009099e8[54];
 
-extern CHEAT_s g_unk009099ac[71];
-extern f32 g_unk0090ca0c;
-extern f32 g_unk0090ca08;
+extern CHEAT_s g_unk009099e8[54];
 
-extern CHEAT_s g_unk009099ac[71];
-extern f32 g_unk0090ca0c;
-extern f32 g_unk0090ca08;
-
-extern CHEAT_s g_unk009099ac[71];
-extern f32 g_unk0090ca0c;
-extern f32 g_unk0090ca08;
+extern CHEAT_s g_unk009099e8[54];
 
 // from lb1 legogame/unk_00431950.cpp
 f32 FUN_0042c7e0(ADAPTIVEDIFFICULTY *c) {
-    if (c != 0 && Cheat_IsOn(&g_unk009099ac[CHEAT_ADAPTIVEDIFFICULTY]) && BonusArea == 0 && GAMEDEMO == 0) {
+    if (c != 0 && Cheat_IsOn(&g_unk009099e8[48]) && BonusArea == 0 && GAMEDEMO == 0) {
         i32 inc;
         if (c->accumulator < 1.0f && c->accumulator > 1.0f - g_unk0090ca0c) {
             inc = 1;

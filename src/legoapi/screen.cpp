@@ -18,6 +18,11 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00934154 = 1;
+extern "C" {
+    f32 GameFogDefaultFStop = 22.0f;
+}
+i32 g_unk0093416c = 1;
 static NUMTL *pause_rndr_mtl = 0;
 extern "C" {
     f32 pause_fade = 0;
@@ -159,6 +164,14 @@ class StillScreen : public FadeBase {
 
 StillScreen::StillScreen() {
 }
+
+Fade g_unk00934228;
+BlackWipe g_unk00934230;
+StillScreenWipe g_unk00934238;
+StillScreen g_unk00934240;
+SpinWipe g_unk00934248;
+CrossFade g_unk00934250;
+BlackCrossFade g_unk00934258;
 
 extern "C" {
 
@@ -428,7 +441,6 @@ extern "C" {
     static GameFog_unk GameFogOld;
     static GameFog_unk GameFogNew;
     extern f32 g_unk00ac1580;
-    extern f32 GameFogDefaultFStop;
 
     // from lb1 gameapi/screen_unk.cpp
     extern "C" void GameFog_Update(WORLDINFO_s *world) {
@@ -546,8 +558,7 @@ extern "C" {
     i32 back_rgba[2] = {0};
     struct NUGSCN_s *FadeLoop_ObjScene = 0;
     NUGSCN *backdrop_scene = 0;
-}
-extern "C" {
+
     void KeepPointOnScreen(NUVEC *position, NUVEC *velocity) {
         if ((f64)position->x < (f64)-0.85f) {
             position->x = -0.85f;
@@ -1262,8 +1273,6 @@ extern "C" void PauseStateClear() {
     Paused = 0;
     old_pause_state = 0;
 }
-
-extern i32 g_unk0093416c;
 
 struct StreamState00ab39d0 {
     i32 abort;            // 0x00

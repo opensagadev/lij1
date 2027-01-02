@@ -37,6 +37,20 @@ i32 Unk_0052f6e0(FILE *f, __int64 offset, i32 whence) {
     return fseek(f, (LONG)offset, whence);
 }
 
+// from libvorbis vorbisfile.h
+struct ov_callbacks {
+    size_t (*read_func)(void *ptr, size_t size, size_t nmemb, void *datasource);
+    void *seek_func;
+    void *close_func;
+    void *tell_func;
+};
+
+// OV_CALLBACKS_DEFAULT, _NOCLOSE, _STREAMONLY and _STREAMONLY_NOCLOSE
+ov_callbacks g_unk00922e50 = {(size_t(*)(void *, size_t, size_t, void *))fread, (void *)Unk_0052f6e0, (void *)fclose, (void *)ftell};
+ov_callbacks g_unk00922e60 = {(size_t(*)(void *, size_t, size_t, void *))fread, (void *)Unk_0052f6e0, NULL, (void *)ftell};
+ov_callbacks g_unk00922e70 = {(size_t(*)(void *, size_t, size_t, void *))fread, NULL, (void *)fclose};
+ov_callbacks g_unk00922e80 = {(size_t(*)(void *, size_t, size_t, void *))fread};
+
 i32 Unk52f700::Differs(const Unk539260Format *format) {
     if (v20 != format->v04) {
         return 1;
@@ -1301,3 +1315,8 @@ i32 Unk_00530fd0(void *f, __int64 offset, i32 whence) {
     }
     return fseek((FILE *)f, (LONG)offset, whence);
 }
+
+ov_callbacks g_unk00922ff0 = {(size_t(*)(void *, size_t, size_t, void *))fread, (void *)Unk_00530fd0, (void *)fclose, (void *)ftell};
+ov_callbacks g_unk00923000 = {(size_t(*)(void *, size_t, size_t, void *))fread, (void *)Unk_00530fd0, NULL, (void *)ftell};
+ov_callbacks g_unk00923010 = {(size_t(*)(void *, size_t, size_t, void *))fread, NULL, (void *)fclose};
+ov_callbacks g_unk00923020 = {(size_t(*)(void *, size_t, size_t, void *))fread};

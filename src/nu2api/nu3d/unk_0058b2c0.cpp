@@ -5,6 +5,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00932a60[16] = {1.1641235f,  1.5957947f, 0.0f, -0.87065506f, 1.1641235f,  -0.81347656f, -0.39144897f,
+                         0.52970505f, 1.1641235f, 0.0f, 2.0178223f,   -1.0816689f, 1.0f};
+D3DVERTEXELEMENT9 g_unk00932aa0[4] = {{0, 0, 3, 0, 9}, {0, 16, 1, 0, 5}, {255, 0, 17}, {0}};
 struct Unk595Obj;
 
 struct Unk595Vtbl {
@@ -43,7 +46,6 @@ struct Unk595Buffer {
     virtual void *__stdcall GetBufferPointer();
 };
 
-extern D3DVERTEXELEMENT9 g_unk00932aa0[];
 static const char g_binkPixelShader[] = " sampler tex0   : register( s0 );       "
                                         "sampler tex1   : register( s1 );       "
                                         "sampler tex2   : register( s2 );       "
@@ -464,7 +466,6 @@ void FUN_0058b940(void *a1, char *obj, FMVBINK_s *rects_) {
 }
 
 extern f32 g_unk00932a9c;
-extern u8 g_unk00932a60[];
 
 struct Unk58bac0Vtx {
     f32 x, y, z, w, u, v;

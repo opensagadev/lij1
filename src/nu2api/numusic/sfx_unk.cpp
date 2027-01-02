@@ -10,6 +10,39 @@
 #include "lb1/nu2api/numusic/numusic_types.h"
 #include <string.h>
 
+struct NUFPCOMJMP {
+    char *keyword;
+    void (*callback)(struct nufpar_s *parser);
+};
+
+void Unk_00550690(struct nufpar_s *);
+
+NUFPCOMJMP audioCom[2] = {{"EndIfPlatform", Unk_00550690}, {0}};
+
+void fnIfPlatform(struct nufpar_s *);
+void fnBasePath(struct nufpar_s *);
+void fnAudioAudio(struct nufpar_s *);
+void fnAudioSample(struct nufpar_s *);
+void fnAudioGroup(struct nufpar_s *);
+void fnReverb(struct nufpar_s *);
+
+NUFPCOMJMP g_audioCom2[7] = {{"IfPlatform", fnIfPlatform},
+                             {"BasePath", fnBasePath},
+                             {"Audio", fnAudioAudio},
+                             {"Sample", fnAudioSample},
+                             {"Group", fnAudioGroup},
+                             {"Reverb", fnReverb},
+                             {0}};
+f32 MusicVolume = 1.0f;
+f32 g_unk00931a2c = 0.8f;
+extern "C" {
+    const char *SfxMusicExtension = ".vag";
+    u32 nusound_seed = 0x20558057;
+}
+char g_sfxConfigFilename[256] = "Audio/audio.cfg";
+f32 g_masterVolume = 1.0f;
+f32 g_audioFadeLevel = 1.0f;
+
 typedef struct nusoundinfo_s {
     char *sfx_name; // 0x00
     u32 pad4[3];
@@ -81,13 +114,9 @@ char *FUN_0054f320(i32 sfx_id) {
     return 0;
 }
 
-extern f32 g_masterVolume;
-
 extern "C" void SetSoundVolume(f32 v) {
     g_masterVolume = v;
 }
-
-extern f32 g_audioFadeLevel;
 
 f32 Unk_0054f350(void) {
     return g_masterVolume;
@@ -173,7 +202,6 @@ extern "C" void PCSoundPlayUnpositioned(int chan, int vol, int p3, int p4, float
 extern "C" void PCSoundPlayUnpositionedWrapper(int p1, int p2, int p3, int p4, float p5, int p6, float p7, float p8);
 extern "C" f32 nusound_fade_start;
 extern "C" f32 nusound_fade_end;
-extern "C" u32 nusound_seed;
 extern "C" f32 nusound_special_positions[];
 extern nuvec_s g_listenerLoopPosition;
 
@@ -352,7 +380,6 @@ extern REVERBDEF reverb_defs[];
 extern char reverb_buffer[];
 extern char plathitid[];
 extern char g_audioBasePath[];
-extern char audioCom[];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/gameliball.cpp
@@ -755,7 +782,7 @@ typedef struct music_playback_s { // size 0x24
     void *track_data;             // 0x20
 } MUSICPLAYBACK;
 
-extern MUSICPLAYBACK Music;
+MUSICPLAYBACK Music = {0, -1, 0, -1, 0, -1, 0, 0, 0, 0, 0, 0, 0.0f, 0.0f, 0, -1};
 
 i32 NuSound3PlayStereoV(i32 token, ...);
 
@@ -775,7 +802,6 @@ typedef struct sfxent_s {
 
 extern char g_reverbBase[];
 extern char *g_reverbBufPtr;
-extern char g_audioCom2[];
 extern i32 g_sfxEntIdx;
 extern "C" i32 NOSOUND;
 extern char g_sfxClear[];
@@ -822,7 +848,6 @@ void LoadAudioConfig(char *filename, i32 a, i32 b) {
 }
 
 extern SFX_FILE_INFO *SfxFileTable;
-extern char g_sfxConfigFilename[];
 extern "C" u16 g_globalSfxBits[];
 extern "C" u16 SfxBits[];
 
@@ -969,7 +994,6 @@ void Unk_00550c30(f32 value) {
     g_unk00931b9c = value;
 }
 
-extern f32 MusicVolume;
 extern "C" i32 NOSOUND;
 extern "C" i32 NOMUSIC;
 
@@ -984,8 +1008,6 @@ void SetMusicVolume(f32 volume) {
         }
     }
 }
-
-extern f32 g_unk00931a2c;
 
 void Unk_00550ca0(f32 value) {
     g_unk00931a2c = value;

@@ -8,6 +8,60 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+extern "C" i16 tACCEPT;
+extern i16 g_unk009c5274;
+extern i16 g_unk009c5bb4;
+extern i16 g_unk009c5bb8;
+extern i16 g_unk009c5bc0;
+extern i16 g_unk009c5bc4;
+extern i16 g_unk009c5bbc;
+extern i16 g_unk009c5634;
+extern i16 g_unk009c5638;
+extern i16 g_unk009c563c;
+extern i16 g_unk009c5640;
+extern i16 g_unk009c5644;
+extern i16 g_unk009c5648;
+extern i16 g_unk009c564c;
+extern i16 g_unk009c5650;
+extern i16 g_unk009c5654;
+extern i16 g_unk009c5658;
+extern i16 g_unk009c565c;
+extern i16 g_unk009c5bc8;
+extern i16 g_unk009c5bcc;
+extern i16 g_unk009c5bd0;
+extern i16 g_unk009c5bd4;
+extern i16 g_unk009c5bf8;
+extern i16 g_unk009c5278;
+extern i16 g_unk009c527c;
+extern i16 g_unk009c5bd8;
+extern i16 g_unk009c5bdc;
+extern i16 g_unk009c5be0;
+extern i16 g_unk009c5be4;
+extern i16 g_unk009c5be8;
+extern i16 g_unk009c5bec;
+extern i16 g_unk009c5bf0;
+extern i16 g_unk009c5bf4;
+extern i16 g_unk009c5bfc;
+extern i16 g_unk009c5c00;
+extern i16 g_unk009c5c04;
+extern i16 g_unk009c5680;
+extern i16 g_unk009c567c;
+extern i16 g_unk009c5674;
+extern i16 g_unk009c5678;
+extern i16 g_unk009c56b0;
+extern i16 g_unk009c5b78;
+extern i16 g_unk009c5b74;
+extern i16 g_unk0098e538;
+extern i16 g_unk0098e53c;
+
+i16 *PcControlTextIds[45] = {&tACCEPT,       &g_unk009c5274, &g_unk009c5bb4, &g_unk009c5bb8, &g_unk009c5bc0, &g_unk009c5bc4, &g_unk009c5bbc,
+                             &g_unk009c5634, &g_unk009c5638, &g_unk009c563c, &g_unk009c5640, &g_unk009c5644, &g_unk009c5648, &g_unk009c564c,
+                             &g_unk009c5650, &g_unk009c5654, &g_unk009c5658, &g_unk009c565c, &g_unk009c5bc8, &g_unk009c5bcc, &g_unk009c5bd0,
+                             &g_unk009c5bd4, &g_unk009c5bf8, &g_unk009c5278, &g_unk009c527c, &g_unk009c5bd8, &g_unk009c5bdc, &g_unk009c5be0,
+                             &g_unk009c5be4, &g_unk009c5be8, &g_unk009c5bec, &g_unk009c5bf0, &g_unk009c5bf4, &g_unk009c5bfc, &g_unk009c5c00,
+                             &g_unk009c5c04, &g_unk009c5680, &g_unk009c567c, &g_unk009c5674, &g_unk009c5678, &g_unk009c56b0, &g_unk009c5b78,
+                             &g_unk009c5b74, &g_unk0098e538, &g_unk0098e53c};
+
 // TCS layout, from saga-pc gameapi/apitext.h
 struct PC_CONTROL_ITEM { // size 0x8
     u8 kind;             // 0x0
@@ -29,6 +83,12 @@ struct PC_CONTROL_ITEM { // size 0x8
 
     f32 pulse; // 0x4
 };
+
+PC_CONTROL_ITEM g_unk009040b8[25] = {
+    {0, 0, 7, {1}}, {0, 1, 8, {2}}, {0, 2, 9, {3}}, {0, 3, 10, {4}}, {0, 12, 11}, {0, 13, 12}, {0, 14, 13},    {0, 15, 14}, {0, 16, 16},
+    {0, 18, 15},    {0, 23, 17},    {0, 4, 18},     {0, 5, 19},      {0, 6, 20},  {0, 7, 21},  {0, 8, 36},     {0, 10, 37}, {0, 11, 38},
+    {0, 9, 39},     {2, 0, 22},     {4, 0, 3},      {4, 0, 40},      {4},         {4, 0, 1},   {255, 255, 255}};
+PC_CONTROL_ITEM *PcControlRows[2] = {g_unk009040b8};
 
 // TCS layout, from saga-pc gameapi/apitext.h
 struct PC_CONTROL_ROW {     // size 0xc
@@ -148,6 +208,8 @@ struct PC_CONTROL_SCREEN {                  // size 0xec4
 
     void Draw(void);
 };
+
+PC_CONTROL_SCREEN PcControlScreen;
 
 extern "C" PC_INPUT_RUNTIME *PcInputGetRuntime(void);
 
@@ -753,11 +815,8 @@ i32 PC_CONTROL_SCREEN::CountPlayerRows(PC_CONTROL_ROW *row) {
     return count;
 }
 
-extern PC_CONTROL_ITEM *PcControlRows[];
 extern const char *PcControlText[];
-extern i16 *PcControlTextIds[];
 extern "C" char **TTab;
-extern PC_CONTROL_SCREEN PcControlScreen;
 
 void PcControlRegister(PC_CONTROL_CONFIG *config, VARIPTR *buffer, VARIPTR *end) {
     if (!config->rows) {

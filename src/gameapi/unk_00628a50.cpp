@@ -12,6 +12,11 @@
 #include "lb1/legogame/leveldata_unk.h"
 
 #include <stddef.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00939434 = 200;
+i32 g_unk00939438 = 200;
 
 struct APICHARACTERMODEL;
 struct APIDEBRISSYS_s;
@@ -2056,8 +2061,6 @@ i32 GameAnimSet_IsAnimationReset(GAMEANIMSET_s *set);
 f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out);
 void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
                                        numtx_s *particle_orientation);
-extern i32 g_unk00939434;
-extern i32 g_unk00939438;
 extern i16 g_unk00934b48;
 extern i16 g_unk00934b44;
 struct CHARACTER_MODEL_LAYERS;

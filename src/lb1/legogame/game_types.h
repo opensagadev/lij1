@@ -46,7 +46,7 @@ extern char g_unk009cc728[];
 extern f32 g_unk0081e150;
 extern f32 g_unklb1x00a96078;
 extern "C" i32 Text_Language;
-extern i32 g_unk00921b04;
+extern char *g_unk00921b04;
 extern i32 PcCompanyName;
 extern "C" i32 PcProductName;
 extern i32 g_unklb1x00960578;

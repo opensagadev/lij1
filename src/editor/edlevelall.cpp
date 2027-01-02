@@ -5,6 +5,16 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk0093a400 = 1.0f;
+f32 g_unk0093a404 = 0.05f;
+f32 g_unk0093a408 = 1.0f;
+f32 g_unk0093a40c = 0.5f;
+f32 g_unk0093a410 = 10.0f;
+f32 g_unk0093a414 = 0.6f;
+f32 g_unk0093a418 = 0.2f;
+f32 g_unk0093a41c = 0.5f;
+f32 g_unk0093a420 = 0.2f;
+f32 g_unk0093a424 = 1.0f;
 
 static __declspec(noinline) void VuVecSetOrigin(VuVec &v) {
     v.x = 0.0f;

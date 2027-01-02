@@ -6,6 +6,10 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+char *txt_NULL = "?";
+extern "C" {
+    i32 Text_Language = 2;
+}
 
 extern "C" {}
 
@@ -101,7 +105,6 @@ typedef struct edui_colour_pick_flags_s { // size 0x74
     void (*changed)(eduimenu_s *, eduiitem_s *, u32); // 0x70
 } EDUI_COLOUR_PICK_FLAGS;
 
-extern "C" {}
 extern "C" {}
 extern "C" {}
 extern "C" {}

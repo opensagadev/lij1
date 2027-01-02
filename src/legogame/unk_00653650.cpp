@@ -4,6 +4,14 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 saveload_cardtype = 2;
+extern "C" {
+    i32 saveload_freespace = 2048;
+}
+i32 saveload_cardformatted = 1;
+extern "C" {
+    i32 saveload_autosave = -1;
+}
 
 extern i32 g_nuWindArg;
 extern i32 g_nuWindCount;

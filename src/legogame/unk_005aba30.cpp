@@ -18,6 +18,7 @@
 #include <string.h>
 #include "lb1/gameapi/gamepads_unk.h"
 #include "lb1/gameapi/anim_unk.h"
+char *Lever_OutputName = "Down";
 
 typedef struct LEVER_s {
     u8 pad0[0x40];
@@ -69,8 +70,6 @@ typedef struct LEVERPROGRESS_s {
     u32 active[1];  // 0x04
     u32 visible[1]; // 0x08
 } LEVERPROGRESS;
-
-extern char *Lever_OutputName;
 
 extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 

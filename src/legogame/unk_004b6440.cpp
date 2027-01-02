@@ -14,6 +14,12 @@
 #define UAT(p, o, T) (*(T *)((char *)(p) + (o)))
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00916464 = 0.03f;
+f32 g_unk00916468 = 0.2f;
+f32 g_unk0091646c = 0.01f;
+f32 g_unk00916470 = 0.1f;
+f32 MissionIconGap = 0.035f;
+f32 MissionIconStep = 0.12f;
 
 struct MISSIONSYS {
     u8 pad00[0x1c];
@@ -21,8 +27,6 @@ struct MISSIONSYS {
 };
 
 extern "C" f32 SeekValF(f32 current, f32 target, f32 rate);
-extern f32 MissionIconGap;
-extern f32 MissionIconStep;
 static i32 MissionMenuSelection;
 static f32 MissionIconTargetX[20];
 static f32 MissionIconX[20];

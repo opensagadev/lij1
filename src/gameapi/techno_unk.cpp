@@ -10,6 +10,14 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+nuvec_s GrapplePointOffset = {0.0f, -0.023f, 0.169f};
+f32 g_unk009333b0 = 1.0f;
+i32 g_unk009333b4 = 1;
+i32 g_unk009333b8 = 1;
+u16 g_unk009333bc = 0x5555;
+u32 g_unk009333c0 = 0xffffffff;
+f32 g_unk009333c8[6] = {24.0f, 12.0f, 8.0f, 6.0f, 4.5f, 3.0f};
+i32 g_unk009333e0 = 45;
 struct nupad_s;
 struct nuvec_s;
 
@@ -591,8 +599,6 @@ static void Grapple_ResetShadow(GRAPPLE *grapple, nuvec_s *offset, nuvec_s *posi
 
 extern i32 blowup_gizmotype_id;
 
-extern nuvec_s GrapplePointOffset;
-
 static void Grapple_Reset(GRAPPLE *grapple) {
     Grapple_ResetShadow(grapple, &GrapplePointOffset, &grapple->position, grapple->has_terrain_platform);
     if (grapple->ground_position.y != 2000000.0) {
@@ -1016,7 +1022,6 @@ void MtxCalcCheapFaceY(f32 *m, f32 *pos) {
 }
 
 extern i32 g_unk00936200;
-extern u32 g_unk009333c0;
 
 // Draws one grapple rope (and, with an attached object, the rope to it).
 // from lb1 gameapi/techno_unk.cpp
@@ -1135,7 +1140,6 @@ void FUN_0059cfc0(char *world) {
 void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 speed);
 nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
 extern f32 FRAMETIME;
-extern f32 g_unk009333c8[6];
 extern i32 g_unk00933c3c;
 extern GameObject_s *Player[8];
 
@@ -1944,8 +1948,6 @@ struct Unk5abb10 {
     Unk5abb10Inner *p1114;
 };
 
-extern i32 g_unk009333b4;
-
 // from lb1 gameapi/techno_unk.cpp
 static void Unk_0059dde0(Unk5abb10 *obj) {
     if (obj->p1114->f28 > 0.0f || (obj->f68 == 0.0f && obj->f70 == 0.0f)) {
@@ -2160,10 +2162,6 @@ f32 AnimSpeedZ(CHARACTERMODEL_s *model, i32 animation);
 extern "C" i32 LEGOCONTEXT_GLIDE;
 extern u32 g_unk00933128;
 extern u32 g_unk00933130;
-extern i32 g_unk009333b8;
-extern u16 g_unk009333bc;
-extern f32 g_unk009333b0;
-extern i32 g_unk009333e0;
 extern i16 g_unk009349e4;
 extern i16 g_unk009349ec;
 extern i16 g_unk00934a4c;

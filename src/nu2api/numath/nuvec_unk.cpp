@@ -8,6 +8,27 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+NUVEC LightingUnitDirection = {1.0f};
+NUVEC g_unk0093b7a4 = {0.0f, 1.0f};
+NUVEC g_unk0093b7b0 = {0.0f, 0.0f, 1.0f};
+f32 g_unk0093b7bc = 0.5f;
+f32 g_unk0093b7c0 = 0.5f;
+f32 g_unk0093b7c4 = 0.5f;
+struct numtx_s vumtx_identity = {{{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, {0}, 1.0f}}};
+f32 g_unk0093b810 = 1.0f;
+f32 g_unk0093b814 = 1.0f;
+f32 g_unk0093b818 = 1.0f;
+f32 g_unk0093b81c = 1.0f;
+f32 g_unk0093b820 = -1.0f;
+f32 g_unk0093b824 = -1.0f;
+f32 g_unk0093b828 = -1.0f;
+f32 g_unk0093b82c = 1.0f;
+f32 g_unk0093b830 = -1.0f;
+f32 g_unk0093b834 = -1.0f;
+f32 g_unk0093b838 = -1.0f;
+f32 g_unk0093b83c = -1.0f;
+f32 g_unk0093b840[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+numtx_s numtx_identity = {{{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, {0}, 1.0f}}};
 
 f32 FUN_0065b570(f32 a, f32 b, f32 c) {
     if (a > 0.0f) {
@@ -56,7 +77,6 @@ static f32 NumathIncludesFdiv(f32 a, f32 b) {
     }
     return a / b;
 }
-extern struct numtx_s vumtx_identity;
 
 struct NuVec4Sse {
     __m128 v;

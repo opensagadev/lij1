@@ -21,6 +21,23 @@
 #include "lb1/gameapi/addpart_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00938964 = 3.0f;
+f32 g_unk00938968 = 3.0f;
+f32 g_unk0093896c = 2.0f;
+f32 g_unk00938970 = 0.1f;
+f32 g_unk00938974 = 1.0f;
+f32 g_unk00938978 = -6.0f;
+i32 g_unk0093897c = 1;
+i32 g_unk00938980 = 1;
+i32 SuperCarry_PutDownDrop = 1;
+f32 SUPERCARRY_JUMPSPEED = 1.4f;
+f32 g_unk0093898c = 2.0f;
+f32 g_unk00938990 = 2.5f;
+f32 g_unk00938994[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+f32 g_unk009389a4 = 0.25f;
+i32 g_unk009389a8 = 5599;
+u16 g_unk009389ac = 70;
+u16 g_unk009389b0 = 10;
 
 struct Slot00ad1c60 {
     u8 active;
@@ -533,8 +550,6 @@ struct Unk642e40Mtx {
 };
 
 extern i32 LEGOCONTEXT_SUPERCARRY;
-extern i32 g_unk0093897c;
-extern i32 g_unk00938980;
 void QuatInterpolateRotationMatrix(numtx_s *result, numtx_s *first, numtx_s *second, f32 t);
 i32 FUN_00642b70(void *key);
 void NewRumble(nupad_s *pad, f32 strength, i32 a);
@@ -626,9 +641,6 @@ i32 SuperCarry_BlowUp(i32 key, i32 arg) {
     }
     return 0;
 }
-
-extern u16 g_unk009389ac;
-extern u16 g_unk009389b0;
 
 // from lb1 gameapi/unk_00642690.cpp
 void FUN_0061aa70(char *obj, void *m, nuvec_s *out) {
@@ -747,13 +759,7 @@ struct ADDPART_s {
 };
 
 extern AddPartParams Default_ADDPART;
-extern f32 g_unk00938964;
-extern f32 g_unk0093896c;
-extern f32 g_unk00938970;
-extern f32 g_unk00938974;
-extern f32 g_unk00938968;
 extern f32 FRAMETIME;
-extern f32 g_unk00938978;
 void FUN_0061a580(char *obj);
 void FUN_0061a040(char *obj);
 void FUN_0061a420(char *obj);
@@ -1341,7 +1347,6 @@ void *AddPulseGameMsg(void *position, f32 intensity) {
 
 void FUN_0061aa70(char *obj, void *m, nuvec_s *out);
 extern f32 g_unklb1x009ca98c;
-extern i32 g_unk009389a8;
 
 struct Unk0061c8f0Techno {
     numtx_s mtx; // 0x00
@@ -1351,7 +1356,6 @@ struct Unk0061c8f0Techno {
     char *type; // 0xb0, special lives at +0x30
 };
 
-extern i32 g_unk0093897c;
 extern i32 dco_locatorposonly;
 void FUN_0061ace0(char *obj, f32 *out, f32 offset);
 void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj, i32 object_id, nuhspecial_s *special, i32 locator, i32 second_locator,

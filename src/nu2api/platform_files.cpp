@@ -3,6 +3,10 @@
 #include <shlobj.h>
 #include <stdio.h>
 #include <string.h>
+i32 PcUsePersonalFolder = 1;
+i32 g_unk00921b14 = 800;
+i32 g_unk00921b18 = 600;
+f32 g_unk00921b1c = 1.0f;
 char PcUserFolder[260] = {};
 
 extern "C" char *PcGetUserFolder(const char *unused_company, const char *unused_product) {

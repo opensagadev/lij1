@@ -6,6 +6,11 @@
 #include "lb1/nu2api/nucore/nufile.h"
 #include <stdio.h>
 #include <string.h>
+i32 g_unk00978328 = 1;
+i32 g_unk0097832c = 1;
+i32 OctreeDrawBounds = 1;
+i32 g_unk00978338 = 1;
+i32 g_unk0097833c = 1;
 
 typedef struct nuanimcurveset_s NUANIMCURVESET;
 
@@ -279,6 +284,24 @@ static __declspec(noinline) void NuMtxCopyRaw(f32 *dst, f32 *src) {
 }
 
 typedef void (*Unk00703010RootFn)(NUMTX *matrix, void *data, NUVEC *values, NUVEC *out, NUVEC *translation, f32 blend);
+NUVEC cam_axes = {1.0f, 1.0f, 1.0f};
+f32 g_unk0097834c = 0.1f;
+NUMTX vmtx = {{{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, {0}, 1.0f}}};
+NUMTX g_unk00978390 = {{{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, {0}, 1.0f}}};
+NUMTX g_unk009783d0 = {{{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, {0}, 1.0f}}};
+NUMTX g_unk00978410 = {{{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, {0}, 1.0f}}};
+NUMTX g_unk00978450 = {{{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, {0}, 1.0f}}};
+NUMTX vpc_sci_mtx = {{{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, {0}, 1.0f}}};
+NUMTX g_unk009784d0 = {{{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, {0}, 1.0f}}};
+NUMTX g_unk00978550 = {{{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, {0}, 1.0f}}};
+NUMTX g_unk00978590 = {{{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, {0}, 1.0f}}};
+NUMTX g_unk009785d0 = {{{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, {0}, 1.0f}}};
+f32 g_unk00978610 = 320.0f;
+f32 g_unk00978614 = 112.0f;
+f32 g_unk00978618 = 2047.0f;
+f32 g_unk0097861c = 2047.0f;
+i32 g_unk00978620 = 1;
+i32 g_unk00978624 = 30;
 
 extern "C" void NuMtxMulVU0(NUMTX *result, NUMTX *left, NUMTX *right);
 
@@ -682,11 +705,8 @@ struct Unk029f2cbcBlur {
 };
 
 extern Unk029f2cbcBlur g_unk029f293c;
-extern i32 g_unk00978328;
 extern NUMTX g_unk02a114b0;
 extern NUMTX g_unk02a114f0;
-extern NUMTX vmtx;
-extern NUMTX g_unk00978390;
 extern f32 g_unk00ae05d8;
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -1020,8 +1040,6 @@ struct OCTREE_STACK_ENTRY {
     i32 next_child;
 };
 
-extern i32 OctreeDrawBounds;
-
 i32 FUN_006ed570(NUVEC *, NUVEC *, NUMTX *, f32, i32, f32 *);
 
 static void OctreeSetClipResults(u8 *results, i32 *instances, i32 clip, i32 count) {
@@ -1099,7 +1117,6 @@ void NuVisiOctree(Unk00705d60Result *result) {
     }
 }
 
-extern f32 g_unk0097834c;
 extern f32 g_unk029e4bf0;
 extern f32 g_unk029e4bf4;
 static NUMTX g_unk00978510 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
@@ -1215,12 +1232,7 @@ int Unk_ReturnZero_006c47f0(void);
 extern "C" i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
 
 void FUN_006c1c10(void);
-extern NUMTX g_unk00978410;
-extern NUMTX vpc_sci_mtx;
 extern NUMTX vpc_vport_mtx;
-extern NUMTX g_unk00978550;
-extern NUMTX g_unk00978590;
-extern NUMTX g_unk009785d0;
 extern NUMTX NuCameraScalingTemplate;
 extern NUMTX g_unk029f2ff4;
 extern i32 g_unk029f3c0c;

@@ -3,6 +3,7 @@
 #include <math.h>
 #include <string.h>
 #include <windows.h>
+LONG g_nuCritSecUnlocked = -1;
 
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nucore\\pc\\nufile_pc.cpp"
@@ -236,8 +237,8 @@ i32 NuFileDelete(char *path) {
 volatile i32 g_nuCritSecCount;
 // volatile like the count: other threads change LockCount between two reads.
 volatile CRITICAL_SECTION g_nuCritSecs[13];
+
 // LockCount of a freshly initialised section.
-extern LONG g_nuCritSecUnlocked;
 
 i32 NuThreadCreateCriticalSection(void) {
     if (g_nuCritSecCount <= 12) {

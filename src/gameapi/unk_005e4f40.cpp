@@ -16,6 +16,9 @@
 #include "lb1/gameapi/gameapi_types.h"
 #include "lb1/gameapi/sfx_unk.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct WHIPPER_s {
     char name[0x10];  // 0x00
@@ -40,12 +43,46 @@ typedef struct WHIPPER_s {
 } WHIPPER;
 
 typedef struct WHIPPERSTATE_s {
-    u8 pad0[4];
+    i16 s00;
+    i16 s02;
     f32 f4; // 0x04
     f32 f8; // 0x08
-    u8 pad0c[0x28 - 0xc];
+    f32 f0c[7];
     i16 sfx; // 0x28
+    i16 s2a;
+    i16 s2c;
+    i16 s2e;
 } WHIPPERSTATE;
+
+WHIPPERSTATE_s g_unk00935e04 = {-1, -1, 0.0f, 0.0f, {0.0f, -0.21f, 1.0f, 0.0f, -1.0f, 0.0f, 0.25f}, -1, -1, -1};
+
+WHIPPERSTATE *Whipper_State = &g_unk00935e04;
+char *Whipper_OutputNames[1] = {"Done"};
+f32 g_unk00935e3c = 5.0f;
+
+extern i16 g_unk00934ae0;
+
+i16 *g_unk00935e40 = &g_unk00934ae0;
+
+extern i16 g_unk00934ae8;
+
+i16 *g_unk00935e44 = &g_unk00934ae8;
+
+extern i16 g_unk00934af0;
+
+i16 *g_unk00935e48 = &g_unk00934af0;
+
+extern i16 g_unk00934ae4;
+
+i16 *g_unk00935e4c = &g_unk00934ae4;
+
+extern i16 g_unk00934aec;
+
+i16 *g_unk00935e50 = &g_unk00934aec;
+
+extern i16 g_unk00934af4;
+
+i16 *g_unk00935e54 = &g_unk00934af4;
 
 typedef struct WHIPPERPROGRESS_s {
     u32 visible[1]; // 0x00
@@ -53,8 +90,6 @@ typedef struct WHIPPERPROGRESS_s {
     u32 whipped[1]; // 0x08
 } WHIPPERPROGRESS;
 
-extern WHIPPERSTATE *Whipper_State;
-extern char *Whipper_OutputNames[];
 extern i32 g_unklb1x00960534; // the whip special move
 extern "C" GameObject_s *Player[8];
 
@@ -727,18 +762,6 @@ struct Unklb1x_606_640View {
 };
 
 extern "C" int qrand(void);
-
-extern i16 *g_unk00935e40;
-
-extern i16 *g_unk00935e44;
-
-extern i16 *g_unk00935e48;
-
-extern i16 *g_unk00935e4c;
-
-extern i16 *g_unk00935e50;
-
-extern i16 *g_unk00935e54;
 
 // from lb1 gameapi/unk_005e4f40.cpp
 static i32 FUN_005e5c60(PickView005e5c60 *v, i32 dflt) {

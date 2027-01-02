@@ -14,6 +14,26 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+struct ov_callbacks {
+    size_t (*read_func)(void *ptr, size_t size, size_t nmemb, void *datasource);
+    void *seek_func;
+    void *close_func;
+    void *tell_func;
+};
+
+extern "C" int Unk_0052a140(FILE *file, __int64 offset, int origin);
+
+ov_callbacks OV_CALLBACKS_DEFAULT = {(size_t(*)(void *, size_t, size_t, void *))fread, (void *)Unk_0052a140, (void *)fclose, (void *)ftell};
+ov_callbacks OV_CALLBACKS_NOCLOSE = {(size_t(*)(void *, size_t, size_t, void *))fread, (void *)Unk_0052a140, NULL, (void *)ftell};
+ov_callbacks OV_CALLBACKS_STREAMONLY = {(size_t(*)(void *, size_t, size_t, void *))fread, NULL, (void *)fclose};
+ov_callbacks OV_CALLBACKS_STREAMONLY_NOCLOSE = {(size_t(*)(void *, size_t, size_t, void *))fread};
+extern "C" {
+    i32 PCStereoChannel1B = 3;
+}
+i32 g_unk00922be4 = -1;
+i32 g_unk00922be8 = -1;
+int g_unk00922c00 = 1;
 static i32 PCSoundLoopVoiceCount = 0;
 static i32 PCSoundOneShotVoiceCount = 0;
 extern "C" {
@@ -339,8 +359,6 @@ class WavReader {
 };
 
 #pragma pack(pop)
-
-extern int g_unk00922c00;
 
 extern GUID g_unk008dafb4;
 void Unk_0052a0f0(void);

@@ -2,6 +2,9 @@
 #include <stdlib.h>
 #include "lb1/nu2api/numath/nuvec4.h"
 #include "lb1/nu2api/nu3d/nu3d_types.h"
+f32 g_unk00973760 = 1e+05f;
+f32 g_unk00978c1c = 1.0f;
+f32 g_unk00978c20 = 0.5f;
 struct nueffecttex_s;
 struct nushaderprogram_s;
 struct UnkGraphicsRenderTexture;
@@ -56,7 +59,6 @@ extern "C" f32 NuPow(f32 x, f32 y);
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
 extern void *g_nutex_029ddcc8;
 extern void *g_nutex_029ddccc;
-extern f32 g_unk00973760;
 extern UnkGraphicsRenderTexture *g_unk009cc3bc;
 extern UnkGraphicsRenderTexture *g_unk009cc3c8;
 extern UnkGraphicsRenderTexture *g_unk009cc3f8;
@@ -150,8 +152,6 @@ struct NuProxyAttachment {
     bool enabled;                      // 0x08
     bool resolved;                     // 0x09
 };
-
-extern f32 g_unk00978c20;
 
 struct NuPostFilterGen {
     NuPostFilterGen() : enabled(false) {
@@ -271,7 +271,6 @@ void NuMainFilterGen::destroyResources() {
 }
 
 void AnimationDiagnosticNoOp(void);
-extern f32 g_unk00978c1c;
 extern UnkGraphicsRenderTexture *g_unk009cc3bc;
 extern UnkGraphicsRenderTexture *g_unk009cc3c0;
 extern UnkGraphicsRenderTexture *g_unk029ddcfc;

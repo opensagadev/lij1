@@ -194,11 +194,25 @@ typedef struct nufpcomjmp_s {
     void (*fn)(NUFPAR *parser);
 } nufpcomjmp_s;
 
-extern nufpcomjmp_s g_unk00905828[13];
+nufpcomjmp_s g_unk00905828[13] = {{"obj", Backdrop_piece},
+                                  {"velx", Backdrop_velx},
+                                  {"vely", Backdrop_vely},
+                                  {"velz", Backdrop_velz},
+                                  {"startposx", Backdrop_posx},
+                                  {"startposy", Backdrop_posy},
+                                  {"startposz", Backdrop_posz},
+                                  {"useBB", Backdrop_useBB},
+                                  {"sizex", Backdrop_sizex},
+                                  {"sizey", Backdrop_sizey},
+                                  {"sizez", Backdrop_sizez},
+                                  {"deletedist", Backdrop_deletedist},
+                                  {0}};
+nufpcomjmp_s g_unk00905890[4] = {
+    {"obj", Backdrop_piece2}, {"followed_by", Backdrop_followed_by}, {"preceeded_by", Backdrop_preceeded_by}, {0}};
+
 extern "C" i32 NuFParGetLine(NUFPAR *parser);
 extern "C" i32 NuFParInterpretWord(NUFPAR *parser);
 extern "C" void NuFParDestroy(NUFPAR *parser);
-extern nufpcomjmp_s g_unk00905890[4];
 extern "C" void NuFParPopCom(NUFPAR *parser);
 
 // from lb1 gameapi/backdrop_unk.cpp

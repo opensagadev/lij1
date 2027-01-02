@@ -4,6 +4,10 @@
 #include <stdio.h>
 #include <string.h>
 
+extern char rdp_default_multichar_tokens[];
+
+char *rdp_multichar_tokens = rdp_default_multichar_tokens;
+
 struct NuPad {
     unsigned char connected;
     unsigned char pad0[3];
@@ -297,7 +301,6 @@ typedef struct rdpfctxt_s {
 
 // Multi-character token list (double-NUL terminated), set by
 // NuRDPSetMultiCharTokens.
-extern char *rdp_multichar_tokens;
 extern char rdp_default_multichar_tokens[];
 
 struct nuqtentry_s_6aba50 {

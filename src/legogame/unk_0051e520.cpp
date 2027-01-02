@@ -8,6 +8,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    i32 SoundVoiceEnabledGate = 1;
+}
 
 extern "C" void *NuDatSet(void *value);
 extern i32 StartupDatCount;

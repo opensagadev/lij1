@@ -10,6 +10,9 @@
 #include <math.h>
 #include <string.h>
 #include <xmmintrin.h>
+extern "C" {
+    i32 NuPowFirstTime = 1;
+}
 static f32 fetol = 0.01f;
 u32 NuWindQS = 0x1365;
 

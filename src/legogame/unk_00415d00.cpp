@@ -4,6 +4,14 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00908494 = 1.0f;
+f32 g_unk00908498 = 0.95f;
+f32 g_unk0090849c = 12.0f;
+f32 g_unk009084a0 = 22.5f;
+f32 g_unk009084a4 = -12.0f;
+f32 g_unk009084a8 = 51.0f;
+f32 g_unk009084ac = 1.0f;
+f32 g_unk009084b0 = 10.0f;
 
 struct Unk00416600Player {
     u8 pad0[0x80];

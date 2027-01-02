@@ -19,15 +19,39 @@ extern "C" int NuFileExists(char *name) {
 
 // saga NUFILE_DEVICE
 struct nudev_s {
-    u8 pad00[0xc];
-    i32 present;       // 0x0c
-    u8 pad10[0x24];    // 0x10
-    char name[16];     // 0x34
-    u8 pad44[8];       // 0x44
-    char root[32];     // 0x4c
-    char desc[64];     // 0x6c
-    char cur_dir[128]; // 0xac
+    i32 id;                                                                                 // 0x00
+    i32 unit_id;                                                                            // 0x04
+    u32 flags;                                                                              // 0x08
+    i32 present;                                                                            // 0x0c
+    char separator;                                                                         // 0x10
+    i32 unk14;                                                                              // 0x14
+    i32 unk18[3];                                                                           // 0x18
+    u8 pad24[0x10];                                                                         // 0x24
+    char name[16];                                                                          // 0x34
+    i32 match_length;                                                                       // 0x44
+    i32 name_length;                                                                        // 0x48
+    char root[32];                                                                          // 0x4c
+    char desc[64];                                                                          // 0x6c
+    char cur_dir[128];                                                                      // 0xac
+    char sys_dir[128];                                                                      // 0x12c
+    char dll_dir[128];                                                                      // 0x1ac
+    i32 (*format_name_fn)(nudev_s *device, char *formatted_name, char *path, i32 buf_size); // 0x22c
+    i32 (*interrogate_fn)(nudev_s *device);                                                 // 0x230
 };
+
+i32 DEV_FormatName(struct nudev_s *, char *, char *, i32);
+i32 DEVHOST_Interrogate(struct nudev_s *);
+
+nudev_s g_unk00970980 = {
+    0, 0, 14, 0, '\\', 1024, {-1, -1, -1}, {0}, {0}, 4, 6, {0}, "Host pc filesystem", {0}, {0}, {0}, DEV_FormatName, DEVHOST_Interrogate};
+
+HANDLE g_nuPSFileHandles[33] = {
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE,
+    INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE, INVALID_HANDLE_VALUE};
 
 char *NuStrStr(char *haystack, const char *needle);
 
@@ -89,8 +113,6 @@ void NuFileSetBadGameDisc(void) {
 i32 NuFileCheckBadGameDiscStatus(void) {
     return 0;
 }
-
-extern HANDLE g_nuPSFileHandles[64];
 
 i32 getpointer(void) {
     i32 i;

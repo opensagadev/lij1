@@ -11,6 +11,15 @@ extern "C" GAMESAVE_s Game;
 #include "lb1/nu2api/numath/nufloat.h"
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/nu2api/gamelib/sock_unk.h"
+i16 g_unk0091a494[24] = {-1};
+i16 g_unk0091a4c4[16] = {630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641, 642, 643, -1};
+char g_unk0091a584[8] = "AAAAAA";
+f32 g_unk0091a58c = 0.25f;
+f32 g_unk0091a688 = -0.0325f;
+f32 g_unk0091a68c = -0.005f;
+f32 g_unk0091a690 = 0.005f;
+f32 g_unk0091a694 = -0.006f;
+i32 g_unk0091a698 = 315;
 
 struct NUANGVEC {
     i32 x;
@@ -74,7 +83,6 @@ struct ShopHint {
 typedef int (*Unk4ecaa0Fn)(int);
 struct HINT;
 HINT *Hint_FindHint(i32 id);
-extern i16 g_unk0091a494[24];
 extern i32 g_unk0091a4e4;
 static f32 g_unk0091a4e8 = 0.35f;
 extern i32 g_unk009c4968;
@@ -851,7 +859,6 @@ struct Unklb1x_4e8_3f0Obj {
 };
 
 typedef int (*Unk4ecaa0Fn)(int);
-extern i32 g_unk0091a584;
 static i32 g_unk009c49a0 = 0;
 
 struct Unklb1x004e8b70Item {
@@ -997,10 +1004,6 @@ static void Shop_DrawItem(char *item, f32 *pos, f32 scale, f32 alpha, i32 opaque
     }
 }
 
-extern f32 g_unk0091a688;
-extern f32 g_unk0091a68c;
-extern f32 g_unk0091a690;
-extern f32 g_unk0091a694;
 extern f32 g_unk009c49e8;
 
 void FUN_004ed110(SHOP_s *s, i32 shelf) {
@@ -1026,8 +1029,6 @@ struct ShopCharacterData { // size 0x48
     char *file; // 0xc
     u8 pad10[0x48 - 0x10];
 };
-
-extern i16 g_unk0091a494[24];
 
 extern i32 g_unk0091a4e4;
 // The scales of the shelves, then how much larger the selected one is, then how far it comes forward
@@ -2436,7 +2437,6 @@ struct ShopArea {
 extern "C" LEVELDATA_s *LDataList;
 extern ShopArea *g_unk009c3cd8;
 extern ShopArea *g_unk009c3ce0;
-extern i32 g_unk0091a698;
 static f32 g_unk0091a4ec = 0.5f;
 
 static void FUN_004f2a90(void) {
@@ -2867,7 +2867,6 @@ void FUN_004f3ee0(ShopArg *a) {
     }
 }
 
-extern i32 g_unk0091a584;
 extern f32 g_unk0091a574;
 extern f32 g_unk0091a578;
 extern f32 g_unk0091a580;

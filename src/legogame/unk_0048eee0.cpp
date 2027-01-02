@@ -9,6 +9,8 @@
 #include <stddef.h>
 #include <string.h>
 
+extern const f32 g_unk0091110c = 0.001f;
+
 typedef struct GIZPANEL_s {
     u8 pad0[0x40];
     char name[0x10];  // 0x40

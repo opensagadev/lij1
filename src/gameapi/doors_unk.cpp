@@ -11,6 +11,11 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk009367c8 = 1.0f;
+f32 g_unk009367cc = 1.0f;
+f32 g_unk009367d0 = 2.0f;
+f32 g_unk009367d4 = 3.0f;
+f32 g_unk009367d8 = 0.5f;
 
 typedef struct DOORSPLINE_s {
     i16 length; // 0x00
@@ -312,7 +317,39 @@ typedef struct nufpcomjmp_s {
     void (*fn)(NUFPAR *parser);
 } NUFPCOMJMP;
 
-extern NUFPCOMJMP Door_ConfigKeywords[];
+void D_cam_spline(struct nufpar_s *);
+void D_cam_wait(struct nufpar_s *);
+void D_cam_blend_time(struct nufpar_s *);
+void D_cam_lookatplayers(struct nufpar_s *);
+void D_one_way(struct nufpar_s *);
+void D_two_player_only(struct nufpar_s *);
+void D_do_not_use(struct nufpar_s *);
+void D_next_sock(struct nufpar_s *);
+void D_use_as_start(struct nufpar_s *);
+
+NUFPCOMJMP Door_ConfigKeywords[22] = {{"spline", D_spline},
+                                      {"level", D_level},
+                                      {"level_again", D_level_again},
+                                      {"level_freeplay", D_level_freeplay},
+                                      {"cam_spline", D_cam_spline},
+                                      {"cam_wait", D_cam_wait},
+                                      {"cam_blend_time", D_cam_blend_time},
+                                      {"cam_lookatplayers", D_cam_lookatplayers},
+                                      {"1_way", D_one_way},
+                                      {"one_way", D_one_way},
+                                      {"2_player_only", D_two_player_only},
+                                      {"2_players_only", D_two_player_only},
+                                      {"two_player_only", D_two_player_only},
+                                      {"two_players_only", D_two_player_only},
+                                      {"do_not_use", D_do_not_use},
+                                      {"next_sock", D_next_sock},
+                                      {"vehicle", D_vehicle},
+                                      {"use_as_start", D_use_as_start},
+                                      {"cut_scene", D_cut_scene},
+                                      {"cutscene", D_cut_scene},
+                                      {"teleport_player", D_teleport_player},
+                                      {0}};
+
 extern "C" i32 NuFParGetLine(NUFPAR *parser);
 extern "C" i32 NuFParInterpretWord(NUFPAR *parser);
 extern "C" nuvec_s v000;

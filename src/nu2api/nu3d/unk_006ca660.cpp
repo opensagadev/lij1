@@ -3,6 +3,9 @@
 #include <math.h>
 #include <stdio.h>
 #include <xmemory>
+i32 g_unk00972da8 = 1;
+u32 g_unk00972dac = 512;
+u32 g_unk00972db0 = 512;
 
 // 56-byte effect texture; layout unknown here.
 struct nueffecttex_s {
@@ -445,7 +448,7 @@ static void PcDisplaySetTint(const NUVEC4 *tint) {
     NuShaderManagerSetfv(0x38, (NUVEC4 *)tint);
 }
 
-extern u32 g_unk00973684[4];
+extern f32 g_unk00973684[4];
 extern f32 g_unk00972e20;
 
 // from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
@@ -3998,6 +4001,181 @@ struct VtxElem {
     unsigned char usage_index;
 };
 
+VtxElem g_unk00972db4[7] = {{0, 0, 3},           {1, 0, 3, 0, 0, 1},  {1, 16, 3, 0, 0, 2}, {1, 32, 3, 0, 0, 3},
+                            {1, 48, 3, 0, 0, 4}, {1, 64, 3, 0, 0, 5}, {255, 0, 17}};
+f32 g_unk00972dec[3] = {0.1f, 1.35f, 20.0f};
+i32 g_unk00972df8[3] = {-1, -1, 50};
+f32 g_unk00972e04[3] = {0.1f, 1.35f, 20.0f};
+i32 g_unk00972e10[3] = {-1, -1, 50};
+f32 RndrStateTransformScale = 1.0f;
+u32 NuDebrisIdealDynamicVBSize = 0x40000;
+f32 NuPrimXScale = 1.0f;
+DLMtx g_unk00972ef8 = {{1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f}};
+f32 NuPrimYScale = 1.0f;
+u32 g_unk00972f3c = 0x80000;
+nuvec4_s g_unk009732e0 = {{{1.0f, 1.0f, 1.0f}}, 1.0f};
+nuvec4_s g_unk009732f0 = {{{1.0f, -1.0f, 1.0f}}, 1.0f};
+i32 g_unk00973300 = -1;
+i32 PS2_VREZ_W = 640;
+i32 PS2_VREZ_H = 224;
+i32 g_unk0097330c = 4096;
+i32 g_unk00973310 = 4096;
+f32 g_unk00973314 = 0.015f;
+u32 g_unk00973318 = 0x80808080;
+u32 g_unk0097331c = 0x80808080;
+i32 g_unk0097332c = 1103101952;
+i32 g_unk00973330 = 1103101952;
+i32 g_unk00973338 = 0x2800000;
+void (**CurrentItemTable)(void *) = PCDisplayItemHandlerPrefix;
+
+void FUN_006cc840(struct RndrMaterial6cc840 *);
+void Unk_006cbb10(struct Unklb1x006f50a0Item *);
+void FUN_006c29f0(void *);
+void NuRndrSetFaceOnState(f32 *);
+void NuDisplayListDrawFaceOn(void *);
+extern "C" void NuDisplayListFaceOnTransform(void *);
+void Unk_006c25b0(struct Unk006c25b0Prim *);
+void FUN_006c2dd0(f32 *);
+void NuDisplayListSkinPalette(void *);
+void NuRndrSetVec006ec7f0(struct RndrVec5View *);
+void FUN_006c30e0(const struct Unklb1x006e5de0State *);
+void NuDisplayListDrawDebris(void *);
+void Unk_006c33c0(void);
+void RndrSetTextures006c32c0(i32 *);
+void RndrSetTextures006c3340(struct RndrTexParams006c3340_6c3340 *);
+void Unk_006c3130(i32);
+void NuRndrSetSize(struct RndrSizePacket *);
+
+void (*PCDisplayItemHandlerPrefix[50])(void *) = {(void (*)(void *))FUN_006cc840,
+                                                  NULL,
+                                                  (void (*)(void *))Unk_006cbb10,
+                                                  FUN_006c29f0,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  (void (*)(void *))Unk_006cbb10,
+                                                  (void (*)(void *))NuRndrSetFaceOnState,
+                                                  NULL,
+                                                  NULL,
+                                                  NuDisplayListDrawFaceOn,
+                                                  NuDisplayListFaceOnTransform,
+                                                  NULL,
+                                                  NULL,
+                                                  (void (*)(void *))Unk_006c25b0,
+                                                  (void (*)(void *))FUN_006c2dd0,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  (void (*)(void *))Unk_006cbb10,
+                                                  NuDisplayListSkinPalette,
+                                                  (void (*)(void *))Unk_006c87d0,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  NULL,
+                                                  (void (*)(void *))NuRndrSetVec006ec7f0,
+                                                  (void (*)(void *))FUN_006c30e0,
+                                                  NuDisplayListDrawDebris,
+                                                  NULL,
+                                                  NuDisplayListVertexGroups,
+                                                  NuDisplayListVertexOffsets,
+                                                  (void (*)(void *))FUN_006c67c0,
+                                                  NULL,
+                                                  (void (*)(void *))Unk_006c33c0,
+                                                  (void (*)(void *))RndrSetTextures006c32c0,
+                                                  (void (*)(void *))RndrSetTextures006c3340,
+                                                  (void (*)(void *))Unk_006c3130,
+                                                  (void (*)(void *))NuRndrSetSize};
+
+void FUN_006ccde0(struct Unk6ccde0Mtl *);
+void NuDisplayListShadowTransform(void *);
+void NuDisplayListShadowTransformTranspose(void *);
+
+void (*PCDisplayShadowItemHandlers[50])(void *) = {(void (*)(void *))FUN_006ccde0,
+                                                   NULL,
+                                                   (void (*)(void *))Unk_006cbb10,
+                                                   NuDisplayListShadowTransform,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   (void (*)(void *))Unk_006cbb10,
+                                                   NuDisplayListShadowTransformTranspose,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   (void (*)(void *))Unk_006cbb10,
+                                                   NuDisplayListSkinPalette,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NuDisplayListVertexGroups,
+                                                   NuDisplayListVertexOffsets,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   NULL,
+                                                   (void (*)(void *))NuRndrSetSize};
+i32 PCClipExtentsEnabled = 1;
+f32 g_unk009734d4 = 0.1f;
+Unk006f1ff0Entry *g_unk009734d8 = g_unk029944d8;
+u32 ClipOutcodeMask32[4] = {32, 32, 32, 32};
+u32 ClipOutcodeMask16[4] = {16, 16, 16, 16};
+u32 ClipOutcodeMask1[4] = {1, 1, 1, 1};
+u32 ClipOutcodeMask2[4] = {2, 2, 2, 2};
+u32 ClipOutcodeMask8[4] = {8, 8, 8, 8};
+u32 ClipOutcodeMask4[4] = {4, 4, 4, 4};
+f32 ClipOutcodeMinusOne[4] = {-1.0f, -1.0f, -1.0f, -1.0f};
+f32 g_unk00973550[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+f32 ClipFarLimits[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+i32 FrameShaderMaterialFirstCall = 1;
+f32 g_unk00973684[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+i32 g_unk00973694 = -1;
+f32 g_unk00973704 = 0.99f;
+f32 g_unk00973708 = 12.0f;
+f32 g_unk0097370c = 0.5f;
+f32 g_unk00973710 = 1.0f;
+f32 g_unk00973714 = -1.0f;
+f32 g_unk00973754 = 4e+04f;
+i32 g_unk00973758 = 1;
+i32 g_unk0097375c = 0;
+f32 FrameMaterialAnimationSpeed = 1.0f;
+
 extern "C" void PCDeviceCreateVertexDeclaration(const VtxElem *elements, void **decl);
 extern void *g_unk029ddd2c;
 
@@ -4032,7 +4210,6 @@ extern u32 g_unk00866570[];
 extern u32 g_unk008656e8[];
 extern u32 g_unk00867528[];
 extern u32 g_unk00867338[];
-extern VtxElem g_unk00972db4[];
 extern void *g_unk029f2584;
 extern void *g_unk029f2588;
 extern void *g_unk029f258c;
@@ -5136,7 +5313,6 @@ struct Unk006ce5b0Iter {
     void **Deref();
 };
 
-extern unsigned int NuDebrisIdealDynamicVBSize;
 extern unsigned int NuDebrisMaxVertexCount;
 extern unsigned int NuDebrisVertexBufferSize;
 extern unsigned int NuDebrisSystemBuffers[8];
@@ -5347,7 +5523,6 @@ void NuPrim2DAddXYZ(f32 x, f32 y, f32 z) {
 }
 
 extern u32 g_unk029dde38;
-extern u32 g_unk00972f3c;
 extern u32 g_unk029dde3c;
 
 void NuRndrRoundDownTo24(void) {
@@ -5667,8 +5842,6 @@ void FUN_006cc500(u32 primitive_type, u32 vertex_format, PrimMtl *material) {
     list->items += 0x10;
 }
 
-extern DLMtx g_unk00972ef8;
-
 void FUN_006cc6a0(u32 primitive_type, u32 vertex_format, PrimMtl *material, DLMtx *world_matrix) {
     PartList_s *list;
     Unk006f16d0Cursor *primitive_buffer;
@@ -5873,7 +6046,6 @@ extern f32 g_unk029dde94;
 extern u32 g_unk029dde98;
 extern u32 g_unk029dde9c;
 extern u32 g_unk029ddec0;
-extern f32 g_unk00973314;
 extern u32 g_unk02996880;
 extern u32 g_unk029ddda4;
 
@@ -5958,8 +6130,6 @@ static __inline void NuPrim2DAddCLRInline(u32 c) {
     }
 }
 
-extern i32 PS2_VREZ_W;
-extern i32 PS2_VREZ_H;
 extern i32 g_unk00b0bab8[];
 extern "C" void NuScratchRelease(void);
 
@@ -6509,8 +6679,6 @@ void FUN_006cec10(void *, i32 texture_id) {
     }
 }
 
-extern u32 g_unk00972dac;
-extern u32 g_unk00972db0;
 extern u32 g_unk009cbd1c; // the device's texture caps
 void Unk_006d7340(i32 width, i32 height);
 
@@ -6687,8 +6855,6 @@ struct Unk6ceda0Lod {
 
 extern nueffecttex_s *g_unk029f3ab8; // the work texture
 extern void *g_unk029ddcec;
-extern f32 g_unk00973710;
-extern f32 g_unk00973714;
 extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 count);
 extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
 
@@ -7792,8 +7958,6 @@ struct Unklb1x_6f9_820Obj {
     void **items; // 0x50
     i32 count;    // 0x54
 };
-
-extern f32 g_unk00973754;
 
 struct CD3DCoreStretch2 {
     void FUN_00525400(struct GRAPHICS_RENDER_TEXTURE *texture);

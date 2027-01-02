@@ -14,7 +14,55 @@
 #include "lb1/nu2api/numath/nutrig.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
-extern char g_unk00935638[], g_unk009359b8[];
+// Named entries; the code that only needs friction and flags addresses the tables from there on (TERRSURFACE_s).
+struct TERRSURFACENAMED {
+    char name[16]; // 0x00
+    f32 friction;  // 0x10
+    u32 flags;     // 0x14
+    i16 sfx;       // 0x18
+    i16 pad1a;
+};
+
+TERRSURFACENAMED SurfaceTypes[32] = {{"default", 1.0f, 0, -1},
+                                     {"kill", 1.0f, 65, -1},
+                                     {"reflect", 1.0f, 2, -1},
+                                     {"shadow", 1.0f, 8, -1},
+                                     {"climb", 1.0f, 0x10000, -1},
+                                     {"magnet", 1.0f, 0x10400, -1},
+                                     {"hack", 1.0f, 0, -1},
+                                     {"deflecto", 1.0f, 2048, -1},
+                                     {"alwaysterrain", 1.0f, 0, -1},
+                                     {"trampoline", 1.0f, 0x40000, -1},
+                                     {"shadowreflect", 1.0f, 10, -1},
+                                     {"killreflect", 1.0f, 67, -1},
+                                     {"spark", 1.0f, 16, -1},
+                                     {"spark2", 1.0f, 16, -1},
+                                     {"misc1", 1.0f, 0, -1},
+                                     {"phobiakill", 1.0f, 0x80040, -1},
+                                     {"slippy", 0.1f, 1088, -1},
+                                     {"pushslippy", 0.2f, 0x20002, -1},
+                                     {"shield", 1.0f, 81, -1},
+                                     {"grabber", 1.0f, 512, -1},
+                                     {"nowallshuffle", 1.0f, 0x800000, -1},
+                                     {"grabberreflect", 1.0f, 514, -1},
+                                     {"unsafe", 1.0f, 64, -1},
+                                     {"damage", 1.0f, 192, -1},
+                                     {"misc3", 1.0f, 0, -1},
+                                     {"detonator", 1.0f, 4160, -1},
+                                     {"endhover", 1.0f, 0, -1},
+                                     {"detonatorslippy", 1.0f, 5184, -1},
+                                     {"conveyor", 1.0f, 256, -1},
+                                     {"unsafeconveyor", 1.0f, 320, -1},
+                                     {"spinforwards", 1.0f, 64, -1},
+                                     {"spinbackwards", 1.0f, 64, -1}};
+TERRSURFACENAMED g_unk009359b8[17] = {{"default", 1.0f, 0, -1},        {"water", 2.0f, 0, -1},          {"ignoreweapons", 2.0f, 0, -1},
+                                      {"kill", 1.0f, 1, -1},           {"snow", 1.0f, 0, -1},           {"upkill", 1.0f, 32, -1},
+                                      {"mudkill", 1.0f, 1, -1},        {"hover", 1.0f, 0, -1},          {"push", 1.0f, 0, -1},
+                                      {"swamp", 1.0f, 0, -1},          {"misc1", 1.0f, 0, -1},          {"misc2", 1.0f, 0, -1},
+                                      {"misc3", 1.0f, 0, -1},          {"phobia1", 1.0f, 0x100000, -1}, {"phobia2", 1.0f, 0x200000, -1},
+                                      {"phobia3", 1.0f, 0x400000, -1}, {"hover2", 1.0f, 0, -1}};
+i32 g_unk00935b94 = 0;
+
 static u8 *g_unk00acc31c = 0;
 static u8 *g_unk00acc320 = 0;
 
@@ -35,7 +83,7 @@ void Surface_Deflect(NUVEC *normal, NUVEC *movement, NUVEC *result, i32 mode) {
 
 i32 FindNameInTable(const char *name) {
     for (i32 i = 0; i < 32; i++) {
-        if (NuStrICmp(g_unk00935638 + i * 0x1c, name) == 0) {
+        if (NuStrICmp(SurfaceTypes[i].name, name) == 0) {
             return i;
         }
     }
@@ -44,7 +92,7 @@ i32 FindNameInTable(const char *name) {
 
 i32 FindNameInTable2(const char *name) {
     for (i32 i = 0; i < 17; i++) {
-        if (NuStrICmp(g_unk009359b8 + i * 0x1c, name) == 0) {
+        if (NuStrICmp(g_unk009359b8[i].name, name) == 0) {
             return i;
         }
     }
@@ -153,7 +201,7 @@ void CopyTables_005df5c0(u8 **cursor) {
     u8 *p = (u8 *)(((u32)*cursor + 3) & ~3);
     *cursor = p;
     g_unk00acc31c = p;
-    PCByteCopy(p, g_unk00935638, 0x380);
+    PCByteCopy(p, SurfaceTypes, 0x380);
     p = (u8 *)(((u32)*cursor + 0x383) & ~3);
     *cursor = p;
     g_unk00acc320 = p;
@@ -262,7 +310,6 @@ void Surfaces_ConfigureOverrides(char *world, char *buffer) {
     NuFParDestroy((nufpar_s *)fp);
 }
 
-extern TERRSURFACE_s SurfaceTypes[32];
 extern TERRSURFACE_s TerSurface[32];
 extern TERRSURFACE_s LayerTypes[17];
 

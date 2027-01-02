@@ -10,6 +10,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "lb1/nu2api/numath/nutrig_unk.h"
+f32 g_unk0090d6b0 = 1.0f;
 extern "C" i32 (*AIActionParseSpeedFn)(char *str, u8 *out);
 
 extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination, f32 stopping_distance, AIPATHINFO *path_info, i32 mode,

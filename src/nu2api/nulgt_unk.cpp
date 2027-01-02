@@ -4,6 +4,7 @@
 #include "lb1/nu2api/nucore/nuthread.h"
 #include "lb1/nu2api/numath/nufloat.h"
 #include "lb1/nu2api/numath/nuvec.h"
+i32 g_unk009786f4 = 1;
 
 #define NU_LGT_RAND() ((i32)(NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff))
 
@@ -1699,7 +1700,6 @@ struct Unk6f93d0Scene {
 };
 
 #include "lb1/nu2api/nu3d/nuhspecial.h"
-extern i32 g_unk009786f4;
 
 void Unk_006f93c0(i32 value) {
     g_unk009786f4 = value;

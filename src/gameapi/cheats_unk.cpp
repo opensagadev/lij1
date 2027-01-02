@@ -2,6 +2,8 @@
 #include "lb1/nu2api/numath/nurand.h"
 #include "lb1/gameapi/gameapi_types.h"
 #include "lb1/gameapi/gameobject_unk.h"
+f32 g_unk00935410 = 0.15f;
+f32 g_unk00935414 = 0.6f;
 
 typedef struct CHEATENTRY_s {
     CHEAT_s *cheat; // 0x00
@@ -205,8 +207,6 @@ static f32 NuFabs(f32 f) {
     return *(f32 *)&bits;
 }
 
-extern f32 g_unk00935410;
-extern f32 g_unk00935414;
 extern "C" i32 dme_align;
 extern i32 PauseMenus_Align;
 extern "C" f32 PauseMenus_X;

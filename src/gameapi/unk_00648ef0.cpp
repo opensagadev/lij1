@@ -13,6 +13,8 @@
 #include "lb1/gameapi/area_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+char *g_unk0093a614 = "portal_";
+char *edGizShadow_Name = "ShadowDirection";
 
 typedef struct NUPORTAL_s {
     u8 pad0[0x1a];
@@ -31,8 +33,6 @@ struct nugscn_s {
 typedef struct GIZPORTALPROGRESS_s {
     u32 progress_mask[1];
 } GIZPORTALPROGRESS;
-
-extern char *g_unk0093a614; // "portal_"
 
 extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
@@ -239,8 +239,6 @@ void edGizShadow_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, 
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     AddGizmo(gizmo_sys, type_id, NULL, &world->shadow_editor);
 }
-
-extern char *edGizShadow_Name;
 
 // from lb1 gameapi/unk_0066f570.cpp
 char *edGizShadow_GetGizmoName(GIZMO *gizmo) {

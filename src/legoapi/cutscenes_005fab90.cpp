@@ -42,15 +42,15 @@ f32 Fabs_005faaf0(f32 f) {
 }
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00936d5c = 2.0f;
+f32 g_unk00936d60 = 1.0f;
+i32 g_unk00936d64 = 1;
+i32 g_unk00936d8c = -1;
 extern "C" {
     CUT_LOAD_LIST_ENTRY *CutList = 0;
     i32 CUTCOUNT = 0;
-}
-extern "C" {
     static void LocatorFunction_Blaster(INSTNUGCUTSCENE *, CUT_LOAD_LOCATOR_SYSTEM *, CUT_LOAD_LOCATOR_INSTANCE *,
                                         CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *parent, i32);
-}
-extern "C" {
 
     struct Unk_005fab30_s {
         u8 unk_00[0x34];

@@ -1,6 +1,9 @@
 // nu2api/nu3d/unk_006d9a10.cpp: ported from lb1.
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/numtx_api.h"
+u32 g_unk00973770[8] = {0x361b000, 0x1b0d8, 0x6c36000, 0x361b0, 0x6c3600, 0x361b, 0xd86c00, 0x6c36};
+i32 g_unk00973790[8] = {13, 4, 14, 5, 10, 1, 11, 2};
+u8 g_unk009737b0[4] = {104, 11, 208, 22};
 
 struct NuPostFilterGen {
     NuPostFilterGen() : enabled(false) {
@@ -36,8 +39,6 @@ void NuEdgeAAFilterGen::initTextureResources(i32 width, i32 height) {
 
 void NuEdgeAAFilterGen::destroyTextureResources() {
 }
-
-extern u8 g_unk009737b0[];
 
 void Unk_006d9a00(void) {
 }
@@ -81,9 +82,6 @@ static i32 FUN_006d9a10(i32 n, const i16 *p) {
     hash += hash >> 6;
     return hash;
 }
-
-extern u32 g_unk00973770[];
-extern i32 g_unk00973790[];
 
 struct Unk7022b0Entry {
     i32 value;

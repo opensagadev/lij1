@@ -9,12 +9,13 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/nu2api/nu3d/nu3d_types.h"
 #include "lb1/nu2api/nu3d/nucamera.h"
+i32 g_unk009737c8 = 10;
+f32 PostShadowPlaneExtrusion = 120.0f;
 
 extern "C" f32 NuFsqrt(f32 f);
 extern u16 PostShadowCubeFaceIndices[6][4];
 extern u16 cubeEdgeIndices[12][2];
 extern i32 cubeEdgeTopologies[12][2];
-extern f32 PostShadowPlaneExtrusion;
 
 static void OccluderVecSub(NUVEC &difference, const NUVEC &a, const NUVEC &b) {
     difference.x = a.x - b.x;
@@ -804,8 +805,14 @@ i32 rawClip(const VuVec_6db8f0 *input, VuVec_6db8f0 *output, i32, const VuVec_6d
     return count;
 }
 
-extern VuVec_6db8f0 PostShadowSymmetricCorners[8];
-extern VuVec_6db8f0 PostShadowPositiveCorners[8];
+f32 PostShadowSymmetricCorners[8][4] = {{-1.0f, -1.0f, -1.0f, 1.0f}, {-1.0f, 1.0f, -1.0f, 1.0f}, {1.0f, 1.0f, -1.0f, 1.0f},
+                                        {1.0f, -1.0f, -1.0f, 1.0f},  {-1.0f, -1.0f, 1.0f, 1.0f}, {-1.0f, 1.0f, 1.0f, 1.0f},
+                                        {1.0f, 1.0f, 1.0f, 1.0f},    {1.0f, -1.0f, 1.0f, 1.0f}};
+f32 PostShadowPositiveCorners[8][4] = {{-1.0f, -1.0f, 0.0f, 1.0f}, {-1.0f, 1.0f, 0.0f, 1.0f},  {1.0f, 1.0f, 0.0f, 1.0f},
+                                       {1.0f, -1.0f, 0.0f, 1.0f},  {-1.0f, -1.0f, 1.0f, 1.0f}, {-1.0f, 1.0f, 1.0f, 1.0f},
+                                       {1.0f, 1.0f, 1.0f, 1.0f},   {1.0f, -1.0f, 1.0f, 1.0f}};
+f32 g_unk00978a20[8][4] = {{-0.5f, -0.5f, -0.5f, 1.0f}, {-0.5f, 0.5f, -0.5f, 1.0f}, {0.5f, 0.5f, -0.5f, 1.0f}, {0.5f, -0.5f, -0.5f, 1.0f},
+                           {-0.5f, -0.5f, 0.5f, 1.0f},  {-0.5f, 0.5f, 0.5f, 1.0f},  {0.5f, 0.5f, 0.5f, 1.0f},  {0.5f, -0.5f, 0.5f, 1.0f}};
 
 static inline void PostShadowDivide(VuVec_6db8f0 &v, f32 d) {
     f32 inverse = 1.0f / d;
@@ -816,7 +823,7 @@ static inline void PostShadowDivide(VuVec_6db8f0 &v, f32 d) {
 
 void PostShadowComputeClippingPlanes(const NUMTX *matrix, bool zero_near, VuVec_6db8f0 *left, VuVec_6db8f0 *right, VuVec_6db8f0 *bottom,
                                      VuVec_6db8f0 *top, VuVec_6db8f0 *near_plane, VuVec_6db8f0 *far_plane) {
-    const VuVec_6db8f0 *source = zero_near ? PostShadowPositiveCorners : PostShadowSymmetricCorners;
+    const VuVec_6db8f0 *source = (const VuVec_6db8f0 *)(zero_near ? PostShadowPositiveCorners : PostShadowSymmetricCorners);
     VuVec_6db8f0 corners[8];
     for (i32 i = 0; i < 8; ++i) {
         VuVec_6db8f0 &out = corners[i];
@@ -1401,7 +1408,6 @@ class CD3DCore {
 };
 
 extern "C" CD3DCore PCDeviceBackend;
-extern i32 g_unk009737c8;
 extern i32 g_unk00920814;
 extern u32 g_unk009cbd68;
 extern i32 PCDeviceHardwareVertexProcessingPC;

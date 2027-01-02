@@ -9,6 +9,14 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+extern gamecamera_s g_unk00a90d70;
+
+extern "C" {
+    struct gamecamera_s *GameCam = &g_unk00a90d70;
+}
+i32 g_unk00933030 = 10;
+i32 g_unk00933034 = 15;
+
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 struct SndRec {
     char pad0[0x68];

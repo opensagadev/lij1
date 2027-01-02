@@ -6,6 +6,47 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+char *g_unk0090ca28[400] = {
+    "BULLET_SPARK",   "SABRE_RED",     "SABER_GREEN",   "SABER_BLUE",     "SABER_PURPLE",  "EXPLD_1A",      "JS_THRUST",     "S1_THRUST",
+    "COIN_BLUE",      "COIN_GOLD",     "COIN_SILVER",   "R2D2THRUSTER",   "R2Q5THRUSTER",  "SPLASH",        "RIPPLE",        "HEART",
+    "HEART_BIG",      "EXPLOSION",     "MINI_01",       "MINI_02",        "MINI_03",       "TER_SPARK",     "TER_SPARK2",    "EXPOL_02",
+    "SPEEDERDUST",    "POD_DUST",      "CAVE_DUST",     "JANGOTHRUSTER",  "EXPLO_DROID",   "EXPLO_NAB",     "NAB_SMOKE",     "NAB_BOOST",
+    "MIKESMOKE",      "EXPLO_05",      "EXPLO_06",      "EXPLO_07",       "EXPLO_11",      "MIKESTALL",     "TRAINING_01",   "TAG_BLUE",
+    "TAG_GREEN",      "ZIP_TARGET",    "DOOKU_BALL",    "WALKER_01",      "WALKER_02",     "ENG_BLOW",      "DogImpact",     "DogEngine",
+    "DogSmoke",       "DogTrail",      "YODA_HOVER_01", "K_Bolt",         "DUK_P2",        "PodHaze",       "PodDust10",     "rock_pop1",
+    "BlueTrail",      "PurpleTrail",   "LavaDie",       "ComboRed",       "ComboGreen",    "ComboBlue",     "ComboPurple",   "REPAIR",
+    "SABER_RED1",     "SABER_GREEN1",  "SABER_BLUE1",   "SABER_PURPLE1",  "XWING_1",       "MOUSE_POP",     "PHOTON",        "PHOTON_EXPLO",
+    "PHOTON_EXPLO_S", "EXPLO_ORAN_1B", "EXPLO_ORAN_1D", "EXPLO_ORAN_2A",  "EXPLO_ORAN_2B", "EXPLO_ORAN_2C", "BUILD_IT1",     "BUILD_IT2",
+    "BUILD_IT3",      "BUILD_IT4",     "BUILD_IT5",     "BUILD_IT6",      "BUILD_IT7",     "DRAG_POP_1",    "DRAG_POP_2",    "DRAG_POP_4",
+    "GenoGun",        "SNOW_SPEEDER1", "LEVER_SPARK",   "ZAPPER_1",       "V_BOLT_RED",    "V_BOLT_GREEN",  "CHAR_SMOKE1",   "CHAR_SMOKE2",
+    "POWER_P_1",      "POWER_P_2",     "POWER_P_3",     "TIE_HIT1",       "BRICK_01",      "BRICK_02",      "BRICK_03",      "BUMP_01",
+    "BUMP_02",        "LAND_S_DUST1",  "LAND_S_DUST2",  "LAND_S_THRUST",  "LAND_S_HAZE",   "EXPLO_06",      "EXPLO_06b",     "BUMP_03",
+    "FORCE_BLUE",     "FORCE_RED",     "SCAN3",         "REPULSOR",       "WEE_POP",       "EXIT_FIRE_1",   "EXIT_FIRE_2",   "EWOK_POP1",
+    "EXPLO_02",       "ATAT_POP_1",    "ATAT_POP_2",    "ATAT_POP_3",     "FIRE_1",        "RAIN_1",        "CHAR_BUBBLE",   "CHAR_GHOST",
+    "DEATH_1",        "DEATH_2",       "BOULDER_2",     "DISH_1",         "DISH_2",        "SNOW_POP_1",    "SNOW_POP_2",    "TREE_POP_1",
+    "TREE_POP_4",     "SPEEDER_HIT",   "FALCONGLOW",    "FALCONTHRUSTER", "SPEED_SPARK",   "PUNCH_1",       "PUNCH_2",       "GUNSHIP_01",
+    "GUNSHIP_02",     "SandBlast",     "BULLET1",       "BULLET2",        "BULLET_HIT",    "POD_SPARK",     "BLACKSLEEP1",   "BLACKSLEEP2",
+    "BLACKSLEEP3",    "BLACKSLEEP4",   "TRANS_IMP",     "FREEZE_1",       "Freeze_2",      "Freeze_3",      "Grow_1",        "Grow_2",
+    "Grow_3",         "EXPLO_ICE_1A",  "EXPLO_ICE_1B",  "SONAR_1",        "TORCH_1",       "TORCH_2",       "TORCH_3",       "DIG1",
+    "DIG2",           "MECH1",         "MECH2",         "JOKER_PAN1",     "BAT_TARG",      "ROBIN_TARG",    "EXPLO_ORAN_2C", "SNOW",
+    "VEHICLE_DUST",   "VEHICLE_MUD",   "BOAT_HIT1",     "BOAT_HIT2",      "BOAT_HIT3",     "BOAT_HIT4",     "BOAT_WAKE",     "BOMB",
+    "PISTOL_F",       "EXPLO_ORAN_1C", "DIG_IN",        "CHROME1"};
+char *g_unk0090d068[64] = {"TRAINING_P", "PART_MOUSE", "PART_BLACK_3", "DRAG_PART_1", "SMALL_PART_2", "RAT_PART", "BOULDER_PART",
+                           "POPCORN",    "PART_THROW", "ENG_POP",      "DOOKU_PART",  "MAUL_P_1",     "MAUL_P_2", "MAUL_P_3",
+                           "SPEAR_HIT",  "RED_BRICK",  "POD_ROCK",     "BROWN_2",     "DIG_OUT"};
+f32 g_unk00909918 = 3.0f;
+f32 g_unk0090991c = 32768.0f;
+extern "C" {
+    i32 StartupGameFlag0 = 1;
+}
+i32 g_unk00909928 = 1;
+f32 g_unk0090992c = 0.01f;
+f32 g_unk00909930 = -0.025f;
+i32 g_unk00909934 = -1;
+i32 g_unk00909938[3] = {16777215, 65535, 255};
+u8 g_unk00909944[5][4] = {{0}, {1}, {1, 1}, {1, 1, 1}, {1, 1, 1, 1}};
+u8 (*g_unk00909958)[4] = g_unk00909944;
+char *g_unk0090995c[5] = {"\xc2\xab", "\xc2\xa3", "<", ">", "\xc2\xa4"};
 
 // TCS layout, from saga-pc legoapi/props/system/socksys.h
 typedef struct sockrot_s { // size 0x4
@@ -599,7 +640,6 @@ struct Unk004e59a0Ent {
     i8 b3;
     void *area;
     u32 f8;
-    u8 padc[0xf - 0xc];
 };
 
 void Unk_004e59a0(struct Unk004e59a0Ent *e);
@@ -1343,7 +1383,6 @@ struct Unk60f560Entry {
     i32 *key;
     u32 mask;
     u16 idx;
-    u8 pada[0xf - 0xa];
 };
 
 extern Unk60f560Entry *g_unk00aca90c;
@@ -1512,8 +1551,896 @@ typedef struct EXTRAMODEL_s {
     i16 *required;
     i32 type;
     i16 *list;
-    u8 padc[0xf - 0xc];
 } EXTRAMODEL;
+
+extern i16 g_unk00908708;
+extern i16 id_GLIDE_PACK;
+extern i16 g_unk0090872c;
+extern i16 g_unk00908730;
+extern "C" i16 id_PENGUIN;
+extern "C" i16 id_UMBRELLA;
+
+EXTRAMODEL_s g_unk00909970[5] = {{&g_unk00908708, -1, &id_GLIDE_PACK},
+                                 {&g_unk0090872c, -1, &g_unk00908730},
+                                 {&id_PENGUIN, -1, &id_UMBRELLA},
+                                 {&id_PENGUIN, -1, &id_PENGUIN_BOMB},
+                                 {NULL, -1}};
+
+extern i16 id_youngindy;
+extern i16 g_unk00908818;
+extern i16 g_unk0090881c;
+
+EXTRAMODEL_s g_unk009099ac[5] = {{NULL, 23, &g_unk00908730},
+                                 {&id_youngindy, -1, &g_unk00908730},
+                                 {&g_unk00908818, -1, &g_unk00908730},
+                                 {&g_unk0090881c, -1, &g_unk00908730},
+                                 {NULL, -1}};
+
+extern i16 g_unk009c5380;
+extern i16 g_unk009c59f4;
+extern i16 g_unk009c5384;
+extern i16 g_unk009c5a00;
+extern i16 g_unk009c59f0;
+extern i16 g_unk009c5a04;
+extern i16 g_unk009c53c0;
+extern i16 g_unk009c5a1c;
+extern i16 g_unk009c5a70;
+extern i16 g_unk009c5a24;
+extern i16 g_unk009c5a48;
+extern i16 g_unk009c5a28;
+extern i16 g_unk009c5a2c;
+extern i16 g_unk009c5a34;
+extern i16 g_unk009c5a20;
+extern i16 g_unk009c5a3c;
+extern i16 g_unk009c5a60;
+extern i16 g_unk009c5a4c;
+extern i16 g_unk009c5a40;
+extern i16 g_unk009c5a50;
+extern i16 g_unk009c5a44;
+extern i16 g_unk009c5a54;
+extern i16 g_unk009c5a5c;
+extern i16 g_unk009c5a38;
+extern i16 g_unk009c5a30;
+extern i16 g_unk009c5a58;
+extern i16 g_unk009c5388;
+extern i16 g_unk009c538c;
+extern i16 g_unk009c59ec;
+extern i16 g_unk009c5a10;
+extern i16 g_unk009c5390;
+extern i16 g_unk009c5394;
+extern "C" i16 tSELFDESTRUCT;
+extern i16 g_unk009c5398;
+extern i16 g_unk009c539c;
+extern i16 g_unk009c53a0;
+extern i16 g_unk009c53a4;
+extern i16 g_unk009c53a8;
+extern i16 g_unk009c53ac;
+extern i16 g_unk009c53b0;
+extern i16 g_unk009c53b4;
+extern i16 g_unk009c5a14;
+extern i16 g_unk009c5a0c;
+extern i16 g_unk009c53b8;
+extern i16 g_unk009c5a64;
+extern i16 g_unk009c5a68;
+extern i16 g_unk009c5a6c;
+extern i16 g_unk009c53bc;
+extern i16 g_unk009c53c4;
+extern i16 g_unk009c53c8;
+extern i16 g_unk009c53cc;
+extern i16 g_unk009c53d0;
+
+CHEAT_s g_unk009099e8[54] = {{"extratoggle", &g_unk009c5380, 256},
+                             {"poo", &g_unk009c59f4},
+                             {"disguises", &g_unk009c5384},
+                             {"daisychains", &g_unk009c5a00},
+                             {"c3pobits", &g_unk009c59f0},
+                             {"towdeathstar", &g_unk009c5a04},
+                             {"silhouettes", &g_unk009c53c0, 1},
+                             {"beepbeep", &g_unk009c5a1c},
+                             {"icerink", &g_unk009c5a70, 0x20000000},
+                             {"supergonk", (i16 *)g_unk009c5a18},
+                             {"poomoney", &g_unk009c5a24, 0x200000},
+                             {"walkietalkiedisable", &g_unk009c5a48},
+                             {"powerbrickdetector", &g_unk009c5a28, 0x40000},
+                             {"superslap", &g_unk009c5a2c},
+                             {"forcezipup", &g_unk009c5a34, 0x800000},
+                             {"coinmagnet", &g_unk009c5a20, 0x238000},
+                             {"disarmtroopers", &g_unk009c5a3c},
+                             {"characterstuds", &g_unk009c5a60, 0x200000},
+                             {"perfectdeflect", &g_unk009c5a4c, 0x100000},
+                             {"explodingblasterbolts", &g_unk009c5a40},
+                             {"forcepull", &g_unk009c5a50},
+                             {"vehiclesmartbomb", &g_unk009c5a44},
+                             {"superastromech", &g_unk009c5a54},
+                             {"superjedislam", &g_unk009c5a5c},
+                             {"superthermaldetonator", &g_unk009c5a38},
+                             {"deflectbolts", &g_unk009c5a30, 0xb0000},
+                             {"darkside", &g_unk009c5a58},
+                             {"superblasters", &g_unk009c5388, 0x32002},
+                             {"fastforce", &g_unk009c538c, 0x412000},
+                             {"supersabres", &g_unk009c59ec, 0x12400},
+                             {"tractorbeam", &g_unk009c5a10, 0x20000},
+                             {"invincibility", &g_unk009c5390, 0x32080},
+                             {"scorex2", &g_unk009c5394, 0x230004},
+                             {"selfdestruct", &tSELFDESTRUCT},
+                             {"fastbuild", &g_unk009c5398, 0x16000},
+                             {"scorex4", &g_unk009c539c, 0x200008},
+                             {"regenerate", &g_unk009c53a0, 0x33000},
+                             {"minikitdetector", &g_unk009c53a4, 512},
+                             {"scorex6", &g_unk009c53a8, 0x200010},
+                             {"superzapper", &g_unk009c53ac, 8192},
+                             {"rockets", &g_unk009c53b0, 8192},
+                             {"scorex8", &g_unk009c53b4, 0x200020},
+                             {"superewokcatapult", &g_unk009c5a14},
+                             {"infinitetorpedos", &g_unk009c5a0c},
+                             {"scorex10", &g_unk009c53b8, 0x200040},
+                             {"fastdig", &g_unk009c5a64, 0x8012000},
+                             {"fastmechanic", &g_unk009c5a68, 0x10012000},
+                             {"sonardisable", &g_unk009c5a6c, 0x10000},
+                             {"adaptivedifficulty", &g_unk009c53bc, 0x1000000},
+                             {"sonar360", &g_unk009c53c4, 0x2000000},
+                             {"detonatorsuit", &g_unk009c53c8, 0x2000000},
+                             {"glidesuit", &g_unk009c53cc, 0x2000000},
+                             {"magnetsuit", &g_unk009c53d0, 0x2000000},
+                             {0}};
+
+struct CutDrawSystem {
+    CHEAT_s *cheat; // 0x00
+    i16 s04;
+    i16 s06;
+    i16 object_id;    // 0x08
+    u8 normal_layers; // 0x0a
+    i32 i0c;
+};
+
+CutDrawSystem g_unk00909c70 = {&g_unk009099e8[2], 133, 134, 283, 1, 1};
+
+extern u8 g_unk009ad3d8;
+
+u8 *g_unk00909c80 = &g_unk009ad3d8;
+
+extern u8 g_unk009a5458;
+
+extern "C" {
+    u8 *g_obj00909c84 = &g_unk009a5458;
+}
+struct BOLT_s;
+struct bolt_s;
+
+struct BTSys_s {
+    struct BOLTTYPE_s *types;                                    // 0x00
+    i32 count;                                                   // 0x04
+    void (*stop_targeting)(struct GameObject_s *, NUVEC *);      // 0x08
+    void (*debris)(struct bolt_s *, NUVEC *, i32, NUVEC *, i32); // 0x0c
+    void (*shoot_origin)(struct gameobject_s *, NUVEC *);        // 0x10
+    u16 (*shoot_direction)(struct gameobject_s *, NUVEC *);      // 0x14
+    i32 (*hit_part)(struct bolt_s *, void *);                    // 0x18
+    i32 (*alternate_fire)(struct BoltObj_s *, i32);              // 0x1c
+};
+
+extern "C" BOLTTYPE_s GlobalBoltType[49];
+void AlertSurroundingCreatures(struct GameObject_s *, struct nuvec_s *);
+u16 GetObjAimAngle(struct gameobject_s *, struct nuvec_s *);
+
+BTSys_s g_unk00909c88 = {GlobalBoltType, 49, AlertSurroundingCreatures, NULL, NULL, GetObjAimAngle};
+BTSys_s g_unk00909ca8 = {GlobalBoltType, 49, AlertSurroundingCreatures, NULL, NULL, GetObjAimAngle};
+char *g_unk00909cc8[25] = {"weirdo",      "stormtrooper",    "fett",       "macewindu",    "battledroid",
+                           "wookiee",     "obiwankenobi",    "leia",       "clone",        "rebel",
+                           "tie",         "lando",           "luke",       "hansolo",      "padme",
+                           "walker2legs", "walker4legs",     "hoverdroid", "critter",      "naboostarfighter",
+                           "pod",         "republicgunship", "henchman",   "indianajones", "enemysoldier"};
+
+extern i16 g_unk00909e74[8];
+
+SHARDSYS g_unk00909d2c = {g_unk00909e74, {240, 230, 66}};
+
+struct TechnoSlot {
+    i16 id;
+    i16 s02;
+    f32 v[4];
+};
+
+struct TechnoConfig {
+    i32 i00;
+    i32 i04;
+    f32 f08;
+    i16 animation; // 0x0c
+    u8 flags;      // 0x0e
+    i8 movement;   // 0x0f
+    i8 plat_type;  // 0x10
+    u8 b11;
+    i16 s12;
+    i16 s14;
+    i16 s16;
+    TechnoSlot slots[6]; // 0x18
+    char *sfx_name_90;
+    char *sfx_name_94;
+    i16 sfx_98;
+    i16 sfx_9a;
+};
+
+TechnoConfig g_unk00909d38 = {
+    0,  0, 0.2f, 153, 3, -1,
+    -1, 0, -1,   95,  0, {{45}, {-1}, {-1}, {-1}, {46, 0, {0.0f, 0.0991f, 0.0f, 0.0762f}}, {47, 0, {0.0f, -0.0991f, 0.0f, 0.0762f}}}};
+u16 g_unk00909dd4[2] = {66, 67};
+TechnoConfig g_unk00909dd8 = {
+    0,
+    0,
+    -0.275f,
+    233,
+    120,
+    2,
+    10,
+    0,
+    -1,
+    96,
+    -16384,
+    {{48}, {51, 509, {0.0f, 0.0f, -0.0381f}}, {52, 515, {0.0f, 0.0f, 0.1143f}}, {108, 509, {0.0f, 0.0f, -0.0381f, -0.0991f}}, {-1}, {-1}},
+    "LegoClicks2",
+    "GrapWindLp"};
+i16 g_unk00909e74[8] = {68, 69, 70, 71, 72, 73, 74, -1};
+ZIPUPSTATE g_unk00909e84 = {93,      95,   96,     279,   0xffff, 0xffff, {0.0f, -0.1143f, -0.0859f}, 0.8896f, 0.0f,
+                            1.9884f, 0.0f, 1.439f, 0.84f, {1},    -1};
+ZIPUPSTATE g_unk00909ebc = {93, 95, 96, 279, 280, 281, {0}, 0.8896f, 0.0f, 1.9884f, 0.0f, 1.439f, 0.84f, {12}, 2};
+
+struct WHIPPERSTATE_s {
+    i16 s00;
+    i16 s02;
+    f32 f4; // 0x04
+    f32 f8; // 0x08
+    f32 f0c[7];
+    i16 sfx; // 0x28
+    i16 s2a;
+    i16 s2c;
+    i16 s2e;
+};
+
+WHIPPERSTATE_s g_unk00909ef4 = {280, 281, 0.2f, 1.0f, {0.0f, -0.17526f, 1.0401f, 0.0f, -1.0577f, 0.0f, 0.25f}, 2, 174, 17, 1};
+i16 g_unk00909f24[2] = {400, -1};
+
+struct SUIT_s {
+    char *character;          // 0x00
+    char *name;               // 0x04
+    i16 *text_id;             // 0x08
+    i32 flags14;              // 0x0c
+    u8 type;                  // 0x10
+    char key;                 // 0x11
+    i16 model_id;             // 0x12
+    u32 layer_masks[5];       // 0x14
+    u32 other_layer_masks[4]; // 0x28
+    i32 i38;                  // 0x38
+    u32 character_flags;      // 0x3c
+    i16 character_id;         // 0x40
+    i16 other_character_id;   // 0x42
+};
+
+extern i16 g_unk009c5354;
+extern i16 g_unk009c5358;
+extern i16 g_unk009c535c;
+extern i16 g_unk009c5360;
+extern i16 g_unk009c5364;
+extern i16 g_unk009c5368;
+extern i16 g_unk009c536c;
+extern i16 g_unk009c5370;
+extern i16 g_unk009c5374;
+extern i16 g_unk009c5378;
+
+SUIT_s g_unk00909f28[10] = {
+    {"batman",
+     "batman",
+     &g_unk009c5354,
+     0,
+     98,
+     'b',
+     0,
+     {0x10040299, 0x10040299, 0x10040499, 0x10040899, 0x1040008},
+     {0x40210, 0x40210, 0x40410, 0x40810},
+     0x1040000},
+    {"batman",
+     "batman_heat",
+     &g_unk009c5358,
+     1,
+     98,
+     'i',
+     0,
+     {0x20248099, 0x20248099, 0x20250099, 0x20260099, 0x2200008},
+     {0x248090, 0x248090, 0x250090, 0x260090},
+     0x2200000},
+    {"batman",
+     "batman_glide",
+     &g_unk009c535c,
+     770,
+     98,
+     'a',
+     0,
+     {0x10040219, 0x10040219, 0x10040419, 0x10040819, 0x1040008},
+     {0x40210, 0x40210, 0x40410, 0x40810},
+     0x1040000,
+     4},
+    {"batman",
+     "batman_demolition",
+     &g_unk009c5360,
+     772,
+     98,
+     'c',
+     0,
+     {0x1050024c, 0x1050024c, 0x1050044c, 0x1050084c, 0x8400008},
+     {0x500240, 0x500240, 0x500440, 0x500840},
+     0x8400000},
+    {"batman",
+     "batman_sonar",
+     &g_unk009c5364,
+     8,
+     98,
+     'h',
+     0,
+     {0x1088112a, 0x1088112a, 0x1088212a, 0x1088412a, 0x4080008},
+     {0x881020, 0x881020, 0x882020, 0x884020},
+     0x4080000},
+    {"robin", "robin", &g_unk009c5368, 0, 114, 'r', 0, {2457, 2457, 4761, 9369, 0x1000018}, {2208, 2208, 2208, 2208}},
+    {"robin",
+     "robin_water",
+     &g_unk009c536c,
+     272,
+     114,
+     'w',
+     0,
+     {0x20004109, 0x20004109, 0x20008209, 0x20010409, 0x22000008},
+     {0x20004020, 0x20004020, 0x20004020, 0x20004020}},
+    {"robin",
+     "robin_technology",
+     &g_unk009c5370,
+     288,
+     114,
+     't',
+     0,
+     {0x40100119, 0x40100119, 0x40200219, 0x40400419, 0x48000018},
+     {0x40100020, 0x40100020, 0x40100020, 0x40100020}},
+    {"robin",
+     "robin_magnet",
+     &g_unk009c5374,
+     64,
+     114,
+     'm',
+     0,
+     {0x10020119, 0x10020119, 0x10040219, 0x10080419, 0x14000018},
+     {0x10080020, 0x10080020, 0x10080020, 0x10080020},
+     0,
+     0x200000},
+    {"robin",
+     "robin_attract",
+     &g_unk009c5378,
+     384,
+     114,
+     'd',
+     0,
+     {0x80000919, 0x80000919, 0x80001219, 0x80002419, 0x81000018},
+     {0x80000820, 0x80000820, 0x80000820, 0x80000820}}};
+i16 g_unk0090a1d0[4] = {-1};
+
+extern i32 g_unk009c3858;
+
+Unk60f560Entry g_unk0090a1d8[9] = {{&g_unk009c3858, 8, 562},   {&g_unk009c3858, 4, 563},   {&g_unk009c3858, 16, 565},
+                                   {&g_unk009c3858, 128, 566}, {&g_unk009c3858, 1, 567},   {&g_unk009c3858, 64, 568},
+                                   {&g_unk009c3858, 32, 571},  {&g_unk009c3858, 256, 573}, {0}};
+
+extern i16 g_unk00908a90;
+extern i16 g_unk00908aac;
+
+i16 *g_unk0090a244[5] = {&g_unk00908a90, &g_unk00908818, &g_unk0090881c, &g_unk00908aac};
+
+extern i16 g_unk00908a30;
+extern i16 g_unk00908ab8;
+extern i16 g_unk00908ab4;
+
+i16 *g_unk0090a258[4] = {&g_unk00908a30, &g_unk00908ab8, &g_unk00908ab4};
+char *g_unk0090a268[5] = {"Map_Raiders_1of3", "Map_Raiders_2of3", "Map_Raiders_3of3", "Map_TempleOfDoom", "Map_LastCrusade"};
+char *g_unk0090a27c = "IJ_Titles";
+char *g_unk0090a280 = "IJ_Credits";
+char *g_unk0090a284 = "batman_credits";
+nuvec_s g_unk0090a288 = {9.88f, 2.13f, 0.08f};
+i32 g_unk0090a294 = 204;
+i32 g_unk0090a298 = 205;
+char *g_unk0090a29c[3] = {"coin", "coin_pause"};
+
+struct CHEATENTRY_s {
+    CHEAT_s *cheat;
+    i32 price;
+    char code[7];
+    i8 b0f;
+    char *name;
+    u8 enabled;
+    i8 b15;
+};
+
+extern CHEAT_s g_unk00909c28;
+extern CHEAT_s g_unk00909a84;
+extern CHEAT_s g_unk00909ab4[];
+
+CHEATENTRY_s g_unk0090a2a8[26] = {{&g_unk00909c28, 0, "------", -1},
+                                  {g_unk009099e8, 25000, "3x44aa", -1, "extras_1"},
+                                  {&g_unk009099e8[1], 7500, "b1gw1f", -1, "extras_2"},
+                                  {&g_unk009099e8[2], 12500, "4id1n6", -1, "extras_3"},
+                                  {&g_unk009099e8[6], 10000, "3he85h", -1, "extras_4"},
+                                  {&g_unk009099e8[7], 7500, "vnf59q", -1, "extras_5"},
+                                  {&g_unk009099e8[8], 15000, "33gm7j", -1, "extras_6"},
+                                  {&g_unk009099e8[46], 30000, "fj59ws", -1, "extras_7"},
+                                  {&g_unk00909a84, 25000, "0p1ta5", -1, "extras_8"},
+                                  {&g_unk009099e8[32], 1000000, "vm4ts9", -1, "extras_9"},
+                                  {&g_unk009099e8[45], 50000, "378rs6", -1, "extras_10"},
+                                  {&g_unk009099e8[34], 40000, "v83slo", -1, "extras_11"},
+                                  {&g_unk009099e8[37], 250000, "viked7", -1, "extras_12"},
+                                  {&g_unk009099e8[35], 2000000, "vlwen3", -1, "extras_13"},
+                                  {&g_unk009099e8[10], 70000, "wwq1sa", -1, "extras_14"},
+                                  {&g_unk009099e8[47], 80000, "vn3r7s", -1, "extras_15"},
+                                  {g_unk00909ab4, 100000, "vies2r", -1, "extras_16"},
+                                  {&g_unk009099e8[38], 3000000, "v84rys", -1, "extras_17"},
+                                  {&g_unk009099e8[36], 150000, "mdlp69", -1, "extras_18"},
+                                  {&g_unk009099e8[12], 125000, "vut673", -1, "extras_19"},
+                                  {&g_unk009099e8[16], 100000, "vkrns9", -1, "extras_20"},
+                                  {&g_unk009099e8[41], 4000000, "a72e1m", -1, "extras_21"},
+                                  {&g_unk009099e8[15], 100000, "h86la2", -1, "extras_22"},
+                                  {&g_unk009099e8[44], 5000000, "vi3ps8", -1, "extras_23"},
+                                  {&g_unk009099e8[31], 1000000, "b83ea1", -1, "extras_24"},
+                                  {0}};
+CHEATENTRY_s g_unk0090a518[26] = {{&g_unk00909c28, 0, "------", -1},
+                                  {g_unk009099e8, 25000, "------", -1, "shopextra01"},
+                                  {&g_unk009099e8[1], 8000, "------", -1, "shopextra02"},
+                                  {&g_unk009099e8[2], 10000, "------", -1, "shopextra03"},
+                                  {&g_unk009099e8[6], 10000, "------", -1, "shopextra04"},
+                                  {&g_unk009099e8[7], 7500, "------", -1, "shopextra05"},
+                                  {&g_unk009099e8[10], 100000, "------", -1, "brickextra01"},
+                                  {&g_unk009099e8[12], 125000, "------", -1, "brickextra02"},
+                                  {&g_unk00909a84, 5000, "------", -1, "brickextra03"},
+                                  {&g_unk009099e8[15], 100000, "------", -1, "brickextra04"},
+                                  {&g_unk009099e8[16], 100000, "------", -1, "brickextra05"},
+                                  {g_unk00909ab4, 100000, "------", -1, "brickextra06"},
+                                  {&g_unk009099e8[31], 1000000, "------", -1, "brickextra07"},
+                                  {&g_unk009099e8[32], 1250000, "0P1TA5", -1, "brickextra08"},
+                                  {&g_unk009099e8[34], 30000, "------", -1, "brickextra09"},
+                                  {&g_unk009099e8[35], 2500000, "------", -1, "brickextra10"},
+                                  {&g_unk009099e8[36], 150000, "------", -1, "brickextra11"},
+                                  {&g_unk009099e8[37], 250000, "------", -1, "brickextra12"},
+                                  {&g_unk009099e8[38], 5000000, "------", -1, "brickextra13"},
+                                  {&g_unk009099e8[41], 10000000, "------", -1, "brickextra14"},
+                                  {&g_unk009099e8[44], 20000000, "------", -1, "brickextra15"},
+                                  {&g_unk009099e8[49], 2500, "------", -1, "suitupgrade01"},
+                                  {&g_unk009099e8[50], 5000, "------", -1, "suitupgrade02"},
+                                  {&g_unk009099e8[51], 7500, "------", -1, "suitupgrade03"},
+                                  {&g_unk009099e8[52], 10000, "------", -1, "suitupgrade04"},
+                                  {0}};
+
+typedef struct levelspline_s { // size 0x10
+    struct NUGSCN_s **scene;   // 0x0
+    const char *name;          // 0x4
+    u16 min_points;            // 0x8
+    u16 max_points;            // 0xa
+    i16 level;                 // 0xc
+    i16 area;                  // 0xe
+} LEVELSPLINE;
+
+levelspline_s g_unk0090a788[26] = {{NULL, "start", 2, 0, -1, -1},
+                                   {NULL, "start_cam", 2, 0, -1, -1},
+                                   {NULL, "point_cam", 2, 2, -1, -1},
+                                   {NULL, "finish_line", 2, 2, -1, -1},
+                                   {NULL, "cam_start", 2, 2, -1, -1},
+                                   {NULL, "split", 2, 2, -1, -1},
+                                   {NULL, "map_cam", 2, 0, -1, -1},
+                                   {NULL, "map_look", 2, 0, -1, -1},
+                                   {NULL, "e1_entrance", 2, 2, -1, -1},
+                                   {NULL, "e2_entrance", 2, 2, -1, -1},
+                                   {NULL, "e3_entrance", 2, 2, -1, -1},
+                                   {NULL, "e4_entrance", 2, 2, -1, -1},
+                                   {NULL, "e5_entrance", 2, 2, -1, -1},
+                                   {NULL, "e6_entrance", 2, 2, -1, -1},
+                                   {NULL, "jabba_entrance1", 2, 2, -1, -1},
+                                   {NULL, "custom_cam", 2, 2, -1, -1},
+                                   {NULL, "Turn_Around_1", 2, 1024, -1, -1},
+                                   {NULL, "Turn_Around_2", 2, 1024, -1, -1},
+                                   {NULL, "custard", 4, 4, -1, -1},
+                                   {NULL, "bonus_zone_1", 3, 0, -1, -1},
+                                   {NULL, "bonus_zone_2", 3, 0, -1, -1},
+                                   {NULL, "bonus_zone_3", 3, 0, -1, -1},
+                                   {NULL, "bonus_zone_4", 3, 0, -1, -1},
+                                   {NULL, "bonus_zone_5", 3, 0, -1, -1},
+                                   {NULL, "mission_cam", 2, 2, -1, -1},
+                                   {0}};
+
+struct LEVELOBJECT {
+    u8 type;
+    char pad1[3];
+    char *name;
+};
+
+LEVELOBJECT g_unk0090a928[750] = {{4, {0}, "save_icon"},
+                                  {1, {0}, "parallax"},
+                                  {1, {0}, "legal"},
+                                  {1, {0}, "status_01"},
+                                  {1, {0}, "status_02"},
+                                  {1, {0}, "status_03"},
+                                  {1, {0}, "status_04"},
+                                  {1, {0}, "status_05"},
+                                  {1, {0}, "status_06"},
+                                  {1, {0}, "rod"},
+                                  {1, {0}, "phone"},
+                                  {1, {0}, "slave1_level"},
+                                  {0, {0}, "machinegun"},
+                                  {0, {0}, "blaster"},
+                                  {0, {0}, "walkie_talkie"},
+                                  {0, {0}, "pistolgrey"},
+                                  {0, {0}, "pistolchrome"},
+                                  {0, {0}, "lightsabrehandle"},
+                                  {0, {0}, "doublelightsabrehandle"},
+                                  {0, {0}, "bentlightsabre"},
+                                  {0, {0}, "gun"},
+                                  {0, {0}, "bowcaster"},
+                                  {0, {0}, "blaster_blue"},
+                                  {0, {0}, "submachinegun"},
+                                  {0, {0}, "poop"},
+                                  {0, {0}, "peri"},
+                                  {0, {0}, "spear"},
+                                  {0, {0}, "spearblack"},
+                                  {0, {0}, "storm_target"},
+                                  {0, {0}, "bounty_target"},
+                                  {0, {0}, "lever"},
+                                  {0, {0}, "leverb"},
+                                  {0, {0}, "lever_base"},
+                                  {0, {0}, "lever_nob1"},
+                                  {0, {0}, "lever_nob2"},
+                                  {0, {0}, "lever_nob3"},
+                                  {0, {0}, "lever_nob4"},
+                                  {0, {0}, "lever_nob5"},
+                                  {0, {0}, "lever_nob6"},
+                                  {0, {0}, "lever_nob7"},
+                                  {0, {0}, "lever_nob8"},
+                                  {0, {0}, "lever_nob9"},
+                                  {0, {0}, "lever_glow"},
+                                  {0, {0}, "lever_on"},
+                                  {0, {0}, "lever_off"},
+                                  {0, {0}, "hack_control"},
+                                  {0, {0}, "hack_door1"},
+                                  {0, {0}, "hack_door2"},
+                                  {0, {0}, "winch_base"},
+                                  {0, {0}, "winch_cog"},
+                                  {0, {0}, "winch_handle"},
+                                  {0, {0}, "cog1"},
+                                  {0, {0}, "cog2"},
+                                  {0, {0}, "batarang"},
+                                  {0, {0}, "robinarang"},
+                                  {0, {0}, "bullet"},
+                                  {0, {1}, "pistolflash"},
+                                  {0, {0}, "signal_base"},
+                                  {0, {0}, "bat_signal_off"},
+                                  {0, {0}, "bat_signal_on"},
+                                  {0, {0}, "bat_signal_light"},
+                                  {0, {0}, "robin_signal_off"},
+                                  {0, {0}, "robin_signal_on"},
+                                  {0, {0}, "robin_signal_light"},
+                                  {0, {0}, "grapple_point"},
+                                  {0, {0}, "grapple_point1"},
+                                  {0, {0}, "tightrope_base1"},
+                                  {0, {0}, "tightrope_base2"},
+                                  {0, {0}, "metal_bit1"},
+                                  {0, {0}, "metal_bit2"},
+                                  {0, {0}, "metal_bit3"},
+                                  {0, {0}, "metal_bit4"},
+                                  {0, {0}, "metal_bit5"},
+                                  {0, {0}, "metal_bit6"},
+                                  {0, {0}, "metal_bit7"},
+                                  {0, {0}, "attract_o_matic"},
+                                  {0, {0}, "door_1_l"},
+                                  {0, {0}, "door_1_r"},
+                                  {0, {0}, "Door_hatch1"},
+                                  {0, {0}, "AccessBase"},
+                                  {0, {0}, "Access1"},
+                                  {0, {0}, "Access2"},
+                                  {0, {0}, "EnemyAcBase"},
+                                  {0, {0}, "EnemyAc1"},
+                                  {0, {0}, "EnemyAc2"},
+                                  {0, {0}, "BotCSAcBase"},
+                                  {0, {0}, "BotCSAc1"},
+                                  {0, {0}, "StatueTerr"},
+                                  {0, {0}, "DesertAcBase"},
+                                  {0, {0}, "DesertAc1"},
+                                  {0, {0}, "DesertAc2"},
+                                  {0, {0}, "PostBoxBase"},
+                                  {0, {0}, "PostBox1"},
+                                  {0, {0}, "zipup_hook"},
+                                  {0, {0}, "zipup_hook1"},
+                                  {0, {0}, "zipup_target"},
+                                  {0, {0}, "target"},
+                                  {0, {0}, "targetb"},
+                                  {0, {0}, "Spinner_default_Base"},
+                                  {0, {0}, "Spinner_default_Arm"},
+                                  {0, {0}, "carrot"},
+                                  {1, {0}, "basketball"},
+                                  {0, {0}, "hero_bolt"},
+                                  {0, {0}, "hero_glow"},
+                                  {0, {0}, "Villain_Bolt"},
+                                  {0, {0}, "Villain_Glow"},
+                                  {0, {0}, "ice_cube"},
+                                  {1, {0}, "Water_droplet"},
+                                  {0, {0}, "Crank"},
+                                  {0, {0}, "Book"},
+                                  {0, {0}, "Spanner"},
+                                  {0, {0}, "Grenade"},
+                                  {0, {0}, "Banana"},
+                                  {0, {0}, "Spade"},
+                                  {0, {0}, "Bazooka"},
+                                  {0, {0}, "BazookaBullet"},
+                                  {0, {0}, "Torch"},
+                                  {0, {0}, "MegaPhone"},
+                                  {0, {0}, "Sword"},
+                                  {0, {0}, "SpearDarkGrey"},
+                                  {0, {0}, "SpearBrown"},
+                                  {0, {0}, "Bottle"},
+                                  {0, {0}, "Rifle"},
+                                  {0, {0}, "BowArrow"},
+                                  {0, {0}, "Arrow"},
+                                  {0, {0}, "Target1"},
+                                  {0, {0}, "BlackSleep"},
+                                  {0, {0}, "Bulb"},
+                                  {0, {0}, "Dynamite"},
+                                  {0, {0}, "Bush"},
+                                  {0, {0}, "GrailSword"},
+                                  {0, {0}, "crank_glow"},
+                                  {2, {0}, "cork"},
+                                  {0, {0, 1}, "blasterbolt"},
+                                  {3, {0, 1}, "blasterboltglow"},
+                                  {3, {0, 1}, "blasterbolt_red"},
+                                  {3, {0, 1}, "blasterboltglow_red"},
+                                  {0, {0, 1}, "blasterbolt_green"},
+                                  {0, {0, 1}, "blasterboltglow_green"},
+                                  {0, {0, 1}, "blasterbolt_blue"},
+                                  {0, {0, 1}, "blasterboltglow_blue"},
+                                  {0, {0, 1}, "double_blasterBolt"},
+                                  {0, {0, 1}, "double_blasterBoltglow"},
+                                  {0, {0, 1}, "lightsabrered"},
+                                  {0, {0, 1}, "lightsabreglowred"},
+                                  {0, {0, 1}, "lightsabregreen"},
+                                  {0, {0, 1}, "lightsabreglowgreen"},
+                                  {0, {0, 1}, "lightsabreblue"},
+                                  {0, {0, 1}, "lightsabreglow"},
+                                  {0, {0, 1}, "lightsabrepurple"},
+                                  {0, {0, 1}, "lightsabreglowpurple"},
+                                  {0, {0, 1}, "doublelightsabrered"},
+                                  {0, {0, 1}, "doublelightsabreglow"},
+                                  {3, {0, 1}, "destroyershield"},
+                                  {3, {0, 1}, "destroyershield_red"},
+                                  {5, {0, 1}, "xwingbolt"},
+                                  {5, {0, 1}, "xwingboltglow"},
+                                  {5, {0, 1}, "laser_green"},
+                                  {5, {0, 1}, "laser_green_glow"},
+                                  {0, {0, 1}, "green_blob"},
+                                  {0, {0, 1}, "green_blob_glow"},
+                                  {5, {0, 1}, "xwing_thruster"},
+                                  {5, {0, 1}, "xwing_thruster_glow"},
+                                  {5, {0, 1}, "photontorpedo"},
+                                  {5, {0, 1}, "photontorpedoglow"},
+                                  {5, {0, 1}, "photontorpedoglow1"},
+                                  {5, {0, 1}, "jedi_starfighter_blasterBolt"},
+                                  {5, {0, 1}, "jedi_starfighter_blasterBoltglow"},
+                                  {0, {0, 2}, "blasterbolt_ref"},
+                                  {0, {0, 2}, "blasterboltglow_ref"},
+                                  {0, {0, 2}, "blasterbolt_red_ref"},
+                                  {0, {0, 2}, "blasterboltglow_red_ref"},
+                                  {0, {0, 2}, "blasterbolt_green_ref"},
+                                  {0, {0, 2}, "blasterboltglow_green_ref"},
+                                  {0, {0, 2}, "blasterbolt_blue_ref"},
+                                  {0, {0, 2}, "blasterboltglow_blue_ref"},
+                                  {0, {0, 2}, "double_blasterbolt_ref"},
+                                  {0, {0, 2}, "double_blasterboltGlow_ref"},
+                                  {0, {0, 2}, "lightsabrered_ref"},
+                                  {0, {0, 2}, "lightsabreglowred_ref"},
+                                  {0, {0, 2}, "lightsabregreen_ref"},
+                                  {0, {0, 2}, "lightsabreglowgreen_ref"},
+                                  {0, {0, 2}, "lightsabreblue_ref"},
+                                  {0, {0, 2}, "lightsabreglow_ref"},
+                                  {0, {0, 2}, "lightsabrepurple_ref"},
+                                  {0, {0, 2}, "lightsabreglowpurple_ref"},
+                                  {0, {0, 2}, "doublelightsabrered_ref"},
+                                  {0, {0, 2}, "doublelightsabreglow_ref"},
+                                  {3, {0, 2}, "destroyershield_ref"},
+                                  {3, {0, 2}, "destroyershield_red_ref"},
+                                  {0, {0, 2}, "xwingbolt_ref"},
+                                  {0, {0, 2}, "xwingboltglow_ref"},
+                                  {0, {0, 2}, "laser_green_ref"},
+                                  {0, {0, 2}, "laserglow_green_ref"},
+                                  {0, {0, 2}, "green_blob_ref"},
+                                  {0, {0, 2}, "green_blob_glow_ref"},
+                                  {0, {0, 2}, "xwing_thruster_ref"},
+                                  {0, {0, 2}, "xwing_thruster_glow_ref"},
+                                  {0, {0, 2}, "photontorpedo_ref"},
+                                  {0, {0, 2}, "photontorpedo_glow_ref"},
+                                  {0, {0, 2}, "photontorpedo_glow1_ref"},
+                                  {5, {0, 2}, "jedi_starfighter_blasterBolt_ref"},
+                                  {5, {0, 2}, "jedi_starfighter_blasterBoltglow_ref"},
+                                  {3, {0}, "question_icon"},
+                                  {3, {0}, "mouse_glow"},
+                                  {3, {0}, "silhouette_icon"},
+                                  {3, {0}, "silhouette_icon"},
+                                  {0, {0}, "icon_back_green"},
+                                  {0, {0}, "icon_back_blue"},
+                                  {0, {0}, "icon_back_neutral"},
+                                  {0, {0}, "icon_back_gold"},
+                                  {0, {0}, "coin_side1"},
+                                  {0, {0}, "coin_side2"},
+                                  {0, {0}, "coin_side3"},
+                                  {0, {0}, "coin_side4"},
+                                  {0, {0}, "coin_side5"},
+                                  {0, {0}, "coin_side6"},
+                                  {0, {0}, "coin_side7"},
+                                  {0, {0}, "coin_side8"},
+                                  {0, {0}, "coin_side9"},
+                                  {0, {0}, "coin_side10"},
+                                  {0, {0}, "silver_pan_coin1"},
+                                  {0, {0}, "silver_pan_coin2"},
+                                  {0, {0}, "silver_pan_coin3"},
+                                  {0, {0}, "silver_pan_coin4"},
+                                  {0, {0}, "silver_coin1"},
+                                  {0, {0}, "silver_coin2"},
+                                  {0, {0}, "silver_coin3"},
+                                  {0, {0}, "silver_coin4"},
+                                  {0, {0}, "gold_pan_coin1"},
+                                  {0, {0}, "gold_pan_coin2"},
+                                  {0, {0}, "gold_pan_coin3"},
+                                  {0, {0}, "gold_pan_coin4"},
+                                  {0, {0}, "gold_coin1"},
+                                  {0, {0}, "gold_coin2"},
+                                  {0, {0}, "gold_coin3"},
+                                  {0, {0}, "gold_coin4"},
+                                  {0, {0}, "blue_pan_coin1"},
+                                  {0, {0}, "blue_pan_coin2"},
+                                  {0, {0}, "blue_pan_coin3"},
+                                  {0, {0}, "blue_pan_coin4"},
+                                  {0, {0}, "blue_coin1"},
+                                  {0, {0}, "blue_coin2"},
+                                  {0, {0}, "blue_coin3"},
+                                  {0, {0}, "blue_coin4"},
+                                  {0, {0}, "heart"},
+                                  {0, {0}, "flat_heart"},
+                                  {0, {0}, "silver_heart"},
+                                  {0, {0}, "mini_kit_pickup"},
+                                  {0, {0}, "chestglow1"},
+                                  {0, {0}, "chestglow2"},
+                                  {0, {0}, "itemglow1"},
+                                  {0, {0}, "char_pickup"},
+                                  {0, {0}, "plop"},
+                                  {0, {0}, "power_up_glow"},
+                                  {0, {0}, "red_brick"},
+                                  {0, {0}, "gold_brick"},
+                                  {0, {0}, "info"},
+                                  {0, {0}, "purple_coin1"},
+                                  {0, {0}, "purple_coin2"},
+                                  {0, {0}, "purple_coin3"},
+                                  {0, {0}, "purple_coin4"},
+                                  {0, {0}, "purple_pan_coin1"},
+                                  {0, {0}, "purple_pan_coin2"},
+                                  {0, {0}, "purple_pan_coin3"},
+                                  {0, {0}, "purple_pan_coin4"},
+                                  {0, {0}, "ripple_green"},
+                                  {0, {0}, "ripple_green1"},
+                                  {0, {0}, "ripple_red"},
+                                  {0, {0}, "ripple_red1"},
+                                  {0, {0}, "ripple_blue"},
+                                  {0, {0}, "ripple_blue1"},
+                                  {0, {0}, "ripple_purple"},
+                                  {0, {0}, "ripple_purple1"},
+                                  {0, {0}, "signalglow1a"},
+                                  {0, {0}, "signalglow1b"},
+                                  {0, {0}, "transform1a"},
+                                  {0, {0}, "transform1b"},
+                                  {0, {0}, "Transform1c"},
+                                  {0, {0}, "zip_ring"},
+                                  {0, {0}, "WhipPlat1"},
+                                  {0, {0}, "WhipPlat2"},
+                                  {0, {0}, "crate"},
+                                  {0, {0}, "moustache"},
+                                  {0, {0}, "rocket"},
+                                  {0, {0}, "thermal"},
+                                  {0, {0}, "thermal_red_off"},
+                                  {0, {0}, "thermal_red_on"},
+                                  {0, {0}, "bomb_main"},
+                                  {0, {0}, "bomb_off"},
+                                  {0, {0}, "bomb_red_off"},
+                                  {0, {0}, "bomb_red_on"},
+                                  {3, {0}, "part_boulder"},
+                                  {3, {0}, "pebble_ewok"},
+                                  {3, {0}, "photontorpedo_ewok"},
+                                  {3, {0}, "photontorpedoglow_ewok"},
+                                  {3, {0}, "pebble_wicket"},
+                                  {3, {0}, "photontorpedo_wicket"},
+                                  {3, {0}, "photontorpedoglow_wicket"},
+                                  {3, {0}, "umbrella1"},
+                                  {3, {0}, "umbrella2"},
+                                  {3, {0}, "parachute"},
+                                  {3, {0}, "twoface_coin"},
+                                  {0, {0}, "Transform_Gun"},
+                                  {0, {0}, "hat_1"},
+                                  {0, {0}, "hat_3"},
+                                  {0, {0}, "hat_4"},
+                                  {0, {0}, "hat_5"},
+                                  {0, {0}, "stormTrooperHelmet"},
+                                  {0, {0}, "bountyHelmet"},
+                                  {0, {0}, "Thuggee"},
+                                  {0, {0}, "Brother"},
+                                  {0, {0}, "German"},
+                                  {0, {0}, "Arab"},
+                                  {0, {0}, "C3PO_base"},
+                                  {0, {0}, "C3PO_pic"},
+                                  {0, {0}, "TC14_pic"},
+                                  {0, {0}, "C3PO_static"},
+                                  {0, {0}, "C3PO_light_on"},
+                                  {0, {0}, "C3PO_light_off"},
+                                  {0, {0}, "R2_base"},
+                                  {0, {0}, "R2_base1"},
+                                  {0, {0}, "R2_pic"},
+                                  {0, {0}, "R4_pic"},
+                                  {0, {0}, "R2_static"},
+                                  {0, {0}, "R2_light_on"},
+                                  {0, {0}, "R2_light_off"},
+                                  {0, {0}, "Bounty_base"},
+                                  {0, {0}, "Bounty_pic"},
+                                  {0, {0}, "Bounty_static"},
+                                  {0, {0}, "Bounty_light_on"},
+                                  {0, {0}, "Bounty_light_off"},
+                                  {0, {0}, "Bounty_cam"},
+                                  {0, {0}, "Bounty_Target"},
+                                  {0, {0}, "Storm_base"},
+                                  {0, {0}, "Storm_pic"},
+                                  {0, {0}, "Storm_static"},
+                                  {0, {0}, "Storm_light_on"},
+                                  {0, {0}, "Storm_light_off"},
+                                  {0, {0}, "Storm_cam"},
+                                  {0, {0}, "Storm_Target"},
+                                  {0, {0}, "Hat_machine_base"},
+                                  {0, {0}, "Hat_machine_down"},
+                                  {0, {0}, "Hat_machine_out"},
+                                  {0, {0}, "Hat_machine_on"},
+                                  {0, {0}, "Hat_machine_off"},
+                                  {0, {0}, "lever_helmet"},
+                                  {0, {0}, "Hat_machine_down1"},
+                                  {0, {0}, "photon2"},
+                                  {0, {0}, "photon1"},
+                                  {0, {0}, "zip_flower1"},
+                                  {0, {0}, "zip_flower2"},
+                                  {0, {0}, "zip_flower3"},
+                                  {5, {0}, "FalconGlow"},
+                                  {5, {0}, "ATAT_PART_1"},
+                                  {1, {0}, "vd"},
+                                  {1, {0}, "bvd"},
+                                  {1, {0}, "dtf"},
+                                  {1, {0}, "ca"},
+                                  {1, {0}, "blasterbolt"},
+                                  {1, {0}, "blasterglow"},
+                                  {3, {0}, "blasterbolt_red"},
+                                  {3, {0}, "blasterglow_red"},
+                                  {1, {0}, "blasterbolt_blue"},
+                                  {1, {0}, "blasterglow_blue"},
+                                  {1, {0}, "missile"},
+                                  {5, {0}, "arrow"},
+                                  {5, {0}, "death_star"},
+                                  {5, {0}, "lap1"},
+                                  {5, {0}, "lap2"},
+                                  {5, {0}, "lap3"},
+                                  {0, {0}, "Network_Icon"},
+                                  {0, {0}, "Network_Icon_Glow"},
+                                  {0, {0}, "joker_base"},
+                                  {0, {0}, "joker_ant_1"},
+                                  {0, {0}, "joker_ant_2"},
+                                  {3, {0}, "skeleton_base"},
+                                  {3, {0}, "PistolHan"},
+                                  {3, {0}, "blasterBolt_red"},
+                                  {3, {0}, "blasterBoltGlow_red"},
+                                  {255},
+                                  {0}};
+char *g_unk0090c098[7] = {"coin", "coin_pause", "vadershadow", "indyarrive", "snakepoly", "watercaustics"};
+f32 g_unk0090c0b4 = 0.5f;
+char *g_unk0090c0b8[33] = {"arrow",          "blink_01",       "blink_02",      "blink_03",   "coin",          "coin_pause", "control",
+                           "ds_esc_intro_1", "ds_esc_intro_2", "ds_1",          "helpmeobi",  "lightening1",   "plasma",     "screen",
+                           "Dso_screen",     "anakinbows",     "anakinkilling", "anakinspod", "boost1",        "boost2",     "boost3",
+                           "boost4",         "gasganospod",    "helpobi",       "hologram1",  "hologramnoise", "play8",      "quidie",
+                           "sebulbaspod",    "sidius",         "crowd",         "snake"};
 
 extern EXTRAMODEL_s *g_unk009363ac;
 extern EXTRAMODEL g_unk00936eb0[7];

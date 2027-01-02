@@ -22,6 +22,12 @@
 #include "lb1/gameapi/ai/aisys_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00938244 = 2;
+f32 g_unk00938248 = 1.0f;
+f32 g_unk0093824c = 0.5f;
+f32 g_unk00938250 = 1.0f;
+i32 g_unk00938254 = 1;
+f32 g_unk00938258 = 1.0f;
 
 // TCS layout, from saga-pc legoapi/actions/character/tagging.h
 typedef struct tag_transfer_s { // size 0x38
@@ -35,7 +41,6 @@ static TAG_TRANSFER Tag_Transfer[2];
 
 #define Tag_TransferResetTimer 0.5f
 extern i32 g_unk00ad1090;
-extern i32 g_unk00938244;
 extern f32 g_unk00ad108c;
 
 void Tag_SetMode(i32 mode, f32 a, i32 b) {
@@ -542,7 +547,6 @@ void FUN_0060df70(i32 effect0, i32 effect1, i32 count) {
 
 void FUN_005b5f40(char *obj, i32 type, i32 sfx);
 extern i32 g_unk00933cac;
-extern f32 g_unk00938258;
 void PlayGruntSfx(GameObject_s *object);
 
 struct Unk0060e1d0Inner {

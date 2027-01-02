@@ -14,6 +14,10 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    char gizSpec_prefix[8] = "qaz_";
+    i32 gizspecial_gizmotype_id = -1;
+}
 
 typedef struct GIZSPECIAL_s {
     char name[0x20];    // 0x00
@@ -57,10 +61,8 @@ void GizSpecial_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, v
 }
 
 extern "C" WORLDINFO_s *WorldInfo_CurrentlyLoading(void);
-extern "C" char gizSpec_prefix[];
 i32 NuStrNCat(char *dst, const char *src, i32 n);
 extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
-extern "C" i32 gizspecial_gizmotype_id;
 GAMEANIMOBJ *GameAnimSet_AddObject(GAMEANIMSET *set, nuhspecial_s *sp, f32 start, f32 end, i32 append, i32 update_range);
 
 // from lb1 gameapi/unk_00662a10.cpp

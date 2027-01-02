@@ -5,6 +5,12 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/gameapi/sfx_unk.h"
 #include "lb1/gameapi/gameapi_types.h"
+i32 g_unk00918c64 = 60;
+i32 g_unk00918c68 = 5;
+i32 g_unk00918c6c = 30;
+i32 g_unk00918c70 = 30;
+f32 g_unk00918c74 = 1.0f;
+f32 g_unk00918c78[18] = {0.0f, 0.35f, 0.08f, 0.0f, 0.26f, 0.0f, 1.5f, 0.0f, 0.35f, 0.0f, 1.5f, 0.0f, 0.135f, 0.16f, 1.0f};
 
 extern char g_Unk_009c475c_bytes[2];
 
@@ -263,12 +269,6 @@ void FUN_004e4970(PLAYERITEMTYPE_s *desc, PART_s *target, GameObject_s *owner) {
         }
     }
 }
-
-extern i32 g_unk00918c64;
-extern i32 g_unk00918c68;
-extern i32 g_unk00918c6c;
-extern i32 g_unk00918c70;
-extern f32 g_unk00918c74;
 
 // from lb1 batman/unk_004e26d0.cpp
 void FUN_004e4cc0(GameObject_s *owner, numtx_s *src, PLAYERITEMTYPE_s *hit, f32 scale) {

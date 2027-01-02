@@ -39,6 +39,18 @@ void DrawCharIcon(i32 id, f32 x, f32 y, f32 z, f32 scale, i32 special_index, f32
 void NuPadSetConnected(i32 port, char connected);
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    u8 g_unk00916008[8] = {255, 191, 191, 95, 128, 255, 31, 128};
+    f32 g_unk0091601c = 1.5f;
+    i32 g_unk00916020 = -1;
+    f32 g_unk00916024 = 0.225f;
+    f32 g_unk00916028 = 0.225f;
+    f32 g_unk0091602c = -0.5f;
+    f32 g_unk00916030 = -0.575f;
+    f32 g_unk00916034 = -0.175f;
+    f32 g_unk00916038 = -0.275f;
+    f32 g_unk0091603c = -0.375f;
+}
 
 extern "C" {}
 
@@ -196,7 +208,6 @@ extern "C" {
         }
     }
 
-    extern f32 g_unk0091601c;
     extern "C" f32 FRAMETIME;
     extern i32 g_unk009c43bc;
     extern i32 g_unk00ad511c;
@@ -344,7 +355,6 @@ extern "C" {
     extern GAMESAVE_s *Game_;
 }
 
-extern "C" {}
 extern "C" {
     void MenuExitOptions(MENU *menu) {
         RestoreOptions();
@@ -503,8 +513,6 @@ extern "C" {
     extern OPTIONSSAVE_s *Game_OptionsSave;
     extern f32 g_unk009c43dc;
     extern f32 g_unk009c43d8;
-    extern f32 g_unk00916028;
-    extern f32 g_unk00916024;
     extern i16 g_unk009c520c;
     extern f32 newgamealpha;
     extern GIZMOBLOWUP_s *g_unk009c32f0[9];
@@ -521,8 +529,7 @@ extern "C" {
         SmartTextEx(TTab[g_unk009c520c], v[1], v[0], 1.0f, 0.6f, 0.6f, 0.6f, 0, 0xff, 0xff, 0xff, 1.0f, 1, 0, 0,
                     (i32)(newgamealpha * 128.0 * v[2] * (*(f32 *)&g_unk009c32f0[8]) * g_unk009c3318));
     }
-}
-extern "C" {
+
     void MenuEnterNewGame(MENU *menu) {
         if (MenuLoadOccurred == 0 && startnewgame_initiated == 0 && startnewgame == 0) {
             saveload_autosave = -1;
@@ -577,7 +584,6 @@ extern "C" {
     extern "C" i32 GAMEPAD_SPECIAL;
     extern "C" i32 GAMEPAD_TAG;
     extern "C" i32 GAMEDEMO;
-    extern "C" i32 g_unk00916020;
     void Unk_005f8210();
     void SuperCounters_SetFromSave(SUPERCOUNTER *obj, u16 *mask, i32 n);
     extern SUPERCOUNTER *g_unk00aab334;
@@ -708,7 +714,6 @@ extern "C" {
     extern EDATA_s *EDataList;
     extern i16 g_unk009c5208;
     extern i16 g_unk009c52e0;
-    extern i32 g_unk00916020;
     extern i16 g_unk009c593c;
     extern i16 g_unk009c5234;
     void FUN_004b3200(void);
@@ -748,8 +753,7 @@ extern "C" {
             FUN_004b3200();
         }
     }
-}
-extern "C" {
+
     void MenuDrawSelectLanguage(MENU *menu) {
         for (i32 i = 0; i < LANGUAGECOUNT; ++i) {
             GameDrawMenuEntry(menu, Text_LanguageList[i].localized_name);
@@ -995,7 +999,6 @@ extern "C" {
     extern i32 g_unk00aca570;
 }
 extern "C" {}
-extern "C" {}
 extern "C" {
     f32 MenuSaveSlotsWidth = 0.5f;
 
@@ -1066,8 +1069,6 @@ extern "C" {
         u8 flag;
     };
 
-    extern f32 g_unk00916030;
-    extern f32 g_unk0091602c;
     extern u16 *g_txt_GEN_PCPRESSSTARTFE;
     extern f32 newgamealpha;
     void FUN_004b3200(void);
@@ -1211,7 +1212,6 @@ extern "C" {
     }
 
     extern i16 g_unk009c534c;
-    extern u8 g_unk00916008[8];
     extern u8 g_unk009c43ac[3];
 
     struct Unk004b1a20Obj {
@@ -1274,10 +1274,7 @@ extern "C" {
     bool Hub_HasUnk00491b70();
     extern struct TIMER_s g_unk00a90c38;
     extern f32 g_unk009c26fc;
-    extern f32 g_unk00916034;
-    extern f32 g_unk00916038;
     extern i16 g_unk009c526c;
-    extern f32 g_unk0091603c;
 
     // from lb1 legogame/unk_004b18d0.cpp
     void MenuDrawMiniKit(MENU *menu) {
@@ -1430,8 +1427,6 @@ extern i32 MenuA;
 
 extern u8 g_unk009c43ac[3];
 
-extern u8 g_unk00916008[8];
-
 extern u32 g_unk00acc8a4;
 
 extern f32 MenuTextScale;
@@ -1528,7 +1523,6 @@ extern i16 g_unk009c52fc;
 extern i16 g_unk009c5230;
 extern i16 g_unk009c5178;
 
-extern u8 g_unk00916008[8];
 extern u8 g_unk009c43ac[3];
 void FUN_004b1f10(char *text, Unk004b1a20Obj *obj, f32 y_offset, i32 big);
 extern i16 g_unk009c50d8;

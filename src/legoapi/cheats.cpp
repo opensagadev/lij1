@@ -33,7 +33,14 @@ typedef struct CHEATSYSTEM_s {
     u32 flags;            // 0x0c
 } CHEATSYSTEM_s;
 
-extern CHEATSYSTEM_s *CheatSystem;
+extern CHEATSYSTEM_s g_unk00acc2a0;
+
+CHEATSYSTEM_s *CheatSystem = &g_unk00acc2a0;
+f32 CHEAT_POWERUPTIME = 20.0f;
+f32 g_unk009353fc = 0.05f;
+i32 g_unk00935400 = -1;
+i32 g_unk00935404 = -1;
+i32 g_unk00935408 = -1;
 
 f32 Unk_InlineUser_005dc3e0(f32 f) {
     return NuFabs(f);
@@ -1404,7 +1411,6 @@ struct GAMEMESSAGE_s {
     void (*end_fn)(GAMEMESSAGE_s *);                  // 0x114
 };
 
-extern f32 CHEAT_POWERUPTIME;
 void NewRumble(nupad_s *pad, float strength, i32 frames);
 extern "C" void GameCam_HitRoll(void);
 void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 flags);

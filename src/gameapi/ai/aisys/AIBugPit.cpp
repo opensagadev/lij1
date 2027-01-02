@@ -20,6 +20,37 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00ad99dcb4 = 1;
+
+struct NUFPCOMJMP {
+    char *keyword;
+    void (*callback)(struct nufpar_s *parser);
+};
+
+void xConditions(struct nufpar_s *);
+void xActions(struct nufpar_s *);
+void xRefScript(struct nufpar_s *);
+void xEndState(struct nufpar_s *);
+
+NUFPCOMJMP g_unk0096f1a8[5] = {{"CONDITIONS", xConditions}, {"ACTIONS", xActions}, {"REFERENCESCRIPT", xRefScript}, {"}", xEndState}, {0}};
+
+void xState(struct nufpar_s *);
+void xParam(struct nufpar_s *);
+void xConst(struct nufpar_s *);
+void xConditionMacro(struct nufpar_s *);
+void xActionMacro(struct nufpar_s *);
+void xDeriveFromScript(struct nufpar_s *);
+void xInclude(struct nufpar_s *);
+
+NUFPCOMJMP g_unk0096f1d0[9] = {{"STATE", xState},
+                               {"PARAM", xParam},
+                               {"CONST", xConst},
+                               {"CONDITIONMACRO", xConditionMacro},
+                               {"ACTIONMACRO", xActionMacro},
+                               {"REFERENCESCRIPT", xRefScript},
+                               {"DERIVEFROMSCRIPT", xDeriveFromScript},
+                               {"INCLUDE", xInclude},
+                               {0}};
 
 f32 Unk_InlineUser_006789c0(f32 *v) {
     return NuVecMagInline(v);
@@ -33,22 +64,213 @@ static i32 NuVecInBoxInline(f32 *p, f32 *min, f32 *max) {
 }
 
 typedef struct AIACTIONENTRY_s {
-    void *func;    // 0x0
-    u8 pad[5];     // 0x4
+    char *name;    // 0x0
+    void *eval_fn; // 0x4
+    u8 pad8;       // 0x8
     u8 registered; // 0x9
     u16 id;        // 0xa
 } AIACTIONENTRY;
 
 extern AIACTIONENTRY *g_unk00ad61e4;
-extern AIACTIONENTRY ai_builtin_actions[];
 
 typedef struct AICONDITIONENTRY_s {
     char *name; // 0x0
     u8 pad[8];  // 0x4
 } AICONDITIONENTRY;
 
+AICONDITIONENTRY ai_builtin_conditions[51] = {{"PreviousResult"},
+                                              {"AlwaysTrue", {0, 171, 103, 0, 192, 170, 103}},
+                                              {"LocatorRange", {16, 171, 103, 0, 80, 176, 104}},
+                                              {"LocatorRangeXZ", {96, 171, 103, 0, 80, 176, 104}},
+                                              {"LocatorRangeY", {176, 171, 103, 0, 80, 176, 104}},
+                                              {"Timer", {160, 170, 103}},
+                                              {"Random", {176, 170, 103}},
+                                              {"GotLocator", {240, 171, 103}},
+                                              {"GotLocatorSet", {16, 172, 103}},
+                                              {"CurrentLocatorIs", {192, 172, 103, 0, 112, 176, 104}},
+                                              {"InTriggerArea", {224, 172, 103, 0, 144, 176, 104}},
+                                              {"PlayerRange", {64, 173, 103}},
+                                              {"NearestPlayerRange", {144, 173, 103}},
+                                              {"NearestPlayerXZRange", {96, 174, 103}},
+                                              {"InLevelNode", {48, 175, 103, 0, 176, 176, 104}},
+                                              {"PlayerInLevelNode", {128, 175, 103, 0, 240, 176, 104}},
+                                              {"EitherPlayerInLevelNode", {224, 175, 103, 0, 240, 176, 104}},
+                                              {"NodeRange", {112, 176, 103, 0, 48, 177, 104}},
+                                              {"GotTriggerArea", {176, 176, 103}},
+                                              {"PlayerInTriggerArea", {208, 176, 103, 0, 112, 177, 104}},
+                                              {"Player2InTriggerArea", {64, 177, 103, 0, 112, 177, 104}},
+                                              {"EitherPlayerInTriggerArea", {160, 177, 103, 0, 112, 177, 104}},
+                                              {"BaddyInTriggerArea", {64, 178, 103, 0, 144, 177, 104}},
+                                              {"GoodyInTriggerArea", {112, 178, 103, 0, 176, 177, 104}},
+                                              {"OpponentInTriggerArea", {160, 178, 103, 0, 208, 177, 104}},
+                                              {"GotOpponent", {16, 179, 103}},
+                                              {"OpponentIsAThreat", {48, 179, 103}},
+                                              {"OpponentOnSamePath", {96, 179, 103}},
+                                              {"OpponentRange", {160, 179, 103}},
+                                              {"NearestOpponentRange", {192, 179, 103}},
+                                              {"YawToOpponent", {224, 179, 103}},
+                                              {"OpponentBelow", {112, 180, 103}},
+                                              {"OriginRange", {176, 180, 103}},
+                                              {"OriginRangeXZ", {16, 181, 103}},
+                                              {"OpponentToOrigin", {112, 181, 103}},
+                                              {"PlayerToOrigin", {0, 182, 103}},
+                                              {"OpponentToLocator", {144, 182, 103, 0, 240, 177, 104}},
+                                              {"OpponentToLocatorXZ", {224, 182, 103, 0, 240, 177, 104}},
+                                              {"OpponentToLocatorY", {48, 183, 103, 0, 240, 177, 104}},
+                                              {"PlayerToLocator", {112, 183, 103, 0, 16, 178, 104}},
+                                              {"NearestPlayerToLocator", {208, 183, 103, 0, 16, 178, 104}},
+                                              {"OnPath", {48, 172, 103}},
+                                              {"PlayerOnPath", {80, 172, 103}},
+                                              {"OpponentOnPath", {112, 172, 103}},
+                                              {"TimeOffPath", {160, 172, 103}},
+                                              {"PathBlocked", {160, 184, 103}},
+                                              {"InterruptID", {192, 184, 103}},
+                                              {"IAm", {0, 185, 103, 0, 224, 184, 103}},
+                                              {"StuckTime", {64, 185, 103}},
+                                              {"Param", {96, 185, 103}},
+                                              {0}};
+
+i32 Action_Idle(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetState(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_ResetTimer(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_RetreatFromNearestOpponent(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_RetreatFromOpponent(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_MoveAwayFromPlayer(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_MoveAwayFromPlayer2(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetCircleDirection(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_Circle(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_CircleOpponent(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_CirclePlayer(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_FollowPlayer(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_MoveAwayFromOpponent(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_FollowOpponent(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_FacePlayer(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_FaceOpponent(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_FaceLocator(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_IgnoreWallSplines(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_CheckWallSplines(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_NoTerrain(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_FlatTerrain(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_ShadowTerrain(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_DontUseShadowTerrain(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_DontPush(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_CanSeeBehind(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_RequiresLOS(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetFullPathSearch(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetViewDistance(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetMaxViewHeight(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetMinViewHeight(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetHearDistance(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetMoveRadius(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_GoToNode(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_GoToNodeRandom(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_GoToOrigin(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_GoToLocator(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetLocator(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+void FUN_0068b520(void);
+i32 Action_FollowPath(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_MoveAwayFromNode(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_OverrideAnimation(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_BlockPath(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_PathConnectionObstacle(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_PathConnectionMaxLength(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_NoLosCheck(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_ResetToOrigin(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetInterrupt(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_ClearInterrupt(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetIgnoreAntinodes(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_NoShadows(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetParam(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_SetReturnToState(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_ReturnToState(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_NotifyStateChange(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_If(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_Else(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_ElseIf(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_AndIf(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_OrIf(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+i32 Action_EndIf(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
+
+AIACTIONENTRY ai_builtin_actions[60] = {{"Idle", (void *)Action_Idle},
+                                        {"SetState", (void *)Action_SetState},
+                                        {"ResetTimer", (void *)Action_ResetTimer},
+                                        {"RetreatFromNearestOpponent", (void *)Action_RetreatFromNearestOpponent},
+                                        {"RetreatFromOpponent", (void *)Action_RetreatFromOpponent},
+                                        {"MoveAwayFromPlayer", (void *)Action_MoveAwayFromPlayer},
+                                        {"MoveAwayFromPlayer2", (void *)Action_MoveAwayFromPlayer2},
+                                        {"SetCircleDirection", (void *)Action_SetCircleDirection},
+                                        {"Circle", (void *)Action_Circle},
+                                        {"CircleOpponent", (void *)Action_CircleOpponent},
+                                        {"CirclePlayer", (void *)Action_CirclePlayer},
+                                        {"FollowPlayer", (void *)Action_FollowPlayer},
+                                        {"MoveAwayFromOpponent", (void *)Action_MoveAwayFromOpponent},
+                                        {"FollowOpponent", (void *)Action_FollowOpponent},
+                                        {"FacePlayer", (void *)Action_FacePlayer},
+                                        {"FaceOpponent", (void *)Action_FaceOpponent},
+                                        {"FaceLocator", (void *)Action_FaceLocator},
+                                        {"IgnoreWallSplines", (void *)Action_IgnoreWallSplines},
+                                        {"CheckWallSplines", (void *)Action_CheckWallSplines},
+                                        {"NoTerrain", (void *)Action_NoTerrain},
+                                        {"FlatTerrain", (void *)Action_FlatTerrain},
+                                        {"ShadowTerrain", (void *)Action_ShadowTerrain},
+                                        {"DontUseShadowTerrain", (void *)Action_DontUseShadowTerrain},
+                                        {"DontPush", (void *)Action_DontPush},
+                                        {"CanSeeBehind", (void *)Action_CanSeeBehind},
+                                        {"RequiresLOS", (void *)Action_RequiresLOS},
+                                        {"SetFullPathSearch", (void *)Action_SetFullPathSearch},
+                                        {"SetViewDistance", (void *)Action_SetViewDistance},
+                                        {"SetMaxViewHeight", (void *)Action_SetMaxViewHeight},
+                                        {"SetMinViewHeight", (void *)Action_SetMinViewHeight},
+                                        {"SetHearDistance", (void *)Action_SetHearDistance},
+                                        {"SetMoveRadius", (void *)Action_SetMoveRadius},
+                                        {"GoToNode", (void *)Action_GoToNode},
+                                        {"GoToNodeRandom", (void *)Action_GoToNodeRandom},
+                                        {"GoToOrigin", (void *)Action_GoToOrigin},
+                                        {"GoToLocator", (void *)Action_GoToLocator},
+                                        {"SetLocator", (void *)Action_SetLocator},
+                                        {"SetRespawnLocator", FUN_0068b520},
+                                        {"FollowPath", (void *)Action_FollowPath},
+                                        {"MoveAwayFromNode", (void *)Action_MoveAwayFromNode},
+                                        {"OverrideAnimation", (void *)Action_OverrideAnimation},
+                                        {"BlockPath", (void *)Action_BlockPath},
+                                        {"PathConnectionObstacle", (void *)Action_PathConnectionObstacle},
+                                        {"PathConnectionMaxLength", (void *)Action_PathConnectionMaxLength},
+                                        {"NoLosCheck", (void *)Action_NoLosCheck},
+                                        {"ResetToOrigin", (void *)Action_ResetToOrigin},
+                                        {"SetInterrupt", (void *)Action_SetInterrupt},
+                                        {"ClearInterrupt", (void *)Action_ClearInterrupt},
+                                        {"SetIgnoreAntinodes", (void *)Action_SetIgnoreAntinodes},
+                                        {"NoShadows", (void *)Action_NoShadows},
+                                        {"SetParam", (void *)Action_SetParam},
+                                        {"SetReturnToState", (void *)Action_SetReturnToState},
+                                        {"ReturnToState", (void *)Action_ReturnToState},
+                                        {"NotifyStateChange", (void *)Action_NotifyStateChange},
+                                        {"If", (void *)Action_If},
+                                        {"Else", (void *)Action_Else},
+                                        {"ElseIf", (void *)Action_ElseIf},
+                                        {"AndIf", (void *)Action_AndIf},
+                                        {"OrIf", (void *)Action_OrIf},
+                                        {"EndIf", (void *)Action_EndIf}};
+i32 Unk_96f75c = 1;
+f32 g_unk0096f760 = 0.25f;
+extern "C" {
+    f32 default_path_heighttol = 0.2f;
+    u8 AiLoadActivationDifficulty = 1;
+    u8 g_unk0096f769 = 1;
+    u8 g_unk0096f76a = 2;
+    u8 g_unk0096f76b = 1;
+}
+f32 g_unk0096f76c = 0.4f;
+f32 g_unk0096f770 = 0.4f;
+i32 ai_usepackfile = 1;
+extern "C" {
+    f32 ai_moveradius = 0.1f;
+}
+char *AiLevelPathName = "";
+f32 g_unk0096f780 = 1.0f;
+f32 g_unk0096f784 = 1.0f;
+
 extern AICONDITIONENTRY *ai_script_conditions;
-extern AICONDITIONENTRY ai_builtin_conditions[];
 
 struct __declspec(align(16)) AiVecXZ {
     f32 x, y, z;
@@ -193,15 +415,15 @@ static AIACTIONENTRY *AIActionFind(char *name) {
     a = g_unk00ad61e4;
     if (a != NULL) {
         char *n;
-        while ((n = (char *)a->func) != NULL) {
+        while ((n = a->name) != NULL) {
             if (NuStrICmp(name, n) == 0) {
                 return a;
             }
             a++;
         }
     }
-    for (a = ai_builtin_actions; a->func != NULL; a++) {
-        if (NuStrICmp(name, (char *)a->func) == 0) {
+    for (a = ai_builtin_actions; a->name != NULL; a++) {
+        if (NuStrICmp(name, a->name) == 0) {
             return a;
         }
     }
@@ -214,12 +436,12 @@ void RegisterAIScriptActions(AIACTIONENTRY *actions) {
 
     i = 0;
     g_unk00ad61e4 = actions;
-    for (a = actions; a->func != NULL; a++, i++) {
+    for (a = actions; a->name != NULL; a++, i++) {
         a->registered = 1;
         a->id = (u16)i;
     }
     i = 0;
-    for (a = ai_builtin_actions; a->func != NULL; a++, i++) {
+    for (a = ai_builtin_actions; a->name != NULL; a++, i++) {
         a->registered = 0;
         a->id = (u16)i;
     }
@@ -733,7 +955,6 @@ extern "C" i32 NuFParGetLine(NUFPAR *parser);
 extern "C" void NuListInsert(NULISTHDR *list, NULISTLNK *node);
 
 extern "C" void NuLinkedListAppend(NULISTHDR *list, NULISTLNK *node);
-extern char g_unk0096f1a8[];
 extern NULISTHDR *g_unk00ad61e8;
 extern void *load_actionshdr;
 
@@ -802,8 +1023,6 @@ void xConst(NUFPAR *parser) {
     aiscript_const[aiscript_const_curr].default_val = NuFParGetFloat(parser);
     aiscript_const_curr++;
 }
-
-extern char g_unk0096f1d0[];
 
 static void AIScriptLoadBody(VARIPTR *buff, NUFPAR *parser, VARIPTR *endbuff, AISCRIPT *script) {
     char *cur;
@@ -2876,7 +3095,6 @@ extern i32 g_unk00ad6084;
 extern i32 g_unk00ad6088;
 extern i32 g_unk00ad608c;
 extern i32 g_unk00ad6090;
-extern i32 Unk_96f75c;
 
 void Unk_0067d4f0(i32 value) {
     Unk_96f75c = value;
@@ -2897,8 +3115,6 @@ void Unk_0067d510(void) {
     g_unk00ad608c = 0;
     g_unk00ad6090 = 0;
 }
-
-extern i32 ai_usepackfile;
 
 void Unk_0067d540(i32 value) {
     ai_usepackfile = value;
@@ -3045,8 +3261,6 @@ f32 (*GetMinViewHeightFn)(i32 model_id);
 void FUN_0067d6d0(void *v) {
     GetMinViewHeightFn = (f32(*)(i32 model_id))v;
 }
-
-extern "C" f32 default_path_heighttol;
 
 void Unk_0067d6e0(f32 value) {
     default_path_heighttol = value;
@@ -3874,8 +4088,6 @@ struct AISYSV {
     APIOBJECT *player_2; // 0x169c
 };
 
-extern char *AiLevelPathName;
-
 void Unk_0067e870(i32 value) {
     AiLevelPathName = (char *)value;
 }
@@ -4087,10 +4299,6 @@ void AIAntinodeMove(AIANTINODE *antinode, NUVEC *position, f32 radius, f32 below
     }
 }
 
-extern f32 g_unk0096f780;
-extern f32 g_unk0096f784;
-extern "C" f32 ai_moveradius;
-
 // from lb1 gameapi/ai/aisys/AIBugPit.cpp
 void AISysCheckAntinode_Circle(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f32 radius) {
     i32 angle;
@@ -4148,9 +4356,6 @@ void AISysCheckAntinode_Circle(APIOBJECT *object, AIANTINODE *antinode, NUVEC *d
         object->flags_low |= 0x40000;
     }
 }
-
-extern f32 g_unk0096f780;
-extern f32 g_unk0096f784;
 
 // from lb1 gameapi/ai/aisys/AIBugPit.cpp
 void FUN_0067f090(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f32 radius) {
@@ -4241,9 +4446,6 @@ void FUN_0067f090(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f3
         }
     }
 }
-
-extern f32 g_unk0096f780;
-extern f32 g_unk0096f784;
 
 // from lb1 gameapi/ai/aisys/AIBugPit.cpp
 void FUN_0067f480(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f32 radius) {
@@ -4357,8 +4559,6 @@ void FUN_0067f480(APIOBJECT *object, AIANTINODE *antinode, NUVEC *difference, f3
 }
 
 extern "C" i32 NuAngSub(i32 a, i32 b);
-extern f32 g_unk0096f780;
-extern "C" f32 ai_moveradius;
 
 #pragma intrinsic(abs)
 
@@ -4386,7 +4586,14 @@ void UnkBuildPosRotMtx(UnkPosRot67f960 *o) {
 }
 
 typedef void (*CHECK_ANTINODE_FN)(APIOBJECT *, AIANTINODE *, NUVEC *, f32);
-extern CHECK_ANTINODE_FN checkantinodefns[3];
+CHECK_ANTINODE_FN checkantinodefns[3] = {AISysCheckAntinode_Circle, FUN_0067f090, FUN_0067f480};
+f32 AIPathConnectionMargin = 0.05f;
+f32 AIMovementInstructionPositiveThreshold = 0.5f;
+f32 AIMovementInstructionNegativeThreshold = -0.5f;
+i32 new_retreat = 1;
+i32 g_aiSysNextGen = 1;
+i32 g_unk0096f7a8 = 5;
+i32 AIPathDefaultChecks = 1;
 
 int NuSpecialExistsFn(nuhspecial_s *sp);
 
@@ -4909,8 +5116,6 @@ extern "C" void SetScriptErrorLevel(u32 level) {
         g_scriptErrorLevel = level;
     }
 }
-
-extern f32 AIPathConnectionMargin;
 
 extern "C" i32 NuLineLineIntersect(NUVEC *pnt0, NUVEC *v0, NUVEC *pnt1, NUVEC *v1, f32 *s, f32 *t);
 
@@ -6231,8 +6436,6 @@ struct AISYS {                  // size 0x16a4
 };
 
 extern i32 (*AIRespawnOnPathFn)(APIOBJECT *);
-extern i32 new_retreat;
-extern i32 AIPathDefaultChecks;
 
 extern "C" f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 
@@ -6261,7 +6464,6 @@ static f32 AIPathSafeDivide(f32 numerator, f32 denominator) {
     return numerator / denominator;
 }
 
-extern i32 g_aiSysNextGen;
 struct nuvec_s;
 
 struct AIRouteLink_c1a0 {
@@ -9498,7 +9700,6 @@ void AIBugPitBufferB::Free() {
     data = 0;
 }
 struct AISYS_s;
-extern i32 ai_usepackfile;
 
 extern "C" i64 NuFileSize(char *filepath);
 
@@ -9528,7 +9729,6 @@ struct XCondScript {
     char macros[1];
 };
 
-extern i32 g_unk00ad99dcb4;
 extern char g_emptystr[];
 
 struct Unk689bb0Rec {
@@ -10530,7 +10730,6 @@ i32 NuThreadCreate(unsigned long(__stdcall *func)(void *), void *param, i32 prio
 // NOLINTNEXTLINE(google-runtime-int)
 unsigned long __stdcall FUN_00685150(void *param);
 extern i32 g_ad6224;
-extern char *AiLevelPathName;
 
 extern "C" void EdFileSetMedia(i32 media);
 
@@ -10547,7 +10746,6 @@ void Unk_0068c2e0(void) {
     g_ad6224 = 1;
 }
 
-extern u8 AiLoadActivationDifficulty;
 extern i8 AiLoadMinimumRespawnCount;
 extern i8 AiLoadMaximumRespawnCount;
 extern f32 AiLoadMinimumRespawnTime;
@@ -11946,8 +12144,6 @@ struct FaiObj {
     u8 *ai;
 };
 
-extern i32 Unk_96f75c;
-
 extern "C" void AIMoveInstruction(AIPACKET_s *packet, nuvec_s *destination, f32 stopping_distance, AIPATHINFO *path_info, i32 mode,
                                   f32 movement_parameter);
 
@@ -13235,9 +13431,6 @@ void FUN_0068e680(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks
 }
 struct AIRoutePacketView;
 
-extern f32 AIMovementInstructionPositiveThreshold;
-extern f32 AIMovementInstructionNegativeThreshold;
-
 void AIMoveToDestination(AISYS *system, AIPACKET *packet, APIOBJECT *object, i32 checks) {
     if (Unk_96f75c > 1) {
         FUN_0068e680(system, packet, object, checks);
@@ -14315,8 +14508,6 @@ struct BugPitProcOwner {
     Unk006907e0Grid *cell_grid;
     Unk006906c0Grid *grid;
 };
-
-extern i32 g_unk0096f7a8;
 
 struct Unk4fb7a0 {
     Unk4fb7a0 *FUN_004fb7a0();

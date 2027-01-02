@@ -12,6 +12,15 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+float nuspecial_const_alpha = 1.0f;
+nuvec_s nuspecial_const_tint = {1.0f, 1.0f, 1.0f};
+int nuspecial_clip_state = -1;
+f32 qfnt_rezscale_w = 1.0f;
+f32 qfnt_rezscale_h = 1.0f;
+f32 qfnt_len_scale = 1.0f;
+f32 qfnt_height_scale = 1.0f;
+f32 qfnt_justify_squash = 1.0f;
+f32 qfnt_justify_stretch = 1.0f;
 extern int special_debug;
 
 static void FUN_006d46e0(...) {
@@ -341,8 +350,6 @@ void NuSpecialMtl(void *material) {
     nurndr_forced_mtl = material;
 }
 
-extern float nuspecial_const_alpha;
-extern nuvec_s nuspecial_const_tint;
 int nuspecial_const_alpha_enabled;
 int nuspecial_const_tint_enabled;
 
@@ -755,8 +762,6 @@ void NuSpecialClear(nuhspecial_s *special) {
     special->display_special = 0;
 }
 
-extern int nuspecial_clip_state;
-
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct nuprim_vertex_group_source_s { // size 0x8
     u8 count;                                 // 0x0
@@ -1066,15 +1071,9 @@ extern "C" void NuQFntSetSpaceWidth(VUFNT *font, f32 width) {
        */
 
 #define NUQFNT_CS_HALF_HEIGHT 2 /* unit width, half height */
-extern f32 qfnt_height_scale;
-extern f32 qfnt_len_scale;
 extern f32 qfnt_offscale_y;
 extern f32 qfnt_offscale_x;
-extern f32 qfnt_rezscale_h;
-extern f32 qfnt_rezscale_w;
 extern i32 nuqfnt_cs_mode;
-extern float qfnt_len_scale;
-extern float qfnt_height_scale;
 
 extern "C" float NuQFntGetLengthScale(void) {
     return qfnt_len_scale;
@@ -1394,9 +1393,6 @@ f32 NuQFntBaseline(VUFNT *font) {
     }
     return *font->y_scale * font->baseline * qfnt_height_scale;
 }
-
-extern f32 qfnt_justify_stretch;
-extern f32 qfnt_justify_squash;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 extern "C" void NuQFntSetJustifiedTolerances(f32 squash, f32 stretch) {

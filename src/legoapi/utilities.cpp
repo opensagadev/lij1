@@ -19,6 +19,18 @@
 #include "lb1/gameapi/gameobject_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    nuvec_s v010 = {0.0f, 1.0f};
+}
+nuvec_s g_unk009334c8 = {1.0f, 1.0f, 1.0f};
+u32 LAYER_HOVERIGNORE = 0xffffffff;
+u64 CharacterMaskAll = 0xffffffffffffffff;
+f32 g_unk009334e0 = 0.00762f;
+f32 g_unk009334e4 = 0.9f;
+extern "C" {
+    i32 dco_id = -1;
+    f32 dco_reflectcoord = 2e+06f;
+}
 
 static f32 UtilitiesFabs(f32 value);
 
@@ -453,7 +465,6 @@ void QuatInterpolateRotationMatrix(NUMTX *out, NUMTX *left, NUMTX *right, f32 fr
 
 extern i32 VehicleArea;
 void PlatOnOff(i32 index, i32 enabled);
-extern u32 LAYER_HOVERIGNORE;
 struct CHARACTERMODEL_s;
 struct CHARLAYER_s;
 
@@ -2360,7 +2371,7 @@ typedef struct FLOORTARGET_s {
     f32 timer;             // 0x2c
 } FLOORTARGET;
 
-extern FLOORTARGET FloorTarget;
+FLOORTARGET FloorTarget = {{{0}}, 0.5f};
 
 extern "C" nugscn_s *things_scene;
 

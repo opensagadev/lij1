@@ -9,6 +9,30 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00932344 = 0.25f;
+f32 g_unk00932348 = 2.0f;
+f32 g_unk0093234c = 1.0f;
+f32 g_unk00932358 = 2.0f;
+f32 g_unk00932360 = 0.1f;
+f32 g_unk00932364 = 0.1f;
+f32 g_unk0093236c = 1.0f;
+
+struct RtlModifierValue {
+    f32 value;
+    char *name;
+};
+
+RtlModifierValue g_rtlModifierValue = {1.0f, "default"};
+f32 *modifiers = &g_rtlModifierValue.value;
+char **modifier_names = &g_rtlModifierValue.name;
+i32 modifier_cnt = 1;
+i32 g_unk00932384 = -1;
+char *g_unk00932388[16] = {"ID 0", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
+                           "ID 8", "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};
+char *g_unk009323c8[16] = {"NO ID", "ID 1", "ID 2",  "ID 3",  "ID 4",  "ID 5",  "ID 6",  "ID 7",
+                           "ID 8",  "ID 9", "ID 10", "ID 11", "ID 12", "ID 13", "ID 14", "ID 15"};
+f32 rtlwob = 0.05f;
+f32 rtltimer1adv = 2500.0f;
 
 void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
 
@@ -1578,10 +1602,6 @@ RTL_FOG_MIGRATION *fogAlloc(void) {
     return NULL;
 }
 
-extern i32 modifier_cnt;
-extern char **modifier_names;
-extern f32 *modifiers;
-
 typedef struct RTL_DATA {                    // size 0x2ec
     struct RTL_LIGHT *directional_lights[3]; // 0x000
     f32 directional_strengths[3];            // 0x00c
@@ -1635,8 +1655,6 @@ static NUVEC g_unk0093235c = {0.1f, 0.1f, 0.1f};
 void rtlSetShadowFlickerScale(NUVEC *scale) {
     g_unk0093235c = *scale;
 }
-
-extern f32 g_unk00932358;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc gameapi/rtl.cpp
@@ -2015,9 +2033,6 @@ void rtlSetModifiers(f32 *values, char **names, i32 count) {
     modifier_cnt = count > 32 ? 32 : count;
 }
 
-extern char *g_unk00932388[16];
-extern char *g_unk009323c8[16];
-
 // from saga-pc gameapi/rtl.cpp
 void rtlSetAssocName(i32 index, char *name) {
     if (index < 16) {
@@ -2059,7 +2074,6 @@ extern "C" i32 rtlGetDirection(RtlDirectionEntry *entries, u32 index, void **out
 }
 
 extern i32 rtltimer1;
-extern f32 rtltimer1adv;
 
 void NuTimeBarSlotReset(i32 a, i32 b);
 
@@ -2282,7 +2296,6 @@ void Unk_00582d30(char *p, f32 v) {
 }
 
 extern i32 g_unk00a31efc; // point and spot tables in use
-extern f32 rtlwob;
 
 void Unk_00582d50(i32 v) {
     g_unk00a31efc = v;
@@ -3373,8 +3386,6 @@ void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data, i32) 
             break;
     }
 }
-
-extern f32 g_unk00932344;
 
 struct Unk585180V4 {
     f32 x, y, z, w;

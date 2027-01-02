@@ -97,10 +97,14 @@ struct NUFILEDEVICE {
                           i32 size); // 0x22c
 };
 
+extern struct nudev_s g_unk00970980;
+
+NUFILEDEVICE *nudir_default_device = (NUFILEDEVICE *)&g_unk00970980;
+volatile i32 g_nuPSFileCritSec = -1;
+
 NUFILEDEVICE *NuFileGetDeviceFromPath(char *path);
 
 void Unk_006b90f0(i32 error); // empty in the release build
-extern NUFILEDEVICE *nudir_default_device;
 
 // What NuFileReadDir returns (saga saveload reads it as raw bytes).
 struct NUFILEDIRTIME_s {
@@ -218,7 +222,6 @@ struct nuthread_s {
 // --- NuPSFile ----------------------------------------------------------------
 
 extern HANDLE g_nuPSFileHandles[64];
-extern volatile i32 g_nuPSFileCritSec; // -1 until the first open
 
 static inline i32 NuPSFileFreeSlot(void) {
     i32 i;

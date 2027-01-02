@@ -20,6 +20,17 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk0091a484 = -1;
+i32 g_unk0091a488 = -1;
+i32 g_unk0091a48c = -1;
+i32 g_unk0091a490 = -1;
+i32 g_unk0091a4e4 = 128;
+f32 g_unk0091a544 = 0.02f;
+f32 g_unk0091a548 = 0.05f;
+f32 g_unk0091a574 = 0.8f;
+f32 g_unk0091a578 = 1.2f;
+f32 g_unk0091a57c = 1.0f;
+f32 g_unk0091a580 = 0.0125f;
 
 typedef struct SECURITYDOORTYPE_s {
     char *name;

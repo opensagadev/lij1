@@ -1090,6 +1090,18 @@ struct AnimHdrView;
 
 typedef struct cut_load_locator_s CUT_LOAD_LOCATOR;
 
+struct CUT_LOCATOR_FUNCTION_ENTRY {
+    char *name;
+    void *unk4;
+    void *reset;
+    void *unkc;
+    void (*update)(void *owner, void *system, void *instance, CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *parent, i32 unused);
+};
+
+void LocatorFunction_Blaster(void *, void *, void *, struct cut_load_locator_s *, f32, struct numtx_s *, i32);
+
+CUT_LOCATOR_FUNCTION_ENTRY g_unk00936f18[2] = {{"blaster", NULL, NULL, NULL, LocatorFunction_Blaster}, {0}};
+
 struct cut_load_locator_s {
     u8 pad0[0x40];
     NUVEC pivot; // 0x40
@@ -1105,7 +1117,96 @@ struct DcoCutScene {
     i16 blaster_object_1; // 0x6
 };
 
-extern DcoCutScene *CutSceneSys;
+DcoCutScene g_unk00936d68 = {{0}, -1, -1};
+DcoCutScene *CutSceneSys = &g_unk00936d68;
+
+extern "C" void CS_fpsec(nufpar_s *);
+void CS_no_fog(struct nufpar_s *);
+void CS_draw_world(struct nufpar_s *);
+void CS_in_game(struct nufpar_s *);
+void CS_blobshadow_alpha(struct nufpar_s *);
+void CS_blobshadow_fadenear(struct nufpar_s *);
+void CS_blobshadow_fadefar(struct nufpar_s *);
+void CS_reflect_range(struct nufpar_s *);
+void CS_render_group(struct nufpar_s *);
+void CS_deb_page(struct nufpar_s *);
+void CS_stop_debris(struct nufpar_s *);
+void CS_snap_out(struct nufpar_s *);
+void CS_wipe_out(struct nufpar_s *);
+void CS_new_mode(struct nufpar_s *);
+void CS_cam_only(struct nufpar_s *);
+void CS_replace_players(struct nufpar_s *);
+void CS_burnout_threshold(struct nufpar_s *);
+void CS_burnout_intensity(struct nufpar_s *);
+void CS_burnout_flare(struct nufpar_s *);
+void CS_looping(struct nufpar_s *);
+void CS_start_cam(struct nufpar_s *);
+void CS_super_widescreen(struct nufpar_s *);
+void CS_go_through_door(struct nufpar_s *);
+void CS_sfx(struct nufpar_s *);
+void CS_play_sfx(struct nufpar_s *);
+void CS_goto_level(struct nufpar_s *);
+void CS_next_cut_scene(struct nufpar_s *);
+void CS_hold_audio(struct nufpar_s *);
+void CS_level_intro(struct nufpar_s *);
+void CS_tex_anim(struct nufpar_s *);
+void CS_fadescreen(struct nufpar_s *);
+void CS_fadefog(struct nufpar_s *);
+extern "C" void CS_subtitle(nufpar_s *);
+void CS_nearclip(struct nufpar_s *);
+void CS_farclip(struct nufpar_s *);
+void CS_draw_gizmo_sys(struct nufpar_s *);
+void CS_always_load(struct nufpar_s *);
+
+NUFPCOMJMP CutScene_ConfigKeywords[49] = {{"fpsec", CS_fpsec},
+                                          {"no_fog", CS_no_fog},
+                                          {"draw_world", CS_draw_world},
+                                          {"in_game", CS_in_game},
+                                          {"blobshadow_alpha", CS_blobshadow_alpha},
+                                          {"blobshadow_fadenear", CS_blobshadow_fadenear},
+                                          {"blobshadow_fadefar", CS_blobshadow_fadefar},
+                                          {"reflect_range", CS_reflect_range},
+                                          {"render_group", CS_render_group},
+                                          {"deb_page", CS_deb_page},
+                                          {"stop_debris", CS_stop_debris},
+                                          {"snap_out", CS_snap_out},
+                                          {"wipe_out", CS_wipe_out},
+                                          {"new_mode", CS_new_mode},
+                                          {"cam_only", CS_cam_only},
+                                          {"replace_players", CS_replace_players},
+                                          {"burnout_threshold", CS_burnout_threshold},
+                                          {"burnout_intensity", CS_burnout_intensity},
+                                          {"burnout_flare", CS_burnout_flare},
+                                          {"looping", CS_looping},
+                                          {"start_cam", CS_start_cam},
+                                          {"super_widescreen", CS_super_widescreen},
+                                          {"go_through_door", CS_go_through_door},
+                                          {"sfx", CS_sfx},
+                                          {"play_sfx", CS_play_sfx},
+                                          {"goto_level", CS_goto_level},
+                                          {"next_cut_scene", CS_next_cut_scene},
+                                          {"holdaudio", CS_hold_audio},
+                                          {"hold_audio", CS_hold_audio},
+                                          {"level_intro", CS_level_intro},
+                                          {"tex_anim", CS_tex_anim},
+                                          {"fadescreen", CS_fadescreen},
+                                          {"fade_screen", CS_fadescreen},
+                                          {"fadefog", CS_fadefog},
+                                          {"fade_fog", CS_fadefog},
+                                          {"subtitle", CS_subtitle},
+                                          {"map_overlay", CS_map_overlay},
+                                          {"play_once", CS_playonce},
+                                          {"nextcutscene_inplayablelevel", CS_nextcutscene_inplayablelevel},
+                                          {"cutsceneplayerobj", CS_cutsceneplayerobj},
+                                          {"cutsceneplayer_obj", CS_cutsceneplayerobj},
+                                          {"nearclip_pc", CS_nearclip},
+                                          {"farclip_pc", CS_farclip},
+                                          {"nearclip", CS_nearclip},
+                                          {"farclip", CS_farclip},
+                                          {"drawgizmosys", CS_draw_gizmo_sys},
+                                          {"draw_gizmo_sys", CS_draw_gizmo_sys},
+                                          {"always_load", CS_always_load},
+                                          {0}};
 
 void NuAnimData2CalcTime(AnimHdrView *animation, f32 frame, NUANIM_TIME2 *time);
 
@@ -1263,8 +1364,6 @@ struct GCutscene;
 typedef void (*GCutsceneCallback)(void *);
 
 typedef void (*GCutsceneItemCallback)(int index, GCutscene *cs, float t, void *user);
-extern DcoCutScene *CutSceneSys;
-extern i32 g_unk00936f18;
 
 void Unk_006a0090(i32 v);
 

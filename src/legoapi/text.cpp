@@ -13,6 +13,26 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+char *Text_ErrString = "Err...";
+char *txtpath_ENGLISH = "english";
+char *txtpath_eb74 = "french";
+char *txtpath_eb78 = "german";
+char *txtpath_eb7c = "italian";
+char *txtpath_eb80 = "spanish";
+char *txtpath_eb84 = "danish";
+char *txtpath_eb88 = "japanese";
+extern "C" {
+    f32 TextCrawlScaleX = 0.01f;
+    f32 TextCrawlScaleY = 0.01f;
+    f32 TextCrawlLineWidth = 7.0f;
+    f32 TextCrawlLineSpacing = 1.3f;
+    u8 TextCrawlBlue = 255;
+    u32 TextCrawlGreen = 111;
+}
+f32 g_unk00932cec = 1.0f;
+f32 g_unk00932cf0 = 1.0f;
+f32 g_unk00932cf4 = 1.0f;
+f32 g_unk00932cf8 = 1.0f;
 char **TTab = 0;
 extern char *g_unk0096f8c8;
 extern char *g_unk0096f8cc;
@@ -49,20 +69,6 @@ void Text_SetLanguage(void) {
     }
 }
 
-extern char *txtpath_ENGLISH;
-
-extern char *txtpath_eb88;
-
-extern char *txtpath_eb84;
-
-extern char *txtpath_eb80;
-
-extern char *txtpath_eb7c;
-
-extern char *txtpath_eb78;
-
-extern char *txtpath_eb74;
-
 // saga legoapi/menus/core/text.cpp; case order from the jump targets
 char *Text_GetLanguagePath(i32 language) {
     switch (language) {
@@ -94,8 +100,6 @@ void Text_LoadFont(char *path, variptr_u *buf, variptr_u *buf_end) {
 void *Text_IsFontLoaded(void) {
     return Text_AppFont;
 }
-
-extern char *Text_ErrString;
 
 static char **TTab_Original = NULL;
 
@@ -839,13 +843,9 @@ struct TextFontView {
 };
 
 void SetUnk00ad839c(i32 v);
-extern f32 g_unk00932cec;
-extern f32 g_unk00932cf0;
 extern i32 Unk00970550;
 extern i32 g_unk00970554;
 extern i32 Unk00970558;
-extern f32 g_unk00932cf4;
-extern f32 g_unk00932cf8;
 
 // from lb1 legogame/unk_0059d680.cpp
 i32 Text_SelectFont(TextFontView *t) {
@@ -871,9 +871,7 @@ struct TextResetView {
 };
 
 void SetUnk00ad839c(i32 v);
-extern f32 g_unk00932cec;
 extern i32 Unk00970550;
-extern f32 g_unk00932cf0;
 extern i32 g_unk00970554;
 extern i32 Unk00970558;
 

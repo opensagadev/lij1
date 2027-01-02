@@ -12,6 +12,15 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 MissionIconBaseSize = 0.125f;
+f32 MissionIconSelectedSize = 0.2f;
+f32 MissionIconY = -0.725f;
+f32 MissionNameY = -0.525f;
+f32 MissionNameScale = 0.625f;
+f32 MissionBestBrickX = -0.15f;
+f32 MissionBestTimeX = 0.15f;
+f32 MissionBestTimeY = -0.365f;
+f32 MissionBestTimeScale = 0.5f;
 
 void EndMission(MISSIONSYS *system, i32 state, i32 show_message) {
     if (netclient == 0 || show_message == 0) {

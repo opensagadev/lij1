@@ -6,6 +6,7 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+u32 g_unk00935634 = 32;
 
 f32 Unk_InlineUser_005deb70(f32 f) {
     return NuFabs(f);

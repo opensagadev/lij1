@@ -7,6 +7,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00911224 = 36.0f;
+f32 g_unk00911228 = 1.0f;
+i32 g_unk0091122c = -1;
 
 static f32 NuSinApprox(i32 angle) {
     f32 x;

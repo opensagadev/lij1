@@ -9,6 +9,55 @@
 #include "lb1/nu2api/nucore/nustring.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00936944 = 1;
+extern "C" {
+    i32 g_unk00936948 = -1;
+    i32 PushBlockHintId = -1;
+}
+i32 g_unk00936950 = -1;
+i32 g_unk00936954 = -1;
+i32 g_unk00936958 = -1;
+i32 LEGOHINT_FREEPLAYTOGGLE = -1;
+i32 g_unk00960dc0 = -1;
+i32 g_unk00936964 = -1;
+i32 g_unk00936968 = -1;
+i32 g_unk0093696c = -1;
+i32 g_unk00936970 = -1;
+i32 g_unk00936974 = -1;
+i32 g_unk00936978 = -1;
+i32 g_unk0093697c = -1;
+i32 g_unk00936980 = -1;
+i32 g_unk00936984 = -1;
+i32 g_unk00936988 = -1;
+i32 g_unk0093698c = -1;
+i32 g_unk00936990 = -1;
+i32 g_unk00936994 = -1;
+i32 g_unk00936998 = -1;
+i32 g_unk0093699c = -1;
+i32 g_unk009369a0 = -1;
+i32 g_unk009369a4 = -1;
+i32 g_unk009369a8 = -1;
+i32 g_unk009369ac = -1;
+i32 g_unk009369b0 = -1;
+i32 g_unk009369b4 = -1;
+i32 g_unk009369b8 = -1;
+i32 g_unk009369bc = -1;
+i32 g_unk00960e20 = -1;
+i32 g_unk00960e24 = -1;
+i32 g_unk00960e28 = -1;
+i32 g_unk009369cc = -1;
+i32 g_unk009369d0 = -1;
+i32 g_unk009369d4 = -1;
+i32 g_unk009369d8 = -1;
+i32 g_unk009369dc = -1;
+i32 g_unk009369e0 = -1;
+i32 g_unk009369e4 = -1;
+i32 g_unk009369e8 = -1;
+i32 g_unk009369ec = -1;
+i32 g_unk009369f0 = -1;
+i32 g_unk009369f4 = -1;
+i32 g_unk009369f8 = -1;
+u8 g_unk009369fc[5][3] = {{255}, {0, 255}, {0, 127, 255}, {127, 0, 255}, {255, 255}};
 
 // TCS layout, from saga-pc legoapi/menus/core/hint.h
 
@@ -2012,7 +2061,6 @@ void Unk_005f8400(Unk005f8400View *h) {
 }
 
 WORLDINFO_s *WorldInfo_CurrentlyActive();
-extern i32 g_unk00936944;
 extern i32 MiniCutCam;
 extern i32 SuperStory;
 extern "C" i32 GetMenuID();

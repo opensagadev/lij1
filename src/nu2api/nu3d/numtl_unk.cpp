@@ -8,6 +8,7 @@
 
 #include "lb1/nu2api/nu3d/numtl.h"
 #include "lb1/nu2api/nu3d/nutex.h"
+int g_unk_009786fc = 16777215;
 
 extern "C" void NuMtlUpdatePS(NUMTL *mtl);
 
@@ -747,7 +748,6 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane) {
 // from saga nu2api/nu3d/nu3d_includes.cpp
 typedef struct nugscn_s NUGSCN;
 static NUNATIVETEX **g_unk029f2308 = 0;
-extern int g_unk_009786fc;
 
 void SetUnk009786fc(int v) {
     g_unk_009786fc = v;

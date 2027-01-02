@@ -26,6 +26,8 @@
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 TorpedoStealTime = 2.0f;
+f32 TorpedoStealDistance = 2.0f;
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 static f32 TorpedoFabs(f32 f) {
@@ -115,8 +117,6 @@ static void TorpedoHitDispatch(void *target, NUVEC *position, i32 player, u8 tar
     }
 }
 
-extern f32 TorpedoStealDistance;
-extern f32 TorpedoStealTime;
 extern "C" GAMEOBJECT *Player[8];
 void GetRotationAngles(nuvec_s *direction, u16 *z, u16 *y);
 

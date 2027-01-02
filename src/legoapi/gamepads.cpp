@@ -13,6 +13,34 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+u32 g_unk00933128 = 64;
+u32 g_unk0093312c = 128;
+u32 g_unk00933130 = 32;
+u32 g_unk00933134 = 16;
+extern "C" {
+    u32 GAMEPAD_TOGGLELEFT = 5;
+    u32 g_unk0093313c = 10;
+    u32 GAMEPAD_DUP = 4096;
+    u32 GAMEPAD_DDOWN = 0x4000;
+}
+u32 g_unk00933148 = 0x8000;
+u32 g_unk0093314c = 8192;
+extern "C" {
+    u32 g_unk00933154 = 256;
+}
+i32 g_unk00933158 = 4;
+i32 g_unk0093315c = 1;
+i32 g_unk00933160 = 512;
+i32 g_unk00933164 = 8;
+i32 g_unk00933168 = 2;
+i32 g_unk0093316c = 1024;
+u32 GAMEPAD_LIFT = 8;
+i32 g_unk00933174 = 64;
+extern "C" {
+    u32 g_unk00933178 = 64;
+    u32 g_unk0093317c = 16;
+}
+f32 g_unk00933180 = 0.4f;
 u32 GAMEPAD_SKIP = PAD_BUTTON_TRIANGLE | PAD_BUTTON_CROSS | PAD_BUTTON_START;
 
 GAMEPAD *GamePad_Allocate(void) {

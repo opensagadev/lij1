@@ -5,6 +5,16 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+void CC_variant(struct nufpar_s *);
+void CC_security_guard(struct nufpar_s *);
+void CC_security_access(struct nufpar_s *);
+
+nufpcomjmp_s g_unk009085e4[5] = {{"variant", CC_variant},
+                                 {"security_type", CC_security_guard},
+                                 {"security_guard", CC_security_guard},
+                                 {"security_access", CC_security_access},
+                                 {0}};
+
 i32 GoingForwardsAlongNarrowSock(GAMEOBJECT *object) {
     i32 forwards;
     if (object->player.in_narrow_socket != 0) {

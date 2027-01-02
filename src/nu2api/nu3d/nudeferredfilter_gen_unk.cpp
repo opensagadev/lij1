@@ -1223,3 +1223,17 @@ void NuDeferredFilterGen::FUN_0070f560(DeferredLightlb1x_708_2f0 *light) {
     }
     PcUpdateGeometryCameraOrigin(&view, &projection);
 }
+
+u32 g_unk009737cc = 1200;
+i32 g_unk009737d0 = 720;
+i32 g_unk009737d4 = 480;
+i32 g_unk009737d8 = 30;
+i32 g_unk009737dc = 1;
+char g_unk009737e0[256] = "moviegrab";
+i32 g_unk009738e0 = 1;
+i32 g_nuInstSurfGeomUnk009738e4 = 1;
+i32 g_unk009738e8 = 1;
+i32 g_unk009738ec = 1;
+i32 g_unk009738f0 = 1;
+i32 g_unk009738f4 = 1;
+i32 g_unk009738f8 = 1;

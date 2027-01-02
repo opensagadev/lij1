@@ -13,10 +13,77 @@
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
 #include "lb1/gameapi/timer_unk.h"
+f32 g_unk00914290 = 0.25f;
+f32 g_unk009142a4 = 0.1f;
+f32 g_unk009142a8 = 1.5f;
+f32 g_unk009142ac = -2.0f;
+f32 g_unk009142b0 = 0.8f;
+f32 g_unk009142b4 = 1.2f;
+f32 g_unk009142b8 = 0.25f;
+f32 g_unk009142bc = 1.25f;
+f32 g_unk009142c0 = 0.5f;
+i32 g_unk009142c4 = 1;
+f32 g_unk009142c8 = 0.5f;
+i32 g_unk009142cc = 1;
+
+i32 FUN_004a0b20(void *, void *, GameObject_s *);
+i32 FUN_004a1d30(void *, void *, struct GameObject_s *);
+i32 FUN_004a2990(void *, void *, struct GameObject_s *);
+i32 FUN_004a10c0(void *, struct Packet00411d90 *, struct GameObject_s *);
+i32 FUN_004a1240(void *, struct AIPACKET_s *, struct GameObject_s *);
+i32 FUN_004a1790(void *, void *, struct GameObject_s *);
+i32 FUN_004a1930(void *, void *, GameObject_s *);
+i32 FUN_004a1b80(void *, void *, GameObject_s *);
+i32 FUN_004a2e10(void *, void *, struct GameObject_s *);
+i32 FUN_004a27b0(struct AISYS_s *, struct Packet00411d90 *, struct Object00412f80 *);
+i32 FUN_004a2f40(void *, struct Packet00411d90 *, struct Object00412f80 *);
+
+i32 (*g_unk009142d0[11])(void *, void *, GameObject_s *) = {FUN_004a0b20,
+                                                            FUN_004a1d30,
+                                                            FUN_004a2990,
+                                                            (i32(*)(void *, void *, GameObject_s *))FUN_004a10c0,
+                                                            (i32(*)(void *, void *, GameObject_s *))FUN_004a1240,
+                                                            FUN_004a1790,
+                                                            FUN_004a1930,
+                                                            FUN_004a1b80,
+                                                            FUN_004a2e10,
+                                                            (i32(*)(void *, void *, GameObject_s *))FUN_004a27b0,
+                                                            (i32(*)(void *, void *, GameObject_s *))FUN_004a2f40};
+f32 g_unk009142fc = 30.0f;
+f32 HubEpisodeTitleY = -0.595f;
+f32 HubEpisodeTitleSize = 0.5f;
+f32 HubEpisodeSubtitleY = -0.745f;
+f32 HubEpisodeSubtitleSize = 0.6f;
+u8 HubEpisodeRed = 255;
+u8 HubEpisodeGreen = 191;
+nuvec_s g_unk0091140c = {-26.713f, 0.7f, -48.777f};
+f32 g_unk00911418 = 1.0f;
+f32 g_unk0091141c = 1.0f;
+f32 HubTrueJediLabelOffset = 0.235f;
+f32 HubTrueJediLabelScale = 0.45f;
+f32 HubTrueJediLabelWidth = 0.4f;
+u8 HubTrueJediLabelRed = 255;
+u8 HubTrueJediLabelGreen = 255;
+u8 HubTrueJediLabelBlue = 255;
+i32 HubTrueJediTypeAlpha = 96;
+f32 HubSelectMenuY = 0.125f;
+f32 HubBonusMenuY = 0.125f;
+nuvec_s g_unk00911444 = {-27.0f, 0.1f, -22.125f};
+f32 HubMiniKitViewerBaseY = 0.143f;
+f32 HubMiniKitViewerStep = 2.0f;
+f32 HubMiniKitViewerReflectY = 0.09f;
+f32 HubFreePlayFinalSize = 0.35f;
+f32 g_unk00911460 = 0.35f;
+f32 HubFreePlayBigSize = 0.35f;
+f32 HubFreePlayNameY = 0.125f;
+f32 g_unk0091146c = 0.16f;
+f32 g_unk00911470 = 1.0f;
+f32 g_unk00911474 = -0.05f;
+nuvec_s g_unk00911478 = {-8.755f, -0.875f, 15.27f};
+i32 HubArcadePointGoals[5] = {5, 10, 25, 50};
 
 extern i32 g_unk0099561c;
 extern i32 g_unk00915eb0;
-extern i32 g_unk009142cc;
 
 struct PathNode00411d90 { // 0x5c
     char pad0[4];
@@ -388,6 +455,191 @@ struct HubAreaEntry {
     u8 pad44[0x4c - 0x44];
 };
 typedef struct HUBAREAINFO_s HUBAREAINFO;
+
+typedef struct HUBAREAINFO_s {     // size 0x4c
+    char *area;                    // 0x00
+    char *gizmo;                   // 0x04
+    char *special;                 // 0x08
+    char *gizmo2;                  // 0x0c
+    char *camera;                  // 0x10
+    char *spline;                  // 0x14
+    f32 f18;                       // 0x18
+    f32 f1c;                       // 0x1c
+    u8 b20;                        // 0x20
+    u8 b21;                        // 0x21
+    i16 h22;                       // 0x22
+    char *special_on;              // 0x24
+    char *special_off;             // 0x28
+    struct HIAREADATA_s *areadata; // 0x2c
+    GIZMO_s *gizmo_ptr;            // 0x30
+    u32 sp[3];                     // 0x34, an nuhspecial_s
+    GIZMO_s *gizmo2_ptr;           // 0x40
+    GIZMO_s *camera_gizmo;         // 0x44
+    nugspline_s *camera_spline;    // 0x48
+} HUBAREAINFO;
+
+typedef struct HUBEPISODEINFO_s { // size 0x3c
+    i16 episode;                  // 0x00
+    u16 output;                   // 0x02, of the gizmo
+    char *gizmo;                  // 0x04
+    char *special;                // 0x08
+    char *special2;               // 0x0c
+    char *spline;                 // 0x10
+    u8 open;                      // 0x14
+    struct HILEVELDATA_s *level;  // 0x18
+    GIZMO_s *gizmo_ptr;           // 0x1c
+    u32 sp[3];                    // 0x20, an nuhspecial_s
+    u32 sp2[3];                   // 0x2c, an nuhspecial_s
+    nugspline_s *spline_ptr;      // 0x38
+} HUBEPISODEINFO;
+
+HUBAREAINFO g_unk00911498[51] = {{"negotiations", "de1_1", "lock_1_1_on", NULL, NULL, NULL, 0.1f, 1.0f, 1, 0, -1},
+                                 {"gungan", "de1_2", "lock_1_2_on", NULL, NULL, NULL, 0.025f, 0.8f, 1, 0, -1},
+                                 {"palacerescue", "de1_3", "lock_1_3_on", NULL, NULL, NULL, 0.0f, 0.5f, 1, 0, -1},
+                                 {"podsprint", "de1_4", "lock_1_4_on", NULL, NULL, NULL, 0.025f, 1.0f, 1, 0, -1},
+                                 {"retakepalace", "de1_5", "lock_1_5_on", NULL, NULL, NULL, 0.075f, 1.0f, 1, 0, -1},
+                                 {"maul", "de1_6", "lock_1_6_on", NULL, NULL, NULL, 0.225f, 1.0f, 1, 0, -1},
+                                 {"e1vehiclebonus", "de1_7", "lock_1_7_on", NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"pursuit", "de2_1", "lock_2_1_on", NULL, NULL, NULL, 0.125f, 1.0f, 1, 0, -1},
+                                 {"kamino", "de2_2", "lock_2_2_on", NULL, NULL, NULL, 0.075f, 1.0f, 1, 0, -1},
+                                 {"factory", "de2_3", "lock_2_3_on", NULL, NULL, NULL, 0.25f, 1.0f, 1, 0, -1},
+                                 {"jedi", "de2_4", "lock_2_4_on", NULL, NULL, NULL, 0.0125f, 1.0f, 1, 0, -1},
+                                 {"gunship", "de2_5", "lock_2_5_on", NULL, NULL, NULL, 0.11f, 1.0f, 1, 0, -1},
+                                 {"dooku", "de2_6", "lock_2_6_on", NULL, NULL, NULL, 0.42f, 0.5f, 1, 0, -1},
+                                 {"e2vehiclebonus", "de2_7", "lock_2_7_on", NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"dogfight", "de3_1", "lock_3_1_on", NULL, NULL, NULL, 0.275f, 1.0f, 1, 0, -1},
+                                 {"cruiser", "de3_2", "lock_3_2_on", NULL, NULL, NULL, 0.02f, 1.0f, 1, 0, -1},
+                                 {"grievous", "de3_3", "lock_3_3_on", NULL, NULL, NULL, 0.1375f, 1.0f, 1, 0, -1},
+                                 {"kashyyyk", "de3_4", "lock_3_4_on", NULL, NULL, NULL, 0.01f, 1.0f, 1, 0, -1},
+                                 {"temple", "de3_5", "lock_3_5_on", NULL, NULL, NULL, 0.025f, 1.0f, 1, 0, -1},
+                                 {"vader", "de3_6", "lock_3_6_on", NULL, NULL, NULL, 0.21f, 1.0f, 1, 0, -1},
+                                 {"e3vehiclebonus", "de3_7", "lock_3_7_on", NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"blockaderunner", "de4_1", "lock_4_1_on", NULL, NULL, NULL, 0.16f, 1.0f, 1, 0, -1},
+                                 {"tatooine", "de4_2", "lock_4_2_on", NULL, NULL, NULL, 0.01f, 1.0f, 1, 0, -1},
+                                 {"moseisley", "de4_3", "lock_4_3_on", NULL, NULL, NULL, 0.02f, 1.0f, 1, 0, -1},
+                                 {"deathstarrescue", "de4_4", "lock_4_4_on", NULL, NULL, NULL, 0.17f, 1.0f, 1, 0, -1},
+                                 {"deathstarescape", "de4_5", "lock_4_5_on", NULL, NULL, NULL, 0.025f, 1.0f, 1, 0, -1},
+                                 {"deathstarbattle", "de4_6", "lock_4_6_on", NULL, NULL, NULL, 0.165f, 1.0f, 1, 0, -1},
+                                 {"e4vehiclebonus", "de4_7", "lock_4_7_on", NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"hothbattle", "de5_1", "lock_5_1_on", NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"hothescape", "de5_2", "lock_5_2_on", NULL, NULL, NULL, 0.01f, 1.0f, 1, 0, -1},
+                                 {"asteroidchase", "de5_3", "lock_5_3_on", NULL, NULL, NULL, 0.1825f, 1.0f, 1, 0, -1},
+                                 {"dagobah", "de5_4", "lock_5_4_on", NULL, NULL, NULL, 0.165f, 1.0f, 1, 0, -1},
+                                 {"cloudcitytrap", "de5_5", "lock_5_5_on", NULL, NULL, NULL, 0.1f, 1.0f, 1, 0, -1},
+                                 {"cloudcityescape", "de5_6", "lock_5_6_on", NULL, NULL, NULL, 0.0125f, 1.0f, 1, 0, -1},
+                                 {"e5vehiclebonus", "de5_7", "lock_5_7_on", NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"jabbaspalace", "de6_1", "lock_6_1_on", NULL, NULL, NULL, 0.01f, 1.0f, 1, 0, -1},
+                                 {"sarlaccpit", "de6_2", "lock_6_2_on", NULL, NULL, NULL, 0.01f, 0.8f, 1, 0, -1},
+                                 {"speederchase", "de6_3", "lock_6_3_on", NULL, NULL, NULL, 0.165f, 1.0f, 1, 0, -1},
+                                 {"endorbattle", "de6_4", "lock_6_4_on", NULL, NULL, NULL, 0.01f, 1.0f, 1, 0, -1},
+                                 {"emperorfight", "de6_5", "lock_6_5_on", NULL, NULL, NULL, 0.245f, 1.0f, 1, 0, -1},
+                                 {"deathstar2battle", "de6_6", "lock_6_6_on", NULL, NULL, NULL, 0.1825f, 1.0f, 1, 0, -1},
+                                 {"e6vehiclebonus", "de6_7", "lock_6_7_on", NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"podrace", "de7_1", "lock_7_1_on", "frame_1", NULL, NULL, 0.0f, 0.0f, 1, 0, -1},
+                                 {"anakinsflight", "de7_2", "lock_7_2_on", "frame_2", NULL, NULL, 0.0f, 0.0f, 1, 0, -1},
+                                 {"bonus_gunship", "de7_3", "lock_7_3_on", "frame_3", NULL, NULL, 0.0f, 0.0f, 1, 0, -1},
+                                 {"anewhope", "de7_4", "lock_7_4_on", "frame_4", NULL, NULL, 0.0f, 0.0f, 1, 0, -1},
+                                 {"bonus2", "de7_5", "lock_7_5_on", "frame_5", NULL, NULL, 0.0f, 0.0f, 1, 0, -1},
+                                 {"bonus", "de7_6", "lock_7_6_on", "frame_6", NULL, NULL, 0.0f, 0.0f, 1, 0, -1},
+                                 {"losttemple", "de7_7", "lock_7_7_on", NULL, NULL, NULL, 0.0f, 0.0f, 1, 1, -1},
+                                 {"senate", "network_door", NULL, NULL, NULL, NULL, 0.0f, 0.0f, 1, 1, -1},
+                                 {0}};
+NUVEC HubForceBackPosition = {-20.276f, 0.0f, -49.328f};
+HUBEPISODEINFO g_unk009123c8[10] = {{0, 1, "DE1", "lock_1_on"},
+                                    {1, 1, "DE2", "lock_2_on"},
+                                    {2, 1, "DE3", "lock_3_on"},
+                                    {3, 1, "DE4", "lock_4_on"},
+                                    {4, 1, "DE5", "lock_5_on"},
+                                    {5, 1, "DE6", "lock_6_on"},
+                                    {102, 1, "DE7", "lock_7_on", NULL, NULL, 1},
+                                    {100, 2, "hologram", "lock_8_on"},
+                                    {101, 2, "jabba", "lock_B_on"},
+                                    {-1}};
+HUBAREAINFO g_unk00912620[22] = {
+    {"losttemple", "de1_1", "lock_1_1_on", NULL, "mini_01", "cam_mini_01", 0.0f, 1.0f, 1, 0, 380, "mini_01_on", "mini_01_off"},
+    {"caferaven", "de1_2", "lock_1_2_on", NULL, "mini_02", "cam_mini_02", 0.0f, 1.0f, 1, 0, 381, "mini_02_on", "mini_02_off"},
+    {"cairostreets", "de1_3", "lock_1_3_on", NULL, "mini_03", "cam_mini_03", 0.0f, 1.0f, 1, 0, 382, "mini_03_on", "mini_03_off"},
+    {"wellofsouls", "de1_4", "lock_1_4_on", NULL, "mini_04", "cam_mini_04", 0.0f, 1.0f, 1, 0, 383, "mini_04_on", "mini_04_off"},
+    {"rescuetheark", "de1_5", "lock_1_5_on", NULL, "mini_05", "cam_mini_05", 0.0f, 1.0f, 1, 0, 384, "mini_05_on", "mini_05_off"},
+    {"openingtheark", "de1_6", "lock_1_6_on", NULL, "mini_06", "cam_mini_06", 0.0f, 1.0f, 1, 0, 385, "mini_06_on", "mini_06_off"},
+    {"shanghaishowdown", "de2_1", "lock_2_1_on", NULL, "mini_07", "cam_mini_07", 0.0f, 1.0f, 1, 0, 386, "mini_07_on", "mini_07_off"},
+    {"pankotsecrets", "de2_2", "lock_2_2_on", NULL, "mini_08", "cam_mini_08", 0.0f, 1.0f, 1, 0, 387, "mini_08_on", "mini_08_off"},
+    {"kalistemple", "de2_3", "lock_2_3_on", NULL, "mini_09", "cam_mini_09", 0.0f, 1.0f, 1, 0, 388, "mini_09_on", "mini_09_off"},
+    {"freetheslaves", "de2_4", "lock_2_4_on", NULL, "mini_10", "cam_mini_10", 0.0f, 1.0f, 1, 0, 389, "mini_10_on", "mini_10_off"},
+    {"escapethemines", "de2_5", "lock_2_5_on", NULL, "mini_11", "cam_mini_11", 0.0f, 1.0f, 1, 0, 390, "mini_11_on", "mini_11_off"},
+    {"battleonthebridge", "de2_6", "lock_2_6_on", NULL, "mini_12", "cam_mini_12", 0.0f, 1.0f, 1, 0, 391, "mini_12_on", "mini_12_off"},
+    {"venice", "de3_1", "lock_3_1_on", NULL, "mini_13", "cam_mini_13", 0.0f, 1.0f, 1, 0, 392, "mini_13_on", "mini_13_off"},
+    {"castle", "de3_2", "lock_3_2_on", NULL, "mini_14", "cam_mini_14", 0.0f, 1.0f, 1, 0, 393, "mini_14_on", "mini_14_off"},
+    {"escape", "de3_3", "lock_3_3_on", NULL, "mini_15", "cam_mini_15", 0.0f, 1.0f, 1, 0, 394, "mini_15_on", "mini_15_off"},
+    {"airship", "de3_4", "lock_3_4_on", NULL, "mini_16", "cam_mini_16", 0.0f, 1.0f, 1, 0, 395, "mini_16_on", "mini_16_off"},
+    {"canyon", "de3_5", "lock_3_5_on", NULL, "mini_17", "cam_mini_17", 0.0f, 1.0f, 1, 0, 396, "mini_17_on", "mini_17_off"},
+    {"trials", "de3_6", "lock_3_6_on", NULL, "mini_18", "cam_mini_18", 0.0f, 1.0f, 1, 0, 397, "mini_18_on", "mini_18_off"},
+    {"prologue", "prologue", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+    {"bonus_city", "bonuscity", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+    {"warehouse", "warehouse", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+    {0}};
+HUBEPISODEINFO g_unk00912ca8[6] = {{0, 1, "door_to_raiders", "lock_1_on", "map_raiders", "map_raiders_cam"},
+                                   {1, 1, "door_to_doom", "lock_2_on", "map_doom", "map_doom_cam"},
+                                   {2, 1, "door_to_crusade", "lock_3_on", "map_crusade", "map_crusade_cam"},
+                                   {102, 1, "DE7", "lock_7_on", NULL, NULL, 1},
+                                   {100, 2, "stats", NULL, NULL, NULL, 1},
+                                   {-1}};
+HUBAREAINFO g_unk00912e10[29] = {{"gothamstreets", "h1_1", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"factory", "h1_2", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"streetschase", "h1_3", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"botanicgardens", "h1_4", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"wayneenterprises", "h1_5", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"fortblox", "h1_6", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"rooftops", "h2_1", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"sewers", "h2_2", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"thedocks", "h2_3", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"theharbour", "h2_4", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"zoo", "h2_5", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"arctic", "h2_6", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"fairground", "h3_1", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"slums", "h3_2", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"evilstreets", "v1_1", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"evilicecream", "v1_2", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"evilstreetschase", "v1_3", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"botanicvillain", "v1_4", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"waynevillain", "v1_5", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"fortbloxvillain", "v1_6", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"roofbottoms", "v2_1", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"nastysewers", "v2_2", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"evil_docks", "v2_3", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"evilharbour", "v2_4", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"evilzoo", "v2_5", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"evilarctic", "v2_6", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"fairgroundbad", "v3_1", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {"evilslums", "v3_2", NULL, NULL, NULL, NULL, 0.0f, 1.0f, 1, 0, -1},
+                                 {0}};
+f32 HubForceBackRadius = 2.3f;
+HUBEPISODEINFO g_unk009136b0[9] = {{0, 1, "DE1", "lock_1_on", "herolevselect1_on", "level_cam1"},
+                                   {2, 1, "DE2", "lock_2_on", "herolevselect2_on", "level_cam2"},
+                                   {4, 1, "DE3", "lock_3_on", "herolevselect3_on", "level_cam3"},
+                                   {1, 1, "DE4", "lock_4_on", "villevselect1_on", "level_cam4"},
+                                   {3, 1, "DE5", "lock_5_on", "villevselect2_on", "level_cam5"},
+                                   {5, 1, "DE6", "lock_6_on", "villevselect3_on", "level_cam6"},
+                                   {102, 1, "DE7", "lock_7_on", NULL, NULL, 1},
+                                   {100, 2, "stats", NULL, NULL, NULL, 1},
+                                   {-1}};
+
+extern char *g_unk009c3cec;
+extern char *g_unk009c3cf0;
+extern char *g_unk009c3cf4;
+extern char *g_unk009c3cf8;
+extern char *g_unk009c3cfc;
+extern char *g_unk009c3d00;
+extern char *g_unk009c3ca4;
+extern char *g_unk009c3ca8;
+extern char *g_unk009c3cac;
+extern char *g_unk009c3cb0;
+extern char *g_unk009c3cb4;
+extern char *g_unk009c3cb8;
+
+char **HubArcadeLevels[12] = {&g_unk009c3cec, &g_unk009c3cf0, &g_unk009c3cf4, &g_unk009c3cf8, &g_unk009c3cfc, &g_unk009c3d00,
+                              &g_unk009c3ca4, &g_unk009c3ca8, &g_unk009c3cac, &g_unk009c3cb0, &g_unk009c3cb4, &g_unk009c3cb8};
+i32 Arcade_TextCrawlID = -1;
 HUBAREAINFO_s *HubAreaInfo_Get(void);
 
 // from lb1 legogame/hub_unk.cpp
@@ -515,8 +767,6 @@ extern "C" i32 Arcade;
 extern "C" void ResetForceBack(void);
 
 extern "C" void SetForceBack(GameObject_s *object, NUVEC *position, f32 radius, i32 type);
-extern f32 HubForceBackRadius;
-extern NUVEC HubForceBackPosition;
 
 i32 Arcade_BothPlayersActive(void);
 
@@ -952,7 +1202,6 @@ struct HubMenuArea {
 extern i16 g_unk009c528c;
 extern i32 g_unk00aab330;
 extern i16 g_unk009c5150;
-extern f32 HubSelectMenuY;
 extern i32 g_unk009c20c0;
 extern "C" i32 menu_flash;
 extern u8 MENUFLASH0R;
@@ -1027,18 +1276,42 @@ struct HubArcadeEntry {
     u8 count;
 };
 
-extern HubArcadeEntry HubArcadeEntries[5];
-extern char **HubArcadeLevels[];
-
 struct HubArcadeMode {
     i16 *text;
     u32 target;
     u32 unk8;
 };
 
-extern HubArcadeMode Arcade_Mode[7];
+extern i16 g_unk009c5190;
+extern i16 g_unk009c5194;
+extern i16 g_unk009c5198;
+
+HubArcadeMode Arcade_Mode[7] = {{&g_unk009c5190, 0, 25},     {&g_unk009c5194, 10, 18},    {&g_unk009c5194, 25, 18},
+                                {&g_unk009c5194, 50, 18},    {&g_unk009c5198, 0xc350, 4}, {&g_unk009c5198, 0x186a0, 4},
+                                {&g_unk009c5198, 0x3d090, 4}};
+
+extern i16 g_unk009c52c0;
+extern i16 g_unk009c51c4;
+extern i16 g_unk009c51dc;
+extern i16 g_unk009c51b0;
+extern i16 g_unk009c52a4;
+
+HubArcadeEntry HubArcadeEntries[5] = {
+    {&g_unk009c52c0, 0, 12}, {&g_unk009c51c4, 0, 7}, {&g_unk009c51dc, 0, 5}, {&g_unk009c51b0, 0, 2}, {&g_unk009c52a4, 0, 1}};
+i32 Arcade_TextCrawlParagraphs = 1;
+f32 g_unk00913980 = 0.75f;
+f32 g_unk00913984[6] = {-0.15f, -0.45000002f, 0.75f, -0.75f, 0.45000002f, 0.15f};
+f32 g_unk0091399c[6] = {-0.3f, 0.0f, 0.6f, -0.6f, -99.99f, 0.3f};
+f32 g_unk009139b4[6] = {-0.4f, 0.0f, 0.4f, 99.99f, 99.99f, 99.99f};
+f32 g_unk009139cc[6] = {-0.4f, 0.0f, 0.4f, 99.99f, 99.99f, 99.99f};
+f32 *HubAreaPanelX = g_unk0091399c;
+nuvec_s g_unk009139e8 = {-28.421f, 0.0f, -52.462f};
+i32 g_unk009139f4 = 45;
+f32 g_unk009139f8 = 0.01f;
+u32 g_unk009139fc = 127;
+u32 g_unk00913a00 = 255;
+
 extern "C" void Text_MakeScore(u32 score, char *text);
-extern i32 HubArcadePointGoals[5];
 extern "C" i16 tOFF;
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern i16 g_unk009c51e0;
@@ -1165,12 +1438,8 @@ void HubDrawArcadeMenu(i32 selected, f32 alpha) {
 
 extern f32 HubArcadeMenuY;
 
-extern HubArcadeEntry HubArcadeEntries[5];
-extern char **HubArcadeLevels[];
-
 extern HubArcadeMode HubArcadeModes[7];
 void Text_MakeScore(u32 score, char *text);
-extern i32 HubArcadePointGoals[5];
 extern i16 tOFF;
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 extern i16 g_unk009cd828;
@@ -1446,11 +1715,9 @@ struct CollectEntry_s {
 };
 
 extern u8 MissionPacket[];
-extern f32 g_unk0091146c;
 struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
 extern f32 g_unk009c26b8[2];
-extern f32 g_unk00913980;
 extern i32 g_unk009c2120[2];
 void DrawCharIcon(i32 id, f32 x, f32 y, f32 z, f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
                   nuhspecial_s *special);
@@ -2209,7 +2476,6 @@ i32 Unk_00494cc0(void) {
 extern i32 g_unk009c2738;
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 extern f32 g_unk00938a94;
-extern f32 g_unk00911418;
 extern struct TIMER_s g_unk00a90c38;
 extern const f32 g_unk0081e574;
 extern f32 g_unk00938a8c;
@@ -2262,7 +2528,6 @@ extern f32 g_unk00938a98;
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
 extern f32 g_unk00938a94;
-extern f32 g_unk00911418;
 
 // from lb1 legogame/hub_unk.cpp
 void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count, i32 total) {
@@ -2303,24 +2568,11 @@ struct InteractiveDisplayManager {
     static InteractiveDisplay *IsDisplayOfClassPresent(char const *name);
 };
 
-extern f32 HubEpisodeSubtitleY;
-extern f32 HubEpisodeSubtitleSize;
-extern u8 HubEpisodeRed;
-extern u8 HubEpisodeGreen;
 extern u8 HubEpisodeBlue;
 i32 Episode_CountOpenAreas(i32 episode, i32 area);
 extern i32 g_unk00aab2e0;
-extern f32 *HubAreaPanelX;
 void FUN_004deae0(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, u16 d);
-extern f32 HubEpisodeTitleY;
 extern i16 g_unk009c5288;
-extern f32 HubTrueJediLabelOffset;
-extern f32 HubTrueJediLabelScale;
-extern u8 HubTrueJediLabelRed;
-extern u8 HubTrueJediLabelGreen;
-extern u8 HubTrueJediLabelBlue;
-extern f32 HubTrueJediLabelWidth;
-extern i32 HubTrueJediTypeAlpha;
 extern i16 g_unk009c528c;
 extern i32 GOLDBRICKPOINTS;
 extern i32 EpGoldBrickCount;
@@ -2329,7 +2581,6 @@ extern i32 g_unk00aab330;
 extern i32 EpCharKitCount;
 extern i32 EpCharKitTotal;
 extern i16 g_unk009c50e8;
-extern f32 HubEpisodeTitleSize;
 
 // from lb1 legogame/hub_unk.cpp
 void FUN_004953f0(f32 phase, i32 area_index, i32 flag) {
@@ -2409,7 +2660,6 @@ void FUN_004953f0(f32 phase, i32 area_index, i32 flag) {
 extern HUBAREAINFO_s *HubAreaInfo_FindFromAreaIndex(i32 area);
 extern i16 g_unk009c50e8;
 extern i16 tUNKNOWN;
-extern f32 HubEpisodeTitleSize;
 static void Hub_DrawMiniKitCount(i32 count, f32 x, f32 y, i32 total, f32 alpha);
 
 // from lb1 batman/hub_unk.cpp
@@ -2461,17 +2711,11 @@ static void Hub_DrawMiniKitPanel(i32 index, f32 phase) {
     }
 }
 
-extern f32 HubEpisodeTitleSize;
 extern i16 tUNKNOWN;
-extern f32 HubEpisodeTitleY;
-extern f32 HubEpisodeSubtitleSize;
-extern u8 HubEpisodeRed;
-extern u8 HubEpisodeGreen;
 extern u8 HubEpisodeBlue;
 static void Hub_DrawMiniKitCount(i32 count, f32 x, f32 y, i32 total, f32 alpha);
 extern i32 g_unk009c9130;
 extern i16 g_unk009c50e8;
-extern f32 HubEpisodeSubtitleY;
 
 extern f32 g_unk009c26fc;
 extern GAMEPAD_s GamePad[64];
@@ -2518,26 +2762,13 @@ void FUN_00496130(MENU *menu) {
 
 struct InteractiveDisplay;
 
-extern f32 HubEpisodeSubtitleY;
-extern f32 HubEpisodeSubtitleSize;
-extern u8 HubEpisodeRed;
-extern u8 HubEpisodeGreen;
 extern u8 HubEpisodeBlue;
 i32 Episode_CountOpenAreas(i32 episode, i32 area);
 extern i32 g_unk00aab2e0;
-extern f32 *HubAreaPanelX;
 void FUN_004deae0(f32 x, f32 y, i32 w, i32 h, f32 a, f32 b, f32 c, u16 d);
-extern f32 HubEpisodeTitleY;
 extern f32 g_unk00938a90;
 extern f32 g_unk00938a98;
 extern f32 g_unk00938a94;
-extern f32 HubTrueJediLabelOffset;
-extern f32 HubTrueJediLabelScale;
-extern u8 HubTrueJediLabelRed;
-extern u8 HubTrueJediLabelGreen;
-extern u8 HubTrueJediLabelBlue;
-extern f32 HubTrueJediLabelWidth;
-extern i32 HubTrueJediTypeAlpha;
 static void Hub_DrawMiniKitCount(i32 count, f32 x, f32 y, i32 total, f32 alpha);
 extern i32 GOLDBRICKPOINTS;
 extern i32 EpGoldBrickCount;
@@ -2546,17 +2777,10 @@ extern i32 g_unk009c2738;
 extern i32 EpCharKitCount;
 extern i32 EpCharKitTotal;
 extern i16 g_unk009c50e8;
-extern f32 HubEpisodeTitleSize;
 
 struct InteractiveDisplay;
 struct HubWmDisp;
 
-extern f32 HubEpisodeTitleY;
-extern f32 HubEpisodeTitleSize;
-extern f32 HubEpisodeSubtitleY;
-extern f32 HubEpisodeSubtitleSize;
-extern u8 HubEpisodeRed;
-extern u8 HubEpisodeGreen;
 extern u8 HubEpisodeBlue;
 extern f32 goldbricktime;
 extern f32 cointotaltime;
@@ -2647,7 +2871,6 @@ struct STATUSCOLLECT_s {
 extern "C" STATUSCOLLECT_s *CustomiserCompletionSave;
 extern "C" i32 HubCompletionPoints;
 extern "C" GameObject_s *Player[8];
-extern nuvec_s g_unk009139e8;
 
 // from saga-pc legogame/hub.cpp
 i32 Percent_UpdateHint(HINT *hint) {
@@ -3034,7 +3257,6 @@ struct World00499f20 {
     Area00499f20 *area;
 };
 
-extern char **HubArcadeLevels[];
 extern i32 HubArcadeScore[2];
 
 void *FUN_0061f110(i32 *out, char ***tbl);
@@ -3731,10 +3953,8 @@ extern f32 g_unk0093f584;
 extern i32 g_unk009c911c[2];
 extern f32 g_unk009c9104[2];
 extern f32 HubFreePlayBigY;
-extern f32 HubFreePlayBigSize;
 extern f32 g_unk00965960;
 char *GameObj_GetName(i32 model, GameObject_s *object, char *buffer, i32 use_file_name);
-extern f32 HubFreePlayNameY;
 extern f32 HubFreePlayNameSize;
 extern i32 HubFreePlayNameAlign;
 extern APICHARACTERMODELLIST HubFreePlayDrawList[398];
@@ -3749,7 +3969,6 @@ extern i16 g_unk009cda6c;
 extern i16 g_unk009cd8c4;
 extern i16 g_unk009cda94;
 i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
-extern f32 HubFreePlayFinalSize;
 extern f32 g_unk00965954;
 extern CD3DCoreGrab g_d3dCoreGrab;
 extern f32 g_unk00965958;
@@ -3819,25 +4038,19 @@ static char *FUN_0049aa00(i32 area, i32 mode) {
 struct RTL_SET;
 extern f32 *g_unk009c2718;
 extern i32 g_unk009c26ec;
-extern nuvec_s g_unk00911444;
 extern f32 g_unk009c26f8;
 extern f32 g_unk00938ac0;
 extern i32 g_unk00937ec4;
-extern nuvec_s g_unk00911478;
 extern f32 g_unk009c20bc;
-extern f32 g_unk00911474;
 void EnableShadowMapRendering(i32 enable);
-extern f32 HubMiniKitViewerStep;
 i32 RotDiff(u16 current, u16 target);
 extern GAMECAMERA_s *GameCam;
 extern i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *matrix);
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s *max);
-extern f32 HubMiniKitViewerReflectY;
 extern TERRSURFACE_s SurfaceTypes[32];
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane, numtx_s *out);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
-extern f32 HubMiniKitViewerBaseY;
 void ResetShadowMapRendering(void);
 void SetLevelLights(void *set, f32 scale);
 int NuSpecialExistsFn(nuhspecial_s *sp);
@@ -4053,7 +4266,6 @@ extern f32 HubMiniKitPanelTime;
 struct AREASAVE_s;
 extern AREASAVE_s *Game_AreaSave;
 extern f32 CoinTotalScale;
-extern nuvec_s g_unk00911444;
 extern u8 LevLock[];
 extern f32 LevTime[];
 i32 TriggerAutoSave(void);
@@ -4162,12 +4374,6 @@ done:
 
 extern u8 g_unk009ad3d2;
 extern i32 g_unk00aab2e0;
-extern f32 *HubAreaPanelX;
-extern f32 g_unk009139b4[];
-extern f32 g_unk009139cc[];
-extern f32 g_unk00913984[];
-extern f32 g_unk0091399c[];
-extern f32 g_unk0091141c;
 extern i32 g_unk009c26f4;
 extern i32 g_unk009b5598;
 extern f32 LevTime[16];
@@ -4294,15 +4500,10 @@ void FUN_005f5500(void);
 void FUN_004f59a0(char *world);
 struct vufnt_s;
 extern "C" vufnt_s *QFont3DZ;
-extern i32 g_unk009139f4;
-extern f32 g_unk009139f8;
 extern f32 g_unk009c26dc;
 extern u16 g_unk009ad3c4;
 extern i32 HubCompletionPoints;
 extern f32 g_unk009ad3d4;
-extern nuvec_s g_unk0091140c;
-extern u32 g_unk00913a00;
-extern u32 g_unk009139fc;
 extern u8 g_unk009c2744;
 
 // from lb1 batman/hub_unk.cpp
@@ -4310,15 +4511,10 @@ void FUN_005f5500(void);
 void FUN_004f59a0(char *world);
 struct vufnt_s;
 extern "C" vufnt_s *QFont3DZ;
-extern i32 g_unk009139f4;
-extern f32 g_unk009139f8;
 extern f32 g_unk009c26dc;
 extern u16 g_unk009ad3c4;
 extern i32 HubCompletionPoints;
 extern f32 g_unk009ad3d4;
-extern nuvec_s g_unk0091140c;
-extern u32 g_unk00913a00;
-extern u32 g_unk009139fc;
 extern u8 g_unk009c2744;
 
 // from lb1 batman/hub_unk.cpp
@@ -4326,15 +4522,10 @@ void FUN_005f5500(void);
 void FUN_004f59a0(char *world);
 struct vufnt_s;
 extern "C" vufnt_s *QFont3DZ;
-extern i32 g_unk009139f4;
-extern f32 g_unk009139f8;
 extern f32 g_unk009c26dc;
 extern u16 g_unk009ad3c4;
 extern i32 HubCompletionPoints;
 extern f32 g_unk009ad3d4;
-extern nuvec_s g_unk0091140c;
-extern u32 g_unk00913a00;
-extern u32 g_unk009139fc;
 extern u8 g_unk009c2744;
 
 // from lb1 batman/hub_unk.cpp
@@ -4664,18 +4855,15 @@ AIANTINODE *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
 
 extern f32 *g_unk009c9718;
 void EnableShadowMapRendering(i32 enable);
-extern f32 HubMiniKitViewerStep;
 extern f32 g_unk00966860;
 void FUN_0063e330(void *position, f32 scale, void *set, void *buf);
 extern i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *matrix);
 extern "C" void NuSpecialGetBounds(nuhspecial_s *special, nuvec_s *min, nuvec_s *max);
-extern f32 HubMiniKitViewerReflectY;
 extern TERRSURFACE_s SurfaceTypes[32];
 i32 MatrixReflection(numtx_s *matrix, i32 axis, f32 plane, f32 override_plane, numtx_s *out);
 extern "C" void NuRndrStartReflectionRender(i32 value);
 extern "C" void NuRndrEndReflectionRender(void);
 extern i32 g_unk00964e54;
-extern f32 HubMiniKitViewerBaseY;
 i32 NuSpecialDrawAtAlpha(nuhspecial_s *handle, numtx_s *matrix, f32 alpha);
 char *FUN_0049d190(i32 area, i32 mode);
 extern nuvec_s g_unk0093ea74;
@@ -4708,7 +4896,6 @@ extern i32 g_unk009cae58;
 extern f32 g_unk009cae5c;
 extern i16 g_unk009cd710;
 void Unk004ecb50();
-extern f32 g_unk00911418;
 extern f32 g_unk0093ea10;
 typedef struct MISSIONSYS_s MISSIONSYS;
 extern MISSIONSYS *MissionSys;
@@ -4881,7 +5068,6 @@ i32 FUN_004a1380(AIPACKET_s *packet, GameObject_s *object) {
 extern i32 g_unk00933c5c;
 extern i32 g_unk00933c60;
 extern i32 g_unk00933c64;
-extern f32 g_unk009142ac;
 
 i32 FUN_004a1790(void *system, void *packet, GameObject_s *object) {
     char *owner = UAT(object, 0, char *);
@@ -4933,8 +5119,6 @@ i32 FUN_004a1d30(void *system, void *packet, GameObject_s *object) {
 enum { AIJUMP_NONE, AIJUMP_APPROACH, AIJUMP_BACK_UP, AIJUMP_RUN_UP, AIJUMP_TAKE_OFF, AIJUMP_JUMP };
 
 extern f32 g_unk0090d50c;
-extern f32 g_unk009142b0;
-extern f32 g_unk009142b4;
 extern "C" f32 ai_moveradius;
 extern i32 g_unk00933c0c;
 struct BugPitCyl;
@@ -5428,7 +5612,6 @@ i32 FUN_004a2f40(void *system, Packet00411d90 *packet, Object00412f80 *object) {
     return 0;
 }
 
-extern f32 g_unk009142c8;
 #define STOP004a3080(packet, p2)                                                                                                           \
     {                                                                                                                                      \
         (packet)->movement_stopping_distance = 0.0f;                                                                                       \
@@ -5448,11 +5631,7 @@ extern i32 g_unk00933c0c;
 struct BugPitCyl;
 i32 BugPitPosInCylinder(nuvec_s *pos, BugPitCyl *cyl);
 i32 StartBigJump(GameObject_s *, nuvec_s *, i32, f32, f32, i32, i32);
-extern f32 g_unk009142b8;
 extern "C" void SetSpecialMove(UnkAIResetView *o, u32 a, u32 b, u8 c);
-extern i32 g_unk009142c4;
-extern f32 g_unk009142bc;
-extern f32 g_unk009142c0;
 i32 FUN_004a1dd0(void *self, void *p2, void *p3);
 
 // from lb1 legogame/unk_004117f0.cpp
@@ -5584,7 +5763,25 @@ struct SpecialMoveStart {
     i32 (*start)(Packet00411d90 *packet, void *object, void *arg);
 };
 
-extern SpecialMoveStart g_unk00914300[];
+i32 FUN_004a13b0(Packet00411d90 *, void *, void *);
+
+SpecialMoveStart g_unk00914300[10] = {{2048, FUN_004a3430},
+                                      {8195, (i32(*)(Packet00411d90 *, void *, void *))FUN_004a1dd0},
+                                      {8, FUN_004a13b0},
+                                      {16, (i32(*)(Packet00411d90 *, void *, void *))FUN_004a0f90},
+                                      {4, (i32(*)(Packet00411d90 *, void *, void *))FUN_004a2880},
+                                      {0x20000000, (i32(*)(Packet00411d90 *, void *, void *))FUN_004a29f0},
+                                      {1024, (i32(*)(Packet00411d90 *, void *, void *))FUN_004a2c50},
+                                      {4096, FUN_004a34d0},
+                                      {0x4000, (i32(*)(Packet00411d90 *, void *, void *))FUN_004a3520},
+                                      {0}};
+f32 g_unk00914350 = 10.0f;
+f32 g_unk00914354 = 5.0f;
+i32 g_unk00914358 = 30;
+i32 g_unk0091435c = 60;
+char *g_unk00914454[8] = {"MAINROOM", "LIBRARY", "THEATRE", "OFFICE", "CLASSROOM", "GARDEN", "MAILROOM", "HALL"};
+i32 g_unk00914474[9] = {-1, 2, 4, 8, 16, -1, 64, -1, 256};
+
 extern f32 drop_back_in_timer;
 
 // from lb1 batman/unk_004117f0.cpp
@@ -5625,7 +5822,6 @@ void FUN_004a4870(WORLDINFO_s *world) {
     LevGizObst[0] = GizObstacle_FindByName(*(GIZOBSTACLESYS_s **)((char *)world + 0x4780), "BandDoor_Open");
 }
 
-extern i32 (*g_unk009142d0[])(void *, void *, GameObject_s *);
 extern f32 FRAMETIME;
 
 // from lb1 batman/unk_004117f0.cpp
@@ -5920,9 +6116,6 @@ void SleepDartWake(GameObject_s *object) {
 void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
 extern "C" void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *pos, i32 count, f32 time, i32 a, i32 b, i32 c);
 void FUN_00437b50(GameObject_s *object, f32 time, i32 flags);
-extern f32 g_unk00914354;
-extern i32 g_unk00914358;
-extern i32 g_unk0091435c;
 extern f32 FRAMETIME;
 
 void SleepDartUpdate(GameObject_s *object) {
@@ -5942,8 +6135,6 @@ void SleepDartUpdate(GameObject_s *object) {
 }
 
 extern "C" i32 qrand(void);
-extern f32 g_unk00914350;
-extern f32 g_unk009142fc;
 
 void SleepDartHit(GameObject_s *object, GameObject_s *other) {
     if (object == other || object == 0 || UAT(object, 0x24c, i8) != -1 || !(UAT(object, 0x1f8, u32) & 0x10005)) {
@@ -6004,7 +6195,6 @@ extern "C" AIPATH_s *AISysFindPath(AISYS_s *sys, char *name);
 extern "C" AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
 extern "C" GIZAIMESSAGESYS_s *gizaimessagesys;
 extern "C" GIZAIMESSAGE_s *SetGizAIMessage(GIZAIMESSAGESYS_s *sys, char const *name, f32 value, GIZAIMESSAGE_s *out);
-extern char *g_unk00914454[8];
 
 void FUN_004a4610(WORLDINFO_s *world) {
     char name[32];
@@ -6415,7 +6605,6 @@ static void BandGetFreeCharacters(i16 *list) {
 
 u32 NuRandInt(void);
 extern u32 g_unk009ace85c;
-extern i32 g_unk00914474[9];
 i32 FUN_006018e0(u32 mask, i32 id);
 
 static i32 BandPickCharacter(i16 *list) {
@@ -6598,7 +6787,6 @@ f32 Condition_BandDoor(AISYS_s *sys, void *process, AIPACKET_s *packet, char *na
     return 0.0f;
 }
 
-extern char *g_unk00914454[8];
 extern "C" i32 NuStrICmp(const char *a, const char *b);
 
 i32 FUN_004a50e0(char *a, char *name) {

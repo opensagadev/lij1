@@ -7,6 +7,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+u8 g_unk00933dc4 = 4;
+f32 TOGGLEHOLDTIME = 1.0f;
 GAMEOBJECT *player = 0;
 
 i32 MovingBackwards(GAMEOBJECT *object) {

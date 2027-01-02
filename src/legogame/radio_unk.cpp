@@ -10,6 +10,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00918ea8 = 0.5f;
+f32 g_unk00918eac = 0.1f;
 
 typedef struct RADIOBLOWUP_s {
     numtx_s transform; // 0x00
@@ -35,8 +37,6 @@ struct GIZMOBLOWUP_s;
 
 extern "C" void GizmoBlowupUpdateMatrix(GIZMOBLOWUP_s *blowup);
 extern "C" f32 FRAMETIME;
-extern f32 g_unk00918ea8; // radio pulse period
-extern f32 g_unk00918eac; // radio pulse scale
 
 extern "C" numtx_s *NuSpecialGetDrawMtx(NUHSPECIAL *sp);
 

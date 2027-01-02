@@ -12,6 +12,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk009396d4 = 4;
 
 /* Vehicle models a traffic system and one animation can name (TRAFFICANIMSYS_s.vehicles, TRAFFICANIM_s.vehicle_indices). */
 enum traffic_limits { TRAFFIC_MAX_VEHICLES = 16 };
@@ -333,7 +334,6 @@ i32 FUN_0062dad0(Unk659c10Obj *o, i32 *out_angle, i32 *out_type, i32 *out_diff, 
 
 i32 FUN_0062dad0(Unk659c10Obj *obj, i32 *out_angle, i32 *out_type, i32 *out_diff, i32 force);
 extern i32 g_unk00933c34;
-extern i32 g_unk009396d4;
 
 static f32 NuSinApprox(i32 angle) {
     f32 x;

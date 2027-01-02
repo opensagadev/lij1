@@ -14,6 +14,13 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern u8 g_nutex_unresolved_bits[];
+i32 g_unk00972d90 = 1065353216;
+i32 g_unk00972d94 = 1065353216;
+i32 g_unk00972d98 = 1065353216;
+f32 g_unk00972d9c = 0.26666668f;
+f32 g_unk00972da0 = 0.7f;
+int g_nutex_unresolved_tid = -1;
 
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\nutex_pc.cpp"
@@ -1909,8 +1916,6 @@ void NuTexUnk006bce70() {
 }
 
 int NuTexCreateNative(NuTex *tex);
-extern int g_nutex_unresolved_tid; // initialised to -1
-extern unsigned char g_nutex_unresolved_bits[];
 
 int NuTexGetUnresolvedTextureTIDPS() {
     if (g_nutex_unresolved_tid == -1) {
@@ -2283,8 +2288,6 @@ struct WaterMaterial {
 extern WaterMaterial *g_nutex_029ddcbc;
 extern i32 g_nutex_029ddcc0;
 extern i32 g_unk00ad4e98;
-extern f32 g_unk00972d9c;
-extern f32 g_unk00972da0;
 extern NUVEC4 g_unk029be910[32];
 extern "C" NUMTX CameraMtx;
 
