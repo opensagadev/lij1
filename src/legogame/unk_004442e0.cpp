@@ -31,7 +31,7 @@ extern "C" {
 }
 f32 g_unk0090d504 = 2.0f;
 f32 g_unk0090d508 = 1.0f;
-f32 g_unk0090d50c = 0.1f;
+f32 jump_stuck_time = 0.1f;
 f32 draw_attention_distance = 2.0f;
 static f32 g_unk0090d514 = 0.2f;
 f32 g_unk0090d518 = -0.7f;
@@ -39,10 +39,7 @@ f32 g_unk0090d51c = 0.5f;
 f32 g_unk0090d520 = 1.0f;
 char *g_unk0090d524[7] = {"Batman", "Robin", "Glide_Pack"};
 f32 g_unk0090d614 = 0.5f;
-char AIProcessor_OutputName[92] = {'P', 'r', 'o', 'c', 'e', 's', 's', 'i', 'n', 'g', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   0,   0,   0,
-                                   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   0,   0,   0,
-                                   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   0,   0,   0,
-                                   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0, -92, -31, -127};
+char AIProcessor_OutputName[64] = "Processing";
 i32 g_unk0090d674 = -1;
 i32 g_unk0090d678 = -1;
 extern "C" {
@@ -5738,7 +5735,6 @@ extern u32 g_unk00aab1dc;
 extern i32 g_unk00933c0c;
 extern u32 LEGO_AIPATHCNX_VARIANT_FLAG1;
 extern u32 g_unk00aab1e0;
-extern f32 jump_stuck_time;
 extern "C" u32 GAMEPAD_ACTION;
 void FUN_005b29e0(GameObject_s *object, i32 direction, i32 sound);
 extern u32 LEGO_AIPATHCNX_JUMP;

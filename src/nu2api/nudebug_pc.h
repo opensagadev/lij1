@@ -8,7 +8,7 @@ extern "C" {
     extern char PCNativeDebugFormatBuffer[];
     extern char PCNativeDebugOutputBuffer[];
     extern const char PCNativeDebugPrefix[];
-    void PCNativeErrorHook(char *text);
+    void PCNativeErrorHook(...);
 #ifdef __cplusplus
 }
 #endif

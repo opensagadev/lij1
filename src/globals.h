@@ -34,6 +34,9 @@ typedef struct terrain_layer_s { // size 0xc
     u32 unknown_08;              // 0x8
 } TERRAIN_LAYER;
 
+extern f32 MiniKitScale;
+extern TIMER ChallengeTimer;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -47,7 +50,6 @@ extern "C" {
     extern i32 (*MatrixReflection_CanOverrideFn)(void);
     extern f32 PUNCHGAP;
     extern f32 PUNCHCHARGAP;
-    extern f32 MiniKitScale;
     extern f32 STATSPOSY;
     extern f32 AreaPickupGravity;
     extern f32 PANEL_COINX;
@@ -209,7 +211,6 @@ extern "C" {
     extern i32 PauseMenus_Align;
     extern f32 PauseMenus_X;
     extern TIMER SuperStoryTimer;
-    extern TIMER ChallengeTimer;
     extern i32 radios_playing;
     extern struct EPISODESAVE_s *Game_EpisodeSave;
     extern void *newmode_cutinfo;

@@ -35,12 +35,12 @@ struct __declspec(align(16)) VuVec : NUVEC4 { // size 0x10
     VuVec &operator=(const VuVec &other);
     f32 Length();
     void SetOrigin();
-    void SetUnitX();
+    void Abs();
     void SetUnitY();
     void SetUnitZ();
     f32 &Component(i32 index);
     VuVec DividedBy(f32 value) const;
-    f32 DotPc(const VuVec &other) const;
+    void Transform(f32 *matrix);
     VuVec &operator*=(f32 scale);
     VuVec &operator/=(f32 scale);
     VuVec &operator+=(const VuVec &other);

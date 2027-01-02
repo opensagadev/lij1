@@ -8,9 +8,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-const char *g_unk0096c0b0[24] = {"undefined", "float",     "float",     "float2",    "float3",      "float4",  "float3x3", "float4x4",
-                                 "half",      "half",      "half2",     "half3",     "half4",       "half3x3", "half4x4",  "bool",
-                                 "int",       "sampler1D", "sampler2D", "sampler3D", "samplerCUBE", "hook"};
+extern const char *g_unk0096c0b0[]; // name per type
 
 struct ShaderConditionNode {
     ShaderConditionNode *left;
@@ -43,14 +41,6 @@ struct PreInterpretorEntry {
     }
 };
 
-// ShaderCompilerBufferAllocator as the original sees it here: a ctor defined
-// elsewhere, so it may throw.
-struct Unk671200View {
-    Unk671200View(VirtualStackAllocator &memory, i32 size);
-    ~Unk671200View();
-    u32 pad[4];
-};
-
 class PreInterpretor {
   public:
     PreInterpretor(VirtualStackAllocator &alloc, i32 lang);
@@ -70,7 +60,7 @@ class PreInterpretor {
     char padA6C[4];
     i32 fa70, fa74;
     const char *fa78;
-    Unk671200View buf;
+    ShaderCompilerBufferAllocator buf;
     i32 fa8c;
 };
 
@@ -236,9 +226,9 @@ struct Unk670c80Uniform {
     char pad0[0x14];
     i32 register_index; // 0x14
 };
-struct shader_uniform_record_s;
+struct ShaderUniformRecord;
 
-shader_uniform_record_s *NuShaderUniformGetByString(const char *name);
+ShaderUniformRecord *NuShaderUniformGetByString(const char *name);
 
 class Unk670c80Interp {
   public:
@@ -806,96 +796,4 @@ void Unk670c80Interp::Expand(Unk670ef0Node *node, Unk670c80Out *out) {
         node = node->next;
     }
     active_output = saved_output;
-}
-
-// from lb1 nu2api/nu3d/unk_0066fa90.cpp
-__declspec(noinline) ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(VirtualStackAllocator &memory, i32 size) {
-    i32 s = size;
-    i32 align = (s < 0x10) ? s : 0x10;
-    u32 p = ((u32)memory.cursor + align - 1) & ~(align - 1);
-    memory.cursor = (u8 *)(p + s);
-    data = (char *)p;
-    capacity = s;
-    length = 0;
-    owns_memory = 0;
-}
-
-ShaderCompilerBufferAllocator::~ShaderCompilerBufferAllocator() {
-    if (data != NULL && owns_memory) {
-        ::operator delete(data);
-        data = NULL;
-    }
-}
-
-ShaderCompilerBufferAllocator::ShaderCompilerBufferAllocator(i32 size, bool owns) {
-    data = (char *)::operator new(size);
-    capacity = size;
-    owns_memory = owns;
-    length = 0;
-}
-
-char *ShaderCompilerBufferAllocator::CopyTerminated() {
-    char *copy = (char *)::operator new(length + 1);
-    memcpy(copy, data, length);
-    copy[length] = 0;
-    return copy;
-}
-
-void ShaderCompilerBufferAllocator::Resize(i32 size) {
-    char *memory = (char *)::operator new(size);
-    i32 copied = length < size ? length : size;
-    memcpy(memory, data, copied);
-    ::operator delete(data);
-    data = memory;
-    capacity = size;
-    if (length > size) {
-        length = size;
-    }
-}
-
-void ShaderCompilerBufferAllocator::AppendBytes(const char *source, i32 count) {
-    if (length + count > capacity) {
-        Resize((3 * (length + count)) / 2);
-    }
-    strncpy(data + length, source, count);
-    length += count;
-}
-
-i32 ShaderCompilerBufferAllocator::Find(const char *text, i32 start) {
-    const char *match = text;
-    char *cursor = data + start;
-    for (; start < length; ++start, ++cursor) {
-        if (*match == 0) {
-            return start - (match - text);
-        }
-        if (*cursor != *match) {
-            if (match != text) {
-                match = text;
-            }
-        } else {
-            ++match;
-        }
-    }
-    return -1;
-}
-
-bool ShaderCompilerBufferAllocator::MatchesAt(i32 start, const char *text) {
-    char *cursor = data + start;
-    for (; start < length && *text != 0; ++start, ++cursor, ++text) {
-        if (*cursor != *text) {
-            return false;
-        }
-    }
-    return true;
-}
-
-void ShaderCompilerBufferAllocator::OverwriteText(i32 start, const char *text) {
-    char *cursor = data + start;
-    for (; start < length && *text != 0; ++start, ++cursor, ++text) {
-        *cursor = *text;
-    }
-}
-
-void ShaderCompilerBufferAllocator::WriteBytes(i32 offset, const void *source, i32 count) {
-    memcpy(data + offset, source, count);
 }
