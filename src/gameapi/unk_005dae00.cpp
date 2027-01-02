@@ -9,6 +9,10 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+f32 Unk_InlineUser_005dadd0(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 typedef struct nugscn_s NUGSCN;
 
 #include "lb1/legogame/leveldata_unk.h"

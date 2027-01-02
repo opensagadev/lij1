@@ -1563,7 +1563,7 @@ extern i32 ChallengeMode;
 void SuperCounter_CreateAIMessages(i32 area, i32 level, u8 *counter, u16 *save, i32 n);
 extern u8 *g_unk00aab334;
 void Mission_Clear(MISSIONSYS_s *ms);
-i32 FUN_00594d00(i32 force);
+void ResetCharacterBuffer(i32 force);
 extern i32 g_unk00915ee4;
 void FUN_004aa460(void);
 extern "C" void FixUpLayers(void);
@@ -1843,7 +1843,7 @@ extern "C" i32 NuMain(i32 argc, char **argv) {
             ChallengeMode = 0;
             Mission_Clear(0);
         }
-        FUN_00594d00(0);
+        ResetCharacterBuffer(0);
         memset(Player, 0, sizeof(Player));
         if (g_unk00915ee4 != -1 && characterbuffer_ptr.addr == characterbuffer_base.addr) {
             FUN_0064eb00(g_unk00915eb4[g_unk00915ee4].name, &characterbuffer_ptr, &characterbuffer_end.void_ptr, g_unk00a90c2c, 0,

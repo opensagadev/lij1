@@ -1954,10 +1954,12 @@ void FUN_005146f0(GameObject_s *obj, i32 pressed, i32 held, f32 delay) {
     i32 sides = (obj->p54->p24->flags148 >> 21) & 1;
     WORLDINFO_s *world = WorldInfo_CurrentlyActive();
     i32 id = Rail_GetRailId(world->rail_sys, obj);
+    RAILCREATURE_s *rail = NULL;
     ANIMPACKET_s packet = {0.0f};
-    RAILCREATURE_s *rail;
     f32 duration;
-    rail = id != -1 ? &world->rail_sys->creatures[id] : NULL;
+    if (id != -1) {
+        rail = &world->rail_sys->creatures[id];
+    }
     duration = 3.0f;
     if (rail == NULL || obj->attack_override == 7) {
         return;
@@ -1966,11 +1968,11 @@ void FUN_005146f0(GameObject_s *obj, i32 pressed, i32 held, f32 delay) {
         MINIANIMPACKET_s *mini;
         f32 *time;
         if (rail->character_ids[1] != -1) {
+            AnimPacket_MiniToFull(&rail->mini_anims[1], &packet);
             mini = &rail->mini_anims[1];
-            AnimPacket_MiniToFull(mini, &packet);
         } else {
+            AnimPacket_MiniToFull(&rail->mini_anims[0], &packet);
             mini = &rail->mini_anims[0];
-            AnimPacket_MiniToFull(mini, &packet);
         }
         time = AnimPlaying(&packet, obj->s9d0, 1, 0);
         if (time == NULL) {
@@ -2089,7 +2091,9 @@ void FUN_005146f0(GameObject_s *obj, i32 pressed, i32 held, f32 delay) {
             obj->weapon_out = 1;
             SetWeaponOut(obj);
         } else {
-            obj->weapon_out = (obj->flags130c & 0x40000) || obj->weapon_scale_state == 1;
+            u32 flags = obj->flags130c;
+            i32 out = (flags & 0x40000) || obj->weapon_scale_state == 1;
+            obj->flags130c = (out << 31) | (flags & 0x7fffffff);
             SetWeaponIn(obj);
         }
         return;
@@ -2179,7 +2183,9 @@ void FUN_005146f0(GameObject_s *obj, i32 pressed, i32 held, f32 delay) {
                     obj->weapon_out = 1;
                     SetWeaponOut(obj);
                 } else {
-                    obj->weapon_out = (obj->flags130c & 0x40000) || obj->weapon_scale_state == 1;
+                    u32 flags = obj->flags130c;
+                    i32 out = (flags & 0x40000) || obj->weapon_scale_state == 1;
+                    obj->flags130c = (out << 31) | (flags & 0x7fffffff);
                     SetWeaponIn(obj);
                 }
             }

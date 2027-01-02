@@ -89,6 +89,16 @@ void Cheats_SetFlags(void) {
 }
 
 // from lb1 gameapi/cheats_unk.cpp
+extern "C" void Cheats_TurnOff(i32 only_powerups) {
+    for (i32 i = 0; i < CheatSystem->cheats_count; i++) {
+        if (only_powerups == 0 || (CheatSystem->cheats[i].cheat->flags & 0x200000) || (CheatSystem->cheats[i].cheat->flags & 0x2000000)) {
+            CheatSystem->cheats[i].enabled = 0;
+        }
+    }
+    Cheats_SetFlags();
+}
+
+// from lb1 gameapi/cheats_unk.cpp
 u32 Cheats_CheckFlags(u32 flags) {
     return CheatSystem->flags & flags;
 }

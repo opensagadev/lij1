@@ -1325,3 +1325,101 @@ extern "C" void GizSpinner_ResetAll(WORLDINFO *world, void *unused, SpinnerProgr
     }
     GizSpinners_Update(world, NULL, FRAMETIME);
 }
+
+extern f32 g_unk009c31e0;
+extern u16 g_unk009c3214;
+extern f32 g_unk009c3314;
+extern u16 g_unk009c30ec;
+extern u16 g_unk009c30f0;
+
+// from lb1 nu2api/numath/nuinline_scalar_unk.h
+static f32 NuFabs(f32 f) {
+    u32 bits = *(u32 *)&f & 0x7fffffff;
+    return *(f32 *)&bits;
+}
+
+// from lb1 gameapi/unk_005b2cc0.cpp
+extern "C" i32 *GizSpinner_GetBestBoltTarget(struct gizmoset_s *unused_set, f32 *unused_point, nuvec_s *result_position,
+                                             nuvec_s *result_velocity, void *unused, nuvec_s *position, nuvec_s *direction, f32 radius,
+                                             f32 range_squared, i32 directional, i32 unused_a, i32 bolt_id) {
+    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+    GIZMO *result = NULL;
+    nuvec_s target_position = v000;
+    nuvec_s aim = *direction;
+    if (world->spinners == NULL) {
+        return NULL;
+    }
+    f32 best_alignment = 0.0f;
+    nuvec_s minimum;
+    nuvec_s maximum;
+    minimum.x = position->x - radius;
+    minimum.z = position->z - radius;
+    maximum.x = position->x + radius;
+    maximum.z = position->z + radius;
+    i32 index = 0;
+    GIZMOSET *set = &world->gizmo_sys->sets[spinner_gizmotype_id];
+    for (; index < set->count; ++index, set = &world->gizmo_sys->sets[spinner_gizmotype_id]) {
+        GIZMO *gizmo = &set->gizmos[index];
+        SPINNER *spinner = (SPINNER *)&world->spinners[index];
+        if (((spinner->uflagsaa == 0) & 1) || (spinner->uflagsaa & 0x26) != 0 || (spinner->flags84 & 8) != 0 ||
+            spinner->position.x < minimum.x || spinner->position.x > maximum.x || spinner->position.z < minimum.z ||
+            spinner->position.z > maximum.z) {
+            continue;
+        }
+        target_position.y = spinner->position.y + spinner->f98;
+        u16 step = spinner->type != 0 ? (u16)(0x10000 / spinner->type) : (u16)0x4000;
+        u16 angle = (u16)(spinner->s8c + spinner->s82 + spinner->s7c + 0x8000);
+        u16 tangent_angle = (u16)(angle + 0x4000);
+        for (i32 arm = 0; arm < spinner->type; ++arm, angle += step, tangent_angle += step) {
+            target_position.x = spinner->position.x + NuSinApprox(angle) * spinner->f94;
+            target_position.z = spinner->position.z + NuCosApprox(angle) * spinner->f94;
+            nuvec_s tangent;
+            tangent.x = NuSinApprox(tangent_angle);
+            tangent.z = NuCosApprox(tangent_angle);
+            nuvec_s facing;
+            f32 alignment;
+            if (directional == 0) {
+                NuVecRotateY(&facing, &v001, NuAtan2D(spinner->position.x - position->x, spinner->position.z - position->z));
+                alignment = NuFabs(facing.z * tangent.z + facing.x * tangent.x);
+            } else {
+                alignment = NuFabs(direction->z * tangent.z + direction->x * tangent.x);
+            }
+            if (!(alignment > NuSinApprox(0x6000))) {
+                continue;
+            }
+            nuvec_s delta;
+            f32 distance = NuVecDistSqr(&target_position, position, &delta);
+            if (!(distance < range_squared)) {
+                continue;
+            }
+            if (directional == 0) {
+                NuVecRotateY(&aim, &v001, NuAtan2D(target_position.x - position->x, target_position.z - position->z));
+            } else {
+                aim = *direction;
+            }
+            NuVecNorm(&delta, &delta);
+            f32 dot = NuVecDot(&delta, &aim);
+            u16 target_angle;
+            if (distance < g_unk009c31e0 && directional != 0) {
+                target_angle = g_unk009c3214;
+            } else if (g_unk009c3314 > distance) {
+                target_angle = g_unk009c30ec;
+            } else {
+                target_angle = g_unk009c30f0;
+            }
+            if (!(dot > NuCosApprox(target_angle))) {
+                continue;
+            }
+            NuVecRotateY(&delta, &v001, NuAtan2D(target_position.x - position->x, target_position.z - position->z));
+            alignment = delta.x * aim.x + delta.z * aim.z;
+            if (!(alignment > best_alignment)) {
+                continue;
+            }
+            best_alignment = alignment;
+            *result_velocity = v000;
+            *result_position = target_position;
+            result = gizmo;
+        }
+    }
+    return (i32 *)result;
+}

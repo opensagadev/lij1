@@ -132,6 +132,50 @@ i32 Tag_FindGameObject_TOGGLE(char *obj) {
     return -1;
 }
 
+extern i32 g_unk00933d04;
+extern "C" char *Player[];
+extern i32 g_unk00933d08;
+
+// from lb1 gameapi/unk_00637620.cpp
+char *Tag_FindGameObject_TRANSFER(GameObject_s *me) {
+    f32 best_distance;
+    if (g_unk00933d04 != -1 && me->b9db == g_unk00933d04) {
+        best_distance = 1.2f * 1.2f;
+    } else {
+        best_distance = 0.7f * 0.7f;
+    }
+    GameObject_s *best = NULL;
+    i32 count;
+    if (g_unk00938244 == 3) {
+        count = HIGHGAMEOBJECT;
+    } else {
+        count = 8;
+    }
+    for (i32 i = 0; i < count; i++) {
+        GameObject_s *object;
+        if (g_unk00938244 == 3) {
+            object = &Obj[i];
+        } else {
+            object = ((GameObject_s **)Player)[i];
+        }
+        if (object != NULL && (object->flags1fc & 1) && (object->flags1fc & 0x1000) && object != me && object->b257 == 0 &&
+            !(*((u8 *)object + 0x9d5) & 2) && (g_unk00933d04 == -1 || object->b9db != g_unk00933d04) &&
+            (g_unk00933d08 == -1 || object->b9db != g_unk00933d08) && !(CInfo[object->b9db].flags & 0x8800ULL) &&
+            !(object->flags1414 & 0x4)) {
+            nuvec_s delta;
+            f32 distance = NuVecDistSqr(&me->position, &object->position, &delta);
+            if (distance < best_distance) {
+                NuVecRotateY(&delta, &delta, -me->u246);
+                if (delta.z < 0.0f) {
+                    best_distance = distance;
+                    best = object;
+                }
+            }
+        }
+    }
+    return (char *)best;
+}
+
 extern i32 g_unk0096058c;
 extern f32 g_unk00965488;
 extern i32 g_unk00965484;

@@ -8,8 +8,14 @@
 
 #include <stddef.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "lb1/nu2api/numath/nutrig_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+
+f32 Unk_InlineUser_005db830(i32 angle) {
+    return NuCosApprox(angle);
+}
+
 i32 g_unk00935334 = -1;
 extern char **PDebNameList;
 extern "C" i32 part_debris_count;

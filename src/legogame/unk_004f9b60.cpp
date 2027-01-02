@@ -1051,6 +1051,44 @@ i32 FUN_004fd460(void *system, void *packet, GameObject_s *object) {
 }
 
 i32 FUN_00447e80(GameObject_s *object, AIPATHNODE_s *node, i32 tightrope, i32 (*callback)(GameObject_s *));
+
+i32 FUN_004fd500(AIPACKET_s *packet, GameObject_s *object) {
+    GameObject_s *owner = object->objptr;
+    AIPATHNODE_s *to = &packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction == 0]];
+    AIPATHNODE_s *from = &packet->path_info.path->nodes[packet->path_info.connection->node_indices[packet->path_info.direction]];
+    nuvec_s offset;
+    f32 distance;
+    if ((packet->path_info.connection->traversal_flags[packet->path_info.direction] & 0x800) != 0) {
+        offset.x = to->position.x - from->position.x;
+        offset.y = 0.0f;
+        offset.z = to->position.z - from->position.z;
+        f32 radius = from->radius - packet->mover_height;
+        if (radius < 0.0f) {
+            radius = 0.0f;
+        }
+        NuVecScale(&offset, &offset, radius / packet->path_info.connection->horizontal_distance);
+        NuVecAdd(&packet->movement_destination, &from->position, &offset);
+        packet->movement_stopping_distance = 0.0f;
+        packet->movement_event_flags |= 0x800000;
+        object->collision_priority |= 0x2000;
+        return 1;
+    }
+    if (packet->pos14c.y >= to->min_height &&
+        (distance = NuVecXZDistSqr(&object->position, &to->position, &offset)) >= to->radius_squared &&
+        FUN_00447e80(owner, to, 0, 0) == 0) {
+        packet->path_update_flag = 0;
+        SetSpecialMove(owner, to, from, 0);
+        ((GAMEPAD_s *)owner->p112c)->buttons_held |= GAMEPAD_JUMP;
+        ((GAMEPAD_s *)owner->p112c)->buttons_pressed |= GAMEPAD_JUMP;
+        packet->movement_destination = (*(AIPATHNODE_s **)packet->pad188)->position;
+        packet->movement_stopping_distance = 0.0f;
+        object->collision_priority |= 0x2000;
+        return 1;
+    }
+    return 0;
+}
+
+i32 FUN_00447e80(GameObject_s *object, AIPATHNODE_s *node, i32 tightrope, i32 (*callback)(GameObject_s *));
 extern "C" u32 GAMEPAD_SPECIAL;
 void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 b, f32 time);
 

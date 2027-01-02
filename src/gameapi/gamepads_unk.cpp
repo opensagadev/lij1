@@ -76,6 +76,41 @@ void SetupWorldBuffers(i32 size, i32 mode) {
     }
 }
 
+struct CharacterBufferView {
+    u8 pad0[0xc];
+    i32 f0c;
+    i32 f10;
+    u8 pad14[0x28 - 0x14];
+    i32 f28;
+    i32 f2c;
+    i32 f30;
+};
+
+extern i32 g_unk00935f14;
+extern i32 g_unk00acc650;
+extern "C" CharacterBufferView *apicharsys;
+
+void ResetCharacterBuffer(i32 force) {
+    if (force == 0 && g_unk00935f14 != -1 && g_unk00935f14 == g_unk00acc650) {
+        return;
+    }
+    characterbuffer_ptr.addr = characterbuffer_base.addr;
+    i32 size = CHARACTERBUFFERSIZE;
+    if (size <= 0x100000) {
+        size = 0x100000;
+    }
+    if (characterbuffer_end.addr - characterbuffer_base.addr != size) {
+        characterbuffer_end.addr = size + characterbuffer_base.addr;
+        g_wi0_start = characterbuffer_end.addr;
+        g_wi0_giz = characterbuffer_end.addr;
+        g_wi1_giz = g_wi1_start = g_wi0_end = ((g_wi1_end - characterbuffer_end.addr) >> 1) + characterbuffer_end.addr;
+    }
+    memset(characterbuffer_base.void_ptr, 0, characterbuffer_end.addr - characterbuffer_base.addr);
+    apicharsys->f10 = apicharsys->f0c;
+    apicharsys->f30 = apicharsys->f28;
+    apicharsys->f2c = apicharsys->f30;
+}
+
 struct Unklb1x_5a0_300Info {
     char pad0[0x24];
     char *p24;

@@ -401,10 +401,31 @@ extern i32 g_unk00933c20;
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out);
 extern i16 g_unk009349c0;
 
+struct JumpCharacterConfig {
+    u8 pad0[0x68 - 0x0];
+    f32 jump_speed; // 0x68
+    u8 pad6c[0x70 - 0x6c];
+    f32 jump_height;  // 0x70
+    f32 jump_2_speed; // 0x74
+    u8 pad78[0x7c - 0x78];
+    f32 jump_2_height; // 0x7c
+    u8 pad80[0x84 - 0x80];
+    f32 hover_time; // 0x84
+    u8 pad88[0xf0 - 0x88];
+    u32 flagsf0; // 0xf0
+    u8 padf4[0xf8 - 0xf4];
+    u32 flagsf8; // 0xf8
+    u32 flagsfc; // 0xfc
+    u8 pad100[0x1a0 - 0x100];
+    u8 hover_fall_mode; // 0x1a0
+};
+
 struct Unk_GameObject54 {
     u8 pad0[0x4 - 0x0];
     u32 model_flags; // 0x4
-    u8 pad8[0x3c - 0x8];
+    u8 pad8[0x24 - 0x8];
+    JumpCharacterConfig *game_character; // 0x24
+    u8 pad28[0x3c - 0x28];
 };
 
 // from lb1 gameapi/unk_005cf5c0.cpp
@@ -823,6 +844,690 @@ void FUN_005b6ce0(char *obj, f32 x, f32 y) {
     SelectOpponent((GameObject_s *)obj, 2.0f, 1.0f, 2, 0, (CONTEXTOPPONENT_s *)(obj + 0x994));
     if (*(u8 *)(*(char **)(obj + 0x54) + 4) & 8) {
         SetWeaponOut((GameObject_s *)obj);
+    }
+}
+
+struct WORLDINFO_s {
+    u8 pad0[0x138 - 0x0];
+    struct APIDEBRISSYS_s *debris_sys; // 0x138
+};
+
+struct GAMEPAD_s {
+    struct nupad_s *bound_pad; // 0x00
+    u32 buttons_held;          // 0x04
+    u32 buttons_pressed;       // 0x08
+    u8 pad0c[0x28 - 0xc];
+    f32 input_magnitude; // 0x28
+};
+
+struct SUIT_s {
+    u8 pad0[0xc - 0x0];
+    i32 flags14; // 0x0c
+};
+
+struct CHARCONTEXTINFO_s {
+    u8 pad0[0x8 - 0x0];
+    u64 flags; // 0x08
+};
+
+struct Object_004350d0;
+struct APIDEBRISSYS_s;
+WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+extern i16 g_unk00934a3c;
+extern i32 g_unk00933c84;
+extern i32 g_unk00933c88;
+extern i32 g_unk00933c8c;
+extern i32 g_unk00933c90;
+extern i32 g_unk00933c94;
+extern i32 (*ClimbCheckFn)(void *obj);
+extern i16 g_unk00934a9c;
+i32 Unk_AnimState(GameObject_s *c);
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+void FUN_005de430(GameObject_s *o, u8 v);
+extern i16 g_unk00934ac0;
+extern void (*g_unk00ac14f4)(GameObject_s *);
+u16 GamePad_InputAngle(GameObject_s *object, GAMEPAD_s *pad);
+extern "C" void StartHold(GameObject_s *obj);
+i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+extern "C" i32 AddGameDebrisRot(APIDEBRISSYS_s *system, i32 type, nuvec_s *position, i32 count, u16 z_rotation, u16 y_rotation);
+i32 qrand(void);
+extern i16 g_unk00934ab8;
+i32 RotDiff(u16 current, u16 target);
+extern i16 g_unk00934aa8;
+extern f32 g_unk00ac14e0;
+extern i16 g_unk00934ab0;
+extern i32 (*g_unk00ac1500)(GameObject_s *, i32);
+extern i16 g_unk00934a40;
+extern i16 g_unk00934abc;
+extern i16 g_unk009349b4;
+extern i16 g_unk00934acc;
+void UpdateLastSafePosition(GameObject_s *object);
+extern "C" u32 GAMEPAD_SPECIAL;
+extern i32 g_unk00ac14ec;
+extern i32 g_unk00933c08;
+extern "C" void FastWeaponOut(GameObject_s *object, i32 force_sound);
+extern i32 g_unk009369b8;
+extern i32 g_unk00ac14e8;
+extern i32 (*g_unk00ac1504)(GameObject_s *);
+extern i16 g_unk009349ac;
+extern i16 g_unk00934ac8;
+extern i16 g_unk00934ab4;
+extern i32 LEGOCONTEXT_TECHNO;
+u8 Technos_CheckConfigFlags(u8 flags);
+extern i32 g_unk00933c2c;
+extern i32 g_unk00933cb0;
+i32 FUN_005e68c0(GameObject_s *obj);
+extern i32 (*g_unk00ac14f0)(GameObject_s *);
+void GameCam_Blend(GAMECAMERA *camera, f32 duration, f32 curve, i32 mode);
+void FUN_00599240(char *t, char *o);
+void FUN_0062dfd0(GameObject_s *object);
+extern i32 g_unk00933c18;
+extern i32 g_unk00ac14e4;
+extern "C" void FastWeaponIn(GameObject_s *object, i32 force_sound);
+extern i16 g_unk00934ac4;
+void FUN_004350d0(Object_004350d0 *obj, nuvec_s *pos);
+f32 AnimStopFrame(CHARACTERMODEL_s *model, i32 animation);
+
+// from lb1 gameapi/unk_005cf5c0.cpp
+void FUN_005b6e90(GameObject_s *object, i32 jump_pressed, i32 jump_held, u32 animation_set, i32 action_pressed, i32 action_held,
+                  i32 hit_effect) {
+    WORLDINFO_s *world;
+    i32 player_flag;
+    i32 flip_kind;
+    i32 force_flip;
+    f32 frame;
+    if (FUN_005b6ba0((char *)object)) {
+        return;
+    }
+    if ((object->flags128c & 0x4000) != 0) {
+        return;
+    }
+    force_flip = -1;
+    world = WorldInfo_CurrentlyActive();
+    flip_kind = 0;
+    player_flag = (object->flags1fc >> 7) & 1;
+    if (player_flag != 0 || (object->flags1370 & 0x400) != 0) {
+        if (g_unk00934a44 != -1 && object->p50->animations[g_unk00934a44] != 0) {
+            flip_kind = 1;
+        } else if ((animation_set & 2) != 0 && g_unk00934a3c != -1 && object->p50->animations[g_unk00934a3c] != 0) {
+            flip_kind = 2;
+        }
+    }
+    if (object->jump_reentry_timer > 0.0f) {
+        object->jump_reentry_timer -= FRAMETIME;
+    }
+    if (object->jump_chain_timer > 0.0f) {
+        object->jump_chain_timer -= FRAMETIME;
+    }
+
+    if (object->b9db != -1 &&
+        (object->b9db == g_unk00933c80 || object->b9db == g_unk00933c84 || object->b9db == g_unk00933c88 || object->b9db == g_unk00933c8c ||
+         object->b9db == g_unk00933c90 || object->b9db == g_unk00933c94 || object->b9db == ZipUpLandCombatRollContext)) {
+        if (object->f1240 != 0.0f) {
+            object->b9db = -1;
+        }
+        if (object->b9db == g_unk00933c90 && (object->flags9e4 & 0x40) == 0) {
+            frame = AnimListFrame(object->p50, object->s9d0, 0);
+            if (frame > 0.0f) {
+                f32 *time = AnimPlaying((animpacket_s *)object->anim_packet, object->s9d0, 1, 0);
+                if (time != 0 && *time >= frame) {
+                    if ((object->p54->model_flags & 8) != 0) {
+                        FUN_005de430(object, 1);
+                    } else {
+                        Unk005b5e70((char *)object);
+                    }
+                }
+            }
+        } else if (object->b9db == ZipUpLandCombatRollContext) {
+            frame = AnimStopFrame(object->p50, object->s9d0);
+            if (frame > 0.0f) {
+                f32 *time = AnimPlaying((animpacket_s *)object->anim_packet, object->s9d0, 1, 0);
+                if (time != 0 && *time >= frame) {
+                    object->b9d9 = 1;
+                }
+            }
+        }
+        if (object->b9db == ZipUpLandCombatRollContext && object->b9d9 == 1 && object->landing_followup == 1 && object->ground_flags != 0) {
+            goto jump_takeoff;
+        }
+        if (jump_pressed != 0 && (g_unk00933c90 == -1 || object->b9db != g_unk00933c90) &&
+            (g_unk00933c94 == -1 || object->b9db != g_unk00933c94) &&
+            (ZipUpLandCombatRollContext == -1 || object->b9db != ZipUpLandCombatRollContext)) {
+            goto jump_takeoff;
+        }
+        if ((object->flags1fc & 0x80) != 0 && object->p1114->input_magnitude > 0.0f && (object->flags128c & 0x2000) == 0 &&
+            object->landing_followup == 0 && ZipUpLandCombatRollContext != -1 && object->b9db == ZipUpLandCombatRollContext &&
+            object->b9d9 == 1 && Unk_AnimState(object)) {
+            object->b9db = -1;
+            return;
+        }
+        if (object->p1114->input_magnitude > 0.0f && (object->flags128c & 0x2000) == 0 &&
+            ((object->flags1fc & 0x80) != 0 || object->b9db != g_unk00933c80 || object->s9d0 == -1 ||
+             (object->s9d0 != g_unk009349c4 && object->s9d0 != g_unk009349c8)) &&
+            (g_unk00933c90 == -1 || object->b9db != g_unk00933c90) && (g_unk00933c94 == -1 || object->b9db != g_unk00933c94) &&
+            (ZipUpLandCombatRollContext == -1 || object->b9db != ZipUpLandCombatRollContext ||
+             ((object->p54->game_character->flagsf8 & 0x200000) != 0 && !(object->b9d9 == 1 && object->landing_followup == 0)))) {
+            object->b9db = -1;
+            return;
+        }
+        if (object->b9db == ZipUpLandCombatRollContext) {
+            if (jump_pressed != 0) {
+                object->landing_followup = 1;
+            } else if (action_pressed != 0 && g_unk00934ac0 != -1 && object->p50->animations[g_unk00934ac0] != 0) {
+                object->landing_followup = 2;
+            }
+        }
+        object->f98c -= FRAMETIME;
+        if (object->f98c <= 0.0f) {
+            if (g_unk00ac14f4 != 0) {
+                g_unk00ac14f4(object);
+            }
+            if (object->b9db == ZipUpLandCombatRollContext) {
+                if (object->landing_followup == 2) {
+                    object->action_suppressed = 0;
+                    object->yaw58 = object->movement_facing_angle = object->u246 = GamePad_InputAngle(object, object->p1114);
+                    StartQuickShoot((gameobject_s *)object, g_unk00934ac0);
+                    object->quick_shoot_timer = 0.1f;
+                    return;
+                }
+                if (object->landing_followup == 1 && object->ground_flags != 0) {
+                    goto jump_takeoff;
+                }
+                object->b9db = -1;
+                return;
+            }
+            if (g_unk00933c90 != -1 && object->b9db == g_unk00933c90 && (object->flags9e4 & 0x40) == 0 &&
+                (object->p54->model_flags & 8) != 0) {
+                FUN_005de430(object, 1);
+            }
+            if ((object->b9db == g_unk00933c90 || object->b9db == g_unk00933c94) && action_held != 0) {
+                StartHold(object);
+                return;
+            }
+            object->b9db = -1;
+        } else if (object->b9db == g_unk00933c94) {
+            i32 count = ParticlesPerSecond(25.0f, FRAMETIME);
+            nuvec_s start;
+            nuvec_s end;
+            FindSlamOrigin((gameobject_s *)object, &start, &end);
+            AddGameDebrisRot(world->debris_sys, hit_effect, &start, ParticlesPerSecond(20.0f, FRAMETIME), 0, 0);
+            while (count > 0) {
+                const f32 t = (f32)((f64)qrand() * (f64)(1.0f / 65535.0f));
+                nuvec_s position;
+                position.x = (end.x - start.x) * t + start.x;
+                position.y = (end.y - start.y) * t + start.y;
+                position.z = (end.z - start.z) * t + start.z;
+                AddGameDebrisRot(world->debris_sys, hit_effect, &position, 1, 0, 0);
+                --count;
+            }
+        }
+    } else if (LEGOCONTEXT_JUMP != -1 && object->b9db == LEGOCONTEXT_JUMP) {
+        if ((object->flags9e4 & 0x2000) != 0) {
+            object->flags128c |= 0x20000;
+        }
+        if (jump_pressed != 0) {
+            object->jump_press_timer = 0.25f;
+        } else if (object->jump_press_timer > 0.0f) {
+            object->jump_press_timer -= FRAMETIME;
+        }
+        if ((object->flags1288 & 0x200000) != 0 && jump_held == 0) {
+            object->flags1288 &= ~0x200000;
+        }
+        if (object->velocity.y < 0.0f) {
+            object->airborne_collision_target = 0;
+        }
+        if (object->action_movement_state == 5 && object->jump_variant_state == 2 && object->jump_variant_timer > 0.0f) {
+            object->jump_variant_timer -= FRAMETIME;
+            if (object->jump_variant_timer <= 0.0f) {
+                object->jump_variant_state = 3;
+            }
+        }
+        object->f98c += FRAMETIME;
+        if (object->action_movement_state == 8 && (object->flags9e4 & 0x10000) == 0 && object->p50->animations[object->s9d0] != 0 &&
+            object->f98c >= object->f998 && g_unk00934ab8 != -1 && object->p50->animations[g_unk00934ab8] != 0) {
+            object->flags9e4 |= 0x10000;
+        }
+        if ((object->action_movement_state == 8 || object->action_movement_state == 2 || object->action_movement_state == 0) &&
+            object->f98c >= 2.0f && object->position.y >= object->start_position.y && object->ground_flags == 0) {
+            object->b9db = -1;
+            object->jump_reentry_timer = 0.0f;
+            object->fall_animation_timer = 0.2f;
+            return;
+        }
+
+        if ((object->action_movement_state == 5 &&
+             ((object->ground_flags & 1) != 0 || (player_flag == 0 && object->contact_count != 0 && object->jump_variant_state == 3))) ||
+            (object->action_movement_state != 5 && object->ground_flags != 0 && object->f98c >= (f64)0.1f) ||
+            ((object->action_movement_state == 4 || object->action_movement_state == 3) && object->f98c >= 2.5f)) {
+            i32 restart_jump = 0;
+            i32 no_judder = 0;
+            i32 land_sfx;
+            if (player_flag != 0) {
+                object->flags1370 |= 0x2000;
+            }
+            if (jump_held != 0 && (object->flags1288 & 0x200000) == 0 && object->action_movement_state != 3 &&
+                object->action_movement_state != 4 && object->action_movement_state != 5 && object->action_movement_state != 8) {
+                if ((object->action_movement_state == 1 && object->p1114->input_magnitude > 0.0f && (object->flags1288 & 0x400000) != 0 &&
+                     abs(RotDiff(object->movement_facing_angle, object->current_input_angle)) > 0x6aaa) ||
+                    (object->action_movement_state == 2 && object->p1114->input_magnitude > 0.0f && (object->flags1288 & 0x400000) != 0 &&
+                     abs(RotDiff(object->movement_facing_angle, object->current_input_angle)) < 0x1555)) {
+                    force_flip = 1;
+                }
+                restart_jump = 1;
+            }
+            land_sfx = 0;
+            if (object->action_movement_state == 3) {
+                if (g_unk00933c90 != -1 && g_unk00934aa8 != -1 && object->p50->animations[g_unk00934aa8] != 0) {
+                    if ((object->p54->game_character->flagsf0 & 0x800000) != 0) {
+                        GameCam_Judder(GameCam, 0.5f, 0, &object->collision_position);
+                    }
+                    NewRumble((nupad_s *)object->p1114->bound_pad, 0.3f, 0);
+                    object->b9db = (i8)g_unk00933c90;
+                    object->s9d0 = g_unk00934aa8;
+                    object->f98c = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+                    object->flags9e4 &= ~0x40;
+                    object->jump_reentry_timer = 0.0f;
+                    if (!restart_jump) {
+                        ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
+                    }
+                    if ((object->p54->game_character->flagsf8 & 0x80000000) != 0 && (object->flags137c & 0x100000) == 0) {
+                        if (object->ground_flags != 0) {
+                            PlayLandSfx((gameobject_s *)object, 0, 0);
+                        }
+                        land_sfx = -1;
+                    } else {
+                        land_sfx = 1;
+                    }
+                    if ((object->p54->model_flags & 8) == 0 && AnimListFrame(object->p50, object->s9d0, 0) == 0.0f) {
+                        Unk005b5e70((char *)object);
+                    }
+                    no_judder = 1;
+                } else {
+                    if ((object->p54->model_flags & 8) == 0) {
+                        FUN_005de5e0((struct Unk63a750Obj *)object, (struct Unk63a750Obj *)object->force_target, g_unk00935578,
+                                     g_unk00935578);
+                    }
+                    object->b9db = -1;
+                    object->jump_reentry_timer = 0.2f;
+                    if (object->action_movement_state == 5) {
+                        object->jump_chain_timer = g_unk00ac14e0;
+                    }
+                }
+            } else if (object->action_movement_state == 4 && g_unk00933c94 != -1 && g_unk00934ab0 != -1 &&
+                       object->p50->animations[g_unk00934ab0] != 0) {
+                GameCam_Judder(GameCam, 0.5f, 0, &object->collision_position);
+                NewRumble((nupad_s *)object->p1114->bound_pad, 0.75f, 0);
+                object->slam_effect = (u8)hit_effect;
+                if (g_unk00ac1500 != 0) {
+                    object->slam_effect = (u8)g_unk00ac1500(object, hit_effect);
+                }
+                object->b9db = (i8)g_unk00933c94;
+                object->s9d0 = g_unk00934ab0;
+                object->f98c = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+                if (object->f98c <= 0.0f) {
+                    object->f98c = 0.75f;
+                }
+                object->jump_reentry_timer = 0.0f;
+                if (!restart_jump) {
+                    ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
+                    ResetMiniAnimPacket((minianimpacket_s *)object->mini_anim_packet, -1);
+                }
+                land_sfx = 2;
+                no_judder = 1;
+            } else if (object->action_movement_state == 2 && g_unk00933c8c != -1 && g_unk009349bc != -1 &&
+                       object->p50->animations[g_unk009349bc] != 0) {
+                if ((object->flags9e4 & 0x4000) == 0) {
+                    object->u246 += 0x8000;
+                    object->yaw58 += 0x8000;
+                    object->movement_facing_angle += 0x8000;
+                    if (!restart_jump) {
+                        ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
+                    }
+                }
+                object->jump_reentry_timer = 0.0f;
+                if (object->p1114->input_magnitude == 0.0f) {
+                    object->b9db = (i8)g_unk00933c8c;
+                    if ((object->flags9e4 & 0x4000) != 0 && g_unk00934a40 != -1 && object->p50->animations[g_unk00934a40] != 0) {
+                        object->s9d0 = g_unk00934a40;
+                    } else {
+                        object->s9d0 = g_unk009349bc;
+                    }
+                    object->f98c = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+                } else {
+                    object->b9db = -1;
+                }
+            } else if (object->action_movement_state == 1 && g_unk00933c88 != -1 && g_unk00934a40 != -1 &&
+                       object->p50->animations[g_unk00934a40] != 0) {
+                object->jump_reentry_timer = 0.0f;
+                if (object->p1114->input_magnitude == 0.0f) {
+                    object->b9db = (i8)g_unk00933c88;
+                    object->s9d0 = g_unk00934a40;
+                    object->f98c = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+                    if (!restart_jump) {
+                        ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
+                    }
+                } else {
+                    object->b9db = -1;
+                }
+            } else if (object->action_movement_state == 8 && ZipUpLandCombatRollContext != -1 &&
+                       object->p50->animations[g_unk00934abc] != 0) {
+                NewRumble((nupad_s *)object->p1114->bound_pad, 0.4f, 0);
+                object->b9db = (i8)ZipUpLandCombatRollContext;
+                object->b9d9 = 0;
+                object->s9d0 = g_unk00934abc;
+                object->f98c = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+                object->flags9e4 &= ~0x40;
+                object->jump_reentry_timer = 0.0f;
+                if (!restart_jump) {
+                    ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
+                }
+                land_sfx = 4;
+                object->landing_followup = 0;
+                if (jump_held != 0 && (object->flags1288 & 0x200000) == 0) {
+                    object->landing_followup = 1;
+                } else if (action_held != 0 && g_unk00934ac0 != -1 && object->p50->animations[g_unk00934ac0] != 0) {
+                    object->landing_followup = 2;
+                }
+            } else if (object->action_movement_state == 0 && object->jump_sequence > 1 && g_unk00933c84 != -1 &&
+                       ((((object->flags9e4 >> 15) & 1) == 0 && g_unk009349b0 != -1 && object->p50->animations[g_unk009349b0] != 0) ||
+                        (((object->flags9e4 >> 15) & 1) != 0 && ((g_unk009349b0 != -1 && object->p50->animations[g_unk009349b0] != 0) ||
+                                                                 (g_unk009349b4 != -1 && object->p50->animations[g_unk009349b4] != 0))))) {
+                object->jump_reentry_timer = 0.0f;
+                if (object->p1114->input_magnitude == 0.0f) {
+                    if (object->fall_animation_timer >= (f64)0.2f && (object->flags9e4 & 0x100000) == 0) {
+                        FUN_005b6630((struct MoveObj *)object, -1);
+                        no_judder = 1;
+                    } else {
+                        object->b9db = (i8)g_unk00933c84;
+                        if (((object->flags9e4 >> 15) & 1) != 0 && g_unk009349b4 != -1 && object->p50->animations[g_unk009349b4] != 0) {
+                            object->s9d0 = g_unk009349b4;
+                        } else if (g_unk00ac94c4 != 0 && g_unk00ac94c4((char *)object, 0) && g_unk00934ad0 != -1 &&
+                                   object->p50->animations[g_unk00934ad0] != 0) {
+                            object->s9d0 = g_unk00934ad0;
+                        } else {
+                            object->s9d0 = g_unk009349b0;
+                        }
+                        object->f98c = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+                        if (!restart_jump) {
+                            ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
+                        }
+                    }
+                } else {
+                    object->b9db = -1;
+                }
+            } else if ((object->action_movement_state == 0 || object->action_movement_state == 6 || object->action_movement_state == 7 ||
+                        object->action_movement_state == 9) &&
+                       g_unk00933c80 != -1 && object->land_animation != -1 && object->p50->animations[object->land_animation] != 0 &&
+                       object->p1114->input_magnitude == 0.0f) {
+                if (object->fall_animation_timer >= (f64)0.2f && (object->flags9e4 & 0x100000) == 0) {
+                    FUN_005b6630((struct MoveObj *)object, -1);
+                    no_judder = 1;
+                } else {
+                    object->b9db = (i8)g_unk00933c80;
+                    if (g_unk00ac94c4 != 0 && g_unk00ac94c4((char *)object, 0) && g_unk00934acc != -1 &&
+                        object->p50->animations[g_unk00934acc] != 0) {
+                        object->s9d0 = g_unk00934acc;
+                    } else {
+                        object->s9d0 = object->land_animation;
+                    }
+                    if (ClimbCheckFn != 0 && ClimbCheckFn(object) && g_unk00934a9c != -1 && object->p50->animations[g_unk00934a9c] != 0) {
+                        object->s9d0 = g_unk00934a9c;
+                    }
+                    object->f98c = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+                    if (object->jump_sequence > 1) {
+                        object->jump_reentry_timer = 0.0f;
+                    } else {
+                        object->jump_reentry_timer = 0.2f;
+                    }
+                    if (!restart_jump) {
+                        ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
+                    }
+                }
+            } else {
+                object->b9db = -1;
+                object->jump_reentry_timer = 0.2f;
+                if (object->action_movement_state == 5) {
+                    object->jump_chain_timer = g_unk00ac14e0;
+                }
+            }
+            PlayLandSfx((gameobject_s *)object, land_sfx, 0);
+            if (!no_judder && (object->p54->game_character->flagsf0 & 0x800000) != 0) {
+                GameCam_Judder(0, 0.25f, 0, 0);
+                NewRumble((nupad_s *)object->p1114->bound_pad, 0.3f, 0);
+            }
+            if (restart_jump) {
+                UpdateLastSafePosition(object);
+                goto jump_takeoff;
+            }
+            return;
+        }
+        if (((action_pressed != 0 && ((object->p54->game_character->flagsf8 >> 31) & 1) == 0) ||
+             ((object->p1114->buttons_pressed & GAMEPAD_SPECIAL) != 0 && ((object->p54->game_character->flagsf8 >> 31) & 1) != 0 &&
+              (object->flags137c & 0x100000) == 0)) &&
+            object->velocity.y > -1.25f && (object->flags137c & 0x8000) == 0 && (object->flags9e4 & 0x80000) == 0 &&
+            ((((object->p54->game_character->flagsf8 >> 31) & 1) != 0 && (object->flags137c & 0x100000) == 0) ||
+             object->p54->game_character->hover_fall_mode != 0 || (object->p54->model_flags & 8) != 0) &&
+            object->action_movement_state == 0 && (object->flags9e4 & 0x10000) == 0 && object->jump_sequence < 2 && g_unk00934aa4 != -1 &&
+            object->p50->animations[g_unk00934aa4] != 0) {
+            object->force_target = 0;
+            object->blowup_target = 0;
+            object->p99c = 0;
+            if ((object->p54->model_flags & 8) != 0) {
+                FUN_005b6ce0((char *)object, 0.0f, object->height);
+            } else {
+                FUN_005b6ce0((char *)object, 0.0f, object->velocity.y > 0.0f ? object->p54->game_character->jump_2_height : 0.0f);
+            }
+            return;
+        }
+        if (g_unk00ac14ec != 0 && (animation_set & 0x10) != 0 && action_pressed != 0 && object->velocity.y > -1.25f &&
+            (object->flags9e4 & 0x90000) == 0 && (object->flags137c & 0x8000) == 0 &&
+            ((object->action_movement_state == 0 && (object->jump_sequence == 2 || (object->p54->game_character->flagsfc & 0x100) != 0)) ||
+             object->action_movement_state == 1 || object->action_movement_state == 2) &&
+            g_unk00934aac != -1 && object->p50->animations[g_unk00934aac] != 0) {
+            if (FUN_005b6a20((char *)object, g_unk0093408c) != 0) {
+                PlaySabreSfx((char *)0, (gameobject_s *)object, 0, 0);
+                if (object->action_movement_state == 1 || object->action_movement_state == 2) {
+                    ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
+                    if (object->action_movement_state == 2 && (object->flags9e4 & 0x4000) == 0) {
+                        object->u246 += 0x8000;
+                        object->yaw58 += 0x8000;
+                        object->movement_facing_angle += 0x8000;
+                    }
+                }
+                return;
+            }
+        }
+        if (jump_pressed != 0 && (animation_set & 8) != 0 && (object->flags9e4 & 0x80000) == 0 && (object->flags137c & 0x8000) == 0 &&
+            object->action_movement_state == 0 && object->jump_sequence < 2 && object->velocity.y > -1.25f) {
+            if (g_unk00933c08 != -1 && object->b9db == g_unk00933c08) {
+                return;
+            }
+            if ((object->p54->game_character->flagsf8 & 0x8000) != 0) {
+                object->jump_variant_timer = 0.0f;
+                object->b9db = -1;
+                object->jump_variant_state = 1;
+                FastWeaponOut(object, 1);
+                return;
+            }
+            if ((animation_set & 0x110) == 0 && (object->p54->game_character->flagsf0 & 0x40400000) == 0) {
+                return;
+            }
+            if ((animation_set & 0x100) != 0) {
+                MakeJumpReachHeight((gameobject_s *)object, g_unk00934074, 1);
+                if ((object->flags1fc & 0x80) != 0) {
+                    Hint_SetComplete(g_unk009369b8);
+                }
+            } else if ((animation_set & 0x200) != 0) {
+                MakeJumpReachHeight((gameobject_s *)object, object->p54->game_character->jump_height, 0);
+            } else if ((g_unk00ac14e8 != 0 || object->velocity.y > 0.0f) != 0) {
+                MakeJumpReachHeight((gameobject_s *)object, object->p54->game_character->jump_2_height, 0);
+            } else {
+                object->velocity.y = 0.0f;
+            }
+            if (g_unk00ac1504 != 0 && g_unk00ac1504(object) && Glide_Start((gameobject_s *)object)) {
+                return;
+            }
+            object->flags9e4 |= 0x8000;
+            object->jump_sequence++;
+            if ((animation_set & 0x110) != 0 || (object->p54->game_character->flagsf0 & 0x400000) != 0) {
+                object->action_movement_state = 0;
+                if (g_unk009349ac != -1 && object->p50->animations[g_unk009349ac] != 0) {
+                    object->s9d0 = g_unk009349ac;
+                } else if (g_unk00ac94c4 != 0 && g_unk00ac94c4((char *)object, 0) && g_unk00934ac8 != -1 &&
+                           object->p50->animations[g_unk00934ac8] != 0) {
+                    object->s9d0 = g_unk00934ac8;
+                } else if (g_unk009349a8 != -1 && object->p50->animations[g_unk009349a8] != 0) {
+                    object->s9d0 = g_unk009349a8;
+                } else {
+                    object->s9d0 = object->jump_animation;
+                }
+            } else if ((object->p54->game_character->flagsf0 & 0x40000000) != 0 && (object->flags137c & 0x8000) == 0) {
+                object->action_movement_state = 8;
+                object->s9d0 = g_unk00934ab4;
+                object->flags9e4 &= ~0x10000;
+                object->f998 = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+            }
+            object->f98c = 0.0f;
+            object->flags1288 |= 0x200000;
+            PlayJumpSfx((gameobject_s *)object, 1);
+            if ((animation_set & 0x10) == 0) {
+                object->flags9e4 |= 0x2000;
+            }
+        }
+    } else if ((animation_set & 0x80) == 0 && LEGOCONTEXT_JUMP != -1 && object->f1240 == 0.0f && object->fall_acceleration_timer <= 0.0f &&
+               (jump_pressed != 0 || ((object->flags1370 & 0x400) != 0 && flip_kind != 0)) &&
+               (object->ground_flags != 0 || object->ground_contact_grace_timer > 0.0f) &&
+               ((((CHARCONTEXTINFO_s *)CInfo)[object->b9db].flags & 0x1000) != 0 ||
+                (LEGOCONTEXT_TECHNO != -1 && object->b9db == LEGOCONTEXT_TECHNO && Technos_CheckConfigFlags(8)) ||
+                (((object->flags1fc >> 7) & 1) != 0 && g_unk00933c2c != -1 && object->b9db == g_unk00933c2c &&
+                 object->special_move == -1) ||
+                (((object->flags1fc >> 7) & 1) != 0 && g_unk00933cb0 != -1 && object->b9db == g_unk00933cb0 && FUN_005e68c0(object)) ||
+                ((object->flags1fc & 0x80) != 0 && LEGOCONTEXT_COMBO != -1 && object->b9db == LEGOCONTEXT_COMBO &&
+                 (g_unk009349b8 == -1 || object->p50->animations[g_unk009349b8] == 0))) &&
+               ((animation_set & 4) == 0 ||
+                (!(object->jump_chain_timer > 0.0f) && (object->is_underwater == 0 || object->communicate_blend == 0.0f)))) {
+    jump_takeoff:
+        if (g_unk00ac14f0 != 0 && g_unk00ac14f0(object)) {
+            return;
+        }
+        if (LEGOCONTEXT_TECHNO != -1 && object->b9db == LEGOCONTEXT_TECHNO) {
+            GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+            if (object->techno != 0) {
+                FUN_00599240((char *)object->techno, 0);
+            }
+        }
+        FUN_0062dfd0(object);
+        if ((object->surface == 5 || object->surface == 4) && object->p112c != 0 && (object->p112c->flags14 & 0x40) != 0 &&
+            object->b9db == g_unk00933c18) {
+            return;
+        }
+        if (g_unk00ac14e4 != 0 && (object->flags1fc & 0x80) != 0) {
+            Hint_SetComplete(g_unk009369b8);
+        }
+        if (LEGOCONTEXT_WEAPONOUT != -1 && object->b9db == LEGOCONTEXT_WEAPONOUT) {
+            FastWeaponOut(object, 0);
+        } else if (LEGOCONTEXT_WEAPONIN != -1 && object->b9db == LEGOCONTEXT_WEAPONIN) {
+            FastWeaponIn(object, 0);
+        }
+        if (object->ground_flags != 0) {
+            object->flags1378 |= 0x20000000;
+        }
+        if (object->jump_reentry_timer <= 0.0f) {
+            object->jump_sequence = 0;
+        }
+        if (flip_kind == 0 || (!(object->delayed_turn_timer > 0.0f) && force_flip != 1 && (object->flags1370 & 0x400) == 0)) {
+            if ((animation_set & 4) != 0) {
+                object->action_movement_state = 5;
+            } else {
+                object->action_movement_state = 0;
+            }
+            if (g_unk00ac94c4 != 0 && g_unk00ac94c4((char *)object, 0) && g_unk00934ac4 != -1 &&
+                object->p50->animations[g_unk00934ac4] != 0) {
+                object->s9d0 = g_unk00934ac4;
+            } else {
+                object->s9d0 = object->jump_animation;
+            }
+            if (ClimbCheckFn != 0 && ClimbCheckFn(object) && g_unk00934a9c != -1 && object->p50->animations[g_unk00934a9c] != 0) {
+                object->s9d0 = g_unk00934a9c;
+            }
+            object->jump_start_height = object->collision_min.y;
+            if ((animation_set & 1) == 0) {
+                object->jump_sequence = 0;
+            }
+            object->jump_sequence++;
+            if (object->jump_sequence > 1) {
+                if (g_unk00ac94c4 != 0 && g_unk00ac94c4((char *)object, 0) && g_unk00934ac8 != -1 &&
+                    object->p50->animations[g_unk00934ac8] != 0) {
+                    object->s9d0 = g_unk00934ac8;
+                } else if (g_unk009349a8 != -1 && object->p50->animations[g_unk009349a8] != 0) {
+                    object->s9d0 = g_unk009349a8;
+                } else {
+                    object->s9d0 = object->jump_animation;
+                }
+                object->velocity.y = object->p54->game_character->jump_2_speed;
+                ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, object->s9d0);
+                object->flags9e4 &= ~0x8000;
+                if ((animation_set & 0x100) != 0) {
+                    MakeJumpReachHeight((gameobject_s *)object, g_unk00934074, 1);
+                    if ((object->flags1fc & 0x80) != 0) {
+                        Hint_SetComplete(g_unk009369b8);
+                    }
+                }
+            } else {
+                if ((animation_set & 0x40) != 0 && (object->s9d0 == -1 || object->p50->animations[object->s9d0] == 0)) {
+                    object->s9d0 = LEGOACT_FALL;
+                }
+                if (object->action_movement_state != 5) {
+                    ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, object->s9d0);
+                }
+                if ((object->flags137c & 0x8000) != 0) {
+                    object->velocity.y = 0.85f;
+                } else {
+                    object->velocity.y = object->p54->game_character->jump_speed;
+                    if ((animation_set & 0x101) == 0x100) {
+                        MakeJumpReachHeight((gameobject_s *)object, g_unk00934074, 1);
+                        if ((object->flags1fc & 0x80) != 0) {
+                            Hint_SetComplete(g_unk009369b8);
+                        }
+                    }
+                }
+            }
+        } else {
+            if (flip_kind == 1 && FUN_005b6800((char *)object)) {
+                return;
+            }
+            object->action_movement_state = 1;
+            object->s9d0 = g_unk00934a3c;
+            ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, object->s9d0);
+            object->velocity.y = object->p54->game_character->jump_2_speed;
+        }
+        object->b9db = (i8)LEGOCONTEXT_JUMP;
+        object->f98c = 0.0f;
+        object->flags9e4 &= ~0x22000;
+        if (object->action_movement_state == 1 && g_unk00934a3c != -1 && object->p50->animations[g_unk00934a3c] != 0) {
+            object->s9d0 = g_unk00934a3c;
+        }
+        object->flags1288 |= 0x200000;
+        object->ground_flags = 0;
+        object->terrain_contact_mask = 0;
+        object->delayed_turn_timer = 0.0f;
+        object->flags9e4 &= ~0x180000;
+        if ((animation_set & 4) != 0) {
+            object->jump_variant_timer = object->p54->game_character->hover_time;
+            if ((object->flags1fc & 0x80) == 0) {
+                object->jump_variant_timer = object->jump_variant_timer * 1.5f;
+            }
+            object->jump_variant_state = 1;
+        }
+        object->airborne_input_timer = 0.0f;
+        object->airborne_collision_target = 0;
+        object->flags9e4 &= ~0x10000;
+        PlayJumpSfx((gameobject_s *)object, object->jump_sequence > 1);
+        object->jump_press_timer = 0.0f;
+        object->flags128c &= ~0x400000;
+        if (object->ground_layer == 1 && object->collision_min.y < object->water_height && object->intersects_water != 0) {
+            FUN_004350d0((Object_004350d0 *)object, &object->collision_position);
+        }
     }
 }
 

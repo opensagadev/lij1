@@ -321,6 +321,67 @@ void FUN_00599240(char *t, char *o) {
     }
 }
 
+extern "C" i32 EdFileReadInt(void);
+extern "C" void EdFileRead(void *data, i32 size);
+extern "C" void EdFileReadNuVec(NUVEC *vector);
+extern "C" i16 EdFileReadShort(void);
+extern "C" char EdFileReadChar(void);
+extern "C" f32 EdFileReadFloat(void);
+extern "C" i32 NuStrCpy(char *dst, const char *src);
+
+// Reads the level's technos.
+i32 Technos_Load(void *world_ptr, void *unused) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    i32 loaded;
+    if (world->techno_count == 0) {
+        i32 version = EdFileReadInt();
+        world->techno_count = EdFileReadInt();
+        for (i32 i = 0; i < world->techno_count; i++) {
+            EdFileRead(world->technos[i].unknown_0010 + 0x30, 0x10);
+            EdFileReadNuVec(&world->technos[i].position);
+            world->technos[i].s78 = EdFileReadShort();
+            if (version >= 2) {
+                world->technos[i].target_mode = EdFileReadChar();
+                EdFileRead(world->technos[i].unknown_0098, EdFileReadInt());
+                NuStrCpy(world->technos[i].target_name, (char *)world->technos[i].unknown_0098);
+                if (version >= 3) {
+                    world->technos[i].movement = EdFileReadChar();
+                    if (version < 6) {
+                        if (world->technos[i].movement & TECHNO_MOVE_WAGGLE) {
+                            world->technos[i].movement = 1;
+                        } else if (world->technos[i].movement & TECHNO_MOVE_SPIN) {
+                            world->technos[i].movement = 2;
+                        } else if (world->technos[i].movement & TECHNO_MOVE_VERTICAL) {
+                            world->technos[i].movement = 3;
+                        } else if (world->technos[i].movement & TECHNO_MOVE_HORIZONTAL) {
+                            world->technos[i].movement = 4;
+                        }
+                    }
+                } else {
+                    world->technos[i].movement = 1;
+                }
+            }
+            if (version >= 4) {
+                world->technos[i].scale = EdFileReadFloat();
+            } else {
+                world->technos[i].scale = 1.0f;
+            }
+            if (version >= 5) {
+                world->technos[i].output = EdFileReadInt();
+            } else {
+                world->technos[i].output = 0;
+            }
+            if (((TechnoConfig *)g_unk00933234)->movement != -1) {
+                world->technos[i].movement = ((TechnoConfig *)g_unk00933234)->movement;
+            }
+        }
+        loaded = 1;
+    } else {
+        loaded = 0;
+    }
+    return loaded;
+}
+
 extern "C" i16 NewPlatPickupInst(void *object, i32 type);
 extern "C" void PlatInstRotate(i32 plat, i32 rotate);
 
