@@ -610,10 +610,10 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 00000000	123	none	0.000	005c7400			batman/players_unk.cpp	InteractiveDisplay::Unk005c7400
 00000000	2830	none	0.000	005c7490			batman/players_unk.cpp	InteractiveDisplay::UpdateInGameSurfaceData
 00000000	176	none	0.000	005c7fa0			batman/players_unk.cpp	InteractiveDisplay::Update
-00000000	598	none	0.000	005c8410			gameapi/terrain_unk.cpp	FUN_005c8410
-00000000	428	none	0.000	005c8670			gameapi/terrain_unk.cpp	LevelStreaming_DrawDebugText
-00000000	466	none	0.000	005c8820			gameapi/terrain_unk.cpp	LevelStreaming_DrawDebugDestination
-00000000	389	none	0.000	005c9920			gameapi/terrain_unk.cpp	FUN_005c9920
+00000000	598	none	0.000	005c8410			legoapi/worldinfo.cpp	FUN_005c8410
+00000000	428	none	0.000	005c8670			legoapi/worldinfo.cpp	LevelStreaming_DrawDebugText
+00000000	466	none	0.000	005c8820			legoapi/worldinfo.cpp	LevelStreaming_DrawDebugDestination
+00000000	389	none	0.000	005c9920			legoapi/worldinfo.cpp	FUN_005c9920
 00000000	1430	none	0.000	005c9e30			gameapi/unk_005c9ac0.cpp	Shards_UpdateAfterCharacters
 00000000	85	none	0.000	005ce780			gameapi/cheats_unk.cpp	Cheats_CountUpgrades
 00000000	147	none	0.000	005ce830			gameapi/cheats_unk.cpp	Cheats_SetFlags
@@ -6213,33 +6213,33 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 005b3400	51	similar	0.914	005c2e10			batman/players_unk.cpp	Player_HasFastMech
 005b3440	118	exact	1.000	005c2e50	1	0	batman/players_unk.cpp	ActivePlayerInRange
 005b3680	81	offsets	1.000	005c35e0			batman/players_unk.cpp	SuperWeirdo
-005b36d0	1	exact	1.000	005c8120	0	0	gameapi/terrain_unk.cpp	Unk_005c8120
-005b36e0	28	exact	1.000	005c8100	0	0	gameapi/terrain_unk.cpp	NuVec4Set
+005b36d0	1	exact	1.000	005c8120	0	0	legoapi/worldinfo.cpp	Unk_005c8120
+005b36e0	28	exact	1.000	005c8100	0	0	legoapi/worldinfo.cpp	NuVec4Set
 005b3700	21	offsets	1.000	00510ff0			batman/flight_unk.cpp	Flight_Init
-005b3720	6	exact	1.000	005c8150	0	0	gameapi/terrain_unk.cpp	WorldInfo_CurrentlyActive
-005b3730	6	exact	1.000	005c8160	0	0	gameapi/terrain_unk.cpp	WorldInfo_CurrentlyLoading
+005b3720	6	exact	1.000	005c8150	0	0	legoapi/worldinfo.cpp	WorldInfo_CurrentlyActive
+005b3730	6	exact	1.000	005c8160	0	0	legoapi/worldinfo.cpp	WorldInfo_CurrentlyLoading
 005b3740	1	exact	1.000	005c8050	0	0	batman/players_unk.cpp	Unk_005c8050
-005b3750	36	exact	1.000	005c8170	0	0	gameapi/terrain_unk.cpp	WorldInfo_OtherLevel
-005b3780	48	exact	1.000	005c81a0	3	0	gameapi/terrain_unk.cpp	WorldInfo_Register
-005b37b0	103	offsets	1.000	005c81d0			gameapi/terrain_unk.cpp	WorldInfo_UpdateRoomVisibility
-005b3820	131	similar	0.941	005c8240			gameapi/terrain_unk.cpp	WorldInfo_LoadObjectAnimFile
-005b38a0	104	exact	1.000	005c82d0	2	0	gameapi/terrain_unk.cpp	FUN_005c82d0
-005b3910	586	similar	0.959	005c93b0			gameapi/terrain_unk.cpp	FUN_005c93b0
-005b3b40	179	similar	0.966	005c8350			gameapi/terrain_unk.cpp	FUN_005c8350
+005b3750	36	exact	1.000	005c8170	0	0	legoapi/worldinfo.cpp	WorldInfo_OtherLevel
+005b3780	48	exact	1.000	005c81a0	3	0	legoapi/worldinfo.cpp	WorldInfo_Register
+005b37b0	103	offsets	1.000	005c81d0			legoapi/worldinfo.cpp	WorldInfo_UpdateRoomVisibility
+005b3820	131	similar	0.941	005c8240			legoapi/worldinfo.cpp	WorldInfo_LoadObjectAnimFile
+005b38a0	104	exact	1.000	005c82d0	2	0	legoapi/worldinfo.cpp	FUN_005c82d0
+005b3910	586	similar	0.959	005c93b0			legoapi/worldinfo.cpp	FUN_005c93b0
+005b3b40	179	similar	0.966	005c8350			legoapi/worldinfo.cpp	FUN_005c8350
 005b3c00	338	offsets	1.000	005c8a00			gameapi/gameobjects_unk.cpp	PortalDoors_Configure
 005b3d60	229	offsets	1.000	005c8b60			gameapi/gameobjects_unk.cpp	PortalDoors_Update
 005b3e50	34	related	0.733	00430f30			batman/unk_00430b90.cpp	List00430f30ClearFlag
-005b3e50	52	offsets	1.000	005c8c50			gameapi/terrain_unk.cpp	PortalDoors_Reset
+005b3e50	52	offsets	1.000	005c8c50			legoapi/worldinfo.cpp	PortalDoors_Reset
 005b3e50	52	related	0.824	0062a5c0			gameapi/unk_00629750.cpp	SecurityDoors_EarlyUpdate
 005b3e90	321	offsets	1.000	005c8c90			gameapi/gameobjects_unk.cpp	EquivalentObjects_Configure
 005b3fe0	205	offsets	1.000	005c8de0			gameapi/gameobjects_unk.cpp	EquivalentObject_Find
-005b40b0	113	exact	1.000	005c8eb0	1	0	gameapi/terrain_unk.cpp	LoadTerrainFile
-005b4130	155	offsets	1.000	005c8f30			gameapi/terrain_unk.cpp	LoadGrassFile
-005b41d0	471	offsets	1.000	005c9620			gameapi/terrain_unk.cpp	FUN_005c9620
-005b43b0	990	related	0.845	005c8fd0			gameapi/terrain_unk.cpp	WorldInfo_Init
-005b4740	83	exact	1.000	005c9800	0	0	gameapi/terrain_unk.cpp	WorldInfo_ClearAllIfScreenFaded
-005b47a0	178	offsets	1.000	005c9860			gameapi/terrain_unk.cpp	FUN_005c9860
-005b4c30	18	exact	1.000	005c9600	0	0	gameapi/terrain_unk.cpp	WorldInfo_Activate
+005b40b0	113	exact	1.000	005c8eb0	1	0	legoapi/worldinfo.cpp	LoadTerrainFile
+005b4130	155	offsets	1.000	005c8f30			legoapi/worldinfo.cpp	LoadGrassFile
+005b41d0	471	offsets	1.000	005c9620			legoapi/worldinfo.cpp	FUN_005c9620
+005b43b0	990	related	0.845	005c8fd0			legoapi/worldinfo.cpp	WorldInfo_Init
+005b4740	83	exact	1.000	005c9800	0	0	legoapi/worldinfo.cpp	WorldInfo_ClearAllIfScreenFaded
+005b47a0	178	offsets	1.000	005c9860			legoapi/worldinfo.cpp	FUN_005c9860
+005b4c30	18	exact	1.000	005c9600	0	0	legoapi/worldinfo.cpp	WorldInfo_Activate
 005b4c50	18	exact	1.000	005d30c0	0	0	gameapi/gamemessages_unk.cpp	NuFabs
 005b4c70	54	exact	1.000	005d30e0	0	0	gameapi/gamemessages_unk.cpp	NuFdiv
 005b4cb0	147	exact	1.000	005d3120	6	0	gameapi/gamemessages_unk.cpp	NuSinApprox
@@ -8511,7 +8511,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 006337a0	782	similar	0.960	006757a0			gameapi/sfx_unk.c	FUN_006757a0
 00633aa0	176	offsets	1.000	00675ab0			gameapi/sfx_unk.c	FUN_00675ab0
 00633f40	18	exact	1.000	005c3640	0	0	batman/unk_005c3640.cpp	NuFabs
-00633f60	147	exact	1.000	005c8060	6	0	gameapi/terrain_unk.cpp	NuSinApprox
+00633f60	147	exact	1.000	005c8060	6	0	legoapi/worldinfo.cpp	NuSinApprox
 00634000	15	exact	1.000	0065c490	0	1	gameapi/unk_0065c3b0.cpp	NuCosApprox
 00634010	23	exact	1.000	005c38a0	0	0	batman/players_unk.cpp	NuVec4Copy
 00634030	28	exact	1.000	0065c3b0	0	0	gameapi/unk_0065c3b0.cpp	NuVec4Set
@@ -8624,7 +8624,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 0063c480	15	exact	1.000	006638e0	1	0	gameapi/unk_00663840.cpp	NuCosApprox
 0063c490	28	exact	1.000	006638f0	0	0	gameapi/unk_00663840.cpp	NuVec4Set
 0063c4b0	21	similar	1.000	00511630			batman/flight_unk.cpp	Flight_C_Init
-0063c4b0	21	similar	1.000	005c8130			gameapi/terrain_unk.cpp	WorldInfo_InitOnce
+0063c4b0	21	similar	1.000	005c8130			legoapi/worldinfo.cpp	WorldInfo_InitOnce
 0063c4b0	18	similar	1.000	00600710			batman/unk_006000c0.cpp	HiresTextureManager::InitializePerm
 0063c4b0	21	similar	1.000	00616390			gameapi/unk_006162c0.cpp	FUN_00616390
 0063c4b0	21	similar	1.000	00617010			gameapi/doors_unk.cpp	FUN_00617010
@@ -9870,7 +9870,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 0066f040	51	exact	1.000	00697b00	1	0	nu2api/nu3d/unk_00696180.cpp	ShaderCompilerBufferAllocator::AppendChar
 0066f080	65	exact	1.000	00697b40	1	0	nu2api/nu3d/unk_00696180.cpp	ShaderCompilerBufferAllocator::TerminatedText
 0066f0d0	19	exact	1.000	00697b90	1	0	nu2api/nu3d/unk_00696180.cpp	ShaderCompilerBufferAllocator::AppendStr
-0066f0f0	14	similar	0.857	005c8340			gameapi/terrain_unk.cpp	Obj005c8340::Fn
+0066f0f0	14	similar	0.857	005c8340			legoapi/worldinfo.cpp	Obj005c8340::Fn
 0066f0f0	19	exact	1.000	00697bb0	1	0	nu2api/nu3d/unk_00696180.cpp	Unk_00699f50::FUN_00697bb0
 0066f110	11	exact	1.000	00697bd0	0	0	nu2api/nu3d/unk_00696180.cpp	fun_00746520
 0066f120	22	exact	1.000	00697be0	0	0	nu2api/nu3d/unk_00696180.cpp	fun_00746530
@@ -14365,7 +14365,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 00772170	1	similar	1.000	0052e4f0			batman/pc/d3dCore.cpp	Unk_0052e4f0
 00772170	1	similar	1.000	00561760			gameapi/edtools/edtoolsall_plain_unk.c	Unk_00561760
 00772170	1	similar	1.000	00561770			gameapi/edtools/edtoolsall_plain_unk.c	Unk_00561770
-00772170	1	similar	1.000	005c9ab0			gameapi/terrain_unk.cpp	Unk_005c9ab0
+00772170	1	similar	1.000	005c9ab0			legoapi/worldinfo.cpp	Unk_005c9ab0
 00772170	1	similar	1.000	005fa130			gameapi/unk_005f8a40.cpp	Unk_005fa130
 00772170	1	similar	1.000	0060f8c0			batman/levels_unk.cpp	Unk_0060f8c0
 00772170	1	similar	1.000	0067b770			batman/unk_0067aeb0.cpp	Unk_0067b770

@@ -919,7 +919,7 @@ VuVec WorldMapBase::GetDefaultCameraPosition() const {
 void WorldMapBase::GetBounds(VuVec *mn, VuVec *mx) {
     i32 n = 0;
     for (i32 i = 0; i < maps[map].count; i++) {
-        WorldMapLocation *location = &maps[map].locations[i];
+        WorldMapLocation *const &location = &maps[map].locations[i];
         if (location->area != 0) {
             VuVec p = location->pos;
             if (n == 0) {
@@ -939,11 +939,18 @@ i32 WorldMapBase::GetLastCompletedLocationId() const {
     i32 current = maps[episode].current;
     for (i32 i = 0; i < maps[episode].count; i++) {
         WorldMapLocation *location = &maps[episode].locations[i];
-        if (location->area != 0 && i != current &&
-            (location->complete == 0 || (location->area->flags & 4) || location->area->episode != episode)) {
-            break;
+        if (location->area != 0 && i != current) {
+            if (location->complete == 0) {
+                break;
+            }
+            if (location->area->flags & 4) {
+                break;
+            }
+            if (location->area->episode != episode) {
+                break;
+            }
+            last = i;
         }
-        last = i;
     }
     return last;
 }

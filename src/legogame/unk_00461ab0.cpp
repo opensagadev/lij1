@@ -166,6 +166,63 @@ i32 Action_FaceCharacter(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *p
     return 0;
 }
 
+// from lb1 batman/aiactions_unk.cpp
+i32 Action_TurnToFaceOpponent(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, i32 argc, i32 flags, f32 time) {
+    Unk_AIPacketObj *opponent;
+    if (packet == 0) {
+        return 1;
+    }
+    if (flags != 0) {
+        for (i32 i = 0; i < argc; i++) {
+            char *s;
+            if ((s = NuStrIStr(args[i], "speed")) != 0) {
+                process->action_data_4 = AIParamToFloatEx(packet, process, s + 6);
+            } else if (NuStrICmp(args[i], "nearest_opponent") == 0) {
+                process->action_data_1 = 1;
+            } else {
+                process->action_timer = AIParamToFloatEx(packet, process, args[i]);
+            }
+        }
+        if (process->action_timer == 0.0f) {
+            process->action_timer = 1.0f;
+        }
+    }
+    if (process->action_data_1 != 0) {
+        opponent = packet->pd4;
+    } else {
+        opponent = packet->pe4;
+    }
+    if (opponent != NULL && opponent->ai != NULL) {
+        nuvec_s dir;
+        nuvec_s fwd;
+        dir.x = opponent->pos5c.x - packet->pd0->pos5c.x;
+        dir.z = opponent->pos5c.z - packet->pd0->pos5c.z;
+        dir.y = 0.0f;
+        NuVecNorm(&dir, &dir);
+        fwd.y = 0.0f;
+        fwd.x = 0.0f;
+        fwd.z = 1.0f;
+        NuVecRotateY(&fwd, &fwd, *(u16 *)((u8 *)packet->pd0 + 0x246));
+        NuVecNorm(&fwd, &fwd);
+        if (fwd.x * dir.x + fwd.z * dir.z >= 0.95f) {
+            return 1;
+        }
+        NuVecScale(&dir, &dir, process->action_data_4);
+        process->action_pos.x = packet->pd0->pos5c.x + dir.x + fwd.x;
+        process->action_pos.y = opponent->pos5c.y;
+        process->action_pos.z = packet->pd0->pos5c.z + dir.z + fwd.z;
+        packet->look_target = &process->action_pos;
+    }
+    if (process->action_timer > 0.0f) {
+        process->action_timer -= time;
+        if (process->action_timer <= 0.0f) {
+            process->action_timer = 0.0f;
+            return 1;
+        }
+    }
+    return 0;
+}
+
 extern "C" numtx_s *NuCameraGetMtx(void);
 
 extern "C" void SetHeadTarget(GameObject_s *obj, nuvec_s *target, i32 a, f32 b, f32 c, f32 d);

@@ -472,6 +472,10 @@ static void FUN_004ec4b0(SHOP_s *s) {
     char name[32];
     i32 i;
     s->suit_count = 0;
+    // Filler: a loop whose body is gone. It swaps base and index in the address of special_name in the second loop below.
+    // The original isn't known.
+    for (i32 j = 0; j < 1; j++) {
+    }
     for (i = 0; i < ((ShopCheatSystem *)CheatSystem)->count; i++) {
         if ((((ShopCheatSystem *)CheatSystem)->cheats[i].data->flags & 0x2000000) != 0) {
             NuStrCpy(s->suits[s->suit_count].special_name, ((ShopCheatSystem *)CheatSystem)->cheats[i].name);

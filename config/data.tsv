@@ -740,7 +740,7 @@
 00933a84	4	_SuperStoryEpisode	.data	src/legoapi/gamestructure.cpp
 00933a94	-	?BonusWinner@@3HA	.data	-
 00933a94	-	_BonusWinner	.data	-
-00933e94	4	?WORLD@@3PAUWORLDINFO_s@@A	.data	src/gameapi/terrain_unk.cpp
+00933e94	4	?WORLD@@3PAUWORLDINFO_s@@A	.data	src/legoapi/worldinfo.cpp
 00933e94	-	?g_unk00933e94@@3PAUWORLDINFO_s@@A	.data	-
 00933e94	-	_WORLD	.data	-
 00933e98	12	_LWORLD	.data	src/legoapi/worldinfo.cpp

@@ -5173,6 +5173,137 @@ static i32 FUN_00422270(LevelIndex_004222e0 *level, nuvec_s *position, f32 radiu
     return 0;
 }
 
+extern "C" i32 PCDisplaySceneList;
+extern i32 g_unk009c41b0;
+extern i32 g_unk00915eb0;
+extern i32 g_unk00937004;
+extern i32 g_unk00909308;
+extern f32 g_unk0090930c;
+extern i16 **g_unk00ace860;
+extern i16 **g_unk00ace864;
+extern u32 g_unk00ace85c;
+
+extern f32 g_unk00995670;
+extern LevelIndex_004222e0 *g_unk009c3858;
+extern LevelIndex_004222e0 *g_unk009c385c;
+extern LevelIndex_004222e0 *g_unk009c3860;
+char *FUN_006016e0(u32 mask);
+i32 FUN_00601770(u32 mask, u8 *list, i32 flag);
+void FUN_00422040(BGPROCINFO *proc);
+
+// from lb1 batman/unk_0041d1c0.cpp
+void FUN_004222e0(void) {
+    i32 ids[0x154];
+    nuvec_s position;
+    i32 pick;
+    i32 count;
+    i32 i;
+    i32 need;
+    i32 menu = GetMenuID();
+    if (menu == 0xd || menu == 0x11 || menu == 0x12 || menu == 0x13 || menu == 0x10) {
+        return;
+    }
+    if (g_unk009c41b0 != 0 || g_unk00915eb0 == 0) {
+        return;
+    }
+    if (g_unk00937004 != -1 || g_unk00909308 != -1) {
+        return;
+    }
+    if (bgGetProcActive() != 0) {
+        g_unk0090930c = 0.1f;
+        return;
+    }
+    if (g_unk0090930c > 0.0f) {
+        g_unk0090930c = g_unk0090930c - FRAMETIME;
+        return;
+    }
+    if (PCDisplaySceneList > 0xfd) {
+        return;
+    }
+    if (((World_004222e0 *)WORLD)->area != NULL && (((World_004222e0 *)WORLD)->area->flags & 0x40) != 0) {
+        if (Players_AveragePos(&position, NULL) == 0) {
+            return;
+        }
+        if (((World_004222e0 *)WORLD)->level == g_unk009c3860) {
+            return;
+        }
+        if (((World_004222e0 *)WORLD)->level == g_unk009c3858) {
+            if (FUN_00422270(g_unk009c385c, &position, 5.0f) != 0) {
+                return;
+            }
+            if (FUN_00422270(g_unk009c3860, &position, 6.0f) != 0 && APICharacterLoaded(g_unk00908818) != NULL &&
+                APICharacterLoaded(g_unk0090881c) != NULL) {
+                // Filler: both ways return, which keeps a copy of the function's end here; the original isn't known.
+                if (menu != 0) {
+                    return;
+                }
+                return;
+            }
+        } else if (((World_004222e0 *)WORLD)->level == g_unk009c385c) {
+            if (FUN_00422270(g_unk009c3858, &position, 6.0f) != 0) {
+                return;
+            }
+        }
+    }
+    i32 end = *(i32 *)&characterbuffer_end;
+    f64 ratio = (f64)(end - *(i32 *)&characterbuffer_base) / 7077888.0;
+    need = (i32)(ratio * -1048576.0);
+    if (end - *(i32 *)&characterbuffer_ptr < (i32)((0x3ff - need) & 0xfffffc00)) {
+        return;
+    }
+    count = 0;
+    if (g_unk00ace860 != NULL) {
+        for (i = 0; g_unk00ace860[i] != NULL; i++) {
+            i32 id = *g_unk00ace860[i];
+            if (id != -1 && APICharacterLoaded(id) == NULL) {
+                ids[0] = id;
+                pick = 0;
+                goto load;
+            }
+        }
+    }
+    if (g_unk00ace85c != 0) {
+        u32 bit = 1;
+        for (i = 0; i < 0x20; i++, bit <<= 1) {
+            if ((g_unk00ace85c & bit) != 0 && FUN_006016e0(bit) == NULL) {
+                i32 id = FUN_00601770(bit, NULL, 1);
+                if (id != -1) {
+                    ids[0] = id;
+                    pick = 0;
+                    goto load;
+                }
+            }
+        }
+    }
+    if (g_unk00ace864 != NULL) {
+        for (i = 0; g_unk00ace864[i] != NULL; i++) {
+            i32 id = *g_unk00ace864[i];
+            if (id != -1 && APICharacterLoaded(id) == NULL) {
+                ids[0] = id;
+                pick = 0;
+                goto load;
+            }
+        }
+    }
+    for (i = 0; i < CHARCOUNT; i++) {
+        if (i != id_destroyer && (((CharacterData_004222e0 *)CDataList)[i].model_flags & 0x4002000) == 0 && APICharacterLoaded(i) == NULL &&
+            ((CharacterData_004222e0 *)CDataList)[i].animation_count + apicharsys->loaded_animation_count <=
+                apicharsys->animation_capacity &&
+            Collection_Got(i) != 0) {
+            ids[count] = i;
+            count++;
+        }
+    }
+    if (count <= 0) {
+        return;
+    }
+    pick = count > 1 ? qrand() / (0xffff / count + 1) : 0;
+load:
+    g_unk00937004 = ids[pick];
+    g_unk00995670 = 0.0f;
+    bgPostRequest(FUN_00422040, NULL, NULL, 0);
+}
+
 i32 Unk_InlineUser_00422270(LevelIndex_004222e0 *level, nuvec_s *position, f32 radius) {
     return FUN_00422270(level, position, radius);
 }

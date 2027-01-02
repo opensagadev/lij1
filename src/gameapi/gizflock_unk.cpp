@@ -792,6 +792,8 @@ static inline f32 FlockFabs(f32 f) {
 
 // Moves every creature of a flock: wander, keep together, line up, keep apart,
 // avoid the characters and the antinodes, stay inside the area.
+extern nuvec_s g_unk0093b7a4;
+
 static void FUN_0063e480(sGizFlockSys *sys, GIZFLOCK *flock) {
     nuvec_s v;
     f32 t;
@@ -819,11 +821,11 @@ static void FUN_0063e480(sGizFlockSys *sys, GIZFLOCK *flock) {
             }
         }
         flock->center = flock->spline_pos.position;
-        area_radius = (flock->area_radius * flock->fb8 - flock->area_radius) * flock->spline_pos.along + flock->area_radius;
-        area_size.x = (flock->area_size.x * flock->fb8 - flock->area_size.x) * flock->spline_pos.along + flock->area_size.x;
-        area_size.y = (flock->area_size.y * flock->fb8 - flock->area_size.y) * flock->spline_pos.along + flock->area_size.y;
-        area_size.z = (flock->area_size.z * flock->fb8 - flock->area_size.z) * flock->spline_pos.along + flock->area_size.z;
-        margin = (flock->fa0 * flock->fb8 - flock->fa0) * flock->spline_pos.along + flock->fa0;
+        area_radius = (f32)((flock->area_radius * flock->fb8 - flock->area_radius) * flock->spline_pos.along + flock->area_radius);
+        area_size.x = (f32)((flock->area_size.x * flock->fb8 - flock->area_size.x) * flock->spline_pos.along + flock->area_size.x);
+        area_size.y = (f32)((flock->area_size.y * flock->fb8 - flock->area_size.y) * flock->spline_pos.along + flock->area_size.y);
+        area_size.z = (f32)((flock->area_size.z * flock->fb8 - flock->area_size.z) * flock->spline_pos.along + flock->area_size.z);
+        margin = (f32)((flock->fa0 * flock->fb8 - flock->fa0) * flock->spline_pos.along + flock->fa0);
         if (!(flock->flags & 0x40) && flock->spline_pos.along >= 1.0f) {
             flock->b0 = 0;
             flock->active = 0;
@@ -837,7 +839,7 @@ static void FUN_0063e480(sGizFlockSys *sys, GIZFLOCK *flock) {
     for (i = 0; i < flock->creature_count; i++) {
         NuVecZeroInline(&steer.x);
         NuVecZeroInline(&avoid.x);
-        NuVecCross(&right, &flock->creatures[i].dir, &v010);
+        NuVecCross(&right, &flock->creatures[i].dir, &g_unk0093b7a4);
         flock->creatures[i].turn += (NuRandFloat() - 0.5) * flock->f68[0] * FRAMETIME;
         if (flock->creatures[i].turn < -flock->f68[1]) {
             flock->creatures[i].turn = -flock->f68[1];
@@ -854,7 +856,7 @@ static void FUN_0063e480(sGizFlockSys *sys, GIZFLOCK *flock) {
             } else if (flock->creatures[i].climb > flock->f74) {
                 flock->creatures[i].climb = flock->f74;
             }
-            NuVecScale(&v, &v010, flock->creatures[i].climb);
+            NuVecScale(&v, &g_unk0093b7a4, flock->creatures[i].climb);
             NuVecAdd(&steer, &steer, &v);
             flock->creatures[i].climb *= 0.9f;
         }
@@ -928,7 +930,7 @@ static void FUN_0063e480(sGizFlockSys *sys, GIZFLOCK *flock) {
                         NuVecScale(&side, &side, -t);
                         NuVecAdd(&steer, &steer, &side);
                         NuVecNorm(&v, &v);
-                        NuVecCross(&side, &v, &v010);
+                        NuVecCross(&side, &v, &g_unk0093b7a4);
                         if (NuVecDot(&v, &side) >= 0.0f) {
                             NuVecNeg(&side, &side);
                         }
@@ -943,77 +945,77 @@ static void FUN_0063e480(sGizFlockSys *sys, GIZFLOCK *flock) {
             }
         }
         GIZFLOCKPOINT *point = flock->points;
-        for (j = 0; j < (u32)(flock->point_count + sys->moved_count + sys->w2c); j++, point++) {
+        for (j = 0; j < (u32)(sys->moved_count + flock->point_count + sys->w2c); j++, point++) {
             if (j == flock->point_count) {
                 point = sys->points_end;
             }
-            if (point->flags & 4) {
-                NuVecSub(&v, &point->pos, &next);
-                NuVecAdd(&side, &flock->creatures[i].dir, &steer);
-                if (NuVecDot(&side, &v) >= 0.0f) {
-                    t = NuVecMagSqr(&v);
-                    if (point->type == 0) {
-                        range = point->f18 + flock->fa0;
-                        if (t < range * range) {
-                            t = (range - NuFsqrt(t)) / flock->fa0;
-                            if (t <= 1.0f) {
-                                NuVecScale(&side, &v, -t);
-                                NuVecAdd(&steer, &steer, &side);
-                                NuVecNorm(&v, &v);
-                                NuVecCross(&side, &v, &v010);
-                                if (NuVecDot(&v, &side) >= 0.0f) {
-                                    NuVecNeg(&side, &side);
-                                }
-                                NuVecAdd(&steer, &steer, &side);
-                            } else {
-                                NuVecScale(&v, &flock->creatures[i].dir, -2.0f);
-                                NuVecAdd(&steer, &steer, &v);
+            if (!(point->flags & 4)) {
+                continue;
+            }
+            NuVecSub(&v, &point->pos, &next);
+            NuVecAdd(&side, &flock->creatures[i].dir, &steer);
+            if (NuVecDot(&side, &v) >= 0.0f) {
+                t = NuVecMagSqr(&v);
+                if (point->type == 0) {
+                    range = point->f18 + flock->fa0;
+                    if (t < range * range) {
+                        t = (range - NuFsqrt(t)) / flock->fa0;
+                        if (t <= 1.0f) {
+                            NuVecScale(&side, &v, -t);
+                            NuVecAdd(&steer, &steer, &side);
+                            NuVecNorm(&v, &v);
+                            NuVecCross(&side, &v, &g_unk0093b7a4);
+                            if (NuVecDot(&v, &side) >= 0.0f) {
+                                NuVecNeg(&side, &side);
                             }
-                            NuVecScale(&v, &steer, FRAMETIME);
-                            NuVecAdd(&next, &next, &v);
+                            NuVecAdd(&steer, &steer, &side);
+                        } else {
+                            NuVecScale(&v, &flock->creatures[i].dir, -2.0f);
+                            NuVecAdd(&steer, &steer, &v);
                         }
-                    } else {
-                        side.x = side.y = side.z = flock->fa0;
-                        NuVecAdd(&side, &side, &point->v0c);
-                        range = side.x * side.x + side.y * side.y + side.z * side.z;
-                        if (t < range) {
-                            depth.x = FlockFabs(v.x) - side.x;
-                            depth.y = FlockFabs(v.y) - side.y;
-                            depth.z = FlockFabs(v.z) - side.z;
-                            if (depth.x < 0.0f && depth.z < 0.0f && (!(flock->flags & 2) || depth.y < 0.0f)) {
-                                t = 0.0f;
-                                if ((v.x < 0.0f && flock->creatures[i].dir.x < 0.0f) || (v.x > 0.0f && flock->creatures[i].dir.x > 0.0f)) {
-                                    t = -depth.x / flock->fa0;
-                                    steer.x -= flock->creatures[i].dir.x * t;
+                        NuVecScale(&v, &steer, FRAMETIME);
+                        NuVecAdd(&next, &next, &v);
+                    }
+                } else {
+                    side.x = side.y = side.z = flock->fa0;
+                    NuVecAdd(&side, &side, &point->v0c);
+                    range = side.x * side.x + side.y * side.y + side.z * side.z;
+                    if (t < range) {
+                        depth.x = FlockFabs(v.x) - side.x;
+                        depth.y = FlockFabs(v.y) - side.y;
+                        depth.z = FlockFabs(v.z) - side.z;
+                        if (depth.x < 0.0f && depth.z < 0.0f && (!(flock->flags & 2) || depth.y < 0.0f)) {
+                            t = 0.0f;
+                            if ((v.x < 0.0f && flock->creatures[i].dir.x < 0.0f) || (v.x > 0.0f && flock->creatures[i].dir.x > 0.0f)) {
+                                t = -depth.x / flock->fa0;
+                                steer.x -= flock->creatures[i].dir.x * t;
+                            }
+                            if ((v.z < 0.0f && flock->creatures[i].dir.z < 0.0f) || (v.z > 0.0f && flock->creatures[i].dir.z > 0.0f)) {
+                                f32 push = -depth.z / flock->fa0;
+                                steer.z -= flock->creatures[i].dir.z * push;
+                                if (push > t) {
+                                    t = push;
                                 }
-                                if ((v.z < 0.0f && flock->creatures[i].dir.z < 0.0f) || (v.z > 0.0f && flock->creatures[i].dir.z > 0.0f)) {
-                                    f32 push = -depth.z / flock->fa0;
-                                    steer.z -= flock->creatures[i].dir.z * push;
+                            }
+                            if (flock->flags & 2) {
+                                if ((v.y < 0.0f && flock->creatures[i].dir.y < 0.0f) || (v.y > 0.0f && flock->creatures[i].dir.y > 0.0f)) {
+                                    f32 push = -depth.y / flock->fa0;
+                                    steer.y -= flock->creatures[i].dir.y * push;
                                     if (push > t) {
                                         t = push;
                                     }
                                 }
-                                if (flock->flags & 2) {
-                                    if ((v.y < 0.0f && flock->creatures[i].dir.y < 0.0f) ||
-                                        (v.y > 0.0f && flock->creatures[i].dir.y > 0.0f)) {
-                                        f32 push = -depth.y / flock->fa0;
-                                        steer.y -= flock->creatures[i].dir.y * push;
-                                        if (push > t) {
-                                            t = push;
-                                        }
-                                    }
-                                }
-                                if (t > 0.0f) {
-                                    NuVecNorm(&v, &v);
-                                    NuVecCross(&side, &v, &v010);
-                                    if (NuVecDot(&v, &side) >= 0.0f) {
-                                        NuVecNeg(&side, &side);
-                                    }
-                                    NuVecAdd(&steer, &steer, &side);
-                                }
-                                NuVecScale(&side, &steer, FRAMETIME);
-                                NuVecAdd(&next, &next, &side);
                             }
+                            if (t > 0.0f) {
+                                NuVecNorm(&v, &v);
+                                NuVecCross(&side, &v, &g_unk0093b7a4);
+                                if (NuVecDot(&v, &side) >= 0.0f) {
+                                    NuVecNeg(&side, &side);
+                                }
+                                NuVecAdd(&steer, &steer, &side);
+                            }
+                            NuVecScale(&side, &steer, FRAMETIME);
+                            NuVecAdd(&next, &next, &side);
                         }
                     }
                 }
@@ -1051,7 +1053,7 @@ static void FUN_0063e480(sGizFlockSys *sys, GIZFLOCK *flock) {
                     if (t <= 1.0f) {
                         NuVecScale(&side, &v, -t);
                         NuVecAdd(&steer, &steer, &side);
-                        NuVecCross(&side, &flock->creatures[i].dir, &v010);
+                        NuVecCross(&side, &flock->creatures[i].dir, &g_unk0093b7a4);
                         if (NuVecDot(&v, &side) < 0.0f) {
                             NuVecNeg(&side, &side);
                         }
@@ -1069,7 +1071,7 @@ static void FUN_0063e480(sGizFlockSys *sys, GIZFLOCK *flock) {
                 if (flock->creatures[i].dir.x < 0.0f && next.x < v.x) {
                     distance = (v.x - next.x) / margin;
                     flock->creatures[i].dir.x = flock->creatures[i].dir.x * distance * -1.0;
-                    next.x += flock->creatures[i].dir.x * FRAMETIME;
+                    next.x = (f32)(next.x + flock->creatures[i].dir.x * FRAMETIME);
                 } else if (flock->creatures[i].dir.x >= 0.0f && next.x > side.x) {
                     distance = (next.x - side.x) / margin;
                     flock->creatures[i].dir.x = flock->creatures[i].dir.x * distance * -1.0;
@@ -1236,9 +1238,9 @@ static void FUN_0063fe20(sGizFlockSys *sys, GIZFLOCK *flocks, u16 count) {
                             if (Obj[j].v80.x < flocks[i].trigger_position.x - flocks[i].trigger_size.x ||
                                 Obj[j].v80.x > flocks[i].trigger_position.x + flocks[i].trigger_size.x ||
                                 Obj[j].v80.z < flocks[i].trigger_position.z - flocks[i].trigger_size.z ||
-                                Obj[j].v80.z > flocks[i].trigger_size.z + flocks[i].trigger_position.z ||
+                                Obj[j].v80.z > flocks[i].trigger_position.z + flocks[i].trigger_size.z ||
                                 Obj[j].v80.y < flocks[i].trigger_position.y - flocks[i].trigger_size.y ||
-                                Obj[j].v80.y > flocks[i].trigger_size.y + flocks[i].trigger_position.y) {
+                                Obj[j].v80.y > flocks[i].trigger_position.y + flocks[i].trigger_size.y) {
                                 continue;
                             }
                         }
@@ -1273,10 +1275,10 @@ static void FUN_0063fe20(sGizFlockSys *sys, GIZFLOCK *flocks, u16 count) {
                         if (flocks[i].flags & 0x400) {
                             g_unk00ad2e98[g_unk00ad3218].type = 0;
                             g_unk00ad2e98[g_unk00ad3218].range = g_unk00ad2e98[g_unk00ad3218].range + flocks[i].f188;
-                            g_unk00ad2e98[g_unk00ad3218].strength = flocks[i].f188 + 1.0f;
+                            g_unk00ad2e98[g_unk00ad3218].strength = (f32)(flocks[i].f188 + 1.0f);
                         } else if (flocks[i].flags & 0x1000) {
                             g_unk00ad2e98[g_unk00ad3218].type = 1;
-                            g_unk00ad2e98[g_unk00ad3218].range = g_unk00ad2e98[g_unk00ad3218].range + flocks[i].f18c;
+                            g_unk00ad2e98[g_unk00ad3218].range = (f32)(g_unk00ad2e98[g_unk00ad3218].range + flocks[i].f18c);
                             g_unk00ad2e98[g_unk00ad3218].strength = -(flocks[i].f18c + 1.0f);
                         }
                     }
