@@ -3352,6 +3352,49 @@ VUFNT *NuQFntCreateBitmap(char *path, i32 cell_height, i32 baseline, i32 key_col
     return font;
 }
 
+struct RndrQ4 {
+    u32 a;
+    u32 b;
+    u32 c;
+    u32 d;
+};
+
+void FUN_006c2720(f32 alpha, RndrQ4 tint);
+void FUN_006ec8b0(i32 mtl, f32 *centre);
+extern i32 g_unk00972e24;
+extern f32 g_unk029df418;
+
+// Tells the shaders whether the lighting is switched off.
+static void SetUnlit(i32 unlit) {
+    if (unlit != g_unk00972e24) {
+        g_unk029df418 = unlit == 1 ? 1.0f : 0.0f;
+        NuShaderManagerSetfv(0x63, &g_unk029df418);
+        g_unk00972e24 = unlit;
+    }
+}
+
+// from lb1 nu2api/nu3d/nu3d_pc_includes.cpp
+void FUN_006c29f0(void *data) {
+    f32 *p = (f32 *)data;
+    RndrQ4 tint = *(RndrQ4 *)&NuDisplayHandlerTint;
+    f32 a = p[15];
+    f32 b = p[11];
+    FUN_006c2720(a, tint);
+    SetUnlit((i32)b != 1);
+    FUN_006ec8b0(g_unk029ddcd0, &p[12]);
+    p[15] = 1.0f;
+    p[11] = 0.0f;
+    // Filler, as in lb1: a branch with two equal arms
+    // keeps this call's argument pops apart, then folds away.
+    if (g_unk00972e24 != 0) {
+        FUN_006bbfe0((i32)p);
+    } else {
+        FUN_006bbfe0((i32)p);
+    }
+    p[15] = a;
+    p[11] = b;
+}
+
 #define RNDR_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 struct NuRndrMtlLightFlags {
