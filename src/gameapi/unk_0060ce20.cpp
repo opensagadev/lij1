@@ -3,6 +3,94 @@
 #include "lb1/gameapi/gameobject_unk.h"
 #include "lb1/gameapi/anim_unk.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern i32 g_unk00ad0eb0;
+
+struct Unk636f40V3 {
+    u32 x, y, z;
+};
+
+struct Unk006370f0Ent {
+    u32 x, y, z;
+    f32 r, r2;
+};
+
+extern Unk006370f0Ent g_unk00ad0a70[16];
+struct AIVec;
+
+class bugThing {
+  public:
+    void BugPitAddLight(AIVec &at, f32 radius, f32 light);
+};
+
+struct Unk636f40Aux {
+    char pad0[0x30];
+    bugThing bugs;
+};
+
+struct Unk636f40World {
+    u8 gap0[0x5220 - 0x0];
+    Unk636f40Aux *aux;
+};
+
+struct WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+struct Entry006663a0 *GizFlock_AddDynamicAntinodeSphere(struct Owner006663a0 *o, struct Entry006663a0 *src, f32 val);
+
+struct __declspec(align(16)) Unk636f40V4 {
+    f32 x, y, z, w;
+};
+
+struct TIMER_s {
+    union {
+        struct {
+            f32 time_elapsed;
+            f32 last_time_elapsed;
+            f32 time_elapsed_mod_seconds;
+        };
+
+        nuvec_s elapsed_components;
+    };
+
+    i32 update_count;
+};
+extern struct TIMER_s g_unk00a90ca8;
+
+// from lb1 gameapi/unk_00636e70.cpp
+void FUN_0060cd40(f32 *pos, f32 r) {
+    if (pos != 0) {
+        if (g_unk00ad0eb0 < 16) {
+            i32 i = g_unk00ad0eb0;
+            Unk636f40V3 *temp2 = (Unk636f40V3 *)&g_unk00ad0a70[i];
+
+            *temp2 = *(Unk636f40V3 *)pos;
+            g_unk00ad0a70[i].r = r;
+            f32 r2 = r * r;
+            g_unk00ad0eb0 = i + 1;
+            g_unk00ad0a70[i].r2 = r2;
+        }
+        Unk636f40World *w = (Unk636f40World *)WorldInfo_CurrentlyActive();
+        if (w != 0) {
+            GizFlock_AddDynamicAntinodeSphere((struct Owner006663a0 *)w, (struct Entry006663a0 *)pos, r);
+        }
+        Unk636f40Aux *a = w->aux;
+        if (a != 0) {
+            Unk636f40V3 t = *(Unk636f40V3 *)pos;
+            nuvec_s f;
+            f.x = *(f32 *)&t.x;
+            f.y = *(f32 *)&t.y;
+            Unk636f40V4 v;
+            v.x = f.x;
+            f.z = *(f32 *)&t.z;
+            v.y = f.y;
+            v.z = f.z;
+            v.w = 1.0f;
+            a->bugs.BugPitAddLight(*(AIVec *)&v, r, g_unk00a90ca8.time_elapsed);
+        }
+    }
+}
 
 struct Unk006371b0Aux {
     char pad0[0x28];
@@ -27,36 +115,6 @@ struct Unk00637020Entry {
 
 extern Unk00637020Entry g_unk00ad0bb0[32];
 extern i32 g_unk00ad0eb4;
-
-struct Unk006370f0Ent {
-    u32 x, y, z;
-    f32 r, r2;
-};
-
-struct Unklb1x_636_f40V3 {
-    u32 x, y, z;
-};
-
-__declspec(align(16)) struct Unklb1x_636_f40V4 {
-    f32 x, y, z, w;
-};
-
-struct Unklb1x_636_f40Inner {
-    void FUN_00695470(Unklb1x_636_f40V4 *p, f32 b, f32 c);
-};
-
-struct Unk636f40Aux {
-    char pad0[0x30];
-    Unklb1x_636_f40Inner inner;
-};
-
-struct Unklb1x_636_f40World {
-    char pad0[0x5290];
-    Unk636f40Aux *aux;
-};
-
-extern i32 g_unk00ad0eb0;
-extern Unk006370f0Ent g_unk00ad0a70[];
 
 void FUN_0060ce20(f32 *pos, f32 r, i32 extra) {
     if (pos != 0 && g_unk00ad0eb4 < 32) {

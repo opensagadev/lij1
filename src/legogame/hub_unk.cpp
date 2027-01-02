@@ -1493,7 +1493,7 @@ static void Hub_MakeFreePlayList(i32 first_model, i32 second_model) {
 }
 
 struct Customiser {
-    static i32 LoadAll(WORLDINFO_s *);
+    static void LoadAll(WORLDINFO_s *);
     static void Draw3D();
 };
 

@@ -655,11 +655,14 @@ static inline f32 PlaneDot(const NUPLANE *plane, PlaneDotPoint p) {
 }
 
 struct DynLight : Cam006dccd0 {
+    DynLight();
+    ~DynLight();
+
     char padx[0x12f0 - sizeof(Cam006dccd0)];
 };
 
 extern unsigned char g_dynamicLightUsed[20];
-extern DynLight g_dynamicLights[];
+DynLight g_dynamicLights[20];
 
 DynLight *Unk_006dcd60(i32 index) {
     if (g_dynamicLightUsed[index]) {

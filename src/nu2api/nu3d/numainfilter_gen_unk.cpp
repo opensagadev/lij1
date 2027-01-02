@@ -1603,7 +1603,11 @@ void Unk_InlineUser_006d64c0(i32 *width, i32 *height) {
 void Unk_006d64e0(void) {
 }
 
-void Unk_006d64f0(void) {
+struct DynLight {
+    ~DynLight();
+};
+
+DynLight::~DynLight() {
 }
 
 extern char NuPostFilterGen_vtable[];

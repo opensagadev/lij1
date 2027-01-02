@@ -147,6 +147,7 @@ class StillScreen : public FadeBase {
 StillScreen::StillScreen() {
 }
 
+FadeSystem FadeSys;
 Fade g_unk00934228;
 BlackWipe g_unk00934230;
 StillScreenWipe g_unk00934238;
@@ -159,18 +160,13 @@ FADETYPE_VALUE StillScreen::GetFadeType() const {
     return FADE_TYPE_STILL;
 }
 
+FadeSystem::FadeSystem() {
+}
+
+FadeSystem::~FadeSystem() {
+}
+
 extern "C" {
-
-    struct Unk_005b9530_s {
-        Unk_005b9530_s *Get();
-    };
-
-    Unk_005b9530_s *Unk_005b9530_s::Get() {
-        return this;
-    }
-
-    void Unk_005b9540(void) {
-    }
 
     void Unk_005b9550(void) {
     }

@@ -256,7 +256,7 @@ static i32 g_unk009c9cbc[8];
 i32 g_unk009c9cdc;
 static i32 g_unk009c9ce0;
 static i32 g_unk009c9ce4;
-static i32 g_unk009c4678;
+extern i32 g_unk009c4678;
 extern nuvec_s g_unk009caacc;
 
 static f32 NuSinApprox_0050e380(i32 angle) {
@@ -731,94 +731,83 @@ GIZMOBLOWUP_s *FUN_0050f9a0(GameObject_s *obj, u16 angle, nuvec_s *position, f32
 static GameObject_s *FUN_0050fd50(GameObject_s *obj, f32 range, f32 extra, i32 any, i32 opponents, i32 kind, i32 *wanted) {
     f32 range_sqr = range * range;
     i32 forced = g_unk009c4678;
-    GameObject_s *best;
-    i32 best_down;
-    f32 best_distance;
-    GameObject_s *target;
-    nuvec_s forward;
-    i32 i;
-    u16 angle;
     g_unk009c4678 = 0;
+    u16 heading;
     if (obj->p112c->input_magnitude > 0.0f) {
-        angle = GamePad_InputAngle(obj, (GAMEPAD_s *)obj->p112c);
+        heading = GamePad_InputAngle(obj, (GAMEPAD_s *)obj->p112c);
     } else {
-        angle = obj->facing_angle;
+        heading = obj->facing_angle;
     }
-    NuVecRotateY(&forward, &v001, angle);
-    best_distance = 100000000.0f;
-    best = NULL;
-    best_down = 0;
-    target = Obj;
-    for (i = 0; i < HIGHGAMEOBJECT; i++, target++) {
+    nuvec_s forward;
+    NuVecRotateY(&forward, &v001, heading);
+    GameObject_s *best = NULL;
+    i32 best_down = 0;
+    f32 best_distance = 100000000.0f;
+    GameObject_s *target = Obj;
+    for (i32 i = 0; i < HIGHGAMEOBJECT; i++, target++) {
         i32 active = (obj->flags1fc >> 7) & 1;
-        i32 context;
-        nuvec_s delta;
-        f32 distance;
-        f32 reach;
-        i32 down;
         if (!active && obj->p374 != NULL && obj->p374->object != NULL) {
             i = HIGHGAMEOBJECT;
             target = obj->p374->object;
         }
-        if (target == obj || !(target->flags1fc & 1) || !(target->flags1fc & 0x1000) || target->b257 != 0 ||
+        if (target == obj || (target->flags1fc & 1) == 0 || (target->flags1fc & 0x1000) == 0 || target->b257 != 0 ||
             obj->collision_max.y < target->collision_min.y) {
             continue;
         }
         switch (kind) {
-            case 1:
-                if (target->b24c != -1) {
-                    continue;
-                }
-                break;
             case 2:
                 if (target->b24c == -1) {
                     continue;
                 }
                 break;
+            case 1:
+                if (target->b24c != -1) {
+                    continue;
+                }
+                break;
         }
-        if (target->b9db == 0x17 && (target->current_hp == 0 || (target->p54->p24->flags13c & 0x40))) {
-            continue;
+        i8 context = target->b9db;
+        if (context == 0x17) {
+            if (target->current_hp == 0 || (target->p54->p24->flags13c & 0x40) != 0) {
+                continue;
+            }
         }
-        if (CInfo[target->b9db].flags & 0x8000) {
-            continue;
-        }
-        if (target->b9db == 0x3b || target->b9db == 0x39 || target->b9db == 0x3c) {
+        if ((CInfo[context].flags & 0x8000) != 0 || context == 0x3b || context == 0x39 || context == 0x3c) {
             continue;
         }
         if (target->b9db == 0 && (target->b9df == 4 || target->b9df == 3)) {
             continue;
         }
-        if (target->b9db == 0xe || target->b9db == 0xd || target->b9db == 0x47 || target->b9db == 0x35 || target->b9db == 0x46 ||
-            target->b9db == 0x6b || target->b9db == 0x6c) {
+        if (context == 0xe || context == 0xd || context == 0x47 || context == 0x35 || context == 0x46 || context == 0x6b ||
+            context == 0x6c) {
             continue;
         }
-        if (target->p54->p24->flags13c & 0x8000) {
+        if ((target->p54->p24->flags13c & 0x8000) != 0 || (obj->p1158 != NULL && target == obj->p1158)) {
             continue;
         }
-        if (obj->p1158 != NULL && target == obj->p1158) {
-            continue;
-        }
-        if (!(obj->flags1f8 & 0x10000) && !(target->flags1f8 & 0x10000) && !active && !((target->flags1f8 ^ obj->flags1f8) & 5)) {
+        if ((obj->flags1f8 & 0x10000) == 0 && (target->flags1f8 & 0x10000) == 0 && !active &&
+            ((obj->flags1f8 ^ target->flags1f8) & 5) == 0) {
             continue;
         }
         i32 id = Rail_GetRailId(WORLD->rail_sys, obj);
         if (id != -1) {
             RAILCREATURE_s *rail = &WORLD->rail_sys->creatures[id];
             i32 side;
-            i32 other_side;
-            FUN_0050f7a0(&target->v80, &target->v80, rail->spline, target->radius, NULL, &side);
+            FUN_0050f7a0(&obj->v80, &target->v80, rail->spline, obj->radius, NULL, &side);
             if (side != 1) {
                 if (rail->spline == g_unk009c9ca4) {
-                    FUN_0050f7a0(&target->v80, &target->v80, g_unk009c9ca8, obj->radius, NULL, &other_side);
+                    i32 other_side;
+                    FUN_0050f7a0(&obj->v80, &target->v80, g_unk009c9ca8, obj->radius, NULL, &other_side);
                 } else if (rail->spline == g_unk009c9ca8) {
-                    FUN_0050f7a0(&target->v80, &target->v80, g_unk009c9ca4, obj->radius, NULL, &other_side);
+                    i32 other_side;
+                    FUN_0050f7a0(&obj->v80, &target->v80, g_unk009c9ca4, obj->radius, NULL, &other_side);
                 }
             }
             if (wanted != NULL && *wanted != side) {
                 continue;
             }
         }
-        if (opponents) {
+        if (opponents != 0) {
             if (target->b9db == 0x5f || target->b9db == 0x60) {
                 continue;
             }
@@ -833,52 +822,59 @@ static GameObject_s *FUN_0050fd50(GameObject_s *obj, f32 range, f32 extra, i32 a
                     continue;
                 }
                 if (target->b24c != -1) {
-                    if (!((target->flags1f8 ^ obj->flags1f8) & 1) && (obj->p374 != NULL || target->p374 != NULL)) {
+                    if (((obj->flags1f8 ^ target->flags1f8) & 1) == 0 && (obj->p374 != NULL || target->p374 != NULL)) {
                         continue;
                     }
-                    if (g_unk00935584 == 0 && !(obj->flags1414 & 0x1000) && (target->flags1414 & 0x1000) &&
+                    if (g_unk00935584 == 0 && (obj->flags1414 & 0x1000) == 0 && (target->flags1414 & 0x1000) != 0 &&
                         obj->type15b0 != g_unk009087b8) {
                         i32 move = FUN_0060bd60(obj, target, 0);
-                        if (move == -1 || !FUN_0060bc20(move, 1)) {
+                        if (move == -1 || FUN_0060bc20(move, 1) == 0) {
                             continue;
                         }
                     }
                 } else if (target->f135c == 0.0f && !(*(u32 *)((u8 *)WORLD->current_level + 0x64) & 0x1000000) &&
-                           !(target->flags1f8 & 0x10005)) {
+                           (target->flags1f8 & 0x10005) == 0) {
                     continue;
                 }
             }
-            if (target->p54->model_flags & 0x2000) {
+            if ((target->p54->model_flags & 0x2000) != 0) {
                 continue;
             }
         }
-        if ((!any || (!forced && obj->p374 != NULL && !opponents)) && !(target->flags1f8 & 1)) {
+        if (!(any != 0 && (forced != 0 || obj->p374 == NULL || opponents != 0)) && (target->flags1f8 & 1) == 0) {
             continue;
         }
-        distance = NuVecDistSqr(&target->position, &obj->position, &delta);
-        if (distance >= range_sqr) {
+        nuvec_s delta;
+        f32 distance = NuVecDistSqr(&target->position, &obj->position, &delta);
+        if (!(distance < range_sqr)) {
             continue;
         }
         if (opponents != 1 && forward.x * delta.x + forward.z * delta.z < 0.0) {
             continue;
         }
         if (extra > 0.0f) {
-            reach = target->radius + obj->radius + extra;
+            f32 reach = target->radius + obj->radius + extra;
             reach *= reach;
-            if (reach <= distance) {
+            if (distance >= reach) {
                 continue;
             }
         }
+        i32 down;
         down = 0;
         if (target->b9db == 0x5a && target->b9d9 == 0) {
             down = 1;
         }
-        if (best == NULL || (best_down && !down) || (best_down && down && distance < best_distance) ||
-            (!best_down && !down && distance < best_distance)) {
-            best_distance = distance;
-            best = target;
-            best_down = down;
+        if (best != NULL) {
+            if (best_down == 0 && down) {
+                continue;
+            }
+            if ((best_down == 0 || down) && !(distance < best_distance)) {
+                continue;
+            }
         }
+        best = target;
+        best_down = down;
+        best_distance = distance;
     }
     return best;
 }
@@ -1251,20 +1247,29 @@ void FUN_00511b30(void) {
     if (LevGizObst[0] != NULL && LevGizObst[0]->parts->state != 0) {
         memset(found, 1, sizeof(found));
     } else {
-        if (LevGizmo[1] != NULL && *(f32 *)LevGizmo[1]->object < 5.0f &&
-            (GameTimer.time_elapsed_mod_seconds < 0.25f ||
-             (GameTimer.time_elapsed_mod_seconds > 0.5f && GameTimer.time_elapsed_mod_seconds < 0.75f))) {
-            blink_1 = 1;
+        if (LevGizmo[1] != NULL) {
+            if (*(f32 *)LevGizmo[1]->object < 5.0f) {
+                if (GameTimer.time_elapsed_mod_seconds < 0.25f ||
+                    (GameTimer.time_elapsed_mod_seconds > 0.5f && GameTimer.time_elapsed_mod_seconds < 0.75f)) {
+                    blink_1 = 1;
+                }
+            }
         }
-        if (LevGizmo[2] != NULL && *(f32 *)LevGizmo[2]->object < 5.0f &&
-            (GameTimer.time_elapsed_mod_seconds < 0.25f ||
-             (GameTimer.time_elapsed_mod_seconds > 0.5f && GameTimer.time_elapsed_mod_seconds < 0.75f))) {
-            blink_2 = 1;
+        if (LevGizmo[2] != NULL) {
+            if (*(f32 *)LevGizmo[2]->object < 5.0f) {
+                if (GameTimer.time_elapsed_mod_seconds < 0.25f ||
+                    (GameTimer.time_elapsed_mod_seconds > 0.5f && GameTimer.time_elapsed_mod_seconds < 0.75f)) {
+                    blink_2 = 1;
+                }
+            }
         }
-        if (LevGizmo[3] != NULL && *(f32 *)LevGizmo[3]->object < 5.0f &&
-            (GameTimer.time_elapsed_mod_seconds < 0.25f ||
-             (GameTimer.time_elapsed_mod_seconds > 0.5f && GameTimer.time_elapsed_mod_seconds < 0.75f))) {
-            blink_3 = 1;
+        if (LevGizmo[3] != NULL) {
+            if (*(f32 *)LevGizmo[3]->object < 5.0f) {
+                if (GameTimer.time_elapsed_mod_seconds < 0.25f ||
+                    (GameTimer.time_elapsed_mod_seconds > 0.5f && GameTimer.time_elapsed_mod_seconds < 0.75f)) {
+                    blink_3 = 1;
+                }
+            }
         }
         if (LevGizObst[1] == NULL || (LevGizObst[1]->parts->state == 2 && !blink_1)) {
             found[0] = 1;

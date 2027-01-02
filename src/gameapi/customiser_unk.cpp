@@ -1331,6 +1331,56 @@ void FUN_005f3f00(GameObject_s *object, numtx_s *matrices) {
     }
 }
 
+struct Res005f4450;
+
+struct World006111a0 {
+    char pad0[0x104];
+    variptr_u buf;
+    variptr_u buf_end;
+    char pad10c[0x5224 - 0x10c];
+    Res005f4450 *res[10];
+    void *shared[10];
+    void *pack;
+};
+
+struct Cat005f4450_5f4450 {
+    char *name;
+    u8 uses_special;
+    i8 material_tag;
+    i16 pad6;
+    char *scene_file;
+};
+
+struct Piece006111a0 {
+    char *name;
+    i32 pad4[9];
+};
+
+struct Cust005f4450_5f4450 {
+    Cat005f4450_5f4450 *cats[10];
+    Piece006111a0 *sets[10];
+    i32 counts[10];
+};
+
+extern i32 g_unk00accd18;
+
+struct Res005f4450 {
+    void *scene;
+    i32 special[4];
+    i32 tex;
+    i32 pad18[3];
+};
+
+extern i32 g_unk00937304;
+void *NuFilePakLoad(char *path, variptr_u *buf, variptr_u buf_end, i32 align);
+extern "C" int NuFileExtConvert(char *dest, char *path, i32 size);
+i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
+i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size);
+void *NuPtrBlockFix(void *block);
+i32 NuTexCreateNative(void *tex);
+int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
+numtl_s *NuMtlCreate(i32 count);
+
 struct CustApiChars611070 {
     char pad0[0x1c];
     i16 *tab;
@@ -1390,56 +1440,108 @@ void CustomiserFlushMaterials(void) {
     }
 }
 
-struct Res005f4450;
+void Unk_005f2490(char *path);
+int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32 unused);
 
-struct World006111a0 {
-    char pad0[0x104];
-    variptr_u buf;
-    variptr_u buf_end;
-    char pad10c[0x5224 - 0x10c];
-    Res005f4450 *res[10];
-    void *shared[10];
-    void *pack;
-};
-
-struct Cat005f4450_5f4450 {
-    char *name;
-    u8 uses_special;
-    i8 material_tag;
-    i16 pad6;
-    char *scene_file;
-};
-
-struct Piece006111a0 {
-    char *name;
-    i32 pad4[9];
-};
-
-struct Cust005f4450_5f4450 {
-    Cat005f4450_5f4450 *cats[10];
-    Piece006111a0 *sets[10];
-    i32 counts[10];
-};
-
-extern i32 g_unk00accd18;
-
-struct Res005f4450 {
-    void *scene;
-    i32 special[4];
-    i32 tex;
-    i32 pad18[3];
-};
-
-extern i32 g_unk00937304;
-void *NuFilePakLoad(char *path, variptr_u *buf, variptr_u buf_end, i32 align);
-void Unk_0060f8d0(char *path);
-extern "C" int NuFileExtConvert(char *dest, char *path, i32 size);
-i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
-i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size);
-void *NuPtrBlockFix(void *block);
-i32 NuTexCreateNative(void *tex);
-int NuTexRead(char *path, struct Unk6e6060Tex **cursor, void *buf_end);
-numtl_s *NuMtlCreate(i32 count);
+// from lb1 gameapi/customiser_unk.cpp
+void Customiser::LoadAll(WORLDINFO_s *world_in) {
+    char path[0x80];
+    char piece_name[0x80];
+    char converted_path[0x80];
+    char icon_path[0x400];
+    void *texture_pack;
+    i32 size;
+    i32 cat;
+    i32 piece;
+    World006111a0 *world = (World006111a0 *)world_in;
+    if (g_unk00936660 == NULL || g_unk00995620 != 0 || g_unk00936518 <= -1 || world_in == NULL ||
+        ((CamWorld00611d20 *)world_in)->table == NULL || ((CamWorld00611d20 *)world_in)->table[g_unk00936518] == 0) {
+        return;
+    }
+    g_unk00accd18 = (i32)world_in;
+    world->buf.addr = (world->buf.addr + 3) & ~3u;
+    for (cat = 0; cat < 10; cat++) {
+        if (((Cust005f4450_5f4450 *)g_unk00936660)->counts[cat] > 0 && ((Cust005f4450_5f4450 *)g_unk00936660)->cats[cat]->name != NULL) {
+            world->res[cat] = (Res005f4450 *)world->buf.void_ptr;
+            size = ((Cust005f4450_5f4450 *)g_unk00936660)->counts[cat] * sizeof(Res005f4450);
+            memset(world->res[cat], 0, size);
+            world->buf.addr += size;
+        } else {
+            world->res[cat] = NULL;
+        }
+    }
+    if (g_unk00937304 != 0) {
+        texture_pack = NuFilePakLoad("chars\\weirdo\\all_textures.fpk", &world->buf, world->buf_end, 0x20);
+    } else {
+        texture_pack = NULL;
+    }
+    NuStrCpy(icon_path, "chars\\weirdo\\icons\\MENUICON_ALL.gsc");
+    world->pack = NuGScnRead(&world->buf, world->buf_end, icon_path);
+    for (cat = 0; cat < 10; cat++) {
+        world->shared[cat] = NULL;
+        if (world->res[cat] != NULL) {
+            Res005f4450 *res = world->res[cat];
+            if (g_unk00936598 != 0 && ((Cust005f4450_5f4450 *)g_unk00936660)->cats[cat]->uses_special != 0 &&
+                ((Cust005f4450_5f4450 *)g_unk00936660)->cats[cat]->scene_file != NULL) {
+                world->shared[cat] = NuGScnRead(&world->buf, world->buf_end, ((Cust005f4450_5f4450 *)g_unk00936660)->cats[cat]->scene_file);
+                if (world->shared[cat] != NULL) {
+                    Unk_005f2490(((Cust005f4450_5f4450 *)g_unk00936660)->cats[cat]->scene_file);
+                } else {
+                    Unk_005f2490(((Cust005f4450_5f4450 *)g_unk00936660)->cats[cat]->scene_file);
+                }
+            }
+            for (piece = 0; piece < ((Cust005f4450_5f4450 *)g_unk00936660)->counts[cat]; piece++, res++) {
+                NuStrCpy(piece_name, ((Cust005f4450_5f4450 *)g_unk00936660)->sets[cat][piece].name);
+                NuStrCpy(path, "chars\\weirdo\\");
+                NuStrCat(path, ((Cust005f4450_5f4450 *)g_unk00936660)->cats[cat]->name);
+                NuStrCat(path, "\\");
+                NuStrCat(path, piece_name);
+                if (((Cust005f4450_5f4450 *)g_unk00936660)->cats[cat]->uses_special != 0) {
+                    if (world->shared[cat] != NULL) {
+                        res->scene = world->shared[cat];
+                    } else {
+                        NuStrCat(path, ".gsc");
+                        world->buf.addr = (world->buf.addr + 0x3f) & ~0x3fu;
+                        res->scene = NuGScnRead(&world->buf, world->buf_end, path);
+                        if (res->scene != NULL) {
+                            Unk_005f2490(path);
+                        } else {
+                            Unk_005f2490(path);
+                        }
+                    }
+                    if (res->scene != NULL) {
+                        NuSpecialFind((nugscn_s *)res->scene, (nuhspecial_s *)res->special, piece_name, 1);
+                    }
+                } else if (((Cust005f4450_5f4450 *)g_unk00936660)->cats[cat]->material_tag != -1) {
+                    NuStrCat(path, ".pnt");
+                    if (texture_pack != NULL) {
+                        void *data;
+                        NuFileExtConvert(converted_path, path, 0x80);
+                        i32 item = NuFilePakGetItem(texture_pack, converted_path);
+                        if (item != -1 && NuFilePakGetItemInfo(texture_pack, item, &data, &size) != 0) {
+                            data = NuPtrBlockFix(data);
+                            res->tex = NuTexCreateNative(data);
+                            if (res->tex != 0) {
+                                Unk_005f2490(path);
+                            } else {
+                                Unk_005f2490(path);
+                            }
+                        }
+                    }
+                    if (res->tex == 0) {
+                        res->tex = NuTexRead(path, (struct Unk6e6060Tex **)&world->buf, world->buf_end.void_ptr);
+                        if (res->tex != 0) {
+                            Unk_005f2490(path);
+                        } else {
+                            Unk_005f2490(path);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    g_unk00accd1c = 2;
+}
 
 struct Chars005f48a0 {
     u8 gap0[0x10c - 0x0];
