@@ -914,10 +914,10 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 00000000	286	none	0.000	006a9e20			gameapi/ai/aisys/AIBugPit.cpp	AIPathNodeBeenMoved
 00000000	352	none	0.000	006b8c30			gameapi/ai/aisys/AIBugPit.cpp	FUN_006b8c30
 00000000	143	none	0.000	006b8d90			gameapi/ai/aisys/AIBugPit.cpp	FUN_006b8d90
-00000000	496	none	0.000	006c42c0			gameapi/saveload_unk.cpp	Unk_006c42c0
-00000000	604	none	0.000	006c44b0			gameapi/saveload_unk.cpp	Unk_006c44b0
-00000000	1088	none	0.000	006c80d0			gameapi/saveload_unk.cpp	MenuPCVideoSettingsDraw
-00000000	1696	none	0.000	006c8510			gameapi/saveload_unk.cpp	MenuPCEffectsSettingsDraw
+00000000	496	none	0.000	006c42c0			gameapi/menu_unk.cpp	Unk_006c42c0
+00000000	604	none	0.000	006c44b0			gameapi/menu_unk.cpp	Unk_006c44b0
+00000000	1088	none	0.000	006c80d0			gameapi/menu_unk.cpp	MenuPCVideoSettingsDraw
+00000000	1696	none	0.000	006c8510			gameapi/menu_unk.cpp	MenuPCEffectsSettingsDraw
 00000000	23	none	0.000	006d2f20			nu2api/nucore/nupad_gen.cpp	Unk006d2f20
 00000000	49	none	0.000	006d2f40			nu2api/nucore/nupad_gen.cpp	Unk006d2f40
 00000000	85	none	0.000	006d2f80			nu2api/nucore/nupad_gen.cpp	Unk006d2f80
@@ -10772,123 +10772,123 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 00698450	35	exact	1.000	006c1110	0	0	gameapi/menu_unk.cpp	Menu_CurrentId
 00698480	181	exact	1.000	006c1140	9	0	gameapi/menu_unk.cpp	MenuDrawMemCardFade
 00698540	912	exact	1.000	006c1200	117	0	gameapi/menu_unk.cpp	MenuLoadTechnicalStrings
-006988d0	96	exact	1.000	006c1590	2	0	gameapi/saveload_unk.cpp	SaveSystemInitialiseEx
-00698930	167	exact	1.000	006c15f0	4	0	gameapi/saveload_unk.cpp	SaveSystemInitialiseExHeader
-006989e0	10	exact	1.000	006c16a0	0	0	gameapi/saveload_unk.cpp	FUN_006c16a0
-006989f0	46	exact	1.000	006c16b0	0	0	gameapi/saveload_unk.cpp	ChecksumSaveData
-00698a20	1617	exact	1.000	006c16e0	14	0	gameapi/saveload_unk.cpp	UpdateSaveSlots
-00699080	60	exact	1.000	006c1d40	0	0	gameapi/saveload_unk.cpp	TriggerAutoSave
-006990c0	6	exact	1.000	006c1d80	0	0	gameapi/saveload_unk.cpp	Unk_006c1d80
-006990d0	187	exact	1.000	006c1d90	6	0	gameapi/saveload_unk.cpp	Text3DStringEncodeEx
-00699190	34	exact	1.000	006c1e50	1	0	gameapi/saveload_unk.cpp	Text3DStringEncode
+006988d0	96	exact	1.000	006c1590	2	0	gameapi/menu_unk.cpp	SaveSystemInitialiseEx
+00698930	167	exact	1.000	006c15f0	4	0	gameapi/menu_unk.cpp	SaveSystemInitialiseExHeader
+006989e0	10	exact	1.000	006c16a0	0	0	gameapi/menu_unk.cpp	FUN_006c16a0
+006989f0	46	exact	1.000	006c16b0	0	0	gameapi/menu_unk.cpp	ChecksumSaveData
+00698a20	1617	exact	1.000	006c16e0	14	0	gameapi/menu_unk.cpp	UpdateSaveSlots
+00699080	60	exact	1.000	006c1d40	0	0	gameapi/menu_unk.cpp	TriggerAutoSave
+006990c0	6	exact	1.000	006c1d80	0	0	gameapi/menu_unk.cpp	Unk_006c1d80
+006990d0	187	exact	1.000	006c1d90	6	0	gameapi/menu_unk.cpp	Text3DStringEncodeEx
+00699190	34	exact	1.000	006c1e50	1	0	gameapi/menu_unk.cpp	Text3DStringEncode
 006991c0	14	related	0.800	00415970			batman/sockpar_unk.cpp	SockParBATMAN_one_player_only
 006991c0	14	related	0.800	00415990			batman/sockpar_unk.cpp	SockParBATMAN_two_player_only
-006991c0	14	exact	1.000	006c1e80	0	0	gameapi/saveload_unk.cpp	TextRegisterButtonMapFn
-006991d0	69	exact	1.000	006c1e90	2	0	gameapi/saveload_unk.cpp	_UCToString
-00699220	619	exact	1.000	006c1ee0	48	0	gameapi/saveload_unk.cpp	TextDecodeCodeword
-00699490	535	exact	1.000	006c2150	1	0	gameapi/saveload_unk.cpp	TextDecode
-006996b0	292	exact	1.000	006c2370	7	0	gameapi/saveload_unk.cpp	FUN_006c2370
-006997e0	2837	similar	0.931	006c24b0			gameapi/saveload_unk.cpp	Text3DExLimit
-0069a260	117	exact	1.000	006c3030	0	0	gameapi/saveload_unk.cpp	Text3DEx2
-0069a2e0	388	exact	1.000	006c30b0	2	0	gameapi/saveload_unk.cpp	FindNextBreak
-0069a470	690	exact	1.000	006c3240	2	0	gameapi/saveload_unk.cpp	FindNearestBreak
-0069a730	160	exact	1.000	006c3500	2	0	gameapi/saveload_unk.cpp	MessageBoxInitMtl
-0069a7d0	496	exact	1.000	006c35a0	10	0	gameapi/saveload_unk.cpp	DrawMessageBox
-0069a9c0	2793	similar	0.958	006c5410			gameapi/saveload_unk.cpp	SmartTextExLimit
-0069b480	116	similar	0.881	006c5f00			gameapi/saveload_unk.cpp	SmartTextEx
-0069b480	140	exact	1.000	006c5f80	0	0	gameapi/saveload_unk.cpp	SmartTextEx2
-0069b510	252	exact	1.000	006c6010	3	0	gameapi/saveload_unk.cpp	SmartTextExDrop
-0069b610	10	exact	1.000	006c3790	0	0	gameapi/saveload_unk.cpp	Unk_006c3790
-0069b620	10	exact	1.000	006c37a0	0	0	gameapi/saveload_unk.cpp	SetUnk00ad7448
-0069b630	10	exact	1.000	006c37b0	0	0	gameapi/saveload_unk.cpp	FUN_006c37b0
-0069b640	10	exact	1.000	006c37c0	0	0	gameapi/saveload_unk.cpp	FUN_006c37c0
-0069b650	194	exact	1.000	006c37d0	5	0	gameapi/saveload_unk.cpp	LoadGameFont
-0069b720	114	exact	1.000	006c38a0	5	0	gameapi/saveload_unk.cpp	UnloadGameFont
-0069b7a0	47	exact	1.000	006c3920	4	0	gameapi/saveload_unk.cpp	SetQFont2D
-0069b7d0	21	exact	1.000	006c3950	0	0	gameapi/saveload_unk.cpp	SetUnk0099efec
-0069b7f0	33	exact	1.000	006c3970	0	0	gameapi/saveload_unk.cpp	FUN_006c3970
-0069b820	1	exact	1.000	006c39a0	0	0	gameapi/saveload_unk.cpp	Unk_006c39a0
-0069b830	99	exact	1.000	006c39b0	0	0	gameapi/saveload_unk.cpp	SplitTextFindNextWS
-0069b8a0	468	exact	1.000	006c3a20	6	0	gameapi/saveload_unk.cpp	PcControlWrapText
-0069ba80	172	exact	1.000	006c3c50	6	0	gameapi/saveload_unk.cpp	MatrixTextStringEncode
-0069bb30	517	exact	1.000	006c3d00	17	0	gameapi/saveload_unk.cpp	MatrixText
-0069bd40	206	exact	1.000	006c3f10	0	0	gameapi/saveload_unk.cpp	FUN_006c3f10
-0069be10	1	exact	1.000	006c3fe0	0	0	gameapi/saveload_unk.cpp	Unk_006c3fe0
-0069be20	1	exact	1.000	006c3ff0	0	0	gameapi/saveload_unk.cpp	Unk_006c3ff0
-0069be30	1	exact	1.000	006c4000	0	0	gameapi/saveload_unk.cpp	Unk_006c4000
-0069be50	282	exact	1.000	006c4020	9	0	gameapi/saveload_unk.cpp	_getbutton
-0069bf70	324	exact	1.000	006c4140	6	0	gameapi/saveload_unk.cpp	FUN_006c4140
-0069c0c0	35	exact	1.000	006c4290	2	0	gameapi/saveload_unk.cpp	FUN_006c4290
-0069c500	159	exact	1.000	006c4710	4	0	gameapi/saveload_unk.cpp	Unk_006c4710
-0069c5a0	32	exact	1.000	006c47b0	1	0	gameapi/saveload_unk.cpp	MenuUpdateHiresNotice
-0069c5c0	58	exact	1.000	006c47d0	2	0	gameapi/saveload_unk.cpp	MenuUpdateQuit
-0069c600	260	exact	1.000	006c61d0	2	0	gameapi/saveload_unk.cpp	MenuSmartTextEx
-0069c710	221	similar	0.987	006c4810			gameapi/saveload_unk.cpp	MenuText3DShadow
-0069c7f0	113	exact	1.000	006c62e0	2	0	gameapi/saveload_unk.cpp	DrawMenuHeader
-0069c870	95	exact	1.000	006c6360	2	0	gameapi/saveload_unk.cpp	Unk_006c6360
-0069c8d0	95	exact	1.000	006c63c0	3	0	gameapi/saveload_unk.cpp	MenuDrawTextColoured
-0069c930	95	exact	1.000	006c6420	3	0	gameapi/saveload_unk.cpp	Unk_006c6420
-0069c990	998	exact	1.000	006c6480	2	0	gameapi/saveload_unk.cpp	_DrawMenuEntryEx
-0069cd80	876	related	0.849	006c48f0			gameapi/saveload_unk.cpp	DrawMenuButtonPromptsEx
+006991c0	14	exact	1.000	006c1e80	0	0	gameapi/menu_unk.cpp	TextRegisterButtonMapFn
+006991d0	69	exact	1.000	006c1e90	2	0	gameapi/menu_unk.cpp	_UCToString
+00699220	619	exact	1.000	006c1ee0	48	0	gameapi/menu_unk.cpp	TextDecodeCodeword
+00699490	535	exact	1.000	006c2150	1	0	gameapi/menu_unk.cpp	TextDecode
+006996b0	292	exact	1.000	006c2370	7	0	gameapi/menu_unk.cpp	FUN_006c2370
+006997e0	2837	similar	0.931	006c24b0			gameapi/menu_unk.cpp	Text3DExLimit
+0069a260	117	exact	1.000	006c3030	0	0	gameapi/menu_unk.cpp	Text3DEx2
+0069a2e0	388	exact	1.000	006c30b0	2	0	gameapi/menu_unk.cpp	FindNextBreak
+0069a470	690	exact	1.000	006c3240	2	0	gameapi/menu_unk.cpp	FindNearestBreak
+0069a730	160	exact	1.000	006c3500	2	0	gameapi/menu_unk.cpp	MessageBoxInitMtl
+0069a7d0	496	exact	1.000	006c35a0	10	0	gameapi/menu_unk.cpp	DrawMessageBox
+0069a9c0	2793	similar	0.958	006c5410			gameapi/menu_unk.cpp	SmartTextExLimit
+0069b480	116	similar	0.881	006c5f00			gameapi/menu_unk.cpp	SmartTextEx
+0069b480	140	exact	1.000	006c5f80	0	0	gameapi/menu_unk.cpp	SmartTextEx2
+0069b510	252	exact	1.000	006c6010	3	0	gameapi/menu_unk.cpp	SmartTextExDrop
+0069b610	10	exact	1.000	006c3790	0	0	gameapi/menu_unk.cpp	Unk_006c3790
+0069b620	10	exact	1.000	006c37a0	0	0	gameapi/menu_unk.cpp	SetUnk00ad7448
+0069b630	10	exact	1.000	006c37b0	0	0	gameapi/menu_unk.cpp	FUN_006c37b0
+0069b640	10	exact	1.000	006c37c0	0	0	gameapi/menu_unk.cpp	FUN_006c37c0
+0069b650	194	exact	1.000	006c37d0	5	0	gameapi/menu_unk.cpp	LoadGameFont
+0069b720	114	exact	1.000	006c38a0	5	0	gameapi/menu_unk.cpp	UnloadGameFont
+0069b7a0	47	exact	1.000	006c3920	4	0	gameapi/menu_unk.cpp	SetQFont2D
+0069b7d0	21	exact	1.000	006c3950	0	0	gameapi/menu_unk.cpp	SetUnk0099efec
+0069b7f0	33	exact	1.000	006c3970	0	0	gameapi/menu_unk.cpp	FUN_006c3970
+0069b820	1	exact	1.000	006c39a0	0	0	gameapi/menu_unk.cpp	Unk_006c39a0
+0069b830	99	exact	1.000	006c39b0	0	0	gameapi/menu_unk.cpp	SplitTextFindNextWS
+0069b8a0	468	exact	1.000	006c3a20	6	0	gameapi/menu_unk.cpp	PcControlWrapText
+0069ba80	172	exact	1.000	006c3c50	6	0	gameapi/menu_unk.cpp	MatrixTextStringEncode
+0069bb30	517	exact	1.000	006c3d00	17	0	gameapi/menu_unk.cpp	MatrixText
+0069bd40	206	exact	1.000	006c3f10	0	0	gameapi/menu_unk.cpp	FUN_006c3f10
+0069be10	1	exact	1.000	006c3fe0	0	0	gameapi/menu_unk.cpp	Unk_006c3fe0
+0069be20	1	exact	1.000	006c3ff0	0	0	gameapi/menu_unk.cpp	Unk_006c3ff0
+0069be30	1	exact	1.000	006c4000	0	0	gameapi/menu_unk.cpp	Unk_006c4000
+0069be50	282	exact	1.000	006c4020	9	0	gameapi/menu_unk.cpp	_getbutton
+0069bf70	324	exact	1.000	006c4140	6	0	gameapi/menu_unk.cpp	FUN_006c4140
+0069c0c0	35	exact	1.000	006c4290	2	0	gameapi/menu_unk.cpp	FUN_006c4290
+0069c500	159	exact	1.000	006c4710	4	0	gameapi/menu_unk.cpp	Unk_006c4710
+0069c5a0	32	exact	1.000	006c47b0	1	0	gameapi/menu_unk.cpp	MenuUpdateHiresNotice
+0069c5c0	58	exact	1.000	006c47d0	2	0	gameapi/menu_unk.cpp	MenuUpdateQuit
+0069c600	260	exact	1.000	006c61d0	2	0	gameapi/menu_unk.cpp	MenuSmartTextEx
+0069c710	221	similar	0.987	006c4810			gameapi/menu_unk.cpp	MenuText3DShadow
+0069c7f0	113	exact	1.000	006c62e0	2	0	gameapi/menu_unk.cpp	DrawMenuHeader
+0069c870	95	exact	1.000	006c6360	2	0	gameapi/menu_unk.cpp	Unk_006c6360
+0069c8d0	95	exact	1.000	006c63c0	3	0	gameapi/menu_unk.cpp	MenuDrawTextColoured
+0069c930	95	exact	1.000	006c6420	3	0	gameapi/menu_unk.cpp	Unk_006c6420
+0069c990	998	exact	1.000	006c6480	2	0	gameapi/menu_unk.cpp	_DrawMenuEntryEx
+0069cd80	876	related	0.849	006c48f0			gameapi/menu_unk.cpp	DrawMenuButtonPromptsEx
 0069d0e0	49	similar	0.889	0042aaf0			batman/unk_0041d1c0.cpp	FUN_0042aaf0
-0069d0e0	46	exact	1.000	006c4c60	0	0	gameapi/saveload_unk.cpp	DrawMenuButtonPrompts
-0069d110	465	exact	1.000	006c4c90	5	0	gameapi/saveload_unk.cpp	DrawMenu
-0069d2f0	746	exact	1.000	006c6870	6	0	gameapi/saveload_unk.cpp	APIMenuDrawGameState
-0069d5e0	1235	exact	1.000	006c4e70	7	0	gameapi/saveload_unk.cpp	APIMenuDrawMemCardSlots
-0069dac0	23	exact	1.000	006c6b60	0	0	gameapi/saveload_unk.cpp	Unk_006c6b60
-0069dae0	1	exact	1.000	006c6b80	0	0	gameapi/saveload_unk.cpp	Unk_006c6b80
-0069daf0	114	exact	1.000	006c6b90	3	0	gameapi/saveload_unk.cpp	MenuDrawNotEnoughSpaceMessage
+0069d0e0	46	exact	1.000	006c4c60	0	0	gameapi/menu_unk.cpp	DrawMenuButtonPrompts
+0069d110	465	exact	1.000	006c4c90	5	0	gameapi/menu_unk.cpp	DrawMenu
+0069d2f0	746	exact	1.000	006c6870	6	0	gameapi/menu_unk.cpp	APIMenuDrawGameState
+0069d5e0	1235	exact	1.000	006c4e70	7	0	gameapi/menu_unk.cpp	APIMenuDrawMemCardSlots
+0069dac0	23	exact	1.000	006c6b60	0	0	gameapi/menu_unk.cpp	Unk_006c6b60
+0069dae0	1	exact	1.000	006c6b80	0	0	gameapi/menu_unk.cpp	Unk_006c6b80
+0069daf0	114	exact	1.000	006c6b90	3	0	gameapi/menu_unk.cpp	MenuDrawNotEnoughSpaceMessage
 0069db70	223	none	0.579	006187e0			gameapi/cutscene_unk.cpp	CS_DrawSubtitle
-0069db70	177	exact	1.000	006c6c10	3	0	gameapi/saveload_unk.cpp	Unk_006c6c10
-0069dc30	114	exact	1.000	006c6cd0	3	0	gameapi/saveload_unk.cpp	MenuDrawSavingMessage
-0069dcb0	114	exact	1.000	006c6d50	3	0	gameapi/saveload_unk.cpp	MenuDrawSavedMessage
-0069dd30	223	exact	1.000	006c6dd0	5	0	gameapi/saveload_unk.cpp	MenuDrawSaveFailedMessage
-0069de10	114	exact	1.000	006c6eb0	3	0	gameapi/saveload_unk.cpp	Unk_006c6eb0
-0069de90	114	exact	1.000	006c6f30	3	0	gameapi/saveload_unk.cpp	Unk_006c6f30
-0069df10	248	exact	1.000	006c6fb0	6	0	gameapi/saveload_unk.cpp	Unk_006c6fb0
-0069e010	108	exact	1.000	006c70b0	2	0	gameapi/saveload_unk.cpp	Unk_006c70b0
-0069e080	114	exact	1.000	006c7120	3	0	gameapi/saveload_unk.cpp	MenuDrawFormattingMessage
-0069e100	108	exact	1.000	006c71a0	2	0	gameapi/saveload_unk.cpp	MenuDrawFormattedMessage
-0069e170	114	exact	1.000	006c7210	3	0	gameapi/saveload_unk.cpp	MenuDrawDeletingMessage
-0069e1f0	108	exact	1.000	006c7290	2	0	gameapi/saveload_unk.cpp	MenuDrawDeletedMessage
-0069e260	180	exact	1.000	006c7300	3	0	gameapi/saveload_unk.cpp	Unk_006c7300
-0069e320	23	exact	1.000	006c73c0	0	0	gameapi/saveload_unk.cpp	Unk_006c73c0
-0069e340	28	exact	1.000	006c73e0	1	0	gameapi/saveload_unk.cpp	MenuDrawNotEnoughSpace
-0069e360	130	exact	1.000	006c7400	3	0	gameapi/saveload_unk.cpp	MenuDrawFormatting
-0069e3f0	187	exact	1.000	006c7490	4	0	gameapi/saveload_unk.cpp	MenuDrawDeleting
-0069e4b0	158	exact	1.000	006c7550	2	0	gameapi/saveload_unk.cpp	MenuDrawFileCorrupt
-0069e550	195	exact	1.000	006c75f0	6	0	gameapi/saveload_unk.cpp	MenuDrawSaving
-0069e620	263	exact	1.000	006c76c0	8	0	gameapi/saveload_unk.cpp	MenuDrawLoading
-0069e730	91	exact	1.000	006c5350	2	0	gameapi/saveload_unk.cpp	loadsaveCallEachFrame
-0069e790	93	similar	0.912	006c2fd0			gameapi/saveload_unk.cpp	Text3DEx
-0069e790	93	similar	0.964	006c53b0			gameapi/saveload_unk.cpp	Text3D
-0069e7f0	106	exact	1.000	006c77d0	0	0	gameapi/saveload_unk.cpp	SmartText
-0069e860	85	exact	1.000	006c6110	2	0	gameapi/saveload_unk.cpp	FUN_006c6110
-0069e8c0	83	exact	1.000	006c6170	2	0	gameapi/saveload_unk.cpp	FUN_006c6170
-0069e920	27	exact	1.000	006c7840	1	0	gameapi/saveload_unk.cpp	DrawMenuEntry
-0069e940	41	exact	1.000	006c7860	1	0	gameapi/saveload_unk.cpp	DrawMenuEntryOk
-0069e970	41	exact	1.000	006c7890	1	0	gameapi/saveload_unk.cpp	DrawMenuEntryCancel
-0069e9a0	170	exact	1.000	006c78c0	4	0	gameapi/saveload_unk.cpp	MenuDrawSave
-0069ea50	69	exact	1.000	006c7970	2	0	gameapi/saveload_unk.cpp	MenuDrawNoMemoryCard
-0069eaa0	46	exact	1.000	006c79c0	2	0	gameapi/saveload_unk.cpp	MenuDrawWarningCancel
-0069ead0	168	exact	1.000	006c79f0	4	0	gameapi/saveload_unk.cpp	MenuDrawDeleteConfirm
-0069eb80	383	exact	1.000	006c7aa0	9	0	gameapi/saveload_unk.cpp	MenuDrawSaveConfirm
-0069ed00	46	exact	1.000	006c7c20	2	0	gameapi/saveload_unk.cpp	MenuDrawWarningOk
-0069ed30	50	exact	1.000	006c7c50	1	0	gameapi/saveload_unk.cpp	MenuDrawAutoSaveCancel
-0069ed70	161	exact	1.000	006c7c90	4	0	gameapi/saveload_unk.cpp	MenuDrawLoad
-0069ee20	214	exact	1.000	006c7d40	4	0	gameapi/saveload_unk.cpp	MenuDrawLoadConfirm
-0069ef00	232	exact	1.000	006c7e20	6	0	gameapi/saveload_unk.cpp	MenuDrawLoadCancel
-0069eff0	232	exact	1.000	006c7f10	6	0	gameapi/saveload_unk.cpp	Unk_006c7f10
-0069f0e0	174	exact	1.000	006c8000	5	0	gameapi/saveload_unk.cpp	MenuDrawFormatCancel
+0069db70	177	exact	1.000	006c6c10	3	0	gameapi/menu_unk.cpp	Unk_006c6c10
+0069dc30	114	exact	1.000	006c6cd0	3	0	gameapi/menu_unk.cpp	MenuDrawSavingMessage
+0069dcb0	114	exact	1.000	006c6d50	3	0	gameapi/menu_unk.cpp	MenuDrawSavedMessage
+0069dd30	223	exact	1.000	006c6dd0	5	0	gameapi/menu_unk.cpp	MenuDrawSaveFailedMessage
+0069de10	114	exact	1.000	006c6eb0	3	0	gameapi/menu_unk.cpp	Unk_006c6eb0
+0069de90	114	exact	1.000	006c6f30	3	0	gameapi/menu_unk.cpp	Unk_006c6f30
+0069df10	248	exact	1.000	006c6fb0	6	0	gameapi/menu_unk.cpp	Unk_006c6fb0
+0069e010	108	exact	1.000	006c70b0	2	0	gameapi/menu_unk.cpp	Unk_006c70b0
+0069e080	114	exact	1.000	006c7120	3	0	gameapi/menu_unk.cpp	MenuDrawFormattingMessage
+0069e100	108	exact	1.000	006c71a0	2	0	gameapi/menu_unk.cpp	MenuDrawFormattedMessage
+0069e170	114	exact	1.000	006c7210	3	0	gameapi/menu_unk.cpp	MenuDrawDeletingMessage
+0069e1f0	108	exact	1.000	006c7290	2	0	gameapi/menu_unk.cpp	MenuDrawDeletedMessage
+0069e260	180	exact	1.000	006c7300	3	0	gameapi/menu_unk.cpp	Unk_006c7300
+0069e320	23	exact	1.000	006c73c0	0	0	gameapi/menu_unk.cpp	Unk_006c73c0
+0069e340	28	exact	1.000	006c73e0	1	0	gameapi/menu_unk.cpp	MenuDrawNotEnoughSpace
+0069e360	130	exact	1.000	006c7400	3	0	gameapi/menu_unk.cpp	MenuDrawFormatting
+0069e3f0	187	exact	1.000	006c7490	4	0	gameapi/menu_unk.cpp	MenuDrawDeleting
+0069e4b0	158	exact	1.000	006c7550	2	0	gameapi/menu_unk.cpp	MenuDrawFileCorrupt
+0069e550	195	exact	1.000	006c75f0	6	0	gameapi/menu_unk.cpp	MenuDrawSaving
+0069e620	263	exact	1.000	006c76c0	8	0	gameapi/menu_unk.cpp	MenuDrawLoading
+0069e730	91	exact	1.000	006c5350	2	0	gameapi/menu_unk.cpp	loadsaveCallEachFrame
+0069e790	93	similar	0.912	006c2fd0			gameapi/menu_unk.cpp	Text3DEx
+0069e790	93	similar	0.964	006c53b0			gameapi/menu_unk.cpp	Text3D
+0069e7f0	106	exact	1.000	006c77d0	0	0	gameapi/menu_unk.cpp	SmartText
+0069e860	85	exact	1.000	006c6110	2	0	gameapi/menu_unk.cpp	FUN_006c6110
+0069e8c0	83	exact	1.000	006c6170	2	0	gameapi/menu_unk.cpp	FUN_006c6170
+0069e920	27	exact	1.000	006c7840	1	0	gameapi/menu_unk.cpp	DrawMenuEntry
+0069e940	41	exact	1.000	006c7860	1	0	gameapi/menu_unk.cpp	DrawMenuEntryOk
+0069e970	41	exact	1.000	006c7890	1	0	gameapi/menu_unk.cpp	DrawMenuEntryCancel
+0069e9a0	170	exact	1.000	006c78c0	4	0	gameapi/menu_unk.cpp	MenuDrawSave
+0069ea50	69	exact	1.000	006c7970	2	0	gameapi/menu_unk.cpp	MenuDrawNoMemoryCard
+0069eaa0	46	exact	1.000	006c79c0	2	0	gameapi/menu_unk.cpp	MenuDrawWarningCancel
+0069ead0	168	exact	1.000	006c79f0	4	0	gameapi/menu_unk.cpp	MenuDrawDeleteConfirm
+0069eb80	383	exact	1.000	006c7aa0	9	0	gameapi/menu_unk.cpp	MenuDrawSaveConfirm
+0069ed00	46	exact	1.000	006c7c20	2	0	gameapi/menu_unk.cpp	MenuDrawWarningOk
+0069ed30	50	exact	1.000	006c7c50	1	0	gameapi/menu_unk.cpp	MenuDrawAutoSaveCancel
+0069ed70	161	exact	1.000	006c7c90	4	0	gameapi/menu_unk.cpp	MenuDrawLoad
+0069ee20	214	exact	1.000	006c7d40	4	0	gameapi/menu_unk.cpp	MenuDrawLoadConfirm
+0069ef00	232	exact	1.000	006c7e20	6	0	gameapi/menu_unk.cpp	MenuDrawLoadCancel
+0069eff0	232	exact	1.000	006c7f10	6	0	gameapi/menu_unk.cpp	Unk_006c7f10
+0069f0e0	174	exact	1.000	006c8000	5	0	gameapi/menu_unk.cpp	MenuDrawFormatCancel
 0069f190	26	none	0.588	0047d280			batman/unk_004782f0.cpp	FUN_0047d280
-0069f190	23	exact	1.000	006c80b0	0	0	gameapi/saveload_unk.cpp	Unk_006c80b0
-0069fbf0	163	exact	1.000	006c8bb0	4	0	gameapi/saveload_unk.cpp	MenuPCConfirmSettingsDraw
-0069fca0	86	exact	1.000	006c8c60	2	0	gameapi/saveload_unk.cpp	FUN_006c8c60
-0069fd00	82	exact	1.000	006c8cc0	2	0	gameapi/saveload_unk.cpp	MenuDrawQuit
-0069fd60	1	exact	1.000	006c8d20	0	0	gameapi/saveload_unk.cpp	Unk_006c8d20
-0069fd70	1	exact	1.000	006c8d30	0	0	gameapi/saveload_unk.cpp	Unk_006c8d30
-0069fd80	1	exact	1.000	006c8d40	0	0	gameapi/saveload_unk.cpp	Unk_006c8d40
-0069fd90	1	exact	1.000	006c8d50	0	0	gameapi/saveload_unk.cpp	Unk_006c8d50
+0069f190	23	exact	1.000	006c80b0	0	0	gameapi/menu_unk.cpp	Unk_006c80b0
+0069fbf0	163	exact	1.000	006c8bb0	4	0	gameapi/menu_unk.cpp	MenuPCConfirmSettingsDraw
+0069fca0	86	exact	1.000	006c8c60	2	0	gameapi/menu_unk.cpp	FUN_006c8c60
+0069fd00	82	exact	1.000	006c8cc0	2	0	gameapi/menu_unk.cpp	MenuDrawQuit
+0069fd60	1	exact	1.000	006c8d20	0	0	gameapi/menu_unk.cpp	Unk_006c8d20
+0069fd70	1	exact	1.000	006c8d30	0	0	gameapi/menu_unk.cpp	Unk_006c8d30
+0069fd80	1	exact	1.000	006c8d40	0	0	gameapi/menu_unk.cpp	Unk_006c8d40
+0069fd90	1	exact	1.000	006c8d50	0	0	gameapi/menu_unk.cpp	Unk_006c8d50
 0069fda0	18	exact	1.000	006c8d60	0	0	gameapi/cutscene/gcutscn.cpp	NuFabs
 0069fdc0	54	exact	1.000	006c8d80	0	0	gameapi/cutscene/gcutscn.cpp	NuFdiv
 0069fe00	147	exact	1.000	006c8dc0	6	0	gameapi/cutscene/gcutscn.cpp	NuSinApprox
@@ -11569,7 +11569,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 006b7440	344	exact	1.000	006e08b0	3	0	nu2api/nucore/nupad_gen.cpp	NuFileLoadBuffer
 006b75a0	34	exact	1.000	006e0a10	1	0	nu2api/nucore/nupad_gen.cpp	NuFileLoadBufferVP
 006b75d0	207	exact	1.000	006e0a40	2	0	nu2api/nucore/nupad_gen.cpp	NuFileCopyEx
-006b76a0	71	related	0.778	006c3c00			gameapi/saveload_unk.cpp	TextTrueCharLength
+006b76a0	71	related	0.778	006c3c00			gameapi/menu_unk.cpp	TextTrueCharLength
 006b76a0	75	exact	1.000	006e0b10	1	0	nu2api/nucore/nupad_gen.cpp	NuFileCopy
 006b76f0	551	exact	1.000	006e0b60	12	0	nu2api/nucore/nupad_gen.cpp	NuFilePakLoadKeyPrePad
 006b7920	41	exact	1.000	006e0d90	1	0	nu2api/nucore/numem_unk.cpp	NuFilePakLoadKey
@@ -13551,7 +13551,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 006fdf30	11	exact	1.000	00727ea0	0	0	nu2api/nu3d/numtl_unk.cpp	SetUnk009a7284
 006fdf40	110	exact	1.000	00727eb0	1	0	nu2api/nu3d/numtl_unk.cpp	NuMtlSpecialSetUV
 006fdfb0	30	exact	1.000	00727f20	1	0	nu2api/nu3d/numtl_unk.cpp	NuMtlSetCurrentRenderPlane
-006fdfd0	10	similar	1.000	006c24a0			gameapi/saveload_unk.cpp	SetUnk00ad7470
+006fdfd0	10	similar	1.000	006c24a0			gameapi/menu_unk.cpp	SetUnk00ad7470
 006fdfd0	12	similar	0.857	006ed610			nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrRectSetMaterial
 006fdfd0	10	similar	1.000	00719d90			nu2api/nuportal_unk.cpp	Unk_00719d90Set
 006fdfd0	10	exact	1.000	00727f40	0	0	nu2api/nu3d/numtl_unk.cpp	SetUnk009a7280
@@ -14370,7 +14370,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 00772170	1	similar	1.000	0060f8c0			batman/levels_unk.cpp	Unk_0060f8c0
 00772170	1	similar	1.000	0067b770			batman/unk_0067aeb0.cpp	Unk_0067b770
 00772170	1	similar	1.000	00692c20			nu2api/numath/nuvec4_unk.cpp	Unk_00692c20
-00772170	1	similar	1.000	006c4010			gameapi/saveload_unk.cpp	Unk_006c4010
+00772170	1	similar	1.000	006c4010			gameapi/menu_unk.cpp	Unk_006c4010
 00772170	1	similar	1.000	006e2520			nu2api/nucore/numem_unk.cpp	NuMemCheck
 00772170	1	similar	1.000	006e5050			nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5050
 00772170	1	similar	1.000	006e8ea0			nu2api/nu3d/unk_006e8ec0.cpp	Unk_006e8ea0

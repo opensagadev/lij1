@@ -126,7 +126,6 @@ struct Unk029dde20 {
 extern u8 g_unk029ddd03;
 extern struct Unk029dde20 **g_unk029dde20;
 extern i32 g_unk029dde24; // 2D prim vertex count
-extern i32 NuPrimCSPos;   // coordinate-system stack depth
 extern i32 NuPrimCoordSystemStack[];
 
 void NuPrimSetCoordinateSystem(i32 cs); // Mac: NuPrimSetCoordinateSystem at this spot
@@ -158,12 +157,14 @@ static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z) {
 
 // 15 bytes, cs in eax: push a coordinate system. Name unproven.
 static void NuPrimPushCoordSystemInline(i32 cs) {
+    extern i32 NuPrimCSPos; // coordinate-system stack depth
     NuPrimCSPos++;
     NuPrimSetCoordinateSystem(cs);
 }
 
 // 28 bytes: pop back to the previous coordinate system. Name unproven.
 static void NuPrimPopCoordSystemInline(void) {
+    extern i32 NuPrimCSPos;
     NuPrimCSPos--;
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
 }

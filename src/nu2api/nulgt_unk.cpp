@@ -23,6 +23,7 @@ typedef struct nulgtlaser_s { // size 0x38
     i32 seed;                 // 0x34
 } NULGTLASER;
 
+extern i32 NuPrimCSPos; // coordinate-system stack depth
 extern i32 NuLgtSeed;
 extern i32 NuLgtArcLaserCnt;
 
