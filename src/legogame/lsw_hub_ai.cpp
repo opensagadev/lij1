@@ -11,6 +11,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00915d4c = 0.5f;
+u32 g_unk00915d50 = 1;
 HUB_AI_STATE HubAiMusicState = {0};
 const char *HubAreaNames[10] = {"MAINROOM", "EPISODE1", "EPISODE2", "EPISODE3", "EPISODE4",
                                 "EPISODE5", "EPISODE6", "JUNKYARD", "BONUS",    "BOUNTY"};

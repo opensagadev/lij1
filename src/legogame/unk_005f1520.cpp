@@ -6,6 +6,7 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
+i32 LEVOBJREF_LASTREFOBJ = -1;
 
 struct Unklb1x00503f10View {
     char pad0[0x28];
@@ -212,7 +213,6 @@ struct Unklb1x_60f_100Mission;
 extern "C" i32 LEVOBJREF_FIRSTOBJ;
 extern "C" i32 LEVOBJREF_LASTOBJ;
 extern "C" i32 LEVOBJREF_FIRSTREFOBJ;
-extern i32 LEVOBJREF_LASTREFOBJ;
 
 void Unk_005efcc0(i32 size);
 

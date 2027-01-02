@@ -89,7 +89,6 @@ static f32 load_t_time;
 static i32 load_gizmotype;
 static GIZFLOW_s *load_gizflow;
 static FLOWBOX_s *load_flowbox;
-extern FLOWCONDITIONTYPE ConditionTypes[];
 
 struct FLOWREMAP {
     i16 parents[16];       // 0x00
@@ -194,7 +193,33 @@ typedef struct FLOWBOX_CALLBACKS {
     i32 (*check_output)(struct GIZFLOW *, FLOWBOX *, u8);
 } FLOWBOX_CALLBACKS;
 
-extern const FLOWBOX_CALLBACKS flowbox_callbacks[3];
+void ResetGizmoFlowBox(struct GIZFLOW *, struct FLOWBOX *);
+i32 ProcessGizmoFlowBox(struct GIZFLOW *, struct FLOWBOX *, u8);
+i32 CheckOutputGizmoFlowBox(struct GIZFLOW *, struct FLOWBOX *, u8);
+i32 ProcessConditionFlowBox(struct GIZFLOW *, struct FLOWBOX *, u8);
+i32 CheckOutputConditionFlowBox(struct GIZFLOW *, struct FLOWBOX *, u8);
+i32 ProcessActionFlowBox(struct GIZFLOW *, struct FLOWBOX *, u8);
+i32 CheckOutputActionFlowBox(struct GIZFLOW *, struct FLOWBOX *, u8);
+
+struct NUFPCOMJMP {
+    char *keyword;
+    void (*callback)(struct nufpar_s *parser);
+};
+
+extern NUFPCOMJMP cfgtab_flowbox[9];
+extern NUFPCOMJMP cfgtab_collapse[3];
+extern NUFPCOMJMP cfgtab_Gizmo[15];
+extern NUFPCOMJMP cfgtab_Condition[4];
+
+FLOWBOX_CALLBACKS flowbox_callbacks[3] = {{ResetGizmoFlowBox, ProcessGizmoFlowBox, CheckOutputGizmoFlowBox},
+                                          {NULL, ProcessConditionFlowBox, CheckOutputConditionFlowBox},
+                                          {NULL, ProcessActionFlowBox, CheckOutputActionFlowBox}};
+
+void GizFlowConfigSumBox(struct nufpar_s *);
+
+FLOWCONDITIONTYPE ConditionTypes[7] = {
+    {0, "All"}, {1, "Any"}, {2, "None"}, {3, "Sum", GizFlowConfigSumBox}, {4, "loop"}, {5, "exactly", GizFlowConfigSumBox}, {-1}};
+
 extern GIZMOTYPES *gizmotypes;
 
 void GizmoSetVisibility(void *gizmo_sys, void *gizmo, i32 visible, i32 b);
@@ -639,7 +664,6 @@ extern "C" i32 NuFParInterpretWord(NUFPAR *parser);
 extern "C" i32 NuFParPushCom(NUFPAR *parser, void *commands);
 
 extern "C" void NuFParPopCom(NUFPAR *parser);
-extern u8 cfgtab_collapse[];
 
 // from saga-pc legoapi/gizflow.cpp
 void GizFlowConfigCollapse(NUFPAR *parser) {
@@ -712,7 +736,6 @@ extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *end, i32 size);
 static VARIPTR *load_buff;
 static VARIPTR *load_endbuff;
 static i32 load_nflowboxes = 0;
-extern u8 cfgtab_flowbox[];
 
 void xFlowBoxCount(nufpar_s *parser) {
     ++load_nflowboxes;
@@ -799,7 +822,6 @@ int NuStrNCat(char *dst, const char *src, int n);
 extern "C" i32 gizspecial_gizmotype_id;
 extern "C" i32 gizrandom_gizmotype_id;
 extern i32 giztimer_gizmotype_id;
-extern u8 cfgtab_Gizmo[];
 
 // from saga-pc legoapi/gizflow.cpp
 void xGizmo(NUFPAR *parser) {
@@ -952,8 +974,6 @@ static i8 load_conditionParam;
 void GizFlowConfigSumBox(NUFPAR *parser) {
     load_conditionParam = (i8)NuFParGetInt(parser);
 }
-
-extern u8 cfgtab_Condition[];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc legoapi/gizflow.cpp
@@ -1131,6 +1151,29 @@ void SetGizActionDefs(GIZACTIONDEFN_s *defs) {
 
 typedef void nufpcomfn(NUFPAR *parser);
 
+NUFPCOMJMP cfgtab_gitcount[2] = {{"FlowBox", xFlowBoxCount}, {0}};
+NUFPCOMJMP cfgtab_git[3] = {{"FlowBox", GizFlowConfigFlowBox}, {"Collapse", GizFlowConfigCollapse}, {0}};
+NUFPCOMJMP cfgtab_flowbox[9] = {{"Parent", xParent},        {"Child", xChild},           {"Gizmo", xGizmo},
+                                {"Condition", xCondition},  {"Action", xAction},         {"Name", xName},
+                                {"Num_Gizmos", xNumGizmos}, {"AIAssistId", xAIAssistID}, {0}};
+NUFPCOMJMP cfgtab_collapse[3] = {{"Parent", xParent_Col}, {"Child", xChild_Col}, {0}};
+NUFPCOMJMP cfgtab_Gizmo[15] = {{"Type", xGizmoType},
+                               {"Name", xGizmoName},
+                               {"StartInvisible", xStartInvis},
+                               {"FinishedInvisible", xEndInvis},
+                               {"FinishedDeactive", xEndDeact},
+                               {"Reverse", xReverse},
+                               {"RevInvis", xReverseInvis},
+                               {"NotStoryMode", xNotStoryMode},
+                               {"NotFreeplay", xNotFreeplay},
+                               {"OutputOnly", xOutputOnly},
+                               {"Timer", xGizTimer},
+                               {"RandomTime", xGizRandomTime},
+                               {"NumRandomOutputs", xRand_NumOutputs},
+                               {"RandomOutputChance", xRand_OutputChance},
+                               {0}};
+NUFPCOMJMP cfgtab_Condition[4] = {{"Type", xConditionType}, {"MonitorInputs", xMonitorInputs}, {0}};
+
 extern "C" nufpcomfn *NuFParSetInterpreterErrorHandler(nufpcomfn *fn);
 
 extern "C" i32 NuFileOpen(char *path, i32 mode);
@@ -1142,8 +1185,6 @@ extern "C" NUFPAR *NuFParOpen(i32 file_handle);
 extern "C" void NuFParClose(NUFPAR *parser);
 
 void Unk_00626200(char *path);
-extern u8 cfgtab_gitcount[];
-extern u8 cfgtab_git[];
 
 // from saga-pc legoapi/gizflow.cpp
 GIZFLOW *LoadGizFlow(void *world, void *gizmo_sys, char *path, VARIPTR *buffer, VARIPTR *end) {

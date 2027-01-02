@@ -5,6 +5,24 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <windows.h>
+extern "C" {
+    u8 PCDeviceStateCacheEnabled = 1;
+}
+
+struct PCScreenVertex { // size 0x1c
+    f32 x;
+    f32 y;
+    f32 z;
+    f32 rhw;
+    u32 color;
+    f32 u;
+    f32 v;
+};
+
+PCScreenVertex g_unk00922a18[4] = {{0.0f, 0.0f, 0.01f, 0.1f, 0xffffffff, 0.0f, 0.0f},
+                                   {640.0f, 0.0f, 0.01f, 0.1f, 0xffffffff, 1.0f, 0.0f},
+                                   {0.0f, 480.0f, 0.01f, 0.1f, 0xffffffff, 0.0f, 1.0f},
+                                   {640.0f, 480.0f, 0.01f, 0.1f, 0xffffffff, 1.0f, 1.0f}};
 extern void *g_unk009cbcd8;
 extern "C" i32 PCDeviceLastResult;
 
@@ -105,8 +123,6 @@ extern "C" void PCDeviceCreateEffect(const void *data, u32 size, const void *def
 extern "C" void PCDeviceReleaseResource(IDirect3DResource9 *resource) {
     PCDeviceLastResult = resource->Release();
 }
-
-extern "C" u8 PCDeviceStateCacheEnabled;
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nuwin32/d3dCalls.cpp
@@ -281,6 +297,12 @@ struct CpuVendorWords {
     i32 word2;
 };
 
+CpuVendorWords CpuVendorAmd = {1752462657, 1769238117, 1145913699};
+CpuVendorWords CpuVendorCyrix = {1769109827, 1936607608, 1684104564};
+CpuVendorWords CpuVendorName = {1061109567, 1061109567, 1061109567};
+CpuVendorWords CpuVendorNoCpuid = {1867407199, 1431323487, 1600078921};
+CpuVendorWords CpuVendorIntel = {1970169159, 1231384169, 1818588270};
+
 extern i32 CpuBasicLeafMax;
 extern u8 CpuBrandIndex;
 extern u32 CpuExtendedFeatures;
@@ -310,11 +332,6 @@ extern u32 CpuModel;
 extern u32 CpuProcessorType;
 extern u32 CpuStepping;
 extern i32 CpuVendor;
-extern CpuVendorWords CpuVendorAmd;
-extern CpuVendorWords CpuVendorCyrix;
-extern CpuVendorWords CpuVendorIntel;
-extern CpuVendorWords CpuVendorName;
-extern CpuVendorWords CpuVendorNoCpuid;
 
 extern "C" void CpuDetectFeatures(void) {
     __asm {

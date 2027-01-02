@@ -4,6 +4,8 @@
 #include "legogame/levels_unk.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 extern "C" f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
 extern "C" void AISysGetPathPos2(AISYS_s *sys, nuvec_s *position, AIPATHINFO *info, nuvec_s *out, i32 a, i32 b);
 extern "C" i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);

@@ -12,6 +12,25 @@
 #define UAT(p, o, T) (*(T *)((char *)(p) + (o)))
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+char *g_unk00915e64 = "null.ico";
+char g_unk00915e68[64] = "LEGO Star Wars Saga";
+char *g_unk00915ea8 = "mem_card";
+i32 g_unk00915eac = -1;
+i32 g_unk00915eb0 = 1;
+
+struct TrailerEntry {
+    char *name;
+    i16 *text_id;
+    i32 unk8;
+};
+
+extern i16 g_unk009c51f0;
+extern i16 g_unk009c5a78;
+
+extern "C" {
+    TrailerEntry g_unk00915eb4[4] = {{"demointro", &g_unk009c51f0}, {"batman"}, {"indy", &g_unk009c5a78}, {"tt"}};
+}
+i32 g_unk00915ee8 = 1;
 
 struct Unk4a6580Coll {
     u8 *list;
@@ -219,7 +238,6 @@ struct ProcessData004aee90 {
 void UpdateFrameCounters(void);
 extern "C" void PortalDoors_Update(WORLDINFO_s *world);
 void FUN_006c1450(i32 v);
-extern i32 g_unk00915ee8;
 struct Ai446990Sys;
 void GameAISysStartFrame(Ai446990Sys *system);
 extern "C" f32 AddCoinDelay[2];

@@ -16,6 +16,10 @@
 #include "lb1/nu2api/numath/nutrig.h"
 #include "lb1/gameapi/anim_unk.h"
 #include "lb1/gameapi/area_unk.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+nuvec_s g_unk0093a3e0 = {0.0f, 0.2515f};
 
 typedef struct TELEPORT_s {
     char name[0x10]; // 0x00
@@ -146,7 +150,6 @@ void Teleports_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) 
 }
 
 extern "C" void EnableShadowMapRendering(i32 enable);
-extern nuvec_s g_unk0093a3e0;
 extern "C" i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 extern "C" nuvec_s v000;
 void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *pos, u16 rx, u16 rz, f32 scale, f32 alpha, i32 a, i32 b);

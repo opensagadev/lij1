@@ -13,6 +13,19 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00970654 = 2;
+i32 g_unk00970658 = 1;
+i32 g_unk0097065c = 1;
+i32 g_unk00970660 = 1;
+i32 g_unk00970664 = 1;
+i32 g_unk00970668 = 2;
+i32 g_unk0097066c = 100;
+i32 g_unk00970670 = 30;
+i32 g_unk00970674 = -1;
+char CutLocatorSfxFilter[4] = {3, -1};
+char CutLocatorFilter[4] = {6, 7, -1};
+char CutLocatorScaleFilter[4] = {6, 7, 8, -1};
+NUVEC g_unk00970684[3] = {{0.0f, 0.5f}, {0.5f}, {0.5f, 0.5f}};
 
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\gameapi\\cutscene\\gcutscn.cpp"
@@ -251,9 +264,6 @@ f32 instNuGCutSceneTotalTime(CsTimeInst *instance) {
     }
     return NuFdiv((f32)instance->saved_scene->total_stream_frames, instance->rate);
 }
-
-extern i32 g_unk0097066c;
-extern i32 g_unk00970670;
 
 void FUN_006a03b0(i32 a, i32 b) {
     g_unk0097066c = a;
@@ -921,8 +931,6 @@ i32 instNuGCutSceneSwapBuffers(Unk006a0ac0Obj *o, i32 arg) {
     Unk_0069fd90(o->scene->v2c);
     return 1;
 }
-
-extern i32 g_unk00970674;
 
 void Unk_006a0b50(i32 v) {
     g_unk00970674 = v;
@@ -2040,10 +2048,6 @@ f32 *NuGCutLocatorCalcMtx(CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *matrix, N
     }
     return NULL;
 }
-
-extern char CutLocatorSfxFilter[];
-extern char CutLocatorFilter[];
-extern char CutLocatorScaleFilter[];
 
 i32 NuGCutLocatorIsVisble_3(CutLoadLocatorView *locator, f32 frame, f32 *scale, f32 *rate) {
     char *filter;
@@ -4725,8 +4729,6 @@ void CutSceneRemapFocus(CUT_SCENE_LOAD *scene, VARIPTR *buffer) {
     }
 }
 
-extern i32 g_unk00970654;
-
 void *FUN_006a59e0(char *path, VARIPTR *buffer, VARIPTR *end, i32 no_stream_buffers) {
     char filename[1024];
     i32 capacity = end->addr - buffer->addr;
@@ -5357,7 +5359,6 @@ struct CsHandle {
     void *display_special;
 };
 
-extern i32 g_unk00970654;
 extern volatile INSTNUGCUTSCENE *g_Unk00ad84c8;
 extern i32 g_unk00ad851c;
 

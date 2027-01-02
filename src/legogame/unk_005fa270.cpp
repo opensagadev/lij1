@@ -11,6 +11,17 @@
 #include "lb1/nu2api/nucore/nustring.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 hub_new_level = -1;
+extern "C" {
+    i32 hub_from_superstory = -1;
+    i32 g_unk00936ca0 = -1;
+}
+i32 hub_startoutsidebonusdoor_area = -1;
+i32 hub_from_arcade = -1;
+
+struct LEVELDATA_s *Unk_005fa490(void);
+
+LEVELDATA_s *(*g_unk00936cac)(i32) = (LEVELDATA_s * (*)(i32)) Unk_005fa490;
 extern i32 LevelHackDataSize;
 extern f32 LevelHackSendTimer;
 extern void *LevelHackData;
@@ -157,17 +168,19 @@ struct HIAREADATA_s {
 
 // 0x4c bytes, terminated by a NULL area name.
 typedef struct HUBAREAINFO_s {
-    char *area;    // 0x00
-    char *gizmo;   // 0x04
-    char *special; // 0x08
-    char *gizmo2;  // 0x0c
-    char *camera;  // 0x10
-    char *spline;  // 0x14
-    f32 f18;       // 0x18
-    u8 b1c;        // 0x1c
-    u8 pad1d[0x21 - 0x1d];
-    u8 b21; // 0x21
-    u8 pad22[0x2c - 0x22];
+    char *area;                 // 0x00
+    char *gizmo;                // 0x04
+    char *special;              // 0x08
+    char *gizmo2;               // 0x0c
+    char *camera;               // 0x10
+    char *spline;               // 0x14
+    f32 f18;                    // 0x18
+    f32 f1c;                    // 0x1c
+    u8 b20;                     // 0x20
+    u8 b21;                     // 0x21
+    i16 h22;                    // 0x22
+    char *special_on;           // 0x24
+    char *special_off;          // 0x28
     HIAREADATA_s *areadata;     // 0x2c
     GIZMO_s *gizmo_ptr;         // 0x30
     nuhspecial_s *sp_dummy[3];  // 0x34, an nuhspecial_s

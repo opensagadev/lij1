@@ -10,6 +10,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00935334 = -1;
 extern char **PDebNameList;
 extern "C" i32 part_debris_count;
 

@@ -10,6 +10,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00939ebc = -1;
 
 typedef struct antinode_s {  // size 0x40
     NUVEC position;          // 0x00

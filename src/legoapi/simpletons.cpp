@@ -16,6 +16,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00939c54 = 1;
+i32 g_unk00939c58 = 2;
+i32 g_unk00939c5c = 1;
 
 extern "C" {
     i32 droid_hack = 0;

@@ -17,6 +17,18 @@
 #include "lb1/gameapi/timer_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00939a04 = 0.7f;
+f32 g_unk00939a08 = 2.0f;
+f32 g_unk00939a0c = 0.625f;
+f32 g_unk00939a10 = 0.2f;
+
+i32 FUN_00631d40(char *);
+
+i32 (*g_unk00939a14)(void *) = (i32(*)(void *))FUN_00631d40;
+
+i32 Unk00631f40(char *, f32 *);
+
+i32 (*g_unk00939a18)(char *obj, nuvec_s *v) = (i32(*)(char *, nuvec_s *))Unk00631f40;
 
 // Keeps that copy alive until a real caller keeps the call.
 struct Unk612c60Obj {
@@ -131,9 +143,6 @@ i32 Unk_00631a40(char *obj) {
     return (*(u32 *)(a + 0xfc) >> 22) & 1;
 }
 
-extern f32 g_unk00939a0c;
-extern f32 g_unk00939a10;
-
 // from lb1 gameapi/unk_0065c4a0.cpp
 f32 Unk_00631a70(struct JObj *object) {
     char *obj = (char *)object;
@@ -170,9 +179,6 @@ i32 Objlb1x0065c5b0::Check() {
     }
     return 0;
 }
-
-extern f32 g_unk00939a0c;
-extern f32 g_unk00939a10;
 
 // from lb1 gameapi/unk_0065c4a0.cpp
 static f32 Unk_00631b60(char *obj) {
@@ -366,7 +372,6 @@ i32 Unk00631f40(char *obj, f32 *out) {
 
 extern i32 g_unk00933cec;
 extern TERRSURFACE_s LayerTypes[17];
-extern i32 (*g_unk00939a18)(char *obj, nuvec_s *v);
 
 // from lb1 gameapi/unk_0065c4a0.cpp
 i32 FUN_00631f90(struct JObj *object) {

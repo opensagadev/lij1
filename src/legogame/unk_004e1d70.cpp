@@ -10,6 +10,13 @@
 #include "lb1/gameapi/gameapi_types.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk009189d4 = 1222.0f;
+f32 g_unk009189d8 = 1145.0f;
+f32 g_unk00918b14 = 0.75f;
+f32 g_unk00918b18 = 1.0f;
+f32 g_unk00918b1c = 1.0f;
+f32 g_unk00918b20 = 740.0f;
+f32 g_unk00918b24 = 387.5f;
 
 extern f32 g_unk00ac16a0;
 
@@ -53,16 +60,8 @@ struct WORLDINFO_s;
 extern f32 g_unk00918af8;
 extern i32 g_unk009207e0;
 extern i32 g_unk009cc2fc;
-extern f32 g_unk009189d4;
-extern f32 g_unk009189d8;
-extern f32 g_unk00918b20;
-extern f32 g_unk00918b24;
 extern "C" f32 PANEL3DMULX;
 extern "C" f32 PANEL3DMULY;
-
-extern f32 g_unk00918b14;
-extern f32 g_unk00918b18;
-extern f32 g_unk00918b1c;
 
 void DrawTimer(i32 value, i32 flag, i32 reset) {
     char buf[16];

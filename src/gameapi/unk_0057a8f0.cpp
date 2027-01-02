@@ -15,6 +15,21 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    AddPartParams Default_ADDPART = {NULL, NULL, NULL,   NULL,         NULL,       0.1f, 0.1f, -5.0f, 0.75f, NULL, -1,   0,
+                                     NULL, NULL, NULL,   NULL,         NULL,       NULL, NULL, NULL,  NULL,  NULL, NULL, -1,
+                                     NULL, -1,   -1,     60.0f,        60.0f,      -1,   -1,   -1,    1.0f,  -1,   -1,   2e+06f,
+                                     NULL, -1,   2e+06f, 0.016666668f, 0xffffffff, NULL, 1.0f, 1.0f,  1.0f,  0.0f, {0},  1.0f};
+    i32 MAXPARTS = 32;
+}
+i32 g_unk0093226c = -1;
+f32 g_unk00932270 = 0.1f;
+f32 g_unk00932274 = 0.1f;
+f32 PARTSCALEUPTIME = 0.5f;
+u32 partseed = 0x5c0999;
+i32 g_unk00932280 = 1;
+i32 edpart_load_particle_page = -1;
+char PartNullInstanceName[24] = "NULL instance";
 struct PartX;
 
 #define PART_IN_USE 0x1
@@ -273,8 +288,6 @@ i32 PartRayCastPlatId(void) {
     return TerrainPlatId();
 }
 
-extern f32 PARTSCALEUPTIME;
-
 // from saga gameapi/objectsall.cpp
 void CastPart(PartX *part, f32 time) {
     i32 hit;
@@ -378,13 +391,9 @@ void CastPart(PartX *part, f32 time) {
     part->impact_normal = PartImpactNormalPrivate;
 }
 
-extern i32 g_unk00932280;
-
 void FUN_0057a060(i32 v) {
     g_unk00932280 = v;
 }
-
-extern u32 partseed;
 
 extern "C" void NuPartSetSeed(u32 seed) {
     partseed = seed;
@@ -401,8 +410,6 @@ void FUN_0057a090(void) {
 }
 
 extern "C" PART_s *Part;
-extern i32 MAXPARTS;
-extern i32 g_unk0093226c;
 
 void PartsClear(void) {
     if (Part != NULL) {
@@ -814,8 +821,6 @@ void KillPartsByScene(void *scene) {
     }
 }
 
-extern i32 edpart_load_particle_page;
-
 // TCS layout, from saga-pc nu2api/nu3d/nugscn.h
 typedef struct nuvisibilityresult_s {                   // size 0x2c
     i32 instance_count;                                 // 0x00
@@ -909,7 +914,6 @@ extern "C" int NuSpecialExistsFn(nuhspecial_s *sp);
 extern "C" void NuGScnGetSpecial(nuhspecial_s *, NUGSCN *, i32);
 
 i32 NuGScnNumSpecials(NUGSCN *);
-extern char PartNullInstanceName[14];
 
 // from saga-pc gameapi/objectsall.cpp
 i32 edpartLookupObjectInScene(char *name, NUGSCN *scene) {
@@ -1663,7 +1667,6 @@ void FUN_0057c910(void) {
 }
 
 extern "C" i32 NuSpecialDrawAt(nuhspecial_s *, NUMTX *);
-extern "C" AddPartParams Default_ADDPART;
 
 void FUN_00669ec0(NUVEC *out, NUVEC *v, NUMTX *m);
 
@@ -2068,9 +2071,6 @@ i32 rtlDynamicSetPos(i32 id, NUVEC *position);
 
 extern "C" void NuMtxLookAtY(NUMTX *m, NUVEC *v);
 extern i16 g_unk00a31e70[4]; // PartPlatformImpactList
-extern f32 g_unk00932270;    // PartCollisionInterval
-extern f32 g_unk00932274;    // PartStopSpeedSquared
-extern i32 g_unk00932280;    // PartRaycastsEnabledPrivate
 
 // from saga gameapi/objectsall.cpp
 void UpdateParts(f32 time) {

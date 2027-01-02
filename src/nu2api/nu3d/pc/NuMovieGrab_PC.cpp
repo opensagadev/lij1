@@ -4,6 +4,8 @@
 #include "lb1/nu2api/nu3d/nu3d_types.h"
 #include "lb1/nu2api/nu3d/pc/pc_types.h"
 #include <stdio.h>
+i32 g_unk_00973654 = -1;
+i32 g_unk009786f8 = 1;
 
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\pc\\NuMovieGrab_PC.cpp"
@@ -840,8 +842,6 @@ class CD3DCore {
 
 extern CD3DCoreGrab g_d3dCoreGrab;
 
-extern i32 g_unk_00973654;
-
 struct Unk006c0df0Obj {
     char pad0[0x30];
     i32 f30;
@@ -1235,7 +1235,6 @@ struct Unk6c1560Obj {
 };
 
 extern u8 g_shadowsEnabled;
-extern i32 g_unk009786f8;
 
 void FUN_006c1560(Unk6c1560Obj *obj, NUMTX *parent, NUMTX *base, u8 *remap) {
     if (g_shadowsEnabled != 0 && g_shadowMethod == 1) {

@@ -18,6 +18,9 @@
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+char *g_unk0093a9d4[15] = {"MenuIcon_Hat",    "MenuIcon_Hair",       "MenuIcon_Head", "MenuIcon_Weapons",    "MenuIcon_Arms",
+                           "MenuIcon_Hands",  "MenuIcon_Cape",       "MenuIcon_Body", "MenuIcon_Underpants", "MenuIcon_Legs",
+                           "MenuIcon_Random", "MenuIcon_ChangeName", "MenuIcon_Swap", "MenuIcon_TestDrive",  "MenuIcon_Exit"};
 
 // 23 bytes, m in ecx, v in eax.
 void Unk_InlineUser_0064ab40(f32 *dst, f32 *src) {
@@ -216,7 +219,15 @@ struct NameFlag0064b030 {
     u32 b;
 };
 
-extern NameFlag0064b030 g_nameFlags0064b030[];
+NameFlag0064b030 g_nameFlags0064b030[9] = {{"bountyhunter", 0x1000000},
+                                           {"combat_roll", 0, 0x40000000},
+                                           {"zipup", 0x100000},
+                                           {"jedi", 8},
+                                           {"sith", 12, 2},
+                                           {"blaster", 0x100080, 0x40000000},
+                                           {"alreadygothat", 0, 16},
+                                           {"stormtrooperhelmet", 0, 0x40000},
+                                           {0}};
 
 struct Obj0064b030 {
     char pad0[0x910];
@@ -269,7 +280,6 @@ extern "C" i32 menu_flash;
 extern "C" WORLDINFO_s *WORLD;
 extern char *g_unk0090995c[];
 extern char *g_unk00909960;
-extern char *g_unk0093a9d4[15]; // "MenuIcon_Hat", ...
 extern nuvec_s g_unk00936724[2];
 extern u16 g_unk00936740[2];
 extern i32 g_unk009361e8;

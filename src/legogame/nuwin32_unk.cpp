@@ -7,6 +7,9 @@
 #include "lb1/legogame/game_types.h"
 #include <shellapi.h>
 #include "lb1/nu2api/nu3d/nutex.h"
+extern u8 g_mouseCursorBits[4224];
+char *g_unk00921b04 = "TitleNotSet";
+i32 g_mouseCursorTid = -1;
 
 extern "C" i32 PCDeviceShowCursor(i32 show);
 extern "C" void *NuHwParameter33;
@@ -17,7 +20,7 @@ i32 Unk_00520050(void) {
 }
 
 void SetSaveFolderParam(i32 v) {
-    g_unk00921b04 = v;
+    g_unk00921b04 = (char *)v;
 }
 
 extern "C" void *NuHwParameter33;
@@ -45,7 +48,7 @@ extern i32 g_unk009cc738;
 extern "C" void PcRegisterSaveFolder(i32 a, i32 b, i32 c, i32 d) {
     PcCompanyName = a;
     PcProductName = b;
-    g_unk00921b04 = c;
+    g_unk00921b04 = (char *)c;
     PcUsePersonalFolder = d;
     g_unk009cc738 = 1;
 }
@@ -137,8 +140,6 @@ f32 Unk_005202b0(void) {
     return g_pcMouseY;
 }
 
-extern i32 g_mouseCursorTid;
-
 struct CURSORTEX_s {
     u8 pad0[0x74];
     void *bits; // 0x74
@@ -147,7 +148,6 @@ struct CURSORTEX_s {
 };
 
 extern "C" void *NuMemAllocFn(int size, const char *file, int line);
-extern u8 g_mouseCursorBits[0x1080];
 i32 NuTexCreateNative(nunativetex_s *tex);
 
 struct CURSORMTL_s {

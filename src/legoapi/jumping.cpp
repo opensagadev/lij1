@@ -9,6 +9,10 @@
 #include "lb1/nu2api/numath/nutrig.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00934074 = 1.14f;
+f32 g_unk00934078 = 1.0f;
+f32 g_unk0093407c = 0.3f;
+f32 g_unk00934080 = 1.0f;
 
 void MakeJumpReachHeight(GAMEOBJECT *object, f32 height, i32 force) {
     f32 remaining_height = height - ((f64)object->collision_min.y - object->player.jump_start_height);
@@ -169,6 +173,16 @@ struct GameObject_s {
     i16 jump_animation;
     i16 land_animation;
 };
+
+i32 Unk005b6160(char *);
+
+i16 (*g_unk00934084)(GameObject_s *) = (i16(*)(GameObject_s *))Unk005b6160;
+
+i32 Unk005b61b0(char *);
+
+i16 (*g_unk00960bd8)(char *) = (i16(*)(char *))Unk005b61b0;
+f32 g_unk0093408c = 3.0f;
+f32 g_unk00934090 = -15.0f;
 
 void SuperCarry_Release(struct GameObject_s *object);
 extern "C" i32 LEGOCONTEXT_JUMP;
@@ -384,7 +398,6 @@ i32 Unk005b61b0(char *obj) {
 }
 
 extern i32 g_unk00933c20;
-extern i16 (*g_unk00934084)(GameObject_s *);
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out);
 extern i16 g_unk009349c0;
 
@@ -718,8 +731,6 @@ void FUN_005b5f40(char *obj, i32 type, i32 sfx);
 extern i16 g_unk00934b30;
 extern "C" u32 GAMEPAD_JUMP;
 void MakeJumpReachHeight(char *obj, f32 a, i32 b);
-extern f32 g_unk0093407c;
-extern f32 g_unk00934078;
 
 // from lb1 gameapi/unk_005cf5c0.cpp
 i32 FUN_005b6ba0(char *obj) {
@@ -830,7 +841,6 @@ extern i16 g_unk009618c8;
 f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
 extern f32 g_unk0081dfe4;
 void Unk005cf920(char *obj);
-extern i16 (*g_unk00960bd8)(char *);
 void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
 void FUN_005cfc30(GameObject_s *obj, nuvec_s *start, nuvec_s *end);
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength, GameObject_s *object, i32 effect, i32 flags);

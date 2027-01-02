@@ -2,6 +2,10 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/legogame/leveldata_unk.h"
+f32 g_unk00936460 = -0.745f;
+f32 g_unk00936464 = 0.5f;
+f32 g_unk00936468 = 1.0f;
+f32 g_unk0093646c = 1.0f;
 
 struct WORLDINFO_s;
 extern "C" WORLDINFO_s *WORLD;
@@ -64,10 +68,6 @@ extern f32 g_unk00acc918;
 extern "C" char *TITLES_LDATA;
 extern "C" char *CREDITS_LDATA;
 extern f32 g_unk00ac16a0;
-extern f32 g_unk00936460;
-extern f32 g_unk00936464;
-extern f32 g_unk00936468;
-extern f32 g_unk0093646c;
 
 extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
                             u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);

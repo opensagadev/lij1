@@ -11,6 +11,23 @@
 #include "lb1/nu2api/nu3d/nucamera.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00938490 = 1.0f;
+f32 g_unk00938494 = 1.0f;
+NUVEC PanelLightingColours[3] = {{1.0f, 0.5f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 1.0f}};
+NUVEC g_unk009384bc = {-1.0f};
+NUVEC g_unk009384c8 = {0.0f, 1.0f, 1.0f};
+NUVEC g_unk009384d4 = {0.0f, 0.0f, -1.0f};
+NUVEC PanelLightingAmbient = {1.0f, 1.0f, 1.0f};
+f32 g_unk009384ec = 2.0f;
+f32 g_unk009384f0 = 2.0f;
+f32 g_unk009384f4 = 2.0f;
+i32 g_unk009384f8 = 1;
+NUVEC g_unk009384fc = {0.5f, 1.0f, -1.0f};
+i32 g_unk00938508 = 45;
+i32 g_unk0093850c = -135;
+f32 g_unk00938510 = 1.0f;
+f32 g_unk00938514 = 1.0f;
+f32 g_unk00938518 = 1.0f;
 
 // TCS layout, from saga-pc legoapi/render/fx/game_deb.h
 typedef struct PC_GLOBAL_LIGHTING_STATE { // size 0x78
@@ -331,12 +348,6 @@ void SetLevelLights(void *set, f32 scale) {
     NuRndrSetAmbientLightSpecular((const nuvec4_s *)&ambient);
 }
 
-extern NUVEC PanelLightingColours[3];
-extern NUVEC g_unk009384bc;
-extern NUVEC g_unk009384c8;
-extern NUVEC g_unk009384d4;
-extern NUVEC PanelLightingAmbient;
-extern NUVEC g_unk009384fc;
 extern NUVEC g_unk029f265c;
 extern i32 g_unk029f2668;
 extern NUVEC4 g_unk029f266c;

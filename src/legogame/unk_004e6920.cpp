@@ -10,16 +10,124 @@
 #include "lb1/nu2api/nu3d/numtl.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+struct SECURITYDOORPART_s {
+    i16 object;
+    i16 i2;
+};
+
 typedef struct SECURITYDOORTYPE_s {
     char *name;
-    u8 gap4[0x44 - 0x4];
-    u8 flags; // 0x44
-    u8 pad45[0x80 - 0x45];
+    u16 locked;                  // 0x04, opens for one character type only
+    SECURITYDOORPART_s parts[5]; // 0x06: frame, hatch, hatch closed, two leaves
+    u16 u1a;                     // 0x1a
+    nuvec_s hatch_offset;        // 0x1c
+    nuvec_s leaf_offset;         // 0x28, the second leaf's x is the negative
+    nuvec_s guard_offset;        // 0x34
+    char *s40;                   // 0x40
+    u32 flags;                   // 0x44
+    char *sfx_name[2];           // 0x48, of sfx
+    u16 use_animation;           // 0x50
+    i16 target_object;           // 0x52
+    nuvec_s target_offset;       // 0x54
+    i32 i60;                     // 0x60
+    void *layer_callback;        // 0x64
+    i32 i68[3];                  // 0x68
+    u16 sfx[2];                  // 0x74, set from sfx_name
+    f32 target_end_frame;        // 0x78
+    i32 i7c;                     // 0x7c
 } SECURITYDOORTYPE;
 
 extern SECURITYDOORTYPE *SecurityDoorTypes;
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00919054 = 3;
+f32 g_unk00919058 = 0.5f;
+SECURITYDOORTYPE g_unk00919088[5] = {{"Enemy",
+                                      1,
+                                      {{82, -1}, {84, -1}, {83, -1}, {-1, -1}, {-1, -1}},
+                                      0,
+                                      {0.1524f, 0.0f, 0.0457f},
+                                      {0},
+                                      {0.0f, -0.2f, 0.1f},
+                                      "Grenade",
+                                      0,
+                                      {"access_Enemy_Door_Open", "access_Enemy_Door_Shut"},
+                                      173,
+                                      -1,
+                                      {0},
+                                      942},
+                                     {"Thuggee",
+                                      1,
+                                      {{87, 11}, {-1, -1}, {-1, -1}, {-1, -1}, {-1, -1}},
+                                      0,
+                                      {0},
+                                      {0},
+                                      {0},
+                                      0,
+                                      5,
+                                      {"rumble_kali_worship", ""},
+                                      441,
+                                      -1,
+                                      {0},
+                                      941},
+                                     {"Desert",
+                                      1,
+                                      {{88, -1}, {90, -1}, {89, -1}, {-1, -1}, {-1, -1}},
+                                      0,
+                                      {0.1524f, 0.0f, 0.0457f},
+                                      {0},
+                                      {0.0f, -0.2f, 0.1f},
+                                      0,
+                                      0,
+                                      {"access_Desert_Door_Open", "access_Desert_Door_Shut"},
+                                      441,
+                                      -1,
+                                      {0},
+                                      65535},
+                                     {"PostBox",
+                                      1,
+                                      {{91, 3}, {-1, -1}, {92, -1}, {-1, -1}, {-1, -1}},
+                                      0,
+                                      {0.0f, 0.1143f, 0.0762f},
+                                      {0},
+                                      {0},
+                                      0,
+                                      2,
+                                      {"access_Desert_Door_Open", "access_Desert_Door_Shut"},
+                                      434,
+                                      255,
+                                      {0.0f, 0.265f, 0.28f},
+                                      65535},
+                                     {0}};
+SECURITYDOORTYPE g_unk00919308[3] = {{"Default",
+                                      0,
+                                      {{-1, -1}, {-1, -1}, {78, -1}, {76, -1}, {77, -1}},
+                                      0,
+                                      {0.1143f, 0.4191f, -0.0229f},
+                                      {0.2667f},
+                                      {0},
+                                      0,
+                                      0,
+                                      {NULL},
+                                      0xffff,
+                                      -1,
+                                      {0},
+                                      65535},
+                                     {"NoDoor",
+                                      0,
+                                      {{79, -1}, {81, -1}, {80, -1}, {-1, -1}, {-1, -1}},
+                                      0,
+                                      {0.15f, 0.0f, 0.05f},
+                                      {0},
+                                      {0},
+                                      0,
+                                      0,
+                                      {NULL},
+                                      0xffff,
+                                      -1,
+                                      {0},
+                                      65535},
+                                     {0}};
 
 struct Unk004e6920 {
     Unk004e6920();
@@ -49,7 +157,6 @@ struct USEFULMTL_s {
 };
 
 extern "C" USEFULMTL_s *ZipUpLineMaterial;
-extern i32 g_unk00919054;
 
 // from lb1 gameapi/utilities_unk.cpp
 void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused, numtl_s *material) {
@@ -98,7 +205,6 @@ void DrawRopeCurved(nuvec_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused, n
 }
 
 extern "C" void NuRndrCurve(f32 *points, i32 count, i32 a, f32 b, f32 c, numtl_s *material, u32 colour, f32 d);
-extern f32 g_unk00919058;
 
 // from lb1 gameapi/utilities_unk.cpp
 void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count, i32 unused, numtl_s *material, f32 a, f32 b, u8 shade) {
@@ -121,8 +227,6 @@ void DrawRopeCurvedDC(nuvtx_tc1_s *start, nuvtx_tc1_s *verts, i32 count, i32 unu
 void Unk_004e6ec0(void) {
 }
 
-extern SECURITYDOORTYPE g_unk00919088[5];
-extern SECURITYDOORTYPE g_unk00919308[];
 static i32 g_unk00919064 = -1;
 extern "C" i32 StartupGameFlag0;
 

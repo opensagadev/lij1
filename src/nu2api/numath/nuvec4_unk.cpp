@@ -6,6 +6,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+char g_unk0093bf00[256] = "shaders";
+f32 g_unk0093c0a0 = 1.0f;
 
 // TCS layout, from saga-pc externals.h
 typedef struct D3DXMATRIX D3DXMATRIX;
@@ -429,8 +431,6 @@ extern "C" void NuShaderManagerBuildPrecompiledShader(PC_SHADER_LAYER_WORD layer
     g_unk00ad58fc_sm->BuildPrecompiledShader(layers, vertex_text, vertex_length, pixel_text, pixel_length);
 }
 
-extern char g_unk0093bf00[];
-
 void Unk_0066a3a0(const char *src) {
     strcpy(g_unk0093bf00, src);
 }
@@ -500,8 +500,6 @@ struct Unk_lb1x00692e50_s {
     i32 value; // 0x163788
     i32 Get();
 };
-
-extern f32 g_unk0093c0a0;
 
 struct Unk_0066a440_s {
     u8 unk_00[0x166668];
@@ -686,7 +684,6 @@ void NuShaderManagerBindShader(ShaderPair *s) {
 }
 
 extern char *g_unk00ad58fc;
-extern f32 g_unk0093c0a0;
 
 struct Unk0066cae0Obj {
     void FUN_0066cae0(i32 a, i32 b);

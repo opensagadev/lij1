@@ -3,6 +3,7 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+int nuapi_min_delay = 20;
 
 struct nucmdline_s {
     int argc;
@@ -25,7 +26,6 @@ void NuCommandLine(int *__restrict argc, char ***__restrict argv) {
 // NuDisableOSMenuFreeze, NuMultiThreadRender, NuAPI{Get,Set}CurrentGScene,
 // NuPadUseCorrectDeadZoning.
 
-extern int nuapi_min_delay;
 void (*nuapi_endframe_callbackfn)(void);
 char UseCorrectDeadZoning;
 

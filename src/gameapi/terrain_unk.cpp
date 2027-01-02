@@ -6,6 +6,7 @@
 struct WORLDINFO_s;
 
 #include "lb1/legogame/leveldata_unk.h"
+int g_unk00933ea8 = -1;
 
 typedef struct AREADATA_s {
     unsigned char pad0[0x7c];
@@ -506,7 +507,6 @@ class InteractiveDisplay;
 extern "C" int LastLData;
 extern int g_unk00935f14;
 extern int g_unk00acc650;
-extern int g_unk00933ea8;
 
 void WorldInfo_ClearAllIfScreenFaded(void) {
     if (LastLData == TITLES_LDATA || g_unk009c43a0 != 0 || g_unk00935f14 != g_unk00acc650 || g_unk00915eb0 == 0) {
@@ -534,7 +534,6 @@ struct StreamState00ab39d0 {
 
 extern "C" StreamState00ab39d0 g_unk00aae250;
 void WorldInfo_Load(WORLDINFO_s *w);
-extern int g_unk00933ea8;
 
 // from lb1 gameapi/terrain_unk.cpp
 void FUN_005b47a0(i32 unused) {

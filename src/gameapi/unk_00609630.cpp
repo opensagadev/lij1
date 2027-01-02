@@ -10,6 +10,9 @@
 #include "lb1/legogame/worldinfo_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 ForceGlowTime = 0.1f;
+f32 ForceGlowHoldDuration = 0.1f;
+char *g_unk00937c80 = "GLOW_FORCE_FORCE";
 
 struct Unklb1x0062bf50 {
     unsigned char pad[0xb68];
@@ -80,10 +83,43 @@ struct Unk_0062c5b0Entry {
 struct Unk0062c340Entry {
     i32 a;
     i32 b;
-    i32 c;
+    const char *name;
 };
 
-extern Unk0062c340Entry g_unk00937c84Table[39];
+Unk0062c340Entry g_unk00937c84Table[34] = {{5, 0, "GLOW_FORCE_FORCEOBJECT"},
+                                           {5, 0, "GLOW_FORCE_GAMEOBJECT"},
+                                           {1, 0, "GLOW_FORCE_PART"},
+                                           {4, 0, "GLOW_FORCE_GIZMOBLOWUP"},
+                                           {2, 0, "GLOW_FORCE_GIZMOOBSTACLE"},
+                                           {6, 0, "GLOW_THROW_OBJ"},
+                                           {1, 1, "GLOW_THROW_BLOWUP"},
+                                           {2, 1, "GLOW_THROW_PLUG"},
+                                           {3, 1, "GLOW_THROW_NO_TGT"},
+                                           {0, 4, "GLOW_PICKUP_BLOWUP"},
+                                           {2, 2, "GLOW_PICKUP_PART"},
+                                           {4, 2, "GLOW_PLUG_PLAYERITEM"},
+                                           {3, 2, "GLOW_PLUG_SUPERCARRY"},
+                                           {3, 2, "GLOW_WHIPPICKUP_PLAYERITEM"},
+                                           {2, 10, "GLOW_WHIPPICKUP_SUPERCARRY"},
+                                           {2, 2, "GLOW_WHIPPICKUP_PART"},
+                                           {4, 10, "GLOW_WHIPPER"},
+                                           {7, 4, "GLOW_WHIPOBJ_NEAR"},
+                                           {1, 4, "GLOW_WHIPOBJ_MID"},
+                                           {1, 4, "GLOW_WHIPOBJRUN_FAR"},
+                                           {1, 4, "GLOW_WHIPBLOWUP_NEAR"},
+                                           {2, 12, "GLOW_WHIPBLOWUP_MID"},
+                                           {2, 12, "GLOW_WHIPBLOWUPRUN_FAR"},
+                                           {2, 12, "GLOW_WHIP_AIRCRACK"},
+                                           {0, 4, "GLOW_WHIPOBJ_SPECIAL"},
+                                           {1, 4, "GLOW_BUILDIT"},
+                                           {8, 4, "GLOW_LEVER"},
+                                           {9, 4, "GLOW_DIG"},
+                                           {10, 4, "GLOW_PUZZLE"},
+                                           {11, 4, "GLOW_TECHNO"},
+                                           {12, 4, "GLOW_ITEM_IN_OUT"},
+                                           {0, 4, "GLOW_RAILS_BLOWUP"},
+                                           {2, 1, "GLOW_TELEPORT"},
+                                           {13, 4}};
 
 // from lb1 gameapi/unk_0062bf50.cpp
 struct MoveGlowTarget *FUN_00609670(struct MoveObj *object) {
@@ -122,8 +158,6 @@ struct Unk00609700Obj {
     u8 padb6b[0xb6c - 0xb6b];
 };
 
-extern Unk0062c340Entry g_unk00937c84Table[39];
-
 // from lb1 gameapi/unk_0062bf50.cpp
 Unk00609700Target *FUN_00609700(Unk00609700Obj *o) {
     Unk00609700Target *t = o->target;
@@ -161,8 +195,6 @@ struct Unk00609780Obj {
     u8 index;
     u8 padb6b[0xb6c - 0xb6b];
 };
-
-extern Unk0062c340Entry g_unk00937c84Table[39];
 
 // from lb1 gameapi/unk_0062bf50.cpp
 Unk00609780Target *FUN_00609780(Unk00609780Obj *o) {
@@ -204,8 +236,6 @@ struct Unk006097f0Obj {
     u8 padb6b[0xb6c - 0xb6b];
 };
 
-extern Unk0062c340Entry g_unk00937c84Table[39];
-
 // from lb1 gameapi/unk_0062bf50.cpp
 Unk006097f0Target *FUN_006097f0(Unk006097f0Obj *o) {
     Unk006097f0Target *t = o->target;
@@ -243,8 +273,6 @@ struct Unk00609860Obj {
     u8 index;
     u8 padb6b[0xb6c - 0xb6b];
 };
-
-extern Unk0062c340Entry g_unk00937c84Table[39];
 
 // from lb1 gameapi/unk_0062bf50.cpp
 Unk00609860Target *FUN_00609860(Unk00609860Obj *o) {
@@ -286,7 +314,6 @@ struct Unk006098d0Obj {
     u8 padb6b[0xb6c - 0xb6b];
 };
 
-extern Unk0062c340Entry g_unk00937c84Table[39];
 extern "C" i32 LEGOCONTEXT_BUILDIT;
 extern "C" i32 PLAYERCOUNT;
 
@@ -355,8 +382,6 @@ struct Unk006099d0 {
     u8 padb6b[0xb6c - 0xb6b];
 };
 
-extern Unk0062c340Entry g_unk00937c84Table[39];
-
 // from lb1 gameapi/unk_0062bf50.cpp
 struct LEVER_s *Unk006099d0_Func(Unk006099d0 *p) {
     Unk006099d0Target *t = p->target;
@@ -400,7 +425,6 @@ struct Unk00609a50Obj_609a50 {
     u8 padb6b[0xb6c - 0xb6b];
 };
 
-extern Unk0062c340Entry g_unk00937c84Table[39];
 i32 GizDig_ObjAnimComplete(struct DigUserView_s *obj);
 
 // from lb1 gameapi/unk_0062bf50.cpp
@@ -445,7 +469,6 @@ struct Unk00609a50Obj {
     u8 padb6b[0xb6c - 0xb6b];
 };
 
-extern Unk0062c340Entry g_unk00937c84Table[39];
 i32 GizDig_ObjAnimComplete(struct DigUserView_s *obj);
 
 struct Unk00609ae0Target {
@@ -466,8 +489,6 @@ struct Unk00609ae0Obj {
     u8 index;
     u8 padb6b[0xb6c - 0xb6b];
 };
-
-extern Unk0062c340Entry g_unk00937c84Table[39];
 
 // from lb1 gameapi/unk_0062bf50.cpp
 Unk00609ae0Target *FUN_00609ae0(Unk00609ae0Obj *o) {
@@ -507,7 +528,6 @@ struct Unk00609b50Obj {
     u8 padb6b[0xb6c - 0xb6b];
 };
 
-extern Unk0062c340Entry g_unk00937c84Table[39];
 i32 Unk5a7b30(struct Unk5a7b30Obj *obj);
 
 // from lb1 gameapi/unk_0062bf50.cpp
@@ -548,8 +568,6 @@ struct Unk00609bd0Obj {
     u8 padb6b[0xb6c - 0xb6b];
 };
 
-extern Unk0062c340Entry g_unk00937c84Table[39];
-
 // from lb1 gameapi/unk_0062bf50.cpp
 Unk00609bd0Target *FUN_00609bd0(Unk00609bd0Obj *o) {
     Unk00609bd0Target *t = o->target;
@@ -569,8 +587,6 @@ Unk00609bd0Target *FUN_00609bd0(Unk00609bd0Obj *o) {
     return 0;
 }
 
-extern Unk0062c340Entry g_unk00937c84Table[39];
-
 // from lb1 gameapi/unk_0062bf50.cpp
 i32 Unk_00609c40(char *obj) {
     if (*(i32 *)(obj + 0xb4c) != 0 && ((Unk_0062c5b0Entry *)g_unk00937c84Table)[*(u8 *)(obj + 0xb6a)].v[0] == 0) {
@@ -579,7 +595,6 @@ i32 Unk_00609c40(char *obj) {
     return 0;
 }
 
-extern Unk0062c340Entry g_unk00937c84Table[39];
 struct PLAYERITEMTYPE_s;
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
@@ -711,8 +726,6 @@ struct FadeSystem : FADEINFO_s {
 
 extern FadeSystem FadeSys;
 extern f32 FRAMETIME;
-extern f32 ForceGlowTime;
-extern f32 ForceGlowHoldDuration;
 
 struct Unk0062bf20 {
     char pad0[0xc];

@@ -109,7 +109,7 @@ typedef struct BOLTTYPE_s { // size 0xa8
 #ifdef __cplusplus
 extern "C" {
 #endif
-    extern BOLTTYPE GlobalBoltType[44];
+    extern BOLTTYPE GlobalBoltType[49];
 
     extern BOLTTYPE GlobalBoltType_Default;
 #ifdef __cplusplus

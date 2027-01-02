@@ -20,6 +20,21 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00935184 = 1;
+f32 g_playeritem_935188 = 0.5f;
+f32 g_unk0093518c = 2.0f;
+i32 g_unk00962150 = 1;
+f32 g_unk00935194 = 0.5f;
+f32 g_unk00935198 = 2.8f;
+f32 g_unk0093519c = 720.0f;
+u32 g_unk009351a0 = 1;
+f32 g_unk009351a4 = 0.75f;
+f32 g_unk009351a8 = 1.0f;
+f32 g_unk009351ac = 1.5f;
+f32 g_unk009351b0 = 0.4f;
+f32 g_unk009351b4 = 0.6f;
+f32 g_unk009351b8[4][2] = {{0.0f}, {0.25f, 0.25f}, {0.5f, 0.5f}, {0.75f, 0.75f}};
+i32 g_unk009351dc = 0;
 struct PLAYERITEMTYPE_s;
 
 // Types are 0x118 bytes each.
@@ -367,8 +382,6 @@ struct Unk5d1cf0Item {
     u8 f24;
     u8 f25;
 };
-
-extern f32 g_playeritem_935188;
 
 void Unk_005d1a70(void) {
 }
@@ -1912,10 +1925,6 @@ void FUN_005d47c0(Unk5d47c0 *o, f32 dt) {
 extern "C" i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 a, i32 b, i32 damage, GameObject_s *obj, i32 c);
 
 i32 Plug_Plug(void *p, i32 a, i32 b);
-extern f32 g_unk00935194;
-extern f32 g_unk00935198;
-extern f32 g_unk0093519c;
-extern u32 g_unk009351a0;
 
 struct Unk5d4940Type {
     char pad0[0x30];
@@ -4521,8 +4530,6 @@ struct PlayerItemOwnerView {
     PlayerItemCountView *item;
 };
 
-extern f32 g_playeritem_935188;
-
 // from lb1 gameapi/playeritems_unk.cpp
 void PlayerItems_Consume(struct JObj *object, u8 amount) {
     PlayerItemOwnerView *obj = (PlayerItemOwnerView *)object;
@@ -5136,7 +5143,6 @@ struct Unk63a200Ent {
 };
 struct SGO_Action_s;
 extern SGO_Action_s *g_unk00942cb0;
-extern i32 g_unk00962150;
 
 static int Unk_005d7cf0(GameObject_s *obj, PLAYERITEM_s *item, int a, int b);
 
@@ -5381,7 +5387,6 @@ int PlayerItems_DropItem(GameObject_s *obj, PLAYERITEM_s *item, int drop, nuvec_
 
 NULISTLNK *NuLinkedListGetHead(NULISTHDR *list);
 extern "C" NULISTLNK *NuLinkedListGetNext(NULISTHDR *list, NULISTLNK *node);
-extern f32 g_unk009351ac;
 
 // from lb1 gameapi/playeritems_unk.cpp
 void PlayerItems_DropItems(GameObject_s *obj, u64 need, u64 exclude, i32 all, i32 drop) {
@@ -6476,7 +6481,6 @@ struct PLAYERITEMPLACE_s {
     u8 pad23;  // 0x23
 };
 
-extern f32 g_unk0093518c;
 struct PLUG_s;
 
 struct PLUG_s {
@@ -6561,8 +6565,6 @@ i32 FUN_004c4180(GameObject_s *obj);
 struct PIBlowup;
 struct CONTEXTOPPONENT_s;
 void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode, i32 gizmo_first, CONTEXTOPPONENT_s *ctx);
-extern f32 g_unk009351b0;
-extern f32 g_unk009351b4;
 extern i16 LEGOACT_SUPERCARRY_BASH;
 struct Unklb1x0062bfc0Target;
 struct Unklb1x0062bfc0Obj;

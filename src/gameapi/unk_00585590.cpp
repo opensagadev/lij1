@@ -9,6 +9,11 @@
 #include <stdio.h>
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk0097a6a4 = 50.0f;
+char *EdLevelFileExtension = ".led";
+f32 BezierLineTolerance = 0.01f;
+i32 BezierLineMaxDepth = 2;
+f32 g_unk0097a6b4 = 0.1f;
 
 u32 g_unk00a31f10;
 Unk0058f760Entry g_unk00a31fc0[16];

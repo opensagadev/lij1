@@ -20,6 +20,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i16 g_unk009349e4 = -1;
+i16 g_unk009349e8 = -1;
+i16 g_unk00934ab4 = -1;
 
 typedef struct LEDGETYPE_s {
     char *name; // 0x00
@@ -32,6 +35,17 @@ typedef struct LEDGETYPE_s {
     u16 arc_mid_angle;    // 0x26
     nuhspecial_s special; // 0x28
 } LEDGETYPE;
+
+LEDGETYPE LedgeTypes[8] = {{"ledge_5", {172, 248, 130, 0, 255, 255}, '8', 1, {-0.3048f}, {0.3048f}},
+                           {"ledge_1", {188, 248, 130, 0, 255, 255}, '4', 1, {-0.1524f}, {0.1524f}},
+                           {"ledge_2", {196, 248, 130, 0, 255, 255}, '2', 1, {-0.0762f}, {0.0762f}},
+                           {"ledge_3", {80, 86, 131, 0, 255, 255}, 'i', 0, {-0.1524f}, {0.0f, 0.0f, -0.1524f}, 0x4000, 8192},
+                           {"ledge_4", {64, 86, 131, 0, 255, 255}, 'o', 0, {-0.1524f}, {0.0f, 0.0f, 0.1524f}, 0xc000, 0x6000},
+                           {"ledge_6", {252, 69, 131, 0, 255, 255}, 'e', 1, {-0.03048f}, {0.03048f}},
+                           {"ledge_7", {192, 248, 130, 0, 255, 255}, '3', 1, {-0.1143f}, {0.1143f}},
+                           {"ledge_8", {200, 248, 130, 0, 255, 255}, '1', 1, {-0.0381f}, {0.0381f}}};
+f32 g_unk00934e50 = 2.0f;
+i32 g_unk00934e54 = 1;
 
 typedef struct LEDGE_s {
     char name[8];           // 0x00
@@ -68,7 +82,6 @@ typedef struct LEDGEPROGRESS_s {
     u32 visible[8]; // 0x20
 } LEDGEPROGRESS;
 
-extern LEDGETYPE LedgeTypes[8];
 extern "C" i32 ShadowMode;
 extern i32 g_unklb1x0096048c;
 extern "C" GameObject_s *Player[8];
@@ -728,8 +741,6 @@ struct Unklb1x_5e1_490Obj {
 
 extern "C" Unk5e0970Cam *GameCam;
 
-extern f32 g_unk00934e50;
-
 // from lb1 gameapi/unk_005ca4a0.cpp
 static i32 Ledge_LateralMiss(nuvec_s *pos, Unk5cad10Obj *obj) {
     nuvec_s v;
@@ -816,10 +827,7 @@ struct Unk5e1230Obj {
     u8 pad150e[0x1510 - 0x150e];
 };
 
-extern i16 g_unk009349e8;
-extern i16 g_unk009349e4;
 extern "C" i32 LEGOCONTEXT_JUMP;
-extern i16 g_unk00934ab4;
 extern "C" f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
 extern "C" void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
 extern i16 g_unk009349ec;

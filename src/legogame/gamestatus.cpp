@@ -33,7 +33,6 @@ extern f32 g_unk00a90c70;
 extern u8 g_unk009ad3c6;
 extern f32 g_unk00918a64;
 extern "C" f32 NuSinApprox(i32 angle);
-extern f32 g_unk0090fee8;
 
 extern "C" {
     static f32 NuFdiv(f32 a, f32 b) {
@@ -50,6 +49,22 @@ static f32 NuFabs(f32 f) {
 }
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk0090fec8 = 0.75f;
+f32 g_unk0090fed4 = 0.5f;
+f32 g_unk0090fed8 = 0.4f;
+f32 g_unk0090fedc = 2.0f;
+f32 g_unk0090fee0 = 1.0f;
+f32 g_unk0090fee4 = 0.1f;
+f32 g_unk0090fee8 = 0.7f;
+f32 g_unk0090feec = -0.1f;
+f32 g_unk0090fef0 = 0.7f;
+f32 g_unk0090fef4 = 0.5f;
+f32 g_unk0090fef8 = 0.025f;
+f32 g_unk0090ff00 = 1.75f;
+f32 g_unk0090ff04 = 0.7f;
+f32 g_unk0090ff08 = 0.8f;
+f32 g_unk0090ff0c = 0.3f;
+f32 g_unk0090ff4c = 5.0f;
 
 struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
@@ -406,7 +421,6 @@ void FUN_00476510(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     }
 }
 
-extern f32 g_unk0090ff4c;
 extern i16 g_unk009bc5d8;
 extern f32 g_unk009bc5e8;
 
@@ -1157,6 +1171,83 @@ struct Unk_GameObject1144 {
     char pad19[0x50 - 0x19];
 };
 typedef struct nuhspecial_s NUHSPECIAL;
+
+struct StatusStageType {
+    void *draw;     // 0x00
+    void *update;   // 0x04
+    void *skip;     // 0x08
+    i32 type;       // 0x0c
+    i16 object;     // 0x10
+    i32 special[3]; // 0x14, an nuhspecial_s
+};
+
+void FUN_00477e70(void);
+void FUN_00479820(void);
+void CollectCharactersOff_Draw(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void CollectCharactersOff_Update(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void CollectCharactersOff_Skip(struct STATUS_STAGE_s *, struct STATUSPACKET_s *);
+void FUN_004757b0(void);
+void FUN_00478ea0(void);
+void FUN_0047a160(void);
+void FUN_00479ef0(void);
+void FUN_00479e90(struct STATUS_STAGE_s *, struct STATUSPACKET_s *);
+void FUN_0047b270(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void BonusTime_Update(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void Unk_0047b140(void);
+void ChallangeCash_Draw(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void FUN_0047c6e0(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void Unk_0047c6d0(void);
+void FUN_0047b670(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void FUN_0047b3c0(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void FUN_0047b3a0(i32, struct STATUSPACKET_s *);
+void FUN_0047bd50(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void FUN_0047baa0(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void FUN_0047ba80(i32, struct STATUSPACKET_s *);
+void FUN_0047af50(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void FUN_0047adf0(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void Unk_0047ade0(void *, struct STATUSPACKET_s *);
+void BonusWin_Draw(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void BonusWin_Update(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void Unk_0047c150(void);
+void FUN_0047cc10(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void FUN_0047cc90(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void FUN_0047ce20(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+
+StatusStageType g_unk0090ff50[34] = {
+    {FUN_00477e70, (void *)FUN_00477d80, (void *)FUN_00477d70, 18, -1},
+    {FUN_00479820, (void *)FUN_004796e0, (void *)CollectCharcters_Skip, 35, -1},
+    {(void *)CollectCharactersOff_Draw, (void *)CollectCharactersOff_Update, (void *)CollectCharactersOff_Skip, 36, -1},
+    {(void *)FUN_00478440, (void *)FUN_00478200, (void *)Coins_LSW_Skip, 3, -1},
+    {FUN_004757b0, (void *)FUN_004753c0, (void *)FUN_00475360, 1, -1},
+    {FUN_004757b0, (void *)FUN_004753c0, (void *)FUN_00475360, 2, -1},
+    {(void *)FUN_00476990, (void *)FUN_00476510, (void *)FUN_00476490, 4, -1},
+    {(void *)FUN_004776d0, (void *)FUN_004775a0, (void *)FUN_00477570, 17, -1},
+    {FUN_00478ea0, (void *)FUN_00478a90, (void *)FUN_00478a70, 19, -1},
+    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 13, -1},
+    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 8, -1},
+    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 28, -1},
+    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 29, -1},
+    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 30, -1},
+    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 31, -1},
+    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 32, -1},
+    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 33, -1},
+    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 34, -1},
+    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 14, -1},
+    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 23, -1},
+    {(void *)FUN_0047b270, (void *)BonusTime_Update, (void *)Unk_0047b140, 24, -1},
+    {(void *)ChallangeCash_Draw, (void *)FUN_0047c6e0, (void *)Unk_0047c6d0, 25, -1},
+    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 26, -1},
+    {(void *)FUN_0047b270, (void *)BonusTime_Update, (void *)Unk_0047b140, 27, -1},
+    {(void *)FUN_0047b670, (void *)FUN_0047b3c0, (void *)FUN_0047b3a0, 15, -1},
+    {(void *)FUN_0047bd50, (void *)FUN_0047baa0, (void *)FUN_0047ba80, 16, -1},
+    {(void *)FUN_0047af50, (void *)FUN_0047adf0, (void *)Unk_0047ade0, 22, -1},
+    {(void *)BonusWin_Draw, (void *)BonusWin_Update, (void *)Unk_0047c150, 20, -1},
+    {(void *)FUN_0047b270, (void *)BonusTime_Update, (void *)Unk_0047b140, 21, -1},
+    {(void *)FUN_00479560, (void *)FUN_004792c0, NULL, 9, -1},
+    {NULL, (void *)FUN_0047cc10, NULL, 10, -1},
+    {NULL, (void *)FUN_0047cc90, NULL, 11, -1},
+    {NULL, (void *)FUN_0047ce20, NULL, 12, -1},
+    {NULL, NULL, NULL, -1, -1}};
 void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z, f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
                   i32 draw_icon, NUHSPECIAL *special);
 
@@ -2006,7 +2097,6 @@ i32 FUN_006235b0(u8 *p);
 void FUN_00475250(STATUSPACKET_s *packet);
 void FUN_00479e80(void);
 extern u8 g_unk009bc5dc[];
-extern Unk0064cdd0Entry g_unk0090ff50;
 
 void FUN_0047cf30(void) {
     u32 buf[11];
@@ -2019,5 +2109,5 @@ void FUN_0047cf30(void) {
     buf[4] = (u32)FUN_00475250;
     buf[5] = (u32)FUN_00479e80;
     buf[6] = (u32)FUN_006235b0;
-    FUN_00624840(&g_unk0090ff50, 0, buf);
+    FUN_00624840((Unk0064cdd0Entry *)g_unk0090ff50, 0, buf);
 }

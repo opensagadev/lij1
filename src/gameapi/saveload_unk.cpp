@@ -7,6 +7,9 @@
 #include "lb1/gameapi/gameapi_types.h"
 #include <stddef.h>
 #include <stdio.h>
+extern "C" {
+    char HubButtonStringBuffer[80] = "???";
+}
 
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\gameapi\\gui\\gamemenu\\apisave.c"
@@ -1268,8 +1271,6 @@ extern u32 g_unk009207d4;
 extern u8 g_unk009207d8;
 extern i32 g_unk009207dc;
 extern i32 g_unk0096f874;
-
-extern "C" char HubButtonStringBuffer[];
 
 /* Takes action, player0 and player1; the last two are char* values tested
  * for nonzero rather than string contents. */

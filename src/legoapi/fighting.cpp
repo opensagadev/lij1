@@ -9,6 +9,11 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 PUNCHGAP = 0.3f;
+f32 g_unk00935578 = 0.6f;
+f32 g_unk0093557c = 1.0f;
+f32 g_unk00935580 = 1.25f;
+i32 DAT_00964618 = 1;
 
 static f32 NuSinApprox(i32 angle) {
     f32 x;

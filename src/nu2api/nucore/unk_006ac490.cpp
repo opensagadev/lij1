@@ -41,7 +41,7 @@ struct NuPadCurvePoint {
     float y;
 };
 
-NuPadCurvePoint g_nuPadCurve[1];
+NuPadCurvePoint g_nuPadCurve[5] = {{0}, {0.5f, 0.1f}, {0.75f, 0.25f}, {0.85f, 0.5f}, {1.0f, 1.0f}};
 int g_nuPadUnk9707bc = 2;
 NUAPI nuapi;
 
@@ -708,7 +708,7 @@ void NuPadMapPortToPS2Port(int pad, int port) {
 void Unk0051a2f0(void);
 
 void PcInput_EnableKeyboards(const i16 *data, i32 size);
-i16 PlayerLastPort[4] = {-1, -1, -1, -1};
+i16 PlayerLastPort[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
 
 extern "C" void NuPadMapPlayerToPort(int player, int port) {
     if (port >= 0) {

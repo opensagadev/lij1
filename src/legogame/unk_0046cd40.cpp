@@ -19,6 +19,123 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+i32 FUN_0046ce00(void);
+i32 FUN_0046ce20(void);
+extern "C" i32 FUN_006108a0(HINT *);
+i32 FUN_00636900(struct Unk00636900Obj *);
+i32 PlayerToggle_UpdateHint(struct HINT_s *);
+i32 ZipUps_UpdateHint(struct HINT_s *);
+i32 FUN_005e6690(struct WhipTargetObj *);
+i32 FUN_004a7140(HINT *);
+i32 GizDig_UpdateHint(struct HINT_s *);
+i32 FUN_0059a590(struct HINT_0059a590 *);
+i32 Levers_UpdateHint(void *);
+i32 Unk_0061c540(void);
+i32 FUN_0061def0(struct Unk646ee0Obj *);
+i32 FUN_005b6ad0(void);
+i32 FUN_004f9910(void);
+i32 FUN_00644bc0(i16 *);
+i32 FUN_004b78a0(void);
+i32 Unk_00643140(struct Unk00643140Item *);
+i32 FUN_005ee700(void);
+i32 FUN_005aa7a0(void);
+i32 FUN_005bdcb0(struct Unk5d75d0Obj_s *);
+i32 FUN_0060d2b0(void);
+i32 FUN_005e6890(void);
+i32 Spinners_UpdateHint(struct HINT_s *);
+i32 FUN_0060e600(i16 *);
+i32 SecurityDoors_UsesGuard(i16 *);
+i32 FUN_0046ce40(void);
+i32 FUN_0046ced0(void);
+i32 FUN_005aa840(void);
+i32 FUN_0061ef50(void);
+i32 FUN_0046cf20(void);
+i32 FUN_0046cf60(void);
+i32 FUN_005108c0(struct HINT *);
+i32 FUN_0046cf80(void);
+i32 FUN_0046cfe0(struct HINT *);
+
+HINT g_unk0090f0b8[56] = {{{{900, 0, -1, 0, 7.5f}}, 15.0f, {(i32(*)(struct HINT *))FUN_0046ce00}},
+                          {{{901, 0, -1, 0, 7.5f}}, 15.0f, {(i32(*)(struct HINT *))FUN_0046ce20}},
+                          {{{902, 0, -1, 0, 6.0f}}, 4.0f, {FUN_006108a0}},
+                          {{{903, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_00636900}},
+                          {{{904, 0, -1, 0, 7.5f}}, 15.0f, {(i32(*)(struct HINT *))PlayerToggle_UpdateHint}},
+                          {{{905, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))ZipUps_UpdateHint}},
+                          {{{906, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_005e6690}},
+                          {{{907, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_005e6690}},
+                          {{{908, 0, -1, 0, 6.0f}}, 4.0f, {FUN_004a7140}},
+                          {{{909, 0, -1, 0, 6.0f}}, 4.0f, {FUN_004a7140}},
+                          {{{910, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))GizDig_UpdateHint}},
+                          {{{911, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))GizDig_UpdateHint}},
+                          {{{912, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_0059a590}},
+                          {{{913, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_0059a590}},
+                          {{{914, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))Levers_UpdateHint}},
+                          {{{915, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))Unk_0061c540}},
+                          {{{916, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_0061def0}},
+                          {{{917, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_005b6ad0}},
+                          {{{918, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_004f9910}},
+                          {{{919, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_00644bc0}},
+                          {{{949, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_00644bc0}},
+                          {{{920, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_004b78a0}},
+                          {{{921, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))Unk_00643140}},
+                          {{{922, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))Unk_00643140}},
+                          {{{923, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))Unk_00643140}},
+                          {{{924, 0, -1, 0, 6.0f}}, 3.0f, {(i32(*)(struct HINT *))FUN_005ee700}},
+                          {{{925, 0, -1, 0, 6.0f}}, 3.0f, {(i32(*)(struct HINT *))FUN_005aa7a0}},
+                          {{{926, 0, -1, 0, 6.0f}}, 5.0f, {(i32(*)(struct HINT *))FUN_005bdcb0}},
+                          {{{927, 0, -1, 0, 6.0f}}, 5.0f, {(i32(*)(struct HINT *))FUN_005bdcb0}},
+                          {{{928, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_0060d2b0}},
+                          {{{929, 0, -1, 0, 6.0f}}, 4.0f, {FUN_004a7140}},
+                          {{{930, 0, -1, 0, 6.0f}}, 4.0f, {FUN_004a7140}},
+                          {{{931, 0, -1, 0, 6.0f}}, 4.0f, {FUN_004a7140}},
+                          {{{932, 0, -1, 0, 6.0f}}, 4.0f, {FUN_004a7140}},
+                          {{{933, 0, -1, 0, 6.0f}}, 4.0f, {FUN_004a7140}},
+                          {{{934, 0, -1, 0, 6.0f}}, 4.0f},
+                          {{{935, 0, -1, 0, 5.0f}}, 3.0f, {(i32(*)(struct HINT *))FUN_005e6890}},
+                          {{{936, 0, -1, 0, 5.0f}}, 3.0f},
+                          {{{937, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))Spinners_UpdateHint}},
+                          {{{938, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_0060e600}},
+                          {{{939, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_0060e600}},
+                          {{{940, 0, -1, 0, 5.0f}}, 3.0f, {(i32(*)(struct HINT *))FUN_0060e600}},
+                          {{{941, 0, -1, 0, 5.0f}}, 3.0f, {(i32(*)(struct HINT *))SecurityDoors_UsesGuard}},
+                          {{{942, 0, -1, 0, 5.0f}}, 3.0f, {(i32(*)(struct HINT *))SecurityDoors_UsesGuard}},
+                          {{{943, 0, -1, 0, 5.0f}}, 3.0f, {(i32(*)(struct HINT *))FUN_0046ce40}},
+                          {{{944, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_0046ced0}},
+                          {{{945, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_005aa840}},
+                          {{{946, 9, -1, 0, 9.0f}}, 3.0f, {(i32(*)(struct HINT *))FUN_0061ef50}},
+                          {{{947, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_0046cf20}},
+                          {{{948, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_0046cf60}},
+                          {{{950, 1, -1, 0, 6.0f}}, 4.0f, {FUN_005108c0}},
+                          {{{951, 0, -1, 0, 6.0f}}, 4.0f, {FUN_005108c0}},
+                          {{{952, 0, -1, 0, 6.0f}}, 4.0f, {(i32(*)(struct HINT *))FUN_0046cf80}},
+                          {{{953, 4, -1, 0, 4.0f}}, 2.0f},
+                          {{{918, 0, -1, 0, 6.0f}}, 4.0f, {FUN_0046cfe0}},
+                          {{{-1, 0, -1, 1000, 1.0f}}, 1.0f}};
+HINT g_unk0090f6d8[3] = {{{{400, 0, -1, 0, 7.5f}}, 15.0f, {(i32(*)(struct HINT *))PlayerToggle_UpdateHint}},
+                         {{{400, 0, -1, 100, 10.0f}}, 3.0f},
+                         {{{-1, 0, -1, 1000, 1.0f}}, 1.0f}};
+f32 g_unk0090fa84 = 1.2f;
+f32 g_unk0090fa98 = 0.333f;
+f32 g_unk0090fa9c = -0.5f;
+f32 g_unk0090faa0 = -0.6f;
+f32 g_unk0090faa4 = 1.1f;
+f32 g_unk0090faac = 0.5f;
+f32 g_unk0090fab0 = 0.3f;
+f32 g_unk0090fab4 = 1.1f;
+f32 g_unk0090fab8 = 0.4f;
+f32 g_unk0090fabc = 2.3f;
+f32 g_unk0090fac0 = 2.3f;
+f32 g_unk0090fac4 = -0.2f;
+f32 g_unk0090fac8 = 1.5f;
+i32 g_unk0090facc = 3;
+f32 g_unk0090fad0 = 0.333f;
+f32 g_unk0090fad4 = 0.7f;
+f32 g_unk0090fad8 = 5.0f;
+f32 g_unk0090fadc = 10.0f;
+f32 g_unk0090fae0 = 0.7f;
+f32 g_unk0090fae4 = 1.0f;
+f32 g_unk0090fae8 = 0.7f;
+
 extern f32 g_unk00918a64;
 
 struct Unk0046f650AreaSave { // size 0x10
@@ -81,8 +198,6 @@ char *SetDrawGoldBrick(struct STATUSPACKET_s *packet, i32 unused);
 extern f32 g_unk009bc580;
 extern f32 g_unk009bc584;
 extern f32 g_unk009bc588;
-extern f32 g_unk0090fabc;
-extern f32 g_unk0090fac0;
 extern f32 FRAMETIME;
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 
@@ -587,7 +702,6 @@ void DrawHint_0046d0f0(HINT *hint, i32 max_lines) {
 }
 
 extern "C" void RegisterWithHintSys(void (*draw_fn)(HINT *, i32), HINT *hints, u32 *save_bits, i32 save_word_count);
-extern HINT g_unk0090f6d8[];
 extern u32 g_unk009ad3b4[3];
 void DrawHint_0046d0f0(HINT *hint, i32 max_lines);
 
@@ -596,7 +710,6 @@ void FUN_0046d700(void) {
 }
 
 extern "C" void RegisterWithHintSys(void (*draw_fn)(HINT *, i32), HINT *hints, u32 *save_bits, i32 save_word_count);
-extern HINT g_unk0090f0b8[];
 extern u32 g_unk009ad3b4[3];
 extern void (*g_unk00acceb4)(void);
 void Unk_0046d0e0(void);
@@ -804,9 +917,6 @@ struct ITEMWHEEL_s {
     WHEELITEM_s *previous;   // 0x134
 };
 
-extern f32 g_unk0090fac4;
-extern f32 g_unk0090fac8;
-
 // Slides the item icons of the panel one place on while the current item changes.
 void FUN_0046da00(ITEMWHEEL_s *wheel) {
     f32 offset;
@@ -944,29 +1054,29 @@ void FUN_0046e0b0(Unk478810Obj *obj) {
     }
 }
 
-extern f32 g_unk0090fac8;
-extern i32 g_unk0090facc;
-
-struct Unk0046e1f0Entry { // size 0x20
-    i32 type;             // 0x00
-    i16 object;           // 0x04
-    u8 pad06[0x1a];
+struct StatusStageType {
+    void *draw;     // 0x00
+    void *update;   // 0x04
+    void *skip;     // 0x08
+    i32 type;       // 0x0c
+    i16 object;     // 0x10
+    i32 special[3]; // 0x14, an nuhspecial_s
 };
 
-extern Unk0046e1f0Entry g_unk0090fafc[];
+extern StatusStageType g_unk0090faf0[20];
 
 void FUN_0046e1f0(STATUSPACKET_s *packet) {
     i32 selected = -1;
     i32 index;
     f32 time;
     f32 blend;
-    for (index = 0; g_unk0090fafc[index].type != -1; index++) {
-        if (g_unk0090fafc[index].type == packet->stage_types[packet->current_gold_brick]) {
+    for (index = 0; g_unk0090faf0[index].type != -1; index++) {
+        if (g_unk0090faf0[index].type == packet->stage_types[packet->current_gold_brick]) {
             selected = index;
         }
         DrawPanel3DObjectNoAlpha((index % g_unk0090facc) * g_unk0090fabc + g_unk009bc580,
                                  -(index / g_unk0090facc) * g_unk0090fac0 - g_unk009bc584, 1.5 - g_unk009bc588, 3.0f, 3.0f, 3.0f, 0xc000, 0,
-                                 0, (nuhspecial_s *)&((Unk004723b0World *)WORLD)->level_objects[g_unk0090fafc[index].object], 0);
+                                 0, (nuhspecial_s *)&((Unk004723b0World *)WORLD)->level_objects[g_unk0090faf0[index].object], 0);
     }
     if (packet->stage->step != -1) {
         return;
@@ -1034,13 +1144,6 @@ void FUN_0046e6c0(i32 unused, STATUSPACKET_s *packet) {
     NextStatusStage((struct StatusPacket64 *)packet);
 }
 
-extern f32 g_unk0090fa84;
-extern f32 g_unk0090fa98;
-extern f32 g_unk0090faa4;
-extern f32 g_unk0090fab4;
-extern f32 g_unk0090fadc;
-extern f32 g_unk0090fae0;
-extern f32 g_unk0090fae4;
 extern f32 g_unk009bc590;
 extern f32 g_unk009bc59c;
 extern f32 g_unk00938cf0;
@@ -1147,7 +1250,6 @@ void FUN_0046fb90(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
 extern i32 g_unk00ad1db4;
 extern f32 slideseek;
 extern u32 PickupFlickerFrame;
-extern f32 g_unk0090fab8;
 static f32 g_unk009bc5c4;
 i32 UpdateNewMiniKits(STATUSPACKET_s *packet, STATUS_STAGE_s *stage);
 void FUN_006231c0(i32 count);
@@ -1272,9 +1374,6 @@ void FUN_0046f650(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     }
 }
 
-extern f32 g_unk0090fad0;
-extern f32 g_unk0090fab4;
-extern f32 g_unk0090fad4;
 extern f32 g_unk009bc598;
 extern f32 g_unk00938cf0;
 extern i16 g_unk009c50b0;
@@ -1456,8 +1555,6 @@ void FUN_0046ec90(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
     FUN_004deae0(0.0f, percent_scale * -0.0, (i32)packet->true_hero_percent, 100, 1.0f, (f32)(percent_scale * 1.5), bar_alpha,
                  percent_angle);
 }
-
-extern f32 g_unk0090fad8;
 
 void FUN_0046e6d0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     switch (stage->step) {
@@ -1752,7 +1849,6 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_
                             u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
 extern i16 g_unk00908890;
 extern i16 g_unk009c5124;
-extern f32 g_unk0090faac;
 struct CHARACTERDATA;
 extern CHARACTERDATA *CDataList;
 

@@ -16,21 +16,21 @@ SAGA_DEFINE_VUVEC_CONSTANTS()
 extern i32 editor_active;
 
 // One panel model's objects and sounds, at this game's offsets.
-struct GizPanelModelInfo { // size 0x38
-    i32 base;              // 0x00
-    i32 i4;                // 0x04
-    i32 lid;               // 0x08
-    i32 handle;            // 0x0c
-    i32 animated;          // 0x10
-    i32 i14;               // 0x14
-    i32 transition;        // 0x18
-    i32 state_on;          // 0x1c
-    i32 state_off;         // 0x20
-    i32 target;            // 0x24
-    i32 arm;               // 0x28
-    f32 arm_y;             // 0x2c
-    f32 arm_z;             // 0x30
-    char *sfx;             // 0x34
+struct GizPanelDrawInfo { // size 0x38
+    i32 base;             // 0x00
+    i32 i4;               // 0x04
+    i32 lid;              // 0x08
+    i32 handle;           // 0x0c
+    i32 animated;         // 0x10
+    i32 i14;              // 0x14
+    i32 transition;       // 0x18
+    i32 state_on;         // 0x1c
+    i32 state_off;        // 0x20
+    i32 target;           // 0x24
+    i32 arm;              // 0x28
+    f32 arm_y;            // 0x2c
+    f32 arm_z;            // 0x30
+    char *sfx;            // 0x34
 };
 
 // The moving part of a panel, at this game's offsets.
@@ -64,7 +64,6 @@ struct GizPanelArm { // size 0x94
 };
 
 typedef struct GIZPANEL_s GIZPANEL;
-extern GizPanelModelInfo g_unk00911114[1];
 
 struct LEVEL_OBJECT_RUNTIME_s {
     nuhspecial_s special; // 0x00
@@ -81,23 +80,7 @@ void PlaySfx(char *name, nuvec_s *position);
 void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
 u16 SeekRot(u16 current, u16 target, f32 rate);
 
-struct GizPanelDrawInfo {
-    i32 base;       // 0x00
-    i32 i4;         // 0x04
-    i32 lid;        // 0x08
-    i32 handle;     // 0x0c
-    i32 animated;   // 0x10
-    i32 i14;        // 0x14
-    i32 transition; // 0x18
-    i32 state_on;   // 0x1c
-    i32 state_off;  // 0x20
-    i32 target;     // 0x24
-    i32 arm;        // 0x28
-    f32 arm_y;      // 0x2c
-    f32 arm_z;      // 0x30
-    char *use_sfx;  // 0x34
-    char *sfx;      // 0x38
-};
+GizPanelDrawInfo g_unk00911114[1] = {{373, -1, 374, 375, -1, -1, -1, -1, -1, 95, -1, 0.0f, 0.0f, "ElecHand_Mach"}};
 
 struct nugscn_s;
 
@@ -422,7 +405,7 @@ void GizPanels_Draw(void *world_pointer, void *unused, f32 unused_time) {
     numtx_s base_matrix;
     for (i32 i = 0; i < system->count; i++) {
         GizPanelArm *panel = &((GizPanelArm *)system->panels)[i];
-        GizPanelModelInfo *info = &g_unk00911114[panel->model_variant];
+        GizPanelDrawInfo *info = &g_unk00911114[panel->model_variant];
         if (!panel->b62_2 && editor_active == 0) {
             continue;
         }

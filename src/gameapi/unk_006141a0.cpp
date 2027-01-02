@@ -9,6 +9,9 @@
 #include "lb1/nu2api/numath/nuvec4.h"
 #include "lb1/nu2api/nufile/nufpar.h"
 #include "lb1/nu2api/nucore/nustring.h"
+f32 g_unk009385c0 = 4.0f;
+f32 g_unk009385c4 = 0.004f;
+u32 g_unk009385c8 = 1;
 
 i32 LightingSetAmbientLight(NUVEC *ambient);
 
@@ -152,7 +155,6 @@ extern "C" void NuVecInvMtxTransformVU0(nuvec_s *out, nuvec_s *v, numtx_s *m);
 
 void Unk_006ec390(Unk63f0f0Block *src);
 extern "C" i32 CutStopInfo;
-extern u32 g_unk009385c8;
 extern "C" u8 CutSceneCameraCTRL;
 extern u8 g_unk00ad84a6;
 extern i32 g_unk00ad84a8;
@@ -162,8 +164,6 @@ extern f32 g_unk00ad173c;
 extern f32 g_unk00ac1580;
 extern "C" i32 MiniCutCam;
 extern f32 g_unk029f39c0;
-extern f32 g_unk009385c4;
-extern f32 g_unk009385c0;
 extern f32 g_unk00ad84b8;
 extern f32 g_unk00ad84ac;
 extern f32 g_unk00ad84b0;

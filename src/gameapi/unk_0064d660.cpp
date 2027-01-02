@@ -7,6 +7,27 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk0093ab20 = 5.0f;
+f32 g_unk0093ab24 = 10.0f;
+f32 g_unk0093ab28 = 1.0f;
+f32 g_unk0093ab5c = 0.03f;
+f32 g_unk0093ab60 = 0.15f;
+f32 g_unk0093ab64 = 0.8f;
+f32 g_unk0093ab68 = 1.5f;
+f32 g_unk0093ab6c = 8.0f;
+f32 g_unk0093ab70 = 0.05f;
+f32 g_unk0093ab74 = 0.2f;
+f32 g_unk0093ab84 = 0.5f;
+f32 g_unk0093ab88 = 0.4f;
+f32 g_unk0093ab8c = 2.0f;
+f32 g_unk0093ab90 = 1.0f;
+i32 FRAMES_TO_WAIT = 1;
+i32 g_unk0093ab98 = 1;
+i32 g_unk0093ab9c = 20;
+f32 g_unk0093aba0 = 0.005f;
+f32 g_unk0093aba4 = 720.0f;
+f32 SPINFADETIME = 1.0f;
+i32 g_unk0093ac68[4] = {-32, -12, 10260, 3592};
 
 // Mac: FadeSystem; starts with the FADEINFO_s handed to every fade.
 struct FadeSystem : FADEINFO_s {
@@ -72,18 +93,11 @@ extern "C" void NuRndrClear(i32 clear_flags, i32 background_colour, f32 alpha);
 extern "C" void NuRndrGradRectUV2di(i32 x, i32 y, i32 width, i32 height, f32 u0, f32 v0, f32 u1, f32 v1, i32 *colours, FDMTL_s *material);
 
 extern "C" void NuRndrEndScene();
-extern i32 g_unk0093ac68[4];       // cross fade rect: x, y, width, height
 extern "C" numtl_s *ScreenFadeMtl; // fade material
 
 extern i32 wait_till_next_frame;
 extern i32 g_unk00ac1664;
 extern i32 g_unk00ac16d0;
-extern i32 FRAMES_TO_WAIT;
-extern f32 SPINFADETIME;
-extern i32 g_unk0093ab98; // spin wipe mode
-extern i32 g_unk0093ab9c; // spin wipe copy count
-extern f32 g_unk0093aba0; // spin wipe delay between copies
-extern f32 g_unk0093aba4; // spin wipe angle in degrees
 
 void FUN_006f3210(i32 *pos, f32 *uv, i32 count, u32 colour, void *material);
 

@@ -7,6 +7,18 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+char *minikit_direction_names[6] = {"NegX", "PosX", "NegY", "PosY", "NegZ", "PosZ"};
+f32 g_unk00938a7c = -0.725f;
+f32 g_unk00938a80 = -0.7f;
+f32 g_unk00938a84 = -1.275f;
+f32 g_unk00938a88 = -1.3f;
+f32 g_unk00938a8c = 0.25f;
+f32 g_unk00938a90 = 0.03f;
+f32 g_unk00938a94 = 0.5f;
+f32 g_unk00938a98 = -0.1f;
+char g_unk00938a9c[32] = "chars\\minikits\\";
+f32 g_unk00938abc = 0.333f;
+f32 g_unk00938ac0 = 0.025f;
 
 struct Unk61c4e0Tech {
     char pad0[0xa0];
@@ -66,7 +78,6 @@ struct MiniKitCharData_s {
 };
 
 extern "C" MiniKitCharData_s *CDataList;
-extern char *minikit_direction_names[6];
 
 extern "C" int sprintf(char *buf, const char *fmt, ...);
 
@@ -93,7 +104,6 @@ void MiniKits_Init(VARIPTR *buffer, VARIPTR *end) {
     buffer->addr += (u32)CHARCOUNT * 4u;
 }
 
-extern char g_unk00938a9c[16];
 extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane);
 
 // from lb1 gameapi/carrying_unk.cpp
@@ -448,18 +458,10 @@ extern i32 g_unk009361fc;
 extern i32 g_unk00936200;
 extern i32 g_unk00936204;
 extern i32 g_unk00936208;
-extern f32 g_unk00938a7c;
-extern f32 g_unk00938a84;
-extern f32 g_unk00938a80;
-extern f32 g_unk00938a88;
 extern struct TIMER_s g_unk00a90c38;
-extern f32 g_unk00938a8c;
 i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y, f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                              nuhspecial_s *special, i32 rotate_order);
-extern f32 g_unk00938a90;
-extern f32 g_unk00938a94;
 extern "C" void Text3D(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green, u8 blue);
-extern f32 g_unk00938a98;
 
 // from lb1 gameapi/carrying_unk.cpp
 void DrawMiniKitCount(f32 time, f32 scale, i32 amount, i32 total) {

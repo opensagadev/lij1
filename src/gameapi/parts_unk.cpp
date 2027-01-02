@@ -9,6 +9,145 @@
 void AddFiniteShotDebrisEffect2(i32 *handle, i32 effect, NUVEC *position, NUVEC *emitter_momentum, NUVEC *particle_momentum, i32 count);
 
 #include "lb1/nu2api/numusic/debris_types.h"
+i32 g_unk00931bac = -1;
+DEBRIS_INFO DebrisNullEffect = {"null",
+                                0,
+                                0,
+                                0,
+                                0,
+                                100,
+                                60,
+                                0.0f,
+                                1.0f,
+                                0.0f,
+                                0.0f,
+                                0.0f,
+                                0,
+                                0,
+                                0,
+                                0,
+                                4e+04f,
+                                0.0f,
+                                25.0f,
+                                0.0f,
+                                0.0f,
+                                0.5f,
+                                1.0f,
+                                0.0f,
+                                0.0f,
+                                0.0f,
+                                {0},
+                                {0},
+                                {0.0f},
+                                0.0f,
+                                1.0f,
+                                0,
+                                0,
+                                0,
+                                {0},
+                                0.0f,
+                                0.0f,
+                                0.0f,
+                                0.0f,
+                                {{0.0f, 64, 64, 64}, {1.0f}, {0}},
+                                {{0.0f, 64.0f}, {1.0f}, {0}},
+                                0.125f,
+                                0.125f,
+                                0.0f,
+                                5e+02f,
+                                {{0.0f, 5e+02f}, {1.0f, 5e+02f}, {0}},
+                                {{0.0f, 5e+02f}, {1.0f, 5e+02f}, {0}},
+                                -360.0f,
+                                360.0f,
+                                {{0}, {1.0f}, {0}},
+                                {{0}, {1.0f}, {0}},
+                                {{0}, {1.0f}, {0}},
+                                0.0f,
+                                0.0f,
+                                256.0f,
+                                256.0f,
+                                NULL,
+                                0.0f,
+                                {{0}, {1.0f}, {0}},
+                                0,
+                                0,
+                                3,
+                                0,
+                                4.0f,
+                                {1.0f, 1.0f, 1.0f},
+                                1.0f,
+                                0.1f,
+                                0.0f,
+                                {{0}, {1.0f, 1.0f}, {0}},
+                                {{0}, {1.0f, 1.0f}, {0}},
+                                {{0}, {1.0f, 1.0f}, {0}},
+                                {-1, -1, -1, -1, -1, -1, -1, -1},
+                                {-1, 0, 0, -1, 0, 0, -1, 0, 0, -1},
+                                0,
+                                0,
+                                0,
+                                0,
+                                0.0f,
+                                0.0f,
+                                0.5f,
+                                1.0f};
+i32 update_debris_enabled = 1;
+i32 g_unk00931fdc = 1;
+f32 debris_time_increment = 0.016666668f;
+i32 g_unk00931fe4 = 256;
+i32 g_unk00931fe8 = 32;
+i32 g_unk00931fec = -1;
+i32 g_unk00931ff0 = -1;
+i32 EDPP_SCALE_TYPES = 20;
+i32 EDPP_MAX_DMADEBTYPES = 64;
+i32 debrisseed = 0x5c0999;
+i32 DebrisSuspendDrawObjectSwitch = -1;
+f32 debris_thinning_level = 1.0f;
+i32 g_unk00932008 = 4;
+
+struct debris_particle_s *GenDebIndex(struct debris_key_s *, struct debris_info_s *, f32);
+struct debris_particle_s *FUN_00552fd0(struct debris_key_s *, struct debris_info_s *, f32);
+struct debris_particle_s *GenDebIndexRadial(struct debris_key_s *, struct debris_info_s *, f32);
+struct debris_particle_s *GenDebIndexRadialRotor(struct debris_key_s *, struct debris_info_s *, f32);
+struct SpPart *GenDebIndexSpheroid(struct SpKey *, struct SpEff *, f32);
+struct debris_particle_s *GenDebIndexBounceY(struct debris_key_s *, struct debris_info_s *, f32);
+struct debris_particle_s *GenDebIndexBounceXZ(struct debris_key_s *, struct debris_info_s *, f32);
+struct debris_particle_s *GenDebIndexImprovedRadial(struct debris_key_s *, struct debris_info_s *, f32);
+struct debris_particle_s *GenDebIndexRadialStar(struct debris_key_s *, struct debris_info_s *, f32);
+
+DEBRISGENERATOR gensorttab[13] = {GenDebIndex,          FUN_00552fd0,           FUN_00552fd0,
+                                  FUN_00552fd0,         FUN_00552fd0,           FUN_00552fd0,
+                                  GenDebIndexRadial,    GenDebIndexRadialRotor, (DEBRISGENERATOR)GenDebIndexSpheroid,
+                                  GenDebIndexBounceY,   GenDebIndexBounceXZ,    GenDebIndexImprovedRadial,
+                                  GenDebIndexRadialStar};
+
+void FUN_00552ff0(struct debris_key_s *, struct debris_info_s *, struct debris_particle_s *);
+void GenDebMomAdjFromPosRev(struct debris_key_s *, struct debris_info_s *, struct debris_particle_s *);
+void FUN_00553060(struct debris_key_s *, struct debris_info_s *, struct debris_particle_s *);
+void FUN_00553080(struct debris_key_s *, struct debris_info_s *, struct debris_particle_s *);
+void GenDebMomAdjFromPosRevTree(struct debris_key_s *, struct debris_info_s *, struct debris_particle_s *);
+void GenDebMomAdjFromPosAll(struct debris_key_s *, struct debris_info_s *, struct debris_particle_s *);
+
+DEBRISMOMENTUMADJUSTER gencodetab[7] = {
+    NULL, FUN_00552ff0, GenDebMomAdjFromPosRev, FUN_00553060, FUN_00553080, GenDebMomAdjFromPosRevTree, GenDebMomAdjFromPosAll};
+i32 g_unk0093205c = 6;
+i32 debris_update_delay = 3;
+f32 debris_render_scale = 1.0f;
+
+extern i32 g_unk00a23768;
+
+i32 *edbits_editor_enabled = &g_unk00a23768;
+i32 g_unk00932070 = 100;
+i32 edgra_last_clump_in_buffer = -1;
+f32 edgra_global_fadein = 15.0f;
+f32 edgra_global_fadeout = 25.0f;
+i32 edgra_clumpthin = 1;
+i32 edgra_elementthin = 1;
+i32 g_unk00932088 = -1;
+extern "C" {
+    i32 SkinFlipTab[8] = {0, 1, 2, 3, 0, 2, 1, 3};
+}
+i32 g_unk00932180 = 1;
 
 // TCS layout, from saga-pc legoapi/legoapi_types.h
 typedef struct edpp_particle_s { // size 0x58
@@ -73,8 +212,6 @@ i32 DebAlloc(void);
 void DebrisStartOffset(i32, f32);
 void DebrisEmitterPos(i32, f32, f32, f32);
 extern struct DebEffectView **debtab;
-extern DEBRISGENERATOR gensorttab[13];
-extern DEBRISMOMENTUMADJUSTER gencodetab[7];
 extern struct DebrisKeyView *g_unk00a23734;
 
 static inline void DebrisSetTriggerInline(i32 handle, i32 first, i32 second, f32 third) {
@@ -263,16 +400,12 @@ extern DsCtl *g_unk009f2320[2];
 extern i32 g_unk00a0a250;
 extern DsCtl **g_unk009e5918;
 extern DsChunk *g_unk00a23584;
-extern i32 g_unk00931fe4;
-extern i32 g_unk00931fe8;
 
 void DebReAlloc(debris_key_s *key, i32 particle_count);
 
 extern "C" void NuMtxMulR(NUMTX *m, NUMTX *m0, NUMTX *m1);
 
 extern f32 g_unklb1x008513fc;
-extern f32 debris_time_increment;
-extern f32 debris_thinning_level;
 extern i32 forced_debris_thinning;
 
 f32 NuFmin(f32 a, f32 b);
@@ -475,13 +608,9 @@ extern DdMaterial *DebMat[];
 extern i16 debris_rt;
 extern DdChunk *ParticleChunkRenderStack[];
 extern i32 DebrisCutSceneMode;
-extern i32 DebrisSuspendDrawObjectSwitch;
 extern i32 freeDmaDebType;
-extern i32 EDPP_MAX_DMADEBTYPES;
-extern i32 *edbits_editor_enabled;
 extern i32 edbits_editmode;
 extern i32 g_renderingDebris;
-extern f32 debris_render_scale;
 extern f32 debris_render_global_time;
 extern f32 debris_render_panel_time;
 extern NUMTX xzfacingmtx;
@@ -773,7 +902,6 @@ void DebrisProcessAllocation(void) {
 }
 
 extern i32 g_unk00a23740;
-extern i32 g_unk00932008;
 
 struct nusoundinfo_s {
     char *sfx_name; // 0x00
@@ -784,7 +912,6 @@ struct nusoundinfo_s {
 };
 typedef struct nusoundinfo_s NUSOUNDINFO;
 extern "C" f32 NuRandFloatSeeded(u32 *seed);
-extern i32 debrisseed;
 void DebFree(i32 *handle);
 
 // from lb1 gameapi/debrisall_unk.c
@@ -984,8 +1111,6 @@ extern volatile i32 g_unk00a236e4;
 extern struct debris_chunk_control_s **freechunkcontrols;
 extern i32 g_unk00a0a250;
 extern struct debris_chunk_control_s *debris_chunk_control_stack[2];
-extern i32 g_unk00931fe4;
-extern i32 g_unk00931fe8;
 extern DEBRIS_RENDER_CHUNK *ParticleChunkToRender;
 
 void FUN_00551fe0();
@@ -1124,7 +1249,6 @@ i32 DebrisPreCheckCollisions(void *position, f32 radius) {
 
 extern i32 DebrisGlassInitialized;
 extern i32 g_unk00a2373c;
-extern i32 g_unk00931bac;
 extern i32 g_unk00a0a434;
 
 int NuTexUnk006bcd60(int a, int b);
@@ -1868,11 +1992,6 @@ void edgraInitAllClumps(void) {
 extern void *edgra_mtxbuffer;
 extern void *edgra_vecbuffer;
 extern void *edgra_free_vecbuffer;
-extern f32 edgra_global_fadein;
-extern f32 edgra_global_fadeout;
-extern i32 edgra_last_clump_in_buffer;
-extern i32 edgra_clumpthin;
-extern i32 edgra_elementthin;
 extern i32 EdgraMaxIndividualClumps;
 extern i32 EDGRA_MAX_UNITS_PER_INDIVIDUAL_CLUMP;
 extern EdgraIndividualView *IndGrassClumps;
@@ -3820,7 +3939,6 @@ struct Fse2Key {
 #define EFF(e) (((Fse2Eff **)debtab)[e])
 
 // from saga legoapi/render/fx/parts.cpp
-extern i32 update_debris_enabled;
 
 void DebrisEmitterMomentum(i32, f32, f32, f32);
 void DebrisParticleMomentum(i32, f32, f32, f32);
@@ -3911,8 +4029,6 @@ void AddFiniteShotDebrisEffectUserData(i32 *handle, i32 effect, NUVEC *position,
     }
 }
 
-extern i32 update_debris_enabled, g_unk00931fdc;
-extern f32 debris_time_increment;
 extern i32 debris_suspended, globalframes;
 extern f32 globaltime, panelglobaltime, debris_render_global_time, debris_render_panel_time;
 

@@ -3,6 +3,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include "lb1/gameapi/gameapi_types.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 typedef struct nufpar_s NUFPAR;
 
@@ -18,6 +21,8 @@ typedef struct nufpar_s NUFPAR;
 #include "lb1/nu2api/nufile/nufpar.h"
 #include "lb1/gameapi/gameobject_unk.h"
 #include "lb1/gameapi/gizmo_unk.h"
+i32 g_unk00934f14 = -1;
+f32 BoltShootParameter = 0.1f;
 
 // The keyword parsers' view of a bolt type (PC layout).
 struct BoltTypeKw_s {
@@ -719,7 +724,6 @@ extern TERRSURFACE_s TerSurface[32];
 void Bolt_AddDeflectedBolt(BOLT *bolt, NUVEC *incoming, NUVEC *normal, u8 *processed);
 void GameCam_HitJudder(void);
 
-extern i32 g_unk00934f14;
 extern "C" i32 StartupGameFlag0;
 
 // from lb1 gameapi/bolts_unk.cpp

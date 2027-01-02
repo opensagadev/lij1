@@ -18,6 +18,11 @@
 #include "lb1/gameapi/gameobject_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    f32 g_unk0093609c = 10.0f;
+    f32 g_unk009360a4 = -0.001f;
+    f32 g_unk009360a8 = -0.006f;
+}
 
 static f32 PushBlockGapEpsilon = 0.00999999978f;
 
@@ -715,9 +720,6 @@ extern "C" {
     extern f32 g_unklb1x00961f98;
     f32 SeekValF(f32 current, f32 target, f32 rate);
     static f32 g_unk009360a0 = 1.0f;
-    extern f32 g_unk0093609c;
-    extern f32 g_unk009360a8;
-    extern f32 g_unk009360a4;
     f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 terrain_mask);
 
     union PushBlockTerrainInfo {

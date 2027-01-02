@@ -18,6 +18,10 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+u8 g_unk00939f68 = 7;
+i32 g_unk00939f6c = 3640;
+f32 g_unk00939f70 = 0.2f;
+u16 g_unk0093a020 = 1024;
 
 typedef struct GIZTURRET_s {
     u32 pad0[2];
@@ -121,8 +125,6 @@ typedef struct TURRETANIMSET_s {
     u8 pad0[0x24];
     TURRETANIMOBJ *objects; // 0x24
 } TURRETANIMSET;
-
-extern u8 g_unk00939f68; // turret file version
 
 extern "C" i32 EdFileReadInt(void);
 
@@ -426,7 +428,6 @@ nuvec_s *GizTurret_GetPos(GIZMO *gizmo) {
     return NULL;
 }
 struct numtx_s;
-extern i32 g_unk00939f6c;
 
 extern "C" void CalculateInterceptVector(nuvec_s *origin, nuvec_s *target, nuvec_s *velocity, f32 speed, nuvec_s *direction,
                                          nuvec_s *intercept);
@@ -579,8 +580,6 @@ void GizTurrets_ResetAll(TurretResetWorld *world, GIZTURRETSYS_s *system, void *
         }
     }
 }
-
-extern i32 g_unk00939f6c;
 
 // from lb1 gameapi/gizturret_unk.cpp
 char *GizTurret_FindTargetObject(void *unused, char *turret) {
@@ -850,8 +849,6 @@ extern "C" i32 IsSfxLooping(i32 id);
 
 extern "C" void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
 extern "C" u32 GAMEPAD_ACTION;
-extern f32 g_unk00939f70;
-extern u16 g_unk0093a020;
 extern "C" i32 MiniCutCam;
 extern u16 temp_xrot;
 extern "C" u16 temp_yrot;

@@ -15,6 +15,133 @@
 #include <stddef.h>
 #include "lb1/nu2api/gamelib/sock_unk.h"
 
+struct NUFPCOMJMPCTX {
+    char *keyword;
+    void (*callback)(struct nufpar_s *parser, void *context);
+};
+
+void SockParCircuit(struct nufpar_s *, void *);
+void SockParCurSpeed(struct nufpar_s *, void *);
+void SockParMidRangeInner(struct nufpar_s *, void *);
+void SockParMidRangeOuter(struct nufpar_s *, void *);
+void SockParMidforceYscale(struct nufpar_s *, void *);
+void SockParMidforce(struct nufpar_s *);
+void SockParMidForceDown(struct nufpar_s *, void *);
+void SockParMidForceYScale(struct nufpar_s *, void *);
+void SockParCamScaleLateral(struct nufpar_s *, void *);
+void SockParCamLookRatio(struct nufpar_s *, void *);
+void SockParCamLockRatioY(struct nufpar_s *, void *);
+void SockParCamPosSeek(struct nufpar_s *, void *);
+void SockParCamAngSeek(struct nufpar_s *, void *);
+void SockParCamSegAhead(struct nufpar_s *, void *);
+void SockParCamLateralRatio(struct nufpar_s *, void *);
+void SockParCamVerticalRatio(struct nufpar_s *, void *);
+void SockParCamOffset(struct nufpar_s *, void *);
+void SockParCamXOffset(struct nufpar_s *, void *);
+void SockParCamYOffset(struct nufpar_s *, void *);
+void SockParCamZOffset(struct nufpar_s *, void *);
+void SockParCamRailOffset(struct nufpar_s *, void *);
+void SockParCamArenaOffset(struct nufpar_s *, void *);
+void SockParOffsetBlendRatio(struct nufpar_s *, void *);
+void SockParOffsetBlendXRatio(struct nufpar_s *, void *);
+void SockParOffsetBlendYRatio(struct nufpar_s *, void *);
+void SockParOffsetBlendZRatio(struct nufpar_s *, void *);
+void SockParCamDistToTargetXZ(struct nufpar_s *, void *);
+void SockParCamPullBackYRef(struct nufpar_s *, void *);
+void SockParCamDistToTarget(struct nufpar_s *, void *);
+void SockParCamDistRatio(struct nufpar_s *, void *);
+void FUN_00657d90(struct nufpar_s *, void *);
+void SockParYLimits(struct nufpar_s *, void *);
+void SockParTurnOff(struct nufpar_s *, void *);
+i32 SockParseName(struct nufpar_s *, void *);
+void SockParMoveAngle(struct nufpar_s *, void *);
+void SockParCamBehind(struct nufpar_s *, void *);
+void Unk_00657ca0(struct nufpar_s *, void *);
+void SockParCam1Zoom(struct nufpar_s *, void *);
+void SockParPullbackRatio(struct nufpar_s *, void *);
+void SockParPullbackRatioXZ(struct nufpar_s *, void *);
+void SockParCamHeightAboveTerrain(struct nufpar_s *, void *);
+void SockParCamShake(struct nufpar_s *, void *);
+void SockParMisc1(struct nufpar_s *, void *);
+void SockParMisc2(struct nufpar_s *, void *);
+void SockParObj(struct nufpar_s *, void *);
+void SockParBlend(struct nufpar_s *, void *);
+void Unk_00657ff0(struct nufpar_s *, void *);
+void Unk_00658010(struct nufpar_s *, void *);
+void Unk_00658030(struct nufpar_s *, void *);
+void SockCamATSTLIFT(struct nufpar_s *, void *);
+void SockCamATSTDIST(struct nufpar_s *, void *);
+void SockCamATSTCAMRANGE(struct nufpar_s *, void *);
+void SockCamATSTTILT(struct nufpar_s *, void *);
+void SockCamATSTTILTRATE(struct nufpar_s *, void *);
+void SockCamCAMERARAYTILTDIST(struct nufpar_s *, void *);
+void Unk_00658110(struct nufpar_s *, void *);
+void SockManCam_MAX_X(struct nufpar_s *, void *);
+i32 SockParCamCutPlayerReset(struct nufpar_s *, void *);
+void Unk_006581a0(struct nufpar_s *, void *);
+
+NUFPCOMJMPCTX SockSys_ConfigKeywords[61] = {{"circuit", SockParCircuit},
+                                            {"current_speed", SockParCurSpeed},
+                                            {"mid_range_inner", SockParMidRangeInner},
+                                            {"mid_range_outer", SockParMidRangeOuter},
+                                            {"mid_force_yscale", SockParMidforceYscale},
+                                            {"mid_force", (void (*)(struct nufpar_s *, void *))SockParMidforce},
+                                            {"mid_force_down", SockParMidForceDown},
+                                            {"mid_force_yscale", SockParMidForceYScale},
+                                            {"cam_scale_lateral", SockParCamScaleLateral},
+                                            {"cam_look_ratio", SockParCamLookRatio},
+                                            {"cam_look_ratio_y", SockParCamLockRatioY},
+                                            {"campos_seek", SockParCamPosSeek},
+                                            {"camang_seek", SockParCamAngSeek},
+                                            {"cam_segments_ahead", SockParCamSegAhead},
+                                            {"cam_lateral_ratio", SockParCamLateralRatio},
+                                            {"cam_vertical_ratio", SockParCamVerticalRatio},
+                                            {"cam_offset", SockParCamOffset},
+                                            {"cam_x_offset", SockParCamXOffset},
+                                            {"cam_y_offset", SockParCamYOffset},
+                                            {"cam_z_offset", SockParCamZOffset},
+                                            {"cam_rail_offset", SockParCamRailOffset},
+                                            {"cam_arena_offset", SockParCamArenaOffset},
+                                            {"offset_blend_ratio", SockParOffsetBlendRatio},
+                                            {"offset_blend_x_ratio", SockParOffsetBlendXRatio},
+                                            {"offset_blend_y_ratio", SockParOffsetBlendYRatio},
+                                            {"offset_blend_z_ratio", SockParOffsetBlendZRatio},
+                                            {"cam_dist_to_target_xz", SockParCamDistToTargetXZ},
+                                            {"cam_pullback_yref", SockParCamPullBackYRef},
+                                            {"cam_dist_to_target", SockParCamDistToTarget},
+                                            {"cam_dist_ratio", SockParCamDistRatio},
+                                            {"ignore_socks", FUN_00657d90},
+                                            {"y_limits", SockParYLimits},
+                                            {"turn_off", SockParTurnOff},
+                                            {"name", (void (*)(struct nufpar_s *, void *))SockParseName},
+                                            {"move_angle", SockParMoveAngle},
+                                            {"cam_behind_setting", SockParCamBehind},
+                                            {"cam_blend_time", Unk_00657ca0},
+                                            {"cam_1player_zoom", SockParCam1Zoom},
+                                            {"cam_pullback_ratio", SockParPullbackRatio},
+                                            {"cam_pullback_ratio_xz", SockParPullbackRatioXZ},
+                                            {"cam_height_above_terrain", SockParCamHeightAboveTerrain},
+                                            {"cam_shake", SockParCamShake},
+                                            {"set_misc_1", SockParMisc1},
+                                            {"set_misc_2", SockParMisc2},
+                                            {"obj", SockParObj},
+                                            {"blend", SockParBlend},
+                                            {"CamCharCloseLift", Unk_00657ff0},
+                                            {"CamMinDist", Unk_00658010},
+                                            {"CamRangeOfEffect", Unk_00658030},
+                                            {"CamTiltAngChange", SockCamATSTLIFT},
+                                            {"CamTiltAngRate", SockCamATSTDIST},
+                                            {"CamTiltDist", SockCamATSTCAMRANGE},
+                                            {"CamTiltHeight", SockCamATSTTILT},
+                                            {"ManCam_MAX_X", SockCamATSTTILTRATE},
+                                            {"ManCam_MAX_Y", SockCamCAMERARAYTILTDIST},
+                                            {"TerrainCamInActive", Unk_00658110},
+                                            {"MaxPoiCamBackoffDist", SockManCam_MAX_X},
+                                            {"CamCutPlayerReset", (void (*)(struct nufpar_s *, void *))SockParCamCutPlayerReset},
+                                            {"GAME", Unk_006581a0},
+                                            {0}};
+i32 LastSingleSockWeWereIn = -1;
+
 // TCS layout, from saga-pc nu2api/nu3d/nuspline.h
 typedef struct nugspline_s { // size 0xc
     i16 length;              // 0x0
@@ -164,7 +291,6 @@ extern NUGSCN *sockpar_scene;
 static VARIPTR *sockpar_buffer_ptr = 0;
 static VARIPTR *sockpar_buffer_end = 0;
 extern SOCK *sockpar_sock;
-extern u8 SockSys_ConfigKeywords[];
 
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 
@@ -2613,8 +2739,6 @@ struct SockCameraResult { // size 0x64
     f32 shake;            // 0x5c
     f32 separation;       // 0x60
 };
-
-extern i32 LastSingleSockWeWereIn;
 
 // from saga-pc nu2api/socksysall.c
 i32 SockSysCameraWithOverlapBlend(SOCKSYS *sock_sys, NUVEC *fallback_camera_position, i32 socket_changed, NUVEC *player_camera_positions,

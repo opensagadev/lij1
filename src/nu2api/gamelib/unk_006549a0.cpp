@@ -10,6 +10,23 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 NuRainKey = -1;
+i32 testrain = 1;
+NUMTX NuRainOldCameraMtx = {{{123456.0f,
+                              123456.0f,
+                              123456.0f,
+                              123456.0f,
+                              123456.0f,
+                              123456.0f,
+                              123456.0f,
+                              123456.0f,
+                              123456.0f,
+                              123456.0f,
+                              123456.0f,
+                              123456.0f,
+                              {{123456.0f, 123456.0f, 123456.0f}},
+                              123456.0f}}};
+f32 NuRainUVs[8] = {0.7265625f, 0.171875f, 0.75f, 0.20703125f, 0.75f, 0.171875f, 0.7734375f, 0.0087890625f};
 
 i32 DebAlloc(void);
 
@@ -27,9 +44,6 @@ void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 
 i32 NuTimeBarSlotEnd(i32 bar, i32 slot);
 extern f32 debris_time_increment;
-extern i32 NuRainKey;
-extern i32 testrain;
-extern NUMTX NuRainOldCameraMtx;
 extern DEBRIS_INFO **debtab;
 extern DEBRISKEY *debkeydata;
 extern i32 NuRainTwist;
@@ -159,8 +173,6 @@ done:
     NuRainOldCameraMtx = CameraMtx.mtx;
     NuTimeBarSlotEnd(0, 3);
 }
-
-extern f32 NuRainUVs[8];
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nurain.c

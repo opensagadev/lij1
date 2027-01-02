@@ -15,6 +15,28 @@
 #include "lb1/gameapi/addpart_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk0090d3c4 = 1;
+i32 g_unk0090d3c8 = 1;
+i32 g_unk0090d3cc = 3;
+NUVEC g_unk0090d4c0 = {0.0f, 0.0f, -0.05f};
+u8 g_unk0090d4d0[3] = {6, 8, 7};
+f32 g_unk0090d4e4 = 1.0f;
+f32 g_unk0090d4f0 = 0.75f;
+f32 g_unk0090d4f4 = 0.75f;
+f32 g_unk0090d4f8 = 10.0f;
+i32 GameAiLosDivisor = 2;
+extern "C" {
+    f32 DEFENDTIME = 4.0f;
+}
+f32 g_unk0090d504 = 2.0f;
+f32 g_unk0090d508 = 1.0f;
+f32 g_unk0090d50c = 0.1f;
+f32 draw_attention_distance = 2.0f;
+f32 g_unk0090d514 = 0.2f;
+f32 g_unk0090d518 = -0.7f;
+f32 g_unk0090d51c = 0.5f;
+f32 g_unk0090d520 = 1.0f;
+char *g_unk0090d524[7] = {"Batman", "Robin", "Glide_Pack"};
 
 struct GameObject_s;
 struct CHARACTERANIM_s;
@@ -449,7 +471,6 @@ void Unk_004381c0(PART_s *part) {
 }
 
 static i32 g_unk0090d3d8 = 200000;
-extern nuvec_s g_unk0090d4c0;
 static f32 g_unk0090d4bc = 0.1f;
 
 // from lb1 batman/players_unk.cpp
@@ -3240,8 +3261,6 @@ void FUN_00440fc0(i32 check_los) {
         }
     }
 }
-
-extern f32 g_unk0090d4f8;
 
 struct Unk0043fca0Def {
     u8 pad00[0xf0];

@@ -4,6 +4,12 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00939d34 = 0.04f;
+i32 g_unk00939d38 = 15;
+f32 g_unk00939d44 = 0.75f;
+f32 g_unk00939d48 = 1.2f;
+f32 g_unk00939d4c = 1.5f;
+f32 g_unk00939d50 = 3.0f;
 
 struct GCData00631be0 {
     u8 pad0[0xf0 - 0x0];
@@ -786,10 +792,6 @@ extern u32 g_unk00933130;
 extern i16 g_unk00934bac;
 extern i16 g_unk0093499c;
 extern i32 g_unk00936980;
-extern f32 g_unk00939d44;
-extern f32 g_unk00939d48;
-extern f32 g_unk00939d4c;
-extern f32 g_unk00939d50;
 
 struct TERRSURFACE_s {
     u32 f0;    // 0x00

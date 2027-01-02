@@ -8,6 +8,7 @@
 typedef struct nugscn_s NUGSCN;
 
 #include "lb1/legogame/leveldata_unk.h"
+f32 g_unk00935338 = 10.0f;
 
 struct PART_s {
     u32 pad0[0x100 / 4];
@@ -194,7 +195,6 @@ void AddPartDebris(PARTDEBRISSYS *sys, i32 index, NUVEC *position) {
 }
 
 extern nuvec_s g_unk0099d6fc;
-extern f32 g_unk00935338;
 extern "C" void KillPart(PART_s *part, i32 reason);
 extern f32 brickimpactwait;
 void GameAudio_PlaySfxAndSetVolume(i32 sfx, nuvec_s *position, f32 volume);

@@ -11,6 +11,9 @@
 #include "lb1/gameapi/area_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00935f14 = -1;
+i16 g_unk00935f18 = 300;
+i16 g_unk00935f1c = 600;
 
 LEVELDATA *Area_FindStatusLevel(AREA_DATA *area, i32 *index_out) {
     i32 index;
@@ -68,8 +71,6 @@ i32 FUN_005e83a0(i32 area) {
 void Unk_005e8370(char *path);
 i32 CharIDFromName(char *name);
 i32 Cheat_FindByName(char *name);
-extern i16 g_unk00935f18;
-extern i16 g_unk00935f1c;
 void Cheat_SetArea(i32 cheat, i32 area_id);
 
 // from lb1 gameapi/unk_005fa110.cpp
@@ -1443,8 +1444,6 @@ void Areas_CompleteAllBuildUps(AreaBuildUpSave *save) {
 
 extern "C" {
     NEW_MINI_PIECE NewMiniPiece[10] = {0};
-}
-extern "C" {
     AREA_GLOBALS AreaGlobals = {0};
     AREA_DATA *ADataList = 0;
     i32 AREACOUNT = 0;

@@ -7,6 +7,110 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+struct menu_s;
+typedef void (*MENUFN)(struct menu_s *menu);
+
+typedef struct MENUFNINFO {
+    i32 id;
+    MENUFN enter_fn;
+    MENUFN draw_fn;
+    MENUFN update_fn;
+    MENUFN exit_fn;
+    i16 memory_x;
+    i16 memory_y;
+    u8 wrap_rows;
+    i8 confirm_prompt;
+    i8 cancel_prompt;
+} MENUFNINFO;
+
+extern "C" void FUN_004b4070(menu_s *);
+extern "C" void FUN_004b41a0(menu_s *);
+extern "C" void FUN_004b40a0(menu_s *);
+extern "C" void MenuEnterNewGame(menu_s *);
+extern "C" void FUN_004b3750(menu_s *);
+extern "C" void FUN_004b3380(menu_s *);
+void FUN_004b4530(menu_s *);
+extern "C" void FUN_004b42c0(menu_s *);
+extern "C" void MenuDrawPauseRestart(menu_s *);
+extern "C" void FUN_004b4730(menu_s *);
+extern "C" void MenuEnterOptions(menu_s *);
+extern "C" void MenuDrawOptions(menu_s *);
+extern "C" void FUN_004b27f0(menu_s *);
+extern "C" void MenuExitOptions(menu_s *);
+void MenuDrawExtras(struct MENU_s *);
+void MenuUpdateExtras(struct MENU_s *);
+void FUN_004b4b00(struct menu_s *);
+void FUN_004b48d0(struct menu_s *);
+extern "C" void MenuDrawSelectLanguage(menu_s *);
+void FUN_004b3950(struct menu_s *);
+void MenuInitMissions(struct MENU *);
+void FUN_004b6980(menu_s *);
+void MenuUpdateMissions(struct MENU *);
+void MenuDrawEndMission(struct MENU *);
+void MenuUpdateEndMission(struct MENU *);
+void MenuDrawEndChallenge(struct MENU_s *);
+void MenuUpdateEndChallenge(struct MENU_s *);
+extern "C" void Arcade_DrawEndMenu(menu_s *);
+void Unk_00492b20(struct menu_s *);
+void Unk_005f3070(void);
+void FUN_005f30c0(void);
+void FUN_005f5fe0(menu_s *);
+void FUN_004b4fe0(menu_s *);
+void FUN_004b4e40(menu_s *);
+extern "C" void MenuDrawMiniKit(menu_s *);
+extern "C" void Unk_004b5110(menu_s *);
+extern "C" void FUN_004b57c0(menu_s *);
+extern "C" void Unk_004b5120(menu_s *);
+void FUN_00496ca0(void);
+void FUN_00496d10(menu_s *);
+void FUN_0049ef90(menu_s *);
+extern "C" void MenuInitSelectMode(menu_s *);
+void FUN_0049f5a0(void);
+void FUN_004a0840(menu_s *);
+extern "C" void MenuInitBonusMode(menu_s *);
+void FUN_0049f5c0(void);
+void FUN_004a0850(menu_s *);
+void Unk_00497310(void);
+void FUN_0049f5e0(void);
+void Unk_00497320(void);
+void Credits_UpdateMenu(struct MENU_s *);
+extern "C" void MenuDrawBonusWin(menu_s *);
+extern "C" void MenuUpdateBonusWin(menu_s *);
+void MenuDrawBonusComplete(struct menu_s *);
+extern "C" void MenuUpdateBonusComplete(menu_s *);
+void FUN_004b3ef0(menu_s *);
+extern "C" void Unk_004b3f20(menu_s *);
+extern "C" void MenuUpdateControlSetup(menu_s *);
+extern "C" void Unk_004b4060(menu_s *);
+void MenuPlayBonusSfx(void);
+extern "C" void MenuUpdateSelectControls(menu_s *);
+
+MENUFNINFO g_unk00916040[25] = {{0, FUN_004b4070, FUN_004b41a0, FUN_004b40a0, 0, -1, -1},
+                                {1, MenuEnterNewGame, FUN_004b3750, FUN_004b3380, 0, -1, -1, 0, 1},
+                                {2, 0, FUN_004b4530, FUN_004b42c0, 0, -1, -1},
+                                {3, 0, MenuDrawPauseRestart, FUN_004b4730, 0, -1, -1},
+                                {4, MenuEnterOptions, MenuDrawOptions, FUN_004b27f0, MenuExitOptions, 0, 0, 0, 1, 1},
+                                {5, 0, (MENUFN)MenuDrawExtras, (MENUFN)MenuUpdateExtras},
+                                {6, 0, FUN_004b4b00, FUN_004b48d0, 0, -1, -1},
+                                {7, 0, MenuDrawSelectLanguage, FUN_004b3950},
+                                {8, (MENUFN)MenuInitMissions, FUN_004b6980, (MENUFN)MenuUpdateMissions, 0, -1, -1},
+                                {9, 0, (MENUFN)MenuDrawEndMission, (MENUFN)MenuUpdateEndMission, 0, -1, -1},
+                                {10, 0, (MENUFN)MenuDrawEndChallenge, (MENUFN)MenuUpdateEndChallenge, 0, -1, -1},
+                                {11, 0, Arcade_DrawEndMenu, Unk_00492b20, 0, -1, -1},
+                                {12, (MENUFN)Unk_005f3070, (MENUFN)FUN_005f30c0, FUN_005f5fe0, 0, -1, -1},
+                                {13, 0, FUN_004b4fe0, FUN_004b4e40, 0, -1, -1},
+                                {14, 0, MenuDrawMiniKit, Unk_004b5110, 0, -1, -1},
+                                {15, 0, FUN_004b57c0, Unk_004b5120, 0, -1, -1},
+                                {16, (MENUFN)FUN_00496ca0, FUN_00496d10, FUN_0049ef90, 0, -1, -1},
+                                {17, MenuInitSelectMode, (MENUFN)FUN_0049f5a0, FUN_004a0840, 0, -1, -1},
+                                {18, MenuInitBonusMode, (MENUFN)FUN_0049f5c0, FUN_004a0850, 0, -1, -1},
+                                {19, (MENUFN)Unk_00497310, (MENUFN)FUN_0049f5e0, (MENUFN)Unk_00497320, 0, -1, -1},
+                                {20, 0, 0, (MENUFN)Credits_UpdateMenu, 0, -1, -1},
+                                {21, 0, MenuDrawBonusWin, MenuUpdateBonusWin, 0, -1, -1},
+                                {22, 0, MenuDrawBonusComplete, MenuUpdateBonusComplete, 0, -1, -1},
+                                {23, FUN_004b3ef0, Unk_004b3f20, MenuUpdateControlSetup, Unk_004b4060},
+                                {24, (MENUFN)MenuPlayBonusSfx, Unk_004b3f20, MenuUpdateSelectControls, Unk_004b4060}};
+
 struct Unk_004b1eb0_s {
     u8 unk_00[0x43c];
     i32 value; // 0x43c

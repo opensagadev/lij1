@@ -8,6 +8,98 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+struct IndexEntryView {
+    char *name; // 0x00
+    i32 *idx;   // 0x04
+};
+
+extern i32 g_unk009bc56c;
+extern i32 g_unk009bc568;
+extern i32 g_unk009bc558;
+extern i32 g_unk009bc574;
+
+IndexEntryView dat_lb1x0093c674[5] = {{"flock_batman", &g_unk009bc56c},
+                                      {"climb_batman", &g_unk009bc568},
+                                      {"pushobstacle_batman", &g_unk009bc558},
+                                      {"penguin_bomb", &g_unk009bc574},
+                                      {0}};
+
+extern i32 g_unk009bc560;
+extern i32 g_unk009bc564;
+extern i32 g_unk009bc570;
+extern i32 g_unk009bc55c;
+extern i32 g_unk009bc554;
+
+IndexEntryView g_unk0090f96c[6] = {{"flock_indy", &g_unk009bc560},    {"climb_indy", &g_unk009bc564}, {"pushobstacle_indy", &g_unk009bc570},
+                                   {"minekart_indy", &g_unk009bc55c}, {"Bug_Swarm", &g_unk009bc554},  {0}};
+f32 g_unk0090faa8 = -0.25f;
+
+struct StatusStageType {
+    void *draw;     // 0x00
+    void *update;   // 0x04
+    void *skip;     // 0x08
+    i32 type;       // 0x0c
+    i16 object;     // 0x10
+    i32 special[3]; // 0x14, an nuhspecial_s
+};
+
+void FUN_004740f0(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void FUN_00473c80(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+extern "C" void FUN_00473c20(struct STATUS_STAGE_s *stage, struct STATUSPACKET_s *packet);
+void FUN_00470aa0(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void FUN_00470730(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void FUN_00470720(i32, struct StatusPacket64 *);
+void FUN_00473160(void);
+void FUN_00472eb0(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+extern "C" void FUN_00472ea0(i32 unused, struct STATUSPACKET_s *packet);
+extern "C" void Unk_00473c10(void);
+extern "C" void Unk_00473c00(void);
+extern "C" void Stage6_Alt_Skip(struct STATUS_STAGE_s *, struct STATUSPACKET_s *);
+void FUN_00471340(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void FUN_00471030(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+extern "C" void Coins_Alt_Skip(struct STATUS_STAGE_s *, struct STATUSPACKET_s *);
+void FUN_0046ec90(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void FUN_0046e6d0(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void FUN_0046e6c0(i32, struct STATUSPACKET_s *);
+void FUN_0046fb90(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void FUN_0046f650(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void FUN_0046f5d0(struct Unk47e300State *, struct StatusPacket64 *);
+void FUN_004703d0(struct STATUS_STAGE_s *, void *, i32);
+void FUN_004702a0(struct Unk47e300State *, void *, f32);
+void FUN_00470270(i32, struct StatusPacket64 *);
+void FUN_004723b0(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+void FUN_00471ce0(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+void FUN_00471cc0(i32, struct STATUSPACKET_s *);
+extern "C" void BonusComplete_Alt_Draw(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+extern "C" void FUN_00474ab0(struct STATUS_STAGE_s *stage, struct STATUSPACKET_s *packet, f32 elapsed);
+extern "C" void FUN_00474aa0(i32 unused, struct STATUSPACKET_s *packet);
+void FUN_00472d60(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
+extern "C" void FUN_00472ac0(struct STATUS_STAGE_s *ctx, struct STATUSPACKET_s *packet, f32 elapsed);
+extern "C" void FUN_00474d50(struct STATUS_STAGE_s *stage, struct STATUSPACKET_s *packet, f32 elapsed);
+extern "C" void FUN_00474dd0(struct STATUS_STAGE_s *s, struct STATUSPACKET_s *p, f32 dt);
+extern "C" void Fade_Alt_Update(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
+
+StatusStageType g_unk0090faf0[20] = {{(void *)FUN_004740f0, (void *)FUN_00473c80, (void *)FUN_00473c20, 13, 3},
+                                     {(void *)FUN_00470aa0, (void *)FUN_00470730, (void *)FUN_00470720, 18, 4},
+                                     {FUN_00473160, (void *)FUN_00472eb0, (void *)FUN_00472ea0, 5, 5},
+                                     {(void *)Unk_00473c10, (void *)Unk_00473c00, (void *)Stage6_Alt_Skip, 6, 6},
+                                     {(void *)FUN_00471340, (void *)FUN_00471030, (void *)Coins_Alt_Skip, 3, 7},
+                                     {(void *)FUN_0046ec90, (void *)FUN_0046e6d0, (void *)FUN_0046e6c0, 1, 8},
+                                     {(void *)FUN_0046ec90, (void *)FUN_0046e6d0, (void *)FUN_0046e6c0, 2, 3},
+                                     {(void *)FUN_0046fb90, (void *)FUN_0046f650, (void *)FUN_0046f5d0, 4, 4},
+                                     {(void *)FUN_004703d0, (void *)FUN_004702a0, (void *)FUN_00470270, 17, 5},
+                                     {(void *)FUN_004723b0, (void *)FUN_00471ce0, (void *)FUN_00471cc0, 19, 6},
+                                     {(void *)FUN_004740f0, (void *)FUN_00473c80, (void *)FUN_00473c20, 8, 7},
+                                     {(void *)FUN_004740f0, (void *)FUN_00473c80, (void *)FUN_00473c20, 14, 8},
+                                     {(void *)FUN_004740f0, (void *)FUN_00473c80, (void *)FUN_00473c20, 23, 3},
+                                     {(void *)FUN_004740f0, (void *)FUN_00473c80, (void *)FUN_00473c20, 26, 4},
+                                     {(void *)BonusComplete_Alt_Draw, (void *)FUN_00474ab0, (void *)FUN_00474aa0, 22, 5},
+                                     {(void *)FUN_00472d60, (void *)FUN_00472ac0, NULL, 9, 6},
+                                     {NULL, (void *)FUN_00474d50, NULL, 10, -1},
+                                     {NULL, (void *)FUN_00474dd0, NULL, 11, -1},
+                                     {NULL, (void *)Fade_Alt_Update, NULL, 12, -1},
+                                     {NULL, NULL, NULL, -1, -1}};
+
 /* A second status-screen stage set, registered from the non-LSW branch of
    LoadPermData. The functions below compile to the same code as their LSW
    counterparts; the stage type in each comment comes from its stage table. */
@@ -109,7 +201,6 @@ extern "C" {
     extern "C++" i32 FUN_0046e1a0(struct Unk0046d970Value **entry);
     extern "C++" void FUN_0046e1f0(STATUSPACKET_s *packet);
     extern u8 g_unk009bc5ac[];
-    extern Unk0064cdd0Entry g_unk0090faf0;
 
     void FUN_00474fd0(void) {
         u32 buf[11];
@@ -122,7 +213,7 @@ extern "C" {
         buf[5] = (u32)FUN_0046e0b0;
         buf[6] = (u32)FUN_0046e1a0;
         buf[4] = (u32)FUN_0046e1f0;
-        FUN_00624840(&g_unk0090faf0, 0, buf);
+        FUN_00624840((struct Unk0064cdd0Entry *)g_unk0090faf0, 0, buf);
     }
 
     // from lb1 batman/aiactions_unk.cpp

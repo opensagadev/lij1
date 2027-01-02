@@ -11,6 +11,7 @@
 #include "lb1/gameapi/menu_unk.h"
 #include "lb1/gameapi/gameapi_types.h"
 #include "lb1/nu2api/nucore/numem.h"
+i32 last_hub_area = -1;
 
 struct nugspline_s {
     i16 len; // 0x00
@@ -162,8 +163,6 @@ struct HIDOORLEVEL_s {
     u8 pad68[0xab - 0x68];
     i8 area_index; // 0xab
 };
-
-extern i32 last_hub_area;
 
 // Raw view: only the area index is evidenced.
 struct HIAREADATA_s {

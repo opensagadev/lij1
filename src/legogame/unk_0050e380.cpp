@@ -10,6 +10,7 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk0091cc54 = 3;
 
 struct SOCKPOSITION_s { // size 4
     u8 position;

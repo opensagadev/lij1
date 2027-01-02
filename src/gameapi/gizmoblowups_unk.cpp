@@ -15,6 +15,11 @@
 #include "lb1/gameapi/timer_unk.h"
 #include "lb1/gameapi/bolt_unk.h"
 #include "lb1/gameapi/gameapi_types.h"
+i32 g_unk00934598 = 60;
+
+void GizmoBlowUp_PlaySfx(struct GIZMOBLOWUP_s *, struct nuvec_s *);
+
+void (*g_unk009346b0)(GIZMOBLOWUP_s *blowup, nuvec_s *position) = GizmoBlowUp_PlaySfx;
 
 extern "C" void PlatOnOff(i32 id, i32 on);
 
@@ -239,13 +244,11 @@ void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *pos
 void GameCam_NewShake(GAMECAMERA_s *camera, f32 amount, f32 duration, f32 extra);
 extern GAMECAMERA_s *GameCam;
 void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
-extern i32 g_unk00934598;
 extern AddPartParams Default_ADDPART;
 extern f32 FRAMETIME;
 i32 PartDraw_Flickerer(PART_s *part);
 void PartStop_Flickerer(PART_s *part);
 PART_s *AddPart(AddPartParams *parameters);
-extern void (*g_unk009346b0)(GIZMOBLOWUP_s *blowup, nuvec_s *position);
 struct EXPLOSION;
 EXPLOSION *AddExplosion(nuvec_s *position, float radius, float strength, GameObject_s *object, i32 effect, i32 flags);
 

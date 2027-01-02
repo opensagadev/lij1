@@ -20,6 +20,9 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
+f32 GIZBUILDITWOBBLEJUMPHEIGHT = 0.05f;
+i32 g_unk009383b8 = 7;
+i16 g_unk009383bc[7] = {-1, -1, -1, -1, -1, -1, -1};
 
 typedef struct GIZBUILDIT_s {
     char name[0x10];        // 0x00
@@ -667,7 +670,6 @@ void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index, nuvec_s *position
 i32 ObjHitObj(GameObject_s *a, GameObject_s *obj, i32 b, i32 c, i32 d, i32 e);
 extern i32 g_unklb1x00960da4;   // the build-it hint
 extern "C" u32 GAMEPAD_SPECIAL; // special button
-extern f32 GIZBUILDITWOBBLEJUMPHEIGHT;
 extern f32 BuilditHopSfxWait;
 extern void (*g_unklb1x00abe20c)(GIZBUILDIT *buildit);
 

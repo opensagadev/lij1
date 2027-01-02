@@ -3,6 +3,12 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00934774 = -1;
+i32 g_unk00961718 = 1;
+f32 g_unk00934828 = 0.02f;
+i16 g_unk009349ec = -1;
+i16 g_unk00961900 = -1;
+i16 g_unk00961904 = -1;
 
 struct Unklb1x_5e2_2c0Inner {
     i32 id;
@@ -185,7 +191,6 @@ extern struct TERRSURFACE_s SurfaceTypes[32];
 // The terrain code addresses the surface flags on their own (0x009623cc).
 #define ClimbTypes ((struct ClimbType_s *)&SurfaceTypes[0].flags)
 i32 RotDiff(u16 current, u16 target);
-extern f32 g_unk00934828;
 f32 GameShadow(struct GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
 extern f32 g_unk0081dfe4;
 extern "C" NUVEC ShadNorm;
@@ -247,10 +252,7 @@ extern i16 g_unk009618f4;
 extern f32 FRAMETIME;
 u16 GamePad_InputAngle(GameObject_s *object, struct GAMEPAD_s *pad);
 f32 PushingTowardsAngle(u16 input_angle, u16 direction);
-extern i16 g_unk00961904;
 f32 AnimSpeedZ(struct CHARACTERMODEL_s *model, i32 animation);
-extern i32 g_unk00961718;
-extern i16 g_unk00961900;
 extern i16 g_unk009618fc;
 extern i32 g_unk00960494;
 extern i32 g_unk0096049c;
@@ -424,8 +426,6 @@ struct Unk005c6330Obj {
     u8 pad958[0x13a4 - 0x958];
     f32 f13a4, f13a8, f13ac;
 };
-
-extern f32 g_unk00934828;
 
 // from lb1 gameapi/unk_005e23d0.cpp
 i32 FUN_005c6330(Unk005c6330Obj *o) {

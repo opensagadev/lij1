@@ -20,6 +20,10 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00934340 = 60;
+i16 g_unk00934354[2] = {0, -1};
+SHARDSYS g_unk00934358 = {g_unk00934354, {0}, 1};
+i32 g_unk00934368 = 2;
 
 extern SHARDSYS *ShardSys;
 

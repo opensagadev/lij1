@@ -3,6 +3,8 @@
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 #include "lb1/nu2api/nucore/numem.h"
+char *g_unk00939eb4 = "EDSPLINE v. ";
+i32 g_unk00939eb8 = -2;
 struct WORLDINFO_s;
 struct WORLDINFO_s;
 
@@ -11,7 +13,6 @@ struct IndexEntryView {
     i32 *idx;
 };
 
-extern i32 g_unk00939eb8;
 extern i32 g_unk00939ebc;
 static IndexEntryView *g_unk00ad2c60;
 extern i32 g_unk00ad2c64;
@@ -74,7 +75,6 @@ struct WORLDINFO_s {
 
 extern "C" void EdFileSetMedia(i32 media);
 extern "C" i32 EdFileOpen(char *filepath, i32 mode);
-extern char *g_unk00939eb4;
 extern "C" char EdFileReadChar(void);
 extern "C" i32 EdFileClose(void);
 extern "C" i32 EdFileReadInt(void);

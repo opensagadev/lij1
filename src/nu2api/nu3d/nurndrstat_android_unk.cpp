@@ -6,6 +6,25 @@
 #include <string.h>
 #include "lb1/nu2api/nu3d/nutex.h"
 #include "lb1/legogame/windowoptions_unk.h"
+f32 g_unk00972e20 = -1.0f;
+i32 g_unk00972e24 = 1;
+i32 DwaWeightCapacity = 16384;
+i32 DwaPointerCapacity = 16384;
+i32 DwaBlockCapacity = 8192;
+i32 rndr_blend_shape_deformer_wt_cnt = 61184;
+i32 g_dwa_count = 2048;
+i32 DwaEnabled = 1;
+i32 g_unk00972e40[2] = {0};
+f32 g_unk00972e48[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+f32 g_unk00972e58[3] = {0.0f, 1.0f, 1.0f};
+i32 g_unk00972e64[3] = {1, 640, 480};
+extern i32 DwaBlockCount;
+i32 DwaStreamCapacity = 8192;
+i32 g_unk00972e74[9] = {8, 3, 0x42800000, 0x42000000, 512, 512, 444, 0x43000000, 0x42000000};
+i32 g_unk00972ea0 = 1;
+i32 g_unk00972ea4 = 128;
+f32 g_unk00972ea8 = 1.0f;
+f32 g_unk009737c4 = 1.0f;
 extern i32 PCRndrGlobalId;
 extern u16 g_rndr_state_reflection_id;
 extern i32 g_rndr_state_reflection;
@@ -274,7 +293,6 @@ struct Unk6ebe50Mat {
 };
 struct Unklb1x006eff70Dev;
 static f32 NuFabs(f32 f);
-extern f32 g_unk00972e20;
 
 struct PC_DEVICE_STATE_CACHE {
     void *vertex_declaration;
@@ -384,7 +402,6 @@ void FUN_006ec8b0(i32 mtl, f32 *centre);
 void FUN_0066a370(i32 a, i32 b, i32 c, void *d);
 struct FaceOnVec_6c2c90;
 extern FaceOnVec_6c2c90 NuDisplayHandlerTint; // the tint
-extern i32 g_unk00972e24;
 extern f32 g_unk029df418;
 
 // Tells the shaders whether the lighting is switched off.
@@ -844,9 +861,6 @@ void NuShaderManagerSetfv(i32 id, void *data);
 extern i32 g_rndr_size_c;
 extern i32 g_rndr_size_8;
 
-extern i32 rndr_blend_shape_deformer_wt_cnt;
-extern i32 g_dwa_count;
-extern i32 DwaWeightCapacity, DwaPointerCapacity, DwaBlockCapacity, DwaEnabled, DwaBlockCount, DwaStreamCapacity;
 extern char DwaBlockTable[0x400];
 
 void NuRndrDwaInit(void) {
@@ -977,8 +991,6 @@ typedef struct DWA_WEIGHT_BLOCK { // size 0x208
 
 extern DWA_WEIGHT_BLOCK DwaWeightPool[0xef00];
 
-extern i32 rndr_blend_shape_deformer_wt_cnt;
-
 void PCGraphicsError(...);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
@@ -1089,8 +1101,6 @@ void NuRndrFxSet(f32 height, u32 colour) {
     i32 packed = (swapped << 8) + ((colour >> 16) & 0xff);
     NuRndrFxColour = packed;
 }
-
-extern i32 g_unk00972ea0;
 
 void Unk_006c3920(i32 value) {
     g_unk00972ea0 = value;
@@ -1303,6 +1313,8 @@ struct Unk7108d0Hier;
 struct numtx_s;
 
 typedef numtx_s NUMTX;
+extern NUMTX g_unk009786a0;
+i32 g_unk009786e0 = 2;
 
 i32 NuHGobjRndrMtxDwa(Unk7108d0Hier *hier, NUMTX *world, i32 render_count, i16 *render_indices, NUMTX *joints, void **weights, i32 flags);
 
@@ -1439,8 +1451,6 @@ void NuVpSetClipRect(f32 min_x, f32 min_y, f32 max_x, f32 max_y) {
     vpCurrent.clip_max_y = VP_MIN(VP_MAX(max_y, top), top + vpCurrent.height * 0.0625);
     vport_inval = 1;
 }
-
-extern numtx_s g_unk009786a0;
 
 void Unk_006c4100(void) {
     NuMtxSetIdentity(&g_unk009786a0);
@@ -1713,8 +1723,6 @@ struct Unklb1x_6ed_e20Slot {
     u32 rest[144];
 };
 
-extern f32 g_unk009737c4;
-
 f32 Unk_006c4640(void) {
     return g_unk009737c4;
 }
@@ -1821,6 +1829,8 @@ struct numtx_s {
 };
 
 typedef numtx_s NUMTX;
+
+numtx_s g_unk009786a0 = {1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f};
 extern "C" NUMTX CameraMtx;
 extern NUMTX numtx_identity;
 

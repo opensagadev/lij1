@@ -11,6 +11,20 @@
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk009385cc = 0.9f;
+f32 g_unk009385d0 = 5.0f;
+i32 g_unk009385d4 = 0;
+f32 g_unk009385d8 = 1.0f;
+f32 g_unk009385e0 = 1.5f;
+f32 g_unk009385e4 = 3.0f;
+f32 g_unk009385e8 = 5.0f;
+f32 g_unk009385ec = 20.0f;
+f32 g_unk009385f0 = -2.0f;
+f32 g_unk00938604 = 0.15f;
+f32 g_unk00938608 = -0.2f;
+f32 g_unk0093860c = 0.6f;
+f32 g_unk00938610 = 0.16f;
+f32 g_unk00938614 = -0.5f;
 
 // TCS layout, from saga-pc legoapi/menus/screens/store.h
 

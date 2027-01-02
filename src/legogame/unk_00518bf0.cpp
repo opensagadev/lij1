@@ -901,6 +901,7 @@ struct PCSettingsManager {
     PCSettingsManager();
     void FUN_0051d420(const char *a, bool b);
     static void xReadFileVersion(NUFPAR *parser);
+    static void xReadObsolete(NUFPAR *parser);
     static void xReadScreenWidth(NUFPAR *parser);
     static void xReadScreenHeight(NUFPAR *parser);
     static void xReadWindowWidth(NUFPAR *parser);
@@ -1415,6 +1416,11 @@ void PCSettingsManager::xReadForceShaderModel(NUFPAR *parser) {
     PcWindowOptions.forceshadermodel = NuFParGetIntRDP(parser);
 }
 
+// Keywords the game does not use any more.
+void PCSettingsManager::xReadObsolete(NUFPAR *parser) {
+    NuFParGetIntRDP(parser);
+}
+
 extern u8 g_unk00920825;
 
 extern i32 g_unk009cc2d8;
@@ -1583,7 +1589,45 @@ struct nufpcomjmp_s {
     void (*fn)(NUFPAR *parser); // 0x04
 };
 typedef struct nufpcomjmp_s NUFPCOMJMP;
-extern NUFPCOMJMP g_pcConfigKeywords[];
+NUFPCOMJMP g_pcConfigKeywords[37] = {
+    {"FileVersion", PCSettingsManager::xReadFileVersion},
+    {"ScreenWidth", PCSettingsManager::xReadScreenWidth},
+    {"ScreenHeight", PCSettingsManager::xReadScreenHeight},
+    {"WindowWidth", PCSettingsManager::xReadWindowWidth},
+    {"WindowHeight", PCSettingsManager::xReadWindowHeight},
+    {"WindowLeft", PCSettingsManager::xReadWindowLeft},
+    {"WindowTop", PCSettingsManager::xReadWindowTop},
+    {"ScreenRefreshRate", PCSettingsManager::xReadScreenRefreshRate},
+    {"VerticalSync", PCSettingsManager::xReadVerticalSync},
+    {"FSAA", PCSettingsManager::xReadFSAA},
+    {"Widescreen", PCSettingsManager::xReadWidescreen},
+    {"TextureQuality", PCSettingsManager::xReadTextureQuality},
+    {"ForceMultithreadedD3D", PCSettingsManager::xReadForceMultithreadedD3D},
+    {"IgnoreVendorPresets", PCSettingsManager::xReadIgnoreVendorPresets},
+    {"SFXVolume", PCSettingsManager::xReadSFXVolume},
+    {"MusicVolume", PCSettingsManager::xReadMusicVolume},
+    {"MasterVolume", PCSettingsManager::xReadMasterVolume},
+    {"MusicEnabled", PCSettingsManager::xReadMusicEnabled},
+    {"MouseSensitivity", PCSettingsManager::xReadMouseSensitivity},
+    {"InvertY", PCSettingsManager::xReadInvertY},
+    {"Vibration", PCSettingsManager::xReadVibration},
+    {"BloomEnabled", PCSettingsManager::xReadBloomEnabled},
+    {"DofEnabled", PCSettingsManager::xReadDofEnabled},
+    {"DesiredShadowMethod", PCSettingsManager::xReadDesiredShadowMethod},
+    {"ShadowsEnabled", PCSettingsManager::xReadShadowsEnabled},
+    {"DesiredDynamicLightQuality", PCSettingsManager::xReadDesiredDynamicLightQuality},
+    {"SpeedBlurEnabled", PCSettingsManager::xReadSpeedBlurEnabled},
+    {"ProcessColourEnabled", PCSettingsManager::xReadProcessColourEnabled},
+    {"EdgeAAEnabled", PCSettingsManager::xReadEdgeAAEnabled},
+    {"AllowVendorExtensions", PCSettingsManager::xReadAllowVendorExtensions},
+    {"UseHires", PCSettingsManager::xReadUseHires},
+    {"UseHiresPending", PCSettingsManager::xReadUseHiresPending},
+    {"ForceShaderModel", PCSettingsManager::xReadForceShaderModel},
+    {"BloomMethod", PCSettingsManager::xReadObsolete},
+    {"ShadowMethod", PCSettingsManager::xReadObsolete},
+    {"SpeedBlurSupported", PCSettingsManager::xReadObsolete},
+    {0},
+};
 i32 NuFParGetLine(NUFPAR *parser);
 struct nufpcomjump_s;
 

@@ -16,6 +16,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+D3DVERTEXELEMENT9 g_unk009226e0[6] = {{0, 0, 3}, {0, 16, 1, 0, 5}, {255, 0, 17}, {0, 0, 1, 0, 9}, {0, 8, 1, 0, 5}, {255, 0, 17}};
+D3DVERTEXELEMENT9 g_unk00922710[4] = {{0, 0, 3, 0, 9}, {0, 16, 4, 0, 10}, {0, 20, 1, 0, 5}, {255, 0, 17}};
+u32 PCGraphicsMultisampleTypes[5] = {0, 2, 4, 8, 16};
 
 extern "C" void NuFree(void *ptr, const char *file, int line);
 extern "C" CD3DCoreGrabView PCDeviceBackend;
@@ -950,8 +953,6 @@ typedef struct PC_DEVICE_BACKEND { // size 0x700
     bool SupportsMultisample(i32 type);
 } PC_DEVICE_BACKEND;
 
-extern u32 PCGraphicsMultisampleTypes[5];
-
 typedef struct GRAPHICS_DISPLAY_MODE { // size 0x10
     u32 width;                         // 0x0
     u32 height;                        // 0x4
@@ -1414,6 +1415,16 @@ struct Unk524420Vec4 {
     Unk524420Vec3 v;
     f32 w;
 };
+
+Unk524420Vec4 g_unk009227f0[16] = {
+    {{-1.0f, -1.0f, -1.0f}, 1.0f}, {{-1.0f, 1.0f, -1.0f}, 1.0f}, {{1.0f, 1.0f, -1.0f}, 1.0f}, {{1.0f, -1.0f, -1.0f}, 1.0f},
+    {{-1.0f, -1.0f, 1.0f}, 1.0f},  {{-1.0f, 1.0f, 1.0f}, 1.0f},  {{1.0f, 1.0f, 1.0f}, 1.0f},  {{1.0f, -1.0f, 1.0f}, 1.0f},
+    {{-1.0f, -1.0f}, 1.0f},        {{-1.0f, 1.0f}, 1.0f},        {{1.0f, 1.0f}, 1.0f},        {{1.0f, -1.0f}, 1.0f},
+    {{-1.0f, -1.0f, 1.0f}, 1.0f},  {{-1.0f, 1.0f, 1.0f}, 1.0f},  {{1.0f, 1.0f, 1.0f}, 1.0f},  {{1.0f, -1.0f, 1.0f}, 1.0f}};
+
+Unk524420Vec4 g_unk009228f0[8] = {{{-0.5f, -0.5f, -0.5f}, 1.0f}, {{-0.5f, 0.5f, -0.5f}, 1.0f}, {{0.5f, 0.5f, -0.5f}, 1.0f},
+                                  {{0.5f, -0.5f, -0.5f}, 1.0f},  {{-0.5f, -0.5f, 0.5f}, 1.0f}, {{-0.5f, 0.5f, 0.5f}, 1.0f},
+                                  {{0.5f, 0.5f, 0.5f}, 1.0f},    {{0.5f, -0.5f, 0.5f}, 1.0f}};
 
 #define D3DC_RELP(r)                                                                                                                       \
     if (*(r) != 0) {                                                                                                                       \
@@ -1930,7 +1941,6 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_forma
 void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, void **resource, HANDLE *shared_handle);
 void Unk_005295e0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 extern "C" i32 PCDeviceUnlockIndexBuffer(Unk_VtObj *o);
-extern __declspec(align(16)) Unk524420Vec4 g_unk009228f0[8];
 extern const u16 g_unk00832fe0[36];
 
 // from lb1 batman/pc/d3dCore.cpp
@@ -2841,8 +2851,6 @@ void CD3DCoreRes::FUN_005262a0() {
 }
 
 extern "C" void PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements, IDirect3DVertexDeclaration9 **decl);
-extern D3DVERTEXELEMENT9 g_unk009226e0[];
-extern D3DVERTEXELEMENT9 g_unk00922710[];
 
 void CD3DCore::FUN_00526340() {
     u32 total = d3d->GetAdapterModeCount(0, D3DFMT_X8R8G8B8);

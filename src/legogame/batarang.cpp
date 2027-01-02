@@ -9,6 +9,7 @@ extern "C" {}
 extern "C" {}
 extern "C" {}
 extern "C" {}
+f32 BatmanJumpDistance[3] = {0.8f, 1.2f, 1e+04f};
 extern "C" {
     i16 ID_DEFAULTCHARACTER_B = -1;
 }
@@ -1105,7 +1106,6 @@ struct BugPitCyl;
 i32 BugPitPosInCylinder(nuvec_s *pos, BugPitCyl *cyl);
 extern f32 ai_moveradius;
 extern f32 jump_stuck_time;
-extern f32 BatmanJumpDistance[3];
 
 struct nuhspecial_s {
     u8 pad0[0xc - 0x0];

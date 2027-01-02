@@ -3,6 +3,10 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/nu3d/numtl.h"
 #include <string.h>
+f32 g_unk0093a3f4 = 0.5f;
+f32 g_unk0093a3f8 = 0.4f;
+f32 g_unk0093a3fc = 2.0f;
+f32 g_unk0093a540 = 0.075f;
 
 // Raw view of AREADATA_s.
 struct WMAREA_s {
@@ -475,15 +479,24 @@ class WorldMapBase {
 
 // The locations of all maps share one pool.
 extern WorldMapBase g_unk00ad33c0;
-extern nufpcomjmp_s g_unk0093a428[13];
+nufpcomjmp_s g_unk0093a428[13] = {{"worldmap_start", WorldMapBase::parse_worldmap_start},
+                                  {"worldmap_end", WorldMapBase::parse_worldmap_end},
+                                  {"mapimagefilename", WorldMapBase::parse_mapimagefilename},
+                                  {"mapimageaspectratio", WorldMapBase::parse_mapimageaspectratio},
+                                  {"zoomplaybackminmax", WorldMapBase::parse_zoomplaybackminmax},
+                                  {"zoominteractiveminmax", WorldMapBase::parse_zoominteractiveminmax},
+                                  {"pointerradius", WorldMapBase::parse_pointerradius},
+                                  {"magnificationfactor", WorldMapBase::parse_magnificationfactor},
+                                  {"colour_mainline", WorldMapBase::parse_colour_mainline},
+                                  {"colour_nextlocationnode", WorldMapBase::parse_colour_nextlocationnode},
+                                  {"colour_footsteps", WorldMapBase::parse_colour_footsteps},
+                                  {"location", WorldMapBase::parse_location},
+                                  {NULL, NULL}};
 
 i32 *WorldMapBase::FUN_006453d0() {
     return &i28;
 }
 
-extern f32 g_unk0093a3f4;
-extern f32 g_unk0093a3f8;
-extern f32 g_unk0093a540;
 static f32 g_unk0093a548 = 0.075f;
 extern const f32 g_unk008391f8;
 
@@ -601,7 +614,6 @@ i32 WorldMapBase::FUN_00645b70() {
     return changed;
 }
 
-extern f32 g_unk0093a3fc;
 extern f32 g_unk00ad37a8;
 extern f32 g_unk00ad37ac;
 

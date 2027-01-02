@@ -316,11 +316,11 @@ extern "C" {
     extern MISSION_SAVE_READER *Game_MissionSave;
     void Game_KillPart(struct PART *part, i32 reason);
 
-    typedef struct GAMEAUDIO {                                   // size 0x200
+    typedef struct GAMEAUDIO {                                   // size 0x37c
         i32 (*override_footstep_fn)(struct gameobject_s *, i32); // 0x000
         i32 (*check_reverb_fn)(void);                            // 0x004
         char *sfx_names[147];                                    // 0x008
-        i16 sfx_ids[84];                                         // 0x254
+        i16 sfx_ids[147];                                        // 0x254
     } GAMEAUDIO;
 
     extern struct area_data_s *UTAPAU_ADATA;

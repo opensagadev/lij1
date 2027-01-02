@@ -19,6 +19,35 @@
 #include "lb1/legogame/leveldata_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00918a0c = -0.5f;
+f32 g_unk00918a18 = -0.335f;
+f32 g_unk00918a1c = -0.2f;
+f32 g_unk00918a38 = -0.006f;
+f32 g_unk00918a58 = 0.3f;
+f32 g_unk00918a5c = 0.14f;
+i32 g_unk00918a94 = 255;
+i32 g_unk00918a98 = 255;
+i32 g_unk00918a9c = 255;
+i32 g_unk00918aa0 = 223;
+i32 g_unk00918aa4 = 223;
+i32 g_unk00918aa8 = 223;
+f32 g_unk00918aac = 0.65f;
+f32 g_unk00918ab0 = -0.1f;
+f32 g_unk00918ab4 = 0.61f;
+f32 g_unk00918ab8 = 0.375f;
+f32 g_unk00918abc = 0.5f;
+f32 g_unk00918ac4 = 0.05f;
+f32 g_unk00965314 = -0.005f;
+f32 CoinTotalTargetOffsetY = -0.1f;
+f32 g_unk00943860 = 2e+06f;
+i32 g_unk00918adc = 10;
+f32 g_unk00918ae0 = 0.035f;
+f32 g_unk00918ae4 = 0.1f;
+f32 g_unk00918ae8 = 0.85f;
+f32 g_unk00918aec = 0.85f;
+f32 g_unk00918af0 = 0.47f;
+f32 g_unk00918af4 = 0.2f;
+f32 g_unk00918af8 = 0.6125f;
 
 void Arcade_ResetPanel();
 extern f32 goldbricktime;
@@ -36,8 +65,6 @@ extern f32 DrawMiniKitTime;
 extern f32 statstime;
 extern i32 dat_00acc984;
 extern f32 g_unk00acc918;
-extern f32 g_unk00918a18;
-extern f32 g_unk00918a1c;
 extern f32 g_unk009c1f34[];
 
 extern variptr_u characterbuffer_ptr;
@@ -328,18 +355,6 @@ struct WorldViewlb1x_04d_e700 {
 struct WORLDINFO_s;
 extern "C" WORLDINFO_s *WORLD;
 
-extern i32 g_unk00918aa0;
-
-extern i32 g_unk00918a94;
-
-extern i32 g_unk00918aa4;
-
-extern i32 g_unk00918a98;
-
-extern i32 g_unk00918aa8;
-
-extern i32 g_unk00918a9c;
-
 // from lb1 legogame/unk_004dca30.cpp
 static void GetHubPromptColour(i32 *red, i32 *green, i32 *blue) {
     *red = menu_flash != 0 ? g_unk00918aa0 : g_unk00918a94;
@@ -407,8 +422,6 @@ extern i8 g_unk00913968;
 extern i32 g_unk00911484[];
 extern i32 g_unk00ad1d40[];
 
-extern f32 CoinTotalTargetOffsetY;
-
 extern "C" void Text_MakeTime(f32 time, i32 show_hours, i32 show_minutes, i32 show_centiseconds, char *text);
 
 void DrawSuperStoryTime(f32 y, f32 timer, f32 target, i32 target_above, i32 show_hours) {
@@ -434,8 +447,6 @@ void DrawSuperStoryTime(f32 y, f32 timer, f32 target, i32 target_above, i32 show
 }
 
 extern f32 g_unk0094380c;
-extern f32 g_unk00965314;
-extern f32 g_unk00943860;
 extern i32 SuperStoryEpisode;
 void FUN_004dd510(f32 y, f32 time, f32 limit, i32 flag, i32 show_hours);
 extern TIMER SuperStoryTimer;
@@ -558,11 +569,7 @@ i32 Unk_InlineUser_004de810(i32 source, i32 hide_target) {
     return FUN_004de810(source, hide_target);
 }
 
-extern i32 g_unk00918adc;
 extern TIMER g_unk00a90c38;
-extern f32 g_unk00918ae0;
-extern f32 g_unk00918ae8;
-extern f32 g_unk00918ae4;
 i32 DrawPanel3DObject(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y, f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                       nuhspecial_s *special, i32 rotate_order, f32 alpha);
 
@@ -792,9 +799,6 @@ struct Unklb1x004e0d90Level {
 #define ACTIVE_MISSION (MissionSys->missions[MissionSys->active_mission->index])
 
 extern "C" f32 COINTOTAL_COINSIZE;
-extern f32 g_unk00918abc;
-extern f32 g_unk00918a38;
-extern f32 g_unk00918ac4;
 extern f32 g_unk009c472c[2];
 
 // from lb1 gameapi/unk_006334c0.cpp
@@ -827,9 +831,6 @@ void CoinTotal_Draw(i32 total, f32 y, f32 scale, i32 remember_positions, f32 ico
 
 extern "C" GameObject_s *g_unk00aae220;
 extern i32 g_unk009c4734;
-extern f32 g_unk00918a58;
-extern f32 g_unk00918a5c;
-extern f32 g_unk00918aec;
 extern u8 g_unk009b5593;
 i32 GetMenuID(void);
 i32 DrawPanel3DObjectMtx(nuhspecial_s *special, numtx_s *mtx, f32 alpha);
@@ -931,9 +932,6 @@ static void Panel_DrawHearts(GameObject_s *object, f32 x, f32 y, f32 scale, f32 
 }
 
 extern f32 g_unk00ac16a0;
-extern f32 g_unk00918af0;
-extern f32 g_unk00918af4;
-extern f32 g_unk00918af8;
 extern f32 g_unk00918afc;
 void DrawCharIcon(i32 id, f32 x, f32 y, f32 z, f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon, i32 unused);
 
@@ -1140,11 +1138,6 @@ void FUN_004dcd00(void) {
         g_unk009c1f34[i] = SeekLinearF(g_unk009c1f34[i], target, FRAMETIME + FRAMETIME);
     }
 }
-
-extern f32 g_unk00918aac;
-extern f32 g_unk00918ab0;
-extern f32 g_unk00918ab4;
-extern f32 g_unk00918ab8;
 
 void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0, i32 back0, i32 alternate0, i32 selecting0, i32 active1,
                            i32 select1, f32 alpha1, i32 other1, i32 back1, i32 alternate1, i32 selecting1) {

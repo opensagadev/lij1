@@ -5,6 +5,25 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00936094 = 0.1f;
+f32 g_unk00936098 = 0.25f;
+i32 g_unk009360c4 = -1;
+extern "C" {
+    i32 LEGOMENU_NEWGAME = -1;
+}
+i32 g_unk009360cc = -1;
+i32 g_unk009360d0 = -1;
+i32 g_unk009360e4 = -1;
+i32 g_unk009360e8 = -1;
+i32 g_unk009360ec = -1;
+i32 g_unk009630b0 = -1;
+i32 g_unk009360f4 = -1;
+i32 g_unk009360f8 = -1;
+i32 g_unk009360fc = -1;
+i32 g_unk00936100 = -1;
+i32 g_unk00936104 = -1;
+i32 g_unk00936108 = -1;
+i32 g_unk0093610c = -1;
 
 struct TRENCHRUN_s {
     GameObject_s *objects[3];

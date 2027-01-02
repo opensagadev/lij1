@@ -8,6 +8,12 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk0093af64 = 40;
+f32 g_unk0093b0e8 = 0.12f;
+f32 g_unk0093b0ec = 1.0f;
+i32 PS2_VCNTR_X = 320;
+i32 PS2_VCNTR_Y = 240;
+i32 g_unk0093b108 = 1;
 
 extern char *fullslotname(i32);
 extern "C" i32 saveload_slotcode[6];
@@ -863,7 +869,7 @@ i32 PCSaveSlot(i32 slot, void *buffer, i32 size, u32 hash) {
     GetTimeFormatA(LOCALE_USER_DEFAULT, 0, NULL, NULL, time, 64);
     strcat(date_time, time);
     MultiByteToWideChar(0, 0, date_time, 1024, header.date_time, 1024);
-    MultiByteToWideChar(0, 0, (char *)g_unk00921b04, 1024, header.title, 1024);
+    MultiByteToWideChar(0, 0, g_unk00921b04, 1024, header.title, 1024);
     sprintf(date_time, "Save Slot %d", slot);
     MultiByteToWideChar(0, 0, date_time, 1024, header.slot_caption, 1024);
     fwrite(&header, sizeof(header), 1, file);

@@ -14,6 +14,7 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00938e88 = 0;
 extern "C" f32 CreditsAlpha;
 extern "C" i32 CreditsFlag;
 static f32 Credits_Duration = 120.0f;

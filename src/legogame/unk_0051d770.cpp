@@ -10,6 +10,8 @@
 #include "lb1/nu2api/nu3d/nuhspecial.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+char *g_unk009209d0 = "";
+char *g_unk009209d4 = "";
 
 struct PcCfgView {
     void FUN_lb1x00524d80(void *a, bool b, u8 c);

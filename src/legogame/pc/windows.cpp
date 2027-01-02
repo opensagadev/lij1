@@ -5,6 +5,20 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00921c04 = 8;
+i32 g_unk00921c08 = 16;
+f32 g_unk00921c0c = 2.0f;
+f32 g_unk00921c10 = 10.0f;
+f32 g_unk00921c14 = 10.0f;
+f32 g_unk00921c18 = 0.05f;
+u32 g_unk00921c1c[17] = {0xffffffff, 0x88000000, 0x88444444, 0x88008800, 0x8800ff00, 0x88000088, 0x880000ff, 0x88008888, 0x8800ffff,
+                         0x88880000, 0x88ff0000, 0xff888800, 0xffffff00, 0xff880088, 0xffff00ff, 0xff888888, 0xffffffff};
+u32 g_unk00921b20 = 800;
+u32 g_unk00921b24 = 600;
+
+extern u8 g_unk00000001;
+
+void *g_00921b54 = (void *)1;
 
 struct CURSORTEX_s {
     u8 pad0[0x74];
@@ -124,7 +138,6 @@ extern "C" __declspec(noinline) void FUN_00520460(void) {
 
 extern void *g_hinst_00ad4ea0;
 extern i32 g_ncmdshow_00ad4ea8;
-extern void *g_00921b54;
 extern char g_009cc590[];
 
 extern "C" void SetAccessibility(u8 restore);
@@ -184,8 +197,6 @@ extern "C" i32 PcWindowQuit;
 extern "C" i32 SoundVoiceEnabledGate;
 extern i32 g_pcClientX;
 extern i32 g_pcClientY;
-extern u32 g_unk00921b20;
-extern u32 g_unk00921b24;
 extern i32 g_unk009207c4;
 extern i32 g_unk009207c8;
 extern f32 g_pcMouseX;
@@ -354,7 +365,7 @@ extern i32 g_unk009cc2d8;
 extern i32 g_unk009cc2dc;
 extern i32 g_unk009207cc;
 extern i32 g_unk009207d0;
-extern i32 g_unk00921b04;
+extern char *g_unk00921b04;
 
 // from saga-pc nu2api/pc_window.cpp (CreateGameWindow)
 i32 NuPCCreateWindow(HINSTANCE__ *instance, i32 show, i32 icon_resource) {

@@ -8,6 +8,21 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk00908354[4] = {0, 1, 2, 3};
+f32 g_unk00908364 = 20.0f;
+f32 g_unk00908368 = 1.75f;
+f32 g_unk0090836c = 0.25f;
+f32 g_unk00908370[4] = {4.0f, 5.0f, 10.0f, 6.0f};
+f32 g_unk00908380[4] = {4.0f, 5.0f, 10.0f, 6.0f};
+f32 g_unk00908390 = 3.0f;
+f32 g_unk00908394 = 2.0f;
+f32 g_unk00908398 = 20.0f;
+f32 g_unk0090839c = 6.0f;
+f32 g_unk009083a0 = 1.0f;
+f32 g_unk009083a4 = 1.0f;
+f32 g_unk00908484 = 0.1f;
+f32 g_unk00908488 = 0.01f;
+f32 g_unk0090848c = 0.1f;
 
 f32 Unk_InlineUser_00413620(f32 a, f32 b) {
     return NuFdiv(a, b);
@@ -85,8 +100,6 @@ void GameCam_Blend(GAMECAMERA_s *cam, f32 time, f32 delay, i32 flags);
 void PlaySfx(char *name, nuvec_s *pos);
 
 extern "C" void *memset(void *, int, unsigned int);
-extern f32 g_unk00908370[4];
-extern f32 g_unk00908380[4];
 extern struct area_data_s *g_unk009c3c04;
 
 void Cables_Reset(WORLDINFO_s *world) {

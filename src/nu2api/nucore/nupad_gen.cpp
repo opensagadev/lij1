@@ -8,6 +8,9 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
 
 static u8 NuToLower(u8 c);
 
@@ -2105,6 +2108,14 @@ static u8 NuToLower(u8 c) {
 
 // Integer expression parser (saga nu2api/nucore/nurdpi.cpp).
 typedef int nurdpgetvarfn(char *name, float *fvalue, int *ivalue);
+int g_unk00970750 = -1;
+char *iop_image_name = "ioprp300.img";
+
+extern struct nudev_s g_unk00970980;
+
+NUFILEDEVICE *g_unk00970768 = (NUFILEDEVICE *)&g_unk00970980;
+char *g_unk0097076c = "PC";
+NUWCHAR *NuBlankString = (NUWCHAR *)" ";
 
 // Float expression parser (saga nu2api/nucore/nurdpf.cpp).
 typedef struct rdpfctxt_s {

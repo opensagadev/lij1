@@ -5,6 +5,12 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk009372f0 = 1.0f;
+i32 g_unk009372f4 = 1;
+i32 g_unk00937304 = 1;
+f32 vehicle_timebase_dist[4] = {50.0f, 25.0f};
+i32 vehicle_timebase_nframes[4] = {4, 2};
+i32 g_unk00937328 = 1;
 
 typedef struct CHARACTERDATA_s {
     u32 pad0;

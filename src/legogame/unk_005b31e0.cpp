@@ -23,6 +23,9 @@ struct BOLT_s;
 #include "lb1/gameapi/fade_unk.h"
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/gameapi/sfx_unk.h"
+f32 TOGGLEREPEATTIME = 0.25f;
+i32 g_unk00933ea0 = -1;
+i32 g_unk00933ea4 = -1;
 struct GAMECAMERA_s;
 
 extern "C" GameObject_s *Player[8];
@@ -403,7 +406,6 @@ struct Unk005b29e0Pad {
 };
 
 extern f32 FRAMETIME;
-extern f32 TOGGLEREPEATTIME;
 extern i32 (*Player_ToggleSubCharacterFn)(GameObject_s *, i32, i32);
 void Hint_SetComplete(i32 id);
 extern i32 LEGOHINT_FREEPLAYTOGGLE;

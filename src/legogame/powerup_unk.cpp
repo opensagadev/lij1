@@ -8,6 +8,7 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stdio.h>
 #include <string.h>
+f32 g_unk00910d24 = 5.0f;
 
 extern "C" f32 AreaPickupScale;
 extern struct nuvec_s g_unk0099d6fc;
@@ -329,8 +330,6 @@ typedef struct AREADATA_s {
     u8 pad98[0xac - 0x98];
 } AREADATA;
 
-extern f32 g_unk00910d24;
-
 extern "C" void AddVariableShotDebrisEffect(i32 effect, NUVEC *position, i32 count, i16 z_rotation, i16 y_rotation);
 
 // from lb1 legogame/powerup_unk.cpp
@@ -439,7 +438,47 @@ struct Unk0093e348 {
     u32 f38;
 };
 
-extern Unk0093e348 g_unk00910d28[10];
+extern "C" void Pup_CollectCoin(struct WORLDINFO_s *world, struct GIZMOPICKUP_s *pickup, i32 type, struct GameObject_s *object, i32 flags);
+void FUN_0048c3c0(void *, struct PupPickupView *, i32, void *, i32);
+extern "C" void Pup_CollectHeart(struct WORLDINFO_s *world, struct GIZMOPICKUP_s *pickup, i32 type, struct GameObject_s *object, i32 flags);
+extern "C" void Pup_CollectRedBrick(struct WORLDINFO_s *world, struct GIZMOPICKUP_s *pickup, i32 type, struct GameObject_s *object,
+                                    i32 flags);
+
+Unk0093e348 g_unk00910d28[10] = {
+    {"Silver Coin", NULL, NULL, 's', 4, 0x40, 0, 225, 10, 0.045f, 0.045f, 10.0f, 0.0f, NULL, (void *)Pup_CollectCoin, -1, -1, -1},
+    {"Gold Coin", NULL, NULL, 'g', 4, 0x40, 0, 233, 100, 0.045f, 0.045f, 10.0f, 0.0f, NULL, (void *)Pup_CollectCoin, -1, -1, -1},
+    {"Blue Coin", "PickupCoinB", NULL, 'b', 4, 0x40, 0, 241, 1000, 0.045f, 0.045f, 6.0f, 0.0f, (void *)Pup_UpdateBlueCoin,
+     (void *)Pup_CollectCoin, 8, -1, -1},
+    {"Purple Coin", "PickupCoinB", NULL, 'p', 4, 0x40, 0, 258, 10000, 0.045f, 0.045f, 6.0f, 0.0f, (void *)Pup_UpdatePurpleCoin,
+     (void *)Pup_CollectCoin, 8, -1, -1},
+    {"Minikit", "MK-Appear", NULL, 'm', 0, 0x45, 0, 248, 0, 0.125f, 0.15f, 2.0f, 0.05f, NULL, (void *)FUN_0048c3c0, 20, 249, 250},
+    {"Heart", NULL, NULL, 'h', 0, 0x2, 0, 245, 0, 0.1f, 0.08f, 4.0f, 0.0f, NULL, (void *)Pup_CollectHeart, -1, -1, -1},
+    {"Red Brick", "MK-Appear", NULL, 'r', 0, 0x49, 0, 255, 0, 0.12f, 0.06f, 2.0f, 0.1f, NULL, (void *)Pup_CollectRedBrick, 102, -1, -1},
+    {"Charkit", "MK-Appear", "MK-Pickup", 'c', 0, 0x21, 0, 252, 0, 0.125f, 0.15f, 2.0f, 0.05f, NULL, (void *)FUN_00489dc0, 20, -1, -1},
+    {"Torpedo", NULL, NULL, 't', 0, 0x2, 0, 163, 0, 0.1f, 0.1f, 5.0f, 0.0f, NULL, NULL, -1, -1, -1},
+    {"Power Up", "MK-Appear", NULL, 'u', 0, 0x1, 0, 253, 0, 0.125f, 0.125f, 2.0f, 0.05f, (void *)Pup_UpdatePowerUp,
+     (void *)Pup_CollectPowerUp, -1, 254, -1}};
+extern "C" {
+    extern u8 CoinTab[4];
+
+    struct PICKUP_TYPE_SYSTEM { // size 0x10
+        Unk0093e348 *types;     // 0x0
+        u8 *random_coin_types;  // 0x4
+        u16 type_count;         // 0x8
+        i8 minikit_type;        // 0xa
+        i8 gizmo_type_id;       // 0xb
+        i8 alternate_type;      // 0xc
+    };
+
+    PICKUP_TYPE_SYSTEM GizmoPickupSys_Game = {g_unk00910d28, CoinTab, 10, 4, 4, 2};
+}
+f32 g_unk00910f94 = 1.0f;
+f32 g_unk00910f98 = 2.0f;
+f32 g_unk00910f9c = 3.0f;
+f32 g_unk00910fa0 = 4.0f;
+f32 g_unk00910fa4 = 7.5f;
+f32 g_unk00910fa8 = 5.0f;
+
 extern i32 g_unk009cca68;
 extern i32 g_unk009c5a04;
 extern i32 g_unk00909924;
@@ -1086,9 +1125,6 @@ void FUN_0048af20(PART_s *part, f32 timestep) {
 extern f32 g_unk0093e5b4;
 extern f32 g_unk0093e5b8;
 
-extern f32 g_unk00910f94;
-extern f32 g_unk00910f98;
-extern f32 g_unk00910f9c;
 extern AREADATA_s *g_unk009c3cd4;
 
 // from lb1 legogame/powerup_unk.cpp
@@ -1111,9 +1147,6 @@ void FUN_0048b0c0(char *o) {
 
 extern AREADATA_s *BONUS_GUNSHIP_ADATA;
 extern AREADATA_s *GUNSHIP_ADATA;
-extern f32 g_unk00910fa0;
-extern f32 g_unk00910fa4;
-extern f32 g_unk00910fa8;
 i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *mtx);
 
 // from lb1 batman/powerup_unk.cpp

@@ -6,6 +6,10 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    i16 LEGOACT_IDLE = -1;
+    i16 LEGOACT_WALK = -1;
+}
 
 extern "C" void Climb_SetMagnetAction(GAMEOBJECT *object) {
     object->player.context_animation = LEGOACT_IDLE;

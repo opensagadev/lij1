@@ -6,7 +6,10 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-extern "C" {}
+extern "C" {
+    PC_WINDOW_OPTIONS PcWindowOptions;
+}
+i32 g_unk00920830 = 90;
 
 struct Unk_0051d6b0_s {
     u8 unk_00[0x439];

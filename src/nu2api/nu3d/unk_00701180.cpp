@@ -5,6 +5,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "lb1/nu2api/numath/numtx_api.h"
+f32 g_unk00978ca8 = 1.0f;
+f32 g_unk00978cac = 1.0f;
 
 extern "C" f32 NuFsqrt(f32 f);
 
@@ -660,8 +662,6 @@ struct ShadowSlotView {
 };
 
 extern i32 g_unk00ae0668;
-extern f32 g_unk00978cac;
-extern f32 g_unk00978ca8;
 extern NUMTX g_unk00869d98;
 
 struct Vec4Copy006fe830 {

@@ -9,6 +9,20 @@
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    f32 jibberlen = 0.1f;
+}
+f32 g_unk00938cf0 = 0.5f;
+i32 g_unk00938cf4 = -1;
+extern "C" {
+    i32 StatusRed = 255;
+    i32 StatusGreen = 191;
+}
+f32 DrawStatusScaleX = 350.0f;
+f32 DrawStatusScaleY = 3e+02f;
+f32 g_unk00938d18 = 0.125f;
+f32 g_unk00938d1c = 0.39f;
+f32 g_unk00938d20 = -0.2f;
 
 struct numtx_s;
 struct VUFNT;
@@ -43,8 +57,6 @@ extern "C" void Text3DStringEncode(void *text, u16 *out);
 extern VUFNT *g_unk00ad8398;
 extern "C" char *Game_OptionsSave;
 
-extern f32 DrawStatusScaleX;
-extern f32 DrawStatusScaleY;
 static NUMTX RenderStatusMatrixPrivate;
 
 // from saga-pc legogame/legoapi_status.cpp

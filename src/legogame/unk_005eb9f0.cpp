@@ -20,6 +20,7 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+char PushBlock_OutputNameBuf[24] = "Any Complete";
 
 struct PUSHBOUNDS {
     nuvec_s min;

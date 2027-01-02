@@ -16,6 +16,7 @@
 #include "lb1/legogame/worldinfo_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk00938b78 = -0.55f;
 i32 Arcade;
 static f32 Arcade_NeedTwoPlayers_Scale = 1.0f;
 TIMER GameTimer;
@@ -262,7 +263,6 @@ struct ArcGCData {
 struct GAMECHARACTERDATA_s;
 extern "C" GAMECHARACTERDATA_s *GCDataList;
 extern i32 g_unk009361f8;
-extern f32 g_unk00938b78;
 extern i32 g_unk009361f0;
 extern i32 g_unk009361ec;
 

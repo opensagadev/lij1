@@ -6,6 +6,7 @@
 #include "lb1/legogame/worldinfo_unk.h"
 #include <stddef.h>
 #include <string.h>
+i32 g_unk009361c4 = 100;
 
 struct Unklb1x00503f10View {
     char pad0[0x28];
@@ -207,12 +208,29 @@ typedef struct nufpcomjmp_s {
     void (*fn)(NUFPAR *parser);
 } nufpcomjmp_s;
 
+void LC_AL_sfx_ambient(struct nufpar_s *);
+void LC_AL_conveyor(struct nufpar_s *);
+void LC_AL_char_clip_dist(struct nufpar_s *);
+
+nufpcomjmp_s g_unk00936438[4] = {
+    {"sfx_ambient", LC_AL_sfx_ambient}, {"conveyor", LC_AL_conveyor}, {"char_clip_dist", LC_AL_char_clip_dist}, {0}};
+
+void LC_BL_mipmapmode(struct nufpar_s *);
+void LC_BL_fix_strobing_anims(struct nufpar_s *);
+void LC_BL_max_ter_groups(struct nufpar_s *);
+void LC_BL_max_ter_platforms(struct nufpar_s *);
+
+nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[5] = {{"mipmapmode", LC_BL_mipmapmode},
+                                                          {"fix_strobing_anims", LC_BL_fix_strobing_anims},
+                                                          {"max_ter_groups", LC_BL_max_ter_groups},
+                                                          {"max_ter_platforms", LC_BL_max_ter_platforms},
+                                                          {0}};
+
 extern "C" NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 size);
 
 extern "C" i32 NuFParPushCom2(nufpar_s *parser, void *a, void *b);
 
 extern "C" LEVELDATA *levelconfig_ldata;
-extern nufpcomjmp_s LevelConfig_BeforeLoad_GenericKeywords[];
 
 typedef void (*LEVELFIXUPFN)(void);
 
@@ -271,7 +289,6 @@ void Unk_SetPair_005efda0(i32 a, i32 b) {
 
 extern "C" NUFPAR *NuFParCreate(char *filename);
 void Unk_005efcc0(...);
-extern i32 g_unk009361c4;
 extern LEVELDATA *g_unk00acc930;
 extern LEVELDATA *g_unk00acc934;
 struct NuPadUnk006dd5b0;

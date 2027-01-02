@@ -9,6 +9,63 @@
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 ForceThrowSpeed = 5.0f;
+f32 g_unk00916740 = -0.5f;
+f32 g_unk00916744 = 1.0f;
+f32 g_unk00916748 = -2.5f;
+f32 g_unk0091674c = 2.5f;
+f32 ForcePush_Speed = 2.5f;
+f32 g_unk00916754 = 0.1f;
+f32 g_unk00916758 = 1.2f;
+f32 g_unk0091675c = 0.02f;
+f32 g_unk00916760 = 0.1f;
+f32 g_unk00916764 = 0.01f;
+f32 g_unk00916768 = 0.1f;
+f32 g_unk0091676c = 1.2f;
+f32 g_unk00916770 = 5.0f;
+f32 g_unk00916774 = 15.0f;
+f32 g_unk00916778 = 25.0f;
+f32 g_unk0091677c = 35.0f;
+f32 g_unk00916780 = 0.5f;
+f32 g_unk00916784 = 0.25f;
+f32 g_unk00916788 = 8.0f;
+f32 g_unk0091678c = 1.0f;
+f32 g_unk00916790 = 1.0f;
+f32 g_unk00916794 = -35.0f;
+nuvec_s g_unk00916798 = {0.2f, 0.0f, 0.2f};
+f32 g_unk00917ebc = 0.2f;
+f32 g_unk009180c8 = 0.2f;
+f32 g_unk009180cc = -0.25f;
+f32 g_unk009180d0 = 0.2f;
+f32 g_unk009180d4 = 20.0f;
+f32 g_unk009180d8 = 0.01f;
+i32 g_unk009180dc = 3;
+i32 g_unk009180e0 = 5;
+i32 g_unk009180e4 = 15;
+i32 g_unk009180e8 = 15;
+f32 g_unk009180ec = 8.0f;
+f32 g_unk009180f4 = 10.0f;
+i32 g_unk009180f8 = 30;
+f32 g_unk009180fc = 6.0f;
+f32 g_unk00918100 = 3.0f;
+f32 g_unk00918104 = 2.0f;
+extern "C" {
+    f32 CombatReactionHorizontalScale = 1.5f;
+    f32 CombatReactionVerticalScale = 2.0f;
+}
+i32 g_unk0091813c = 1;
+f32 g_unk00918140 = 0.2f;
+f32 g_unk00918144 = 0.1f;
+f32 g_unk00918148 = 4.0f;
+f32 g_unk0091814c = 3.0f;
+f32 ForceGlowRadiusMultiplier = 1.125f;
+f32 g_unk00918178 = 2.0f;
+f32 g_unk00918184 = -2.0f;
+f32 g_unk00918188 = -0.4f;
+f32 g_unk0091818c = 1.0f;
+f32 g_unk00918190 = 10.0f;
+f32 g_unk00918194 = 10.0f;
+f32 g_unk00918198 = 50.0f;
 struct nupad_s;
 struct GameObject_s;
 // JOBJ-BEGIN

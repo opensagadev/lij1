@@ -7,6 +7,66 @@
 #include "lb1/nu2api/nu3d/nu3d_types.h"
 #include <string.h>
 #include "lb1/nu2api/nufile/nufpar.h"
+u16 script_mask = 0xffff;
+
+struct NUFPCOMJMP {
+    char *keyword;
+    void (*callback)(struct nufpar_s *parser);
+};
+
+void pftaScriptMask(struct NuParse *);
+void pftaTex(struct NuParse *);
+void pftaTexR(struct NuParse *);
+void pftaTexAdj(struct NuParse *);
+void pftaTexAdjR(struct NuParse *);
+void pftaWait(struct NuParse *);
+void pftaRate(struct NuParse *);
+void pftaOn(struct NuParse *);
+void pftaOff(struct NuParse *);
+void pftaLabel(struct NuParse *);
+void pftaGoto(struct NuParse *);
+void pftaBtex(struct NuParse *);
+void pftaGosub(struct NuParse *);
+void pftaRet(struct NuParse *);
+void pftaRepeat(struct NuParse *);
+void pftaRepend(struct NuParse *);
+void pftaUntiltex(struct NuParse *);
+void pftaEnd(struct NuParse *);
+void pftaScriptname(struct NuParse *);
+void pftaXDef(struct NuParse *);
+void pftaXRef(struct NuParse *);
+
+NUFPCOMJMP g_texAnmComTab[22] = {{"scriptmask", (void (*)(struct nufpar_s *))pftaScriptMask},
+                                 {"tex", (void (*)(struct nufpar_s *))pftaTex},
+                                 {"texr", (void (*)(struct nufpar_s *))pftaTexR},
+                                 {"texadj", (void (*)(struct nufpar_s *))pftaTexAdj},
+                                 {"texadjr", (void (*)(struct nufpar_s *))pftaTexAdjR},
+                                 {"wait", (void (*)(struct nufpar_s *))pftaWait},
+                                 {"rate", (void (*)(struct nufpar_s *))pftaRate},
+                                 {"on", (void (*)(struct nufpar_s *))pftaOn},
+                                 {"off", (void (*)(struct nufpar_s *))pftaOff},
+                                 {"label", (void (*)(struct nufpar_s *))pftaLabel},
+                                 {"goto", (void (*)(struct nufpar_s *))pftaGoto},
+                                 {"btex", (void (*)(struct nufpar_s *))pftaBtex},
+                                 {"gosub", (void (*)(struct nufpar_s *))pftaGosub},
+                                 {"ret", (void (*)(struct nufpar_s *))pftaRet},
+                                 {"repeat", (void (*)(struct nufpar_s *))pftaRepeat},
+                                 {"repend", (void (*)(struct nufpar_s *))pftaRepend},
+                                 {"untiltex", (void (*)(struct nufpar_s *))pftaUntiltex},
+                                 {"end", (void (*)(struct nufpar_s *))pftaEnd},
+                                 {"scriptname", (void (*)(struct nufpar_s *))pftaScriptname},
+                                 {"xdef", (void (*)(struct nufpar_s *))pftaXDef},
+                                 {"xref", (void (*)(struct nufpar_s *))pftaXRef},
+                                 {0}};
+i32 g_nuTexAnimUsePakFile = 1;
+f32 global_windscale = 1.0f;
+f32 global_windspeed = 1.0f;
+i32 g_unk0097831c = 1;
+i32 g_unk00978320 = 13;
+i32 g_nuTexAnmUnk00978324 = 1;
+NUVEC debris_box_corners[8] = {{-0.2f, -0.2f, -0.05f}, {0.2f, -0.2f, -0.05f}, {-0.2f, 0.2f, -0.05f}, {0.2f, 0.2f, -0.05f},
+                               {-0.5f, -0.5f, 0.8f},   {0.5f, -0.5f, 0.8f},   {-0.5f, 0.5f, 0.8f},   {0.5f, 0.5f, 0.8f}};
+i32 g_unk00978bd0 = 1;
 
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp"
@@ -407,7 +467,6 @@ extern "C" void NuFParClose(NuParse *p); // NuFParClose
 void NuTexAnimProgInit(NuTexAnmProg *prog);
 
 void NuTexAnimProgAssembleEnd(NuTexAnmProg *prog);
-extern unsigned char g_texAnmComTab[];
 extern NuTexAnmProg *GHGTextureProgramsPC;
 
 NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end, int p4) {
@@ -500,7 +559,6 @@ struct TEXTURE_ANIMATION {            // size 0x20
 static u32 nta_sig_off = 0;
 static u32 nta_sig_on = 0;
 static u32 nta_sig_old = 0;
-extern u16 script_mask;
 static u16 nta_script_mask = 0;
 static i32 nta_iframetime = 0;
 
@@ -514,7 +572,6 @@ extern "C" NuTexAnmProg *NuTexAnimProgReadScript(char *path, VARIPTR *buffer, VA
     return program;
 }
 
-extern i32 g_nuTexAnimUsePakFile;
 char *NuStrRChr(char *s, char c);
 __int64 NuFileSize(char *filepath);
 void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end, i32 alignment);
@@ -925,7 +982,6 @@ void NuTexAnimResetList(TEXTURE_ANIMATION *animation) {
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
 
 static i32 nutexanm_critical_section = -1;
-extern u16 script_mask;
 
 struct NuTexAnmNode {
     i32 key;
@@ -1561,11 +1617,9 @@ void NuHGobjEvalAnimBlend(NUHGOBJ_EVAL *object, NUANIM_LEGACY_HEADER *animation_
 extern NUVEC NuRndrDebRangeInv;
 extern NUVEC NuRndrDebRange;
 extern NUVEC NuRndrDebBase;
-extern NUVEC debris_box_corners[8];
 extern "C" NUCAMERA CameraMtx;
 extern NUMTX debris_box_camera_cache;
 extern i32 NuRndrStopUpdate;
-extern i32 g_nuTexAnmUnk00978324;
 
 void SetUnk00978324(i32 v) {
     g_nuTexAnmUnk00978324 = v;
@@ -1671,8 +1725,6 @@ extern "C" float NuRandFloatSeeded(unsigned int *seed);
 extern "C" int NuWindRand(void);
 
 f32 NuSinApprox(i32 angle);
-extern f32 global_windspeed;
-extern f32 global_windscale;
 
 static __inline f32 Unk006eb900Phase(u32 seed) {
     return NuRandFloatSeeded(&seed) * 3.142f * 2.0;
@@ -1835,8 +1887,6 @@ struct PC_HG_SHADOW_GROUP { // size 0x10
     u8 pad0e;
     u8 joint_index;
 };
-
-extern i32 g_unk00978bd0; // saga: PCShadowSurfaceSamplingEnabled
 
 i32 NuCameraClipTestExtents(NUVEC *mins, NUVEC *maxs, NUMTX *mtx, f32 r, i32 z);
 
@@ -2316,8 +2366,6 @@ i32 FUN_006eb450(i32, i32, i32) {
 void Unk_006eb460(void) {
     g_unk029f27d4 = 1;
 }
-
-extern i32 g_unk00978320;
 
 void Unk_006ec810(i32 value) {
     g_unk00978320 = value;

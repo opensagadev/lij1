@@ -7,6 +7,7 @@
 typedef struct nugscn_s NUGSCN;
 
 #include "lb1/legogame/leveldata_unk.h"
+f32 g_unk00936110 = 0.8f;
 
 struct PART_s {
     u32 pad0[0x100 / 4];

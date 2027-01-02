@@ -10,6 +10,8 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk009109c4 = 2.0f;
+i32 GizDigSFX_load_version = 99999;
 
 extern GAMECAMERA_s *GameCam;
 
@@ -43,6 +45,19 @@ typedef struct nufpcomjmp_s {
     char *fn_name;
     void (*fn)(NUFPAR *parser);
 } NUFPCOMJMP;
+
+void GizDigSFX_digname(struct nufpar_s *);
+void GizDigSFX_processsfx(struct nufpar_s *);
+void GizDigSFX_completesfx(struct nufpar_s *);
+void GizDigSFX_returnsfx(struct nufpar_s *);
+
+NUFPCOMJMP GizDigSFX_ConfigKeywords[5] = {{"digname", GizDigSFX_digname},
+                                          {"processsfx", GizDigSFX_processsfx},
+                                          {"completesfx", GizDigSFX_completesfx},
+                                          {"returnsfx", GizDigSFX_returnsfx},
+                                          {0}};
+f32 g_unk009109fc = 1.5f;
+nuvec_s g_unk00910a00 = {0.1f, 0.0f, 0.2f};
 
 struct GIZDIG_s {
     char name[0x10];  // 0x00
@@ -102,7 +117,6 @@ extern "C" i32 NuFParGetWord(NUFPAR *parser);
 extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
 
 extern "C" i32 GetSfxId(char *name);
-extern i32 GizDigSFX_load_version;
 extern GIZDIG_s *GizDigSFX_dig;
 
 struct Unk486120View {
@@ -273,7 +287,6 @@ void GizDigSFX_returnsfx(NUFPAR *parser) {
 
 NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
 i32 NuFParPushCom(nufpar_s *parser, void *commands);
-extern NUFPCOMJMP GizDigSFX_ConfigKeywords[5];
 i32 NuFParGetLine(NUFPAR *parser);
 i32 NuFParInterpretWord(NUFPAR *parser);
 extern "C" void NuFParPopCom(NUFPAR *parser);
@@ -1560,8 +1573,6 @@ struct AREADATA_s;
 
 extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
 
-extern nuvec_s g_unk00910a00;
-
 struct APIDEBRISSYS_s;
 
 extern "C" i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
@@ -1610,8 +1621,6 @@ u8 *Unk_005d8120(u8 *obj, u64 need, u64 excl, i32 c, i32 b);
 void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
 void GameCam_HitJudder(void);
 void Hint_SetComplete(i32 id);
-extern f32 g_unk009109fc;
-extern f32 g_unk009109c4;
 struct Unk0062bf50;
 bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
 void FUN_00609ef0(GameObject_s *obj, i32 item, i32 flag);

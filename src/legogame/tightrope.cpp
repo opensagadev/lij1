@@ -14,6 +14,19 @@ f32 Fabs_0062f2e0(f32 f) {
 extern "C" {
 
 #include "lb1/legogame/leveldata_unk.h"
+    i32 g_unk00939784 = -1;
+    i32 g_unk00939788 = -1;
+    i32 g_unk0096772c = -1;
+    i32 g_unk00939790 = -1;
+    i32 g_unk00939794 = -1;
+    i32 g_unk00939798 = -1;
+    i32 g_unk0093979c = -1;
+    i32 g_unk009397a0 = -1;
+
+    extern u16 g_unk00939854;
+
+    u16 *g_unk00939858 = &g_unk00939854;
+    f32 g_unk0093985c = 0.004f;
     typedef struct TIGHTROPE_s TIGHTROPE;
 
     // from lb1 gameapi/unk_00649750.cpp

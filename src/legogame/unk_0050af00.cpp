@@ -7,6 +7,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk0091cb74 = 6800;
+f32 g_unk0091cc44 = 2.5f;
+f32 g_unk0091cc48 = 0.2f;
 
 struct SOCKPOSITION_s { // size 4
     u8 position;
@@ -130,9 +133,6 @@ extern u32 g_unk009bc550;
 extern i32 g_unk009369b8;
 extern i32 g_unk00933c0c;
 extern i16 g_unk00908a78;
-extern i32 g_unk0091cb74;
-extern f32 g_unk0091cc44;
-extern f32 g_unk0091cc48;
 extern u8 g_unk009c32e0;
 extern LevelProgressView *g_unk009c3d10;
 extern GIZBUILDIT_s *g_unk009c3098[12];

@@ -58,7 +58,9 @@ typedef struct SHARDSYS_s {
     i32 model_count;                                             // 0x08
 } SHARDSYS;
 
-extern SHARDSYS *ShardSys;
+extern SHARDSYS g_unk00934358;
+
+SHARDSYS *ShardSys = &g_unk00934358;
 
 static void ShardInitRecord(WORLDINFO *world, SHARD_s *shard) {
     i32 attempt;

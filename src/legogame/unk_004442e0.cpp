@@ -17,6 +17,23 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+f32 g_unk0090d614 = 0.5f;
+char AIProcessor_OutputName[92] = {'P', 'r', 'o', 'c', 'e', 's', 's', 'i', 'n', 'g', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   0,   0,   0,
+                                   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   0,   0,   0,
+                                   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0, 0,   0,   0,   0,
+                                   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0, 0, 0, 0, 0, 0, 0, 0, 0, -92, -31, -127};
+i32 g_unk0090d674 = -1;
+i32 g_unk0090d678 = -1;
+extern "C" {
+    f32 g_unk0090d67c = 2.0f;
+    f32 g_unk0090d680 = 1.0f;
+    f32 idealgoalrange = 1.5f;
+    f32 engagefiretime = 1.5f;
+    f32 aitol = 0.5f;
+    f32 direction_scale = 1e+02f;
+}
+f32 test_missile_scale = 8.0f;
+f32 g_unk0090d6b4 = 0.1f;
 
 extern f32 drop_back_in_timer;
 extern i16 id_DUMMYCHAR;
@@ -2080,8 +2097,6 @@ extern u16 g_unk00908738;
 extern u16 g_unk0090873c;
 extern u16 g_unk00908740;
 extern u16 g_unk00908744;
-extern i32 g_unk0090d674;
-extern i32 g_unk0090d678;
 extern i16 g_unk00908748;
 extern u16 g_unk0090874c;
 i32 APICharacterLoaded(i32 id);
@@ -2180,8 +2195,6 @@ typedef struct AIPROCESSORGIZMO_s {
     u32 b0 : 1;
     u32 disabled : 1; // 0x60 bit 1
 } AIPROCESSORGIZMO;
-
-extern char AIProcessor_OutputName[];
 
 extern "C++" void AISysCharacterSetPath(struct AIPACKET *packet, struct AIPATH *path);
 
@@ -2436,8 +2449,6 @@ void AIPathCnxHelperSysReset(WORLDINFO_s *ctx, struct Unk5e2130Buf *b);
 void InitAICreatures(AISYS_s *sys);
 extern "C" void ResetAICreatures(AISYS_s *sys);
 void GizmoSysAddGizmos(GIZMOSYS_s *gizmo_sys, struct GIZFLOW_s *giz_flow, WORLDINFO_s *world);
-extern i32 g_unk0090d678;
-extern i32 g_unk0090d674;
 
 // from lb1 legogame/gameai_unk.cpp
 void GameAISysReset(AISYS_s *system) {

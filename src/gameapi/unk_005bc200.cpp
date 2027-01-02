@@ -23,6 +23,11 @@
 #include "lb1/gameapi/ai/aisys_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+char *Shard_OutputName = "Got";
+f32 g_unk00934424 = 0.75f;
+f32 g_unk00934428 = 0.08f;
+f32 g_unk0093442c = 2.0f;
+i16 g_unk00934430 = 3;
 
 typedef struct SHARD_s {
     char name[0x10];         // 0x00
@@ -53,7 +58,6 @@ typedef struct SHARDPROGRESS_s {
 } SHARDPROGRESS;
 
 extern SHARDSYS *ShardSys;
-extern char *Shard_OutputName;
 
 extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 

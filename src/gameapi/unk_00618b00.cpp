@@ -14,14 +14,27 @@ struct ItemTable {
     char *items;
     i32 count;
 };
-struct SuitRouteRecord;
+
+struct SuitRouteRecord {
+    char *character;
+    char *name;
+    i32 unk08;
+    i32 unk0c;
+    u32 colour;
+    u8 pad14[0x40 - 0x14];
+    i16 character_id; // 0x40
+    u8 index;         // 0x42
+};
 
 struct SuitRouteList {
     SuitRouteRecord *items;
     i32 count;
 };
 
-extern SuitRouteList *g_itemTable;
+extern SuitRouteList g_unk009387ec;
+SuitRouteList *g_itemTable = &g_unk009387ec;
+SuitRouteRecord g_unk009387a8[1] = {{"?", "?", 0, 0, 0xff003f3f}};
+SuitRouteList g_unk009387ec = {g_unk009387a8, 1};
 
 // from lb1 gameapi/unk_006410f0.cpp
 char *Unk_NextItem(char *obj) {

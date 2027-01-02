@@ -9,6 +9,11 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern const f32 g_unk0091110c;
+f32 g_unk00909834 = 0.02f;
+f32 g_unk00909838 = 0.1f;
+f32 g_unk0090983c = 0.01f;
+f32 g_unk00909840 = 0.1f;
 
 typedef struct {
     u32 triggered[1];
@@ -266,10 +271,6 @@ nuvec_s *FUN_0042ba10(GameObject_s *o);
 extern "C" void NuLgtLaser(i32 type, f32 width, f32 segment_length, f32 width_wobble, nuvec_s *start, nuvec_s *delta, i32 colour,
                            f32 end_width, f32 length);
 extern i32 g_unk0099576c;
-extern f32 g_unk00909834;
-extern f32 g_unk00909838;
-extern f32 g_unk0090983c;
-extern f32 g_unk00909840;
 i32 NetCharMatches(GameObject_s *p, i32 v);
 typedef struct GIZPANEL_s GIZPANEL;
 extern "C" void FastWeaponIn(GameObject_s *object, i32 force_sound);
@@ -416,8 +417,6 @@ i32 FUN_0048f8e0(void) {
 void GizPanel_Reset(GIZPANEL_s *panel);
 
 struct GameObject_s;
-
-extern const f32 g_unk0091110c;
 
 extern "C" nuvec_s ShadNorm;
 

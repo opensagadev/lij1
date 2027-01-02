@@ -27,6 +27,87 @@ struct BOLT_s;
 #include "lb1/nu2api/numath/nuplane.h"
 #include "lb1/gameapi/area_unk.h"
 #include "lb1/nu2api/nucore/nustring.h"
+i32 g_unk00933bf4 = -1;
+i32 g_unk00933bf8 = -1;
+i32 g_unk00933bfc = -1;
+extern "C" {
+    i32 LEGOCONTEXT_HOLD = -1;
+}
+i32 g_unk00933c04 = -1;
+i32 g_unk00933c08 = -1;
+i32 g_unk00933c0c = -1;
+i32 g_unk00960490 = -1;
+i32 g_unk00960494 = -1;
+i32 g_unk00933c18 = -1;
+i32 g_unk00933c1c = -1;
+i32 g_unk00933c20 = -1;
+extern "C" {
+    i32 ZipUpWallShuffleContext = -1;
+    i32 LEGOCONTEXT_COMBO = -1;
+    i32 g_unk00933c2c = -1;
+    i32 LEGOCONTEXT_PUSH = -1;
+}
+i32 g_unk00933c34 = -1;
+i32 g_unk009604bc = -1;
+i32 g_unk00933c3c = -1;
+i32 g_unk00933c40 = -1;
+i32 g_unk009604c8 = -1;
+i32 g_unk00933c48 = -1;
+extern "C" {
+    i32 LEGOCONTEXT_WEAPONIN = -1;
+    i32 LEGOCONTEXT_WEAPONOUT = -1;
+}
+i32 g_unk00933c54 = -1;
+u8 g_unk00933c58 = 255;
+i32 g_unk00933c5c = -1;
+i32 g_unk00933c60 = -1;
+i32 g_unk00933c64 = -1;
+i32 g_unk00933c74 = -1;
+i32 LEGOCONTEXT_SUPERCARRY = -1;
+i32 g_unk00933c7c = -1;
+i32 g_unk00933c80 = -1;
+i32 g_unk00933c84 = -1;
+i32 g_unk00933c88 = -1;
+i32 g_unk00933c8c = -1;
+i32 g_unk00933c90 = -1;
+i32 g_unk00933c94 = -1;
+i32 g_unk00933c98 = -1;
+extern "C" {
+    i32 ZipUpLandCombatRollContext = -1;
+}
+i32 g_unk00933ca0 = -1;
+extern "C" {
+    i32 LEGOCONTEXT_SPECIALMOVE_ATTACKER = -1;
+}
+i32 g_unk00933ca8 = -1;
+i32 g_unk00933cac = -1;
+i32 g_unk00933cb0 = -1;
+i32 g_unk00933cb4 = -1;
+i32 g_unk00933cb8 = -1;
+i32 g_unk00933cbc = -1;
+i32 g_unk00933cc0 = -1;
+i32 g_unk00933cc4 = -1;
+i32 g_unk00933cc8 = -1;
+i32 g_playeritem_lb1x_960_550 = -1;
+i32 g_unk00933cd0 = -1;
+i32 LEGOCONTEXT_TECHNO = -1;
+i32 g_unk00933cd8 = -1;
+i32 g_unk00933cdc = -1;
+i32 g_unk00960564 = -1;
+i32 g_unk00933ce4 = -1;
+i32 g_unk00933ce8 = -1;
+i32 g_unk00933cf0 = -1;
+i32 g_unk00933cf4 = -1;
+i32 g_unk00933cf8 = -1;
+i32 g_unk00933cfc = -1;
+extern "C" {
+    i32 g_unk00933d00 = -1;
+}
+i32 g_unk00933d04 = -1;
+i32 g_unk00933d08 = -1;
+i32 g_unk00933d0c = -1;
+i32 g_unk00933d10 = -1;
+i32 PlayerID[2] = {-1, -1};
 struct GAMECAMERA_s;
 
 extern "C" GameObject_s *Player[8];
@@ -806,7 +887,6 @@ struct CHARACTERDATA_s {
 };
 
 extern "C" CHARACTERDATA_s *CDataList;
-extern i32 PlayerID[2];
 i32 Collection_Got(i32 id);
 
 struct RememberGameCharData_s {
@@ -996,7 +1076,6 @@ void Player_ClearContext(GameObject_s *object, i32 mode) {
     Unk005d5fe0(object);
 }
 
-extern i32 g_unk00933c3c;
 void ReleaseTakeOver(GameObject_s *object, i32 unk);
 
 // from lb1 gameapi/unk_005c1280.cpp
@@ -1276,8 +1355,6 @@ struct __declspec(align(16)) Unklb1x005c63c0V {
 #define IDV(v) (*(VuVec *)(v))
 
 #include "lb1/legogame/leveldata_unk.h"
-extern i32 g_unk00933c08;
-extern i32 g_unk00933c3c;
 extern TERRSURFACE_s SurfaceTypes[32];
 extern TERRSURFACE_s g_unk009359b8[17];
 extern i32 VehicleArea;
@@ -1319,8 +1396,6 @@ struct CHARACTERDATA {
 };
 
 extern CHARCONTEXTINFO *CInfo;
-extern i32 g_unk00933ca0;
-extern i32 g_unk00933c40;
 extern i32 g_unk00933cec;
 extern i32 LevSafePlatID[2];
 extern i32 (*LastSafePosExtraFn)(GameObject_s *object);

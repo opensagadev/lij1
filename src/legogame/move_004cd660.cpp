@@ -117,6 +117,10 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 g_unk009187e0[3] = {2, 3, 4};
+i32 g_unk009187ec = 0;
+f32 g_unk009187f0 = 0.5f;
+f32 g_unk009187f4 = 8.0f;
 
 typedef struct CHEAT_s {
     char *name;

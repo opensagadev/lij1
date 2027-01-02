@@ -9,6 +9,14 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
+D3DVERTEXELEMENT9 g_unk00973278[4] = {{0, 0, 2}, {0, 12, 4, 0, 10}, {0, 16, 1, 0, 5}, {255, 0, 17}};
+D3DVERTEXELEMENT9 g_unk00973298[4] = {{0, 0, 2}, {0, 12, 4, 0, 10}, {0, 16, 1, 0, 5}, {255, 0, 17}};
+D3DVERTEXELEMENT9 g_unk009732b8[5] = {{0, 0, 2}, {0, 12, 4, 0, 10}, {0, 16, 1, 0, 5}, {0, 24, 1, 0, 5, 1}, {255, 0, 17}};
+f32 g_unk009a7620[4] = {1.0f, 1.0f};
+f32 g_unk00978ab0 = 1.5f;
+f32 g_unk009a7650 = 1.0f;
+f32 g_unk009a7654 = -0.5f;
+
 extern "C" void *NuAlloc(int size, const char *file, int line);
 
 extern "C" void PCDeviceCreateVertexDeclaration(const void *elements, void **out);
@@ -26,6 +34,7 @@ struct Nu360DistortTex {
 };
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
+extern u8 g_unk00972f40[];
 extern u32 g_unk00867678[];
 extern u32 g_unk008677a8[];
 extern u32 g_unk00867858[];
@@ -50,7 +59,6 @@ extern u32 g_unk00869098[];
 extern u32 g_unk0083d700[];
 extern u32 g_unk0083d8f8[];
 extern u32 g_unk0083d9a0[];
-extern u8 g_unk009732b8[], g_unk00973298[], g_unk00973278[], g_unk00972f40[];
 extern i32 g_unk029dde44, g_unk029dde48, g_unk029dde4c, g_unk029dde50;
 extern i32 g_unk029dde54, g_unk029dde58, g_unk029dde5c, g_unk029dde60;
 extern i32 g_unk029dde64, g_unk029dde68, g_unk029dde6c, g_unk029dde70;
@@ -1360,7 +1368,6 @@ void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture, i32 fir
 struct PCEffectTexView;
 extern PCEffectTexView *g_unk029dcc0c;
 extern nushaderprogram_s *g_unk029f3e48;
-extern f32 g_unk009a7620[4];
 
 // from lb1 nu2api/nu3d/numainfilter_gen_unk.cpp
 void NuMainFilterGen::preprocessBlurTextures(nueffecttex_s *color, UnkRenderTexFilter *normal) {
@@ -1404,7 +1411,6 @@ void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture, i32 fir
 struct PCEffectTexView;
 extern PCEffectTexView *g_unk029dcc0c;
 extern nushaderprogram_s *g_unk029f3e48;
-extern f32 g_unk009a7620[4];
 
 void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture, i32 first, i32 second, i32 third);
 extern Unk006d5db0Shaders *g_unk029f3a88;
@@ -1412,7 +1418,6 @@ extern Unk006d5db0Shaders *g_unk029f3a88;
 void FUN_006cb4b0(void *info, i32 zero, void *tex);
 
 void FUN_006befb0();
-extern f32 g_unk00978ab0;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 void NuMainFilterGen::preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth) {
@@ -3075,8 +3080,6 @@ void FUN_006d7a30(UnkGraphicsRenderTexture *tex0, UnkGraphicsRenderTexture *tex1
 
 struct GRAPHICS_RENDER_TEXTURE;
 extern nueffecttex_s *g_unk029f3e5c;
-extern f32 g_unk009a7654;
-extern f32 g_unk009a7650;
 struct Unk006f4a80Tex;
 void FUN_006f4a80(Unk006f4a80Tex *color, Unk006f4a80Tex *depth, u32 level);
 void NuTexSetViewport(int x, int y, int w, int h);

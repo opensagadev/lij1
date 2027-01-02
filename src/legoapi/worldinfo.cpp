@@ -19,6 +19,9 @@
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+extern "C" {
+    i32 g_unk00933e9c = -1;
+}
 
 /* World info, with GizmoSysClearLevelProgress (gizmo.c) before it and SetAreaPickupGravity
    (gizmopickups.c) after it. The PortalDoors functions stay in gizportal.c, which relies on C
@@ -32,7 +35,6 @@ extern "C" {
     };
 
     extern i32 g_unk009361d0;
-    extern i32 g_unk00933e9c;
     i32 Players_AveragePos(struct nuvec_s *position, struct sockposition_s *socket_position);
     i32 StreamingInsideLineXZ(f32 x, f32 z, f32 x0, f32 z0, f32 x1, f32 z1);
 

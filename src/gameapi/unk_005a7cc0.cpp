@@ -11,6 +11,7 @@
 #include <stddef.h>
 #include <string.h>
 #include "lb1/nu2api/numath/nuinline_unk.h"
+char Spinner_OutputNameBuf[16] = "100% Complete";
 
 typedef struct SPINNERARM_s {
     numtx_s mtx;     // 0x00
@@ -86,8 +87,6 @@ typedef struct SPINNER_s {
 typedef struct SPINNERPROGRESS_s {
     u8 data[0x100];
 } SPINNERPROGRESS;
-
-extern char Spinner_OutputNameBuf[];
 
 extern "C" char *NuIToA(i32 value, char *buffer, i32 radix);
 

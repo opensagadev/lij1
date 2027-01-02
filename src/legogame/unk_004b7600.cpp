@@ -3,6 +3,7 @@
 struct WORLDINFO_s;
 #include "lb1/nu2api/nu3d/numtl.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
+f32 g_unk00916654 = 7.0f;
 
 // Raw view of the WORLDINFO_s level buffer (0x104).
 struct HTWORLD_s {
@@ -100,7 +101,6 @@ i32 FUN_004b7700(char *object) {
     return 0;
 }
 
-extern f32 g_unk00916654;
 struct nuvec_s;
 i32 ActivePlayerInRange(nuvec_s *pos, f32 range, f32 *out);
 
