@@ -770,6 +770,7 @@ u16 g_unk0091a954 = 0x6000;
 f32 g_unk0091a958 = 2.0f;
 f32 g_unk0091a95c = 1.0f;
 f32 g_unk0091a960 = 1.0f;
+f32 g_unk009c4afc = g_unk0091a958 + g_unk0091a95c;
 extern "C" {
     volatile i32 PermDataLoaded = 1;
 }

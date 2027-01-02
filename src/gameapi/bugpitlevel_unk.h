@@ -42,6 +42,11 @@ struct BugPitList_0064ed30 {
     u8 ready; // 0x4ac
     u8 pad4ad[0x580 - 0x4ad];
 
+    BugPitList_0064ed30();
+
+    ~BugPitList_0064ed30() {
+    }
+
     void FUN_0064ed30();
     void FUN_0064ed40();
     void FUN_0064f270();
@@ -58,7 +63,8 @@ struct BugPitList_0064ed30 {
 
 class BugPitLevel_0064ed50 {
   public:
-    BugPitLevel_0064ed50();
+    BugPitLevel_0064ed50() : loaded(0) {
+    }
 
     void FUN_0064ed50(WORLDINFO_s *world, VARIPTR *buf, VARIPTR *end, i32 kind);
     void FUN_0064ef90(i32 light_count, nuvec4_s *lights, f32 *radii, WORLDINFO_s *world);

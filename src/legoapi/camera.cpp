@@ -1,4 +1,5 @@
 // legoapi/camera.cpp: from saga-pc's file of that name.
+#include "gameapi/edtools/edui.h"
 #include "legoapi/ai/game/creature.h"
 #include "legoapi/characters/motion.h"
 #include "legoapi/core/input/qrand.h"
@@ -14,8 +15,8 @@ extern gamecamera_s g_unk00a90d70;
 extern "C" {
     struct gamecamera_s *GameCam = &g_unk00a90d70;
 }
-i32 g_unk00933030 = 10;
-i32 g_unk00933034 = 15;
+static i32 g_unk00933030 = 10;
+static i32 g_unk00933034 = 15;
 
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 struct SndRec {
@@ -547,6 +548,94 @@ void GameCam_ResetLookRot(GAMECAMERA *camera) {
     camera->look_yaw = 0.0f;
     camera->look_pitch_target = 0.0f;
     camera->look_yaw_target = 0.0f;
+}
+
+extern "C" u32 GAMEPAD_DUP;
+extern "C" u32 GAMEPAD_DDOWN;
+extern u32 g_unk00933148;
+extern u32 g_unk0093314c;
+
+struct CameraPlayer {
+    u8 pad0[0x1fc];
+    u32 flags1fc; // 0x1fc
+    u8 pad200[0x1114 - 0x200];
+    GAMEPAD *pad; // 0x1114
+};
+
+extern i32 (*g_unk00a90d68)(CameraPlayer *object);
+
+// from lb1 gameapi/unk_005a16e0.cpp
+void FUN_00596f10(GAMECAMERA *camera) {
+    GAMECAMERA *cam = camera;
+    if (cam == NULL) {
+        cam = GameCam;
+    }
+    cam->look_pitch_target = 0.0f;
+    cam->look_yaw_target = 0.0f;
+    if (MiniCutCam == 0) {
+        f32 n = 0.0f;
+        for (i32 i = 0; i < 2; i++) {
+            CameraPlayer *object = (CameraPlayer *)Player[i];
+            if (object != NULL && (object->flags1fc & 0x80) && object->pad->bound_pad != NULL) {
+                f32 xv;
+                f32 yv;
+                i32 mode = 1;
+                if (g_unk00a90d68 != NULL) {
+                    mode = g_unk00a90d68(object);
+                }
+                if (mode == 2) {
+                    GAMEPAD *pad = ((CameraPlayer *)Player[i])->pad;
+                    if (pad->input_mode == 1) {
+                        u32 held = pad->buttons_held;
+                        u32 m = held & (g_unk00933148 | g_unk0093314c);
+                        if (m == g_unk00933148) {
+                            xv = -1.0f;
+                        } else if (m == g_unk0093314c) {
+                            xv = 1.0f;
+                        } else {
+                            xv = 0.0f;
+                        }
+                        m = held & (GAMEPAD_DUP | GAMEPAD_DDOWN);
+                        if (m == GAMEPAD_DUP) {
+                            yv = -1.0f;
+                        } else if (m == GAMEPAD_DDOWN) {
+                            yv = 1.0f;
+                        } else {
+                            yv = 0.0f;
+                        }
+                    } else {
+                        xv = (f32)(((CameraPlayer *)Player[i])->pad->bound_pad->analog_left_x - 127.5);
+                        xv = xv * (1.0f / 127.5f);
+                        yv = (f32)(((CameraPlayer *)Player[i])->pad->bound_pad->analog_left_y - 127.5);
+                        yv = yv * (1.0f / 127.5f);
+                    }
+                    LEVELDATA_s_597ba0 *level = ((WORLDINFO_s_597ba0 *)WORLD)->current_level;
+                    cam->look_pitch_target = (f32)((g_unk00933030 << 16) / 360) * yv * level->cam_look_rot_mul_x + cam->look_pitch_target;
+                    cam->look_yaw_target = (f32)((g_unk00933034 << 16) / 360) * xv * level->cam_look_rot_mul_y + cam->look_yaw_target;
+                    n = n + 1.0;
+                } else if (mode == 1) {
+                    FRAME_PAD *raw = ((CameraPlayer *)Player[i])->pad->bound_pad;
+                    xv = (f32)(raw->analog_right_x - 127.5);
+                    xv = xv * (1.0f / 127.5f);
+                    yv = (f32)(raw->analog_right_y - 127.5);
+                    yv = yv * (1.0f / 127.5f);
+                    LEVELDATA_s_597ba0 *level = ((WORLDINFO_s_597ba0 *)WORLD)->current_level;
+                    cam->look_pitch_target = yv * (f32)((g_unk00933030 << 16) / 360) * level->cam_look_rot_mul_x + cam->look_pitch_target;
+                    cam->look_yaw_target = (f32)((g_unk00933034 << 16) / 360) * xv * level->cam_look_rot_mul_y + cam->look_yaw_target;
+                    n = n + 1.0;
+                }
+            }
+            if (n > 1.0f) {
+                f32 inv = 1.0f / n;
+                cam->look_pitch_target = cam->look_pitch_target * inv;
+                cam->look_yaw_target = cam->look_yaw_target * inv;
+            }
+        }
+    }
+    cam->look_pitch = SeekLinearF(cam->look_pitch, cam->look_pitch_target, ((g_unk00933030 << 16) / 360) * FRAMETIME * 2.0f);
+    cam->look_yaw = SeekLinearF(cam->look_yaw, cam->look_yaw_target, ((g_unk00933034 << 16) / 360) * FRAMETIME * 2.0f);
+    cam->adjusted_pitch_offset = SeekValF(cam->adjusted_pitch_offset, cam->look_pitch, 3.0f);
+    cam->adjusted_yaw_offset = SeekValF(cam->adjusted_yaw_offset, cam->look_yaw, 3.0f);
 }
 
 typedef struct PLAY_CORNER {

@@ -105,6 +105,14 @@ f32 Unk_InlineUser_00505150(i32 angle) {
     return NuSinApprox(angle);
 }
 
+static void NuVecZeroInline(f32 *v) {
+    v[0] = v[1] = v[2] = 0.0f;
+}
+
+void Unk_InlineUser_00505210(f32 *v) {
+    NuVecZeroInline(v);
+}
+
 static void VuVecSet_00505220(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
     output->x = x;
     output->y = y;

@@ -98,6 +98,10 @@ struct PC_NATIVE_DEBUG_POSITION {
     DebugPoint(&(vertex)[4], right, bottom);                                                                                               \
     DebugPoint(&(vertex)[5], left, bottom)
 
+extern "C" {
+    PC_NATIVE_DEBUG_STATE g_nuConsole;
+}
+
 struct PC_DEVICE_STATE_CACHE {
     void *vertex_declaration;
     void *index_buffer;

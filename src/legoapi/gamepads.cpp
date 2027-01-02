@@ -298,7 +298,9 @@ struct GameObject_s {
         u8 b1fc;
     }; // 0x1fc
 
-    u8 pad200[0x1114 - 0x200];
+    u8 pad200[0x9c5 - 0x200];
+    i8 character_context; // 0x9c5
+    u8 pad9c6[0x1114 - 0x9c6];
     Unk_GameObject112c *p112c; // 0x1114
     u8 pad1118[0x15b0 - 0x1118];
 };
@@ -560,6 +562,104 @@ void ReadPads(void) {
         ReadPad(port);
     }
     readpads_always = 0;
+}
+
+i32 PlayersDropInOut(void);
+i32 NuPadGetPort(i32 i);
+extern i32 g_unk00933c04;
+extern "C" i32 g_unk009c439c;
+extern i32 editor_active;
+extern i32 GameMenuLevel;
+
+struct GAMEMENU_s {
+    i16 menu;
+    u8 pad2[0xe0 - 2];
+};
+
+extern GAMEMENU_s g_unk00ad793c[];
+extern i32 memcard_autosavestarted;
+extern f32 memcard_autosavepostdelay;
+extern f32 memcard_autosavepredelay;
+extern i32 NetPaused;
+extern i32 pause_i_pad;
+extern f32 g_unk00ac16a0;
+extern u32 PickupFlickerFrame;
+extern "C" void ResumeGame(i32 play_sound);
+extern "C" void RestoreOptions(void);
+
+// from lb1 gameapi/gamepads_unk.cpp
+void FUN_00598a70(WORLDINFO_s *world) {
+    i32 input[2];
+    i32 keyboard_port;
+    i32 changed;
+    i32 index;
+    if (world == NULL) {
+        world = WorldInfo_CurrentlyActive();
+    }
+    for (index = 0; index < 2; ++index) {
+        input[index] = ReadPad(index);
+    }
+    keyboard_port = -1;
+    if (NuPadGetPort(0) >= 10 && NuPadGetPort(0) < 14) {
+        keyboard_port = 0;
+    }
+    if (NuPadGetPort(1) >= 10 && NuPadGetPort(1) < 14) {
+        keyboard_port = 1;
+    }
+    changed = PlayersDropInOut();
+    for (index = 0; index < 2; ++index) {
+        GameObject_s *player = (GameObject_s *)Player[index];
+        FRAME_PAD *pad = GamePad[index].bound_pad;
+        if (GamePads_IgnoreInputFn != NULL && GamePads_IgnoreInputFn() != 0) {
+            continue;
+        }
+        if (input[index] == 0 || input[index] == 1) {
+            if (player != NULL && (player->b1fc & 0x80) && (MiniCutCam == 0 || MiniCutCam == 3)) {
+                FUN_005986c0(index, (PlrView *)world);
+            }
+            continue;
+        }
+        if (changed) {
+            continue;
+        }
+        if (player != NULL) {
+            if (!(player->b1fc & 0x80)) {
+                continue;
+            }
+            if (g_unk00933c04 != -1 && player->character_context == g_unk00933c04) {
+                continue;
+            }
+        }
+        i32 start = pad->digital_buttons_pressed & GAMEPAD_START;
+        if (!start && GetMenuID() == -1) {
+            if (keyboard_port >= 0) {
+                if (NuKeyboard_db(1)) {
+                    start = 1;
+                    g_unk009c439c = 1;
+                }
+            } else if (NuKeyboard_db(1) || NuKeyboard_db(14) || NuKeyboard_db(197)) {
+                start = 1;
+                g_unk009c439c = 1;
+            }
+        }
+        if (!start) {
+            continue;
+        }
+        if (player == NULL || NewMode != 0 || NewLData != NULL || g_unk00ac16a0 != 0.0f || editor_active != 0 ||
+            !(GameTimer.time_elapsed > 0.0f) || world == NULL || world->current_level == TITLES_LDATA) {
+            continue;
+        }
+        if (Paused == 0 && g_unk00ad793c[GameMenuLevel].menu == -1 && g_unk00ace8ec == 0 &&
+            (CUTSTOPGAME == 0 || CutScene_IsSkippable((CUTINFO_s *)g_unk00ace880) != 0) && MiniCutCam == 0 &&
+            memcard_autosavestarted == 0 && !(memcard_autosavepostdelay > 0.0f) && !(memcard_autosavepredelay > 0.0f) &&
+            PickupFlickerFrame > 0) {
+            PauseGame((GAMEPAD_s *)player->p112c - GamePad);
+            changed = 1;
+        } else if ((Paused != 0 || NetPaused != 0) && (pause_i_pad == -1 || index == pause_i_pad)) {
+            ResumeGame(1);
+            RestoreOptions();
+        }
+    }
 }
 
 u16 GamePad_InputAngle(GAMEOBJECT *object, GAMEPAD *pad) {

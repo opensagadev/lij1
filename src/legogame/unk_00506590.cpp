@@ -77,10 +77,6 @@ void Unk_InlineUser_00506590(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
 void Unk_005065c0(void) {
 }
 
-BugPitLevel_0064ed50::BugPitLevel_0064ed50() {
-    loaded = 0;
-}
-
 void Unk_005065f0(void) {
 }
 

@@ -274,6 +274,16 @@ void NuPrimSetCoordinateSystem(i32 cs);
 extern i32 NuPrimCoordSystemStack[];
 
 // from lb1 batman/pc/windows.cpp
+static void NuPrimPushCoordSystemInline(i32 cs) {
+    NuPrimCSPos++;
+    NuPrimSetCoordinateSystem(cs);
+}
+
+void Unk_InlineUser_0051e970(i32 cs) {
+    NuPrimPushCoordSystemInline(cs);
+}
+
+// from lb1 batman/pc/windows.cpp
 void NuPrimPopCoordSystemInline(void) {
     NuPrimCSPos--;
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);

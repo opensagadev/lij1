@@ -12,6 +12,9 @@ void Unk_0054e190(void) {
 extern "C" void Unk_0054e1a0(const char *fmt, ...) {
 }
 
+void Unk_0054e1b0(const char *name) {
+}
+
 extern "C" u32 NuRandIntSeeded(u32 *seed);
 
 #define CRC32_POLY 0x04c11db7

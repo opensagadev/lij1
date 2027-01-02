@@ -98,7 +98,6 @@ class CD3DCore {
     void FUN_00523040();
     i32 FUN_00523ec0();
     void FUN_00525210();
-    void FUN_005255b0();
     void FUN_00525220();
     void FUN_00523ba0();
     void FUN_lb1x0052b8b0();
@@ -858,7 +857,10 @@ struct CD3DCoreInit {
     u8 f751;
 
     CD3DCoreInit();
+    ~CD3DCoreInit();
 };
+
+CD3DCoreInit g_d3dCoreGrab;
 
 CD3DCoreInit::CD3DCoreInit() {
     aspect = 1.3333334f;
@@ -2425,8 +2427,8 @@ extern u32 g_unk009207d4;
 extern u8 g_unk009207d8;
 extern i32 g_unk009207dc;
 
-void CD3DCore::FUN_005255b0() {
-    FUN_00524360();
+CD3DCoreInit::~CD3DCoreInit() {
+    ((CD3DCore *)this)->FUN_00524360();
 }
 
 extern "C" void NudxFw_D3DBeginCriticalSection(void);

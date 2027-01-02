@@ -67,6 +67,14 @@ extern char *g_unk0096f8d4;
 extern char *g_unk0096f8d8;
 extern char *g_unk0096f8dc;
 
+struct LANGUAGEDATA_s {
+    i32 language;
+    char *localized_name;
+};
+
+LANGUAGEDATA_s g_unk0091c000[7] = {{2, g_unk0096f8c8}, {5, g_unk0096f8cc},  {4, g_unk0096f8d0}, {7, g_unk0096f8d4},
+                                   {6, g_unk0096f8d8}, {10, g_unk0096f8dc}, {-1, NULL}};
+
 // from saga legoapi/menus/core/text.cpp (the language names are the six
 // after tUNKNOWN)
 void Text_InitDefaultStrings(void) {

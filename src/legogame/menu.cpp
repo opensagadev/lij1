@@ -998,7 +998,14 @@ extern "C" {
     extern i32 g_unk00acafd0;
     extern i32 g_unk00aca570;
 }
-extern "C" {}
+
+void PcControlInit(i32 count, i32 player, i32 resolve_bank);
+
+void FUN_004b3ef0(menu_s *menu) {
+    GameAudio_PlaySfx(0x39, 0, 0, 0);
+    PcControlInit(2, -1, -1);
+}
+
 extern "C" {
     f32 MenuSaveSlotsWidth = 0.5f;
 
@@ -1682,6 +1689,56 @@ void FUN_004b4dd0(void) {
     ReCalculateCompletionPoints();
 }
 
+extern i32 g_unk009c43e4;
+i32 FUN_004f56f0(i32 x);
+extern f32 g_unk009c48ec;
+extern i32 SHOPACTIVE;
+extern i32 g_unk009c43e0;
+extern i32 g_unk009c26e4;
+
+struct SaveCopy {
+    u8 pad0[0x7d4c];
+    f32 play_time; // 0x7d4c
+    u8 pad7d50[0x7f80 - 0x7d50];
+};
+
+extern SaveCopy g_unk00995770;
+void Unk_00624830(i32 a);
+extern "C" void Hub_ClearStats(void);
+
+// from lb1 batman/unk_004b18d0.cpp
+void FUN_004b4e40(MENU *menu) {
+    if (g_unk009c43e4 != 0) {
+        FUN_004b4dd0();
+        g_unk009c43e4 = 0;
+        return;
+    }
+    if (FUN_004f56f0((i32)menu) == 0) {
+        return;
+    }
+    GameAudio_PlaySfx(0x3a, 0, 0, 0);
+    g_unk009c48ec = 0.0f;
+    SHOPACTIVE = 0;
+    g_unk009c43e0 = 1;
+    i32 done = 1;
+    if (g_unk009c26e4 == 0) {
+        g_unk00995770.play_time = ((SaveCopy *)&Game)->play_time;
+    }
+    if (g_unk009c26e4 != 0 || memcmp(&g_unk00995770, &Game, sizeof(SaveCopy))) {
+        g_unk009c26e4 = 0;
+        Unk_00624830(0);
+        Hub_ClearStats();
+        Text_FillInExtendedSaveInfo();
+        done = TriggerAutoSave();
+    }
+    if (done != 0) {
+        FUN_004b4dd0();
+    } else {
+        g_unk009c43e4 = 1;
+        NewMenuBatte(0x3e8, -1, -1);
+    }
+}
+
 extern i32 g_unk009c43e0;
 void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z, f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
                   i32 draw_icon, NUHSPECIAL *special);
@@ -1709,8 +1766,6 @@ extern "C" void ReCalculateCompletionPoints(void);
 void Unk_006506b0(void);
 extern "C" void Hub_ClearStats(void);
 MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
-
-extern u8 g_unk00995770[0x7f80];
 
 extern "C" i32 GAMEPAD_JUMP;
 extern "C" i32 GAMEPAD_ACTION;
