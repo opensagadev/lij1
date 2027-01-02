@@ -6535,23 +6535,43 @@ struct CONTEXTOPPONENT_s {
 
 // The part of the player state which a new punch sets up at once.
 struct PunchMove {
-    char pad0[0x34 - 0x0];
-    f32 timer; // 0x34
-    char pad38[0x48 - 0x38];
-    CONTEXTOPPONENT_s target; // 0x48
-    char pad58[0x6e - 0x58];
-    i16 animation; // 0x6e
-    i16 queued;    // 0x70
-    u8 branch;     // 0x72
-    char pad73[0x76 - 0x73];
-    u8 stage; // 0x76
-    u8 phase; // 0x77
-    u8 b78;   // 0x78
-    char pad79[0x7b - 0x79];
-    i8 special_move; // 0x7b
-    u8 kind;         // 0x7c
-    char pad7d[0x80 - 0x7d];
-    u32 combo : 1; // 0x80:0
+    NUVEC external_force;          // 0x00
+    NUVEC launch_origin;           // 0x0c
+    NUVEC context_position_offset; // 0x18
+    f32 context_animation_timer;   // 0x24
+    f32 f28;
+    i32 i2c;
+    f32 hover_target_y;        // 0x30
+    f32 timer;                 // 0x34
+    f32 last_countdown_second; // 0x38
+    f32 duration;              // 0x3c
+    f32 airborne_action_timer; // 0x40
+    f32 jump_start_height;     // 0x44
+    CONTEXTOPPONENT_s target;  // 0x48
+    i32 i58;
+    void *grapple;            // 0x5c
+    i32 panel_use_request;    // 0x60
+    void *panel_request_data; // 0x64
+    u16 saved_pitch;          // 0x68
+    u16 takeover_start_angle; // 0x6a
+    u16 saved_roll;           // 0x6c
+    i16 animation;            // 0x6e
+    i16 queued;               // 0x70
+    u8 branch;                // 0x72
+    u8 turn_direction;        // 0x73
+    u8 input_latched;         // 0x74
+    u8 landing_followup;      // 0x75
+    u8 stage;                 // 0x76
+    u8 phase;                 // 0x77
+    u8 b78;                   // 0x78
+    i8 character_context;     // 0x79
+    u8 context_variant;       // 0x7a
+    i8 special_move;          // 0x7b
+    u8 kind;                  // 0x7c
+    u8 jump_sequence;         // 0x7d
+    i8 whip_action;           // 0x7e
+    i8 hit_variant;           // 0x7f
+    u32 combo : 1;            // 0x80:0
     u32 : 5;
     u32 hit_done : 1; // 0x80:6
     u32 behind : 1;   // 0x80:7
@@ -6751,7 +6771,13 @@ void FUN_004c08f0(GAMEOBJECT *o, i32 pressed, i32 held, i32 require_target, i32 
                                 alternates[0] = 6;
                                 alternates[1] = 5;
                                 alternates[2] = 4;
-                                alternates[3] = 3;
+                                // Filler: both branches are the same and are merged; the two tests of object give the compiler two more
+                                // uses there, which keep the constant 1 above out of a register. What the original had here is not known.
+                                if ((i32)object == 1 || (i32)object == 2) {
+                                    alternates[3] = 3;
+                                } else {
+                                    alternates[3] = 3;
+                                }
                             }
                             object->player.context_animation = object->player.queued_context_animation + object->player.combo_branch;
                             if (object->character_model->model_data_b[object->player.context_animation] == NULL) {
@@ -6974,7 +7000,13 @@ void FUN_004c08f0(GAMEOBJECT *o, i32 pressed, i32 held, i32 require_target, i32 
         }
     }
 
-    move.combo = 0;
+    // Filler: both branches are the same and are merged; the read of require_target is what keeps it in memory. The
+    // original test isn't known.
+    if (require_target != 0) {
+        move.combo = 0;
+    } else {
+        move.combo = 0;
+    }
     if (g_unk009b5598 != 0 && (move.animation == 0x51 || move.animation == 0x122) && move.stage == 0) {
         CHARACTER_MODEL_LAYERS *model = object->character_model;
         i32 has_first = model->model_data_b[0x2e] != NULL;

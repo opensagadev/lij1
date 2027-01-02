@@ -1334,6 +1334,122 @@ void FUN_005f3f00(GameObject_s *object, numtx_s *matrices) {
     }
 }
 
+struct KILLOBJ_s;
+typedef void (*PART_ACTION)(PART_s *part);
+typedef i32 (*PART_DRAW)(PART_s *part);
+
+struct AddPartParams {
+    numtx_s *matrix;       // 0x00
+    nuvec_s *position;     // 0x04
+    nuvec_s *velocity;     // 0x08
+    void *owner;           // 0x0c
+    void *recipient;       // 0x10
+    f32 start_radius;      // 0x14
+    f32 end_radius;        // 0x18
+    f32 gravity;           // 0x1c
+    f32 bounce;            // 0x20
+    nuhspecial_s *special; // 0x24
+    i32 part_id;           // 0x28
+    u32 flags;             // 0x2c
+    i32 pad30[(0x3c - 0x30) / 4];
+    PART_ACTION impact_fn; // 0x3c
+    i32 pad40[(0x50 - 0x40) / 4];
+    PART_ACTION stop_fn; // 0x50
+    i32 pad54[(0x58 - 0x54) / 4];
+    PART_DRAW draw_fn; // 0x58
+    i32 pad5c[(0x9c - 0x5c) / 4];
+    f32 time_step;       // 0x9c
+    u32 hostility_group; // 0xa0
+    void *lighting_data; // 0xa4
+    i32 pada8[(0xd8 - 0xa8) / 4];
+};
+
+struct KillObject005f4130 {
+    u8 pad0[0x50];
+    CharModel005f3f00 *model; // 0x50
+    CharEntry005f3f00 *entry; // 0x54
+    u8 pad58[0x530 - 0x58];
+    u8 lighting_packet[0xb80 - 0x530]; // 0x530
+    numtx_s locator_matrices[1];       // 0xb80
+    u8 padbc0[0x150c - 0xbc0];
+    i16 character_id; // 0x150c
+};
+
+extern "C" f32 FRAMETIME;
+void SetKillPartMom(nuvec_s *v);
+extern AddPartParams Default_ADDPART;
+i32 Cheats_CheckFlags(u32 flags);
+extern char ZeroRTL[];
+void PartStop_Flickerer(PART_s *part);
+i32 PartDraw_Flickerer(PART_s *part);
+void PartImpact_Brick(PART_s *part);
+PART_s *AddPart(AddPartParams *params);
+
+// from lb1 gameapi/customiser_unk.cpp
+void FUN_005f4130(KILLOBJ_s *killed, i32 a, i32 b, f32 off) {
+    i32 joint = ((i8 *)((KillObject005f4130 *)killed)->entry->config)[0x199];
+    if (((CustomiserData005f3f00 *)g_unk00936660) != NULL && joint != -1 &&
+        ((KillObject005f4130 *)killed)->model->points_of_interest[joint] != 0) {
+        i32 cat;
+        CustomiserSlot005f3f00 *slot;
+        CustResource005f3c50 *res;
+        u32 side = ((KillObject005f4130 *)killed)->character_id != ((CustomiserData005f3f00 *)g_unk00936660)->character_ids[0];
+        for (cat = 0; cat < 10; cat++) {
+            if (Hub_AnyCustomiserSlotState2()) {
+                res = &((World005f3f00 *)WORLD)->resources[cat][((CustomiserSlot005f3f00 *)Unk_005f2b40(side, 0))->pieces[cat]];
+            } else {
+                res = &((CustResource005f3c50 *)g_unk00acc9f8)[side * 10 + cat];
+            }
+            if (res != NULL && cat != 3) {
+                if (cat == 0) {
+                    slot = (CustomiserSlot005f3f00 *)Unk_005f2b40(side, 0);
+                    if (slot->has_hat == 0) {
+                        continue;
+                    }
+                    if ((((CustomiserData005f3f00 *)g_unk00936660)->piece_sets[2][slot->pieces[2]].flags & 1) != 0) {
+                        continue;
+                    }
+                    if ((((CustomiserData005f3f00 *)CustomiserMenu::g_obj0093665c.chars)->piece_sets[0][slot->pieces[0]].flags & 0x20) !=
+                        0) {
+                        continue;
+                    }
+                } else if (cat == 1) {
+                    if (((CustomiserSlot005f3f00 *)Unk_005f2b40(side, 0))->has_hat != 0) {
+                        continue;
+                    }
+                }
+                if (NuSpecialExistsFn(&res->special) != 0) {
+                    nuvec_s mom;
+                    AddPartParams p;
+                    SetKillPartMom(&mom);
+                    mom.y = mom.y + off;
+                    if (a != -1) {
+                        mom.y += 1.0;
+                    }
+                    p = Default_ADDPART;
+                    p.matrix = &((KillObject005f4130 *)killed)->locator_matrices[joint];
+                    p.velocity = &mom;
+                    p.start_radius = 0.1f;
+                    p.end_radius = 0.1f;
+                    p.gravity = -5.0f;
+                    p.special = &res->special;
+                    if (Cheats_CheckFlags(1) != 0) {
+                        p.lighting_data = ZeroRTL;
+                    } else {
+                        p.lighting_data = ((KillObject005f4130 *)killed)->lighting_packet;
+                    }
+                    p.time_step = FRAMETIME;
+                    p.flags = (b != 0 ? 0x10 : 0x400) + 0x80;
+                    p.stop_fn = PartStop_Flickerer;
+                    p.draw_fn = PartDraw_Flickerer;
+                    p.impact_fn = PartImpact_Brick;
+                    AddPart(&p);
+                }
+            }
+        }
+    }
+}
+
 struct Res005f4450;
 
 struct World006111a0 {

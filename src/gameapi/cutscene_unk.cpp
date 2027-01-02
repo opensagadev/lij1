@@ -3029,3 +3029,245 @@ void FUN_005ffd50() {
         }
     }
 }
+
+struct DOOR_s;
+extern i32 CUTCAMONLY;
+extern i32 g_unk00ace8c8;
+extern i32 g_unk00ace8f0;
+extern i32 g_unk00ace948;
+extern i32 g_unk00936d64;
+extern "C" i32 NOSOUND;
+extern "C" i32 NOMUSIC;
+extern "C" i32 SuperStory;
+extern "C" volatile i32 waiting_for_level;
+extern "C" i32 RenderHubFromCutscenePlayer;
+extern "C" LEVELDATA_s *STATUS_LDATA;
+extern "C" LEVELDATA_s *HUB_LDATA;
+extern "C" LEVELDATA_s *CREDITS_LDATA;
+extern i32 (*g_unk0091a970)(void);
+extern void (*g_unk00ace928)(CUTINFO *cut);
+extern void (*g_unk00ace92c)(void);
+extern void (*g_unk00ace930)(CUTINFO *cut);
+i32 instNuGCutSceneIsFinished(void *instance);
+void FUN_006a8e80(i32 a, i32 b, f32 f);
+void PlaySfxById(i32 sfx_id, nuvec_s *position);
+extern "C" void DebFreeAllChunksInstantly(void);
+void NeedScreenGrab(i32 needed);
+extern "C" void PauseGameCut(void);
+extern "C" void NuSound3Update(void);
+extern "C" DOOR_s *Door_FindByName(WORLDINFO_s *world, char *name);
+void FUN_005f7430(WORLDINFO_s *world, DOOR_s *door, GameObject_s *object, i32 mode);
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+
+static inline i32 instNuGCutSceneIsPlaying(struct instnugcutscene_s *cutscene) {
+    return (cutscene->flags88 & 2) != 0;
+}
+
+// from lb1 gameapi/cutscene_unk.cpp
+void CutScenes_Update(WORLDINFO_s *world, i32 paused) {
+    i32 active[32];
+    i32 i;
+    i32 stop;
+
+    if (CutScenePlayer != NULL && CutScenePlayer->active != NULL && CutStopInfo != NULL) {
+        CutScenePlayer_SetObjects(CutStopInfo);
+    }
+    g_unk00ace8d0[0] = NULL;
+    CutInstEndCount = 0;
+    g_unk00ace890 = -1;
+    CUTSTOPGAME = 0;
+    CUTCAMONLY = 0;
+    CutStopInfo = NULL;
+    g_unk00ace8fc = 0;
+    g_unk00ace8c8 = 0;
+    g_unk00ace88c = 0;
+    g_unk00ace8f0 = 0;
+    PcSetFlag009d0cd0(0);
+    if (world->cutscene_sys == NULL) {
+        return;
+    }
+    for (stop = 0; stop < ((CUTSYS *)world->cutscene_sys)->count; stop++) {
+        CUTINFO *cut = ((CUTSYS *)world->cutscene_sys)->records[stop];
+        if (cut->instance != NULL && (cut->instance->flags88 & 2) != 0) {
+            if ((cut->flags & 1) != 0) {
+                SetStopCutFlags(cut);
+                g_unk00ace8e8++;
+                goto found;
+            }
+            if ((cut->flags & 0x20) != 0) {
+                CUTCAMONLY = 1;
+            }
+        }
+    }
+    stop = -1;
+    DebrisSetRenderGroup(1);
+found:
+    g_unk00ace910 = 0;
+    for (i = 0; i < ((CUTSYS *)world->cutscene_sys)->count; i++) {
+        CUTINFO *cut = ((CUTSYS *)world->cutscene_sys)->records[i];
+        if (cut->instance != NULL) {
+            if (instNuGCutSceneIsPlaying(cut->instance)) {
+                active[i] = 1;
+                cut->instance_frame = cut->instance->current_frame;
+                cut->previous_frame += FRAMETIME;
+                if (g_unk00ace8c0 != 0 && cut->previous_frame >= 23.0f) {
+                    g_unk00ace8c0 = 0;
+                }
+                if (stop != -1 && i != stop) {
+                    cut->instance->rate = 0.0f;
+                    instNuGCutScenePause(cut->instance, 1);
+                } else {
+                    if (NOSOUND == 0 && NOMUSIC == 0 && i == stop && cut->music_handle != -1 && cut->instance->rate == 0.0f &&
+                        g_unk00ace8c0 != 0 && music_man.GetStatus(16, NULL) != 4) {
+                        cut->instance->rate = 0.0f;
+                        g_unk00ace8ec = 1;
+                    } else if (g_unk00936d8c != -1 && nuapi.frame_count < g_unk00936d8c + 5) {
+                        cut->instance->rate = 0.0f;
+                        g_unk00ace8ec = 1;
+                    } else {
+                        if (g_unk00936d8c != -1) {
+                            g_unk00936d8c = -1;
+                            music_man.ResumeTrack(16);
+                        }
+                        f32 rate = cut->frames_per_second * FRAMETIME;
+                        cut->instance->rate = rate;
+                        if (i == stop && g_unk00ace8ec != 0) {
+                            g_unk00ace8ec = 0;
+                            g_unk00ace8c0 = 0;
+                        }
+                        cut->current_frame += FRAMETIME;
+                    }
+                    instNuGCutScenePause(cut->instance, 0);
+                    if (g_unk00ace928 != NULL) {
+                        g_unk00ace928(cut);
+                    }
+                    CutSceneUpdateTextureAnimationsPrivate(cut);
+                }
+                g_unk00ace910++;
+            } else {
+                active[i] = 0;
+            }
+        }
+    }
+    FUN_006a8e80(paused, 0, 1.0f);
+    if (g_unk00ace92c != NULL) {
+        g_unk00ace92c();
+    }
+    if (paused == 0) {
+        for (i = 0; i < ((CUTSYS *)world->cutscene_sys)->count; i++) {
+            CUTINFO *cut = ((CUTSYS *)world->cutscene_sys)->records[i];
+            if (cut->instance != NULL) {
+                if (active[i] != 0 && cut->instance->rate > 0.0f) {
+                    for (i32 j = 0; j < 6; j++) {
+                        if (cut->sfx[j].id != -1 && cut->instance_frame < cut->sfx[j].frame &&
+                            cut->instance->current_frame >= cut->sfx[j].frame) {
+                            PlaySfxById(cut->sfx[j].id, (cut->sfx[j].flags & 1) != 0 ? (nuvec_s *)&cut->sfx[j].x : NULL);
+                        }
+                    }
+                    if ((cut->end_flags & 4) == 0 && cut->instance_frame < cut->stop_debris &&
+                        cut->instance->current_frame >= cut->stop_debris) {
+                        DebFreeAllChunksInstantly();
+                        cut->end_flags |= 4;
+                    }
+                }
+                if ((stop == -1 || i != stop) && active[i] != 0 && instNuGCutSceneIsFinished(cut->instance) != 0) {
+                    if (g_unk00ace930 != NULL) {
+                        g_unk00ace930(cut);
+                    }
+                    if (CutInstEndCount < 4) {
+                        struct instnugcutscene_s *instance = cut->instance;
+                        g_unk00ace8d0[CutInstEndCount] = instance;
+                        instance->flags88 |= 2;
+                        CutInstEndCount++;
+                    }
+                }
+            }
+        }
+    }
+    if (stop == -1) {
+        return;
+    }
+    CUTINFO *cut = ((CUTSYS *)world->cutscene_sys)->records[stop];
+    // Filler: the skip test of the console versions. CutScene_IsSkippable always returns 0 here, so all of it goes away, but
+    // the area it loads takes a turn in the register order. The original conditions aren't known.
+    i32 skip;
+    if (world->area == NULL) {
+        skip = 1;
+    } else if ((world->area->flags & 2) != 0) {
+        skip = 1;
+    } else {
+        skip = 0;
+    }
+    if (CutScene_IsSkippable(cut) != 0) {
+        if (skip != 0) {
+            instNuGCutScenePause(cut->instance, 1);
+        }
+    }
+    GameFog_Reset();
+    if (instNuGCutSceneIsFinished(cut->instance) == 0) {
+        return;
+    }
+    if (NewLData == NULL || WORLD->current_level == NewLData || (NewLData->flags & 0x1000000) == 0) {
+        FADETYPE type;
+        type.type = g_unk0091a970();
+        FadeSys.SetFade(type, 0);
+    }
+    if (g_unk00ace930 != NULL) {
+        g_unk00ace930(cut);
+    }
+    CutSceneResetTextureAnimationsPrivate(cut);
+    i32 goto_level = cut->goto_level;
+    if (goto_level != -1) {
+        NewLData = &LDataList[goto_level];
+        if ((NewLData->flags & 0x1000000) != 0) {
+            if (CutScenePlayer != NULL && CutScenePlayer->active != NULL) {
+                FUN_005f1d80(HUB_LDATA, -1, -1, 1);
+                RenderHubFromCutscenePlayer = 1;
+            } else if (WORLD->area != NULL && (WORLD->area->flags & 2) != 0) {
+                if (SuperStory != 0) {
+                    NewLData = STATUS_LDATA;
+                } else {
+                    NewLData = CREDITS_LDATA;
+                }
+            }
+        } else if (CutScenePlayer != NULL && CutScenePlayer->active != NULL && (NewLData->flags & 0xe0) == 0 && (cut->end_flags & 2) == 0) {
+            FUN_005f1d80(HUB_LDATA, -1, -1, 1);
+            RenderHubFromCutscenePlayer = 1;
+        }
+        if (waiting_for_level != -1) {
+            g_unk00ace908 = 1;
+            PauseGameCut();
+            music_man.PauseTrack(16);
+            NuSound3Update();
+            g_unk00936d64 = 1;
+        }
+    } else {
+        void *next = NewCutScene(NULL, (CUTSYS *)world->cutscene_sys, cut->next_cutscene);
+        if (CutScenePlayer != NULL && CutScenePlayer->active != NULL && next == NULL) {
+            FUN_005f1d80(HUB_LDATA, -1, -1, 1);
+            RenderHubFromCutscenePlayer = 1;
+        } else if ((cut->flags & 0x400) != 0) {
+            NewMode = 1;
+        } else if (cut->door_name[0] != 0) {
+            DOOR_s *door = Door_FindByName(world, cut->door_name);
+            if (door != NULL) {
+                FUN_005f7430(world, door, NULL, 1);
+            }
+        } else if ((cut->flags & 0x100) != 0) {
+            FADETYPE type = {g_unk0091a970()};
+            FadeSys.SetFade(type, 0);
+            NeedScreenGrab(1);
+            FadeSys.SetStage(1);
+            GameAudio_PlaySfx(0x36, NULL, 0, 0);
+            g_unk00ace948 = 1;
+        }
+    }
+    g_unk00ace88c = 0;
+    if (CutInstEndCount < 4) {
+        struct instnugcutscene_s *instance = cut->instance;
+        g_unk00ace8d0[CutInstEndCount] = instance;
+        instance->flags88 |= 2;
+        g_unk00ace890 = CutInstEndCount;
+        CutInstEndCount++;
+    }
+}
