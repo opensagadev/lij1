@@ -1500,7 +1500,7 @@ struct GAMECHARACTERDATA_s {
 };
 
 // from lb1 batman/unk_0041d1c0.cpp
-static void InitCreatureModelFlags(GameObject_s *obj) {
+static __declspec(noinline) void InitCreatureModelFlags(GameObject_s *obj) {
     if ((((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)obj->p54)->game_character)->flags13c & 0x8000) != 0) {
         obj->flags1f8 |= 0x20000;
     } else {
@@ -5223,6 +5223,273 @@ extern "C" void SetPlayerGroupPosition(f32 x, f32 y, f32 z) {
     }
 }
 
+struct Config_00423a50 {
+    u8 pad0[0xa0];
+    f32 viewrange;      // 0xa0
+    f32 heardistance;   // 0xa4
+    f32 max_viewheight; // 0xa8
+    f32 min_viewheight; // 0xac
+    u8 padb0[0xdc - 0xb0];
+    nuvec_s weapon_offset; // 0xdc
+    f32 weapon_scale;      // 0xe8
+    u8 padec[0xf0 - 0xec];
+    u32 abilities; // 0xf0
+    u8 padf4[0xf8 - 0xf4];
+    u32 flagsf8; // 0xf8
+    u8 padfc[0x108 - 0xfc];
+    u32 layer_mask; // 0x108
+    u8 pad10c[0x17d - 0x10c];
+    u8 shield_hit_points; // 0x17d
+};
+
+struct Character_00423a50 { // size 0x48
+    u8 pad0[0x4];
+    u32 model_flags; // 0x4
+    u8 pad8[0x24 - 0x8];
+    Config_00423a50 *game_character; // 0x24
+    u8 pad28[0x48 - 0x28];
+};
+
+struct Model_00423a50 { // size 0x6c
+    u8 pad0[0x6c];
+};
+
+struct CharSys_00423a50 {
+    u8 pad0[0x18];
+    Model_00423a50 *models;        // 0x18
+    i16 *playermodelids;           // 0x1c
+    Character_00423a50 *char_data; // 0x20
+};
+
+struct World_00423a50 {
+    u8 pad0[0x138];
+    struct APIDEBRISSYS_s *debris_sys; // 0x138
+};
+
+struct AiPath_00423a50 { // size 0x1c
+    u32 d[7];
+};
+
+struct Object_00423a50 {
+    u8 pad0[0x8];
+    u8 anim_packet[0x48];          // 0x8
+    Model_00423a50 *model;         // 0x50
+    Character_00423a50 *character; // 0x54
+    u8 pad58[0x68 - 0x58];
+    nuvec_s velocity; // 0x68
+    u8 pad74[0x80 - 0x74];
+    nuvec_s collision_position; // 0x80
+    u8 pad8c[0x1fc - 0x8c];
+
+    struct {
+        u32 : 13;
+        u32 b1fc_13 : 1;
+    }; // 0x1fc
+
+    u8 pad200[0x230 - 0x200];
+    f32 view_distance;   // 0x230
+    f32 hear_distance;   // 0x234
+    f32 max_view_height; // 0x238
+    f32 min_view_height; // 0x23c
+    u8 pad240[0x3cc - 0x240];
+    u8 route;      // 0x3cc
+    u8 next_route; // 0x3cd
+    u8 pad3ce[0x3e8 - 0x3ce];
+    AiPath_00423a50 path; // 0x3e8
+    u8 pad404[0x490 - 0x404];
+    i32 u490; // 0x490
+    u8 pad494[0x9c5 - 0x494];
+    i8 context; // 0x9c5
+    u8 pad9c6[0x9e0 - 0x9c6];
+    u8 mini_anim_packet[0x112c - 0x9e0]; // 0x9e0
+    void *suit;                          // 0x112c
+    u8 pad1130[0x1144 - 0x1130];
+    void *last_takeover; // 0x1144
+    u8 pad1148[0x118c - 0x1148];
+    f32 ground_contact_grace_timer; // 0x118c
+    u8 pad1190[0x11a4 - 0x1190];
+    f32 weapon_blend; // 0x11a4
+    u8 pad11a8[0x11c8 - 0x11a8];
+    f32 f11c8; // 0x11c8
+    u8 pad11cc[0x11f4 - 0x11cc];
+    f32 toggle_hold_time; // 0x11f4
+    u8 pad11f8[0x1280 - 0x11f8];
+    i16 movement_lean_angle; // 0x1280
+    u8 pad1282[0x1288 - 0x1282];
+    u32 flags1288; // 0x1288
+    u8 pad128c[0x1299 - 0x128c];
+    u8 weapon_state; // 0x1299
+    u8 pad129a[0x129d - 0x129a];
+    u8 shield_hitpoints; // 0x129d
+    u8 shield_state;     // 0x129e
+    u8 pad129f[0x1364 - 0x129f];
+    f32 f1364; // 0x1364
+    f32 f1368; // 0x1368
+    u8 pad136c[0x1374 - 0x136c];
+
+    union {
+        u32 flags1374;
+
+        struct {
+            u32 : 23;
+            u32 b1374_23 : 1;
+        };
+    }; // 0x1374
+
+    struct {
+        u32 : 12;
+        u32 b1378_12 : 1;
+    }; // 0x1378
+
+    u8 pad137c[0x138c - 0x137c];
+    i32 u138c; // 0x138c
+    u8 pad1390[0x13a0 - 0x1390];
+    i32 doomed_escape_locator; // 0x13a0
+    u8 pad13a4[0x1490 - 0x13a4];
+    f32 f1490; // 0x1490
+    u8 pad1494[0x14e8 - 0x1494];
+    u32 layer_mask; // 0x14e8
+    u8 pad14ec[0x150c - 0x14ec];
+    i16 character_id; // 0x150c
+    u8 pad150e[0x1522 - 0x150e];
+    u8 hitpoints;  // 0x1522
+    i8 current_hp; // 0x1523
+    u8 pad1524[0x152e - 0x1524];
+    i16 safe_platform_id; // 0x152e
+    u8 pad1530[0x1584 - 0x1530];
+    nuvec_s weapon_offset; // 0x1584
+    f32 weapon_scale;      // 0x1590
+};
+
+void Shards_HandleLostObj(WORLDINFO_s *world, GameObject_s *object);
+i32 AddGameDebris(APIDEBRISSYS_s *system, i32 type, nuvec_s *position);
+extern "C" void DestroySnakeBody(GameObject_s *object);
+char *Unk_FindItemByIds(i32 id);
+void InitPartyCharacterScript(GameObject_s *object, i32 flag);
+void FUN_005d9300(GameObject_s *object, i32 current);
+i32 FUN_005df9d0(GameObject_s *object, i32 flag);
+void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, u64 mask, i32 e);
+
+// from lb1 batman/unk_0041d1c0.cpp
+extern "C" i32 NewPlayerCharacter(GAMEOBJECT *object, i32 id, i32 old_id, i32 unused) {
+    nuvec_s velocity;
+    AiPath_00423a50 path;
+    i32 saved_locator;
+    i32 saved_frame_state;
+    u32 saved_ai_flag;
+    u32 lean_enabled;
+    u32 saved_flag;
+    i32 lean;
+    i32 context;
+    i32 health;
+    i32 hitpoints;
+    u8 route;
+    u8 next_route;
+    i32 on_surface;
+    i32 saved_frame;
+    i32 saved_platform;
+    if (id == old_id || id < 0 || id >= CHARCOUNT || ((CharSys_00423a50 *)apicharsys)->playermodelids[id] == -1) {
+        return 0;
+    }
+    Shards_HandleLostObj((WORLDINFO_s *)WORLD, (GameObject_s *)object);
+    if (VehicleArea == 0) {
+        AddGameDebris(((World_00423a50 *)WORLD)->debris_sys, 0x5f, &((Object_00423a50 *)object)->collision_position);
+    }
+    context = ((Object_00423a50 *)object)->context;
+    lean = ((Object_00423a50 *)object)->movement_lean_angle;
+    lean_enabled = ((Object_00423a50 *)object)->character->model_flags & 0x2000;
+    DestroySnakeBody((GameObject_s *)object);
+    ((Object_00423a50 *)object)->character_id = (i16)id;
+    ((Object_00423a50 *)object)->model = &((CharSys_00423a50 *)apicharsys)->models[((CharSys_00423a50 *)apicharsys)->playermodelids[id]];
+    ((Object_00423a50 *)object)->character = &((CharSys_00423a50 *)apicharsys)->char_data[id];
+    velocity = ((Object_00423a50 *)object)->velocity;
+    health = ((Object_00423a50 *)object)->current_hp;
+    hitpoints = ((Object_00423a50 *)object)->hitpoints;
+    saved_flag = ((Object_00423a50 *)object)->b1fc_13;
+    saved_platform = ((Object_00423a50 *)object)->safe_platform_id;
+    ((Object_00423a50 *)object)->last_takeover = NULL;
+    ((Object_00423a50 *)object)->suit = Unk_FindItemByIds(id);
+    ((Object_00423a50 *)object)->b1378_12 = ((Object_00423a50 *)object)->character->game_character->abilities >> 17;
+    ((Object_00423a50 *)object)->weapon_offset = ((Object_00423a50 *)object)->character->game_character->weapon_offset;
+    ((Object_00423a50 *)object)->weapon_scale = ((Object_00423a50 *)object)->character->game_character->weapon_scale;
+    saved_ai_flag = ((Object_00423a50 *)object)->b1374_23;
+    saved_locator = ((Object_00423a50 *)object)->doomed_escape_locator;
+    route = ((Object_00423a50 *)object)->route;
+    next_route = ((Object_00423a50 *)object)->next_route;
+    path = ((Object_00423a50 *)object)->path;
+    saved_frame_state = ((Object_00423a50 *)object)->u138c;
+    saved_frame = ((Object_00423a50 *)object)->u490;
+    InitPlayerAI((GameObject_s *)object);
+    InitPartyCharacterScript((GameObject_s *)object, 1);
+    ((void (*)(GameObject_s *, i32, i32, i32, u64))PlayerItems_RemoveItems)((GameObject_s *)object, 1, 0, 1, 0);
+    FUN_005d9300((GameObject_s *)object, 0);
+    if (saved_platform != -1) {
+        ((Object_00423a50 *)object)->safe_platform_id = (i16)saved_platform;
+    }
+    ((Object_00423a50 *)object)->f1490 = 1.0f;
+    ((Object_00423a50 *)object)->b1374_23 = saved_ai_flag;
+    ((Object_00423a50 *)object)->doomed_escape_locator = saved_locator;
+    ((Object_00423a50 *)object)->route = route;
+    ((Object_00423a50 *)object)->next_route = next_route;
+    ((Object_00423a50 *)object)->path = path;
+    ((Object_00423a50 *)object)->u138c = saved_frame_state;
+    ((Object_00423a50 *)object)->u490 = saved_frame;
+    ((Object_00423a50 *)object)->layer_mask = ((Object_00423a50 *)object)->character->game_character->layer_mask;
+    ((Object_00423a50 *)object)->shield_hitpoints = ((Object_00423a50 *)object)->character->game_character->shield_hit_points;
+    ((Object_00423a50 *)object)->shield_state = 4;
+    Player_ClearContext((GAMEOBJECT *)object, 1);
+    ResetPlayerMoves((GameObject_s *)object);
+    SetGameObjectCharacterData((GAMEOBJECT *)object);
+    ResetAnimPacket((ANIMPACKET *)((Object_00423a50 *)object)->anim_packet, -1);
+    Player_ResetContexts((GameObject_s *)object);
+    GetTopBot((GameObject_s *)object);
+    GameObjectDimensions((GameObject_s *)object);
+    ((Object_00423a50 *)object)->f11c8 = 2.0f;
+    ((Object_00423a50 *)object)->toggle_hold_time = TOGGLEHOLDTIME;
+    ((Object_00423a50 *)object)->flags1374 |= 0x200;
+    InitSurfaceInfo((GameObject_s *)object);
+    on_surface = SetObjOnSurface((GameObject_s *)object, 1);
+    FUN_00484090((GameObject_s *)object);
+    FUN_0040e910((GameObject_s *)object);
+    ((Object_00423a50 *)object)->f1364 = 0.0f;
+    ((Object_00423a50 *)object)->f1368 = 0.0f;
+    ((Object_00423a50 *)object)->flags1374 &= 0xffdfffff;
+    ((Object_00423a50 *)object)->b1fc_13 = saved_flag;
+    ((Object_00423a50 *)object)->current_hp = (i8)health;
+    ((Object_00423a50 *)object)->hitpoints = (u8)hitpoints;
+    ResetMiniAnimPacket((MINIANIMPACKET *)((Object_00423a50 *)object)->mini_anim_packet, -1);
+    ((Object_00423a50 *)object)->weapon_blend = (((Object_00423a50 *)object)->flags1288 & 0x40000) != 0 ? 1.0 : 0.0;
+    ((Object_00423a50 *)object)->weapon_state = 0;
+    if (on_surface == 0) {
+        ((Object_00423a50 *)object)->velocity.y = velocity.y;
+    } else {
+        ((Object_00423a50 *)object)->ground_contact_grace_timer = 0.2f;
+    }
+    if (context == 0x33 && FUN_005df9d0((GameObject_s *)object, 0) != 0) {
+        ((Object_00423a50 *)object)->velocity.x = velocity.x;
+        ((Object_00423a50 *)object)->velocity.z = velocity.z;
+    }
+    if (((Object_00423a50 *)object)->velocity.y == 0.0f) {
+        ((Object_00423a50 *)object)->velocity.y = -0.1f;
+    }
+    if (lean_enabled != 0 && (((Object_00423a50 *)object)->character->model_flags & 0x2000) != 0) {
+        ((Object_00423a50 *)object)->movement_lean_angle = (i16)lean;
+    }
+    ((Object_00423a50 *)object)->view_distance =
+        ((CharSys_00423a50 *)apicharsys)->char_data[((Object_00423a50 *)object)->character_id].game_character->viewrange;
+    ((Object_00423a50 *)object)->hear_distance =
+        ((CharSys_00423a50 *)apicharsys)->char_data[((Object_00423a50 *)object)->character_id].game_character->heardistance;
+    ((Object_00423a50 *)object)->max_view_height =
+        ((CharSys_00423a50 *)apicharsys)->char_data[((Object_00423a50 *)object)->character_id].game_character->max_viewheight;
+    ((Object_00423a50 *)object)->min_view_height =
+        ((CharSys_00423a50 *)apicharsys)->char_data[((Object_00423a50 *)object)->character_id].game_character->min_viewheight;
+    if ((((Object_00423a50 *)object)->character->game_character->flagsf8 & 0x40) != 0) {
+        FUN_004229a0((char *)object);
+    }
+    InitCreatureModelFlags((GameObject_s *)object);
+    return 1;
+}
+
 struct ResetConfig_00424010 {
     u8 pad0[0x16e - 0x0];
     i16 default_items[5]; // 0x16e
@@ -5535,6 +5802,234 @@ void ResetAICreatures(AISYS *system) {
         }
         object->ai_packet.reset_mode = AIPACKET_RESET_DISABLED;
     }
+}
+
+struct InitConfig_004248b0 {
+    u8 pad0[0xdc - 0x0];
+    nuvec_s weapon_offset; // 0xdc
+    f32 weapon_scale;      // 0xe8
+    u8 padec[0xf0 - 0xec];
+    u32 abilities; // 0xf0
+    u8 padf4[0xf8 - 0xf4];
+    u32 flagsf8; // 0xf8
+    u8 padfc[0x108 - 0xfc];
+    u32 layer_mask; // 0x108
+    u8 pad10c[0x17c - 0x10c];
+    u8 hit_points;        // 0x17c
+    u8 shield_hit_points; // 0x17d
+};
+
+struct InitCharacter_004248b0 {
+    u8 pad0[0x24 - 0x0];
+    InitConfig_004248b0 *game_character; // 0x24
+    u8 pad28[0x48 - 0x28];
+};
+
+struct InitModel_004248b0 {
+    u8 pad0[0xc - 0x0];
+    void **animations; // 0xc
+    u8 pad10[0x6c - 0x10];
+};
+
+struct InitCharSys_004248b0 {
+    u8 pad0[0x18 - 0x0];
+    InitModel_004248b0 *models;        // 0x18
+    i16 *playermodelids;               // 0x1c
+    InitCharacter_004248b0 *char_data; // 0x20
+};
+
+struct InitLevel_004248b0 {
+    u8 pad0[0x64 - 0x0];
+    u32 flags; // 0x64
+};
+
+struct InitWorld_004248b0 {
+    u8 pad0[0x12c - 0x0];
+    InitLevel_004248b0 *current_level; // 0x12c
+    u8 pad130[0x2ac4 - 0x130];
+    void *rtl_set; // 0x2ac4
+};
+
+struct InitObject_004248b0 {
+    u8 pad0[0x8 - 0x0];
+    ANIMPACKET_s anim_packet;          // 0x8
+    InitModel_004248b0 *model;         // 0x50
+    InitCharacter_004248b0 *character; // 0x54
+    u8 pad58[0x5c - 0x58];
+    nuvec_s position; // 0x5c
+    u8 pad68[0x80 - 0x68];
+    nuvec_s collision_position; // 0x80
+    nuvec_s previous_position;  // 0x8c
+    nuvec_s snapped_position;   // 0x98
+    u8 pada4[0x1b4 - 0xa4];
+    nuvec_s last_safe_position; // 0x1b4
+    u8 pad1c0[0x1dc - 0x1c0];
+    f32 radius; // 0x1dc
+    u8 pad1e0[0x1f8 - 0x1e0];
+    u32 flags1f8; // 0x1f8
+    u8 pad1fc[0x200 - 0x1fc];
+    nuvec_s v200; // 0x200
+    u8 pad20c[0x24c - 0x20c];
+    i8 player_index; // 0x24c
+    u8 pad24d[0x3b0 - 0x24d];
+    f32 mover_height; // 0x3b0
+    u8 pad3b4[0x3c8 - 0x3b4];
+    u8 b3c8; // 0x3c8
+    u8 pad3c9[0x530 - 0x3c9];
+    u8 lighting_packet[0x10]; // 0x530
+    u8 pad540[0x8c8 - 0x540];
+
+    union {
+        u8 player[0x9f8]; // 0x8c8
+
+        struct {
+            u8 pad8c8[0x9d7 - 0x8c8];
+            i8 b9d7; // 0x9d7
+            u8 pad9d8[0xa08 - 0x9d8];
+            char link[0x1114 - 0xa08]; // 0xa08
+            GAMEPAD_s *pad;            // 0x1114
+            u8 pad1118[0x112c - 0x1118];
+            void *suit; // 0x112c
+            u8 pad1130[0x129d - 0x1130];
+            u8 shield_hitpoints; // 0x129d
+            u8 shield_state;     // 0x129e
+        };
+    };
+
+    u8 pad12c0[0x1378 - 0x12c0];
+
+    union {
+        u32 flags1378;
+
+        struct {
+            u32 : 12;
+            u32 b1378_12 : 1;
+        };
+    }; // 0x1378
+
+    u8 pad137c[0x14a4 - 0x137c];
+    f32 death_delay; // 0x14a4
+    u8 pad14a8[0x14e8 - 0x14a8];
+    u32 layer_mask; // 0x14e8
+    u8 pad14ec[0x150c - 0x14ec];
+    i16 character_id; // 0x150c
+    u8 pad150e[0x1518 - 0x150e];
+    i16 platform_id; // 0x1518
+    u8 pad151a[0x1522 - 0x151a];
+    u8 hitpoints;  // 0x1522
+    u8 current_hp; // 0x1523
+    u8 pad1524[0x1560 - 0x1524];
+    nuvec_s saved_position; // 0x1560
+    u8 pad156c[0x1584 - 0x156c];
+    nuvec_s weapon_offset; // 0x1584
+    f32 weapon_scale;      // 0x1590
+    u8 pad1594[0x1598 - 0x1594];
+    i16 idle_animation; // 0x1598
+    u8 pad159a[0x15b0 - 0x159a];
+};
+
+struct ANIMPACKET_s;
+struct RTL_DATA;
+extern "C" GAMEPAD_s *GamePad_Allocate(void);
+void FUN_004c3e70(GameObject_s *object);
+void FUN_00420080(GameObject_s *object, i32 a);
+void FUN_00613220(void *position, void *packet, void *set);
+void FUN_005d5410(char *link);
+extern i16 g_unk00908a64;
+extern f32 g_unk009092c0;
+extern i32 g_unk0099571c;
+
+// from lb1 batman/unk_0041d1c0.cpp
+extern "C" i32 InitCreature(GAMEOBJECT *object, i32 id, i32 parameter) {
+    nuvec_s start;
+    void **animations;
+    GAMEPAD_s *pad;
+    i32 animation;
+    g_unk0099571c = 0;
+    if (id < 0) {
+        return 0;
+    }
+    if (id >= 0x154) {
+        return 0;
+    }
+    if (((InitCharSys_004248b0 *)apicharsys)->playermodelids[id] == -1) {
+        return 0;
+    }
+    ((InitObject_004248b0 *)object)->character = &((InitCharSys_004248b0 *)apicharsys)->char_data[id];
+    ((InitObject_004248b0 *)object)->layer_mask = ((InitObject_004248b0 *)object)->character->game_character->layer_mask;
+    ((InitObject_004248b0 *)object)->flags1f8 = 0;
+    ((InitObject_004248b0 *)object)->platform_id = -1;
+    memset(((InitObject_004248b0 *)object)->player, 0, sizeof(((InitObject_004248b0 *)object)->player));
+    ((InitObject_004248b0 *)object)->player_index = -1;
+    ((InitObject_004248b0 *)object)->b9d7 = -1;
+    start = *Player_StartPos((GAMEOBJECT *)object);
+    ((InitObject_004248b0 *)object)->flags1f8 |= 2;
+    if (parameter != 0) {
+        ((InitObject_004248b0 *)object)->flags1f8 |= 0x4000;
+    }
+    if ((((InitWorld_004248b0 *)WORLD)->current_level->flags & 0x40000) == 0) {
+        ((InitObject_004248b0 *)object)->flags1f8 |= 0x40;
+    }
+    pad = GamePad_Allocate();
+    ((InitObject_004248b0 *)object)->pad = pad;
+    pad->input_mode = 1;
+    ((InitObject_004248b0 *)object)->current_hp = ((InitObject_004248b0 *)object)->hitpoints =
+        ((InitObject_004248b0 *)object)->character->game_character->hit_points;
+    FUN_004c3e70((GameObject_s *)object);
+    FUN_0041aac0((GameObject_s *)object, ((InitObject_004248b0 *)object)->character);
+    ((InitObject_004248b0 *)object)->v200 = v000;
+    ((InitObject_004248b0 *)object)->shield_hitpoints = ((InitObject_004248b0 *)object)->character->game_character->shield_hit_points;
+    ((InitObject_004248b0 *)object)->shield_state = 4;
+    ((InitObject_004248b0 *)object)->character_id = (i16)id;
+    ((InitObject_004248b0 *)object)->model =
+        &((InitCharSys_004248b0 *)apicharsys)->models[((InitCharSys_004248b0 *)apicharsys)->playermodelids[id]];
+    ((InitObject_004248b0 *)object)->suit = Unk_FindItemByIds((i16)id);
+    ((InitObject_004248b0 *)object)->b3c8 = 0xff;
+    SetGameObjectCharacterData((GAMEOBJECT *)object);
+    ((InitObject_004248b0 *)object)->death_delay = 0.5f;
+    ((InitObject_004248b0 *)object)->previous_position = start;
+    ((InitObject_004248b0 *)object)->position = start;
+    ((InitObject_004248b0 *)object)->snapped_position = start;
+    ((InitObject_004248b0 *)object)->collision_position = start;
+    GetTopBot((GAMEOBJECT *)object);
+    GameObjectDimensions((GAMEOBJECT *)object);
+    FUN_00420080((GameObject_s *)object, 1);
+    ((InitObject_004248b0 *)object)->anim_packet.animation_index = ((InitObject_004248b0 *)object)->idle_animation;
+    if (((InitObject_004248b0 *)object)->model != NULL) {
+        animations = ((InitObject_004248b0 *)object)->model->animations;
+        if (animations[((InitObject_004248b0 *)object)->anim_packet.animation_index] == NULL) {
+            for (animation = 0; animation < 0x1ef; ++animation, ++animations) {
+                if (*animations != NULL) {
+                    break;
+                }
+            }
+            if (animation < 0x1ef) {
+                ((InitObject_004248b0 *)object)->anim_packet.animation_index = (i16)animation;
+            }
+        }
+    }
+    ResetAnimPacket((ANIMPACKET *)&((InitObject_004248b0 *)object)->anim_packet,
+                    ((InitObject_004248b0 *)object)->anim_packet.animation_index);
+    ResetCharacterIdle((GAMEOBJECT *)object, 2, ((InitObject_004248b0 *)object)->idle_animation);
+    FUN_00613220(&((InitObject_004248b0 *)object)->position, ((InitObject_004248b0 *)object)->lighting_packet,
+                 ((InitWorld_004248b0 *)WORLD)->rtl_set);
+    if (((InitObject_004248b0 *)object)->character_id == g_unk00908a64) {
+        ((InitObject_004248b0 *)object)->mover_height = ((InitObject_004248b0 *)object)->radius + 0.3f;
+    } else {
+        ((InitObject_004248b0 *)object)->mover_height = ((InitObject_004248b0 *)object)->radius + g_unk009092c0;
+    }
+    GameObjectOrigin((GAMEOBJECT *)object);
+    ((InitObject_004248b0 *)object)->last_safe_position = ((InitObject_004248b0 *)object)->position;
+    ((InitObject_004248b0 *)object)->saved_position = ((InitObject_004248b0 *)object)->position;
+    ((InitObject_004248b0 *)object)->b1378_12 = ((InitObject_004248b0 *)object)->character->game_character->abilities >> 17;
+    ((InitObject_004248b0 *)object)->weapon_offset = ((InitObject_004248b0 *)object)->character->game_character->weapon_offset;
+    ((InitObject_004248b0 *)object)->weapon_scale = ((InitObject_004248b0 *)object)->character->game_character->weapon_scale;
+    if (((InitObject_004248b0 *)object)->character->game_character->flagsf8 & 0x40) {
+        FUN_004229a0((char *)object);
+    }
+    InitCreatureModelFlags((GameObject_s *)object);
+    FUN_005d5410(((InitObject_004248b0 *)object)->link);
+    return 1;
 }
 
 struct ModelConfig_00424ce0 {

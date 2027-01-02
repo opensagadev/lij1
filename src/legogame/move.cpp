@@ -139,18 +139,18 @@ f32 g_unk00916760 = 0.1f;
 f32 g_unk00916764 = 0.01f;
 f32 g_unk00916768 = 0.1f;
 f32 g_unk0091676c = 1.2f;
-f32 g_unk00916770 = 5.0f;
-f32 g_unk00916774 = 15.0f;
-f32 g_unk00916778 = 25.0f;
-f32 g_unk0091677c = 35.0f;
-f32 g_unk00916780 = 0.5f;
-f32 g_unk00916784 = 0.25f;
-f32 g_unk00916788 = 8.0f;
-f32 g_unk0091678c = 1.0f;
+static f32 g_unk00916770 = 5.0f;
+static f32 g_unk00916774 = 15.0f;
+static f32 g_unk00916778 = 25.0f;
+static f32 g_unk0091677c = 35.0f;
+static f32 g_unk00916780 = 0.5f;
+static f32 g_unk00916784 = 0.25f;
+static f32 g_unk00916788 = 8.0f;
+static f32 g_unk0091678c = 1.0f;
 f32 g_unk00916790 = 1.0f;
 f32 g_unk00916794 = -35.0f;
 
-nuvec_s g_unk00916798 = {0.2f, 0.0f, 0.2f};
+static nuvec_s g_unk00916798 = {0.2f, 0.0f, 0.2f};
 f32 g_unk00917ebc = 0.2f;
 f32 g_unk009180c8 = 0.2f;
 f32 g_unk009180cc = -0.25f;
@@ -7636,12 +7636,12 @@ static void FUN_004c3850(GAMEOBJECT *object) {
         nuvec_s position;
         nuvec_s delta;
         GAMEOBJECT *target;
+        f32 amount;
         if (object->player.character_context == 0x1b && (object->player.flags_e20 & 0x100) != 0 &&
             (object->player.flags_e20 & 0x400) == 0 && (target = object->player.force_target) != 0) {
-            f32 radius;
             rtlDynamicEnable(object->player.dynamic_light_id, 1);
-            radius = (f32)(NuVecDist(&target->collision_position, &object->collision_position, &delta) * 0.5);
-            rtlDynamicSetRadii(object->player.dynamic_light_id, radius, (f32)(radius + 0.5));
+            amount = (f32)(NuVecDist(&target->collision_position, &object->collision_position, &delta) * 0.5);
+            rtlDynamicSetRadii(object->player.dynamic_light_id, amount, (f32)(amount + 0.5));
             colour.x = 0.0f;
             colour.y = qrand() < 0x8000 ? 2.0f : 0.25f;
             colour.z = colour.y;
@@ -7653,8 +7653,6 @@ static void FUN_004c3850(GAMEOBJECT *object) {
         } else if (object->player.weapon_scale > 0.0f && object->player.sabre_flags != 0) {
             i32 i;
             i32 point_count;
-            f32 radius;
-            f32 brightness;
             f32 blend;
             i32 blade;
             position = v000;
@@ -7684,9 +7682,9 @@ static void FUN_004c3850(GAMEOBJECT *object) {
             }
             NuVecScale(&position, &position, 1.0f / point_count);
             rtlDynamicEnable(object->player.dynamic_light_id, 1);
-            radius = (f32)(object->player.sabre_collision_radius * 3.0 * object->player.weapon_scale * object->origin_scale);
-            rtlDynamicSetRadii(object->player.dynamic_light_id, (f32)(radius + 0.25), (f32)(radius + 0.5));
-            brightness = qrand() < 0x8000 ? 0.003921569f : 0.007843138f;
+            amount = (f32)(object->player.sabre_collision_radius * 3.0 * object->player.weapon_scale * object->origin_scale);
+            rtlDynamicSetRadii(object->player.dynamic_light_id, (f32)(amount + 0.25), (f32)(amount + 0.5));
+            amount = qrand() < 0x8000 ? 0.003921569f : 0.007843138f;
             blade = -1;
             if (object->player_index != -1 && Cheat_IsOn(&g_unk009099e8[CHEAT_DARKSIDE])) {
                 blade = 0;
@@ -7704,16 +7702,16 @@ static void FUN_004c3850(GAMEOBJECT *object) {
                 colour.x = (end_colour.x - colour.x) * blend + colour.x;
                 colour.y = (end_colour.y - colour.y) * blend + colour.y;
                 colour.z = (end_colour.z - colour.z) * blend + colour.z;
-                colour.x = colour.x * brightness;
-                colour.y = colour.y * brightness;
-                colour.z = colour.z * brightness;
+                colour.x = colour.x * amount;
+                colour.y = colour.y * amount;
+                colour.z = colour.z * amount;
             } else {
                 blade = object->character_data->game_character->blade_colour;
             }
             if (blade != -1) {
-                colour.x = BladeTab[blade].colour[0] * brightness;
-                colour.y = BladeTab[blade].colour[1] * brightness;
-                colour.z = BladeTab[blade].colour[2] * brightness;
+                colour.x = BladeTab[blade].colour[0] * amount;
+                colour.y = BladeTab[blade].colour[1] * amount;
+                colour.z = BladeTab[blade].colour[2] * amount;
             }
             rtlDynamicSetColours(object->player.dynamic_light_id, &colour, 0);
             rtlDynamicSetColours(object->player.dynamic_light_id, &colour, 0);
@@ -13293,6 +13291,608 @@ void FUN_004d1050(GAMEOBJECT *object) {
     }
     object->player.secondary_lean_angle = SeekRot(object->player.secondary_lean_angle, lean, 5.0f);
     FUN_005c3fb0(WORLD, (GameObject_s *)object);
+}
+
+struct TUBE_s;
+struct Unk5e5570Obj;
+struct Obj00631e50;
+
+/* the vehicle bits of a player object that the shared struct leaves unnamed */
+struct VehicleMoveView {
+    char pad0[0x128c];
+    u32 : 25;
+    u32 dust_kicked : 1; // 0x128c:25 (the debris of the ridden vehicle's start was made)
+    u32 : 6;
+    char pad1290[0x12b8 - 0x1290];
+    f32 turn_blend; // 0x12b8
+    char pad12bc[0x159a - 0x12bc];
+    i16 back_animation;    // 0x159a
+    i16 side_animation;    // 0x159c
+    i16 forward_animation; // 0x159e
+};
+
+extern AREADATA_s *g_unk009c3cd4;
+extern level_data_s *g_unk009c3a9c;
+extern level_data_s *g_unk009c3b60;
+extern level_data_s *g_unk009c3b64;
+extern level_data_s *g_unk009c3b68;
+extern i32 g_unk00933174;
+extern f32 g_unk00939a04;
+extern f32 g_unk00ac16a0;
+extern f32 g_unk009c4628;
+extern i16 id_wookieflyer;
+extern i16 id_speeder_land;
+extern i16 id_UBOATCANNON;
+u64 PlayerItems_GetAllCarriedItemFlags(GAMEOBJECT *object);
+i32 Unk_00631e50(Obj00631e50 *o);
+TUBE_s *FUN_005c7e40(WORLDINFO_s *world, Unk5e5570Obj *object, i32 mode);
+
+// from lsw2 legogame/move.cpp
+void FUN_004d4b30(GAMEOBJECT *object) {
+    GAMEPAD *pad = object->player.pad;
+    GAMEOBJECT *operator_object = object;
+    i32 inside = 0;
+    i32 lean = 0;
+    i32 stopped = 0;
+    i32 ridden = 0;
+    i32 ride_moves = 0;
+    i32 in_tube;
+    u16 narrow_angle;
+    u16 input_angle;
+    f32 desired_speed;
+    f32 turn_scale;
+    f32 speed = 0.0f;
+    f32 rate;
+    f32 blend;
+    f32 scale;
+    nuvec_s seek_rates;
+    nuvec_s position;
+    nuvec_s start;
+    nuvec_s end;
+    nuvec_s separation;
+    nuvec_s delta;
+
+    if ((*(u32 *)object->character_data->game_character->flags_098 & 0x20000) != 0 && object->player.takeover_source != NULL) {
+        if ((PlayerItems_GetAllCarriedItemFlags(object->player.takeover_source) & 0x40) != 0) {
+            Unk_005d8120((u8 *)object->player.takeover_source, 0x40, 0, 1, 0);
+            if (object->player.pad->input_magnitude > 0.0f) {
+                object->player.takeover_source->player.context_animation = 0x126;
+                if (StartupGameFlag0 != 0 && object->player_controlled) {
+                    Hint_SetComplete(900);
+                }
+            } else {
+                object->player.takeover_source->player.context_animation = 0x170;
+            }
+            ridden = 1;
+            ride_moves = Unk_00631e50((Obj00631e50 *)object->player.takeover_source);
+        } else {
+            stopped = 1;
+            object->player.takeover_source->player.context_animation = 0x147;
+        }
+        if (object->character_model->model_data_b[object->player.takeover_source->player.context_animation] == NULL) {
+            object->player.context_animation = 0x6c;
+        }
+    }
+    if (object->id == id_speeder_land && WORLD->current_level == g_unk009c3a9c && NuSpecialExistsFn(&LevHSpecial[0])) {
+        nuvec_s *draw_position = NuSpecialGetDrawPos(&LevHSpecial[0]);
+        NuVecXZDistSqr(draw_position, &object->collision_position, &delta);
+    }
+    if (object->id == id_wookieflyer && object->player.character_context == 0x17) {
+        ApplyGravity(object, NULL, 0.0f, 10.0f, NULL);
+    }
+    object->player.flags_e20 &= ~0x20000000;
+    narrow_angle = (object->player.in_narrow_socket = FUN_00597ba0((GameObject_s *)object, WORLD->sock_sys, WORLD->level_idx))
+                       ? object->sock_heading
+                       : 0;
+    if (object->player.character_context != 0x2a) {
+        object->player.flags_e24 &= ~4;
+    }
+    object->player.previous_block_animation = -1;
+    if (object->player.delayed_turn_timer > 0.0f && object->player.character_context != 0x2a && object->player.character_context != 0x36 &&
+        object->player.character_context != 0x3a) {
+        object->player.delayed_turn_timer -= FRAMETIME;
+    }
+    if (g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c && object->player_controlled &&
+        FUN_005c7e40(WORLD, (Unk5e5570Obj *)object, 1) != NULL) {
+        in_tube = 1;
+        NewRumble((nupad_s *)object->player.pad->bound_pad, qrand() * 1.5259021893143654e-05, 0);
+    } else {
+        in_tube = 0;
+    }
+    Techno_FindOperator(object, &pad, &operator_object);
+    if (g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c) {
+        desired_speed = pad->input_magnitude / operator_object->character_data->game_character->run_speed * g_unk0091677c;
+    } else {
+        desired_speed = pad->input_magnitude / operator_object->character_data->game_character->run_speed *
+                        object->character_data->game_character->run_speed;
+    }
+    if ((pad->buttons_held & g_unk00933174) != 0) {
+        desired_speed += UAT(object->character_data->game_character, 0xd8, f32);
+    }
+
+    if ((object->player.flags_e20 & 0x20) != 0 && object->player.character_context != 0x23 && object->player.character_context != 0x24) {
+        GAMEOBJECT *vehicle;
+        MoveInactiveVehicle(object, 0, &vehicle);
+        if (vehicle != NULL) {
+            object->facing_angle = object->movement_facing_angle = object->movement_angle = vehicle->movement_angle;
+            object->velocity = vehicle->velocity;
+            object->player.speed_boost = vehicle->player.speed_boost;
+            object->player.movement_lean_angle = 0;
+            object->player.tertiary_lean_angle = 0;
+            object->player.secondary_lean_angle = 0;
+        }
+    } else {
+        input_angle = GamePad_InputAngle((GameObject_s *)object, (GAMEPAD_s *)pad);
+        object->player.flags_e20 |= 0x400000;
+        object->target_velocity.y = 0.0f;
+        object->player.current_input_angle = input_angle;
+        if (object->player.boundary_turn_timer > 0.0f) {
+            object->player.boundary_turn_timer -= FRAMETIME;
+        }
+        turn_scale = 0.0f;
+        if ((object->flags_ef0 & 0x1000) != 0) {
+            object->movement_angle = object->facing_angle = object->movement_facing_angle = input_angle;
+        } else {
+            if (!stopped) {
+                if (desired_speed > 0.0f && object->player.character_context != 0x2a && object->player.character_context != 0x36 &&
+                    object->player.character_context != 0x3a && object->player.character_context != 0x23 &&
+                    object->player.character_context != 0x24 &&
+                    (object->player.character_context != 0x17 || (object->flags_ef8_word & 1) != 0) &&
+                    !AnimPlaying(&object->anim_packet, 0xc, 1, 1) && !AnimPlaying(&object->anim_packet, 6, 1, 1)) {
+                    if (object->player.in_narrow_socket != 0 && object->player_controlled && WORLD->current_level == g_unk009c3adc &&
+                        FUN_00597ba0((GameObject_s *)object, WORLD->sock_sys, WORLD->level_idx) != 0) {
+                        turn_scale = 0.5f;
+                    } else if (object->player.in_narrow_socket != 0 &&
+                               (WORLD->current_level == g_unk009c3b60 || WORLD->current_level == g_unk009c3b64 ||
+                                WORLD->current_level == g_unk009c3b68)) {
+                        turn_scale = 0.5f;
+                    } else if ((AREADATA_s *)WORLD->current_level == g_unk009c3b3c && disable_narrow_socks == 0) {
+                        turn_scale = 0.75f;
+                    } else if (object->player_controlled && g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c) {
+                        turn_scale = 0.25f;
+                    }
+                    scale = InverseLerpFactor(NuFsqrt(object->velocity.x * object->velocity.x + object->velocity.z * object->velocity.z),
+                                              object->character_data->game_character->tiptoe_speed,
+                                              object->character_data->game_character->run_speed);
+                    if (scale < 0.0f) {
+                        scale = 0.0f;
+                    } else if (scale > 1.0f) {
+                        scale = 1.0f;
+                    }
+                    blend =
+                        (object->character_data->game_character->turn_rate_2 - object->character_data->game_character->turn_rate) * scale +
+                        object->character_data->game_character->turn_rate;
+                    if (ridden && !ride_moves) {
+                        blend *= 0.333f;
+                    }
+                    if (object->player.in_narrow_socket != 0) {
+                        f64 slow_down = object->player.speed_boost * -0.25;
+                        blend *= slow_down + 1.0;
+                        if (turn_scale != 0.0f &&
+                            (!object->player_controlled || g_unk009c3c1c == NULL || (AREADATA_s *)WORLD->area != g_unk009c3c1c)) {
+                            blend *= turn_scale;
+                        }
+                    }
+                    if (object->player.character_context == 0x70) {
+                        blend *= 0.7f;
+                    }
+                    if ((object->character_data->game_character->flags_098[3] & 1) != 0) {
+                        i32 difference = RotDiff(object->facing_angle, input_angle);
+                        scale = difference / 2730.0f;
+                        if (scale < -1.0f) {
+                            scale = -1.0f;
+                        } else if (scale > 1.0f) {
+                            scale = 1.0f;
+                        }
+                        difference = abs(difference);
+                        if (difference < 0xaaa) {
+                            blend *= difference / 2730.0f;
+                        }
+                        ((VehicleMoveView *)object)->turn_blend =
+                            SeekLinearF(((VehicleMoveView *)object)->turn_blend, scale, FRAMETIME * 3.0f);
+                        object->movement_facing_angle =
+                            (i32)(object->movement_facing_angle + blend * 65536.0f * ((VehicleMoveView *)object)->turn_blend * FRAMETIME);
+                    } else {
+                        object->movement_facing_angle = TurnRot(object->movement_facing_angle, input_angle, (i32)(blend * 65536.0f), 0);
+                    }
+                    if (object->player.in_narrow_socket != 0) {
+                        i32 difference = RotDiff(narrow_angle, object->movement_facing_angle);
+                        f64 narrowing = object->player.speed_boost * -30.0;
+                        i32 degrees = (i32)(narrowing + 60.0);
+                        if (degrees < 0) {
+                            degrees = 0;
+                        }
+                        if (object->player_controlled && g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c) {
+                            degrees = 0;
+                        } else if (turn_scale != 0.0f) {
+                            degrees = (i32)(degrees * turn_scale);
+                        }
+                        if (abs(difference) <= 0x4000) {
+                            if (difference < -degrees * 65536 / 360) {
+                                object->movement_facing_angle = narrow_angle - degrees * 65536 / 360;
+                            } else if (difference > degrees * 65536 / 360) {
+                                object->movement_facing_angle = narrow_angle + degrees * 65536 / 360;
+                            }
+                        } else if (difference > 0 && difference < (180 - degrees) * 65536 / 360) {
+                            object->movement_facing_angle = narrow_angle + (180 - degrees) * 65536 / 360;
+                        } else if (difference < 0 && difference > (degrees - 180) * 65536 / 360) {
+                            object->movement_facing_angle = narrow_angle + (degrees - 180) * 65536 / 360;
+                        }
+                    }
+                } else if (pad->operator_data != NULL && (((CInfoEntry *)CInfo)[object->player.character_context].flags & 1) == 0) {
+                    object->movement_facing_angle =
+                        NuAtan2D(pad->operator_data->x - object->position.x, pad->operator_data->z - object->position.z);
+                } else if (object->player.in_narrow_socket != 0 &&
+                           (desired_speed == 0.0f || object->player.character_context == 0x2a || object->player.character_context == 0x36 ||
+                            object->player.character_context == 0x3a)) {
+                    u16 wanted = abs(RotDiff(narrow_angle, object->movement_facing_angle)) <= 0x4000 ? narrow_angle : narrow_angle + 0x8000;
+                    if (g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c) {
+                        blend = g_unk0091678c;
+                    } else {
+                        blend = object->character_data->game_character->turn_rate;
+                    }
+                    if (object->player.character_context != 0x2a && object->player.character_context != 0x36 &&
+                        object->player.character_context != 0x3a) {
+                        blend *= 0.25f;
+                    }
+                    object->movement_facing_angle = TurnRot(object->movement_facing_angle, wanted, (i32)(blend * 65536.0f), 0);
+                } else if ((object->character_data->game_character->flags_098[3] & 1) != 0) {
+                    scale = InverseLerpFactor(NuFsqrt(object->velocity.x * object->velocity.x + object->velocity.z * object->velocity.z),
+                                              object->character_data->game_character->tiptoe_speed,
+                                              object->character_data->game_character->run_speed);
+                    if (scale < 0.0f) {
+                        scale = 0.0f;
+                    } else if (scale > 1.0f) {
+                        scale = 1.0f;
+                    }
+                    blend =
+                        (object->character_data->game_character->turn_rate_2 - object->character_data->game_character->turn_rate) * scale +
+                        object->character_data->game_character->turn_rate;
+                    ((VehicleMoveView *)object)->turn_blend = SeekLinearF(((VehicleMoveView *)object)->turn_blend, 0.0f, FRAMETIME * 2.0f);
+                    object->movement_facing_angle =
+                        (i32)(object->movement_facing_angle + blend * 65536.0f * ((VehicleMoveView *)object)->turn_blend * FRAMETIME);
+                }
+            }
+            if (object->player.character_context == -1 && object->contact_count != 0 &&
+                MoveFabs(object->contact_normal.y) < NuSinApprox(0x7555)) {
+                if (object->player_controlled && (object->character_data->game_character->flags_090 & 0x10000) == 0) {
+                    u16 normal_angle = NuAtan2D(object->contact_normal.x, object->contact_normal.z);
+                    if (desired_speed == 0.0f || abs(RotDiff(normal_angle, object->player.current_input_angle)) > 0x4000) {
+                        i32 difference = RotDiff(normal_angle, object->movement_angle);
+                        if (abs(difference) > 0x4000) {
+                            u16 tangent = difference < 0 ? normal_angle - 0x4000 : normal_angle + 0x4000;
+                            if (object->player.boundary_turn_timer > 0.0f &&
+                                RotDiff(object->player.previous_boundary_angle, normal_angle) > 0x2aaa &&
+                                abs(RotDiff(object->movement_angle, normal_angle)) >= 0x4000) {
+                                object->movement_facing_angle =
+                                    (i32)(object->player.previous_boundary_angle +
+                                          RotDiff(object->player.previous_boundary_angle, normal_angle) * 0.5f + 32768.0f);
+                                object->player.flags_e24 |= 4;
+                                object->player.boundary_turn_timer = 0.1f;
+                            } else {
+                                object->movement_facing_angle = tangent;
+                                object->player.boundary_turn_timer = 0.1f;
+                                object->player.previous_boundary_angle = normal_angle;
+                            }
+                        }
+                    }
+                }
+            } else if (object->player_controlled && (object->character_data->game_character->flags_090 & 0x10000) == 0 &&
+                       (object->flags_ef4 & 0x80000000) == 0) {
+                i32 outside = OutSideSplineArea(&object->collision_position, WORLD->camera_splines[16], &end, &start, 0);
+                if (!outside) {
+                    inside = OutSideSplineArea(&object->collision_position, WORLD->camera_splines[17], &end, &start, 1);
+                }
+                if ((object->flags_1f8 & 0x400) == 0 && (object->player.flags_e24 & 4) == 0 && (outside || inside)) {
+                    nuvec_s edge;
+                    edge.x = -(start.z - end.z);
+                    edge.z = start.x - end.x;
+                    object->movement_facing_angle = NuAtan2D(edge.x, edge.z);
+                    object->player.flags_e24 |= 4;
+                    object->player.boundary_turn_timer = 0.1f;
+                }
+            }
+            if ((((CInfoEntry *)CInfo)[object->player.character_context].flags & 1) != 0 &&
+                (object->id == id_STAP || object->id == id_STAP2)) {
+                object->movement_angle = object->movement_facing_angle = object->facing_angle;
+            } else {
+                object->movement_angle = object->facing_angle = SeekRot(object->facing_angle, object->movement_facing_angle, 10.0f);
+            }
+        }
+        if (g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c) {
+            seek_rates.x = g_unk00916788;
+        } else if (ridden && !ride_moves) {
+            seek_rates.x = 1.0f;
+        } else {
+            seek_rates.x = object->character_data->game_character->slow_down_time;
+        }
+        if ((object->character_data->game_character->flags_090 & 0x40) != 0 && object->player.takeover_source == NULL) {
+            seek_rates.x = 5.0f;
+        }
+        if (object->movement_direction.x == 0.0f && object->movement_direction.z == 0.0f) {
+            if (stopped) {
+                object->target_velocity.x = object->target_velocity.z = 0.0f;
+            } else {
+                if (object->player.character_context == 0x70) {
+                    object->player.speed_boost = object->player.context_hover_target_y;
+                    scale = 1.0f;
+                } else if (object->player.character_context == 0x3a) {
+                    object->player.speed_boost = scale = 1.0f;
+                } else if (object->player.character_context == 0x36) {
+                    object->player.speed_boost =
+                        NuSinApprox(0x4000 - (i32)((1.0f - object->player.context_timer / object->player.context_duration) * -65536.0f));
+                    scale = 1.0f;
+                } else if (object->player.character_context == 0x2a) {
+                    f32 half = object->player.context_duration * 0.5f;
+                    if (object->player.context_timer >= half) {
+                        scale = 1.0f - (object->player.context_duration - object->player.context_timer) / half;
+                    } else {
+                        scale = -(1.0f - object->player.context_timer / half);
+                    }
+                    object->player.speed_boost = scale;
+                    scale = 1.0f;
+                } else {
+                    scale = 1.0f;
+                    if (object->player_index != -1 && g_unk00ac16a0 > 0.0f && (MiniCutCam == 0 || !object->ai_controlled)) {
+                        object->player.speed_boost = g_unk009c4628;
+                    } else {
+                        f32 time;
+                        if (g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c) {
+                            time = g_unk00916784;
+                        } else {
+                            time = UAT(object->character_data->game_character, 0xbc, f32);
+                        }
+                        if ((AREADATA_s *)WORLD->area == g_unk009c3cd4 && object->run_speed_override != 1.0e9f) {
+                            speed = FUN_004b9fd0(object, object->run_speed_override);
+                        } else if (object->player_controlled && g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c &&
+                                   object->player.in_narrow_socket != 0) {
+                            if (pad->input_magnitude == 0.0f) {
+                                speed = g_unk00916778;
+                                object->player.previous_block_animation = ((VehicleMoveView *)object)->side_animation;
+                            } else if (pad->input_angle < 0x3555 || pad->input_angle > 0xcaaa) {
+                                speed = g_unk0091677c;
+                                object->player.previous_block_animation = ((VehicleMoveView *)object)->forward_animation;
+                            } else if (pad->input_angle > 0x4aaa && pad->input_angle < 0xb555) {
+                                speed = g_unk00916774;
+                                object->player.previous_block_animation = ((VehicleMoveView *)object)->back_animation;
+                            } else {
+                                speed = g_unk00916778;
+                                object->player.previous_block_animation = ((VehicleMoveView *)object)->side_animation;
+                            }
+                            speed /= g_unk0091677c;
+                            scale = 1.0f;
+                        } else if (desired_speed > 0.0f && object->player.character_context != 0x23 &&
+                                   object->player.character_context != 0x24) {
+                            if (ridden) {
+                                scale = ride_moves ? 1.0f : 0.0f;
+                            } else if (object->water_intersects != 0) {
+                                scale = (object->water_height - object->collision_min.y) / object->bounds_half_height;
+                                if (scale < 0.0f) {
+                                    scale = 0.0f;
+                                } else if (scale > 0.5f) {
+                                    scale = g_unk00939a04;
+                                } else {
+                                    scale = 1.0f - scale * 2.0f * (1.0f - g_unk00939a04);
+                                }
+                            }
+                            if (object->run_speed_override != 1.0e9f) {
+                                speed = FUN_004b9fd0(object, object->run_speed_override);
+                            } else {
+                                if ((AREADATA_s *)WORLD->current_level == g_unk009c3b3c && object->player_controlled &&
+                                    disable_narrow_socks == 0) {
+                                    speed = pad->input_magnitude / object->character_data->game_character->run_speed;
+                                    speed = speed * (object->character_data->game_character->run_speed * 0.25f) +
+                                            object->character_data->game_character->run_speed * 0.75f;
+                                    speed = FUN_004b9fd0(object, speed);
+                                } else {
+                                    speed = FUN_004b9fd0(object, desired_speed);
+                                }
+                                if (speed > object->player.speed_boost) {
+                                    if (g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c) {
+                                        time = g_unk00916780;
+                                    } else {
+                                        time = object->character_data->game_character->speed_up_time;
+                                    }
+                                }
+                            }
+                        } else if ((AREADATA_s *)WORLD->current_level == g_unk009c3b3c && object->player_controlled &&
+                                   disable_narrow_socks == 0) {
+                            speed = FUN_004b9fd0(object, object->character_data->game_character->run_speed * 0.75f);
+                        } else if (object->player_controlled && g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c) {
+                            speed = g_unk00916778;
+                        } else {
+                            speed = 0.0f;
+                            if ((g_unk00ace9a8 == 0 || object->player.in_narrow_socket != 0) && object->player_controlled &&
+                                (object->flags_ef4 & 0x2000000) == 0) {
+                                speed =
+                                    object->character_data->game_character->idle_speed / object->character_data->game_character->run_speed;
+                            }
+                        }
+                        rate = 1.0f / time * FRAMETIME;
+                        if (g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c) {
+                            speed *= object->player.current_speed_mul;
+                        }
+                        object->player.speed_boost = SeekLinearF(object->player.speed_boost, speed, rate);
+                    }
+                }
+                if (g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c) {
+                    speed = object->player.speed_boost * g_unk0091677c;
+                } else {
+                    speed = object->character_data->game_character->run_speed * object->player.speed_boost;
+                }
+                if (object->player.in_narrow_socket != 0) {
+                    GAMEOBJECT *other = GetOtherActivePlayer(object);
+                    if (other != NULL && other->player.in_narrow_socket != 0) {
+                        i32 forwards = GoingForwardsAlongNarrowSock(object);
+                        if (forwards == GoingForwardsAlongNarrowSock(other)) {
+                            nuvec_s direction;
+                            f32 along;
+                            f32 distance;
+                            f32 inner;
+                            NuVecRotateY(&direction, &v001, object->sock_heading);
+                            NuVecSub(&separation, &other->position, &object->position);
+                            along = separation.x * direction.x + separation.z * direction.z;
+                            distance = MoveFabs(along);
+                            inner = (other->bounds_radius + object->bounds_radius) * 2.0f;
+                            if (distance > inner) {
+                                f32 outer = (other->bounds_radius + object->bounds_radius) * 5.0f + 0.1f;
+                                f32 amount = distance > outer ? 1.0f : (distance - inner) / (outer - inner);
+                                i32 ahead = forwards ? along > 0.0f : along < 0.0f;
+                                f32 factor = other->dead ? 1.0f : 0.75f;
+                                if (!ahead) {
+                                    speed *= 1.0f - factor * amount;
+                                }
+                            }
+                        }
+                    }
+                }
+                object->target_velocity.z = speed * scale;
+                i32 turned = 0;
+                if (object->player.character_context == 0x3a) {
+                    if (object->player.context_phase == 0) {
+                        object->target_velocity.x = 0.4f;
+                    } else {
+                        object->target_velocity.x = -0.4f;
+                    }
+                    if (g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c) {
+                        f32 roll_speed = object->target_velocity.x * 0.4f;
+                        object->target_velocity.x = roll_speed * g_unk0091677c;
+                    } else {
+                        object->target_velocity.x *= object->character_data->game_character->run_speed;
+                    }
+                } else if (object->player_controlled && g_unk009c3c1c != NULL && (AREADATA_s *)WORLD->area == g_unk009c3c1c &&
+                           object->player.in_narrow_socket != 0) {
+                    lean = (i32)(pad->input_direction_z * 8192.0f);
+                    object->target_velocity.x = pad->input_direction_z * g_unk0091677c * 0.25f;
+                    NuVecRotateY(&object->target_velocity, &object->target_velocity, object->sock_heading);
+                    turned = 1;
+                } else {
+                    object->target_velocity.x = 0.0f;
+                }
+                if (!turned) {
+                    NuVecRotateY(&object->target_velocity, &object->target_velocity, object->facing_angle);
+                }
+            }
+        } else {
+            object->player.flags_e20 |= 0x20000000;
+            object->target_velocity.x = object->movement_direction.x;
+            object->target_velocity.z = object->movement_direction.z;
+            object->movement_direction.x = object->movement_direction.z = 0.0f;
+        }
+        if (object->player_controlled) {
+            FUN_006337a0((Unk6757a0Obj *)object, &object->target_velocity);
+        }
+        FUN_00631f90((JObj *)object);
+        if ((AREADATA_s *)WORLD->current_level == g_unk009c3b3c && object->id == g_unk0090887c) {
+            if (MiniCutCam == 0 && disable_narrow_socks == 0 && object->player_controlled) {
+                GAMEOBJECT *other = GetOtherActivePlayer(object);
+                if (other != NULL && other->dead != 0) {
+                    object->target_velocity.x = 0.0f;
+                    object->target_velocity.z = 0.0f;
+                }
+            } else if (MiniCutCam != 0) {
+                object->target_velocity.x = 0.0f;
+                object->target_velocity.z = 0.0f;
+            }
+        }
+        if (object->ground_layer == 6) {
+            object->target_velocity.x *= 0.6f;
+            object->target_velocity.z *= 0.6f;
+        }
+        seek_rates.y = seek_rates.z = seek_rates.x;
+        FUN_005dfdd0((JObj *)object, &seek_rates.x);
+        object->velocity.x = SeekValF(object->velocity.x, object->target_velocity.x, seek_rates.x);
+        object->velocity.z = SeekValF(object->velocity.z, object->target_velocity.z, seek_rates.z);
+        if (in_tube) {
+            object->target_velocity.y = g_unk00916770;
+            object->velocity.y = SeekValF(object->velocity.y, g_unk00916770, 10.0f);
+        } else if (FUN_005c81f0((GameObject_s *)object) != 0) {
+            f32 climb = UAT(object->player.grapple, 0x30, f32);
+            object->target_velocity.y = climb;
+            object->velocity.y = SeekValF(object->velocity.y, climb, 10.0f);
+        } else if (object->character_data->game_character->can_communicate && (pad->buttons_held & g_unk00933128) != 0) {
+            f32 climb = object->character_data->game_character->run_speed * 0.7f;
+            object->target_velocity.y = climb;
+            object->velocity.y = SeekValF(object->velocity.y, climb, 3.0f);
+        } else if (object->player.character_context == 0x4b) {
+            f32 height = Unk_00631a70((JObj *)object) * (object->collision_max.y - object->collision_min.y) + object->collision_min.y;
+            height += object->player.context_position_offset.y;
+            f32 climb = (object->water_height - height) * 3.0f;
+            object->target_velocity.y = climb;
+            object->velocity.y = SeekValF(object->velocity.y, climb, 10.0f);
+        } else if (object->character_data->game_character->can_communicate && (pad->buttons_held & g_unk00933128) == 0) {
+            object->target_velocity.y = -object->character_data->game_character->run_speed * 0.7f;
+            object->velocity.y = SeekValF(object->velocity.y, object->target_velocity.y, 3.0f);
+        }
+        if (lean != 0) {
+            object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, lean, 3.0f);
+        } else if ((object->character_data->game_character->flags_090 & 1) == 0 && !ridden) {
+            object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, 0, 10.0f);
+        } else {
+            i32 roll;
+            rate = 8.0f;
+            if (ridden) {
+                if (ride_moves && object->player.pad->input_magnitude > 0.0f) {
+                    rate = 3.0f;
+                    roll = 0x71c;
+                } else {
+                    rate = 3.0f;
+                    roll = 0;
+                }
+            } else {
+                if (object->player.character_context != 0x2a && object->player.character_context != 0x36 &&
+                    object->player.character_context != 0x3a) {
+                    roll = (i32)((f32)RotDiff(object->previous_movement_angle, object->movement_angle) / FRAMETIME);
+                } else {
+                    roll = 0;
+                }
+                if ((object->character_data->game_character->flags_090 & 0x10000) != 0) {
+                    roll /= 4;
+                    rate = 4.0f;
+                } else if (turn_scale != 0.0f) {
+                    roll = (i32)((1.0f / turn_scale) * roll);
+                }
+                if (roll < -0x10000) {
+                    roll = -0x10000;
+                } else if (roll > 0x10000) {
+                    roll = 0x10000;
+                }
+                roll /= 4;
+                if (roll < -0x2000) {
+                    roll = -0x2000;
+                } else if (roll > 0x2000) {
+                    roll = 0x2000;
+                }
+            }
+            object->player.movement_lean_angle = SeekRot(object->player.movement_lean_angle, roll, rate);
+        }
+        if (object->id == id_wookieflyer) {
+            lean = 0;
+            if (object->player.character_context != 0x17) {
+                lean = (i32)(object->player.speed_boost * -2730.0f);
+            }
+            object->player.secondary_lean_angle = SeekRot(object->player.secondary_lean_angle, lean, 5.0f);
+        }
+    }
+    if (object->id == id_UBOATCANNON) {
+        object->flags_ef8_word |= 0x10000;
+        *(u32 *)object->character_data->game_character->flags_098 &= ~0x800000;
+    }
+    FUN_005c3fb0(WORLD, (GameObject_s *)object);
+    if (VehicleArea != 0) {
+        FUN_004b9ac0((GameObject_s *)object, StartupGameFlag1 != 0);
+    }
+    if (ride_moves && (object->player.flags_e24 & 0x2000000) == 0) {
+        NuVecRotateY(&position, &g_unk00916798, object->movement_angle);
+        NuVecAdd(&position, &position, &object->position);
+        if (object->water_height != 2000000.0f) {
+            position.y = object->water_height;
+        }
+        AddGameDebris((APIDEBRISSYS *)WORLD->game_debris_sys, 0xd, &position);
+        GameAudio_PlaySfx(0x56, &position, 0, 0);
+        NewBuzzFrames((nupad_s *)object->player.pad->bound_pad, 1, 0);
+    }
+    ((VehicleMoveView *)object)->dust_kicked = ride_moves;
 }
 
 i32 Unk_004d6e70(GameObject_s *) {

@@ -1084,17 +1084,13 @@ extern "C" void PcInputSetMouseField(i32 value);
 
 // from saga-pc legoapi/control_setup.cpp
 void PC_CONTROL_SCREEN::Draw(void) {
-    PC_INPUT_RUNTIME *runtime = PcInputGetRuntime();
     u32 missing_colour = 0;
     if (!active) {
         return;
     }
     f32 left = 0.0f;
     f32 right = 0.0f;
-    f32 old_x = TextScaleX;
-    f32 old_y = TextScaleY;
-    TextScaleX = TextScaleY = 1.0f;
-    SetUnklb1x00ad7470(2);
+    PC_INPUT_RUNTIME *runtime = PcInputGetRuntime();
     if (draw_background) {
         draw_background(0.0f, 0.0f, fade);
     }
@@ -1142,9 +1138,6 @@ void PC_CONTROL_SCREEN::Draw(void) {
             player1_colour = 0x80a0a0a0;
             player0_colour = 0x80303030;
         }
-        if (drop_in) {
-            player1_colour = player0_colour = 0x80a0a0a0;
-        }
         if (capture_state == 2) {
             if (selected_player == 0) {
                 player0_colour = capture_colour;
@@ -1154,12 +1147,10 @@ void PC_CONTROL_SCREEN::Draw(void) {
         }
         u32 heading0 = 0x80808020;
         u32 heading1 = 0x80808020;
-        if (!drop_in) {
-            if (selected_player == 0) {
-                heading0 = ScaleColour(pulse, pulse_alpha, heading0);
-            } else {
-                heading1 = ScaleColour(pulse, pulse_alpha, heading1);
-            }
+        if (selected_player == 0) {
+            heading0 = ScaleColour(pulse, pulse_alpha, 0x80808020);
+        } else {
+            heading1 = ScaleColour(pulse, pulse_alpha, 0x80808020);
         }
         f32 sx;
         f32 sy;
@@ -1168,19 +1159,21 @@ void PC_CONTROL_SCREEN::Draw(void) {
         NuQFntSetScale2d((struct vufnt_s *)font, sx, sy);
         f32 line_height = NuQFntHeight((struct vufnt_s *)font);
         f32 y = (f32)(0.10000000149011612 - CountPlayerRows(row) * line_height * 0.5);
-        f32 device_y = (f32)(y - line_height * 0.699999988079071);
-        if (port0 >= 0 || port1 >= 0) {
+        runtime = PcInputGetRuntime();
+        f32 device_y = y - line_height;
+        if (port0 >= 0 || (player_count > 1 && port1 >= 0)) {
             if (port0 >= 0) {
-                QueueText(PcInputDeviceName(port0), left, device_y, 0.0f, 0x40, 1.4f, 0.8f, 0x80208020, 1.0f, 0.6f, 0);
+                QueueText(runtime->devices[port0].name, left, device_y, 0.0f, 0x40, 1.4f, 0.8f, 0x80208020, 1.0f, 0.6f, 0);
             }
-            if (port1 >= 0 && player_count > 1) {
-                QueueText(PcInputDeviceName(port1), label_x + 0.65f, device_y, 0.0f, 0x40, 1.4f, 0.8f, 0x80208020, 1.0f, 0.6f, 0);
+            if (port1 >= 0) {
+                QueueText(runtime->devices[port1].name, (f32)(label_x + 0.6499999761581421), device_y, 0.0f, 0x40, 1.4f, 0.8f, 0x80208020,
+                          1.0f, 0.6f, 0);
             }
-            device_y -= line_height * 2.299999952316284;
+            device_y = (f32)(device_y - line_height * 1.7999999523162842);
         }
         if (player_count > 1) {
             DrawText((char *)PcControlText[23], left, device_y, 0.0f, 0x40, 2.0f, 1.5f, heading0, 2, 0.0f);
-            DrawText((char *)PcControlText[24], label_x + 0.65f, device_y, 0.0f, 0x40, 2.0f, 1.5f, heading1, 2, 0.0f);
+            DrawText((char *)PcControlText[24], (f32)(label_x + 0.6499999761581421), device_y, 0.0f, 0x40, 2.0f, 1.5f, heading1, 2, 0.0f);
         }
         PcInputSetMouseField(1);
         i32 show_empty0 = 1;
@@ -1235,18 +1228,19 @@ void PC_CONTROL_SCREEN::Draw(void) {
                         intensity = (f32)(intensity * 0.4000000059604645);
                     }
                     f32 x = player_count == 2 ? (p == 0 ? left : right) : (f32)(label_x - 0.6499999761581421);
-                    if (!PcInput_PortIsKeyboard(ports[p])) {
-                        DrawDeadzone(x, (f32)(y + line_height * 0.699999988079071 * brightness), 0.0f, 0.25f,
-                                     (f32)(brightness * 0.019999999552965164), intensity, intensity, deadzone[p]);
+                    if (ports[p] >= 10 && ports[p] < 14) {
+                        continue;
                     }
+                    DrawDeadzone(x, (f32)(y + line_height * 0.8999999761581421 * brightness), 0.0f, 0.25f,
+                                 (f32)(brightness * 0.019999999552965164), intensity, intensity, deadzone[p]);
                 }
             }
             if (item->kind == 0) {
                 if (missing_binding && !capturing) {
-                    if (!PcInputBindingPresent(0, item->command, 1, 0)) {
+                    if (!runtime->IsActionBound(0, item->command, 1, 0)) {
                         binding0 = missing_colour;
                     }
-                    if (!PcInputBindingPresent(0, item->command, 1, 1)) {
+                    if (!runtime->IsActionBound(0, item->command, 1, 1)) {
                         binding1 = missing_colour;
                     }
                 }
@@ -1296,20 +1290,17 @@ void PC_CONTROL_SCREEN::Draw(void) {
                 if (item->flags & 0x80) {
                     label_colour = ScaleAlpha(0.4f, label_colour);
                 }
-                y += DrawText((char *)PcControlText[item->label], label_x, y, 0.0f, 0x40, 2.5f, brightness, label_colour, 1, 0.7f);
+                y += DrawText((char *)PcControlText[item->label], label_x, y, 0.0f, 0x40, 2.5f, brightness, label_colour, 1, 0.6f);
             }
             previous_kind = item->kind;
         }
         PcInputSetMouseField(0);
         char *prompt_left = 0;
         char *prompt_right = 0;
-        char *prompt_back = 0;
         i32 capturing_prompt = 0;
         switch (capture_state) {
             case 0:
-                if (!drop_in) {
-                    prompt_back = (char *)PcControlText[33];
-                }
+                prompt_right = (char *)PcControlText[33];
                 if (ports[selected_player] >= 0) {
                     if (row->items[row->selected].kind == 0) {
                         if (ItemAllowsBinding(row, row->selected, selected_player)) {
@@ -1352,18 +1343,15 @@ void PC_CONTROL_SCREEN::Draw(void) {
             if (prompt_left) {
                 QueueText(prompt_left, primary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.6f, 0);
             }
-            if (prompt_back) {
-                QueueText(prompt_back, secondary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.6f, 0);
+            if (prompt_right) {
+                QueueText(prompt_right, secondary, -0.8f, 0.0f, 0x40, 2.0f, 1.0f, 0x80c0c0c0, 1.0f, 0.6f, 0);
             }
         }
     }
     DrawQueuedText(elapsed);
-    SetUnklb1x00ad7470(0);
     NuPrimPopCoordSystemInline();
     NuQFntPopCoordinateSystem();
     NuQFntPopPrintMode();
-    TextScaleX = old_x;
-    TextScaleY = old_y;
 }
 
 extern "C" i32 PcControlUpdate(struct FRAME_PAD *first, struct FRAME_PAD *second, f32 elapsed) {

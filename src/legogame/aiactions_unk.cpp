@@ -1074,4 +1074,636 @@ i32 Action_GetInRideObject(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s 
     return 1;
 }
 
+#include "lb1/gameapi/gizmo_unk.h"
+#include "lb1/legogame/leveldata_unk.h"
+
+struct CreateCreaturesLedge_s {
+    u8 pad0[0x8];
+    nuvec_s position; // 0x08
+    u8 pad14[0x44 - 0x14];
+    u16 angle; // 0x44
+};
+
+struct CreateCreaturesModel_s {
+    u8 pad0[0xc];
+    void **animations; // 0x0c
+};
+
+struct CreateCreaturesCharacter_s {
+    u8 pad0[0x58];
+    f32 run_speed; // 0x58
+};
+
+struct CHARACTERDATA {
+    u8 pad0[0x24];
+    CreateCreaturesCharacter_s *game_character; // 0x24
+    u8 pad28[0x30 - 0x28];
+    f32 collision_radius; // 0x30
+    u8 pad34[0x3c - 0x34];
+    f32 model_scale; // 0x3c
+    u8 pad40[0x48 - 0x40];
+};
+
+struct APICHARSYS_s {
+    u8 pad0[0x1c];
+    i16 *playermodelids;      // 0x1c
+    CHARACTERDATA *char_data; // 0x20
+};
+
+struct GIZOBSTACLE_s;
+
+struct GIZOBSTACLESYS_s;
+struct AIGROUP_s;
+struct ANIMPACKET_s;
+struct TECHNO_s;
+
+extern i32 ledge_gizmotype_id;
+extern APICHARSYS_s *apicharsys;
+extern i16 g_unk00908a14;
+extern i16 g_unk00908aac;
+extern i32 g_unk00933c0c;
+extern i16 g_unk009349e4;
+extern i16 g_unk009349ec;
+
+extern "C" AILOCATOR_s *AIPathFindLocator(AISYS_s *sys, char *name);
+AILOCATORSET_s *AIPathFindLocatorSet(AISYS_s *sys, char *name);
+void AILocatorSet_CheckLocatorsStillAssigned(AISYS_s *obj, AILOCATORSET_s *arg);
+GIZOBSTACLE_s *GizObstacle_FindByName(GIZOBSTACLESYS_s *sys, char *name);
+extern "C" int NuRand(struct NURAND *rand);
+i32 FUN_004a4c90(void);
+i32 HubAiMusic_ChooseCharacter(void);
+u16 GetGenericGoon(i32 second, i32 random);
+AIGROUP_s *FUN_0067e640(AISYS_s *obj, i32 type, f32 a, f32 b, f32 c);
+extern "C" GameObject_s *AddDynamicCreature(i32 model, NUVEC *position, i32 angle, char *script_name, AIPATHINFO_s *path_info_,
+                                            AIGROUP_s *group, i32 set_on_surface, struct nugspline_s *spline, NUVEC *spline_offset, i32 a,
+                                            i32 creature_set, PLAYERITEMTYPE_s *item);
+void CreateCrateDebrisPart(GameObject_s *obj, f32 y_offset, f32 arg3);
+extern "C" i32 NuAtan2D(f32 dx, f32 dy);
+void PlaySfx(char *name, nuvec_s *pos);
+void PlayJumpSfx(GameObject_s *object, i32 type);
+void SetWeaponOut(GameObject_s *object);
+i32 Ledge_AttachPoint(GameObject_s *a, WORLDINFO_s *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 *d, i32 *e, i32 f);
+void Ledge_SetPlayerAttach(GameObject_s *o, nuvec_s *pos, u16 angle);
+f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+void FUN_0063ca60(GameObject_s *obj, void *key);
+void TakeOverGameObject(GameObject_s *obj, GameObject_s *target, i32 a, i32 b);
+void FUN_004beed0(GameObject_s *obj, u8 a);
+void SetBallooningHeight(GameObject_s *obj, f32 height);
+extern "C" AILOCATOR_s *LocalGetRandomLocator(AILOCATOR_s **locators_, i32 count, f32 clip_radius, NUVEC *position, f32 max_distance,
+                                              i32 outside_camera, f32 max_delta_y, f32 min_delta_y);
+i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
+
+// from lb1 legogame/aiconditions_unk.cpp
+static AILOCATOR_s *LocalGetNearestLocator(AILOCATOR_s **locators, i32 count, f32 clip_radius, nuvec_s *position, f32 max_distance,
+                                           i32 outside_camera, f32 max_delta_y, f32 min_delta_y) {
+    f32 nearest_distance;
+    i32 candidates[64];
+    i32 candidate_count;
+    i32 i;
+    i32 nearest;
+    AILOCATOR_s *result;
+    nuvec_s delta;
+    f32 distance;
+    nearest = -1;
+    candidate_count = 0;
+    result = NULL;
+    if (max_distance == 1000000000.0f) {
+        nearest_distance = 1000000000.0f;
+    } else {
+        nearest_distance = max_distance * max_distance;
+    }
+    if (count > 64) {
+        count = 64;
+    }
+    for (i = 0; i < count; ++i) {
+        if (locators[i] != NULL) {
+            if (outside_camera != 0) {
+                if (NuCameraClipTestSphere(&locators[i]->position, 0.0f, &numtx_identity) == 0) {
+                    candidates[candidate_count++] = i;
+                }
+            } else if (clip_radius > 0.0f) {
+                if (NuCameraClipTestSphere(&locators[i]->position, clip_radius, &numtx_identity) != 0) {
+                    candidates[candidate_count++] = i;
+                }
+            } else {
+                candidates[candidate_count++] = i;
+            }
+        }
+    }
+    if (candidate_count != 0) {
+        for (i = 0; i < candidate_count; ++i) {
+            distance = NuVecDistSqr(position, &locators[candidates[i]]->position, &delta);
+            if ((min_delta_y == 1000000000.0f || !(delta.y < min_delta_y)) && (max_delta_y == 1000000000.0f || !(delta.y > max_delta_y)) &&
+                distance < nearest_distance) {
+                nearest_distance = distance;
+                nearest = i;
+            }
+        }
+        if (nearest != -1) {
+            result = locators[candidates[nearest]];
+            locators[candidates[nearest]] = NULL;
+        }
+    }
+    return result;
+}
+
+// from lb1 legogame/aiconditions_unk.cpp
+static __declspec(noinline) AILOCATOR_s *__fastcall Unk448bf0(AILOCATORSET_s *set, AssignLocatorAISys_s *sys) {
+    AILOCATOR_s *result = NULL;
+    if (set && set->locator_count) {
+        u32 i = *set->locator_entries;
+        result = &sys->locators[i];
+    }
+    return result;
+}
+
+// from saga-pc legogame/gameaiscript.cpp
+static ZIPUP *LocalGetRandomSpawnZipUp(ZIPUP **zipups, i32 count) {
+    i32 index;
+    i32 selection;
+    ZIPUP *result;
+    i32 eligible[32];
+    i32 eligible_count;
+    eligible_count = 0;
+    result = NULL;
+    if (count > 32) {
+        count = 32;
+    }
+    for (index = 0; index < count; ++index) {
+        if (zipups[index] != NULL && zipups[index]->active) {
+            eligible[eligible_count++] = index;
+        }
+    }
+    if (eligible_count != 0) {
+        selection = qrand() / (65535 / eligible_count + 1);
+        result = zipups[selection];
+        zipups[selection] = NULL;
+    }
+    return result;
+}
+
+struct SpawnZipUp_s {
+    ZIPUP zipup;
+    u8 pad7c[0x104 - 0x7c];
+};
+
+// from lb1 legogame/aiactions_unk.cpp
+static ZIPUP *FindSpawnZipUp(char *name) {
+    i32 index;
+    SpawnZipUp_s *zipup = (SpawnZipUp_s *)WORLD->zipups;
+    for (index = 0; index < WORLD->zipup_count; ++index, ++zipup) {
+        if (zipup->zipup.active && zipup->zipup.visible && NuStrICmp(name, zipup->zipup.name) == 0) {
+            return &zipup->zipup;
+        }
+    }
+    return NULL;
+}
+
+// from lb1 legogame/aiactions_unk.cpp
+i32 Action_CreateCreatures(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
+                           f32 elapsed) {
+    nuvec_s position;
+    i32 index;
+    i32 minimum = -1;
+    i32 maximum = -1;
+    i32 model_count = 0;
+    i32 grouped = 1;
+    i32 count = 1;
+    i32 offset_applied = 0;
+    i32 surface = 1;
+    i32 onscreen = 0;
+    i32 cheap = 0;
+    i32 no_gun = 0;
+    i32 ballooning = 0;
+    i32 start_locator = 0;
+    AILOCATOR_s *after_spawn_locator = NULL;
+    AILOCATOR_s *locators[64] = {NULL};
+    i32 locator_count = 0;
+    i32 creature_set = 0;
+    ZIPUP *zipups[32];
+    i16 models[10];
+    char script[64] = "default";
+    f32 xspacing = 0.8f;
+    f32 zspacing = 0.8f;
+    nuvec_s offset = {0.0f, 0.0f, 0.0f};
+    char *state = NULL;
+    GameObject_s *rider = NULL;
+    i32 across = 2;
+    AIPATHINFO *path = NULL;
+    i32 yaw = 0;
+    f32 crate_height = 0.0f;
+    f32 crate_delay = 0.0f;
+    i32 zipup_count = 0;
+    f32 delay = 0.0f;
+    i32 zipdown = 0;
+    f32 fall_chance = 0.0f;
+    i32 nearest = 0;
+    i32 offscreen = 0;
+    f32 max_range = 1000000000.0f;
+    i32 inherit = 1;
+    f32 min_dy = 1000000000.0f;
+    AILOCATORSET_s *locator_set = NULL;
+    f32 max_dy = 1000000000.0f;
+    i64 add_capabilities = 0;
+    i64 remove_capabilities = 0;
+    CreateCreaturesLedge_s *ledge = NULL;
+    GIZOBSTACLE_s *ride_object = NULL;
+    PLAYERITEMTYPE_s *items[4] = {NULL};
+    i32 item_count = 0;
+    if (first_time != 0) {
+        if (packet != NULL && packet->pd0 != NULL) {
+            path = &packet->path_info;
+            position = packet->pd0->pos5c;
+            yaw = ((GameObject_s *)packet->pd0)->u246;
+        }
+        for (index = 0; index < param_count; ++index) {
+            char *value;
+            if ((value = NuStrIStr(params[index], "mingroupsize")) != NULL) {
+                minimum = (i32)AIParamToFloat(process, value + 13);
+            } else if ((value = NuStrIStr(params[index], "maxgroupsize")) != NULL) {
+                maximum = (i32)AIParamToFloat(process, value + 13);
+            } else if ((value = NuStrIStr(params[index], "groupsize")) != NULL) {
+                count = (i32)AIParamToFloat(process, value + 10);
+            } else if ((value = NuStrIStr(params[index], "start_locator_set=")) != NULL) {
+                value += 18;
+                if (NuStrICmp("myset", value) == 0) {
+                    locator_set = process->unknown_a8;
+                } else {
+                    locator_set = AIPathFindLocatorSet(WORLD->aiSys2bf8, value);
+                }
+                if (locator_set != NULL) {
+                    start_locator = 1;
+                }
+            } else if (NuStrICmp("dont_inherit_locator_set", params[index]) == 0) {
+                inherit = 0;
+            } else if ((value = NuStrIStr(params[index], "locator_set=")) != NULL) {
+                value += 12;
+                if (NuStrICmp("myset", value) == 0) {
+                    locator_set = process->unknown_a8;
+                } else {
+                    locator_set = AIPathFindLocatorSet(WORLD->aiSys2bf8, value);
+                }
+                if (locator_set != NULL) {
+                    i32 i;
+                    AILocatorSet_CheckLocatorsStillAssigned(sys, locator_set);
+                    i32 set_count = locator_set->locator_count;
+                    for (i = 0; i < set_count && locator_count < 64; ++i) {
+                        if (locator_set->assigned[i] == 0xff) {
+                            locators[locator_count++] = &((AssignLocatorAISys_s *)sys)->locators[locator_set->locator_entries[i]];
+                        }
+                    }
+                }
+            } else if ((value = NuStrIStr(params[index], "locator=")) != NULL) {
+                if (locator_count < 64) {
+                    AILOCATOR_s *locator;
+                    value += 8;
+                    if (NuStrICmp("mylocator", value) == 0) {
+                        locator = process->unknown_a4;
+                    } else {
+                        locator = AIPathFindLocator(sys, value);
+                    }
+                    if (locator != NULL) {
+                        locators[locator_count++] = locator;
+                    }
+                }
+            } else if ((value = NuStrIStr(params[index], "setlocator_afterspawn=")) != NULL) {
+                after_spawn_locator = AIPathFindLocator(sys, value + 22);
+            } else if ((value = NuStrIStr(params[index], "max_range_to_player=")) != NULL) {
+                max_range = AIParamToFloat(process, value + 20);
+            } else if ((value = NuStrIStr(params[index], "mindy=")) != NULL) {
+                min_dy = AIParamToFloat(process, value + 6);
+            } else if ((value = NuStrIStr(params[index], "maxdy=")) != NULL) {
+                max_dy = AIParamToFloat(process, value + 6);
+            } else if ((value = NuStrIStr(params[index], "zipup")) != NULL) {
+                if (locator_count < 32) {
+                    ZIPUP *zipup;
+                    value += 6;
+                    zipup = FindSpawnZipUp(value);
+                    if (zipup != NULL) {
+                        zipups[zipup_count++] = zipup;
+                    }
+                }
+            } else if ((value = NuStrIStr(params[index], "ledge=")) != NULL) {
+                GIZMO_s *gizmo = GizmoFindByName(WORLD->gizmoSys2b0c, ledge_gizmotype_id, value + 6);
+                if (gizmo != NULL) {
+                    ledge = (CreateCreaturesLedge_s *)gizmo->object;
+                }
+            } else if ((value = NuStrIStr(params[index], "itemtype=")) != NULL) {
+                if (item_count < 4) {
+                    value += 9;
+                    if (NuStrICmp(value, "NONE") == 0) {
+                        items[item_count] = (PLAYERITEMTYPE_s *)-1;
+                    } else {
+                        items[item_count] = PlayerItemType_Get005d2350(PlayerItemType_FindIXFromName(value));
+                    }
+                    if (items[item_count] != NULL) {
+                        item_count++;
+                    }
+                }
+            } else if (NuStrIStr(params[index], "type=randommap") != NULL) {
+                if (WORLD->current_level->flags & 0x1000000) {
+                    u16 model = StartupGameFlag0 != 0 ? FUN_004a4c90() : HubAiMusic_ChooseCharacter();
+                    if (model != 0xffff && model_count < 10) {
+                        models[model_count++] = model;
+                    }
+                }
+            } else if (NuStrIStr(params[index], "type=generic_goon") != NULL) {
+                if (model_count < 10) {
+                    u16 model = ((u16(*)(i32))GetGenericGoon)(1);
+                    if (model != 0xffff) {
+                        models[model_count++] = model;
+                    }
+                }
+            } else if ((value = NuStrIStr(params[index], "type")) != NULL) {
+                value += 5;
+                if (LevelCharacterTypeIDFn != NULL && LevelCharacterGlobalIDFn != NULL) {
+                    if (WORLD->current_level->flags & 0x1000000) {
+                        if (NuStrICmp("Librarian", value) == 0) {
+                            i16 model = g_unk00908aac;
+                            if (apicharsys->playermodelids[model] != -1 && model_count < 10) {
+                                models[model_count++] = model;
+                            }
+                        }
+                    } else {
+                        u16 type = LevelCharacterTypeIDFn(value);
+                        if (type != 0xff) {
+                            u16 model = ((GlobalTypeFn_lb1x0045c1d0)LevelCharacterGlobalIDFn)(type);
+                            if (model != 0xffff && model_count < 10) {
+                                models[model_count++] = model;
+                            }
+                        }
+                    }
+                }
+            } else if ((value = NuStrIStr(params[index], "state=")) != NULL) {
+                state = value + 6;
+            } else if ((value = NuStrIStr(params[index], "script")) != NULL) {
+                NuStrCpy(script, value + 7);
+            } else if ((value = NuStrIStr(params[index], "xspacing")) != NULL) {
+                xspacing = AIParamToFloat(process, value + 9);
+            } else if ((value = NuStrIStr(params[index], "zspacing")) != NULL) {
+                zspacing = AIParamToFloat(process, value + 9);
+            } else if ((value = NuStrIStr(params[index], "xoffset")) != NULL) {
+                offset.x = AIParamToFloat(process, value + 8);
+            } else if ((value = NuStrIStr(params[index], "yoffset")) != NULL) {
+                offset.y = AIParamToFloat(process, value + 8);
+            } else if ((value = NuStrIStr(params[index], "zoffset")) != NULL) {
+                offset.z = AIParamToFloat(process, value + 8);
+            } else if ((value = NuStrIStr(params[index], "nacross")) != NULL) {
+                across = (i32)AIParamToFloat(process, value + 8);
+            } else if (NuStrIStr(params[index], "addtoset=myset") != NULL) {
+                creature_set = process->unknown_b0;
+            } else if ((value = NuStrIStr(params[index], "addtoset=")) != NULL) {
+                creature_set = (i32)AIParamToFloat(process, value + 9);
+            } else if ((value = NuStrIStr(params[index], "crate_height=")) != NULL) {
+                crate_height = AIParamToFloat(process, value + 13);
+            } else if ((value = NuStrIStr(params[index], "crate_delay=")) != NULL) {
+                crate_delay = AIParamToFloat(process, value + 12);
+            } else if (NuStrICmp("not_grouped", params[index]) == 0) {
+                grouped = 0;
+            } else if (NuStrICmp("dont_set_on_surface", params[index]) == 0) {
+                surface = 0;
+            } else if (NuStrICmp("zipdown", params[index]) == 0) {
+                zipdown = 1;
+                surface = 0;
+            } else if (NuStrICmp("nearest_player", params[index]) == 0) {
+                nearest = 1;
+            } else if (NuStrICmp("off_screen", params[index]) == 0 || NuStrICmp("offscreen", params[index]) == 0) {
+                offscreen = 1;
+            } else if (NuStrICmp("on_screen", params[index]) == 0) {
+                onscreen = 1;
+            } else if ((value = NuStrIStr(params[index], "fall_chance=")) != NULL) {
+                fall_chance = AIParamToFloat(process, value + 12);
+            } else if (NuStrICmp("CheapAsChips", params[index]) == 0) {
+                cheap = 1;
+            } else if (NuStrIStr(params[index], "ridden_by=myself") != NULL) {
+                if (packet != NULL && packet->pd0 != NULL) {
+                    rider = packet->pd0->obj;
+                }
+            } else if ((value = NuStrIStr(params[index], "ridden_by=")) != NULL) {
+                rider = GetNamedGameObject(sys, value + 10);
+            } else if (NuStrICmp("no_gun", params[index]) == 0) {
+                no_gun = 1;
+            } else if (NuStrICmp("ballooning", params[index]) == 0) {
+                ballooning = 1;
+                surface = 0;
+            } else if ((value = NuStrIStr(params[index], "lose_capability=")) != NULL) {
+                value += NuStrLen("lose_capability=");
+                remove_capabilities |= (i32)ParseAIPathCnxFlag(value);
+            } else if ((value = NuStrIStr(params[index], "capability=")) != NULL) {
+                value += NuStrLen("capability=");
+                add_capabilities |= (i32)ParseAIPathCnxFlag(value);
+            }
+            if ((value = NuStrIStr(params[index], "rideobject=")) != NULL) {
+                ride_object = GizObstacle_FindByName(WORLD->giz_obstacle_sys, value + 11);
+            }
+        }
+        if (minimum >= 0) {
+            if (maximum >= 0 && maximum > minimum) {
+                count = NuRand(NULL) % (maximum + 1 - minimum) + minimum;
+            } else if (maximum < 0 || maximum == minimum) {
+                count = minimum;
+            }
+        }
+        while (count != 0) {
+            i16 model;
+            AILOCATOR_s *locator;
+            ZIPUP *zipup;
+            if (locator_count == 0 && zipup_count == 0 && rider == NULL && start_locator == 0 && ledge == NULL && ride_object == NULL) {
+                break;
+            }
+            if (model_count == 0) {
+                break;
+            }
+            model = models[NuRand(NULL) % model_count];
+            locator = NULL;
+            zipup = NULL;
+            if (locator_count != 0 || start_locator != 0) {
+                if (start_locator != 0 && locator_set != NULL) {
+                    locator = Unk448bf0(locator_set, (AssignLocatorAISys_s *)sys);
+                } else {
+                    f32 clip_radius;
+                    if (offscreen != 0) {
+                        clip_radius = apicharsys->char_data[model].collision_radius + 0.5;
+                    } else {
+                        clip_radius = 0.0f;
+                    }
+                    if (nearest != 0) {
+                        locator = LocalGetNearestLocator(locators, locator_count, clip_radius, &player->position, max_range, onscreen,
+                                                         max_dy, min_dy);
+                    } else if (max_range == 1000000000.0f) {
+                        locator =
+                            LocalGetRandomLocator(locators, locator_count, clip_radius, NULL, 1000000000.0f, onscreen, max_dy, min_dy);
+                    } else {
+                        locator =
+                            LocalGetRandomLocator(locators, locator_count, clip_radius, &player->v80, max_range, onscreen, max_dy, min_dy);
+                    }
+                }
+                if (locator == NULL) {
+                    break;
+                }
+                path = &locator->path_info;
+                position = locator->position;
+                offset_applied = 0;
+                yaw = locator->angle;
+            } else if (zipup_count != 0) {
+                zipup = LocalGetRandomSpawnZipUp(zipups, zipup_count);
+                if (zipup == NULL) {
+                    break;
+                }
+                path = NULL;
+                position = zipup->lower_position;
+                surface = 0;
+            } else if (rider != NULL) {
+                path = (AIPATHINFO_s *)&rider->path;
+                position = rider->last_path_position;
+                yaw = rider->u246;
+            }
+            if (ledge != NULL) {
+                position = ledge->position;
+                path = NULL;
+                surface = 0;
+                yaw = ledge->angle;
+            }
+            if (offset_applied == 0 && (offset.x != 0.0f || offset.y != 0.0f || offset.z != 0.0f)) {
+                NuVecRotateY(&offset, &offset, (u16)yaw);
+                NuVecAdd(&position, &position, &offset);
+                offset_applied = 1;
+            }
+            if (count > 0) {
+                AIGROUP_s *group = NULL;
+                i32 member;
+                i32 members = grouped != 0 ? count : 1;
+                count -= members;
+                for (member = 0; member < members; ++member) {
+                    GameObject_s *object;
+                    PLAYERITEMTYPE_s *item;
+                    if (member == 0 && members > 1) {
+                        group = FUN_0067e640(sys, across, xspacing, zspacing, apicharsys->char_data[model].game_character->run_speed);
+                    }
+                    item = NULL;
+                    if (item_count != 0) {
+                        item = items[qrand() / (0xffff / item_count + 1)];
+                    }
+                    object =
+                        AddDynamicCreature(model, &position, (u16)yaw, script, path, group, surface, NULL, NULL, 0, creature_set, item);
+                    if (object != NULL) {
+                        if (state != NULL) {
+                            AIScriptSetBaseScriptStateByName((AISCRIPTPROCESS_s *)&object->process290, state);
+                        }
+                        AISCRIPTPROCESS_s *object_process = (AISCRIPTPROCESS_s *)&object->process290;
+                        object_process->unknown_a4 = locator;
+                        if (inherit != 0) {
+                            object_process->unknown_a8 = locator_set;
+                        }
+                        if (no_gun != 0) {
+                            object->flags140c &= ~0x10;
+                        }
+                        if (crate_height != 0.0f) {
+                            CreateCrateDebrisPart(object, crate_height, delay);
+                        }
+                        delay += crate_delay;
+                        if (locator_set != NULL && object_process->unknown_a4 != NULL) {
+                            i32 i;
+                            for (i = 0; i < locator_set->locator_count; ++i) {
+                                if (locator_set->locator_entries[i] ==
+                                    object_process->unknown_a4 - ((AssignLocatorAISys_s *)sys)->locators) {
+                                    locator_set->assigned[i] = object->b259;
+                                    break;
+                                }
+                            }
+                        }
+                        if (after_spawn_locator != NULL) {
+                            object_process->unknown_a4 = after_spawn_locator;
+                        }
+                        if (zipup != NULL) {
+                            ZIPUP *attached_zipup;
+                            nuvec_s *hook;
+                            f32 dx;
+                            f32 dz;
+                            i32 rotation;
+                            i32 angle;
+                            object->techno = (TECHNO_s *)zipup;
+                            zipup->flags_word |= 0x100;
+                            attached_zipup = (ZIPUP *)object->techno;
+                            object->flags9e4 |= 0x20;
+                            object->b9db = 0x47;
+                            object->s9d0 = 0x2a;
+                            *(u16 *)&object->facing_angle = NuAtan2D(attached_zipup->upper_position.x - attached_zipup->lower_position.x,
+                                                                     attached_zipup->upper_position.z - attached_zipup->lower_position.z);
+                            object->flags130c |= 0x40000;
+                            object->velocity.y = 0.0f;
+                            if (object->weapon_scale < 1.0f) {
+                                object->weapon_scale_state = 1;
+                            } else {
+                                object->weapon_scale_state = 0;
+                            }
+                            object->f98c = 0.0f;
+                            PlaySfx("ZipUp", &object->v80);
+                            PlayJumpSfx(object, 0);
+                            object->b131c = 0;
+                            hook = &((ZIPUP *)object->techno)->hook_origin;
+                            dx = hook->x - attached_zipup->lower_position.x;
+                            dz = hook->z - attached_zipup->lower_position.z;
+                            angle = NuAtan2D(hook->y - attached_zipup->lower_position.y, NuFsqrt(dx * dx + dz * dz));
+                            rotation = 0x4000 - abs(angle);
+                            if (angle < 0) {
+                                rotation = -rotation;
+                            }
+                            object->saved_pitch = rotation;
+                        } else if (zipdown != 0) {
+                            if (!(fall_chance > 0.0f && NuRandFloat() < fall_chance)) {
+                                object->b9db = 0x35;
+                                object->s9d0 = 0x2a;
+                                object->external_force = object->upper_position;
+                                SetWeaponOut(object);
+                                object->grabbing = object->type15b0 == g_unk00908a14;
+                            }
+                        } else if (ledge != NULL) {
+                            GameObjectSetCanUse(object, ledge, 6, 0, 1.0f);
+                            ledge = (CreateCreaturesLedge_s *)Ledge_AttachPoint(object, WORLD, &position.x, NULL, NULL, &yaw, 0, 0, 0);
+                            if (ledge != NULL) {
+                                object->b9db = (char)g_unk00933c0c;
+                                object->techno = (TECHNO_s *)ledge;
+                                if (g_unk009349e4 != -1 && ((CreateCreaturesModel_s *)object->p50)->animations[g_unk009349e4] != NULL) {
+                                    object->s9d0 = g_unk009349e4;
+                                    object->f988 = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+                                } else {
+                                    object->s9d0 = g_unk009349ec;
+                                }
+                                Ledge_SetPlayerAttach(object, &position, yaw + 0x8000);
+                                if (object->s9d0 == g_unk009349e4) {
+                                    ResetAnimPacket((ANIMPACKET_s *)&object->anim_packet, -1);
+                                    object->yaw58 = object->u246 = *(u16 *)&object->facing_angle;
+                                }
+                            }
+                        }
+                        if (ride_object != NULL) {
+                            FUN_0063ca60(object, ride_object);
+                        }
+                        if (cheap != 0) {
+                            object->flags1fc |= 0x420;
+                        }
+                        if (rider != NULL) {
+                            TakeOverGameObject(rider, object, 0, 1);
+                        } else if (ballooning != 0) {
+                            FUN_004beed0(object, 0);
+                            if (locator != NULL) {
+                                SetBallooningHeight(object, locator->position.y);
+                            }
+                        }
+                        if (add_capabilities != 0) {
+                            object->capabilities |= add_capabilities;
+                        }
+                        if (remove_capabilities != 0) {
+                            object->capabilities &= ~remove_capabilities;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return 1;
+}
+
 extern "C" i32 Action_PlaySfx(AISYS_s *sys, AISCRIPTPROCESS_s *process, AIPACKET_s *packet, char **args, int argc, int flags, f32 time);
