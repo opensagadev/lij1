@@ -355,6 +355,8 @@ extern "C" {
     extern GAMESAVE_s *Game_;
 }
 
+void FinishLoop(i32 frames);
+
 extern "C" {
     void MenuExitOptions(MENU *menu) {
         RestoreOptions();
@@ -397,7 +399,6 @@ extern "C" {
     extern variptr_u characterbuffer_ptr;
     extern variptr_u characterbuffer_end;
     extern f32 g_unk00a95fe4;
-    void FinishLoop(i32 frames);
 
     struct Unk004b2a10CutObj {
         char pad0[0x88];
