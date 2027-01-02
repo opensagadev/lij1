@@ -1948,6 +1948,72 @@ void FUN_0040ed30(GameObject_s *obj) {
 
 #include "lb1/gameapi/gamemsg_unk.h"
 #include "lb1/gameapi/sfx_unk.h"
+extern "C" void NewRayCastGetImpactNormal(nuvec_s *normal);
+extern "C" f32 SeekValF(f32 current, f32 target, f32 rate);
+void AddStreakPoints(nuvec_s *points, f32 duration, u32 colour, void *ribbon, i32 mode, void *owner);
+
+// from lb1 batman/unk_0040d270.cpp
+i32 FUN_0040f9e0(BATARANG_s *batarang) {
+    i32 arrived = 0;
+    nuvec_s target;
+    nuvec_s direction;
+    nuvec_s normal;
+    nuvec_s points[2];
+    f32 rate;
+    u32 colour;
+    if (batarang == NULL) {
+        return 0;
+    }
+    if (batarang->current <= batarang->count && batarang->targets[batarang->current].lost == 0) {
+        if (!FUN_0040dff0(batarang, batarang->current, &target)) {
+            return 0;
+        }
+    } else {
+        target = batarang->owner->v80;
+    }
+    rate = 5.0f;
+    if (batarang->flight_time > 1.0f) {
+        rate = (batarang->flight_time - 1.0) * 5.0 + 5.0;
+    }
+    if (batarang->flight_time < 4.0f && Unk_0040e5d0((char *)batarang)) {
+        NewRayCastGetImpactNormal(&normal);
+        FUN_0040e270(batarang, &normal);
+    }
+    if (!(batarang->flags & 1)) {
+        NuVecSub(&direction, &target, &batarang->position);
+        NuVecNorm(&direction, &direction);
+        NuVecScale(&direction, &direction, 5.0f);
+        batarang->velocity.x = SeekValF(batarang->velocity.x, direction.x, rate);
+        batarang->velocity.y = SeekValF(batarang->velocity.y, direction.y, rate);
+        batarang->velocity.z = SeekValF(batarang->velocity.z, direction.z, rate);
+        batarang->bounce_timer = FRAMETIME + batarang->bounce_timer;
+        if (batarang->bounce_timer > 0.2f && batarang->bounces > 0) {
+            batarang->bounce_timer = 0.0f;
+            batarang->bounces--;
+        }
+    } else {
+        Unk_0040e540((Unk0040e540Obj *)batarang);
+    }
+    batarang->position.x += batarang->velocity.x * FRAMETIME;
+    batarang->position.y += batarang->velocity.y * FRAMETIME;
+    batarang->position.z += batarang->velocity.z * FRAMETIME;
+    points[1] = points[0] = batarang->position;
+    points[0].x += 0.1f;
+    points[1].x -= 0.1f;
+    if (batarang->object == 0x35) {
+        colour = 0xff64ffff;
+    } else if (batarang->object == 0x36) {
+        colour = 0xff6464e6;
+    } else {
+        colour = 0xffffffff;
+    }
+    AddStreakPoints(points, 0.25f, colour, &batarang->ribbon, 0, batarang);
+    if (NuVecDistSqr(&batarang->position, &target, 0) < 0.0625f) {
+        arrived = 1;
+    }
+    return arrived;
+}
+
 struct GAMEMESSAGE_s;
 i32 FUN_0040f9e0(BATARANG_s *batarang);
 i32 Unk_0040eb40(GameObject_s *object);

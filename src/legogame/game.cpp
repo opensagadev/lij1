@@ -1448,6 +1448,203 @@ void FUN_0042f130(void) {
     Unk004f61a0();
 }
 
+struct GameFnCollectionEntry { // size 0x1c
+    i16 id;                    // 0x00
+    u8 pad2[0x9 - 0x2];
+    u8 counted; // 0x09
+    u8 pada[0x1c - 0xa];
+};
+
+struct GameFnCollection {
+    GameFnCollectionEntry *list; // 0x00
+    u8 pad4[0x6 - 0x4];
+    u16 count; // 0x06
+};
+
+struct GameFnMissionSys {
+    u8 pad0[0x1c];
+    u8 count; // 0x1c
+};
+
+struct GameFnHint {
+    i32 i00;
+    u32 price; // 0x04
+};
+
+extern GameFnCollection g_unk009956b0;
+extern i32 g_unk009b55dc[7];
+extern i16 g_unk00908890;
+extern i32 g_unk00aab2a4;
+extern i32 g_unk00aab2a8;
+extern i32 g_unk00aab2ac;
+extern i32 g_unk00aab2b0;
+extern i32 g_unk00aab2b4;
+extern i32 g_unk00aab2b8;
+extern i32 g_unk00aab2bc;
+extern i32 g_unk00aab2c0;
+extern i32 g_unk00aab2c4;
+extern i32 g_unk00aab2c8;
+extern i32 g_unk00aab2cc;
+extern i32 g_unk00aab2d0;
+extern i32 g_unk00aab2d4;
+extern i32 g_unk00aab2dc;
+extern i32 g_unk00aab2e0;
+extern i32 g_unk00aab2e4;
+extern i32 g_unk00aab2e8;
+extern i32 g_unk00aab2ec;
+extern i32 EpisodeGoldBrickForSuperBonus;
+extern i32 EpisodeGoldBrickForSuperStory;
+extern i32 g_unk00aab2f8;
+extern i32 g_unk00aab2fc;
+extern i32 g_unk00aab300;
+extern i32 g_unk009c4968;
+extern i16 g_unk0091a494[];
+i32 AllMiniKitsDone(GameFnAreaSave *areas);
+i32 CheatUnlocked(i32 cheat);
+extern "C" i32 AddToCollection(i32 id);
+extern "C" i32 Collection_Got(i32 id);
+
+// from lb1 batman/unk_00431950.cpp
+// Recalculates the completion points and gold bricks of the whole save.
+extern "C" void ReCalculateCompletionPoints(void) {
+    GameFnAreaData *area;
+    GameFnHint *hint;
+    i32 i;
+    ((GameFnSave *)&Game)->completion_points = 0;
+    ((GameFnSave *)&Game)->gold_bricks = 0;
+    memset(g_unk009b55dc, 0, sizeof(g_unk009b55dc));
+    if (AllMiniKitsDone(((GameFnSave *)&Game)->areas) != 0) {
+        AddToCollection(g_unk00908890);
+    }
+    for (i = 0; i < g_unk009956b0.count; i++) {
+        if (g_unk009956b0.list[i].counted != 0) {
+            g_unk009b55dc[2] += g_unk00aab2a4;
+            if (Collection_Got(g_unk009956b0.list[i].id) != 0) {
+                AddToCompletionPoints(g_unk00aab2a4);
+            }
+        }
+    }
+    area = (GameFnAreaData *)ADataList;
+    for (i = 0; i < AREACOUNT; i++, area++) {
+        if ((area->flags & 0x62) != 0 || (area->flags & 0x2000) != 0) {
+            continue;
+        }
+        if ((area->flags & 0x100) != 0) {
+            g_unk009b55dc[1] += g_unk00aab2ac;
+            if (((GameFnSave *)&Game)->areas[i].area_complete != 0) {
+                AddToCompletionPoints(g_unk00aab2ac);
+                if (EpisodeGoldBrickForSuperBonus != 0) {
+                    AddToGoldBricks();
+                }
+            }
+        } else if ((area->flags & 4) != 0) {
+            g_unk009b55dc[1] += g_unk00aab2b0;
+            if (((GameFnSave *)&Game)->areas[i].challenge_trial_time < (f32)area->challenge_trial_time) {
+                AddToCompletionPoints(g_unk00aab2b0);
+                if (g_unk00aab2fc != 0) {
+                    AddToGoldBricks();
+                }
+            }
+        } else {
+            g_unk009b55dc[1] += g_unk00aab2b4;
+            if (((GameFnSave *)&Game)->areas[i].area_complete != 0) {
+                AddToCompletionPoints(g_unk00aab2b4);
+                if (g_unk00aab2e4 != 0 && (area->flags & 0x800) == 0) {
+                    AddToGoldBricks();
+                }
+            }
+            if ((area->flags & 0x10) != 0) {
+                g_unk009b55dc[1] += g_unk00aab2bc;
+                if (((GameFnSave *)&Game)->areas[i].minikit_complete != 0) {
+                    AddToCompletionPoints(g_unk00aab2bc);
+                    if (g_unk00aab2e8 != 0) {
+                        AddToGoldBricks();
+                    }
+                }
+                if (g_unk00aab2e0 != 0) {
+                    g_unk009b55dc[1] += g_unk00aab2c0;
+                    if (((GameFnSave *)&Game)->areas[i].done[0] != 0) {
+                        AddToCompletionPoints(g_unk00aab2c0);
+                        if (g_unk00aab2ec != 0) {
+                            AddToGoldBricks();
+                        }
+                    }
+                    g_unk009b55dc[1] += g_unk00aab2c0;
+                    if (((GameFnSave *)&Game)->areas[i].done[1] != 0) {
+                        AddToCompletionPoints(g_unk00aab2c0);
+                        if (g_unk00aab2ec != 0) {
+                            AddToGoldBricks();
+                        }
+                    }
+                } else {
+                    g_unk009b55dc[1] += g_unk00aab2c0;
+                    if (((GameFnSave *)&Game)->areas[i].done[0] != 0 || ((GameFnSave *)&Game)->areas[i].done[1] != 0) {
+                        AddToCompletionPoints(g_unk00aab2c0);
+                        if (g_unk00aab2ec != 0) {
+                            AddToGoldBricks();
+                        }
+                    }
+                }
+                g_unk009b55dc[1] += g_unk00aab2c4;
+                if ((((GameFnSave *)&Game)->areas[i].flags & 1) != 0) {
+                    AddToCompletionPoints(g_unk00aab2c4);
+                }
+                g_unk009b55dc[1] += g_unk00aab2b8;
+                if ((((GameFnSave *)&Game)->areas[i].flags & 2) != 0) {
+                    AddToCompletionPoints(g_unk00aab2b8);
+                    if (g_unk00aab2f8 != 0) {
+                        AddToGoldBricks();
+                    }
+                }
+            }
+        }
+    }
+    if (MissionSys != NULL) {
+        for (i = 0; i < ((GameFnMissionSys *)MissionSys)->count; i++) {
+            g_unk009b55dc[3] += g_unk00aab2c8;
+            if (((GameFnSave *)&Game)->missions_completed[i] != 0) {
+                AddToCompletionPoints(g_unk00aab2c8);
+                if (g_unk00aab300 != 0) {
+                    AddToGoldBricks();
+                }
+            }
+        }
+    }
+    for (i = 0; i < EPISODECOUNT; i++) {
+        g_unk009b55dc[0] += g_unk00aab2a8;
+        if (((GameFnSave *)&Game)->episodes[i].superstory_complete != 0) {
+            AddToCompletionPoints(g_unk00aab2a8);
+            if (EpisodeGoldBrickForSuperStory != 0) {
+                AddToGoldBricks();
+            }
+        }
+    }
+    for (i = 0; i < CheatSystem->cheats_count; i++) {
+        if (!(CheatSystem->cheats[i].cheat->flags & 0x1000000)) {
+            g_unk009b55dc[4] += g_unk00aab2cc;
+            if (CheatUnlocked(i) != 0) {
+                AddToCompletionPoints(g_unk00aab2cc);
+            }
+        }
+    }
+    for (i = 0; i < g_unk009c4968; i++) {
+        hint = (GameFnHint *)Hint_FindHint(g_unk0091a494[i]);
+        if (hint != NULL && hint->price > 0) {
+            g_unk009b55dc[5] += g_unk00aab2d0;
+            if ((((GameFnSave *)&Game)->hints[i / 32] & (1ULL << (i % 32))) != 0) {
+                AddToCompletionPoints(g_unk00aab2d0);
+            }
+        }
+    }
+    for (i = 0; i < g_unk00aab2dc; i++) {
+        g_unk009b55dc[6] += g_unk00aab2d4;
+        if ((((GameFnSave *)&Game)->gold_bricks_bought[i / 32] & (1ULL << (i % 32))) != 0) {
+            AddToCompletionPoints(g_unk00aab2d4);
+            AddToGoldBricks();
+        }
+    }
+}
+
 extern LEVELDATA_s *g_unk009c394c;
 extern i16 g_unk00908a98;
 
