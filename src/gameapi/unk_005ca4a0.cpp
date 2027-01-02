@@ -760,7 +760,6 @@ static i32 Ledge_LateralMiss(nuvec_s *pos, Unk5cad10Obj *obj) {
 extern i32 g_unk00ac94cc;
 static f32 LedgeFabs(f32 value);
 
-// Not exact yet: can_right has to get esi. FUN_005cb810 only matches with this body in front of it.
 i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 *d, i32 *e, i32 f) {
     GameObject_s *obj = (GameObject_s *)a;
     WORLDINFO_s *world = (WORLDINFO_s *)b;
@@ -900,12 +899,16 @@ i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i3
                 }
             } else {
                 if (obj && (obj->flags1fc & 0x80)) {
-                    if ((ledge->s4a == -1 && ledge->s4c != -1) || (ledge->s4a != -1 && ledge->s4c == -1)) {
+                    if (ledge->s4a == -1 && ledge->s4c != -1) {
+                        continue;
+                    }
+                    if (ledge->s4a != -1 && ledge->s4c == -1) {
                         continue;
                     }
                 }
                 local_angle = NuAtan2D(local.x - type->v0c.x, local.z - type->v18.z);
-                if ((u32)(RotDiff(type->arc_mid_angle, local_angle) + 0x2000) <= 0x4000) {
+                i32 off_arc = RotDiff(type->arc_mid_angle, local_angle);
+                if (off_arc >= -0x2000 && off_arc <= 0x2000) {
                     point.x = LedgeFabs(type->v0c.x) * NuSinApprox(local_angle) + type->v0c.x;
                     point.y = 0.0f;
                     point.z = LedgeFabs(type->v0c.x) * NuSinApprox(local_angle + 0x4000) + type->v18.z;

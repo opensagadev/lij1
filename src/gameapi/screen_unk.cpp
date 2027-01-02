@@ -181,19 +181,18 @@ struct LEVEL_DISPLAY_unk {
     u8 bg_blue_bottom;
 };
 
-struct WMAREA_s {
+struct WorldArea_unk {
     u8 pad0[0x7c];
-    u32 flags;
-    u8 pad80[0xac - 0x80];
+    u8 flags; // 0x7c
+    u8 pad7d[0xbc - 0x7d];
 };
 
-struct WORLDINFO_s {
-    u8 pad0[0x120];
-    i32 level_index;
+struct WorldLevel_unk {
+    u8 pad0[0x124];
     i32 area_index; // 0x124
     u8 pad128[4];
     LEVELDATA_s *current_level; // 0x12c
-    WMAREA_s *area;
+    WorldArea_unk *area;        // 0x130
 };
 
 #define CAMF(o) (((f32 *)pNuCam)[(o) / 4])
@@ -237,31 +236,9 @@ struct PauseFadeView {
 
 #include "lb1/nu2api/nu3d/nucamera.h"
 
-class WorldMapBase {
-  public:
-    i32 IsActive();
-    void FUN_006486c0(WMAREA_s *from, WMAREA_s *to, f32 time, i32 flags);
-    void Update(f32 dt);
-
-    u8 pad0[0x30];
-    i32 mode;
-    u8 pad34[0x398 - 0x34];
-    f32 alpha;
-    u8 pad39c[0x700 - 0x39c];
-    i32 i700;
-};
-
-extern WorldMapBase g_unk00ad33c0;
-extern WORLDINFO_s *WORLD;
-extern "C" LEVELDATA_s *NewLData;
-extern "C" WMAREA_s *ADataList;
-extern i32 g_unk00934340;
-extern i32 g_unk00934154;
-extern i32 g_unk00ac166c;
-extern i32 g_unk00ace83c;
-extern "C" i32 CreditsFlag;
-i32 FUN_00491a10();
-i32 FUN_004dcc40();
+extern "C" u8 FadeSys;
+extern i32 g_unklb1x00a97d9c; // FadeSys.pending_type
+extern i32 g_unklb1x00a97d3c;
 
 void NuFrameBegin(void);
 
@@ -271,67 +248,9 @@ extern "C" void NuCameraSet(i32 a);
 
 struct FadeSystem {
     void Draw();
-    u8 pad0[0x30];
-    i32 pending_type;
 };
 
-extern "C" FadeSystem FadeSys;
-
-void FinishLoop(i32 frames) {
-    WORLDINFO_s *world;
-    if (NewLData && (world = WORLD)) {
-        // Filler: the restricted read lets VC8 reuse the area across the hub check.
-        WMAREA_s *const *__restrict current = &world->area;
-        WMAREA_s *area = *current;
-        if (area || world->level_index >= 0) {
-            i32 index = NewLData->area_index;
-            if (index != world->area_index && FUN_00491a10() && (!area || !(world->area->flags & 2))) {
-                if (!g_unk00ad33c0.IsActive()) {
-                    frames = g_unk00934340;
-                }
-                g_unk00ad33c0.FUN_006486c0(world->area, &ADataList[index], frames / 60.0, 0);
-            }
-        }
-    }
-    if (g_unk00934154 == 0) {
-        return;
-    }
-    if (g_unk00ac166c != 0) {
-        pNuCam->mtx = numtx_identity;
-        NuCameraSet((i32)pNuCam);
-        do {
-            NuFrameBegin();
-            NuRndrBeginScene(1);
-            NuRndrClear(0xb00, 0, 1.0f);
-            BackDrop_Draw(1.0f, 1);
-            NuRndrEndScene();
-            NuFrameEnd();
-        } while (--frames > 0);
-        g_unk00ac166c = 0;
-        return;
-    }
-    if (FadeSys.pending_type != -1) {
-        do {
-            NuFrameBegin();
-            FadeSys.Draw();
-            if ((!g_unk00ace83c || FUN_004dcc40()) && !CreditsFlag && FUN_00491a10()) {
-                if (g_unk00ad33c0.mode == 1 || g_unk00ad33c0.mode == 2 || g_unk00ad33c0.alpha > 0.0f) {
-                    g_unk00ad33c0.i700 = 1;
-                    g_unk00ad33c0.Update(FRAMETIME);
-                }
-            }
-            FRAMETIME = NuFrameEnd();
-        } while (--frames > 0);
-        return;
-    }
-    do {
-        NuFrameBegin();
-        NuRndrBeginScene(1);
-        NuRndrClear(0xb00, 0, 1.0f);
-        NuRndrEndScene();
-        NuFrameEnd();
-    } while (--frames > 0);
-}
+void FinishLoop(i32 frames);
 
 extern f32 g_unk00a90c2c; // DEFAULTFRAMETIME
 

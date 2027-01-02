@@ -7752,7 +7752,6 @@ address,symbol,size,ctype,unit
 0x005b9b60,_BackDrop_Update,43,,legoapi/screen.cpp
 0x005b9b90,?BackDrop_Draw@@YAXMH@Z,,,
 0x005b9b90,_BackDrop_Draw,275,,legoapi/screen.cpp
-0x005b9b90,gameapi/screen_unk.cpp:?BackDrop_Draw@@YAXMH@Z,,,
 0x005b9cb0,_BackDrop_Dump,17,,legoapi/screen.cpp
 0x005b9cd0,?FUN_005b9cd0@@YAXPAUnuhspecial_s@@@Z,157,,legoapi/screen.cpp
 0x005b9d70,_GameFog_Reset,35,,legoapi/screen.cpp
@@ -7777,7 +7776,7 @@ address,symbol,size,ctype,unit
 0x005bb030,_HandleStillRender,621,,legoapi/screen.cpp
 0x005bb2a0,_DrawFadeScreenWipe,482,,legoapi/screen.cpp
 0x005bb490,_NoRender,159,,legoapi/screen.cpp
-0x005bb530,?FinishLoop@@YAXH@Z,520,,gameapi/screen_unk.cpp
+0x005bb530,?FinishLoop@@YAXH@Z,520,,legoapi/screen.cpp
 0x005bb740,?FadeLoop@@YAXPADHMP6AXM@Z@Z,591,,gameapi/screen_unk.cpp
 0x005bb990,?Unk_005bb990@@YAXXZ,1,,gameapi/screen_unk.cpp
 0x005bb9a0,gameapi/unk_005bb9c0.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
@@ -8052,7 +8051,7 @@ address,symbol,size,ctype,unit
 0x005cac10,?Ledge_SetPlayerAttach@@YAXPAUUnk5e0870Obj@@PAUnuvec_s@@G@Z,251,,gameapi/unk_005ca4a0.cpp
 0x005cad10,gameapi/unk_005ca4a0.cpp:?Ledge_LateralMiss@@YAHPAUnuvec_s@@PAUUnk5cad10Obj@@@Z,111,,
 0x005cad80,?Ledge_AttachPoint@@YAHPAUGameObject_s@@PAUWORLDINFO_s@@PAM22PAH33H@Z,,,
-0x005cad80,?Ledge_AttachPoint@@YAHPAX0PAM11PAH22H@Z,,,
+0x005cad80,?Ledge_AttachPoint@@YAHPAX0PAM11PAH22H@Z,2088,,gameapi/unk_005ca4a0.cpp
 0x005cb5b0,?Ledge_AttachTo@@YAHPAUUnk5e1230Obj@@IPAUnuvec_s@@G@Z,595,,gameapi/unk_005ca4a0.cpp
 0x005cb810,?FUN_005cb810@@YAXPAUWORLDINFO_s@@PAUGameObject_s@@@Z,2406,,gameapi/unk_005ca4a0.cpp
 0x005cb810,?FUN_005cb810@@YAXPAUWORLDINFO_s@@PAUgameobject_s@@@Z,,,
