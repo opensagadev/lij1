@@ -1,6 +1,7 @@
 // nu2api/nu3d/unk_0058b090.cpp: ported from lb1.
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/nu3d/nucamera.h"
+#include "nu2api/nu3d/nufmv_unk.h"
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
@@ -11,44 +12,17 @@ extern "C" void *NuAllocManagerAllocateAligned(void *heap, u32 size, u32 alignme
 
 extern "C" void NuAllocManagerFree(void *heap, void *ptr);
 
-class NuFmvBuffer {
-  public:
-    virtual ~NuFmvBuffer();
-    virtual void Unlock();
-    virtual void *Alloc(i32 size, i32 align);
-    virtual void Free(void *ptr);
-
-    u8 pad04[0x10 - 4];
-    void *heap; // 0x10
-    i32 count;  // 0x14
-};
-
-class NuFmvStream {
-  public:
-    virtual void Vfn0() = 0;
-    virtual bool ReOpen(char const *name);
-};
-
 struct Unk58b050Varip {
     char *ptr;
 };
 
 extern "C++" void *NuHeapCreate(Unk58b050Varip *buffer, void *buffer_end, u32 size);
 
-struct Unk58b050 {
-    char pad0[8];
-    char *start;
-    u32 size;
-    void *heap;
-    i32 f14;
-    bool Init(Unk58b050Varip *buf, char *end, i32 unused);
-};
-
 // 22 bytes: the current 2D prim vertex's uv. Name unproven.
 static void NuPrim2DAddUVInline(f32 u, f32 v);
 
-bool Unk58b050::Init(Unk58b050Varip *buf, char *end, i32 unused) {
-    f14 = 0;
+bool NuFmvBuffer::Init(Unk58b050Varip *buf, char *end, i32 unused) {
+    count = 0;
     start = buf->ptr;
     u32 sz = end - buf->ptr;
     Unk58b050Varip v;
@@ -78,17 +52,6 @@ bool NuFmvStream::ReOpen(char const *name) {
     return false;
 }
 
-struct Unk0058b100Obj {
-    virtual void Vfn0() = 0;
-    virtual void Vfn1() = 0;
-    virtual void Vfn2() = 0;
-    virtual void Vfn3() = 0;
-    virtual void Vfn4() = 0;
-    virtual void Vfn5() = 0;
-    virtual i32 GetState() = 0;
-    i32 DrawWipe(void *material, f32 x_scale, f32 y_scale, f32 alpha);
-};
-
 extern nucamera_s *NuCameraCreate(void);
 
 void NuCameraDestroy(NUCAMERA *camera);
@@ -113,14 +76,14 @@ extern "C" void NuRndrEndScene(void);
 extern NUCAMERA g_unk00a8f128;
 extern u8 g_unk00a8f194;
 
-i32 Unk0058b100Obj::DrawWipe(void *material, f32 x_scale, f32 y_scale, f32 alpha) {
+i32 NuFmvStream::DrawWipe(void *material, f32 x_scale, f32 y_scale, f32 alpha) {
     if (!g_unk00a8f194) {
         NUCAMERA *cam = NuCameraCreate();
         g_unk00a8f128 = *cam;
         NuCameraDestroy(cam);
         g_unk00a8f194 = 1;
     }
-    i32 state = GetState();
+    i32 state = GetNextFrame();
     if (state == 1) {
         NuRndrBeginScene(1);
         NuRndrClear(0xb00, 0, 1.0f);

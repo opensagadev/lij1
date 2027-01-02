@@ -1,22 +1,49 @@
+#pragma once
 // gameapi/edtools: EdRef (saga gameapi_edtools_types.h), shared by the
 // EdRef* files.
 
-#pragma once
-
-#include "lb1/nu2api/nucore/common.h"
+#include "../../nu2api/nucore/common.h"
+#include "../cslist_unk.h"
+#include "../gameapi_types.h"
+#include "../memorymanager_unk.h"
+#include <stddef.h>
 
 struct EdControl;
+class EdStream;
 
-struct EdRef {
+extern MemoryManager *g_unk02a1220c;
+
+class EdRef : public CSListLink<EdRef> { // links at 0x04
+  public:
+    static void *operator new(size_t, void *memory) throw() {
+        return memory;
+    }
+
+    static void *operator new(size_t size) {
+        return g_unk02a1220c->_AllocPool(size, 1, "EdRef", 0);
+    }
+
+    // Gives a ref's 0x40 bytes back to the pool. The unwind funclets of the
+    // new expressions call it.
+    static void operator delete(void *memory);
+
+    EdRef() throw() {
+    }
+
+    EdRef(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control, i32 group);
+
     virtual void *GetMemberObject(void *object);
     virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
     virtual void SetMemberData(void *object, i32 type, void *data, i32 size, i16 *changed);
 
+    i32 HasFlags(i32 mask);
     void CheckType(i32 requested_type);
     i32 GetTypeSize(i32 requested_type, i32 data_size);
+    void Serialise(EdStream &stream, i32 *class_mapping);
+    i32 GetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size);
+    i32 SetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size);
+    void GetConvertedData(void *object, i32 requested_type, void *data, i32 data_size);
 
-    EdRef *next;           // 0x04
-    EdRef *previous;       // 0x08
     i32 type_id;           // 0x0c
     char *name;            // 0x10
     i32 member_offset;     // 0x14

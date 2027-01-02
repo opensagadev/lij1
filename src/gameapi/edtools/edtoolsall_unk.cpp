@@ -1,0 +1,6921 @@
+// gameapi/edtools/edtoolsall_unk.cpp: ported from lb1. One original object, 0x76b200..0x779f80 (saga
+// gameapi/edtools/edtoolsall.cpp).
+
+// This file has its own VuVec and VuMtx, with a NUVEC member.
+#define VuVec EdVuVec
+#define VuMtx EdVuMtx
+#include "lb1/nu2api/nu3d/nucamera.h"
+#include "lb1/nu2api/nu3d/nuhspecial.h"
+#include "lb1/nu2api/nu3d/numtl.h"
+#include "lb1/nu2api/nucore/common.h"
+#include "lb1/nu2api/nucore/numem.h"
+#include "lb1/nu2api/nucore/nustring.h"
+#include "lb1/nu2api/numath/nufloat.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
+#include "lb1/nu2api/numath/numtx.h"
+#include "lb1/nu2api/numath/numtx_inline_unk.h"
+#undef VuVec
+#undef VuMtx
+#include "lb1/nu2api/numath/nutrig.h"
+#include "lb1/nu2api/numath/nutrig_unk.h"
+#include "lb1/nu2api/numath/nuvec.h"
+#include "lb1/nu2api/numath/nuvec4.h"
+#include "lb1/gameapi/basething_unk.h"
+#include "lb1/gameapi/emptystring_unk.h"
+#include "lb1/gameapi/gameapi_types.h"
+#include "lb1/gameapi/edtools/edclass_unk.h"
+#include "lb1/gameapi/edtools/edref_unk.h"
+#include <d3d9.h>
+#include <stddef.h>
+#include <string.h>
+
+#define SOURCE_DIR "c:\\projects\\indy_branch"
+
+extern "C" NUCAMERA global_camera;
+
+struct EdMember;
+struct EdNameMapping;
+struct EdRegistry;
+struct EdSystem;
+struct EdView;
+struct EdViewItem;
+struct PlaceableHelper;
+struct RiaScene;
+struct SceneInstanceList;
+class SplineHelper;
+struct SplineKnot;
+struct SplinePointArray;
+struct VuMtx;
+struct VuVec;
+class KnotHelper;
+class BaseEditor;
+class ClassEditor;
+class EdSubSystem;
+class LevelEditor;
+class SceneInstance;
+class SceneObject;
+class SceneObjectHelper;
+class SplineObject;
+class SplinePointBlock;
+typedef void (*EdTypeSerialiseFn)(EdStream &stream, void *data, i32 size, i32 count);
+typedef void (*EdTypeConvertFn)(i32 type, void *data, i32 size, void *source, i32 source_size);
+
+extern MemoryManager *g_unk02a1220c;
+
+extern i32 g_unk02a121d8[8]; // saga BaseEditor::blockStart
+
+extern i32 g_unk02a121f8; // saga BaseEditor::blockDepth
+
+extern EdRegistry theRegistry;
+
+extern f32 g_unk0097a6a4;
+
+extern NUMTL *EdDrawMtl[2];
+
+extern NUMTX *NewMtx;
+
+extern char *EdLevelFileExtension;
+
+extern ClassEditor theClassEditor;
+
+// Value type ids registered by the class editor.
+extern i32 g_unk02a12218; // "Char"
+
+extern i32 g_unk02a1221c; // "Short"
+
+extern i32 g_unk02a12220;
+
+extern i32 g_unk02a12224; // "Int64"
+
+extern i32 g_unk02a12228; // "Float"
+
+extern LevelEditor theLevelEditor;
+
+// saga: EdType_VuMtx
+extern i32 g_unk02a12244;
+
+extern i32 bezierline_depth;
+
+extern i32 g_unk02a12250;
+
+extern EdSystem g_unk02a12254; // theEdSystem
+
+extern PlaceableHelper g_unk02a12260; // thePlaceableHelper
+
+extern SceneObjectHelper theSceneObjectHelper;
+
+extern SplineHelper theSplineHelper;
+
+extern KnotHelper theKnotHelper;
+
+extern i32 g_unk02a1224c;
+
+extern i32 g_unk02a12230;
+
+extern i32 g_unk02a1223c; // saga: EdType_VuVec
+
+extern f32 g_unk0097a6b4;
+
+extern i32 PCDeviceHardwareVertexProcessingPC;
+
+extern i32 g_unk02a13de8;
+
+extern const char *PcControlText[670];
+
+extern f32 animduration_blendouttime;
+
+extern i32 TempSPosCount;
+
+extern NUVEC temp_pos;
+
+extern u32 TempSLoc[2];
+
+void NuPrim3DEnd(void);
+
+__int64 NuFilePos(i32 file);
+
+int NuFileAlign(int file, int mask);
+
+__int64 NuFileSeek(int file, __int64 offset, int whence);
+
+extern "C" NUMTL *NuMtlCreate3D(i32 count);
+
+void NuMtlUpdate(NUMTL *mtl);
+
+char *NuStrRChr(char *s, char c);
+
+void FUN_006cc6a0(u32 primitive_type, u32 vertex_format, struct PrimMtl *material, struct DLMtx *world_matrix);
+
+extern "C" void NuVecRotateY(nuvec_s *v, nuvec_s *v0, i32 a);
+
+void NuMtxTranslate(NUMTX *m, nuvec_s *v);
+
+void NuMtxTranslateNeg(NUMTX *m, nuvec_s *v);
+
+void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);
+
+void Unk0076d5f0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius, i32 segments, u32 colour, i32 cap_bottom, i32 cap_top);
+
+void NuVecRotateX(nuvec_s *v, nuvec_s *v0, i32 a);
+
+void NuVecRotateZ(nuvec_s *v, nuvec_s *v0, i32 a);
+
+// LB1 draw-range test on a point (camera distance against a threshold).
+i32 Unk76c390(nuvec_s *point);
+
+// EdDrawLineSegment
+void Unk0076c680(NUVEC *a, NUVEC *b, i32 colour);
+
+i32 NuSpecialFind(nugscn_s *scene, nuhspecial_s *dest, char *name, i32 flags);
+
+extern "C" char *NuSpecialGetName(nuhspecial_s *sp);
+
+extern "C" void *NuSpecialGetMtl(nuhspecial_s *special, i32 index);
+
+extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 visible);
+
+numtx_s *NuSpecialGetMtx(nuhspecial_s *sp);
+
+void NuSpecialSetMtx(nuhspecial_s *sp, numtx_s *matrix);
+
+void NuSpecialSetDrawMtx(nuhspecial_s *sp, numtx_s *matrix);
+
+void NuSpecialSetDrawPos(nuhspecial_s *sp, nuvec_s *position);
+
+extern "C" nuvec_s *NuSpecialGetPos(nuhspecial_s *sp);
+
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+
+i32 NuSpecialExistsFn(nuhspecial_s *sp);
+
+i32 NuSpecialNumMtls(nuhspecial_s *special);
+
+i32 NuSpecialGetVisibilityFn(nuhspecial_s *sp);
+
+void NuSpecialGetRadius(nuhspecial_s *sp, NUVEC *centre, f32 *radius);
+
+i32 NuSpecialGetCollision(nuhspecial_s *sp);
+
+void NuSpecialSetCollision(nuhspecial_s *sp, i32 on);
+
+i32 NuSpecialDrawAt(nuhspecial_s *sp, numtx_s *matrix);
+
+numtx_s *NuSpecialGetDrawMtx(nuhspecial_s *sp);
+
+f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control);
+
+i64 NuFileSeek(i32 file, i64 offset, i32 whence);
+
+extern "C" i32 NuFileRead(i32 file, void *buffer, i32 size);
+
+extern "C" i32 NuFileWrite(i32 file, void *data, i32 size);
+
+extern "C" void EdFileSwapEndianess16(void *value);
+
+extern "C" void EdFileSwapEndianess32(void *value);
+
+extern "C" f32 NewShadow(NUVEC *position, f32 a, f32 height, i32 terrain_mask);
+
+void Unk0076ebe0(i32 type, void *dst, i32 unused, void *src, i32 size);
+
+void SerialiseChar(EdStream &stream, void *data, i32);
+
+void SerialiseShort(EdStream &stream, void *data, i32);
+
+void FUN_0076eb70(i32 type, void *dst, i32 unused, void *src);
+
+void SerialiseConvertedInt(EdStream &stream, void *data, i32 unused, i32 type);
+
+void Unk_00772c30(EdStream &stream, void *data, i32);
+
+void Unk_00772c50(EdStream &stream, void *data, i32);
+
+void SerialiseString(EdStream &stream, void *data, i32 count);
+
+void Unk_0076ecc0(EdStream &stream, void *data, i32);
+
+void Unk_0076ece0(EdStream &stream, void *data, i32);
+
+void FUN_0076ec40(EdStream &stream, void *data, i32);
+
+void FUN_0076ec60(EdStream &stream, void *data, i32);
+
+void FUN_0076ec80(EdStream &stream, void *data, i32);
+
+void NuSpecialClear(nuhspecial_s *special) throw();
+
+void NuSpecialSetAppData(nuhspecial_s *sp, void *data);
+
+extern "C" void NuSpecialSetVisibility(nuhspecial_s *sp, i32 on);
+
+i32 NuGScnNumSpecials(struct nugscn_s *scene_);
+
+extern "C" void NuGScnGetSpecial(nuhspecial_s *out_, struct nugscn_s *scene_, i32 idx);
+
+i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control, f32 t);
+
+__int64 NuFilePos(int file);
+
+extern "C" i32 NuFileOpen(char *path, i32 mode);
+
+void NuFileClose(i32 file);
+
+extern "C" i32 NuMemFileOpen(void *buf, i32 size, i32 mode);
+
+i32 NuFileExtractPath(char *dest, char *path);
+
+i32 NuFileExtractFile(char *dest, char *path);
+
+extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
+
+extern "C" int sprintf(char *buf, const char *fmt, ...);
+
+__int64 NuFileSeek(i32 file, __int64 offset, i32 whence);
+
+void Unk76c430(void);
+
+f32 LineToPointDistance(VuVec &origin, VuVec &direction, VuVec &point, VuVec *closest);
+
+static void PCVertexElementFill(D3DVERTEXELEMENT9 *element, u16 stream, u16 offset, u8 type, u8 method, u8 usage, u8 usage_index);
+
+static __declspec(noinline) void Unk_00779f80(f32 *out, f32 x, f32 y, f32 z, f32 w);
+
+extern "C" void NudxFw_D3DBeginCriticalSection(void);
+
+extern "C" void NudxFw_D3DEndCriticalSection(void);
+
+extern "C" void PCDeviceCreateVertexDeclaration(const D3DVERTEXELEMENT9 *elements, IDirect3DVertexDeclaration9 **decl);
+
+// Messages, empty in the release build.
+void Unk_0076b1e0(...) {
+}
+
+void Unk_0076b1f0(...) {
+}
+
+struct __declspec(align(16)) VuVec { // size 0x10
+
+    union {
+        struct {
+            f32 x;
+            f32 y;
+            f32 z;
+        };
+
+        NUVEC xyz;
+    };
+
+    f32 w; // 0xc
+
+    VuVec() {
+    }
+
+    VuVec &operator=(const VuVec &other) {
+        x = other.x;
+        y = other.y;
+        z = other.z;
+        w = other.w;
+        return *this;
+    }
+
+    f32 Length();
+    void SetOrigin();
+    void SetUnitX();
+    void SetUnitY();
+    void SetUnitZ();
+    f32 &Component(i32 index);
+    VuVec DividedBy(f32 value) const;
+
+    VuVec &operator*=(f32 scale) {
+        x *= scale;
+        y *= scale;
+        z *= scale;
+        return *this;
+    }
+
+    VuVec &operator/=(i32 scale);
+    f32 Dot(const VuVec &other) const;
+    VuVec operator+(const VuVec &other) const;
+    VuVec operator-(const VuVec &other) const;
+    VuVec operator*(f32 scale) const;
+};
+
+struct Unk_0076b580_s {
+    u8 unk_00[0x30];
+    i32 value; // 0x30
+    i32 *Get();
+};
+
+// Array of 16-byte elements at offset 0 of a class of unknown name.
+struct Unk_0076b590_s {
+    u8 entries[1][0x10];
+    u8 *Get(i32 i);
+};
+
+// Header statics: this TU's copies (bodies in nuinline_unk.h/nutrig_unk.h/
+// numtx_inline_unk.h).
+static f32 NuFabs(f32 f);
+
+static f32 NuFdiv(f32 a, f32 b);
+
+static i32 NuAngSubInline(i32 a, i32 b);
+
+static f32 NuSinApprox(i32 angle);
+
+static f32 NuCosApprox(i32 angle);
+
+static void NuVec4Copy(f32 *dst, f32 *src);
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
+
+static void NuVec4ZeroW1Inline(f32 *v);
+
+static void NuVecAddInline(f32 *out, f32 *a, f32 *b);
+
+static void NuVecSubInline(f32 *out, f32 *a, f32 *b);
+
+static void NuVecScaleInline(f32 *dst, f32 *src, f32 s);
+
+static f32 NuVecDotInline(f32 *a, f32 *b);
+
+static f32 NuVecMagSqrInline(f32 *v);
+
+static f32 NuVecMagInline(f32 *v);
+
+static void NuMtxCopyInline(f32 *dst, f32 *src);
+
+static void NuVecMtxTransformInline(f32 *out, f32 *v, f32 *m);
+
+static void NuMtxSetTransInline(f32 *m, f32 *v);
+
+static __declspec(noinline) f32 *NuMtxGetTransInline(f32 *m) {
+    return m + 12;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc editor/edlevelall.cpp
+void VuVec::SetUnitY() {
+    x = 0.0f;
+    y = 1.0f;
+    z = 0.0f;
+    w = 1.0f;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc editor/edlevelall.cpp
+void VuVec::SetUnitZ() {
+    x = 0.0f;
+    y = 0.0f;
+    z = 1.0f;
+    w = 1.0f;
+}
+
+struct Unk0076b550 {
+    f32 x, y, z;
+    f32 Dot(const Unk0076b550 *o);
+};
+
+f32 Unk0076b550::Dot(const Unk0076b550 *o) {
+    return x * o->x + y * o->y + z * o->z;
+}
+
+VuVec &VuVec::operator/=(i32 scale) {
+    return *this *= 1.0f / scale;
+}
+
+i32 *Unk_0076b580_s::Get() {
+    return &value;
+}
+
+u8 *Unk_0076b590_s::Get(i32 i) {
+    return entries[i];
+}
+
+void Unk_0076b5a0(void) {
+}
+
+static void NuPrim2DAddCLR(u32 c);
+
+static void NuPrim2DAddXYZInline(f32 x, f32 y, f32 z);
+
+#define EDDRAW_PRIM_TRIANGLES 3
+
+#define EDDRAW_PRIM_LINES 2
+
+#define EDDRAW_PRIM_NONE 0
+
+union variptr_u;
+typedef union variptr_u VARIPTR;
+
+// Translation matrix: identity with the position in the last row.
+static inline void EdTranslationMatrix(f32 *m, nuvec_s *position) {
+    NuVec4Set(m, 1.0f, 0.0f, 0.0f, 0.0f);
+    NuVec4Set(m + 4, 0.0f, 1.0f, 0.0f, 0.0f);
+    NuVec4Set(m + 8, 0.0f, 0.0f, 1.0f, 0.0f);
+    f32 y = position->y;
+    f32 z = position->z;
+    m[12] = position->x;
+    m[13] = y;
+    m[14] = z;
+    m[15] = 1.0f;
+}
+
+struct VuMtx {
+    NUMTX matrix;
+
+    void SetIdentity() {
+        NuMtxCopyInline((f32 *)&matrix, ((f32 *)&vumtx_identity));
+    }
+
+    void SetTranslation(nuvec_s *position) {
+        EdTranslationMatrix((f32 *)&matrix, position);
+    }
+};
+
+struct MemoryBuffer { // size 0x10
+
+    VARIPTR *GetPosition() {
+        return position;
+    }
+
+    VARIPTR *GetEnd() {
+        return end;
+    }
+
+    u32 GetRemaining() {
+        return remaining;
+    }
+
+    MemoryBuffer() {
+        position = NULL;
+        end = NULL;
+    }
+
+    MemoryBuffer(VARIPTR *begin, VARIPTR *finish) {
+        position = begin;
+        end = finish;
+        used = 0;
+        remaining = finish->addr - begin->addr;
+    }
+
+    void Set(VARIPTR *begin, VARIPTR *finish) {
+        position = begin;
+        end = finish;
+        used = 0;
+        remaining = end->addr - position->addr;
+    }
+
+    void *Allocate(u32 size, u32 alignment = 16, i32 clear = 1) {
+        void *allocation = NULL;
+        if (size < end->addr - position->addr) {
+            position->addr = (position->addr + alignment - 1) & ~(alignment - 1);
+            allocation = position->void_ptr;
+            position->addr += size;
+            if (clear) {
+                memset(allocation, 0, size);
+            }
+            used += size;
+            remaining -= size;
+        }
+        return allocation;
+    }
+
+    VARIPTR *position; // 0x0
+    VARIPTR *end;      // 0x4
+    u32 used;          // 0x8
+    u32 remaining;     // 0xc
+};
+
+// A pool string: the first byte holds its capacity.
+struct EdString { // size 0x4
+    char *data;   // 0x0
+
+    EdString() : data(NULL) {
+    }
+
+    void Set(const char *value);
+    ~EdString();
+    i32 RoundedCapacity(i32 size);
+    char *GetText();
+    i32 GetCapacity();
+};
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc editor/edlevelall.cpp
+char *EdString::GetText() {
+    if (0) {
+        // Called somewhere in this object and optimised out; where isn't known.
+        NuVec4ZeroW1Inline(0);
+        NuVecMtxTransformInline(0, 0, 0);
+        NuMtxSetTransInline(0, 0);
+        NuMtxGetTransInline(0);
+    }
+    if (data != NULL) {
+        return data + 1;
+    }
+    return NULL;
+}
+
+i32 EdString::GetCapacity() {
+    if (data != NULL) {
+        return *(u8 *)data;
+    }
+    return 0;
+}
+
+class EdStream { // size 0x24
+  public:
+    EdStream();
+    EdStream(MemoryBuffer *buffer);
+    EdStream(MemoryBuffer *buffer, MemoryBuffer *secondary);
+
+    virtual ~EdStream() {
+    }
+
+    virtual i32 Eat(i32, i32) = 0;
+    virtual i32 SerialiseBuffer(void *data, i32 size, i32 count) = 0;
+    /* MSVC lays overloaded virtuals out in reverse declaration order, so
+     * SerialiseString(char *, i32) lands in slot 5 (+0x14). */
+    virtual i32 SerialiseString(char *text, i32 count) = 0;
+    virtual i32 SerialiseString(char **text) = 0;
+    virtual i32 SerialiseString(char **text, i32 count) = 0;
+    virtual char const *BeginBlock(char const *name) = 0;
+    virtual void EndBlock() = 0;
+
+    i32 GetVersion() {
+        return version;
+    }
+
+    i32 GetMode() {
+        return mode;
+    }
+
+    i32 GetLedFile() {
+        return led_file;
+    }
+
+    i32 GetLayer() {
+        return layer;
+    }
+
+    void SetLedFile(i32 value) {
+        led_file = value;
+    }
+
+    void SetLayer(i32 value) {
+        layer = value;
+    }
+
+    template <class T> i32 Serialise(T &value) {
+        return SerialiseBuffer(&value, sizeof(T), 1);
+    }
+
+    i32 version;                    // 0x04
+    i32 mode;                       // 0x08
+    i32 swap_endianness;            // 0x0c
+    i32 led_file;                   // 0x10
+    i32 layer;                      // 0x14
+    MemoryBuffer *memory_buffer;    // 0x18
+    MemoryBuffer *secondary_buffer; // 0x1c
+    i32 flags;                      // 0x20
+};
+
+// TCS layout, from saga-pc editor/edlevelall.h
+class EdInputStream : public EdStream {
+  public:
+    EdInputStream(MemoryBuffer *buffer, MemoryBuffer *secondary) : EdStream(buffer, secondary) {
+        mode = 1;
+    }
+
+    virtual ~EdInputStream() {
+    }
+
+    virtual i32 SerialiseString(char *text, i32 count);
+    virtual i32 SerialiseString(char **text);
+    virtual i32 SerialiseString(char **text, i32 count);
+};
+
+class EdOutputStream : public EdStream {
+  public:
+    EdOutputStream() {
+        mode = 2;
+    }
+
+    virtual ~EdOutputStream() {
+    }
+
+    virtual i32 SerialiseString(char *text, i32 count);
+    virtual i32 SerialiseString(char **text);
+    virtual i32 SerialiseString(char **text, i32 count);
+};
+
+// The original's late callers report a full or empty stack; its own copies of
+// Push, Pop and Top do not, so the checked ones are separate here.
+template <class T, i32 N> class EdStack {
+  public:
+    EdStack() {
+        EdStack *stack = this;
+        if (stack != NULL) {
+            stack->count = 0;
+        }
+    }
+
+    i32 Count() {
+        return count;
+    }
+
+    void Push(T item) {
+        if (count < N) {
+            items[count++] = item;
+        }
+    }
+
+    T Pop() {
+        return items[--count];
+    }
+
+    T &Top() {
+        return items[count - 1];
+    }
+
+    void PushChecked(T item) {
+        if (count < N) {
+            items[count++] = item;
+        } else {
+            Unk_0076b1e0();
+        }
+    }
+
+    T PopChecked() {
+        if (count < 1) {
+            Unk_0076b1e0();
+        }
+        return items[--count];
+    }
+
+    T &TopChecked() {
+        if (count < 1) {
+            Unk_0076b1e0();
+        }
+        return items[count - 1];
+    }
+
+    T items[N];
+    i32 count;
+};
+
+class EdFileInputStream : public EdInputStream {
+  public:
+    struct Block { // size 0xc
+        i32 position;
+        i32 size;
+        i32 name_offset;
+    };
+
+    EdFileInputStream(MemoryBuffer *buffer, MemoryBuffer *secondary) : EdInputStream(buffer, secondary) {
+        file = 0;
+        name_length = 0;
+        pending = 0;
+    }
+
+    void Close() {
+        file = 0;
+    }
+
+    virtual i32 Eat(i32 size, i32 count);
+    virtual i32 SerialiseBuffer(void *data, i32 size, i32 count);
+    virtual char const *BeginBlock(char const *name);
+    virtual void EndBlock();
+    void Open(i32 handle);
+    EdStack<Block, 8> blocks; // 0x24
+    char block_names[256];    // 0x88
+    i32 name_length;          // 0x188
+    Block pending_block;      // 0x18c
+    i32 pending;              // 0x198
+    i32 file;                 // 0x19c
+};
+
+class EdFileOutputStream : public EdOutputStream {
+  public:
+    EdFileOutputStream() {
+        file = 0;
+    }
+
+    void Close() {
+        file = 0;
+    }
+
+    virtual ~EdFileOutputStream() {
+    }
+
+    void Open(i32 handle);
+    virtual i32 Eat(i32 size, i32 count);
+    virtual i32 SerialiseBuffer(void *data, i32 size, i32 count);
+    virtual char const *BeginBlock(char const *name);
+    virtual void EndBlock();
+    EdStack<i32, 8> block_positions; // 0x24
+    i32 file;                        // 0x48
+};
+
+// Included here: its in-class bodies come out at this place.
+class EdRef;
+
+struct EdRefList : public CSListHeader<EdRef> {};
+
+#include "lb1/gameapi/edtools/edref_unk.h"
+
+void Unk_0076b850(void) {
+}
+
+i32 EdRef::HasFlags(i32 mask) {
+    return (attributes & mask) != 0;
+}
+
+struct EdMember {     // size 0x8
+    void *object;     // 0x0
+    EdRef *reference; // 0x4
+
+    i32 GetAttributeValue(i32 attribute, i32 requested_type, void *data, i32 data_size) {
+        return reference->GetAttributeData(object, attribute, requested_type, data, data_size);
+    }
+};
+
+// The flag word of an editor class, an object or a stream, tested bit by bit.
+struct EdFlagBits {
+    u32 unknown_0 : 22;
+    u32 not_in_state : 1; // 0x400000, for a stream: this is a state stream
+    u32 unknown_23 : 2;
+    u32 named : 1;      // 0x2000000, the object is found by name
+    u32 clone_only : 1; // 0x4000000
+    u32 unknown_27 : 1;
+    u32 not_in_file : 1; // 0x10000000
+    u32 unknown_29 : 3;
+};
+
+struct EdClass { // size 0x28
+    char *name;  // 0x0
+
+    union {
+        i32 flags; // 0x4
+        EdFlagBits flag_bits;
+    };
+
+    u32 unknown_08;
+    EdRefList members;                  // 0x0c
+    CSListHeader<EdView> views;         // 0x18
+    EdClassInterface *object_interface; // 0x24
+    i32 HasFlags(i32 mask);
+    void Serialise(EdStream &stream, i32 *class_mapping);
+    void SerialiseObject(EdStream &stream, void *object, EdClass *stream_class, EdRegistry *source);
+    void SerialiseObject(EdStream &stream, void *object);
+    i32 SerialiseObjectHeader(EdStream &stream, void *object);
+    void CopyObject(void *destination, void *source);
+    void AddType(EdRef *member);
+    i32 GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count, i32 capacity);
+    EdRef *FindTypeRef(char *member_name, i32 recursive);
+    EdRef *FindTypeRef(i32 attributes, i32 recursive);
+    i32 FindMember(EdMember *result, void *object, i32 attributes, i32 recursive);
+    void *FindObject(char *object_name);
+    EdView *FindView(const char *name);
+    EdView *AddView(char const *name);
+
+    // from saga-pc
+    __forceinline i32 GetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size) {
+        EdMember member;
+        if (FindMember(&member, object, attribute, 1)) {
+            return member.GetAttributeValue(attribute, requested_type, data, data_size);
+        }
+        return 0;
+    }
+};
+
+i32 EdClass::HasFlags(i32 mask) {
+    return (flags & mask) != 0;
+}
+
+// theRegistry's type table entry (saga EdType).
+struct EdType {                                                             // size 0x10
+    char *name;                                                             // 0x0
+    i32 size;                                                               // 0x4
+    void (*serialise)(EdStream &stream, void *data, i32 size, i32 type_id); // 0x8
+    void (*extra)();                                                        // 0xc
+    void Serialise(EdStream &stream);
+};
+
+struct EdObjectNotifier {
+    virtual void NotifyCreateObject(void *object, EdClass *object_class, void *source, i32 index, i32 context, i32 flags) = 0;
+    virtual void NotifyDestroyObject(void *object, EdClass *object_class, i32 index, i32 flags) = 0;
+    virtual void NotifyDefunctObject(void *object, EdClass *object_class, i32 flags) = 0;
+    virtual void NotifyReviveObject(void *object, EdClass *object_class, i32 flags) = 0;
+};
+
+struct EdDefunctListEntry;
+
+struct EdDefunctList : public CSListHeader<EdDefunctListEntry> {
+    EdDefunctList();
+    void ReviveAll(i32 flags);
+};
+
+struct EdDefunctListEntry : public CSListLink<EdDefunctListEntry> {
+    EdDefunctListEntry();
+    EdClass *object_class; // 0x8
+    void *object;          // 0xc
+};
+
+struct EdGroupName {
+    char name[32];
+};
+
+struct EdNameMapping {
+    char *source;
+    char *destination;
+};
+
+// theRegistry (0x009a82f0).
+struct EdRegistry { // size 0x60
+
+    static void *operator new(size_t, void *memory) {
+        return memory;
+    }
+
+    EdRegistry() {
+        unknown_04 = 0x10;
+        unknown_08 = 0x10;
+        unknown_0c = 0x10;
+    }
+
+    i32 initialised; // 0x00
+    i32 unknown_04;
+    i32 unknown_08;
+    i32 unknown_0c;
+    u32 unknown_10[1];
+    EdGroupName *table_14;                // 0x14
+    EdType *types;                        // 0x18
+    EdClass *classes;                     // 0x1c
+    EdNameMapping *mappings;              // 0x20
+    EdObjectNotifier **notifiers;         // 0x24
+    i32 (*create_object_guid)(i32 flags); // 0x28
+    i32 table_14_capacity;                // 0x2c
+    i32 table_14_count;                   // 0x30
+    i32 type_cap;                         // 0x34
+    i32 type_count;                       // 0x38
+    i32 class_cap;                        // 0x3c
+    i32 class_count;                      // 0x40
+    i32 mapping_cap;                      // 0x44
+    i32 mapping_count;                    // 0x48
+    i32 notifier_cap;                     // 0x4c
+    i32 notifier_count;                   // 0x50
+    EdDefunctList defunct_objects;        // 0x54
+
+    i32 GetTable14Count();
+    void Flush();
+    i32 AddMapping(char *source, char *destination);
+
+    i32 AddTable14Name(char *name);
+    u32 *AddTable1cEntry(u32 a, u32 *prev, u32 b, char *name);
+    void Initialise(VARIPTR &buffer, VARIPTR &buffer_end, i32 table_1c_capacity, i32 table_18_capacity, i32 mapping_capacity,
+                    i32 notifier_capacity, i32 table_14_capacity);
+    void RegisterBaseTypes();
+    char *MapName(char *name);
+    i32 FindTable14Index(char *name);
+    EdGroupName *FindTable14Entry(char *name);
+    i32 FindTable18Index(char *name);
+    EdType *FindTable18Entry(char *name);
+    i32 FindTable1cIndex(char *name);
+    EdClass *FindTable1cEntry(char *name);
+    EdGroupName *GetTable14Entry(i32 index);
+    i32 GetClassIndex(EdClass *object_class);
+    EdClass *GetClass(i32 id);
+    EdType *GetType(i32 id);
+    void AddNotifier(EdObjectNotifier *notifier);
+    void NotifyCreateObject(void *object, EdClass *object_class, void *source, i32 index, i32 context, i32 flags);
+    void NotifyDestroyObject(void *object, EdClass *object_class, i32 index, i32 flags);
+    void NotifyDefunctObject(void *object, EdClass *object_class, i32 flags);
+    void NotifyReviveObject(void *object, EdClass *object_class, i32 flags);
+    i32 RegisterType(char *name, i32 size, void (*serialise)(), void (*extra)());
+    void ClassIFaceRender(i32 class_id, void *object, i32 flags);
+    void Unk_0076f540(i32 class_id, void *object, i32 flags);
+    void Unk_0076f510(EdClass *object_class, void *object, i32 flags);
+    void Unk_0076f580(EdClass *object_class, void *object, i32 flags);
+    void *CreateObject(EdClassInterface *object_interface, void *source, i32 index, i32 guid, i32 flags); // 0x773360
+    void DestroyObject(EdClassInterface *object_interface, void *object, i32 index, i32 flags);
+    void DefunctObject(EdClassInterface *object_interface, void *object, i32 index, i32 flags);
+
+    void *Unk_00776010(EdClassInterface *object_interface, void *source, i32 flags) {
+        return CreateObject(object_interface, source, 4, 0, flags);
+    }
+
+    void GetStreamClassMapping(EdStream &stream, i32 *mapping, i32 &count, i32 capacity);
+    void Serialise(EdStream &stream);
+    void SerialiseObjects(EdStream &stream, EdRegistry *source);
+};
+
+i32 EdRegistry::GetTable14Count() {
+    return table_14_count;
+}
+
+struct EdViewItem : public CSListLink<EdViewItem> { // size 0x20
+
+    static void *operator new(size_t size) {
+        return g_unk02a1220c->_AllocPool(size, 1, "EdViewItem", 0);
+    }
+
+    static void operator delete(void *memory);
+
+    EdViewItem();
+
+    EdString name;                  // 0x08
+    u32 unknown_0c;                 // 0x0c
+    u32 unknown_10;                 // 0x10
+    CSListHeader<EdViewItem> items; // 0x14
+};
+
+void EdViewItem::operator delete(void *memory) {
+    g_unk02a1220c->FreePool(memory, 0x20, false);
+}
+
+struct EdView : public CSListLink<EdView> { // size 0x54
+
+    static void *operator new(size_t size) {
+        return g_unk02a1220c->_AllocPool(size, 1, "EdView", 0);
+    }
+
+    static void operator delete(void *memory);
+
+    EdView();
+    char *GetName();
+
+    void SetName(const char *value) {
+        name.Set(value);
+    }
+
+    void AddItem(char *text);
+    void PopItem();
+    void Unk_00772920(u32 a, u32 b);
+
+    EdString name;                   // 0x08
+    EdViewItem *current;             // 0x0c, the item new ones are added to
+    EdStack<EdViewItem *, 16> items; // 0x10
+};
+
+void EdView::operator delete(void *memory) {
+    g_unk02a1220c->FreePool(memory, 0x60, false);
+}
+
+char *EdView::GetName() {
+    if (name.data != NULL) {
+        return name.data + 1;
+    }
+    return NULL;
+}
+
+i32 Unk_0076b960(void) {
+    return 0;
+}
+
+i32 Unk_0076b970(void) {
+    return 0;
+}
+
+i32 Unk_0076b980(void) {
+    return 0;
+}
+
+i32 Unk_0076b990(void) {
+    return 0;
+}
+
+i32 Unk_0076b9a0(void) {
+    return 0;
+}
+
+i32 Unk_0076b9b0(void) {
+    return 0;
+}
+
+struct ClassObject {   // size 0xc
+    EdClass *ed_class; // 0x0
+    void *object;      // 0x4
+    EdRef *reference;  // 0x8
+    void ClearObject();
+    i32 HasObject();
+    i32 IsSame(ClassObject &other);
+
+    i32 GetAttributeData(i32 attribute, i32 requested_type, void *data, i32 data_size) {
+        if (reference != NULL && reference->GetAttributeData(object, attribute, requested_type, data, data_size)) {
+            return 1;
+        }
+        return ed_class->GetAttributeData(object, attribute, requested_type, data, data_size);
+    }
+
+    void Set(char *name);
+    void GetName(char *destination, i32 size);
+};
+
+// from saga-pc editor/edlevelall.cpp
+void ClassObject::ClearObject() {
+    ed_class = NULL;
+    object = NULL;
+}
+
+i32 ClassObject::HasObject() {
+    return object != NULL;
+}
+
+i32 ClassObject::IsSame(ClassObject &other) {
+    if (object == other.object && reference == other.reference) {
+        return 1;
+    }
+    return 0;
+}
+
+i32 Unk_0076ba10(void) {
+    return 0;
+}
+
+struct ClassObjectListEntry;
+
+struct ClassObjectList : public CSListHeader<ClassObjectListEntry> {
+    ClassObjectList();
+    i32 IsInList(ClassObject object);
+    i32 IsInList(void *object, EdRef *reference);
+    i32 IsInList(EdClass *editor_class);
+    i32 GetAveragePosition(VuVec &average);
+    i32 GetAveragePosition(VuVec &average, f32 &radius);
+};
+
+struct ClassObjectListEntry : public CSListLink<ClassObjectListEntry> {
+    ClassObject object; // 0x8
+};
+
+struct BaseEditorList : public CSListHeader<BaseEditor> {
+    BaseEditorList();
+};
+
+// saga editor/edlevelall.h, vtable 0x90a658
+class BaseEditor : public CSListLink<BaseEditor> {
+  public:
+    BaseEditor() {
+    }
+
+    virtual ~BaseEditor() {
+    }
+
+    virtual void Initialise(VARIPTR &begin, VARIPTR &finish, i32 value);
+
+    virtual const char *GetName() {
+        return "";
+    }
+
+    virtual i32 ReadBlock(i32) {
+        return 0;
+    }
+
+    virtual void V4(i32) {
+    }
+
+    virtual void Serialise(EdStream &) {
+    }
+
+    virtual void V6(i32) {
+    }
+
+    virtual void ClearLevel(i32) {
+    }
+
+    virtual void Flush() {
+    }
+
+    virtual void Enter() {
+    }
+
+    virtual void Exit() {
+    }
+
+    virtual void V11(i32) {
+    }
+
+    virtual void V12() {
+    }
+
+    static void WriteMetaData(i32 file, i32 type, i32 version, i32 count);
+    static void WriteBeginBlock(i32 file, i32 type);
+    static void WriteEndBlock(i32 file);
+    void ReadBuffer(void **destination, void *source, i32 size);
+
+    i32 id; // 0x0c
+};
+
+// Broadcasts to every registered class interface. Vtable 0x90a964.
+class ClassEditor : public BaseEditor {
+  public:
+    virtual ~ClassEditor() {
+    }
+
+    virtual void Initialise(VARIPTR &buffer, VARIPTR &buffer_end, i32 value);
+
+    virtual const char *GetName() {
+        return "Class Editor";
+    }
+
+    virtual i32 ReadBlock(i32);
+    virtual void V4(i32);
+    virtual void Serialise(EdStream &stream);
+    virtual void V6(i32 scene);
+    virtual void ClearLevel(i32 level);
+    virtual void Flush();
+    virtual void Enter();
+    virtual void Exit();
+
+    void Unk76c200(MemoryBuffer *a, MemoryBuffer *b);
+    void Unk76c250(MemoryBuffer *a, MemoryBuffer *b);
+    void Unk76c2a0(MemoryBuffer *a, MemoryBuffer *b);
+    void Unk76c2f0();
+    void Unk76c330();
+};
+
+// TCS layout, from saga-pc editor/edlevelall.h
+class EditorSettings { // size 0xc
+  public:
+    EditorSettings();
+
+    virtual ~EditorSettings() {
+    } // only the vptr store shows in ~LevelEditor
+
+    void AddMenuItems(struct eduimenu_s *menu);
+    void Serialise(EdStream &stream);
+    f32 cursor_radius; // 0x4
+    i32 snap_terrain;  // 0x8
+};
+
+extern char Placeable_CurrentLedFile;
+
+class Placeable { // size 0x18
+  public:
+    i16 scene_id;    // 0x04
+    i8 led_file;     // 0x06
+    i32 attributes;  // 0x08
+    EdString name;   // 0x0c
+    EdString params; // 0x10
+    u32 reserved_14; // 0x14
+
+    Placeable() : scene_id(0), led_file((u8)Placeable_CurrentLedFile), attributes(0), reserved_14(0) {
+    }
+
+    virtual ~Placeable() {
+    }
+
+    // LB1's getters copy into the caller's buffer.
+    virtual Placeable *Clone(i32) const {
+        return NULL;
+    }
+
+    virtual void Reset() {
+    }
+
+    // out-of-line copy of the virtual (saga-pc edlevelall.cpp:
+    // Placeable::GetName)
+    virtual const char *GetName() const {
+        const char *value = name.data ? name.data + 1 : NULL;
+        return value ? value : "No Name";
+    }
+
+    void SetParams(const char *value) {
+        params.Set(value);
+    }
+
+    virtual void SetName(const char *value) {
+        name.Set(value);
+    }
+
+    virtual f32 GetRadius() const {
+        return 1.0f;
+    }
+
+    virtual void GetInitialTransform(VuMtx *out) const {
+        out->SetIdentity();
+    }
+
+    virtual void SetInitialTransform(const VuMtx *) {
+    }
+
+    virtual void GetCurrentTransform(VuMtx *out) const {
+        out->SetIdentity();
+    }
+
+    virtual void SetCurrentTransform(const VuMtx *) {
+    }
+
+    virtual void GetInitialPosition(struct VuVec *out) const;
+    virtual void SetInitialPosition(const struct VuVec *position);
+    virtual void GetCurrentPosition(struct VuVec *out) const;
+    virtual void SetCurrentPosition(const struct VuVec *position);
+
+    virtual void Render(const VuMtx *) const {
+    }
+
+    i32 GetAttributes();
+    void SetAttributes(i32 value);
+    i32 HasAttributes(i32 mask);
+    char *GetParams();
+    u32 GetReserved14();
+    i32 GetLedFile();
+    void SetLedFile(u8 value);
+};
+
+i32 Placeable::GetAttributes() {
+    return attributes;
+}
+
+void Placeable::SetAttributes(i32 value) {
+    attributes = value;
+}
+
+i32 Placeable::HasAttributes(i32 mask) {
+    return (attributes & mask) != 0;
+}
+
+char *Placeable::GetParams() {
+    return params.data ? params.data + 1 : NULL;
+}
+
+u32 Placeable::GetReserved14() {
+    return reserved_14;
+}
+
+i32 Placeable::GetLedFile() {
+    return led_file;
+}
+
+void Placeable::SetLedFile(u8 value) {
+    led_file = value;
+}
+
+// from saga-pc editor/edlevelall.cpp, vtable 0x8db04c
+class PlaceableInterface : public EdClassInterface {
+  public:
+    PlaceableInterface() : scene_id(-1) {
+    }
+
+    virtual ~PlaceableInterface() {
+    }
+
+    i32 GetSceneId() {
+        return scene_id;
+    }
+
+    Placeable *Find(char *name);
+    i32 Find(char *name, Placeable **objects, i32 capacity);
+    i32 DebugOutputObjects();
+
+    i32 scene_id; // 0x08
+};
+
+#define EDSPLINE_FILE SOURCE_DIR "\\gameapi\\edlevel\\edspline.cpp"
+
+class SplinePointBlock : public CSListLink<SplinePointBlock> { // size 0x18
+  public:
+    static void *operator new(size_t size) {
+        return g_unk02a1220c->_AllocPool(size, 1, "SplinePointBlock", 0);
+    }
+
+    static void operator delete(void *memory) {
+        g_unk02a1220c->FreePool(memory, 0x20, false);
+    }
+
+    SplinePointBlock();
+    SplinePointBlock(i32 requested_capacity);
+    virtual ~SplinePointBlock();
+    i32 capacity;    // 0x0c
+    i32 point_count; // 0x10
+    VuVec *points;   // 0x14
+};
+
+// from saga-pc editor/edlevelall.cpp
+struct SplinePointList : public CSListHeader<SplinePointBlock> {
+    i32 Count();
+    void AddPoint(VuVec &point);
+    void Clear();
+    i32 GetPoint(i32 index, VuVec &point);
+    void SetArray(SplinePointArray *value);
+
+    ~SplinePointList() {
+        SplinePointBlock *block;
+        while ((block = First()) != NULL) {
+            Remove(block);
+            delete block;
+        }
+    }
+
+    SplinePointArray *array; // 0x0c
+};
+
+void SplinePointList::SetArray(SplinePointArray *value) {
+    array = value;
+}
+
+struct SplineKnot : public CSListLink<SplineKnot> { // size 0x50
+
+    static void *operator new(size_t size) {
+        return g_unk02a1220c->_AllocPool(size, 1, "SplineKnot", 0);
+    }
+
+    static void operator delete(void *memory) {
+        g_unk02a1220c->FreePool(memory, 0x60, false);
+    }
+
+    SplineKnot() {
+        led_file = Placeable_CurrentLedFile;
+    }
+
+    void Smooth();
+    __declspec(align(16)) VuVec position; // 0x10
+    VuVec in_tangent;                     // 0x20
+    VuVec out_tangent;                    // 0x30
+    SplineObject *spline;                 // 0x40
+    i16 led_file;                         // 0x44
+};
+
+struct SplineKnotList : public CSListHeader<SplineKnot> {
+    i32 GetPoint(i32 index, VuVec &point);
+
+    ~SplineKnotList() {
+        SplineKnot *knot;
+        while ((knot = first) != NULL) {
+            Remove(knot);
+            delete knot;
+        }
+    }
+};
+
+// RTTI .?AVSplineObject@@, vtable 0x8db2e4.
+class SplineObject : public Placeable, // size 0x60
+                     public CSListLink<SplineObject> {
+  public:
+    static void *operator new(size_t size) {
+        return g_unk02a1220c->_AllocPool(size, 1, "SplineObject", 0);
+    }
+
+    static void operator delete(void *memory) {
+        g_unk02a1220c->FreePool(memory, 0x60, false);
+    }
+
+    SplineObject() {
+    }
+
+    virtual ~SplineObject() {
+    }
+
+    virtual Placeable *Clone(i32) const;
+
+    virtual void GetInitialTransform(VuMtx *out) const {
+        __declspec(align(16)) VuMtx matrix;
+        matrix.SetTranslation((nuvec_s *)&centre);
+        NuMtxCopyInline((f32 *)out, (f32 *)&matrix);
+    }
+
+    virtual void GetCurrentTransform(VuMtx *out) const {
+        __declspec(align(16)) VuMtx matrix;
+        matrix.SetTranslation((nuvec_s *)&centre);
+        NuMtxCopyInline((f32 *)out, (f32 *)&matrix);
+    }
+
+    virtual void GetInitialPosition(VuVec *out) const {
+        *out = centre;
+    }
+
+    virtual void GetCurrentPosition(VuVec *out) const {
+        *out = centre;
+    }
+
+    SplineKnotList knots;   // 0x20
+    SplinePointList points; // 0x2c
+    u32 unknown_3c;         // 0x3c
+    VuVec centre;           // 0x40
+    f32 step;               // 0x50
+    f32 height;             // 0x54
+    i32 drop;               // 0x58
+    i32 closed;             // 0x5c
+    void DropPoint(VuVec &point);
+    i32 ContainsPoint(VuVec *point);
+    void GenBezierPoints();
+    void GenLinearPoints();
+    void ReverseKnots();
+    void GenPointsAndCentre();
+    void SmoothKnots();
+};
+
+struct SplineObjectList : public CSListHeader<SplineObject> {};
+
+class SplineHelper : public PlaceableInterface { // size 0x20
+  public:
+    SplineHelper() : auto_generate_points(1) {
+    }
+
+    virtual ~SplineHelper() {
+    }
+
+    virtual void ClearScene();
+    virtual i32 GetObjectCount();
+    virtual void *GetNextObject(void *current);
+    virtual void *CreateObject(void *data, i32 index, i32 flags);
+    virtual void DestroyObject(void *object, i32 flags);
+    virtual void LoadLevel(u32 slot);
+    virtual void ClearLevel(i32 level);
+
+    virtual void Unk54(i32 a, i32 b) {
+        GeneratePoints(a, b);
+    }
+
+    virtual void Unk58(i32, i32);
+    virtual void GeneratePoints(i32 a, i32 b);
+    virtual void SerialiseObject(EdStream &stream, void *object);
+
+    SplineObjectList objects; // 0x0c
+    i32 auto_generate_points; // 0x18
+    u32 unknown_1c;
+
+    void Initialise();
+    SplineObject *Unk_00775850(const char *name);
+    i32 Unk_00775890(char *name, SplineObject **found, i32 capacity);
+};
+
+// The editor's object interface for spline knots (RTTI .?AVKnotHelper@@,
+// vtable 0x90a74c).
+class KnotHelper : public EdClassInterface { // size 0x14
+  public:
+    KnotHelper() {
+    }
+
+    virtual void ClearScene() {
+    }
+
+    virtual i32 GetObjectCount();
+    virtual void *GetNextObject(void *current);
+    virtual void *CreateObject(void *, i32, i32);
+    virtual void DestroyObject(void *object, i32 flags);
+    EdRef *position_member;    // 0x08
+    EdRef *in_tangent_member;  // 0x0c
+    EdRef *out_tangent_member; // 0x10
+};
+
+struct EdSystem {
+    EdSystem();
+    CSListHeader<EdSubSystem> subsystems;
+
+    void RegisterSubSystem(EdSubSystem *subsystem);
+    void Initalise(VARIPTR &buffer, VARIPTR &buffer_end, i32 from_front);
+    void Reset();
+    void Process(f32 value);
+    void Unk_00775f70(f32 value);
+    void Unk_00775fa0();
+};
+
+struct MemBufferAllocator {};
+
+// Vtable 0x8db17c. Instances are never heap-deleted.
+class EdSubSystem : public MemBufferAllocator, public CSListLink<EdSubSystem> {
+  public:
+    virtual ~EdSubSystem() {
+    }
+
+    static void operator delete(void *) {
+    }
+
+    virtual void SubInitialise(VARIPTR &, VARIPTR &, i32) {
+    }
+
+    virtual void SubReset() {
+    }
+
+    virtual void Unk0c(f32) {
+    }
+
+    virtual void Unk10(f32) {
+    }
+
+    virtual void SubRender() {
+    }
+};
+
+i32 NuFileWriteInt(i32 file, i32 value);
+
+class SpecialObject : public Placeable { // size 0x24
+  public:
+    nuhspecial_s special; // 0x18
+    SpecialObject();
+    virtual const char *GetName() const;
+    virtual f32 GetRadius() const;
+    virtual void GetInitialTransform(struct VuMtx *out) const;
+    virtual void SetInitialTransform(const struct VuMtx *matrix);
+    virtual void GetCurrentTransform(struct VuMtx *out) const;
+    virtual void SetCurrentTransform(const struct VuMtx *matrix);
+    virtual void GetInitialPosition(struct VuVec *out) const;
+    virtual void SetInitialPosition(const struct VuVec *position);
+    virtual void GetCurrentPosition(struct VuVec *out) const;
+    virtual void SetCurrentPosition(const struct VuVec *position);
+    virtual void Render(const struct VuMtx *matrix) const;
+
+    virtual nuhspecial_s *GetSpecial() {
+        return &special;
+    }
+
+    virtual i32 Exists();
+    virtual i32 GetNumMtls();
+    virtual void *GetMtl(i32 index);
+    virtual i32 GetVisibility() const;
+    virtual void SetVisibility(i32 visible);
+    virtual i32 GetCollision() const;
+    virtual void SetCollision(i32 enabled);
+};
+
+struct EdVec4 {
+    f32 x, y, z, w;
+};
+
+class SceneObject : public SpecialObject { // size 0x2c
+  public:
+    SceneObject();
+    // The body of SceneObject() again, inlined where LoadSlot constructs one.
+    __forceinline SceneObject(i32 owned);
+
+    static void *operator new(size_t size) {
+        return g_unk02a1220c->_AllocPool(size, 1, "SceneObject", 0);
+    }
+
+    static void operator delete(void *memory) {
+        g_unk02a1220c->FreePool(memory, 0x40, false);
+    }
+
+    virtual Placeable *Clone(i32 attributes) const;
+    i32 GetEditorOwned();
+    i32 editor_owned; // 0x24
+    i32 hidden;       // 0x28
+};
+
+i32 SceneObject::GetEditorOwned() {
+    return editor_owned;
+}
+
+struct SceneInstanceList : public CSListHeader<SceneInstance> {};
+
+// TCS layout, from saga-pc editor/edlevelall.cpp; the getters copy into the
+// caller's buffer instead of returning a pointer.
+class SceneInstance : public SceneObject,
+                      public CSListLink<SceneInstance> { // size 0xd0
+  public:
+    SceneInstance();
+
+    static void *operator new(size_t size) {
+        return g_unk02a1220c->_AllocPool(size, 1, "SceneInstance", 0);
+    }
+
+    static void operator delete(void *memory) {
+        g_unk02a1220c->FreePool(memory, 0xe0, false);
+    }
+
+    virtual const char *GetName() const {
+        return name.data != NULL ? name.data + 1 : NULL;
+    }
+
+    virtual void SetName(const char *value) {
+        name.Set(value);
+    }
+
+    virtual void GetInitialTransform(VuMtx *out) const;
+    virtual void SetInitialTransform(const VuMtx *matrix);
+    virtual void GetCurrentTransform(VuMtx *out) const;
+    virtual void SetCurrentTransform(const VuMtx *matrix);
+    virtual void GetInitialPosition(VuVec *out) const;
+    virtual void SetInitialPosition(const VuVec *position);
+    virtual void GetCurrentPosition(VuVec *out) const;
+    virtual void SetCurrentPosition(const VuVec *position);
+    virtual void Render(const VuMtx *matrix) const;
+    virtual i32 GetVisibility() const;
+    virtual void SetVisibility(i32 visible);
+    __declspec(align(16)) VuMtx initial_transform; // 0x40
+    VuMtx current_transform;                       // 0x80
+    i32 visibility;                                // 0xc0
+};
+
+class SceneObjectHelper : public PlaceableInterface,
+                          public EdSubSystem { // 0x0c
+  public:
+    SceneObjectHelper() : show_hidden_wire(1) {
+    }
+
+    virtual void ClearScene();
+    virtual i32 GetObjectCount();
+    virtual void *GetNextObject(void *object);
+    virtual void *CreateObject(void *data, i32 index, i32 flags);
+    virtual void DestroyObject(void *object, i32 flags);
+    virtual void LoadLevel(u32 slot);
+    virtual void ClearLevel(i32 level);
+    virtual void Unk54(i32 a, i32 b);
+    virtual void Unk58(i32, i32);
+    virtual void GeneratePoints(i32, i32);
+    virtual void SubRender();
+    void Initialise();
+    void SetSceneFilter(const char *text);
+    u32 unknown_18;
+    u32 slots_1c[32]; // 0x1c
+    u32 slots_9c[32]; // 0x9c
+    u32 unknown_11c[1];
+    i32 iteration_object_index; // 0x120
+    i32 iteration_scene_index;  // 0x124
+    char scene_filter[0x20];    // 0x128
+    SceneInstanceList owned;    // 0x148
+    i32 show_hidden_solid;      // 0x154
+    i32 show_hidden_wire;       // 0x158
+};
+
+i32 Unk_0076bee0(void) {
+    return 0;
+}
+
+// from saga-pc editor/edlevelall.cpp
+class LevelEditor : public BaseThing {
+  public:
+    LevelEditor() {
+        active = 0;
+        scene_count = 0;
+    }
+
+    virtual const char *GetName() {
+        return "LevelEditor";
+    }
+
+    virtual void ProcessEvenWhenPaused(ThingProcessData *data);
+    virtual void Display(ThingRenderData *data);
+    EditorSettings settings; // 0x10
+    i32 unknown_1c;          // 0x1c
+    i32 active;              // 0x20
+    char loading;            // 0x24
+    u8 destroying_objects;   // 0x25
+    char unknown_26[2];
+    i32 buffer_from_front; // 0x28
+    u32 unknown_2c;
+    i32 scene_count; // 0x30
+
+    struct Scene { // size 0xa8
+        char name[0x20];
+        char directory[0x80];
+        RiaScene *scene; // 0xa0
+
+        union {        // 0xa4
+            u32 flags; // 2 editable, 4 saved
+
+            struct {
+                i32 active : 1;
+                i32 editable : 1;
+                i32 flag2 : 1;
+                i32 visible : 1;
+            };
+        };
+    } scenes[0x20]; // 0x34
+
+    BaseEditorList editors;     // 0x1534
+    BaseEditor *current_editor; // 0x1540
+    char save_filename[0x80];   // 0x1544
+    char editor_filename[0x80]; // 0x15c4
+    i32 file_version;           // 0x1644
+    i32 multi_load_active;      // 0x1648
+    char led_file_id;           // 0x164c
+    VARIPTR buffer_cursor;      // 0x1650
+    VARIPTR buffer_begin;       // 0x1654
+    VARIPTR buffer_end;         // 0x1658
+
+    i32 Load(char *filename, VARIPTR *buffer, VARIPTR *buffer_end, i32 flags);
+    i32 Save();
+    i32 ReadStream(EdFileInputStream &stream);
+    i32 WriteStream(EdFileOutputStream &stream);
+    i32 LoadState(VARIPTR *buffer, VARIPTR *buffer_end, VARIPTR *scratch_begin, VARIPTR *scratch_end, VARIPTR *file_begin,
+                  VARIPTR *file_end);
+    i32 SaveState(VARIPTR *buffer, VARIPTR *buffer_end);
+    i32 SaveState(i32 scene_index, VARIPTR *buffer, VARIPTR *buffer_end);
+    void SetSaveFilename(char *name);
+    i32 AddScene(char *name, u32 value, u32 flag, u32 extra);
+    void SubInitialise(VARIPTR &buffer, VARIPTR &buffer_limit, i32 from_front);
+    void RegisterEditor(BaseEditor *editor);
+    void Flush();
+    void ClearLevel(i32 index);
+    void BeginMultiLoad(VARIPTR *buffer, VARIPTR *buffer_end);
+    void EndMultiLoad(VARIPTR *buffer, VARIPTR *buffer_end);
+    void *FindScene(char *name);
+    i32 FindSceneId(char *name);
+    i32 IsSceneActive(void *scene);
+    i32 IsEditable(i32 index);
+    void SetMultiLoadActive(u8 value);
+    void SetLoading(u8 value);
+    void SetDestroyingObjects(u8 value);
+    void SetCurrentEditor(BaseEditor *editor);
+    void SetLedFileId(u8 value);
+    i32 GetSceneCount();
+    void ClearSceneCount();
+    Scene *GetScene(u32 index);
+    void *GetSceneHandle(u32 index);
+    void SetSceneFlag3(u32 index, i32 value);
+    i32 GetSceneFlag3(i32 index);
+};
+
+// TCS layout, from saga-pc editor/edlevelall.cpp
+
+// Another constructor that clears its only member.
+struct Unk_0076e930_s {
+    i32 value;
+    Unk_0076e930_s();
+};
+
+struct PlaceableHelper {
+    struct ObjectType {
+        char *name;
+        PlaceableInterface *object_interface;
+    };
+
+    i32 object_type_count;       // 0x00
+    i32 iteration_object_type;   // 0x04
+    ObjectType object_types[16]; // 0x08
+
+    void Initialise();
+    void *GetNextObject(void *object);
+    void *GetNextObject(void *object, i32 (*filter)(void *));
+    Placeable *FindObject(char *name);
+    Placeable *Find(char *name);
+    i32 Find(char *name, Placeable **objects, i32 capacity);
+    i32 IsEditorObject(ClassObject &object);
+    void RegisterObjectType(char *name, PlaceableInterface *object_interface);
+};
+
+struct EdCreatedObject {
+    u8 pad0[8];
+    u32 flags; // 0x8
+};
+
+class EdRefSpecialObject : public EdRef {
+  public:
+    EdRefSpecialObject(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control);
+    virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
+    virtual void SetMemberData(void *object, i32 type, void *data, i32 size, i16 *changed);
+};
+
+union EdFlags {
+    i32 value;
+    EdFlagBits bits;
+};
+
+// An alternative, flat point array: i16 count at +0, 12-byte points at +8.
+struct SplinePointArray {
+    i16 count; // 0x00
+    i16 unknown_02;
+    u32 unknown_04;
+    NUVEC *points; // 0x08
+};
+
+class EdRefPlaceable : public EdRef {
+  public:
+    EdRefPlaceable(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes,
+                   EdControl *member_control) throw()
+        : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
+    }
+
+    void GetMemberData(void *object, i32 type, void *data, i32 size);
+    void SetMemberData(void *object, i32 type, void *data, i32 size, i16 *changed);
+};
+
+class EdRefSpline : public EdRef {
+  public:
+    EdRefSpline(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control) throw()
+        : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
+    }
+
+    void GetMemberData(void *object, i32 type, void *data, i32 size);
+    void SetMemberData(void *object, i32 type, void *data, i32 size, i16 *changed);
+};
+
+class EdRefKnot : public EdRef {
+  public:
+    EdRefKnot(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control) throw()
+        : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
+    }
+
+    void GetMemberData(void *object, i32 type, void *data, i32 size);
+    void SetMemberData(void *object, i32 type, void *data, i32 size, i16 *changed);
+};
+
+struct SceneSplineEntry { // size 0xc, read as a SplinePointArray
+    i16 point_count;      // 0x00
+    i16 unknown_02;
+    i32 name; // 0x04
+    i32 unknown_08;
+};
+
+struct SceneSplineSource {
+    u32 unknown_00[12];
+    i32 spline_count;          // 0x30
+    SceneSplineEntry *splines; // 0x34
+};
+
+// Constructor of an unidentified class: clears its two dwords.
+struct Unk00779ef0 {
+    u32 unknown_00;
+    u32 unknown_04;
+    Unk00779ef0();
+};
+
+struct Unk00779f40Value {
+    u32 first;
+    u32 second;
+};
+
+struct Unk00779f40 {
+    u32 key;
+    Unk00779f40Value value;
+
+    Unk00779f40(const u32 &new_key, const Unk00779f40Value &new_value);
+};
+
+// Unsigned comparisons on the first dword of an unidentified class.
+struct Unk00779f60 {
+    u32 key;
+    i32 Unk_00779f60(const Unk00779f60 &other) const;
+    i32 Unk_00779f70(const Unk00779f60 &other) const;
+};
+
+// The eight bytes after an entry's key, zero until the entry is built.
+struct Unk00779fa0Value {
+    Unk00779fa0Value() : unknown_04(0), unknown_08(0) {
+    }
+
+    u32 unknown_04;
+    u32 unknown_08;
+};
+
+// A 12-byte entry of a table sorted by its key.
+struct Unk00779fa0Entry {
+    Unk00779fa0Entry();
+    u32 key;
+    Unk00779fa0Value value;
+};
+
+static i32 NewPrim = 0;
+
+// Below the constructor so that it is inlined into the dynamic initialiser.
+ClassEditor theClassEditor;
+
+// theRegistry
+EdRegistry theRegistry;
+
+extern char Placeable_CurrentLedFile;
+
+// Below the constructor so that it is inlined into the dynamic initialiser.
+LevelEditor theLevelEditor;
+
+SceneObjectHelper theSceneObjectHelper;
+
+SplineHelper theSplineHelper;
+
+KnotHelper theKnotHelper;
+
+#define EDDRAW_PRIM_PENDING 1
+
+// d = VuVec(px, py, pz, 1.0f), member by member through a temporary.
+#define VUSET(d, px, py, pz)                                                                                                               \
+    {                                                                                                                                      \
+        VuVec t_;                                                                                                                          \
+        t_.x = px;                                                                                                                         \
+        t_.y = py;                                                                                                                         \
+        t_.z = pz;                                                                                                                         \
+        t_.w = 1.0f;                                                                                                                       \
+        d.x = t_.x;                                                                                                                        \
+        d.y = t_.y;                                                                                                                        \
+        d.z = t_.z;                                                                                                                        \
+        d.w = t_.w;                                                                                                                        \
+    }
+
+// saga-pc editor/edlevelall.cpp VuVec helpers
+#define VuCopy4(d, s) NuVec4Copy((f32 *)&(d).x, (f32 *)&static_cast<const VuVec &>(s).x)
+
+#define VuScale4(d, s, k) NuVecScaleInline((f32 *)&(d).x, (f32 *)&(s).x, k)
+
+static inline VuVec VuVecMake(f32 x, f32 y, f32 z, f32 w) {
+    VuVec v;
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    v.w = w;
+    return v;
+}
+
+void EdDrawPolyTri(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour);
+
+f32 g_unk0097a6a4 = 50.0f;
+
+char *EdLevelFileExtension = ".led";
+
+NUMTL *EdDrawMtl[2] = {0};
+
+i32 g_unk02a121d8[8] = {0}; // saga BaseEditor::blockStart
+
+i32 g_unk02a121f8 = 0; // saga BaseEditor::blockDepth
+char Placeable_CurrentLedFile = 0;
+// The draw state is private to this TU here: SubRender only schedules like the
+// original when the compiler knows nothing else aliases it.
+static i32 NewMtl = 0;
+
+NUMTX *NewMtx = 0;
+
+MemoryManager *g_unk02a1220c = 0;
+
+i32 g_unk02a12218 = 0; // "Char"
+
+i32 g_unk02a1221c = 0;
+
+i32 g_unk02a12220 = 0;
+
+i32 g_unk02a12224 = 0;
+
+i32 g_unk02a12228 = 0;
+
+f32 BezierLineTolerance = 0.01f;
+
+i32 BezierLineMaxDepth = 2;
+
+// TCS layout, from saga-pc editor/edlevelall.h
+
+#define Unk_0076ece0_GetScene(index) ((u32)(index) <= 31 ? (nugscn_s *)theLevelEditor.scenes[index].scene : NULL)
+
+#define EdCopyVec4(dst, src)                                                                                                               \
+    do {                                                                                                                                   \
+        EdVec4 &copy_to = (dst);                                                                                                           \
+        const EdVec4 &copy_from = (src);                                                                                                   \
+        copy_to.x = copy_from.x;                                                                                                           \
+        copy_to.y = copy_from.y;                                                                                                           \
+        copy_to.z = copy_from.z;                                                                                                           \
+        copy_to.w = copy_from.w;                                                                                                           \
+    } while (0)
+
+static inline void VuVecSub(VuVec &difference, const VuVec &a, const VuVec &b) {
+    difference.x = a.x - b.x;
+    difference.y = a.y - b.y;
+    difference.z = a.z - b.z;
+}
+
+inline VuVec VuVec::operator+(const VuVec &other) const {
+    VuVec sum;
+    NuVecAddInline((f32 *)&sum, (f32 *)&*this, (f32 *)&other);
+    return sum;
+}
+
+inline VuVec VuVec::operator-(const VuVec &other) const {
+    VuVec difference;
+    difference.x = x - other.x;
+    difference.y = y - other.y;
+    difference.z = z - other.z;
+    return difference;
+}
+
+inline VuVec VuVec::operator*(f32 scale) const {
+    VuVec product;
+    NuVecScaleInline((f32 *)&product, (f32 *)&*this, scale);
+    return product;
+}
+
+i32 g_unk02a1222c = 0;
+
+i32 g_unk02a12230 = 0;
+
+i32 g_unk02a12234 = 0;
+
+i32 g_unk02a12238 = 0;
+
+i32 g_unk02a1223c = 0; // a type id accepted for g_unk02a12240 (saga: VuVec)
+
+i32 g_unk02a12240 = 0; // saga: EdType_NuVec
+
+i32 g_unk02a12244 = 0;
+
+i32 bezierline_depth = 0;
+
+#define EDREF_ATTR_CLASS 0x80000000
+
+#define EDREF_ATTR_NOT_IN_STATE 0x400000
+
+#define EDREF_ATTR_NOT_IN_FILE 0x10000000
+
+__forceinline SceneObject::SceneObject(i32 owned) {
+    scene_id = (i16)theSceneObjectHelper.scene_id;
+    editor_owned = owned;
+}
+
+static inline void SceneDefunctObject(void *object, EdClass *object_class) {
+    for (i32 client = 0; client < theRegistry.notifier_count; client++) {
+        theRegistry.notifiers[client]->NotifyDestroyObject(object, object_class, 0, 0);
+    }
+}
+
+#define EDREF_SPLINE_STEP ((i32)0x80000001)
+
+#define EDREF_SPLINE_HEIGHT ((i32)0x80000002)
+
+#define EDREF_SPLINE_DROP ((i32)0x80000003)
+
+#define EDREF_SPLINE_CLOSED ((i32)0x80000004)
+
+#define SPLINE_CROSSING(a, b)                                                                                                              \
+    if ((a.x < px && b.x >= px) || (a.x > px && b.x <= px)) {                                                                              \
+        if (a.z >= pz && b.z >= pz) {                                                                                                      \
+            crossings++;                                                                                                                   \
+        } else if (a.z >= pz || b.z >= pz) {                                                                                               \
+            t = NuFdiv(px - a.x, b.x - a.x);                                                                                               \
+            f32 hit = (b.z - a.z) * t + a.z;                                                                                               \
+            if (hit >= pz) {                                                                                                               \
+                crossings++;                                                                                                               \
+            }                                                                                                                              \
+        }                                                                                                                                  \
+    }
+
+static __forceinline f32 VuVecMagnitude(VuVec &vector) {
+    f32 z = vector.z;
+    f32 y = vector.y;
+    f64 x = vector.x;
+    f32 squared = x * x + y * y + z * z;
+    return NuFsqrt(squared);
+}
+
+void LevelEditor::SetMultiLoadActive(u8 value) {
+    multi_load_active = value;
+}
+
+void LevelEditor::SetLoading(u8 value) {
+    loading = value;
+}
+
+void LevelEditor::SetDestroyingObjects(u8 value) {
+    destroying_objects = value;
+}
+
+void LevelEditor::SetCurrentEditor(BaseEditor *editor) {
+    if (0) {
+        // Called somewhere in this object and optimised out; where isn't known.
+        Unk_00779f80(0, 0, 0, 0, 0);
+    }
+    current_editor = editor;
+}
+
+void LevelEditor::SetLedFileId(u8 value) {
+    led_file_id = value;
+}
+
+i32 LevelEditor::GetSceneCount() {
+    return scene_count;
+}
+
+void BaseEditor::Initialise(VARIPTR &begin, VARIPTR &finish, i32 value) {
+    id = value;
+}
+
+// from saga-pc editor/edlevelall.cpp
+void BaseEditor::WriteBeginBlock(i32 file, i32 type) {
+    g_unk02a121d8[g_unk02a121f8++] = (i32)NuFilePos(file);
+    NuFileWriteInt(file, type);
+    NuFileWriteInt(file, 0);
+    NuFileWriteInt(file, 0);
+    NuFileWriteInt(file, 0);
+}
+
+// from saga-pc editor/edlevelall.cpp
+void BaseEditor::WriteEndBlock(i32 file) {
+    g_unk02a121f8--;
+    NuFileAlign(file, 15);
+    i32 end = (i32)NuFilePos(file);
+    NuFileSeek(file, g_unk02a121d8[g_unk02a121f8] + 4, 0);
+    NuFileWriteInt(file, end - g_unk02a121d8[g_unk02a121f8]);
+    NuFileSeek(file, end, 0);
+}
+
+void BaseEditor::WriteMetaData(i32 file, i32 type, i32 version, i32 count) {
+    NuFileWriteInt(file, 1);
+    NuFileWriteInt(file, type);
+    NuFileWriteInt(file, version);
+    NuFileWriteInt(file, count);
+}
+
+// from saga-pc editor/edlevelall.cpp
+void BaseEditor::ReadBuffer(void **destination, void *source, i32 size) {
+    if (id != 0) {
+        memcpy(*destination, source, size);
+    } else {
+        *destination = source;
+    }
+}
+
+i32 ClassEditor::ReadBlock(i32) {
+    return 0;
+}
+
+void ClassEditor::V4(i32) {
+}
+
+void ClassEditor::V6(i32 level) {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        if (theRegistry.classes[i].object_interface != NULL) {
+            theRegistry.classes[i].object_interface->LoadLevel(level);
+        }
+    }
+}
+
+void ClassEditor::ClearLevel(i32 level) {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        if (theRegistry.classes[i].object_interface != NULL) {
+            theRegistry.classes[i].object_interface->ClearLevel(level);
+        }
+    }
+}
+
+void ClassEditor::Flush() {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        if (theRegistry.classes[i].object_interface != NULL) {
+            theRegistry.classes[i].object_interface->ClearScene();
+        }
+    }
+}
+
+void ClassEditor::Enter() {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        if (theRegistry.classes[i].object_interface != NULL) {
+            theRegistry.classes[i].object_interface->v15();
+        }
+    }
+}
+
+void ClassEditor::Exit() {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        if (theRegistry.classes[i].object_interface != NULL) {
+            theRegistry.classes[i].object_interface->v16();
+        }
+    }
+}
+
+void ClassEditor::Unk76c200(MemoryBuffer *a, MemoryBuffer *b) {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        EdClass *c = &theRegistry.classes[i];
+        if (c->object_interface != NULL) {
+            c->object_interface->Unk54((i32)a, (i32)b);
+        }
+    }
+}
+
+void ClassEditor::Unk76c250(MemoryBuffer *a, MemoryBuffer *b) {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        EdClass *c = &theRegistry.classes[i];
+        if (c->object_interface != NULL) {
+            c->object_interface->Unk58((i32)a, (i32)b);
+        }
+    }
+}
+
+void ClassEditor::Unk76c2a0(MemoryBuffer *a, MemoryBuffer *b) {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        EdClass *c = &theRegistry.classes[i];
+        if (c->object_interface != NULL) {
+            c->object_interface->GeneratePoints((i32)a, (i32)b);
+        }
+    }
+}
+
+void ClassEditor::Unk76c2f0() {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        EdClass *c = &theRegistry.classes[i];
+        if (c->object_interface != NULL) {
+            c->object_interface->v24();
+        }
+    }
+}
+
+void ClassEditor::Unk76c330() {
+    i32 i;
+    for (i = 0; i < theRegistry.class_count; i++) {
+        EdClass *c = &theRegistry.classes[i];
+        if (c->object_interface != NULL) {
+            c->object_interface->v25();
+        }
+    }
+}
+
+void Unk_0076c370(f32 value) {
+    g_unk0097a6a4 = value;
+}
+
+f32 Unk_0076c380(void) {
+    return g_unk0097a6a4;
+}
+
+i32 Unk76c390(NUVEC *p) {
+    __declspec(align(16)) NUVEC a;
+    __declspec(align(16)) NUVEC d;
+    f32 dist;
+    i32 result = 1;
+
+    if (g_unk0097a6a4 > 0.0f) {
+        a = (*(NUVEC *)&global_camera.mtx.m30);
+        d.x = a.x - p->x;
+        d.y = a.y - p->y;
+        d.z = a.z - p->z;
+        dist = d.x * d.x + d.y * d.y + d.z * d.z;
+        if (dist > g_unk0097a6a4 * g_unk0097a6a4) {
+            result = 0;
+        }
+    }
+    return result;
+}
+
+// saga EdDrawBegin's first-use material setup; LB1 splits it off.
+void Unk76c430(void) {
+    if (EdDrawMtl[0] == NULL) {
+        EdDrawMtl[0] = NuMtlCreate3D(1);
+        EdDrawMtl[0]->attribs.cull_mode = 2;
+        EdDrawMtl[0]->attribs.alpha_mode = 1;
+        NuMtlUpdate(EdDrawMtl[0]);
+        EdDrawMtl[1] = NuMtlCreate3D(1);
+        EdDrawMtl[1]->attribs.cull_mode = 2;
+        EdDrawMtl[1]->attribs.z_mode = 3;
+        EdDrawMtl[1]->attribs.alpha_mode = 1;
+        NuMtlUpdate(EdDrawMtl[1]);
+    }
+}
+
+// saga EdDrawBegin without the material setup, which is Unk76c430.
+void EdDrawBegin(i32 mtl) {
+    Unk76c430();
+    NewPrim = EDDRAW_PRIM_PENDING;
+    NewMtl = mtl;
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdDrawEnd(void) {
+    if (NewPrim != EDDRAW_PRIM_NONE) {
+        if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+            NuPrim3DEnd();
+        }
+        NewPrim = EDDRAW_PRIM_NONE;
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp (EdDrawMtx)
+void Unk0076c520(NUMTX *matrix) {
+    EdDrawEnd();
+    Unk76c430();
+    NewPrim = EDDRAW_PRIM_PENDING;
+    NewMtl = 0;
+    NewMtx = matrix;
+}
+
+void Unk0076c570(NUVEC *a, NUVEC *b, NUVEC *c, i32 *colour) {
+    FUN_006cc6a0(0xc, 5, (struct PrimMtl *)EdDrawMtl[0], (struct DLMtx *)NewMtx);
+    u32 vertex_colour = 0xffff0000;
+    if (colour != NULL) {
+        vertex_colour = *colour;
+    }
+    NuPrim2DAddCLR(vertex_colour);
+    NuPrim2DAddXYZInline(a->x, a->y, a->z);
+    NuPrim2DAddCLR(vertex_colour);
+    NuPrim2DAddXYZInline(b->x, b->y, b->z);
+    NuPrim2DAddCLR(vertex_colour);
+    NuPrim2DAddXYZInline(c->x, c->y, c->z);
+    NuPrim3DEnd();
+}
+
+// from saga-pc editor/edlevelall.cpp
+void Unk0076c680(NUVEC *a, NUVEC *b, i32 colour) {
+    if (Unk76c390(a) && Unk76c390(b)) {
+        if (NewPrim == EDDRAW_PRIM_PENDING) {
+            FUN_006cc6a0(0xe, 5, (struct PrimMtl *)EdDrawMtl[NewMtl], (struct DLMtx *)NewMtx);
+            NewPrim = EDDRAW_PRIM_LINES;
+        }
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZInline(a->x, a->y, a->z);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZInline(b->x, b->y, b->z);
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp
+void Unk0076c780(NUVEC *position, f32 size, i32 colour) {
+    if (Unk76c390(position)) {
+        VuVec start;
+        __declspec(align(16)) VuVec end;
+        start.y = end.y = position->y;
+        start.z = end.z = position->z;
+        start.x = position->x - size;
+        end.x = position->x + size;
+        Unk0076c680(&start.xyz, &end.xyz, colour);
+        start.x = end.x = position->x;
+        start.y = position->y - size;
+        end.y = position->y + size;
+        Unk0076c680(&start.xyz, &end.xyz, colour);
+        start.y = end.y = position->y;
+        start.z = position->z - size;
+        end.z = position->z + size;
+        Unk0076c680(&start.xyz, &end.xyz, colour);
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdDrawLineCircleX(VuVec *centre, f32 radius, i32 colour, i32 segments) {
+    if (Unk76c390((NUVEC *)centre)) {
+        VuVec base;
+        VuVec point;
+        __declspec(align(16)) VuVec previous;
+        i32 i;
+        base.x = 0.0f;
+        base.y = 0.0f;
+        base.z = radius;
+        VuCopy4(point, base + *centre);
+        for (i = 1; i <= segments; i++) {
+            VuCopy4(previous, point);
+            NuVecRotateX(&point.xyz, &base.xyz, i * (0x10000 / segments));
+            VuCopy4(point, point + *centre);
+            Unk0076c680(&previous.xyz, &point.xyz, colour);
+        }
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdDrawLineCircleY(VuVec *centre, f32 radius, i32 colour, i32 segments) {
+    if (Unk76c390((NUVEC *)centre)) {
+        VuVec base;
+        VuVec point;
+        __declspec(align(16)) VuVec previous;
+        i32 i;
+        base.x = 0.0f;
+        base.y = 0.0f;
+        base.z = radius;
+        VuCopy4(point, base + *centre);
+        for (i = 1; i <= segments; i++) {
+            VuCopy4(previous, point);
+            NuVecRotateY(&point.xyz, &base.xyz, i * (0x10000 / segments));
+            VuCopy4(point, point + *centre);
+            Unk0076c680(&previous.xyz, &point.xyz, colour);
+        }
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdDrawLineCircleZ(VuVec *centre, f32 radius, i32 colour, i32 segments) {
+    i32 colour_local = colour;
+    if (Unk76c390((NUVEC *)centre)) {
+        VuVec base;
+        VuVec point;
+        __declspec(align(16)) VuVec previous;
+        i32 i;
+        base.x = 0.0f;
+        base.y = radius;
+        base.z = 0.0f;
+        VuCopy4(point, base + *centre);
+        for (i = 1; i <= segments; i++) {
+            VuCopy4(previous, point);
+            NuVecRotateZ(&point.xyz, &base.xyz, i * (0x10000 / segments));
+            VuCopy4(point, point + *centre);
+            Unk0076c680(&previous.xyz, &point.xyz, colour_local);
+        }
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdDrawLineArrow(NUMTX *transform, f32 size, i32 colour) {
+    VuVec points[4];
+    __declspec(align(16)) VuVec point;
+    i32 i;
+    if (Unk76c390((NUVEC *)&transform->m30)) {
+        point.x = 0.0f;
+        point.y = 0.0f;
+        point.z = -size;
+        point.w = 0.0f;
+        VuCopy4(points[0], point);
+        point.x = 0.0f;
+        point.y = 0.0f;
+        point.z = size;
+        point.w = 0.0f;
+        VuCopy4(points[1], point);
+        point.x = size * 0.5f;
+        point.y = 0.0f;
+        point.z = 0.0f;
+        point.w = 0.0f;
+        VuCopy4(points[2], point);
+        point.x = -size * 0.5f;
+        point.y = 0.0f;
+        point.z = 0.0f;
+        point.w = 0.0f;
+        VuCopy4(points[3], point);
+        for (i = 0; i < 4; i++) {
+            NuVecMtxTransform(&points[i].xyz, &points[i].xyz, (numtx_s *)transform);
+        }
+        Unk0076c680(&points[0].xyz, &points[1].xyz, colour);
+        Unk0076c680(&points[1].xyz, &points[2].xyz, colour);
+        Unk0076c680(&points[1].xyz, &points[3].xyz, colour);
+        Unk0076c680(&points[2].xyz, &points[3].xyz, colour);
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdDrawLineCube(NUMTX *transform, f32 size, i32 colour) {
+    VuVec points[9];
+    __declspec(align(16)) VuVec point;
+    i32 i;
+    if (Unk76c390((NUVEC *)&transform->m30)) {
+        point.x = size;
+        point.y = size;
+        point.z = -size;
+        point.w = 0.0f;
+        VuCopy4(points[0], point);
+        point.x = size;
+        point.y = size;
+        point.z = size;
+        point.w = 0.0f;
+        VuCopy4(points[1], point);
+        point.x = -size;
+        point.y = size;
+        point.z = size;
+        point.w = 0.0f;
+        VuCopy4(points[2], point);
+        point.x = -size;
+        point.y = size;
+        point.z = -size;
+        point.w = 0.0f;
+        VuCopy4(points[3], point);
+        point.x = size;
+        point.y = -size;
+        point.z = -size;
+        point.w = 0.0f;
+        VuCopy4(points[4], point);
+        point.x = size;
+        point.y = -size;
+        point.z = size;
+        point.w = 0.0f;
+        VuCopy4(points[5], point);
+        point.x = -size;
+        point.y = -size;
+        point.z = size;
+        point.w = 0.0f;
+        VuCopy4(points[6], point);
+        point.x = -size;
+        point.y = -size;
+        point.z = -size;
+        point.w = 0.0f;
+        VuCopy4(points[7], point);
+        point.x = 0.0f;
+        point.y = 0.0f;
+        point.z = size;
+        point.w = 0.0f;
+        VuCopy4(points[8], point);
+        for (i = 0; i < 9; i++) {
+            NuVecMtxTransform(&points[i].xyz, &points[i].xyz, (numtx_s *)transform);
+        }
+        Unk0076c680(&points[0].xyz, &points[1].xyz, colour);
+        Unk0076c680(&points[1].xyz, &points[2].xyz, colour);
+        Unk0076c680(&points[2].xyz, &points[3].xyz, colour);
+        Unk0076c680(&points[3].xyz, &points[0].xyz, colour);
+        Unk0076c680(&points[0].xyz, &points[2].xyz, colour);
+        Unk0076c680(&points[1].xyz, &points[3].xyz, colour);
+        Unk0076c680(&points[4].xyz, &points[5].xyz, colour);
+        Unk0076c680(&points[5].xyz, &points[6].xyz, colour);
+        Unk0076c680(&points[6].xyz, &points[7].xyz, colour);
+        Unk0076c680(&points[7].xyz, &points[4].xyz, colour);
+        Unk0076c680(&points[0].xyz, &points[4].xyz, colour);
+        Unk0076c680(&points[1].xyz, &points[5].xyz, colour);
+        Unk0076c680(&points[2].xyz, &points[6].xyz, colour);
+        Unk0076c680(&points[3].xyz, &points[7].xyz, colour);
+        Unk0076c680(&points[5].xyz, &points[8].xyz, colour);
+        Unk0076c680(&points[6].xyz, &points[8].xyz, colour);
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp _EdDrawLineSphere
+void EdDrawLineSphere(NUVEC *center, f32 radius, f32 scale, i32 colour) {
+    NUVEC *center_local = center;
+    VuVec first;
+    __declspec(align(16)) VuVec second;
+    f64 radius_squared;
+    f32 first_radius;
+    f32 second_radius;
+    f32 first_height;
+    f32 second_height;
+    i32 latitude;
+    i32 angle;
+    f32 cosine;
+    f32 sine;
+    if (Unk76c390(center_local)) {
+        radius_squared = radius * radius;
+        for (latitude = 0; latitude < 8; latitude++) {
+            if (latitude < 4) {
+                first_radius = NuSinApprox(latitude * 0x1000) * radius;
+            } else {
+                first_radius = NuSinApprox((8 - latitude) * 0x1000) * radius;
+            }
+            if (latitude < 3) {
+                second_radius = NuSinApprox((latitude + 1) * 0x1000) * radius;
+            } else {
+                second_radius = NuSinApprox((7 - latitude) * 0x1000) * radius;
+            }
+            first_height = NuFsqrt((f32)(radius_squared - first_radius * first_radius)) * scale;
+            second_height = NuFsqrt((f32)(radius_squared - second_radius * second_radius)) * scale;
+            if (latitude > 4) {
+                first_height = -first_height;
+            }
+            if (latitude > 3) {
+                second_height = -second_height;
+            }
+            first_height += center_local->y;
+            second_height += center_local->y;
+            for (angle = 0; angle < 0x10000; angle += 0x2000) {
+                cosine = NuCosApprox(angle);
+                sine = NuSinApprox(angle);
+                VuCopy4(first,
+                        VuVecMake(center_local->x + first_radius * cosine, first_height, center_local->z + first_radius * sine, 1.0f));
+                VuCopy4(second,
+                        VuVecMake(center_local->x + second_radius * cosine, second_height, center_local->z + second_radius * sine, 1.0f));
+                Unk0076c680(&first.xyz, &second.xyz, colour);
+                if (latitude != 0) {
+                    VuCopy4(second, VuVecMake(center_local->x + first_radius * NuCosApprox(angle + 0x2000), first_height,
+                                              center_local->z + first_radius * NuSinApprox(angle + 0x2000), 1.0f));
+                    Unk0076c680(&first.xyz, &second.xyz, colour);
+                }
+            }
+        }
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdDrawPolyTri(NUVEC *a, NUVEC *b, NUVEC *c, i32 colour) {
+    i32 vertex_colour = colour;
+    if (NewPrim == EDDRAW_PRIM_PENDING) {
+        FUN_006cc6a0(0xc, 5, (struct PrimMtl *)EdDrawMtl[NewMtl], (struct DLMtx *)NewMtx);
+        NewPrim = EDDRAW_PRIM_TRIANGLES;
+    }
+    NuPrim2DAddCLR(vertex_colour);
+    NuPrim2DAddXYZInline(a->x, a->y, a->z);
+    NuPrim2DAddCLR(vertex_colour);
+    NuPrim2DAddXYZInline(b->x, b->y, b->z);
+    NuPrim2DAddCLR(vertex_colour);
+    NuPrim2DAddXYZInline(c->x, c->y, c->z);
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdDrawPolySector(NUVEC *center, f32 radius, i32 axis, i32 first_angle, i32 last_angle, i32 colour, i32 segments) {
+    __declspec(align(16)) VuVec first;
+    __declspec(align(16)) VuVec second;
+    i32 step;
+    i32 angle;
+    i32 remaining;
+    if (segments == 0) {
+        segments = 16;
+    }
+    step = 0x10000 / segments;
+    if (first_angle < last_angle) {
+        remaining = NuAngSubInline(last_angle, first_angle);
+        angle = first_angle;
+    } else {
+        remaining = NuAngSubInline(first_angle, last_angle);
+        angle = last_angle;
+    }
+    if (remaining <= 0) {
+        return;
+    }
+    do {
+        i32 delta;
+        if (remaining > step) {
+            delta = step;
+            remaining -= step;
+        } else {
+            delta = remaining;
+            remaining = 0;
+        }
+        i32 next_angle = angle + delta;
+        switch (axis) {
+            case 1:
+                first.SetUnitZ();
+                VuScale4(first, first, -radius);
+                NuVecRotateY(&first.xyz, &first.xyz, -angle);
+                second.SetUnitZ();
+                VuScale4(second, second, -radius);
+                NuVecRotateY(&second.xyz, &second.xyz, -next_angle);
+                break;
+            case 2:
+                first.SetUnitY();
+                VuScale4(first, first, radius);
+                NuVecRotateZ(&first.xyz, &first.xyz, -angle);
+                second.SetUnitY();
+                VuScale4(second, second, radius);
+                NuVecRotateZ(&second.xyz, &second.xyz, -next_angle);
+                break;
+            case 0:
+                first.SetUnitZ();
+                VuScale4(first, first, radius);
+                NuVecRotateX(&first.xyz, &first.xyz, -angle);
+                second.SetUnitZ();
+                VuScale4(second, second, radius);
+                NuVecRotateX(&second.xyz, &second.xyz, -next_angle);
+                break;
+        }
+        first.x += center->x;
+        first.y += center->y;
+        first.z += center->z;
+        second.x += center->x;
+        second.y += center->y;
+        second.z += center->z;
+        EdDrawPolyTri(center, &first.xyz, &second.xyz, colour);
+        angle = next_angle;
+    } while (remaining > 0);
+}
+
+// from saga-pc editor/edlevelall.cpp EdDrawPolyCylinder
+void Unk0076d5f0(NUMTX *matrix, f32 half_height, f32 radius, f32 top_radius, i32 segments, u32 colour, i32 cap_bottom, i32 cap_top) {
+    VuVec a;
+    __declspec(align(16)) VuVec b;
+    VuVec c;
+    f32 scale = top_radius / radius;
+    u32 dark = ((((colour >> 16) & 0xff) * 0xdc00) & 0xff0000) | ((((colour & 0xff) * 0xdc) >> 8) & 0xff) |
+               ((((colour >> 8) & 0xff) * 0xdc) & 0xff00) | (colour & 0xff000000);
+    u32 tri_colour = 0;
+    f32 s0;
+    f32 c0;
+    f32 s1;
+    f32 c1;
+    f32 s2;
+    f32 c2;
+    i32 i;
+
+    if (NewPrim != EDDRAW_PRIM_NONE) {
+        if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+            NuPrim3DEnd();
+        }
+        NewPrim = EDDRAW_PRIM_NONE;
+    }
+    Unk76c430();
+    NewPrim = EDDRAW_PRIM_PENDING;
+    NewMtl = 0;
+    NewMtx = matrix;
+    s0 = NuSinApprox(0) * radius;
+    c0 = NuCosApprox(0) * radius;
+    for (i = 0; i < segments; i++) {
+        i32 angle;
+        tri_colour = (i & 1) ? dark : colour;
+        angle = ((i + 1) << 16) / segments;
+        s1 = NuSinApprox(angle) * radius;
+        c1 = NuCosApprox(angle) * radius;
+        VUSET(a, s0 * scale, c0 * scale, half_height);
+        VUSET(b, s1 * scale, c1 * scale, half_height);
+        VUSET(c, s1, c1, -half_height);
+        EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
+        VUSET(a, s0 * scale, c0 * scale, half_height);
+        VUSET(b, s1, c1, -half_height);
+        VUSET(c, s0, c0, -half_height);
+        EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
+        s0 = s1;
+        c0 = c1;
+    }
+    if (cap_bottom != 0 || cap_top != 0) {
+        i32 angle = 0x10000 / segments;
+        s0 = NuSinApprox(0) * radius;
+        c0 = NuCosApprox(0) * radius;
+        s1 = NuSinApprox(angle) * radius;
+        c1 = NuCosApprox(angle) * radius;
+        for (i = 0; i < segments - 2; i++) {
+            angle = ((i + 2) << 16) / segments;
+            s2 = NuSinApprox(angle) * radius;
+            c2 = NuCosApprox(angle) * radius;
+            if (cap_top != 0) {
+                VUSET(a, s0 * scale, c0 * scale, half_height);
+                VUSET(b, s2 * scale, c2 * scale, half_height);
+                VUSET(c, s1 * scale, c1 * scale, half_height);
+                EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
+            }
+            if (cap_bottom != 0) {
+                VUSET(a, s0, c0, -half_height);
+                VUSET(b, s1, c1, -half_height);
+                VUSET(c, s2, c2, -half_height);
+                EdDrawPolyTri(&a.xyz, &b.xyz, &c.xyz, tri_colour);
+            }
+            s1 = s2;
+            c1 = c2;
+        }
+    }
+    if (NewPrim != EDDRAW_PRIM_NONE) {
+        if (NewPrim == EDDRAW_PRIM_LINES || NewPrim == EDDRAW_PRIM_TRIANGLES) {
+            NuPrim3DEnd();
+        }
+        NewPrim = EDDRAW_PRIM_NONE;
+    }
+    Unk76c430();
+    NewPrim = EDDRAW_PRIM_PENDING;
+    NewMtl = 0;
+    NewMtx = 0;
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdDrawPolyCylinderEx(VuVec *start, VuVec *end, i32 sides, i32 colour, i32 cap_colour, f32 radius, f32 limit, f32 offset) {
+    __declspec(align(16)) NUMTX transform;
+    VuVec direction;
+    VuVec center;
+    NUANGVEC angles;
+    f32 length;
+    f32 inverse_length;
+    f32 half_length;
+    f32 first_radius;
+    f32 second_radius;
+    VuCopy4(direction, *end - *start);
+    length = NuVecMagInline((f32 *)&direction);
+    if (length > 0.0f) {
+        NuVecScaleInline(&direction.x, &direction.x, 1.0f / length);
+        if (direction.x == 0.0f && direction.z == 0.0f) {
+            angles.x = 0x2000;
+            angles.y = 0;
+        } else {
+            angles.y = NuAtan2D(direction.x, direction.z);
+            NuVecRotateY(&direction.xyz, &direction.xyz, -angles.y);
+            angles.x = -NuAtan2D(direction.y, direction.z);
+        }
+        angles.z = 0;
+        VuCopy4(center, (*end + *start) * 0.5f);
+        NuMtxSetRotateXYZVU0(&transform, &angles);
+        NuMtxTranslate(&transform, &center.xyz);
+        half_length = length * 0.5f;
+        first_radius = radius * half_length;
+        second_radius = first_radius * 0.1f;
+        if (limit > first_radius) {
+            first_radius = limit;
+        }
+        if (first_radius > offset) {
+            first_radius = offset;
+        }
+        if (limit > second_radius) {
+            second_radius = limit;
+        }
+        if (second_radius > offset) {
+            second_radius = offset;
+        }
+        Unk0076d5f0(&transform, half_length, first_radius, second_radius, sides, colour, 1, 1);
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdDrawPolyArrow(NUVEC *from, NUVEC *to, i32 segments, i32 colour, f32 min_radius, f32 max_radius, f32 radius_scale, f32 radius_bias) {
+    __declspec(align(16)) NUMTX matrix;
+    VuVec delta;
+    __declspec(align(16)) NUVEC4 rotated;
+    NUVEC4 position;
+    NUANGVEC angles;
+    f32 length;
+    f32 inverse;
+    f32 half_length;
+    f32 radius;
+
+    NuVecSubInline(&delta.x, &to->x, &from->x);
+    length = NuFsqrt(delta.y * delta.y + delta.x * delta.x + delta.z * delta.z);
+    if (length > 0.0f) {
+        inverse = 1.0f / length;
+        VuCopy4(*(VuVec *)&rotated, delta * inverse);
+        half_length = length * (f64)0.4f;
+        radius = half_length * radius_scale + radius_bias;
+        if (rotated.x == 0.0f && rotated.z == 0.0f) {
+            angles.x = -0x4000;
+            angles.y = 0;
+        } else {
+            angles.y = NuAtan2D(rotated.x, rotated.z);
+            NuVecRotateY((nuvec_s *)&rotated, (nuvec_s *)&rotated, -angles.y);
+            angles.x = -NuAtan2D(rotated.y, rotated.z);
+        }
+        angles.z = 0;
+        if (radius < min_radius) {
+            radius = min_radius;
+        }
+        if (radius > max_radius) {
+            radius = max_radius;
+        }
+        VuCopy4(*(VuVec *)&position, *(VuVec *)from + delta * 0.4f);
+        NuMtxSetRotateXYZVU0(&matrix, &angles);
+        NuMtxTranslate(&matrix, (nuvec_s *)&position);
+        Unk0076d5f0(&matrix, half_length, radius, radius, segments, colour, 1, 0);
+        NuMtxTranslateNeg(&matrix, (nuvec_s *)&position);
+        VuCopy4(*(VuVec *)&position, *(VuVec *)to - delta * 0.1f);
+        NuMtxTranslate(&matrix, (nuvec_s *)&position);
+        radius *= (f64)1.6f;
+        half_length *= 0.25f;
+        Unk0076d5f0(&matrix, half_length, radius, 0.0f, segments, colour, 1, 0);
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdDrawPolyAxis(NUMTX *transform, f32 size, i32 opacity) {
+    NUVEC *origin = (NUVEC *)&transform->m30;
+    __declspec(align(16)) VuVec tip;
+    tip.x = transform->m00 * size;
+    tip.y = transform->m01 * size;
+    tip.z = transform->m02 * size;
+    VuCopy4(tip, *(VuVec *)origin + tip);
+    EdDrawPolyArrow(origin, &tip.xyz, 8, ((opacity & 0xff) | 0xff000000), size * (f64)0.02f, size * (f64)0.02f, 0.02f, 0.0f);
+    {
+        VuVec axis;
+        axis.x = transform->m10 * size;
+        axis.y = transform->m11 * size;
+        axis.z = transform->m12 * size;
+        VuCopy4(tip, *(VuVec *)origin + axis);
+        EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 8) | 0xff000000), size * (f64)0.02f, size * (f64)0.02f, 0.02f, 0.0f);
+    }
+    {
+        VuVec axis;
+        axis.x = transform->m20 * size;
+        axis.y = transform->m21 * size;
+        axis.z = transform->m22 * size;
+        VuCopy4(tip, *(VuVec *)origin + axis);
+        EdDrawPolyArrow(origin, &tip.xyz, 8, (((opacity & 0xff) << 16) | 0xff000000), size * (f64)0.02f, size * (f64)0.02f, 0.02f, 0.0f);
+    }
+}
+
+void LevelEditor::BeginMultiLoad(VARIPTR *buffer, VARIPTR *buffer_end) {
+    MemoryBuffer source;
+    MemoryBuffer scratch;
+    source.Set(buffer, buffer_end);
+    if (buffer_from_front == 0) {
+        this->buffer_end = *buffer_end;
+        this->buffer_begin.addr = buffer_end->addr - 0x40000;
+    }
+    buffer_cursor = this->buffer_begin;
+    scratch.Set(&buffer_cursor, &this->buffer_end);
+    multi_load_active = 1;
+    theClassEditor.Unk76c250(&source, &scratch);
+}
+
+void LevelEditor::EndMultiLoad(VARIPTR *buffer, VARIPTR *buffer_end) {
+    MemoryBuffer source;
+    MemoryBuffer scratch;
+    source.Set(buffer, buffer_end);
+    if (buffer_from_front == 0) {
+        this->buffer_end = *buffer_end;
+        this->buffer_begin.addr = buffer_end->addr - 0x40000;
+    }
+    buffer_cursor = this->buffer_begin;
+    scratch.Set(&buffer_cursor, &this->buffer_end);
+    theClassEditor.Unk76c2a0(&source, &scratch);
+    multi_load_active = 0;
+    led_file_id = 0xff;
+}
+
+i32 Unk_0076e430(void) {
+    return 0;
+}
+
+void LevelEditor::SetSaveFilename(char *name) {
+    if (name != NULL) {
+        NuStrCpy(save_filename, name);
+        NuStrCpy(editor_filename, save_filename);
+        char *extension = NuStrRChr(editor_filename, '.');
+        if (extension != NULL) {
+            *extension = 0;
+        }
+        NuStrCat(editor_filename, EdLevelFileExtension);
+    } else {
+        save_filename[0] = 0;
+        editor_filename[0] = 0;
+    }
+}
+
+void LevelEditor::ClearSceneCount() {
+    scene_count = 0;
+}
+
+// from saga-pc editor/edlevelall.cpp
+i32 LevelEditor::FindSceneId(char *name) {
+    for (i32 i = 0; i < 32; i++) {
+        if (NuStrICmp(scenes[i].name, name) == 0) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void *LevelEditor::FindScene(char *name) {
+    for (i32 i = 0; i < scene_count; i++) {
+        if (NuStrICmp(name, scenes[i].name) == 0) {
+            return scenes[i].scene;
+        }
+    }
+    return NULL;
+}
+
+void *LevelEditor::GetSceneHandle(u32 index) {
+    if (index <= 31) {
+        return scenes[index].scene;
+    }
+    return NULL;
+}
+
+LevelEditor::Scene *LevelEditor::GetScene(u32 index) {
+    if (index <= 31) {
+        return &scenes[index];
+    }
+    return NULL;
+}
+
+// from saga-pc editor/edlevelall.cpp
+i32 LevelEditor::IsSceneActive(void *scene) {
+    for (i32 i = 0; i < scene_count; i++) {
+        if (scene == scenes[i].scene) {
+            return scenes[i].active;
+        }
+    }
+    return 0;
+}
+
+// from saga-pc editor/edlevelall.cpp
+i32 LevelEditor::IsEditable(i32 index) {
+    if (index == -1) {
+        return 1;
+    }
+    if ((u32)index <= 31 && (scenes[index].editable || !scenes[index].active)) {
+        return 1;
+    }
+    return 0;
+}
+
+void LevelEditor::SetSceneFlag3(u32 index, i32 value) {
+    if (index <= 31) {
+        scenes[index].visible = value;
+    }
+}
+
+i32 LevelEditor::GetSceneFlag3(i32 index) {
+    if (index < 0) {
+        return 1;
+    }
+    if (index < 32) {
+        return scenes[index].visible;
+    }
+    return 0;
+}
+
+void LevelEditor::ProcessEvenWhenPaused(ThingProcessData *data) {
+}
+
+void LevelEditor::Display(ThingRenderData *data) {
+}
+
+inline EdString::~EdString() {
+    if (data != NULL) {
+        g_unk02a1220c->FreePool(data, *(u8 *)data, false);
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdString::Set(const char *value) {
+    if (value != NULL) {
+        u32 size = NuStrLen(value) + 2;
+        if (data != NULL && size > *(u8 *)data) {
+            g_unk02a1220c->FreePool(data, *(u8 *)data, false);
+            data = NULL;
+        }
+        if (data == NULL) {
+            // The first byte holds the capacity, rounded up to 32.
+            i32 last = (i32)size - 1 > 0 ? (i32)size - 1 : 0;
+            data = g_unk02a1220c->_AllocPool(size, 1, SOURCE_DIR "\\gameapi\\edlevel\\edstring.cpp", 0x28);
+            *data = (char)((last / 32 + 1) * 32);
+        }
+        NuStrNCpy(data + 1, value, 250);
+    } else if (data != NULL) {
+        g_unk02a1220c->FreePool(data, *(u8 *)data, false);
+        data = NULL;
+    }
+}
+
+void Placeable::GetInitialPosition(VuVec *out) const {
+    __declspec(align(16)) NUMTX m;
+    GetInitialTransform((VuMtx *)&m);
+    VuCopy4(*out, *(VuVec *)&m.m30);
+}
+
+void Placeable::SetInitialPosition(const VuVec *position) {
+    __declspec(align(16)) NUMTX m;
+    GetInitialTransform((VuMtx *)&m);
+    NuMtxTranslate(&m, (NUVEC *)position);
+}
+
+void Placeable::GetCurrentPosition(VuVec *out) const {
+    __declspec(align(16)) NUMTX m;
+    GetCurrentTransform((VuMtx *)&m);
+    VuCopy4(*out, *(VuVec *)&m.m30);
+}
+
+void Placeable::SetCurrentPosition(const VuVec *position) {
+    __declspec(align(16)) NUMTX m;
+    GetCurrentTransform((VuMtx *)&m);
+    NuMtxTranslate(&m, (NUVEC *)position);
+}
+
+Placeable *PlaceableInterface::Find(char *name) {
+    for (Placeable *object = static_cast<Placeable *>(GetNextObject(NULL)); object != NULL;
+         object = static_cast<Placeable *>(GetNextObject(object))) {
+        if (NuStrICmp(name, (char *)object->GetName()) == 0) {
+            return object;
+        }
+    }
+    return NULL;
+}
+
+i32 PlaceableInterface::Find(char *name, Placeable **objects, i32 capacity) {
+    Placeable *object = static_cast<Placeable *>(GetNextObject(NULL));
+    i32 count = 0;
+    while (object != NULL && count < capacity) {
+        if (NuStrIStr((char *)object->GetName(), name) != NULL) {
+            objects[count++] = object;
+        }
+        object = static_cast<Placeable *>(GetNextObject(object));
+    }
+    return count;
+}
+
+i32 PlaceableInterface::DebugOutputObjects() {
+    void *object = GetNextObject(NULL);
+    i32 count = 0;
+    while (object != NULL) {
+        count++;
+        object = GetNextObject(object);
+    }
+    return count;
+}
+
+Unk_0076e930_s::Unk_0076e930_s() : value(0) {
+}
+
+// from saga-pc editor/edlevelall.cpp
+void PlaceableHelper::RegisterObjectType(char *name, PlaceableInterface *object_interface) {
+    ObjectType *type = &object_types[object_type_count++];
+    type->name = name;
+    type->object_interface = object_interface;
+    object_interface->scene_id = object_type_count;
+}
+
+// from saga-pc editor/edlevelall.cpp
+Placeable *PlaceableHelper::FindObject(char *name) {
+    for (i32 index = 0; index < object_type_count; index++) {
+        PlaceableInterface *object_interface = object_types[index].object_interface;
+        for (Placeable *object = static_cast<Placeable *>(object_interface->GetNextObject(NULL)); object != NULL;
+             object = static_cast<Placeable *>(object_interface->GetNextObject(object))) {
+            if (NuStrICmp((char *)object->GetName(), name) == 0) {
+                return object;
+            }
+        }
+    }
+    return NULL;
+}
+
+void *PlaceableHelper::GetNextObject(void *object) {
+    void *next = NULL;
+    if (object == NULL) {
+        iteration_object_type = 0;
+    }
+    if (iteration_object_type < object_type_count) {
+        while (next == NULL && iteration_object_type < object_type_count) {
+            next = object_types[iteration_object_type].object_interface->GetNextObject(object);
+            if (next == NULL) {
+                iteration_object_type++;
+                object = NULL;
+            }
+        }
+    }
+    return next;
+}
+
+// from saga-pc editor/edlevelall.cpp
+void *PlaceableHelper::GetNextObject(void *object, i32 (*filter)(void *)) {
+    for (object = GetNextObject(object); object != NULL; object = GetNextObject(object)) {
+        if (filter(object) != 0) {
+            break;
+        }
+    }
+    return object;
+}
+
+Placeable *PlaceableHelper::Find(char *name) {
+    for (i32 index = 0; index < object_type_count; index++) {
+        Placeable *object = object_types[index].object_interface->Find(name);
+        if (object != NULL) {
+            return object;
+        }
+    }
+    return NULL;
+}
+
+// from saga-pc editor/edlevelall.cpp
+i32 PlaceableHelper::Find(char *name, Placeable **objects, i32 capacity) {
+    i32 count = 0;
+    for (i32 index = 0; index < object_type_count; index++) {
+        PlaceableInterface *object_interface = object_types[index].object_interface;
+        count += object_interface->Find(name, objects + count, capacity - count);
+    }
+    return count;
+}
+
+// from saga-pc editor/edlevelall.cpp
+i32 PlaceableHelper::IsEditorObject(ClassObject &object) {
+    if (object.object != NULL) {
+        for (i32 index = 0; index < object_type_count; index++) {
+            if (object_types[index].object_interface->object_class == object.ed_class) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+// Stores a 16-bit source value as the given member type.
+void FUN_0076eb70(i32 type, void *dst, i32 unused, void *src) {
+    i16 *value = (i16 *)src;
+    if (type == g_unk02a12218) {
+        *(char *)dst = *(char *)value;
+    } else if (type == g_unk02a12220) {
+        *(i32 *)dst = *value;
+    } else if (type == g_unk02a12224) {
+        *(__int64 *)dst = *value;
+    } else if (type == g_unk02a12228) {
+        *(f32 *)dst = *value;
+    }
+}
+
+// Stores an integer source value as the given member type.
+void Unk0076ebe0(i32 type, void *dst, i32 unused, void *src, i32 size) {
+    if (type == g_unk02a12218) {
+        *(char *)dst = *(char *)src;
+    } else if (type == g_unk02a1221c) {
+        *(i16 *)dst = *(i16 *)src;
+    } else if (type == g_unk02a12224) {
+        *(__int64 *)dst = *(i32 *)src;
+    } else if (type == g_unk02a12228) {
+        *(f32 *)dst = (f32) * (i32 *)src;
+    }
+}
+
+// Member type writers for the vector types (registered by RegisterBaseTypes).
+void FUN_0076ec40(EdStream &stream, void *data, i32) {
+    stream.SerialiseBuffer(data, 4, 3);
+}
+
+void FUN_0076ec60(EdStream &stream, void *data, i32) {
+    stream.SerialiseBuffer(data, 4, 3);
+}
+
+void FUN_0076ec80(EdStream &stream, void *data, i32) {
+    stream.SerialiseBuffer(data, 4, 16);
+}
+
+// from saga-pc editor/edlevelall.cpp
+void SerialiseString(EdStream &stream, void *data, i32 count) {
+    stream.SerialiseString(static_cast<char *>(data), count);
+}
+
+void Unk_0076ecc0(EdStream &stream, void *data, i32) {
+    stream.SerialiseBuffer(data, 4, 3);
+}
+
+// saga: SerialiseNuHSpecial
+void Unk_0076ece0(EdStream &stream, void *data, i32) {
+    nuhspecial_s *special = static_cast<nuhspecial_s *>(data);
+    if (stream.GetMode() == 2) {
+        char *name = NuSpecialGetName(special);
+        stream.SerialiseString(name, 0);
+    }
+    if (stream.GetMode() == 1) {
+        char name[128];
+        stream.SerialiseString(name, 128);
+        NuSpecialFind(NULL, special, name, 0);
+        for (i32 index = 0; index < theLevelEditor.scene_count; index++) {
+            if (NuSpecialFind(Unk_0076ece0_GetScene(index), special, name, 0)) {
+                break;
+            }
+        }
+    }
+}
+
+void *EdClassInterface::GetNextObject(void *current, i32 (*filter)(void *)) {
+    void *next = GetNextObject(current);
+    while (next != NULL && filter(next) == 0) {
+        next = GetNextObject(next);
+    }
+    return next;
+}
+
+void *EdRef::GetMemberObject(void *object) {
+    void *member = (u8 *)object + member_offset;
+    if (member != 0) {
+        if (attributes & 0x40000000) {
+            return *(void **)member;
+        }
+        return member;
+    }
+    return 0;
+}
+
+void __stdcall Unk_0076ee20(i32 a, i32 b, i32 c, i32 d) {
+}
+
+i32 EdRef::GetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size) {
+    if (attributes & attribute) {
+        if ((attribute & 8) && type_id == g_unk02a12244) {
+            __declspec(align(16)) numtx_s matrix;
+            GetMemberData(object, g_unk02a12244, &matrix, 0);
+            PCByteCopy(data, &matrix.m30, 0x10);
+            return 1;
+        }
+        GetMemberData(object, requested_type, data, data_size);
+        return 1;
+    }
+    return 0;
+}
+
+// saga: EdRef::SetAttributeData
+i32 EdRef::SetAttributeData(void *object, i32 attribute, i32 requested_type, void *data, i32 data_size) {
+    if (attributes & attribute) {
+        if ((attribute & 8) && type_id == g_unk02a12244) {
+            __declspec(align(16)) numtx_s matrix;
+            GetMemberData(object, g_unk02a12244, &matrix, 0);
+            PCByteCopy(&matrix.m30, data, 0x10);
+            SetMemberData(object, g_unk02a12244, &matrix, 0, 0);
+            return 1;
+        }
+        SetMemberData(object, requested_type, data, data_size, 0);
+        return 1;
+    }
+    return 0;
+}
+
+void EdRegistry::Initialise(VARIPTR &buffer, VARIPTR &, i32 table_1c_capacity, i32 table_18_capacity, i32 mapping_capacity,
+                            i32 notifier_capacity, i32 table_14_capacity) {
+    if (table_14_capacity < 1) {
+        table_14_capacity = 1;
+    }
+    this->table_14_capacity = table_14_capacity;
+    type_cap = table_18_capacity;
+    class_cap = table_1c_capacity;
+    mapping_cap = mapping_capacity;
+    notifier_cap = notifier_capacity;
+    table_14_count = 1;
+    type_count = 0;
+    class_count = 0;
+    mapping_count = 0;
+    notifier_count = 0;
+    table_14 = (EdGroupName *)((buffer.addr + 15) & ~15);
+    buffer.addr = (buffer.addr + 15) & ~15;
+    buffer.addr += this->table_14_capacity * 0x20;
+    memset(table_14, 0, this->table_14_capacity * 0x20);
+    types = (EdType *)((buffer.addr + 15) & ~15);
+    buffer.addr = (buffer.addr + 15) & ~15;
+    buffer.addr += type_cap * 0x10;
+    memset(types, 0, type_cap * 0x10);
+    classes = (EdClass *)((buffer.addr + 15) & ~15);
+    buffer.addr = (buffer.addr + 15) & ~15;
+    buffer.addr += class_cap * 0x28;
+    memset(classes, 0, class_cap * 0x28);
+    mappings = (EdNameMapping *)((buffer.addr + 15) & ~15);
+    buffer.addr = (buffer.addr + 15) & ~15;
+    buffer.addr += mapping_cap * 8;
+    memset(mappings, 0, mapping_cap * 8);
+    notifiers = (EdObjectNotifier **)((buffer.addr + 15) & ~15);
+    buffer.addr = (buffer.addr + 15) & ~15;
+    buffer.addr += notifier_cap * 4;
+    memset(notifiers, 0, notifier_cap * 4);
+    initialised = 1;
+}
+
+void EdRegistry::Flush() {
+    type_count = 0;
+    class_count = 0;
+    mapping_count = 0;
+}
+
+// saga: EdStreamIncludesClass
+i32 __fastcall EdStreamIncludesClass(EdClass *object_class, EdStream &stream) {
+    i32 result = 1;
+    if (((EdFlagBits &)stream.flags).not_in_state) {
+        if (object_class->flag_bits.not_in_state) {
+            result = 0;
+        }
+    } else {
+        if (object_class->flag_bits.not_in_file) {
+            result = 0;
+        }
+        if ((i32)object_class->unknown_08 != stream.GetLayer()) {
+            result = 0;
+        }
+    }
+    return result;
+}
+
+i32 EdRegistry::AddTable14Name(char *name) {
+    if (name == 0) {
+        return 0;
+    }
+    i32 index = 1;
+    while (index < table_14_count) {
+        if (NuStrICmp(table_14[index].name, name) == 0) {
+            return index;
+        }
+        index++;
+    }
+    index = table_14_count;
+    table_14_count++;
+    NuStrNCpy(table_14[index].name, name, 0x20);
+    return index;
+}
+
+i32 EdRegistry::RegisterType(char *name, i32 size, void (*serialise)(), void (*extra)()) {
+    i32 index = type_count++;
+    EdType *type = &types[index];
+    type->name = name;
+    type->size = size;
+    type->serialise = (void (*)(EdStream &, void *, i32, i32))serialise;
+    type->extra = extra;
+    return index;
+}
+
+u32 *EdRegistry::AddTable1cEntry(u32 a, u32 *prev, u32 b, char *name) {
+    i32 slot = class_count;
+    class_count = slot + 1;
+    u32 *entry = (u32 *)&classes[slot];
+    entry[0] = a;
+    entry[9] = (u32)prev;
+    entry[1] = b;
+    entry[2] = AddTable14Name(name);
+    if (prev != 0) {
+        prev[1] = (u32)entry;
+    }
+    return entry;
+}
+
+i32 EdRegistry::AddMapping(char *source, char *destination) {
+    EdNameMapping *mapping = &mappings[mapping_count++];
+    mapping->source = source;
+    mapping->destination = destination;
+    return 1;
+}
+
+char *EdRegistry::MapName(char *name) {
+    for (i32 index = 0; index < mapping_count; index++) {
+        if (NuStrICmp(mappings[index].source, name) == 0) {
+            return mappings[index].destination;
+        }
+    }
+    return name;
+}
+
+i32 EdRegistry::FindTable14Index(char *name) {
+    for (i32 index = 0; index < table_14_count; index++) {
+        if (NuStrICmp(table_14[index].name, name) == 0) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+EdGroupName *EdRegistry::FindTable14Entry(char *name) {
+    for (i32 index = 0; index < table_14_count; index++) {
+        if (NuStrICmp(table_14[index].name, name) == 0) {
+            return &table_14[index];
+        }
+    }
+    return NULL;
+}
+
+EdGroupName *EdRegistry::GetTable14Entry(i32 index) {
+    if (index >= 0 && index < table_14_count) {
+        return &table_14[index];
+    }
+    return NULL;
+}
+
+i32 EdRegistry::FindTable18Index(char *name) {
+    for (i32 index = 0; index < type_count; index++) {
+        if (NuStrICmp(types[index].name, name) == 0) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+EdType *EdRegistry::FindTable18Entry(char *name) {
+    for (i32 index = 0; index < type_count; index++) {
+        if (NuStrICmp(types[index].name, name) == 0) {
+            return &types[index];
+        }
+    }
+    return NULL;
+}
+
+i32 ClassObjectList::IsInList(ClassObject object) {
+    for (ClassObjectListEntry *entry = First(); entry != NULL; entry = entry->Next()) {
+        if (entry->object.object == object.object && entry->object.reference == object.reference) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+i32 ClassObjectList::IsInList(void *object, EdRef *reference) {
+    for (ClassObjectListEntry *entry = First(); entry != NULL; entry = entry->Next()) {
+        if (entry->object.object == object && (reference == NULL || entry->object.reference == reference)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+i32 ClassObjectList::IsInList(EdClass *editor_class) {
+    for (ClassObjectListEntry *entry = First(); entry != NULL; entry = entry->Next()) {
+        if (entry->object.ed_class == editor_class) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+EdViewItem::EdViewItem() {
+}
+
+void EdView::AddItem(char *text) {
+    EdViewItem *item = new EdViewItem;
+    item->name.Set(text);
+    items.Top()->items.InsertAfter(item, NULL);
+    items.Push(item);
+}
+
+void EdView::PopItem() {
+    items.Pop();
+}
+
+void EdView::Unk_00772920(u32 a, u32 b) {
+    EdViewItem *item = new EdViewItem;
+    item->unknown_0c = a;
+    item->unknown_10 = b;
+    items.Top()->items.InsertAfter(item, NULL);
+}
+
+BaseEditorList::BaseEditorList() {
+}
+
+// saga: EdSystem::RegisterSubSystem
+void LevelEditor::RegisterEditor(BaseEditor *editor) {
+    editor->next = NULL;
+    editor->previous = editors.last;
+    if (editors.last != NULL) {
+        editors.last->next = editor;
+    }
+    editors.count++;
+    editors.last = editor;
+    if (editors.First() == NULL) {
+        editors.first = editor;
+    }
+}
+
+i32 LevelEditor::AddScene(char *name, u32 value, u32 flag, u32 extra) {
+    i32 found = -1;
+    for (i32 i = 0; i < scene_count; i++) {
+        if (NuStrICmp(scenes[i].name, name) == 0) {
+            scenes[i].scene = (RiaScene *)value;
+            scenes[i].active = flag;
+            scenes[i].visible = flag;
+            found = i;
+        }
+    }
+    if (found == -1 && scene_count < 0x20) {
+        found = scene_count++;
+        NuStrNCpy(scenes[found].name, name, 0x20);
+        scenes[found].scene = (RiaScene *)value;
+        scenes[found].active = flag;
+        scenes[found].visible = flag;
+    }
+    for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
+        editor->V6(found);
+    }
+    return found;
+}
+
+void LevelEditor::ClearLevel(i32 index) {
+    scenes[index].active = 0;
+    scenes[index].scene = 0;
+    for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
+        editor->ClearLevel(index);
+    }
+}
+
+void LevelEditor::Flush() {
+    for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
+        editor->Flush();
+    }
+    scene_count = 0;
+    memset(scenes, 0, sizeof(scenes));
+}
+
+// from saga-pc editor/edlevelall.cpp
+void SerialiseChar(EdStream &stream, void *data, i32) {
+    stream.Serialise(*(char *)data);
+}
+
+// saga: SerialiseShort
+void SerialiseShort(EdStream &stream, void *data, i32) {
+    if (stream.GetVersion() < 5) {
+        stream.Serialise(*(i32 *)data);
+    } else {
+        stream.Serialise(*(i16 *)data);
+    }
+}
+
+void SerialiseConvertedInt(EdStream &stream, void *data, i32 unused, i32 type) {
+    if (type != -1 && type != g_unk02a12220) {
+        i32 original = type;
+        stream.Serialise(type);
+        Unk0076ebe0(original, data, unused, &type, 4);
+        return;
+    }
+    stream.Serialise(*(i32 *)data);
+}
+
+void Unk_00772c30(EdStream &stream, void *data, i32) {
+    stream.Serialise(*(i64 *)data);
+}
+
+void Unk_00772c50(EdStream &stream, void *data, i32) {
+    stream.Serialise(*(f32 *)data);
+}
+
+EdRef::EdRef(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *member_control,
+             i32 group) throw() {
+    char direct_type[32];
+    i32 length;
+    attributes = 0;
+    length = NuStrLen(type_name);
+    if (length > 0 && type_name[length - 1] == '*') {
+        NuStrCpy(direct_type, type_name);
+        attributes |= 0x40000000;
+        direct_type[length - 1] = '\0';
+        type_name = direct_type;
+    }
+    type_id = theRegistry.FindTable18Index(theRegistry.MapName(type_name));
+    if (type_id >= 0) {
+        EdType *type = theRegistry.GetType(type_id);
+        if (type->size < 0 && member_size <= 0) {
+            Unk_0076b1e0(type->name);
+        }
+    } else {
+        type_id = theRegistry.FindTable1cIndex(type_name);
+        attributes |= 0x80000000;
+    }
+    name = member_name;
+    member_offset = offset;
+    size = member_size;
+    attributes |= member_attributes;
+    control = member_control;
+    replication_group = group;
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdRef::Serialise(EdStream &stream, i32 *class_mapping) {
+    if (stream.GetVersion() == 0) {
+        stream.Serialise(type_id);
+        stream.SerialiseString(&name);
+        stream.Serialise(member_offset);
+        stream.Serialise(attributes);
+        return;
+    }
+    if ((attributes & 0x80000000) && class_mapping != NULL) {
+        stream.Serialise(class_mapping[type_id]);
+    } else {
+        stream.Serialise(type_id);
+    }
+    stream.SerialiseString(&name);
+    stream.Serialise(member_offset);
+    stream.Serialise(size);
+    stream.Serialise(attributes);
+}
+
+void EdRef::CheckType(i32 requested_type) {
+    if (requested_type == type_id || (type_id == g_unk02a12240 && requested_type == g_unk02a1223c)) {
+        return;
+    }
+    EdType *requested = theRegistry.GetType(requested_type);
+    EdType *own = theRegistry.GetType(type_id);
+    Unk_0076b1e0(requested->name, own->name);
+}
+
+EdType *EdRegistry::GetType(i32 id) {
+    if (id >= 0 && id < type_count) {
+        return &types[id];
+    }
+    return NULL;
+}
+
+i32 EdRegistry::FindTable1cIndex(char *name) {
+    for (i32 index = 0; index < class_count; index++) {
+        if (NuStrICmp(classes[index].name, name) == 0) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+i32 EdRegistry::GetClassIndex(EdClass *object_class) {
+    return object_class - classes;
+}
+
+EdClass *EdRegistry::FindTable1cEntry(char *name) {
+    for (i32 index = 0; index < class_count; index++) {
+        if (NuStrICmp(classes[index].name, name) == 0) {
+            return &classes[index];
+        }
+    }
+    return NULL;
+}
+
+EdClass *EdRegistry::GetClass(i32 id) {
+    if (id >= 0 && id < class_count) {
+        return &classes[id];
+    }
+    return 0;
+}
+
+// saga: EdRegistry::ClassIFaceRender
+void EdRegistry::ClassIFaceRender(i32 class_id, void *object, i32 flags) {
+    EdClass *object_class = GetClass(class_id);
+    if (object_class != NULL && object_class->object_interface != NULL) {
+        object_class->object_interface->v13((i32)object, flags);
+    }
+}
+
+void EdRegistry::Unk_0076f510(EdClass *object_class, void *object, i32 flags) {
+    if (object_class != NULL && object_class->object_interface != NULL) {
+        object_class->object_interface->v13((i32)object, flags);
+    }
+}
+
+void EdRegistry::Unk_0076f540(i32 class_id, void *object, i32 flags) {
+    EdClass *object_class = GetClass(class_id);
+    if (object_class != NULL && object_class->object_interface != NULL) {
+        object_class->object_interface->v14((i32)object, flags);
+    }
+}
+
+void EdRegistry::Unk_0076f580(EdClass *object_class, void *object, i32 flags) {
+    if (object_class != NULL && object_class->object_interface != NULL) {
+        object_class->object_interface->v14((i32)object, flags);
+    }
+}
+
+void EdRegistry::AddNotifier(EdObjectNotifier *notifier) {
+    if (notifier_count < notifier_cap) {
+        notifiers[notifier_count] = notifier;
+        notifier_count++;
+    }
+}
+
+i32 EdRef::GetTypeSize(i32 requested_type, i32 data_size) {
+    CheckType(requested_type);
+    i32 type_size = size;
+    if (type_size <= 0) {
+        type_size = theRegistry.GetType(type_id)->size;
+    }
+    if (data_size > 0 && type_size > data_size) {
+        Unk_0076b1e0(theRegistry.GetType(type_id)->name, type_size);
+    }
+    return type_size;
+}
+
+inline void EdRef::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) {
+    void *member = (u8 *)object + member_offset;
+    i32 type_size = GetTypeSize(requested_type, data_size);
+    if (member != 0) {
+        if (attributes & 0x40000000) {
+            member = *(void **)member;
+        }
+        PCByteCopy(data, member, type_size);
+    }
+}
+
+void EdRef::SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *changed) {
+    void *member = (u8 *)object + member_offset;
+    i32 type_size = GetTypeSize(requested_type, data_size);
+    if (member != 0) {
+        if (attributes & 0x40000000) {
+            member = *(void **)member;
+        }
+        PCByteCopy(member, data, type_size);
+    }
+}
+
+void EdRef::GetConvertedData(void *object, i32 requested_type, void *data, i32 data_size) {
+    if (type_id == requested_type) {
+        GetMemberData(object, requested_type, data, data_size);
+    } else {
+        char buffer[0x80];
+        EdType *own = theRegistry.GetType(type_id);
+        EdType *requested = theRegistry.GetType(requested_type);
+        GetMemberData(object, type_id, buffer, sizeof(buffer));
+        if (own->extra != 0) {
+            ((EdTypeConvertFn)own->extra)(requested_type, data, requested->size, buffer, own->size);
+        } else {
+            Unk_0076b1e0(own->name, requested->name);
+        }
+    }
+}
+
+EdDefunctList::EdDefunctList() {
+}
+
+void ClassEditor::Initialise(VARIPTR &buffer, VARIPTR &buffer_end, i32) {
+    theRegistry.Initialise(buffer, buffer_end, 0x20, 0x20, 0xa, 4, 4);
+    theRegistry.RegisterBaseTypes();
+}
+
+void EdRegistry::RegisterBaseTypes() {
+    g_unk02a12218 = RegisterType("Char", 1, ((void (*)())SerialiseChar), 0);
+    g_unk02a1221c = RegisterType("Short", 2, ((void (*)())SerialiseShort), ((void (*)())FUN_0076eb70));
+    g_unk02a12220 = RegisterType("Int", 4, ((void (*)())SerialiseConvertedInt), ((void (*)())Unk0076ebe0));
+    g_unk02a12224 = RegisterType("Int64", 8, ((void (*)())Unk_00772c30), 0);
+    g_unk02a12228 = RegisterType("Float", 4, ((void (*)())Unk_00772c50), 0);
+    g_unk02a1222c = RegisterType("Enum", 4, ((void (*)())SerialiseConvertedInt), 0);
+    g_unk02a12230 = RegisterType("String", -1, ((void (*)())SerialiseString), 0);
+    g_unk02a12234 = RegisterType("Colour3", 12, ((void (*)())Unk_0076ecc0), 0);
+    g_unk02a12238 = RegisterType("NuHSpecial", 12, ((void (*)())Unk_0076ece0), 0);
+    g_unk02a1223c = RegisterType("Vec3", 12, ((void (*)())FUN_0076ec40), 0);
+    g_unk02a12240 = RegisterType("Vec4", 16, ((void (*)())FUN_0076ec60), 0);
+    g_unk02a12244 = RegisterType("Mtx", 64, ((void (*)())FUN_0076ec80), 0);
+    AddMapping("NuVec", "Vec3");
+    AddMapping("VuVec", "Vec4");
+    AddMapping("NuMtx", "Mtx");
+    AddMapping("VuMtx", "Mtx");
+}
+
+void *EdRegistry::CreateObject(EdClassInterface *object_interface, void *source, i32 index, i32 guid, i32 flags) {
+    if (guid == 0 && create_object_guid != NULL && object_interface->object_class != NULL &&
+        (object_interface->object_class->flags & 0x100000)) {
+        guid = create_object_guid(flags);
+    }
+    void *object = object_interface->CreateObject(source, index, flags);
+    if (object != NULL) {
+        if (flags & 8) {
+            static_cast<EdCreatedObject *>(object)->flags |= 0x10000000;
+        }
+        object_interface->SetObjectGuid(object, guid);
+        if (!(flags & 2)) {
+            NotifyCreateObject(object, object_interface->object_class, source, index, guid, flags);
+        }
+    }
+    return object;
+}
+
+void EdRegistry::NotifyCreateObject(void *object, EdClass *object_class, void *source, i32 index, i32 context, i32 flags) {
+    for (i32 i = 0; i < notifier_count; i++) {
+        notifiers[i]->NotifyCreateObject(object, object_class, source, index, context, flags);
+    }
+}
+
+void EdRegistry::DestroyObject(EdClassInterface *object_interface, void *object, i32 index, i32 flags) {
+    theLevelEditor.destroying_objects = 1;
+    if (object != NULL) {
+        if (!(flags & 2)) {
+            NotifyDestroyObject(object, object_interface->object_class, index, flags);
+        }
+        object_interface->DestroyObject(object, flags);
+    }
+    theLevelEditor.destroying_objects = 0;
+}
+
+// Kept out of line: the original calls it from ClearLevel.
+#pragma auto_inline(off)
+
+void EdRegistry::NotifyDestroyObject(void *object, EdClass *object_class, i32 index, i32 flags) {
+    for (i32 i = 0; i < notifier_count; i++) {
+        notifiers[i]->NotifyDestroyObject(object, object_class, index, flags);
+    }
+}
+
+#pragma auto_inline()
+
+void EdRegistry::NotifyDefunctObject(void *object, EdClass *object_class, i32 flags) {
+    for (i32 i = 0; i < notifier_count; i++) {
+        notifiers[i]->NotifyDefunctObject(object, object_class, flags);
+    }
+}
+
+inline void EdRegistry::NotifyReviveObject(void *object, EdClass *object_class, i32 flags) {
+    for (i32 i = 0; i < notifier_count; i++) {
+        notifiers[i]->NotifyReviveObject(object, object_class, flags);
+    }
+}
+
+// saga: EdStreamIncludesMember
+static i32 EdStreamIncludesMember(EdStream &stream, EdRef *member, i32 *class_mapping = NULL) {
+    i32 result = 1;
+    if (stream.flags & 0x400000) {
+        if (member->attributes & 0x400000) {
+            result = 0;
+        }
+    } else {
+        if (member->attributes & 0x10000000) {
+            result = 0;
+        }
+        if ((member->attributes & 0x80000000) && class_mapping != NULL && class_mapping[member->type_id] == -1) {
+            result = 0;
+        }
+    }
+    return result;
+}
+
+// name is a pairing hint (saga-pc-guess): verify
+// from saga-pc editor/edlevelall.cpp
+inline EditorSettings::EditorSettings() {
+    cursor_radius = 1.0f;
+    snap_terrain = 1;
+}
+
+i32 SpecialObject::Exists() {
+    return NuSpecialExistsFn(&special);
+}
+
+const char *SpecialObject::GetName() const {
+    return NuSpecialGetName((nuhspecial_s *)&special);
+}
+
+i32 SpecialObject::GetNumMtls() {
+    return NuSpecialNumMtls(&special);
+}
+
+void *SpecialObject::GetMtl(i32 index) {
+    return NuSpecialGetMtl(&special, index);
+}
+
+i32 SpecialObject::GetVisibility() const {
+    return NuSpecialGetVisibilityFn(const_cast<nuhspecial_s *>(&special));
+}
+
+void SpecialObject::SetVisibility(i32 visible) {
+    NuSpecialSetVisibility(&special, visible);
+}
+
+i32 SpecialObject::GetCollision() const {
+    return NuSpecialGetCollision(const_cast<nuhspecial_s *>(&special)) != 0;
+}
+
+void SpecialObject::SetCollision(i32 enabled) {
+    NuSpecialSetCollision(const_cast<nuhspecial_s *>(&special), enabled);
+}
+
+f32 SpecialObject::GetRadius() const {
+    f32 radius = 1.0f;
+    f32 centre[3];
+    nuhspecial_s *sp = const_cast<nuhspecial_s *>(&special);
+    if (NuSpecialExistsFn(sp)) {
+        NuSpecialGetRadius(sp, (NUVEC *)centre, &radius);
+    }
+    return radius;
+}
+
+void SpecialObject::GetInitialTransform(VuMtx *out) const {
+    *(numtx_s *)out = *NuSpecialGetMtx((nuhspecial_s *)&special);
+}
+
+void SpecialObject::SetInitialTransform(const VuMtx *matrix) {
+    NuSpecialSetMtx(&special, (numtx_s *)matrix);
+}
+
+void SpecialObject::GetCurrentTransform(VuMtx *out) const {
+    *(numtx_s *)out = *NuSpecialGetDrawMtx((nuhspecial_s *)&special);
+}
+
+void SpecialObject::SetCurrentTransform(const VuMtx *matrix) {
+    NuSpecialSetDrawMtx(&special, (numtx_s *)matrix);
+}
+
+void SpecialObject::GetInitialPosition(VuVec *out) const {
+    *(nuvec_s *)out = *NuSpecialGetPos((nuhspecial_s *)&special);
+}
+
+void SpecialObject::SetInitialPosition(const VuVec *) {
+}
+
+void SpecialObject::GetCurrentPosition(VuVec *out) const {
+    *(nuvec_s *)out = *NuSpecialGetDrawPos((nuhspecial_s *)&special);
+}
+
+void SpecialObject::SetCurrentPosition(const VuVec *position) {
+    NuSpecialSetDrawPos(&special, (nuvec_s *)position);
+}
+
+void SpecialObject::Render(const VuMtx *matrix) const {
+    if (matrix != NULL) {
+        NuSpecialDrawAt((nuhspecial_s *)&special, (numtx_s *)matrix);
+    } else {
+        NuSpecialDrawAt((nuhspecial_s *)&special, NuSpecialGetDrawMtx((nuhspecial_s *)&special));
+    }
+}
+
+i32 SceneInstance::GetVisibility() const {
+    return visibility;
+}
+
+void SceneInstance::SetVisibility(i32 visible) {
+    visibility = visible;
+}
+
+void SceneInstance::GetInitialTransform(VuMtx *out) const {
+    NuMtxCopyInline((f32 *)out, const_cast<f32 *>((f32 *)&initial_transform));
+}
+
+void SceneInstance::SetInitialTransform(const VuMtx *matrix) {
+    NuMtxCopyInline((f32 *)&initial_transform, (f32 *)matrix);
+}
+
+void SceneInstance::GetCurrentTransform(VuMtx *out) const {
+    NuMtxCopyInline((f32 *)out, const_cast<f32 *>(((f32 *)&current_transform)));
+}
+
+void SceneInstance::SetCurrentTransform(const VuMtx *matrix) {
+    NuMtxCopyInline(((f32 *)&current_transform), (f32 *)matrix);
+}
+
+void SceneInstance::GetInitialPosition(VuVec *out) const {
+    __declspec(align(16)) EdVec4 position;
+    EdCopyVec4(position, *(const EdVec4 *)&((f32 *)&initial_transform)[12]);
+    EdCopyVec4(*(EdVec4 *)out, position);
+}
+
+void SceneInstance::SetInitialPosition(const VuVec *position) {
+    EdCopyVec4((*(EdVec4 *)&current_transform.matrix.m30), *(const EdVec4 *)position);
+    (*(EdVec4 *)&current_transform.matrix.m30).w = 1.0f;
+}
+
+void SceneInstance::GetCurrentPosition(VuVec *out) const {
+    __declspec(align(16)) EdVec4 position;
+    EdCopyVec4(position, (*(EdVec4 *)&current_transform.matrix.m30));
+    EdCopyVec4(*(EdVec4 *)out, position);
+}
+
+void SceneInstance::SetCurrentPosition(const VuVec *position) {
+    EdCopyVec4((*(EdVec4 *)&current_transform.matrix.m30), *(const EdVec4 *)position);
+    (*(EdVec4 *)&current_transform.matrix.m30).w = 1.0f;
+}
+
+void SceneInstance::Render(const VuMtx *) const {
+    NuSpecialDrawAt(const_cast<nuhspecial_s *>(&special), (numtx_s *)((f32 *)&current_transform));
+}
+
+void SceneObjectHelper::Unk58(i32, i32) {
+}
+
+void SceneObjectHelper::GeneratePoints(i32, i32) {
+}
+
+void SceneObjectHelper::Unk54(i32 a, i32 b) {
+    Unk58(a, b);
+}
+
+void SceneObjectHelper::SetSceneFilter(const char *text) {
+    if (text != NULL) {
+        NuStrCpy(scene_filter, text);
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp
+f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control) {
+    VuVec points[6];
+    points[0] = (first_control + second_control) * 0.5;
+    points[1] = (start + first_control) * 0.5;
+    points[2] = (end + second_control) * 0.5;
+    points[3] = (points[1] + points[0]) * 0.5;
+    points[4] = (points[0] + points[2]) * 0.5;
+    points[5] = (points[3] + points[4]) * 0.5;
+    VuVec error = (start + end) * 0.5 - points[5];
+    f32 length = NuFsqrt(error.x * error.x + error.y * error.y + error.z * error.z);
+    if (!(length < BezierLineTolerance) && bezierline_depth < BezierLineMaxDepth) {
+        bezierline_depth++;
+        length = BezierLineLength(start, points[1], points[5], points[3]);
+        length += BezierLineLength(points[5], points[4], end, points[2]);
+        bezierline_depth--;
+    } else {
+        VuVec chord = start - end;
+        length = NuFsqrt(chord.x * chord.x + chord.y * chord.y + chord.z * chord.z);
+    }
+    return length;
+}
+
+// from saga-pc editor/edlevelall.cpp
+f32 BezierLineLength(VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control, f32 t) {
+    __declspec(align(16)) VuVec points[6];
+    NuVec4Copy((f32 *)&points[0], (f32 *)&(const VuVec &)(first_control * t + second_control * (1.0f - t)));
+    NuVec4Copy((f32 *)&points[1], (f32 *)&(const VuVec &)(start * t + first_control * (1.0f - t)));
+    NuVec4Copy((f32 *)&points[2], (f32 *)&(const VuVec &)(second_control * t + end * (1.0f - t)));
+    NuVec4Copy((f32 *)&points[3], (f32 *)&(const VuVec &)(points[1] * t + points[0] * (1.0f - t)));
+    NuVec4Copy((f32 *)&points[4], (f32 *)&(const VuVec &)(points[0] * t + points[2] * (1.0f - t)));
+    NuVec4Copy((f32 *)&points[5], (f32 *)&(const VuVec &)(points[3] * t + points[4] * (1.0f - t)));
+    return BezierLineLength(start, points[1], points[5], points[3]);
+}
+
+// from saga-pc editor/edlevelall.cpp
+i32 BezierLinePos(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control, f32 distance) {
+    f32 t = 0.5f;
+    f32 step = 0.25f;
+    VuVec points[6];
+    for (i32 count = 0; count < 256; count++) {
+        NuVec4Copy((f32 *)&points[0], (f32 *)&(const VuVec &)(first_control * t + second_control * (1.0f - t)));
+        NuVec4Copy((f32 *)&points[1], (f32 *)&(const VuVec &)(start * t + first_control * (1.0f - t)));
+        NuVec4Copy((f32 *)&points[2], (f32 *)&(const VuVec &)(second_control * t + end * (1.0f - t)));
+        NuVec4Copy((f32 *)&points[3], (f32 *)&(const VuVec &)(points[1] * t + points[0] * (1.0f - t)));
+        NuVec4Copy((f32 *)&points[4], (f32 *)&(const VuVec &)(points[0] * t + points[2] * (1.0f - t)));
+        NuVec4Copy((f32 *)&points[5], (f32 *)&(const VuVec &)(points[3] * t + points[4] * (1.0f - t)));
+        points[5].w = 1.0f;
+        f32 length = BezierLineLength(start, points[1], points[5], points[3]);
+        f32 difference = distance - length;
+        if (difference < 0.0f) {
+            difference = -difference;
+        }
+        if (!(difference > BezierLineTolerance)) {
+            break;
+        }
+        if (distance < length) {
+            t += step;
+        } else {
+            t -= step;
+        }
+        step *= 0.5;
+    }
+    result.x = points[5].x;
+    result.y = points[5].y;
+    result.z = points[5].z;
+    result.w = points[5].w;
+    return 1;
+}
+
+// from saga-pc editor/edlevelall.cpp
+void BezierLineEval(VuVec &result, VuVec &start, VuVec &first_control, VuVec &end, VuVec &second_control, f32 along) {
+    f32 squared = along * along;
+    f32 complement = 1.0f - along;
+    f32 complement_squared = complement * complement;
+    f32 start_weight = complement_squared * complement;
+    f32 first_weight = (along * 3.0) * complement_squared;
+    f32 second_weight = (3.0 * squared) * complement;
+    f32 end_weight = squared * along;
+    __declspec(align(16)) VuVec point =
+        start * start_weight + first_control * first_weight + second_control * second_weight + end * end_weight;
+    result.x = point.x;
+    result.y = point.y;
+    result.z = point.z;
+    result.w = point.w;
+}
+
+void Unk_007709d0(void) {
+}
+
+void Unk_007709e0(void) {
+}
+
+void Unk_007709f0(void) {
+}
+
+SplinePointBlock::~SplinePointBlock() {
+    if (points != NULL) {
+        g_unk02a1220c->FreePool(points, capacity * sizeof(VuVec), false);
+    }
+}
+
+void Unk_00770a30(void) {
+}
+
+void Unk_00770a40(void) {
+}
+
+void __stdcall Unk_00770a50(i32 a, i32 b, i32 c, i32 d) {
+}
+
+void SplineHelper::Unk58(i32, i32) {
+}
+
+void *KnotHelper::CreateObject(void *, i32, i32) {
+    return NULL;
+}
+
+EdStream::EdStream() {
+    memory_buffer = NULL;
+    secondary_buffer = NULL;
+    version = 6;
+    mode = 0;
+    swap_endianness = 0;
+    flags = 0;
+}
+
+EdStream::EdStream(MemoryBuffer *buffer) {
+    memory_buffer = buffer;
+    secondary_buffer = NULL;
+    version = 6;
+    mode = 0;
+    swap_endianness = 0;
+    flags = 0;
+}
+
+inline EdStream::EdStream(MemoryBuffer *buffer, MemoryBuffer *secondary) {
+    memory_buffer = buffer;
+    secondary_buffer = secondary;
+    version = 6;
+    mode = 0;
+    swap_endianness = 0;
+    flags = 0;
+}
+
+// from saga-pc editor/edlevelall.cpp
+i32 EdInputStream::SerialiseString(char **text, i32 count) {
+    if (*text != NULL) {
+        return SerialiseString(*text, count);
+    }
+    return SerialiseString(text);
+}
+
+// from saga-pc editor/edlevelall.cpp
+i32 EdOutputStream::SerialiseString(char **text) {
+    return SerialiseString(*text, 0);
+}
+
+// from saga-pc editor/edlevelall.cpp; the two incoming arg slots are reused
+// by the tail call, so this is 6 bytes longer than the one-arg override.
+i32 EdOutputStream::SerialiseString(char **text, i32) {
+    return SerialiseString(*text, 0);
+}
+
+i32 EdFileInputStream::Eat(i32 size, i32 count) {
+    return (i32)NuFileSeek(file, size * count, 1);
+}
+
+// from saga-pc editor/edlevelall.cpp
+i32 EdFileInputStream::SerialiseBuffer(void *data, i32 size, i32 count) {
+    i32 result;
+    u8 *cursor;
+    i32 i;
+    result = NuFileRead(file, data, size * count);
+    if (swap_endianness && size > 1) {
+        cursor = (u8 *)data;
+        for (i = 0; i < count; i++) {
+            switch (size) {
+                case 2:
+                    EdFileSwapEndianess16(cursor);
+                    break;
+                case 4:
+                    EdFileSwapEndianess32(cursor);
+                    break;
+            }
+            cursor += size;
+        }
+    }
+    return result;
+}
+
+// from saga-pc editor/edlevelall.cpp
+i32 EdFileOutputStream::Eat(i32, i32) {
+    return 0;
+}
+
+i32 EdFileOutputStream::SerialiseBuffer(void *data, i32 size, i32 count) {
+    i32 result;
+    u8 *cursor;
+    i32 i;
+    if (swap_endianness && size > 1) {
+        cursor = (u8 *)data;
+        for (i = 0; i < count; i++) {
+            switch (size) {
+                case 2:
+                    EdFileSwapEndianess16(cursor);
+                    break;
+                case 4:
+                    EdFileSwapEndianess32(cursor);
+                    break;
+            }
+            cursor += size;
+        }
+    }
+    result = NuFileWrite(file, data, size * count);
+    if (swap_endianness && size > 1) {
+        cursor = (u8 *)data;
+        for (i = 0; i < count; i++) {
+            switch (size) {
+                case 2:
+                    EdFileSwapEndianess16(cursor);
+                    break;
+                case 4:
+                    EdFileSwapEndianess32(cursor);
+                    break;
+            }
+            cursor += size;
+        }
+    }
+    return result;
+}
+
+void Unk_00770cd0(void) {
+}
+
+f32 Unk_00770ce0(NUVEC *position, f32 height_above, f32 height_below, i32 terrain_mask) {
+    f32 height;
+    if (g_unk02a12250 == 0) {
+        height = NewShadow(position, height_above, height_below, terrain_mask);
+    }
+    return height;
+}
+
+i32 Unk_00770d20(void) {
+    return 0;
+}
+
+// from saga-pc editor/edlevelall.cpp
+f32 LineToPointDistance(VuVec &origin, VuVec &direction, VuVec &point, VuVec *closest) {
+    f32 length = NuFsqrt(direction.x * direction.x + direction.y * direction.y + direction.z * direction.z);
+    f32 inverse_length = 1.0f / length;
+    VuVec normal;
+    __declspec(align(16)) VuVec offset;
+    f32 projection;
+    f32 distance;
+    normal.x = direction.x * inverse_length;
+    normal.y = direction.y * inverse_length;
+    normal.z = direction.z * inverse_length;
+    offset.x = point.x - origin.x;
+    offset.y = point.y - origin.y;
+    offset.z = point.z - origin.z;
+    projection = offset.x * normal.x + offset.y * normal.y + offset.z * normal.z;
+    if (projection <= 0.0f) {
+        normal.x = origin.x;
+        normal.y = origin.y;
+        normal.z = origin.z;
+        normal.w = origin.w;
+    } else {
+        if (projection >= length) {
+            offset.x = origin.x + direction.x;
+            offset.y = origin.y + direction.y;
+            offset.z = origin.z + direction.z;
+        } else {
+            normal.x *= projection;
+            normal.y *= projection;
+            normal.z *= projection;
+            offset.x = origin.x + normal.x;
+            offset.y = origin.y + normal.y;
+            offset.z = origin.z + normal.z;
+        }
+        normal.x = offset.x;
+        normal.y = offset.y;
+        normal.z = offset.z;
+        normal.w = offset.w;
+    }
+    offset.x = normal.x - point.x;
+    offset.y = normal.y - point.y;
+    offset.z = normal.z - point.z;
+    distance = NuFsqrt(offset.x * offset.x + offset.y * offset.y + offset.z * offset.z);
+    if (closest != NULL) {
+        closest->x = normal.x;
+        closest->y = normal.y;
+        closest->z = normal.z;
+        closest->w = normal.w;
+    }
+    return distance;
+}
+
+// from saga-pc editor/edlevelall.cpp
+f32 LineToPlaneDistance(VuVec &origin, VuVec &direction, VuVec &plane) {
+    __declspec(align(16)) VuVec end;
+    f32 dot;
+    f32 start_distance;
+    f32 end_distance;
+    end.x = origin.x + direction.x;
+    end.y = direction.y + origin.y;
+    end.z = direction.z + origin.z;
+    dot = (origin.x * plane.x) + (origin.y * plane.y) + (origin.z * plane.z);
+    start_distance = dot + plane.w;
+    dot = (plane.x * end.x) + (end.y * plane.y) + (end.z * plane.z);
+    end_distance = dot + plane.w;
+    if (start_distance < 0.0f && end_distance < 0.0f) {
+        return start_distance > end_distance ? start_distance : end_distance;
+    }
+    if (start_distance > 0.0f && end_distance > 0.0f) {
+        return start_distance < end_distance ? start_distance : end_distance;
+    }
+    return 0.0f;
+}
+
+// from saga-pc editor/edlevelall.cpp
+i32 LineToPlaneIntersecion(VuVec &origin, VuVec &direction, VuVec &plane, VuVec *intersection) {
+    __declspec(align(16)) VuVec end;
+    f32 dot;
+    f32 start_distance;
+    f32 end_distance;
+    end.x = origin.x + direction.x;
+    end.y = origin.y + direction.y;
+    end.z = origin.z + direction.z;
+    dot = (origin.x * plane.x) + (origin.y * plane.y) + (origin.z * plane.z);
+    start_distance = dot + plane.w;
+    dot = (plane.x * end.x) + (end.y * plane.y) + (end.z * plane.z);
+    end_distance = dot + plane.w;
+    if (start_distance * end_distance < 0.0) {
+        if (intersection != NULL) {
+            f32 t = -start_distance / (end_distance - start_distance);
+            end.x = direction.x * t;
+            end.y = direction.y * t;
+            end.z = direction.z * t;
+            intersection->x = end.x;
+            intersection->y = end.y;
+            intersection->z = end.z;
+            intersection->w = end.w;
+            intersection->x += origin.x;
+            intersection->y += origin.y;
+            intersection->z += origin.z;
+        }
+        return 1;
+    }
+    return 0;
+}
+
+// TCS layout, from saga-pc editor/edlevelall.h
+// from saga-pc editor/edlevelall.cpp
+i32 LineToSphereIntersection(VuVec &origin, VuVec &direction, VuVec &center, f32 radius, VuVec *far_intersection,
+                             VuVec *near_intersection) {
+    VuVec &start = origin;
+    VuVec end = origin + direction;
+    VuVec delta = end - origin;
+    f32 c = NuVecMagSqrInline((f32 *)&center);
+    f32 a = (delta.z * delta.z) + (delta.x * delta.x + delta.y * delta.y);
+    VuVec offset = origin - center;
+    f32 b = 2 * NuVecDotInline((f32 *)&delta, (f32 *)&offset);
+    c += NuVecMagSqrInline((f32 *)&start);
+    c -= 2.0 * NuVecDotInline((f32 *)&center, (f32 *)&start);
+    c -= radius * radius;
+    f32 discriminant = b * b - 4.0 * a * c;
+    if (NuFabs(a) < 1.1920929e-7f || discriminant < 0.0f) {
+        return 0;
+    }
+    f32 far_t = (-b + NuFsqrt(discriminant)) / (2.0 * a);
+    f32 near_t = (-b - NuFsqrt(discriminant)) / (2.0 * a);
+    if (far_intersection != NULL) {
+        *far_intersection = origin + direction * far_t;
+    }
+    if (near_intersection != NULL) {
+        *near_intersection = origin + direction * near_t;
+    }
+    return 1;
+}
+
+EdDefunctListEntry::EdDefunctListEntry() {
+}
+
+void EdDefunctList::ReviveAll(i32 flags) {
+    for (EdDefunctListEntry *entry = First(); entry != NULL; entry = First()) {
+        entry->object_class->object_interface->ReviveObject(entry->object);
+        if (!(flags & 2)) {
+            theRegistry.NotifyReviveObject(entry->object, entry->object_class, flags);
+        }
+        Remove(entry);
+        delete entry;
+    }
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EdType::Serialise(EdStream &stream) {
+    if (stream.BeginBlock("Type")) {
+        stream.SerialiseString(&name);
+        stream.Serialise(size);
+        stream.EndBlock();
+    }
+}
+
+void EdClass::SerialiseObject(EdStream &stream, void *object) {
+    if (stream.BeginBlock("Object") == NULL) {
+        return;
+    }
+    if (object != NULL) {
+        u8 data[256];
+        for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+            if (!EdStreamIncludesMember(stream, member)) {
+                continue;
+            }
+            if (member->attributes & EDREF_ATTR_CLASS) {
+                EdClass *member_class = theRegistry.GetClass(member->type_id);
+                member_class->SerialiseObject(stream, member->GetMemberObject(object));
+            } else {
+                EdType *type = theRegistry.GetType(member->type_id);
+                i32 type_size = member->size > 0 ? member->size : type->size;
+                if (stream.GetMode() == 2) {
+                    member->GetMemberData(object, member->type_id, data, sizeof(data));
+                }
+                ((EdTypeSerialiseFn)type->serialise)(stream, data, type_size, -1);
+                if (stream.GetMode() == 1) {
+                    member->SetMemberData(object, member->type_id, data, sizeof(data), NULL);
+                }
+            }
+        }
+        if (object_interface != NULL) {
+            object_interface->SerialiseObject(stream, object);
+        }
+    }
+    stream.EndBlock();
+}
+
+// from saga-pc editor/edlevelall.cpp
+i32 EdClass::SerialiseObjectHeader(EdStream &stream, void *object) {
+    u8 present = 0;
+    if (stream.GetMode() == 2 && object != NULL) {
+        present = 1;
+    }
+    stream.Serialise(present);
+    return present;
+}
+
+void EdClass::CopyObject(void *destination, void *source) {
+    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+        if (member->attributes & 0x1800000) {
+            continue;
+        }
+        if (member->attributes & EDREF_ATTR_CLASS) {
+            EdClass *member_class = theRegistry.GetClass(member->type_id);
+            void *source_member = member->GetMemberObject(source);
+            void *destination_member = member->GetMemberObject(destination);
+            member_class->CopyObject(destination_member, source_member);
+        } else {
+            u8 data[256];
+            member->GetMemberData(source, member->type_id, data, sizeof(data));
+            member->SetMemberData(destination, member->type_id, data, sizeof(data), NULL);
+        }
+    }
+}
+
+void EdClass::AddType(EdRef *member) {
+    members.InsertAfter(member, NULL);
+    flags |= member->attributes & 0x17a;
+    if (member->attributes & EDREF_ATTR_CLASS) {
+        flags |= theRegistry.GetClass(member->type_id)->flags & 0x17a;
+    }
+}
+
+// EdRef::GetAttributeData (0x76ee30) as inlined into its callers.
+void ClassObject::Set(char *name) {
+    ed_class = NULL;
+    object = NULL;
+    char *separator = NuStrChr(name, '.');
+    if (separator == NULL) {
+        return;
+    }
+    char class_name[128];
+    char object_name[128];
+    char candidate_name[128];
+    EdMember member;
+    *separator = '\0';
+    NuStrCpy(class_name, name);
+    *separator = '.';
+    NuStrCpy(object_name, separator + 1);
+    ed_class = theRegistry.FindTable1cEntry(class_name);
+    if (ed_class == NULL || !(ed_class->flags & 2) || ((EdClass *)ed_class)->object_interface == NULL) {
+        return;
+    }
+    for (object = ed_class->object_interface->GetNextObject(NULL); object != NULL;
+         object = ed_class->object_interface->GetNextObject(object)) {
+        if (ed_class->FindMember(&member, object, 2, 1)) {
+            member.GetAttributeValue(2, g_unk02a12230, candidate_name, sizeof(candidate_name));
+            if (NuStrICmp(object_name, candidate_name) == 0) {
+                break;
+            }
+        }
+    }
+}
+
+void ClassObject::GetName(char *destination, i32 size) {
+    if (object != NULL) {
+        char name[128];
+        if (!GetAttributeData(2, g_unk02a12230, name, sizeof(name))) {
+            NuStrCpy(name, "NoName");
+        }
+        sprintf(destination, "%s.%s", ed_class->name, name);
+    } else {
+        NuStrNCpy(destination, "None", size);
+    }
+}
+
+i32 ClassObjectList::GetAveragePosition(VuVec &average) {
+    average.x = 0.0f;
+    average.y = 0.0f;
+    average.z = 0.0f;
+    average.w = 1.0f;
+    i32 count = 0;
+    for (ClassObjectListEntry *entry = First(); entry != NULL; entry = entry->Next()) {
+        __declspec(align(16)) VuVec position;
+        if (entry->object.GetAttributeData(8, g_unk02a1223c, &position, 0) && entry->object.ed_class != theSplineHelper.object_class) {
+            average.x += position.x;
+            average.y += position.y;
+            average.z += position.z;
+            count++;
+        }
+    }
+    if (count > 0) {
+        f32 scale = 1.0f / count;
+        average.x *= scale;
+        average.y *= scale;
+        average.z *= scale;
+    }
+    return count;
+}
+
+i32 ClassObjectList::GetAveragePosition(VuVec &average, f32 &radius) {
+    // Not VuVec: its constructor would change the multiplies below.
+    __declspec(align(16)) NUVEC4 positions[64];
+    __declspec(align(16)) f32 radii[64];
+    i32 count = 0;
+    average.x = 0.0f;
+    average.y = 0.0f;
+    average.z = 0.0f;
+    average.w = 1.0f;
+    for (ClassObjectListEntry *entry = First(); entry != NULL && count < 64; entry = entry->Next()) {
+        if (entry->object.GetAttributeData(8, g_unk02a1223c, (VuVec *)&positions[count], 0)) {
+            average.x += positions[count].x;
+            average.y += positions[count].y;
+            average.z += positions[count].z;
+            radii[count] = 1.0f;
+            entry->object.GetAttributeData(0x40, g_unk02a12228, &radii[count], 0);
+            count++;
+        }
+    }
+    if (count > 0) {
+        f32 scale = 1.0f / count;
+        average.x *= scale;
+        average.y *= scale;
+        average.z *= scale;
+        radius = 0.0f;
+        for (i32 i = 0; i < count; i++) {
+            VuVec difference;
+            NuVec4Copy((f32 *)&difference, (f32 *)&(const VuVec &)(average - *(VuVec *)&positions[i]));
+            f32 length = NuFsqrt(difference.y * difference.y + difference.x * difference.x + difference.z * difference.z);
+            if (radii[i] + length > radius) {
+                radius = radii[i] + length;
+            }
+        }
+    }
+    return count;
+}
+
+EdView::EdView() {
+    EdViewItem *item = new EdViewItem;
+    item->name.Set("View");
+    current = item;
+    items.PushChecked(item);
+}
+
+void LevelEditor::SubInitialise(VARIPTR &buffer, VARIPTR &buffer_limit, i32 from_front) {
+    buffer_from_front = from_front;
+    if (from_front) {
+        buffer_begin.addr = (buffer.addr + 0xf) & ~0xf;
+        buffer.addr = ((buffer.addr + 0xf) & ~0xf) + 0x40000;
+        buffer_end = buffer;
+    }
+    editors.InsertAfter(&theClassEditor, NULL);
+    for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
+        editor->Initialise(buffer, buffer_limit, from_front);
+    }
+    current_editor = &theClassEditor;
+    g_unk02a12254.Initalise(buffer, buffer_limit, from_front);
+}
+
+i32 LevelEditor::ReadStream(EdFileInputStream &stream) {
+    if (stream.BeginBlock("FileInfo")) {
+        stream.Serialise(file_version);
+        stream.EndBlock();
+    }
+    if (stream.BeginBlock("Settings")) {
+        stream.Serialise(settings.cursor_radius);
+        stream.Serialise(settings.snap_terrain);
+        stream.EndBlock();
+    }
+    if (stream.BeginBlock("Editors")) {
+        i32 count;
+        stream.Serialise(count);
+        for (i32 index = 0; index < count; index++) {
+            char const *name = stream.BeginBlock(NULL);
+            for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
+                if (NuStrICmp(editor->GetName(), name) == 0) {
+                    editor->Serialise(stream);
+                    break;
+                }
+            }
+            stream.EndBlock();
+        }
+        stream.EndBlock();
+    }
+    return 1;
+}
+
+i32 LevelEditor::WriteStream(EdFileOutputStream &stream) {
+    file_version++;
+    stream.BeginBlock("FileInfo");
+    stream.Serialise(file_version);
+    stream.EndBlock();
+    stream.BeginBlock("Settings");
+    stream.Serialise(settings.cursor_radius);
+    stream.Serialise(settings.snap_terrain);
+    stream.EndBlock();
+    stream.BeginBlock("Editors");
+    i32 count = editors.Count();
+    stream.Serialise(count);
+    for (BaseEditor *editor = editors.First(); editor != NULL; editor = editor->Next()) {
+        stream.BeginBlock(editor->GetName());
+        editor->Serialise(stream);
+        stream.EndBlock();
+    }
+    stream.EndBlock();
+    return 1;
+}
+
+void PlaceableHelper::Initialise() {
+    i32 class_index = theRegistry.class_count++;
+    EdClass *object_class = (EdClass *)&theRegistry.classes[class_index];
+    object_class->name = "Placeable";
+    object_class->object_interface = NULL;
+    object_class->flags = 0;
+    object_class->unknown_08 = 0;
+    object_class->AddType(new EdRef("Int", "Attributes", 8, 0, 1, NULL, 0));
+    object_class->AddType(new EdRefPlaceable("String", "Name", 0x80000004, 250, 2, NULL));
+    object_class->AddType(new EdRefPlaceable("String", "Params", 0x80000006, 250, 0, NULL));
+    object_class->AddType(new EdRef("Char", "LEDFile", 6, 0, 0x10000100, NULL, 0));
+    object_class->AddType(new EdRef("Char", "Platform", 7, 0, 0x200, NULL, 0));
+    object_class->AddType(new EdRefPlaceable("VuMtx", "Mtx", 0x80000007, 0, 0x38, NULL));
+}
+
+// LB1's Placeable vtable layout (slots 3..9 as the callers below use them).
+void EdRefPlaceable::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) {
+    Placeable *placeable = (Placeable *)object;
+    CheckType(requested_type);
+    switch (member_offset) {
+        case (i32)0x80000004: {
+            const char *object_name = placeable->GetName();
+            if (object_name != NULL) {
+                NuStrNCpy((char *)data, object_name, data_size);
+            } else {
+                NuStrNCpy((char *)data, "", data_size);
+            }
+            break;
+        }
+        case (i32)0x80000006: {
+            const char *params = placeable->params.data ? placeable->params.data + 1 : NULL;
+            if (name != NULL) {
+                NuStrNCpy((char *)data, params, data_size);
+            } else {
+                NuStrNCpy((char *)data, "", data_size);
+            }
+            break;
+        }
+        case (i32)0x80000007:
+            placeable->GetCurrentTransform((VuMtx *)data);
+            break;
+        case (i32)0x80000008:
+            *(f32 *)data = placeable->GetRadius();
+            break;
+    }
+}
+
+void EdRefPlaceable::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) {
+    Placeable *placeable = (Placeable *)object;
+    CheckType(requested_type);
+    switch (member_offset) {
+        case (i32)0x80000004:
+            if (NuStrLen((char *)data) > 0) {
+                placeable->SetName((char *)data);
+            } else {
+                placeable->SetName(NULL);
+            }
+            break;
+        case (i32)0x80000006:
+            if (NuStrLen((char *)data) > 0) {
+                placeable->SetParams((char *)data);
+            } else {
+                u8 *text = (u8 *)placeable->params.data;
+                if (text != NULL) {
+                    g_unk02a1220c->FreePool(text, *text, false);
+                    placeable->params.data = NULL;
+                }
+            }
+            break;
+        case (i32)0x80000007: {
+            f32 *m = (f32 *)data;
+            __declspec(align(16)) f32 sq; // the original realigns the frame here
+            if ((sq = NuVecMagSqrInline(&m[0])) == 0.0f || (sq = NuVecMagSqrInline(&m[4])) == 0.0f ||
+                (sq = NuVecMagSqrInline(&m[8])) == 0.0f) {
+                NuVec4Set(&m[0], 1.0f, 0.0f, 0.0f, 1.0f);
+                NuVec4Set(&m[4], 0.0f, 1.0f, 0.0f, 1.0f);
+                NuVec4Set(&m[8], 0.0f, 0.0f, 1.0f, 1.0f);
+                m[15] = 1.0f;
+            }
+            placeable->SetInitialTransform((VuMtx *)data);
+            placeable->SetCurrentTransform((VuMtx *)data);
+            break;
+        }
+    }
+}
+
+f32 EdClassInterface::DistanceToObject(VuVec &origin, VuVec &direction, void *object, EdRef **reference) {
+    __declspec(align(16)) VuVec position;
+    f32 radius = 1.0f;
+    EdMember member;
+    f32 distance = 3.402823466e38f;
+    if (object_class->FindMember(&member, object, 8, 1)) {
+        member.GetAttributeValue(8, g_unk02a1223c, &position, 0);
+        if (object_class->FindMember(&member, object, 0x40, 1)) {
+            member.GetAttributeValue(0x40, g_unk02a12228, &radius, 0);
+        }
+        f32 line_distance = LineToPointDistance(origin, direction, position, NULL);
+        distance = line_distance - radius;
+        if (distance < 0.0f) {
+            distance = 0.0f;
+        }
+    }
+    if (reference != NULL) {
+        *reference = NULL;
+    }
+    return distance;
+}
+
+f32 EdClassInterface::DistanceToObject(VuVec &origin, void *object, EdRef **reference) {
+    __declspec(align(16)) VuVec position;
+    f32 radius = 1.0f;
+    EdMember member;
+    f32 distance = 3.402823466e38f;
+    if (object_class->FindMember(&member, object, 8, 1)) {
+        member.GetAttributeValue(8, g_unk02a1223c, &position, 0);
+        if (object_class->FindMember(&member, object, 0x40, 1)) {
+            member.GetAttributeValue(0x40, g_unk02a12228, &radius, 0);
+        }
+        VuVec delta;
+        NuVec4Copy((f32 *)&delta, (f32 *)&(const VuVec &)(origin - position));
+        distance = VuVecMagnitude(delta) - radius;
+        if (distance < 0.0f) {
+            distance = 0.0f;
+        }
+    }
+    if (reference != NULL) {
+        *reference = NULL;
+    }
+    return distance;
+}
+
+void EdRegistry::GetStreamClassMapping(EdStream &stream, i32 *mapping, i32 &count, i32) {
+    i32 used_classes[64];
+    memset(used_classes, 0, sizeof(used_classes));
+    for (i32 index = 0; index < class_count; index++) {
+        EdClass *object_class = &classes[index];
+        if (!EdStreamIncludesClass(object_class, stream)) {
+            continue;
+        }
+        i32 stream_classes[64];
+        i32 stream_class_count = 0;
+        ((EdClass *)object_class)->GetStreamClasses(stream, stream_classes, stream_class_count, 64);
+        for (i32 stream_class = 0; stream_class < stream_class_count; stream_class++) {
+            used_classes[stream_classes[stream_class]] = 1;
+        }
+    }
+    count = 0;
+    for (i32 other = 0; other < class_count; other++) {
+        if (used_classes[other]) {
+            mapping[other] = count;
+            count++;
+        } else {
+            mapping[other] = -1;
+        }
+    }
+}
+
+i32 EdClass::GetStreamClasses(EdStream &stream, i32 *stream_classes, i32 &count, i32 capacity) {
+    i32 result = 0;
+    if (count < capacity) {
+        stream_classes[count] = this - theRegistry.classes;
+        count++;
+    }
+    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+        if (!(member->attributes & EDREF_ATTR_CLASS)) {
+            continue;
+        }
+        if (!EdStreamIncludesMember(stream, member)) {
+            continue;
+        }
+        theRegistry.GetClass(member->type_id)->GetStreamClasses(stream, stream_classes, count, capacity);
+        result = 1;
+    }
+    return result;
+}
+
+EdRef *EdClass::FindTypeRef(char *member_name, i32 recursive) {
+    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+        if (member->attributes & EDREF_ATTR_CLASS) {
+            if (recursive) {
+                EdRef *reference = theRegistry.GetClass(member->type_id)->FindTypeRef(member_name, 1);
+                if (reference != NULL) {
+                    return reference;
+                }
+            } else if (NuStrICmp(member->name, member_name) == 0) {
+                return member;
+            }
+        } else if (NuStrICmp(member->name, member_name) == 0) {
+            return member;
+        }
+    }
+    return NULL;
+}
+
+EdRef *EdClass::FindTypeRef(i32 attributes, i32 recursive) {
+    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+        if (member->attributes & EDREF_ATTR_CLASS) {
+            if (recursive) {
+                EdRef *reference = theRegistry.GetClass(member->type_id)->FindTypeRef(attributes, 1);
+                if (reference != NULL) {
+                    return reference;
+                }
+            }
+        } else if (member->attributes & attributes) {
+            return member;
+        }
+    }
+    return NULL;
+}
+
+EdView *EdClass::FindView(const char *name) {
+    EdView *view;
+    for (view = views.First(); view != NULL; view = view->Next()) {
+        if (NuStrICmp(view->name.data != NULL ? view->name.data + 1 : NULL, name) == 0) {
+            break;
+        }
+    }
+    return view;
+}
+
+i32 EdClass::FindMember(EdMember *result, void *object, i32 attributes, i32 recursive) {
+    for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+        if (member->attributes & EDREF_ATTR_CLASS) {
+            if (recursive) {
+                EdClass *member_class = theRegistry.GetClass(member->type_id);
+                void *member_object = member->GetMemberObject(object);
+                if (member_class->FindMember(result, member_object, attributes, 1)) {
+                    return 1;
+                }
+            }
+        } else if (member->attributes & attributes) {
+            result->object = object;
+            result->reference = member;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// from saga-pc editor/edlevelall.cpp
+void EditorSettings::Serialise(EdStream &stream) {
+    stream.Serialise(cursor_radius);
+    stream.Serialise(snap_terrain);
+}
+
+SpecialObject::SpecialObject() {
+    NuSpecialClear(&special);
+}
+
+EdRefSpecialObject::EdRefSpecialObject(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes,
+                                       EdControl *member_control)
+    : EdRef(type_name, member_name, offset, member_size, member_attributes, member_control, 0) {
+}
+
+void EdRefSpecialObject::GetMemberData(void *object, i32 type, void *data, i32 size) {
+    SpecialObject *special_object = (SpecialObject *)object;
+    CheckType(type);
+    switch (member_offset) {
+        case (i32)0x80000009:
+            *(nuhspecial_s *)data = special_object->special;
+            break;
+        case (i32)0x8000000a:
+            *(i32 *)data = NuSpecialGetVisibilityFn(&special_object->special);
+            break;
+        case (i32)0x8000000b:
+            *(i32 *)data = NuSpecialGetCollision(&special_object->special);
+            break;
+    }
+}
+
+void EdRefSpecialObject::SetMemberData(void *object, i32 type, void *data, i32 size, i16 *changed) {
+    SpecialObject *special_object = (SpecialObject *)object;
+    CheckType(type);
+    switch (member_offset) {
+        case (i32)0x80000009:
+            special_object->special = *(nuhspecial_s *)data;
+            break;
+        case (i32)0x8000000a:
+            NuSpecialSetVisibility(&special_object->special, *(i32 *)data);
+            break;
+        case (i32)0x8000000b:
+            NuSpecialSetCollision(&special_object->special, *(i32 *)data);
+            break;
+    }
+}
+
+SceneObject::SceneObject() {
+    scene_id = (i16)theSceneObjectHelper.scene_id;
+    editor_owned = 0;
+}
+
+SceneInstance::SceneInstance() {
+    scene_id = (i16)theSceneObjectHelper.scene_id;
+    editor_owned = 1;
+    initial_transform.SetIdentity();
+    current_transform.SetIdentity();
+    visibility = 1;
+}
+
+void SceneObjectHelper::ClearScene() {
+    for (i32 index = 0; index < 32; index++) {
+        ClearLevel(index);
+        slots_1c[index] = 0;
+        slots_9c[index] = 0;
+    }
+    SceneInstance *next;
+    for (SceneInstance *instance = owned.First(); instance != NULL; instance = next) {
+        next = instance->Next();
+        if (instance->reserved_14 != 0) {
+            theLevelEditor.destroying_objects = 1;
+            i32 scene = (i32)object_class;
+            for (i32 index = 0; index < theRegistry.notifier_count; index++) {
+                theRegistry.notifiers[index]->NotifyDestroyObject(instance, (EdClass *)scene, 0, 0);
+            }
+            DestroyObject(instance, 0);
+            theLevelEditor.destroying_objects = 0;
+        }
+    }
+    owned.Reset();
+}
+
+void SceneObjectHelper::LoadLevel(u32 slot) {
+    if (slot > 0x1f) {
+        return;
+    }
+    RiaScene *scene = theLevelEditor.scenes[slot].scene;
+    if (scene == NULL) {
+        return;
+    }
+    i32 count = NuGScnNumSpecials((struct nugscn_s *)scene);
+    slots_9c[slot] = count;
+    slots_1c[slot] = (u32)g_unk02a1220c->_AllocPool(count * 4, 1, SOURCE_DIR "\\gameapi\\edlevel\\edspecial.cpp", 0x173);
+    for (i32 index = 0; index < (i32)slots_9c[slot]; index++) {
+        SceneObject *object = new SceneObject(0);
+        ((SceneObject **)slots_1c[slot])[index] = object;
+        NuGScnGetSpecial((nuhspecial_s *)&object->special, (struct nugscn_s *)scene, index);
+        object->attributes = 0x12400000;
+        object->led_file = (char)slot;
+        NuSpecialSetAppData(&object->special, object);
+        i32 scene_id_copy = (i32)object_class;
+        for (i32 client = 0; client < theRegistry.notifier_count; client++) {
+            theRegistry.notifiers[client]->NotifyCreateObject(object, (EdClass *)scene_id_copy, 0, 0, 0, 0);
+        }
+        unknown_11c[0]++;
+    }
+}
+
+void SceneObjectHelper::ClearLevel(i32 level) {
+    SceneInstance *following;
+    SceneInstance *instance = owned.First();
+    while (instance != NULL) {
+        following = instance->Next();
+        if ((char)instance->led_file == level) {
+            theLevelEditor.destroying_objects = 1;
+            theRegistry.NotifyDestroyObject(instance, object_class, 0, 0);
+            DestroyObject(instance, 0);
+            theLevelEditor.destroying_objects = 0;
+        }
+        instance = following;
+    }
+    i32 count = slots_9c[level];
+    for (i32 i = 0; i < count; i++) {
+        SceneObject *object = ((SceneObject **)slots_1c[level])[i];
+        NuSpecialSetAppData(&object->special, 0);
+        SceneDefunctObject(((SceneObject **)slots_1c[level])[i], object_class);
+        delete object;
+        unknown_11c[0]--;
+    }
+    g_unk02a1220c->FreePool((void *)slots_1c[level], slots_9c[level] * 4, false);
+    slots_1c[level] = 0;
+    slots_9c[level] = 0;
+}
+
+i32 SceneObjectHelper::GetObjectCount() {
+    return owned.Count() + unknown_11c[0];
+}
+
+void *SceneObjectHelper::GetNextObject(void *object) {
+    if (object == NULL) {
+        iteration_object_index = 0;
+        iteration_scene_index = 0;
+    } else {
+        iteration_object_index++;
+    }
+    while (iteration_scene_index < 32) {
+        while (iteration_object_index < (i32)slots_9c[iteration_scene_index]) {
+            if (((SceneObject **)slots_1c[iteration_scene_index])[iteration_object_index]->hidden == 0) {
+                if (scene_filter[0] == 0 ||
+                    NuStrIStr((char *)((SceneObject **)slots_1c[iteration_scene_index])[iteration_object_index]->GetName(), scene_filter) ==
+                        NULL) {
+                    return ((SceneObject **)slots_1c[iteration_scene_index])[iteration_object_index];
+                }
+            }
+            iteration_object_index++;
+        }
+        iteration_scene_index++;
+        iteration_object_index = 0;
+    }
+    if (object != NULL) {
+        if (((SceneObject *)object)->editor_owned == 0) {
+            return owned.First();
+        }
+        return ((SceneInstance *)object)->Next();
+    }
+    return NULL;
+}
+
+static i32 IsStreamObject(EdStream &stream, EdClass *object_class, void *object) {
+    i32 result = 1;
+    char group = 0;
+    i32 object_flags = 0;
+    object_class->GetAttributeData(object, 1, g_unk02a12220, &object_flags, 0);
+    object_class->GetAttributeData(object, 0x100, g_unk02a12218, &group, 0);
+    if (stream.GetLedFile() != group) {
+        result = 0;
+    }
+    if (stream.flags & 0x400000) {
+        if (object_flags & 0x400000) {
+            result = 0;
+        }
+    } else if (object_flags & 0x10000000) {
+        result = 0;
+    }
+    return result;
+}
+
+void EdRegistry::DefunctObject(EdClassInterface *object_interface, void *object, i32, i32 flags) {
+    if (object != NULL) {
+        if (!(flags & 2)) {
+            NotifyDefunctObject(object, object_interface->object_class, flags);
+        }
+        object_interface->DefunctObject(object);
+        EdDefunctListEntry *entry = new EdDefunctListEntry;
+        entry->object_class = object_interface->object_class;
+        entry->object = object;
+        defunct_objects.InsertAfter(entry, NULL);
+    }
+}
+
+void EdClass::Serialise(EdStream &stream, i32 *class_mapping) {
+    i32 count;
+    if (stream.BeginBlock("Class") == NULL) {
+        return;
+    }
+    stream.SerialiseString(&name);
+    if (stream.GetVersion() == 0) {
+        i32 version_count;
+        stream.Serialise(version_count);
+    }
+    if (stream.GetMode() == 2) {
+        count = 0;
+        for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+            if (!EdStreamIncludesMember(stream, member, class_mapping)) {
+                continue;
+            }
+            count++;
+        }
+        stream.Serialise(count);
+        for (EdRef *member = members.First(); member != NULL; member = member->Next()) {
+            if (!EdStreamIncludesMember(stream, member, class_mapping)) {
+                continue;
+            }
+            member->Serialise(stream, class_mapping);
+        }
+    }
+    if (stream.GetMode() == 1) {
+        if (stream.GetVersion() < 3) {
+            stream.Serialise(count);
+            for (i32 index = 0; index < count; index++) {
+                EdRef *member = new (stream.secondary_buffer->Allocate(sizeof(EdRef))) EdRef;
+                member->Serialise(stream, NULL);
+                AddType(member);
+            }
+        }
+        stream.Serialise(count);
+        for (i32 index = 0; index < count; index++) {
+            EdRef *member = new (stream.secondary_buffer->Allocate(sizeof(EdRef))) EdRef;
+            if (member != NULL) {
+                member->Serialise(stream, NULL);
+                AddType(member);
+            } else {
+                Unk_0076b1e0();
+            }
+        }
+    }
+    stream.EndBlock();
+}
+
+void EdClass::SerialiseObject(EdStream &stream, void *object, EdClass *stream_class, EdRegistry *source) {
+    if (stream.BeginBlock("Object") == NULL) {
+        return;
+    }
+    if (object != NULL) {
+        u8 data[256];
+        for (EdRef *stream_member = stream_class->members.First(); stream_member != NULL; stream_member = stream_member->Next()) {
+            EdRef *member = FindTypeRef(stream_member->name, 0);
+            if (member != NULL) {
+                if (stream.GetMode() == 1 || (stream.GetMode() == 2 && EdStreamIncludesMember(stream, member, NULL))) {
+                    if (member->attributes & 0x80000000) {
+                        EdClass *source_class = source->GetClass(stream_member->type_id);
+                        EdClass *member_class = theRegistry.GetClass(member->type_id);
+                        void *member_object = member->GetMemberObject(object);
+                        member_class->SerialiseObject(stream, member_object, source_class, source);
+                    } else {
+                        EdType *stream_type = source->GetType(stream_member->type_id);
+                        EdType *entry = theRegistry.FindTable18Entry(theRegistry.MapName(stream_type->name));
+                        EdType *type = theRegistry.GetType(member->type_id);
+                        i32 type_size = member->size > 0 ? member->size : type->size;
+                        if (stream.GetMode() == 2) {
+                            member->GetMemberData(object, member->type_id, data, sizeof(data));
+                        }
+                        entry->serialise(stream, data, type_size, member->type_id);
+                        if (stream.GetMode() == 1) {
+                            member->SetMemberData(object, member->type_id, data, sizeof(data), NULL);
+                        }
+                    }
+                }
+            } else {
+                EdType *stream_type = source->GetType(stream_member->type_id);
+                if (stream_member->size > 0) {
+                    if (NuStrICmp(stream_type->name, "String") == 0) {
+                        i32 length;
+                        stream.Serialise(length);
+                        stream.Eat(length, 1);
+                    } else {
+                        stream.Eat(stream_member->size, 1);
+                    }
+                } else {
+                    stream.Eat(stream_type->size, 1);
+                }
+            }
+        }
+        if (object_interface != NULL) {
+            object_interface->SerialiseObject(stream, object);
+        }
+    }
+    stream.EndBlock();
+}
+
+EdView *EdClass::AddView(char const *name) {
+    EdView *view = new EdView;
+    view->SetName(name);
+    views.InsertAfter(view, NULL);
+    return view;
+}
+
+void *EdClass::FindObject(char *object_name) {
+    // LB1's class entry keeps the object interface at 0x24.
+    EdClass *entry = (EdClass *)this;
+    for (void *object = entry->object_interface->GetNextObject(NULL); object != NULL;
+         object = entry->object_interface->GetNextObject(object)) {
+        char name[256];
+        if (GetAttributeData(object, 2, g_unk02a12230, name, sizeof(name)) && NuStrICmp(object_name, name) == 0) {
+            return object;
+        }
+    }
+    return NULL;
+}
+
+Placeable *SceneObject::Clone(i32 new_attributes) const {
+    SceneInstance *clone = (SceneInstance *)theSceneObjectHelper.CreateObject(0, 0, 0);
+    if (clone != NULL) {
+        theSceneObjectHelper.object_class->CopyObject(clone, (void *)this);
+        clone->attributes = new_attributes;
+    }
+    return clone;
+}
+
+void *SceneObjectHelper::CreateObject(void *a, i32, i32) {
+    SceneInstance *object = new SceneInstance;
+    if (object != NULL) {
+        owned.InsertAfter(object, NULL);
+        if (a != 0) {
+            object->SetName((const char *)a);
+        } else {
+            object->SetName("object");
+        }
+    }
+    return object;
+}
+
+void SceneObjectHelper::DestroyObject(void *object, i32) {
+    SceneInstance *instance = (SceneInstance *)object;
+    theLevelEditor.destroying_objects = 1;
+    if (instance->editor_owned == 0) {
+        return;
+    }
+    owned.Remove(instance);
+    delete instance;
+}
+
+void SceneObjectHelper::SubRender() {
+    for (SceneInstance *object = owned.First(); object != NULL; object = object->Next()) {
+        if (object->hidden != 0) {
+            continue;
+        }
+        if (theLevelEditor.GetSceneFlag3((char)object->led_file) != 0) {
+            if (object->visibility == 0 && (show_hidden_solid == 0 || theLevelEditor.unknown_1c == 0)) {
+                continue;
+            }
+            Unk76c430();
+            NewPrim = EDDRAW_PRIM_PENDING;
+            NewMtl = 0;
+            object->Render(NULL);
+            if (NewPrim != 0) {
+                if (NewPrim == 2 || NewPrim == 3) {
+                    NuPrim3DEnd();
+                }
+                NewPrim = 0;
+            }
+        }
+    }
+}
+
+__declspec(noinline) SplinePointBlock::SplinePointBlock() {
+    capacity = 16;
+    points = (VuVec *)g_unk02a1220c->_AllocPool(capacity * sizeof(VuVec), 1, EDSPLINE_FILE, 0x105);
+}
+
+SplinePointBlock::SplinePointBlock(i32 requested_capacity) {
+    capacity = requested_capacity;
+    points = (VuVec *)g_unk02a1220c->_AllocPool(requested_capacity * sizeof(VuVec), 1, EDSPLINE_FILE, 0x10b);
+}
+
+inline i32 SplinePointList::Count() {
+    i32 total = 0;
+    if (array != NULL) {
+        total = array->count;
+    } else {
+        for (SplinePointBlock *block = First(); block != NULL; block = block->Next()) {
+            total += block->point_count;
+        }
+    }
+    return total;
+}
+
+i32 SplinePointList::GetPoint(i32 index, VuVec &point) {
+    if (array != NULL) {
+        if (index >= 0 && index < array->count) {
+            NUVEC *source = &array->points[index];
+            *(NUVEC *)&point = *source;
+            return 1;
+        }
+    } else {
+        for (SplinePointBlock *block = First(); block != NULL; block = block->Next()) {
+            if (index < block->point_count) {
+                VuVec *source = &block->points[index];
+                point.x = source->x;
+                point.y = source->y;
+                point.z = source->z;
+                point.w = source->w;
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+void SplinePointList::AddPoint(VuVec &point) {
+    SplinePointBlock *block;
+    VuVec *slot;
+    for (block = First(); block != NULL; block = block->Next()) {
+        if (block->point_count < block->capacity) {
+            slot = &block->points[block->point_count++];
+            slot->x = point.x;
+            slot->y = point.y;
+            slot->z = point.z;
+            slot->w = point.w;
+            return;
+        }
+    }
+    block = new SplinePointBlock;
+    if (block != NULL) {
+        slot = &block->points[block->point_count++];
+        slot->x = point.x;
+        slot->y = point.y;
+        slot->z = point.z;
+        slot->w = point.w;
+        InsertAfter(block, NULL);
+    }
+}
+
+void SplinePointList::Clear() {
+    SplinePointBlock *next;
+    for (SplinePointBlock *block = First(); block != NULL; block = next) {
+        next = block->Next();
+        if (block->capacity == 16) {
+            Remove(block);
+            delete block;
+        } else {
+            block->point_count = 0;
+        }
+    }
+}
+
+i32 SplineKnotList::GetPoint(i32 index, VuVec &point) {
+    SplineKnot *knot = First();
+    while (index != 0) {
+        if (knot == NULL) {
+            return 0;
+        }
+        index--;
+        knot = knot->Next();
+    }
+    if (knot != NULL) {
+        NuVec4Copy((f32 *)&point, (f32 *)&knot->position);
+        return 1;
+    }
+    return 0;
+}
+
+void SplineObject::ReverseKnots() {
+    SplineKnotList reversed = knots;
+    knots.Reset();
+    SplineKnot *knot;
+    while ((knot = reversed.Last()) != NULL) {
+        reversed.Remove(knot);
+        knot->previous = knots.Last();
+        if (knots.Last() != NULL) {
+            knots.Last()->next = knot;
+        }
+        knots.last = knot;
+        if (knots.First() == NULL) {
+            knots.first = knot;
+        }
+        knots.count++;
+    }
+}
+
+void SplineObject::DropPoint(VuVec &point) {
+    if (drop != 0) {
+        __declspec(align(16)) VuVec start;
+        start.x = point.x;
+        start.y = point.y;
+        start.z = point.z;
+        point.y -= 10.0;
+    }
+}
+
+void SplineObject::GenLinearPoints() {
+    points.Clear();
+    VuVec point;
+    SplineKnot *knot;
+    for (knot = knots.First(); knot != NULL; knot = knot->Next()) {
+        point.x = knot->position.x;
+        point.y = knot->position.y;
+        point.z = knot->position.z;
+        point.w = knot->position.w;
+        DropPoint(point);
+        point.y += height;
+        points.AddPoint(point);
+    }
+    if (closed != 0 && knots.First() != NULL) {
+        knot = knots.First();
+        point.x = knot->position.x;
+        point.y = knot->position.y;
+        point.z = knot->position.z;
+        point.w = knot->position.w;
+        DropPoint(point);
+        point.y += height;
+        points.AddPoint(point);
+    }
+}
+
+void SceneObjectHelper::Initialise() {
+    i32 class_index = theRegistry.class_count++;
+    EdClass *object_class = (EdClass *)&theRegistry.classes[class_index];
+    object_class->name = "SceneObject";
+    object_class->object_interface = this;
+    object_class->flags = 0x100;
+    object_class->unknown_08 = 0;
+    if (this != NULL) {
+        EdClassInterface::object_class = object_class;
+    }
+    object_class->AddType(new EdRef("Placeable", "Placeable", 0, 0, 0, NULL, 0));
+    object_class->AddType(new EdRefSpecialObject("NuHSpecial", "Object", 0x80000009, 0, 0, NULL));
+    object_class->AddType(new EdRefSpecialObject("Int", "Visible", 0x8000000a, 0, 0, NULL));
+    object_class->AddType(new EdRefSpecialObject("Int", "Collision", 0x8000000b, 0, 0, NULL));
+    object_class->AddType(new EdRefPlaceable("Int", "Attributes", 0x80000003, 0, 0x10400000, NULL));
+    object_class->AddType(new EdRefPlaceable("Short", "LEDFile", 0x80000001, 0, 0x10400000, NULL));
+    object_class->AddType(new EdRefPlaceable("String", "Name", 0x80000004, 250, 0x10400000, NULL));
+    object_class->AddType(new EdRefPlaceable("VuMtx", "Pos", 0x80000007, 0, 0x10400000, NULL));
+    PlaceableHelper::ObjectType *type = &g_unk02a12260.object_types[g_unk02a12260.object_type_count++];
+    type->name = "Scene Object";
+    type->object_interface = this;
+    scene_id = g_unk02a12260.object_type_count;
+    g_unk02a12254.RegisterSubSystem(this);
+    for (i32 index = 0; index < 32; index++) {
+        slots_9c[index] = 0;
+    }
+}
+
+void SplineKnot::Smooth() {
+    VuVec before;
+    VuVec after;
+    VuVec centre;
+    __declspec(align(16)) VuVec out;
+    VuVec in;
+    before.x = 0.0f;
+    before.y = 0.0f;
+    before.z = 0.0f;
+    after.x = 0.0f;
+    after.y = 0.0f;
+    after.z = 0.0f;
+    NuVec4Copy((f32 *)&centre, (f32 *)&position);
+    if (Previous() != NULL && Next() != NULL) {
+        NuVec4Copy((f32 *)&before, (f32 *)&next->position);
+        NuVec4Copy((f32 *)&after, (f32 *)&previous->position);
+    } else {
+        if (next != NULL) {
+            NuVec4Copy((f32 *)&before, (f32 *)&next->position);
+            NuVec4Copy((f32 *)&after, (f32 *)&position);
+        }
+        if (previous != NULL) {
+            NuVec4Copy((f32 *)&before, (f32 *)&position);
+            NuVec4Copy((f32 *)&after, (f32 *)&previous->position);
+        }
+    }
+    VuVec delta = (before - after) * 0.1f;
+    NuVec4Copy((f32 *)&out, (f32 *)&(const VuVec &)(delta + centre));
+    NuVec4Copy((f32 *)&in, (f32 *)&(const VuVec &)(centre - delta));
+    if (spline != NULL) {
+        if (spline->drop) {
+            out.y = out.y - 10.0;
+        }
+        if (spline->drop) {
+            in.y = in.y - 10.0;
+        }
+    }
+    NuVec4Copy((f32 *)&out_tangent, (f32 *)&out);
+    NuVec4Copy((f32 *)&in_tangent, (f32 *)&in);
+}
+
+void SplineObject::SmoothKnots() {
+    for (SplineKnot *knot = knots.First(); knot != NULL; knot = knot->Next()) {
+        knot->Smooth();
+    }
+}
+
+void SplineObject::GenPointsAndCentre() {
+    if ((attributes & 0x2000000) == 0) {
+        if (step < g_unk0097a6b4) {
+            GenLinearPoints();
+        } else {
+            GenBezierPoints();
+        }
+    }
+    i32 index = 0;
+    i32 total = points.Count();
+    centre.x = 0.0f;
+    centre.y = 0.0f;
+    centre.z = 0.0f;
+    centre.w = 1.0f;
+    if (total != 0) {
+        __declspec(align(16)) VuVec point;
+        for (index = 0; index < total; index++) {
+            points.GetPoint(index, point);
+            NuVecAddInline(&centre.x, &centre.x, &point.x);
+        }
+        f32 scale = 1.0f / total;
+        NuVecScaleInline(&centre.x, &centre.x, scale);
+    }
+}
+
+void SplineObject::GenBezierPoints() {
+    i32 closing = 0;
+    points.Clear();
+    f32 distance = 0.0f;
+    SplineKnot *start = knots.First();
+    if (start == NULL) {
+        return;
+    }
+    SplineKnot *end = start->Next();
+    while (start != NULL && end != NULL) {
+        f32 length = BezierLineLength(start->position, start->out_tangent, end->position, end->in_tangent);
+        for (; distance < length; distance += step) {
+            VuVec point;
+
+            BezierLinePos(point, start->position, start->out_tangent, end->position, end->in_tangent, distance);
+            DropPoint(point);
+            point.y += height;
+            points.AddPoint(point);
+        }
+        distance -= length;
+        start = end;
+        end = end->Next();
+        if (closing) {
+            return;
+        }
+        if (end == NULL && closed != 0) {
+            end = knots.First();
+            closing = 1;
+        }
+    }
+}
+
+i32 SplineObject::ContainsPoint(VuVec *point) {
+    SplinePointList *list = &points;
+    i32 i = 0;
+    i32 crossings = 0;
+    f32 t;
+    i32 last = list->Count();
+    f32 px = point->x;
+    f32 pz = point->z;
+    __declspec(align(16)) VuVec a;
+    VuVec b;
+    list->GetPoint(i, a);
+    list->GetPoint(i + 1, b);
+    last--;
+    while (i < last) {
+        SPLINE_CROSSING(a, b);
+        i++;
+        list->GetPoint(i, a);
+        list->GetPoint(i + 1, b);
+    }
+    if (closed == 0) {
+        list->GetPoint(last, a);
+        if (list->array != NULL) {
+            if (list->array->count > 0) {
+                NUVEC *first_point = list->array->points;
+                *(NUVEC *)&b = *first_point;
+            }
+        } else {
+            for (SplinePointBlock *block = list->First(); block != NULL; block = block->Next()) {
+                if (block->point_count > 0) {
+                    VuVec *first_point = block->points;
+                    b.x = first_point->x;
+                    b.z = first_point->z;
+                    break;
+                }
+            }
+        }
+        SPLINE_CROSSING(a, b);
+    }
+    return crossings & 1;
+}
+
+void EdRefSpline::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) {
+    SplineObject *spline = static_cast<SplineObject *>(object);
+    CheckType(requested_type);
+    switch (member_offset) {
+        case EDREF_SPLINE_STEP:
+            *static_cast<f32 *>(data) = spline->step;
+            break;
+        case EDREF_SPLINE_HEIGHT:
+            *static_cast<f32 *>(data) = spline->height;
+            break;
+        case EDREF_SPLINE_DROP:
+            *static_cast<i32 *>(data) = spline->drop != 0;
+            break;
+        case EDREF_SPLINE_CLOSED:
+            *static_cast<i32 *>(data) = spline->closed;
+            break;
+        default:
+            EdRef::GetMemberData(object, requested_type, data, data_size);
+            break;
+    }
+}
+
+void EdRefSpline::SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) {
+    SplineObject *spline = static_cast<SplineObject *>(object);
+    CheckType(requested_type);
+    switch (member_offset) {
+        case EDREF_SPLINE_STEP:
+            spline->step = *static_cast<f32 *>(data);
+            if (theSplineHelper.auto_generate_points) {
+                spline->points.Clear();
+            }
+            break;
+        case EDREF_SPLINE_HEIGHT:
+            spline->height = *static_cast<f32 *>(data);
+            if (theSplineHelper.auto_generate_points) {
+                spline->points.Clear();
+            }
+            break;
+        case EDREF_SPLINE_DROP:
+            spline->drop = *static_cast<i32 *>(data) != 0;
+            if (theSplineHelper.auto_generate_points) {
+                spline->points.Clear();
+            }
+            break;
+        case EDREF_SPLINE_CLOSED:
+            spline->closed = *static_cast<i32 *>(data);
+            if (theSplineHelper.auto_generate_points) {
+                spline->points.Clear();
+            }
+            break;
+        default:
+            EdRef::GetMemberData(object, requested_type, data, data_size);
+            break;
+    }
+}
+
+void EdRefKnot::GetMemberData(void *object, i32 requested_type, void *data, i32 data_size) {
+    SplineKnot *knot = static_cast<SplineKnot *>(object);
+    CheckType(requested_type);
+    switch (member_offset) {
+        case (i32)0x80000001:
+            NuStrNCpy(static_cast<char *>(data), knot->spline->GetName(), data_size);
+            break;
+        case (i32)0x80000002:
+            *static_cast<f32 *>(data) = 1.0f;
+            break;
+        case (i32)0x80000003:
+            NuVec4Copy((f32 *)&*static_cast<VuVec *>(data), (f32 *)&knot->position);
+            break;
+        case (i32)0x80000004:
+            NuVec4Copy((f32 *)&*static_cast<VuVec *>(data), (f32 *)&knot->in_tangent);
+            break;
+        case (i32)0x80000005:
+            NuVec4Copy((f32 *)&*static_cast<VuVec *>(data), (f32 *)&knot->out_tangent);
+            break;
+        case (i32)0x80000006:
+            *static_cast<char *>(data) = knot->spline->led_file;
+            break;
+        default:
+            EdRef::GetMemberData(object, requested_type, data, data_size);
+            break;
+    }
+}
+
+void EdRefKnot::SetMemberData(void *object, i32 requested_type, void *data, i32 data_size, i16 *) {
+    SplineKnot *knot = (SplineKnot *)object;
+    CheckType(requested_type);
+    switch (member_offset) {
+        case (i32)0x80000001:
+        case (i32)0x80000002:
+        case (i32)0x80000006:
+            return;
+        case (i32)0x80000003: {
+            VuVec *position = (VuVec *)data;
+            __declspec(align(16)) VuVec delta;
+            delta.x = position->x - knot->position.x;
+            delta.y = position->y - knot->position.y;
+            delta.z = position->z - knot->position.z;
+            VuVec &moved = knot->position;
+            moved.x += delta.x;
+            moved.y += delta.y;
+            moved.z += delta.z;
+            knot->position.w = 1.0f;
+            if (theSplineHelper.auto_generate_points && knot->spline != NULL) {
+                knot->spline->points.Clear();
+            }
+            break;
+        }
+        case (i32)0x80000004:
+            NuVec4Copy((f32 *)&knot->in_tangent, (f32 *)&(const VuVec &)(*(VuVec *)data));
+            if (theSplineHelper.auto_generate_points && knot->spline != NULL) {
+                knot->spline->points.Clear();
+            }
+            break;
+        case (i32)0x80000005:
+            NuVec4Copy((f32 *)&knot->out_tangent, (f32 *)&(const VuVec &)(*(VuVec *)data));
+            if (theSplineHelper.auto_generate_points && knot->spline != NULL) {
+                knot->spline->points.Clear();
+            }
+            break;
+        default:
+            EdRef::GetMemberData(object, requested_type, data, data_size);
+            return;
+    }
+}
+
+void SplineHelper::ClearScene() {
+    for (i32 level = 0; level < 32; level++) {
+        ClearLevel(level);
+    }
+    objects.Reset();
+}
+
+void SplineHelper::LoadLevel(u32 slot) {
+    if (unknown_1c != 0 || slot > 0x1f) {
+        return;
+    }
+    SceneSplineSource *scene = (SceneSplineSource *)theLevelEditor.scenes[slot].scene;
+    if (scene == NULL) {
+        return;
+    }
+    SceneSplineEntry *entry = scene->splines;
+    for (i32 index = 0; index < scene->spline_count; index++, entry++) {
+        i32 hook_result = 0;
+        if (theRegistry.create_object_guid != NULL && object_class != NULL && (object_class->flags & 0x100000) != 0) {
+            hook_result = theRegistry.create_object_guid(6);
+        }
+        SplineObject *spline = (SplineObject *)CreateObject(0, 0, 6);
+        if (spline != NULL) {
+            SetObjectGuid(spline, hook_result);
+            spline->led_file = (char)slot;
+            spline->SetName((const char *)entry->name);
+            spline->points.array = (SplinePointArray *)entry;
+            spline->attributes = 0x32000000;
+            __declspec(align(16)) VuVec first;
+            VuVec last;
+            spline->points.GetPoint(0, first);
+            i32 total = 0;
+            total = spline->points.Count();
+            spline->points.GetPoint(total - 1, last);
+            VuVec delta;
+            delta.x = first.x - last.x;
+            delta.y = first.y - last.y;
+            delta.z = first.z - last.z;
+            f32 length = delta.x * delta.x + delta.y * delta.y + delta.z * delta.z;
+            if (length < 0.1f) {
+                spline->closed = 1;
+            }
+            theRegistry.NotifyCreateObject(spline, object_class, 0, 0, 0, 4);
+        }
+    }
+}
+
+void SplineHelper::ClearLevel(i32 level) {
+    if (level != -1) {
+        SplineObject *spline = objects.First();
+        while (spline != NULL) {
+            SplineObject *next = spline->Next();
+            if ((i8)spline->led_file == level) {
+                if (spline->knots.Count() == 0) {
+                    theLevelEditor.destroying_objects = 1;
+                    theRegistry.NotifyDestroyObject(spline, object_class, 0, 0);
+                    DestroyObject(spline, 0);
+                    theLevelEditor.destroying_objects = 0;
+                } else {
+                    SplineKnot *knot = spline->knots.First();
+                    while (knot != NULL) {
+                        SplineKnot *following = knot->Next();
+                        i32 knot_class = (i32)theKnotHelper.object_class;
+                        theLevelEditor.destroying_objects = 1;
+                        for (i32 index = 0; index < theRegistry.notifier_count; index++) {
+                            theRegistry.notifiers[index]->NotifyDestroyObject(knot, (EdClass *)knot_class, 0, 0);
+                        }
+                        KnotHelper &helper = theKnotHelper;
+                        helper.DestroyObject(knot, 0);
+                        theLevelEditor.destroying_objects = 0;
+                        knot = following;
+                    }
+                }
+            }
+            spline = next;
+        }
+    }
+}
+
+void SplineHelper::SerialiseObject(EdStream &stream, void *object) {
+    SplineObject *spline = static_cast<SplineObject *>(object);
+    i32 knot_count;
+    if (stream.GetMode() == 2) {
+        knot_count = spline->knots.Count();
+        stream.Serialise(knot_count);
+        for (SplineKnot *knot = spline->knots.First(); knot != NULL; knot = knot->Next()) {
+            theKnotHelper.object_class->SerialiseObject(stream, knot);
+        }
+    }
+    if (stream.GetMode() == 1) {
+        stream.Serialise(knot_count);
+        for (i32 index = 0; index < knot_count; index++) {
+            SplineKnot *knot = new SplineKnot;
+            theKnotHelper.object_class->SerialiseObject(stream, knot);
+            if (knot != NULL) {
+                knot->spline = spline;
+                spline->knots.InsertAfter(knot, NULL);
+            }
+        }
+    }
+}
+
+i32 SplineHelper::GetObjectCount() {
+    return objects.Count();
+}
+
+void *SplineHelper::GetNextObject(void *current) {
+    if (current == NULL) {
+        return objects.First();
+    }
+    return static_cast<SplineObject *>(current)->Next();
+}
+
+void *SplineHelper::CreateObject(void *, i32, i32) {
+    SplineObject *spline = new SplineObject;
+    if (spline != NULL) {
+        objects.InsertAfter(spline, NULL);
+    }
+    return spline;
+}
+
+void SplineHelper::DestroyObject(void *object, i32) {
+    theLevelEditor.destroying_objects = 1;
+    SplineObject *spline = (SplineObject *)object;
+    for (SplineObject *other = objects.First(); other != NULL; other = other->Next()) {
+        if (other == spline) {
+            if (spline->knots.Count() == 0) {
+                objects.Remove(spline);
+                delete spline;
+                return;
+            }
+            if (g_unk02a1224c != 0) {
+                SplineKnot *knot = spline->knots.First();
+                while (knot != NULL) {
+                    SplineKnot *following = knot->Next();
+                    i32 knot_class = (i32)theKnotHelper.object_class;
+                    theLevelEditor.destroying_objects = 1;
+                    for (i32 index = 0; index < theRegistry.notifier_count; index++) {
+                        theRegistry.notifiers[index]->NotifyDestroyObject(knot, (EdClass *)knot_class, 0, 0);
+                    }
+                    KnotHelper &helper = theKnotHelper;
+                    helper.DestroyObject(knot, 0);
+                    theLevelEditor.destroying_objects = 0;
+                    knot = following;
+                }
+            }
+        }
+    }
+}
+
+SplineObject *SplineHelper::Unk_00775850(const char *name) {
+    SplineObject *spline = objects.First();
+    while (spline != NULL) {
+        if (NuStrICmp(name, spline->GetName()) == 0) {
+            return spline;
+        }
+        spline = spline->Next();
+    }
+    return NULL;
+}
+
+i32 SplineHelper::Unk_00775890(char *name, SplineObject **found, i32 capacity) {
+    i32 count = 0;
+    for (SplineObject *spline = objects.First(); spline != NULL && count < capacity; spline = spline->Next()) {
+        if (NuStrIStr((char *)spline->GetName(), name) != NULL) {
+            found[count++] = spline;
+        }
+    }
+    return count;
+}
+
+i32 KnotHelper::GetObjectCount() {
+    i32 total = 0;
+    for (SplineObject *spline = theSplineHelper.objects.First(); spline != NULL; spline = spline->Next()) {
+        total += spline->knots.Count();
+    }
+    return total;
+}
+
+void *KnotHelper::GetNextObject(void *current) {
+    SplineKnot *next = NULL;
+    if (current == NULL) {
+        for (SplineObject *spline = theSplineHelper.objects.First(); spline != NULL; spline = spline->Next()) {
+            if (spline->knots.Count() != 0) {
+                return spline->knots.First();
+            }
+        }
+    } else {
+        next = static_cast<SplineKnot *>(current)->Next();
+        if (next == NULL) {
+            for (SplineObject *spline = static_cast<SplineKnot *>(current)->spline->Next(); spline != NULL; spline = spline->Next()) {
+                if (spline->knots.Count() != 0) {
+                    return spline->knots.First();
+                }
+            }
+            return NULL;
+        }
+    }
+    return next;
+}
+
+void KnotHelper::DestroyObject(void *object, i32) {
+    SplineKnot *knot = static_cast<SplineKnot *>(object);
+    theLevelEditor.destroying_objects = 1;
+    SplineObject *spline = knot->spline;
+    spline->knots.Remove(knot);
+    delete knot;
+    if (spline->knots.Count() == 0) {
+        theLevelEditor.destroying_objects = 1;
+        theRegistry.NotifyDestroyObject(spline, theSplineHelper.object_class, 0, 0);
+        SplineHelper &helper = theSplineHelper;
+        helper.DestroyObject(spline, 0);
+        theLevelEditor.destroying_objects = 0;
+    }
+}
+
+i32 EdInputStream::SerialiseString(char *text, i32 count) {
+    i32 length;
+    char buffer[256];
+    Serialise(length);
+    if (length > count) {
+        SerialiseBuffer(buffer, 1, sizeof(buffer));
+        NuStrNCpy(text, buffer, count);
+        text[count - 1] = 0;
+        Unk_0076b1f0(buffer, text);
+        return count;
+    }
+    return SerialiseBuffer(text, 1, length);
+}
+
+i32 EdInputStream::SerialiseString(char **text) {
+    i32 length;
+    Serialise(length);
+    char *allocation = (char *)memory_buffer->Allocate(length);
+    *text = allocation;
+    return SerialiseBuffer(allocation, 1, length);
+}
+
+i32 EdOutputStream::SerialiseString(char *text, i32) {
+    i32 length;
+    i32 written;
+    if (text == NULL) {
+        text = (char *)"(NULL)";
+    }
+    length = NuStrLen(text) + 1;
+    written = Serialise(length);
+    return written + SerialiseBuffer(text, 1, length);
+}
+
+void EdFileInputStream::Open(i32 handle) {
+    file = handle;
+    version = 0;
+    if (BeginBlock("StreamInfo")) {
+        Serialise(version);
+        EndBlock();
+    }
+    if (version != 6) {
+        Unk_0076b1f0((char *)version, 6);
+    }
+}
+
+char const *EdFileInputStream::BeginBlock(char const *name) {
+    i32 position = ((i32(*)(i32))NuFilePos)(file);
+    char *block_name;
+    if (blocks.Count() > 0) {
+        Block &parent = blocks.TopChecked();
+        if (position >= parent.position + parent.size) {
+            Unk_0076b1f0(block_names + parent.name_offset);
+            return NULL;
+        }
+    }
+    if (!pending) {
+        pending_block.position = position;
+        pending_block.name_offset = name_length;
+        pending = 1;
+        Serialise(pending_block.size);
+        block_name = block_names + name_length;
+        SerialiseString(block_name, sizeof(block_names) - name_length);
+        name_length += NuStrLen(block_name) + 1;
+    } else {
+        block_name = block_names + pending_block.name_offset;
+    }
+    if (name != NULL && NuStrICmp(name, block_name)) {
+        Unk_0076b1f0((char *)name, block_name);
+        return NULL;
+    }
+    blocks.PushChecked(pending_block);
+    pending = 0;
+    return block_name;
+}
+
+void EdFileInputStream::EndBlock() {
+    Block block = blocks.PopChecked();
+    i32 end = block.position + block.size;
+    if (((i32(*)(i32))NuFilePos)(file) != end) {
+        NuFileSeek(file, end, 0);
+    }
+    name_length = block.name_offset;
+}
+
+void EdFileOutputStream::Open(i32 handle) {
+    file = handle;
+    version = 6;
+    if (BeginBlock("StreamInfo")) {
+        Serialise(version);
+        EndBlock();
+    }
+}
+
+char const *EdFileOutputStream::BeginBlock(char const *name) {
+    i32 position = ((i32(*)(i32))NuFilePos)(file);
+    block_positions.PushChecked(position);
+    Serialise(position);
+    SerialiseString((char *)name, 0);
+    return name;
+}
+
+void EdFileOutputStream::EndBlock() {
+    i32 position;
+    i32 end;
+    i32 size;
+    position = block_positions.PopChecked();
+    end = (i32)((i32(*)(i32))NuFilePos)(file);
+    size = end - position;
+    NuFileSeek(file, position, 0);
+    Serialise(size);
+    NuFileSeek(file, end, 0);
+}
+
+EdSystem::EdSystem() {
+}
+
+void EdSystem::RegisterSubSystem(EdSubSystem *subsystem) {
+    subsystems.InsertAfter(subsystem, NULL);
+}
+
+void EdSystem::Initalise(VARIPTR &buffer, VARIPTR &buffer_end, i32 from_front) {
+    for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL; subsystem = subsystem->Next()) {
+        subsystem->SubInitialise(buffer, buffer_end, from_front);
+    }
+}
+
+void EdSystem::Reset() {
+    for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL; subsystem = subsystem->Next()) {
+        subsystem->SubReset();
+    }
+}
+
+void EdSystem::Process(f32 value) {
+    for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL; subsystem = subsystem->Next()) {
+        subsystem->Unk0c(value);
+    }
+}
+
+void EdSystem::Unk_00775f70(f32 value) {
+    for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL; subsystem = subsystem->Next()) {
+        subsystem->Unk10(value);
+    }
+}
+
+void EdSystem::Unk_00775fa0() {
+    for (EdSubSystem *subsystem = subsystems.First(); subsystem != NULL; subsystem = subsystem->Next()) {
+        subsystem->SubRender();
+    }
+}
+
+Placeable *SplineObject::Clone(i32) const {
+    SplineObject *clone = new SplineObject;
+    // Exact, but this spelling is a guess: a `?:` whose test folds only after
+    // inlining keeps the name in its own register.
+    clone->SetName(true ? GetName() : NULL);
+    SplineKnot *source = knots.First();
+    for (i32 index = 0; index < knots.Count(); index++) {
+        SplineKnot *knot = new SplineKnot;
+        knot->spline = clone;
+        clone->knots.InsertAfter(knot, NULL);
+        NuVec4Copy((f32 *)&knot->position, (f32 *)&source->position);
+        NuVec4Copy((f32 *)&knot->in_tangent, (f32 *)&source->in_tangent);
+        NuVec4Copy((f32 *)&knot->out_tangent, (f32 *)&source->out_tangent);
+        source = source->Next();
+    }
+    clone->step = step;
+    clone->height = height;
+    clone->drop = drop;
+    clone->closed = closed;
+    clone->GenPointsAndCentre();
+    return clone;
+}
+
+void SplineHelper::Initialise() {
+    i32 class_index = theRegistry.class_count++;
+    EdClass *spline_class = (EdClass *)&theRegistry.classes[class_index];
+    spline_class->name = "Spline";
+    spline_class->object_interface = this;
+    spline_class->flags = 0x8400100;
+    spline_class->unknown_08 = 0;
+    if (this != NULL) {
+        object_class = spline_class;
+    }
+    spline_class->AddType(new EdRef("Placeable", "Placeable", 0, 0, 0, NULL, 0));
+    spline_class->AddType(new EdRefSpline("Float", "Height", 0x80000002, 0, 0, NULL));
+    spline_class->AddType(new EdRefSpline("Float", "Step", 0x80000001, 0, 0, NULL));
+    spline_class->AddType(new EdRefSpline("Int", "Drop", 0x80000003, 0, 0, NULL));
+    spline_class->AddType(new EdRefSpline("Int", "Closed", 0x80000004, 0, 0, NULL));
+    spline_class->AddType(new EdRefPlaceable("Short", "LEDFile", 0x80000001, 0, 0x10400000, NULL));
+    spline_class->AddType(new EdRefPlaceable("String", "Spline", 0x80000004, 250, 0x10400000, NULL));
+    PlaceableHelper::ObjectType *type = &g_unk02a12260.object_types[g_unk02a12260.object_type_count++];
+    type->name = "Spline Object";
+    type->object_interface = this;
+    scene_id = g_unk02a12260.object_type_count;
+
+    class_index = theRegistry.class_count++;
+    EdClass *knot_class = (EdClass *)&theRegistry.classes[class_index];
+    knot_class->name = "Knot";
+    knot_class->object_interface = &theKnotHelper;
+    knot_class->flags = 0x18400000;
+    knot_class->unknown_08 = 0;
+    theKnotHelper.object_class = knot_class;
+    EdRef *position = new EdRefKnot("VuVec", "Pos", 0x80000003, 0, 8, NULL);
+    theKnotHelper.position_member = position;
+    EdRef *in_tangent = new EdRefKnot("VuVec", "In", 0x80000004, 0, 8, NULL);
+    theKnotHelper.in_tangent_member = in_tangent;
+    EdRef *out_tangent = new EdRefKnot("VuVec", "Out", 0x80000005, 0, 8, NULL);
+    theKnotHelper.out_tangent_member = out_tangent;
+    knot_class->AddType(new EdRefKnot("String", "Spline", 0x80000001, 0x20, 0x10000002, NULL));
+    knot_class->AddType(new EdRefKnot("Char", "LEDFile", 0x80000006, 0, 0x10000100, NULL));
+    knot_class->AddType(theKnotHelper.position_member);
+    knot_class->AddType(theKnotHelper.in_tangent_member);
+    knot_class->AddType(theKnotHelper.out_tangent_member);
+    knot_class->AddType(new EdRefKnot("Float", "Radius", 0x80000002, 0, 0x10000040, NULL));
+}
+
+void SplineHelper::GeneratePoints(i32, i32) {
+    for (SplineObject *spline = objects.First(); spline != NULL; spline = spline->Next()) {
+        spline->GenPointsAndCentre();
+    }
+}
+
+ClassObjectList::ClassObjectList() {
+}
+
+EdRegistry *Unk_00778910(MemoryBuffer *buffer) {
+    EdRegistry *object = NULL;
+    void *memory = buffer->Allocate(sizeof(EdRegistry));
+    if (memory != NULL) {
+        object = new (memory) EdRegistry();
+    }
+    return object;
+}
+
+i32 LevelEditor::Load(char *filename, VARIPTR *buffer, VARIPTR *buffer_end_in, i32 flags) {
+    MemoryBuffer source;
+    MemoryBuffer scratch;
+    i32 loaded;
+    i32 scene;
+    char scene_name[0x20];
+    char directory[0x80];
+    char path[0x80];
+    source.Set(buffer, buffer_end_in);
+    if (buffer_from_front == 0) {
+        buffer_end = *buffer_end_in;
+        buffer_begin.addr = buffer_end_in->addr - 0x40000;
+    }
+    NuFileExtractPath(directory, filename);
+    NuFileExtractFile(scene_name, filename);
+    Placeable_CurrentLedFile = AddScene(scene_name, 0, 1, 1);
+    scene = Placeable_CurrentLedFile;
+    if (scene != -1) {
+        NuStrCpy(scenes[scene].directory, directory);
+    }
+    led_file_id = scene;
+    buffer_cursor = buffer_begin;
+    scratch.Set(&buffer_cursor, &buffer_end);
+    SetSaveFilename(filename);
+    if (multi_load_active == 0) {
+        theClassEditor.Unk76c250(&source, &scratch);
+    }
+    EdGroupName *suffix = NULL;
+    loaded = 0;
+    for (i32 level = 0; level < theRegistry.table_14_count; level++) {
+        suffix = theRegistry.GetTable14Entry(level);
+        sprintf(path, "%s%s%s.led", directory, scene_name, suffix->name);
+        void *data = scratch.GetPosition()->void_ptr;
+        i32 size = NuFileLoadBuffer(path, data, scratch.GetRemaining());
+        if (size > 0) {
+            scratch.Allocate(size, 1, 0);
+            i32 file = NuMemFileOpen(data, size, 0);
+            if (file != 0) {
+                EdFileInputStream stream(&source, &scratch);
+                if (flags != 0) {
+                    stream.flags = 0x200000;
+                }
+                stream.Open(file);
+                loaded |= ReadStream(stream);
+                stream.Close();
+                NuFileClose(file);
+            } else {
+                Unk_0076b1f0(save_filename);
+            }
+        } else {
+            Unk_0076b1f0(save_filename);
+        }
+    }
+    if (multi_load_active == 0) {
+        theClassEditor.Unk76c2a0(&source, &scratch);
+    }
+    if (loaded != 0) {
+        scenes[scene].flags |= 2;
+        Placeable_CurrentLedFile = -1;
+        return scene;
+    }
+    return -1;
+}
+
+i32 LevelEditor::LoadState(VARIPTR *buffer, VARIPTR *buffer_end_in, VARIPTR *scratch_begin, VARIPTR *scratch_end, VARIPTR *file_begin,
+                           VARIPTR *file_end) {
+    i32 result;
+    loading = 1;
+    MemoryBuffer source;
+    MemoryBuffer scratch;
+    scratch.Set(scratch_begin, scratch_end);
+    result = 0;
+    if (multi_load_active == 0) {
+        theClassEditor.Unk76c250(&source, &scratch);
+    }
+    i32 file_size = file_end->addr - file_begin->addr;
+    i32 file = NuMemFileOpen(file_begin->void_ptr, file_size, 0);
+    if (file != 0) {
+        EdFileInputStream stream(&source, &scratch);
+        stream.Open(file);
+        stream.flags = 0x400000;
+        result = ReadStream(stream);
+        stream.Close();
+        NuFileClose(file);
+    }
+    if (multi_load_active == 0) {
+        theClassEditor.Unk76c2a0(&source, &scratch);
+    }
+    loading = 0;
+    return result;
+}
+
+i32 LevelEditor::Save() {
+    if (active == 0) {
+        return 0;
+    }
+    i32 saved_any = 0;
+    for (i32 scene = 0; scene < 0x20; scene++) {
+        theClassEditor.Unk76c2f0();
+        for (i32 level = 0; level < theRegistry.table_14_count; level++) {
+            EdGroupName *suffix = theRegistry.GetTable14Entry(level);
+            sprintf(save_filename, "%s/%s%s.led", scenes[scene].directory, scenes[scene].name, suffix->name);
+            if ((scenes[scene].flags & 2) && save_filename) {
+                buffer_cursor = buffer_begin;
+                VARIPTR *cursor = &buffer_cursor;
+                VARIPTR *limit = &buffer_end;
+                i32 room = limit->addr - cursor->addr;
+                void *data = cursor->void_ptr;
+                i32 file = NuMemFileOpen(data, room, 1);
+                if (file != 0) {
+                    EdFileOutputStream stream;
+                    stream.Open(file);
+                    stream.SetLedFile(scene);
+                    stream.SetLayer(level);
+                    WriteStream(stream);
+                    i32 size = ((i32(*)(i32))NuFilePos)(file);
+                    stream.Close();
+                    NuFileClose(file);
+                    i32 output = NuFileOpen(save_filename, 1);
+                    if (output != 0) {
+                        NuFileWrite(output, data, size);
+                        NuFileClose(output);
+                        scenes[scene].flags |= 4;
+                        saved_any = 1;
+                    } else {
+                        scenes[scene].flags &= ~4;
+                        Unk_0076b1f0(save_filename);
+                    }
+                } else {
+                    Unk_0076b1f0(save_filename);
+                }
+            }
+        }
+    }
+    theClassEditor.Unk76c330();
+    return saved_any;
+}
+
+i32 LevelEditor::SaveState(i32 scene_index, VARIPTR *buffer, VARIPTR *buffer_end) {
+    i32 size = buffer_end->addr - buffer->addr;
+    i32 file = NuMemFileOpen(buffer->void_ptr, size, 1);
+    if (file != 0) {
+        loading = 1;
+        EdFileOutputStream stream;
+        stream.Open(file);
+        stream.flags = 0x400000;
+        stream.SetLedFile(scene_index);
+        WriteStream(stream);
+        size = ((i32(*)(i32))NuFilePos)(file);
+        stream.Close();
+        NuFileClose(file);
+    } else {
+        Unk_0076b1f0(editor_filename);
+    }
+    loading = 0;
+    return size;
+}
+
+i32 LevelEditor::SaveState(VARIPTR *buffer, VARIPTR *buffer_end) {
+    i32 size = buffer_end->addr - buffer->addr;
+    i32 result = 0;
+    i32 file = NuMemFileOpen(buffer->void_ptr, size, 1);
+    if (file != 0) {
+        loading = 1;
+        EdFileOutputStream stream;
+        stream.Open(file);
+        stream.flags = 0x400000;
+        result = WriteStream(stream);
+        ((i32(*)(i32))NuFilePos)(file);
+        stream.Close();
+        NuFileClose(file);
+    } else {
+        Unk_0076b1f0(editor_filename);
+    }
+    loading = 0;
+    return result;
+}
+
+void EdRegistry::Serialise(EdStream &stream) {
+    if (stream.BeginBlock("TypeList")) {
+        stream.Serialise(type_count);
+        for (i32 index = 0; index < type_count; index++) {
+            EdType *type = &types[index];
+            if (stream.BeginBlock("Type")) {
+                stream.SerialiseString(&type->name);
+                stream.Serialise(type->size);
+                stream.EndBlock();
+            }
+        }
+        stream.EndBlock();
+    }
+    if (stream.BeginBlock("ClassList")) {
+        if (stream.GetMode() == 2) {
+            i32 count = 0;
+            i32 mapping[64];
+            GetStreamClassMapping(stream, mapping, count, 64);
+            stream.Serialise(count);
+            for (i32 index = 0; index < class_count; index++) {
+                if (mapping[index] != -1) {
+                    ((EdClass *)&classes[index])->Serialise(stream, mapping);
+                }
+            }
+        }
+        if (stream.GetMode() == 1) {
+            stream.Serialise(class_count);
+            for (i32 index = 0; index < class_count; index++) {
+                ((EdClass *)&classes[index])->Serialise(stream, NULL);
+            }
+        }
+        stream.EndBlock();
+    }
+}
+
+void ClassEditor::Serialise(EdStream &stream) {
+    if (stream.GetMode() == 2) {
+        theRegistry.Serialise(stream);
+        theRegistry.SerialiseObjects(stream, NULL);
+    }
+    if (stream.GetMode() == 1) {
+        MemoryBuffer *saved = stream.memory_buffer;
+        stream.memory_buffer = stream.secondary_buffer;
+        EdRegistry *source = Unk_00778910(stream.secondary_buffer);
+        source->Initialise(*stream.secondary_buffer->GetPosition(), *stream.secondary_buffer->GetEnd(), 50, 50, 0, 0, 1);
+        source->Serialise(stream);
+        stream.memory_buffer = saved;
+        theRegistry.SerialiseObjects(stream, source);
+    }
+}
+
+void EdRegistry::SerialiseObjects(EdStream &stream, EdRegistry *source) {
+    EdFlags object_flags;
+    i32 layer_mask;
+    char object_name[256];
+    i32 object_count;
+    i32 count;
+    i32 index;
+    EdClass *source_class;
+    i32 object_index;
+    void *object;
+
+    if (stream.GetMode() == 2) {
+        count = 0;
+        for (index = 0; index < class_count; index++) {
+            EdClass *object_class = &classes[index];
+            if (object_class->object_interface == NULL) {
+                continue;
+            }
+            if (!EdStreamIncludesClass(object_class, stream)) {
+                continue;
+            }
+            count++;
+        }
+        stream.Serialise(count);
+        for (index = 0; index < class_count; index++) {
+            EdClass *object_class = (EdClass *)&classes[index];
+            if (object_class->object_interface == NULL) {
+                continue;
+            }
+            if (!EdStreamIncludesClass(object_class, stream)) {
+                continue;
+            }
+            stream.BeginBlock("ObjectList");
+            stream.SerialiseString(&object_class->name);
+            object_count = 0;
+            for (object = ((EdClassInterface *)object_class->object_interface)->GetNextObject(NULL); object != NULL;
+                 object = ((EdClassInterface *)object_class->object_interface)->GetNextObject(object)) {
+                if (IsStreamObject(stream, object_class, object)) {
+                    object_count++;
+                }
+            }
+            stream.Serialise(object_count);
+            for (object = ((EdClassInterface *)object_class->object_interface)->GetNextObject(NULL); object != NULL;
+                 object = ((EdClassInterface *)object_class->object_interface)->GetNextObject(object)) {
+                if (!IsStreamObject(stream, object_class, object)) {
+                    continue;
+                }
+                stream.BeginBlock("Object");
+                object_flags.value = 0;
+                object_class->GetAttributeData(object, 1, g_unk02a12220, &object_flags, 0);
+                stream.Serialise(object_flags.value);
+                layer_mask = 0;
+                object_class->GetAttributeData(object, 0x200, g_unk02a12218, &layer_mask, 0);
+                stream.Serialise(layer_mask);
+                if (object_flags.bits.named || object_class->flag_bits.clone_only) {
+                    object_class->GetAttributeData(object, 4, g_unk02a12230, object_name, sizeof(object_name));
+                    stream.SerialiseString(object_name, sizeof(object_name));
+                }
+                object_class->SerialiseObject(stream, object);
+                stream.EndBlock();
+            }
+            stream.EndBlock();
+        }
+    }
+
+    if (stream.GetMode() == 1) {
+        if (stream.GetVersion() > 3) {
+            stream.Serialise(count);
+            for (index = 0; index < count; index++) {
+                if (stream.BeginBlock("ObjectList") != NULL) {
+                    char class_name[128];
+                    stream.SerialiseString(class_name, sizeof(class_name));
+                    source_class = source->FindTable1cEntry(class_name);
+                    EdClass *object_class = FindTable1cEntry(MapName(source_class->name));
+                    if (object_class != NULL && object_class->object_interface != NULL) {
+                        stream.Serialise(object_count);
+                        if (object_count > 0 && NuStrICmp(object_class->name, "aiscript") == 0) {
+                            Unk_0076b1e0();
+                            object_count = 0;
+                        }
+                        for (object_index = 0; object_index < object_count; object_index++) {
+                            if (stream.GetVersion() > 5) {
+                                stream.BeginBlock("Object");
+                            }
+                            stream.Serialise(object_flags.value);
+                            layer_mask = 0;
+                            if (stream.GetVersion() > 5) {
+                                stream.Serialise(layer_mask);
+                            }
+                            if (layer_mask != 0 && (unknown_0c & layer_mask) == 0) {
+                                unknown_10[0]++;
+                            } else {
+                                if (object_flags.bits.named) {
+                                    stream.SerialiseString(object_name, sizeof(object_name));
+                                    object = object_class->FindObject(object_name);
+                                } else if (object_class->flag_bits.clone_only) {
+                                    stream.SerialiseString(object_name, sizeof(object_name));
+                                    object = object_class->FindObject(object_name);
+                                    object = object != NULL ? theRegistry.Unk_00776010(object_class->object_interface, object, 6) : NULL;
+                                } else {
+                                    object = theRegistry.Unk_00776010(object_class->object_interface, NULL, 6);
+                                }
+                                object_class->SerialiseObject(stream, object, source_class, source);
+                                if (object != NULL) {
+                                    theRegistry.NotifyCreateObject(object, object_class, NULL, 0, 0, 4);
+                                }
+                            }
+                            if (stream.GetVersion() > 5) {
+                                stream.EndBlock();
+                            }
+                        }
+                    }
+                }
+                stream.EndBlock();
+            }
+        } else {
+            for (index = 0; index < source->class_count; index++) {
+                source_class = source->GetClass(index);
+                EdClass *object_class = FindTable1cEntry(MapName(source_class->name));
+                if (object_class != NULL && object_class->object_interface != NULL) {
+                    if (stream.BeginBlock("ObjectList") != NULL) {
+                        stream.Serialise(object_count);
+                        for (object_index = 0; object_index < object_count; object_index++) {
+                            stream.Serialise(object_flags.value);
+                            if (object_flags.bits.named) {
+                                stream.SerialiseString(object_name, sizeof(object_name));
+                                object = object_class->FindObject(object_name);
+                            } else if (object_class->flag_bits.clone_only) {
+                                stream.SerialiseString(object_name, sizeof(object_name));
+                                object = object_class->FindObject(object_name);
+                                object = object != NULL ? theRegistry.Unk_00776010(object_class->object_interface, object, 2) : NULL;
+                            } else {
+                                object = theRegistry.Unk_00776010(object_class->object_interface, NULL, 2);
+                            }
+                            object_class->SerialiseObject(stream, object, source_class, source);
+                            if (object != NULL) {
+                                theRegistry.NotifyCreateObject(object, object_class, NULL, 0, 0, 0);
+                            }
+                        }
+                    }
+                    stream.EndBlock();
+                }
+            }
+        }
+    }
+}
+
+i32 Unk_00779ee0() {
+    return PCDeviceHardwareVertexProcessingPC;
+}
+
+Unk00779ef0::Unk00779ef0() : unknown_00(0), unknown_04(0) {
+}
+
+// saga-pc VertexDeclarations.cpp PCVertexElementFill
+static void PCVertexElementFill(D3DVERTEXELEMENT9 *element, u16 stream, u16 offset, u8 type, u8 method, u8 usage, u8 usage_index) {
+    element->Stream = stream;
+    element->Offset = offset;
+    element->Type = type;
+    element->Method = method;
+    element->Usage = usage;
+    element->UsageIndex = usage_index;
+}
+
+Unk00779fa0Entry::Unk00779fa0Entry() {
+}
+
+Unk00779fa0Entry g_unk02a13df0[0x100];
+
+Unk00779f40::Unk00779f40(const u32 &new_key, const Unk00779f40Value &new_value) : key(new_key), value(new_value) {
+}
+
+i32 Unk00779f60::Unk_00779f60(const Unk00779f60 &other) const {
+    return key < other.key;
+}
+
+i32 Unk00779f60::Unk_00779f70(const Unk00779f60 &other) const {
+    return key > other.key;
+}
+
+static __declspec(noinline) void Unk_00779f80(f32 *out, f32 x, f32 y, f32 z, f32 w) {
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
+    out[3] = w;
+}
+
+Unk00779fa0Entry *Unk_00779fa0(const Unk00779fa0Entry *key, Unk00779fa0Entry *first, i32 count, u8 *found) {
+    Unk00779fa0Entry *last = first + count - 1;
+    Unk00779fa0Entry *middle;
+    while (first <= last) {
+        middle = first + (last - first) / 2;
+        if (middle->key < key->key) {
+            first = middle + 1;
+        } else if (middle->key > key->key) {
+            last = middle - 1;
+        } else {
+            *found = 1;
+            return middle;
+        }
+    }
+    *found = 0;
+    return first;
+}
+
+// Returns the cached vertex declaration for a vertex format descriptor,
+// building it on first use.
+// Looks a key up in the vertex declaration table.
+static __forceinline Unk00779fa0Entry *Unk0077a010Find(Unk00779fa0Entry key, u8 *found) {
+    return Unk_00779fa0(&key, g_unk02a13df0, g_unk02a13de8, found);
+}
+
+i32 FUN_0077a010(i32 a, i32 b) {
+    u32 descriptor = a;
+    i32 *stride = (i32 *)b;
+    u8 found = 0;
+    Unk00779fa0Entry key;
+    key.key = descriptor;
+    Unk00779fa0Entry *record = Unk0077a010Find(key, &found);
+    if (!found) {
+        D3DVERTEXELEMENT9 elements[24];
+        i32 position;
+        i32 normal;
+        i32 tangent;
+        i32 binormal;
+        i32 diffuse;
+        i32 specular;
+        i32 texture_mode;
+        i32 half_texture_mode;
+        i32 weights;
+        i32 colour2;
+        i32 skinned;
+        i32 instanced;
+        i32 element_count;
+        i32 offset;
+        i32 offset1;
+        PCByteCopy(record + 1, record, (g_unk02a13de8 - (record - g_unk02a13df0)) * sizeof(*record));
+        ++g_unk02a13de8;
+        if (descriptor & 0x10000000) {
+            position = 2;
+        } else {
+            position = descriptor & 1;
+        }
+        if ((descriptor & 8) != 0 || (descriptor & 0x880000) != 0) {
+            normal = 2;
+        } else {
+            normal = (descriptor >> 2) & 1;
+        }
+        if ((descriptor & 0x20) != 0 || (descriptor & 0x1000000) != 0) {
+            tangent = 2;
+        } else {
+            tangent = (descriptor >> 4) & 1;
+        }
+        if ((descriptor & 0x80) != 0 || (descriptor & 0x2000000) != 0) {
+            binormal = 2;
+        } else {
+            binormal = (descriptor >> 6) & 1;
+        }
+        diffuse = (descriptor >> 8) & 1;
+        specular = (descriptor & 0x600) != 0;
+        if ((descriptor >> 27) & 1) {
+            texture_mode = 0;
+        } else {
+            texture_mode = (descriptor >> 11) & 7;
+        }
+        if ((descriptor >> 27) & 1) {
+            half_texture_mode = (descriptor >> 11) & 7;
+        } else {
+            half_texture_mode = 0;
+        }
+        weights = (descriptor & 0x8000) ? 2 : (descriptor >> 14) & 1;
+        colour2 = (descriptor & 0x20000) ? 2 : (descriptor >> 16) & 1;
+        instanced = (descriptor >> 22) & 1;
+        skinned = (descriptor >> 26) & 1;
+        element_count = 0;
+        offset = 0;
+        offset1 = 0;
+        switch (position) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 0);
+                ++element_count;
+                offset += 12;
+                break;
+            case 2:
+                PCVertexElementFill(&elements[element_count], 1, offset, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 0);
+                ++element_count;
+                offset1 = 12;
+                PCVertexElementFill(&elements[element_count], 2, 0, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 1);
+                ++element_count;
+                break;
+        }
+        switch (normal) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_NORMAL, 0);
+                ++element_count;
+                offset += 12;
+                break;
+            case 2:
+                if (PCDeviceHardwareVertexProcessingPC > 1) {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_UBYTE4N, 0, D3DDECLUSAGE_NORMAL, 0);
+                    ++element_count;
+                    offset += 4;
+                } else {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_NORMAL, 0);
+                    ++element_count;
+                    offset += 4;
+                }
+                break;
+        }
+        switch (tangent) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_TANGENT, 0);
+                ++element_count;
+                offset += 12;
+                break;
+            case 2:
+                if (PCDeviceHardwareVertexProcessingPC > 1) {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_UBYTE4N, 0, D3DDECLUSAGE_TANGENT, 0);
+                    ++element_count;
+                    offset += 4;
+                } else {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_TANGENT, 0);
+                    ++element_count;
+                    offset += 4;
+                }
+                break;
+        }
+        switch (binormal) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_TANGENT, 1);
+                ++element_count;
+                offset += 12;
+                break;
+            case 2:
+                if (PCDeviceHardwareVertexProcessingPC > 1) {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_UBYTE4N, 0, D3DDECLUSAGE_TANGENT, 1);
+                    ++element_count;
+                    offset += 4;
+                } else {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_TANGENT, 1);
+                    ++element_count;
+                    offset += 4;
+                }
+                break;
+        }
+        if (diffuse) {
+            PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_COLOR, 0);
+            ++element_count;
+            offset += 4;
+        }
+        if (specular) {
+            PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_COLOR, 1);
+            ++element_count;
+            offset += 4;
+        }
+        switch (texture_mode) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 8;
+                break;
+            case 2:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 16;
+                break;
+            case 3:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 16;
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_TEXCOORD, 1);
+                ++element_count;
+                offset += 8;
+                break;
+            case 4:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 16;
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT4, 0, D3DDECLUSAGE_TEXCOORD, 1);
+                ++element_count;
+                offset += 16;
+                break;
+        }
+        switch (half_texture_mode) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT16_2, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 4;
+                break;
+            case 2:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT16_4, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 8;
+                break;
+            case 3:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT16_4, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 8;
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT16_2, 0, D3DDECLUSAGE_TEXCOORD, 1);
+                ++element_count;
+                offset += 4;
+                break;
+            case 4:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT16_4, 0, D3DDECLUSAGE_TEXCOORD, 0);
+                ++element_count;
+                offset += 8;
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT16_4, 0, D3DDECLUSAGE_TEXCOORD, 1);
+                ++element_count;
+                offset += 8;
+                break;
+        }
+        switch (weights) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT2, 0, D3DDECLUSAGE_BLENDWEIGHT, 0);
+                ++element_count;
+                offset += 8;
+                break;
+            case 2:
+                if (PCDeviceHardwareVertexProcessingPC > 1) {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_UBYTE4N, 0, D3DDECLUSAGE_BLENDWEIGHT, 0);
+                    ++element_count;
+                    offset += 4;
+                } else {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_BLENDWEIGHT, 0);
+                    ++element_count;
+                    offset += 4;
+                }
+                break;
+        }
+        switch (colour2) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_BLENDINDICES, 0);
+                ++element_count;
+                offset += 12;
+                break;
+            case 2:
+                if (PCDeviceHardwareVertexProcessingPC > 1) {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_UBYTE4, 0, D3DDECLUSAGE_BLENDINDICES, 0);
+                    ++element_count;
+                    offset += 4;
+                } else {
+                    PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_BLENDINDICES, 0);
+                    ++element_count;
+                    offset += 4;
+                }
+                break;
+        }
+        if (skinned) {
+            if (PCDeviceHardwareVertexProcessingPC > 1) {
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_UBYTE4N, 0, D3DDECLUSAGE_TEXCOORD, 6);
+                ++element_count;
+                offset += 4;
+            } else {
+                PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_TEXCOORD, 6);
+                ++element_count;
+                offset += 4;
+            }
+            PCVertexElementFill(&elements[element_count], 0, offset, D3DDECLTYPE_D3DCOLOR, 0, D3DDECLUSAGE_TEXCOORD, 7);
+            ++element_count;
+            offset += 4;
+        }
+        switch (instanced) {
+            case 1:
+                PCVertexElementFill(&elements[element_count], 1, offset1, D3DDECLTYPE_FLOAT3, 0, D3DDECLUSAGE_POSITION, 1);
+                ++element_count;
+                break;
+        }
+        PCVertexElementFill(&elements[element_count], 0xff, 0, D3DDECLTYPE_UNUSED, 0, 0, 0);
+        record->key = descriptor;
+        NudxFw_D3DBeginCriticalSection();
+        PCDeviceCreateVertexDeclaration(elements, (IDirect3DVertexDeclaration9 **)&record->value.unknown_04);
+        NudxFw_D3DEndCriticalSection();
+        record->value.unknown_08 = offset;
+    }
+    if (stride != NULL) {
+        *stride = record->value.unknown_08;
+    }
+    return record->value.unknown_04;
+}
+
+f32 g_unk0097a6b4 = 0.1f; // saga: SplineMinStep
+
+extern const char *PcControlText[670];
+
+i32 g_unk02a1224c = 0;
+
+i32 g_unk02a12250 = 0;
+
+EdSystem g_unk02a12254; // theEdSystem
+
+PlaceableHelper g_unk02a12260 = {0}; // thePlaceableHelper
+
+i32 g_unk02a13de8 = 0;
+
+// Keeps the inline copies above alive until their real callers are found.
+i32 Unk_InlineUser_0079ba50(EdStack<EdFileInputStream::Block, 8> &blocks, EdStack<i32, 8> &positions, PlaceableInterface &placeable) {
+    blocks.Push(blocks.Pop());
+    positions.Push(positions.Pop());
+    return blocks.Top().size + placeable.GetSceneId();
+}

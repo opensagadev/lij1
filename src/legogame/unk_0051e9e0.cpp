@@ -4,6 +4,8 @@
 #include <stddef.h>
 #include <string.h>
 #include <windows.h>
+#include <rpcsal.h>
+#include <gameux.h>
 #include "lb1/nu2api/nucore/nustring.h"
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -156,8 +158,6 @@ extern i32 g_unk009d1338;
 extern i32 g_unk009d133c;
 
 #include <errno.h>
-extern const GUID PcPlatformPolicyClassId;
-extern const GUID PcPlatformPolicyInterfaceId;
 extern char PcExecutableFilename[];
 extern "C" HWND PCInputInstance;
 
@@ -172,32 +172,18 @@ extern "C" BOOL PcIsWindowsVistaOrLater(void) {
     condition = VerSetConditionMask(condition, VER_MINORVERSION, VER_GREATER_EQUAL);
     return VerifyVersionInfoA(&info, VER_MAJORVERSION | VER_MINORVERSION, condition);
 }
-struct PC_PLATFORM_POLICY;
 
-struct PC_PLATFORM_POLICY_METHODS {
-    void *query_interface;
-    void *add_ref;
-    ULONG(__stdcall *release)(PC_PLATFORM_POLICY *self);
-    void *pad0c;
-    void *pad10;
-    void *pad14;
-    HRESULT(__stdcall *check)(PC_PLATFORM_POLICY *self, BSTR name, BOOL *out);
-};
-
-struct PC_PLATFORM_POLICY {
-    PC_PLATFORM_POLICY_METHODS *methods;
-};
-
+// Asks the game explorer of Windows Vista whether the parental controls allow the game.
 extern "C" i32 PcPlatformPolicy(u8 report_error) {
     BOOL allowed = TRUE;
-    PC_PLATFORM_POLICY *policy = NULL;
+    IGameExplorer *explorer = NULL;
     u8 initialized_com = CoInitialize(NULL) >= 0;
-    HRESULT result = CoCreateInstance(PcPlatformPolicyClassId, NULL, 1, PcPlatformPolicyInterfaceId, (void **)&policy);
-    if (result >= 0 && policy != NULL) {
+    HRESULT result = CoCreateInstance(__uuidof(GameExplorer), NULL, CLSCTX_INPROC_SERVER, __uuidof(IGameExplorer), (void **)&explorer);
+    if (result >= 0 && explorer != NULL) {
         WCHAR executable[260] = {0};
         MultiByteToWideChar(0, 0, PcExecutableFilename, 260, executable, 260);
         BSTR name = SysAllocString(executable);
-        HRESULT check_result = policy->methods->check(policy, name, &allowed);
+        HRESULT check_result = explorer->VerifyAccess(name, &allowed);
         if (name != NULL) {
             SysFreeString(name);
         }
@@ -207,8 +193,8 @@ extern "C" i32 PcPlatformPolicy(u8 report_error) {
     } else {
         allowed = TRUE;
     }
-    if (policy != NULL) {
-        policy->methods->release(policy);
+    if (explorer != NULL) {
+        explorer->Release();
     }
     if (initialized_com) {
         CoUninitialize();

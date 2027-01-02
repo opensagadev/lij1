@@ -6,6 +6,7 @@
 
 #include "lb1/nu2api/nu2api_types.h"
 #include "lb1/nu2api/nucore/nuthread.h"
+#include "nu2api/nu3d/nufmv_unk.h"
 #include <string.h>
 // Bink is imported from binkw32.dll (IAT 0x2a17c6c..0x2a17ca4).
 struct FMVBINK_s;
@@ -58,7 +59,6 @@ struct FMVBINK_s {
 
 // Raw view of the material the FMV draws into.
 #include "lb1/nu2api/nu3d/numtl.h"
-struct NuFmvBuffer;
 
 // NuFile device (function table; get_path at 0x22c).
 struct NuFileDevice_s {
@@ -161,35 +161,6 @@ struct NuTex {
     IDirect3DTexture9 *d3dtex; // 0x7c
 };
 
-// Mac typeinfo: NuFmvStream (and NuFmvBuffer) have one public base at offset
-// 4; NuFmvRefCountedObject is the only candidate. Non-polymorphic, so MSVC
-// runs its constructor before the vfptr store.
-struct NuFmvRefCountedObject {
-    NuFmvRefCountedObject() {
-        open = 0;
-    }
-
-    u8 open; // 0x04
-};
-
-// vtable 0x8686f4; the other members are in unk_0058b090.cpp.
-struct NuFmvBuffer : public NuFmvRefCountedObject {
-    NuFmvBuffer();
-    virtual bool Init(struct Unk58b050Varip *buffer, char *buffer_end, i32 unused);
-    virtual void Unlock();
-    virtual void *Alloc(i32 size, i32 align);
-    virtual void Free(void *ptr);
-    u8 pad08[0x18 - 0x8];
-};
-
-class NuFmvStream : public NuFmvRefCountedObject {
-  public:
-    NuFmvStream();
-    virtual bool Open(char const *name, i32 language, NuFmvBuffer *buffer, numtl_s *mtl, u32 flags) = 0;
-    virtual bool ReOpen(char const *name);
-    virtual void Close() = 0;
-};
-
 class NuFmvStreamPCBink : public NuFmvStream {
   public:
     NuFmvStreamPCBink();
@@ -203,7 +174,7 @@ class NuFmvStreamPCBink : public NuFmvStream {
     void ReleaseTextures(bool all);
     bool TrackExists(u32 track);
     void ReleaseVideoResources();
-    i32 GetNextFrame();
+    virtual i32 GetNextFrame();
     void BlitSM1Texture();
     bool CreateTextures(bool all);
     void MapBinkTexturesToTIDs();
@@ -240,23 +211,16 @@ struct FmvSlot18;
 
 NuFmvBuffer g_unk00a8f0e0[2];
 
-struct Unk_0058a030_s {
-    u8 value; // 0x0
-    Unk_0058a030_s();
-    bool Acquire();
-    u8 Get();
-};
-
-bool Unk_0058a030_s::Acquire() {
-    if (value == 1) {
+bool NuFmvRefCountedObject::Acquire() {
+    if (open == 1) {
         return false;
     }
-    value = 1;
+    open = 1;
     return true;
 }
 
-u8 Unk_0058a030_s::Get() {
-    return value;
+u8 NuFmvRefCountedObject::Get() {
+    return open;
 }
 
 NuFmvBuffer::NuFmvBuffer() {

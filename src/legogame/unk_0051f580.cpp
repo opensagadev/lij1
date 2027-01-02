@@ -7,7 +7,7 @@
 #include "nu2api/nuwin32/pcapi.h"
 #include <shellapi.h>
 extern i32 g_nuWin32Unk009cc73c; // launched from Media Center
-extern HWND g_nuPCWindow;
+HWND g_nuPCWindow = NULL;
 extern "C" HWND PCInputInstance;
 
 int NuPCCreateWindowFromHWnd(HWND hwnd, int show) {

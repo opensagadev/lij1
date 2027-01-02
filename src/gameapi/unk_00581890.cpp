@@ -4,6 +4,7 @@
 #include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 #include "lb1/gameapi/edtools/edref_unk.h"
+#include "lb1/gameapi/rtlhelper_unk.h"
 #include "lb1/gameapi/gameapi_types.h"
 #include <stdio.h>
 #include "nu2api/nucore/nuvuvec.h"
@@ -165,6 +166,8 @@ struct nulnkhdr_s;
 extern struct nulsthdr_s *rtl_dynamic_pool;
 extern int rtl_dynamic_max;
 static int rtl_dynamic_cnt = 0;
+RTLHelper theRTLHelper;
+FogHelper theFogHelper;
 
 struct nulnkhdr_s *NuLstGetByIdx(struct nulsthdr_s *list, int index);
 struct nulstnode_s;
@@ -218,23 +221,9 @@ struct RTL_FOG_VIEW {
     nuvec_s position; // 0x20
 };
 
-extern ChainOwnerB *g_unk02a1220c;
-
-struct EdRefConstruct : EdRef {
-    EdRefConstruct(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *control, i32 group);
-
-    static void *operator new(size_t) {
-        return g_unk02a1220c->Alloc(0x28, 1, (i32) "EdRef", 0);
-    }
-
-    static void operator delete(void *p) {
-        g_unk02a1220c->Release((ChainNodeB *)p, 0x28, 0);
-    }
-};
-
-struct EdRefFog : EdRefConstruct {
+class EdRefFog : public EdRef {
+  public:
     EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *control);
-    virtual void *GetMemberObject(void *object);
     virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
     virtual void SetMemberData(void *object, i32 type, void *data, i32 size, i16 *changed);
 };
@@ -262,259 +251,146 @@ struct RTL_LIGHT_VIEW {
     i8 modifier;
 };
 
-struct EdRefRTL : EdRefConstruct {
+class EdRefRTL : public EdRef {
+  public:
     EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *control);
-    virtual void *GetMemberObject(void *object);
     virtual void GetMemberData(void *object, i32 type, void *data, i32 size);
     virtual void SetMemberData(void *object, i32 type, void *data, i32 size, i16 *changed);
 };
 
-struct Unk0057f5b0 {
-    void Fn(i32 a);
-};
-
 #include <string.h>
 
-struct Unk0057f2f0 {
-    char pad[0x240];
-    unsigned *cur;
-    unsigned *end;
-    unsigned last;
-    int used;
-    int remain;
-    char *Alloc(unsigned size, unsigned align, int clear);
-};
-
-char *Unk0057f2f0::Alloc(unsigned size, unsigned align, int clear) {
-    char *p = 0;
-    if (size < *end - *cur) {
-        *cur = (*cur + align - 1) & ~(align - 1);
-        p = (char *)*cur;
-        *cur += size;
+char *MemoryManager::AllocMem(u32 size, i32 align, i32 clear) {
+    char *memory = NULL;
+    if (size < buffer_end->addr - buffer->addr) {
+        buffer->addr = (buffer->addr + align - 1) & ~(align - 1);
+        memory = (char *)buffer->addr;
+        buffer->addr += size;
         if (clear) {
-            memset(p, 0, size);
+            memset(memory, 0, size);
         }
         used += size;
-        remain -= size;
-        last = *cur;
+        remaining -= size;
+        last = *buffer;
     }
-    return p;
+    return memory;
 }
 
-struct Flag254View : Unk0057f2f0 {
-    int GetBit();
-    int GetBit2();
-    char *Unk57f2f0Pad(int n, unsigned align, int clear);
-};
-
-char *Flag254View::Unk57f2f0Pad(int n, unsigned align, int clear) {
-    int a = n - 1 > 0 ? n - 1 : 0;
-    int total = (GetBit2() + ((a / 32) + 1) * 16) * 2 + GetBit();
-    char *p = Alloc(total, align, clear);
-    PCByteCopy(p + GetBit(), "BAADFOODBAADFOOD", GetBit2());
-    PCByteCopy(p + total - GetBit2(), "BAADFOODBAADFOOD", GetBit2());
-    return p + GetBit2() + GetBit();
+char *MemoryManager::_AllocMem(u32 size, i32 align, i32 clear) {
+    i32 last = (i32)size - 1 > 0 ? (i32)size - 1 : 0;
+    i32 total = (TrashSize() + (last / 32 + 1) * 16) * 2 + HeaderSize();
+    char *memory = AllocMem(total, align, clear);
+    PCByteCopy(memory + HeaderSize(), "BAADFOODBAADFOOD", TrashSize());
+    PCByteCopy(memory + total - TrashSize(), "BAADFOODBAADFOOD", TrashSize());
+    return memory + TrashSize() + HeaderSize();
 }
 
-struct ChainNodeB {
-    ChainNodeB *next;
-};
-
-char *ChainOwnerB::Alloc(i32 size, i32 clear, i32 a3, i32 a4) {
-    i32 m = size - 1;
-    i32 a = ((m <= 0) - 1) & m;
-    i32 rounded = ((a / 32) + 1) * 32;
-    m = rounded - 1;
-    a = ((m <= 0) - 1) & m;
-    i32 idx = a / 32;
-    char *node;
-    if (idx < 0x8b && (node = (char *)bucket[idx]) != 0) {
-        bucket[idx] = ((ChainNodeB *)node)->next;
-        count--;
-        bucket_count[idx]--;
+char *MemoryManager::_AllocPool(u32 size, i32 clear, const char *name, i32 line) {
+    i32 last = size - 1;
+    i32 rounded = ((last > 0 ? last : 0) / 32 + 1) * 32;
+    i32 index = (rounded - 1 > 0 ? rounded - 1 : 0) / 32;
+    char *memory;
+    if (index < POOLS && (memory = (char *)pools[index]) != NULL) {
+        pools[index] = ((PoolBlock *)memory)->next;
+        pool_blocks--;
+        pool_counts[index]--;
     } else {
-        node = 0;
-        if (flag8 != 0 && rounded <= peak) {
-            node = Fn586d10(rounded);
+        memory = NULL;
+        if (free_list != NULL && rounded <= largest_free) {
+            memory = RemFreeMemory(rounded);
         }
     }
-    if (node == 0) {
-        node = ((Flag254View *)this)->Unk57f2f0Pad(rounded, 16, 1);
-        Fn587eb0(count);
+    if (memory == NULL) {
+        memory = _AllocMem(rounded, 16, 1);
+        Defrag(pool_blocks);
     }
-    if (node != 0) {
-        Link(node, rounded, a3, a4);
-        if (clear != 0) {
-            memset(node, 0, rounded);
+    if (memory != NULL) {
+        AddHeader(memory, rounded, name, line);
+        if (clear) {
+            memset(memory, 0, rounded);
         }
     }
-    return node;
-}
-
-void ChainOwnerB::Release(ChainNodeB *node, i32 size, char keep) {
-    if (node == NULL) {
-        return;
-    }
-    i32 m = size - 1;
-    i32 a = ((m <= 0) - 1) & m;
-    i32 rounded = ((a / 32) + 1) * 32;
-    m = rounded - 1;
-    a = ((m <= 0) - 1) & m;
-    i32 idx = a / 32;
-    Unlink((char *)node, rounded);
-    if (idx < 0x8b && keep == 0) {
-        node->next = bucket[idx];
-        bucket[idx] = node;
-        count++;
-        bucket_count[idx]++;
-        return;
-    }
-    i32 r = Fn586bc0(node, rounded);
-    if (r > peak) {
-        peak = r;
-    }
-}
-
-struct Unk0057f590 {
-    virtual void V() = 0;
-    i32 f4;
-    Unk0057f590();
-};
-
-Unk0057f590::Unk0057f590() : f4(0) {
-}
-
-// Classes of unknown name whose destructor only restores the vtable (0x86805c).
-struct Unk0057f5a0 {
-    virtual ~Unk0057f5a0();
-};
-
-Unk0057f5a0::~Unk0057f5a0() {
-}
-
-void Unk0057f5b0::Fn(i32 a) {
+    return memory;
 }
 
 void Unk_InlineUser_0057f160(f32 *dst, f32 *src, f32 s) {
     NuVecScaleInline(dst, src, s);
 }
 
-void __stdcall Unk_0057f5c0(i32 a) {
+// The rest is inline in edclass_unk.h.
+
+void EdClassInterface::DefunctObject(void *object) {
 }
 
-void __stdcall Unk_0057f5d0(i32 a, i32 b) {
+void EdClassInterface::ReviveObject(void *object) {
 }
 
-i32 __stdcall Unk_0057f5e0(i32 a) {
+void EdClassInterface::SetObjectGuid(void *object, i32 guid) {
+}
+
+i32 EdClassInterface::v10(i32 a) {
     return 0;
 }
 
-i32 __stdcall Unk_0057f5f0(i32 a, i32 b, i32 c) {
+i32 EdClassInterface::v11(i32 a, i32 b, i32 c) {
     return 0;
 }
 
-void __stdcall Unk_0057f600(i32 a, i32 b) {
+void EdClassInterface::v12(i32 a, i32 b) {
 }
 
-void __stdcall Unk_0057f610(i32 a, i32 b) {
+void EdClassInterface::v13(i32 a, i32 b) {
 }
 
-void __stdcall Unk_0057f620(i32 a, i32 b) {
+void EdClassInterface::v14(i32 a, i32 b) {
 }
 
-void Unk_0057f630(void) {
+void EdClassInterface::v15() {
 }
 
-void Unk_0057f640(void) {
+void EdClassInterface::v16() {
 }
 
-void Unk_0057f650(void) {
+void EdClassInterface::v17() {
 }
 
-void Unk_0057f660(void) {
+void EdClassInterface::v18() {
 }
 
-void __stdcall Unk_0057f670(i32 a) {
+void EdClassInterface::LoadLevel(u32 slot) {
 }
 
-void __stdcall Unk_0057f680(i32 a) {
+void EdClassInterface::ClearLevel(i32 level) {
 }
 
-void __stdcall Unk_0057f690(i32 a, i32 b) {
+void EdClassInterface::Unk54(i32 a, i32 b) {
 }
 
-void __stdcall Unk_0057f6a0(i32 a, i32 b) {
+void EdClassInterface::Unk58(i32 a, i32 b) {
 }
 
-void __stdcall Unk_0057f6b0(i32 a, i32 b) {
+void EdClassInterface::GeneratePoints(i32 a, i32 b) {
 }
 
-void Unk_0057f6c0(void) {
+void EdClassInterface::v24() {
 }
 
-void Unk_0057f6d0(void) {
+void EdClassInterface::v25() {
 }
 
-void __stdcall Unk_0057f6e0(i32 a, i32 b) {
+void EdClassInterface::SerialiseObject(EdStream &stream, void *object) {
 }
 
-i32 __stdcall Unk_0057f6f0(i32 a) {
+i32 EdClassInterface::v29(i32 a) {
     return 0;
 }
 
-void Unk_0057f700(void) {
+void EdClassInterface::v30() {
 }
 
-// Classes of unknown name with an empty virtual destructor (vtable 0x86805c);
-// only their scalar deleting destructors are in the exe. Constructing one
-// emits its vtable and with it the destructor annotated below.
-struct Unk0057f710Obj {
-    virtual ~Unk0057f710Obj() {
-    }
-};
-
-struct ChainOwner {
-    void Unlink(char *arg, i32 unused);
-};
-
-extern ChainOwner *g_chain_owner;
-
-struct ChainPool : ChainOwnerB {
-    // Release() with a constant size, as inlined into the class deletes.
-    __forceinline void Free(void *p, i32 size) {
-        if (p != NULL) {
-            Unlink((char *)p, size);
-            i32 index = (size - 1) / 32;
-            ((ChainNodeB *)p)->next = bucket[index];
-            bucket[index] = (ChainNodeB *)p;
-            count++;
-            bucket_count[index]++;
-        }
-    }
-};
-
-// Constructing it emits the vtable, and with it the deleting destructor.
-Unk0057f710Obj *Unk0057f710ObjMake() {
-    return new Unk0057f710Obj;
+void EdRef::operator delete(void *memory) {
+    g_unk02a1220c->FreePool(memory, 0x40, false);
 }
-
-char *Unk_0057f730(i32 size) {
-    return g_unk02a1220c->Alloc(size, 1, (i32) "EdRef", 0);
-}
-
-void ChainPush(void *p) {
-    ((ChainPool *)g_unk02a1220c)->Free(p, 0x40);
-}
-
-extern void *g_unk_vtbl_0083402c[];
-
-struct Unk0057f830 {
-    void **vtbl;
-    i32 f4;
-    i32 f8;
-    char data[0x80];
-    Unk0057f830 *Init();
-};
 
 i32 Unk_0057f790(void) {
     return 0;
@@ -556,39 +432,24 @@ i32 Unk_0057f820(void) {
     return 0;
 }
 
-Unk0057f830 *Unk0057f830::Init() {
-    f4 = 0;
-    vtbl = g_unk_vtbl_0083402c;
-    memset(data, 0, 0x80);
-    return this;
+RTLHelper::RTLHelper() {
+    memset(tables, 0, sizeof(tables));
 }
 
-void Unk_0057f860(void) {
+void RTLHelper::v15() {
 }
 
-struct Unk0057f870 {
+struct Unk0057f870 : EdClassInterface {
     virtual ~Unk0057f870();
 };
 
 Unk0057f870::~Unk0057f870() {
 }
 
-struct Unk005896c0Base {
-    i32 f0;
-
-    Unk005896c0Base() : f0(0) {
-    }
-};
-
-struct Unk0057f880 : Unk005896c0Base {
-    virtual void V() = 0;
-    Unk0057f880();
-};
-
-Unk0057f880::Unk0057f880() {
+FogHelper::FogHelper() {
 }
 
-struct Unk0057f890 {
+struct Unk0057f890 : EdClassInterface {
     virtual ~Unk0057f890();
 };
 
@@ -596,7 +457,7 @@ Unk0057f890::~Unk0057f890() {
 }
 
 EdRefRTL::EdRefRTL(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *control)
-    : EdRefConstruct(type_name, member_name, offset, member_size, member_attributes, control, 0) {
+    : EdRef(type_name, member_name, offset, member_size, member_attributes, control, 0) {
 }
 
 void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32, i16 *) {
@@ -667,102 +528,70 @@ void EdRefRTL::SetMemberData(void *object, i32 requested_type, void *data, i32, 
             break;
     }
 }
-struct Unk00773400Obj;
-extern Unk00773400Obj theRegistry;
+struct EdRegistry;
+extern EdRegistry theRegistry;
 
 struct EdRegistry {
     u32 *AddTable1cEntry(u32 a, u32 *prev, u32 b, char *name);
+    void DestroyObject(EdClassInterface *object_interface, void *object, i32 index, i32 flags);
 };
 
-struct Unk00773840Table {
-    void FUN_00773840(EdRef *member);
+struct EdClass {
+    void AddType(EdRef *member);
 };
 
 void __fastcall FUN_0057fae0(u32 *prev) {
-    Unk00773840Table *table = (Unk00773840Table *)((EdRegistry *)&theRegistry)->AddTable1cEntry((u32) "Light", prev, 0x8400000, "_rtl");
-    table->FUN_00773840(new EdRefRTL("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
-    table->FUN_00773840(new EdRefConstruct("Char", "LEDFile", 0x80, 0, 0x10000100, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Char", "Platform", 0x81, 0, 0x200, 0, 0));
-    table->FUN_00773840(new EdRefRTL("Int", "Type", 0x80000004, 0, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Colour3", "Hi Col", 0x24, 0, 0, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Colour3", "Lo Col", 0x30, 0, 0, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Float", "Multiplier", 0x6c, 0, 0, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Float", "High Time", 0x44, 0, 0, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Float", "High Rand", 0x48, 0, 0, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Float", "Low Time", 0x4c, 0, 0, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Float", "Low Rand", 0x50, 0, 0, 0, 0));
-    table->FUN_00773840(new EdRefRTL("VuMtx", "Pos/Rot", 0x80000003, 0, 0x18, 0));
-    table->FUN_00773840(new EdRefRTL("Float", "Inner", 0x80000009, 0, 0, 0));
-    table->FUN_00773840(new EdRefRTL("Float", "Outer", 0x8000000a, 0, 0, 0));
-    table->FUN_00773840(new EdRefRTL("Int", "Associate IDs", 0x8000000b, 0, 0, 0));
-    table->FUN_00773840(new EdRefRTL("Int", "Exclude IDs", 0x8000000c, 0, 0, 0));
-    table->FUN_00773840(new EdRefRTL("Int", "User ID", 0x8000000d, 0, 0, 0));
-    table->FUN_00773840(new EdRefRTL("Int", "Group ID", 0x8000000e, 0, 0, 0));
-    table->FUN_00773840(new EdRefRTL("Int", "Modifier Id", 0x8000000f, 0, 0, 0));
-    table->FUN_00773840(new EdRefRTL("Int", "Cast Shadows", 0x80000006, 0, 0, 0));
-    table->FUN_00773840(new EdRefRTL("Int", "Specular", 0x80000007, 0, 0, 0));
-    table->FUN_00773840(new EdRefRTL("Int", "Specular Only", 0x80000008, 0, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Float", "Spot Cosine", 0x84, 0, 0, 0, 0));
+    EdClass *table = (EdClass *)theRegistry.AddTable1cEntry((u32) "Light", prev, 0x8400000, "_rtl");
+    table->AddType(new EdRefRTL("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
+    table->AddType(new EdRef("Char", "LEDFile", 0x80, 0, 0x10000100, 0, 0));
+    table->AddType(new EdRef("Char", "Platform", 0x81, 0, 0x200, 0, 0));
+    table->AddType(new EdRefRTL("Int", "Type", 0x80000004, 0, 0, 0));
+    table->AddType(new EdRef("Colour3", "Hi Col", 0x24, 0, 0, 0, 0));
+    table->AddType(new EdRef("Colour3", "Lo Col", 0x30, 0, 0, 0, 0));
+    table->AddType(new EdRef("Float", "Multiplier", 0x6c, 0, 0, 0, 0));
+    table->AddType(new EdRef("Float", "High Time", 0x44, 0, 0, 0, 0));
+    table->AddType(new EdRef("Float", "High Rand", 0x48, 0, 0, 0, 0));
+    table->AddType(new EdRef("Float", "Low Time", 0x4c, 0, 0, 0, 0));
+    table->AddType(new EdRef("Float", "Low Rand", 0x50, 0, 0, 0, 0));
+    table->AddType(new EdRefRTL("VuMtx", "Pos/Rot", 0x80000003, 0, 0x18, 0));
+    table->AddType(new EdRefRTL("Float", "Inner", 0x80000009, 0, 0, 0));
+    table->AddType(new EdRefRTL("Float", "Outer", 0x8000000a, 0, 0, 0));
+    table->AddType(new EdRefRTL("Int", "Associate IDs", 0x8000000b, 0, 0, 0));
+    table->AddType(new EdRefRTL("Int", "Exclude IDs", 0x8000000c, 0, 0, 0));
+    table->AddType(new EdRefRTL("Int", "User ID", 0x8000000d, 0, 0, 0));
+    table->AddType(new EdRefRTL("Int", "Group ID", 0x8000000e, 0, 0, 0));
+    table->AddType(new EdRefRTL("Int", "Modifier Id", 0x8000000f, 0, 0, 0));
+    table->AddType(new EdRefRTL("Int", "Cast Shadows", 0x80000006, 0, 0, 0));
+    table->AddType(new EdRefRTL("Int", "Specular", 0x80000007, 0, 0, 0));
+    table->AddType(new EdRefRTL("Int", "Specular Only", 0x80000008, 0, 0, 0));
+    table->AddType(new EdRef("Float", "Spot Cosine", 0x84, 0, 0, 0, 0));
 }
 
-struct Counter00580400 {
-    i32 pad0[3];
-    char *tables[0x20];
-
-    i32 Count(void);
-    char *FindNext(char *prev);
-};
-
-struct ChainOwner3 : ChainOwner {
-    i32 Measure(char *arg, i32 n);
-
-    void Drop(char *t) {
-        Unlink(t, 0x6fc0);
-        i32 r = Measure(t, 0x6fc0);
-        if (r > *(i32 *)((char *)this + 4)) {
-            *(i32 *)((char *)this + 4) = r;
-        }
-    }
-};
-
-struct Counter005803a0 : Counter00580400 {
-    void Release();
-};
-
-struct Counter00580320 : Counter00580400 {
-    char *Get(i32 i);
-    void Free(i32 i);
-};
-
-char *Counter00580320::Get(i32 i) {
+char *RTLHelper::Get(i32 i) {
     if (tables[i] == 0) {
-        tables[i] = g_unk02a1220c->Alloc(0x6fac, 1, (i32) "c:\\projects\\indy_branch\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
+        tables[i] = g_unk02a1220c->_AllocPool(0x6fac, 1, "c:\\projects\\indy_branch\\gameapi\\rtl\\rtleditor.cpp", 0x16d);
         *(i32 *)(tables[i] + 0x4f84) = 0;
     }
     return tables[i];
 }
 
-void Counter00580320::Free(i32 i) {
+void RTLHelper::Free(i32 i) {
     if (tables[i] != 0) {
-        g_unk02a1220c->Release((ChainNodeB *)tables[i], 0x6fac, 0);
+        g_unk02a1220c->FreePool(tables[i], 0x6fac, false);
         tables[i] = 0;
     }
 }
 
-void Counter005803a0::Release() {
-    char **p = tables;
-    i32 i = 0x20;
-    do {
-        char *t = *p;
-        if (t) {
-            ((ChainOwner3 *)g_chain_owner)->Drop(t);
-            *p = 0;
+void RTLHelper::ClearScene() {
+    for (i32 i = 0; i < 0x20; i++) {
+        if (tables[i] != 0) {
+            g_unk02a1220c->FreePool(tables[i], 0x6fac, false);
+            tables[i] = 0;
         }
-        p++;
-    } while (--i != 0);
+    }
 }
 
-i32 Counter00580400::Count(void) {
+i32 RTLHelper::GetObjectCount() {
     i32 n = 0;
     for (i32 i = 0; i < 0x20; i++) {
         char *p = tables[i];
@@ -779,7 +608,8 @@ i32 Counter00580400::Count(void) {
     return n;
 }
 
-char *Counter00580400::FindNext(char *prev) {
+void *RTLHelper::GetNextObject(void *current) {
+    char *prev = (char *)current;
     if (!prev) {
         for (i32 i = 0; i < 0x20; i++) {
             char *t = tables[i];
@@ -816,20 +646,7 @@ char *Counter00580400::FindNext(char *prev) {
     return 0;
 }
 
-struct Unk00773400Obj {
-    void FUN_00773400(void *a, char *b, i32 c, i32 d);
-};
-
-extern char g_unk0093253c[];
-extern char g_unk009324b0[];
-
-struct Counter00580550 {
-    i32 pad0[3];
-    char *tables[0x20];
-    void Flush(i32 pi);
-};
-
-void Counter00580550::Flush(i32 pi) {
+void RTLHelper::ClearLevel(i32 pi) {
     char *p = tables[pi];
     if (p != 0) {
         i32 j = 0;
@@ -837,7 +654,7 @@ void Counter00580550::Flush(i32 pi) {
         i32 *b = (i32 *)(p + 0x5c);
         for (; j < 0x80; j++, b = (i32 *)((char *)b + 0x8c), a += 0x8c) {
             if (*(char *)b != 0) {
-                theRegistry.FUN_00773400(g_unk009324b0, a, 0, 0);
+                theRegistry.DestroyObject(&theRTLHelper, a, 0, 0);
                 j--;
                 b = (i32 *)((char *)b - 0x8c);
                 a -= 0x8c;
@@ -846,20 +663,20 @@ void Counter00580550::Flush(i32 pi) {
     }
 }
 
-void __stdcall Unk_005805b0(i32 a, i32 b) {
+void RTLHelper::Unk58(i32 a, i32 b) {
 }
 
-void __stdcall Unk_005805c0(i32 a, i32 b) {
+void RTLHelper::GeneratePoints(i32 a, i32 b) {
 }
 
-void Unk_005805d0(void) {
+void RTLHelper::v24() {
 }
 
-void Unk_005805e0(void) {
+void RTLHelper::v25() {
 }
 
 EdRefFog::EdRefFog(char *type_name, char *member_name, i32 offset, i32 member_size, i32 member_attributes, EdControl *control)
-    : EdRefConstruct(type_name, member_name, offset, member_size, member_attributes, control, 0) {
+    : EdRef(type_name, member_name, offset, member_size, member_attributes, control, 0) {
 }
 
 void EdRefFog::GetMemberData(void *object, i32 requested_type, void *data, i32) {
@@ -952,31 +769,31 @@ void EdRefFog::SetMemberData(void *object, i32 requested_type, void *data, i32, 
 }
 
 void __fastcall FUN_00580a40(u32 *prev) {
-    Unk00773840Table *table = (Unk00773840Table *)((EdRegistry *)&theRegistry)->AddTable1cEntry((u32) "Fog", prev, 0x8400000, "_rtl");
-    table->FUN_00773840(new EdRefFog("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
-    table->FUN_00773840(new EdRefConstruct("Char", "LEDFile", 0x38, 0, 0x10000100, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Char", "Platform", 0x39, 0, 0x200, 0, 0));
-    table->FUN_00773840(new EdRefFog("Colour3", "Fog Colour", 0x80000003, 0, 0, 0));
-    table->FUN_00773840(new EdRefFog("Float", "Fog Alpha", 0x80000004, 0, 0x10000000, 0));
-    table->FUN_00773840(new EdRefConstruct("Float", "Fog Density", 0x2c, 0, 0, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Float", "Fog Start", 0, 0, 0, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Float", "Fog End", 4, 0, 0, 0, 0));
-    table->FUN_00773840(new EdRefFog("Colour3", "Haze Colour", 0x80000005, 0, 0, 0));
-    table->FUN_00773840(new EdRefFog("Float", "Haze Density", 0x80000006, 0, 0x10000000, 0));
-    table->FUN_00773840(new EdRefFog("Float", "Blur Density", 0x80000007, 0, 0, 0));
-    table->FUN_00773840(new EdRefFog("Float", "DOF F-Stop", 0x80000008, 0, 0, 0));
-    table->FUN_00773840(new EdRefConstruct("Float", "Range", 0x1c, 0, 0, 0, 0));
-    table->FUN_00773840(new EdRefFog("VuVec", "Position", 0x80000009, 0, 8, 0));
+    EdClass *table = (EdClass *)theRegistry.AddTable1cEntry((u32) "Fog", prev, 0x8400000, "_rtl");
+    table->AddType(new EdRefFog("String", "Name", 0x80000002, 0x40, 0x10000002, 0));
+    table->AddType(new EdRef("Char", "LEDFile", 0x38, 0, 0x10000100, 0, 0));
+    table->AddType(new EdRef("Char", "Platform", 0x39, 0, 0x200, 0, 0));
+    table->AddType(new EdRefFog("Colour3", "Fog Colour", 0x80000003, 0, 0, 0));
+    table->AddType(new EdRefFog("Float", "Fog Alpha", 0x80000004, 0, 0x10000000, 0));
+    table->AddType(new EdRef("Float", "Fog Density", 0x2c, 0, 0, 0, 0));
+    table->AddType(new EdRef("Float", "Fog Start", 0, 0, 0, 0, 0));
+    table->AddType(new EdRef("Float", "Fog End", 4, 0, 0, 0, 0));
+    table->AddType(new EdRefFog("Colour3", "Haze Colour", 0x80000005, 0, 0, 0));
+    table->AddType(new EdRefFog("Float", "Haze Density", 0x80000006, 0, 0x10000000, 0));
+    table->AddType(new EdRefFog("Float", "Blur Density", 0x80000007, 0, 0, 0));
+    table->AddType(new EdRefFog("Float", "DOF F-Stop", 0x80000008, 0, 0, 0));
+    table->AddType(new EdRef("Float", "Range", 0x1c, 0, 0, 0, 0));
+    table->AddType(new EdRefFog("VuVec", "Position", 0x80000009, 0, 8, 0));
 }
 
-void Unk_00580f70(void) {
+void FogHelper::ClearScene() {
 }
 
-i32 FUN_00580f80(void) {
+i32 FogHelper::GetObjectCount() {
     i32 n = 0;
     i32 i;
     for (i = 0; i < 32; i++) {
-        char *p = g_unk009324bc[i];
+        char *p = theRTLHelper.tables[i];
         if (p != 0) {
             i32 j;
             char *q = p + 0x4664;
@@ -991,12 +808,13 @@ i32 FUN_00580f80(void) {
     return n;
 }
 
-char *__stdcall FUN_00580fe0(char *item) {
+void *FogHelper::GetNextObject(void *current) {
+    char *item = (char *)current;
     i32 i;
     i32 j;
     if (item == 0) {
         for (i = 0; i < 32; i++) {
-            char *p = g_unk009324bc[i];
+            char *p = theRTLHelper.tables[i];
             if (p != 0) {
                 for (j = 0; j < 32; j++) {
                     if (*(i32 *)(p + 0x4618 + j * 0x4c) != 0) {
@@ -1008,17 +826,17 @@ char *__stdcall FUN_00580fe0(char *item) {
         return 0;
     }
     {
-        if (g_unk009324bc[item[0x38]] == 0) {
+        if (theRTLHelper.tables[item[0x38]] == 0) {
             return 0;
         }
         i = item[0x38];
-        char *p = g_unk009324bc[i];
+        char *p = theRTLHelper.tables[i];
         if (p == 0) {
             return 0;
         }
         j = (item - p - 0x4604) / 0x4c + 1;
         for (; i < 32; i++) {
-            p = g_unk009324bc[i];
+            p = theRTLHelper.tables[i];
             if (p != 0) {
                 for (; j < 32; j++) {
                     if (*(i32 *)(p + 0x4618 + j * 0x4c) != 0) {
@@ -1032,15 +850,15 @@ char *__stdcall FUN_00580fe0(char *item) {
     }
 }
 
-void __stdcall FUN_005810c0(i32 pi) {
-    char *p = g_unk009324bc[pi];
+void FogHelper::ClearLevel(i32 pi) {
+    char *p = theRTLHelper.tables[pi];
     if (p != 0) {
         i32 j = 0;
         char *a = p + 0x4604;
         i32 *b = (i32 *)(p + 0x4618);
         for (; j < 32; j++, b = (i32 *)((char *)b + 0x4c), a += 0x4c) {
             if (*b != 0) {
-                theRegistry.FUN_00773400(g_unk0093253c, a, 0, 0);
+                theRegistry.DestroyObject(&theFogHelper, a, 0, 0);
                 j--;
                 b = (i32 *)((char *)b - 0x4c);
                 a -= 0x4c;
@@ -2323,8 +2141,6 @@ struct RtlSrchView {
     u32 pad5[(0x2ec - 0x2dc) / 4];
 };
 
-extern char DAT_lb1x0086841c[];
-
 void rtlResetEx(void *a, i32 b);
 
 static void FUN_00582d70(RTL_SET *set, RTL_DATA *data, NUVEC *position, NUMTX *view, NUMTX *projection, i32 identity, i32 spots, i32 mode);
@@ -2661,7 +2477,7 @@ static void FUN_005839f0(RtlSrchView *data) {
 
 void rtlApplySetScale(void *a, RtlSrchView *p, void *c, i32 d, void *e, f32 f, i32 g) {
     RtlSrchView buf;
-    NuTimeBarSlotBegin(0, 6, DAT_lb1x0086841c);
+    NuTimeBarSlotBegin(0, 6, "RTL srch");
     if (p == 0) {
         p = &buf;
         rtlResetEx(p, 1);
@@ -2686,7 +2502,7 @@ void rtlApplySetScale(void *a, RtlSrchView *p, void *c, i32 d, void *e, f32 f, i
 
 void FUN_00583d00(void *a, RtlSrchView *p, NUMTX *d, NUMTX *e, void *mtx, void *identity, f32 scale, i32 h) {
     RtlSrchView buf;
-    NuTimeBarSlotBegin(0, 6, DAT_lb1x0086841c);
+    NuTimeBarSlotBegin(0, 6, "RTL srch");
     if (p == 0) {
         p = &buf;
         rtlResetEx(p, 1);
@@ -3146,16 +2962,6 @@ void edrtlCalculateBurnoutEx(BURN_SET *set, BURN_PARAMETERS *parameters, NUVEC *
     edrtlCalculateBurnout(set, &parameters->threshold, &parameters->intensity, &parameters->dispersion, camera_position, frame_time);
 }
 
-struct Unk00584fa0 : Unk0057f710Obj {
-    virtual ~Unk00584fa0() {
-    }
-};
-
-struct Unk00584fc0 : Unk0057f710Obj {
-    virtual ~Unk00584fc0() {
-    }
-};
-
 extern "C" void EdFileSetMedia(i32 media);
 
 extern "C" i32 EdFileOpen(char *filepath, i32 mode);
@@ -3323,16 +3129,6 @@ struct Unklb1x0058f050 {
     void CopyFromGlobal();
     void CopyFromGlobal2();
 };
-
-// Constructing it emits the vtable, and with it the deleting destructor.
-Unk00584fa0 *Unk00584fa0Make() {
-    return new Unk00584fa0;
-}
-
-// Constructing it emits the vtable, and with it the deleting destructor.
-Unk00584fc0 *Unk00584fc0Make() {
-    return new Unk00584fc0;
-}
 
 void EdRefRTL::GetMemberData(void *object, i32 requested_type, void *data, i32) {
     RTL_LIGHT_VIEW *light = static_cast<RTL_LIGHT_VIEW *>(object);

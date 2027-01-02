@@ -59,7 +59,8 @@ D3DVIEWPORT9 g_nutex_viewport;
 
 // NuPostFilterGen's inline members (saga NuPostFilterGen.h), emitted in this
 // TU in class order.
-struct NuPostFilterGen {
+class NuPostFilterGen {
+  public:
     NuPostFilterGen() : enabled(false) {
     }
 

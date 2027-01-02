@@ -26,12 +26,8 @@ struct NuPostFilter {
                         nushaderprogram_s *program);
     static void blur7x7(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
                         nushaderprogram_s *program);
-
-    static nushaderprogram_s *blurSM1Program;
 };
 
-void Unk006d7af0(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
-                 nushaderprogram_s *program);  // shader model 2 path
 extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
 extern nushaderprogram_s *g_unk029f3aa4;       // blur program
 extern u8 g_unk00920825;
@@ -75,29 +71,6 @@ struct NuDeferredFilter {
     nueffecttex_s *tex14; // 0x14
     nueffecttex_s *tex18; // 0x18
 };
-
-void NuPostFilter::blur7x7(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
-                           nushaderprogram_s *program) {
-    if (PCDeviceHardwareVertexProcessingPC >= 2) {
-        Unk006d7af0(src, src_level, dst, dst_level, a, b, c, scale, program);
-    } else {
-        blurSM1(src, src_level, dst, dst_level, a, b, c, scale, blurSM1Program);
-    }
-}
-
-class Unk6d2200Gen {
-  public:
-    ~Unk6d2200Gen();
-    Unk6d2200Gen *ScalarDelete(u32 flags);
-};
-
-Unk6d2200Gen *Unk6d2200Gen::ScalarDelete(u32 flags) {
-    this->~Unk6d2200Gen();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
 
 void NuMainFilter::render() {
     if (g_unk00920825) {

@@ -563,25 +563,7 @@ i32 NuEffectTexGetLevels(nueffecttex_s *tex); // NuEffectTexGetLevels
 
 void PCGraphicsDestroyRenderTexture(nueffecttex_s *tex); // releases the effect texture
 
-struct NuPostFilterGen {
-    NuPostFilterGen();
-
-    virtual ~NuPostFilterGen() {
-    }
-
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void initTextureResources(i32 width, i32 height);
-    virtual void destroyTextureResources();
-    virtual void render();
-    virtual void reset();
-    virtual void resetAll();
-    virtual bool isEnabled();
-    void releaseAllResources();
-
-    bool enabled; // 0x04
-    i32 program;  // 0x08
-};
+#include "nupostfilter_gen_unk.h"
 struct nushaderprogram_s;
 struct UnkRenderTexFilter;
 struct UnkGraphicsRenderTexture;
@@ -603,7 +585,8 @@ struct NU_POST_DOF_PARAMETERS {
     i32 bias;          // 0x14
 };
 
-struct NuMainFilterGen : NuPostFilterGen {
+class NuMainFilterGen : public NuPostFilter {
+  public:
     void SetFilterEnabled(i32 filter, bool enable);
     void SetDofParameters(const NU_POST_DOF_PARAMETERS *parameters);
     void SetBloomParameters(Unk006fe5bloom *parameters);
@@ -615,7 +598,8 @@ struct NuMainFilterGen : NuPostFilterGen {
     void preprocessBlurTextures(nueffecttex_s *color, UnkRenderTexFilter *normal);
     void preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth);
 
-    // +8 (program) .. +0x18: the dof / motion blur shader variants
+    i32 program; // 0x08
+    // 0x0c .. 0x18: the dof / motion blur shader variants
     Unk006d5db0Shaders *program0c;
     Unk006d5db0Shaders *program10;
     Unk006d5db0Shaders *program14;
@@ -653,14 +637,6 @@ struct NuMainFilterGen : NuPostFilterGen {
     f32 unk128;                        // 0x128
     f32 unk12c;                        // 0x12c
     i32 unk130;                        // 0x130
-};
-
-struct NuPostFilter : NuPostFilterGen {
-    NuPostFilter();
-    static void copy(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, nushaderprogram_s *program,
-                     nueffecttex_s *extra);
-    static void blur7x7(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
-                        nushaderprogram_s *program);
 };
 
 struct Unk_006d53e0_s {
@@ -757,9 +733,6 @@ i32 Unk_006d54a0_s::Unk_006d54a0(i32 i) {
 
 u8 Unk_006d54b0(void) {
     return 0;
-}
-
-NuPostFilterGen::NuPostFilterGen() : enabled(false) {
 }
 
 void NuPostFilterGen::releaseAllResources() {
@@ -1309,9 +1282,6 @@ extern nueffecttex_s *g_unk029ddcfc;
 
 nueffecttex_s *Unk_006d5e60(void) {
     return g_unk029ddcfc;
-}
-
-NuPostFilter::NuPostFilter() {
 }
 
 void NuMainFilterGen::initTextureResources(i32 width, i32 height) {
@@ -2212,11 +2182,16 @@ struct Unk_lb1x006ff0a0_s {
     void Set(i32 v);
 };
 
-struct Unk897c70Filter : NuPostFilterGen {
-    Unk897c70Filter();
+// Vtable 0x8696f8, more of its bodies are below.
+class NuCopyFilter : public NuPostFilter {
+  public:
+    NuCopyFilter();
     virtual void initResources();
     virtual void destroyResources();
     virtual void reset();
+    virtual void Unk24(i32 a);
+
+    i32 program; // 0x08
 };
 
 struct Unk_006d6940_s {
@@ -2229,7 +2204,7 @@ void Unk_006d6940_s::Set(u8 v) {
     value = v;
 }
 
-Unk897c70Filter::Unk897c70Filter() {
+NuCopyFilter::NuCopyFilter() {
 }
 
 void __fastcall Unk_006d6960(void **self) {
@@ -2416,7 +2391,7 @@ extern NuPostFilterGen *g_unk029f3e14;
 extern NuPostFilterGen *g_unk029f3e20;
 
 struct Unk006ff7c0Filter18 : NuPostFilterGen {
-    u8 pad0c[0x14 - 0xc];
+    u8 pad08[0x14 - 0x8];
     u8 f14; // 0x14
 };
 
@@ -3333,22 +3308,15 @@ void NuPostFilterGen::initResources() {
 void NuPostFilterGen::destroyResources() {
 }
 
-// Vtable 0x897c70, bodies in numainfilter_gen_unk.cpp.
-struct NuCopyFilter : NuPostFilterGen {
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void reset();
-    virtual void Unk24(i32 a);
-
-    i32 program; // 0x08
-};
-
 // from lb1 nu2api/nu3d/numainfilter_gen_unk.cpp
 void NuCopyFilter::initResources() {
 }
 
 // from lb1 nu2api/nu3d/numainfilter_gen_unk.cpp
 void NuCopyFilter::destroyResources() {
+}
+
+void NuCopyFilter::Unk24(i32 a) {
 }
 
 // from lb1 nu2api/nu3d/numainfilter_gen_unk.cpp

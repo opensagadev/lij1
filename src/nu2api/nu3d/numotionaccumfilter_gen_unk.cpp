@@ -4,6 +4,7 @@
 // nuprocesscolourfilter_gen.cpp anchor at 0x701e80; unproven.
 
 #include "lb1/nu2api/nucore/common.h"
+#include "nupostfilter_gen_unk.h"
 #include <string.h>
 struct nueffecttex_s;
 
@@ -11,27 +12,8 @@ extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels,
 
 void PCGraphicsDestroyRenderTexture(nueffecttex_s *tex); // releases the effect texture
 
-struct NuPostFilterGen {
-    NuPostFilterGen() : enabled(false) {
-    }
-
-    virtual ~NuPostFilterGen() {
-    }
-
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void initTextureResources(i32 width, i32 height);
-    virtual void destroyTextureResources();
-    virtual void render();
-    virtual void reset();
-    virtual void resetAll();
-    virtual bool isEnabled();
-
-    bool enabled; // 0x04
-    i32 program;  // 0x08
-};
-
-struct NuMotionAccumFilterGen : NuPostFilterGen {
+class NuMotionAccumFilterGen : public NuPostFilter {
+  public:
     NuMotionAccumFilterGen();
     virtual void initResources();
     virtual void destroyResources();
@@ -39,6 +21,7 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
     virtual void destroyTextureResources();
     virtual void render();
 
+    i32 program;                         // 0x08
     nueffecttex_s *accumulation_texture; // 0x0c
     i32 f10;                             // 0x10
     f32 blend;                           // 0x14

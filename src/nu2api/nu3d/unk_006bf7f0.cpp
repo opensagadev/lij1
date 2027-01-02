@@ -45,6 +45,11 @@ struct NuSpeedBlurFilter : NuPostFilterGen {
     virtual void destroyTextureResources();
 };
 
+struct NuProcessColourFilter : NuPostFilterGen {
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+};
+
 struct NuEdgeAAFilterGen : NuPostFilterGen {
     virtual void initTextureResources(i32 width, i32 height);
     virtual void destroyTextureResources();
@@ -500,19 +505,19 @@ void Unk6bf310Obj::FUN_006bf310(i32, i32) {
     }
 }
 
-void __stdcall Unk_006bf780(i32 a, i32 b) {
+void NuSpeedBlurFilter::initTextureResources(i32 width, i32 height) {
 }
 
-void Unk_006bf790(void) {
+void NuSpeedBlurFilter::destroyTextureResources() {
 }
 
 void __stdcall Unk_006bf7a0(int, int) {
 }
 
-void __stdcall Unk_006bf7c0(i32 a, i32 b) {
+void NuProcessColourFilter::initTextureResources(i32 width, i32 height) {
 }
 
-void Unk_006bf7d0(void) {
+void NuProcessColourFilter::destroyTextureResources() {
 }
 
 void __stdcall Unk_006bf7e0(int, int) {

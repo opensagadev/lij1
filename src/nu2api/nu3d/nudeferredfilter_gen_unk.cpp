@@ -105,7 +105,7 @@ void NuDeferredFilterGen::initResources() {
     resetAll();
 }
 
-void Unk_006df920(void) {
+void NuDeferredFilterGen::destroyResources() {
 }
 
 void PCGraphicsEffectTextureSetLowNibbles(nueffecttex_s *tex, i32 low, i32 high);

@@ -486,7 +486,7 @@ struct CustomiserInternal {
     void FUN_0064d020();
 };
 
-inline CustomiserInternal::CustomiserInternal() {
+inline CustomiserInternal::CustomiserInternal() : has_hair(1) {
     FUN_0064b430(0, 0xe);
     FUN_0064b430(1, 0xe);
     swapped = 0;

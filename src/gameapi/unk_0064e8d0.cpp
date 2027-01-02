@@ -97,19 +97,19 @@ class ThingManager {
     char pad[0x114];
 };
 
-class SfxThingManager : public ThingManager {
+class GameThingManager : public ThingManager {
   public:
-    SfxThingManager();
-    virtual ~SfxThingManager();
+    GameThingManager();
+    virtual ~GameThingManager();
 };
 
-extern SfxThingManager *g_sfxThingManager;
+extern GameThingManager *g_sfxThingManager;
 
-inline SfxThingManager::SfxThingManager() {
+inline GameThingManager::GameThingManager() {
     g_sfxThingManager = this;
 }
 
-inline SfxThingManager::~SfxThingManager() {
+inline GameThingManager::~GameThingManager() {
     g_sfxThingManager = 0;
 }
 

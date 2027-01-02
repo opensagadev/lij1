@@ -2,6 +2,7 @@
 // nu2api/nu3d, file unknown: HLSLShaderBuilder (RTTI vtable 0x86f85c; Mac
 // HLSLShaderBuilder::*), buildHeader overloads.
 
+#include "nu2api/nu3d/shader_builder_unk.h"
 #include "lb1/nu2api/nu2api_types.h"
 #include "lb1/nu2api/nucore/numem.h"
 #include <stdio.h>
@@ -410,39 +411,14 @@ bool ShaderMtlFilterView::LacksVariantAndLayerFlag12() const {
 }
 struct nushadermtldesc_s;
 
-class PreInterpretor {
-  public:
-    void addSymbol(char const *name, char const *value, bool constant);
-
-    u8 pad0[0xa64];
-    i32 profile; // 0xa64, shader model: 1 = 1.1, 2 = 2.0, 3 = 2.x, 4 = 3.0
-};
 struct ShaderParserNode;
-struct VirtualStackAllocator;
 
-class ShaderCompilerBufferAllocator {
-  public:
-    void Resize(i32 size);
-
-    char *GetData() {
-        return buffer;
+inline void ShaderCompilerBufferAllocator::SetLength(i32 new_length) {
+    if (capacity < new_length) {
+        Resize(new_length);
     }
-
-    void Clear() {
-        length = 0;
-    }
-
-    void SetLength(i32 new_length) {
-        if (capacity < new_length) {
-            Resize(new_length);
-        }
-        length = new_length;
-    }
-
-    char *buffer; // 0x0
-    i32 length;   // 0x4
-    i32 capacity; // 0x8
-};
+    length = new_length;
+}
 
 class ShaderCompilerParser { // size 0x45c
   public:
@@ -471,52 +447,9 @@ bool ShaderNextDirectory(const char *list, i32 *position, char *entry);
 static void Unk_00671e80(...) {
 }
 
-class ShaderBuilderGen {
-  public:
-    u8 pad4[0x100];
-    char include_directories[0x100]; // 0x104
-    u8 pad204[4];
-    ShaderParserNode *parsed_source; // 0x208
-    u8 pad20c[0xca0 - 0x20c];
-    ShaderCompilerBufferAllocator source_buffer; // 0xca0
-    u8 padcac[0xcb0 - 0xcac];
-    u8 parser_memory[4]; // 0xcb0
-
-    bool LoadFile(const char *name);
-
-    ShaderParserNode *ParseFile(const char *filename, ShaderCompilerBufferAllocator *input, i32 offset, VirtualStackAllocator *memory);
-    virtual void Vfn0();
-    virtual void Vfn1();
-    virtual void Vfn2();
-    virtual void Vfn3();
-    virtual void Vfn4();
-    // MSVC lays overloaded virtuals out in reverse: desc is slot 5, filter 6.
-    virtual void buildHeader(ShaderMtlDescFilter const *filter, PreInterpretor &interp);
-    virtual void buildHeader(nushadermtldesc_s const *desc, PreInterpretor &interp);
-};
-
-class HLSLShaderBuilder : public ShaderBuilderGen {
-  public:
-    void FUN_006725e0(ShaderMtlDescFilter const *filter, PreInterpretor &interp); // ShaderBuilderGen::buildHeader, not written yet
-    // MSVC lays overloaded virtuals out in reverse: desc is slot 5, filter 6.
-    virtual void buildHeader(ShaderMtlDescFilter const *filter, PreInterpretor &interp);
-    virtual void buildHeader(nushadermtldesc_s const *desc, PreInterpretor &interp);
-};
-
-class ShaderBuildView {
-  public:
-    void *compile(void *a, void *b, void *c, i32 flags, void *d);
-    char pad0[0x208];
-    void *result;
-    char pad20c[0xca0 - 0x20c];
-    char buf_ca0[0x10];
-    char buf_cb0[4];
-    bool compileInto(void *a, void *b);
-};
-
-bool ShaderBuildView::compileInto(void *a, void *b) {
-    result = compile(a, b, buf_ca0, 0xf000, buf_cb0);
-    return result != 0;
+bool ShaderBuilderGen::compileInto(const char *src, i32 len) {
+    parsed_source = loadShaderGraphFromString(src, len, &source_buffer, 0xf000, &parser_memory);
+    return parsed_source != 0;
 }
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -561,7 +494,7 @@ ShaderParserNode *ShaderBuilderGen::ParseFile(const char *filename, ShaderCompil
 
 // from lb1 nu2api/nu3d/unk_0069c7f0.cpp
 bool ShaderBuilderGen::LoadFile(const char *name) {
-    parsed_source = ParseFile(name, &source_buffer, 0xf000, (VirtualStackAllocator *)&parser_memory);
+    parsed_source = ParseFile(name, &source_buffer, 0xf000, &parser_memory);
     return parsed_source != NULL;
 }
 struct ShaderBlob;
@@ -615,7 +548,7 @@ void HLSLShaderBuilder::buildHeader(nushadermtldesc_s const *desc, PreInterpreto
 }
 
 void HLSLShaderBuilder::buildHeader(ShaderMtlDescFilter const *filter, PreInterpretor &interp) {
-    FUN_006725e0(filter, interp);
+    ShaderBuilderGen::buildHeader(filter, interp);
     interp.addSymbol("BUILD_VERTEX_SHADER", 0, false);
     interp.addSymbol("BUILD_PIXEL_SHADER", 0, false);
     interp.addSymbol("HLSL_LANGUAGE", 0, false);
