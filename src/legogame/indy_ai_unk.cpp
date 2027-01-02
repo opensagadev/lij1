@@ -362,6 +362,51 @@ struct Flags004a0b20 {
     u32 high : 17;
 };
 
+struct Packet00411d90;
+i32 Ledge_AttachPoint(void *a, void *b, f32 *pos, f32 *dir, f32 *c, i32 *out, i32 *d, i32 *e, i32 f);
+i32 Ledge_AttachTo(struct Unk5e1230Obj *obj, u32 a, nuvec_s *pos, u16 angle);
+extern "C" nuvec_s v000;
+extern "C" nuvec_s plr_lastpos;
+void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 b, f32 time);
+
+i32 FUN_004a08e0(GameObject_s *o) {
+    char *object = (char *)o;
+    i32 ready = 0;
+    nuvec_s *pos;
+    if (UAT(object, 0x418, char *) != 0) {
+        if (UAT(object, 0x152a, i8) == 10) {
+            pos = (nuvec_s *)(UAT(object, 0x418, char *) + 4);
+            ready = 1;
+        }
+    } else {
+        if (UAT(object, 4, Packet00411d90 *)->connection->traversal_flags[UAT(object, 4, Packet00411d90 *)->direction] &
+            UAT(object, 4, Packet00411d90 *)->capabilities & 0x800) {
+            Packet00411d90 *packet = UAT(object, 4, Packet00411d90 *);
+            pos = &packet->path->nodes[packet->connection->node_indices[packet->direction == 0]].position;
+            ready = 1;
+        }
+    }
+    if (!ready) {
+        return 0;
+    }
+    UAT(UAT(object, 0x360, char *), 0x5c, nuvec_s) = *pos;
+    UAT(object, 0x98, nuvec_s) = UAT(UAT(object, 0x360, char *), 0x5c, nuvec_s);
+    UAT(object, 0x80, nuvec_s) = UAT(UAT(object, 0x360, char *), 0x5c, nuvec_s);
+    plr_lastpos = UAT(object, 0x80, nuvec_s);
+    UAT(object, 0x8c, nuvec_s) = UAT(object, 0x80, nuvec_s);
+    UAT(object, 0x68, nuvec_s) = v000;
+    if (UAT(object, 0x1530, char *) != 0) {
+        GameObjectSetCanUse(o, UAT(UAT(object, 0x1530, char *), 4 + (UAT(object, 0x3f0, u8) == 0) * 4, void *), 6, 0, 1.0f);
+    }
+    nuvec_s start = UAT(object, 0x80, nuvec_s);
+    i32 angle;
+    i32 hit = Ledge_AttachPoint(object, WORLD, &start.x, 0, 0, &angle, 0, 0, 0);
+    if (hit != 0) {
+        Ledge_AttachTo((struct Unk5e1230Obj *)object, hit, &start, angle);
+    }
+    return 1;
+}
+
 // from lb1 batman/unk_004117f0.cpp
 i32 FUN_004a0b20(void *system, void *arg, GameObject_s *object) {
     AIPACKET_s *packet = (AIPACKET_s *)arg;
@@ -580,6 +625,96 @@ i32 FUN_004a1790(void *system, void *packet, GameObject_s *object) {
     if (UAT(owner, 0x9c5, i8) != 0) {
         UAT(UAT(owner, 0x1114, char *), 8, u32) |= g_unk00933128;
         UAT(owner, 0x1370, u32) |= 0x4000;
+    }
+    return 1;
+}
+
+extern f32 g_unk009142a4;
+
+i32 FUN_004a1930(void *system, void *packet, GameObject_s *object) {
+    char *owner = UAT(object, 0, char *);
+    char *helper = UAT(owner, 0x1530, char *);
+    char *target = UAT(helper, 4, char *);
+    if (g_unk00933c5c != -1 &&
+        (UAT(owner, 0x9c5, i8) == g_unk00933c5c || UAT(owner, 0x9c5, i8) == g_unk00933c60 || UAT(owner, 0x9c5, i8) == g_unk00933c64) &&
+        UAT(owner, 0x9a8, char *) == target) {
+        GameObjectSetCanUse((GameObject_s *)owner, target, 1, 0x32, 0.0f);
+        UAT(owner, 0x394, nuvec_s) = UAT(owner, 0x5c, nuvec_s);
+        UAT(owner, 0x3a0, f32) = 0.0f;
+        if (UAT(owner, 0x464, i32) == UAT(owner, 0x3ec, i32)) {
+            f32 dy = UAT(owner, 0x44c, f32) - UAT(owner, 0x60, f32);
+            if (dy > g_unk009142a4) {
+                UAT(owner, 0x151a, u8) = 1;
+            } else if (dy < -g_unk009142a4) {
+                UAT(owner, 0x151a, u8) = 2;
+            }
+            UAT(owner, 0x152b, u8) = 0x32;
+            return 1;
+        }
+        if (UAT(owner, 0x152b, u8) != 0) {
+            UAT(owner, 0x152b, u8)--;
+            if (UAT(owner, 0x152b, u8) == 0 || (UAT(owner, 0x46e, u8) & 1)) {
+                ClearSpecialMove((UnkAIResetView *)owner);
+                return 0;
+            }
+        } else {
+            f32 dy = UAT(UAT(owner, 0x1530, char *), 0x10, f32) + UAT(UAT(owner, 0x418, char *), 8, f32) - UAT(owner, 0x60, f32);
+            i32 move = 1;
+            if (dy > g_unk009142a4) {
+                UAT(owner, 0x151a, u8) = 1;
+                move = 0;
+                if (UAT(owner, 0x97c, f32) <= 0.0f) {
+                    move = 1;
+                }
+            } else if (dy < -g_unk009142a4) {
+                UAT(owner, 0x151a, u8) = 2;
+                move = 0;
+                if (UAT(owner, 0x128c, u32) & 0x200) {
+                    move = 1;
+                }
+            }
+            if (move || (UAT(target, 0x1e, u8) & 8)) {
+                UAT(owner, 0x394, nuvec_s) = UAT(owner, 0x5c, nuvec_s);
+                UAT(owner, 0x3a0, f32) = 0.0f;
+                SetSpecialMove((UnkAIResetView *)owner, UAT(owner, 0x418, u32), UAT(owner, 0x1538, u32), 7);
+            }
+        }
+        return 1;
+    }
+    ClearSpecialMove((UnkAIResetView *)owner);
+    return 0;
+}
+
+extern f32 g_unk009142a8;
+extern "C" f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+
+i32 FUN_004a1b80(void *system, void *packet, GameObject_s *object) {
+    char *owner = UAT(object, 0, char *);
+    char *target = UAT(UAT(owner, 0x1530, char *), 4, char *);
+    GameObjectSetCanUse((GameObject_s *)owner, target, 1, 0x32, 0.0f);
+    UAT(owner, 0x394, nuvec_s) = UAT(UAT(owner, 0x418, char *), 4, nuvec_s);
+    UAT(owner, 0x3a0, f32) = 0.0f;
+    if (UAT(owner, 0x9c5, i8) == 0) {
+        SetSpecialMove((UnkAIResetView *)owner, UAT(owner, 0x418, u32), 0, 0);
+        GameObjectSetCanUse((GameObject_s *)owner, 0, 0, 0, 0.0f);
+    } else if (g_unk00933c5c != -1 &&
+               (UAT(owner, 0x9c5, i8) == g_unk00933c5c || UAT(owner, 0x9c5, i8) == g_unk00933c60 ||
+                UAT(owner, 0x9c5, i8) == g_unk00933c64) &&
+               UAT(owner, 0x9a8, char *) == target) {
+        if (UAT(target, 0x4c, f32) == 0.0f) {
+            UAT(UAT(owner, 0x1114, char *), 8, u32) |= g_unk00933128;
+            UAT(object, 0x25e, u16) |= 0x4000;
+        } else {
+            f32 distance = NuVecXZDistSqr(&UAT(UAT(owner, 0x418, char *), 4, nuvec_s), &UAT(owner, 0x5c, nuvec_s), 0);
+            if (distance < g_unk009142a8 * g_unk009142a8) {
+                UAT(UAT(owner, 0x1114, char *), 8, u32) |= g_unk00933128;
+                UAT(object, 0x25e, u16) |= 0x4000;
+                UAT(owner, 0x1370, u32) |= 0x4000;
+            }
+        }
+    } else {
+        ClearSpecialMove((UnkAIResetView *)owner);
+        return 0;
     }
     return 1;
 }

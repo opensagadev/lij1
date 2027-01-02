@@ -120,27 +120,27 @@ void FUN_004b7740(void) {
                 SuperCarrySlots[i].blowup = NULL;
                 SuperCarrySlots[i].active = 0;
             }
-            if (*(u8 *)(object + 0x9c5) == 0x66 && *(u8 *)(object + 0x9c3) == 0 &&
-                *(char **)(object + 0x9a8) == SuperCarrySlots[i].blowup) {
-                SuperCarrySlots[i].active = 0;
-            } else {
+            NULISTLNK *link = NULL;
+            i32 found = 0;
+            if (!(*(u8 *)(object + 0x9c5) == 0x66 && *(u8 *)(object + 0x9c3) == 0 &&
+                  *(char **)(object + 0x9a8) == SuperCarrySlots[i].blowup)) {
                 NULISTHDR *list = (NULISTHDR *)(object + 0xb00);
-                NULISTLNK *link;
                 for (link = NuLinkedListGetHead(list); link != NULL; link = NuLinkedListGetNext(list, link)) {
                     if (FUN_005d1dd0((Unk5edc20World *)WORLD, (u32 *)((char *)link + 0xc)) == SuperCarrySlots[i].blowup) {
+                        found = 1;
                         break;
                     }
                 }
-                if (link == NULL && SuperCarrySlots[i].blowup != NULL && (*(u32 *)(SuperCarrySlots[i].blowup + 0xa0) & 0x20000000) == 0 &&
+                if (!found && SuperCarrySlots[i].blowup != NULL && (*(u32 *)(SuperCarrySlots[i].blowup + 0xa0) & 0x20000000) == 0 &&
                     (*(u8 *)(SuperCarrySlots[i].blowup + 0x11f) & 0x20) != 0) {
                     Blowup_Reset((GIZMOBLOWUP_s *)SuperCarrySlots[i].blowup);
                     *(f32 *)(SuperCarrySlots[i].blowup + 0xd8) = 0.0f;
                     *(u32 *)(SuperCarrySlots[i].blowup + 0xa0) |= 0x800000;
                     SuperCarry_Start((GameObject_s *)SuperCarrySlots[i].object, (GIZMOBLOWUP_s *)SuperCarrySlots[i].blowup, 1);
                 }
-                if (link == NULL) {
-                    SuperCarrySlots[i].active = 0;
-                }
+            }
+            if (link == NULL) {
+                SuperCarrySlots[i].active = 0;
             }
         }
     }

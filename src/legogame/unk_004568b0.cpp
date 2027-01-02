@@ -141,7 +141,7 @@ struct Unk00456e10World {
 };
 
 // from lb1 legogame/aiactions_unk.cpp
-Unk00456e10Item *FindSpawnZipUp(char *name) {
+static Unk00456e10Item *FindSpawnZipUp(char *name) {
     i32 index;
     Unk00456e10Item *zipup = ((Unk00456e10World *)WORLD)->items;
     for (index = 0; index < ((Unk00456e10World *)WORLD)->count; ++index, ++zipup) {
@@ -150,6 +150,14 @@ Unk00456e10Item *FindSpawnZipUp(char *name) {
         }
     }
     return 0;
+}
+
+Unk00456e10Item *Unk_InlineUser_00456e10(char *name) {
+    Unk00456e10Item *zipup = FindSpawnZipUp(name);
+    if (zipup == NULL) {
+        zipup = FindSpawnZipUp(name);
+    }
+    return zipup;
 }
 
 extern u8 (*LevelCharacterTypeIDFn)(char *name);

@@ -912,7 +912,7 @@ struct GameObject_s {
     CABLE_s *cable157c; // 0x14e0
     u32 flags1580;      // 0x14e4, 4 = can shoot off screen
     u32 u1584;          // 0x14e8, AddGameObject: 1
-    u8 pad14ec[0x14f0 - 0x14ec];
+    u32 extra_layers;   // 0x14ec
     i32 shadow_joint_mask;
     u32 u14f4;
     i16 terrain_contact_mask;

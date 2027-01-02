@@ -8,12 +8,18 @@
 #include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/nutrig.h"
+#include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/nu2api/numath/nuvec_api.h"
 #include "lb1/legogame/game_types.h"
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/nu2api/numath/nurand.h"
 #include <stddef.h>
 #include <string.h>
+#include "lb1/nu2api/nucore/numem.h"
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 struct AiAlertObj;
 
 // TCS layout, from saga-pc AIPACKET
@@ -498,7 +504,87 @@ struct GameAIWorld {
 
 extern "C" i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
 
-static GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name) {
+f32 Unk_InlineUser_00448230(f32 f) {
+    return NuFabs(f);
+}
+
+f32 Unk_InlineUser_00448250(f32 a, f32 b) {
+    return NuFdiv(a, b);
+}
+
+f32 Unk_InlineUser_004482a0(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+f32 Unk_InlineUser_00448360(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+void Unk_InlineUser_00448380(f32 *v) {
+    NuVecZeroInline(v);
+}
+
+extern i32 g_unk0090d674;
+extern i32 g_unk0090d678;
+extern i32 StartupGameFlag0;
+extern i32 g_unk009b5598;
+extern struct AREADATA_s *g_unk009c3bbc;
+extern u16 g_unk00908a1c;
+extern u16 g_unk00908a20;
+extern u16 g_unk00908788;
+extern u16 g_unk00908738;
+extern u16 g_unk0090873c;
+extern u16 g_unk00908740;
+extern u16 g_unk00908744;
+extern i16 g_unk00908748;
+extern u16 g_unk0090874c;
+i32 APICharacterLoaded(i32 id);
+
+// from lb1 legogame/aiactions_unk.cpp
+u16 GetGenericGoon(i32 second, i32 random) {
+    if (second != 0) {
+        if (g_unk0090d674 != -1) {
+            return g_unk0090d674;
+        }
+    } else if (g_unk0090d678 != -1) {
+        return g_unk0090d678;
+    }
+    if (StartupGameFlag0 != 0) {
+        if (WORLD->area != NULL && WORLD->area == g_unk009c3bbc) {
+            return g_unk00908a20;
+        }
+        return g_unk00908a1c;
+    }
+    if (g_unk009b5598 != 0) {
+        if ((WORLD->area->flags & 0x8000) && g_unk00908788 != 0xffff && APICharacterLoaded((i16)g_unk00908788)) {
+            return g_unk00908788;
+        }
+        if (second != 0) {
+            if (g_unk0090873c != 0xffff && APICharacterLoaded((i16)g_unk0090873c)) {
+                return g_unk0090873c;
+            }
+            if (g_unk00908744 != 0xffff && APICharacterLoaded((i16)g_unk00908744)) {
+                return g_unk00908744;
+            }
+            if (g_unk0090874c != 0xffff && APICharacterLoaded((i16)g_unk0090874c)) {
+                return g_unk0090874c;
+            }
+        } else {
+            if (g_unk00908738 != 0xffff && APICharacterLoaded((i16)g_unk00908738)) {
+                return g_unk00908738;
+            }
+            if (g_unk00908740 != 0xffff && APICharacterLoaded((i16)g_unk00908740)) {
+                return g_unk00908740;
+            }
+            if (g_unk00908748 != -1 && APICharacterLoaded(g_unk00908748)) {
+                return g_unk00908748;
+            }
+        }
+    }
+    return 0xffff;
+}
+
+GameObject_s *GetNamedGameObject(AISYS_s *sys, char *name) {
     Unk_AIPacketObj *api;
     if (GetNamedAPIObjectFn && (api = GetNamedAPIObjectFn(sys, name))) {
         return api->obj;
@@ -526,7 +612,7 @@ struct AILOCATOR {
 extern "C" f32 debug_condition = 0;
 
 // from lb1 legogame/aiconditions_unk.cpp
-i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center, f32 radius_squared, f32 *distance_squared);
+extern "C" i32 LineIntersectSphere(nuvec_s *origin, nuvec_s *direction, nuvec_s *center, f32 radius_squared, f32 *distance_squared);
 
 // from lb1 legogame/aiconditions_unk.cpp
 static i32 PartyMemberInWay(GameObject_s *object, GameObject_s *opponent) {
@@ -563,7 +649,73 @@ static i32 PartyMemberInWay(GameObject_s *object, GameObject_s *opponent) {
     return 0;
 }
 
-i32 Unk_InlineUser_004485d0(GameObject_s *a, GameObject_s *b, GameObject_s *c);
+i32 Unk_InlineUser_004485d0(GameObject_s *a, GameObject_s *b, GameObject_s *c) {
+    return PartyMemberInWay(a, b) + PartyMemberInWay(a, c);
+}
+
+extern "C" i16 NuPortalWhichRoom(nugscn_s *scene, nuvec_s *position);
+extern "C" i32 qrand(void);
+
+// from saga-pc legogame/gameaiscript.cpp
+extern "C" AILOCATOR *LocalGetRandomLocator(AILOCATOR **locators, i32 count, f32 clip_radius, NUVEC *position, f32 max_distance,
+                                            i32 outside_camera, f32 max_delta_y, f32 min_delta_y) {
+    i32 candidate_count;
+    i32 i;
+    i32 selected;
+    struct AILOCATOR *result;
+    i32 candidates[64];
+    candidate_count = 0;
+    result = NULL;
+    if (count > 64) {
+        count = 64;
+    }
+    for (i = 0; i < count; ++i) {
+        u8 valid;
+        if (locators[i] == NULL) {
+            continue;
+        }
+        valid = 0;
+        if (outside_camera != 0) {
+            if (NuCameraClipTestSphere(&locators[i]->position, 0.0f, &numtx_identity) == 0) {
+                valid = 1;
+            }
+        } else {
+            valid = 1;
+            if (clip_radius > 0.0f) {
+                if (NuCameraClipTestSphere(&locators[i]->position, clip_radius, &numtx_identity) == 0) {
+                    const i16 room = NuPortalWhichRoom(WORLD->scn140, &locators[i]->position);
+                    valid = 0;
+                    if (room >= 0 && WORLD->p2ad8[room] == 0) {
+                        valid = 1;
+                    }
+                }
+            }
+        }
+        if (valid != 0) {
+            if (max_distance == 1000000000.0f) {
+                candidates[candidate_count++] = i;
+            } else {
+                NUVEC delta;
+                f32 distance = NuVecDistSqr(position, &locators[i]->position, &delta);
+                if (min_delta_y != 1000000000.0f && delta.y < min_delta_y) {
+                    continue;
+                }
+                if (max_delta_y != 1000000000.0f && max_delta_y < delta.y) {
+                    continue;
+                }
+                if (distance < max_distance * max_distance) {
+                    candidates[candidate_count++] = i;
+                }
+            }
+        }
+    }
+    if (candidate_count != 0) {
+        selected = candidates[qrand() / (65535 / candidate_count + 1)];
+        result = locators[selected];
+        locators[selected] = NULL;
+    }
+    return result;
+}
 
 static AILOCATOR *LocalGetNearestLocator(AILOCATOR **locators, i32 count, f32 clip_radius, nuvec_s *position, f32 max_distance,
                                          i32 outside_camera, f32 max_delta_y, f32 min_delta_y) {

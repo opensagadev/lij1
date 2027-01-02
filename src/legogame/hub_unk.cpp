@@ -150,6 +150,17 @@ i32 FUN_00491a10(void) {
     return 0;
 }
 
+static inline i32 Hub_IsFlagSetAndIdle(void) {
+    return g_unk0099561c == 0 && g_unk00915eb0 != 0;
+}
+
+i32 FUN_00491a40(void) {
+    if (!Hub_IsFlagSetAndIdle()) {
+        return 0;
+    }
+    return 1;
+}
+
 extern i32 g_unk0099561c;
 extern i32 g_unk00915eb0;
 
@@ -1615,6 +1626,10 @@ class WorldMapBase {
 
     i32 IsActive() {
         return mode == 1 || mode == 2 || alpha > 0.0f;
+    }
+
+    i32 IsPaused() {
+        return i3d8 != 0 || (mode == 2 && fade_mode == 2);
     }
 };
 
@@ -5316,6 +5331,142 @@ void Hub_DrawPanel(WORLDINFO_s *world) {
                     }
                     Hub_DrawImportantBrick(0x100, 0.0f, HubEpisodeSubtitleY, HubStatsTime, count, UAT(buildit, 0x6c, u8));
                 }
+            }
+        }
+    }
+}
+
+extern f32 g_unk00ac16a0;
+extern f32 g_unk00ace848[2];
+extern u16 g_unk00ace830[2];
+extern nuvec_s v000;
+extern f32 g_unk_00acc8cc;
+extern u8 g_unk00acc8b5;
+
+void FUN_0049ef90(menu_s *menu) {
+    i32 down = 0;
+    i32 up = 0;
+    i32 cancel = 0;
+    i32 select = 0;
+    i32 i = 0;
+    if (g_unk00ac16a0 > 0.0f) {
+        return;
+    }
+    g_unk009c2748 += g_unk00ad33c0.IsPaused() ? 0.0f : FRAMETIME;
+    if (g_unk0099561c == 0 && g_unk00915eb0 != 0) {
+        nuvec_s stick[2];
+        f32 x;
+        f32 y;
+        y = x = 0.0f;
+        for (; i < 2; i++) {
+            if (cancel != 0 || select != 0) {
+                break;
+            }
+            if (MissionPacket[i] != 0) {
+                if (GamePad[i].buttons_pressed & g_unk00933178) {
+                    select = 1;
+                } else if (GamePad[i].buttons_pressed & g_unk0093317c) {
+                    cancel = 1;
+                } else {
+                    stick[i] = v000;
+                    if (g_unk00ace848[i] > 0.0f) {
+                        stick[i].x = stick[i].y = 0.0f;
+                        stick[i].z = g_unk00ace848[i] / *(f32 *)(*(char **)(*(char **)((char *)Player[i] + 0x54) + 0x24) + 0x58);
+                        NuVecRotateY(&stick[i], &stick[i], g_unk00ace830[i]);
+                    }
+                    if (GamePad[i].buttons_held & GAMEPAD_DUP) {
+                        y += 1.0f;
+                    } else if (GamePad[i].buttons_held & GAMEPAD_DDOWN) {
+                        y -= 1.0f;
+                    } else {
+                        y += stick[i].z;
+                    }
+                    if (GamePad[i].buttons_held & g_unk00933148) {
+                        x -= 1.0f;
+                    } else if (GamePad[i].buttons_held & g_unk0093314c) {
+                        x += 1.0f;
+                    } else {
+                        x += stick[i].x;
+                    }
+                }
+            }
+        }
+        if (!(x < 1.0f)) {
+            x = 1.0f;
+        } else if (!(x > -1.0f)) {
+            x = -1.0f;
+        }
+        if (!(y < 1.0f)) {
+            y = 1.0f;
+        } else if (!(y > -1.0f)) {
+            y = -1.0f;
+        }
+        ((Unk_00491a70_s *)&g_unk00ad33c0)->SetF6d4(y);
+        ((Unk_00491a70_s *)&g_unk00ad33c0)->SetF6d8(x);
+        if (select != 0) {
+            WMAREA_s *area = g_unk00ad33c0.FUN_00646850();
+            if (area != NULL) {
+                g_unk00ad33c0.FUN_006468a0();
+                GameAudio_PlaySfx(0x39, NULL, 0, 0);
+                last_hub_area = area->id;
+                hub_new_level = area->level_index;
+                HubAreaTime = 0.0f;
+                HubEpisodeTime = 0.0f;
+                NewMenuBatte(0x11, -1, -1);
+            }
+        } else if (cancel != 0) {
+            if (g_unk00ad33c0.mode == 2) {
+                g_unk00ad33c0.FUN_00648220(1);
+            }
+            GameAudio_PlaySfx(0x3a, NULL, 0, 0);
+            MenuReset();
+            g_unk_00acc8cc = 1.0f;
+            g_unk00acc8b5 = 1;
+        }
+    } else {
+        EDATA_s *level = (EDATA_s *)g_unk00ace858->level;
+        i32 last = level->regular_areas - 1;
+        for (; i < 2; i++) {
+            if (select != 0 || cancel != 0) {
+                break;
+            }
+            if (MissionPacket[i] != 0) {
+                if (GamePad[i].buttons_pressed & g_unk00933178) {
+                    select = 1;
+                } else if (GamePad[i].buttons_pressed & g_unk0093317c) {
+                    cancel = 1;
+                } else if ((GamePad[i].left_pressed & GAMEPAD_DUP) || (GamePad[i].buttons_pressed & GAMEPAD_DUP)) {
+                    up = 1;
+                } else if ((GamePad[i].left_pressed & GAMEPAD_DDOWN) || (GamePad[i].buttons_pressed & GAMEPAD_DDOWN)) {
+                    down = 1;
+                }
+            }
+        }
+        if (select != 0) {
+            GameAudio_PlaySfx(0x39, NULL, 0, 0);
+            last_hub_area = ((EDATA_s *)g_unk00ace858->level)->area_ids[g_unk00ace858->selected];
+            hub_new_level = *(i16 *)(ADataList + last_hub_area * 0xac + 0x60);
+            HubAreaTime = 0.0f;
+            HubEpisodeTime = 0.0f;
+            NewMenuBatte(0x11, -1, -1);
+        } else if (cancel != 0) {
+            GameAudio_PlaySfx(0x3a, NULL, 0, 0);
+            MenuReset();
+            g_unk_00acc8cc = 1.0f;
+            g_unk00acc8b5 = 1;
+        } else {
+            const i32 previous = g_unk00ace858->selected;
+            if (up != 0) {
+                if (g_unk00ace858->selected > 0) {
+                    g_unk00ace858->selected--;
+                }
+            } else if (down != 0) {
+                if (previous < last && *(u8 *)((char *)&Game + level->area_ids[previous + 1] * 16 + 0x782e) != 0) {
+                    g_unk00ace858->selected++;
+                }
+            }
+            if (g_unk00ace858->selected != previous) {
+                GameAudio_PlaySfx(0x38, NULL, 0, 0);
             }
         }
     }
