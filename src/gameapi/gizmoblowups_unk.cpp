@@ -653,6 +653,169 @@ void UpdateMidPos(GIZMOBLOWUP_s *blowup) {
     blowup->b16 = 0;
 }
 
+extern u32 PickupFlickerFrame;
+
+typedef struct BLOWUPPLUG_s {
+    u8 gap0[0x28 - 0x0];
+    i32 blowup_ix;
+    u8 gap2c[0x40 - 0x2c];
+} BLOWUPPLUG;
+
+typedef struct BLOWUPPLUGSYS_s {
+    BLOWUPPLUG *plugs; // 0x00
+    i32 count;         // 0x04
+} BLOWUPPLUGSYS;
+
+void GizBlowup_Respawn(GIZMOBLOWUP_s *blowup);
+void PushAway(nuvec_s *position, f32 radius, nuvec_s *minimum, nuvec_s *maximum, GameObject_s *object, GameObject_s *excluded, f32 speed,
+              u32 flags);
+numtx_s *NuSpecialGetInstanceMtx(nuhspecial_s *special);
+extern "C" f32 NuAnimEndFrameOld(void *anim);
+extern "C" void EvalAnim(nuhspecial_s *special, f32 time, numtx_s *matrix, i32 mode);
+i32 IsSfxLooping(i32 sfx);
+extern void AddVariableShotDebrisEffectTimed1(i32 effect, nuvec_s *position, i32 count, f32 time, i16 z_rotation, i16 y_rotation,
+                                              numtx_s *particle_orientation);
+extern void (*g_unklb1x00aca000)(i32, i32, void *, void *, f32, i32, i32);
+
+// from lb1 gameapi/gizmoblowups_unk.cpp
+void GizmoBlowupEarlyUpdate(void *world_ptr, void *unused, f32 dt) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    if (world == NULL) {
+        return;
+    }
+    GIZMOBLOWUP_s *blowup = world->gizmo_blowups;
+    if (blowup == NULL) {
+        return;
+    }
+    for (i32 i = 0; i < world->gizmo_blowup_count; i++, blowup++) {
+        if (blowup->blown_up && (blowup->flags & 0x30000000) == 0 && blowup->b122_5 &&
+            (blowup->respawn_timer > 0.0f || (blowup->sa8 & 5))) {
+            if (blowup->respawn_timer > 0.0f) {
+                blowup->respawn_timer -= FRAMETIME;
+            }
+            f32 limit = (blowup->type->b106 == -1 && !(blowup->sa8 & 1)) ? 2.0f : 1.0f;
+            i32 plugged = 0;
+            BLOWUPPLUGSYS *plugs = (BLOWUPPLUGSYS *)world->plug_sys;
+            if (plugs != NULL && plugs->plugs != NULL) {
+                BLOWUPPLUG *plug = plugs->plugs;
+                for (i32 j = 0; j < plugs->count; j++, plug++) {
+                    if (plug->blowup_ix != -1 && plug->blowup_ix < world->gizmo_blowup_count &&
+                        blowup == &world->gizmo_blowups[plug->blowup_ix]) {
+                        plugged = 1;
+                        break;
+                    }
+                }
+            }
+            if (blowup->respawn_timer <= limit && !plugged) {
+                blowup->visible = 1;
+                if (blowup->respawn_timer <= 0.0f) {
+                    GizBlowup_Respawn(blowup);
+                } else if (PickupFlickerFrame % 6 >= 3) {
+                    blowup->visible = 0;
+                }
+                f32 rx = (blowup->bounds_max.x - blowup->bounds_min.x) * 0.5f;
+                f32 rz = (blowup->bounds_max.z - blowup->bounds_min.z) * 0.5f;
+                if (rz > rx) {
+                    rx = rz;
+                }
+                PushAway(&blowup->mid_position, rx, &blowup->bounds_min, &blowup->bounds_max, NULL, NULL, 1.0f, 4);
+            }
+        }
+
+        NUINSTANIM_UNK *anim = (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&blowup->type->animated_special);
+        u32 activated = blowup->activated;
+        if (!((activated && !blowup->blown_up) || (blowup->flags & 0x20000))) {
+            if (!activated && anim != NULL && anim->playing) {
+                anim->playing = 0;
+            }
+        } else {
+            if (blowup->draw_flags & 0x400000) {
+                *(numtx_s *)blowup = *NuSpecialGetInstanceMtx(&blowup->type->animated_special);
+                blowup->b16 = 1;
+            }
+            if (blowup->sa8 != 0) {
+                blowup->b16 = 1;
+            }
+            if (blowup->b16) {
+                UpdateMidPos(blowup);
+            }
+            if (anim != NULL) {
+                f32 end_frame = NuAnimEndFrameOld(blowup->type->animated_special.scene->instance_animation_data[anim->anim_ix]);
+                if (blowup->b19) {
+                    if (!(blowup->type->b100 & 1) && ((blowup->type->animation_flags & 0x2000) || blowup->b22)) {
+                        blowup->type->animation_base_frame += FRAMETIME * 60.0f * anim->tfactor;
+                        blowup->b16 = 1;
+                        if (blowup->type->animation_base_frame >= end_frame) {
+                            if (anim->repeating) {
+                                blowup->type->animation_base_frame = 1.0f;
+                            } else {
+                                blowup->b24 = 1;
+                            }
+                        }
+                        blowup->type->b100 |= 1;
+                    }
+                    blowup->b16 = 1;
+                    blowup->fc8 += FRAMETIME * 60.0f * anim->tfactor;
+                    numtx_s m;
+                    EvalAnim(&blowup->type->animated_special, blowup->fc8, &m, 0);
+                    blowup->mid_position.x = blowup->position.x + m.m30;
+                    blowup->mid_position.y = blowup->position.y + m.m31;
+                    blowup->mid_position.z = blowup->position.z + m.m32;
+                    if (blowup->fc8 >= end_frame) {
+                        if (!anim->repeating) {
+                            blowup->fc8 = blowup->type->animation_start_frame;
+                            blowup->b24 = 1;
+                        } else {
+                            blowup->fc8 = 0.0f;
+                        }
+                    }
+                }
+            }
+            if (blowup->type->sfx1 != -1 && IsSfxLooping(blowup->type->sfx1) == 1) {
+                GameAudio_PlaySfxById(blowup->type->sfx1, &blowup->mid_position, 0, 0);
+            }
+            if (blowup->b18) {
+                if (blowup->fc0 > 0.0f) {
+                    if ((blowup->fc0 -= FRAMETIME) <= 0.0f) {
+                        if (anim == NULL || blowup->b19) {
+                            blowup->b24 = 1;
+                        } else {
+                            blowup->b19 = 1;
+                        }
+                        blowup->b18 = 0;
+                    }
+                }
+            } else if (blowup->flags & 0x20000) {
+                if (blowup->fc8 > 0.0f) {
+                    blowup->fc8 -= FRAMETIME;
+                } else {
+                    blowup->flags &= ~0x20000;
+                }
+            }
+            if (blowup->b24) {
+                GizmoBlowupBlowup(blowup, 1, -1, 1, NULL, 1);
+            }
+            for (i32 k = 7; k < 9; k++) {
+                if (blowup->type->particle_types[k] != -1) {
+                    AddVariableShotDebrisEffectTimed1(blowup->type->particle_types[k], &blowup->mid_position, 60, FRAMETIME, 0, 0, NULL);
+                }
+            }
+            if (g_unklb1x00aca000 != NULL && blowup->type->b106 != -1) {
+                PLAYERITEMTYPE_s *info = PlayerItemType_FindFromIx(blowup->type->b106);
+                if (info != NULL) {
+                    g_unklb1x00aca000(0, 0, blowup, info, 1000000000.0f, 0, i);
+                }
+                if ((info->flags & 0x20000000000ULL) && blowup->platform_id == -1) {
+                    f32 r = blowup->fb4 * 0.5f;
+                    PushAway(&blowup->mid_position, r, NULL, NULL, NULL, NULL, 3.0f, 5);
+                }
+            }
+            blowup->flags &= 0x7fffffff;
+            blowup->b122_7 = 0;
+        }
+    }
+}
+
 extern i32 g_unk00ad10a4;
 
 void GizBlowup_Respawn(GIZMOBLOWUP_s *blowup);

@@ -18,7 +18,6 @@ i32 g_unk00938e88 = 0;
 extern "C" f32 CreditsAlpha;
 extern "C" i32 CreditsFlag;
 static f32 Credits_Duration = 120.0f;
-static i32 CreditsThreeColumns = 1;
 
 struct CreditsType { // size 0x18
     const char *name;
@@ -286,18 +285,10 @@ void Credits_Load(WORLDINFO_s *world, variptr_u *buffer, variptr_u *end) {
                                 f32 x;
                                 i32 alignment;
                                 if (column == 0) {
-                                    if (CreditsThreeColumns != 0) {
-                                        x = -0.6f;
-                                        alignment = 1;
-                                    } else {
-                                        x = -0.85f;
-                                        alignment = 3;
-                                    }
+                                    x = -0.85f;
+                                    alignment = 3;
                                 } else if (column == 1) {
                                     x = 0.0f;
-                                    alignment = 1;
-                                } else if (CreditsThreeColumns != 0) {
-                                    x = 0.6f;
                                     alignment = 1;
                                 } else {
                                     x = 0.85f;

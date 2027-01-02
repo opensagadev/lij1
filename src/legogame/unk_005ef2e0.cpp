@@ -312,18 +312,85 @@ static i32 PushBlocks_Load(void *world_ptr, void *) {
     return 0;
 }
 
-void PushBlocks_PostLoad(void *world, void *unused);
-
-i32 pushblock_gizmotype_id;
-
-struct PushBlockPickView {
-    char pad0[0x4];
-    char *p4;
-    char pad8[0x100 - 8];
-    i16 platinst;
+struct PushBlockHatSlot {
+    u8 pad0[0x8];
+    nuhspecial_s special; // 0x08
+    u8 pad14[0x16 - 0x14];
+    u16 flags; // 0x16
 };
 
-i32 Pushblocks_BoltHitPlat(void *world_ptr, void *blocks_ptr, PushBlockPickView *ctx);
+struct PushBlockHatView {
+    u8 gap0[0x479c - 0x0];
+    PUSHBLOCK *pushblocks;
+    i32 pushblock_count;
+    u8 pad47a4[0x47e8 - 0x47a4];
+    PushBlockHatSlot *slots;
+    i32 slot_count;
+};
+
+// from lb1 legogame/unk_00608b00.cpp
+void PushBlocks_PostLoad(void *world_ptr, void *) {
+    PushBlockHatView *world = (PushBlockHatView *)world_ptr;
+    if (world->pushblocks != 0 && world->slots != 0) {
+        PUSHBLOCK *block = world->pushblocks;
+        for (i32 i = 0; i < world->pushblock_count; i++, block++) {
+            PushBlockHatSlot *slot = world->slots;
+            for (i32 j = 0; j < world->slot_count; j++, slot++) {
+                if (NuSpecialExistsFn(&slot->special) &&
+                    NuStrICmp(NuSpecialGetName(&block->special), NuSpecialGetName(&slot->special)) == 0) {
+                    slot->flags |= 1;
+                }
+            }
+        }
+    }
+}
+
+struct bolt_s {
+    u8 pad0[0x4];
+    GameObject_s *owner; // 0x04
+    u8 pad8[0x100 - 0x8];
+    i16 platinst; // 0x100
+};
+
+i32 Pushblocks_BoltHitPlat(void *world_ptr, void *blocks_ptr, bolt_s *bolt, u8 *) {
+    WORLDINFO_s *world = static_cast<WORLDINFO_s *>(world_ptr);
+    PUSHBLOCK *block = static_cast<PUSHBLOCK *>(blocks_ptr);
+    if (block != NULL) {
+        for (i32 index = 0; index < world->pushblock_count; ++index, ++block) {
+            if (!block->visible || !block->active || block->b25) {
+                continue;
+            }
+            i32 platform = FindPlatInst(NuSpecialGetInstanceix(&block->special));
+            if (platform == -1 || platform != bolt->platinst) {
+                continue;
+            }
+            if (bolt->owner != NULL) {
+                nuvec_s direction;
+                NuVecSub(&direction, &bolt->owner->v80, block->position);
+                if (direction.x == direction.z) {
+                    if (direction.x < 0.0f) {
+                        direction.x = -(static_cast<f64>(qrand()) * 0.000015259021893143654);
+                        direction.z = -(static_cast<f64>(qrand()) * 0.000015259021893143654);
+                    } else {
+                        direction.x = static_cast<f64>(qrand()) * 0.000015259021893143654;
+                        direction.z = static_cast<f64>(qrand()) * 0.000015259021893143654;
+                    }
+                }
+                if (PushblocksFabs(direction.x) > PushblocksFabs(direction.z)) {
+                    direction.z = 0.0f;
+                } else {
+                    direction.x = 0.0f;
+                }
+                NuVecNorm(&direction, &direction);
+                KnockPushBlock((PushBlockDirView *)block, &direction);
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+i32 pushblock_gizmotype_id;
 
 ADDGIZMOTYPE *PushBlocks_RegisterGizmo(i32 type_id) {
     static char *name = "PushBlocks";

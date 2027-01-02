@@ -2959,12 +2959,12 @@ void Bolt_Shoot(GameObject_s *object, i32 type_id, i32 fire_flags) {
                 locator = ((CHARACTERDATA *)object->p54)->game_character->weapon_shoot_locator[index];
                 if (locator == -1 || ((struct CHARACTERMODEL_s *)object->p50)->points_of_interest[locator] == NULL) {
                     locator = ((CHARACTERDATA *)object->p54)->game_character->weapon_locator[index];
-                }
-                if (locator == -1 || ((struct CHARACTERMODEL_s *)object->p50)->points_of_interest[locator] == NULL) {
-                    locator = ((CHARACTERDATA *)object->p54)->game_character->weapon_shoot_locator[0];
-                }
-                if (locator == -1 || ((struct CHARACTERMODEL_s *)object->p50)->points_of_interest[locator] == NULL) {
-                    locator = ((CHARACTERDATA *)object->p54)->game_character->weapon_locator[0];
+                    if (locator == -1 || ((struct CHARACTERMODEL_s *)object->p50)->points_of_interest[locator] == NULL) {
+                        locator = ((CHARACTERDATA *)object->p54)->game_character->weapon_shoot_locator[0];
+                        if (locator == -1 || ((struct CHARACTERMODEL_s *)object->p50)->points_of_interest[locator] == NULL) {
+                            locator = ((CHARACTERDATA *)object->p54)->game_character->weapon_locator[0];
+                        }
+                    }
                 }
                 if (locator == -1 || ((struct CHARACTERMODEL_s *)object->p50)->points_of_interest[locator] == NULL) {
                     continue;

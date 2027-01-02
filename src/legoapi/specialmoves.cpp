@@ -462,6 +462,40 @@ void FUN_0060c240(GameObject_s *obj) {
     }
 }
 
+extern "C" void FUN_00595c80(GameObject_s *obj);
+
+void FUN_0060c390(GameObject_s *o) {
+    GameObject_s *obj = o;
+    f32 frame = 0.0f;
+    nuvec_s velocity = obj->v80;
+    f32 x;
+    f32 z;
+    f32 *anim = AnimPlaying((ANIMPACKET *)obj->anim_packet, obj->animation_index, 1, 1);
+    if (anim != NULL) {
+        frame = *anim;
+        if (g_unk00ad08dc == 0 && frame > SpecialMoves->sfx_frame && SpecialMoves->sfx_frame != -1) {
+            FUN_00595c80(obj);
+            g_unk00ad08dc = 1;
+        }
+        i32 end = SpecialMoves[obj->special_move].end_attacker_trans;
+        if (end != -1 && frame >= end) {
+            frame = -1.0f;
+        }
+    }
+    if (frame > SpecialMoves[obj->special_move].start_attacker_trans) {
+        FUN_0060bb80(obj->special_move, &x, &z);
+        velocity.x = x * obj->anim_speed_mul;
+        velocity.z = z * obj->anim_speed_mul;
+        velocity.y = obj->v13a4.y;
+        NuVecRotateY(&obj->v13a4, &velocity, (u16)obj->facing_angle);
+    } else {
+        obj->v13a4.x = 0.0f;
+        obj->velocity.x = 0.0f;
+        obj->v13a4.z = 0.0f;
+        obj->velocity.z = 0.0f;
+    }
+}
+
 extern "C" f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 probe_height, i32 flags);
 f32 NuFmin(f32 a, f32 b);
 

@@ -214,26 +214,26 @@ void Unk_InlineUser_005f2670(f32 *dst, f32 *src) {
     NuMtxCopyInline_005f2670(dst, src);
 }
 
-// The matrix product leaves the fourth column alone.
-static void NuMtxMulInline(numtx_s *out, const numtx_s *a, const numtx_s *b) {
-    __declspec(align(16)) numtx_s m;
-    m.m00 = a->m00 * b->m00 + a->m01 * b->m10 + a->m02 * b->m20 + a->m03 * b->m30;
-    m.m01 = a->m00 * b->m01 + a->m01 * b->m11 + a->m02 * b->m21 + a->m03 * b->m31;
-    m.m02 = a->m00 * b->m02 + a->m01 * b->m12 + a->m02 * b->m22 + a->m03 * b->m32;
-    m.m03 = 0.0f;
-    m.m10 = a->m10 * b->m00 + a->m11 * b->m10 + a->m12 * b->m20 + a->m13 * b->m30;
-    m.m11 = a->m10 * b->m01 + a->m11 * b->m11 + a->m12 * b->m21 + a->m13 * b->m31;
-    m.m12 = a->m10 * b->m02 + a->m11 * b->m12 + a->m12 * b->m22 + a->m13 * b->m32;
-    m.m13 = 0.0f;
-    m.m20 = a->m20 * b->m00 + a->m21 * b->m10 + a->m22 * b->m20 + a->m23 * b->m30;
-    m.m21 = a->m20 * b->m01 + a->m21 * b->m11 + a->m22 * b->m21 + a->m23 * b->m31;
-    m.m22 = a->m20 * b->m02 + a->m21 * b->m12 + a->m22 * b->m22 + a->m23 * b->m32;
-    m.m23 = 0.0f;
-    m.m30 = a->m30 * b->m00 + a->m31 * b->m10 + a->m32 * b->m20 + a->m33 * b->m30;
-    m.m31 = a->m30 * b->m01 + a->m31 * b->m11 + a->m32 * b->m21 + a->m33 * b->m31;
-    m.m32 = a->m30 * b->m02 + a->m31 * b->m12 + a->m32 * b->m22 + a->m33 * b->m32;
-    m.m33 = 1.0f;
-    NuMtxCopyInline((f32 *)out, (f32 *)&m);
+// The last column is taken as 0, 0, 0, 1.
+static void NuMtxMulInline(f32 *dst, f32 *a, f32 *b) {
+    __declspec(align(16)) f32 t[16];
+    t[0] = (a[0] * b[0]) + a[1] * b[4] + a[2] * b[8] + a[3] * b[12];
+    t[1] = a[1] * b[5] + a[0] * b[1] + a[2] * b[9] + a[3] * b[13];
+    t[2] = a[1] * b[6] + a[0] * b[2] + a[2] * b[10] + a[3] * b[14];
+    t[3] = 0.0f;
+    t[4] = a[5] * b[4] + b[0] * a[4] + a[6] * b[8] + b[12] * a[7];
+    t[5] = a[5] * b[5] + a[4] * b[1] + a[6] * b[9] + b[13] * a[7];
+    t[6] = a[5] * b[6] + a[4] * b[2] + a[6] * b[10] + b[14] * a[7];
+    t[7] = 0.0f;
+    t[8] = a[9] * b[4] + b[0] * a[8] + a[10] * b[8] + a[11] * b[12];
+    t[9] = a[9] * b[5] + a[8] * b[1] + a[10] * b[9] + a[11] * b[13];
+    t[10] = a[9] * b[6] + a[8] * b[2] + a[10] * b[10] + a[11] * b[14];
+    t[11] = 0.0f;
+    t[12] = a[13] * b[4] + b[0] * a[12] + a[14] * b[8] + a[15] * b[12];
+    t[13] = a[13] * b[5] + a[12] * b[1] + a[14] * b[9] + a[15] * b[13];
+    t[14] = a[13] * b[6] + a[12] * b[2] + a[14] * b[10] + a[15] * b[14];
+    t[15] = 1.0f;
+    NuMtxCopyInline(dst, t);
 }
 
 static void NuMtxSetTranslationInline(f32 *m, f32 *v) {
@@ -410,16 +410,12 @@ void FUN_005f2b70(nuvec_s *position, nuvec_s *target) {
 extern "C" u8 *g_obj00909c84;
 extern u8 *g_unk00909c80;
 
-static i32 Unk_BytesDiffer005f2f20(const void *a, const void *b, u32 size) {
-    return memcmp(a, b, size) != 0;
-}
-
 // from lb1 gameapi/customiser_unk.cpp
 i32 Customiser::HasChangedSinceSave() {
     u8 *saved = g_obj00909c84;
     u8 *cur = g_unk00909c80;
     i32 changed = 0;
-    if (Unk_BytesDiffer005f2f20(cur, saved, 0x70) != 0 || Unk_BytesDiffer005f2f20(cur + 0x14, saved + 0x14, 0x20) != 0) {
+    if (memcmp(cur, saved, 0x70) != 0 || memcmp(cur + 0x14, saved + 0x14, 0x20) != 0) {
         changed = 1;
     }
     if (changed == 0 && (cur[0x34] != saved[0x34] || cur[0x6c] != saved[0x6c])) {
@@ -573,13 +569,13 @@ VuMtx_5f2990 &VuMtx_5f2990::operator=(const VuMtx_5f2990 &o) {
 }
 
 VuMtx_5f2990 &VuMtx_5f2990::operator*=(const VuMtx_5f2990 &o) {
-    NuMtxMulInline((numtx_s *)m, (numtx_s *)m, (numtx_s *)o.m);
+    NuMtxMulInline(m, m, (f32 *)o.m);
     return *this;
 }
 
 VuMtx_5f2990 VuMtx_5f2990::operator*(const VuMtx_5f2990 &o) const {
     VuMtx_5f2990 r;
-    NuMtxMulInline((numtx_s *)r.m, (numtx_s *)m, (numtx_s *)o.m);
+    NuMtxMulInline(r.m, (f32 *)m, (f32 *)o.m);
     return r;
 }
 

@@ -444,7 +444,6 @@ struct FadeSystem : FADEINFO_s {
 };
 
 extern FadeSystem FadeSys;
-int DivCeil(int a, int b);
 struct OPTIONSSAVE_s;
 extern OPTIONSSAVE_s *Game_OptionsSave;
 
@@ -462,6 +461,133 @@ extern struct TIMER_s g_unk00a90c38;
 struct Unk_GameObject1144;
 void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z, f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b,
                   i32 draw_icon, nuhspecial_s *special);
+
+extern i32 g_unk00ad174c;
+extern void (*g_unk00ad1750)(i16 *ids);
+extern i32 g_unk009361e8;
+extern i32 g_unk009361ec;
+extern i32 g_unk009361f0;
+void DrawCharIcon(i32 id, f32 x, f32 y, f32 z, f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  nuhspecial_s *special);
+
+// from lb1 gameapi/unk_0063fe80.cpp
+void Collection_Draw(Unk00640b80Collection *collection, f32 x, f32 y, f32 scale, APICHARACTERMODELLIST_s *models, f32 alpha,
+                     i32 hide_selected) {
+    f32 dx = g_unk00938604 * scale;
+    f32 dy = g_unk00938608 * scale;
+    f32 size = g_unk00938610 * scale;
+    i32 saved = g_unk00ad174c;
+    g_unk00ad174c = 0;
+    if (collection->list == NULL || FadeSys.fade > 0.0f) {
+        return;
+    }
+    i32 count = collection->count;
+    i32 columns = collection->columns;
+    if (columns <= 0 || count <= 0) {
+        return;
+    }
+    i32 rows = count / columns + 1;
+    if (Game_OptionsSave != 0 && ((char *)Game_OptionsSave)[0xb] != 0) {
+        dx = (f32)(1.3333333730697632 / (*(PC_DEVICE_BACKEND *)&g_d3dCoreGrab).GetActiveAspect() * dx);
+        size = (f32)(size * .875);
+    }
+    i32 found = 0;
+    i32 selected_x[2];
+    i32 selected_y[2];
+    selected_x[0] = selected_x[1] = -1;
+    selected_y[0] = selected_y[1] = -1;
+    if (models != 0 && g_unk00ad1750 != NULL) {
+        i16 ids[2] = {-1, -1};
+        g_unk00ad1750(ids);
+        if (ids[0] != -1 || ids[1] != -1) {
+            for (i32 row = 0; row < rows; ++row) {
+                for (i32 col = 0; col < columns; ++col) {
+                    if (found != 2 && row * columns + col < count) {
+                        i16 id = collection->list[row * columns + col].id;
+                        if (id == ids[0] || id == ids[1]) {
+                            selected_x[found] = col;
+                            selected_y[found] = row;
+                            ++found;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (alpha > 1.0f) {
+        alpha = 1.0f;
+    }
+    f32 py = (f32)(y - (rows - 1) * dy * .5);
+    f32 first_x = (f32)(x - (columns - 1) * dx * .5);
+    for (i32 row = 0; row < rows; ++row, py += dy) {
+        f32 px = first_x;
+        for (i32 col = 0; col < columns; ++col, px += dx) {
+            i32 index = row * columns + col;
+            if (index < count) {
+                i32 id = collection->list[index].id;
+                collection->list[index].grid_x = px;
+                collection->list[index].grid_y = py;
+                if (!(alpha <= 0.0f)) {
+                    i32 frame = g_unk009361e8;
+                    f32 opacity = 1.0f;
+                    i32 model_index;
+                    if (models != 0 && InModelList(models, id, &model_index) != 0) {
+                        if (hide_selected != 0) {
+                            continue;
+                        }
+                        i32 other_model = 0;
+                        if (model_index == 0) {
+                            frame = g_unk009361f0;
+                        } else if (model_index == 1) {
+                            frame = g_unk009361ec;
+                        } else {
+                            other_model = 1;
+                        }
+                        if (other_model != 0) {
+                            opacity = .25f;
+                        } else {
+                            opacity = (f32)(NuSinApprox((i32)(g_unk00a90c38.time_elapsed_mod_seconds * 65536.0)) * .125 + .375);
+                        }
+                    }
+                    if (Collection_Got(id) == 0 || saved != 0) {
+                        opacity = (f32)(opacity * .25);
+                        id = -1;
+                    }
+                    opacity *= alpha;
+                    if (opacity > 0.0f) {
+                        u32 neighbours = 0;
+                        for (i32 i = 0; i < 2; ++i) {
+                            if (selected_x[i] != -1 && selected_y[i] != -1) {
+                                if (col == selected_x[i] && (row == selected_y[i] - 1 || row == selected_y[i] + 1)) {
+                                    neighbours |= 1;
+                                } else if (row == selected_y[i] && (col == selected_x[i] - 1 || col == selected_x[i] + 1)) {
+                                    neighbours |= 1;
+                                } else if ((col == selected_x[i] - 1 && row == selected_y[i] - 1) ||
+                                           (col == selected_x[i] - 1 && row == selected_y[i] + 1) ||
+                                           (col == selected_x[i] + 1 && row == selected_y[i] - 1) ||
+                                           (col == selected_x[i] + 1 && row == selected_y[i] + 1)) {
+                                    neighbours |= 2;
+                                } else if (col == selected_x[i] && (row == selected_y[i] - 2 || row == selected_y[i] + 2)) {
+                                    neighbours |= 4;
+                                } else if (row == selected_y[i] && (col == selected_x[i] - 2 || col == selected_x[i] + 2)) {
+                                    neighbours |= 4;
+                                }
+                            }
+                        }
+                        if ((neighbours & 1) != 0) {
+                            opacity = (f32)(opacity * .3330000042915344);
+                        } else if ((neighbours & 2) != 0) {
+                            opacity = (f32)(opacity * .5);
+                        } else if ((neighbours & 4) != 0) {
+                            opacity = (f32)(opacity * .6660000085830688);
+                        }
+                        DrawCharIcon(id, px, py, .002f, size, frame, opacity, opacity, 1, 0);
+                    }
+                }
+            }
+        }
+    }
+}
 
 typedef struct GIZMOPICKUP { // size 0x2c
     char name[8];            // 0x00

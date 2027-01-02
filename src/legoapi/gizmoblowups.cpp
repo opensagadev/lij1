@@ -498,6 +498,177 @@ extern "C" struct GIZMOBLOWUP *GizmoBlowUpOpponent(struct gameobject_s *game_obj
     return (GIZMOBLOWUP *)nearest;
 }
 
+struct bolt_s {
+    struct BoltTypeKw_s *type;  // 0x00
+    struct GameObject_s *owner; // 0x04
+    NUMTX orientation;          // 0x08
+    NUMTX effect_orientation;   // 0x48
+    NUVEC position;             // 0x88
+    NUVEC previous_position;    // 0x94
+    NUVEC velocity;             // 0xa0
+    NUVEC direction;            // 0xac
+    NUVEC ray_end;              // 0xb8
+    f32 scale;                  // 0xc4
+    f32 time;                   // 0xc8
+    f32 speed;                  // 0xcc
+    f32 lifetime;               // 0xd0
+    f32 radius;                 // 0xd4
+    f32 collision_radius;       // 0xd8
+    f32 ray_time;               // 0xdc
+    f32 ray_radius;             // 0xe0
+    f32 floor_height;           // 0xe4
+    f32 reflection_height;      // 0xe8
+    f32 acceleration_y;         // 0xec
+    u64 flags;                  // 0xf0
+    u32 hit_flags;              // 0xf8
+    u16 surface_x_rotation;     // 0xfc
+    u16 surface_z_rotation;     // 0xfe
+    i16 hit_platform;           // 0x100
+    u8 pad102[0x106 - 0x102];
+    u8 active;                   // 0x106
+    u8 type_id;                  // 0x107
+    u8 drawn;                    // 0x108
+    u8 index;                    // 0x109
+    i8 impact_surface;           // 0x10a
+    i8 owner_surface;            // 0x10b
+    NUVEC bounds_min;            // 0x10c
+    NUVEC bounds_max;            // 0x118
+    NUVEC hit_normal;            // 0x124
+    NUVEC dogfight_hit_position; // 0x130
+};
+struct BTWorld_s;
+BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 damage, GameObject_s *object, i32 hit_context);
+i32 SphereSphereOverlap(nuvec_s *a, f32 radius_a, nuvec_s *b, f32 radius_b);
+extern "C" i32 Cheats_CheckFlags(u32 flags);
+extern i32 g_unk009369cc;
+extern i32 g_unk009c48d4;
+extern "C" void NewRumble(nupad_s *pad, f32 strength, i32 unused);
+void GameCam_HitJudder(void);
+void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal, u8 *processed);
+
+typedef struct BOLTSYS_HIT_s {
+    BoltTypeKw_s *types;                                           // 0x00
+    i32 count;                                                     // 0x04
+    void (*stop_targeting)(GameObject_s *object, nuvec_s *points); // 0x08
+} BOLTSYS_HIT;
+
+// from lb1 gameapi/gizmoblowups_unk.cpp
+i32 GizmoBlowUp_Hit(GameObject_s *owner, nuvec_s *points, i32 count, f32 radius, nuvec_s *minimum, nuvec_s *maximum, bolt_s *bolt,
+                    i32 as_bolt, u8 *hit_flags) {
+    GIZMOBLOWUP_s *blowup = (GIZMOBLOWUP_s *)WORLD->gizmo_blowups;
+    GIZMOBLOWUP_s *nearest;
+    f32 nearest_distance;
+    i32 index;
+    if (blowup == NULL) {
+        return 0;
+    }
+    nearest_distance = 1000000.0f;
+    nearest = NULL;
+    for (index = 0; index < WORLD->gizmo_blowup_count; ++index, ++blowup) {
+        if (blowup->blown_up || !blowup->activated || !blowup->visible) {
+            continue;
+        }
+        if (g_unk00ac9390 == 0 && blowup->sa8 != 0) {
+            continue;
+        }
+        if (blowup->type->filter != NULL && blowup->type->filter(blowup)) {
+            continue;
+        }
+        if (blowup->draw_flags & 0x42) {
+            if (bolt != NULL) {
+                if (!(bolt->type->flags & 0x200000000ULL)) {
+                    continue;
+                }
+            } else if (as_bolt != 8 && as_bolt != 2) {
+                continue;
+            }
+        }
+        if (as_bolt == 0 && !(blowup->draw_flags & 0x10000)) {
+            continue;
+        }
+        if (bolt != NULL) {
+            if (blowup->platform_id != -1 || !(blowup->draw_flags & 0x8000)) {
+                continue;
+            }
+            if ((blowup->draw_flags & 0x80000) && (owner == NULL || owner->p1158 == NULL)) {
+                continue;
+            }
+        }
+        if (as_bolt == 0) {
+            if (!(blowup->draw_flags & 0x10000)) {
+                continue;
+            }
+        } else if (as_bolt == 3 && (blowup->draw_flags & 0x200000)) {
+            continue;
+        }
+        if (blowup->draw_flags & 0x20) {
+            if (g_unk009c48d4 == 0) {
+                continue;
+            }
+        }
+        if ((blowup->draw_flags & 0x40) && as_bolt != 7 && as_bolt != 8) {
+            continue;
+        }
+        if (maximum->x < blowup->mid_position.x - blowup->fb4 || minimum->x > blowup->fb4 + blowup->mid_position.x ||
+            maximum->z < blowup->mid_position.z - blowup->fb4 || minimum->z > blowup->mid_position.z + blowup->fb4 ||
+            maximum->y < blowup->mid_position.y - blowup->fb4 || minimum->y > blowup->mid_position.y + blowup->fb4) {
+            continue;
+        }
+        for (i32 point = count - 1; point >= 0; --point) {
+            if (SphereSphereOverlap(&blowup->mid_position, blowup->fb4, &points[point], radius)) {
+                nuvec_s *origin = owner != NULL ? &owner->v80 : &points[point];
+                f32 distance = NuVecDistSqr(origin, &blowup->mid_position, NULL);
+                if (distance < nearest_distance) {
+                    nearest_distance = distance;
+                    nearest = blowup;
+                }
+                break;
+            }
+        }
+    }
+    if (nearest != NULL) {
+        i32 damage;
+        i32 cause;
+        if (as_bolt == 2 || as_bolt == 7) {
+            damage = -1;
+        } else {
+            damage = 1;
+            if (bolt != NULL) {
+                damage = BoltType_FindByID(bolt->type_id, (BTWorld_s *)WORLD)->damage;
+                if (Cheats_CheckFlags(2) && (bolt->flags & 3)) {
+                    damage *= 2;
+                }
+            }
+        }
+        if (as_bolt == 3) {
+            cause = 10;
+        } else if (as_bolt == 2 || as_bolt == 7) {
+            cause = 9;
+        } else {
+            cause = as_bolt == 0 ? 13 : 3;
+        }
+        if (GizmoBlowupBlowup(nearest, 1, cause, damage, NULL, 1)) {
+            if ((nearest->draw_flags & 2) && (as_bolt == 8 || as_bolt == 2)) {
+                Hint_SetComplete(g_unk009369cc);
+            }
+            if (owner != NULL) {
+                NewRumble(*(nupad_s **)owner->p112c, 0.4f, 0);
+                GameCam_HitJudder();
+            }
+        } else if (bolt != NULL) {
+            nuvec_s normal;
+            NuVecSub(&normal, &nearest->position, &bolt->position);
+            NuVecNorm(&normal, &normal);
+            Bolt_AddDeflectedBolt(bolt, &bolt->direction, &normal, hit_flags);
+        }
+        if (((BOLTSYS_HIT *)BoltSys)->stop_targeting != NULL) {
+            ((BOLTSYS_HIT *)BoltSys)->stop_targeting(owner, points);
+        }
+    }
+    return (i32)nearest;
+}
+
 GIZMOBLOWUP *GizmoBlowUp_FindByName(WORLDINFO *world, char *name) {
     GIZMOBLOWUP *blowup = world->gizmo_blowups;
     i32 index;
