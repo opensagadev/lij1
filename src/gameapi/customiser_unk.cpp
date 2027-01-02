@@ -214,6 +214,37 @@ void Unk_InlineUser_005f2670(f32 *dst, f32 *src) {
     NuMtxCopyInline_005f2670(dst, src);
 }
 
+// The matrix product leaves the fourth column alone.
+static void NuMtxMulInline(numtx_s *out, const numtx_s *a, const numtx_s *b) {
+    __declspec(align(16)) numtx_s m;
+    m.m00 = a->m00 * b->m00 + a->m01 * b->m10 + a->m02 * b->m20 + a->m03 * b->m30;
+    m.m01 = a->m00 * b->m01 + a->m01 * b->m11 + a->m02 * b->m21 + a->m03 * b->m31;
+    m.m02 = a->m00 * b->m02 + a->m01 * b->m12 + a->m02 * b->m22 + a->m03 * b->m32;
+    m.m03 = 0.0f;
+    m.m10 = a->m10 * b->m00 + a->m11 * b->m10 + a->m12 * b->m20 + a->m13 * b->m30;
+    m.m11 = a->m10 * b->m01 + a->m11 * b->m11 + a->m12 * b->m21 + a->m13 * b->m31;
+    m.m12 = a->m10 * b->m02 + a->m11 * b->m12 + a->m12 * b->m22 + a->m13 * b->m32;
+    m.m13 = 0.0f;
+    m.m20 = a->m20 * b->m00 + a->m21 * b->m10 + a->m22 * b->m20 + a->m23 * b->m30;
+    m.m21 = a->m20 * b->m01 + a->m21 * b->m11 + a->m22 * b->m21 + a->m23 * b->m31;
+    m.m22 = a->m20 * b->m02 + a->m21 * b->m12 + a->m22 * b->m22 + a->m23 * b->m32;
+    m.m23 = 0.0f;
+    m.m30 = a->m30 * b->m00 + a->m31 * b->m10 + a->m32 * b->m20 + a->m33 * b->m30;
+    m.m31 = a->m30 * b->m01 + a->m31 * b->m11 + a->m32 * b->m21 + a->m33 * b->m31;
+    m.m32 = a->m30 * b->m02 + a->m31 * b->m12 + a->m32 * b->m22 + a->m33 * b->m32;
+    m.m33 = 1.0f;
+    NuMtxCopyInline((f32 *)out, (f32 *)&m);
+}
+
+static void NuMtxSetTranslationInline(f32 *m, f32 *v) {
+    NuVec4Copy(&m[12], v);
+    m[15] = 1.0f;
+}
+
+void Unk_InlineUser_005f26d0(f32 *m, f32 *v) {
+    NuMtxSetTranslationInline(m, v);
+}
+
 i32 Unk_005f2a80(void) {
     return g_unk00936514;
 }
@@ -488,6 +519,13 @@ f32 Vec4_5f28e0::Length() const {
     return NuFsqrt(x * x + y * y + z * z);
 }
 
+struct VuVec_5f28b0 : VuVec {
+    VuVec_5f28b0(const nuvec_s &v);
+};
+
+VuVec_5f28b0::VuVec_5f28b0(const nuvec_s &v) : VuVec(v.x, v.y, v.z, 1.0f) {
+}
+
 struct Vec3Add_5f2910 {
     float x, y, z;
     Vec3Add_5f2910 *Add(const Vec3Add_5f2910 *o);
@@ -510,6 +548,46 @@ VuVec_5f2940 VuVec_5f2940::operator-(const VuVec_5f2940 &o) const {
     r.x = x - o.x;
     r.y = y - o.y;
     r.z = z - o.z;
+    return r;
+}
+
+struct __declspec(align(16)) VuMtx_5f2990 {
+    f32 m[16];
+
+    VuMtx_5f2990() {
+    }
+
+    VuMtx_5f2990(const numtx_s &o);
+    VuMtx_5f2990 &operator=(const VuMtx_5f2990 &o);
+    VuMtx_5f2990 &operator*=(const VuMtx_5f2990 &o);
+    VuMtx_5f2990 operator*(const VuMtx_5f2990 &o) const;
+};
+
+VuMtx_5f2990::VuMtx_5f2990(const numtx_s &o) {
+    NuMtxCopyInline_005f2670(m, (f32 *)&o);
+}
+
+VuMtx_5f2990 &VuMtx_5f2990::operator=(const VuMtx_5f2990 &o) {
+    NuMtxCopyInline(m, (f32 *)o.m);
+    return *this;
+}
+
+VuMtx_5f2990 &VuMtx_5f2990::operator*=(const VuMtx_5f2990 &o) {
+    NuMtxMulInline((numtx_s *)m, (numtx_s *)m, (numtx_s *)o.m);
+    return *this;
+}
+
+VuMtx_5f2990 VuMtx_5f2990::operator*(const VuMtx_5f2990 &o) const {
+    VuMtx_5f2990 r;
+    NuMtxMulInline((numtx_s *)r.m, (numtx_s *)m, (numtx_s *)o.m);
+    return r;
+}
+
+VuVec_5f2940 operator*(f32 scale, const VuVec_5f2940 &v) {
+    VuVec_5f2940 r;
+    r.x = v.x * scale;
+    r.y = v.y * scale;
+    r.z = v.z * scale;
     return r;
 }
 
@@ -571,6 +649,12 @@ struct CustomTables005f3320 {
     u8 pad0[0x34];
     CustomItem005f3320 *items; // 0x34
 };
+
+extern nuvec_s g_unk00936724[2];
+
+nuvec_s *Unk_005f3310(i32 index) {
+    return &g_unk00936724[index];
+}
 
 struct CharData005f3320 {
     u8 pad0[6];

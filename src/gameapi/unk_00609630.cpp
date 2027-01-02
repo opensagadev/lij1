@@ -595,6 +595,42 @@ i32 Unk_00609c40(char *obj) {
     return 0;
 }
 
+static nuvec_s *MoveGlowPosition_00609c70(u8 *object) {
+    if (((Unk00609670Obj *)object)->target != NULL) {
+        switch (((Unk_0062c5b0Entry *)g_unk00937c84Table)[((Unk00609670Obj *)object)->index].v[0]) {
+            case 1: {
+                u8 *target = (u8 *)FUN_00609670((struct MoveObj *)object);
+                if (target != NULL) {
+                    return (nuvec_s *)(target + 0x80);
+                }
+                break;
+            }
+            case 2: {
+                u8 *target = (u8 *)FUN_00609700((Unk00609700Obj *)object);
+                if (target != NULL) {
+                    return (nuvec_s *)(target + 0x58);
+                }
+                break;
+            }
+            case 3: {
+                u8 *target = (u8 *)FUN_006097f0((Unk006097f0Obj *)object);
+                if (target != NULL) {
+                    return (nuvec_s *)(target + 0x10);
+                }
+                break;
+            }
+            case 4: {
+                u8 *target = (u8 *)FUN_00609780((Unk00609780Obj *)object);
+                if (target != NULL) {
+                    return (nuvec_s *)(target + 0x30);
+                }
+                break;
+            }
+        }
+    }
+    return NULL;
+}
+
 struct PLAYERITEMTYPE_s;
 PLAYERITEMTYPE_s *PlayerItemType_FindFromIx(i32 ix);
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *a, nuvec_s *b, f32 x, f32 y, i32 z, u32 mask);
@@ -690,6 +726,217 @@ void FUN_00609ef0(char *obj, int a, int b) {
     }
 }
 
+struct Unk62c8b0Obj {
+    u8 pad0[0x1fc - 0x0];
+    u8 f1fc; // 0x1fc
+    u8 pad1fd[0x24c - 0x1fd];
+    i8 f24c; // 0x24c
+    u8 pad24d[0x257 - 0x24d];
+    u8 f257; // 0x257
+    u8 pad258[0xb4c - 0x258];
+    i32 fb64; // 0xb4c
+    i32 fb68; // 0xb50
+    f32 fb6c; // 0xb54
+    f32 fb70; // 0xb58
+    f32 fb74; // 0xb5c
+    u8 padb60[0xb64 - 0xb60];
+    f32 fb7c; // 0xb64
+    u8 padb68[0xb6a - 0xb68];
+    u8 fb82; // 0xb6a
+    u8 fb83; // 0xb6b
+};
+
+struct FadeSystem : FADEINFO_s {
+    void Init();
+    void Update();
+    void Draw();
+    void SetStage(char stage);
+    i32 AddFade(FadeBase *fade);
+    i32 SetFade(FADETYPE const &type, u32 frames);
+
+    FadeBase *fades[7]; // 0x14
+    i32 current;        // 0x30
+    i32 i34;            // 0x34
+};
+
+extern FadeSystem FadeSys;
+extern f32 FRAMETIME;
+
+struct Unklb1x0062c310Entry {
+    i32 a;      // 0x00
+    i32 b;      // 0x04
+    char *name; // 0x08
+};
+
+extern i32 MiniCutCam;
+
+struct GAMEMESSAGE_s {
+    char *text;                                       // 0x00
+    char text_buffer[0x78];                           // 0x04
+    nuvec_s position_a;                               // 0x7c
+    nuvec_s target_position;                          // 0x88
+    nuvec_s position;                                 // 0x94
+    nuvec_s start_position;                           // 0xa0
+    f32 scale_initial;                                // 0xac
+    f32 target_scale;                                 // 0xb0
+    f32 scale_start;                                  // 0xb4
+    f32 scale_current;                                // 0xb8
+    f32 elapsed;                                      // 0xbc
+    f32 duration;                                     // 0xc0
+    f32 c4;                                           // 0xc4
+    f32 c8;                                           // 0xc8
+    f32 scale_multiplier;                             // 0xcc
+    f32 delay;                                        // 0xd0
+    f32 clamp;                                        // 0xd4
+    u32 flags;                                        // 0xd8
+    u32 score;                                        // 0xdc
+    u16 rotation_x;                                   // 0xe0
+    u16 rotation_y;                                   // 0xe2
+    u16 rotation_z;                                   // 0xe4
+    u16 icon;                                         // 0xe6
+    nuhspecial_s special;                             // 0xe8
+    u8 red;                                           // 0xf4
+    u8 green;                                         // 0xf5
+    u8 blue;                                          // 0xf6
+    u8 alpha;                                         // 0xf7
+    u8 start_alpha;                                   // 0xf8
+    u8 pad_f9;                                        // 0xf9
+    u16 rotation_speed;                               // 0xfa
+    u8 active;                                        // 0xfc
+    u8 has_start;                                     // 0xfd
+    u8 expired;                                       // 0xfe
+    u8 behind_camera;                                 // 0xff
+    u8 alignment;                                     // 0x100
+    i8 player_index;                                  // 0x101
+    i8 type;                                          // 0x102
+    u8 temporary;                                     // 0x103
+    void (*delay_fn)(GAMEMESSAGE_s *);                // 0x104
+    void (*tick_fn)(GAMEMESSAGE_s *);                 // 0x108
+    void (*update_fn)(GAMEMESSAGE_s *);               // 0x10c
+    void (*draw_fn)(GAMEMESSAGE_s *, nuvec_s *, f32); // 0x110
+    void (*end_fn)(GAMEMESSAGE_s *);                  // 0x114
+};
+
+void *AddGameMessage(char *text, nuvec_s *position, f32 scale, nuvec_s *target_position, f32 target_scale, u8 red, u8 green, u8 blue,
+                     u32 flags, f32 duration);
+void FUN_005d6670(struct GAMEMESSAGE_s *message, nuvec_s *position, f32 scale);
+
+struct Unk62c8b0Rgb {
+    u8 r; // 0x00
+    u8 g; // 0x01
+    u8 b; // 0x02
+};
+
+extern Unk62c8b0Rgb g_unk00933dd0[2];
+extern ADDGAMEMSG AddGameMsg_Default;
+extern char *g_unk00a90270;
+extern char *txt_UNKNOWN;
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *msg);
+
+// from lb1 gameapi/unk_0062bf20.cpp
+void FUN_00609f50(GameObject_s *arg) {
+    Unk62c8b0Obj *o = (Unk62c8b0Obj *)arg;
+    f32 t;
+    i32 cur;
+    nuvec_s *pos;
+    if (o->f257 != 0 || FadeSys.fade != 0.0f) {
+        o->fb6c = 0.0f;
+        o->fb70 = 0.0f;
+        o->fb64 = 0;
+        o->fb7c = 0.0f;
+        o->fb68 = 0;
+        o->fb74 = 0.2f;
+        return;
+    }
+    if (o->fb74 > 0.0f) {
+        o->fb74 = o->fb74 - FRAMETIME;
+        return;
+    }
+    if (o->fb64 != 0 && (((struct Unklb1x0062c310Entry *)g_unk00937c84Table)[o->fb82].b & 4)) {
+        o->fb6c = 0.0f;
+    }
+    if (o->fb6c == 0.0f) {
+        o->fb64 = o->fb68;
+        o->fb82 = o->fb83;
+    }
+    cur = o->fb64;
+    if (cur != 0 && cur == o->fb68) {
+        t = ForceGlowTime;
+    } else if (o->fb6c == ForceGlowTime && o->fb7c > 0.0f) {
+        o->fb7c = o->fb7c - FRAMETIME;
+        t = ForceGlowTime;
+    } else {
+        t = 0.0f;
+    }
+    if (o->fb6c == o->fb70) {
+        o->fb70 = t;
+    } else {
+        f32 prev = o->fb6c;
+        if (o->fb70 < o->fb6c) {
+            t = o->fb6c - FRAMETIME * 0.5;
+            o->fb6c = t;
+            if (t < 0.0f) {
+                o->fb6c = 0.0f;
+            }
+        } else {
+            o->fb6c += FRAMETIME;
+            if (o->fb70 < o->fb6c) {
+                o->fb6c = o->fb70;
+            }
+        }
+        if (o->fb6c == ForceGlowTime && prev != ForceGlowTime) {
+            o->fb7c = ForceGlowHoldDuration;
+        }
+    }
+    if (o->fb6c > 0.0f && cur == 0) {
+        Unk00609630_Init((struct Unk00609630 *)&arg->glow_position.x);
+    }
+    if (!(o->f1fc & 0x80)) {
+        return;
+    }
+    if (o->fb6c > 0.0f && o->fb64 != 0 && MiniCutCam == 0 && (((struct Unklb1x0062c310Entry *)g_unk00937c84Table)[o->fb82].b & 0x3) &&
+        (pos = MoveGlowPosition_00609c70((u8 *)arg)) != 0) {
+        i32 f = ((struct Unklb1x0062c310Entry *)g_unk00937c84Table)[o->fb82].b;
+        if (f & 1) {
+            GAMEMESSAGE_s *m = (struct GAMEMESSAGE_s *)AddGameMessage("X", pos, 2.0f, 0, 0.0f, 0xff, 0xff, 0xff, 0x10c7, 0.0f);
+            if (m != 0) {
+                m->draw_fn = FUN_005d6670;
+                if (o->f24c == 0 || o->f24c == 1) {
+                    m->red = g_unk00933dd0[o->f24c].r;
+                    m->green = g_unk00933dd0[o->f24c].g;
+                    m->blue = g_unk00933dd0[o->f24c].b;
+                }
+                m->alpha =
+                    (u8)((f32)(u8)(NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0)) * 48.0 + 80.0) *
+                         (o->fb6c / ForceGlowTime));
+            }
+        } else if (f & 2) {
+            if (o->f1fc & 0x80) {
+                if (o->f24c == 0 || o->f24c == 1) {
+                    ADDGAMEMSG msg = AddGameMsg_Default;
+                    msg.text = g_unk00a90270 ? g_unk00a90270 : txt_UNKNOWN;
+                    msg.position = pos;
+                    msg.scale = 2.5f;
+                    msg.flags = 0x87;
+                    msg.b4f = 4;
+                    if (((char **)Player)[0] != 0 && (((char **)Player)[0][0x1fc] & 0x80) && ((char **)Player)[1] != 0 &&
+                        (((char **)Player)[1][0x1fc] & 0x80)) {
+                        msg.b4f = (o->f24c ? 2 : 8) | 4;
+                    }
+                    msg.red = g_unk00933dd0[o->f24c].r;
+                    msg.green = g_unk00933dd0[o->f24c].g;
+                    msg.blue = g_unk00933dd0[o->f24c].b;
+                    msg.alpha =
+                        (u8)((f32)(u8)(NuSinApprox((u16)(NuFmod(GameTimer.time_elapsed_mod_seconds, 0.5f) * 2.0f * 65536.0)) * 48.0 +
+                                       80.0) *
+                             (o->fb6c / ForceGlowTime));
+                    AddGameMsg(&msg);
+                }
+            }
+        }
+    }
+}
+
 struct Unk62c8e0Obj {
     u8 gap0[0x1fc - 0x0];
     u8 f1fc;
@@ -711,19 +958,6 @@ struct Unk62c8e0Obj {
 };
 
 // Starts with the FADEINFO_s handed to every fade.
-struct FadeSystem : FADEINFO_s {
-    void Init();
-    void Update();
-    void Draw();
-    void SetStage(char stage);
-    i32 AddFade(FadeBase *fade);
-    i32 SetFade(FADETYPE const &type, u32 frames);
-
-    FadeBase *fades[7]; // 0x14
-    i32 current;        // 0x30
-    i32 i34;            // 0x34
-};
-
 extern FadeSystem FadeSys;
 extern f32 FRAMETIME;
 
@@ -1571,6 +1805,75 @@ void FUN_0060a530(void) {
         }
         for (; count < 5; count++) {
             packet->shadows[count].position.y = 2000000.0f;
+        }
+    }
+}
+
+extern i32 g_unk00937ec4;
+
+extern i32 g_shadowMethod;
+struct Unk42e480;
+f32 FUN_00429da0(Unk42e480 *o);
+extern i32 g_unk00933c68;
+extern i32 g_unk00934b74;
+extern "C" i32 LEGOACT_FALL;
+void FUN_006f5710(nuvec_s *p, f32 r, i32 a, u16 b, u16 c, u16 d);
+
+// from lb1 gameapi/unk_0062cfe0.cpp
+void FUN_0060a820(void) {
+    if (g_unk00937ec4 == 0 || g_shadowMethod == 2) {
+        return;
+    }
+    GameObject_s *object = Obj;
+    nuvec_s position;
+    for (i32 index = 0; index < HIGHGAMEOBJECT; index++, object++) {
+        if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0 || object->b257 != 0) {
+            continue;
+        }
+        if ((*(u8 *)&object->flags130c & 0x20) != 0 && (CInfo[object->b9db].flags & 0x40000) == 0) {
+            continue;
+        }
+        if ((((struct CHARACTERDATA *)object->p54)->model_flags & 0x10000) != 0 || !(object->shadow_opacity > 0.0f) || object->b254 == 0 ||
+            object->shadow_joint_mask == 0 || (object->flags1410 & 0x10000000) != 0 || (CInfo[object->b9db].flags & 0x20000) != 0) {
+            continue;
+        }
+        i32 level_alpha;
+        if ((*(u8 *)((u8 *)((struct CHARACTERDATA *)object->p54)->game_character + 0x17e)) < 255) {
+            level_alpha = (*(u8 *)((u8 *)((struct CHARACTERDATA *)object->p54)->game_character + 0x17e));
+        } else {
+            level_alpha = *(u8 *)(*(char **)((char *)WORLD + 0x12c) + 0xa9);
+        }
+        if (level_alpha <= 0) {
+            continue;
+        }
+        f32 radius = object->shadow_radius;
+        if (!(radius > 0.0f)) {
+            continue;
+        }
+        f32 alpha = (f32)level_alpha;
+        alpha *= object->shadow_opacity;
+        radius *= object->scale;
+        radius *= FUN_00429da0((Unk42e480 *)object);
+        CHARACTER_SHADOW_RESET_SLOT *slot = &(*(struct CHARACTER_SHADOW_PACKET *)&object->shadows).shadows[0];
+        i32 count = 0;
+        for (i32 locator = 0; locator < 20; locator++) {
+            if (count >= 5) {
+                break;
+            }
+            if ((object->shadow_joint_mask & (1 << locator)) == 0 ||
+                ((struct CHARACTERMODEL_s *)object->p50)->points_of_interest[locator] == 0) {
+                continue;
+            }
+            if (slot->position.y != 2000000.0 && slot->opacity > 0.0f) {
+                if (slot->position.y <= (*(numtx_s(*)[20]) & object->locator_mtx)[locator].m31 + (f64)0.025f) {
+                    position.x = slot->position.x;
+                    position.y = slot->position.y + 0.005f;
+                    position.z = slot->position.z;
+                    FUN_006f5710(&position, radius, (i32)(slot->opacity * alpha), slot->x_rotation, 0, slot->z_rotation);
+                }
+            }
+            count++;
+            slot++;
         }
     }
 }

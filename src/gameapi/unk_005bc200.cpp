@@ -658,6 +658,10 @@ f32 Unk_InlineUser_005bc6a0(i32 angle) {
     return NuCosApprox(angle);
 }
 
+void Unk_InlineUser_005bc6b0(f32 *v) {
+    NuVecZeroInline(v);
+}
+
 // from lb1 gameapi/unk_005d5590.cpp
 i16 Detonators_GetBombLight(i16 bomb) {
     if (Detonator != 0 && bomb >= 0 && bomb < Detonator->bomb_count) {

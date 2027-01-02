@@ -2,6 +2,7 @@
 #include "nu2api/numath/numtx.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include <stddef.h>
+#include "nu2api/nucore/nuvuvec.h"
 #include "lb1/legogame/worldinfo_unk.h"
 #include "lb1/gameapi/sfx_unk.h"
 #include "lb1/gameapi/gameapi_types.h"
@@ -12,7 +13,22 @@ i32 g_unk00918c70 = 30;
 f32 g_unk00918c74 = 1.0f;
 f32 g_unk00918c78[18] = {0.0f, 0.35f, 0.08f, 0.0f, 0.26f, 0.0f, 1.5f, 0.0f, 0.35f, 0.0f, 1.5f, 0.0f, 0.135f, 0.16f, 1.0f};
 
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
 extern char g_Unk_009c475c_bytes[2];
+
+f32 Unk_InlineUser_004e4830(i32 angle) {
+    return NuSinApprox(angle);
+}
+
+f32 Unk_InlineUser_004e48f0(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+// from lb1 legogame/unk_004e26d0.cpp
+void Unk_ClearShort_004e4940(void) {
+    (*(i16 *)g_Unk_009c475c_bytes) = 0;
+}
 
 void Unk_Shift_004e4950(void) {
     g_Unk_009c475c_bytes[0] = g_Unk_009c475c_bytes[1];

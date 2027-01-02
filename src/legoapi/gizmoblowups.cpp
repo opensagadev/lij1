@@ -32,6 +32,8 @@ GIZMOBLOWUP *GizmoBlowUp_FindFromPlatID(WORLDINFO *world, i32 platform) {
     return NULL;
 }
 
+struct GIZMOBLOWUP_s;
+
 struct GIZMOBLOWUPTYPE_s {
     nuhspecial_s emit_specials[4]; // 0x00
     nuhspecial_s animated_special; // 0x30
@@ -39,26 +41,26 @@ struct GIZMOBLOWUPTYPE_s {
     nuhspecial_s shadow_special;   // 0x48
     nuhspecial_s burst_special;    // 0x54
     u8 pad60[0x78 - 0x60];
-    f32 f78;                   // 0x78
-    u32 animation_flags;       // 0x7c
-    i32 effect_flags;          // 0x80
-    f32 f84;                   // 0x84
-    f32 animation_start_frame; // 0x88
-    f32 animation_end_frame;   // 0x8c
-    f32 animation_base_frame;  // 0x90
-    f32 f94;                   // 0x94
-    f32 f98;                   // 0x98
-    f32 f9c;                   // 0x9c
-    u8 pada0_a0[4];
-    i16 particle_types[9];          // 0xa4
-    u16 count;                      // 0xb6
-    u8 anti_node_data[0xdc - 0xb8]; // 0xb8
-    char name[0x20];                // 0xdc
-    u8 bfc;                         // 0xfc
-    u8 bfd;                         // 0xfd
-    u8 bfe;                         // 0xfe
-    i8 bff;                         // 0xff
-    u8 b100;                        // 0x100
+    f32 f78;                              // 0x78
+    u32 animation_flags;                  // 0x7c
+    i32 effect_flags;                     // 0x80
+    f32 f84;                              // 0x84
+    f32 animation_start_frame;            // 0x88
+    f32 animation_end_frame;              // 0x8c
+    f32 animation_base_frame;             // 0x90
+    f32 f94;                              // 0x94
+    f32 f98;                              // 0x98
+    f32 f9c;                              // 0x9c
+    i32 (*filter)(GIZMOBLOWUP_s *blowup); // 0xa0
+    i16 particle_types[9];                // 0xa4
+    u16 count;                            // 0xb6
+    u8 anti_node_data[0xdc - 0xb8];       // 0xb8
+    char name[0x20];                      // 0xdc
+    u8 bfc;                               // 0xfc
+    u8 bfd;                               // 0xfd
+    u8 bfe;                               // 0xfe
+    i8 bff;                               // 0xff
+    u8 b100;                              // 0x100
     u8 pad101[0x102 - 0x101];
     i16 sfx0; // 0x102
     i16 sfx1; // 0x104
@@ -79,6 +81,36 @@ typedef struct NUINSTANIM_UNK_s {
     u8 pad58[0x5c - 0x58];
     u16 anim_ix; // 0x5c
 } NUINSTANIM_UNK;
+
+struct BoltTypeKw_s {
+    char name[16];
+    f32 speed;
+    f32 duration;
+    f32 gravity;
+    f32 radius;
+    f32 scale;
+    f32 scaletime;
+    i16 debris_shoot;
+    i16 debris_hit[3];
+    u8 pad30[0x32 - 0x30];
+    i16 debris_moving[2];
+    u16 debris_moving_count[2];
+    i16 part_hit;
+    u8 damage;
+    i8 reflect_type;
+    u8 pad3e[0x40 - 0x3e];
+    i32 rand_angle;
+    void (*fn[5])(struct bolt_s *);
+    u8 pad58[0x60 - 0x58];
+    u64 flags;
+    i16 sfx_shoot;
+    i16 sfx_hit;
+    nuhspecial_s obj;
+    nuhspecial_s glow_obj;
+    nuhspecial_s ref_obj;
+    nuhspecial_s ref_glow_obj;
+    nuhspecial_s shadow_obj;
+};
 
 struct GIZMOBLOWUP_s {
     u8 pad0[0x30];
@@ -479,36 +511,6 @@ GIZMOBLOWUP *GizmoBlowUp_FindByName(WORLDINFO *world, char *name) {
     return NULL;
 }
 
-struct BoltTypeKw_s {
-    char name[16];
-    f32 speed;
-    f32 duration;
-    f32 gravity;
-    f32 radius;
-    f32 scale;
-    f32 scaletime;
-    i16 debris_shoot;
-    i16 debris_hit[3];
-    u8 pad30[0x32 - 0x30];
-    i16 debris_moving[66];
-    u16 debris_moving_count[66];
-    i16 part_hit;
-    u8 damage;
-    i8 reflect_type;
-    u8 pad3e[0x40 - 0x3e];
-    i32 rand_angle;
-    void (*fn[5])(struct bolt_s *);
-    u8 pad58[0x60 - 0x58];
-    u64 flags;
-    i16 sfx_shoot;
-    i16 sfx_hit;
-    nuhspecial_s obj;
-    nuhspecial_s glow_obj;
-    nuhspecial_s ref_obj;
-    nuhspecial_s ref_glow_obj;
-    nuhspecial_s shadow_obj;
-};
-
 extern i32 g_unk009c48d4;
 extern f32 g_unk009c31e0;
 extern f32 g_unk009c3314;
@@ -633,6 +635,157 @@ void *FUN_005c3ba0(GameObject_s *object_, nuvec_s *position, nuvec_s *direction,
         nearest = fallback;
     }
     return nearest;
+}
+
+struct GameChar005c3fb0 {
+    u8 pad0[0x30];
+    i8 awkward_locator[4]; // 0x30
+    u8 pad34[0xf0 - 0x34];
+    u32 flags_f0; // 0xf0
+    u8 padf4[0xfc - 0xf4];
+    u32 flags_fc; // 0xfc
+};
+
+struct CharData005c3fb0 {
+    u8 pad0[4];
+    u32 model_flags; // 0x04
+    u8 pad8[0x24 - 0x8];
+    GameChar005c3fb0 *game_character; // 0x24
+};
+
+struct Pad005c3fb0 {
+    struct nupad_s *pad; // 0x00
+};
+
+extern i32 g_unk00ac93ac;
+extern i32 g_unk0093459c;
+extern i32 g_unk009369d0;
+void GameCam_HitJudder(void);
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 damage, GameObject_s *object, i32 hit_context);
+struct Unk675ab0Obj;
+i32 FUN_00633aa0(Unk675ab0Obj *obj, void **positions, i32 *indices, f32 *radii, i32 max_count);
+void *NuSpecialGetInstAnim(nuhspecial_s *special);
+extern "C" void Hint_SetComplete(i32 hint);
+extern "C" void NewBuzzFrames(struct nupad_s *pad, i32 frames, i32 a);
+extern "C" void NewRumble(struct nupad_s *pad, f32 strength, i32 a);
+
+i32 FUN_005c3fb0(WORLDINFO_s *world, GameObject_s *obj) {
+    i32 heavy = 0;
+    i32 on_foot = 0;
+    i32 smash = 0;
+    i32 keep = 0;
+    i32 hits = 0;
+    i32 special_hits = 0;
+    i32 count = 0;
+    nuvec_s *positions[5];
+    f32 radii[5];
+    i32 i;
+    i32 no_soft;
+    GIZMOBLOWUP_s *blowup;
+    if (obj == NULL || (!(obj->b1fc & 0x80) && !(((u8 *)obj)[0x137e] & 1))) {
+        return 0;
+    }
+    no_soft = (((CharData005c3fb0 *)obj->p54)->game_character->flags_fc >> 25) & 1;
+    if (!(((CharData005c3fb0 *)obj->p54)->model_flags & 0x2000) && obj->p1158 == NULL) {
+        on_foot = 1;
+    } else {
+        if (g_unk00ac93ac == 0 || (((CharData005c3fb0 *)obj->p54)->game_character->flags_f0 & 0x1000)) {
+            smash = 1;
+        }
+        heavy = 1;
+    }
+    if (g_unk0093459c != 0) {
+        positions[0] = (nuvec_s *)&obj->v80;
+        radii[0] = obj->radius;
+        count = 1;
+        if (((CharData005c3fb0 *)obj->p54)->game_character->awkward_locator[0] != -1) {
+            count = FUN_00633aa0((Unk675ab0Obj *)obj, (void **)&positions[1], NULL, &radii[1], 4) + 1;
+        }
+    }
+    blowup = (GIZMOBLOWUP_s *)world->gizmo_blowups;
+    for (i = 0; i < world->gizmo_blowup_count; i++, blowup++) {
+        i32 type;
+        if ((blowup->flags & 1) || !(blowup->flags & 0x800000) || !(blowup->flags & 0x4000)) {
+            continue;
+        }
+        if ((blowup->draw_flags & 0x200) && no_soft) {
+            continue;
+        }
+        if (heavy && !(blowup->draw_flags & 0x200)) {
+            continue;
+        }
+        if (on_foot && !(blowup->draw_flags & 8)) {
+            continue;
+        }
+        if (!smash && (blowup->draw_flags & 0x202) == 0x202) {
+            continue;
+        }
+        if (blowup->flags & 0x2040000) {
+            continue;
+        }
+        i32 hit = 0;
+        if (blowup->fb8 != 0.0f) {
+            if (g_unk0093459c != 0) {
+                for (i32 j = 0; !hit && j < count; j++) {
+                    f32 distance = NuVecDistSqr(&blowup->mid_position, positions[j], NULL);
+                    f32 radius = radii[j] + blowup->fb8;
+                    if (distance < radius * radius) {
+                        hit = 1;
+                    }
+                }
+            } else {
+                f32 dx = obj->v80.x - blowup->mid_position.x;
+                f32 dy = obj->v80.y - blowup->mid_position.y;
+                f32 dz = obj->v80.z - blowup->mid_position.z;
+                if (dx * dx + dy * dy + dz * dz < blowup->fb8 * blowup->fb8) {
+                    hit = 1;
+                }
+            }
+        } else {
+            hit = 1;
+        }
+        if (blowup->fb8 == 0.0f || hit) {
+            if (heavy) {
+                blowup->flags |= 0x10;
+                type = 5;
+            } else {
+                blowup->flags |= 0x20;
+                type = 4;
+            }
+            void *anim = NuSpecialGetInstAnim(&blowup->type->animated_special);
+            if (blowup->fc4 > 0.0f) {
+                blowup->flags |= 0x40000;
+                blowup->fc0 = blowup->fc4;
+            } else if (anim != NULL) {
+                if (!(blowup->flags & 0x80000)) {
+                    blowup->flags |= 0x2080000;
+                    blowup->fc8 = 0.0f;
+                } else {
+                    keep = 1;
+                }
+            } else {
+                keep = 1;
+            }
+            if (keep) {
+                GizmoBlowupBlowup(blowup, 1, type, 1, obj, 1);
+                hits++;
+                if ((blowup->draw_flags & 0x202) == 0x202) {
+                    special_hits++;
+                }
+            }
+        }
+    }
+    if (special_hits > 0) {
+        Hint_SetComplete(g_unk009369d0);
+        GameCam_NewShake(GameCam, 1.0f, 1.0f, 1.0f);
+        GameCam_HitJudder();
+        NewBuzzFrames(((Pad005c3fb0 *)obj->p112c)->pad, 2, 0);
+        NewRumble(((Pad005c3fb0 *)obj->p112c)->pad, 0.7f, 0);
+    } else if (hits > 0) {
+        GameCam_HitJudder();
+        NewBuzzFrames(((Pad005c3fb0 *)obj->p112c)->pad, 2, 0);
+    }
+    return hits;
 }
 
 struct MoveObj;

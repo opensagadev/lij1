@@ -2519,8 +2519,8 @@ void Grapple_MoveObject(GameObject_s *obj) {
                 length = obj->f988;
             }
             length += 1.0f;
-            // end_left is the swing direction here.
-            if (obj->end_left) {
+            // end_right is the swing direction here.
+            if (obj->end_right) {
                 obj->saved_roll = (u16)(obj->saved_roll + FRAMETIME * 65536.0 * (1.0f / length));
             } else {
                 obj->saved_roll = (u16)(obj->saved_roll - FRAMETIME * 65536.0 * (1.0f / length));
@@ -2532,8 +2532,8 @@ void Grapple_MoveObject(GameObject_s *obj) {
                 obj->b9da = 10;
                 obj->saved_roll = 0x2000;
                 FUN_0059e280((TechnoView_0059e280 *)obj, camera_angle, left);
-            } else if ((obj->end_left && ((old_phase < 0x8000 && obj->saved_roll >= 0x8000) || obj->saved_roll < old_phase)) ||
-                       (!obj->end_left && ((old_phase > 0x8000 && obj->saved_roll <= 0x8000) || obj->saved_roll > old_phase))) {
+            } else if ((obj->end_right && ((old_phase < 0x8000 && obj->saved_roll >= 0x8000) || obj->saved_roll < old_phase)) ||
+                       (!obj->end_right && ((old_phase > 0x8000 && obj->saved_roll <= 0x8000) || obj->saved_roll > old_phase))) {
                 if (stick == 0.0f) {
                     difference = -10;
                 } else {
@@ -2588,13 +2588,13 @@ void Grapple_MoveObject(GameObject_s *obj) {
                     if (obj->flags9e4 & 0x20000000) {
                         phase += 0x8000;
                     }
-                    if (obj->end_left) {
+                    if (obj->end_right) {
                         phase += g_unk009333e0 * 0x10000 / 360;
                     } else {
                         phase += -g_unk009333e0 * 0x10000 / 360;
                     }
                     f32 fraction = phase * 1.52587890625e-05;
-                    if (!obj->end_left) {
+                    if (!obj->end_right) {
                         fraction = 1.0f - fraction;
                     }
                     f32 range = NuAnimEndFrame((void *)((void **)obj->p50->p0c)[obj->s9d0]) - 1.0f;

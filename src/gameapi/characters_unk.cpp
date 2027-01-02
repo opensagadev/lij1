@@ -144,8 +144,8 @@ struct HOSEPARTS_s {
 
 struct HOSECHARDATA_s {
     u8 pad0[0x1ae - 0x0];
-    u8 hose_locator_1ae;
-    u8 pad1af[0x204 - 0x1af];
+    i8 hose_locators[4]; // 0x1ae, -1 = none
+    u8 pad1b2[0x204 - 0x1b2];
     u8 hose_locator; // 0x204, 0xff = none
 };
 
@@ -162,9 +162,10 @@ struct HOSEOBJ_s {
         HOSECHARDATA_s *data; // 0x24
     } *p54;                   // 0x54
 
-    u8 pad58[0xb98 - 0x58];
-    u8 locator_mtx[0x11d4 - 0xb98]; // 0xb98
-    f32 hose_width;                 // 0x11d4
+    u8 pad58[0xb80 - 0x58];
+    f32 locator_mtx[(0x11c0 - 0xb80) / 0x40][16]; // 0xb80
+    u8 pad11c0[0x11d4 - 0x11c0];
+    f32 hose_width; // 0x11d4
 };
 
 struct HOSEMTL_s {
@@ -202,6 +203,48 @@ void initHose() {
     g_hoseMtl->attrib_lo = 0;
     NuMtlUpdate((numtl_s *)g_hoseMtl);
     g_hoseMtlTextured = (HOSEMTL_s *)NuMtlCreate(1);
+}
+
+struct CurveV4;
+extern "C" void NuRndrCurve(CurveV4 *points, i32 count, i32 sub, f32 width, f32 h, void *material, u32 colour, f32 maxd);
+
+// from lb1 gameapi/characters_unk.cpp
+void DrawHose(GameObject_s *object) {
+    HOSEOBJ_s *obj = (HOSEOBJ_s *)object;
+    HOSEMTL_s *mtl = g_hoseMtl;
+    nuvec_s points[4];
+    __declspec(align(16)) f32 curve[4][4];
+    i32 count;
+    i32 i;
+    if (obj != NULL && obj->p54->data->hose_locators[0] != -1) {
+        count = 0;
+        for (i = 0; i < 4; i++) {
+            i32 locator = obj->p54->data->hose_locators[i];
+            if (locator != -1) {
+                points[count] = *(nuvec_s *)&obj->locator_mtx[locator][12];
+                count++;
+            }
+        }
+        if (count >= 3) {
+            for (i = 0; g_unk009372f4 != 0 && i < obj->p50->parts->count; i++) {
+                HOSEPART_s *part = obj->p50->parts->parts[i];
+                if (part->type == 5) {
+                    g_hoseMtlTextured->tid = part->tid;
+                    NuMtlUpdate((numtl_s *)g_hoseMtlTextured);
+                    mtl = g_hoseMtlTextured;
+                }
+            }
+            for (i = 0; i < count; i++) {
+                nuvec_s *p = &points[i];
+                f32 *o = curve[i];
+                o[0] = p->x;
+                o[1] = p->y;
+                o[2] = p->z;
+                o[3] = 1.0f;
+            }
+            NuRndrCurve((CurveV4 *)curve, count, 3, 10.0f, g_unk009372f0, mtl, -1, 0.0f);
+        }
+    }
 }
 
 struct APICHARSYS_s;
@@ -388,6 +431,14 @@ f32 NuSinApprox_00601aa0(i32 angle) {
     x7 = x5 * x2;
     x9 = x7 * x2;
     return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+static f32 NuCosApprox_00601b40(i32 angle) {
+    return NuSinApprox_00601aa0(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_00601b40(i32 angle) {
+    return NuCosApprox_00601b40(angle);
 }
 
 // from lb1 batman/aiactions_unk.cpp

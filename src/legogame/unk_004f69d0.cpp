@@ -1791,7 +1791,7 @@ extern i32 g_unk009c48d4;
 extern u32 g_unk00933130;
 extern i32 g_unk009369bc;
 extern "C" void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count, i16 z_rotation, i16 y_rotation);
-static f32 g_unk0091a784 = 1.7f;
+f32 g_unk0091a784 = 1.7f;
 
 // from lb1 batman/unk_004f28c0.cpp
 void FUN_004f8c60(WORLDINFO_s *world, GameObject_s *object) {

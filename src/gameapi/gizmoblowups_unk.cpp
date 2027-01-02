@@ -655,17 +655,6 @@ void UpdateMidPos(GIZMOBLOWUP_s *blowup) {
 
 extern i32 g_unk00ad10a4;
 
-typedef struct BLOWUPPLUG_s {
-    u8 gap0[0x28 - 0x0];
-    i32 blowup_ix;
-    u8 gap2c[0x40 - 0x2c];
-} BLOWUPPLUG;
-
-typedef struct BLOWUPPLUGSYS_s {
-    BLOWUPPLUG *plugs; // 0x00
-    i32 count;         // 0x04
-} BLOWUPPLUGSYS;
-
 void GizBlowup_Respawn(GIZMOBLOWUP_s *blowup);
 void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum, i32 object_, i32 excluded, i32 excluded_count, f32 speed_multiplier,
               i32 flags);
@@ -724,32 +713,135 @@ void PlayAnim(NUINSTANIM_UNK *animation, f32 *playback, f32 speed, i32 backwards
     animation->tfactor = *playback * animation->fparam1;
 }
 
+extern i32 g_unk00ac9394;
+extern i32 g_unk009369bc;
+extern HINT *g_unk00ac9398;
+extern f32 g_unk0091a784;
+extern f32 g_unk009346b4;
+extern i32 g_unk00939950;
+extern GIZMOBLOWUPTYPE_s *g_unk00ac939c;
+extern GIZMOBLOWUPTYPE_s *g_unk00ac93a0;
+extern struct LEVELDATA_s *g_unk009c3908;
+extern i32 Cheats_CheckFlags(u32 flags);
+HINT *Hint_FindHint(i32 id);
+extern GameObject_s *player;
+extern GameObject_s *player2;
+GameObject_s *Transform_TargettedByObj(void *blowup);
+extern AREASAVE_s *Game_AreaSave;
+void MiniKitDetector(nuvec_s *position);
+extern i32 VehicleArea;
+i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+extern "C" i32 NewShadowOnPlatform(void);
+extern void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count, i16 z_rotation, i16 y_rotation);
+extern "C" f32 GameShadow(GameObject_s *object, nuvec_s *position, f32 height, i32 flags);
+
+// from lb1 gameapi/gizmoblowups_unk.cpp
+void GizmoBlowupLateUpdate(void *world_ptr, void *unused, f32 dt) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    i32 ncand;
+    nuvec_s v;
+    nuvec_s mn[2];
+    nuvec_s mx[2];
+    i16 cand[512];
+
+    g_unk00ac9394 = 0;
+    if (world == NULL) {
+        return;
+    }
+    ncand = 0;
+    GIZMOBLOWUPTYPE_s *type = world->gizmo_blowup_types;
+    for (i32 i = 0; i < world->gizmo_blowup_type_count; i++, type++) {
+        if (NuSpecialExistsFn(&type->animated_special) && NuSpecialGetInstAnim(&type->animated_special) != NULL && (type->b100 & 1)) {
+            type->b100 &= ~1;
+        }
+    }
+    if (g_unk00ac9398 == NULL && g_unk009369bc != -1) {
+        g_unk00ac9398 = Hint_FindHint(g_unk009369bc);
+    }
+    if (g_unk00ac9398 != NULL && g_unk00ac9398->unknown_15[1] == 0) {
+        if (player != NULL) {
+            mn->x = player->v80.x - g_unk0091a784;
+            mn->y = player->v80.y - g_unk0091a784;
+            mn->z = player->v80.z - g_unk0091a784;
+            mx->x = player->v80.x + g_unk0091a784;
+            mx->y = player->v80.y + g_unk0091a784;
+            mx->z = player->v80.z + g_unk0091a784;
+        }
+        if (player2 != NULL) {
+            mn[1].x = player2->v80.x - g_unk0091a784;
+            mn[1].y = player2->v80.y - g_unk0091a784;
+            mn[1].z = player2->v80.z - g_unk0091a784;
+            mx[1].x = player2->v80.x + g_unk0091a784;
+            mx[1].y = player2->v80.y + g_unk0091a784;
+            mx[1].z = player2->v80.z + g_unk0091a784;
+        }
+    }
+    GIZMOBLOWUP_s *blowup = world->gizmo_blowups;
+    for (i32 i = 0; i < world->gizmo_blowup_count; i++, blowup++) {
+        if (blowup->b15 && blowup->activated && blowup->visible && !blowup->blown_up) {
+            if ((blowup->draw_flags & 0x40) && g_unk00ac9398 != NULL && g_unk00ac9398->unknown_15[1] == 0) {
+                if (player != NULL && blowup->mid_position.x > mn->x && blowup->mid_position.x < mx->x && blowup->mid_position.z > mn->z &&
+                    blowup->mid_position.z < mx->z && blowup->mid_position.y > mn->y && blowup->mid_position.y < mx->y &&
+                    NuVecDistSqr(&blowup->mid_position, &player->v80, NULL) < g_unk0091a784 * g_unk0091a784) {
+                    g_unk00ac9394++;
+                } else if (player2 != NULL && blowup->mid_position.x > mn[1].x && blowup->mid_position.x < mx[1].x &&
+                           blowup->mid_position.z > mn[1].z && blowup->mid_position.z < mx[1].z && blowup->mid_position.y > mn[1].y &&
+                           blowup->mid_position.y < mx[1].y &&
+                           NuVecDistSqr(&blowup->mid_position, &player2->v80, NULL) < g_unk0091a784 * g_unk0091a784) {
+                    g_unk00ac9394++;
+                }
+            }
+            u32 df = blowup->draw_flags & 0x18083;
+            if (df == 2 || df == 0x8002) {
+                cand[ncand++] = i;
+            }
+        }
+        if (blowup->draw_flags & 0x10) {
+            if (Transform_TargettedByObj(blowup)) {
+                blowup->flags |= 0x80000000;
+            } else if (blowup->scale < 1.0f) {
+                blowup->scale = SeekLinearF(blowup->scale, 1.0f, FRAMETIME);
+            }
+        }
+        if (Cheats_CheckFlags(0x40000) && (world->i124 == -1 || Game_AreaSave == NULL || !(Game_AreaSave[world->i124].flags7 & 1))) {
+            if (world->current_level != g_unk009c3908) {
+                if (blowup->type == g_unk00ac939c && !blowup->b29) {
+                    MiniKitDetector(&blowup->position);
+                }
+            } else if (blowup->type == g_unk00ac939c && !blowup->b29) {
+                if (blowup->visible) {
+                    MiniKitDetector(&blowup->position);
+                }
+            } else if (blowup->type == g_unk00ac93a0 && !blowup->blown_up) {
+                MiniKitDetector(&blowup->position);
+            }
+        }
+    }
+
+    if (ncand > 0) {
+        if (g_unk00939950 != -1) {
+            GIZMOBLOWUP_s *b = &world->gizmo_blowups[cand[qrand() / (0xffff / ncand + 1)]];
+            if (ParticlesPerSecond(ncand * g_unk009346b4, FRAMETIME) > 0) {
+                v.x = v.y = 0.0f;
+                v.z = qrand() * (1.0f / 65535.0f) * b->fb4;
+                NuVecRotateY(&v, &v, qrand());
+                NuVecAdd(&v, &v, &b->mid_position);
+                f32 h = GameShadow(NULL, &v, 2.0f, -1);
+                if (h != 2000000.0) {
+                    i32 plat = NewShadowOnPlatform();
+                    if (plat != -1 && plat == b->platform_id) {
+                        v.y = h;
+                        AddVariableShotDebrisEffect(((APIDEBRISSYS_s *)world->p138)->entries[g_unk00939950].effect, &v, 1, 0, 0);
+                    }
+                }
+            }
+        }
+    }
+}
+
 extern i32 g_unk00ac7394;
 extern u8 *g_unk00ac7398;
 extern i32 g_unk00960e1c;
-HINT *Hint_FindHint(i32 id);
-extern GameObject_s *player;
-extern const f32 BlowupDetectRange;
-extern GameObject_s *player2;
-extern ADDGAMEMSG AddGameMsg_Default;
-extern f32 AreaPickupScale;
-extern char *g_unk00a95800;
-extern f32 g_unk00960c94;
-void FUN_005d4220(struct FancyView_005d4480 *v, nuvec_s *pos, f32 scale);
-struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *message);
-GameObject_s *Transform_TargettedByObj(void *blowup);
-u64 Cheats_CheckFlags(u64 flags);
-extern AREASAVE_s *Game_AreaSave;
-extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
-void MiniKitDetector(nuvec_s *position);
-extern GIZMOBLOWUPTYPE_s *g_unk00ac73a0;
-extern i32 VehicleArea;
-extern i32 g_unk0096662c;
-extern i32 g_unk00966628;
-i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
-extern f32 g_unk00961224;
-extern "C" i32 NewShadowOnPlatform(void);
-extern void AddVariableShotDebrisEffect(i32 effect, nuvec_s *position, i32 count, i16 z_rotation, i16 y_rotation);
 
 i32 GizmoBlowupTypeNameBlank(char *name) {
     for (i32 i = 0; i < 8; i++) {
@@ -925,6 +1017,507 @@ GIZMOBLOWUPTYPE_s *GizmoBlowup_FindType(char *name, WORLDINFO_s *world) {
         }
     }
     return NULL;
+}
+
+extern "C" i32 EdFileReadInt(void);
+extern "C" char EdFileReadChar(void);
+extern "C" void EdFileRead(void *buf, i32 len);
+i32 Gizmo_FindNuSpecial(nugscn_s *scene, nuhspecial_s *special, char *name, i32 flag, GIZMOSYS_s *sys, char *label, char *type_name);
+i32 PARTLookupTypePageOnly(char *name, i32 page);
+i32 PARTLookupType(char *name);
+extern "C" i16 EdFileReadShort(void);
+extern "C" i32 LookupDebrisEffectPageOnly(char *name, char page);
+i32 LookupDebrisEffect(char *name);
+extern "C" f32 EdFileReadFloat(void);
+extern nugscn_s *things_scene;
+extern "C" void GameAntiNodeData_Read(void *data);
+extern "C" void GameAntiNodeData_Init(void *data, nuhspecial_s *special);
+extern "C" void EdFileReadNuVec(nuvec_s *out);
+extern i32 g_unk0093af64;
+i32 GizmoFileReadName(char *name);
+extern i32 NumTransformTypes;
+
+struct TRANSFORM_TYPE_s {
+    char *name; // 0x00
+    u8 *id;     // 0x04
+};
+
+extern TRANSFORM_TYPE_s *TransformTypes;
+nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+
+// from lb1 gameapi/gizmoblowups_unk.cpp
+i32 gizmoblowup_Load(void *world_ptr, void *unused) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    GIZMOBLOWUP_s *dst_blowup = NULL;
+    i32 ntypes = 0;
+    i32 count = 0;
+    i32 version;
+    i32 ninst;
+    i32 missing;
+    nuvec_s p;
+    GIZMOBLOWUPTYPE_s *t;
+    i32 j;
+    i32 i;
+    GIZMOBLOWUPTYPE_s *dst_type;
+    nuvec_s pos;
+    GIZMOBLOWUP_s blowup;
+    GIZMOBLOWUPTYPE_s type;
+    char text[0x100];
+    char dbuf[0x100];
+    char pbuf[0x100];
+    char nbuf[0x100];
+    char len;
+
+    world->f525c = 100.0f;
+    if (world->gizmo_blowup_types == NULL) {
+        return 0;
+    }
+    if (world->gizmo_blowups == NULL) {
+        return 0;
+    }
+    memset(world->gizmo_blowup_types, 0, world->current_level->max_gizmoblowuptypes * sizeof(GIZMOBLOWUPTYPE_s));
+    dst_type = world->gizmo_blowup_types;
+    for (i = 0; i < world->current_level->max_gizmoblowuptypes; i++, dst_type++) {
+        dst_type->b106 = -1;
+    }
+    if (world->gizmo_blowup_count == 0) {
+        version = EdFileReadInt();
+        if (version >= 2) {
+            ntypes = EdFileReadInt();
+        }
+        ninst = EdFileReadInt();
+        if (version >= 2) {
+            dst_type = world->gizmo_blowup_types;
+            for (i = 0; i < ntypes; i++) {
+                missing = 0;
+                memset(&type, 0, sizeof(type));
+                type.b106 = -1;
+                len = EdFileReadChar();
+                EdFileRead(text, len);
+                NuStrCpy(type.name, text);
+                len = EdFileReadChar();
+                EdFileRead(text, len);
+                Gizmo_FindNuSpecial(world->scn140, &type.animated_special, text, 1, world->gizmoSys2b0c, "BlowUp", type.name);
+                if (!NuSpecialExistsFn(&type.animated_special)) {
+                    missing = 1;
+                }
+                for (j = 0; j < 2; j++) {
+                    type.particle_types[j] = -1;
+                }
+                if (version >= 17) {
+                    for (j = 0; j < 2; j++) {
+                        len = EdFileReadChar();
+                        if (len > 0) {
+                            EdFileRead(pbuf, len);
+                            type.particle_types[j] = -1;
+                            type.particle_types[j] = PARTLookupTypePageOnly(pbuf, world->page_part);
+                        }
+                    }
+                } else if (version >= 5) {
+                    len = EdFileReadChar();
+                    if (len > 0) {
+                        EdFileRead(pbuf, len);
+                        type.particle_types[0] = PARTLookupType(pbuf);
+                    }
+                } else {
+                    type.particle_types[0] = EdFileReadShort();
+                }
+                for (j = 0; j < 3; j++) {
+                    type.particle_types[j + 4] = -1;
+                }
+                for (j = 0; j < 2; j++) {
+                    type.particle_types[j + 2] = -1;
+                }
+                for (j = 0; j < 2; j++) {
+                    type.particle_types[j + 7] = -1;
+                }
+                if (version >= 4) {
+                    for (j = 0; j < 3; j++) {
+                        len = EdFileReadChar();
+                        if (len > 0) {
+                            EdFileRead(dbuf, len);
+                            type.particle_types[j + 4] = -1;
+                            type.particle_types[j + 4] = LookupDebrisEffectPageOnly(dbuf, (char)world->page_pp);
+                        }
+                    }
+                }
+                if (version >= 26) {
+                    for (j = 0; j < 2; j++) {
+                        len = EdFileReadChar();
+                        if (len > 0) {
+                            EdFileRead(dbuf, len);
+                            type.particle_types[j + 2] = -1;
+                            type.particle_types[j + 2] = LookupDebrisEffect(dbuf);
+                        }
+                    }
+                }
+                if (version >= 27) {
+                    for (j = 0; j < 2; j++) {
+                        len = EdFileReadChar();
+                        if (len > 0) {
+                            EdFileRead(dbuf, len);
+                            type.particle_types[j + 7] = -1;
+                            type.particle_types[j + 7] = LookupDebrisEffect(dbuf);
+                        }
+                    }
+                }
+                type.animation_flags = EdFileReadInt();
+                if (version >= 7) {
+                    type.effect_flags = EdFileReadInt();
+                    type.bff = EdFileReadChar();
+                    if (type.bff <= 0) {
+                        type.bff = 1;
+                    }
+                } else {
+                    type.effect_flags = 100;
+                    type.bff = 1;
+                }
+                if (version >= 8) {
+                    type.f78 = EdFileReadFloat();
+                } else {
+                    type.f78 = 0.0f;
+                }
+                if (version >= 9) {
+                    memset(text, 0, sizeof(text));
+                    len = EdFileReadChar();
+                    if (len > 0) {
+                        EdFileRead(text, len);
+                        if (!Gizmo_FindNuSpecial(world->scn140, &type.decal_special, text, 1, world->gizmoSys2b0c, "BlowUpDecal",
+                                                 type.name)) {
+                            Gizmo_FindNuSpecial(things_scene, &type.decal_special, text, 1, world->gizmoSys2b0c, "BlowUpDecal", type.name);
+                        }
+                    }
+                }
+                if (version >= 14) {
+                    type.animation_start_frame = EdFileReadFloat();
+                    type.animation_end_frame = EdFileReadFloat();
+                } else {
+                    type.animation_start_frame = 1.0f;
+                    NUINSTANIM_UNK *anim = (NUINSTANIM_UNK *)NuSpecialGetInstAnim(&type.animated_special);
+                    if (anim != NULL) {
+                        type.animation_end_frame = NuAnimEndFrameOld(type.animated_special.scene->instance_animation_data[anim->anim_ix]);
+                    } else {
+                        type.animation_end_frame = 1.0f;
+                    }
+                }
+                if (version >= 15) {
+                    type.bfc = EdFileReadChar();
+                    type.bfd = EdFileReadChar();
+                } else {
+                    type.bfc = 0;
+                    type.bfd = 0;
+                }
+                if (version >= 16) {
+                    GameAntiNodeData_Read(type.anti_node_data);
+                } else if (NuSpecialExistsFn(&type.animated_special)) {
+                    GameAntiNodeData_Init(type.anti_node_data, &type.animated_special);
+                }
+                if (version >= 22) {
+                    for (j = 0; j < 4; j++) {
+                        memset(text, 0, sizeof(text));
+                        len = EdFileReadChar();
+                        if (len > 0) {
+                            EdFileRead(text, len);
+                            Gizmo_FindNuSpecial(world->scn140, &type.emit_specials[j], text, 1, world->gizmoSys2b0c, "BlowUpEmitObj",
+                                                type.name);
+                        }
+                    }
+                    type.bfe = EdFileReadChar();
+                    type.f94 = EdFileReadFloat();
+                    type.f98 = EdFileReadFloat();
+                } else if (version >= 18) {
+                    memset(text, 0, sizeof(text));
+                    len = EdFileReadChar();
+                    if (len > 0) {
+                        EdFileRead(text, len);
+                        Gizmo_FindNuSpecial(world->scn140, &type.emit_specials[0], text, 1, world->gizmoSys2b0c, "BlowUpEmitObj",
+                                            type.name);
+                    }
+                    type.bfe = EdFileReadChar();
+                    type.f94 = EdFileReadFloat();
+                    type.f98 = EdFileReadFloat();
+                } else {
+                    type.f94 = -10.0f;
+                    type.bfe = 0;
+                    type.f98 = 1.0f;
+                }
+                if (version >= 19) {
+                    memset(text, 0, 16);
+                    len = EdFileReadChar();
+                    if (len > 0) {
+                        EdFileRead(text, len);
+                        text[16] = 0;
+                        Gizmo_FindNuSpecial(world->scn140, &type.shadow_special, text, 1, world->gizmoSys2b0c, "BlowUpShadow", type.name);
+                    }
+                }
+                if (version >= 20) {
+                    memset(text, 0, 16);
+                    memset(&type.burst_special, 0, sizeof(type.burst_special));
+                    len = EdFileReadChar();
+                    if (len > 0) {
+                        EdFileRead(text, len);
+                        Gizmo_FindNuSpecial(world->scn140, &type.burst_special, text, 1, world->gizmoSys2b0c, "BlowUpSwap", type.name);
+                    }
+                }
+                if (version >= 23) {
+                    type.f9c = EdFileReadFloat();
+                }
+                if (version >= 24) {
+                    type.f84 = EdFileReadFloat();
+                }
+                type.sfx0 = -1;
+                if (version >= 33) {
+                    len = EdFileReadChar();
+                    if (len > 0) {
+                        EdFileRead(text, len);
+                        type.sfx0 = GetSfxId(text);
+                    }
+                }
+                type.sfx1 = -1;
+                if (version >= 38) {
+                    len = EdFileReadChar();
+                    if (len > 0) {
+                        EdFileRead(text, len);
+                        type.sfx1 = GetSfxId(text);
+                    }
+                }
+                if (!missing) {
+                    count++;
+                    (*(dst_type++)) = type;
+                }
+            }
+            world->gizmo_blowup_type_count = count;
+        }
+
+        for (i = 0; i < ninst; i++) {
+            missing = 0;
+            memset(&blowup, 0, sizeof(blowup));
+            len = EdFileReadChar();
+            EdFileRead(text, len);
+            if (version >= 2) {
+                len = EdFileReadChar();
+                EdFileRead(blowup.name, len);
+                *(blowup.name + 16) = 0;
+            }
+            t = GizmoBlowup_FindType(text, world);
+            if (t != NULL) {
+                dst_blowup = &world->gizmo_blowups[world->gizmo_blowup_count];
+                blowup.type = t;
+                world->gizmo_blowup_count++;
+            } else {
+                missing = 1;
+            }
+            EdFileReadNuVec(&pos);
+            blowup.rot_x = EdFileReadShort();
+            blowup.rot_y = EdFileReadShort();
+            blowup.rot_z = EdFileReadShort();
+            blowup.score = 0;
+            blowup.score_mult = 1;
+            blowup.b118 = 0;
+            if (version >= 2) {
+                if (version < 20) {
+                    blowup.draw_flags = 0;
+                    blowup.draw_flags = EdFileReadShort();
+                } else if (version < 28) {
+                    blowup.draw_flags = 0;
+                    blowup.draw_flags = EdFileReadInt();
+                } else if (version < 29) {
+                    blowup.draw_flags = 0;
+                    i32 df = EdFileReadInt();
+                    EdFileReadInt();
+                    blowup.draw_flags = df;
+                } else {
+                    blowup.draw_flags = 0;
+                    blowup.draw_flags = EdFileReadInt();
+                }
+                blowup.sa8 = 0;
+                if (version < 30) {
+                    if (blowup.draw_flags & 0x100) {
+                        blowup.sa8 = 1;
+                        blowup.draw_flags &= ~0x100;
+                    }
+                    if (blowup.draw_flags & 0x40000000) {
+                        blowup.sa8 |= 4;
+                        blowup.draw_flags &= ~0x40000000;
+                    }
+                } else if (version >= 34) {
+                    blowup.sa8 = EdFileReadShort();
+                    blowup.saa = EdFileReadShort();
+                } else {
+                    u32 v = EdFileReadInt();
+                    blowup.sa8 = v;
+                    blowup.saa = v >> 16;
+                }
+                if (version == 2) {
+                    blowup.draw_flags |= 5;
+                }
+                blowup.score = EdFileReadInt();
+                blowup.score_mult = EdFileReadChar();
+                blowup.b118 = EdFileReadChar();
+                if (version >= g_unk0093af64 + 1) {
+                } else {
+                    blowup.scale = 1.0f;
+                }
+            }
+            blowup.b11b = 0;
+            if (version >= 4) {
+                blowup.b11b = EdFileReadChar();
+            }
+            blowup.fb8 = 0.0f;
+            if (version >= 6) {
+                blowup.fb8 = EdFileReadFloat();
+            }
+            if (version >= 8) {
+                blowup.fbc = EdFileReadFloat();
+                blowup.fc4 = EdFileReadFloat();
+            } else {
+                blowup.fbc = 0.0f;
+                blowup.fc4 = 0.0f;
+            }
+            if (version >= 9) {
+                blowup.decal_rot_x = EdFileReadShort();
+                blowup.decal_rot_y = EdFileReadShort();
+                blowup.decal_rot_z = EdFileReadShort();
+                blowup.decal_offset.x = EdFileReadFloat();
+                blowup.decal_offset.y = EdFileReadFloat();
+                blowup.decal_offset.z = EdFileReadFloat();
+            }
+            if (version >= 10) {
+                blowup.decal_scale = EdFileReadFloat();
+            } else {
+                blowup.decal_scale = 1.0f;
+            }
+            if (version >= 11) {
+                blowup.f88.x = EdFileReadFloat();
+                blowup.f88.y = EdFileReadFloat();
+                blowup.f88.z = EdFileReadFloat();
+            } else {
+                blowup.f88.x = 0.0f;
+                blowup.f88.y = 0.0f;
+                blowup.f88.z = 0.0f;
+            }
+            if (version >= 12) {
+                len = EdFileReadChar();
+                blowup.b11c = blowup.b11d = len;
+            } else {
+                blowup.b11c = blowup.b11d = 1;
+            }
+            if (version >= 13) {
+                blowup.pickup_x_rotation = EdFileReadShort();
+                blowup.pickup_y_rotation = EdFileReadShort();
+            } else {
+                blowup.pickup_x_rotation = 0;
+                blowup.pickup_y_rotation = 0;
+            }
+            if (version >= 19) {
+                blowup.shadow_rot_x = EdFileReadShort();
+                blowup.shadow_rot_y = EdFileReadShort();
+                blowup.shadow_rot_z = EdFileReadShort();
+                blowup.shadow_offset.x = EdFileReadFloat();
+                blowup.shadow_offset.y = EdFileReadFloat();
+                blowup.shadow_offset.z = EdFileReadFloat();
+                blowup.fd0 = EdFileReadFloat();
+            }
+            blowup.fd4 = 0.0f;
+            if (version >= 21) {
+                blowup.fd4 = EdFileReadFloat();
+            }
+            if (version >= 23) {
+                blowup.fdc = EdFileReadFloat();
+            }
+            if (version >= 31) {
+                blowup.reflect_y = EdFileReadFloat();
+            }
+            if (version >= 32) {
+                (*(i8 *)&blowup.b11e) = EdFileReadChar();
+            } else {
+                (*(i8 *)&blowup.b11e) = -1;
+            }
+            if (version < 35) {
+                blowup.saa |= (*(i8 *)&blowup.b11e) & 0xf;
+                (*(i8 *)&blowup.b11e) = -1;
+            }
+            if (version >= 36) {
+                blowup.transform_type = 0;
+                blowup.draw_flags &= ~0x10;
+                if (GizmoFileReadName(nbuf)) {
+                    for (j = 0; j < NumTransformTypes; j++) {
+                        if (NuStrICmp(nbuf, TransformTypes[j].name) == 0) {
+                            blowup.transform_type = j + 1;
+                            blowup.draw_flags |= 0x1010;
+                        }
+                    }
+                }
+            } else {
+                blowup.transform_type = 0;
+                blowup.draw_flags &= ~0x10;
+            }
+            blowup.b122_3 = 0;
+            if (version >= 37) {
+                blowup.b122_3 = EdFileReadChar() & 1;
+            }
+            blowup.b122_4 = 0;
+            if (version >= 38) {
+                blowup.b122_4 = EdFileReadChar() & 1;
+            }
+            blowup.b122_8 = 0;
+            if (version >= 40) {
+                blowup.b122_8 = EdFileReadChar() & 1;
+            }
+            if (!missing) {
+                *dst_blowup = blowup;
+                dst_blowup->position = pos;
+            }
+        }
+
+        if (version >= 39) {
+            world->f525c = EdFileReadFloat();
+        } else {
+            world->f525c = 100.0f;
+        }
+        for (i32 i = 0; i < world->gizmo_blowup_type_count; i++) {
+            t = &world->gizmo_blowup_types[i];
+            t->count = 0;
+            for (j = 0; j < world->gizmo_blowup_count; j++) {
+                if (world->gizmo_blowups[j].type == t) {
+                    t->count++;
+                }
+            }
+        }
+        for (i32 i = world->current_level->max_gizmoblowuptypes;
+             i < world->current_level->max_gizmoblowuptypes + world->gizmo_blowup_extra_types; i++) {
+            t = &world->gizmo_blowup_types[i];
+            t->count = 0;
+            for (j = 0; j < world->gizmo_blowup_count; j++) {
+                if (world->gizmo_blowups[j].type == t) {
+                    t->count++;
+                }
+            }
+        }
+        for (i32 i = 0; i < world->gizmo_blowup_count; i++) {
+            dst_blowup = &world->gizmo_blowups[i];
+            if (NuSpecialExistsFn(&dst_blowup->type->animated_special) && dst_blowup->type != NULL) {
+                p = *NuSpecialGetDrawPos(&dst_blowup->type->animated_special);
+                if (dst_blowup->position.x == p.x && dst_blowup->position.y == p.y && dst_blowup->position.z == p.z) {
+                    dst_blowup->type->animation_flags |= 0x2000;
+                }
+                dst_blowup->platform_id2 = dst_blowup->platform_id = -1;
+                if (!(dst_blowup->draw_flags & 0x40000000)) {
+                    dst_blowup->reflect_y = 0.0f;
+                }
+            }
+        }
+        for (i32 i = 0; i < world->gizmo_blowup_count; i++) {
+            dst_blowup = &world->gizmo_blowups[i];
+            if (dst_blowup->type->animation_flags & 0x2000) {
+                dst_blowup->initial_position = *NuSpecialGetDrawPos(&dst_blowup->type->animated_special);
+            } else {
+                dst_blowup->initial_position = dst_blowup->position;
+            }
+        }
+        return 1;
+    }
+    return 0;
 }
 
 typedef struct BlowupOpponentObj_s {

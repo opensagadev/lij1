@@ -376,9 +376,7 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_
 i32 DrawPanel3DObjectNoAlpha(f32 x, f32 y, f32 z, f32 scale_x, f32 scale_y, f32 scale_z, u16 rotate_x, u16 rotate_y, u16 rotate_z,
                              nuhspecial_s *special, i32 rotate_order);
 
-extern i32 g_unk00918ad0;
-
-extern i32 g_unk00918acc;
+extern i32 g_unk00918acc[2];
 
 struct Unk0046d970Flags {
     i32 unk_00;
@@ -393,8 +391,8 @@ i32 FUN_0046d970(Unk0046d970Flags **entry) {
 i32 FUN_0046d990(i32 unused, Unk0046d970Value **entry) {
     (*entry)->flags_07 |= 1;
     g_unk009bc580 = -g_unk0090fabc;
-    g_unk00918ad0 = 0xed;
-    g_unk00918acc = 0xed;
+    g_unk00918acc[1] = 0xed;
+    g_unk00918acc[0] = 0xed;
     g_unk009bc584 = -g_unk0090fac0 * 2.0f;
     g_unk009bc588 = -3.0f;
     return 0;
@@ -1513,13 +1511,13 @@ void FUN_00471340(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
         Text3DEx(total, 0.0f, 0.0f, 1.0f, grow, grow, grow, 0, 0xff, 0xbf, 0, (u8)(i32)((1.0f - total_ratio) * 128.0));
         coin_scale = total_scale * StatusAltScale * 1.5;
         coin_size = COINTOTAL_COINSIZE * coin_scale * NuSinApprox((i32)(title_alpha * 16384.0));
-        if (WORLD->lev_objs[g_unk00918acc].active != 0) {
+        if (WORLD->lev_objs[g_unk00918acc[0]].active != 0) {
             DrawPanel3DObject(-(g_unk00ad81e8 * 0.5) - coin_scale * g_unk00918ac4, 0.0f, 1.0f, coin_size, coin_size, coin_size, 0, 0, 0,
-                              &WORLD->lev_objs[g_unk00918acc].special, 0, 1.0f);
+                              &WORLD->lev_objs[g_unk00918acc[0]].special, 0, 1.0f);
         }
-        if (WORLD->lev_objs[g_unk00918ad0].active != 0) {
+        if (WORLD->lev_objs[g_unk00918acc[1]].active != 0) {
             DrawPanel3DObject(coin_scale * g_unk00918ac4 + g_unk00ad81e8 * 0.5, 0.0f, 1.0f, coin_size, coin_size, coin_size, 0, 0, 0,
-                              &WORLD->lev_objs[g_unk00918ad0].special, 0, 1.0f);
+                              &WORLD->lev_objs[g_unk00918acc[1]].special, 0, 1.0f);
         }
     } else {
         CoinTotal_Draw(*packet->score, 0.0f, total_scale * StatusAltScale * 1.5, 1, title_alpha, 0xff, 0xbf, 0);
