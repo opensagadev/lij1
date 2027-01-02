@@ -77,6 +77,62 @@ void Unk_InlineUser_00506590(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
 void Unk_005065c0(void) {
 }
 
+// Member layout from AIBugPit.cpp.
+struct Unk4fb7a0 {
+    Unk4fb7a0 *FUN_004fb7a0();
+};
+
+struct Unk00693d30Member {
+    u8 data[0x4ac - 0x1c];
+
+    Unk00693d30Member() {
+        ((Unk4fb7a0 *)this)->FUN_004fb7a0();
+    }
+};
+
+struct Unk00693d30Pair {
+    i32 a;
+    i32 b;
+
+    Unk00693d30Pair() : a(0), b(0) {
+    }
+};
+
+struct Unk00693d30 {
+    Unk00693d30Pair p0;
+    Unk00693d30Pair p1;
+    i32 f10;
+    u8 pad14[8];
+    Unk00693d30Member member;
+    u8 f4ac;
+
+    Unk00693d30();
+
+    ~Unk00693d30() {
+    }
+};
+
+struct Unk005065d0 {
+    u8 pad00[2];
+    u8 f02; // 0x02
+    u8 pad03[0x30 - 0x03];
+    Unk00693d30 member; // 0x30
+
+    Unk005065d0();
+};
+
+Unk005065d0::Unk005065d0() : f02(0) {
+}
+
+Unk00693d30 g_unk009c7740;
+Unk00693d30 g_unk009c7cf0;
+Unk00693d30 g_unk009c6be0;
+Unk00693d30 g_unk009c7190;
+Unk00693d30 g_unk009c92e0;
+Unk00693d30 g_unk009c8d30;
+Unk00693d30 g_unk009c9d20;
+Unk00693d30 g_unk009ca2d0;
+
 BugPitLevel_0064ed50::BugPitLevel_0064ed50() {
     loaded = 0;
 }
