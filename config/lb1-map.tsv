@@ -924,11 +924,11 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 00000000	128	none	0.000	006d2fe0			nu2api/nucore/nupad_gen.cpp	Unk006d2fe0
 00000000	88	none	0.000	006dd740			nu2api/nucore/nupad_gen.cpp	NuFileSmallFileOpen
 00000000	70	none	0.000	006e1b40			nu2api/nucore/nupad_gen.cpp	NuFileSmallFileManagerInit
-00000000	46	none	0.000	006e4da0			nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4da0
+00000000	46	none	0.000	006e4da0			nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4da0
 00000000	409	none	0.000	006e8d00			nu2api/nu3d/unk_006e8ec0.cpp	Unk006e8d00Obj::Unk006e8d00
-00000000	100	none	0.000	006ea4b0			nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006ea4b0
-00000000	93	none	0.000	006ec120			nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrSetState006ec120
-00000000	185	none	0.000	006ec220			nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrSetFaceOnState
+00000000	100	none	0.000	006ea4b0			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ea4b0
+00000000	93	none	0.000	006ec120			nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrSetState006ec120
+00000000	185	none	0.000	006ec220			nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrSetFaceOnState
 00000000	166	none	0.000	006effa0			nu2api/nu3d/numtl_unk.cpp	FUN_006effa0
 00000000	116	none	0.000	006f37b0			nu2api/nu3d/unk_006f3b70.cpp	NuEffectTexCreate2D
 00000000	86	none	0.000	006f3830			nu2api/nu3d/unk_006f3b70.cpp	FUN_006f3830
@@ -3229,7 +3229,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 005190c0	11	exact	1.000	0051edc0	0	0	batman/unk_0051e910.cpp	NuMouseReadYRel
 005190c0	18	related	0.750	00532a30			batman/pc/unk_00532960.cpp	FUN_00532a30
 005190c0	18	related	0.750	005332e0			batman/pc/unk_00532960.cpp	FUN_005332e0
-005190c0	18	related	0.750	006eab60			nu2api/nu3d/pc/NuMovieGrab_PC.cpp	MovieReleaseTextureAndFinish
+005190c0	18	related	0.750	006eab60			nu2api/nu3d/nu3d_pc_includes.cpp	MovieReleaseTextureAndFinish
 005190d0	26	exact	1.000	0051edf0	1	0	batman/unk_0051e910.cpp	NuMouseReadXVel
 005190f0	26	offsets	1.000	0051edd0			batman/unk_0051e910.cpp	NuMouseReadZRel
 00519110	26	offsets	1.000	0051ee10			batman/unk_0051e910.cpp	NuMouseReadYVel
@@ -6690,8 +6690,8 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 005d44e0	374	related	0.741	005f04d0			gameapi/playeritems_unk.cpp	FUN_005f04d0
 005d46c0	76	exact	1.000	005f0650	0	0	gameapi/playeritems_unk.cpp	FUN_005f0650
 005d4710	19	exact	1.000	005f06a0	0	0	gameapi/playeritems_unk.cpp	SetUnk5f06a0Field238
-005d4710	18	related	0.833	006e5270			nu2api/nu3d/pc/nutex_pc.cpp	SetUnk6e5270Value
-005d4710	18	related	0.833	006e5290			nu2api/nu3d/pc/nutex_pc.cpp	SetUnk6e5290Value
+005d4710	18	related	0.833	006e5270			nu2api/nu3d/nu3d_pc_includes.cpp	SetUnk6e5270Value
+005d4710	18	related	0.833	006e5290			nu2api/nu3d/nu3d_pc_includes.cpp	SetUnk6e5290Value
 005d47c0	369	exact	1.000	005f0720	8	0	gameapi/playeritems_unk.cpp	FUN_005f0720
 005d4940	985	exact	1.000	005f08a0	16	0	gameapi/playeritems_unk.cpp	FUN_005f08a0
 005d4d20	566	offsets	1.000	005f0c80			gameapi/playeritems_unk.cpp	FUN_005f0c80
@@ -8629,7 +8629,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 0063c4b0	21	similar	1.000	00616390			gameapi/unk_006162c0.cpp	FUN_00616390
 0063c4b0	21	similar	1.000	00617010			gameapi/doors_unk.cpp	FUN_00617010
 0063c4b0	21	exact	1.000	00663910	0	0	gameapi/unk_00663840.cpp	FUN_00663910
-0063c4b0	16	similar	0.923	006e54d0			nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e54d0
+0063c4b0	16	similar	0.923	006e54d0			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e54d0
 0063c4b0	16	similar	0.923	006fdec0			nu2api/nu3d/numainfilter_gen_unk.cpp	FUN_006fdec0
 0063c4d0	406	exact	1.000	00663930	7	0	gameapi/unk_00663840.cpp	Unk_00663930
 0063c670	670	offsets	1.000	00663ad0			gameapi/unk_00663840.cpp	FUN_00663ad0
@@ -11710,223 +11710,223 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 006babb0	1	exact	1.000	006e40d0	0	0	nu2api/nucore/pc/nufile_pc.cpp	Unk_006e40d0
 006babc0	1	exact	1.000	006e40e0	0	0	nu2api/nucore/pc/nufile_pc.cpp	Unk_006e40e0
 006babd0	1	exact	1.000	006e40f0	0	0	nu2api/nucore/pc/nufile_pc.cpp	Unk_006e40f0
-006babe0	18	exact	1.000	006e4100	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuFabs
-006bac00	147	exact	1.000	006e4120	6	0	nu2api/nu3d/pc/nutex_pc.cpp	NuSinApprox
-006baca0	15	exact	1.000	006e41c0	1	0	nu2api/nu3d/pc/nutex_pc.cpp	NuCosApprox
-006bacb0	28	exact	1.000	006e41d0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuVec4Set
-006bacd0	29	exact	1.000	006e41f0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuVecAddInline
-006bacf0	29	exact	1.000	006e4210	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuVecSubInline
-006bad10	29	exact	1.000	006e4230	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuVecScaleInline
-006bad30	18	exact	1.000	006e4250	1	0	nu2api/nu3d/pc/nutex_pc.cpp	NuVec4NormInline
-006bad50	16	exact	1.000	006e4270	1	0	nu2api/nu3d/pc/nutex_pc.cpp	NuVecCrossInline
-006bad60	33	exact	1.000	006e4280	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuVecMagSqrInline
-006bad90	95	exact	1.000	006e42b0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuMtxCopyInline
-006badf0	16	exact	1.000	006e4310	1	0	nu2api/nu3d/pc/nutex_pc.cpp	NuVecMtxTransformInline
-006bae00	133	exact	1.000	006e4320	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PCSpecialTransposeMatrix
-006bae90	91	exact	1.000	006e43b0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e43b0
+006babe0	18	exact	1.000	006e4100	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuFabs
+006bac00	147	exact	1.000	006e4120	6	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuSinApprox
+006baca0	15	exact	1.000	006e41c0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuCosApprox
+006bacb0	28	exact	1.000	006e41d0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuVec4Set
+006bacd0	29	exact	1.000	006e41f0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuVecAddInline
+006bacf0	29	exact	1.000	006e4210	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuVecSubInline
+006bad10	29	exact	1.000	006e4230	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuVecScaleInline
+006bad30	18	exact	1.000	006e4250	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuVec4NormInline
+006bad50	16	exact	1.000	006e4270	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuVecCrossInline
+006bad60	33	exact	1.000	006e4280	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuVecMagSqrInline
+006bad90	95	exact	1.000	006e42b0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuMtxCopyInline
+006badf0	16	exact	1.000	006e4310	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuVecMtxTransformInline
+006bae00	133	exact	1.000	006e4320	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCSpecialTransposeMatrix
+006bae90	91	exact	1.000	006e43b0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e43b0
 006baef0	59	exact	1.000	0060fe00	0	0	gameapi/customiser_unk.cpp	PC_GEOMETRY_BASIS_VECTOR::PC_GEOMETRY_BASIS_VECTOR
-006baf30	3	exact	1.000	006e4410	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4410_s::Get
+006baf30	3	exact	1.000	006e4410	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4410_s::Get
 006bafd0	27	offsets	1.000	006bedd0			gameapi/menu_unk.cpp	MenuFlagsView2::Check
-006baff0	7	exact	1.000	006e4440	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4440_s::Get
-006bb000	14	exact	1.000	006e4450	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PC_DEVICE_BACKEND::GetMultisampleQuality
-006bb010	15	exact	1.000	006e4460	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4460_s::Get
-006bb020	7	exact	1.000	006e4470	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4470_s::Get
-006bb030	23	exact	1.000	006e4480	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4480_s::Get
-006bb050	7	exact	1.000	006e44a0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e44a0_s::Get
-006bb060	7	exact	1.000	006e44b0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e44b0_s::Get
-006bb070	7	exact	1.000	006e44c0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e44c0_s::Get
-006bb080	7	exact	1.000	006e44d0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e44d0_s::Get
-006bb090	7	exact	1.000	006e44e0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e44e0_s::Get
-006bb0a0	14	exact	1.000	006e44f0	1	0	nu2api/nu3d/pc/nutex_pc.cpp	PC_DEVICE_BACKEND::Unk_006e44f0
-006bb0b0	14	exact	1.000	006e4500	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e4500
-006bb0c0	23	exact	1.000	006e4510	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4510
-006bb0e0	56	exact	1.000	006e4530	5	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsFilterMode
-006bb120	56	exact	1.000	006e4570	5	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsAddressMode
-006bb160	115	exact	1.000	006e45b0	10	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsFormatToD3d
-006bb1e0	58	exact	1.000	006e4630	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4630
-006bb220	50	exact	1.000	006e4670	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsUsageToD3d
-006bb260	7	exact	1.000	006e46b0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuPostFilterGen::~NuPostFilterGen
-006bb270	3	exact	1.000	006e46c0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuPostFilterGen::initTextureResources
-006bb280	1	exact	1.000	006e46d0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuPostFilterGen::destroyTextureResources
-006bb290	1	exact	1.000	006e46e0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuPostFilterGen::render
-006bb2a0	31	exact	1.000	006e46f0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuPostFilterGen::`scalar deleting dtor'
-006bb2c0	5	exact	1.000	006e4710	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuPostFilterGen::reset
-006bb2d0	1	exact	1.000	006e4720	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuPostFilterGen::resetAll
-006bb2e0	4	exact	1.000	006e4730	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuPostFilterGen::isEnabled
-006bb2f0	6	exact	1.000	006e4740	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4740
-006bb300	6	exact	1.000	006e4750	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4750
-006bb310	6	exact	1.000	006e4760	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4760
-006bb320	6	exact	1.000	006e4770	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4770
-006bb330	15	exact	1.000	006e4780	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4780
-006bb340	1	exact	1.000	006e4790	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4790
-006bb350	3	exact	1.000	006e47a0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e47a0
-006bb360	3	exact	1.000	006e47b0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e47b0
-006bb370	3	exact	1.000	006e47c0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e47c0
-006bb380	3	exact	1.000	006e47d0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e47d0
-006bb390	3	exact	1.000	006e47e0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e47e0
-006bb3a0	270	similar	0.871	006e47f0			nu2api/nu3d/pc/nutex_pc.cpp	NuEffectTexDestroy
-006bb4a0	9	exact	1.000	006e4900	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsEffectTextureWidth
-006bb4b0	9	exact	1.000	006e4910	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsEffectTextureHeight
-006bb4c0	46	exact	1.000	006e4920	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsEffectTextureDimensions
-006bb4f0	9	exact	1.000	006e4950	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuEffectTexGetLevels
-006bb500	8	exact	1.000	006e4960	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4960
-006bb510	8	exact	1.000	006e4970	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4970
-006bb520	38	exact	1.000	006e4980	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsEffectTextureSetLowNibbles
-006bb550	12	exact	1.000	006e49b0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsEffectTextureSetSamplerExtra
-006bb560	296	exact	1.000	006e49c0	15	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsEffectTextureSetFilterFields
-006bb690	152	exact	1.000	006e4af0	5	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsTextureSetAddressU
-006bb730	220	exact	1.000	006e4b90	10	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsEffectTextureSetWrapFields
-006bb810	304	related	0.733	006e4c70			nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsTextureSetAddressModes
-006bb970	208	similar	0.985	006e4dd0			nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e4dd0
-006bba40	1	exact	1.000	006e4ea0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4ea0
-006bba50	388	related	0.821	006e4eb0			nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e4eb0
-006bbbe0	1	exact	1.000	006e5040	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5040
-006bbbf0	225	similar	0.896	006e5060			nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5060
-006bbcd0	8	exact	1.000	006e5150	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5150
-006bbce0	8	exact	1.000	006e5160	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsEffectTextureSampler
-006bbcf0	223	exact	1.000	006e5190	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsResizeEffectTexture
+006baff0	7	exact	1.000	006e4440	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4440_s::Get
+006bb000	14	exact	1.000	006e4450	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PC_DEVICE_BACKEND::GetMultisampleQuality
+006bb010	15	exact	1.000	006e4460	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4460_s::Get
+006bb020	7	exact	1.000	006e4470	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4470_s::Get
+006bb030	23	exact	1.000	006e4480	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4480_s::Get
+006bb050	7	exact	1.000	006e44a0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e44a0_s::Get
+006bb060	7	exact	1.000	006e44b0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e44b0_s::Get
+006bb070	7	exact	1.000	006e44c0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e44c0_s::Get
+006bb080	7	exact	1.000	006e44d0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e44d0_s::Get
+006bb090	7	exact	1.000	006e44e0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e44e0_s::Get
+006bb0a0	14	exact	1.000	006e44f0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	PC_DEVICE_BACKEND::Unk_006e44f0
+006bb0b0	14	exact	1.000	006e4500	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e4500
+006bb0c0	23	exact	1.000	006e4510	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4510
+006bb0e0	56	exact	1.000	006e4530	5	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsFilterMode
+006bb120	56	exact	1.000	006e4570	5	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsAddressMode
+006bb160	115	exact	1.000	006e45b0	10	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsFormatToD3d
+006bb1e0	58	exact	1.000	006e4630	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4630
+006bb220	50	exact	1.000	006e4670	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsUsageToD3d
+006bb260	7	exact	1.000	006e46b0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuPostFilterGen::~NuPostFilterGen
+006bb270	3	exact	1.000	006e46c0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuPostFilterGen::initTextureResources
+006bb280	1	exact	1.000	006e46d0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuPostFilterGen::destroyTextureResources
+006bb290	1	exact	1.000	006e46e0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuPostFilterGen::render
+006bb2a0	31	exact	1.000	006e46f0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuPostFilterGen::`scalar deleting dtor'
+006bb2c0	5	exact	1.000	006e4710	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuPostFilterGen::reset
+006bb2d0	1	exact	1.000	006e4720	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuPostFilterGen::resetAll
+006bb2e0	4	exact	1.000	006e4730	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuPostFilterGen::isEnabled
+006bb2f0	6	exact	1.000	006e4740	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4740
+006bb300	6	exact	1.000	006e4750	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4750
+006bb310	6	exact	1.000	006e4760	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4760
+006bb320	6	exact	1.000	006e4770	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4770
+006bb330	15	exact	1.000	006e4780	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4780
+006bb340	1	exact	1.000	006e4790	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4790
+006bb350	3	exact	1.000	006e47a0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e47a0
+006bb360	3	exact	1.000	006e47b0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e47b0
+006bb370	3	exact	1.000	006e47c0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e47c0
+006bb380	3	exact	1.000	006e47d0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e47d0
+006bb390	3	exact	1.000	006e47e0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e47e0
+006bb3a0	270	similar	0.871	006e47f0			nu2api/nu3d/nu3d_pc_includes.cpp	NuEffectTexDestroy
+006bb4a0	9	exact	1.000	006e4900	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsEffectTextureWidth
+006bb4b0	9	exact	1.000	006e4910	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsEffectTextureHeight
+006bb4c0	46	exact	1.000	006e4920	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsEffectTextureDimensions
+006bb4f0	9	exact	1.000	006e4950	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuEffectTexGetLevels
+006bb500	8	exact	1.000	006e4960	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4960
+006bb510	8	exact	1.000	006e4970	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4970
+006bb520	38	exact	1.000	006e4980	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsEffectTextureSetLowNibbles
+006bb550	12	exact	1.000	006e49b0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsEffectTextureSetSamplerExtra
+006bb560	296	exact	1.000	006e49c0	15	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsEffectTextureSetFilterFields
+006bb690	152	exact	1.000	006e4af0	5	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsTextureSetAddressU
+006bb730	220	exact	1.000	006e4b90	10	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsEffectTextureSetWrapFields
+006bb810	304	related	0.733	006e4c70			nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsTextureSetAddressModes
+006bb970	208	similar	0.985	006e4dd0			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e4dd0
+006bba40	1	exact	1.000	006e4ea0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4ea0
+006bba50	388	related	0.821	006e4eb0			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e4eb0
+006bbbe0	1	exact	1.000	006e5040	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5040
+006bbbf0	225	similar	0.896	006e5060			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5060
+006bbcd0	8	exact	1.000	006e5150	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5150
+006bbce0	8	exact	1.000	006e5160	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsEffectTextureSampler
+006bbcf0	223	exact	1.000	006e5190	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsResizeEffectTexture
 006bbdd0	57	related	0.706	004f68d0			batman/unk_004f6ca0.cpp	Unk_004f68d0
 006bbdd0	57	related	0.706	004f6920			batman/unk_004f6ca0.cpp	Unk_004f6920
-006bbdd0	41	exact	1.000	006e52b0	2	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsBindEffectTexture
-006bbe00	28	exact	1.000	006e52e0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsEffectSetTexture
-006bbe20	195	offsets	1.000	006e5300			nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5300
-006bbef0	106	offsets	1.000	006e53d0			nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e53d0
-006bbf60	5	exact	1.000	006e5440	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5440
-006bbf70	3	exact	1.000	006e5450	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5450
-006bbf80	3	exact	1.000	006e5460	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5460
-006bbf90	5	exact	1.000	006e5470	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5470
-006bbfa0	11	exact	1.000	006e5480	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5480
-006bbfb0	3	exact	1.000	006e5490	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5490
-006bbfc0	5	exact	1.000	006e54a0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e54a0
-006bbfd0	6	exact	1.000	006e54b0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e54b0
-006bbfe0	12	exact	1.000	006e54c0	1	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e54c0
-006bc010	6	exact	1.000	006e54f0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e54f0
-006bc020	6	exact	1.000	006e5500	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5500
-006bc030	6	exact	1.000	006e5510	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5510
-006bc040	108	exact	1.000	006e5520	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5520
-006bc0b0	108	exact	1.000	006e5590	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5590
-006bc120	108	exact	1.000	006e5600	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5600
-006bc190	108	exact	1.000	006e5670	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5670
-006bc200	6	exact	1.000	006e56e0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e56e0
-006bc210	6	exact	1.000	006e56f0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e56f0
-006bc220	6	exact	1.000	006e5700	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5700
-006bc230	6	exact	1.000	006e5710	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5710
-006bc240	47	offsets	1.000	006e5720			nu2api/nu3d/pc/nutex_pc.cpp	PcDisplaySetTint
-006bc270	6	exact	1.000	006e5750	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5750
-006bc280	252	exact	1.000	006e5760	28	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5760
-006bc380	664	exact	1.000	006e5860	66	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5860
-006bc620	6	exact	1.000	006e5b00	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PcDisplaySetHandlerMaterial
-006bc630	6	exact	1.000	006e5b10	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5b10
-006bc640	140	exact	1.000	006e5b20	15	0	nu2api/nu3d/pc/nutex_pc.cpp	SetDepthMode
-006bc6d0	284	exact	1.000	006e5bb0	23	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5bb0
-006bc7f0	1	exact	1.000	006e5cd0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5cd0
-006bc800	1	exact	1.000	006e5ce0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5ce0
-006bc810	234	similar	0.993	006e5cf0			nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e5cf0
-006bc950	26	exact	1.000	006e5e10	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5e10
-006bc970	1	exact	1.000	006e5e30	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5e30
-006bc980	1	exact	1.000	006e5e40	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5e40
-006bc990	3	exact	1.000	006e5e50	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5e50
-006bc9a0	1	exact	1.000	006e5e60	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5e60
-006bc9b0	3	exact	1.000	006e5e70	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5e70
-006bc9c0	3	exact	1.000	006e5e80	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5e80
-006bc9d0	3	exact	1.000	006e5e90	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5e90
-006bc9e0	3	exact	1.000	006e5ea0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5ea0
-006bc9f0	3	exact	1.000	006e5eb0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5eb0
-006bca00	3	exact	1.000	006e5ec0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5ec0
-006bca10	3	exact	1.000	006e5ed0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5ed0
-006bca20	3	exact	1.000	006e5ee0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5ee0
-006bca30	1	exact	1.000	006e5ef0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5ef0
-006bca40	1	exact	1.000	006e5f00	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5f00
-006bca50	1	exact	1.000	006e5f10	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5f10
-006bca60	1	exact	1.000	006e5f20	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5f20
-006bca70	1	exact	1.000	006e5f30	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5f30
-006bca80	1	exact	1.000	006e5f40	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5f40
-006bca90	1	exact	1.000	006e5f50	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5f50
-006bcaa0	1	exact	1.000	006e5f60	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5f60
-006bcab0	1	exact	1.000	006e5f70	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5f70
-006bcac0	1	exact	1.000	006e5f80	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5f80
-006bcad0	6	exact	1.000	006e5f90	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5f90
-006bcae0	1	exact	1.000	006e5fa0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5fa0
-006bcaf0	1	exact	1.000	006e5fb0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5fb0
-006bcb00	1	exact	1.000	006e5fc0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5fc0
-006bcb10	1	exact	1.000	006e5fd0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5fd0
-006bcb20	1	exact	1.000	006e5fe0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5fe0
-006bcb30	21	exact	1.000	006e5ff0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsFramebufferTarget
-006bcb50	1	exact	1.000	006e6010	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e6010
-006bcb60	1	exact	1.000	006e6020	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e6020
-006bcb70	1	exact	1.000	006e6030	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e6030
-006bcb80	1	exact	1.000	006e6040	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e6040
-006bcb90	1	exact	1.000	006e6050	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e6050
-006bcba0	263	exact	1.000	006e6060	8	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexRead
-006bccb0	91	exact	1.000	006e6170	3	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexCreatePS
-006bcd10	1	exact	1.000	006e61d0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e61d0
-006bcd20	46	exact	1.000	006e61e0	3	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexDestroyPS
-006bcd50	3	exact	1.000	006e6210	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e6210
-006bcd60	3	exact	1.000	006e6220	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexUnk006e6220
+006bbdd0	41	exact	1.000	006e52b0	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsBindEffectTexture
+006bbe00	28	exact	1.000	006e52e0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsEffectSetTexture
+006bbe20	195	offsets	1.000	006e5300			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5300
+006bbef0	106	offsets	1.000	006e53d0			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e53d0
+006bbf60	5	exact	1.000	006e5440	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5440
+006bbf70	3	exact	1.000	006e5450	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5450
+006bbf80	3	exact	1.000	006e5460	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5460
+006bbf90	5	exact	1.000	006e5470	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5470
+006bbfa0	11	exact	1.000	006e5480	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5480
+006bbfb0	3	exact	1.000	006e5490	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5490
+006bbfc0	5	exact	1.000	006e54a0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e54a0
+006bbfd0	6	exact	1.000	006e54b0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e54b0
+006bbfe0	12	exact	1.000	006e54c0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e54c0
+006bc010	6	exact	1.000	006e54f0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e54f0
+006bc020	6	exact	1.000	006e5500	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5500
+006bc030	6	exact	1.000	006e5510	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5510
+006bc040	108	exact	1.000	006e5520	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5520
+006bc0b0	108	exact	1.000	006e5590	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5590
+006bc120	108	exact	1.000	006e5600	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5600
+006bc190	108	exact	1.000	006e5670	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5670
+006bc200	6	exact	1.000	006e56e0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e56e0
+006bc210	6	exact	1.000	006e56f0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e56f0
+006bc220	6	exact	1.000	006e5700	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5700
+006bc230	6	exact	1.000	006e5710	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5710
+006bc240	47	offsets	1.000	006e5720			nu2api/nu3d/nu3d_pc_includes.cpp	PcDisplaySetTint
+006bc270	6	exact	1.000	006e5750	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5750
+006bc280	252	exact	1.000	006e5760	28	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5760
+006bc380	664	exact	1.000	006e5860	66	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5860
+006bc620	6	exact	1.000	006e5b00	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PcDisplaySetHandlerMaterial
+006bc630	6	exact	1.000	006e5b10	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5b10
+006bc640	140	exact	1.000	006e5b20	15	0	nu2api/nu3d/nu3d_pc_includes.cpp	SetDepthMode
+006bc6d0	284	exact	1.000	006e5bb0	23	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5bb0
+006bc7f0	1	exact	1.000	006e5cd0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5cd0
+006bc800	1	exact	1.000	006e5ce0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5ce0
+006bc810	234	similar	0.993	006e5cf0			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e5cf0
+006bc950	26	exact	1.000	006e5e10	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5e10
+006bc970	1	exact	1.000	006e5e30	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5e30
+006bc980	1	exact	1.000	006e5e40	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5e40
+006bc990	3	exact	1.000	006e5e50	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5e50
+006bc9a0	1	exact	1.000	006e5e60	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5e60
+006bc9b0	3	exact	1.000	006e5e70	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5e70
+006bc9c0	3	exact	1.000	006e5e80	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5e80
+006bc9d0	3	exact	1.000	006e5e90	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5e90
+006bc9e0	3	exact	1.000	006e5ea0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5ea0
+006bc9f0	3	exact	1.000	006e5eb0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5eb0
+006bca00	3	exact	1.000	006e5ec0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5ec0
+006bca10	3	exact	1.000	006e5ed0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5ed0
+006bca20	3	exact	1.000	006e5ee0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5ee0
+006bca30	1	exact	1.000	006e5ef0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5ef0
+006bca40	1	exact	1.000	006e5f00	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5f00
+006bca50	1	exact	1.000	006e5f10	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5f10
+006bca60	1	exact	1.000	006e5f20	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5f20
+006bca70	1	exact	1.000	006e5f30	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5f30
+006bca80	1	exact	1.000	006e5f40	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5f40
+006bca90	1	exact	1.000	006e5f50	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5f50
+006bcaa0	1	exact	1.000	006e5f60	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5f60
+006bcab0	1	exact	1.000	006e5f70	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5f70
+006bcac0	1	exact	1.000	006e5f80	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5f80
+006bcad0	6	exact	1.000	006e5f90	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5f90
+006bcae0	1	exact	1.000	006e5fa0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5fa0
+006bcaf0	1	exact	1.000	006e5fb0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5fb0
+006bcb00	1	exact	1.000	006e5fc0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5fc0
+006bcb10	1	exact	1.000	006e5fd0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5fd0
+006bcb20	1	exact	1.000	006e5fe0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5fe0
+006bcb30	21	exact	1.000	006e5ff0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsFramebufferTarget
+006bcb50	1	exact	1.000	006e6010	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e6010
+006bcb60	1	exact	1.000	006e6020	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e6020
+006bcb70	1	exact	1.000	006e6030	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e6030
+006bcb80	1	exact	1.000	006e6040	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e6040
+006bcb90	1	exact	1.000	006e6050	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e6050
+006bcba0	263	exact	1.000	006e6060	8	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexRead
+006bccb0	91	exact	1.000	006e6170	3	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexCreatePS
+006bcd10	1	exact	1.000	006e61d0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e61d0
+006bcd20	46	exact	1.000	006e61e0	3	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexDestroyPS
+006bcd50	3	exact	1.000	006e6210	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e6210
+006bcd60	3	exact	1.000	006e6220	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexUnk006e6220
 006bcd70	4	similar	1.000	00433850			batman/unk_00431950.cpp	Unk_00433850
 006bcd70	4	similar	1.000	00433de0			batman/unk_00431950.cpp	Unk_00433de0
-006bcd70	4	exact	1.000	006e6230	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexUnk006e6230
-006bcd80	1	exact	1.000	006e6240	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexUnk006e6240
-006bcd90	1	exact	1.000	006e6250	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e6250
-006bcda0	22	exact	1.000	006e6260	1	0	nu2api/nu3d/pc/nutex_pc.cpp	_NuTexSetTextureWithStagePS
-006bcdc0	3	exact	1.000	006e6280	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e6280
+006bcd70	4	exact	1.000	006e6230	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexUnk006e6230
+006bcd80	1	exact	1.000	006e6240	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexUnk006e6240
+006bcd90	1	exact	1.000	006e6250	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e6250
+006bcda0	22	exact	1.000	006e6260	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	_NuTexSetTextureWithStagePS
+006bcdc0	3	exact	1.000	006e6280	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e6280
 006bcdd0	76	none	0.681	006b4f70			gameapi/ai/aisys/AIBugPit.cpp	AISysRegisterDefaultPathCnxTypes
-006bcdd0	121	exact	1.000	006e6290	12	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexInitExPS
-006bce50	1	exact	1.000	006e6310	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexUnk006e6310
-006bce60	1	exact	1.000	006e6320	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e6320
-006bce70	1	exact	1.000	006e6330	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexUnk006e6330
-006bce80	76	exact	1.000	006e6340	3	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexGetUnresolvedTextureTIDPS
-006bced0	101	exact	1.000	006e6390	8	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexFormatBpp
-006bcf40	33	exact	1.000	006e6400	1	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexImageSize
-006bcf70	81	exact	1.000	006e6430	1	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexImageSizeMips
-006bcfd0	896	exact	1.000	006e6490	29	0	nu2api/nu3d/pc/nutex_pc.cpp	_NuTexReadBitmapMM2
-006bd370	67	exact	1.000	006e6830	5	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e6830
-006bd3c0	158	exact	1.000	006e6880	1	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexUnk006e6880
-006bd460	613	exact	1.000	006e6920	13	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e6920
-006bd6d0	13	exact	1.000	006e6b90	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e6b90
+006bcdd0	121	exact	1.000	006e6290	12	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexInitExPS
+006bce50	1	exact	1.000	006e6310	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexUnk006e6310
+006bce60	1	exact	1.000	006e6320	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e6320
+006bce70	1	exact	1.000	006e6330	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexUnk006e6330
+006bce80	76	exact	1.000	006e6340	3	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexGetUnresolvedTextureTIDPS
+006bced0	101	exact	1.000	006e6390	8	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexFormatBpp
+006bcf40	33	exact	1.000	006e6400	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexImageSize
+006bcf70	81	exact	1.000	006e6430	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexImageSizeMips
+006bcfd0	896	exact	1.000	006e6490	29	0	nu2api/nu3d/nu3d_pc_includes.cpp	_NuTexReadBitmapMM2
+006bd370	67	exact	1.000	006e6830	5	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e6830
+006bd3c0	158	exact	1.000	006e6880	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexUnk006e6880
+006bd460	613	exact	1.000	006e6920	13	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e6920
+006bd6d0	13	exact	1.000	006e6b90	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e6b90
 006bd6e0	21	similar	1.000	0048b190			batman/unk_0048a7c0.cpp	InitObstacleCallbacks
-006bd6e0	21	exact	1.000	006e6ba0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexUnk006e6ba0
-006bd700	439	exact	1.000	006e6bc0	19	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e6bc0
-006bd8c0	28	exact	1.000	006e6d80	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexUnk006e6d80
-006bd8e0	492	exact	1.000	006e6da0	15	0	nu2api/nu3d/pc/nutex_pc.cpp	_NuWaterPrepareVertexData
+006bd6e0	21	exact	1.000	006e6ba0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexUnk006e6ba0
+006bd700	439	exact	1.000	006e6bc0	19	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e6bc0
+006bd8c0	28	exact	1.000	006e6d80	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexUnk006e6d80
+006bd8e0	492	exact	1.000	006e6da0	15	0	nu2api/nu3d/nu3d_pc_includes.cpp	_NuWaterPrepareVertexData
 006bdae0	16	related	0.727	005125b0			batman/unk_00512060.cpp	LoadScreenDisplay::Update
 006bdae0	12	related	0.727	005c7480			batman/players_unk.cpp	InteractiveDisplay::Render
-006bdae0	15	exact	1.000	006e6fa0	1	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexUnk006e6fa0
-006bdaf0	1	exact	1.000	006e6fb0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e6fb0
-006bdb20	28	exact	1.000	006e6fe0	1	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e6fe0
-006bdb40	28	exact	1.000	006e7000	1	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e7000
-006bdb60	98	exact	1.000	006e7020	4	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e7020
-006bdbd0	13	exact	1.000	006e7090	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e7090
-006bdbe0	38	exact	1.000	006e70d0	1	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e70d0
+006bdae0	15	exact	1.000	006e6fa0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexUnk006e6fa0
+006bdaf0	1	exact	1.000	006e6fb0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e6fb0
+006bdb20	28	exact	1.000	006e6fe0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e6fe0
+006bdb40	28	exact	1.000	006e7000	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e7000
+006bdb60	98	exact	1.000	006e7020	4	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e7020
+006bdbd0	13	exact	1.000	006e7090	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e7090
+006bdbe0	38	exact	1.000	006e70d0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e70d0
 006bdc10	16	related	0.727	00492be0			batman/hub_unk.cpp	Unk_00492be0_s::Set
 006bdc10	16	related	0.727	005c3dc0			batman/unk_005c3640.cpp	MtxUnk005c3dc0::SetRotX
-006bdc10	12	exact	1.000	006e7100	1	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e7100
-006bdc20	13	exact	1.000	006e7110	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e7110
-006bdc30	215	exact	1.000	006e7120	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexResetState
-006bdd10	66	exact	1.000	006e7200	1	0	nu2api/nu3d/pc/nutex_pc.cpp	NuTexSetViewport
-006bdd60	48	exact	1.000	006e7250	0	0	nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e7250
-006bdd90	501	similar	0.985	006e7280			nu2api/nu3d/pc/nutex_pc.cpp	FUN_006e7280
-006bdf90	5	exact	1.000	006e7480	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e7480
-006bdfa0	222	exact	1.000	006e7490	10	0	nu2api/nu3d/pc/nutex_pc.cpp	PCGraphicsSetSamplerTuple
-006be080	9	exact	1.000	006e7570	1	0	nu2api/nu3d/pc/nutex_pc.cpp	PCDisplayHandlerSetZModeHook
+006bdc10	12	exact	1.000	006e7100	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e7100
+006bdc20	13	exact	1.000	006e7110	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e7110
+006bdc30	215	exact	1.000	006e7120	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexResetState
+006bdd10	66	exact	1.000	006e7200	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuTexSetViewport
+006bdd60	48	exact	1.000	006e7250	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e7250
+006bdd90	501	similar	0.985	006e7280			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e7280
+006bdf90	5	exact	1.000	006e7480	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e7480
+006bdfa0	222	exact	1.000	006e7490	10	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCGraphicsSetSamplerTuple
+006be080	9	exact	1.000	006e7570	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCDisplayHandlerSetZModeHook
 006be090	26	related	0.824	006194b0			gameapi/cutscene_unk.cpp	CS_goto_level
 006be090	26	related	0.824	006194d0			gameapi/cutscene_unk.cpp	CS_skipto_level
-006be090	20	exact	1.000	006e7580	1	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e7580
-006be0c0	77	exact	1.000	006e75b0	1	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntAsciiToQCode
-006be110	51	exact	1.000	006e7600	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntColumnDiffers8
-006be150	74	exact	1.000	006e7640	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntColumnOpaque32
-006be1a0	107	exact	1.000	006e7690	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntFindGlyphStart8
-006be210	103	exact	1.000	006e7700	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntFindGlyphEnd8
-006be280	125	exact	1.000	006e7770	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntFindGlyphStart32
-006be300	129	exact	1.000	006e77f0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntFindGlyphEnd32
-006be390	13	exact	1.000	006e7880	0	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e7880
-006be3a0	182	exact	1.000	006e7890	2	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntNextGlyph8
-006be460	176	exact	1.000	006e7950	2	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntNextGlyph32
-006be510	38	exact	1.000	006e7a00	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntMapLookup
-006be540	39	exact	1.000	006e7a30	1	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntMapAdd
-006be570	349	exact	1.000	006e7a60	4	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntAtlasReadPS
-006be6d0	34	exact	1.000	006e7bc0	0	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntMapCompare
-006be700	1983	exact	1.000	006e7bf0	32	0	nu2api/nu3d/pc/nutex_pc.cpp	NuQFntCreateBitmap
+006be090	20	exact	1.000	006e7580	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e7580
+006be0c0	77	exact	1.000	006e75b0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntAsciiToQCode
+006be110	51	exact	1.000	006e7600	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntColumnDiffers8
+006be150	74	exact	1.000	006e7640	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntColumnOpaque32
+006be1a0	107	exact	1.000	006e7690	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntFindGlyphStart8
+006be210	103	exact	1.000	006e7700	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntFindGlyphEnd8
+006be280	125	exact	1.000	006e7770	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntFindGlyphStart32
+006be300	129	exact	1.000	006e77f0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntFindGlyphEnd32
+006be390	13	exact	1.000	006e7880	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e7880
+006be3a0	182	exact	1.000	006e7890	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntNextGlyph8
+006be460	176	exact	1.000	006e7950	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntNextGlyph32
+006be510	38	exact	1.000	006e7a00	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntMapLookup
+006be540	39	exact	1.000	006e7a30	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntMapAdd
+006be570	349	exact	1.000	006e7a60	4	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntAtlasReadPS
+006be6d0	34	exact	1.000	006e7bc0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntMapCompare
+006be700	1983	exact	1.000	006e7bf0	32	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuQFntCreateBitmap
 006beec0	207	exact	1.000	006e83b0	3	0	nu2api/nu3d/unk_006e8ec0.cpp	FUN_006e83b0
 006bef90	32	exact	1.000	006e8480	1	0	nu2api/nu3d/unk_006e8ec0.cpp	FUN_006e8480
 006befb0	10	exact	1.000	006e84a0	1	0	nu2api/nu3d/unk_006e8ec0.cpp	FUN_006e84a0
@@ -11952,205 +11952,205 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 006bf7f0	43	exact	1.000	006e8ec0	1	0	nu2api/nu3d/unk_006e8ec0.cpp	NuEdgeAAFilter::initTextureResources
 006bf820	17	exact	1.000	006e8ef0	2	0	nu2api/nu3d/unk_006e8ec0.cpp	NuEdgeAAFilter::destroyTextureResources
 006bf840	3	exact	1.000	006e8f10	0	0	nu2api/nu3d/unk_006e8ec0.cpp	Unk_006e8f10
-006bf850	32	exact	1.000	006e8f20	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuInstSurfGeom::DestroyPS
-006bf870	113	exact	1.000	006e8f40	1	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006e8f40
-006bf8f0	220	exact	1.000	006e8fc0	1	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuMovieGrabRunThreads
-006bf9d0	13	exact	1.000	006e90a0	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	PcGeometryBackendAvailable
-006bf9e0	404	exact	1.000	006e90b0	7	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006e90b0
-006bfb80	36	exact	1.000	006e9250	1	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006e9250
-006bfbb0	22	exact	1.000	006e9280	1	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006e9280
-006bfbd0	63	exact	1.000	006e92a0	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006e92a0
-006bfc10	461	exact	1.000	006e92e0	13	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006e92e0
-006bfde0	147	exact	1.000	006e94b0	4	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006e94b0
-006c05c0	93	exact	1.000	006e9c90	1	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006e9c90
-006c0620	601	exact	1.000	006e9cf0	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	PcUpdateGeometryDistances
-006c0880	454	exact	1.000	006e9f50	2	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	MovieQuickSort
-006c0a50	70	exact	1.000	006ea120	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuMovieGrabCopyEntries
-006c0aa0	46	exact	1.000	006ea170	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuScreenDumpRequest_006ea170
-006c0ad0	158	exact	1.000	006ea1a0	7	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuScreenDump
-006c0b70	91	exact	1.000	006ea240	2	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuMovieGrabAttachFrameBuffer
-006c0bd0	37	exact	1.000	006ea2a0	2	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuMovieGrabDetachFrameBuffer
-006c0c00	255	exact	1.000	006ea2d0	4	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuMovieGrabGetFrame
-006c0d00	1	exact	1.000	006ea3d0	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006ea3d0
-006c0d10	199	related	0.796	006ea3e0			nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuMovieGrabClear
-006c0df0	60	related	0.828	006ea520			nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006ea520
-006c0e20	19	exact	1.000	006ea560	1	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006ea560
-006c0e40	100	exact	1.000	006ea580	1	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006ea580
-006c0eb0	20	exact	1.000	006ea5f0	2	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006ea5f0
-006c0ed0	1	exact	1.000	006ea610	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006ea610
-006c0ee0	10	exact	1.000	006ea620	1	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006ea620
-006c0ef0	1	exact	1.000	006ea630	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006ea630
-006c0f00	78	exact	1.000	006ea640	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuRndrShadowDirCol
-006c0f50	336	exact	1.000	006ea690	6	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	MovieGrab_CreateQuadVB
-006c10a0	331	exact	1.000	006ea7e0	31	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	MovieGrab_SetupQuadState
-006c11f0	123	exact	1.000	006ea930	2	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006ea930
-006c1270	404	exact	1.000	006ea9b0	37	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006ea9b0
-006c1410	12	exact	1.000	006eab50	1	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eab50
+006bf850	32	exact	1.000	006e8f20	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuInstSurfGeom::DestroyPS
+006bf870	113	exact	1.000	006e8f40	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e8f40
+006bf8f0	220	exact	1.000	006e8fc0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuMovieGrabRunThreads
+006bf9d0	13	exact	1.000	006e90a0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PcGeometryBackendAvailable
+006bf9e0	404	exact	1.000	006e90b0	7	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e90b0
+006bfb80	36	exact	1.000	006e9250	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e9250
+006bfbb0	22	exact	1.000	006e9280	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e9280
+006bfbd0	63	exact	1.000	006e92a0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e92a0
+006bfc10	461	exact	1.000	006e92e0	13	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e92e0
+006bfde0	147	exact	1.000	006e94b0	4	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e94b0
+006c05c0	93	exact	1.000	006e9c90	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006e9c90
+006c0620	601	exact	1.000	006e9cf0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PcUpdateGeometryDistances
+006c0880	454	exact	1.000	006e9f50	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	MovieQuickSort
+006c0a50	70	exact	1.000	006ea120	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuMovieGrabCopyEntries
+006c0aa0	46	exact	1.000	006ea170	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuScreenDumpRequest_006ea170
+006c0ad0	158	exact	1.000	006ea1a0	7	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuScreenDump
+006c0b70	91	exact	1.000	006ea240	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuMovieGrabAttachFrameBuffer
+006c0bd0	37	exact	1.000	006ea2a0	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuMovieGrabDetachFrameBuffer
+006c0c00	255	exact	1.000	006ea2d0	4	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuMovieGrabGetFrame
+006c0d00	1	exact	1.000	006ea3d0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ea3d0
+006c0d10	199	related	0.796	006ea3e0			nu2api/nu3d/nu3d_pc_includes.cpp	NuMovieGrabClear
+006c0df0	60	related	0.828	006ea520			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ea520
+006c0e20	19	exact	1.000	006ea560	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ea560
+006c0e40	100	exact	1.000	006ea580	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ea580
+006c0eb0	20	exact	1.000	006ea5f0	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ea5f0
+006c0ed0	1	exact	1.000	006ea610	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ea610
+006c0ee0	10	exact	1.000	006ea620	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ea620
+006c0ef0	1	exact	1.000	006ea630	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ea630
+006c0f00	78	exact	1.000	006ea640	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrShadowDirCol
+006c0f50	336	exact	1.000	006ea690	6	0	nu2api/nu3d/nu3d_pc_includes.cpp	MovieGrab_CreateQuadVB
+006c10a0	331	exact	1.000	006ea7e0	31	0	nu2api/nu3d/nu3d_pc_includes.cpp	MovieGrab_SetupQuadState
+006c11f0	123	exact	1.000	006ea930	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ea930
+006c1270	404	exact	1.000	006ea9b0	37	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ea9b0
+006c1410	12	exact	1.000	006eab50	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eab50
 006c1420	55	related	0.750	006006d0			batman/unk_006000c0.cpp	DynamicMaterialManager::InitializePerm
-006c1450	10	exact	1.000	006eab80	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eab80
-006c1490	208	exact	1.000	006eabc0	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	PCEnqueueHierarchyShadowGroup
-006c1560	228	exact	1.000	006eac90	2	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eac90
-006c1650	6	exact	1.000	006ead80	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006ead80
-006c1660	21	exact	1.000	006ead90	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006ead90
-006c1680	21	exact	1.000	006eadb0	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006eadb0
-006c16a0	6	exact	1.000	006eadd0	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006eadd0
-006c16b0	21	exact	1.000	006eade0	1	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuDisplayListCheckStreamOverflow
-006c16d0	4	exact	1.000	006eae00	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006eae00
-006c16e0	5	exact	1.000	006eae10	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006eae10
-006c16f0	5	exact	1.000	006eae20	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006eae20
-006c1700	5	exact	1.000	006eae30	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006eae30
-006c1710	5	exact	1.000	006eae40	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006eae40
-006c1720	56	exact	1.000	006eae50	6	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	PcItemSetOp
-006c1760	33	exact	1.000	006eae90	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	PcStreamAdd
-006c1790	68	exact	1.000	006eaec0	6	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	PcItemInit
-006c17e0	40	exact	1.000	006eaf10	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eaf10
-006c1810	1	exact	1.000	006eaf40	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006eaf40
-006c1820	59	exact	1.000	006eaf50	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuRndrSetAmbientLightPS
-006c1860	227	exact	1.000	006eaf90	7	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eaf90
-006c1950	227	exact	1.000	006eb080	7	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb080
-006c1a40	143	exact	1.000	006eb170	3	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb170
-006c1ad0	126	exact	1.000	006eb200	3	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb200
-006c1b50	78	exact	1.000	006eb280	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuRndrStateSetSpecularLight
-006c1ba0	107	exact	1.000	006eb2d0	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuRndrStateSetSpecularLightEx
-006c1c10	223	exact	1.000	006eb340	6	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb340
-006c1cf0	38	exact	1.000	006eb420	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb420
-006c1d20	6	exact	1.000	006eb450	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006eb450
-006c1d30	88	similar	0.867	006eb460			nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuRndrStateSetFogState
-006c1d80	252	exact	1.000	006eb4c0	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb4c0
-006c1e80	140	exact	1.000	006eb5c0	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb5c0
-006c1f10	39	offsets	1.000	006eb650			nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb650
-006c1f40	132	similar	0.897	006eb680			nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb680
-006c1fb0	160	exact	1.000	006eb710	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	DisplayListBuildVertexGroupPacket
-006c2050	91	exact	1.000	006eb7b0	1	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuDisplayListWriteVertexOffsets
-006c20b0	46	offsets	1.000	006eb810			nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb810
-006c20e0	95	offsets	1.000	006eb840			nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb840
-006c2140	12	exact	1.000	006eb8a0	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb8a0
-006c2150	6	exact	1.000	006eb8b0	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	Unk_006eb8b0
-006c2160	91	offsets	1.000	006eb8c0			nu2api/nu3d/pc/NuMovieGrab_PC.cpp	FUN_006eb8c0
-006c21c0	92	exact	1.000	006eb920	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	RndrStateSetConstAlphaTint
-006c2220	194	exact	1.000	006eb980	1	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuRndrStateGetTransform
-006c22f0	142	exact	1.000	006eba50	0	0	nu2api/nu3d/pc/NuMovieGrab_PC.cpp	NuRndrStateSetTransform
-006c2380	38	exact	1.000	006ebae0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	RndrStateSetReflection
-006c23b0	59	exact	1.000	006ebb10	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ebb10
-006c23f0	66	exact	1.000	006ebb50	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrGetFogParams
-006c2440	89	exact	1.000	006ebba0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrResetStreamBuffer
-006c24a0	118	exact	1.000	006ebc00	2	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrSwapStreamBuffers
-006c2520	133	exact	1.000	006ebc80	5	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrStreamInit
-006c25b0	368	exact	1.000	006ebd10	18	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ebd10
-006c2720	666	offsets	1.000	006ebe80			nu2api/nu3d/nurndrstat_android_unk.cpp	FUN_006ebe80
-006c2bb0	58	exact	1.000	006ec2e0	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuDisplayListShadowTransform
-006c2bf0	62	exact	1.000	006ec320	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuDisplayListShadowTransformTranspose
-006c2c30	48	exact	1.000	006ec360	2	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuDisplayListSkinPalette
-006c2c60	46	exact	1.000	006ec390	2	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuDisplayListDrawFaceOn
-006c2c90	374	related	0.742	006ec3c0			nu2api/nu3d/nurndrstat_android_unk.cpp	NuDisplayListFaceOnTransform
-006c2dd0	684	offsets	1.000	006ec540			nu2api/nu3d/nurndrstat_android_unk.cpp	FUN_006ec540
-006c3080	95	offsets	1.000	006ec7f0			nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrSetVec006ec7f0
-006c3130	10	exact	1.000	006ec880	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ec880
-006c3140	382	offsets	1.000	006ec890			nu2api/nu3d/nurndrstat_android_unk.cpp	FUN_006ec890
-006c32c0	115	offsets	1.000	006eca10			nu2api/nu3d/nurndrstat_android_unk.cpp	RndrSetTextures006eca10
-006c3340	121	offsets	1.000	006eca90			nu2api/nu3d/nurndrstat_android_unk.cpp	RndrSetTextures006eca90
-006c33c0	1	exact	1.000	006ecb10	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ecb10
-006c33d0	6	exact	1.000	006ecb20	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_ReturnOne_006ecb20
-006c33e0	1	exact	1.000	006ecb30	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ecb30
-006c33f0	35	offsets	1.000	006ecb40			nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrSetSize
-006c3420	96	exact	1.000	006ecb70	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrDwaInit
-006c3480	151	exact	1.000	006ecbd0	5	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrStateInit006ecbd0
-006c3520	1	exact	1.000	006ecc70	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ecc70
-006c3530	6	exact	1.000	006ecc80	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ecc80
-006c3540	40	exact	1.000	006ecc90	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	PCFogSetColour
-006c3570	16	exact	1.000	006eccc0	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006eccc0
-006c3580	32	exact	1.000	006eccd0	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	PCFogSuppressColour
+006c1450	10	exact	1.000	006eab80	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eab80
+006c1490	208	exact	1.000	006eabc0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCEnqueueHierarchyShadowGroup
+006c1560	228	exact	1.000	006eac90	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eac90
+006c1650	6	exact	1.000	006ead80	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ead80
+006c1660	21	exact	1.000	006ead90	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ead90
+006c1680	21	exact	1.000	006eadb0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006eadb0
+006c16a0	6	exact	1.000	006eadd0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006eadd0
+006c16b0	21	exact	1.000	006eade0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuDisplayListCheckStreamOverflow
+006c16d0	4	exact	1.000	006eae00	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006eae00
+006c16e0	5	exact	1.000	006eae10	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006eae10
+006c16f0	5	exact	1.000	006eae20	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006eae20
+006c1700	5	exact	1.000	006eae30	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006eae30
+006c1710	5	exact	1.000	006eae40	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006eae40
+006c1720	56	exact	1.000	006eae50	6	0	nu2api/nu3d/nu3d_pc_includes.cpp	PcItemSetOp
+006c1760	33	exact	1.000	006eae90	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	PcStreamAdd
+006c1790	68	exact	1.000	006eaec0	6	0	nu2api/nu3d/nu3d_pc_includes.cpp	PcItemInit
+006c17e0	40	exact	1.000	006eaf10	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eaf10
+006c1810	1	exact	1.000	006eaf40	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006eaf40
+006c1820	59	exact	1.000	006eaf50	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrSetAmbientLightPS
+006c1860	227	exact	1.000	006eaf90	7	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eaf90
+006c1950	227	exact	1.000	006eb080	7	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb080
+006c1a40	143	exact	1.000	006eb170	3	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb170
+006c1ad0	126	exact	1.000	006eb200	3	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb200
+006c1b50	78	exact	1.000	006eb280	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrStateSetSpecularLight
+006c1ba0	107	exact	1.000	006eb2d0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrStateSetSpecularLightEx
+006c1c10	223	exact	1.000	006eb340	6	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb340
+006c1cf0	38	exact	1.000	006eb420	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb420
+006c1d20	6	exact	1.000	006eb450	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006eb450
+006c1d30	88	similar	0.867	006eb460			nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrStateSetFogState
+006c1d80	252	exact	1.000	006eb4c0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb4c0
+006c1e80	140	exact	1.000	006eb5c0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb5c0
+006c1f10	39	offsets	1.000	006eb650			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb650
+006c1f40	132	similar	0.897	006eb680			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb680
+006c1fb0	160	exact	1.000	006eb710	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	DisplayListBuildVertexGroupPacket
+006c2050	91	exact	1.000	006eb7b0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuDisplayListWriteVertexOffsets
+006c20b0	46	offsets	1.000	006eb810			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb810
+006c20e0	95	offsets	1.000	006eb840			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb840
+006c2140	12	exact	1.000	006eb8a0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb8a0
+006c2150	6	exact	1.000	006eb8b0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006eb8b0
+006c2160	91	offsets	1.000	006eb8c0			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eb8c0
+006c21c0	92	exact	1.000	006eb920	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	RndrStateSetConstAlphaTint
+006c2220	194	exact	1.000	006eb980	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrStateGetTransform
+006c22f0	142	exact	1.000	006eba50	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrStateSetTransform
+006c2380	38	exact	1.000	006ebae0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	RndrStateSetReflection
+006c23b0	59	exact	1.000	006ebb10	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ebb10
+006c23f0	66	exact	1.000	006ebb50	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrGetFogParams
+006c2440	89	exact	1.000	006ebba0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrResetStreamBuffer
+006c24a0	118	exact	1.000	006ebc00	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrSwapStreamBuffers
+006c2520	133	exact	1.000	006ebc80	5	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrStreamInit
+006c25b0	368	exact	1.000	006ebd10	18	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ebd10
+006c2720	666	offsets	1.000	006ebe80			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ebe80
+006c2bb0	58	exact	1.000	006ec2e0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuDisplayListShadowTransform
+006c2bf0	62	exact	1.000	006ec320	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuDisplayListShadowTransformTranspose
+006c2c30	48	exact	1.000	006ec360	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuDisplayListSkinPalette
+006c2c60	46	exact	1.000	006ec390	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuDisplayListDrawFaceOn
+006c2c90	374	related	0.742	006ec3c0			nu2api/nu3d/nu3d_pc_includes.cpp	NuDisplayListFaceOnTransform
+006c2dd0	684	offsets	1.000	006ec540			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ec540
+006c3080	95	offsets	1.000	006ec7f0			nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrSetVec006ec7f0
+006c3130	10	exact	1.000	006ec880	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ec880
+006c3140	382	offsets	1.000	006ec890			nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ec890
+006c32c0	115	offsets	1.000	006eca10			nu2api/nu3d/nu3d_pc_includes.cpp	RndrSetTextures006eca10
+006c3340	121	offsets	1.000	006eca90			nu2api/nu3d/nu3d_pc_includes.cpp	RndrSetTextures006eca90
+006c33c0	1	exact	1.000	006ecb10	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ecb10
+006c33d0	6	exact	1.000	006ecb20	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_ReturnOne_006ecb20
+006c33e0	1	exact	1.000	006ecb30	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ecb30
+006c33f0	35	offsets	1.000	006ecb40			nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrSetSize
+006c3420	96	exact	1.000	006ecb70	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrDwaInit
+006c3480	151	exact	1.000	006ecbd0	5	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrStateInit006ecbd0
+006c3520	1	exact	1.000	006ecc70	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ecc70
+006c3530	6	exact	1.000	006ecc80	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ecc80
+006c3540	40	exact	1.000	006ecc90	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCFogSetColour
+006c3570	16	exact	1.000	006eccc0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006eccc0
+006c3580	32	exact	1.000	006eccd0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCFogSuppressColour
 006c35a0	53	related	0.762	00614590			gameapi/customiser_unk.cpp	FUN_00614590
-006c35a0	36	exact	1.000	006eccf0	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	PCFogRestoreColour
+006c35a0	36	exact	1.000	006eccf0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCFogRestoreColour
 006c35d0	26	related	0.833	005042e0			batman/levels_unk.cpp	FUN_005042e0
 006c35d0	26	related	0.833	00507d50			batman/unk_00506e80.cpp	EvilHarbourB_End
 006c35d0	36	related	0.714	005086f0			batman/unk_00506e80.cpp	EvilHarbourC_End
 006c35d0	26	related	0.833	0050dca0			batman/unk_0050bda0.cpp	FUN_0050dca0
-006c35d0	28	exact	1.000	006ecd20	2	0	nu2api/nu3d/nurndrstat_android_unk.cpp	PCFogSetRange
-006c35f0	16	exact	1.000	006ecd40	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ecd40
-006c3600	36	exact	1.000	006ecd50	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	PCFogSetEnabled
-006c3630	8	exact	1.000	006ecd80	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ecd80
-006c3640	1	exact	1.000	006ecd90	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ecd90
-006c3650	1	exact	1.000	006ecda0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ecda0
-006c3660	1	exact	1.000	006ecdb0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ecdb0
-006c3670	67	similar	0.864	006ecdc0			nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrAllocDWABlock
-006c36b0	39	exact	1.000	006ece10	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrCreateBlendShapeDWAPointers
-006c36e0	1	exact	1.000	006ece40	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ece40
-006c36f0	1	exact	1.000	006ece50	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ece50
-006c3700	1	exact	1.000	006ece60	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ece60
-006c3710	161	exact	1.000	006ece70	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	RendererClearAdd
-006c37c0	1	exact	1.000	006ecf20	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ecf20
-006c37d0	248	exact	1.000	006ecf30	4	0	nu2api/nu3d/nurndrstat_android_unk.cpp	RendererClearUpdate
-006c38d0	1	exact	1.000	006ed030	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed030
-006c38e0	60	exact	1.000	006ed040	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrFxSet
-006c3920	10	exact	1.000	006ed080	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed080
-006c3930	72	exact	1.000	006ed090	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrFxApplyHeight
-006c3980	89	exact	1.000	006ed150	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	fun_005fe8b0
-006c39e0	91	exact	1.000	006ed1b0	2	0	nu2api/nu3d/nurndrstat_android_unk.cpp	fun_005fe910
-006c3a40	8	exact	1.000	006ed210	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_CallReturnNull_006ed210
-006c3a50	1	exact	1.000	006ed220	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed220
-006c3a60	1	exact	1.000	006ed230	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed230
-006c3a80	6	exact	1.000	006ed250	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed250
-006c3a90	23	exact	1.000	006ed260	2	0	nu2api/nu3d/nurndrstat_android_unk.cpp	FUN_006ed260
-006c3ab0	3	exact	1.000	006ed280	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed280
-006c3ac0	27	exact	1.000	006ed290	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrGradClear
-006c3ae0	10	exact	1.000	006ed2b0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed2b0
-006c3af0	10	exact	1.000	006ed2c0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed2c0
-006c3b00	392	exact	1.000	006ed2d0	2	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrRect2dUV
-006c3c90	8	exact	1.000	006ed460	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed460
-006c3cb0	1	exact	1.000	006ed480	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed480
-006c3ce0	38	exact	1.000	006ed4b0	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed4b0
-006c3d30	1	exact	1.000	006ed500	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed500
-006c3d40	1	exact	1.000	006ed510	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed510
-006c3d50	1	exact	1.000	006ed520	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed520
-006c3d60	1	exact	1.000	006ed530	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed530
-006c3d70	1	exact	1.000	006ed540	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed540
-006c3d80	1	exact	1.000	006ed550	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed550
-006c3d90	1	exact	1.000	006ed560	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed560
-006c3da0	1	exact	1.000	006ed570	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed570
-006c3db0	1	exact	1.000	006ed580	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed580
-006c3dc0	1	exact	1.000	006ed590	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed590
-006c3dd0	1	exact	1.000	006ed5a0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed5a0
-006c3de0	6	exact	1.000	006ed5b0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed5b0
-006c3df0	80	similar	0.929	006ed5c0			nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrRectHook
-006c3e50	1	exact	1.000	006ed620	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed620
-006c3e60	1	exact	1.000	006ed630	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed630
-006c3e70	6	exact	1.000	006ed640	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed640
-006c3e80	1	exact	1.000	006ed650	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed650
-006c3e90	1	exact	1.000	006ed660	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed660
-006c3ea0	11	exact	1.000	006ed670	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_ClearOut_006ed670
-006c3eb0	1	exact	1.000	006ed680	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed680
-006c3ec0	115	exact	1.000	006ed690	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuVpRestore
-006c3f40	445	exact	1.000	006ed710	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuVpSetClipRect
+006c35d0	28	exact	1.000	006ecd20	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCFogSetRange
+006c35f0	16	exact	1.000	006ecd40	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ecd40
+006c3600	36	exact	1.000	006ecd50	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	PCFogSetEnabled
+006c3630	8	exact	1.000	006ecd80	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ecd80
+006c3640	1	exact	1.000	006ecd90	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ecd90
+006c3650	1	exact	1.000	006ecda0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ecda0
+006c3660	1	exact	1.000	006ecdb0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ecdb0
+006c3670	67	similar	0.864	006ecdc0			nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrAllocDWABlock
+006c36b0	39	exact	1.000	006ece10	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrCreateBlendShapeDWAPointers
+006c36e0	1	exact	1.000	006ece40	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ece40
+006c36f0	1	exact	1.000	006ece50	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ece50
+006c3700	1	exact	1.000	006ece60	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ece60
+006c3710	161	exact	1.000	006ece70	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	RendererClearAdd
+006c37c0	1	exact	1.000	006ecf20	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ecf20
+006c37d0	248	exact	1.000	006ecf30	4	0	nu2api/nu3d/nu3d_pc_includes.cpp	RendererClearUpdate
+006c38d0	1	exact	1.000	006ed030	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed030
+006c38e0	60	exact	1.000	006ed040	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrFxSet
+006c3920	10	exact	1.000	006ed080	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed080
+006c3930	72	exact	1.000	006ed090	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrFxApplyHeight
+006c3980	89	exact	1.000	006ed150	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	fun_005fe8b0
+006c39e0	91	exact	1.000	006ed1b0	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	fun_005fe910
+006c3a40	8	exact	1.000	006ed210	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_CallReturnNull_006ed210
+006c3a50	1	exact	1.000	006ed220	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed220
+006c3a60	1	exact	1.000	006ed230	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed230
+006c3a80	6	exact	1.000	006ed250	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed250
+006c3a90	23	exact	1.000	006ed260	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ed260
+006c3ab0	3	exact	1.000	006ed280	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed280
+006c3ac0	27	exact	1.000	006ed290	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrGradClear
+006c3ae0	10	exact	1.000	006ed2b0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed2b0
+006c3af0	10	exact	1.000	006ed2c0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed2c0
+006c3b00	392	exact	1.000	006ed2d0	2	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrRect2dUV
+006c3c90	8	exact	1.000	006ed460	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed460
+006c3cb0	1	exact	1.000	006ed480	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed480
+006c3ce0	38	exact	1.000	006ed4b0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed4b0
+006c3d30	1	exact	1.000	006ed500	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed500
+006c3d40	1	exact	1.000	006ed510	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed510
+006c3d50	1	exact	1.000	006ed520	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed520
+006c3d60	1	exact	1.000	006ed530	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed530
+006c3d70	1	exact	1.000	006ed540	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed540
+006c3d80	1	exact	1.000	006ed550	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed550
+006c3d90	1	exact	1.000	006ed560	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed560
+006c3da0	1	exact	1.000	006ed570	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed570
+006c3db0	1	exact	1.000	006ed580	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed580
+006c3dc0	1	exact	1.000	006ed590	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed590
+006c3dd0	1	exact	1.000	006ed5a0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed5a0
+006c3de0	6	exact	1.000	006ed5b0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed5b0
+006c3df0	80	similar	0.929	006ed5c0			nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrRectHook
+006c3e50	1	exact	1.000	006ed620	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed620
+006c3e60	1	exact	1.000	006ed630	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed630
+006c3e70	6	exact	1.000	006ed640	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed640
+006c3e80	1	exact	1.000	006ed650	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed650
+006c3e90	1	exact	1.000	006ed660	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed660
+006c3ea0	11	exact	1.000	006ed670	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_ClearOut_006ed670
+006c3eb0	1	exact	1.000	006ed680	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed680
+006c3ec0	115	exact	1.000	006ed690	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuVpRestore
+006c3f40	445	exact	1.000	006ed710	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuVpSetClipRect
 006c4100	9	similar	1.000	00433900			batman/unk_00431950.cpp	Unk_00433900
 006c4100	12	similar	1.000	004ab9d0			batman/credits_unk.cpp	FUN_004ab9d0
 006c4100	12	similar	1.000	005332b0			batman/pc/unk_00532960.cpp	FUN_005332b0
-006c4100	12	exact	1.000	006ed8d0	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ed8d0
-006c4110	189	exact	1.000	006ed8e0	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuVpBuildScalingTemplate
-006c41d0	725	exact	1.000	006ed9a0	6	0	nu2api/nu3d/nurndrstat_android_unk.cpp	FUN_006ed9a0
-006c44b0	227	exact	1.000	006edc80	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuVpSetRegions
-006c45a0	122	exact	1.000	006edd70	4	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuSpecialDrawAtAlpha
+006c4100	12	exact	1.000	006ed8d0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ed8d0
+006c4110	189	exact	1.000	006ed8e0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuVpBuildScalingTemplate
+006c41d0	725	exact	1.000	006ed9a0	6	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ed9a0
+006c44b0	227	exact	1.000	006edc80	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuVpSetRegions
+006c45a0	122	exact	1.000	006edd70	4	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuSpecialDrawAtAlpha
 006c4620	33	related	0.737	004f7080			batman/unk_004f6ca0.cpp	WorldMap::IsCameraTransitioning
-006c4620	23	exact	1.000	006eddf0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006eddf0
-006c4640	7	exact	1.000	006ede10	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ede10
-006c4650	422	related	0.739	006ede20			nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ede20
-006c47f0	3	exact	1.000	006edfd0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_ReturnZero_006edfd0
-006c4800	1	exact	1.000	006edfe0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006edfe0
-006c4810	861	exact	1.000	006edff0	14	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrSetSpecularLightPS
-006c4b70	117	exact	1.000	006ee350	4	0	nu2api/nu3d/nurndrstat_android_unk.cpp	FUN_006ee350
-006c4bf0	38	exact	1.000	006ee3d0	3	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrReleaseTextures
-006c4c20	88	exact	1.000	006ee400	3	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_ResetRndrState
-006c4c80	210	exact	1.000	006ee460	7	0	nu2api/nu3d/nurndrstat_android_unk.cpp	FUN_006ee460
-006c4d60	10	exact	1.000	006ee540	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_SetGlobal_006ee540
-006c4d70	106	exact	1.000	006ee550	3	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuDisplayListDrawDebris
-006c4de0	173	exact	1.000	006ee5c0	7	0	nu2api/nu3d/nurndrstat_android_unk.cpp	CreateDmaParticleSet
-006c4ea0	21	exact	1.000	006ee680	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	CreateDmaPartEffectList
-006c4ec0	53	exact	1.000	006ee6a0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	LinkDmaParticalSets
-006c4f00	231	exact	1.000	006ee6e0	1	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrParticleSetRepeat
-006c4ff0	645	exact	1.000	006ee7d0	6	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrParticleDraw
-006c5280	1833	exact	1.000	006eea60	19	0	nu2api/nu3d/nurndrstat_android_unk.cpp	FUN_006eea60
-006c59b0	68	exact	1.000	006ef190	3	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ef190
-006c5a00	44	exact	1.000	006ef1e0	3	0	nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ef1e0
+006c4620	23	exact	1.000	006eddf0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006eddf0
+006c4640	7	exact	1.000	006ede10	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ede10
+006c4650	422	related	0.739	006ede20			nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ede20
+006c47f0	3	exact	1.000	006edfd0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_ReturnZero_006edfd0
+006c4800	1	exact	1.000	006edfe0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006edfe0
+006c4810	861	exact	1.000	006edff0	14	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrSetSpecularLightPS
+006c4b70	117	exact	1.000	006ee350	4	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ee350
+006c4bf0	38	exact	1.000	006ee3d0	3	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrReleaseTextures
+006c4c20	88	exact	1.000	006ee400	3	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_ResetRndrState
+006c4c80	210	exact	1.000	006ee460	7	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006ee460
+006c4d60	10	exact	1.000	006ee540	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_SetGlobal_006ee540
+006c4d70	106	exact	1.000	006ee550	3	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuDisplayListDrawDebris
+006c4de0	173	exact	1.000	006ee5c0	7	0	nu2api/nu3d/nu3d_pc_includes.cpp	CreateDmaParticleSet
+006c4ea0	21	exact	1.000	006ee680	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	CreateDmaPartEffectList
+006c4ec0	53	exact	1.000	006ee6a0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	LinkDmaParticalSets
+006c4f00	231	exact	1.000	006ee6e0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrParticleSetRepeat
+006c4ff0	645	exact	1.000	006ee7d0	6	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrParticleDraw
+006c5280	1833	exact	1.000	006eea60	19	0	nu2api/nu3d/nu3d_pc_includes.cpp	FUN_006eea60
+006c59b0	68	exact	1.000	006ef190	3	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ef190
+006c5a00	44	exact	1.000	006ef1e0	3	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ef1e0
 006c5a30	36	exact	1.000	006ef210	0	0	nu2api/nu3d/unk_006f3b70.cpp	NuPrimFlushCount
 006c5a60	36	exact	1.000	006ef240	0	0	nu2api/nu3d/unk_006f3b70.cpp	NuPrimFlushCount2
 006c5a90	302	exact	1.000	006ef270	0	0	nu2api/nu3d/unk_006f3b70.cpp	NuPrim2DAddXYZ
@@ -12419,7 +12419,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 006cff80	1356	similar	0.944	006f8280			nu2api/nu3d/unk_006f3b70.cpp	Unk6f8280Obj::FUN_006f8280
 006d04c0	665	exact	1.000	006f87d0	32	0	nu2api/nu3d/unk_006f3b70.cpp	Unk6f87d0Obj::FUN_006f87d0
 006d0760	389	exact	1.000	006f8a70	24	0	nu2api/nu3d/unk_006f3b70.cpp	Unk6f8a70Obj::FUN_006f8a70
-006d10f0	100	exact	1.000	006ed0e0	0	0	nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrFx
+006d10f0	100	exact	1.000	006ed0e0	0	0	nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrFx
 006d1160	1375	similar	0.930	006f9820			nu2api/nu3d/unk_006f3b70.cpp	FUN_006f9820
 006d16d0	1360	exact	1.000	006f9d80	6	0	nu2api/nu3d/unk_006f3b70.cpp	BuildDebrisVerts
 006d1c20	53	exact	1.000	006fa2d0	0	0	nu2api/nu3d/unk_006f3b70.cpp	PairIterPostInc::PostInc
@@ -12626,7 +12626,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 006d5d90	28	exact	1.000	006fe520	1	0	nu2api/nu3d/numainfilter_gen_unk.cpp	Unk_006fe520
 006d5db0	98	exact	1.000	006fe540	4	0	nu2api/nu3d/numainfilter_gen_unk.cpp	Nu3dSetShaders
 006d5e20	13	exact	1.000	006fe5b0	0	0	nu2api/nu3d/numainfilter_gen_unk.cpp	Unk_006fe5b0
-006d5e30	38	exact	1.000	006e70a0	1	0	nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e70a0
+006d5e30	38	exact	1.000	006e70a0	1	0	nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e70a0
 006d5e60	6	exact	1.000	006fe5c0	0	0	nu2api/nu3d/numainfilter_gen_unk.cpp	Unk_006fe5c0
 006d5e70	13	exact	1.000	006fe5d0	0	0	nu2api/nu3d/numainfilter_gen_unk.cpp	NuPostFilter::NuPostFilter
 006d5e80	31	exact	1.000	006fe5e0	0	0	nu2api/nu3d/numainfilter_gen_unk.cpp	NuPostFilter::`scalar deleting dtor'
@@ -12812,7 +12812,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 006db9a0	4	exact	1.000	007041f0	0	0	nu2api/nu3d/unk_007040c0.cpp	Unk_007041f0_s::Get
 006db9b0	7	similar	1.000	006bedf0			gameapi/menu_unk.cpp	Unk_006bedf0_s::Get
 006db9b0	3	exact	1.000	00704200	0	0	nu2api/nu3d/unk_007040c0.cpp	Unk_00704200_s::Get
-006db9c0	27	similar	1.000	006e4420			nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e4420_s::Get
+006db9c0	27	similar	1.000	006e4420			nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e4420_s::Get
 006db9c0	20	exact	1.000	00704210	0	0	nu2api/nu3d/unk_007040c0.cpp	OcclusionManager::IsActive
 006db9e0	13	exact	1.000	00704230	0	0	nu2api/nu3d/unk_007040c0.cpp	OcclusionManager::SetOccluderDotThreshold
 006db9f0	10	similar	1.000	00492d70			batman/hub_unk.cpp	Unk_00492d70_s::Set
@@ -12873,8 +12873,8 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 006dcc00	15	exact	1.000	00705450	1	0	nu2api/nu3d/unk_007040c0.cpp	Unk_00705450
 006dcc10	20	exact	1.000	00705460	0	0	nu2api/nu3d/unk_007040c0.cpp	Unk_00705460
 006dcc30	22	exact	1.000	00705480	0	0	nu2api/nu3d/unk_007040c0.cpp	Unk_00705480
-006dcc80	8	similar	1.000	006e5170			nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5170
-006dcc80	8	similar	1.000	006e5180			nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5180
+006dcc80	8	similar	1.000	006e5170			nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5170
+006dcc80	8	similar	1.000	006e5180			nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5180
 006dcc80	11	similar	1.000	007053a0			nu2api/nu3d/unk_007040c0.cpp	Unk_007053a0
 006dcc80	11	exact	1.000	007054b0	0	0	nu2api/nu3d/unk_007040c0.cpp	Unk_007054b0
 006dcc90	15	exact	1.000	007054c0	0	0	nu2api/nu3d/unk_007040c0.cpp	Unk_007054c0
@@ -13250,7 +13250,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 006ec6c0	57	exact	1.000	00714d10	1	0	nu2api/nu3d/nutexanm_gen.cpp	NuRndrSetShadowCoefficient
 006ec700	63	exact	1.000	00714d50	1	0	nu2api/nu3d/nutexanm_gen.cpp	NuDynamicLightingGetParameterfv
 006ec740	135	exact	1.000	00714d90	1	0	nu2api/nu3d/nutexanm_gen.cpp	Unk_00714d90
-006ec7d0	41	none	0.571	006e5de0			nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5de0
+006ec7d0	41	none	0.571	006e5de0			nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5de0
 006ec7d0	39	exact	1.000	00714e20	1	0	nu2api/nu3d/nutexanm_gen.cpp	NuLightSpeedBlurOldCameraPos
 006ec800	10	exact	1.000	00714e70	0	0	nu2api/nu3d/nutexanm_gen.cpp	SetUnk029f2d88
 006ec810	10	exact	1.000	00714e80	0	0	nu2api/nu3d/nutexanm_gen.cpp	Unk_00714e80
@@ -13396,7 +13396,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 006f1b10	50	exact	1.000	0071a1c0	0	0	nu2api/nuportal_unk.cpp	FUN_0071a1c0
 006f1b50	31	exact	1.000	0071a200	0	0	nu2api/nuportal_unk.cpp	Unk_0071a200
 006f1b70	31	exact	1.000	0071a220	0	0	nu2api/nuportal_unk.cpp	Unk_0071a220
-006f1b90	48	related	0.750	006ec850			nu2api/nu3d/nurndrstat_android_unk.cpp	Unk_006ec850
+006f1b90	48	related	0.750	006ec850			nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006ec850
 006f1b90	31	similar	1.000	00714e50			nu2api/nu3d/nutexanm_gen.cpp	SetUnk029f2d6c
 006f1b90	31	exact	1.000	0071a240	0	0	nu2api/nuportal_unk.cpp	NuVpSetCurrentPortal
 006f1bb0	21	exact	1.000	0071a260	0	0	nu2api/nuportal_unk.cpp	Unk_0071a260
@@ -13552,7 +13552,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 006fdf40	110	exact	1.000	00727eb0	1	0	nu2api/nu3d/numtl_unk.cpp	NuMtlSpecialSetUV
 006fdfb0	30	exact	1.000	00727f20	1	0	nu2api/nu3d/numtl_unk.cpp	NuMtlSetCurrentRenderPlane
 006fdfd0	10	similar	1.000	006c24a0			gameapi/saveload_unk.cpp	SetUnk00ad7470
-006fdfd0	12	similar	0.857	006ed610			nu2api/nu3d/nurndrstat_android_unk.cpp	NuRndrRectSetMaterial
+006fdfd0	12	similar	0.857	006ed610			nu2api/nu3d/nu3d_pc_includes.cpp	NuRndrRectSetMaterial
 006fdfd0	10	similar	1.000	00719d90			nu2api/nuportal_unk.cpp	Unk_00719d90Set
 006fdfd0	10	exact	1.000	00727f40	0	0	nu2api/nu3d/numtl_unk.cpp	SetUnk009a7280
 006fdfe0	35	exact	1.000	00727f50	1	0	nu2api/nu3d/numtl_unk.cpp	NuMtlInitOverride
@@ -14372,7 +14372,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 00772170	1	similar	1.000	00692c20			nu2api/numath/nuvec4_unk.cpp	Unk_00692c20
 00772170	1	similar	1.000	006c4010			gameapi/saveload_unk.cpp	Unk_006c4010
 00772170	1	similar	1.000	006e2520			nu2api/nucore/numem_unk.cpp	NuMemCheck
-00772170	1	similar	1.000	006e5050			nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e5050
+00772170	1	similar	1.000	006e5050			nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e5050
 00772170	1	similar	1.000	006e8ea0			nu2api/nu3d/unk_006e8ec0.cpp	Unk_006e8ea0
 00772170	1	similar	1.000	007040f0			nu2api/nu3d/unk_007040c0.cpp	NuSSAOFilterGen::initResources
 00772170	1	similar	1.000	00704100			nu2api/nu3d/unk_007040c0.cpp	NuSSAOFilterGen::destroyResources
@@ -14603,7 +14603,7 @@ lij1_addr	size	class	ratio	lb1_addr	operands_ok	operands_bad	lb1_file	lb1_name
 007767e0	6	similar	1.000	00528c00			nu2api/nu3d/nuscratch_android_unk.cpp	Unk_00528c00
 007767e0	6	similar	1.000	00532840			batman/pc/unk_00532960.cpp	Unk00532840
 007767e0	6	similar	1.000	005c3f50			batman/players_unk.cpp	InteractiveDisplay::Unk005c3f50
-007767e0	6	similar	1.000	006e54e0			nu2api/nu3d/pc/nutex_pc.cpp	Unk_006e54e0
+007767e0	6	similar	1.000	006e54e0			nu2api/nu3d/nu3d_pc_includes.cpp	Unk_006e54e0
 007767e0	6	similar	1.000	006fded0			nu2api/nu3d/numainfilter_gen_unk.cpp	Unk_006fded0
 007767e0	6	exact	1.000	007a0ea0	1	0	gameapi/edtools/unk_0079e2d0.cpp	LevelEditor::GetName
 007767f0	37	exact	1.000	007a0eb0	1	0	gameapi/edtools/unk_0079e2d0.cpp	LevelEditor::`scalar deleting dtor'

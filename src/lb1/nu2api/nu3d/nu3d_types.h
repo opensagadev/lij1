@@ -236,9 +236,13 @@ struct NuInstSurfGeom {
     static i32 DestroyPS();
 };
 
+struct Unk710380Light;
+
 class NuShadowLightManagerUnk {
   public:
-    u8 pad_0x0[0x1];
+    Unk710380Light *first;     // 0x00
+    Unk710380Light *items[32]; // 0x04
+    i32 count;                 // 0x84
     void AddUnk006e1e20(void *light);
     void AddUnk006e1e20(nulight_s *light);
     void ResetUnk006e1e70();

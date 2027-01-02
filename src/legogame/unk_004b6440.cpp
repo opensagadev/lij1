@@ -281,6 +281,128 @@ extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_
 extern f32 MissionNameY;
 extern f32 MissionNameScale;
 extern i16 MissionMenuInstructionText;
+struct GAMESAVE_s;
+extern "C" GAMESAVE_s Game;
+extern u8 HubMissionActive0;
+extern u8 HubMissionActive1;
+extern u8 g_unk00acc8a2;
+extern u8 g_unk00acc8a3;
+extern i32 g_unk00aab300;
+void Hub_DrawImportantBrick(i32 object, f32 x, f32 y, f32 alpha, i32 count, i32 total);
+extern f32 MissionBestBrickX;
+extern f32 HubEpisodeTitleY;
+void Text3DEx(char *text, f32 x, f32 y, f32 z, f32 sx, f32 sy, f32 sz, u32 alignment, u32 red, u32 green, u32 blue, u8 alpha);
+extern f32 MissionBestTimeX;
+extern f32 MissionBestTimeY;
+extern f32 MissionBestTimeScale;
+void DrawCharIcon(i32 id, f32 x, f32 y, f32 z, f32 scale, i32 special_index, f32 alpha_a, f32 alpha_b, i32 draw_icon,
+                  nuhspecial_s *special);
+extern f32 MissionIconY;
+extern f32 MissionIconBaseSize;
+extern f32 MissionIconSelectedSize;
+extern f32 MissionDropInAlpha;
+extern i16 HubFreePlayModel[2];
+extern f32 ICONX;
+extern f32 MissionPlayerIconSize;
+extern i16 g_unk009c526c;
+extern "C" i16 g_unk009c5228;
+extern i16 g_unk009c58ac;
+extern i16 g_unk009c5274;
+extern i16 g_unk009c58b0;
+void DrawPlayerIconPrompts(i32 active0, i32 select0, f32 alpha0, i32 other0, i32 back0, i32 alternate0, i32 selecting0, i32 active1,
+                           i32 select1, f32 alpha1, i32 other1, i32 back1, i32 alternate1, i32 selecting1);
+
+// from lb1 batman/unk_004b69c0.cpp
+void MenuDrawMissions(MENU *menu) {
+    f32 alpha;
+    f32 opacity;
+    f32 size;
+    f32 absolute_x;
+    i32 i;
+    char time[64];
+    char text[64];
+    i32 select0;
+    i32 back0;
+    i32 status0;
+    i32 select1;
+    i32 back1;
+    i32 status1;
+    if (MenuStopDraw) {
+        return;
+    }
+    alpha = MenuAlpha;
+    SmartTextEx(TTab[MissionSys->missions[MissionMenuSelection].name_id], 0.0f, MissionNameY, 1.0f, MissionNameScale, MissionNameScale,
+                MissionNameScale, 0, 255, 191, 0, 1.7f, 1, 0, 0, (i32)(128.0f * MissionsAlpha * alpha));
+    SmartTextEx(TTab[MissionMenuInstructionText], 0.0f, 0.525f, 1.0f, MissionNameScale, MissionNameScale, MissionNameScale, 0, 255, 255,
+                255, 1.25f, 1, 0, 0, (i32)(96.0f * alpha));
+    if (UAT(&Game, 0x7e10 + MissionMenuSelection, u8) != 0) {
+        opacity = alpha * MissionsAlpha;
+        if (opacity > 0.0f) {
+            if (g_unk00aab300 != 0) {
+                Hub_DrawImportantBrick(0x100, MissionBestBrickX, HubEpisodeTitleY + 0.1f, opacity, -1, -1);
+            }
+            Text_MakeTime(UAT(&Game, 0x7dc0 + MissionMenuSelection * 4, f32), 0, 1, 1, time);
+            NuSPrintf(text, "~0(~2%s~0)", time);
+            Text3DEx(text, MissionBestTimeX, MissionBestTimeY, 1.0f, MissionBestTimeScale, MissionBestTimeScale, MissionBestTimeScale, 0, 0,
+                     255, 0, (u8)(opacity * 128.0f));
+        }
+    }
+    for (i = 0; i < MissionSys->count; ++i) {
+        opacity = (MissionIconScale[i] * 0.3f + 0.7f) * alpha;
+        absolute_x = NuFabs(MissionIconX[i] - 0.0f);
+        if (!(absolute_x > 1.0f)) {
+            if (absolute_x > 0.5f) {
+                opacity *= 1.0f - (absolute_x - 0.5f) * 2.0f;
+            }
+            if (opacity > 0.0f) {
+                DrawCharIcon(MissionSys->missions[i].find_character, MissionIconX[i], MissionIconY, 0.0f,
+                             MissionIconBaseSize + MissionIconScale[i] * (MissionIconSelectedSize - MissionIconBaseSize),
+                             (UAT(&Game, 0x7e10 + i, u8) != 0) + 0xd1, opacity,
+                             (i == MissionMenuSelection && menu_flash ? 0.7f : 1.0f) * opacity, 1, 0);
+            }
+        }
+    }
+    size = HubMissionActive0 ? 1.0f : MissionDropInAlpha;
+    DrawCharIcon(HubFreePlayModel[0], -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0xd0, size, size, 1, 0);
+    size = HubMissionActive1 ? 1.0f : MissionDropInAlpha;
+    DrawCharIcon(HubFreePlayModel[1], ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0xcf, size, size, 1, 0);
+    if (HubMissionActive0 != 0 && HubMissionActive1 != 0) {
+        const i16 select = g_unk009c526c;
+        const i16 back = g_unk009c5228;
+        const i16 status = g_unk009c58ac;
+        const i16 unselect = g_unk009c5274;
+        if (g_unk00acc8a2 != 0) {
+            select0 = -1;
+            back0 = unselect;
+            status0 = g_unk009c58b0;
+        } else {
+            select0 = select;
+            back0 = back;
+            status0 = status;
+        }
+        if (g_unk00acc8a3 != 0) {
+            select1 = -1;
+            back1 = unselect;
+            status1 = g_unk009c58b0;
+        } else {
+            select1 = select;
+            back1 = back;
+            status1 = status;
+        }
+    } else {
+        select0 = select1 = g_unk009c526c;
+        back0 = back1 = g_unk009c5228;
+        status0 = status1 = g_unk009c58ac;
+    }
+    DrawPlayerIconPrompts(HubMissionActive0, select0, 1.0f, -1, back0, -1, status0, HubMissionActive1, select1, 1.0f, -1, back1, -1,
+                          status1);
+}
+
+extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
+                            u8 blue, f32 max_width, i32 max_lines, void *message_box, i32 suppress_draw, i32 alpha);
+extern f32 MissionNameY;
+extern f32 MissionNameScale;
+extern i16 MissionMenuInstructionText;
 
 struct MS_SAVE {
     u8 pad00[0x7c60];
