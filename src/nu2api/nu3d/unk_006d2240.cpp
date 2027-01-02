@@ -21,146 +21,9 @@ struct nushaderprogram_s;
 
 extern "C" void PCDeviceSetRenderState(i32 state, i32 value); // render state
 
-struct NuPostFilter {
-    static void blurSM1(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
-                        nushaderprogram_s *program);
-    static void blur7x7(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
-                        nushaderprogram_s *program);
-};
-
-extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
-extern nushaderprogram_s *g_unk029f3aa4;       // blur program
-extern u8 g_unk00920825;
-
-// RTTI vtable 0x8982bc.
-struct NuMainFilterGen {
-    virtual ~NuMainFilterGen();
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void initTextureResources(i32 width, i32 height);
-    virtual void destroyTextureResources();
-    virtual void render();
-
-    bool enabled; // 0x04
-    u8 pad05[0x55 - 0x5];
-    bool bloom_enabled; // 0x55
-};
-
-// RTTI vtable 0x8979e4.
-struct NuMainFilter : NuMainFilterGen {
-    virtual void render();
-
-    void RenderBloom(); // the shader model 1 render path
-};
-
-struct NuDeferredFilter {
-    virtual ~NuDeferredFilter();
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void initTextureResources(i32 width, i32 height);
-    virtual void destroyTextureResources();
-    virtual void render();
-    virtual void reset();
-    virtual void resetAll();
-    virtual bool isEnabled();
-    virtual void template_blurLuminanceMap(); // 9
-
-    bool enabled; // 0x04
-    i32 program;  // 0x08, mip levels
-    u8 pad0c[0x14 - 0xc];
-    nueffecttex_s *tex14; // 0x14
-    nueffecttex_s *tex18; // 0x18
-};
-
-void NuMainFilter::render() {
-    if (g_unk00920825) {
-        NuMainFilterGen::render();
-    } else if (bloom_enabled) {
-        RenderBloom();
-    }
-}
-
-void NuDeferredFilter::template_blurLuminanceMap() {
-    PCDeviceSetRenderState(0x16, 1);
-    PCDeviceSetRenderState(0xf, 0);
-    PCDeviceSetRenderState(0x1b, 0);
-    PCDeviceSetRenderState(7, 0);
-    PCDeviceSetRenderState(0x34, 0);
-    NuPostFilter::blur7x7(tex14, 0, tex18, 0, 1, program, true, 1.0f, g_unk029f3aa4);
-}
-
 #include <stdarg.h>
 #include <stddef.h>
 #include <vector>
-
-i32 NuRndrSwapScreen(i32 mode);
-struct tagRECT;
-
-typedef tagRECT RECT;
-struct HWND__;
-
-typedef HWND__ *HWND;
-struct _RGNDATA;
-
-typedef _RGNDATA RGNDATA;
-
-struct CD3DCore {
-    void FUN_lb1x0052b0e0(char flag);
-    void FUN_00525220();
-    void FUN_00525ed0(char skip);
-    void FUN_lb1x0052df40(u32 color);
-};
-
-struct GRAPHICS_RENDER_TEXTURE {
-    u8 pad0[0x30];
-    u32 f30;
-    u32 f34;
-};
-
-struct CD3DCoreStretch {
-    void FUN_005254e0(GRAPHICS_RENDER_TEXTURE *texture);
-};
-
-struct CD3DCoreStretch2 {
-    void FUN_00525400(GRAPHICS_RENDER_TEXTURE *texture);
-};
-
-struct CD3DCorePresent {
-    void FUN_00526200(const RECT *a, const RECT *b, HWND c, const RGNDATA *d);
-};
-
-struct NUNATIVETEX {
-    u8 pad0[4];
-    u16 width;  // 0x04
-    u16 height; // 0x06
-    u8 pad8[0x80 - 0x8];
-    GRAPHICS_RENDER_TEXTURE *target; // 0x80
-    u8 pad84[0x90 - 0x84];
-};
-
-// One queued screen of the frame.
-struct Unk0070dbf0Scene {
-    i32 bucket;      // 0x00
-    i32 clear_depth; // 0x04
-    u32 clear_flags; // 0x08
-    u8 colour[4];    // 0x0c
-    f32 depth;       // 0x10
-    u8 pad14[0x3c - 0x14];
-    i32 filter3c[7];                    // 0x3c
-    i32 filter58[(0xac - 0x58) / 4];    // 0x58
-    i32 filterac[(0x178 - 0xac) / 4];   // 0xac
-    i32 filter178;                      // 0x178
-    i32 filter17c;                      // 0x17c
-    f32 filter180;                      // 0x180
-    f32 filter184;                      // 0x184
-    i32 filter188;                      // 0x188
-    i32 filter18c[(0x218 - 0x18c) / 4]; // 0x18c
-    i32 filter218[8];                   // 0x218
-    i32 filter238;                      // 0x238
-    i32 filter23c[6];                   // 0x23c
-    i32 filter254;                      // 0x254
-    i32 texture;                        // 0x258
-};
 
 extern VARIPTR *NuDisplayListStreamCursor;
 
@@ -168,13 +31,8 @@ extern "C" void NudxFw_D3DBeginCriticalSection(void);
 
 extern "C" void NudxFw_D3DEndCriticalSection(void);
 
-// from saga-pc nu2api/nu3d_pc_includes.cpp
-extern "C" i32 NuRndrSwapScreenEx(i32 mode, void (*callback)(void)) {
-    if (callback != NULL) {
-        callback();
-    }
-    return NuRndrSwapScreen(mode);
-}
+extern i32 PCDeviceHardwareVertexProcessingPC; // pixel shader model
+
 struct numtl_s;
 
 typedef struct numtl_s NUMTL;
