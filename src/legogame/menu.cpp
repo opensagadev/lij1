@@ -1668,7 +1668,7 @@ class InteractiveDisplayManager {
 };
 
 extern i32 g_unk0096f864;
-void ReCalculateCompletionPoints(void);
+extern "C" void ReCalculateCompletionPoints(void);
 
 // from lb1 legogame/unk_004b18d0.cpp
 void FUN_004b4dd0(void) {
@@ -1679,7 +1679,7 @@ void FUN_004b4dd0(void) {
     }
     MenuRememberCursor((menu_s *)(((char *)GameMenu) + g_unk0096f864 * 0xe0));
     MenuReset();
-    Hint_Reset();
+    ReCalculateCompletionPoints();
 }
 
 extern i32 g_unk009c43e0;
@@ -1705,7 +1705,7 @@ extern f32 g_unk009ccbe4;
 extern i32 g_unk009ccd14;
 extern i32 g_unk009c43e0;
 extern i32 g_unk009c96e4;
-void ReCalculateCompletionPoints(void);
+extern "C" void ReCalculateCompletionPoints(void);
 void Unk_006506b0(void);
 extern "C" void Hub_ClearStats(void);
 MENU *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);

@@ -74,7 +74,7 @@ extern "C" {
     void Hint_Draw(i32);
     i32 Hint_isAvailable(i32 hint_id);
     i32 Hint_isCompleteById(i32 hint_id);
-    void Hint_Reset(void);
+    extern "C++" void Hint_Reset(void);
     void Hint_Process(f32 elapsed);
 #ifdef __cplusplus
 }

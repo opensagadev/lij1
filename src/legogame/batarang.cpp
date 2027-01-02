@@ -4,32 +4,9 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
-extern "C" {}
-extern "C" {}
-extern "C" {}
-extern "C" {}
-extern "C" {}
 f32 BatmanJumpDistance[3] = {0.8f, 1.2f, 1e+04f};
 extern "C" {
     i16 ID_DEFAULTCHARACTER_B = -1;
-}
-
-extern "C" void Batarang_GetSightInfo(i32 character, i32 *red, i32 *green, i32 *blue, char *text) {
-    if (character == ID_DEFAULTCHARACTER_B) {
-        *red = 255;
-        *green = 0;
-        *blue = 31;
-        if (text != NULL) {
-            NuStrCpy(text, "\xc2\xb1");
-        }
-    } else {
-        *red = 255;
-        *green = 223;
-        *blue = 0;
-        if (text != NULL) {
-            NuStrCpy(text, "\xc2\xa7");
-        }
-    }
 }
 
 struct Unk_GameObject50_08_204 {
@@ -302,13 +279,13 @@ struct GameObject_s {
     u8 control_rotational; // 0x3d0, Action_SetControlSystem
     u8 pad7[0x3dc - 0x3d1];
     nuvec_s v3dc; // 0x3dc
-    struct AIPATH_s *path;
-    struct AIPATHCNX_s *path_connection;
+    struct Path00411d90 *path;
+    struct Connection00411d90 *path_connection;
     u8 path_direction;
     u8 pad3f1[0x3f6 - 0x3f1];
     u16 path_flags3f6; // 0x3f6, bit 0: on path (SnapToOrigin clears)
     u8 pad3f8[0x418 - 0x3f8];
-    u32 path_target; // 0x418, ResetPlayerAI: 0
+    struct PathNode00411d90 *path_target; // 0x418, ResetPlayerAI: 0
     u8 pad41c[0x424 - 0x41c];
     void *p424; // 0x424, ResetPlayerAI: NULL
     void *p428; // 0x428, ResetPlayerAI: NULL
@@ -737,18 +714,16 @@ struct GameObject_s {
     u8 pad1438[0x143c - 0x1438];
     struct AILOCATOR_s *doomed_escape_locator; // 0x143c
     u8 pad16[0x1524 - 0x1440];
-    f32 bottom1524;        // 0x1524, GetTopBot
-    f32 top1528;           // 0x1528, GetTopBot
-    f32 f152c;             // 0x152c, AddGameObject: 1
-    f32 f1530;             // 0x1530
-    f32 f1534;             // 0x1534
-    f32 collision_y_scale; // 0x1538, GetTopBot
-    f32 f153c;             // 0x153c, ResetAIOverrideCharacter: 0
-    u8 pad1540[0x1544 - 0x1540];
-    f32 f1544;           // 0x1544, ResetAIOverrideCharacter: 0
-    f32 f1548;           // 0x1548, AddGameObject: 2000000
-    f32 flicker_time;    // 0x154c
-    f32 camera_distance; // 0x1550, GameObjectToCameraDistances
+    f32 bottom1524;                        // 0x1524, GetTopBot
+    f32 top1528;                           // 0x1528, GetTopBot
+    f32 f152c;                             // 0x152c, AddGameObject: 1
+    struct AIPATHCNXHELPER_s *path_helper; // 0x1530
+    f32 f1534;                             // 0x1534
+    f32 collision_y_scale;                 // 0x1538, GetTopBot
+    nuvec_s path_look_target;              // 0x153c, ResetAIOverrideCharacter: 0
+    f32 f1548;                             // 0x1548, AddGameObject: 2000000
+    f32 flicker_time;                      // 0x154c
+    f32 camera_distance;                   // 0x1550, GameObjectToCameraDistances
     u8 pad17b[0x155c - 0x1554];
     f32 hover_height_override; // 0x155c
     u8 pad1560[0x1568 - 0x1560];
@@ -817,13 +792,6 @@ struct WORLDINFO_s {
     u8 pad51c4[0x5330 - 0x51c4];
 };
 
-struct Unk40f480Obj {
-    u8 gap0[0x80 - 0x0];
-    char pos[12];
-    u8 gap8c[0xb7c - 0x8c];
-    u32 *mask;
-};
-
 struct TIMER_s {
     union {
         struct {
@@ -838,22 +806,7 @@ struct TIMER_s {
     i32 update_count;
 };
 
-struct Obj0040e910 {
-    u8 pad0[0xb74 - 0x0];
-    i32 fb8c;
-    u8 padb78[0xb7c - 0xb78];
-    void *fb94;
-};
-
 void *memset(void *, int, unsigned int);
-
-// from lb1 legogame/unk_0040d270.cpp
-void FUN_0040e910(GameObject_s *o_) {
-    Obj0040e910 *o = (Obj0040e910 *)o_;
-    if (o->fb8c != 0) {
-        memset(o->fb94, 0, 0x630);
-    }
-}
 
 struct BATARANGTARGET_s { // size 0x14
     void *object;         // 0x00
@@ -892,155 +845,12 @@ struct LEVEL_OBJECT_RUNTIME_s { // size 0x10
     u8 pad0f;
 };
 
-struct Obj0040eb40 {
-    u8 pad0[0x54];
-    struct CHARACTERDATA *data; // 0x54
-    u8 pad58[0x980 - 0x58];
-    f32 context_timer; // 0x980
-    u8 pad984[0x9ba - 0x984];
-    i16 context_animation; // 0x9ba
-    u8 pad9bc[0x9c1 - 0x9bc];
-    u8 landing_followup; // 0x9c1
-    u8 pad9c2;
-    u8 context_phase; // 0x9c3
-    u8 pad9c4;
-    u8 character_context; // 0x9c5
-    u8 pad9c6[0x9cc - 0x9c6];
-    u32 context_variant_flags; // 0x9cc
-    u8 pad9d0[0x10d8 - 0x9d0];
-    nuvec_s camera_screen_position; // 0x10d8
-    u8 pad10e4[0x1130 - 0x10e4];
-    BATARANG_s *batarang; // 0x1130
-    u8 pad1134[0x150c - 0x1134];
-    i16 character_id; // 0x150c
-};
-
 struct Character0040eb40 {
     u8 pad0[0xf0];
     u32 abilities; // 0xf0
 };
 
-struct CHARACTERDATA {
-    u8 pad0[0x24];
-    Character0040eb40 *game_character; // 0x24
-};
-
 extern WORLDINFO_s *WORLD;
-void KeepPointOnScreen(nuvec_s *position, nuvec_s *velocity);
-
-static inline i32 SelectObject(i32 character_id) {
-    if (character_id == ID_DEFAULTCHARACTER_B) {
-        return 0x36;
-    }
-    return 0x35;
-}
-
-// from lb1 batman/unk_0040d270.cpp
-i32 Unk_0040eb40(GameObject_s *object) {
-    Obj0040eb40 *obj = (Obj0040eb40 *)object;
-    if (!(obj->data->game_character->abilities & 0x20000000)) {
-        return 0;
-    }
-    obj->batarang->object = SelectObject(obj->character_id);
-    if (WORLD->lev_objs[obj->batarang->object].active) {
-        if (obj->character_context == 0x46 || obj->character_context == 0x6b || obj->character_context == 0x6c ||
-            obj->character_context == 0x6e || obj->character_context == 0x44 || obj->character_context == 0x6f) {
-            if (obj->character_context == 0x6e || obj->character_context == 0x44) {
-                obj->character_context = 0x6e;
-            } else {
-                obj->character_context = 0x6b;
-            }
-        } else {
-            obj->character_context = 0x4d;
-        }
-        if (obj->character_context != 0x6e && obj->character_context != 0x6f) {
-            obj->context_animation = 0x90;
-        }
-        obj->context_timer = 0.0f;
-        obj->context_variant_flags |= 0x40000;
-        obj->context_phase = 0;
-        obj->landing_followup = 0;
-        obj->batarang->owner = object;
-        obj->batarang->count = 0;
-        obj->batarang->aim.x = obj->camera_screen_position.x;
-        obj->batarang->aim.y = obj->camera_screen_position.y;
-        obj->batarang->aim.z = 1.0f;
-        obj->batarang->aim_velocity.x = obj->batarang->aim_velocity.y = obj->batarang->aim_velocity.z = 0.0f;
-        obj->batarang->aim_trail_count = 0;
-        memset(obj->batarang->aim_trail, 0, sizeof(obj->batarang->aim_trail));
-        KeepPointOnScreen(&obj->batarang->aim, &obj->batarang->aim_velocity);
-        return 1;
-    }
-    return 0;
-}
-
-struct GIZMOBLOWUP_s { // size 0x128
-    u8 pad0[0x58];
-    nuvec_s mid_position; // 0x58
-    u8 pad64[0xa0 - 0x64];
-
-    union {
-        u32 flags; // 0xa0
-        u8 output_flags;
-    };
-
-    u32 draw_flags; // 0xa4
-    u8 pada8[0x10e - 0xa8];
-    i16 platform_id; // 0x10e
-    u8 pad110[0x128 - 0x110];
-};
-
-extern struct TIMER_s g_unk00a90ca8;
-extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask);
-extern "C" i32 TerrainPlatId(void);
-
-// from lb1 batman/unk_0040d270.cpp
-void Unk_0040e940(WORLDINFO_s *sys, Unk40f480Obj *obj) {
-    f32 best = 1e9f;
-    GIZMOBLOWUP_s *bestEnt = 0;
-    i32 bestIdx = -1;
-    u32 *mask = obj->mask;
-    if (mask != 0) {
-        GIZMOBLOWUP_s *e = sys->gizmo_blowups;
-        if (e != 0) {
-            for (i32 i = 0; i < sys->gizmo_blowup_count; i++, e++) {
-                u32 fl = e->flags;
-                if (!(fl & 1) && (fl & 0x800000) && (fl & 0x4000)) {
-                    if ((fl & 0x8000) && (e->draw_flags & 1)) {
-                        u32 u = obj->mask[i + 0x10];
-                        f32 v = (f32)u;
-                        if (v < best) {
-                            best = v;
-                            bestEnt = e;
-                            bestIdx = i;
-                        }
-                    }
-                } else {
-                    mask[i >> 5] &= ~(1 << (i & 0x1f));
-                }
-            }
-            if (bestEnt != 0) {
-                nuvec_s tmp;
-
-                mask[bestIdx + 0x10] = g_unk00a90ca8.update_count;
-                mask[bestIdx >> 5] &= ~(1 << (bestIdx & 0x1f));
-                NuVecSub(&tmp, &bestEnt->mid_position, (nuvec_s *)obj->pos);
-                if (!NewRayCastScaleYMask((nuvec_s *)obj->pos, &tmp, 0.0f, 1.0f, 0, 0) ||
-                    (bestEnt->platform_id != -1 && TerrainPlatId() == bestEnt->platform_id)) {
-                    mask[bestIdx >> 5] |= 1 << (bestIdx & 0x1f);
-                }
-            }
-        }
-    }
-}
-
-struct Unk40f480Sys {
-    u8 gap0[0x51b8 - 0x0];
-    i32 count;
-    u8 pad51bc[0x51c0 - 0x51bc];
-    char *ents;
-};
-
 extern struct TIMER_s g_unk00a96060;
 extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask);
 extern "C" i32 TerrainPlatId(void);
@@ -1125,6 +935,152 @@ extern GameObject_s *player;
 struct UnkAIResetView;
 void UnkAISet(UnkAIResetView *o, u32 a, u32 b, u8 c);
 extern u32 g_unk00933128;
+
+struct Ai445Obj;
+struct AIPATHCNXHELPERSYS_s;
+struct Unk5e22a0;
+struct AISYS_s;
+struct AIPATH_s;
+struct AIPATHNODE_s;
+
+struct AIPATHCNXHELPER_s {
+    u8 pad0[0x4];
+    void *targets[2]; // 0x4
+};
+
+struct GAMEPAD_s {
+    u8 pad0[0x4];
+    u32 buttons_held;    // 0x4
+    u32 buttons_pressed; // 0x8
+};
+
+struct Platform_00410330 { // size 0x6c
+    u8 pad0[0x4a];
+    i16 instance; // 0x4a
+    u8 pad4c[0x6c - 0x4c];
+};
+
+struct Terrain_00410330 {
+    u8 pad0[0x68];
+    Platform_00410330 *platforms; // 0x68
+};
+
+i32 FUN_005c5990(Ai445Obj *object, u8 kind);
+AIPATHCNXHELPER_s *FUN_005c58f0(AIPATHCNXHELPERSYS_s *system, Ai445Obj *object, i32 id, u8 a, u8 b,
+                                i32 (*callback)(AIPATHCNXHELPER_s *, Unk5e22a0 *, i32, u8, u8));
+void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 b, f32 time);
+extern i32 g_unk00933c0c;
+void ClearSpecialMove(GameObject_s *object);
+void AIPathNodeUpdatePos(AISYS_s *system, AIPATH_s *path, AIPATHNODE_s *node);
+extern Terrain_00410330 *CurTerr;
+i32 NuSpecialGetInstanceix(nuhspecial_s *special);
+
+// from lb1 batman/unk_004117f0.cpp
+i32 FUN_00410330(void *system, Packet00411d90 *packet, GameObject_s *object) {
+    GameObject_s *go = object->objptr;
+    u32 capabilities = packet->connection->traversal_flags[packet->direction] & packet->capabilities;
+    PathNode00411d90 *destination = &packet->path->nodes[packet->connection->node_indices[packet->direction == 0]];
+    PathNode00411d90 *source = &packet->path->nodes[packet->connection->node_indices[packet->direction]];
+    nuvec_s *look = &go->path_look_target;
+    NuVecSub(look, &destination->position, &source->position);
+    NuVecNorm(look, look);
+    NuVecAdd(look, look, &destination->position);
+    packet->movement_look_target = look;
+    if (go->character_context_9c5 == 0x5b) {
+        go->p1114->buttons_pressed |= g_unk00933128;
+    } else {
+        GameObjectSetCanUse(go, 0, 6, 0, 1.0f);
+    }
+    if (capabilities & 0x1000000) {
+        if (go->path_helper != 0) {
+            if (FUN_005c5990((Ai445Obj *)go, 2) == 0) {
+                go->path_helper = 0;
+            }
+        }
+        if (go->path_helper == 0) {
+            go->path_helper = FUN_005c58f0((AIPATHCNXHELPERSYS_s *)WORLD->ai_path_cnx_helper_sys, (Ai445Obj *)go, (i32)go->path_connection,
+                                           go->path_direction, 2, 0);
+        }
+        if (go->path_helper != 0) {
+            GameObjectSetCanUse(go, (void *)go->path_helper->targets[packet->direction == 0], 6, 0, 1.0f);
+        } else {
+            GameObjectSetCanUse(go, 0, 6, 0, 1.0f);
+        }
+        if (go->character_context_9c5 == g_unk00933c0c) {
+            ClearSpecialMove(go);
+            return 0;
+        }
+    } else {
+        i8 context = go->character_context_9c5;
+        if (context != 0x5b && context != 0x55) {
+            GameObjectSetCanUse(go, 0, 6, 0, 1.0f);
+        } else {
+            go->p1114->buttons_pressed |= g_unk00933128;
+        }
+    }
+    PathNode00411d90 *node = go->path_target;
+    i32 skip_inside;
+    if (node->has_special != 0 && (node->runtime_flags & 2) != 0) {
+        Path00411d90 *path = go->path;
+        skip_inside = 1;
+        if (path != 0) {
+            i32 index = node - path->nodes;
+            if ((path->updated_node_bits[index / 8] & (1 << (index % 8))) == 0) {
+                AIPathNodeUpdatePos((AISYS_s *)system, (AIPATH_s *)path, (AIPATHNODE_s *)((PathNode00411d90 *)node));
+            }
+        }
+        if (go->ground_flags != 0 && go->supporting_platform_id != -1 && CurTerr != 0 &&
+            NuSpecialGetInstanceix((nuhspecial_s *)go->path_target->special_handle) ==
+                CurTerr->platforms[go->supporting_platform_id].instance) {
+            skip_inside = 0;
+        }
+    } else {
+        skip_inside = 0;
+    }
+    if (object->respawn_timer > 2.0f || (skip_inside == 0 && go->s3b4 == go->path_target - go->path->nodes && (capabilities & 0x800) == 0 &&
+                                         (go->ground_flags != 0 || go->velocity.y < 0.0f))) {
+        ClearSpecialMove(go);
+    } else if (go->character_context_9c5 != 0 && (go->position.y < go->path_target->min_height ||
+                                                  (packet->connection->traversal_flags[packet->direction] & 0x80000000) != 0)) {
+        ClearSpecialMove(go);
+    }
+    if (go->path_target == 0) {
+        return 0;
+    }
+    if ((capabilities & 0x40) == 0) {
+        if ((go->flags1370 & 0x4000) != 0 && go->velocity.y < 0.0f) {
+            go->p1114->buttons_pressed |= g_unk00933128;
+            go->flags1370 &= ~0x4000;
+        }
+        if ((capabilities & 4) != 0) {
+            go->p1114->buttons_held |= g_unk00933128;
+        }
+    }
+    go->movement_destination = go->path_target->position;
+    go->movement_stopping_distance = 0.0f;
+    object->collision_priority |= 0x4000;
+    return 1;
+}
+
+struct GIZMOBLOWUP_s { // size 0x128
+    u8 pad0[0x58];
+    nuvec_s mid_position; // 0x58
+    u8 pad64[0xa0 - 0x64];
+
+    union {
+        u32 flags; // 0xa0
+        u8 output_flags;
+    };
+
+    u32 draw_flags; // 0xa4
+    u8 pada8[0x10e - 0xa8];
+    i16 platform_id; // 0x10e
+    u8 pad110[0x128 - 0x110];
+};
+
+extern struct TIMER_s g_unk00a90ca8;
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask);
+extern "C" i32 TerrainPlatId(void);
 
 // from lb1 legogame/unk_004117f0.cpp
 i32 FUN_004107d0(void *self, void *p2, void *p3) {
@@ -1391,5 +1347,3 @@ i32 FUN_004111c0(Packet00411d90 *packet, Object00412f80 *object) {
         return 1;
     }
 }
-
-extern "C" {}

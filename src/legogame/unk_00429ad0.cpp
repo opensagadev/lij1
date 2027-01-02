@@ -9,6 +9,7 @@
 #include "lb1/gameapi/anim_unk.h"
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/gameapi/gameapi_types.h"
+#include "lb1/gameapi/gamepads_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 f32 g_unk0090ca08 = 30.0f;
@@ -418,6 +419,409 @@ void FUN_00429f20(GameObject_s *o) {
     o->s9d0 = (u16)anim;
 }
 
+extern "C" void CheckForPlayersTurnedOff();
+extern "C" i32 newgamecam;
+i32 GetMenuID();
+extern f32 drop_back_in_timer;
+i32 NuPadGetPort(i32 player);
+extern "C" i32 PcInput_ScanForAnyInput(u32 mask, u8 flags, i32 *out1, i32 *out2, i32 check);
+extern "C" i32 PcInput_RemapVirtualKeyboard(i32 port, i32 slot);
+void PcInput_Call520220(i32 a, i32 b);
+void NuPadMapPlayerToPort(int player, int port);
+extern "C" void PauseGame(i32 pad_index);
+void PcControlInit(i32 a, i32 b, i32 c);
+struct menu_s;
+menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
+i32 PC_CtrlConfigGetPlayerPort(i32 player);
+extern i32 MiniCutCam;
+i32 TagCharacter(GameObject_s *a, GameObject_s *b, i32 c);
+void SetPlayerControl(GameObject_s *object, i32 on);
+extern f32 TOGGLEHOLDTIME;
+void NuSound3StopRumble(void);
+struct TIMER_s;
+extern "C" void ResetTimer(TIMER_s *timer, f32 reset_time);
+
+struct TIMER_s {
+    union {
+        struct {
+            f32 time_elapsed;             // 0x00
+            f32 last_time_elapsed;        // 0x04
+            f32 time_elapsed_mod_seconds; // 0x08
+        };
+
+        nuvec_s elapsed_components; // 0x00
+    }; // 0x00
+
+    u32 update_count; // 0x0c
+};
+
+extern TIMER_s JoinInTimer;
+void SetHitPoints(GameObject_s *obj, i32 hp);
+
+struct PLAYERPROGRESS_s {
+    i32 coins;          // 0x00
+    u16 helmet;         // 0x04
+    u8 active;          // 0x06
+    u8 weapon_out;      // 0x07
+    u8 hitpoints;       // 0x08
+    u8 saved_hitpoints; // 0x09
+    u8 jump_variant;    // 0x0a
+    u8 padb;            // 0x0b
+    f32 powerup_time;   // 0x0c
+    i32 attract_count;  // 0x10
+};
+typedef struct PLAYERPROGRESS_s PLAYERPROGRESS;
+extern PLAYERPROGRESS PlayerProgress[8];
+void FUN_00484090(GameObject_s *p);
+void FUN_0040e910(GameObject_s *o);
+struct GAMECAMERA_s;
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+extern "C" GAMECAMERA_s *GameCam;
+void GameAudio_PlaySfx(i32 sfx, nuvec_s *position, i32 flags, i32 volume);
+extern f32 g_unk0090d504;
+
+struct Unk00429f70_Camera {
+    u8 pad0[0x11c];
+    nuvec_s position; // 0x11c
+};
+
+extern GAMEPAD_s GamePad[];
+void NuPadSetStatus(int slot, int state);
+extern "C" void ReleaseTakeOver(GameObject_s *obj, i32 mode);
+extern "C" void ReleaseEat(GameObject_s *object);
+void FUN_0041aac0(GameObject_s *object, void *character);
+void FUN_0041b480(char *obj);
+extern "C" void ResumeGame(i32 play_sound);
+void GameCam_Reset(GAMECAMERA_s *camera);
+extern "C" i32 NewRayCastScaleYMask(nuvec_s *position, nuvec_s *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask);
+
+// from lb1 batman/unk_0042dc90.cpp
+extern "C" void FUN_00429f70(i32 player, i32 resume, i32 quiet, i32 unused) {
+    GameObject_s *object = (GameObject_s *)Player[player];
+    nuvec_s delta;
+    if (object != NULL) {
+        if (quiet == 0) {
+            NuPadSetStatus((GAMEPAD_s *)object->p112c - GamePad, 0);
+            GameAudio_PlaySfx(0x28, &object->v80, 0, 0);
+        }
+        ReleaseTakeOver(object, 1);
+        i32 secondary = (i16)object->secondary_lean_angle;
+        i32 movement = (i16)object->movement_lean_angle;
+        i32 tertiary = (i16)object->tertiary_lean_angle;
+        ReleaseEat(object);
+        if (VehicleArea != 0) {
+            FUN_0041aac0(object, object->p54);
+            object->secondary_lean_angle = secondary;
+            object->movement_lean_angle = movement;
+            object->tertiary_lean_angle = tertiary;
+        }
+        SetPlayerControl(object, 0);
+        FUN_0041b480((char *)object);
+        if (VehicleArea != 0) {
+            FUN_00429f20(object);
+        }
+        if (object->b257 == 0 && object->b9db != 0x2b) {
+            PlayerProgress[player].hitpoints = object->current_hp;
+        } else {
+            PlayerProgress[player].hitpoints = object->hitpoints;
+        }
+        object->f1278 = 0.0f;
+        if (VehicleArea == 0) {
+            GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+        } else {
+            GameCam_Blend(GameCam, 0.5f, 0.0f, 1);
+        }
+        if (resume != 0) {
+            ResumeGame(1);
+        }
+        object = (GameObject_s *)Player[player == 0];
+        if (object != NULL) {
+            NuVecSub(&delta, &object->v80, &((Unk00429f70_Camera *)GameCam)->position);
+            if (NewRayCastScaleYMask(&((Unk00429f70_Camera *)GameCam)->position, &delta, 0.0f, 1.0f, 0, 0x1f) != 0) {
+                GameCam_Reset(GameCam);
+            }
+        }
+    }
+}
+
+struct Unk0042a1f0_Character {
+    u8 pad0[0x64];
+    f32 hover_height; // 0x64
+    u8 pad68[0xfc - 0x68];
+    u32 flagsfc; // 0xfc
+};
+
+struct Unk0042a1f0_CharacterData {
+    u8 pad0[0x24];
+    Unk0042a1f0_Character *game_character; // 0x24
+};
+
+struct Unk0042a1f0_Object {
+    u8 pad0[0x54];
+    Unk0042a1f0_CharacterData *character; // 0x54
+    u8 pad58[0x80 - 0x58];
+    nuvec_s position; // 0x80
+    u8 pad8c[0x1fc - 0x8c];
+
+    union {
+        u8 flags1fc; // 0x1fc
+
+        struct {
+            u32 : 7;
+            u32 player_active : 1;
+        };
+    };
+
+    u8 pad200[0x24d - 0x200];
+    u8 ground_flags; // 0x24d
+    u8 pad24e[0x254 - 0x24e];
+    u8 on_screen; // 0x254
+    u8 pad255[0x257 - 0x255];
+    u8 dead; // 0x257
+    u8 pad258[0x9c5 - 0x258];
+    u8 context; // 0x9c5
+    u8 pad9c6[0x9d5 - 0x9c6];
+    u8 tag_flags; // 0x9d5
+    u8 pad9d6[0x10d8 - 0x9d6];
+    nuvec_s screen; // 0x10d8
+    u8 pad10e4[0x11c8 - 0x10e4];
+    f32 invulnerable_time; // 0x11c8
+    u8 pad11cc[0x11f4 - 0x11cc];
+    f32 toggle_time;    // 0x11f4
+    f32 offscreen_time; // 0x11f8
+    u8 pad11fc[0x1298 - 0x11fc];
+    u8 jump_state; // 0x1298
+    u8 pad1299[0x1364 - 0x1299];
+    f32 f1364; // 0x1364
+    f32 f1368; // 0x1368
+    u8 pad136c[0x1370 - 0x136c];
+    u32 flags1370; // 0x1370
+    u32 flags1374; // 0x1374
+};
+
+#define PLAYERS ((Unk0042a1f0_Object **)Player)
+#define ON_SCREEN(o)                                                                                                                       \
+    ((o)->screen.x > -0.8500000238418579 && (o)->screen.x < 0.8500000238418579 && (o)->screen.y > -0.8500000238418579 &&                   \
+     (o)->screen.y < 0.8500000238418579)
+#define OFF_SCREEN(o) ((o)->screen.x < -1.0f || (o)->screen.x > 1.0f || (o)->screen.y < -1.0f || (o)->screen.y > 1.0f)
+
+struct Unk0042a1f0_World {
+    u8 pad0[0x12c];
+    void *area; // 0x12c
+};
+
+extern void *g_unk009c3b3c;
+extern i32 disable_narrow_socks;
+
+// from lb1 batman/unk_0042dc90.cpp
+i32 PlayersDropInOut() {
+    Unk0042a1f0_Object *object;
+    i32 force_join = 0;
+    i32 changed = 0;
+    i32 menu;
+    i32 drop_index;
+    i32 index;
+    CheckForPlayersTurnedOff();
+    if (newgamecam != 0) {
+        return 0;
+    }
+    menu = GetMenuID();
+    if (Paused == 0 && menu == -1 && drop_back_in_timer > 0.0f) {
+        drop_back_in_timer -= FRAMETIME;
+        if (drop_back_in_timer < 0.0f) {
+            drop_back_in_timer = 0.0f;
+            for (index = 0; index < 8; ++index) {
+                object = PLAYERS[index];
+                if (object == 0 || (object->flags1fc & 0x80)) {
+                    continue;
+                }
+                if (object->flags1374 & 0x800000) {
+                    if (FUN_00429b20((struct Unk0042Obj *)PLAYERS[index]) || PLAYERS[index]->screen.z < 1.0f) {
+                        force_join = 1;
+                    }
+                    break;
+                }
+                if (g_unk00909754 == 3 && FUN_00429b20((struct Unk0042Obj *)object)) {
+                    force_join = 1;
+                    break;
+                }
+            }
+        }
+    }
+    for (index = 0; index < 2; ++index) {
+        i32 input_join;
+        i32 port0;
+        i32 port;
+        u8 join;
+        u32 excluded;
+        object = PLAYERS[index];
+        if (object == 0) {
+            continue;
+        }
+        input_join = 0;
+        excluded = 0;
+        port0 = NuPadGetPort(0);
+        if (port0 >= 0) {
+            g_unk00909828[0] = (i16)port0;
+        }
+        port = NuPadGetPort(1);
+        if (port >= 0) {
+            g_unk00909828[1] = (i16)port;
+        }
+        if (GetMenuID() == -1) {
+            i32 kind;
+            i32 value;
+            if (object->player_active == 0 && g_unk00909824[index]) {
+                --g_unk00909824[index];
+                if (g_unk00909828[index] >= 0) {
+                    u32 mask = 1u << g_unk00909828[index];
+                    port = PcInput_ScanForAnyInput(~mask, 0x1a, &kind, &value, 1);
+                    if (port >= 0) {
+                        g_unk00909824[index] = 5;
+                    }
+                }
+            } else if (object->player_active == 0) {
+                i32 port1;
+                port0 = NuPadGetPort(0);
+                if (port0 >= 0) {
+                    excluded = 1u << port0;
+                }
+                port1 = NuPadGetPort(1);
+                if (port1 >= 0) {
+                    excluded |= 1u << port1;
+                }
+                excluded &= ~(1u << 10);
+                port = PcInput_ScanForAnyInput(excluded, 0x1a, &kind, &value, 1);
+                if (port >= 0) {
+                    g_unk00909828[index] = (i16)port;
+                    g_unk00909824[index] = 5;
+                    input_join = 1;
+                    if (port >= 10 && port <= 13) {
+                        port = PcInput_RemapVirtualKeyboard(port, index);
+                        input_join = index != 0 ? value == 0x3c : value == 0x3b;
+                        if (input_join && !((u8(*)(i32, i32))PcInput_Call520220)(port, index)) {
+                            NuPadMapPlayerToPort(index, port);
+                            PauseGame(index);
+                            PcControlInit(2, index, index);
+                            NewMenuBatte(0x17, 0, -1);
+                            input_join = 0;
+                            DropInConfigurationPlayer = (i8)index;
+                        }
+                    }
+                }
+            }
+        }
+        if (index == DropInPendingPlayer) {
+            input_join = 1;
+            port = PC_CtrlConfigGetPlayerPort(index);
+            DropInPendingPlayer = -1;
+        }
+        if (!((input_join && MiniCutCam == 0) || drop_back_in_timer > 0.0f || force_join || index == -1)) {
+            continue;
+        }
+        if (input_join) {
+            NuPadMapPlayerToPort(index, port);
+        }
+        if (Paused != 0 || menu != -1 || (object->flags1fc & 0x80)) {
+            continue;
+        }
+        join = VehicleArea != 0 && object->context != 0x24;
+        if (!join && CUTSTOPGAME == 0 && MiniCutCam != 2 && !(object->tag_flags & 2) && !(object->flags1370 & 0x10000000) &&
+            object->context != 0x24 && object->context != 0x1f && ((object->on_screen != 0 && ON_SCREEN(object)) || force_join) &&
+            (force_join || object->ground_flags != 0 ||
+             (object->jump_state == 1 && object->character->game_character->hover_height > 0.0f) || object->context == 0x4b ||
+             (object->character->game_character->flagsfc & 0x200000) || object->context == 0x5b)) {
+            join = 1;
+        }
+        if (!join) {
+            i32 target_index;
+            for (target_index = 2; target_index < 8; ++target_index) {
+                Unk0042a1f0_Object *target = PLAYERS[target_index];
+                u8 tag;
+                if (target == 0) {
+                    continue;
+                }
+                tag = VehicleArea != 0 && object->context != 0x24;
+                if (!tag && CUTSTOPGAME == 0 && MiniCutCam != 2 && !(target->tag_flags & 2) && !(target->flags1370 & 0x10000000) &&
+                    target->context != 0x24 && target->context != 0x1f && target->on_screen != 0 &&
+                    (target->ground_flags != 0 || (target->jump_state == 1 && target->character->game_character->hover_height > 0.0f) ||
+                     target->context == 0x4b || (target->character->game_character->flagsfc & 0x200000)) &&
+                    ON_SCREEN(target)) {
+                    tag = 1;
+                }
+                if (tag && TagCharacter((GameObject_s *)object, (GameObject_s *)target, 1)) {
+                    object = target;
+                    join = 1;
+                    break;
+                }
+            }
+        }
+        if (join) {
+            SetPlayerControl((GameObject_s *)object, 1);
+            object->invulnerable_time = 2.0f;
+            object->toggle_time = TOGGLEHOLDTIME;
+            NuSound3StopRumble();
+            ResetTimer(&JoinInTimer, 0.0f);
+            changed = 1;
+            SetHitPoints((GameObject_s *)object, PlayerProgress[index].hitpoints);
+            FUN_00484090((GameObject_s *)object);
+            FUN_0040e910((GameObject_s *)object);
+            object->flags1374 &= 0xff9fffff;
+            object->f1364 = 0.0f;
+            object->f1368 = 0.0f;
+            if (MiniCutCam != 2 && VehicleArea == 0) {
+                GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
+            }
+            if (VehicleArea != 0 && object->context != 0x24) {
+                FUN_00429ed0((GameObject_s *)object);
+            }
+            object->flags1374 |= 0x200;
+            GameAudio_PlaySfx(0x27, &object->position, 0, 0);
+            drop_back_in_timer = 0.0f;
+            force_join = 0;
+        } else if (VehicleArea == 0) {
+            if (drop_back_in_timer == 0.0f && !force_join) {
+                drop_back_in_timer = g_unk0090d504;
+            }
+            object->flags1374 |= 0x800000;
+        }
+    }
+    if (VehicleArea == 0 && CUTSTOPGAME == 0 && MiniCutCam == 0 &&
+        (((Unk0042a1f0_World *)WORLD)->area != g_unk009c3b3c || disable_narrow_socks != 0) && menu != 0xd && menu != 0xc && menu != 0xe &&
+        menu != 0xf && menu != 0x11 && menu != 0x12 && menu != 0x13 && menu != 0x10 && menu != 8) {
+        drop_index = -1;
+        for (index = 0; index < 2; ++index) {
+            object = PLAYERS[index];
+            if (object == 0 || object->dead != 0 || object->context == 0x2b || object->context == 0x51 || object->context == 0x1f) {
+                continue;
+            }
+            if (object->flags1374 & 0x800000) {
+                if (ON_SCREEN(object) && object->screen.z < 1.0f) {
+                    i32 clear_index;
+                    for (clear_index = 0; clear_index < 8; ++clear_index) {
+                        if (PLAYERS[clear_index] != 0) {
+                            PLAYERS[clear_index]->flags1374 &= ~0x800000;
+                        }
+                    }
+                } else if (!(object->offscreen_time >= 2.0f) && (object->on_screen != 0 || !OFF_SCREEN(object)) &&
+                           !(object->tag_flags & 2) && !(object->flags1370 & 0x10000000)) {
+                    drop_back_in_timer = 0.000001f;
+                }
+            } else if (((Unk0042a1f0_World *)WORLD)->area != g_unk009c38dc && PLAYERS[0] != 0 && (PLAYERS[0]->flags1fc & 0x80) &&
+                       PLAYERS[1] != 0 && (PLAYERS[1]->flags1fc & 0x80)) {
+                if (object->offscreen_time >= 2.0f || (object->on_screen == 0 && OFF_SCREEN(object))) {
+                    drop_index = index;
+                }
+            }
+        }
+        if (drop_index != -1 && BonusWinner == -1) {
+            drop_back_in_timer = g_unk0090d504;
+            FUN_00429f70(drop_index, 0, 1, 0);
+        }
+    }
+    return changed;
+}
+
 struct Unk42f3a0Tab {
     char pad0[0x14];
     i32 v[1];
@@ -469,6 +873,14 @@ static f32 NuSinApprox_0042af10(i32 angle) {
     x7 = x5 * x2;
     x9 = x7 * x2;
     return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+static f32 NuCosApprox_0042afd0(i32 angle) {
+    return NuSinApprox_0042af10(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_0042afd0(i32 angle) {
+    return NuCosApprox_0042afd0(angle);
 }
 
 struct CHARLAYER_s;
@@ -1106,60 +1518,6 @@ void FUN_0042c450(Object_0042c450 *obj) {
         NuSpecialDrawAtAlpha((nuhspecial_s *)&((World_0042c450 *)WORLD)->level_objects[0x178], &matrix, 0.5f);
     }
 }
-
-#include "lb1/gameapi/gamepads_unk.h"
-
-struct Unklb1x_42e_500Obj {
-    char pad0[0x54];
-    Unklb1x_42d_ef0Mid *f54;
-    char pad1[0x80 - 0x58];
-    nuvec_s pos80;
-    char pad2[0x1fc - 0x8c];
-
-    union {
-        u32 flags1fc;
-        u8 b1fc;
-
-        struct {
-            u32 : 7;
-            u32 active : 1;
-        };
-    };
-
-    char pad3[0x24d - 0x200];
-    u8 f24d;
-    char pad4[0x254 - 0x24e];
-    u8 f254;
-    char pad5[0x257 - 0x255];
-    u8 f257;
-    char pad6[0x9db - 0x258];
-    u8 context;
-    char pad7[0x9ed - 0x9dc];
-    u8 tag_flags;
-    char pad8[0x10f0 - 0x9ee];
-    f32 screen_x; // 0x10f0
-    f32 screen_y;
-    f32 screen_z;
-    char pad9[0x120c - 0x10fc];
-    f32 f120c;
-    char pad10[0x1234 - 0x1210];
-    f32 f1234;
-    f32 keep_time; // 0x1238
-    char pad11[0x131c - 0x123c];
-    u8 f131c;
-    char pad12[0x13fc - 0x131d];
-    f32 f13fc;
-    f32 f1400;
-    char pad13[0x140c - 0x1404];
-    u32 flags140c;
-    u32 flags1410;
-};
-
-#define PLAYERS ((Unklb1x_42e_500Obj **)Player)
-#define ON_SCREEN(o)                                                                                                                       \
-    ((o)->screen_x > -0.8500000238418579 && (o)->screen_x < 0.8500000238418579 && (o)->screen_y > -0.8500000238418579 &&                   \
-     (o)->screen_y < 0.8500000238418579)
-#define OFF_SCREEN(o) ((o)->screen_x < -1.0f || (o)->screen_x > 1.0f || (o)->screen_y < -1.0f || (o)->screen_y > 1.0f)
 
 struct ADAPTIVEDIFFICULTY {
     i32 level;

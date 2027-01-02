@@ -1271,6 +1271,81 @@ void FUN_004796e0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     }
 }
 
+static i32 g_unk009bc5d0;
+static i32 g_unk009bc5d4;
+
+struct Unk00479820Options {
+    u8 pad00[0xb];
+    u8 widescreen; // 0x0b
+};
+
+// from lb1 batman/unk_004782f0.cpp
+void FUN_00479820(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
+    COLLECTION_BUILD *collection = (packet->result_flags & STATUSPACKET_VEHICLE_AREA) != 0 ? &VehicleCollection : &CharacterCollection;
+    if (!draw) {
+        return;
+    }
+    if (stage->step != 0) {
+        i32 id = StatusNewCharacterIds[stage->step - 1];
+        if (id == -1) {
+            return;
+        }
+        Collection_Draw(collection, 0.0f, StatusCollectionY, collection->scale, NULL, 1.0f, 0);
+        f32 x = 0.0f;
+        f32 y = g_unk0090fef4;
+        f32 size = 0.4f;
+        f32 alpha;
+        f32 fade;
+        f32 px;
+        f32 py;
+        f32 t;
+        if (stage->step_time < 0.5f) {
+            if (stage->step_time > 0.25f && g_unk009bc5d0 == 0) {
+                PlaySfx("Char_Icon_App", 0);
+                g_unk009bc5d0 = 1;
+            }
+            px = 0.0f;
+            t = stage->step_time * 2.0f;
+            alpha = t;
+            fade = NuSinApprox((i32)(t * 16384.0));
+        } else if (stage->step_time < 2.0f) {
+            fade = 1.0f;
+            alpha = 1.0f;
+            g_unk009bc5d0 = 0;
+            g_unk009bc5d4 = 0;
+        } else {
+            t = (f32)(stage->step_time - 2.0);
+            alpha = 1.0f;
+            fade = 1.0f - NuSinApprox((i32)(t * 16384.0));
+            if (g_unk009bc5d4 == 0) {
+                PlaySfx("Char_Icon_Slide", 0);
+                g_unk009bc5d4 = 1;
+            }
+            t = (f32)(1.0 - (NuSinApprox(0x4000 - (i32)(t * -32768.0)) + 1.0f) * 0.5);
+            if (InCollectList_Index(id, collection->list, collection->count) != -1) {
+                Collection_GetPos((COLLECTION_s *)collection, id, &px, &py);
+                f32 target = collection->scale * MissionPlayerIconSize;
+                if (Game_OptionsSave != NULL && ((Unk00479820Options *)Game_OptionsSave)->widescreen != 0) {
+                    target = (f32)(target * 0.875);
+                }
+                x = x + (px - x) * t;
+                y = y + (py - y) * t;
+                size = size + (target - size) * t;
+            }
+        }
+        DrawCharIcon(id, x, y, 0.0f, size, 0xd1, alpha, alpha, 1, NULL);
+        Text_SelectFont((TextFontView *)WORLD);
+        SmartTextEx(TTab[((Unk4a6580Cdata *)CDataList)[id].f0], 0.0f, g_unk0090fef8, 1.0f, g_unk0090fefc, g_unk0090fefc, g_unk0090fefc, 0,
+                    (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, (i32)(fade * 128.0));
+        TextResetState_0059ef00((TextResetView *)WORLD);
+    } else {
+        f32 start = -((1.0f - NuFabs(StatusCollectionY)) + 1.0f);
+        Collection_Draw(collection, 0.0f,
+                        (StatusCollectionY - start) * NuSinApprox((i32)(NuFdiv(stage->step_time, stage->step_duration) * 16384.0)) + start,
+                        collection->scale, NULL, 1.0f, 0);
+    }
+}
+
 COLLECTION_s *VehicleArea_GetCollection(AREADATA *area);
 extern COLLECTION_s g_unk009c58b8;
 

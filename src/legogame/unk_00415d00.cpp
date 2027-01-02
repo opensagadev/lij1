@@ -216,57 +216,8 @@ struct Detonator_415e20 { // size 0x60
 
 Detonator_415e20 *FUN_005bc850(i32 *count);
 
-struct CABLE_s {
-    GameObject_s *source;
-    GameObject_s *target;
-    nuvec_s points[1];
-    u8 pad14[0xcc - 0x14];
-    nuvec_s velocities[1];
-    u8 padd8[0x1c4 - 0xd8];
-    f32 max_length;
-    u8 pad1c8[0x1eb - 0x1c8];
-    u8 point_count;
-    u8 pad1ec[0x1ed - 0x1ec];
-    u8 flags1f9;
-    u8 flags1fa;
-    u8 pad1ef[0x1f0 - 0x1ef];
-};
-
-extern GameObject_s *player2;
 struct GAMECAMERA_s;
-void GameCam_Blend(GAMECAMERA_s *cam, f32 time, f32 delay, i32 flags);
 extern GAMECAMERA_s *GameCam;
-
-// from lb1 legogame/cable_unk.cpp
-static void ReleaseCable(CABLE_s *cable, int snap) {
-    i32 i;
-    if (cable->flags1f9 & 4) {
-        cable->flags1fa |= 8;
-    } else {
-        cable->flags1fa |= 4;
-    }
-    if (cable->target) {
-        cable->target->flags1414 &= ~0x40;
-        cable->target->flags1414 &= ~0x400;
-    }
-    if (snap) {
-        GameAudio_PlaySfxById(GetSfxId("TowCable_Snap"), &cable->points[0], 1, 0);
-    } else {
-        GameAudio_PlaySfxById(GetSfxId("TowCable_Detach"), &cable->points[0], 1, 0);
-    }
-    if (cable->source && (cable->source == (GameObject_s *)player || cable->source == player2)) {
-        GameCam_Blend(GameCam, 1.0f, 0.0f, 1);
-    }
-    if ((cable->flags1fa & 4) && cable->source && cable->source->cable157c == cable) {
-        cable->source->cable157c = 0;
-        cable->source = 0;
-    }
-    cable->target = 0;
-    for (i = 0; i < cable->point_count; i++) {
-        cable->velocities[i].x = 0.0f;
-    }
-}
-
 extern CHARCONTEXTINFO *CInfo;
 extern i32 HIGHGAMEOBJECT;
 extern "C" Unk4166b0Player *Player[2];
@@ -278,88 +229,6 @@ extern i16 g_unk00908774;
 extern i16 g_unk00908850;
 
 extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out);
-
-static void FUN_00413a70(GameObject_s *obj) {
-    i32 i;
-    GameObject_s *other;
-    obj->b9db = 0x3d;
-    obj->s9d0 = 0x85;
-    obj->f998 = AnimDuration(obj->type15b0, 0x85, 0.0f, 0.0f, 1);
-    obj->flags1414 |= 0x800000;
-    obj->f98c = 0.0f;
-    other = Obj;
-    for (i = 0; i < HIGHGAMEOBJECT; i++, other++) {
-        if ((other->flags1fc & 0x1000) && other->b257 == 0 && other->cable157c != NULL && other->cable157c->target == obj) {
-            ReleaseCable(other->cable157c, 1);
-        }
-    }
-}
-
-void Unk_InlineUser_00413a70(GameObject_s *obj) {
-    FUN_00413a70(obj);
-}
-
-// from lb1 batman/cable_unk.cpp
-GameObject_s *FUN_004159f0(GameObject_s *source, nuvec_s *position, f32 radius) {
-    f32 radius_squared = radius * radius;
-    GameObject_s *nearest = 0;
-    GameObject_s *candidate = Obj;
-    f32 nearest_distance = 100000000.0f;
-    nuvec_s minimum;
-    nuvec_s maximum;
-    i32 i;
-    minimum.x = position->x - radius;
-    minimum.z = position->z - radius;
-    maximum.x = position->x + radius;
-    maximum.z = position->z + radius;
-    for (i = 0; i < HIGHGAMEOBJECT; ++i, ++candidate) {
-        if (candidate == source || !(candidate->flags1fc & 0x1000) || candidate->b257 || candidate == ((GameObject_s **)Player)[0] ||
-            candidate == ((GameObject_s **)Player)[1]) {
-            continue;
-        }
-        i8 context = candidate->b9db;
-        if (CInfo[context].flags & 0x8000) {
-            continue;
-        }
-        if (StartupGameFlag1 != 0) {
-            if (context == 0x3b || context == 0x17 || context == 0x41 || context == 0x3d) {
-                continue;
-            }
-        } else if (g_unk009b5598 != 0) {
-            i32 special = 0;
-            if (source->type15b0 != g_unk00908770 && source->type15b0 == g_unk00908774) {
-                special = 1;
-            }
-            if (context == 0x41 || context == 0x3d || (special && context != 0x17)) {
-                continue;
-            }
-        } else {
-            if (context == 0x41 || context == 0x3d) {
-                continue;
-            }
-        }
-        if (candidate->type15b0 != g_unk00908850 && !candidate->can_be_targetted_by_cable) {
-            continue;
-        }
-        if (candidate->v80.x < minimum.x || candidate->v80.x > maximum.x || candidate->v80.z < minimum.z || candidate->v80.z > maximum.z) {
-            continue;
-        }
-        nuvec_s delta;
-        f32 distance = NuVecDistSqr(&candidate->v80, position, &delta);
-        if (candidate->type15b0 == g_unk00908850) {
-            distance *= 0.8f;
-        }
-        if (distance < radius_squared && distance < nearest_distance) {
-            nearest_distance = distance;
-            nearest = candidate;
-        }
-    }
-    return nearest;
-}
-
-void Unk_InlineUser_00413940(CABLE_s *cable, int snap) {
-    ReleaseCable(cable, snap);
-}
 
 i32 Unk_InlineUser_00415ce0(i32 a, i32 b) {
     return NuAngSubInline(a, b);

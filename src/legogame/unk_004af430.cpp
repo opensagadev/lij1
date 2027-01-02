@@ -1540,7 +1540,7 @@ extern i32 g_unk009c4184;
 extern i32 g_unk009c4190;
 extern i32 g_unk009c4188;
 void FUN_00497330(AREADATA_s *area);
-extern "C" void Hint_Reset(void);
+extern "C" void ReCalculateCompletionPoints(void);
 void NuFrameBegin(void);
 f32 NuFrameEnd(void);
 extern i32 g_unk009b5598;
@@ -1775,7 +1775,7 @@ extern "C" i32 NuMain(i32 argc, char **argv) {
         NextArea_FreePlay = 0;
         FreePlay = 0;
     }
-    Hint_Reset();
+    ReCalculateCompletionPoints();
     NuFrameBegin();
     NuFrameEnd();
     if (g_unk009b5598 != 0) {

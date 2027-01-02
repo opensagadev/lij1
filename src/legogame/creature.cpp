@@ -277,18 +277,18 @@ struct GameObject_s {
     f32 run_speed_override;
     f32 walk_speed_override;
     u8 pad135c[0x1370 - 0x135c];
-    u32 : 29;
+    u32 : 27;
     u32 catch_up_forbidden : 1;
 
     union {
         u32 flags1374;
 
         struct {
-            u32 : 8;
+            u32 : 6;
             u32 dont_move : 1;
             u32 : 5;
             u32 catch_up : 1;
-            u32 : 8;
+            u32 : 10;
             u32 b1410_25 : 1;
         };
 
@@ -302,12 +302,11 @@ struct GameObject_s {
         u32 flags1378;
 
         struct {
-            u32 : 28;
-            u32 b1414_28 : 1;
+            u32 : 26;
+            u32 b1378_26 : 1;
         };
     };
 
-    u32 : 2;
     u32 can_move_when_deactivated : 1;
     u32 u1380;
     u8 pad1384[0x138c - 0x1384];
@@ -1633,6 +1632,321 @@ void FUN_0041c200(GameObject_s *obj) {
             roll = 0x2000;
         }
         object->movement_lean_angle = SeekRot(object->movement_lean_angle, roll, 8.0f);
+    }
+    APIObjectVelocities((struct gameobject_s *)obj);
+    GameObjectOrigin((struct gameobject_s *)obj);
+}
+
+struct FRAME_PAD;
+
+struct FramePad_0041c800 {
+    u8 pad0[0x92];
+    u8 analog_left_x; // 0x92
+    u8 analog_left_y; // 0x93
+};
+
+struct Techno_0041c800 {
+    u8 pad0[0x7f];
+    u8 target_mode; // 0x7f
+    u8 pad80[0xb4 - 0x80];
+    GameObject_s *controlled_player; // 0xb4
+};
+
+i32 GetUnk009084e0();
+extern "C" u32 GAMEPAD_DUP;
+extern "C" u32 GAMEPAD_DDOWN;
+extern "C" u32 GAMEPAD_DLEFT;
+extern "C" u32 GAMEPAD_DRIGHT;
+static f32 NuFabs(f32 f);
+extern f32 g_unk00a927dc[2];
+extern f32 g_unk00a927cc[2];
+extern u16 g_unk00a90fb0[2];
+extern f32 g_unk00a927c0[2];
+extern u16 g_unk00a927c8[2];
+extern f32 g_unk00933180;
+i32 GamePad_Waggle(GAMEPAD_s *pad);
+f32 FUN_005980b0(GameObject_s *object);
+extern f32 g_unk0090d508;
+extern f32 g_unk00ace848[2];
+extern u16 g_unk00ace830[2];
+extern f32 g_unk00ac16a0;
+extern i16 g_unk0090887c;
+extern i16 g_unk00908850;
+extern "C" f32 ai_moveradius;
+extern f32 drop_back_in_timer;
+extern u32 GAMEPAD_LIFT;
+i32 MovePlayer_Rails(GameObject_s *obj);
+void ShoveSystemCheckGameObject(GameObject_s *game_object);
+void FUN_004ba4d0(GameObject_s *go);
+i32 FUN_004ba4c0(GameObject_s *object);
+i32 Unk_004d6e70(GameObject_s *obj);
+void FUN_004d4b30(GameObject_s *obj);
+void FUN_004d1050(GameObject_s *object);
+
+// from lb1 batman/unk_0041d1c0.cpp
+extern "C" void MovePlayer(struct gameobject_s *obj_) {
+    struct GameObject_s *obj = (struct GameObject_s *)obj_;
+    GameObject_s *object = obj;
+    GAMEPAD_s *pad = object->p1114;
+    i32 analog_x;
+    i32 analog_y;
+    i32 menu_id;
+    i32 index;
+    f32 x;
+    f32 z;
+    f32 magnitude;
+    f32 inverse;
+    f32 speed;
+    f32 run_speed;
+    f32 walk_speed;
+    nuvec_s input;
+    nuvec_s axis;
+    nuvec_s delta;
+    i32 angle;
+
+    FramePad_0041c800 *bound_pad = (FramePad_0041c800 *)pad->bound_pad;
+    object->flags1288 &= ~0x400000;
+    if (bound_pad != NULL) {
+        analog_x = bound_pad->analog_left_x;
+        analog_y = bound_pad->analog_left_y;
+    } else {
+        analog_x = analog_y = 0;
+    }
+    if (pad->input_magnitude != pad->previous_input_magnitude) {
+        pad->magnitude_changed = 1;
+    }
+    object->previous_floor_height = object->f21c;
+    object->start_position = object->position;
+    object->v98 = object->collision_position;
+    object->previous_ground_flags = object->ground_flags;
+    pad->previous_input_angle = pad->input_angle;
+    pad->previous_input_magnitude = pad->input_magnitude;
+    object->previous_movement_angle = object->movement_angle;
+    object->flags1374 &= ~0x10000;
+    if (object->b254 != 0) {
+        object->offscreen_time = 0.0f;
+    } else {
+        object->offscreen_time += FRAMETIME;
+    }
+    if (object->character_context == 0x2b) {
+        object->context_timer = (f32)(FRAMETIME + object->context_timer);
+    }
+    if (!object->b1378_26) {
+        if (object->b257) {
+            if (((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->flags148 & 0x200000) {
+                MovePlayer_Rails(obj);
+            }
+            return;
+        }
+        pad->waggle = 0;
+        pad->waggle_magnitude = 0.0f;
+        object->excluded_platform_id = -1;
+        object->catch_up = 0;
+        menu_id = GetMenuID();
+        if (object->player_active && !object->ai_override_control) {
+            if (g_unk00ac16a0 > 0.0f || newgamecam != 0 || MiniCutCam == 2 ||
+                (menu_id != -1 && menu_id != 14 && menu_id != 15 && menu_id != 16)) {
+                input.x = input.z = 0.0f;
+                pad->input_mode = 1;
+                pad->input_direction_x = pad->input_direction_z = pad->input_magnitude = 0.0f;
+            } else if ((i32)object->p1114 == GetUnk009084e0()) {
+                pad->input_magnitude = 0.0f;
+            } else {
+                if ((pad->buttons_held & (GAMEPAD_DUP | GAMEPAD_DDOWN | GAMEPAD_DLEFT | GAMEPAD_DRIGHT)) != 0) {
+                    x = (pad->buttons_held & GAMEPAD_DLEFT) != 0 ? -127.5f : (pad->buttons_held & GAMEPAD_DRIGHT) != 0 ? 127.5f : 0.0f;
+                    z = (pad->buttons_held & GAMEPAD_DDOWN) != 0 ? -127.5f : (pad->buttons_held & GAMEPAD_DUP) != 0 ? 127.5f : 0.0f;
+                    if (x != 0.0f || z != 0.0f) {
+                        pad->input_mode = 1;
+                    }
+                } else {
+                    x = (f32)((f64)analog_x - 127.5);
+                    z = (f32) - ((f64)analog_y - 127.5);
+                    if (x * x + z * z < 1806.25) {
+                        z = x = 0.0f;
+                    } else if (x != 0.0f || z != 0.0f) {
+                        pad->input_mode = 2;
+                    }
+                }
+                input.x = (f32)(x * (f64)0.007843138f);
+                input.z = (f32)(z * (f64)0.007843138f);
+                angle = NuAtan2D(input.x, input.z);
+                axis.x = axis.y = 0.0f;
+                axis.z = NuFabs(input.x) > NuFabs(input.z) ? NuFabs(input.x) : NuFabs(input.z);
+                NuVecRotateY(&input, &axis, angle);
+                magnitude = NuFsqrt(input.x * input.x + input.z * input.z);
+                if (magnitude < (f64)0.2f) {
+                    speed = 0.0f;
+                } else if (((CHARACTERDATA *)object->p54)->protocol &&
+                           ((object->b24c != -1 && object->shield_state < 3) || (object->b24c == -1 && object->current_hp < 3))) {
+                    speed = ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->walk_speed;
+                } else if (magnitude < 0.5f && !((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->no_tiptoe) {
+                    speed = ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->tiptoe_speed;
+                } else if (magnitude < (f64)0.8f) {
+                    speed = ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->walk_speed;
+                } else {
+                    speed = ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->run_speed;
+                }
+                index = -1;
+                if (object == ((GameObject_s **)Player)[0]) {
+                    index = 0;
+                } else if (object == ((GameObject_s **)Player)[1]) {
+                    index = 1;
+                }
+                if (index != -1) {
+                    if (pad->input_mode == 1) {
+                        if (g_unk00a927dc[index] <= 0.0f ||
+                            (speed != 0.0f && (speed != g_unk00a927cc[index] || pad->input_angle != g_unk00a90fb0[index]))) {
+                            g_unk00a927c0[index] = g_unk00a927cc[index];
+                            g_unk00a927c8[index] = g_unk00a90fb0[index];
+                            g_unk00a927cc[index] = pad->input_magnitude;
+                            g_unk00a90fb0[index] = pad->input_angle;
+                            g_unk00a927dc[index] = g_unk00933180;
+                        }
+                    } else {
+                        g_unk00a927c0[index] = g_unk00a927cc[index];
+                        g_unk00a927c8[index] = g_unk00a90fb0[index];
+                        g_unk00a927cc[index] = pad->input_magnitude;
+                        g_unk00a90fb0[index] = pad->input_angle;
+                        g_unk00a927dc[index] = 0.0f;
+                    }
+                }
+                pad->input_magnitude = speed;
+                pad->input_direction_z = input.x;
+                pad->input_direction_x = input.z;
+                if (pad->input_magnitude > 0.0f) {
+                    pad->input_angle = NuAtan2D(pad->input_direction_z, input.z);
+                }
+                pad->waggle = GamePad_Waggle(object->p1114);
+                pad->waggle_magnitude =
+                    object == ((GameObject_s **)Player)[0] || object == ((GameObject_s **)Player)[1] ? FUN_005980b0(object) : 0.0f;
+            }
+        } else {
+            if (object->dont_move) {
+                pad->input_magnitude = 0.0f;
+                object->p1114->buttons_held = 0;
+                object->p1114->buttons_pressed = 0;
+            } else if (object->control_rotational == 1) {
+                pad->input_direction_x = pad->input_direction_z = pad->input_magnitude = 0.0f;
+                pad->input_mode = 1;
+            } else if (object->character_context == 0x17 && !object->can_move_when_deactivated) {
+                pad->input_magnitude = 0.0f;
+            } else {
+                delta.x = object->movement_position.x - object->position.x;
+                delta.z = object->movement_position.z - object->position.z;
+                if (delta.x == 0.0f && delta.z == 0.0f) {
+                    pad->input_angle = 0;
+                    pad->input_direction_x = pad->input_direction_z = pad->input_magnitude = 0.0f;
+                } else {
+                    magnitude = NuFsqrt(delta.x * delta.x + delta.z * delta.z);
+                    pad->input_magnitude = magnitude / ai_moveradius;
+                    if (pad->input_magnitude > 1.0f) {
+                        pad->input_magnitude = 1.0f;
+                    }
+                    inverse = 1.0f / magnitude;
+                    pad->input_direction_x = inverse * delta.x;
+                    inverse *= delta.z;
+                    pad->input_direction_z = inverse;
+                    pad->input_angle = NuAtan2D(pad->input_direction_x, inverse);
+                    pad->input_angle = NuAngSub(pad->input_angle, At<NUANG>(GameCam, 0x1fc));
+                }
+                pad->input_mode = 1;
+            }
+            if (object->context_target_position != NULL) {
+                pad->input_magnitude = 0.0f;
+            } else {
+                run_speed = object->run_speed_override != 1000000000.0
+                                ? object->run_speed_override
+                                : ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->run_speed;
+                walk_speed = object->walk_speed_override != 1000000000.0
+                                 ? object->walk_speed_override
+                                 : ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->walk_speed;
+                if (object->zero_acceleration) {
+                    pad->input_magnitude = 0.0f;
+                } else {
+                    pad->input_magnitude *= run_speed;
+                }
+                if (!object->ai_intermediate_target &&
+                    pad->input_magnitude <
+                        ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->tiptoe_speed * 0.5) {
+                    pad->input_magnitude = 0.0f;
+                }
+                if (!object->ai_following_formation) {
+                    if (object->goal_speed_mode != 0) {
+                        if (object->goal_speed_mode == 1) {
+                            if (pad->input_magnitude > walk_speed) {
+                                pad->input_magnitude = walk_speed;
+                            }
+                        } else if (object->goal_speed_mode == 2) {
+                            if (pad->input_magnitude >
+                                ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->tiptoe_speed) {
+                                pad->input_magnitude =
+                                    ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->tiptoe_speed;
+                            }
+                        }
+                    }
+                }
+                if (!object->creature && !object->catch_up_forbidden &&
+                    (object->offscreen_time >= g_unk0090d508 ||
+                     (object->b254 == 0 && !object->tag_disabled && drop_back_in_timer > 0.0f)) &&
+                    (pad->input_magnitude + (f64)0.001f >= walk_speed || object->character_id == g_unk0090887c)) {
+                    object->catch_up = 1;
+                }
+            }
+            object->p1114->operator_data = object->look_target;
+        }
+        if (object->player_active && (object == ((GameObject_s **)Player)[0] || object == ((GameObject_s **)Player)[1]) &&
+            (menu_id == 14 || menu_id == 15 || menu_id == 16)) {
+            index = object != ((GameObject_s **)Player)[0];
+            g_unk00ace848[index] = pad->input_magnitude;
+            g_unk00ace830[index] = pad->input_angle;
+            pad->input_mode = 1;
+            pad->input_magnitude = 0.0f;
+            pad->input_direction_x = pad->input_direction_z = 0.0f;
+        }
+        if (pad->input_magnitude > 0.0f) {
+            pad->animation_input_magnitude = pad->input_magnitude;
+        }
+        if (object->character_context == 0x3b || object->character_context == 0x39) {
+            return;
+        }
+        object->b151e = 2;
+        ShoveSystemCheckGameObject(obj);
+        if (object->character_id == g_unk00908850) {
+            FUN_004ba4d0(obj);
+        } else if (!Unk_004d6e70(obj) && !FUN_004ba4c0(obj) && !MovePlayer_Rails(obj)) {
+            if (((CHARACTERDATA *)object->p54)->vehicle) {
+                FUN_004d4b30(obj);
+            } else {
+                FUN_004d1050(obj);
+            }
+        }
+        if (LIFTPLAYER != 0 && menu_id == -1 && !object->b257 && object->character_context != 0x2b &&
+            !((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->dont_move_character && object->player_active &&
+            (pad->buttons_held & GAMEPAD_LIFT) != 0 && (i32)pad != GetUnk009084e0()) {
+            if (object->character_context == 0x51 && object->context_object != NULL &&
+                ((Techno_0041c800 *)object->context_object)->target_mode == 1 &&
+                ((Techno_0041c800 *)object->context_object)->controlled_player != NULL) {
+                ((Techno_0041c800 *)object->context_object)->controlled_player->position.y += FRAMETIME * 1.5;
+                ((Techno_0041c800 *)object->context_object)->controlled_player->velocity.y = 0.0f;
+                ((Techno_0041c800 *)object->context_object)->controlled_player->ground_flags = 0;
+                ((Techno_0041c800 *)object->context_object)->controlled_player->terrain_contact_mask = 0;
+                if (((Techno_0041c800 *)object->context_object)->controlled_player->character_context == 0x33) {
+                    ((Techno_0041c800 *)object->context_object)->controlled_player->character_context = -1;
+                }
+            } else {
+                object->position.y += FRAMETIME * 1.5;
+                object->velocity.y = 0.0f;
+                object->ground_flags = 0;
+                object->terrain_contact_mask = 0;
+                if (object->character_context == 0x33) {
+                    object->character_context = -1;
+                }
+            }
+        }
+        object->b1fc_16 = 1;
+        object->previous_velocity.x = object->velocity.x;
+        object->previous_velocity.y = object->velocity.y;
+        object->previous_velocity.z = object->velocity.z;
     }
     APIObjectVelocities((struct gameobject_s *)obj);
     GameObjectOrigin((struct gameobject_s *)obj);

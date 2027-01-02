@@ -1280,6 +1280,174 @@ void FUN_0042f080(void) {
     }
 }
 
+struct GameFnAreaSave { // size 0x10
+    u8 done[2];         // 0x00
+    u8 open;            // 0x02
+    u8 area_complete;   // 0x03
+    u8 pad4[0x6 - 0x4];
+    u8 minikit_complete; // 0x06
+    u8 flags;            // 0x07
+    u8 pad8[0xc - 0x8];
+    f32 challenge_trial_time; // 0x0c
+};
+
+struct GameFnEpisodeSave {  // size 0xc
+    f32 time;               // 0x00
+    u32 coins;              // 0x04
+    u8 superstory_complete; // 0x08
+    u8 pad9[0xc - 0x9];
+};
+
+struct GameFnSave { // size 0x7f80
+    u8 pad0[0x1 - 0x0];
+    u8 version; // 0x0001
+    u8 pad2[0x4 - 0x2];
+    OPTIONSSAVE options; // 0x0004
+    u8 pad14[0x782c - 0x4 - sizeof(OPTIONSSAVE)];
+    GameFnAreaSave areas[72];      // 0x782c
+    GameFnEpisodeSave episodes[6]; // 0x7cac
+    u32 hints[9];                  // 0x7cf4
+    u32 gold_bricks_bought[2];     // 0x7d18
+    u32 items;                     // 0x7d20
+    u8 pad7d24[0x7d3c - 0x7d24];
+    u16 completion_points; // 0x7d3c
+    u8 gold_bricks;        // 0x7d3e
+    u8 pad7d3f[0x7e10 - 0x7d3f];
+    u8 missions_completed[0x14];    // 0x7e10
+    u8 characters[0x7f80 - 0x7e24]; // 0x7e24
+};
+
+struct GameFnDifficulty { // size 0xc
+    i32 level;            // 0x00
+    f32 f4;               // 0x04
+    f32 f8;               // 0x08
+};
+
+struct GameFnEpisodeData { // size 0x1c
+    u8 pad0[0x4 - 0x0];
+    i16 area; // 0x04
+    u8 pad6[0x1b - 0x6];
+    u8 flags; // 0x1b
+};
+
+struct GameFnAreaData { // size 0xac
+    u8 pad0[0x7c - 0x0];
+    u32 flags; // 0x7c
+    u8 pad80[0x88 - 0x80];
+    u16 challenge_trial_time; // 0x88
+    u8 pad8a[0xac - 0x8a];
+};
+
+struct GameFnItem { // size 0x44
+    u8 pad0[0x10 - 0x0];
+    u8 group; // 0x10
+    u8 pad11[0x44 - 0x11];
+};
+
+struct GameFnItemTable {
+    GameFnItem *items; // 0x00
+    i32 count;         // 0x04
+};
+
+struct ADAPTIVEDIFFICULTY;
+struct SuitRouteList;
+extern "C" ADAPTIVEDIFFICULTY adaptivedifficulty;
+extern SuitRouteList *g_itemTable;
+extern i32 g_unk009b5598;
+extern CHEAT_s g_unk00909c28;
+extern "C" void (*g_unk00acceb4)(void);
+extern i16 g_unk00908704;
+extern i16 g_unk00908706;
+extern i32 g_unk0090a294;
+extern i32 g_unk0090a298;
+extern "C" void Cheats_TurnOff(i32 mode);
+i32 Cheat_SetOn(CHEAT_s *cheat, i32 on, i32 unk);
+void Unk_005f80a0(void);
+void FUN_00408ba0(void);
+void Customiser_CopyNames_005f6240(void);
+u8 *Unk_005f2b40(i32 slot, i32 a);
+void Unk004f61a0(void);
+void UnlockCheat(i32 cheat);
+extern i16 g_unk00908818;
+extern i16 g_unk0090881c;
+
+void FUN_0042f130(void) {
+    i32 i;
+    i32 cheat;
+    u8 group = 0;
+    GameFnSave *save = (GameFnSave *)&Game;
+    TempOptions = ((GameFnSave *)&Game)->options;
+    memset(save, 0, sizeof(*save));
+    ((GameFnSave *)&Game)->options = TempOptions;
+    memset(&adaptivedifficulty, 0, sizeof(GameFnDifficulty));
+    ((GameFnDifficulty *)&adaptivedifficulty)->level = 0;
+    ((GameFnDifficulty *)&adaptivedifficulty)->f4 = 0.5f;
+    ((GameFnDifficulty *)&adaptivedifficulty)->f8 = 0.0f;
+    ((GameFnSave *)&Game)->version = 5;
+    if (EDataList != NULL) {
+        if (g_unk009b5598 != 0) {
+            for (i = 0; i < EPISODECOUNT; i++) {
+                if ((((GameFnEpisodeData *)EDataList)[i].flags & 1) != 0) {
+                    ((GameFnSave *)&Game)->areas[((GameFnEpisodeData *)EDataList)[i].area].open = 1;
+                }
+            }
+        } else {
+            ((GameFnSave *)&Game)->areas[((GameFnEpisodeData *)EDataList)->area].open = 1;
+        }
+    } else {
+        ((GameFnSave *)&Game)->areas[0].open = 1;
+    }
+    Cheats_TurnOff(0);
+    cheat = Cheat_SetOn(&g_unk00909c28, 1, 1);
+    if (cheat != -1) {
+        UnlockCheat(cheat);
+    }
+    Unk_005f80a0();
+    if (g_unk00acceb4 != NULL) {
+        g_unk00acceb4();
+    }
+    FUN_00408ba0();
+    for (i = 0; i < AREACOUNT; i++) {
+        ((GameFnSave *)&Game)->areas[i].challenge_trial_time = ((GameFnAreaData *)ADataList)[i].challenge_trial_time;
+    }
+    for (i = 0; i < 6; i++) {
+        ((GameFnSave *)&Game)->episodes[i].time = 3600.0f;
+        ((GameFnSave *)&Game)->episodes[i].coins = 100000;
+    }
+    Customiser_CopyNames_005f6240();
+    if (g_unk00908704 != -1) {
+        ((GameFnSave *)&Game)->characters[g_unk00908704] |= 2;
+        ((GameFnSave *)&Game)->characters[g_unk00908704] |= 1;
+    }
+    if (g_unk00908706 != -1) {
+        ((GameFnSave *)&Game)->characters[g_unk00908706] |= 2;
+        ((GameFnSave *)&Game)->characters[g_unk00908706] |= 1;
+    }
+    if (g_unk00908818 != -1) {
+        ((GameFnSave *)&Game)->characters[g_unk00908818] |= 2;
+        ((GameFnSave *)&Game)->characters[g_unk00908818] |= 1;
+        if (CDataList != NULL) {
+            ((GameFnCharacter *)CDataList)[g_unk00908818].name_id = g_unk0090a294;
+        }
+    }
+    if (g_unk0090881c != -1) {
+        ((GameFnSave *)&Game)->characters[g_unk0090881c] |= 2;
+        ((GameFnSave *)&Game)->characters[g_unk0090881c] |= 1;
+        if (CDataList != NULL) {
+            ((GameFnCharacter *)CDataList)[g_unk0090881c].name_id = g_unk0090a298;
+        }
+    }
+    Unk_005f2b40(0, 0)[0x34] = 1;
+    Unk_005f2b40(1, 0)[0x34] = 1;
+    for (i = 0; i < ((GameFnItemTable *)g_itemTable)->count; i++) {
+        if (((GameFnItemTable *)g_itemTable)->items[i].group != group) {
+            group = ((GameFnItemTable *)g_itemTable)->items[i].group;
+            ((GameFnSave *)&Game)->items |= 1 << i;
+        }
+    }
+    Unk004f61a0();
+}
+
 extern LEVELDATA_s *g_unk009c394c;
 extern i16 g_unk00908a98;
 
@@ -1633,6 +1801,444 @@ i32 Game_IgnoreInput(void) {
     return newgamecam != 0;
 }
 
+struct Level0042fd50 {
+    char pad0[0x64];
+    u32 flags64;
+    char pad68[0x70 - 0x68];
+    void (*reset)(WORLDINFO_s *world);
+    char pad74[0xd8 - 0x74];
+    i8 index;
+};
+
+struct Area00435140 {
+    char pad0[0x7c];
+    u32 flags;
+};
+
+struct Progress0042fd50 {
+    char pad0[0x2800];
+    u32 flags;
+    char pad2804[0x2c28 - 0x2804];
+    char flow[1];
+};
+struct RS_SCN;
+struct RS_PROG;
+
+struct ObjectSys0042fd50 {
+    char pad0[0x210];
+    u32 flags;
+};
+struct Unk639100Sys;
+struct List006323a0;
+
+struct World00435140 {
+    u8 gap0[0x11c - 0x0];
+    i32 resetFlags;
+    u8 gap120[0x12c - 0x120];
+    Level0042fd50 *level;
+    Area00435140 *area;
+    Progress0042fd50 *progress;
+    u8 gap138[0x140 - 0x138];
+    RS_SCN *scene;
+    u8 gap144[0x2968 - 0x144];
+    GAMEANIMSYS *gameAnimSys;
+    u8 gap296c[0x29a0 - 0x296c];
+    ObjectSys0042fd50 *objectSys;
+    u8 pad29a4[0x2ac0 - 0x29a4];
+    cutsys_s *cutSys;
+    u8 pad2ac4[0x2ad4 - 0x2ac4];
+    nugspline_s **splines;
+    GIZMOSYS *gizmoSys;
+    GIZFLOW *gizFlow;
+    u8 pad2ae0[0x2bb8 - 0x2ae0];
+    Unk639100Sys *platforms;
+    u8 pad2bbc[0x2bc4 - 0x2bbc];
+    AISYS_s *aiSys;
+    u8 pad2bc8[0x4754 - 0x2bc8];
+    char *p4754;
+    u8 pad4758[0x5154 - 0x4758];
+    level_sfx_pulse_prefix_s *pulses;
+    u8 pad5158[0x51c4 - 0x5158];
+    i32 blowupTargets;
+    u8 pad51c8[0x521c - 0x51c8];
+    List006323a0 *rails;
+    u8 pad5220[0x5278 - 0x5220];
+    char *traffic;
+    u8 *backdrop;
+    u8 pad5280[0x5284 - 0x5280];
+    void *list5284;
+    i32 beltActive;
+    u8 pad528c[0x5338 - 0x528c];
+    void *list5338;
+};
+
+#define WORLD00435140 ((World00435140 *)WORLD)
+
+struct Object0042fd50 {
+    u8 gap0[0x1fc - 0x0];
+    u32 flags1fc;
+    u8 gap200[0x290 - 0x200];
+    AISCRIPTPROCESS process; // 0x290
+    u8 pad294[0x1140 - 0x290 - sizeof(AISCRIPTPROCESS)];
+    void *rider;
+    u8 pad1144[0x129e - 0x1144];
+    u8 hitPoints;
+    u8 pad129f[0x1498 - 0x129f];
+    f32 spawnTimer;
+};
+
+#define PLAYERS0042fd50 ((Object0042fd50 **)Player)
+struct GIZMOBLOWUPTYPE_s;
+struct SUPERCOUNTER;
+extern f32 g_unk009b55d8;
+extern i32 g_unk00acc978;
+extern f32 g_unk00acce0c;
+extern f32 g_unk009bc384;
+extern GameObject_s *g_unk009bc380;
+extern RIPPLE_SET *g_unk009bbccc;
+extern f32 g_unk009bbe78;
+extern f32 g_unk009bbe7c;
+extern i32 TerrainLastChatterSfx;
+extern f32 TerrainChatterWait;
+extern f32 g_unklb1x00aca83c;
+extern i32 g_unk00acc988;
+extern i32 g_unk00acc948;
+extern i32 g_unk00acc698;
+extern i32 g_unk009bbeec;
+extern i32 g_unk009bbee4;
+extern i32 g_unk00ad1c9c;
+extern nuvec_s g_unk0099d6fc;
+extern LEVELDATA_s *g_unk009c38ac;
+extern LEVELDATA_s *g_unk009c38dc;
+extern LEVELDATA_s *g_unk009c3b18;
+extern LEVELDATA_s *g_unk009c3b54;
+extern f32 g_unk009c3314;
+extern f32 g_unk009c31e0;
+extern u16 g_unk009c30ec;
+extern u16 g_unk009c30f0;
+extern u16 g_unk009c3214;
+extern i32 g_unk00aab248;
+extern GIZMOBLOWUPTYPE_s *g_unk00ac939c;
+extern GIZMOBLOWUPTYPE_s *g_unk00ac93a0;
+extern i32 g_unk009b55f8;
+extern u64 g_unk009c3268;
+extern i32 g_unk00acce00;
+extern i32 g_unk00accd60;
+extern i32 g_unk009b5604;
+extern void *g_unk00ace90c;
+extern f32 g_unk0090930c;
+extern u32 g_unk00aab258;
+extern SUPERCOUNTER *g_unk00aab334;
+void FUN_004a92e0(i32 index, char *src);
+void ResetScene(RS_SCN *scene, RS_PROG *progress);
+void Rail_Reset(List006323a0 *list);
+void FUN_005f5bd0(void);
+void FUN_005dec80();
+extern "C" void ResetStreaks(void);
+extern "C" void Bolts_Reset();
+void Unk_0040e180(void);
+void PartsClear(void);
+void ResetExplosions(void);
+void ResetShoveSystem(void);
+void FUN_0060d2f0(i32 a, i32 b);
+void GameCam_Reset(GAMECAMERA *cam);
+void Tag_ResetTransfers(void);
+void Backdrop_initLists(u8 *obj);
+void Pulses_Reset(level_sfx_pulse_prefix_s *system);
+void Unk_ClearShort_004e4940(void);
+void ResetRippleSet(RIPPLE_SET *set);
+struct Unk00628680Obj;
+void HideAllFaderSpecials(Unk00628680Obj *obj);
+void GameAnimSys_ReStoreProgress(GAMEANIMSYS *system, i32 index);
+extern "C" void ClearAICreatures();
+void ResetForceBack();
+void GameAISysReset(AISYS_s *system);
+void FUN_0060dc00(i32 restore_progress);
+void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, u64 mask, i32 e);
+void FUN_005d9300(GameObject_s *obj, i32 current);
+void InitPartyCharacterScript(GameObject_s *obj, i32 flag);
+struct Unk5edc20World;
+void FUN_005d8ba0(Unk5edc20World *world);
+void FUN_00440fc0(i32 check_los);
+void ResetRadios(void);
+void FUN_00408cc0(char *p);
+void FUN_0040a150(char *a, char *objs);
+void FUN_0060e820(Unk639100Sys *sys);
+void GameCameraMakeMiniCut(NUGSPLINE *spline, f32 start, f32 end, f32 blend_in, f32 blend_out, i32 borders, i32 hold_until_players_move);
+i32 FUN_0048ba90(char *world, i32 *o1, i32 *o2, i32 *o3, i32 *o4, i32 *o5, i32 *o6, i32 *o7);
+void CreditsClearDebris(char *obj);
+void Credits_FillFlags(char *p);
+void SuperCounters_TurnOffChars(char *base, u16 *mask, i32 count);
+void Tag_SetMode(i32 mode, f32 a, i32 b);
+
+// from lb1 batman/unk_00431950.cpp
+void FUN_0042fd50() {
+    i32 i;
+    RTL_DATA *lighting = &LevelLightingData;
+    g_unk009b55d8 = 0.0f;
+    g_unk00acc978 = 0;
+    if ((ResetBits & 0x20) != 0 && WORLD00435140->level->index != -1) {
+        FUN_004a92e0(WORLD00435140->level->index, (char *)WORLD);
+    }
+    Cheats_Reset();
+    g_unk00acce0c = 0.0f;
+    if (WORLD00435140->progress != 0) {
+        ResetScene(WORLD00435140->scene, (RS_PROG *)WORLD00435140->progress);
+        WORLD00435140->progress->flags |= 1;
+    }
+    GizmoBlowupVisibilityOverrides(WORLD);
+    texanimbits = 0;
+    SetTexAnimSignals();
+    SetTexAnimSignals();
+    CutScenes_Reset(WORLD);
+    if (NOSOUND == 0) {
+        NuSound3Update();
+    }
+    if ((ResetBits & 0x40) == 0) {
+        FUN_0042fb60();
+    }
+    if (NOSOUND == 0) {
+        NuSound3Update();
+    }
+    Rail_Reset(WORLD00435140->rails);
+    FUN_005f5bd0();
+    FUN_005dec80();
+    ResetStreaks();
+    Bolts_Reset();
+    Unk_0040e180();
+    Detonators_Reset();
+    PartsClear();
+    ResetExplosions();
+    ResetShoveSystem();
+    FUN_0060d2f0(g_unk00908a18, g_unk00908a14);
+    Panel_Clear();
+    GameCam_Reset(GameCam);
+    ResetGameMessages();
+    Tag_ResetTransfers();
+    Hint_Reset();
+    Hint_CancelCurrent();
+    TrafficAnimSys_Reset((TRAFFICANIMSYS_s *)WORLD00435140->traffic);
+    Backdrop_initLists(WORLD00435140->backdrop);
+    Pulses_Reset(WORLD00435140->pulses);
+    NuSound3StopRumble();
+    ResetTimer(&GameTimer, 0.0f);
+    ResetTimer(&GamePlayTimer, 0.0f);
+    ResetTimer(&PauseTimer, 0.0f);
+    ResetTimer(&JoinInTimer, 0.0f);
+    Unk_ClearShort_004e4940();
+    memset(&g_unk0099d6fc, 0, sizeof(g_unk0099d6fc));
+    g_unk00ad1c9c = 0;
+    if (StartupGameFlag0 != 0 && (LEVELDATA_s *)WORLD00435140->level == g_unk009c38ac) {
+        g_unk00ad1c9c = 1;
+    }
+    if ((ResetBits & 0x20) != 0 && MissionSys != 0) {
+        ResetTimer(&MissionSys->timer, 0.0f);
+    }
+    Hint_SetHintFromId(-1, 0, 0);
+    ResetRepeatSfx();
+    DEFAULT_MOVE_RANGE = 0.0f;
+    g_unk009bc384 = 0.0f;
+    g_unk009bc380 = 0;
+    drop_back_in_timer = 0.0f;
+    ResetRippleSet(g_unk009bbccc);
+    Grabber_Reset(WORLD);
+    HideAllFaderSpecials((Unk00628680Obj *)WORLD);
+    TerrainChatterWait = 3.0f;
+    g_unk009bbe78 = 1.0f;
+    g_unk009bbe7c = 1.0f;
+    TerrainLastChatterSfx = -1;
+    g_unk00acc918 = 0.0f;
+    g_unklb1x00aca83c = g_unk00acc988 != 0 && (WORLD00435140->level->flags64 & 0x1000000) != 0 ? 3.0f
+                        : g_unk00acc948 != 0 && (g_unk00acc698 & 1) == 0                       ? 3.0f
+                                                                                               : 0.0f;
+    memset(lighting, 0, 0x2ec);
+    if (VehicleArea != 0) {
+        if ((LEVELDATA_s *)WORLD00435140->level != g_unk009c3b18 && (LEVELDATA_s *)WORLD00435140->level != g_unk009c3b54) {
+            g_unk009c31e0 = 6.25f;
+            g_unk009c30ec = 0x1c71;
+            g_unk009c30f0 = 0xe38;
+            g_unk009c3214 = 0x2aaa;
+            g_unk009c3314 = 100.0f;
+        } else {
+            g_unk009c3214 = 0x38e3;
+            g_unk009c31e0 = 6.25f;
+            g_unk009c30ec = 0x31c7;
+            g_unk009c30f0 = 0x2aaa;
+            g_unk009c3314 = 100.0f;
+        }
+    } else {
+        g_unk009c31e0 = 0.25f;
+        g_unk009c30ec = 0x2000;
+        g_unk009c30f0 = 0x1555;
+        g_unk009c3214 = 0x2aaa;
+        g_unk009c3314 = 1.0f;
+    }
+    party_under_cover = 0;
+    nbaddies_can_see_players = 0;
+    g_unk009bbeec = 0;
+    g_unk009bbee4 = 0;
+    if (reset_restart != 0) {
+        LevTime[1] = 0.0f;
+        LevTime[0] = 0.0f;
+        g_unk00aab248 = 0;
+    }
+    if (WORLD00435140->objectSys != 0) {
+        WORLD00435140->objectSys->flags &= ~1;
+    }
+    if ((ResetBits & 0x20) != 0) {
+        GizmoSysClearLevelProgress(WORLD, WORLD00435140->level->index);
+    }
+    GameAnimSys_ReStoreProgress(WORLD00435140->gameAnimSys, WORLD00435140->level->index);
+    GizmoSysReset(WORLD00435140->gizmoSys, WORLD, WORLD00435140->level->index);
+    g_unk00ac939c = (GIZMOBLOWUPTYPE_s *)GizmoBlowup_FindType("red_brick", WORLD);
+    g_unk00ac93a0 = (GIZMOBLOWUPTYPE_s *)GizmoBlowup_FindType("Mushroom", WORLD);
+    if ((ResetBits & 1) != 0) {
+        DrawBossHitPoints(NULL);
+        ResetForceBack();
+        ClearAICreatures();
+        GameAISysReset(WORLD00435140->aiSys);
+        FUN_0060dc00(1);
+        AIScriptInitConditions((AISYS *)WORLD00435140->aiSys);
+        for (i = 0; i < 8; ++i) {
+            if (PLAYERS0042fd50[i] == 0) {
+                continue;
+            }
+            InitPlayerAI((gameobject_s *)PLAYERS0042fd50[i]);
+            ((void (*)(GameObject_s *, i32, i32, i32, u64))PlayerItems_RemoveItems)((GameObject_s *)PLAYERS0042fd50[i], 1, 1, 0, 0);
+            FUN_005d9300((GameObject_s *)PLAYERS0042fd50[i], 1);
+            InitPartyCharacterScript((GameObject_s *)PLAYERS0042fd50[i], 0);
+            if (FreePlay == 0 && Mission_Active(NULL) == 0 && PLAYERS0042fd50[i]->rider == 0 &&
+                AIScriptSetBaseScriptStateByName(&PLAYERS0042fd50[i]->process, "InActive") != 0) {
+                PLAYERS0042fd50[i]->flags1fc &= ~0x1000;
+            } else {
+                InitPartyCharacterScript((GameObject_s *)PLAYERS0042fd50[i], 1);
+            }
+        }
+    } else {
+        FUN_0060dc00(0);
+    }
+    FUN_005d8ba0((Unk5edc20World *)WORLD);
+    if (g_unk009b55f8 != 0) {
+        FUN_00440fc0(0);
+    }
+    if ((ResetBits & 2) != 0) {
+        for (i = 0; i < 8; ++i) {
+            if (PLAYERS0042fd50[i] != 0) {
+                PLAYERS0042fd50[i]->hitPoints = 4;
+            }
+        }
+    }
+    if ((ResetBits & 4) != 0) {
+        for (i = 0; i < 8; ++i) {
+            if (PLAYERS0042fd50[i] != 0) {
+                if ((PLAYERS0042fd50[i]->flags1fc & 0x80) != 0) {
+                    PLAYERS0042fd50[i]->spawnTimer = 2.5f;
+                } else {
+                    PLAYERS0042fd50[i]->spawnTimer = 0.0f;
+                }
+            }
+        }
+    }
+    ResetRadios();
+    SpecialMiniKits_Reset(WORLD);
+    SuperCounters_FixUpGizmos(WORLD);
+    FUN_00408cc0(WORLD00435140->p4754);
+    FUN_0040a150((char *)WORLD, WORLD00435140->p4754);
+    if ((ResetBits & 0x10) != 0) {
+        for (i = 0; i < 8; ++i) {
+            if (PLAYERS0042fd50[i] != 0) {
+                ResetPlayer((char *)PLAYERS0042fd50[i], 1, 0, 0);
+            }
+        }
+        g_unk009c4628 = GetVehicleAreaRememberSpeed();
+    }
+    g_unk009c3268 = 0;
+    for (i = 0; i < 88; ++i) {
+        if (NuSpecialExistsFn(&LevHSpecial[i]) != 0) {
+            g_unk009c3268 |= (u64)1 << i;
+        }
+    }
+    WORLD00435140->blowupTargets = 0;
+    void (*reset_level)(WORLDINFO_s *) = WORLD00435140->level->reset;
+    if (reset_level != 0) {
+        reset_level(WORLD);
+    }
+    FUN_0060e820(WORLD00435140->platforms);
+    SetSoundFadeDist((WORLDINFO *)WORLD, &Game.options_save);
+    TempOptions.sound_volume = Game.options_save.sound_volume;
+    TempOptions.music_volume = Game.options_save.music_volume;
+    TempOptions.master_volume = Game.options_save.master_volume;
+    if (WORLD00435140->progress != 0 && (WORLD00435140->progress->flags & 2) == 0 && WORLD00435140->splines[1] != 0 && g_unk00acce00 == 0 &&
+        g_unk00accd60 == 0 && g_unk009b5604 == 0) {
+        GameCameraMakeMiniCut(WORLD00435140->splines[1], 0.0f, 2.0f, 0.0f, 1.0f, 0, 1);
+    }
+    g_unk00acce00 = 0;
+    g_unk009b5604 = 0;
+    if (g_unk00ace90c != 0) {
+        NewCutScene((cutinfo_s *)g_unk00ace90c, WORLD00435140->cutSys, 0, 0);
+        g_unk00ace90c = 0;
+    }
+    if (BonusArea != 0) {
+        Cheats_TurnOff(1);
+    }
+    g_unk00aab258 = FUN_0048ba90((char *)WORLD, 0, 0, 0, 0, 0, 0, 0);
+    if (g_unk00aab258 > 1000000) {
+        g_unk00aab258 = 1000000;
+    }
+    if (netclient != 0) {
+        g_unk00aab258 = 1000000;
+    }
+    ResetBits = 0;
+    reset_restart = 0;
+    reset_reimport = 0;
+    CutScene_StartAudio();
+    if (NOSOUND == 0) {
+        NuSound3Update();
+    }
+    g_unk0090930c = 0.1f;
+    WORLD00435140->resetFlags = 1;
+    LookAtBoth = 0;
+    oneAtOnce_SetNumAttackers(1);
+    if (WORLD00435140->progress != 0 && (WORLD00435140->progress->flags & 2) != 0) {
+        WORLD00435140->beltActive = (WORLD00435140->progress->flags >> 2) & 1;
+    }
+    if (WORLD00435140->progress != 0) {
+        ResetGizFlow(WORLD00435140->gizFlow, (GIZFLOWPROGRESS *)WORLD00435140->progress->flow);
+    } else {
+        ResetGizFlow(WORLD00435140->gizFlow, 0);
+    }
+    CreditsClearDebris((char *)WORLD00435140->progress);
+    Credits_FillFlags((char *)WORLD00435140->progress);
+    SuperCounters_TurnOffChars((char *)g_unk00aab334, (u16 *)((u8 *)&Game + 0x7f7c), 1);
+    if (StartupGameFlag1 != 0) {
+        if (WORLD00435140->area != 0 && (WORLD00435140->area->flags & 0x40) != 0) {
+            Tag_SetMode(3, 0.0f, 2);
+        } else if (StartupGameFlag0 != 0) {
+            Tag_SetMode(2, 0.0f, 2);
+        } else {
+            Tag_SetMode(1, 0.0f, 2);
+        }
+    } else if (StartupGameFlag0 != 0) {
+        if (WORLD00435140->area != 0 && (WORLD00435140->area->flags & 0x40) != 0) {
+            Tag_SetMode(3, 1.0f, 0xe);
+        } else if (WORLD00435140->level != 0 && (LEVELDATA_s *)WORLD00435140->level == g_unk009c38dc) {
+            Tag_SetMode(2, 100.0f, 0xe);
+        } else {
+            Tag_SetMode(2, 7.5f, 0xe);
+        }
+    } else {
+        Tag_SetMode(2, 0.0f, 0);
+    }
+    WeaponInOut_NoAIJediSfx = WORLD00435140->area != 0 && (AREA_DATA *)WORLD00435140->area == JEDI_ADATA;
+    bonusmodearcade = 0;
+    if (WORLD00435140->area != 0 && (WORLD00435140->area->flags & 0x10) != 0 && g_unk00acc66c < g_unk00acc664) {
+        g_unk00acc66c = g_unk00acc664;
+        if (g_unk00acc664 > 10) {
+            g_unk00acc66c = 10;
+        }
+    }
+}
+
 struct PART_s;
 struct GIZMOBLOWUP_s;
 
@@ -1943,206 +2549,3 @@ extern "C" void DeflectPart(struct PART *part_, struct gameobject_s *object_, f3
         }
     }
 }
-
-extern f32 g_unk009c5a14;
-extern i32 g_unk00aca8f8;
-
-struct Level0042fd50 {
-    char pad0[0x64];
-    u32 flags64;
-    char pad68[0x70 - 0x68];
-    void (*reset)(WORLDINFO_s *world);
-    char pad74[0xd8 - 0x74];
-    i8 index;
-};
-
-struct Area00435140 {
-    char pad0[0x7c];
-    u32 flags;
-};
-
-struct Progress0042fd50 {
-    char pad0[0x2800];
-    u32 flags;
-    char pad2804[0x2c28 - 0x2804];
-    char flow[1];
-};
-struct RS_SCN;
-
-struct ObjectSys0042fd50 {
-    char pad0[0x210];
-    u32 flags;
-};
-struct Unk639100Sys;
-struct List006323a0;
-struct List00430f30;
-
-struct List00656910 {
-    void Reset();
-};
-
-struct World00435140 {
-    u8 gap0[0x11c - 0x0];
-    i32 resetFlags;
-    u8 gap120[0x12c - 0x120];
-    Level0042fd50 *level;
-    Area00435140 *area;
-    Progress0042fd50 *progress;
-    u8 gap138[0x140 - 0x138];
-    RS_SCN *scene;
-    u8 gap144[0x2968 - 0x144];
-    GAMEANIMSYS *gameAnimSys;
-    u8 gap296c[0x29a0 - 0x296c];
-    ObjectSys0042fd50 *objectSys;
-    u8 pad29a4[0x2ac0 - 0x29a4];
-    cutsys_s *cutSys;
-    u8 pad2ac4[0x2ad4 - 0x2ac4];
-    nugspline_s **splines;
-    GIZMOSYS *gizmoSys;
-    GIZFLOW *gizFlow;
-    u8 pad2ae0[0x2bb8 - 0x2ae0];
-    Unk639100Sys *platforms;
-    u8 pad2bbc[0x2bc4 - 0x2bbc];
-    AISYS_s *aiSys;
-    u8 pad2bc8[0x4754 - 0x2bc8];
-    char *p4754;
-    u8 pad4758[0x5190 - 0x4758];
-    level_sfx_pulse_prefix_s *pulses;
-    u8 pad5194[0x5200 - 0x5194];
-    i32 blowupTargets;
-    u8 pad5204[0x521c - 0x5204];
-    List006323a0 *list528c;
-    u8 pad5220[0x5274 - 0x5220];
-    char *traffic;
-    u8 *backdrop;
-    u8 pad527c[0x5284 - 0x527c];
-    List00430f30 *list5300;
-    i32 beltActive;
-    u8 pad528c[0x5338 - 0x528c];
-    List00656910 *list53b4;
-};
-
-#define WORLD00435140 ((World00435140 *)WORLD)
-void FUN_004a77e0(i32 index, char *src);
-extern f32 g_unk00acb07c;
-struct RS_PROG;
-#define WORLDINFO0042fd50 ((WORLDINFO_s *)WORLD)
-struct CutWorld;
-extern i32 g_unk00a28b4c;
-void FUN_00434f60();
-void Rail_Reset(List006323a0 *list);
-void FUN_00612090();
-void FUN_005f8b30();
-void FUN_005d83f0(void);
-extern "C" void Bolts_Reset();
-void Unk_0040e990(void);
-void PartsClear(void);
-void ResetExplosions(void);
-void ResetShoveSystem(void);
-void FUN_006374f0(i32 a, i32 b);
-void GameCam_Reset(GAMECAMERA *cam);
-void Tag_ResetTransfers(void);
-void FUN_00659480(char *sys);
-void Backdrop_initLists(u8 *obj);
-void Pulses_Reset(level_sfx_pulse_prefix_s *system);
-extern TIMER g_unk00a95fa4;
-void Unk_ClearShort_004e27e0(void);
-extern nuvec_s g_unk009c59e4;
-struct Unk63fd30Owner;
-void FUN_0063fd30(Unk63fd30Owner *owner);
-extern i32 g_unk00ad10bc;
-
-struct MissionSys00434630 {
-    char pad0[0x1c];
-    u8 count;
-};
-
-extern f32 g_unk009c5ffc;
-struct AiAlertObj;
-extern AiAlertObj *g_alertObjA;
-extern AiAlertObj *g_alertObjB;
-extern f32 g_alertTimerB;
-extern u32 g_unk009623b4;
-void FUN_005f8b20(int *p);
-extern u32 g_unk00aca1f0;
-extern u32 g_unk00aca1f4;
-extern u32 g_unk00aca1f8;
-struct RippleResetView;
-void RippleReset(RippleResetView *v);
-extern RIPPLE_SET *g_unk009c5b24;
-struct GRVWorld;
-struct Unk00655990Obj;
-void HideAllFaderSpecials(Unk00655990Obj *obj);
-extern f32 chattersfxwait;
-extern f32 g_unk009c5b30;
-extern f32 g_unk009c5b34;
-extern i32 last_chatter_sfx;
-extern i32 g_unk0093a4c4[2];
-extern f32 g_unk00aca890;
-extern f32 g_unk00aca83c;
-extern i32 g_unk00aca908;
-extern i32 g_unk00aca8c8;
-extern i32 g_unk00aca458;
-extern i32 g_unk009c5b54;
-extern i32 g_unk009c5b4c;
-extern i32 g_unk009c5a58;
-void GameAnimSys_ReStoreProgress(GAMEANIMSYS *system, i32 index);
-void List00430f30ClearFlag(List00430f30 *l);
-struct GIZMOBLOWUPTYPE_s;
-extern GIZMOBLOWUPTYPE_s *g_unk00ac739c;
-extern GIZMOBLOWUPTYPE_s *g_unk00ac73a0;
-void FUN_0041e3e0();
-void FUN_00637e50(i32 restore_progress);
-
-struct Object0042fd50 {
-    u8 gap0[0x1fc - 0x0];
-    u32 flags1fc;
-    u8 gap200[0x1140 - 0x200];
-    void *rider;
-    u8 pad1144[0x129e - 0x1144];
-    u8 hitPoints;
-    u8 pad129f[0x1498 - 0x129f];
-    f32 spawnTimer;
-};
-
-#define PLAYERS0042fd50 ((Object0042fd50 **)Player)
-void PlayerItems_RemoveItems(GameObject_s *obj, i32 a, i32 b, i32 drop, u64 mask, i32 e);
-void FUN_005f52c0(GameObject_s *obj, i32 current);
-void InitPartyCharacterScript(GameObject_s *obj, i32 flag);
-struct Unk006be0e0Proc;
-struct Unk5edc20World;
-void FUN_005f4b50(Unk5edc20World *world);
-extern i32 g_unk009c5a54;
-void FUN_00445230(i32 check_hostility);
-void ResetRadios(void);
-struct PlatWorld;
-void FUN_00636520(PlatWorld *world);
-void FUN_00409230(char *p);
-void FUN_0040a6b0(char *a, char *objs);
-extern f32 g_unk009cb090;
-f32 FUN_004b9f70(void);
-extern u32 g_unk009ca1b0[2];
-extern i32 g_unk00936e34;
-void FUN_004f2bc0(char *world);
-void FUN_00639100(Unk639100Sys *sys);
-struct OPTIONSSAVE_s;
-void SetDefaultAudioOptions005a0700(i32 a, OPTIONSSAVE_s *options);
-extern i32 g_unk00acb070;
-extern i32 g_unk00acafd0;
-extern i32 g_unk009c5a60;
-void FUN_006170b0(i32 a0, f32 a1, f32 a2, f32 a3, f32 a4, i32 a5, i32 a6);
-extern void *g_unk00acb7a8;
-struct Obj00636110;
-void SetBonusCoinTarget(Obj00636110 *w);
-extern i32 g_unk009c5a5c;
-void Unk_0061b560(void);
-struct FLOWPROGRESS;
-void CreditsClearDebris(char *obj);
-void Credits_FillFlags(char *p);
-void SuperCounters_TurnOffChars(char *base, u16 *mask, i32 count);
-struct SUPERCOUNTER;
-extern SUPERCOUNTER *g_unk00ab096c;
-void Tag_SetMode(i32 mode, f32 a, i32 b);
-extern i32 g_unk009c90a4;
-extern i32 g_unk00aca42c;
-extern i32 g_unk00aca424;

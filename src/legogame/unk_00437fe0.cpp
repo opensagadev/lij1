@@ -241,7 +241,7 @@ struct Unk43d6a0Level {
 };
 struct APICHARSYS_s;
 extern APICHARSYS_s *apicharsys;
-u32 FUN_004227a0(u32 bits, struct Unk4269a0Obj *obj);
+u32 FUN_004227a0(u32 bits, struct GameObject_s *obj);
 
 // from saga-pc legogame/game_obj.cpp
 void SetKillPartMom(NUVEC *momentum) {
@@ -1792,7 +1792,7 @@ void FUN_004394e0(KpObj *obj, i32 animation, i32 excluded, i32 mode, f32 vertica
     KpGameChar *gc = obj->cd->gc;
     if (!(gc->flagsf8 & 0x100000) && !(gc->flagsf8 & 0x40)) {
         u32 mask = gc->layer_mask_dead;
-        layers = FUN_004227a0(mask, (Unk4269a0Obj *)obj);
+        layers = FUN_004227a0(mask, (GameObject_s *)obj);
     } else {
         layers = obj->layers1584;
     }
@@ -2069,6 +2069,40 @@ void LoseHat(GameObject_s *object) {
         Unk00491050(&object->locator_mtx[locator], 0, object, 1);
     }
     object->hat = 0;
+}
+
+struct Unk43a190Obj {
+    u8 pad0[0x54];
+    Unk440fd0CharacterData *character_data; // 0x54
+    u8 pad58[0x24c - 0x58];
+    i8 player_index; // 0x24c
+    u8 pad24d[0x9c5 - 0x24d];
+    i8 context; // 0x9c5
+    u8 pad9c6[0x1370 - 0x9c6];
+    u32 flags1370; // 0x1370
+    u8 pad1374[0x137c - 0x1374];
+    u32 flags137c; // 0x137c
+};
+
+struct Unk43a190Character {
+    u8 pad0[0xd4];
+    f32 deflect_chance; // 0xd4
+};
+
+extern i32 g_unk00933cf0;
+
+// from lb1 batman/players_unk.cpp
+i32 FUN_0043a190(u32 flags, GameObject_s *object, GameObject_s *target) {
+    Unk43a190Obj *o = (Unk43a190Obj *)object;
+    Unk43a190Obj *t = (Unk43a190Obj *)target;
+    if (t != NULL && (flags & 0x40) && o->player_index == -1 && !(o->flags1370 & 0x20000000) && o->context != 0x30 &&
+        !(o->flags137c & 0x1000) && (g_unk00933cf0 == -1 || o->context != g_unk00933cf0)) {
+        f32 roll = qrand() * (1.0f / 65536.0f) * 100.0f;
+        if (!(roll > ((Unk43a190Character *)t->character_data->game_character)->deflect_chance)) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 extern "C" void AlertSurroundingCreatures(GameObject_s *object, nuvec_s *position);
