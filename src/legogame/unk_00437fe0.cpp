@@ -23,6 +23,7 @@ u8 g_unk0090d4d0[3] = {6, 8, 7};
 f32 g_unk0090d4e4 = 1.0f;
 f32 g_unk0090d4f0 = 0.75f;
 f32 g_unk0090d4f4 = 0.75f;
+const f32 g_unk00822bc8 = 10.0f;
 f32 g_unk0090d4f8 = 10.0f;
 i32 GameAiLosDivisor = 2;
 extern "C" {
@@ -431,7 +432,7 @@ void Unk_004381c0(PART_s *part) {
         AddVariableShotDebrisEffectTimed1(((FLICKERWORLD_s *)WORLD)->level_data->debris->f974, &part->pos.x, (i32)(part->scale_time * 20.0),
                                           FRAMETIME, 0, 0, 0);
     } else if (part->scale_time < 2.0f) {
-        if (chance < 10.0f) {
+        if (chance < g_unk00822bc8) {
             AddVariableShotDebrisEffectTimed1(((FLICKERWORLD_s *)WORLD)->level_data->debris->f99c, &part->pos.x,
                                               (i32)(part->scale_time * 3.0), FRAMETIME, qrand(), qrand(), 0);
         } else if (chance > 90.0f) {
@@ -439,7 +440,7 @@ void Unk_004381c0(PART_s *part) {
                                               (i32)(part->scale_time * 15.0), FRAMETIME, qrand(), qrand(), 0);
         }
     } else if (part->scale_time < 5.0f) {
-        if (chance < 10.0f) {
+        if (chance < g_unk00822bc8) {
             AddVariableShotDebrisEffectTimed1(((FLICKERWORLD_s *)WORLD)->level_data->debris->f99c, &part->pos.x, 15, FRAMETIME, qrand(),
                                               qrand(), 0);
         } else if (chance > 70.0f) {
@@ -456,7 +457,7 @@ void Unk_004381c0(PART_s *part) {
             AddVariableShotDebrisEffectTimed1(((FLICKERWORLD_s *)WORLD)->level_data->debris->f988, &part->pos.x, 20, FRAMETIME, qrand(),
                                               qrand(), 0);
         }
-    } else if (part->scale_time < 10.0f) {
+    } else if (part->scale_time < g_unk00822bc8) {
         if (chance < 30.0) {
             AddVariableShotDebrisEffectTimed1(((FLICKERWORLD_s *)WORLD)->level_data->debris->f988, &part->pos.x, 1, FRAMETIME, qrand(),
                                               qrand(), 0);
@@ -1676,7 +1677,7 @@ void FUN_00439460(AddPartParams *params, i32 unused, i32 settled) {
     params->draw_fn = PartDraw_Flickerer;
     part = AddPart(params);
     if (part != NULL) {
-        *(f32 *)((u8 *)part + 0x100) = 10.0f;
+        *(f32 *)((u8 *)part + 0x100) = g_unk00822bc8;
     }
 }
 

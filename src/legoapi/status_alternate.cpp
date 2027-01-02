@@ -1344,7 +1344,7 @@ void FUN_004703d0(STATUS_STAGE_s *stage, void *packet, i32 current) {
                     g_unk0090faac, 0, (u8)StatusRed, (u8)StatusGreen, (u8)StatusBlue, 1.7f, 1, NULL, 0, (i32)(icon_alpha * 128.0f));
     }
     if (title_alpha > 0.0f) {
-        DrawStatusTextA(TTab[g_unk009c5124], g_unk009bc594, 0.0f, 0.225f, 0.7f,
+        DrawStatusTextA(TTab[g_unk009c5124], g_unk009bc594, 0.0f, 0.225f, g_unk0090fae8,
                         ((u32)(title_alpha * 255.0) << 24) | ((u32)(u8)StatusBlue << 16) | ((u32)(u8)StatusGreen << 8) | (u8)StatusRed, 0);
     }
 }

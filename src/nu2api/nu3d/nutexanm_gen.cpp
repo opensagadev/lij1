@@ -575,13 +575,13 @@ extern "C" NuTexAnmProg *NuTexAnimProgReadScript(char *path, VARIPTR *buffer, VA
 char *NuStrRChr(char *s, char c);
 __int64 NuFileSize(char *filepath);
 void *NuFilePakLoad(char *filepath, VARIPTR *buf, VARIPTR buf_end, i32 alignment);
-i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
+extern "C" i32 NuFilePakGetItem(void *hdr_ptr, char *item_name);
 
 static void NuErrorUnk006fceb0(...) {
 }
 
-i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size);
-int NuMemFileOpen(void *buf, int buf_size, int mode);
+extern "C" i32 NuFilePakGetItemInfo(void *hdr_ptr, i32 item_handle, void **addr, i32 *size);
+extern "C" int NuMemFileOpen(void *buf, int buf_size, int mode);
 void NuDebugUnk006fced0(...);
 extern i32 g_unk029f3f54;
 NUFPAR *NuFParCreate(char *filename);

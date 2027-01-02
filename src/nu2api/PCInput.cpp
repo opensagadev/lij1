@@ -4984,8 +4984,8 @@ struct Unk009d0888Obj {
     u8 *Fn00518e70();
 };
 
-extern i32 g_unk009cff90;
-extern i32 g_unk009cff60;
+extern i32 g_unk009cb38c;
+extern "C" i32 g_unk009cb360;
 extern i32 nu_keyboard_no_key_state;
 
 // from lb1 legogame/unk_0051e910.cpp
@@ -5012,7 +5012,7 @@ u8 *Unk009d0888Obj::Fn00518e70() {
             return g_nuKeyboardPages + g_nuKeyboardPageIndex * 0x100;
         }
         page_index = g_nuKeyboardPageIndex;
-        g_unk009cff90 = nu_keyboard_key_index;
+        g_unk009cb38c = nu_keyboard_key_index;
         next_key_index = 0;
         pressed = 0;
         for (i = 0; i < nu_keyboard_owner.key_count; ++i) {
@@ -5022,10 +5022,10 @@ u8 *Unk009d0888Obj::Fn00518e70() {
             }
         }
 
-        if (g_unk009cff60 != 0) {
-            --g_unk009cff60;
+        if (g_unk009cb360 != 0) {
+            --g_unk009cb360;
             if (next_key_index != 0) {
-                g_unk009cff60 = 6;
+                g_unk009cb360 = 6;
             }
             memset(g_nuKeyboardPages + page_index * 0x100, 0, nu_keyboard_owner.key_count);
         } else if (next_key_index != 0) {

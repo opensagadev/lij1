@@ -562,7 +562,8 @@ static f32 g_unk0093a54c = 15.0f;
 static f32 g_unk0093a550 = 50.0f;
 
 // from lb1 batman/unk_00679840.cpp, but for the array of maps
-extern const f32 g_unk008391f8;
+const f32 g_unk008391f8 = 0.75f;
+const f32 g_unk008391fc = 0.005f;
 
 WorldMapInfo::WorldMapInfo() {
     zoom_playback_min = g_unk0093a3f8;
@@ -1183,7 +1184,7 @@ void WorldMapBase::InitializePerm(variptr_u *buf, variptr_u *end) {
     LoadSettings();
     Initialise(buf, end);
     SetMap(0);
-    line_width = 0.005f;
+    line_width = g_unk008391fc;
     if (StartupGameFlag0 != 0) {
         fade_time = g_unk0093a544;
     } else {
@@ -1336,7 +1337,7 @@ void WorldMapBase::UpdateCamera(f32 dt) {
         return;
     }
     VuVec *pos = i630 != 0 ? &v640 : &v690;
-    if ((*pos - steps[i420].pos).Length() > 0.005f) {
+    if ((*pos - steps[i420].pos).Length() > g_unk008391fc) {
         footstep_count = i420;
         i420 = (i420 + 1) % 8;
         steps[i420] = WorldMapFootstep(i420 % 2, pos, &v6a0);

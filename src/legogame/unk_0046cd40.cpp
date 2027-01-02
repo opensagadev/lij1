@@ -561,30 +561,3 @@ void FUN_0046d7a0(void) {
 void Unk_InlineUser_0046d720(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
     VuVecSet_0046d720(v, x, y, z, w);
 }
-
-f32 Unk_InlineUser_0046d7f0(f32 f) {
-    return NuFabs(f);
-}
-
-f32 Unk_InlineUser_0046d810(f32 a, f32 b) {
-    return NuFdiv(a, b);
-}
-
-f32 Unk_InlineUser_0046d860(i32 angle) {
-    return NuSinApprox(angle);
-}
-
-f32 Unk_InlineUser_0046d920(i32 angle) {
-    return NuCosApprox(angle);
-}
-
-static void VuVecSet_0046d940(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
-    output->x = x;
-    output->y = y;
-    output->z = z;
-    output->w = w;
-}
-
-void Unk_InlineUser_0046d940(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
-    VuVecSet_0046d940(v, x, y, z, w);
-}
