@@ -220,7 +220,7 @@ struct Unk670c80Out {
 };
 
 const char *ShaderRegisterComponents(i32 first, i32 count);
-extern i32 g_unk00839f90[];
+extern const i32 g_unk00839f90[22];
 
 struct Unk670c80Var {
     u32 type;

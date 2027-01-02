@@ -17,10 +17,7 @@ struct Unk006d5db0Shaders {
     void *pixel;
 };
 
-struct NuPostFilter {
-    static void copy(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, nushaderprogram_s *program,
-                     nueffecttex_s *depth);
-};
+#include "nupostfilter_gen_unk.h"
 
 extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
@@ -128,12 +125,12 @@ template <class T> class NuDataPort {
     NuDataPortManager *manager; // 0x04
 };
 
-struct NuMotionFilterGen {
+class NuMotionFilterGen : public NuPostFilter {
+  public:
     virtual ~NuMotionFilterGen();
     virtual void initResources();
     virtual void destroyResources();
 
-    u8 pad04[8 - 4];
     NuDataPort<NuFramebuffer *> out_framebuffer;     // 0x08
     NuDataPort<NuProxyAttachment *> color_buffer;    // 0x10
     NuDataPort<NuProxyAttachment *> velocity_buffer; // 0x18
@@ -153,30 +150,7 @@ struct NuProxyAttachment {
     bool resolved;                     // 0x09
 };
 
-struct NuPostFilterGen {
-    NuPostFilterGen() : enabled(false) {
-    }
-
-    virtual ~NuPostFilterGen() {
-    }
-
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void initTextureResources(i32 width, i32 height);
-    virtual void destroyTextureResources();
-    virtual void render();
-    virtual void reset();
-    virtual void resetAll();
-    virtual bool isEnabled();
-
-    void releaseAllResources() {
-        destroyTextureResources();
-        destroyResources();
-    }
-
-    bool enabled; // 0x04
-    i32 program;  // 0x08
-};
+extern f32 g_unk00978c20;
 
 struct NuBloomParameters { // only the fields used here
     u32 pad00;
@@ -197,7 +171,8 @@ struct NuBloomParameters { // only the fields used here
     f32 direction_bias;       // 0x48
 };
 
-struct NuMainFilterGen : NuPostFilterGen {
+class NuMainFilterGen : public NuPostFilter {
+  public:
     NuMainFilterGen();
     virtual void initResources();
     virtual void destroyResources();
@@ -209,6 +184,7 @@ struct NuMainFilterGen : NuPostFilterGen {
     void preprocessBlurTextures(nueffecttex_s *color, UnkRenderTexFilter *normal);
     void preprocessDofMotionBlur(UnkGraphicsRenderTexture *depth);
 
+    i32 program;                      // 0x08
     Unk006d5db0Shaders *programs[14]; // 0x0c
     u8 pad44[0x54 - 0x44];
 
@@ -464,7 +440,8 @@ void NuMotionFilterGen::render() {
 
 struct nueffecttex_s;
 
-struct NuMotionAccumFilterGen : NuPostFilterGen {
+class NuMotionAccumFilterGen : public NuPostFilter {
+  public:
     NuMotionAccumFilterGen() {
         f10 = 0;
         blend = 1.0f;
@@ -482,6 +459,7 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
     virtual void destroyTextureResources();
     virtual void render();
 
+    i32 program;                         // 0x08
     nueffecttex_s *accumulation_texture; // 0x0c
     f32 FUN_006d8fd0(i32 *out);
     i32 FUN_006d9040();
@@ -495,7 +473,8 @@ struct NuMotionAccumFilterGen : NuPostFilterGen {
     bool b29;          // 0x29
 };
 
-struct NuMotionAccumFilter : NuMotionAccumFilterGen {
+class NuMotionAccumFilter : public NuMotionAccumFilterGen {
+  public:
     NuMotionAccumFilter();
     ~NuMotionAccumFilter();
     virtual void initResources();
@@ -553,13 +532,15 @@ NuMotionAccumFilter::NuMotionAccumFilter() {
 NuMotionAccumFilter::~NuMotionAccumFilter() {
 }
 
-struct NuSpeedBlurFilterGen : NuPostFilterGen {
+class NuSpeedBlurFilterGen : public NuPostFilter {
+  public:
     virtual void initResources();
     virtual void destroyResources();
     virtual void initTextureResources(i32 width, i32 height);
     virtual void destroyTextureResources();
     virtual void render();
 
+    i32 program; // 0x08
     u8 pad0c[0x14 - 0xc];
     UnkGraphicsRenderTexture *texture; // 0x14
     struct NuSpeedBlurCam *cam;        // 0x18
@@ -571,7 +552,8 @@ struct NuSpeedBlurCam {
     f32 scale; // 0x88
 };
 
-struct NuSpeedBlurFilter : NuSpeedBlurFilterGen {
+class NuSpeedBlurFilter : public NuSpeedBlurFilterGen {
+  public:
     NuSpeedBlurFilter();
     ~NuSpeedBlurFilter();
     virtual void initResources();
@@ -586,7 +568,8 @@ NuSpeedBlurFilter::NuSpeedBlurFilter() {
 NuSpeedBlurFilter::~NuSpeedBlurFilter() {
 }
 
-struct NuDeferredFilterGen : NuPostFilterGen {
+class NuDeferredFilterGen : public NuPostFilter {
+  public:
     NuDeferredFilterGen() {
         enabled = false;
         i30 = 0;
@@ -600,13 +583,16 @@ struct NuDeferredFilterGen : NuPostFilterGen {
     virtual void render();
     virtual void resetAll();
     virtual bool isEnabled();
+    virtual void template_blurLuminanceMap();
 
+    i32 program; // 0x08
     u8 pad0c[0x30 - 0xc];
     i32 i30; // 0x30
     f32 f34; // 0x34
 };
 
-struct NuDeferredFilter : NuDeferredFilterGen {
+class NuDeferredFilter : public NuDeferredFilterGen {
+  public:
     NuDeferredFilter();
 
     ~NuDeferredFilter() {
@@ -624,69 +610,54 @@ struct PC_EFFECT_SURFACE {
     ~PC_EFFECT_SURFACE();
 };
 
-struct Unk7293f0Base {
-    virtual ~Unk7293f0Base() {
-    }
+class NuEdgeAAFilterGen : public NuPostFilter {
+  public:
+    virtual void initResources();
+    virtual void destroyResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void render();
 
-    char pad04[8];
+    i32 program; // 0x08
 };
 
-struct __declspec(novtable) Unk6ff440 : Unk7293f0Base {
-    virtual ~Unk6ff440();
-    PC_EFFECT_SURFACE surface;
+class NuEdgeAAFilter : public NuEdgeAAFilterGen {
+  public:
+    NuEdgeAAFilter();
+    virtual void initResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void render();
+
+    PC_EFFECT_SURFACE attachment; // 0x0c
 };
 
-Unk6ff440::~Unk6ff440() {
-}
-
-struct Unk006d6980Base {
-    Unk006d6980Base() : enabled(false) {
-    }
-
-    virtual ~Unk006d6980Base() {
-    }
-
-    bool enabled;
-    char pad05[7];
-};
-
-struct Unk6ff3e0 : Unk006d6980Base {
-    Unk6ff3e0();
-    virtual ~Unk6ff3e0();
-    PC_EFFECT_SURFACE surface;
-};
-
-Unk6ff3e0::Unk6ff3e0() {
+NuEdgeAAFilter::NuEdgeAAFilter() {
 }
 
 NuDeferredFilter::NuDeferredFilter() {
 }
 
-class Unk6ff500Gen {
+class NuCopyFilter : public NuPostFilter {
   public:
-    ~Unk6ff500Gen();
-    Unk6ff500Gen *ScalarDelete(u32 flags);
-};
-
-Unk6ff500Gen *Unk6ff500Gen::ScalarDelete(u32 flags) {
-    this->~Unk6ff500Gen();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
-struct Unk897c70Filter : NuPostFilterGen {
     virtual void initResources();
     virtual void destroyResources();
     virtual void reset();
+    virtual void Unk24(i32 a);
+
+    i32 program; // 0x08
 };
 
 extern NuMotionAccumFilterGen *motionAccumFilter;
 extern i32 motionBlurAccumActiveThisFrame;
 
 NuPostFilterGen *Unk_InlineUser_006ff540() {
-    return new Unk897c70Filter;
+    return new NuCopyFilter;
+}
+
+inline void NuPostFilterGen::releaseAllResources() {
+    destroyTextureResources();
+    destroyResources();
 }
 
 // from lb1 nu2api/nu3d/numainfilter_gen_unk.cpp
@@ -697,23 +668,18 @@ template <class T> static void DestroyPostFilter(T *&filter) {
     }
 }
 
-struct NuMainFilter : NuPostFilterGen {
+class NuMainFilter : public NuPostFilter {
+  public:
     virtual void destroyResources();
 };
 
-struct NuMotionFilter : NuPostFilterGen {
+class NuMotionFilter : public NuPostFilter {
+  public:
     virtual void destroyResources();
 };
 
-struct NuProcessColourFilter : NuPostFilterGen {
-    virtual void destroyResources();
-};
-
-struct NuEdgeAAFilter : NuPostFilterGen {
-    virtual void destroyResources();
-};
-
-struct NuCopyFilter : NuPostFilterGen {
+class NuProcessColourFilter : public NuPostFilter {
+  public:
     virtual void destroyResources();
 };
 

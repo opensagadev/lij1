@@ -1,7 +1,7 @@
 // nu2api/nu3d/unk_00671490.cpp: ported from lb1.
 #include "lb1/nu2api/nu3d/nu3d_types.h"
 
-#include "lb1/nu2api/nu3d/shader_alloc_unk.h"
+#include "nu2api/nu3d/shader_builder_unk.h"
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
 
@@ -451,131 +451,26 @@ static void FormatColour4(u32 colour, char *buf) {
     Unk_0073cd6b4(buf, "float4(%f, %f, %f, %f)", (f32)(colour & 0xff) / 255.0f, (f32)((colour >> 8) & 0xff) / 255.0f,
                   (f32)((colour >> 16) & 0xff) / 255.0f, (f32)((colour >> 24) & 0xff) / 255.0f);
 }
-class Unk671b40VSA;
 
-class Unk671b40Interp {
+class ShaderCompilerParser { // size 0x45c
   public:
-    Unk671b40Interp(Unk671b40VSA &a, int lang);
-    ~Unk671b40Interp();
-    u8 pad[0xca0 - 0x20c];
-};
+    ShaderCompilerParser();
+    ~ShaderCompilerParser();
+    void SetIncludeDirectories(const char *src);
+    ShaderParserNode *Parse(ShaderCompilerBufferAllocator *input, i32 offset, u8 emit, VirtualStackAllocator *memory);
 
-class Unk69a610Buf {
-  public:
-    Unk69a610Buf(void *buf, i32 size);
-    ~Unk69a610Buf();
-    u8 pad[0x10];
-};
-
-class Unk671b40Pool {
-  public:
-    Unk671b40Pool(int *pool, int size);
-    ~Unk671b40Pool();
-    u8 pad[4];
-};
-
-class Unk671b40Obj {
-  public:
-    Unk671b40Obj(Unk671b40VSA &a, int lang);
-    virtual ~Unk671b40Obj();
-    char save_dir[0x100];
-    char include_dirs[0x100];
-    i32 f204;
-    i32 f208;
-    Unk671b40Interp m20c;
-    Unk69a610Buf mca0;
-    Unk671b40Pool mcb0;
-};
-
-Unk671b40Obj::Unk671b40Obj(Unk671b40VSA &a, int lang) : f204(0), f208(0), m20c(a, lang), mca0(&a, 0x4b000), mcb0((int *)&a, 0x3e800) {
-    save_dir[0] = 0;
-}
-
-struct BSGSym {
-    char pad0[0x20];
-    i32 f20;
-};
-
-struct BSGBuf {
-    char *data;
-    i32 len;
-    i32 cap;
-    void Resize(i32 size);
-};
-
-struct BSGInterp {
-    char pad0[0x578];
-    i32 f578;
-    BSGSym *syms[0x1b];
-    char pad1[0x98c - 0x57c - 0x1b * 4];
-    i32 count;
-    char pad2[0xa38 - 0x990];
-    i32 fa38;
-    char pad3[4];
-    i32 fa40;
-    void FUN_0066f4f0(BSGBuf *b);
-    void FUN_00670ef0(i32 a, BSGBuf *b);
-    void addSymbol(const char *a, const char *b, bool c);
-};
-
-class BSGObj {
-  public:
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6(const void *a, BSGInterp *b);
-    char pad[0x208 - 4];
-    i32 f208;
-    BSGInterp interp;
-    char pad2[0xc78 - 0x20c - sizeof(BSGInterp)];
-    i32 fc78;
-    void buildShaderCode(const void *filter, BSGBuf *vs, BSGBuf *ps);
+    u8 data[0x45c];
 };
 
 extern const char s_ShaderBuilderDebug[];
 
-struct SCPAlloc {
-    char *data;
-    i32 len;
-    i32 cap;
-    void Resize(i32 size);
+ShaderBuilderGen::ShaderBuilderGen(VirtualStackAllocator &alloc, i32 lang)
+    : f204(0), parsed_source(0), interp(alloc, lang), source_buffer(alloc, 0x4b000), parser_memory(alloc, 0x3e800) {
+    save_dir[0] = 0;
+}
 
-    char *GetData() {
-        return data;
-    }
-
-    void Clear() {
-        len = 0;
-    }
-
-    void SetLength(i32 n) {
-        if (cap < n) {
-            Resize(n);
-        }
-        len = n;
-    }
-};
-struct SCPNode;
-struct SCPArena;
-
-struct SCParser {
-    char pad[0x45c];
-    SCParser();
-    ~SCParser();
-    void SetIncludeDirectories(const char *src);
-    SCPNode *Parse(SCPAlloc *input, i32 offset, u8 emit, SCPArena *memory);
-};
-
-struct Unk671be0Obj {
-    char pad0[0x104];
-    char dirs[1];
-    SCPNode *Run(const char *src, i32 len, SCPAlloc *buf, i32 off, SCPArena *mem);
-};
-
-SCPNode *Unk671be0Obj::Run(const char *src, i32 len, SCPAlloc *buf, i32 off, SCPArena *mem) {
+ShaderParserNode *ShaderBuilderGen::loadShaderGraphFromString(const char *src, i32 len, ShaderCompilerBufferAllocator *buf, i32 off,
+                                                              VirtualStackAllocator *memory) {
     i32 length = len < 0 ? (i32)strlen(src) : len;
     i32 size = off + length;
     buf->Clear();
@@ -585,60 +480,61 @@ SCPNode *Unk671be0Obj::Run(const char *src, i32 len, SCPAlloc *buf, i32 off, SCP
     for (i32 i = 0; i < off; i += 100) {
         buf->GetData()[i] = 10;
     }
-    SCParser parser;
-    parser.SetIncludeDirectories(dirs);
-    return parser.Parse(buf, off, 1, mem);
+    ShaderCompilerParser parser;
+    parser.SetIncludeDirectories(include_directories);
+    return parser.Parse(buf, off, 1, memory);
 }
 
-void BSGObj::buildShaderCode(const void *filter, BSGBuf *vs, BSGBuf *ps) {
-    BSGSym *temp;
-    BSGBuf *ps2 = ps;
-    i32 temp4;
-    BSGInterp *in = &interp;
-    BSGBuf *vs2 = vs;
-    const void *filter_local = filter;
+void ShaderBuilderGen::buildShaderCode(const ShaderMtlDescFilter *filter, ShaderCompilerBufferAllocator *vs,
+                                       ShaderCompilerBufferAllocator *ps) {
+    PreInterpretor::Variable *temp;
+    ShaderCompilerBufferAllocator *ps2 = ps;
+    ShaderParserNode *temp4;
+    PreInterpretor *in = &interp;
+    ShaderCompilerBufferAllocator *vs2 = vs;
+    const ShaderMtlDescFilter *filter_local = filter;
     for (i32 i = 0; i < in->count; i++) {
-        BSGSym *temp2 = in->syms[i];
+        PreInterpretor::Variable *temp2 = in->vars[i];
 
         temp = temp2;
-        temp->f20 = 0;
+        temp->flag = 0;
     }
-    in->fa38 = in->fa40;
-    in->f578 = 0;
-    v6(filter_local, in);
-    in->FUN_00670ef0(f208, 0);
-    temp4 = f208;
-    in->FUN_00670ef0(temp4, 0);
+    in->pool_a.cursor = in->pool_a.base;
+    in->macro_count = 0;
+    buildHeader(filter_local, *in);
+    in->Expand(parsed_source, 0);
+    temp4 = parsed_source;
+    in->Expand(temp4, 0);
     in->addSymbol(s_ShaderBuilderDebug, 0, false);
     if (vs2 != 0) {
-        vs2->len = 0;
-        fc78 = 0;
+        vs2->length = 0;
+        interp.output_stage = 0;
         in->FUN_0066f4f0(vs2);
-        in->FUN_00670ef0(f208, vs2);
-        if (vs2->len > 0 && vs2->data[vs2->len - 1] != 0) {
-            if (vs2->len + 1 > vs2->cap) {
-                vs2->Resize((3 + (vs2->len * 3)) / 2);
+        in->Expand(parsed_source, vs2);
+        if (vs2->length > 0 && vs2->data[vs2->length - 1] != 0) {
+            if (vs2->length + 1 > vs2->capacity) {
+                vs2->Resize((3 + (vs2->length * 3)) / 2);
             }
-            i32 n = vs2->len;
+            i32 n = vs2->length;
             vs2->data[n] = 0;
-            vs2->len++;
+            vs2->length++;
         }
     }
     if (ps2 != 0) {
-        ps2->len = 0;
-        fc78 = 1;
+        ps2->length = 0;
+        interp.output_stage = 1;
         in->FUN_0066f4f0(ps2);
-        in->FUN_00670ef0(f208, ps2);
-        if (ps2->len > 0 && ps2->data[ps2->len - 1] != 0) {
-            if (ps2->len + 1 > ps2->cap) {
-                int temp22 = ps2->len * 3 + 3;
+        in->Expand(parsed_source, ps2);
+        if (ps2->length > 0 && ps2->data[ps2->length - 1] != 0) {
+            if (ps2->length + 1 > ps2->capacity) {
+                int temp22 = ps2->length * 3 + 3;
 
                 ps2->Resize((temp22) / 2);
             }
-            i32 n = ps2->len;
+            i32 n = ps2->length;
             char *d = ps2->data;
             d[n] = 0;
-            ps2->len = ps2->len++;
+            ps2->length = ps2->length++;
         }
     }
 }
@@ -653,14 +549,6 @@ extern "C" int NuFileOpen(char *path, int mode);
 extern "C" int NuFileWrite(int file, void *data, int size);
 
 extern "C" void NuFileClose(int file);
-
-class ShaderBuilderGen {
-  public:
-    void printFile(char *suffix, const char *name, const char *data, i32 size);
-
-    char pad0[4];
-    char save_dir[0x100]; // 0x4
-};
 
 void ShaderBuilderGen::printFile(char *suffix, const char *name, const char *data, i32 size) {
     char path[0x100];

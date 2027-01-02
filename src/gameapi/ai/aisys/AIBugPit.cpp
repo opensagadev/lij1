@@ -8299,10 +8299,11 @@ void AILocatorSet_AssignRandomLocator(AISYS_s *obj_, AILOCATORSET_s *arg_, GameO
     }
 }
 
-extern i32 g_unklb1x00871b64[];
+// Five opaque colours.
+static const u32 g_unk0083c13c[5] = {0xffff0000, 0xff00ff00, 0xff00ffff, 0xffff00ff, 0xffffff00};
 
 i32 FUN_00686b90(i32 index) {
-    return g_unklb1x00871b64[index];
+    return g_unk0083c13c[index];
 }
 
 i32 Unk_00686ba0(void) {

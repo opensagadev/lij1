@@ -744,7 +744,7 @@ static void SockSysPointAlongMID(SOCK *sock, SOCKPOSITION *position, NUVEC *resu
     result->z = from->z + (to->z - from->z) * position->ratio;
 }
 
-extern u32 TempSLoc[2];
+u32 TempSLoc[2] = {0};
 
 static f32 BestSockPosition(SOCKSYS *sock_sys, NUVEC *point, SOCKPOSITION *result, i32 sock_index, i32 prior_segment) {
     NUVEC *a0 = NULL;
@@ -976,8 +976,8 @@ extern "C" void MoveSockPosition(SOCKSYS *system, SOCKPOSITION *source, f32 dist
 
 extern SOCKPOSITION *TempBestSPos;
 extern SOCKPOSITION TempSPosList[4];
-extern i32 TempSPosCount;
-extern NUVEC temp_pos;
+i32 TempSPosCount = 0;
+NUVEC temp_pos = {0};
 
 extern "C" void ComplexSockAngles(SOCKROT *angles) {
     SOCKPOSITION *positions;

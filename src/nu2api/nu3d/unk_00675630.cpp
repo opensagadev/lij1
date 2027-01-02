@@ -2,6 +2,7 @@
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/nu3d/shader_alloc_unk.h"
 #include <memory>
+#include <stdexcept>
 #include <string>
 #include <vector>
 #include <xmemory>
@@ -818,49 +819,12 @@ void ShaderVecFree::Clear() {
     end = 0;
 }
 
-struct ExcBase070 {
-    char pad4[8];
-    ExcBase070();
-    ExcBase070(const ExcBase070 &);
-    virtual ~ExcBase070();
-};
-
-// The std::string member of std::logic_error.
-struct Str070 {
-    u32 proxy;
-
-    union {
-        char buf[0x10];
-        char *ptr;
-    } u;
-
-    i32 size;
-    u32 cap;
-
-    ~Str070() {
-        if (cap >= 16) {
-            operator delete(u.ptr);
-        }
-        cap = 15;
-        size = 0;
-        u.buf[0] = 0;
-    }
-};
-
-struct LogicError070 : ExcBase070 {
-    Str070 msg;
-    ~LogicError070();
-};
-
 void Unk_00677530(u32 *first, u32 count, const u32 *value) {
     u32 n = count;
     u32 *ptr = first;
     for (; n > 0; --n, ++ptr) {
         *ptr = *value;
     }
-}
-
-LogicError070::~LogicError070() {
 }
 
 struct Unk_006775d0_s {
@@ -1819,42 +1783,6 @@ Unk_00675230_s::Unk_00675230_s() {
     value = 0;
 }
 
-struct ExceptionBase0 {
-    char pad0[8];
-    virtual ~ExceptionBase0();
-};
-
-struct LogicErrorLike : ExcBase070 {
-    std::string msg;
-    LogicErrorLike(const void *what);
-    virtual ~LogicErrorLike();
-    LogicErrorLike(const LogicErrorLike &o);
-    LogicErrorLike *Destroy(i32 flags);
-};
-
-struct LengthErrorLike : LogicErrorLike {
-    LengthErrorLike(const void *what) : LogicErrorLike(what) {
-    }
-
-    virtual ~LengthErrorLike();
-    LengthErrorLike(const LengthErrorLike &o);
-};
-
-// std::logic_error: `what` is the std::string it copies.
-LogicErrorLike::LogicErrorLike(const void *what) : msg(*(const std::string *)what) {
-}
-
-LogicErrorLike::~LogicErrorLike() {
-}
-
-LogicErrorLike *LogicErrorLike::Destroy(i32 flags) {
-    this->LogicErrorLike::~LogicErrorLike();
-    if (flags & 1) {
-        operator delete(this);
-    }
-    return this;
-}
-
 ShaderCompilerParser::~ShaderCompilerParser() {
     ClearIncludes();
 }
@@ -1892,26 +1820,6 @@ struct PtrVecPushBack {
     }
 };
 
-struct StrTmpView {
-    u32 proxy;
-    char buf[16];
-    u32 size;
-    u32 cap;
-    void assign(const char *s, u32 n);
-    ~StrTmpView();
-
-    StrTmpView(const char *p, u32 n) {
-        cap = 15;
-        size = 0;
-        buf[0] = 0;
-        assign(p, n);
-    }
-
-    const void *self() const {
-        return this;
-    }
-};
-
 // from lb1 nu2api/nu3d/unk_00675630.cpp
 StdString::StdString(const char *s) {
     Tidy(false);
@@ -1920,14 +1828,9 @@ StdString::StdString(const char *s) {
 
 void ThrowVectorTooLong() {
     // NOLINTNEXTLINE(cert-err60-cpp)
-    throw LengthErrorLike(StrTmpView("vector<T> too long", 0x12).self());
+    throw std::length_error("vector<T> too long");
 }
 
-LogicErrorLike::LogicErrorLike(const LogicErrorLike &o) : ExcBase070(o), msg(o.msg) {
-}
-
-LengthErrorLike::LengthErrorLike(const LengthErrorLike &o) : LogicErrorLike(o) {
-}
 struct PtrVecInsert;
 
 // MSVC8 <vector>'s checked iterator, as insert inlines it.

@@ -72,27 +72,10 @@ static __forceinline void BindEffectTexture(UnkGraphicsRenderTexture *texture, u
     PCGraphicsBindEffectTexture((PCEffectTexView *)texture, stage);
 }
 
-struct NuPostFilterGen {
-    NuPostFilterGen() : enabled(false) {
-    }
+#include "nupostfilter_gen_unk.h"
 
-    virtual ~NuPostFilterGen() {
-    }
-
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void initTextureResources(i32 width, i32 height);
-    virtual void destroyTextureResources();
-    virtual void render();
-    virtual void reset();
-    virtual void resetAll();
-    virtual bool isEnabled();
-
-    bool enabled; // 0x04
-    i32 program;  // 0x08
-};
-
-struct NuProcessColourFilterGen : NuPostFilterGen {
+class NuProcessColourFilterGen : public NuPostFilter {
+  public:
     NuProcessColourFilterGen();
     virtual void initResources();
     virtual void destroyResources();
@@ -100,6 +83,7 @@ struct NuProcessColourFilterGen : NuPostFilterGen {
     virtual void destroyTextureResources();
     virtual void render();
 
+    i32 program;                       // 0x08
     const f32 *constants;              // 0x0c, two float4
     UnkGraphicsRenderTexture *texture; // 0x10
     bool b14;                          // 0x14
@@ -173,7 +157,8 @@ void NuProcessColourFilterGen::render() {
     PCGraphicsBindEffectTexture(0, 1);
 }
 
-struct NuEdgeAAFilterGen : NuPostFilterGen {
+class NuEdgeAAFilterGen : public NuPostFilter {
+  public:
     NuEdgeAAFilterGen();
 
     virtual ~NuEdgeAAFilterGen() {

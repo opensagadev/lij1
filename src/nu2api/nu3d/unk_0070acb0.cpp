@@ -1600,13 +1600,15 @@ template <class T> class NuDataPort {
 
 extern NuDataPortManager g_unk029f7f40; // the data port manager
 
-struct NuMotionFilterGen {
+#include "nupostfilter_gen_unk.h"
+
+class NuMotionFilterGen : public NuPostFilter {
+  public:
     NuMotionFilterGen();
-    virtual ~NuMotionFilterGen();
     virtual void initResources();
     virtual void destroyResources();
+    virtual void render();
 
-    bool enabled;                                    // 0x04
     NuDataPort<NuFramebuffer *> out_framebuffer;     // 0x08
     NuDataPort<NuProxyAttachment *> color_buffer;    // 0x10
     NuDataPort<NuProxyAttachment *> velocity_buffer; // 0x18
@@ -1615,6 +1617,11 @@ struct NuMotionFilterGen {
     f32 fb0;
     f32 fb4;
     f32 fb8;
+};
+
+class NuMotionFilter : public NuMotionFilterGen {
+  public:
+    NuMotionFilter();
 };
 
 void NuVpSetPosition2(f32 x, f32 y);
@@ -2175,20 +2182,6 @@ i32 NuDisplayListAddRenderScene(void) {
     g_unk029f4188++;
     return g_unk029f4188 - 1;
 }
-
-// A filter's destructor: the four data ports of NuMotionFilterGen's layout,
-// then the base vtable.
-struct Obj70ac50 {
-    void *vtbl;
-    i32 pad4;
-    NuDataPort<NuFramebuffer *> out_framebuffer;
-    NuDataPort<NuProxyAttachment *> color_buffer;
-    NuDataPort<NuProxyAttachment *> velocity_buffer;
-    NuDataPort<NuProxyAttachment *> depth_buffer;
-    void Release();
-};
-
-extern void *DAT_00869174;
 
 struct DrawBucket00708f20 {
     i32 n0;
@@ -3422,20 +3415,7 @@ void *Pool0070ab30::Alloc() {
     return 0;
 }
 
-struct PairUnk0070ac10 {
-    i32 id;
-    i32 value;
-};
-
-NuMotionFilterGen::NuMotionFilterGen() : enabled(false), fb0(0.0f), fb4(0.0f), fb8(1.0f) {
-}
-
-void Obj70ac50::Release() {
-    depth_buffer.~NuDataPort();
-    velocity_buffer.~NuDataPort();
-    color_buffer.~NuDataPort();
-    out_framebuffer.~NuDataPort();
-    vtbl = &DAT_00869174;
+NuMotionFilterGen::NuMotionFilterGen() : fb0(0.0f), fb4(0.0f), fb8(1.0f) {
 }
 
 void NuMotionFilterGen::initResources() {
@@ -3447,39 +3427,8 @@ void NuMotionFilterGen::initResources() {
 struct Unk00708420Obj;
 
 void NuGScnRemove(Unk00708420Obj *obj);
-extern void *DAT_00869ec4;
 
-struct Unk0070ad70Obj {
-    void **vtbl;
-    u8 flag;
-    u8 pad5[3];
-    PairUnk0070ac10 slots[4]; // 0x8
-    u8 pad28[0xb0 - 0x28];
-    f32 fb0;
-    f32 fb4;
-    f32 fb8;
-    Unk0070ad70Obj();
-};
-
-Unk0070ad70Obj::Unk0070ad70Obj() : flag(0) {
-    slots[0].value = 0;
-    slots[0].id = -1;
-    for (i32 i = 1; i < 4; i++) {
-        slots[i].id = -1;
-        slots[i].value = 0;
-    }
-    fb0 = 0.0f;
-    fb4 = 0.0f;
-    vtbl = &DAT_00869ec4;
-    fb8 = 1.0f;
-}
-
-struct Unk0070adb0Obj : Obj70ac50 {
-    void Release();
-};
-
-void Unk0070adb0Obj::Release() {
-    Obj70ac50::Release();
+__forceinline NuMotionFilter::NuMotionFilter() {
 }
 
 void FUN_0070adc0(Unk00708420Obj **obj) {
@@ -4492,11 +4441,6 @@ void NuHGobjEvalAnim2(NUHGOBJ_EVAL *object, ANI3_HEADER *animation, f32 time, i3
     NuHGobjEvalAnim2Root(object, animation, time, override_count, overrides, matrices, NULL, NULL);
 }
 
-struct Unk70e4f0 {
-    void FUN_0070ac50();
-    Unk70e4f0 *FUN_0070e4f0(unsigned int flags);
-};
-
 extern void FUN_00713cb5(void *p);
 
 extern "C" void NuRndrEndScene(void);
@@ -4987,21 +4931,34 @@ void *FUN_0070e4e0(void *unused, Pool0070ab30 *pool) {
     return pool->Alloc();
 }
 
-Unk70e4f0 *Unk70e4f0::FUN_0070e4f0(unsigned int flags) {
-    FUN_0070ac50();
-    if (flags & 1) {
-        FUN_00713cb5(this);
-    }
-    return this;
-}
-
 // The post filter set-up: each filter is bump-allocated from the permanent
 // buffer (16-byte aligned) and constructed in place.
-struct NuPostFilterBase {
-    NuPostFilterBase() : enabled(false) {
-    }
+class NuMainFilter : public NuPostFilter {
+  public:
+    NuMainFilter();
+};
 
-    virtual ~NuPostFilterBase() {
+class NuProcessColourFilter : public NuPostFilter {
+  public:
+    NuProcessColourFilter();
+};
+
+class NuEdgeAAFilter : public NuPostFilter {
+  public:
+    NuEdgeAAFilter();
+};
+
+class NuMotionAccumFilterGen : public NuPostFilter {
+  public:
+    NuMotionAccumFilterGen() {
+        f10 = 0;
+        blend = 1.0f;
+        f18 = 0.0f;
+        frames = 1;
+        mode = 0;
+        current_frame = 0;
+        b28 = false;
+        b29 = false;
     }
 
     virtual void initResources();
@@ -5009,99 +4966,93 @@ struct NuPostFilterBase {
     virtual void initTextureResources(i32 width, i32 height);
     virtual void destroyTextureResources();
     virtual void render();
-    virtual void reset();
+
+    i32 program;                         // 0x08
+    nueffecttex_s *accumulation_texture; // 0x0c
+    i32 f10;                             // 0x10
+    f32 blend;                           // 0x14
+    f32 f18;                             // 0x18
+    i32 frames;                          // 0x1c
+    i32 mode;                            // 0x20
+    i32 current_frame;                   // 0x24
+    bool b28;                            // 0x28
+    bool b29;                            // 0x29
+};
+
+class NuMotionAccumFilter : public NuMotionAccumFilterGen {
+  public:
+    virtual void initResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void render();
+
+    u8 pad2c[0xac - 0x2c];
+    nueffecttex_s *texture; // 0xac
+};
+
+class NuSpeedBlurFilterGen : public NuPostFilter {
+  public:
+    virtual void initResources();
+    virtual void destroyResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void render();
+
+    i32 program; // 0x08
+    u8 pad0c[0x14 - 0xc];
+    nueffecttex_s *texture;     // 0x14
+    struct NuSpeedBlurCam *cam; // 0x18
+};
+
+class NuSpeedBlurFilter : public NuSpeedBlurFilterGen {
+  public:
+    virtual void initResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void render();
+
+    u32 reg; // 0x1c
+};
+
+class NuDeferredFilterGen : public NuPostFilter {
+  public:
+    NuDeferredFilterGen() {
+        enabled = false;
+        i30 = 0;
+        f34 = 0.0f;
+    }
+
+    virtual void initResources();
+    virtual void destroyResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void render();
     virtual void resetAll();
     virtual bool isEnabled();
+    virtual void template_blurLuminanceMap();
 
-    bool enabled; // 0x04
-};
-
-struct NuMainFilter : NuPostFilterBase {
-    NuMainFilter();
-};
-
-struct NuProcessColourFilter : NuPostFilterBase {
-    NuProcessColourFilter();
-};
-
-struct NuSSAOFilter : NuPostFilterBase {
-    NuSSAOFilter();
-};
-
-struct Unk6ff3e0 : NuPostFilterBase {
-    Unk6ff3e0();
-};
-
-// The vtable pointer is stored after the members a constructor sets, so
-// those belong to a base class of the filter.
-struct PortSlotlb1x_738_6e0 {
-    PortSlotlb1x_738_6e0() : index(-1), manager(0) {
-    }
-
-    i32 index;
-    void *manager;
-};
-
-struct NuMotionFilterBase7386e0 : NuPostFilterBase {
-    __forceinline NuMotionFilterBase7386e0() {
-        f_b0 = 0.0f;
-        f_b4 = 0.0f;
-    }
-
-    PortSlotlb1x_738_6e0 port_out;      // 0x08
-    PortSlotlb1x_738_6e0 port_color;    // 0x10
-    PortSlotlb1x_738_6e0 port_velocity; // 0x18
-    PortSlotlb1x_738_6e0 port_depth;    // 0x20
-    u8 pad28[0xb0 - 0x28];
-    f32 f_b0;
-    f32 f_b4;
-};
-
-struct NuMotionFilter : NuMotionFilterBase7386e0 {
-    __forceinline NuMotionFilter() : f_b8(1.0f) {
-    }
-
-    f32 f_b8;
-};
-
-struct NuMotionAccumFilterBase7386e0 : NuPostFilterBase {
-    NuMotionAccumFilterBase7386e0() : f10(0), f14(1.0f), f18(0.0f), f1c(1), f20(0), f24(0), f28(0), f29(0) {
-    }
-
-    u8 pad08[0x10 - 0x8];
-    i32 f10;
-    f32 f14;
-    f32 f18;
-    i32 f1c;
-    i32 f20;
-    i32 f24;
-    u8 f28;
-    u8 f29;
-    u8 pad2a[0xb0 - 0x2a];
-};
-
-struct NuMotionAccumFilter : NuMotionAccumFilterBase7386e0 {};
-
-struct NuSpeedBlurFilter : NuPostFilterBase {
-    u8 pad08[0x20 - 0x8];
-};
-
-struct NuDeferredFilterBase7386e0 : NuPostFilterBase {
-    NuDeferredFilterBase7386e0() : f30(0), f34(0.0f) {
-    }
-
-    u8 pad08[0x30 - 0x8];
-    i32 f30;
-    f32 f34;
+    i32 program; // 0x08
+    u8 pad0c[0x30 - 0xc];
+    i32 i30; // 0x30
+    f32 f34; // 0x34
     u8 pad38[0x4c - 0x38];
 };
 
-struct NuDeferredFilter : NuDeferredFilterBase7386e0 {
+class NuDeferredFilter : public NuDeferredFilterGen {
+  public:
+    virtual void initResources();
+    virtual void initTextureResources(i32 width, i32 height);
     virtual void destroyTextureResources();
+    virtual void template_blurLuminanceMap();
 };
 
-struct Unk897c70Filter : NuPostFilterBase {
-    u8 pad08[0x10 - 0x8];
+class NuCopyFilter : public NuPostFilter {
+  public:
+    virtual void initResources();
+    virtual void destroyResources();
+    virtual void reset();
+    virtual void Unk24(i32 a);
+
+    i32 program; // 0x08
 };
 
 inline void *operator new(size_t, void *p) {
@@ -5113,14 +5064,14 @@ inline void *operator new(size_t, void *p) {
 
 extern u32 g_unk029f42a4; // NuPostFilterAllocator's cursor
 extern u32 NuPostEffectInitialisedFlags;
-extern NuPostFilterBase *g_filterParams;
-extern NuPostFilterBase *g_unk029f3a68;
-extern NuPostFilterBase *g_unk029f3a6c;
-extern NuPostFilterBase *g_unk029f3a70;
-extern NuPostFilterBase *g_unk029f3a74;
-extern NuPostFilterBase *g_unk029f3a78;
-extern NuPostFilterBase *g_unk029f3a7c;
-extern NuPostFilterBase *g_unk029f3a80;
+extern NuPostFilterGen *g_filterParams;
+extern NuPostFilterGen *g_unk029f3a68;
+extern NuPostFilterGen *g_unk029f3a6c;
+extern NuPostFilterGen *g_unk029f3a70;
+extern NuPostFilterGen *g_unk029f3a74;
+extern NuPostFilterGen *g_unk029f3a78;
+extern NuPostFilterGen *g_unk029f3a7c;
+extern NuPostFilterGen *g_unk029f3a80;
 extern u32 g_unk029f3a84;
 extern u32 g_unk029e0a64;
 extern u32 g_unk029f29fc;
@@ -5140,14 +5091,14 @@ void FUN_0070e510(u32 flags, u32 *time, i32 arg2) {
         PFALIGN;
         void *m = (void *)PFPTR;
         PFPTR += 0x168;
-        NuPostFilterBase *r = m ? new (m) NuMainFilter() : 0;
+        NuPostFilterGen *r = m ? new (m) NuMainFilter() : 0;
         g_filterParams = r;
     }
     if (flags & 0x10) {
         PFALIGN;
         void *m = (void *)PFPTR;
         PFPTR += 0xbc;
-        NuPostFilterBase *r = m ? new (m) NuMotionFilter() : 0;
+        NuPostFilterGen *r = m ? new (m) NuMotionFilter() : 0;
         g_unk029f3a6c = r;
         g_unk029f3a84 |= 0x20;
     }
@@ -5155,42 +5106,42 @@ void FUN_0070e510(u32 flags, u32 *time, i32 arg2) {
         PFALIGN;
         void *m = (void *)PFPTR;
         PFPTR += 0xb0;
-        NuPostFilterBase *r = m ? new (m) NuMotionAccumFilter() : 0;
+        NuPostFilterGen *r = m ? new (m) NuMotionAccumFilter() : 0;
         g_unk029f3a70 = r;
     }
     if (flags & 0x80) {
         PFALIGN;
         void *m = (void *)PFPTR;
         PFPTR += 0x20;
-        NuPostFilterBase *r = m ? new (m) NuSpeedBlurFilter() : 0;
+        NuPostFilterGen *r = m ? new (m) NuSpeedBlurFilter() : 0;
         g_unk029f3a74 = r;
     }
     if (flags & 0x200) {
         PFALIGN;
         void *m = (void *)PFPTR;
         PFPTR += 0x1c;
-        NuPostFilterBase *r = m ? new (m) NuProcessColourFilter() : 0;
+        NuPostFilterGen *r = m ? new (m) NuProcessColourFilter() : 0;
         g_unk029f3a78 = r;
     }
     if (flags & 0x100) {
         PFALIGN;
         void *m = (void *)PFPTR;
         PFPTR += 0x28;
-        NuPostFilterBase *r = m ? new (m) Unk6ff3e0() : 0;
+        NuPostFilterGen *r = m ? new (m) NuEdgeAAFilter() : 0;
         g_unk029f3a7c = r;
     }
     if (flags & 0x20) {
         PFALIGN;
         void *m = (void *)PFPTR;
         PFPTR += 0x4c;
-        NuPostFilterBase *r = m ? new (m) NuDeferredFilter() : 0;
+        NuPostFilterGen *r = m ? new (m) NuDeferredFilter() : 0;
         g_unk029f3a68 = r;
         g_unk029f3a84 |= 0x10;
     }
     PFALIGN;
     void *m = (void *)PFPTR;
     PFPTR += 0x10;
-    NuPostFilterBase *r = m ? new (m) Unk897c70Filter() : 0;
+    NuPostFilterGen *r = m ? new (m) NuCopyFilter() : 0;
     g_unk029f3a80 = r;
     g_unk029e0a64 = *time;
     Unk_006bb340((i32)time, arg2);
@@ -5247,19 +5198,6 @@ void FUN_0070e510(u32 flags, u32 *time, i32 arg2) {
     g_unk029f3a80->initResources();
     NuPostEffectsRan = 0;
     NuPostLastFrameEffect = 0;
-}
-
-struct Unk70e950 {
-    void FUN_0070ac50();
-    Unk70e950 *FUN_0070e950(unsigned int flags);
-};
-
-Unk70e950 *Unk70e950::FUN_0070e950(unsigned int flags) {
-    FUN_0070ac50();
-    if (flags & 1) {
-        FUN_00713cb5(this);
-    }
-    return this;
 }
 
 extern Pool0070ab30 g_pool029f51d8;
@@ -8079,10 +8017,6 @@ void Unk711220Shadows::FUN_00711220(Unk711220Scene *scene) {
         }
     }
 }
-
-struct NuDeferredFilterGen : NuPostFilterBase {
-    virtual void render();
-};
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp

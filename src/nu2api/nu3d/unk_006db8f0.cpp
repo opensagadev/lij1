@@ -81,27 +81,10 @@ struct VuVec_6db8f0;
 struct nuvec_s;
 struct numtx_s;
 
-struct NuPostFilterGen {
-    NuPostFilterGen() : enabled(false) {
-    }
+#include "nupostfilter_gen_unk.h"
 
-    virtual ~NuPostFilterGen() {
-    }
-
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void initTextureResources(i32 width, i32 height);
-    virtual void destroyTextureResources();
-    virtual void render();
-    virtual void reset();
-    virtual void resetAll();
-    virtual bool isEnabled();
-
-    bool enabled; // 0x04
-    i32 program;  // 0x08
-};
-
-struct NuSSAOFilterGen : NuPostFilterGen {
+class NuSSAOFilterGen : public NuPostFilter {
+  public:
     NuSSAOFilterGen();
     virtual void initResources();
     virtual void destroyResources();
@@ -2933,7 +2916,8 @@ void FUN_00701180_6db8f0(Out0070d150 *out_, Src00737320 *light_, Item0070d150 *s
     out->matrix = ShadowMtxMul(ShadowMtxMul(ShadowMtxMul(basis, translation), frustum), g_unk00869d98);
 }
 
-struct NuDeferredFilterGen : NuPostFilterGen {
+class NuDeferredFilterGen : public NuPostFilter {
+  public:
     virtual void initResources();
     virtual void destroyResources();
     virtual void initTextureResources(i32 width, i32 height);
@@ -2945,6 +2929,7 @@ struct NuDeferredFilterGen : NuPostFilterGen {
 
     NuDeferredFilterGen();
 
+    i32 program; // 0x08
     u8 pad0c[0x30 - 0xc];
     i32 i30; // 0x30
     f32 f34; // 0x34

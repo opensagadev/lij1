@@ -1,255 +1,289 @@
 // gameapi/unk_005871d0.cpp: ported from lb1.
-#include "lb1/nu2api/nucore/numem.h"
-#include "lb1/nu2api/nucore/nustring.h"
-#include "lb1/nu2api/nucore/nuthread.h"
-#include "lb1/nu2api/numath/nuinline_unk.h"
-#include "lb1/gameapi/gameapi_types.h"
-#include <new>
-#include <stdio.h>
-#include <string.h>
-#include "nu2api/nucore/nuvuvec.h"
+// gameapi/, file unknown: BaseThing (RTTI .?AVBaseThing@@, vtable 0x8344a0)
+// and ThingManager (vtable 0x8344d4), 0x5871d0..0x5878b0. BaseThing slot
+// names follow the Mac emission order (RemoveDependancies .. Effects), which
+// the ThingManager loops confirm (ResetThings calls slot 5, ProcessThings
+// slots 6..8, RenderThings 9, DisplayThings 10, EffectsThings 11).
 
-SAGA_DEFINE_VUVEC_CONSTANTS()
-
-void Unk_00586ae0(void) {
+// Two empty functions, in the exe in front of the math header's functions.
+void Unk_00586ae0(...) {
 }
 
 void Unk_00586af0(void) {
 }
 
-struct ThingRemoveData;
-struct ThingLevelData;
-struct ThingResetData;
+#include "lb1/nu2api/nucore/common.h"
+#include "lb1/nu2api/nucore/numem.h"
+#include "lb1/nu2api/nucore/nustring.h"
+#include "lb1/nu2api/nucore/nuthread.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
+#include "lb1/gameapi/basething_unk.h"
+#include "lb1/gameapi/cslist_unk.h"
+#include "lb1/gameapi/emptystring_unk.h"
+#include "lb1/gameapi/memorymanager_unk.h"
+#include "lb1/gameapi/rtlhelper_unk.h"
+#include <new>
+#include <string.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+
+extern "C" int sprintf(char *dst, const char *fmt, ...);
+#pragma intrinsic(strlen)
 
 struct ThingProcessData {
     u32 u00;
     i32 paused; // 0x04
 };
-struct ThingRenderData;
 
-class BaseThing {
-  public:
-    virtual ~BaseThing();                                       // 0
-    virtual void Vfn1() = 0;                                    // 1
-    virtual i32 RemoveDependancies(ThingRemoveData *data);      // 2
-    virtual void EnterLevel(ThingLevelData *data);              // 3
-    virtual void ExitLevel(ThingLevelData *data);               // 4
-    virtual void Reset(ThingResetData *data);                   // 5
-    virtual void Process(ThingProcessData *data);               // 6
-    virtual void ProcessEvenWhenPaused(ThingProcessData *data); // 7
-    virtual void ProcessOnlyWhenPaused(ThingProcessData *data); // 8
-    virtual void Render(ThingRenderData *data);                 // 9
-    virtual void Display(ThingRenderData *data);                // 10
-    virtual void Effects(ThingRenderData *data);                // 11
-
-    u32 u04; // 0x04
-    // 0x08: bit 0 no RemoveDependancies, 1 no EnterLevel, 2 no ExitLevel,
-    // 3 no Reset
-    u32 flags; // 0x08
-    i32 timed; // 0x0c, wrap the calls in timing bars
-
-    i32 IsActionEnabled(i32 action);
-};
-
-class ThingManager {
-  public:
-    ThingManager();
-    virtual ~ThingManager();
-    virtual BaseThing *AddThing(BaseThing *thing);
-    virtual BaseThing *AddThingAfterThis(BaseThing *thing);
-    virtual void RemoveTemporaryThings();
-    virtual i32 RemoveDependanciesThings(ThingRemoveData *data);
-    virtual void ResetThings(ThingResetData *data);
-    virtual void EnterLevelThings(ThingLevelData *data);
-    virtual void ExitLevelThings(ThingLevelData *data);
-    virtual void ProcessThings(ThingProcessData *data);
-    virtual void RenderThings(ThingRenderData *data);
-    virtual void DisplayThings(ThingRenderData *data);
-    virtual void EffectsThings(ThingRenderData *data);
-    void RenderTimingBars() const;
-    void EnableActions(u32 id, u32 flags, i32 clear);
-
-    BaseThing *things[0x40]; // 0x004
-    i32 count;               // 0x104
-    i32 permanent;           // 0x108, things below this survive
-    i32 pending;             // 0x10c
-    i32 timer;               // 0x110
-    i32 show_timing;         // 0x114
-};
-
-void NuTimeBarSlotBegin(i32 timer, i32 colour, const char *label);
-
+void NuTimeBarSlotBegin(i32 bar, i32 slot, i32 value);
 i32 NuTimeBarSlotEnd(i32 timer, i32 colour);
-
 i32 NuTimeBarCreateSet(i32 *colours);
-
 extern "C" void NuTimeBarSetRender(i32 set);
-ThingManager *theThingManager;
 
-struct Flag254View {
-    char pad0[0x254];
-    char flag;
-    int GetBit();
-    int GetBit2();
-};
+extern ThingManager *theThingManager;
 
-struct Unk_00586b40_s {
-    u8 unk_00[0xc];
-    i32 value; // 0xc
-    i32 Get();
-};
+extern i32 g_unk00a8ea68;
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w);
 
 // A set flag bit switches the action off.
 i32 BaseThing::IsActionEnabled(i32 action) {
+    // Called somewhere in this object and optimised out; where isn't known.
+    if (0) {
+        NuVec4Set(0, 0, 0, 0, 0);
+    }
     return (flags & (1 << action)) == 0;
 }
 
-i32 Unk_00586b40_s::Get() {
-    return value;
+i32 BaseThing::IsTimed() {
+    return timed;
 }
 
-struct Unk00586b50Node {
-    Unk00586b50Node *next;
-    i32 size;
-};
-
-// The free list and per-size counts of the small block allocator.
-struct Unk00586b50Obj {
-    char pad0[8];
-    Unk00586b50Node *head; // 0x8
-    i32 counts[139];       // 0xc, block size (i + 1) * 0x20
-    char pad238[0x250 - 0x238];
-    i32 extra; // 0x250
-    i32 FreeBytes();
-};
-
-i32 Unk00586b50Obj::FreeBytes() {
-    i32 total = extra;
-    i32 size = 0x20;
-    for (i32 *count = counts; size < 140 * 0x20; size += 0x20, count++) {
-        if (*count) {
-            total += *count * size;
+i32 MemoryManager::MemoryRemaining() {
+    i32 total = remaining;
+    for (i32 i = 0; i < POOLS; i++) {
+        i32 size = (i + 1) * 32;
+        if (pool_counts[i]) {
+            total += pool_counts[i] * size;
         }
     }
-    for (Unk00586b50Node *n = head; n; n = n->next) {
-        total += n->size;
+    for (FreeBlock *block = free_list; block; block = block->next) {
+        total += block->size;
     }
     return total;
 }
 
-void __stdcall Unk_00586b90(i32 a) {
+void MemoryManager::Halt(const char *message) const {
 }
 
-int Flag254View::GetBit() {
-    return flag ? 0x10 : 0;
+void MemoryManager::AddHeader(void *memory, u32 size, const char *name, i32 line) {
+    if (debug) {
+        dbgHeader *header = (dbgHeader *)((char *)memory - 0x20);
+        header->size = size;
+        header->name = name;
+        if (line) {
+            header->has_line = 1;
+        } else {
+            header->has_line = 0;
+        }
+        header->next = allocs;
+        header->previous = NULL;
+        if (allocs) {
+            allocs->previous = header;
+        }
+        allocs = header;
+        VerifyAlloc();
+    }
 }
 
-int Flag254View::GetBit2() {
-    return flag ? 0x10 : 0;
+void MemoryManager::RemoveAlloc(void *memory, u32 size) {
+    if (debug) {
+        dbgHeader *header = (dbgHeader *)((char *)memory - 0x20);
+        if (header->next) {
+            header->next->previous = header->previous;
+        }
+        if (header->previous) {
+            header->previous->next = header->next;
+            verified = header;
+            VerifyAlloc();
+        } else {
+            allocs = header->next;
+            verified = header;
+            VerifyAlloc();
+        }
+    }
 }
 
-class VtblZero4 {
-  public:
-    VtblZero4();
-    virtual void Vf0();
-    int a, b, c;
-};
+void MemoryManager::VerifyAlloc() {
+    if (debug && g_unk00a8ea68) {
+        dbgHeader *header = allocs;
+        while (header) {
+            verified = header;
+            CheckBounds(header);
+            dbgHeader *other = header->next;
+            while (other) {
+                checked = other;
+                other = other->next;
+            }
+            header = header->next;
+        }
+    }
+}
 
-extern "C" void NuQFntPushPrintMode(u32 mode);
+// Gives the blocks of the pools back to the free list.
+void MemoryManager::Defrag(i32 max_blocks) {
+    i32 blocks = 0;
+    for (i32 i = 0; i < POOLS; i++) {
+        while (pools[i]) {
+            PoolBlock *block = pools[i];
+            pools[i] = block->next;
+            i32 freed = AddToFreeList(block, (i + 1) * 32);
+            if (freed > largest_free) {
+                largest_free = freed;
+            }
+            pool_blocks--;
+            pool_counts[i]--;
+            if (++blocks == max_blocks) {
+                break;
+            }
+        }
+    }
+}
 
-extern "C" void NuQFntPopPrintMode(void);
+void MemoryManager::CheckBounds(dbgHeader *header) const {
+    char *memory = (char *)header + (HeaderSize() + TrashSize());
+    char *end = memory + header->size;
+    if (memcmp(memory - 0x10, "BAADFOODBAADFOOD", TrashSize()) != 0) {
+    }
+    if (memcmp(end, "BAADFOODBAADFOOD", TrashSize()) != 0) {
+    }
+}
 
+void MemoryManager::RenderMemory() {
+    char text[100];
+    i32 initSize = used + remaining;
+    sprintf(text, "InitSize = %i = %iK", initSize, initSize / 1024);
+    Print2d(25.0f, 120.0f, text, 1.0f, 0xff00ff00);
+    sprintf(text, "Remaining = %i = %iK", remaining, remaining / 1024);
+    Print2d(25.0f, 135.0f, text, 1.0f, 0xff00ff00);
+    f32 y = 165.0f;
+    i32 total = 0;
+    for (i32 index = 0; index < POOLS; index++) {
+        if (pool_counts[index] != 0) {
+            i32 size = (index + 1) * 0x20;
+            i32 bytes = pool_counts[index] * size;
+            sprintf(text, "Pool(%i) = %ib * %i = %i = %iK", index, size, pool_counts[index], bytes, bytes / 1024);
+            Print2d(25.0f, y, text, 1.0f, 0xff00ff00);
+            y = y + 15.0;
+            total += bytes;
+        }
+    }
+    f32 fInit = (f32)initSize;
+    sprintf(text, "Total In Pools = %i = %iK = %i%%", total, total / 1024, (i32)(total / fInit * 100.0));
+    Print2d(25.0f, y, text, 1.0f, 0xff00ff00);
+    y = y + 15.0;
+    FreeBlock *node = free_list;
+    total = 0;
+    i32 freeCount = 0;
+    i32 largest = 0;
+    i32 smallest = 0;
+    if (node != 0) {
+        largest = node->size;
+        smallest = largest;
+        do {
+            i32 s = node->size;
+            if (s > largest) {
+                largest = s;
+            }
+            if (s < smallest) {
+                smallest = s;
+            }
+            node = node->next;
+            total += s;
+            freeCount++;
+        } while (node != 0);
+    }
+    y = y + 15.0;
+    sprintf(text, "Total In Free Memory = %i = %iK = %i%% ( %i )", total, total / 1024, (i32)(total / fInit * 100.0), freeCount);
+    Print2d(25.0f, y, text, 1.0f, 0xff00ff00);
+    sprintf(text, "Largest = %ib = %iK -- Smallest = %ib = %iK", largest, largest / 1024, smallest, smallest / 1024);
+    y = y + 15.0;
+    Print2d(25.0f, y, text, 1.0f, 0xff00ff00);
+    RenderTypes();
+}
+
+u32 MemoryManager::HeaderSize() const {
+    if (debug) {
+        return 0x10;
+    }
+    return 0;
+}
+
+u32 MemoryManager::TrashSize() const {
+    if (debug) {
+        return 0x10;
+    }
+    return 0;
+}
+
+struct vufnt_s;
+typedef struct vufnt_s VUFNT;
+void NuQFntPushPrintMode(u32 mode);
+void NuQFntPopPrintMode(void);
 extern "C" void NuQFntPushCoordinateSystem(i32 mode);
-
 extern "C" void NuQFntPopCoordinateSystem(void);
-
-extern "C" void NuQFntSet(vufnt_s *font);
-
-extern "C" void NuQFntSetScale(vufnt_s *font, f32 x_scale, f32 y_scale);
-
+void NuQFntSet(vufnt_s *font);
+void NuQFntSetScale(vufnt_s *font, f32 x_scale, f32 y_scale);
 extern "C" void NuQFntSetPointSize(vufnt_s *fontp, f32 width, f32 height);
 struct QFntFile_s;
-
 void NuQFntMove2d(QFntFile_s *font, f32 x, f32 y, f32 z);
-
 void NuQFntSetColour2d(vufnt_s *font, u32 colour);
-
 void NuQFntPrint2dU(vufnt_s *font, char *text);
-
 extern "C" float NuQFntGetLengthScale(void);
-
 extern "C" float NuQFntGetHeightScale(void);
 
-struct FreeNode00590df0 {
-    FreeNode00590df0 *next;
-    u32 size;
-};
-
-extern char g_unk00833f88[];
-
-struct Alloc00590df0 {
-    char pad0[4];
-    FreeNode00590df0 *tail;
-    FreeNode00590df0 *head;
-    char pad0c[0x248];
-    char flag;
-
-    int Bit() {
-        if (flag) {
-            return 0x10;
-        }
-        return 0;
-    }
-
-    int Bit2() {
-        if (flag) {
-            return 0x10;
-        }
-        return 0;
-    }
-
-    char *Alloc(i32 n);
-    i32 Free(char *ptr, i32 n);
-};
-
-i32 Alloc00590df0::Free(char *ptr, i32 n) {
-    FreeNode00590df0 *cur = head;
+// Returns the usable size of the free block the memory ends up in.
+i32 MemoryManager::AddToFreeList(void *memory, u32 bytes) {
+    i32 n = bytes;
+    char *ptr = (char *)memory;
+    FreeBlock *cur = free_list;
     i32 m = n - 1 > 0 ? n - 1 : 0;
-    i32 b1 = Bit();
-    u32 size = (b1 + ((m / 32) + 1) * 16) * 2 + Bit2();
-    const i32 &hdr = Bit() + Bit2();
-    FreeNode00590df0 *node = (FreeNode00590df0 *)(ptr - hdr);
-    FreeNode00590df0 *end;
-    FreeNode00590df0 *nx;
+    i32 b1 = TrashSize();
+    u32 size = (b1 + ((m / 32) + 1) * 16) * 2 + HeaderSize();
+    const i32 &hdr = TrashSize() + HeaderSize();
+    FreeBlock *node = (FreeBlock *)(ptr - hdr);
+    FreeBlock *end;
+    FreeBlock *nx;
     u32 sz;
-    FreeNode00590df0 *&first = head;
-    if (first == 0 || (end = (FreeNode00590df0 *)((char *)node + size)) < cur) {
+    FreeBlock *&first = free_list;
+    if (first == 0 || (end = (FreeBlock *)((char *)node + size)) < cur) {
         node->next = first;
-        head = node;
+        free_list = node;
         node->size = size;
-        return size - Bit() * 2 - Bit2();
+        return size - TrashSize() * 2 - HeaderSize();
     }
-    end = (FreeNode00590df0 *)((char *)node + size);
+    end = (FreeBlock *)((char *)node + size);
     if (end == first) {
         sz = cur->size;
         node->next = cur->next;
-        head = node;
+        free_list = node;
         sz += size;
         node->size = sz;
-        return sz - Bit() * 2 - Bit2();
+        return sz - TrashSize() * 2 - HeaderSize();
     }
     nx = cur->next;
     do {
-        if (node == (FreeNode00590df0 *)((char *)cur + cur->size) && end == nx) {
+        if (node == (FreeBlock *)((char *)cur + cur->size) && end == nx) {
             sz = nx->size + cur->size + size;
             cur->next = nx->next;
             cur->size = sz;
-            return sz - Bit() * 2 - Bit2();
+            return sz - TrashSize() * 2 - HeaderSize();
         }
-        if (node == (FreeNode00590df0 *)((char *)cur + cur->size)) {
+        if (node == (FreeBlock *)((char *)cur + cur->size)) {
             sz = cur->size + size;
             cur->size = sz;
-            return sz - Bit() * 2 - Bit2();
+            return sz - TrashSize() * 2 - HeaderSize();
         }
         if (nx != 0) {
             if (end == nx) {
@@ -258,7 +292,7 @@ i32 Alloc00590df0::Free(char *ptr, i32 n) {
                 cur->next = node;
                 sz += size;
                 node->size = sz;
-                return sz - Bit() * 2 - Bit2();
+                return sz - TrashSize() * 2 - HeaderSize();
             }
             if (end < nx) {
                 cur->next = node;
@@ -275,26 +309,28 @@ i32 Alloc00590df0::Free(char *ptr, i32 n) {
         cur = nx;
         nx = nx->next;
     } while (cur != 0);
-    return size - Bit() * 2 - Bit2();
+    return size - TrashSize() * 2 - HeaderSize();
 }
 
-char *Alloc00590df0::Alloc(i32 n) {
+// First fit.
+char *MemoryManager::RemFreeMemory(u32 bytes) {
+    i32 n = bytes;
     i32 m = n - 1 > 0 ? n - 1 : 0;
-    i32 b1 = Bit();
-    u32 size = (b1 + ((m / 32) + 1) * 16) * 2 + Bit2();
-    FreeNode00590df0 *cur = head;
-    FreeNode00590df0 *prev = 0;
+    i32 b1 = TrashSize();
+    u32 size = (b1 + ((m / 32) + 1) * 16) * 2 + HeaderSize();
+    FreeBlock *cur = free_list;
+    FreeBlock *prev = 0;
     while (cur != 0) {
         u32 have = cur->size;
         if (have > size) {
             if (prev != 0) {
-                prev->next = (FreeNode00590df0 *)((char *)cur + size);
+                prev->next = (FreeBlock *)((char *)cur + size);
                 prev->next->next = cur->next;
                 prev->next->size = have - size;
             } else {
-                head = (FreeNode00590df0 *)((char *)cur + size);
-                head->next = cur->next;
-                head->size = have - size;
+                free_list = (FreeBlock *)((char *)cur + size);
+                free_list->next = cur->next;
+                free_list->size = have - size;
             }
             break;
         }
@@ -302,50 +338,25 @@ char *Alloc00590df0::Alloc(i32 n) {
             if (prev != 0) {
                 prev->next = cur->next;
             } else {
-                head = cur->next;
+                free_list = cur->next;
             }
             break;
         }
         prev = cur;
         cur = cur->next;
     }
-    if (head == 0) {
-        tail = 0;
+    if (free_list == 0) {
+        largest_free = 0;
     }
     if (cur != 0) {
-        PCByteCopy((char *)cur + Bit(), g_unk00833f88, Bit());
-        PCByteCopy((char *)cur - Bit2() + size, g_unk00833f88, Bit());
-        return (char *)cur + Bit() + Bit2();
+        PCByteCopy((char *)cur + HeaderSize(), "BAADFOODBAADFOOD", TrashSize());
+        PCByteCopy((char *)cur - TrashSize() + size, "BAADFOODBAADFOOD", TrashSize());
+        return (char *)cur + TrashSize() + HeaderSize();
     }
     return 0;
 }
 
-struct MemTypeEntry {
-    i32 size;
-    char *name;
-    MemTypeEntry *next;
-};
-
-struct MemFreeNode {
-    MemFreeNode *next;
-    i32 size;
-};
-
-struct MemoryManager {
-    char pad0[8];
-    MemFreeNode *freeList;
-    i32 pools[0x90];
-    i32 initialSize;
-    i32 remaining;
-    char showTypes;
-    char pad1[0x484 - 0x255];
-    MemTypeEntry *head;
-    void RenderTypes();
-    void RenderMemory();
-    void DrawText(f32 x, f32 y, char *text, f32 scale, u32 colour);
-};
-
-void MemoryManager::DrawText(f32 x, f32 y, char *text, f32 scale, u32 colour) {
+void MemoryManager::Print2d(f32 x, f32 y, char *text, f32 scale, u32 colour) {
     if (text) {
         x = x * 640.0 * 16.0 / 640.0;
         y = y * 224.0 * 16.0 * 0.001953125;
@@ -368,18 +379,17 @@ void MemoryManager::DrawText(f32 x, f32 y, char *text, f32 scale, u32 colour) {
 }
 
 void MemoryManager::RenderTypes() {
-    if (showTypes) {
+    if (debug) {
         i32 unknownCount = 0;
         i32 unknownTotal = 0;
         i32 counts[128];
-        MemTypeEntry *types[128];
+        dbgHeader *types[128];
         char text[100];
         memset(counts, 0, 0x200);
         i32 numTypes = 0;
         i32 total = 0;
-        for (MemTypeEntry *e = head; e != 0; e = e->next) {
-            i32 raw = e->size;
-            if (!(raw & 0x80000000)) {
+        for (dbgHeader *e = allocs; e != 0; e = e->next) {
+            if (!e->has_line) {
                 for (i32 j = 0; j < numTypes; j++) {
                     if (e->name == types[j]->name) {
                         counts[j]++;
@@ -391,28 +401,28 @@ void MemoryManager::RenderTypes() {
                 numTypes++;
             } else {
                 unknownCount++;
-                unknownTotal += raw * 2 >> 1;
+                unknownTotal += e->size;
             }
         counted:
-            total += 0x30 + (raw * 2 >> 1);
+            total += 0x30 + e->size;
         }
         sprintf(text, "Unknown -- %i = %ib = %iK", unknownCount, unknownTotal, unknownTotal / 1024);
-        DrawText(315.0f, 30.0f, text, 1.0f, 0xff00ff00);
+        Print2d(315.0f, 30.0f, text, 1.0f, 0xff00ff00);
         f32 y = 45.0f;
         for (i32 k = 0; k < numTypes; k++) {
-            i32 size = types[k]->size * 2 >> 1;
+            i32 size = types[k]->size;
             i32 sum = counts[k] * size;
             sprintf(text, "%s -- %i x %ib = %i = %iK", types[k]->name, counts[k], size, sum, sum / 1024);
-            DrawText(315.0f, y, text, 1.0f, 0xff00ff00);
+            Print2d(315.0f, y, text, 1.0f, 0xff00ff00);
             y = y + 15.0;
         }
         sprintf(text, "Total Memory Alloted - %ib = %iK", total, total / 1024);
         y = y + 15.0;
-        DrawText(315.0f, y, text, 1.0f, 0xff00ff00);
+        Print2d(315.0f, y, text, 1.0f, 0xff00ff00);
     }
 }
 
-VtblZero4::VtblZero4() : a(0), b(0), c(0) {
+BaseThing::BaseThing() : u04(0), flags(0), timed(0) {
 }
 
 i32 BaseThing::RemoveDependancies(ThingRemoveData *data) {
@@ -448,543 +458,6 @@ void BaseThing::Effects(ThingRenderData *data) {
 
 BaseThing::~BaseThing() {
 }
-struct UnkListObj;
-
-struct UnkLink {
-    UnkListObj *next;
-    UnkListObj *prev;
-};
-
-struct UnkListObj : UnkLink {
-    virtual ~UnkListObj();
-};
-
-struct UnkList00587c40 {
-    UnkListObj *head;
-    UnkListObj *tail;
-    int count;
-    void Clear();
-    void InsertAfter(UnkListObj *entry, UnkListObj *position);
-};
-
-struct UnkList00587d10 {
-    UnkListObj *head;
-    UnkListObj *tail;
-    int count;
-    void FUN_005884b0(UnkListObj *entry, UnkListObj *position);
-    void Clear();
-    void InsertAfter(UnkListObj *entry, UnkListObj *position);
-};
-
-struct Unk00591b20Buf {
-    int len;
-    int cap;
-    char *buf;
-    void Append(const char *s);
-};
-
-struct Unk00587970Obj {
-    i32 len;
-    i32 cap;
-    char *data;
-    void Fn(const char *s);
-    u8 Differs(const char *s);
-    i32 Equals(const char *s);
-    i32 Equals(const Unk00587970Obj &other);
-    void Append(char c);
-    void Set(const Unk00587970Obj *src);
-
-    Unk00587970Obj() {
-    }
-
-    Unk00587970Obj(i32 size, char *mem);
-    Unk00587970Obj(i32 size, char *mem, const char *s);
-    Unk00587970Obj(i32 size, char *mem, const Unk00587970Obj &src);
-};
-
-struct Unk_00587950_s {
-    u8 unk_00[0x8];
-    i32 value; // 0x8
-    i32 Get();
-};
-
-i32 Unk_00587950_s::Get() {
-    return value;
-}
-
-struct Unk_00587960_s {
-    i32 value; // 0x0
-    i32 Get();
-};
-
-i32 Unk_00587960_s::Get() {
-    return value;
-}
-
-void Unk00587970Obj::Fn(const char *s) {
-    memset(data, 0, cap);
-    len = NuStrLen(s);
-    NuStrNCpy(data, s, len + 1);
-}
-
-// from lb1 gameapi/unk_005871d0.cpp
-i32 Unk00587970Obj::Equals(const char *s) {
-    return NuStrCmp(data, s) == 0;
-}
-
-// from lb1 gameapi/unk_005871d0.cpp
-i32 Unk00587970Obj::Equals(const Unk00587970Obj &other) {
-    return NuStrCmp(data, other.data) == 0;
-}
-
-u8 Unk00587970Obj::Differs(const char *s) {
-    return NuStrCmp(data, s) != 0;
-}
-
-void Unk00587970Obj::Append(char c) {
-    if (len + 1 < cap) {
-        data[len] = c;
-        len++;
-        data[len] = 0;
-    }
-}
-
-void Unk00591b20Buf::Append(const char *s) {
-    while (len + 1 < cap) {
-        char c = *s;
-        if (!c) {
-            break;
-        }
-        buf[len] = c;
-        len++;
-        s++;
-    }
-    buf[len] = 0;
-}
-
-void Unk00587970Obj::Set(const Unk00587970Obj *src) {
-    Fn(src->data);
-}
-
-struct Unk00587ae0Obj {
-    i32 len;
-    i32 cap;
-    char *data;
-    char tail[0x20];
-    Unk00587ae0Obj *Copy(Unk00587ae0Obj *src);
-};
-
-struct Unk_00587ac0_s {
-    u8 unk_00[0x38];
-    i32 value; // 0x38
-    i32 *Get();
-};
-
-i32 *Unk_00587ac0_s::Get() {
-    return &value;
-}
-
-struct Unk_00587ad0_s {
-    u8 unk_00[0x64];
-    i32 value; // 0x64
-    void Set(i32 v);
-};
-
-void Unk_00587ad0_s::Set(i32 v) {
-    value = v;
-}
-
-Unk00587ae0Obj *Unk00587ae0Obj::Copy(Unk00587ae0Obj *src) {
-    char *s = src->data;
-    memset(data, 0, cap);
-    len = NuStrLen(s);
-    NuStrNCpy(data, s, len + 1);
-    for (i32 i = 0; i < 0x20; i++) {
-        tail[i] = src->tail[i];
-    }
-    return this;
-}
-
-struct Unk00587b90Obj {
-    i32 len;
-    i32 cap;
-    char *data;
-    char tail[0x100];
-    Unk00587b90Obj *Copy(Unk00587b90Obj *src);
-    void Read(struct Unk00587b60Reader *reader);
-};
-
-struct Unk00587b60Reader {
-    virtual void Vfn0();
-    virtual void Vfn1();
-    virtual void Vfn2();
-    virtual void Vfn3();
-    virtual void Vfn4();
-    virtual void Vfn5();
-    virtual void Field(const char *name, void *value); // 6
-};
-
-struct Unk_00587b40_s {
-    u8 unk_00[0x38];
-    i32 value; // 0x38
-    i32 Get();
-    u8 *Unk_00587b80();
-};
-
-i32 Unk_00587b40_s::Get() {
-    return value == 0;
-}
-
-extern char g_Unk00a8ea60;
-
-char Unk_00587b50() {
-    return g_Unk00a8ea60;
-}
-
-void Unk00587b90Obj::Read(Unk00587b60Reader *reader) {
-    reader->Field("name", tail);
-}
-
-u8 *Unk_00587b40_s::Unk_00587b80() {
-    if (value == 0) {
-        return &unk_00[0xc];
-    }
-    return (u8 *)value + 0x38;
-}
-
-Unk00587b90Obj *Unk00587b90Obj::Copy(Unk00587b90Obj *src) {
-    char *s = src->data;
-    memset(data, 0, cap);
-    len = NuStrLen(s);
-    NuStrNCpy(data, s, len + 1);
-    for (i32 i = 0; i < 0x100; i++) {
-        tail[i] = src->tail[i];
-    }
-    return this;
-}
-
-struct Unk_00587c10_s {
-    u8 unk_00[0x110];
-    i32 file; // 0x110
-    u8 unk_114[0x224 - 0x114];
-    i32 field_224; // 0x224
-    u8 unk_228[0x4];
-    i32 field_22c; // 0x22c
-    i32 ReadChar();
-    i32 Unk_00587c10();
-};
-
-unsigned char NuFileReadUnsignedChar(int file);
-
-i32 Unk_00587c10_s::ReadChar() {
-    field_224++;
-    return (char)NuFileReadUnsignedChar(file);
-}
-
-i32 Unk_00587c10_s::Unk_00587c10() {
-    return field_224 - field_22c;
-}
-
-struct Unk_00587c20_s {
-    i32 field_00; // 0x0
-    i32 field_04; // 0x4
-    i32 field_08; // 0x8
-    Unk_00587c20_s();
-};
-
-Unk_00587c20_s::Unk_00587c20_s() {
-    field_00 = 0;
-    field_04 = 0;
-    field_08 = 0;
-}
-
-struct Unk_00587c30_s {
-    i32 value; // 0x0
-    i32 Get();
-};
-
-i32 Unk_00587c30_s::Get() {
-    return value;
-}
-
-void UnkList00587c40::Clear() {
-    if (head) {
-        for (UnkLink *l = head; l;) {
-            UnkLink *cur = l;
-            l = cur->next;
-            delete (UnkListObj *)cur;
-        }
-    }
-    count = 0;
-    head = 0;
-    tail = 0;
-}
-
-struct Unk_00587c90_s {
-    i32 value; // 0x0
-    i32 Get();
-};
-
-i32 Unk_00587c90_s::Get() {
-    return value;
-}
-
-void UnkList00587c40::InsertAfter(UnkListObj *entry, UnkListObj *position) {
-    if (position) {
-        entry->prev = position;
-        entry->next = position->next;
-        if (position->next) {
-            position->next->prev = entry;
-        } else {
-            tail = entry;
-        }
-        position->next = entry;
-        count++;
-    } else {
-        entry->next = 0;
-        entry->prev = tail;
-        if (tail) {
-            tail->next = entry;
-        }
-        tail = entry;
-        if (!head) {
-            head = entry;
-        }
-        count++;
-    }
-}
-
-void UnkList00587d10::Clear() {
-    if (head) {
-        for (UnkLink *l = head; l;) {
-            UnkLink *cur = l;
-            l = cur->next;
-            delete (UnkListObj *)cur;
-        }
-    }
-    count = 0;
-    head = 0;
-    tail = 0;
-}
-
-struct UnkPool00587eb0 {
-    int used;
-    int peak;
-    int pad8;
-    int counts[147]; // 0x0c, one per bucket
-    void *buckets[0x238 / 4 + 1];
-    int FUN_00586bc0(void *p, int sz);
-    void Free(int n);
-};
-
-struct Unk_00587d60_s {
-    i32 value; // 0x0
-    i32 Get();
-};
-
-i32 Unk_00587d60_s::Get() {
-    return value;
-}
-
-struct Unk_00587d90_s {
-    i32 value; // 0x0
-    i32 Get();
-};
-
-struct Unk_00587d70Node {
-    i32 a;
-    i32 b;
-
-    Unk_00587d70Node() : a(0), b(0) {
-    }
-};
-
-// Placement-constructs its node: the original null-checks it.
-struct Unk_00587d70_s {
-    char node[sizeof(Unk_00587d70Node)];
-    Unk_00587d70_s();
-};
-
-Unk_00587d70_s::Unk_00587d70_s() {
-    new (node) Unk_00587d70Node;
-}
-
-i32 Unk_00587d90_s::Get() {
-    return value;
-}
-
-struct Unk_00587dc0_s {
-    i32 items[0x100]; // 0x000
-    i32 unk400;
-    i32 next; // 0x404
-    Unk_00587dc0_s();
-    void Add(i32 item);
-    i32 Remove();
-    bool IsEmpty();
-};
-
-Unk_00587dc0_s::Unk_00587dc0_s() {
-    next = 0;
-    unk400 = 0;
-}
-
-void Unk_00587dc0_s::Add(i32 item) {
-    items[next] = item;
-    next++;
-    if (next >= 0x100) {
-        next = 0;
-    }
-}
-
-i32 Unk_00587dc0_s::Remove() {
-    i32 item = items[unk400];
-    unk400++;
-    if (unk400 >= 0x100) {
-        unk400 = 0;
-    }
-    return item;
-}
-
-bool Unk_00587dc0_s::IsEmpty() {
-    return unk400 == next;
-}
-
-void UnkList00587d10::InsertAfter(UnkListObj *entry, UnkListObj *position) {
-    if (position) {
-        entry->prev = position;
-        entry->next = position->next;
-        if (position->next) {
-            position->next->prev = entry;
-        } else {
-            tail = entry;
-        }
-        position->next = entry;
-        count++;
-    } else {
-        entry->next = 0;
-        entry->prev = tail;
-        if (tail) {
-            tail->next = entry;
-        }
-        tail = entry;
-        if (!head) {
-            head = entry;
-        }
-        count++;
-    }
-}
-
-void UnkPool00587eb0::Free(int n) {
-    int i = 0;
-    for (int k = 0; k < 139; k++) {
-        while (buckets[k]) {
-            void *p = buckets[k];
-            buckets[k] = *(void **)p;
-            int r = FUN_00586bc0(p, (k + 1) * 0x20);
-            if (r > peak) {
-                peak = r;
-            }
-            used--;
-            counts[k]--;
-            if (++i == n) {
-                break;
-            }
-        }
-    }
-}
-
-struct Unk00591ff0Block {
-    i32 size : 31;
-};
-
-struct Unk00587f10Obj {
-    char pad0[0x254];
-    bool guards;
-
-    u32 HeadGuardSize() {
-        if (guards) {
-            return 0x10;
-        }
-        return 0;
-    }
-
-    u32 TailGuardSize() {
-        if (guards) {
-            return 0x10;
-        }
-        return 0;
-    }
-
-    void CheckGuards(Unk00591ff0Block *block);
-};
-
-void Unk00587f10Obj::CheckGuards(Unk00591ff0Block *block) {
-    char *data = (char *)block + (HeadGuardSize() + TailGuardSize());
-    char *end = data + block->size;
-    if (memcmp(data - 0x10, "BAADFOODBAADFOOD", HeadGuardSize()) != 0) {
-    }
-    if (memcmp(end, "BAADFOODBAADFOOD", TailGuardSize()) != 0) {
-    }
-}
-
-void MemoryManager::RenderMemory() {
-    char text[100];
-    i32 initSize = initialSize + remaining;
-    sprintf(text, "InitSize = %i = %iK", initSize, initSize / 1024);
-    DrawText(25.0f, 120.0f, text, 1.0f, 0xff00ff00);
-    sprintf(text, "Remaining = %i = %iK", remaining, remaining / 1024);
-    DrawText(25.0f, 135.0f, text, 1.0f, 0xff00ff00);
-    f32 y = 165.0f;
-    i32 total = 0;
-    for (i32 index = 0; index < 0x8b; index++) {
-        if (pools[index] != 0) {
-            i32 size = (index + 1) * 0x20;
-            i32 bytes = pools[index] * size;
-            sprintf(text, "Pool(%i) = %ib * %i = %i = %iK", index, size, pools[index], bytes, bytes / 1024);
-            DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
-            y = y + 15.0;
-            total += bytes;
-        }
-    }
-    f32 fInit = (f32)initSize;
-    sprintf(text, "Total In Pools = %i = %iK = %i%%", total, total / 1024, (i32)(total / fInit * 100.0));
-    DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
-    y = y + 15.0;
-    MemFreeNode *node = freeList;
-    total = 0;
-    i32 freeCount = 0;
-    i32 largest = 0;
-    i32 smallest = 0;
-    if (node != 0) {
-        largest = node->size;
-        smallest = largest;
-        do {
-            i32 s = node->size;
-            if (s > largest) {
-                largest = s;
-            }
-            if (s < smallest) {
-                smallest = s;
-            }
-            node = node->next;
-            total += s;
-            freeCount++;
-        } while (node != 0);
-    }
-    y = y + 15.0;
-    sprintf(text, "Total In Free Memory = %i = %iK = %i%% ( %i )", total, total / 1024, (i32)(total / fInit * 100.0), freeCount);
-    DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
-    sprintf(text, "Largest = %ib = %iK -- Smallest = %ib = %iK", largest, largest / 1024, smallest, smallest / 1024);
-    y = y + 15.0;
-    DrawText(25.0f, y, text, 1.0f, 0xff00ff00);
-    RenderTypes();
-}
-
-Unk00587970Obj::Unk00587970Obj(i32 size, char *mem) {
-    cap = size;
-    data = mem;
-    Fn("");
-}
 
 ThingManager::ThingManager() {
     timer = NuTimeBarCreateSet(0);
@@ -993,9 +466,6 @@ ThingManager::ThingManager() {
     count = 0;
     permanent = 0;
     pending = 0;
-}
-
-ThingManager::~ThingManager() {
 }
 
 BaseThing *ThingManager::AddThing(BaseThing *thing) {
@@ -1061,7 +531,7 @@ void ThingManager::ResetThings(ThingResetData *data) {
     for (i32 i = 0; i < count; i++) {
         if (things[i] != 0 && (~(things[i]->flags >> 3) & 1)) {
             if (things[i]->timed) {
-                NuTimeBarSlotBegin(timer, 4, "Res");
+                ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 4, "Res");
             }
             things[i]->Reset(data);
             if (things[i]->timed) {
@@ -1092,7 +562,7 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
     for (i = 0; i < count; i++) {
         if (things[i] != 0 && (~(things[i]->flags >> 5) & 1)) {
             if (things[i]->timed) {
-                NuTimeBarSlotBegin(timer, 0, "PROC");
+                ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 0, "PROC");
             }
             things[i]->ProcessEvenWhenPaused(data);
             if (things[i]->timed) {
@@ -1104,7 +574,7 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
         for (i = 0; i < count; i++) {
             if (things[i] != 0 && (~(things[i]->flags >> 6) & 1)) {
                 if (things[i]->timed) {
-                    NuTimeBarSlotBegin(timer, 0, "PROC");
+                    ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 0, "PROC");
                 }
                 things[i]->ProcessOnlyWhenPaused(data);
                 if (things[i]->timed) {
@@ -1116,7 +586,7 @@ void ThingManager::ProcessThings(ThingProcessData *data) {
         for (i = 0; i < count; i++) {
             if (things[i] != 0 && (~(things[i]->flags >> 4) & 1)) {
                 if (things[i]->timed) {
-                    NuTimeBarSlotBegin(timer, 0, "PROC");
+                    ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 0, "PROC");
                 }
                 things[i]->Process(data);
                 if (things[i]->timed) {
@@ -1131,7 +601,7 @@ void ThingManager::RenderThings(ThingRenderData *data) {
     for (i32 i = 0; i < count; i++) {
         if (things[i] != 0 && (~(things[i]->flags >> 7) & 1)) {
             if (things[i]->timed) {
-                NuTimeBarSlotBegin(timer, 1, "Rnd");
+                ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 1, "Rnd");
             }
             things[i]->Render(data);
             if (things[i]->timed) {
@@ -1145,7 +615,7 @@ void ThingManager::DisplayThings(ThingRenderData *data) {
     for (i32 i = 0; i < count; i++) {
         if (things[i] != 0 && (~(things[i]->flags >> 8) & 1)) {
             if (things[i]->timed) {
-                NuTimeBarSlotBegin(timer, 3, "Dis");
+                ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 3, "Dis");
             }
             things[i]->Display(data);
             if (things[i]->timed) {
@@ -1155,32 +625,11 @@ void ThingManager::DisplayThings(ThingRenderData *data) {
     }
 }
 
-struct Unk005878b0Image {
-    i32 offset; // 0x0
-    u32 width;  // 0x4
-    i32 height; // 0x8
-};
-
-// Mirrors each 8-bit image left to right, in place.
-void Unk_005878b0(u8 *base, Unk005878b0Image *images, i32 count) {
-    for (i32 i = 0; i < count; i++) {
-        u32 width = images[i].width;
-        for (i32 y = 0; y < images[i].height; y++) {
-            u8 *row = base + images[i].offset + y * width;
-            for (u32 x = 0; x < width / 2; x++) {
-                u8 t = row[x];
-                row[x] = row[width - 1 - x];
-                row[width - 1 - x] = t;
-            }
-        }
-    }
-}
-
 void ThingManager::EffectsThings(ThingRenderData *data) {
     for (i32 i = 0; i < count; i++) {
         if (things[i] != 0 && (~(things[i]->flags >> 9) & 1)) {
             if (things[i]->timed) {
-                NuTimeBarSlotBegin(timer, 5, "Fx");
+                ((void (*)(i32, i32, const char *))NuTimeBarSlotBegin)(timer, 5, "Fx");
             }
             things[i]->Effects(data);
             if (things[i]->timed) {
@@ -1190,446 +639,485 @@ void ThingManager::EffectsThings(ThingRenderData *data) {
     }
 }
 
-// Keeps the header-static copies above alive until their real callers are
-// matched.
-void Unk_InlineUser_unk_005871d0(f32 *v, f32 a, i32 i) {
-    NuVec4Set(v, a, a, a, a);
+// A field of a file's struct.
+struct SEndianSwapData {
+    i32 offset; // 0x0
+    u32 size;   // 0x4, of one element
+    i32 count;  // 0x8
+};
+
+// Reverses the bytes of every element of the fields, in place.
+void SwapEndianness(char *data, SEndianSwapData *fields, i32 count) {
+    for (i32 i = 0; i < count; i++) {
+        u32 size = fields[i].size;
+        for (i32 j = 0; j < fields[i].count; j++) {
+            char *element = data + fields[i].offset + j * size;
+            for (u32 k = 0; k < size / 2; k++) {
+                char byte = element[k];
+                element[k] = element[size - 1 - k];
+                element[size - 1 - k] = byte;
+            }
+        }
+    }
 }
 
-struct ChainNode {
-    char pad0[8];
-    ChainNode *next;
-    ChainNode *prev;
+// A string in a buffer of fixed size.
+class FixedString {
+  public:
+    FixedString() {
+    }
+
+    FixedString(i32 size, char *memory) {
+        capacity = size;
+        data = memory;
+        Set("");
+    }
+
+    FixedString(i32 size, char *memory, const char *text) {
+        capacity = size;
+        data = memory;
+        Set(text);
+    }
+
+    FixedString(i32 size, char *memory, const FixedString &other) {
+        capacity = size;
+        data = memory;
+        Set(other.data);
+    }
+
+    char *Data() {
+        return data;
+    }
+
+    i32 Length() {
+        return length;
+    }
+
+    void Set(const char *text) {
+        memset(data, 0, capacity);
+        length = NuStrLen(text);
+        NuStrNCpy(data, text, length + 1);
+    }
+
+    i32 operator==(const char *text) {
+        return NuStrCmp(data, text) == 0;
+    }
+
+    i32 operator==(const FixedString &other) {
+        return NuStrCmp(data, other.data) == 0;
+    }
+
+    u8 operator!=(const char *text) {
+        return NuStrCmp(data, text) != 0;
+    }
+
+    void Append(char c) {
+        if (length + 1 < capacity) {
+            data[length] = c;
+            length++;
+            data[length] = 0;
+        }
+    }
+
+    void Append(const char *text) {
+        while (length + 1 < capacity) {
+            char c = *text;
+            if (!c) {
+                break;
+            }
+            data[length] = c;
+            length++;
+            text++;
+        }
+        data[length] = 0;
+    }
+
+    // NOLINTNEXTLINE(misc-unconventional-assign-operator)
+    void operator=(const FixedString &other) {
+        Set(other.data);
+    }
+
+    i32 length;   // 0x0
+    i32 capacity; // 0x4
+    char *data;   // 0x8
 };
 
-struct ChainOwner {
-    char pad0[0x254];
-    u8 enabled;
-    char pad255[0x484 - 0x255];
-    ChainNode *head;
-    ChainNode *cur;
-    ChainNode *sub;
-    void WalkChain();
-    void Unlink(char *arg, i32 unused);
+template <int N> class TFixedString : public FixedString {
+  public:
+    TFixedString() : FixedString(N, buffer) {
+    }
+
+    TFixedString(const char *text) : FixedString(N, buffer, text) {
+    }
+
+    TFixedString(const TFixedString &other) : FixedString(N, buffer, other) {
+    }
+
+    char buffer[N]; // 0xc
 };
 
-extern i32 g_unk00a8ea68;
-
-struct Unk005884c0Str {
-    i32 len;
-    i32 cap;
-    char *data;
-    i32 buf[8];
-    Unk005884c0Str();
-    Unk005884c0Str(const char *s);
-    Unk005884c0Str(const Unk005884c0Str &o);
+struct PointF {
+    f32 x;
+    f32 y;
 };
 
-struct Unk5883d0Name {
-    char pad0[8];
-    const char *name;
+class ISerialise;
+class ParseNode;
+
+// Names unproven.
+class ParseNodeList : public CSListHeader<ParseNode> {};
+
+class ISerialiseList : public CSListHeader<ISerialise> {};
+
+// What an object reads or writes its members with.
+class ISerialiser {
+  public:
+    virtual bool SerialiseOut();
+    virtual bool SerialiseIn();
+    virtual void Serialise(char *label, PointF &value);
+    virtual void Serialise(char *label, FixedString &value);
+    virtual void Serialise(char *label, i32 &value, char **names);
+    virtual void Serialise(char *label, i32 &value);
+    virtual void Serialise(char *label, f32 &value);
+    virtual void Serialise(char *label, u32 &value);
+    virtual ISerialise *GetNewObject(FixedString *type, ISerialise *parent);
 };
 
-struct Unk5883d0Node {
-    char pad0[4];
-    Unk5883d0Node *next;
-    char pad8[4];
-    Unk5883d0Name inl;
-    char pad14[0x38 - 0x18];
-    char *f38;
-    Unk5883d0Node *child;
-    Unk5883d0Node *Find(Unk005884c0Str key);
-    void Attach(const char *name, UnkList00587d10 *list);
+// An object of the text format. Nothing in the exe derives from it.
+class ISerialise : public CSListLink<ISerialise> {
+  public:
+    virtual ~ISerialise();
+    virtual void Serialise(ISerialiser &serialiser);
+    virtual void SerialiseParseTree(ParseNode &node);
+
+    FixedString &GetTypeName() {
+        return type_name;
+    }
+
+    void SetParent(ISerialise *object) {
+        parent = object;
+    }
+
+    void SetName(char *text) {
+        name = text;
+    }
+
+    TFixedString<32> name;      // 0x0c
+    TFixedString<32> type_name; // 0x38
+    ISerialise *parent;         // 0x64
 };
 
-struct Unk5883d0Queue {
-    Unk5883d0Node *a[256];
+// A named node of the parsed tree: a block of the file or an object.
+class ParseNode : public CSListLink<ParseNode> {
+  public:
+    ParseNode(char *text) throw() {
+        name = text;
+        object = NULL;
+    }
+
+    ParseNode(ISerialise *serialise);
+
+    virtual ~ParseNode() {
+        children.Clear();
+    }
+
+    FixedString &ToString();
+    ParseNode *Find(TFixedString<32> key);
+    ParseNode *Add(ISerialise *serialise);
+    ParseNode *Add(char *text);
+    void SerialiseList(char *label, ISerialiseList &list);
+
+    i32 IsBlock() {
+        return object == NULL;
+    }
+
+    TFixedString<32> name;  // 0x0c
+    ISerialise *object;     // 0x38
+    ParseNodeList children; // 0x3c
+    ParseNode *parent;      // 0x48
+};
+
+// Reads the text format.
+class TreeParser : public ISerialiser {
+  public:
+    virtual bool SerialiseOut();
+    virtual bool SerialiseIn();
+    virtual void Serialise(char *label, PointF &value);
+    virtual void Serialise(char *label, FixedString &value);
+    virtual void Serialise(char *label, i32 &value, char **names);
+    virtual void Serialise(char *label, i32 &value);
+    virtual void Serialise(char *label, f32 &value);
+    virtual void Serialise(char *label, u32 &value);
+    virtual ISerialise *GetNewObject(FixedString *type, ISerialise *parent);
+
+    i32 ReadChar();
+    i32 GetCurrentWordStartColumn();
+    void GetNextWord(FixedString *out);
+    f32 GetNextFloat();
+    i32 GetNextInt();
+    ParseNode *AddNewObject(FixedString &type, ParseNode &parent);
+    void Read(PointF &value);
+    void Read(FixedString &value);
+    void Read(i32 &value, char **names);
+    void Read(i32 &value);
+    void Read(f32 &value);
+    void Read(u32 &value);
+    void SetDirectory(char *path);
+    void SerialiseSkipLabel(char *label);
+    void ReadObjects(ParseNode &parent);
+    i32 Load(char *path);
+
+    static bool IsLoading() {
+        return loading;
+    }
+
+    static bool loading;
+
+    TFixedString<256> directory; // 0x004
+    i32 file;                    // 0x110
+    TFixedString<256> file_name; // 0x114
+    i32 line;                    // 0x220
+    i32 column;                  // 0x224
+    i32 unknown_228;
+    TFixedString<256> word; // 0x22c
+    ParseNode root;         // 0x338
+};
+
+// A ring of N entries. Name unproven.
+template <class T, int N> class FixedQueue {
+  public:
+    FixedQueue() {
+        tail = 0;
+        head = 0;
+    }
+
+    void Add(T entry) {
+        entries[tail] = entry;
+        tail++;
+        if (tail >= N) {
+            tail = 0;
+        }
+    }
+
+    T Remove() {
+        T entry = entries[head];
+        head++;
+        if (head >= N) {
+            head = 0;
+        }
+        return entry;
+    }
+
+    bool IsEmpty() {
+        return head == tail;
+    }
+
+    T entries[N];
     i32 head;
     i32 tail;
 };
 
-struct Unk_005883c0_s {
-    i32 field_00; // 0x0
-    i32 field_04; // 0x4
-    i32 field_08; // 0x8
-    Unk_005883c0_s();
-};
-
-// from lb1 gameapi/unk_005871d0.cpp
-
-// from lb1 gameapi/unk_005871d0.cpp
-Unk00587970Obj::Unk00587970Obj(i32 size, char *mem, const char *s) {
-    cap = size;
-    data = mem;
-    Fn(s);
+void ISerialise::Serialise(ISerialiser &serialiser) {
+    serialiser.Serialise("name", name);
 }
 
-Unk00587970Obj::Unk00587970Obj(i32 size, char *mem, const Unk00587970Obj &src) {
-    cap = size;
-    data = mem;
-    Fn(src.data);
-}
-
-Unk_005883c0_s::Unk_005883c0_s() {
-    field_00 = 0;
-    field_04 = 0;
-    field_08 = 0;
-}
-
-// NOLINTNEXTLINE(performance-unnecessary-value-param)
-Unk5883d0Node *Unk5883d0Node::Find(Unk005884c0Str key) {
-    Unk5883d0Queue q;
-    q.head = 0;
-    q.a[0] = this;
-    q.tail = 1;
-    do {
-        Unk5883d0Node *n = q.a[q.head];
-        q.head++;
-        if (q.head >= 256) {
-            q.head = 0;
-        }
-        Unk5883d0Name *nm = !n->f38 ? &n->inl : (Unk5883d0Name *)(n->f38 + 0x38);
-        if (NuStrCmp(nm->name, key.data) == 0) {
-            return n;
-        }
-        for (Unk5883d0Node *c = n->child; c; c = c->next) {
-            q.a[q.tail] = c;
-            q.tail++;
-            if (q.tail >= 256) {
-                q.tail = 0;
-            }
-        }
-    } while (q.head != q.tail);
-    return 0;
-}
-
-void UnkList00587d10::FUN_005884b0(UnkListObj *entry, UnkListObj *position) {
-    InsertAfter(entry, position);
-}
-
-Unk005884c0Str::Unk005884c0Str() {
-    cap = 0x20;
-    data = (char *)buf;
-    memset(buf, 0, sizeof(buf));
-    len = NuStrLen("");
-    NuStrNCpy(data, "", len + 1);
-}
-
-struct Unk005885c0Str {
-    i32 len;
-    i32 cap;
-    char *data;
-    char buf[0x100];
-    Unk005885c0Str(const char *s);
-    Unk005885c0Str(const Unk005885c0Str &o);
-};
-
-// from lb1 gameapi/unk_005871d0.cpp
-
-// from lb1 gameapi/unk_005871d0.cpp
-Unk005884c0Str::Unk005884c0Str(const char *s) {
-    cap = 0x20;
-    data = (char *)buf;
-    memset(buf, 0, sizeof(buf));
-    len = NuStrLen(s);
-    NuStrNCpy(data, s, len + 1);
-}
-
-Unk005884c0Str::Unk005884c0Str(const Unk005884c0Str &o) {
-    cap = 0x20;
-    data = (char *)buf;
-    const char *s = o.data;
-    memset(buf, 0, sizeof(buf));
-    len = NuStrLen(s);
-    NuStrNCpy(data, s, len + 1);
-}
-
-// from lb1 gameapi/unk_005871d0.cpp
-Unk005885c0Str::Unk005885c0Str(const Unk005885c0Str &o) {
-    cap = 0x100;
-    data = buf;
-    const char *s = o.data;
-    memset(buf, 0, 0x100);
-    len = NuStrLen(s);
-    NuStrNCpy(data, s, len + 1);
-}
-
-void ChainOwner::WalkChain() {
-    if (enabled && g_unk00a8ea68) {
-        ChainNode *node = head;
-        while (node) {
-            cur = node;
-            ChainNode *n = node->next;
-            while (n) {
-                sub = n;
-                n = n->next;
-            }
-            node = node->next;
-        }
+FixedString &ParseNode::ToString() {
+    if (IsBlock()) {
+        return name;
     }
+    return object->GetTypeName();
 }
 
-struct Unk00588760 {
-    virtual ~Unk00588760();
-    char pad4[0x38];
-    UnkList00587c40 list;
-};
-
-struct Unk005886b0Node {
-    int a;
-    int b;
-
-    Unk005886b0Node() : a(0), b(0) {
-    }
-};
-
-// The list links are placement-constructed: the original null-checks them.
-struct Unk005886b0Link {
-    char node[sizeof(Unk005886b0Node)];
-
-    Unk005886b0Link() {
-        new (node) Unk005886b0Node;
-    }
-};
-
-struct Unk005886b0 : Unk005886b0Link {
-    virtual ~Unk005886b0();
-    Unk005884c0Str str;
-    int f38;
-    int f3c;
-    int f40;
-    int f44;
-    Unk005886b0(const char *s);
-};
-
-Unk005886b0::Unk005886b0(const char *s) {
-    f3c = 0;
-    f40 = 0;
-    f44 = 0;
-    Unk005884c0Str tmp(s);
-    ((Unk00587ae0Obj *)&str)->Copy((Unk00587ae0Obj *)&tmp);
-    f38 = 0;
+// Not in the exe itself; the string's assignment is, at its place.
+inline void TreeParser::SetDirectory(char *path) {
+    directory = path;
 }
 
-Unk00588760::~Unk00588760() {
-    list.Clear();
-}
+unsigned char NuFileReadUnsignedChar(int file);
 
-struct ChainNodeW {
-    u32 low : 31;
-    u32 hi : 1;
-    i32 val;
-    ChainNode *next;
-    ChainNode *prev;
-};
-
-struct ChainOwner2 : ChainOwner {
-    void Link(char *arg, u32 mask, i32 val, i32 set);
-};
-
-struct Unk005888e0Node {
-    char pad0[4];
-    Unk005888e0Node *prev;
-    Unk005888e0Node *next;
-    char padc[0x3c];
-    void *owner;
-    Unk005888e0Node *Init(void *a);
-    Unk005888e0Node(void *a);
-};
-
-struct Unk005888e0List {
-    char pad0[0x3c];
-    Unk005888e0Node *head;
-    Unk005888e0Node *tail;
-    int count;
-    Unk005888e0Node *Add(void *a);
-    Unk005888e0Node *AddNode(void *a);
-};
-
-Unk005888e0Node *Unk005888e0List::AddNode(void *a) {
-    Unk005888e0Node *n = new Unk005888e0Node(a);
-    n->owner = this;
-    n->prev = 0;
-    n->next = tail;
-    if (tail) {
-        tail->prev = n;
-    }
-    if (head) {
-        tail = n;
-    } else {
-        tail = n;
-        head = n;
-    }
-    count++;
-    return n;
-}
-
-struct Unk00588790Obj : Unk005886b0Link {
-    virtual ~Unk00588790Obj();
-    virtual void v1();
-    virtual void v2(Unk00588790Obj *o);
-    Unk005884c0Str str;
-    Unk00588790Obj *f38;
-    int f3c;
-    int f40;
-    int f44;
-    Unk00588790Obj(Unk00588790Obj *p);
-};
-
-extern const char g_str0081e3b1[];
-
-Unk00588790Obj::Unk00588790Obj(Unk00588790Obj *p) {
-    f3c = 0;
-    f40 = 0;
-    f44 = 0;
-    Unk005884c0Str tmp(g_str0081e3b1);
-    ((Unk00587ae0Obj *)&str)->Copy((Unk00587ae0Obj *)&tmp);
-    f38 = p;
-    if (p && !g_Unk00a8ea60) {
-        p->v2(this);
-    }
-}
-
-Unk005888e0Node *Unk005888e0List::Add(void *a) {
-    Unk005888e0Node *n = (Unk005888e0Node *)operator new(0x4c);
-    if (n) {
-        n = n->Init(a);
-    } else {
-        n = 0;
-    }
-    n->owner = this;
-    n->prev = 0;
-    n->next = tail;
-    if (tail) {
-        tail->prev = n;
-    }
-    if (!head) {
-        tail = n;
-        head = n;
-    } else {
-        tail = n;
-    }
-    count++;
-    return n;
-}
-
-struct Unk00588a20Tmp {
-    i32 len;
-    i32 cap;
-    char *data;
-    u32 tail[64];
-};
-
-struct Unk00588d10Obj {
-    char pad0[0x110];
-    i32 file; // 0x110
-    char pad1[0x220 - 0x114];
-    i32 line; // 0x220
-    i32 col;  // 0x224
-    char pad2[4];
-    Unk00587b90Obj buf; // 0x22c
-    void FUN_00588a20(Unk00587b90Obj *out);
-    void FUN_00588d00(Unk00587b90Obj *out);
-    void Find(i32 *out, char **list);
-    void ParseInt(i32 *out);
-    void ParseFloat(f32 *out);
-    bool Eof();
-    i32 ReadChar();
-
-    char *ReadWord() {
-        FUN_00588a20(0);
-        return buf.data;
-    }
-
-    f32 ReadFloat();
-    i32 ReadInt();
-    void ReadFloat2(f32 *out);
-    i32 Load(char *path);
-};
-
-char NuFilePeekCharUnk006b5880(int file);
-
-inline bool Unk00588d10Obj::Eof() {
-    return NuFilePeekCharUnk006b5880(file) < 0;
-}
-
-inline i32 Unk00588d10Obj::ReadChar() {
-    col++;
+i32 TreeParser::ReadChar() {
+    column++;
     return (char)NuFileReadUnsignedChar(file);
 }
 
-static inline void Unk00592b00Assign(Unk00587b90Obj *dst, const char *s) {
-    memset(dst->data, 0, dst->cap);
-    dst->len = NuStrLen(s);
-    NuStrNCpy(dst->data, s, dst->len + 1);
+i32 TreeParser::GetCurrentWordStartColumn() {
+    return column - word.Length();
 }
 
-// The original has a /GS cookie here although the buffer is an int array.
-#pragma strict_gs_check(push, on)
-#pragma strict_gs_check(pop)
-
-// UnkList00587d10::InsertAfter without a position, inlined here.
-static __forceinline void UnkListAppend_588930(UnkList00587d10 *list, UnkListObj *entry) {
-    entry->next = 0;
-    entry->prev = list->tail;
-    if (list->tail) {
-        list->tail->next = entry;
-    }
-    list->tail = entry;
-    if (!list->head) {
-        list->head = entry;
-    }
-    list->count++;
+// Breadth first.
+// NOLINTNEXTLINE(performance-unnecessary-value-param)
+ParseNode *ParseNode::Find(TFixedString<32> key) {
+    FixedQueue<ParseNode *, 256> queue;
+    queue.Add(this);
+    do {
+        ParseNode *node = queue.Remove();
+        if (node->ToString() == key) {
+            return node;
+        }
+        for (ParseNode *child = node->children.First(); child; child = child->Next()) {
+            queue.Add(child);
+        }
+    } while (!queue.IsEmpty());
+    return NULL;
 }
 
-// Unk005884c0Str with its buffer as text: the original guards this one with a stack cookie.
-struct Unk00588930Key {
-    i32 len;
-    i32 cap;
-    char *data;
-    char buf[0x20];
+extern "C" int NuFileOpen(char *path, int mode);
+void NuFileClose(int file);
+char NuFilePeekCharUnk006b5880(int file);
+f32 NuAToF(char *string);
+int NuAToI(const char *s);
 
-    Unk005884c0Str &Str() {
-        return *(Unk005884c0Str *)this;
+ParseNode::ParseNode(ISerialise *serialise) {
+    name = "";
+    object = serialise;
+    if (serialise && !TreeParser::IsLoading()) {
+        serialise->SerialiseParseTree(*this);
     }
+}
 
-    Unk00588930Key(const char *s) {
-        this->Str().Unk005884c0Str::Unk005884c0Str(s);
-    }
-};
+ParseNode *ParseNode::Add(ISerialise *serialise) {
+    ParseNode *node = new ParseNode(serialise);
+    node->parent = this;
+    children.Add(node, NULL);
+    return node;
+}
 
-// from lb1 gameapi/unk_005871d0.cpp
-void Unk5883d0Node::Attach(const char *name, UnkList00587d10 *list) {
-    if (g_Unk00a8ea60) {
-        Unk00588930Key key(name);
-        Unk5883d0Node *found = Find(key.Str());
-        if (found) {
-            list->Clear();
-            for (Unk5883d0Node *c = found->child; c; c = c->next) {
-                *(char **)(c->f38 + 0x64) = f38;
-                UnkListAppend_588930(list, (UnkListObj *)c->f38);
+ParseNode *ParseNode::Add(char *text) {
+    ParseNode *node = new ParseNode(text);
+    node->parent = this;
+    children.Add(node, NULL);
+    return node;
+}
+
+// Fills the list from the children of the node called label, or adds such a
+// node for the list.
+void ParseNode::SerialiseList(char *label, ISerialiseList &list) {
+    if (TreeParser::IsLoading()) {
+        TFixedString<32> key(label);
+        ParseNode *node = Find(key);
+        if (node) {
+            list.Clear();
+            for (ParseNode *child = node->children.First(); child; child = child->Next()) {
+                child->object->SetParent(object);
+                list.InsertAfter(child->object, NULL);
             }
         }
     } else {
-        Unk005888e0Node *node = ((Unk005888e0List *)this)->Add((void *)name);
-        for (UnkListObj *e = list->head; e; e = e->next) {
-            ((Unk005888e0List *)node)->AddNode(e);
+        ParseNode *node = Add(label);
+        for (ISerialise *entry = list.First(); entry; entry = entry->Next()) {
+            node->Add(entry);
         }
     }
 }
 
-void Unk00588d10Obj::FUN_00588a20(Unk00587b90Obj *out) {
+void TreeParser::ReadObjects(ParseNode &parent) {
+    GetNextWord(NULL);
+    ParseNode *node = AddNewObject(word, parent);
+    GetNextWord(NULL);
+    while (word == "begin") {
+        ReadObjects(*node);
+        GetNextWord(NULL);
+        if (word == "end" && node->object) {
+            node->object->SerialiseParseTree(*node);
+        }
+    }
+}
+
+void TreeParser::Serialise(char *label, PointF &value) {
+    if (SerialiseIn()) {
+        SerialiseSkipLabel(label);
+        Read(value);
+    }
+}
+
+void TreeParser::Serialise(char *label, FixedString &value) {
+    if (SerialiseIn()) {
+        SerialiseSkipLabel(label);
+        Read(value);
+    }
+}
+
+void TreeParser::Serialise(char *label, i32 &value, char **names) {
+    if (SerialiseIn()) {
+        SerialiseSkipLabel(label);
+        Read(value, names);
+    }
+}
+
+void TreeParser::Serialise(char *label, i32 &value) {
+    if (SerialiseIn()) {
+        SerialiseSkipLabel(label);
+        Read(value);
+    }
+}
+
+void TreeParser::Serialise(char *label, f32 &value) {
+    if (SerialiseIn()) {
+        SerialiseSkipLabel(label);
+        Read(value);
+    }
+}
+
+void TreeParser::Serialise(char *label, u32 &value) {
+    if (SerialiseIn()) {
+        SerialiseSkipLabel(label);
+        Read(value);
+    }
+}
+
+i32 TreeParser::Load(char *path) {
+    root.children.Clear();
+    file = NuFileOpen(path, 0);
+    if (!file) {
+        TFixedString<256> full(directory);
+        full.Append(path);
+        file = NuFileOpen(full.Data(), 0);
+    }
+    if (file) {
+        loading = true;
+        line = 1;
+        column = 0;
+        file_name = path;
+        while (NuFilePeekCharUnk006b5880(file) >= 0) {
+            GetNextWord(NULL);
+            while (word.Length() > 0) {
+                if (word == "begin") {
+                    ReadObjects(root);
+                }
+                GetNextWord(NULL);
+            }
+        }
+        NuFileClose(file);
+    }
+    return file;
+}
+
+// The places of these three in the exe say that they called something of this
+// object and that the call was optimised out; which isn't known.
+void Unk_00589370(void) {
+    if (0) {
+        ((TreeParser *)NULL)->Load(NULL);
+    }
+}
+
+void Unk_00589380(void) {
+    if (0) {
+        ((TreeParser *)NULL)->Load(NULL);
+    }
+}
+
+void Unk_00589390(void) {
+    if (0) {
+        ((TreeParser *)NULL)->Load(NULL);
+    }
+}
+
+// Words end at blanks, commas, semicolons and line ends, except in quotes.
+void TreeParser::GetNextWord(FixedString *out) {
     bool done;
     i32 c;
-    Unk00588a20Tmp tmp;
-    tmp.cap = 0x100;
-    tmp.data = (char *)tmp.tail;
-    memset(tmp.data, 0, 0x100);
-    tmp.len = NuStrLen("");
-    NuStrNCpy(tmp.data, "", tmp.len + 1);
-    Unk00587b90Obj *b = &buf;
-    b->Copy((Unk00587b90Obj *)&tmp);
-    if (file != 0 && !Eof()) {
+    word = "";
+    if (file != 0 && NuFilePeekCharUnk006b5880(file) >= 0) {
         done = false;
         // The read stands before the loop and at its end. The compiler folds the
         // two into one after it has chosen registers and placed the loop padding.
@@ -1638,394 +1126,113 @@ void Unk00588d10Obj::FUN_00588a20(Unk00587b90Obj *out) {
             if (c == '"') {
                 c = ReadChar();
                 while (c != '"') {
-                    if (b->len + 1 < b->cap) {
-                        b->data[b->len] = c;
-                        b->len++;
-                        b->data[b->len] = 0;
-                    }
+                    word.Append((char)c);
                     c = ReadChar();
                 }
                 c = ReadChar();
             }
             if (c == ' ' || c == ',' || c <= 13 || c == ';') {
-                if (b->len > 0) {
+                if (word.Length() > 0) {
                     done = true;
                 } else if (c == ',') {
                     done = true;
                 }
-            } else if (b->len + 1 < b->cap) {
-                b->data[b->len] = c;
-                b->len++;
-                b->data[b->len] = 0;
+            } else {
+                word.Append((char)c);
             }
             if (c == '\n') {
                 line++;
-                col = 0;
+                column = 0;
             }
-            if (Eof() || done) {
+            if (NuFilePeekCharUnk006b5880(file) < 0 || done) {
                 break;
             }
             c = ReadChar();
         }
     }
     if (out != 0) {
-        Unk00592b00Assign(out, buf.data);
+        *out = word;
     }
 }
 
-f32 Unk00588d10Obj::ReadFloat() {
-    return NuAToF(ReadWord());
+f32 TreeParser::GetNextFloat() {
+    GetNextWord(NULL);
+    return NuAToF(word.Data());
 }
 
-i32 Unk00588d10Obj::ReadInt() {
-    return NuAToI(ReadWord());
+i32 TreeParser::GetNextInt() {
+    GetNextWord(NULL);
+    return NuAToI(word.Data());
 }
 
-struct Unk00592d30Child {
-    virtual void v0();
-    virtual void v1(void *owner);
-};
-
-struct Unk00588c50Node {
-    char pad0[0x38];
-    Unk00592d30Child *child;
-};
-
-struct Unk00588c50Key {
-    char pad0[8];
-    const char *name;
-};
-struct Unk00588c50Obj;
-
-struct Unk00588c50Lookup {
-    Unk00588c50Node *Find(void *a);
-    Unk005888e0Node *Add(void *a);
-};
-
-struct Unk00588c50Obj {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2();
-    virtual void v3();
-    virtual void v4();
-    virtual void v5();
-    virtual void v6();
-    virtual void v7();
-    virtual void *Lookup(Unk00588c50Key *k, i32 z);
-    char pad4[0x334];
-    char defnode[0x14];
-    const char *defname;
-    Unk00588c50Node *Get(Unk00588c50Key *k, Unk005888e0List *list);
-};
-
-Unk00588c50Node *Unk00588c50Obj::Get(Unk00588c50Key *k, Unk005888e0List *list) {
-    Unk00588c50Node *n;
-    void *r = Lookup(k, 0);
-    if (r) {
-        n = ((Unk00588c50Lookup *)list)->Find(r);
-        if (n) {
+ParseNode *TreeParser::AddNewObject(FixedString &type, ParseNode &parent) {
+    ParseNode *node;
+    ISerialise *object = GetNewObject(&type, NULL);
+    if (object) {
+        node = parent.Add(object);
+        if (node) {
             goto done;
         }
     }
-    if (NuStrCmp(k->name, defname) == 0) {
-        n = (Unk00588c50Node *)defnode;
+    if (type == root.name) {
+        node = &root;
     } else {
-        k = (Unk00588c50Key *)k->name;
-        n = (Unk00588c50Node *)list->Add(k);
+        node = parent.Add(type.Data());
     }
 done:
-    if (n->child) {
-        n->child->v1(this);
+    if (node->object) {
+        node->object->Serialise(*this);
     }
-    return n;
+    return node;
 }
 
-void Unk00588d10Obj::ReadFloat2(f32 *out) {
-    out[0] = ReadFloat();
-    out[1] = ReadFloat();
+void TreeParser::Read(PointF &value) {
+    value.x = GetNextFloat();
+    value.y = GetNextFloat();
 }
 
-void Unk00588d10Obj::FUN_00588d00(Unk00587b90Obj *out) {
-    FUN_00588a20(out);
+void TreeParser::Read(FixedString &value) {
+    GetNextWord(&value);
 }
 
-void Unk00588d10Obj::Find(i32 *out, char **list) {
-    FUN_00588a20(0);
-    for (i32 i = 0; *list[i]; i++) {
-        char *s = list[i];
-        if (NuStrCmp(buf.data, s) == 0) {
-            *out = i;
+// The value is the index of the word in names.
+void TreeParser::Read(i32 &value, char **names) {
+    GetNextWord(NULL);
+    for (i32 i = 0; *names[i]; i++) {
+        if (word == names[i]) {
+            value = i;
             return;
         }
     }
 }
 
-void Unk00588d10Obj::ParseInt(i32 *out) {
-    *out = NuAToI(ReadWord());
+void TreeParser::Read(i32 &value) {
+    value = GetNextInt();
 }
 
-void Unk00588d10Obj::ParseFloat(f32 *out) {
-    *out = NuAToF(ReadWord());
+void TreeParser::Read(f32 &value) {
+    value = GetNextFloat();
 }
 
-struct Unk00588e70Obj {
-    char pad0[0x11c];
-    i32 f11c;
-    char pad1[0x220 - 0x120];
-    i32 f220;
-    i32 f224;
-    char pad2[0x22c - 0x228];
-    i32 f22c;
-    char pad3[0x234 - 0x230];
-    const char *name;
-    void FUN_00588a20(i32 b);
-    void Set(const char *s);
-    void Pack(u32 *out);
-};
-
-void Unk_00586ae0(i32 a, i32 b, i32 c, const char *d, const char *e);
-
-void Unk00588e70Obj::Pack(u32 *out) {
-    FUN_00588a20(0);
-    const char *t = name;
-    int a = NuAToI(t);
-    FUN_00588a20(0);
-    t = name;
-    int b = NuAToI(t);
-    FUN_00588a20(0);
-    t = name;
-    int c = NuAToI(t);
-    FUN_00588a20(0);
-    t = name;
-    int d = NuAToI(t);
-    *out = (((((a << 8) | (d & 0xff)) << 8) | (c & 0xff)) << 8) | (b & 0xff);
+// A colour, written as alpha, blue, green, red.
+void TreeParser::Read(u32 &value) {
+    i32 a = GetNextInt();
+    i32 b = GetNextInt();
+    i32 c = GetNextInt();
+    i32 d = GetNextInt();
+    value = (((((a << 8) | (d & 0xff)) << 8) | (c & 0xff)) << 8) | (b & 0xff);
 }
 
-void Unk00588e70Obj::Set(const char *s) {
-    FUN_00588a20(0);
-    if (NuStrCmp(name, s) != 0) {
-        Unk_00586ae0(f11c, f220, f224 - f22c, s, name);
+void TreeParser::SerialiseSkipLabel(char *label) {
+    GetNextWord(NULL);
+    if (word != label) {
+        Unk_00586ae0(file_name.Data(), line, GetCurrentWordStartColumn(), label, word.Data());
     }
 }
 
-void ChainOwner2::Link(char *arg, u32 mask, i32 val, i32 set) {
-    if (enabled) {
-        ChainNodeW *node = (ChainNodeW *)(arg - 0x20);
-        node->low = mask;
-        node->val = val;
-        if (set) {
-            node->hi = 1;
-        } else {
-            node->hi = 0;
-        }
-        node->next = head;
-        node->prev = 0;
-        if (head) {
-            head->prev = (ChainNode *)node;
-        }
-        head = (ChainNode *)node;
-        WalkChain();
-    }
-}
-
-void ChainOwner::Unlink(char *arg, i32 unused) {
-    if (enabled) {
-        ChainNode *next = *(ChainNode **)(arg - 0x18);
-        ChainNode *node = (ChainNode *)(arg - 0x20);
-        if (next) {
-            next->prev = node->prev;
-        }
-        if (node->prev) {
-            node->prev->next = node->next;
-            cur = node;
-            WalkChain();
-        } else {
-            head = node->next;
-            cur = node;
-            WalkChain();
-        }
-    }
-}
-
-struct Unk005890a0Obj {
-    virtual void Slot0();
-    virtual bool Slot1();
-    void FUN_00588e70(i32 a);
-    void FUN_00588a20(i32 b);
-    void Fn(i32 a, i32 b);
-};
-
-struct Unk00589040Obj {
-    virtual void Slot0();
-    virtual bool Slot1();
-    char pad0[0x234 - 4];
-    char *name;
-    void FUN_00588e70(i32 a);
-    void FUN_00588a20(i32 b);
-    void Fn(i32 a, f32 *out);
-};
-
-struct Unk00593080Child {
-    virtual void v0();
-    virtual void v1();
-    virtual void v2(void *owner);
-};
-
-struct Unk00588fa0Node {
-    char pad0[0x38];
-    Unk00593080Child *child;
-};
-
-struct Unk00588fa0Obj {
-    virtual void Slot0();
-    char pad0[0x22c - 4];
-    char listarea[8];
-    const char *name;
-    void FUN_00588a20(i32 b);
-    void Fn(void *list);
-};
-
-void Unk00588fa0Obj::Fn(void *list) {
-    FUN_00588a20(0);
-    Unk00588fa0Node *node = (Unk00588fa0Node *)((Unk00588c50Obj *)this)->Get((Unk00588c50Key *)listarea, (Unk005888e0List *)list);
-    FUN_00588a20(0);
-    while (NuStrCmp(name, "begin") == 0) {
-        Fn(node);
-        FUN_00588a20(0);
-        if (NuStrCmp(name, "end") == 0 && node->child != 0) {
-            node->child->v2(node);
-        }
-    }
-}
-
-void Unk00589040Obj::Fn(i32 a, f32 *out) {
-    if (Slot1()) {
-        FUN_00588e70(a);
-        FUN_00588a20(0);
-        char *n0 = name;
-        out[0] = NuAToF(n0);
-        FUN_00588a20(0);
-        char *n1 = name;
-        out[1] = NuAToF(n1);
-    }
-}
-
-void Unk005890a0Obj::Fn(i32 a, i32 b) {
-    if (Slot1()) {
-        FUN_00588e70(a);
-        FUN_00588a20(b);
-    }
-}
-
-struct Unk00589180Obj {
-    virtual void Slot0();
-    virtual bool Slot1();
-    void FUN_00588e70(i32 a);
-    void FUN_00588dd0(i32 b);
-    void Fn(i32 a, i32 b);
-};
-
-struct Unk00589100Obj {
-    virtual void Slot0();
-    virtual bool Slot1();
-    void FUN_00588e70(i32 a);
-    void FUN_00588a20(i32 b);
-    char pad[0x230];
-    const char *text;
-    void Fn(i32 a, i32 *out);
-};
-
-void Unk00589100Obj::Fn(i32 a, i32 *out) {
-    if (Slot1()) {
-        FUN_00588e70(a);
-        FUN_00588a20(0);
-        const char *t = text;
-        *out = NuAToI(t);
-    }
-}
-
-struct Unk00589140Obj {
-    virtual void Slot0();
-    virtual bool Slot1();
-    void FUN_00588e70(i32 a);
-    void FUN_00588a20(i32 b);
-    char pad[0x230];
-    char *text;
-    void Fn(i32 a, f32 *out);
-};
-
-void Unk00589140Obj::Fn(i32 a, f32 *out) {
-    if (Slot1()) {
-        FUN_00588e70(a);
-        FUN_00588a20(0);
-        char *t = text;
-        *out = NuAToF(t);
-    }
-}
-
-void Unk00589180Obj::Fn(i32 a, i32 b) {
-    if (Slot1()) {
-        FUN_00588e70(a);
-        FUN_00588dd0(b);
-    }
-}
-
-struct Unk005890d0Obj {
-    virtual void Slot0();
-    virtual bool Slot1();
-    void FUN_00588e70(i32 a);
-    void FUN_00588d10(i32 b, i32 c);
-    void Fn(i32 a, i32 b, i32 c);
-};
-
-void Unk005890d0Obj::Fn(i32 a, i32 b, i32 c) {
-    if (Slot1()) {
-        FUN_00588e70(a);
-        FUN_00588d10(b, c);
-    }
-}
-
-extern "C" int NuFileOpen(char *path, int mode);
-
-extern "C" void NuFileClose(int file);
-
-struct Unk005891b0Str : Unk00587b90Obj {
-    Unk005891b0Str(const char *s) {
-        cap = 0x100;
-        data = tail;
-        memset(data, 0, cap);
-        len = NuStrLen(s);
-        NuStrNCpy(data, s, len + 1);
-    }
-};
-
-i32 Unk00588d10Obj::Load(char *path) {
-    ((UnkList00587c40 *)((char *)this + 0x374))->Clear();
-    file = NuFileOpen(path, 0);
-    if (!file) {
-        Unk005891b0Str full(*(const char **)(pad0 + 0xc));
-        ((Unk00591b20Buf *)&full)->Append(path);
-        file = NuFileOpen(full.data, 0);
-    }
-    if (file) {
-        g_Unk00a8ea60 = 1;
-        line = 1;
-        col = 0;
-        Unk005891b0Str name(path);
-        ((Unk00587b90Obj *)((char *)this + 0x114))->Copy(&name);
-        while (NuFilePeekCharUnk006b5880(file) >= 0) {
-            FUN_00588a20(0);
-            while (buf.len > 0) {
-                if (NuStrCmp(buf.data, "begin") == 0) {
-                    ((Unk00588fa0Obj *)this)->Fn((char *)this + 0x338);
-                }
-                FUN_00588a20(0);
-            }
-        }
-        NuFileClose(file);
-    }
-    return file;
-}
+bool TreeParser::loading = false;
+i32 g_unk00a8ea68 = 0;
+ThingManager *theThingManager = 0;
 
 struct Unk_005893c0_s {
     u8 flag; // 0x0

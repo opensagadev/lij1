@@ -45,11 +45,8 @@ FadeBase::FadeBase() : info(NULL) {
 Fade::Fade() {
 }
 
-extern "C" {
-
-    i32 Unk_005b9320(void) {
-        return 0;
-    }
+FADETYPE_VALUE Fade::GetFadeType() const {
+    return FADE_TYPE_SCREEN;
 }
 
 class BlackWipe : public FadeBase {
@@ -65,11 +62,8 @@ class BlackWipe : public FadeBase {
 BlackWipe::BlackWipe() {
 }
 
-extern "C" {
-
-    i32 Unk_005b9370(void) {
-        return 1;
-    }
+FADETYPE_VALUE BlackWipe::GetFadeType() const {
+    return FADE_TYPE_WIPE;
 }
 
 class StillScreenWipe : public FadeBase {
@@ -85,11 +79,8 @@ class StillScreenWipe : public FadeBase {
 StillScreenWipe::StillScreenWipe() {
 }
 
-extern "C" {
-
-    i32 Unk_005b93c0(void) {
-        return 2;
-    }
+FADETYPE_VALUE StillScreenWipe::GetFadeType() const {
+    return FADE_TYPE_STILL_WIPE;
 }
 
 class CrossFade : public FadeBase {
@@ -105,11 +96,8 @@ class CrossFade : public FadeBase {
 CrossFade::CrossFade() {
 }
 
-extern "C" {
-
-    i32 Unk_005b9410(void) {
-        return 5;
-    }
+FADETYPE_VALUE CrossFade::GetFadeType() const {
+    return FADE_TYPE_CROSS;
 }
 
 class BlackCrossFade : public FadeBase {
@@ -125,11 +113,8 @@ class BlackCrossFade : public FadeBase {
 BlackCrossFade::BlackCrossFade() {
 }
 
-extern "C" {
-
-    i32 Unk_005b9460(void) {
-        return 6;
-    }
+FADETYPE_VALUE BlackCrossFade::GetFadeType() const {
+    return FADE_TYPE_BLACK_CROSS;
 }
 
 class SpinWipe : public FadeBase {
@@ -145,11 +130,8 @@ class SpinWipe : public FadeBase {
 SpinWipe::SpinWipe() {
 }
 
-extern "C" {
-
-    i32 Unk_005b94b0(void) {
-        return 4;
-    }
+FADETYPE_VALUE SpinWipe::GetFadeType() const {
+    return FADE_TYPE_SPIN_WIPE;
 }
 
 class StillScreen : public FadeBase {
@@ -173,11 +155,11 @@ SpinWipe g_unk00934248;
 CrossFade g_unk00934250;
 BlackCrossFade g_unk00934258;
 
-extern "C" {
+FADETYPE_VALUE StillScreen::GetFadeType() const {
+    return FADE_TYPE_STILL;
+}
 
-    i32 Unk_005b9500(void) {
-        return 3;
-    }
+extern "C" {
 
     struct Unk_005b9530_s {
         Unk_005b9530_s *Get();

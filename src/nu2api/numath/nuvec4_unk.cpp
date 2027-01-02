@@ -344,7 +344,8 @@ struct PC_SHADER_LAYER_WORD {
     u32 selectors;
 };
 
-struct ShaderManagerHLSL {
+class ShaderManagerHLSL {
+  public:
     ShaderManagerHLSL(NuPadUnk006ae2e0 &a) throw();
     void BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length, const char *pixel_text,
                                 i32 pixel_length);
@@ -369,7 +370,8 @@ struct Unk_0066a250_s {
     i32 Get();
 };
 
-struct NuShaderObject {
+class NuShaderObject {
+  public:
     i32 marker;    // 0x0
     i32 ref_count; // 0x4
     u32 key;

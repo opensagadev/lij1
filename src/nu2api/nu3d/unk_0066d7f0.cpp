@@ -94,7 +94,8 @@ void PC_SHADER_PARAMETER_LOCAL::SetMatrixValue(i32 first_element, const f32 *val
     SetMatrixValues(first_element, 1, values);
 }
 
-struct NuShaderObject {                           // size 0x4d8
+class NuShaderObject { // size 0x4d8
+  public:
     i32 marker;                                   // 0x000
     i32 ref_count;                                // 0x004
     u32 key;                                      // 0x008
@@ -601,7 +602,10 @@ class PreInterpretor {
     const char *getDefineMarker(const Variable &v);
 };
 
-extern i32 g_unk00839f90[];         // component count per type
+// Component count per type: the vectors and matrices of float, then the same of the next base type.
+extern const i32 g_unk00839f90[22] = {
+    -1, 1, 1, 2, 3, 4, 9, 16, 1, 1, 2, 3, 4, 9, 16, 1, 1, -1, -1, -1, -1, -1,
+};
 extern const char *g_unk0096c0b0[]; // name per type
 
 i32 ShaderSourceNode::GetComponentCount() {

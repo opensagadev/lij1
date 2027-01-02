@@ -4,79 +4,13 @@
 
 #include "lb1/nu2api/nu2api_types.h"
 #include <string.h>
-#include "lb1/nu2api/nu3d/shader_alloc_unk.h"
+#include "nu2api/nu3d/shader_builder_unk.h"
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/nu2api/nucore/numem.h"
 #include "nu2api/nu3d/shader_source_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 struct nushadermtldesc_s;
-
-class PreInterpretor {
-  public:
-    void addSymbol(char const *name, char const *value, bool constant);
-};
-
-// Members with destructors (types unknown; dtors at 0x697e40, 0x699d00,
-// 0x6d7440).
-class ShaderBuilderUnk20c {
-  public:
-    ~ShaderBuilderUnk20c();
-    u8 pad[0xca0 - 0x20c];
-};
-
-class ShaderBuilderUnkca0 {
-  public:
-    ~ShaderBuilderUnkca0();
-    u8 pad[0x10];
-};
-
-class ShaderBuilderUnkcb0 {
-  public:
-    ~ShaderBuilderUnkcb0();
-    u8 pad[4];
-};
-
-struct StringBuffer {
-    char *data;
-    i32 length;
-    i32 pad[2];
-
-    const char *c_str() const {
-        return data;
-    }
-
-    i32 size() const {
-        return length;
-    }
-
-    void clear() {
-        length = 0;
-    }
-};
-
-class ShaderBuilderGen {
-  public:
-    virtual ~ShaderBuilderGen();
-    virtual void Vfn1();
-    virtual void Vfn2();
-    virtual void Vfn3();
-    virtual void Vfn4();
-    virtual void buildHeader(nushadermtldesc_s const *desc, PreInterpretor &interp);
-    // 0x006725e0, a second buildHeader(): its own name tells the two apart.
-    virtual void buildFilterHeader(ShaderMtlDescFilter const *filter, PreInterpretor &interp);
-
-    void buildShaderCode(ShaderMtlDescFilter const *filter, StringBuffer *a, StringBuffer *b);
-    void SetIncludeDirectories(char const *dirs);
-    void SetSaveDirectory(char const *dir);
-
-    char save_dir[0x100];     // 0x4
-    char include_dirs[0x104]; // 0x104
-    i32 f208;                 // 0x208
-    ShaderBuilderUnk20c m20c; // 0x20c
-    ShaderBuilderUnkca0 mca0; // 0xca0
-    ShaderBuilderUnkcb0 mcb0; // 0xcb0
-};
 
 struct PC_SHADER_PARAMETER_LOCAL {
     i16 register_index;
@@ -475,7 +409,7 @@ i32 Unk_0066be80_s::Get() {
 }
 
 ShaderBuilderGen::~ShaderBuilderGen() {
-    f208 = 0;
+    parsed_source = 0;
 }
 
 struct Unk_0066bf10_s : ShaderMtlDescFilter {
@@ -496,49 +430,23 @@ void Unk_0066bf40_s::Set(u8 v) {
 }
 
 void ShaderBuilderGen::SetIncludeDirectories(char const *dirs) {
-    strcpy(include_dirs, dirs);
+    strcpy(include_directories, dirs);
 }
 
 void ShaderBuilderGen::SetSaveDirectory(char const *dir) {
     strcpy(save_dir, dir);
 }
 
-struct ShaderBuilderFlagView {
-    char pad0[0xc6c];
-    char flag;
-    void SetFlag(char v);
-};
-
-struct ShaderBuilderSub {
-    void FUN_0066f3f0();
-};
-
-struct ShaderBuilderFwdView {
-    char pad0[0x20c];
-    ShaderBuilderSub sub;
-    void FUN_0066bfb0();
-};
-
-void ShaderBuilderFwdView::FUN_0066bfb0() {
-    sub.FUN_0066f3f0();
+void ShaderBuilderGen::SetProfile(i32 profile, i32 major, i32 minor) {
+    interp.SetTypeArgs(profile, major, minor);
 }
 
-struct UnkNameList {
-    void FUN_0066f440(const char *name, i32 value);
-};
-
-struct ShaderBuilderNameView {
-    char pad0[0x20c];
-    UnkNameList names;
-    void FUN_0066bfc0(const char *name, i32 value);
-};
-
-void ShaderBuilderNameView::FUN_0066bfc0(const char *name, i32 value) {
-    names.FUN_0066f440(name, value);
+void ShaderBuilderGen::FUN_0066bfc0(const char *name, i32 value) {
+    interp.FUN_0066f440(name, value);
 }
 
-void ShaderBuilderFlagView::SetFlag(char v) {
-    flag = v;
+void ShaderBuilderGen::SetForceMode(char force) {
+    interp.force_mode = force;
 }
 
 struct Unk_0066bfe0_s {
@@ -563,12 +471,13 @@ i32 Unk_0066bff0_s::Get() {
 
 void ShaderBuilderGen::buildHeader(nushadermtldesc_s const *desc, PreInterpretor &interp) {
     ShaderMtlDescFilter filter(desc, 0, 0, 0);
-    buildFilterHeader(&filter, interp);
+    buildHeader(&filter, interp);
 }
 
 void FUN_0066b860(char *shader);
 
-struct NuShaderObject {
+class NuShaderObject {
+  public:
     i32 unk_00;
     i32 refs; // 0x04
     u32 key;
@@ -598,34 +507,6 @@ struct Unk_0066c070_s {
     i32 value; // 0x0
     i32 Get();
 };
-struct Unk671b40VSA;
-struct VirtualStackAllocator;
-
-class Unk671b40Obj {
-  public:
-    Unk671b40Obj(Unk671b40VSA &a, int lang);
-    virtual ~Unk671b40Obj();
-};
-
-class HLSLShaderBuilder : public Unk671b40Obj {
-  public:
-    HLSLShaderBuilder(VirtualStackAllocator &a);
-    virtual void SetIncludeDirectories(const char *dirs);
-    virtual void SetSaveDirectory(const char *dir);
-    virtual void SetProfile(i32 profile, i32 major, i32 minor);
-    virtual void SetForceMode(i32 force);
-    void buildShaderCode(ShaderMtlDescFilter *filter, ShaderCompilerBufferAllocator *vertex, ShaderCompilerBufferAllocator *pixel);
-    bool compileInto(const char *source, i32 length);
-
-    u8 pad4[0x20c - 0x4];
-    UnkNameList names; // 0x20c
-    u8 padnames[0xc70 - 0x20c - sizeof(UnkNameList)];
-    i32 profile; // 0xc70
-    u8 padc74[0xcc0 - 0xc74];
-};
-
-HLSLShaderBuilder::HLSLShaderBuilder(VirtualStackAllocator &a) : Unk671b40Obj((Unk671b40VSA &)a, 0) {
-}
 
 i32 Unk_0066c070_s::Get() {
     return value >= 0;
@@ -752,20 +633,6 @@ void NuShaderObject::InitHLSL(const u32 *key, i32 index, const char *vertex_sour
                               i32 pixel_length, i32 version) {
     PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)this, key, index, vertex_source, vertex_length, pixel_source, pixel_length, version);
 }
-
-struct Unklb1x_694_f70Slot {
-    char pad0[0x5ac];
-    u32 flags;
-};
-
-struct Unklb1x_694_f70Mgr {
-    char pad0[0x16378c];
-    ShaderBuilderGen *gen;
-    StringBuffer b0;
-    StringBuffer b1;
-    bool Build(ShaderMtlDescFilter *filter, bool c, Unklb1x_694_f70Slot *slot, u32 key);
-    void AdaptDescriptor(struct AdaptDesc *desc, struct AdaptMaterial *material);
-};
 
 struct AdaptDesc {
     u32 flags; // 0x00
@@ -928,7 +795,8 @@ struct PC_SHADER_LAYER_WORD {
     u32 selectors;
 };
 
-struct ShaderManagerHLSL : ShaderManagerTemplate<NuShaderObject> {
+class ShaderManagerHLSL : public ShaderManagerTemplate<NuShaderObject> {
+  public:
     HLSLShaderBuilder *compiler;
     ShaderCompilerBufferAllocator a;
     ShaderCompilerBufferAllocator b;
@@ -959,7 +827,7 @@ void ShaderManagerHLSL::AdaptDescriptor(nushadermtldesc_s *shader_desc, numtl_s 
     }
     desc->flags &= 0xffbfffff;
     desc->layer_flags &= 0xfffdffff;
-    switch (compiler->profile) {
+    switch (compiler->interp.profile) {
         case 3:
             desc->flags &= 0xff77dffb;
             desc->layer_flags &= 0xe7fadffb;
@@ -1073,7 +941,7 @@ void ShaderManagerHLSL::AdaptDescriptor(nushadermtldesc_s *shader_desc, numtl_s 
             break;
         }
     }
-    if (*((char *)compiler + 0xc6c) != 0) {
+    if (compiler->interp.force_mode != 0) {
         desc->flags &= 0xfffffbd7;
         desc->layer_flags &= 0xfffffbd7;
     }
@@ -1094,7 +962,7 @@ bool ShaderManagerHLSL::CreateShader(ShaderMtlDescFilter *filter, bool c, NuShad
     // the text stays in ebp and is loaded before the first push.
     i32 pixel_length = b.GetLength();
     PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)slot, &key2, key, a.GetData(), a.GetLength(), b.GetData() != NULL ? b.GetData() : NULL,
-                             pixel_length, compiler->profile);
+                             pixel_length, compiler->interp.profile);
 
     struct Bits {
         u32 b0 : 1;
@@ -1138,8 +1006,8 @@ ShaderManagerHLSL::ShaderManagerHLSL(VirtualStackAllocator &allocator) : a(0x100
     compiler->SetIncludeDirectories("./shaders;../nu2api/shaderBuilder;C:\\projects\\nu2api\\shaderBuilder");
     compiler->compileInto(g_unk0093c2a0.part1, sizeof(g_unk0093c2a0));
     compiler->SetProfile(PCDeviceHardwareVertexProcessingPC, 8, 2);
-    compiler->names.FUN_0066f440("skinMatrix", 8);
-    compiler->names.FUN_0066f440("blendShapes", 8);
+    compiler->interp.FUN_0066f440("skinMatrix", 8);
+    compiler->interp.FUN_0066f440("blendShapes", 8);
     compiler->SetForceMode(g_unk009cc4c8);
 }
 
@@ -1200,7 +1068,7 @@ void ShaderManagerHLSL::BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, cons
         shader = (NuShaderObject *)((Unk00692f20Mgr *)this)->Alloc(&index);
     }
     PCShaderObjectInitHLSLPc((NUSHADEROBJECT *)shader, &key, index, vertex_text, vertex_length, pixel_text, pixel_length,
-                             compiler->profile);
+                             compiler->interp.profile);
 }
 
 struct ShaderUniformEntry {
@@ -1231,7 +1099,7 @@ void NuMtxTranspose(numtx_s *out, numtx_s *in);
 
 void ShaderManagerHLSL::FUN_0066cae0(u32 idx, f32 *data) {
     ShaderUniformEntry *uniform = &((ShaderUniformEntry *)ShaderUniformRecords)[idx];
-    if (compiler->profile != 4) {
+    if (compiler->interp.profile != 4) {
         if (uniform->mode != 0 || FUN_0066a6a0() == NULL) {
             if (uniform->count <= 4) {
                 memcpy(uniform->data, data, uniform->count * 16);
@@ -1272,7 +1140,7 @@ void ShaderManagerHLSL::FUN_0066cae0(u32 idx, f32 *data) {
 void ShaderManagerHLSL::FUN_0066cc10(u32 idx, u32 off, f32 *data) {
     ShaderUniformEntry *e = &((ShaderUniformEntry *)ShaderUniformRecords)[idx];
     f32 tmp[16];
-    if (compiler->profile != 4) {
+    if (compiler->interp.profile != 4) {
         if (e->mode != 0 || FUN_0066a6a0() == 0) {
             if (e->count <= 4) {
                 memcpy(e->data, data, e->count << 4);
@@ -1311,7 +1179,7 @@ void ShaderManagerHLSL::FUN_0066cc10(u32 idx, u32 off, f32 *data) {
 void ShaderManagerHLSL::FUN_0066cd60(u32 idx, u32 first, i32 count, f32 *data) {
     ShaderUniformEntry *e = &((ShaderUniformEntry *)ShaderUniformRecords)[idx];
     f32 tmp[16][16];
-    if (compiler->profile != 4) {
+    if (compiler->interp.profile != 4) {
         if (e->mode != 0 || FUN_0066a6a0() == 0) {
             if (e->count <= 4) {
                 memcpy(e->data, data, e->count << 4);
@@ -1354,7 +1222,7 @@ void ShaderManagerHLSL::FUN_0066cd60(u32 idx, u32 first, i32 count, f32 *data) {
 
 void ShaderManagerHLSL::FUN_0066cf20(u32 idx, u32 first, i32 count, f32 *data) {
     ShaderUniformEntry *e = &((ShaderUniformEntry *)ShaderUniformRecords)[idx];
-    if (compiler->profile != 4) {
+    if (compiler->interp.profile != 4) {
         if (e->mode != 0 || FUN_0066a6a0() == 0) {
             if (e->count <= 4) {
                 memcpy(e->data, data, e->count << 4);

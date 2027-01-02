@@ -260,6 +260,9 @@ enum FADETYPE_VALUE {
     FADE_TYPE_WIPE = 1,
     FADE_TYPE_STILL_WIPE = 2,
     FADE_TYPE_STILL = 3,
+    FADE_TYPE_SPIN_WIPE = 4,
+    FADE_TYPE_CROSS = 5,
+    FADE_TYPE_BLACK_CROSS = 6,
 };
 
 struct FADEINFO_s;
@@ -1089,7 +1092,9 @@ class FadeBase {
 
     FadeBase();
 
-    virtual ~FadeBase();
+    virtual ~FadeBase() {
+    }
+
     virtual void Init(FADEINFO_s *info) = 0;
     virtual void InitFade() = 0;
     virtual void UpdateFade() = 0;

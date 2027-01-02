@@ -40,7 +40,9 @@ void NuEdgeAAFilterGen::initTextureResources(i32 width, i32 height) {
 void NuEdgeAAFilterGen::destroyTextureResources() {
 }
 
-void Unk_006d9a00(void) {
+extern u8 g_unk009737b0[];
+
+void NuEdgeAAFilterGen::render() {
 }
 
 static i32 FUN_006d9a10(i32 n, const i16 *p) {

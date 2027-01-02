@@ -3395,7 +3395,7 @@ struct EPISODEDATA_s;
 struct GIZAIMESSAGESYS_s;
 struct VUFNT;
 
-class SfxThingManager {
+class GameThingManager {
   public:
     void Unk_0064e120();
 };
@@ -3454,7 +3454,7 @@ extern CHEATENTRY_s g_unk0090a2a8[];
 extern char *g_unk00909cc8[0x19];
 extern ACTIONINFO_s *g_unk00917eb8;
 extern char g_unk00917ec0[];
-extern SfxThingManager *g_sfxThingManager;
+extern GameThingManager *g_sfxThingManager;
 extern VUFNT *SmartTextFont;
 extern VUFNT *g_unk00ad8388;
 

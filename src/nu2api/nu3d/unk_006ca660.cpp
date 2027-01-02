@@ -3581,30 +3581,17 @@ struct NUATTACH_s : PC_EFFECT_SURFACE {
     void Unk006bf090();                                 // release
 };
 
-struct NuPostFilterGen {
-    virtual ~NuPostFilterGen() {
-    }
+#include "nupostfilter_gen_unk.h"
 
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void initTextureResources(i32 width, i32 height);
-    virtual void destroyTextureResources();
-    virtual void render();
-    virtual void reset();
-    virtual void resetAll();
-    virtual bool isEnabled();
-
-    bool enabled; // 0x04
-    i32 program;  // 0x08
-};
-
-struct NuMainFilterGen : NuPostFilterGen {
+class NuMainFilterGen : public NuPostFilter {
+  public:
     NuMainFilterGen();
     virtual void initTextureResources(i32 width, i32 height);
     virtual void destroyTextureResources();
     virtual void reset();
     virtual bool isEnabled();
 
+    i32 program; // 0x08
     u8 pad0c[0x58 - 0xc];
     i32 active_filter_count; // 0x58
     u8 pad5c[0x70 - 0x5c];
@@ -3612,7 +3599,8 @@ struct NuMainFilterGen : NuPostFilterGen {
     u8 pad74[0x134 - 0x74];
 };
 
-struct NuMainFilter : NuMainFilterGen {
+class NuMainFilter : public NuMainFilterGen {
+  public:
     NuMainFilter();
     virtual void initResources();
     virtual void destroyResources();
@@ -3871,14 +3859,6 @@ static void PCGraphicsBindStageTexture(u32 stage, StageTexView *texture) {
     }
 }
 
-struct Unk006f3b60Base {
-    virtual void Unk0();
-    ~Unk006f3b60Base();
-};
-
-Unk006f3b60Base::~Unk006f3b60Base() {
-}
-
 void NuMainFilter::initTextureResources(i32 width, i32 height) {
     if (g_unk00920825) {
         NuMainFilterGen::initTextureResources(width, height);
@@ -3893,14 +3873,17 @@ void NuMainFilter::destroyTextureResources() {
     attachment.Unk006bf090();
 }
 
-struct NuMotionAccumFilterGen : NuPostFilterGen {
+class NuMotionAccumFilterGen : public NuPostFilter {
+  public:
     virtual void initTextureResources(i32 width, i32 height);
     virtual void destroyTextureResources();
 
+    i32 program;                         // 0x08
     nueffecttex_s *accumulation_texture; // 0x0c
 };
 
-struct NuMotionAccumFilter : NuMotionAccumFilterGen {
+class NuMotionAccumFilter : public NuMotionAccumFilterGen {
+  public:
     virtual void initTextureResources(i32 width, i32 height);
     virtual void render();
 
@@ -3908,21 +3891,29 @@ struct NuMotionAccumFilter : NuMotionAccumFilterGen {
     nueffecttex_s *texture; // 0xac
 };
 
-struct NuProcessColourFilterGen : NuPostFilterGen {
+class NuProcessColourFilterGen : public NuPostFilter {
+  public:
     NuProcessColourFilterGen();
     virtual void initResources();
     virtual void destroyResources();
     virtual void initTextureResources(i32 width, i32 height);
     virtual void destroyTextureResources();
     virtual void render();
+
+    i32 program; // 0x08
 };
 
-struct NuProcessColourFilter : NuProcessColourFilterGen {
+class NuProcessColourFilter : public NuProcessColourFilterGen {
+  public:
     NuProcessColourFilter();
     virtual void initResources();
     virtual void initTextureResources(i32 width, i32 height);
     virtual void destroyTextureResources();
     virtual void render();
+
+    f32 *data; // 0x0c
+    u8 pad10[8];
+    u32 reg; // 0x18
 };
 
 extern u8 g_pc_surface_registry_init;
@@ -3958,16 +3949,20 @@ PC_EFFECT_SURFACE::~PC_EFFECT_SURFACE() {
 NuProcessColourFilter::NuProcessColourFilter() {
 }
 
-struct NuSSAOFilterGen : NuPostFilterGen {
+class NuSSAOFilterGen : public NuPostFilter {
+  public:
     NuSSAOFilterGen();
     virtual void initResources();
     virtual void destroyResources();
     virtual void initTextureResources(i32 width, i32 height);
     virtual void destroyTextureResources();
     virtual void render();
+
+    i32 program; // 0x08
 };
 
-struct NuSSAOFilter : NuSSAOFilterGen {
+class NuSSAOFilter : public NuSSAOFilterGen {
+  public:
     NuSSAOFilter();
     ~NuSSAOFilter();
     virtual void initResources();
@@ -4236,11 +4231,25 @@ struct Unk6f3d80Fx {
     u32 flags;
 };
 
-struct Unk6ca7b0Obj {
-    void FUN_006ca7b0();
-    char pad0[8];
-    void **pair;
-    char name[1];
+class NuEdgeAAFilterGen : public NuPostFilter {
+  public:
+    virtual void initResources();
+    virtual void destroyResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void render();
+
+    i32 program; // 0x08
+};
+
+class NuEdgeAAFilter : public NuEdgeAAFilterGen {
+  public:
+    virtual void initResources();
+    virtual void initTextureResources(i32 width, i32 height);
+    virtual void destroyTextureResources();
+    virtual void render();
+
+    PC_EFFECT_SURFACE attachment; // 0x0c
 };
 
 class CD3DCoreB {
@@ -4324,16 +4333,16 @@ static __forceinline void BindStageChecked6f7080(u32 stage, StageTexView *textur
     }
 }
 
-void Unk6ca7b0Obj::FUN_006ca7b0() {
+void NuEdgeAAFilter::render() {
     Unk6ca7b0Tex *tex = g_unk009cc3bc;
     f32 c[8];
-    ((CD3DCoreB *)&PCDeviceBackend)->FUN_00523540(name, 2);
+    ((CD3DCoreB *)&PCDeviceBackend)->FUN_00523540((char *)&attachment, 2);
     PCDeviceSetRenderState(0x16, 1);
     PCDeviceSetRenderState(0xf, 0);
     PCDeviceSetRenderState(0x1b, 0);
     PCDeviceSetRenderState(7, 0);
     PCDeviceSetRenderState(0x34, 0);
-    FUN_006bdb60(pair);
+    FUN_006bdb60((void **)program);
     {
         i32 w = 0;
         i32 h = 0;
@@ -6726,12 +6735,6 @@ struct RtView;
 struct D3DSurfaceHolder;
 struct nushaderprogram_s;
 
-struct NuPostFilter {
-    static void copy(nueffecttex_s *a0, i32 a1, nueffecttex_s *a2, i32 a3, nushaderprogram_s *a4, nueffecttex_s *a5);
-    static void blurSM1(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
-                        nushaderprogram_s *program);
-};
-
 struct Unk006f4a80Tex {
     char pad0[4];
     u16 width;
@@ -6988,17 +6991,20 @@ struct EffectTexFlagsView {
     i32 flags; // 0x20
 };
 
-struct NuDeferredFilterGen : NuPostFilterGen {
+class NuDeferredFilterGen : public NuPostFilter {
+  public:
     virtual void initResources();
     virtual void destroyResources();
     virtual void initTextureResources(i32 width, i32 height);
 
+    i32 program; // 0x08
     u8 pad0c[0x20 - 0xc];
     nueffecttex_s *tex20[2];      // 0x20
     EffectTexFlagsView *tex28[2]; // 0x28
 };
 
-struct NuDeferredFilter : NuDeferredFilterGen {
+class NuDeferredFilter : public NuDeferredFilterGen {
+  public:
     virtual void initTextureResources(i32 width, i32 height);
 };
 
@@ -7953,6 +7959,18 @@ void NuPostFilter::copy(nueffecttex_s *a0, i32 a1, nueffecttex_s *a2, i32 a3, nu
     }
 }
 
+void Unk006d7af0(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
+                 nushaderprogram_s *program); // shader model 2 path
+
+void NuPostFilter::blur7x7(nueffecttex_s *src, i32 src_level, nueffecttex_s *dst, i32 dst_level, i32 a, i32 b, bool c, f32 scale,
+                           nushaderprogram_s *program) {
+    if (PCDeviceHardwareVertexProcessingPC >= 2) {
+        Unk006d7af0(src, src_level, dst, dst_level, a, b, c, scale, program);
+    } else {
+        blurSM1(src, src_level, dst, dst_level, a, b, c, scale, blurSM1Program);
+    }
+}
+
 struct Unklb1x_6f9_820Obj {
     char pad0[0x50];
     void **items; // 0x50
@@ -7963,8 +7981,11 @@ struct CD3DCoreStretch2 {
     void FUN_00525400(struct GRAPHICS_RENDER_TEXTURE *texture);
 };
 
-struct NuSpeedBlurFilterGen : NuPostFilterGen {
+class NuSpeedBlurFilterGen : public NuPostFilter {
+  public:
     NUVEC4 computeBlurVec();
+
+    i32 program; // 0x08
 };
 
 struct Unk6f87d0Cam {
@@ -7972,7 +7993,8 @@ struct Unk6f87d0Cam {
     f32 scale; // 0x88
 };
 
-struct NuSpeedBlurFilter : NuSpeedBlurFilterGen {
+class NuSpeedBlurFilter : public NuSpeedBlurFilterGen {
+  public:
     virtual void render();
     char pad0c[0x18 - 0xc];
     Unk6f87d0Cam *cam; // 0x18
@@ -8026,23 +8048,14 @@ struct CD3DCoreStretch2B {
     void FUN_00525220();
 };
 
-struct Unk6d0760Obj {
-    void FUN_006d0760();
-    char pad0[8];
-    void **pair; // 0x08
-    f32 *data;   // 0x0c
-    char pad10[8];
-    u32 reg; // 0x18
-};
-
-void Unk6d0760Obj::FUN_006d0760() {
+void NuProcessColourFilter::render() {
     i32 mode = g_unk029ddd10;
     PCDeviceSetRenderState(0x16, 1);
     PCDeviceSetRenderState(0xf, 0);
     PCDeviceSetRenderState(0x1b, 0);
     PCDeviceSetRenderState(7, 0);
     PCDeviceSetRenderState(0x34, 0);
-    FUN_006bdb60(pair);
+    FUN_006bdb60((void **)program);
     PCDeviceSetPixelShaderConstantsF(reg, data, 1);
     PCDeviceSetPixelShaderConstantsF(reg + 1, data + 4, 1);
     ((CD3DCoreStretch2B *)&PCDeviceBackend)->FUN_00525400(g_unk029ddcfc);

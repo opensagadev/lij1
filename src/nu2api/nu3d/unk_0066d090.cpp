@@ -17,23 +17,13 @@ extern u32 CRC16TablePC[256];
 // Constructed at start-up to fill the table.
 CRC16 g_unk00ad5d10;
 
-class ShaderBuilderGen {
-  public:
-    virtual ~ShaderBuilderGen();
-    ShaderBuilderGen *ScalarDelete(u32 flags);
-};
-
-class Unklb1x_695_a70Gen {
-  public:
-    ~Unklb1x_695_a70Gen();
-    Unklb1x_695_a70Gen *ScalarDelete(u32 flags);
-};
 struct Obj0066bc60;
 
 void FUN_0066bc60(Obj0066bc60 *o) throw();
 
 // The vector iterators construct and destroy these with 0x694b70/0x694b80.
-struct NuShaderObject {
+class NuShaderObject {
+  public:
     i32 state;
     i32 refs;
     u32 key;
@@ -85,89 +75,8 @@ inline i32 NuShaderObject::GetMarker() {
 inline u32 *NuShaderObject::GetKeyAddress() {
     return NuShaderObjectGetKeyAddress(this);
 }
-struct Unk671b40VSA;
-
-class Unk671b40Obj {
-  public:
-    Unk671b40Obj(Unk671b40VSA &a, int lang);
-    virtual ~Unk671b40Obj();
-};
-
-struct UnkNameList {
-    char pad0[0xa34];
-    void FUN_0066f440(const char *name, i32 value);
-};
-
-inline void *operator new(size_t size, VirtualStackAllocator &a, i32 = 0) throw() {
-    return a.Alloc(size);
-}
-
-class HLSLShaderBuilder : public Unk671b40Obj {
-  public:
-    HLSLShaderBuilder(VirtualStackAllocator &a) : Unk671b40Obj((Unk671b40VSA &)a, 0) {
-    }
-
-    virtual void SetIncludeDirectories(const char *dirs);
-    virtual void SetSaveDirectory(const char *dir);
-    virtual void SetProfile(i32 profile, i32 major, i32 minor);
-    virtual void SetForceMode(i32 force);
-
-    char pad04[0x20c - 4];
-    UnkNameList dictionary;
-    char padc40[0xc70 - 0x20c - 0xa34];
-    i32 profile;
-    char padc74[0xcc0 - 0xc74];
-};
-
-struct ShaderBuildView {
-    bool compileInto(void *a, void *b);
-};
 
 extern i32 PCDeviceHardwareVertexProcessingPC;
-
-class Unklb1x00695120Table {
-  public:
-    NuShaderObject slots[1000];
-    i32 current;
-    i32 f163788;
-
-    Unklb1x00695120Table() {
-        f163788 = 0;
-        current = -1;
-        slots[0].AddRef();
-    }
-
-    virtual ~Unklb1x00695120Table() {
-    }
-};
-
-// from saga-pc nu3d/ShaderObjectKey.h: two words of the shader material
-// description from layer_flags on, passed by value.
-struct PC_SHADER_LAYER_WORD {
-    u32 flags;
-    u32 selectors;
-};
-
-struct ShaderManagerHLSL : Unklb1x00695120Table {
-    HLSLShaderBuilder *compiler;
-    ShaderCompilerBufferAllocator a;
-    ShaderCompilerBufferAllocator b;
-    ShaderManagerHLSL(VirtualStackAllocator &allocator);
-    ~ShaderManagerHLSL();
-    void BuildPrecompiledShader(PC_SHADER_LAYER_WORD layers, const char *vertex_text, i32 vertex_length, const char *pixel_text,
-                                i32 pixel_length);
-};
-
-struct Unk66ca30Mgr {
-    char pad0[4];
-    NuShaderObject slots[1000];
-    char pad1[0x16378c - 4 - 1000 * 0x5b0];
-    char *dev;
-    void FUN_0066cae0(u32 idx, f32 *data);
-    void FUN_0066cc10(u32 idx, u32 off, f32 *data);
-    void FUN_0066cd60(u32 idx, u32 first, i32 count, f32 *data);
-    void FUN_0066cf20(u32 idx, u32 first, i32 count, f32 *data);
-};
 
 struct Unklb1x00692f20Mgr {
     char pad0[4];
@@ -481,11 +390,8 @@ struct Unklb1x00695d50Src {
     f32 a[4];
 };
 
-extern f32 g_clampMax_839ec4;
-extern f64 g_clampLimit_839ec8;
-
 static inline f32 ClampF32(f32 x) {
-    return x < 0.0f ? 0.0f : (x > g_clampLimit_839ec8 ? g_clampMax_839ec4 : x);
+    return x < 0.0f ? 0.0f : (x > 15.96875 ? 15.96875f : x);
 }
 
 i32 Unk_0066d340(i32 a) {

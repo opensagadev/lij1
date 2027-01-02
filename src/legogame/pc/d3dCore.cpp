@@ -1941,7 +1941,10 @@ extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_forma
 void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, void **resource, HANDLE *shared_handle);
 void Unk_005295e0(i32 a, i32 b, i32 c, i32 d, Unk_VtObj2 *o);
 extern "C" i32 PCDeviceUnlockIndexBuffer(Unk_VtObj *o);
-extern const u16 g_unk00832fe0[36];
+// The triangles of a box, two for each face.
+static const u16 g_unk00832fe0[36] = {
+    0, 1, 2, 2, 3, 0, 3, 2, 6, 6, 7, 3, 7, 6, 5, 5, 4, 7, 4, 5, 1, 1, 0, 4, 1, 5, 6, 6, 2, 1, 4, 0, 3, 3, 7, 4,
+};
 
 // from lb1 batman/pc/d3dCore.cpp
 void CD3DCore::FUN_00524420() {

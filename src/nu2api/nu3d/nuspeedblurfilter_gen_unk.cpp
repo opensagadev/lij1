@@ -15,27 +15,10 @@ void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 a,
 
 void PCGraphicsDestroyRenderTexture(nueffecttex_s *tex); // releases the effect texture
 
-struct NuPostFilterGen {
-    NuPostFilterGen() : enabled(false) {
-    }
+#include "nupostfilter_gen_unk.h"
 
-    virtual ~NuPostFilterGen() {
-    }
-
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void initTextureResources(i32 width, i32 height);
-    virtual void destroyTextureResources();
-    virtual void render();
-    virtual void reset();
-    virtual void resetAll();
-    virtual bool isEnabled();
-
-    bool enabled; // 0x04
-    i32 program;  // 0x08
-};
-
-struct NuSpeedBlurFilterGen : NuPostFilterGen {
+class NuSpeedBlurFilterGen : public NuPostFilter {
+  public:
     NuSpeedBlurFilterGen();
     virtual void initResources();
     virtual void destroyResources();
@@ -43,6 +26,7 @@ struct NuSpeedBlurFilterGen : NuPostFilterGen {
     virtual void destroyTextureResources();
     virtual void render();
 
+    i32 program; // 0x08
     u8 pad0c[0x14 - 0xc];
     nueffecttex_s *texture;     // 0x14
     struct NuSpeedBlurCam *cam; // 0x18
@@ -55,7 +39,7 @@ NuSpeedBlurFilterGen::NuSpeedBlurFilterGen() {
 void NuSpeedBlurFilterGen::initResources() {
 }
 
-void Unk_006d9460(void) {
+void NuSpeedBlurFilterGen::destroyResources() {
 }
 
 void NuSpeedBlurFilterGen::initTextureResources(i32 width, i32 height) {
