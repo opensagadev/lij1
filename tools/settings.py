@@ -18,7 +18,7 @@ REPOSITORY = "opensagadev/lij1"
 COMPILER = "vc8-sp1"
 
 # what it was built with: names in tools/decomp-tools/vc8/toolchain.json. The ones we compile go into src/lib/
-LIBRARIES = ["libogg-1.1.3", "libvorbis-1.2.0", "dxsdk-aug2007"]
+LIBRARIES = ["libogg-1.1.3", "libvorbis-1.2.0", "dxsdk-aug2007", "d3dx9"]
 
 # the address ranges of the game's own code. What lies outside is not counted
 CODE = [(0x00401000, 0x007126aa), (0x007518f2, 0x0081d000)]
