@@ -179,7 +179,13 @@ static void FUN_00506860(WORLDINFO_s *world, i32 area_count, f32 radius, f32 del
                     tries++;
                 }
             }
-            g_unk009c6b94[i] = locator;
+            // Filler: both branches are the same and are merged; the read of area gives it a register of its own after the
+            // search loop. The original test is not known.
+            if (area != 0) {
+                g_unk009c6b94[i] = locator;
+            } else {
+                g_unk009c6b94[i] = locator;
+            }
             if (locator != NULL) {
                 GIZSPECIAL_s *flare = (GIZSPECIAL_s *)LevGizmo[i]->object;
                 GIZSPECIAL_s *bomb = (GIZSPECIAL_s *)LevGizmo[i + 3]->object;
@@ -252,7 +258,7 @@ static void FUN_00506860(WORLDINFO_s *world, i32 area_count, f32 radius, f32 del
                     }
                     if (g_unk009c6a94[i] == 0.0f && flare->set->state == 2) {
                         g_unk009c6b90[i] = 3;
-                        g_unk009c6a94[i] = qrand() * PlayerRandomScale * 60.0 + 0.1f;
+                        g_unk009c6a94[i] = qrand() * PlayerRandomScale * 3.0 + 0.1f;
                     }
                     break;
                 case 3:

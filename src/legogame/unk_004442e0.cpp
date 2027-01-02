@@ -6423,6 +6423,77 @@ void GameAISysReset(AISYS_s *system) {
     g_unk0090d678 = g_unk0090d674 = -1;
 }
 
+extern f32 g_unk0090d508;
+i32 NuCameraClipTestSphere(nuvec_s *pos, f32 radius, numtx_s *mtx);
+void ClearSpecialMove(GameObject_s *o);
+i32 FUN_00630d10(GameObject_s *obj, nuvec_s *pos);
+void InitSurfaceInfo(GameObject_s *obj);
+i32 SetObjOnSurface(GameObject_s *o_, i32 mode);
+void Player_ClearContext(GameObject_s *object, i32 mode);
+void Player_ResetContexts(GameObject_s *object);
+
+// from lb1 batman/gameai_unk.cpp
+i32 FUN_00447e80(GameObject_s *object, AIPATHNODE_s *node, i32 tightrope, i32 (*callback)(GameObject_s *)) {
+    i32 i;
+    if (object->b9db == 0x58) {
+        return 0;
+    }
+    for (i = 0; i < node->connection_count; i++) {
+        AIPATHCNX_s *connection = node->connections[i];
+        if ((connection->traversal_flags[0] & 0x4000) != 0 || (connection->traversal_flags[1] & 0x4000) != 0) {
+            return 0;
+        }
+    }
+    if ((object->flags1f8 & 0x400) != 0) {
+        return 0;
+    }
+    if ((((struct AIPATHINFO_s *)&object->path)->flags & 1) == 0) {
+        return 0;
+    }
+    if (!(object->off_screen_timer >= g_unk0090d508)) {
+        if (object->b254 != 0 || object->tag_disabled || !(drop_back_in_timer > 0.0f)) {
+            return 0;
+        }
+    }
+    nuvec_s position = node->position;
+    f32 *height = &object->height;
+    position.y += *height;
+    if (NuCameraClipTestSphere(&position, *height, &numtx_identity) != 0) {
+        if (callback != NULL && callback(object) != 0) {
+            ClearSpecialMove(object);
+            return 1;
+        }
+        if (tightrope != 0) {
+            if (FUN_00630d10(object, &node->position) != 0) {
+                object->f15d4 = 0.0f;
+                object->b15ca = 0;
+                object->b15cb = 0;
+                object->path_update_flag = 0;
+                return 1;
+            }
+        } else {
+            object->ai_owner->position = node->position;
+            object->v98 = object->ai_owner->position;
+            object->v80 = object->ai_owner->position;
+            plr_lastpos = object->v80;
+            object->v8c = object->v80;
+            object->velocity = v000;
+            InitSurfaceInfo(object);
+            SetObjOnSurface(object, 0);
+            object->f15d4 = 0.0f;
+            object->b15ca = 0;
+            object->b15cb = 0;
+            object->path_update_flag = 0;
+            if (object->p1158 == NULL) {
+                Player_ClearContext(object, 0);
+                Player_ResetContexts(object);
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
 struct TeleportNodeView {
     u8 pad0[4];
     nuvec_s position; // 0x04

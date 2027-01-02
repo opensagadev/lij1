@@ -1631,8 +1631,10 @@ i32 GizObstacles_BoltHit(void *world, void *set_ptr, GameObject_s *attacker, nuv
             if (!obstacle->visible || !obstacle->active || obstacle->b18) {
                 continue;
             }
-            if (maximum->x < obstacle->v28.x - obstacle->f6c || minimum->x > obstacle->v28.x + obstacle->f6c ||
-                maximum->z < obstacle->v28.z - obstacle->f6c || minimum->z > obstacle->f6c + obstacle->v28.z ||
+            nuvec_s *centre = &obstacle->v28;
+            f32 z = obstacle->v28.z;
+            if (maximum->x < obstacle->v28.x - obstacle->f6c || minimum->x > centre->x + obstacle->f6c ||
+                maximum->z < obstacle->v28.z - obstacle->f6c || minimum->z > z + obstacle->f6c ||
                 maximum->y < obstacle->v28.y - obstacle->f6c || minimum->y > obstacle->v28.y + obstacle->f6c) {
                 continue;
             }

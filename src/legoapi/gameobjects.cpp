@@ -516,6 +516,93 @@ void GameObjectToCameraDistances() {
     }
 }
 
+struct CharConfig5afe30 {
+    u8 pad0[0x195];
+    i8 shield_locator;    // 0x195
+    u8 pad196;            // 0x196
+    i8 collision_locator; // 0x197
+};
+
+struct CHARACTERMODEL_s {
+    i16 model_id;                   // 0x00
+    u8 flags;                       // 0x02
+    u8 load_state;                  // 0x03
+    struct NUHGOBJ_EVAL *hierarchy; // 0x04
+    void **animation_configs;       // 0x08
+    void **animations;              // 0x0c
+    void **model_data_c;            // 0x10
+    void *points_of_interest[20];   // 0x14
+};
+
+extern f32 FRAMETIME;
+
+// from lb1 batman/unk_005be590.cpp
+extern "C" void GameObjectOrigin(struct gameobject_s *object_) {
+    GameObject_s *object = (GameObject_s *)object_;
+    i32 locator;
+    object->flags1f8 |= 0x100;
+    if (object->b151d > 0 && (locator = ((CharConfig5afe30 *)object->p54->game_character)->collision_locator) != -1 &&
+        object->p50 != NULL && object->p50->points_of_interest[locator] != NULL) {
+        if (object->flags128c & 0x10) {
+            object->collision_position.x = object->locator_matrices[locator].m30 + object->previous_velocity.x * FRAMETIME;
+            object->collision_position.y = object->locator_matrices[locator].m31 + object->previous_velocity.y * FRAMETIME +
+                                           (object->bottom1488 + object->top148c) * object->scale * 0.5f;
+            object->collision_position.z = object->locator_matrices[locator].m32 + object->previous_velocity.z * FRAMETIME;
+        } else {
+            object->collision_position.x = 0.0f;
+            object->collision_position.y = -object->bottom1488;
+            object->collision_position.z = 0.0f;
+            NuVecMtxRotate(&object->collision_position, &object->collision_position, &object->world);
+            NuVecAdd(&object->collision_position, &object->collision_position, &object->position);
+        }
+        object->collision_position.x += object->previous_velocity.x * FRAMETIME;
+        object->collision_position.y += object->previous_velocity.y * FRAMETIME;
+        object->collision_position.z += object->previous_velocity.z * FRAMETIME;
+    } else if (object->b151d > 0 && object->f1198 == 1.0f && ((CharConfig5afe30 *)object->p54->game_character)->shield_locator != -1 &&
+               object->p50->points_of_interest[((CharConfig5afe30 *)object->p54->game_character)->shield_locator] != NULL &&
+               object->b258 != 0) {
+        object->collision_position =
+            *(nuvec_s *)&object->locator_matrices[((CharConfig5afe30 *)object->p54->game_character)->shield_locator].m30;
+    } else {
+        object->flags1f8 ^= 0x100;
+        object->collision_position.x = object->position.x + object->previous_velocity.x * FRAMETIME;
+        object->collision_position.y =
+            object->position.y + object->previous_velocity.y * FRAMETIME + (object->bottom1488 + object->top148c) * object->scale * 0.5f;
+        object->collision_position.z = object->position.z + object->previous_velocity.z * FRAMETIME;
+    }
+    object->collision_min.x = object->collision_position.x - object->radius;
+    object->collision_max.x = object->radius + object->collision_position.x;
+    object->collision_min.z = object->collision_position.z - object->radius;
+    object->collision_max.z = object->radius + object->collision_position.z;
+    f32 bottom = ((GameObject_s *)object_)->collision_position.y - object->height;
+    object->collision_min.y = bottom;
+    f32 top = object->height + object->collision_position.y;
+    object->collision_max.y = top;
+    object->upper_position.x = object->position.x + object->previous_velocity.x * FRAMETIME;
+    object->upper_position.y = top;
+    object->upper_position.z = object->position.z + object->previous_velocity.z * FRAMETIME;
+    object->lower_position.x = object->position.x + object->previous_velocity.x * FRAMETIME;
+    object->lower_position.y = bottom;
+    object->lower_position.z = object->position.z + object->previous_velocity.z * FRAMETIME;
+    object->collision_origin.x = object->position.x + object->previous_velocity.x * FRAMETIME;
+    object->collision_origin.y = bottom + object->previous_velocity.y * FRAMETIME;
+    object->collision_origin.z = object->position.z + object->previous_velocity.z * FRAMETIME;
+    object->v3dc = object->collision_origin;
+    u64 flags = CInfo[object->b9db].flags;
+    if (flags & 0x2000000000) {
+        object->v3dc.y = object->external_force.y;
+    } else if ((flags & 0x80000) && !(object->context_variant_flags & 0x1000)) {
+        object->v3dc.y += (f32)(top - bottom);
+    } else if (flags & 0x100000) {
+        object->v3dc = object->position;
+    } else {
+        object->v3dc.y = object->v3dc.y - object->terrain_origin_floor_offset;
+        if (object->v3dc.y < object->f21c && object->f21c < object->collision_origin.y + object->scaled_height) {
+            object->v3dc.y = object->f21c;
+        }
+    }
+}
+
 struct GAMECHARACTERDATA_s;
 struct CHARACTERMODEL_s;
 struct CHARLAYER_s;

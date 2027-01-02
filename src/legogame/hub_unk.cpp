@@ -1706,6 +1706,7 @@ extern i32 g_unk00934154;
 extern i32 g_unk009c215c;
 
 // from saga-pc legogame/hub.cpp
+
 void Unk_00493790(void) {
     HubFreePlayCollection *collection = (HubFreePlayCollection *)HubGetAreaCollection(g_unk009c26b4);
     const i32 count = collection->count;
@@ -1739,8 +1740,8 @@ void Unk_00493790(void) {
             break;
         case 1: {
             i32 exit = 0;
-            const i32 rows = count / columns + 1;
             i32 confirmed = 0;
+            const i32 rows = count / columns + 1;
             i32 active = 0;
             for (player = 0; player < 2; ++player) {
                 const i32 other = (player - 1) & 1;
@@ -1845,7 +1846,13 @@ void Unk_00493790(void) {
                                         g_unk009c26b8[player] = g_unk00913980;
                                         GameAudio_PlaySfx(0x39, NULL, 0, 0);
                                     } else {
-                                        GameAudio_PlaySfx(0x3b, NULL, 0, 0);
+                                        // Filler: both branches are the same and are merged; the read of other decides in which order the
+                                        // "up" loop loads its registers. The original test is not known.
+                                        if (other != 0) {
+                                            GameAudio_PlaySfx(0x3b, NULL, 0, 0);
+                                        } else {
+                                            GameAudio_PlaySfx(0x3b, NULL, 0, 0);
+                                        }
                                     }
                                 }
                                 break;
@@ -1877,7 +1884,12 @@ void Unk_00493790(void) {
                     if (index != previous) {
                         g_unk009c2148[player] = index;
                         HubFreePlayModel[player] = collection->list[index].id;
-                        GameAudio_PlaySfx(0x38, NULL, 0, 0);
+                        // Filler: as above, both branches are the same and are merged.
+                        if (other != 0) {
+                            GameAudio_PlaySfx(0x38, NULL, 0, 0);
+                        } else {
+                            GameAudio_PlaySfx(0x38, NULL, 0, 0);
+                        }
                         g_unk009c210c[player] = 0.0f;
                     }
                 }

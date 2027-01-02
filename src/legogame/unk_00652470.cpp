@@ -594,6 +594,44 @@ void WorldMapBase::DrawLocations(i32 interactive, f32 opacity) {
     depth -= 0.001f;
 }
 
+void WorldMapBase::GetScreenCorners(VuVec *corners) {
+    VuVec box[2];
+    VuVec &origin = box[0];
+    box[0].x = 0.0f;
+    origin.y = 0.0f;
+    origin.z = 0.0f;
+    origin.w = 1.0f;
+    box[1].x = 1.0f;
+    box[1].y = 1.0f;
+    box[1].z = 0.0f;
+    box[1].w = 1.0f;
+    WorldToScreen(&origin);
+    WorldToScreen(&box[1]);
+    f32 aspect = PcInputAspectRatio();
+    origin.x *= aspect;
+    box[1].x *= aspect;
+    f32 distance = ((f32 *)NuCameraGetAxes())[19] * 2.0f;
+    f32 scale = NuSinApprox((i32)((f32)(((f32 *)NuCameraGetAxes())[16] * 0.5f) * 10430.378f)) /
+                NuCosApprox((i32)((f32)(((f32 *)NuCameraGetAxes())[16] * 0.5f) * 10430.378f)) * distance;
+    origin.x *= scale;
+    origin.y *= scale;
+    box[1].x *= scale;
+    box[1].y *= scale;
+    origin.z = distance;
+    box[1].z = distance;
+    corners[0] = origin;
+    corners[2] = box[1];
+    corners[1] = corners[2];
+    corners[1].y = corners[0].y;
+    corners[3] = corners[0];
+    corners[3].y = corners[2].y;
+    NUMTX mtx;
+    NuMtxCopyInline((f32 *)&mtx, (f32 *)NuCameraGetAxes());
+    for (i32 i = 0; i < 4; i++) {
+        NuVecMtxTransform((struct nuvec_s *)&corners[i], (struct nuvec_s *)&corners[i], (struct numtx_s *)&mtx);
+    }
+}
+
 struct nugspline_s;
 
 struct HILEVELDATA_s {
@@ -822,6 +860,32 @@ void WorldMapBase::DrawMap(i32 interactive, f32 opacity) {
     DrawPath(opacity);
     DrawLocations(interactive, opacity);
     DrawFootsteps();
+}
+
+inline VuVec operator*(f32 scale, const VuVec &v) {
+    VuVec product;
+    for (i32 i = 0; i < 3; i++) {
+        (&product.x)[i] = (&v.x)[i] * scale;
+    }
+    return product;
+}
+
+void WorldMapBase::DrawMagnifier(f32 t) {
+    f32 zoom = (maps[map].magnification - 1.0f) * t + 1.0f;
+    VuVec old_position = camera_pos;
+    f32 old_zoom = f410;
+    camera_pos = pointer_position + (1.0f / zoom) * (camera_pos - pointer_position);
+    f410 *= zoom;
+    numtl_s *old_mtl = line_mtl;
+    line_mtl = line_mtl2;
+    DrawMap(1, 1.0f);
+    f410 = old_zoom;
+    line_mtl = old_mtl;
+    camera_pos = old_position;
+    NuRndrClear(0x200, 0, 1.0f);
+    depth = 0.0f;
+    DrawCircle(&pointer_position, maps[map].pointer_radius, 0x20, mtl6e8, 0x80000000);
+    depth = 1.0f;
 }
 
 void WorldMapBase::Draw() {
