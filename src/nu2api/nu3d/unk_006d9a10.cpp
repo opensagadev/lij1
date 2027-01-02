@@ -1,46 +1,14 @@
 // nu2api/nu3d/unk_006d9a10.cpp: ported from lb1.
 #include "lb1/nu2api/nucore/nustring.h"
-#include "lb1/nu2api/numath/numtx_api.h"
 u32 g_unk00973770[8] = {0x361b000, 0x1b0d8, 0x6c36000, 0x361b0, 0x6c3600, 0x361b, 0xd86c00, 0x6c36};
 i32 g_unk00973790[8] = {13, 4, 14, 5, 10, 1, 11, 2};
 u8 g_unk009737b0[4] = {104, 11, 208, 22};
-
-struct NuPostFilterGen {
-    NuPostFilterGen() : enabled(false) {
-    }
-
-    virtual ~NuPostFilterGen() {
-    }
-
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void initTextureResources(i32 width, i32 height);
-    virtual void destroyTextureResources();
-    virtual void render();
-    virtual void reset();
-    virtual void resetAll();
-    virtual bool isEnabled();
-
-    bool enabled; // 0x04
-    i32 program;  // 0x08
-};
-
-struct NuEdgeAAFilterGen : NuPostFilterGen {
-    NuEdgeAAFilterGen();
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void initTextureResources(i32 width, i32 height);
-    virtual void destroyTextureResources();
-    virtual void render();
-};
 
 void NuEdgeAAFilterGen::initTextureResources(i32 width, i32 height) {
 }
 
 void NuEdgeAAFilterGen::destroyTextureResources() {
 }
-
-extern u8 g_unk009737b0[];
 
 void NuEdgeAAFilterGen::render() {
 }
@@ -227,8 +195,6 @@ u8 FUN_006d9fd0(u32 *face, u8 *mask) {
     }
     return r;
 }
-struct nuvec_s;
-struct numtx_s;
 
 struct Unk6da3b0View {
     char pad0[0x40];
@@ -438,8 +404,6 @@ void FUN_006da630(char *view, f32 *v, f32 *out) {
     out[7] = lower[7] * h + upper[7] * fr[1];
     out[8] = lower[8] * h + upper[8] * fr[1];
 }
-struct nuvec_s;
-struct numtx_s;
 
 struct Unk6dab80View {
     char pad0[0x34];
@@ -591,22 +555,8 @@ struct Unk6db740Obj {
 
 extern Unk6db740Obj *g_ae0660;
 extern f32 g_ae0650, g_ae0654, g_ae0658;
-extern "C" nuvec_s PCGlobalLightingState;
 
 i32 FUN_006db550(void *obj, nuvec_s *v, nuvec_s *out, nuvec_s *axes);
-extern nuvec_s g_unk029f25cc[6];
-
-void NuRndrSetDirectionalLightsPS(nuvec_s *a0, nuvec_s *a1, nuvec_s *a2, nuvec_s *a3, nuvec_s *a4, nuvec_s *a5);
-
-static void SetGlobalsAndCall(nuvec_s *a0, nuvec_s *a3, nuvec_s *a1, nuvec_s *a4, nuvec_s *a2, nuvec_s *a5) {
-    g_unk029f25cc[0] = *a0;
-    g_unk029f25cc[1] = *a1;
-    g_unk029f25cc[2] = *a2;
-    g_unk029f25cc[3] = *a3;
-    g_unk029f25cc[4] = *a4;
-    g_unk029f25cc[5] = *a5;
-    NuRndrSetDirectionalLightsPS(a0, a1, a2, a3, a4, a5);
-}
 
 void NuRndrSetAmbientLightPS(nuvec_s *colour);
 
@@ -792,7 +742,7 @@ void FUN_006db740(char *a) {
         v[0].y = g_ae0654;
         v[0].z = g_ae0658;
         SetGlobalsAndCall(&v[1], &v[4], &v[2], &v[5], &v[3], &v[6]);
-        PCGlobalLightingState = v[0];
+        PCGlobalLightingState.ambient = v[0];
         NuRndrSetAmbientLightPS(&v[0]);
     }
 }

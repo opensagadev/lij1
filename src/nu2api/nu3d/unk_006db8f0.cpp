@@ -3,16 +3,13 @@
 // nupostfilter_generic.cpp). File boundary unproven.
 
 #include <stdlib.h>
-#include <string.h>
 #include "lb1/nu2api/nucore/nuthread.h"
-#include "lb1/nu2api/numath/numtx_api.h"
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/nu2api/nu3d/nu3d_types.h"
 #include "lb1/nu2api/nu3d/nucamera.h"
 i32 g_unk009737c8 = 10;
 f32 PostShadowPlaneExtrusion = 120.0f;
 
-extern "C" f32 NuFsqrt(f32 f);
 extern u16 PostShadowCubeFaceIndices[6][4];
 extern u16 cubeEdgeIndices[12][2];
 extern i32 cubeEdgeTopologies[12][2];
@@ -76,26 +73,6 @@ struct __declspec(align(16)) VuVec_6db8f0 {
         result.w = 1.0f;
         return result;
     }
-};
-struct VuVec_6db8f0;
-struct nuvec_s;
-struct numtx_s;
-
-#include "nupostfilter_gen_unk.h"
-
-class NuSSAOFilterGen : public NuPostFilter {
-  public:
-    NuSSAOFilterGen();
-    virtual void initResources();
-    virtual void destroyResources();
-    virtual void initTextureResources(i32 width, i32 height);
-    virtual void destroyTextureResources();
-    virtual void render();
-};
-
-struct Obj_lb1x007040d0 {
-    char pad0[0x10];
-    i32 v;
 };
 
 struct Unk_006db980_s {
@@ -239,22 +216,6 @@ void Unk_006dc7b0(f32 value) {
 extern "C" void NuOcclusionManagerEndFrame() {
 }
 
-struct Cam006dccd0 {
-    i32 f0;
-    u8 b4, b5, b6;
-    char pad7[0x30 - 7];
-    f32 f30, f34, f38, f3c, f40;
-    char pad44[0x54 - 0x44];
-    f32 f54, f58, f5c;
-    char pad60[0x160 - 0x60];
-    f32 f160, f164, f168, f16c, f170, f174;
-    char pad178[0x1260 - 0x178];
-    i32 f1260;
-    char pad1264[0x12e0 - 0x1264];
-    i32 f12e0, f12e4;
-    void Init();
-};
-
 struct PcShadowLight006dcbe0 {
     void SetParameterf(i32 parameter, f32 value);
 };
@@ -266,11 +227,11 @@ u8 *Unk_006dc7d0(void) {
 }
 
 extern i32 g_unk029f2300;
-extern u32 *NuDisplayListStreamCursor;
+extern char **NuDisplayListStreamCursor;
 
 u32 *Unk_006dc7e0(void) {
-    *NuDisplayListStreamCursor = (*NuDisplayListStreamCursor + 15) & ~15u;
-    return NuDisplayListStreamCursor;
+    *(u32 *)NuDisplayListStreamCursor = (*(u32 *)NuDisplayListStreamCursor + 15) & ~15u;
+    return (u32 *)NuDisplayListStreamCursor;
 }
 
 i32 Unk_006dc800(void) {
@@ -526,10 +487,6 @@ extern "C" void NuDynamicLightSetParameterf(PcShadowLight006dcbe0 *light, i32 pa
     light->SetParameterf(parameter, value);
 }
 
-struct NuPostFilterParams_fee10 {
-    f32 Get(i32 which);
-};
-
 f32 Unk_006dcc00(NuPostFilterParams_fee10 *p, i32 which) {
     return p->Get(which);
 }
@@ -638,11 +595,21 @@ struct PcFrustumGroup6dcd90 {
     u8 unknown_0244[0x8c];
 };
 
-class PCFrustumClipSet {
+struct nuhspecial_s;
+
+class PCFrustumClipSet { // size 0x12f0
   public:
     u8 unknown_0000[0x180];
     PcFrustumGroup6dcd90 first_group; // 0x180
+    u8 unknown_0450[0x12e8 - 0x450];
+    i32 active_render_set_count; // 0x12e8
+    i32 pad12ec;
+    i32 TestBoxes(const NUVEC *, const NUVEC *);
     bool TestBox(const NUVEC *minimum, const NUVEC *maximum, i32 group_index);
+    i32 TestSpecial(nuhspecial_s *special, NUMTX *matrix);
+    bool TestCenterExtent(const NUVEC *center, const NUVEC *extent, i32 group_index);
+    i32 TestCenterExtentBoxes(const NUVEC *center, const NUVEC *extent);
+    bool Unk_006ff360(const NUVEC *center, const NUVEC *extent);
 };
 
 struct PlaneDotPoint {
@@ -653,13 +620,6 @@ static inline f32 PlaneDot(const NUPLANE *plane, PlaneDotPoint p) {
     f32 y = p.y;
     return plane->a * p.x + plane->b * y + plane->c * p.z;
 }
-
-struct DynLight : Cam006dccd0 {
-    DynLight();
-    ~DynLight();
-
-    char padx[0x12f0 - sizeof(Cam006dccd0)];
-};
 
 extern unsigned char g_dynamicLightUsed[20];
 DynLight g_dynamicLights[20];
@@ -1101,8 +1061,6 @@ i32 Unk006de350Light::TestSphere(const nuvec_s *center, f32 radius, i32 set) {
     return ShadowSegmentClip(&sets[set].endpoint0, &sets[set].endpoint1, center, sets[set].shadow_radius, radius);
 }
 
-extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
-
 struct Unk6de460Light {
     f32 m[4][4];
     f32 a[4];
@@ -1162,47 +1120,6 @@ void FUN_006de460(char *p) {
         PCDeviceSetPixelShaderConstantsF(0x8f + i * 7, ((Unk6de460 *)p)->lights[i].c, 1);
     }
 }
-struct UnkGraphicsRenderTexture;
-struct PCEffectTexView;
-struct IDirect3DVertexShader9;
-struct IDirect3DPixelShader9;
-
-struct Unk006d5db0Shaders {
-    IDirect3DVertexShader9 *vertex;
-    IDirect3DPixelShader9 *pixel;
-};
-
-extern "C" void PCDeviceSetVertexShader(IDirect3DVertexShader9 *shader);
-
-extern "C" void PCDeviceSetPixelShader(IDirect3DPixelShader9 *shader);
-extern IDirect3DVertexShader9 *g_nutex_029ddcc8;
-extern IDirect3DPixelShader9 *g_nutex_029ddccc;
-
-static void Nu3dSetShaders(Unk006d5db0Shaders *shaders) {
-    if (shaders != 0) {
-        if (g_nutex_029ddcc8 != shaders->vertex) {
-            PCDeviceSetVertexShader(shaders->vertex);
-            g_nutex_029ddcc8 = shaders->vertex;
-        }
-        if (g_nutex_029ddccc != shaders->pixel) {
-            PCDeviceSetPixelShader(shaders->pixel);
-            g_nutex_029ddccc = shaders->pixel;
-        }
-    } else {
-        PCDeviceSetVertexShader(0);
-        PCDeviceSetPixelShader(0);
-        g_nutex_029ddcc8 = 0;
-        g_nutex_029ddccc = 0;
-    }
-}
-
-u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
-
-void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
-
-void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
-
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 
 void FUN_0066a370(i32 a, i32 b, i32 c, numtx_s *m);
 
@@ -1211,18 +1128,12 @@ void FUN_006c0e20(char flag);
 void FUN_006befd0(char flag);
 
 void FUN_006beff0(f32 *p, f32 x, f32 y, f32 z, f32 w, i32 b);
-extern "C" char PCDeviceStateCacheEnabled;
-extern "C" i32 g_unk009d1f3c;
-extern "C" i32 PCDeviceSamplerInvalidation[][2];
-extern PCEffectTexView *g_unk029ddcfc;
 extern Unk006d5db0Shaders *g_unk029f3aac;
-extern Unk006d5db0Shaders *g_unk029f3aec;
-extern Unk006d5db0Shaders *g_unk029f3af0;
 
 static void Unk_BindSampled706d40(PCEffectTexView *tex, u32 stage) {
     if (tex != 0) {
         u32 *s = PCGraphicsEffectTextureSampler((UnkGraphicsRenderTexture *)tex);
-        if (PCDeviceSamplerInvalidation[stage][0] != (i32)s[0] || PCDeviceSamplerInvalidation[stage][1] != (i32)s[1]) {
+        if (PCDeviceSamplerInvalidation[stage][0] != s[0] || PCDeviceSamplerInvalidation[stage][1] != s[1]) {
             PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler((UnkGraphicsRenderTexture *)tex));
         }
     }
@@ -1316,7 +1227,7 @@ void FUN_006de510(Unk6de510Light *light, PCEffectTexView *tex6, PCEffectTexView 
         PCDeviceSetPixelShaderConstantsF(0xaa, &light->fb4, 7);
     }
     Unk_BindSampled706d40(tex0, 0);
-    Unk_BindSampled706d40(g_unk029ddcfc, 1);
+    Unk_BindSampled706d40((PCEffectTexView *)g_unk029ddcfc, 1);
     Unk_BindSampled706d40(tex2, 2);
     Unk_BindSampled706d40(tex6, 6);
     if (light->type == 1) {
@@ -1392,8 +1303,6 @@ struct Unk707840Dest {
     Unk707840Entry entries[1]; // 0x15c
 };
 
-extern "C" void PCDeviceSetVertexShaderConstantsF(u32 reg, const f32 *data, u32 count);
-
 class CD3DCore {
   public:
     void FUN_00523760(char flag);
@@ -1404,8 +1313,6 @@ class CD3DCore {
 extern "C" CD3DCore PCDeviceBackend;
 extern i32 g_unk00920814;
 extern u32 g_unk009cbd68;
-extern i32 PCDeviceHardwareVertexProcessingPC;
-extern Unk6df570Mtx PcGeometryViewProjectionMatrix;
 
 struct Unk7150Shaders {
     IDirect3DVertexShader9 *vs;
@@ -1510,7 +1417,7 @@ void FUN_006de920(Unk7150Ctl *p, i32 level) {
             NuMtxMulH((NUMTX *)&proj, (NUMTX *)&tm, (NUMTX *)&d);
         }
         Unk6df570Mtx vp;
-        NuMtxTranspose((numtx_s *)&vp, (numtx_s *)&PcGeometryViewProjectionMatrix);
+        NuMtxTranspose((numtx_s *)&vp, (numtx_s *)PcGeometryViewProjectionMatrix);
         PCDeviceSetVertexShaderConstantsF(0, vp.f, 4);
         PCDeviceSetVertexShaderConstantsF(0x10, proj.f, 4);
         PCDeviceBackend.FUN_00523ee0(1, 1, 0);
@@ -2106,10 +2013,6 @@ OccluderSet *OcclusionManager::GetCurrentSet() {
     return current_set;
 }
 
-struct OccCorner {
-    f32 x, y, z, w;
-};
-
 static inline void OccluderCross(NUVEC *dst, const VuVec_6db8f0 &a, const VuVec_6db8f0 &b) {
     NuVecCross(dst, (const NUVEC *)&a, (const NUVEC *)&b);
 }
@@ -2305,21 +2208,17 @@ struct Unk029dde20V {
     f32 u, v;
 };
 
-extern u8 g_unk029ddd03;
-extern struct Unk029dde20V **NuPrimStreamBufferPointer;
-extern i32 g_unk029dde24;
+struct PrimStream_s;
+extern PrimStream_s *NuPrimStreamBufferPointer;
 extern i32 NuPrimCSPos;
-extern i32 NuPrimCoordSystemStack[];
 extern struct numtl_s *g_unk029f3abc;
 extern struct numtl_s *g_unk029f3ac0;
 extern struct numtl_s *g_unk029f3ac4;
 extern struct numtl_s *g_unk029f3ac8;
 
-void NuPrimSetCoordinateSystem(i32 cs);
+void FUN_006cc500(i32 a, i32 b, void *c);
 
-void FUN_006cc500(i32 a, i32 b, struct numtl_s *c);
-
-void FUN_006cc6a0(i32 a, i32 b, struct numtl_s *c, i32 d);
+void FUN_006cc6a0(i32 a, i32 b, void *c, void *d);
 
 void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
 
@@ -2329,19 +2228,11 @@ void NuPrim3DEnd(void);
 
 extern "C" u32 NuRandInt(void);
 
-static void NuPrim2DAddCLR(u32 c) {
-    if (g_unk029ddd03) {
-        (*NuPrimStreamBufferPointer)->colour = ((c >> 16) & 0xff) + ((c & 0xff) << 16) + (c & 0xff000000) + (c & 0xff00);
-    } else {
-        (*NuPrimStreamBufferPointer)->colour = ((c >> 1) & 0x7f00) + ((c & 0xfe) << 15) + ((c >> 17) & 0x7f) + (c & 0xff000000);
-    }
-}
-
 static void NuPrim3DAddXYZInline(f32 x, f32 y, f32 z) {
-    (*NuPrimStreamBufferPointer)->x = x;
-    (*NuPrimStreamBufferPointer)->y = y;
-    (*NuPrimStreamBufferPointer)->z = z;
-    (*NuPrimStreamBufferPointer)++;
+    (*(Unk029dde20V **)NuPrimStreamBufferPointer)->x = x;
+    (*(Unk029dde20V **)NuPrimStreamBufferPointer)->y = y;
+    (*(Unk029dde20V **)NuPrimStreamBufferPointer)->z = z;
+    (*(Unk029dde20V **)NuPrimStreamBufferPointer)++;
     g_unk029dde24++;
 }
 
@@ -2475,8 +2366,8 @@ void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
 extern i32 g_unk029f424c;
 extern i32 g_unk029f4104;
 extern NUMTL_PS **g_unk029f4108;
-extern u8 *g_unk029ef2e8;
-extern i32 g_unk029f2320;
+static u8 *g_unk029ef2e8;
+static i32 g_unk029f2320;
 
 struct MtlPSFlags1f0 {
     u32 lo : 18;
@@ -2484,61 +2375,18 @@ struct MtlPSFlags1f0 {
     u32 hi : 13;
 };
 
-static void AnimationDiagnosticNoOp(...) {
-}
-
-static __declspec(noinline) NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 plane) {
-    NUMTL_PS *m = NULL;
-    NUMTL_PS *prev = NULL;
-    i32 i;
-    if (count > 0) {
-        i32 planebits = (plane & 0xff) << 4;
-        i32 n = count;
-        do {
-            u8 *p = NULL;
-            u8 *q = g_unk029ef2e8;
-            for (i = 0; i < g_unk029f2320; i++) {
-                if (!(*q & 1) && *(i32 *)(q + 0x3c) == 0) {
-                    p = g_unk029ef2e8 + i * 0x2c4;
-                    break;
-                }
-                q += 0x2c4;
-            }
-            if (p == NULL) {
-                AnimationDiagnosticNoOp();
-            }
-            m = (NUMTL_PS *)p;
-            memset(p, 0, 0x2c4);
-            *(f32 *)(p + 0x54) = 1.0f;
-            *(f32 *)(p + 0x58) = 1.0f;
-            *(f32 *)(p + 0x5c) = 1.0f;
-            *(f32 *)(p + 0x70) = 1.0f;
-            *(u32 *)(p + 0x44) |= 0x10;
-            *(u16 *)p = (*(u16 *)p & 0xf00f) | planebits | 5;
-            *(u32 *)(p + 0x40) = (*(u32 *)(p + 0x40) & 0xbf9e2fd0) | 0x3f962010;
-            if (is_3d != 0) {
-                NuThreadCriticalSectionBegin(g_unk029f424c);
-                if (g_unk029f4104 == 0x80) {
-                    AnimationDiagnosticNoOp();
-                } else {
-                    g_unk029f4108[g_unk029f4104] = m;
-                    g_unk029f4104++;
-                    NuThreadCriticalSectionEnd(g_unk029f424c);
-                }
-            } else {
-                *(u32 *)(p + 0x44) |= 0x800000;
-            }
-            ((MtlPSFlags1f0 *)(p + 0x1f0))->is_2d = is_3d == 0;
-            *(NUMTL_PS **)(p + 0x30) = prev;
-            prev = m;
-        } while (--n != 0);
-    }
-    NuMtlCreatePS(m, is_3d);
-    return m;
-}
+static NUMTL_PS *FUN_006fdbf0(i32 is_3d, i32 count, u32 plane);
 
 struct MtlShaderDescBlob {
-    u32 w[0x82];
+    u32 flags;
+    i32 diffuse_map_ids[4];
+    u32 diffuse_colours[4];
+    f32 default_scale;
+    u8 pad28[0x13c - 0x28];
+    u32 vertex_format;
+    u8 pad140[0x1b8 - 0x140];
+    u32 layer_flags;
+    u8 pad1bc[0x208 - 0x1bc];
 };
 
 // The same 0x208 bytes; the char arrays give Init its /GS cookie.
@@ -2626,15 +2474,6 @@ inline void OccluderSet::Init(u32 max_occluders, VARIPTR *buffer, VARIPTR buffer
     }
 }
 
-struct Unk_006ffd60_wind {
-    u8 pad0[0x50];
-    f32 speed; // 0x50
-    u8 pad54[0x6c - 0x54];
-    f32 damping; // 0x6c
-    f32 drag;    // 0x70
-    f32 weight;  // 0x74
-};
-
 struct NuAngVecUnk {
     i32 x, y, z;
 };
@@ -2648,25 +2487,25 @@ inline OcclusionManager::OcclusionManager() : initialized(false), enabled(true) 
 
 OcclusionManager g_OcclusionManager;
 
-struct ShadowSlotView {
-    char pad0[6];
-    char flag;
-    char pad1[0x12e8 - 7];
-    int value;
-};
-
 extern i32 g_unk00ae0668;
 extern f32 g_unk00978cac;
 extern f32 g_unk00978ca8;
 extern NUMTX g_unk00869d98;
 
+// Copied float by float (fld/fstp), not as dwords.
 struct Vec4Copy006fe830 {
     f32 x, y, z, w;
+
+    Vec4Copy006fe830 &operator=(const Vec4Copy006fe830 &o) {
+        x = o.x;
+        y = o.y;
+        z = o.z;
+        w = o.w;
+        return *this;
+    }
 };
 
 void FUN_006fe830(Vec4Copy006fe830 *dst, Vec4Copy006fe830 *src, i32 n);
-
-extern "C" void NuMtxSetFrustumBlend(NUMTX *m, f32 left, f32 right, f32 bottom, f32 top, f32 znear, f32 zfar);
 
 // Copied float by float, unlike VuVec_6db8f0.
 struct __declspec(align(16)) ShadowVec4 {
@@ -2927,8 +2766,23 @@ void FUN_00701180_6db8f0(Out0070d150 *out_, Src00737320 *light_, Item0070d150 *s
     out->matrix = ShadowMtxMul(ShadowMtxMul(ShadowMtxMul(basis, translation), frustum), g_unk00869d98);
 }
 
+struct DeferredLightlb1x_708_2f0 {
+    i32 type; // 0x00
+    char pad04;
+    bool b05; // 0x05
+    char pad06[0x44 - 6];
+    f32 f44, f48, f4c, f50;
+    char pad54[0x58 - 0x54];
+    f32 f58[16]; // 0x58
+    u8 b98;      // 0x98
+    char pad99[0x124 - 0x99];
+    i32 shadow_count;                   // 0x124
+    struct ShadowSet0070d240 **shadows; // 0x128
+};
+
 class NuDeferredFilterGen : public NuPostFilter {
   public:
+    NuDeferredFilterGen();
     virtual void initResources();
     virtual void destroyResources();
     virtual void initTextureResources(i32 width, i32 height);
@@ -2936,18 +2790,44 @@ class NuDeferredFilterGen : public NuPostFilter {
     virtual void render();
     virtual void resetAll();
     virtual bool isEnabled();
-    virtual void template_blurLuminanceMap();
+    virtual void template_blurLuminanceMap(); // 9
+    void FUN_006dfad0(struct DeferredLightlb1x_708_2f0 *light, bool first, nueffecttex_s *normal, nueffecttex_s *depth);
+    void FUN_0070f560(struct DeferredLightlb1x_708_2f0 *light);
+    bool FUN_007106c0(nueffecttex_s *normal, nueffecttex_s *depth);
+    void FUN_006e0270(nueffecttex_s *colour, nueffecttex_s *normal, nueffecttex_s *depth);
 
-    NuDeferredFilterGen();
+    i32 program;          // 0x08
+    nueffecttex_s *tex0c; // 0x0c
 
-    i32 program; // 0x08
-    u8 pad0c[0x30 - 0xc];
+    union {
+        struct {
+            nueffecttex_s *i10; // 0x10
+            nueffecttex_s *i14;
+        };
+        struct nueffecttex_s *tex10[2];
+    }; // 0x14
+
+    nueffecttex_s *tex18;    // 0x18
+    u8 b1c;                  // 0x1c
+    nueffecttex_s *tex20[2]; // 0x20
+    nueffecttex_s *tex28[2]; // 0x28
+
     i32 i30; // 0x30
-    f32 f34; // 0x34
-    u8 pad38[0x40 - 0x38];
-    i32 i40; // 0x40
-    u8 pad44[0x48 - 0x44];
-    i32 i48; // 0x48
+
+    union { // floats, zeroed as ints in resetAll
+
+        struct {
+            f32 f34; // 0x34
+            f32 f38; // 0x38
+            f32 f3c; // 0x3c
+        };
+
+        i32 i34[3];
+    };
+
+    DeferredLightlb1x_708_2f0 *light;   // 0x40
+    DeferredLightlb1x_708_2f0 **lights; // 0x44
+    i32 light_count;                    // 0x48
 };
 
 NuDeferredFilterGen::NuDeferredFilterGen() {
@@ -2957,5 +2837,5 @@ NuDeferredFilterGen::NuDeferredFilterGen() {
 }
 
 bool NuDeferredFilterGen::isEnabled() {
-    return enabled && (i40 != 0 || i48 > 0);
+    return enabled && (light != 0 || light_count > 0);
 }

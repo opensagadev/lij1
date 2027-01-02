@@ -1,10 +1,5 @@
 // nu2api/nuvp_unk.cpp: ported from lb1.
 
-#include "lb1/nu2api/nu2api_types.h"
-#include "lb1/nu2api/numath/numtx_api.h"
-#include "lb1/nu2api/numath/nutrig_unk.h"
-#include <stddef.h>
-
 typedef struct PC_SPECIAL_PROJECTION_ADJUST { // size 0x10
     f32 x_scale;                              // 0x0
     f32 y_scale;                              // 0x4
@@ -28,14 +23,10 @@ typedef struct render_post_viewport_prefix_s {      // size 0x40
     PC_SPECIAL_PROJECTION_ADJUST projection_adjust; // 0x30
 } RENDER_POST_VIEWPORT_PREFIX;
 
-extern i32 vport_inval;
 extern i32 PS2_VCNTR_Y;
 extern i32 PS2_VREZ_H;
-extern i32 PS2_REZ_H;
 extern i32 PS2_VCNTR_X;
 extern i32 PS2_VREZ_W;
-extern i32 PS2_REZ_W;
-extern NUVPCURRENT vpCurrent;
 extern RENDER_POST_VIEWPORT_PREFIX RenderPostViewportPrefix;
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -45,13 +36,6 @@ void NuVpSetPosition2(f32 x, f32 y) {
     vpCurrent.x = (i32)((PS2_REZ_W * x / PS2_VREZ_W + ((f32)PS2_VCNTR_X - (PS2_REZ_W >> 1))) * 16.0f);
     vpCurrent.y = (i32)((PS2_REZ_H * y / PS2_VREZ_H + ((f32)PS2_VCNTR_Y - (PS2_REZ_H >> 1))) * 16.0f);
     vport_inval = 1;
-}
-
-static f32 NuFdiv(f32 a, f32 b) {
-    if (a == 0.0f || b == 0.0f) {
-        return 0.0f;
-    }
-    return a / b;
 }
 
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -233,13 +217,10 @@ void RenderPostViewportReset(void) {
     NuVpSetRegions(0.0f, 0.0f, width, height, 0.0f, 0.0f, width, height);
 }
 
-extern i32 NuPrimCSPos;
 extern i32 g_unk029f23ec;
 extern u32 g_unk029f2304;
 
 void NuRndrRoundDownTo24(u32 *a, i32 b);
-
-void NuPrimSetCoordinateSystem(i32 mode);
 
 void FUN_006f22c0(u32 *p, i32 b) {
     NuRndrRoundDownTo24(p, b);
@@ -264,12 +245,6 @@ struct PrimStream_s {
     };
 };
 
-extern PrimStream_s *NuPrimStreamBufferPointer;
-extern i32 g_unk029dde24;
-
-void FUN_006cc6a0(i32 a, i32 b, void *c, void *d);
-extern u8 g_unk029ddd03;
-
 __declspec(noinline) static void FUN_006d52d0(u32 c) {
     if (g_unk029ddd03) {
         *(u32 *)&NuPrimStreamBufferPointer->vertex_ptr->c = ((c >> 16) & 0xff) + ((c & 0xff) << 16) + (c & 0xff000000) + (c & 0xff00);
@@ -278,8 +253,6 @@ __declspec(noinline) static void FUN_006d52d0(u32 c) {
             ((c >> 1) & 0x7f00) + ((c & 0xfe) << 15) + ((c >> 17) & 0x7f) + (c & 0xff000000);
     }
 }
-
-void NuPrim3DEnd(void);
 
 #define OCC_POS(p)                                                                                                                         \
     {                                                                                                                                      \
@@ -331,19 +304,6 @@ void FUN_006f2560(NUVEC *points, u32 count, i32 colour, i32 closed) {
     }
     NuPrim3DEnd();
 }
-
-void FUN_006cc500(i32 a, i32 b, void *c);
-
-void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
-
-void NuPrimFlushCount(void);
-
-struct RndrLineVtx2d_s {
-    f32 x, y;
-    char pad0[8];
-    u32 colour;
-    f32 u, v;
-};
 
 void FUN_006f2630(i32 x0, i32 y0, i32 x1, i32 y1, u32 colour, void *material) {
     u32 packed = colour;
@@ -670,8 +630,6 @@ void FUN_006f3210(i32 *pos, f32 *uv, i32 count, u32 colour, void *material) {
     NuPrimFlushCount();
 }
 
-void AnimationDiagnosticNoOp(void);
-
 void Unk_006f32d0(void) {
     AnimationDiagnosticNoOp();
 }
@@ -827,7 +785,6 @@ struct __declspec(align(16)) BoxCorner {
 };
 
 extern u16 g_unk008695a0[36];
-extern u16 cubeEdgeIndices[24];
 extern void *g_unk029e4d38;
 
 void FUN_006f3cd0(NUVEC *min, NUVEC *max, numtx_s *matrix, u32 colour) {
@@ -1219,8 +1176,6 @@ extern "C" i32 NuRndrTri3dClip(RndrVtx3d_s *vertices, i32 count, void *matrix, v
     return 1;
 }
 
-extern "C" f32 NuFsqrt(f32 f);
-
 void NuRndrSphere(NUVEC *centre, f32 radius, i32 colour, f32 vertical_scale) {
     f64 radius_squared = radius * radius;
     i32 band;
@@ -1335,10 +1290,6 @@ void FUN_006f5630(f32 x, f32 y, f32 z, f32 size) {
     NuRndrLine3d((RndrVtx3d_s *)line, 0, 0);
 }
 
-i32 FUN_006ee2c0(nuvec_s *pts, i32 count, numtx_s *m);
-extern i32 g_unk029f23ec;
-extern u32 g_unk029f2304;
-
 // from lb1 nu2api/nuvp_unk.cpp
 void FUN_006f5710(f32 *p, f32 r, u16 a, u16 b, u16 c, u16 d) {
     struct E {
@@ -1448,7 +1399,6 @@ void FUN_006f57e0(i32 material) {
     }
     g_unk029f23ec = 0;
 }
-struct NuAngVecUnk;
 
 extern "C" void NuRndrSphereTRS(nuvec_s *translation, NuAngVecUnk *rotation, nuvec_s *scale, u32 colour, i32 segments, void *material) {
     numtx_s matrix;
@@ -1594,26 +1544,6 @@ static u8 _AddCurvePoint(CurveV4 *a, u8 draw, CurveV4 *c, f32 w, f32 *acc, f32 h
     return 1;
 }
 
-extern u8 vpc_vport_mtx[64];
-extern i32 PS2_VREZ_W;
-extern i32 NuPrimCoordSystemStack[];
-
-static f32 NuFabs(f32 f) {
-    f32 r;
-    *(u32 *)&r = *(u32 *)&f & 0x7fffffff;
-    return r;
-}
-
-static void NuVecSubInline(f32 *out, f32 *a, f32 *b) {
-    out[0] = a[0] - b[0];
-    out[1] = a[1] - b[1];
-    out[2] = a[2] - b[2];
-}
-
-static f32 NuVecMagInline(f32 *v) {
-    return NuFsqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
-}
-
 // Draws a ribbon along the points: a quadratic curve from the middle of one
 // segment to the middle of the next, with the point between them as control.
 extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h, void *material, u32 colour, f32 maxd) {
@@ -1636,15 +1566,15 @@ extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h, 
     pos.y = pts[0].y;
     pos.z = pts[0].z;
     pos.w = 1.0f;
-    NuVec4MtxTransformVU0((NUVEC4 *)&spos, (NUVEC4 *)&pos, (numtx_s *)vpc_vport_mtx);
-    len = NuFdiv(1.0f, NuFabs(spos.w));
+    NuVec4MtxTransformVU0((NUVEC4 *)&spos, (NUVEC4 *)&pos, &vpc_vport_mtx);
+    len = NuFdiv(1.0f, Nu3dIncludesFabs(spos.w));
     NuVecScale((nuvec_s *)&spos, (nuvec_s *)&spos, len);
     mid.x = (pts[1].x - pts[0].x) * 0.5 + pts[0].x;
     mid.y = (pts[1].y - pts[0].y) * 0.5 + pts[0].y;
     mid.z = (pts[1].z - pts[0].z) * 0.5 + pts[0].z;
     mid.w = 1.0f;
-    NuVec4MtxTransformVU0((NUVEC4 *)&smid, (NUVEC4 *)&mid, (numtx_s *)vpc_vport_mtx);
-    len = NuFdiv(1.0f, NuFabs(smid.w));
+    NuVec4MtxTransformVU0((NUVEC4 *)&smid, (NUVEC4 *)&mid, &vpc_vport_mtx);
+    len = NuFdiv(1.0f, Nu3dIncludesFabs(smid.w));
     NuVecScale((nuvec_s *)&smid, (nuvec_s *)&smid, len);
     NuVecSubInline(&diff.x, &pos.x, &mid.x);
     len = NuVecMagInline(&diff.x);
@@ -1665,15 +1595,15 @@ extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h, 
         ctl.y = pts[i].y;
         ctl.z = pts[i].z;
         ctl.w = 1.0f;
-        NuVec4MtxTransformVU0((NUVEC4 *)&sctl, (NUVEC4 *)&ctl, (numtx_s *)vpc_vport_mtx);
-        len = NuFdiv(1.0f, NuFabs(sctl.w));
+        NuVec4MtxTransformVU0((NUVEC4 *)&sctl, (NUVEC4 *)&ctl, &vpc_vport_mtx);
+        len = NuFdiv(1.0f, Nu3dIncludesFabs(sctl.w));
         NuVecScale((nuvec_s *)&sctl, (nuvec_s *)&sctl, len);
         next.x = (pts[i + 1].x - pts[i].x) * 0.5 + pts[i].x;
         next.y = (pts[i + 1].y - pts[i].y) * 0.5 + pts[i].y;
         next.z = (pts[i + 1].z - pts[i].z) * 0.5 + pts[i].z;
         next.w = 1.0f;
-        NuVec4MtxTransformVU0((NUVEC4 *)&snext, (NUVEC4 *)&next, (numtx_s *)vpc_vport_mtx);
-        len = NuFdiv(1.0f, NuFabs(snext.w));
+        NuVec4MtxTransformVU0((NUVEC4 *)&snext, (NUVEC4 *)&next, &vpc_vport_mtx);
+        len = NuFdiv(1.0f, Nu3dIncludesFabs(snext.w));
         NuVecScale((nuvec_s *)&snext, (nuvec_s *)&snext, len);
         NuVecSubInline(&diff.x, &mid.x, &next.x);
         len = NuVecMagInline(&diff.x) / n;
@@ -1701,8 +1631,8 @@ extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h, 
     pos.y = pts[count - 1].y;
     pos.z = pts[count - 1].z;
     pos.w = 1.0f;
-    NuVec4MtxTransformVU0((NUVEC4 *)&spos, (NUVEC4 *)&pos, (numtx_s *)vpc_vport_mtx);
-    len = NuFdiv(1.0f, NuFabs(spos.w));
+    NuVec4MtxTransformVU0((NUVEC4 *)&spos, (NUVEC4 *)&pos, &vpc_vport_mtx);
+    len = NuFdiv(1.0f, Nu3dIncludesFabs(spos.w));
     NuVecScale((nuvec_s *)&spos, (nuvec_s *)&spos, len);
     NuVecSubInline(&diff.x, &mid.x, &pos.x);
     len = NuVecMagInline(&diff.x);
@@ -1726,22 +1656,23 @@ extern "C" void NuRndrCurve(CurveV4 *pts, i32 count, i32 sub, f32 width, f32 h, 
     NuPrimSetCoordinateSystem(NuPrimCoordSystemStack[NuPrimCSPos]);
 }
 
-struct NUWIND {
-    i32 texture_ids[8];  // 0x00
-    i32 texture_ids2[8]; // 0x20
+typedef struct nuwind_s { // size 0x78
+    i32 texture_ids[8];   // 0x00
+    i32 texture_ids2[8];  // 0x20
     u8 unk40[0x48 - 0x40];
-    i32 current; // 0x48
-    f32 unk4c;   // 0x4c
-    f32 unk50;   // 0x50
-    u8 unk54[0x58 - 0x54];
-    f32 unk58; // 0x58
-    u8 unk5c[0x64 - 0x5c];
-    f32 unk64; // 0x64
-    f32 unk68; // 0x68
-    f32 unk6c; // 0x6c
-    f32 unk70; // 0x70
-    f32 unk74; // 0x74
-};
+    i32 current;                 // 0x48
+    f32 unk4c;                   // 0x4c
+    f32 unk50;                   // 0x50
+    f32 phase;                   // 0x54
+    f32 phase_speed_scale;       // 0x58
+    f32 accumulated_time;        // 0x5c
+    f32 scaled_accumulated_time; // 0x60
+    f32 scale64;                 // 0x64
+    f32 unk68;                   // 0x68
+    f32 unk6c;                   // 0x6c
+    f32 unk70;                   // 0x70
+    f32 unk74;                   // 0x74
+} NUWIND;
 
 extern NUWIND *g_unk00ae061c;
 
@@ -1816,9 +1747,9 @@ void FUN_006f6b20(NUWIND *wind, f32 value) {
 void FUN_006f6b50(NUWIND *wind, f32 value) {
     if (wind != NULL) {
         if (value > 0.0f) {
-            wind->unk58 = value;
+            wind->phase_speed_scale = value;
         } else {
-            wind->unk58 = 0.0f;
+            wind->phase_speed_scale = 0.0f;
         }
     }
 }
@@ -1826,9 +1757,9 @@ void FUN_006f6b50(NUWIND *wind, f32 value) {
 void FUN_006f6b80(NUWIND *wind, f32 value) {
     if (wind != NULL) {
         if (value > 0.0f) {
-            wind->unk64 = value;
+            wind->scale64 = value;
         } else {
-            wind->unk64 = 0.0f;
+            wind->scale64 = 0.0f;
         }
     }
 }

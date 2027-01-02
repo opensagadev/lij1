@@ -4,13 +4,6 @@
 // nuprocesscolourfilter_gen.cpp anchor at 0x701e80; unproven.
 
 #include "lb1/nu2api/nucore/common.h"
-#include "nupostfilter_gen_unk.h"
-#include <string.h>
-struct nueffecttex_s;
-
-extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels, i32 format, i32 usage);
-
-void PCGraphicsDestroyRenderTexture(nueffecttex_s *tex); // releases the effect texture
 
 class NuMotionAccumFilterGen : public NuPostFilter {
   public:
@@ -61,42 +54,12 @@ void NuMotionAccumFilterGen::destroyTextureResources() {
 }
 
 extern "C" f32 NuPow(f32 x, f32 y);
-struct IDirect3DVertexShader9;
-struct IDirect3DPixelShader9;
 
-extern "C" void PCDeviceSetVertexShader(IDirect3DVertexShader9 *shader);
-
-extern "C" void PCDeviceSetPixelShader(IDirect3DPixelShader9 *shader);
-
-extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
-
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-struct UnkRenderTexFilter;
 struct UnkRenderTexWrap;
-struct UnkGraphicsRenderTexture;
-struct PCEffectTexView;
-struct Unk006cb4b0Tex;
-
-void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture, i32 first, i32 second, i32 third);
 
 void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first, i32 second);
 
-u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
-
-void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
-
-void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
-
-void FUN_006cb410(i32 mode);
-
-void FUN_006cb4b0(Unk006cb4b0Tex *color, Unk006cb4b0Tex *depth, u32 level);
-
-void FUN_006befb0();
-extern PCEffectTexView *g_unk009cc3bc;
-extern i32 g_unk029ddd10;
-extern "C" u32 PCDeviceSamplerInvalidation[][2];
-extern void *g_nutex_029ddcc8;
-extern void *g_nutex_029ddccc;
+extern UnkGraphicsRenderTexture *g_unk009cc3bc;
 
 struct MotionAccumShaders {
     IDirect3DVertexShader9 *vertex;
@@ -140,7 +103,7 @@ template <class T> static inline void MotionAccumSetSampling(T *const &texture) 
 // name is a pairing hint (saga-pc-guess): verify
 void NuMotionAccumFilterGen::render() {
     i32 saved = g_unk029ddd10;
-    PCEffectTexView *color = g_unk009cc3bc;
+    PCEffectTexView *color = (PCEffectTexView *)g_unk009cc3bc;
     f32 weights[256];
     f32 sum = 0.0f;
     i32 i;
@@ -177,7 +140,7 @@ void NuMotionAccumFilterGen::render() {
     MotionAccumBindTexture(color, 0);
     MotionAccumSetSampling(accumulation_texture);
     MotionAccumBindTexture((PCEffectTexView *)accumulation_texture, 1);
-    FUN_006cb4b0((Unk006cb4b0Tex *)accumulation_texture, 0, 0);
+    FUN_006cb4b0((Unk6cb4b0Tex *)accumulation_texture, 0, 0);
     PCDeviceSetRenderState(0x16, 1);
     PCDeviceSetRenderState(0xf, 0);
     PCDeviceSetRenderState(0x1b, 0);

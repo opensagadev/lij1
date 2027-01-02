@@ -1,11 +1,5 @@
-// nu2api/nu3d/nutexanm_gen.cpp: ported from lb1.
-#include "lb1/nu2api/nucore/nufile.h"
-#include "lb1/nu2api/nucore/nustring.h"
-#include "lb1/nu2api/nucore/nuthread.h"
 #include "lb1/nu2api/numath/nufloat.h"
 #include "lb1/nu2api/numath/nutrig.h"
-#include "lb1/nu2api/nu3d/nu3d_types.h"
-#include <string.h>
 #include "lb1/nu2api/nufile/nufpar.h"
 u16 script_mask = 0xffff;
 
@@ -69,10 +63,8 @@ NUVEC debris_box_corners[8] = {{-0.2f, -0.2f, -0.05f}, {0.2f, -0.2f, -0.05f}, {-
 i32 g_unk00978bd0 = 1;
 
 // __FILE__ in the original.
+#undef ORIGINAL_FILE
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutexanm_gen.cpp"
-
-// Not yet named (nupad_gen.cpp / numemblk_gen.cpp ranges).
-extern "C" void *NuAlloc(int size, const char *file, int line);
 
 extern "C" int NuFParGetWord(struct NuParse *p);
 
@@ -81,9 +73,6 @@ extern "C" int NuFParGetInt(struct NuParse *p);
 extern "C" int NuStrCmpUnk006b31e0(const char *a, const char *b);
 
 extern "C" void NuStrCpyUnk006ae470(char *dst, const char *src);
-
-static void AnimationDiagnosticNoOp(...) {
-}
 
 struct NuParse {
     unsigned char pad0[0x910];
@@ -128,9 +117,7 @@ struct NuTexAnm {
 NuTexAnmProg *g_texAnmProg;
 int g_texAnmNumNames;
 char g_texAnmNames[0x40][0x15];
-int xdeflabtabcnt;
 char g_texAnmVars[0x100][0x15];
-int TextureAnimationLabelOffsetsPrivate[0x40];
 
 // Line number of the allocation in TT's file is 564; it is an immediate.
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -467,7 +454,6 @@ extern "C" void NuFParClose(NuParse *p); // NuFParClose
 void NuTexAnimProgInit(NuTexAnmProg *prog);
 
 void NuTexAnimProgAssembleEnd(NuTexAnmProg *prog);
-extern NuTexAnmProg *GHGTextureProgramsPC;
 
 NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end, int p4) {
     NuTexAnmProg *prog;
@@ -509,38 +495,17 @@ NuTexAnmProg *NuTexAnimProgParseFile(int file, VARIPTR *buffer, VARIPTR end, int
         }
         NuFParClose(p);
         NuTexAnimProgAssembleEnd(prog);
-        head = GHGTextureProgramsPC;
+        head = (NuTexAnmProg *)GHGTextureProgramsPC;
         prog->f0 = (int)head;
         if (head != NULL) {
             head->f4 = (int)prog;
         }
         prog->f4 = 0;
-        GHGTextureProgramsPC = prog;
+        GHGTextureProgramsPC = (TEXTURE_ANIM_PROGRAM *)prog;
         result = prog;
     }
     return result;
 }
-
-void RndrStateSetReflection(i32 reflection);
-extern i32 g_unk029f3b7c;
-
-// TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
-typedef struct PC_TEXTURE_ANIM_ENV { // size 0xec
-    void *program;                   // 0x00
-    i32 instruction_index;           // 0x04
-    i32 loop_counts[16];             // 0x08
-    i32 loop_starts[16];             // 0x48
-    i32 loop_depth;                  // 0x88
-    i32 return_stack[16];            // 0x8c
-    i32 call_depth;                  // 0xcc
-    i32 wait_base;                   // 0xd0
-    i32 wait_random;                 // 0xd4
-    i32 wait_remaining;              // 0xd8
-    struct numtl_s *material;        // 0xdc
-    u16 *texture_ids;                // 0xe0
-    i32 texture_index;               // 0xe4
-    u32 flags;                       // 0xe8
-} PC_TEXTURE_ANIM_ENV;
 
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
 struct TEXTURE_ANIMATION {            // size 0x20
@@ -556,9 +521,6 @@ struct TEXTURE_ANIMATION {            // size 0x20
     char *program_name;               // 0x1c
 };
 
-static u32 nta_sig_off = 0;
-static u32 nta_sig_on = 0;
-static u32 nta_sig_old = 0;
 static u16 nta_script_mask = 0;
 static i32 nta_iframetime = 0;
 
@@ -748,10 +710,8 @@ void TexAnmResetByID_6e9fd0(i32 id, TexAnmObj6e9fd0 *skip) {
         }
     }
 }
-struct NURAND;
 
 extern "C" i32 NuRand(NURAND *rand);
-extern NURAND texanim_rand;
 
 struct Unk006ea070Material {
     u8 pad00[0x74];
@@ -981,17 +941,6 @@ void NuTexAnimResetList(TEXTURE_ANIMATION *animation) {
 
 // TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
 
-static i32 nutexanm_critical_section = -1;
-
-struct NuTexAnmNode {
-    i32 key;
-    NuTexAnmNode *next;
-    NuTexAnmNode *prev;
-};
-
-extern NuTexAnmNode *g_nta_list;
-extern NuTexAnmNode *ntal_free;
-
 static __forceinline void NuTexAnimWarning(const char *message) {
 }
 
@@ -1002,34 +951,34 @@ void NuTexAnimAddList(void *animation) {
     }
     NuThreadCriticalSectionBegin(nutexanm_critical_section);
     if (ntal_free != NULL) {
-        NuTexAnmNode *node = ntal_free;
+        PC_TEXTURE_ANIM_LIST *node = ntal_free;
         if (ntal_free->next == NULL) {
             NuTexAnimWarning("Ran out of texture anim slots!");
         }
         ntal_free = ntal_free->next;
-        node->next = g_nta_list;
-        node->prev = NULL;
-        node->key = (i32)animation;
+        node->next = ntal_first;
+        node->previous = NULL;
+        node->first = animation;
         if (node->next != NULL) {
-            node->next->prev = node;
+            node->next->previous = node;
         }
-        g_nta_list = node;
+        ntal_first = node;
     }
     NuThreadCriticalSectionEnd(nutexanm_critical_section);
 }
 
 void FUN_006ea730(i32 key) {
     NuThreadCriticalSectionBegin(nutexanm_critical_section);
-    NuTexAnmNode *n = g_nta_list;
+    PC_TEXTURE_ANIM_LIST *n = ntal_first;
     while (n != 0) {
-        if (n->key == key) {
+        if ((i32)n->first == key) {
             if (n->next != 0) {
-                n->next->prev = n->prev;
+                n->next->previous = n->previous;
             }
-            if (n->prev != 0) {
-                n->prev->next = n->next;
+            if (n->previous != 0) {
+                n->previous->next = n->next;
             } else {
-                g_nta_list = n->next;
+                ntal_first = n->next;
             }
             n->next = ntal_free;
             ntal_free = n;
@@ -1063,8 +1012,6 @@ void NuTexAnimProcess(f32 frame_time) {
     NuThreadCriticalSectionEnd(nutexanm_critical_section);
 }
 
-#include "lb1/nu2api/numath/numtx_api.h"
-
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
@@ -1082,7 +1029,6 @@ typedef struct NUANIM_LEGACY_CHUNK { // size 0xc
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
-#include "lb1/nu2api/nu3d/nuhgobj_unk.h"
 #include "lb1/nu2api/nucore/numem.h"
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
@@ -1091,18 +1037,6 @@ typedef struct NUANIM_LEGACY_CHUNK { // size 0xc
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NUANIM_LEGACY_HEADER {    // size 0x10
-    f32 duration;                        // 0x0
-    u32 unknown_04;                      // 0x4
-    i32 chunk_count;                     // 0x8
-    struct NUANIM_LEGACY_CHUNK **chunks; // 0xc
-} NUANIM_LEGACY_HEADER;
-
-void NuAnimCurveSetApplyBlendToJoint2(NUANIM_LEGACY_SET *, NUANIM_TIME2 *, NUANIM_LEGACY_SET *, NUANIM_TIME2 *, f32, NUHGOBJ_EVAL_JOINT *,
-                                      NUVEC *, NUVEC *, NUMTX *, NUHGOBJ_JOINT_OVERRIDE *);
-
-static void NuAnimDataCalcTime(NUANIM_LEGACY_HEADER *animation, f32 frame, NUANIM_TIME2 *time);
 extern i32 ddmaxjoints;
 
 // name is a pairing hint (saga-pc-guess): verify
@@ -1126,7 +1060,6 @@ TEXTURE_ANIMATION *NuTexAnimFind(TEXTURE_ANIMATION *animation, const char *name)
     return NULL;
 }
 
-extern "C" void NuFree(void *addr, const char *file, int line);
 #define SOURCE_DIR "c:\\projects\\indy_branch"
 
 // from lb1 nu2api/nu3d/nutexanm_gen.cpp
@@ -1181,9 +1114,6 @@ void NuTexAnimProcessMask(f32 frame_time, u16 mask) {
     NuThreadCriticalSectionEnd(nutexanm_critical_section);
 }
 
-extern "C" void NuMtxSetRotateXYZVU0(NUMTX *m, NUANGVEC *angles);
-extern NUANGVEC g_unk029f3b48;
-
 // from saga-pc nu2api/nu3d_includes.cpp (NuHGobjEval)
 void NuHGobjEval(NUHGOBJ_EVAL *object, i32 override_count, void *override_data, NUMTX *matrices) {
     NUHGOBJ_JOINT_OVERRIDE *overrides = (NUHGOBJ_JOINT_OVERRIDE *)override_data;
@@ -1228,9 +1158,9 @@ void NuHGobjEval(NUHGOBJ_EVAL *object, i32 override_count, void *override_data, 
             NuMtxMulVU0(output, local, &matrices[object->joints[i].parent_index]);
         }
     }
-    g_unk029f3b48.x = 0;
-    g_unk029f3b48.y = 0;
-    g_unk029f3b48.z = 0;
+    ((NUANGVEC *)&g_unk029f3b48)->x = 0;
+    ((NUANGVEC *)&g_unk029f3b48)->y = 0;
+    ((NUANGVEC *)&g_unk029f3b48)->z = 0;
 }
 
 struct DwaTime {
@@ -1250,11 +1180,6 @@ struct DwaAnim {
     signed char *types;
 };
 
-struct DwaAnimHeader {
-    u32 magic;
-    u16 node_count;
-};
-
 struct DwaWeightBlock {
     u32 unknown_00[2];
     f32 values[128];
@@ -1268,89 +1193,9 @@ extern void *NuRndrCreateBlendShapeDeformerWeightsArray(i32 count);
 
 extern void **NuRndrCreateBlendShapeDWAPointers(i32 count);
 
-extern "C" f32 NuFloor(f32 value);
-
-static void NuAnimDataCalcTime(NUANIM_LEGACY_HEADER *animation, f32 frame, NUANIM_TIME2 *time) {
-    i32 chunk_frame;
-    u32 shift;
-    if (frame >= animation->duration) {
-        if (animation->duration == 1.0f) {
-            time->time = 1.0f;
-            time->chunk = 0;
-            time->time_byte = 0;
-            time->time_mask = 1;
-            return;
-        }
-        time->time = animation->duration - (f64)0.01f;
-    } else if (frame < 1.0f) {
-        time->time = 1.0f;
-    } else {
-        time->time = frame;
-    }
-    time->chunk = ((i32)time->time - 1) >> 5;
-    if (time->chunk >= animation->chunk_count) {
-        time->chunk = animation->chunk_count - 1;
-    }
-    time->time_offset = time->time - (i32)((u32)time->chunk << 5);
-    chunk_frame = (i32)NuFloor(time->time_offset) - 1;
-    time->chunk_frame = chunk_frame;
-    time->time_byte = (u8)(chunk_frame / 8);
-    shift = (u32)(chunk_frame % 8 + 1);
-    time->time_mask = (u8)((1 << shift) - 1);
-}
-
 void (*Unk_CalcTimeUser_006eac00(void))(NUANIM_LEGACY_HEADER *, f32, NUANIM_TIME2 *) {
     return NuAnimDataCalcTime;
 }
-
-extern u8 NuAnimDataBitCount[256];
-
-static f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
-    i32 key = 0;
-    NUANIM_LEGACY_KEY *first;
-    f32 t;
-    f32 span;
-    f32 tangent0;
-    f32 tangent1;
-    f32 polynomial;
-    f32 result;
-    f64 delta;
-    switch (time->time_byte) {
-        case 0:
-            key = NuAnimDataBitCount[curve->key_mask[0] & time->time_mask];
-            break;
-        case 1:
-            key = NuAnimDataBitCount[curve->key_mask[1] & time->time_mask] + NuAnimDataBitCount[curve->key_mask[0]];
-            break;
-        case 2:
-            key = NuAnimDataBitCount[curve->key_mask[2] & time->time_mask] + NuAnimDataBitCount[curve->key_mask[1]] +
-                  NuAnimDataBitCount[curve->key_mask[0]];
-            break;
-        case 3:
-            key = NuAnimDataBitCount[curve->key_mask[3] & time->time_mask] + NuAnimDataBitCount[curve->key_mask[2]] +
-                  NuAnimDataBitCount[curve->key_mask[1]] + NuAnimDataBitCount[curve->key_mask[0]];
-            break;
-    }
-    first = &curve->keys[key - 1];
-    if (curve->flags & 1) {
-        if ((curve->flags & 2) && key - 1 < curve->key_count && (f64)time->time - first->time > (f64)first[1].time - time->time) {
-            result = first[1].value;
-        } else {
-            result = first->value;
-        }
-        return result;
-    }
-    t = (time->time - first->time) * first->reciprocal_span;
-    span = first[1].time - first->time;
-    tangent0 = first->tangent * span;
-    tangent1 = first[1].tangent * span;
-    delta = first->value - first[1].value;
-    polynomial = (delta * 2.0 + tangent0 + tangent1) * t - delta * 3.0 - tangent0 * 2.0 - tangent1;
-    result = (polynomial * (f64)t + tangent0) * t + first->value;
-    return result;
-}
-
-void AnimationDiagnosticNoOp(...);
 
 void Unk_006eabf0(void) {
     AnimationDiagnosticNoOp();
@@ -1415,10 +1260,6 @@ void **NuHGobjEvalDwa(i32 render_count, i16 *render_indices, NUANIM_LEGACY_HEADE
     return weights_by_render;
 }
 
-namespace {
-    int NuAnimNumNodes(void *animation);
-}
-
 // from lb1 nu2api/nu3d/nu3dall_unk.cpp
 void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation, f32 frame) {
     DwaTime time;
@@ -1468,16 +1309,6 @@ void **NuHGobjEvalDwaBlend(i32 count, i16 *indices, DwaAnim *animation, f32 fram
     }
     return result;
 }
-
-namespace {
-    __declspec(noinline) int NuAnimNumNodes(void *animation) {
-        DwaAnimHeader *header = (DwaAnimHeader *)animation;
-        if ((header->magic & 0xffffff00) == 0x414e4900) {
-            return header->node_count;
-        }
-        return *(i16 *)((unsigned char *)animation + 4);
-    }
-} // namespace
 
 void **NuHGobjEvalDwaBlend2(i32 count, i16 *indices, DwaAnim *animation_a, f32 frame_a, DwaAnim *animation_b, f32 frame_b, f32 blend) {
     DwaTime time_a;
@@ -1613,7 +1444,6 @@ void NuHGobjEvalAnimBlend(NUHGOBJ_EVAL *object, NUANIM_LEGACY_HEADER *animation_
     }
 }
 
-#include "lb1/nu2api/nu3d/nucamera.h"
 extern NUVEC NuRndrDebRangeInv;
 extern NUVEC NuRndrDebRange;
 extern NUVEC NuRndrDebBase;
@@ -1723,8 +1553,6 @@ extern f32 g_unk00ae05e4;
 extern "C" float NuRandFloatSeeded(unsigned int *seed);
 
 extern "C" int NuWindRand(void);
-
-f32 NuSinApprox(i32 angle);
 
 static __inline f32 Unk006eb900Phase(u32 seed) {
     return NuRandFloatSeeded(&seed) * 3.142f * 2.0;
@@ -1888,8 +1716,6 @@ struct PC_HG_SHADOW_GROUP { // size 0x10
     u8 joint_index;
 };
 
-i32 NuCameraClipTestExtents(NUVEC *mins, NUVEC *maxs, NUMTX *mtx, f32 r, i32 z);
-
 // from saga-pc nu2api/nu3d_includes.cpp (NuHGobjRndrRandShadowSurfacePoints)
 i32 FUN_006ebda0(NUHGOBJ_EVAL *object, NUMTX *world, NUMTX *joints, i32 count, NUVEC *positions, i32 exclusion_mask) {
     i32 i;
@@ -2025,8 +1851,6 @@ void Unk_006ec1f0(void) {
     }
 }
 
-#include "lb1/nu2api/numath/nuvec4.h"
-
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct NU_POST_SPEED_PARAMETERS { // size 0x8c
     i32 enabled;                          // 0x00
@@ -2037,14 +1861,6 @@ typedef struct NU_POST_SPEED_PARAMETERS { // size 0x8c
 } NU_POST_SPEED_PARAMETERS;
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct NU_POST_DOF_PARAMETERS { // size 0x18
-    i32 enabled;                        // 0x00
-    f32 strength;                       // 0x04
-    f32 near_distance;                  // 0x08
-    f32 far_distance;                   // 0x0c
-    i32 mode;                           // 0x10
-    i32 bias;                           // 0x14
-} NU_POST_DOF_PARAMETERS;
 
 // TCS layout, from saga-pc legoapi/render/fx/game_deb.h
 
@@ -2130,8 +1946,6 @@ void Unk_SetPostBlock(void *unused, Unk714980Block *src) {
         g_unk029f2808.enabled = 0;
     }
 }
-
-extern i32 NuRndrDoingScreenGrab;
 
 void Unk_006ec390(Unk714a70Block *src) {
     g_unk029f285c = *src;
@@ -2223,7 +2037,6 @@ extern "C" void NuAccumulationMotionBlurEffect(i32 frames, f32 blend, f32 mode, 
 
 extern int g_shadowMethod;
 extern char g_shadowsEnabled;
-extern int g_unk00920814;
 extern int g_unk029f27ec;
 
 void UpdateShadowFlag(void) {
@@ -2303,12 +2116,6 @@ void NuLightSpeedBlurOldCameraPos(NUMTX *camera) {
 }
 
 extern i32 g_unk029f29ec;
-
-struct Unklb1x_714_e50Params {
-    i32 v[7];
-};
-
-extern i32 g_unklb1x029f2d84;
 
 void SetUnk029f29ec(i32 v) {
     g_unk029f29ec = v;
@@ -2392,74 +2199,6 @@ extern "C" f32 NuCeilf(f32 value) {
 extern "C" f32 NuRndrClampf(f32 value, f32 minimum, f32 maximum) {
     return value < minimum ? minimum : (value > maximum ? maximum : value);
 }
-
-struct Unk714f20Cam {
-    char pad0[0x40];
-    u32 flags;
-    char pad44[0x268 - 0x44];
-    u8 lightBits;
-};
-
-extern i32 g_unk029dcc24;
-i32 Unk_006ff520(void);
-
-struct Unk714f20Col {
-    u32 r, g, b;
-    f32 a;
-};
-
-struct Unk714f20Light {
-    i32 type;
-    u8 active;
-    char pad5[0x1b];
-    Unk714f20Col col;
-    char pad30[0x10];
-    f32 nearDist;
-    f32 farDist;
-    char pad48[0x9c - 0x48];
-    f32 pos[3];
-    f32 spot;
-    char padac[0xe4 - 0xac];
-    numtx_s mtx;
-};
-
-i32 Unk_006ff530(void);
-
-struct Unklb1x_714_f20Vec {
-    f32 x, y, z, w;
-};
-
-struct Unklb1x_714_f20Spot {
-    Unklb1x_714_f20Vec pos;
-    Unk714f20Col col;
-    f32 extra[4];
-    numtx_s mtx;
-};
-
-struct Unk714f20Buf {
-    Unklb1x_714_f20Vec pointPos[4];
-    Unk714f20Col pointCol[4];
-    f32 pointExtra[4];
-    Unklb1x_714_f20Spot spot;
-};
-
-extern Unk714f20Buf g_unk02a10a60;
-void FUN_00692d10(i32 id, void *data);
-
-struct Unklb1x_714_f20Light {
-    i32 type;
-    u8 active;
-    char pad5[0x1b];
-    Unk714f20Col col;
-    char pad30[0x10];
-    f32 nearDist;
-    f32 farDist;
-    char pad48[0x9c - 0x48];
-    f32 pos[3];
-    f32 spot;
-    char padac[0xe4 - 0xac];
-    numtx_s mtx;
-};
 
 // from lb1 nu2api/nu3d/nuanim_gen.cpp
 static void OctreeSetClipResults(u8 *results, i32 *instances, i32 clip, i32 count) {

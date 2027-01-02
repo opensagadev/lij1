@@ -1,31 +1,8 @@
-// nu2api/nulgt_unk.cpp: ported from lb1.
-#include "lb1/nu2api/numath/nutrig_unk.h"
-#include <stddef.h>
-#include "lb1/nu2api/nucore/nuthread.h"
-#include "lb1/nu2api/numath/nufloat.h"
-#include "lb1/nu2api/numath/nuvec.h"
 i32 g_unk009786f4 = 1;
 
 #define NU_LGT_RAND() ((i32)(NuLgtSeed = (NuLgtSeed * 0x24cd + 1) & 0xffff))
 
-typedef struct nulgtlaser_s { // size 0x38
-    NUVEC start;              // 0x00
-    NUVEC end;                // 0x0c
-    f32 width;                // 0x18
-    f32 segment_length;       // 0x1c
-    f32 width_wobble;         // 0x20
-    f32 end_width_ratio;      // 0x24
-    f32 length;               // 0x28
-    u8 type;                  // 0x2c
-    u8 arc;                   // 0x2d
-    u8 padding[2];            // 0x2e
-    u32 colour;               // 0x30
-    i32 seed;                 // 0x34
-} NULGTLASER;
-
-extern i32 NuPrimCSPos; // coordinate-system stack depth
 extern i32 NuLgtSeed;
-extern i32 NuLgtArcLaserCnt;
 
 #define NUDLISTITEM_SKIP 0
 #define NUDLISTITEM_CALL 3
@@ -62,8 +39,6 @@ typedef struct nudisplaylist_s {         // size 0x44
     u8 unknown_003c[8];                  // 0x3c
 } NUDISPLAYLIST;
 
-extern i32 g_unk029f424c;
-
 typedef struct nudisplaysortnode_s {
     i32 key;
     i32 unknown_04;
@@ -72,15 +47,6 @@ typedef struct nudisplaysortnode_s {
 
 extern i32 g_unk029f4180;
 extern NUDISPLAYSORTNODE *g_unk029f4184;
-
-typedef struct nuwind_s { // size 0x38
-    u8 pad0[0x54];
-    f32 phase;                   // 0x54
-    f32 phase_speed_scale;       // 0x58
-    f32 accumulated_time;        // 0x5c
-    f32 scaled_accumulated_time; // 0x60
-    f32 scale64;                 // 0x64
-} NUWIND;
 
 const f64 nu_wind_phase_scale = 1.0 / 256.0;
 
@@ -140,7 +106,6 @@ typedef struct nudisplay_scene_view_s {
     void *local_state; // 0x80
 } NUDISPLAY_LIST_VIEW;
 
-extern "C" f32 NuFloor(f32 x);
 extern f64 g_unk0081e050;
 extern f64 g_unk0081e0c0;
 extern f64 g_unk00829d10;
@@ -279,8 +244,6 @@ static void ResetSceneBeforeFramePC(NUDISPLAY_LIST_VIEW *scene, i32 force) {
     }
     scene->render_flags &= ~14u;
 }
-
-extern "C" void *memset(void *, int, unsigned int);
 
 void Unk_006c8120(void);
 
@@ -509,9 +472,6 @@ extern "C" void NuDisplayListEndCriticalSection() {
     NuThreadCriticalSectionEnd(g_unk029f424c);
 }
 
-extern i32 g_unk029f4104;
-extern NUMTL **g_unk029f4108;
-
 void Unk_006d46c0(void);
 
 void NuDisplayListCreateMtl(NUMTL *material) {
@@ -520,17 +480,9 @@ void NuDisplayListCreateMtl(NUMTL *material) {
         Unk_006d46c0();
         return;
     }
-    g_unk029f4108[g_unk029f4104++] = material;
+    g_unk029f4108[g_unk029f4104++] = (NUMTL_PS *)material;
     NuThreadCriticalSectionEnd(g_unk029f424c);
 }
-
-struct nudisplay_list_s {
-    u8 unknown_00[0x50];
-    NUMTL **display_materials; // 0x50
-    u8 unknown_54[0x60 - 0x54];
-    i32 sort_count;       // 0x60
-    NUSORTPRI *sort_pris; // 0x64
-};
 
 struct Unk6f77e0Obj {
     char pad0[0x3c];
@@ -596,8 +548,6 @@ struct DLMtl6f7890 {
     char pad[0x74];
     i16 id;
 };
-
-extern char **NuDisplayListStreamCursor;
 
 void FUN_006f7890(DLCtx6f7890 *ctx, DLMtl6f7890 *mtl) {
     if (mtl == ctx->st->cur) {
@@ -665,9 +615,6 @@ extern "C" void NuDisplayListRecalculateMaterialStartsPC(struct nudisplay_list_s
             }
         }
     }
-}
-
-static void AnimationDiagnosticNoOp(...) {
 }
 
 // Keeps the calls to the empty hook alive.
@@ -891,7 +838,6 @@ void Unk_006f8110(void) {
 }
 
 extern NUDISPLAY_LIST_VIEW *g_unk029f3c74[];
-extern i32 numtl_renderplane;
 extern u8 *g_unk029f4250;
 struct NuDisplayScene;
 
@@ -968,9 +914,6 @@ void FUN_006f8160(NUDISPLAY_LIST_VIEW *sc, u32 *p) {
 }
 
 void Unk_006c8630(void *scene);
-
-static void FUN_006d46e0(...) {
-}
 
 void Unk_HookUser_006d46e0_nulgt(void *p) {
     FUN_006d46e0(p);
@@ -1060,22 +1003,7 @@ void FUN_006f8250(NUDISPLAY_LIST_VIEW *sc) {
     }
 }
 
-#define NU_FABS_STORE(destination, source)                                                                                                 \
-    do {                                                                                                                                   \
-        union {                                                                                                                            \
-            f32 value;                                                                                                                     \
-            u32 bits;                                                                                                                      \
-        } storage;                                                                                                                         \
-        u32 bits;                                                                                                                          \
-        storage.value = (source);                                                                                                          \
-        bits = storage.bits;                                                                                                               \
-        bits &= 0x7fffffff;                                                                                                                \
-        storage.bits = bits;                                                                                                               \
-        (destination) = storage.value;                                                                                                     \
-    } while (0)
-
 #include "lb1/nu2api/numath/numtx.h"
-#include "lb1/nu2api/numath/nuvec4.h"
 
 struct Unk720f40Disp {
     char pad0[0x40];
@@ -1217,7 +1145,6 @@ void xxxNuDisplayListUpdateSpecial(Unk6f8890Special *special) {
     }
     FUN_006c86a0(special, &matrix);
 }
-struct nuhspecial_s;
 
 void NuDisplayListUpdateSpecial(nuhspecial_s *special_) {
     Unk6f8890Special *special = (Unk6f8890Special *)special_;
@@ -1414,10 +1341,6 @@ static void FUN_006f8d20(Unk006f8d20 *self) {
         }
     }
 }
-
-extern i32 g_unk029f51d4;
-
-extern void Unk_00585b90(i32 id);
 
 static void FUN_006f8e70(Unk006f8d20 *scene) {
     Unk_00585b90(g_unk029f51d4);
@@ -1633,7 +1556,6 @@ struct SkinWeights;
 struct SkinGeometry;
 struct Unk006c8760Obj;
 struct Unk006c87b0Obj;
-struct numtx_s;
 
 VARIPTR *NuDisplayListLinkItems(Unk006c81b0Item *item, i32 count);
 
@@ -1673,7 +1595,6 @@ struct PartList_s;
 
 void FUN_006cb7a0(PartList_s *list, void *state);
 
-i32 NuCameraClipTestExtents(NUVEC *min, NUVEC *max, NUMTX *world, f32 far_clip, i32 clip_screen);
 extern u8 g_unk00b10650[];
 
 // The fields NuDisplayListBurstRndrSpecial reads.
@@ -1917,8 +1838,6 @@ struct Unk6f9c50 {
     u32 flags;
 };
 
-extern i32 PCDeviceHardwareVertexProcessingPC;
-
 // name is a pairing hint (saga-pc-guess): verify
 void fun_lb1x005e0b60(NUDISPLAY_LIST_VIEW *scene) {
     i32 i;
@@ -1986,7 +1905,6 @@ void Unk_InlineUser_00709d80(void) {
         }
     }
 }
-struct PartList_s;
 
 void FUN_006c20e0(char *p);
 
@@ -2127,39 +2045,6 @@ void NuDisplayListExecute(NUDISPLAYLISTITEM *item, void (**handlers)(void *)) {
 
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
-struct Unk00723da0Entry {
-    NUVEC a;
-    NUVEC b;
-    NUVEC c;
-    f32 f4, f5, f6, f7;
-    u8 t;
-    char pad35[3];
-    u32 color;
-    u32 k9;
-    i32 rnd;
-};
-
-// Two of the header's statics, renamed: this file also defines the global
-// NuPrim2DAddCLR (0x723fc0), and calls an external NuASin.
-#define NuPrim2DAddCLR FUN_006d52d0
-#define NuASin NuASinLocal
-#include "lb1/nu2api/numath/nuinline_unk.h"
-#undef NuASin
-#undef NuPrim2DAddCLR
-
-void FUN_006cc500(i32 a, i32 b, void *c);
-
-void NuPrim2DAddXYZ(f32 x, f32 y, f32 z);
-
-void NuPrimFlushCount(void);
-
-extern "C" void NuVec4MtxTransformVU0(nuvec4_s *out, nuvec4_s *in, numtx_s *m);
-
-struct Unklb1x007233b0Slot {
-    i32 material;
-    f32 u0, v0, u1, v1;
-};
-
 #define e (&g_unklb1x029e6520[j])
 #undef e
 
@@ -2175,22 +2060,22 @@ extern "C" void RenderPostClearScreen(void) {
     ++NuPrimCSPos;
     NuPrimSetCoordinateSystem(1);
     FUN_006cc500(13, 7, NULL);
-    FUN_006d52d0(0x80000000);
+    NuPrim2DAddCLR(0x80000000);
     vertex = *g_unk029dde20;
     vertex->u = 0.0f;
     vertex->v = 0.0f;
     NuPrim2DAddXYZ(-1.0f, -1.0f, 0.0f);
-    FUN_006d52d0(0x80000000);
+    NuPrim2DAddCLR(0x80000000);
     vertex = *g_unk029dde20;
     vertex->u = 1.0f;
     vertex->v = 0.0f;
     NuPrim2DAddXYZ(1.0f, -1.0f, 0.0f);
-    FUN_006d52d0(0x80000000);
+    NuPrim2DAddCLR(0x80000000);
     vertex = *g_unk029dde20;
     vertex->u = 0.0f;
     vertex->v = 1.0f;
     NuPrim2DAddXYZ(-1.0f, 1.0f, 0.0f);
-    FUN_006d52d0(0x80000000);
+    NuPrim2DAddCLR(0x80000000);
     vertex = *g_unk029dde20;
     vertex->u = 1.0f;
     vertex->v = 1.0f;
@@ -2200,8 +2085,6 @@ extern "C" void RenderPostClearScreen(void) {
     --NuPrimCSPos;
     NuPrimSetCoordinateSystem(restore_mode);
 }
-
-#include "lb1/nu2api/nu3d/nucamera.h"
 
 struct NU_POST_BLOOM_PARAMETERS { // size 0x54
     i32 enabled;                  // 0x00
@@ -2225,13 +2108,7 @@ struct NU_POST_BLOOM_PARAMETERS { // size 0x54
     f32 unknown_50;               // 0x50
 };
 
-extern "C" NUCAMERA CameraMtx;
-
-extern "C" f32 NuVecDot(nuvec_s *a, nuvec_s *b);
-
 extern "C" f32 NuPowFast(f32 x, f32 y);
-
-i16 NuASin(f32 sin);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
@@ -2317,7 +2194,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                 }
                 colour = ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 16) | ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 8) |
                          (u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) | ((u32)128 << 24);
-                FUN_006d52d0(colour);
+                NuPrim2DAddCLR(colour);
                 NuPrim2DAddXYZ(x0, y0 * -1.0f, 0.0f);
             }
             {
@@ -2353,7 +2230,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                 }
                 colour = ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 16) | ((u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) << 8) |
                          (u32)(u8)MIN(255.0f, MAX(0.0f, brightness)) | ((u32)128 << 24);
-                FUN_006d52d0(colour);
+                NuPrim2DAddCLR(colour);
                 NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
             }
             if (col != cols - 1) {
@@ -2393,7 +2270,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         const u8 component = NuPrim2DAddCLR(0, 255, brightness);
                         colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
                     }
-                    FUN_006d52d0(colour);
+                    NuPrim2DAddCLR(colour);
                     NuPrim2DAddXYZ(x0, y0 * -1.0f, 0.0f);
                 }
                 {
@@ -2432,7 +2309,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         const u8 component = NuPrim2DAddCLR(0, 255, brightness);
                         colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
                     }
-                    FUN_006d52d0(colour);
+                    NuPrim2DAddCLR(colour);
                     NuPrim2DAddXYZ(x0, y1 * -1.0f, 0.0f);
                 }
                 {
@@ -2471,7 +2348,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         const u8 component = NuPrim2DAddCLR(0, 255, brightness);
                         colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
                     }
-                    FUN_006d52d0(colour);
+                    NuPrim2DAddCLR(colour);
                     NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
                 }
                 {
@@ -2510,7 +2387,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         const u8 component = NuPrim2DAddCLR(0, 255, brightness);
                         colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
                     }
-                    FUN_006d52d0(colour);
+                    NuPrim2DAddCLR(colour);
                     NuPrim2DAddXYZ(x1, y1 * -1.0f, 0.0f);
                 }
                 {
@@ -2549,7 +2426,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         const u8 component = NuPrim2DAddCLR(0, 255, brightness);
                         colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
                     }
-                    FUN_006d52d0(colour);
+                    NuPrim2DAddCLR(colour);
                     NuPrim2DAddXYZ(x1, y0 * -1.0f, 0.0f);
                 }
                 {
@@ -2588,7 +2465,7 @@ void DrawAlphaGrid(i32 rows, i32 cols, NU_POST_BLOOM_PARAMETERS *parameters) {
                         const u8 component = NuPrim2DAddCLR(0, 255, brightness);
                         colour = (component | (component << 8) | (component << 16) | ((u32)128 << 24));
                     }
-                    FUN_006d52d0(colour);
+                    NuPrim2DAddCLR(colour);
                     NuPrim2DAddXYZ(x0, y1 * -1.0f, 0.0f);
                 }
             }
@@ -2732,8 +2609,6 @@ void FUN_006fcc10(NUVEC *axes, NUMTX *matrix, NUVEC *offset, f32 near_value, f32
         g_unk029f428c += 6;
     }
 }
-
-extern "C" void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
 
 struct Unk7258f0Cyl {
     f32 centre[3];
@@ -3060,8 +2935,6 @@ struct Unk7272d0Face {
     f32 x, y, z;
     i32 count; // vertices in the face
 };
-
-extern "C" void NuVec4MtxRotateVU0(NUVEC4 *out, NUVEC4 *input, NUMTX *matrix);
 
 void FUN_006fd360(NUMTX *matrix, Unk7272d0Face *face, NUVEC4 *verts, NUVEC *light) {
     u32 buf[0x100];

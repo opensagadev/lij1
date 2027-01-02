@@ -1,48 +1,8 @@
-// nu2api/nu3d/numtl_unk.cpp: ported from lb1.
-#include "lb1/nu2api/nucore/nuthread.h"
-#include "lb1/nu2api/numath/nufloat.h"
-#include "lb1/nu2api/numath/nutrig.h"
-#include "lb1/nu2api/numath/nutrig_unk.h"
-#include "lb1/nu2api/nu3d/nu3d_types.h"
-#include <string.h>
 
-#include "lb1/nu2api/nu3d/numtl.h"
 #include "lb1/nu2api/nu3d/nutex.h"
 int g_unk_009786fc = 16777215;
 
-extern "C" void NuMtlUpdatePS(NUMTL *mtl);
-
 i32 FUN_0077a010(i32 a, i32 b);
-
-struct MtlShaderFlags1f0 {
-    u32 lo : 11;
-    u32 tex_units : 3;
-    u32 mid : 4;
-    u32 is_2d : 1;
-    u32 hi : 13;
-};
-
-// The fields of the material that NuMtlUpdatePS reads.
-struct MtlUpdateView {
-    char pad00[0x3c];
-    i32 f3c;
-    u32 flags40;
-    u32 flags44;
-    char pad48[0x74 - 0x48];
-    i16 tex_id;
-    char pad76[0x15c - 0x76];
-    u8 b15c;
-    char pad15d[0x1f0 - 0x15d];
-    MtlShaderFlags1f0 flags1f0;
-    i16 shader_id;
-    i16 shader_variant_id;
-    char pad1f8[0x270 - 0x1f8];
-    u32 flags270;
-    char pad274[0x2bc - 0x274];
-    i32 f2bc;
-};
-
-void NuDisplayListAnimateMtls(f32 frame_time);
 
 // from saga-pc nu2api/nu3d_pc_includes.cpp
 // inline: keeps VC8 from using this body's register use in NuMtlSpecialSetUV,
@@ -52,41 +12,6 @@ __declspec(noinline) inline void NuMtlSetUVOffsetPS(NUMTL *mtl, u32 layer, f32 u
     mtl->shader.animation_offsets[layer][1] = v;
 }
 
-struct UnkAnimMtl {
-    char pad[0x1d0];
-    f32 animation_offsets[4][2];
-};
-
-struct UnkAnimGScene {
-    char pad[0x158];
-    i32 shader_texture_animation_enabled;
-};
-
-struct UnkAnimDisplay {
-    char pad[0x4c];
-    i32 material_count;
-    UnkAnimMtl **display_materials;
-    char pad2[0x24];
-    UnkAnimGScene *gscene;
-};
-
-struct UnkAnimSceneList {
-    i32 count;
-    UnkAnimDisplay *scenes[1];
-};
-
-struct MtlShaderDescBlob {
-    u32 flags;
-    i32 diffuse_map_ids[4];
-    u32 diffuse_colours[4];
-    f32 default_scale;
-    u8 pad28[0x13c - 0x28];
-    u32 vertex_format;
-    u8 pad140[0x1b8 - 0x140];
-    u32 layer_flags;
-    u8 pad1bc[0x208 - 0x1bc];
-};
-
 struct MtlColourView {
     char pad0[0x54];
     f32 r, g, b;
@@ -94,41 +19,6 @@ struct MtlColourView {
     MtlShaderDescBlob desc;
 };
 
-struct PS {
-    u32 d[9];
-};
-
-struct MtlView {
-    union {
-        u16 flags;
-
-        struct {
-            i16 in_use : 1;
-            i16 flag_02 : 1;
-            i16 flag_04 : 1;
-            i16 flag_08 : 1;
-            i16 sort_layer : 8;
-        };
-    };
-
-    u16 unknown_002;
-    PS print_stream;
-    u32 r28, r2c;
-    MtlView *next;
-    u32 r34, r38;
-    void *display_list;
-    char pad[0x2c4 - 0x40];
-};
-
-struct Unk006c63a0Obj {
-    char pad0[0x74];
-    i16 s74;
-    char pad76[0xb8 - 0x76];
-    i32 f_b8;
-    i32 Get();
-};
-
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
 static i32 g_unk_depth_mode;
 
 static void FUN_006bc640(i32 mode) {
@@ -154,9 +44,6 @@ static void FUN_006bc640(i32 mode) {
             break;
     }
 }
-
-extern u8 PCDeviceStateCacheEnabled;
-extern i32 g_unk009d1f3c;
 
 static void FUN_006bc6d0(i32 mode, u32 arg) {
     if (PCDeviceStateCacheEnabled != 0 && g_unk009d1f3c == mode && mode != 10) {
@@ -196,47 +83,6 @@ static void FUN_006bc6d0(i32 mode, u32 arg) {
     g_unk009d1f3c = mode;
 }
 
-struct Unklb1x006efba0Mtl {
-    char pad0[0x40];
-    u32 attribs;
-    char pad44[0x1f0 - 0x44];
-    u32 f1f0;
-};
-
-struct Unklb1x006efcf0Obj {
-    u8 pad0[0x40];
-    u8 f40; // 0x40
-    u8 pad41[0x9c - 0x41];
-    u32 f9c; // 0x9c
-    u8 pada0[0x130 - 0xa0];
-    f32 f130; // 0x130
-    u8 pad134[0x1b4 - 0x134];
-    f32 f1b4; // 0x1b4
-    u8 pad1b8[0x1f4 - 0x1b8];
-    i16 f1f4; // 0x1f4
-    u8 pad1f6[0x26e - 0x1f6];
-    u8 f26e; // 0x26e
-    u8 pad26f;
-    u32 f270; // 0x270
-};
-
-struct Unklb1x006efcf0Mtl {
-    u8 pad[0x5ac];
-    i32 b0 : 1;
-    i32 b1 : 1;
-    i32 b2 : 1;
-    i32 b3 : 1;
-    i32 b4 : 1;
-    i32 b5 : 1;
-};
-
-struct Unk006effa0Dev {
-    char pad0[0x40];
-    u32 f40; // 0x40
-    char pad44[0x270 - 0x44];
-    u32 f270; // 0x270
-};
-
 // The fog part of the render state that starts at PCRndrGlobalId.
 struct RenderStateFogView {
     i32 global_id; // 0x00
@@ -274,26 +120,10 @@ static inline void NuRndrStateSetFogState(f32 near_distance, f32 far_distance, i
     ++g_rndr_fog_state.fog_id;
 }
 
-struct StartupMtl {
-    char pad0[0x40];
-    u32 word;
-    u32 word2;
-    char pad48[0x54 - 0x48];
-    f32 diffuse_r, diffuse_g, diffuse_b;
-    char pad60[0x70 - 0x60];
-    f32 opacity;
-    u16 tex_id;
-    u16 sort_priority;
-};
-
 __declspec(noinline) NUMTL *NuMtlCreate(i32 count);
 
 __declspec(noinline) void NuMtlUpdate(NUMTL *mtl);
 
-typedef struct nugscn_s NUGSCN;
-// Scene upload buffer (nugscn_dlist.cpp): start / cursor / end of the
-// temporary read buffer.
-extern u8 *g_unklb1x029dcdd8;
 struct Unk6f0520Buf;
 
 struct Unk6f0520BufVtbl {
@@ -306,48 +136,9 @@ struct Unk6f0520Buf {
     Unk6f0520BufVtbl *vtbl;
 };
 
-struct Unk6f0520Entry {
-    u8 pad0[0x2c];
-    u32 flags; // 0x2c
-    u8 pad30[0x44 - 0x30];
-    u32 size; // 0x44
-};
-
-struct Unklb1x_6f0_520Scene {
-    u8 pad0[4];
-    u32 count;              // 0x04
-    Unk6f0520Entry **items; // 0x08
-};
-
-struct Unklb1x_6f0_520Hdr {
-    i32 width;
-    u32 words[4];
-    u32 size; // 0x14
-};
-
 extern "C" void NudxFw_D3DBeginCriticalSection(void);
 
 extern "C" void NudxFw_D3DEndCriticalSection(void);
-
-extern "C" void PCDeviceUnk005294a0(u32 a, u32 b, u32 c);
-
-extern "C" void PCDeviceCreateTextureFromMemoryEx(const void *data, u32 size, u32 width, u32 height, u32 levels, u32 usage, i32 format,
-                                                  i32 pool, u32 filter, u32 mip_filter, u32 colour_key, void *information, void *palette,
-                                                  void **resource);
-
-extern "C" void PCDeviceCreateVertexBuffer(u32 size, u32 usage, u32 vertex_format, i32 pool, void **resource);
-
-extern "C" void PCDeviceCreateIndexBuffer(u32 size, u32 usage, i32 format, i32 pool, void **resource, HANDLE *shared_handle);
-
-// Table counts and pointers of the scene being uploaded, cleared as one block.
-struct SceneVideoResources {
-    u16 vertex_buffer_count;
-    void **vertex_buffers; // 0x04
-    u16 index_buffer_count;
-    void **index_buffers; // 0x0c
-    u16 texture_count;
-    void **textures; // 0x14
-};
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -368,8 +159,6 @@ void FUN_006fd770(NUVEC *v, f32 a, f32 b) {
     v->z = t * cB - v->x * sB;
     v->x = v->x * cB + t * sB;
 }
-
-extern NUVEC g_unk029f23f0[8];
 
 void FUN_006fd820(NUVEC *direction) {
     NUVEC angles; // x = pitch, y = yaw
@@ -411,17 +200,6 @@ struct Unk29e7438Packet {
 
 extern Unk29e7438Packet PCShadowPackets[];
 extern i32 PCShadowPacketCount;
-extern i32 g_unk029f2794;
-extern NUVEC g_nuWindCamX;
-struct Unk7258f0Cyl;
-struct Unk7272d0Face;
-struct nuvec4_s;
-
-void FUN_006fb980(Unk7258f0Cyl *cylinder, NUMTX *matrix, NUVEC *offset);
-
-void FUN_006fcc10(NUVEC *axes, NUMTX *matrix, NUVEC *offset, f32 near_value, f32 far_value);
-
-void FUN_006fd360(NUMTX *matrix, Unk7272d0Face *face, nuvec4_s *verts, NUVEC *light);
 
 void FUN_006fd910(i32 unused0, i32 unused1) {
     NUVEC offset;
@@ -531,28 +309,10 @@ void NuMtlUpdate(NUMTL *mtl) {
 
 i32 numtl_renderplane;
 
-static void AnimationDiagnosticNoOp(...) {
-}
-
 // Keeps the calls to the empty hook alive.
 void Unk_HookUser_006d46c0_numtl(void *p) {
     AnimationDiagnosticNoOp(p);
 }
-struct NUMTL_PS;
-
-void NuMtlCreatePS(NUMTL_PS *mtl, i32 is_3d);
-extern i32 g_unk029f424c;
-extern i32 g_unk029f4104;
-extern NUMTL_PS **g_unk029f4108;
-static u8 *g_unk029ef2e8;
-static i32 g_unk029f2320;
-
-// The word at NUMTL_PS +0x1f0.
-struct MtlPSFlags1f0 {
-    u32 lo : 18;
-    u32 is_2d : 1;
-    u32 hi : 13;
-};
 
 struct MtlPoolEntry {
     i16 in_use : 1;
@@ -745,15 +505,12 @@ extern "C" i32 NuMtlSetCurrentRenderPlane(i32 render_plane) {
     return previous_render_plane;
 }
 
-// from saga nu2api/nu3d/nu3d_includes.cpp
-typedef struct nugscn_s NUGSCN;
 static NUNATIVETEX **g_unk029f2308 = 0;
 
 void SetUnk009786fc(int v) {
     g_unk_009786fc = v;
 }
 
-#include <stddef.h>
 extern i32 g_unk029ef2fc;
 static i32 *g_unk029f24ac = 0;
 extern i32 g_unk029e7428;
@@ -765,9 +522,7 @@ struct nulstnode_s;
 nulstnode_s *NuLstGetNext(nulst_s *list, nulstnode_s *node);
 
 void NuLstFree(nulstnode_s *node);
-struct Unk6f77e0Obj;
 
-void NuDisplayListDestroyMtl(Unk6f77e0Obj *obj);
 extern struct nulst_s *g_unk029f429c;
 
 struct MtlFlags {
@@ -863,8 +618,6 @@ extern "C" void NuMtlDestroy(MtlFlags *material) {
         entry = next;
     }
 }
-
-#include <string.h>
 
 extern "C" void NuTexInitExPS(VARIPTR *buffer);
 
@@ -1025,15 +778,13 @@ extern "C" void NuTexDestroy(i32 tex_id) {
         }
     }
 }
-struct nueffecttex_s;
+
 extern i32 g_unk009cbe10;
 extern i32 g_unk009cbe14;
 
 extern void Unk_006bb340(i32 a, i32 b);
 
 extern i32 Unk_006bb350(void);
-
-extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels, i32 format, i32 usage);
 
 extern i32 FUN_006d1f80(nueffecttex_s *src);
 
@@ -1107,90 +858,7 @@ Unk_006fe5a0_Item *Unk_006fe600_s::Release() {
     return &p[i];
 }
 
-#include "lb1/nu2api/numath/nuvec4.h"
-
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef struct ANI3_JOINT { // size 0x30
-    NUVEC4 translation;     // 0x00
-    NUVEC4 rotation;        // 0x10
-    NUVEC4 scale;           // 0x20
-} ANI3_JOINT;
-
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-
-void buildBitCountTable(void);
-struct Unk6c17e0;
-
-struct Unk72b080Buf {
-    char pad0[8];
-    Unk6c17e0 *f8;
-    char padc[4];
-    u8 *f10;
-    u8 *f14;
-    char pad18[0x44 - 0x18];
-};
-
-struct Unk701090 {
-    char pad0[0x160];
-    f32 minv[4];
-    f32 maxv[4];
-    char pad180[0x284 - 0x180];
-    Unk72b080Buf *bufs[2];
-    Unk6c17e0 *srcs[2];
-    char pad294[0x2cc - 0x294];
-    i32 f2cc;
-    void Init(u32 *mem, u32 end);
-};
-
-struct Unk00586900Obj {
-    void Add(i32 a, u32 b, u32 c, void *src, i32 size, u8 f, u8 g);
-};
-
-struct Unk005868d0Obj {
-    void Fn();
-};
-
-struct Unk00701d50Obj {
-    u8 pad0[0x10];
-    i32 count; // 0x10
-    u8 pad14[0x30 - 0x14];
-    void *buf30[2]; // 0x30
-    i32 f38;
-    i32 f3c; // 0x3c
-    u8 pad40[4];
-    void *f44; // 0x44
-    u8 pad48[0x74 - 0x48];
-    u32 flags74;                // 0x74
-    struct Unk00701d50Src *p78; // 0x78
-};
-
-struct Unk00701d50Src {
-    u8 pad0[0x12c];
-    void *f12c;
-};
-
-typedef struct ani3_playheader_s {
-    i32 magic;
-    i16 node_count; // 0x04
-} ANI3_PLAYHEADER;
-
-// The InstSurfEntry44 table entry (nuinstsurfgeom_gen.cpp).
-struct InstSurfEntry44 {
-    void *key;
-    u32 pad4;
-    i32 matrix_count; // 0x08
-    u32 padc[2];
-    NUMTX *matrices; // 0x14
-    u32 pad18[3];
-    i32 frame_stamp; // 0x24
-    u32 pad28;
-};
-
-InstSurfEntry44 *FUN_006e1be0(void *key);
-
-void NuVecCross(nuvec_s *out, const nuvec_s *left, const nuvec_s *right);
-
-#include <stddef.h>
 
 i32 NuTexRegisterDimensions(NUNATIVETEX *tex) {
     for (i32 i = 0; i < g_unk029ef2fc; i++) {
@@ -1208,102 +876,4 @@ void NuMtlInitOverride(int count, VARIPTR *buffer, VARIPTR *end) {
     g_unk029f429c = NuLstCreateBuff(count, 0xc, buffer, *end, 0x10);
 }
 
-struct AnimFixHdr007023a0 {
-    u32 magic;
-    i16 curve_count;
-    i16 node_count;
-    char pad8[4];
-    u32 curves;      // 0x0c
-    u32 curve_types; // 0x10
-    u32 node_flags;  // 0x14
-};
-
-struct AnimFixKeys007023a0 {
-    u32 key_mask;
-    u32 key_offsets;
-    u32 key_data;
-};
-
-struct Fix0072c220C {
-    int w0;
-    u32 w4;
-    u32 *w8;
-    char c;
-};
-
-struct Fix0072c220B {
-    int cnt;
-    char pad4[4];
-    u32 *arr;
-};
-
-struct Fix0072c220A {
-    char pad0[4];
-    u32 w4;
-    i32 cnt;
-    u32 *tab;
-};
-
-#include <float.h>
-
-struct AnimSharedCurve0072c4a0 {
-    u32 pad0;
-    u8 *key_data;  // 0x04
-    i32 key_count; // 0x08
-    u32 padc;
-};
-
-struct AnimCurveSet007024b0 {
-    i32 constant_count; // 0x00
-    f32 *constants;     // 0x04
-    void **curves;      // 0x08
-    signed char count;  // 0x0c
-};
-
-struct AnimChunk007024b0 {
-    i32 curve_set_count;                  // 0x00
-    i32 shared_curve_count;               // 0x04
-    AnimCurveSet007024b0 **curve_sets;    // 0x08
-    void *curve_data;                     // 0x0c
-    AnimSharedCurve0072c4a0 *shared_data; // 0x10
-};
-
-struct AnimData0072c4a0 {
-    f32 duration;               // 0x00
-    char *name;                 // 0x04
-    i32 chunk_count;            // 0x08
-    AnimChunk007024b0 **chunks; // 0x0c
-    AnimChunk007024b0 *chunk_data[1];
-};
-
-typedef struct nuanimcurveset_s NUANIMCURVESET;
-
 #define NUANIM_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuanim_gen.cpp"
-
-struct Unk00708420Sub {
-    char pad0[0x110];
-    i32 f110;
-};
-
-struct Unk00708420Obj {
-    i32 *ids;
-    i32 count;
-    NUNATIVETEX **tex;
-    char pad0c[0x40 - 0xc];
-    Unk00708420Sub **p40;
-    char pad44[0x64 - 0x44];
-    i32 key;
-    char pad68[0x110 - 0x68];
-    i32 f110;
-};
-
-struct InitMtl {
-    u32 pad0[0x40 / 4];
-    u32 f0 : 4;
-    u32 f4 : 8;
-    u32 f12 : 2;
-    u32 f14 : 2;
-    u32 f16 : 16;
-    u8 pad44[0x2c0 - 0x44];
-    u16 version;
-};
