@@ -15,9 +15,12 @@
 #include "lb1/nu2api/numath/nutrig_unk.h"
 #include "lb1/nu2api/gamelib/sock_unk.h"
 #include "lb1/gameapi/gameanim_unk.h"
+#include "lb1/nu2api/nucore/nulist.h"
+#include "lb1/gameapi/gameobject_unk.h"
 #include "nu2api/nucore/nuvuvec.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 turret_gizmotype_id = -1;
 u8 g_unk00939f68 = 7;
 i32 g_unk00939f6c = 3640;
 f32 g_unk00939f70 = 0.2f;
@@ -54,22 +57,22 @@ typedef struct GIZTURRET_s {
     f32 f104;                           // 0x104
     u32 flags108;                       // 0x108
     i16 s10c;                           // 0x10c
-    u8 pad10e[0x110 - 0x10e];
-    i16 s110;         // 0x110
-    i16 s112;         // 0x112
-    nuvec_s v114;     // 0x114
-    f32 f120;         // 0x120
-    i16 s124;         // 0x124, resolved in PostLoad when flags bit 8 is set
-    i16 sfx126;       // 0x126
-    i16 s128;         // 0x128
-    i16 sfx12a;       // 0x12a
-    i8 opponent_type; // 0x12c
-    char b12d;        // 0x12d
-    u8 b12e;          // 0x12e
-    u8 b12f;          // 0x12f
-    u8 b130;          // 0x130
-    u8 shots;         // 0x131
-    u8 fired;         // 0x132
+    i16 s10e;                           // 0x10e, room
+    i16 s110;                           // 0x110
+    i16 s112;                           // 0x112
+    nuvec_s v114;                       // 0x114
+    f32 f120;                           // 0x120
+    i16 s124;                           // 0x124, resolved in PostLoad when flags bit 8 is set
+    i16 sfx126;                         // 0x126
+    i16 s128;                           // 0x128
+    i16 sfx12a;                         // 0x12a
+    i8 opponent_type;                   // 0x12c
+    char b12d;                          // 0x12d
+    u8 b12e;                            // 0x12e
+    u8 b12f;                            // 0x12f
+    u8 b130;                            // 0x130
+    u8 shots;                           // 0x131
+    u8 fired;                           // 0x132
     u8 pad133;
     i16 s134; // 0x134
     u8 pad136[0x138 - 0x136];
@@ -1229,8 +1232,8 @@ struct TurretOpponentView {
     u8 opponent_type; // 0x12c
 };
 
-void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count, TurretApiObject **goodies, i32 baddy_count,
-                                  TurretApiObject **baddies) {
+extern "C" void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count, TurretApiObject **goodies, i32 baddy_count,
+                                             TurretApiObject **baddies) {
     f32 selected_distance = 1e9f;
     TurretCandidate *selected = NULL;
     GIZTURRET_s *turret;
@@ -1251,7 +1254,7 @@ void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count, Turre
     if (!turret->visible || !turret->active || turret->b3 || turret->b4 || turret->b5) {
         return;
     }
-    if ((turret->flags108 & 4) || turret->b13) {
+    if (turret->flags108 & 4) {
         count = baddy_count;
         candidates = baddies;
     } else {
@@ -1312,10 +1315,663 @@ void GizTurrets_OpponentSelection(GIZTURRETSYS_s *system, i32 goody_count, Turre
     }
 }
 
-#include "lb1/nu2api/nucore/nulist.h"
-struct BTWorld_s;
-struct BoltTypeKw_s;
+extern "C" GIZTURRET_s *GizTurret_FindNearest(GIZTURRETSYS_s *system, nuvec_s *position, GameObject_s *, f32 *distance) {
+    if (system != NULL) {
+        GIZTURRET_s *turret = system->turrets;
+        GIZTURRET_s *nearest = NULL;
+        f32 nearest_distance = 1e9f;
+        for (i32 i = 0; i < system->count; ++i, ++turret) {
+            if (!turret->visible) {
+                continue;
+            }
+            if (!turret->active) {
+                continue;
+            }
+            const f32 current_distance = NuVecDistSqr(position, &turret->position, NULL);
+            if (current_distance < nearest_distance) {
+                nearest = turret;
+                nearest_distance = current_distance;
+            }
+        }
+        if (distance != NULL) {
+            *distance = nearest_distance;
+        }
+        return nearest;
+    }
+    return NULL;
+}
+
+void GameAnimSet_DrawReflection(GAMEANIMSET_s *set, i32 axis, f32 offset, numtx_s *flag);
+
+extern "C" void GizTurrets_Draw(void *world_ptr, void *sys_ptr, f32 dt) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    GIZTURRETSYS_s *sys = (GIZTURRETSYS_s *)sys_ptr;
+    if (sys != NULL) {
+        GIZTURRET_s *turret = sys->turrets;
+        for (i32 i = 0; i < sys->count; i++, turret++) {
+            if (turret->visible && (turret->s10e < 0 || world->p2ad8[turret->s10e] != 0)) {
+                if (turret->flags108 & 0x1000) {
+                    GameAnimSet_DrawReflection((GAMEANIMSET_s *)turret->parts, 2, turret->ff4, NULL);
+                }
+            }
+        }
+    }
+}
+
+extern "C" void AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, void *a, void *object);
+extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
+extern "C" int sprintf(char *buf, const char *fmt, ...);
+extern char GizTurret_OutputNameBuf[];
+
+i32 GizTurrets_GetMaxGizmos(void *world_ptr) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    if (world != NULL) {
+        return world->current_level->max_turrets;
+    }
+    return 0;
+}
+
+void GizTurrets_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *sys_ptr) {
+    GIZTURRETSYS_s *sys = (GIZTURRETSYS_s *)sys_ptr;
+    if (sys == NULL) {
+        return;
+    }
+    for (i32 i = 0; i < sys->count; i++) {
+        if (NuStrLen(sys->turrets[i].name) != 0) {
+            AddGizmo(gizmo_sys, type_id, NULL, &sys->turrets[i]);
+        }
+    }
+}
+
+char *GizTurret_GetGizmoName(GIZMO *gizmo) {
+    return gizmo != NULL ? ((GIZTURRET_s *)gizmo->object)->name : NULL;
+}
+
+i32 GizTurret_GetOutput(GIZMO *gizmo, i32 output, i32 b) {
+    GIZTURRET_s *turret = (GIZTURRET_s *)gizmo->object;
+    switch (output) {
+        case 0:
+            if (turret->b4 || turret->b5) {
+                return 1;
+            }
+            break;
+        case 1:
+            if (turret->b7) {
+                return 1;
+            }
+            break;
+        case 2:
+            if (turret->fired >= turret->shots) {
+                return 1;
+            }
+            break;
+    }
+    return 0;
+}
+
+char *GizTurret_GetOutputName(GIZMO *gizmo, i32 output) {
+    switch (output) {
+        case 0:
+            return "destroyed";
+        case 1:
+            return "fired";
+        case 2:
+            if (gizmo->object != NULL) {
+                sprintf(GizTurret_OutputNameBuf, "Fired %d Shots", ((GIZTURRET_s *)gizmo->object)->shots);
+                return GizTurret_OutputNameBuf;
+            }
+            break;
+    }
+    return NULL;
+}
+
+i32 GizTurret_GetNumOutputs(GIZMO *gizmo) {
+    return 3;
+}
+
+void *GizTurrets_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end) {
+    return GizmoBufferAlloc(buf, buf_end, sizeof(GIZTURRETPROGRESS));
+}
+
+extern "C" void GizTurrets_ClearProgress(void *world, void *progress_ptr) {
+    GIZTURRETPROGRESS *progress = (GIZTURRETPROGRESS *)progress_ptr;
+    if (progress != NULL) {
+        memset(progress->active, 0xff, sizeof(progress->active));
+        memset(progress->visible, 0xff, sizeof(progress->visible));
+        memset(progress->a10, 0, sizeof(progress->a10));
+        memset(progress->a18, 0, sizeof(progress->a18));
+        memset(progress->a20, 0, sizeof(progress->a20));
+        memset(progress->a28, 0, sizeof(progress->a28));
+        memset(progress->shots, 0xff, sizeof(progress->shots));
+    }
+}
+
+extern "C" GIZTURRET_s *GizTurret_FindByName(GIZTURRETSYS_s *system, char *name) {
+    GIZTURRET_s *turret = NULL;
+    if (system != NULL && name != NULL) {
+        turret = system->turrets;
+        for (i32 i = 0; i < system->count; ++i, ++turret) {
+            if (NuStrICmp(turret->name, name) == 0) {
+                return turret;
+            }
+        }
+    }
+    return turret;
+}
+
+extern "C" void GizTurrets_StoreProgress(void *world_ptr, void *data, void *progress_ptr) {
+    GIZTURRETPROGRESS *progress = (GIZTURRETPROGRESS *)progress_ptr;
+    GIZTURRETSYS_s *system = (GIZTURRETSYS_s *)data;
+    GIZTURRET_s *turret;
+    i32 index;
+    i32 word;
+    u32 bit;
+    if (progress == NULL) {
+        return;
+    }
+    memset(progress->active, 0xff, sizeof(progress->active));
+    memset(progress->visible, 0xff, sizeof(progress->visible));
+    memset(progress->a10, 0, sizeof(progress->a10));
+    memset(progress->a18, 0, sizeof(progress->a18));
+    memset(progress->a20, 0, sizeof(progress->a20));
+    memset(progress->a28, 0, sizeof(progress->a28));
+    memset(progress->shots, 0xff, sizeof(progress->shots));
+
+    turret = system->turrets;
+    for (index = 0; index < system->count; ++index, ++turret) {
+        if (index >= 64) {
+            break;
+        }
+        word = index / 32;
+        bit = 1u << (index & 31);
+        if (!turret->visible) {
+            progress->visible[word] &= ~bit;
+        }
+        if (!turret->active) {
+            progress->active[word] &= ~bit;
+        }
+        if (turret->b3) {
+            progress->a10[word] |= bit;
+        }
+        if (turret->b4) {
+            progress->a18[word] |= bit;
+        }
+        if (turret->b5) {
+            progress->a20[word] |= bit;
+        }
+        if (turret->b10) {
+            progress->a28[word] |= bit;
+        }
+        progress->shots[index] = turret->b12e;
+    }
+}
+
+extern "C" i32 FUN_005a0050(void);
+
+void GameCam_Judder(void *camera, f32 amount, i32 axis, nuvec_s *source);
+
+extern "C" void NewRumbleAllPlayers(f32 strength, f32 duration, i32 frames, i32 a);
+
+extern "C" nuvec_s *NuSpecialGetDrawPos(nuhspecial_s *sp);
+
+void GizmoBlowUpTypeBlowUp(WORLDINFO_s *world, i32 type_index, nuvec_s *pos);
+
+i32 GameAnimSet_GetCentreAndRadius(GAMEANIMSET_s *set, nuvec_s *a, f32 *b, f32 *c, i32 d, i32 e, i32 f);
+
+void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *position, nuvec_s *direction, f32 unused, i32 player_id,
+                f32 speed, f32 lifetime, GameObject_s *owner, i32 random_types, i32 panel);
+
+extern "C" void GameAudio_PlaySfxById(i32 sfx_id, nuvec_s *position, i32 flags, i32 a);
+
+extern "C" void Hint_SetComplete(i32 id);
+
+extern "C" void NewBuzz(nupad_s *pad, f32 duration, i32 a);
+extern "C" nuvec_s v010;
+extern i32 g_unk00936948;
+extern "C" GameObject_s *Player[8];
+
+extern "C" i32 GizTurrets_Hit(WORLDINFO_s *world, GIZTURRET_s *turret, nuvec_s *hit_position, i32 player, i32 damage) {
+    f32 judder;
+    TurretResetObj *object;
+    nuvec_s centre;
+    nuvec_s position;
+    nuvec_s direction;
+    if ((i8)turret->b12e > 0) {
+        if (damage == -1) {
+            turret->b12e = 0;
+        } else {
+            turret->b12e = (u8)(turret->b12e - (u8)damage);
+        }
+    } else {
+        return 0;
+    }
+    if ((i8)turret->b12e <= 0) {
+        turret->b12e = 0;
+        judder = FUN_005a0050() < 0x8000 ? 0.4f : -0.4f;
+        GameCam_Judder(GameCam, judder, 2, NULL);
+        NewRumbleAllPlayers(1.0f, 0.0f, 0, 0);
+        if (turret->flags108 & 0x2000) {
+            turret->b4 = 1;
+        } else {
+            turret->b5 = 1;
+            GameAnimSet_SetVisibility(turret->parts, 0);
+            TurretResetSet *set = (TurretResetSet *)turret->parts;
+            if (set != NULL) {
+                for (object = set->objects; object != NULL; object = object->next) {
+                    if (object->data->kind == 3) {
+                        NuSpecialSetVisibility(object->special, 1);
+                    }
+                }
+            }
+        }
+        if (turret->s124 != -1) {
+            GizmoBlowUpTypeBlowUp(world, turret->s124, NuSpecialGetDrawPos((nuhspecial_s *)(turret->anim1c + 4)));
+        }
+        centre = turret->position;
+        GameAnimSet_GetCentreAndRadius((GAMEANIMSET_s *)turret->parts, &centre, NULL, 0, 2, 1, 1);
+        if (turret->sfx138 != -1) {
+            GameAudio_PlaySfxById(turret->sfx138, &centre, 0, 0);
+        }
+        if (turret->s10c != 0 && (!turret->b10 || (turret->flags108 & 0x40000) != 0)) {
+            NuVecAdd(&position, &centre, &turret->v114);
+            NuVecRotateX(&direction, &v010, (u16)turret->s110);
+            NuVecRotateY(&direction, &direction, (u16)turret->s112);
+            AddPickups((u16)turret->s10c, 0, 0, 0, &position, &direction, 2.0f, -1, turret->f120, 2000000.0f, NULL, 1, 0);
+            turret->b10 = 1;
+        }
+        if ((turret->flags108 & 0x4000) && !(turret->flags108 & 0x10) && g_unk00936948 != -1) {
+            Hint_SetComplete(g_unk00936948);
+        }
+    } else if (player != -1 && (Player[player]->flags1fc & 0x80) != 0) {
+        NewBuzz((nupad_s *)Player[player]->p112c->pad, 0.1f, 0);
+    }
+    return 1;
+}
+
+struct TurretTargetSet {
+    i32 pad0;
+    i32 count; // 0x04
+    i32 pad8;
+    GIZMO *gizmos; // 0x0c
+};
+
+struct TurretTargetBoltType {
+    u8 pad0[0x60];
+    u64 flags; // 0x60
+};
+
+struct TurretTargetObject {
+    u8 pad0[0x1138];
+    GIZMO *collision_target; // 0x1138
+};
+
+extern "C" nuvec_s v001;
+
+struct BoltHitPad {
+    nupad_s *bound_pad;
+};
+
+struct BoltHitOwner {
+    u8 pad0[0x1fc - 0x0];
+    u8 flags1fc; // 0x1fc
+    u8 pad1fd[0x24c - 0x1fd];
+    i8 player_index; // 0x24c
+    u8 pad24d[0x1114 - 0x24d];
+    BoltHitPad *pad; // 0x1114
+    u8 pad1118[0x1140 - 0x1118];
+    i32 f1140; // 0x1140
+};
+
+struct BoltHitBolt {
+    u8 pad0[4];
+    BoltHitOwner *owner; // 0x04
+    u8 pad8[0x88 - 8];
+    nuvec_s position; // 0x88
+    u8 pad94[0xac - 0x94];
+    nuvec_s direction; // 0xac
+    u8 padb8[0xf0 - 0xb8];
+    u64 flags; // 0xf0
+    u8 padf8[0x100 - 0xf8];
+    i16 platform_id; // 0x100
+    u8 pad102[0x107 - 0x102];
+    u8 type_id; // 0x107
+    u8 pad108[0x120 - 0x104];
+    nuvec_s normal; // 0x120
+};
+
+struct BoltHitBoltType {
+    u8 pad0[0x3c];
+    u8 damage; // 0x3c
+};
 struct bolt_s;
-struct BTWorld_s;
-struct bolt_s;
-struct BoltTypeKw_s;
+
+void Bolt_AddDeflectedBolt(bolt_s *bolt, nuvec_s *incoming, nuvec_s *normal, u8 *processed);
+
+void GameCam_HitJudder(void);
+
+void NewRumble(nupad_s *pad, f32 strength, i32 frames);
+
+extern "C" i32 GizTurrets_BoltHitPlat(WORLDINFO_s *world, void *system_ptr, BoltHitBolt *bolt, u8 *hit_flags) {
+    GIZTURRETSYS_s *system = (GIZTURRETSYS_s *)system_ptr;
+    if (system != NULL) {
+        i32 count = system->count;
+        GIZTURRET_s *turret = system->turrets;
+        for (i32 index = 0; index < count; ++index, ++turret) {
+            if (!turret->visible || !turret->active || turret->b4 || turret->b5 || !turret->b9) {
+                continue;
+            }
+            TurretResetSet *set = (TurretResetSet *)turret->parts;
+            for (TurretResetObj *object = set->objects; object != NULL; object = object->next) {
+                if (object->data->plat == bolt->platform_id) {
+                    BoltHitBoltType *type = (BoltHitBoltType *)BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
+                    i32 damage;
+                    if (bolt->owner != NULL && (turret->flags108 & 0x10000) && bolt->owner->f1140 == 0) {
+                        damage = 0;
+                    } else if (bolt->owner != NULL && (turret->flags108 & 0x20000) && !(bolt->owner->flags1fc & 0x80)) {
+                        damage = 0;
+                    } else {
+                        damage = type->damage;
+                    }
+                    GizTurrets_Hit(world, turret, &bolt->position, bolt->owner != NULL ? bolt->owner->player_index : -1, damage);
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+extern f32 g_unk009c31e0;
+extern f32 g_unk009c3314;
+extern u16 g_unk009c3214;
+extern u16 g_unk009c30ec;
+extern u16 g_unk009c30f0;
+
+// from lb1 gameapi/gizturret_unk.cpp
+GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance, nuvec_s *output_position, nuvec_s *output_velocity,
+                                    TurretTargetObject *object, nuvec_s *origin, nuvec_s *direction, f32 radius, f32 range_squared,
+                                    i32 directional, i32 planar, i32 bolt_id) {
+    TurretTargetBoltType *type = (TurretTargetBoltType *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
+    nuvec_s *previous_position = 0;
+    nuvec_s *best_position = 0;
+    f32 near_distance = g_unk009c31e0;
+    u16 near_angle = g_unk009c3214;
+    f32 mid_distance = g_unk009c3314;
+    u16 mid_angle = g_unk009c30ec;
+    u16 far_angle = g_unk009c30f0;
+    GIZMO *gizmo;
+    GIZTURRET_s *turret;
+    nuvec_s *position;
+    GIZMO *best;
+    GIZMO *previous;
+    f32 best_distance;
+    nuvec_s direction_copy;
+    nuvec_s delta;
+    nuvec_s minimum;
+    nuvec_s maximum;
+    f32 distance;
+    f32 dot;
+    u16 target_angle;
+    i32 index;
+    if (set != 0 && type != 0) {
+        best_distance = 1000000000.0f;
+        best = 0;
+        previous = 0;
+        direction_copy = *direction;
+        minimum.x = origin->x - radius;
+        minimum.z = origin->z - radius;
+        maximum.x = origin->x + radius;
+        maximum.z = origin->z + radius;
+        if (directional != 0 && (type->flags & 0x20000) != 0) {
+            direction_copy.y = 0.0f;
+            NuVecNorm(&direction_copy, &direction_copy);
+        }
+        gizmo = set->gizmos;
+        for (index = 0; index < set->count; ++index, ++gizmo) {
+            turret = (GIZTURRET_s *)gizmo->object;
+            if (!turret->visible || !turret->active || turret->b4 || turret->b5 || turret->anim1c == 0) {
+                continue;
+            }
+            position = NuSpecialGetDrawPos((nuhspecial_s *)(turret->anim1c + 4));
+            if (position == 0) {
+                continue;
+            }
+            if (position->x < minimum.x || position->x > maximum.x || position->z < minimum.z || position->z > maximum.z) {
+                continue;
+            }
+            if (planar == 0) {
+                distance = NuVecDistSqr(position, origin, &delta);
+            } else {
+                distance = NuVecXZDistSqr(position, origin, &delta);
+            }
+            if (!(distance < range_squared)) {
+                continue;
+            }
+            if (directional == 0) {
+                NuVecRotateY(&direction_copy, &v001, NuAtan2D(position->x - origin->x, position->z - origin->z));
+            }
+            if ((type->flags & 0x20000) != 0) {
+                delta.y = 0.0f;
+            }
+            NuVecNorm(&delta, &delta);
+            dot = NuVecDot(&delta, &direction_copy);
+            if (distance < near_distance && directional != 0) {
+                target_angle = near_angle;
+            } else if (mid_distance > distance) {
+                target_angle = mid_angle;
+            } else {
+                target_angle = far_angle;
+            }
+            if (!(dot > NuSinApprox(target_angle + 0x4000)) || !(distance < best_distance)) {
+                continue;
+            }
+            if (object != 0 && gizmo == object->collision_target) {
+                previous = gizmo;
+                previous_position = position;
+            } else {
+                best_distance = distance;
+                best = gizmo;
+                best_position = position;
+            }
+        }
+        if (best != 0) {
+            *output_position = *best_position;
+            *output_distance = best_distance;
+            output_velocity->x = 0.0f;
+            output_velocity->y = 0.0f;
+            output_velocity->z = 0.0f;
+            return best;
+        }
+        if (previous != 0) {
+            *output_position = *previous_position;
+            *output_distance = 1000000000.0f;
+            output_velocity->x = 0.0f;
+            output_velocity->y = 0.0f;
+            output_velocity->z = 0.0f;
+            return previous;
+        }
+    }
+    return 0;
+}
+
+struct BoltHitObject {
+    u8 pad0[0x80 - 0x0];
+    nuvec_s collision_position; // 0x80
+    u8 pad8c[0x1114 - 0x8c];
+    BoltHitPad *pad; // 0x1114
+};
+
+struct GizTurretBoltSys {
+    u8 pad0[0x8 - 0x0];
+    void (*stop_targeting)(void *object, nuvec_s *points); // 0x08
+};
+
+extern GizTurretBoltSys *BoltSys;
+
+u32 Cheats_CheckFlags(u32 flags);
+
+i32 SphereSphereOverlap(nuvec_s *a, f32 radius_a, nuvec_s *b, f32 radius_b);
+
+extern "C" f32 NuSpecialGetOriginRadius(nuhspecial_s *sp);
+
+extern "C" i32 GizTurrets_BoltHit(WORLDINFO_s *world, GIZTURRETSYS_s *system, BoltHitObject *object, nuvec_s *points, i32 point_count,
+                                  f32 radius, nuvec_s *minimum, nuvec_s *maximum, BoltHitBolt *bolt, i32 hit_type, u8 *hit_flags) {
+    GIZTURRET_s *best = NULL;
+    f32 best_distance = 1000000000.0f;
+    GIZTURRET_s *turret;
+    nuvec_s *centre;
+    nuvec_s normal;
+    f32 turret_radius;
+    f32 distance;
+    i32 index;
+    i32 point;
+    i32 damage;
+    if (system != NULL) {
+        turret = system->turrets;
+        for (index = 0; index < system->count; ++index, ++turret) {
+            if (!turret->visible || !turret->active || turret->b4 || turret->b5 || turret->anim1c == NULL || turret->b9) {
+                continue;
+            }
+            turret_radius = NuSpecialGetOriginRadius((nuhspecial_s *)(turret->anim1c + 4));
+            centre = NuSpecialGetDrawPos((nuhspecial_s *)(turret->anim1c + 4));
+            if (maximum->x < centre->x - turret_radius) {
+                continue;
+            }
+            if (minimum->x > centre->x + turret_radius) {
+                continue;
+            }
+            if (maximum->z < centre->z - turret_radius) {
+                continue;
+            }
+            if (minimum->z > centre->z + turret_radius) {
+                continue;
+            }
+            if (maximum->y < centre->y - turret_radius) {
+                continue;
+            }
+            if (minimum->y > centre->y + turret_radius) {
+                continue;
+            }
+            for (point = point_count - 1; point >= 0; --point) {
+                if (SphereSphereOverlap(centre, turret_radius, &points[point], radius) != 0) {
+                    distance = NuVecDistSqr(object != NULL ? &object->collision_position : &points[point], centre, NULL);
+                    if (distance < best_distance) {
+                        best_distance = distance;
+                        best = turret;
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    if (best != NULL) {
+        if (hit_type == 2 || hit_type == 7) {
+            damage = -1;
+        } else {
+            damage = 1;
+            if (bolt != NULL) {
+                damage = ((BoltHitBoltType *)BoltType_FindByID(bolt->type_id, (BTWorld_s *)WORLD))->damage;
+                if (Cheats_CheckFlags(2)) {
+                    damage *= 2;
+                }
+            }
+        }
+        BoltHitBoltType *type = (BoltHitBoltType *)BoltType_FindByID(bolt->type_id, (BTWorld_s *)world);
+        if (GizTurrets_Hit(world, best, &bolt->position, bolt->owner != NULL ? bolt->owner->player_index : -1, type->damage) != 0) {
+            if (object != NULL) {
+                NewRumble(object->pad->bound_pad, 0.4f, 0);
+                GameCam_HitJudder();
+            }
+        } else {
+            NuVecSub(&normal, &best->position, &bolt->position);
+            NuVecNorm(&normal, &normal);
+            Bolt_AddDeflectedBolt((bolt_s *)bolt, &bolt->direction, &normal, hit_flags);
+        }
+        if (BoltSys->stop_targeting != NULL) {
+            BoltSys->stop_targeting(object, points);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+struct TurretEntryView {
+    char pad0[0x10c];
+    u16 count;
+    char pad1[0x13c - 0x10e];
+};
+
+struct TurretListView {
+    TurretEntryView *entries;
+    char pad0[4];
+    u16 num;
+};
+
+struct TurretOwnerView {
+    u8 pad0[0x4798 - 0x0];
+    TurretListView *list;
+};
+
+// from lb1 gameapi/gizturret_unk.cpp
+i32 GizTurrets_TotalScore(TurretOwnerView *owner) {
+    i32 sum = 0;
+    TurretListView *l = owner->list;
+    if (l != NULL) {
+        TurretEntryView *e = l->entries;
+        if (e != NULL) {
+            i32 n = l->num;
+            if (n > 0) {
+                do {
+                    sum += e->count;
+                    e++;
+                    n--;
+                } while (n != 0);
+            }
+        }
+    }
+    return sum;
+}
+
+ADDGIZMOTYPE *GizTurrets_RegisterGizmo(i32 type_id) {
+    static char *name = "GizTurret";
+    static ADDGIZMOTYPE addtype;
+
+    addtype = Default_ADDGIZMOTYPE;
+    addtype.name = name;
+    addtype.prefix = "";
+    addtype.progress_size = sizeof(GIZTURRETPROGRESS);
+    addtype.fns.get_max_gizmos_fn = GizTurrets_GetMaxGizmos;
+    addtype.fns.add_gizmos_fn = GizTurrets_AddGizmos;
+    addtype.fns.early_update_fn = NULL;
+    addtype.fns.late_update_fn = GizTurrets_Update;
+    addtype.fns.draw_fn = GizTurrets_Draw;
+    addtype.fns.panel_draw_fn = NULL;
+    addtype.fns.get_gizmo_name_fn = GizTurret_GetGizmoName;
+    addtype.fns.get_output_fn = GizTurret_GetOutput;
+    addtype.fns.get_output_name_fn = GizTurret_GetOutputName;
+    addtype.fns.get_num_outputs_fn = GizTurret_GetNumOutputs;
+    addtype.fns.activate_fn = GizmoTurret_Activate;
+    addtype.fns.activate_rev_fn = GizTurret_ActivateRev;
+    addtype.fns.set_visibility_fn = GizTurret_SetVisibility;
+    addtype.fns.get_visibility_fn = NULL;
+    addtype.fns.get_pos_fn = GizTurret_GetPos;
+    addtype.fns.using_special_fn = NULL;
+    addtype.fns.bolt_hit_plat_fn = (GIZMOBOLTHITPLATFN)GizTurrets_BoltHitPlat;
+    addtype.fns.get_best_bolt_target_fn = (void *)GizTurrets_GetBestBoltTarget;
+    addtype.fns.bolt_hit_fn = (void *)GizTurrets_BoltHit;
+    addtype.fns.allocate_progress_data_fn = GizTurrets_AllocateProgressData;
+    addtype.fns.clear_progress_fn = GizTurrets_ClearProgress;
+    addtype.fns.store_progress_fn = GizTurrets_StoreProgress;
+    addtype.fns.reset_fn = (void (*)(void *, void *, void *))GizTurrets_ResetAll;
+    addtype.fns.reserve_buffer_space_fn = (void *(*)(void *))GizTurrets_ReserveBufferSpace;
+    addtype.fns.load_fn = GizTurrets_Load;
+    addtype.fns.pre_load_fn = NULL;
+    addtype.fns.post_load_fn = GizTurrets_PostLoad;
+    addtype.fns.add_level_sfx_fn = GizTurrets_AddLevelSfx;
+    turret_gizmotype_id = type_id;
+    return &addtype;
+}
+
+// from lb1 gameapi/gizturret_unk.cpp
+void Unk_0063bb00(void) {
+}

@@ -35,6 +35,25 @@ static f32 NuSinApprox(i32 angle) {
     return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
 }
 
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+    v[3] = w;
+}
+
+f32 Unk_InlineUser_006692c0(i32 angle) {
+    return NuCosApprox(angle);
+}
+
+void Unk_InlineUser_006692d0(f32 *v, f32 x, f32 y, f32 z, f32 w) {
+    NuVec4Set(v, x, y, z, w);
+}
+
 // The PS2 VU0 clip test has no PC body; every point reports as unclipped.
 i32 NuVecClipTestPointVU0(NUVEC *point, NUMTX *matrix) {
     return 0;

@@ -12,66 +12,97 @@
 #include "lb1/legogame/leveldata_unk.h"
 #include "lb1/gameapi/gizmo_unk.h"
 #include "lb1/nu2api/nucore/nustring.h"
-#include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/nucore/numem.h"
 #include "lb1/gameapi/anim_unk.h"
 
-void GizFlock_ActivateAntinode(char *p, int on) {
-    if (p) {
-        if (on) {
-            p[0x1d] |= 4;
-        } else {
-            p[0x1d] &= ~4;
+#include "lb1/nu2api/nufile/nufpar.h"
+#include "lb1/nu2api/numath/nufloat.h"
+#include "lb1/gameapi/gameobject_unk.h"
+#include "lb1/nu2api/numath/numtx_api.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
+#include <stdlib.h>
+#include "nu2api/nucore/nuvuvec.h"
+
+SAGA_DEFINE_VUVEC_CONSTANTS()
+i32 flock_gizmotype_id = -1;
+
+void GizFlock_Config_anim_speed(struct nufpar_s *);
+
+struct NUFPCOMJMP {
+    char *keyword;
+    void (*callback)(struct nufpar_s *parser);
+};
+
+NUFPCOMJMP g_unk0093a198[2] = {{"anim_speed", GizFlock_Config_anim_speed}, {0}};
+
+extern u8 g_unk00ad3220;
+
+// from lb1 gameapi/gizflock_unk.cpp
+void FUN_0063d750(u8 v) {
+    g_unk00ad3220 = v;
+}
+
+extern u16 g_unk00ad3224;
+
+// from lb1 gameapi/gizflock_unk.cpp
+void SetUnk00ad2594(u16 v) {
+    g_unk00ad3224 = v;
+}
+
+extern u8 g_unk00ad3221;
+
+// from lb1 gameapi/gizflock_unk.cpp
+void SetUnk00ad2590(u8 v) {
+    g_unk00ad3221 = v;
+}
+
+struct Unk6665f10Inner {
+    u8 pad0[0x30 - 0x0];
+
+    struct {
+        void *ptr;
+        i32 extra;
+    } ents[1];
+
+    u8 pad38[0x40 - 0x38];
+    u8 count;
+    u8 pad41[0x44 - 0x41];
+};
+
+struct Unk665f10 {
+    u8 pad0[0x47e4 - 0x0];
+    Unk6665f10Inner *inner;
+};
+
+extern void NuGScnRemove(nugscn_s *p);
+
+// from lb1 gameapi/gizflock_unk.cpp
+void FUN_0063d780(Unk665f10 *o) {
+    if (o != 0) {
+        Unk6665f10Inner *in = o->inner;
+        if (in != 0) {
+            for (i32 i = 0; i < in->count; i++) {
+                if (in->ents[i].ptr != 0) {
+                    NuGScnRemove((nugscn_s *)in->ents[i].ptr);
+                    in->ents[i].ptr = 0;
+                }
+            }
         }
     }
 }
 
-struct Entry0063db20 {
-    u32 pos[3];
-    char pad0[0x18 - 12];
-    f32 val;
-    u8 b1c;
-    u8 b1d;
-    char pad1[0x60 - 0x1e];
-};
+typedef struct GIZFLOCKEXTRA_s {
+    u32 pad0_0;
+    f32 anim_speed; // 0x04
+} GIZFLOCKEXTRA;
 
-struct Pool0063db20 {
-    u8 pad0[0x4 - 0x0];
-    u16 enabled;
-    u8 pad6[0x28 - 0x6];
-    Entry0063db20 *entries;
-    u16 used;
-    u8 pad2e[0x46 - 0x2e];
-    u16 capacity;
-};
-
-struct Owner0063db20 {
-    u8 pad0[0x47e4 - 0x0];
-    Pool0063db20 *pool;
-};
+static GIZFLOCKEXTRA *g_unk00ad321c;
+extern "C" f32 NuFParGetFloat(NUFPAR *parser);
 
 // from lb1 gameapi/gizflock_unk.cpp
-Entry0063db20 *GizFlock_AddDynamicAntinodeSphere(Owner0063db20 *o, Entry0063db20 *src, f32 val) {
-    Pool0063db20 *p;
-    if (o && (p = o->pool) && p->enabled && p->used < p->capacity) {
-        Entry0063db20 *e = &p->entries[p->used++];
-        e->b1d = 0xc;
-        e->b1c = 0;
-        e->pos[0] = src->pos[0];
-        e->pos[1] = src->pos[1];
-        e->pos[2] = src->pos[2];
-        e->val = val;
-        return e;
-    }
-    return 0;
+void GizFlock_Config_anim_speed(NUFPAR *parser) {
+    g_unk00ad321c->anim_speed = NuFParGetFloat(parser);
 }
-
-// from lb1 gameapi/gizflock_unk.cpp
-i32 GizFlock_GetMaxGizmos(void *world_ptr) {
-    return ((WORLDINFO_s *)world_ptr)->current_level->max_flocks;
-}
-
-extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 typedef struct GIZFLOCKCREATURE_s {
     nuvec_s pos; // 0x00
@@ -217,6 +248,189 @@ struct sGizFlockSys {
     u16 dyn_creature_cap; // 0x44
     u16 dyn_point_cap;    // 0x46
 };
+
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+i32 NuFParPushCom(NUFPAR *parser, void *commands);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+
+// from lb1 gameapi/gizflock_unk.cpp
+GIZFLOCK *GizFlock_FindByName(const char *name) {
+    WORLDINFO_s *wi = WorldInfo_CurrentlyActive();
+    sGizFlockSys *sys;
+    if (wi == NULL || (sys = *(sGizFlockSys **)((char *)wi + 0x47e4)) == NULL) {
+        return NULL;
+    }
+    i32 i;
+    for (i = 0; i < sys->count; i++) {
+        if (NuStrCmp(sys->flocks[i].name, name) == 0) {
+            return &sys->flocks[i];
+        }
+    }
+    for (i = 0; i < sys->dyn_count; i++) {
+        if (NuStrCmp(sys->dyn_flocks[i].name, name) == 0) {
+            return &sys->dyn_flocks[i];
+        }
+    }
+    return NULL;
+}
+
+struct Ent0063da50 {
+    char pad0[0x20];
+    char name[0x40];
+};
+
+struct List0063da50 {
+    char pad0[0x18];
+    Ent0063da50 *a;
+    u16 a_count;
+    char pad1e[0x28 - 0x1e];
+    Ent0063da50 *b;
+    u16 b_count;
+};
+
+// from lb1 gameapi/gizflock_unk.cpp
+struct sGizFlockAntinode *GizFlock_FindAntinodeByName(char *name) {
+    WORLDINFO_s *wi = WorldInfo_CurrentlyActive();
+    List0063da50 *l;
+    i32 i;
+    if (wi != 0) {
+        l = *(List0063da50 **)((char *)wi + 0x47e4);
+        if (l != 0) {
+            for (i = 0; i < l->a_count; i++) {
+                if (NuStrCmp(l->a[i].name, name) == 0) {
+                    return (struct sGizFlockAntinode *)&l->a[i];
+                }
+            }
+            for (i = 0; i < l->b_count; i++) {
+                if (NuStrCmp(l->b[i].name, name) == 0) {
+                    return (struct sGizFlockAntinode *)&l->b[i];
+                }
+            }
+            return 0;
+        }
+    }
+    return 0;
+}
+
+NUFPAR *NuFParCreateMem(char *name, char *buffer, i32 bufferSize);
+i32 NuFParPushCom(NUFPAR *parser, void *commands);
+i32 NuFParGetLine(NUFPAR *parser);
+i32 NuFParGetWord(NUFPAR *parser);
+i32 NuFParInterpretWord(NUFPAR *parser);
+void NuFParDestroy(NUFPAR *parser);
+
+// from lb1 gameapi/gizflock_unk.cpp
+void GizFlock_ConfigureExtras(WORLDINFO_s *world, const char *config) {
+    sGizFlockSys *sys;
+    NUFPAR *parser;
+    i32 inside;
+    char path[0x40];
+
+    if (world == 0) {
+        return;
+    }
+    sys = world->gizflock_sys;
+    if (sys == 0 || config == 0) {
+        return;
+    }
+    parser = NuFParCreateMem("flock_extras", (char *)config, 0xffff);
+    if (parser == 0) {
+        return;
+    }
+    inside = 0;
+    NuFParPushCom(parser, g_unk0093a198);
+    while (NuFParGetLine(parser)) {
+        if (NuFParGetWord(parser) == 0) {
+            continue;
+        }
+        g_unk00ad321c = (GIZFLOCKEXTRA *)&sys->extras[sys->extra_count].scene;
+        if (inside) {
+            if (NuStrICmp(parser->word_buf, "flock_extra_end") == 0) {
+                inside = 0;
+                ++sys->extra_count;
+                if (sys->extra_count >= 2) {
+                    break;
+                }
+            } else if (NuStrICmp(parser->word_buf, "name") == 0) {
+                if (NuFParGetWord(parser) != 0) {
+                    NuStrCpy(path, "stuff\\extras\\");
+                    NuStrCat(path, parser->word_buf);
+                    NuStrCat(path, ".gsc");
+                    world->buf104.addr = (world->buf104.addr + 3) & ~3;
+                    *(nugscn_s **)g_unk00ad321c = NuGScnRead(&world->buf104, world->bufEnd108, path);
+                }
+            } else {
+                NuFParInterpretWord(parser);
+            }
+        } else if (NuStrICmp(parser->word_buf, "flock_extra_start") == 0) {
+            inside = 1;
+            GIZFLOCKEXTRA *e = g_unk00ad321c;
+            e->anim_speed = 0.0f;
+            (*(u32 *)((u8 *)e + 0x0)) = 0;
+        }
+    }
+    NuFParDestroy(parser);
+}
+
+void GizFlock_ActivateAntinode(char *p, int on) {
+    if (p) {
+        if (on) {
+            p[0x1d] |= 4;
+        } else {
+            p[0x1d] &= ~4;
+        }
+    }
+}
+
+struct Entry0063db20 {
+    u32 pos[3];
+    char pad0[0x18 - 12];
+    f32 val;
+    u8 b1c;
+    u8 b1d;
+    char pad1[0x60 - 0x1e];
+};
+
+struct Pool0063db20 {
+    u8 pad0[0x4 - 0x0];
+    u16 enabled;
+    u8 pad6[0x28 - 0x6];
+    Entry0063db20 *entries;
+    u16 used;
+    u8 pad2e[0x46 - 0x2e];
+    u16 capacity;
+};
+
+struct Owner0063db20 {
+    u8 pad0[0x47e4 - 0x0];
+    Pool0063db20 *pool;
+};
+
+// from lb1 gameapi/gizflock_unk.cpp
+Entry0063db20 *GizFlock_AddDynamicAntinodeSphere(Owner0063db20 *o, Entry0063db20 *src, f32 val) {
+    Pool0063db20 *p;
+    if (o && (p = o->pool) && p->enabled && p->used < p->capacity) {
+        Entry0063db20 *e = &p->entries[p->used++];
+        e->b1d = 0xc;
+        e->b1c = 0;
+        e->pos[0] = src->pos[0];
+        e->pos[1] = src->pos[1];
+        e->pos[2] = src->pos[2];
+        e->val = val;
+        return e;
+    }
+    return 0;
+}
+
+// from lb1 gameapi/gizflock_unk.cpp
+i32 GizFlock_GetMaxGizmos(void *world_ptr) {
+    return ((WORLDINFO_s *)world_ptr)->current_level->max_flocks;
+}
+
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 // from lb1 gameapi/gizflock_unk.cpp
 void GizFlock_AddGizmos(GIZMOSYS_s *gizmo_sys, i32 type_id, void *world_ptr, void *unused) {
@@ -514,10 +728,6 @@ void GizFlock_StoreProgress(i32 enable, sGizFlockSys *set, u32 *bits) {
     }
 }
 
-#include "lb1/gameapi/gameobject_unk.h"
-#include "lb1/nu2api/numath/numtx_api.h"
-#include "lb1/nu2api/numath/nuinline_unk.h"
-
 struct Blk8 {
     f32 blend; // 0x00
     i32 f4;
@@ -559,6 +769,341 @@ extern "C" i32 GameDrawCharacterModel(CHARACTERMODEL_s *model, ANIMPACKET_s *pac
                                       numtx_s *locators, GameObject_s *object, u32 layers, void *d);
 extern "C" f32 NuVecDot(nuvec_s *a, nuvec_s *b);
 extern "C" i32 NuSpecialDrawAt(nuhspecial_s *special, numtx_s *mtx);
+
+extern "C" nuvec_s v010;
+extern "C" void MoveSplinePosition(SPLINEPOS_s *position, f32 distance);
+
+struct Danger00ad2e98 {
+    u16 type;     // 0x00, 1 = something the flock swims towards
+    nuvec_s pos;  // 0x04
+    f32 radius;   // 0x10
+    f32 range;    // 0x14
+    f32 strength; // 0x18
+};
+
+static Danger00ad2e98 g_unk00ad2e98[32];
+static u32 g_unk00ad3218;
+
+static inline f32 FlockFabs(f32 f) {
+    f32 result;
+    *(i32 *)&result = *(i32 *)&f & 0x7fffffff;
+    return result;
+}
+
+// Moves every creature of a flock: wander, keep together, line up, keep apart,
+// avoid the characters and the antinodes, stay inside the area.
+static void FUN_0063e480(sGizFlockSys *sys, GIZFLOCK *flock) {
+    nuvec_s v;
+    f32 t;
+    nuvec_s side;
+    nuvec_s steer;
+    f32 range;
+    f32 distance;
+    f32 margin;
+    nuvec_s next;
+    f32 area_radius;
+    nuvec_s avoid;
+    nuvec_s area_size;
+    nuvec_s depth;
+    nuvec_s right;
+    u32 i;
+    u32 j;
+    u32 near_count;
+
+    if (flock->spline_pos.spline != NULL) {
+        MoveSplinePosition(&flock->spline_pos, flock->fb4 * FRAMETIME);
+        if (flock->flags & 0x10) {
+            NuVecSub(&v, &flock->spline_pos.position, &flock->center);
+            for (j = 0; j < flock->creature_count; j++) {
+                NuVecAdd(&flock->creatures[j].pos, &flock->creatures[j].pos, &v);
+            }
+        }
+        flock->center = flock->spline_pos.position;
+        area_radius = (flock->area_radius * flock->fb8 - flock->area_radius) * flock->spline_pos.along + flock->area_radius;
+        area_size.x = (flock->area_size.x * flock->fb8 - flock->area_size.x) * flock->spline_pos.along + flock->area_size.x;
+        area_size.y = (flock->area_size.y * flock->fb8 - flock->area_size.y) * flock->spline_pos.along + flock->area_size.y;
+        area_size.z = (flock->area_size.z * flock->fb8 - flock->area_size.z) * flock->spline_pos.along + flock->area_size.z;
+        margin = (flock->fa0 * flock->fb8 - flock->fa0) * flock->spline_pos.along + flock->fa0;
+        if (!(flock->flags & 0x40) && flock->spline_pos.along >= 1.0f) {
+            flock->b0 = 0;
+            flock->active = 0;
+            flock->triggered = 1;
+        }
+    } else {
+        area_radius = flock->area_radius;
+        area_size = flock->area_size;
+        margin = flock->fa0;
+    }
+    for (i = 0; i < flock->creature_count; i++) {
+        NuVecZeroInline(&steer.x);
+        NuVecZeroInline(&avoid.x);
+        NuVecCross(&right, &flock->creatures[i].dir, &v010);
+        flock->creatures[i].turn += (NuRandFloat() - 0.5) * flock->f68[0] * FRAMETIME;
+        if (flock->creatures[i].turn < -flock->f68[1]) {
+            flock->creatures[i].turn = -flock->f68[1];
+        } else if (flock->creatures[i].turn > flock->f68[1]) {
+            flock->creatures[i].turn = flock->f68[1];
+        }
+        NuVecScale(&v, &right, flock->creatures[i].turn);
+        NuVecAdd(&steer, &steer, &v);
+        flock->creatures[i].turn *= 0.9f;
+        if (flock->flags & 2) {
+            flock->creatures[i].climb += (NuRandFloat() - 0.5) * flock->f68[2] * FRAMETIME;
+            if (flock->creatures[i].climb < -flock->f74) {
+                flock->creatures[i].climb = -flock->f74;
+            } else if (flock->creatures[i].climb > flock->f74) {
+                flock->creatures[i].climb = flock->f74;
+            }
+            NuVecScale(&v, &v010, flock->creatures[i].climb);
+            NuVecAdd(&steer, &steer, &v);
+            flock->creatures[i].climb *= 0.9f;
+        }
+        if (flock->flags & 1) {
+            for (j = 0; j < flock->creature_count; j++) {
+                NuVecSub(&v, &flock->creatures[j].pos, &flock->creatures[i].pos);
+                flock->creatures[j].angle = NuVecMagSqr(&v);
+            }
+            NuVecZeroInline(&v.x);
+            near_count = 0;
+            range = flock->f58[1] * flock->f58[1];
+            for (j = 0; j < flock->creature_count; j++) {
+                if (j != i && flock->creatures[j].angle < range) {
+                    NuVecAdd(&v, &v, &flock->creatures[j].pos);
+                    near_count++;
+                }
+            }
+            if (near_count != 0) {
+                NuVecScale(&v, &v, 1.0f / near_count);
+                NuVecSub(&v, &v, &flock->creatures[i].pos);
+                if (near_count > flock->w54) {
+                    NuVecScale(&v, &v, -flock->ones[0] * flock->f58[0]);
+                } else {
+                    NuVecScale(&v, &v, flock->ones[0] * flock->f58[0]);
+                }
+                NuVecAdd(&steer, &steer, &v);
+            }
+            NuVecZeroInline(&v.x);
+            near_count = 0;
+            range = flock->f58[4] * flock->f58[4];
+            for (j = 0; j < flock->creature_count; j++) {
+                if (j != i && flock->creatures[j].angle < range) {
+                    NuVecAdd(&v, &v, &flock->creatures[j].dir);
+                    near_count++;
+                }
+            }
+            if (near_count != 0) {
+                NuVecScale(&v, &v, 1.0f / near_count);
+                NuVecSub(&v, &v, &flock->creatures[i].dir);
+                if (near_count > flock->w54) {
+                    NuVecScale(&v, &v, -flock->ones[2] * flock->f58[3] * 4.0);
+                } else {
+                    NuVecScale(&v, &v, flock->ones[2] * flock->f58[3] * 4.0);
+                }
+                NuVecAdd(&steer, &steer, &v);
+            }
+            NuVecZeroInline(&v.x);
+            range = flock->f58[2] * flock->f58[2];
+            for (j = 0; j < flock->creature_count; j++) {
+                if (j != i && flock->creatures[j].angle < range) {
+                    NuVecSub(&side, &flock->creatures[j].pos, &flock->creatures[i].pos);
+                    NuVecSub(&v, &v, &side);
+                }
+            }
+            NuVecScale(&avoid, &v, flock->ones[1]);
+        }
+        NuVecAdd(&v, &flock->creatures[i].dir, &steer);
+        NuVecAdd(&v, &v, &avoid);
+        NuVecScale(&v, &v, FRAMETIME);
+        NuVecAdd(&next, &flock->creatures[i].pos, &v);
+        for (j = 0; j < g_unk00ad3218; j++) {
+            NuVecSub(&v, &g_unk00ad2e98[j].pos, &next);
+            NuVecAdd(&side, &flock->creatures[i].dir, &steer);
+            if (NuVecDot(&side, &v) >= 0.0f) {
+                t = NuVecMagSqr(&v);
+                range = g_unk00ad2e98[j].range + g_unk00ad2e98[j].radius;
+                if (t < range * range) {
+                    t = (range - NuFsqrt(t)) / g_unk00ad2e98[j].range;
+                    if (t <= 1.0f) {
+                        NuVecScale(&side, &v, g_unk00ad2e98[j].strength);
+                        NuVecScale(&side, &side, -t);
+                        NuVecAdd(&steer, &steer, &side);
+                        NuVecNorm(&v, &v);
+                        NuVecCross(&side, &v, &v010);
+                        if (NuVecDot(&v, &side) >= 0.0f) {
+                            NuVecNeg(&side, &side);
+                        }
+                        NuVecAdd(&steer, &steer, &side);
+                    } else {
+                        NuVecScale(&v, &flock->creatures[i].dir, -2.0f);
+                        NuVecAdd(&steer, &steer, &v);
+                    }
+                    NuVecScale(&v, &steer, FRAMETIME);
+                    NuVecAdd(&next, &next, &v);
+                }
+            }
+        }
+        GIZFLOCKPOINT *point = flock->points;
+        for (j = 0; j < (u32)(flock->point_count + sys->moved_count + sys->w2c); j++, point++) {
+            if (j == flock->point_count) {
+                point = sys->points_end;
+            }
+            if (point->flags & 4) {
+                NuVecSub(&v, &point->pos, &next);
+                NuVecAdd(&side, &flock->creatures[i].dir, &steer);
+                if (NuVecDot(&side, &v) >= 0.0f) {
+                    t = NuVecMagSqr(&v);
+                    if (point->type == 0) {
+                        range = point->f18 + flock->fa0;
+                        if (t < range * range) {
+                            t = (range - NuFsqrt(t)) / flock->fa0;
+                            if (t <= 1.0f) {
+                                NuVecScale(&side, &v, -t);
+                                NuVecAdd(&steer, &steer, &side);
+                                NuVecNorm(&v, &v);
+                                NuVecCross(&side, &v, &v010);
+                                if (NuVecDot(&v, &side) >= 0.0f) {
+                                    NuVecNeg(&side, &side);
+                                }
+                                NuVecAdd(&steer, &steer, &side);
+                            } else {
+                                NuVecScale(&v, &flock->creatures[i].dir, -2.0f);
+                                NuVecAdd(&steer, &steer, &v);
+                            }
+                            NuVecScale(&v, &steer, FRAMETIME);
+                            NuVecAdd(&next, &next, &v);
+                        }
+                    } else {
+                        side.x = side.y = side.z = flock->fa0;
+                        NuVecAdd(&side, &side, &point->v0c);
+                        range = side.x * side.x + side.y * side.y + side.z * side.z;
+                        if (t < range) {
+                            depth.x = FlockFabs(v.x) - side.x;
+                            depth.y = FlockFabs(v.y) - side.y;
+                            depth.z = FlockFabs(v.z) - side.z;
+                            if (depth.x < 0.0f && depth.z < 0.0f && (!(flock->flags & 2) || depth.y < 0.0f)) {
+                                t = 0.0f;
+                                if ((v.x < 0.0f && flock->creatures[i].dir.x < 0.0f) || (v.x > 0.0f && flock->creatures[i].dir.x > 0.0f)) {
+                                    t = -depth.x / flock->fa0;
+                                    steer.x -= flock->creatures[i].dir.x * t;
+                                }
+                                if ((v.z < 0.0f && flock->creatures[i].dir.z < 0.0f) || (v.z > 0.0f && flock->creatures[i].dir.z > 0.0f)) {
+                                    f32 push = -depth.z / flock->fa0;
+                                    steer.z -= flock->creatures[i].dir.z * push;
+                                    if (push > t) {
+                                        t = push;
+                                    }
+                                }
+                                if (flock->flags & 2) {
+                                    if ((v.y < 0.0f && flock->creatures[i].dir.y < 0.0f) ||
+                                        (v.y > 0.0f && flock->creatures[i].dir.y > 0.0f)) {
+                                        f32 push = -depth.y / flock->fa0;
+                                        steer.y -= flock->creatures[i].dir.y * push;
+                                        if (push > t) {
+                                            t = push;
+                                        }
+                                    }
+                                }
+                                if (t > 0.0f) {
+                                    NuVecNorm(&v, &v);
+                                    NuVecCross(&side, &v, &v010);
+                                    if (NuVecDot(&v, &side) >= 0.0f) {
+                                        NuVecNeg(&side, &side);
+                                    }
+                                    NuVecAdd(&steer, &steer, &side);
+                                }
+                                NuVecScale(&side, &steer, FRAMETIME);
+                                NuVecAdd(&next, &next, &side);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (NuVecDot(&flock->creatures[i].dir, &steer) >= 0.0f) {
+            distance = NuVecMagSqr(&steer);
+            range = flock->f98 * FRAMETIME;
+            if (distance > range * range) {
+                NuVecScale(&steer, &steer, range / NuFsqrt(distance));
+            }
+        }
+        NuVecAdd(&flock->creatures[i].dir, &flock->creatures[i].dir, &steer);
+        distance = NuVecMagSqr(&flock->creatures[i].dir);
+        if (distance > flock->f94 * flock->f94) {
+            NuVecScale(&flock->creatures[i].dir, &flock->creatures[i].dir, flock->f94 / NuFsqrt(distance));
+        } else if (distance < flock->f90 * flock->f90) {
+            NuVecScale(&flock->creatures[i].dir, &flock->creatures[i].dir, flock->f90 / NuFsqrt(distance));
+        }
+        NuVecAdd(&v, &flock->creatures[i].dir, &avoid);
+        NuVecScale(&v, &v, FRAMETIME);
+        NuVecAdd(&next, &flock->creatures[i].pos, &v);
+        NuVecZeroInline(&steer.x);
+        NuVecSub(&v, &flock->center, &next);
+        NuVecScale(&v, &v, flock->at_a0);
+        NuVecAdd(&steer, &steer, &v);
+        NuVecAdd(&flock->creatures[i].dir, &flock->creatures[i].dir, &steer);
+        if (!(flock->flags & 0x4000)) {
+            if (flock->flags & 4) {
+                NuVecSub(&v, &flock->center, &next);
+                t = NuVecMagSqr(&v);
+                range = area_radius - margin;
+                if (t > range * range) {
+                    t = (range - NuFsqrt(t)) / margin;
+                    if (t <= 1.0f) {
+                        NuVecScale(&side, &v, -t);
+                        NuVecAdd(&steer, &steer, &side);
+                        NuVecCross(&side, &flock->creatures[i].dir, &v010);
+                        if (NuVecDot(&v, &side) < 0.0f) {
+                            NuVecNeg(&side, &side);
+                        }
+                        NuVecAdd(&steer, &steer, &side);
+                    } else {
+                        NuVecScale(&v, &flock->creatures[i].dir, -2.0f);
+                        NuVecAdd(&steer, &steer, &v);
+                    }
+                }
+            } else if (flock->flags & 8) {
+                side.x = side.y = side.z = -margin;
+                NuVecAdd(&side, &side, &area_size);
+                NuVecSub(&v, &flock->center, &side);
+                NuVecAdd(&side, &side, &flock->center);
+                if (flock->creatures[i].dir.x < 0.0f && next.x < v.x) {
+                    distance = (v.x - next.x) / margin;
+                    flock->creatures[i].dir.x = flock->creatures[i].dir.x * distance * -1.0;
+                    next.x += flock->creatures[i].dir.x * FRAMETIME;
+                } else if (flock->creatures[i].dir.x >= 0.0f && next.x > side.x) {
+                    distance = (next.x - side.x) / margin;
+                    flock->creatures[i].dir.x = flock->creatures[i].dir.x * distance * -1.0;
+                    next.x += flock->creatures[i].dir.x * FRAMETIME;
+                }
+                if (flock->creatures[i].dir.z < 0.0f && next.z < v.z) {
+                    distance = (v.z - next.z) / margin;
+                    flock->creatures[i].dir.z = flock->creatures[i].dir.z * distance * -1.0;
+                    next.z += flock->creatures[i].dir.z * FRAMETIME;
+                } else if (flock->creatures[i].dir.z >= 0.0f && next.z > side.z) {
+                    distance = (next.z - side.z) / margin;
+                    flock->creatures[i].dir.z = flock->creatures[i].dir.z * distance * -1.0;
+                    next.z += flock->creatures[i].dir.z * FRAMETIME;
+                }
+                if (flock->flags & 2) {
+                    if (flock->creatures[i].dir.y < 0.0f && next.y < v.y) {
+                        distance = (v.y - next.y) / margin;
+                        flock->creatures[i].dir.y = flock->creatures[i].dir.y * distance * -1.0;
+                    } else if (flock->creatures[i].dir.y >= 0.0f && next.y > side.y) {
+                        distance = (next.y - side.y) / margin;
+                        flock->creatures[i].dir.y = flock->creatures[i].dir.y * distance * -1.0;
+                    }
+                }
+            }
+        }
+        if (!(flock->flags & 2)) {
+            flock->creatures[i].dir.y = steer.y = 0.0f;
+            flock->creatures[i].pos.y = flock->center.y;
+        }
+        NuVecAdd(&v, &flock->creatures[i].dir, &avoid);
+        NuVecScale(&v, &v, FRAMETIME);
+        NuVecAdd(&flock->creatures[i].pos, &flock->creatures[i].pos, &v);
+    }
+}
 
 static i16 NuACos(f32 cosine) {
     return 0x4000 - NuASin(cosine);
@@ -663,6 +1208,96 @@ void FUN_0063f950(GIZFLOCK *flock) {
     }
 }
 
+static void FUN_0063fe20(sGizFlockSys *sys, GIZFLOCK *flocks, u16 count) {
+    i32 j;
+    if (flocks == NULL) {
+        return;
+    }
+    for (i32 i = 0; i < count; i++) {
+        GIZFLOCK *flock = &flocks[i];
+        if (!flock->b0 && !flock->triggered) {
+            if (flock->finished) {
+                for (j = 0; j < HIGHGAMEOBJECT; j++) {
+                    if (!(Obj[j].flags1fc & 0x1000) || Obj[j].b257 != 0) {
+                        continue;
+                    }
+                    if ((flocks[i].b191 & 1) && Obj[j].b24c == -1) {
+                        continue;
+                    }
+                    if ((flocks[i].b191 & 2) && !(Obj[j].flags1f8 & 1)) {
+                        continue;
+                    }
+                    if ((flocks[i].b191 & 4) && !(Obj[j].p54->model_flags & 0x2000)) {
+                        continue;
+                    }
+                    f32 distance = NuVecDistSqr(&Obj[j].v80, &flocks[i].trigger_position, NULL);
+                    if (distance < flocks[i].trigger_radius * flocks[i].trigger_radius) {
+                        if (flocks[i].trigger_type == 4 || flocks[i].trigger_type == 5) {
+                            if (Obj[j].v80.x < flocks[i].trigger_position.x - flocks[i].trigger_size.x ||
+                                Obj[j].v80.x > flocks[i].trigger_position.x + flocks[i].trigger_size.x ||
+                                Obj[j].v80.z < flocks[i].trigger_position.z - flocks[i].trigger_size.z ||
+                                Obj[j].v80.z > flocks[i].trigger_size.z + flocks[i].trigger_position.z ||
+                                Obj[j].v80.y < flocks[i].trigger_position.y - flocks[i].trigger_size.y ||
+                                Obj[j].v80.y > flocks[i].trigger_size.y + flocks[i].trigger_position.y) {
+                                continue;
+                            }
+                        }
+                        flocks[i].b0 = 1;
+                        flocks[i].active = 1;
+                        break;
+                    }
+                }
+            }
+        } else {
+            g_unk00ad3218 = 0;
+            for (j = 0; j < HIGHGAMEOBJECT; j++) {
+                if ((Obj[j].flags1fc & 0x1000) && Obj[j].b257 == 0) {
+                    g_unk00ad2e98[g_unk00ad3218].type = 0;
+                    g_unk00ad2e98[g_unk00ad3218].pos = Obj[j].v80;
+                    if (!(flocks[i].flags & 2)) {
+                        g_unk00ad2e98[j].pos.y = flocks[i].position.y;
+                    }
+                    g_unk00ad2e98[g_unk00ad3218].radius = Obj[j].collision_height;
+                    g_unk00ad2e98[g_unk00ad3218].range = 0.3f;
+                    if (Obj[j].flags1f8 & 1) {
+                        if (flocks[i].flags & 0x800) {
+                            g_unk00ad2e98[g_unk00ad3218].type = 0;
+                            g_unk00ad2e98[g_unk00ad3218].range = g_unk00ad2e98[g_unk00ad3218].range + flocks[i].f188;
+                            g_unk00ad2e98[g_unk00ad3218].strength = flocks[i].f188 + 1.0f;
+                        } else if (flocks[i].flags & 0x2000) {
+                            g_unk00ad2e98[g_unk00ad3218].type = 1;
+                            g_unk00ad2e98[g_unk00ad3218].range = g_unk00ad2e98[g_unk00ad3218].range + flocks[i].f18c;
+                            g_unk00ad2e98[g_unk00ad3218].strength = -(flocks[i].f18c + 1.0f);
+                        }
+                    } else {
+                        if (flocks[i].flags & 0x400) {
+                            g_unk00ad2e98[g_unk00ad3218].type = 0;
+                            g_unk00ad2e98[g_unk00ad3218].range = g_unk00ad2e98[g_unk00ad3218].range + flocks[i].f188;
+                            g_unk00ad2e98[g_unk00ad3218].strength = flocks[i].f188 + 1.0f;
+                        } else if (flocks[i].flags & 0x1000) {
+                            g_unk00ad2e98[g_unk00ad3218].type = 1;
+                            g_unk00ad2e98[g_unk00ad3218].range = g_unk00ad2e98[g_unk00ad3218].range + flocks[i].f18c;
+                            g_unk00ad2e98[g_unk00ad3218].strength = -(flocks[i].f18c + 1.0f);
+                        }
+                    }
+                    g_unk00ad3218++;
+                }
+            }
+            FUN_0063e480(sys, &flocks[i]);
+        }
+    }
+}
+
+void GizFlock_UpdateAllBoids(void *unused, sGizFlockSys *sys) {
+    if (sys->count != 0) {
+        FUN_0063fe20(sys, sys->flocks, sys->count);
+    }
+    if (sys->dyn_count != 0) {
+        FUN_0063fe20(sys, sys->dyn_flocks, sys->dyn_count);
+    }
+    sys->w2c = 0;
+}
+
 void GizFlock_Draw(void *unused, u8 *data) {
     sGizFlockSys *sys = (sGizFlockSys *)data;
     i32 i;
@@ -678,8 +1313,6 @@ void GizFlock_Draw(void *unused, u8 *data) {
         }
     }
 }
-
-void GizFlock_UpdateBoids(GIZFLOCK *flocks, u16 count, sGizFlockSys *sys);
 
 struct GizFlockAlloc {
     u8 gap0[0xc - 0x0];
@@ -751,7 +1384,6 @@ static i32 GizFlock_FindExtraSpecial(WORLDINFO_s *world, nuhspecial_s *special, 
 }
 
 extern i32 flock_gizmotype_id;
-void GizFlock_UpdateAllBoids(void *unused, sGizFlockSys *sys);
 void GizFlock_Draw(void *unused, u8 *sys);
 void GizFlock_Activate(GIZMO *gizmo, i32 active);
 void *GizObstacles_AllocateProgressData(VARIPTR *buf, VARIPTR *buf_end);
@@ -1083,8 +1715,6 @@ i32 GizFlock_Load(void *world_ptr, void *sys_ptr) {
 // from lb1 gameapi/gizflock_unk.cpp
 void Unk_00640b90(void) {
 }
-
-#include <stdlib.h>
 
 #define FLOCK_MAX(a, b) ((a) > (b) ? (a) : (b))
 #define GFO(p, T, o) (*(T *)((char *)(p) + (o)))

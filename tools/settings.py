@@ -47,8 +47,10 @@ CFLAGS = ["/nologo", "/c", "/O2", "/Oy", "/GS", "/EHsc", CRT, "/Gd", "/Gy", "/Z7
 # one, "" drops it, and {"/O2": "/O2 /Op"} adds one.
 # The libvorbis core was built with /GS- (29 alloca and array functions match only that way); libvorbisfile (vorbisfile.c,
 # its own library upstream) and libogg use the game's flags.
+# job_occlusion.cpp was built without optimisation: its functions match only that way, and its strings are not pooled.
 EXCEPTIONS = {"lib/libvorbis/lib": {"/GS": "/GS-"},
-              "lib/libvorbis/lib/vorbisfile.c": {"/GS-": "/GS"}}
+              "lib/libvorbis/lib/vorbisfile.c": {"/GS-": "/GS"},
+              "legogame/job_occlusion.cpp": {"/O2": "/Od", "/Oy": ""}}
 
 # whether it was linked with /opt:ref and /opt:icf: without what nothing uses, equal functions once
 FOLDS = False

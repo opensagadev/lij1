@@ -477,6 +477,10 @@ void Unk_InlineUser_0064f5e0(f32 *dst, f32 *src, f32 s) {
     NuVecScaleInline(dst, src, s);
 }
 
+void Unk_InlineUser_0064f600(f32 *out, f32 *v) {
+    NuVec4NormInline(out, v);
+}
+
 f32 Unk_InlineUser_0064f620(f32 *v) {
     return NuVecMagInline(v);
 }

@@ -664,6 +664,14 @@ struct DynLight : Cam006dccd0 {
 extern unsigned char g_dynamicLightUsed[20];
 DynLight g_dynamicLights[20];
 
+struct JobOccJob;
+void JobOccRun(JobOccJob *job);
+i32 Unk_00585cd0(const char *name, void (*run)(JobOccJob *job));
+u32 HashStringFNV(const char *s);
+
+i32 g_unk029f7efc = Unk_00585cd0("job_occlusion", JobOccRun);
+u32 g_unk029f51d4 = HashStringFNV("job_occlusion");
+
 DynLight *Unk_006dcd60(i32 index) {
     if (g_dynamicLightUsed[index]) {
         return &g_dynamicLights[index];

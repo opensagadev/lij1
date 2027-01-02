@@ -77,6 +77,17 @@ i32 Unk_006a95b0(void) {
 void Unk_006a95c0(void) {
 }
 
+static void NuVec4Set(f32 *v, f32 x, f32 y, f32 z, f32 w) {
+    v[0] = x;
+    v[1] = y;
+    v[2] = z;
+    v[3] = w;
+}
+
+void Unk_InlineUser_006a95d0(f32 *v, f32 x, f32 y, f32 z, f32 w) {
+    NuVec4Set(v, x, y, z, w);
+}
+
 void Unk_006a95f0(void) {
 }
 

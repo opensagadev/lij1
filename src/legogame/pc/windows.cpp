@@ -2,6 +2,7 @@
 #define _WIN32_WINNT 0x0501
 #include "nu2api/nuwin32/pcapi.h"
 #include "nu2api/pc_options.h"
+#include "legogame/pc/d3dCoreInit.h"
 #include "lb1/nu2api/nucore/common.h"
 #include "lb1/nu2api/nucore/numem.h"
 #include "lb1/nu2api/nucore/nustring.h"
@@ -918,6 +919,7 @@ extern f32 g_pcMouseX;
 extern f32 g_pcMouseY;
 extern i32 g_unk009cc758;
 extern void *g_unk009cc560;
+CD3DCoreInit g_d3dCoreGrab;
 extern "C" {
     NuKeyboardOwner nu_keyboard_owner;
 }

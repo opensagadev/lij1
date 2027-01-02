@@ -8,17 +8,75 @@
 #include "legoapi/misc/utilities.h"
 #include "legoapi/render/fx.h"
 #include "legoapi/world/levels/levels.h"
-#include "nu2api/numath/numath_includes.h"
-#include "nu2api/numath/nutrig.h"
 #include <stdio.h>
 #include <string.h>
 #include <math.h>
 #include "nu2api/nucore/nuvuvec.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
+#include "lb1/nu2api/numath/nutrig_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 i32 g_unk00939c54 = 1;
 i32 g_unk00939c58 = 2;
 i32 g_unk00939c5c = 1;
+
+// The VuMtx helpers as this file has them: whole rows are copied with NuVec4Copy.
+extern numtx_s vumtx_identity;
+extern "C" NUANG NuAtan2D(f32 dx, f32 dy);
+
+static void NuMtxSetRotationXInline(f32 *m, i32 a) {
+    f32 *id = (f32 *)&vumtx_identity;
+    f32 c = NuCosApprox(a);
+    f32 s = NuSinApprox(a);
+    NuVec4Copy(m, id);
+    m[4] = 0.0f;
+    m[5] = c;
+    m[6] = s;
+    m[7] = 0.0f;
+    m[8] = 0.0f;
+    m[9] = -s;
+    m[10] = c;
+    m[11] = 0.0f;
+    NuVec4Copy(m + 12, id + 12);
+}
+
+static void NuMtxSetRotationYInline(f32 *m, i32 a) {
+    f32 *id = (f32 *)&vumtx_identity;
+    f32 c = NuCosApprox(a);
+    f32 s = NuSinApprox(a);
+    m[0] = c;
+    m[1] = 0.0f;
+    m[2] = -s;
+    m[3] = 0.0f;
+    NuVec4Copy(m + 4, id + 4);
+    m[8] = s;
+    m[9] = 0.0f;
+    m[11] = 0.0f;
+    m[10] = c;
+    NuVec4Copy(m + 12, id + 12);
+}
+
+static void NuMtxRotateYInline(f32 *m, i32 a) {
+    f32 cosx = NuCosApprox(a);
+    f32 sinx = NuSinApprox(a);
+    f32 m00 = m[0];
+    f32 m10 = m[4];
+    f32 m20 = m[8];
+    f32 m30 = m[12];
+
+    m[0] = m00 * cosx + m[2] * sinx;
+    m[2] = m[2] * cosx - m00 * sinx;
+    m[4] = m10 * cosx + m[6] * sinx;
+    m[6] = m[6] * cosx - m10 * sinx;
+    m[8] = m20 * cosx + m[10] * sinx;
+    m[10] = m[10] * cosx - m20 * sinx;
+    m[12] = m30 * cosx + m[14] * sinx;
+    m[14] = m[14] * cosx - m30 * sinx;
+}
+
+extern u32 PickupFlickerFrame;
+extern f32 g_unk00939d34;
+extern i32 g_unk00939d38;
 
 extern "C" {
     i32 droid_hack = 0;
@@ -27,45 +85,6 @@ extern "C" {
     static f32 trooperspeedtab[4] = {0.3f, 0.4f, 0.5f, 0.6f};
     i32 TrooperGameDebris[4] = {-1, -1, -1, -1};
     f32 MiniTrooperTurnRate = 3.0f;
-
-    static void SimpletonsVuVecCopy(NUVEC4 *destination, const NUVEC4 *source) {
-        destination->x = source->x;
-        destination->y = source->y;
-        destination->z = source->z;
-        destination->w = source->w;
-    }
-
-    static void MiniTrooperPitchMatrix(NUMTX *matrix, i32 angle) {
-        const f32 cosine = NU_COS_LUT(angle);
-        const f32 sine = NU_SIN_LUT(angle);
-        SimpletonsVuVecCopy(&matrix->rows[0], &ANI3_EVAL_IDENTITY_MATRIX.rows[0]);
-        matrix->m10 = 0.0f;
-        matrix->m11 = cosine;
-        matrix->m12 = sine;
-        matrix->m13 = 0.0f;
-        matrix->m20 = 0.0f;
-        matrix->m21 = -sine;
-        matrix->m22 = cosine;
-        matrix->m23 = 0.0f;
-        SimpletonsVuVecCopy(&matrix->rows[3], &ANI3_EVAL_IDENTITY_MATRIX.rows[3]);
-    }
-
-    static void MiniTrooperRotateYaw(NUMTX *matrix, i32 angle) {
-        f32 cosine = NU_COS_LUT(angle);
-        f32 sine = NU_SIN_LUT(angle);
-        f32 x0 = matrix->m00;
-        f32 x1 = matrix->m10;
-        f32 x2 = matrix->m20;
-        f32 x3 = matrix->m30;
-        matrix->m00 = x0 * cosine + sine * matrix->m02;
-        matrix->m02 = cosine * matrix->m02 - x0 * sine;
-        matrix->m10 = x1 * cosine + sine * matrix->m12;
-        matrix->m12 = cosine * matrix->m12 - x1 * sine;
-        matrix->m20 = x2 * cosine + sine * matrix->m22;
-        matrix->m22 = cosine * matrix->m22 - x2 * sine;
-        matrix->m30 = x3 * cosine + sine * matrix->m32;
-        matrix->m32 = cosine * matrix->m32 - x3 * sine;
-    }
 
     static minitrooperteam_s *MiniTrooperFindTargetTeam(WORLDINFO *world, minitrooperteam_s *team, i32 team_index, f32 *distance) {
         f32 nearest = 1.0e9f;
@@ -327,8 +346,8 @@ extern "C" {
         FindAnglesXY(&direction, &pitch, shot_angle);
 
         NUMTX matrix;
-        MiniTrooperPitchMatrix(&matrix, pitch);
-        MiniTrooperRotateYaw(&matrix, *shot_angle);
+        NuMtxSetRotationXInline(&matrix.m00, pitch);
+        NuMtxRotateYInline(&matrix.m00, *shot_angle);
 
         BOLT *bolt = Bolt_Add(NULL, &shot_position, &matrix, team->bolt_type, 0);
         if (bolt != NULL) {
@@ -606,6 +625,79 @@ extern "C" {
             }
 
             team->previous_mode = team->formation_mode;
+        }
+    }
+
+    void DrawMiniSnowTroopers(WORLDINFO *world) {
+        if (hothtroopers == NULL) {
+            return;
+        }
+        i32 max_count = world->mini_trooper_teams[0].trooper_count * trooperteamcount;
+        NUMTX *next[3];
+        i32 total[3];
+        i32 shared[3];
+        NUMTX *ends[3];
+        NUMTX *second = world->mini_trooper_storage;
+        ends[0] = second;
+        second += max_count;
+        ends[2] = second + max_count;
+        total[0] = total[1] = total[2] = 0;
+        next[0] = ends[0];
+        next[1] = second;
+        next[2] = ends[2];
+        shared[0] = 0;
+        shared[1] = 0;
+        shared[2] = 0;
+        for (i32 team_index = 0; team_index < trooperteamcount; ++team_index) {
+            minitrooperteam_s *team = &world->mini_trooper_teams[team_index];
+            if (!(team->state_flags & 4) || !(team->state_flags & 1)) {
+                continue;
+            }
+            minisnowtrooper_s *trooper = team->troopers;
+            team->height = 0.0f;
+            for (i32 i = 0; i < team->trooper_count; ++i, ++trooper) {
+                NUVEC position;
+                position.x = trooper->shot_position.x;
+                position.z = trooper->shot_position.z;
+                if (((PickupFlickerFrame + i) & g_unk00939d38) == 0) {
+                    if (team->reserved_02c == 2000000.0) {
+                        position.y = 10.0f;
+                        position.y = GameShadow(NULL, &position, 5.0f, -1);
+                        trooper->shot_position.y = position.y;
+                    } else {
+                        position.y = team->reserved_02c;
+                        trooper->shot_position.y = position.y;
+                    }
+                } else {
+                    position.y = trooper->shot_position.y;
+                }
+                team->height = trooper->shot_position.y + team->height;
+                i32 model = (&g_unk00939c54)[trooper->step_frame];
+                NUMTX *matrix = next[model];
+                NuMtxSetRotationYInline(&matrix->m00, trooper->rotation + 0x8000);
+                f32 period = 1.0f / trooper->speed_divisor;
+                f32 wave = NuSinApprox(
+                    (u16)((1.0 - (NuSinApprox(0x4000 - (i32)(trooper->timer * (1.0f / period) * -32768.0)) + 1.0) * 0.5) * 16384.0 +
+                          (u16)(trooper->step_frame << 14)));
+                position.y = NuFabs(wave) * g_unk00939d34 + position.y;
+                NuMtxTranslate(matrix, &position);
+                ++total[model];
+                next[model] = matrix + 1;
+                if (team->team_side == 0) {
+                    ++shared[model];
+                }
+            }
+            team->height /= team->trooper_count;
+        }
+        next[0] = ends[0];
+        next[1] = second;
+        next[2] = ends[2];
+        for (i32 i = 0; i < 3; ++i) {
+            NuSpecialBurstDrawAt(&hothtroopers[i], shared[i], next[i], 1);
+            ends[i] = next[i] + shared[i];
+        }
+        for (i32 i = 0; i < 3; ++i) {
+            NuSpecialBurstDrawAt(&hothtroopers[i + 3], total[i] - shared[i], ends[i], 1);
         }
     }
 }

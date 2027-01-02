@@ -5370,13 +5370,17 @@ static void Unk_0069fd90(...) {
 }
 
 // from lb1 gameapi/cutscene/gcutscn.cpp
-void Nu3dIncludesMtxFlipZ(numtx_s *matrix) {
+static void Nu3dIncludesMtxFlipZ(numtx_s *matrix) {
     matrix->m02 = -matrix->m02;
     matrix->m12 = -matrix->m12;
     matrix->m20 = -matrix->m20;
     matrix->m21 = -matrix->m21;
     matrix->m23 = -matrix->m23;
     matrix->m32 = -matrix->m32;
+}
+
+void Unk_InlineUser_0069feb0(numtx_s *matrix) {
+    Nu3dIncludesMtxFlipZ(matrix);
 }
 
 void copyAnims(void *target, void *source);
@@ -5804,7 +5808,7 @@ static void CutSceneLocatorLookAtUpdate(CUT_LOAD_LOCATOR_INSTANCE *instance, CUT
             amount = storage.value;
         } while (0);
         selected_frame = (i32)(((f64)amount / -0.23999999463558197) * 8192.0);
-        limit = (f32)(((f64)NuSinApprox(0x4000 - selected_frame) - 0.699999988079071) * 0.18000000715255737 / 0.30000001192092896);
+        limit = (f32)(((f64)NuCosApprox(-selected_frame) - 0.699999988079071) * 0.18000000715255737 / 0.30000001192092896);
         if (y > limit) {
             y = limit;
         }

@@ -325,6 +325,7 @@ struct ChainOwner {
     // Release with a constant size, as inlined into the pool deletes.
     __forceinline void Free(void *p, i32 size) {
         if (p != NULL) {
+            size = (size + 0x1f) & ~0x1f;
             Unlink((char *)p, size);
             i32 index = (size - 1) / 32;
             ((ChainNode *)p)->next = bucket[index];
@@ -346,23 +347,6 @@ void Unk_00678c30(void *p) {
 }
 
 void Unk_00678c70(void) {
-}
-
-char *Unk_00678c80(i32 size) {
-    return ((ChainOwnerB *)g_memPool)->Alloc(size, 1, (i32) "BugPitSplatterGrid", 0);
-}
-
-// Pool delete of a 0x60-byte block.
-void Unk_00678ca0(void *p) {
-    ((ChainOwner *)g_memPool)->Free(p, 0x60);
-}
-
-char *Unk_00678ce0(i32 size) {
-    return ((ChainOwnerB *)g_memPool)->Alloc(size, 1, (i32) "BugPitDensityGrid", 0);
-}
-
-void Unk_00678d00(void *p) {
-    ((ChainOwner *)g_memPool)->Free(p, 0x60);
 }
 
 // Lone `ret`s in the shipped build (debug reports compiled out; bodies in
@@ -11699,7 +11683,7 @@ Unk00686350 *FUN_006900b0(VARIPTR *buf, VARIPTR *buf_end, i32 count) {
     return list;
 }
 
-void AISysCharacterMovement(AISYS *a_, AIPACKET *self_, APIOBJECT *tgt_, f32 d) {
+void AISysCharacterMovement(AISYS *a_, AIPACKET *self_, APIOBJECT *tgt_, i32 ground) {
     void *a = (void *)a_;
     Unk68ff50Self *self = (Unk68ff50Self *)self_;
     Unk68ff50Tgt *tgt = (Unk68ff50Tgt *)tgt_;
@@ -11715,24 +11699,24 @@ void AISysCharacterMovement(AISYS *a_, AIPACKET *self_, APIOBJECT *tgt_, f32 d) 
         self->f110 = 0.0f;
         switch (self->flags & 7) {
             case 1:
-                AIMoveToDestination((AISYS *)a, (AIPACKET *)self, (APIOBJECT *)tgt, *(i32 *)&d);
+                AIMoveToDestination((AISYS *)a, (AIPACKET *)self, (APIOBJECT *)tgt, ground);
                 break;
             case 6:
-                FUN_0068fc40(a, (char *)self, (int)tgt, *(int *)&d);
+                FUN_0068fc40(a, (char *)self, (int)tgt, ground);
                 break;
             case 2:
-                FUN_0068fe60(a, self, tgt, *(int *)&d);
+                FUN_0068fe60(a, self, tgt, ground);
                 break;
             case 3:
                 ((void (*)(void *, Unk685b00Self *, Unk686060Tgt *, int))FUN_00685b00)(a, (Unk685b00Self *)self, (Unk686060Tgt *)tgt,
-                                                                                       *(int *)&d);
+                                                                                       ground);
                 break;
             case 4:
-                FUN_00685c10(a, self, tgt, *(int *)&d);
+                FUN_00685c10(a, self, tgt, ground);
                 break;
             case 7:
                 ((void (*)(void *, Unk686060Self *, Unk686060Tgt *, int))FUN_00686060)(a, (Unk686060Self *)self, (Unk686060Tgt *)tgt,
-                                                                                       *(int *)&d);
+                                                                                       ground);
                 break;
             case 5:
                 break;
@@ -15011,18 +14995,25 @@ static __forceinline AIVec BugPitScaleXZ(const AIVec *a, f32 s) {
 
 // The grid's owned cell buffer; the destructor gives the constructors their
 // unwind frame.
-struct BugPitGridBuffer : AIBugPitBufferA {
-    BugPitGridBuffer() {
+template <class T> struct BattleAllocObj {
+    T *data;
+    i32 size;
+    u8 owned;
+
+    BattleAllocObj() {
         data = 0;
         owned = 1;
     }
 
-    ~BugPitGridBuffer() {
-        Free();
+    ~BattleAllocObj() {
+        if (owned) {
+            g_memPool->Free(data, size, 0);
+            data = 0;
+        }
     }
 
-    void *Allocate(i32 bytes) {
-        data = ((BugPitPoolAlloc *)g_memPool)->Alloc(bytes, 1, "c:\\projects\\indy_branch\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
+    T *Allocate(i32 bytes) {
+        data = (T *)((BugPitPoolAlloc *)g_memPool)->Alloc(bytes, 1, "c:\\projects\\indy_branch\\gameapi\\ai\\aisys\\AIBugPit.h", 0x23);
         size = bytes;
         return data;
     }
@@ -15037,17 +15028,10 @@ struct BugPitGrid48Init : AIBugPitGrid48 {
 };
 
 struct BugPitGrid48Full : BugPitGrid48Init {
-    BugPitGridBuffer buf;
+    BattleAllocObj<AIBugPitCell48> buf;
     BugPitGrid48Full(f32 cell, const AIVec *a, const AIVec *b, char clampFlag);
     ~BugPitGrid48Full();
     u8 pad38[0x50 - 0x38];
-
-    static void *operator new(unsigned int size) {
-        return ((BugPitPoolAlloc *)g_memPool)->Alloc(size, 1, "BugPitSplatterGrid", 0);
-    }
-
-    static void operator delete(void *) {
-    }
 };
 
 void __stdcall Unk_00694f10(i32 a, i32 b) {
@@ -15089,7 +15073,7 @@ BugPitGrid48Full::BugPitGrid48Full(f32 cell, const AIVec *a, const AIVec *b, cha
     width = (int)(t.x + 1.0f - fx);
     height = (int)(t.z + 1.0f - fz);
     cellCount = height * width + (clamp == 0);
-    cells = (AIBugPitCell48 *)buf.Allocate(cellCount * 0x30);
+    cells = buf.Allocate(cellCount * 0x30);
     memset(cells, 0, cellCount * 0x30);
 }
 
@@ -15109,17 +15093,10 @@ struct BugPitGrid32Init : AIBugPitGrid32 {
 };
 
 struct BugPitGrid32Full : BugPitGrid32Init {
-    BugPitGridBuffer buf;
+    BattleAllocObj<AIBugPitCell32> buf;
     BugPitGrid32Full(f32 cell, const AIVec *a, const AIVec *b, char clampFlag);
     ~BugPitGrid32Full();
     u8 pad38[0x50 - 0x38];
-
-    static void *operator new(unsigned int size) {
-        return ((BugPitPoolAlloc *)g_memPool)->Alloc(size, 1, "BugPitDensityGrid", 0);
-    }
-
-    static void operator delete(void *) {
-    }
 };
 
 BugPitGrid32Full::BugPitGrid32Full(f32 cell, const AIVec *a, const AIVec *b, char clampFlag) : BugPitGrid32Init(cell, clampFlag) {
@@ -15134,7 +15111,7 @@ BugPitGrid32Full::BugPitGrid32Full(f32 cell, const AIVec *a, const AIVec *b, cha
     width = (int)(t.x + 1.0f - fx);
     height = (int)(t.z + 1.0f - fz);
     cellCount = height * width + (clamp == 0);
-    cells = (AIBugPitCell32 *)buf.Allocate(cellCount << 5);
+    cells = buf.Allocate(cellCount << 5);
     memset(cells, 0, cellCount << 5);
 }
 
@@ -15577,10 +15554,26 @@ struct BugPitData {
 };
 
 struct BugPitDensityGrid : BugPitGrid32Full {
+    static void *operator new(unsigned int size) {
+        return ((BugPitPoolAlloc *)g_memPool)->Alloc(size, 1, "BugPitDensityGrid", 0);
+    }
+
+    static void operator delete(void *memory) {
+        ((ChainOwner *)g_memPool)->Free(memory, sizeof(BugPitDensityGrid));
+    }
+
     BugPitDensityGrid(f32 cell, const AIVec *a, const AIVec *b, char clampFlag);
 };
 
 struct BugPitSplatterGrid : BugPitGrid48Full {
+    static void *operator new(unsigned int size) {
+        return ((BugPitPoolAlloc *)g_memPool)->Alloc(size, 1, "BugPitSplatterGrid", 0);
+    }
+
+    static void operator delete(void *memory) {
+        ((ChainOwner *)g_memPool)->Free(memory, sizeof(BugPitSplatterGrid));
+    }
+
     BugPitSplatterGrid(f32 cell, const AIVec *a, const AIVec *b, char clampFlag);
 };
 
