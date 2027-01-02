@@ -2038,6 +2038,191 @@ void FUN_005f5050(CustomiserOwnerView *world) {
     g_unk00936684 = SeekLinearF(g_unk00936684, GetMenuID() == g_unk00936514 && g_unk00936690 == 0 ? 1.0f : 0.0f, FRAMETIME * 1.5);
 }
 
+struct CharConfig005f5500 { // size 0x1cc, GAMECHARACTERDATA_s
+    u8 pad0[0x196];
+    i8 head_locator; // 0x196
+    u8 pad197[0x19a - 0x197];
+    i8 hat_locator; // 0x19a
+    u8 pad19b[0x1cc - 0x19b];
+};
+
+struct CustomiserInternal005f5500 {
+    CustomiserData005f3f00 *data;
+    i32 states[2]; // 0x04
+    u8 padc[0x3c - 0xc];
+    i32 selected[2]; // 0x3c
+    u8 pad44[0xb8 - 0x44];
+    i32 near_stand[2];    // 0xb8
+    i32 fc0;              // 0xc0
+    nuvec_s positions[2]; // 0xc4
+    u16 unkdc[2];         // 0xdc
+    u16 angles[2];        // 0xe0
+
+    i32 Select(i32 i);
+    i32 FUN_0064b4c0(i32 i);
+    u32 FUN_0064b120(CustomiserSlot005f3f00 *slot, i32 selected, void *config, i32 pass);
+    void FUN_0064c900(i32 i);
+};
+
+extern f32 g_unk00a90c38;
+extern f32 g_unk009367c8;
+extern f32 g_unk009367cc;
+extern f32 g_unk009367d0;
+extern f32 g_unk009367d4;
+extern i32 g_unk0093669c[2];
+extern i32 g_unk00936720;
+struct GAMECHARACTERDATA_s;
+extern GAMECHARACTERDATA_s *GCDataList;
+void FloorTarget_Draw(WORLDINFO_s *world, nuvec_s *position, u16 angle_x, u16 angle_z, f32 scale, f32 alpha, i32 a, i32 b);
+void rtlResetEx(char *lights, i32 a);
+struct RtlSrchView;
+void rtlApplySetScale(void *set, RtlSrchView *lights, void *position, i32 a, void *b, f32 scale, i32 c);
+void FUN_00612e00(void *lights, f32 scale);
+void SetLevelLights(void *set, f32 scale);
+extern "C" void NuMtxSetRotationY(numtx_s *m, i32 angle);
+extern "C" void NuMtxTranslate(numtx_s *m, nuvec_s *v);
+struct NuAngVecUnk;
+void NuMtxSetRotateXYZ(numtx_s *m, NuAngVecUnk *angles);
+i32 GameDrawCharacterModel(char *model, void *anim, numtx_s *mtx, numtx_s *a, numtx_s *b, numtx_s *locators, i32 c, u32 mask, void *d);
+extern "C" WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+
+#define CUSTOMISER_5F5500 ((CustomiserInternal005f5500 *)&g_unk00936660)
+
+void FUN_005f5500(void) {
+    World005f3f00 *world = (World005f3f00 *)WorldInfo_CurrentlyActive();
+    i32 in_menu = GetMenuID() == g_unk00936514 && g_unk00936690 == 0;
+    f32 glow = NuSinApprox((i32)(g_unk00a90c38 * 360.0 * g_unk009367d4 * 65536.0 / 360.0)) * ((g_unk009367d0 - g_unk009367cc) * 0.5) + 1.0;
+    i32 i;
+    if (g_unk00936660 == NULL || !CustomiserEntryLoaded((CustomiserOwnerView *)world) || g_unk00accd1c != 2) {
+        return;
+    }
+    CustomiserSlot005f3f00 *slot = (CustomiserSlot005f3f00 *)g_unk00909c80;
+    for (i = 0; i < 2; i++, slot++) {
+        i32 side = i;
+        if (CUSTOMISER_5F5500->Select(side) >= 0 && CUSTOMISER_5F5500->states[side] == 2) {
+            f32 scale = CUSTOMISER_5F5500->near_stand[(side + 1) % 2] != 0 ? glow : 1.0f;
+            f32 size = scale - g_unk009367cc;
+            size *= g_unk009367c8;
+            size += g_unk009367cc;
+            FloorTarget_Draw(WORLD, &CUSTOMISER_5F5500->positions[side], 0, 0, size, 1.0f, -1, -1);
+        } else {
+            i32 id = CUSTOMISER_5F5500->data->character_ids[side];
+            CharModel005f5050 *model = (CharModel005f5050 *)APICharacterLoaded(id);
+            if (model != NULL && model->loaded != 0 && CUSTOMISER_5F5500->data->states[side] <= 0) {
+                CharConfig005f5500 *config = &((CharConfig005f5500 *)GCDataList)[id];
+                i32 selected = in_menu ? CUSTOMISER_5F5500->selected[side] : -1;
+                f32 lights[0x2ec / 4];
+                VuMtx_5f2990 rotation;
+                VuMtx_5f2990 copy;
+                numtx_s mtx;
+                u32 mask[2];
+                i32 drawn;
+                i32 pass;
+                i32 cat;
+                if (CUSTOMISER_5F5500->FUN_0064b4c0(side) >= 10) {
+                    selected = -1;
+                }
+                rtlResetEx((char *)lights, 1);
+                rtlApplySetScale(world->rtl_set, (RtlSrchView *)lights, &CUSTOMISER_5F5500->positions[side], 0, (void *)-1, 1.0f, 0);
+                FUN_00612e00(lights, 1.0f);
+                CUSTOMISER_5F5500->FUN_0064c900(side);
+                NuMtxSetRotationY(&mtx, CUSTOMISER_5F5500->angles[side] + 0x8000);
+                NuMtxTranslate(&mtx, &CUSTOMISER_5F5500->positions[side]);
+                mask[0] = CUSTOMISER_5F5500->FUN_0064b120(slot, selected, config, 0);
+                mask[1] = CUSTOMISER_5F5500->FUN_0064b120(slot, selected, config, 1);
+                for (pass = 0; pass < 2; pass++) {
+                    if (pass != 0) {
+                        SetLevelLights(world->rtl_set, glow);
+                    }
+                    drawn = GameDrawCharacterModel((char *)model, &CUSTOMISER_5F5500->data->animations[side], &mtx, NULL, NULL,
+                                                   CUSTOMISER_5F5500->data->locators[side], 0, mask[pass], NULL);
+                    if (pass != 0) {
+                        SetLevelLights(world->rtl_set, 1.0f);
+                    }
+                    if (mask[1] == 0) {
+                        break;
+                    }
+                }
+                if (drawn != 0) {
+                    for (cat = 0; cat < 10; cat++) {
+                        i32 joint;
+                        if (cat == 0) {
+                            joint = config->hat_locator;
+                        } else if (cat == 2 || cat == 1) {
+                            joint = config->head_locator;
+                        } else {
+                            continue;
+                        }
+                        if (joint != -1 && model->points_of_interest[joint] == 0) {
+                            continue;
+                        }
+                        CustResource005f3c50 *resource = world->resources[cat];
+                        if (resource != NULL && CUSTOMISER_5F5500->data->piece_counts[cat] > 0 &&
+                            CUSTOMISER_5F5500->data->categories[cat]->uses_special != 0) {
+                            if (CUSTOMISER_5F5500->fc0 != 0) {
+                                if (cat == 0) {
+                                    if (((CustomiserSlot005f3f00 *)Unk_005f2b40(side, 0))->has_hat == 0) {
+                                        continue;
+                                    }
+                                } else if (cat == 1) {
+                                    if (((CustomiserSlot005f3f00 *)Unk_005f2b40(side, 0))->has_hat != 0) {
+                                        continue;
+                                    }
+                                }
+                            }
+                            CustResource005f3c50 *piece = &resource[slot->pieces[cat]];
+                            if (NuSpecialExistsFn(&piece->special) != 0) {
+                                VuMtx_5f2990 draw = *(VuMtx_5f2990 *)&CUSTOMISER_5F5500->data->locators[side][joint];
+                                VuVec_5f2940 offset;
+                                offset.x = CUSTOMISER_5F5500->data->x_offsets[cat];
+                                offset.y = CUSTOMISER_5F5500->data->y_offsets[cat];
+                                offset.z = CUSTOMISER_5F5500->data->z_offsets[cat];
+                                VuMtx_5f2990 translation;
+                                NuMtxCopyInline(translation.m, g_unk0093b7d0);
+                                translation.m[12] = offset.x;
+                                translation.m[13] = offset.y;
+                                translation.m[14] = offset.z;
+                                translation.m[15] = 1.0f;
+                                NuMtxMulInline(rotation.m, translation.m, draw.m);
+                                draw = rotation;
+                                if (cat == selected) {
+                                    SetLevelLights(world->rtl_set, glow);
+                                }
+                                NuSpecialDrawAt(&piece->special, (numtx_s *)&draw);
+                                if (cat == selected) {
+                                    SetLevelLights(world->rtl_set, 1.0f);
+                                }
+                            }
+                        }
+                    }
+                    if (CUSTOMISER_5F5500->data->piece_counts[3] > 0) {
+                        CustomiserItem005f5050 *item = (CustomiserItem005f5050 *)FUN_005f3320(side);
+                        if (item != NULL) {
+                            i32 locator = item->locator;
+                            if (locator != -1 && model->points_of_interest[locator] != 0) {
+                                if (selected == 3) {
+                                    SetLevelLights(world->rtl_set, glow);
+                                }
+                                mtx = CUSTOMISER_5F5500->data->locators[side][locator];
+
+                                NuMtxCopyInline(rotation.m, g_unk0093b7d0);
+                                NuMtxSetRotateXYZ((numtx_s *)&rotation, (NuAngVecUnk *)item->rotation);
+                                NuMtxCopyInline_005f2670(copy.m, (f32 *)&mtx);
+                                rotation *= copy;
+                                NuSpecialDrawAt(&item->special, (numtx_s *)&rotation);
+                                if (selected == 3) {
+                                    SetLevelLights(world->rtl_set, 1.0f);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    SetLevelLights(world->rtl_set, 1.0f);
+}
+
 struct CharConfig005f5bd0 {
     u8 pad0[0xf0];
     u32 special_flags; // 0xf0

@@ -644,8 +644,9 @@ static i32 FUN_006307c0(GameObject_s *o, i32 flag) {
                 o->s9d0 = g_unk00934b6c;
             }
         } else {
-            NuVecScale(&step, &((TIGHTROPE *)o->techno)->dir, speed * input * FRAMETIME);
-            NuVecAdd(pos, pos, &step);
+            nuvec_s move;
+            NuVecScale(&move, &((TIGHTROPE *)o->techno)->dir, speed * input * FRAMETIME);
+            NuVecAdd(pos, pos, &move);
             ret = FUN_00630670(&o->v80, input, (char *)o, pos, ((TIGHTROPE *)o->techno));
             if (flag == 0 && pos->x == old.x && o->v958.y == old.y && o->v958.z == old.z) {
                 o->s9d0 = g_unk00934b6c;

@@ -1109,26 +1109,19 @@ void Unk_InlineUser_00615e20(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
     VuVecSet_00615e20(v, x, y, z, w);
 }
 
-static void PickupSetRotationX(f32 *m, i32 a) {
-    f32 *id = (f32 *)&vumtx_identity;
-    f32 c = NuCosApprox_00615df0(a);
-    f32 s = NuSinApprox_00615d50(a);
-    m[0] = id[0];
-    m[1] = id[1];
-    m[2] = id[2];
-    m[3] = id[3];
-    m[4] = 0.0f;
-    m[5] = c;
-    m[6] = s;
-    m[7] = 0.0f;
-    m[8] = 0.0f;
-    m[9] = -s;
-    m[10] = c;
-    m[11] = 0.0f;
-    m[12] = id[12];
-    m[13] = id[13];
-    m[14] = id[14];
-    m[15] = id[15];
+static void PickupSetRotationX(f32 *matrix, i32 angle) {
+    f32 cosine = NuCosApprox_00615df0(angle);
+    f32 sine = NuSinApprox_00615d50(angle);
+    NuVec4Copy(&matrix[0], &vumtx_identity.m00);
+    matrix[4] = 0.0f;
+    matrix[5] = cosine;
+    matrix[6] = sine;
+    matrix[7] = 0.0f;
+    matrix[8] = 0.0f;
+    matrix[9] = -sine;
+    matrix[10] = cosine;
+    matrix[11] = 0.0f;
+    NuVec4Copy(&matrix[12], &vumtx_identity.m30);
 }
 
 static void NuMtxSetRotationYInline_00615ed0(f32 *m, i32 a) {
@@ -1462,7 +1455,7 @@ static void FUN_006161e0(GIZMOPICKUP_s *pickup, WORLDINFO_s *world, i32 count) {
             ((i8)pickup->b24 >= 0 && world->p2aa8[(i8)pickup->b24] == 0)) {
             continue;
         }
-        if (pickup->flag_alternate && GizmoPickupSys->type_c != -1) {
+        if ((pickup->b17 & 0x40) && GizmoPickupSys->type_c != -1) {
             type = &((Unk633ec0Type *)GizmoPickupSys->types)[GizmoPickupSys->type_c];
         } else {
             type = &((Unk633ec0Type *)GizmoPickupSys->types)[pickup->type_index];

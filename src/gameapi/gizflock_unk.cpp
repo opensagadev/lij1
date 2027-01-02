@@ -814,8 +814,8 @@ static void FUN_0063e480(sGizFlockSys *sys, GIZFLOCK *flock) {
         MoveSplinePosition(&flock->spline_pos, flock->fb4 * FRAMETIME);
         if (flock->flags & 0x10) {
             NuVecSub(&v, &flock->spline_pos.position, &flock->center);
-            for (j = 0; j < flock->creature_count; j++) {
-                NuVecAdd(&flock->creatures[j].pos, &flock->creatures[j].pos, &v);
+            for (i = 0; i < flock->creature_count; i++) {
+                NuVecAdd(&flock->creatures[i].pos, &flock->creatures[i].pos, &v);
             }
         }
         flock->center = flock->spline_pos.position;

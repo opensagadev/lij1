@@ -611,7 +611,11 @@ static void FUN_006412a0(GameObject_s *obj, Unk676fc0Part *part) {
             f32 radius = NuVecMagXZ(&delta);
             AIAntinodeCreateSingleFrame(&part->pos, radius);
         }
-        left = ((obj->p112c->left_pressed & GAMEPAD_DLEFT) || (obj->p112c->buttons_pressed & GAMEPAD_DLEFT)) ? 1 : 0;
+        // Filler: the reference and the __assume keep this read of the pad apart from the
+        // later ones, so its load isn't shared with them. The original spelling isn't known.
+        Unk_GameObject112c *&pad = (Unk_GameObject112c *&)obj->p112c;
+        __assume(pad != 0);
+        left = ((pad->left_pressed & GAMEPAD_DLEFT) || (obj->p112c->buttons_pressed & GAMEPAD_DLEFT)) ? 1 : 0;
         right = (((obj->p112c->left_pressed & GAMEPAD_DRIGHT) || (obj->p112c->buttons_pressed & GAMEPAD_DRIGHT)) ? 1 : 0);
         if (left && right) {
             left = right = 0;
@@ -629,15 +633,21 @@ static void FUN_006412a0(GameObject_s *obj, Unk676fc0Part *part) {
                     if (g_unk0093a26c != 0) {
                         if (left) {
                             part->x = PUZZLE_DEC(part->x);
-                        } else if (right) {
-                            part->x = PUZZLE_INC(part->x);
-                        } else if (up) {
-                            part->y = PUZZLE_DEC(part->y);
-                        } else if (down) {
-                            part->y = PUZZLE_INC(part->y);
-                        } else {
-                            return;
+                            goto stepped;
                         }
+                        if (right) {
+                            part->x = PUZZLE_INC(part->x);
+                            goto stepped;
+                        }
+                        if (up) {
+                            part->y = PUZZLE_DEC(part->y);
+                            goto stepped;
+                        }
+                        if (down) {
+                            part->y = PUZZLE_INC(part->y);
+                            goto stepped;
+                        }
+                        return;
                     } else {
                         if (left) {
                             part->x = PUZZLE_INC(part->x);
@@ -651,6 +661,7 @@ static void FUN_006412a0(GameObject_s *obj, Unk676fc0Part *part) {
                             return;
                         }
                     }
+                stepped:
                     if (part->x != ox || part->y != oy) {
                         part->prev_x = ox;
                         i32 slot = part->y * 3 + part->x;
@@ -721,34 +732,31 @@ static void FUN_006412a0(GameObject_s *obj, Unk676fc0Part *part) {
                         break;
                     case 0:
                         if (!part->b14) {
-                            i32 moved = 0;
                             if (left) {
                                 i32 ox = part->x;
                                 part->x = PUZZLE_DEC(part->x);
                                 if (ox != part->x) {
-                                    moved = 1;
+                                    goto moved;
                                 }
                             } else if (right) {
                                 i32 ox = part->x;
                                 part->x = PUZZLE_INC(part->x);
                                 if (ox != part->x) {
-                                    moved = 1;
+                                    goto moved;
                                 }
                             } else if (up) {
                                 i32 oy = part->y;
                                 part->y = PUZZLE_DEC(part->y);
                                 if (oy != part->y) {
-                                    moved = 1;
+                                    goto moved;
                                 }
                             } else if (down) {
                                 i32 oy = part->y;
                                 part->y = PUZZLE_INC(part->y);
                                 if (oy != part->y) {
-                                    moved = 1;
+                                moved:
+                                    GameAudio_PlaySfx(0x8e, &part->pos, 0, 0);
                                 }
-                            }
-                            if (moved) {
-                                GameAudio_PlaySfx(0x8e, &part->pos, 0, 0);
                             }
                         }
                         if (part->f50 > 0.0f) {

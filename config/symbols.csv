@@ -507,6 +507,7 @@ address,symbol,size,ctype,unit
 0x00401af0,@ILT+2795(_Pup_CollectCoin),5,,
 0x00401afa,@ILT+2805(?FUN_00506540@@YAXPAUWORLDINFO_s@@@Z),5,,
 0x00401aff,@ILT+2810(?GameDrawCharacterModel@@YAHPADPAXPAUnumtx_s@@2220I1@Z),5,,
+0x00401aff,@ILT+2810(?GameDrawCharacterModel@@YAHPADPAXPAUnumtx_s@@222HI1@Z),5,,
 0x00401aff,@ILT+2810(_GameDrawCharacterModel),5,,
 0x00401b04,@ILT+2815(?Unk_00497320@@YAXXZ),5,,
 0x00401b09,@ILT+2820(?FUN_0050ba40@@YAXPAUWORLDINFO_s@@@Z),5,,
@@ -1393,6 +1394,7 @@ address,symbol,size,ctype,unit
 0x004248b0,?InitCreature@@YAXPAUGameObject_s@@IPAX@Z,,,
 0x004248b0,_InitCreature,856,,legogame/creature.cpp
 0x00424ce0,?GameDrawCharacterModel@@YAHPADPAXPAUnumtx_s@@2220I1@Z,2183,,legogame/creature.cpp
+0x00424ce0,?GameDrawCharacterModel@@YAHPADPAXPAUnumtx_s@@222HI1@Z,,,
 0x00424ce0,_GameDrawCharacterModel,,,
 0x00425790,?DrawGameObjectsProcess@@YAHXZ,,,
 0x00425790,_DrawGameObjectsProcess,1952,,legogame/creature.cpp
@@ -7465,7 +7467,7 @@ address,symbol,size,ctype,unit
 0x005af150,?Game_Configure@@YAXPADPATvariptr_u@@T1@H@Z,325,,legogame/unk_005ae9d0.cpp
 0x005af2a0,legoapi/gameobjects.cpp:?NuFabs@@YAMM@Z,18,,
 0x005af2c0,legoapi/gameobjects.cpp:?NuSinApprox@@YAMH@Z,147,,
-0x005af2c0,legogame/unk_005b2150.cpp:?NuSinApprox@@YAMH@Z,,,
+0x005af2c0,legogame/unk_005b2150.cpp:?NuSinApprox@@YAMH@Z,147,,
 0x005af360,legoapi/gameobjects.cpp:?NuCosApprox@@YAMH@Z,15,,
 0x005af370,legoapi/gameobjects.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x005af390,?ClearGameObjects@@YAXPAUAPIOBJECTSYS@@@Z,42,,legoapi/gameobjects.cpp
@@ -7725,7 +7727,7 @@ address,symbol,size,ctype,unit
 0x005bbca0,_Shard_Activate,28,,legogame/shard.cpp
 0x005bbcc0,_Shard_SetVisibility,30,,legogame/shard.cpp
 0x005bbce0,_Shards_UpdateBeforeCharacters,48,,legogame/shard.cpp
-0x005bbd10,?Shards_UpdateAfterCharacters@@YAXPAX0M@Z,,,
+0x005bbd10,?Shards_UpdateAfterCharacters@@YAXPAX0M@Z,679,,legogame/shard.cpp
 0x005bbfc0,_Shard_FindNearest,145,,legogame/shard.cpp
 0x005bc060,?Shards_Draw@@YAXPAX0M@Z,415,,gameapi/unk_005bc200.cpp
 0x005bc200,?Shards_GetMaxGizmos@@YAHPAX@Z,25,,gameapi/unk_005bc200.cpp
@@ -8387,7 +8389,7 @@ address,symbol,size,ctype,unit
 0x005df9d0,?FUN_005df9d0@@YAHPADH@Z,,,
 0x005df9d0,?FUN_005df9d0@@YAHPAUGameObject_s@@H@Z,419,,gameapi/unk_005df180.cpp
 0x005dfb80,?FUN_005dfb80@@YAXPAD@Z,249,,gameapi/unk_005df180.cpp
-0x005dfc80,?FUN_005dfc80@@YAHPAUObj005dfc80@@GM@Z,,,
+0x005dfc80,?FUN_005dfc80@@YAHPAUObj005dfc80@@GM@Z,335,,gameapi/unk_005df180.cpp
 0x005dfdd0,?FUN_005dfdd0@@YAXPAUJObj@@PAM@Z,114,,gameapi/unk_005df180.cpp
 0x005dfe50,?InitSurfaceInfo@@YAXPAUGameObject_s@@@Z,545,,gameapi/unk_005df180.cpp
 0x005dfe50,_InitSurfaceInfo,,,
@@ -8603,7 +8605,7 @@ address,symbol,size,ctype,unit
 0x005eb880,?FUN_005eb880@@YAXH@Z,98,,gameapi/unk_005eb0c0.cpp
 0x005eb8f0,?Unk_005eb8f0@@YAXXZ,1,,gameapi/unk_005eb0c0.cpp
 0x005eb900,legogame/unk_005eb9f0.cpp:?NuFabs@@YAMM@Z,18,,
-0x005eb920,legoapi/pushblocks.cpp:?NuSinApprox@@YAMH@Z,,,
+0x005eb920,legoapi/pushblocks.cpp:?NuSinApprox@@YAMH@Z,147,,
 0x005eb920,legogame/unk_005eb9f0.cpp:?NuSinApprox@@YAMH@Z,147,,
 0x005eb9c0,legogame/unk_005eb9f0.cpp:?NuCosApprox@@YAMH@Z,15,,
 0x005eb9d0,legogame/unk_005eb9f0.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
@@ -8616,7 +8618,7 @@ address,symbol,size,ctype,unit
 0x005ec460,?FUN_005ec460@@YAHPAUUnk609660Src@@@Z,94,,legoapi/pushblocks.cpp
 0x005ec4c0,_BlockInBlock,823,,legoapi/pushblocks.cpp
 0x005ec800,_MoveBlocksOverBlock,691,,legoapi/pushblocks.cpp
-0x005ecac0,_FUN_005ecac0,,,
+0x005ecac0,_FUN_005ecac0,593,,legoapi/pushblocks.cpp
 0x005ecd20,_TerrainBlockOnBlock,615,,legoapi/pushblocks.cpp
 0x005ecf90,_OtherBlockInRange,345,,legoapi/pushblocks.cpp
 0x005ed0f0,_SnapPosTaken,171,,legoapi/pushblocks.cpp
@@ -8887,7 +8889,7 @@ address,symbol,size,ctype,unit
 0x005f4e50,?FUN_005f4e50@@YAXXZ,83,,gameapi/customiser_unk.cpp
 0x005f4eb0,?FUN_005f4eb0@@YAHXZ,415,,gameapi/customiser_unk.cpp
 0x005f5050,?FUN_005f5050@@YAXPAUCustomiserOwnerView@@@Z,1198,,gameapi/customiser_unk.cpp
-0x005f5500,?FUN_005f5500@@YAXXZ,,,
+0x005f5500,?FUN_005f5500@@YAXXZ,1732,,gameapi/customiser_unk.cpp
 0x005f5bd0,?FUN_005f5bd0@@YAXXZ,858,,gameapi/customiser_unk.cpp
 0x005f5f30,?CustomiserCharactersLoaded@@YAHXZ,71,,gameapi/customiser_unk.cpp
 0x005f5f80,?MenuSaveAndExit@Customiser@@SAXXZ,90,,gameapi/customiser_unk.cpp
@@ -9727,7 +9729,7 @@ address,symbol,size,ctype,unit
 0x00613410,?InitGameObjectLights@@YAXXZ,182,,gameapi/lighting_unk.cpp
 0x006134d0,_FreeGameObjectLights,131,,gameapi/lighting_unk.cpp
 0x00613560,?LightGameObject@@YAXPAULgoObj@@PAX@Z,1154,,gameapi/lighting_unk.cpp
-0x006139f0,_FUN_006139f0,,,
+0x006139f0,_FUN_006139f0,1962,,gameapi/lighting_unk.cpp
 0x006141a0,?FUN_006141a0@@YAXXZ,581,,gameapi/lighting_unk.cpp
 0x006143f0,?FUN_006143f0@@YAXXZ,308,,gameapi/lighting_unk.cpp
 0x00614530,gameapi/lighting_unk.cpp:?FUN_00614530@@YAHPAUnuvec_s@@PAM@Z,179,,
@@ -9774,7 +9776,6 @@ address,symbol,size,ctype,unit
 0x00615df0,gameapi/unk_00615450.cpp:?NuCosApprox_00615df0@@YAMH@Z,15,,
 0x00615e00,gameapi/unk_00615450.cpp:?NuVec4Copy@@YAXPAM0@Z,23,,
 0x00615e20,gameapi/unk_00615450.cpp:?VuVecSet_00615e20@@YAXPAUVuVec@@MMMM@Z,28,,
-0x00615e40,?PickupSetRotationX@@YAXPAMH@Z,,,
 0x00615e40,gameapi/unk_00615450.cpp:?PickupSetRotationX@@YAXPAMH@Z,144,,
 0x00615ed0,gameapi/unk_00615450.cpp:?NuMtxSetRotationYInline_00615ed0@@YAXPAMH@Z,146,,
 0x00615f70,gameapi/unk_00615450.cpp:?NuMtxRotateYInline_00615f70@@YAXPAMH@Z,205,,
@@ -9783,12 +9784,11 @@ address,symbol,size,ctype,unit
 0x00616120,?GetGizmoPickupSys@@YAPAUGIZMOPICKUPSYS_s@@XZ,6,,gameapi/unk_00615450.cpp
 0x00616130,gameapi/unk_00615450.cpp:?FindPickupTypeIndex@@YAHE@Z,40,,
 0x00616160,?FUN_00616160@@YAPAUGIZMOPICKUP_s@@PAUWORLDINFO_s@@PAUnuvec_s@@PAM@Z,125,,gameapi/unk_00615450.cpp
-0x006161e0,gameapi/unk_00615450.cpp:?FUN_006161e0@@YAXPAUGIZMOPICKUP_s@@PAUWORLDINFO_s@@H@Z,,,
-0x006161e0,gameapi/unk_00616130.cpp:?FUN_006161e0@@YAXPAUUnk_WorldInfo5220Entry@@PAUWORLDINFO_s@@H@Z,,,
+0x006161e0,gameapi/unk_00615450.cpp:?FUN_006161e0@@YAXPAUGIZMOPICKUP_s@@PAUWORLDINFO_s@@H@Z,1227,,
 0x006166b0,?GizmoPickups_Draw@@YAXPAD@Z,83,,gameapi/unk_00615450.cpp
 0x006166b0,?GizmoPickups_Draw@@YAXPAX0M@Z,,,
 0x00616710,?GizmoPickups_GetMaxGizmos@@YAHPAX@Z,25,,gameapi/unk_00615450.cpp
-0x00616710,gameapi/unk_00616130.cpp:?GizmoPickups_GetMaxGizmos@@YAHPAX@Z,,,
+0x00616710,gameapi/unk_00616130.cpp:?GizmoPickups_GetMaxGizmos@@YAHPAX@Z,25,,
 0x00616730,?GizmoPickups_AddGizmos@@YAXPAUGIZMOSYS_s@@HPAX1@Z,81,,gameapi/unk_00615450.cpp
 0x00616790,?GizmoPickup_GetGizmoName@@YAPADPAUGIZMO_s@@@Z,,,
 0x00616790,?GizmoPickup_GetGizmoName@@YAPADPAUgizmo_s@@@Z,14,,gameapi/unk_00615450.cpp
@@ -10237,7 +10237,7 @@ address,symbol,size,ctype,unit
 0x0062dd60,?FUN_0062dd60@@YAHPAUGameObject_s@@G@Z,624,,legogame/traffic.cpp
 0x0062dfd0,?FUN_0062dfd0@@YAXPAUGameObject_s@@@Z,235,,legogame/traffic.cpp
 0x0062dfd0,?FUN_0062dfd0@@YAXPAUgameobject_s@@@Z,,,
-0x0062e0c0,?FUN_0062e0c0@@YAXPAUgameobject_s@@H@Z,,,
+0x0062e0c0,?FUN_0062e0c0@@YAXPAUgameobject_s@@H@Z,4583,,legogame/traffic.cpp
 0x0062f2b0,legogame/traffic.cpp:?VuVecSet_0062f2b0@@YAXPAUVuVec@@MMMM@Z,28,,
 0x0062f2d0,?Unk_0062f2d0@@YAXXZ,1,,legogame/traffic.cpp
 0x0062f2e0,legogame/tightrope.cpp:?NuFabs@@YAMM@Z,18,,
@@ -10271,7 +10271,7 @@ address,symbol,size,ctype,unit
 0x00630550,?TightRopes_RegisterGizmo@@YAPAUADDGIZMOTYPE_s@@H@Z,,,
 0x00630550,?TightRopes_RegisterGizmo@@YAPAUaddgizmotype_s@@H@Z,283,,legogame/tightrope.cpp
 0x00630670,legogame/tightrope.cpp:?FUN_00630670@@YAHPAUnuvec_s@@MPAD0PAUTIGHTROPE_s@@@Z,328,,
-0x006307c0,legogame/tightrope.cpp:?FUN_006307c0@@YAHPAUGameObject_s@@H@Z,,,
+0x006307c0,legogame/tightrope.cpp:?FUN_006307c0@@YAHPAUGameObject_s@@H@Z,711,,
 0x00630a90,legogame/tightrope.cpp:?FUN_00630a90@@YAHPADPAX@Z,640,,
 0x00630d10,?FUN_00630d10@@YAHPAUGameObject_s@@PAUnuvec_s@@@Z,270,,legogame/tightrope.cpp
 0x00630e20,?FUN_00630e20@@YAXPAUGameObject_s@@H@Z,1547,,legogame/tightrope.cpp
@@ -10564,7 +10564,7 @@ address,symbol,size,ctype,unit
 0x00641180,gameapi/unk_00640d70.cpp:?Unk_CopySlot@@YAXPAUUnk641180Obj@@I@Z,83,,
 0x006411e0,gameapi/unk_00640d70.cpp:?Unk_StoreSlot@@YAXPAUUnk641180Obj@@I@Z,83,,
 0x00641240,gameapi/unk_00640d70.cpp:?Unk_PuzzleShuffle@@YAXPAUUnk641020Obj@@H@Z,96,,
-0x006412a0,gameapi/unk_00640d70.cpp:?FUN_006412a0@@YAXPAUGameObject_s@@PAUUnk676fc0Part@@@Z,,,
+0x006412a0,gameapi/unk_00640d70.cpp:?FUN_006412a0@@YAXPAUGameObject_s@@PAUUnk676fc0Part@@@Z,1460,,
 0x00641860,?FUN_00641860@@YAXPAUGameObject_s@@H@Z,1272,,gameapi/unk_00640d70.cpp
 0x00641d60,?Puzzles_Draw@@YAXPAX0M@Z,3247,,gameapi/unk_00640d70.cpp
 0x00642a10,?FUN_00642a10@@YAHPAUGameObject_s@@@Z,49,,gameapi/unk_00640d70.cpp
@@ -10798,7 +10798,7 @@ address,symbol,size,ctype,unit
 0x0064a170,?GizMiniCut_GetOutput@@YAHPAUgizmo_s@@HH@Z,53,,legoapi/gizminicut.cpp
 0x0064a1b0,?GizMiniCut_AddGizmos@@YAXPAUGIZMOSYS_s@@HPAX1@Z,,,
 0x0064a1b0,?GizMiniCut_AddGizmos@@YAXPAXH00@Z,77,,legoapi/gizminicut.cpp
-0x0064a200,?GizMiniCut_Update@@YAXPAX0M@Z,,,
+0x0064a200,?GizMiniCut_Update@@YAXPAX0M@Z,120,,legoapi/gizminicut.cpp
 0x0064a280,?GizMiniCut_GetNumOutputs@@YAHPAUGIZMO_s@@@Z,,,
 0x0064a280,?GizMiniCut_GetNumOutputs@@YAHPAUgizmo_s@@@Z,6,,legoapi/gizminicut.cpp
 0x0064a290,?GizMiniCut_GetPos@@YAPAUnuvec_s@@PAUGIZMO_s@@@Z,,,
@@ -10845,20 +10845,23 @@ address,symbol,size,ctype,unit
 0x0064b030,?Obj_ApplyNameFlags@@YGXPAUOut0064b030@@PAUObj0064b030@@@Z,76,,gameapi/unk_0064abc0.cpp
 0x0064b030,?Obj_ApplyNameFlags@CustomiserInternal_5f3370@@QAEXPAUOut00672220@@PAUObj00672220@@@Z,,,
 0x0064b080,?Available@CustomiserInternal@@QAEHPAUCustomiserPiece@@@Z,152,,gameapi/unk_0064abc0.cpp
+0x0064b120,?FUN_0064b120@CustomiserInternal005f5500@@QAEIPAUCustomiserSlot005f3f00@@HPAXH@Z,,,
 0x0064b120,?FUN_0064b120@CustomiserInternal005f5bd0@@QAEIPAUCustomiserSlot005f3f00@@HPAXH@Z,,,
 0x0064b120,?FUN_0064b120@CustomiserInternal@@QAEIPAUCustomiserSelection@@HPAXH@Z,260,,gameapi/unk_0064abc0.cpp
 0x0064b230,?FindNth@CustomiserInternal@@QAEHH@Z,48,,gameapi/unk_0064abc0.cpp
 0x0064b260,?Sum@CustomiserInternal@@QAEHXZ,43,,gameapi/unk_0064abc0.cpp
 0x0064b290,?FUN_0064b290@@YAHHH@Z,101,,gameapi/unk_0064abc0.cpp
 0x0064b300,?Select@CustomiserInternal005f4eb0@@QAEHH@Z,,,
+0x0064b300,?Select@CustomiserInternal005f5500@@QAEHH@Z,,,
 0x0064b300,?Select@CustomiserInternal@@QAEHH@Z,122,,gameapi/unk_0064abc0.cpp
 0x0064b380,?FUN_0064b380@CustomiserInternal@@QAEXH@Z,173,,gameapi/unk_0064abc0.cpp
 0x0064b430,?FUN_0064b430@Customiser005f32b0@@QAEXHH@Z,,,
 0x0064b430,?FUN_0064b430@CustomiserInternal005f3070@@QAEXHH@Z,,,
 0x0064b430,?FUN_0064b430@CustomiserInternal@@QAEXHH@Z,143,,gameapi/unk_0064abc0.cpp
 0x0064b4c0,?FUN_0064b4c0@CustomiserInternal005f30c0@@QAEHH@Z,,,
+0x0064b4c0,?FUN_0064b4c0@CustomiserInternal005f5500@@QAEHH@Z,,,
 0x0064b4c0,?FUN_0064b4c0@CustomiserInternal@@QAEHH@Z,32,,gameapi/unk_0064abc0.cpp
-0x0064b4e0,?FUN_0064b4e0@CustomiserInternal@@QAEXH@Z,,,
+0x0064b4e0,?FUN_0064b4e0@CustomiserInternal@@QAEXH@Z,577,,gameapi/unk_0064abc0.cpp
 0x0064b730,?MenuGetItemName@CustomiserInternal@@QAEPADW4MenuItemType@@@Z,204,,gameapi/unk_0064abc0.cpp
 0x0064b800,?FUN_0064b800@CustomiserInternal@@QAEXPAUVuVec@@000@Z,302,,gameapi/unk_0064abc0.cpp
 0x0064b930,?FUN_0064b930@CustomiserInternal@@QAEXPAUVuVec@@MH@Z,321,,gameapi/unk_0064abc0.cpp
@@ -10886,7 +10889,8 @@ address,symbol,size,ctype,unit
 0x0064c1d0,?MenuDrawItem@CustomiserInternal@@QAEXPAUnuvec_s@@MH@Z,329,,gameapi/unk_0064abc0.cpp
 0x0064c320,?MenuDrawNames@CustomiserInternal005f30c0@@QAEXXZ,,,
 0x0064c320,?MenuDrawNames@CustomiserInternal@@QAEXXZ,1496,,gameapi/unk_0064abc0.cpp
-0x0064c900,?FUN_0064c900@CustomiserInternal@@QAEXH@Z,,,
+0x0064c900,?FUN_0064c900@CustomiserInternal005f5500@@QAEXH@Z,,,
+0x0064c900,?FUN_0064c900@CustomiserInternal@@QAEXH@Z,744,,gameapi/unk_0064abc0.cpp
 0x0064cbf0,?RandomizeCharacter@CustomiserInternal@@QAEXH@Z,256,,gameapi/unk_0064abc0.cpp
 0x0064ccf0,?FUN_0064ccf0@CustomiserInternal@@QAEXH@Z,276,,gameapi/unk_0064abc0.cpp
 0x0064ce10,?FUN_0064ce10@CustomiserInternal@@QAEXHH@Z,527,,gameapi/unk_0064abc0.cpp
@@ -15897,6 +15901,7 @@ address,symbol,size,ctype,unit
 0x006ede50,?FUN_006ede50@@YAHXZ,303,,nu2api/nu3d/nucamera_gen.cpp
 0x006edf80,?NuCameraTransformView@@YAXPAUnuvec_s@@0HPAUnumtx_s@@@Z,112,,nu2api/nu3d/nucamera_gen.cpp
 0x006edff0,?NuCameraTransformScreenClip@@YAXPAUnuvec_s@@0HPAUnumtx_s@@@Z,131,,nu2api/nu3d/nucamera_gen.cpp
+0x006edff0,_NuCameraTransformScreenClip,,,
 0x006ee080,?FUN_006ee080@@YAXPAUnuvec_s@@0HPAUnumtx_s@@@Z,114,,nu2api/nu3d/nucamera_gen.cpp
 0x006ee100,?FUN_006ee100@@YAXPAUnuvec_s@@0HPAUnumtx_s@@@Z,114,,nu2api/nu3d/nucamera_gen.cpp
 0x006ee180,_NuCameraTransformScreenVU0,112,,nu2api/nu3d/nucamera_gen.cpp
@@ -25042,6 +25047,7 @@ address,symbol,size,ctype,unit
 0x00835538,__real@4036000000000000,8,,
 0x00835540,__real@4067e00000000000,8,,
 0x00835548,??_C@_03NAKAHAII@Got?$AA@,4,,
+0x00835550,__real@3fa10cb2a0000000,8,,
 0x00835558,__real@40ed998000000000,8,,
 0x00835560,__real@40f8000000000000,8,,
 0x00835568,??_C@_05LIBLJKHC@Shard?$AA@,6,,
@@ -25965,6 +25971,7 @@ address,symbol,size,ctype,unit
 0x00838730,__real@40ac700000000000,8,,
 0x00838738,??_C@_06NCENFGPH@?$CFs?4bur?$AA@,7,,
 0x00838740,??_C@_06FHNHFEIA@?$CFs?4rtl?$AA@,7,,
+0x00838748,__real@bfd5604180000000,8,,
 0x00838750,__real@41b00000,4,,
 0x00838750,gameapi/lighting_unk.cpp:_g_unklb1x0086e14c,4,,
 0x00838754,__real@c2700000,4,,
@@ -26143,6 +26150,8 @@ address,symbol,size,ctype,unit
 0x00838f4c,??_C@_0O@LFCBNLLB@traffic_start?$AA@,14,,
 0x00838f5c,??_C@_0M@GHNNDFBF@traffic_end?$AA@,12,,
 0x00838f68,??_C@_07PCAHCCKO@Traffic?$AA@,8,,
+0x00838f70,__real@4019000000000000,8,,
+0x00838f78,__real@40a20000,4,,
 0x00838f7c,__real@bd23d70a,4,,
 0x00838f80,??_C@_0O@NDOBCGNB@TightRope_App?$AA@,14,,
 0x00838f9c,??_C@_06PNNOJMAL@?$CFs?4ptl?$AA@,7,,
@@ -40663,7 +40672,7 @@ address,symbol,size,ctype,unit
 0x00933c4c,_LEGOCONTEXT_WEAPONIN,4,,legogame/unk_005b2150.cpp
 0x00933c50,_LEGOCONTEXT_WEAPONOUT,4,,legogame/unk_005b2150.cpp
 0x00933c54,?g_unk00933c54@@3HA,4,,legogame/unk_005b2150.cpp
-0x00933c58,?g_unk00933c58@@3EA,1,,legogame/unk_005b2150.cpp
+0x00933c58,?g_unk00933c58@@3HA,4,,legogame/unk_005b2150.cpp
 0x00933c5c,?g_unk00933c5c@@3HA,4,,legogame/unk_005b2150.cpp
 0x00933c5c,?g_unklb1x009604e0@@3HA,,,
 0x00933c60,?g_unk00933c60@@3HA,4,,legogame/unk_005b2150.cpp
@@ -41247,7 +41256,9 @@ address,symbol,size,ctype,unit
 0x00936050,legogame/unk_005eb9f0.cpp:_VuMtx_Identity,64,,
 0x00936090,_PushBlockFacingTolerance,2,,legoapi/pushblocks.cpp
 0x00936094,?g_unk00936094@@3MA,4,,legogame/unk_005efbb0.cpp
+0x00936094,_g_unk00936094,,,
 0x00936098,?g_unk00936098@@3MA,4,,legogame/unk_005efbb0.cpp
+0x00936098,_g_unk00936098,,,
 0x0093609c,_g_unk0093609c,4,,legoapi/pushblocks.cpp
 0x009360a0,legoapi/pushblocks.cpp:_g_unk009360a0,4,,
 0x009360a4,_g_unk009360a4,4,,legoapi/pushblocks.cpp
@@ -42116,8 +42127,11 @@ address,symbol,size,ctype,unit
 0x0093aad0,gameapi/unk_0064abc0.cpp:_VuVec_Zero,16,,
 0x0093aae0,gameapi/unk_0064abc0.cpp:_VuMtx_Identity,64,,
 0x0093ab20,?g_unk0093ab20@@3MA,4,,gameapi/unk_0064d660.cpp
+0x0093ab20,gameapi/unk_0064abc0.cpp:_g_unk0093ab20,4,,
 0x0093ab24,?g_unk0093ab24@@3MA,4,,gameapi/unk_0064d660.cpp
+0x0093ab24,gameapi/unk_0064abc0.cpp:_g_unk0093ab24,4,,
 0x0093ab28,?g_unk0093ab28@@3MA,4,,gameapi/unk_0064d660.cpp
+0x0093ab28,gameapi/unk_0064abc0.cpp:_g_unk0093ab28,4,,
 0x0093ab2c,gameapi/unk_0064abc0.cpp:_g_unk0093ab2c,4,,
 0x0093ab30,gameapi/unk_0064abc0.cpp:_g_unk0093ab30,4,,
 0x0093ab34,gameapi/unk_0064abc0.cpp:_g_unk0093ab34,4,,
@@ -42131,12 +42145,19 @@ address,symbol,size,ctype,unit
 0x0093ab54,gameapi/unk_0064abc0.cpp:_g_unk0093ab54,4,,
 0x0093ab58,gameapi/unk_0064abc0.cpp:_g_unk0093ab58,4,,
 0x0093ab5c,?g_unk0093ab5c@@3MA,4,,gameapi/unk_0064d660.cpp
+0x0093ab5c,gameapi/unk_0064abc0.cpp:_g_unk0093ab5c,4,,
 0x0093ab60,?g_unk0093ab60@@3MA,4,,gameapi/unk_0064d660.cpp
+0x0093ab60,gameapi/unk_0064abc0.cpp:_g_unk0093ab60,4,,
 0x0093ab64,?g_unk0093ab64@@3MA,4,,gameapi/unk_0064d660.cpp
+0x0093ab64,gameapi/unk_0064abc0.cpp:_g_unk0093ab64,4,,
 0x0093ab68,?g_unk0093ab68@@3MA,4,,gameapi/unk_0064d660.cpp
+0x0093ab68,gameapi/unk_0064abc0.cpp:_g_unk0093ab68,4,,
 0x0093ab6c,?g_unk0093ab6c@@3MA,4,,gameapi/unk_0064d660.cpp
+0x0093ab6c,gameapi/unk_0064abc0.cpp:_g_unk0093ab6c,4,,
 0x0093ab70,?g_unk0093ab70@@3MA,4,,gameapi/unk_0064d660.cpp
+0x0093ab70,gameapi/unk_0064abc0.cpp:_g_unk0093ab70,4,,
 0x0093ab74,?g_unk0093ab74@@3MA,4,,gameapi/unk_0064d660.cpp
+0x0093ab74,gameapi/unk_0064abc0.cpp:_g_unk0093ab74,4,,
 0x0093ab84,?g_unk0093ab84@@3MA,4,,gameapi/unk_0064d660.cpp
 0x0093ab88,?g_unk0093ab88@@3MA,4,,gameapi/unk_0064d660.cpp
 0x0093ab8c,?g_unk0093ab8c@@3MA,4,,gameapi/unk_0064d660.cpp
@@ -45317,6 +45338,7 @@ address,symbol,size,ctype,unit
 0x00a90c30,?g_unk00a90c30@@3HA,,,
 0x00a90c34,?DEFAULTFPS@@3MA,,,
 0x00a90c34,_DEFAULTFPS,,,
+0x00a90c38,?g_unk00a90c38@@3MA,,,
 0x00a90c38,?g_unk00a90c38@@3UTIMER_s@@A,,,
 0x00a90c38,?g_unk00a95ff0@@3UTIMER_s@@A,,,
 0x00a90c38,_g_unk00a90c38,,,
@@ -46152,6 +46174,12 @@ address,symbol,size,ctype,unit
 0x00ad1138,?ZeroRTL@@3PADA,,,
 0x00ad1428,?LevelLightingData@@3PAEA,,,
 0x00ad1428,_LevelLightingData,,,
+0x00ad1714,?g_unk00ad1714@@3HA,,,
+0x00ad1718,?g_unk00ad1718@@3HA,,,
+0x00ad171c,?g_unk00ad171c@@3MA,,,
+0x00ad1720,?g_unk00ad1720@@3MA,,,
+0x00ad1724,?g_unk00ad1724@@3MA,,,
+0x00ad1728,?g_unk00ad1728@@3P6AHPAUGameObject_s@@@ZA,,,
 0x00ad1730,?g_unk00ad1730@@3HA,,,
 0x00ad1734,_PCShadowCurrentLight,,,
 0x00ad1734,gameapi/lighting_unk.cpp:_PCShadowCurrentLight,4,,
@@ -46302,6 +46330,7 @@ address,symbol,size,ctype,unit
 0x00ad27d4,legogame/traffic_0062d1c0.cpp:_parse_trafficanim,4,,
 0x00ad27d8,legogame/traffic_0062d1c0.cpp:_reference_trafficanim,320,,
 0x00ad2918,legogame/traffic_0062d1c0.cpp:_parse_worldinfo,4,,
+0x00ad291c,?g_unk00ad291c@@3P6AHPAUGameObject_s@@@ZA,,,
 0x00ad2920,legogame/tightrope.cpp:_g_unk00ad2920,4,,
 0x00ad2928,legogame/tightrope.cpp:?addtype@?1??TightRopes_RegisterGizmo@@YAPAUaddgizmotype_s@@H@Z@4U2@A,124,,
 0x00ad29a4,?g_unk00ad29a4@@3HA,,,
@@ -46364,6 +46393,8 @@ address,symbol,size,ctype,unit
 0x00ad4928,gameapi/unk_00649ec0.cpp:?addtype@?1??GizTimer_RegisterGizmo@@YAPAUADDGIZMOTYPE_s@@H@Z@4U2@A,124,,
 0x00ad49a8,gameapi/unk_0064a150.cpp:?addtype@?1??GizMiniCut_RegisterGizmo@@YAPAUADDGIZMOTYPE_s@@H@Z@4U2@A,124,,
 0x00ad4a24,?HubBlipL@@3PAMA,,,
+0x00ad4a44,gameapi/unk_0064abc0.cpp:?acceleration@?9??FUN_0064b4e0@CustomiserInternal@@QAEXH@Z@4UMenuAcceleration@@A,8,,
+0x00ad4a4c,gameapi/unk_0064abc0.cpp:?$S1@?9??FUN_0064b4e0@CustomiserInternal@@QAEXH@Z@4IA,4,,
 0x00ad4a50,gameapi/unk_0064abc0.cpp:_g_unk00ad4a50,4,,
 0x00ad4a54,gameapi/unk_0064abc0.cpp:?sc@?1??MenuDrawNames@CustomiserInternal@@QAEXXZ@4MA,4,,
 0x00ad4a58,gameapi/unk_0064abc0.cpp:?sy2@?1??MenuDrawNames@CustomiserInternal@@QAEXXZ@4MA,4,,

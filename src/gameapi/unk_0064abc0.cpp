@@ -635,47 +635,49 @@ i32 CustomiserInternal::FUN_0064b4c0(i32 i) {
 
 // Turns the wheel.
 void CustomiserInternal::FUN_0064b4e0(i32 i) {
-    f32 previous = current[i];
-    if (move[i] != 0.0f) {
+    i32 slot = i;
+    f32 previous = current[slot];
+    if (move[slot] != 0.0f) {
         i32 step;
-        if (move[i] > 0.0f) {
+        if (move[slot] > 0.0f) {
             step = 1;
         } else {
             step = -1;
         }
-        target[i] = (f32)((i32)(current[i] + 0.5) + step);
+        target[slot] = (f32)((i32)(current[slot] + 0.5) + step);
     }
     static MenuAcceleration acceleration;
     f64 wanted;
-    if (move[i] != 0.0f) {
-        f32 v = FRAMETIME * g_unk0093ab24 + acceleration.v[i];
-        acceleration.v[i] = v;
-        acceleration.v[i] = v < g_unk0093ab20 ? v : g_unk0093ab20;
-        if (move[i] != 0.0f) {
-            wanted = current[i] + move[i];
+    if (move[slot] != 0.0f) {
+        f32 v = acceleration.v[slot];
+        v += FRAMETIME * g_unk0093ab24;
+        acceleration.v[slot] = v;
+        acceleration.v[slot] = v < g_unk0093ab20 ? v : g_unk0093ab20;
+        if (move[slot] != 0.0f) {
+            wanted = current[slot] + move[slot];
         } else {
-            wanted = target[i];
+            wanted = target[slot];
         }
     } else {
-        wanted = target[i];
+        wanted = target[slot];
     }
-    f32 *p = &current[i];
-    *p = SeekLinearF(*p, wanted, acceleration.v[i] * FRAMETIME);
-    speed[i] = (*p - previous) / FRAMETIME;
-    if (current[i] == target[i] && move[i] == 0.0f) {
-        acceleration.v[i] = g_unk0093ab28;
-        speed[i] = 0.0f;
+    f32 *p = &current[slot];
+    *p = SeekLinearF(*p, wanted, acceleration.v[slot] * FRAMETIME);
+    speed[slot] = (*p - previous) / FRAMETIME;
+    if (current[slot] == target[slot] && move[slot] == 0.0f) {
+        acceleration.v[slot] = g_unk0093ab28;
+        speed[slot] = 0.0f;
         i32 n = Sum();
-        while (current[i] < 0.0f) {
-            current[i] += (f32)n;
+        while (current[slot] < 0.0f) {
+            current[slot] += (f32)n;
         }
-        while (current[i] >= (f32)n) {
-            current[i] -= (f32)n;
+        while (current[slot] >= (f32)n) {
+            current[slot] -= (f32)n;
         }
-        target[i] = current[i];
-        FUN_0064b430(i, FindNth((i32)current[i] % n));
-        if (speed[i] == 0.0f && item[i] < 10) {
-            category[i] = speed[i] != 0.0f ? 0xf : item[i];
+        target[slot] = current[slot];
+        FUN_0064b430(slot, FindNth((i32)current[slot] % n));
+        if (speed[slot] == 0.0f && item[slot] < 10) {
+            category[slot] = speed[slot] != 0.0f ? 0xf : item[slot];
         }
     }
 }
@@ -1166,6 +1168,12 @@ static f32 g_unk0093ab6c = 8.0f;
 static f32 g_unk0093ab70 = 0.05f;
 static f32 g_unk0093ab74 = 0.2f;
 
+static f32 CustomiserFabs(f32 value) {
+    i32 bits = *(i32 *)&value & 0x7fffffff;
+    f32 result = *(f32 *)&bits;
+    return result;
+}
+
 // Draws the wheel.
 void CustomiserInternal::FUN_0064c900(i32 a) {
     if (active == 0) {
@@ -1203,7 +1211,7 @@ void CustomiserInternal::FUN_0064c900(i32 a) {
         t = t * g_unk0093ab6c;
         t = t + 0.5;
         t = !(t > 0.0f) ? 0.0f : t < 1.0f ? t : 1.0f;
-        f32 s = 1.0f - NuFabs(NuSinApprox(0x4000 - (i32)(t * -32768.0f)));
+        f32 s = 1.0f - CustomiserFabs(NuSinApprox(0x4000 - (i32)(t * -32768.0f)));
         s = (g_unk0093ab68 - g_unk0093ab64) * s + g_unk0093ab64;
         MenuDrawItem((nuvec_s *)&pos, g_unk0093ab60 * s, type);
         if (FUN_0064b4c0(a) == type && Customiser_GetSlotState_005f2af0(a) == 0) {
