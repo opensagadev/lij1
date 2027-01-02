@@ -29,15 +29,15 @@ struct Unk432290Obj {
 };
 
 extern i32 g_unk009b5598;
-struct Unk40f840Obj;
-i32 Unk_0040eb40(Unk40f840Obj *obj);
+struct GameObject_s;
+i32 Unk_0040eb40(GameObject_s *obj);
 
 // from lb1 legogame/unk_00431950.cpp
 i32 FUN_0042d1b0(Unk432290Obj *obj) {
     if (g_unk009b5598 != 0) {
         return 1;
     }
-    if ((obj->chr->data->flags & 0x20000000) != 0 && Unk_0040eb40((Unk40f840Obj *)obj)) {
+    if ((obj->chr->data->flags & 0x20000000) != 0 && Unk_0040eb40((GameObject_s *)obj)) {
         return 0;
     }
     return 2;
@@ -128,12 +128,8 @@ i32 Unk_GetDefaultSfx(Unk432380Obj *obj, i32 sfx) {
 }
 
 extern i32 g_unk009b5598;
-struct Unk40f840Obj;
-i32 Unk_0040eb40(Unk40f840Obj *obj);
 
 extern i32 g_unk009b5598;
-struct Unk40f840Obj;
-i32 Unk_0040eb40(Unk40f840Obj *obj);
 
 struct Unk432200Data {
     u8 pad0[0xc - 0x0];

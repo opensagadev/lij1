@@ -1429,3 +1429,14 @@ void PC_CONTROL_SCREEN::Initialize(i32 count, i32 player, i32 resolve_bank) {
 
 void Unk_00408220(void) {
 }
+
+static void VuVecSet_00408230(VuVec *output, f32 x, f32 y, f32 z, f32 w) {
+    output->x = x;
+    output->y = y;
+    output->z = z;
+    output->w = w;
+}
+
+void Unk_InlineUser_00408230(VuVec *v, f32 x, f32 y, f32 z, f32 w) {
+    VuVecSet_00408230(v, x, y, z, w);
+}

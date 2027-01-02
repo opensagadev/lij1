@@ -971,7 +971,9 @@ struct GameObject_s {
     char b9db; // 0x9c5
     u8 pad9c6[0x9cc - 0x9c6];
     u32 context_variant_flags; // 0x9cc
-    u8 pad9d0[0xb7c - 0x9d0];
+    u8 pad9d0[0xb74 - 0x9d0];
+    i32 blowup_mask_enabled; // 0xb74
+    u8 padb78[0xb7c - 0xb78];
     void *pb94;
     numtx_s locator_matrices[20];
     u8 pad1080[0x10d8 - 0x1080];
@@ -1608,6 +1610,462 @@ extern "C" i16 ID_DEFAULTCHARACTER_B;
 
 i32 FUN_0040e870(i32 character_id) {
     return character_id == ID_DEFAULTCHARACTER_B ? 0x36 : 0x35;
+}
+
+extern "C" void Batarang_GetSightInfo(i32 character, i32 *red, i32 *green, i32 *blue, char *text) {
+    if (character == ID_DEFAULTCHARACTER_B) {
+        *red = 255;
+        *green = 0;
+        *blue = 31;
+        if (text != NULL) {
+            NuStrCpy(text, "\xc2\xb1");
+        }
+    } else {
+        *red = 255;
+        *green = 223;
+        *blue = 0;
+        if (text != NULL) {
+            NuStrCpy(text, "\xc2\xa7");
+        }
+    }
+}
+
+struct Unk40f480Obj {
+    u8 gap0[0x80 - 0x0];
+    char pos[12];
+    u8 gap8c[0xb7c - 0x8c];
+    u32 *mask;
+};
+
+extern TIMER g_unk00a90ca8;
+extern "C" void KeepPointOnScreen(nuvec_s *position, nuvec_s *velocity);
+
+// from lb1 legogame/unk_0040d270.cpp
+void FUN_0040e910(GameObject_s *o) {
+    if (o->blowup_mask_enabled != 0) {
+        memset(o->pb94, 0, 0x630);
+    }
+}
+
+// from lb1 batman/unk_0040d270.cpp
+void Unk_0040e940(WORLDINFO_s *sys, Unk40f480Obj *obj) {
+    f32 best = 1e9f;
+    Blowup_0040dff0 *bestEnt = 0;
+    i32 bestIdx = -1;
+    u32 *mask = obj->mask;
+    if (mask != 0) {
+        Blowup_0040dff0 *e = (Blowup_0040dff0 *)sys->gizmo_blowups;
+        if (e != 0) {
+            for (i32 i = 0; i < sys->gizmo_blowup_count; i++, e++) {
+                u32 fl = e->flagsa0;
+                if (!(fl & 1) && (fl & 0x800000) && (fl & 0x4000)) {
+                    if ((fl & 0x8000) && (e->flagsa4 & 1)) {
+                        u32 u = obj->mask[i + 0x10];
+                        f32 v = (f32)u;
+                        if (v < best) {
+                            best = v;
+                            bestEnt = e;
+                            bestIdx = i;
+                        }
+                    }
+                } else {
+                    mask[i >> 5] &= ~(1 << (i & 0x1f));
+                }
+            }
+            if (bestEnt != 0) {
+                nuvec_s tmp;
+
+                mask[bestIdx + 0x10] = g_unk00a90ca8.update_count;
+                mask[bestIdx >> 5] &= ~(1 << (bestIdx & 0x1f));
+                NuVecSub(&tmp, &bestEnt->mid_position, (nuvec_s *)obj->pos);
+                if (!NewRayCastScaleYMask((nuvec_s *)obj->pos, &tmp, 0.0f, 1.0f, 0, 0) ||
+                    (bestEnt->platform != -1 && TerrainPlatId() == bestEnt->platform)) {
+                    mask[bestIdx >> 5] |= 1 << (bestIdx & 0x1f);
+                }
+            }
+        }
+    }
+}
+
+static inline i32 SelectObject(i32 character_id) {
+    if (character_id == ID_DEFAULTCHARACTER_B) {
+        return 0x36;
+    }
+    return 0x35;
+}
+
+// from lb1 batman/unk_0040d270.cpp
+i32 Unk_0040eb40(GameObject_s *obj) {
+    if (!(obj->p54->p24->abilities & 0x20000000)) {
+        return 0;
+    }
+    obj->batarang->object = SelectObject(obj->type15b0);
+    if (WORLD->lev_objs[obj->batarang->object].active) {
+        if (obj->b9db == 0x46 || obj->b9db == 0x6b || obj->b9db == 0x6c || obj->b9db == 0x6e || obj->b9db == 0x44 || obj->b9db == 0x6f) {
+            if (obj->b9db == 0x6e || obj->b9db == 0x44) {
+                obj->b9db = 0x6e;
+            } else {
+                obj->b9db = 0x6b;
+            }
+        } else {
+            obj->b9db = 0x4d;
+        }
+        if (obj->b9db != 0x6e && obj->b9db != 0x6f) {
+            obj->context_animation = 0x90;
+        }
+        obj->context_timer = 0.0f;
+        obj->context_variant_flags |= 0x40000;
+        obj->context_phase = 0;
+        obj->landing_followup = 0;
+        obj->batarang->owner = obj;
+        obj->batarang->count = 0;
+        obj->batarang->aim.x = obj->camera_screen_position.x;
+        obj->batarang->aim.y = obj->camera_screen_position.y;
+        obj->batarang->aim.z = 1.0f;
+        obj->batarang->aim_velocity.x = obj->batarang->aim_velocity.y = obj->batarang->aim_velocity.z = 0.0f;
+        obj->batarang->aim_trail_count = 0;
+        memset(obj->batarang->aim_trail, 0, sizeof(obj->batarang->aim_trail));
+        KeepPointOnScreen(&obj->batarang->aim, &obj->batarang->aim_velocity);
+        return 1;
+    }
+    return 0;
+}
+
+#include "lb1/gameapi/gamemsg_unk.h"
+#include "lb1/gameapi/sfx_unk.h"
+
+struct GAMEMESSAGE_s;
+struct Unk40f480Obj;
+extern "C" WORLDINFO_s *WorldInfo_CurrentlyActive(void);
+void Unk_0040e940(WORLDINFO_s *world, Unk40f480Obj *obj);
+i32 Unk_0040eb40(GameObject_s *object);
+extern "C" void Batarang_GetSightInfo(i32 character, i32 *red, i32 *green, i32 *blue, char *text);
+extern "C" void KeepPointOnScreen(nuvec_s *position, nuvec_s *velocity);
+extern "C" i32 ObjLandReady(GameObject_s *obj);
+f32 NuPowCached(f32 base, f32 exponent);
+extern "C" GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *msg);
+extern "C" f32 SeekValF(f32 current, f32 target, f32 rate);
+extern "C" void NewBuzzFrames(nupad_s *pad, i32 frames, i32 ignored);
+void FUN_005b5f40(GameObject_s *obj, i32 type, i32 sfx);
+extern ADDGAMEMSG AddGameMsg_Default;
+extern f32 g_unk00a90cc0;
+extern u32 g_unk00933128;
+extern u32 g_unk0093312c;
+extern i32 g_unk00933c60;
+extern i32 g_unk00933c64;
+extern "C" i32 g_unk00933c6c;
+extern "C" i32 g_unk00933c70;
+extern char *g_unk00909960;
+extern i32 g_unk00905994;
+extern f32 g_unk00905998;
+
+// The colours of a character's batarang sight as bytes.
+static inline void Batarang_GetSightColour(i32 character, u8 *red, u8 *green, u8 *blue, char *text) {
+    i32 r;
+    i32 g;
+    i32 b;
+    Batarang_GetSightInfo(character, &r, &g, &b, text);
+    *red = (u8)r;
+    *green = (u8)g;
+    *blue = (u8)b;
+}
+
+// from lb1 batman/unk_0040d270.cpp
+void FUN_0040ed30(GameObject_s *obj) {
+    i32 i;
+    ADDGAMEMSG msg;
+    nuvec_s position;
+    char name[32];
+    WORLDINFO_s *world = WorldInfo_CurrentlyActive();
+    Unk_0040e940(world, (Unk40f480Obj *)obj);
+    i8 context = obj->b9db;
+    if (context == 0x50) {
+        obj->flags1288 |= 0x800000;
+        if (obj->f1234 >= 0.25f) {
+            Unk_0040eb40(obj);
+        } else if (AnimPlaying(&obj->anim_packet, obj->context_animation, 0, 0)) {
+            if (obj->pad->input_magnitude > 0.0f) {
+                obj->b9db = -1;
+            } else {
+                obj->context_timer -= FRAMETIME;
+                if (obj->context_timer <= 0.0f) {
+                    if (obj->pad->buttons_held & g_unk0093312c) {
+                        if (!Unk_0040eb40(obj)) {
+                            obj->f1234 = 0.0f;
+                            obj->b9db = -1;
+                        }
+                    } else {
+                        obj->b9db = -1;
+                    }
+                }
+            }
+        }
+    } else if (context == 0x4d || context == 0x6b || context == 0x6c || context == 0x6e || context == 0x6f) {
+        if (obj->context_phase == 0) {
+            if (context != 0x6c && context != 0x6f) {
+                obj->flags1288 |= 0x800000;
+                obj->context_variant_flags |= 0x40000;
+                if (obj->pad->buttons_pressed & g_unk00933128) {
+                    FUN_0040e0f0((char *)obj->batarang);
+                    FUN_005b5f40(obj, 0, -1);
+                    return;
+                }
+            }
+            i32 hold = (obj->pad->buttons_held & g_unk0093312c || obj->context_timer < 0.3f) && context != 0x6c && context != 0x6f;
+            if (hold) {
+                if (obj->p50->model_data_b[obj->context_animation] == 0 || AnimPlaying(&obj->anim_packet, obj->context_animation, 1, 0)) {
+                    obj->context_timer += FRAMETIME;
+                    f32 x = obj->pad->input_x * 1.25;
+                    f32 y = obj->pad->input_y * 1.25;
+                    for (i = obj->batarang->aim_trail_count - 1; i >= 0; i--) {
+                        if (i < 7) {
+                            obj->batarang->aim_trail[i + 1] = obj->batarang->aim_trail[i];
+                        }
+                    }
+                    obj->batarang->aim_velocity.x = SeekValF(obj->batarang->aim_velocity.x, x, 10.0f);
+                    obj->batarang->aim_velocity.y = SeekValF(obj->batarang->aim_velocity.y, y, 10.0f);
+                    obj->batarang->aim.x += obj->batarang->aim_velocity.x * FRAMETIME;
+                    obj->batarang->aim.y += obj->batarang->aim_velocity.y * FRAMETIME;
+                    obj->batarang->aim_trail[0] = obj->batarang->aim;
+                    if (obj->batarang->aim_trail_count < 8) {
+                        obj->batarang->aim_trail_count++;
+                    }
+                }
+                KeepPointOnScreen(&obj->batarang->aim, &obj->batarang->aim_velocity);
+                if (FUN_0040d4d0(WORLD, obj, 0)) {
+                    NewBuzzFrames(obj->pad->pad, 1, 0);
+                }
+                u8 red;
+                u8 green;
+                u8 blue;
+                Batarang_GetSightColour(obj->type15b0, &red, &green, &blue, name);
+                msg = AddGameMsg_Default;
+                msg.scale = 1.0f;
+                msg.red = red;
+                msg.green = green;
+                msg.blue = blue;
+                msg.text = name;
+                msg.flags = 0x1080;
+                for (i = obj->batarang->aim_trail_count - 1; i > 0; i--) {
+                    if (NuVecDistSqr(&obj->batarang->aim_trail[i], &obj->batarang->aim_trail[i - 1], 0) != 0.0f) {
+                        msg.position = &obj->batarang->aim_trail[i];
+                        msg.alpha = (u8)(NuPowCached(0.75f, (f32)(i * 2)) * ((g_unk00a90cc0 * 0.2f + 0.8f) * 128.0));
+                        AddGameMsg(&msg);
+                    }
+                }
+                msg.position = &obj->batarang->aim;
+                msg.alpha = (u8)((g_unk00a90cc0 * 0.2f + 0.8f) * 128.0);
+                AddGameMsg(&msg);
+                if (g_unk00905994 != 0) {
+                    msg.text = "[  ]";
+                    msg.b4f = 0;
+                } else {
+                    msg.text = g_unk00909960;
+                    msg.b4f = 4;
+                }
+                msg.scale = g_unk00905998;
+                msg.flags = 0x87;
+                msg.alpha = (u8)((0.8f - g_unk00a90cc0 * 0.2f) * 128.0);
+                for (i = 0; i < obj->batarang->count; i++) {
+                    if (FUN_0040dff0(obj->batarang, i, &position)) {
+                        msg.position = &position;
+                        AddGameMsg(&msg);
+                    }
+                }
+            } else if (obj->batarang->count > 0 && context != 0x6c && context != 0x6f) {
+                obj->context_variant_flags &= 0xfffbffff;
+                obj->context_phase = 1;
+                if (context == 0x4d) {
+                    obj->context_animation = 0x65;
+                }
+                obj->context_duration = AnimDuration(obj->type15b0, obj->context_animation, 0.0f, 0.0f, 1);
+                if (obj->context_duration <= 0.0f) {
+                    obj->context_duration = 0.5f;
+                }
+                obj->context_variant_flags &= 0xffffffbf;
+                obj->context_timer = 0.0f;
+                if (obj->p50->model_data_b[obj->context_animation] != 0 && AnimListFrame(obj->p50, obj->context_animation, 0) == 0.0f) {
+                    obj->context_variant_flags &= 0xffffffbf;
+                } else {
+                    obj->context_variant_flags |= 0x40;
+                    obj->batarang_mode = 1;
+                }
+                GameAudio_PlaySfx(0x69, &obj->v80, 0, 0);
+            } else if (context == g_unk00933c64 || context == g_unk00933c60) {
+                obj->b9db = 0x46;
+            } else if (context == g_unk00933c70 || context == g_unk00933c6c) {
+                obj->b9db = 0x44;
+            } else {
+                obj->b9db = -1;
+            }
+        } else if (obj->context_phase == 1) {
+            f32 *time = 0;
+            obj->context_variant_flags &= 0xfffbffff;
+            if (obj->pad->buttons_pressed & g_unk00933128) {
+                obj->landing_followup = 1;
+            }
+            if (((obj->context_variant_flags >> 6) & 1) && obj->landing_followup == 1 && obj->context_timer >= 0.2f) {
+                FUN_005b5f40(obj, 0, -1);
+                obj->flags128c |= 0x4000;
+            } else if (((obj->context_variant_flags >> 6) & 1) && obj->pad->input_magnitude > 0.0f && obj->context_timer >= 0.3f) {
+                obj->b9db = -1;
+            } else if (context == 0x6b) {
+                obj->b9db = 0x6c;
+            } else if (context == 0x6e) {
+                obj->b9db = 0x6f;
+            } else if (obj->p50->model_data_b[obj->context_animation] == 0 ||
+                       (time = AnimPlaying(&obj->anim_packet, obj->context_animation, 1, 0)) != 0) {
+                obj->context_timer += FRAMETIME;
+                if (obj->context_timer >= obj->context_duration) {
+                    if (obj->b9db == 0x4d) {
+                        obj->b9db = -1;
+                    }
+                } else if (!(obj->context_variant_flags & 0x40)) {
+                    i32 release = 1;
+                    if (obj->p50->model_data_b[obj->context_animation] != 0) {
+                        f32 frame = AnimListFrame(obj->p50, obj->context_animation, 2);
+                        release = time != NULL && *time > 0.0f && *time >= frame;
+                    }
+                    if (release != 0) {
+                        obj->context_variant_flags |= 0x40;
+                        obj->batarang_mode = 1;
+                    }
+                }
+            }
+        }
+        if (!(obj->context_variant_flags & 0x40) && obj->batarang_mode == 0) {
+            obj->flags1288 |= 0x800000;
+        }
+    } else if ((obj->flags1fc & 0x80) && (obj->p54->p24->abilities & 0x20000000) && obj->batarang != 0 && obj->batarang->active == 0 &&
+               obj->batarang_count > 0 && (obj->b128c & 0x10) && obj->b254 != 0 && obj->camera_screen_position.z > 0.0f &&
+               obj->f1234 >= 0.25f && obj->ground_flags != 0 && ObjLandReady(obj)) {
+        obj->flags1288 |= 0x800000;
+        if (obj->f1234 - FRAMETIME < 0.25) {
+            Unk_0040eb40(obj);
+        }
+    }
+}
+
+#include "lb1/gameapi/gamemsg_unk.h"
+#include "lb1/gameapi/sfx_unk.h"
+struct GAMEMESSAGE_s;
+i32 FUN_0040f9e0(BATARANG_s *batarang);
+i32 Unk_0040eb40(GameObject_s *object);
+extern "C" GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG *msg);
+extern "C" void NewBuzzFrames(nupad_s *pad, i32 frames, i32 ignored);
+extern "C" void GameCam_HitJudder(void);
+i32 StunGameObject(GameObject_s *obj, GameObject_s *by, f32 time, i32 flags);
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 b, i32 c, i32 d);
+void Detonator_Explode(struct DETWORLD_s *world, DETONATOR_s *detonator);
+i32 GizmoBlowupBlowup(GIZMOBLOWUP_s *blowup, i32 effects, i32 hit_type, i32 damage, GameObject_s *object, i32 hit_context);
+extern "C" i32 ParticlesPerSecond(f32 particles_per_second, f32 frame_time);
+i32 AvailableToPlayer(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
+i32 FindGameMsgs(i32 type, i32 clear, i32 player, GAMEMESSAGE_s *exclude, GAMEMESSAGE_s **out);
+extern "C" i32 qrand(void);
+extern ADDGAMEMSG AddGameMsg_Default;
+extern u32 g_unk0093312c;
+extern char *g_unk00909960;
+extern f32 g_unk00905998;
+extern f32 g_unk0090599c;
+extern i16 g_unk0090872c;
+extern struct LEVELDATA_s *g_unk009c396c;
+extern i32 g_unk00993410;
+extern u32 g_unk0098f210[2][0x210];
+
+// from lb1 batman/unk_0040d270.cpp
+void FUN_0040fd20(WORLDINFO_s *world) {
+    void *candidates[512];
+    ADDGAMEMSG msg;
+    BATARANG_s *batarang;
+    i32 i;
+    for (i = 0, batarang = (BATARANG_s *)DAT_0098e930; i < 8; i++, batarang++) {
+        if (batarang->active) {
+            GameAudio_PlaySfx(0x6b, &batarang->position, 0, 0);
+            batarang->flight_time = (f32)(batarang->flight_time + FRAMETIME);
+            if (batarang->flight_time >= 2.0f && batarang->flight_time > 4.0f) {
+                batarang->flight_time = 4.0f;
+            }
+            while (batarang->targets[batarang->current].lost != 0 && batarang->current < batarang->count) {
+                batarang->current++;
+            }
+            if (FUN_0040f9e0(batarang)) {
+                if (batarang->current >= batarang->count) {
+                    batarang->owner->f1234 = 0.0f;
+                    NewBuzzFrames(batarang->owner->pad->pad, 1, 0);
+                    if (batarang->owner->pad->buttons_held & g_unk0093312c) {
+                        Unk_0040eb40(batarang->owner);
+                    } else if (batarang->owner->pad->input_magnitude == 0.0f &&
+                               (batarang->owner->b9db == -1 || batarang->owner->b9db == 0x6c || batarang->owner->b9db == 0x6f) &&
+                               batarang->owner->p50->model_data_b[0x98] != 0) {
+                        if (batarang->owner->b9db == -1) {
+                            batarang->owner->b9db = 0x50;
+                            batarang->owner->context_animation = 0x98;
+                            batarang->owner->context_timer =
+                                AnimDuration(batarang->owner->type15b0, batarang->owner->context_animation, 0.0f, 0.0f, 1);
+                        } else if (batarang->owner->b9db == 0x6c) {
+                            batarang->owner->context_phase = 0;
+                            batarang->owner->b9db = 0x46;
+                        } else {
+                            batarang->owner->context_phase = 0;
+                            batarang->owner->b9db = 0x44;
+                        }
+                    }
+                    GameAudio_PlaySfx(0x6a, &batarang->owner->v80, 0, 0);
+                    FUN_0040e0f0((char *)batarang);
+                } else {
+                    BATARANG_TARGET_s target = batarang->targets[batarang->current];
+                    GameObject_s *object = (GameObject_s *)target.object;
+                    if (target.type != 3) {
+                        NewRumble(batarang->owner->pad->pad, 0.5f, 0);
+                        NewBuzzFrames(batarang->owner->pad->pad, 1, 0);
+                        GameCam_HitJudder();
+                    }
+                    batarang->flight_time = 0.0f;
+                    batarang->current++;
+                    if (target.type == 0) {
+                        if (object->type15b0 == g_unk0090872c && WORLD->current_level == g_unk009c396c && object->b24c == -1) {
+                            object->flags140c |= 2;
+                            StunGameObject(object, batarang->owner, g_unk0090599c, 0);
+                        } else if (object->type15b0 == g_unk0090872c && object->b24c == -1) {
+                            object->flags140c |= 1;
+                            StunGameObject(object, batarang->owner, g_unk0090599c, 0);
+                        } else if (!(object->flags140c & 0x20000000)) {
+                            ObjHitObj(batarang->owner, object, 1, 0, 0, 1);
+                        }
+                    } else if (target.type == 1) {
+                        Detonator_Explode((DETWORLD_s *)world, (DETONATOR_s *)object);
+                    } else if (target.type == 2) {
+                        GizmoBlowupBlowup((GIZMOBLOWUP_s *)object, 1, 2, 2, 0, 1);
+                    }
+                }
+            }
+        }
+    }
+    if (g_unk00993410 != 0 && AvailableToPlayer(0, 0x20000000, 0, -1, 0, 1) && FindGameMsgs(9, 0, -1, 0, 0) < 3) {
+        Blowup_0040dff0 *blowup = (Blowup_0040dff0 *)world->gizmo_blowups;
+        i32 total = world->gizmo_blowup_count;
+        i32 count = 0;
+        for (i = 0; i < total; i++, blowup++) {
+            if ((g_unk0098f210[0][i >> 5] & (1 << (i & 31))) || (g_unk0098f210[1][i >> 5] & (1 << (i & 31)))) {
+                candidates[count++] = blowup;
+            }
+        }
+        if (count > 0 && ParticlesPerSecond((f32)(count / 2), FRAMETIME) > 0) {
+            blowup = (Blowup_0040dff0 *)candidates[qrand() / (0xffff / count + 1)];
+            if (!FUN_0040d370(0, (i32)blowup)) {
+                msg = AddGameMsg_Default;
+                msg.scale = g_unk00905998;
+                msg.text = g_unk00909960;
+                msg.position = &blowup->mid_position;
+                msg.flags = 0xc007;
+                msg.b4f = 4;
+                msg.duration = 0.25f;
+                msg.b4e = 9;
+                msg.alpha = 0x40;
+                AddGameMsg(&msg);
+            }
+        }
+    }
 }
 
 // from lb1 batman/unk_0040d270.cpp

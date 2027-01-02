@@ -576,7 +576,7 @@ extern "C" void FUN_00473c20(struct STATUS_STAGE_s *stage, struct STATUSPACKET_s
 void FUN_00470aa0(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
 void FUN_00470730(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
 void FUN_00470720(i32, struct StatusPacket64 *);
-void FUN_00473160(void);
+void FUN_00473160(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
 void FUN_00472eb0(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
 extern "C" void FUN_00472ea0(i32 unused, struct STATUSPACKET_s *packet);
 extern "C" void Unk_00473c10(void);
@@ -608,7 +608,7 @@ extern "C" void Fade_Alt_Update(struct STATUS_STAGE_s *, struct STATUSPACKET_s *
 
 StatusStageType g_unk0090faf0[20] = {{(void *)FUN_004740f0, (void *)FUN_00473c80, (void *)FUN_00473c20, 13, 3},
                                      {(void *)FUN_00470aa0, (void *)FUN_00470730, (void *)FUN_00470720, 18, 4},
-                                     {FUN_00473160, (void *)FUN_00472eb0, (void *)FUN_00472ea0, 5, 5},
+                                     {(void *)FUN_00473160, (void *)FUN_00472eb0, (void *)FUN_00472ea0, 5, 5},
                                      {(void *)Unk_00473c10, (void *)Unk_00473c00, (void *)Stage6_Alt_Skip, 6, 6},
                                      {(void *)FUN_00471340, (void *)FUN_00471030, (void *)Coins_Alt_Skip, 3, 7},
                                      {(void *)FUN_0046ec90, (void *)FUN_0046e6d0, (void *)FUN_0046e6c0, 1, 8},
@@ -1596,6 +1596,126 @@ void FUN_00472eb0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
         case 3:
             if (stage->step_time > stage->step_duration) {
                 NextStatusStage(packet);
+            }
+            break;
+    }
+}
+
+struct Unk00473160Item { // size 0x44
+    u8 unknown_00[8];
+    i16 *name_id; // 0x08
+    u8 unknown_0c[0x44 - 0xc];
+};
+
+struct Unk00473160Table {
+    Unk00473160Item *items; // 0x00
+    i32 count;              // 0x04
+};
+struct SuitRouteList;
+extern SuitRouteList *g_itemTable;
+extern f32 g_unk0090fec8;
+
+// from lb1 batman/unk_004782f0.cpp
+void FUN_00473160(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw) {
+    f32 x;
+    f32 y;
+    f32 alpha;
+    f32 radius;
+    f64 turn;
+    i32 i;
+
+    if (!draw) {
+        return;
+    }
+    switch (stage->step) {
+        case -1:
+        case 0:
+            return;
+        case 1:
+            for (i = 0; i <= g_unk009bc5a0; i++) {
+                i32 found = (1 << i) & g_unk009bc58c;
+                if (i == g_unk009bc5a0) {
+                    alpha = stage->step_time / stage->step_duration;
+                    radius = (1.0 - (NuSinApprox(0x4000 - (i32)((f32)(stage->step_time / stage->step_duration) * -32768.0)) + 1.0) * 0.5) *
+                             g_unk0090fec8;
+                    turn = i / 10.0;
+                    x = NuSinApprox((i32)(turn * 65536.0)) * radius;
+                    y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * radius;
+                    DrawCharIcon(found ? i : -1, x, y, 0.0f, alpha * 0.3f, 0xd1, alpha, alpha, 1, 0);
+                } else {
+                    turn = i / 10.0;
+                    x = NuSinApprox((i32)(turn * 65536.0)) * g_unk0090fec8;
+                    y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * g_unk0090fec8;
+                    DrawCharIcon(found ? i : -1, x, y, 0.0f, 0.3f, 0xd1, 1.0f, 1.0f, 1, 0);
+                }
+            }
+            break;
+        case 2: {
+            radius = g_unk0090fec8;
+            for (i = 0; i < 10; i++) {
+                i32 found = (1 << i) & g_unk009bc58c;
+                turn = i / 10.0;
+                x = NuSinApprox((i32)(turn * 65536.0)) * radius;
+                y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * radius;
+                if (i != g_unk009bc5a0 || stage->step_time < 1.0f) {
+                    DrawCharIcon(found ? i : -1, x, y, 0.0f, 0.3f, 0xd1, 1.0f, 1.0f, 1, 0);
+                }
+            }
+            i32 id = g_unk009bc5a0;
+            f32 fade;
+            if (stage->step_time < 0.5f) {
+                f32 scale;
+                scale = alpha = stage->step_time * 2.0;
+                alpha = NuCosApprox((i32)(alpha * 16384.0 + 32768.0)) + 1.0;
+                DrawCharIcon(id, 0.0f, 0.0f, 0.0f, scale * 0.3f, 0xd1, alpha, alpha, 1, 0);
+                f32 time = stage->step_time / 0.8333333730697632;
+                fade = 1.0f - time;
+                if (fade < 0.0f) {
+                    fade = 0.0f;
+                }
+                SmartTextEx(TTab[*((Unk00473160Table *)g_itemTable)->items[g_unk009bc5a0].name_id], 0.0f, g_unk0090faa8, 1.0f,
+                            g_unk0090faac, g_unk0090faac, g_unk0090faac, 0, StatusRed, StatusGreen, StatusBlue, 1.7f, 1, 0, 0,
+                            (u16)(fade * 128.0));
+            } else if (stage->step_time < 1.0f) {
+                f32 time = stage->step_time - 0.5;
+                time = time * 2.0;
+                radius = (1.0 - (NuSinApprox(0x4000 - (i32)(time * -32768.0)) + 1.0) * 0.5) * g_unk0090fec8;
+                DrawCharIcon(id, NuSinApprox((i32)((g_unk009bc5a0 / 10.0) * 65536.0)) * radius,
+                             NuSinApprox(0x4000 - (i32)((g_unk009bc5a0 / 10.0) * -65536.0)) * radius, 0.0f, 0.3f, 0xd1, 1.0f, 1.0f, 1, 0);
+                time = stage->step_time / 0.8333333730697632;
+                fade = 1.0f - time;
+                if (fade < 0.0f) {
+                    fade = 0.0f;
+                }
+                SmartTextEx(TTab[*((Unk00473160Table *)g_itemTable)->items[g_unk009bc5a0].name_id], 0.0f, g_unk0090faa8, 1.0f,
+                            g_unk0090faac, g_unk0090faac, g_unk0090faac, 0, StatusRed, StatusGreen, StatusBlue, 1.7f, 1, 0, 0,
+                            (u16)(fade * 128.0));
+                if (!g_unk009bc5a8) {
+                    PlaySfx("Char_Icon_Slide", 0);
+                    g_unk009bc5a8 = 1;
+                }
+            } else {
+                x = NuSinApprox((i32)((g_unk009bc5a0 / 10.0) * 65536.0)) * g_unk0090fec8;
+                y = NuSinApprox(0x4000 - (i32)((g_unk009bc5a0 / 10.0) * -65536.0)) * g_unk0090fec8;
+                f32 scale = stage->step_time - 1.0;
+                scale *= 2.0f;
+                scale = 1.0 - NuFabs(NuSinApprox(0x4000 - (i32)(scale * -32768.0)));
+                scale = scale * 0.1f + 0.3f;
+                if (!g_unk009bc5a4) {
+                    PlaySfx("Char_Icon_App", 0);
+                    g_unk009bc5a4 = 1;
+                }
+                DrawCharIcon(g_unk009bc5a0, x, y, 0.0f, scale, 0xd1, 1.0f, 1.0f, 1, 0);
+            }
+            break;
+        }
+        case 3:
+            for (i = 0; i < 10; i++) {
+                alpha = 1.0f - stage->step_time / stage->step_duration;
+                turn = i / 10.0;
+                x = NuSinApprox((i32)(turn * 65536.0)) * g_unk0090fec8;
+                y = NuSinApprox(0x4000 - (i32)(turn * -65536.0)) * g_unk0090fec8;
+                DrawCharIcon((1 << i) & g_unk009bc58c ? i : -1, x, y, 0.0f, 0.3f, 0xd1, alpha, alpha, 1, 0);
             }
             break;
     }
