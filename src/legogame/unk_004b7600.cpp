@@ -118,6 +118,11 @@ i32 FUN_004b78a0(void) {
 void Unk_004b7900(void) {
 }
 
+// from lb1 batman/hub_unk.cpp
+i16 NuACos(f32 cos) {
+    return 0x4000 - NuASin(cos);
+}
+
 f32 Unk_InlineUser_004b7910(f32 f) {
     return NuFabs(f);
 }

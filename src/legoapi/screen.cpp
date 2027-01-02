@@ -258,6 +258,10 @@ static f32 NuSinApprox(i32 angle) {
     return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
 }
 
+static f32 NuCosApprox(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
 extern "C" {
     static f32 RenderBackdropTargetTopR = 0.0f;
     static f32 RenderBackdropTargetTopG = 0.0f;
@@ -594,7 +598,7 @@ void BackDrop_Draw(f32 alpha, i32 flag) {
                     u16 ang = (u16)qrand();
                     for (i32 i = 3; i != 0; i--) {
                         mtx.m30 = NuSinApprox(ang) * (f64)0.01f + p.x;
-                        mtx.m31 = NuSinApprox(ang + 0x4000) * (f64)0.01f + p.y;
+                        mtx.m31 = NuCosApprox(ang) * (f64)0.01f + p.y;
                         mtx.m32 = p.z;
                         NuSpecialDrawAtAlpha(sp, &mtx, alpha);
                         ang += 0x5555;

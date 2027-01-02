@@ -552,6 +552,266 @@ struct Unk4283a0PathInfo {
 
 void ResetAICreature(GAMEOBJECT *object, AISYS *system);
 
+struct ResetConfig_00424010 {
+    u8 pad0[0x16e - 0x0];
+    i16 default_items[5]; // 0x16e
+    u8 pad178[0x17c - 0x178];
+    u8 hit_points;        // 0x17c
+    u8 shield_hit_points; // 0x17d
+};
+
+struct ResetCharacter_00424010 {
+    u8 pad0[0x4 - 0x0];
+    u32 flags; // 0x4
+    u8 pad8[0x24 - 0x8];
+    ResetConfig_00424010 *game_character; // 0x24
+};
+
+struct ResetModel_00424010 {
+    u8 pad0[0xc - 0x0];
+    void **animations; // 0xc
+};
+
+struct ResetItemType_00424010 {
+    u8 pad0[0x40 - 0x0];
+    f32 lifetime; // 0x40
+};
+
+struct ResetCreature_00424010 { // size 0xa8
+    char name[0x10];            // 0x0
+    char script_name[0x10];     // 0x10
+    NUVEC position;             // 0x20
+    i32 y_rotation;             // 0x2c
+    AIPATHINFO path_info;       // 0x30
+    i32 flags;                  // 0x4c
+    i16 type;                   // 0x50
+    i16 variant;                // 0x52
+    u8 count;                   // 0x54
+    u8 count_across;            // 0x55
+    u8 set;                     // 0x56
+    u8 pad57[0x5c - 0x57];
+    f32 x_spacing; // 0x5c
+    f32 z_spacing; // 0x60
+    u8 pad64[0x94 - 0x64];
+    f32 view_distance;   // 0x94
+    f32 hear_distance;   // 0x98
+    f32 max_view_height; // 0x9c
+    f32 min_view_height; // 0xa0
+    u8 pada4[0xa8 - 0xa4];
+};
+
+struct ResetSystem_00424010 {
+    u8 pad0[0x224 - 0x0];
+    ResetCreature_00424010 *creatures; // 0x224
+};
+
+struct ResetObject_00424010 {
+    u8 pad0[0x8 - 0x0];
+    u8 anim_packet[0x48];               // 0x8
+    ResetModel_00424010 *model;         // 0x50
+    ResetCharacter_00424010 *character; // 0x54
+    u16 movement_facing_angle;          // 0x58
+    u16 facing_angle;                   // 0x5a
+    NUVEC position;                     // 0x5c
+    NUVEC velocity;                     // 0x68
+    u8 pad74[0x80 - 0x74];
+    NUVEC collision_position; // 0x80
+    NUVEC start_position;     // 0x8c
+    NUVEC snapped_position;   // 0x98
+    u8 pada4[0x1b4 - 0xa4];
+    NUVEC last_safe_position; // 0x1b4
+    u8 pad1c0[0x1fc - 0x1c0];
+    u32 flags1fc; // 0x1fc
+    u8 pad200[0x230 - 0x200];
+    f32 view_distance;   // 0x230
+    f32 hear_distance;   // 0x234
+    f32 max_view_height; // 0x238
+    f32 min_view_height; // 0x23c
+    u8 pad240[0x246 - 0x240];
+    u16 movement_angle; // 0x246
+    u8 pad248[0x24d - 0x248];
+    i8 ground_flags; // 0x24d
+    u8 pad24e[0x257 - 0x24e];
+    u8 dead; // 0x257
+    u8 pad258[0x290 - 0x258];
+    u8 ai_packet[0xb4]; // 0x290
+    u8 creature_set;    // 0x344
+    u8 pad345[0x394 - 0x345];
+    NUVEC movement_destination;     // 0x394
+    f32 movement_stopping_distance; // 0x3a0
+    u8 pad3a4[0x3b4 - 0x3a4];
+    i16 s3b4; // 0x3b4
+    u8 pad3b6[0x3c8 - 0x3b6];
+    u8 creature_index; // 0x3c8
+    u8 pad3c9[0x3cc - 0x3c9];
+    u8 b3cc;       // 0x3cc
+    u8 b3cd;       // 0x3cd
+    u8 reset_mode; // 0x3ce
+    u8 pad3cf[0x3d4 - 0x3cf];
+    AIGROUP *group;        // 0x3d4
+    u8 group_member_index; // 0x3d8
+    u8 group_column;       // 0x3d9
+    u8 group_row;          // 0x3da
+    u8 pad3db[0x3e8 - 0x3db];
+    AIPATHINFO path_info; // 0x3e8
+    u8 pad404[0x418 - 0x404];
+    u32 path_target; // 0x418
+    u8 pad41c[0x444 - 0x41c];
+    AILOCATOR *respawn_locator; // 0x444
+    u8 pad448[0x480 - 0x448];
+    u32 flags480; // 0x480
+    u8 pad484[0x494 - 0x484];
+    i32 respawn_count; // 0x494
+    u8 pad498[0x980 - 0x498];
+    f32 context_timer; // 0x980
+    u8 pad984[0x9ba - 0x984];
+    i16 context_animation; // 0x9ba
+    u8 pad9bc[0x9c5 - 0x9bc];
+    u8 character_context; // 0x9c5
+    u8 pad9c6[0x1258 - 0x9c6];
+    NUVEC reset_velocity; // 0x1258
+    u8 pad1264[0x129d - 0x1264];
+    u8 shield_hitpoints; // 0x129d
+    u8 shield_state;     // 0x129e
+    u8 pad129f[0x13c8 - 0x129f];
+    NUVEC facing_direction; // 0x13c8
+    u8 pad13d4[0x1522 - 0x13d4];
+    u8 hitpoints;  // 0x1522
+    u8 current_hp; // 0x1523
+    u8 pad1524[0x152a - 0x1524];
+    u8 b152a; // 0x152a
+    u8 b152b; // 0x152b
+    u8 pad152c[0x152e - 0x152c];
+    i16 safe_platform_id; // 0x152e
+    u8 pad1530[0x1534 - 0x1530];
+    f32 f1534; // 0x1534
+    u8 pad1538[0x1560 - 0x1538];
+    NUVEC saved_position; // 0x1560
+    u8 pad156c[0x1598 - 0x156c];
+    i16 idle_animation; // 0x1598
+};
+
+void FUN_004b8c70(GameObject_s *object);
+void FUN_004dc920(GameObject_s *object);
+
+// from lb1 batman/unk_0041d1c0.cpp
+void ResetAICreature(GAMEOBJECT *object_, AISYS *system) {
+    ResetObject_00424010 *object = (ResetObject_00424010 *)object_;
+    ResetCreature_00424010 *creature;
+    AIPATHINFO *path_info;
+    AIGROUP *group;
+    AIROW *row;
+    PLAYERITEMTYPE_s *item;
+    NUVEC offset;
+    i32 angle;
+    if (object == NULL) {
+        return;
+    }
+    FUN_004b8c70((GameObject_s *)object);
+    FUN_004dc920((GameObject_s *)object);
+    object->safe_platform_id = -1;
+    if (system == NULL) {
+        return;
+    }
+    InitPlayerAI(object_);
+    ResetPlayerMoves(object_);
+    Player_ClearContext(object_, 1);
+    Player_ResetContexts((PLAYERPACKET *)object);
+    object->current_hp = object->hitpoints = object->character->game_character->hit_points;
+    object->shield_hitpoints = object->character->game_character->shield_hit_points;
+    object->shield_state = 4;
+    creature = &((ResetSystem_00424010 *)system)->creatures[object->creature_index];
+    ((void (*)(GameObject_s *, i32, i32, i32, u64))PlayerItems_RemoveItems)((GameObject_s *)object, 1, 1, 1, 0);
+    if (creature->variant >= 0 && creature->variant < 5) {
+        item = PlayerItemType_FindFromIx(object->character->game_character->default_items[creature->variant]);
+        if (item != NULL) {
+            PlayerItems_AddItem((GameObject_s *)object, item, NULL, 1, 1, 1, ((ResetItemType_00424010 *)item)->lifetime);
+        }
+    }
+    object->creature_set = creature->set;
+    if ((creature->flags & 1) != 0) {
+        object->flags480 |= 0x80;
+    } else {
+        object->flags480 &= ~0x80;
+    }
+    object->flags480 &= ~0x40000;
+    object->view_distance = creature->view_distance;
+    object->hear_distance = creature->hear_distance;
+    object->max_view_height = creature->max_view_height;
+    object->min_view_height = creature->min_view_height;
+    offset.x = (f32)((object->group_column + 1) / 2) * creature->x_spacing;
+    if ((object->group_column & 1) != 0) {
+        offset.x = -offset.x;
+    }
+    offset.y = 0.0f;
+    offset.z = -creature->z_spacing * (f32)object->group_row;
+    if (object->respawn_count != 0 && object->respawn_locator != NULL) {
+        angle = object->respawn_locator->rotation;
+        NuVecRotateY(&offset, &offset, angle);
+        NuVecAdd(&object->position, &offset, &object->respawn_locator->position);
+        path_info = &object->respawn_locator->path_info;
+        object->respawn_locator = NULL;
+    } else {
+        angle = creature->y_rotation;
+        NuVecRotateY(&offset, &offset, angle);
+        NuVecAdd(&object->position, &offset, &creature->position);
+        path_info = &creature->path_info;
+    }
+    object->collision_position = object->position;
+    object->snapped_position = object->collision_position;
+    plr_lastpos = object->collision_position;
+    object->start_position = object->collision_position;
+    object->reset_velocity = v000;
+    object->velocity = object->reset_velocity;
+    InitSurfaceInfo(object_);
+    SetObjOnSurface(object_, 0);
+    object->facing_angle = object->movement_facing_angle = object->movement_angle = (u16)angle;
+    NuVecSinCosScale(&object->facing_direction.x, 1.0f, (u16)angle);
+    AISysCharacterSetPath((AIPACKET *)object->ai_packet, path_info->path);
+    AISysCharacterSetPathCnx((AIPACKET *)object->ai_packet, &object->position, path_info->connection, path_info->direction);
+    object->dead = 0;
+    AIScriptProcessorInit(WORLD->ai_sys, (AIPACKET *)object->ai_packet, (AISCRIPTPROCESS *)object->ai_packet, (AICREATURE *)creature,
+                          creature->script_name, NULL, 1, NULL, NULL);
+    object->s3b4 = -1;
+    object->b3cc = 0xff;
+    object->b3cd = 0;
+    AISysGetCharacterPathPos(WORLD->ai_sys, (struct APIOBJECT *)object, (AIPACKET *)object->ai_packet, 0xff, object->ground_flags);
+    ResetAnimPacket((ANIMPACKET *)object->anim_packet, object->idle_animation);
+    SetAnimTimeRandom((CHARACTER_MODEL_LAYERS *)object->model, (ANIMPACKET *)object->anim_packet);
+    object->movement_destination = object->position;
+    object->movement_stopping_distance = 0.0f;
+    object->f1534 = 0.0f;
+    object->flags480 &= ~0x1000000;
+    object->path_target = 0;
+    object->b152a = 0;
+    object->b152b = 0;
+    PortalGameObject(object_, 1, 1, -1, WORLD->current_gscn);
+    object->flags1fc |= 0x1000;
+    ++object->respawn_count;
+    object->reset_mode = 2;
+    group = object->group;
+    if (group != NULL) {
+        group->member_is_alive |= (u32)((u64)1 << object->group_member_index);
+        row = &object->group->rows[object->group_row];
+        row->is_alive |= (u8)((u64)1 << (object->group_member_index - creature->count_across * object->group_row));
+        if (object->group_column == 0) {
+            row->position = object->position;
+            row->path_info = object->path_info;
+            row->rotation = object->movement_angle;
+            row->flags &= ~2u;
+            row->next_connection = 0;
+        }
+    }
+    object->last_safe_position = object->position;
+    object->saved_position = object->position;
+    if ((object->character->flags & 0x20000000) != 0 && object->model->animations[0x41] != 0) {
+        object->context_timer = 1000000000.0f;
+        object->character_context = 0x17;
+        object->context_animation = 0x41;
+        ResetAnimPacket((ANIMPACKET *)object->anim_packet, 0x41);
+    }
+}
+
 void ResetAICreatures(AISYS *system) {
     GAMEOBJECT *object;
     AICREATURE *creature;

@@ -47,7 +47,7 @@ typedef struct GIZBOMBGENPROGRESS_s {
 typedef struct GIZMOSYS_s GIZMOSYS;
 extern i32 g_unk009b5604; // saga: come_from_an_editor
 
-GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
+extern "C" GIZMO *AddGizmo(GIZMOSYS_s *gizmo_sys, i32 type_id, char *name, void *object);
 
 extern "C" void *GizmoBufferAlloc(VARIPTR *buf, VARIPTR *buf_end, i32 size);
 struct GAMEANIMSET_s;
@@ -102,7 +102,7 @@ extern "C" void GizmoBombGen_Activate(GIZMO *gizmo, i32 active);
 
 extern "C" void GizmoBombGen_SetVisibility(GIZMO *gizmo, i32 visible);
 
-static nuvec_s *GizmoBombGen_GetPos(GIZMO *gizmo) {
+nuvec_s *GizmoBombGen_GetPos(GIZMO *gizmo) {
     if (gizmo == NULL || gizmo->object == NULL) {
         return NULL;
     }
@@ -134,7 +134,7 @@ struct Unk4800d0World {
     u32 reset_words[2]; // 0x118
 };
 
-static void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr, void *progress_ptr) {
+void GizBombGens_SetResetFlag(void *world_ptr, void *system_ptr, void *progress_ptr) {
     Unk4800d0World *world = (Unk4800d0World *)world_ptr;
     GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
     system->reset = 1;
@@ -280,18 +280,35 @@ void GizBombGens_Update(void *world_ptr, void *system_ptr, f32 dt) {
     }
 }
 
-static i32 GizBombGens_GetMaxGizmos(void *world_ptr) {
+i32 GizBombGens_GetMaxGizmos(void *world_ptr) {
     WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
     return world != NULL ? world->current_level->max_bombgens : 0;
 }
 
-extern "C" void GizBombGens_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world, void *system_ptr);
+extern "C" i32 NuStrLen(const char *text);
 
-static char *GizmoBombGen_GetGizmoName(GIZMO *gizmo) {
+// from saga-pc legogame/gizbombgen.cpp
+extern "C" void GizBombGens_AddGizmos(GIZMOSYS *gizmo_sys, i32 type_id, void *world, void *system_ptr) {
+    GIZBOMBGENSYS *system = (GIZBOMBGENSYS *)system_ptr;
+    i32 i;
+    if (system == NULL) {
+        return;
+    }
+    for (i = 0; i < system->count; ++i) {
+        if (NuStrLen(system->bomb_generators[i].name) != 0) {
+            AddGizmo(gizmo_sys, type_id, NULL, &system->bomb_generators[i]);
+        }
+    }
+}
+
+char *GizmoBombGen_GetGizmoName(GIZMO *gizmo) {
     return gizmo != NULL ? ((GIZBOMBGEN *)gizmo->object)->name : NULL;
 }
 
-extern "C" i32 GizmoBombGen_GetOutput(GIZMO *gizmo, i32 a, i32 b);
+// from saga-pc legogame/gizbombgen.cpp
+extern "C" i32 GizmoBombGen_GetOutput(GIZMO *gizmo, i32 output, i32 mode) {
+    return ((GIZBOMBGEN *)gizmo->object)->active;
+}
 
 char *GizmoBombGen_GetOutputName(GIZMO *gizmo, i32 output) {
     return "Active";

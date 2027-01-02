@@ -277,6 +277,28 @@ extern i16 g_unk00908770;
 extern i16 g_unk00908774;
 extern i16 g_unk00908850;
 
+extern "C" f32 AnimDuration(i32 character_id, i32 animation, f32 start_frame, f32 end_frame, i32 subtract_blend_out);
+
+static void FUN_00413a70(GameObject_s *obj) {
+    i32 i;
+    GameObject_s *other;
+    obj->b9db = 0x3d;
+    obj->s9d0 = 0x85;
+    obj->f998 = AnimDuration(obj->type15b0, 0x85, 0.0f, 0.0f, 1);
+    obj->flags1414 |= 0x800000;
+    obj->f98c = 0.0f;
+    other = Obj;
+    for (i = 0; i < HIGHGAMEOBJECT; i++, other++) {
+        if ((other->flags1fc & 0x1000) && other->b257 == 0 && other->cable157c != NULL && other->cable157c->target == obj) {
+            ReleaseCable(other->cable157c, 1);
+        }
+    }
+}
+
+void Unk_InlineUser_00413a70(GameObject_s *obj) {
+    FUN_00413a70(obj);
+}
+
 // from lb1 batman/cable_unk.cpp
 GameObject_s *FUN_004159f0(GameObject_s *source, nuvec_s *position, f32 radius) {
     f32 radius_squared = radius * radius;

@@ -1150,6 +1150,47 @@ extern "C" {
         }
     }
 
+    extern i16 g_unk009c521c;
+    extern i16 g_unk009c52f0;
+    extern i16 g_unk009c5280;
+    extern "C" i16 g_unk009c52d0;
+    extern "C" i16 g_unk009c50d0;
+    extern i16 g_unk009c5244;
+
+    // from lb1 batman/unk_004b18d0.cpp
+    void FUN_004b4530(MENU *menu) {
+        i32 both = Players_BothActive();
+        if (g_unk009c439c != 0) {
+            both = 0;
+        }
+        dme_r = 0;
+        dme_g = 0xff;
+        dme_b = 0x3f;
+        GameDrawMenuEntry(menu, TTab[g_unk009c521c]);
+        GameDrawMenuEntry(menu, TTab[g_unk009c5234]);
+        if (GAMEDEMO == 0) {
+            if (SuperStory == 0 && ChallengeMode == 0 && (struct MISSIONDATA_s *)Mission_Active((struct mission_sys_s *)0) == 0) {
+                GameDrawMenuEntry(menu, TTab[g_unk009c52f0]);
+            } else {
+                DrawMenuEntryEx(menu, TTab[g_unk009c52f0], (u8)(i32)(MenuA * 0.5));
+            }
+        }
+        if (both) {
+            GameDrawMenuEntry(menu, TTab[g_unk009c5280]);
+        }
+        char *last_entry;
+        if ((*(u32 *)(*(char **)((char *)WORLD + 0x12c) + 0x64) & 0x1000000) == 0) {
+            if (GAMEDEMO != 0) {
+                last_entry = TTab[g_unk009c52d0];
+            } else {
+                last_entry = TTab[g_unk009c50d0];
+            }
+        } else {
+            last_entry = TTab[g_unk009c5244];
+        }
+        GameDrawMenuEntry(menu, last_entry);
+    }
+
     extern "C" i32 g_unk009cae30;
     extern i16 g_unk009cd86c;
     extern i16 g_unk009cd884;
@@ -1647,7 +1688,7 @@ void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z, f32 sca
 void FUN_004f5d10(void);
 
 // from lb1 legogame/unk_004b18d0.cpp
-static void FUN_004b4fe0(MENU *menu) {
+void FUN_004b4fe0(MENU *menu) {
     if (MenuStopDraw == 0 && g_unk009c43e0 == 0) {
         const f32 first_alpha = MissionPacket[0] != 0 ? 1.0f : MissionDropInAlpha;
         DrawCharIcon(HubFreePlayModel[0], -ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0xd0, first_alpha, first_alpha, 1, 0);
@@ -1655,10 +1696,6 @@ static void FUN_004b4fe0(MENU *menu) {
         DrawCharIcon(HubFreePlayModel[1], ICONX, STATSPOSY, 0.0f, MissionPlayerIconSize, 0xcf, second_alpha, second_alpha, 1, 0);
         FUN_004f5d10();
     }
-}
-
-void Unk_InlineUser_004b4fe0(MENU *menu) {
-    FUN_004b4fe0(menu);
 }
 
 extern i32 g_unk009cae78;

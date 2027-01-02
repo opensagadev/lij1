@@ -141,7 +141,72 @@ i32 GizTorp_GetNumOutputs(GIZMO *gizmo) {
     return 1;
 }
 
-void FUN_00490300(void *world_ptr, void *unused, f32 elapsed);
+// from lb1 batman/aiactions_unk.cpp
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
+
+extern f32 g_unk00a90c70;
+
+f32 NuFmod(f32 value, f32 divisor);
+
+// The torpedo machines: the body, its lit top and the glow of a fresh torpedo.
+void FUN_00490300(void *world_ptr, void *unused, f32 elapsed) {
+    WORLDINFO_s *world = (WORLDINFO_s *)world_ptr;
+    numtx_s mtx;
+    if (world != NULL) {
+        TORPEDO_MACHINE_SYS *system = world->torpedo_machine_sys;
+        if (system != NULL && system->count != 0 && world->level_objects[348].active && world->level_objects[349].active) {
+            EnableShadowMapRendering(0);
+            for (i32 i = 0; i < system->count; ++i) {
+                TORPEDO_MACHINE *machine = &((TORPEDO_MACHINE *)system->machines)[i];
+                if (machine->visible || editor_active) {
+                    NuMtxSetRotationY(&mtx, machine->y_rotation);
+                    NuMtxTranslate(&mtx, &machine->position);
+                    NuMtxPreScaleU(&mtx, system->scale);
+                    if (!machine->alternate && world->level_objects[348].active) {
+                        NuSpecialDrawAt(&world->level_objects[348].special, &mtx);
+                    } else if (machine->alternate == 1 && world->level_objects[349].active) {
+                        NuSpecialDrawAt(&world->level_objects[349].special, &mtx);
+                    }
+                    if (machine->active && machine->activation_time > 0.0f) {
+                        f32 ratio = machine->activation_time * 2.0f;
+                        if (ratio >= 0.3f) {
+                            f32 scale = NuSinApprox((i32)((ratio - 0.3f) / 0.7f * 16384.0f)) * (WORLD->torpedo_machine_sys->scale * 4.0f);
+                            scale *= NuSinApprox((i32)(NuFmod(g_unk00a90c70, 0.2f) / 0.2f * 65536.0f)) * 0.1f + 1.0f;
+                            Draw3DObject(world, 0xa3, &machine->position, 0, 0, 0, scale, scale, scale, 2);
+                            Draw3DObject(world, 0xa5, &machine->position, 0, 0, 0, scale, scale, scale, 2);
+                        }
+                    }
+                }
+            }
+            ResetShadowMapRendering();
+        }
+    }
+}
+
 extern "C" i32 GizTorp_Load(void *world_ptr, void *unused);
 
 ADDGIZMOTYPE *GizTorpMachine_RegisterGizmo(i32 type_id) {
@@ -184,31 +249,4 @@ f32 Fabs_00490810(f32 f) {
     f32 result;
     *(i32 *)&result = *(i32 *)&f & 0x7fffffff;
     return result;
-}
-
-// from lb1 batman/aiactions_unk.cpp
-f32 NuSinApprox_00490830(i32 angle) {
-    f32 x;
-    f64 x2;
-    f64 x3;
-    f64 x5;
-    f64 x7;
-    f64 x9;
-
-    angle &= 0xffff;
-    if (angle > 0xc000) {
-        angle -= 0xc000;
-    } else if (angle > 0x4000) {
-        angle = 0xc000 - angle;
-    } else {
-        angle += 0x4000;
-    }
-    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
-    x = x - 3.1415927f / 2.0;
-    x2 = x * x;
-    x3 = x * x2;
-    x5 = x3 * x2;
-    x7 = x5 * x2;
-    x9 = x7 * x2;
-    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
 }

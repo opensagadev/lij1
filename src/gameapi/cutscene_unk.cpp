@@ -98,7 +98,7 @@ struct CUTINFO_s {
     u16 subtitle_count;  // 0x18e
     void *subtitle_data; // 0x190
     i32 music_handle;    // 0x194
-    f32 fade_down_time;  // 0x198
+    f32 stop_debris;     // 0x198
 };
 
 static CUTINFO_s *CS_CutInfo;
@@ -257,7 +257,7 @@ static void CutScene_Configure(CUTINFO_s *cut, char *name, VARIPTR *buf, VARIPTR
         cut->fades[i].time = 0.0f;
     }
     cut->subtitle_data = NULL;
-    cut->fade_down_time = 0.0f;
+    cut->stop_debris = 0.0f;
     cut->subtitle_count = 0;
     cut->map_overlays = NULL;
     cut->map_overlay_count = 0;
@@ -914,7 +914,7 @@ struct CutWorld {
 };
 
 // from lb1 gameapi/cutscene_unk.cpp
-i32 CutScenePlayOncePrivate(CutWorld *world, CUTINFO *cut) {
+static i32 CutScenePlayOncePrivate(CutWorld *world, CUTINFO *cut) {
     CUTSYS *system = world->cutscene_sys;
     i16 index = -1;
     if (system != NULL) {
@@ -1019,7 +1019,7 @@ extern f32 g_unk00aca890;
 void PcSetFlag009d58f8(u8 v);
 
 // from lb1 gameapi/cutscene_unk.cpp
-void SetStopCutFlags(CUTINFO *cut) {
+static void SetStopCutFlags(CUTINFO *cut) {
     CUTSTOPGAME = 1;
     (*(void **)&g_unk00ace880) = cut;
     g_unk00ace8fc = cut->flags & 2;
@@ -1217,7 +1217,7 @@ f32 *NuGCutLocatorCalcMtx(CUT_LOAD_LOCATOR *locator, f32 frame, NUMTX *matrix, N
 i32 Draw3DObjectMtx(struct WORLDINFO_s *world, i32 object_index, numtx_s *mtx);
 
 extern f32 g_unk00ac16a0;
-extern CUTINFO *CutStopInfo;
+extern "C" CUTINFO *CutStopInfo;
 extern i32 CutSceneWaiting, cutaudiopaused, GAMEDEMO;
 
 // from saga-pc legoapi/cutscenes.cpp
@@ -1313,7 +1313,7 @@ extern i32 g_unk00ace8fc;
 void FUN_006c6fd0(nugscn_s *scene);
 
 void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time);
-extern f32 FRAMETIME;
+extern "C" f32 FRAMETIME;
 
 // from lb1 gameapi/cutscene_unk.cpp
 void FUN_005fd7e0(WORLDINFO_s *w) {
@@ -1834,5 +1834,788 @@ void CutScenes_InitSystem(i32 system) {
     GCutsceneSetCallback_ad8504((GCutsceneCallback)CutScene_Cb_005fd9c0);
 }
 
+// names from saga-pc legoapi/cutscenes/cutscenes.h
+typedef struct cut_player_clip_config_s { // size 0x44
+    i16 level_id;                         // 0x00
+    u8 type;                              // 0x02
+    i8 guest_episode;                     // 0x03
+    char name[64];                        // 0x04
+} CUT_PLAYER_CLIP_CONFIG;
+
+typedef struct CUT_PLAYER_ACTIVE {  // size 0x20
+    CUT_PLAYER_CLIP_CONFIG *clips;  // 0x00
+    CUT_PLAYER_CLIP_CONFIG *active; // 0x04
+    u16 clip_count;                 // 0x08
+    u8 b0a;                         // 0x0a
+    u8 pad0b;
+    i16 *clip_text;   // 0x0c
+    i16 *intro_text;  // 0x10
+    i16 *midtro_text; // 0x14
+    i16 *outro_text;  // 0x18
+    i16 *ending_text; // 0x1c
+} CUT_PLAYER_ACTIVE;
+extern struct CUT_PLAYER_ACTIVE *CutScenePlayer;
+
+struct WorldMap005fead0 {
+    void SetMap(i32 map);
+    i32 GetLocationId(i32 id) const;
+    void FUN_00647ee0(f32 duration, f32 alpha, f32 fade, i32 flag);
+    u8 pad0[0x670];
+    i32 start_location; // 0x670
+    i32 end_location;   // 0x674
+};
+
+extern WorldMap005fead0 g_unk00ad33c0;
+extern i32 g_unk0099561c;
+extern i32 g_unk00915eb0;
+extern f32 g_unk00936d5c;
+extern WORLDINFO_s *WORLD;
+extern "C" {
+    CUTINFO *CutStopInfo = 0;
+}
+
+void FUN_005fead0(void) {
+    if (CutStopInfo != NULL && g_unk0099561c == 0 && g_unk00915eb0 != 0) {
+        CUTINFO_s::CUTSCENEMAPOVERLAY_s *overlay = CutStopInfo->map_overlays;
+        if (overlay != NULL) {
+            for (i32 i = 0; i < CutStopInfo->map_overlay_count; i++, overlay++) {
+                if (CutStopInfo->current_frame >= overlay->start_time && CutStopInfo->current_frame - FRAMETIME < overlay->start_time) {
+                    i32 start;
+                    i32 end;
+                    g_unk00ad33c0.SetMap(*(i32 *)WORLD->pad128);
+                    start = overlay->start_location;
+                    end = overlay->end_location;
+                    g_unk00ad33c0.start_location = g_unk00ad33c0.GetLocationId(start);
+                    g_unk00ad33c0.end_location = g_unk00ad33c0.GetLocationId(end);
+                    g_unk00ad33c0.FUN_00647ee0(overlay->end_time - overlay->start_time, overlay->max_alpha, g_unk00936d5c, 1);
+                }
+            }
+        }
+    }
+}
+
+struct CUT_LOAD_SUBTITLE { // size 0x28
+    i16 text_id;           // 0x00
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 alpha;
+    u8 alignment; // 0x06
+    u8 pad07;
+    f32 start_frame; // 0x08
+    f32 end_frame;
+    f32 x;
+    f32 y;
+    f32 x_scale;
+    f32 y_scale;
+    f32 max_width;
+    f32 fade_time; // 0x24
+};
+
+extern char **TTab;
+extern "C" void SmartTextEx(char *text, f32 x, f32 y, f32 z, f32 x_scale, f32 y_scale, f32 z_scale, u32 alignment, u8 red, u8 green,
+                            u8 blue, f32 max_width, i32 style, void *info, i32 a, i32 alpha);
+
+extern "C" void CutScene_DrawSubtitles(void) {
+    if (CutStopInfo == NULL) {
+        return;
+    }
+    CUT_LOAD_SUBTITLE *subtitle = (CUT_LOAD_SUBTITLE *)CutStopInfo->subtitle_data;
+    if (subtitle == NULL) {
+        return;
+    }
+    for (i32 i = 0; i < CutStopInfo->subtitle_count; ++i, ++subtitle) {
+        if (CutStopInfo->current_frame >= subtitle->start_frame && CutStopInfo->current_frame <= subtitle->end_frame) {
+            f32 alpha = 1.0f;
+            if (subtitle->fade_time > 0.0f) {
+                f32 fade = subtitle->start_frame + subtitle->fade_time;
+                if (CutStopInfo->current_frame < fade) {
+                    alpha = (CutStopInfo->current_frame - subtitle->start_frame) / (fade - subtitle->start_frame);
+                } else {
+                    fade = subtitle->end_frame - subtitle->fade_time;
+                    if (CutStopInfo->current_frame > fade) {
+                        alpha = 1.0f - (CutStopInfo->current_frame - fade) / (subtitle->end_frame - fade);
+                    }
+                }
+            }
+            SmartTextEx(TTab[subtitle->text_id], subtitle->x, subtitle->y, 1.0f, subtitle->x_scale, subtitle->y_scale, 1.0f,
+                        subtitle->alignment, subtitle->red, subtitle->green, subtitle->blue, subtitle->max_width, 1, NULL, 0,
+                        (i32)((f32)subtitle->alpha * alpha));
+        }
+    }
+}
+
+struct numtl_s;
+extern "C" numtl_s *ScreenFadeMtl;
+void NuRndrRect2di(i32 x, i32 y, i32 w, i32 h, u32 colour, void *material);
+
+// from lb1 gameapi/cutscene_unk.cpp
+void FUN_005fed50(CUTINFO_s *c) {
+    f32 value;
+
+    struct {
+        f32 time, r, g, b;
+    } f;
+
+    if (ScreenFadeMtl == NULL) {
+        return;
+    }
+    for (i32 i = 0; i < 2; i++) {
+        if (c->fade_type[i] == 0) {
+            if ((f.time = c->fades[i].time) >= 1.0f && (f.r = c->fades[i].r) >= 1.0f && (f.g = c->fades[i].g) >= 1.0f &&
+                (f.b = c->fades[i].b) >= 1.0f && f.r >= f.time && f.r <= f.g && f.b >= f.g) {
+                value = c->instance_frame;
+                if (value >= f.time && value <= f.b) {
+                    if (f.time < f.r && value < f.r) {
+                        value = (value - f.time) / (f.r - f.time);
+                        if (value == 0.0f) {
+                            return;
+                        }
+                    } else if (f.r < f.g && value < f.g) {
+                        value = 1.0f;
+                    } else if (f.b > f.g && f.b > value) {
+                        value = 1.0f - (value - f.g) / (f.b - f.g);
+                        if (value == 0.0f) {
+                            return;
+                        }
+                    } else {
+                        return;
+                    }
+                    NuRndrRect2di(0, 0, 0x2800, 0xe00, (u32)(value * 128.0) << 24, ScreenFadeMtl);
+                    return;
+                }
+            }
+        }
+    }
+}
+
+extern "C" LEVELDATA_s *Level_FindByName(char *name, i32 *index);
+extern i32 (*g_unk00ace964)(CUT_PLAYER_CLIP_CONFIG *clip);
+
+// from lb1 gameapi/cutscene_unk.cpp
+void CutScenePlayer_Configure(char *file, VARIPTR *buffer, VARIPTR *end, i16 *a4, i16 *a5, i16 *a6, i16 *a7, i16 *a8) {
+    NUFPAR *fp;
+    CUT_PLAYER_ACTIVE player;
+    CUT_PLAYER_CLIP_CONFIG *clip;
+    i32 level;
+
+    fp = NuFParCreate(file);
+    if (fp == NULL) {
+        CutSceneConfigMissing(file);
+        return;
+    }
+    buffer->addr = (buffer->addr + 3) & ~3U;
+    player.clips = (CUT_PLAYER_CLIP_CONFIG *)buffer->void_ptr;
+    player.active = NULL;
+    player.clip_count = 0;
+    player.clip_text = a4;
+    player.intro_text = a5;
+    player.midtro_text = a6;
+    player.outro_text = a7;
+    player.ending_text = a8;
+    while (NuFParGetLine(fp) != 0) {
+        if (!NuFParGetWord(fp) || NuStrICmp(fp->word_buf, "clip") != 0) {
+            continue;
+        }
+        clip = &player.clips[player.clip_count];
+        clip->level_id = -1;
+        clip->type = 0;
+        clip->name[0] = 0;
+        while (NuFParGetWord(fp) != 0) {
+            if (NuStrICmp(fp->word_buf, "in_level") == 0) {
+                if (NuFParGetWord(fp)) {
+                    if (Level_FindByName(fp->word_buf, &level) != NULL) {
+                        clip->level_id = (i16)level;
+                    } else {
+                        CutSceneConfigMissing(fp->word_buf);
+                    }
+                }
+            } else if (NuStrICmp(fp->word_buf, "name") == 0) {
+                if (NuFParGetWord(fp) && NuStrLen(fp->word_buf) < 64) {
+                    NuStrCpy(clip->name, fp->word_buf);
+                }
+            } else if (NuStrICmp(fp->word_buf, "intro") == 0) {
+                clip->type = 0;
+            } else if (NuStrICmp(fp->word_buf, "midtro") == 0) {
+                clip->type = 1;
+            } else if (NuStrICmp(fp->word_buf, "outro") == 0) {
+                clip->type = 2;
+            } else if (NuStrICmp(fp->word_buf, "ending") == 0) {
+                clip->type = 3;
+            }
+        }
+        if (clip->level_id != -1 && (g_unk00ace964 == NULL || g_unk00ace964(clip) != 0)) {
+            ++player.clip_count;
+        }
+    }
+    NuFParDestroy(fp);
+    if (player.clip_count > 0) {
+        buffer->void_ptr = player.clips + player.clip_count;
+        NuMemCpy(buffer->void_ptr, &player, sizeof(player));
+        CutScenePlayer = (CUT_PLAYER_ACTIVE *)buffer->void_ptr;
+        buffer->void_ptr = CutScenePlayer + 1;
+    } else {
+        CutSceneConfigMissing(file);
+    }
+}
+
 void CutSceneConfigMissing(void);
 struct WORLDINFO_s;
+
+static i32 g_unk00ace8c0;
+struct LEVELDATA_s;
+
+#include "lb1/legogame/leveldata_unk.h"
+#include "lb1/legogame/worldinfo_unk.h"
+#include "lb1/nu2api/nu3d/nuhgobj_unk.h"
+#include "lb1/gameapi/fade_unk.h"
+
+extern "C" i32 PcIsWindowsVistaOrLater(void);
+
+extern CutCharList *apicharsys;
+extern CutCharData *CDataList;
+extern CutPlayerObj *Player[8];
+
+void CutScene_EvalCharacter(instnugcutscene_s *owner, void *load, CutEvalCharacterInstance *instance, CUT_LOAD_CHARACTER *character,
+                            f32 frame);
+
+extern i32 g_unklb1x00acb798;
+extern i32 g_unklb1x00acb728;
+extern f32 g_unklb1x00aca83c;
+extern f32 g_unk00acc918;
+
+extern "C" void DebrisSetRenderGroup(i32 v);
+
+void PcSetFlag009d0cd0(u8 v);
+
+extern LEVELDATA *NewLData;
+
+// Starts with the FADEINFO_s handed to every fade.
+struct FadeSystem : FADEINFO_s {
+    void Init();
+    void Update();
+    void Draw();
+    void SetStage(char stage);
+    i32 AddFade(FadeBase *fade);
+    i32 SetFade(FADETYPE const &type, u32 frames);
+
+    FadeBase *fades[7]; // 0x14
+    i32 current;        // 0x30
+    i32 i34;            // 0x34
+};
+
+extern FadeSystem FadeSys;
+
+void CutScene_ResetCharacters(CutResetInstance *instance);
+
+void bgAckStreamCutScene_005fd950(void *param);
+
+void bgLoadStreamCutScene_005fd960(void *param);
+
+extern void *g_CutsceneValue_00ace960;
+
+// from saga-pc legoapi/cutscenes.cpp
+void CutScenePlayer_Reset(void) {
+    if (CutScenePlayer != NULL) {
+        CutScenePlayer->active = NULL;
+    }
+}
+
+void *CutScenePlayer_Active_005ff1e0(void) {
+    return g_CutsceneValue_00ace960;
+}
+
+i32 CutScenePlayer_GetId_005ff1f0(void) {
+    char *p = (char *)g_CutsceneValue_00ace960;
+    if (p) {
+        return *(u16 *)(p + 8);
+    }
+    return 0;
+}
+
+// from saga-pc legoapi/cutscenes.cpp
+void *CutScenePlayer_Active(void) {
+    return CutScenePlayer != NULL ? CutScenePlayer->active : NULL;
+}
+
+struct EDATA_s {
+    i16 name_id; // 0x00
+    i16 text_id; // 0x02
+    u8 pad4[0x1c - 0x04];
+};
+
+extern "C" AREADATA_s *ADataList;
+extern "C" EDATA_s *EDataList;
+extern "C" AREASAVE_s *Game_AreaSave;
+extern "C" i32 Episode_IsComplete(EDATA_s *episode, i32 *count);
+
+// from lb1 gameapi/cutscene_unk.cpp
+i32 FUN_005ff220(i32 index) {
+    if (CutScenePlayer != NULL && index >= 0 && index < CutScenePlayer->clip_count) {
+        i32 area = LDataList[CutScenePlayer->clips[index].level_id].area_index;
+        if (area != -1) {
+            if (ADataList[area].flags & 2) {
+                i32 episode = (i8)ADataList[area].episode_index;
+                if (episode != -1 && Episode_IsComplete(&EDataList[episode], NULL) != 0) {
+                    return 2;
+                }
+            } else if (Game_AreaSave != NULL && Game_AreaSave[area].area_complete != 0) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+void FUN_005f1d80(LEVELDATA_s *level, i32 b, i32 c, i32 d);
+extern "C" i32 NextArea_FreePlay;
+extern "C" i32 FreePlay;
+
+// from lb1 gameapi/cutscene_unk.cpp
+i32 FUN_005ff2e0(i32 index) {
+    if (CutScenePlayer != NULL && index >= 0 && index < CutScenePlayer->clip_count) {
+        FADETYPE type;
+        FUN_005f1d80(&LDataList[CutScenePlayer->clips[index].level_id], -1, -1, 1);
+        CUT_PLAYER_ACTIVE *player = CutScenePlayer;
+        player->active = &player->clips[index];
+        player->b0a = 1;
+        type.type = 6;
+        FadeSys.SetFade(type, 2);
+        NextArea_FreePlay = 0;
+        FreePlay = 0;
+        return 1;
+    }
+    return 0;
+}
+
+#include <stdio.h>
+extern i16 *g_unk00a9028c;
+
+// from lb1 gameapi/cutscene_unk.cpp
+void CutScenePlayer_GetText(i32 id, char *title, char *subtitle, i32 mode) {
+    if (CutScenePlayer == NULL) {
+        if (title != NULL) {
+            NuStrCpy(title, "?");
+        }
+        if (subtitle != NULL) {
+            NuStrCpy(subtitle, "?");
+        }
+        return;
+    }
+    if (title != NULL) {
+        i16 *text = CutScenePlayer->clip_text;
+        if (text != NULL) {
+            sprintf(title, TTab[*text], id + 1);
+        } else {
+            sprintf(title, "Clip %i", id + 1);
+        }
+        if (mode != 0) {
+            switch (CutScenePlayer->clips[id].type) {
+                case 0:
+                    if (CutScenePlayer->intro_text != NULL) {
+                        NuStrCat(title, " - ");
+                        NuStrCat(title, TTab[*CutScenePlayer->intro_text]);
+                    }
+                    break;
+                case 1:
+                    if (CutScenePlayer->midtro_text != NULL) {
+                        NuStrCat(title, " - ");
+                        NuStrCat(title, TTab[*CutScenePlayer->midtro_text]);
+                    }
+                    break;
+                case 2:
+                    if (CutScenePlayer->outro_text != NULL) {
+                        NuStrCat(title, " - ");
+                        NuStrCat(title, TTab[*CutScenePlayer->outro_text]);
+                    }
+                    break;
+                case 3:
+                    if (CutScenePlayer->ending_text != NULL) {
+                        NuStrCat(title, " - ");
+                        NuStrCat(title, TTab[*CutScenePlayer->ending_text]);
+                    }
+                    break;
+            }
+        }
+    }
+    if (subtitle != NULL) {
+        LEVELDATA *level = &LDataList[CutScenePlayer->clips[id].level_id];
+        i32 area = LDataList[CutScenePlayer->clips[id].level_id].area_index;
+        if (area != -1) {
+            if (ADataList[area].flags & 2) {
+                i32 episode = level->dfs_mode;
+                if (episode != -1) {
+                    i32 text = EDataList[episode].text_id;
+                    if (text != 0 && (g_unk00a9028c == NULL || text != *g_unk00a9028c) && TTab[text] != NULL) {
+                        NuStrCpy(subtitle, TTab[text]);
+                        return;
+                    }
+                }
+            } else {
+                i32 text = ADataList[area].name_id;
+                if (text != -1 && (g_unk00a9028c == NULL || text != *g_unk00a9028c) && TTab[text] != NULL) {
+                    NuStrCpy(subtitle, TTab[text]);
+                    return;
+                }
+            }
+        }
+        NuStrCpy(subtitle, level->name);
+    }
+}
+
+// TCS layout, from saga-pc legoapi/text_tables.h
+typedef struct CUT_PLAYER_INST_ANIM {
+    u8 unknown_00[0x4c];
+    f32 time;
+    u32 flags;
+} CUT_PLAYER_INST_ANIM;
+
+extern "C" nuinstanim_s *NuSpecialGetInstAnim(nuhspecial_s *sp);
+
+extern "C" f32 NuSpecialGetAnimEndFrame(nuhspecial_s *special);
+
+extern "C" void NuSpecialSetVisibility(void *special_ptr, int visible);
+
+// from saga-pc legoapi/cutscenes.cpp
+void CutScenePlayer_SetObjects(CUTINFO *owner) {
+    // MATCH-EXCEPTION: owner->state_entries at each use; a local copy lets VC8
+    // pack the end frame into the dead parameter slot.
+    i32 i;
+    if (CutScenePlayer == NULL || CutScenePlayer->active == NULL) {
+        return;
+    }
+    if (owner->state_entries == NULL) {
+        return;
+    }
+    for (i = 0; i < owner->state_count; ++i) {
+        u8 flags = owner->state_entries[i].flags;
+        if ((flags & 1) != 0) {
+            NuSpecialSetVisibility(&owner->state_entries[i].special, 1);
+        } else if ((flags & 2) != 0) {
+            NuSpecialSetVisibility(&owner->state_entries[i].special, 0);
+        } else if ((flags & 4) != 0) {
+            f32 time = NuSpecialGetAnimEndFrame(&owner->state_entries[i].special);
+            CUT_PLAYER_INST_ANIM *animation = (CUT_PLAYER_INST_ANIM *)NuSpecialGetInstAnim(&owner->state_entries[i].special);
+            if (animation != NULL) {
+                animation->flags |= 1;
+                animation->time = time;
+            }
+        }
+    }
+}
+
+struct CutLCWorld {
+    u8 gap0[0x104 - 0x0];
+    u32 buffptr;
+    void *buffend;
+    u8 gap10c[0x531c - 0x10c];
+    void *entries;
+    i32 entry_count;
+};
+
+struct CutLCListEntry {
+    i16 id;
+    i16 pad;
+};
+
+struct CutLCEntry { // size 0x6c
+    i16 id;         // 0x00
+    u8 flags;       // 0x02
+    u8 pad3;
+    void *obj; // 0x04
+    u32 z8, zc, z10;
+    void *poi[20]; // 0x14
+    u32 size;      // 0x64
+    u32 z68;
+};
+
+extern "C" i32 CharIDFromName(char *name);
+i32 InModelList(APICHARACTERMODELLIST_s *list, i32 id, i32 *out_index);
+NUHGOBJ_EVAL *NuGHGRead(char *path, variptr_u *buf_, variptr_u end);
+NUHGOBJ_POI *NuHGobjGetPOI(NUHGOBJ_EVAL *object, u8 index);
+extern "C" void PCByteCopy(void *destination, const void *source, u32 count);
+
+// from lb1 gameapi/cutscene_unk.cpp
+void CutScenes_LoadLevelCharacters(WORLDINFO_s *w, char *buffer, i32 *abort) {
+    CutLCWorld *world = (CutLCWorld *)w;
+    CutLCListEntry list[17];
+    CutLCEntry entries[16];
+    char path[0x80];
+    i32 id = 0;
+    NUFPAR *fp;
+    i32 count;
+    CutLCEntry *entry;
+    world->entries = NULL;
+    world->entry_count = 0;
+    fp = NuFParCreateMem("cutscenechars", buffer, 0xffff);
+    if (fp == NULL) {
+        return;
+    }
+    count = 0;
+    list[0].id = -1;
+    entry = entries;
+    while (NuFParGetLine(fp) != 0) {
+        if (abort != NULL && *abort != 0) {
+            break;
+        }
+        if (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "cutscene_character") == 0 && NuFParGetWord(fp) != 0) {
+            id = CharIDFromName(fp->word_buf);
+            if (id != -1 && APICharacterLoaded(id) == 0 && InModelList((APICHARACTERMODELLIST_s *)list, id, NULL) == 0 &&
+                (InStory() != 0 || (NuFParGetWord(fp) != 0 && NuStrICmp(fp->word_buf, "always_load") == 0))) {
+                u32 start;
+                NuStrCpy(path, "chars\\");
+                NuStrCat(path, ((CutCharData *)CDataList)[id].dir);
+                NuStrCat(path, "\\");
+                NuStrCat(path, ((CutCharData *)CDataList)[id].name);
+                NuStrCat(path, ".ghg");
+                start = world->buffptr;
+                world->buffptr = (start + 3) & ~3U;
+                entry->obj = ((void *(*)(char *, u32 *, void *))NuGHGRead)(path, &world->buffptr, world->buffend);
+                if (entry->obj != NULL) {
+                    entry->flags &= 0xfe;
+                    entry->id = (i16)id;
+                    entry->z8 = 0;
+                    entry->zc = 0;
+                    entry->z10 = 0;
+                    entry->size = world->buffptr - start;
+                    entry->z68 = 0;
+                    for (i32 i = 0; i < 20; i++) {
+                        entry->poi[i] = NuHGobjGetPOI((NUHGOBJ_EVAL *)entry->obj, (u8)i);
+                    }
+                    list[count].id = (i16)id;
+                    count++;
+                    entry++;
+                    list[count].id = -1;
+                }
+            }
+        }
+    }
+    NuFParDestroy(fp);
+    world->buffptr = (world->buffptr + 3) & ~3U;
+    world->entries = (void *)world->buffptr;
+    if ((world->entry_count = count) > 0) {
+        u32 size = count * sizeof(CutLCEntry);
+        PCByteCopy(world->entries, entries, size);
+        world->buffptr += size;
+    }
+}
+
+struct CutsceneEntry_s {
+    i16 id; // 0x0
+    i16 pad2;
+    void *ptr;
+    char pad8[0x64];
+};
+
+struct CutsceneOwner_s {
+    u8 pad0[0x531c - 0x0];
+    CutsceneEntry_s *entries;
+    i32 count;
+};
+
+void NuHGobjDestroy(void *p);
+
+// from lb1 gameapi/cutscene_unk.cpp
+void FUN_005ff8f0(CutsceneOwner_s *o) {
+    for (i32 i = 0; i < o->count; i++) {
+        NuHGobjDestroy(o->entries[i].ptr);
+    }
+}
+
+extern void (*g_unklb1x00acb7c4)(CUTINFO *);
+extern "C" f32 CutBorderScale;
+extern i32 g_unk00936d8c;
+extern i32 g_unk00ace8ec;
+extern i32 g_unk00ae05dc;
+static i32 g_unk00ace8e8;
+extern i32 g_unk00ace908;
+
+void Panel_Clear(void);
+
+void PauseGameAudio(i32 ignored);
+
+void SetLinkedCutSceneMusic(void *context, i32 state);
+
+extern "C" void GameFog_Reset(void);
+
+void Unk_006a6100(struct instnugcutscene_s *p);
+
+void instNuGCutSceneStart(struct instnugcutscene_s *instance);
+
+void instNuGCutScenePause(struct instnugcutscene_s *cutscene, i32 paused);
+
+static i32 CutScene_Start(CutWorld *world, CUTINFO *cut) {
+    if (cut == NULL || cut->instance == NULL || CutScenePlayOncePrivate(world, cut) != 0) {
+        return 0;
+    }
+    Unk_006a6100(cut->instance);
+    if (g_unklb1x00acb7c4 != NULL) {
+        g_unklb1x00acb7c4(cut);
+    }
+    if (CutScenePlayer != NULL && CutScenePlayer->active != NULL) {
+        CutScenePlayer_SetObjects(cut);
+    }
+    f32 rate = cut->frames_per_second * FRAMETIME;
+    cut->instance->rate = rate;
+    instNuGCutSceneStart(cut->instance);
+    if ((cut->flags & 0x200) != 0) {
+        cut->instance->flags88 |= 8;
+    } else {
+        cut->instance->flags88 &= ~8;
+    }
+    cut->end_flags &= ~4;
+    cut->previous_frame = 0.0f;
+    cut->current_frame = 0.0f;
+    if (cut->music_handle != -1) {
+        if (!music_man.SelectTrackByHandle(16, cut->music_handle)) {
+            CutSceneConfigMissing((char *)cut->music_handle);
+        }
+        i32 status = music_man.PlayTrack(16, 0);
+        if (!PcIsWindowsVistaOrLater()) {
+            music_man.PauseTrack(16);
+        }
+        g_unk00936d8c = g_unk00ae05dc;
+        if (status != 1) {
+            CutSceneConfigMissing((char *)status);
+        }
+        cut->instance->rate = 0.0f;
+        if ((cut->flags & 1) != 0 && status == 1) {
+            g_unk00ace8ec = 1;
+            PauseGameAudio(0);
+            g_unk00ace8c0 = 1;
+        } else {
+            g_unk00ace8c0 = 0;
+        }
+    } else {
+        PauseGameAudio(0);
+        SetLinkedCutSceneMusic(cut->instance, cut->linked_audio != 0 ? 13 : 11);
+        rate = cut->frames_per_second * FRAMETIME;
+        cut->instance->rate = rate;
+        if ((cut->flags & 1) == 0) {
+            return 1;
+        }
+        g_unk00ace8ec = 0;
+        g_unk00ace8c0 = 0;
+    }
+    if ((cut->flags & 1) == 0) {
+        return 1;
+    }
+    Panel_Clear();
+    i32 i;
+    for (g_unk00ace8e8 = i = 0; i < world->cutscene_sys->count; ++i) {
+        if ((world->cutscene_sys->records[i]->instance->flags88 & 2) != 0) {
+            if (world->cutscene_sys->records[i] != cut && world->cutscene_sys->records[i]->instance != NULL &&
+                (world->cutscene_sys->records[i]->flags & 1) != 0) {
+                world->cutscene_sys->records[i]->instance->rate = 0.0f;
+                instNuGCutSceneStop(world->cutscene_sys->records[i]->instance);
+            } else {
+                world->cutscene_sys->records[i]->instance->rate = 0.0f;
+                instNuGCutScenePause(world->cutscene_sys->records[i]->instance, 1);
+            }
+        }
+    }
+    SetStopCutFlags(cut);
+    CutBorderScale = 1.0f;
+    g_unk00ace910 = 1;
+    g_unk00ace908 = 0;
+    GameFog_Reset();
+    CutSceneResetTextureAnimationsPrivate(cut);
+    return 1;
+}
+
+void CutScenes_Start(CutWorld *world) {
+    for (i32 i = 0; i < g_unk00ace914; ++i) {
+        CutScene_Start(world, (CUTINFO *)g_unk00ace8a0[i]);
+    }
+    g_unk00ace914 = 0;
+}
+
+struct LEVELPROGRESS_s {
+    u8 pad0[0x2800];
+    u8 flags; // 0x2800
+};
+
+extern "C" i32 reset_restart;
+extern CUTINFO *(*g_unk00ace934)(WORLDINFO_s *world);
+
+// from lb1 gameapi/cutscene_unk.cpp
+void CutScenes_Reset(WORLDINFO_s *world) {
+    CutSceneRebindPlayerCharactersPrivate((CutRbSys *)world->cutscene_sys);
+    CutBorderScale = 0.0f;
+    CutStopInfo = NULL;
+    g_unk00ace8ec = 0;
+    g_unk00ace8c0 = 0;
+    if (world->cutscene_sys != NULL && reset_restart != 0 &&
+        ((world->current_level->flags & 0xe0) != 0 || world->level_progress == NULL || (world->level_progress->flags & 2) == 0)) {
+        CUTINFO *cut = NULL;
+        if (CutScenePlayer != NULL) {
+            CUT_PLAYER_CLIP_CONFIG *clip = CutScenePlayer->active;
+            if (clip != NULL && ((CUTSYS *)world->cutscene_sys)->count > 0) {
+                if (clip->name[0] != 0) {
+                    cut = CutScene_Find((CUTSYS *)world->cutscene_sys, clip->name);
+                }
+                if (cut == NULL) {
+                    cut = ((CUTSYS *)world->cutscene_sys)->records[0];
+                }
+            }
+        }
+        if (cut == NULL && g_unk00ace934 != NULL) {
+            cut = g_unk00ace934(world);
+        }
+        if (cut == NULL) {
+            for (i32 i = 0; cut == NULL && i < ((CUTSYS *)world->cutscene_sys)->count;) {
+                if ((((CUTSYS *)world->cutscene_sys)->records[i]->flags & 0x1000) != 0) {
+                    cut = ((CUTSYS *)world->cutscene_sys)->records[i];
+                } else {
+                    i++;
+                }
+            }
+        }
+        if (cut != NULL && CutScene_Start((CutWorld *)world, cut) != 0) {
+            CutBorderScale = 1.0f;
+        }
+    }
+    g_unk00ace914 = 0;
+    g_unk00ace908 = 0;
+}
+
+struct Unk61d8d0Table {
+    char *entries;
+    char *cur;
+    u16 count;
+    u8 padA;
+};
+
+extern i32 CutInstEndCount;
+void FUN_006a8240(struct CutEndInst_s *inst);
+extern f32 g_unk00ad3758;
+extern i32 g_unk00ad33f0;
+extern void *g_unk00ace8d0[4];
+extern i32 g_unk00ace890;
+void GameCam_Reset(GAMECAMERA_s *cam);
+extern GAMECAMERA_s *GameCam;
+
+// from lb1 gameapi/cutscene_unk.cpp
+void FUN_005ffd50() {
+    if ((*(Unk61d8d0Table **)&CutScenePlayer) != NULL && (*(Unk61d8d0Table **)&CutScenePlayer)->cur != NULL && NewLData != 0 &&
+        (NewLData->flags & 0x1000000)) {
+        FADETYPE type;
+        g_unk00ad3758 = 0.0f;
+        g_unk00ad33f0 = 0;
+        type.type = 6;
+        FadeSys.SetFade(type, 2);
+        FadeSys.i34 = 1;
+        return;
+    }
+    if (CutInstEndCount > 0) {
+        for (i32 i = 0; i < CutInstEndCount; i++) {
+            FUN_006a8240((struct CutEndInst_s *)g_unk00ace8d0[i]);
+            if (i == g_unk00ace890) {
+                CUTSTOPGAME = 0;
+                (*(void **)&g_unk00ace880) = NULL;
+                GameCam_Reset(GameCam);
+                PcSetFlag009d0cd0(0);
+            }
+        }
+    }
+}

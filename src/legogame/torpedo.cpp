@@ -8,8 +8,7 @@
 #include "legoapi/render/fx.h"
 #include "legogame/batman_gameai.h"
 #include "nu2api/nuanimation_gen.h"
-#include "nu2api/numath/nufloat.h"
-#include "nu2api/numath/nutrig.h"
+#include "lb1/nu2api/numath/nuinline_unk.h"
 #include "nu2api/numath/nuvec.h"
 #include <string.h>
 #include "nu2api/nucore/nuvuvec.h"
@@ -24,18 +23,16 @@
 #include "legoapi/menus/core/hint.h"
 #include "legoapi/lib/hub.h"
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
+#include "legoapi/core/input/gamepads.h"
+#include "legoapi/core/input/qrand.h"
+#include "legoapi/menus/core/gamemessage.h"
+#include "legoapi/core/config/cheat.h"
+#include "legoapi/gizmo/object/giztorpedo.h"
+#include "legoapi/items/collect/bolts.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 f32 TorpedoStealTime = 2.0f;
 f32 TorpedoStealDistance = 2.0f;
-
-/* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
-static f32 TorpedoFabs(f32 f) {
-    f32 rv;
-
-    *(i32 *)&rv = *(i32 *)&f & 0x7fffffff;
-    return rv;
-}
 
 extern "C" f32 TorpedoRatio(f32 numerator, f32 denominator) {
     if (numerator != 0.0f && denominator != 0.0f) {
@@ -44,33 +41,73 @@ extern "C" f32 TorpedoRatio(f32 numerator, f32 denominator) {
     return 0.0f;
 }
 
-/* NuASin polynomial; this unit carries its own instance. */
-extern "C" i16 TorpedoArcSine(f32 sin) {
-    f32 abs;
-    f32 sqrt;
-    f32 reduced;
-    f32 upper_sign;
-    f32 sign;
-    f32 base;
+void AddPickups(i32 coins, i32 hearts, i32 torpedoes, i32 powerups, nuvec_s *position, nuvec_s *direction, f32 unused, i32 player_id,
+                f32 speed, f32 lifetime, GameObject_s *owner, i32 random_types, i32 panel);
+extern "C" void GameCam_Judder(GAMECAMERA *camera, f32 amount, i32 axis, NUVEC *position);
+extern "C" GAMECAMERA *GameCam;
+void FUN_006697e0(numtx_s *m, i32 *a);
 
-    abs = TorpedoFabs(sin);
-    sqrt = NuFsqrt(1.0f - sin * sin);
+static void FUN_00500cd0(numtx_s *m, i32 x, i32 y) {
+    i32 angles[3];
 
-    reduced = MIN(sqrt, abs);
+    angles[0] = x;
+    angles[1] = y;
+    FUN_006697e0(m, angles);
+}
 
-    upper_sign = MAX(MIN((abs - 0.70710677f) * 3.40282e+38f, 1.0f), -1.0f);
+void Unk_InlineUser_00500d00(f32 *dst, f32 *src) {
+    NuVec4Copy(dst, src);
+}
 
-    sign = MIN(sin * 3.40282e+38f, 1.0f);
-    sign = MAX(sign, -1.0f);
+static TORPEDOPACKET TorpedoPackets[16] = {0};
 
-    base = upper_sign * sign + sign;
+extern "C" void InitTorpedoPackets(void) {
+    memset(TorpedoPackets, 0, sizeof(TorpedoPackets));
+}
 
-    return (NEG_3_OVER_40 * POW2(upper_sign * sign * reduced) * POW3(upper_sign * sign * reduced) +
-            (base * 0.785398f + (-1.0f * (upper_sign * sign * reduced)) +
-             NEG_1_OVER_6 * (upper_sign * sign * reduced) * POW2(upper_sign * sign * reduced)) +
-            NEG_5_OVER_112 * POW3(upper_sign * sign * reduced) * POW4(upper_sign * sign * reduced) +
-            NEG_35_OVER_1152 * POW4(upper_sign * sign * reduced) * POW5(upper_sign * sign * reduced)) *
-           10430.4f;
+extern "C" TORPEDOPACKET *GetTorpedoPacket(void) {
+    i32 index;
+    for (index = 0; index < 16; ++index) {
+        if ((TorpedoPackets[index].flags & 1) == 0) {
+            TorpedoPackets[index].flags |= 1;
+            return &TorpedoPackets[index];
+        }
+    }
+    return NULL;
+}
+
+extern "C" void FreeTorpedoPacket(TORPEDOPACKET **packet) {
+    i32 index;
+    if (packet == NULL || *packet == NULL) {
+        return;
+    }
+    for (index = 0; index < 16; ++index) {
+        if (*packet == &TorpedoPackets[index] && (TorpedoPackets[index].flags & 1) != 0) {
+            memset(&TorpedoPackets[index], 0, sizeof(TorpedoPackets[index]));
+            *packet = NULL;
+            return;
+        }
+    }
+}
+
+void DropTorpedoPickups(TORPEDOPACKET *packet, i32 count) {
+    i32 index;
+    if (packet == NULL || count == 0) {
+        return;
+    }
+    if (count > packet->count) {
+        count = packet->count;
+    } else if (count < 0) {
+        return;
+    }
+    for (index = 1; index <= count; ++index) {
+        AddPickups(0, 0, 1, 0, &packet->pickup_positions[packet->count - index], &v010, 5.0f, -1, 1.0f, 2000000.0f, NULL, 1, 0);
+    }
+    packet->count = (u8)(packet->count - count);
+}
+
+i32 Unk_00501120(void) {
+    return 3;
 }
 
 static NUVEC *GetTorpTargetPositionAndRadius(void *target, u8 target_type, f32 *radius) {
@@ -96,8 +133,8 @@ static NUVEC *GetTorpTargetPositionAndRadius(void *target, u8 target_type, f32 *
     return NULL;
 }
 
-static i16 TorpedoACos(f32 cos) {
-    return 0x4000 - TorpedoArcSine(cos);
+static i16 NuACos(f32 cos) {
+    return 0x4000 - NuASin(cos);
 }
 
 static void TorpedoHitDispatch(void *target, NUVEC *position, i32 player, u8 target_type) {
@@ -213,152 +250,144 @@ void Torpedo_UpdatePickups(GAMEOBJECT *object) {
     }
 }
 
-struct TORPEDOPACKET_s {
-    u8 count;
-    u8 flags;
-    u8 ricochet_count;
-    u8 pickup_state;
+extern struct AREADATA_s *g_unk009c3c28;
+
+// from lb1 batman/unk_004fbc90.cpp
+void *FUN_00501820(WORLDINFO *world, NUVEC *position, f32 range, u8 *target_type) {
+    void *result;
+    u8 type;
+    f32 best;
+    f32 distance;
+    NUVEC delta;
+    i32 i;
+    if (world->gizmo_blowup_count == 0) {
+        return NULL;
+    }
+    result = NULL;
+    type = TORPEDO_TARGET_BLOWUP;
+    best = range;
+    for (i = 0; i < world->gizmo_blowup_count; i++) {
+        GIZMOBLOWUP *blowup = &world->gizmo_blowups[i];
+        if ((blowup->status_flags & 0x4000) != 0 && (blowup->status_flags & 0x8000) != 0 && (blowup->status_flags & 1) == 0 &&
+            (blowup->status_flags & 0x800000) != 0 && (blowup->draw_flags & 0x1000000) != 0) {
+            distance = NuVecDistSqr(&blowup->mid_position, position, &delta);
+            if (distance < best) {
+                best = distance;
+                result = blowup;
+                type = TORPEDO_TARGET_BLOWUP;
+            }
+        }
+    }
+    if (WORLD->area != NULL && WORLD->area == (area_data_s *)g_unk009c3c28 && world->giz_turret_sys != NULL) {
+        GIZTURRET_s *turret = world->giz_turret_sys->turrets;
+        for (i = 0; i < world->giz_turret_sys->count; i++, turret++) {
+            if ((turret->flags & 4) != 0 && (turret->flags & 2) != 0 && (turret->flags & 0x30) == 0 && turret->primary_anim_obj != NULL) {
+                NUVEC *draw_position = NuSpecialGetDrawPos(&turret->primary_anim_obj->special);
+                if (draw_position != NULL) {
+                    distance = NuVecDistSqr(draw_position, position, &delta);
+                    if (distance < best) {
+                        best = distance;
+                        result = turret;
+                        type = TORPEDO_TARGET_TURRET;
+                    }
+                }
+            }
+        }
+    }
+    if (WORLD->area != NULL && WORLD->area == (area_data_s *)g_unk009c3c28 && world->giz_obstacle_sys != NULL) {
+        for (i = 0; i < world->giz_obstacle_sys->active_gizmo_count; i++) {
+            GIZOBSTACLE *obstacle = world->giz_obstacle_sys->active_gizmos[i]->obstacle;
+            if ((obstacle->runtime_flags & 2) != 0 && (obstacle->runtime_flags & 1) != 0 && (obstacle->runtime_flags & 0x40000) == 0) {
+                distance = NuVecDistSqr(&obstacle->evaluated_position, position, &delta);
+                if (distance < best) {
+                    best = distance;
+                    result = obstacle;
+                    type = TORPEDO_TARGET_OBSTACLE;
+                }
+            }
+        }
+    }
+    if (result != NULL) {
+        if (target_type != NULL) {
+            *target_type = type;
+        }
+        return result;
+    }
+    return NULL;
+}
+
+// from lb1 batman/unk_004fbc90.cpp
+void HomeNearestTorpTarget(BOLT *bolt, TORPEDOPACKET *packet) {
+    BOLTTYPE_s *type = BoltType_FindByID(0xf, WORLD);
+    void *target;
     u8 target_type;
-    u8 pad5[0x8 - 0x5];
-    f32 pickup_timer;
-    f32 ricochet_time;
-    f32 steal_timer;
-    u32 pickup_data[5];
-    u8 pad28[0x58 - 0x28];
-    u32 pickup_flags[5];
-    nuvec_s pickup_positions[5];
-    nuvec_s ricochet_position;
+    NUVEC delta;
+    NUMTX matrix;
+    u16 target_x;
+    u16 target_y;
+    u16 current_x;
+    u16 current_y;
+    f32 range;
+    f32 seek;
+    f32 height;
+    NUVEC *target_position = NULL;
 
-    union {
-        void *target;
-        struct GIZMOBLOWUP *target_blowup;
-        struct GIZTURRET_s *target_turret;
-        struct gizobstacle_s *target_obstacle;
-    };
-};
-
-struct TorpBoltOwner {
-    u8 gap0[0x80 - 0x0];
-    NUVEC position;
-    u8 gap8c[0x1dc - 0x8c];
-    f32 bounds_radius;
-    u8 gap1e0[0x24c - 0x1e0];
-    i8 player_index;
-    u8 gap24d[0x964 - 0x24d];
-    f32 f964;
-    u8 gap968[0x1134 - 0x968];
-    TORPEDOPACKET_s *packet;
-};
-
-struct TorpBolt {
-    u8 gap0[0x4 - 0x0];
-    TorpBoltOwner *owner;
-    f32 orientation[16];
-    u8 gap48[0x88 - 0x48];
-    NUVEC position;
-    u8 gap94[0xa0 - 0x94];
-    NUVEC velocity;
-    NUVEC direction;
-    u8 gapb8[0xc8 - 0xb8];
-    f32 time;
-    f32 speed;
-    f32 lifetime;
-    u8 gapd4[0xd8 - 0xd4];
-    f32 collision_radius;
-    u8 gapdc[0xf0 - 0xdc];
-    i32 target_arg;
-    u32 target_mask;
-    u8 gapf8[0x118 - 0xf8];
-    NUVEC bounds_min;
-    NUVEC bounds_max;
-};
-
-struct TorpBoltType {
-    char pad0[0x14];
-    f32 lifetime; // 0x14
-};
-
-struct BoltTypeKw_s {
-    char name[16];
-    f32 speed;
-    f32 duration;
-    f32 gravity;
-    f32 radius;
-    f32 scale;
-    f32 scaletime;
-    u8 pad28[0x58 - 0x28];
-    i16 debris_shoot;
-    i16 debris_hit[3];
-    u8 pad60[0x62 - 0x60];
-    i16 debris_moving[2];
-    u16 debris_moving_count[2];
-    i16 part_hit;
-    u8 damage;
-    i8 reflect_type;
-    u8 pad6e[0x70 - 0x6e];
-    i32 rand_angle;
-    void (*fn[5])(struct bolt_s *);
-    u8 pad88[0x90 - 0x88];
-    u64 flags;
-    i16 sfx_shoot;
-    i16 sfx_hit;
-    nuhspecial_s obj;
-    nuhspecial_s glow_obj;
-    nuhspecial_s ref_obj;
-    nuhspecial_s ref_glow_obj;
-    nuhspecial_s shadow_obj;
-};
-struct BTWorld_s;
-struct BoltTypeKw_s *BoltType_FindByName(char *name, struct BTWorld_s *world);
-
-// 0x13c-byte entries of the list at world+0x47cc
-struct Unk004fcca0Anim {
-    char pad0[0x1c];
-    char *f1c; // 0x1c, special at +4
-    char pad20[0x108 - 0x20];
-    u32 f108; // 0x108
-    char pad10c[0x13a - 0x10c];
-    u16 f13a; // 0x13a
-};
-
-struct Unk004fcca0AnimList {
-    Unk004fcca0Anim *items; // 0x00
-    char pad4[4];
-    u16 count; // 0x08
-};
-
-struct Unk004fcca0Ent {
-    u8 pad0[0x58 - 0x0];
-    f32 pos[3];
-    u8 pad64[0xa0 - 0x64];
-    u32 fa0;
-    u32 fa4;
-    u8 pada8[0x126 - 0xa8];
-    u16 f126;
-    u8 pad128[0x12c - 0x128];
-};
-
-struct Unk004fcca0World {
-    u8 gap0[0x12c - 0x0];
-    u32 f12c;
-    u8 gap130[0x47cc - 0x130];
-    Unk004fcca0AnimList *anims;
-    u8 gap47d0[0x51b8 - 0x47d0];
-    i32 count;
-    u8 pad51bc[0x51c0 - 0x51bc];
-    Unk004fcca0Ent *list;
-};
-
-void *Unk_004fcca0(Unk004fcca0World *world, nuvec_s *pos, f32 radius, u8 *out_type, u64 mask, GameObject_s *self);
-void FindAnglesXY(nuvec_s *direction, u16 *x_rotation, u16 *y_rotation);
-u16 SeekRot(u16 current, u16 target, f32 rate);
-void FUN_006921e0(numtx_s *m, i32 *a);
-float SeekLinearF(float current, float target, float step);
-extern f32 g_unk009450dc;
-
-void HomeNearestTorpTarget(TorpBolt *bolt, TORPEDOPACKET_s *packet);
-
-void HomeNearestTorpTarget(BOLT *bolt, TORPEDOPACKET *packet);
+    if (bolt == NULL || packet == NULL || (packet->flags & 8) != 0) {
+        return;
+    }
+    range = (bolt->lifetime - bolt->time) * bolt->speed;
+    if (packet->target != NULL) {
+        target = packet->target;
+        target_type = packet->target_type;
+    } else {
+        target = FUN_00501820(WORLD, &bolt->position, range * range, &target_type);
+    }
+    if (target != NULL) {
+        switch (target_type) {
+            case TORPEDO_TARGET_BLOWUP:
+                target_position = &((GIZMOBLOWUP *)target)->mid_position;
+                break;
+            case TORPEDO_TARGET_TURRET:
+                target_position = NuSpecialGetDrawPos(&((GIZTURRET_s *)target)->primary_anim_obj->special);
+                break;
+            case TORPEDO_TARGET_OBSTACLE:
+                target_position = &((GIZOBSTACLE *)target)->evaluated_position;
+                break;
+        }
+        if (target_position != NULL) {
+            NuVecSub(&delta, target_position, &bolt->position);
+        }
+        height = (f32)(delta.y + (f64)0.1f);
+        delta.y = 0.0f;
+        f32 travel_time = (f32)(NuVecMag(&delta) / bolt->speed + (f64)0.05f);
+        if (bolt->time == 0.0f) {
+            bolt->velocity.y = (f32)(bolt->velocity.y + 6.0);
+        } else if ((packet->flags & 0x10) == 0) {
+            FindAnglesXY(&bolt->velocity, &current_x, &current_y);
+            bolt->velocity.x = 0.0f;
+            bolt->velocity.y = 0.0f;
+            bolt->velocity.z = bolt->speed;
+            delta.y = height;
+            NuVecNorm(&delta, &delta);
+            FindAnglesXY(&delta, &target_x, &target_y);
+            seek = (f32)((NuCosApprox((i32)(bolt->time / type->lifetime * 16384.0 + 32768.0)) + 1.0) * 15.0);
+            target_x = SeekRot(current_x, target_x, seek);
+            target_y = SeekRot(current_y, target_y, seek);
+            NuMtxSetIdentity(&matrix);
+            FUN_00500cd0(&matrix, target_x, target_y);
+            NuVecMtxRotate(&bolt->velocity, &bolt->velocity, &matrix);
+            NuVecNorm(&bolt->direction, &bolt->velocity);
+            f64 lifetime = (f64)bolt->time + (f64)travel_time;
+            if (bolt->lifetime < lifetime && (packet->flags & 8) == 0) {
+                bolt->lifetime = (f32)lifetime;
+            }
+        }
+        packet->flags |= 4;
+        packet->target = target;
+    } else if (bolt->time == 0.0f) {
+        bolt->velocity.y = (f32)(bolt->velocity.y + 6.0);
+    }
+}
 
 void Torpedo_InitRicochet(BOLT *bolt, NUVEC *position) {
     if (bolt != NULL && bolt->owner != NULL && bolt->owner->player.torpedo != NULL) {
@@ -397,7 +426,7 @@ void Torpedo_Ricochet(BOLT *bolt, TORPEDOPACKET *packet) {
         lengths = (f32)(NuVecMag(&packet->ricochet_position) * velocity_length);
         dot = NuVecDot(&packet->ricochet_position, &bolt->velocity);
         ratio = TorpedoRatio(dot, lengths);
-        angle = TorpedoACos(ratio);
+        angle = NuACos(ratio);
         NuMtxSetRotationAxis(&matrix, 2 * (0x4000 - angle), &axis);
         NuVecMtxRotate(&bolt->velocity, &bolt->velocity, &matrix);
         NuVecScale(&bolt->velocity, &bolt->velocity, 0.8f);
@@ -537,8 +566,6 @@ f32 Torpedo_Scale(BOLT *bolt) {
     return 3.0f;
 }
 
-#include "nu2api/numath/numtx.h"
-
 static void NuMtxSetIdentityInline(f32 *m) {
     NuMtxCopyInline(m, (f32 *)&vumtx_identity);
 }
@@ -591,6 +618,14 @@ i32 PartDraw_TorpedoPickup(PART *part) {
     return drawn;
 }
 
+void Torpedo_EndBolt(BOLT *bolt) {
+    f32 judder;
+    TorpedoHitTarget(bolt);
+    judder = qrand() < 0x8000 ? 0.4f : -0.4f;
+    GameCam_Judder(GameCam, judder, 2, NULL);
+    NewRumbleAllPlayers(0.7f, 0.0f, 0, 0);
+}
+
 void Torpedo_Fire(GAMEOBJECT *object) {
     NUVEC position;
     NUVEC origin;
@@ -610,13 +645,6 @@ void Torpedo_Fire(GAMEOBJECT *object) {
         Hint_SetComplete(0x289);
     }
 }
-
-#include "legoapi/core/input/gamepads.h"
-#include "legoapi/core/input/qrand.h"
-#include "legoapi/menus/core/gamemessage.h"
-#include "legoapi/core/config/cheat.h"
-#include "legoapi/gizmo/object/giztorpedo.h"
-#include "legoapi/items/collect/bolts.h"
 
 struct TorpTargetMessage {
     u8 pad0[0xf7];
@@ -639,7 +667,6 @@ extern "C" void PlaySfx(char *name, NUVEC *position);
 extern f32 g_unk00911224;
 extern "C" f32 AreaPickupScale;
 void FUN_00502240(void *message);
-void *FUN_00501820(WORLDINFO *world, NUVEC *position, f32 range, u8 *target_type);
 
 // from lb1 batman/unk_004fbc90.cpp
 void TorpedoCode(GAMEOBJECT *object, i32 fire, f32 fire_cooldown) {

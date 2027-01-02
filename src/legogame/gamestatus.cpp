@@ -32,7 +32,32 @@ extern f32 g_unk00a90c70;
 
 extern u8 g_unk009ad3c6;
 extern f32 g_unk00918a64;
-extern "C" f32 NuSinApprox(i32 angle);
+
+static f32 NuSinApprox(i32 angle) {
+    f32 x;
+    f64 x2;
+    f64 x3;
+    f64 x5;
+    f64 x7;
+    f64 x9;
+
+    angle &= 0xffff;
+    if (angle > 0xc000) {
+        angle -= 0xc000;
+    } else if (angle > 0x4000) {
+        angle = 0xc000 - angle;
+    } else {
+        angle += 0x4000;
+    }
+    x = (f32)angle * (2.0 * 3.1415927f / 65536.0);
+    x = x - 3.1415927f / 2.0;
+    x2 = x * x;
+    x3 = x * x2;
+    x5 = x3 * x2;
+    x7 = x5 * x2;
+    x9 = x7 * x2;
+    return x + (x3 * -0.16666657f) + (x5 * 0.0083330255f) + (x7 * -0.00019807414f) + (x9 * 2.601887e-06f);
+}
 
 extern "C" {
     static f32 NuFdiv(f32 a, f32 b) {
@@ -661,6 +686,57 @@ void FUN_00477d80(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
     }
 }
 
+struct Unk00477e70Area {
+    u8 pad00[0x82];
+    i8 cheat; // 0x82
+};
+
+struct Unk00477e70Text {
+    u8 pad00[4];
+    i16 *id; // 0x04
+};
+
+struct Unk00477e70Cheat {  // size 0x18
+    Unk00477e70Text *text; // 0x00
+    u8 pad04[0x14];
+};
+
+struct CHEATSYSTEM_s {
+    Unk00477e70Cheat *cheats; // 0x00
+};
+
+extern CHEATSYSTEM_s *CheatSystem;
+extern i16 g_unk009c512c;
+extern TIMER g_unk00a90c38;
+
+void FUN_00477e70(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
+    f32 alpha;
+    u16 rotation;
+    if (current == 0 || stage->step <= 0) {
+        return;
+    }
+    if (stage->step_time < 1.0f) {
+        alpha = NuSinApprox((i32)(stage->step_time * 16384.0));
+    } else {
+        f32 end = stage->step_duration - 1.0;
+        if (stage->step_time < end) {
+            alpha = 1.0f;
+        } else {
+            alpha = NuSinApprox((i32)((1.0 - (stage->step_time - end)) * 16384.0));
+        }
+    }
+    f64 y = (0.5f - 1.5f) * alpha;
+    Text_SelectFont((TextFontView *)WORLD);
+    SmartTextEx(TTab[g_unk009c512c], 0.0f, 0.15f, 1.0f, g_unk0090fee8, g_unk0090fee8, g_unk0090fee8, 0, (u8)StatusRed, (u8)StatusGreen,
+                (u8)StatusBlue, 1.7f, 1, NULL, 0, (i32)(alpha * 128.0));
+    SmartTextEx(TTab[*CheatSystem->cheats[((Unk00477e70Area *)packet->area)->cheat].text->id], 0.0f, y + 1.5, 1.0f, g_unk0090fee8,
+                g_unk0090fee8, g_unk0090fee8, 0, 0xff, 0xff, 0xff, 1.7f, 1, NULL, 0, 0x80);
+    TextResetState_0059ef00((TextResetView *)WORLD);
+    rotation = (u16)(NuFmod(g_unk00a90c38.time_elapsed, 4.0f) * 0.25 * 65536.0);
+    DrawPanel3DObjectNoAlpha(0.0f, (-0.5f - -1.5f) * alpha + -1.5f, 1.0f, 1.0f, 1.0f, 1.0f, (u16)(NuSinApprox(rotation * 2) * 1820.0),
+                             rotation, 0, &WORLD->level_objects[255].special, 2);
+}
+
 f32 iconalphaoverride = 0;
 f32 StatusAllMiniKitsY = -0.5f;
 f32 StatusIconY = 0;
@@ -786,6 +862,55 @@ void FUN_00478a90(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed) {
                 }
             }
             break;
+    }
+}
+
+extern "C" i32 GOLDBRICKPOINTS;
+extern TIMER g_unk00a90c38;
+extern f32 iconalphaoverride;
+
+void FUN_00478ea0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 current) {
+    char text[256];
+    f32 alpha;
+    i32 last;
+    i32 gold_bricks;
+    u16 rotation;
+    if (current == 0) {
+        return;
+    }
+    if (stage->step > 0 && stage->step_time >= 1.0f && stage->step_time < stage->step_duration - 1.0) {
+        i32 total = g_unk009ad3c6;
+        i32 previous = packet->previous_gold_bricks;
+        last = total - previous - 1;
+        if (stage->step_time < 2.0f) {
+            alpha = NuSinApprox((i32)((stage->step_time - 1.0) * 16384.0));
+        } else {
+            f32 end = stage->step_duration - 2.0;
+            if (stage->step_time < end) {
+                alpha = 1.0f;
+            } else {
+                alpha = NuSinApprox((i32)((1.0 - (stage->step_time - end)) * 16384.0));
+            }
+        }
+        if (stage->step_time < 2.0f) {
+            gold_bricks = previous;
+        } else if (stage->step_time < last * 2.5 + 2.0) {
+            gold_bricks = (i32)((stage->step_time - 2.0) / 2.5 + (f32)(previous + 1));
+        } else {
+            gold_bricks = total;
+        }
+        f64 y = (0.3f - 1.3f) * alpha;
+        sprintf(text, "%i/%i", gold_bricks, GOLDBRICKPOINTS);
+        SmartTextEx(text, 0.0f, y + 1.3f, 1.0f, 1.5f, 1.5f, 1.5f, 0, 0xff, 0xff, 0xff, 1.7f, 1, NULL, 0, (i32)(alpha * 128.0));
+        rotation = (u16)(NuFmod(g_unk00a90c38.time_elapsed, 4.0f) * 0.25 * 65536.0);
+        DrawPanel3DObjectNoAlpha(0.0f, (-0.3f - -1.3f) * alpha + -1.3f, 1.0f, 1.0f, 1.0f, 1.0f, (u16)(NuSinApprox(rotation * 2) * 1820.0),
+                                 rotation, 0, &WORLD->level_objects[256].special, 2);
+        if (g_unk009ad3c6 > 60) {
+            CoinTotal_Draw(*packet->score, (STATSPOSY - g_unk00918a64) * alpha + g_unk00918a64, CoinTotalScale, 1, 1.0f, 0xff, 0xbf, 0);
+        }
+    }
+    if ((stage->step == 0 || stage->step_time < 1.0f) && packet->mission_state != 0 && g_unk009ad3c6 > packet->previous_gold_bricks) {
+        iconalphaoverride = 0.0f;
     }
 }
 
@@ -1181,15 +1306,15 @@ struct StatusStageType {
     i32 special[3]; // 0x14, an nuhspecial_s
 };
 
-void FUN_00477e70(void);
-void FUN_00479820(void);
+void FUN_00477e70(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw);
 void CollectCharactersOff_Draw(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
 void CollectCharactersOff_Update(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
 void CollectCharactersOff_Skip(struct STATUS_STAGE_s *, struct STATUSPACKET_s *);
 void FUN_004757b0(void);
-void FUN_00478ea0(void);
-void FUN_0047a160(void);
-void FUN_00479ef0(void);
+void FUN_00479820(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw);
+void FUN_00478ea0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw);
+void FUN_0047a160(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw);
+void FUN_00479ef0(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, f32 elapsed);
 void FUN_00479e90(struct STATUS_STAGE_s *, struct STATUSPACKET_s *);
 void FUN_0047b270(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, i32);
 void BonusTime_Update(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
@@ -1214,29 +1339,29 @@ void FUN_0047cc90(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
 void FUN_0047ce20(struct STATUS_STAGE_s *, struct STATUSPACKET_s *, f32);
 
 StatusStageType g_unk0090ff50[34] = {
-    {FUN_00477e70, (void *)FUN_00477d80, (void *)FUN_00477d70, 18, -1},
-    {FUN_00479820, (void *)FUN_004796e0, (void *)CollectCharcters_Skip, 35, -1},
+    {(void *)FUN_00477e70, (void *)FUN_00477d80, (void *)FUN_00477d70, 18, -1},
+    {(void *)FUN_00479820, (void *)FUN_004796e0, (void *)CollectCharcters_Skip, 35, -1},
     {(void *)CollectCharactersOff_Draw, (void *)CollectCharactersOff_Update, (void *)CollectCharactersOff_Skip, 36, -1},
     {(void *)FUN_00478440, (void *)FUN_00478200, (void *)Coins_LSW_Skip, 3, -1},
     {FUN_004757b0, (void *)FUN_004753c0, (void *)FUN_00475360, 1, -1},
     {FUN_004757b0, (void *)FUN_004753c0, (void *)FUN_00475360, 2, -1},
     {(void *)FUN_00476990, (void *)FUN_00476510, (void *)FUN_00476490, 4, -1},
     {(void *)FUN_004776d0, (void *)FUN_004775a0, (void *)FUN_00477570, 17, -1},
-    {FUN_00478ea0, (void *)FUN_00478a90, (void *)FUN_00478a70, 19, -1},
-    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 13, -1},
-    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 8, -1},
-    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 28, -1},
-    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 29, -1},
-    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 30, -1},
-    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 31, -1},
-    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 32, -1},
-    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 33, -1},
-    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 34, -1},
-    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 14, -1},
-    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 23, -1},
+    {(void *)FUN_00478ea0, (void *)FUN_00478a90, (void *)FUN_00478a70, 19, -1},
+    {(void *)FUN_0047a160, (void *)FUN_00479ef0, (void *)FUN_00479e90, 13, -1},
+    {(void *)FUN_0047a160, (void *)FUN_00479ef0, (void *)FUN_00479e90, 8, -1},
+    {(void *)FUN_0047a160, (void *)FUN_00479ef0, (void *)FUN_00479e90, 28, -1},
+    {(void *)FUN_0047a160, (void *)FUN_00479ef0, (void *)FUN_00479e90, 29, -1},
+    {(void *)FUN_0047a160, (void *)FUN_00479ef0, (void *)FUN_00479e90, 30, -1},
+    {(void *)FUN_0047a160, (void *)FUN_00479ef0, (void *)FUN_00479e90, 31, -1},
+    {(void *)FUN_0047a160, (void *)FUN_00479ef0, (void *)FUN_00479e90, 32, -1},
+    {(void *)FUN_0047a160, (void *)FUN_00479ef0, (void *)FUN_00479e90, 33, -1},
+    {(void *)FUN_0047a160, (void *)FUN_00479ef0, (void *)FUN_00479e90, 34, -1},
+    {(void *)FUN_0047a160, (void *)FUN_00479ef0, (void *)FUN_00479e90, 14, -1},
+    {(void *)FUN_0047a160, (void *)FUN_00479ef0, (void *)FUN_00479e90, 23, -1},
     {(void *)FUN_0047b270, (void *)BonusTime_Update, (void *)Unk_0047b140, 24, -1},
     {(void *)ChallangeCash_Draw, (void *)FUN_0047c6e0, (void *)Unk_0047c6d0, 25, -1},
-    {FUN_0047a160, FUN_00479ef0, (void *)FUN_00479e90, 26, -1},
+    {(void *)FUN_0047a160, (void *)FUN_00479ef0, (void *)FUN_00479e90, 26, -1},
     {(void *)FUN_0047b270, (void *)BonusTime_Update, (void *)Unk_0047b140, 27, -1},
     {(void *)FUN_0047b670, (void *)FUN_0047b3c0, (void *)FUN_0047b3a0, 15, -1},
     {(void *)FUN_0047bd50, (void *)FUN_0047baa0, (void *)FUN_0047ba80, 16, -1},
@@ -1254,8 +1379,6 @@ void FUN_0061f8f0(i32 id, Unk_GameObject1144 *name, f32 x, f32 y, f32 z, f32 sca
 extern i32 g_unk00966b58;
 extern i32 g_unk00966b5c;
 extern i32 g_unk00ad1a08;
-
-void FUN_00479820(STATUS_STAGE_s *stage, STATUSPACKET_s *packet, i32 draw);
 
 f32 StatusCollectionY = -0.5f;
 
@@ -2110,4 +2233,12 @@ void FUN_0047cf30(void) {
     buf[5] = (u32)FUN_00479e80;
     buf[6] = (u32)FUN_006235b0;
     FUN_00624840((Unk0064cdd0Entry *)g_unk0090ff50, 0, buf);
+}
+
+static f32 NuCosApprox_00475190(i32 angle) {
+    return NuSinApprox(angle + 0x4000);
+}
+
+f32 Unk_InlineUser_00475190(i32 angle) {
+    return NuCosApprox_00475190(angle);
 }

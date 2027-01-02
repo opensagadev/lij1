@@ -150,7 +150,7 @@ extern "C" void CpuDetectFeatures(void);
 
 extern void NuLanguageSet(i32 value);
 
-extern "C" void FUN_lb1x00401668(void *, void *);
+extern "C" void NuMain(void *, void *);
 extern void *(__stdcall *g_fn_lb1x02a17908)(i32);
 extern void(__stdcall *g_fn_02a178f4)(void *);
 extern void(__stdcall *g_fn_02a17d60)(i32, i32);
@@ -171,7 +171,7 @@ extern "C" i32 __stdcall FUN_005204e0(void *hinst, void *prev, char *cmdline, i3
     NuPCProcessCommandLineArguments(cmdline);
     if ((u8)PcPlatformPolicy(1)) {
         g_fn_02a178f4(g_fn_lb1x02a17908(1));
-        FUN_lb1x00401668(g_00921b54, g_009cc590);
+        NuMain(g_00921b54, g_009cc590);
     }
     FUN_00520460();
     return 0;

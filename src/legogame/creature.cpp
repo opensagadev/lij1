@@ -201,13 +201,17 @@ struct GameObject_s {
     nuvec_s launch_origin;
     u8 pad964[0x980 - 0x964];
     f32 context_timer;
-    u8 pad984[0x9a8 - 0x984];
+    u8 pad984[0x988 - 0x984];
+    f32 context_scale; // 0x988
+    u8 pad98c[0x9a8 - 0x98c];
     void *context_object;
     u8 pad9ac[0x9b6 - 0x9ac];
     u16 start_angle;
     u8 pad9b8[0x9ba - 0x9b8];
     i16 context_animation;
-    u8 pad9bc[0x9c5 - 0x9bc];
+    i16 context_model; // 0x9bc
+    u8 pad9be[0x9c4 - 0x9be];
+    u8 context_locator; // 0x9c4
     char character_context;
     u8 b9c6;
     u8 pad9c7[0x9d5 - 0x9c7];
@@ -284,7 +288,7 @@ struct GameObject_s {
             u32 dont_move : 1;
             u32 : 5;
             u32 catch_up : 1;
-            u32 : 10;
+            u32 : 8;
             u32 b1410_25 : 1;
         };
 
@@ -375,6 +379,147 @@ void Unk_InlineUser_0041a700(f32 *m, i32 a) {
 // from lb1 legogame/unk_0041d1c0.cpp
 i32 Unk0041a800(void) {
     return (*(i32 *)&characterbuffer_end) - (*(i32 *)&characterbuffer_base);
+}
+
+struct CHARACTERANIM_s;
+
+struct CharacterData_0041a810 {
+    i32 name_id;                 // 0x00
+    u32 model_flags;             // 0x04
+    char *dir;                   // 0x08
+    char *file;                  // 0x0c
+    CHARACTERANIM_s *animations; // 0x10
+    i16 animation_count;         // 0x14
+    i16 icon_model;              // 0x16
+    void *move_fn;               // 0x18
+    void *animate_fn;            // 0x1c
+    void *post_animate_fn;       // 0x20
+    void *game_character;        // 0x24
+    void *effects;               // 0x28
+    f32 scaled_radius;           // 0x2c
+    f32 collision_radius;        // 0x30
+    f32 bottom;                  // 0x34
+    f32 top;                     // 0x38
+    f32 model_scale;             // 0x3c
+    u32 ai_path_capabilities;    // 0x40
+    u32 extra_flags;             // 0x44
+};
+
+struct GameCharacter_0041a810 {
+    void *f000;
+    struct CHARLAYER_s *layers;
+    char *layer_lookup;
+    i32 f00c[2];
+    u32 icon_special[3];
+    f32 f020[4];
+    i32 f030;
+    i32 f034[6];
+    f32 f04c[4];
+    i32 f05c[4];
+    u32 f06c;
+    i32 f070[2];
+    f32 f078[4];
+    i32 f088[4];
+    u32 f098;
+    i32 f09c;
+    u8 pada0[0xd0 - 0xa0];
+    i32 f11c;
+    f32 f0d4[3];
+    f32 f12c[4];
+    u32 flags13c;
+    u32 abilities;
+    u32 flags144;
+    i32 f0fc;
+    u32 flags_lo : 13;
+    u32 floating : 1;
+    u32 flying : 1;
+    u32 flags_hi : 17;
+    i32 f104;
+    i32 f108[5];
+    f32 f11c_[10];
+    i32 f144;
+    i16 f148[34];
+    i16 f18c;
+    i16 f18e;
+    i8 f190[4];
+    i16 f224;
+    i16 f196;
+    i8 f198[3];
+    u8 pad19b[0x1a0 - 0x19b];
+    i8 movement_type;
+    i8 f22c[4];
+    u8 pad1a5[0x1bc - 0x1a5];
+    i32 f1bc;
+    u8 f1c0[4];
+    u16 f1c4;
+    u16 f1c6;
+    u8 pad1c8[0x1cb - 0x1c8];
+    u8 layer_count;
+};
+
+extern GameCharacter_0041a810 g_unk00937080;
+extern i16 tUNKNOWN;
+i32 CharIDFromName(char *name);
+
+// from lb1 batman/unk_0041d1c0.cpp
+extern "C" void FixUpCharacters(CHARFIXUP *fixup) {
+    i32 i;
+
+    for (i = 0; i < CHARCOUNT; i++) {
+        ((GameCharacter_0041a810 *)GCDataList)[i] = g_unk00937080;
+        if (((CharacterData_0041a810 *)CDataList)[i].name_id == -1) {
+            ((CharacterData_0041a810 *)CDataList)[i].name_id = tUNKNOWN;
+        }
+        if (((CharacterData_0041a810 *)CDataList)[i].move_fn == NULL) {
+            ((CharacterData_0041a810 *)CDataList)[i].move_fn = (void *)Move_CHARACTER;
+        }
+        if (((CharacterData_0041a810 *)CDataList)[i].animate_fn == NULL) {
+            ((CharacterData_0041a810 *)CDataList)[i].animate_fn = (void *)Animate_CHARACTER;
+        }
+    }
+
+    if (fixup != NULL) {
+        while (fixup->name != NULL) {
+            if (fixup->id != NULL) {
+                *fixup->id = (i16)CharIDFromName(fixup->name);
+            }
+            fixup++;
+        }
+    }
+}
+
+void Move_JEDI(GameObject_s *);
+void Move_DROIDGENERIC(GameObject_s *);
+void Move_CANNON(GameObject_s *);
+void Move_VEHICLE(GameObject_s *);
+void Move_BEAST(GameObject_s *);
+void Move_CRITTER(GameObject_s *);
+void Move_BARMAN(GameObject_s *);
+void SetMoveAndAnimateFunctions(u32 a, u32 b, u32 c, u32 d, i32 type, void *move, void *animate, void *postanimate);
+void Animate_SpecialHalf(GameObject_s *);
+void FUN_004dc100(GameObject_s *);
+void FUN_004ceb10(GameObject_s *);
+extern "C" i16 id_BARMAN;
+extern i16 g_unk00908a44;
+
+// from lb1 batman/unk_0041d1c0.cpp
+void ExtraCharacterFixUpAfterConfig(void) {
+    SetMoveAndAnimateFunctions(8, 8, 0, 0, -1, (void *)Move_JEDI, (void *)Animate_JEDI, NULL);
+    SetMoveAndAnimateFunctions(0x30, 0x30, 0, 0, -1, (void *)Move_DROIDGENERIC, (void *)Animate_PROTOCOL, NULL);
+    SetMoveAndAnimateFunctions(0x50, 0x50, 0, 0, -1, (void *)Move_DROIDGENERIC, (void *)Animate_ASTROMECH, (void *)PostAnimate_ASTROMECH);
+    SetMoveAndAnimateFunctions(0, 0, 0x800, 0x800, -1, (void *)Move_CANNON, (void *)Animate_CANNON, NULL);
+    SetMoveAndAnimateFunctions(0x2000, 0x2000, 0, 0, -1, (void *)Move_VEHICLE, (void *)Animate_VEHICLE, NULL);
+    SetMoveAndAnimateFunctions(0x40000000, 0x40000000, 0, 0, -1, (void *)Move_BEAST, (void *)Animate_BEAST, NULL);
+    SetMoveAndAnimateFunctions(0, 0, 0, 0, 0x12, (void *)Move_CRITTER, (void *)Animate_CRITTER, NULL);
+    SetMoveAndAnimateFunctions(0, 0, 0, 0, 0x12, (void *)Move_CRITTER, (void *)Animate_CRITTER, NULL);
+    if (id_BARMAN != -1) {
+        ((CharacterData_0041a810 *)CDataList)[id_BARMAN].move_fn = (void *)Move_BARMAN;
+        ((CharacterData_0041a810 *)CDataList)[id_BARMAN].animate_fn = (void *)Animate_SpecialHalf;
+    }
+    if (g_unk00908a44 != -1) {
+        ((CharacterData_0041a810 *)CDataList)[g_unk00908a44].move_fn = (void *)FUN_004dc100;
+        ((CharacterData_0041a810 *)CDataList)[g_unk00908a44].animate_fn = (void *)FUN_004ceb10;
+    }
 }
 
 struct Unk00609630;
@@ -482,6 +627,33 @@ void SetFlicker(GameObject_s *object, float duration) {
     object->flags1310 &= ~0x1c0000;
 }
 
+// from lb1 batman/unk_0041d1c0.cpp
+extern "C" void ResetPlayerAI(struct gameobject_s *obj_) {
+    struct GameObject_s *obj = (struct GameObject_s *)obj_;
+    obj->f1534 = 0.0f;
+    obj->b480_5 = 0;
+    obj->b480_6 = 0;
+    obj->b1410_25 = 0;
+    obj->b480_9 = 0;
+    obj->p424 = NULL;
+    obj->p428 = NULL;
+    obj->path_target = 0;
+    obj->b152a = 0;
+    obj->b152b = 0;
+    obj->path_helper = 0;
+    obj->b152c = 0;
+    obj->s3b6 = -1;
+    obj->s3b8 = -1;
+    memset(&obj->u1380, 0, 12);
+    obj->u490 = 0;
+    obj->u138c = 0;
+    memset(&obj->path, 0, 0x1c);
+    obj->b3cd = 0;
+    obj->s3b4 = -1;
+    obj->b3cc = 0xff;
+    AISysGetCharacterPathPos(WORLD->ai_sys, (struct APIOBJECT *)obj, (struct AIPACKET *)&obj->u290, 0xff, 1);
+}
+
 void DeactivateGameObject(GAMEOBJECT *object) {
     if (object == NULL) {
         return;
@@ -521,6 +693,212 @@ void SetGameObjectCharacterData(GAMEOBJECT *object) {
     object->character_bottom = data->bottom;
     object->character_top = data->top;
     ScaleGameObject(object);
+}
+
+struct CHARACTERMODEL_s;
+struct CHARLAYER_s;
+
+struct GAMECHARACTERDATA_s {
+    i32 (*make_layer_list)(struct CHARACTERMODEL_s *model, i16 *layers,
+                           u32 mask); // 0x00
+    CHARLAYER_s *layers;              // 0x04
+    char *layer_lookup;               // 0x08
+    char *names;                      // 0x0c
+    i32 name_count;                   // 0x10
+    u32 icon_special[3];              // 0x14
+    f32 wheel_front_x;                // 0x20
+    f32 wheel_front_z;                // 0x24
+    f32 wheel_back_x;                 // 0x28
+    f32 wheel_back_z;                 // 0x2c
+    i8 awkward_locator[4];            // 0x30
+    u8 awkward_type[4];               // 0x34
+    f32 awkward_radius[3];            // 0x38
+    u8 pad44[0x48 - 0x44];
+    f32 stop_speed;            // 0x48
+    f32 idle_speed;            // 0x4c
+    f32 tiptoe_speed;          // 0x50
+    f32 walk_speed;            // 0x54
+    f32 run_speed;             // 0x58
+    f32 backwards_factor;      // 0x5c
+    f32 air_gravity;           // 0x60
+    f32 hover_height;          // 0x64
+    f32 jump_speed;            // 0x68
+    f32 jump_duration;         // 0x6c
+    f32 jump_height;           // 0x70
+    f32 jump_2_speed;          // 0x74
+    f32 jump_2_duration;       // 0x78
+    f32 jump_2_height;         // 0x7c
+    f32 acceleration;          // 0x80
+    f32 hover_time;            // 0x84
+    f32 collision_radius;      // 0x88
+    f32 maxheadturn;           // 0x8c
+    f32 maxheadtilt;           // 0x90
+    f32 headrotrate;           // 0x94
+    f32 cloak_up_angle;        // 0x98
+    f32 cloak_down_angle;      // 0x9c
+    f32 viewrange;             // 0xa0
+    f32 heardistance;          // 0xa4
+    f32 max_viewheight;        // 0xa8
+    f32 min_viewheight;        // 0xac
+    f32 turn_rate;             // 0xb0
+    f32 high_speed_turn_rate;  // 0xb4
+    f32 speed_up_time;         // 0xb8
+    f32 slow_down_time;        // 0xbc
+    f32 jump_move_speed_scale; // 0xc0
+    f32 loop_height;           // 0xc4
+    f32 blobshadow_size;       // 0xc8
+    f32 weight;                // 0xcc
+    f32 stun_die_chance;       // 0xd0
+    f32 die_air_punch_chance;  // 0xd4
+    f32 banking;               // 0xd8
+    f32 banking2;              // 0xdc
+    f32 thrust_draw_scale;     // 0xe0
+    u8 pade4[0xf0 - 0xe4];
+
+    union {
+        u32 flags13c; // 0x13c, ability bits (Condition_HasAbility)
+        u8 b13c;      // 0x13c low byte
+
+        struct {
+            u32 : 3;
+            u32 no_tiptoe : 1; // 0x13c bit 3
+            u32 : 3;
+            u32 dont_move_character : 1; // 0x13c bit 7
+            u32 : 4;
+            u32 b13c_12 : 1; // 0x13c bit 12
+            u32 : 8;
+            u32 four_point_suspension : 1; // 0x13c bit 21
+            u32 : 9;
+            u32 b13c_31 : 1; // 0x13c bit 31
+        };
+    }; // 0xf0
+
+    u32 abilities; // 0xf4
+
+    union {
+        u32 flags144; // 0x144
+        u8 b144;      // 0x144 low byte
+
+        struct {
+            u8 pad144[2];
+            u8 b146; // 0x146
+        };
+
+        struct {
+            u32 : 3;
+            u32 b144_3 : 1; // 0x144 bit 3
+        };
+    }; // 0xf8
+
+    union {
+        u32 flags148; // 0x148
+        u8 b148;      // 0x148 low byte
+
+        struct {
+            u32 : 29;
+            u32 on_rails : 1; // 0x148 bit 29
+        };
+    }; // 0xfc
+
+    union {
+        u32 flags14c; // 0x14c, 0x10000000 = Condition_GotGun override
+        u8 b14c;      // 0x14c low byte
+
+        struct {
+            u32 : 13;
+            u32 floating : 1; // 0x14c bit 13
+            u32 flying : 1;   // 0x14c bit 14
+            u32 : 1;
+            u32 b14c_16 : 1; // 0x14c bit 16
+            u32 : 4;
+            u32 b14c_21 : 1; // 0x14c bit 21
+            u32 : 3;
+            u32 b14c_25 : 1; // 0x14c bit 25
+        };
+    }; // 0x100
+
+    u32 layer_mask_special;    // 0x104
+    u32 layer_mask;            // 0x108
+    u32 layer_mask_medium;     // 0x10c
+    u32 layer_mask_low;        // 0x110
+    u32 layer_mask_dead;       // 0x114
+    u32 ride_layers_off;       // 0x118
+    f32 mediumres_swapdist;    // 0x11c
+    f32 lowres_swapdist;       // 0x120
+    u32 shadow_locators;       // 0x124
+    u32 thrust_locators;       // 0x128
+    u32 splat_locators;        // 0x12c
+    f32 ai_update_distance[4]; // 0x130
+    u8 ai_update_interval[4];  // 0x140
+    i16 sfx_misc[6];           // 0x144
+    i16 sfx_die;               // 0x150
+    i16 sfx_hurt;              // 0x152
+    i16 sfx_doomed;            // 0x154
+    i16 sfx_grunt;             // 0x156
+    i16 sfx_engine;            // 0x158
+    i16 sfx_shoot;             // 0x15a
+    u16 sfx_footstep;          // 0x15c
+    i16 sfx_chatter;           // 0x15e
+    i16 sfx_sabre;             // 0x160
+    i16 sfx_punch_hit;         // 0x162
+    i16 sfx_beepbeep;          // 0x164
+    i16 sfx_phobia;            // 0x166
+    i16 sfx_land_normal;       // 0x168
+    i16 s16a;                  // 0x16a
+    i16 weapon_model;          // 0x16c
+    i16 default_items[5];      // 0x16e
+    i16 rider_action;          // 0x178
+    u16 coin_value;            // 0x17a
+    u8 blobshadow_alpha;       // 0x17c
+    i8 grapple_gun_locator;    // 0x17d
+    u8 pad17e[0x180 - 0x17e];
+    i8 weapon_locator[4];       // 0x180
+    i8 weapon_shoot_locator[4]; // 0x184
+    i8 streak_joints[4][2];     // 0x188
+    i8 hand_locators[2];        // 0x190
+    i8 grapple_locator[2];      // 0x192
+    i8 pivot_locator_1;         // 0x194
+    i8 shield_locator;          // 0x195
+    i8 head_locator;            // 0x196
+    i8 collision_locator;       // 0x197
+    i8 thingy_locator;          // 0x198
+    i8 helmet_locator;          // 0x199
+    i8 hat_locator;             // 0x19a
+    i8 throw_locator;           // 0x19b
+    i8 ride_locator;            // 0x19c
+    i8 poo_locator;             // 0x19d
+    i8 boost_locator;           // 0x19e
+    i8 head_joint;              // 0x19f
+
+    union {
+        i8 movement_type; // 0x22b
+        u8 hover_fall_mode;
+    }; // 0x1a0
+
+    i8 backpack_layers[4]; // 0x1a1
+    u8 pad1a5[0x1b2 - 0x1a5];
+    i8 item_locators[0x1c4 - 0x1b2]; // 0x1b2, by place id
+    u8 wheel_pivot;                  // 0x1c4
+    u8 pad1c5;                       // 0x1c5
+    u8 phobias;                      // 0x1c6
+    u8 chatter_delay;                // 0x1c7
+    i8 security_guard;               // 0x1c8
+    i8 security_access;              // 0x1c9
+    i8 detonator_type;               // 0x1ca
+    u8 layer_count;                  // 0x1cb
+};
+
+// from lb1 batman/unk_0041d1c0.cpp
+static void InitCreatureModelFlags(GameObject_s *obj) {
+    if ((((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)obj->p54)->game_character)->flags13c & 0x8000) != 0) {
+        obj->flags1f8 |= 0x20000;
+    } else {
+        obj->flags1f8 &= ~0x20000u;
+    }
+}
+
+void Unk_InlineUser_0041b090(GameObject_s *obj) {
+    InitCreatureModelFlags(obj);
 }
 
 // from lb1 gameapi/unk_005c1280.cpp
@@ -1101,6 +1479,285 @@ void FUN_0041bc10(GameObject_s *obj) {
     }
 }
 
+struct GAMEPAD_s {
+    struct FRAME_PAD *bound_pad; // 0x0
+    u32 buttons_held;            // 0x4
+    u32 buttons_pressed;         // 0x8
+    u8 padc[0x25 - 0xc];
+    u8 input_mode;                 // 0x25
+    u16 input_angle;               // 0x26
+    f32 input_magnitude;           // 0x28
+    f32 input_direction_z;         // 0x2c
+    f32 input_direction_x;         // 0x30
+    f32 animation_input_magnitude; // 0x34
+    f32 previous_input_magnitude;  // 0x38
+    f32 waggle_magnitude;          // 0x3c
+    u8 pad40[0x54 - 0x40];
+    struct nuvec_s *operator_data; // 0x54
+    u16 previous_input_angle;      // 0x58
+
+    union {
+        u16 runtime_flags;
+
+        struct {
+            u16 allocated : 1;
+            u16 : 2;
+            u16 waggle : 1;
+            u16 : 12;
+        };
+
+        struct {
+            u16 : 6;
+            u16 magnitude_changed : 1;
+        };
+    }; // 0x5a
+
+    u16 animation_input_angle; // 0x5c
+    u8 pad5e[0x60 - 0x5e];
+};
+
+u16 SeekRot(u16 current, u16 target, f32 rate);
+extern f32 g_unk009092d4;
+f32 SeekValF(f32 current, f32 target, f32 rate);
+extern f32 g_unk009092d8;
+f32 FUN_004b85e0(GameObject_s *obj, f32 *out);
+void SeekVec(nuvec_s *result, nuvec_s *current, nuvec_s *target, f32 rate);
+extern f32 g_unk009092d0;
+extern f32 g_unk009092dc;
+
+f32 FUN_004b82f0(GameObject_s *object);
+extern level_data_s *g_unk009c3b3c;
+
+// from lb1 batman/unk_0041d1c0.cpp
+void FUN_0041c200(GameObject_s *obj) {
+    GameObject_s *object = obj;
+    GAMEPAD_s *pad = object->p1114;
+    f32 speed;
+    f32 distance;
+    f32 hover;
+    nuvec_s position;
+    nuvec_s offset;
+    u32 pitch;
+    u32 angle;
+    i32 diff;
+    i32 roll;
+
+    object->previous_floor_height = object->f21c;
+    object->start_position = object->position;
+    object->v98 = object->collision_position;
+    object->previous_ground_flags = object->ground_flags;
+    pad->previous_input_angle = pad->input_angle;
+    pad->previous_input_magnitude = pad->input_magnitude;
+    object->previous_movement_angle = object->movement_angle;
+    object->flags1374 &= ~0x10000;
+
+    if (object->b254 != 0) {
+        object->offscreen_time = 0.0f;
+    } else {
+        object->offscreen_time += FRAMETIME;
+    }
+    if (object->character_context == 0x2b) {
+        object->context_timer += FRAMETIME;
+    }
+
+    if ((f64)object->run_speed_override != 1000000000.0) {
+        speed = object->run_speed_override;
+    } else {
+        speed = ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->run_speed;
+    }
+    distance = FRAMETIME * speed;
+    MoveSplinePosition(&object->movement_spline_position, distance);
+    PointAlongSpline(object->movement_spline_position.spline, object->movement_spline_position.along, &position, (u16 *)&angle,
+                     (u16 *)&pitch, object->movement_spline_position.looping);
+    if (distance < 0.0f) {
+        angle += 0x8000;
+        pitch = (u16)-pitch;
+    }
+    object->movement_facing_angle = angle;
+    object->movement_angle = object->facing_angle = SeekRot(object->facing_angle, angle, g_unk009092d4);
+    object->pitch_angle = SeekRot(object->pitch_angle, -pitch, g_unk009092d4);
+
+    object->movement_spline_lateral_speed =
+        SeekValF(object->movement_spline_lateral_speed, -object->movement_spline_offset.x, g_unk009092d8);
+    object->movement_spline_offset.x += object->movement_spline_lateral_speed * FRAMETIME;
+    if (object->movement_spline_offset.x != 0.0f || object->movement_spline_offset.y != 0.0f || object->movement_spline_offset.z != 0.0f) {
+        NuVecRotateX(&offset, &object->movement_spline_offset, object->pitch_angle);
+        NuVecRotateY(&offset, &offset, object->movement_angle);
+        NuVecAdd(&position, &position, &offset);
+    }
+
+    if ((object->flags1378 & 0x2000) != 0) {
+        hover = FUN_004b85e0(obj, 0);
+        hover += object->collision_position.y - object->lower_position.y;
+        object->f21c = GameShadow((struct gameobject_s *)obj, &position, 5.0f, 0x1f);
+        if (object->f21c == 2000000.0) {
+            position.y = SeekValF(object->position.y, hover, 5.0f);
+        } else {
+            hover += object->f21c;
+            position.y = SeekValF(object->position.y, hover, 5.0f);
+            if (position.y < object->f21c) {
+                position.y = object->f21c;
+            }
+        }
+    }
+    if (object->delayed_turn_timer > 0.0f && object->character_context != 0x2a && object->character_context != 0x36 &&
+        object->character_context != 0x3a) {
+        object->delayed_turn_timer -= FRAMETIME;
+    }
+
+    if (WORLD->current_level == g_unk009c3b3c) {
+        position.y += FUN_004b82f0(obj);
+    }
+    SeekVec(&object->position, &object->position, &position, g_unk009092d0);
+    NuVecSub(&object->velocity, &object->position, &object->start_position);
+    NuVecScale(&object->velocity, &object->velocity, 1.0f / FRAMETIME);
+    object->b151e = 0;
+
+    if (((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)object->p54)->game_character)->flags13c & 1) {
+        if (object->character_context != 0x2a && object->character_context != 0x36 && object->character_context != 0x3a) {
+            roll = (i32)((f32)RotDiff(object->previous_movement_angle, object->movement_angle) / FRAMETIME);
+            f32 lateral = object->movement_spline_lateral_speed;
+            roll += (i32)(lateral * g_unk009092dc);
+        } else {
+            roll = 0;
+        }
+        if (roll < -0x10000) {
+            roll = -0x10000;
+        } else if (roll > 0x10000) {
+            roll = 0x10000;
+        }
+        roll /= 4;
+        if (roll < -0x2000) {
+            roll = -0x2000;
+        } else if (roll > 0x2000) {
+            roll = 0x2000;
+        }
+        object->movement_lean_angle = SeekRot(object->movement_lean_angle, roll, 8.0f);
+    }
+    APIObjectVelocities((struct gameobject_s *)obj);
+    GameObjectOrigin((struct gameobject_s *)obj);
+}
+
+// from lb1 batman/unk_0041d1c0.cpp
+static void FUN_0041d640(GameObject_s *obj) {
+    obj->surface = 0;
+    obj->raw_surface_id = 0;
+    obj->surface_normal = v010;
+    obj->water_height = 2000000.0f;
+    obj->f224 = 2000000.0f;
+    obj->ground_layer = -1;
+    obj->b250 = -1;
+    obj->s1514 = -1;
+}
+
+struct nupad_s;
+void NewBuzzFrames(nupad_s *pad, i32 frames, i32 unused);
+
+extern i32 g_unk009369e8;
+
+// from lb1 batman/unk_0041d1c0.cpp
+static void FUN_0041d6c0(GameObject_s *obj) {
+    if (ParticlesPerSecond(3.0f, FRAMETIME) > 0) {
+        NewBuzzFrames((nupad_s *)obj->p1114->bound_pad, 1, 0);
+    }
+    if (((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)obj->p54)->game_character)->flags148 & 0x4) {
+        Hint_SetComplete(g_unk009369e8);
+    }
+}
+
+struct ClimbType_s {
+    u32 flags; // 0x00
+    u8 pad4[0x1c - 0x4];
+};
+
+struct TERRSURFACE_s {
+    char name[16]; // 0x00
+    f32 f0;        // 0x10
+    u32 flags;     // 0x14
+    i16 sfx;       // 0x18
+    i16 padA;      // 0x1a
+};
+extern struct TERRSURFACE_s SurfaceTypes[32];
+i32 Unk_0060cef0(f32 *pos, GameObject_s *o);
+struct SUIT_s;
+
+struct SUIT_s {
+    char *character;       // 0x00
+    char *other_character; // 0x04
+    char *name;            // 0x08
+
+    union {
+        i32 flags14; // 0x14
+        u8 b14;      // 0x14 low byte
+
+        struct {
+            u32 : 7;
+            u32 b14_7 : 1; // 0x14 bit 7
+        };
+    }; // 0x0c
+
+    u8 type;                  // 0x10
+    char key;                 // 0x11
+    i16 model_id;             // 0x12
+    u32 layer_masks[5];       // 0x14
+    u32 other_layer_masks[4]; // 0x28
+    i32 i38;                  // 0x38
+    u32 character_flags;      // 0x3c
+    i16 character_id;         // 0x40
+    i16 other_character_id;   // 0x42
+    u8 b44;                   // 0x44
+};
+
+void FUN_0043a0b0(GameObject_s *o, int a, f32 f);
+u32 FUN_0048bf00(GameObject_s *obj, i32 type);
+#define ClimbTypes ((struct ClimbType_s *)&SurfaceTypes[0].flags)
+
+// from lb1 batman/unk_0041d1c0.cpp
+static i32 FUN_0041d730(i32 idx, GameObject_s *obj, f32 *p) {
+    u32 flags = ClimbTypes[idx].flags;
+    i32 blocked = 0;
+    if (flags & 0x80000) {
+        if (Unk_0060cef0(&obj->position.x, obj) == 0) {
+            blocked = 1;
+        }
+    }
+    flags = ClimbTypes[idx].flags;
+    if (!(flags & 1) && !blocked &&
+        (!(flags & 0x4000) || (*(u8 *)&((CHARACTERDATA *)obj->p54)->model_flags & 0x10) ||
+         (((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)obj->p54)->game_character)->flags13c & 0x8000))) {
+        if (!(flags & 0x8000)) {
+            goto fail;
+        }
+        if (obj->b24c != -1 && !(p[1] > 0.0f)) {
+            goto fail;
+        }
+    }
+    if ((u8)obj->ground_layer == 6 && (((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)obj->p54)->game_character)->flags13c & 0x4000000)) {
+        goto fail;
+    }
+    FUN_0043a0b0(obj, 1, 0.0f);
+    if ((obj->b1fc & 0x80) && BonusWinner == -1) {
+        u32 t = FUN_0048bf00(obj, 1);
+        AddPickups(t, 0, 0, 0, &obj->collision_position, 0, 2.0f, -1, 1.0f, 2000000.0f, (struct gameobject_s *)obj, 1, 0);
+    }
+    KillPlayer((struct gameobject_s *)obj, 2, 1, 0);
+    return 1;
+fail:
+    return 0;
+}
+
+i32 Unk_InlineUser_0041d730(i32 idx, GameObject_s *obj, f32 *p) {
+    return FUN_0041d730(idx, obj, p);
+}
+
+void Unk_InlineUser_0041d6c0(GameObject_s *obj) {
+    FUN_0041d6c0(obj);
+}
+
+void Unk_InlineUser_0041d640(GameObject_s *obj) {
+    FUN_0041d640(obj);
+}
+
 struct IdleAnimFlags_0041b660;
 
 struct AnimConfig_00420570 {
@@ -1246,6 +1903,84 @@ void FUN_00420570(GameObject_s *obj) {
     FUN_005d8e50(obj);
     FUN_005dded0(obj);
     AddFootSteps((HeadObj *)obj);
+}
+
+struct LEVEL_OBJECT_RUNTIME_s {
+    nuhspecial_s special; // 0x00
+    i16 platform_id;      // 0x0c
+    u8 active;            // 0x0e
+    u8 padf;              // 0x0f
+};
+
+extern i16 g_unk009087b4;
+extern "C" i16 id_countdooku;
+
+static void FUN_00420a30(GameObject_s *obj, i32 a, i32 *out, i32 b, i32 c, i32 d, i32 *out2) {
+    if (a == 0 && b == 0 && c == 0 && d == 0) {
+        return;
+    }
+    if (obj->character_id == g_unk009087b4) {
+        *out2 = 0x12;
+        *out = 0x12;
+    } else if (obj->character_id == id_countdooku && ((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[0x13].active != 0) {
+        *out2 = 0x13;
+        *out = 0x13;
+    } else {
+        *out2 = 0x11;
+        *out = 0x11;
+    }
+    if (a != 0) {
+        if (obj->character_id == g_unk009087b4) {
+            if (obj->b257 != 0) {
+                return;
+            }
+            out[1] = 0x97;
+            out[2] = 0x98;
+            if (obj->flags1288 & 0x100000) {
+                out[3] = 0x98;
+            }
+        } else {
+            if (obj->b257 != 0) {
+                return;
+            }
+            out[1] = 0x8f;
+            out[2] = 0x90;
+            if (obj->flags1288 & 0x100000) {
+                out[3] = 0x90;
+            }
+        }
+    } else if (b != 0) {
+        if (obj->b257 != 0) {
+            return;
+        }
+        out[1] = 0x91;
+        out[2] = 0x92;
+        if (obj->flags1288 & 0x100000) {
+            out[3] = 0x92;
+        }
+    } else if (c != 0) {
+        if (obj->b257 != 0) {
+            return;
+        }
+        out[1] = 0x93;
+        out[2] = 0x94;
+        if (obj->flags1288 & 0x100000) {
+            out[3] = 0x94;
+        }
+    } else {
+        if (d == 0 || obj->b257 != 0) {
+            return;
+        }
+        out[1] = 0x95;
+        out[2] = 0x96;
+        if (obj->flags1288 & 0x100000) {
+            out[3] = 0x96;
+        }
+    }
+}
+
+void Unk_InlineUser_00420a30(GameObject_s *obj, i32 a, i32 *out, i32 b, i32 c, i32 d, i32 *out2) {
+    FUN_00420a30(obj, a, out, b, c, d, out2);
 }
 
 struct ItemType_00420080 {
@@ -1834,43 +2569,6 @@ extern f32 g_unk00a97b90[2];
 extern u16 g_unk00a97b98[2];
 extern f32 g_unk0095f780;
 
-struct GAMEPAD_s {
-    struct FRAME_PAD *bound_pad; // 0x0
-    u32 buttons_held;            // 0x4
-    u32 buttons_pressed;         // 0x8
-    u8 padc[0x25 - 0xc];
-    u8 input_mode;                 // 0x25
-    u16 input_angle;               // 0x26
-    f32 input_magnitude;           // 0x28
-    f32 input_direction_z;         // 0x2c
-    f32 input_direction_x;         // 0x30
-    f32 animation_input_magnitude; // 0x34
-    f32 previous_input_magnitude;  // 0x38
-    f32 waggle_magnitude;          // 0x3c
-    u8 pad40[0x54 - 0x40];
-    struct nuvec_s *operator_data; // 0x54
-    u16 previous_input_angle;      // 0x58
-
-    union {
-        u16 runtime_flags;
-
-        struct {
-            u16 allocated : 1;
-            u16 : 2;
-            u16 waggle : 1;
-            u16 : 12;
-        };
-
-        struct {
-            u16 : 6;
-            u16 magnitude_changed : 1;
-        };
-    }; // 0x5a
-
-    u16 animation_input_angle; // 0x5c
-    u8 pad5e[0x60 - 0x5e];
-};
-
 i32 GamePad_Waggle(GAMEPAD_s *pad);
 struct PlayerObj005a2b30;
 f32 FUN_005a2b30(PlayerObj005a2b30 *object);
@@ -1897,6 +2595,249 @@ i32 AnakinGreenSabre(GAMEOBJECT *object) {
         return 1;
     }
     return 0;
+}
+
+struct PLAYERITEM_s;
+struct PLAYERITEMTYPE_s;
+
+struct BLOWUPREF_s {
+    u32 flags;      // 0x00
+    u32 plug_flags; // 0x04
+};
+struct PLAYERITEMPLACE_s;
+
+struct PLAYERITEM_s {
+    NULISTLNK link;           // 0x00
+    PLAYERITEMTYPE_s *type;   // 0x08
+    BLOWUPREF_s id;           // 0x0c
+    PLAYERITEMPLACE_s *place; // 0x14
+    f32 hold_timer;           // 0x18
+    f32 scale;                // 0x1c
+    f32 lifetime;             // 0x20
+    u8 ammo;                  // 0x24
+    u8 b25;                   // 0x25
+    u8 state;                 // 0x26
+    u8 flags;                 // 0x27
+};
+
+struct PLAYERITEMPLACE_s {
+    i16 id;    // 0x00
+    u16 mask;  // 0x02
+    f32 off0;  // 0x04
+    f32 off1;  // 0x08
+    f32 off2;  // 0x0c
+    i32 rot0;  // 0x10
+    i32 rot1;  // 0x14
+    i32 rot2;  // 0x18
+    f32 scale; // 0x1c
+    u8 flags;  // 0x20
+    u8 pad21;  // 0x21
+    u8 pad22;  // 0x22
+    u8 pad23;  // 0x23
+};
+
+struct PLAYERITEMTYPE_s {
+    char name[0x20];              // 0x00
+    char bolt_type[0x10];         // 0x20
+    u64 flags;                    // 0x30
+    f32 hold_time;                // 0x38
+    f32 respawn_time;             // 0x3c
+    f32 lifetime;                 // 0x40
+    nuvec_s shoot_offset;         // 0x44
+    PLAYERITEMPLACE_s hold;       // 0x50
+    PLAYERITEMPLACE_s putaway[2]; // 0x74
+    i16 level_object;             // 0xbc
+    i16 throw_action;             // 0xbe
+    i16 bash_action;              // 0xc0
+    i16 idle_action;              // 0xc2
+    i16 in_action;                // 0xc4
+    i16 out_action;               // 0xc6
+    i16 shoot_action;             // 0xc8
+    i16 shootback_action;         // 0xca
+    i16 shootleft_action;         // 0xcc
+    i16 shootright_action;        // 0xce
+    i16 run_action;               // 0xd0
+    i16 walk_action;              // 0xd2
+    i16 tiptoe_action;            // 0xd4
+    i16 jump_action;              // 0xd6
+    i16 land_action;              // 0xd8
+    i16 sfx_pickup;               // 0xda
+    i16 sfx_putdown;              // 0xdc
+    i16 sfx_shoot;                // 0xde
+    i16 sfx_smash;                // 0xe0
+    i16 sfx_update;               // 0xe2
+    i16 sfx_putaway;              // 0xe4
+    i16 sfx_takeout;              // 0xe6
+    i16 sfx_bash;                 // 0xe8
+    u16 plug_mask;                // 0xea
+    i16 terrain_id;               // 0xec
+    u8 max_ammo;                  // 0xee
+    u8 bolt_id;                   // 0xef
+    i8 rating;                    // 0xf0
+    i8 putaway_count;             // 0xf1
+    u8 index;                     // 0xf2
+    u8 padff;                     // 0xf3
+    nuhspecial_s special;         // 0xf4
+    i16 gdeb_kill[3];             // 0x100
+    i16 pdeb_kill[3];             // 0x106
+};
+
+// from lb1 batman/unk_0041d1c0.cpp
+extern f32 g_unk00938510;
+extern f32 g_unk00938518;
+extern f32 g_unk00938514;
+extern "C" void FUN_006139f0(char *obj);
+extern void (*g_unklb1x00ac9ffc)(char *, numtx_s *, char *, f32);
+
+void DrawObjectOnCharacter(WORLDINFO_s *world, GameObject_s *gobj, i32 object_id, nuhspecial_s *special, i32 locator, i32 second_locator,
+                           numtx_s *joints, i32 reflect, u32 layers, numtx_s *rotation, nuvec_s *translation, f32 alpha, f32 scale,
+                           i32 extra, numtx_s *out);
+
+// from lb1 batman/unk_0041d1c0.cpp
+static void FUN_00420c00(GameObject_s *obj) {
+    if (g_unk00935184 != 0) {
+        NULISTHDR *list = &obj->items;
+        for (PLAYERITEM_s *n = (PLAYERITEM_s *)NuLinkedListGetHead(list); n != 0; n = (PLAYERITEM_s *)NuLinkedListGetNext(list, &n->link)) {
+            PLAYERITEMPLACE_s *q = n->place;
+            if (n->state == 0) {
+                if (!(n->place != 0 ? n->scale == n->place->scale : n->scale == 0.0f)) {
+                    q = &n->type->hold;
+                }
+            }
+            if (q != 0) {
+                i32 locator = ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)obj->p54)->game_character)->item_locators[q->id];
+                u8 qflags = q->flags;
+                nuvec_s *translation = 0;
+                numtx_s rot;
+                numtx_s out;
+                f32 period;
+                if (qflags & 1) {
+                    translation = (nuvec_s *)&q->off0;
+                }
+                numtx_s *rotation = 0;
+                if (qflags & 2) {
+                    NuMtxSetRotateXYZVU0(&rot, (NUANGVEC *)&q->rot0);
+                    rotation = &rot;
+                }
+                i32 pulse = 0;
+                if (n->type->level_object == 0x80) {
+                    if (n->lifetime < 1.0f) {
+                        period = 0.1f;
+                        pulse = 1;
+                    } else if (n->lifetime < 3.0f) {
+                        period = 0.5f;
+                        pulse = 1;
+                    }
+                } else if ((n->type->flags & 1) != 0 && (n->b25 & 1) == 0 && n->ammo <= 2) {
+                    period = n->ammo == 1 ? 0.5f : 1.0f;
+                    pulse = 1;
+                }
+                if (pulse != 0) {
+                    f32 s = (NuSinApprox((i32)(NuFmod(GameTimer.time_elapsed_mod_seconds, period) / period * 65536.0f)) + 1.0f) * 0.5f;
+                    f64 r = 1.0f - s;
+                    f64 d = s;
+                    g_unk00938510 = d + s + r;
+                    g_unk00938518 = r + s * 0.5f;
+                    g_unk00938514 = r + s * 0.5f;
+                    FUN_006139f0((char *)obj);
+                }
+                DrawObjectOnCharacter(WORLD, obj, -1, &n->type->special, locator, -1, &obj->locator_matrices[0], 0, obj->u14e8, rotation,
+                                      translation, 1.0f, n->scale, 1, &out);
+                if (g_unklb1x00ac9ffc != 0) {
+                    g_unklb1x00ac9ffc((char *)obj, &out, (char *)n->type, n->lifetime);
+                }
+                if (pulse != 0) {
+                    FUN_006139f0((char *)obj);
+                }
+                if ((n->type->flags & 1) != 0 && n->state == 2) {
+                    NuVecMtxTransform(&obj->hand_position, &n->type->shoot_offset, &out);
+                }
+            }
+        }
+    }
+}
+
+void Unk_InlineUser_00420c00(GameObject_s *obj) {
+    FUN_00420c00(obj);
+}
+
+// How far the hover pose of animation 0x5e is blended in: up, held and down again.
+static f32 FUN_00420f00(GameObject_s *obj) {
+    if (((GAMECHARACTERDATA_s *)((CHARACTERDATA *)obj->p54)->game_character)->movement_type == 9) {
+        f32 *frame = AnimPlaying((struct animpacket_s *)&obj->anim_time, 0x5e, 1, 0);
+        if (frame != 0 && *frame >= 18.0f && *frame <= 65.0f) {
+            if (*frame <= 27.0) {
+                return (f32)((*frame - 18.0) / 9.0);
+            }
+            if (*frame < 55.0) {
+                return 1.0f;
+            }
+            return (f32)(1.0 - (*frame - 55.0) / 10.0);
+        }
+    }
+    return 0.0f;
+}
+
+f32 Unk_InlineUser_00420f00(GameObject_s *obj) {
+    return FUN_00420f00(obj);
+}
+
+struct CHARACTERMODEL_s {
+    i16 model_id; // 0x00
+
+    union {
+        u8 flags; // 0x02
+        u8 area : 1;
+    }; // 0x02
+
+    u8 load_state;                       // 0x03
+    struct NUHGOBJ_EVAL *hierarchy;      // 0x04
+    CHARACTERANIM_s **animation_configs; // 0x08
+    void **animations;                   // 0x0c
+    void **model_data_c;                 // 0x10
+    void *points_of_interest[20];        // 0x14
+    i32 geometry_size;                   // 0x64
+    i32 animation_size;                  // 0x68
+};
+
+// from lb1 batman/unk_0041d1c0.cpp
+static void FUN_00420fd0(GameObject_s *obj, i32 reflect) {
+    GAMECHARACTERDATA_s *ch = ((struct GAMECHARACTERDATA_s *)((CHARACTERDATA *)obj->p54)->game_character);
+    i32 idx = ch->shield_locator;
+    nuvec_s s;
+    if (obj->shield_hitpoints == 0 && (*(u8 *)&ch->grapple_gun_locator) > 0 && obj->f119c > 0.0f) {
+        if ((GameTimer.update_count & 3) >= 2) {
+            return;
+        }
+        s.x = 1.0f;
+    } else {
+        if (obj->f1198 <= 0.0f) {
+            return;
+        }
+        s.x = obj->f1198;
+    }
+    numtx_s m;
+    s.y = s.z = s.x;
+    NuMtxSetScale(&m, &s);
+    if (idx != -1 && obj->p50->points_of_interest[idx] != 0) {
+        NuMtxTranslate(&m, (nuvec_s *)&obj->locator_matrices[idx].m30);
+    } else {
+        NuMtxTranslate(&m, &obj->collision_position);
+    }
+    Draw3DObjectMtx(0, obj->f119c > 0.0f ? 0x9a : 0x99, &m);
+    if (reflect != 0) {
+        numtx_s r;
+        if (MatrixReflection(&m, obj->reflection_enabled, obj->f14ac, ((struct level_data_s *)WORLD->current_level)->reflection_y, &r) !=
+            0) {
+            NuRndrStartReflectionRender(0);
+            Draw3DObjectMtx(0, obj->f119c > 0.0f ? 0xbd : 0xbc, &r);
+            NuRndrEndReflectionRender();
+        }
+    }
+}
+
+void Unk_InlineUser_00420fd0(GameObject_s *obj, i32 reflect) {
+    FUN_00420fd0(obj, reflect);
 }
 
 struct LevelObject_00421440 { // size 0x10
@@ -1987,6 +2928,261 @@ void FUN_00421440(GameObject_s *obj, i32 reflect) {
             NuRndrEndReflectionRender();
         }
     }
+}
+
+struct ANIMPACKET_s;
+
+struct ANIMPACKET_s {
+    union {
+        f32 current_time;
+        f32 field_0x00;
+    }; // 0x00
+
+    union {
+        f32 previous_time;
+        f32 field_0x04;
+    }; // 0x04
+
+    f32 blend_elapsed;  // 0x08
+    f32 blend_duration; // 0x0c
+
+    union {
+        f32 blend_source_time;
+        f32 time;
+    }; // 0x10
+
+    union {
+        f32 blend_target_time;
+        f32 time2;
+    }; // 0x14
+
+    u8 pad18[0x20 - 0x18];
+
+    union {
+        f32 field_0x20;
+        f32 time_secondary;
+    }; // 0x20
+
+    u8 pad24[0x30 - 0x24];
+
+    union {
+        u8 flags;
+        u8 field_0x30;
+    }; // 0x30
+
+    u8 blending;           // 0x31
+    i16 blend_animation_a; // 0x32
+    i16 blend_animation_b; // 0x34
+    i16 animation_index;   // 0x36
+
+    union {
+        i16 previous_animation;
+        i16 field_0x38;
+    }; // 0x38
+
+    union {
+        i16 requested_animation;
+        i16 field_0x3a;
+    }; // 0x3a
+
+    u8 blend_source_reversed; // 0x3c
+    u8 blend_target_reversed; // 0x3d
+    u8 current_reversed;      // 0x3e
+    u8 pad_0x3f;              // 0x3f
+    u8 event_mask;            // 0x40
+    u8 pad_0x41;              // 0x41
+
+    union {
+        i16 overlay_animation; // -1 when no overlay is active
+        u16 frame;
+    }; // 0x42
+
+    f32 field_0x44; // 0x44
+};
+
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+
+// from lb1 batman/unk_0041d1c0.cpp
+static void FUN_004216d0(i32 locator, GameObject_s *obj, i32 model, i32 reflect) {
+    nuvec_s scaling;
+    numtx_s matrix;
+    numtx_s reflected;
+    f32 *frame;
+    i32 extra_model;
+    f32 end;
+    f32 start;
+    f32 marker;
+    if (((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[model].active == 0 || locator == -1 ||
+        obj->p50->points_of_interest[locator] == 0) {
+        return;
+    }
+    frame = AnimPlaying((struct animpacket_s *)(ANIMPACKET_s *)&obj->anim_time, obj->context_animation, 1, 0);
+    if (frame == 0) {
+        return;
+    }
+    end = NuAnimEndFrame(obj->p50->animations[obj->context_animation]);
+    start = AnimListFrame(obj->p50, obj->context_animation, 0);
+    if (start >= end) {
+        return;
+    }
+    if (start < 1.0f) {
+        start = 1.0f;
+    }
+    if (*frame < start) {
+        return;
+    }
+    marker = AnimListFrame(obj->p50, obj->context_animation, 1);
+    if (marker <= start) {
+        return;
+    }
+    if (end < marker) {
+        marker = end;
+    }
+    if (*frame < marker) {
+        scaling.x = (*frame - start) / (marker - start);
+    } else {
+        scaling.x = 1.0f;
+    }
+    scaling.y = scaling.z = scaling.x;
+    matrix = obj->locator_matrices[locator];
+    if (model == 0x120) {
+        extra_model = 0x121;
+        NuMtxPreRotateY(&matrix, obj->start_angle);
+    } else {
+        extra_model = -1;
+    }
+    NuMtxPreScale(&matrix, &scaling);
+    NuSpecialDrawAt(&((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[model].special, &matrix);
+    if (extra_model != -1 && ((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[extra_model].active != 0) {
+        NuSpecialDrawAt(&((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[extra_model].special, &matrix);
+    }
+    if (reflect != 0 && MatrixReflection(&matrix, obj->reflection_enabled, obj->f14ac,
+                                         ((struct level_data_s *)WORLD->current_level)->reflection_y, &reflected) != 0) {
+        NuSpecialDrawAt(&((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[model].special, &reflected);
+        if (extra_model != -1 && ((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[extra_model].active != 0) {
+            NuSpecialDrawAt(&((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[extra_model].special, &matrix);
+        }
+    }
+}
+
+struct ANIMPACKET_s;
+f32 AnimListFrame(CHARACTERMODEL_s *model, i32 animation, i32 frame);
+
+// from lb1 batman/unk_0041d1c0.cpp
+static void FUN_00421a20(i32 locator, GameObject_s *obj, i32 model, i32 reflect) {
+    nuvec_s scaling;
+    numtx_s matrix;
+    numtx_s reflected;
+    f32 *frame;
+    i32 extra_model;
+    f32 end;
+    f32 start;
+    f32 fade_start;
+    f32 fade_end;
+    if (((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[model].active == 0 || locator == -1 ||
+        obj->p50->points_of_interest[locator] == 0) {
+        return;
+    }
+    frame = AnimPlaying((struct animpacket_s *)(ANIMPACKET_s *)&obj->anim_time, obj->context_animation, 1, 0);
+    if (frame == 0) {
+        return;
+    }
+    end = NuAnimEndFrame(obj->p50->animations[obj->context_animation]);
+    start = AnimListFrame(obj->p50, obj->context_animation, 0);
+    if (start >= end) {
+        return;
+    }
+    if (start < 1.0f) {
+        start = 1.0f;
+    }
+    if (*frame < start) {
+        return;
+    }
+    fade_start = AnimListFrame(obj->p50, obj->context_animation, 1);
+    if (fade_start <= start) {
+        return;
+    }
+    fade_end = AnimListFrame(obj->p50, obj->context_animation, 2);
+    if (fade_end < fade_start) {
+        fade_end = fade_start;
+    }
+    if (end < fade_start) {
+        fade_start = end;
+    }
+    if (end < fade_end) {
+        fade_end = end;
+    }
+    if (*frame <= fade_start) {
+        scaling.x = 1.0f;
+    } else {
+        if (!(*frame < fade_end) || !(fade_start < fade_end)) {
+            return;
+        }
+        scaling.x = 1.0f - (*frame - fade_start) / (fade_end - fade_start);
+    }
+    scaling.y = scaling.z = scaling.x;
+    matrix = obj->locator_matrices[locator];
+    if (model == 0x120) {
+        extra_model = 0x121;
+        NuMtxPreRotateY(&matrix, obj->start_angle);
+    } else {
+        extra_model = -1;
+    }
+    NuMtxPreScale(&matrix, &scaling);
+    NuSpecialDrawAt(&((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[model].special, &matrix);
+    if (extra_model != -1 && ((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[extra_model].active != 0) {
+        NuSpecialDrawAt(&((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[extra_model].special, &matrix);
+    }
+    if (reflect != 0 && MatrixReflection(&matrix, obj->reflection_enabled, obj->f14ac,
+                                         ((struct level_data_s *)WORLD->current_level)->reflection_y, &reflected) != 0) {
+        NuSpecialDrawAt(&((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[model].special, &reflected);
+        if (extra_model != -1 && ((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[extra_model].active != 0) {
+            NuSpecialDrawAt(&((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[extra_model].special, &matrix);
+        }
+    }
+}
+
+extern "C" i32 StartupGameFlag0;
+
+static void FUN_00421df0(GameObject_s *obj, i32 reflect) {
+    i32 model = obj->context_model;
+    i32 locator;
+    u16 angle = 0;
+    nuvec_s scaling;
+    numtx_s matrix;
+    numtx_s reflected;
+    scaling.x = scaling.y = scaling.z = obj->context_scale;
+    if (StartupGameFlag0 != 0) {
+        angle = obj->movement_angle + 0x8000;
+        locator = obj->context_locator;
+    } else {
+        locator = ((GAMECHARACTERDATA_s *)((CHARACTERDATA *)obj->p54)->game_character)->hand_locators[0];
+    }
+    if (obj->character_context == 0x5d && ((struct LEVEL_OBJECT_RUNTIME_s *)WORLD->level_objects)[model].active != 0 && locator != -1 &&
+        obj->p50->points_of_interest[locator] != 0) {
+        NuMtxSetTranslation(&matrix, (nuvec_s *)&obj->locator_matrices[locator].m30);
+        NuMtxPreRotateY(&matrix, angle);
+        NuMtxPreScale(&matrix, &scaling);
+        Draw3DObjectMtx(0, model, &matrix);
+        if (reflect != 0 && MatrixReflection(&matrix, obj->reflection_enabled, obj->f14ac,
+                                             ((struct level_data_s *)WORLD->current_level)->reflection_y, &reflected) != 0) {
+            NuRndrStartReflectionRender(0);
+            Draw3DObjectMtx(0, model, &reflected);
+            NuRndrEndReflectionRender();
+        }
+    }
+}
+
+void Unk_InlineUser_00421df0(GameObject_s *obj, i32 reflect) {
+    FUN_00421df0(obj, reflect);
+}
+
+void Unk_InlineUser_00421a20(i32 locator, GameObject_s *obj, i32 model, i32 reflect) {
+    FUN_00421a20(locator, obj, model, reflect);
+}
+
+void Unk_InlineUser_004216d0(i32 locator, GameObject_s *obj, i32 model, i32 reflect) {
+    FUN_004216d0(locator, obj, model, reflect);
 }
 
 struct LevelObject_004211a0 { // size 0x10
@@ -2168,6 +3364,51 @@ void FUN_00422040(BGPROCINFO *proc) {
         g_unk00909308 = g_unk00937004;
     }
     g_unk00937004 = -1;
+}
+
+struct LevelIndex_004222e0 {
+    u8 pad0[0x62];
+    i16 index; // 0x62
+};
+
+struct AreaFlags_004222e0 {
+    u8 pad0[0x7c];
+    u32 flags; // 0x7c
+};
+
+struct World_004222e0 {
+    u8 pad0[0x12c];
+    LevelIndex_004222e0 *level; // 0x12c
+    AreaFlags_004222e0 *area;   // 0x130
+};
+
+struct DoorPosition_004222e0 {
+    u8 pad0[0xd4];
+    nuvec_s position; // 0xd4
+};
+
+struct CharacterData_004222e0 { // size 0x48
+    i32 name_id;
+    u32 model_flags; // 0x04
+    u8 pad8[0x14 - 0x8];
+    u16 animation_count; // 0x14
+    u8 pad16[0x48 - 0x16];
+};
+
+// Whether the door of this world that leads to the level is within radius.
+static i32 FUN_00422270(LevelIndex_004222e0 *level, nuvec_s *position, f32 radius) {
+    DoorPosition_004222e0 *door;
+    if (level != NULL) {
+        door = (DoorPosition_004222e0 *)Door_FindByIndex(WORLD, -1, level->index, position);
+        if (door != NULL && NuVecDistSqr(&door->position, position, NULL) < radius * radius) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+i32 Unk_InlineUser_00422270(LevelIndex_004222e0 *level, nuvec_s *position, f32 radius) {
+    return FUN_00422270(level, position, radius);
 }
 
 struct Unk426270Ent {
@@ -2384,6 +3625,530 @@ i32 FUN_00422b70(GameObject_s *object) {
         return 2;
     }
     return object->character_context == 0x52 ? 2 : 1;
+}
+
+struct ModelConfig_00424ce0 {
+    i32 (*make_layer_list)(struct CHARACTER_MODEL_LAYERS *, i16 *, u32); // 0x0
+    u8 pad4[0xc8 - 0x4];
+    f32 blobshadow_size; // 0xc8
+    u8 padcc[0x17e - 0xcc];
+    u8 blobshadow_alpha; // 0x17e
+    u8 pad17f[0x1cc - 0x17f];
+};
+
+struct ModelCharacter_00424ce0 {
+    u8 pad0[0x4 - 0x0];
+    u32 model_flags; // 0x4
+    u8 pad8[0x24 - 0x8];
+    ModelConfig_00424ce0 *game_character; // 0x24
+    u8 pad28[0x30 - 0x28];
+    f32 collision_radius; // 0x30
+};
+
+struct ModelHierarchy_00424ce0 {
+    u8 pad0[0x1a0 - 0x0];
+    u8 suppress_shadow_points; // 0x1a0
+};
+
+struct Model_00424ce0 {
+    i16 model_id; // 0x0
+    u8 pad2[0x4 - 0x2];
+    ModelHierarchy_00424ce0 *hierarchy; // 0x4
+    u8 pad8[0x14 - 0x8];
+    void *points_of_interest[20]; // 0x14
+};
+
+struct ModelLevel_00424ce0 {
+    u8 pad0[0xa9 - 0x0];
+    u8 blobshadow_alpha; // 0xa9
+};
+
+struct ModelWorld_00424ce0 {
+    u8 pad0[0x12c - 0x0];
+    ModelLevel_00424ce0 *current_level; // 0x12c
+    u8 pad130[0x138 - 0x130];
+    void *debris; // 0x138
+    u8 pad13c[0x2ad0 - 0x13c];
+    struct LEVEL_OBJECT_RUNTIME_s *level_objects; // 0x2ad0
+};
+
+struct ModelObject_00424ce0 {
+    u8 pad0[0x54 - 0x0];
+    ModelCharacter_00424ce0 *character; // 0x54
+    u8 pad58[0x80 - 0x58];
+    NUVEC collision_position; // 0x80
+    u8 pad8c[0xa8 - 0x8c];
+    f32 scale; // 0xa8
+    u8 padac[0xb8 - 0xac];
+    NUMTX matrix; // 0xb8
+    u8 padf8[0x220 - 0xf8];
+    f32 shadow_y; // 0x220
+    u8 pad224[0x24f - 0x224];
+    i8 surface_type; // 0x24f
+    u8 pad250[0x1374 - 0x250];
+    u32 flags1374; // 0x1374
+    u8 pad1378[0x13b4 - 0x1378];
+    f32 surface_normal_y; // 0x13b4
+    u8 pad13b8[0x13d4 - 0x13b8];
+    u8 joint_animation[0x68]; // 0x13d4
+    u8 pad143c[0x1488 - 0x143c];
+    f32 bottom; // 0x1488
+    f32 top;    // 0x148c
+    u8 pad1490[0x14b8 - 0x1490];
+    f32 shadow_opacity; // 0x14b8
+    u8 pad14bc[0x14fa - 0x14bc];
+    u16 shadow_pitch; // 0x14fa
+    u16 shadow_roll;  // 0x14fc
+    u8 pad14fe[0x150c - 0x14fe];
+    i16 character_id; // 0x150c
+    u8 pad150e[0x1521 - 0x150e];
+    u8 joint_count; // 0x1521
+};
+
+struct ModelMatrices_00424ce0 {
+    NUMTX matrices[0x100];
+};
+
+struct Unk42e480;
+extern CHEAT_s g_unk00909a24;
+extern i16 g_unk00908850;
+extern i16 id_MOUSEDROID;
+extern i32 g_unk00995724;
+extern i32 g_unk00934bcc;
+extern i32 g_unk00937ec4;
+extern u32 g_unk009359cc[][7];
+extern i32 drawcharactermodel_keepmergeaction;
+void ResetShadowMapRendering(void);
+void EnableShadowMapRendering(i32 enable);
+i32 FUN_00591690(void *model, void *character, void *animation, void *matrix, void *secondary, void *reflection, void *unused,
+                 void *locators, void *object, u32 flags, void *joint_animation, i32 joint_count, i32 paused, f32 elapsed, void *matrices,
+                 void *draw_layers, void *debris);
+void FUN_00435240(i32 count, GameObject_s **object);
+f32 FUN_00429da0(Unk42e480 *object);
+void FUN_006f5710(nuvec_s *position, f32 radius, i32 alpha, u16 pitch, u16 yaw, u16 roll);
+
+// from lb1 batman/unk_0041d1c0.cpp
+i32 GameDrawCharacterModel(char *model_, void *animation, NUMTX *matrix, NUMTX *secondary, NUMTX *reflection, NUMTX *locators,
+                           char *object_, u32 flags, void *character) {
+    Model_00424ce0 *model = (Model_00424ce0 *)model_;
+    ModelObject_00424ce0 *object = (ModelObject_00424ce0 *)object_;
+    NUMTX special_matrix;
+    NUMTX scaled_matrix;
+    NUMTX scaled_reflection;
+    ModelMatrices_00424ce0 output_matrices;
+    i32 drag_bomb;
+    i32 complex_shadow;
+    i32 result;
+    i32 i;
+    i32 alpha;
+    f32 radius;
+    u8 level_alpha;
+    ModelConfig_00424ce0 *config;
+    drag_bomb = 0;
+    if (object != NULL && object->character_id == g_unk00908850 && Cheat_IsOn(&g_unk00909a24) &&
+        ((ModelWorld_00424ce0 *)WORLD)->level_objects[367].active != 0) {
+        ResetShadowMapRendering();
+        special_matrix = *matrix;
+        drag_bomb = 1;
+        NuSpecialDrawAt(&((ModelWorld_00424ce0 *)WORLD)->level_objects[367].special, &special_matrix);
+        if (reflection != NULL) {
+            special_matrix = *reflection;
+            NuRndrStartReflectionRender(1);
+            NuSpecialDrawAt(&((ModelWorld_00424ce0 *)WORLD)->level_objects[367].special, &special_matrix);
+            NuRndrEndReflectionRender();
+        }
+        NUVEC half_scale;
+        half_scale.x = half_scale.y = half_scale.z = 0.5f;
+        scaled_matrix = *matrix;
+        matrix = &scaled_matrix;
+        NuMtxPreScale(matrix, &half_scale);
+        if (reflection != NULL) {
+            scaled_reflection = *reflection;
+            reflection = &scaled_reflection;
+            NuMtxPreScale(reflection, &half_scale);
+        }
+    }
+    complex_shadow = 0;
+    if (object != NULL && (object->character->model_flags & 0x10000) != 0) {
+        model->hierarchy->suppress_shadow_points = 0;
+        if (reflection != NULL) {
+            ConfigureComplexShadow((GAMEOBJECT *)object);
+            complex_shadow = 1;
+        }
+    } else {
+        model->hierarchy->suppress_shadow_points = 1;
+    }
+    drawcharactermodel_keepmergeaction = g_unk00995724;
+    MakeLayerList = ((ModelConfig_00424ce0 *)GCDataList)[model->model_id].make_layer_list;
+    if (character == NULL && object != NULL) {
+        character = object->character;
+    }
+    result = FUN_00591690(model, character, animation, matrix, secondary, reflection, NULL, locators, object, flags,
+                          object != NULL && g_unk00934bcc != 0 ? object->joint_animation : NULL,
+                          object != NULL && g_unk00934bcc != 0 ? object->joint_count : 0, Paused, FRAMETIME, &output_matrices,
+                          (void *)FUN_00435240, ((ModelWorld_00424ce0 *)WORLD)->debris);
+    if (result == 0) {
+        if (object != NULL && locators != NULL) {
+            for (i = 0; i < 20; i++) {
+                if (model->points_of_interest[i] != NULL) {
+                    locators[i] = object->matrix;
+                    *(NUVEC *)&locators[i].m30 = object->collision_position;
+                    locators[i].m31 = locators[i].m31 - (object->top + object->bottom) * object->scale * 0.5;
+                }
+            }
+        }
+    } else if (object == NULL || ((object->flags1374 & 0x10000000) == 0 && (object->character->model_flags & 0x10000) == 0)) {
+        if (secondary != NULL && object != NULL) {
+            level_alpha = ((ModelWorld_00424ce0 *)WORLD)->current_level->blobshadow_alpha;
+            if (level_alpha > 0 && object->shadow_opacity > 0.0f && object->surface_normal_y > 0.0f &&
+                (object->shadow_y == -1.0f || (g_unk009359cc[object->surface_type][0] & 1) == 0)) {
+                if (object->character_id == id_MOUSEDROID && ((ModelWorld_00424ce0 *)WORLD)->level_objects[204].active != 0) {
+                    special_matrix = *secondary;
+                    NuSpecialDrawAtAlpha(&((ModelWorld_00424ce0 *)WORLD)->level_objects[204].special, &special_matrix,
+                                         object->shadow_opacity * object->surface_normal_y);
+                } else if (g_unk00937ec4 != 0) {
+                    config = object->character->game_character;
+                    if (config->blobshadow_alpha < 0xff) {
+                        alpha = config->blobshadow_alpha;
+                    } else {
+                        alpha = level_alpha;
+                    }
+                    if (alpha > 0) {
+                        if (config->blobshadow_size < 99.0f) {
+                            radius = config->blobshadow_size;
+                        } else {
+                            radius = object->character->collision_radius;
+                        }
+                        if (radius > 0.0f) {
+                            radius = FUN_00429da0((Unk42e480 *)object) * radius;
+                            FUN_006f5710((nuvec_s *)&secondary->m30, object->scale * radius,
+                                         (i32)(alpha * object->shadow_opacity * object->surface_normal_y), object->shadow_pitch, 0,
+                                         object->shadow_roll);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (complex_shadow != 0) {
+        ConfigureComplexShadow(NULL);
+    }
+    if (drag_bomb != 0) {
+        EnableShadowMapRendering(0);
+    }
+    return result;
+}
+
+struct DrawCharacterConfig_00425790 {
+    u8 pad0[0x124];
+    void *shadow_locators; // 0x124
+};
+
+struct DrawCharacter_00425790 {
+    u8 pad0[0x24];
+    DrawCharacterConfig_00425790 *game_character; // 0x24
+    u8 pad28[0x30 - 0x28];
+    f32 model_scale; // 0x30
+    u8 pad34[0x3c - 0x34];
+    f32 collision_radius; // 0x3c
+};
+
+struct DrawObject_00425790 {
+    u8 pad0[0x54 - 0x0];
+    DrawCharacter_00425790 *p54; // 0x54
+    u8 pad58[0x5c - 0x58];
+    nuvec_s position; // 0x5c
+    u8 pad68[0xa8 - 0x68];
+    f32 scale; // 0xa8
+    u8 padac[0xb8 - 0xac];
+    numtx_s matrix;           // 0xb8
+    numtx_s shadow_matrix;    // 0xf8
+    numtx_s reflected_matrix; // 0x138
+    u8 pad178[0x1f8 - 0x178];
+    u32 flags1f8; // 0x1f8
+    u32 flags1fc; // 0x1fc
+    u8 pad200[0x21c - 0x200];
+    f32 shadow_height; // 0x21c
+    u8 pad220[0x244 - 0x220];
+    u16 pitch_angle; // 0x244
+    u16 yaw_angle;   // 0x246
+    u16 roll_angle;  // 0x248
+    u8 pad24a[0x254 - 0x24a];
+    u8 on_screen; // 0x254
+    u8 pad255[0x257 - 0x255];
+    u8 dead; // 0x257
+    u8 b258; // 0x258
+    u8 pad259[0x9a8 - 0x259];
+    u8 *techno; // 0x9a8
+    u8 pad9ac[0x9c3 - 0x9ac];
+    u8 context_phase; // 0x9c3
+    u8 pad9c4;
+    u8 context; // 0x9c5
+    u8 pad9c6[0x9cc - 0x9c6];
+    u32 flags9cc; // 0x9cc
+    u8 pad9d0[0x1080 - 0x9d0];
+    numtx_s orientation; // 0x1080
+    u8 pad10c0[0x1280 - 0x10c0];
+    i16 movement_lean_angle;  // 0x1280
+    i16 secondary_lean_angle; // 0x1282
+    i16 tertiary_lean_angle;  // 0x1284
+    u8 pad1286[0x1288 - 0x1286];
+
+    union {
+        u32 flags1288;
+
+        struct {
+            u32 : 28;
+            u32 was_b258 : 1;
+        };
+    }; // 0x1288
+
+    u32 flags128c; // 0x128c
+    u8 pad1290[0x1314 - 0x1290];
+    nuvec_s render_offset; // 0x1314
+    u8 pad1320[0x1374 - 0x1320];
+    u32 flags1374; // 0x1374
+
+    union {
+        u32 flags1378;
+
+        struct {
+            u32 : 9;
+            u32 was_on_screen : 1;
+        };
+    }; // 0x1378
+
+    u8 pad137c[0x1488 - 0x137c];
+    f32 bottom; // 0x1488
+    u8 pad148c[0x14a4 - 0x148c];
+    f32 death_delay;       // 0x14a4
+    f32 death_time;        // 0x14a8
+    f32 reflection_height; // 0x14ac
+    u8 pad14b0[0x14b4 - 0x14b0];
+    f32 camera_distance; // 0x14b4
+    u8 pad14b8[0x14fa - 0x14b8];
+    u16 shadow_pitch; // 0x14fa
+    u16 shadow_roll;  // 0x14fc
+    u8 pad14fe[0x150c - 0x14fe];
+    i16 character_id; // 0x150c
+    u8 pad150e[0x151b - 0x150e];
+    u8 dont_draw_frames; // 0x151b
+    u8 pad151c;
+    u8 b151d;              // 0x151d
+    u8 orientation_mode;   // 0x151e
+    u8 reflection_enabled; // 0x151f
+    u8 reflection_active;  // 0x1520
+    u8 pad1521[0x15b0 - 0x1521];
+};
+
+struct DrawLevel_00425790 {
+    u8 pad0[0xd0];
+    f32 reflect_y; // 0xd0
+    u8 padd4[0xdd - 0xd4];
+    u8 reflect_range; // 0xdd
+};
+
+struct CamPosView;
+struct Unk42e480;
+void FUN_005cc1d0(GameObject_s *object, nuvec_s *out);
+void FUN_0059fdc0(GameObject_s *object, nuvec_s *out);
+void FUN_005e64e0(CamPosView *view, nuvec_s *out);
+f32 FUN_00429da0(Unk42e480 *object);
+void FUN_004bcd90(GameObject_s *object, numtx_s *matrix);
+void FUN_00669ec0(nuvec_s *out, nuvec_s *v, numtx_s *m);
+extern i16 id_ATST;
+extern numtx_s vumtx_identity;
+
+// from lb1 batman/unk_0041d1c0.cpp
+i32 DrawGameObjectsProcess(void) {
+    DrawObject_00425790 *object;
+    i32 index;
+    nuvec_s position;
+    nuvec_s scale;
+    f32 drop_scale;
+    numtx_s matrix;
+    numtx_s orientation;
+    numtx_s reflected;
+    numtx_s shadow;
+    nuvec_s displacement;
+    f32 offset;
+    i32 angle;
+    object = (DrawObject_00425790 *)Obj;
+    for (index = 0; index < HIGHGAMEOBJECT; index++, object++) {
+        object->flags1f8 |= 0x800;
+        if ((object->flags1fc & 1) == 0 || (object->flags1fc & 0x1000) == 0) {
+            continue;
+        }
+        if (object->dont_draw_frames != 0) {
+            object->dont_draw_frames--;
+            continue;
+        }
+        object->flags128c &= ~0x10u;
+        object->was_b258 = object->b258;
+        object->b258 = 0;
+        if (object->dead != 0 && (object->death_time > 0.0f || object->death_delay == 0.0f)) {
+            continue;
+        }
+        if ((object->flags1288 & 0x20) != 0 && object->context != 0x23 && object->context != 0x24) {
+            continue;
+        }
+        if (object->context == 0xf && object->context_phase == 1 && object->techno != NULL && (object->techno[0xae] & 4) == 0) {
+            continue;
+        }
+        if (object->context == 0x68 && object->context_phase == 1) {
+            continue;
+        }
+        if (object->context == 0x3b) {
+            continue;
+        }
+        if (object->context == 0x39) {
+            continue;
+        }
+        if (object->context == 0x71 && (object->flags9cc & 1) != 0) {
+            continue;
+        }
+        if (object->context == 0x5b) {
+            FUN_005cc1d0((GameObject_s *)object, &position);
+        } else if (object->context == 0x46 || object->context == 0x6b || object->context == 0x6c) {
+            FUN_0059fdc0((GameObject_s *)object, &position);
+        } else if (object->context == 0x62) {
+            FUN_005e64e0((CamPosView *)object, &position);
+        } else {
+            position = object->position;
+        }
+        if ((object->flags1f8 & 0x100) != 0) {
+            position.y = object->bottom * object->scale + position.y;
+        }
+        NuVecAdd(&position, &position, &object->render_offset);
+        object->was_on_screen = object->on_screen;
+        object->on_screen = 1;
+        scale.x = object->scale;
+        drop_scale = FUN_00429da0((Unk42e480 *)object);
+        scale.x = drop_scale * scale.x;
+        scale.y = scale.z = scale.x;
+        NuMtxSetScale(&matrix, &scale);
+        switch (object->orientation_mode) {
+            case 0:
+                NuMtxSetRotationYInline(&orientation.m00, 0x8000);
+                if (object->pitch_angle != 0) {
+                    NuMtxRotateXInline(&orientation.m00, object->pitch_angle);
+                }
+                angle = object->yaw_angle;
+                if (angle != 0) {
+                    NuMtxRotateYInline(&orientation.m00, angle);
+                }
+                if (object->roll_angle != 0) {
+                    NuMtxRotateZInline(&orientation.m00, object->roll_angle);
+                }
+                NuMtxMulVU0(&matrix, &matrix, &orientation);
+                NuMtxTranslate(&matrix, &position);
+                break;
+            case 1:
+                NuMtxSetRotationYInline(&orientation.m00, object->yaw_angle + 0x8000);
+                if (object->pitch_angle != 0) {
+                    NuMtxRotateXInline(&orientation.m00, object->pitch_angle);
+                }
+                if (object->roll_angle != 0) {
+                    NuMtxRotateZInline(&orientation.m00, object->roll_angle);
+                }
+                NuMtxMulVU0(&matrix, &matrix, &orientation);
+                NuMtxTranslate(&matrix, &position);
+                break;
+            case 3:
+                NuMtxSetRotationYInline(&orientation.m00, 0x8000);
+                if (object->roll_angle != 0) {
+                    NuMtxRotateZInline(&orientation.m00, object->roll_angle);
+                }
+                if (object->pitch_angle != 0) {
+                    NuMtxRotateXInline(&orientation.m00, object->pitch_angle);
+                }
+                angle = object->yaw_angle;
+                if (angle != 0) {
+                    NuMtxRotateYInline(&orientation.m00, angle);
+                }
+                NuMtxMulVU0(&matrix, &matrix, &orientation);
+                NuMtxTranslate(&matrix, &position);
+                break;
+            case 4:
+                matrix = object->orientation;
+                NuMtxPreScale(&matrix, &scale);
+                NuMtxPreRotateY(&matrix, 0x8000);
+                NuMtxTranslate(&matrix, &position);
+                break;
+            case 5:
+                matrix = object->orientation;
+                NuMtxPreScale(&matrix, &scale);
+                NuMtxPreRotateY(&matrix, 0x8000);
+                break;
+            default:
+                NuMtxSetRotationYInline(&orientation.m00, object->yaw_angle + 0x8000);
+                if (object->roll_angle != 0) {
+                    NuMtxRotateZInline(&orientation.m00, object->roll_angle);
+                }
+                if (object->pitch_angle != 0) {
+                    NuMtxRotateXInline(&orientation.m00, object->pitch_angle);
+                }
+                NuMtxMulVU0(&matrix, &matrix, &orientation);
+                NuMtxTranslate(&matrix, &position);
+                break;
+        }
+        if (object->movement_lean_angle != 0) {
+            NuMtxPreRotateZ(&matrix, object->movement_lean_angle);
+        }
+        if (object->secondary_lean_angle != 0) {
+            NuMtxPreRotateX(&matrix, object->secondary_lean_angle);
+        }
+        if (object->tertiary_lean_angle != 0) {
+            NuMtxPreRotateY(&matrix, object->tertiary_lean_angle);
+        }
+        FUN_004bcd90((GameObject_s *)object, &matrix);
+        if (object->orientation_mode != 4 && (object->context == 0x23 || object->context == 0x24)) {
+            offset = object->p54->model_scale * object->p54->collision_radius * 7.5;
+            if (object->context == 0x23) {
+                offset = (1.0f - drop_scale) * offset;
+            } else {
+                offset = -((1.0f - drop_scale) * offset);
+            }
+            FUN_00669ec0(&displacement, &v001, &orientation);
+            NuVecScale(&displacement, &displacement, offset);
+            NuVecAdd((nuvec_s *)&matrix.m30, (nuvec_s *)&matrix.m30, &displacement);
+        }
+        if (object->b151d < 2 &&
+            (object->character_id == id_ATST || object->character_id == id_ATST_LOWRES || object->character_id == id_ATAT)) {
+            matrix.m31 += object->bottom * object->scale;
+        }
+        object->matrix = matrix;
+        if (scale.x == 0.0f && scale.y == 0.0f && scale.z == 0.0f) {
+            object->on_screen = 0;
+            continue;
+        }
+        object->flags1f8 ^= 0x800;
+        object->flags1374 &= ~0x80000u;
+        object->reflection_active = 0;
+        if (object->reflection_enabled != 0 && object->reflection_height != 2000000.0 &&
+            object->camera_distance < (f32)((DrawLevel_00425790 *)WORLD->current_level)->reflect_range) {
+            object->reflection_active = (u8)MatrixReflection(&matrix, object->reflection_enabled, object->reflection_height,
+                                                             ((DrawLevel_00425790 *)WORLD->current_level)->reflect_y, &reflected);
+            object->reflected_matrix = reflected;
+        }
+        if (object->dead == 0 && object->shadow_height != 2000000.0 && (object->flags1f8 & 0x40) != 0 &&
+            object->p54->game_character->shadow_locators == NULL) {
+            NuMtxCopyInline(&shadow.m00, &vumtx_identity.m00);
+            NuMtxRotateYInline(&shadow.m00, object->yaw_angle + 0x8000);
+            if (object->shadow_roll != 0) {
+                NuMtxRotateZInline(&shadow.m00, object->shadow_roll);
+            }
+            if (object->shadow_pitch != 0) {
+                NuMtxRotateXInline(&shadow.m00, object->shadow_pitch);
+            }
+            shadow.m30 = object->position.x;
+            object->flags1374 |= 0x80000;
+            shadow.m31 = object->shadow_height + (f64)0.005f;
+            shadow.m32 = object->position.z;
+            object->shadow_matrix = shadow;
+        }
+    }
+    return 0;
 }
 
 struct Unk434040Obj {

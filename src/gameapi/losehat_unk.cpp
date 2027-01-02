@@ -369,30 +369,3 @@ static f32 NuSinApprox(i32 angle) {
 f32 Unk_InlineUser_00491370(i32 angle) {
     return NuSinApprox(angle);
 }
-
-extern u32 g_unk009207e0;
-
-// TCS layout, from saga-pc nu2api/nuwin32/d3dCore.h; only the custom aspect is
-// kept.
-struct PC_DEVICE_BACKEND { // size 0x700
-    u8 pad00[0x630];       // 0x000
-    f32 custom_aspect;     // 0x630
-
-    f32 GetActiveAspect();
-};
-
-// 0: 4:3, 1: 16:9, 2: 16:10, 3: custom.
-f32 PC_DEVICE_BACKEND::GetActiveAspect() {
-    switch (g_unk009207e0) {
-        case 0:
-            return 4.0f / 3.0f;
-        case 1:
-            return 16.0f / 9.0f;
-        case 2:
-            return 1.6f;
-        case 3:
-            return custom_aspect;
-        default:
-            return 4.0f / 3.0f;
-    }
-}
