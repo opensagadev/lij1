@@ -269,6 +269,134 @@ extern "C" {
         }
     }
 
+    static i16 trooperteambolts[2];
+    static i8 trooperteamsides[12];
+    static f32 trooperrange;
+
+    // from lsw2 legogame/game.cpp
+    void InitMiniSnowTroopers(WORLDINFO *world, i32 team_count, i32 team_size, i32 droids) {
+        NUVEC shadow_position = v000;
+        char name[16];
+        minitrooperteam_s *team;
+        NUVEC delta;
+        i32 i;
+        i32 k;
+
+        droid_hack = droids;
+        if (world != NULL) {
+            trooperteamcount = team_count;
+            if (world->mini_trooper_teams == NULL) {
+                world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3;
+                world->mini_trooper_teams = (minitrooperteam_s *)world->giz_buffer.void_ptr;
+                world->giz_buffer.addr = (world->giz_buffer.addr + trooperteamcount * sizeof(minitrooperteam_s) + 3) & ~3;
+            }
+            if (world->mini_trooper_packets == NULL) {
+                world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3;
+                for (i = 0; i < trooperteamcount; i++) {
+                    world->mini_trooper_packets = world->giz_buffer.void_ptr;
+                    world->mini_trooper_teams[i].troopers = (minisnowtrooper_s *)world->giz_buffer.void_ptr;
+                    world->giz_buffer.addr += team_size * sizeof(minisnowtrooper_s);
+                }
+                world->giz_buffer.addr = (world->giz_buffer.addr + 3) & ~3;
+            }
+            if (world->mini_trooper_storage == NULL) {
+                world->giz_buffer.addr = (world->giz_buffer.addr + 63) & ~63;
+                world->mini_trooper_storage = (numtx_s *)world->giz_buffer.void_ptr;
+                world->giz_buffer.addr = (world->giz_buffer.addr + trooperteamcount * team_size * 3 * sizeof(NUMTX) + 63) & ~63;
+            }
+            for (k = 0; k < trooperteamcount; k++) {
+                team = &world->mini_trooper_teams[k];
+                team->waypoint_count = 0;
+            }
+            for (i32 j = 0; j < trooperteamcount; j++) {
+                minitrooperteam_s *team = &world->mini_trooper_teams[j];
+                team->reserved_02c = 2000000.0f;
+                team->trooper_count = team_size;
+                team->team_side = trooperteamsides[j];
+                team->bolt_type = trooperteambolts[team->team_side];
+                team->debris_timer = (f32)qrand() * (10.0f / 65535.0f) + 4.0f;
+                sprintf(name, "group%d", j + 1);
+                team->path = (nugspline_s *)edSpline_SplineFind((NUGSCN_s *)world, name);
+                if (team->path != NULL) {
+                    team->state_flags |= 4;
+                    team->waypoint_count = team->path->length;
+                    team->route_index = j % 5;
+                    team->origin_x = team->path->pts[0].x;
+                    team->origin_z = team->path->pts[0].z;
+                    team->route_point = &team->path->pts[0];
+                    team->formation_width = (f32)(team->trooper_count >> 2) * 0.875f;
+                    team->formation_depth = 3.5f;
+                    team->state_flags |= 1;
+                    if (droid_hack != 0) {
+                        NUVEC direction;
+                        NuVecSub(&direction, &team->path->pts[0], &team->path->pts[1]);
+                        team->facing_angle = NuAtan2D(direction.x, direction.z);
+                        team->formation_shape = 1;
+                    } else {
+                        team->facing_angle = qrand();
+                        team->formation_shape = qrand() / (0xffff / 3 + 1);
+                    }
+                    GenerateTrooperTeamShape(team, 1);
+                    switch (team->formation_shape) {
+                        case 0:
+                        case 2:
+                            team->formation_mode = 3;
+                            break;
+                        case 1:
+                            team->formation_mode = 0;
+                            team->state_timer = (f32)qrand() * (10.0f / 65535.0f);
+                            break;
+                    }
+                    team->formation_mode = 3;
+                    shadow_position.x = team->route_point->x;
+                    shadow_position.z = team->route_point->z;
+                    shadow_position.y = 10.0f;
+                    team->reserved_02c = GameShadow(NULL, &shadow_position, 5.0f, -1);
+                    if (team->reserved_02c == 2000000.0f) {
+                        team->reserved_02c = 0.0f;
+                        for (i = 0; i < team->path->length; i++) {
+                            team->reserved_02c += team->path->pts[i].y;
+                        }
+                        team->reserved_02c /= team->path->length;
+                    } else {
+                        team->reserved_02c = 2000000.0f;
+                    }
+                    shadow_position.y = team->reserved_02c;
+                    for (i = 0; i < team->trooper_count; i++) {
+                        team->troopers[i].slot = qrand() / (0xffff / 3 + 1) + 1;
+                        team->troopers[i].step_frame = 0;
+                        team->troopers[i].speed_divisor = 6;
+                        if (team->formation_shape != 1) {
+                            team->troopers[i].timer = i * (1.0f / team->trooper_count);
+                            team->troopers[i].rotation = team->facing_angle;
+                        } else {
+                            team->troopers[i].timer = 0.0f;
+                        }
+                        team->troopers[i].shot_position.x = team->troopers[i].formation_x + team->route_point->x;
+                        shadow_position.x = team->troopers[i].shot_position.x;
+                        team->troopers[i].shot_position.z = team->troopers[i].formation_z + team->route_point->z;
+                        shadow_position.z = team->troopers[i].shot_position.z;
+                        if (team->reserved_02c == 2000000.0f) {
+                            shadow_position.y = 10.0f;
+                            shadow_position.y = GameShadow(NULL, &shadow_position, 5.0f, -1);
+                        }
+                        team->troopers[i].shot_position.y = shadow_position.y;
+                    }
+                    minisnowtrooper_s *trooper = team->troopers;
+                    for (i32 k = 0; k < team->trooper_count; k++, trooper++) {
+                        trooper->formation_index = k;
+                        delta.x = trooper->shot_position.x - (team->troopers[trooper->formation_index].formation_x + team->route_point->x);
+                        delta.z = trooper->shot_position.z - (team->troopers[trooper->formation_index].formation_z + team->route_point->z);
+                        team->troopers->target_rotation = NuAtan2D(delta.x, delta.z);
+                    }
+                } else {
+                    team->state_flags &= ~4;
+                }
+            }
+        }
+        trooperrange = 120.0f;
+    }
+
     static void TrooperTeamSetStateCode(minitrooperteam_s *team) {
         team->route_index = team->waypoint_index;
         team->waypoint_index = qrand() / (0xffff / team->waypoint_count + 1);
@@ -636,7 +764,8 @@ extern "C" {
         NUMTX *next[3];
         i32 total[3];
         i32 shared[3];
-        NUMTX *ends[3];
+        NUMTX *matrices[3];
+        NUMTX **ends = matrices;
         NUMTX *second = world->mini_trooper_storage;
         ends[0] = second;
         second += max_count;
@@ -679,7 +808,8 @@ extern "C" {
                 f32 wave = NuSinApprox(
                     (u16)((1.0 - (NuSinApprox(0x4000 - (i32)(trooper->timer * (1.0f / period) * -32768.0)) + 1.0) * 0.5) * 16384.0 +
                           (u16)(trooper->step_frame << 14)));
-                position.y = NuFabs(wave) * g_unk00939d34 + position.y;
+                f32 magnitude = NuFabs(wave);
+                position.y += magnitude * g_unk00939d34;
                 NuMtxTranslate(matrix, &position);
                 ++total[model];
                 next[model] = matrix + 1;
@@ -692,12 +822,13 @@ extern "C" {
         next[0] = ends[0];
         next[1] = second;
         next[2] = ends[2];
+        NUMTX *second_side[3];
         for (i32 i = 0; i < 3; ++i) {
             NuSpecialBurstDrawAt(&hothtroopers[i], shared[i], next[i], 1);
-            ends[i] = next[i] + shared[i];
+            second_side[i] = next[i] + shared[i];
         }
         for (i32 i = 0; i < 3; ++i) {
-            NuSpecialBurstDrawAt(&hothtroopers[i + 3], total[i] - shared[i], ends[i], 1);
+            NuSpecialBurstDrawAt(&hothtroopers[i + 3], total[i] - shared[i], second_side[i], 1);
         }
     }
 }

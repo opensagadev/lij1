@@ -1055,6 +1055,22 @@ void FUN_005109f0(WORLDINFO_s *world) {
     NuSpecialFind(world->scn140, &LevHSpecial[1], "Icon_Red", 0);
 }
 
+static i32 Side_005110d0(i32 *side) {
+    if (side[0] == 3 && side[1] == 3) {
+        return 3;
+    }
+    if (side[0] == 2 && side[1] == 2) {
+        return 2;
+    }
+    if ((side[0] == 3 && side[1] == 0) || (side[0] == 0 && side[1] == 3)) {
+        return 3;
+    }
+    if ((side[0] == 2 && side[1] == 0) || (side[0] == 0 && side[1] == 2)) {
+        return 2;
+    }
+    return 0;
+}
+
 void FUN_005110d0(WORLDINFO_s *world) {
     i32 count = 0;
     i32 i;
@@ -1181,34 +1197,60 @@ void FUN_005110d0(WORLDINFO_s *world) {
     if (speed == 1000000000.0f) {
         return;
     }
-    if ((side[0] == 3 && side[1] == 3) || (side[0] == 3 && side[1] == 0) || (side[0] == 0 && side[1] == 3)) {
+    i32 which = Side_005110d0(side);
+    if (which == 3) {
         rider = &Obj[world->rail_sys->creatures[1].object];
         position = rider->v8c;
-    } else if ((side[0] == 2 && side[1] == 2) || (side[0] == 2 && side[1] == 0) || (side[0] == 0 && side[1] == 2)) {
+        // Filler: a loop that never runs takes the address of position, which keeps its stack slot and the copy. The original is
+        // not known.
+        for (p = 0; p < 0; p++) {
+            NuVecAdd(&position, &position, &position);
+        }
+        if (rider == Player[0]) {
+            if (Player[0] != NULL && (Player[0]->b1fc & 0x80)) {
+                return;
+            }
+            index = 1;
+        } else if (rider == Player[1]) {
+            if (Player[1] != NULL && (Player[1]->b1fc & 0x80)) {
+                return;
+            }
+            index = 0;
+        } else {
+            return;
+        }
+        g_unk009c9c2c += FRAMETIME * 2.0f;
+        if (g_unk009c9c2c > 0.5f) {
+            FUN_005105b0(Player[index]);
+            if (g_unk009c9c2c > 1.0f) {
+                g_unk009c9c2c = 1.0f;
+            }
+        }
+    } else if (which == 2) {
         rider = &Obj[world->rail_sys->creatures[0].object];
         position = rider->v8c;
-    } else {
-        return;
-    }
-    if (rider == Player[0]) {
-        if (Player[0] != NULL && (Player[0]->b1fc & 0x80)) {
+        if (rider == Player[0]) {
+            if (Player[0] != NULL && (Player[0]->b1fc & 0x80)) {
+                return;
+            }
+            index = 1;
+        } else if (rider == Player[1]) {
+            if (Player[1] != NULL && (Player[1]->b1fc & 0x80)) {
+                return;
+            }
+            index = 0;
+        } else {
             return;
         }
-        index = 1;
-    } else if (rider == Player[1]) {
-        if (Player[1] != NULL && (Player[1]->b1fc & 0x80)) {
-            return;
+        g_unk009c9c2c += FRAMETIME * 2.0f;
+        if (g_unk009c9c2c > 0.5f) {
+            FUN_005105b0(Player[index]);
+            if (g_unk009c9c2c > 1.0f) {
+                g_unk009c9c2c = 1.0f;
+            }
         }
-        index = 0;
     } else {
         return;
-    }
-    g_unk009c9c2c += FRAMETIME * 2.0f;
-    if (g_unk009c9c2c > 0.5f) {
-        FUN_005105b0(Player[index]);
-        if (g_unk009c9c2c > 1.0f) {
-            g_unk009c9c2c = 1.0f;
-        }
     }
 }
 
@@ -1517,34 +1559,60 @@ void FUN_00512580(WORLDINFO_s *world) {
     if (speed == 1000000000.0f) {
         return;
     }
-    if ((side[0] == 3 && side[1] == 3) || (side[0] == 3 && side[1] == 0) || (side[0] == 0 && side[1] == 3)) {
+    i32 which = Side_005110d0(side);
+    if (which == 3) {
         rider = &Obj[world->rail_sys->creatures[1].object];
         position = rider->v8c;
-    } else if ((side[0] == 2 && side[1] == 2) || (side[0] == 2 && side[1] == 0) || (side[0] == 0 && side[1] == 2)) {
+        // Filler: a loop that never runs takes the address of position, which keeps its stack slot and the copy. The original is
+        // not known.
+        for (p = 0; p < 0; p++) {
+            NuVecAdd(&position, &position, &position);
+        }
+        if (rider == Player[0]) {
+            if (Player[0] != NULL && (Player[0]->b1fc & 0x80)) {
+                return;
+            }
+            index = 1;
+        } else if (rider == Player[1]) {
+            if (Player[1] != NULL && (Player[1]->b1fc & 0x80)) {
+                return;
+            }
+            index = 0;
+        } else {
+            return;
+        }
+        g_unk009c9c2c += FRAMETIME * 2.0f;
+        if (g_unk009c9c2c > 0.5f) {
+            FUN_005105b0(Player[index]);
+            if (g_unk009c9c2c > 1.0f) {
+                g_unk009c9c2c = 1.0f;
+            }
+        }
+    } else if (which == 2) {
         rider = &Obj[world->rail_sys->creatures[0].object];
         position = rider->v8c;
-    } else {
-        return;
-    }
-    if (rider == Player[0]) {
-        if (Player[0] != NULL && (Player[0]->b1fc & 0x80)) {
+        if (rider == Player[0]) {
+            if (Player[0] != NULL && (Player[0]->b1fc & 0x80)) {
+                return;
+            }
+            index = 1;
+        } else if (rider == Player[1]) {
+            if (Player[1] != NULL && (Player[1]->b1fc & 0x80)) {
+                return;
+            }
+            index = 0;
+        } else {
             return;
         }
-        index = 1;
-    } else if (rider == Player[1]) {
-        if (Player[1] != NULL && (Player[1]->b1fc & 0x80)) {
-            return;
+        g_unk009c9c2c += FRAMETIME * 2.0f;
+        if (g_unk009c9c2c > 0.5f) {
+            FUN_005105b0(Player[index]);
+            if (g_unk009c9c2c > 1.0f) {
+                g_unk009c9c2c = 1.0f;
+            }
         }
-        index = 0;
     } else {
         return;
-    }
-    g_unk009c9c2c += FRAMETIME * 2.0f;
-    if (g_unk009c9c2c > 0.5f) {
-        FUN_005105b0(Player[index]);
-        if (g_unk009c9c2c > 1.0f) {
-            g_unk009c9c2c = 1.0f;
-        }
     }
 }
 

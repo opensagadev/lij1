@@ -26,7 +26,6 @@ extern "C" {
     i32 TagCode(GAMEOBJECT *source, GAMEOBJECT *destination, i32 takeover, i32 blend_camera, i32 unused);
     void GetTakeOverPos(GAMEOBJECT *, NUVEC *);
     void Tag_Check(GAMEOBJECT *);
-    void TakeOverCode(GAMEOBJECT *, i32);
     void ReleaseAllTakeOvers(void);
 #ifdef __cplusplus
 }

@@ -3927,6 +3927,248 @@ void HubDrawSelectMode(void) {
     }
 }
 
+struct HubKitAreaSave {
+    u8 pad0[5];
+    u8 minikit_count;    // 0x05
+    u8 minikit_complete; // 0x06
+    u8 pad7;
+    u8 bought; // 0x08
+    u8 pad9[0x10 - 9];
+};
+
+struct HubKitState {
+    nuvec_s position;         // 0x00
+    f32 scale;                // 0x0c
+    f32 scale_target;         // 0x10
+    i32 phase_x_14;           // 0x14
+    i32 phase_x;              // 0x18
+    i32 rate_x;               // 0x1c
+    i32 phase_y;              // 0x20
+    i32 rate_y;               // 0x24
+    i32 phase_z;              // 0x28
+    i32 rate_z;               // 0x2c
+    i32 phase_rotation;       // 0x30
+    u16 yaw;                  // 0x34
+    u16 rotation_velocity_36; // 0x36
+    u16 rotation;             // 0x38
+    u16 rotation_velocity;    // 0x3a
+    u8 shown;                 // 0x3c
+    u8 wanted;                // 0x3d
+    i8 surface;               // 0x3e
+    u8 pad3f;
+    nuvec_s centre;  // 0x40
+    nuvec_s min;     // 0x4c
+    nuvec_s max;     // 0x58
+    f32 radius;      // 0x64
+    f32 half_height; // 0x68
+    f32 height;      // 0x6c
+    f32 offset_x;    // 0x70
+    f32 offset_z;    // 0x74
+    f32 velocity_x;  // 0x78
+    f32 velocity_z;  // 0x7c
+};
+
+extern f32 g_unk009c26f0;
+extern f32 g_unk00ace848[2];
+extern u16 g_unk00ace830[2];
+i32 RotDiff(u16 current, u16 target);
+extern GAMECAMERA_s *GameCam;
+extern f32 g_unk009c26f8;
+extern i32 g_unk009c26ec;
+extern nuvec_s g_unk00911444;
+f32 SeekValF(f32 current, f32 target, f32 rate);
+u16 TurnRot(u16 current, u16 target, i32 rate, i32 *difference);
+extern u32 g_unk00933128;
+extern u32 g_unk0093312c;
+u16 SeekRot(u16 current, u16 target, f32 rate);
+int NuSpecialExistsFn(nuhspecial_s *sp);
+void NewRumbleAllPlayers(float strength, float duration, i32 frames, i32);
+void GameCam_Blend(GAMECAMERA_s *camera, f32 duration, f32 curve, i32 mode);
+void PushAway(nuvec_s *position, f32 radius, i32 minimum, i32 maximum, i32 object_, i32 excluded, f32 speed_multiplier, i32 flags);
+struct AIANTINODE;
+AIANTINODE *AIAntinodeCreateSingleFrame(nuvec_s *position, f32 radius);
+
+// from lb1 batman/hub_unk.cpp
+void Hub_UpdateMiniKits(WORLDINFO_s *wi) {
+    i32 count[72];
+    i32 i;
+    f32 target;
+    f32 speed = 0.0f;
+    u16 angle = 0;
+    const i32 viewer = GetMenuID() == 0xe;
+    if (viewer && g_unk009c26fc <= 0.0f) {
+        if (g_unk00ace848[0] > 0.0f) {
+            if (g_unk00ace848[1] > 0.0f) {
+                speed = (g_unk00ace848[0] + g_unk00ace848[1]) * 0.5;
+                angle = (i32)((f64)RotDiff(g_unk00ace830[0], g_unk00ace830[1]) * 0.5 + g_unk00ace830[0] + UAT(GameCam, 0x1fc, i32));
+            } else {
+                speed = g_unk00ace848[0];
+                angle = g_unk00ace830[0] + UAT(GameCam, 0x1fc, u16);
+            }
+        } else if (g_unk00ace848[1] > 0.0f) {
+            speed = g_unk00ace848[1];
+            angle = g_unk00ace830[1] + UAT(GameCam, 0x1fc, u16);
+        }
+    }
+    WORLDINFO_s *world;
+    world = wi;
+    if (UAT(world, 0x2998, MINIKIT **) == 0 || UAT(world, 0x2bbc, HubKitState *) == 0) {
+        return;
+    }
+    if (viewer) {
+        if (g_unk009c26f0 < 1.0f) {
+            g_unk009c26f0 += FRAMETIME * 2.0f;
+            if (g_unk009c26f0 > 1.0f) {
+                g_unk009c26f0 = 1.0f;
+            }
+        }
+    } else {
+        g_unk009c26f0 = 0.0f;
+    }
+    if (g_unk009c26fc > 0.0f) {
+        g_unk009c26fc -= FRAMETIME;
+        if (g_unk009c26fc <= 0.0f) {
+            g_unk009c26f8 = 0.0f;
+        }
+    }
+    PlaySfx("ui_hover_lp", &g_unk00911444);
+    HubKitState *kit = UAT(world, 0x2bbc, HubKitState *);
+    i = 0;
+    if (i < AREACOUNT) {
+        i32 offset = 0; // of the area in both save tables
+        for (; i < AREACOUNT; i++, kit++, offset += sizeof(HubKitAreaSave)) {
+            MINIKIT *pieces = UAT(world, 0x2998, MINIKIT **)[i];
+            if (pieces == 0) {
+                continue;
+            }
+            count[i] = UAT(Game_AreaSave, offset + 8, u8) != 0 ? 10 : UAT(&Game, offset + 0x7831, u8);
+            if (count[i] > pieces->piece_count) {
+                count[i] = pieces->piece_count;
+            }
+            i32 selected;
+            if (g_unk009c2134 != 0) {
+                selected = g_unk009c26ec;
+                kit->scale = 1.0f;
+            } else {
+                selected = HubMiniKitArea;
+                target = kit->scale_target;
+                if (kit->scale == target) {
+                    if (i == selected && count[i] == pieces->piece_count && viewer && g_unk009c26fc <= 0.0f) {
+                        kit->scale_target = 1.0f;
+                    } else {
+                        kit->scale_target = 0.0f;
+                    }
+                    target = kit->scale_target;
+                }
+                kit->scale = SeekLinearF(kit->scale, target, (f32)(FRAMETIME / 1.5));
+            }
+            NUVEC target_velocity;
+            target_velocity.x = (0.0f - kit->height) * 5.0;
+            target_velocity.z = (0.0f - kit->offset_x) * 5.0;
+            kit->offset_z = SeekValF(kit->offset_z, target_velocity.x, 10.0f);
+            kit->velocity_x = SeekValF(kit->velocity_x, target_velocity.z, 10.0f);
+            const u16 old_rotation = kit->yaw;
+            kit->height += kit->offset_z * FRAMETIME;
+            kit->offset_x += kit->velocity_x * FRAMETIME;
+            if (i == selected) {
+                if (speed > 0.0f) {
+                    kit->rotation_velocity = TurnRot(kit->rotation_velocity, angle + 0x8000, (u16)(i32)(kit->scale * 32768.0), 0);
+                }
+                kit->wanted = count[i];
+                if (viewer && count[i] >= pieces->piece_count) {
+                    if ((HubMissionActive0 != 0 && (GamePad->buttons_held & (g_unk00933128 | g_unk0093312c)) != 0) ||
+                        (HubMissionActive1 != 0 && (GamePad[1].buttons_held & (g_unk00933128 | g_unk0093312c)) != 0)) {
+                        kit->wanted = 1;
+                    }
+                }
+            } else if (count[i] == 0) {
+                kit->wanted = 0;
+                kit->shown = 0;
+            } else {
+                kit->wanted = count[i];
+            }
+            kit->yaw = SeekRot(kit->yaw, kit->rotation_velocity, 3.0f);
+            i32 rate = (i32)(RotDiff(old_rotation, kit->yaw) / FRAMETIME);
+            if (rate < -0x10000) {
+                rate = -0x10000;
+            } else if (rate > 0x10000) {
+                rate = 0x10000;
+            }
+            rate /= 8;
+            if (rate < -4551) {
+                rate = -4551;
+            } else if (rate > 4551) {
+                rate = 4551;
+            }
+            kit->rotation_velocity_36 = SeekRot(kit->rotation_velocity_36, rate, 8.0f);
+            i32 tilt = 0;
+            if (i == selected && speed > 0.0f) {
+                f32 angular_speed = abs(RotDiff(old_rotation, kit->yaw)) / FRAMETIME;
+                if (angular_speed < 32768.0f) {
+                    tilt = (i32)((1.0 - angular_speed * (1.0 / 32768.0)) * 4551.0);
+                }
+            }
+            kit->rotation = SeekRot(kit->rotation, -tilt, 3.0f);
+            const i32 visible = UAT(&Game, offset + 0x7831, u8);
+            for (i32 j = 0; j < pieces->piece_count; j++) {
+                pieces->pieces[j].enabled = 0;
+                if (NuSpecialExistsFn(&pieces->pieces[j].special)) {
+                    NuSpecialSetVisibility((struct nuhspecial_s_491c50 *)&pieces->pieces[j].special, 0);
+                    if (j < visible) {
+                        pieces->pieces[j].enabled = 1;
+                    }
+                }
+            }
+            kit->phase_x_14 = (i32)(kit->phase_x * FRAMETIME + kit->phase_x_14);
+            if (kit->phase_x_14 > 0x10000) {
+                kit->phase_x_14 -= 0x10000;
+            }
+            kit->rate_x = (i32)(kit->phase_y * FRAMETIME + kit->rate_x);
+            if (kit->rate_x > 0x10000) {
+                kit->rate_x -= 0x10000;
+            }
+            kit->rate_y = (i32)(kit->phase_z * FRAMETIME + kit->rate_y);
+            if (kit->rate_y > 0x10000) {
+                kit->rate_y -= 0x10000;
+            }
+            kit->rate_z = (i32)(kit->phase_rotation * FRAMETIME + kit->rate_z);
+            if (kit->rate_z > 0x10000) {
+                kit->rate_z -= 0x10000;
+            }
+            FUN_00494a70(i, world);
+            target = ((UAT(&Game, offset + 0x7832, u8) != 0 && !viewer && kit->shown == kit->wanted) ||
+                      (UAT(Game_AreaSave, offset + 8, u8) != 0 && !viewer))
+                         ? 1.0f
+                         : 0.0f;
+            kit->velocity_z = SeekLinearF(kit->velocity_z, target, FRAMETIME);
+        }
+    }
+    HubKitState *kit2 = UAT(world, 0x2bbc, HubKitState *);
+    for (i32 i = 0; i < AREACOUNT; i++, kit2++) {
+        if (UAT(wi, 0x2998, MINIKIT **)[i] == 0) {
+            continue;
+        }
+        if (kit2->shown != kit2->wanted && (i32)(GameTimer.time_elapsed / (f64)0.15f) != (i32)((&GameTimer.time_elapsed)[1] / (f64)0.15f)) {
+            if (kit2->shown < kit2->wanted) {
+                kit2->shown++;
+            } else if (kit2->shown > kit2->wanted) {
+                kit2->shown--;
+            }
+            if (i == HubMiniKitArea) {
+                PlaySfx("LegoForm", &kit2->position);
+            }
+            NewRumbleAllPlayers(0.0f, 0.0f, 1, 0);
+            if (i == HubMiniKitArea) {
+                GameCam_Blend(0, 1.0f, 0.0f, 1);
+            }
+        }
+        if (count[i] > 0 && kit2->shown > 0) {
+            PushAway(&kit2->centre, kit2->radius, (i32)&kit2->min, (i32)&kit2->max, 0, 0, 2.5f, 5);
+            AIAntinodeCreateSingleFrame(&kit2->centre, kit2->radius);
+        }
+    }
+}
+
 extern i32 last_hub_area;
 i32 GetParentMenuID(void);
 extern f32 MainRenderTime;

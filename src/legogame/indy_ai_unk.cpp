@@ -595,6 +595,88 @@ i32 FUN_004a1380(AIPACKET_s *packet, GameObject_s *object) {
     return FindGameObjectByOwner(sys, (char *)object, *(i32 *)((char *)object + 0x3ec)) != 0;
 }
 
+struct Unk5e2220Entry;
+struct Unk5e2220Table;
+struct Unk5e22c0;
+i32 FUN_005c5990(struct Ai445Obj *p_, u8 v);
+struct Ai445Entry *FUN_005c58f0(Unk5e2220Table *t, struct Ai445Obj *p_, i32 id, u8 a, u8 b,
+                                i32 (*)(struct Unk5e2220Entry *, struct Unk5e22c0 *, i32, u8, u8));
+extern "C" void NuVecScale(nuvec_s *out, nuvec_s *v, f32 s);
+void NuVecAdd(nuvec_s *out, nuvec_s *a, nuvec_s *b);
+extern "C" f32 NuVecXZDistSqr(nuvec_s *a, nuvec_s *b, nuvec_s *d);
+void SetObjAsHeadTarget(GameObject_s *object, GameObject_s *target, i32 a, f32 b, f32 c, f32 d);
+extern "C" f32 ai_moveradius;
+
+i32 FUN_004a13b0(Packet00411d90 *packet, void *creature, void *start) {
+    char *owner = UAT(creature, 0, char *);
+    PathNode00411d90 *source = &packet->path->nodes[packet->connection->node_indices[packet->direction]];
+    PathNode00411d90 *destination = &packet->path->nodes[packet->connection->node_indices[packet->direction == 0]];
+    if (UAT(owner, 0x1530, char *) != 0) {
+        if (FUN_005c5990((struct Ai445Obj *)owner, 1) != 0) {
+            char *held = UAT(UAT(owner, 0x1530, char *), 4, char *);
+            if (!(g_unk00933c5c != -1 &&
+                  (UAT(owner, 0x9c5, i8) == g_unk00933c5c || UAT(owner, 0x9c5, i8) == g_unk00933c60 ||
+                   UAT(owner, 0x9c5, i8) == g_unk00933c64) &&
+                  UAT(owner, 0x9a8, char *) == held) &&
+                FindGameObjectByOwner((i32)held, owner, (i32)packet->connection) != 0) {
+                UAT(owner, 0x1530, char *) = 0;
+            }
+        } else {
+            UAT(owner, 0x1530, char *) = 0;
+        }
+    }
+    if (UAT(owner, 0x1530, char *) == 0) {
+        UAT(owner, 0x1530, Ai445Entry *) = FUN_005c58f0(UAT(WORLD, 0x4750, Unk5e2220Table *), (struct Ai445Obj *)owner, 0, 0, 1,
+                                                        (i32(*)(Unk5e2220Entry *, Unk5e22c0 *, i32, u8, u8))FUN_004a1380);
+    }
+    if (UAT(owner, 0x1530, char *) != 0) {
+        char *target = UAT(UAT(owner, 0x1530, char *), 4, char *);
+        if (FUN_00447e80((GameObject_s *)owner, (TeleportNodeView *)destination, 0, 0) != 0) {
+            return 1;
+        }
+        GameObjectSetCanUse((GameObject_s *)owner, target, 1, 0x32, 0.0f);
+        if (g_unk00933c5c != -1 &&
+            (UAT(owner, 0x9c5, i8) == g_unk00933c5c || UAT(owner, 0x9c5, i8) == g_unk00933c60 || UAT(owner, 0x9c5, i8) == g_unk00933c64) &&
+            UAT(owner, 0x9a8, char *) == target) {
+            UAT(owner, 0x394, nuvec_s) = UAT(owner, 0x5c, nuvec_s);
+            UAT(owner, 0x3a0, f32) = 0.0f;
+            SetSpecialMove((UnkAIResetView *)owner, (u32)destination, (u32)source, 6);
+            if (UAT(owner, 0x152c, u8) != 0) {
+                UAT(owner, 0x152b, u8) = 0x32;
+                UAT(owner, 0x152c, u8) = 0;
+            }
+            return 1;
+        }
+        nuvec_s offset;
+        offset.x = destination->position.x - source->position.x;
+        offset.y = 0.0f;
+        offset.z = destination->position.z - source->position.z;
+        f32 radius = source->radius;
+        if (radius < 0.0f) {
+            radius = 0.0f;
+        }
+        NuVecScale(&offset, &offset, radius / packet->connection->horizontal_distance);
+        nuvec_s *position = &packet->movement_destination;
+        NuVecAdd(position, &source->position, &offset);
+        UAT(owner, 0x3a0, f32) = 0.0f;
+        GameObject_s *other = (GameObject_s *)FindGameObjectByOwner((i32)target, owner, (i32)packet->connection);
+        if (other != 0) {
+            UAT(owner, 0x394, nuvec_s) = UAT(owner, 0x5c, nuvec_s);
+            UAT(owner, 0x47c, char *) = (char *)other + 0x80;
+            SetObjAsHeadTarget((GameObject_s *)owner, other, 6, 1.0f, 0.0f, 0.0f);
+            return 1;
+        }
+        f32 dist = NuVecXZDistSqr(&UAT(creature, 0x5c, nuvec_s), position, &offset);
+        if (start != 0 && dist < ai_moveradius * ai_moveradius) {
+            SetSpecialMove((UnkAIResetView *)owner, (u32)destination, (u32)source, 5);
+        }
+        return 1;
+    }
+    UAT(owner, 0x394, nuvec_s) = UAT(owner, 0x5c, nuvec_s);
+    UAT(owner, 0x3a0, f32) = 0.0f;
+    return 1;
+}
+
 extern i32 g_unk00933c5c;
 extern i32 g_unk00933c60;
 extern i32 g_unk00933c64;
