@@ -117,6 +117,10 @@ void Unk_InlineUser_006bad50(f32 *out, f32 *a, f32 *b) {
     NuVecCrossInline(out, a, b);
 }
 
+f32 Unk_InlineUser_006bad60(f32 *v) {
+    return NuVecMagSqrInline(v);
+}
+
 void Unk_InlineUser_006badf0(f32 *out, f32 *v, f32 *m) {
     NuVecMtxTransformInline(out, v, m);
 }
@@ -887,6 +891,18 @@ static inline void SamplerReset_lb1x006e5060(void **tuple) {
 static void PCGraphicsSamplerTupleReset(u32 *tuple) {
     tuple[1] = 0;
     tuple[0] = (u32)g_unk012449d0;
+}
+
+/* Claims a free render-texture slot; inlined into its caller. */
+GRAPHICS_RENDER_TEXTURE *PCGraphicsAllocRenderTexture(void) {
+    for (i32 i = 0; i != 32; ++i) {
+        if (PCGraphicsRenderTextureActive[i] == 0) {
+            PCGraphicsRenderTextureActive[i] = 1;
+            return &PCGraphicsRenderTextures[i];
+        }
+    }
+    PCGraphicsError();
+    return NULL;
 }
 
 void PCGraphicsResetRenderTexture(GRAPHICS_RENDER_TEXTURE *texture) {
@@ -9064,6 +9080,14 @@ extern "C" i32 Unk_006c6fc0(void) {
     return 0;
 }
 
+struct NUGSCN_s;
+struct nugscn_s;
+void NuGScnRndr(NUGSCN_s *scene);
+
+void FUN_006c6fd0(nugscn_s *scene) {
+    NuGScnRndr((NUGSCN_s *)scene);
+}
+
 void Unk_006c6fe0(void) {
 }
 
@@ -9100,7 +9124,6 @@ struct PCTextureHeader {
     u32 size; // 0x14
 };
 
-extern "C" i32 NuFileRead(i32 file, void *buf, i32 size);
 extern "C" void PCDeviceUnk005294a0(u32 data, u32 size, void **resource);
 extern "C" void PCDeviceCreateTextureFromMemoryEx(const void *data, u32 size, u32 width, u32 height, u32 levels, u32 usage, i32 format,
                                                   i32 pool, u32 filter, u32 mip_filter, u32 colour_key, void *information, void *palette,
@@ -11735,18 +11758,6 @@ void PCGraphicsError(...);
 
 /* Nonzero when any texel of the 32-bit column at (x, y) has a nonzero alpha. */
 // forceinline: the original inlines this into NuQFntColumnOpaque32, which VC8's own heuristics do not.
-/* Claims a free render-texture slot; inlined into each creator. */
-static GRAPHICS_RENDER_TEXTURE *PCGraphicsAllocRenderTexture(void) {
-    for (i32 i = 0; i != 32; ++i) {
-        if (PCGraphicsRenderTextureActive[i] == 0) {
-            PCGraphicsRenderTextureActive[i] = 1;
-            return &PCGraphicsRenderTextures[i];
-        }
-    }
-    PCGraphicsError();
-    return NULL;
-}
-
 GRAPHICS_RENDER_TEXTURE *PCGraphicsRenderTextureFromId(i32 texture_id) {
     GRAPHICS_RENDER_TEXTURE *texture = PCGraphicsAllocRenderTexture();
     PCGraphicsRenderTextureFromTexture(texture, texture_id);

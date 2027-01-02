@@ -796,6 +796,7 @@ void CharConfig_SetGCDataFlagsOnAll(u32 flags);
 void Technos_SetConfig(TechnoConfig *config);
 void CharPivot_Init(CHARPIVOT *pivot);
 void ShardSys_Init(SHARDSYS_s *system);
+void FUN_0042e6f0(struct GameObject_s *object, struct nuvec_s *target);
 void DetonatorSys_Init(i32 count, i32 a, i32 b, i32 c, i32 d, variptr_u *buffer, variptr_u end);
 u16 DetonatorSys_RegisterType(f32 a, u16 b, f32 c, i16 d, i16 e, i16 f, nuvec_s *offset, i16 g, i16 h, char *name);
 void RegisterTransformTypes(TRANSFORM_TYPE_s *types, i32 count);
@@ -2550,7 +2551,7 @@ char *g_unk00909cc8[25] = {"weirdo",      "stormtrooper",    "fett",       "mace
 
 extern i16 g_unk00909e74[8];
 
-SHARDSYS g_unk00909d2c = {g_unk00909e74, {240, 230, 66}};
+SHARDSYS g_unk00909d2c = {g_unk00909e74, FUN_0042e6f0};
 
 struct TechnoSlot {
     i16 id;

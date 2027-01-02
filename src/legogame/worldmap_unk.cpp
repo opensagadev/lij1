@@ -25,7 +25,7 @@ f32 g_unk0093b0ec = 1.0f;
 #include "lb1/nu2api/numath/nuinline_unk.h"
 #include "lb1/nu2api/numath/numtx_inline_unk.h"
 
-inline VuVec &VuVec::operator=(const VuVec &other) {
+VuVec &VuVec::operator=(const VuVec &other) {
     x = other.x;
     y = other.y;
     z = other.z;

@@ -769,6 +769,34 @@ f32 PostShadowPositiveCorners[8][4] = {{-1.0f, -1.0f, 0.0f, 1.0f}, {-1.0f, 1.0f,
 f32 g_unk00978a20[8][4] = {{-0.5f, -0.5f, -0.5f, 1.0f}, {-0.5f, 0.5f, -0.5f, 1.0f}, {0.5f, 0.5f, -0.5f, 1.0f}, {0.5f, -0.5f, -0.5f, 1.0f},
                            {-0.5f, -0.5f, 0.5f, 1.0f},  {-0.5f, 0.5f, 0.5f, 1.0f},  {0.5f, 0.5f, 0.5f, 1.0f},  {0.5f, -0.5f, 0.5f, 1.0f}};
 
+// from lb1 nu2api/nu3d/unk_00704090.cpp
+void PostShadowComputeBoundingSpace(const VuVec_6db8f0 *points, NUMTX *matrix) {
+    f32 min_x = 3.402823466e38f;
+    f32 max_x = -3.402823466e38f;
+    f32 min_y = 3.402823466e38f;
+    f32 max_y = -3.402823466e38f;
+    f32 min_z = 3.402823466e38f;
+    f32 max_z = -3.402823466e38f;
+    for (i32 i = 0; i < 8; i++) {
+        if (points[i].x < min_x) {
+            min_x = points[i].x;
+        } else if (points[i].x > max_x) {
+            max_x = points[i].x;
+        }
+        if (points[i].y < min_y) {
+            min_y = points[i].y;
+        } else if (points[i].y > max_y) {
+            max_y = points[i].y;
+        }
+        if (points[i].z < min_z) {
+            min_z = points[i].z;
+        } else if (points[i].z > max_z) {
+            max_z = points[i].z;
+        }
+    }
+    NuMtxSetOrthoBlend(matrix, min_x, max_x, min_y, max_y, min_z, max_z);
+}
+
 static inline void PostShadowDivide(VuVec_6db8f0 &v, f32 d) {
     f32 inverse = 1.0f / d;
     v.x *= inverse;

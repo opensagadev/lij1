@@ -1,15 +1,15 @@
 # LEGO Indiana Jones: The Original Adventures
 
 <!-- progress -->
-<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 99.730%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 99.730%" width="194" height="28"> <img src="docs/badges/executable.svg" alt="whole exe match: 1.951%" width="218" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/build.yml)
+<img src="docs/badges/fuzzy.svg" alt="fuzzy match: 99.974%" width="194" height="28"> <img src="docs/badges/exact.svg" alt="exact match: 99.974%" width="194" height="28"> <img src="docs/badges/executable.svg" alt="whole exe match: 1.885%" width="218" height="28"> [![build](https://img.shields.io/github/actions/workflow/status/opensagadev/lij1/build.yml?branch=main&style=for-the-badge&label=build)](https://github.com/opensagadev/lij1/actions/workflows/build.yml)
 
 <details>
 <summary>What the numbers mean</summary>
 
 - **Fuzzy match**: the share of the original's code and data, by size, that lines up with ours. A function or variable that differs counts for the part that is the same, one that is not written for nothing.
-- **Exact match**: 4,521,119 of 4,533,370 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 99.63%, data alone: 99.99%.
-- **Whole exe match**: 146,176 of 7,492,872 bytes of the linked program are the same as the original's at the same place in the file. Only the four fields that say when it was linked are left out: the two time stamps, the checksum and the identity of the PDB file.
-- **Functions**: 15,412 of 15,412 are exact. 1,190 of them are from the libraries that the original is linked with, such as the C runtime; 1,190 of those are exact.
+- **Exact match**: 4,531,711 of 4,532,873 bytes of code and data are in functions and variables that are the original's byte for byte, addresses included. One differing byte and the whole function or variable does not count. Code alone: 99.96%, data alone: 99.99%.
+- **Whole exe match**: 141,251 of 7,492,872 bytes of the linked program are the same as the original's at the same place in the file. Only the four fields that say when it was linked are left out: the two time stamps, the checksum and the identity of the PDB file.
+- **Functions**: 15,722 of 15,722 are exact. 1,452 of them are from the libraries that the original is linked with, such as the C runtime; 1,452 of those are exact.
 - Not counted are the bytes that only align the next function or variable, and the tables that the linker makes.
 
 </details>

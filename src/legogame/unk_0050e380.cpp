@@ -2266,9 +2266,3 @@ void FUN_005146f0(GameObject_s *obj, i32 pressed, i32 held, f32 delay) {
         }
     }
 }
-
-void Unk_00515460(void) {
-}
-
-void Unk_00515470(void) {
-}

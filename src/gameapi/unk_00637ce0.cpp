@@ -313,6 +313,42 @@ void FUN_006383b0(WORLDINFO_s *world) {
     }
 }
 
+extern "C" i32 NuStrNICmp(const char *a, const char *b, i32 n);
+
+// from lb1 gameapi/unk_0065e640.cpp; the name is from saga-pc legoapi/edsplines.cpp
+i32 edSpline_FindAllBeg(WORLDINFO_s *world, char *prefix, VtxSet0065e720 **out, i32 max) {
+    nugscn_s *scene = world->scene;
+    i32 count = 0;
+    i32 i;
+    VtxSet0065e720 *spline;
+    if (max <= 0) {
+        return 0;
+    }
+    if (world->splines != 0) {
+        for (i = 0; i < world->spline_count; i++) {
+            spline = (VtxSet0065e720 *)world->splines[i].src;
+            if (NuStrNICmp(prefix, spline->name, -1) == 0) {
+                out[count++] = spline;
+                if (count >= max) {
+                    return count;
+                }
+            }
+        }
+    }
+    if (scene != 0) {
+        spline = (VtxSet0065e720 *)scene->splines;
+        for (i = 0; i < scene->spline_count; i++, spline++) {
+            if (NuStrNICmp(prefix, spline->name, -1) == 0) {
+                out[count++] = spline;
+                if (count >= max) {
+                    return count;
+                }
+            }
+        }
+    }
+    return count;
+}
+
 // from lb1 gameapi/unk_0065e670.cpp
 i32 FUN_00638500(WORLDINFO_s *world, char *substring, VtxSet0065e720 **out, i32 max) {
     nugscn_s *scene = world->scene;

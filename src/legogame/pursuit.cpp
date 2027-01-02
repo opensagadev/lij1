@@ -84,6 +84,10 @@ void BountyHunterPursuitB_Init(WORLDINFO *world) {
     zamarrow.object = GetNamedGameObject(world->ai_sys, "ai_zam");
 }
 
+extern "C" void BountyHunterPursuitA_Update(WORLDINFO *world) {
+    UpdateZamArrow(world);
+}
+
 void Unk_004e5cd0(void) {
 }
 

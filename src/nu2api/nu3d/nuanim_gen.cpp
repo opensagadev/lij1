@@ -600,6 +600,12 @@ f32 FUN_006e3970(char *data, i32 quarter, i32 stride, f32 fraction, ANI3_SCALEMI
 
 void ANI_Ani3ExtractAllNodeCurves(ANI3_PLAYHEADER *anim, f32 frame, f32 *values, i32 node, char *curve_mask);
 
+static inline u32 Ani3SplitKey(u32 *key, u32 *bits) {
+    u32 word = *key;
+    *bits = word >> 8;
+    return (u8)word;
+}
+
 static inline f32 Ani3GetBlend6(u32 bits, i32 sub_key) {
     return (f32)((bits >> (sub_key * 6)) & 0x3f) * 0.01587302f;
 }
@@ -654,9 +660,8 @@ f32 CalcValue1648(char *data, i32 quarter, i32 stride, f32 fraction, ANI3_SCALEM
 // A type 6 key (4 bytes: an 8-bit value plus four 6-bit blend weights) mixed
 // with the next key `stride` bytes on, at `quarter`/4 of the way.
 f32 FUN_006e3970(char *data, i32 quarter, i32 stride, f32 fraction, ANI3_SCALEMIN *scale_min) {
-    u32 word = *(u32 *)data;
-    u32 blend_bits = word >> 8;
-    u32 value0 = (u8)word;
+    u32 blend_bits;
+    u32 value0 = Ani3SplitKey((u32 *)data, &blend_bits);
     u32 v = *(u32 *)(data + stride);
     u32 value1 = (u8)v;
     f32 blend = Ani3GetBlend6(blend_bits, quarter);

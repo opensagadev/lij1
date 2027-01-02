@@ -13,7 +13,19 @@ struct ShaderLexicalClassesHolder {
     ShaderLexicalClassesHolder();
 };
 
-// D3DSAMP_MIPMAPLODBIAS, with the global offset added.
+struct Unk00697a90Buffer {
+    i32 f0;
+    u32 cursor;
+};
+
+u32 Unk_0066efd0(i32 size, Unk00697a90Buffer *buffer, i32 align) {
+    if (align <= 0) {
+        align = size < 0x10 ? size : 0x10;
+    }
+    u32 ptr = (buffer->cursor + align - 1) & ~(align - 1);
+    buffer->cursor = ptr + size;
+    return ptr;
+}
 
 ShaderLexicalClassesHolder::ShaderLexicalClassesHolder() {
     ShaderLexicalClassesInit();

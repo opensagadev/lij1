@@ -2855,6 +2855,12 @@ struct PC_DI_DEVICE_INTERFACE {
     virtual HRESULT __stdcall SetProperty(REFGUID, const PC_DI_PROPERTY_HEADER *) = 0;
 };
 
+void Unk_00515460(void) {
+}
+
+void Unk_00515470(void) {
+}
+
 /* The SDK's inline NuFabs (nufloat.h): a masked copy of the float bits. */
 static f32 PCInputFabs(f32 f) {
     f32 rv;

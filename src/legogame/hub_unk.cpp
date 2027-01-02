@@ -6288,6 +6288,16 @@ void HubUpdateBonusMode(void) {
     }
 }
 
+// from lb1 batman/hub_unk.cpp
+void FUN_004a0840(struct menu_s *menu) {
+    HubUpdateSelectMode();
+}
+
+// from lb1 batman/hub_unk.cpp
+void FUN_004a0850(struct menu_s *menu) {
+    HubUpdateBonusMode();
+}
+
 #include "legoapi/actions/movement/climbing.h"
 
 enum { AIJUMP_NONE, AIJUMP_APPROACH, AIJUMP_BACK_UP, AIJUMP_RUN_UP, AIJUMP_TAKE_OFF, AIJUMP_JUMP };

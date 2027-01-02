@@ -278,6 +278,19 @@ struct __declspec(align(16)) AiVecXZ {
     f32 x, y, z;
 };
 
+struct Unk00678ae0Vec4 {
+    f32 x, y, z, w;
+    Unk00678ae0Vec4 &operator=(const Unk00678ae0Vec4 &v);
+};
+
+Unk00678ae0Vec4 &Unk00678ae0Vec4::operator=(const Unk00678ae0Vec4 &v) {
+    x = v.x;
+    y = v.y;
+    z = v.z;
+    w = v.w;
+    return *this;
+}
+
 struct Blk64Holder {
     u32 v[16];
     Blk64Holder &operator=(const Blk64Holder &o);
@@ -4845,6 +4858,83 @@ void FUN_006800a0(AISYSV *system, i32 object_count, APIOBJECT **objects, i32 *im
             } else if (first->ai->antinode_timer > 0.0f) {
                 second->ai->antinode_timer = first->ai->antinode_timer;
                 second->ai->antinode_clockwise = first->ai->antinode_clockwise;
+            }
+            if ((first->motion_flags ^ second->motion_flags) & 1) {
+                first->ai->flags |= 0x4000;
+                second->ai->flags |= 0x4000;
+            }
+        }
+    }
+    FUN_0067f990(system, object_count, objects, immovable);
+}
+
+// from lb1 gameapi/ai/aisys/AIBugPit.cpp
+void FUN_00680620(AISYSV *system, i32 object_count, APIOBJECT **objects, i32 *immovable, f32 delta_time) {
+    i32 index;
+    i32 first_index;
+    i32 second_index;
+    i32 first_fixed;
+    i32 second_fixed;
+    APIOBJECT *first;
+    APIOBJECT *second;
+    NUVEC difference;
+    f32 radius;
+    f32 distance;
+    f32 overlap;
+
+    for (index = 0; index < object_count; ++index) {
+        first = objects[index];
+        first->ai->antinode_timer -= delta_time;
+        if (first->ai->antinode_timer < 0.0f) {
+            first->ai->antinode_timer = 0.0f;
+        }
+    }
+    for (first_index = 0; first_index < object_count - 1; ++first_index) {
+        first = objects[first_index];
+        for (second_index = first_index + 1; second_index < object_count; ++second_index) {
+            second = objects[second_index];
+            radius = first->ai->mover_height + second->ai->mover_height;
+            if (first->collision_link == second || second->collision_link == first) {
+                second_fixed = first_fixed = 1;
+            } else {
+                first_fixed = immovable[first_index];
+                second_fixed = immovable[second_index];
+            }
+            if (first->flags_low & 0x80) {
+                first_fixed = 1;
+            }
+            if (second->flags_low & 0x80) {
+                second_fixed = 1;
+            }
+            if (first_fixed && second_fixed) {
+                continue;
+            }
+            difference.x = first->ai->movement_position.x - second->ai->movement_position.x;
+            if (difference.x > radius || difference.x < -radius) {
+                continue;
+            }
+            difference.z = first->ai->movement_position.z - second->ai->movement_position.z;
+            if (difference.z > radius || difference.z < -radius) {
+                continue;
+            }
+            difference.y = first->ai->movement_position.y - second->ai->movement_position.y;
+            if (difference.y > radius || difference.y < -radius) {
+                continue;
+            }
+            distance = NuFsqrt(difference.x * difference.x + difference.y * difference.y + difference.z * difference.z);
+            if (!(distance < radius)) {
+                continue;
+            }
+            overlap = radius - distance;
+            if (first_fixed) {
+                NuVecScale(&difference, &difference, overlap / distance);
+                NuVecSub(&second->ai->movement_position, &second->ai->movement_position, &difference);
+            } else if (second_fixed) {
+                NuVecScale(&difference, &difference, overlap / distance);
+                NuVecAdd(&first->ai->movement_position, &first->ai->movement_position, &difference);
+            } else {
+                NuVecScale(&difference, &difference, overlap / distance);
+                NuVecSub(&second->ai->movement_position, &second->ai->movement_position, &difference);
             }
             if ((first->motion_flags ^ second->motion_flags) & 1) {
                 first->ai->flags |= 0x4000;

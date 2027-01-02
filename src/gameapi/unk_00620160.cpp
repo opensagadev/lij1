@@ -170,6 +170,29 @@ extern "C" LEVELDATA_s *LDataList;
 menu_s *NewMenuBatte(i32 menu_id, i32 menu_y, i32 unused);
 extern i32 g_unk009630b0;
 
+extern "C" char **TTab;
+extern i16 *g_unk00a9028c;
+void GameDrawMenuEntry(struct menu_s *menu_, char *text);
+
+// from lb1 gameapi/unk_00648920.cpp
+void MenuDrawGotoEpisode(MENU_s *menu) {
+    char text[0x100];
+    for (i32 i = 0; i < EPISODECOUNT; i++) {
+        if (EDataList[i].name_id != -1 && (g_unk00a9028c == NULL || EDataList[i].name_id != *g_unk00a9028c) &&
+            TTab[EDataList[i].name_id] != NULL) {
+            NuSPrintf(text, "%i. %s", i + 1, TTab[EDataList[i].name_id]);
+        } else {
+            NuSPrintf(text, "Episode %i", i + 1);
+        }
+        if (EDataList[i].flags & 1) {
+            NuStrCat(text, " ~2(Hero)");
+        } else if (EDataList[i].flags & 2) {
+            NuStrCat(text, " ~1(Villain)");
+        }
+        GameDrawMenuEntry((menu_s *)menu, text);
+    }
+}
+
 // from lb1 gameapi/unk_00648950.cpp
 void MenuUpdateGotoEpisodeArea(MENU_s *menu) {
     if (menu->confirm != 0) {
@@ -212,7 +235,6 @@ struct Unk00648d80Area {
 };
 
 extern "C" AREADATA_s *ADataList;
-void GameDrawMenuEntry(struct menu_s *menu_, char *text);
 
 // from lb1 gameapi/unk_00648950.cpp
 void MenuDrawGotoEpisodeArea(MENU_s *menu) {

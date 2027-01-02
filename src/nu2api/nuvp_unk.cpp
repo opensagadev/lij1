@@ -322,6 +322,37 @@ void FUN_006f2630(i32 x0, i32 y0, i32 x1, i32 y1, u32 colour, void *material) {
     NuPrimFlushCount();
 }
 
+struct RndrLineVtx2d_s { // size 0x1c
+    f32 x, y;
+    u8 unk_08[8];
+    u32 colour; // 0x10
+    f32 u, v;
+};
+
+// from lb1 nu2api/nuvp_unk.cpp
+extern "C" i32 NuRndrLine2d(RndrLineVtx2d_s *vertices, void *material) {
+    f32 u;
+    f32 v;
+    PrimVtx_s *o;
+    FUN_006cc500(14, 7, material);
+    FUN_006d52d0(vertices[0].colour);
+    v = vertices[0].v;
+    u = vertices[0].u;
+    o = NuPrimStreamBufferPointer->vertex_ptr;
+    o->u = u;
+    o->v = v;
+    NuPrim2DAddXYZ(vertices[0].x, vertices[0].y, 0.0f);
+    FUN_006d52d0(vertices[1].colour);
+    v = vertices[1].v;
+    u = vertices[1].u;
+    o = NuPrimStreamBufferPointer->vertex_ptr;
+    o->u = u;
+    o->v = v;
+    NuPrim2DAddXYZ(vertices[1].x, vertices[1].y, 0.0f);
+    NuPrimFlushCount();
+    return 1;
+}
+
 extern "C" void NuRndrRect(f32 x, f32 y, f32 z, f32 width, f32 height, f32 u0, f32 v0, f32 u1, f32 v1, u32 colour, void *material) {
     FUN_006cc500(16, 7, material);
     PrimVtx_s *o = NuPrimStreamBufferPointer->vertex_ptr;

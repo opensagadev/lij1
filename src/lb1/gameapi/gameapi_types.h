@@ -200,10 +200,12 @@ typedef struct PLAYERSTARTENTRY_s {
     u16 pade;
 } PLAYERSTARTENTRY;
 
+typedef void (*SHARDTARGETFN)(struct GameObject_s *object, struct nuvec_s *target);
+
 typedef struct SHARDSYS_s {
-    i16 *list; // 0x00, -1 terminated
-    u8 pad4[4];
-    i32 count; // 0x08
+    i16 *list;                // 0x00, -1 terminated
+    SHARDTARGETFN get_target; // 0x04
+    i32 count;                // 0x08
 } SHARDSYS;
 
 struct TERRSURFACE_s {

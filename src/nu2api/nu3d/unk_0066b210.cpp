@@ -315,6 +315,10 @@ extern "C" PC_SHADER_PARAMETER_LOCAL *PCShaderAllocateParameter(PC_SHADER_PARAME
     return (PC_SHADER_PARAMETER_LOCAL *)((u8 *)base + index * 0xc + 0x1c);
 }
 
+i32 Unk_0066b8b0(void) {
+    return 0;
+}
+
 struct D3dxUnknown {
     virtual i32 __stdcall QueryInterface(const void *iid, void **object);
     virtual u32 __stdcall AddRef();

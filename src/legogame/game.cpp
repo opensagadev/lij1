@@ -851,6 +851,14 @@ void Unk_0042e6d0(void) {
 void Unk_0042e6e0(void) {
 }
 
+struct MoveObj;
+void Unk_0040bc20(struct MoveObj *object, struct nuvec_s *out);
+
+// The shard system's get_target: where collected shards fly to.
+void FUN_0042e6f0(GameObject_s *object, nuvec_s *target) {
+    Unk_0040bc20((MoveObj *)object, target);
+}
+
 struct GameFnArea { // ADataList entry, size 0xac
     u8 pad0[0x7c];
     u32 flags; // 0x7c
