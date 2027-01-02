@@ -618,6 +618,7 @@ address,symbol,size,ctype,unit
 0x00401d4d,@ILT+3400(?Unk_00431ff0@@YAHXZ),5,,
 0x00401d52,@ILT+3405(?SteerTowardsTarget@@YAHPAUSteerObj@@@Z),5,,
 0x00401d57,@ILT+3410(_fairgroundBad_a_Init),5,,
+0x00401d5c,@ILT+3415(?FUN_005105b0@@YAXPAUGameObject_s@@@Z),5,,
 0x00401d61,@ILT+3420(?RailSys_Update@@YAXPAURAILSYS_s@@M@Z),5,,
 0x00401d66,@ILT+3425(?CollectCharcters_Skip@@YAXPAUSTATUS_STAGE_s@@PAUSTATUSPACKET_s@@@Z),5,,
 0x00401d6b,@ILT+3430(?FUN_00512580@@YAXPAUWORLDINFO_s@@@Z),5,,
@@ -1031,6 +1032,7 @@ address,symbol,size,ctype,unit
 0x00402626,@ILT+5665(?FUN_0047a160@@YAXPAUSTATUS_STAGE_s@@PAUSTATUSPACKET_s@@H@Z),5,,
 0x0040262b,@ILT+5670(_GameAISysSetGame),5,,
 0x00402630,@ILT+5675(?FUN_004ad7f0@@YAXXZ),5,,
+0x00402635,@ILT+5680(?FUN_004b5d40@@YAHPAUGameObject_s@@0@Z),5,,
 0x0040263f,@ILT+5690(?FUN_004977d0@@YAXPAUWORLDINFO_s@@H@Z),5,,
 0x00402644,@ILT+5695(?FUN_0046e1f0@@YAXPAUSTATUSPACKET_s@@@Z),5,,
 0x00402649,@ILT+5700(?FUN_005074b0@@YAXPAUWORLDINFO_s@@@Z),5,,
@@ -1353,7 +1355,7 @@ address,symbol,size,ctype,unit
 0x0041d640,legogame/creature.cpp:?FUN_0041d640@@YAXPAUGameObject_s@@@Z,91,,
 0x0041d6c0,legogame/creature.cpp:?FUN_0041d6c0@@YAXPAUGameObject_s@@@Z,84,,
 0x0041d730,legogame/creature.cpp:?FUN_0041d730@@YAHHPAUGameObject_s@@PAM@Z,281,,
-0x0041d890,?TerrainPlayer@@YAXPAUGameObject_s@@@Z,,,
+0x0041d890,?TerrainPlayer@@YAXPAUGameObject_s@@@Z,8174,,legogame/creature.cpp
 0x00420080,?FUN_00420080@@YAXPAUGameObject_s@@H@Z,1008,,legogame/creature.cpp
 0x00420570,?FUN_00420570@@YAXPAUGameObject_s@@@Z,964,,legogame/creature.cpp
 0x00420a30,legogame/creature.cpp:?FUN_00420a30@@YAXPAUGameObject_s@@HPAHHHH1@Z,291,,
@@ -1638,7 +1640,7 @@ address,symbol,size,ctype,unit
 0x0043fca0,?AlertSurroundingCreatures@@YAXPAUGameObject_s@@PAUnuvec_s@@@Z,,,
 0x0043fca0,?FUN_0043fca0@@YAXPAUUnk0043fca0Object@@PAUnuvec_s@@@Z,101,,legogame/unk_004442e0.cpp
 0x0043fca0,_AlertSurroundingCreatures,,,
-0x0043fd20,?FUN_0043fd20@@YAXPAUAiSelectSys@@HPAPAUGameObject_s@@H1H1_KM@Z,,,
+0x0043fd20,?FUN_0043fd20@@YAXPAUAiSelectSys@@HPAPAUGameObject_s@@H1H1_KM@Z,3808,,legogame/unk_004442e0.cpp
 0x00440fc0,?FUN_00440fc0@@YAXH@Z,1243,,legogame/unk_004442e0.cpp
 0x004415e0,?Unk_004415e0@@YAXXZ,1,,legogame/unk_004442e0.cpp
 0x004415f0,legogame/unk_004442e0.cpp:?CreatureInteractionOrbit@@YAXPAUAi2DObj@@PAUnuvec_s@@0M@Z,311,,
@@ -2844,7 +2846,7 @@ address,symbol,size,ctype,unit
 0x004984c0,legogame/hub_unk.cpp:?HubDrawBonusMode@@YAXXZ,1385,,
 0x00498b90,?FUN_00498b90@@YAXHHH@Z,340,,legogame/hub_unk.cpp
 0x00498d40,?HubDrawSelectMode@@YAXXZ,3772,,legogame/hub_unk.cpp
-0x00499fb0,?Hub_UpdateMiniKits@@YAXPAUWORLDINFO_s@@@Z,,,
+0x00499fb0,?Hub_UpdateMiniKits@@YAXPAUWORLDINFO_s@@@Z,2102,,legogame/hub_unk.cpp
 0x0049aa00,legogame/hub_unk.cpp:?FUN_0049aa00@@YAPADHH@Z,464,,
 0x0049ac50,?Hub_DrawMiniKits@@YAXPAUWORLDINFO_s@@@Z,3060,,legogame/hub_unk.cpp
 0x0049bb50,?FUN_0049bb50@@YAXXZ,624,,legogame/hub_unk.cpp
@@ -2872,7 +2874,7 @@ address,symbol,size,ctype,unit
 0x004a10c0,?FUN_004a10c0@@YAHPAXPAUPacket00411d90@@PAUGameObject_s@@@Z,305,,legogame/indy_ai_unk.cpp
 0x004a1240,?FUN_004a1240@@YAHPAXPAUAIPACKET_s@@PAUGameObject_s@@@Z,251,,legogame/indy_ai_unk.cpp
 0x004a1380,?FUN_004a1380@@YAHPAUAIPACKET_s@@PAUGameObject_s@@@Z,35,,legogame/indy_ai_unk.cpp
-0x004a13b0,?FUN_004a13b0@@YAHPAUPacket00411d90@@PAX1@Z,,,
+0x004a13b0,?FUN_004a13b0@@YAHPAUPacket00411d90@@PAX1@Z,794,,legogame/indy_ai_unk.cpp
 0x004a1790,?FUN_004a1790@@YAHPAX0PAUGameObject_s@@@Z,321,,legogame/indy_ai_unk.cpp
 0x004a1930,?FUN_004a1930@@YAHPAX0PAUGameObject_s@@@Z,462,,legogame/indy_ai_unk.cpp
 0x004a1b80,?FUN_004a1b80@@YAHPAX0PAUGameObject_s@@@Z,339,,legogame/indy_ai_unk.cpp
@@ -2954,7 +2956,7 @@ address,symbol,size,ctype,unit
 0x004a7e40,?Clear@Unk_004a7e40_s@@QAEXXZ,16,,legogame/credits_unk.cpp
 0x004a7e60,?FUN_004a7e60@@YAXMH@Z,28,,legogame/credits_unk.cpp
 0x004a7e90,legogame/credits_unk.cpp:?Unk_AddCreditEntry@@YAHHE@Z,123,,
-0x004a7f30,?MakeFreePlayModelList@@YAXHHHHH@Z,,,
+0x004a7f30,?MakeFreePlayModelList@@YAXHHHHH@Z,1440,,legogame/credits_unk.cpp
 0x004a8640,legogame/credits_unk.cpp:?Titles_InitLevelNames@@YAXPAUWORLDINFO_s@@@Z,279,,
 0x004a87a0,legogame/credits_unk.cpp:?Titles_GetName@@YAXPAD0@Z,304,,
 0x004a8920,?Titles_Init@@YAXPAUWORLDINFO_s@@@Z,402,,legogame/credits_unk.cpp
@@ -3137,7 +3139,7 @@ address,symbol,size,ctype,unit
 0x004b5ce0,legogame/unk_004b5ce0.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x004b5d10,?FUN_004b5d10@@YAXPAUGameObject_s@@@Z,39,,legogame/unk_004b5ce0.cpp
 0x004b5d40,?FUN_004b5d40@@YAHPAUGameObject_s@@0@Z,164,,legogame/unk_004b5ce0.cpp
-0x004b5e10,?FUN_004b5e10@@YAXPAUgameobject_s@@H@Z,,,
+0x004b5e10,?FUN_004b5e10@@YAXPAUgameobject_s@@H@Z,1197,,legogame/unk_004b5ce0.cpp
 0x004b63f0,legogame/unk_004b6440.cpp:?NuFabs@@YAMM@Z,18,,
 0x004b6410,legogame/unk_004b6440.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x004b6440,?EndMissionsMenu@@YAXXZ,65,,legogame/unk_004b6440.cpp
@@ -3563,7 +3565,7 @@ address,symbol,size,ctype,unit
 0x004ea000,legogame/sfx.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x004ea030,_GameAudio_OverrideFootStep_LSW,243,,legogame/sfx.cpp
 0x004ea160,_GameAudio_CheckReverb_LSW,55,,legogame/sfx.cpp
-0x004ea1b0,?FUN_004ea1b0@@YAXPAUWORLDINFO_s@@@Z,,,
+0x004ea1b0,?FUN_004ea1b0@@YAXPAUWORLDINFO_s@@@Z,4042,,legogame/sfx.cpp
 0x004ea1b0,?SetLevelSfxBits@@YAXPAUWORLDINFO_s@@@Z,,,
 0x004eb570,legogame/shadow.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x004eb5a0,?Shadow_SetMode@@YAXXZ,60,,legogame/shadow.cpp
@@ -3888,7 +3890,7 @@ address,symbol,size,ctype,unit
 0x0050aef0,?Unk_0050aef0@@YAXXZ,1,,legogame/fairgroundbad.cpp
 0x0050af00,legogame/unk_0050af00.cpp:?VuVecSet_0050af00@@YAXPAUVuVec@@MMMM@Z,28,,
 0x0050af30,?FUN_0050af30@@YAXPAUWORLDINFO_s@@@Z,54,,legogame/unk_0050af00.cpp
-0x0050af80,?FUN_0050af80@@YAXPAUWORLDINFO_s@@@Z,,,
+0x0050af80,?FUN_0050af80@@YAXPAUWORLDINFO_s@@@Z,197,,legogame/unk_0050af00.cpp
 0x0050b080,?FUN_0050b080@@YAXPAUWORLDINFO_s@@@Z,56,,legogame/unk_0050af00.cpp
 0x0050b0d0,?FUN_0050b0d0@@YAXPAUWORLDINFO_s@@@Z,69,,legogame/unk_0050af00.cpp
 0x0050b130,?FUN_0050b130@@YAXPAUWORLDINFO_s@@@Z,78,,legogame/unk_0050af00.cpp
@@ -3955,13 +3957,13 @@ address,symbol,size,ctype,unit
 0x005108c0,?FUN_005108c0@@YAHPAUHINT@@@Z,230,,legogame/unk_0050e380.cpp
 0x005109e0,?Unk_005109e0@@YAXXZ,1,,legogame/unk_0050e380.cpp
 0x005109f0,?FUN_005109f0@@YAXPAUWORLDINFO_s@@@Z,1407,,legogame/unk_0050e380.cpp
-0x005110d0,?FUN_005110d0@@YAXPAUWORLDINFO_s@@@Z,,,
+0x005110d0,?FUN_005110d0@@YAXPAUWORLDINFO_s@@@Z,1774,,legogame/unk_0050e380.cpp
 0x00511980,?FUN_00511980@@YAXXZ,344,,legogame/unk_0050e380.cpp
 0x00511b30,?FUN_00511b30@@YAXXZ,466,,legogame/unk_0050e380.cpp
 0x00511d80,?FUN_00511d80@@YAXXZ,50,,legogame/unk_0050e380.cpp
 0x00511dc0,?Unk_00511dc0@@YAXXZ,1,,legogame/unk_0050e380.cpp
 0x00511dd0,?FUN_00511dd0@@YAXPAUWORLDINFO_s@@@Z,1575,,legogame/unk_0050e380.cpp
-0x00512580,?FUN_00512580@@YAXPAUWORLDINFO_s@@@Z,,,
+0x00512580,?FUN_00512580@@YAXPAUWORLDINFO_s@@@Z,1771,,legogame/unk_0050e380.cpp
 0x00512e30,?FUN_00512e30@@YAXXZ,344,,legogame/unk_0050e380.cpp
 0x00512fe0,?FUN_00512fe0@@YAXXZ,335,,legogame/unk_0050e380.cpp
 0x00513190,?FUN_00513190@@YAXXZ,50,,legogame/unk_0050e380.cpp
@@ -4303,7 +4305,7 @@ address,symbol,size,ctype,unit
 0x0051d780,?Set@Unk_0051d780_s@@QAEXH@Z,13,,legogame/unk_0051d770.cpp
 0x0051d790,?Unk_0051d790@@YAHXZ,6,,legogame/unk_0051d770.cpp
 0x0051d7a0,?Unk_0051d7a0@@YAHXZ,3,,legogame/unk_0051d770.cpp
-0x0051d7b0,_NuInitHardware,,,
+0x0051d7b0,_NuInitHardware,3282,,legogame/unk_0051d770.cpp
 0x0051e490,_NuKeyboardDevicePresent,12,,legogame/unk_0051d770.cpp
 0x0051e4a0,?Unk_0051e4a0@@YAXXZ,1,,legogame/unk_0051d770.cpp
 0x0051e4b0,?Unk_0051e4b0@@YAXXZ,1,,legogame/unk_0051d770.cpp
@@ -5564,19 +5566,19 @@ address,symbol,size,ctype,unit
 0x0054e250,_Unk_InlineUser_NuASin_0054e250,,,
 0x0054e250,gameapi/sfx_unk.cpp:?NuASin@@YAFM@Z,,,
 0x0054e250,nu2api/gamelib/crc_unk.cpp:?NuASin@@YAFM@Z,319,,
-0x0054e250,nu2api/numusic/sfx_unk.cpp:?NuASin@@YAFM@Z,,,
+0x0054e250,nu2api/numusic/sfx_unk.cpp:?NuASin@@YAFM@Z,319,,
 0x0054e390,gameapi/edtools/edtoolsall_plain_unk.cpp:?NuSinApprox@@YAMH@Z,,,
 0x0054e390,gameapi/gamelib/terrain.c:_NuSinApprox,,,
 0x0054e390,gameapi/sfx_unk.cpp:?NuSinApprox@@YAMH@Z,,,
 0x0054e390,nu2api/gamelib/crc_unk.cpp:?NuSinApprox@@YAMH@Z,147,,
-0x0054e390,nu2api/numusic/sfx_unk.cpp:?NuSinApprox@@YAMH@Z,,,
+0x0054e390,nu2api/numusic/sfx_unk.cpp:?NuSinApprox@@YAMH@Z,147,,
 0x0054e430,nu2api/gamelib/crc_unk.cpp:?NuCosApprox@@YAMH@Z,15,,
 0x0054e440,nu2api/gamelib/crc_unk.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x0054e460,gameapi/gamelib/terrain.c:_NuMtxCopyInline,,,
 0x0054e460,gameapi/parts_unk.cpp:?NuMtxCopyInline@@YAXPAM0@Z,,,
 0x0054e460,gameapi/sfx_unk.cpp:?NuMtxCopyInline@@YAXPAM0@Z,,,
 0x0054e460,nu2api/gamelib/crc_unk.cpp:?NuMtxCopyInline@@YAXPAM0@Z,95,,
-0x0054e460,nu2api/numusic/sfx_unk.cpp:?NuMtxCopyInline@@YAXPAM0@Z,,,
+0x0054e460,nu2api/numusic/sfx_unk.cpp:?NuMtxCopyInline@@YAXPAM0@Z,95,,
 0x0054e4c0,_Unk_InlineUser_Hs_0054e4c0,,,
 0x0054e4c0,gameapi/sfx_unk.cpp:?NuMtxRotateXInline@@YAXPAMH@Z,,,
 0x0054e4c0,nu2api/gamelib/crc_unk.cpp:?NuMtxRotateXInline@@YAXPAMH@Z,203,,
@@ -5589,7 +5591,7 @@ address,symbol,size,ctype,unit
 0x0054e850,_CRC_ProcessString,49,,nu2api/gamelib/crc_unk.cpp
 0x0054e890,_CRC_ProcessStringN,67,,nu2api/gamelib/crc_unk.cpp
 0x0054e8e0,_CRC_ProcessStringIgnoreCase,64,,nu2api/gamelib/crc_unk.cpp
-0x0054e8e0,_SfxNameHash,,,
+0x0054e8e0,_SfxNameHash,64,,nu2api/numusic/sfx_unk.cpp
 0x0054e920,_CRC_ProcessStringNIgnoreCase,77,,nu2api/gamelib/crc_unk.cpp
 0x0054e970,_SetSfxBit_OnEx,47,,nu2api/gamelib/crc_unk.cpp
 0x0054e9a0,_SetSfxBit_OffEx,54,,nu2api/gamelib/crc_unk.cpp
@@ -5748,7 +5750,7 @@ address,symbol,size,ctype,unit
 0x005548e0,_DebrisSetRenderGroup,10,,nu2api/numusic/sfx_unk.cpp
 0x005548f0,?DebrisDrawCalculateClipBoxes@@YAXPAUdebris_info_s@@PAUdebris_key_s@@@Z,703,,nu2api/numusic/sfx_unk.cpp
 0x00554bb0,?FUN_00554bb0@@YAPAUdebris_key_s@@H@Z,44,,nu2api/numusic/sfx_unk.cpp
-0x00554be0,?DebrisProcessControlChunks@@YAXH@Z,,,
+0x00554be0,?DebrisProcessControlChunks@@YAXH@Z,2274,,nu2api/numusic/sfx_unk.cpp
 0x005554d0,?SetDebrisF32@@YAXM@Z,11,,nu2api/numusic/sfx_unk.cpp
 0x005554e0,?DebrisTimeSlip@@YAXH@Z,963,,nu2api/numusic/sfx_unk.cpp
 0x005558b0,?DebrisProcessTimeSlip@@YAXXZ,147,,nu2api/numusic/sfx_unk.cpp
@@ -6087,6 +6089,7 @@ address,symbol,size,ctype,unit
 0x00578040,?PlatformChecks@@YAHHPAUnuvec_s@@@Z,2015,,gameapi/parts_unk.cpp
 0x00578820,_AddMSituExtraTerrRot,790,,gameapi/parts_unk.cpp
 0x00578b40,?NewTerrainScaleYMask@@YAXPAUnuvec_s@@0PAEHMMMHHH@Z,1984,,gameapi/parts_unk.cpp
+0x00578b40,_NewTerrainScaleYMask,,,
 0x00579300,_NewTerrainScaleY,67,,gameapi/parts_unk.cpp
 0x00579350,_NewRayCastScaleY,44,,gameapi/parts_unk.cpp
 0x00579380,?AddFiniteShotDebrisEffect2@@YAXPAHHPAUnuvec_s@@11H@Z,724,,gameapi/parts_unk.cpp
@@ -7462,6 +7465,7 @@ address,symbol,size,ctype,unit
 0x005af150,?Game_Configure@@YAXPADPATvariptr_u@@T1@H@Z,325,,legogame/unk_005ae9d0.cpp
 0x005af2a0,legoapi/gameobjects.cpp:?NuFabs@@YAMM@Z,18,,
 0x005af2c0,legoapi/gameobjects.cpp:?NuSinApprox@@YAMH@Z,147,,
+0x005af2c0,legogame/unk_005b2150.cpp:?NuSinApprox@@YAMH@Z,,,
 0x005af360,legoapi/gameobjects.cpp:?NuCosApprox@@YAMH@Z,15,,
 0x005af370,legoapi/gameobjects.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x005af390,?ClearGameObjects@@YAXPAUAPIOBJECTSYS@@@Z,42,,legoapi/gameobjects.cpp
@@ -7494,7 +7498,7 @@ address,symbol,size,ctype,unit
 0x005b0fa0,?UpdateLastSafePosition@@YAXPAUGameObject_s@@@Z,1272,,legogame/unk_005b2150.cpp
 0x005b14a0,?GameObjectSetCanUse@@YAXPAUGameObject_s@@PAXEEM@Z,45,,legogame/unk_005b2150.cpp
 0x005b14a0,_GameObjectSetCanUse,,,
-0x005b14d0,?FUN_005b14d0@@YAPAUGameObject_s@@PAU1@PAUnuvec_s@@1MMIHHHM0H@Z,,,
+0x005b14d0,?FUN_005b14d0@@YAPAUGameObject_s@@PAU1@PAUnuvec_s@@1MMIHHHM0H@Z,1148,,legogame/unk_005b2150.cpp
 0x005b14d0,?FUN_005b14d0@@YAPAUgameobject_s@@PAU1@PAUnuvec_s@@1MMHHHHMHH@Z,,,
 0x005b1950,?GameObjectGetRealPos@@YAXPAUGameObject_s@@PAUnuvec_s@@@Z,58,,legogame/unk_005b2150.cpp
 0x005b1990,?FUN_005b1990@@YAPADHPAUGameObject_s@@PADH@Z,378,,legogame/unk_005b2150.cpp
@@ -8304,6 +8308,7 @@ address,symbol,size,ctype,unit
 0x005dd150,_CannotKill,71,,legoapi/hits.cpp
 0x005dd1a0,?NoLayerKill@@YAHPAUGameObject_s@@@Z,,,
 0x005dd1a0,?NoLayerKill@@YAHPAUgameobject_s@@@Z,40,,legoapi/hits.cpp
+0x005dd1a0,_NoLayerKill,,,
 0x005dd1d0,?BossKilled@@YAPAUUnk5dd1d0@@H@Z,,,
 0x005dd1d0,?BossKilled@@YAPAUgameobject_s@@H@Z,58,,legoapi/hits.cpp
 0x005dd210,legoapi/fighting.cpp:?NuSinApprox@@YAMH@Z,147,,
@@ -8360,12 +8365,15 @@ address,symbol,size,ctype,unit
 0x005dec70,?SurfaceMaskOff@@YAXPAI@Z,11,,gameapi/unk_005df180.cpp
 0x005dec80,?FUN_005dec80@@YAXXZ,166,,gameapi/unk_005df180.cpp
 0x005ded30,?GetSurfaceInfo@@YAXPAUGameObject_s@@HM@Z,667,,gameapi/unk_005df180.cpp
+0x005ded30,_GetSurfaceInfo,,,
 0x005defd0,?SetObjOnSurface@@YAHPAUGameObject_s@@H@Z,,,
 0x005defd0,_SetObjOnSurface,233,,gameapi/unk_005df180.cpp
 0x005df0c0,?Conveyor_AdjustSpeed@@YAHPAUnuvec_s@@@Z,59,,gameapi/unk_005df180.cpp
 0x005df0c0,_Conveyor_AdjustSpeed,,,
 0x005df100,?UnderWater@@YAHPAUgameobject_s@@@Z,48,,gameapi/unk_005df180.cpp
+0x005df100,_UnderWater,,,
 0x005df130,?IntersectWater@@YAHPAUgameobject_s@@@Z,69,,gameapi/unk_005df180.cpp
+0x005df130,_IntersectWater,,,
 0x005df180,?Surface_Deflect@@YAXPAUnuvec_s@@00H@Z,135,,gameapi/unk_005df180.cpp
 0x005df180,_Surface_Deflect,,,
 0x005df210,?FindNameInTable@@YAHPBD@Z,57,,gameapi/unk_005df180.cpp
@@ -9172,6 +9180,7 @@ address,symbol,size,ctype,unit
 0x00601070,_SetMoveAndAnimateFunctions,187,,legoapi/characters.cpp
 0x00601130,?GameLoadCharacterModels@@YAXPAUAPICHARACTERMODELLIST_s@@HPATvariptr_u@@1HHPAX2@Z,,,
 0x00601130,_GameLoadCharacterModels,131,,legoapi/characters.cpp
+0x006011c0,?Ability_InModelList@@YAHPAUAPICHARACTERMODELLIST_s@@IPAH@Z,,,
 0x006011c0,_Ability_InModelList,116,,legoapi/characters.cpp
 0x00601240,_CharVariants_Init,28,,legoapi/characters.cpp
 0x00601260,?CharVariant_Find@@YAHPAD@Z,,,
@@ -9184,6 +9193,7 @@ address,symbol,size,ctype,unit
 0x00601480,?DrawHose@@YAXPAUGameObject_s@@@Z,605,,gameapi/characters_unk.cpp
 0x006016e0,?FUN_006016e0@@YAPADI@Z,136,,gameapi/characters_unk.cpp
 0x00601770,?FUN_00601770@@YAHIPAEH@Z,354,,gameapi/characters_unk.cpp
+0x00601770,?FUN_00601770@@YAHIPAUAPICHARACTERMODELLIST_s@@H@Z,,,
 0x006018e0,?FUN_006018e0@@YAHIH@Z,306,,gameapi/characters_unk.cpp
 0x00601a20,?Unk_00601a20@@YAXZZ,1,,gameapi/characters_unk.cpp
 0x00601a30,?Unk_00601a30@@YAXXZ,1,,gameapi/characters_unk.cpp
@@ -9623,6 +9633,7 @@ address,symbol,size,ctype,unit
 0x0060e820,?FUN_0060e820@@YAXPAUUnk639100Sys@@@Z,174,,gameapi/unk_0060d480.cpp
 0x0060e8d0,?FUN_0060e8d0@@YAXPAUUnk6390d0Sys@@@Z,296,,gameapi/unk_0060d480.cpp
 0x0060ea00,?CharPlatform_FindObjFromPlatID@@YAPAUgameobject_s@@PAUCHARPLATFORMSYS_s@@H@Z,72,,legoapi/charplatforms.cpp
+0x0060ea00,_CharPlatform_FindObjFromPlatID,,,
 0x0060ea50,?Unk_0060ea50@@YAXXZ,1,,legoapi/charplatforms.cpp
 0x0060ea60,legoapi/gizbuildit.cpp:?NuFabs@@YAMM@Z,18,,
 0x0060ea80,legoapi/gizbuildit.cpp:?NuFdiv@@YAMMM@Z,54,,
@@ -10338,6 +10349,7 @@ address,symbol,size,ctype,unit
 0x00634150,gameapi/unk_00581890.cpp:?fun_00634150@@YAXAAUVuMtx@@ABUVuVec@@@Z,,,
 0x00634180,legoapi/simpletons.cpp:?NuMtxRotateYInline@@YAXPAMH@Z,205,,
 0x00634250,legoapi/simpletons.cpp:_GenerateTrooperTeamShape,1130,,
+0x006346c0,_InitMiniSnowTroopers,1476,,legoapi/simpletons.cpp
 0x00634c90,legoapi/simpletons.cpp:_MiniTrooperFindTargetTeam,829,,
 0x00634fd0,legoapi/simpletons.cpp:_MiniTrooperCheckFormation,91,,
 0x00635030,legoapi/simpletons.cpp:_MiniTrooperMove,112,,
@@ -10347,6 +10359,7 @@ address,symbol,size,ctype,unit
 0x00635390,legoapi/simpletons.cpp:_MiniTrooperNearestPlayer,125,,
 0x00635410,_TrooperShoot,530,,legoapi/simpletons.cpp
 0x00635630,_UpdateMiniSnowTroopers,2725,,legoapi/simpletons.cpp
+0x006360e0,_DrawMiniSnowTroopers,821,,legoapi/simpletons.cpp
 0x00636420,gameapi/unk_00636440.cpp:?VuVecSet@@YAXPAUVuVec@@MMMM@Z,28,,
 0x00636440,?Unk636440@@YAXPAUGameObject_s@@PAMPAUnuvec_s@@@Z,,,
 0x00636440,?Unk636440@@YAXPAUUnk636440Obj@@PAMPAUnuvec_s@@@Z,211,,gameapi/unk_00636440.cpp
@@ -10666,7 +10679,7 @@ address,symbol,size,ctype,unit
 0x00645cf0,?UpdateFade@WorldMapBase@@QAEXM@Z,295,,legogame/unk_00645200.cpp
 0x00645e20,?UpdateLocationNodesScale@WorldMapBase@@QAEXMH@Z,245,,legogame/unk_00645200.cpp
 0x00645f20,??4WorldMapFootstep@@QAEAAU0@ABU0@@Z,67,,legogame/unk_00645200.cpp
-0x00645f70,?UpdatePointer@WorldMapBase@@QAEXM@Z,,,
+0x00645f70,?UpdatePointer@WorldMapBase@@QAEXM@Z,1193,,legogame/unk_00645200.cpp
 0x00646420,?ResetFootsteps@WorldMapBase@@QAEXXZ,66,,legogame/unk_00645200.cpp
 0x00646470,?GetLocation@WorldMapBase@@QAEPAUWorldMapLocation@@PBUWMAREA_s@@PAH@Z,120,,legogame/unk_00645200.cpp
 0x006464f0,?FUN_006464f0@WorldMapBase@@SAHPBUWMAREA_s@@@Z,38,,legogame/unk_00645200.cpp
@@ -10694,7 +10707,7 @@ address,symbol,size,ctype,unit
 0x00646cd0,?FUN_00646cd0@WorldMapBase@@QAEXXZ,14,,legogame/unk_00645200.cpp
 0x00646ce0,?SetMap@WorldMap005fead0@@QAEXH@Z,,,
 0x00646ce0,?SetMap@WorldMapBase@@QAEXH@Z,53,,legogame/unk_00645200.cpp
-0x00646d20,?Initialise@WorldMapBase@@QAEXPATvariptr_u@@0@Z,,,
+0x00646d20,?Initialise@WorldMapBase@@QAEXPATvariptr_u@@0@Z,115,,legogame/unk_00645200.cpp
 0x00646da0,?InitializePerm@WorldMapBase@@QAEXPATvariptr_u@@0@Z,852,,legogame/unk_00645200.cpp
 0x00647100,?UpdatePlayback@WorldMapBase@@QAEXM@Z,518,,legogame/unk_00645200.cpp
 0x00647310,?ZoomFull@WorldMapBase@@QAEXM@Z,202,,legogame/unk_00645200.cpp
@@ -16320,6 +16333,7 @@ address,symbol,size,ctype,unit
 0x00703650,?FUN_00703650@@YAXPAUUnk0072d640Anim@@HMPAUnumtx_s@@@Z,234,,nu2api/nu3d/unk_00702760.cpp
 0x00703740,?NuSpecialSetAlphaBlend@@YAHPAUUnk00703740Handle@@@Z,130,,nu2api/nu3d/unk_00702760.cpp
 0x007037d0,?NuSpecialBurstDrawAt@@YAXPAUnuhspecial_s@@IPAUnumtx_s@@H@Z,90,,nu2api/nu3d/unk_00702760.cpp
+0x007037d0,_NuSpecialBurstDrawAt,,,
 0x00703830,?NuSpecialSetDrawMtx@@YAXPAUnuhspecial_s@@PAUnumtx_s@@@Z,,,
 0x00703830,_NuSpecialSetDrawMtx,89,,nu2api/nu3d/unk_00702760.cpp
 0x00703890,?NuSpecialSetDrawPos@@YAXPAUSetPosSpecial@@PAUnuvec_s@@@Z,129,,nu2api/nu3d/unk_00702760.cpp
@@ -21594,8 +21608,10 @@ address,symbol,size,ctype,unit
 0x00828848,__real@3c75c290,4,,
 0x0082884c,__real@3eaa7efa,4,,
 0x00828850,__real@3ff5555560000000,8,,
+0x00828860,__real@40b1c70000000000,8,,
 0x00828870,__real@3f00000000000000,8,,
 0x0082887c,__real@47000000,4,,
+0x00828880,??_C@_0M@BMDKLHLG@ui_hover_lp?$AA@,12,,
 0x00828890,__real@408c700000000000,8,,
 0x0082889c,??_C@_0BB@CDJPEAMD@Shop_NotEnufMuny?$AA@,17,,
 0x008288b0,??_C@_08IAFKFACB@fountain?$AA@,9,,
@@ -21949,6 +21965,7 @@ address,symbol,size,ctype,unit
 0x00829d2c,??_C@_09BGDELMBA@?$CFs?3?5?$CFi?1?$CFi?$AA@,10,,
 0x00829d38,??_C@_06FMEEHHCF@?$FL?$FLrb?$FN?$FN?$AA@,7,,
 0x00829d40,??_C@_06IDJEFOMG@?$FL?$FLlb?$FN?$FN?$AA@,7,,
+0x00829d48,__real@40e99999a0000000,8,,
 0x00829d54,??_C@_0L@ONAOABPC@?$HO0?$CI?$HO2?$CFs?$HO0?$CJ?$AA@,11,,
 0x00829d64,__real@3f066666,4,,
 0x00829d68,??_C@_0P@OHBBBCPD@access_thuggee?$AA@,15,,
@@ -22894,6 +22911,12 @@ address,symbol,size,ctype,unit
 0x0082d150,??_C@_0M@KICAMJMO@Jp_Ami_Jump?$AA@,12,,
 0x0082d160,??_C@_08OLCDOOAB@fs_swamp?$AA@,9,,
 0x0082d16c,??_C@_06KJDFCMDJ@fs_ice?$AA@,7,,
+0x0082d174,??_C@_0BE@HNCGDLAJ@ui_DoubleScoreEntry?$AA@,20,,
+0x0082d18c,??_C@_09PMKDCECH@Lego_PLOP?$AA@,10,,
+0x0082d198,??_C@_0L@GABCJCOM@ui_ZoomOut?$AA@,11,,
+0x0082d1a8,??_C@_09FIMPDLJC@ui_ZoomIn?$AA@,10,,
+0x0082d1b4,??_C@_0L@GKNAPDAF@exp_debris?$AA@,11,,
+0x0082d1c4,??_C@_0BC@IJKGGBMC@swim_splash_water?$AA@,18,,
 0x0082d1dc,??_C@_0BG@HIHHGAPE@imp_thermalDet_attach?$AA@,22,,
 0x0082d1f8,??_C@_0N@JPCIDJBJ@extras_blank?$AA@,13,,
 0x0082d208,??_C@_06NMAPGJFF@extras?$AA@,7,,
@@ -24283,6 +24306,8 @@ address,symbol,size,ctype,unit
 0x00831b70,??_C@_0CA@MFMNDNCC@ScreenWidth?5?5?5?5?5?5?5?5?5?5?5?5?5?5?5?5?5?$CFd?6?$AA@,32,,
 0x00831b90,??_C@_0CA@DEBDEOCB@FileVersion?5?5?5?5?5?5?5?5?5?5?5?5?5?5?5?5?5?$CFd?6?$AA@,32,,
 0x00831bb0,??_C@_0N@POIODCKP@pcconfig?4txt?$AA@,13,,
+0x00831bc8,??_C@_0M@GHFHLANO@?4?2pcapi?4cpp?$AA@,12,,
+0x00831bd4,??_C@_09MJNMDHML@TTalesKey?$AA@,10,,
 0x00831be0,??_C@_0IM@HJIBLDBD@Sorry?0?5but?5your?5machine?5is?5unabl@,140,,
 0x00831c70,??_C@_0JD@MODJFIG@Helaas?5is?5je?5pc?5niet?5geschikt?5vo@,147,,
 0x00831d08,??_C@_0JC@MEBKGNHB@Beklager?0?5men?5din?5maskine?5kan?5ik@,146,,
@@ -24712,6 +24737,7 @@ address,symbol,size,ctype,unit
 0x00833d88,__real@40159999a0000000,8,,
 0x00833d90,__real@41d6666660000000,8,,
 0x00833d98,__real@477fff00,4,,
+0x00833d9c,__real@501502f9,4,,
 0x00833da0,__real@4089000000000000,8,,
 0x00833da8,__real@408c200000000000,8,,
 0x00833db0,__real@4006666660000000,8,,
@@ -26130,6 +26156,8 @@ address,symbol,size,ctype,unit
 0x00838fd0,??_C@_07BKGMKKDM@Plugged?$AA@,8,,
 0x00838fd8,??_C@_04ILINIEJ@Plug?$AA@,5,,
 0x00838fe0,__real@3f00001000000000,8,,
+0x00838fe8,__real@3f24001400000000,8,,
+0x00838ff0,??_C@_07KHLMBADC@group?$CFd?$AA@,8,,
 0x00838ff8,__real@3f10001000000000,8,,
 0x00839000,__real@461c3c00,4,,
 0x00839008,__real@3f90000000000000,8,,
@@ -26171,6 +26199,7 @@ address,symbol,size,ctype,unit
 0x008391e8,??_C@_0P@HAFBKEKO@worldmap_start?$AA@,15,,
 0x008391f8,legogame/unk_00645200.cpp:_g_unk008391f8,4,,
 0x008391fc,legogame/unk_00645200.cpp:_g_unk008391fc,4,,
+0x00839208,__real@3fee666666000000,8,,
 0x00839210,??_C@_0BN@OBEFAAAH@stuff?2maps?2worldmap_data?4txt?$AA@,29,,
 0x00839230,??_C@_0BF@JPECCJHO@stuff?1maps?1magnifier?$AA@,21,,
 0x00839248,__real@3feccccccc000000,8,,
@@ -43686,6 +43715,7 @@ address,symbol,size,ctype,unit
 0x009c418c,?g_unk009c418c@@3HA,,,
 0x009c4190,?g_unk009c4190@@3HA,,,
 0x009c4198,?g_unk009c4198@@3HA,,,
+0x009c41a0,?g_unk009c41a0@@3HA,,,
 0x009c41a4,?g_unk009c41a4@@3HA,,,
 0x009c41ac,?g_unk009c41ac@@3HA,,,
 0x009c41b0,?g_unk009c41b0@@3HA,,,
@@ -43728,6 +43758,7 @@ address,symbol,size,ctype,unit
 0x009c43e4,?g_unk009c43e4@@3HA,,,
 0x009c43e8,?g_unk009c43e8@@3PAIA,60,,legogame/menu.cpp
 0x009c4493,_g_unk009c4493,,,
+0x009c4494,?g_unk009c4494@@3HA,,,
 0x009c4498,legogame/unk_004b6440.cpp:_MissionIconScale,80,,
 0x009c44e8,legogame/unk_004b6440.cpp:_MissionIconX,80,,
 0x009c4538,legogame/unk_004b6440.cpp:_MissionIconTargetX,80,,
@@ -44461,6 +44492,7 @@ address,symbol,size,ctype,unit
 0x009c8cf4,?g_unk009c8cf4@@3HA,4,,legogame/unk_0050af00.cpp
 0x009c8d00,legogame/unk_0050af00.cpp:_g_unk009c8d00,1456,,
 0x009c92b0,legogame/unk_0050af00.cpp:_g_unk009c92b0,1456,,
+0x009c9bcc,legogame/unk_0050af00.cpp:_g_unk009c9bcc,12,,
 0x009c9bdc,legogame/unk_0050af00.cpp:_g_unk009c9bdc,12,,
 0x009c9bf0,legogame/unk_0050e380.cpp:_g_unk009c9bf0,4,,
 0x009c9bf4,legogame/unk_0050e380.cpp:_g_unk009c9bf4,4,,
@@ -44596,6 +44628,8 @@ address,symbol,size,ctype,unit
 0x009cc41c,?g_unk009cc41c@@3HA,,,
 0x009cc420,?g_unk009cc420@@3EA,,,
 0x009cc421,?g_unk009cc421@@3EA,,,
+0x009cc424,?g_unk009cc424@@3PAHA,40,,legogame/unk_0051d770.cpp
+0x009cc44c,?g_unk009cc44c@@3HA,4,,legogame/unk_0051d770.cpp
 0x009cc454,_PcFrameStats,72,,nu2api/nuwin32/d3dApiCalls.cpp
 0x009cc47c,?g_unk009cc47c@@3HA,,,
 0x009cc480,_g_unk009cc480,,,
@@ -44782,6 +44816,7 @@ address,symbol,size,ctype,unit
 0x009e3ef8,?g_sfxClear@@3PADA,,,
 0x009e3ef8,_SfxBits,,,
 0x009e3fc0,?TerrImpact@@3FA,,,
+0x009e3fc0,_TerrImpact,,,
 0x009e3fc4,gameapi/gamelib/terrain.c:_ShadRoofPoly,4,,
 0x009e3fc8,gameapi/gamelib/terrain.c:_PlatCrush,4,,
 0x009e3fc8,gameapi/parts_unk.cpp:_PlatCrush,4,,
@@ -45250,6 +45285,7 @@ address,symbol,size,ctype,unit
 0x00a906fc,legoapi/audio.cpp:_MusicActiveReset,4,,
 0x00a90700,_RepeatSfxQueue,512,,legoapi/audio.cpp
 0x00a90900,?CurrentSFXTAB@@3PAEA,,,
+0x00a90900,_CurrentSFXTAB,,,
 0x00a909cc,legoapi/audio.cpp:_AmbientPairTab,4,,
 0x00a909d0,?g_unk00a909d0@@3P6APADXZA,,,
 0x00a909d4,?g_unk00a909d4@@3P6APADXZA,,,
@@ -46277,7 +46313,10 @@ address,symbol,size,ctype,unit
 0x00ad2a3c,legoapi/charpivot.cpp:_CharPivot,4,,
 0x00ad2a40,_droid_hack,4,,legoapi/simpletons.cpp
 0x00ad2a44,_hothtroopers,4,,legoapi/simpletons.cpp
+0x00ad2a48,legoapi/simpletons.cpp:_trooperteambolts,4,,
 0x00ad2a4c,legoapi/simpletons.cpp:_trooperteamcount,4,,
+0x00ad2a50,legoapi/simpletons.cpp:_trooperteamsides,12,,
+0x00ad2a5c,legoapi/simpletons.cpp:_trooperrange,4,,
 0x00ad2a60,_GameAntinodeGrid,512,,legoapi/gameantinode.cpp
 0x00ad2c60,gameapi/unk_00637ce0.cpp:_g_unk00ad2c60,4,,
 0x00ad2c64,?g_unk00ad2c64@@3HA,,,
@@ -46305,6 +46344,7 @@ address,symbol,size,ctype,unit
 0x00ad32c0,gameapi/unk_00640d70.cpp:?addtype@?1??Puzzle_RegisterGizmo@@YAPAUADDGIZMOTYPE_s@@H@Z@4U2@A,124,,
 0x00ad333c,?g_unk00ad333c@@3HA,,,
 0x00ad3340,gameapi/unk_00644c90.cpp:?addtype@?1??Teleport_RegisterGizmo@@YAPAUADDGIZMOTYPE_s@@H@Z@4U2@A,124,,
+0x00ad33bc,legogame/unk_00645200.cpp:_g_unk00ad33bc,4,,
 0x00ad33c0,?g_unk00ad33c0@@3PADA,,,
 0x00ad33c0,?g_unk00ad33c0@@3UWorldMap005fead0@@A,,,
 0x00ad33c0,?g_unk00ad33c0@@3UWorldMapBase_004e4550@@A,,,

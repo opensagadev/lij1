@@ -402,6 +402,340 @@ void FUN_0043fca0(Unk0043fca0Object *object, nuvec_s *position) {
     }
 }
 
+extern f32 FRAMETIME;
+extern "C" GameObject_s *player;
+extern GameObject_s *player2;
+extern i32 nbaddies_can_see_players;
+extern i16 g_unk00908850;
+extern f32 g_unk0090d614;
+extern i32 g_unk009bbeec;
+extern i32 g_unk009bbee4;
+
+// from lb1 batman/gameai_unk.cpp
+void FUN_0043fd20(AiSelectSys *system, i32 count, GameObject_s **objects_, i32 goody_count, GameObject_s **goodies_, i32 baddy_count,
+                  GameObject_s **baddies_, u64 awareness, f32 unused) {
+    i32 i;
+    i32 j;
+    f32 distance;
+    i32 complete;
+    AiAlertObj *object;
+    i32 budget;
+    AiAlertObj *goody;
+    f32 best_distance;
+    AiAlertObj *best_baddy;
+    AiAlertObj *baddy;
+    i32 have_distance;
+    AiAlertObj *baddy_object;
+    AiAlertObj *other;
+    f32 metric;
+    u64 bit;
+    u64 known;
+    u64 known2;
+    AiAlertObj **objects = (AiAlertObj **)objects_;
+    AiAlertObj **goodies = (AiAlertObj **)goodies_;
+    AiAlertObj **baddies = (AiAlertObj **)baddies_;
+    nuvec_s difference = {0.0f, 0.0f, 0.0f};
+    distance = 0.0f;
+    budget = 32;
+    complete = 0;
+    if (system == NULL) {
+        return;
+    }
+    if (goody_count == 0) {
+        return;
+    }
+    if (baddy_count == 0) {
+        complete = 1;
+    }
+    if (g_unk009bc380 != NULL && g_unk009bc380->is_character && (g_unk009bc380->flags1f8 & 5) == 0 &&
+        (g_unk009bc380->p54->p->flags & 0x8000) == 0) {
+        i = 0;
+        if (baddy_count > 0) {
+            do {
+                baddy = baddies[i];
+                if ((((u64)1 << g_unk009bc380->object_id) & baddy->awareness) != 0) {
+                    baddy->owner->alert_target = g_unk009bc380;
+                    baddy->owner->alert_timer = 5.0f;
+                } else if (AI_SELECT_WORLD->rooms_visible_ptr[baddy->owner->portal_room] != 0) {
+                    difference.x = g_unk009bc360.x - baddy->collision_position.x;
+                    if (difference.x < baddy->hear_distance) {
+                        difference.z = g_unk009bc360.z - baddy->collision_position.z;
+                        if (difference.z < baddy->hear_distance) {
+                            difference.y = g_unk009bc360.y - baddy->collision_position.y;
+                            if (difference.y < baddy->max_view_height && difference.y > baddy->min_view_height) {
+                                distance = difference.x * difference.x + difference.z * difference.z;
+                                if (distance < baddy->hear_distance * baddy->hear_distance &&
+                                    ((AI_SELECT_WORLD->object_sys->line_of_sight[baddy->object_id] &
+                                      ((u64)1 << g_unk009bc380->object_id)) ||
+                                     (g_unk009bc380->collision_position.x - baddy->collision_position.x) *
+                                                 (g_unk009bc380->collision_position.x - baddy->collision_position.x) +
+                                             (g_unk009bc380->collision_position.z - baddy->collision_position.z) *
+                                                 (g_unk009bc380->collision_position.z - baddy->collision_position.z) >
+                                         baddy->view_distance * baddy->view_distance)) {
+                                    baddy->owner->alert_target = g_unk009bc380;
+                                    baddy->awareness |= (u64)1 << g_unk009bc380->object_id;
+                                    awareness |= baddy->awareness;
+                                    baddy->owner->alert_timer = 5.0f;
+                                }
+                            }
+                        }
+                    }
+                }
+            } while (++i < baddy_count);
+        }
+        g_unk009bc384 -= FRAMETIME;
+        if (g_unk009bc384 <= 0.0f) {
+            g_unk009bc380 = NULL;
+        }
+    }
+    if (system->goody_idx >= goody_count) {
+        system->goody_idx = 0;
+    }
+    // Pending choices survive budget exhaustion. Publish only after a pass
+    // finishes without changing the baddies' assignments.
+    do {
+        if (complete) {
+            break;
+        }
+        while (system->goody_idx < goody_count && budget > 0) {
+            best_distance = 1.0e9f;
+            goody = goodies[system->goody_idx];
+            best_baddy = NULL;
+            i = 0;
+            if (baddy_count > 0) {
+                budget -= baddy_count;
+                do {
+                    baddy = baddies[i];
+                    have_distance = 0;
+                    if (baddy == goody || baddy->ai->pending_opponent == goody) {
+                        continue;
+                    }
+                    baddy_object = baddy->owner;
+                    if (baddy_object->character_context == 0x6d) {
+                        goody->awareness &= ~((u64)1 << baddy->object_id);
+                    } else if (baddy_object->cannot_be_seen) {
+                        goody->awareness &= ~((u64)1 << baddy->object_id);
+                    } else if (goody->awareness & ((u64)1 << baddy->object_id)) {
+                        distance = NuVecDist(&baddy->position, &goody->position, &difference);
+                        have_distance = 1;
+                        if (distance >= goody->view_distance + baddy->ai_visibility_extension) {
+                            goody->awareness &= ~((u64)1 << baddy->object_id);
+                        }
+                    } else if (AI_SELECT_WORLD->object_sys->line_of_sight[goody->object_id] & ((u64)1 << baddy->object_id)) {
+                        distance = NuVecDist(&baddy->position, &goody->position, &difference);
+                        have_distance = 1;
+                        if (FUN_0043fb30((GameObject_s *)goody, (GameObject_s *)baddy, distance, awareness, difference.x, difference.z)) {
+                            goody->awareness |= (u64)1 << baddy->object_id;
+                            awareness |= goody->awareness;
+                        }
+                    }
+                    if (goody->owner->character_context == 0x6d || goody->owner->cannot_be_seen) {
+                        baddy->awareness &= ~((u64)1 << goody->object_id);
+                    } else if (baddy->owner->alert_target == goody) {
+                        baddy->awareness |= (u64)1 << goody->object_id;
+                        awareness |= baddy->awareness;
+                    } else if (baddy->awareness & ((u64)1 << goody->object_id)) {
+                        if (!have_distance) {
+                            distance = NuVecDist(&baddy->position, &goody->position, &difference);
+                        }
+                        have_distance = 1;
+                        if (distance >= goody->ai_visibility_extension + baddy->view_distance) {
+                            baddy->awareness &= ~((u64)1 << goody->object_id);
+                        }
+                    } else if (AI_SELECT_WORLD->object_sys->line_of_sight[baddy->object_id] & ((u64)1 << goody->object_id)) {
+                        if (!have_distance) {
+                            distance = NuVecDist(&baddy->position, &goody->position, &difference);
+                        }
+                        have_distance = 1;
+                        if (FUN_0043fb30((GameObject_s *)baddy, (GameObject_s *)goody, distance, awareness, -difference.x, -difference.z)) {
+                            baddy->awareness |= (u64)1 << goody->object_id;
+                            awareness |= baddy->awareness;
+                        }
+                    }
+                    if (!(goody->awareness & ((u64)1 << baddy->object_id)) && !(baddy->awareness & ((u64)1 << goody->object_id))) {
+                        continue;
+                    }
+                    if (!have_distance) {
+                        distance = NuVecDist(&baddy->position, &goody->position, &difference);
+                    }
+                    baddy_object = baddy->owner;
+                    if (goody->p54->untargetable) {
+                        baddy->owner->excluded_opponents |= (u64)1 << goody->object_id;
+                    } else if ((baddy->owner->players_only && goody->owner != (AiAlertObj *)player &&
+                                goody->owner != (AiAlertObj *)player2) ||
+                               goody->owner->id == g_unk00908850) {
+                        baddy->owner->excluded_opponents |= (u64)1 << goody->object_id;
+                    }
+                    if (!(baddy->owner->excluded_opponents & ((u64)1 << goody->object_id))) {
+                        if (baddy->ai->pending_nearest_metric > distance) {
+                            baddy->ai->pending_nearest_opponent = goody;
+                            baddy->ai->pending_nearest_metric = distance;
+                        }
+                        if (baddy->ai->opponent == goody) {
+                            metric = distance - g_unk0090d614;
+                        } else {
+                            metric = distance;
+                        }
+                        if (baddy->awareness & ((u64)1 << goody->object_id)) {
+                            if (baddy->ai->pending_opponent != NULL) {
+                                if (goody->is_player && baddy->owner->prefers_players) {
+                                    if (!baddy->ai->pending_opponent->is_player || metric < baddy->ai->pending_opponent_metric) {
+                                        best_distance = distance;
+                                        best_baddy = baddy;
+                                    }
+                                }
+                            } else if (!baddy->ai->needs_line_of_sight ||
+                                       (AI_SELECT_WORLD->object_sys->line_of_sight[baddy->object_id] & ((u64)1 << goody->object_id)) ||
+                                       baddy->owner->alert_target == goody) {
+                                if (metric < best_distance) {
+                                    best_distance = distance;
+                                    best_baddy = baddy;
+                                }
+                            }
+                        }
+                    }
+                    if (baddy->p54->untargetable) {
+                        goody->owner->excluded_opponents |= (u64)1 << baddy->object_id;
+                    }
+                    if (!(goody->owner->excluded_opponents & ((u64)1 << baddy->object_id))) {
+                        other = NULL;
+                        if (Player[0] != NULL && Player[1] != NULL) {
+                            if (goody->owner == (AiAlertObj *)Player[0]) {
+                                other = (AiAlertObj *)Player[1];
+                            } else if (goody->owner == (AiAlertObj *)Player[1]) {
+                                other = (AiAlertObj *)Player[0];
+                            }
+                        }
+                        if (goody->ai->pending_nearest_metric > distance) {
+                            goody->ai->pending_nearest_opponent = baddy;
+                            goody->ai->pending_nearest_metric = distance;
+                        }
+                        if (goody->ai->opponent == baddy) {
+                            metric = distance - g_unk0090d614;
+                        } else if (goody->owner->shares_opponents && baddy->ai->opponent == other) {
+                            metric = 1.0e9f;
+                        } else {
+                            metric = distance;
+                        }
+                        if ((goody->awareness & ((u64)1 << baddy->object_id)) &&
+                            (!goody->ai->needs_line_of_sight ||
+                             (AI_SELECT_WORLD->object_sys->line_of_sight[goody->object_id] & ((u64)1 << baddy->object_id)))) {
+                            if (goody->ai->pending_opponent != NULL && goody->ai->pending_opponent->owner != NULL) {
+                                if (baddy->owner->character_context == 0x5a) {
+                                    if (goody->ai->pending_opponent->owner->character_context != 0x5a) {
+                                        continue;
+                                    }
+                                } else if (goody->ai->pending_opponent->owner->character_context == 0x5a) {
+                                    goto choose;
+                                }
+                                if (!(metric < goody->ai->pending_opponent_metric)) {
+                                    continue;
+                                }
+                            }
+                        choose:
+                            goody->ai->pending_opponent = baddy;
+                            goody->ai->pending_opponent_metric = distance;
+                        }
+                    }
+                } while (++i < baddy_count);
+            }
+            if (best_baddy != NULL && best_baddy->ai->pending_opponent != goody) {
+                best_baddy->ai->pending_opponent = goody;
+                best_baddy->ai->pending_opponent_metric = best_distance;
+                system->reset_flags |= 2;
+                if (!(goody->owner->excluded_opponents & ((u64)1 << best_baddy->object_id)) &&
+                    (goody->awareness & ((u64)1 << best_baddy->object_id))) {
+                    if (!goody->ai->pending_opponent_is_a_threat || goody->ai->pending_opponent_metric > best_distance) {
+                        goody->ai->pending_opponent = best_baddy;
+                        goody->ai->pending_opponent_metric = best_distance;
+                        goody->ai->pending_opponent_is_a_threat = 1;
+                    }
+                }
+            }
+            ++system->goody_idx;
+            if (system->goody_idx >= goody_count) {
+                system->goody_idx = 0;
+                if (system->reset_flags & 2) {
+                    system->reset_flags &= ~2;
+                    complete = 0;
+                } else {
+                    complete = 1;
+                }
+            }
+        }
+    } while (budget > 0);
+    if (!complete) {
+        return;
+    }
+    system->goody_idx = 0;
+    nbaddies_can_see_players = 0;
+    g_unk009bbeec = 0;
+    g_unk009bbee4 = 0;
+    // Losing LOS alone does not erase the seen history; losing awareness does.
+    for (j = 0; j < goody_count; ++j) {
+        goody = goodies[j];
+        for (i = 0; i < baddy_count; ++i) {
+            baddy = baddies[i];
+            bit = (u64)1 << baddy->object_id;
+            known = bit & goody->awareness;
+            if (known != 0 && (AI_SELECT_WORLD->object_sys->line_of_sight[goody->object_id] & bit) != 0) {
+                goody->owner->seen_opponents |= bit;
+            } else {
+                other = goody->owner;
+                if ((other->seen_opponents & bit) != 0 && known == 0) {
+                    other->seen_opponents &= ~bit;
+                }
+            }
+            bit = (u64)1 << goody->object_id;
+            known2 = baddy->awareness & bit;
+            if (known2 != 0 && (AI_SELECT_WORLD->object_sys->line_of_sight[baddy->object_id] & bit) != 0) {
+                baddy->owner->seen_opponents |= bit;
+            } else {
+                other = baddy->owner;
+                if ((other->seen_opponents & bit) != 0 && known2 == 0) {
+                    other->seen_opponents &= ~bit;
+                }
+            }
+        }
+    }
+    for (i = 0; i < count; ++i) {
+        object = objects[i];
+        object->ai->opponent = object->ai->pending_opponent;
+        object->ai->opponent_metric = object->ai->pending_opponent_metric;
+        object->ai->opponent_is_a_threat = object->ai->pending_opponent_is_a_threat;
+        object->ai->nearest_opponent = object->ai->pending_nearest_opponent;
+        object->ai->nearest_opponent_metric = object->ai->pending_nearest_metric;
+        object->ai->pending_nearest_opponent = NULL;
+        object->ai->pending_nearest_metric = 1.0e9f;
+        object->ai->pending_opponent = NULL;
+        object->ai->pending_opponent_metric = 1.0e9f;
+        object->ai->pending_opponent_is_a_threat = 0;
+        if (awareness & ((u64)1 << object->object_id)) {
+            object->ai->draws_attention = 1;
+        } else {
+            object->ai->draws_attention = 0;
+        }
+        object->owner->made_noise = 0;
+        object->owner->excluded_opponents = 0;
+        if (player != NULL && (object->owner->seen_opponents & ((u64)1 << player->b259))) {
+            ++nbaddies_can_see_players;
+            ++g_unk009bbeec;
+        } else if (player2 != NULL && (object->owner->seen_opponents & ((u64)1 << player2->b259))) {
+            ++nbaddies_can_see_players;
+            ++g_unk009bbee4;
+        }
+        if (object->owner->forced_opponent != NULL) {
+            object->ai->opponent = object->owner->forced_opponent;
+            object->ai->opponent_metric = NuVecDist(&object->ai->opponent->position, &object->position, &difference);
+            if (object->ai->opponent->ai->opponent == object) {
+                object->ai->opponent_is_a_threat = 1;
+            } else {
+                object->ai->opponent_is_a_threat = 0;
+            }
+        }
+    }
+}
+
 extern nuvec_s g_unk009c5fc8;
 extern f32 g_unk009c5ffc;
 

@@ -772,13 +772,17 @@ void WorldMapBase::UpdatePointer(f32 dt) {
     VuVec target;
     target.x = input_x;
     target.y = -input_y;
-    target -= pointer_velocity * g_unk0093a408;
-    target = target * g_unk0093a410;
+    f32 drag = g_unk0093a408;
+    f32 speed = g_unk0093a410;
+    target -= pointer_velocity * drag;
+    target = target * speed;
     pointer_velocity += target * dt;
     pointer_velocity.z = 0.0f;
     f32 len = pointer_velocity.Length();
-    if (len > g_unk0093a40c) {
-        pointer_velocity *= g_unk0093a40c / len;
+    f32 max = g_unk0093a40c;
+    if (len > max) {
+        f32 scale = max / len;
+        pointer_velocity *= scale;
     }
     pointer_pos += pointer_velocity * dt;
     VuVec limit = VuVec_Zero;
@@ -1083,7 +1087,9 @@ void WorldMapBase::Initialise(variptr_u *buf, variptr_u *end) {
     p += 0x900000;
     buf->char_ptr = p;
     buffer_end = p;
-    for (i32 i = 0; i < map_count; i++) {
+    // Filler: a flag that is never set; with it the loop keeps its test at the top. What ended the loop isn't known.
+    i32 done = 0;
+    for (i32 i = 0; !done && i < map_count; i++) {
         SetMap(i);
     }
 }

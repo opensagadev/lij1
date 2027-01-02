@@ -206,7 +206,8 @@ void FUN_0050af80(WORLDINFO_s *world) {
             GameObject_s *raft = g_unk009c8c50;
             raft->flags1414 |= 8;
             if (raft->p1158 != NULL) {
-                raft->p1158->flags1414 |= 8;
+                GameObject_s **linked = &raft->p1158;
+                (*linked)->flags1414 |= 8;
             }
         }
     }

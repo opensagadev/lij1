@@ -256,6 +256,235 @@ static i32 Unk_AddCreditEntry(i32 id, u8 flag) {
     return 1;
 }
 
+#include "lb1/gameapi/area_unk.h"
+extern i32 bonusmodearcade;
+
+struct HubArcadeMode {
+    i16 *text;  // 0x00
+    u32 target; // 0x04
+    u32 flags;  // 0x08
+};
+
+extern HubArcadeMode Arcade_Mode[];
+
+struct HubArcadeEntry {
+    i16 *text; // 0x00
+    i8 index;  // 0x04
+    u8 count;  // 0x05
+};
+
+extern HubArcadeEntry HubArcadeEntries[5];
+extern i32 FreePlayResidentCount;
+extern i32 FreePlayBonusCount;
+extern AREADATA_s *ADataList;
+extern i32 g_unk009c3294;
+struct COLLECTION_s;
+i32 FUN_006157a0(COLLECTION_s *list, u32 mask, u32 value, i16 *out, i32 *first, i32 *second, i32 unused);
+struct HubCollectionView;
+extern HubCollectionView MiniKitCollection;
+extern "C" GameObject_s *Player[8];
+
+struct CHARACTERDATA {
+    i32 name_id;     // 0x00
+    u32 model_flags; // 0x04
+    char *dir;       // 0x08
+    char *file;      // 0x0c
+    u8 pad10[0x48 - 0x10];
+};
+
+extern CHARACTERDATA *CDataList;
+i32 Collection_Got(i32 id);
+i32 Ability_InModelList(APICHARACTERMODELLIST_s *list, u32 ability, i32 *index);
+i32 FUN_00601770(u32 mask, struct APICHARACTERMODELLIST_s *list, i32 flag);
+struct EXTRAMODEL_s;
+void ExtraModels_MakeList(APICHARACTERMODELLIST_s *models, i32 count, EXTRAMODEL_s *extra, i16 *out, i32 max);
+extern "C" void NuMemCpy(void *dst, const void *src, i32 size);
+
+struct GAMECHARACTERDATA_s {
+    u8 pad00[0xf4];
+    u32 abilities; // 0xf4
+    u8 padf8[0x1cc - 0xf8];
+};
+
+extern GAMECHARACTERDATA_s *GCDataList;
+
+extern i32 g_unk009b5598;
+extern i16 g_unk00908708;
+extern i16 ID_DEFAULTCHARACTER_B;
+extern u32 g_unk00ace990;
+void Unk_004a7cd0(i32 a, i32 b);
+extern i32 StartupGameFlag0;
+extern i16 id_youngindy;
+extern i16 g_unk00908a48;
+extern "C" i32 GAMEDEMO;
+struct AREA_EXTRA_MODEL;
+extern AREA_EXTRA_MODEL *g_unk00908700;
+
+// from lb1 batman/credits_unk.cpp
+void MakeFreePlayModelList(i32 model1, i32 model2, i32 area, i32 level, i32 mode) {
+    i32 idx;
+    u32 flags;
+    i32 i;
+    i32 models[2];
+    Unk4a64e0Entry tmp[0x30];
+    i16 extra[16];
+    i16 ids[340];
+    if (WORLD != 0 && WORLD->area != 0 && (WORLD->area->flags & 0x40) != 0 && bonusmodearcade != 0) {
+        flags = Arcade_Mode[HubArcadeEntries[1].index].flags;
+    } else {
+        flags = 0;
+    }
+    g_unk009c3d08 = 0;
+    FreePlayResidentCount = 0;
+    FreePlayBonusCount = 0;
+    if (model1 == -1) {
+        model2 = -1;
+        model1 = -1;
+    }
+    models[0] = model1;
+    models[1] = model2;
+    if ((ADataList[area].flags & 5) == 5) {
+        for (i = 0; i < 2; i++) {
+            if (models[i] != -1) {
+                Unk_AddCreditEntry(models[i], 4);
+            }
+        }
+        if (g_unk009c3294 != 0) {
+            FUN_006157a0((COLLECTION_s *)&MiniKitCollection, 0x4000000, 0x4000000, ids, 0, 0, 1);
+        } else {
+            FUN_006157a0((COLLECTION_s *)&MiniKitCollection, 0x4000000, 0x4000000, ids, 0, 0, 0);
+        }
+        for (i = 0; ids[i] != -1; i++) {
+            i16 *id = &ids[i];
+            Unk_AddCreditEntry(*id, 0);
+        }
+        if (g_unk009c3d08 == 1) {
+            g_unk00aadf90[1] = g_unk00aadf90[0];
+        }
+        g_unk00aadf90[2] = -1;
+    } else {
+        for (i = 0; i < 2; i++) {
+            i32 m = models[i];
+            if (m == -1) {
+                GameObject_s *p = Player[i];
+                if (p == 0) {
+                    continue;
+                }
+                m = p->type15b0;
+            }
+            Unk_AddCreditEntry(m, 4);
+        }
+        if (g_unk009c3d08 == 1) {
+            g_unk00aadf90[1] = g_unk00aadf90[0];
+            g_unk00aadf90[2] = -1;
+        } else {
+            g_unk00aadf90[g_unk009c3d08] = -1;
+        }
+    }
+    if (area != -1 && (flags & 8) == 0) {
+        APICHARACTERMODELLIST_s *e = ADataList[area].player_model_list;
+        if (e != 0) {
+            while (e->model_id != -1) {
+                Unk_AddCreditEntry(e->model_id, e->pad03);
+                FreePlayResidentCount++;
+                e++;
+            }
+        }
+    }
+    // Filler: the loop leaves only the alignment of a loop header before the next test. The original loop isn't known.
+    while (level != -1) {
+        level = -1;
+    }
+    if ((ADataList[area].flags & 1) != 0) {
+        if ((ADataList[area].flags & 4) != 0) {
+            if (g_unk00aadf90[1] == -1 || (CDataList[g_unk00aadf90[1]].model_flags & 0x4000000) == 0 ||
+                Collection_Got(g_unk00aadf90[1]) == 0) {
+                g_unk00aadf90[1] = g_unk00aadf90[0];
+            }
+        } else {
+            if (g_unk00aadf90[1] == -1 || (CDataList[g_unk00aadf90[1]].model_flags & 0x2000) == 0 ||
+                Collection_Got(g_unk00aadf90[1]) == 0) {
+                g_unk00aadf90[1] = g_unk00aadf90[0];
+            }
+            ids[0] = -1;
+        }
+    } else {
+        if (g_unk009b5598 != 0) {
+            if (Unk_AddCreditEntry(g_unk00908708, 0) != 0) {
+                FreePlayBonusCount++;
+            }
+            if (Unk_AddCreditEntry(ID_DEFAULTCHARACTER_B, 0) != 0) {
+                FreePlayBonusCount++;
+            }
+        }
+        u32 bit = 1;
+        for (i32 i = 0; i < 32; i++, bit *= 2) {
+            if ((g_unk00ace990 & bit) == 0) {
+                continue;
+            }
+            if (Ability_InModelList((APICHARACTERMODELLIST_s *)FreePlayModelList, bit, &idx) != 0) {
+                ((void (*)(i32, i32))Unk_004a7cd0)(i, *(u32 *)&CDataList[FreePlayModelList[idx].id].file);
+            } else {
+                i32 r;
+                ((void (*)(i32))Unk_004a7cd0)(i);
+                r = FUN_00601770(bit, (APICHARACTERMODELLIST_s *)FreePlayModelList, 0);
+                if (r != -1) {
+                    if (StartupGameFlag0 != 0 && bit == 1 && id_youngindy != -1 && r != id_youngindy &&
+                        (GCDataList[id_youngindy].abilities & 1) != 0 && Collection_Got(id_youngindy) != 0 &&
+                        qrand() * (1.0f / 65535.0f) < 0.333f) {
+                        r = id_youngindy;
+                    }
+                    if (Unk_AddCreditEntry(r, 8) != 0) {
+                        FreePlayBonusCount += 1;
+                    }
+                }
+            }
+        }
+    }
+    ExtraModels_MakeList((APICHARACTERMODELLIST_s *)FreePlayModelList, g_unk009c3d08, (EXTRAMODEL_s *)g_unk00908700, extra, 16);
+    for (i = 0; extra[i] != -1; i++) {
+        if (Unk_AddCreditEntry(extra[i], 2) != 0) {
+            FreePlayBonusCount++;
+        }
+    }
+    if (GAMEDEMO != 0 && StartupGameFlag0 != 0 && Unk_AddCreditEntry(g_unk00908a48, 8) != 0) {
+        FreePlayBonusCount++;
+    }
+    {
+        i32 n;
+        i32 k = 0;
+        NuMemCpy(tmp, FreePlayModelList, g_unk009c3d08 * 4);
+        n = g_unk009c3d08;
+        for (i = 0; i < n; i++) {
+            u8 c = tmp[i].b3;
+            if (c == 4 || c == 2) {
+                FreePlayModelList[k++] = tmp[i];
+            }
+        }
+        for (i = 0; i < n; i++) {
+            u8 c = tmp[i].b3;
+            if (c == 8) {
+                FreePlayModelList[k++] = tmp[i];
+            } else if (c == 0 && GCDataList[tmp[i].id].abilities != 0) {
+                tmp[i].b3 = 8;
+                FreePlayModelList[k++] = tmp[i];
+            }
+        }
+        for (i = 0; i < n; i++) {
+            u8 c = tmp[i].b3;
+            if (c == 0) {
+                FreePlayModelList[k++] = tmp[i];
+            }
+        }
+        for (i = 0; i < n; i++) {
+            u8 c = tmp[i].b3;
+            if (c == 1) {
+                FreePlayModelList[k++] = tmp[i];
+            }
+        }
+    }
+}
+
 extern i32 Credits_SpecialCount;
 extern "C" i32 EPISODECOUNT;
 extern "C" i32 NuSPrintf(char *dest, const char *format, ...);

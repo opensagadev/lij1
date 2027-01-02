@@ -455,16 +455,6 @@ void SnapCreaturePos(GameObject_s *object, nuvec_s *position, i32 angle, AIPATHI
     }
 }
 
-// from lb1 legogame/unk_005be5b0.cpp
-void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 action2, f32 parameter) {
-    object->can_use_object = target;
-    object->use_action_parameter = parameter;
-    object->use_action = action;
-    object->use_action2 = action2;
-}
-
-extern i32 g_unk00aca8f8;
-
 struct BoltTypeKw_s {
     char name[16];
     f32 speed;
@@ -517,9 +507,6 @@ struct BoltTypeKw_s {
 struct BTWorld_s;
 BoltTypeKw_s *BoltType_FindByID(i32 id, BTWorld_s *world);
 i32 Arcade_GetMode(u32 *flags);
-extern i32 g_unk009604c0;
-extern i32 g_unk00960524;
-extern i32 g_unk009604c4;
 extern CHARCONTEXTINFO *CInfo;
 
 struct Unk_WorldApiObjSys {
@@ -531,8 +518,125 @@ struct Unk_WorldApiObjSys {
 
 i32 SpecialMove_VictimIgnoreAttacks(GameObject_s *object);
 
-GameObject_s *TargetGameObject(GameObject_s *object, nuvec_s *position, nuvec_s *direction, f32 radius, f32 range_squared, u32 model_mask,
-                               i32 directional, i32 require_drawn, i32 bolt_id, f32 min_range_squared, GameObject_s *only, i32 any_side);
+// from lb1 legogame/unk_005be5b0.cpp
+void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 action2, f32 parameter) {
+    object->can_use_object = target;
+    object->use_action_parameter = parameter;
+    object->use_action = action;
+    object->use_action2 = action2;
+}
+
+extern i32 g_unk00acc978;
+extern f32 g_unk009c31e0;
+extern f32 g_unk009c3314;
+extern u16 g_unk009c3214;
+extern u16 g_unk009c30ec;
+extern u16 g_unk009c30f0;
+extern i32 HIGHGAMEOBJECT;
+extern GameObject_s *Obj;
+extern nuvec_s v001;
+
+// from lb1 batman/unk_005be590.cpp
+GameObject_s *FUN_005b14d0(GameObject_s *object, nuvec_s *position, nuvec_s *direction, f32 radius, f32 range_squared, u32 model_mask,
+                           i32 directional, i32 require_drawn, i32 bolt_id, f32 min_range_squared, GameObject_s *only, i32 any_side) {
+    GameObject_s *previous = NULL;
+    nuvec_s aim = *direction;
+    BoltTypeKw_s *bolt = BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
+    f32 near_distance = g_unk009c31e0;
+    u16 near_angle = g_unk009c3214;
+    u16 mid_angle = g_unk009c30ec;
+    f32 mid_distance = g_unk009c3314;
+    u16 far_angle = g_unk009c30f0;
+    if (g_unk00acc978 != 0) {
+        return NULL;
+    }
+    f32 nearest_distance = range_squared;
+    GameObject_s *best = NULL;
+    nuvec_s min;
+    nuvec_s max;
+    min.x = position->x - radius;
+    min.z = position->z - radius;
+    max.x = position->x + radius;
+    max.z = position->z + radius;
+    if (directional != 0) {
+        aim = *direction;
+        if (bolt != NULL && (bolt->flags & 0x20000)) {
+            aim.y = 0.0f;
+            NuVecNorm(&aim, &aim);
+        }
+    }
+    if (Arcade_GetMode(NULL) == 0) {
+        any_side = 1;
+    }
+    GameObject_s *target = Obj;
+    for (i32 i = 0; i < HIGHGAMEOBJECT; i++, target++) {
+        if (only != NULL) {
+            target = only;
+            i = HIGHGAMEOBJECT;
+        }
+        if (target == object || !(target->flags1fc & 0x1000) || target->b257 != 0 || (require_drawn != 0 && target->b254 == 0) ||
+            (target->flags1414 & 2)) {
+            continue;
+        }
+        if (g_unk00933c3c != -1 && target->b9db == g_unk00933c3c) {
+            continue;
+        }
+        if (g_unk00933ca0 != -1 && target->b9db == g_unk00933ca0) {
+            continue;
+        }
+        if (g_unk00933c40 != -1 && target->b9db == g_unk00933c40) {
+            continue;
+        }
+        if (CInfo[target->b9db].flags & 0x8000) {
+            continue;
+        }
+        if (model_mask != 0) {
+            if (!(target->p54->model_flags & model_mask)) {
+                continue;
+            }
+        } else if (any_side == 0 && !((target->flags1f8 ^ object->flags1f8) & 0x10001)) {
+            continue;
+        }
+        if (CInfo[target->b9db].flags & 0x8000) {
+            continue;
+        }
+        if (any_side == 0 && (object->b1fc & 0x80) && !(target->flags1414 & 0x800000) &&
+            !(((Unk_WorldApiObjSys *)WORLD->api_object_sys)->line_of_sight[object->b259] & ((u64)1 << target->b259))) {
+            continue;
+        }
+        if (SpecialMove_VictimIgnoreAttacks(target)) {
+            continue;
+        }
+        if (target->v80.x < min.x || target->v80.x > max.x || target->v80.z < min.z || target->v80.z > max.z) {
+            continue;
+        }
+        nuvec_s delta;
+        f32 distance = NuVecDistSqr(&target->v80, position, &delta);
+        if (distance < nearest_distance && distance > min_range_squared) {
+            if (directional == 0) {
+                NuVecRotateY(&aim, &v001, NuAtan2D(target->v80.x - position->x, target->v80.z - position->z));
+            }
+            if (bolt != NULL && (bolt->flags & 0x20000)) {
+                delta.y = 0.0f;
+            }
+            NuVecNorm(&delta, &delta);
+            f32 dot = NuVecDot(&delta, &aim);
+            u16 angle = distance < near_distance && directional != 0 ? near_angle : (mid_distance > distance ? mid_angle : far_angle);
+            if (dot > NuCosApprox(angle)) {
+                if (target == object->target1150) {
+                    previous = target;
+                } else {
+                    nearest_distance = distance;
+                    best = target;
+                }
+            }
+        }
+    }
+    if (best == NULL && previous != NULL) {
+        best = previous;
+    }
+    return best;
+}
 
 // from lb1 legogame/unk_005be5b0.cpp
 void GameObjectGetRealPos(GameObject_s *object, nuvec_s *position) {
