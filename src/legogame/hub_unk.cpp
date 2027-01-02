@@ -143,12 +143,7 @@ void Unk_InlineUser_00491450(f32 *dst, f32 *src) {
     NuVec4Copy(dst, src);
 }
 
-i32 FUN_00491a10(void) {
-    if (g_unk0099561c == 0 && g_unk00915eb0 != 0 && StartupGameFlag0 != 0) {
-        return 1;
-    }
-    return 0;
-}
+#include "legogame/hubactive.h"
 
 static inline i32 Hub_IsFlagSetAndIdle(void) {
     return g_unk0099561c == 0 && g_unk00915eb0 != 0;

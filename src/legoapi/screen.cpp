@@ -1471,3 +1471,125 @@ extern "C" void NoRender(void) {
     }
     NuRndrEndScene();
 }
+
+struct WMAREA_s;
+
+class WorldMapBase {
+  public:
+    i32 IsActive();
+    void FUN_006486c0(WMAREA_s *from, WMAREA_s *to, f32 duration, i32 mode);
+    void Update(f32 dt);
+
+  private:
+    u8 pad0[0x30];
+
+  public:
+    i32 mode; // 0x30
+
+  private:
+    u8 pad34[0x398 - 0x34];
+
+  public:
+    f32 zoom_time; // 0x398
+
+  private:
+    u8 pad39c[0x700 - 0x39c];
+
+  public:
+    i32 updated; // 0x700
+};
+
+struct WMAREA_s {
+    u8 pad0[0x7c];
+    u32 flags; // 0x7c
+    u8 pad80[0xac - 0x80];
+};
+
+struct LoopWorld {
+    u8 pad0[0x120];
+    i32 level_index; // 0x120
+    i32 area_index;  // 0x124
+    u8 pad128[0x130 - 0x128];
+    WMAREA_s *area; // 0x130
+};
+
+struct LoopLevel {
+    u8 pad0[0xab];
+    i8 area_index; // 0xab
+};
+
+// FadeSystem has seven fades here, so the pending fade lies at 0x30
+struct FadeSystemLoop {
+    u8 pad0[0x30];
+    i32 current; // 0x30
+};
+
+#include "legogame/hubactive.h"
+
+extern WorldMapBase g_unk00ad33c0;
+extern "C" struct area_data_s *ADataList;
+extern i32 g_unk00934154;
+extern i32 g_unk00ac166c;
+extern i32 g_unk00ace83c;
+i32 FUN_004dcc40(void);
+void NuFrameBegin(void);
+f32 NuFrameEnd(void);
+extern i32 g_unk00934340;
+
+// from lb1 gameapi/screen_unk.cpp
+void FinishLoop(i32 frames) {
+    LoopLevel *level = (LoopLevel *)NewLData;
+    if (level != NULL) {
+        LoopWorld *world = (LoopWorld *)WORLD;
+        if (world != NULL) {
+            WMAREA_s *&area = world->area;
+            if (area != NULL || world->level_index >= 0) {
+                i32 index = level->area_index;
+                if (index != world->area_index && FUN_00491a10() && (area == NULL || (world->area->flags & 2) == 0)) {
+                    if (!g_unk00ad33c0.IsActive()) {
+                        frames = g_unk00934340;
+                    }
+                    WMAREA_s *to = &((WMAREA_s *)ADataList)[index];
+                    g_unk00ad33c0.FUN_006486c0(world->area, to, frames / 60.0, 0);
+                }
+            }
+        }
+    }
+    if (g_unk00934154 == 0) {
+        return;
+    }
+    if (g_unk00ac166c != 0) {
+        pNuCam->mtx = NuMtxSetIdentityTemplate;
+        NuCameraSet(pNuCam);
+        do {
+            NuFrameBegin();
+            NuRndrBeginScene(1);
+            NuRndrClear(0xb00, 0, 1.0f);
+            BackDrop_Draw(1.0f, 1);
+            NuRndrEndScene();
+            NuFrameEnd();
+        } while (--frames > 0);
+        g_unk00ac166c = 0;
+        return;
+    }
+    if (((FadeSystemLoop *)&FadeSys)->current != -1) {
+        do {
+            NuFrameBegin();
+            FadeSys.Draw();
+            if ((g_unk00ace83c == 0 || FUN_004dcc40()) && CreditsFlag == 0 && FUN_00491a10() &&
+                (g_unk00ad33c0.mode == 1 || g_unk00ad33c0.mode == 2 || g_unk00ad33c0.zoom_time > 0.0f)) {
+                g_unk00ad33c0.updated = 1;
+                g_unk00ad33c0.Update(FRAMETIME);
+            }
+            FRAMETIME = NuFrameEnd();
+        } while (--frames > 0);
+        return;
+    }
+    do {
+        NuFrameBegin();
+        NuRndrBeginScene(1);
+        NuRndrClear(0xb00, 0, 1.0f);
+        NuRndrEndScene();
+        NuFrameEnd();
+    } while (--frames > 0);
+}
