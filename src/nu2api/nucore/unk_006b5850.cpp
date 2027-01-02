@@ -3,7 +3,6 @@
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
-#include "lb1/nu2api/nucore/nustring.h"
 #include "lb1/nu2api/nucore/nufile.h"
 
 struct NuPad {
@@ -401,6 +400,129 @@ int NuFileAlignRead(int file, int mask) {
         NuFileReadChar(file);
     }
     return count;
+}
+
+extern int nufile_lasterror;
+extern NuFileUnkafaff0 memfiles[20];
+extern NuFileUnkae4ed0 g_nuFileUnkae4ed0[20];
+int NuDatFileOpen(NUDATHDR *hdr, char *filepath, int mode);
+int NuFileStatus(int file);
+int NuDatFileRead(int file, void *buf, int size);
+void NuFileClose(int file);
+__int64 NuPSFileLSeek(int handle, __int64 offset, int whence);
+extern "C" void Unk_006a9510(...);
+__int64 NuDatFileSeek(int file, __int64 offset, int whence);
+
+inline __int64 NuMemFileSeek(int file, __int64 offset, int whence) {
+    if (file >= 0x800) {
+        return NuDatFileSeek(file, offset, whence);
+    }
+    file -= 0x400;
+    switch (whence) {
+        default:
+            memfiles[file].i8 = memfiles[file].start + (int)offset;
+            break;
+        case 1:
+            memfiles[file].i8 = memfiles[file].i8 + (int)offset;
+            break;
+        case 2:
+            memfiles[file].i8 = memfiles[file].end - (int)offset;
+            break;
+    }
+    return memfiles[file].i8 - memfiles[file].start;
+}
+
+// NuFileSeek as it is inlined here: the same file holds both in the original.
+inline __int64 NuFileSeekChecked(int file, __int64 offset, int whence) {
+    FILEINFO *info;
+
+    if (file >= 0x1000) {
+        return 0;
+    }
+    if (file >= 0x400) {
+        return NuMemFileSeek(file, (int)offset, whence);
+    }
+    file -= 1;
+    info = &file_info[file];
+    if (info->use_buf) {
+        switch (whence) {
+            default:
+                info->pos = offset;
+                break;
+            case 2:
+                info->pos = info->file_len - offset;
+                break;
+            case 1:
+                info->pos += offset;
+                break;
+        }
+    } else {
+        return NuPSFileLSeek(file, offset, whence);
+    }
+    return info->pos;
+}
+
+inline __int64 NuDatFileSeek(int file, __int64 offset, int whence) {
+    NuFileUnkae4ed0 *info;
+    NUDATOPENFILEINFO *open_info;
+    __int64 offset_in_dat;
+
+    file -= 0x800;
+    info = &g_nuFileUnkae4ed0[file];
+    open_info = &((NUDATOPENFILEINFO *)info->p0)[info->i20 + 3];
+    switch (whence) {
+        default:
+            offset_in_dat = offset + info->i8;
+            break;
+        case 1:
+            offset_in_dat = offset + info->i10;
+            break;
+        case 2:
+            offset_in_dat = info->i8 + info->i18 - offset;
+            break;
+    }
+    info->i10 = NuFileSeekChecked(open_info->dat_file, offset_in_dat, 0);
+    open_info->pos = info->i10;
+    return info->i10;
+}
+
+// from lb1 nu2api/nucore/nucore_includes.cpp
+int NuDatFileLoadBuffer(NUDATHDR *dat, char *name, void *dest, int buf_size) {
+    int file;
+    int size;
+
+    nufile_lasterror = 0;
+    file = NuDatFileOpen(dat, name, 0);
+    if (file != 0) {
+        if (dat->mode == 3) {
+            while (NuFileStatus(file) != 0) {
+            }
+        }
+        if (g_nuFileUnkae4ed0[file - 0x800].i28 != 0) {
+            size = g_nuFileUnkae4ed0[file - 0x800].i1c;
+        } else {
+            size = g_nuFileUnkae4ed0[file - 0x800].i18;
+        }
+        if (size <= buf_size && size != 0) {
+            while (NuDatFileRead(file, dest, size) < 0) {
+                Unk_006a9510();
+                while (NuDatFileSeek(file, 0, 0) < 0) {
+                    Unk_006a9510();
+                }
+            }
+            if (dat->mode == 3) {
+                while (NuFileStatus(file) != 0) {
+                }
+            }
+            NuFileClose(file);
+            return size;
+        }
+        if (size != 0) {
+            nufile_lasterror = -1;
+        }
+        NuFileClose(file);
+    }
+    return 0;
 }
 
 extern int nufile_buffering_enabled;

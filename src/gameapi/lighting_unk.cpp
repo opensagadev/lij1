@@ -9,6 +9,9 @@
 #include "lb1/nu2api/numath/nuvec4.h"
 #include "nu2api/nucore/nuvuvec.h"
 #include "lb1/nu2api/nu3d/nucamera.h"
+#include "lb1/nu2api/nufile/nufpar.h"
+#include "lb1/nu2api/nucore/nustring.h"
+#include "lb1/gameapi/timer_unk.h"
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 f32 g_unk00938490 = 1.0f;
@@ -485,12 +488,6 @@ struct ShadowWorld_s {
     ShadowEditor_s *shadow_editor; // 0x5214
 };
 
-#define SHADOW_WORLD ((ShadowWorld_s *)WORLD)
-#define SHADOW_LIGHT ((Unk612c60Obj *)PCShadowCurrentLight)
-
-#undef SHADOW_WORLD
-#undef SHADOW_LIGHT
-
 // Keeps Unk_00618d50 alive and static until its caller is in this file.
 // The carried object's view of the +0x9bc pointer.
 struct SUPERCARRYOBJ_s {
@@ -509,3 +506,675 @@ struct SUPERCARRYOBJ_s {
 #define SUPERCARRY_OBJ(o) ((SUPERCARRYOBJ_s *)(o)->techno)
 
 #define OF(o, T, off) (*(T *)((char *)(o) + (off)))
+
+extern "C" struct RTL_SET_s *rtlLoadSet(char *path, variptr_u *buffer, variptr_u buffer_end);
+extern "C" struct BURN_SET_s *edrtlBurnoutLoad(char *filename, variptr_u *buffer, i32 unused_end);
+
+extern "C" void LoadLights(WORLDINFO_s *world_ptr, char *path) {
+    WORLDINFO_s *world = world_ptr;
+    char filename[256];
+    sprintf(filename, "%s.rtl", path);
+    world->rtl_set = rtlLoadSet(filename, &world->buf104, world->bufEnd108);
+    sprintf(filename, "%s.bur", path);
+    world->burnset = edrtlBurnoutLoad(filename, &world->buf104, world->bufEnd108.addr);
+}
+
+struct LgoObj {
+    u8 pad0[0x80];
+    nuvec_s pos; // 0x80
+    u8 pad8c[0x21c - 0x8c];
+    f32 floor_height; // 0x21c
+    u8 pad220[0x251 - 0x220];
+    i8 surface; // 0x251
+    u8 pad252[0x530 - 0x252];
+    char packet[0xb0];       // 0x530
+    nuvec_s pk_intensity[3]; // 0x5e0
+    nuvec_s pk_direction[3]; // 0x604
+    nuvec_s pk_ambient;      // 0x628
+    u8 pad634[0x81c - 0x634];
+    nuvec_s st_ambient;      // 0x81c
+    nuvec_s st_intensity[3]; // 0x828
+    nuvec_s st_direction[3]; // 0x84c
+    u8 pad870[0x11d4 - 0x870];
+    f32 ground_fade; // 0x11d4
+    u8 pad11d8[0x1224 - 0x11d8];
+    f32 f1224; // 0x1224
+    u8 pad1228[0x1264 - 0x1228];
+    i32 dynamic_light_id;                    // 0x1264
+    struct NuDynamicLight *dynamic_light[2]; // 0x1268
+    u8 pad1270[0x1374 - 0x1270];
+    u32 flags; // 0x1374
+    u8 pad1378[0x1498 - 0x1378];
+    f32 f1498; // 0x1498
+    u8 pad149c[0x14b0 - 0x149c];
+    f32 flicker_time; // 0x14b0
+    u8 pad14b4[0x1522 - 0x14b4];
+    u8 hitpoints;  // 0x1522
+    i8 current_hp; // 0x1523
+    u8 pad1524[0x15b0 - 0x1524];
+};
+
+struct LgoWorld140 {
+    char pad0[0x20c];
+    void *f20c;
+};
+
+struct WorldView140 {
+    u8 pad0[0x140 - 0x0];
+    LgoWorld140 *p140;
+    u8 pad144[0x5304 - 0x144];
+    f32 amb[3];
+    f32 scale;
+};
+
+struct Unk63e9b0Owner {
+    GameObject_s *owner;
+};
+
+int rtlDynamicAlloc(void);
+i32 rtlDynamicSetType(i32 id, i32 type);
+i32 rtlDynamicEnable(i32 id, i32 enabled);
+extern "C" void rtlDynamicFree(int id);
+
+// from lb1 gameapi/lighting_unk.cpp
+void InitGameObjectLights(void) {
+    for (i32 i = 0; i < 64; ++i) {
+        ((LgoObj *)Obj)[i].dynamic_light_id = -1;
+        for (i32 j = 0; j < 2; j++) {
+            ((LgoObj *)Obj)[i].dynamic_light[j] = 0;
+        }
+    }
+    GameObject_s *object = (GameObject_s *)Obj;
+    for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+        if ((object->flags1fc & 1) && (object->flags1fc & 0x1000)) {
+            object->dynamic_light_id = rtlDynamicAlloc();
+            if (object->dynamic_light_id != -1) {
+                rtlDynamicSetType(object->dynamic_light_id, 2);
+                rtlDynamicEnable(object->dynamic_light_id, 0);
+            }
+        }
+    }
+}
+
+// from lb1 gameapi/lighting_unk.cpp
+extern "C" void FreeGameObjectLights(void) {
+    i32 i = 0;
+    LgoObj *object = (LgoObj *)Obj;
+    for (; i < HIGHGAMEOBJECT; ++i, ++object) {
+        if ((((GameObject_s *)object)->flags1fc & 1) && (((GameObject_s *)object)->flags1fc & 0x1000)) {
+            if (object->dynamic_light_id != -1) {
+                rtlDynamicFree(object->dynamic_light_id);
+                object->dynamic_light_id = -1;
+            }
+            for (i32 j = 0; j < 2; j++) {
+                if (object->dynamic_light[j] != 0) {
+                    NuDynamicLight::destroy(object->dynamic_light[j]);
+                    object->dynamic_light[j] = 0;
+                }
+            }
+        }
+    }
+}
+
+extern struct TERRSURFACE_s SurfaceTypes[32];
+extern f32 FRAMETIME;
+
+extern i32 FUN_006db550(void *a, nuvec_s *b, nuvec_s *c, nuvec_s *d);
+f32 SeekValF(f32 current, f32 target, f32 rate);
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+
+// from lb1 gameapi/lighting_unk.cpp
+void LightGameObject(LgoObj *object, void *set) {
+    i32 index;
+    f32 target;
+    rtlResetEx(object->packet, 1);
+    if (((WorldView140 *)WORLD)->p140 != NULL && ((WorldView140 *)WORLD)->p140->f20c != NULL) {
+        if (FUN_006db550(((WorldView140 *)WORLD)->p140->f20c, &object->pos, &object->pk_intensity[0], &object->pk_direction[0]) != 0) {
+            object->pk_intensity[0].x *= ((WorldView140 *)WORLD)->scale;
+            object->pk_intensity[0].y *= ((WorldView140 *)WORLD)->scale;
+            object->pk_intensity[0].z *= ((WorldView140 *)WORLD)->scale;
+            object->pk_intensity[1].x *= ((WorldView140 *)WORLD)->scale;
+            object->pk_intensity[1].y *= ((WorldView140 *)WORLD)->scale;
+            object->pk_intensity[1].z *= ((WorldView140 *)WORLD)->scale;
+            object->pk_intensity[2].x *= ((WorldView140 *)WORLD)->scale;
+            object->pk_intensity[2].y *= ((WorldView140 *)WORLD)->scale;
+            object->pk_intensity[2].z *= ((WorldView140 *)WORLD)->scale;
+            object->pk_ambient.x = ((WorldView140 *)WORLD)->amb[0];
+            object->pk_ambient.y = ((WorldView140 *)WORLD)->amb[1];
+            object->pk_ambient.z = ((WorldView140 *)WORLD)->amb[2];
+        } else {
+            rtlApplySetScale(set, object->packet, &object->pos, 0, -1, 1.0f, 0);
+        }
+    } else {
+        rtlApplySetScale(set, object->packet, &object->pos, 0, -1, 1.0f, 0);
+    }
+    if (object->floor_height == 2000000.0f) {
+        target = 0.0f;
+    } else if ((SurfaceTypes[object->surface].flags_14 & 8) != 0) {
+        target = 1.0f;
+    } else {
+        target = 0.0f;
+    }
+    if (object->flags & 0x200) {
+        object->ground_fade = target;
+    } else {
+        object->ground_fade = SeekLinearF(object->ground_fade, target, (f32)(FRAMETIME * 3.0));
+    }
+    if (object->flags & 0x200) {
+        object->st_ambient = object->pk_ambient;
+    } else {
+        object->st_ambient.x = SeekValF(object->st_ambient.x, object->pk_ambient.x, 5.0f);
+        object->st_ambient.y = SeekValF(object->st_ambient.y, object->pk_ambient.y, 5.0f);
+        object->st_ambient.z = SeekValF(object->st_ambient.z, object->pk_ambient.z, 5.0f);
+    }
+    for (index = 0; index < 3; ++index) {
+        if (object->flags & 0x200) {
+            object->st_intensity[index] = object->pk_intensity[index];
+            object->st_direction[index] = object->pk_direction[index];
+        } else {
+            object->st_intensity[index].x = SeekValF(object->st_intensity[index].x, object->pk_intensity[index].x, 5.0f);
+            object->st_intensity[index].y = SeekValF(object->st_intensity[index].y, object->pk_intensity[index].y, 5.0f);
+            object->st_intensity[index].z = SeekValF(object->st_intensity[index].z, object->pk_intensity[index].z, 5.0f);
+            object->st_direction[index].x = SeekValF(object->st_direction[index].x, object->pk_direction[index].x, 5.0f);
+            object->st_direction[index].y = SeekValF(object->st_direction[index].y, object->pk_direction[index].y, 5.0f);
+            object->st_direction[index].z = SeekValF(object->st_direction[index].z, object->pk_direction[index].z, 5.0f);
+        }
+        if (object->st_direction[index].x != 0.0f || object->st_direction[index].y != 0.0f || object->st_direction[index].z != 0.0f) {
+            NuVecNorm(&object->st_direction[index], &object->st_direction[index]);
+        } else {
+            object->st_direction[index] = object->pk_direction[index];
+        }
+    }
+    object->flags &= ~0x200u;
+}
+
+f32 g_unk009385c0 = 4.0f;
+f32 g_unk009385c4 = 0.004f;
+u32 g_unk009385c8 = 1;
+f32 g_unk009385cc = 0.9f;
+static f32 g_unk009385d0 = 5.0f;
+NUVEC g_unk009385d4 = {0.0f, 1.0f, 0.0f};
+f32 g_unk009385e0 = 1.5f;
+f32 g_unk009385e4 = 3.0f;
+f32 g_unk009385e8 = 5.0f;
+f32 g_unk009385ec = 20.0f;
+f32 g_unk009385f0 = -2.0f;
+
+i32 LightingSetAmbientLight(NUVEC *ambient);
+
+// Out-of-line copy of LightingSetAmbientLight above (its callers inline it).
+static i32 LightingSetAmbientLight(NUVEC *ambient);
+
+// Keeps that copy alive until a real caller keeps the call.
+extern NuShadowLightManagerUnk nuspecial_shadow_manager;
+
+void LightingLookAtD3D(NUMTX *view, NUVEC *eye, NUVEC *target, NUVEC *up);
+
+void NormaliseLightVec4(LightVec4 &destination, LightVec4 &source);
+
+void FUN_00612e00(void *a, f32 b);
+
+void SetLights_Specular_RTLDATA(void *a, f32 b);
+
+extern void FUN_005825b0(void *a);
+
+void FUN_00612e00(void *a, f32 b);
+
+void SetLights_Specular_RTLDATA(void *a, f32 b);
+
+void NuLightSpotFadeSet(u32 fade);
+extern i32 g_shadowMethod;
+extern u8 g_shadowsEnabled;
+
+void NuSpecialAddShadowLight(nulight_s *light);
+
+struct ShadowLightView {
+    char pad0[4];
+    char flag;
+};
+
+struct ShadowModeView {
+    char pad0[0xd4];
+    int mode;
+};
+
+struct ShadowObjView {
+    char pad0[0x12c];
+    ShadowModeView *info;
+};
+
+struct Unk614530Player {
+    char pad0[0x1fc];
+    u32 flags;
+    char pad200[0x7fc - 0x200];
+    nuvec_s pos;
+    f32 f808;
+};
+
+void FUN_005825b0(char *obj);
+
+struct PcShadowLightView {
+    i32 f0;
+    u8 pad4;
+    u8 b5;
+    u8 b6;
+    char pad7[0x119];
+    f32 mtx[16];
+};
+
+extern "C" PcShadowLightView *FUN_0070af70(void);
+
+extern "C" void NuDynamicLightSetParameterf(void *light, i32 idx, f32 v);
+
+struct Unk63f0f0Block {
+    i32 active;
+    f32 f1;
+    f32 f2;
+    f32 f3;
+    u32 f4;
+    u32 f5;
+};
+
+i32 Players_AveragePos(struct nuvec_s *position, struct SOCKPOSITION_s *socket_position);
+
+extern "C" f32 NuCameraFOVToFocalLen(f32 x);
+
+extern "C" f32 NuCameraCalcAperture(f32 focal, f32 root);
+
+extern "C" numtx_s *NuCameraGetMtx(void);
+
+extern "C" void NuVecInvMtxTransformVU0(nuvec_s *out, nuvec_s *v, numtx_s *m);
+
+void Unk_006ec390(Unk63f0f0Block *src);
+extern "C" i32 CutStopInfo;
+extern "C" u8 CutSceneCameraCTRL;
+extern u8 g_unk00ad84a6;
+extern i32 g_unk00ad84a8;
+extern "C" i32 editor_active;
+extern i32 g_unk00ad1730;
+extern f32 g_unk00ad173c;
+extern f32 g_unk00ac1580;
+extern "C" i32 MiniCutCam;
+extern f32 g_unk029f39c0;
+extern f32 g_unk00ad84b8;
+extern f32 g_unk00ad84ac;
+extern f32 g_unk00ad84b0;
+extern nuvec_s g_unk00ad8460;
+static const f32 g_unklb1x0086e14c = 22.0f;
+extern f32 g_unklb1x008515b0;
+
+void FUN_006141a0(void) {
+    Unk63f0f0Block blk;
+    nuvec_s pos;
+    f32 target;
+    blk.active = 0;
+    if (CutStopInfo != 0) {
+        blk.f4 = g_unk009385c8;
+    } else {
+        blk.f4 = 1;
+    }
+    blk.f5 = (CutStopInfo == 0);
+    if (CutSceneCameraCTRL == 0 && g_unk00ad84a8 <= 0) {
+        if (Players_AveragePos(&pos, 0) != 0 || editor_active != 0) {
+            if (g_unk00ad1730 != 0) {
+                g_unk00ad173c = g_unk00ac1580;
+                g_unk00ad1730 = 0;
+            }
+            target = MiniCutCam != 0 ? 23.0f : g_unk00ac1580;
+            g_unk00ad173c = (target - g_unk00ad173c) * 0.00390625 + g_unk00ad173c;
+            if (g_unk00ad173c > 0.0f && g_unk00ad173c < g_unklb1x0086e14c) {
+                blk.f3 = NuVecDist((nuvec_s *)((char *)g_unk00933024 + 0x11c), &pos, 0);
+                blk.f2 = NuCameraFOVToFocalLen(g_unk029f39c0);
+                blk.f1 = NuCameraCalcAperture(blk.f2, g_unk00ad173c);
+                blk.f2 = g_unk009385c4 * blk.f2;
+                blk.active = 1;
+                blk.f1 = g_unk009385c0 * blk.f1;
+            }
+        }
+    } else {
+        g_unk00ad84a8 -= 1;
+        if (!(g_unk00ad84b8 > 1.0f)) {
+            return;
+        }
+        if (!(g_unklb1x008515b0 > g_unk00ad84b8)) {
+            return;
+        }
+        blk.f2 = g_unk00ad84ac;
+        if (g_unk00ad84a6 != 0) {
+            NuVecInvMtxTransformVU0(&pos, &g_unk00ad8460, NuCameraGetMtx());
+            blk.f3 = pos.z;
+        } else {
+            blk.f3 = g_unk00ad84b0 * 10.0;
+        }
+        if (blk.f3 > 0.0f) {
+            blk.f1 = NuCameraCalcAperture(blk.f2, g_unk00ad84b8);
+            blk.active = 1;
+        }
+    }
+    if (blk.active != 0) {
+        Unk_006ec390(&blk);
+    }
+}
+
+void FUN_006143f0(void) {
+    PcShadowLightView *l = FUN_0070af70();
+    *(PcShadowLightView **)&PCShadowCurrentLight = l;
+    l->b5 = 0;
+    ((PcShadowLightView *)PCShadowCurrentLight)->b6 = 1;
+    NuDynamicLightSetParameterf(PCShadowCurrentLight, 0, 0.85f);
+    NuDynamicLightSetParameterf(PCShadowCurrentLight, 1, 3.5f);
+    NuDynamicLightSetParameterf(PCShadowCurrentLight, 2, 0.4f);
+    NuDynamicLightSetParameterf(PCShadowCurrentLight, 3, 0.2f);
+    NuDynamicLightSetParameterf(PCShadowCurrentLight, 0xe, 0.0001f);
+    NuDynamicLightSetParameterf(PCShadowCurrentLight, 0xb, 0.0001f);
+    NuDynamicLightSetParameterf(PCShadowCurrentLight, 0x12, 0.0001f);
+    NuDynamicLightSetParameterf(PCShadowCurrentLight, 0x10, 0.0001f);
+    PcShadowLightView *p = (PcShadowLightView *)PCShadowCurrentLight;
+    p->f0 = 0;
+    NuMtxSetOrthoBlend((numtx_s *)p->mtx, -60.0f, 60.0f, -60.0f, 60.0f, 0.0f, 300.0f);
+}
+
+extern "C" void *Player[];
+
+extern "C" nuvec_s APIObjectZeroMomentumPC;
+
+// from lb1 gameapi/lighting_unk.cpp
+static i32 FUN_00614530(nuvec_s *out, f32 *min_val) {
+    *out = APIObjectZeroMomentumPC;
+    *min_val = -1.0f;
+    i32 n = 0;
+    for (void **pp = Player; (i32)pp < (i32)(Player + 2); pp++) {
+        if (*pp != 0 && (((Unk614530Player *)*pp)->flags & 0x80) != 0) {
+            NuVecAdd(out, out, &((Unk614530Player *)*pp)->pos);
+            f32 v = (*min_val > ((Unk614530Player *)*pp)->f808) ? *min_val : ((Unk614530Player *)*pp)->f808;
+            n++;
+            *min_val = v;
+        }
+    }
+    if (n > 0) {
+        NuVecScale(out, out, 1.0f / (f32)n);
+    }
+    return n;
+}
+
+i32 Unk_InlineUser_00614530(nuvec_s *out, f32 *min_val) {
+    return FUN_00614530(out, min_val);
+}
+
+void ShadowLightSetFlag(ShadowObjView *obj) {
+    switch (obj->info->mode) {
+        case 0: {
+            ShadowLightView *l = (ShadowLightView *)PCShadowCurrentLight;
+            if (l != NULL) {
+                l->flag = 1;
+            }
+            break;
+        }
+        case 2: {
+            ShadowLightView *l = (ShadowLightView *)PCShadowCurrentLight;
+            if (l != NULL) {
+                l->flag = 0;
+            }
+            break;
+        }
+    }
+}
+
+struct Shadow711220View {
+    void FUN_00711220(void *p);
+};
+
+int NuSpecialSetClipping(int enabled, int state);
+
+void NuSpecialClearShadowLights(void);
+
+void NuSpecialClearShadowClipTestResults(void);
+
+extern "C" i32 NuRndrBeginScene(i32 flags);
+
+extern "C" void NuRndrEndScene(void);
+
+void FUN_00614630(i32 unused) {
+    if (g_shadowsEnabled != 0 && g_shadowMethod == 2 && PCShadowCurrentLight != NULL &&
+        ((ShadowLightView *)PCShadowCurrentLight)->flag != 0) {
+        int old = NuSpecialSetClipping(1, 1);
+        NuSpecialClearShadowLights();
+        NuSpecialAddShadowLight(PCShadowCurrentLight);
+        NuSpecialClearShadowClipTestResults();
+        NuRndrBeginScene(1);
+        ((Unk_00612d70Obj *)PCShadowCurrentLight)->Activate(0);
+        if (((WorldView140 *)WORLD)->p140 != NULL) {
+            ((Shadow711220View *)PCShadowCurrentLight)->FUN_00711220(((WorldView140 *)WORLD)->p140);
+        }
+        NuSpecialSetClipping(0, old);
+        NuRndrEndScene();
+        NuSpecialClearShadowLights();
+    }
+}
+
+// from saga legoapi/render/light/lighting.cpp
+extern "C" void EnableShadowMapRendering(i32) {
+    if (g_shadowsEnabled != 0 && g_shadowMethod == 2) {
+        NuSpecialAddShadowLight(PCShadowCurrentLight);
+    }
+}
+
+// from saga-pc legoapi/lighting.cpp
+extern "C" void ResetShadowMapRendering(void) {
+    NuSpecialClearShadowLights();
+}
+
+// from saga-pc legoapi/lighting.cpp
+extern "C" void SetSpotLightMode(void) {
+    NuLightSpotFadeSet(0x80808080);
+}
+
+void ResetShadowMapRenderingFn(void) {
+    NuSpecialClearShadowLights();
+}
+
+void EnableShadowMapRenderingFn(void) {
+    if (g_shadowsEnabled != 0 && g_shadowMethod == 2) {
+        NuSpecialAddShadowLight(PCShadowCurrentLight);
+    }
+}
+
+// Keeps Unk_00618d50 alive and static until its caller is in this file.
+// The carried object's view of the +0x9bc pointer.
+#define SUPERCARRY_OBJ(o) ((SUPERCARRYOBJ_s *)(o)->techno)
+
+#define OF(o, T, off) (*(T *)((char *)(o) + (off)))
+
+extern "C" f32 LightLerp(f32 *from, f32 *to, f32 *t) {
+    return (*to - *from) * *t + *from;
+}
+
+extern NUVEC g_unk029f265c;
+extern i32 g_unk029f2668;
+extern NUVEC4 g_unklb1x029f0bec;
+extern i32 g_unk029f267c;
+i32 NuRndrSetSpecularLightPS(const NUVEC *direction, const NUVEC4 *intensity);
+
+// from lb1 gameapi/lighting_unk.cpp
+static void FUN_0063daa0(NUVEC *direction, NUVEC4 *intensity) {
+    LightingSetSpecularLight(direction, intensity);
+}
+
+// from lb1 nu2api/numath/nuinline_fn_unk.h
+static void NuVec4NormInline(f32 *out, f32 *v) {
+    NuVecNorm((struct nuvec_s *)out, (struct nuvec_s *)v);
+    out[3] = 1.0f;
+}
+
+struct RtlUpdView;
+void FUN_00584610(struct RtlUpdView *view, f32 v);
+extern f32 FRAMETIME;
+struct LgoObj;
+void LightGameObject(LgoObj *object, void *set);
+
+// from lb1 gameapi/lighting_unk.cpp
+void FUN_00614770(void *set) {
+    if (0) {
+        // Something in this object calls these and the call is optimised out: the
+        // original has a copy of each. Which function it is isn't known.
+        FUN_0063daa0(0, 0);
+        NuVec4NormInline(0, 0);
+    }
+    FUN_00584610((struct RtlUpdView *)set, FRAMETIME);
+    GameObject_s *object = Obj;
+    for (i32 i = 0; i < HIGHGAMEOBJECT; ++i, ++object) {
+        if ((object->flags1fc & 1) && (object->flags1fc & 0x1000)) {
+            object->flags1410 |= 0x200;
+            LightGameObject((LgoObj *)object, set);
+        }
+    }
+}
+
+struct GAMECAMERA_s {
+    u8 pad0[0xb8];
+    NUMTX render_mtx; // 0xb8
+    u8 padf8[0x11c - 0xf8];
+    nuvec_s position; // 0x11c
+    nuvec_s target;   // 0x128
+};
+
+struct Unk70c9d0 {
+    void FUN_0070c9d0(void *camera, f32 *splits, i32 count);
+};
+
+extern "C" NUCAMERA *NuCameraGetAxes(void);
+extern "C" NUCAMERA *pNuCam;
+f32 NuPowCached(f32 value, f32 power);
+extern i32 g_unk00ad1738;
+
+// from lb1 gameapi/lighting_unk.cpp
+void SetShadowLight(void) {
+    nuvec_s center;
+    nuvec_s target;
+    nuvec_s eye;
+    nuvec_s direction;
+    nuvec_s camera_position;
+    __declspec(align(16)) NUVEC4 view_direction;
+    f32 splits[3];
+    f32 secondary_strength;
+    f32 range;
+    i32 count;
+    NUCAMERA *camera;
+    if (CutStopInfo != 0) {
+        NUMTX *current = &NuCameraGetAxes()->mtx;
+        center.x = (f64)current->m20 * 2.0 + current->m30;
+        center.y = (f64)current->m21 * 2.0 + current->m31;
+        center.z = (f64)current->m22 * 2.0 + current->m32;
+        g_unk009385f0 = -2.0f;
+    } else {
+        if (Players_AveragePos(&center, 0) == 0) {
+            if (PCShadowCurrentLight != NULL) {
+                ((ShadowLightView *)PCShadowCurrentLight)->flag = 0;
+            }
+            return;
+        }
+        g_unk009385f0 = ((ShadowWorld_s *)WORLD)->shadow_editor->height_offset;
+    }
+    ((ShadowLightView *)PCShadowCurrentLight)->flag = 1;
+    if (((ShadowWorld_s *)WORLD)->shadow_editor == NULL) {
+        ((ShadowLightView *)PCShadowCurrentLight)->flag = 0;
+        return;
+    }
+    switch (((ShadowWorld_s *)WORLD)->current_level->mode) {
+        case 0:
+            ((ShadowLightView *)PCShadowCurrentLight)->flag = 1;
+            break;
+        case 2:
+            ((ShadowLightView *)PCShadowCurrentLight)->flag = 0;
+            break;
+    }
+    target.x = center.x;
+    target.y = g_unk009385f0 + center.y;
+    target.z = center.z;
+    i32 alternate = ((ShadowWorld_s *)WORLD) != NULL && ((ShadowWorld_s *)WORLD)->area != NULL &&
+                    (((ShadowWorld_s *)WORLD)->area->flags & 0x100) != 0 && (((ShadowWorld_s *)WORLD)->current_level->flags & 0x400) == 0;
+    if (CutStopInfo != 0) {
+        direction = ((ShadowWorld_s *)WORLD)->shadow_editor->direction;
+        secondary_strength = ((ShadowWorld_s *)WORLD)->shadow_editor->secondary_strength;
+        eye = center;
+        eye.x -= g_unk009385ec * direction.x;
+        eye.y -= g_unk009385ec * direction.y;
+        eye.z -= g_unk009385ec * direction.z;
+    } else if (FUN_00614530(&direction, &secondary_strength) != 0 && secondary_strength >= 0.0f) {
+        NuVecAdd(&direction, &direction, &((ShadowWorld_s *)WORLD)->shadow_editor->direction);
+        NuVecNorm(&direction, &direction);
+        eye = center;
+        eye.x -= g_unk009385ec * direction.x;
+        eye.y -= g_unk009385ec * direction.y;
+        eye.z -= g_unk009385ec * direction.z;
+    } else {
+        eye = g_unk00933024->position;
+        eye.x = (f64)eye.x - 1.2f;
+        eye.y = g_unk009385e8;
+        eye.z = (f64)eye.z - 1.5;
+    }
+    if (alternate) {
+        secondary_strength = 0.5f;
+    }
+    if (CutStopInfo != 0) {
+        f32 forward_y = g_unk00933024->render_mtx.m21;
+        f32 forward_z = g_unk00933024->render_mtx.m22;
+        view_direction.x = g_unk00933024->render_mtx.m20;
+        view_direction.y = forward_y;
+        view_direction.z = forward_z;
+        view_direction.w = 1.0f;
+        camera_position = *(nuvec_s *)&g_unk00933024->render_mtx.m30;
+        camera = pNuCam;
+    } else {
+        NuVecSub((nuvec_s *)&view_direction, &g_unk00933024->target, &g_unk00933024->position);
+        camera_position = g_unk00933024->position;
+        camera = pNuCam;
+    }
+    NuVecNorm((nuvec_s *)&view_direction, (nuvec_s *)&view_direction);
+    view_direction.w = 1.0f;
+    f64 weight = 1.0 < 1.0 + (f64)view_direction.y ? 1.0 : 1.0 + (f64)view_direction.y;
+    f32 distance = NuVecDist(&camera_position, &target, 0);
+    range = ((ShadowWorld_s *)WORLD)->shadow_editor->distance20;
+    f32 power = NuPowCached((f32)weight, g_unk009385e4);
+    if (alternate) {
+        range = 16.0f;
+    }
+    if (CutStopInfo != 0) {
+        splits[0] = pNuCam->near_clip;
+        splits[1] = pNuCam->near_clip + g_unk009385e0;
+        g_unk00ad1738 = 3;
+        count = 3;
+        splits[2] = (range - distance) * power + distance;
+    } else {
+        splits[0] = pNuCam->near_clip;
+        count = 2;
+        g_unk00ad1738 = 1;
+        splits[1] = (range - distance) * power + distance;
+    }
+    ShadowEditor_s *editor = ((ShadowWorld_s *)WORLD)->shadow_editor;
+    f32 parameter = editor->secondary_strength;
+    if (alternate) {
+        parameter = secondary_strength;
+    }
+    ((Unk612c60Obj *)PCShadowCurrentLight)->SetParam(0, parameter);
+    ((Unk612c60Obj *)PCShadowCurrentLight)->SetParam(1, editor->spread);
+    ((Unk612c60Obj *)PCShadowCurrentLight)->SetParam(2, editor->falloff);
+    ((Unk612c60Obj *)PCShadowCurrentLight)->SetParam(12, editor->softness);
+    ((Unk612c60Obj *)PCShadowCurrentLight)->SetParam(9, editor->bias);
+    ((Unk612c60Obj *)PCShadowCurrentLight)->SetParam(6, g_unk009385d0);
+    ((Unk612c60Obj *)PCShadowCurrentLight)->SetParam(17, editor->softness);
+    ((Unk612c60Obj *)PCShadowCurrentLight)->SetParam(15, editor->bias);
+    ((Unk612c60Obj *)PCShadowCurrentLight)->SetParam(8, g_unk009385d0);
+    ((Unk612c60Obj *)PCShadowCurrentLight)->SetParam(19, splits[count - 1] * g_unk009385cc);
+    ((Unk612c60Obj *)PCShadowCurrentLight)->SetParam(20, splits[count - 1]);
+    ((Light612b70 *)PCShadowCurrentLight)->SetLookAt(&eye, &center, &g_unk009385d4);
+    ((Unk70c9d0 *)PCShadowCurrentLight)->FUN_0070c9d0(camera, splits, count);
+}
+
+// from lb1 gameapi/lighting_unk.cpp
+void CollectionConfigDiagnostic(void) {
+}
+
+// from lb1 gameapi/lighting_unk.cpp
+void Unk_00614d70(void) {
+}

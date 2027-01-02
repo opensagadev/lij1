@@ -44,6 +44,8 @@
 #include "gameapi/ai/aisys/gameaiscript.h"
 #include "nu2api/nucore/nuvuvec.h"
 
+#include "lb1/nu2api/numath/nutrig_unk.h"
+
 SAGA_DEFINE_VUVEC_CONSTANTS()
 i32 gizmopickup_typeid = -1;
 static PICKUP_TYPE_SYSTEM *GizmoPickupSys = &GizmoPickupSys_Game;
@@ -162,127 +164,81 @@ void SpecialMiniKits_Reset(WORLDINFO *world) {
     }
 }
 
-struct MiniKitScene {
-    char pad0[0x54];
-    void **anim_data;
-};
-
-struct MiniKitSpecial {
-    MiniKitScene *scene;
-    i32 pad4;
-    i32 pad8;
-};
-
-struct MiniKitInstAnim {
-    char pad0[0x5c];
-    u16 anim_index;
-};
-
-struct MiniKit {
-    MiniKitSpecial special;
-    MiniKitInstAnim *inst_anim;
-    void *anim_data;
-    f32 end_frame;
-    char special_name[16];
-    char pickup_name[8];
-    void *at_gizmo;
-    void *pickup;
-    u32 flags;
-};
-
-struct MiniKitSys {
-    MiniKit *items;
-    i32 count;
-};
-
-struct MiniKitWorld {
-    u8 gap0[0x104 - 0x0];
-    u32 buf;
-    u8 gap108[0x140 - 0x108];
-    void *current_gscn;
-    u8 gap144[0x5158 - 0x144];
-    MiniKitSys *minikits;
-};
-
-f32 NuSinApprox(i32 angle);
-
-struct GIZMOPICKUPTYPE_s {
-    u8 pad0[0xe - 0x0];
-    u8 flags; // 0xe
-    u8 padf[0x3c - 0xf];
-};
-
-typedef void (*GIZMOADDGIZMOSFN)(struct GIZMOSYS_s *gizmo_sys, i32 type_id, void *world, void *data);
-
-// from lb1 gameapi/unk_006334f0.cpp
-void SpecialMiniKits_Draw(MiniKitWorld *world) {
-    MiniKit *item;
-    nuvec_s scale;
-    nuvec_s *position;
-    numtx_s matrix;
+void SpecialMiniKits_Draw(WORLDINFO *world) {
+    SPECIALMINIKIT_s *item;
+    GIZMOPICKUP *pickup;
+    GIZMO_PICKUP_TYPE *type;
+    NUINSTANIM *animation;
+    NUVEC scale;
+    NUVEC *position;
+    NUMTX matrix;
+    u16 spin;
+    u16 tilt;
+    i32 index;
     scale.x = AreaPickupScale;
     scale.y = AreaPickupScale;
     scale.z = AreaPickupScale;
-    if (world->minikits == NULL || (*(i8 *)((u8 *)(GizmoPickupSys) + 0xb)) == -1 ||
-        ((u8 *)&GizmoPickupSys->types[(*(i8 *)((u8 *)(GizmoPickupSys) + 0xb))])[0xf] != 0) {
+    if (world->special_minikits == NULL || GizmoPickupSys->gizmo_type_id == -1 ||
+        GizmoPickupSys->types[GizmoPickupSys->gizmo_type_id].disabled != 0) {
         return;
     }
-    u16 spin = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
-    u16 tilt = (u16)(i32)((f64)NuSinApprox(spin * 2) * 1820.0);
-    item = world->minikits->items;
-    for (i32 index = 0; index < world->minikits->count; ++index, ++item) {
-        if ((item->flags & 0x20) != 0) {
+    spin = (u16)(i32)((f64)NuFmod(GameTimer.time_elapsed, 4.0f) * 0.25 * 65536.0);
+    tilt = (u16)(i32)((f64)NuSinApprox(spin * 2) * 1820.0);
+    item = world->special_minikits->items;
+    for (index = 0; index < world->special_minikits->count; ++index, ++item) {
+        if ((item->flags & SPECIAL_MINIKIT_AT_GIZMO) != 0) {
             if (item->at_gizmo == NULL) {
                 continue;
             }
-            if (GizmoGetVisibility(*(GIZMOSYS_s **)((u8 *)world + 0x2ad8), (GIZMO *)item->at_gizmo) == 0) {
+            if (GizmoGetVisibility(world->gizmo_sys, item->at_gizmo) == 0) {
                 continue;
             }
-            position = (nuvec_s *)GizmoGetPos((gizmosys_s *)*(GIZMOSYS_s **)((u8 *)world + 0x2ad8), (GIZMO *)item->at_gizmo);
+            position = GizmoGetPos(world->gizmo_sys, item->at_gizmo);
             if (position == NULL) {
                 continue;
             }
             NuMtxSetScale(&matrix, &scale);
             NuMtxTranslate(&matrix, position);
         } else {
-            if (NuSpecialGetVisibilityFn((nuhspecial_s *)item) == 0) {
+            if (NuSpecialGetVisibilityFn(&item->special) == 0) {
                 continue;
             }
-            if ((item->flags & 1) == 0 && item->inst_anim != NULL && item->anim_data != NULL) {
-                nuinstanim_s *animation = (nuinstanim_s *)item->inst_anim;
-                if (!(((item->flags & 2) != 0 && (animation->flags & 8) == 0 && animation->ltime <= 1.0f) ||
-                      ((item->flags & 8) != 0 && (animation->flags & 8) == 0 && animation->ltime >= item->end_frame) ||
-                      ((item->flags & 4) != 0 && (animation->flags & 1) != 0))) {
+            if ((item->flags & SPECIAL_MINIKIT_DRAW_ALWAYS) == 0 && item->instance_animation != NULL && item->animation_data != NULL) {
+                animation = item->instance_animation;
+                if (!(((item->flags & SPECIAL_MINIKIT_DRAW_AT_START) != 0 && (animation->flags & NUINSTANIM_FLAG_REPEATING) == 0 &&
+                       animation->ltime <= 1.0f) ||
+                      ((item->flags & SPECIAL_MINIKIT_DRAW_AT_END) != 0 && (animation->flags & NUINSTANIM_FLAG_REPEATING) == 0 &&
+                       animation->ltime >= item->end_frame) ||
+                      ((item->flags & SPECIAL_MINIKIT_DRAW_WHILE_ANIMATING) != 0 && (animation->flags & NUINSTANIM_FLAG_PLAYING) != 0))) {
                     continue;
                 }
             }
-            position = NuSpecialGetDrawPos((nuhspecial_s *)item);
-            matrix = *NuSpecialGetDrawMtx((nuhspecial_s *)item);
-            NuVecNorm((nuvec_s *)&matrix, (nuvec_s *)&matrix);
-            NuVecNorm((nuvec_s *)&matrix.m10, (nuvec_s *)&matrix.m10);
-            NuVecNorm((nuvec_s *)&matrix.m20, (nuvec_s *)&matrix.m20);
+            position = NuSpecialGetDrawPos(&item->special);
+            matrix = *NuSpecialGetDrawMtx(&item->special);
+            NuVecNorm((NUVEC *)&matrix.m00, (NUVEC *)&matrix.m00);
+            NuVecNorm((NUVEC *)&matrix.m10, (NUVEC *)&matrix.m10);
+            NuVecNorm((NUVEC *)&matrix.m20, (NUVEC *)&matrix.m20);
             NuMtxPreScale(&matrix, &scale);
         }
         if (item->pickup == NULL) {
             continue;
         }
-        u8 *pickup = *(u8 **)item->pickup;
-        GIZMOPICKUPTYPE_s *type;
-        if ((pickup[0x17] & 0x40) != 0 && (*(i8 *)((u8 *)(GizmoPickupSys) + 0xc)) != -1) {
-            type = (GIZMOPICKUPTYPE_s *)&GizmoPickupSys->types[(*(i8 *)((u8 *)(GizmoPickupSys) + 0xc))];
+        pickup = (GIZMOPICKUP *)item->pickup->object;
+        if ((pickup->flags & GIZMOPICKUP_STATE_ALTERNATE_TYPE) != 0 && GizmoPickupSys->alternate_type != -1) {
+            type = &GizmoPickupSys->types[GizmoPickupSys->alternate_type];
         } else {
-            type = (GIZMOPICKUPTYPE_s *)&GizmoPickupSys->types[pickup[0x25]];
+            type = &GizmoPickupSys->types[pickup->type_index];
         }
         if (type == NULL) {
             continue;
         }
-        if ((item->flags & 0x10) == 0) {
+        if ((item->flags & SPECIAL_MINIKIT_ORIENTATE) == 0) {
             NuMtxSetScale(&matrix, &scale);
             NuMtxRotateY(&matrix, spin);
             NuMtxRotateX(&matrix, tilt);
             NuMtxTranslate(&matrix, position);
         }
-        NuSpecialDrawAt((nuhspecial_s *)(*(u8 **)((u8 *)world + 0x2ad0) + *(i16 *)((u8 *)type + 0x10) * 0x10), &matrix);
+        NuSpecialDrawAt(&world->level_objects[type->first_model_id].special, &matrix);
     }
 }
 

@@ -291,6 +291,36 @@ PuzzleItemView0094 *FUN_00640e20(PuzzleWorldInfoView *info, nuvec_s *pos, f32 *d
     return found;
 }
 
+// from lb1 gameapi/unk_006763a0.cpp
+static PUZZLE_s *FUN_00640ef0(GameObject_s *obj) {
+    WORLDINFO_s *info = WorldInfo_CurrentlyActive();
+    if (info == 0 || info->puzzle_sys == 0 || info->puzzle_sys->puzzles == 0) {
+        return 0;
+    }
+    PUZZLE_s *it = info->puzzle_sys->puzzles;
+    if (it == 0) {
+        return 0;
+    }
+    f32 best = obj->collision_radius * 2.5;
+    i32 i;
+    i32 found = -1;
+    best = best * best;
+    for (i = 0; i < WORLD->puzzle_sys->count; i++) {
+        if (!it->solved && it->active && it->visible) {
+            f32 d = NuVecXZDistSqr(&obj->lower_position, &it->v34, 0);
+            if (d < best) {
+                best = d;
+                found = i;
+            }
+        }
+        it++;
+    }
+    if (found != -1) {
+        return &WORLD->puzzle_sys->puzzles[found];
+    }
+    return 0;
+}
+
 struct PuzzleWorldView {
     u8 pad0[0x5284 - 0x0];
     PuzzleSysView0094 *puzzle;
@@ -543,7 +573,6 @@ void Hint_SetComplete(i32 id);
 extern i32 g_unk00960e28;
 struct Unk0062bf50;
 bool IsUnk0062bf50Clear(Unk0062bf50 *p, i32 item);
-PuzzleItemView0094 *FUN_00676650(char *obj);
 void FUN_0062c880(char *obj, i32 item, i32 flag);
 struct Unk0062c450Target;
 struct Unk0062c450Obj;
@@ -856,7 +885,7 @@ void FUN_00641860(GameObject_s *obj_, i32 hold) {
         return;
     }
     if (((i32(*)(char *, i32))IsUnk0062bf50Clear)(obj, 0x1d) != 0) {
-        PuzzleItemView0094 *item = FUN_00676650(obj);
+        PUZZLE_s *item = FUN_00640ef0((GameObject_s *)obj);
         if (item != NULL) {
             FUN_0062c880(obj, (i32)item, 0x1d);
         }

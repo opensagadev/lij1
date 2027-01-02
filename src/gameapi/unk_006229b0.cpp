@@ -56,6 +56,117 @@ typedef struct STATUS_STAGE_s STATUS_STAGE_s;
  * stage waits for the choice in PROMPT_STEP_CHOOSE. */
 #define STATUS_STEP_WAITING -1
 
+struct EDATA_s {
+    i16 name_id;      // 0x00
+    i16 text_id;      // 0x02
+    i16 area_ids[10]; // 0x04
+    u8 area_count;    // 0x18
+    u8 regular_areas; // 0x19
+    u8 index;         // 0x1a
+    u8 flags;         // 0x1b
+};
+
+struct StatusLighting64 {
+    char pad0[0xb0];
+    NUVEC colour[3];
+    NUVEC direction[3];
+    NUVEC ambient;
+};
+
+struct MISSIONSYS {
+    char pad0[4];
+    struct StatusMission64 *active;
+};
+
+struct STATUSPACKET_s {
+    void *lsw_packet;
+    i32 (*init_callback)(void *world, STATUSPACKET_s *p);
+    void *callback_08;
+    void *callback_0c;
+    void (*draw_background_callback)(STATUSPACKET_s *packet);
+    void (*area_callback)(struct AREADATA_s *area);    // 0x14
+    i32 (*completed_callback)(STATUSPACKET_s *packet); // 0x18
+    struct AREADATA_s *area;                           // 0x1c
+    struct EDATA_s *episode;                           // 0x20
+    u32 *score;                                        // 0x24
+    struct MISSIONDATA_s *mission;
+    char rumble0[0x14];
+    char rumble1[0x14];
+    f32 area_time;
+    f32 collected_score;
+    f32 true_hero_target;
+    f32 true_hero_percent;
+    f32 previous_best_time;
+    f32 new_best_time;
+    f32 elapsed_time;
+    f32 f70;
+    u32 previous_best_score;
+    u32 new_best_score;
+    u32 original_score;
+    u32 reward_score;
+    u32 time_reward_score;
+    u32 final_reward_score;
+    u32 coins_remaining[2];
+    u32 coins_collected[2];
+    i32 new_minikits;
+    i32 fa0;
+    u32 fa4;
+    i16 player_models[2];
+    u8 player_active[2];
+    u8 challenge_state;
+    u8 mission_state;
+    f32 superstory_time;
+    u32 superstory_score;
+
+    union {
+        struct {
+            u32 init : 1;
+            u32 f1 : 1;
+            u32 true_hero : 1;
+            u32 next_in_chapter : 1;
+            u32 minikit_gold : 1;
+            u32 bonus_winner : 1;
+            u32 free_play : 1;
+            u32 vehicle : 1;
+            u32 bonus : 1;
+            u32 super_bonus : 1;
+            u32 super_story : 1;
+            u32 paused : 1;
+            u32 f12 : 1;
+        } flags;
+
+        u32 flag_bits;
+    };
+
+    u8 status_flags;
+    u8 minikit_count;
+    u8 fc4;
+    u8 stage_count;
+    i8 current;
+    u8 padc1[0xc2 - 0xc1];
+    u8 choice;
+    u8 newly_completed;
+    u8 previous_completion;
+    u8 previous_gold_bricks;
+    u8 displayed_gold_bricks;
+    u8 completion_shown;
+    i8 pending_area;
+    u8 padc9[0xd0 - 0xc9];
+    i8 stage_types[0x28];
+    u8 stage_enabled[0x28];
+    i8 chapter;
+    u8 pad121[0x122 - 0x121];
+    i16 area_id;
+    i16 next_area;
+    i8 episode_id;
+    u8 gap127[0x128 - 0x127];
+    STATUS_STAGE_s *previous2;
+    STATUS_STAGE_s *previous;
+    STATUS_STAGE_s *stage;
+    STATUS_STAGE_s *next_stage;
+    i16 messages[16];
+};
+
 static void NewStatusRumbleBuzz(i32 pad, f32 duration, f32 buzz, i32 priority) {
     RumbleSlot621300 *r = g_unk00ad2424;
     for (i32 i = 0; i < 2; i++, r++) {
@@ -274,7 +385,6 @@ struct StatusInitObjectlb1x_64d_2c0 {
     char padb8c[0x15b0 - 0xb8c];
     i16 id;
 };
-struct MISSIONSYS;
 
 typedef struct MISSIONDATA_s MISSIONDATA;
 struct StatusWorld64;
@@ -434,6 +544,139 @@ void FUN_00623150(void *message) {
     AddGameDebris(*(void **)((char *)WORLD + 0x138), g_unk00939940, (NUVEC *)((char *)message + 0x7c));
 }
 
+extern StatusLighting64 g_unk00ad1e08;
+extern nuvec_s PanelLightingColours[3];
+extern NUVEC g_unk009384bc;
+extern NUVEC g_unk009384c8;
+extern NUVEC g_unk009384d4;
+extern nuvec_s PanelLightingAmbient;
+extern AddPartParams Default_ADDPART;
+extern f32 FRAMETIME;
+PART_s *AddPart(AddPartParams *part);
+struct Unklb1x0093d348;
+extern "C" Unklb1x0093d348 GizmoPickupType[];
+extern ADDGAMEMSG AddGameMsg_Default;
+extern f32 g_unk009c472c[];
+extern "C" f32 COINTOTAL_COINSIZE;
+extern "C" f32 COINMSGTIME;
+
+struct GAMEMESSAGE_s {
+    char *text;                                       // 0x00
+    char text_buffer[0x78];                           // 0x04
+    nuvec_s position_a;                               // 0x7c
+    nuvec_s target_position;                          // 0x88
+    nuvec_s position;                                 // 0x94
+    nuvec_s start_position;                           // 0xa0
+    f32 scale_initial;                                // 0xac
+    f32 target_scale;                                 // 0xb0
+    f32 scale_start;                                  // 0xb4
+    f32 scale_current;                                // 0xb8
+    f32 elapsed;                                      // 0xbc
+    f32 duration;                                     // 0xc0
+    f32 c4;                                           // 0xc4
+    f32 c8;                                           // 0xc8
+    f32 scale_multiplier;                             // 0xcc
+    f32 delay;                                        // 0xd0
+    f32 clamp;                                        // 0xd4
+    u32 flags;                                        // 0xd8
+    u32 score;                                        // 0xdc
+    u16 rotation_x;                                   // 0xe0
+    u16 rotation_y;                                   // 0xe2
+    u16 rotation_z;                                   // 0xe4
+    u16 icon;                                         // 0xe6
+    nuhspecial_s special;                             // 0xe8
+    u8 red;                                           // 0xf4
+    u8 green;                                         // 0xf5
+    u8 blue;                                          // 0xf6
+    u8 alpha;                                         // 0xf7
+    u8 start_alpha;                                   // 0xf8
+    u8 pad_f9;                                        // 0xf9
+    u16 rotation_speed;                               // 0xfa
+    u8 active;                                        // 0xfc
+    u8 has_start;                                     // 0xfd
+    u8 expired;                                       // 0xfe
+    u8 behind_camera;                                 // 0xff
+    u8 alignment;                                     // 0x100
+    i8 player_index;                                  // 0x101
+    i8 type;                                          // 0x102
+    u8 temporary;                                     // 0x103
+    void (*delay_fn)(GAMEMESSAGE_s *);                // 0x104
+    void (*tick_fn)(GAMEMESSAGE_s *);                 // 0x108
+    void (*update_fn)(GAMEMESSAGE_s *);               // 0x10c
+    void (*draw_fn)(GAMEMESSAGE_s *, nuvec_s *, f32); // 0x110
+    void (*end_fn)(GAMEMESSAGE_s *);                  // 0x114
+};
+struct Unk48bf70Msg;
+void EndScoreMessage(struct Unk48bf70Msg *message);
+struct Unk00636060Msg;
+void GameMsg_DrawAdjustNewPos_CoinToTotal(struct Unk00636060Msg *msg);
+struct GAMEMESSAGE_s *AddGameMsg(ADDGAMEMSG_s *message);
+void FUN_00613100(f32 intensity);
+
+// from lb1 gameapi/gamestatus_lsw_unk.cpp
+void FUN_006231c0(i32 count) {
+    f32 delay = 0.0f;
+    NUVEC target = {0.0f, STATSPOSY, 1.0f};
+    g_unk00ad1e08.colour[0] = PanelLightingColours[0];
+    g_unk00ad1e08.direction[0] = g_unk009384bc;
+    g_unk00ad1e08.colour[1] = PanelLightingColours[1];
+    g_unk00ad1e08.direction[1] = g_unk009384c8;
+    g_unk00ad1e08.colour[2] = PanelLightingColours[2];
+    g_unk00ad1e08.direction[2] = g_unk009384d4;
+    g_unk00ad1e08.ambient = PanelLightingAmbient;
+    for (i32 i = 0; i < count; ++i) {
+        if (g_unk00ad15b0[i].active == 0 && count != 5) {
+            continue;
+        }
+        if (count == 10) {
+            NUVEC velocity;
+            velocity.x = velocity.z = 0.0f;
+            velocity.y = (f32)qrand() * (1.0f / 65535.0f) * 0.25f + 0.25f;
+            NuVecRotateZ(&velocity, &velocity, qrand());
+            AddPartParams part = Default_ADDPART;
+            part.matrix = (numtx_s *)&g_unk00ad15b0[i];
+            part.velocity = &velocity;
+            part.lighting_data = (AddPartLightData *)&g_unk00ad1e08;
+            part.special = (nuhspecial_s *)g_unk00ad15b0[i].piece;
+            part.flags = 0x480;
+            part.gravity = 0.0f;
+            part.time_step = FRAMETIME;
+            AddPart(&part);
+        }
+        for (i32 coin = 0; coin < 5; ++coin) {
+            NUVEC position = {0.0f, (f32)((f64)qrand() * (f64)(1.0f / 65535.0f) * (f64)0.1f), 1.0f};
+            NuVecRotateZ(&position, &position, qrand());
+            ADDGAMEMSG message = AddGameMsg_Default;
+            message.position = &position;
+            message.target_scale = 0.75f;
+            message.player = (i8)(qrand() / 0x8000);
+            target.x = g_unk009c472c[message.player];
+            message.target_position = &target;
+            message.target_scale = COINTOTAL_COINSIZE;
+            message.icon = qrand() / 0x4000 + 0xed;
+            message.special = &WORLD->lev_objs[message.icon].special;
+            message.flags = 0x112d;
+            message.duration = COINMSGTIME;
+            message.b4e = 1;
+            message.score = 1000;
+            message.delay_fn = (void (*)(GAMEMESSAGE_s *))FUN_00623150;
+            message.delay = delay;
+            if (!(delay > 0.0f)) {
+                message.delay_fn = 0;
+            }
+            message.end_fn = (void (*)(struct GAMEMESSAGE_s *))EndScoreMessage;
+            message.update_fn = (void (*)(struct GAMEMESSAGE_s *))GameMsg_DrawAdjustNewPos_CoinToTotal;
+            AddGameMsg(&message);
+            if (delay == 0.0f) {
+                NewStatusRumbleBuzz(-1, 0.0f, 0.0f, 1);
+                AddGameDebris(((struct APIDEBRISSYS_s *)WORLD->p138), g_unk00939940, &position);
+            }
+            delay = (f64)delay + (f64)0.1f;
+        }
+    }
+    FUN_00613100(1.0f);
+}
+
 void FUN_00499f20(i32 unused, i32 *a, i32 *b);
 extern i16 *g_unk00a95854;
 extern i16 *g_unk00a95830;
@@ -486,13 +729,6 @@ extern f32 menu_pulsate;
 extern u8 MENUENTRYR;
 extern u8 MENUENTRYG;
 extern u8 MENUENTRYB;
-
-struct StatusLighting64 {
-    char pad0[0xb0];
-    NUVEC colour[3];
-    NUVEC direction[3];
-    NUVEC ambient;
-};
 
 extern StatusLighting64 g_unk00ad12c0;
 extern nuvec_s PanelLightingColours[3];
@@ -585,6 +821,131 @@ int FUN_006235b0(u8 *p) {
     }
     g_unk00ad1260[n] = -1;
     return n;
+}
+
+struct EDATA_s;
+extern i16 *g_unk00a902a8;
+extern i16 *g_unk00a902c0;
+extern i16 *g_unk00a9029c;
+extern i16 *g_unk00a90290;
+extern f32 g_unk00938cf0;
+extern f32 g_unk00938d18;
+extern f32 g_unk00938d20;
+extern i32 g_unk009b5598;
+extern i16 *g_unk00a90298;
+extern i16 *g_unk00a902b8;
+extern i32 g_unk009369f8;
+extern f32 g_unk00938d1c;
+extern "C" i32 status_prompt;
+extern "C" i32 StatusRed;
+extern "C" i32 StatusGreen;
+extern "C" i32 StatusBlue;
+
+// from lb1 gameapi/gamestatus_lsw_unk.cpp
+void FUN_00623690(STATUSPACKET_s *packet, i32 selected, f32 alpha) {
+    i32 labels[2];
+    i32 locked = 0;
+    i32 prompt = g_unk00a902a8 ? *g_unk00a902a8 : -1;
+    i32 label_a = g_unk00a902c0 ? *g_unk00a902c0 : -1;
+    i32 label_b = g_unk00a9029c ? *g_unk00a9029c : -1;
+    i32 label_c = g_unk00a90290 ? *g_unk00a90290 : -1;
+    labels[1] = -1;
+    u32 flags = packet->flag_bits;
+    if ((flags & 0x100) != 0) {
+        labels[0] = label_a;
+        labels[1] = prompt;
+    } else if (packet->challenge_state != 0) {
+        labels[0] = label_a;
+        labels[1] = prompt;
+    } else if (packet->mission_state != 0) {
+        labels[0] = label_a;
+        labels[1] = prompt;
+    } else if ((flags & 0x40) != 0) {
+        labels[0] = prompt;
+    } else if (packet->area_id != -1 && (*(i8 *)&ADataList[packet->area_id].episode_index) == -1) {
+        labels[0] = prompt;
+    } else {
+        u32 chapter = (flags >> 3) & 1;
+        if (chapter != 0 && packet->next_area != -1 && (ADataList[packet->next_area].flags & 2) == 0 &&
+            Game_AreaSave[packet->next_area].open == 0) {
+            labels[0] = prompt;
+            locked = 1;
+        } else {
+            if (packet->next_area != -1 && (ADataList[packet->next_area].flags & 2) != 0) {
+                labels[0] = label_b;
+            } else {
+                labels[0] = label_c;
+            }
+            if (chapter != 0) {
+                labels[1] = prompt;
+            }
+        }
+    }
+    i32 count;
+    f32 step = g_unk009b5598 ? -(g_unk00938cf0 * 2.0f) : g_unk00938d20;
+    f32 y;
+    if (labels[1] == -1) {
+        y = g_unk009b5598 ? g_unk00938cf0 : g_unk00938d18;
+        count = 1;
+        if (locked != 0 && g_unk00a90298 != 0 && g_unk00a902b8 != 0) {
+            i16 label = ADataList[packet->next_area].area_index == 5 ? *g_unk00a90298 : *g_unk00a902b8;
+            SmartTextEx(TTab[label], 0.0f, 0.325f, 1.0f, 0.5f, 0.5f, 0.5f, 0, 255, 63, 0, 1.7f, 1, 0, 0, (i32)((f64)alpha * 128.0));
+        }
+    } else {
+        y = 0.0f;
+        if (g_unk009369f8 != -1 && packet->newly_completed != 0 && EPISODECOUNT > 0 && packet->area_id == EDataList->area_ids[0]) {
+            Hint_SetHintFromId(g_unk009369f8, 0, 1);
+            Hint_Draw(-1);
+            y = g_unk00938d1c;
+        }
+        count = 2;
+        y = (f64)y - (f64)step * 0.5;
+    }
+    if ((packet->flag_bits & 0x100) != 0) {
+        y = (f64)y + (f64)0.075f;
+    }
+    if (Text_SelectFont((struct TextFontView *)WORLD)) {
+        for (i32 row = 0; row < count; ++row) {
+            i32 shade;
+            if (selected != 0 && status_prompt == row) {
+                shade = menu_flash ? 0x80 : 0x50;
+            } else {
+                shade = 0x40;
+            }
+            SmartTextEx(TTab[labels[row]], 0.0f, y, 1.0f, 0.7f, 0.7f, 0.7f, 0, 0xff, 0xff, 0xff, 1.7f, 1, 0, 0, (i32)(shade * alpha));
+            y = y + step;
+        }
+        TextResetState_0059ef00((struct TextResetView *)WORLD);
+    } else {
+        for (i32 row = 0; row < count; ++row) {
+            i32 red;
+            i32 green;
+            i32 blue;
+            if (selected != 0 && status_prompt == row) {
+                if (menu_flash != 0) {
+                    red = MENUFLASH0R;
+                    green = MENUFLASH0G;
+                    blue = MENUFLASH0B;
+                } else {
+                    red = MENUFLASH1R;
+                    green = MENUFLASH1G;
+                    blue = MENUFLASH1B;
+                }
+                if (menu_pulsate > 0.0f) {
+                    f64 inverse = 1.0 - (f64)menu_pulsate;
+                    red = (i32)((f64)(u32)MENUFLASH0R * (f64)menu_pulsate + (f64)(u32)MENUFLASH1R * inverse);
+                    green = (i32)((f64)(u32)MENUFLASH0G * (f64)menu_pulsate + (f64)(u32)MENUFLASH1G * inverse);
+                    blue = (i32)((f64)(u32)MENUFLASH0B * (f64)menu_pulsate + (f64)(u32)MENUFLASH1B * inverse);
+                }
+            } else {
+                red = MENUENTRYR;
+                green = MENUENTRYG;
+                blue = MENUENTRYB;
+            }
+            SmartTextEx(TTab[labels[row]], 0.0f, y, 1.0f, 0.7f, 0.7f, 0.7f, 0, red, green, blue, 1.7f, 1, 0, 0, (i32)((f64)alpha * 128.0));
+            y = y + step;
+        }
+    }
 }
 
 extern i16 *g_unk00a902b4;
@@ -778,94 +1139,6 @@ extern f32 g_unk00ad127c;
 void FUN_0064e720(Obj64e720 *o, f32 a, f32 b);
 extern f32 g_unk00ad1258;
 
-struct STATUSPACKET_s {
-    void *lsw_packet;
-    i32 (*init_callback)(void *world, STATUSPACKET_s *p);
-    void *callback_08;
-    void *callback_0c;
-    void (*draw_background_callback)(STATUSPACKET_s *packet);
-    struct AREADATA_s *area;
-    struct EDATA_s *episode;
-    u32 *score;
-    u8 pad20[0x28 - 0x20];
-    struct MISSIONDATA_s *mission;
-    char rumble0[0x14];
-    char rumble1[0x14];
-    f32 area_time;
-    f32 collected_score;
-    f32 true_hero_target;
-    f32 true_hero_percent;
-    f32 previous_best_time;
-    f32 new_best_time;
-    f32 elapsed_time;
-    f32 f70;
-    u32 previous_best_score;
-    u8 pad78[0x7c - 0x78];
-    u32 new_best_score;
-    u32 reward_score;
-    u32 time_reward_score;
-    u32 final_reward_score;
-    u32 coins_remaining[2];
-    u32 coins_collected[2];
-    i32 new_minikits;
-    i32 fa0;
-    u32 fa4;
-    i16 player_models[2];
-    u8 player_active[2];
-    u8 challenge_state;
-    u8 mission_state;
-    f32 superstory_time;
-    u32 superstory_score;
-
-    union {
-        struct {
-            u32 init : 1;
-            u32 f1 : 1;
-            u32 true_hero : 1;
-            u32 next_in_chapter : 1;
-            u32 minikit_gold : 1;
-            u32 bonus_winner : 1;
-            u32 free_play : 1;
-            u32 vehicle : 1;
-            u32 bonus : 1;
-            u32 super_bonus : 1;
-            u32 super_story : 1;
-            u32 paused : 1;
-            u32 f12 : 1;
-        } flags;
-
-        u32 flag_bits;
-    };
-
-    u8 status_flags;
-    u8 minikit_count;
-    u8 fc4;
-    u8 stage_count;
-    i8 current;
-    u8 padc1[0xc2 - 0xc1];
-    u8 choice;
-    u8 newly_completed;
-    u8 previous_completion;
-    u8 previous_gold_bricks;
-    u8 displayed_gold_bricks;
-    u8 completion_shown;
-    i8 pending_area;
-    u8 padc9[0xd0 - 0xc9];
-    i8 stage_types[0x28];
-    u8 stage_enabled[0x28];
-    i8 chapter;
-    u8 pad121[0x122 - 0x121];
-    i16 area_id;
-    i16 next_area;
-    i8 episode_id;
-    u8 gap127[0x128 - 0x127];
-    STATUS_STAGE_s *previous2;
-    STATUS_STAGE_s *previous;
-    STATUS_STAGE_s *stage;
-    STATUS_STAGE_s *next_stage;
-    i16 messages[16];
-};
-
 extern STATUSPACKET_s g_unk00ad18a8;
 extern struct TIMER_s g_unk00a95ff0;
 extern STATUS_STAGE_s *g_unk00ad1880;
@@ -1004,6 +1277,103 @@ void DrawStatusScreen(void) {
     }
 }
 
+extern "C" i32 StartupGameFlag1;
+void RememberPlayerIDs(i32 a, i32 b, i32 c);
+extern STATUSPACKET_s g_unk00ad18a8;
+extern LEVELDATA_s *NewLData;
+extern LEVELDATA_s *(*g_unk00936cac)(i32);
+LEVELDATA_s *Area_FindNextPlayLevel(i32 level);
+extern u32 ResetBits;
+extern i32 g_unk00acc7a8;
+extern i32 (*g_unk0091a970)(void);
+void NeedScreenGrab(i32 needed);
+void FUN_005bacd0(void);
+void InitChallenge(i32 area);
+void InitMission(MISSIONSYS *system, i32 index);
+extern MISSIONSYS *MissionSys;
+struct StatusMission64;
+
+struct MISSIONDATA_s {
+    i16 find_character;   // 0x00
+    i16 level;            // 0x02
+    i16 name_id;          // 0x04
+    i16 text_id;          // 0x06
+    i32 bounty;           // 0x08
+    i32 alternate_bounty; // 0x0c
+    u16 time;             // 0x10
+    i8 index;             // 0x12
+    u8 unknown_13[5];     // 0x13
+};
+
+extern LEVELDATA_s *LDataList;
+extern LEVELDATA_s *g_unklb1x00aca6e0;
+extern "C" i32 LevelCompletionFallbackFlagPC;
+extern i32 g_unk009c3d1c;
+extern i32 g_unk00ac166c;
+extern LEVELDATA_s *CREDITS_LDATA;
+extern "C" i32 g_unk00936ca0;
+extern i32 g_unk00aab218;
+extern i32 g_unk00aab21c;
+extern i32 g_unk00aab250[];
+extern i32 g_unk00aab254;
+void NuSound3StopRumble(void);
+
+// from lb1 gameapi/gamestatus_lsw_unk.cpp
+extern "C" void FinishStatusPacket(i32 choice) {
+    RememberPlayerIDs(1, g_unk00ad18a8.player_models[0], g_unk00ad18a8.player_models[1]);
+    if (g_unk00ad18a8.callback_08 != 0 &&
+        ((i32(*)(void *, void *, i32))g_unk00ad18a8.callback_08)(((StatusWorld64 *)WORLD), &g_unk00ad18a8, choice)) {
+        return;
+    }
+    NewLData = (*(LEVELDATA_s * (*(*))(i32)) & g_unk00936cac)(*(i32 *)&WORLD->current_level);
+
+    if (choice == 0 && ((g_unk00ad18a8.flag_bits & 0x100) != 0 ||
+                        (StartupGameFlag1 != 0 && (g_unk00ad18a8.challenge_state != 0 || g_unk00ad18a8.mission_state != 0)))) {
+        NewLData = Area_FindNextPlayLevel(ADataList[g_unk00ad18a8.area->index].levels_60[0]);
+        ResetBits = 0xffffffbf;
+        g_unk00acc7a8 = 1;
+        FADETYPE fade;
+        fade.type = g_unk0091a970();
+        FadeSys.SetFade(fade, 0);
+        NeedScreenGrab(1);
+        FUN_005bacd0();
+        if (g_unk00ad18a8.challenge_state != 0) {
+            InitChallenge(g_unk00ad18a8.area->index);
+        }
+        if (g_unk00ad18a8.mission_state != 0) {
+            InitMission(MissionSys, ((struct MISSIONDATA_s *)MissionSys->active)->index);
+            NewLData = &LDataList[((struct MISSIONDATA_s *)MissionSys->active)->level];
+        }
+    } else if (choice == 0 && g_unk00ad18a8.next_area != -1) {
+        NewLData = &LDataList[ADataList[g_unk00ad18a8.next_area].levels_60[0]];
+        if ((ADataList[g_unk00ad18a8.next_area].flags & 2) != 0) {
+            LevelCompletionFallbackFlagPC = 1;
+        } else {
+            g_unk009c3d1c = 1;
+            if ((g_unk00ad18a8.flag_bits & 0x400) != 0) {
+                g_unk00ac166c = 1;
+            }
+        }
+    } else if (StartupGameFlag1 != 0 && ((g_unk00ad18a8.flag_bits & 0x400) != 0 ||
+                                         ((g_unk00ad18a8.area->flags & 4) != 0 && (g_unk00ad18a8.flag_bits & 0x40) == 0))) {
+        NewLData = CREDITS_LDATA;
+    }
+    if ((g_unk00ad18a8.flag_bits & 0x800) != 0) {
+        NewLData = (*(LEVELDATA_s * (*(*))(i32)) & g_unk00936cac)(*(i32 *)&WORLD->current_level);
+    }
+    if (NewLData->area_index != -1 && (ADataList[NewLData->area_index].flags & 0x40) != 0 && g_unk00ad18a8.mission_state != 0 &&
+        ((struct MISSIONDATA_s *)MissionSys->active) != 0) {
+        g_unk00936ca0 = ((struct MISSIONDATA_s *)MissionSys->active)->index;
+    }
+    if ((NewLData->flags & 0x1000000) != 0) {
+        g_unk00aab218 = g_unk00aab21c = 0;
+    } else {
+        g_unk00aab218 = g_unk00aab250[0];
+        g_unk00aab21c = g_unk00aab254;
+    }
+    NuSound3StopRumble();
+}
+
 void RememberPlayerIDs(i32 a, i32 b, i32 c);
 
 struct StatusWorld64 {
@@ -1038,11 +1408,6 @@ struct StatusMission64 {
     i8 index;
 };
 
-struct MISSIONSYS {
-    char pad0[4];
-    StatusMission64 *active;
-};
-
 void InitMission(MISSIONSYS *system, i32 index);
 extern MISSIONSYS *MissionSys;
 extern LEVELDATA_s *LDataList;
@@ -1075,16 +1440,6 @@ void FUN_00624840(Unk0064cdd0Entry *entry, i32 count, u32 *src) {
     g_unk00ad23f8.f70 = ((f32 *)src)[7];
 }
 
-struct EDATA_s {
-    i16 name_id;      // 0x00
-    i16 text_id;      // 0x02
-    i16 area_ids[10]; // 0x04
-    u8 area_count;    // 0x18
-    u8 regular_areas; // 0x19
-    u8 index;         // 0x1a
-    u8 flags;         // 0x1b
-};
-
 // from lb1 gameapi/gamestatus_lsw_unk.cpp
 void FUN_006248a0(AREADATA_s *o) {
     if (Game_AreaSave != 0 && o != 0 && EPISODECOUNT > 0 && EDataList->area_ids[0] == o->index) {
@@ -1092,6 +1447,141 @@ void FUN_006248a0(AREADATA_s *o) {
             Game_AreaSave[EDataList[i].area_ids[0]].open = 1;
         }
     }
+}
+
+extern "C" GAMEPAD_s GamePad[];
+extern "C" u32 GAMEPAD_DUP;
+extern "C" u32 GAMEPAD_DDOWN;
+extern u32 g_unk00933128;
+extern "C" u32 g_unk00933178;
+extern "C" f32 CoinTotalScale;
+extern i32 g_unk0096030c;
+extern f32 g_unk00ac16a0;
+extern i32 g_unk00ad1a10;
+extern LEVELDATA_s *g_unk009c3864;
+extern "C" i32 NextArea_FreePlay;
+extern "C" i32 FreePlay;
+extern f32 g_unk00ad37ac;
+extern f32 g_unk00ad37a8;
+extern i32 g_unk00aab31c;
+extern i32 g_unk009c43a0;
+extern LEVELDATA_s *g_unk00acc92c;
+
+struct NuMusic {
+    void SetFader(f32 target, f32 rate);
+};
+
+extern NuMusic music_man;
+extern "C" void GameAudio_PlaySfx(i32 id, nuvec_s *position, i32 a, i32 b);
+f32 SeekLinearF(f32 current, f32 target, f32 step);
+void FUN_0042f080(void);
+void Unk_UpdateAllRumble(void);
+
+void FUN_00624910(void) {
+    f32 delta = FRAMETIME;
+    i32 confirm = 0;
+    i32 up = 0;
+    i32 down = 0;
+    CoinTotalScale = SeekLinearF(CoinTotalScale, 1.0f, (f32)(FRAMETIME * 3.0));
+    g_unk00ad12b8 = g_unk00ad12bc = -1;
+    if (GAMEDEMO != 0) {
+        if (g_unk0096030c != 0) {
+            switch (GAMEDEMO) {
+                case 1:
+                    if (g_unk00ac16a0 == 0.0f && NewLData == NULL) {
+                        for (i32 i = 0; i < 2; i++) {
+                            if (confirm != 0 || up != 0 || down != 0) {
+                                break;
+                            }
+                            if (g_unk00ad24a4[i] != 0) {
+                                if ((GamePad[i].buttons_pressed & g_unk00933178) != 0) {
+                                    confirm = 1;
+                                } else if ((GAMEPAD_DUP & GamePad[i].left_pressed) != 0 ||
+                                           (GAMEPAD_DUP & GamePad[i].buttons_pressed) != 0) {
+                                    up = 1;
+                                } else if ((GAMEPAD_DDOWN & GamePad[i].left_pressed) != 0 ||
+                                           (GAMEPAD_DDOWN & GamePad[i].buttons_pressed) != 0) {
+                                    down = 1;
+                                }
+                            }
+                        }
+                        if (confirm != 0) {
+                            GameAudio_PlaySfx(0x39, NULL, 0, 0);
+                            switch (g_unk00ad1a10) {
+                                case 0:
+                                    GAMEDEMO = 2;
+                                    NewLData = g_unk009c3864;
+                                    NextArea_FreePlay = 1;
+                                    FreePlay = 1;
+                                    FUN_0042f080();
+                                    g_unk00ad37ac = 1.0f;
+                                    g_unk00aab31c = 1;
+                                    g_unk009c43a0 = 1;
+                                    g_unk00ad37a8 = 0.0f;
+                                    break;
+                                case 1:
+                                    g_unk02a17b60(PCInputInstance, 0x10, 0, 0);
+                                    break;
+                            }
+                        } else if (up != 0) {
+                            if (g_unk00ad1a10 > 0) {
+                                g_unk00ad1a10--;
+                                GameAudio_PlaySfx(0x38, NULL, 0, 0);
+                            }
+                        } else if (down != 0) {
+                            if (g_unk00ad1a10 < 1) {
+                                g_unk00ad1a10++;
+                                GameAudio_PlaySfx(0x38, NULL, 0, 0);
+                            }
+                        }
+                    }
+                    break;
+                case 2:
+                    if (GameTimer.time_elapsed >= 8.0f) {
+                        g_unk02a17b60(PCInputInstance, 0x10, 0, 0);
+                    }
+                    break;
+            }
+        } else {
+            if (GameTimer.last_time_elapsed < 8.0f && GameTimer.time_elapsed >= 8.0f) {
+                music_man.SetFader(0.0f, 1.75f);
+            }
+            if (GameTimer.time_elapsed >= 10.0f) {
+                NewLData = g_unk00acc92c;
+            }
+        }
+        return;
+    }
+    if (g_unk00ad18a8.status_flags == 0) {
+        if (GameTimer.time_elapsed >= 15.0) {
+            FinishStatusPacket(0);
+        }
+        if (g_unk00ad18a8.status_flags == 0) {
+            return;
+        }
+    }
+    if (g_unk00ad18a8.newly_completed == 0 || g_unk00ad18a8.episode_id != 0 || EDataList == NULL || EDataList->area_ids == NULL ||
+        g_unk00ad18a8.area_id != EDataList->area_ids[0]) {
+        u32 button = g_unk00933178;
+        if (Text_Language != 0) {
+            button = g_unk00933128;
+        }
+        if (((g_unk00ad24a4[0] != 0 && (GamePad[0].buttons_pressed & button) != 0) ||
+             (g_unk00ad24a4[1] != 0 && (GamePad[1].buttons_pressed & button) != 0) || (g_unk00ad18a8.flag_bits & 2) != 0) &&
+            (g_unk00ad18a8.flag_bits & 0x2000) == 0) {
+            if (g_unk00ad18a8.stage != NULL && g_unk00ad18a8.stage->skip_callback != NULL) {
+                g_unk00ad18a8.stage->skip_callback(g_unk00ad18a8.stage, &g_unk00ad18a8);
+            }
+        }
+    }
+    if (g_unk00ad18a8.stage != NULL && g_unk00ad18a8.stage->update_callback != NULL) {
+        if ((g_unk00ad18a8.flag_bits & 0x2000) != 0) {
+            g_unk00ad18a8.stage->update_callback(g_unk00ad18a8.stage, &g_unk00ad18a8, 0.0f);
+        } else {
+            g_unk00ad18a8.stage->update_callback(g_unk00ad18a8.stage, &g_unk00ad18a8, delta);
+        }
+    }
+    Unk_UpdateAllRumble();
 }
 
 // from lb1 gameapi/gamestatus_lsw_unk.cpp

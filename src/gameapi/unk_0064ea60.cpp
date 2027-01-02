@@ -53,6 +53,51 @@ i32 FUN_0064ea60(void) {
     return skipped;
 }
 
+extern "C" i32 NOSOUND;
+void NuSoundMgrUnk0052c5e0();
+void NuSound3Update();
+extern "C" i32 GamePads_SkipMovie(void);
+i32 NuFmvPlayV(i32 option, ...);
+
+// from lb1 gameapi/unk_00674810.cpp
+extern "C" i32 FUN_0064eb00(const char *name, variptr_u *buffer, void **end, f32 frame_time, i32 (*callback)(void), f32 volume) {
+    char path[0x80];
+    char subtitles[0x80];
+    char movie[0x40];
+
+    g_unk00ad4a7c = 0;
+    if (name == 0) {
+        return 0;
+    }
+    NuStrCpy(movie, name);
+    if (g_unk00a90cb8 != 0) {
+        NuStrCat(movie, "_pal");
+    }
+    NuStrCpy(path, "movies\\");
+    NuStrCat(path, movie);
+    NuStrCat(path, ".pss");
+    NuStrCpy(subtitles, "movies\\");
+    NuStrCat(subtitles, movie);
+    NuStrCat(subtitles, ".sub");
+
+    if (NOSOUND == 0) {
+        NuSoundMgrUnk0052c5e0();
+        NuSound3Update();
+    }
+    g_unk00ad4a78 = 0.0f;
+    g_unk00ad4a80 = callback;
+    f32 vol = volume;
+    g_unk00ad4a88 = frame_time;
+    if (callback == 0) {
+        g_unk00ad4a80 = GamePads_SkipMovie;
+    }
+
+    if (buffer != 0 && end != 0 && NuFmvPlayV(2, path, 3, 4, 2, 7, FUN_0064ea60, 10, 0, 14, &vol, 8, buffer, *end, 5, subtitles, 1) != 0) {
+        return g_unk00ad4a7c != 0 ? 1 : 2;
+    }
+    return 0;
+}
+
 extern i32 g_unk00ad2a44;
 void FUN_006748a0(const char *name, char *bik, char *sub);
 extern i32 g_unk00a96070;

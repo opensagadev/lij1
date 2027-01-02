@@ -528,6 +528,116 @@ void FUN_006386d0(char *obj) {
     }
 }
 
+f32 NuLineToPointDistSqrEx(nuvec_s *start, nuvec_s *end, nuvec_s *point, nuvec_s *closest);
+
+f32 FUN_00638800(nugspline_s *spline, nuvec_s *point, nuvec_s *nearest, i32 *point_1, i32 *point_2) {
+    f32 distance;
+    nuvec_s best_position;
+    best_position.x = 1.0e9f;
+    best_position.y = 1.0e9f;
+    best_position.z = 1.0e9f;
+    f32 best;
+    i32 segment = -1;
+    if (spline == NULL) {
+        return 1.0e9f;
+    }
+    best = 1.0e9f;
+    char *data = (char *)spline->pts;
+    nuvec_s start = *(nuvec_s *)data;
+    for (i32 i = 1; i < spline->length; i++) {
+        data += spline->pt_size;
+        nuvec_s end = *(nuvec_s *)data;
+        nuvec_s position;
+        distance = NuLineToPointDistSqrEx(&start, &end, point, &position);
+        if (distance < best) {
+            best = distance;
+            best_position = position;
+            segment = i - 1;
+        }
+        start = end;
+    }
+    if (nearest != NULL) {
+        *nearest = best_position;
+    }
+    if ((point_1 != NULL || point_2 != NULL) && segment != -1) {
+        if (NuVecDistSqr(&best_position, &spline->pts[segment], NULL) < NuVecDistSqr(&best_position, &spline->pts[segment + 1], NULL)) {
+            if (point_1 != NULL) {
+                *point_1 = segment;
+            }
+            if (point_2 != NULL) {
+                *point_2 = segment + 1;
+            }
+        } else {
+            if (point_1 != NULL) {
+                *point_1 = segment + 1;
+            }
+            if (point_2 != NULL) {
+                *point_2 = segment;
+            }
+        }
+    }
+    return best;
+}
+
+extern i32 g_unk00939eb8;
+extern i32 g_unk00939ebc;
+extern i32 g_unk00ad2c64;
+f32 FUN_00638800(nugspline_s *spline, nuvec_s *point, nuvec_s *nearest, i32 *point_1, i32 *point_2);
+
+void *FUN_006389a0(WORLDINFO_s *world, nuvec_s *position, f32 *distance_out, nuvec_s *nearest_out, i32 type, void **entry_out) {
+    nugscn_s *scene = world->scene;
+    nugspline_s *best_spline = NULL;
+    EDSPLINE_s *best_entry = NULL;
+    if (scene == NULL || position == NULL || type == g_unk00939ebc) {
+        return NULL;
+    }
+    f32 distance;
+    f32 best = 1.0e9f;
+    i32 count = scene->spline_count;
+    nuvec_s best_position;
+    nuvec_s nearest;
+    if (world->splines != NULL) {
+        for (i32 i = 0; i < world->spline_count; i++) {
+            if (type == g_unk00939eb8 || type == ((EDSPLINE_s *)world->splines)[i].index) {
+                nugspline_s *spline = ((EDSPLINE_s *)world->splines)[i].src;
+                distance = FUN_00638800(spline, position, &nearest, NULL, NULL);
+                if (distance < best) {
+                    best = distance;
+                    best_position = nearest;
+                    best_spline = spline;
+                    best_entry = &((EDSPLINE_s *)world->splines)[i];
+                }
+            }
+        }
+    }
+    if (type == g_unk00939eb8 || type == g_unk00ad2c64) {
+        while (count != 0) {
+            count--;
+            nugspline_s *spline = &((nugspline_s *)scene->splines)[count];
+            distance = FUN_00638800(spline, position, &nearest, NULL, NULL);
+            if (distance < best) {
+                best = distance;
+                best_position = nearest;
+                best_spline = spline;
+                best_entry = NULL;
+            }
+        }
+    }
+    if (entry_out != NULL) {
+        *entry_out = best_entry;
+    }
+    if (best_spline != NULL) {
+        if (distance_out != NULL) {
+            *distance_out = best;
+        }
+        if (nearest_out != NULL) {
+            *nearest_out = best_position;
+        }
+        return best_spline;
+    }
+    return NULL;
+}
+
 // from lb1 gameapi/unk_0065e670.cpp
 void Unk_00638b80(void) {
 }

@@ -167,7 +167,7 @@ i32 Action_GoToNodeRandom(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct A
 i32 Action_GoToOrigin(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
 i32 Action_GoToLocator(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
 i32 Action_SetLocator(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
-void FUN_0068b520(void);
+i32 Action_SetRespawnLocator(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
 i32 Action_FollowPath(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
 i32 Action_MoveAwayFromNode(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
 i32 Action_OverrideAnimation(struct AISYS_s *, struct AISCRIPTPROCESS_s *, struct AIPACKET_s *, char **, i32, i32, f32);
@@ -228,7 +228,7 @@ AIACTIONENTRY ai_builtin_actions[60] = {{"Idle", (void *)Action_Idle},
                                         {"GoToOrigin", (void *)Action_GoToOrigin},
                                         {"GoToLocator", (void *)Action_GoToLocator},
                                         {"SetLocator", (void *)Action_SetLocator},
-                                        {"SetRespawnLocator", FUN_0068b520},
+                                        {"SetRespawnLocator", (void *)Action_SetRespawnLocator},
                                         {"FollowPath", (void *)Action_FollowPath},
                                         {"MoveAwayFromNode", (void *)Action_MoveAwayFromNode},
                                         {"OverrideAnimation", (void *)Action_OverrideAnimation},
@@ -3449,10 +3449,10 @@ struct AIPACKET {
     AIPATHCNX *intersection_target_connection; // 0x198
     NUVEC right_diversion;                     // 0x19c
     NUVEC left_diversion;                      // 0x1a8
-    u8 pad1b4[0x1b8 - 0x1b4];
-    NUVEC fallback_destination;     // 0x1b8
-    f32 fallback_stopping_distance; // 0x1c4
-    f32 movement_parameter;         // 0x1c8
+    AILOCATOR *respawn_locator;                // 0x1b4
+    NUVEC fallback_destination;                // 0x1b8
+    f32 fallback_stopping_distance;            // 0x1c4
+    f32 movement_parameter;                    // 0x1c8
     u8 pad1cc[0x1d0 - 0x1cc];
     AIPathInfoW fallback_path_info; // 0x1d0
     NUVEC *movement_look_target;    // 0x1ec
@@ -10351,8 +10351,6 @@ void AIScriptLoadAll(char *path, VARIPTR *buf, VARIPTR *buf_end, AISYS_s *sys) {
 
 extern "C" i32 NuRand(struct NURAND *rand);
 
-#define RESPAWN_LOCATOR(packet) (*(void **)((u8 *)(packet) + 0x1b4))
-
 struct BugPitScanNode {
     char pad0[8];
     f32 value;
@@ -15294,6 +15292,32 @@ i32 Action_SetLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *pa
             sprintf(buffer, name);
         }
         processor->locator = AIPathFindLocator(sys, buffer);
+    }
+    return 1;
+}
+
+// from lb1 gameapi/ai/aisys/AIBugPit.cpp
+i32 Action_SetRespawnLocator(AISYS_s *sys, AISCRIPTPROCESS_s *processor, AIPACKET_s *packet, char **params, i32 param_count, i32 first_time,
+                             f32 elapsed) {
+    AILOCATOR *locators[32];
+    if (packet == NULL || GTL_OWNER(packet) == NULL || GTL_OWNER(packet)->objptr == NULL) {
+        return 1;
+    }
+    if (first_time != 0) {
+        i32 count = 0;
+        ((AIPACKET *)packet)->respawn_locator = (AILOCATOR *)processor->locator;
+        for (i32 i = 0; i < param_count; i++) {
+            char *value = NuStrIStr(params[i], "locator");
+            if (value != NULL && count < 32) {
+                locators[count] = (AILOCATOR *)AIPathFindLocator(sys, value + 8);
+                if (locators[count] != NULL) {
+                    count++;
+                }
+            }
+        }
+        if (count != 0) {
+            ((AIPACKET *)packet)->respawn_locator = locators[NuRand(NULL) % count];
+        }
     }
     return 1;
 }

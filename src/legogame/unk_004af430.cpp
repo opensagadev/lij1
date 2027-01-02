@@ -1303,7 +1303,7 @@ void GizmoSysDraw(GIZMOSYS_s *gizmo_sys, void *world, f32 delta_time);
 extern f32 FRAMETIME;
 struct Listlb1x00430f60;
 void FUN_lb1x00431190(struct Listlb1x00430f60 *l);
-void SpecialMiniKits_Draw(WORLDINFO_s *world);
+extern "C" void SpecialMiniKits_Draw(WORLDINFO_s *world);
 void FUN_lb1x006655e0(void);
 void CutScene_DrawGizmos(WORLDINFO_s *world);
 extern i32 Grass_Available;

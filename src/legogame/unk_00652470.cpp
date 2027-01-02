@@ -434,6 +434,54 @@ void WorldMapBase::ScreenToWorld(VuVec *v) {
     *v += camera_pos;
 }
 
+void WorldMapBase::DrawPolyline(VuVec *points, i32 count, i32 closed, f32 width, f32 scale, numtl_s *mtl, u32 colour) {
+    i32 segments = count - 1;
+    FUN_006cc500(0xc, 5, mtl);
+    for (i32 i = 0; i < segments; i++) {
+        VuVec from_left;
+        VuVec from_right;
+        VuVec to_left;
+        VuVec to_right;
+        from_left = points[i];
+        from_right = points[i];
+        to_left = points[i + 1];
+        to_right = points[i + 1];
+        VuVec side = to_left - from_left;
+        if (side.x == 0.0f && side.y == 0.0f && side.z == 0.0f) {
+            continue;
+        }
+        f32 x = side.y * -1.0f;
+        f32 y = side.x;
+        side.x = x;
+        side.y = y;
+        NuVec4NormInline(&side.x, &side.x);
+        side.x /= maps[map].aspect_ratio;
+        from_left -= side * width;
+        to_left -= side * width;
+        WorldToScreen(&from_left);
+        WorldToScreen(&to_left);
+        from_right += side * width;
+        to_right += side * width;
+        WorldToScreen(&from_right);
+        WorldToScreen(&to_right);
+        f32 z = depth;
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(from_right.x, from_right.y, z);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(from_left.x, from_left.y, z);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(to_left.x, to_left.y, z);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(from_right.x, from_right.y, z);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(to_left.x, to_left.y, z);
+        NuPrim2DAddCLR(colour);
+        NuPrim2DAddXYZ(to_right.x, to_right.y, z);
+        depth -= 0.001f;
+    }
+    NuPrimFlushCount();
+}
+
 void WorldMapBase::DrawCircle(VuVec *centre, f32 radius, i32 segments, numtl_s *mtl, u32 colour) {
     if (segments < 3) {
         segments = 3;
@@ -524,11 +572,54 @@ void WorldMapBase::DrawFootstep(i32 left, VuVec *position, VuVec *direction, f32
     DrawPolyline(points, 2, 1, length * 0.5f, 1.0f, mtl, colour);
 }
 
+void WorldMapBase::DrawFootsteps() {
+    for (i32 i = 0; i < 8; i++) {
+        WorldMapFootstep *footstep = &footsteps[i];
+        i32 step = footstep->step;
+        if (step >= 0) {
+            f32 opacity = 1.0f - footstep->age * 0.5f;
+            opacity = 0.0f > opacity ? 0.0f : opacity;
+            DrawFootstep(step, &footstep->position, &footstep->direction, line_width, mtl6e4,
+                         GetFootstepsColour((u8)((u8)(alpha * 128.0f) * opacity)));
+        }
+    }
+}
+
 void WorldMapBase::DrawMap(i32 interactive, f32 opacity) {
     DrawBackground();
     DrawPath(opacity);
     DrawLocations(interactive, opacity);
     DrawFootsteps();
+}
+
+void WorldMapBase::Draw() {
+    if (own_scene) {
+        NuRndrBeginScene(1);
+    }
+    NuPrimPushCoordSystemInline(1);
+    NuRndrClear(0xe00, 0xff000000, 1.0f);
+    i32 playback = i3d8 != 0 || (mode == 2 && fade_mode == 2);
+    if (playback) {
+        f3e4 = 0.0f;
+        FUN_00650f90();
+    } else {
+        f3e4 += FRAMETIME / g_unk0093b0f4;
+        f3e4 = mode == 1 || 1.0f < f3e4 ? 1.0f : f3e4;
+        i32 interactive = mode == 2 && fade_mode != 1;
+        if (interactive) {
+            DrawMagnifier(1.0f - (NuCosApprox((i32)(f3e4 * 32768.0f)) + 1.0f) * 0.5f);
+        }
+        depth = 1.0f;
+        DrawMap(0, f3e4);
+        if (interactive) {
+            DrawPointerFrame(f3e4);
+        }
+        DrawFadeOverlay();
+    }
+    NuPrimPopCoordSystemInline();
+    if (own_scene) {
+        NuRndrEndScene();
+    }
 }
 
 class DynamicMaterialManager {

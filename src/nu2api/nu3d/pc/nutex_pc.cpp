@@ -449,7 +449,7 @@ static i32 PCGraphicsFormatToD3d(i32 format) {
     }
 }
 
-static __declspec(noinline) i32 Unk_006bb1e0(i32 format) {
+static i32 PCGraphicsFormatFromD3d(i32 format) {
     if (format == g_unk009cc414) {
         return 13;
     }
@@ -465,6 +465,10 @@ static __declspec(noinline) i32 Unk_006bb1e0(i32 format) {
         default:
             return 0;
     }
+}
+
+static __declspec(noinline) i32 Unk_006bb1e0(i32 format) {
+    return PCGraphicsFormatFromD3d(format);
 }
 
 // Keeps Unk_006bb1e0 alive and static: its callers are not known.
@@ -931,6 +935,31 @@ void Unk_006bbbd0(void) {
 }
 
 void Unk_006bbbe0(void) {
+}
+
+struct NuTexUnk006bd3c0Tex;
+NuTexUnk006bd3c0Tex *NuTextureGetDimensions(i32 tex_id);
+
+// from lb1 nu2api/nu3d/pc/nutex_pc.cpp
+void PCGraphicsRenderTextureFromTexture(GRAPHICS_RENDER_TEXTURE *texture, i32 texture_id) {
+    PC_TEXTURE_LEVEL_DESC desc;
+    texture->resource = (PC_TEXTURE_RESOURCE *)((Unklb1x_6e5_060Src *)NuTextureGetDimensions(texture_id))->d3dtex;
+    if (texture->resource == NULL) {
+        memset(texture, 0, sizeof(*texture));
+        return;
+    }
+    texture->resource->GetLevelDesc(0, &desc);
+    texture->width = desc.width;
+    texture->height = desc.height;
+    texture->depth = 0;
+    texture->mip_count = texture->resource->GetLevelCount();
+    texture->original_mip_count = texture->mip_count;
+    texture->texture_type = 1;
+    texture->format = PCGraphicsFormatFromD3d(desc.format);
+    texture->usage = desc.usage & 1;
+    texture->pool = desc.pool;
+    texture->external_id = texture_id;
+    PCGraphicsSamplerTupleReset(&texture->flags);
 }
 
 struct Unk6e5060Out {

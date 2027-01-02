@@ -453,8 +453,3 @@ void FUN_0061f7f0(i32 player_index, u32 *score, u32 previous_score) {
         Arcade_NeedTwoPlayers_Scale = 1.25f;
     }
 }
-
-// from lb1 gameapi/unk_00648950.cpp
-// The empty report function: variadic, and its callers keep ecx across it.
-void Unk_0061f8e0(...) {
-}

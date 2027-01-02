@@ -1840,7 +1840,7 @@ typedef struct nufilepakitem_s {
 extern "C" i32 NuFileLoadBuffer(char *name, void *buffer, i32 size);
 extern int nufile_try_packed;
 
-int NuDatFileLoadBuffer(NUDATHDR *dat, char *name, void *dest, int buf_size);
+static int NuDatFileLoadBuffer(NUDATHDR *dat, char *name, void *dest, int buf_size);
 
 struct NUPPHEADER {
     unsigned int magic;
@@ -1993,7 +1993,7 @@ extern "C" inline int NuFileLoadBuffer(char *filepath, void *buf, int buf_size) 
 
 int NuFileStatus(int file);
 
-int NuDatFileLoadBuffer(NUDATHDR *dat, char *name, void *dest, int buf_size) {
+static int NuDatFileLoadBuffer(NUDATHDR *dat, char *name, void *dest, int buf_size) {
     int file;
     int size;
 
