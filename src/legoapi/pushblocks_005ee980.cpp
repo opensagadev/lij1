@@ -16,14 +16,6 @@
 
 SAGA_DEFINE_VUVEC_CONSTANTS()
 
-extern "C" {
-    static __inline f32 PushblocksFabs(f32 value) {
-        f32 result;
-        *(i32 *)&result = *(i32 *)&value & 0x7fffffff;
-        return result;
-    }
-}
-
 struct PUSHBOUNDS {
     nuvec_s min;
     nuvec_s max;
@@ -232,76 +224,4 @@ void Push_StoreProgress(void *world_ptr, void *unused, void *progress_ptr) {
         progress->a0[i] = pb->complete;
         progress->f18[word] |= bit;
     }
-}
-
-struct PushBlockHatSlot {
-    u8 pad0[0x8];
-    nuhspecial_s special; // 0x08
-    u8 pad14[0x16 - 0x14];
-    u16 flags; // 0x16
-};
-
-struct PushBlockHatView {
-    u8 gap0[0x479c - 0x0];
-    PUSHBLOCK *pushblocks;
-    i32 pushblock_count;
-    u8 pad47a4[0x47e8 - 0x47a4];
-    PushBlockHatSlot *slots;
-    i32 slot_count;
-};
-
-// from lb1 legogame/unk_00608b00.cpp
-void PushBlocks_PostLoad(void *world_ptr, void *) {
-    PushBlockHatView *world = (PushBlockHatView *)world_ptr;
-    if (world->pushblocks != 0 && world->slots != 0) {
-        PUSHBLOCK *block = world->pushblocks;
-        for (i32 i = 0; i < world->pushblock_count; i++, block++) {
-            PushBlockHatSlot *slot = world->slots;
-            for (i32 j = 0; j < world->slot_count; j++, slot++) {
-                if (NuSpecialExistsFn(&slot->special) &&
-                    NuStrICmp(NuSpecialGetName(&block->special), NuSpecialGetName(&slot->special)) == 0) {
-                    slot->flags |= 1;
-                }
-            }
-        }
-    }
-}
-
-i32 Pushblocks_BoltHitPlat(void *world_ptr, void *blocks_ptr, BOLT *bolt, u8 *) {
-    WORLDINFO *world = static_cast<WORLDINFO *>(world_ptr);
-    PUSH_BLOCK *block = static_cast<PUSH_BLOCK *>(blocks_ptr);
-    if (block != NULL) {
-        for (i32 index = 0; index < world->push_block_count; ++index, ++block) {
-            if ((block->packed_state_flags & PUSHBLOCK_PUSH_VISIBLE) == 0 || (block->packed_state_flags & PUSHBLOCK_PUSH_ACTIVE) == 0 ||
-                (block->packed_state_flags & PUSHBLOCK_PROGRESS_STATE) != 0) {
-                continue;
-            }
-            i32 platform = FindPlatInst(NuSpecialGetInstanceix(&block->special));
-            if (platform == -1 || platform != bolt->hit_platform) {
-                continue;
-            }
-            if (bolt->owner != NULL) {
-                NUVEC direction;
-                NuVecSub(&direction, &bolt->owner->collision_position, block->position);
-                if (direction.x == direction.z) {
-                    if (direction.x < 0.0f) {
-                        direction.x = -(static_cast<f64>(qrand()) * 0.000015259021893143654);
-                        direction.z = -(static_cast<f64>(qrand()) * 0.000015259021893143654);
-                    } else {
-                        direction.x = static_cast<f64>(qrand()) * 0.000015259021893143654;
-                        direction.z = static_cast<f64>(qrand()) * 0.000015259021893143654;
-                    }
-                }
-                if (PushblocksFabs(direction.x) > PushblocksFabs(direction.z)) {
-                    direction.z = 0.0f;
-                } else {
-                    direction.x = 0.0f;
-                }
-                NuVecNorm(&direction, &direction);
-                KnockPushBlock(block, &direction);
-            }
-            return 1;
-        }
-    }
-    return 0;
 }

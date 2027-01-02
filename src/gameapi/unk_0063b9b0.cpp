@@ -299,19 +299,13 @@ struct TurretTargetSet {
 };
 
 struct TurretTargetBoltType {
-    u8 pad0[0x58];
-    u64 flags; // 0x58
-    u8 pad60[0x64 - 0x60];
-    f32 near_distance; // 0x64
-    f32 mid_distance;  // 0x68
-    u16 near_angle;    // 0x6c
-    u16 mid_angle;     // 0x6e
-    u16 far_angle;     // 0x70
+    u8 pad0[0x60];
+    u64 flags; // 0x60
 };
 
 struct TurretTargetObject {
-    u8 pad0[0x1150];
-    GIZMO *collision_target; // 0x1150
+    u8 pad0[0x1138];
+    GIZMO *collision_target; // 0x1138
 };
 struct BTWorld_s;
 struct BoltTypeKw_s;
@@ -364,12 +358,24 @@ void NewRumble(nupad_s *pad, f32 strength, i32 frames);
 
 extern "C" i32 GizTurrets_BoltHitPlat(void *world, void *system_ptr, BOLT_s *bolt_in, u8 *hit_flags);
 
+extern f32 g_unk009c31e0;
+extern f32 g_unk009c3314;
+extern u16 g_unk009c3214;
+extern u16 g_unk009c30ec;
+extern u16 g_unk009c30f0;
+
+// from lb1 gameapi/gizturret_unk.cpp
 GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance, nuvec_s *output_position, nuvec_s *output_velocity,
                                     TurretTargetObject *object, nuvec_s *origin, nuvec_s *direction, f32 radius, f32 range_squared,
                                     i32 directional, i32 planar, i32 bolt_id) {
     TurretTargetBoltType *type = (TurretTargetBoltType *)BoltType_FindByID(bolt_id, (BTWorld_s *)WORLD);
     nuvec_s *previous_position = 0;
     nuvec_s *best_position = 0;
+    f32 near_distance = g_unk009c31e0;
+    u16 near_angle = g_unk009c3214;
+    f32 mid_distance = g_unk009c3314;
+    u16 mid_angle = g_unk009c30ec;
+    u16 far_angle = g_unk009c30f0;
     GIZMO *gizmo;
     GIZTURRET_s *turret;
     nuvec_s *position;
@@ -400,7 +406,7 @@ GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance, 
         gizmo = set->gizmos;
         for (index = 0; index < set->count; ++index, ++gizmo) {
             turret = (GIZTURRET_s *)gizmo->object;
-            if (!turret->visible || !turret->active || turret->b4 || turret->b5 || turret->anim1c == 0 || (turret->flags108 & 0x280000)) {
+            if (!turret->visible || !turret->active || turret->b4 || turret->b5 || turret->anim1c == 0) {
                 continue;
             }
             position = NuSpecialGetDrawPos((nuhspecial_s *)(turret->anim1c + 4));
@@ -426,12 +432,12 @@ GIZMO *GizTurrets_GetBestBoltTarget(TurretTargetSet *set, f32 *output_distance, 
             }
             NuVecNorm(&delta, &delta);
             dot = NuVecDot(&delta, &direction_copy);
-            if (distance < type->near_distance && directional != 0) {
-                target_angle = type->near_angle;
-            } else if (type->mid_distance > distance) {
-                target_angle = type->mid_angle;
+            if (distance < near_distance && directional != 0) {
+                target_angle = near_angle;
+            } else if (mid_distance > distance) {
+                target_angle = mid_angle;
             } else {
-                target_angle = type->far_angle;
+                target_angle = far_angle;
             }
             if (!(dot > NuSinApprox(target_angle + 0x4000)) || !(distance < best_distance)) {
                 continue;

@@ -207,6 +207,158 @@ int FUN_00633aa0(Unk675ab0Obj *obj, void **out, int *flags, f32 *vals, int count
     return n;
 }
 
+struct gameobject_s;
+extern "C" void PushAway(nuvec_s *position, f32 radius, nuvec_s *a, nuvec_s *b, gameobject_s *object, gameobject_s *skip, f32 speed,
+                         u32 mask);
+extern "C" void PlatOnOff(i32 platform, i32 on);
+extern "C" i32 NewRayCastScaleYMask(NUVEC *position, NUVEC *movement, f32 radius, f32 scale_y, i32 scan_flags, u32 terrain_mask);
+struct Obj006320b0;
+f32 Obj_GetAnimSpeed(Obj006320b0 *object);
+void FUN_0061adf0(char *object, f32 *position, f32 *tip);
+extern u32 g_unk00935634;
+extern i32 g_unk00933cec;
+
+struct Unk633b50Data {
+    u8 pad0[0x58];
+    f32 run_speed; // 0x58
+    u8 pad5c[0x100 - 0x5c];
+    u32 flags100; // 0x100
+    u8 pad104[0x196 - 0x104];
+    i8 locator196; // 0x196
+    u8 pad197[0x1c2 - 0x197];
+    i8 locator1c2; // 0x1c2
+};
+
+struct Unk633b50Type {
+    u8 pad0[0x24];
+    Unk633b50Data *data; // 0x24
+};
+
+struct Unk633b50Model {
+    u8 pad0[0x14];
+    void *locator_present[1]; // 0x14
+};
+
+struct Unk633b50Obj {
+    u8 pad0[0x50];
+    Unk633b50Model *model; // 0x50
+    Unk633b50Type *type;   // 0x54
+    u8 pad58[0x80 - 0x58];
+    nuvec_s position; // 0x80
+    u8 pad8c[0x1fc - 0x8c];
+    u8 flags1fc; // 0x1fc
+    u8 pad1fd[0x21c - 0x1fd];
+    f32 f21c; // 0x21c
+    u8 pad220[0x254 - 0x220];
+    u8 b254; // 0x254
+    u8 pad255[0x258 - 0x255];
+    u8 b258; // 0x258
+    u8 pad259[0x9c5 - 0x259];
+    i8 context; // 0x9c5
+    u8 pad9c6[0xb80 - 0x9c6];
+    numtx_s locators[1]; // 0xb80
+    u8 padbc0[0x1378 - 0xbc0];
+    u32 flags1378; // 0x1378
+    u8 pad137c[0x1518 - 0x137c];
+    i16 platform; // 0x1518
+};
+
+// Pushes other objects away from the character's own points (or from the weapon or swim locator).
+void FUN_00633b50(gameobject_s *object, i32 weapon, i32 swimming) {
+    Unk633b50Obj *o = (Unk633b50Obj *)object;
+    nuvec_s *points[8] = {NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL};
+    i32 flags[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    f32 radius[8] = {0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f};
+    i32 count;
+    nuvec_s from;
+    nuvec_s delta;
+    nuvec_s side;
+    nuvec_s hit;
+    nuvec_s base;
+    nuvec_s tips[8];
+    if (o->b258 == 0 || o->b254 == 0) {
+        return;
+    }
+    if (swimming) {
+        if (!(o->flags1fc & 0x80) || g_unk00933cec == -1 || o->context != g_unk00933cec) {
+            return;
+        }
+        i8 locator = o->type->data->locator196;
+        if (locator == -1 || o->model->locator_present[locator] == NULL) {
+            return;
+        }
+        points[0] = (nuvec_s *)&o->locators[locator].m30;
+        radius[0] = 0.075f;
+        flags[0] = 1;
+        count = 1;
+    } else if (weapon) {
+        FUN_0061adf0((char *)object, &base.x, &tips[0].x);
+        points[0] = tips;
+        radius[0] = 0.1f;
+        flags[0] = 1;
+        count = 1;
+    } else {
+        count = FUN_00633aa0((Unk675ab0Obj *)object, (void **)points, (int *)flags, radius, 8);
+    }
+    for (i32 i = 0; i < count; i++) {
+        nuvec_s *point = points[i];
+        if (point == NULL) {
+            continue;
+        }
+        u32 mask = 1;
+        if (o->platform != -1) {
+            i8 locator = o->type->data->locator1c2;
+            if (locator != -1 && o->model->locator_present[locator] != NULL) {
+                mask = 0x21;
+            }
+        }
+        PushAway(point, radius[i], NULL, NULL, NULL, object, 2.0f, mask);
+        if (flags[i] == 0) {
+            continue;
+        }
+        if (!(o->flags1fc & 0x80) && !(o->flags1378 & 0x100) && !(o->type->data->flags100 & 0x10)) {
+            continue;
+        }
+        i32 flat;
+        if (flags[i] == 1) {
+            from = o->position;
+            if (o->f21c != 2000000.0) {
+                f32 half = (f32)(radius[i] * 0.5);
+                if (point->y - half < o->f21c) {
+                    continue;
+                }
+            }
+            flat = 0;
+        } else {
+            flat = 1;
+            from.x = o->position.x;
+            from.y = o->position.y;
+            from.z = o->position.z;
+        }
+        NuVecSub(&delta, point, &from);
+        if (flat) {
+            delta.y = 0.0f;
+        }
+        NuVecNorm(&side, &delta);
+        NuVecScale(&side, &side, radius[i]);
+        NuVecAdd(&delta, &delta, &side);
+        if (o->platform != -1) {
+            PlatOnOff(o->platform, 0);
+        }
+        if (NewRayCastScaleYMask(&from, &delta, 0.0f, 1.0f, 0, g_unk00935634 | 0x1f) != 0) {
+            NuVecAdd(&hit, &from, &delta);
+            f32 speed = 3.0f;
+            if (swimming) {
+                speed = (f32)(Obj_GetAnimSpeed((Obj006320b0 *)object) / o->type->data->run_speed * 1.25);
+            }
+            PushAway(&hit, 10.0f, NULL, NULL, object, NULL, speed, 1);
+        }
+        if (o->platform != -1) {
+            PlatOnOff(o->platform, 1);
+        }
+    }
+}
+
 f32 Fabs_00633f40(f32 f) {
     f32 result;
     *(i32 *)&result = *(i32 *)&f & 0x7fffffff;

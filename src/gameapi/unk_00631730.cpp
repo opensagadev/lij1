@@ -422,73 +422,217 @@ f32 Obj_GetAnimSpeed(Obj006320b0 *obj) {
     return (f32)(obj->anims->info->speed * 0.6666666865348816);
 }
 
-extern i32 g_unk00ad1db4;
-i32 AddGameDebrisXYZ(APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z);
-#define O65_DEBRIS(type)                                                                                                                   \
-    AddGameDebrisXYZ(*(APIDEBRISSYS_s **)(((char *)WORLD) + 0x138), type, *(f32 *)(o + 0x80), *(f32 *)(o + 0x220), *(f32 *)(o + 0x88))
-extern i32 g_unk009665f0;
-extern i32 g_unk009665f8;
-void FUN_0065c900(GameObject_s *o);
+extern i32 g_unk00ad29a4;
+extern i32 g_unk00ad29a8;
+extern f32 g_unk00ad29ac;
+extern i32 g_unk00939920;
 extern u32 g_unk00933128;
-void FUN_005cf760(char *obj, i32 type, i32 sfx);
-extern f32 g_unk00ad1dbc;
-void FUN_00439bf0(struct SplashObjView *obj, nuvec_s *pos, i32 flag);
-extern i32 (*g_unk00ad1dc0)(char *obj);
-
-struct Obj0065c5e0 {
-    u8 gap0[0x60 - 0x0];
-    f32 f60;
-    u8 gap64[0xa8 - 0x64];
-    f32 fa8;
-    u8 gapac[0x220 - 0xac];
-    f32 f220;
-    u8 gap224[0x1488 - 0x224];
-    f32 f1488;
-    f32 f148c;
-    i32 Check();
-};
-
-struct Obj0065c570 {
-    u8 gap0[0x97c - 0x0];
-    f32 f97c;
-    u8 pad980[0x9c3 - 0x980];
-    char b9c3;
-    u8 pad9c4[0x9c6 - 0x9c4];
-    void Tick();
-};
-
-nuvec_s *FUN_0063a750(struct Unk63a750Obj *attacker, struct Unk63a750Obj *target, f32 unused, f32 gap);
 extern u32 g_unk0093312c;
-extern i16 g_unk00961a9c;
+extern u32 g_unk00933130;
+extern i32 g_unk00933c0c;
+extern i32 g_unk00933c1c;
+extern i32 g_unk00933c20;
+extern i32 g_unk00933c40;
+extern i32 g_unk00933cf0;
+extern i16 g_unk00934b88;
 
-struct Opp00632100 {
-    u32 a, b, c, d;
+struct CONTEXTOPPONENT_s {
+    GameObject_s *object;
+    void *blowup;
+    void *other;
+    i32 unused0c;
 };
 
+i32 AddGameDebrisXYZ(APIDEBRISSYS_s *system, i32 type, f32 x, f32 y, f32 z);
+void FUN_005b5f40(GameObject_s *obj, i32 type, i32 sfx);
+nuvec_s *FUN_005de5e0(GameObject_s *attacker, GameObject_s *target, f32 unused, f32 gap);
 f32 AnimDuration(i32 id, i32 anim, f32 a, f32 b, i32 c);
-struct CONTEXTOPPONENT_s;
-void SelectOpponent(GameObject_s *obj, f32 range, f32 angle, i32 a, i32 b, CONTEXTOPPONENT_s *out, u32 flags);
-f32 Unk_0065c6a0(char *obj);
-extern u32 g_unk00933130;
-extern i32 g_unk00ad1db8;
-void FUN_0065c720(Obj65c720 *p);
-extern i32 g_unk00933c08;
-extern i32 g_unk00933c1c;
-extern i32 g_unk0096048c;
-extern i32 g_unk00933c20;
-extern i32 g_unk00960494;
-extern i32 g_unk009604c4;
-extern i32 g_unk00960578;
+void SelectOpponent(GameObject_s *obj, f32 range, f32 extra_radius, i32 mode, i32 gizmo_first, CONTEXTOPPONENT_s *ctx);
 f32 SeekLinearF(f32 current, f32 target, f32 step);
 void Player_ClearContext(GameObject_s *object, i32 mode);
-void FastWeaponIn(GameObject_s *object, i32 force_sound);
+extern "C" void FastWeaponIn(GameObject_s *object, i32 force_sound);
 void FUN_004c5b50(GameObject_s *obj_, i32 arg);
-extern i32 g_unk00aca588;
-extern i32 g_unk009665f4;
 
-// from lb1 gameapi/unk_0065c4a0.cpp
-// Per w climb/ledge-grab update for a character (the ledge-hang state is
-// context g_unk00933cec).
+// from lb1 gameapi/unk_0065c470.cpp
+// Swimming: the context g_unk00933cec of a character in water or in a swamp.
+void FUN_00632100(GameObject_s *o) {
+    f32 hi;
+    f32 lo;
+    f32 span;
+    f32 sink_scale;
+    f32 stand_scale;
+    f32 jump_scale;
+    i32 deep;
+    i32 who;
+    if (g_unk00ad29a4 != 0 || g_unk00933cec == -1) {
+        return;
+    }
+    hi = o->bottom1524 * o->scale + o->position.y;
+    lo = o->top1528 * o->scale + o->position.y;
+    span = (f32)(lo - hi);
+    if ((o->p54->model_flags & 0x2000) == 0 && (o->p54->p24->flags148 & 0x100000) == 0) {
+        sink_scale = 0.25f;
+        jump_scale = 0.875f;
+        stand_scale = 0.625f;
+    } else {
+        sink_scale = 0.15f;
+        jump_scale = 0.9f;
+        stand_scale = 0.5f;
+    }
+    deep = ((o->p54->p24->flags13c & 0x4000000) != 0 || (o->p54->model_flags & 0x2000) != 0) ? 1 : 0;
+    if ((o->b24f == 1 || o->b24f == 6) && o->f220 > hi && hi - (o->position.y - o->v8c.y) >= o->f220) {
+        if (o->velocity.y < -1.0f) {
+            AddGameDebrisXYZ((APIDEBRISSYS_s *)WORLD->p138, g_unk00939920, o->v80.x, o->f220, o->v80.z);
+        }
+        FUN_00631dc0((Obj00631dc0 *)o);
+    }
+    who = o->b9db;
+    if (who == g_unk00933cec) {
+        o->f127c = 0.0f;
+        o->f98c += FRAMETIME;
+        if (o->b24f == 6 && !deep) {
+            o->b9db = -1;
+        } else if (o->b24f != 1 && o->b24f != 6) {
+            o->b9db = -1;
+        } else if ((o->p54->model_flags & 0x2000) == 0 && o->f98c >= 0.6f && (o->p54->p24->flags144 & 8) == 0 &&
+                   (o->p112c->buttons_pressed & g_unk00933128) != 0 && hi + jump_scale * span > o->f220) {
+            FUN_005b5f40(o, 0, 0x56);
+            if (g_unk00ad29ac > 0.0f) {
+                o->velocity.y = g_unk00ad29ac;
+            }
+            o->flags1310 |= 0x4000;
+            AddGameDebrisXYZ((APIDEBRISSYS_s *)WORLD->p138, g_unk00939920, o->v80.x, o->f220, o->v80.z);
+        } else if (o->b24d != 0 && hi + stand_scale * span > o->f220) {
+            if (((Objlb1x0065c5b0 *)o)->Check() == 0) {
+                if ((o->p54->p24->flags148 & 0x20000) != 0) {
+                    o->b24d = 0;
+                    o->velocity.y = -1.0f;
+                } else {
+                    o->b9db = -1;
+                }
+            }
+        } else if (hi + sink_scale * span > o->f220) {
+            if ((o->p54->p24->flags148 & 0x20000) == 0) {
+                o->b9db = -1;
+                AddGameDebrisXYZ((APIDEBRISSYS_s *)WORLD->p138, g_unk00939920, o->v80.x, o->f220, o->v80.z);
+            }
+        }
+        if (o->b9db == -1) {
+            FUN_00631dc0((Obj00631dc0 *)o);
+            return;
+        }
+        if (o->b9db != g_unk00933cec) {
+            return;
+        }
+        f32 w;
+        if (o->b9d9 == 1) {
+            o->v964.x = 0.0f;
+            f32 *frame = AnimPlaying((ANIMPACKET_s *)o->anim_packet, o->s9d0, 1, 0);
+            if (frame != 0) {
+                i32 event = 0;
+                if ((o->flags9e4 & 0x40) == 0) {
+                    w = AnimListFrame((CHARACTERMODEL_s *)o->p50, o->s9d0, 0);
+                    if (w >= 1.0f && *frame >= w) {
+                        event = 1;
+                    }
+                }
+                o->attach_offset.z -= FRAMETIME;
+                if (o->attach_offset.z <= 0.0f) {
+                    o->b9d9 = 0;
+                    if ((o->flags9e4 & 0x40) == 0) {
+                        event = 1;
+                    }
+                }
+                if (event) {
+                    o->flags9e4 |= 0x40;
+                    FUN_005de5e0(o, o->force_target, 0.5f, 0.5f);
+                }
+            }
+        } else if ((o->p112c->buttons_pressed & g_unk0093312c) != 0 && o->v964.y == 0.0f && g_unk00934b88 != -1 &&
+                   ((void **)o->p50->p0c)[g_unk00934b88] != 0 && AnimPlaying((ANIMPACKET_s *)o->anim_packet, g_unk00934b88, 1, 1) == 0) {
+            CONTEXTOPPONENT_s opponent;
+            o->v964.x = 0.0f;
+            o->b9d9 = 1;
+            o->s9d0 = g_unk00934b88;
+            o->flags9e4 &= ~0x40;
+            o->attach_offset.z = AnimDuration(o->type15b0, o->s9d0, 0.0f, 0.0f, 1);
+            SelectOpponent(o, 2.0f, 0.75f, 1, 0, &opponent);
+            o->force_target = opponent.object;
+            o->blowup_target = (BlowupTarget_s *)opponent.blowup;
+            o->p9b0 = opponent.other;
+        } else if (o->v964.x > 0.0f) {
+            f32 depth = Unk_00631b60((char *)o);
+            if (depth < o->height * 0.75) {
+                o->v964.x = 0.0f;
+            } else {
+                if (o->v964.x > 2.5f) {
+                    w = 1.0f - (o->v964.x - 2.5) * 2.0;
+                } else if (o->v964.x > 0.5f) {
+                    w = 1.0f;
+                } else {
+                    w = o->v964.x * 2.0;
+                }
+                o->v964.y = depth * w;
+                o->v964.x = o->v964.x - FRAMETIME;
+            }
+        } else if ((o->p112c->buttons_pressed & g_unk00933130) != 0 && g_unk00ad29a8 != 0 && Unk_00631a40((char *)o) == 0 &&
+                   (o->p54->model_flags & 0x40002010) == 0 && (o->p54->p24->flags13c & 0x800) == 0) {
+            f32 depth = Unk_00631b60((char *)o);
+            o->v964.y = depth;
+            if (depth > o->height) {
+                o->v964.x = 3.0f;
+            }
+        }
+        if (o->b9d9 != 1) {
+            FUN_00631be0((Obj65c720 *)o);
+        }
+        if (o->v964.x <= 0.0f) {
+            o->v964.y = 0.0f;
+        }
+        return;
+    }
+    if ((o->b24f == 1 || (o->b24f == 6 && deep)) && hi + sink_scale * span < o->f220 && ((Objlb1x0065c5b0 *)o)->Check() != 0 &&
+        !(o->b24d != 0 && hi + stand_scale * span > o->f220) && !(g_unk00933c1c != -1 && who == g_unk00933c1c && o->velocity.y > 0.0f) &&
+        !(g_unk00933c0c != -1 && who == g_unk00933c0c) && !(g_unk00933c20 != -1 && who == g_unk00933c20) &&
+        !(g_unk00933c40 != -1 && who == g_unk00933c40)) {
+        o->f127c += FRAMETIME;
+        if (Unk_00631a40((char *)o) != 0 && (o->flags1418 & 0x1000) == 0 && (g_unk00933cf0 == -1 || who != g_unk00933cf0)) {
+            if ((o->flags1310 & 0x800000) == 0) {
+                FUN_00631dc0((Obj00631dc0 *)o);
+            }
+            if (g_unk00933c1c != -1 && o->b9db == g_unk00933c1c) {
+                o->b9db = -1;
+            }
+            if (o->f127c >= 0.3f && o->b9db == -1 && (o->p112c->buttons_held & g_unk00933128) != 0) {
+                o->velocity.y = SeekLinearF(o->velocity.y, 0.6f, (f32)(FRAMETIME * 3.0));
+            }
+            return;
+        }
+        Player_ClearContext(o, 0);
+        o->b9db = (char)g_unk00933cec;
+        o->f98c = 0.0f;
+        o->f998 = 0.0f;
+        o->v964.x = 0.0f;
+        o->v964.y = 0.0f;
+        o->b9d9 = 0;
+        FUN_00631be0((Obj65c720 *)o);
+        FUN_00631dc0((Obj00631dc0 *)o);
+        FastWeaponIn(o, 0);
+        FUN_004c5b50(o, 0);
+        return;
+    }
+    o->f127c = 0.0f;
+    if ((o->flags1310 & 0x800000) != 0 && Unk_00631a40((char *)o) != 0 && (g_unk00933c40 == -1 || who != g_unk00933c40)) {
+        FUN_005b5f40(o, 0, 0x56);
+        if (g_unk00ad29ac > 0.0f) {
+            o->velocity.y = g_unk00ad29ac;
+        }
+        o->flags1310 |= 0x4000;
+        if (o->b24f == 1 || (o->b24f == 6 && deep)) {
+            AddGameDebrisXYZ((APIDEBRISSYS_s *)WORLD->p138, g_unk00939920, o->v80.x, o->f220, o->v80.z);
+        }
+    }
+}
 
 // from lb1 gameapi/unk_0066e490.cpp
 void Unk_00632a80(void) {

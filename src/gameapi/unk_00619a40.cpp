@@ -1485,6 +1485,508 @@ void FUN_0061c8f0(GameObject_s *obj) {
     dco_locatorposonly = 0;
 }
 
+struct CarryFlags1fc {
+    u32 : 7;
+    u32 active_player : 1;
+    u32 : 24;
+};
+
+void GameObjectSetCanUse(GameObject_s *object, void *target, u8 action, u8 action2, f32 parameter);
+extern i32 g_unk00ad1c9c;
+
+struct CarryFlags9e4 {
+    u32 : 6;
+    u32 event_done : 1;
+    u32 : 9;
+    u32 fell : 1;
+    u32 : 6;
+    u32 has_boss_target : 1;
+    u32 : 8;
+};
+
+GameObject_s *FindNearestBoss(nuvec_s *position, f32 range, GameObject_s *exclude);
+struct Unk0062bf50;
+i32 IsUnk0062bf50Clear(struct Unk0062bf50 *p, i32 item);
+
+struct PLUGWORLD_s {
+    u8 pad0[0x5280];
+    struct Unk66e8b0List *plug_sys; // 0x5280
+};
+struct Unk66e8b0List;
+struct Unk66e8b0Ent;
+struct Unk66e8b0Ent *Plug_FindNearest(struct Unk66e8b0List *, nuvec_s *, f32 *, i32, u32, struct Unk66e8b0Ent *);
+
+struct PLUG_s {
+    char name[0x10];  // 0x00
+    nuvec_s position; // 0x10
+    u16 rotation_x;   // 0x1c
+    u16 rotation_y;   // 0x1e
+    u16 rotation_z;   // 0x20
+    u16 mask;         // 0x22
+    u16 s24;          // 0x24
+
+    union {
+        u8 flags; // 0x26
+
+        struct {
+            u8 active : 1;  // 0x26
+            u8 visible : 1; // 0x26 bit 1
+            u8 plugged : 1; // 0x26 bit 2
+            u8 b3 : 1;      // 0x26 bit 3
+        };
+    }; // 0x26
+
+    u8 pad27;         // 0x27
+    i32 blowup_index; // 0x28
+    u16 plugged_mask; // 0x2c
+    u8 pad2e[0x3c - 0x2e];
+    f32 pulse; // 0x3c
+};
+
+void FUN_00609ef0(GameObject_s *obj, i32 a, i32 b);
+extern i32 g_unk00ad1c88;
+extern "C" u32 GAMEPAD_ACTION;
+extern "C" u32 GAMEPAD_SPECIAL;
+extern i32 g_unk00ad1c90;
+extern i32 g_unk00ad1c8c;
+extern i16 LEGOACT_SUPERCARRY_BASH;
+extern i32 g_unk009c4678;
+extern "C" GameObject_s *ObjOpponent(GameObject_s *object, f32 range, f32 extra_radius, i32 allow_untargeted, i32 mode, i32 player_filter);
+extern f32 PUNCHGAP;
+extern i16 LEGOACT_SUPERCARRY_THROW;
+i32 FUN_004e96a0(WORLDINFO_s *world, GameObject_s *obj);
+extern i16 LEGOACT_SUPERCARRY_PUTDOWN;
+extern i32 g_unk00ad1c94;
+extern i16 LEGOACT_SUPERCARRY_JUMP;
+extern "C" u32 GAMEPAD_JUMP;
+void ResetAnimPacket(ANIMPACKET_s *packet, i32 animation);
+void PlayJumpSfx(GameObject_s *object, i32 type);
+extern i16 g_unk00934a84;
+i32 ObjOpponentStillThere(GameObject_s *object, GameObject_s *opponent, f32 gap);
+i32 ObjHitObj(GameObject_s *attacker, GameObject_s *target, i32 damage, i32 flags, i32 a, i32 b);
+extern i16 LEGOACT_SUPERCARRY_FALLLAND;
+extern i16 LEGOACT_SUPERCARRY_LAND;
+void PlayLandSfx(GameObject_s *object, i32 type, i32 unk);
+struct Unklb1x0062bfc0Target;
+struct Unklb1x0062bfc0Obj;
+struct Unklb1x0062bfc0Target *FUN_00609700(struct Unklb1x0062bfc0Obj *o);
+void SuperCarry_Start(GameObject_s *obj, GIZMOBLOWUP_s *blowup, i32 immediate);
+extern i32 g_unk009369ac;
+extern i32 g_unk009369e4;
+#define HAS_ANIM(object, action) (((void **)(object)->p50->p0c)[action] != 0)
+
+// from lb1 gameapi/unk_00642660.cpp
+void FUN_0061cf40(WORLDINFO_s *world, GameObject_s *object) {
+    nuvec_s offset;
+    nuvec_s position;
+    if (LEGOCONTEXT_SUPERCARRY == -1) {
+        return;
+    }
+    if (object->b9db == LEGOCONTEXT_SUPERCARRY) {
+        f32 *frame = 0;
+        if (((CarryFlags1fc *)&object->b1fc)->active_player) {
+            GameObjectSetCanUse(object, 0, 8, 0, 0.5f);
+        } else if (object->use_action != 8) {
+            SuperCarry_Release(object);
+            return;
+        }
+        if (g_unk00ad1c9c != 0 && (object->b9d9 == 2 || object->b9d9 == 3 || object->b9d9 == 6)) {
+            if (!((CarryFlags9e4 *)&object->flags9e4)->has_boss_target) {
+                object->force_target = FindNearestBoss(&object->position, g_unk0093898c, object);
+                if (object->force_target != 0) {
+                    ((CarryFlags9e4 *)&object->flags9e4)->has_boss_target = 1;
+                }
+            } else {
+                object->force_target = FindNearestBoss(&object->position, g_unk00938990, object);
+                if (object->force_target == 0) {
+                    ((CarryFlags9e4 *)&object->flags9e4)->has_boss_target = 0;
+                }
+            }
+        }
+        if (HAS_ANIM(object, object->s9d0)) {
+            frame = AnimPlaying((ANIMPACKET_s *)object->anim_packet, object->s9d0, 1, 0);
+            if (frame == 0) {
+                return;
+            }
+        }
+        switch (object->b9d9) {
+            case 0: {
+                i32 event = 0;
+                if (!((CarryFlags9e4 *)&object->flags9e4)->event_done) {
+                    GIZMOBLOWUP_s *blowup = (GIZMOBLOWUP_s *)object->techno;
+                    object->facing_angle = NuAtan2D(blowup->mid_position.x - object->v80.x, blowup->mid_position.z - object->v80.z);
+                    if (frame != 0) {
+                        f32 marker = AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 0);
+                        if (marker >= 1.0f && *frame >= marker) {
+                            event = 1;
+                        }
+                    }
+                }
+                object->f98c -= FRAMETIME;
+                if (object->f98c <= 0.0f) {
+                    object->b9d9 = 2;
+                    object->s9d0 = LEGOACT_SUPERCARRY_IDLE;
+                    if (!((CarryFlags9e4 *)&object->flags9e4)->event_done) {
+                        event = 1;
+                    }
+                }
+                if (event) {
+                    object->flags9e4 |= 0x40;
+                    SuperCarry_PickUpBlowUp(object);
+                    object->attach_offset.x = object->f98c;
+                }
+                return;
+            }
+            case 1: {
+                i32 event = 0;
+                if (!((CarryFlags9e4 *)&object->flags9e4)->event_done) {
+                    if (frame != 0) {
+                        f32 marker = AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 0);
+                        if (marker >= 1.0f && *frame >= marker) {
+                            event = 1;
+                        }
+                    } else if (SuperCarry_PutDownDrop != 0) {
+                        event = 1;
+                    }
+                }
+                object->f98c -= FRAMETIME;
+                if (object->f98c <= 0.0f) {
+                    FUN_00619af0(object);
+                    object->b9db = -1;
+                    if (!((CarryFlags9e4 *)&object->flags9e4)->event_done) {
+                        event = 1;
+                    }
+                }
+                if (event) {
+                    object->flags9e4 |= 0x40;
+                    NewBuzzFrames(object->p112c->pad, 1, 0);
+                    FUN_0061ace0((char *)object, &position.x, 0.1f);
+                    if (SuperCarry_PutDownDrop != 0) {
+                        if (!FUN_00619dc0(&position.x, (char *)object->techno, (char *)object + 0x970,
+                                          object->start_angle + (*(u16 *)&object->facing_angle), 1)) {
+                            FUN_0061ae90((char *)object, 3);
+                        }
+                    } else {
+                        FUN_00619dc0(&position.x, (char *)object->techno, (char *)object + 0x970,
+                                     object->start_angle + (*(u16 *)&object->facing_angle), 0);
+                    }
+                }
+                return;
+            }
+            case 2:
+            case 3: {
+                i32 throw_object = 0;
+                i32 put_down = 0;
+                object->f98c = object->f98c + FRAMETIME;
+                if (object->b24d != 0) {
+                    if (IsUnk0062bf50Clear((struct Unk0062bf50 *)object, 0xd)) {
+                        f32 dist;
+                        PLUG_s *plug = (struct PLUG_s *)Plug_FindNearest(((struct PLUGWORLD_s *)WORLD)->plug_sys, &object->v80, &dist, 1,
+                                                                         *(u16 *)((char *)object->techno + 0xaa), 0);
+                        if (plug != 0 && dist < 0.5625f) {
+                            FUN_00609ef0(object, (i32)plug, 0xd);
+                        }
+                    }
+                    if (g_unk00ad1c88 != 0) {
+                        if (object->p112c->buttons_pressed & GAMEPAD_ACTION) {
+                            throw_object = 1;
+                        } else if (object->p112c->buttons_pressed & GAMEPAD_SPECIAL) {
+                            put_down = 1;
+                        }
+                    } else if (object->p112c->buttons_pressed & GAMEPAD_SPECIAL) {
+                        if (g_unk00ad1c90 != 0 || g_unk00ad1c8c != 0) {
+                            if (object->p112c->input_magnitude > 0.0f) {
+                                throw_object = 1;
+                            } else {
+                                put_down = 1;
+                                if (g_unk00ad1c84 != 0) {
+                                    throw_object = 1;
+                                }
+                            }
+                        } else {
+                            put_down = 1;
+                        }
+                    }
+                    if (throw_object || put_down) {
+                        if ((throw_object || g_unk00ad1c88 == 0) && g_unk00ad1c90 != 0 && LEGOACT_SUPERCARRY_BASH != -1 &&
+                            HAS_ANIM(object, LEGOACT_SUPERCARRY_BASH)) {
+                            g_unk009c4678 = 1;
+                            GIZMOBLOWUP_s *target = (GIZMOBLOWUP_s *)ObjOpponent(object, 1.0f, PUNCHGAP, 1, 0, 1);
+                            object->force_target = (GameObject_s *)target;
+                            if (target == 0) {
+                                g_unk009c4678 = 1;
+                                object->force_target = ObjOpponent(object, 1.0f, PUNCHGAP, 1, 0, 2);
+                            }
+                            if (object->force_target != 0) {
+                                object->b9d9 = 5;
+                                object->s9d0 = LEGOACT_SUPERCARRY_BASH;
+                                object->flags9e4 &= ~0x40;
+                                object->f98c = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+                                if (object->f98c <= 0.0f) {
+                                    object->f98c = 0.5f;
+                                }
+                                return;
+                            }
+                        }
+                        if (throw_object && g_unk00ad1c8c != 0) {
+                            if ((struct Unklb1x00ad0080 *)SuperCarry_FindCoopCarryByObj(object)) {
+                                return;
+                            }
+                            if (LEGOACT_SUPERCARRY_THROW != -1 && HAS_ANIM(object, LEGOACT_SUPERCARRY_THROW)) {
+                                object->b9d9 = 4;
+                                object->s9d0 = LEGOACT_SUPERCARRY_THROW;
+                                object->flags9e4 &= ~0x40;
+                                object->f98c = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+                                if (object->f98c <= 0.0f) {
+                                    object->f98c = 0.5f;
+                                }
+                            } else {
+                                FUN_00619af0(object);
+                                object->b9db = -1;
+                                object->flags130c |= 0x1000000;
+                                NewRumble(object->p112c->pad, 0.6f, 0);
+                            }
+                            return;
+                        }
+                        if (put_down && g_unk00ad1c84 == 0 && object->f21c != 2000000.0f &&
+                            object->lower_position.y - object->f21c < 0.1f && FUN_004e96a0(world, object) == 0) {
+                            if (LEGOACT_SUPERCARRY_PUTDOWN != -1 && HAS_ANIM(object, LEGOACT_SUPERCARRY_PUTDOWN)) {
+                                f32 duration;
+                                object->b9d9 = 1;
+                                object->s9d0 = LEGOACT_SUPERCARRY_PUTDOWN;
+                                object->flags9e4 &= ~0x40;
+                                duration = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+                                object->f98c = duration;
+                                if (duration <= 0.0f) {
+                                    object->f98c = 0.5f;
+                                }
+                                object->attach_offset.x = object->lower_position.x;
+                                object->attach_offset.y = object->f21c;
+                                object->attach_offset.z = object->lower_position.z;
+                                NuVecRotateY(&offset, &object->external_force, object->u246);
+                                object->attach_offset.x += offset.x;
+                                object->attach_offset.z += offset.z;
+                            } else {
+                                FUN_00619af0(object);
+                                FUN_0061ace0((char *)object, &position.x, 0.1f);
+                                if (SuperCarry_PutDownDrop != 0) {
+                                    if (!FUN_00619dc0(&position.x, (char *)object->techno, (char *)object + 0x970,
+                                                      object->start_angle + (*(u16 *)&object->facing_angle), 1)) {
+                                        FUN_0061ae90((char *)object, 3);
+                                    }
+                                } else {
+                                    FUN_00619dc0(&position.x, (char *)object->techno, (char *)object + 0x970,
+                                                 object->start_angle + (*(u16 *)&object->facing_angle), 0);
+                                }
+                                object->b9db = -1;
+                            }
+                            return;
+                        }
+                    }
+                }
+                if (g_unk00ad1c94 != 0 && LEGOACT_SUPERCARRY_JUMP != -1 && (object->p54->p24->flags144 & 0x8) == 0 &&
+                    (object->p112c->buttons_pressed & GAMEPAD_JUMP) != 0 && object->b24d != 0) {
+                    object->b9d9 = 6;
+                    object->s9d0 = HAS_ANIM(object, LEGOACT_SUPERCARRY_JUMP) ? LEGOACT_SUPERCARRY_JUMP : LEGOACT_SUPERCARRY_WALK;
+                    object->f98c = 0.0f;
+                    object->velocity.y = SUPERCARRY_JUMPSPEED;
+                    if (HAS_ANIM(object, object->s9d0)) {
+                        object->f998 = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 0);
+                    } else {
+                        object->f998 = (-object->velocity.y / object->p54->p24->air_gravity) * 2.0f;
+                    }
+                    object->flags9e4 &= ~0x10000;
+                    object->f998 += 0.1f;
+                    object->b24d = 0;
+                    object->terrain_contact_mask = 0;
+                    object->jump_start_height = object->collision_min.y;
+                    ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
+                    PlayJumpSfx(object, 0);
+                    return;
+                }
+                if (object->p112c->input_magnitude > 0.0f) {
+                    object->b9d9 = 3;
+                    object->s9d0 = LEGOACT_SUPERCARRY_WALK;
+                } else {
+                    object->b9d9 = 2;
+                    object->s9d0 = LEGOACT_SUPERCARRY_IDLE;
+                }
+                if (object->nearby_floor_distance > 0.2f && g_unk00934a84 != -1 && HAS_ANIM(object, g_unk00934a84)) {
+                    object->s9d0 = g_unk00934a84;
+                }
+                return;
+            }
+            case 4: {
+                i32 event;
+                if (object->f98c <= 0.0f && ((CarryFlags9e4 *)&object->flags9e4)->event_done) {
+                    object->b9db = -1;
+                    return;
+                }
+                event = 0;
+                if (frame != 0 && !((CarryFlags9e4 *)&object->flags9e4)->event_done) {
+                    f32 marker = AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 0);
+                    if (marker >= 1.0f && *frame >= marker) {
+                        event = 1;
+                    }
+                }
+                object->f98c -= FRAMETIME;
+                if (object->f98c <= 0.0f) {
+                    if (!((CarryFlags9e4 *)&object->flags9e4)->event_done) {
+                        event = 1;
+                    } else {
+                        object->b9db = -1;
+                    }
+                }
+                if (!event) {
+                    return;
+                }
+                object->flags9e4 |= 0x40;
+                object->flags130c |= 0x1000000;
+                NewRumble(object->p112c->pad, 0.6f, 0);
+                return;
+            }
+            case 5: {
+                i32 event;
+                if (object->f98c <= 0.0f && ((CarryFlags9e4 *)&object->flags9e4)->event_done) {
+                    object->b9db = -1;
+                    return;
+                }
+                event = 0;
+                if (frame != 0 && !((CarryFlags9e4 *)&object->flags9e4)->event_done) {
+                    f32 marker = AnimListFrame((CHARACTERMODEL_s *)object->p50, object->s9d0, 0);
+                    if (marker >= 1.0f && *frame >= marker) {
+                        event = 1;
+                    }
+                }
+                object->f98c -= FRAMETIME;
+                if (object->f98c <= 0.0f) {
+                    if (!((CarryFlags9e4 *)&object->flags9e4)->event_done) {
+                        event = 1;
+                    } else {
+                        object->b9db = -1;
+                    }
+                }
+                if (!event) {
+                    return;
+                }
+                object->flags9e4 |= 0x40;
+                if (ObjOpponentStillThere(object, object->force_target, PUNCHGAP)) {
+                    ObjHitObj(object, object->force_target, 1, 0x2000, 0, 1);
+                } else if (object->b9db != -1 && object->f98c > 0.0f) {
+                    object->flags9e4 &= ~0x40;
+                }
+                if (((CarryFlags9e4 *)&object->flags9e4)->event_done) {
+                    GIZMOBLOWUP_s *blowup;
+                    i32 effect;
+                    FUN_0061adf0((char *)object, &position.x, 0);
+                    blowup = (GIZMOBLOWUP_s *)object->techno;
+                    effect = 3;
+                    if (blowup->fbc > 0.0f) {
+                        effect = 0xb;
+                    }
+                    GizmoBlowUp_AddEffects((char *)&position, (char *)blowup, 0, effect, (i32)0);
+                    NewRumble(object->p112c->pad, 0.6f, 0);
+                    NewBuzzFrames(object->p112c->pad, 2, 0);
+                }
+                return;
+            }
+            case 6: {
+                object->f98c += FRAMETIME;
+                if (object->f98c >= object->f998) {
+                    object->flags9e4 |= 0x10000;
+                }
+                if (object->f98c >= 0.1f) {
+                    if (object->b24d != 0) {
+                        i32 fell = ((CarryFlags9e4 *)&object->flags9e4)->fell;
+                        if (fell || object->p112c->input_magnitude == 0.0f) {
+                            object->b9d9 = 7;
+                            if (fell && LEGOACT_SUPERCARRY_FALLLAND != -1 && HAS_ANIM(object, LEGOACT_SUPERCARRY_FALLLAND)) {
+                                object->s9d0 = LEGOACT_SUPERCARRY_FALLLAND;
+                            } else {
+                                object->s9d0 = LEGOACT_SUPERCARRY_LAND;
+                            }
+                            if (object->s9d0 != -1 && HAS_ANIM(object, object->s9d0)) {
+                                object->f98c = AnimDuration(object->type15b0, object->s9d0, 0.0f, 0.0f, 1);
+                                if (object->f98c <= 0.0f) {
+                                    object->f98c = 0.5f;
+                                }
+                                ResetAnimPacket((ANIMPACKET_s *)object->anim_packet, -1);
+                                object->velocity.x = object->velocity.z = 0.0f;
+                                NewBuzzFrames(object->p112c->pad, object->s9d0 == LEGOACT_SUPERCARRY_FALLLAND ? 2 : 1, 0);
+                                PlayLandSfx(object, 0, 0);
+                                return;
+                            }
+                        }
+                        if (object->p112c->input_magnitude > 0.0f) {
+                            object->b9d9 = 3;
+                            object->s9d0 = LEGOACT_SUPERCARRY_WALK;
+                        } else {
+                            object->b9d9 = 2;
+                            object->s9d0 = LEGOACT_SUPERCARRY_IDLE;
+                        }
+                    } else if (((CarryFlags9e4 *)&object->flags9e4)->fell && object->f98c >= object->f998 + 0.1f && g_unk00934a84 != -1 &&
+                               HAS_ANIM(object, g_unk00934a84)) {
+                        object->s9d0 = g_unk00934a84;
+                    }
+                }
+                return;
+            }
+            case 7:
+                object->f98c -= FRAMETIME;
+                if (object->f98c <= 0.0f || (!((CarryFlags9e4 *)&object->flags9e4)->fell && object->p112c->input_magnitude > 0.0f)) {
+                    if (object->p112c->input_magnitude > 0.0f) {
+                        object->b9d9 = 3;
+                        object->s9d0 = LEGOACT_SUPERCARRY_WALK;
+                    } else {
+                        object->b9d9 = 2;
+                        object->s9d0 = LEGOACT_SUPERCARRY_IDLE;
+                    }
+                }
+                return;
+        }
+    } else {
+        GIZMOBLOWUP_s *target;
+        GIZMOBLOWUP_s *blowup;
+        if (((i32(*)(GameObject_s *))g_unk00ad1c80) == 0 || ((i32(*)(GameObject_s *))g_unk00ad1c80)(object) == 0) {
+            return;
+        }
+        if ((object->b1fc & 0x80) == 0) {
+            return;
+        }
+        if (object->b24d == 0 || ObjLandReady(object) == 0) {
+            return;
+        }
+        if ((struct Unklb1x00ad0080 *)SuperCarry_FindCoopCarryByObj(object)) {
+            FUN_00619af0(object);
+        }
+        if (IsUnk0062bf50Clear((struct Unk0062bf50 *)object, 0xa)) {
+            blowup = (GIZMOBLOWUP_s *)FUN_0061baf0(object, (char *)world, (char *)0);
+            if (blowup != 0) {
+                FUN_00609ef0(object, (i32)(char *)blowup, 0xa);
+            }
+        }
+        target = (GIZMOBLOWUP_s *)FUN_00609700((struct Unklb1x0062bfc0Obj *)object);
+        if (target == 0) {
+            return;
+        }
+        blowup = (GIZMOBLOWUP_s *)FUN_0061baf0(object, (char *)world, (char *)target);
+        if (blowup == 0) {
+            return;
+        }
+        if ((object->p112c->buttons_held & GAMEPAD_SPECIAL) != 0) {
+            SuperCarry_Start(object, blowup, 0);
+            if ((object->b1fc & 0x80) != 0 && (blowup->sa8 & 1) != 0) {
+                Hint_SetComplete(g_unk009369ac);
+                if ((object->p54->model_flags & 0x40000000) != 0) {
+                    Hint_SetComplete(g_unk009369e4);
+                }
+            }
+        } else if ((object->b1fc & 0x80) != 0 && (blowup->sa8 & 1) != 0) {
+            g_unk00ad1c98 = 1;
+        }
+    }
+}
+
 struct Unk645660Item {
     char pad0[0xb0];
     char *type; // special lives at +0x30
