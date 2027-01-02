@@ -1,17 +1,8 @@
 // nu2api/nu3d/nuspecial_unk.cpp: ported from lb1.
 
 #include "lb1/nu2api/nu2api_types.h"
-#include "lb1/nu2api/nucore/nufile.h"
-#include "lb1/nu2api/nucore/nustring.h"
-#include "lb1/nu2api/nucore/nuthread.h"
 #include "lb1/nu2api/numath/nuvec_api.h"
-#include "lb1/nu2api/nu3d/nu3d_types.h"
-#include "lb1/nu2api/nu3d/nuspecial.h"
 #include <stdarg.h>
-#include <stddef.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 float nuspecial_const_alpha = 1.0f;
 nuvec_s nuspecial_const_tint = {1.0f, 1.0f, 1.0f};
 int nuspecial_clip_state = -1;
@@ -21,10 +12,6 @@ f32 qfnt_len_scale = 1.0f;
 f32 qfnt_height_scale = 1.0f;
 f32 qfnt_justify_squash = 1.0f;
 f32 qfnt_justify_stretch = 1.0f;
-extern int special_debug;
-
-static void FUN_006d46e0(...) {
-}
 
 // Merged from nuanim_gen.cpp as a static so the 0x70ee40 caller below makes a
 // direct same-TU call (the original is static; the extern decl was removed).
@@ -81,8 +68,6 @@ extern "C" int NuSpecialFind(nugscn_s *scene, nuhspecial_s *out, char *name, i32
     out->display_special = 0;
     return 0;
 }
-
-void FUN_006d46e0(...);
 
 extern i32 NuStrICmpWC(char *pattern, char *name, char *wildcards);
 
@@ -295,7 +280,6 @@ extern "C" char *NuSpecialGetName(nuhspecial_s *sp) {
 }
 
 void *nuspecial_vertex_states;
-extern int PCRndrGlobalId;
 extern u16 nurender_vertex_groups_id;
 
 void NuSpecialVertexStates(void *states) {
@@ -836,9 +820,6 @@ void NuSpecialAddShadowLight(nulight_s *light) {
     }
 }
 
-extern unsigned char g_dynamicLightUsed[20];
-extern NuDynamicLight g_dynamicLights[20];
-
 static inline nulight_s *Unk_GetDynamicLight(int i) {
     return g_dynamicLightUsed[i] ? (nulight_s *)&g_dynamicLights[i] : 0;
 }
@@ -985,7 +966,6 @@ void NuSplineGetRandomPoint(nugspline_s *spline, nuvec_s *point) {
 }
 
 extern u32 NuQFntModeStack[16];
-extern i32 NuQFntModeStackIndex;
 extern i32 g_unk029f3b94;
 
 void Unk_006e7bc0(i32 value) {
@@ -1015,12 +995,7 @@ i32 Unk_006e7c30(void) {
 
 // TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
 
-// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-extern "C" int NuFileWrite(int file, void *data, int size);
-
 extern "C" __int64 NuFileOpenSize(int id);
-
-extern "C" int NuFileRead(int file, void *buf, int size);
 
 struct vufnt_s {                                // size 0x4c
     u8 unknown_0000[6];                         // 0x00
@@ -1043,9 +1018,6 @@ struct vufnt_s {                                // size 0x4c
     u32 *color_abgr;                            // 0x44
     struct nuqfnt_render_data_s *platform_data; // 0x48
 };
-
-// TCS layout, from saga-pc nu2api/nu3d/nuqfnt.h
-typedef struct vufnt_s VUFNT;
 
 // from saga-pc nu2api/nu3d_includes.cpp
 void NuQFntSetICGap(VUFNT *font, f32 ic_gap) {
@@ -1143,8 +1115,6 @@ extern "C" void NuQFntPopCoordinateSystem(void) {
         NuQFntSetCoordinateSystem(NuQFntCSModeStack[--NuQFntCSModeStackIndex]);
     }
 }
-
-extern i32 nuqfnt_cs_mode;
 
 i32 Unk_006e7de0(void) {
     return nuqfnt_cs_mode;
@@ -1248,7 +1218,6 @@ struct QFntViewUnk {
 };
 
 extern QFntViewUnk *g_unk029f3b8c;
-extern f32 nuqfnt_space_width;
 
 f32 NuQFntPrintLenW(vufnt_s *font_, u16 *str) {
     QFntViewUnk *font = (QFntViewUnk *)font_;
@@ -1462,10 +1431,6 @@ extern "C" void NuQFntSetScale(VUFNT *font, f32 x_scale, f32 y_scale) {
     }
 }
 
-typedef void NUQFNT;
-
-typedef struct rndrstream_s RNDRSTREAM;
-
 // from saga-pc nu2api/nu3d_includes.cpp
 void NuQFntSetMtx(VUFNT *font, NUMTX *mtx) {
     if (font == NULL) {
@@ -1648,7 +1613,7 @@ static u32 nta_sig_old = 0;
 static i32 xdeflabtabcnt = 0;
 static PC_TEXTURE_ANIM_LIST *ntal_free = 0;
 static PC_TEXTURE_ANIM_LIST TextureAnimationListBuffer[64] = {0};
-static void *GHGTextureProgramsPC = 0;
+static TEXTURE_ANIM_PROGRAM *GHGTextureProgramsPC = 0;
 
 void Unk_006e89f0(void) {
 }
@@ -1747,7 +1712,7 @@ i32 Unk_006e8ba0(void) {
     return 0;
 }
 
-extern i32 nutexanm_critical_section;
+static i32 nutexanm_critical_section = -1;
 
 void Unk_006e8bb0(void) {
     nutexanm_critical_section = NuThreadCreateCriticalSection();
@@ -1779,15 +1744,13 @@ void Unk_006e8c20(void) {
 // from saga-pc nu2api/nu3d_includes.cpp
 TEXTURE_ANIM_PROGRAM *NuTexAnimProgFind(const char *name) {
     TEXTURE_ANIM_PROGRAM *program;
-    for (program = (TEXTURE_ANIM_PROGRAM *)GHGTextureProgramsPC; program != NULL; program = program->next) {
+    for (program = GHGTextureProgramsPC; program != NULL; program = program->next) {
         if (NuStrICmp(name, program->name) == 0) {
             break;
         }
     }
     return program;
 }
-
-extern "C" void NuFree(void *addr, const char *file, int line);
 
 void _NuTexAnimProgDestroy(TEXTURE_ANIM_PROGRAM *program) {
     if (program->previous != NULL) {
@@ -1856,8 +1819,6 @@ static i32 TextureAnimationLabelOffsetsPrivate[64] = {0};
 // TCS layout, from saga-pc nu2api/nufile/nufile.h
 typedef i32 NUFILE;
 
-extern "C" void *NuAlloc(int size, const char *file, int line);
-
 // from saga-pc nu2api/nu3d_includes.cpp
 TEXTURE_ANIM_PROGRAM *NuTexAnimProgCreate(VARIPTR *buffer, i32 extra_bytes, const char *name) {
     TEXTURE_ANIM_PROGRAM *program;
@@ -1906,7 +1867,7 @@ TEXTURE_ANIM_PROGRAM *NuTexAnimProgRead(VARIPTR *buffer, char *path) {
         }
         NuFileRead(file, program, size);
         NuFileClose(file);
-        head = (TEXTURE_ANIM_PROGRAM *)GHGTextureProgramsPC;
+        head = GHGTextureProgramsPC;
         program->next = head;
         if (head != NULL) {
             head->previous = program;
@@ -1980,11 +1941,23 @@ void NuTexAnimProgAssembleEnd(TEXTURE_ANIM_PROGRAM *program) {
     }
 }
 
-// TCS PC_TEXTURE_ANIM_ENV: only the flags are used here.
-struct PC_TEXTURE_ANIM_ENV {
-    u8 pad0[0xe8];
-    u8 flags;
-};
+// TCS layout, from saga-pc nu2api/nu3d/nutexanm.h
+typedef struct PC_TEXTURE_ANIM_ENV { // size 0xec
+    void *program;                   // 0x00
+    i32 instruction_index;           // 0x04
+    i32 loop_counts[16];             // 0x08
+    i32 loop_starts[16];             // 0x48
+    i32 loop_depth;                  // 0x88
+    i32 return_stack[16];            // 0x8c
+    i32 call_depth;                  // 0xcc
+    i32 wait_base;                   // 0xd0
+    i32 wait_random;                 // 0xd4
+    i32 wait_remaining;              // 0xd8
+    struct numtl_s *material;        // 0xdc
+    u16 *texture_ids;                // 0xe0
+    i32 texture_index;               // 0xe4
+    u32 flags;                       // 0xe8
+} PC_TEXTURE_ANIM_ENV;
 
 void _NuTexAnimEnvDestroy(PC_TEXTURE_ANIM_ENV *environment) {
     if ((environment->flags & 1) != 0) {

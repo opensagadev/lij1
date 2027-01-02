@@ -1,17 +1,8 @@
 // nu2api/nu3d/nucamera_gen.cpp: ported from lb1.
 
-#include "lb1/nu2api/nu2api_types.h"
-#include "lb1/nu2api/numath/numtx_api.h"
-#include "lb1/nu2api/nu3d/nu3d_types.h"
-
-#include "lb1/nu2api/nu3d/nucamera.h"
-
 // __FILE__ in the original.
+#undef ORIGINAL_FILE
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nucamera_gen.cpp"
-
-extern "C" void *NuAlloc(int size, const char *file, int line);
-
-extern "C" void NuFree(void *ptr, const char *file, int line);
 
 NUCAMERA *NuCameraCreate() {
     NUCAMERA *cam = (NUCAMERA *)NuAlloc(sizeof(NUCAMERA), ORIGINAL_FILE, 0x12a);
@@ -61,13 +52,9 @@ typedef struct nuvisiboxtree_s { // size 0x1c
     NUVISIBOXTREENODE *nodes;    // 0x18
 } NUVISIBOXTREE;
 
-i32 NuCameraClipTestExtents(NUVEC *, NUVEC *, NUMTX *, f32, i32);
-
 extern "C" f32 NuAtan2DAF(f32 dx, f32 dy);
 
 #include <float.h>
-#include <stddef.h>
-#include <string.h>
 extern NUMTX vpc_sci_mtx;
 extern NUMTX vpc_vport_mtx;
 
@@ -104,11 +91,7 @@ struct CamSrcView {
     f32 aspect;
 };
 
-extern "C" void *memset(void *p, int v, u32 n);
-#include "lb1/nu2api/numath/nutrig_unk.h"
 extern NUMTX g_unk02a107b0;
-
-extern "C" void NuMtxInvVU0(NUMTX *m, NUMTX *m0);
 
 void FUN_006ecb90(CamProjView *c, CamSrcView *src, int skip) {
     if (!skip || !(c->flags & 1)) {
@@ -134,8 +117,6 @@ void FUN_006ecb90(CamProjView *c, CamSrcView *src, int skip) {
 
 extern i32 g_unk0097330c;
 extern i32 g_unk00973310;
-extern i32 PS2_REZ_W;
-extern i32 PS2_REZ_H;
 extern NUMTX g_unk00978390;
 extern f32 g_unk029e4d40[16];
 extern f32 g_unk029e4d80[16];
@@ -143,8 +124,6 @@ extern f32 g_unk029e4dc0[16];
 extern f32 g_unk029e4e10[16];
 extern f32 g_unk029e4e50[16];
 extern f32 g_unk029f39d0;
-
-#include "lb1/nu2api/numath/nuinline_unk.h"
 
 // Gribb/Hartmann extraction of the four side planes (right, left, top,
 // bottom) from a clip matrix, four floats per plane, one column at a time.
@@ -405,8 +384,6 @@ void Unk_006edd00(NUVEC *out) {
     *out = cam_axes;
 }
 
-extern "C" NUCAMERA CameraMtx;
-
 // The names of the next four are guesses that don't fit; going by the mac
 // names and what each returns, they are NuCameraGetCam, NuCameraGetMtx,
 // NuCameraGetViewMtx and NuCameraGetProjectionMtx.
@@ -516,7 +493,6 @@ struct CameraSavedState { // size 0x410
 };
 
 extern CameraSavedState CameraSavedStates[];
-extern NUMTX vpc_sci_mtx;
 extern NUMTX g_unk00978590;
 extern i32 g_unk029f3c0c;
 
@@ -625,8 +601,6 @@ extern "C" void NuCameraTransformScreenVU0(NUVEC4 *screen, NUVEC4 *world, i32 co
     }
 }
 
-extern "C" void NuVec4MtxTransform(NUVEC4 *out, const NUVEC *v, const NUMTX *m);
-
 extern "C" i32 NuCameraClipTestSphere(NUVEC *v, f32 r, NUMTX *m) {
     NUVEC a;
     NUVEC4 b;
@@ -641,13 +615,6 @@ extern "C" i32 NuCameraClipTestSphere(NUVEC *v, f32 r, NUMTX *m) {
     }
     return 1;
 }
-
-extern f32 g_unk029f39cc;
-extern f32 g_unk029f39d0;
-extern f32 zx;
-extern f32 zy;
-
-extern "C" i32 NuVecClipTestPointVU0(NUVEC *point, NUMTX *matrix);
 
 int FUN_006ee2c0(NUVEC *pts, int count, NUMTX *m) {
     NUMTX mtx;
@@ -838,26 +805,26 @@ extern "C" f32 NuCameraCalcRootFStop(f32 focal_length, f32 aperture) {
     return NuFsqrt(ratio);
 }
 
-struct __declspec(align(16)) VuVec {
-    VuVec() {
+struct __declspec(align(16)) VuVec3_6ee9c0 {
+    VuVec3_6ee9c0() {
     }
 
-    VuVec(f32 x, f32 y, f32 z) : x(x), y(y), z(z) {
+    VuVec3_6ee9c0(f32 x, f32 y, f32 z) : x(x), y(y), z(z) {
     }
 
-    VuVec &operator=(const VuVec &v) {
+    VuVec3_6ee9c0 &operator=(const VuVec3_6ee9c0 &v) {
         x = v.x;
         y = v.y;
         z = v.z;
         return *this;
     }
 
-    VuVec operator+(const VuVec &v) const {
-        return VuVec(x + v.x, y + v.y, z + v.z);
+    VuVec3_6ee9c0 operator+(const VuVec3_6ee9c0 &v) const {
+        return VuVec3_6ee9c0(x + v.x, y + v.y, z + v.z);
     }
 
-    VuVec operator*(f32 s) const {
-        return VuVec(x * s, y * s, z * s);
+    VuVec3_6ee9c0 operator*(f32 s) const {
+        return VuVec3_6ee9c0(x * s, y * s, z * s);
     }
 
     f32 x, y, z, w;
@@ -882,13 +849,13 @@ void FUN_006ee9c0(f32 x, f32 y, NUVEC *out_near, NUVEC *out_far, NUCAMERA *cam) 
     b.y = vy * cam->far_clip;
     b.z = cam->far_clip;
     if (cam->unknown_44 > 0.0f) {
-        VuVec c;
-        VuVec d;
+        VuVec3_6ee9c0 c;
+        VuVec3_6ee9c0 d;
         c.x = cam->unknown_44 * (x - 0.5);
         c.y = -((y - 0.5) * cam->unknown_44 * cam->aspect);
         c.z = cam->near_clip;
         a = *(NUVEC *)&c;
-        d = VuVec(0.0f, 0.0f, 1.0f) * cam->far_clip;
+        d = VuVec3_6ee9c0(0.0f, 0.0f, 1.0f) * cam->far_clip;
         d = d + c;
         b = *(NUVEC *)&d;
     }
@@ -946,14 +913,12 @@ void NuVisiBoxTree(NuBoxTreeVisibility *visibility, NUGSCN *scene) {
     }
 }
 
-extern void *g_timeBarTable[16];
-
-void AnimationDiagnosticNoOp(void);
+static TbView *g_timeBarTable[16] = {0};
 
 i32 TimeBarAddSet(void *timebar) {
     for (i32 i = 0; i < 16; ++i) {
         if (g_timeBarTable[i] == NULL) {
-            g_timeBarTable[i] = timebar;
+            g_timeBarTable[i] = (TbView *)timebar;
             return i - 1;
         }
     }

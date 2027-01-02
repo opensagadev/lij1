@@ -1,18 +1,12 @@
-// nu2api/nu3d/nuinstsurfgeom_gen.cpp: ported from lb1.
-#include "lb1/nu2api/nu3d/nu3d_types.h"
 #include <stddef.h>
 
 // __FILE__ in the original.
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuinstsurfgeom_gen.cpp"
 
-extern "C" void NuFree(void *ptr, const char *file, int line);
-extern i32 g_nuInstSurfGeomUnk029f3b18;
 extern i32 g_unk029f3b28;
 extern void *g_nuInstSurfGeomUnk029f3b2c;
 extern i32 g_nuInstSurfGeomUnk029f3b34;
 extern void *g_nuInstSurfGeomUnk029f3b38;
-
-i32 FUN_006ca930(void);
 
 i32 NuInstSurfGeom::Destroy() {
     if (g_nuInstSurfGeomUnk029f3b2c != NULL) {
@@ -32,14 +26,14 @@ i32 NuInstSurfGeom::Destroy() {
 
 struct InstSurfEntry44 {
     void *key;
-    i32 x4; // element count
-    i32 x8;
-    void *xc;
-    void *x10;
-    void *x14;
-    char pad18[0x24 - 0x18];
-    i32 x24;
-    char pad28[0x2c - 0x28];
+    i32 element_count; // 0x04
+    i32 matrix_count;  // 0x08
+    void *items;       // 0x0c, aligned
+    void *buffer;      // 0x10
+    NUMTX *matrices;   // 0x14
+    u32 pad18[3];
+    i32 frame_stamp; // 0x24
+    u32 pad28;
 };
 
 extern i32 g_unk029f3b1c;
@@ -47,8 +41,6 @@ extern InstSurfEntry44 *g_unk029f3b20;
 struct RelHolder;
 
 i32 FUN_006bfbd0(RelHolder *h);
-
-extern "C" void *NuAlloc(int size, const char *file, int line);
 
 struct IsgMesh {
     u32 skin_id;
@@ -117,20 +109,20 @@ i32 NuInstSurfGeom_Add(IsgKey *format) {
     g_unk029f3b1c++;
     InstSurfEntry44 *record = &g_unk029f3b20[g_unk029f3b1c - 1];
     record->key = format;
-    record->x4 = count;
-    record->x24 = 0;
-    record->x8 = 0;
-    record->x14 = 0;
-    record->xc = 0;
-    record->x10 = 0;
+    record->element_count = count;
+    record->frame_stamp = 0;
+    record->matrix_count = 0;
+    record->matrices = 0;
+    record->items = 0;
+    record->buffer = 0;
     if (!FUN_006bf9e0((GeomStrip *)record, count)) {
         return 0;
     }
     void *items = NuAlloc(count * 12 + 0x10, ORIGINAL_FILE, 0xd3);
-    record->x10 = items;
-    record->xc = (char *)items - (i32)items % 16 + 16;
+    record->buffer = items;
+    record->items = (char *)items - (i32)items % 16 + 16;
     for (i32 i = 0; i < count; i++) {
-        *(i32 *)((char *)record->xc + i * 12) = i;
+        *(i32 *)((char *)record->items + i * 12) = i;
     }
 
     i32 maximum = 0;
@@ -179,11 +171,11 @@ i32 Unk_006e1aa0(void *key) {
                     }
                 }
                 if (old != NULL) {
-                    if (old->x10 != NULL) {
-                        NuFree(old->x10, ORIGINAL_FILE, 0x124);
+                    if (old->buffer != NULL) {
+                        NuFree(old->buffer, ORIGINAL_FILE, 0x124);
                     }
-                    if (old->x14 != NULL) {
-                        NuFree(old->x14, ORIGINAL_FILE, 0x126);
+                    if (old->matrices != NULL) {
+                        NuFree(old->matrices, ORIGINAL_FILE, 0x126);
                     }
                     NuFree(old, ORIGINAL_FILE, 0x128);
                 }
@@ -229,9 +221,6 @@ struct IsgEntry {
 };
 
 extern i32 g_unk00ae05dc;
-extern i32 g_unk009738ec;
-extern i32 g_unk009738f0;
-extern i32 g_unk009738f4;
 
 bool FUN_006cb350(void *arg, void *b, void *c, bool d);
 
@@ -410,31 +399,13 @@ f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
     return result;
 }
 
-#include "lb1/nu2api/numath/numtx_api.h"
-
 #define ANI3_NODE_SCALE 0x8
 
 #define ANI3_NODE_ROTATION 0x1
 
-// TCS layout, from saga-pc nu2api/numath/nuang.h
-typedef i32 NUANG;
-
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-
-static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
-    matrix->m02 = -matrix->m02;
-    matrix->m12 = -matrix->m12;
-    matrix->m20 = -matrix->m20;
-    matrix->m21 = -matrix->m21;
-    matrix->m23 = -matrix->m23;
-    matrix->m32 = -matrix->m32;
-}
-
-extern "C" void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
-
-extern "C" void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
 
 // name is a pairing hint (saga-pc-guess): verify
 // from saga-pc nu2api/nu3d_includes.cpp
@@ -502,8 +473,6 @@ void NuAnimCurveSetApplyToMatrix(NUANIM_LEGACY_SET *set, NUANIM_TIME2 *time, NUM
     NuMtxTranslate(matrix, &translation);
     Nu3dIncludesMtxFlipZ(matrix);
 }
-
-extern "C" f32 NuFloor(f32 x);
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef union DWA_CURVE_CELL { // size 0x4
@@ -689,8 +658,6 @@ typedef struct NUANIM_LEGACY_HEADER {    // size 0x10
     i32 chunk_count;                     // 0x8
     struct NUANIM_LEGACY_CHUNK **chunks; // 0xc
 } NUANIM_LEGACY_HEADER;
-
-extern "C" f32 NuFloor(f32 value);
 
 struct HdrView {
     u32 magic;

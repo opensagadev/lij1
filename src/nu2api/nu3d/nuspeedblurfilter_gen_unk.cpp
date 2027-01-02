@@ -1,21 +1,7 @@
-// nu2api/nu3d/nuspeedblurfilter_gen_unk.cpp: ported from lb1.
-#include "lb1/nu2api/numath/numtx_api.h"
-#include "lb1/nu2api/numath/nuvec4.h"
 
-extern "C" void NuVec4Scale(NUVEC4 *out, NUVEC4 *input, f32 scale);
-struct nueffecttex_s;
-
-extern "C" nueffecttex_s *NuEffectTexCreate2D(i32 width, i32 height, i32 levels, i32 format, i32 usage);
 
 void PCGraphicsEffectTextureSetFilterFields(nueffecttex_s *tex, i32 a, i32 b,
                                             i32 c); // sampler state
-
-void PCGraphicsEffectTextureSetWrapFields(nueffecttex_s *tex, i32 a,
-                                          i32 b); // address mode
-
-void PCGraphicsDestroyRenderTexture(nueffecttex_s *tex); // releases the effect texture
-
-#include "nupostfilter_gen_unk.h"
 
 class NuSpeedBlurFilterGen : public NuPostFilter {
   public:
@@ -63,8 +49,6 @@ struct NuSpeedBlurCam {
     char pad84[4];
     f32 scale;
 };
-
-extern "C" void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
 NUVEC4 NuSpeedBlurFilterGen::computeBlurVec() {
     NUMTX previous_inverse;

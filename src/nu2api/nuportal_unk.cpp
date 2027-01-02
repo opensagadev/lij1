@@ -1,14 +1,4 @@
-// nu2api/nuportal_unk.cpp: ported from lb1.
-#include <stddef.h>
 
-#include "lb1/nu2api/numath/numtx_api.h"
-
-#include "lb1/nu2api/nu2api_types.h"
-#include "lb1/nu2api/nucore/numem.h"
-#include "lb1/nu2api/nucore/nustring.h"
-#include "lb1/nu2api/numath/nufloat.h"
-#include "lb1/nu2api/numath/nuplane.h"
-#include "lb1/nu2api/numath/nutrig_unk.h"
 i32 g_timeBarEngineColours[10] = {2130706559, 2130738944, 2130739024, 2135981904, 2130706512, 2134917247, 2139029504, 2135949312};
 i32 g_timeBarDefaultColours[16] = {64,       572662336, 17472,   34880,   0x44000040, 0x88000040,  1140868160, -2013231040,
                                    0x440040, 0x880040,  4473920, 8947776, 1145307200, -2004352960, 1145324608, -2004318144};
@@ -27,10 +17,6 @@ typedef struct NUPORTAL { // size 0x20
     u32 flags;            // 0x1c
 } NUPORTAL;
 
-#include "lb1/nu2api/numath/nuvec4.h"
-
-#include "lb1/nu2api/nu3d/nucamera.h"
-
 // TCS layout, from saga-pc nu2api/nu3d_includes.cpp
 typedef struct visibility_extent_scratch_s { // size 0x10
     NUVEC xyz;                               // 0x0
@@ -41,19 +27,9 @@ extern NUMTX VisibilityAlternateAbsoluteMatrix;
 extern NUMTX VisibilityAlternateWorldMatrix;
 extern NUMTX VisibilityPrimaryAbsoluteMatrix;
 
-static void VisibilityTransformFour(NUVEC4 *out, NUVEC *point, NUMTX *matrix) {
-    out->x = matrix->m10 * point->y + point->x * matrix->m00 + matrix->m20 * point->z + matrix->m30;
-    out->y = matrix->m01 * point->x + matrix->m11 * point->y + matrix->m21 * point->z + matrix->m31;
-    out->z = matrix->m02 * point->x + matrix->m12 * point->y + matrix->m22 * point->z + matrix->m32;
-    out->w = matrix->m03 * point->x + matrix->m13 * point->y + matrix->m23 * point->z + matrix->m33;
-}
-
 extern NUMTX VisibilityPrimaryWorldMatrix;
-extern "C" NUCAMERA CameraMtx;
 extern NUPLANE VisibilityDepthPlane;
 extern NUPLANE VisibilityAbsoluteDepthPlane;
-
-#include "lb1/nu2api/nucore/nuapi_unk.h"
 
 typedef struct NUTIMEBAR { // partial layout
     i32 *buffers[4];       // 0x00
@@ -66,31 +42,6 @@ typedef struct NUTIMEBAR { // partial layout
 static i32 g_nuTimeBarEnabled = 0;
 
 void NuTimeGet(NUTIME *t);
-
-struct TimeBarSet {
-    i32 pad0;
-    i32 slot_count;
-    i32 *accumulators[2];
-    char pad1[0x10];
-    i32 *toggle_flags;
-};
-
-struct TbView {
-    i32 uses_buffer;
-    i32 slot_count;
-    i32 *a[8];
-    i32 visible;
-};
-
-extern "C" void *NuAlloc(int size, const char *file, int line);
-
-extern "C" void NuFree(void *addr, const char *file, int line);
-
-void AnimationDiagnosticNoOp(void);
-static TbView *g_timeBarTable[16] = {0};
-
-#define TB_ALIGN(x) (((x) + 3) & ~3)
-#define TB_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nutimebar_gen.cpp"
 
 static i32 CreateTimeBar(VARIPTR *buffer, VARIPTR unused, i32 *colours, i32 slot_count) {
     TbView *timebar;
@@ -310,19 +261,6 @@ void Unk_006ef440(void) {
 extern "C" void NuTimeBarSetRender() {
 }
 
-#define NU_FABS_STORE(destination, source)                                                                                                 \
-    do {                                                                                                                                   \
-        union {                                                                                                                            \
-            f32 value;                                                                                                                     \
-            u32 bits;                                                                                                                      \
-        } storage;                                                                                                                         \
-        u32 bits;                                                                                                                          \
-        storage.value = (source);                                                                                                          \
-        bits = storage.bits;                                                                                                               \
-        bits &= 0x7fffffff;                                                                                                                \
-        storage.bits = bits;                                                                                                               \
-        (destination) = storage.value;                                                                                                     \
-    } while (0)
 extern NUMTX VisibilityPrimaryPlaneMatrix;
 extern NUMTX VisibilityAlternatePlaneMatrix;
 
@@ -334,10 +272,6 @@ static __declspec(noinline) void VisibilityAbsoluteFour(NUVEC4 *destination, NUV
 }
 
 extern i32 TreeInitialised;
-extern f32 zx;
-extern f32 zy;
-extern f32 g_unk029e7298;
-extern f32 g_unk029ef270;
 
 extern "C" void VisibilityZeroMatrix(numtx_s *m);
 
@@ -406,8 +340,6 @@ void VisibilityTreeInitialise(void) {
         VisibilityAlternatePlaneMatrix.m23 = VisibilityAlternatePlaneMatrix.m22;
     }
 }
-
-extern NUVEC g_nuWindCamX;
 
 void NuSortByCameraDistance(i32 *index, NUVEC *position, f32 *distances) {
     NUVEC delta;
@@ -633,8 +565,6 @@ void NuVisiInstTree(Unk6efd50Result *result, void *scene) {
     }
 }
 
-extern i32 PCPortalsEnabled;
-
 i32 Unk_006efdc0(i32 enabled) {
     i32 previous = PCPortalsEnabled;
     PCPortalsEnabled = enabled;
@@ -647,8 +577,6 @@ void NuPortalInit(void) {
     fstack_top.addr = (((size_t)fstackmem) + 15) & ~(size_t)15;
     fstack_limit.void_ptr = fstackmem + 0x3000;
 }
-
-#include "lb1/nu2api/nu3d/nugscn_unk.h"
 
 // The portal fields of NUGSCN (0x6c), the nugscn_s::portal_info of saga-pc.
 struct NUPORTALINFO {
@@ -697,10 +625,6 @@ void NuPortalResetActive(NUGSCN *scene) {
         }
     }
 }
-
-#include "lb1/nu2api/numath/nuvec4.h"
-
-#include "lb1/nu2api/nu3d/nugscn_unk.h"
 
 // from saga-pc nu2api/nu3d_includes.cpp
 void NuPortalMaxDepth(NUGSCN *scene, i32 depth) {
@@ -963,7 +887,6 @@ i32 clipTestBox(NUVEC *minimum, NUVEC *maximum, NUPLANE *planes, i32 plane_count
 
 numtx_s NuPortalProjectionInverse = {0};
 numtx_s NuPortalProjectionScratch = {0};
-extern numtx_s vpc_vport_mtx;
 NUVEC NuPortalBoundsOne = {1.0f, 1.0f, 1.0f};
 NUVEC NuPortalBoundsMinusOne = {-1.0f, -1.0f, -1.0f};
 
@@ -1082,8 +1005,6 @@ struct NuPortalLocalViewPos {
 
 extern NuPortalLocalViewPos NuPortalLocalView;
 static NUCAMERA *NuPortalCamera = 0;
-
-extern "C" void NuVec4MtxTransformH(NUVEC4 *out, const NUVEC4 *v, const NUMTX *m);
 
 // from saga-pc nu2api/nu3d_includes.cpp
 static NUPORTAL_FRUSTUM *buildFrustrum(NUVEC *minimum, NUVEC *maximum, i16 room_id) {
@@ -1423,9 +1344,6 @@ struct Unk6f12c0Table {
     u8 *values;
 };
 
-static void FUN_006d46e0(...) {
-}
-
 void Unk_HookUser_006d46e0_nuportal(void *p) {
     FUN_006d46e0(p);
 }
@@ -1472,11 +1390,6 @@ STATE_ANIM *StateAnimFixPtrs(STATE_ANIM *state, i32 delta) {
     }
     return state;
 }
-
-#include "lb1/nu2api/nu3d/nuhgobj_unk.h"
-
-// TCS layout, from saga-pc nu2api/nufile/nufile.h
-typedef i32 NUFILE;
 
 void *NuMemFileAddr(int file);
 
@@ -1592,21 +1505,16 @@ struct PortalRefOut {
     char *b;
 };
 
-struct numtl_s;
 struct nudisplaylistitem_s;
 struct nudisplaylist_s;
 struct nusortpri_s;
 struct pc_display_clip_object_s;
 struct nugscn_anim_lookup_s;
 struct nutexdim_s;
-struct nuspecial_legacy_s;
 struct nudisplay_special_s;
-struct nuinstance_s;
 struct PC_MATERIAL_ANIM_SET;
-struct nuinstanim_s;
 struct nugobj_s;
 struct nuglobalrndrstate_s;
-struct nugspline_s;
 struct nuvisioctree_s;
 struct SCENE_INGEST_TEXTURE_ANIMATION;
 struct visibility_occlusion_grid_s;
@@ -1769,8 +1677,6 @@ extern "C" void NuGScnGetSpecial(PortalRefOut *out, RiaScene *scene, i32 idx) {
     }
 }
 
-#include "lb1/nu2api/nu3d/nuspecial.h"
-
 static __forceinline nuinstanim_s *NuSpecialInstAnim(const nuhspecial_s *special) {
     if (special->special != NULL) {
         return special->special->instance->animation;
@@ -1802,7 +1708,6 @@ void NuSpecialSetInstAnimTime(nuhspecial_s *special, f32 frame) {
     }
 }
 
-i32 NuCameraClipTestExtents(nuvec_s *min, nuvec_s *max, numtx_s *m, f32 r, i32 z);
 extern u8 g_unk_029f3c64;
 extern u8 g_unk_029f3c65;
 
@@ -1825,8 +1730,13 @@ void FUN_006f1700(NUHGOBJ_EVAL *object, NUMTX *mtx, NUMTX *mtxs) {
     }
 }
 
-struct nudisplay_list_s { // partial layout
-    u8 pad0[0x74];
+struct nudisplay_list_s { // size 0x78, partial layout
+    u8 unknown_00[0x50];
+    NUMTL **display_materials; // 0x50
+    u8 unknown_54[0x60 - 0x54];
+    i32 sort_count;                // 0x60
+    struct nusortpri_s *sort_pris; // 0x64
+    u8 unknown_68[0x74 - 0x68];
     u32 flags_74 : 5;
     u32 material_layer_mask : 8; // 0x74 bit 5
 };
@@ -2018,11 +1928,6 @@ void NuVpSetCurrentPortal(NUVPCURRENT *viewport) {
     vpCurrent = *viewport;
     vport_inval = 1;
 }
-
-struct VpDevViewF {
-    i32 x, y, width, height;
-    f32 f[12];
-};
 
 void NuVpGetCurrent(NUVPCURRENT *viewport) {
     *viewport = vpCurrent;

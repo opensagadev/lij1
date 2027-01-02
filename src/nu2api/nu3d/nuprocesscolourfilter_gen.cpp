@@ -3,76 +3,17 @@
 // NuProcessColourFilterGen (RTTI vtable 0x897cfc; saga
 // nupostfilter_generic.cpp).
 
-#include <math.h>
 #include "lb1/nu2api/numath/nuvec.h"
-struct UnkGraphicsRenderTexture;
-struct UnkRenderTexFilter;
-struct UnkRenderTexWrap;
-struct PCEffectTexView;
-
-struct Unk006d5db0Shaders {
-    void *vertex;
-    void *pixel;
-};
-
-extern "C" void PCDeviceSetRenderState(i32 state, u32 value);
-
-extern "C" void PCDeviceSetPixelShaderConstantsF(u32 reg, const f32 *data, u32 count);
-
-extern "C" void PCDeviceSetVertexShader(void *shader);
-
-extern "C" void PCDeviceSetPixelShader(void *shader);
-
-u32 *PCGraphicsEffectTextureSampler(UnkGraphicsRenderTexture *texture);
-
-void PCGraphicsSetSamplerTuple(u32 stage, const u32 *tuple);
-
-void PCGraphicsBindEffectTexture(PCEffectTexView *texture, u32 stage);
-
-void PCGraphicsEffectTextureSetFilterFields(UnkRenderTexFilter *texture, i32 first, i32 second, i32 third);
-
-void PCGraphicsEffectTextureSetLowNibbles(UnkGraphicsRenderTexture *texture, u32 low, u32 high);
-
-void PCGraphicsEffectTextureSetWrapFields(UnkRenderTexWrap *texture, i32 first, i32 second);
-
-void FUN_006cb410(i32 mode);
-
-void FUN_006befb0();
-extern void *g_nutex_029ddcc8;
-extern void *g_nutex_029ddccc;
-extern UnkGraphicsRenderTexture *g_unk009cc3bc;
-extern i32 g_unk029ddd10;
-extern "C" i32 PCDeviceSamplerInvalidation[][2];
-
-static void Nu3dSetShaders(Unk006d5db0Shaders *shaders) {
-    if (shaders != 0) {
-        if (g_nutex_029ddcc8 != shaders->vertex) {
-            PCDeviceSetVertexShader(shaders->vertex);
-            g_nutex_029ddcc8 = shaders->vertex;
-        }
-        if (g_nutex_029ddccc != shaders->pixel) {
-            PCDeviceSetPixelShader(shaders->pixel);
-            g_nutex_029ddccc = shaders->pixel;
-        }
-    } else {
-        PCDeviceSetVertexShader(0);
-        PCDeviceSetPixelShader(0);
-        g_nutex_029ddcc8 = 0;
-        g_nutex_029ddccc = 0;
-    }
-}
 
 static __forceinline void BindEffectTexture(UnkGraphicsRenderTexture *texture, u32 stage) {
     if (texture != 0) {
         u32 *s = PCGraphicsEffectTextureSampler(texture);
-        if (PCDeviceSamplerInvalidation[stage][0] != (i32)s[0] || PCDeviceSamplerInvalidation[stage][1] != (i32)s[1]) {
+        if (PCDeviceSamplerInvalidation[stage][0] != s[0] || PCDeviceSamplerInvalidation[stage][1] != s[1]) {
             PCGraphicsSetSamplerTuple(stage, PCGraphicsEffectTextureSampler(texture));
         }
     }
     PCGraphicsBindEffectTexture((PCEffectTexView *)texture, stage);
 }
-
-#include "nupostfilter_gen_unk.h"
 
 class NuProcessColourFilterGen : public NuPostFilter {
   public:
@@ -93,8 +34,6 @@ NuProcessColourFilterGen::NuProcessColourFilterGen() {
     b14 = false;
     texture = 0;
 }
-
-extern "C" void *NuAlloc(int size, const char *file, int line);
 
 extern "C" f32 NuFloor(f32 f);
 
@@ -160,9 +99,6 @@ void NuProcessColourFilterGen::render() {
 class NuEdgeAAFilterGen : public NuPostFilter {
   public:
     NuEdgeAAFilterGen();
-
-    virtual ~NuEdgeAAFilterGen() {
-    }
 
     virtual void initResources();
     virtual void destroyResources();

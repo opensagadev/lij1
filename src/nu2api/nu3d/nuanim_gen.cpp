@@ -2,10 +2,9 @@
 #include <xmmintrin.h>
 #include "lb1/nu2api/nucore/nufile.h"
 #include "lb1/nu2api/numath/numath_types.h"
-#include <stdio.h>
-#include <string.h>
 
 // __FILE__ in the original.
+#undef ORIGINAL_FILE
 #define ORIGINAL_FILE "c:\\projects\\indy_branch\\nu2api\\nu3d\\nuanim_gen.cpp"
 
 typedef struct nuanimcurveset_s NUANIMCURVESET;
@@ -17,10 +16,6 @@ typedef struct nuanimdatachunk_s {
     void *curve_data;            // 0x0c
     void *shared_data;           // 0x10
 } NUANIMDATACHUNK;
-
-extern "C" void NuFree(void *ptr, const char *file, int line);
-
-extern "C" void *NuAlloc(int size, const char *file, int line);
 
 typedef struct nuanimcurve_s {
     void *unk00; // 0x00
@@ -138,8 +133,6 @@ extern "C" void *NuScratchAlloc32(int size);
 
 extern "C" void NuScratchRelease(void);
 
-#include "lb1/nu2api/numath/nuvec4.h"
-
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 typedef struct ANI3_JOINT { // size 0x30
     NUVEC4 translation;     // 0x00
@@ -147,8 +140,6 @@ typedef struct ANI3_JOINT { // size 0x30
     NUVEC4 scale;           // 0x20
 } ANI3_JOINT;
 
-// TCS layout, from saga-pc nu2api/numath/nuang.h
-typedef i32 NUANG;
 extern i32 MaxAnimJoints;
 
 #include "lb1/nu2api/nu3d/nuhgobj_unk.h"
@@ -429,9 +420,10 @@ extern "C" float NuAnimEndFrame(void *animation_data) {
     return *(float *)animation_data;
 }
 
+// The header has the list of a scene's specials under the tag that nudlist.h has for the list being drawn.
+#define nudisplaylist_s nudisplaylist_view_s
 #include "lb1/nu2api/nu3d/nuspecial.h"
-
-#include "lb1/nu2api/nu3d/nuhgobj_unk.h"
+#undef nudisplaylist_s
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
@@ -545,8 +537,6 @@ void CalcValue1648Get2Values(char *data, i32 quarter, i32 stride, ANI3_SCALEMIN 
     0x10 /* the parent's scale is divided out                                                                                              \
           */
 
-#define ANI3_NODE_SCALE 0x8
-
 #define ANI3_NODE_BIND_ROTATION 0x20 /* the rotation is applied on top of the joint's bind matrix */
 
 #define PC_LEGACY_LIMIT_ANGLE(destination, maximum, minimum)                                                                               \
@@ -562,55 +552,15 @@ void CalcValue1648Get2Values(char *data, i32 quarter, i32 stride, ANI3_SCALEMIN 
 
 #define PC_NUANG_PER_RADIAN 10430.3779296875
 
-#define ANI3_NODE_ROTATION 0x1
-
-// TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-
-// TCS layout, from saga-pc nu2api/numath/nuang.h
-typedef i32 NUANG;
-
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
 
 // TCS layout, from saga-pc nu2api/nu3d/nu3d_includes.h
-typedef union DWA_CURVE_CELL { // size 0x4
-    f32 constant;
-    void *encoded;
-} DWA_CURVE_CELL;
-
-static void Nu3dIncludesMtxFlipZ(NUMTX *matrix) {
-    matrix->m02 = -matrix->m02;
-    matrix->m12 = -matrix->m12;
-    matrix->m20 = -matrix->m20;
-    matrix->m21 = -matrix->m21;
-    matrix->m23 = -matrix->m23;
-    matrix->m32 = -matrix->m32;
-}
-
-extern "C" void NuVecSub(nuvec_s *out, nuvec_s *a, nuvec_s *b);
-
-extern "C" void NuVecMtxRotate(nuvec_s *out, nuvec_s *v, numtx_s *m);
-
-extern "C" void NuMtxPreTranslate(numtx_s *m, nuvec_s *t);
-
-extern "C" void NuMtxTranslate(numtx_s *m, nuvec_s *v);
-
-extern "C" void NuMtxScaleVU0(NUMTX *, NUVEC *);
-
-extern "C" void NuMtxPreScaleVU0(NUMTX *matrix, NUVEC *scale);
 
 static void Nu3dIncludesVecZero(NUVEC *v) {
     v->x = v->y = v->z = 0.0f;
 }
-
-extern "C" void NuMtxMulRVU0(NUMTX *, NUMTX *, NUMTX *);
-
-extern "C" void NuMtxSetRotateXYZVU0(NUMTX *matrix, struct NUANGVEC *angles);
-
-f32 NuAnimCurve2CalcValEx(DWA_CURVE_CELL *, NUANIM_TIME2 *, u32);
-
-extern "C" void NuMtxSetIdentity(numtx_s *m);
 
 struct GlobalBufView {
     char pad0[8];
@@ -759,8 +709,6 @@ extern u8 CurveGroupMasks[];
 extern u8 KeyStructSizes[];
 
 void NuEulerToQuatUnk(NUQUAT *q, i32 ax, i32 ay, i32 az);
-
-extern struct numtx_s vumtx_identity;
 
 // Quaternion joint player (saga-pc ANI_SimpleAni3PlayerV4Joint_EulerQuat with
 // the original's 6th argument, the object whose int at +0x168 is the joint
@@ -1051,8 +999,6 @@ i32 FUN_006e4260(ANI3_PLAYHEADER *anim, f32 frame, ANI3_BUFFER *buffer, i32 join
     }
     return 0;
 }
-
-extern "C" f32 NuFsqrt(f32 f);
 
 extern "C" void NuQuatHarmonize(NUQUAT *a, NUQUAT *b);
 
@@ -1688,53 +1634,6 @@ f32 *NuAnimCurveExtractAllNodeCurves_3(void *anim, i32 node, f32 frame, char *cu
     return values;
 }
 
-extern u8 NuAnimDataBitCount[256];
-
-static f32 NuAnimCurveCalcVal2(NUANIM_LEGACY_CURVE *curve, NUANIM_TIME2 *time) {
-    i32 key = 0;
-    NUANIM_LEGACY_KEY *first;
-    f32 t;
-    f32 span;
-    f32 tangent0;
-    f32 tangent1;
-    f32 polynomial;
-    f32 result;
-    f64 delta;
-    switch (time->time_byte) {
-        case 0:
-            key = NuAnimDataBitCount[curve->key_mask[0] & time->time_mask];
-            break;
-        case 1:
-            key = NuAnimDataBitCount[curve->key_mask[1] & time->time_mask] + NuAnimDataBitCount[curve->key_mask[0]];
-            break;
-        case 2:
-            key = NuAnimDataBitCount[curve->key_mask[2] & time->time_mask] + NuAnimDataBitCount[curve->key_mask[1]] +
-                  NuAnimDataBitCount[curve->key_mask[0]];
-            break;
-        case 3:
-            key = NuAnimDataBitCount[curve->key_mask[3] & time->time_mask] + NuAnimDataBitCount[curve->key_mask[2]] +
-                  NuAnimDataBitCount[curve->key_mask[1]] + NuAnimDataBitCount[curve->key_mask[0]];
-            break;
-    }
-    first = &curve->keys[key - 1];
-    if (curve->flags & 1) {
-        if ((curve->flags & 2) && key - 1 < curve->key_count && (f64)time->time - first->time > (f64)first[1].time - time->time) {
-            result = first[1].value;
-        } else {
-            result = first->value;
-        }
-        return result;
-    }
-    t = (time->time - first->time) * first->reciprocal_span;
-    span = first[1].time - first->time;
-    tangent0 = first->tangent * span;
-    tangent1 = first[1].tangent * span;
-    delta = first->value - first[1].value;
-    polynomial = (delta * 2.0 + tangent0 + tangent1) * t - delta * 3.0 - tangent0 * 2.0 - tangent1;
-    result = (polynomial * (f64)t + tangent0) * t + first->value;
-    return result;
-}
-
 f32 (*Unk_CurveEvalUser_006e5aa0(void))(NUANIM_LEGACY_CURVE *, NUANIM_TIME2 *) {
     return NuAnimCurveCalcVal2;
 }
@@ -2012,9 +1911,6 @@ void NuAnimCurve2SetApplyToJoint(DWA_CURVE_CELL *curves, i8 *formats, u8 node_fl
 
 extern i32 special_debug;
 
-static void FUN_006d46e0(...) {
-}
-
 struct Unk006e6720Special { // size 0x50
     char pad0[0x44];
     char *name;
@@ -2076,421 +1972,18 @@ typedef struct nuspecial_legacy_s { // size 0x4c
     u32 flags;                      // 0x48
 } NUSPECIAL_LEGACY;
 
-struct SpecialEndInstance {
-    char pad0[0x48];
-    void *animation;
-};
-
-struct SpecialEndLegacy {
-    char pad0[0x40];
-    SpecialEndInstance *instance;
-};
-
-struct SpecialEndDisplay {
-    char pad0[0xc4];
-    void *instance_animation;
-};
-
-struct SpecialEndView {
-    GScnEndFrameView *scene;
-    SpecialEndLegacy *special;
-    SpecialEndDisplay *display_special;
-};
-
 typedef void (*Unk00703010RootFn)(NUMTX *matrix, void *data, NUVEC *values, NUVEC *out, NUVEC *translation, f32 blend);
 
-struct Unk0072d640Anim {
-    char pad0[0x34];
-    unsigned char *node_flags;
-};
-
-struct Unk00703650Vals {
-    f32 translation[3];
-    f32 rot[3];
-    NUVEC scale;
-};
-
-struct Unk0072d640Ang {
-    i32 x, y, z;
-};
-
-// Local view of the material at its used offsets.
-struct Mtl6fdbf0 {
-    u16 in_use : 1;
-    u16 unk_bit1 : 1;
-    u16 flag_04 : 1;
-    u16 unk_bit3 : 1;
-    u16 sort_layer : 8;
-    u16 unk_bits12 : 4;
-    char pad0[0x30 - 2];
-    Mtl6fdbf0 *next;
-    char pad1[0x3c - 0x34];
-    void *display_list;
-
-    union {
-        u32 word;
-
-        struct {
-            u32 alpha_mode : 4;
-        } attribs;
-    };
-
-    u32 word2;
-    char pad2[0x54 - 0x48];
-    f32 diffuse_r, diffuse_g, diffuse_b;
-    char pad3[0x70 - 0x60];
-    f32 opacity;
-    i16 texture_id;
-    char pad4[0x1f0 - 0x76];
-    u32 flags1f0_lo : 18;
-    u32 is_2d : 1;
-    u32 flags1f0_hi : 13;
-    char pad5[0x2c0 - 0x1f4];
-    u16 version;
-    u16 pad6;
-};
-
-struct Unk0072d730Clip {
-    i32 material_count;
-    i32 *material_ids;
-};
-
-struct Unk0072d730Display {
-    char pad0[0xb0];
-    Unk0072d730Clip *clip_objects;
-};
-
-struct Unk00703740List {
-    char pad0[0x50];
-    Mtl6fdbf0 **display_materials;
-};
-
-struct Unk00703740Scene {
-    char pad0[0x110];
-    Unk00703740List *display_list;
-};
-
-struct Unk00703740Handle {
-    Unk00703740Scene *scene;
-    void *special;
-    Unk0072d730Display *display_special;
-};
-
-struct SetMtxM {
-    f32 m[16];
-};
-
-struct SetMtxList {
-    char p[0x76];
-    u8 vis;
-};
-
-struct SetMtxScene {
-    char p[0x110];
-    SetMtxList *display_list;
-};
-
-struct SetMtxLegacy {
-    char p[0x40];
-    SetMtxM *matrix;
-};
-
-struct SetMtxDisplay {
-    char p[0x40];
-    SetMtxM draw_matrix;
-    char p2[0xb8 - 0x80];
-    u32 flags;
-};
-
-struct SetMtxSpecial {
-    SetMtxScene *scene;
-    SetMtxLegacy *special;
-    SetMtxDisplay *display_special;
-};
-
-struct SetPosInstance {
-    char pad0[0x30];
-    f32 x, y, z;
-};
-
-struct SetPosLegacy {
-    char pad0[0x40];
-    SetPosInstance *instance;
-};
-
-struct SetPosDisplay {
-    char pad0[0x70];
-    f32 x, y, z;
-    char pad1[0xb8 - 0x7c];
-    u32 flags;
-};
-
-struct SetPosList {
-    char pad0[0x76];
-    u8 vis;
-};
-
-struct SetPosScene {
-    char pad0[0x110];
-    SetPosList *display_list;
-};
-
-struct SetPosSpecial {
-    SetPosScene *scene;
-    SetPosLegacy *special;
-    SetPosDisplay *display_special;
-};
 struct vufnt_s;
 
 typedef struct vufnt_s VUFNT;
 
-struct QFntGlyphView {
-    u32 a;
-    u32 b;
-    f32 width;
-};
-
-struct QFntView {
-    u8 pad0[0x10];
-    i32 count;
-    f32 height;
-    u8 pad18[0x2c - 0x18];
-    f32 *scale_x;
-    f32 *scale_y;
-    QFntGlyphView *glyphs;
-    void *unicode_map;
-};
-
-struct QFntDestroyView {
-    char pad0[6];
-    u8 flags;
-    char pad1[0x39];
-    char *material;
-};
-
-struct QFntLoadResult {
-    char pad0[0x24];
-    f32 scale;
-};
-
-struct QDesc {
-    u32 flags;
-    i32 diffuse_map_ids[1];
-    char pad2[0x14 - 8];
-    u32 diffuse_colours[1];
-    char pad3[0x24 - 0x18];
-    f32 default_scale;
-    char pad4[0x13c - 0x28];
-    u32 vertex_format;
-    char pad5[0x1b8 - 0x140];
-    u32 layer_flags;
-    char pad6[0x208 - 0x1bc];
-};
-
-struct NUQFNT_RENDER_DATA {
-    u32 colour;
-    char pad0[0x50 - 4];
-    f32 x_scale;
-    f32 y_scale;
-};
-
-struct QFntW {
-    char pad0[0x2c];
-    f32 *x_scale;
-    f32 *y_scale;
-    char pad1[0x3c - 0x34];
-    void *hdr;
-    Mtl6fdbf0 *material;
-    u32 *color_abgr;
-    NUQFNT_RENDER_DATA *platform_data;
-};
-
-struct QBuffer {
-    u32 addr;
-};
-
-struct QfMtl {
-    char pad0[0x40];
-    u32 word;
-    u32 word2;
-    char pad1[0x74 - 0x48];
-    i16 texture_id;
-    i16 sort_priority;
-    char pad2[0x2c0 - 0x78];
-    u16 count;
-    char pad3[2];
-};
-
-struct QfGlyph {
-    f32 u0, v0, u1, v1;
-    u32 unk;
-};
-
-struct QfLegacy {
-    char pad0[0xc];
-    i16 height;
-    char pad1[6];
-    i16 baseline;
-    i16 ic_gap;
-    QfMtl *material;
-    i32 glyph_count;
-    u8 character_map[256];
-    QfGlyph glyphs[256];
-};
-
-struct QfRender {
-    u32 colour;
-    f32 x, y, z;
-    char pad[0x40];
-    f32 x_scale, y_scale;
-};
-
-struct QfDim {
-    i32 width;
-    i32 height;
-};
-
-struct QfVucharidx {
-    u16 unicode;
-    u16 index;
-};
-
-struct QfVufntChar {
-    f32 x, y, width;
-};
-
-struct QfVufnt {
-    u8 unknown_0000[6];
-    u16 flags;
-    i32 size;
-    i32 glyph_count;
-    i32 unicode_count;
-    f32 height;
-    f32 baseline;
-    f32 space_width;
-    i32 mode;
-    f32 ic_gap;
-    void *legacy_font;
-    f32 *x_scale;
-    f32 *y_scale;
-    QfVufntChar *glyphs;
-    QfVucharidx *unicode_map;
-    void *hdr;
-    QfMtl *material;
-    u32 *color_abgr;
-    QfRender *platform_data;
-};
-
 namespace {}
-
-#define QFNT_VERTEX(colour, X, Y, Z, U, V)                                                                                                 \
-    do {                                                                                                                                   \
-        NuPrim2DAddCLR(colour);                                                                                                            \
-        NuPrim2DAddUVInline(U, V);                                                                                                         \
-        NuPrim2DAddXYZInline(X, Y, Z);                                                                                                     \
-    } while (0)
-
-// from saga-pc nu2api/nu3d_includes.cpp (NuQFntPrintCharW)
-// The font behind the opaque VUFNT. A cast to a QfVufnt local would add a
-// symbol and change the order of the float operands.
-struct vufnt_s : QfVufnt {};
-
-struct Unk029f2cbcBlur {
-    i32 enabled;
-    NUMTX previous;
-    NUMTX current;
-    f32 frame_time;
-    f32 scale;
-};
-
-struct SCREENGRAB_TILE_PARAMS {
-    i8 channels[4];
-    u16 width; // 0x4
-};
 
 // The BMP headers, as in wingdi.h.
 #pragma pack(push, 2)
 
-struct ScreenGrabBmpFileHeader {
-    u16 bfType;
-    u32 bfSize;
-    u16 bfReserved1;
-    u16 bfReserved2;
-    u32 bfOffBits;
-};
-
 #pragma pack(pop)
-
-struct ScreenGrabBmpInfoHeader {
-    u32 biSize;
-    i32 biWidth;
-    i32 biHeight;
-    u16 biPlanes;
-    u16 biBitCount;
-    u32 biCompression;
-    u32 biSizeImage;
-    i32 biXPelsPerMeter;
-    i32 biYPelsPerMeter;
-    u32 biClrUsed;
-    u32 biClrImportant;
-};
-
-struct NUVISIOCTREENODE {
-    NUVEC minimum;
-    u32 pad0c;
-    NUVEC maximum;
-    u32 pad1c;
-    NUVISIOCTREENODE *children[8];
-    i32 child_count;
-    i32 inside_count;       // 0x44
-    i32 *inside_instances;  // 0x48
-    i32 partial_count;      // 0x4c
-    i32 *partial_instances; // 0x50
-    i32 pad54;
-    f32 far_clip;
-};
-
-struct OCTREE_STACK_ENTRY {
-    NUVISIOCTREENODE *node;
-    i32 next_child;
-};
-
-struct Unk00705d60Octree {
-    NUVISIOCTREENODE *root;
-};
-
-struct Unk00705d60Result {
-    i32 instance_count;        // 0x00
-    Unk00705d60Octree *octree; // 0x04
-    char pad8[0x20 - 8];
-    u8 *clip_results; // 0x20
-    u32 pad24;
-    u32 flags; // 0x28
-};
-
-struct Unk0072fd90Cam {
-    NUMTX mtx;
-    f32 f40;
-    f32 f44;
-    f32 f48;
-    f32 f4c;
-    f32 f50;
-    f32 f54;
-    f32 f58;
-    char pad5c[4];
-    NUVEC scale;
-};
-
-struct Unk00705fd0Occlusion {
-    u8 initialized;
-    u8 enabled;
-    char pad2[0x152];
-
-    struct Set {
-        char pad0[0x14];
-        u8 queries_prepared;
-    } *current_set;
-};
 
 struct TbView {
     i32 uses_buffer;
